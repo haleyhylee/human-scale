@@ -1,0 +1,617 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
+import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+
+const V3 = THREE.Vector3;
+const UP = new V3(0, 1, 0);
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const deg = (d) => (d * Math.PI) / 180;
+const cmi = (m) => Math.round(m * 100);
+const cm1 = (m) => (Math.round(m * 1000) / 10).toFixed(1);
+const mmi = (m) => Math.round(m * 1000);
+const fmtH = (h) => (Math.round(h * 10) / 10).toFixed(1).replace(/\.0$/, '');
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const LENSES = [16, 24, 35, 50, 85, 200];
+const lensFov = (mm) => (2 * Math.atan(12 / mm) * 180) / Math.PI; // vertical angle of view, full-frame
+
+/* ---------- language: Korean or English, remembered per viewer ---------- */
+let LANG = (() => { try { const v = localStorage.getItem('hs-lang'); if (v === 'ko' || v === 'en') return v; } catch {} let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch {} return /^ko/i.test(navigator.language || '') || tz === 'Asia/Seoul' ? 'ko' : 'en'; })(); // Korean if the browser speaks it or the clock is on Korean time (a location guess without asking anyone's IP)
+const L = (ko, en) => (LANG === 'en' ? en : ko);
+
+/* ---------- people and products ---------- */
+/* heads: height over head height (crown to chin) for an adult: a woman's head is about 22 cm, a man's 23.5. A child's or teen's head follows
+   their stature instead (kidHead): about 19.4 cm at 122 cm (6.3 heads, a 7 year old), 21.5 at 162 (7.5 heads, a 15 year old) — near
+   adult size, so it is the body that is short */
+const PERSONAS = {
+  adultF: { label: '성인 여성', en: 'Adult woman', h: 159.6, bmi: 22.6, hr: [135, 190], br: [16, 40], sex: 'F', heads: 7.25, leg: 0.458, ticks: [150, 155, 160, 165, 170] },
+  adultM: { label: '성인 남성', en: 'Adult man', h: 172.5, bmi: 24.5, hr: [145, 200], br: [16, 40], sex: 'M', heads: 7.25, leg: 0.453, ticks: [165, 170, 175, 180, 185] },
+  teen: { label: '청소년', en: 'Teen', h: 162, bmi: 20.5, hr: [135, 195], br: [15, 35], sex: 'N', heads: 7.5, leg: 0.455, kind: 'teen', ticks: [150, 155, 160, 165, 170] },
+  child: { label: '어린이', en: 'Child', h: 122, bmi: 16, hr: [90, 165], br: [12, 30], sex: 'N', heads: 6.3, leg: 0.43, kind: 'child', ticks: [100, 110, 120, 130, 140] },
+  elderF: { label: '노인 여성', en: 'Older woman', h: 152, bmi: 23.5, hr: [130, 180], br: [16, 40], sex: 'F', heads: 7.1, leg: 0.45, stoop: 10, maxFlex: 40, kind: 'elder', ticks: [145, 150, 155, 160] },
+  elderM: { label: '노인 남성', en: 'Older man', h: 165, bmi: 23.5, hr: [140, 190], br: [16, 40], sex: 'M', heads: 7.1, leg: 0.448, stoop: 8, maxFlex: 40, kind: 'elder', ticks: [155, 160, 165, 170] },
+  wheel: { label: '휠체어 사용자', en: 'Wheelchair user', h: 165, bmi: 23, hr: [130, 200], br: [16, 40], sex: 'N', heads: 7.25, leg: 0.455, seated: true, maxFlex: 25, kind: 'wheel', ticks: [150, 160, 170, 180] },
+};
+const bmiHi = (p, hcm) => 200 / (hcm / 100) ** 2, bmiLo = (p, hcm) => 15 / (hcm / 100) ** 2; // anyone: 15 to 200 kg
+/* body data: each person's average height (cm) and BMI by where the data comes from. Korean: Size Korea (8th, 2021); US: CDC NHANES 2015–2018;
+   Europe and the international average: NCD-RisC. The Korean set is the one written above; the others swap in */
+const STDS = {
+  ko: { adultF: [159.6, 22.6], adultM: [172.5, 24.5], teen: [162, 20.5], child: [122, 16], elderF: [152, 23.5], elderM: [165, 23.5], wheel: [165, 23] },
+  intl: { adultF: [159.5, 25], adultM: [171, 24.5], teen: [161, 20.5], child: [121, 16.2], elderF: [154, 25.5], elderM: [166, 25], wheel: [165, 24.5] },
+  us: { adultF: [161.7, 29.6], adultM: [175.4, 29.1], teen: [166, 23], child: [124, 17], elderF: [158.5, 29.5], elderM: [173, 29.5], wheel: [168, 29] },
+  cn: { adultF: [158.0, 23.6], adultM: [169.7, 24.2], teen: [161, 20.5], child: [121, 16.2], elderF: [151, 24], elderM: [164, 24], wheel: [164, 24] }, // adults: China's 2020 nutrition report (18-44 height, 18+ weight); the rest estimated as for the others
+  jp: { adultF: [157.9, 21.7], adultM: [171.5, 23.8], teen: [158, 19.5], child: [124, 16], elderF: [149.4, 22.9], elderM: [163.1, 23.5], wheel: [168, 23.5] }, // MHLW National Health and Nutrition Survey 2019: adults 20-49, the elderly 70+, child 7-8, teen 13-14
+  eu: { adultF: [165, 25.4], adultM: [178, 26.6], teen: [167, 21], child: [126, 16.5], elderF: [160, 27], elderM: [173, 27.5], wheel: [170, 26.5] },
+};
+const STD_SRC = { ko: ['Size Korea 8차(2021) 평균', 'Size Korea 8th survey (2021) averages'], intl: ['NCD-RisC 세계 평균', 'NCD-RisC world averages'], us: ['CDC NHANES 2015–2018 평균', 'CDC NHANES 2015–2018 averages'], eu: ['NCD-RisC 유럽 평균', 'NCD-RisC European averages'], jp: ['일본 후생노동성 국민건강·영양조사(2019) 평균', 'MHLW National Health and Nutrition Survey (2019) averages'], cn: ['중국 국가위생건강위원회 《중국 주민 영양·만성질환 보고서(2020)》 성인 평균', 'China NHC Report on Nutrition and Chronic Diseases (2020), adult averages'] };
+let STD = (() => { try { const v = localStorage.getItem('hs.std'); if (STDS[v]) return v; } catch {} return LANG === 'ko' ? 'ko' : 'intl'; })(); // Korean in Korean, the international average otherwise, until one is picked
+const applyStd = () => { for (const [k, [h, bmi]] of Object.entries(STDS[STD])) { PERSONAS[k].h = h; PERSONAS[k].bmi = bmi; } };
+applyStd();
+/* ceiling heights by the kind of home (mm): finished floor to finished ceiling */
+const CEIL_STDS = { ko: [2300, '한국 아파트', 'Korean apartment'], koNew: [2400, '한국 신축 아파트', 'Korean new apartment'], us: [2440, '미국 주택 (8ft)', 'US house (8 ft)'], usNew: [2740, '미국 신축 (9ft)', 'US new build (9 ft)'], eu: [2500, '유럽 아파트', 'European apartment'], office: [2700, '사무실', 'Office'], gallery: [3800, '갤러리 (소)', 'Gallery, small'], galleryL: [5300, '갤러리 (대)', 'Gallery, large'] }; // galleries: a small one about 3.8 m, a big one about 5.3 m, as hire specs list them
+const ORDER = ['adultF', 'adultM', 'teen', 'child', 'elderF', 'elderM', 'wheel'];
+const pLabel = (p) => L(p.label, p.en);
+/* furniture: shape 'desk' = anything with a top (H = top height), 'chair' = anything you sit on (H = seat height) */
+const FURN = (o) => ({ place: 'floor', face: 'top', ctrl: o.h, action: 'press', ...o });
+const PRESETS = {
+  purifier: { name: '정수기', en: 'Water purifier', shape: 'box', look: 'purifier', w: 180, d: 420, h: 380, place: 'plinth', face: 'front', ctrl: 230, action: 'dispense', noHand: true },
+  coffee: { name: '커피머신', en: 'Coffee machine', shape: 'box', look: 'coffee', w: 240, d: 400, h: 330, place: 'plinth', face: 'top', ctrl: 160, action: 'dispense', noHand: true }, // button on top, cup on the drip tray
+  air: { name: '공기청정기', en: 'Air purifier', shape: 'box', look: 'airpurifier', w: 300, d: 300, h: 720, place: 'floor', face: 'top', ctrl: 720, action: 'press', noHand: true },
+  tumbler: { name: '텀블러', en: 'Tumbler', shape: 'cyl', look: 'tumbler', w: 72, d: 72, h: 190, place: 'hand', face: 'front', ctrl: 120, action: 'press' },
+  phonemini: { name: '스마트폰 5.4인치', en: 'Smartphone 5.4"', shape: 'box', w: 64, d: 7, h: 131, place: 'hand', face: 'front', ctrl: 65, action: 'press', screen: true },
+  phone: { name: '스마트폰 6.3인치', en: 'Smartphone 6.3"', shape: 'box', w: 72, d: 8, h: 150, place: 'hand', face: 'front', ctrl: 75, action: 'press', screen: true },
+  fold: { name: '폴더블폰 8인치', en: 'Foldable 8"', shape: 'box', w: 73, d: 9, h: 158, place: 'hand', face: 'front', ctrl: 75, action: 'press', screen: true, fold: 'book' }, // folded size; open about 143 x 158 x 4 mm, the inner screen near square (a tall fold)
+  foldxl: { name: '폴더블폰 와이드 7.6인치', en: 'Foldable wide 7.6"', shape: 'box', w: 82, d: 10, h: 124, place: 'hand', face: 'front', ctrl: 62, action: 'press', screen: true, fold: 'book' }, // a wide, passport-shaped fold: 10:16 cover screen, open about 161 x 124 x 4.5 mm with a 4:3 inner screen
+  flip: { name: '플립폰', en: 'Flip phone', shape: 'box', w: 75, d: 14, h: 86, place: 'hand', face: 'front', ctrl: 40, action: 'press', screen: true, fold: 'flip' }, // folded size; open about 75 x 167 mm
+  galaxy: { name: '대화면 스마트폰 6.9인치', en: 'Large smartphone 6.9"', shape: 'box', w: 78, d: 8, h: 163, place: 'hand', face: 'front', ctrl: 75, action: 'press', screen: true },
+  ipadmini: { name: '태블릿 8.3인치', en: 'Tablet 8.3"', shape: 'box', w: 135, d: 6, h: 195, place: 'hand', face: 'front', ctrl: 100, action: 'press', screen: true },
+  ipad13: { name: '태블릿 13인치', en: 'Tablet 13"', shape: 'box', w: 215, d: 5, h: 282, place: 'hand', face: 'front', ctrl: 140, action: 'press', screen: true }, // a 13-inch pro tablet
+  ipadair: { name: '태블릿 11인치', en: 'Tablet 11"', shape: 'box', w: 179, d: 6, h: 248, place: 'hand', face: 'front', ctrl: 120, action: 'press', screen: true },
+  macbook: { name: '노트북 13인치', en: 'Laptop 13"', shape: 'laptop', w: 304, d: 215, h: 11, place: 'table', face: 'top', ctrl: 11, action: 'press', posture: 'sit', noHand: true }, // opens on the table
+  macbook15: { name: '노트북 15인치', en: 'Laptop 15"', shape: 'laptop', w: 340, d: 237, h: 13, place: 'table', face: 'top', ctrl: 11, action: 'press', posture: 'sit', noHand: true }, // opens on the table
+  macbook17: { name: '노트북 17인치', en: 'Laptop 17"', shape: 'laptop', w: 383, d: 260, h: 19, place: 'table', face: 'top', ctrl: 11, action: 'press', posture: 'sit', noHand: true }, // opens on the table
+  keyboard: { name: '키보드 풀배열', en: 'Keyboard, full size', shape: 'box', look: 'keyboard', style: 'full', w: 440, d: 135, h: 35, place: 'desk', face: 'top', ctrl: 25, action: 'press', posture: 'sit', noHand: true }, // with the number pad; typed on at the desk
+  keyboardTkl: { name: '키보드 텐키리스', en: 'Keyboard, tenkeyless', shape: 'box', look: 'keyboard', style: 'tkl', w: 360, d: 135, h: 35, place: 'desk', face: 'top', ctrl: 25, action: 'press', posture: 'sit', noHand: true }, // no number pad
+  mouseG: { name: '게이밍 마우스', en: 'Gaming mouse', shape: 'box', look: 'mouse', style: 'gaming', w: 63, d: 125, h: 40, place: 'desk', ctrl: 40, posture: 'sit' }, // a right-handed gaming mouse, held (no control to press), its hump toward the back, two thumb buttons
+  mouseV: { name: '버티컬 마우스', en: 'Vertical mouse', shape: 'box', look: 'mouse', style: 'vertical', w: 75, d: 110, h: 72, place: 'desk', ctrl: 72, posture: 'sit' }, // held in a handshake: the grip face leans at a set angle
+  tv32: { name: 'TV 32인치', en: 'TV 32"', shape: 'box', look: 'tv', w: 724, d: 60, h: 414, place: 'wall', face: 'front', ctrl: 207, action: 'press', noCtrl: true, noHand: true, diag: 32 },
+  tv43: { name: 'TV 43인치', en: 'TV 43"', shape: 'box', look: 'tv', w: 968, d: 60, h: 551, place: 'wall', face: 'front', ctrl: 275, action: 'press', noCtrl: true, noHand: true, diag: 43 },
+  tv50: { name: 'TV 50인치', en: 'TV 50"', shape: 'box', look: 'tv', w: 1123, d: 60, h: 638, place: 'wall', face: 'front', ctrl: 319, action: 'press', noCtrl: true, noHand: true, diag: 50 },
+  tv55: { name: 'TV 55인치', en: 'TV 55"', shape: 'box', look: 'tv', w: 1234, d: 60, h: 701, place: 'wall', face: 'front', ctrl: 350, action: 'press', noCtrl: true, noHand: true, diag: 55 },
+  tv65: { name: 'TV 65인치', en: 'TV 65"', shape: 'box', look: 'tv', w: 1455, d: 60, h: 825, place: 'wall', face: 'front', ctrl: 412, action: 'press', noCtrl: true, noHand: true, diag: 65 },
+  tv75: { name: 'TV 75인치', en: 'TV 75"', shape: 'box', look: 'tv', w: 1676, d: 70, h: 950, place: 'wall', face: 'front', ctrl: 475, action: 'press', noCtrl: true, noHand: true, diag: 75 },
+  tv85: { name: 'TV 85인치', en: 'TV 85"', shape: 'box', look: 'tv', w: 1898, d: 70, h: 1074, place: 'wall', face: 'front', ctrl: 537, action: 'press', noCtrl: true, noHand: true, diag: 85 },
+  tv98: { name: 'TV 98인치', en: 'TV 98"', shape: 'box', look: 'tv', w: 2190, d: 70, h: 1240, place: 'wall', face: 'front', ctrl: 620, action: 'press', noCtrl: true, noHand: true, diag: 98 },
+  tv115: { name: 'TV 115인치', en: 'TV 115"', shape: 'box', look: 'tv', w: 2566, d: 70, h: 1452, place: 'wall', face: 'front', ctrl: 726, action: 'press', noCtrl: true, noHand: true, diag: 115 }, // 16:9 screens; the panel is the size, the stand (when not on the wall) adds to H
+  mon24: { name: '모니터 24인치', en: 'Monitor 24"', shape: 'box', look: 'monitor', style: 'flat', w: 540, d: 190, h: 420, place: 'desk', face: 'front', ctrl: 200, action: 'press', posture: 'sit', noCtrl: true, noHand: true },
+  mon27: { name: '모니터 27인치', en: 'Monitor 27"', shape: 'box', look: 'monitor', style: 'flat', w: 614, d: 200, h: 460, place: 'desk', face: 'front', ctrl: 220, action: 'press', posture: 'sit', noCtrl: true, noHand: true },
+  mon32: { name: '모니터 32인치', en: 'Monitor 32"', shape: 'box', look: 'monitor', style: 'flat', w: 716, d: 220, h: 520, place: 'desk', face: 'front', ctrl: 250, action: 'press', posture: 'sit', noCtrl: true, noHand: true },
+  mon27c: { name: '커브드 모니터 27인치', en: 'Curved monitor 27"', shape: 'box', look: 'monitor', style: 'curved', w: 612, d: 230, h: 460, place: 'desk', face: 'front', ctrl: 220, action: 'press', posture: 'sit', noCtrl: true, noHand: true },
+  mon32c: { name: '커브드 모니터 32인치', en: 'Curved monitor 32"', shape: 'box', look: 'monitor', style: 'curved', w: 712, d: 250, h: 520, place: 'desk', face: 'front', ctrl: 250, action: 'press', posture: 'sit', noCtrl: true, noHand: true },
+  airbuds: { name: '무선 이어버드 (착용)', en: 'Wireless earbuds (worn)', shape: 'earbud', w: 19, d: 27, h: 31, place: 'head', face: 'front', ctrl: 15, action: 'press' }, // a typical stem earbud, about 19 x 27 x 31 mm, in the ears
+  airpodsR: { name: '이어버드 케이스 세움형 원형', en: 'Earbuds case, upright round', shape: 'box', look: 'case', style: 'upR', w: 52, d: 24, h: 52, place: 'hand', face: 'front', ctrl: 20, action: 'press' }, // a round pebble standing on its edge
+  budsSq: { name: '이어버드 케이스 눕힘형 사각', en: 'Earbuds case, flat square', shape: 'box', look: 'case', style: 'flat', w: 50, d: 50, h: 28, place: 'hand', face: 'top', ctrl: 28, action: 'press' }, // lies flat, the lid lifts off the top
+  budsR: { name: '이어버드 케이스 눕힘형 원형', en: 'Earbuds case, flat round', shape: 'box', look: 'case', style: 'flatR', w: 52, d: 52, h: 26, place: 'hand', face: 'top', ctrl: 26, action: 'press' },
+  airpods: { name: '이어버드 케이스 세움형 사각', en: 'Earbuds case, upright square', shape: 'box', look: 'case', style: 'up', w: 62, d: 22, h: 47, place: 'hand', face: 'front', ctrl: 20, action: 'press' }, // a typical charging case
+  airmax: { name: '오버이어 헤드폰', en: 'Over-ear headphones', shape: 'headphone', w: 170, d: 85, h: 190, place: 'head', face: 'front', ctrl: 90, action: 'press' }, // typical over-ear headphones, worn
+  mug: { name: '머그컵', en: 'Mug', shape: 'cup', style: 'mug', w: 82, d: 82, h: 95, place: 'hand', face: 'front', ctrl: 60, action: 'press' },
+  glass: { name: '유리잔', en: 'Glass', shape: 'cup', style: 'glass', w: 72, d: 72, h: 110, place: 'hand', face: 'front', ctrl: 60, action: 'press' },
+  latte: { name: '라떼잔', en: 'Latte cup', shape: 'cup', style: 'latte', w: 110, d: 110, h: 70, place: 'hand', face: 'front', ctrl: 40, action: 'press' },
+  a4: { name: '종이 A4', en: 'Paper A4', shape: 'box', look: 'paper', w: 210, d: 1, h: 297, place: 'hand', face: 'front', ctrl: 150, action: 'press' }, // held up in one hand to read
+  a3: { name: '종이 A3', en: 'Paper A3', shape: 'box', look: 'paper', w: 297, d: 1, h: 420, place: 'wall', face: 'front', ctrl: 210, action: 'press' },
+  a2: { name: '종이 A2', en: 'Paper A2', shape: 'box', look: 'paper', w: 420, d: 1, h: 594, place: 'wall', face: 'front', ctrl: 300, action: 'press' },
+  a1: { name: '종이 A1', en: 'Paper A1', shape: 'box', look: 'paper', w: 594, d: 1, h: 841, place: 'wall', face: 'front', ctrl: 420, action: 'press' },
+  backpack: { name: '백팩', en: 'Backpack', shape: 'box', look: 'backpack', w: 280, d: 130, h: 430, place: 'back', face: 'front', ctrl: 400, action: 'press' }, // a 20 L daypack, worn
+  wallet: { name: '지갑', en: 'Wallet', shape: 'box', look: 'pouch', w: 190, d: 24, h: 98, place: 'hand', face: 'front', ctrl: 60, action: 'press' },
+  ecobag: { name: '에코백', en: 'Tote bag', shape: 'box', look: 'tote', w: 360, d: 40, h: 380, place: 'back', face: 'front', ctrl: 200, action: 'press' }, // a flat canvas tote: d is how full it is
+  hobo: { name: '호보백', en: 'Hobo bag', shape: 'box', look: 'hobo', w: 380, d: 130, h: 300, place: 'back', face: 'front', ctrl: 150, action: 'press' },
+  glasses: { name: '안경', en: 'Glasses', shape: 'glasses', w: 125, d: 145, h: 39, place: 'head', face: 'front', ctrl: 0, action: 'press' }, // the front's size follows the lenses and rims (세부 치수); D is the temple
+  sunglasses: { name: '선글라스', en: 'Sunglasses', shape: 'sunglasses', w: 146, d: 145, h: 54, place: 'head', face: 'front', ctrl: 0, action: 'press' }, // the front's size follows the lenses and rims (세부 치수)
+  helmet: { name: '헬멧', en: 'Helmet', shape: 'helmet', w: 215, d: 275, h: 165, place: 'head', face: 'front', ctrl: 0, action: 'press' },
+  cap: { name: '캡모자', en: 'Baseball cap', shape: 'cap', w: 185, d: 275, h: 125, place: 'head', face: 'front', ctrl: 0, action: 'press' }, // six panels and a curved brim, fitted to the head; no logo
+  robot: { name: '로봇청소기', en: 'Robot vacuum', shape: 'box', look: 'robot', w: 350, d: 350, h: 96, place: 'floor', face: 'top', ctrl: 96, action: 'press', noCtrl: true }, // on the floor, out of reach standing: looked at, not bent over
+  speaker: { name: '블루투스 스피커', en: 'Bluetooth speaker', shape: 'cyl', look: 'speaker', w: 75, d: 75, h: 185, place: 'plinth', face: 'top', ctrl: 185, action: 'press' },
+  speakerbox: { name: '블루투스 스피커 큐브', en: 'Bluetooth speaker, cube', shape: 'box', look: 'speaker', w: 100, d: 100, h: 100, place: 'plinth', face: 'top', ctrl: 100, action: 'press' },
+  mushroom: { name: '포터블 조명', en: 'Portable lamp', shape: 'box', look: 'mushroom', w: 150, d: 150, h: 170, place: 'plinth', face: 'front', ctrl: 40, action: 'press', noCtrl: true }, // stem 80 + shade 90
+  plinthp: { name: '단상', en: 'Plinth', shape: 'box', w: 400, d: 400, h: 900, place: 'floor', face: 'top', ctrl: 900, action: 'press', prop: true, noCtrl: true, forms: ['box', 'cyl'] },
+  pouch13: { name: '노트북 파우치 13인치', en: 'Laptop sleeve 13"', shape: 'box', look: 'pouch', w: 335, d: 25, h: 245, place: 'hand', face: 'front', ctrl: 120, action: 'press' },
+  pouch16: { name: '노트북 파우치 16인치', en: 'Laptop sleeve 16"', shape: 'box', look: 'pouch', w: 385, d: 28, h: 275, place: 'hand', face: 'front', ctrl: 140, action: 'press' },
+  floorlamp: { name: '스탠드 조명', en: 'Floor lamp', shape: 'box', look: 'floorlamp', w: 420, d: 420, h: 1600, place: 'floor', face: 'front', ctrl: 1050, action: 'press', noCtrl: true, noHand: true }, // pull switch under the shade
+  pendant: { name: '일자 펜던트', en: 'Linear pendant', shape: 'box', look: 'pendant', w: 1200, d: 60, h: 2400, place: 'floor', face: 'front', ctrl: 1000, action: 'press', noCtrl: true, noHand: true }, // a long bar hung from the ceiling on two cords: H is the ceiling
+  armlamp: { name: '장스탠드', en: 'Arm floor lamp', shape: 'box', look: 'armlamp', w: 1000, d: 300, h: 1650, place: 'floor', face: 'front', ctrl: 1000, action: 'press', noCtrl: true, noHand: true }, // a pole with a long arm reaching out, a shade at its end, a counterweight behind
+  tablelamp: { name: '테이블 조명', en: 'Table lamp', shape: 'box', look: 'tablelamp', w: 300, d: 300, h: 450, place: 'plinth', face: 'front', ctrl: 20, action: 'press', noCtrl: true, noHand: true }, // switch on the base
+  lug20: { name: '캐리어 20인치', en: 'Suitcase 20"', shape: 'box', look: 'luggage', w: 360, d: 230, h: 550, place: 'floor', face: 'top', ctrl: 950, action: 'press', noHand: true }, // carry-on, with wheels
+  lug24: { name: '캐리어 24인치', en: 'Suitcase 24"', shape: 'box', look: 'luggage', w: 420, d: 260, h: 650, place: 'floor', face: 'top', ctrl: 1000, action: 'press', noHand: true },
+  lug26: { name: '캐리어 26인치', en: 'Suitcase 26"', shape: 'box', look: 'luggage', w: 450, d: 280, h: 700, place: 'floor', face: 'top', ctrl: 1020, action: 'press', noHand: true },
+  lug28: { name: '캐리어 28인치', en: 'Suitcase 28"', shape: 'box', look: 'luggage', w: 490, d: 300, h: 760, place: 'floor', face: 'top', ctrl: 1050, action: 'press', noHand: true },
+  lug30: { name: '캐리어 30인치', en: 'Suitcase 30"', shape: 'box', look: 'luggage', w: 520, d: 310, h: 800, place: 'floor', face: 'top', ctrl: 1080, action: 'press', noHand: true },
+  cube: { name: '큐브', en: 'Cube', shape: 'box', w: 80, d: 80, h: 80, place: 'plinth', face: 'front', ctrl: 40, action: 'press', prop: true, noCtrl: true, forms: ['box', 'frame'] }, // solid, or a frame of square bars
+  cyl: { name: '원통', en: 'Cylinder', shape: 'cyl', w: 80, d: 80, h: 150, place: 'plinth', face: 'front', ctrl: 75, action: 'press', prop: true, noCtrl: true },
+  plate: { name: '판', en: 'Plate', shape: 'plate', w: 100, d: 100, h: 5, place: 'plinth', face: 'top', ctrl: 5, action: 'press', prop: true, noCtrl: true }, // an acrylic-like sheet
+  tube: { name: '튜브 용기', en: 'Squeeze tube', shape: 'box', look: 'tube', w: 50, d: 34, h: 160, place: 'plinth', face: 'front', ctrl: 80, action: 'press', prop: true, noCtrl: true }, // stands on its cap, the crimped end up
+  pump: { name: '펌프 용기', en: 'Pump bottle', shape: 'box', look: 'pump', w: 70, d: 70, h: 210, place: 'plinth', face: 'front', ctrl: 190, action: 'press', prop: true, noCtrl: true }, // a shampoo bottle: the pump head stays as it is, the body round or square
+  cream: { name: '크림 용기', en: 'Cream jar', shape: 'box', look: 'cream', w: 62, d: 62, h: 48, place: 'plinth', face: 'front', ctrl: 24, action: 'press', prop: true, noCtrl: true }, // a squat glass jar of cream under a wide screw lid
+  lipstick: { name: '립스틱 용기', en: 'Lipstick case', shape: 'box', look: 'lipstick', w: 22, d: 22, h: 80, place: 'plinth', face: 'front', ctrl: 40, action: 'press', prop: true, noCtrl: true }, // a small case with its cap, round or square
+  disc: { name: '원판', en: 'Disc', shape: 'cyl', w: 120, d: 120, h: 10, place: 'plinth', face: 'top', ctrl: 10, action: 'press', prop: true, noCtrl: true }, // a round plate
+  trap: { name: '사다리꼴', en: 'Trapezoid', shape: 'box', look: 'trap', w: 100, d: 100, h: 100, place: 'plinth', face: 'front', ctrl: 100, action: 'press', prop: true, noCtrl: true }, // a tapered block or round: narrower at the top or the bottom, by a draft angle
+  // parcel boxes in the post office's standard sizes, carried in both hands from underneath
+  parcel1: { name: '택배박스 1호', en: 'Parcel box No.1', shape: 'box', look: 'parcel', w: 220, d: 190, h: 90, place: 'hand', face: 'front', ctrl: 45, action: 'press', noCtrl: true },
+  parcel2: { name: '택배박스 2호', en: 'Parcel box No.2', shape: 'box', look: 'parcel', w: 270, d: 180, h: 150, place: 'hand', face: 'front', ctrl: 75, action: 'press', noCtrl: true },
+  parcel3: { name: '택배박스 3호', en: 'Parcel box No.3', shape: 'box', look: 'parcel', w: 340, d: 250, h: 210, place: 'hand', face: 'front', ctrl: 105, action: 'press', noCtrl: true },
+  parcel4: { name: '택배박스 4호', en: 'Parcel box No.4', shape: 'box', look: 'parcel', w: 410, d: 310, h: 280, place: 'hand', face: 'front', ctrl: 140, action: 'press', noCtrl: true },
+  parcel5: { name: '택배박스 5호', en: 'Parcel box No.5', shape: 'box', look: 'parcel', w: 480, d: 380, h: 340, place: 'hand', face: 'front', ctrl: 170, action: 'press', noCtrl: true },
+  parcel6: { name: '택배박스 6호', en: 'Parcel box No.6', shape: 'box', look: 'parcel', w: 520, d: 480, h: 400, place: 'hand', face: 'front', ctrl: 200, action: 'press', noCtrl: true },
+  parcel7: { name: '택배박스 7호', en: 'Parcel box No.7', shape: 'box', look: 'parcel', w: 620, d: 480, h: 400, place: 'hand', face: 'front', ctrl: 200, action: 'press', noCtrl: true },
+  trolley: { name: '수납 트롤리', en: 'Storage trolley', shape: 'box', look: 'trolley', w: 450, d: 350, h: 800, place: 'floor', face: 'top', ctrl: 860, action: 'press', noHand: true }, // tiers of trays on castors, pushed by a bar at the back
+  dish: { name: '접시', en: 'Plate', shape: 'box', look: 'bowl', w: 250, d: 250, h: 25, place: 'table', face: 'top', ctrl: 30, action: 'press', posture: 'sit', prop: true, noCtrl: true }, // a rice bowl, a soup bowl or a shallow bowl, S/M/L
+  bowl: { name: '그릇', en: 'Bowl', shape: 'box', look: 'bowl', w: 115, d: 115, h: 65, place: 'table', face: 'top', ctrl: 30, action: 'press', posture: 'sit', prop: true, noCtrl: true }, // a rice bowl, a soup bowl or a shallow bowl, S/M/L
+  jar: { name: '유리병', en: 'Glass jar', shape: 'box', look: 'jar', w: 80, d: 80, h: 130, place: 'hand', face: 'front', ctrl: 60, action: 'press', noCtrl: true }, // a glass jar with a screw metal lid, 250/500/1000 ml
+  washer: { name: '드럼 세탁기', en: 'Front-load washer', shape: 'box', look: 'washer', w: 600, d: 650, h: 850, place: 'floor', face: 'front', ctrl: 800, action: 'press', noHand: true }, // a round glass door, the dial up on the front
+  fridge: { name: '양문형 냉장고', en: 'Four-door fridge', shape: 'box', look: 'fridge', w: 910, d: 700, h: 1850, place: 'floor', face: 'front', ctrl: 1150, action: 'press', noHand: true }, // four flat doors; the top right one opens on its hinge
+  standac: { name: '스탠드 에어컨', en: 'Tower air conditioner', shape: 'box', look: 'standac', w: 320, d: 320, h: 1850, place: 'floor', face: 'front', ctrl: 1600, action: 'press', noHand: true }, // a slim column with a round display up top: only looked at
+  wallac: { name: '벽걸이 에어컨', en: 'Wall air conditioner', shape: 'box', look: 'wallac', w: 900, d: 220, h: 300, place: 'wall', face: 'front', ctrl: 150, action: 'press', noCtrl: true, noHand: true }, // on the wall up high; its vane swings open
+  frame: { name: '액자', en: 'Picture frame', shape: 'box', look: 'frame', w: 250, d: 22, h: 320, place: 'wall', face: 'front', ctrl: 160, action: 'press', noCtrl: true }, // your picture in a frame, on the wall or stood on a table
+  cushion: { name: '쿠션 팩트', en: 'Cushion compact', shape: 'box', look: 'cushion', w: 84, d: 84, h: 26, place: 'hand', face: 'top', ctrl: 13, action: 'press', noCtrl: true }, // a compact: the lid lifts on a mirror, a puff inside
+  dmirror: { name: '탁상 거울', en: 'Desk mirror', shape: 'box', look: 'dmirror', w: 200, d: 120, h: 320, place: 'table', face: 'front', ctrl: 160, action: 'press', posture: 'sit', noCtrl: true, noHand: true }, // a mirror on a stand, tilted as set
+  pillowSq: { name: '쿠션 정사각', en: 'Cushion, square', shape: 'box', look: 'pillow', w: 450, d: 150, h: 450, place: 'hand', face: 'front', ctrl: 225, action: 'press', posture: 'sit', noCtrl: true }, // a sofa cushion, its corners pinched to points, hugged sitting on the sofa
+  pillowL: { name: '쿠션 롱', en: 'Cushion, long', shape: 'box', look: 'pillow', w: 900, d: 140, h: 350, place: 'hand', face: 'front', ctrl: 175, action: 'press', posture: 'sit', noCtrl: true },
+  shelf: { name: '시스템 선반', en: 'System shelving', shape: 'box', look: 'shelf', w: 1625, d: 400, h: 1430, place: 'floor', face: 'front', ctrl: 800, action: 'press', noCtrl: true, noHand: true }, // square-tube posts and shelves, bays and tiers added or taken away, a closed module at the bottom if wanted
+  window: { name: '창문', en: 'Window', shape: 'box', look: 'window', w: 1200, d: 100, h: 1200, place: 'wall', face: 'front', ctrl: 600, action: 'press', noCtrl: true, noHand: true }, // set in the wall: its frame, sashes and glass; the sill height from the floor
+  door: { name: '문', en: 'Door', shape: 'box', look: 'door', w: 900, d: 140, h: 2100, place: 'floor', face: 'front', ctrl: 1000, action: 'press', noHand: true }, // a door in its frame: press the lever, pull it open
+  microwave: { name: '전자레인지', en: 'Microwave', shape: 'box', look: 'microwave', w: 480, d: 370, h: 280, place: 'counter', face: 'front', ctrl: 70, action: 'press', noHand: true }, // the door with its window swings open on the left
+  ricecooker: { name: '전기밥솥', en: 'Rice cooker', shape: 'box', look: 'ricecooker', w: 270, d: 320, h: 290, place: 'counter', face: 'front', ctrl: 205, action: 'press', noHand: true }, // press the control panel on the front: the lid lifts on the pot
+  humidifier: { name: '가습기', en: 'Humidifier', shape: 'box', look: 'humidifier', w: 180, d: 180, h: 280, place: 'plinth', face: 'front', ctrl: 30, action: 'press', noHand: true }, // a glowing frosted column on a white base
+  pan: { name: '프라이팬', en: 'Frying pan', shape: 'box', look: 'pan', w: 280, d: 480, h: 55, place: 'counter', face: 'front', ctrl: 40, action: 'press', noCtrl: true, noHand: true }, // the handle toward you
+  kettle: { name: '주전자', en: 'Kettle', shape: 'box', look: 'kettle', w: 285, d: 148, h: 205, place: 'counter', face: 'front', ctrl: 100, action: 'press', noCtrl: true, noHand: true }, // a tapered body (narrower at the top) on a power base; the spout a long gooseneck for drip coffee or a short one, chosen in the details
+  pot: { name: '냄비', en: 'Pot', shape: 'box', look: 'pot', w: 220, d: 220, h: 130, place: 'counter', face: 'front', ctrl: 100, action: 'press', noCtrl: true, noHand: true }, // W: the pot's diameter (D follows); two side handles loop out past it; no lid
+  card: { name: '명함', en: 'Business card', shape: 'box', look: 'paper', w: 90, d: 1, h: 50, place: 'hand', face: 'front', ctrl: 25, action: 'press' }, // held up by its edge to be read
+  photocard: { name: '포토카드', en: 'Photo card', shape: 'box', look: 'paper', w: 55, d: 1, h: 85, place: 'hand', face: 'front', ctrl: 40, action: 'press' }, // 55 x 85, its corners rounded 3 mm, matte, gloss or holographic
+  brochure: { name: '브로셔', en: 'Brochure', shape: 'box', look: 'paper', w: 100, d: 3, h: 210, place: 'hand', face: 'front', ctrl: 100, action: 'press' }, // a folded leaflet
+  pencase: { name: '필통', en: 'Pencil case', shape: 'box', look: 'pencase', w: 200, d: 55, h: 55, place: 'table', face: 'front', ctrl: 27, action: 'press', prop: true, noCtrl: true }, // a soft zipped case
+  snowman: { name: '눈사람', en: 'Snowman', shape: 'box', look: 'snowman', w: 120, d: 120, h: 180, place: 'plinth', face: 'front', ctrl: 100, action: 'press', noCtrl: true }, // balls stacked, each a little into the one below
+  teddy: { name: '곰인형', en: 'Teddy bear', shape: 'box', look: 'teddy', w: 62, d: 55, h: 100, place: 'hand', face: 'front', ctrl: 50, action: 'press', noCtrl: true }, // a sitting bear; up to 20 cm a keyring on its head (not in its height)
+  lightstick: { name: '응원봉', en: 'Light stick', shape: 'box', look: 'lightstick', w: 95, d: 95, h: 250, place: 'hand', face: 'front', ctrl: 120, action: 'press', noCtrl: true }, // a globe on a handle: lights up when used
+  banner: { name: '배너', en: 'Banner stand', shape: 'box', look: 'banner', w: 600, d: 400, h: 1800, place: 'floor', face: 'front', ctrl: 900, action: 'press', noCtrl: true, noHand: true }, // your image on a tall stand
+  aboard: { name: '입간판', en: 'A-board', shape: 'box', look: 'aboard', w: 600, d: 550, h: 1000, place: 'floor', face: 'front', ctrl: 500, action: 'press', noCtrl: true, noHand: true }, // an A-frame sign, your image on its face
+  bookShin: { name: '책 신국판', en: 'Book 152×225', shape: 'box', look: 'book', w: 152, d: 22, h: 225, place: 'hand', face: 'front', ctrl: 100, action: 'press', prop: true, noCtrl: true }, // the common Korean trade book; held up to read
+  book: { name: '책 A5', en: 'Book A5', shape: 'box', look: 'book', w: 148, d: 22, h: 210, place: 'hand', face: 'front', ctrl: 100, action: 'press', prop: true, noCtrl: true }, // stood up: cover, spine and the block of pages
+  bookA6: { name: '책 A6', en: 'Book A6', shape: 'box', look: 'book', w: 105, d: 16, h: 148, place: 'hand', face: 'front', ctrl: 100, action: 'press', prop: true, noCtrl: true },
+  bookB5: { name: '책 B5', en: 'Book B5', shape: 'box', look: 'book', w: 188, d: 18, h: 257, place: 'hand', face: 'front', ctrl: 100, action: 'press', prop: true, noCtrl: true }, // workbooks, magazines, comics
+  bookA4: { name: '책 A4', en: 'Book A4', shape: 'box', look: 'book', w: 210, d: 16, h: 297, place: 'hand', face: 'front', ctrl: 100, action: 'press', prop: true, noCtrl: true }, // textbooks, manuals, picture books
+  sphere: { name: '구', en: 'Sphere', shape: 'sphere', w: 100, d: 100, h: 100, place: 'plinth', face: 'front', ctrl: 50, action: 'press', prop: true, noCtrl: true },
+  cone: { name: '원뿔', en: 'Cone', shape: 'cone', w: 100, d: 100, h: 100, place: 'plinth', face: 'front', ctrl: 75, action: 'press', prop: true, noCtrl: true },
+  ring: { name: '반지', en: 'Ring', shape: 'ring', w: 3, d: 1.6, h: 5.2, size: 11, place: 'hand', face: 'front', ctrl: 0, action: 'press' }, // band width, band thickness, stone (mm); worn on the ring finger
+  desk: FURN({ name: '컴퓨터 책상', en: 'Computer desk', shape: 'desk', style: 'desk', w: 1200, d: 600, h: 740, posture: 'sit' }),
+  standing: FURN({ name: '스탠딩 책상', en: 'Standing desk', shape: 'desk', style: 'standing', w: 1200, d: 700, h: 1000, posture: 'stand' }), // electric legs, 62–127 cm
+  dining: FURN({ name: '식탁', en: 'Dining table', shape: 'desk', style: 'dining', w: 1400, d: 800, h: 740, posture: 'sit' }),
+  living: FURN({ name: '거실 테이블', en: 'Coffee table', shape: 'desk', style: 'coffee', w: 1100, d: 550, h: 420, posture: 'sit' }), // lift-up top
+  bar: FURN({ name: '바 테이블', en: 'Bar table', shape: 'desk', style: 'bar', w: 1200, d: 500, h: 1050, posture: 'sit' }),
+  sink: FURN({ name: '싱크대', en: 'Kitchen sink', shape: 'desk', style: 'sink', w: 1000, d: 600, h: 850, posture: 'stand' }),
+  wardrobe: FURN({ name: '옷장', en: 'Wardrobe', shape: 'desk', style: 'wardrobe', w: 900, d: 600, h: 2000, posture: 'stand' }), // two doors, a hanging rail inside
+  drawer: FURN({ name: '서랍장', en: 'Chest of drawers', shape: 'desk', style: 'drawer', w: 800, d: 450, h: 1000, posture: 'stand' }),
+  armchair: FURN({ name: '1인 소파', en: 'Armchair', shape: 'chair', style: 'armchair', w: 850, d: 560, h: 420 }),
+  sofa2: FURN({ name: '2인 소파', en: '2-seat sofa', shape: 'chair', style: 'sofa', w: 1500, d: 570, h: 420 }),
+  sofa: FURN({ name: '3인 소파', en: '3-seat sofa', shape: 'chair', style: 'sofa', w: 2000, d: 580, h: 420 }),
+  sofa4: FURN({ name: '4인 소파', en: '4-seat sofa', shape: 'chair', style: 'sofa', w: 2600, d: 600, h: 420 }),
+  beanbag: FURN({ name: '빈백', en: 'Beanbag', shape: 'chair', style: 'beanbag', w: 900, d: 900, h: 220 }), // H = how high you sit once it gives way
+  chair: FURN({ name: '의자', en: 'Chair', shape: 'chair', style: 'chair', w: 460, d: 420, h: 440 }),
+  pstool: FURN({ name: '스툴', en: 'Stool', shape: 'chair', style: 'pstool', w: 350, d: 350, h: 450 }), // no backrest
+  stool: FURN({ name: '바 의자', en: 'Bar stool', shape: 'chair', style: 'stool', w: 380, d: 380, h: 750 }),
+  office: FURN({ name: '사무용 의자', en: 'Office chair', shape: 'chair', style: 'office', w: 500, d: 480, h: 460 }),
+};
+/* one product, several sizes: the product is picked first, then its size */
+const FAMILIES = {
+  parcel: { ko: '택배박스', en: 'Parcel box', last: 'parcel4', sizes: [['parcel1', '1호', 'No.1'], ['parcel2', '2호', 'No.2'], ['parcel3', '3호', 'No.3'], ['parcel4', '4호', 'No.4'], ['parcel5', '5호', 'No.5'], ['parcel6', '6호', 'No.6'], ['parcel7', '7호', 'No.7']] },
+  laptop: { ko: '노트북', en: 'Laptop', sizes: [['macbook', '13인치', '13"'], ['macbook15', '15인치', '15"'], ['macbook17', '17인치', '17"']] },
+  keyboard: { ko: '키보드', en: 'Keyboard', sizes: [['keyboard', '풀배열', 'Full size'], ['keyboardTkl', '텐키리스', 'Tenkeyless']] },
+  case: { ko: '이어버드 케이스', en: 'Earbuds case', sizes: [['airpods', '세움형 사각', 'Upright square'], ['airpodsR', '세움형 원형', 'Upright round'], ['budsSq', '눕힘형 사각', 'Flat square'], ['budsR', '눕힘형 원형', 'Flat round']] },
+  pillow: { ko: '쿠션', en: 'Cushion', sizes: [['pillowSq', '정사각 45×45', 'Square 45×45'], ['pillowL', '롱 35×90', 'Long 35×90']] },
+  mouse: { ko: '마우스', en: 'Mouse', sizes: [['mouseG', '게이밍', 'Gaming'], ['mouseV', '버티컬', 'Vertical']] },
+  tv: { ko: 'TV', en: 'TV', last: 'tv65', sizes: [['tv32', '32인치', '32"'], ['tv43', '43인치', '43"'], ['tv50', '50인치', '50"'], ['tv55', '55인치', '55"'], ['tv65', '65인치', '65"'], ['tv75', '75인치', '75"'], ['tv85', '85인치', '85"'], ['tv98', '98인치', '98"'], ['tv115', '115인치', '115"']] },
+  monitor: { ko: '모니터', en: 'Monitor', last: 'mon27', sizes: [['mon24', '24인치', '24"'], ['mon27', '27인치', '27"'], ['mon32', '32인치', '32"'], ['mon27c', '커브드 27인치', 'Curved 27"'], ['mon32c', '커브드 32인치', 'Curved 32"']] },
+  speaker: { ko: '블루투스 스피커', en: 'Bluetooth speaker', sizes: [['speaker', '원통', 'Round'], ['speakerbox', '큐브', 'Cube']] },
+  book: { ko: '책', en: 'Book', last: 'bookShin', sizes: [['bookA6', 'A6', 'A6'], ['book', 'A5', 'A5'], ['bookShin', '신국판', '152×225'], ['bookB5', 'B5', 'B5'], ['bookA4', 'A4', 'A4']] },
+  fold: { ko: '폴더블폰', en: 'Foldable phone', last: 'foldxl', sizes: [['foldxl', '와이드 7.6인치', 'Wide 7.6"'], ['fold', '8인치', '8"']] }, // the wide one first, and the default
+  phone: { ko: '스마트폰', en: 'Smartphone', last: 'galaxy', sizes: [['phonemini', '5.4인치 미니', '5.4" mini'], ['phone', '6.3인치', '6.3"'], ['galaxy', '6.9인치', '6.9"']] },
+  tablet: { ko: '태블릿', en: 'Tablet', sizes: [['ipadmini', '8.3인치 미니', '8.3" mini'], ['ipadair', '11인치', '11"'], ['ipad13', '13인치', '13"']] },
+  sofa: { ko: '소파', en: 'Sofa', sizes: [['armchair', '1인', '1-seat'], ['sofa2', '2인', '2-seat'], ['sofa', '3인', '3-seat'], ['sofa4', '4인', '4-seat']] },
+  paper: { ko: '종이', en: 'Paper', sizes: [['a4', 'A4', 'A4'], ['a3', 'A3', 'A3'], ['a2', 'A2', 'A2'], ['a1', 'A1', 'A1']] },
+  pouch: { ko: '노트북 파우치', en: 'Laptop sleeve', sizes: [['pouch13', '13인치', '13"'], ['pouch16', '16인치', '16"']] },
+  luggage: { ko: '캐리어', en: 'Suitcase', sizes: [['lug20', '20인치', '20"'], ['lug24', '24인치', '24"'], ['lug26', '26인치', '26"'], ['lug28', '28인치', '28"'], ['lug30', '30인치', '30"']] },
+};
+const groupOf = (k) => { const f = Object.keys(FAMILIES).find((n) => FAMILIES[n].sizes.some((x) => x[0] === k)); return PRESET_GROUPS.findIndex(([, keys]) => keys.includes(k) || (f && keys.includes(`fam:${f}`))); }; // the category a product sits in
+const familyOf = (k) => Object.keys(FAMILIES).find((f) => FAMILIES[f].sizes.some((x) => x[0] === k)) || null;
+/* the plain object's forms, each with its own starting size (W, D, H mm) */
+const FORMS = { box: [80, 80, 80], frame: [200, 200, 200], cyl: [80, 80, 150], sphere: [100, 100, 100], cone: [100, 100, 150], plate: [100, 100, 5] };
+const roundSeat = () => S.source === 'box' && S.shape === 'chair' && (S.style === 'stool' || (S.style === 'pstool' && ['legs', 'cyl'].includes((S.det && S.det.form) || 'legs'))); // a round stool: its seat is W across, so D follows W
+const SURF_LIM = { air: [0, 2000], wall: [300, 2200], plinth: [50, 1500], table: [400, 1100], desk: [600, 1250], counter: [750, 1100], vanity: [700, 1400] }; // how low and high a place's height goes (mm)
+const FURN_H = { desk: [400, 2000], standing: [400, 2000], dining: [650, 800], bar: [850, 1150], coffee: [250, 550] }; // a desk or table's own height: sitting desks 600-900, standing ones up to 1250
+const roundBase = (sh = S.shape) => sh === 'cup' || sh === 'cone' || (sh === S.shape && (S.look === 'tumbler' || S.look === 'pot' || roundSeat())); // W = D (a cylinder can be deeper: its middle stretches)
+/* other words people type for a product, searched like its name */
+const ALIAS = { cube: ['네모', '사각', '박스', 'box', 'square'], cyl: ['실린더', '원기둥', 'cylinder'], cone: ['콘'], disc: ['디스크', 'disk'], sphere: ['원', '공', 'ball'], airbuds: ['버드', '버즈', 'buds', '이어폰'], airmax: ['헤드셋'], trap: ['트라페조이드'], plinthp: ['좌대', '받침대'] };
+const PRESET_GROUPS = [
+  [['오브젝트', 'Objects'], ['cube', 'cyl', 'sphere', 'snowman', 'cone', 'trap', 'plate', 'disc', 'plinthp']], // the plain forms
+  [['목업', 'Mockups'], ['fam:paper', 'card', 'photocard', 'brochure', 'fam:book', 'fam:pillow', 'frame', 'dmirror', 'aboard', 'banner', 'lipstick', 'tube', 'pump', 'cream', 'cushion', 'teddy']], // the things designers mock up: print, packaging, small goods
+  [['전자제품', 'Electronics'], ['fam:phone', 'fam:fold', 'flip', 'fam:tablet', 'fam:laptop', 'fam:monitor', 'fam:tv', 'fam:keyboard', 'fam:mouse', 'fam:case', 'fam:speaker', 'lightstick']],
+  [['생활 제품', 'Appliances'], ['air', 'humidifier', 'purifier', 'coffee', 'robot', 'washer', 'fridge', 'standac', 'wallac']],
+  [['주방·식기', 'Kitchen & tableware'], ['tumbler', 'mug', 'glass', 'latte', 'dish', 'bowl', 'jar', 'pan', 'pot', 'kettle', 'microwave', 'ricecooker', 'sink']],
+  [['조명', 'Lighting'], ['floorlamp', 'armlamp', 'tablelamp', 'mushroom', 'pendant']],
+  [['가구', 'Furniture'], ['desk', 'standing', 'dining', 'living', 'bar', 'stool', 'drawer', 'wardrobe', 'shelf', 'trolley', 'chair', 'pstool', 'office', 'fam:sofa', 'beanbag']],
+  [['웨어러블', 'Wearables'], ['glasses', 'sunglasses', 'cap', 'helmet', 'airbuds', 'airmax', 'ring']], // worn on the body: eyewear, a cap, a helmet, earbuds, headphones, a ring
+  [['가방·캐리어', 'Bags & luggage'], ['wallet', 'fam:pouch', 'pencase', 'ecobag', 'hobo', 'backpack', 'fam:luggage', 'fam:parcel']],
+  [['문·창문', 'Doors & windows'], ['door', 'window']],
+];
+/* ring sizes (Korean 호 = Japanese 号): inner diameter 13.0 mm at size 1, +1/3 mm per size */
+const ringD = (n) => 13 + (n - 1) / 3;
+const ringSizeFor = (circ) => Math.round(3 * (circ / Math.PI - 13) + 1);
+/* ring-finger girth at the base, from hand length (about 52 mm for an average adult woman, 59 mm for a man) */
+const fingerCirc = (A, p) => (p.sex === 'F' ? 0.298 : p.sex === 'M' ? 0.316 : 0.305) * A.hand * 1000 * Math.pow(A.g, 0.5);
+const presetName = (k) => L(PRESETS[k].name, PRESETS[k].en);
+/* the person's own seat at a table: office chair, dining chair, bar stool or sofa (H = seat height, mm) */
+const PROPS = {
+  office: { h: 430, w: 0.5, d: 0.48, ko: '사무용 의자', en: 'office chair' },
+  chair: { h: 450, w: 0.44, d: 0.42, ko: '의자', en: 'chair' },
+  stool: { h: 750, w: 0.38, d: 0.38, ko: '바 의자', en: 'bar stool' },
+  sofa: { h: 420, w: 1.7, d: 0.56, ko: '소파', en: 'sofa' },
+};
+const LIFT = { L: 0.23, phi: deg(62) }; // lift-up coffee table: parallel arms swing the top up and toward the sofa
+const LIFT_RISE = LIFT.L * Math.sin(LIFT.phi), LIFT_FWD = LIFT.L * (1 - Math.cos(LIFT.phi));
+const SURF = { floor: 0, table: 0.72, desk: 0.74, counter: 0.85, vanity: 1.0, hand: 0, head: 0, back: 0, plinth: 0.9, air: 1, wall: 1.3 };
+const placeLabel = (k) => ({ floor: L('바닥', 'floor'), table: L('테이블', 'table'), desk: L('책상', 'desk'), counter: L('조리대', 'counter'), vanity: L('젠다이', 'vanity ledge'), hand: L('손', 'hand'), head: L('머리', 'head'), back: L('등', 'back'), plinth: L('단상', 'plinth'), wall: L('벽', 'wall'), air: L('공중', 'midair') })[k];
+const PLACES = ['floor', 'table', 'desk', 'counter', 'hand'];
+const lvText = (k) => ({ good: L('편안', 'Good'), info: L('참고', 'Note'), warn: L('주의', 'Caution'), bad: L('문제', 'Problem') })[k];
+/* the check level as an icon (thumbs up, warning triangle, no, info; a bulb for an AI idea), its word kept as the label for screen readers and on hover */
+const LV_ICON = {
+  good: '<path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/>',
+  warn: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  bad: '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',
+  info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  idea: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
+};
+function setLv(el, level, label = lvText(level), icon = level) {
+  el.className = `lv ${level} ico`;
+  el.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LV_ICON[icon] || LV_ICON.info}</svg>`;
+  el.setAttribute('role', 'img'); el.setAttribute('aria-label', label); el.title = label;
+}
+const RANK = { good: 0, info: 0, warn: 1, bad: 2 };
+const EDGE = 0.05; // front edge of a table or counter (product front face sits at z = 0)
+
+const S = {
+  mode: 'use', view: 'third', guides: true, lens: 35, lensFP: 24, posture: 'stand',
+  ceil: { on: false, std: 'ko', h: 2300, w: 4000, d: 4000, t: 9.5 }, // t: the slab's thickness (mm), its underside at h // a ceiling over the scene, kept from product to product
+  persona: 'adultF', height: PERSONAS.adultF.h, bmi: PERSONAS.adultF.bmi,
+  source: 'box', preset: 'cube', pkey: 'cube', name: '큐브', shape: 'box', style: null, w: 80, d: 80, h: 80, scale: 1, base: { w: 80, d: 80, h: 80 }, screen: false, det: {},
+  seatMode: 'fixed', seatH: 450, lift: 0, look: null, ringSize: 11, noHand: false, noCtrl: true, ghost: true,
+  place: 'plinth', face: 'front', ctrl: 40, action: 'press',
+  model: null, unit: 0.001, zup: false,
+  A: null, E: null, plan: null, handRest: null, pressLocal: null, cupLocal: null,
+};
+const isFurniture = () => S.source === 'box' && (S.shape === 'desk' || S.shape === 'chair');
+const furn = () => (isFurniture() ? S.style || (S.shape === 'desk' ? 'desk' : 'chair') : null); // which kind of furniture
+const propKind = () => (S.source === 'box' && S.look === 'pillow' ? 'sofa' : null) || ({ desk: 'office', standing: 'office', dining: 'chair', bar: 'stool', coffee: 'sofa' })[furn()] || (S.place === 'desk' && !isFurniture() ? 'office' : 'chair');
+const atDesk = () => S.place === 'desk' && !isFurniture(); // a product on the computer desk, its person seated at the keyboard
+const deskLike = (st) => st === 'desk' || st === 'standing';
+const prodName = () => (S.source === 'model' ? S.name : S.pkey === 'box' ? L('박스 목업', 'Box mockup') : S.pkey && PRESETS[S.pkey] ? presetName(S.pkey) : S.name);
+/* persona with the posture this scene actually puts them in */
+function PP() {
+  const p = PERSONAS[S.persona];
+  return S.A && S.A.seated && !p.seated ? { ...p, seated: true, maxFlex: p.maxFlex ?? 25 } : p;
+}
+
+/* a child's or teen's head height (crown to chin, m) by stature (cm): the head grows far more slowly than the body, so a taller child gets
+   more heads, not a bigger head. Fitted to Domljan, Iliev & Jurčević Lulić 2024 (Applied Sciences 14:7185; 1307 children): 5.6-5.7 heads
+   at 2, 18.6 cm at 5, 19.4 cm at 6 (122.7 cm tall), about 4 cm of growth from 2 to 8, 7.5-7.6 heads at 15 */
+const KID_HEAD = [[85, 0.154], [100, 0.17], [115, 0.186], [122.7, 0.1935], [128, 0.1965], [140, 0.202], [152, 0.208], [165, 0.217], [180, 0.229], [195, 0.243]];
+const kidHead = (hcm) => { const T = KID_HEAD; if (hcm <= T[0][0]) return (T[0][1] * hcm) / T[0][0]; for (let i = 1; i < T.length; i++) if (hcm <= T[i][0]) { const [a, ha] = T[i - 1], [b, hb] = T[i]; return ha + ((hcm - a) / (b - a)) * (hb - ha); } const [a, ha] = T[T.length - 1]; return (ha * hcm) / a; };
+/* ---------- body proportions (fractions of stature) ---------- */
+function anthro(p, hcm, bmi) {
+  const H = hcm / 100;
+  const g = Math.sqrt(clamp(bmi, 12, 80) / 22); // girth scales with the square root of BMI (the shape stops changing past BMI 12 and 80: a weight beyond those is taken, not drawn more extreme)
+  const headH = p.kind === 'child' || p.kind === 'teen' ? kidHead(hcm) : H / p.heads; // adults: the 7.25-head canon
+  const shoulderY = H - headH - 0.042 * H;
+  const shJY = shoulderY - 0.02 * H;
+  const hipY = p.leg * H + 0.05 * H;
+  const kneeY = 0.564 * hipY;
+  const ankleY = 0.077 * hipY;
+  const upperArm = 0.186 * H, forearm = 0.146 * H, hand = 0.108 * H;
+  const bi = p.sex === 'M' ? 0.229 : p.sex === 'F' ? 0.219 : 0.222;
+  const reachK = 0.7;
+  const thigh = hipY - kneeY, shank = kneeY - ankleY;
+  const HL = hand, palmLen = 0.46 * HL, palmW = 0.47 * HL, palmT = 0.165 * HL * Math.sqrt(g), fl = HL - palmLen;
+  return {
+    H, g, headH, shoulderY, shJY, hipY, kneeY, ankleY,
+    torso: shJY - hipY, neckLen: H - headH - shJY,
+    thigh, shank, upperArm, forearm, hand, reachK,
+    reach: upperArm + forearm + reachK * hand,
+    armLen: upperArm + forearm + hand,
+    span: 1.15 * hand,
+    popliteal: ankleY + shank - 0.045 * H, // seat height that puts the feet flat on the floor
+    buttockKnee: 0.28 * H, // buttock to back of the knee
+    shJX: (bi / 2 - 0.015) * H * (1 + 0.5 * Math.max(0, g - 1.2)), shoulderHalf: (bi / 2) * H * (1 + 0.5 * Math.max(0, g - 1.2)), // a very heavy build: the arms set out past the broader chest
+    hipX: (p.sex === 'F' ? 0.052 : 0.049) * H,
+    headW: headH * 0.72, headD: headH * 0.88,
+    neckR: 0.027 * H * Math.sqrt(g),
+    chestW: (p.sex === 'M' ? 0.19 : 0.178) * H * g, chestD: (p.sex === 'F' ? 0.122 : 0.128) * H * g,
+    waistW: (p.sex === 'M' ? 0.145 : p.sex === 'F' ? 0.128 : 0.138) * H * g, waistD: (p.sex === 'F' ? 0.098 : 0.106) * H * g, // slim, model-like waist
+    hipW: (p.sex === 'F' ? 0.205 : 0.19) * H * Math.pow(g, 0.9), hipD: 0.128 * H * g,
+    upperArmR: 0.022 * H * g, forearmR: 0.0185 * H * g,
+    thighR: 0.043 * H * g, calfR: 0.029 * H * g,
+    footL: 0.152 * H, footW: 0.056 * H,
+    seated: !!p.seated, chair: p.seated ? 'wheel' : null, seatTop: 0.48,
+    hd: {
+      HL, palmLen, palmW, palmT,
+      // index, middle, ring, little: knuckle height and spread, length vs middle, radius
+      fingers: [[0.96, -0.36, 0.92, 0.054], [1, -0.12, 1, 0.056], [0.97, 0.12, 0.95, 0.052], [0.89, 0.35, 0.76, 0.045]].map(([y, z, l, r]) => ({
+        y: y * palmLen, z: z * palmW, L: [0.45, 0.3, 0.25].map((k) => k * l * fl), r: [r, r * 0.93, r * 0.86].map((v) => v * HL),
+      })),
+      thumb: { base: new V3(0.3 * palmT, 0.38 * palmLen, -0.5 * palmW), L: [0.2, 0.165].map((k) => k * HL), r: [0.055, 0.05].map((k) => k * HL) }, // two segments from the knuckle at the palm's edge, slim like a finger (a mannequin hand's proportions)
+    },
+  };
+}
+
+/* two-bone IK: root S0 -> target T, segment lengths a and b, middle joint bends toward pole */
+function ik2(S0, T, a, b, pole) {
+  const v = new V3().subVectors(T, S0);
+  const d = v.length();
+  const dc = clamp(d, Math.abs(a - b) + 1e-4, (a + b) * 0.9995);
+  const u = d > 1e-6 ? v.multiplyScalar(1 / d) : new V3(0, -1, 0);
+  const ang = Math.acos(clamp((a * a + dc * dc - b * b) / (2 * a * dc), -1, 1));
+  let w = pole.clone().normalize();
+  w.addScaledVector(u, -w.dot(u));
+  if (w.lengthSq() < 1e-8) { w = Math.abs(u.x) < 0.9 ? new V3(1, 0, 0) : new V3(0, 0, 1); w.addScaledVector(u, -w.dot(u)); }
+  w.normalize();
+  const E = S0.clone().addScaledVector(u, Math.cos(ang) * a).addScaledVector(w, Math.sin(ang) * a);
+  const W = S0.clone().addScaledVector(u, dc);
+  return { E, W, d };
+}
+
+/* skeleton in the body's own frame: feet on y = 0, facing +Z, right side = -X */
+function basePose(A, p, flex, nodK = 0) { // nodK: how far into the action (the head bows only then)
+  const H = A.H;
+  const th = deg(flex + (A.seated ? 0 : p.stoop || 0));
+  const P = { legs: [] };
+  if (!A.seated) {
+    const leg = A.thigh + A.shank;
+    const back = 0.2 * A.torso * Math.sin(deg(flex)); // hips move back when bending forward
+    const py = A.ankleY + Math.sqrt(Math.max(leg * leg - back * back, 0)) * (p.stoop ? 0.985 : 0.997);
+    P.pelvis = new V3(0, py, -back);
+    for (const s of [-1, 1]) {
+      const hip = new V3(s * A.hipX, py, -back);
+      const ankle = new V3(s * A.hipX * 1.06, A.ankleY, 0);
+      P.legs.push({ hip, knee: ik2(hip, ankle, A.thigh, A.shank, new V3(0, 0, 1)).E, ankle, toe: 0 });
+    }
+  } else {
+    const py = A.seatTop + 0.055 * H;
+    P.pelvis = new V3(0, py, 0);
+    for (const s of [-1, 1]) {
+      const hip = new V3(s * A.hipX, py, 0);
+      if (A.chair === 'wheel') {
+        const knee = new V3(s * A.hipX * 1.15, py + 0.012, A.thigh);
+        P.legs.push({ hip, knee, ankle: new V3(s * A.hipX * 1.15, knee.y - A.shank, A.thigh + 0.03), toe: 0 });
+      } else P.legs.push(seatedLeg(A, hip, s));
+    }
+  }
+  P.spine = new V3(0, Math.cos(th), Math.sin(th));
+  P.neckBase = P.pelvis.clone().addScaledVector(P.spine, A.torso);
+  const nth = (th < 0 ? th * 0.3 : th * 0.55) + (p.stoop && !A.seated ? deg(8) : 0) + (S.nod || 0) * nodK; // leaning back, the head stays more upright; S.nod: bowed to look down at something, while acting
+  P.neckDir = new V3(0, Math.cos(nth), Math.sin(nth));
+  P.headFwd = new V3(0, -Math.sin(nth), Math.cos(nth));
+  P.neckTop = P.neckBase.clone().addScaledVector(P.neckDir, A.neckLen);
+  P.headCenter = P.neckTop.clone().addScaledVector(P.neckDir, A.headH * 0.5);
+  P.eye = P.headCenter.clone().addScaledVector(P.neckDir, HEAD_MESH.eye[0] * A.headH).addScaledVector(P.headFwd, (HEAD_MESH.eye[1] + 0.01) * A.headH); // at the closed eyes of the head sculpt
+  P.shR = P.neckBase.clone().add(new V3(-A.shJX, 0, 0));
+  P.shL = P.neckBase.clone().add(new V3(A.shJX, 0, 0));
+  return P;
+}
+
+/* thigh radius along its length (fraction 0 at the hip, 1 at the knee), from the thigh's lathe profile */
+function thighProfile(f) {
+  const pts = [[0.12, 1], [0.34, 0.96], [0.64, 0.83], [0.9, 0.67], [0.98, 0.58]];
+  if (f <= pts[0][0]) return 1;
+  for (let i = 1; i < pts.length; i++) if (f <= pts[i][0]) { const [a, ra] = pts[i - 1], [b, rb] = pts[i]; return ra + ((f - a) / (b - a)) * (rb - ra); }
+  return 0.58;
+}
+/* seated leg: the thigh lies on the seat and may tip down only as far as the seat's front edge lets it.
+   Feet go on a footrest (bar stool), flat on the floor, or hang with the toes pointing down when the seat is too high. */
+function seatedLeg(A, hip, s) {
+  const x = s * A.hipX * 1.1;
+  if (A.footrest) {
+    const r = ik2(hip, new V3(x, A.footrest.y + A.ankleY + 0.002, A.footrest.z + 0.03), A.thigh, A.shank, new V3(0, 1, 1)); // the heel flat on the front of the ring, on it (not through it) and clear of the legs behind
+    return { hip, knee: r.E, ankle: r.W, toe: 0 };
+  }
+  const zf = clamp(A.seatEdge ?? A.thigh * 0.75, 0.04, A.thigh * 0.96);
+  const under = A.thighR * thighProfile(zf / A.thigh) - 0.02; // the thigh's underside at the edge, soft tissue pressed in
+  const aMax = Math.max(deg(3), Math.atan2(hip.y - A.seatTop - under, zf));
+  const r = ik2(hip, new V3(x * (A.lounge ? 1.25 : 1), A.ankleY, A.lounge ? A.thigh + 0.5 * A.shank : A.thigh * 0.92 + 0.02), A.thigh, A.shank, new V3(0, 1, 1)); // a lounger stretches the legs out
+  const td = new V3().subVectors(r.E, hip), down = Math.atan2(-td.y, Math.hypot(td.x, td.z));
+  if (r.d <= (A.thigh + A.shank) * 0.999 && down <= aMax) return { hip, knee: r.E, ankle: r.W, toe: 0 };
+  const knee = new V3(s * A.hipX * 1.05, hip.y - A.thigh * Math.sin(aMax), A.thigh * Math.cos(aMax));
+  const c = (knee.y - A.ankleY) / A.shank;
+  const b = c < 1 ? Math.max(deg(6), Math.acos(c)) : deg(6); // reach forward to the floor, or hang
+  const ankle = new V3(x, knee.y - A.shank * Math.cos(b), knee.z + A.shank * Math.sin(b));
+  return { hip, knee, ankle, toe: clamp((ankle.y - A.ankleY) / (0.55 * A.footL), 0, 1) };
+}
+
+const armIK = (sh, T, A, pole) => { const r = ik2(sh, T, A.upperArm, A.forearm, pole); return { sh, el: r.E, wr: r.W }; };
+const loungeWide = (A) => Math.max(A.hipX + 0.19, Math.max(A.hipW, A.waistW) / 2 + 0.1) > 0.25; // too broad for the hands to lie on the beanbag beside the hips: on the thighs instead
+function restWrist(A, P, s) {
+  if (A.lounge && !loungeWide(A)) { const x = s * Math.max(A.hipX + 0.19, Math.max(A.hipW, A.waistW) / 2 + 0.1), z = -0.04, tys = typeof loungeTop === 'function' ? [-0.02, 0.04, 0.09, 0.14, 0.18].flatMap((dz) => [-0.035, 0, 0.035, -s * 0.06].map((dx) => loungeTop(x + dx, z + dz))).filter((v) => v != null) : [], ty = tys.length ? Math.max(...tys) : null; return new V3(x, ty != null ? Math.max(ty, P.pelvis.y - 0.05) + A.hd.palmT / 2 + 0.006 : P.pelvis.y + 0.03, z); } // sunk in a beanbag: arms lie on it beside the hips, the hands on its surface
+  if (A.seated) return seatedRest(A, P, s).W; // on top of the thigh, the palm resting on it
+  const sh = s < 0 ? P.shR : P.shL, y = sh.y - (A.upperArm + A.forearm) * 0.985;
+  const pr = limbProfiles(A, PERSONAS[S.persona]), bp = S.place === 'back' && S.look === 'backpack', pole = new V3(s * 0.25, -0.3, -1);
+  let out = bp ? 0.085 : 0.052; // a backpack's straps under the arms hold them a little further out
+  for (let it = 0; it < 3; it++) { // clear of the hip and thigh beside it (wider on a heavier body), the hand as the arm actually holds it
+    const W = sh.clone().add(new V3(s * out, y - sh.y, 0.03)), rc = armIK(sh, W, A, pole), F = handFrame(new V3(-s, 0, 0), new V3().subVectors(rc.wr, rc.el));
+    let need = 0; for (const [p, r] of hangingHand(A, W, F, s)) need = Math.max(need, bodySideAt(A, P, s, p.y, pr, p.z) + r + 0.003 - s * p.x);
+    if (need <= 0.0005) break; out += need;
+  }
+  if (bp && typeof WORN_STRAPS !== 'undefined' && WORN_STRAPS) { // and the arm clear of the straps where they run round the side under it
+    const st = WORN_STRAPS.find((w) => w.s === s), Ly = sh.y - y;
+    if (st) for (const p of st.P) { const dy = sh.y - p.y; if (dy < 0.12 || dy > Ly * 0.8) continue; const r = dy < A.upperArm ? profAt(pr.arm[0], dy / A.upperArm) : profAt(pr.arm[1], (dy - A.upperArm) / A.forearm); out = Math.max(out, ((s * p.x + st.t / 2 + 0.006 + r - Math.abs(sh.x)) * Ly) / dy); }
+  }
+  return sh.clone().add(new V3(s * out, y - sh.y, 0.03));
+}
+/* a hand hanging relaxed at wrist W in frame F (body frame), side s: points on its palm face and its finger joints, each with its thickness */
+function hangingHand(A, W, F, s) {
+  const HD = A.hd, mz = s < 0 ? 1 : -1, pts = [0, 0.33, 0.67, 1].flatMap((k) => [-0.4, 0, 0.4].map((w) => [new V3(HD.palmT / 2, k * HD.palmLen, w * HD.palmW), 0])); // the left hand is the mirror image
+  if (S.handRest) fingerPts(HD, S.handRest).forEach((d, i) => { const r = i < 4 ? HD.fingers[i].r : HD.thumb.r; d.forEach((q, j) => pts.push([q, r[Math.min(j, r.length - 1)]])); }); // the relaxed fingers curl in, toward the palm's side
+  return pts.map(([q, r]) => [W.clone().addScaledVector(F.x, q.x).addScaledVector(F.y, q.y).addScaledVector(F.z, q.z * mz), r]);
+}
+/* how far out from the middle the body reaches on side s at height y and depth z, standing: the hips (the torso's lowest sections as
+   buildBody makes them, taken as ovals) and the thigh (its round limb piece, hip to knee). pr: limbProfiles */
+function bodySideAt(A, P, s, y, pr, z) {
+  const l = P.legs[s < 0 ? 0 : 1], f = (y - P.pelvis.y) / A.torso;
+  let m = f <= 0.45 ? torsoHalfAt(A, P, y, z) : 0; // the hips and the waist beside the hand (wider on a heavier body)
+  if (l) { const t = (l.hip.y - y) / Math.max(1e-6, l.hip.y - l.knee.y); if (t >= 0 && t <= 1) { const r = profAt(pr.leg[0], t), dz = z - (l.hip.z + (l.knee.z - l.hip.z) * t); if (Math.abs(dz) < r) m = Math.max(m, s * (l.hip.x + (l.knee.x - l.hip.x) * t) + Math.sqrt(r * r - dz * dz)); } }
+  return m;
+}
+/* seated, the hand at rest: on top of the thigh halfway to the knee, the palm down on it and the fingers along it (so they follow it down
+   toward the knee, under a table's edge), turned in a little. Returns the wrist and the hand's frame */
+function seatedRest(A, P, s) {
+  const l = P.legs[s < 0 ? 0 : 1], d = l.knee.clone().sub(l.hip).normalize(), up = new V3(0, 1, 0).addScaledVector(d, -d.y).normalize(), pr = limbProfiles(A, PERSONAS[S.persona]).leg[0];
+  const at = (t) => l.hip.clone().lerp(l.knee, t).addScaledVector(up, profAt(pr, t) + A.hd.palmT / 2 + 0.004);
+  const clear = (W) => { for (let y = W.y - 0.02; y <= W.y + 0.041; y += 0.015) for (const u of [-0.04, 0, 0.04]) if (W.z - 0.02 < torsoFrontAt(A, P, y, W.x + u)) return false; return true; };
+  let t = 0.5; while (t < 0.72 && !clear(at(t))) t += 0.025; /* a heavy belly over the lap: the hand further down the thigh, clear of it */
+  if (clear(at(t))) return { W: at(t), F: handFrame(up.clone().negate(), d.clone().add(new V3(-s * 0.15, 0, 0))) };
+  /* still under it: the palm cupped over the knee instead, out past the belly */
+  const kr = jointSizes(limbProfiles(A, PERSONAS[S.persona])).kn;
+  const Wk = l.knee.clone().addScaledVector(up, kr + A.hd.palmT / 2 + 0.004).addScaledVector(d, -0.45 * A.hd.palmLen);
+  if (clear(Wk) && !(S.bellyPush > 0)) return { W: Wk, F: handFrame(up.clone().negate(), d.clone().add(new V3(-s * 0.15, 0, 0))) }; // not under a table drawn back for the belly: its top would be on the hand
+  const ar = A.chair === 'product' && typeof holder !== 'undefined' && holder.userData.armrests; // in an office chair: the hands on its armrests
+  if (ar) { const top = human.worldToLocal(holder.localToWorld(new V3(s * ar.ax, ar.y, ar.z + ar.len * 0.3)));
+    if (torsoHalfAt(A, P, top.y + 0.02, 0) > Math.abs(top.x) - 0.06) { const yb = P.pelvis.y + 0.56 * A.torso, gb = { W: new V3(s * 0.12, yb, torsoFrontAt(A, P, yb, s * 0.12)), F: handFrame(new V3(0, -0.3, -1), new V3(-s * 0.95, -0.15, 0)), hp: flatPose() }; clearOfTorso(gb, A, P, true); return gb; } // wider than the armrests: the hands rest on the belly instead
+    return { W: top.add(new V3(0, A.hd.palmT / 2 + 0.004, -0.5 * A.hd.palmLen)), F: handFrame(new V3(0, -1, 0), new V3(-s * 0.1, 0, 1)) }; }
+  const y = P.pelvis.y + 0.45 * A.torso, z = 0.15 * torsoFrontAt(A, P, y, 0), g = { W: new V3(s * 0.1, y + 0.06, z), F: handFrame(new V3(-s, -0.2, 0), new V3(0, -1, 0.05)), hp: flatPose() }; /* a belly out over the knees: the hands hang against its sides, clear of anything in front */
+  clearOfTorso(g, A, P, true, new V3(s, 0, 0)); return g;
+}
+const holdWrist = (A, P) => new V3(P.shR.x + 0.044 * A.H, P.shR.y - 0.5 * A.upperArm, P.shR.z + 0.9 * A.forearm);
+
+/* ---------- hand: fingers curl until they touch the object ----------
+   hand space: x = palm normal, y = toward the fingertips, z = toward the little finger (right hand) */
+const FAX = new V3(0, 0, -1); // finger flex axis
+function sdf2(sh, x, y) {
+  if (sh.kind === 'c') return Math.hypot(x - sh.cx, y - sh.cy) - sh.r;
+  const rc = sh.rc || 0, qx = Math.abs(x - sh.cx) - sh.ax + rc, qy = Math.abs(y - sh.cy) - sh.by + rc; // a box section, its corners rounded by rc
+  return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - rc;
+}
+const segDist = (q, a, b) => { const ab = new V3().subVectors(b, a), t = clamp(new V3().subVectors(q, a).dot(ab) / Math.max(ab.lengthSq(), 1e-12), 0, 1); return q.distanceTo(a.clone().addScaledVector(ab, t)); };
+function hits(sh, p, d, L, r, caps) {
+  for (let i = 1; i <= 6; i++) {
+    const t = (L * i) / 6, z = p.z + d.z * t;
+    if (sh.sdf3 ? sh.sdf3(p.x + d.x * t, p.y + d.y * t, z) < r * 0.92 : z >= sh.z0 - 0.8 * r && z <= sh.z1 + 0.8 * r && sdf2(sh, p.x + d.x * t, p.y + d.y * t) < r * 0.92) return true; // a finger just past the end still has its thickness over it // sdf3: a real 3-D obstacle (a cup's handle and wall)
+    if (caps) { const q = p.clone().addScaledVector(d, t); for (const [a, b, rc] of caps) if (segDist(q, a, b) < (r + rc) * 0.92) return true; } // the closed fingers are in the way too
+  }
+  return false;
+}
+function solve(sh, base, d0, axis, L, r, maxD, minD = [-10, -10, -10], caps = null) {
+  const ang = [], p = base.clone();
+  let phi = 0;
+  for (let j = 0; j < L.length; j++) {
+    let th = 0;
+    const hit = (t) => hits(sh, p, d0.clone().applyAxisAngle(axis, phi + t), L[j], r[j], caps);
+    let past = -1;
+    if (hit(0) && sh.curlPast) for (let t = deg(3); t <= deg(maxD[j]) + 1e-6; t += deg(3)) if (!hit(t)) { past = t; break; } // a wall straight ahead (a cup beyond its handle): bend on past it, into the gap
+    if (past >= 0) {
+      th = past;
+      for (let t = past + deg(3); t <= deg(maxD[j]) + 1e-6; t += deg(3)) { if (hit(t)) break; th = t; }
+    } else if (hit(0)) {
+      th = deg(minD[j]);
+      for (let t = -deg(3); t >= deg(minD[j]) - 1e-6; t -= deg(3)) if (!hit(t)) { th = t; break; }
+    } else {
+      for (let t = deg(3); t <= deg(maxD[j]) + 1e-6; t += deg(3)) { if (hit(t)) break; th = t; }
+    }
+    ang.push(th);
+    phi += th;
+    p.addScaledVector(d0.clone().applyAxisAngle(axis, phi), L[j]);
+  }
+  return ang;
+}
+/* as solve, but a finger that cannot get round (a wall in the way) folds in less until no part of it is inside anything */
+function solveClear(sh, base, d0, axis, L, r, maxD, caps = null) {
+  const inside = (ang) => { const p = digitPts(base, d0, axis, L, ang); return p.slice(0, -1).some((q, j) => hits(sh, q, p[j + 1].clone().sub(q).normalize(), L[j], r[j], caps)); };
+  const ang = solve(sh, base, d0, axis, L, r, maxD, undefined, caps);
+  if (!inside(ang)) return ang;
+  // all three joints curling together, as a hand closes, until the finger first touches
+  let best = [0, 0, 0].map((v, j) => deg(j ? 2 : 0));
+  for (let t = 3; t <= maxD[0] + 1e-6; t += 3) { const a = [t, 1.15 * t, 0.9 * t].map((v, j) => deg(Math.min(v, maxD[j]))); if (inside(a)) break; best = a; }
+  return best;
+}
+const restPose = () => ({ f: [0, 1, 2, 3].map((i) => [deg(12 + 4 * i), deg(20 + 6 * i), deg(12 + 3 * i)]), tm: new V3(0.35, 0.8, -0.48).normalize(), tq: new V3(0.6, 0, 0.8).normalize(), t: [deg(10), deg(14)] });
+const pointPose = () => ({ f: [[deg(4), deg(4), deg(3)], ...[1, 2, 3].map(() => [deg(80), deg(100), deg(62)])], tm: new V3(0.55, 0.62, 0.55).normalize(), tq: new V3(0, 1, 0), t: [deg(20), deg(25)] });
+const showPose = () => ({ f: [0, 1, 2, 3].map((i) => [deg(6 + 3 * i), deg(10 + 4 * i), deg(6 + 2 * i)]), tm: new V3(0.3, 0.75, -0.6).normalize(), tq: new V3(0.6, 0, 0.8).normalize(), t: [deg(8), deg(10)] }); // relaxed open hand, for showing a ring
+const typePose = () => ({ f: [0, 1, 2, 3].map((i) => [deg(22 + 3 * i), deg(42), deg(18)]), tm: new V3(0.55, 0.72, -0.42).normalize(), tq: new V3(0.6, 0.1, 0.8).normalize(), t: [deg(8), deg(12)] }); // curled onto the keys, thumb over the space bar
+const flatPose = () => ({ f: [0, 1, 2, 3].map((i) => [deg(4 + i), deg(6 + i), deg(4)]), tm: new V3(0.15, 0.7, -0.7).normalize(), tq: new V3(0.5, 0, 0.86).normalize(), t: [deg(6), deg(8)] });
+/* a two-bone thumb reaching a spot: as a pose (direction, bend plane, joint angles) */
+function thumbIK(HD, tip, pole) {
+  const T = HD.thumb, ik = ik2(T.base, tip, T.L[0], T.L[1], pole);
+  const u1 = ik.E.clone().sub(T.base).normalize(), u2 = ik.W.clone().sub(ik.E).normalize();
+  let ax = new V3().crossVectors(u1, u2);
+  const s = ax.length();
+  if (s < 1e-5) ax = new V3().crossVectors(u1, pole);
+  ax.normalize();
+  return { tm: u1, tq: new V3().crossVectors(ax, u1).normalize(), t: [0, Math.atan2(s, u1.dot(u2))], E: ik.E, W: ik.W, reach: ik.d / (T.L[0] + T.L[1]) };
+}
+function gripPose(HD, sh) {
+  const f = HD.fingers.map((F) => solveClear(sh, new V3(0, F.y, F.z), UP, FAX, F.L, F.r, [90, 105, 85]));
+  const caps = [];
+  HD.fingers.forEach((F, i) => { const q = digitPts(new V3(0, F.y, F.z), UP, FAX, F.L, f[i]); for (let j = 0; j + 1 < q.length; j++) caps.push([q[j], q[j + 1], F.r[j], i]); });
+  // the thumb wraps the other way round from its root beside the palm, its pad coming to rest on the object, or, round a thin thing
+  // the fingers have closed past, on the front of the closed fingers: never through either, never sticking out into the air
+  const T = HD.thumb, rt = T.r[1], C = new V3(sh.cx, sh.cy, 0), inObj = (q, r) => q.z >= sh.z0 && q.z <= sh.z1 && sdf2(sh, q.x, q.y) < r * 0.92;
+  const clearOf = (q, r) => !inObj(q, r) && caps.every(([a, b, rc]) => segDist(q, a, b) >= (r + rc) * 0.92);
+  const collide = (hp) => {
+    const pts = digitPts(T.base, hp.tm, new V3().crossVectors(hp.tm, hp.tq).normalize(), T.L, hp.t);
+    for (let j = 0; j < 2; j++) for (let k = j ? 1 : 3; k <= 8; k++) {
+      const q = pts[j].clone().lerp(pts[j + 1], k / 8), r = T.r[j];
+      if (!clearOf(q, r)) return true;
+      if (q.x < HD.palmT / 2 + r * 0.6 && q.y > 0.1 * HD.palmLen && q.y < HD.palmLen && Math.abs(q.z) < 0.45 * HD.palmW) return true; // into the palm
+    }
+    return false;
+  };
+  const a0 = Math.atan2(T.base.y - sh.cy, T.base.x - sh.cx);
+  let best = null;
+  for (const zt of [-0.036, -0.03, -0.042, -0.024].map((k) => k * HD.HL / 0.172)) {
+    for (let da = 20; da <= 250; da += 6) {
+      const th = a0 + deg(da), u = new V3(Math.cos(th), Math.sin(th), 0);
+      // march outward from the axis until the pad is clear of the object and the fingers, then sit it there
+      let rr = 0.004, tip = null;
+      for (; rr < 0.09; rr += 0.0015) { const q = C.clone().addScaledVector(u, rr); q.z = zt; if (clearOf(q, rt * 0.9 + 0.0008)) { tip = q; break; } }
+      if (!tip) continue;
+      const dist = tip.distanceTo(T.base);
+      if (dist > 0.985 * (T.L[0] + T.L[1]) || dist < 0.6 * (T.L[0] + T.L[1])) continue;
+      const mid = T.base.clone().lerp(tip, 0.5), pole = new V3(mid.x - sh.cx, mid.y - sh.cy, 0).normalize().add(new V3(0, 0, -0.3)).normalize();
+      const hp = thumbIK(HD, tip, pole);
+      if (hp.t[1] > deg(75) || collide(hp)) continue;
+      // the further round the better, a pad resting on the object better than on the fingers, the thumb near the index finger's level
+      const onObj = sdf2(sh, tip.x, tip.y) < rt + 0.004 && tip.z >= sh.z0 && tip.z <= sh.z1;
+      const gapE = Math.max(0, Math.min(sdf2(sh, hp.E.x, hp.E.y), ...caps.map(([a, b, rc]) => segDist(hp.E, a, b) - rc)) - T.r[0]); // the knuckle lying close along, not bowed out into the air
+      const score = da + (onObj ? 40 : 0) - Math.abs(zt - HD.fingers[0].z + 0.006) * 1500 - Math.max(0, deg(10) - hp.t[1]) * 40 - gapE * 4000;
+      if (!best || score > best.score) best = { score, hp };
+    }
+  }
+  if (best) return { f, tm: best.hp.tm, tq: best.hp.tq, t: best.hp.t };
+  const tm = new V3(-Math.sin(a0), Math.cos(a0), 0.2).normalize(), tq = new V3(-Math.cos(a0), -Math.sin(a0), 0);
+  const t = solve(sh, T.base, tm, new V3().crossVectors(tm, tq).normalize(), T.L, T.r, [60, 75], [-5, -5], caps); // never bent back
+  return { f, tm, tq, t };
+}
+function blendPose(a, b, k) {
+  if (k <= 0) return a;
+  if (k >= 1) return b;
+  const mix = (x, y) => x + (y - x) * k;
+  return { f: a.f.map((fa, i) => fa.map((v, j) => mix(v, b.f[i][j]))), tm: a.tm.clone().lerp(b.tm, k).normalize(), tq: a.tq.clone().lerp(b.tq, k).normalize(), t: a.t.map((v, j) => mix(v, b.t[j])) };
+}
+function digitPts(base, d0, axis, L, ang) {
+  const pts = [base.clone()];
+  let phi = 0;
+  for (let j = 0; j < L.length; j++) { phi += ang[j]; pts.push(pts[j].clone().addScaledVector(d0.clone().applyAxisAngle(axis, phi), L[j])); }
+  return pts;
+}
+function fingerPts(HD, hp) {
+  const out = HD.fingers.map((F, i) => digitPts(new V3(0, F.y, F.z), UP, FAX, F.L, hp.f[i]));
+  const T = HD.thumb;
+  out.push(digitPts(T.base, hp.tm, new V3().crossVectors(hp.tm, hp.tq).normalize(), T.L, hp.t));
+  return out;
+}

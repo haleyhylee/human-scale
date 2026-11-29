@@ -1,0 +1,16 @@
+# Working on Human Scale
+
+The site is one file, `index.html`, built from the parts in `src/`.
+
+- `src/p1.html`: the page (markup and CSS). `src/p2*.js`–`p8.js`: the script, joined in order.
+  p2 people and presets · p3 scene and product models · p3b the body and hands · p3c product details and grips ·
+  p4 checks · p5 views and labels · p6 UI wiring · p7 model export · p8 product preview pictures (generated).
+- `tools/`: build and test scripts, written for a workspace with the parts in `/home/claude/hs` and the
+  tests in `/home/claude/work/tests`; change those paths to suit.
+  - `build.sh`: joins the parts into `human-scale.html` and checks the syntax.
+  - `make_site.py`: makes the published `index.html`.
+  - `mkdbg.py`: a debug build served on 127.0.0.1:8766 for the Playwright tests.
+  - `smoke.cjs`: opens every preset, reports errors. `handchk.cjs`: checks hands against products (`key:place:k=v`, `--play`).
+  - `thumbs.cjs`: re-renders the preview pictures into `p8.js` (run after a product's model changes).
+
+After a change: build, smoke test, check the changed products with handchk, make the site, commit `index.html` and `src/`.

@@ -1,0 +1,376 @@
+
+/* ---------- pose and ergonomic checks ---------- */
+/* the person stands (or sits) at rest until Play: then reaches, presses, types or pulls, and stays there */
+const effReach = () => (S.mode === 'use' && !carried() && !anim.played && anim.phase === 'idle' ? 0 : anim.reach);
+const anim = { played: false, reach: 1, pour: 0, fill: 0, lift: 0, open: 0, drink: 0, wave: 0, phase: 'idle', t: 0 };
+
+function isFlat(P) { return S.shape === 'box' && S.source === 'box' && Math.min(P.W, P.D) / Math.max(P.W, P.D) < 0.35; }
+const roundGrip = () => S.source === 'box' && (['cyl', 'cup', 'sphere'].includes(S.shape) || S.look === 'lightstick' || (['jar', 'pump', 'cream', 'lipstick'].includes(S.look) && dv('form') !== 'cube'));
+/* the width the fingers close around */
+function gripSize(P) {
+  if (S.shape === 'cup') return P.W * (S.style === 'latte' ? 0.72 : S.style === 'glass' ? 0.92 : 1);
+  if (S.source === 'box' && S.look === 'lightstick') return P.W * 0.42; // the handle, not the globe
+  if (roundGrip()) return P.W;
+  return isFlat(P) ? Math.max(P.W, P.D) : (P.W + P.D) / 2;
+}
+
+function gripCheck(P, A) {
+  const span = A.span, flat = isFlat(P), round = roundGrip(), g = gripSize(P), who = pLabel(PERSONAS[S.persona]);
+  const okLim = (flat ? 0.4 : round ? 0.38 : 0.3) * span, maxLim = (flat ? 0.5 : 0.48) * span;
+  const what = round ? L('지름', 'Diameter') : flat ? L('폭', 'Width') : L('단면', 'Section');
+  let level, text;
+  if (g <= okLim) { level = 'good'; text = L(`${what} ${mmi(g)}mm · 한 손에 편하게 쥐어요`, `${what} ${mmi(g)} mm · fits one hand comfortably`); }
+  else if (g <= maxLim) { level = 'warn'; text = flat ? L(`${what} ${mmi(g)}mm · 손을 넓게 벌려야 쥐어요`, `${what} ${mmi(g)} mm · the hand has to open wide`) : L(`${what} ${mmi(g)}mm · 손가락이 다 감기지 않아요`, `${what} ${mmi(g)} mm · the fingers don't close around it`); }
+  else { level = 'bad'; text = L(`${what} ${mmi(g)}mm · 한 손으로 잡기 어려워요`, `${what} ${mmi(g)} mm · hard to hold in one hand`); }
+  if (S.shape === 'cup' && S.style !== 'glass' && level !== 'good') { level = 'info'; text += L(' · 보통 손잡이로 들어요', ' · usually held by the handle'); }
+  let sug = null;
+  if (level === 'warn' || level === 'bad') {
+    const tmm = Math.floor((okLim * 1000) / 5) * 5;
+    sug = {
+      key: `grip:${S.persona}:${mmi(g)}`, level, label: L('적용', 'Apply'),
+      text: L(`${what}을 ${mmi(g)}→${tmm}mm로 줄이면 ${who} 손에도 감겨요.`, `At ${tmm} mm (now ${mmi(g)}) it fits this ${who.toLowerCase()}'s hand.`),
+      apply: () => {
+        const k = tmm / mmi(g);
+        if (S.source === 'model') S.scale *= k;
+        else if (roundBase()) { S.w = Math.round(S.w * k); S.d = S.w; }
+        else if (flat) { if (S.w >= S.d) S.w = Math.round(S.w * k); else S.d = Math.round(S.d * k); }
+        else { S.w = Math.round(S.w * k); S.d = Math.round(S.d * k); }
+      },
+    };
+  }
+  return { level, text, sug };
+}
+/* cups: how many fingers go through the handle, and roughly how much it holds */
+function cupChecks(add) {
+  const A = S.A, P = dims(), R = P.W / 2, h = holder.userData.handle;
+  if (h) {
+    const fw = 2 * A.hd.fingers[1].r[0] + 0.002, n = Math.max(0, Math.floor((h.open * S.scale) / fw));
+    const want = S.style === 'latte' ? 1 : 2;
+    add(L('손잡이', 'Handle'), L(`안쪽 높이 ${cm1(h.open * S.scale)}cm · 손가락 ${n}개가 들어가요`, `${cm1(h.open * S.scale)} cm inside · ${n} finger${n === 1 ? '' : 's'} fit`), n >= want ? 'good' : n >= 1 ? 'warn' : 'bad');
+  }
+  const wall = S.style === 'glass' ? 0.0025 : 0.0045, base = S.style === 'glass' ? 0.012 : 0.009, hh = P.H - base * S.scale;
+  const r2 = R - wall, r1 = S.style === 'latte' ? 0.5 * R - wall : S.style === 'glass' ? 0.85 * R - wall : R - wall;
+  const ml = Math.round(((Math.PI / 3) * hh * (r1 * r1 + r1 * r2 + r2 * r2) * 1e6) / 10) * 10;
+  add(L('용량', 'Capacity'), L(`가득 담으면 약 ${ml}ml`, `about ${ml} ml when full`), 'info');
+}
+/* rings: size against the person's ring finger */
+function ringChecks(out, add, push) {
+  const A = S.A, p = PERSONAS[S.persona], who = pLabel(p), cf = fingerCirc(A, p), cr = Math.PI * ringD(S.ringSize), dd = cr - cf, fitN = clamp(ringSizeFor(cf), 1, 30);
+  let lv, txt;
+  if (dd < -0.6) { lv = 'bad'; txt = L(`손가락보다 ${(-dd).toFixed(1)}mm 작아 끼우기 어려워요`, `${(-dd).toFixed(1)} mm smaller than the finger, it won't go on`); }
+  else if (dd > 2.2) { lv = 'warn'; txt = L(`손가락보다 ${dd.toFixed(1)}mm 커서 돌아가요`, `${dd.toFixed(1)} mm larger than the finger, it will spin`); }
+  else { lv = 'good'; txt = L('손가락에 맞아요', 'fits the finger'); }
+  add(L('반지 호수', 'Ring size'), L(`${S.ringSize}호 · 안둘레 ${cr.toFixed(1)}mm · 약지 둘레 약 ${cf.toFixed(1)}mm(${fitN}호) · ${txt}`, `Size ${S.ringSize} (KR) · inside ${cr.toFixed(1)} mm · ring finger about ${cf.toFixed(1)} mm (size ${fitN}) · ${txt}`), lv);
+  if (lv !== 'good') out.sug.push({ key: `ring:${S.persona}:${S.ringSize}`, level: lv, text: L(`${fitN}호로 바꾸면 ${who} 약지에 맞아요.`, `Size ${fitN} fits this ${who.toLowerCase()}'s ring finger.`), label: L('적용', 'Apply'), apply: () => { S.ringSize = fitN; } });
+  add(L('밴드 폭', 'Band width'), S.w <= 6 ? L(`${S.w}mm · 손가락을 굽혀도 편해요`, `${S.w} mm · comfortable when the finger bends`) : L(`${S.w}mm · 넓은 밴드는 반 호~한 호 크게 고르세요`, `${S.w} mm · go half to one size up for a wide band`), S.w <= 6 ? 'good' : S.w <= 9 ? 'info' : 'warn');
+  if (S.h > 0.2) { const ct = Math.pow(S.h / 6.5, 3); add(L('보석', 'Stone'), L(`지름 ${S.h}mm · 라운드 다이아몬드라면 약 ${ct.toFixed(2)}캐럿 크기`, `${S.h} mm across · about ${ct.toFixed(2)} ct as a round diamond`), 'info'); }
+  add(L('손과 비교', 'Against the hand'), L(`바깥지름 ${(ringD(S.ringSize) + 2 * S.d).toFixed(1)}mm · 손 길이 ${cm1(A.hand)}cm`, `Outer diameter ${(ringD(S.ringSize) + 2 * S.d).toFixed(1)} mm · hand length ${cm1(A.hand)} cm`), 'info');
+  for (const c of out.checks) if (RANK[c.level] > RANK[out.verdict]) out.verdict = c.level;
+  out.summary = out.checks[0].v;
+  return out;
+}
+
+/* a ring or a sheet set down on the desk, measured against the keyboard (keys 19 mm apart, 44 x 13.5 cm), the mouse and the screen */
+function deskItemChecks(out, add, P) {
+  const A = S.A;
+  if (S.shape === 'ring') {
+    const o = ringD(S.ringSize) + 2 * S.d;
+    add(L('반지 호수', 'Ring size'), L(`${S.ringSize}호 · 안지름 ${ringD(S.ringSize).toFixed(1)}mm · 바깥지름 ${o.toFixed(1)}mm`, `Size ${S.ringSize} (KR) · ${ringD(S.ringSize).toFixed(1)} mm inside · ${o.toFixed(1)} mm across`), 'info');
+    add(L('키보드와 비교', 'Vs. keyboard'), L(`바깥지름이 키 한 칸(19mm)의 ${(o / 19).toFixed(1)}배 · 마우스(6×11cm)보다 훨씬 작아요`, `${(o / 19).toFixed(1)} keys across (keys are 19 mm apart) · far smaller than the 6×11 cm mouse`), 'info');
+    out.summary = L(`책상 위 · ${S.ringSize}호 반지, 바깥지름 ${o.toFixed(1)}mm`, `On the desk · size ${S.ringSize} ring, ${o.toFixed(1)} mm across`);
+  } else {
+    const kb = Math.round((P.W / 0.44) * 100), scr = Math.round(((P.W * P.D) / (0.52 * 0.296)) * 100);
+    add(L('책상 위', 'On the desk'), L(`${mmi(P.W)}×${mmi(P.D)}mm · 키보드 폭(44cm)의 ${kb}% · 24인치 모니터 화면 넓이의 ${scr}%`, `${mmi(P.W)}×${mmi(P.D)} mm · ${kb}% the width of the 44 cm keyboard · ${scr}% the area of a 24-inch screen`), 'info');
+    add(L('손과 비교', 'Against the hand'), L(`긴 변 ${mmi(P.D)}mm = 손 길이 ${(P.D / A.hand).toFixed(1)}개 · 짧은 변 ${mmi(P.W)}mm = ${(P.W / A.span).toFixed(1)}뼘`, `Long side ${mmi(P.D)} mm = ${(P.D / A.hand).toFixed(1)} hand lengths · short side ${mmi(P.W)} mm = ${(P.W / A.span).toFixed(1)} spans`), 'info');
+    out.summary = L(`책상 위 · ${mmi(P.W)}×${mmi(P.D)}mm, 키보드 폭의 ${kb}%`, `On the desk · ${mmi(P.W)}×${mmi(P.D)} mm, ${kb}% of the keyboard's width`);
+  }
+  return out;
+}
+/* a product on the desk, measured against the 24-inch monitor beside it (panel 54 x 32 cm) */
+const monitorTxt = (P) => L(`24인치 모니터(54×32cm) 대비 폭 ${Math.round((P.W / 0.54) * 100)}% · 높이 ${Math.round((P.H / 0.32) * 100)}%`, `${Math.round((P.W / 0.54) * 100)}% the width and ${Math.round((P.H / 0.32) * 100)}% the height of a 24-inch monitor (54×32 cm)`);
+/* the hand may not reach what it is going for (a short arm, or stood back for a big belly) even leaning in: say so (it stays down) */
+function bellyReach(E) {
+  const A = S.A, back = (S.torsoBack || 0) + (S.bellyPush || 0); S.handShort = false; if (!E || !S.plan || S.mode !== 'use' || S.place === 'hand' || carried()) return;
+  const lim = (A.upperArm + A.forearm) * 0.995, f0 = E.flex || 0; let over = 0;
+  for (let df = 0; df <= 16; df += 2) { const P = basePose(A, PP(), f0 + df, 1), g = handGoal(S.plan, -1, P, P.shR); if (!g) return; over = g.W.distanceTo(P.shR) - lim; if (over <= 0) { E.flex = f0 + df; return; } } // a little more lean first
+  S.handShort = true; const cm = (over * 100).toFixed(1); E.checks.unshift({ k: L('손', 'Reach'), v: back >= 0.003 ? L(`배 때문에 뒤로 물러나 손이 ${cm}cm 모자라 닿지 않아요`, `Stood back for the belly, the hand falls ${cm} cm short`) : L(`팔을 뻗어도 손이 ${cm}cm 모자라 닿지 않아요`, `Even at full stretch the hand falls ${cm} cm short`), level: 'bad' }); E.verdict = 'bad'; E.summary = E.checks[0].v;
+}
+function evaluate() {
+  S.nod = 0; // the head upright unless it is looking down at something (set below)
+  const A = S.A, p = PP(), P = dims(), sy = SURF[S.place], who = pLabel(PERSONAS[S.persona]), whoEn = who.toLowerCase(), ok = L('적용', 'Apply');
+  const out = { checks: [], sug: [], verdict: 'good', flex: 0, target: null, targetLocal: null, summary: '' };
+  const add = (k, v, level) => { out.checks.push({ k, v, level }); if (RANK[level] > RANK[out.verdict]) out.verdict = level; };
+  const push = (key, level, text, label, apply, refit = false) => out.sug.push({ key, level, text, label, apply, refit });
+  const b0 = basePose(A, p, 0);
+  const eyeY = b0.eye.y, shY = b0.shR.y, elY = shY - A.upperArm;
+  out.land = { eyeY, shY, elY };
+  if (S.bellyPush > 0.003) { const nm = { table: ['테이블', 'table'], counter: ['조리대', 'counter'], vanity: ['세면대', 'basin'], plinth: ['단상', 'plinth'] }[PL()] || ['상판', 'top']; add(L('배', 'Belly'), L(`배가 ${nm[0]} 모서리에 닿아서 ${(S.bellyPush * 100).toFixed(1)}cm 뒤로 물러나 있어요 — 손이 그만큼 멀어져요`, `The belly meets the ${nm[1]}'s edge, so the person is ${(S.bellyPush * 100).toFixed(1)} cm further back: the hands reach that much further`), S.bellyPush > 0.04 ? 'warn' : 'info'); } // a big belly pressed against the edge
+  if (isFurniture() && S.mode === 'use') return furnitureChecks(out, add, push, b0);
+  const sizeTxt = L(`폭 ${mmi(P.W)}mm ≈ ${(P.W / A.span).toFixed(1)}뼘 · 높이 ${mmi(P.H)}mm (키의 ${Math.round((P.H / A.H) * 100)}%)`, `Width ${mmi(P.W)} mm ≈ ${(P.W / A.span).toFixed(1)} spans · height ${mmi(P.H)} mm (${Math.round((P.H / A.H) * 100)}% of stature)`);
+
+  if (S.place === 'back' && kind() === 'bag') { // a bag on one shoulder
+    const bottom = b0.shR.y + 0.055 - bagTop();
+    add(L('메기', 'Carrying'), L(`한쪽 어깨에 메요 · 가방 밑이 바닥에서 ${cmi(bottom)}cm`, `On one shoulder · its bottom ${cmi(bottom)} cm off the floor`), 'good');
+    add(L('위치', 'Where it sits'), L(`${bottom > A.H * 0.5 ? '허리 위' : bottom > A.H * 0.4 ? '허리에서 엉덩이 사이' : '엉덩이 아래'}에 와요 · 팔은 가방 바깥으로 내려와요`, `${bottom > A.H * 0.5 ? 'Above the waist' : bottom > A.H * 0.4 ? 'Between waist and hip' : 'Below the hip'} · the arm hangs outside it`), 'info');
+    add(L('크기 감각', 'Size'), sizeTxt, 'info');
+    out.summary = out.checks[0].v;
+    return out;
+  }
+  if (S.place === 'back') { // a backpack worn: its length against the back, its width against the shoulders
+    const backLen = shY - (b0.pelvis.y + 0.04), shW = Math.abs(b0.shL.x - b0.shR.x) + 0.06, bottom = shY - 0.035 - P.H, d = P.H - backLen;
+    add(L('가방 길이', 'Bag length'), L(`${cmi(P.H)}cm · 어깨~허리 ${cmi(backLen)}cm`, `${cmi(P.H)} cm · shoulders to waist ${cmi(backLen)} cm`) + (d > 0.08 ? L(` · ${cmi(d)}cm 길어 엉덩이까지 내려와요`, `, ${cmi(d)} cm longer, it reaches the hips`) : d < -0.12 ? L(' · 짧아 등 위쪽에만 얹혀요', ', short, sits high on the back') : L(' · 등 길이에 맞아요', ', fits the back')), d > 0.12 ? 'warn' : 'good');
+    add(L('가방 폭', 'Bag width'), L(`${cmi(P.W)}cm · 어깨 폭 ${cmi(shW)}cm의 ${Math.round((P.W / shW) * 100)}%`, `${cmi(P.W)} cm · ${Math.round((P.W / shW) * 100)}% of the ${cmi(shW)} cm shoulders`) + (P.W > shW ? L(' · 어깨보다 넓어요', ', wider than the shoulders') : ''), P.W > shW ? 'warn' : 'good');
+    add(L('바닥 높이', 'Bottom'), L(`가방 아래끝 ${cmi(bottom)}cm`, `Bag bottom at ${cmi(bottom)} cm`), 'info');
+    add(L('크기 감각', 'Size'), sizeTxt, 'info');
+    out.summary = out.checks[0].v;
+    for (const c of out.checks) if (RANK[c.level] > RANK[out.verdict]) out.verdict = c.level;
+    return out;
+  }
+  if (S.place === 'head') { // worn: headphones over the ears, earbuds in them
+    const w = holder.userData.wear, earLen = 0.26 * A.headH, headW = 0.68 * A.headH; // ear length and head breadth (without the ears)
+    if (S.shape === 'headphone' && w) {
+      const over = w.cupH >= earLen + 0.01, gap = w.have - w.need;
+      add(L('이어컵', 'Ear cups'), over ? L(`높이 ${cm1(w.cupH)}cm · 귀(약 ${cm1(earLen)}cm)를 감싸요`, `${cm1(w.cupH)} cm tall · covers the ear (about ${cm1(earLen)} cm)`) : L(`높이 ${cm1(w.cupH)}cm · 귀보다 작아 귀 위에 얹혀요`, `${cm1(w.cupH)} cm tall · smaller than the ear, it sits on it`), over ? 'good' : 'info');
+      const hole = w.hole, hlv = hole >= earLen + 0.004 ? 'good' : hole >= earLen - 0.008 ? 'warn' : 'bad';
+      add(L('귀 구멍', 'Ear opening'), L(`쿠션 안쪽 ${cm1(hole)}cm · 귀 ${cm1(earLen)}cm`, `${cm1(hole)} cm inside the cushion · ear ${cm1(earLen)} cm`) + (hlv === 'good' ? L(' · 귀가 눌리지 않고 들어가요', ', the ear fits without pressure') : hlv === 'warn' ? L(' · 빠듯해 귀 끝이 쿠션에 닿아요', ', tight, the ear touches the cushion') : L(' · 작아서 귀가 눌려요', ', too small, the ear is pressed')), hlv);
+      add(L('헤드밴드', 'Headband'), Math.abs(gap) <= 0.025 ? L(`높이 ${cm1(w.have)}cm · 이 머리에 맞아요`, `${cm1(w.have)} cm tall · fits this head`) : gap > 0 ? L(`${cm1(gap)}cm 남아 밴드를 줄여 써요`, `${cm1(gap)} cm to spare, shorten the band`) : L(`${cm1(-gap)}cm 모자라 밴드를 늘려야 해요`, `${cm1(-gap)} cm short, extend the band`), Math.abs(gap) <= 0.025 ? 'good' : gap > 0.05 ? 'warn' : gap < 0 ? 'warn' : 'info');
+      add(L('머리 폭', 'Head width'), L(`머리 폭 ${cm1(headW)}cm · 헤드폰 폭 ${cm1(P.W)}cm`, `Head ${cm1(headW)} cm wide · headphones ${cm1(P.W)} cm`), 'info');
+    } else if (S.shape === 'glasses' || S.shape === 'sunglasses') {
+      const g = glassesSize(), sun = S.shape === 'sunglasses', pd = 0.3 * A.headH, lc = 2 * g.cx, off = Math.abs(lc - pd), faceW = 0.62 * A.headH;
+      if (sun) add(L('렌즈 중심', 'Lens centres'), L(`렌즈 중심 사이 ${mmi(lc)}mm · 눈동자 사이 약 ${mmi(pd)}mm${off <= 0.006 ? ' · 잘 맞아요' : ' · 도수 없는 렌즈라 괜찮아요'}`, `${mmi(lc)} mm apart · pupils about ${mmi(pd)} mm${off <= 0.006 ? ', lined up' : ', fine for plain lenses'}`), off <= 0.006 ? 'good' : 'info');
+      else add(L('렌즈 중심', 'Lens centres'), L(`렌즈 중심 사이 ${mmi(lc)}mm · 눈동자 사이 약 ${mmi(pd)}mm${off <= 0.004 ? ' · 잘 맞아요' : ` · ${mmi(off)}mm 어긋나요`}`, `${mmi(lc)} mm apart · pupils about ${mmi(pd)} mm${off <= 0.004 ? ', lined up' : `, ${mmi(off)} mm off`}`), off <= 0.004 ? 'good' : off <= 0.008 ? 'warn' : 'bad');
+      const dw = g.W - faceW, lo = -0.012, hi = sun ? 0.02 : 0.012, okW = dw >= lo && dw <= hi;
+      add(L('테 폭', 'Frame width'), L(`${sun ? '선글라스' : '안경'} 폭 ${mmi(g.W)}mm · 얼굴 폭 약 ${mmi(faceW)}mm${okW ? ' · 알맞아요' : dw > 0 ? ' · 얼굴보다 넓어요' : ' · 관자놀이를 눌러요'}`, `${mmi(g.W)} mm wide · face about ${mmi(faceW)} mm${okW ? ', a good fit' : dw > 0 ? ', wider than the face' : ', presses the temples'}`), okW ? 'good' : 'warn');
+      const tp = holder.userData.wear && holder.userData.wear.temple;
+      if (tp) { const tail = tp.L - tp.bend; add(L('안경다리', 'Temples'), tail < 0.008 ? L(`다리 ${mmi(tp.L)}mm · 귀까지 ${mmi(tp.bend + 0.008 - tp.L)}mm 모자라 걸리지 않아요`, `${mmi(tp.L)} mm · ${mmi(tp.bend + 0.008 - tp.L)} mm short of the ears, they will not hold`) : tail > 0.055 ? L(`다리 ${mmi(tp.L)}mm · 귀 뒤로 ${mmi(tail)}mm 남아 길어요`, `${mmi(tp.L)} mm · ${mmi(tail)} mm past the ears, too long`) : L(`다리 ${mmi(tp.L)}mm · 귀 뒤로 ${mmi(tail)}mm 감겨 잘 걸려요`, `${mmi(tp.L)} mm · ${mmi(tail)} mm round behind the ears, holds well`), tail < 0.008 ? 'bad' : tail > 0.055 ? 'warn' : 'good'); }
+      add(L('코에 얹힘', 'On the nose'), g.F.metal ? L('코 받침 두 개가 콧등 양옆에 얹혀요', 'Two nose pads sit on the sides of the nose') : L('브리지가 콧등에 바로 얹혀요', 'The bridge rests right on the nose'), 'info');
+      add(L('렌즈', 'Lenses'), L(`${mmi(g.lw)} × ${mmi(g.lh)}mm · 두께 2mm${sun ? (dv('lens') === 'black' ? ' · 블랙' : ' · 미러') : ''}`, `${mmi(g.lw)} × ${mmi(g.lh)} mm · 2 mm thick${sun ? (dv('lens') === 'black' ? ' · black' : ' · mirror') : ''}`), 'info');
+    } else if (S.shape === 'cap') {
+      const cs = holder.userData.capSize || {}, circ = ({ child: 2.68, teen: 2.55 }[PERSONAS[S.persona].kind] || 2.5) * A.headH, crown = { deep: L('딥', 'deep'), mid: L('미디엄', 'medium'), low: L('로우', 'low') }[dv('crown') || 'mid'], bend = { curve: L('많이 휜', 'well curved'), slight: L('약간 휜', 'slightly curved'), flat: L('평평한', 'flat') }[dv('brim') || 'slight'], back = dv('back') || 'strap';
+      add(L('머리에 맞춤', 'Fit'), L(`머리둘레 약 ${cm1(circ)}cm에 맞춰 써요${back === 'closed' ? '' : ' · 뒤에서 둘레를 조절해요'}`, `Made to a head about ${cm1(circ)} cm round${back === 'closed' ? '' : ' · adjusted at the back'}`), 'good');
+      add(L('챙', 'Brim'), L(`${bend} 챙 ${cs.brim || 70}mm · 눈 위로 그늘이 져요`, `${bend} brim, ${cs.brim || 70} mm · shades the eyes`), 'info');
+      add(L('크라운', 'Crown'), L(`${crown} · 높이 ${cs.h || mmi(P.H)}mm`, `${crown} · ${cs.h || mmi(P.H)} mm tall`), 'info');
+    } else if (S.shape === 'helmet') {
+      const hb = 0.8 * A.headH, hl = 0.991 * A.headH, gx = (P.W - hb) / 2, gz = (P.D - hl) / 2, g = Math.min(gx, gz), lv = g >= 0.008 && g <= 0.04 ? 'good' : 'warn';
+      add(L('머리와 간격', 'Room round the head'), L(`옆 ${mmi(gx)}mm · 앞뒤 ${mmi(gz)}mm${g < 0.008 ? ' · 꽉 껴요' : g > 0.04 ? ' · 헐거워요' : ' · 패드가 들어갈 만큼'}`, `sides ${mmi(gx)} mm · front/back ${mmi(gz)} mm${g < 0.008 ? ', tight' : g > 0.04 ? ', loose' : ', room for the pads'}`), lv);
+      add(L('머리 크기', 'Head'), L(`머리 폭 약 ${mmi(hb)}mm · 길이 약 ${mmi(hl)}mm`, `Head about ${mmi(hb)} × ${mmi(hl)} mm`), 'info');
+    } else add(L('착용', 'Worn'), L(`귀에 꽂아요 · 본체 ${mmi(P.W)}×${mmi(P.D)}×${mmi(P.H)}mm · 귀 길이(약 ${cm1(earLen)}cm)의 ${Math.round((P.H / earLen) * 100)}%`, `In the ear · ${mmi(P.W)}×${mmi(P.D)}×${mmi(P.H)} mm · ${Math.round((P.H / earLen) * 100)}% of the ear's length (about ${cm1(earLen)} cm)`), 'info');
+    add(L('크기 감각', 'Size'), sizeTxt, 'info');
+    for (const c of out.checks) if (RANK[c.level] > RANK[out.verdict]) out.verdict = c.level;
+    out.summary = out.checks[0].v;
+    return out;
+  }
+  if (S.place === 'hand' && handKind() === 'hang') { // a bag hanging from the hand by its handles
+    const hand = b0.wrR ? b0.wrR.y - 0.6 * A.hd.palmLen : A.H * 0.43, bottom = hand - bagTop(), lv = bottom >= 0.15 ? 'good' : bottom >= 0.05 ? 'warn' : 'bad';
+    add(L('들기', 'Carrying'), L(`손잡이를 손에 걸어 들어요 · 바닥에서 가방 밑까지 ${cmi(bottom)}cm${bottom < 0.05 ? ' · 바닥에 끌려요' : bottom < 0.15 ? ' · 걸을 때 다리에 닿아요' : ''}`, `By its handles · ${cmi(bottom)} cm clear of the floor${bottom < 0.05 ? ', it drags' : bottom < 0.15 ? ', it knocks the legs' : ''}`), lv);
+    add(L('크기 감각', 'Size'), sizeTxt, 'info');
+    out.summary = out.checks[0].v;
+    return out;
+  }
+  if (S.place === 'hand') {
+    if (S.shape === 'ring') return ringChecks(out, add, push);
+    if (S.look === 'paper') { // a sheet is pinched at its edge, so there's no grip to fit; compare it with the hand instead
+      add(L('들기', 'Holding'), sheetHold() ? L('양손으로 양옆을 잡아요 · 엄지는 앞, 손가락은 뒤 · 눈 앞 40cm쯤에 눕혀 봐요', 'Both hands at the sides · thumbs in front, fingers behind · tilted toward the eyes about 40 cm away') : (cardLike() ? L('오른쪽 끝을 엄지(앞)와 검지(뒤) 사이에 끼워 눈앞에 들어요', 'Pinched at its right end, thumb in front and index finger behind, held up before the eyes') : L('가장자리를 엄지와 손가락 사이에 끼워 들어요', 'Pinched at the edge between thumb and fingers')), 'info');
+      const lg = Math.max(P.W, P.H), sh = Math.min(P.W, P.H); // a business card lies wide, a sheet stands tall
+      add(L('손과 비교', 'Against the hand'), L(`긴 변 ${mmi(lg)}mm = 손 길이 ${(lg / A.hand).toFixed(1)}개 · 짧은 변 ${mmi(sh)}mm = ${(sh / A.span).toFixed(1)}뼘`, `Long side ${mmi(lg)} mm = ${(lg / A.hand).toFixed(1)} hand lengths · short side ${mmi(sh)} mm = ${(sh / A.span).toFixed(1)} spans`), 'info');
+      add(L('크기 감각', 'Size'), L(`${mmi(P.W)} × ${mmi(P.H)}mm · 목업 판지·스케치 크기 기준으로 쓰세요`, `${mmi(P.W)} × ${mmi(P.H)} mm · use it as a reference for paper mockups and sketches`), 'info');
+      out.summary = out.checks[1].v;
+      return out;
+    }
+    if (handKind() === 'clutch') { // a pouch carried at the side
+      add(L('들기', 'Carry'), L(`옆구리에 끼고 한 손으로 들어요 · 길이 ${cmi(P.W)}cm = 손 길이 ${(P.W / A.hand).toFixed(1)}개`, `Carried at the side under one hand · ${cmi(P.W)} cm long = ${(P.W / A.hand).toFixed(1)} hand lengths`), 'good');
+      add(L('두께', 'Thickness'), L(`${mmi(P.D)}mm · ${P.D > 0.08 ? '두꺼워 팔이 벌어져요' : '팔에 붙여 들기 좋아요'}`, `${mmi(P.D)} mm · ${P.D > 0.08 ? 'thick, the arm sticks out' : 'slim enough to hold close'}`), P.D > 0.08 ? 'warn' : 'good');
+      add(L('크기 감각', 'Size'), sizeTxt, 'info');
+      out.summary = out.checks[0].v;
+      for (const c of out.checks) if (RANK[c.level] > RANK[out.verdict]) out.verdict = c.level;
+      return out;
+    }
+    if (sheetHold() || boxHold()) { // too big for one hand: both hands
+      const sheet = sheetHold(), shW = 2 * A.shoulderHalf, wide = P.W > shW + 0.25;
+      add(L('양손 들기', 'Two hands'), sheet ? L(`양손으로 가장자리를 잡고 눈 앞 40cm쯤에 기울여 봐요`, 'Held at both edges, tilted toward the eyes about 40 cm away') : S.look === 'parcel' ? L(`폭 ${cmi(P.W)}cm · 양손으로 바닥을 받쳐 몸 앞에 들어요`, `${cmi(P.W)} cm wide · carried in front, both hands under it`) : L(`폭 ${cmi(P.W)}cm · 양손으로 옆면을 받쳐 들어요`, `${cmi(P.W)} cm wide · carried with both hands on its sides`), 'info');
+      if (!sheet) add(L('품 넓이', 'Arm span'), wide ? L(`어깨너비 ${cmi(shW)}cm보다 ${cmi(P.W - shW)}cm 넓어 팔을 벌려야 해요`, `${cmi(P.W - shW)} cm wider than the shoulders (${cmi(shW)} cm), arms spread wide`) : L(`어깨너비 ${cmi(shW)}cm 안쪽이라 품에 들어와요`, `Within the shoulder width (${cmi(shW)} cm), easy to hug`), wide ? 'warn' : 'good');
+      add(L('손과 비교', 'Against the hand'), L(`긴 변 ${mmi(Math.max(P.W, P.H))}mm = 손 길이 ${(Math.max(P.W, P.H) / A.hand).toFixed(1)}개`, `Long side ${mmi(Math.max(P.W, P.H))} mm = ${(Math.max(P.W, P.H) / A.hand).toFixed(1)} hand lengths`), 'info');
+      add(L('크기 감각', 'Size'), sizeTxt, 'info');
+      out.summary = out.checks[0].v;
+      return out;
+    }
+    const kind = handKind(), done = () => { for (const c of out.checks) if (RANK[c.level] > RANK[out.verdict]) out.verdict = c.level; out.summary = out.checks[0].v; return out; };
+    if (kind === 'face') { // a phone or tablet held up in one hand
+      const T = A.hd.thumb, reachT = 0.9 * (T.L[0] + T.L[1]), share = Math.min(1, reachT / P.W);
+      if (isPhone(P)) {
+        const g = gripCheck(P, A);
+        add(L('한 손 쥐기', 'One-hand grip'), g.text, g.level);
+        const face = S.screen ? L('화면', 'screen') : L('앞면', 'front');
+        add(L('엄지 닿기', 'Thumb reach'), share >= 0.98 ? L(`엄지가 ${face} 반대쪽 끝까지 닿아요`, `the thumb reaches right across the ${face}`) : L(`엄지가 ${face} 폭의 ${Math.round(share * 100)}%까지 닿아요`, `the thumb reaches ${Math.round(share * 100)}% of the way across`), share >= 0.85 ? 'good' : share >= 0.65 ? 'info' : 'warn');
+        if (g.sug) out.sug.push(g.sug);
+      } else {
+        add(L('한 손 들기', 'One hand'), L(`한쪽 옆을 잡고 눈 앞 38cm쯤에서 봐요 · 화면은 다른 손으로 써요`, `Held by one side about 38 cm from the eyes · the other hand works the screen`), 'info');
+        add(L('엄지 닿기', 'Thumb reach'), L(`잡은 손 엄지는 가장자리에서 ${cm1(0.6 * reachT)}cm 안쪽까지 닿아요 · 화면 폭 ${cm1(P.W)}cm`, `The holding thumb reaches ${cm1(0.6 * reachT)} cm in from the edge · screen ${cm1(P.W)} cm wide`), 'info');
+      }
+      add(L('손과 비교', 'Against the hand'), L(`긴 변 ${mmi(Math.max(P.W, P.H))}mm = 손 길이의 ${(Math.max(P.W, P.H) / A.hand).toFixed(1)}배`, `Long side ${mmi(Math.max(P.W, P.H))} mm = ${(Math.max(P.W, P.H) / A.hand).toFixed(1)} hand lengths`), 'info');
+      add(L('크기 감각', 'Size'), sizeTxt, 'info');
+      return done();
+    }
+    if (kind === 'palm') { // a small thing on the open palm
+      const foot = Math.max(P.W, P.D), pw = A.hd.palmW, fits = foot <= pw * 1.1;
+      add(L('손바닥에 올리기', 'On the palm'), fits ? L(`폭 ${mmi(foot)}mm · 손바닥(폭 ${cm1(pw)}cm) 안에 들어와요`, `${mmi(foot)} mm across · fits on the palm (${cm1(pw)} cm wide)`) : L(`폭 ${mmi(foot)}mm · 손바닥(폭 ${cm1(pw)}cm)보다 커서 손가락까지 받쳐요`, `${mmi(foot)} mm across · wider than the palm (${cm1(pw)} cm), the fingers help hold it`), fits ? 'good' : 'info');
+      add(L('손과 비교', 'Against the hand'), L(`높이 ${mmi(P.H)}mm = 손 길이의 ${Math.round((P.H / A.hand) * 100)}%`, `Height ${mmi(P.H)} mm = ${Math.round((P.H / A.hand) * 100)}% of the hand`), 'info');
+      add(L('크기 감각', 'Size'), sizeTxt, 'info');
+      return done();
+    }
+    if (kind === 'handle') { // a mug or latte cup by its handle
+      cupChecks(add);
+      add(L('몸통', 'Body'), L(`지름 ${mmi(P.W)}mm · 손잡이로 들고, 뜨거울 땐 몸통을 감싸지 않아요`, `${mmi(P.W)} mm across · held by the handle, the body stays clear of the hand`), 'info');
+      add(L('크기 감각', 'Size'), sizeTxt, 'info');
+      return done();
+    }
+    const g = gripCheck(P, A);
+    add(L('한 손 쥐기', 'One-hand grip'), g.text, g.level);
+    if (S.shape === 'cup' && S.source === 'box') cupChecks(add);
+    add(L('손과 비교', 'Against the hand'), L(`제품 길이 ${mmi(P.H)}mm = 손 길이의 ${Math.round((P.H / A.hand) * 100)}%`, `Length ${mmi(P.H)} mm = ${Math.round((P.H / A.hand) * 100)}% of the hand`), 'info');
+    add(L('크기 감각', 'Size'), sizeTxt, 'info');
+    if (g.sug) out.sug.push(g.sug);
+    out.summary = g.text;
+    return out;
+  }
+  if (deskItem()) return deskItemChecks(out, add, P);
+  if (S.mode === 'use' && hasControls() && !carried() && !isFurniture() && !lookAtIt() && !(S.source === 'box' && S.look === 'door')) { // acting, the head bows toward the control (not at a door: you open one looking ahead)
+    human.updateMatrixWorld(true);
+    const tl = human.worldToLocal(controlWorld()), dz = Math.max(0.05, tl.z - b0.eye.z), dy = eyeY - tl.y;
+    S.nod = clamp(Math.atan2(dy, dz) - deg(22), 0, deg(40));
+  }
+  if (S.mode === 'use' && lookAtIt()) { // standing at the plinth, looking down at what lies on it
+    human.updateMatrixWorld(true);
+    const b = mainBox(), c = b.getCenter(new V3()); if (S.place !== 'wall') c.y = b.max.y; // on a wall: its middle
+    if (grabbable() && S.look === 'cushion') add(L('사용', 'Use'), L('동작 보기를 누르면 뚜껑을 열고 손끝으로 퍼프를 톡톡 찍어요', 'Play opens the lid and dabs the puff with two fingertips'), 'info');
+    else if (grabbable()) { const w = S.look === 'pencase' ? Math.min(P.D, P.H) : Math.min(P.W, P.D), fist = !laidFlat() && P.H >= 0.025 && w <= GRAB_MAX; add(L('쥐기', 'Grasp'), fist ? L(`동작 보기를 누르면 한 손으로 쥐어요 · 쥐는 폭 ${mmi(w)}mm`, `Play takes it in one hand · ${mmi(w)} mm across`) : laidFlat() || P.H < 0.025 ? L('얇아서 쥐기보다 손바닥을 얹어요 · 동작 보기에서 보여요', 'Too thin to grip · Play rests a palm on it') : L(`한 손에 쥐기엔 커요(${mmi(w)}mm) · 동작 보기를 누르면 손바닥을 위에 얹어요`, `Too big for one hand (${mmi(w)} mm) · Play rests a palm on top`), fist ? 'good' : 'info'); }
+    if (stacked() && S.row.length > 1) add(L('쌓기', 'Stacked'), L(`${S.row.length}개 · 쌓은 높이 ${mmi((stackY().total / 1000) * S.scale)}mm`, `${S.row.length} stacked · ${mmi((stackY().total / 1000) * S.scale)} mm tall`), 'info');
+    else if (rowProp() && rowUnits() && S.row.length > 1) add(L('여러 개', 'Side by side'), L(`${S.row.length}개 · 전체 폭 ${mmi((rowSpan().total / 1000) * S.scale)}mm · 사람은 메인 A를 봐요`, `${S.row.length} of them · ${mmi((rowSpan().total / 1000) * S.scale)} mm overall · the person looks at A, the main one`), 'info');
+    const tl = human.worldToLocal(c.clone()), dz = Math.max(0.05, tl.z - b0.eye.z), dy = eyeY - tl.y, dist = Math.hypot(dz, dy), ang = Math.atan2(dy, dz) * 180 / Math.PI;
+    S.nod = clamp(deg(ang) - deg(22), 0, deg(40)); // the eyes drop about 22°, the neck bows for the rest
+    out.target = c; out.targetLocal = tl;
+    if (grabbable()) { const pc = S.look === 'pencase', fist = pc || (!laidFlat() && P.H >= 0.025 && Math.min(P.W, P.D) <= GRAB_MAX && S.look !== 'pump'), tg = fist ? tl : human.worldToLocal(flatTop()), rch = (f) => basePose(A, p, f).shR.distanceTo(tg) / A.reach; let f = 0; while (f < 34 && rch(f) > (pc ? 0.84 : 0.74)) f += 2; out.flex = f; } // taking hold of it: lean in just enough that the elbow bends, the forearm doing the reaching (a pencil case near the edge: hardly a lean, the other arm left hanging)
+    const alv = ang > 60 || ang < -30 ? 'warn' : 'good';
+    add(L('시선', 'Gaze'), Math.abs(ang) < 8 ? L(`눈에서 ${cmi(dist)}cm · 눈높이에서 봐요`, `${cmi(dist)} cm from the eyes · at eye level`) : ang >= 0 ? L(`눈에서 ${cmi(dist)}cm · 아래로 ${Math.round(ang)}°${ang > 60 ? ' · 목을 많이 숙여요' : ' · 편하게 내려다봐요'}`, `${cmi(dist)} cm from the eyes · ${Math.round(ang)}° down${ang > 60 ? ', the neck bows a lot' : ', an easy look down'}`) : L(`눈에서 ${cmi(dist)}cm · 위로 ${Math.round(-ang)}°${ang < -30 ? ' · 고개를 들어야 해요' : ' · 편하게 올려다봐요'}`, `${cmi(dist)} cm from the eyes · ${Math.round(-ang)}° up${ang < -30 ? ', the head tips back' : ', an easy look up'}`), alv);
+    const top = sy + P.H;
+    add(L('윗면 높이', 'Top height'), L(`${cmi(top)}cm · 눈높이(${cmi(eyeY)}cm)보다 ${cmi(eyeY - top)}cm 낮아요`, `${cmi(top)} cm · ${cmi(eyeY - top)} cm below eye level (${cmi(eyeY)} cm)`), 'info');
+    add(L('크기 감각', 'Size'), sizeTxt, 'info');
+    out.summary = out.checks[0].v;
+    return out;
+  }
+  if (S.mode === 'compare') {
+    const top = sy + (stacked() ? (stackY().total / 1000) * S.scale : P.H), gap = top - eyeY, pre = A.seated ? L('앉은 ', 'seated ') : '';
+    add(L('윗면 높이', 'Top height'), L(`${cmi(top)}cm · ${pre}눈높이(${cmi(eyeY)}cm)보다 ${Math.abs(cmi(gap))}cm ${gap > 0 ? '높아요' : '낮아요'}`, `${cmi(top)} cm · ${Math.abs(cmi(gap))} cm ${gap > 0 ? 'above' : 'below'} ${pre}eye level (${cmi(eyeY)} cm)`), gap > 0 ? 'warn' : 'good');
+    if (atDesk()) add(L('모니터와 비교', 'Vs. monitor'), monitorTxt(P), 'info');
+    add(L('크기 감각', 'Size'), sizeTxt, 'info');
+    out.summary = atDesk() ? L(`책상 위 · 윗면 ${cmi(top)}cm, 앉은 눈높이 ${cmi(eyeY)}cm`, `On the desk · top ${cmi(top)} cm, seated eyes ${cmi(eyeY)} cm`) : L(`나란히 비교 · 윗면 ${cmi(top)}cm, 눈높이 ${cmi(eyeY)}cm`, `Side by side · top ${cmi(top)} cm, eyes ${cmi(eyeY)} cm`);
+    return out;
+  }
+
+  if (lookCtrl()) { // a display that is only looked at: where the eyes go, no hand
+    const tw = controlWorld(), tl = human.worldToLocal(tw.clone()), dz = Math.max(0.05, tl.z - b0.eye.z), dy = tl.y - eyeY, dist = Math.hypot(dz, dy), ang = (Math.atan2(dy, dz) * 180) / Math.PI;
+    out.target = tw; out.targetLocal = tl; out.flex = 0;
+    S.nod = ang > 0 ? -clamp(deg(ang) - deg(6), 0, deg(16)) : clamp(deg(-ang) - deg(22), 0, deg(40)); // the head lifts a little to a display above the eyes
+    add(L('시선', 'Gaze'), ang >= 0 ? L(`표시부 ${cmi(tw.y)}cm · 눈에서 ${cmi(dist)}cm · 위로 ${Math.round(ang)}°${ang > 30 ? ' · 고개를 많이 들어요' : ' · 편하게 올려다봐요'}`, `Display ${cmi(tw.y)} cm · ${cmi(dist)} cm from the eyes · ${Math.round(ang)}° up${ang > 30 ? ', the head tips back' : ', an easy look up'}`) : L(`표시부 ${cmi(tw.y)}cm · 눈에서 ${cmi(dist)}cm · 아래로 ${Math.round(-ang)}°`, `Display ${cmi(tw.y)} cm · ${cmi(dist)} cm from the eyes · ${Math.round(-ang)}° down`), ang > 30 || ang < -45 ? 'warn' : 'good');
+    add(L('조작', 'Use'), L('손대지 않고 표시부를 보기만 해요 · 켜고 끄는 건 리모컨으로', 'Looked at, not touched · switched on and off from the remote'), 'info');
+    add(L('크기 감각', 'Size'), sizeTxt, 'info');
+    out.summary = out.checks[0].v;
+    return out;
+  }
+  // use mode: bend forward until the hand reaches the control
+  const tw = targetWorld(), tl = human.worldToLocal(tw.clone());
+  out.target = tw; out.targetLocal = tl;
+  const mf = p.maxFlex ?? (p.seated ? 25 : 60), cf = bodyClearFlex(A, p, mf), rs = reachSolve(A, p, tl, cf); // no deeper than the body clears the product
+  if (cf < mf && !rs.ok) rs.blocked = true;
+  out.flex = rs.f;
+  const ty = tl.y, careful = p.kind === 'elder' || p.seated, flexWarn = careful ? 6 : 10;
+  const [reachTxt, reachLv] = reachText(rs, A, careful);
+  add(L('손 닿기', 'Reach'), rs.ok ? `${reachTxt} · ${L('팔 뻗음', 'arm stretch')} ${Math.round(rs.r * 100)}%` : reachTxt, reachLv);
+
+  const nm = cupInHand() ? L('출수구', 'Outlet') : S.source === 'box' && holder.userData.handle ? L('손잡이', 'Handle') : L('조작부', 'Control');
+  const handNm = cupInHand() ? L('컵 든 손', 'Cup hand') : L('손', 'Hand');
+  let zoneTxt, zoneLv;
+  if (ty > eyeY) { zoneTxt = L(`눈높이보다 ${cmi(ty - eyeY)}cm 높아요`, `${cmi(ty - eyeY)} cm above eye level`); zoneLv = 'bad'; }
+  else if (ty > shY + 0.015) { zoneTxt = L(`어깨보다 ${cmi(ty - shY)}cm 높아 팔을 들어야 해요`, `${cmi(ty - shY)} cm above the shoulder, the arm has to lift`); zoneLv = 'warn'; }
+  else if (ty >= elY - 0.15) { zoneTxt = ty >= elY ? L('팔꿈치~어깨 사이라 편해요', 'between elbow and shoulder, comfortable') : L(`팔꿈치보다 ${cmi(elY - ty)}cm 아래 · 편한 높이예요`, `${cmi(elY - ty)} cm below the elbow, comfortable`); zoneLv = 'good'; }
+  else { zoneTxt = L(`팔꿈치보다 ${cmi(elY - ty)}cm 낮아요`, `${cmi(elY - ty)} cm below the elbow`); zoneLv = rs.f > flexWarn ? 'warn' : 'info'; }
+  if (typedOn()) { // typing: the keys want to be at or just below the elbow
+    const d = ty - elY, lv = d > 0.08 ? 'bad' : d > 0.03 ? 'warn' : d < -0.1 ? 'warn' : 'good', pre = A.seated ? L('앉은 ', 'seated ') : '';
+    add(L('키보드 높이', 'Keyboard height'), `${L('키보드', 'Keys')} ${cmi(ty)}cm · ${pre}${L('팔꿈치', 'elbow')} ${cmi(elY)}cm · ` + (d > 0.03 ? L(`${cmi(d)}cm 높아 어깨가 들려요`, `${cmi(d)} cm above it, the shoulders lift`) : d < -0.1 ? L(`${cmi(-d)}cm 낮아 손목이 꺾여요`, `${cmi(-d)} cm below it, the wrists bend`) : L('타이핑하기 편한 높이예요', 'comfortable for typing')), lv);
+    zoneLv = lv;
+  } else add(L('높이', 'Height'), `${handNm} ${cmi(ty)}cm · ${zoneTxt}`, zoneLv);
+  if (cupInHand()) { const by = sy + P.H; add(L('출수 버튼', 'Dispense button'), L(`윗면 ${cmi(by)}cm · 컵을 든 채 다른 손으로 눌러요`, `On top at ${cmi(by)} cm · pressed with the free hand`) + (by > shY + 0.015 ? L(' · 어깨보다 높아요', ', above the shoulder') : ''), by > shY + 0.015 ? 'warn' : 'good'); }
+
+  const ctl = controlWorld(), laptop = typedOn();
+  if (laptop) { /* a laptop's screen height is checked below; a keyboard's keys face up at the hands */ } else if (S.face === 'top') {
+    const gap = eyeY - (sy + P.H);
+    if (gap < 0.03) add(L('시야', 'View'), gap < 0 ? L(`윗면이 눈보다 ${cmi(-gap)}cm 높아 버튼이 안 보여요`, `The top is ${cmi(-gap)} cm above the eyes, buttons out of sight`) : L('윗면이 눈높이와 같아 버튼이 안 보여요', 'The top is at eye level, buttons out of sight'), 'bad');
+    else if (gap < 0.15) add(L('시야', 'View'), L(`윗면이 눈보다 ${cmi(gap)}cm 아래라 버튼이 잘 안 보여요`, `The top is only ${cmi(gap)} cm below the eyes, buttons hard to see`), 'warn');
+    else add(L('시야', 'View'), L(`윗면이 눈보다 ${cmi(gap)}cm 아래 · 버튼이 보여요`, `The top is ${cmi(gap)} cm below the eyes, buttons visible`), 'good');
+  } else {
+    const gap = eyeY - ctl.y;
+    add(L('시야', 'View'), gap < 0 ? L(`${nm}가 눈보다 ${cmi(-gap)}cm 높아요`, `${nm} ${cmi(-gap)} cm above the eyes`) : L(`${nm}가 눈보다 ${cmi(gap)}cm 아래예요`, `${nm} ${cmi(gap)} cm below the eyes`), gap < 0 ? 'warn' : 'good');
+  }
+  const cur = ctrlM(), room = cur - NOZZLE - (cupOnTray() ? TRAY_TOP : 0), need = 0.105; // from the nozzle tip down to the counter or the drip tray; a regular cup is 10 cm
+  if (isDispense()) add(L('컵 공간', 'Cup room'), room < need ? L(`출수구 아래 ${cmi(room)}cm · 일반 컵(약 10cm)이 빠듯해요`, `${cmi(room)} cm under the outlet · tight for a 10 cm cup`) : L(`출수구 아래 ${cmi(room)}cm · 컵이 ${cupOnTray() ? '받침에 ' : ''}들어가요`, `${cmi(room)} cm under the outlet · a cup fits${cupOnTray() ? ' on the tray' : ''}`), room < need ? 'warn' : 'good');
+  if (p.seated) {
+    if (atDesk()) add(L('접근', 'Access'), L('책상 아래 무릎 공간으로 가까이 앉아요', 'Knees go under the desk, so you sit close'), 'good');
+    else if (S.place === 'table') add(L('접근', 'Access'), L('테이블 아래 무릎 공간으로 가까이 다가가요', 'Knees go under the table, so you get close'), 'good');
+    else if (S.place === 'counter') add(L('접근', 'Access'), L('조리대 아래 무릎 공간이 없어 멀리서 팔을 뻗어요', 'No knee space under the counter, so you reach from afar'), 'warn');
+    else add(L('접근', 'Access'), L('바닥 제품이라 몸을 숙이기 어려워요', 'On the floor, hard to lean down to'), rs.f > flexWarn ? 'warn' : 'info');
+  }
+  if (S.shape === 'laptop' && holder.userData.laptop) { // screens on laptops sit low
+    const top = sy + holder.userData.laptop.screenTop * S.scale, gap = eyeY - top;
+    add(L('화면 높이', 'Screen height'), L(`화면 윗선 ${cmi(top)}cm · 눈보다 ${cmi(gap)}cm 아래`, `Top of screen ${cmi(top)} cm · ${cmi(gap)} cm below the eyes`) + (gap > 0.15 ? L(' · 고개를 숙여요, 거치대로 올리면 편해요', ', the head tips down — a stand helps') : L(' · 보기 편해요', ', comfortable')), gap > 0.15 ? 'warn' : 'good');
+  }
+  if (atDesk()) add(L('모니터와 비교', 'Vs. monitor'), monitorTxt(P), 'info');
+  add(L('크기 감각', 'Size'), sizeTxt, 'info');
+  const first = out.checks.find((c) => RANK[c.level] > 0);
+  out.summary = first ? first.v : `${reachTxt} · ${nm} ${cmi(ctl.y)}cm`;
+
+  // suggestions, worst first
+  const lv = RANK[reachLv] >= RANK[zoneLv] ? reachLv : zoneLv;
+  const sugLv = lv === 'good' || lv === 'info' ? 'warn' : lv;
+  const goodHand = p.seated ? elY + 0.08 : elY - 0.03;
+  const ctlForHand = (yh) => (cupInHand() ? yh + 0.085 : yh);
+  const minCtl = cupInHand() ? 0.135 : 0.02;
+  if (p.seated && S.place === 'counter') push('wc-counter', 'warn', L('조리대 아래는 무릎 공간이 없어 앉은 채로는 가까이 다가갈 수 없어요. 무릎이 들어가는 테이블(72cm)로 바꿔볼까요?', "There's no knee space under a counter. Move it to a 72 cm table so the knees fit under?"), L('테이블로', 'To table'), () => { S.place = 'table'; }, true);
+  const cause = ty > shY + 0.015 ? 'high' : ty < elY - 0.15 ? 'low' : 'far';
+  if (!rs.ok || rs.f > flexWarn || ty > shY + 0.015) {
+    if (S.face === 'front' && cause !== 'far') {
+      const want = ctlForHand(goodHand) - sy;
+      const lim = clamp(want, minCtl, Math.max(minCtl, P.H - 0.02));
+      if (Math.abs(lim - cur) >= 0.02) push(`ctl:${S.persona}:${S.place}:${mmi(cur)}`, sugLv, L(`${nm} 높이를 ${mmi(cur)}→${mmi(lim)}mm로 ${lim > cur ? '올리면' : '내리면'} ${who}에게 편한 높이예요.`, `${lim > cur ? 'Raise' : 'Lower'} the ${nm.toLowerCase()} to ${mmi(lim)} mm (now ${mmi(cur)}) to suit this ${whoEn}.`), ok, () => { S.ctrl = Math.round((lim * 1000) / S.scale); });
+      if (want > P.H + 0.02) {
+        if (S.place === 'floor' && P.H <= 0.45 && placeOk('table')) push(`up:${S.persona}`, 'warn', L(`제품이 낮아요. 테이블(${cmi(SURF.table)}cm) 위에 두면 덜 숙여요.`, `It's low. On a ${cmi(SURF.table)} cm table you'd lean less.`), L('테이블로', 'To table'), () => { S.place = 'table'; }, true); // only things small enough to live on a table
+        else if (S.place === 'table' && !p.seated && P.H <= 0.6 && placeOk('counter')) push(`up2:${S.persona}`, 'warn', L(`조리대(${cmi(SURF.counter)}cm) 위에 두면 덜 숙여요.`, `On an ${cmi(SURF.counter)} cm counter you'd lean less.`), L('조리대로', 'To counter'), () => { S.place = 'counter'; }, true);
+      }
+      if (want < minCtl - 0.04 && S.place !== 'floor' && !atDesk() && placeOk(S.place === 'counter' ? 'table' : 'floor')) push(`down:${S.persona}:${S.place}`, 'warn', L(`받침이 높아요. ${S.place === 'counter' ? '테이블(72cm)' : '바닥'}에 두면 어때요?`, `The stand is high. Try it on the ${S.place === 'counter' ? '72 cm table' : 'floor'}?`), L('바꾸기', 'Move'), () => { S.place = S.place === 'counter' ? 'table' : 'floor'; }, true);
+    } else if (S.face === 'top' && cause !== 'low' && kind() !== 'dispenser' && clamp(goodHand - sy, 0.02, P.H - 0.02) >= 0.06) { // a dispenser keeps its cup flow; a front control a few cm off the base is no help
+      const want = clamp(goodHand - sy, 0.02, P.H - 0.02);
+      push(`face:${S.persona}:${S.place}`, sugLv, L(`조작부를 윗면에서 앞면 ${mmi(want)}mm 높이로 옮기면 ${who}도 쉽게 눌러요.`, `Move the controls from the top to the front at ${mmi(want)} mm and this ${whoEn} presses them easily.`), L('앞면으로', 'To front'), () => { S.face = 'front'; S.action = 'press'; S.ctrl = Math.round((want * 1000) / S.scale); });
+    } else if (S.face === 'top') {
+      const newH = goodHand - sy - 0.012;
+      if (newH > P.H + 0.04 && newH < 2.2) push(`h:${S.persona}:${S.place}:${mmi(P.H)}`, sugLv, L(`높이를 ${mmi(P.H)}→${mmi(newH)}mm로 키우면 윗면 버튼까지 덜 숙여요.`, `Make it ${mmi(newH)} mm tall (now ${mmi(P.H)}) and the top buttons need less bending.`), ok, () => setDimEffective('h', mmi(newH)));
+      if (S.place === 'floor' && P.H <= 0.45 && placeOk('table')) push(`up:${S.persona}`, 'warn', L(`테이블(${cmi(SURF.table)}cm) 위에 두면 덜 숙여요.`, `On a ${cmi(SURF.table)} cm table you'd lean less.`), L('테이블로', 'To table'), () => { S.place = 'table'; }, true);
+    }
+  }
+  if (S.face === 'top' && eyeY - (sy + P.H) < 0.15 && !out.sug.some((s) => s.key.startsWith('face:')) && kind() !== 'dispenser' && clamp(goodHand - sy, 0.02, P.H - 0.02) >= 0.06) {
+    const want = clamp(goodHand - sy, 0.02, P.H - 0.02);
+    push(`vis:${S.persona}:${S.place}`, eyeY - (sy + P.H) < 0.03 ? 'bad' : 'warn', L(`윗면 버튼이 ${who} 눈높이에 가까워 잘 안 보여요. 앞면 ${mmi(want)}mm 높이로 옮겨볼까요?`, `The top buttons sit near this ${whoEn}'s eye level. Move them to the front at ${mmi(want)} mm?`), L('앞면으로', 'To front'), () => { S.face = 'front'; S.action = 'press'; S.ctrl = Math.round((want * 1000) / S.scale); });
+  }
+  if (isDispense() && room < need) { const to = Math.ceil(((need + NOZZLE + (cupOnTray() ? TRAY_TOP : 0) + 0.01) * 1000) / 5) * 5; push(`cup:${mmi(cur)}`, 'warn', L(`출수구 아래가 ${cmi(room)}cm예요. ${to}mm 이상으로 올리면 일반 컵이 들어가요.`, `Only ${cmi(room)} cm under the outlet. At ${to} mm or more a regular cup fits.`), ok, () => { S.ctrl = Math.round(to / S.scale); }); }
+  out.sug.sort((a, b) => RANK[b.level] - RANK[a.level]);
+  return out;
+}
+
+function setDimEffective(field, mm) {
+  if (!Number.isFinite(mm) || mm <= 0) return;
+  if (field === 'ctrl') { const max = S.source === 'model' ? S.model.h : S.h; S.ctrl = clamp(Math.round(mm / S.scale), 0, Math.round(max)); return; }
+  if (S.source === 'model' && S.model) { S.scale = clamp(mm / S.model[field], 0.2, 5); return; }
+  const v = clamp(Math.round(mm / S.scale), 1, 3000);
+  S[field] = v;
+  if (roundBase() && (field === 'w' || field === 'd')) { S.w = v; S.d = v; }
+  if (field === 'h') S.ctrl = Math.min(S.ctrl, v);
+  S.preset = null;
+}

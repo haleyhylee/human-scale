@@ -1,0 +1,181 @@
+
+/* ---------- scene ---------- */
+const canvas = $('c'), stage = $('stage');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+const perspCam = new THREE.PerspectiveCamera(lensFov(35), 1, 0.02, 80);
+const orthoCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 60);
+let cam = perspCam;
+const controlsP = new OrbitControls(perspCam, canvas);
+controlsP.enableDamping = true; controlsP.dampingFactor = 0.08;
+controlsP.maxPolarAngle = deg(89); controlsP.minDistance = 0.2; controlsP.maxDistance = 20;
+const controlsO = new OrbitControls(orthoCam, canvas);
+controlsP.zoomToCursor = true; // the wheel or a pinch closes in on what is under it, not the middle between the person and the product
+controlsO.zoomToCursor = true; controlsO.enableRotate = false; controlsO.enableDamping = true; controlsO.screenSpacePanning = true; controlsO.enabled = false;
+controlsO.mouseButtons.LEFT = THREE.MOUSE.PAN; controlsO.touches.ONE = THREE.TOUCH.PAN;
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x80848a, 1.45));
+const sun = new THREE.DirectionalLight(0xffffff, 2.3);
+sun.position.set(2.2, 4.2, 3.0);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -2.6, right: 2.6, top: 2.6, bottom: -2.6, near: 0.5, far: 12 });
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
+scene.add(sun);
+const fill = new THREE.DirectionalLight(0xffffff, 0.6);
+fill.position.set(-3, 2, -2);
+scene.add(fill);
+
+/* a studio for chrome to reflect: a dark ceiling, a pale floor, and tall soft-box strips (white) between dark flags all round */
+function chromeEnv() {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, '#2b2c2e'); gr.addColorStop(0.45, '#6d6f72'); gr.addColorStop(0.55, '#b9bbbe'); gr.addColorStop(1, '#e6e7e8');
+  g.fillStyle = gr; g.fillRect(0, 0, 1024, 512);
+  const strip = (x, w, col, blur) => { g.filter = `blur(${blur}px)`; g.fillStyle = col; g.fillRect(x, 70, w, 330); g.filter = 'none'; };
+  [[40, 70, '#050505', 2], [150, 34, '#ffffff', 3], [230, 110, '#0a0a0a', 2], [380, 22, '#ffffff', 2], [430, 60, '#f2f2f2', 6], [540, 90, '#060606', 2], [680, 40, '#ffffff', 3], [760, 26, '#101010', 1], [820, 120, '#f6f6f6', 8], [960, 50, '#080808', 2]].forEach(([x, w, col, b]) => strip(x, w, col, b));
+  const t = new THREE.CanvasTexture(c); t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const mats = {
+  body: new THREE.MeshPhysicalMaterial({ roughness: 0.4, clearcoat: 0.55, clearcoatRoughness: 0.25 }), // satin, like a display mannequin
+  foam: new THREE.MeshStandardMaterial({ roughness: 0.88 }),
+  foamDS: new THREE.MeshStandardMaterial({ roughness: 0.88, side: THREE.DoubleSide }), // the product colour seen from both sides (an open lamp shade)
+  shadeMetal: new THREE.MeshStandardMaterial({ roughness: 0.32, metalness: 0.65, side: THREE.DoubleSide }), // a painted metal shade, the product colour
+  stemBlack: new THREE.MeshStandardMaterial({ color: 0x1c1c1e, roughness: 0.42, metalness: 0.15 }), // a black lamp stem
+  pad: new THREE.MeshStandardMaterial({ roughness: 0.97 }), // a product's soft parts (ear cushions, headband pad, ear tips): the product colour, deeper
+  trim: new THREE.MeshStandardMaterial({ roughness: 0.5 }), // a product's hard small parts and face panels: the product colour, lighter and smoother
+  surface: new THREE.MeshStandardMaterial({ roughness: 0.75 }),
+  surfaceTop: new THREE.MeshStandardMaterial({ roughness: 0.6 }),
+  frame: new THREE.MeshStandardMaterial({ roughness: 0.45, metalness: 0.35 }),
+  lens: new THREE.MeshPhysicalMaterial({ color: 0xeaf2f4, roughness: 0.04, transparent: true, opacity: 0.22, depthWrite: false, clearcoat: 1 }), // a clear spectacle lens
+  acetate: new THREE.MeshPhysicalMaterial({ color: 0x1c1d20, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.08 }), // a black acetate frame
+  shade: new THREE.MeshPhysicalMaterial({ color: 0x0b0c0d, roughness: 0.03, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.02, transparent: true, opacity: 0.9, envMap: chromeEnv(), envMapIntensity: 0.16, depthWrite: false }), // a smoky black glass lens: the eye shows faintly through, the room glints off it
+  leather: new THREE.MeshPhysicalMaterial({ roughness: 0.42, clearcoat: 0.55, clearcoatRoughness: 0.35 }), // a bag in leather: the product colour, deeper and with a sheen
+  metal: new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: 0.035, envMap: chromeEnv(), envMapIntensity: 1 }), // mirror chrome: a studio of light and dark strips reflected in it, its own map so nothing else changes
+  tire: new THREE.MeshStandardMaterial({ roughness: 0.9 }),
+  joint: new THREE.MeshPhysicalMaterial({ roughness: 0.32, clearcoat: 0.7, clearcoatRoughness: 0.18 }), // the mannequin's joint balls: the body's white, a touch glossier
+  band: new THREE.MeshPhysicalMaterial({ roughness: 0.32, clearcoat: 0.7, clearcoatRoughness: 0.18, side: THREE.DoubleSide }), // the ring over its waist joint, white like the joint balls
+  seat: new THREE.MeshStandardMaterial({ roughness: 0.9 }), // the person's own chair or wheelchair: see-through with them in the front view
+  seatFrame: new THREE.MeshStandardMaterial({ roughness: 0.45, metalness: 0.35 }),
+  marker: new THREE.MeshBasicMaterial(),
+  cup: new THREE.MeshStandardMaterial({ roughness: 0.35, color: 0xf4f4f1 }),
+  glaze: new THREE.MeshPhysicalMaterial({ roughness: 0.32, clearcoat: 0.8, clearcoatRoughness: 0.12 }), // a glazed mug: the product colour, glossy
+  water: new THREE.MeshStandardMaterial({ color: 0x9fd0f5, transparent: true, opacity: 0.75, roughness: 0.1 }),
+  pour: new THREE.MeshPhysicalMaterial({ color: 0x2f8fe8, transparent: true, opacity: 0.82, roughness: 0.05, clearcoat: 1 }), // water poured into a cup: plainly blue
+  cupGlass: new THREE.MeshPhysicalMaterial({ color: 0xf2f7f8, transparent: true, opacity: 0.22, roughness: 0.04, clearcoat: 1, depthWrite: false, side: THREE.DoubleSide }), // a clear glass, so the water filling it shows
+  coffee: new THREE.MeshStandardMaterial({ color: 0x3b2314, roughness: 0.22 }),
+  paper: new THREE.MeshStandardMaterial({ color: 0xf7f7f4, roughness: 0.92 }),
+  kraft: new THREE.MeshStandardMaterial({ color: 0xc9a26e, roughness: 0.9 }), tape: new THREE.MeshStandardMaterial({ color: 0xd8b27c, roughness: 0.35 }), seam: new THREE.MeshStandardMaterial({ color: 0x6b5233, roughness: 0.9 }),
+  glass: new THREE.MeshPhysicalMaterial({ color: 0xe8f1f4, roughness: 0.06, metalness: 0, transparent: true, opacity: 0.38, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false }),
+  gold: new THREE.MeshStandardMaterial({ color: 0xd6b46a, roughness: 0.22, metalness: 1 }),
+  gem: new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.02, metalness: 0, clearcoat: 1, transparent: true, opacity: 0.9 }),
+  mat: new THREE.MeshStandardMaterial({ roughness: 0.95 }),
+};
+const tok = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#888888';
+
+/* cutting mat with a 10 cm grid and 1 cm rulers on two edges */
+const MAT_SIZE = 3.6;
+function makeMatTexture() {
+  const size = 2048, ppm = size / MAT_SIZE;
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = size;
+  const g = cv.getContext('2d');
+  const line = tok('--mat-line');
+  g.fillStyle = tok('--mat'); g.fillRect(0, 0, size, size);
+  g.strokeStyle = line;
+  const n = Math.round(MAT_SIZE / 0.1);
+  for (let i = 0; i <= n; i++) {
+    const x = Math.round(i * 0.1 * ppm) + 0.5;
+    const major = i % 10 === 0, mid = i % 5 === 0;
+    g.globalAlpha = major ? 0.85 : mid ? 0.5 : 0.24;
+    g.lineWidth = major ? 3 : mid ? 2 : 1;
+    g.beginPath(); g.moveTo(x, 0); g.lineTo(x, size); g.moveTo(0, x); g.lineTo(size, x); g.stroke();
+  }
+  g.globalAlpha = 0.9; g.lineWidth = 1.5;
+  for (let i = 0; i <= Math.round(MAT_SIZE * 100); i++) {
+    const x = Math.round(i * 0.01 * ppm) + 0.5, L = i % 10 === 0 ? 30 : i % 5 === 0 ? 18 : 10;
+    g.beginPath(); g.moveTo(x, 0); g.lineTo(x, L); g.moveTo(0, x); g.lineTo(L, x); g.stroke();
+  }
+  g.fillStyle = line; g.globalAlpha = 0.95; g.textBaseline = 'top';
+  g.font = `500 20px ${tok('--font-mono')}`;
+  for (let i = 1; i < n; i++) {
+    g.fillText(String(i * 10), i * 0.1 * ppm + 5, 34);
+    g.fillText(String(i * 10), 34, i * 0.1 * ppm + 5);
+  }
+  g.globalAlpha = 1;
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return tex;
+}
+const floorShadow = new THREE.ShadowMaterial({ opacity: 0.16 }); // no grid: a floor that only takes the shadows, the background showing through
+const matMesh = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), floorShadow);
+matMesh.rotation.x = -Math.PI / 2;
+matMesh.position.set(0, 0, 0);
+matMesh.receiveShadow = true;
+scene.add(matMesh);
+const groundLine = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-30, 0.0005, 0), new THREE.Vector3(30, 0.0005, 0), new THREE.Vector3(0, 0.0005, -30), new THREE.Vector3(0, 0.0005, 30)]), new THREE.LineBasicMaterial({ color: 0x4a4c50 })); // the floor's line, seen edge-on in the front, back and side views
+groundLine.visible = false; scene.add(groundLine);
+const distLine = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xe0571c, depthTest: false, transparent: true })); // on the floor: from the wall (or the sign) to where the person stands
+distLine.renderOrder = 4; distLine.visible = false; scene.add(distLine);
+const CEIL_UNDER = new THREE.MeshBasicMaterial({ color: 0xc9c9c5 }), CEIL_EDGE = new THREE.MeshBasicMaterial({ color: 0xb2b2ae }), CEIL_NONE = new THREE.MeshBasicMaterial({ visible: false }); // a light grey underside, its edges a shade darker; no top
+const ceiling = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), [CEIL_EDGE, CEIL_EDGE, CEIL_NONE, CEIL_UNDER, CEIL_EDGE, CEIL_EDGE]); // flat, unlit (the lights are above it); seen from below only: from above it is not drawn, so it never hides the scene
+ceiling.visible = false; ceiling.userData.ceiling = true; scene.add(ceiling);
+
+const prodCol = () => (typeof S !== 'undefined' && S.color) || tok('--foam'); // the product's colour: chosen, or the brick red
+function applyTheme() {
+  scene.background = new THREE.Color(tok('--viewport'));
+  for (const m of [mats.body, mats.joint, mats.band]) m.color.set(tok('--body'));
+  mats.leather.color.set(prodCol()).multiplyScalar(0.78);
+  mats.foam.color.set(prodCol()); mats.glaze.color.set(prodCol()); mats.foamDS.color.set(prodCol()); mats.shadeMetal.color.set(prodCol());
+  mats.pad.color.set(prodCol()).multiplyScalar(0.62);
+  mats.trim.color.set(prodCol()).lerp(new THREE.Color(0xffffff), 0.08);
+  mats.surface.color.set(tok('--surface'));
+  mats.surfaceTop.color.set(tok('--surface')).multiplyScalar(0.93);
+  mats.frame.color.set(tok('--ink-2'));
+  mats.tire.color.set(tok('--tire')); mats.seat.color.set(tok('--tire')); mats.seatFrame.color.set(tok('--ink-2'));
+  mats.marker.color.set(tok('--accent'));
+}
+
+/* ---------- geometry helpers ---------- */
+function seg(m, a, b, r) {
+  const d = new V3().subVectors(b, a);
+  const len = d.length() || 1e-4;
+  m.position.copy(a).addScaledVector(d, 0.5);
+  m.quaternion.setFromUnitVectors(UP, d.multiplyScalar(1 / len));
+  m.scale.set(r, len, r);
+}
+function ball(m, c, r) { m.position.copy(c); m.scale.setScalar(r); }
+function disposeGroup(g) {
+  for (const ch of [...g.children]) {
+    g.remove(ch);
+    ch.traverse((o) => { if (o.isMesh && o.userData.own) o.geometry.dispose(); if (o.userData.dispose) o.userData.dispose(); }); // a mirror's own texture too
+  }
+}
+function box(group, w, h, d, x, y, z, mat) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; m.userData.own = true;
+  group.add(m);
+  return m;
+}
+const tubeGeo = new THREE.CylinderGeometry(1, 1, 1, 10);
+function tube(group, a, b, r = 0.011) { const m = new THREE.Mesh(tubeGeo, mats.seatFrame); seg(m, a, b, r); m.castShadow = true; group.add(m); }
+/* a closed tube through elliptical rings {y, a: half-width (x), b: half-depth (z), z: depth offset} */
+function loftGeo(rings, segs = 36) {
+  const pos = [], idx = [], n = rings.length;
+  pos.push(0, rings[0].y - (rings[1].y - rings[0].y) * 0.3, rings[0].z);
+  for (const r of rings) for (let i = 0; i < segs; i++) { const t = (i / segs) * Math.PI * 2; pos.push(Math.sin(t) * r.a, r.y, r.z + Math.cos(t) * r.b); }
+  const top = pos.length / 3, last = rings[n - 1];
+  pos.push(0, last.y + (last.y - rings[n - 2].y) * 0.15, last.z);
+  const at = (ri, i) => 1 + ri * segs + (i % segs);
+  for (let i = 0; i < segs; i++) idx.push(0, at(0, i + 1), at(0, i));
+  for (let ri = 0; ri < n - 1; ri++) for (let i = 0; i < segs; i++) { const a = at(ri, i), b = at(ri, i + 1), c = at(ri + 1, i), d = at(ri + 1, i + 1); idx.push(a, b, d, a, d, c); }
+  for (let i = 0; i < segs; i++) idx.push(top, at(n - 1, i), at(n - 1, i + 1));
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}

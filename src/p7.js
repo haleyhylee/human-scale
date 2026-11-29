@@ -1,0 +1,284 @@
+
+/* ---------- model files: the product as drawn, at its size now, in millimetres ----------
+   One zip with a Rhino file (.3dm), an OBJ and an STL. The .3dm is written here (openNURBS layout: what rhino3dm writes for a mesh, the tables
+   before and after the objects copied from a file it wrote, units millimetres, one layer); OBJ and STL are plain. */
+/* EXPORT-WRITERS-BEGIN */
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u8, c = 0) { c = ~c >>> 0; for (let i = 0; i < u8.length; i++) c = CRC_T[(c ^ u8[i]) & 255] ^ (c >>> 8); return ~c >>> 0; }
+class Bytes { // a growing little-endian buffer
+  constructor(n = 1 << 16) { this.u = new Uint8Array(n); this.v = new DataView(this.u.buffer); this.n = 0; }
+  room(k) { if (this.n + k <= this.u.length) return; let m = this.u.length * 2; while (m < this.n + k) m *= 2; const u = new Uint8Array(m); u.set(this.u.subarray(0, this.n)); this.u = u; this.v = new DataView(u.buffer); }
+  u8(x) { this.room(1); this.u[this.n++] = x; return this; }
+  u16(x) { this.room(2); this.v.setUint16(this.n, x, true); this.n += 2; return this; }
+  i32(x) { this.room(4); this.v.setInt32(this.n, x, true); this.n += 4; return this; }
+  u32(x) { this.room(4); this.v.setUint32(this.n, x >>> 0, true); this.n += 4; return this; }
+  i64(x) { this.room(8); this.v.setUint32(this.n, x >>> 0, true); this.v.setInt32(this.n + 4, Math.floor(x / 4294967296), true); this.n += 8; return this; }
+  f32(x) { this.room(4); this.v.setFloat32(this.n, x, true); this.n += 4; return this; }
+  f64(x) { this.room(8); this.v.setFloat64(this.n, x, true); this.n += 8; return this; }
+  raw(a) { this.room(a.length); this.u.set(a, this.n); this.n += a.length; return this; }
+  str(s) { return this.raw(new TextEncoder().encode(s)); }
+  out() { return this.u.slice(0, this.n); }
+}
+const b64u8 = (s) => Uint8Array.from(atob(s), (ch) => ch.charCodeAt(0));
+const T3DM = { pre: 'M0QgR2VvbWV0cnkgRmlsZSBGb3JtYXQgICAgICAgODABAAAAfgAAAAAAAAAgUnVudGltZTogT046OlJ1bnRpbWVFbnZpcm9ubWVudDo6QW5kcm9pZCAzRE0gSS9PIHByb2Nlc3NvcjogT3Blbk5VUkJTIHRvb2xraXQgdmVyc2lvbiAyNDE3MDAzMDg4IChjb21waWxlZCBvbiBGZWIgMTkgMjAyNCkKGgAUAAAQdQAAAAAAAAAmAACgUIoQkAAAAAAhgAAgUQAAAAAAAAAQAAAAABIAAAAMAAAAAAAAABIAAAAKAAAAfgAAAAMAAABBAQAAAAAAABIAAAAMAAAAAAAAABIAAAAKAAAAfgAAAAMAAABBAQAAAQAAABGiouf/////AAAAAAAAAAAVAAAQ5QUAAAAAAAAxgAAgOAAAAAAAAABmAAAAAgAAAHsUrkfheoQ/OZ1SokbfkT97FK5H4XqEPwAAAAADAAAA/Knx0k1iUD8AAAAA/iWKpDKAACCWAAAAAAAAABUAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAALUMc6+I2Gj8AAAAAAAAAAAAAAAAAABhAAAAAAAAAAACHROdKGFfWPwAAAAAAAPA/h0TnShhX1j+HROdKGFe2PwAAAAACAAAAAAAAAAAAAAAAAAEAgABAFgAAAAAAAAABAAAAAwAAAAQAAAACAAAAAAAGXQuw1xEAYTOAACCWAAAAAAAAABUBAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAALUMc6+I2Gj8AAAAAAAAAAAAAAAAAAAAAEAAAAAAAAACHROdKGFfWPwAAAAAAAPA/h0TnShhX1j+HROdKGFe2PwAAAAABAAAAAJqZmZmZmek/AAEAgABAFgAAAAAAAAABAAAAAwAAAAQAAAACAAAAAAAGXQuwstq+2TSAACCCAAAAAAAAABQAAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAA8D8BAAAAAAAA8D8BAQEAAAAAAAAAAAAAAAAAAAAAAHSLjyo1gAAgCAAAAAAAAAAAAAAAHN9EITaAACAIAAAAAAAAAAAAAAAc30QhN4AAIAgAAAAAAAAAAAAAABzfRCE4AACgAAAAAAAAAAA5gAAgDAAAAAAAAAD/////AAAAAP////86gAAgDAAAAAAAAAAAAAAAAAAAAGnfImU8AACgAQAAAAAAAAA9gAAgmQAAAAAAAAAAgABAiQAAAAAAAAABAAAAAwAAAAAgAwAAWAIAAAAAAAAAAFJACAAAAAAAAAAAAAAA////AKCgoAAAAAAAAAAAAQAAAAAAAAABAAAAAQAAAOgDAADoAwAAAAAAAAAA6D8AAAAAAAAAAAAAWUAAAAAAAABQQJqZmZmZmbk/CgAAAAAAAAAAAAAAAAAAAAAAAAAAjLqHOwAAAAA/gAAgKQAAAAAAAAAQAAAAAAAA8D8AAAAAAADwP0YAAAAFAAAAAQAAAAEAAAABAAAAhOnK4jIBAKAAAAAAAAAAADMBAKAAAAAAAAAAADSBACBBAgAAAAAAABcAAAAAAADwP/////8AAAAA/////wAAAAAAgABAQAAAAAAAAAABAAAAAAAAAGYAAAACAAAA/Knx0k1iUD85nVKiRt+RP3sUrkfheoQ/AAAAAAMAAAD8qfHSTWJQPwAAAABEGlIHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAECUAAAAAAAAAAEAAAACAAAA0h0znr345f/SHTOevfjl/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIngpqkAAIAAQBEAAAAAAAAAAQAAAAAAAAAAAQAAAGL4XmoVAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAC1DHOviNho/AAAAAAAAAAAAAAAAAAAYQAAAAAAAAAAAh0TnShhX1j8AAAAAAADwP4dE50oYV9Y/h0TnShhXtj8AAAAAAgAAAAAAAAAAAAAAAAABAIAAQBYAAAAAAAAAAQAAAAMAAAAEAAAAAgAAAAAABl0LsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAO1HrI3/////AAAAAAAAAAAWAAAQDAAAAAAAAAD/////AAAAAAAAAAAlAAAQDAAAAAAAAAD/////AAAAAAAAAAAQAAAQDAAAAAAAAAD/////AAAAAAAAAAAjAAAQDAAAAAAAAAD/////AAAAAAAAAAARAAAQ8QIAAAAAAABQgAAg7QAAAAAAAAD6fwIA3QAAAAAAAAD7/wIAFAAAAAAAAAATmICVhenTEb/lABCDASLwO0cHHfz/AgClAAAAAAAAAB8AAAAAAAAAAP//////////AAAAAN5cMgAAAAAAAAAAAAAAAAAAAAAAAADwPwgAAABQAHIAbwBkAHUAYwB0AAAAAf//////////AAAAAAAAAAAAHEYgNf4wSuOWYIP8zbYBRgAAAAAAAAAAAAAAAAAAAAABAIAAQBAAAAAAAAAAAQAAAAAAAAAAAAAAAIpw4AAAAAAAAAAAAAAAAAAAAAAA0wV1ff9/AoAAAAAAAAAAAAAAAABQgAAg6wAAAAAAAAD6fwIA2wAAAAAAAAD7/wIAFAAAAAAAAAATmICVhenTEb/lABCDASLwO0cHHfz/AgCjAAAAAAAAAB8AAAAAAQAAAP//////////AAAAAJaWlgAAAAAAAAAAAAAAAAAAAAAAAADwPwcAAABQAGUAcgBzAG8AbgAAAAH//////////wAAAAAAAAAAABpu8Nezokocv937w7d23GQAAAAAAAAAAAAAAAAAAAAAAQCAAEAQAAAAAAAAAAEAAAAAAAAAAAAAAACKcOAAAAAAAAAAAAAAAAAAAAAAAIreQOv/fwKAAAAAAAAAAAAAAAAAUIAAIOkAAAAAAAAA+n8CANkAAAAAAAAA+/8CABQAAAAAAAAAE5iAlYXp0xG/5QAQgwEi8DtHBx38/wIAoQAAAAAAAAAfAAAAAAIAAAD//////////wAAAADNzcgAAAAAAAAAAAAAAAAAAAAAAAAA8D8GAAAAUwBjAGUAbgBlAAAAAf//////////AAAAAAAAAAAAKtzQ2UDYSjKrgnwnvRHZBAAAAAAAAAAAAAAAAAAAAAABAIAAQBAAAAAAAAAAAQAAAAAAAAAAAAAAAIpw4AAAAAAAAAAAAAAAAAAAAAAAE8VMef9/AoAAAAAAAAAAAAAAAAD/////AAAAAAAAAAAYAAAQDAAAAAAAAAD/////AAAAAAAAAAAZAAAQDAAAAAAAAAD/////AAAAAAAAAAAgAAAQDAAAAAAAAAD/////AAAAAAAAAAASAAAQDAAAAAAAAAD/////AAAAAAAAAAAiAAAQDAAAAAAAAAD/////AAAAAAAAAAAhAAAQDAAAAAAAAAD/////AAAAAAAAAAA=', hist: 'JgAAEAwAAAAAAAAA/////wAAAAAAAAAA', tag: 'AIAAQKQAAAAAAAAAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPA/AAAAAGk8mKM=' }; // written by rhino3dm 8 (openNURBS): header, comment, properties, settings (mm) and tables up to the objects; the empty history table; a mesh's default texture-mapping tag
+const ON_UNSET = -1.23432101234321e308, MESH_UUID = [0xe4, 0xd4, 0xd7, 0x4e, 0x47, 0xe9, 0xd3, 0x11, 0xbf, 0xe5, 0x00, 0x10, 0x83, 0x01, 0x22, 0xf0];
+/* a chunk: typecode, 8-byte length, the body; with a CRC the body ends in the CRC of its own bytes (nested chunks left out), which own() collects */
+function chunk(B, tc, body, own) { B.u32(tc).i64(body.length + (tc & 0x8000 ? 4 : 0)).raw(body); if (tc & 0x8000) B.u32(crc32(own || body)); }
+function cbuf(B, own, u8) { // a "compressed" buffer stored as is: size, CRC, method 0, the bytes
+  const head = new Bytes(16).u32(u8.length); if (u8.length) head.u32(crc32(u8)).u8(0);
+  const h = head.out(); B.raw(h); own.push(h); if (u8.length) { B.raw(u8); own.push(u8); }
+}
+const cat = (arrs) => { const n = arrs.reduce((t, a) => t + a.length, 0), o = new Uint8Array(n); let k = 0; for (const a of arrs) { o.set(a, k); k += a.length; } return o; };
+function meshData(p) { // ON_Mesh::Write, chunk version 3.8, as rhino3dm writes it: floats and doubles for the vertices, normals, triangles
+  const vc = p.pos.length / 3, fc = p.idx.length / 3, B = new Bytes(64 + vc * 60 + fc * 16), own = [];
+  const head = new Bytes(256).u8(0x38).i32(vc).i32(fc);
+  for (let i = 0; i < 8; i++) head.f64(ON_UNSET); head.f64(0).f64(0);
+  for (const v of [1, 1, 1, -1, -1, -1, 1, 1, 1, -1, -1, -1, 1, 1, -1, -1]) head.f32(v); // cached boxes, unset
+  head.i32(-1).u8(0).u8(0).u8(0).u8(0).u8(0);
+  const isz = vc < 256 ? 1 : vc < 65536 ? 2 : 4; head.i32(isz);
+  let h = head.out(); B.raw(h); own.push(h);
+  const F = new Bytes(fc * 4 * isz + 8);
+  for (let f = 0; f < fc; f++) { const a = p.idx[f * 3], b = p.idx[f * 3 + 1], c = p.idx[f * 3 + 2]; for (const x of [a, b, c, c]) isz === 1 ? F.u8(x) : isz === 2 ? F.u16(x) : F.u32(x); }
+  h = F.out(); B.raw(h); own.push(h);
+  cbuf(B, own, new Uint8Array(Float32Array.from(p.pos).buffer));
+  cbuf(B, own, p.nrm ? new Uint8Array(Float32Array.from(p.nrm).buffer) : new Uint8Array(0));
+  for (let i = 0; i < 3; i++) cbuf(B, own, new Uint8Array(0)); // no texture coordinates, curvatures or colours
+  h = new Uint8Array(24); B.raw(h); own.push(h);
+  B.raw(b64u8(T3DM.tag)); // the texture-mapping tag: a nested chunk, left out of this chunk's CRC
+  h = new Bytes(8).i32(0).u8(1).out(); B.raw(h); own.push(h);
+  const dv = new Bytes(32 + vc * 24); dv.i32(1).i32(0).i32(vc); // the double-precision vertices, in their own chunk
+  const dvo = []; dvo.push(dv.out());
+  const dbl = new Uint8Array(Float64Array.from(p.pos).buffer), dh = new Bytes(16).u32(dbl.length).u32(crc32(dbl)).u8(0).out();
+  const dBody = cat([dvo[0], dh, dbl]); chunk(B, 0x40008000, dBody);
+  h = new Bytes(48); for (let i = 0; i < 6; i++) h.f64(ON_UNSET); h = h.out(); B.raw(h); own.push(h);
+  return { body: B.out(), own: cat(own) };
+}
+function utf16z(s) { const b = new Bytes(s.length * 2 + 8).i32(s.length + 1); for (let i = 0; i < s.length; i++) b.u16(s.charCodeAt(i)); return b.u16(0).out(); }
+function uuid4() { const u = new Uint8Array(16); (globalThis.crypto || {}).getRandomValues ? crypto.getRandomValues(u) : u.forEach((_, i) => (u[i] = (Math.random() * 256) | 0)); u[7] = (u[7] & 0x0f) | 0x40; u[8] = (u[8] & 0x3f) | 0x80; return u; }
+const LAYER_UUID = [0x13, 0x98, 0x80, 0x95, 0x85, 0xe9, 0xd3, 0x11, 0xbf, 0xe5, 0x00, 0x10, 0x83, 0x01, 0x22, 0xf0]; // ON_Layer's class id
+/* one layer record as openNURBS writes it (chunk 1.15): its index, colour, name, id and parent's id; its CRC leaves the nested chunk out */
+function layerRec(i, name, rgb, id, parent) {
+  const head = new Bytes(64).u8(0x1f).u32(0).i32(i).u32(0xffffffff).u32(0xffffffff).u32(0).u8(rgb[0]).u8(rgb[1]).u8(rgb[2]).u8(0);
+  for (let k = 0; k < 12; k++) head.u8(0);
+  head.f64(1); // the plot weight
+  const nm = utf16z(name), mid = new Bytes(64).u8(1).u32(0xffffffff).u32(0xffffffff); for (let k = 0; k < 9; k++) mid.u8(0);
+  const pre = cat([head.out(), nm, mid.out(), id, parent || new Uint8Array(16), new Uint8Array([1])]);
+  const nest = new Bytes(32); chunk(nest, 0x40008000, new Uint8Array([1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]));
+  const tail = new Uint8Array(17), body = cat([pre, nest.out(), tail]), own = cat([pre, tail]);
+  const cls = new Bytes(body.length + 96); chunk(cls, 0x0002fffb, new Uint8Array(LAYER_UUID)); chunk(cls, 0x0002fffc, body, own); cls.u32(0x80027fff).i64(0);
+  const rec = new Bytes(body.length + 128); chunk(rec, 0x00027ffa, cls.out());
+  return rec.out();
+}
+/* the template's own bytes before and after its layer table, found once: the layers are written per file */
+let T3DM_SPLIT = null;
+function t3dmSplit(pre) {
+  if (T3DM_SPLIT) return T3DM_SPLIT;
+  const dv = new DataView(pre.buffer, pre.byteOffset, pre.byteLength); let i = 32;
+  while (i + 12 <= pre.length) { const tc = dv.getUint32(i, true), ln = Number(dv.getBigInt64(i + 4, true)); if (tc === 0x10000011) return (T3DM_SPLIT = [i, i + 12 + ln]); i += 12 + (tc & 0x80000000 ? 0 : ln); }
+  throw new Error('3dm template: no layer table');
+}
+function write3dm(parts, layers) { // parts: [{ name, layer, pos (mm, Z up), nrm, idx }]; layers: [{ name, rgb, parent (index) }] (Product, Person, Scene and Product's own under it)
+  const pre0 = b64u8(T3DM.pre), hist = b64u8(T3DM.hist), OT = new Bytes(1 << 16), [la, lb] = t3dmSplit(pre0);
+  const pre = pre0.slice(); pre[30] = 0x37; // "70": a Rhino 7 file, which Rhino 7 and later open
+  const L = layers || [{ name: 'Product', rgb: [222, 92, 50] }, { name: 'Person', rgb: [150, 150, 150] }, { name: 'Scene', rgb: [205, 205, 200] }], ids = L.map(() => uuid4()), LT = new Bytes(1 << 14);
+  L.forEach((l, i) => chunk(LT, 0x20008050, layerRec(i, l.name, l.rgb, ids[i], l.parent != null ? ids[l.parent] : null), new Uint8Array(0)));
+  LT.u32(0xffffffff).i64(0);
+  for (const p of parts) {
+    if (!p.idx.length) continue;
+    const md = meshData(p), cls = new Bytes(md.body.length + 64);
+    chunk(cls, 0x0002fffb, new Uint8Array(MESH_UUID));
+    chunk(cls, 0x0002fffc, md.body, md.own);
+    cls.u32(0x80027fff).i64(0);
+    const at = cat([new Uint8Array([0x2d]), uuid4(), new Bytes(4).i32(p.layer || 0).out(), new Uint8Array([1]), utf16z(p.name || 'part'), new Uint8Array([0])]);
+    const rec = new Bytes(md.body.length + 256);
+    rec.u32(0x82000071).i64(32); // a mesh object
+    chunk(rec, 0x00027ffa, cls.out());
+    chunk(rec, 0x02008072, at);
+    rec.u32(0x8200007f).i64(0);
+    chunk(OT, 0x20008070, rec.out(), new Uint8Array(0));
+  }
+  OT.u32(0xffffffff).i64(0);
+  const F = new Bytes(pre.length + LT.n + OT.n + 128);
+  F.raw(pre.subarray(0, la)); chunk(F, 0x10000011, LT.out()); F.raw(pre.subarray(lb)); chunk(F, 0x10000013, OT.out()); F.raw(hist);
+  const total = F.n + 20; F.u32(0x00007fff).i64(8).i64(total); // the end, with the whole file's length
+  return F.out();
+}
+function writeOBJ(parts, title) { // Z up (as Rhino has it), the front toward -Y, millimetres; positions welded so each part is one connected mesh; a group per layer
+  const L = [`# ${title}`, '# Human Scale export · units: millimetres · Z up · front -Y · floor at Z 0'], q = (x) => (Math.round(x * 1e4) / 1e4).toString();
+  let vBase = 1, nBase = 1;
+  for (const p of parts) {
+    const vk = new Map(), nk = new Map(), vs = [], ns = [], fv = [];
+    const vid = (i) => { const k = q(p.pos[i * 3]) + ' ' + q(p.pos[i * 3 + 1]) + ' ' + q(p.pos[i * 3 + 2]); let j = vk.get(k); if (j === undefined) { j = vs.length; vk.set(k, j); vs.push(k); } return j; };
+    const nid = (i) => { if (!p.nrm) return -1; const k = p.nrm.slice(i * 3, i * 3 + 3).map((x) => (Math.round(x * 1e4) / 1e4).toString()).join(' '); let j = nk.get(k); if (j === undefined) { j = ns.length; nk.set(k, j); ns.push(k); } return j; };
+    for (let f = 0; f < p.idx.length; f += 3) { const t = [p.idx[f], p.idx[f + 1], p.idx[f + 2]].map((i) => [vid(i), nid(i)]); if (t[0][0] === t[1][0] || t[1][0] === t[2][0] || t[0][0] === t[2][0]) continue; fv.push(t); }
+    L.push(`o ${(p.name || 'part').replace(/\s+/g, '_')}`); if (p.lname) L.push(`g ${p.lname.replace(/\s+/g, '_')}`);
+    for (const v of vs) L.push('v ' + v);
+    for (const n of ns) L.push('vn ' + n);
+    for (const t of fv) L.push('f ' + t.map(([v, n]) => (n < 0 ? `${v + vBase}` : `${v + vBase}//${n + nBase}`)).join(' '));
+    vBase += vs.length; nBase += ns.length;
+  }
+  return L.join('\n') + '\n';
+}
+function writeSTL(parts, title) { // binary STL, Z up (Rhino, slicers), front toward -Y, millimetres
+  const tris = parts.reduce((t, p) => t + p.idx.length / 3, 0), B = new Bytes(84 + tris * 50), head = new Uint8Array(80);
+  head.set(new TextEncoder().encode(`Human Scale export, mm, Z up: ${title}`.slice(0, 79)));
+  B.raw(head).u32(tris);
+  for (const p of parts) for (let f = 0; f < p.idx.length; f += 3) {
+    const P = [0, 1, 2].map((k) => { const i = p.idx[f + k]; return [p.pos[i * 3], p.pos[i * 3 + 1], p.pos[i * 3 + 2]]; });
+    const ux = P[1][0] - P[0][0], uy = P[1][1] - P[0][1], uz = P[1][2] - P[0][2], vx = P[2][0] - P[0][0], vy = P[2][1] - P[0][1], vz = P[2][2] - P[0][2];
+    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
+    B.f32(nx).f32(ny).f32(nz); for (const v of P) B.f32(v[0]).f32(v[1]).f32(v[2]); B.u16(0);
+  }
+  return B.out();
+}
+function zipStore(files) { // [{ name, data: Uint8Array }] → a zip, stored (no compression), UTF-8 names
+  const B = new Bytes(files.reduce((t, f) => t + f.data.length + 128, 64)), dir = [], enc = new TextEncoder(), now = new Date();
+  const dt = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)) & 0xffff, dd = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xffff;
+  for (const f of files) {
+    const nm = enc.encode(f.name), c = crc32(f.data), off = B.n;
+    B.u32(0x04034b50).u16(20).u16(0x0800).u16(0).u16(dt).u16(dd).u32(c).u32(f.data.length).u32(f.data.length).u16(nm.length).u16(0).raw(nm).raw(f.data);
+    dir.push({ nm, c, n: f.data.length, off });
+  }
+  const cd = B.n;
+  for (const d of dir) B.u32(0x02014b50).u16(20).u16(20).u16(0x0800).u16(0).u16(dt).u16(dd).u32(d.c).u32(d.n).u32(d.n).u16(d.nm.length).u16(0).u16(0).u16(0).u16(0).u32(0).u32(d.off).raw(d.nm);
+  const cdLen = B.n - cd; B.u32(0x06054b50).u16(0).u16(0).u16(dir.length).u16(dir.length).u32(cdLen).u32(cd).u16(0);
+  return B.out();
+}
+/* EXPORT-WRITERS-END */
+
+/* the meshes to export, at the drawn size (mm), without a cup's water or coffee, markers or printed images. The product alone: in its own
+   frame, its bottom at 0, its front at 0, its middle on the centre line. With the person or what it stands on: the scene as drawn, the floor
+   at 0 and the product's front-centre over the origin; the person and the plinth (or table…) each one mesh on its own layer */
+function meshesOf(root, frame, cb) {
+  const skip = new Set([mats.water, mats.coffee, mats.marker]), v = new V3(), was = root.visible;
+  root.visible = true; root.updateMatrixWorld(true);
+  try {
+    root.traverseVisible((m) => {
+      if (!m.isMesh || !m.geometry || !m.geometry.attributes.position || skip.has(m.material) || m.userData.decal) return;
+      const g = m.geometry, P = g.attributes.position, N = g.attributes.normal, M = frame.clone().multiply(m.matrixWorld), NM = new THREE.Matrix3().getNormalMatrix(M);
+      const pos = new Float32Array(P.count * 3), nrm = N ? new Float32Array(P.count * 3) : null;
+      for (let i = 0; i < P.count; i++) {
+        v.fromBufferAttribute(P, i).applyMatrix4(M).multiplyScalar(1000); pos[i * 3] = v.x; pos[i * 3 + 1] = v.y; pos[i * 3 + 2] = v.z;
+        if (N) { v.fromBufferAttribute(N, i).applyMatrix3(NM).normalize(); nrm[i * 3] = v.x; nrm[i * 3 + 1] = v.y; nrm[i * 3 + 2] = v.z; }
+      }
+      const all = g.index ? g.index.array : Uint32Array.from({ length: P.count - (P.count % 3) }, (_, i) => i), keep = [], flip = M.determinant() < 0;
+      for (let i = 0; i + 2 < all.length; i += 3) { // slivers and collapsed triangles left out (CAD calls a mesh with them invalid)
+        const a = all[i] * 3, b = all[i + 1] * 3, c = all[i + 2] * 3, ux = pos[b] - pos[a], uy = pos[b + 1] - pos[a + 1], uz = pos[b + 2] - pos[a + 2], wx = pos[c] - pos[a], wy = pos[c + 1] - pos[a + 1], wz = pos[c + 2] - pos[a + 2];
+        const cx = uy * wz - uz * wy, cy = uz * wx - ux * wz, cz = ux * wy - uy * wx;
+        if (!(Math.hypot(cx, cy, cz) > 1e-9) || !(Math.hypot(ux, uy, uz) > 1e-6) || !(Math.hypot(wx, wy, wz) > 1e-6) || !(Math.hypot(wx - ux, wy - uy, wz - uz) > 1e-6)) continue;
+        if (flip) keep.push(all[i], all[i + 2], all[i + 1]); else keep.push(all[i], all[i + 1], all[i + 2]); // mirrored: faces kept outward
+      }
+      if (!keep.length) return;
+      const used = new Int32Array(P.count).fill(-1), map = []; for (const k of keep) if (used[k] < 0) { used[k] = map.length; map.push(k); } // only the vertices the faces use
+      const idx = Uint32Array.from(keep, (k) => used[k]), pos2 = new Float32Array(map.length * 3), nrm2 = nrm && new Float32Array(map.length * 3);
+      map.forEach((k, j) => { for (let q = 0; q < 3; q++) { pos2[j * 3 + q] = pos[k * 3 + q]; if (nrm2) nrm2[j * 3 + q] = nrm[k * 3 + q]; } });
+      cb(m, { pos: pos2, nrm: nrm2, idx });
+    });
+  } finally { root.visible = was; }
+}
+function mergeParts(list, name, layer) { // several meshes as one
+  const nv = list.reduce((t, p) => t + p.pos.length, 0), ni = list.reduce((t, p) => t + p.idx.length, 0), pos = new Float32Array(nv), nrm = new Float32Array(nv), idx = new Uint32Array(ni);
+  let ov = 0, oi = 0; for (const p of list) { pos.set(p.pos, ov); if (p.nrm) nrm.set(p.nrm, ov); else nrm.fill(0, ov, ov + p.pos.length); for (let i = 0; i < p.idx.length; i++) idx[oi + i] = p.idx[i] + ov / 3; ov += p.pos.length; oi += p.idx.length; }
+  for (let i = 0; i < nrm.length; i += 3) if (!(Math.hypot(nrm[i], nrm[i + 1], nrm[i + 2]) > 0.5)) nrm[i + 1] = 1;
+  return { name, layer, pos, nrm, idx };
+}
+function exportParts(opt = {}) {
+  const scene = !!(opt.person || (opt.surf && expSurfOk()));
+  product.updateMatrixWorld(true);
+  const frame = scene ? new THREE.Matrix4() : new THREE.Matrix4().copy(product.matrixWorld).invert(), parts = [], names = new Map(Object.entries(mats).map(([k, m]) => [m, k])), count = {};
+  if (typeof MIRROR_MAT !== 'undefined' && MIRROR_MAT) names.set(MIRROR_MAT, 'lens');
+  const subs = [], subOf = (nm) => { let i = subs.indexOf(nm); if (i < 0) { subs.push(nm); i = subs.length - 1; } return 3 + i; }; // the product's own layers, under Product
+  meshesOf(holder, frame, (m, p) => {
+    let unit = '', pn = null; for (let o = m; o && o !== holder; o = o.parent) { if (o.userData.unit) unit = o.userData.unit + '-'; if (!pn && o.userData.part) pn = o.userData.part; }
+    const base = unit + (names.get(m.material) || 'part'); count[base] = (count[base] || 0) + 1;
+    const lname = pn ? L(...pn) : matLayer(m.material);
+    parts.push({ name: `${base}-${count[base]}`, layer: subOf(lname), lname: `Product::${lname}`, ...p });
+  });
+  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+  for (const p of parts) for (let i = 0; i < p.pos.length; i += 3) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], p.pos[i + k]); hi[k] = Math.max(hi[k], p.pos[i + k]); }
+  if (opt.person) { const l = []; meshesOf(human, frame, (m, p) => l.push(p)); if (l.length) parts.push({ ...mergeParts(l, 'person', 1), lname: 'Person' }); }
+  if (opt.surf && expSurfOk()) { const l = []; meshesOf(surface, frame, (m, p) => l.push(p)); if (l.length) parts.push({ ...mergeParts(l, SURF_NAME[S.place][1], 2), lname: 'Scene' }); }
+  const o = [(lo[0] + hi[0]) / 2, scene ? 0 : lo[1], hi[2]];
+  for (const p of parts) for (let i = 0; i < p.pos.length; i += 3) for (let k = 0; k < 3; k++) p.pos[i + k] -= o[k];
+  const pal = [[222, 92, 50], [70, 70, 74], [120, 150, 190], [190, 160, 90], [150, 110, 80], [230, 200, 140], [255, 215, 120], [120, 160, 120], [170, 120, 170], [110, 170, 170]];
+  const layers = [{ name: 'Product', rgb: [222, 92, 50] }, { name: 'Person', rgb: [150, 150, 150] }, { name: 'Scene', rgb: [205, 205, 200] }, ...subs.map((nm, i) => ({ name: nm, rgb: pal[i % pal.length], parent: 0 }))];
+  return { parts, layers, size: parts.length ? [hi[0] - lo[0], hi[2] - lo[2], hi[1] - lo[1]].map((x) => Math.round(x)) : [0, 0, 0] }; // the product's W D H
+}
+/* a product layer's name from what a part is made of, where the part has no name of its own */
+function matLayer(m) {
+  const is = (...a) => a.includes(m), T = TOP_MAT;
+  if (is(mats.foam, mats.foamDS)) return L('본체(제품색)', 'Body (product colour)');
+  if (is(mats.stemBlack, darkGloss, mats.tire, mats.lens)) return L('블랙 파츠', 'Black parts');
+  if (is(mats.frame, steel, mats.shadeMetal, mats.metal, T.metal, mats.gold)) return L('금속', 'Metal');
+  if (is(T.glass, mats.glass, lensMat) || (typeof MIRROR_MAT !== 'undefined' && m === MIRROR_MAT) || (m && m.transparent && m.opacity < 0.9)) return L('유리·투명', 'Glass');
+  if (is(T.wood)) return L('나무', 'Wood');
+  if (is(lampShade, mats.paper, mats.shade, mats.leather) || Object.values(SHADE_MATS).includes(m)) return L('갓·패브릭·종이', 'Shade, fabric, paper');
+  if (is(bulbMat) || (m && m.emissive && m.emissiveIntensity > 0.5) || (m && m.map)) return L('빛·화면·이미지', 'Light, screen, image');
+  return L('기타 파츠', 'Other parts');
+}
+const zUp = (p) => { const pos = new Float32Array(p.pos.length), nrm = p.nrm && new Float32Array(p.nrm.length); for (let i = 0; i < p.pos.length; i += 3) { pos[i] = p.pos[i]; pos[i + 1] = -p.pos[i + 2]; pos[i + 2] = p.pos[i + 1]; if (nrm) { nrm[i] = p.nrm[i]; nrm[i + 1] = -p.nrm[i + 2]; nrm[i + 2] = p.nrm[i + 1]; } } return { ...p, pos, nrm }; }; // Rhino: Z up, the front toward -Y
+let DL = null; // the viewer's save, where the page runs as an artifact
+(async () => { try { if (window.claude && typeof window.claude.use === 'function') DL = await window.claude.use('downloads'); } catch { DL = null; } })();
+async function saveBytes(name, u8, type = 'application/zip') {
+  if (!DL && window.claude && typeof window.claude.use === 'function') { try { DL = await window.claude.use('downloads'); } catch { DL = null; } } // asked again: the answer may have come late
+  if (DL) {
+    try { await DL.save({ filename: name, data: new Blob([u8], { type }) }); return 'saved'; }
+    catch (e) { const c = e && e.code; if (c === 'declined') return 'declined'; if (c === 'rate_limited') return 'busy'; if (c === 'too_large') return 'big'; }
+  }
+  const url = URL.createObjectURL(new Blob([u8], { type })), a = document.createElement('a'); // an ordinary page: a link to the bytes
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+  return 'saved';
+}
+function readme(title, size, scene) {
+  return '﻿' + [
+    `Human Scale — ${title}`, `크기 W×D×H ${size.join(' × ')} mm`, '',
+    scene ? '· 단위는 mm예요. 화면 그대로의 장면이에요: 바닥이 0, 제품 앞면 가운데가 원점. 사람·받침의 STL은 따로 파일이에요.' : '· 단위는 mm예요. 화면에 그려진 그대로, 지금 크기(배율 포함)로 담았어요. 사람·바닥·단상은 빠져 있어요.',
+    '· .3dm — 라이노 7 이상에서 열어요. 위쪽이 Z, 앞면이 -Y, 바닥이 Z 0이에요. 레이어: Product(그 아래 부품별) / Person / Scene.',
+    '· .obj / .stl — 라이노와 같이 위쪽이 Z, 앞면이 -Y예요 (블렌더 등 Y-up 프로그램은 가져올 때 Up을 Z로).',
+    '· SOLIDWORKS: 전용 파일(.sldprt)은 만들 수 없어요. 파일 > 열기에서 파일 형식을 Mesh Files로 바꾸고, 옵션에서 가져오기를 Solid Body로 두고 .stl이나 .obj를 열어요.',
+    '· 라이노에서 매끈한 면이 필요하면 QuadRemesh 뒤 ToSubD, 또는 MeshToNURB를 써요.', '',
+    `Human Scale — ${title} · W×D×H ${size.join(' × ')} mm`,
+    scene ? '· Millimetres. The scene as drawn: floor at 0, the product front-centre at the origin; the person and the plinth one STL each.' : '· Millimetres, at the size drawn (scale included). The person, floor and plinth are left out.',
+    '· .3dm opens in Rhino 7 and later: Z up, the front toward -Y, the floor at Z 0. Layers: Product (and its parts under it) / Person / Scene.',
+    '· .obj / .stl: Z up and the front toward -Y, as in Rhino (in Y-up apps such as Blender, import with Up = Z).',
+    "· SOLIDWORKS: its own files can't be written. File > Open, Files of type: Mesh Files, Options: Import as Solid Body, then open the .stl or .obj.",
+  ].join('\r\n') + '\r\n';
+}
+$('btnExport').addEventListener('click', async () => {
+  const btn = $('btnExport'), msg = $('expMsg'), say = (t) => { msg.textContent = t; msg.hidden = !t; };
+  if (btn.disabled) return;
+  btn.disabled = true; say(L('파일을 만드는 중이에요…', 'Making the files…'));
+  await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 30)));
+  try {
+    const opt = { person: $('expPerson').checked, surf: $('expSurf').checked }, { parts, layers, size } = exportParts(opt);
+    if (!parts.length) { say(L('내보낼 모양이 없어요', 'Nothing to export')); return; }
+    const key = String((S.source === 'model' ? 'model' : S.pkey) || 'custom').replace(/[^a-z0-9_-]+/gi, '') || 'model', base = `${key}-${size.join('x')}mm`, title = `${prodName()} ${size.join('×')} mm`;
+    const extra = parts.filter((p) => p.layer === 1 || p.layer === 2), tag = extra.map((p) => '-' + p.name).join(''), enc = new TextEncoder(); // the person and the plinth (the product's own layers aren't extra)
+    const zip = zipStore([
+      { name: `${base}${tag}.3dm`, data: write3dm(parts.map(zUp), layers) },
+      { name: `${base}${tag}.obj`, data: enc.encode(writeOBJ(parts.map(zUp), title)) },
+      { name: `${base}.stl`, data: writeSTL(parts.filter((p) => p.layer !== 1 && p.layer !== 2).map(zUp), title) },
+      ...extra.filter((p) => p.layer === 1 || p.layer === 2).map((p) => ({ name: `${base}-${p.name}.stl`, data: writeSTL([zUp(p)], `${title} · ${p.name}`) })), // one STL each, to place as separate parts
+      { name: 'README.txt', data: enc.encode(readme(title, size, extra.length > 0)) },
+    ]);
+    const r = await saveBytes(`human-scale-${base}${tag}.zip`, zip);
+    say(r === 'saved' ? L(`${base}${tag}.zip · ${(zip.length / 1048576).toFixed(1)}MB`, `${base}${tag}.zip · ${(zip.length / 1048576).toFixed(1)} MB`) : r === 'declined' ? L('저장을 취소했어요', 'Not saved') : r === 'busy' ? L('저장 창이 이미 열려 있어요. 잠시 뒤 다시 눌러 주세요', 'A save is already open; try again in a moment') : L('파일이 너무 커서 저장하지 못했어요', 'Too large to save here'));
+  } catch (e) { console.error(e); say(L('파일을 만들지 못했어요', "Couldn't make the files")); }
+  finally { btn.disabled = false; }
+});
+
+/* the view as a picture: the 3D scene alone (no buttons, tags or guide lines, no control marker), drawn again at twice the screen's sharpness, as a PNG */
+async function snapPNG() {
+  const btn = $('btnSnap'); if (btn.disabled) return; btn.disabled = true;
+  const pr = renderer.getPixelRatio(), size = renderer.getSize(new THREE.Vector2()), k = Math.min(2 * pr, 4096 / Math.max(size.x, size.y)), mk = marker.visible;
+  try {
+    marker.visible = false; renderer.setPixelRatio(k); renderer.setSize(size.x, size.y, false); drawScene();
+    const blob = await new Promise((res) => renderer.domElement.toBlob(res, 'image/png'));
+    if (!blob) throw new Error('no image');
+    const key = String((S.source === 'model' ? 'model' : S.pkey) || 'custom').replace(/[^a-z0-9_-]+/gi, '') || 'view', d = new Date(), stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}${String(d.getSeconds()).padStart(2, '0')}`;
+    const r = await saveBytes(`human-scale-${key}-${S.view}-${stamp}.png`, new Uint8Array(await blob.arrayBuffer()), 'image/png');
+    if (r !== 'saved' && r !== 'declined') console.warn('image not saved', r);
+  } catch (e) { console.error(e); }
+  finally { marker.visible = mk; renderer.setPixelRatio(pr); renderer.setSize(size.x, size.y, false); btn.disabled = false; }
+}
+$('btnSnap').addEventListener('click', snapPNG);
