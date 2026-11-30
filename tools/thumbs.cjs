@@ -13,7 +13,8 @@ const { chromium } = require('playwright'); const fs = require('fs');
   const out = only.length || tries.length ? JSON.parse(old.slice(old.indexOf('{'), old.lastIndexOf('}') + 1)) : {};
   // views in the product's own frame (+z its front, +y its top), so a thing tilted in the hand still shows its face: flat things face on (a slant turns a sheet into a grey rhombus), the rest as one would picture them
   const FACE = [0.32, 0.2, 1], VIEW = { a4: FACE, card: FACE, photocard: FACE, brochure: FACE, dmirror: [0.45, 0.3, 1],
-    bookA6: [0.6, -0.6, 1, 25], cushion: [0.3, 0.5, 1], phonemini: [-0.5, 0.35, -1, -20], foldxl: [-0.5, 0.35, -1, -20], ipadmini: [-0.5, 0.35, -1, -20], flip: [-0.5, 0.35, 1, -20], // phones from their back (the cameras), the flip from its cover screen
+    bookA6: [0.6, -0.6, 1, 25], cushion: [0.3, 0.5, 1], phonemini: [0.5, 0.35, 1, 20], foldxl: [0.5, 0.35, 1, 20], ipadmini: [0.5, 0.35, 1, 20], flip: [-0.5, 0.35, 1, -20], // phones and tablets screen first, leaning, the lower right corner lowest; the flip from its cover screen
+    mug: [-0.75, 0.6, 1.35], // the handle to the right
     mouseG: [0.4, 1, 0.6], airpods: [0.35, 0.5, 1], hobo: [0.45, 0.15, 1], backpack: [0.45, 0.15, 1], ecobag: [0.45, 0.15, 1] };
   const PLAY = { cushion: 2600 }; // shown in use: the compact open (ms of Play before the picture)
   const jobs = tries.length ? tries.map((a) => { const [k, v] = a.split('@'); return [k, v.split(',').map(Number), a]; }) : keys.filter((k) => !only.length || only.includes(k)).map((k) => [k, VIEW[k], null]);
