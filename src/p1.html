@@ -130,7 +130,7 @@ button { cursor: pointer; }
 .wcard .wfoot { display: flex; flex-direction: column; gap: 8px; align-items: center; }
 .wcard .woff { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-2); cursor: pointer; user-select: none; }
 .wcard .woff input { width: 14px; height: 14px; margin: 0; accent-color: var(--accent); cursor: pointer; }
-.wcard .wkick { margin: 0; font-size: 11px; line-height: 1.45; color: var(--ink-2); opacity: 0.8; text-align: center; word-break: keep-all; text-wrap: balance; }
+.wcard .wkick { white-space: pre-line; margin: 0; font-size: 11px; line-height: 1.45; color: var(--ink-2); opacity: 0.8; text-align: center; word-break: keep-all; text-wrap: balance; }
 @keyframes wfade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .welcome, .wcard { animation: none; } }
 #btnMeasure { flex: 0 0 auto; pointer-events: auto; } /* measuring stays at the right, in view on a phone too; the views beside it scroll */
@@ -494,7 +494,9 @@ input:disabled { opacity: 0.55; }
     <button type="button" class="btn accent wgo" id="welcomeGo" data-en="Start Exploring">시작하기</button>
     <div class="wfoot">
       <label class="woff"><input type="checkbox" id="welcomeOff"><span data-en="Don't show this again">다시 보지 않기</span></label>
-      <p class="wkick" data-en="Designed &amp; built as a side project to solve everyday CAD scale guesswork.">일상적인 CAD 스케일 추측 문제를 해결하기 위해 직접 기획·제작한 사이드 프로젝트입니다.</p>
+      <p class="wkick" data-en="Designed &amp; built by a designer as a side project
+to solve everyday product scale guesswork.">일상적인 제품들의 스케일 추측 문제를 해결하기 위해
+디자이너가 직접 기획·제작한 사이드 프로젝트입니다.</p>
     </div>
   </div>
 </div>
