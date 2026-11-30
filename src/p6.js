@@ -829,3 +829,14 @@ document.addEventListener('touchmove', (e) => { if (e.touches.length > 1 && !e.t
   const fit = () => { if (!hud || window.innerWidth <= 520 || !hud.offsetWidth) return; hud.classList.remove('stack'); const t = tip.getBoundingClientRect(), lh = parseFloat(getComputedStyle(tx).lineHeight) || 18;
     if (v.getBoundingClientRect().top >= t.bottom - 2 || a.getBoundingClientRect().top >= t.bottom - 2 || tx.getBoundingClientRect().height > lh * 1.5) hud.classList.add('stack'); };
   let lw = 0; if (hud) { new ResizeObserver(() => { if (hud.clientWidth !== lw) { lw = hud.clientWidth; fit(); } }).observe(hud); new MutationObserver(fit).observe(v, { childList: true, characterData: true, subtree: true }); fit(); setTimeout(fit, 600); } }
+
+{ // the welcome card: on every visit until "don't show this again" is ticked
+  const W = $('welcome'), KEY = 'hs-welcome-off';
+  let off = false; try { off = localStorage.getItem(KEY) === '1'; } catch {}
+  const esc = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+  const close = () => { if (W.hidden) return; if ($('welcomeOff').checked) { try { localStorage.setItem(KEY, '1'); } catch {} } W.hidden = true; document.removeEventListener('keydown', esc, true); };
+  $('welcomeGo').addEventListener('click', close);
+  $('welcomeX').addEventListener('click', close);
+  W.addEventListener('click', (e) => { if (e.target === W) close(); });
+  if (!off) { W.hidden = false; document.addEventListener('keydown', esc, true); requestAnimationFrame(() => $('welcomeGo').focus({ preventScroll: true })); }
+}

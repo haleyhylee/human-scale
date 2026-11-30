@@ -107,6 +107,32 @@ button { cursor: pointer; }
 .calib-bar::after { content: ''; position: absolute; left: 0; right: 0; top: 6px; border-top: 2px solid var(--accent); }
 .calib-row { display: flex; gap: 8px; align-items: center; font-size: 13px; }
 .calib-row input { width: 96px; }
+/* the welcome card: shown on the first visit, until "don't show this again" */
+.welcome { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top, 0px)) 16px max(16px, env(safe-area-inset-bottom, 0px)); background: color-mix(in srgb, var(--bg) 60%, transparent); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); animation: wfade 0.2s ease-out; }
+.welcome[hidden] { display: none; }
+.wcard { position: relative; width: min(420px, 100%); max-height: 100%; overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 12px 40px rgb(0 0 0 / 0.16); animation: rise 0.24s ease-out; }
+.wcard .wx { position: absolute; top: 10px; right: 10px; border-color: transparent; background: none; color: var(--ink-2); }
+.wcard .wx:hover { border-color: var(--line); }
+.wcard .wm { font-size: 34px; }
+.wcard .wsub { margin: -6px 0 0; font-size: 12px; color: var(--ink-2); }
+.wart { display: block; width: 100%; height: auto; border-radius: 8px; background: var(--viewport); border: 1px solid var(--line); }
+.wart .grid { stroke: var(--mat-line); stroke-width: 0.5; opacity: 0.35; }
+.wart .ground { stroke: var(--mat-line); stroke-width: 1.2; }
+.wart .ppl { fill: var(--body); stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
+.wart .prod { fill: var(--foam); stroke: var(--ink); stroke-width: 1.2; stroke-linejoin: round; }
+.wart .leg { stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; }
+.wart .dim { stroke: var(--accent); stroke-width: 1.4; fill: none; stroke-linecap: round; }
+.wart text { font: 700 9.5px var(--font-display); font-stretch: 80%; fill: var(--accent-ink); letter-spacing: 0.04em; }
+.wcard .wlead { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ink); word-break: keep-all; text-wrap: pretty; }
+.wcard .whow { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: baseline; padding: 10px 12px; border-radius: 8px; background: var(--raise); border: 1px solid var(--line); }
+.wcard .whow p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); word-break: keep-all; }
+.wcard .wgo { height: 40px; font-size: 14px; }
+.wcard .wfoot { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.wcard .woff { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-2); cursor: pointer; user-select: none; }
+.wcard .woff input { width: 14px; height: 14px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.wcard .wkick { margin: 0; font-size: 11px; line-height: 1.45; color: var(--ink-2); opacity: 0.8; text-align: center; word-break: keep-all; text-wrap: balance; }
+@keyframes wfade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .welcome, .wcard { animation: none; } }
 #btnMeasure { flex: 0 0 auto; pointer-events: auto; } /* measuring stays at the right, in view on a phone too; the views beside it scroll */
 .chip { flex: 0 0 auto; height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--raise); font-size: 13px; font-weight: 500; color: var(--ink); }
 .chip:hover { border-color: var(--ink-2); }
@@ -439,6 +465,39 @@ input:disabled { opacity: 0.55; }
 .stage.measuring #c { cursor: crosshair; }
 </style>
 
+<div class="welcome" id="welcome" hidden role="dialog" aria-modal="true" aria-labelledby="welcomeT" aria-describedby="welcomeD">
+  <div class="wcard">
+    <button type="button" class="btn icon wx" id="welcomeX" aria-label="닫기" data-en-aria="Close">×</button>
+    <span class="wm" id="welcomeT" aria-label="Human Scale">HUMAN<i aria-hidden="true"></i>SCALE</span>
+    <p class="wsub" data-en="Check product size against people">사람을 기준으로 제품 크기를 확인하기</p>
+    <svg class="wart" viewBox="0 0 320 156" aria-hidden="true">
+      <defs><pattern id="wGrid" width="12" height="12" patternUnits="userSpaceOnUse"><path class="grid" d="M12 0H0V12" fill="none"/></pattern></defs>
+      <rect width="320" height="156" fill="url(#wGrid)"/>
+      <line class="ground" x1="24" y1="128" x2="296" y2="128"/>
+      <circle class="ppl" cx="104" cy="31" r="10"/>
+      <path class="ppl" d="M94 46C88 46 86 50 85 56L82 88C82 91 87 91 88 88L91 62L92 88L93 128H101L103 94H105L107 128H115L116 88L117 62L120 88C121 91 126 91 126 88L123 56C122 50 120 46 114 46Z"/>
+      <rect class="prod" x="160" y="58" width="7" height="44" rx="2"/>
+      <rect class="prod" x="160" y="94" width="42" height="7" rx="2"/>
+      <path class="leg" d="M164 101V127M199 101V127"/>
+      <rect class="prod" x="226" y="96" width="46" height="32" rx="2"/>
+      <path class="dim" d="M64 21V128M59 21H69M59 128H69"/>
+      <text x="54" y="78" text-anchor="end" transform="rotate(-90 54 78)">1700</text>
+      <path class="dim" d="M160 142H202M160 137V147M202 137V147"/>
+      <text x="181" y="153" text-anchor="middle">450</text>
+      <path class="dim" d="M211 101V128M206 101H216M206 128H216"/>
+      <text x="218" y="117" text-anchor="start" transform="rotate(-90 220 115)">450</text>
+      <path class="dim" d="M226 86H272M226 81V91M272 81V91"/>
+      <text x="249" y="77" text-anchor="middle">400</text>
+    </svg>
+    <p class="wlead" id="welcomeD" data-en="Struggling to visualize product dimensions on screen? Compare 3D models and mockups directly against real human proportions.">화면 속 제품 치수가 가늠이 안 되시나요? 3D 모델과 목업을 실제 사람 비율과 직접 비교해 보세요.</p>
+    <div class="whow"><span class="lv info" data-en="How to use">사용법</span><p data-en="Adjust the object dimensions or upload a model to check scale instantly.">제품 치수를 조절하거나 모델을 올려 즉시 스케일을 확인해 보세요.</p></div>
+    <button type="button" class="btn accent wgo" id="welcomeGo" data-en="Start Exploring">시작하기</button>
+    <div class="wfoot">
+      <label class="woff"><input type="checkbox" id="welcomeOff"><span data-en="Don't show this again">다시 보지 않기</span></label>
+      <p class="wkick" data-en="Designed &amp; built as a side project to solve everyday CAD scale guesswork.">일상적인 CAD 스케일 추측 문제를 해결하기 위해 직접 기획·제작한 사이드 프로젝트입니다.</p>
+    </div>
+  </div>
+</div>
 <div class="app">
   <section class="stage" id="stage" aria-label="사람과 제품 3D 뷰" data-en-aria="3D view of the person and the product">
     <canvas id="c" role="img" aria-label="사람 모형과 제품 폼 목업을 함께 보여주는 3D 뷰. 드래그해서 돌려볼 수 있어요." data-en-aria="3D view of a mannequin next to a foam mockup of the product. Drag to turn it."></canvas>
