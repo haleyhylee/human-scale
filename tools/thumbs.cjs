@@ -8,22 +8,27 @@ const { chromium } = require('playwright'); const fs = require('fs');
   const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   await p.goto('http://127.0.0.1:8766/index.html', { waitUntil: 'networkidle' }); await p.waitForTimeout(1200);
   const keys = await p.evaluate(() => [...document.querySelectorAll('#presetChips .chip')].map((b) => (b.dataset.family ? window.__ev(`FAMILIES['${b.dataset.family}'].sizes[0][0]`) : b.dataset.preset)));
-  const only = process.argv.slice(2), old = fs.readFileSync('/home/claude/hs/p8.js', 'utf8');
-  const out = only.length ? JSON.parse(old.slice(old.indexOf('{'), old.lastIndexOf('}') + 1)) : {};
-  // flat things seen face on (a slant turns a sheet into a grey rhombus); small round ones from higher up, to show their top
-  const FACE = [0.32, 0.2, 1], VIEW = { a4: FACE, card: FACE, photocard: FACE, brochure: FACE, cushion: [0.55, 1.15, 1], dmirror: [0.45, 0.3, 1] };
-  for (const k of keys) {
-    if (only.length && !only.includes(k)) continue;
-    const dir = VIEW[k] || [0.75, 0.6, 1.35];
-    const own = !!VIEW[k];
-    out[k] = await p.evaluate(([k, dir, own]) => window.__ev(`(() => {
-      applyPreset('${k}'); refresh({ rebuild: true, refit: true }); scene.updateMatrixWorld(true);
+  // node thumbs.cjs key@x,y,z ... : try a view (in the product's own frame) and save it as a picture in $THPNG, p8.js left alone
+  const args = process.argv.slice(2), tries = args.filter((a) => a.includes('@')), only = args.filter((a) => !a.includes('@')), old = fs.readFileSync('/home/claude/hs/p8.js', 'utf8');
+  const out = only.length || tries.length ? JSON.parse(old.slice(old.indexOf('{'), old.lastIndexOf('}') + 1)) : {};
+  // views in the product's own frame (+z its front, +y its top), so a thing tilted in the hand still shows its face: flat things face on (a slant turns a sheet into a grey rhombus), the rest as one would picture them
+  const FACE = [0.32, 0.2, 1], VIEW = { a4: FACE, card: FACE, photocard: FACE, brochure: FACE, dmirror: [0.45, 0.3, 1],
+    bookA6: [0.6, -0.6, 1, 25], cushion: [0.3, 0.5, 1], phonemini: [-0.5, 0.35, -1, -20], foldxl: [-0.5, 0.35, -1, -20], ipadmini: [-0.5, 0.35, -1, -20], flip: [-0.5, 0.35, 1, -20], // phones from their back (the cameras), the flip from its cover screen
+    mouseG: [0.4, 1, 0.6], airpods: [0.35, 0.5, 1], hobo: [0.45, 0.15, 1], backpack: [0.45, 0.15, 1], ecobag: [0.45, 0.15, 1] };
+  const PLAY = { cushion: 2600 }; // shown in use: the compact open (ms of Play before the picture)
+  const jobs = tries.length ? tries.map((a) => { const [k, v] = a.split('@'); return [k, v.split(',').map(Number), a]; }) : keys.filter((k) => !only.length || only.includes(k)).map((k) => [k, VIEW[k], null]);
+  for (const [k, view, tag] of jobs) {
+    const own = !!view, dir = view || [0.75, 0.6, 1.35];
+    await p.evaluate((k) => window.__ev(`applyPreset('${k}'); refresh({ rebuild: true, refit: true });`), k);
+    if (PLAY[k]) { await p.evaluate(() => window.__play()); await p.waitForTimeout(PLAY[k]); }
+    const url = await p.evaluate(([k, dir, own]) => window.__ev(`(() => {
+      scene.updateMatrixWorld(true);
       const R = window.__thR || (window.__thR = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }));
       R.setSize(384, 288, false); R.setClearColor(0x000000, 0); R.outputColorSpace = renderer.outputColorSpace; R.toneMapping = renderer.toneMapping; R.toneMappingExposure = renderer.toneMappingExposure;
       const hid = [human, surface, ...(typeof marker !== 'undefined' ? [marker] : [])].filter((o) => o && o.visible); hid.forEach((o) => (o.visible = false));
       const mir = []; product.traverse((o) => { if (o.userData && o.userData.mirror) { mir.push([o, o.material, o.onBeforeRender]); o.material = GLASS_MIRROR; o.onBeforeRender = () => {}; } }); /* a live reflection has nothing to show here: plain mirror glass instead */
       const bx = visBox(product), c = bx.getCenter(new V3()), r = Math.max(0.01, bx.getSize(new V3()).length() / 2), cm = new THREE.PerspectiveCamera(28, 4 / 3, 0.005, 100);
-      const d = new V3(${dir.join(', ')}).normalize(); if (${own}) { const q = new THREE.Quaternion(); let t = product; while (t.children.length === 1 && !t.isMesh) t = t.children[0]; t.getWorldQuaternion(q); d.applyQuaternion(q); cm.up.set(0, 1, 0).applyQuaternion(q); } /* those seen in their own frame: a thing tilted in the hand still faces the camera */ cm.position.copy(c).addScaledVector(d, (r / Math.sin((14 * Math.PI) / 180)) * 1.02); cm.lookAt(c);
+      const d = new V3(${dir.slice(0, 3).join(', ')}).normalize(); if (${own}) { const q = new THREE.Quaternion(); let t = product; while (t.children.length === 1 && !t.isMesh) t = t.children[0]; t.getWorldQuaternion(q); d.applyQuaternion(q); cm.up.set(0, 1, 0).applyQuaternion(q); } /* those seen in their own frame: a thing tilted in the hand still faces the camera */ cm.position.copy(c).addScaledVector(d, (r / Math.sin((14 * Math.PI) / 180)) * 1.02); cm.lookAt(c); cm.rotateZ(${(dir[3] || 0) * Math.PI / 180}); /* a 4th number: the picture tilted, in degrees */
       const bg = scene.background; scene.background = null; R.render(scene, cm); scene.background = bg; hid.forEach((o) => (o.visible = true)); mir.forEach(([o, m, f]) => { o.material = m; o.onBeforeRender = f; });
       const W = 384, H = 288, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d'); x.drawImage(R.domElement, 0, 0, W, H); const px = x.getImageData(0, 0, W, H).data; let x0 = W, y0 = H, x1 = -1, y1 = -1;
       for (let y = 0; y < H; y++) for (let i = 0; i < W; i++) if (px[(y * W + i) * 4 + 3] > 8) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (y < y0) y0 = y; if (y > y1) y1 = y; }
@@ -31,8 +36,9 @@ const { chromium } = require('playwright'); const fs = require('fs');
       const bw = x1 - x0 + 1, bh = y1 - y0 + 1, k = Math.min((192 - 16) / bw, (144 - 12) / bh, 1); ox.drawImage(cv, x0, y0, bw, bh, (192 - bw * k) / 2, (144 - bh * k) / 2, bw * k, bh * k); /* what was drawn, cropped to itself and centred */
       return o.toDataURL('image/webp', 0.85);
     })()`), [k, dir, own]);
+    if (tag) fs.writeFileSync(`${process.env.THPNG || '.'}/${tag.replace(/[^\w@.,-]/g, '_')}.webp`, Buffer.from(url.split(',')[1], 'base64')); else out[k] = url;
   }
-  fs.writeFileSync('/home/claude/hs/p8.js', '/* small pictures of the example products, for the preview over the list (made by tests/thumbs.cjs) */\nconst THUMBS = ' + JSON.stringify(out) + ';\n');
+  if (!tries.length) fs.writeFileSync('/home/claude/hs/p8.js', '/* small pictures of the example products, for the preview over the list (made by tests/thumbs.cjs) */\nconst THUMBS = ' + JSON.stringify(out) + ';\n');
   console.log(keys.length, 'thumbs', Math.round(JSON.stringify(out).length / 1024) + 'KB', errs.join('|') || 'ok');
   await b.close();
 })();
