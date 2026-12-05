@@ -683,8 +683,8 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 .ptxt b { font: 600 18px/1.2 var(--font-body); letter-spacing: -0.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ptxt span { font-size: 13px; }
 /* bringing in your own model: an icon button beside the product list, in the accent so it is found */
-.phead .upmodel { margin-right: 2px; color: var(--accent); }
-.phead .upmodel:hover { background: #fff2ea; }
+.phead .upmodel { margin-right: 2px; color: var(--ink); }
+.phead .upmodel svg { width: 19px; height: 19px; }
 
 /* ---- the stage ---- */
 .hs2 > .stage { background: var(--viewport); overflow: hidden; }
@@ -880,6 +880,31 @@ svg.ic text { fill: currentColor; stroke: none; }
 .pane .colrow .btn.ico svg { width: 18px; height: 18px; }
 /* the person stands on a line that runs the width of the panel, as in the drawing */
 .pane .field.who { border-bottom: 1px solid var(--rule); }
+/* the welcome card, on the white sheet: the title as in the top bar, thin lines, the person as in the panel */
+.welcome { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(255, 255, 255, 0.86); }
+.wcard { padding: 26px 26px 20px; gap: 14px; animation: none; }
+.wcard .wx { top: 14px; right: 14px; width: 28px; height: 28px; border: 0; font-size: 20px; color: var(--ink); }
+.wcard .wm { font: 600 26px/1.1 var(--font-body); font-stretch: normal; letter-spacing: -0.02em; color: var(--ink); }
+.wcard .wm i { display: inline; width: auto; height: auto; background: none; margin: 0 7px; font-style: normal; font-weight: 400; color: var(--accent); vertical-align: baseline; }
+.wcard .wsub { margin: -8px 0 0; font-size: 12px; }
+.wart { border: 1px solid var(--line); background: #fff; }
+.wart > rect[fill^="url"] { display: none; } /* no grid: a plain sheet */
+.wart .ground { stroke: var(--ink); stroke-width: 1; }
+.wart .prod { stroke-width: 1; stroke-linejoin: miter; }
+.wart .leg { stroke-width: 1.2; stroke-linecap: butt; }
+.wart .dim { stroke-width: 1; stroke-linecap: butt; }
+.wart text { font: 500 8.5px var(--font-body); font-stretch: normal; letter-spacing: 0; fill: var(--accent); }
+.wcard .whow { padding: 12px 0; border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: none; }
+.wcard .whow .lv { padding: 0; background: none; font: 700 12px var(--font-body); color: var(--ink); }
+.wcard .whow .lv::before { content: "—"; color: var(--accent); font-weight: 400; margin-right: 7px; }
+.wcard .wgo { height: 42px; border: 0; }
+/* figures end at the ground line: nothing of their outline shows under it */
+.who .whofig svg.sil, .pcardp .fig svg.sil { overflow: hidden; }
+/* smaller labels: the view names and the materials, at the size of the scene buttons' names */
+.vopt { font-size: 10.5px; }
+.pane .seg.matsw button, .pane .seg.matsw button + button { font-size: 9px; letter-spacing: 0; }
+/* a little air between the rows of a product's details */
+.pane .det .dimrow, .pane .det .dimrow.num { padding-top: 4px; padding-bottom: 4px; }
 /* ---- narrower screens: the columns stack under the 3D view and the page scrolls ---- */
 @media (max-width: 1100px) { :root { --colw: 260px; } .camblk { grid-template-columns: 136px 1fr; padding-left: 18px; } .who .whofig { left: 120px; } .who .chev.l { left: 98px; } .who .chev.r { left: 196px; } .bc { padding: 0 72px; } }
 @media (max-width: 860px) {
@@ -949,18 +974,17 @@ svg.ic text { fill: currentColor; stroke: none; }
 <div class="welcome" id="welcome" hidden role="dialog" aria-modal="true" aria-labelledby="welcomeT" aria-describedby="welcomeD">
   <div class="wcard">
     <button type="button" class="btn icon wx" id="welcomeX" aria-label="닫기" data-en-aria="Close">×</button>
-    <span class="wm" id="welcomeT" aria-label="Human Scale">HUMAN<i aria-hidden="true"></i>SCALE</span>
+    <span class="wm" id="welcomeT" aria-label="Human Scale">Human<i aria-hidden="true">—</i>Scale</span>
     <p class="wsub" data-en="Check product size against people">사람을 기준으로 제품 크기를 확인하기</p>
     <svg class="wart" viewBox="0 0 320 156" aria-hidden="true">
       <defs><pattern id="wGrid" width="12" height="12" patternUnits="userSpaceOnUse"><path class="grid" d="M12 0H0V12" fill="none"/></pattern></defs>
       <rect width="320" height="156" fill="url(#wGrid)"/>
       <line class="ground" x1="24" y1="128" x2="296" y2="128"/>
-      <circle class="ppl" cx="104" cy="31" r="10"/>
-      <path class="ppl" d="M94 46C88 46 86 50 85 56L82 88C82 91 87 91 88 88L91 62L92 88L93 128H101L103 94H105L107 128H115L116 88L117 62L120 88C121 91 126 91 126 88L123 56C122 50 120 46 114 46Z"/>
-      <rect class="prod" x="160" y="58" width="7" height="44" rx="2"/>
-      <rect class="prod" x="160" y="94" width="42" height="7" rx="2"/>
+      <g id="welcomeFig"></g>
+      <rect class="prod" x="160" y="58" width="7" height="44"/>
+      <rect class="prod" x="160" y="94" width="42" height="7"/>
       <path class="leg" d="M164 101V127M199 101V127"/>
-      <rect class="prod" x="226" y="96" width="46" height="32" rx="2"/>
+      <rect class="prod" x="226" y="96" width="46" height="32"/>
       <path class="dim" d="M64 21V128M59 21H69M59 128H69"/>
       <text x="60" y="74.5" text-anchor="middle" transform="rotate(-90 60 74.5)">170cm</text>
       <path class="dim" d="M160 142H202M160 137V147M202 137V147"/>

@@ -28,7 +28,7 @@ const IC = {
   search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3l5 5"/>',
   message: '<path d="M20.5 15.5a2 2 0 0 1-2 2H8l-4.5 4V5.5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/>',
   iso: '<path d="M3.5 7.5L12 3l8.5 4.5"/><path d="M3.5 7.5v9M12 3v9M20.5 7.5v9"/><path d="M12 12l8.5 4.5L12 21l-8.5-4.5z"/>', // an open box from above: the back edges, the uprights and the floor
-  orbit: '<text x="11" y="11" text-anchor="middle" font-size="8.5" font-weight="500" font-family="Inter, sans-serif">360</text><circle cx="18.7" cy="4.4" r="1.2"/><path d="M5.5 12.6C3.3 13.5 2 14.6 2 15.9c0 2.8 4.5 5.1 10 5.1s10-2.3 10-5.1c0-1.3-1.3-2.4-3.5-3.3"/>',
+  orbit: '<text x="11.6" y="10.2" text-anchor="middle" font-size="7" font-weight="400" font-family="Inter, sans-serif">360</text><circle cx="17.3" cy="4.4" r="1"/><path d="M8 13.2C6.2 13.7 5 14.5 5 15.5c0 1.7 3.1 3.1 7 3.1s7-1.4 7-3.1c0-1-1.1-1.9-2.9-2.4"/><path d="M15.9 11.8l1.3 1.3-1.4 1.1"/>', // as drawn in the Figma file: a small 360° over an open ring
   eye: '<path d="M2.5 15C5 10 8.2 7.5 12 7.5S19 10 21.5 15"/><circle cx="12" cy="15" r="3.2"/>',
   cam: '<rect x="2.5" y="6.5" width="12.5" height="11" rx="1"/><path d="M15 10.5l6.5-3.5v10L15 13.5"/>',
   wire: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/>',
@@ -54,6 +54,13 @@ for (const b of document.querySelectorAll('.mtabs button')) b.addEventListener('
 });
 const PHONE = matchMedia('(max-width: 700px)');
 $('presetQBtn').addEventListener('click', () => { if (PHONE.matches) openPop('product'); });
+/* body data follows the site's language: Korean puts Korea first and picks it, English puts Global first and picks it */
+function orderStd() {
+  const seg = $('stdSeg'), [a, b] = LANG === 'ko' ? ['ko', 'intl'] : ['intl', 'ko'], first = seg.querySelector(`[data-std="${a}"]`);
+  seg.prepend(first); first.after(seg.querySelector(`[data-std="${b}"]`));
+}
+{ const f = setLang; setLang = function (v) { const was = LANG; f(v); if (LANG !== was) setStd(LANG === 'ko' ? 'ko' : 'intl'); orderStd(); }; }
+orderStd();
 LV_ICON.good = IC.thumb; // the checks' 'good' is the same thumb as the top bar's, in green line
 /* the scene buttons' play and stop, in outline like the rest */
 ICO.play = '<path d="M8 5.5l10.5 6.5L8 18.5z"/>'; ICO.rest = '<rect x="7" y="7" width="10" height="10"/>';
@@ -203,6 +210,9 @@ function buildPersonGrid() {
     return b;
   }));
 }
+/* the welcome card's drawing: the same figure as the panel's, standing on its ground line (y 128) with the 170 cm mark from its head (y 21) */
+{ const g = $('welcomeFig'), u = 107 / 100; g.innerHTML = silSVG('adultM', u); const s = g.firstElementChild;
+  s.setAttribute('x', fx(104 - 22 * u)); s.setAttribute('y', fx(128 - 104 * u)); s.removeAttribute('role'); s.removeAttribute('aria-label'); s.setAttribute('aria-hidden', 'true'); }
 for (const id of ['whoBtn', 'whoFig']) $(id).addEventListener('click', () => openPop('person'));
 for (const [id, d] of [['whoPrev', -1], ['whoNext', 1]]) $(id).addEventListener('click', () => { const i = ORDER.indexOf(S.persona); setPersona(ORDER[(i + d + ORDER.length) % ORDER.length]); });
 
