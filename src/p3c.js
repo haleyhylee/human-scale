@@ -178,12 +178,12 @@ function stoolRing(H, W, y) {
    Only the product being checked takes them; a desk under someone's laptop keeps the defaults. */
 // ceramic: a white glaze with no clear coat (a clear coat with no surroundings to reflect goes black round every rim and edge)
 const TOP_MAT = { ceramic: new THREE.MeshStandardMaterial({ color: 0xf3f1ec, roughness: 0.3, metalness: 0 }), wood: new THREE.MeshStandardMaterial({ color: 0x9c6b43, roughness: 0.72 }), glass: new THREE.MeshStandardMaterial({ color: 0xcfe2e4, roughness: 0.06, transparent: true, opacity: 0.4, depthWrite: false }), metal: new THREE.MeshStandardMaterial({ metalness: 1, roughness: 0.12, envMap: mats.metal.envMap, envMapIntensity: 1 }) }; TOP_MAT.metal.color = mats.foam.color; // polished metal in the product's colour (white: chrome)
-const MAT_ROW = { k: 'mat', ko: '재질', en: 'Material', opts: [['solid', '솔리드', 'Solid'], ['wood', '나무', 'Wood'], ['glass', '유리', 'Glass'], ['metal', '유광 메탈', 'Polished metal'], ['anod', '무광 메탈', 'Anodized metal']], def: 'solid' };
+const MAT_ROW = { k: 'mat', ko: '재질', en: 'Material', opts: [['solid', '솔리드', 'Solid'], ['wood', '나무', 'Wood'], ['glass', '유리', 'Glass'], ['metal', '크롬', 'Chrome'], ['anod', '무광 메탈', 'Anodized']], def: 'solid' };
 const ANOD_MATS = new Map();
 function anodMat() { const k = clamp(+(dv('anodR') ?? 60), 0, 100) / 100, key = k.toFixed(2); if (!ANOD_MATS.has(key)) { const m = new THREE.MeshStandardMaterial({ roughness: 0.22 + 0.7 * k, metalness: 0.75 - 0.25 * k, envMap: mats.metal.envMap, envMapIntensity: 0.9 }); m.color = mats.foam.color; ANOD_MATS.set(key, m); } return ANOD_MATS.get(key); } // anodized: the product's colour, as matte as set
 const matOf = (k) => (k === 'anod' ? anodMat() : TOP_MAT[k]);
 /* a lamp's shade: what it is made of, and pleated or plain */
-const SHADE_ROW = (def) => ({ k: 'smat', ko: '갓 재질', en: 'Shade material', opts: [['solid', '솔리드', 'Solid'], ['fabric', '패브릭', 'Fabric'], ['paper', '종이(한지)', 'Paper'], ['glass', '유리(우윳빛)', 'Opal glass'], ['metal', '유광 메탈', 'Polished metal'], ['anod', '무광 메탈', 'Anodized']], def });
+const SHADE_ROW = (def) => ({ k: 'smat', ko: '갓 재질', en: 'Shade material', opts: [['solid', '솔리드', 'Solid'], ['fabric', '패브릭', 'Fabric'], ['paper', '종이(한지)', 'Paper'], ['glass', '유리(우윳빛)', 'Opal glass'], ['metal', '크롬', 'Chrome'], ['anod', '무광 메탈', 'Anodized']], def });
 const PLEAT_ROW = { k: 'pleat', ko: '갓 주름', en: 'Pleats', opts: [['off', '없음', 'Plain'], ['on', '있음', 'Pleated']], def: 'off' };
 const pleatStep = () => clamp((+dv('pleatMm') || 25) / 1000, 0.006, 0.08);
 const LAMP_FORM_ROW = (def, apply) => ({ k: 'hform', ko: '갓 모양', en: 'Shade shape', opts: [['taper', '원통사다리꼴', 'Tapered drum'], ['taperInv', '역사다리꼴', 'Inverted taper'], ['dome', '반원구(버섯)', 'Dome (mushroom)'], ['cyl', '원통', 'Cylinder'], ['cube', '큐브', 'Cube'], ['sphere', '구', 'Sphere']], def, apply });
@@ -200,7 +200,7 @@ function lampDet(k, v) {
   return true;
 }
 const mushForm = () => (S.det && S.det.hform) || 'dome'; // read straight off the details: the rows themselves depend on it (a ball has no height of its own)
-const STEM_COL = (ko, en) => ({ k: 'stemCol', ko: ko.replace('색', '재질'), en: en.replace('colour', 'material'), opts: [['same', '솔리드', 'Solid'], ['black', '블랙', 'Black'], ['wood', '나무', 'Wood'], ['metal', '유광 메탈', 'Polished metal'], ['anod', '무광 메탈', 'Anodized'], ['glass', '유리', 'Glass']], def: 'same' }); // a lamp's stem (and base): solid in the product colour by default, or another material
+const STEM_COL = (ko, en) => ({ k: 'stemCol', ko: ko.replace('색', '재질'), en: en.replace('colour', 'material'), opts: [['same', '솔리드', 'Solid'], ['black', '블랙', 'Black'], ['wood', '나무', 'Wood'], ['metal', '크롬', 'Chrome'], ['anod', '무광 메탈', 'Anodized'], ['glass', '유리', 'Glass']], def: 'same' }); // a lamp's stem (and base): solid in the product colour by default, or another material
 const stemMat = () => { const k = dv('stemCol'); return k === 'black' ? mats.stemBlack : k === 'same' || !k ? mats.foam : k === 'anod' ? anodMat() : TOP_MAT[k] || mats.foam; };
 const SHADE_MATS = {};
 const shadeMat = (k) => (k === 'solid' ? mats.foamDS : k === 'metal' ? (() => { const m = TOP_MAT.metal.clone(); m.side = THREE.DoubleSide; m.color = mats.foam.color; return m; })() : k === 'anod' ? (() => { const m = anodMat().clone(); m.side = THREE.DoubleSide; m.color = mats.foam.color; return m; })() : k === 'fabric' ? lampShade : (SHADE_MATS[k] ||= k === 'paper' ? new THREE.MeshStandardMaterial({ color: 0xfbf7ee, emissive: 0xffe7c2, emissiveIntensity: 0.5, roughness: 0.96, side: THREE.DoubleSide }) : new THREE.MeshStandardMaterial({ color: 0xf6f4f0, emissive: 0xffecd0, emissiveIntensity: 0.42, roughness: 0.14, side: THREE.DoubleSide }))); // fabric and paper glow warm, opal glass a little glossy, solid and metal don't
@@ -405,7 +405,7 @@ function detKind() {
   return isFurniture() && DETAIL[furn()] ? furn() : null;
 }
 /* electronics and appliances: what their body is finished in (the product colour stays) */
-const FIN_ROW = { k: 'fin', ko: '재질', en: 'Material', opts: [['solid', '무광', 'Matte'], ['gloss', '유광', 'Gloss'], ['anod', '무광 메탈', 'Matte metal'], ['metal', '유광 메탈', 'Polished metal']], def: 'solid' };
+const FIN_ROW = { k: 'fin', ko: '재질', en: 'Material', opts: [['solid', '무광', 'Matte'], ['gloss', '유광', 'Gloss'], ['anod', '무광 메탈', 'Anodized'], ['metal', '크롬', 'Chrome']], def: 'solid' };
 const ELEC_KEYS = new Set(PRESET_GROUPS.filter(([[ko]]) => ko === '전자제품' || ko === '생활 제품').flatMap(([, ks]) => ks).flatMap((k) => (k.startsWith('fam:') ? FAMILIES[k.slice(4)].sizes.map((s) => s[0]) : [k])).concat(['kettle', 'microwave', 'ricecooker', 'airbuds', 'airmax']));
 const isElec = () => S.source === 'box' && ELEC_KEYS.has(S.pkey) && !(DETAIL[detKind()] || []).some((r) => r.k === 'mat');
 const detSpec = () => { const b = DETAIL[detKind()] || []; return isElec() ? [...b, FIN_ROW, ANOD_ROW] : b; };

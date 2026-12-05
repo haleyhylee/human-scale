@@ -1,0 +1,316 @@
+
+/* ---------- 2026-12 layout: the white sheet's own wiring. It runs last, so it leans on everything above:
+   the old controls keep their ids and their code; this part adds the pop-ups, the person picker,
+   the view cubes, the wire look, the guestbook and dropping a model file anywhere ---------- */
+const APP = $('app');
+/* the guestbook: comments live in GitHub Discussions through giscus (https://giscus.app). Fill in the two ids from giscus.app
+   once Discussions is on for the repository and the giscus app is installed; until then the form opens a prefilled GitHub issue */
+const BOARD = { repo: 'haleyhylee/human-scale', repoId: '', category: 'Guestbook', categoryId: '' };
+
+/* the tips, told for this layout */
+MANUAL.splice(0, MANUAL.length,
+  ['오른쪽 위 제품의 ≡ 버튼이나 제품 이름을 누르면 카테고리별 제품이 떠요. 위 검색창으로 찾아도 돼요.', 'Press ≡ or the product name on the right for every product by category, or search at the top right.'],
+  ["내 3D 모델은 오른쪽 위 '내 3D' 버튼을 누르거나, 파일을 화면 아무 곳에나 끌어다 놓으면 들어가요.", "Bring in your own 3D model with 'my 3D' at the top right, or drop the file anywhere on the page."],
+  ['오른쪽 치수에서 크기·놓는 곳·색을 다듬어요. 아래로 스크롤하면 더 있어요.', 'Fine-tune the size, where it stands and its colour under Dimensions on the right. Scroll down for more.'],
+  ['왼쪽 사람에서 실루엣이나 이름을 누르면 어린이·노인·휠체어 사용자 등 다른 사람을 고를 수 있어요.', 'Under Person, press the figure or the name to pick someone else: a child, an older person, a wheelchair user…'],
+  ['왼쪽의 ▶ 동작을 누르면 사람이 쥐거나 눌러 보며 크기를 확인해요.', 'Press ▶ Play on the left: the person holds or presses it, so you can judge the size.'],
+  ['왼쪽 위에서 아이소메트릭·3인칭·1인칭을, 큐브를 눌러 정면·측면·평면·후면을 봐요. 35mm를 누르면 렌즈가 바뀌어요.', 'Switch isometric, 3rd and 1st person at the top left; press a cube for the front, side, top or back. Tap 35 mm to change the lens.'],
+  ['아래 실제 사이즈를 누르면 화면에 실제 크기로 보여요. 처음엔 톱니 버튼에서 자로 화면을 맞춰요.', 'Actual Size at the bottom shows it at its real size on screen. The first time, match the screen with a ruler under the gear.'],
+  ['왼쪽 위 사용성 확인(엄지 아이콘)을 누르면 지금 이 사람이 쓰기 좋은지 항목별로 알려줘요.', 'Checks (the thumb, top left) tells you point by point whether it works for this person.'],
+  ['다 됐으면 오른쪽 아래에서 이미지를 저장하거나 3D 파일(3DM·OBJ·STL)로 내보내요.', 'When it is right, save an image or export 3D files (3DM, OBJ, STL) at the bottom right.'],
+);
+for (const id of ['alGhost', 'alGuides', 'alMode', 'alPlay', 'hudText']) $(id).dataset.dyn = '1'; // set from the state, not by the language pass
+
+/* ---------- the icons: one set on a 24 grid, drawn in thin lines; svg.ic in the page sets the weight ---------- */
+const IC = {
+  undo: '<path d="M9 13.5L4.5 9 9 4.5"/><path d="M4.5 9H15a5 5 0 0 1 0 10h-3.5"/>',
+  thumb: '<path d="M7.5 10.5v10"/><path d="M7.5 10.5l3.6-7.6a2.3 2.3 0 0 1 2.4 2.3v3.6h5.1a2 2 0 0 1 2 2.3l-1.3 7.6a2 2 0 0 1-2 1.8H7.5"/><path d="M7.5 10.5H4.6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h2.9"/>',
+  search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3l5 5"/>',
+  message: '<path d="M20.5 15.5a2 2 0 0 1-2 2H8l-4.5 4V5.5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/>',
+  iso: '<path d="M3.5 7.5L12 3l8.5 4.5"/><path d="M3.5 7.5v9M12 3v9M20.5 7.5v9"/><path d="M12 12l8.5 4.5L12 21l-8.5-4.5z"/>', // an open box from above: the back edges, the uprights and the floor
+  orbit: '<text x="11" y="11" text-anchor="middle" font-size="8.5" font-weight="500" font-family="Inter, sans-serif">360</text><circle cx="18.7" cy="4.4" r="1.2"/><path d="M5.5 12.6C3.3 13.5 2 14.6 2 15.9c0 2.8 4.5 5.1 10 5.1s10-2.3 10-5.1c0-1.3-1.3-2.4-3.5-3.3"/>',
+  eye: '<path d="M2.5 15C5 10 8.2 7.5 12 7.5S19 10 21.5 15"/><circle cx="12" cy="15" r="3.2"/>',
+  cam: '<rect x="2.5" y="6.5" width="12.5" height="11" rx="1"/><path d="M15 10.5l6.5-3.5v10L15 13.5"/>',
+  wire: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/>',
+  pen: '<circle cx="12" cy="12" r="9"/><path d="M3.2 13.2c1.6 1.6 6.8 3.7 17.6 0"/><path d="M12 3c-1.9 4-4.4 13.4 0 18"/>',
+  chevL: '<path d="M15 4.5L7.5 12l7.5 7.5"/>', chevR: '<path d="M9 4.5l7.5 7.5L9 19.5"/>', chevD: '<path d="M4.5 8.5l7.5 7.5 7.5-7.5"/>',
+  info: '<circle cx="12" cy="12" r="9.5"/><path d="M12 10.8v6M12 7.3v.2"/>',
+  full: '<path d="M3.5 9V3.5H9M15 3.5h5.5V9M20.5 15v5.5H15M9 20.5H3.5V15"/>',
+  plus: '<path d="M12 3.5v17M3.5 12h17"/>', minus: '<path d="M3.5 12h17"/>',
+  reset: '<path d="M4.2 13a8 8 0 1 0 1.9-6.4L3.5 9.2"/><path d="M3.5 4v5.2h5.2"/>',
+  insta: '<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="0.5"/>',
+  menu: '<path d="M3.5 6.5h17M3.5 12h17M3.5 17.5h17"/>',
+  upfile: '<path d="M14.5 20.5H4.5v-17h9l6 6v4" stroke-linejoin="miter" stroke-linecap="square"/><path d="M13.5 3.5v6h6" stroke-linejoin="miter"/><path d="M18.5 21.5v-7M16 17l2.5-2.5L21 17"/>', // square corners, like the rest of the sheet
+  ruler: '<path d="M3.5 3.5h17v5.5H9v11.5H3.5z"/><path d="M7.5 3.5V6M11.5 3.5V6M15.5 3.5V6M3.5 12.5H6M3.5 16.5H6"/>',
+  gear: '<path d="M9.25 22L8.85 18.8C8.63 18.72 8.43 18.62 8.24 18.5C8.05 18.38 7.86 18.26 7.68 18.13L4.7 19.38L1.95 14.63L4.53 12.68C4.51 12.56 4.5 12.45 4.5 12.34V11.66C4.5 11.55 4.51 11.44 4.53 11.33L1.95 9.38L4.7 4.63L7.68 5.88C7.86 5.74 8.05 5.62 8.25 5.5C8.45 5.38 8.65 5.28 8.85 5.2L9.25 2H14.75L15.15 5.2C15.37 5.28 15.57 5.38 15.76 5.5C15.95 5.62 16.14 5.74 16.33 5.88L19.3 4.63L22.05 9.38L19.48 11.33C19.49 11.44 19.5 11.55 19.5 11.66V12.34C19.5 12.45 19.48 12.56 19.45 12.68L22.03 14.63L19.28 19.38L16.33 18.13C16.14 18.26 15.95 18.38 15.75 18.5C15.55 18.62 15.35 18.72 15.15 18.8L14.75 22H9.25Z"/><circle cx="12" cy="12" r="3.5"/>',
+  download: '<path d="M12 3.5v11.5M7.5 10.5L12 15l4.5-4.5"/><path d="M3.5 15v3.5a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2V15"/>',
+  image: '<rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><circle cx="9" cy="9.5" r="1.6"/><path d="M3.5 17l5-4.5 3.5 3 3-2.5 5.5 4.5"/>',
+};
+for (const s of document.querySelectorAll('svg.ic[data-ic]')) s.innerHTML = IC[s.dataset.ic] || '';
+/* phones: tabs pick the panel under the 3D view, and the search button opens the product list (the search box has no room there) */
+APP.dataset.mtab = 'prod';
+for (const b of document.querySelectorAll('.mtabs button')) b.addEventListener('click', () => {
+  APP.dataset.mtab = b.dataset.mtab; for (const x of document.querySelectorAll('.mtabs button')) x.setAttribute('aria-pressed', String(x === b));
+});
+const PHONE = matchMedia('(max-width: 700px)');
+$('presetQBtn').addEventListener('click', () => { if (PHONE.matches) openPop('product'); });
+LV_ICON.good = IC.thumb; // the checks' 'good' is the same thumb as the top bar's, in green line
+/* the scene buttons' play and stop, in outline like the rest */
+ICO.play = '<path d="M8 5.5l10.5 6.5L8 18.5z"/>'; ICO.rest = '<rect x="7" y="7" width="10" height="10"/>';
+delete $('btnPlay').dataset.ico; syncPlay();
+
+/* ---------- pop-ups over the 3D view ---------- */
+const POPS = { product: 'popProduct', person: 'popPerson', checks: 'popChecks', export: 'popExport', board: 'popBoard' };
+let popOpen = null, popBack = null;
+function openPop(k) {
+  if (popOpen !== k) {
+    for (const id of Object.values(POPS)) $(id).hidden = true;
+    if (!popOpen) popBack = document.activeElement;
+    $(POPS[k]).hidden = false; $('pops').hidden = false; popOpen = k;
+    if (k === 'person') buildPersonGrid();
+    if (k === 'board') buildBoard();
+    if (k === 'product') { const g = $('presetChips').querySelector('.chip[aria-pressed="true"]'); if (g) requestAnimationFrame(() => g.scrollIntoView({ block: 'center' })); }
+  }
+  if (document.activeElement !== $('presetQ')) requestAnimationFrame(() => $(POPS[k]).querySelector('.pclose').focus({ preventScroll: true }));
+}
+function closePop() {
+  if (!popOpen) return;
+  $(POPS[popOpen]).hidden = true; $('pops').hidden = true; popOpen = null;
+  const b = popBack; popBack = null;
+  if (b && b !== $('presetQ') && b.focus && document.contains(b)) b.focus({ preventScroll: true });
+}
+for (const b of document.querySelectorAll('.pclose')) b.addEventListener('click', closePop);
+$('pops').addEventListener('pointerdown', (e) => { if (e.target === $('pops')) closePop(); });
+document.addEventListener('keydown', (e) => { if (e.key !== 'Escape' || !popOpen || !$('colPop').hidden || !$('welcome').hidden) return; closePop(); if (document.activeElement === $('presetQ')) $('presetQ').blur(); });
+
+/* products: the list opens over the view; a pick closes it */
+for (const id of ['toProducts', 'prodCard']) $(id).addEventListener('click', () => openPop('product'));
+$('presetQ').addEventListener('focus', () => openPop('product'));
+$('presetQ').addEventListener('input', () => openPop('product'));
+$('presetChips').addEventListener('click', (e) => { if (e.target.closest('.chips > .chip')) { $('paneR').scrollTop = 0; setTimeout(closePop, 0); } });
+$('mineChips').addEventListener('click', (e) => { const c = e.target.closest('.chip'); if (c && !e.target.closest('.chip-x')) setTimeout(closePop, 0); });
+$('btnUpModel').addEventListener('click', () => { openPop('product'); $('fileIn').click(); });
+
+/* a model file dropped anywhere on the page; an image onto a product that takes one */
+{
+  let n = 0; const files = (e) => !!e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+  window.addEventListener('dragenter', (e) => { if (!files(e)) return; e.preventDefault(); n++; $('dropzone').hidden = false; });
+  window.addEventListener('dragover', (e) => { if (!files(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; });
+  window.addEventListener('dragleave', (e) => { if (!files(e)) return; if (--n <= 0) { n = 0; $('dropzone').hidden = true; } });
+  window.addEventListener('drop', (e) => {
+    if (!files(e)) return; e.preventDefault(); n = 0; $('dropzone').hidden = true;
+    const f = e.dataTransfer.files[0]; if (!f) return;
+    const ext = f.name.split('.').pop().toLowerCase(), put = (id) => { const dt = new DataTransfer(); dt.items.add(f); $(id).files = dt.files; $(id).dispatchEvent(new Event('change', { bubbles: true })); };
+    if (['glb', 'gltf', 'obj', 'stl'].includes(ext)) put('fileIn');
+    else if (/^image\//.test(f.type) && !$('imgField').hidden) put('imgIn');
+    else { openPop('product'); setMsg('fileStatus', L(`${f.name}: GLB, GLTF, OBJ, STL 파일만 넣을 수 있어요.`, `${f.name}: only GLB, GLTF, OBJ and STL files go in.`)); }
+  });
+}
+
+/* ---------- people: silhouettes drawn to scale ---------- */
+/* each figure in units of 1/100 of its standing height, feet at y = 100, after the reference figure: one smooth closed outline for
+   the body and arms, the head an ellipse over it. Every shape is drawn twice, in ink a little fatter and then in white, so where
+   shapes overlap (head and neck, hair, a skirt) one thin outline runs round the whole */
+const SIL = {
+  adultM: { heads: 7.4, leg: 0.465, sw: 12.6, aw: 3.6, wx: 7.4, hw: 7.9 },
+  adultF: { heads: 7.4, leg: 0.47, sw: 11.8, aw: 3.2, wx: 6.4, hw: 8.2, hair: 'bob', skirt: true },
+  teen: { heads: 7.2, leg: 0.465, sw: 11.4, aw: 3.2, wx: 6.6, hw: 7.4, hair: 'tail' },
+  child: { heads: 5.6, leg: 0.43, sw: 12.4, aw: 3.8, wx: 8, hw: 8.2 },
+  elderF: { heads: 7.1, leg: 0.455, sw: 12.2, aw: 3.3, wx: 7.4, hw: 8.8, hair: 'bun', skirt: true, cane: true, lean: 3 },
+  elderM: { heads: 7.1, leg: 0.455, sw: 12.2, aw: 3.6, wx: 8, hw: 8.2, cane: true, lean: 3 },
+  wheel: { heads: 7.25, leg: 0.455, seat: true },
+};
+const fx = (n) => +n.toFixed(2);
+/* a closed path from cubic pieces [c1, c2, end] for the right half, starting and ending on the centre line; the left half is its mirror, run backwards */
+function mirrorPath(start, segs) {
+  const P = (p, s = 1) => `${fx(p[0] * s)} ${fx(p[1])}`, pts = [start, ...segs.map((g) => g[2])];
+  let d = `M${P(start)}`;
+  for (const [a, b, c] of segs) d += `C${P(a)} ${P(b)} ${P(c)}`;
+  for (let i = segs.length - 1; i >= 0; i--) { const [a, b] = segs[i]; d += `C${P(b, -1)} ${P(a, -1)} ${P(pts[i], -1)}`; }
+  return d + 'Z';
+}
+const LINE = (p, q) => [p, q, q]; // a straight piece, as a cubic
+function silParts(k) {
+  const o = SIL[k], hh = 100 / o.heads, ry = hh * 0.5, rx = ry * 0.8, sh = [], under = [], over = [];
+  const E = (cx, cy, rx, ry) => sh.push({ t: 'e', cx, cy, rx, ry }), D = (d) => sh.push({ t: 'd', d }), Ln = (pts, w) => sh.push({ t: 'l', pts, w }), Pg = (pts, w = 3) => sh.push({ t: 'p', pts, w });
+  if (o.seat) { // side on, in a wheelchair, facing right
+    const hip = 70, shY = hip - (100 * (1 - o.leg) - hh * 1.42), cy = shY - hh * 0.92;
+    under.push({ t: 'c', cx: -1, cy: 78, r: 21, w: 1.3 }, { t: 'c', cx: -1, cy: 78, r: 17.5, w: 0.8 }, { t: 'c', cx: -1, cy: 78, r: 2.2, w: 1.1 }, { t: 'c', cx: 27, cy: 96.4, r: 3.5, w: 1.2 },
+      { t: 'l', pts: [[-12, shY - 1], [-8, shY - 1], [-8, hip + 4], [22, hip + 4], [27, 92]], w: 1.3 }, { t: 'l', pts: [[23, 99], [33, 99]], w: 1.3 });
+    E(1.8, cy, rx * 0.95, ry); Ln([[0.6, cy + ry - 1.5], [0, shY + 1]], rx * 0.8);
+    Pg([[-5.6, shY - 1], [5, shY - 1], [5.6, hip + 3], [-6.2, hip + 3]]);
+    Ln([[0, hip], [24, hip + 1]], 9.4); Ln([[24, hip + 1], [25.4, 95]], 6.4); Ln([[24.2, 97.2], [31, 97.2]], 3.4);
+    Ln([[-0.5, shY + 2.5], [3.2, shY + 16.5], [12, shY + 20.5]], 4.2); E(13.8, shY + 21, 2.6, 2.2);
+    return { sh, under, over, vb: [-26, 6, 62, 98] };
+  }
+  const { sw, aw, wx, hw } = o, cy = ry + 0.3, shY = hh * 1.4, nw = rx * 0.52, hip = 100 * (1 - o.leg), cr = hip + 1.5;
+  const wrist = hip + 1, tip = wrist + hh * 0.62, elb = (shY + wrist) / 2 - 1, waist = shY + (hip - shY) * 0.55, knee = (cr + 100) / 2 + 1, ax = hw * 0.5;
+  if (o.hair === 'bob') E(0, cy + 1.2, rx * 1.2, ry * 1.08);
+  if (o.hair === 'bun') E(0, cy - ry - 0.2, 2.6, 2.3);
+  if (o.hair === 'tail') E(rx * 1.02, cy + ry * 0.3, 1.7, 4);
+  E(0, cy, rx, ry);
+  D(mirrorPath([nw, cy + ry * 0.75], [
+    LINE([nw, cy + ry * 0.75], [nw, shY - 1.8]),
+    [[nw + 0.3, shY - 0.3], [sw - 4.4, shY - 1], [sw - 1.5, shY + 0.7]], // the shoulder
+    [[sw - 0.2, shY + 1.4], [sw + 0.3, shY + 3.6], [sw + 0.3, shY + 6.5]],
+    [[sw + 0.4, shY + 11], [sw + 0.7, elb - 3], [sw + 0.8, elb]], // the outside of the arm
+    [[sw + 0.9, elb + 5], [sw + 1.2, wrist - 4], [sw + 1.2, wrist]],
+    [[sw + 1.9, wrist + 3.2], [sw + 1.6, tip], [sw - 0.5, tip]], // the hand
+    [[sw - 2.4, tip], [sw - 2.8, wrist + 3.4], [sw + 1.2 - aw, wrist]],
+    [[sw + 1.1 - aw, wrist - 5], [sw + 0.8 - aw, elb + 4], [sw + 0.7 - aw, elb]], // the inside of the arm, up to the armpit
+    [[sw + 0.5 - aw, elb - 5], [sw + 0.3 - aw, shY + 10], [sw - aw, shY + 7.5]],
+    [[sw - aw - 0.5, shY + 12], [wx, waist - 5], [wx, waist]], // the side, the waist and the hip
+    [[wx, waist + 4], [hw, hip - 6], [hw, hip]],
+    [[hw, hip + 10], [hw * 0.88, knee - 8], [hw * 0.8, knee]], // the outside of the leg
+    [[hw * 0.84, knee + 7], [ax + 2.3, 90], [ax + 2.1, 95.6]],
+    [[ax + 2.1, 97], [ax + 5.4, 97.4], [ax + 5.4, 99.1]], // the foot
+    [[ax + 5.4, 100], [ax + 4.8, 100], [ax + 3.8, 100]],
+    LINE([ax + 3.8, 100], [ax - 1.6, 100]),
+    [[ax - 2.5, 100], [ax - 2.5, 98.8], [ax - 2.2, 97.4]],
+    [[ax - 1.9, 92], [1.5, knee + 6], [1.3, knee]], // the inside of the leg, up to the crotch
+    [[1.1, knee - 8], [0.9, cr + 3], [0, cr]],
+  ]));
+  if (o.skirt) D(mirrorPath([0, waist], [LINE([0, waist], [wx, waist]), [[wx, waist + 4], [hw, hip - 6], [hw, hip]], LINE([hw, hip], [hw + 2.2, knee - 4]), LINE([hw + 2.2, knee - 4], [0, knee - 4])]));
+  if (o.cane) over.push({ t: 'l', pts: [[sw - 1.8, wrist + 1.4], [sw + 0.6, wrist + 0.4], [sw + 1.6, wrist + 2.4], [sw + 2.6, 100]], w: 1.3 });
+  return { sh, under, over, vb: [-22, -4, 44, 104], lean: o.lean ? `rotate(${o.lean} 0 ${hip})` : '' };
+}
+function silSVG(k, unitPx, title) { // unitPx: pixels per 1/100 of the person's height
+  const P = silParts(k), s = unitPx, ow = 1.3 / s, f = fx;
+  const one = (x, fat, ink) => x.t === 'e' ? `<ellipse cx="${f(x.cx)}" cy="${f(x.cy)}" rx="${f(x.rx)}" ry="${f(x.ry)}" stroke-width="${fat ? f(ow * 2) : 0}"/>`
+    : x.t === 'd' ? `<path d="${x.d}" stroke-width="${fat ? f(ow * 2) : 0}"/>`
+    : x.t === 'p' ? `<polygon points="${x.pts.map((p) => p.map(f).join(',')).join(' ')}" stroke-width="${f(x.w + (fat ? ow * 2 : 0))}"/>`
+    : x.t === 'c' ? `<circle cx="${x.cx}" cy="${x.cy}" r="${x.r}" fill="none" stroke-width="${f(x.w / s)}"/>`
+    : `<polyline points="${x.pts.map((p) => p.map(f).join(',')).join(' ')}" fill="none" stroke-width="${f(ink ? x.w / s : x.w + (fat ? ow * 2 : 0))}"/>`;
+  const [vx, vy, vw, vh] = P.vb, body = P.sh;
+  return `<svg class="sil" width="${f(vw * s)}" height="${f(vh * s)}" viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="${title || ''}">`
+    + `<g fill="none" stroke="currentColor">${P.under.map((x) => one(x, false, true)).join('')}</g>`
+    + `<g transform="${P.lean || ''}"><g fill="currentColor" stroke="currentColor">${body.map((x) => one(x, true)).join('')}</g><g fill="#fff" stroke="#fff">${body.map((x) => one(x, false)).join('')}</g></g>`
+    + `<g fill="none" stroke="currentColor">${P.over.map((x) => one(x, false, true)).join('')}</g></svg>`;
+}
+const PX_PANEL = 0.62, PX_GRID = 0.86; // pixels per cm: the panel figure and the picker figures, every one at its real height
+function syncWho() {
+  const p = PERSONAS[S.persona], k = S.persona + '|' + LANG + '|' + Math.round(S.height);
+  $('whoName').textContent = pLabel(p);
+  if ($('whoFig').dataset.k !== k) { $('whoFig').dataset.k = k; $('whoFig').innerHTML = silSVG(S.persona, (S.height * PX_PANEL) / 100, pLabel(p)); }
+}
+function buildPersonGrid() {
+  $('personGrid').replaceChildren(...ORDER.map((k) => {
+    const p = PERSONAS[k], b = document.createElement('button');
+    b.type = 'button'; b.className = 'pcardp'; b.setAttribute('aria-pressed', String(k === S.persona));
+    b.innerHTML = `<span class="fig">${silSVG(k, (p.h * PX_GRID) / 100)}</span><b></b><small></small>`;
+    b.querySelector('b').textContent = pLabel(p); b.querySelector('small').textContent = L(`평균 키 ${p.h}cm`, `${p.h} cm average`);
+    b.addEventListener('click', () => { if (k !== S.persona) setPersona(k); closePop(); });
+    return b;
+  }));
+}
+for (const id of ['whoBtn', 'whoFig']) $(id).addEventListener('click', () => openPop('person'));
+for (const [id, d] of [['whoPrev', -1], ['whoNext', 1]]) $(id).addEventListener('click', () => { const i = ORDER.indexOf(S.persona); setPersona(ORDER[(i + d + ORDER.length) % ORDER.length]); });
+
+/* ---------- views: three cameras and the six faces of a cube ---------- */
+{
+  const FACE = { front: '2,9 18,9 18,26 2,26', back: '8,3 24,3 24,20 8,20', top: '2,9 8,3 24,3 18,9', bottom: '2,26 8,20 24,20 18,26', left: '2,9 8,3 8,20 2,26', right: '18,9 24,3 24,20 18,26' };
+  const which = (b) => ({ top0: 'top', top1: 'bottom', side0: 'right', side1: 'left', front0: 'front', front1: 'back' })[b.dataset.ov + b.dataset.flip];
+  for (const b of document.querySelectorAll('.cube')) {
+    b.innerHTML = `<svg viewBox="0 0 26 28" aria-hidden="true"><polygon class="face" points="${FACE[which(b)]}"/><path class="wire back" d="M8 3H24V20H8Z"/><path class="wire" d="M2 9H18V26H2ZM2 9L8 3M18 9L24 3M18 26L24 20M2 26L8 20"/></svg>`;
+    b.addEventListener('click', () => { const k = b.dataset.ov, fl = b.dataset.flip === '1'; if (S.view === k && !!S.viewFlip === fl) return; S.viewFlip = fl; setView(k, true); });
+  }
+  $('vIso').addEventListener('click', () => { if (S.view !== 'bird') setView('bird'); });
+  $('vThird').addEventListener('click', () => { if (S.view !== 'third') setView('third'); });
+  $('vFirst').addEventListener('click', () => { if (!$('vFirst').disabled) pressView('first'); });
+}
+function syncViews2() {
+  const v = S.view, fl = !!S.viewFlip, fp = $('views').querySelector('[data-view="first"]');
+  $('vIso').setAttribute('aria-pressed', String(v === 'bird')); $('vThird').setAttribute('aria-pressed', String(v === 'third')); $('vFirst').setAttribute('aria-pressed', String(v === 'first'));
+  $('vFirst').disabled = fp.disabled; $('vFirst').title = fp.title || '';
+  for (const b of document.querySelectorAll('.cube')) b.setAttribute('aria-pressed', String(b.dataset.ov === v && (b.dataset.flip === '1') === fl));
+}
+{ const f = syncViewBtns; syncViewBtns = function () { f(); syncViews2(); }; }
+
+/* ---------- the look: wireframe, line drawing or render ---------- */
+const WIRE = { on: false, mat: new THREE.MeshBasicMaterial({ color: 0x1a1a1a, wireframe: true, transparent: true, opacity: 0.5 }) };
+{ const f = drawScene; drawScene = function () {
+  if (!WIRE.on) return f();
+  const fv = matMesh.visible, gv = groundLine.visible; matMesh.visible = false; groundLine.visible = false;
+  scene.overrideMaterial = WIRE.mat; renderer.render(scene, cam); scene.overrideMaterial = null; matMesh.visible = fv; groundLine.visible = gv;
+}; }
+function syncLooks() { const k = WIRE.on ? 'wire' : PEN.on ? 'pen' : 'render'; for (const b of document.querySelectorAll('.look')) b.setAttribute('aria-pressed', String(b.dataset.look === k)); }
+for (const b of document.querySelectorAll('.look')) b.addEventListener('click', () => { WIRE.on = b.dataset.look === 'wire'; PEN.on = b.dataset.look === 'pen'; syncPenBtn(); });
+{ const f = syncPenBtn; syncPenBtn = function () { f(); syncLooks(); }; }
+
+/* ---------- the scene buttons and their names ---------- */
+function syncActs() {
+  $('alGhost').textContent = { on: L('사람', 'Human'), ghost: L('반투명', 'See-through'), off: L('사람 숨김', 'Hidden') }[personVis()];
+  $('alGuides').textContent = S.guides ? L('치수', 'Show') : L('치수 끔', 'Hide');
+  $('alMode').textContent = S.mode === 'compare' ? L('나란히', 'Compare') : L('사용하기', 'In Use');
+  $('alPlay').textContent = anim.played ? L('멈춤', 'Stop') : L('동작', 'Play');
+}
+for (const a of document.querySelectorAll('.act')) a.addEventListener('click', (e) => { const b = a.querySelector('.btn'); if (!e.target.closest('.btn') && !b.disabled) b.click(); });
+for (const name of ['syncGhostBtn', 'syncGuidesBtn', 'syncPlay']) {
+  const f = { syncGhostBtn, syncGuidesBtn, syncPlay }[name], g = function (...a) { const r = f.apply(this, a); syncActs(); return r; };
+  if (name === 'syncGhostBtn') syncGhostBtn = g; else if (name === 'syncGuidesBtn') syncGuidesBtn = g; else syncPlay = g;
+}
+
+/* ---------- the stage's own buttons ---------- */
+$('btnInfo').addEventListener('click', () => $('btnTip').click());
+{ const f = updateToast; updateToast = function () { f(); const t = $('btnTip'), b = $('btnInfo'); b.setAttribute('aria-pressed', t.getAttribute('aria-pressed')); b.toggleAttribute('data-new', t.hasAttribute('data-new')); }; }
+$('btnFull').addEventListener('click', () => { const on = !APP.classList.contains('focus'); APP.classList.toggle('focus', on); $('btnFull').setAttribute('aria-pressed', String(on)); });
+/* the framing: room at the top for the stage buttons and the height tag, a little at the bottom */
+$('tipdock').style.bottom = ''; // the old layout set it inline from the hud's position; the new one keeps the tip at the foot of the view
+overlayInsets = function () { const h = stage.getBoundingClientRect().height || 1; return { h, top: clamp(58 + (S.guides ? 22 : 0), 0, h * 0.3), bot: clamp(40, 0, h * 0.3) }; };
+/* the line under the view: the hint until the view is first turned, then what the checks say */
+canvas.addEventListener('pointerdown', () => { $('hint0').hidden = true; $('hudText').hidden = false; }, { once: true });
+
+/* ---------- the bottom bar ---------- */
+$('btnExpOpen').addEventListener('click', () => openPop('export'));
+function syncLangBtn() { const b = $('btnLang'); b.textContent = LANG === 'en' ? 'KR' : 'EN'; b.lang = LANG === 'en' ? 'ko' : 'en'; b.title = LANG === 'en' ? '한국어로 보기' : 'View in English'; b.setAttribute('aria-label', b.title); }
+$('btnLang').addEventListener('click', () => { setLang(LANG === 'en' ? 'ko' : 'en'); syncLangBtn(); if (popOpen === 'person') buildPersonGrid(); if (popOpen === 'board') buildBoard(true); });
+$('btnChecks').addEventListener('click', () => openPop('checks'));
+$('btnBoard').addEventListener('click', () => openPop('board'));
+{ const t = $('brandTitle'); t.addEventListener('click', () => location.reload()); t.addEventListener('keydown', (e) => { if (e.key === 'Enter') location.reload(); }); }
+
+/* ---------- the guestbook ---------- */
+let boardKind = 'bug';
+function buildBoard(force) {
+  const box = $('board');
+  if (BOARD.repoId && BOARD.categoryId) { // giscus: comments kept in the repository's Discussions
+    if (box.dataset.lang === LANG && !force) return; box.dataset.lang = LANG;
+    const s = document.createElement('script'), a = { src: 'https://giscus.app/client.js', 'data-repo': BOARD.repo, 'data-repo-id': BOARD.repoId, 'data-category': BOARD.category, 'data-category-id': BOARD.categoryId, 'data-mapping': 'specific', 'data-term': 'Guestbook', 'data-strict': '1', 'data-reactions-enabled': '1', 'data-emit-metadata': '0', 'data-input-position': 'top', 'data-theme': 'light', 'data-lang': LANG === 'ko' ? 'ko' : 'en', crossorigin: 'anonymous', async: '' };
+    for (const [k, v] of Object.entries(a)) s.setAttribute(k, v);
+    box.replaceChildren(s); return;
+  }
+  if (box.dataset.lang === LANG && !force) return; box.dataset.lang = LANG;
+  const KINDS = [['bug', '🐞 버그 제보', '🐞 Bug'], ['love', '👍 잘 썼어요', '👍 Loved it'], ['idea', '💡 아이디어', '💡 Idea']];
+  box.innerHTML = `<form class="bform"><div class="bkinds" role="group"></div><input type="text" name="who" maxlength="40" autocomplete="nickname"><textarea name="msg" maxlength="3000" required></textarea><p class="bnote"></p><button type="submit" class="bsend"></button></form>`;
+  const fm = box.querySelector('form'), kinds = fm.querySelector('.bkinds');
+  kinds.replaceChildren(...KINDS.map(([k, ko, en]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.textContent = L(ko, en); b.setAttribute('aria-pressed', String(k === boardKind)); b.addEventListener('click', () => { boardKind = k; for (const c of kinds.children) c.setAttribute('aria-pressed', String(c.dataset.k === k)); }); return b; }));
+  fm.who.placeholder = L('이름 (선택)', 'Name (optional)'); fm.msg.placeholder = L('어떤 점이 좋았는지, 어디서 문제가 생겼는지 적어 주세요. 버그라면 어떤 제품·사람·시점이었는지 함께 적어 주시면 빨리 고칠 수 있어요.', 'Tell us what worked or what went wrong. For a bug, say which product, person and view it was.');
+  fm.querySelector('.bnote').textContent = L('보내기를 누르면 GitHub에 글이 열려요 (GitHub 계정이 필요해요). 지금 보고 있던 제품·사람 정보가 함께 담겨요.', 'Send opens your note on GitHub (a GitHub account is needed), with the product and person you were looking at.');
+  fm.querySelector('.bsend').textContent = L('보내기', 'Send');
+  fm.addEventListener('submit', (e) => {
+    e.preventDefault(); const msg = fm.msg.value.trim(); if (!msg) return;
+    const P = dims(), K = KINDS.find((x) => x[0] === boardKind), title = `[${K[2].slice(3)}] ${msg.split('\n')[0].slice(0, 60)}`;
+    const ctx = `${prodName()} ${mmi(P.W)}×${mmi(P.D)}×${mmi(P.H)}mm · ${pLabel(PERSONAS[S.persona])} ${S.height}cm · ${S.view} · ${navigator.userAgent}`;
+    const body = `${msg}\n\n— ${fm.who.value.trim() || 'anonymous'}\n\n<sub>${ctx}</sub>`;
+    window.open(`https://github.com/${BOARD.repo}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`, '_blank', 'noopener');
+  });
+}
+
+/* ---------- the product card, the checks and everything that follows the state ---------- */
+let lastSource = S.source;
+function sync2() {
+  syncWho(); syncActs(); syncViews2(); syncLooks(); syncLangBtn();
+  { const k = S.source === 'box' ? S.pkey : null, src = k ? THUMB(k) : '', im = $('prodThumb'); if (im.getAttribute('src') !== src) { if (src) im.src = src; else im.removeAttribute('src'); } im.parentElement.classList.toggle('none', !src); const P = dims(); $('prodSize').textContent = `${mmi(P.W)} × ${mmi(P.D)} × ${mmi(P.H)} mm`; }
+  if (S.E) { $('verdictDot').dataset.lv = S.E.verdict; $('checkLead').textContent = S.E.summary; $('btnChecks').title = S.E.summary; }
+  if (S.source !== lastSource) { if (S.source === 'model' && popOpen === 'product') closePop(); lastSource = S.source; }
+  for (const m of document.querySelectorAll('.more')) m.upd && m.upd();
+}
+{ const f = syncUI; syncUI = function () { f(); sync2(); }; }
+
+/* the side panes: a chevron at the foot while there is more below; pressed, it scrolls on */
+for (const m of document.querySelectorAll('.more')) {
+  const p = $(m.dataset.for);
+  m.upd = () => m.classList.toggle('end', p.scrollTop + p.clientHeight >= p.scrollHeight - 8);
+  p.addEventListener('scroll', m.upd, { passive: true }); new ResizeObserver(m.upd).observe(p);
+  m.addEventListener('click', () => p.scrollBy({ top: Math.max(120, p.clientHeight * 0.7), behavior: 'smooth' }));
+}
+applyLang(); updateToast(); refresh({ refit: true });

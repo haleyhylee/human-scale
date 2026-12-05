@@ -1,0 +1,19 @@
+# Windows build without Python: joins src/ into index.html the way build.sh + make_site.py do.
+# The <head> (title, description, link-preview tags, icon, fonts) is taken from the current index.html.
+param([string]$Root = (Split-Path $PSScriptRoot -Parent), [string]$Out = '')
+$ErrorActionPreference = 'Stop'
+$enc = New-Object System.Text.UTF8Encoding($false)
+$src = Join-Path $Root 'src'
+if (-not $Out) { $Out = Join-Path $Root 'index.html' }
+$parts = 'p2.js','p2b.js','p2c.js','p3.js','p3b.js','p3c.js','p4.js','p4b.js','p5.js','p6.js','p7.js','p8.js','p9.js'
+$js = ($parts | Where-Object { Test-Path (Join-Path $src $_) } | ForEach-Object { [IO.File]::ReadAllText((Join-Path $src $_), $enc) }) -join ''
+$imp = "<script type=`"importmap`">`n{ `"imports`": {`n  `"three`": `"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js`",`n  `"three/addons/`": `"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/`"`n} }`n</script>`n<script type=`"module`">`n"
+$cur = [IO.File]::ReadAllText((Join-Path $Root 'index.html'), $enc)
+$mark = "</head><body>`n"
+$head = $cur.Substring(0, $cur.IndexOf($mark) + $mark.Length)
+$body = [IO.File]::ReadAllText((Join-Path $src 'p1.html'), $enc)
+# the title, link-preview tags and Archivo font at the top of p1.html already sit in the published <head>: the page body starts at the first crossorigin stylesheet
+$body = $body.Substring($body.IndexOf('<link rel="stylesheet" crossorigin'))
+$html = $head + $body + $imp + $js + "</script>`n</body></html>`n"
+[IO.File]::WriteAllText($Out, $html, $enc)
+"built $Out  $($enc.GetByteCount($html)) bytes"
