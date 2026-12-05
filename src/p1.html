@@ -869,6 +869,17 @@ svg.ic text { fill: currentColor; stroke: none; }
 /* the checks: one left column for the names, so the summary's details and the check icons start on the same line */
 .pop .csum .row { grid-template-columns: 76px minmax(0, 1fr); gap: 10px; }
 .pop .cverdict { padding: 10px 12px; }
+/* smaller materials, and a lighter colour row: a small chip of the colour, its code underlined, the eyedropper bare */
+.pane .seg.matsw { grid-template-columns: repeat(auto-fill, 38px); gap: 10px 6px; }
+.pane .seg.matsw button, .pane .seg.matsw button + button { width: 38px; max-width: 38px; gap: 5px; font-size: 10.5px; }
+.pane .mdot { width: 26px; height: 26px; }
+.pane .colrow { gap: 10px; }
+.pane .colnow { width: 22px; height: 22px; border: 1px solid rgba(0, 0, 0, 0.14); }
+.pane .colrow input[type="text"] { height: 24px; padding: 0 2px; border: 0; border-bottom: 1px solid var(--rule); background: none; font: 400 12px var(--font-body); }
+.pane .colrow .btn.ico { width: 26px; height: 26px; border: 0; background: none; }
+.pane .colrow .btn.ico svg { width: 18px; height: 18px; }
+/* the person stands on a line that runs the width of the panel, as in the drawing */
+.pane .field.who { border-bottom: 1px solid var(--rule); }
 /* ---- narrower screens: the columns stack under the 3D view and the page scrolls ---- */
 @media (max-width: 1100px) { :root { --colw: 260px; } .camblk { grid-template-columns: 136px 1fr; padding-left: 18px; } .who .whofig { left: 120px; } .who .chev.l { left: 98px; } .who .chev.r { left: 196px; } .bc { padding: 0 72px; } }
 @media (max-width: 860px) {
@@ -921,6 +932,7 @@ svg.ic text { fill: currentColor; stroke: none; }
   .camblk { grid-template-columns: 150px 1fr; padding: 14px 20px 12px 24px; }
   .acts { padding: 0 16px; }
   .who { margin-top: 0; }
+  .who .whofig { left: auto; right: 34px; } .who .chev.l { left: auto; right: 112px; } .who .chev.r { left: auto; right: 0; } /* the figure and its arrows to the right edge */
   .hs2 > .bc { display: none; }
   .hs2 > .bl, .hs2 > .br { height: 56px; border: 0; border-top: 1px solid var(--rule); padding: 0 20px; }
   .hs2 > .br { justify-content: flex-end; gap: 18px; }

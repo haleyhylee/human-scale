@@ -135,7 +135,7 @@ function silParts(k) {
   const E = (cx, cy, rx, ry) => sh.push({ t: 'e', cx, cy, rx, ry }), D = (d) => sh.push({ t: 'd', d }), Ln = (pts, w) => sh.push({ t: 'l', pts, w }), Pg = (pts, w = 3) => sh.push({ t: 'p', pts, w });
   if (o.seat) { // side on, in a wheelchair, facing right
     const hip = 70, shY = hip - (100 * (1 - o.leg) - hh * 1.42), cy = shY - hh * 0.92;
-    under.push({ t: 'c', cx: -1, cy: 78, r: 21, w: 1.3 }, { t: 'c', cx: -1, cy: 78, r: 17.5, w: 0.8 }, { t: 'c', cx: -1, cy: 78, r: 2.2, w: 1.1 }, { t: 'c', cx: 27, cy: 96.4, r: 3.5, w: 1.2 },
+    under.push({ t: 'c', cx: -1, cy: 78, r: 21, w: 1.3 }, { t: 'c', cx: -1, cy: 78, r: 2.2, w: 1.1 }, { t: 'c', cx: 27, cy: 96.4, r: 3.5, w: 1.2 },
       { t: 'l', pts: [[-12, shY - 1], [-8, shY - 1], [-8, hip + 4], [22, hip + 4], [27, 92]], w: 1.3 }, { t: 'l', pts: [[23, 99], [33, 99]], w: 1.3 });
     E(1.8, cy, rx * 0.95, ry); Ln([[0.6, cy + ry - 1.5], [0, shY + 1]], rx * 0.8);
     Pg([[-5.6, shY - 1], [5, shY - 1], [5.6, hip + 3], [-6.2, hip + 3]]);
