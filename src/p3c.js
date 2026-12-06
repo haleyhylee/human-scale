@@ -2546,8 +2546,8 @@ function microwaveGeo(group, W, D, H) {
 function riceCookerGeo(group, W, D, H) {
   const own = meshIn(group), R = W / 2, kz = D / W, bh = H * 0.66, cz = -D / 2, V2 = THREE.Vector2;
   const lathe = (pts, m, y = 0, k = kz) => { const g = new THREE.LatheGeometry(pts, 72); g.scale(1, 1, k); g.translate(0, y, cz); return own(g, m); };
-  const prof = [new V2(0, 0), new V2(R * 0.82, 0), new V2(R * 0.93, bh * 0.06), new V2(R, bh * 0.35), new V2(R * 0.99, bh * 0.75), new V2(R * 0.96, bh), new V2(R * 0.71, bh), new V2(R * 0.71, bh * 0.25)], bm = S.color || (dv('fin') && dv('fin') !== 'solid') ? mats.foam : mats.paper; // open in the middle, where the inner pot sits
-  lathe(prof, bm); // white unless given a colour or a finish
+  const prof = [new V2(0, 0), new V2(R * 0.82, 0), new V2(R * 0.93, bh * 0.06), new V2(R, bh * 0.35), new V2(R * 0.99, bh * 0.75), new V2(R * 0.96, bh), new V2(R * 0.71, bh), new V2(R * 0.71, bh * 0.25)], bm = mats.foam; // open in the middle, where the inner pot sits
+  lathe(prof, bm); // in the product colour, the site orange until one is picked
   lathe([new V2(R * 0.965, bh - 0.002), new V2(R * 0.975, bh + 0.045), new V2(R * 0.8, bh + 0.045), new V2(R * 0.8, bh - 0.002)], steel); // the silver band
   own(new THREE.BoxGeometry(W * 0.3, 0.022, 0.003).translate(0, bh + 0.022, 0.003 - (D / 2) * 0.03), darkGloss); // the display on it, at the front
   own(new THREE.CylinderGeometry(0.028, 0.028, 0.004, 40).rotateX(Math.PI / 2).translate(0, bh * 0.45, 0.002 - D * 0.005), steel); // the dial on the front
@@ -2564,7 +2564,7 @@ function riceCookerGeo(group, W, D, H) {
 function humidifierGeo(group, W, D, H) {
   const own = meshIn(group), sq = dv('form') === 'cube', bh = H * 0.28, glow = new THREE.MeshPhysicalMaterial({ color: 0xfff4e2, emissive: 0xffe2b8, emissiveIntensity: 0.55, roughness: 0.6, transparent: true, opacity: 0.92 });
   const body = (w, d, h, m) => own(sq ? new RoundedBoxGeometry(w, h, d, 4, Math.min(0.02, w * 0.12)).translate(0, h / 2, -D / 2) : new THREE.CylinderGeometry(w / 2, w / 2, h, 64).translate(0, h / 2, -D / 2), m);
-  body(W, D, bh, mats.paper); const top = body(W * 0.99, D * 0.99, H - bh, glow); top.position.y = bh;
+  body(W, D, bh, mats.foam); const top = body(W * 0.99, D * 0.99, H - bh, glow); top.position.y = bh;
   own(new THREE.CylinderGeometry(W * 0.05, W * 0.05, 0.004, 24).translate(0, H + 0.001, -D / 2), mats.trim); // the mist outlet
   own(new THREE.CylinderGeometry(0.006, 0.006, 0.003, 20).rotateX(Math.PI / 2).translate(0, S.ctrl / 1000, 0.0015), mats.trim); group.userData.ctrlZ = 0.003; // the button (its face 3 mm out)
 }
@@ -2649,9 +2649,9 @@ function pencaseGeo(group, W, D, H) {
 /* a light stick: a long handle with a button, a collar, a clear globe that glows when it is switched on */
 function lightstickGeo(group, W, D, H) {
   const own = meshIn(group), R = W / 2, hr = W * 0.21, hh = H - 2 * R - 0.025, cz = -D / 2, cy = hh + 0.025 + R * 0.96; // the handle ~40 mm across on a 95 mm globe
-  own(new THREE.CylinderGeometry(hr, hr * 1.04, hh, 40).translate(0, hh / 2, cz), mats.paper);
+  own(new THREE.CylinderGeometry(hr, hr * 1.04, hh, 40).translate(0, hh / 2, cz), mats.foam); // the handle in the product colour
   own(new THREE.CylinderGeometry(0.006, 0.006, 0.003, 20).rotateX(Math.PI / 2).translate(0, hh * 0.72, cz - hr - 0.001), darkGloss); // the switch, on the side toward the body, under the thumb
-  own(new THREE.CylinderGeometry(R * 0.62, hr * 1.1, 0.025, 40).translate(0, hh + 0.0125, cz), mats.paper); // the collar
+  own(new THREE.CylinderGeometry(R * 0.62, hr * 1.1, 0.025, 40).translate(0, hh + 0.0125, cz), mats.foam); // the collar
   const lc = S.color ? new THREE.Color(S.color) : new THREE.Color(0xbfe9ff); // the light in the globe: the product colour when one is set
   const glow = new THREE.MeshPhysicalMaterial({ color: S.color ? lc.clone().lerp(new THREE.Color(0xffffff), 0.55) : 0xffffff, emissive: lc, emissiveIntensity: 0, roughness: 0.1, transmission: 0.2, transparent: true, opacity: 0.55, depthWrite: false });
   own(new THREE.SphereGeometry(R, 48, 32).translate(0, cy, cz), glow);

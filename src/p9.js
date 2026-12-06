@@ -141,7 +141,8 @@ document.addEventListener('keydown', (e) => { if (e.key !== 'Escape' || !popOpen
 for (const id of ['toProducts', 'prodCard']) $(id).addEventListener('click', () => openPop('product'));
 $('presetQ').addEventListener('focus', () => openPop('product'));
 $('presetQ').addEventListener('input', () => openPop('product'));
-$('presetChips').addEventListener('click', (e) => { if (e.target.closest('.chips > .chip')) { $('paneR').scrollTop = 0; setTimeout(closePop, 0); } });
+$('presetChips').addEventListener('click', (e) => { if (e.target.closest('.chips > .chip')) { $('paneR').scrollTop = 0; setTimeout(() => { const vf = $('variantField'); if (vf.hidden) closePop(); else requestAnimationFrame(() => { const bd = vf.closest('.popbd'); if (!bd) return; const over = vf.getBoundingClientRect().bottom - bd.getBoundingClientRect().bottom + 28; if (over > 0) bd.scrollBy({ top: over, behavior: 'smooth' }); }); }, 0); } }); // one that comes in sizes (paper: A4, A3 …): the list stays open for the size
+$('variantSeg').addEventListener('click', (e) => { if (e.target.closest('[data-size]')) setTimeout(closePop, 0); }); // the size picked: done
 $('mineChips').addEventListener('click', (e) => { const c = e.target.closest('.chip'); if (c && !e.target.closest('.chip-x')) setTimeout(closePop, 0); });
 $('btnUpModel').addEventListener('click', () => { openPop('product'); $('fileIn').click(); });
 

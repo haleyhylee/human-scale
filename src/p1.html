@@ -1069,6 +1069,24 @@ svg.ic.xmark { width: 18px; height: 18px; }
 .pane #ceilStd button, .pane #ceilStd button + button { height: auto; min-height: 30px; padding: 4px 6px; border: 1px solid var(--line); background: #fff; font: 400 12px/1.25 var(--font-body); color: var(--ink-2); text-align: center; justify-content: center; white-space: normal; word-break: keep-all; } /* in a narrow panel the words wrap inside the box rather than being cut */
 .pane #ceilStd button:hover:not([aria-pressed="true"]) { border-color: var(--mute); color: var(--ink); }
 .pane #ceilStd button[aria-pressed="true"], .pane #ceilStd button[aria-pressed="true"]:hover { border-color: var(--ink); background: var(--ink); color: #fff; font-weight: 500; }
+/* the ceiling: on and off on the right like stand and sit, a roof before them; the note under the title, Default on the title's line */
+.pane #ceilOn { justify-content: flex-end; align-items: center; }
+.pane #ceilOn .roofic { width: 26px; height: 26px; margin-right: -24px; color: var(--ink); } /* close before On, within the row's own gap */
+.pane #ceilField > .label { flex-wrap: wrap; row-gap: 2px; }
+.pane #ceilField > .label .ceilsub { order: 3; flex: 0 0 100%; }
+/* detail choices in words (portrait or landscape …): light boxes like the places, with air before the sliders under them */
+.pane .det .dimrow.opt { margin-bottom: 12px; }
+.pane .det .seg[data-det]:not(.matsw) { display: grid; grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 6px; }
+.pane .det .seg[data-det]:not(.matsw) button, .pane .det .seg[data-det]:not(.matsw) button + button { height: auto; min-height: 30px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 0; background: #fff; font: 400 12px/1.25 var(--font-body); color: var(--ink-2); text-align: center; justify-content: center; white-space: normal; word-break: keep-all; }
+.pane .det .seg[data-det]:not(.matsw) button:hover:not([aria-pressed="true"]):not(:disabled) { border-color: var(--mute); color: var(--ink); }
+.pane .det .seg[data-det]:not(.matsw) button[aria-pressed="true"], .pane .det .seg[data-det]:not(.matsw) button[aria-pressed="true"]:hover { border-color: var(--ink); background: var(--ink); color: #fff; font-weight: 500; }
+/* sizes of the picked product, in the list: set apart in a tinted box under its group, so it reads as the next step */
+.pgroup > #variantField { margin-top: 16px; padding: 12px 14px 10px; background: color-mix(in srgb, var(--accent) 7%, #fff); border-left: 2px solid var(--accent); gap: 8px; }
+.pgroup > #variantField > .label { color: var(--accent); font-weight: 600; }
+.pop .pgroup > #variantField #variantSeg { display: grid; gap: 6px; }
+.pop .pgroup > #variantField #variantSeg button, .pop .pgroup > #variantField #variantSeg button + button { height: auto; min-height: 30px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 0; background: #fff; font: 400 12px/1.25 var(--font-body); color: var(--ink-2); text-align: center; justify-content: center; }
+.pop .pgroup > #variantField #variantSeg button:hover:not([aria-pressed="true"]) { border-color: var(--mute); color: var(--ink); }
+.pop .pgroup > #variantField #variantSeg button[aria-pressed="true"], .pop .pgroup > #variantField #variantSeg button[aria-pressed="true"]:hover { border-color: var(--ink); background: var(--ink); color: #fff; font-weight: 500; }
 #paneL { padding-top: 26px; } #paneL > .ptitle { margin-bottom: 8px; } /* a little less air above Who, so the BMI line clears the more-below fade */
 /* ---- narrower screens: the columns stack under the 3D view and the page scrolls ---- */
 @media (max-width: 1100px) { :root { --colw: 260px; } .camblk { grid-template-columns: 136px 1fr; padding-left: 18px; } .who .whofig { left: 120px; } .who .chev.l { left: 98px; } .who .chev.r { left: 196px; } .bc { padding: 0 72px; } }
@@ -1393,7 +1411,7 @@ to solve everyday product scale guesswork.">일상적인 제품들의 스케일 
               </div>
               <p class="hint" id="presetNone" hidden data-en="Nothing matches. Try another word.">맞는 제품이 없어요. 다른 단어로 찾아보세요.</p>
               <div class="presets" id="presetChips"></div>
-              <div class="field-sub" id="variantField" hidden><div class="label" data-en="Size">크기</div><div class="seg full" id="variantSeg"></div></div>
+              <div class="field-sub" id="variantField" hidden><div class="label" data-en="Pick a size">크기 고르기</div><div class="seg full" id="variantSeg"></div></div>
             </div>
             <div class="sect-line" aria-hidden="true"></div>
             <form class="ai-box" id="aiForm" hidden>
@@ -1625,14 +1643,15 @@ to solve everyday product scale guesswork.">일상적인 제품들의 스케일 
             <p class="hint" id="colPickHint" hidden data-en="Click anywhere on the 3D view to take its colour.">3D 화면에서 원하는 곳을 누르면 그 색이 돼요.</p>
           </div>
           <div class="field" id="ceilField">
-            <div class="label"><span data-en="Ceiling">천장</span> <span class="muted" data-en="separate from where it stands">놓는 곳과 별개</span><button type="button" class="reset" id="ceilReset" data-en="Default">기본값</button></div>
-            <div class="seg full" id="ceilOn"><button type="button" data-v="off" data-en="Off">없음</button><button type="button" data-v="on" data-en="On">있음</button></div>
+            <div class="label"><span data-en="Ceiling">천장</span><button type="button" class="reset" id="ceilReset" data-en="Default">기본값</button><span class="muted ceilsub" data-en="separate from where it stands">놓는 곳과 별개</span></div>
+            <div class="seg big2" id="ceilOn"><svg class="ic roofic" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 15.5L12 8l9.5 7.5"/><path d="M16 11.2V7.4h1.6v5"/></svg><button type="button" data-v="on" data-en="On">있음</button><button type="button" data-v="off" data-en="Off">없음</button></div>
             <div id="ceilRows" hidden>
               <div class="seg full" id="ceilStd"></div>
               <div class="dimrow surfrow"><label for="ceilH" data-en="Height">높이</label><input type="range" id="ceilH" min="2000" max="8000" step="10"><input type="number" id="ceilHn" inputmode="decimal" min="2000" max="8000" step="1"></div>
               <div class="dimrow surfrow"><label for="ceilW" data-en="Width">가로</label><input type="range" id="ceilW" min="1000" max="12000" step="100"><input type="number" id="ceilWn" inputmode="decimal" min="1000" max="12000" step="10"></div>
               <div class="dimrow surfrow"><label for="ceilD" data-en="Depth">세로</label><input type="range" id="ceilD" min="1000" max="12000" step="100"><input type="number" id="ceilDn" inputmode="decimal" min="1000" max="12000" step="10"></div>
               <div class="dimrow surfrow"><label for="ceilT" data-en="Thickness">두께</label><input type="range" id="ceilT" min="4" max="400" step="0.5"><input type="number" id="ceilTn" inputmode="decimal" min="4" max="400" step="0.5"></div>
+              <div class="dimrow surfrow"><label for="ceilA" data-en="Slope °">기울기 °</label><input type="range" id="ceilA" min="-45" max="45" step="1"><input type="number" id="ceilAn" inputmode="decimal" min="-45" max="45" step="1"></div>
             </div>
           </div>
         </section>

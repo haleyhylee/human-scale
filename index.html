@@ -1066,6 +1066,24 @@ svg.ic.xmark { width: 18px; height: 18px; }
 .pane #ceilStd button, .pane #ceilStd button + button { height: auto; min-height: 30px; padding: 4px 6px; border: 1px solid var(--line); background: #fff; font: 400 12px/1.25 var(--font-body); color: var(--ink-2); text-align: center; justify-content: center; white-space: normal; word-break: keep-all; } /* in a narrow panel the words wrap inside the box rather than being cut */
 .pane #ceilStd button:hover:not([aria-pressed="true"]) { border-color: var(--mute); color: var(--ink); }
 .pane #ceilStd button[aria-pressed="true"], .pane #ceilStd button[aria-pressed="true"]:hover { border-color: var(--ink); background: var(--ink); color: #fff; font-weight: 500; }
+/* the ceiling: on and off on the right like stand and sit, a roof before them; the note under the title, Default on the title's line */
+.pane #ceilOn { justify-content: flex-end; align-items: center; }
+.pane #ceilOn .roofic { width: 26px; height: 26px; margin-right: -24px; color: var(--ink); } /* close before On, within the row's own gap */
+.pane #ceilField > .label { flex-wrap: wrap; row-gap: 2px; }
+.pane #ceilField > .label .ceilsub { order: 3; flex: 0 0 100%; }
+/* detail choices in words (portrait or landscape …): light boxes like the places, with air before the sliders under them */
+.pane .det .dimrow.opt { margin-bottom: 12px; }
+.pane .det .seg[data-det]:not(.matsw) { display: grid; grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 6px; }
+.pane .det .seg[data-det]:not(.matsw) button, .pane .det .seg[data-det]:not(.matsw) button + button { height: auto; min-height: 30px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 0; background: #fff; font: 400 12px/1.25 var(--font-body); color: var(--ink-2); text-align: center; justify-content: center; white-space: normal; word-break: keep-all; }
+.pane .det .seg[data-det]:not(.matsw) button:hover:not([aria-pressed="true"]):not(:disabled) { border-color: var(--mute); color: var(--ink); }
+.pane .det .seg[data-det]:not(.matsw) button[aria-pressed="true"], .pane .det .seg[data-det]:not(.matsw) button[aria-pressed="true"]:hover { border-color: var(--ink); background: var(--ink); color: #fff; font-weight: 500; }
+/* sizes of the picked product, in the list: set apart in a tinted box under its group, so it reads as the next step */
+.pgroup > #variantField { margin-top: 16px; padding: 12px 14px 10px; background: color-mix(in srgb, var(--accent) 7%, #fff); border-left: 2px solid var(--accent); gap: 8px; }
+.pgroup > #variantField > .label { color: var(--accent); font-weight: 600; }
+.pop .pgroup > #variantField #variantSeg { display: grid; gap: 6px; }
+.pop .pgroup > #variantField #variantSeg button, .pop .pgroup > #variantField #variantSeg button + button { height: auto; min-height: 30px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 0; background: #fff; font: 400 12px/1.25 var(--font-body); color: var(--ink-2); text-align: center; justify-content: center; }
+.pop .pgroup > #variantField #variantSeg button:hover:not([aria-pressed="true"]) { border-color: var(--mute); color: var(--ink); }
+.pop .pgroup > #variantField #variantSeg button[aria-pressed="true"], .pop .pgroup > #variantField #variantSeg button[aria-pressed="true"]:hover { border-color: var(--ink); background: var(--ink); color: #fff; font-weight: 500; }
 #paneL { padding-top: 26px; } #paneL > .ptitle { margin-bottom: 8px; } /* a little less air above Who, so the BMI line clears the more-below fade */
 /* ---- narrower screens: the columns stack under the 3D view and the page scrolls ---- */
 @media (max-width: 1100px) { :root { --colw: 260px; } .camblk { grid-template-columns: 136px 1fr; padding-left: 18px; } .who .whofig { left: 120px; } .who .chev.l { left: 98px; } .who .chev.r { left: 196px; } .bc { padding: 0 72px; } }
@@ -1390,7 +1408,7 @@ to solve everyday product scale guesswork.">일상적인 제품들의 스케일 
               </div>
               <p class="hint" id="presetNone" hidden data-en="Nothing matches. Try another word.">맞는 제품이 없어요. 다른 단어로 찾아보세요.</p>
               <div class="presets" id="presetChips"></div>
-              <div class="field-sub" id="variantField" hidden><div class="label" data-en="Size">크기</div><div class="seg full" id="variantSeg"></div></div>
+              <div class="field-sub" id="variantField" hidden><div class="label" data-en="Pick a size">크기 고르기</div><div class="seg full" id="variantSeg"></div></div>
             </div>
             <div class="sect-line" aria-hidden="true"></div>
             <form class="ai-box" id="aiForm" hidden>
@@ -1622,14 +1640,15 @@ to solve everyday product scale guesswork.">일상적인 제품들의 스케일 
             <p class="hint" id="colPickHint" hidden data-en="Click anywhere on the 3D view to take its colour.">3D 화면에서 원하는 곳을 누르면 그 색이 돼요.</p>
           </div>
           <div class="field" id="ceilField">
-            <div class="label"><span data-en="Ceiling">천장</span> <span class="muted" data-en="separate from where it stands">놓는 곳과 별개</span><button type="button" class="reset" id="ceilReset" data-en="Default">기본값</button></div>
-            <div class="seg full" id="ceilOn"><button type="button" data-v="off" data-en="Off">없음</button><button type="button" data-v="on" data-en="On">있음</button></div>
+            <div class="label"><span data-en="Ceiling">천장</span><button type="button" class="reset" id="ceilReset" data-en="Default">기본값</button><span class="muted ceilsub" data-en="separate from where it stands">놓는 곳과 별개</span></div>
+            <div class="seg big2" id="ceilOn"><svg class="ic roofic" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 15.5L12 8l9.5 7.5"/><path d="M16 11.2V7.4h1.6v5"/></svg><button type="button" data-v="on" data-en="On">있음</button><button type="button" data-v="off" data-en="Off">없음</button></div>
             <div id="ceilRows" hidden>
               <div class="seg full" id="ceilStd"></div>
               <div class="dimrow surfrow"><label for="ceilH" data-en="Height">높이</label><input type="range" id="ceilH" min="2000" max="8000" step="10"><input type="number" id="ceilHn" inputmode="decimal" min="2000" max="8000" step="1"></div>
               <div class="dimrow surfrow"><label for="ceilW" data-en="Width">가로</label><input type="range" id="ceilW" min="1000" max="12000" step="100"><input type="number" id="ceilWn" inputmode="decimal" min="1000" max="12000" step="10"></div>
               <div class="dimrow surfrow"><label for="ceilD" data-en="Depth">세로</label><input type="range" id="ceilD" min="1000" max="12000" step="100"><input type="number" id="ceilDn" inputmode="decimal" min="1000" max="12000" step="10"></div>
               <div class="dimrow surfrow"><label for="ceilT" data-en="Thickness">두께</label><input type="range" id="ceilT" min="4" max="400" step="0.5"><input type="number" id="ceilTn" inputmode="decimal" min="4" max="400" step="0.5"></div>
+              <div class="dimrow surfrow"><label for="ceilA" data-en="Slope °">기울기 °</label><input type="range" id="ceilA" min="-45" max="45" step="1"><input type="number" id="ceilAn" inputmode="decimal" min="-45" max="45" step="1"></div>
             </div>
           </div>
         </section>
@@ -5573,8 +5592,8 @@ function microwaveGeo(group, W, D, H) {
 function riceCookerGeo(group, W, D, H) {
   const own = meshIn(group), R = W / 2, kz = D / W, bh = H * 0.66, cz = -D / 2, V2 = THREE.Vector2;
   const lathe = (pts, m, y = 0, k = kz) => { const g = new THREE.LatheGeometry(pts, 72); g.scale(1, 1, k); g.translate(0, y, cz); return own(g, m); };
-  const prof = [new V2(0, 0), new V2(R * 0.82, 0), new V2(R * 0.93, bh * 0.06), new V2(R, bh * 0.35), new V2(R * 0.99, bh * 0.75), new V2(R * 0.96, bh), new V2(R * 0.71, bh), new V2(R * 0.71, bh * 0.25)], bm = S.color || (dv('fin') && dv('fin') !== 'solid') ? mats.foam : mats.paper; // open in the middle, where the inner pot sits
-  lathe(prof, bm); // white unless given a colour or a finish
+  const prof = [new V2(0, 0), new V2(R * 0.82, 0), new V2(R * 0.93, bh * 0.06), new V2(R, bh * 0.35), new V2(R * 0.99, bh * 0.75), new V2(R * 0.96, bh), new V2(R * 0.71, bh), new V2(R * 0.71, bh * 0.25)], bm = mats.foam; // open in the middle, where the inner pot sits
+  lathe(prof, bm); // in the product colour, the site orange until one is picked
   lathe([new V2(R * 0.965, bh - 0.002), new V2(R * 0.975, bh + 0.045), new V2(R * 0.8, bh + 0.045), new V2(R * 0.8, bh - 0.002)], steel); // the silver band
   own(new THREE.BoxGeometry(W * 0.3, 0.022, 0.003).translate(0, bh + 0.022, 0.003 - (D / 2) * 0.03), darkGloss); // the display on it, at the front
   own(new THREE.CylinderGeometry(0.028, 0.028, 0.004, 40).rotateX(Math.PI / 2).translate(0, bh * 0.45, 0.002 - D * 0.005), steel); // the dial on the front
@@ -5591,7 +5610,7 @@ function riceCookerGeo(group, W, D, H) {
 function humidifierGeo(group, W, D, H) {
   const own = meshIn(group), sq = dv('form') === 'cube', bh = H * 0.28, glow = new THREE.MeshPhysicalMaterial({ color: 0xfff4e2, emissive: 0xffe2b8, emissiveIntensity: 0.55, roughness: 0.6, transparent: true, opacity: 0.92 });
   const body = (w, d, h, m) => own(sq ? new RoundedBoxGeometry(w, h, d, 4, Math.min(0.02, w * 0.12)).translate(0, h / 2, -D / 2) : new THREE.CylinderGeometry(w / 2, w / 2, h, 64).translate(0, h / 2, -D / 2), m);
-  body(W, D, bh, mats.paper); const top = body(W * 0.99, D * 0.99, H - bh, glow); top.position.y = bh;
+  body(W, D, bh, mats.foam); const top = body(W * 0.99, D * 0.99, H - bh, glow); top.position.y = bh;
   own(new THREE.CylinderGeometry(W * 0.05, W * 0.05, 0.004, 24).translate(0, H + 0.001, -D / 2), mats.trim); // the mist outlet
   own(new THREE.CylinderGeometry(0.006, 0.006, 0.003, 20).rotateX(Math.PI / 2).translate(0, S.ctrl / 1000, 0.0015), mats.trim); group.userData.ctrlZ = 0.003; // the button (its face 3 mm out)
 }
@@ -5676,9 +5695,9 @@ function pencaseGeo(group, W, D, H) {
 /* a light stick: a long handle with a button, a collar, a clear globe that glows when it is switched on */
 function lightstickGeo(group, W, D, H) {
   const own = meshIn(group), R = W / 2, hr = W * 0.21, hh = H - 2 * R - 0.025, cz = -D / 2, cy = hh + 0.025 + R * 0.96; // the handle ~40 mm across on a 95 mm globe
-  own(new THREE.CylinderGeometry(hr, hr * 1.04, hh, 40).translate(0, hh / 2, cz), mats.paper);
+  own(new THREE.CylinderGeometry(hr, hr * 1.04, hh, 40).translate(0, hh / 2, cz), mats.foam); // the handle in the product colour
   own(new THREE.CylinderGeometry(0.006, 0.006, 0.003, 20).rotateX(Math.PI / 2).translate(0, hh * 0.72, cz - hr - 0.001), darkGloss); // the switch, on the side toward the body, under the thumb
-  own(new THREE.CylinderGeometry(R * 0.62, hr * 1.1, 0.025, 40).translate(0, hh + 0.0125, cz), mats.paper); // the collar
+  own(new THREE.CylinderGeometry(R * 0.62, hr * 1.1, 0.025, 40).translate(0, hh + 0.0125, cz), mats.foam); // the collar
   const lc = S.color ? new THREE.Color(S.color) : new THREE.Color(0xbfe9ff); // the light in the globe: the product colour when one is set
   const glow = new THREE.MeshPhysicalMaterial({ color: S.color ? lc.clone().lerp(new THREE.Color(0xffffff), 0.55) : 0xffffff, emissive: lc, emissiveIntensity: 0, roughness: 0.1, transmission: 0.2, transparent: true, opacity: 0.55, depthWrite: false });
   own(new THREE.SphereGeometry(R, 48, 32).translate(0, cy, cz), glow);
@@ -7805,7 +7824,7 @@ function refresh(o = {}) {
   { const on = S.guides && S.view !== 'first' && S.mode === 'use' && !isFurniture() && (S.place === 'wall' || viewDistOn()); distLine.visible = on; // the viewing distance, drawn on the floor beside the person
     if (on) { const z0 = S.place === 'wall' ? wallFace() : 0, d = S.place === 'wall' ? wallDist() : viewDist(), x = human.position.x + 0.32, y = 0.002, t = 0.06;
       distLine.geometry.setFromPoints([new V3(x, y, z0), new V3(x, y, z0 + d), new V3(x - t, y, z0), new V3(x + t, y, z0), new V3(x - t, y, z0 + d), new V3(x + t, y, z0 + d)]); } }
-  { const c = S.ceil; ceiling.visible = !!c.on; if (c.on) { ceiling.scale.set(c.w / 1000, (c.t || 9.5) / 1000, c.d / 1000); ceiling.position.set(human.position.x / 2, c.h / 1000, human.position.z / 2); } } // the ceiling, centred between the person and the product
+  { const c = S.ceil; ceiling.visible = !!c.on; if (c.on) { ceiling.scale.set(c.w / 1000, (c.t || 9.5) / 1000, c.d / 1000); ceiling.position.set(human.position.x / 2, c.h / 1000, human.position.z / 2); ceiling.rotation.set(0, 0, ((c.a || 0) * Math.PI) / 180); } } // tilted about its own middle: one side up, the other down, the height read at the middle // the ceiling, centred between the person and the product
   human.updateMatrixWorld(true);
   product.updateMatrixWorld(true);
   S.E = evaluate();
@@ -7927,10 +7946,10 @@ function syncUI() {
   syncPenBtn(); syncGuidesBtn();
   const p = PERSONAS[S.persona], A = S.A, ring = S.shape === 'ring' && S.source === 'box';
   for (const b of $('personaChips').children) b.setAttribute('aria-pressed', String(b.dataset.persona === S.persona));
-  { const c = S.ceil; for (const b of $('ceilOn').children) b.setAttribute('aria-pressed', String((b.dataset.v === 'on') === !!c.on)); $('ceilRows').hidden = !c.on;
+  { const c = S.ceil; for (const b of $('ceilOn').querySelectorAll('button')) b.setAttribute('aria-pressed', String((b.dataset.v === 'on') === !!c.on)); $('ceilRows').hidden = !c.on;
     if (!$('ceilStd').children.length) $('ceilStd').replaceChildren(...Object.keys(CEIL_STDS).map((k) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.std = k; return b; }));
     for (const b of $('ceilStd').children) { const [mm, ko, en] = CEIL_STDS[b.dataset.std]; b.textContent = `${L(ko, en)} ${mm / 10}`; b.setAttribute('aria-pressed', String(c.std === b.dataset.std && c.h === mm)); }
-    for (const [id, k] of [['ceilH', 'h'], ['ceilW', 'w'], ['ceilD', 'd'], ['ceilT', 't']]) for (const e of [$(id), $(id + 'n')]) if (document.activeElement !== e) e.value = c[k] || 9.5; } $('ceilReset').disabled = c.std === 'ko' && c.h === 2300 && c.w === 4000 && c.d === 4000 && (c.t || 9.5) === 9.5;
+    for (const [id, k] of [['ceilH', 'h'], ['ceilW', 'w'], ['ceilD', 'd'], ['ceilT', 't'], ['ceilA', 'a']]) for (const e of [$(id), $(id + 'n')]) if (document.activeElement !== e) e.value = k === 'a' ? c.a || 0 : c[k] || 9.5; } $('ceilReset').disabled = c.std === 'ko' && c.h === 2300 && c.w === 4000 && c.d === 4000 && (c.t || 9.5) === 9.5 && !c.a;
   $('laySeg').hidden = !layable(); for (const b of $('laySeg').children) b.setAttribute('aria-pressed', String(b.dataset.v === (laidFlat() ? 'flat' : 'stand')));
   { const hex = '#' + new THREE.Color(prodCol()).getHexString(), c = new THREE.Color(hex), r = Math.round(c.r * 255), g = Math.round(c.g * 255), bl = Math.round(c.b * 255); // the colour in every form, kept in step
     const sRGB = new THREE.Color(); sRGB.setHex(parseInt(hex.slice(1), 16), THREE.SRGBColorSpace); const R8 = parseInt(hex.slice(1, 3), 16), G8 = parseInt(hex.slice(3, 5), 16), B8 = parseInt(hex.slice(5, 7), 16);
@@ -8339,10 +8358,11 @@ PEN.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), PEN.mat); PEN.quad.frus
 PEN.scene = new THREE.Scene(); PEN.scene.add(PEN.quad); PEN.cam = new THREE.Camera();
 function ceilChecks(out) { // with the ceiling on: the product's top and the person's head against it
   if (!S.ceil.on || !out) return;
-  const c = S.ceil.h / 1000, add = (k, v, level) => { out.checks.push({ k, v, level }); if (RANK[level] > RANK[out.verdict]) out.verdict = level; };
-  const top = new THREE.Box3().setFromObject(product).max.y, d = c - top, head = human.localToWorld(S.A ? new V3(0, 0, 0) : new V3()).y + (S.A.seated ? 0 : S.A.H), hd = c - head;
+  const add = (k, v, level) => { out.checks.push({ k, v, level }); if (RANK[level] > RANK[out.verdict]) out.verdict = level; };
+  const at = (x) => S.ceil.h / 1000 + Math.tan(((S.ceil.a || 0) * Math.PI) / 180) * (x - human.position.x / 2); // a sloped ceiling: its height over this spot
+  const pb = new THREE.Box3().setFromObject(product), top = pb.max.y, c = Math.min(at(pb.min.x), at(pb.max.x)), d = c - top, hp = human.localToWorld(new V3(0, 0, 0)), head = hp.y + (S.A.seated ? 0 : S.A.H), ch = at(hp.x), hd = ch - head;
   add(L('천장', 'Ceiling'), `${cmi(c)}cm · ` + (d < 0 ? L(`제품이 천장보다 ${cmi(-d)}cm 높아 안 들어가요`, `the product is ${cmi(-d)} cm too tall to fit`) : L(`제품 위로 ${cmi(d)}cm`, `${cmi(d)} cm above the product`) + (d < 0.05 ? L(' · 거의 닿아요', ' · nearly touching') : '')), d < 0 ? 'bad' : d < 0.05 ? 'warn' : 'good');
-  if (!S.A.seated) { const reach = S.A.shoulderY + S.A.armLen; add(L('머리 위', 'Headroom'), L(`머리 위 ${cmi(hd)}cm · 팔을 뻗으면 ${reach >= c ? '천장에 닿아요' : `천장까지 ${cmi(c - reach)}cm`}`, `${cmi(hd)} cm above the head · arms up ${reach >= c ? 'touch the ceiling' : `stop ${cmi(c - reach)} cm short`}`), hd < 0.1 ? 'bad' : 'info'); }
+  if (!S.A.seated) { const reach = S.A.shoulderY + S.A.armLen; add(L('머리 위', 'Headroom'), L(`머리 위 ${cmi(hd)}cm · 팔을 뻗으면 ${reach >= ch ? '천장에 닿아요' : `천장까지 ${cmi(ch - reach)}cm`}`, `${cmi(hd)} cm above the head · arms up ${reach >= ch ? 'touch the ceiling' : `stop ${cmi(ch - reach)} cm short`}`), hd < 0.1 ? 'bad' : 'info'); }
 }
 function drawScene() {
   groundLine.visible = isTrueScale() && S.view !== 'top';
@@ -8608,7 +8628,8 @@ function updateOverlay(pose) {
       if (pl === 'plinth') { const ps = plinthSize(), cz = product.position.z + fz - ps.d / 2, cp = cam.position, cands = [[0, fz, 0, 1], [ps.w / 2, cz - product.position.z, 1, 0], [-ps.w / 2, cz - product.position.z, -1, 0]].map(([dx, dz, nx, nz]) => { const p = product.parent.localToWorld(new V3(product.position.x + dx, h - 0.03, product.position.z + dz)), n = product.parent.localToWorld(new V3(product.position.x + dx + nx, h - 0.03, product.position.z + dz + nz)).sub(p); return [p, n.dot(cp.clone().sub(p).normalize())]; }); at = cands.sort((a, b) => b[1] - a[1])[0][0]; } // on whichever of its faces looks most toward the camera, so the leader stays short and crosses nothing
       $('t-sup').textContent = L(`${SURF_NAME[pl] ? SURF_NAME[pl][0] : pl === 'vanity' ? '젠다이' : ''} 높이 ${mmi(h)}`, `${SURF_NAME[pl] ? SURF_NAME[pl][1][0].toUpperCase() + SURF_NAME[pl][1].slice(1) : 'Ledge'} ${mmi(h)} mm high`); }
     callout($('t-sup'), at, on, ['left', 'right', 'down', 'up'], prodR); } // off to the side with a leader, like the other tags
-  callout($('t-human'), headTop, S.guides && S.view !== 'first' && personVis() !== 'off', ['up', 'left', 'right'], uni(scrBox(new THREE.Box3().setFromObject(R.head)), S.place === 'head' ? prodR : null));
+  const shoulderTop = R.arms[1].sh.getWorldPosition(new V3()).add(new V3(0, R.arms[1].sh.scale.y * 0.8, 0)); void headTop; // the person's tag points at the top of the free shoulder, not the air over the head
+  callout($('t-human'), shoulderTop, S.guides && S.view !== 'first' && personVis() !== 'off', ['right', 'up', 'left'], S.place === 'head' ? prodR : null);
   $('leaderSvg').innerHTML = leaders.join('');
   const lines = S.guides && (S.view === 'front' || S.view === 'side');
   const Lm = S.E.land, base = human.position, pre = S.A.seated ? L('앉은 ', 'seated ') : '';
@@ -8944,10 +8965,10 @@ function applyLang() {
   }
   $('btnAI').textContent = L('AI 제안', 'AI ideas');
 }
-for (const b of $('ceilOn').children) b.addEventListener('click', () => { S.ceil = { ...S.ceil, on: b.dataset.v === 'on' }; refresh({ rebuild: S.place === 'wall' }); });
-$('ceilReset').addEventListener('click', () => { S.ceil = { on: S.ceil.on, std: 'ko', h: 2300, w: 4000, d: 4000, t: 9.5 }; refresh({ rebuild: S.place === 'wall' }); }); // back to the Korean apartment, 9.5 mm (a plasterboard)
+for (const b of $('ceilOn').querySelectorAll('button')) b.addEventListener('click', () => { S.ceil = { ...S.ceil, on: b.dataset.v === 'on' }; refresh({ rebuild: S.place === 'wall' }); });
+$('ceilReset').addEventListener('click', () => { S.ceil = { on: S.ceil.on, std: 'ko', h: 2300, w: 4000, d: 4000, t: 9.5, a: 0 }; refresh({ rebuild: S.place === 'wall' }); }); // back to the Korean apartment, 9.5 mm (a plasterboard)
 $('ceilStd').addEventListener('click', (e) => { const b = e.target.closest('[data-std]'); if (!b) return; S.ceil = { ...S.ceil, std: b.dataset.std, h: CEIL_STDS[b.dataset.std][0] }; refresh({ rebuild: S.place === 'wall' }); });
-for (const [id, k, lo, hi] of [['ceilH', 'h', 2000, 8000], ['ceilW', 'w', 1000, 12000], ['ceilD', 'd', 1000, 12000], ['ceilT', 't', 4, 400]]) { const set = (v) => { if (!(v >= lo && v <= hi)) return; S.ceil = { ...S.ceil, [k]: k === 't' ? Math.round(v * 2) / 2 : Math.round(v) }; refresh({ rebuild: k === 'h' && S.place === 'wall' }); }; $(id).addEventListener('input', (e) => set(+e.target.value)); $(id + 'n').addEventListener('change', (e) => set(+e.target.value)); }
+for (const [id, k, lo, hi] of [['ceilH', 'h', 2000, 8000], ['ceilW', 'w', 1000, 12000], ['ceilD', 'd', 1000, 12000], ['ceilT', 't', 4, 400], ['ceilA', 'a', -45, 45]]) { const set = (v) => { if (!(v >= lo && v <= hi)) return; S.ceil = { ...S.ceil, [k]: k === 't' ? Math.round(v * 2) / 2 : Math.round(v) }; refresh({ rebuild: k === 'h' && S.place === 'wall' }); }; $(id).addEventListener('input', (e) => set(+e.target.value)); $(id + 'n').addEventListener('change', (e) => set(+e.target.value)); }
 function setColor(hex, fromHist) { // the product's colour: from a swatch, the picker, a code, CMYK or the eyedropper
   if (hex && !/^#[0-9a-f]{6}$/i.test(hex)) return;
   const v = hex ? hex.toLowerCase() : null; if (v === S.color) return;
@@ -10055,7 +10076,8 @@ document.addEventListener('keydown', (e) => { if (e.key !== 'Escape' || !popOpen
 for (const id of ['toProducts', 'prodCard']) $(id).addEventListener('click', () => openPop('product'));
 $('presetQ').addEventListener('focus', () => openPop('product'));
 $('presetQ').addEventListener('input', () => openPop('product'));
-$('presetChips').addEventListener('click', (e) => { if (e.target.closest('.chips > .chip')) { $('paneR').scrollTop = 0; setTimeout(closePop, 0); } });
+$('presetChips').addEventListener('click', (e) => { if (e.target.closest('.chips > .chip')) { $('paneR').scrollTop = 0; setTimeout(() => { const vf = $('variantField'); if (vf.hidden) closePop(); else requestAnimationFrame(() => { const bd = vf.closest('.popbd'); if (!bd) return; const over = vf.getBoundingClientRect().bottom - bd.getBoundingClientRect().bottom + 28; if (over > 0) bd.scrollBy({ top: over, behavior: 'smooth' }); }); }, 0); } }); // one that comes in sizes (paper: A4, A3 …): the list stays open for the size
+$('variantSeg').addEventListener('click', (e) => { if (e.target.closest('[data-size]')) setTimeout(closePop, 0); }); // the size picked: done
 $('mineChips').addEventListener('click', (e) => { const c = e.target.closest('.chip'); if (c && !e.target.closest('.chip-x')) setTimeout(closePop, 0); });
 $('btnUpModel').addEventListener('click', () => { openPop('product'); $('fileIn').click(); });
 

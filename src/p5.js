@@ -32,7 +32,7 @@ function refresh(o = {}) {
   { const on = S.guides && S.view !== 'first' && S.mode === 'use' && !isFurniture() && (S.place === 'wall' || viewDistOn()); distLine.visible = on; // the viewing distance, drawn on the floor beside the person
     if (on) { const z0 = S.place === 'wall' ? wallFace() : 0, d = S.place === 'wall' ? wallDist() : viewDist(), x = human.position.x + 0.32, y = 0.002, t = 0.06;
       distLine.geometry.setFromPoints([new V3(x, y, z0), new V3(x, y, z0 + d), new V3(x - t, y, z0), new V3(x + t, y, z0), new V3(x - t, y, z0 + d), new V3(x + t, y, z0 + d)]); } }
-  { const c = S.ceil; ceiling.visible = !!c.on; if (c.on) { ceiling.scale.set(c.w / 1000, (c.t || 9.5) / 1000, c.d / 1000); ceiling.position.set(human.position.x / 2, c.h / 1000, human.position.z / 2); } } // the ceiling, centred between the person and the product
+  { const c = S.ceil; ceiling.visible = !!c.on; if (c.on) { ceiling.scale.set(c.w / 1000, (c.t || 9.5) / 1000, c.d / 1000); ceiling.position.set(human.position.x / 2, c.h / 1000, human.position.z / 2); ceiling.rotation.set(0, 0, ((c.a || 0) * Math.PI) / 180); } } // tilted about its own middle: one side up, the other down, the height read at the middle // the ceiling, centred between the person and the product
   human.updateMatrixWorld(true);
   product.updateMatrixWorld(true);
   S.E = evaluate();
@@ -154,10 +154,10 @@ function syncUI() {
   syncPenBtn(); syncGuidesBtn();
   const p = PERSONAS[S.persona], A = S.A, ring = S.shape === 'ring' && S.source === 'box';
   for (const b of $('personaChips').children) b.setAttribute('aria-pressed', String(b.dataset.persona === S.persona));
-  { const c = S.ceil; for (const b of $('ceilOn').children) b.setAttribute('aria-pressed', String((b.dataset.v === 'on') === !!c.on)); $('ceilRows').hidden = !c.on;
+  { const c = S.ceil; for (const b of $('ceilOn').querySelectorAll('button')) b.setAttribute('aria-pressed', String((b.dataset.v === 'on') === !!c.on)); $('ceilRows').hidden = !c.on;
     if (!$('ceilStd').children.length) $('ceilStd').replaceChildren(...Object.keys(CEIL_STDS).map((k) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.std = k; return b; }));
     for (const b of $('ceilStd').children) { const [mm, ko, en] = CEIL_STDS[b.dataset.std]; b.textContent = `${L(ko, en)} ${mm / 10}`; b.setAttribute('aria-pressed', String(c.std === b.dataset.std && c.h === mm)); }
-    for (const [id, k] of [['ceilH', 'h'], ['ceilW', 'w'], ['ceilD', 'd'], ['ceilT', 't']]) for (const e of [$(id), $(id + 'n')]) if (document.activeElement !== e) e.value = c[k] || 9.5; } $('ceilReset').disabled = c.std === 'ko' && c.h === 2300 && c.w === 4000 && c.d === 4000 && (c.t || 9.5) === 9.5;
+    for (const [id, k] of [['ceilH', 'h'], ['ceilW', 'w'], ['ceilD', 'd'], ['ceilT', 't'], ['ceilA', 'a']]) for (const e of [$(id), $(id + 'n')]) if (document.activeElement !== e) e.value = k === 'a' ? c.a || 0 : c[k] || 9.5; } $('ceilReset').disabled = c.std === 'ko' && c.h === 2300 && c.w === 4000 && c.d === 4000 && (c.t || 9.5) === 9.5 && !c.a;
   $('laySeg').hidden = !layable(); for (const b of $('laySeg').children) b.setAttribute('aria-pressed', String(b.dataset.v === (laidFlat() ? 'flat' : 'stand')));
   { const hex = '#' + new THREE.Color(prodCol()).getHexString(), c = new THREE.Color(hex), r = Math.round(c.r * 255), g = Math.round(c.g * 255), bl = Math.round(c.b * 255); // the colour in every form, kept in step
     const sRGB = new THREE.Color(); sRGB.setHex(parseInt(hex.slice(1), 16), THREE.SRGBColorSpace); const R8 = parseInt(hex.slice(1, 3), 16), G8 = parseInt(hex.slice(3, 5), 16), B8 = parseInt(hex.slice(5, 7), 16);
@@ -566,10 +566,11 @@ PEN.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), PEN.mat); PEN.quad.frus
 PEN.scene = new THREE.Scene(); PEN.scene.add(PEN.quad); PEN.cam = new THREE.Camera();
 function ceilChecks(out) { // with the ceiling on: the product's top and the person's head against it
   if (!S.ceil.on || !out) return;
-  const c = S.ceil.h / 1000, add = (k, v, level) => { out.checks.push({ k, v, level }); if (RANK[level] > RANK[out.verdict]) out.verdict = level; };
-  const top = new THREE.Box3().setFromObject(product).max.y, d = c - top, head = human.localToWorld(S.A ? new V3(0, 0, 0) : new V3()).y + (S.A.seated ? 0 : S.A.H), hd = c - head;
+  const add = (k, v, level) => { out.checks.push({ k, v, level }); if (RANK[level] > RANK[out.verdict]) out.verdict = level; };
+  const at = (x) => S.ceil.h / 1000 + Math.tan(((S.ceil.a || 0) * Math.PI) / 180) * (x - human.position.x / 2); // a sloped ceiling: its height over this spot
+  const pb = new THREE.Box3().setFromObject(product), top = pb.max.y, c = Math.min(at(pb.min.x), at(pb.max.x)), d = c - top, hp = human.localToWorld(new V3(0, 0, 0)), head = hp.y + (S.A.seated ? 0 : S.A.H), ch = at(hp.x), hd = ch - head;
   add(L('천장', 'Ceiling'), `${cmi(c)}cm · ` + (d < 0 ? L(`제품이 천장보다 ${cmi(-d)}cm 높아 안 들어가요`, `the product is ${cmi(-d)} cm too tall to fit`) : L(`제품 위로 ${cmi(d)}cm`, `${cmi(d)} cm above the product`) + (d < 0.05 ? L(' · 거의 닿아요', ' · nearly touching') : '')), d < 0 ? 'bad' : d < 0.05 ? 'warn' : 'good');
-  if (!S.A.seated) { const reach = S.A.shoulderY + S.A.armLen; add(L('머리 위', 'Headroom'), L(`머리 위 ${cmi(hd)}cm · 팔을 뻗으면 ${reach >= c ? '천장에 닿아요' : `천장까지 ${cmi(c - reach)}cm`}`, `${cmi(hd)} cm above the head · arms up ${reach >= c ? 'touch the ceiling' : `stop ${cmi(c - reach)} cm short`}`), hd < 0.1 ? 'bad' : 'info'); }
+  if (!S.A.seated) { const reach = S.A.shoulderY + S.A.armLen; add(L('머리 위', 'Headroom'), L(`머리 위 ${cmi(hd)}cm · 팔을 뻗으면 ${reach >= ch ? '천장에 닿아요' : `천장까지 ${cmi(ch - reach)}cm`}`, `${cmi(hd)} cm above the head · arms up ${reach >= ch ? 'touch the ceiling' : `stop ${cmi(ch - reach)} cm short`}`), hd < 0.1 ? 'bad' : 'info'); }
 }
 function drawScene() {
   groundLine.visible = isTrueScale() && S.view !== 'top';
@@ -835,7 +836,8 @@ function updateOverlay(pose) {
       if (pl === 'plinth') { const ps = plinthSize(), cz = product.position.z + fz - ps.d / 2, cp = cam.position, cands = [[0, fz, 0, 1], [ps.w / 2, cz - product.position.z, 1, 0], [-ps.w / 2, cz - product.position.z, -1, 0]].map(([dx, dz, nx, nz]) => { const p = product.parent.localToWorld(new V3(product.position.x + dx, h - 0.03, product.position.z + dz)), n = product.parent.localToWorld(new V3(product.position.x + dx + nx, h - 0.03, product.position.z + dz + nz)).sub(p); return [p, n.dot(cp.clone().sub(p).normalize())]; }); at = cands.sort((a, b) => b[1] - a[1])[0][0]; } // on whichever of its faces looks most toward the camera, so the leader stays short and crosses nothing
       $('t-sup').textContent = L(`${SURF_NAME[pl] ? SURF_NAME[pl][0] : pl === 'vanity' ? '젠다이' : ''} 높이 ${mmi(h)}`, `${SURF_NAME[pl] ? SURF_NAME[pl][1][0].toUpperCase() + SURF_NAME[pl][1].slice(1) : 'Ledge'} ${mmi(h)} mm high`); }
     callout($('t-sup'), at, on, ['left', 'right', 'down', 'up'], prodR); } // off to the side with a leader, like the other tags
-  callout($('t-human'), headTop, S.guides && S.view !== 'first' && personVis() !== 'off', ['up', 'left', 'right'], uni(scrBox(new THREE.Box3().setFromObject(R.head)), S.place === 'head' ? prodR : null));
+  const shoulderTop = R.arms[1].sh.getWorldPosition(new V3()).add(new V3(0, R.arms[1].sh.scale.y * 0.8, 0)); void headTop; // the person's tag points at the top of the free shoulder, not the air over the head
+  callout($('t-human'), shoulderTop, S.guides && S.view !== 'first' && personVis() !== 'off', ['right', 'up', 'left'], S.place === 'head' ? prodR : null);
   $('leaderSvg').innerHTML = leaders.join('');
   const lines = S.guides && (S.view === 'front' || S.view === 'side');
   const Lm = S.E.land, base = human.position, pre = S.A.seated ? L('앉은 ', 'seated ') : '';
