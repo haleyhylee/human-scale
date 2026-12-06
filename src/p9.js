@@ -390,4 +390,9 @@ for (const m of document.querySelectorAll('.more')) {
   p.addEventListener('scroll', m.upd, { passive: true }); new ResizeObserver(m.upd).observe(p);
   m.addEventListener('click', () => p.scrollBy({ top: Math.max(120, p.clientHeight * 0.7), behavior: 'smooth' }));
 }
+{ // the product chooser on wide screens: "bring in your own model" sits to the right of the product shown, not in a row of its own; on phones it stays on top
+  const card = $('myModelCard'), stick = document.querySelector('#popProduct .pstick'), mq = window.matchMedia('(max-width: 700px)');
+  const put = () => { if (!mq.matches) { if (card.parentNode !== stick) stick.append(card); } else if (card.parentNode === stick) $('mineField').before(card); };
+  put(); mq.addEventListener('change', put);
+}
 applyLang(); updateToast(); refresh({ refit: true });

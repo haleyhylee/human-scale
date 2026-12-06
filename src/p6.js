@@ -58,7 +58,11 @@ $('toProducts').addEventListener('click', () => $('tb-product').click());
   v.addEventListener('wheel', (e) => { if (v.scrollWidth <= v.clientWidth + 1 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; v.scrollLeft += e.deltaY; e.preventDefault(); }, { passive: false });
 }
 function anyOpen() { return [...$('presetChips').querySelectorAll('.pgroup')].some((g) => !g.classList.contains('collapsed')); }
-function syncGrpToggle() { const o = anyOpen(); $('grpToggle').textContent = o ? L('전체 접기', 'Collapse all') : L('전체 펼치기', 'Expand all'); }
+function syncGrpToggle() { // an icon: two chevrons closing in to shut every category, opening out to open them
+  const o = anyOpen(), t = o ? L('전체 접기', 'Collapse all') : L('전체 펼치기', 'Expand all'), b = $('grpToggle');
+  b.innerHTML = `<svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="${o ? 'M7.5 4.5L12 9l4.5-4.5M7.5 19.5L12 15l4.5 4.5' : 'M7.5 9L12 4.5 16.5 9M7.5 15l4.5 4.5 4.5-4.5'}"/></svg>`;
+  b.setAttribute('aria-label', t); b.title = t;
+}
 $('grpToggle').addEventListener('click', () => { const shut = anyOpen(); for (const g of $('presetChips').querySelectorAll('.pgroup')) { const gi = +g.dataset.pg; g.classList.toggle('collapsed', shut); g.querySelector('.gname').setAttribute('aria-expanded', String(!shut)); if (shut) collapsedGroups.add(gi); else collapsedGroups.delete(gi); } syncGrpToggle(); }); // one button: every category shut, or every one open
 /* product search: by name in either language, the size names too, or a category's name for all of it; the matching chips stay, their groups open while searching */
 function presetSearch() {

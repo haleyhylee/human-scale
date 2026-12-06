@@ -1030,7 +1030,26 @@ svg.ic.xmark { width: 18px; height: 18px; }
 #app .colpop input[type="range"]::-moz-range-thumb, .hs2 .colpop input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50% !important; background: #fff; border: 1px solid rgba(0, 0, 0, 0.45); }
 #app .colpop .cdot, .colpop .cdot { border-radius: 50% !important; }
 /* the search box: its line as close under the words as the Checks underline */
-.tsearch input { height: 17px; padding: 0; }
+@media (min-width: 701px) { .tsearch input { height: 17px; padding: 0; } }
+/* the product chooser: the examples line over the product shown, with the collapse icon and the steppers at its end; on wide screens your own model to its right */
+.pstick { display: grid; grid-template-columns: minmax(0, 1fr) 250px; column-gap: 12px; row-gap: 8px; align-items: start; }
+.pstick > .exrow { grid-column: 1; grid-row: 1; margin: 0; flex-wrap: nowrap; }
+.pstick > .pprev { grid-column: 1; grid-row: 2; }
+.pstick > .mymodel { grid-column: 2; grid-row: 2; align-self: stretch; min-height: 80px; padding: 10px 14px; column-gap: 12px; grid-template-columns: minmax(0, 1fr) auto; justify-content: stretch; }
+.pstick > .mymodel .mmtxt b { font-size: 13px; }
+.pstick > .mymodel .mmtxt span { font-size: 10.5px; }
+.pstick:not(:has(> .mymodel)) { grid-template-columns: minmax(0, 1fr); }
+#popProduct .popbd { container-type: inline-size; }
+@container (max-width: 520px) { /* a narrow chooser: your own model back on top, full width */
+  .pstick:has(> .mymodel) { grid-template-columns: minmax(0, 1fr); }
+  .pstick > .mymodel { grid-column: 1; grid-row: 1; min-height: 0; margin-bottom: 6px; grid-template-columns: auto auto; justify-content: start; }
+  .pstick:has(> .mymodel) > .exrow { grid-row: 2; } .pstick:has(> .mymodel) > .pprev { grid-row: 3; }
+}
+.exrow .exacts { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+.exrow #grpToggle { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border: 0; background: none; color: var(--ink); }
+.exrow #grpToggle:hover { color: #000; }
+.exrow .pstep { flex-direction: row; gap: 0; }
+.pprev.empty .pprev-t { padding-left: 0; }
 /* ---- narrower screens: the columns stack under the 3D view and the page scrolls ---- */
 @media (max-width: 1100px) { :root { --colw: 260px; } .camblk { grid-template-columns: 136px 1fr; padding-left: 18px; } .who .whofig { left: 120px; } .who .chev.l { left: 98px; } .who .chev.r { left: 196px; } .bc { padding: 0 72px; } }
 @media (max-width: 860px) {
@@ -1341,9 +1360,9 @@ to solve everyday product scale guesswork.">일상적인 제품들의 스케일 
               <div class="chips" id="mineChips"></div>
             </div>
             <div class="field">
-              <div class="label exrow"><span class="exl"><span id="presetCount"></span> <span class="muted">· <span data-en="point at one to preview it">마우스를 올리면 미리 보여요</span></span></span><button type="button" class="reset" id="grpToggle">전체 접기</button></div>
               <div class="pstick">
-                <div class="pprev empty" id="pprev"><img id="pprevImg" alt="" aria-hidden="true"><div class="pprev-t"><b id="pprevName"></b><span id="pprevSize"></span><span class="muted" id="pprevHint" data-en="Point at a product to preview it">제품에 마우스를 올리면 미리 보여요</span></div><span class="pstep"><button type="button" class="reset" id="pprevPrev" aria-label="이전 제품" data-en-aria="Previous product" title="이전 제품" data-en-title="Previous product">‹</button><button type="button" class="reset" id="pprevNext" aria-label="다음 제품" data-en-aria="Next product" title="다음 제품" data-en-title="Next product">›</button></span></div>
+                <div class="label exrow"><span class="exl"><span id="presetCount"></span> <span class="muted">· <span data-en="point at one to preview it">마우스를 올리면 미리 보여요</span></span></span><span class="exacts"><button type="button" class="reset" id="grpToggle"></button><span class="pstep"><button type="button" class="reset" id="pprevPrev" aria-label="이전 제품" data-en-aria="Previous product" title="이전 제품" data-en-title="Previous product">‹</button><button type="button" class="reset" id="pprevNext" aria-label="다음 제품" data-en-aria="Next product" title="다음 제품" data-en-title="Next product">›</button></span></span></div>
+                <div class="pprev empty" id="pprev"><img id="pprevImg" alt="" aria-hidden="true"><div class="pprev-t"><b id="pprevName"></b><span id="pprevSize"></span><span class="muted" id="pprevHint" data-en="Point at a product to preview it">제품에 마우스를 올리면 미리 보여요</span></div></div>
               </div>
               <p class="hint" id="presetNone" hidden data-en="Nothing matches. Try another word.">맞는 제품이 없어요. 다른 단어로 찾아보세요.</p>
               <div class="presets" id="presetChips"></div>
@@ -8788,7 +8807,11 @@ $('toProducts').addEventListener('click', () => $('tb-product').click());
   v.addEventListener('wheel', (e) => { if (v.scrollWidth <= v.clientWidth + 1 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; v.scrollLeft += e.deltaY; e.preventDefault(); }, { passive: false });
 }
 function anyOpen() { return [...$('presetChips').querySelectorAll('.pgroup')].some((g) => !g.classList.contains('collapsed')); }
-function syncGrpToggle() { const o = anyOpen(); $('grpToggle').textContent = o ? L('전체 접기', 'Collapse all') : L('전체 펼치기', 'Expand all'); }
+function syncGrpToggle() { // an icon: two chevrons closing in to shut every category, opening out to open them
+  const o = anyOpen(), t = o ? L('전체 접기', 'Collapse all') : L('전체 펼치기', 'Expand all'), b = $('grpToggle');
+  b.innerHTML = `<svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="${o ? 'M7.5 4.5L12 9l4.5-4.5M7.5 19.5L12 15l4.5 4.5' : 'M7.5 9L12 4.5 16.5 9M7.5 15l4.5 4.5 4.5-4.5'}"/></svg>`;
+  b.setAttribute('aria-label', t); b.title = t;
+}
 $('grpToggle').addEventListener('click', () => { const shut = anyOpen(); for (const g of $('presetChips').querySelectorAll('.pgroup')) { const gi = +g.dataset.pg; g.classList.toggle('collapsed', shut); g.querySelector('.gname').setAttribute('aria-expanded', String(!shut)); if (shut) collapsedGroups.add(gi); else collapsedGroups.delete(gi); } syncGrpToggle(); }); // one button: every category shut, or every one open
 /* product search: by name in either language, the size names too, or a category's name for all of it; the matching chips stay, their groups open while searching */
 function presetSearch() {
@@ -10249,6 +10272,11 @@ for (const m of document.querySelectorAll('.more')) {
   m.upd = () => m.classList.toggle('end', p.scrollTop + p.clientHeight >= p.scrollHeight - 8);
   p.addEventListener('scroll', m.upd, { passive: true }); new ResizeObserver(m.upd).observe(p);
   m.addEventListener('click', () => p.scrollBy({ top: Math.max(120, p.clientHeight * 0.7), behavior: 'smooth' }));
+}
+{ // the product chooser on wide screens: "bring in your own model" sits to the right of the product shown, not in a row of its own; on phones it stays on top
+  const card = $('myModelCard'), stick = document.querySelector('#popProduct .pstick'), mq = window.matchMedia('(max-width: 700px)');
+  const put = () => { if (!mq.matches) { if (card.parentNode !== stick) stick.append(card); } else if (card.parentNode === stick) $('mineField').before(card); };
+  put(); mq.addEventListener('change', put);
 }
 applyLang(); updateToast(); refresh({ refit: true });
 </script>
