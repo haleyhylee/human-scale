@@ -526,7 +526,7 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 .vopt { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; padding-bottom: 14px; color: var(--mute); font-size: 12px; }
 .vopt svg { height: 20px; }
 .vopt[aria-pressed="true"] { color: var(--ink); }
-.vopt:not([aria-pressed="true"]) svg { opacity: 0.55; }
+.vopt:not([aria-pressed="true"]) { color: #85888b; } .vopt:not([aria-pressed="true"]) svg { opacity: 0.8; } /* not chosen, but plainly there to press */
 .vopt:hover { color: var(--ink); }
 .vopt:disabled { opacity: 0.3; cursor: default; }
 /* the cube cross and the camera */
@@ -566,7 +566,7 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 .look { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 9px; color: var(--mute); width: 28px; }
 .look svg { height: 22px; }
 .look[aria-pressed="true"] { color: var(--ink); }
-.look:not([aria-pressed="true"]) svg { opacity: 0.5; }
+.look:not([aria-pressed="true"]) { color: #85888b; } .look:not([aria-pressed="true"]) svg { opacity: 0.8; }
 /* the scene buttons */
 .acts { height: 67px; display: grid; grid-template-columns: repeat(5, 1fr); padding: 0 14px; align-items: center; }
 .act { display: flex; flex-direction: column; align-items: center; gap: 1px; cursor: pointer; }
@@ -1073,7 +1073,7 @@ svg.ic.xmark { width: 18px; height: 18px; }
 @media (min-width: 861px) { .tsearch input { height: 17px; padding: 0; } }
 /* the product chooser: the examples line over the product shown, with the collapse icon and the steppers at its end; on wide screens your own model to its right */
 .pstick { display: grid; grid-template-columns: minmax(0, 1fr) 214px; column-gap: 12px; row-gap: 8px; align-items: start; }
-.pstick > .exrow { grid-column: 1; grid-row: 1; margin: 0; flex-wrap: nowrap; }
+.pstick > .exrow { grid-column: 1 / -1; grid-row: 1; margin: 0; flex-wrap: nowrap; } /* across both columns: collapse and the steppers at the right edge */
 .pstick > .pprev { grid-column: 1; grid-row: 2; }
 .pstick > .mymodel { grid-column: 2; grid-row: 2; align-self: stretch; min-height: 80px; padding: 10px 14px; column-gap: 12px; grid-template-columns: minmax(0, 1fr) auto; justify-content: stretch; }
 .pstick > .mymodel .mmtxt b { font-size: 13px; }
@@ -1081,13 +1081,15 @@ svg.ic.xmark { width: 18px; height: 18px; }
 @media (min-width: 861px) { .pstick > .mymodel .mmsep, .pstick > .mymodel .mmdrop { display: none; } .pstick > .mymodel { padding: 10px 8px 10px 23px; column-gap: 6px; } } /* the words as far in from the left as from the top and bottom */ /* desktop: a narrower box, the products wider; the file types alone (dropping still works) */
 .mymodel .mmtxt span { margin-top: 3px; } /* the file types a little clear of the title */
 .mymodel .mmtxt em { font-style: normal; }
-@media (max-width: 860px) { .mymodel .mmtxt .mmsep { display: none; } .mymodel .mmtxt .mmdrop { display: block; } } /* on a phone: the file types on one line, "drop it anywhere" under them */
+.mymodel .mmshort { display: none; }
+@media (max-width: 860px) { .pstick > .mymodel .mmtxt > span { display: none; } .mymodel .mmfull { display: none; } .mymodel .mmshort { display: block; max-width: 4.6em; } .pstick:has(> .mymodel) { grid-template-columns: minmax(0, 1fr) auto; } .pstick > .mymodel { padding: 8px 6px 8px 12px; column-gap: 2px; } .pstick > .mymodel .mmtxt b { font-size: 12.5px; line-height: 1.3; } .pstick > .mymodel label.file.upfile { width: 30px; } } /* the box as wide as the short title and the icon */ /* on a phone: the title and the upload icon alone */
 .pstick:not(:has(> .mymodel)) { grid-template-columns: minmax(0, 1fr); }
 #popProduct .popbd { container-type: inline-size; }
-@container (max-width: 520px) { /* a narrow chooser: your own model back on top, full width */
-  .pstick:has(> .mymodel) { grid-template-columns: minmax(0, 1fr); }
-  .pstick > .mymodel { grid-column: 1; grid-row: 1; min-height: 0; margin-bottom: 6px; grid-template-columns: auto auto; justify-content: start; }
-  .pstick:has(> .mymodel) > .exrow { grid-row: 2; } .pstick:has(> .mymodel) > .pprev { grid-row: 3; }
+@container (max-width: 520px) { /* a narrow chooser: as on desktop, the product on the left and your own model on the right, the title and icon alone */
+  .pstick:has(> .mymodel) { grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; }
+  .pstick > .mymodel .mmtxt b { font-size: 12.5px; line-height: 1.3; }
+  .pprev { gap: 8px; padding: 4px 8px; } .pprev img { width: 72px; height: 64px; }
+  .pprev-t b { font-size: 15px; }
 }
 .exrow .exacts { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
 .exrow #grpToggle { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border: 0; background: none; color: var(--ink); }
@@ -1095,6 +1097,8 @@ svg.ic.xmark { width: 18px; height: 18px; }
 .exrow #grpToggle { width: auto; gap: 3px; padding: 0 2px 0 6px; } .exrow #grpToggle .gtl { font: 500 12px var(--font-body); white-space: nowrap; } /* the words with the icon: what it does at a glance */
 .exrow .pstep { flex-direction: row; gap: 0; }
 .pprev.empty .pprev-t { padding-left: 0; }
+#pprevHintT { display: none; }
+@media (max-width: 860px), (hover: none) { .exrow .exl .muted { display: none; } #pprevHint { display: none; } .pprev.empty #pprevHintT { display: inline; } } /* nothing to point with: no hover hints; the empty box says to tap */
 /* boxed picks: the picked one a black box with white words, so it reads as pressed at a glance */
 .pane #placeSeg button[aria-pressed="true"], .pane #plForm button[aria-pressed="true"], .pane #plMat button[aria-pressed="true"], .pane #stdSeg button[aria-pressed="true"],
 .pane #placeSeg button[aria-pressed="true"]:hover, .pane #plForm button[aria-pressed="true"]:hover, .pane #plMat button[aria-pressed="true"]:hover, .pane #stdSeg button[aria-pressed="true"]:hover { border-color: var(--ink); background: var(--ink); color: #fff; font-weight: 500; }
@@ -1480,7 +1484,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
         <div class="popbd">
           <section id="tab-product">
             <div class="mymodel" id="myModelCard">
-              <div class="mmtxt"><b data-en="Bring in your own 3D model">내 3D 모델 가져오기</b><span><em>GLB · GLTF · OBJ · STL</em><em class="mmsep" data-en=", "> · </em><em class="mmdrop" data-en="or drop it anywhere">아무 곳에나 끌어 놓아도 돼요</em></span></div>
+              <div class="mmtxt"><b><span class="mmfull" data-en="Bring in your own 3D model">내 3D 모델 가져오기</span><span class="mmshort" data-en="My model">내 모델 가져오기</span></b><span><em>GLB · GLTF · OBJ · STL</em><em class="mmsep" data-en=", "> · </em><em class="mmdrop" data-en="or drop it anywhere">아무 곳에나 끌어 놓아도 돼요</em></span></div>
               <label class="file upfile" title="파일 선택" data-en-title="Choose a file"><input type="file" id="fileIn" accept=".glb,.gltf,.obj,.stl"><svg class="ic" data-ic="upfile" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"></svg></label>
               <div class="mmopts">
                 <button type="button" class="btn" id="backToBox" hidden data-en="Back to mockup">박스 목업으로</button>
@@ -1498,7 +1502,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
             <div class="field">
               <div class="pstick">
                 <div class="label exrow"><span class="exl"><span id="presetCount"></span> <span class="muted">· <span data-en="point at one to preview it">마우스를 올리면 미리 보여요</span></span></span><span class="exacts"><button type="button" class="reset" id="grpToggle"></button><span class="pstep"><button type="button" class="reset" id="pprevPrev" aria-label="이전 제품" data-en-aria="Previous product" title="이전 제품" data-en-title="Previous product">‹</button><button type="button" class="reset" id="pprevNext" aria-label="다음 제품" data-en-aria="Next product" title="다음 제품" data-en-title="Next product">›</button></span></span></div>
-                <div class="pprev empty" id="pprev"><img id="pprevImg" alt="" aria-hidden="true"><div class="pprev-t"><b id="pprevName"></b><span id="pprevSize"></span><span class="muted" id="pprevHint" data-en="Point at a product to preview it">제품에 마우스를 올리면 미리 보여요</span></div></div>
+                <div class="pprev empty" id="pprev"><img id="pprevImg" alt="" aria-hidden="true"><div class="pprev-t"><b id="pprevName"></b><span id="pprevSize"></span><span class="muted" id="pprevHint" data-en="Point at a product to preview it">제품에 마우스를 올리면 미리 보여요</span><span class="muted" id="pprevHintT" data-en="Tap a product to choose it">제품을 누르면 여기 보여요</span></div></div>
               </div>
               <p class="hint" id="presetNone" hidden data-en="Nothing matches. Try another word.">맞는 제품이 없어요. 다른 단어로 찾아보세요.</p>
               <div class="presets" id="presetChips"></div>
@@ -8238,8 +8242,8 @@ function showToast(it) {
   $('toast').hidden = false;
   overlayInsets();
 }
-/* tips: × only tucks them away; the 팁 button brings them back (a dot on it when one is waiting) */
-let tipsOff = (() => { try { return localStorage.getItem('human-scale-tips-off') === '1'; } catch { return false; } })();
+/* tips: tucked away on a first visit (a dot on the ⓘ button says they are there); × only tucks them away; the 팁 button brings them back (a dot on it when one is waiting) */
+let tipsOff = (() => { try { return localStorage.getItem('human-scale-tips-off') !== '0'; } catch { return false; } })();
 function setTipsOff(v) { tipsOff = v; try { localStorage.setItem('human-scale-tips-off', v ? '1' : '0'); } catch {} updateToast(); }
 function updateToast() {
   const it = aiQueue.length ? aiQueue[0] : manualItem(); // AI ideas when asked for; otherwise the manual
@@ -9569,7 +9573,7 @@ $('btnAI').addEventListener('click', async () => {
   } finally {
     setAiBusy(false);
     $('btnAI').textContent = L('AI 제안', 'AI ideas');
-    updateToast();
+    if (aiQueue.length && tipsOff) setTipsOff(false); else updateToast(); // asked for: shown even with the tips tucked away
   }
 });
 (async () => {
@@ -10521,10 +10525,9 @@ for (const m of document.querySelectorAll('.more')) {
   p.addEventListener('scroll', m.upd, { passive: true }); new ResizeObserver(m.upd).observe(p);
   m.addEventListener('click', () => p.scrollBy({ top: Math.max(120, p.clientHeight * 0.7), behavior: 'smooth' }));
 }
-{ // the product chooser on wide screens: "bring in your own model" sits to the right of the product shown, not in a row of its own; on phones it stays on top
-  const card = $('myModelCard'), stick = document.querySelector('#popProduct .pstick'), mq = window.matchMedia('(max-width: 860px)');
-  const put = () => { if (!mq.matches) { if (card.parentNode !== stick) stick.append(card); } else if (card.parentNode === stick) $('mineField').before(card); };
-  put(); mq.addEventListener('change', put);
+{ // the product chooser: "bring in your own model" sits to the right of the product shown, not in a row of its own
+  const card = $('myModelCard'), stick = document.querySelector('#popProduct .pstick');
+  stick.append(card); // on phones too: products on the left, your own model on the right
 }
 { // material: ‹ › step through the swatches, like the colour's
   const seg = () => $('matRows').querySelector('.seg.matsw'), btns = () => { const s = seg(); return s ? [...s.children].filter((b) => !b.hidden && !b.disabled) : []; };
@@ -10648,7 +10651,7 @@ if (PV) {
   };
   const sp = showPrev; showPrev = function (k, name, leaving) { sp(k, name); if (PRESETS[k] && !leaving) { want = k; if (box && !box.hidden) { label(); send(); } } }; // off the list: the preview keeps what was last pointed at, to step on from with the bar
   new MutationObserver(() => { if (popOpen === 'product') requestAnimationFrame(open); else if (box) box.hidden = true; }).observe($('pops'), { attributes: true, attributeFilter: ['hidden'] });
-  new MutationObserver(() => { if (popOpen === 'product') requestAnimationFrame(open); }).observe($('popProduct'), { attributes: true, attributeFilter: ['hidden'] });
+  new MutationObserver(() => { if (popOpen === 'product') requestAnimationFrame(open); else if (box) box.hidden = true; }).observe($('popProduct'), { attributes: true, attributeFilter: ['hidden'] });
 }
 { // a first visit: once the welcome is closed, one pointer to where the products are, shown once
   const KEY = 'hs-hint-list', btn = $('toProducts');

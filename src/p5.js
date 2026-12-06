@@ -359,8 +359,8 @@ function showToast(it) {
   $('toast').hidden = false;
   overlayInsets();
 }
-/* tips: × only tucks them away; the 팁 button brings them back (a dot on it when one is waiting) */
-let tipsOff = (() => { try { return localStorage.getItem('human-scale-tips-off') === '1'; } catch { return false; } })();
+/* tips: tucked away on a first visit (a dot on the ⓘ button says they are there); × only tucks them away; the 팁 button brings them back (a dot on it when one is waiting) */
+let tipsOff = (() => { try { return localStorage.getItem('human-scale-tips-off') !== '0'; } catch { return false; } })();
 function setTipsOff(v) { tipsOff = v; try { localStorage.setItem('human-scale-tips-off', v ? '1' : '0'); } catch {} updateToast(); }
 function updateToast() {
   const it = aiQueue.length ? aiQueue[0] : manualItem(); // AI ideas when asked for; otherwise the manual

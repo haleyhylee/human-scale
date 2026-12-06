@@ -666,7 +666,7 @@ $('btnAI').addEventListener('click', async () => {
   } finally {
     setAiBusy(false);
     $('btnAI').textContent = L('AI 제안', 'AI ideas');
-    updateToast();
+    if (aiQueue.length && tipsOff) setTipsOff(false); else updateToast(); // asked for: shown even with the tips tucked away
   }
 });
 (async () => {

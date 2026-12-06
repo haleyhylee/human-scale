@@ -461,10 +461,9 @@ for (const m of document.querySelectorAll('.more')) {
   p.addEventListener('scroll', m.upd, { passive: true }); new ResizeObserver(m.upd).observe(p);
   m.addEventListener('click', () => p.scrollBy({ top: Math.max(120, p.clientHeight * 0.7), behavior: 'smooth' }));
 }
-{ // the product chooser on wide screens: "bring in your own model" sits to the right of the product shown, not in a row of its own; on phones it stays on top
-  const card = $('myModelCard'), stick = document.querySelector('#popProduct .pstick'), mq = window.matchMedia('(max-width: 860px)');
-  const put = () => { if (!mq.matches) { if (card.parentNode !== stick) stick.append(card); } else if (card.parentNode === stick) $('mineField').before(card); };
-  put(); mq.addEventListener('change', put);
+{ // the product chooser: "bring in your own model" sits to the right of the product shown, not in a row of its own
+  const card = $('myModelCard'), stick = document.querySelector('#popProduct .pstick');
+  stick.append(card); // on phones too: products on the left, your own model on the right
 }
 { // material: ‹ › step through the swatches, like the colour's
   const seg = () => $('matRows').querySelector('.seg.matsw'), btns = () => { const s = seg(); return s ? [...s.children].filter((b) => !b.hidden && !b.disabled) : []; };
@@ -588,7 +587,7 @@ if (PV) {
   };
   const sp = showPrev; showPrev = function (k, name, leaving) { sp(k, name); if (PRESETS[k] && !leaving) { want = k; if (box && !box.hidden) { label(); send(); } } }; // off the list: the preview keeps what was last pointed at, to step on from with the bar
   new MutationObserver(() => { if (popOpen === 'product') requestAnimationFrame(open); else if (box) box.hidden = true; }).observe($('pops'), { attributes: true, attributeFilter: ['hidden'] });
-  new MutationObserver(() => { if (popOpen === 'product') requestAnimationFrame(open); }).observe($('popProduct'), { attributes: true, attributeFilter: ['hidden'] });
+  new MutationObserver(() => { if (popOpen === 'product') requestAnimationFrame(open); else if (box) box.hidden = true; }).observe($('popProduct'), { attributes: true, attributeFilter: ['hidden'] });
 }
 { // a first visit: once the welcome is closed, one pointer to where the products are, shown once
   const KEY = 'hs-hint-list', btn = $('toProducts');
