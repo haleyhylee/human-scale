@@ -970,6 +970,9 @@ svg.ic.xmark { width: 18px; height: 18px; }
 .mymodel .mmtxt { display: flex; flex-direction: column; justify-content: center; }
 .mymodel .mmtxt b { line-height: 1.25; }
 .mymodel .mmtxt span { line-height: 1.35; }
+.mymodel { grid-template-columns: auto auto; justify-content: start; column-gap: 18px; } /* the upload icon right after the words, not off at the far edge */
+.mymodel .mmopts:not(:has(> :not([hidden]):not(.quiet))) { display: none; } /* nothing in it yet: no empty row under the words, so the space above and below match */
+.credit { letter-spacing: -0.02em; }
 /* the guestbook: kinds as thin icons with words, well apart; a black send; the lead in two lines */
 .board .bkinds { gap: 8px 16px; }
 .board .bkinds button[aria-pressed="true"], .board .bkinds button[aria-pressed="true"]:hover { border-bottom-color: transparent; font-weight: 600; color: var(--ink); } /* the pick in bold, no underline */
