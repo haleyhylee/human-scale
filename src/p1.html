@@ -1046,6 +1046,8 @@ svg.ic.xmark { width: 18px; height: 18px; }
 .pstick > .mymodel .mmtxt b { font-size: 13px; }
 .pstick > .mymodel .mmtxt span { font-size: 10.5px; }
 .mymodel .mmtxt span { margin-top: 3px; } /* the file types a little clear of the title */
+.mymodel .mmtxt em { font-style: normal; }
+@media (max-width: 860px) { .mymodel .mmtxt .mmsep { display: none; } .mymodel .mmtxt .mmdrop { display: block; } } /* on a phone: the file types on one line, "drop it anywhere" under them */
 .pstick:not(:has(> .mymodel)) { grid-template-columns: minmax(0, 1fr); }
 #popProduct .popbd { container-type: inline-size; }
 @container (max-width: 520px) { /* a narrow chooser: your own model back on top, full width */
@@ -1395,7 +1397,7 @@ to solve everyday product scale guesswork.">일상적인 제품들의 스케일 
         <div class="popbd">
           <section id="tab-product">
             <div class="mymodel" id="myModelCard">
-              <div class="mmtxt"><b data-en="Bring in your own 3D model">내 3D 모델 가져오기</b><span data-en="GLB · GLTF · OBJ · STL, or drop it anywhere">GLB · GLTF · OBJ · STL · 아무 곳에나 끌어 놓아도 돼요</span></div>
+              <div class="mmtxt"><b data-en="Bring in your own 3D model">내 3D 모델 가져오기</b><span><em>GLB · GLTF · OBJ · STL</em><em class="mmsep" data-en=", "> · </em><em class="mmdrop" data-en="or drop it anywhere">아무 곳에나 끌어 놓아도 돼요</em></span></div>
               <label class="file upfile" title="파일 선택" data-en-title="Choose a file"><input type="file" id="fileIn" accept=".glb,.gltf,.obj,.stl"><svg class="ic" data-ic="upfile" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"></svg></label>
               <div class="mmopts">
                 <button type="button" class="btn" id="backToBox" hidden data-en="Back to mockup">박스 목업으로</button>
