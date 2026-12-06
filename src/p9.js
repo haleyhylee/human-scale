@@ -417,7 +417,7 @@ $('btnBoard').addEventListener('click', () => openPop('board'));
 { const t = $('brandTitle'); t.addEventListener('click', () => location.reload()); t.addEventListener('keydown', (e) => { if (e.key === 'Enter') location.reload(); }); }
 
 /* ---------- the guestbook ---------- */
-let boardKind = 'bug';
+let boardKind = 'love'; // the first in the row, picked to start with
 function buildBoard(force) {
   const box = $('board');
   if (BOARD.repoId && BOARD.categoryId) { // giscus: comments kept in the repository's Discussions
@@ -427,7 +427,7 @@ function buildBoard(force) {
     box.replaceChildren(s); return;
   }
   if (box.dataset.lang === LANG && !force) return; box.dataset.lang = LANG;
-  const KINDS = [['bug', '버그 제보', 'Bug', '<path d="M12 3.8L21.2 19.8H2.8z"/><path d="M12 9.8v4.8M12 17.2v.2"/>'], ['love', '잘 썼어요', 'Loved it', IC.thumb], ['idea', '아이디어', 'Idea', '<path d="M9.5 17.5h5M10.5 20.5h3"/><path d="M9 14.6A6 6 0 1 1 15 14.6V17.5H9z"/>']]; // thin line icons, like the rest
+  const KINDS = [['love', '잘 썼어요', 'Loved it', IC.thumb], ['bug', '버그 제보', 'Bug', '<path d="M12 3.8L21.2 19.8H2.8z"/><path d="M12 9.8v4.8M12 17.2v.2"/>'], ['idea', '아이디어', 'Idea', '<path d="M9.5 17.5h5M10.5 20.5h3"/><path d="M9 14.6A6 6 0 1 1 15 14.6V17.5H9z"/>']]; // thin line icons, like the rest
   box.innerHTML = `<form class="bform"><div class="bkinds" role="group"></div><input type="text" name="who" maxlength="40" autocomplete="nickname"><textarea name="msg" maxlength="3000" required></textarea><p class="bnote"></p><button type="submit" class="bsend"></button></form>`;
   const fm = box.querySelector('form'), kinds = fm.querySelector('.bkinds');
   kinds.replaceChildren(...KINDS.map(([k, ko, en, ic]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.innerHTML = `<svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span>${L(ko, en)}</span>`; b.setAttribute('aria-pressed', String(k === boardKind)); b.addEventListener('click', () => { boardKind = k; for (const c of kinds.children) c.setAttribute('aria-pressed', String(c.dataset.k === k)); }); return b; }));
