@@ -370,7 +370,10 @@ function personLines() {
   if (!WIRE.on) return f();
   const fv = matMesh.visible, gv = groundLine.visible, hv = human.visible; matMesh.visible = false; groundLine.visible = false;
   scene.updateMatrixWorld(); cam.updateMatrixWorld(); if (hv) personLines(); human.visible = false;
-  scene.overrideMaterial = WIRE.mat; renderer.render(scene, cam); scene.overrideMaterial = null; matMesh.visible = fv; groundLine.visible = gv; human.visible = hv;
+  const cv = ceiling.visible; ceiling.visible = false; // the ceiling as its outline only (drawn below), not its triangles
+  scene.overrideMaterial = WIRE.mat; renderer.render(scene, cam); scene.overrideMaterial = null; ceiling.visible = cv; matMesh.visible = fv;
+  if (cv) { if (!WIRE.cs) { WIRE.cs = new THREE.Scene(); WIRE.cl = new THREE.LineSegments(ceilLines.geometry, WIRE.cmat); WIRE.cl.matrixAutoUpdate = false; WIRE.cs.add(WIRE.cl); }
+    WIRE.cl.geometry = ceilLines.geometry; WIRE.cl.matrix.copy(ceilLines.matrixWorld); const ac = renderer.autoClear; renderer.autoClear = false; renderer.render(WIRE.cs, cam); renderer.autoClear = ac; } groundLine.visible = gv; human.visible = hv;
   if (hv) { const ac = renderer.autoClear; renderer.autoClear = false; renderer.render(WIRE.ps, cam); renderer.autoClear = ac; }
 }; }function syncLooks() { const k = WIRE.on ? 'wire' : PEN.on ? 'pen' : 'render'; for (const b of document.querySelectorAll('.look')) b.setAttribute('aria-pressed', String(b.dataset.look === k)); }
 for (const b of document.querySelectorAll('.look')) b.addEventListener('click', () => { WIRE.on = b.dataset.look === 'wire'; PEN.on = b.dataset.look === 'pen'; syncPenBtn(); });

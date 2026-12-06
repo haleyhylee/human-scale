@@ -87,9 +87,27 @@ const groundLine = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoin
 groundLine.visible = false; scene.add(groundLine);
 const distLine = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xe0571c, depthTest: false, transparent: true })); // on the floor: from the wall (or the sign) to where the person stands
 distLine.renderOrder = 4; distLine.visible = false; scene.add(distLine);
-const CEIL_UNDER = new THREE.MeshBasicMaterial({ color: 0xc9c9c5 }), CEIL_EDGE = new THREE.MeshBasicMaterial({ color: 0xb2b2ae }), CEIL_NONE = new THREE.MeshBasicMaterial({ visible: false }); // a light grey underside, its edges a shade darker; no top
-const ceiling = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), [CEIL_EDGE, CEIL_EDGE, CEIL_NONE, CEIL_UNDER, CEIL_EDGE, CEIL_EDGE]); // flat, unlit (the lights are above it); seen from below only: from above it is not drawn, so it never hides the scene
+const CEIL_UNDER = new THREE.MeshBasicMaterial({ color: 0xc9c9c5 }), CEIL_EDGE = new THREE.MeshBasicMaterial({ color: 0xb2b2ae, side: THREE.DoubleSide }); // a light grey underside, its edges a shade darker; no top
+const ceiling = new THREE.Mesh(new THREE.BufferGeometry(), [CEIL_EDGE, CEIL_UNDER]); // unlit (the lights are above it); seen from below only: from above only its edges and outline show, so it never hides the scene
+const ceilLines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x9c9c98 })); ceiling.add(ceilLines); // its outline (and the ridge): from above, the roof reads as a drawing
 ceiling.visible = false; ceiling.userData.ceiling = true; scene.add(ceiling);
+/* the ceiling as a board W (x) by D (z), T thick, its underside at 0 along both long edges; a pitch a (degrees) folds it up along the middle into a gable:
+   the ridge runs along x, the way the camera first looks, so the gable stands face on, the two halves sloping down to the eaves at z = ±D/2 */
+function ceilShape(W, D, T, a) {
+  const r = Math.tan((Math.min(Math.max(a, 0), 60) * Math.PI) / 180) * (D / 2), x0 = -D / 2, x1 = D / 2, z0 = -W / 2, z1 = W / 2; // worked out across (x here) and along (z here), then turned so: across is z, along is x
+  const pos = [], edge = [], under = [], P = (u, y, v) => [v, y, u];
+  const tri = (out, ...ps) => { for (const p of ps) out.push(...p); }, quad = (out, a1, b1, c1, d1) => { tri(out, a1, b1, c1); tri(out, a1, c1, d1); };
+  const A0 = P(x0, 0, z0), A1 = P(x0, 0, z1), R0 = P(0, r, z0), R1 = P(0, r, z1), B0 = P(x1, 0, z0), B1 = P(x1, 0, z1), up = (p) => [p[0], p[1] + T, p[2]];
+  tri(under, A1, R0, A0); tri(under, A1, R1, R0); tri(under, R1, B0, R0); tri(under, R1, B1, B0); // the two sloping undersides, facing down (the turn mirrors, so wound the other way)
+  quad(edge, A0, A1, up(A1), up(A0)); quad(edge, B0, B1, up(B1), up(B0)); // the eaves
+  for (const [a2, r2, b2] of [[A0, R0, B0], [A1, R1, B1]]) { quad(edge, a2, r2, up(r2), up(a2)); quad(edge, r2, b2, up(b2), up(r2)); } // the gable ends: a thin chevron each
+  pos.push(...edge, ...under);
+  const g = ceiling.geometry; g.dispose(); const ng = new THREE.BufferGeometry(); ng.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); ng.computeVertexNormals();
+  ng.addGroup(0, edge.length / 3, 0); ng.addGroup(edge.length / 3, under.length / 3, 1); ceiling.geometry = ng;
+  const ln = [A0, A1, B0, B1, A0, R0, R0, B0, A1, R1, R1, B1].flat(); if (r > 0.0005) ln.push(...R0, ...R1); // eaves, gable ends, and the ridge (flat: just the board's outline)
+  ceilLines.geometry.dispose(); ceilLines.geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(ln, 3));
+  return r;
+}
 
 const prodCol = () => (typeof S !== 'undefined' && S.color) || tok('--foam'); // the product's colour: chosen, or the site orange
 function applyTheme() {
