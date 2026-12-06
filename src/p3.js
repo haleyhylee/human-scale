@@ -1,7 +1,8 @@
 
 /* ---------- scene ---------- */
 const canvas = $('c'), stage = $('stage');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); renderer.setClearColor(0x000000, 0); // see-through where nothing is drawn: a saved picture keeps no background unless one is chosen
+var BG_CLEAR = true; // the view's background: none (the page shows behind it), or a colour chosen with the BG button
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -111,7 +112,7 @@ function ceilShape(W, D, T, a) {
 
 const prodCol = () => (typeof S !== 'undefined' && S.color) || tok('--foam'); // the product's colour: chosen, or the site orange
 function applyTheme() {
-  scene.background = new THREE.Color(tok('--viewport'));
+  scene.background = BG_CLEAR ? null : new THREE.Color(tok('--viewport'));
   for (const m of [mats.body, mats.joint, mats.band]) m.color.set(tok('--body'));
   mats.leather.color.set(prodCol()).multiplyScalar(0.78);
   mats.foam.color.set(prodCol()); mats.glaze.color.set(prodCol()); mats.foamDS.color.set(prodCol()); mats.shadeMetal.color.set(prodCol());

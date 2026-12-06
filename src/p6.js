@@ -87,7 +87,7 @@ function showPrev(k, name) {
 for (const [id, d] of [['pprevPrev', -1], ['pprevNext', 1]]) $(id).addEventListener('click', () => { stepProduct(d); showPrev(S.pkey); }); // picked straight from the preview, staying on this list
 const chipKey = (b) => (b.dataset.family ? FAMILIES[b.dataset.family].sizes[0][0] : b.dataset.preset);
 $('presetChips').addEventListener('pointerover', (e) => { const b = e.target.closest('.chip'); if (b && e.pointerType === 'mouse') showPrev(chipKey(b), b.textContent); });
-$('presetChips').addEventListener('pointerleave', () => { if (S.source === 'box' && PRESETS[S.pkey]) showPrev(S.pkey); });
+$('presetChips').addEventListener('pointerleave', () => { if (S.source === 'box' && PRESETS[S.pkey]) showPrev(S.pkey, undefined, true); });
 $('presetQ').addEventListener('input', presetSearch);
 $('presetQBtn').addEventListener('click', () => { presetSearch(); $('presetQ').focus(); });
 $('presetQ').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); const b = $('presetChips').querySelector('.pgroup:not(.nohit) .chips > .chip:not(.nohit)'); if (b && $('presetQ').value.trim()) b.click(); } }); // Enter: the first match
@@ -231,7 +231,8 @@ stage.addEventListener('pointerdown', (e) => {
   const cv = renderer.domElement, r = cv.getBoundingClientRect(), px = Math.round((e.clientX - r.left) * (cv.width / r.width)), py = Math.round((r.bottom - e.clientY) * (cv.height / r.height)), gl = renderer.getContext(), out = new Uint8Array(4);
   drawScene(); gl.readPixels(px, py, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, out);
   picking = false; $('colDrop').setAttribute('aria-pressed', 'false'); $('colPickHint').hidden = true;
-  setColor('#' + hex2(out[0]) + hex2(out[1]) + hex2(out[2]));
+  const over = (v) => Math.min(255, Math.round(v + 255 * (1 - out[3] / 255))); // a see-through background: as it looks, over the white behind it
+  setColor('#' + hex2(over(out[0])) + hex2(over(out[1])) + hex2(over(out[2])));
 }, true);
 for (const b of $('laySeg').children) b.addEventListener('click', () => { S.lay = b.dataset.v; refresh({ rebuild: true, refit: true }); }); // a sheet, book, frame or screen: stood up or laid down
 for (const b of $('imgFitSeg').children) b.addEventListener('click', () => { S.imgFit = b.dataset.v; refresh({ rebuild: true }); }); // the image filling the face, or all of it shown

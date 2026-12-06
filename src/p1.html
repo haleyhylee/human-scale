@@ -546,6 +546,7 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 .camr { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; }
 .bgbtn { display: inline-flex; flex-direction: column; align-items: center; gap: 5px; width: 28px; border: 0; background: none; padding: 0; font: 400 9px var(--font-body); color: var(--ink); cursor: pointer; } /* the view's background: a dot of the colour, each press the next one */
 .bgbtn i { width: 18px; height: 18px; border-radius: 2px; border: 1px solid color-mix(in srgb, var(--ink) 35%, transparent); background: var(--viewport); }
+.bgbtn i.clear { background: repeating-conic-gradient(#d6d6d6 0 25%, #ffffff 0 50%) 0 0 / 8px 8px; } /* no background: the usual see-through checks */
 .bgbtn:hover i { border-color: var(--ink); }
 .camblk .lens { height: 16px; border: 0; background: none; overflow: visible; gap: 6px; align-items: center; }
 .camblk .lens > .ll { padding: 0; color: var(--ink); }
@@ -1095,10 +1096,15 @@ svg.ic.xmark { width: 18px; height: 18px; }
 /* the checks dot: only once there is a verdict to show (while loading it would be a stray orange dot) */
 .vdot:not([data-lv]) { display: none; }
 /* the product list's preview: a box to the list's left, the person using the product pointed at */
-.pvbox { position: fixed; z-index: 60; border: 1px solid var(--line); background: var(--viewport); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12); overflow: hidden; pointer-events: none; }
+.pvbox { position: fixed; z-index: 60; display: flex; flex-direction: column; border: 1px solid var(--ink); border-radius: 0; background: var(--viewport); overflow: hidden; }
 .pvbox[hidden] { display: none; }
-.pvbox iframe { display: block; width: 100%; height: 100%; border: 0; }
-.pvbox .pvcap { position: absolute; left: 10px; bottom: 8px; font: 500 10.5px var(--font-body); color: var(--ink-2); }
+.pvbox iframe { display: block; flex: 1 1 auto; min-height: 0; width: 100%; border: 0; pointer-events: none; }
+.pvbar { flex: none; display: flex; align-items: center; height: 36px; border-top: 1px solid var(--ink); background: var(--panel, #fff); }
+.pvbar button { flex: none; width: 32px; height: 100%; display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
+.pvbar button:hover { background: var(--raise, rgba(0, 0, 0, 0.05)); }
+.pvbar button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.pvbar .pvname { flex: 1 1 auto; min-width: 0; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 11.5px var(--font-body); color: var(--ink); }
+.pvbar .pvname small { display: block; font-size: 9.5px; font-weight: 400; color: var(--ink-2); }
 /* the page as that preview: the view alone, nothing to press */
 html.pv body > *:not(.app):not(script) { display: none !important; }
 html.pv .app > *:not(.stage) { display: none !important; }

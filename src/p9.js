@@ -484,11 +484,15 @@ for (const m of document.querySelectorAll('.more')) {
   new ResizeObserver(fit).observe(seg);
   new MutationObserver(fit).observe(seg, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden'] });
 }
-{ // the view's background: white, then a few soft tones; each press the next one, kept for the next visit
-  const BGS = ['', '#f2f1ed', '#e6e8eb', '#efe7da', '#d2d4d6'], root = document.documentElement;
+{ // the view's background: none at first (a saved PNG comes out see-through), then white and a few soft tones; each press the next one, kept for the next visit
+  const BGS = ['', '#ffffff', '#f2f1ed', '#e6e8eb', '#efe7da', '#d2d4d6'], root = document.documentElement;
   let i = Math.max(0, BGS.indexOf(localStorage.getItem('hs-bg') || ''));
-  const set = () => { if (BGS[i]) root.style.setProperty('--viewport', BGS[i]); else root.style.removeProperty('--viewport'); applyTheme(); refresh({}); };
-  if (i) set();
+  const set = () => {
+    BG_CLEAR = !BGS[i]; if (BGS[i]) root.style.setProperty('--viewport', BGS[i]); else root.style.removeProperty('--viewport');
+    $('bgDot').classList.toggle('clear', BG_CLEAR); const t = BG_CLEAR ? L('배경: 투명', 'Background: none') : L(`배경: ${BGS[i]}`, `Background: ${BGS[i]}`); $('bgBtn').title = t;
+    applyTheme(); refresh({});
+  };
+  set();
   $('bgBtn').addEventListener('click', () => { i = (i + 1) % BGS.length; try { localStorage.setItem('hs-bg', BGS[i]); } catch {} set(); });
 }
 const PV = new URLSearchParams(location.search).has('pv'); // this page inside the product list's preview: the view alone
@@ -513,17 +517,35 @@ if (PV) {
   const open = () => {
     if (!fine()) return;
     if (!box) {
-      box = document.createElement('div'); box.className = 'pvbox'; box.hidden = true; box.setAttribute('aria-hidden', 'true');
-      box.innerHTML = `<span class="pvcap">${L('지금 사람으로 미리 보기', 'Preview with this person')}</span>`;
-      fr = document.createElement('iframe'); fr.tabIndex = -1; fr.title = 'preview'; fr.src = `${location.pathname}?pv=1`;
+      box = document.createElement('div'); box.className = 'pvbox'; box.hidden = true;
+      const ic = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+      box.innerHTML = `<div class="pvbar"><button type="button" data-step="-2">${ic('M7 6v12M17 6l-6 6 6 6')}</button><button type="button" data-step="-1">${ic('M15 6l-6 6 6 6')}</button><span class="pvname"></span><button type="button" data-step="1">${ic('M9 6l6 6-6 6')}</button><button type="button" data-step="2">${ic('M17 6v12M7 6l6 6-6 6')}</button></div>`;
+      box.querySelector('.pvbar').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) step(+b.dataset.step); });
+      fr = document.createElement('iframe'); fr.tabIndex = -1; fr.title = 'preview'; fr.setAttribute('aria-hidden', 'true'); fr.src = `${location.pathname}?pv=1`;
       fr.addEventListener('load', () => { const t = setInterval(() => { if (fr.contentWindow && fr.contentWindow.__pv) { clearInterval(t); ready = true; send(); } }, 100); });
       box.prepend(fr); document.body.append(box); addEventListener('resize', place);
     }
-    box.querySelector('.pvcap').textContent = L('지금 사람으로 미리 보기', 'Preview with this person');
     if (!want && S.source === 'box' && PRESETS[S.pkey]) want = S.pkey;
-    place(); send();
+    place(); label(); send();
   };
-  const sp = showPrev; showPrev = function (k, name) { sp(k, name); if (PRESETS[k]) { want = k; if (box && !box.hidden) send(); } };
+  // the list in its order, a family as its first size (as its chip shows it), each with its category: < > one product, |< >| one category
+  const LIST = PRESET_GROUPS.flatMap(([, keys], g) => keys.map((k) => (k.startsWith('fam:') ? { k: FAMILIES[k.slice(4)].sizes[0][0], fam: k.slice(4), g } : { k, g })));
+  const at = () => { const f = want && familyOf(want); return LIST.findIndex((o) => (f ? o.fam === f : o.k === want)); };
+  const label = () => {
+    if (!box) return; const o = LIST[at()], el = box.querySelector('.pvname');
+    if (!o) { el.textContent = ''; return; }
+    const F = o.fam && FAMILIES[o.fam], gn = PRESET_GROUPS[o.g][0];
+    el.innerHTML = ''; el.append(F ? L(F.ko, F.en) : presetName(o.k)); const s = document.createElement('small'); s.textContent = L(gn[0], gn[1]); el.append(s);
+    const t = [[-2, L('이전 카테고리', 'Previous category')], [-1, L('이전 제품', 'Previous product')], [1, L('다음 제품', 'Next product')], [2, L('다음 카테고리', 'Next category')]];
+    for (const [d, s2] of t) { const b = box.querySelector(`[data-step="${d}"]`); b.title = s2; b.setAttribute('aria-label', s2); }
+  };
+  const step = (d) => {
+    const n = LIST.length; let i = at(); if (i < 0) i = 0;
+    if (Math.abs(d) === 1) i = (i + d + n) % n;
+    else { const G = PRESET_GROUPS.length, g = (LIST[i].g + (d > 0 ? 1 : -1) + G) % G; i = LIST.findIndex((o) => o.g === g); } // the first product of the category before or after
+    want = LIST[i].k; label(); send();
+  };
+  const sp = showPrev; showPrev = function (k, name, leaving) { sp(k, name); if (PRESETS[k] && !leaving) { want = k; if (box && !box.hidden) { label(); send(); } } }; // off the list: the preview keeps what was last pointed at, to step on from with the bar
   new MutationObserver(() => { if (popOpen === 'product') requestAnimationFrame(open); else if (box) box.hidden = true; }).observe($('pops'), { attributes: true, attributeFilter: ['hidden'] });
   new MutationObserver(() => { if (popOpen === 'product') requestAnimationFrame(open); }).observe($('popProduct'), { attributes: true, attributeFilter: ['hidden'] });
 }
