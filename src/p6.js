@@ -183,6 +183,24 @@ $('colReset').addEventListener('click', () => setColor(null));
 const hexIn = (v) => { v = v.trim(); if (!v.startsWith('#')) v = '#' + v; if (/^#[0-9a-f]{3}$/i.test(v)) v = '#' + v.slice(1).split('').map((c) => c + c).join(''); setColor(v); };
 $('colHex').addEventListener('change', (e) => hexIn(e.target.value));
 $('colHex2').addEventListener('change', (e) => hexIn(e.target.value));
+for (const id of ['colHex', 'colHex2']) { // hold the hex code to copy it
+  const el = $(id); let t = 0, x0 = 0, y0 = 0, held = false, retry = false;
+  const stop = () => clearTimeout(t);
+  el.addEventListener('pointerdown', (e) => { held = retry = false; x0 = e.clientX; y0 = e.clientY; stop(); t = setTimeout(() => { held = true; copyHex(el).then((ok) => { retry = !ok; }); }, 500); });
+  el.addEventListener('pointermove', (e) => { if (Math.hypot(e.clientX - x0, e.clientY - y0) > 8) stop(); });
+  el.addEventListener('pointerup', () => { stop(); if (retry) { retry = false; copyHex(el); } }); // a browser that only copies inside the gesture itself: copy on letting go
+  for (const ev of ['pointercancel', 'pointerleave']) el.addEventListener(ev, stop);
+  el.addEventListener('contextmenu', (e) => { if (held) e.preventDefault(); });
+}
+async function copyHex(el) {
+  const v = el.value.trim().toUpperCase();
+  let ok = false;
+  try { await navigator.clipboard.writeText(v); ok = true; } catch { const s = [el.selectionStart, el.selectionEnd]; el.select(); try { ok = document.execCommand('copy'); } catch {} el.setSelectionRange(...s); }
+  if (!ok) return false;
+  const tip = document.createElement('div'), r = el.getBoundingClientRect(); tip.className = 'copytip'; tip.textContent = L(`${v} 복사했어요`, `${v} copied`);
+  tip.style.left = `${r.left + r.width / 2}px`; tip.style.top = `${r.top - 6}px`; document.body.append(tip); setTimeout(() => tip.remove(), 1400);
+  return true;
+}
 const hex2 = (n) => clamp(Math.round(+n || 0), 0, 255).toString(16).padStart(2, '0');
 for (const id of ['colR', 'colG', 'colB']) $(id).addEventListener('input', () => setColor('#' + ['colR', 'colG', 'colB'].map((i) => hex2($(i).value)).join(''))); // RGB under CMYK
 for (const id of ['colC', 'colM', 'colY', 'colK']) $(id).addEventListener('input', () => { const [c, m, y, k] = ['colC', 'colM', 'colY', 'colK'].map((i) => clamp(+$(i).value || 0, 0, 100) / 100); setColor('#' + hex2(255 * (1 - c) * (1 - k)) + hex2(255 * (1 - m) * (1 - k)) + hex2(255 * (1 - y) * (1 - k))); });

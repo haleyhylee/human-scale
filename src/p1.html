@@ -1080,6 +1080,9 @@ svg.ic.xmark { width: 18px; height: 18px; }
 .pane .unitline #unitDel { margin-left: auto; }
 /* the checks dot: only once there is a verdict to show (while loading it would be a stray orange dot) */
 .vdot:not([data-lv]) { display: none; }
+.copytip { position: fixed; z-index: 9999; transform: translate(-50%, -100%); padding: 5px 9px; background: var(--ink); color: var(--bg, #fff); font: 500 12px var(--font-body); white-space: nowrap; pointer-events: none; animation: copytip 1.4s ease forwards; } /* held hex code: copied */
+#colHex, #colHex2 { -webkit-touch-callout: none; } /* holding copies, so no phone callout over it */
+@keyframes copytip { 0% { opacity: 0; } 12%, 75% { opacity: 1; } 100% { opacity: 0; } }
 /* ceiling heights as a table of light boxes, like the places */
 .pane #ceilStd { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 8px 0 14px; } /* the same air under it as under the places, before the sliders */
 .pane #placeSeg button, .pane #placeSeg button + button { padding-inline: 4px; white-space: normal; word-break: keep-all; line-height: 1.2; text-overflow: clip; } /* "Counter 85" whole, never cut to "Counter ..." */
