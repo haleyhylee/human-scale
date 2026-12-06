@@ -968,6 +968,22 @@ svg.ic.xmark { width: 18px; height: 18px; }
 .camblk .camr { margin-top: -2px; } /* the 35 mm a touch lower, its gap above matching the right edge by eye */
 .pstep .reset { display: inline-flex; align-items: center; justify-content: center; border: 0; background: none; }
 .pstep .reset svg.ic { width: 18px; height: 18px; }
+/* the own-model row: a plain orange line, the words and the icon on one centre line */
+.mymodel { border: 1px solid var(--accent); background: #fff; align-items: center; padding: 12px 14px; }
+.mymodel .mmtxt { display: flex; flex-direction: column; justify-content: center; }
+.mymodel .mmtxt b { line-height: 1.25; }
+.mymodel .mmtxt span { line-height: 1.35; }
+/* the guestbook: kinds as thin icons with words, well apart; a black send; the lead in two lines */
+.board .bkinds { gap: 8px 26px; }
+.board .bkinds button, .board .bkinds button + button { display: inline-flex; align-items: center; gap: 6px; }
+.board .bkinds button svg.ic { width: 15px; height: 15px; }
+.board .bsend { background: var(--ink); border-radius: 0; }
+.board .bsend:hover { background: #000; }
+.bhint > span { display: block; text-indent: 0; }
+/* the welcome button: plain black, no ring round it */
+.wcard .wgo, .wcard .wgo:focus, .wcard .wgo:focus-visible { outline: none; box-shadow: none !important; border: 0; }
+/* colours: a little air between the picked colour and its code */
+.pane .colrow input { margin-left: 10px; }
 /* ---- narrower screens: the columns stack under the 3D view and the page scrolls ---- */
 @media (max-width: 1100px) { :root { --colw: 260px; } .camblk { grid-template-columns: 136px 1fr; padding-left: 18px; } .who .whofig { left: 120px; } .who .chev.l { left: 98px; } .who .chev.r { left: 196px; } .bc { padding: 0 72px; } }
 @media (max-width: 860px) {
@@ -1031,7 +1047,12 @@ svg.ic.xmark { width: 18px; height: 18px; }
   .pgrid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
   .hs2 .toast { font-size: 12px; }
   .hs2 .tipdock { bottom: 10px; }
-  /* the tip: a slim strip, so the 3D view stays in sight */
+  /* the pop-ups fit the visible screen, browser bars and all, so the end of a list can be reached */
+  .pops { height: 100dvh; }
+  .pop { max-height: calc(100dvh - 20px); } .pop .popbd { overscroll-behavior: contain; }
+  /* the top bar: the same edge and step on both sides, so the title sits in the middle */
+  .hs2 > .tl { padding: 0 0 0 6px; gap: 0; } .hs2 > .tr { padding: 0 6px 0 0; gap: 0; }
+  .hs2 > .tl .ibtn, .hs2 > .tr .ibtn, .hs2 > .tr .checksbtn { width: 40px; height: 40px; }  /* the tip: a slim strip, so the 3D view stays in sight */
   .hs2 .tipdock { bottom: 6px; padding-inline: 6px; }
   .hs2 .toast { width: 100%; gap: 6px; padding: 5px 6px 5px 9px; background: rgba(255, 255, 255, 0.88); }
   .hs2 .toast .kicker { font-size: 9.5px; margin-bottom: 1px; }
@@ -1353,7 +1374,7 @@ to solve everyday product scale guesswork.">일상적인 제품들의 스케일 
       <div class="pop" id="popBoard" role="dialog" aria-modal="true" aria-labelledby="popBoardT" hidden>
         <div class="pophd"><h3 id="popBoardT" data-en="Guestbook">방명록</h3><button type="button" class="pclose" aria-label="닫기" data-en-aria="Close">×</button></div>
         <div class="popbd">
-          <p class="hint" data-en="Found a bug, have an idea, or found it useful? Leave a note — every one is read.">버그 제보, 이런 기능이 있으면 좋겠다는 아이디어, 잘 썼다는 한마디까지 편하게 남겨 주세요. 모두 읽어요.</p>
+          <p class="hint bhint"><span data-en="Found a bug, have an idea, or found it useful?">버그 제보, 이런 기능이 있으면 좋겠다는 아이디어, 잘 썼다는 한마디까지</span> <span class="bl" data-en="Leave a note — every one is read.">편하게 남겨 주세요. 모두 읽어요.</span></p>
           <div class="board" id="board"></div>
         </div>
         <div class="popft"><a class="credit" href="https://instagram.com/hyeym" target="_blank" rel="noopener" aria-label="made by hyeym · Instagram"><span>made by</span> <b>hyeym</b><svg class="ic" data-ic="insta" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"></svg></a></div>

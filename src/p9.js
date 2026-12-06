@@ -356,16 +356,16 @@ function buildBoard(force) {
     box.replaceChildren(s); return;
   }
   if (box.dataset.lang === LANG && !force) return; box.dataset.lang = LANG;
-  const KINDS = [['bug', '🐞 버그 제보', '🐞 Bug'], ['love', '👍 잘 썼어요', '👍 Loved it'], ['idea', '💡 아이디어', '💡 Idea']];
+  const KINDS = [['bug', '버그 제보', 'Bug', '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.3v.2"/>'], ['love', '잘 썼어요', 'Loved it', IC.thumb], ['idea', '아이디어', 'Idea', '<path d="M9.5 17.5h5M10.5 20.5h3"/><path d="M9 14.6A6 6 0 1 1 15 14.6V17.5H9z"/>']]; // thin line icons, like the rest
   box.innerHTML = `<form class="bform"><div class="bkinds" role="group"></div><input type="text" name="who" maxlength="40" autocomplete="nickname"><textarea name="msg" maxlength="3000" required></textarea><p class="bnote"></p><button type="submit" class="bsend"></button></form>`;
   const fm = box.querySelector('form'), kinds = fm.querySelector('.bkinds');
-  kinds.replaceChildren(...KINDS.map(([k, ko, en]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.textContent = L(ko, en); b.setAttribute('aria-pressed', String(k === boardKind)); b.addEventListener('click', () => { boardKind = k; for (const c of kinds.children) c.setAttribute('aria-pressed', String(c.dataset.k === k)); }); return b; }));
+  kinds.replaceChildren(...KINDS.map(([k, ko, en, ic]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.innerHTML = `<svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span>${L(ko, en)}</span>`; b.setAttribute('aria-pressed', String(k === boardKind)); b.addEventListener('click', () => { boardKind = k; for (const c of kinds.children) c.setAttribute('aria-pressed', String(c.dataset.k === k)); }); return b; }));
   fm.who.placeholder = L('이름 (선택)', 'Name (optional)'); fm.msg.placeholder = L('어떤 점이 좋았는지, 어디서 문제가 생겼는지 적어 주세요. 버그라면 어떤 제품·사람·시점이었는지 함께 적어 주시면 빨리 고칠 수 있어요.', 'Tell us what worked or what went wrong. For a bug, say which product, person and view it was.');
   fm.querySelector('.bnote').textContent = L('보내기를 누르면 GitHub에 글이 열려요 (GitHub 계정이 필요해요). 지금 보고 있던 제품·사람 정보가 함께 담겨요.', 'Send opens your note on GitHub (a GitHub account is needed), with the product and person you were looking at.');
   fm.querySelector('.bsend').textContent = L('보내기', 'Send');
   fm.addEventListener('submit', (e) => {
     e.preventDefault(); const msg = fm.msg.value.trim(); if (!msg) return;
-    const P = dims(), K = KINDS.find((x) => x[0] === boardKind), title = `[${K[2].slice(3)}] ${msg.split('\n')[0].slice(0, 60)}`;
+    const P = dims(), K = KINDS.find((x) => x[0] === boardKind), title = `[${K[2]}] ${msg.split('\n')[0].slice(0, 60)}`;
     const ctx = `${prodName()} ${mmi(P.W)}×${mmi(P.D)}×${mmi(P.H)}mm · ${pLabel(PERSONAS[S.persona])} ${S.height}cm · ${S.view} · ${navigator.userAgent}`;
     const body = `${msg}\n\n— ${fm.who.value.trim() || 'anonymous'}\n\n<sub>${ctx}</sub>`;
     window.open(`https://github.com/${BOARD.repo}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`, '_blank', 'noopener');
