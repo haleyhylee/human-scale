@@ -189,7 +189,9 @@ function drawSV() { const cv = $('colSV').querySelector('canvas'), x = cv.getCon
 function syncColPop(hex) { if (hsv2hex(HSV.h, HSV.s, HSV.v) !== hex) { const o = hex2hsv(hex); HSV.s = o.s; HSV.v = o.v; if (o.s > 0 && o.v > 0) HSV.h = o.h; } if (document.activeElement !== $('colHue')) $('colHue').value = Math.round(HSV.h); drawSV(); } // a grey keeps the hue it had
 const openColPop = (on) => { $('colPop').hidden = !on; $('colNow').setAttribute('aria-expanded', String(on)); if (on) syncColPop('#' + new THREE.Color(prodCol()).getHexString()); };
 $('colNow').addEventListener('click', () => openColPop($('colPop').hidden));
-document.addEventListener('pointerdown', (e) => { if (!$('colPop').hidden && !e.target.closest('#colPop, #colNow')) openColPop(false); });
+$('colWheel').addEventListener('click', () => openColPop($('colPop').hidden)); // the rainbow after the eyedropper opens the same picker
+$('colPopX').addEventListener('click', () => openColPop(false));
+document.addEventListener('pointerdown', (e) => { if (!$('colPop').hidden && !e.target.closest('#colPop, #colNow, #colWheel')) openColPop(false); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('colPop').hidden) openColPop(false); });
 { let drag = false; const at = (e) => { const r = $('colSV').getBoundingClientRect(); HSV.s = clamp((e.clientX - r.left) / r.width, 0, 1); HSV.v = clamp(1 - (e.clientY - r.top) / r.height, 0, 1); drawSV(); setColor(hsv2hex(HSV.h, HSV.s, HSV.v)); };
   $('colSV').addEventListener('pointerdown', (e) => { drag = true; $('colSV').setPointerCapture(e.pointerId); at(e); }); $('colSV').addEventListener('pointermove', (e) => { if (drag) at(e); }); $('colSV').addEventListener('pointerup', () => { drag = false; }); }

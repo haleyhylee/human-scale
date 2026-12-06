@@ -97,9 +97,10 @@ function renderChecks() {
 }
 
 function renderDims() {
-  const A = S.A, Lm = S.E.land, pre = S.A.seated ? L('앉은 ', 'Seated ') : '';
-  const rows = [[`${pre}${L('눈높이', pre ? 'eye height' : 'Eye height')}`, `${cmi(Lm.eyeY)}cm`], [`${pre}${L('어깨높이', pre ? 'shoulder' : 'Shoulder')}`, `${cmi(Lm.shY)}cm`], [`${pre}${L('팔꿈치높이', pre ? 'elbow' : 'Elbow')}`, `${cmi(Lm.elY)}cm`],
-    [L('팔 길이', 'Arm length'), `${cmi(A.armLen)}cm`], [L('손 길이', 'Hand length'), `${cm1(A.hand)}cm`], [L('한 뼘', 'Hand span'), `${cm1(A.span)}cm`]];
+  const A = S.A, Lm = S.E.land, pre = S.A.seated ? L('앉은 ', 'Seated\n') : '';
+  // two to a row, each pair on the same number of lines: in English the two-word names break after the first word (the eye height beside the arm length, the elbow beside the shoulder)
+  const rows = [[`${pre}${L('눈높이', pre ? 'eye height' : 'Eye\nheight')}`, `${cmi(Lm.eyeY)}cm`], [L('팔 길이', 'Arm\nlength'), `${cmi(A.armLen)}cm`], [`${pre}${L('팔꿈치높이', pre ? 'elbow' : 'Elbow')}`, `${cmi(Lm.elY)}cm`],
+    [`${pre}${L('어깨높이', pre ? 'shoulder' : 'Shoulder')}`, `${cmi(Lm.shY)}cm`], [L('손 길이', 'Hand\nlength'), `${cm1(A.hand)}cm`], [L('한 뼘', 'Hand\nspan'), `${cm1(A.span)}cm`]];
   $('dims').replaceChildren(...rows.map(([k, v]) => {
     const d = document.createElement('div');
     const dt = document.createElement('dt'); dt.textContent = k;

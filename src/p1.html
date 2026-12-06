@@ -1006,6 +1006,34 @@ svg.ic.xmark { width: 18px; height: 18px; }
 .board .bkinds button[aria-pressed="true"], .board .bkinds button[aria-pressed="true"]:hover { font-weight: 700; }
 /* one light grey for every hint, "Default" included, whether it can be pressed or not */
 .pane .reset:disabled { color: var(--mute); }
+/* posture: Stand and Sit, the same gap between them, against the right edge */
+.pane #postureSeg { justify-content: flex-end; }
+/* body data: light boxes like the other picks, the picked one in a dark line */
+.pane #stdSeg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.pane #stdSeg button, .pane #stdSeg button + button { height: 30px; min-height: 30px; padding: 0 6px; border: 1px solid var(--line); border-radius: 0; background: #fff; font: 400 12px/1 var(--font-body); color: var(--ink-2); text-align: center; justify-content: center; }
+.pane #stdSeg button:hover { border-color: var(--mute); color: var(--ink); }
+.pane #stdSeg button[aria-pressed="true"], .pane #stdSeg button[aria-pressed="true"]:hover { border-color: var(--ink); background: #fff; color: var(--ink); font-weight: 600; }
+/* body dimensions: a name in two words breaks after the first, so the two in a row match */
+.pane #dims dt { white-space: pre; }
+/* colour: the swatches the same distance under their title as the materials; then the code's line, a gap, the eyedropper and the rainbow */
+.pane #colSw { margin-top: 6px; }
+.pane .colrow input { grid-column: 2 / 9; width: calc(100% - 10px); }
+.pane .colrow #colDrop { grid-column: 9; justify-self: center; }
+.pane .colrow .colwheel { grid-column: 10; justify-self: center; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; border: 0; background: none; cursor: pointer; }
+#app .colwheel i, .colwheel i { display: block; width: 17px; height: 17px; border-radius: 50% !important; background: conic-gradient(#f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); -webkit-mask: radial-gradient(circle, transparent 3.5px, #000 4px); mask: radial-gradient(circle, transparent 3.5px, #000 4px); }
+.colwheel:hover i { transform: scale(1.08); }
+/* the detailed picker: a title and a close mark on top; the rainbow bar to turn the hue */
+.colpop .cphead { display: flex; align-items: center; justify-content: space-between; margin: -4px -6px -2px 0; }
+.colpop .cphead b { font: 600 12px var(--font-body); color: var(--ink); }
+.colpop .cpx { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; font-size: 18px; line-height: 1; }
+.hs2 .colpop input[type="range"] { height: 12px; background: linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }
+.hs2 .colpop input[type="range"]::-webkit-slider-runnable-track { height: 12px; background: none; }
+.hs2 .colpop input[type="range"]::-moz-range-track { height: 12px; background: none; }
+#app .colpop input[type="range"]::-webkit-slider-thumb, .hs2 .colpop input[type="range"]::-webkit-slider-thumb { margin-top: -2px; width: 16px; height: 16px; border-radius: 50% !important; background: #fff; border: 1px solid rgba(0, 0, 0, 0.45); }
+#app .colpop input[type="range"]::-moz-range-thumb, .hs2 .colpop input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50% !important; background: #fff; border: 1px solid rgba(0, 0, 0, 0.45); }
+#app .colpop .cdot, .colpop .cdot { border-radius: 50% !important; }
+/* the search box: its line as close under the words as the Checks underline */
+.tsearch input { height: 17px; padding: 0; }
 /* ---- narrower screens: the columns stack under the 3D view and the page scrolls ---- */
 @media (max-width: 1100px) { :root { --colw: 260px; } .camblk { grid-template-columns: 136px 1fr; padding-left: 18px; } .who .whofig { left: 120px; } .who .chev.l { left: 98px; } .who .chev.r { left: 196px; } .bc { padding: 0 72px; } }
 @media (max-width: 860px) {
@@ -1541,8 +1569,10 @@ to solve everyday product scale guesswork.">일상적인 제품들의 스케일 
               <button type="button" class="colnow" id="colNow" aria-haspopup="dialog" aria-expanded="false" aria-label="색 자세히 고르기" data-en-aria="Pick a colour in detail" title="색 자세히 고르기" data-en-title="Pick a colour in detail"></button>
               <input type="text" id="colHex" maxlength="7" spellcheck="false" aria-label="색상 코드" data-en-aria="Colour code">
               <button type="button" class="btn ico" id="colDrop" aria-label="스포이드: 화면에서 색 찍기" title="스포이드: 화면에서 색 찍기" data-en-aria="Eyedropper: pick a colour on screen" data-en-title="Eyedropper: pick a colour on screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 5.6l-2.3-2.3a1 1 0 0 0-1.4 0l-3.1 3.1-1.9-1.9-1.4 1.4 1.4 1.4L3 16.3V21h4.7l9-9 1.4 1.4 1.4-1.4-1.9-1.9 3.1-3.1a1 1 0 0 0 0-1.4zM6.9 19H5v-1.9l8.1-8.1 1.9 1.9z" fill="currentColor" stroke="none"/></svg></button>
+              <button type="button" class="colwheel" id="colWheel" aria-haspopup="dialog" aria-label="색 자세히 고르기" data-en-aria="Pick a colour in detail" title="색 자세히 고르기" data-en-title="Pick a colour in detail"><i></i></button>
             </div>
             <div class="colpop" id="colPop" role="dialog" aria-label="색 고르기" data-en-aria="Pick a colour" hidden>
+              <div class="cphead"><b data-en="Pick a colour">색 고르기</b><button type="button" class="cpx" id="colPopX" aria-label="닫기" data-en-aria="Close" title="닫기" data-en-title="Close">×</button></div>
               <div class="sv" id="colSV"><canvas width="240" height="140"></canvas><i></i></div>
               <div class="hrow"><button type="button" class="btn ico" id="colDrop2" aria-label="스포이드" data-en-aria="Eyedropper"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 5.6l-2.3-2.3a1 1 0 0 0-1.4 0l-3.1 3.1-1.9-1.9-1.4 1.4 1.4 1.4L3 16.3V21h4.7l9-9 1.4 1.4 1.4-1.4-1.9-1.9 3.1-3.1a1 1 0 0 0 0-1.4zM6.9 19H5v-1.9l8.1-8.1 1.9 1.9z" fill="currentColor" stroke="none"/></svg></button><span class="cdot" id="colDot"></span><input type="range" id="colHue" min="0" max="360" step="1" aria-label="색상(Hue)" data-en-aria="Hue"></div>
               <div class="cg"><label><b>HEX</b><input type="text" id="colHex2" maxlength="7" spellcheck="false"></label></div>
