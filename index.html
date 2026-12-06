@@ -936,7 +936,7 @@ svg.ic.xmark { width: 18px; height: 18px; }
 .pane #placeField > .surfrow { margin-top: 10px; }
 .pane #placeField { row-gap: 10px; } .pane #placeField > #plinthRows, .pane #placeField > #vanityRows { margin-top: -10px; } /* the rows under the height follow on at the same step */
 .pane #plinthRows .plopt { margin-top: 10px; }
-.pane #plinthRows .plopt + .plopt { margin-top: 2px; }
+.pane #plinthRows .plopt + .plopt { margin-top: 6px; } /* the form and material boxes apart like the boxes in a table */
 /* controls: thin o and x, and a line under them saying what they do */
 #ctrlOnSeg svg * { stroke-width: 1.5; }
 .pane .ctrlhint { margin: 2px 0 0; }
@@ -1062,8 +1062,8 @@ svg.ic.xmark { width: 18px; height: 18px; }
 /* the checks dot: only once there is a verdict to show (while loading it would be a stray orange dot) */
 .vdot:not([data-lv]) { display: none; }
 /* ceiling heights as a table of light boxes, like the places */
-.pane #ceilStd { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
-.pane #ceilStd button, .pane #ceilStd button + button { height: 30px; min-height: 30px; padding: 0 6px; border: 1px solid var(--line); background: #fff; font: 400 12px/1 var(--font-body); color: var(--ink-2); text-align: center; justify-content: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pane #ceilStd { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 8px 0 20px; } /* the same air under it as under the places, before the sliders */
+.pane #ceilStd button, .pane #ceilStd button + button { height: auto; min-height: 30px; padding: 4px 6px; border: 1px solid var(--line); background: #fff; font: 400 12px/1.25 var(--font-body); color: var(--ink-2); text-align: center; justify-content: center; white-space: normal; word-break: keep-all; } /* in a narrow panel the words wrap inside the box rather than being cut */
 .pane #ceilStd button:hover:not([aria-pressed="true"]) { border-color: var(--mute); color: var(--ink); }
 .pane #ceilStd button[aria-pressed="true"], .pane #ceilStd button[aria-pressed="true"]:hover { border-color: var(--ink); background: var(--ink); color: #fff; font-weight: 500; }
 #paneL { padding-top: 26px; } #paneL > .ptitle { margin-bottom: 8px; } /* a little less air above Who, so the BMI line clears the more-below fade */
