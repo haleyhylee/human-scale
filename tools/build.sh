@@ -1,15 +1,29 @@
 #!/bin/bash
-# concatenate the parts into the page, then syntax-check the module script
+# Join src/ into the published index.html (the same way build.ps1 does), then syntax-check the module script.
+# The <head> (title, description, link-preview tags, icon, fonts) is kept from the current index.html.
+# Usage: tools/build.sh            (run from anywhere; paths are relative to the repository)
 set -e
-cd /home/claude/hs
-python3 - <<'PY'
-parts = ['p2.js', 'p2b.js', 'p2c.js', 'p3.js', 'p3b.js', 'p3c.js', 'p4.js', 'p4b.js', 'p5.js', 'p6.js', 'p7.js'] + (['p8.js'] if __import__('os').path.exists('p8.js') else []) + ['p9.js']
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+CHECK="$(mktemp --suffix=.mjs)"
+trap 'rm -f "$CHECK"' EXIT
+python3 - "$ROOT" "$CHECK" <<'PY'
+import os, sys
+root, check = sys.argv[1], sys.argv[2]
+src = os.path.join(root, 'src')
+read = lambda p: open(p, encoding='utf-8', newline='').read()
+parts = ['p2.js', 'p2b.js', 'p2c.js', 'p3.js', 'p3b.js', 'p3c.js', 'p4.js', 'p4b.js', 'p5.js', 'p6.js', 'p7.js', 'p8.js', 'p9.js']
+js = ''.join(read(os.path.join(src, p)) for p in parts if os.path.exists(os.path.join(src, p)))
 imp = '<script type="importmap">\n{ "imports": {\n  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",\n  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"\n} }\n</script>\n<script type="module">\n'
-js = ''.join(open(p, encoding='utf-8').read() for p in parts)
-head = '<!DOCTYPE html>\n<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>\n'
-html = head + open('p1.html', encoding='utf-8').read() + imp + js + '</script>\n</body></html>\n'
-open('human-scale.html', 'w', encoding='utf-8').write(html)
-open('/home/claude/work/check.mjs', 'w', encoding='utf-8').write(js)
-print('built', len(html.encode('utf-8')), 'bytes')
+out = os.path.join(root, 'index.html')
+cur = read(out)
+mark = '</head><body>\n'
+head = cur[:cur.index(mark) + len(mark)]
+body = read(os.path.join(src, 'p1.html'))
+# the title, link-preview tags and font links at the top of p1.html already sit in the published <head>
+body = body[body.index('<link rel="stylesheet" crossorigin'):]
+html = head + body + imp + js + '</script>\n</body></html>\n'
+open(out, 'w', encoding='utf-8', newline='').write(html)
+open(check, 'w', encoding='utf-8').write(js)
+print('built', out, len(html.encode('utf-8')), 'bytes')
 PY
-node --check /home/claude/work/check.mjs && echo "syntax ok"
+node --check "$CHECK" && echo "syntax ok"

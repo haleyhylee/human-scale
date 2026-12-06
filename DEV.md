@@ -8,11 +8,11 @@ The site is one file, `index.html`, built from the parts in `src/`.
   p9 the three-column layout (popups, person picker, view cubes, wire look): it runs last and wraps functions from
   the earlier parts (syncUI, syncViewBtns, drawScene, overlayInsets …) rather than editing them. The old element
   ids are all kept, some in a hidden block at the end of the page, so the earlier parts still find them.
-- `tools/build.ps1`: a Windows build with no Python or Node: joins `src/` into `index.html`, keeping its `<head>`.
-  `powershell -NoProfile -File tools\build.ps1`
+- `tools/build.sh` (Linux/macOS, needs Python 3 and Node) or `tools/build.ps1` (Windows, no Python or Node needed): joins `src/` into `index.html`, keeping its `<head>`.
+  `bash tools/build.sh` · `powershell -NoProfile -File tools\build.ps1`
 - `tools/`: build and test scripts, written for a workspace with the parts in `/home/claude/hs` and the
   tests in `/home/claude/work/tests`; change those paths to suit.
-  - `build.sh`: joins the parts into `human-scale.html` and checks the syntax.
+  - `build.sh`: joins `src/` into `index.html` (keeping its `<head>`, like `build.ps1`) and checks the syntax; runs from any folder.
   - `make_site.py`: makes the published `index.html`.
   - `mkdbg.py`: a debug build served on 127.0.0.1:8766 for the Playwright tests.
   - `smoke.cjs`: opens every preset, reports errors. `handchk.cjs`: checks hands against products (`key:place:k=v`, `--play`).
