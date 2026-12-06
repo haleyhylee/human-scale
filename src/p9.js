@@ -69,12 +69,12 @@ APP.dataset.mtab = 'prod';
 {
   const tl = document.querySelector('.hs2 > .tl'), tr = document.querySelector('.hs2 > .tr'), srch = tr.querySelector('.tsearch'), prod = document.querySelector('.prodblk');
   const place = () => {
-    if (window.matchMedia('(max-width: 700px)').matches) { tr.insertBefore($('btnChecks'), $('btnBoard')); prod.prepend(srch); }
+    if (window.matchMedia('(max-width: 860px)').matches) { tr.insertBefore($('btnChecks'), $('btnBoard')); prod.prepend(srch); }
     else { tl.append($('btnChecks')); tr.insertBefore(srch, $('btnBoard')); }
   };
-  window.matchMedia('(max-width: 700px)').addEventListener('change', place); place();
+  window.matchMedia('(max-width: 860px)').addEventListener('change', place); place();
   /* the product list covers the whole phone screen, so while it is open the search box goes with it, at its top */
-  const inList = () => { if (!window.matchMedia('(max-width: 700px)').matches || $('popProduct').hidden) return; const bd = $('popProduct').querySelector('.popbd'); if (srch.parentNode !== bd) { bd.prepend(srch); $('presetQ').focus({ preventScroll: true }); } };
+  const inList = () => { if (!window.matchMedia('(max-width: 860px)').matches || $('popProduct').hidden) return; const bd = $('popProduct').querySelector('.popbd'); if (srch.parentNode !== bd) { bd.prepend(srch); $('presetQ').focus({ preventScroll: true }); } };
   $('presetQ').addEventListener('focus', () => requestAnimationFrame(inList));
   $('presetQBtn').addEventListener('click', () => requestAnimationFrame(inList));
   new MutationObserver(() => { if ($('pops').hidden) place(); }).observe($('pops'), { attributes: true, attributeFilter: ['hidden'] });
@@ -82,7 +82,7 @@ APP.dataset.mtab = 'prod';
 for (const b of document.querySelectorAll('.mtabs button')) b.addEventListener('click', () => {
   APP.dataset.mtab = b.dataset.mtab; for (const x of document.querySelectorAll('.mtabs button')) x.setAttribute('aria-pressed', String(x === b));
 });
-const PHONE = matchMedia('(max-width: 700px)');
+const PHONE = matchMedia('(max-width: 860px)');
 $('presetQBtn').addEventListener('click', () => { if (PHONE.matches) openPop('product'); });
 /* body data follows the site's language: Korean puts Korea first and picks it, English puts Global first and picks it */
 function orderStd() {
@@ -335,7 +335,7 @@ $('btnFull').addEventListener('click', () => { const on = !APP.classList.contain
 /* the framing: room at the top for the stage buttons and the height tag, a little at the bottom */
 $('tipdock').style.bottom = ''; // the old layout set it inline from the hud's position; the new one keeps the tip at the foot of the view
 overlayInsets = function () { const h = stage.getBoundingClientRect().height || 1;
-  if (window.matchMedia('(max-width: 700px)').matches) return { h, top: 26 + (S.guides ? 16 : 0), bot: 8 }; // the phone's short view: only room for the height tag over the head; the corner buttons sit clear of the scene
+  if (window.matchMedia('(max-width: 860px)').matches) return { h, top: 26 + (S.guides ? 16 : 0), bot: 8 }; // the phone's short view: only room for the height tag over the head; the corner buttons sit clear of the scene
   return { h, top: clamp(58 + (S.guides ? 22 : 0), 0, h * 0.3), bot: clamp(40, 0, h * 0.3) }; };
 /* the line under the view: the hint until the view is first turned, then what the checks say */
 canvas.addEventListener('pointerdown', () => { $('hint0').hidden = true; $('hudText').hidden = false; }, { once: true });
@@ -394,7 +394,7 @@ for (const m of document.querySelectorAll('.more')) {
   m.addEventListener('click', () => p.scrollBy({ top: Math.max(120, p.clientHeight * 0.7), behavior: 'smooth' }));
 }
 { // the product chooser on wide screens: "bring in your own model" sits to the right of the product shown, not in a row of its own; on phones it stays on top
-  const card = $('myModelCard'), stick = document.querySelector('#popProduct .pstick'), mq = window.matchMedia('(max-width: 700px)');
+  const card = $('myModelCard'), stick = document.querySelector('#popProduct .pstick'), mq = window.matchMedia('(max-width: 860px)');
   const put = () => { if (!mq.matches) { if (card.parentNode !== stick) stick.append(card); } else if (card.parentNode === stick) $('mineField').before(card); };
   put(); mq.addEventListener('change', put);
 }

@@ -440,7 +440,7 @@ function fitView() {
     const vEff = 2 * Math.atan(f * tv), hf = 2 * Math.atan(tv * aspect);
     let dist = (s.length() * 0.5 * 0.95) / Math.sin(Math.min(vEff, hf) / 2);
     const upS = UP.clone().addScaledVector(dir, -dir.y).normalize(); // screen-up for this direction
-    if (window.matchMedia('(max-width: 700px)').matches) { // the phone's short view: fit the box's own corners, not the sphere round it, so the person and the plinth fill it
+    if (window.matchMedia('(max-width: 860px)').matches) { // the phone's short view: fit the box's own corners, not the sphere round it, so the person and the plinth fill it
       const corners = []; for (let i = 0; i < 8; i++) corners.push(new V3(i & 1 ? box3.max.x : box3.min.x, i & 2 ? box3.max.y : box3.min.y, i & 4 ? box3.max.z : box3.min.z));
       for (let it = 0; it < 3; it++) {
         perspCam.position.copy(c).addScaledVector(dir, dist); perspCam.up.set(0, 1, 0); perspCam.lookAt(c); perspCam.updateMatrixWorld(true);

@@ -1031,7 +1031,7 @@ svg.ic.xmark { width: 18px; height: 18px; }
 #app .colpop input[type="range"]::-moz-range-thumb, .hs2 .colpop input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50% !important; background: #fff; border: 1px solid rgba(0, 0, 0, 0.45); }
 #app .colpop .cdot, .colpop .cdot { border-radius: 50% !important; }
 /* the search box: its line as close under the words as the Checks underline */
-@media (min-width: 701px) { .tsearch input { height: 17px; padding: 0; } }
+@media (min-width: 861px) { .tsearch input { height: 17px; padding: 0; } }
 /* the product chooser: the examples line over the product shown, with the collapse icon and the steppers at its end; on wide screens your own model to its right */
 .pstick { display: grid; grid-template-columns: minmax(0, 1fr) 250px; column-gap: 12px; row-gap: 8px; align-items: start; }
 .pstick > .exrow { grid-column: 1; grid-row: 1; margin: 0; flex-wrap: nowrap; }
@@ -1104,7 +1104,7 @@ svg.ic.xmark { width: 18px; height: 18px; }
 }
 .mtabs { display: none; }
 /* ---- phones: one bar on top, the 3D view held under it while the page scrolls, and tabs for the panel below ---- */
-@media (max-width: 700px) {
+@media (max-width: 860px) {
   html, body { height: auto; overflow: visible; } /* the page itself scrolls, so the bar and the 3D view can stick */
   .app.hs2 { height: auto; min-height: 100%; --colw: auto;
     grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: 52px 54vh 46px auto auto auto auto;
@@ -8234,7 +8234,7 @@ function fitView() {
     const vEff = 2 * Math.atan(f * tv), hf = 2 * Math.atan(tv * aspect);
     let dist = (s.length() * 0.5 * 0.95) / Math.sin(Math.min(vEff, hf) / 2);
     const upS = UP.clone().addScaledVector(dir, -dir.y).normalize(); // screen-up for this direction
-    if (window.matchMedia('(max-width: 700px)').matches) { // the phone's short view: fit the box's own corners, not the sphere round it, so the person and the plinth fill it
+    if (window.matchMedia('(max-width: 860px)').matches) { // the phone's short view: fit the box's own corners, not the sphere round it, so the person and the plinth fill it
       const corners = []; for (let i = 0; i < 8; i++) corners.push(new V3(i & 1 ? box3.max.x : box3.min.x, i & 2 ? box3.max.y : box3.min.y, i & 4 ? box3.max.z : box3.min.z));
       for (let it = 0; it < 3; it++) {
         perspCam.position.copy(c).addScaledVector(dir, dist); perspCam.up.set(0, 1, 0); perspCam.lookAt(c); perspCam.updateMatrixWorld(true);
@@ -10009,12 +10009,12 @@ APP.dataset.mtab = 'prod';
 {
   const tl = document.querySelector('.hs2 > .tl'), tr = document.querySelector('.hs2 > .tr'), srch = tr.querySelector('.tsearch'), prod = document.querySelector('.prodblk');
   const place = () => {
-    if (window.matchMedia('(max-width: 700px)').matches) { tr.insertBefore($('btnChecks'), $('btnBoard')); prod.prepend(srch); }
+    if (window.matchMedia('(max-width: 860px)').matches) { tr.insertBefore($('btnChecks'), $('btnBoard')); prod.prepend(srch); }
     else { tl.append($('btnChecks')); tr.insertBefore(srch, $('btnBoard')); }
   };
-  window.matchMedia('(max-width: 700px)').addEventListener('change', place); place();
+  window.matchMedia('(max-width: 860px)').addEventListener('change', place); place();
   /* the product list covers the whole phone screen, so while it is open the search box goes with it, at its top */
-  const inList = () => { if (!window.matchMedia('(max-width: 700px)').matches || $('popProduct').hidden) return; const bd = $('popProduct').querySelector('.popbd'); if (srch.parentNode !== bd) { bd.prepend(srch); $('presetQ').focus({ preventScroll: true }); } };
+  const inList = () => { if (!window.matchMedia('(max-width: 860px)').matches || $('popProduct').hidden) return; const bd = $('popProduct').querySelector('.popbd'); if (srch.parentNode !== bd) { bd.prepend(srch); $('presetQ').focus({ preventScroll: true }); } };
   $('presetQ').addEventListener('focus', () => requestAnimationFrame(inList));
   $('presetQBtn').addEventListener('click', () => requestAnimationFrame(inList));
   new MutationObserver(() => { if ($('pops').hidden) place(); }).observe($('pops'), { attributes: true, attributeFilter: ['hidden'] });
@@ -10022,7 +10022,7 @@ APP.dataset.mtab = 'prod';
 for (const b of document.querySelectorAll('.mtabs button')) b.addEventListener('click', () => {
   APP.dataset.mtab = b.dataset.mtab; for (const x of document.querySelectorAll('.mtabs button')) x.setAttribute('aria-pressed', String(x === b));
 });
-const PHONE = matchMedia('(max-width: 700px)');
+const PHONE = matchMedia('(max-width: 860px)');
 $('presetQBtn').addEventListener('click', () => { if (PHONE.matches) openPop('product'); });
 /* body data follows the site's language: Korean puts Korea first and picks it, English puts Global first and picks it */
 function orderStd() {
@@ -10275,7 +10275,7 @@ $('btnFull').addEventListener('click', () => { const on = !APP.classList.contain
 /* the framing: room at the top for the stage buttons and the height tag, a little at the bottom */
 $('tipdock').style.bottom = ''; // the old layout set it inline from the hud's position; the new one keeps the tip at the foot of the view
 overlayInsets = function () { const h = stage.getBoundingClientRect().height || 1;
-  if (window.matchMedia('(max-width: 700px)').matches) return { h, top: 26 + (S.guides ? 16 : 0), bot: 8 }; // the phone's short view: only room for the height tag over the head; the corner buttons sit clear of the scene
+  if (window.matchMedia('(max-width: 860px)').matches) return { h, top: 26 + (S.guides ? 16 : 0), bot: 8 }; // the phone's short view: only room for the height tag over the head; the corner buttons sit clear of the scene
   return { h, top: clamp(58 + (S.guides ? 22 : 0), 0, h * 0.3), bot: clamp(40, 0, h * 0.3) }; };
 /* the line under the view: the hint until the view is first turned, then what the checks say */
 canvas.addEventListener('pointerdown', () => { $('hint0').hidden = true; $('hudText').hidden = false; }, { once: true });
@@ -10334,7 +10334,7 @@ for (const m of document.querySelectorAll('.more')) {
   m.addEventListener('click', () => p.scrollBy({ top: Math.max(120, p.clientHeight * 0.7), behavior: 'smooth' }));
 }
 { // the product chooser on wide screens: "bring in your own model" sits to the right of the product shown, not in a row of its own; on phones it stays on top
-  const card = $('myModelCard'), stick = document.querySelector('#popProduct .pstick'), mq = window.matchMedia('(max-width: 700px)');
+  const card = $('myModelCard'), stick = document.querySelector('#popProduct .pstick'), mq = window.matchMedia('(max-width: 860px)');
   const put = () => { if (!mq.matches) { if (card.parentNode !== stick) stick.append(card); } else if (card.parentNode === stick) $('mineField').before(card); };
   put(); mq.addEventListener('change', put);
 }
