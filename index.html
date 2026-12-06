@@ -905,6 +905,64 @@ svg.ic text { fill: currentColor; stroke: none; }
 /* text: Korean breaks between words, and paragraphs avoid a lone word on their last line */
 #app, .pop, .colpop, .welcome, .toast { word-break: keep-all; overflow-wrap: break-word; text-wrap: pretty; }
 #app h1, #app h2, #app h3, .pop h2, .pop h3 { text-wrap: balance; }
+/* ---- 2026-12 round: welcome card ---- */
+.wart .prod { fill: #fff; stroke: var(--ink); }
+.wcard .whow { display: block; }
+.wcard .whow .lv { display: block; margin: 0 0 6px; }
+.wcard .wgo { background: var(--ink); color: #fff; border: 0; outline: none; font-weight: 600; letter-spacing: 0; }
+.wcard .wgo:hover { background: #000; }
+.wcard .wgo:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
+/* one close mark everywhere: two thin lines */
+.pclose, .wcard .wx, #toastClose, .xbtn { display: inline-flex; align-items: center; justify-content: center; border: 0; background: none; color: var(--ink); }
+.pclose:hover, .wcard .wx:hover, #toastClose:hover { background: none; color: #000; }
+svg.ic.xmark { width: 18px; height: 18px; }
+/* light boxes for picks: like the height ticks (150, 155 …), the word centred, the picked one in a dark line */
+.pane .unit-acts .chip, .pane #placeSeg button, .pane #placeSeg button + button, .pane #plForm button, .pane #plForm button + button, .pane #plMat button, .pane #plMat button + button {
+  height: 30px; min-height: 30px; padding: 0 6px; border: 1px solid var(--line); background: #fff; font: 400 12px/1 var(--font-body); color: var(--ink-2); text-align: center; justify-content: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pane .unit-acts .chip:hover:not(:disabled), .pane #placeSeg button:hover:not(:disabled), .pane #plForm button:hover:not(:disabled), .pane #plMat button:hover:not(:disabled) { border-color: var(--mute); color: var(--ink); }
+.pane #placeSeg button[aria-pressed="true"], .pane #plForm button[aria-pressed="true"], .pane #plMat button[aria-pressed="true"] { border-color: var(--ink); background: #fff; color: var(--ink); font-weight: 600; }
+.pane #placeSeg button:disabled { border-color: #f2f2f2; color: #d0d0d0; }
+.pane #placeSeg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.pane #plForm, .pane #plMat { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.pane .unit-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.pane .unit-acts .chip { padding: 0 12px; }
+.pane .unit-acts #unitDel { border-color: transparent; padding: 0 4px; text-decoration: underline; text-underline-offset: 3px; }
+/* several together: the units' names as big as the person's height */
+.pane #unitSeg { gap: 6px 22px; margin-top: 6px; }
+.pane #unitSeg button, .pane #unitSeg button + button { height: auto; padding: 0 0 3px; font: 600 20px/1.2 var(--font-body); letter-spacing: -0.01em; color: var(--mute); }
+.pane #unitSeg button[aria-pressed="true"] { color: var(--ink); }
+/* where it stands: the rows evenly spaced; a little more air before the choices of shape and material */
+.pane #placeField .surfrow, .pane #plinthRows .surfrow { margin-top: 0; padding-top: 5px; padding-bottom: 5px; }
+.pane #placeField > .surfrow { margin-top: 10px; }
+.pane #placeField { row-gap: 10px; } .pane #placeField > #plinthRows, .pane #placeField > #vanityRows { margin-top: -10px; } /* the rows under the height follow on at the same step */
+.pane #plinthRows .plopt { margin-top: 10px; }
+.pane #plinthRows .plopt + .plopt { margin-top: 2px; }
+/* controls: thin o and x, and a line under them saying what they do */
+#ctrlOnSeg svg * { stroke-width: 1.5; }
+.pane .ctrlhint { margin: 2px 0 0; }
+#ctrlField:has(#ctrlOnSeg[hidden]) .ctrlhint { display: none; }
+/* materials: names at the size of the scene buttons' names, centred under each swatch */
+.pane .seg.matsw button, .pane .seg.matsw button + button { align-items: center; text-align: center; }
+.pane .seg.matsw button span, .pane .seg.matsw button[aria-pressed="true"] span { font: inherit; font-size: 9px; line-height: 1.2; letter-spacing: 0; }
+.pane .seg.matsw button[aria-pressed="true"] span { font-weight: 600; }
+/* colours: the picked colour sits in the first column of the row of ten, the same size as the swatches */
+.pane .swatches, .pane .colrow { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; max-width: none; }
+.pane .colrow { align-items: center; margin-top: 4px; }
+.pane .colrow .colnow { grid-column: 1; width: 100%; height: auto; aspect-ratio: 1; }
+.pane .colrow input { grid-column: 2 / 10; min-width: 0; }
+.pane .colrow #colDrop { grid-column: 10; justify-self: center; }
+.pane .colnav .cnav { width: 24px; height: 24px; border: 0; background: none; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+.pane .colnav .cnav svg.ic { width: 16px; height: 16px; }
+/* the product list's own model row: one line and the upload icon */
+.mymodel { padding: 10px 12px; gap: 4px 12px; }
+.mymodel .mmtxt { gap: 1px; }
+.mymodel .mmtxt span { font-size: 11px; }
+.mymodel label.file.upfile { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
+.mymodel label.file.upfile input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.mymodel label.file.upfile:hover { color: #000; }
+#fileStatus.quiet { display: none; }
+.pstep .reset { display: inline-flex; align-items: center; justify-content: center; border: 0; background: none; }
+.pstep .reset svg.ic { width: 18px; height: 18px; }
 /* ---- narrower screens: the columns stack under the 3D view and the page scrolls ---- */
 @media (max-width: 1100px) { :root { --colw: 260px; } .camblk { grid-template-columns: 136px 1fr; padding-left: 18px; } .who .whofig { left: 120px; } .who .chev.l { left: 98px; } .who .chev.r { left: 196px; } .bc { padding: 0 72px; } }
 @media (max-width: 860px) {
@@ -968,7 +1026,21 @@ svg.ic text { fill: currentColor; stroke: none; }
   .pgrid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
   .hs2 .toast { font-size: 12px; }
   .hs2 .tipdock { bottom: 10px; }
-}
+  /* 2026-12 round: the title in the middle, the thumb up where search was, search at the top of the product tab */
+  .app.hs2 { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-rows: 52px 40vh 46px auto auto auto auto; }
+  @supports (height: 1svh) { .app.hs2 { grid-template-rows: 52px 40svh 46px auto auto auto auto; } }
+  .hs2 > .mtabs { top: calc(52px + 40vh); }
+  @supports (height: 1svh) { .hs2 > .mtabs { top: calc(52px + 40svh); } }
+  .hs2 > .tr { justify-content: flex-end; }
+  .hs2 > .tc { justify-content: center; }
+  .prodblk .tsearch, #popProduct .tsearch { display: flex; align-items: center; gap: 6px; margin: 0 0 14px; padding: 0 0 6px; border-bottom: 1px solid var(--ink); }
+  .prodblk .tsearch input, #popProduct .tsearch input { display: block; flex: 1 1 auto; min-width: 0; border: 0; background: none; padding: 6px 0; font: 400 14px var(--font-body); color: var(--ink); outline: none; }
+  .prodblk .tsearch .ibtn, #popProduct .tsearch .ibtn { width: 32px; height: 32px; }
+  /* the buttons over the 3D view, closer to its edges */
+  .stage .sinfo { left: 6px; top: 6px; } .stage .sfull { right: 6px; top: 6px; } .stage .sreset { right: 6px; bottom: 6px; }
+  .hs2 .stage .zoom { right: 6px; gap: 14px; }
+  /* measuring the screen and actual size belong to the view tab */
+  .hs2:not([data-mtab="view"]) > .bl { display: none; }}
 </style>
 
 <div class="welcome" id="welcome" hidden role="dialog" aria-modal="true" aria-labelledby="welcomeT" aria-describedby="welcomeD">
@@ -981,9 +1053,9 @@ svg.ic text { fill: currentColor; stroke: none; }
       <rect width="320" height="156" fill="url(#wGrid)"/>
       <line class="ground" x1="24" y1="128" x2="296" y2="128"/>
       <g id="welcomeFig"></g>
-      <rect class="prod" x="160" y="58" width="7" height="44"/>
+      <rect class="prod" x="160" y="58" width="7" height="36"/>
       <rect class="prod" x="160" y="94" width="42" height="7"/>
-      <path class="leg" d="M164 101V127M199 101V127"/>
+      <path class="leg" d="M163.5 101V128M198.5 101V128"/>
       <rect class="prod" x="226" y="96" width="46" height="32"/>
       <path class="dim" d="M64 21V128M59 21H69M59 128H69"/>
       <text x="60" y="74.5" text-anchor="middle" transform="rotate(-90 60 74.5)">170cm</text>
@@ -1171,8 +1243,8 @@ to solve everyday product scale guesswork.">일상적인 제품들의 스케일 
         <div class="popbd">
           <section id="tab-product">
             <div class="mymodel" id="myModelCard">
-              <div class="mmtxt"><b data-en="Bring in your own 3D model">내 3D 모델 가져오기</b><span data-en="GLB · GLTF · OBJ · STL — or drop the file anywhere on this page">GLB · GLTF · OBJ · STL — 파일을 화면 아무 곳에나 끌어다 놓아도 돼요</span></div>
-              <label class="file accent"><input type="file" id="fileIn" accept=".glb,.gltf,.obj,.stl"><span data-en="Choose file">파일 선택</span></label>
+              <div class="mmtxt"><b data-en="Bring in your own 3D model">내 3D 모델 가져오기</b><span data-en="GLB · GLTF · OBJ · STL, or drop it anywhere">GLB · GLTF · OBJ · STL · 아무 곳에나 끌어 놓아도 돼요</span></div>
+              <label class="file upfile" title="파일 선택" data-en-title="Choose a file"><input type="file" id="fileIn" accept=".glb,.gltf,.obj,.stl"><svg class="ic" data-ic="upfile" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"></svg></label>
               <div class="mmopts">
                 <button type="button" class="btn" id="backToBox" hidden data-en="Back to mockup">박스 목업으로</button>
                 <div class="row2" id="modelOpts" hidden>
@@ -1279,7 +1351,7 @@ to solve everyday product scale guesswork.">일상적인 제품들의 스케일 
   <button type="button" class="stage-back" id="stageBack" hidden></button>
 
   <!-- ===== phone only: which panel shows under the 3D view ===== -->
-  <nav class="cell mtabs" aria-label="패널" data-en-aria="Panels"><button type="button" data-mtab="prod" aria-pressed="true" data-en="Product">제품</button><button type="button" data-mtab="person" aria-pressed="false" data-en="Person">사람</button><button type="button" data-mtab="view" aria-pressed="false" data-en="View">보기</button></nav>
+  <nav class="cell mtabs" aria-label="패널" data-en-aria="Panels"><button type="button" data-mtab="person" aria-pressed="false" data-en="Person">사람</button><button type="button" data-mtab="prod" aria-pressed="true" data-en="Product">제품</button><button type="button" data-mtab="view" aria-pressed="false" data-en="View">보기</button></nav>
   <!-- ===== right column: product and its dimensions ===== -->
   <aside class="cell col-r" aria-label="제품과 치수" data-en-aria="Product and dimensions">
     <div class="blk prodblk">
@@ -1382,6 +1454,7 @@ to solve everyday product scale guesswork.">일상적인 제품들의 스케일 
           </div>
           <div class="field" id="ctrlField">
             <div class="label"><span data-en="Controls">조작부</span><div class="seg mini" id="ctrlOnSeg" role="group" aria-label="조작부 있음 또는 없음" data-en-aria="Controls on or off"><button type="button" data-on="1" class="ox" aria-label="조작부 있음" data-en-aria="Controls on" title="있음"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></button><button type="button" data-on="0" class="ox" aria-label="조작부 없음" data-en-aria="Controls off" title="없음"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div></div>
+            <p class="hint ctrlhint" data-en="○ the person uses its button or handle · ✕ the person only stands beside it">○ 사람이 버튼·손잡이를 직접 써 봐요 · ✕ 조작 없이 옆에 서 있기만 해요</p>
             <div id="ctrlBody" class="field-sub">
             <div class="row2">
               <div class="seg" id="faceSeg"><button type="button" data-face="front" data-en="Front">앞면</button><button type="button" data-face="top" data-en="Top">윗면</button></div>
@@ -1447,7 +1520,7 @@ to solve everyday product scale guesswork.">일상적인 제품들의 스케일 
     <div class="verdict" aria-live="polite"><span class="lv info" id="pill" hidden>준비</span><span class="vtxt"><span class="hint0" id="hint0" data-en="Drag to turn it, set it beside a person and check its size">드래그해서 돌려보고, 사람 옆에 두고 크기를 확인해 보세요</span><span class="txt" id="hudText" hidden>3D 뷰를 불러오는 중이에요.</span><span class="vhint" id="vhint" hidden></span><span class="scalebar" id="scalebar" hidden><i id="scalebarI"></i><span id="scalebarT"></span></span></span></div>
   </footer>
   <footer class="cell br">
-    <button type="button" class="ibtn" id="btnSnap" aria-label="이미지로 저장" title="이미지로 저장 (PNG)" data-en-aria="Save as image" data-en-title="Save as image (PNG)"><svg class="ic" data-ic="image" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"></svg></button>
+    <button type="button" class="expbtn" id="btnSnap" aria-label="이미지로 저장" title="이미지로 저장 (PNG)" data-en-aria="Save as image" data-en-title="Save as image (PNG)"><svg class="ic" data-ic="download" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"></svg><span class="two"><span data-en="Image">이미지</span><span>.png</span></span></button>
     <button type="button" class="expbtn" id="btnExpOpen" aria-haspopup="dialog" title="3D 모델 파일 내보내기 (zip)" data-en-title="Export 3D model files (zip)"><svg class="ic" data-ic="download" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"></svg><span class="two"><span>3D</span><span>.zip</span></span></button>
     <button type="button" class="ul langbtn" id="btnLang" lang="ko">KR</button>
   </footer>
@@ -9746,9 +9819,39 @@ const IC = {
   download: '<path d="M12 3.5v11.5M7.5 10.5L12 15l4.5-4.5"/><path d="M3.5 15v3.5a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2V15"/>',
   image: '<rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><circle cx="9" cy="9.5" r="1.6"/><path d="M3.5 17l5-4.5 3.5 3 3-2.5 5.5 4.5"/>',
 };
+IC.close = '<path d="M6 6l12 12M18 6L6 18"/>';
 for (const s of document.querySelectorAll('svg.ic[data-ic]')) s.innerHTML = IC[s.dataset.ic] || '';
-/* phones: tabs pick the panel under the 3D view, and the search button opens the product list (the search box has no room there) */
+/* one close mark and one pair of arrows everywhere: a button whose whole text is ×, ‹ or › gets the thin icon instead, now and
+   whenever one is added later (the made-by-you chips, the guestbook) */
+{
+  const GLYPH = { '×': ['close', 'xmark'], '✕': ['close', 'xmark'], '‹': ['chevL', 'arrow'], '›': ['chevR', 'arrow'] };
+  const swap = (b) => { const g = GLYPH[b.textContent.trim()]; if (!g || b.querySelector('svg')) return; b.innerHTML = `<svg class="ic ${g[1]}" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">${IC[g[0]]}</svg>`; };
+  const scan = (n) => { if (!n || n.nodeType !== 1) return; if (n.tagName === 'BUTTON') swap(n); for (const b of n.querySelectorAll('button')) swap(b); };
+  scan(document.body);
+  new MutationObserver((ms) => { for (const m of ms) for (const a of m.addedNodes) scan(a.nodeType === 3 ? a.parentNode : a); }).observe(document.body, { subtree: true, childList: true });
+}
+/* the own-model row in the product list stays one line: its standing note shows only once a file has said something */
+{
+  const st = $('fileStatus'), sync = () => st.classList.toggle('quiet', /SolidWorks/.test(st.textContent)); // the standing note, in either language, names SolidWorks
+  new MutationObserver(sync).observe(st, { childList: true, characterData: true, subtree: true });
+  sync();
+}
+/* phones: tabs pick the panel under the 3D view. There the title stands in the middle of the bar, the thumb (checks) takes the
+   search's place on the right, and the search box moves to the top of the product tab */
 APP.dataset.mtab = 'prod';
+{
+  const tl = document.querySelector('.hs2 > .tl'), tr = document.querySelector('.hs2 > .tr'), srch = tr.querySelector('.tsearch'), prod = document.querySelector('.prodblk');
+  const place = () => {
+    if (window.matchMedia('(max-width: 700px)').matches) { tr.insertBefore($('btnChecks'), $('btnBoard')); prod.prepend(srch); }
+    else { tl.append($('btnChecks')); tr.insertBefore(srch, $('btnBoard')); }
+  };
+  window.matchMedia('(max-width: 700px)').addEventListener('change', place); place();
+  /* the product list covers the whole phone screen, so while it is open the search box goes with it, at its top */
+  const inList = () => { if (!window.matchMedia('(max-width: 700px)').matches || $('popProduct').hidden) return; const bd = $('popProduct').querySelector('.popbd'); if (srch.parentNode !== bd) { bd.prepend(srch); $('presetQ').focus({ preventScroll: true }); } };
+  $('presetQ').addEventListener('focus', () => requestAnimationFrame(inList));
+  $('presetQBtn').addEventListener('click', () => requestAnimationFrame(inList));
+  new MutationObserver(() => { if ($('pops').hidden) place(); }).observe($('pops'), { attributes: true, attributeFilter: ['hidden'] });
+}
 for (const b of document.querySelectorAll('.mtabs button')) b.addEventListener('click', () => {
   APP.dataset.mtab = b.dataset.mtab; for (const x of document.querySelectorAll('.mtabs button')) x.setAttribute('aria-pressed', String(x === b));
 });

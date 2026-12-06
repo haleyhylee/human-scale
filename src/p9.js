@@ -46,9 +46,39 @@ const IC = {
   download: '<path d="M12 3.5v11.5M7.5 10.5L12 15l4.5-4.5"/><path d="M3.5 15v3.5a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2V15"/>',
   image: '<rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><circle cx="9" cy="9.5" r="1.6"/><path d="M3.5 17l5-4.5 3.5 3 3-2.5 5.5 4.5"/>',
 };
+IC.close = '<path d="M6 6l12 12M18 6L6 18"/>';
 for (const s of document.querySelectorAll('svg.ic[data-ic]')) s.innerHTML = IC[s.dataset.ic] || '';
-/* phones: tabs pick the panel under the 3D view, and the search button opens the product list (the search box has no room there) */
+/* one close mark and one pair of arrows everywhere: a button whose whole text is ×, ‹ or › gets the thin icon instead, now and
+   whenever one is added later (the made-by-you chips, the guestbook) */
+{
+  const GLYPH = { '×': ['close', 'xmark'], '✕': ['close', 'xmark'], '‹': ['chevL', 'arrow'], '›': ['chevR', 'arrow'] };
+  const swap = (b) => { const g = GLYPH[b.textContent.trim()]; if (!g || b.querySelector('svg')) return; b.innerHTML = `<svg class="ic ${g[1]}" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">${IC[g[0]]}</svg>`; };
+  const scan = (n) => { if (!n || n.nodeType !== 1) return; if (n.tagName === 'BUTTON') swap(n); for (const b of n.querySelectorAll('button')) swap(b); };
+  scan(document.body);
+  new MutationObserver((ms) => { for (const m of ms) for (const a of m.addedNodes) scan(a.nodeType === 3 ? a.parentNode : a); }).observe(document.body, { subtree: true, childList: true });
+}
+/* the own-model row in the product list stays one line: its standing note shows only once a file has said something */
+{
+  const st = $('fileStatus'), sync = () => st.classList.toggle('quiet', /SolidWorks/.test(st.textContent)); // the standing note, in either language, names SolidWorks
+  new MutationObserver(sync).observe(st, { childList: true, characterData: true, subtree: true });
+  sync();
+}
+/* phones: tabs pick the panel under the 3D view. There the title stands in the middle of the bar, the thumb (checks) takes the
+   search's place on the right, and the search box moves to the top of the product tab */
 APP.dataset.mtab = 'prod';
+{
+  const tl = document.querySelector('.hs2 > .tl'), tr = document.querySelector('.hs2 > .tr'), srch = tr.querySelector('.tsearch'), prod = document.querySelector('.prodblk');
+  const place = () => {
+    if (window.matchMedia('(max-width: 700px)').matches) { tr.insertBefore($('btnChecks'), $('btnBoard')); prod.prepend(srch); }
+    else { tl.append($('btnChecks')); tr.insertBefore(srch, $('btnBoard')); }
+  };
+  window.matchMedia('(max-width: 700px)').addEventListener('change', place); place();
+  /* the product list covers the whole phone screen, so while it is open the search box goes with it, at its top */
+  const inList = () => { if (!window.matchMedia('(max-width: 700px)').matches || $('popProduct').hidden) return; const bd = $('popProduct').querySelector('.popbd'); if (srch.parentNode !== bd) { bd.prepend(srch); $('presetQ').focus({ preventScroll: true }); } };
+  $('presetQ').addEventListener('focus', () => requestAnimationFrame(inList));
+  $('presetQBtn').addEventListener('click', () => requestAnimationFrame(inList));
+  new MutationObserver(() => { if ($('pops').hidden) place(); }).observe($('pops'), { attributes: true, attributeFilter: ['hidden'] });
+}
 for (const b of document.querySelectorAll('.mtabs button')) b.addEventListener('click', () => {
   APP.dataset.mtab = b.dataset.mtab; for (const x of document.querySelectorAll('.mtabs button')) x.setAttribute('aria-pressed', String(x === b));
 });
