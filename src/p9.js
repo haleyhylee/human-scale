@@ -116,11 +116,11 @@ $('btnUpModel').addEventListener('click', () => { openPop('product'); $('fileIn'
 
 /* ---------- people: silhouettes drawn to scale ---------- */
 /* each figure in units of 1/100 of its standing height, feet at y = 100, after the reference figure: one smooth closed outline for
-   the body and arms, the head an ellipse over it. Every shape is drawn twice, in ink a little fatter and then in white, so where
+   the head, body and arms. Every shape is drawn twice, in ink a little fatter and then in white, so where
    shapes overlap (head and neck, hair, a skirt) one thin outline runs round the whole */
 const SIL = {
-  adultM: { heads: 7.4, leg: 0.465, sw: 12.6, aw: 3.6, wx: 7.4, hw: 7.9 },
-  adultF: { heads: 7.4, leg: 0.47, sw: 11.8, aw: 3.2, wx: 6.4, hw: 8.2, hair: 'bob', skirt: true },
+  adultM: { heads: 7.4, leg: 0.465, sw: 12.6, aw: 3.6, wx: 6.9, hw: 7.9 },
+  adultF: { heads: 7.4, leg: 0.47, sw: 11.8, aw: 3.2, wx: 6.4, hw: 8.4, hair: 'bob' },
   teen: { heads: 7.2, leg: 0.465, sw: 11.4, aw: 3.2, wx: 6.6, hw: 7.4, hair: 'tail' },
   child: { heads: 5.6, leg: 0.43, sw: 12.4, aw: 3.8, wx: 8, hw: 8.2 },
   elderF: { heads: 7.1, leg: 0.455, sw: 12.2, aw: 3.3, wx: 7.4, hw: 8.8, hair: 'bun', skirt: true, cane: true },
@@ -151,32 +151,44 @@ function silParts(k) {
     Ln([[-0.5, shY + 2.5], [3.2, shY + 16.5], [12, shY + 20.5]], 4.2); E(13.8, shY + 21, 2.6, 2.2);
     return { sh, under, over, vb: [-26, 4, 62, 96] };
   }
-  const { sw, aw, wx, hw } = o, cy = ry + 0.3, shY = hh * 1.4, nw = rx * 0.52, hip = 100 * (1 - o.leg), cr = hip + 1.5;
-  const wrist = hip + 1, tip = wrist + hh * 0.62, elb = (shY + wrist) / 2 - 1, waist = shY + (hip - shY) * 0.55, knee = (cr + 100) / 2 + 1, ax = hw * 0.5;
-  if (o.hair === 'bob') E(0, cy + 1.2, rx * 1.2, ry * 1.08);
-  if (o.hair === 'bun') E(0, cy - ry - 0.2, 2.6, 2.3);
-  if (o.hair === 'tail') E(rx * 1.02, cy + ry * 0.3, 1.7, 4);
-  E(0, cy, rx, ry);
-  D(mirrorPath([nw, cy + ry * 0.75], [
-    LINE([nw, cy + ry * 0.75], [nw, shY - 1.8]),
-    [[nw + 0.3, shY - 0.3], [sw - 4.4, shY - 1], [sw - 1.5, shY + 0.7]], // the shoulder
-    [[sw - 0.2, shY + 1.4], [sw + 0.3, shY + 3.6], [sw + 0.3, shY + 6.5]],
-    [[sw + 0.4, shY + 11], [sw + 0.7, elb - 3], [sw + 0.8, elb]], // the outside of the arm
-    [[sw + 0.9, elb + 5], [sw + 1.2, wrist - 4], [sw + 1.2, wrist]],
-    [[sw + 1.9, wrist + 3.2], [sw + 1.6, tip], [sw - 0.5, tip]], // the hand
-    [[sw - 2.4, tip], [sw - 2.8, wrist + 3.4], [sw + 1.2 - aw, wrist]],
-    [[sw + 1.1 - aw, wrist - 5], [sw + 0.8 - aw, elb + 4], [sw + 0.7 - aw, elb]], // the inside of the arm, up to the armpit
-    [[sw + 0.5 - aw, elb - 5], [sw + 0.3 - aw, shY + 10], [sw - aw, shY + 7.5]],
-    [[sw - aw - 0.5, shY + 12], [wx, waist - 5], [wx, waist]], // the side, the waist and the hip
-    [[wx, waist + 4], [hw, hip - 6], [hw, hip]],
-    [[hw, hip + 10], [hw * 0.88, knee - 8], [hw * 0.8, knee]], // the outside of the leg
-    [[hw * 0.84, knee + 7], [ax + 2.3, 90], [ax + 2.1, 95.6]],
-    [[ax + 2.1, 97], [ax + 5.4, 97.4], [ax + 5.4, 99.1]], // the foot
-    [[ax + 5.4, 100], [ax + 4.8, 100], [ax + 3.8, 100]],
-    LINE([ax + 3.8, 100], [ax - 1.6, 100]),
-    [[ax - 2.5, 100], [ax - 2.5, 98.8], [ax - 2.2, 97.4]],
-    [[ax - 1.9, 92], [1.5, knee + 6], [1.3, knee]], // the inside of the leg, up to the crotch
-    [[1.1, knee - 8], [0.9, cr + 3], [0, cr]],
+  /* one outline from the crown round the head, down the neck, over the trapezius and shoulder, down the outside of the arm, round a hand
+     with a thumb, back up the inside of the arm to the armpit, down the side, the waist and the hip, the thigh, knee and calf, round a
+     small foot and up the inside of the leg to the crotch */
+  const { sw, aw, wx, hw } = o, H = hh, hr = H * 0.4, cy = H * 0.47, nw = H * 0.22, hip = 100 * (1 - o.leg), cr = hip + 2.5;
+  const shY = H * 1.5, wrist = hip - 1.5, tip = wrist + H * 0.58, elb = (shY + wrist) / 2 + 1, ap = Math.min(H * 2.05, elb - 4);
+  const waist = ap + (hip - ap) * 0.48, knee = hip + (100 - hip) * 0.45, kx = hw * 0.74, axo = hw * 0.32 + 1.7, axi = 2.3, ci = 1.5, ki = 1.2;
+  const wi = sw + 0.3 - aw * 0.72, ei = sw + 0.4 - aw, side = sw - aw - 1.9;
+  if (o.hair === 'bob') D(mirrorPath([0, -0.7], [[[hr * 0.7, -0.7], [hr + 1, H * 0.12], [hr + 1, H * 0.5]], LINE([hr + 1, H * 0.5], [hr + 1.1, H * 1.02]), LINE([hr + 1.1, H * 1.02], [0, H * 1.02])]));
+  if (o.hair === 'bun') E(0, -1.6, 2.6, 2.3);
+  if (o.hair === 'tail') E(hr + 0.3, cy + 1.5, 1.6, 4);
+  D(mirrorPath([0, 0], [
+    [[hr * 0.56, 0], [hr, H * 0.17], [hr, cy]], // the head
+    [[hr, H * 0.68], [hr * 0.78, H * 0.88], [hr * 0.52, H * 0.95]],
+    [[hr * 0.4, H * 0.99], [nw, H * 1.0], [nw, H * 1.08]], // the chin into the neck
+    [[nw, H * 1.2], [nw + 1.2, H * 1.3], [nw + 3, H * 1.36]], // the trapezius
+    [[sw - 4.5, H * 1.4], [sw - 1.8, H * 1.42], [sw - 0.5, shY + 0.4]], // the shoulder
+    [[sw + 0.3, shY + 1.4], [sw + 0.5, shY + 3], [sw + 0.5, shY + 5.5]],
+    [[sw + 0.5, elb - 6], [sw + 0.2, elb - 2], [sw + 0.2, elb]], // the outside of the arm
+    [[sw + 0.2, elb + 4], [sw + 0.6, wrist - 5], [sw + 0.4, wrist]],
+    [[sw + 0.8, wrist + 2.5], [sw + 0.9, tip - 3], [sw + 0.2, tip - 0.9]], // the hand
+    [[sw - 0.3, tip + 0.2], [sw - 1.4, tip + 0.2], [sw - 1.9, tip - 1.2]],
+    [[sw - 2.4, tip - 3], [wi - 0.7, wrist + 4], [wi - 0.7, wrist + 2.6]], // the thumb
+    [[wi - 0.7, wrist + 1.4], [wi, wrist + 0.6], [wi, wrist]],
+    [[wi - 0.2, wrist - 5], [ei, elb + 4], [ei, elb]], // the inside of the arm, up to the armpit
+    [[ei, elb - 5], [sw - aw + 0.2, ap + 2], [sw - aw, ap]],
+    [[side + 0.1, ap + 1], [side, ap + 2], [side, ap + 4]], // the side, the waist and the hip
+    [[side, waist - 5], [wx, waist - 3], [wx, waist]],
+    [[wx, waist + 4], [hw, hip - 7], [hw, hip - 1]],
+    [[hw, hip + 8], [kx + 0.6, knee - 9], [kx, knee]], // the thigh, the knee and the calf
+    [[kx - 0.2, knee + 3], [kx + 0.6, knee + 6], [kx + 0.5, knee + 10]],
+    [[kx + 0.4, knee + 16], [axo + 0.3, 90], [axo, 94]],
+    [[axo + 0.1, 96.2], [axo + 1.6, 97.4], [axo + 1.7, 98.8]], // the foot
+    [[axo + 1.8, 100], [axo + 0.6, 100], [axo - 0.2, 100]],
+    LINE([axo - 0.2, 100], [axi - 0.2, 100]),
+    [[axi - 0.7, 100], [axi - 0.6, 98.4], [axi - 0.3, 97.2]],
+    [[axi, 94], [ci, 88], [ci, knee + 9]], // the inside of the leg, up to the crotch
+    [[ci, knee + 3], [ki, knee + 1], [ki, knee]],
+    [[ki, knee - 10], [0.6, cr + 5], [0, cr]],
   ]));
   if (o.skirt) D(mirrorPath([0, waist], [LINE([0, waist], [wx, waist]), [[wx, waist + 4], [hw, hip - 6], [hw, hip]], LINE([hw, hip], [hw + 2.2, knee - 4]), LINE([hw + 2.2, knee - 4], [0, knee - 4])]));
   if (o.cane) over.push({ t: 'l', pts: [[sw - 1.8, wrist + 1.4], [sw + 0.6, wrist + 0.4], [sw + 1.6, wrist + 2.4], [sw + 2.6, 100]], w: 1.3 });
