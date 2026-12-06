@@ -28,8 +28,8 @@ const IC = {
   search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3l5 5"/>',
   message: '<path d="M20.5 15.5a2 2 0 0 1-2 2H8l-4.5 4V5.5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/>',
   iso: '<path d="M3.5 7.5L12 3l8.5 4.5"/><path d="M3.5 7.5v9M12 3v9M20.5 7.5v9"/><path d="M12 12l8.5 4.5L12 21l-8.5-4.5z"/>', // an open box from above: the back edges, the uprights and the floor
-  orbit: '<text x="14.6" y="11.3" text-anchor="middle" font-size="9.2" font-weight="600" letter-spacing="-0.2" font-family="Inter, sans-serif">360</text><circle cx="25.1" cy="4.5" r="1.3"/><path d="M6.6 8.95A12.5 4.8 0 1 0 23.4 8.95"/>', // as drawn in the Figma file: 360 in a weight that matches the line, sitting inside an open ring, the degree mark clear of it; no arrowhead
-  eye: '<path d="M4 14.5C5.9 10.3 8.7 8 12 8s6.1 2.3 8 6.5"/><circle cx="12" cy="14.8" r="3"/>',
+  orbit: '<text x="16" y="10.05" text-anchor="middle" font-size="10.2" font-weight="700" textLength="19.2" lengthAdjust="spacingAndGlyphs" font-family="Inter, sans-serif">360</text><circle cx="28.16" cy="2.01" r="1.28"/><path d="M4.4 8.63A15.36 6.43 0 1 0 27.6 8.63"/>', // traced from the Figma image (1200 px) at 1/37.5: the ring runs the full width and opens under the number, bold 360 sits on the ring's shoulders, the degree ring top right
+  eye: '<path d="M4 13.6C5.9 9.4 8.7 7.1 12 7.1s6.1 2.3 8 6.5"/><circle cx="12" cy="13.9" r="3"/>', // ink centred on the box, like the cube and the 360
   cam: '<rect x="2.5" y="6.5" width="12.5" height="11" rx="1"/><path d="M15 10.5l6.5-3.5v10L15 13.5"/>',
   wire: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/>',
   pen: '<circle cx="12" cy="12" r="9"/><path d="M3.2 13.2c1.6 1.6 6.8 3.7 17.6 0"/><path d="M12 3c-1.9 4-4.4 13.4 0 18"/>',
@@ -356,7 +356,7 @@ function buildBoard(force) {
     box.replaceChildren(s); return;
   }
   if (box.dataset.lang === LANG && !force) return; box.dataset.lang = LANG;
-  const KINDS = [['bug', '버그 제보', 'Bug', '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.3v.2"/>'], ['love', '잘 썼어요', 'Loved it', IC.thumb], ['idea', '아이디어', 'Idea', '<path d="M9.5 17.5h5M10.5 20.5h3"/><path d="M9 14.6A6 6 0 1 1 15 14.6V17.5H9z"/>']]; // thin line icons, like the rest
+  const KINDS = [['bug', '버그 제보', 'Bug', '<path d="M12 3.8L21.2 19.8H2.8z"/><path d="M12 9.8v4.8M12 17.2v.2"/>'], ['love', '잘 썼어요', 'Loved it', IC.thumb], ['idea', '아이디어', 'Idea', '<path d="M9.5 17.5h5M10.5 20.5h3"/><path d="M9 14.6A6 6 0 1 1 15 14.6V17.5H9z"/>']]; // thin line icons, like the rest
   box.innerHTML = `<form class="bform"><div class="bkinds" role="group"></div><input type="text" name="who" maxlength="40" autocomplete="nickname"><textarea name="msg" maxlength="3000" required></textarea><p class="bnote"></p><button type="submit" class="bsend"></button></form>`;
   const fm = box.querySelector('form'), kinds = fm.querySelector('.bkinds');
   kinds.replaceChildren(...KINDS.map(([k, ko, en, ic]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.innerHTML = `<svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span>${L(ko, en)}</span>`; b.setAttribute('aria-pressed', String(k === boardKind)); b.addEventListener('click', () => { boardKind = k; for (const c of kinds.children) c.setAttribute('aria-pressed', String(c.dataset.k === k)); }); return b; }));

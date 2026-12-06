@@ -988,6 +988,24 @@ svg.ic.xmark { width: 18px; height: 18px; }
 .wcard .wgo, .wcard .wgo:focus, .wcard .wgo:focus-visible { outline: none; box-shadow: none !important; border: 0; }
 /* colours: a little air between the picked colour and its code */
 .pane .colrow input { margin-left: 10px; }
+/* the view row: icons and names centred top to bottom; the 360 at its Figma size, the eye a size up */
+.vopt { justify-content: center; padding: 1.5px 0 0; gap: 5px; }
+#vThird svg { width: 30px; height: 18.75px; margin: 0.625px 0; }
+#vFirst svg { width: 23px; height: 23px; margin: -1.5px 0; }
+/* the scene row: centred top to bottom, the first and last names on the panel's text edges */
+.acts { display: flex; justify-content: space-between; align-items: center; padding: 0 30px; }
+.acts .act { position: relative; top: -2px; }
+.acts .act .btn.ico { margin: 0 -10px; }
+/* several together: "remove picked" right after the unit names, on their line */
+.pane .unitline { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 18px; margin-top: 6px; }
+.pane .unitline #unitSeg { margin-top: 0; }
+.pane .unitline #unitDel, .pane .unitline #unitDel:hover:not(:disabled) { height: auto; min-height: 0; padding: 0 0 3px; border: 0; border-bottom: 1px solid currentColor; border-radius: 0; background: none; font: 400 12px/1.2 var(--font-body); color: var(--ink-2); margin-bottom: 0; }
+.pane .unitline #unitDel:hover:not(:disabled) { color: var(--ink); }
+.pane .unitline #unitDel:disabled { color: var(--mute); border-bottom-color: transparent; }
+/* the guestbook pick properly bold */
+.board .bkinds button[aria-pressed="true"], .board .bkinds button[aria-pressed="true"]:hover { font-weight: 700; }
+/* one light grey for every hint, "Default" included, whether it can be pressed or not */
+.pane .reset:disabled { color: var(--mute); }
 /* ---- narrower screens: the columns stack under the 3D view and the page scrolls ---- */
 @media (max-width: 1100px) { :root { --colw: 260px; } .camblk { grid-template-columns: 136px 1fr; padding-left: 18px; } .who .whofig { left: 120px; } .who .chev.l { left: 98px; } .who .chev.r { left: 196px; } .bc { padding: 0 72px; } }
 @media (max-width: 860px) {
@@ -1038,7 +1056,7 @@ svg.ic.xmark { width: 18px; height: 18px; }
   .prodblk { padding: 16px 20px 14px; }
   .vrow { padding: 0 20px; }
   .camblk { grid-template-columns: 150px 1fr; padding: 14px 20px 12px 24px; }
-  .acts { padding: 0 16px; }
+  .acts { padding: 0 20px; } /* the first and last names on the panel's text edges */
   .who { margin-top: 0; }
   .who .whofig { left: auto; right: 34px; } .who .chev.l { left: auto; right: 112px; } .who .chev.r { left: auto; right: 0; } /* the figure and its arrows to the right edge */
   .hs2 > .bc { display: none; }
@@ -1451,8 +1469,8 @@ to solve everyday product scale guesswork.">일상적인 제품들의 스케일 
           </div>
           <div class="field" id="unitField" hidden>
             <div class="label"><span id="unitLbl">유닛 이어 붙이기</span> <span class="muted" id="unitSub">최대 3개 · 1mm 간격 · 크기는 고른 유닛 것</span></div>
-            <div class="seg" id="unitSeg" role="group" aria-label="사람이 쓸 유닛" data-en-aria="Unit the person uses"></div>
-            <div class="chips unit-acts"><button type="button" class="chip" id="unitAddL" data-en="+ Left">+ 왼쪽에</button><button type="button" class="chip" id="unitAddR" data-en="+ Right">+ 오른쪽에</button><button type="button" class="chip" id="unitAddT" data-en="+ On top" hidden>+ 위에</button><button type="button" class="chip" id="unitDel">고른 유닛 빼기</button></div>
+            <div class="unitline"><div class="seg" id="unitSeg" role="group" aria-label="사람이 쓸 유닛" data-en-aria="Unit the person uses"></div><button type="button" class="chip" id="unitDel">고른 유닛 빼기</button></div>
+            <div class="chips unit-acts"><button type="button" class="chip" id="unitAddL" data-en="+ Left">+ 왼쪽에</button><button type="button" class="chip" id="unitAddR" data-en="+ Right">+ 오른쪽에</button><button type="button" class="chip" id="unitAddT" data-en="+ On top" hidden>+ 위에</button></div>
             <div class="dimrow surfrow" id="gapRow" hidden><label for="gapIn" id="gapLbl">간격</label><input type="range" id="gapIn" min="0" max="1000" step="5"><input type="number" id="gapNum" inputmode="decimal" min="0" max="3000" step="1"></div>
             <p class="hint" id="unitHint"></p>
           </div>
