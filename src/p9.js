@@ -61,6 +61,23 @@ function orderStd() {
 }
 { const f = setLang; setLang = function (v) { const was = LANG; f(v); if (LANG !== was) setStd(LANG === 'ko' ? 'ko' : 'intl'); orderStd(); }; }
 orderStd();
+/* typesetting, on the page only (exports keep plain spaces): a number stays with its unit, a short aside in brackets moves as one
+   piece, and a joining sign (· ≈ × ~ →) stays with what follows it, so no line ends on "(5% of" or a bare "mm" */
+{
+  const NB = ' ', UNIT = 'mm|cm|m|kg|N|g|°|%|spans?|px|뼘|번|개|초|분';
+  const glue = (s) => s
+    .replace(new RegExp(`(\\d)[ \\u00a0]+(${UNIT})(?![\\w가-힣])`, 'g'), `$1${NB}$2`)
+    .replace(/\(([^()\n]{1,26})\)/g, (m, x) => `(${x.replace(/ /g, NB)})`)
+    .replace(/ ([·≈×~→]) /g, ` $1${NB}`);
+  const SKIP = /^(SCRIPT|STYLE|TEXTAREA|INPUT|SELECT|CANVAS|svg)$/i;
+  const fix = (n) => {
+    if (n.nodeType === 3) { if (n.parentNode && !SKIP.test(n.parentNode.nodeName) && !n.parentNode.isContentEditable) { const t = glue(n.data); if (t !== n.data) n.data = t; } }
+    else if (n.nodeType === 1 && !SKIP.test(n.nodeName)) for (const c of n.childNodes) fix(c);
+  };
+  fix(document.body);
+  new MutationObserver((ms) => { for (const m of ms) { if (m.type === 'characterData') fix(m.target); else for (const a of m.addedNodes) fix(a); } })
+    .observe(document.body, { subtree: true, childList: true, characterData: true });
+}
 LV_ICON.good = IC.thumb; // the checks' 'good' is the same thumb as the top bar's, in green line
 /* the scene buttons' play and stop, in outline like the rest */
 ICO.play = '<path d="M8 5.5l10.5 6.5L8 18.5z"/>'; ICO.rest = '<rect x="7" y="7" width="10" height="10"/>';
@@ -141,14 +158,21 @@ function silParts(k) {
   const o = SIL[k], hh = 100 / o.heads, ry = hh * 0.5, rx = ry * 0.8, sh = [], under = [], over = [];
   const E = (cx, cy, rx, ry) => sh.push({ t: 'e', cx, cy, rx, ry }), D = (d) => sh.push({ t: 'd', d }), Ln = (pts, w) => sh.push({ t: 'l', pts, w }), Pg = (pts, w = 3) => sh.push({ t: 'p', pts, w });
   if (o.seat) { // side on, in a wheelchair, facing right
-    const hip = 70, shY = hip - (100 * (1 - o.leg) - hh * 1.42), cy = shY - hh * 0.92;
-    // the frame behind the person; the near wheel in front of them, filled white so it hides the hip and thigh; wheel and caster stand on y = 100
-    under.push({ t: 'c', cx: 27, cy: 96.5, r: 3.5, w: 1.2 }, { t: 'l', pts: [[-8, shY + 7], [-8, hip + 4], [22, hip + 4], [27, 93]], w: 1.3 });
+    /* side on, facing right, in the same single outline as the standing figures: one line from the crown down the face, the chest
+       and belly, along the top of the thigh, round the knee, down the shin and round the foot, back under the calf and thigh, up the
+       back and round the head; the arm a second outline over it, resting the hand on the rim. The frame stays behind the person; the
+       near wheel is drawn in front, filled white, so it hides the hip and lap. Wheel, caster and footplate stand on y = 100 */
+    under.push({ t: 'l', pts: [[-9.6, 44], [-9.6, 76.8], [21, 76.8], [24.4, 99.2], [34, 99.2]], w: 1.3 }, { t: 'l', pts: [[18, 76.8], [15.6, 93]], w: 1.2 }, { t: 'c', cx: 15.6, cy: 96.5, r: 3.5, w: 1.2 });
     over.push({ t: 'c', cx: -1, cy: 79, r: 21, w: 1.3, fill: '#fff' }, { t: 'c', cx: -1, cy: 79, r: 2.2, w: 1.1 });
-    E(1.8, cy, rx * 0.95, ry); Ln([[0.6, cy + ry - 1.5], [0, shY + 1]], rx * 0.8);
-    Pg([[-5.6, shY - 1], [5, shY - 1], [5.6, hip + 3], [-6.2, hip + 3]]);
-    Ln([[0, hip], [24, hip + 1]], 9.4); Ln([[24, hip + 1], [25.4, 95]], 6.4); Ln([[24.2, 97.2], [31, 97.2]], 3.4);
-    Ln([[-0.5, shY + 2.5], [3.2, shY + 16.5], [12, shY + 20.5]], 4.2); E(13.8, shY + 21, 2.6, 2.2);
+    D('M1.5 15.7C5.6 15.7 8 18.6 7.9 22.4C7.9 24 8.6 24.8 8.4 25.6C8.2 26.6 7.6 27.6 7.2 28.4C6.6 29.6 4.8 29.8 3.8 29.6'
+      + 'C3.6 30.6 3.8 32 4.2 33.2C4.6 34.4 5.6 35 6 37C6.6 41 6.8 48 6.4 55C6.2 60 6.4 64 7.5 66.5'
+      + 'C12 66.2 20 66 23.6 66.4C26.6 66.8 28.4 68.6 28.2 71.8C28 78 27.8 86 27.6 93.6'
+      + 'C28.6 94.4 31.4 95.2 33 95.8C34.4 96.4 34.2 98.6 32.6 98.6L25.2 98.6C24 98.6 23.6 97.4 23.8 96'
+      + 'C23.6 90 23.8 82 22.6 76.4C21.6 75.4 20 75.6 18 75.6C10 75.8 2 76 -3.6 75.4C-6.6 75 -7.6 72.6 -7.4 70'
+      + 'C-7.2 64 -6.4 56 -6.2 50C-6 46 -7 40 -6.6 36.6C-6.2 33.8 -3.6 32.4 -1.4 31.6'
+      + 'C-0.6 31 -0.8 29.6 -1.4 28.6C-4.6 27 -5.4 24 -5.2 21.8C-5 17.8 -2 15.7 1.5 15.7Z');
+    over.push({ t: 'd', d: 'M-2.8 36.5C-3 33.6 2.6 33.4 2.8 36.6L3.4 50.6C3.4 51 3.8 51.6 4.4 51.8L13 54.6C15 54.6 17 55.4 17.4 56.6'
+      + 'C17.6 57.8 16.4 58.6 14.6 58.2L3.4 56.8C0.4 56.6 -1.2 55 -1.4 52.6Z' }); // the arm, outlined over the body
     return { sh, under, over, vb: [-26, 4, 62, 96] };
   }
   /* one outline from the crown round the head, down the neck, over the trapezius and shoulder, down the outside of the arm, round a hand
@@ -197,7 +221,7 @@ function silParts(k) {
 function silSVG(k, unitPx, title) { // unitPx: pixels per 1/100 of the person's height
   const P = silParts(k), s = unitPx, ow = 1.3 / s, f = fx;
   const one = (x, fat, ink) => x.t === 'e' ? `<ellipse cx="${f(x.cx)}" cy="${f(x.cy)}" rx="${f(x.rx)}" ry="${f(x.ry)}" stroke-width="${fat ? f(ow * 2) : 0}"/>`
-    : x.t === 'd' ? `<path d="${x.d}" stroke-width="${fat ? f(ow * 2) : 0}"/>`
+    : x.t === 'd' ? (ink ? `<path d="${x.d}" fill="#fff" stroke-width="${f(ow)}"/>` : `<path d="${x.d}" stroke-width="${fat ? f(ow * 2) : 0}"/>`)
     : x.t === 'p' ? `<polygon points="${x.pts.map((p) => p.map(f).join(',')).join(' ')}" stroke-width="${f(x.w + (fat ? ow * 2 : 0))}"/>`
     : x.t === 'c' ? `<circle cx="${x.cx}" cy="${x.cy}" r="${x.r}" fill="${x.fill || 'none'}" stroke-width="${f(x.w / s)}"/>`
     : `<polyline points="${x.pts.map((p) => p.map(f).join(',')).join(' ')}" fill="none" stroke-width="${f(ink ? x.w / s : x.w + (fat ? ow * 2 : 0))}"/>`;

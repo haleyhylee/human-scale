@@ -905,6 +905,9 @@ svg.ic text { fill: currentColor; stroke: none; }
 .pane .seg.matsw button, .pane .seg.matsw button + button { font-size: 9px; letter-spacing: 0; }
 /* a little air between the rows of a product's details */
 .pane .det .dimrow, .pane .det .dimrow.num { padding-top: 4px; padding-bottom: 4px; }
+/* text: Korean breaks between words, and paragraphs avoid a lone word on their last line */
+#app, .pop, .colpop, .welcome, .toast { word-break: keep-all; overflow-wrap: break-word; text-wrap: pretty; }
+#app h1, #app h2, #app h3, .pop h2, .pop h3 { text-wrap: balance; }
 /* ---- narrower screens: the columns stack under the 3D view and the page scrolls ---- */
 @media (max-width: 1100px) { :root { --colw: 260px; } .camblk { grid-template-columns: 136px 1fr; padding-left: 18px; } .who .whofig { left: 120px; } .who .chev.l { left: 98px; } .who .chev.r { left: 196px; } .bc { padding: 0 72px; } }
 @media (max-width: 860px) {
