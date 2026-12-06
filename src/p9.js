@@ -459,4 +459,12 @@ for (const m of document.querySelectorAll('.more')) {
   const put = () => { if (!mq.matches) { if (card.parentNode !== stick) stick.append(card); } else if (card.parentNode === stick) $('mineField').before(card); };
   put(); mq.addEventListener('change', put);
 }
+{ // material: ‹ › step through the swatches, like the colour's
+  const seg = () => $('matRows').querySelector('.seg.matsw'), btns = () => { const s = seg(); return s ? [...s.children].filter((b) => !b.hidden && !b.disabled) : []; };
+  const at = () => btns().findIndex((b) => b.getAttribute('aria-pressed') === 'true');
+  const sync = () => { const n = btns().length, i = at(); $('matPrev').disabled = n < 2 || i <= 0; $('matNext').disabled = n < 2 || i < 0 || i >= n - 1; };
+  const step = (d) => { const b = btns()[at() + d]; if (b) b.click(); sync(); };
+  $('matPrev').addEventListener('click', () => step(-1)); $('matNext').addEventListener('click', () => step(1));
+  new MutationObserver(sync).observe($('matRows'), { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-pressed', 'hidden', 'disabled'] });
+}
 applyLang(); updateToast(); refresh({ refit: true });

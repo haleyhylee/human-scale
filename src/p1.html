@@ -1088,7 +1088,17 @@ svg.ic.xmark { width: 18px; height: 18px; }
 .pane #ceilOn .roofic { width: 31px; height: 31px; margin-right: -26px; color: var(--ink); } /* close before On, within the row's own gap; as big as the word beside it */
 .pane #ceilOn:has(button[data-v="off"][aria-pressed="true"]) .roofic { color: var(--mute); } /* no ceiling: the roof as faint as the On beside it */
 .pane #ceilField > .label { flex-wrap: wrap; row-gap: 2px; }
-.pane #ceilField > .label .ceilsub { order: 3; flex: 0 0 100%; }
+.pane #ceilField > .label .ceilsub { order: 1; margin-left: 8px; } /* the note beside the title, Default still at the far right */
+.pane #ceilField > .label #ceilReset { order: 2; margin-left: auto; }
+/* your image: a box like a colour swatch with a picture in it, its name beside it; fill or fit on the right, one above the other */
+.pane .imgrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; }
+.pane .imgpickw { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.pane .file.imgpick, .pane .file.imgpick:hover { display: inline-flex; align-items: center; gap: 10px; padding: 0; border: 0; color: var(--ink); font: 500 13px/1.3 var(--font-body); }
+.imgbox { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex: none; border: 1px solid rgba(0, 0, 0, 0.14); background: #fff; color: var(--ink-2); }
+.imgbox svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; }
+.pane .file.imgpick:hover .imgbox { border-color: var(--ink); color: var(--ink); }
+.pane .file.imgpick:hover span { color: var(--accent); }
+.pane #imgFitSeg { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; }
 /* detail choices in words (portrait or landscape …): light boxes like the places, with air before the sliders under them */
 .pane .det .dimrow.opt { margin-bottom: 12px; }
 .pane .det .seg[data-det]:not(.matsw) { display: grid; grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 6px; }
@@ -1630,14 +1640,16 @@ to solve everyday product scale guesswork.">일상적인 제품들의 스케일 
           </div>
           <div class="field" id="imgField" hidden>
             <div class="label"><span id="imgLbl">화면에 이미지</span> <span class="muted" data-en="put your own design on it">내 디자인 얹어 보기</span></div>
-            <div class="row2">
-              <label class="file"><input type="file" id="imgIn" accept="image/*"><span data-en="Choose image">이미지 선택</span></label>
-              <button type="button" class="btn" id="imgDel" hidden data-en="Remove">빼기</button>
+            <div class="imgrow">
+              <div class="imgpickw">
+                <label class="file imgpick"><input type="file" id="imgIn" accept="image/*"><i class="imgbox" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><circle cx="9" cy="10" r="1.7"/><path d="M4 17.5l5-4.5 3.5 3 3-2.5 4.5 4"/></svg></i><span data-en="Choose image">이미지 선택</span></label>
+                <button type="button" class="btn" id="imgDel" hidden data-en="Remove">빼기</button>
+              </div>
+              <div class="seg" id="imgFitSeg"><button type="button" data-v="fill" data-en="Fill">채우기</button><button type="button" data-v="fit" data-en="Fit whole image">이미지 전체 맞춤</button></div>
             </div>
-            <div class="seg full" id="imgFitSeg"><button type="button" data-v="fill" data-en="Fill">채우기</button><button type="button" data-v="fit" data-en="Fit whole image">이미지 전체 맞춤</button></div>
             <p class="hint" id="imgHint" data-en="Fill: edge to edge, the overflow cropped. Fit: the whole image, the rest left white. Kept until you close the page.">채우기: 면을 꽉 채우고 넘치는 부분은 잘라요. 맞춤: 이미지 전체가 보이고 남는 곳은 흰색이에요. 페이지를 닫기 전까지 유지돼요.</p>
           </div>
-          <div class="field det" id="matField" hidden><div class="label" data-en="Material">재질</div><div class="dimrows" id="matRows"></div></div>
+          <div class="field det" id="matField" hidden><div class="label"><span data-en="Material">재질</span><span class="colnav"><button type="button" class="cnav" id="matPrev" aria-label="이전 재질" data-en-aria="Previous material" title="이전 재질" data-en-title="Previous material">‹</button><button type="button" class="cnav" id="matNext" aria-label="다음 재질" data-en-aria="Next material" title="다음 재질" data-en-title="Next material">›</button></span></div><div class="dimrows" id="matRows"></div></div>
           <div class="field" id="colorField">
             <div class="label"><span data-en="Colour">제품 색상</span><span class="colnav"><button type="button" class="cnav" id="colPrev" aria-label="이전 색상" data-en-aria="Previous colour" title="이전 색상" data-en-title="Previous colour">‹</button><button type="button" class="cnav" id="colNext" aria-label="다음 색상" data-en-aria="Next colour" title="다음 색상" data-en-title="Next colour">›</button><button type="button" class="reset" id="colReset" data-en="Default">기본값</button></span></div>
             <div class="swatches" id="colSw"></div>
