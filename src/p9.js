@@ -123,8 +123,8 @@ const SIL = {
   adultF: { heads: 7.4, leg: 0.47, sw: 11.8, aw: 3.2, wx: 6.4, hw: 8.2, hair: 'bob', skirt: true },
   teen: { heads: 7.2, leg: 0.465, sw: 11.4, aw: 3.2, wx: 6.6, hw: 7.4, hair: 'tail' },
   child: { heads: 5.6, leg: 0.43, sw: 12.4, aw: 3.8, wx: 8, hw: 8.2 },
-  elderF: { heads: 7.1, leg: 0.455, sw: 12.2, aw: 3.3, wx: 7.4, hw: 8.8, hair: 'bun', skirt: true, cane: true, lean: 3 },
-  elderM: { heads: 7.1, leg: 0.455, sw: 12.2, aw: 3.6, wx: 8, hw: 8.2, cane: true, lean: 3 },
+  elderF: { heads: 7.1, leg: 0.455, sw: 12.2, aw: 3.3, wx: 7.4, hw: 8.8, hair: 'bun', skirt: true, cane: true },
+  elderM: { heads: 7.1, leg: 0.455, sw: 12.2, aw: 3.6, wx: 8, hw: 8.2, cane: true },
   wheel: { heads: 7.25, leg: 0.455, seat: true },
 };
 const fx = (n) => +n.toFixed(2);
@@ -142,13 +142,14 @@ function silParts(k) {
   const E = (cx, cy, rx, ry) => sh.push({ t: 'e', cx, cy, rx, ry }), D = (d) => sh.push({ t: 'd', d }), Ln = (pts, w) => sh.push({ t: 'l', pts, w }), Pg = (pts, w = 3) => sh.push({ t: 'p', pts, w });
   if (o.seat) { // side on, in a wheelchair, facing right
     const hip = 70, shY = hip - (100 * (1 - o.leg) - hh * 1.42), cy = shY - hh * 0.92;
-    under.push({ t: 'c', cx: -1, cy: 78, r: 21, w: 1.3 }, { t: 'c', cx: -1, cy: 78, r: 2.2, w: 1.1 }, { t: 'c', cx: 27, cy: 96.4, r: 3.5, w: 1.2 },
-      { t: 'l', pts: [[-12, shY - 1], [-8, shY - 1], [-8, hip + 4], [22, hip + 4], [27, 92]], w: 1.3 }, { t: 'l', pts: [[23, 99], [33, 99]], w: 1.3 });
+    // the frame behind the person; the near wheel in front of them, filled white so it hides the hip and thigh; wheel and caster stand on y = 100
+    under.push({ t: 'c', cx: 27, cy: 96.5, r: 3.5, w: 1.2 }, { t: 'l', pts: [[-8, shY + 7], [-8, hip + 4], [22, hip + 4], [27, 93]], w: 1.3 });
+    over.push({ t: 'c', cx: -1, cy: 79, r: 21, w: 1.3, fill: '#fff' }, { t: 'c', cx: -1, cy: 79, r: 2.2, w: 1.1 });
     E(1.8, cy, rx * 0.95, ry); Ln([[0.6, cy + ry - 1.5], [0, shY + 1]], rx * 0.8);
     Pg([[-5.6, shY - 1], [5, shY - 1], [5.6, hip + 3], [-6.2, hip + 3]]);
     Ln([[0, hip], [24, hip + 1]], 9.4); Ln([[24, hip + 1], [25.4, 95]], 6.4); Ln([[24.2, 97.2], [31, 97.2]], 3.4);
     Ln([[-0.5, shY + 2.5], [3.2, shY + 16.5], [12, shY + 20.5]], 4.2); E(13.8, shY + 21, 2.6, 2.2);
-    return { sh, under, over, vb: [-26, 6, 62, 98] };
+    return { sh, under, over, vb: [-26, 4, 62, 96] };
   }
   const { sw, aw, wx, hw } = o, cy = ry + 0.3, shY = hh * 1.4, nw = rx * 0.52, hip = 100 * (1 - o.leg), cr = hip + 1.5;
   const wrist = hip + 1, tip = wrist + hh * 0.62, elb = (shY + wrist) / 2 - 1, waist = shY + (hip - shY) * 0.55, knee = (cr + 100) / 2 + 1, ax = hw * 0.5;
@@ -186,7 +187,7 @@ function silSVG(k, unitPx, title) { // unitPx: pixels per 1/100 of the person's 
   const one = (x, fat, ink) => x.t === 'e' ? `<ellipse cx="${f(x.cx)}" cy="${f(x.cy)}" rx="${f(x.rx)}" ry="${f(x.ry)}" stroke-width="${fat ? f(ow * 2) : 0}"/>`
     : x.t === 'd' ? `<path d="${x.d}" stroke-width="${fat ? f(ow * 2) : 0}"/>`
     : x.t === 'p' ? `<polygon points="${x.pts.map((p) => p.map(f).join(',')).join(' ')}" stroke-width="${f(x.w + (fat ? ow * 2 : 0))}"/>`
-    : x.t === 'c' ? `<circle cx="${x.cx}" cy="${x.cy}" r="${x.r}" fill="none" stroke-width="${f(x.w / s)}"/>`
+    : x.t === 'c' ? `<circle cx="${x.cx}" cy="${x.cy}" r="${x.r}" fill="${x.fill || 'none'}" stroke-width="${f(x.w / s)}"/>`
     : `<polyline points="${x.pts.map((p) => p.map(f).join(',')).join(' ')}" fill="none" stroke-width="${f(ink ? x.w / s : x.w + (fat ? ow * 2 : 0))}"/>`;
   const [vx, vy, vw, vh] = P.vb, body = P.sh;
   return `<svg class="sil" width="${f(vw * s)}" height="${f(vh * s)}" viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="${title || ''}">`
