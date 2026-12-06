@@ -1057,6 +1057,8 @@ svg.ic.xmark { width: 18px; height: 18px; }
 .pane #unitField > .label { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .pane #unitField > .label #unitSub { text-align: right; }
 .pane .unitline #unitDel { margin-left: auto; }
+/* the checks dot: only once there is a verdict to show (while loading it would be a stray orange dot) */
+.vdot:not([data-lv]) { display: none; }
 /* ---- narrower screens: the columns stack under the 3D view and the page scrolls ---- */
 @media (max-width: 1100px) { :root { --colw: 260px; } .camblk { grid-template-columns: 136px 1fr; padding-left: 18px; } .who .whofig { left: 120px; } .who .chev.l { left: 98px; } .who .chev.r { left: 196px; } .bc { padding: 0 72px; } }
 @media (max-width: 860px) {
@@ -1126,7 +1128,8 @@ svg.ic.xmark { width: 18px; height: 18px; }
   .bhint > span { display: block; }
   /* the top bar: the same edge and step on both sides, so the title sits in the middle */
   .hs2 > .tl { padding: 0 0 0 6px; gap: 0; } .hs2 > .tr { padding: 0 6px 0 0; gap: 0; }
-  .hs2 > .tl .ibtn, .hs2 > .tr .ibtn, .hs2 > .tr .checksbtn { width: 40px; height: 40px; }  /* the tip: a slim strip, so the 3D view stays in sight */
+  .hs2 > .tl .ibtn, .hs2 > .tr .ibtn, .hs2 > .tr .checksbtn { width: 40px; height: 40px; }
+  .hs2 > .tl .checksbtn { visibility: hidden; } /* on phones it belongs at the right; unseen until it is moved there */  /* the tip: a slim strip, so the 3D view stays in sight */
   .hs2 .tipdock { bottom: 6px; padding-inline: 6px; }
   .hs2 .toast { width: 100%; gap: 6px; padding: 5px 6px 5px 9px; background: rgba(255, 255, 255, 0.88); }
   .hs2 .toast .kicker { font-size: 9.5px; margin-bottom: 1px; }
