@@ -480,4 +480,11 @@ for (const m of document.querySelectorAll('.more')) {
   new ResizeObserver(fit).observe(seg);
   new MutationObserver(fit).observe(seg, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden'] });
 }
+{ // the view's background: white, then a few soft tones; each press the next one, kept for the next visit
+  const BGS = ['', '#f2f1ed', '#e6e8eb', '#efe7da', '#d2d4d6'], root = document.documentElement;
+  let i = Math.max(0, BGS.indexOf(localStorage.getItem('hs-bg') || ''));
+  const set = () => { if (BGS[i]) root.style.setProperty('--viewport', BGS[i]); else root.style.removeProperty('--viewport'); applyTheme(); refresh({}); };
+  if (i) set();
+  $('bgBtn').addEventListener('click', () => { i = (i + 1) % BGS.length; try { localStorage.setItem('hs-bg', BGS[i]); } catch {} set(); });
+}
 applyLang(); updateToast(); refresh({ refit: true });

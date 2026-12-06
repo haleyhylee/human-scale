@@ -542,6 +542,9 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 .cube:hover { background: #f6f6f6; }
 .cube:disabled { opacity: 0.35; cursor: default; }
 .camr { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; }
+.bgbtn { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 0; font: 400 12px var(--font-body); color: var(--ink); cursor: pointer; } /* the view's background: a dot of the colour, each press the next one */
+.bgbtn i { width: 16px; height: 16px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--ink) 35%, transparent); background: var(--viewport); }
+.bgbtn:hover i { border-color: var(--ink); }
 .camblk .lens { height: 16px; border: 0; background: none; overflow: visible; gap: 6px; align-items: center; }
 .camblk .lens > .ll { padding: 0; color: var(--ink); }
 .camblk .lens .dial { padding: 0; font: 400 13px var(--font-body); color: var(--ink); gap: 4px; }
@@ -1305,6 +1308,7 @@ to solve everyday product scale guesswork.">일상적인 제품들의 스케일 
       </div>
       <div class="camr">
         <div class="lens" id="lensSeg"><button type="button" class="ll" id="lensDef" title="렌즈 (화각) · 누르면 기본값" data-en-title="Lens (field of view) · press for the default" aria-label="렌즈 기본값" data-en-aria="Default lens"><svg class="ic" data-ic="cam" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"></svg></button><button type="button" id="lensDial" class="dial" aria-label="렌즈 초점거리 (누를 때마다 바뀌어요)" data-en-aria="Lens focal length (each press steps on)" title="누를 때마다 16 · 24 · 35 · 50 · 85 · 200mm" data-en-title="Each press: 16 · 24 · 35 · 50 · 85 · 200 mm"><b id="lensVal">35</b><span class="mm">mm</span></button></div>
+        <button type="button" class="bgbtn" id="bgBtn" aria-label="배경색 (누를 때마다 바뀌어요)" data-en-aria="Background colour (each press steps on)" title="배경색 · 누를 때마다 바뀌어요" data-en-title="Background colour · each press steps on"><i id="bgDot"></i><span data-en="Background">배경</span></button>
         <div class="looks" role="group" aria-label="표현 방식" data-en-aria="Look">
           <button type="button" class="look" id="lookWire" data-look="wire"><svg class="ic" data-ic="wire" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"></svg><span data-en="Wire">와이어</span></button>
           <button type="button" class="look" id="lookPen" data-look="pen"><svg class="ic" data-ic="pen" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"></svg><span data-en="Pen">선화</span></button>
