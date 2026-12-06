@@ -113,6 +113,8 @@ button { cursor: pointer; }
 .wcard .wfoot { display: flex; flex-direction: column; gap: 8px; align-items: center; }
 .wcard .woff { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-2); cursor: pointer; user-select: none; }
 .wcard .woff input { width: 14px; height: 14px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.wcard .wkick .wme { color: inherit; text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; } /* the maker: a link to their Instagram */
+.wcard .wkick .wme:hover { color: var(--ink); }
 .wcard .wkick { white-space: pre-line; margin: 0; font-size: 11px; line-height: 1.45; color: var(--ink-2); opacity: 0.8; text-align: center; word-break: keep-all; text-wrap: balance; }
 @keyframes wfade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .welcome, .wcard { animation: none; } }
@@ -698,6 +700,12 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 .stage .sinfo[data-new]::after { content: ""; position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 .stage .sfull { right: 20px; top: 22px; }
 .stage .sfull[aria-pressed="true"] { color: var(--accent); }
+.stage .sfull .flab { display: none; }
+@media (min-width: 861px) { /* the enlarge button says what it does: the view alone, or the panels back */
+  .stage .sfull { width: auto; border-radius: 17px; gap: 7px; padding: 0 10px 0 12px; font: 400 12px var(--font-body); }
+  .stage .sfull:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+  .stage .sfull:not([aria-pressed="true"]) .flab-on, .stage .sfull[aria-pressed="true"] .flab-off { display: inline; }
+}
 .stage .sreset { right: 18px; bottom: 18px; }
 .stage > .scalebar { position: absolute; z-index: 4; left: 22px; bottom: 28px; margin: 0; pointer-events: none; } /* the scale sits in the view's lower left, like a map's; the caption below keeps only words */
 .stage > .scalebar[hidden] { display: none; }
@@ -1055,12 +1063,13 @@ svg.ic.xmark { width: 18px; height: 18px; }
 /* the search box: its line as close under the words as the Checks underline */
 @media (min-width: 861px) { .tsearch input { height: 17px; padding: 0; } }
 /* the product chooser: the examples line over the product shown, with the collapse icon and the steppers at its end; on wide screens your own model to its right */
-.pstick { display: grid; grid-template-columns: minmax(0, 1fr) 250px; column-gap: 12px; row-gap: 8px; align-items: start; }
+.pstick { display: grid; grid-template-columns: minmax(0, 1fr) 196px; column-gap: 12px; row-gap: 8px; align-items: start; }
 .pstick > .exrow { grid-column: 1; grid-row: 1; margin: 0; flex-wrap: nowrap; }
 .pstick > .pprev { grid-column: 1; grid-row: 2; }
 .pstick > .mymodel { grid-column: 2; grid-row: 2; align-self: stretch; min-height: 80px; padding: 10px 14px; column-gap: 12px; grid-template-columns: minmax(0, 1fr) auto; justify-content: stretch; }
 .pstick > .mymodel .mmtxt b { font-size: 13px; }
 .pstick > .mymodel .mmtxt span { font-size: 10.5px; }
+@media (min-width: 861px) { .pstick > .mymodel .mmsep, .pstick > .mymodel .mmdrop { display: none; } .pstick > .mymodel { padding: 10px 8px 10px 12px; column-gap: 6px; } } /* desktop: a narrower box, the products wider; the file types alone (dropping still works) */
 .mymodel .mmtxt span { margin-top: 3px; } /* the file types a little clear of the title */
 .mymodel .mmtxt em { font-style: normal; }
 @media (max-width: 860px) { .mymodel .mmtxt .mmsep { display: none; } .mymodel .mmtxt .mmdrop { display: block; } } /* on a phone: the file types on one line, "drop it anywhere" under them */
@@ -1085,6 +1094,21 @@ svg.ic.xmark { width: 18px; height: 18px; }
 .pane .unitline #unitDel { margin-left: auto; }
 /* the checks dot: only once there is a verdict to show (while loading it would be a stray orange dot) */
 .vdot:not([data-lv]) { display: none; }
+/* the product list's preview: a box to the list's left, the person using the product pointed at */
+.pvbox { position: fixed; z-index: 60; border: 1px solid var(--line); background: var(--viewport); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12); overflow: hidden; pointer-events: none; }
+.pvbox[hidden] { display: none; }
+.pvbox iframe { display: block; width: 100%; height: 100%; border: 0; }
+.pvbox .pvcap { position: absolute; left: 10px; bottom: 8px; font: 500 10.5px var(--font-body); color: var(--ink-2); }
+/* the page as that preview: the view alone, nothing to press */
+html.pv body > *:not(.app):not(script) { display: none !important; }
+html.pv .app > *:not(.stage) { display: none !important; }
+html.pv .stage { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; border: 0 !important; z-index: 1; }
+html.pv .stage > :not(canvas):not(.overlay):not(.measure) { display: none !important; }
+html.pv .overlay .guide { display: none !important; }
+.coach { position: fixed; z-index: 9998; display: flex; align-items: center; gap: 8px; padding: 7px 8px 7px 12px; background: var(--ink); color: #fff; font: 500 12px var(--font-body); white-space: nowrap; animation: coachin 0.25s ease both; cursor: pointer; } /* a first visit: where the products are */
+.coach::before { content: ''; position: absolute; top: -5px; left: calc(var(--ax, 50%) - 5px); border: 5px solid transparent; border-top: 0; border-bottom-color: var(--ink); }
+.coach button { border: 0; background: none; color: inherit; opacity: 0.7; font-size: 14px; line-height: 1; padding: 0 2px; cursor: pointer; }
+@keyframes coachin { from { opacity: 0; transform: translateY(4px); } }
 .copytip { position: fixed; z-index: 9999; transform: translate(-50%, -100%); padding: 5px 9px; background: var(--ink); color: var(--bg, #fff); font: 500 12px var(--font-body); white-space: nowrap; pointer-events: none; animation: copytip 1.4s ease forwards; } /* held hex code: copied */
 #colHex, #colHex2 { -webkit-touch-callout: none; } /* holding copies, so no phone callout over it */
 @keyframes copytip { 0% { opacity: 0; } 12%, 75% { opacity: 1; } 100% { opacity: 0; } }
@@ -1267,9 +1291,9 @@ svg.ic.xmark { width: 18px; height: 18px; }
     <button type="button" class="btn accent wgo" id="welcomeGo" data-en="Start Exploring">시작하기</button>
     <div class="wfoot">
       <label class="woff"><input type="checkbox" id="welcomeOff"><span data-en="Don't show this again">다시 보지 않기</span></label>
-      <p class="wkick" data-en="Designed &amp; built by a designer as a side project
-to solve everyday product scale guesswork.">일상적인 제품들의 스케일 추측 문제를 해결하기 위해
-디자이너가 직접 기획·제작한 사이드 프로젝트입니다.</p>
+      <p class="wkick"><span data-en="Designed &amp; built by a ">일상적인 제품들의 스케일 추측 문제를 해결하기 위해
+</span><a class="wme" href="https://instagram.com/hyeym" target="_blank" rel="noopener" data-en="product designer">제품디자이너</a><span data-en=" as a side project
+to solve everyday product scale guesswork.">가 직접 기획·제작한 사이드 프로젝트입니다.</span></p>
     </div>
   </div>
 </div>
@@ -1402,7 +1426,7 @@ to solve everyday product scale guesswork.">일상적인 제품들의 스케일 
       <button type="button" class="vbtn" data-view="top" aria-pressed="false"><svg class="vi"></svg><span class="vl"></span></button>
     </div>
     <button type="button" class="sbtn sinfo" id="btnInfo" aria-pressed="true" aria-label="사용법 팁" title="사용법 팁" data-en-aria="How-to tips" data-en-title="How-to tips"><svg class="ic" data-ic="info" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"></svg></button>
-    <button type="button" class="sbtn sfull" id="btnFull" aria-pressed="false" aria-label="3D 화면 크게 보기" title="3D 화면 크게 보기" data-en-aria="Enlarge the 3D view" data-en-title="Enlarge the 3D view"><svg class="ic" data-ic="full" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"></svg></button>
+    <button type="button" class="sbtn sfull" id="btnFull" aria-pressed="false" aria-label="3D 화면 크게 보기" title="3D 화면 크게 보기" data-en-aria="Enlarge the 3D view" data-en-title="Enlarge the 3D view (F)"><span class="flab flab-on" data-en="Bigger view">크게 보기</span><span class="flab flab-off" data-en="Show panels">패널 보기</span><svg class="ic" data-ic="full" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"></svg></button>
     <div class="zoom" role="group" aria-label="화면 확대" data-en-aria="Zoom">
       <button type="button" class="sbtn" id="zoomIn" aria-label="확대" title="확대" data-en-aria="Zoom in" data-en-title="Zoom in"><svg class="ic" data-ic="plus" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"></svg></button>
       <button type="button" class="sbtn" id="zoomOut" aria-label="축소" title="축소" data-en-aria="Zoom out" data-en-title="Zoom out"><svg class="ic" data-ic="minus" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"></svg></button>

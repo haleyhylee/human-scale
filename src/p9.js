@@ -396,6 +396,10 @@ for (const name of ['syncGhostBtn', 'syncGuidesBtn', 'syncPlay']) {
 $('btnInfo').addEventListener('click', () => $('btnTip').click());
 { const f = updateToast; updateToast = function () { f(); const t = $('btnTip'), b = $('btnInfo'); b.setAttribute('aria-pressed', t.getAttribute('aria-pressed')); b.toggleAttribute('data-new', t.hasAttribute('data-new')); }; }
 $('btnFull').addEventListener('click', () => { const on = !APP.classList.contains('focus'); APP.classList.toggle('focus', on); $('btnFull').setAttribute('aria-pressed', String(on)); });
+document.addEventListener('keydown', (e) => { // F: the view alone, or the panels back; Esc: the panels back
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, textarea, select, [contenteditable]') || !$('welcome').hidden) return;
+  if ((e.key === 'f' || e.key === 'F') || (e.key === 'Escape' && APP.classList.contains('focus') && $('colPop').hidden)) { e.preventDefault(); $('btnFull').click(); }
+});
 /* the framing: room at the top for the stage buttons and the height tag, a little at the bottom */
 $('tipdock').style.bottom = ''; // the old layout set it inline from the hud's position; the new one keeps the tip at the foot of the view
 overlayInsets = function () { const h = stage.getBoundingClientRect().height || 1;
@@ -486,5 +490,60 @@ for (const m of document.querySelectorAll('.more')) {
   const set = () => { if (BGS[i]) root.style.setProperty('--viewport', BGS[i]); else root.style.removeProperty('--viewport'); applyTheme(); refresh({}); };
   if (i) set();
   $('bgBtn').addEventListener('click', () => { i = (i + 1) % BGS.length; try { localStorage.setItem('hs-bg', BGS[i]); } catch {} set(); });
+}
+const PV = new URLSearchParams(location.search).has('pv'); // this page inside the product list's preview: the view alone
+if (PV) {
+  document.documentElement.classList.add('pv'); $('welcome').hidden = true;
+  window.__pv = (o) => { // the person here as in the page, then the product pointed at, in use
+    applyPreset(o.k);
+    Object.assign(S, { persona: o.persona, height: o.height, bmi: o.bmi, posture: o.posture, view: 'third' });
+    refresh({ rebuild: true, refit: true }); play();
+  };
+} else { // the list's preview: a copy of this page beside it, showing the person using the product pointed at; the page's own settings never touched
+  let box = null, fr = null, want = null, ready = false, shown = null;
+  const fine = () => matchMedia('(hover: hover) and (min-width: 861px)').matches;
+  const send = () => { if (!ready || !want || !fr.contentWindow.__pv) return; const key = [want, S.persona, S.height, S.bmi, S.posture].join('|'); if (key === shown) return; shown = key; fr.contentWindow.__pv({ k: want, persona: S.persona, height: S.height, bmi: S.bmi, posture: S.posture }); };
+  const place = () => {
+    if (!box) return;
+    const r = $('popProduct').getBoundingClientRect(), room = r.left - 24;
+    if (popOpen !== 'product' || !fine() || room < 220 || !r.width) { box.hidden = true; return; }
+    const w = Math.min(320, room), h = Math.min(Math.round(w * 1.3), r.height);
+    Object.assign(box.style, { left: `${r.left - 12 - w}px`, top: `${r.top}px`, width: `${w}px`, height: `${h}px` }); box.hidden = false;
+  };
+  const open = () => {
+    if (!fine()) return;
+    if (!box) {
+      box = document.createElement('div'); box.className = 'pvbox'; box.hidden = true; box.setAttribute('aria-hidden', 'true');
+      box.innerHTML = `<span class="pvcap">${L('지금 사람으로 미리 보기', 'Preview with this person')}</span>`;
+      fr = document.createElement('iframe'); fr.tabIndex = -1; fr.title = 'preview'; fr.src = `${location.pathname}?pv=1`;
+      fr.addEventListener('load', () => { const t = setInterval(() => { if (fr.contentWindow && fr.contentWindow.__pv) { clearInterval(t); ready = true; send(); } }, 100); });
+      box.prepend(fr); document.body.append(box); addEventListener('resize', place);
+    }
+    box.querySelector('.pvcap').textContent = L('지금 사람으로 미리 보기', 'Preview with this person');
+    if (!want && S.source === 'box' && PRESETS[S.pkey]) want = S.pkey;
+    place(); send();
+  };
+  const sp = showPrev; showPrev = function (k, name) { sp(k, name); if (PRESETS[k]) { want = k; if (box && !box.hidden) send(); } };
+  new MutationObserver(() => { if (popOpen === 'product') requestAnimationFrame(open); else if (box) box.hidden = true; }).observe($('pops'), { attributes: true, attributeFilter: ['hidden'] });
+  new MutationObserver(() => { if (popOpen === 'product') requestAnimationFrame(open); }).observe($('popProduct'), { attributes: true, attributeFilter: ['hidden'] });
+}
+{ // a first visit: once the welcome is closed, one pointer to where the products are, shown once
+  const KEY = 'hs-hint-list', btn = $('toProducts');
+  let tip = null, timer = 0;
+  const done = () => { if (!tip) return; tip.remove(); tip = null; clearTimeout(timer); removeEventListener('resize', done); document.removeEventListener('scroll', done, true); try { localStorage.setItem(KEY, '1'); } catch {} };
+  const show = () => {
+    if (PV) return; // not in the list's preview copy
+    try { if (localStorage.getItem(KEY)) return; } catch { return; }
+    const r = btn.getBoundingClientRect(); if (!r.width || tip) return; // its pane not on screen (a phone on another tab): not now
+    tip = document.createElement('div'); tip.className = 'coach'; tip.setAttribute('role', 'status');
+    tip.innerHTML = `<span>${L('제품 목록에서 골라 보세요', 'Pick a product from the list')}</span><button type="button" aria-label="${L('닫기', 'Close')}">×</button>`;
+    document.body.append(tip);
+    const w = tip.offsetWidth; tip.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2))}px`; tip.style.top = `${r.bottom + 10}px`;
+    tip.style.setProperty('--ax', `${r.left + r.width / 2 - parseFloat(tip.style.left)}px`);
+    tip.addEventListener('click', done); btn.addEventListener('click', done, { once: true }); addEventListener('resize', done); document.addEventListener('scroll', done, true); // it does not follow a scroll: it goes
+    timer = setTimeout(done, 9000);
+  };
+  if ($('welcome').hidden) setTimeout(show, 900);
+  else new MutationObserver((_, mo) => { if ($('welcome').hidden) { mo.disconnect(); setTimeout(show, 400); } }).observe($('welcome'), { attributes: true, attributeFilter: ['hidden'] });
 }
 applyLang(); updateToast(); refresh({ refit: true });

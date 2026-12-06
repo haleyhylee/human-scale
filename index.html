@@ -110,6 +110,8 @@ button { cursor: pointer; }
 .wcard .wfoot { display: flex; flex-direction: column; gap: 8px; align-items: center; }
 .wcard .woff { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-2); cursor: pointer; user-select: none; }
 .wcard .woff input { width: 14px; height: 14px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.wcard .wkick .wme { color: inherit; text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; } /* the maker: a link to their Instagram */
+.wcard .wkick .wme:hover { color: var(--ink); }
 .wcard .wkick { white-space: pre-line; margin: 0; font-size: 11px; line-height: 1.45; color: var(--ink-2); opacity: 0.8; text-align: center; word-break: keep-all; text-wrap: balance; }
 @keyframes wfade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .welcome, .wcard { animation: none; } }
@@ -695,6 +697,12 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 .stage .sinfo[data-new]::after { content: ""; position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 .stage .sfull { right: 20px; top: 22px; }
 .stage .sfull[aria-pressed="true"] { color: var(--accent); }
+.stage .sfull .flab { display: none; }
+@media (min-width: 861px) { /* the enlarge button says what it does: the view alone, or the panels back */
+  .stage .sfull { width: auto; border-radius: 17px; gap: 7px; padding: 0 10px 0 12px; font: 400 12px var(--font-body); }
+  .stage .sfull:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+  .stage .sfull:not([aria-pressed="true"]) .flab-on, .stage .sfull[aria-pressed="true"] .flab-off { display: inline; }
+}
 .stage .sreset { right: 18px; bottom: 18px; }
 .stage > .scalebar { position: absolute; z-index: 4; left: 22px; bottom: 28px; margin: 0; pointer-events: none; } /* the scale sits in the view's lower left, like a map's; the caption below keeps only words */
 .stage > .scalebar[hidden] { display: none; }
@@ -1052,12 +1060,13 @@ svg.ic.xmark { width: 18px; height: 18px; }
 /* the search box: its line as close under the words as the Checks underline */
 @media (min-width: 861px) { .tsearch input { height: 17px; padding: 0; } }
 /* the product chooser: the examples line over the product shown, with the collapse icon and the steppers at its end; on wide screens your own model to its right */
-.pstick { display: grid; grid-template-columns: minmax(0, 1fr) 250px; column-gap: 12px; row-gap: 8px; align-items: start; }
+.pstick { display: grid; grid-template-columns: minmax(0, 1fr) 196px; column-gap: 12px; row-gap: 8px; align-items: start; }
 .pstick > .exrow { grid-column: 1; grid-row: 1; margin: 0; flex-wrap: nowrap; }
 .pstick > .pprev { grid-column: 1; grid-row: 2; }
 .pstick > .mymodel { grid-column: 2; grid-row: 2; align-self: stretch; min-height: 80px; padding: 10px 14px; column-gap: 12px; grid-template-columns: minmax(0, 1fr) auto; justify-content: stretch; }
 .pstick > .mymodel .mmtxt b { font-size: 13px; }
 .pstick > .mymodel .mmtxt span { font-size: 10.5px; }
+@media (min-width: 861px) { .pstick > .mymodel .mmsep, .pstick > .mymodel .mmdrop { display: none; } .pstick > .mymodel { padding: 10px 8px 10px 12px; column-gap: 6px; } } /* desktop: a narrower box, the products wider; the file types alone (dropping still works) */
 .mymodel .mmtxt span { margin-top: 3px; } /* the file types a little clear of the title */
 .mymodel .mmtxt em { font-style: normal; }
 @media (max-width: 860px) { .mymodel .mmtxt .mmsep { display: none; } .mymodel .mmtxt .mmdrop { display: block; } } /* on a phone: the file types on one line, "drop it anywhere" under them */
@@ -1082,6 +1091,21 @@ svg.ic.xmark { width: 18px; height: 18px; }
 .pane .unitline #unitDel { margin-left: auto; }
 /* the checks dot: only once there is a verdict to show (while loading it would be a stray orange dot) */
 .vdot:not([data-lv]) { display: none; }
+/* the product list's preview: a box to the list's left, the person using the product pointed at */
+.pvbox { position: fixed; z-index: 60; border: 1px solid var(--line); background: var(--viewport); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12); overflow: hidden; pointer-events: none; }
+.pvbox[hidden] { display: none; }
+.pvbox iframe { display: block; width: 100%; height: 100%; border: 0; }
+.pvbox .pvcap { position: absolute; left: 10px; bottom: 8px; font: 500 10.5px var(--font-body); color: var(--ink-2); }
+/* the page as that preview: the view alone, nothing to press */
+html.pv body > *:not(.app):not(script) { display: none !important; }
+html.pv .app > *:not(.stage) { display: none !important; }
+html.pv .stage { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; border: 0 !important; z-index: 1; }
+html.pv .stage > :not(canvas):not(.overlay):not(.measure) { display: none !important; }
+html.pv .overlay .guide { display: none !important; }
+.coach { position: fixed; z-index: 9998; display: flex; align-items: center; gap: 8px; padding: 7px 8px 7px 12px; background: var(--ink); color: #fff; font: 500 12px var(--font-body); white-space: nowrap; animation: coachin 0.25s ease both; cursor: pointer; } /* a first visit: where the products are */
+.coach::before { content: ''; position: absolute; top: -5px; left: calc(var(--ax, 50%) - 5px); border: 5px solid transparent; border-top: 0; border-bottom-color: var(--ink); }
+.coach button { border: 0; background: none; color: inherit; opacity: 0.7; font-size: 14px; line-height: 1; padding: 0 2px; cursor: pointer; }
+@keyframes coachin { from { opacity: 0; transform: translateY(4px); } }
 .copytip { position: fixed; z-index: 9999; transform: translate(-50%, -100%); padding: 5px 9px; background: var(--ink); color: var(--bg, #fff); font: 500 12px var(--font-body); white-space: nowrap; pointer-events: none; animation: copytip 1.4s ease forwards; } /* held hex code: copied */
 #colHex, #colHex2 { -webkit-touch-callout: none; } /* holding copies, so no phone callout over it */
 @keyframes copytip { 0% { opacity: 0; } 12%, 75% { opacity: 1; } 100% { opacity: 0; } }
@@ -1264,9 +1288,9 @@ svg.ic.xmark { width: 18px; height: 18px; }
     <button type="button" class="btn accent wgo" id="welcomeGo" data-en="Start Exploring">시작하기</button>
     <div class="wfoot">
       <label class="woff"><input type="checkbox" id="welcomeOff"><span data-en="Don't show this again">다시 보지 않기</span></label>
-      <p class="wkick" data-en="Designed &amp; built by a designer as a side project
-to solve everyday product scale guesswork.">일상적인 제품들의 스케일 추측 문제를 해결하기 위해
-디자이너가 직접 기획·제작한 사이드 프로젝트입니다.</p>
+      <p class="wkick"><span data-en="Designed &amp; built by a ">일상적인 제품들의 스케일 추측 문제를 해결하기 위해
+</span><a class="wme" href="https://instagram.com/hyeym" target="_blank" rel="noopener" data-en="product designer">제품디자이너</a><span data-en=" as a side project
+to solve everyday product scale guesswork.">가 직접 기획·제작한 사이드 프로젝트입니다.</span></p>
     </div>
   </div>
 </div>
@@ -1399,7 +1423,7 @@ to solve everyday product scale guesswork.">일상적인 제품들의 스케일 
       <button type="button" class="vbtn" data-view="top" aria-pressed="false"><svg class="vi"></svg><span class="vl"></span></button>
     </div>
     <button type="button" class="sbtn sinfo" id="btnInfo" aria-pressed="true" aria-label="사용법 팁" title="사용법 팁" data-en-aria="How-to tips" data-en-title="How-to tips"><svg class="ic" data-ic="info" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"></svg></button>
-    <button type="button" class="sbtn sfull" id="btnFull" aria-pressed="false" aria-label="3D 화면 크게 보기" title="3D 화면 크게 보기" data-en-aria="Enlarge the 3D view" data-en-title="Enlarge the 3D view"><svg class="ic" data-ic="full" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"></svg></button>
+    <button type="button" class="sbtn sfull" id="btnFull" aria-pressed="false" aria-label="3D 화면 크게 보기" title="3D 화면 크게 보기" data-en-aria="Enlarge the 3D view" data-en-title="Enlarge the 3D view (F)"><span class="flab flab-on" data-en="Bigger view">크게 보기</span><span class="flab flab-off" data-en="Show panels">패널 보기</span><svg class="ic" data-ic="full" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"></svg></button>
     <div class="zoom" role="group" aria-label="화면 확대" data-en-aria="Zoom">
       <button type="button" class="sbtn" id="zoomIn" aria-label="확대" title="확대" data-en-aria="Zoom in" data-en-title="Zoom in"><svg class="ic" data-ic="plus" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"></svg></button>
       <button type="button" class="sbtn" id="zoomOut" aria-label="축소" title="축소" data-en-aria="Zoom out" data-en-title="Zoom out"><svg class="ic" data-ic="minus" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"></svg></button>
@@ -10410,6 +10434,10 @@ for (const name of ['syncGhostBtn', 'syncGuidesBtn', 'syncPlay']) {
 $('btnInfo').addEventListener('click', () => $('btnTip').click());
 { const f = updateToast; updateToast = function () { f(); const t = $('btnTip'), b = $('btnInfo'); b.setAttribute('aria-pressed', t.getAttribute('aria-pressed')); b.toggleAttribute('data-new', t.hasAttribute('data-new')); }; }
 $('btnFull').addEventListener('click', () => { const on = !APP.classList.contains('focus'); APP.classList.toggle('focus', on); $('btnFull').setAttribute('aria-pressed', String(on)); });
+document.addEventListener('keydown', (e) => { // F: the view alone, or the panels back; Esc: the panels back
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, textarea, select, [contenteditable]') || !$('welcome').hidden) return;
+  if ((e.key === 'f' || e.key === 'F') || (e.key === 'Escape' && APP.classList.contains('focus') && $('colPop').hidden)) { e.preventDefault(); $('btnFull').click(); }
+});
 /* the framing: room at the top for the stage buttons and the height tag, a little at the bottom */
 $('tipdock').style.bottom = ''; // the old layout set it inline from the hud's position; the new one keeps the tip at the foot of the view
 overlayInsets = function () { const h = stage.getBoundingClientRect().height || 1;
@@ -10500,6 +10528,61 @@ for (const m of document.querySelectorAll('.more')) {
   const set = () => { if (BGS[i]) root.style.setProperty('--viewport', BGS[i]); else root.style.removeProperty('--viewport'); applyTheme(); refresh({}); };
   if (i) set();
   $('bgBtn').addEventListener('click', () => { i = (i + 1) % BGS.length; try { localStorage.setItem('hs-bg', BGS[i]); } catch {} set(); });
+}
+const PV = new URLSearchParams(location.search).has('pv'); // this page inside the product list's preview: the view alone
+if (PV) {
+  document.documentElement.classList.add('pv'); $('welcome').hidden = true;
+  window.__pv = (o) => { // the person here as in the page, then the product pointed at, in use
+    applyPreset(o.k);
+    Object.assign(S, { persona: o.persona, height: o.height, bmi: o.bmi, posture: o.posture, view: 'third' });
+    refresh({ rebuild: true, refit: true }); play();
+  };
+} else { // the list's preview: a copy of this page beside it, showing the person using the product pointed at; the page's own settings never touched
+  let box = null, fr = null, want = null, ready = false, shown = null;
+  const fine = () => matchMedia('(hover: hover) and (min-width: 861px)').matches;
+  const send = () => { if (!ready || !want || !fr.contentWindow.__pv) return; const key = [want, S.persona, S.height, S.bmi, S.posture].join('|'); if (key === shown) return; shown = key; fr.contentWindow.__pv({ k: want, persona: S.persona, height: S.height, bmi: S.bmi, posture: S.posture }); };
+  const place = () => {
+    if (!box) return;
+    const r = $('popProduct').getBoundingClientRect(), room = r.left - 24;
+    if (popOpen !== 'product' || !fine() || room < 220 || !r.width) { box.hidden = true; return; }
+    const w = Math.min(320, room), h = Math.min(Math.round(w * 1.3), r.height);
+    Object.assign(box.style, { left: `${r.left - 12 - w}px`, top: `${r.top}px`, width: `${w}px`, height: `${h}px` }); box.hidden = false;
+  };
+  const open = () => {
+    if (!fine()) return;
+    if (!box) {
+      box = document.createElement('div'); box.className = 'pvbox'; box.hidden = true; box.setAttribute('aria-hidden', 'true');
+      box.innerHTML = `<span class="pvcap">${L('지금 사람으로 미리 보기', 'Preview with this person')}</span>`;
+      fr = document.createElement('iframe'); fr.tabIndex = -1; fr.title = 'preview'; fr.src = `${location.pathname}?pv=1`;
+      fr.addEventListener('load', () => { const t = setInterval(() => { if (fr.contentWindow && fr.contentWindow.__pv) { clearInterval(t); ready = true; send(); } }, 100); });
+      box.prepend(fr); document.body.append(box); addEventListener('resize', place);
+    }
+    box.querySelector('.pvcap').textContent = L('지금 사람으로 미리 보기', 'Preview with this person');
+    if (!want && S.source === 'box' && PRESETS[S.pkey]) want = S.pkey;
+    place(); send();
+  };
+  const sp = showPrev; showPrev = function (k, name) { sp(k, name); if (PRESETS[k]) { want = k; if (box && !box.hidden) send(); } };
+  new MutationObserver(() => { if (popOpen === 'product') requestAnimationFrame(open); else if (box) box.hidden = true; }).observe($('pops'), { attributes: true, attributeFilter: ['hidden'] });
+  new MutationObserver(() => { if (popOpen === 'product') requestAnimationFrame(open); }).observe($('popProduct'), { attributes: true, attributeFilter: ['hidden'] });
+}
+{ // a first visit: once the welcome is closed, one pointer to where the products are, shown once
+  const KEY = 'hs-hint-list', btn = $('toProducts');
+  let tip = null, timer = 0;
+  const done = () => { if (!tip) return; tip.remove(); tip = null; clearTimeout(timer); removeEventListener('resize', done); document.removeEventListener('scroll', done, true); try { localStorage.setItem(KEY, '1'); } catch {} };
+  const show = () => {
+    if (PV) return; // not in the list's preview copy
+    try { if (localStorage.getItem(KEY)) return; } catch { return; }
+    const r = btn.getBoundingClientRect(); if (!r.width || tip) return; // its pane not on screen (a phone on another tab): not now
+    tip = document.createElement('div'); tip.className = 'coach'; tip.setAttribute('role', 'status');
+    tip.innerHTML = `<span>${L('제품 목록에서 골라 보세요', 'Pick a product from the list')}</span><button type="button" aria-label="${L('닫기', 'Close')}">×</button>`;
+    document.body.append(tip);
+    const w = tip.offsetWidth; tip.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2))}px`; tip.style.top = `${r.bottom + 10}px`;
+    tip.style.setProperty('--ax', `${r.left + r.width / 2 - parseFloat(tip.style.left)}px`);
+    tip.addEventListener('click', done); btn.addEventListener('click', done, { once: true }); addEventListener('resize', done); document.addEventListener('scroll', done, true); // it does not follow a scroll: it goes
+    timer = setTimeout(done, 9000);
+  };
+  if ($('welcome').hidden) setTimeout(show, 900);
+  else new MutationObserver((_, mo) => { if ($('welcome').hidden) { mo.disconnect(); setTimeout(show, 400); } }).observe($('welcome'), { attributes: true, attributeFilter: ['hidden'] });
 }
 applyLang(); updateToast(); refresh({ refit: true });
 </script>
