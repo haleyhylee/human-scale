@@ -28,7 +28,7 @@ const IC = {
   search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3l5 5"/>',
   message: '<path d="M20.5 15.5a2 2 0 0 1-2 2H8l-4.5 4V5.5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/>',
   iso: '<path d="M3.5 7.5L12 3l8.5 4.5"/><path d="M3.5 7.5v9M12 3v9M20.5 7.5v9"/><path d="M12 12l8.5 4.5L12 21l-8.5-4.5z"/>', // an open box from above: the back edges, the uprights and the floor
-  orbit: '<text x="14.6" y="12.4" text-anchor="middle" font-size="8.6" font-weight="600" letter-spacing="-0.2" font-family="Inter, sans-serif">360</text><circle cx="24.8" cy="5.5" r="1.3"/><path d="M6.6 8.95A12.5 4.8 0 1 0 23.4 8.95"/>', // as drawn in the Figma file: 360 in a weight that matches the line, sitting inside an open ring, the degree mark clear of it; no arrowhead
+  orbit: '<text x="14.6" y="11.3" text-anchor="middle" font-size="9.2" font-weight="600" letter-spacing="-0.2" font-family="Inter, sans-serif">360</text><circle cx="25.1" cy="4.5" r="1.3"/><path d="M6.6 8.95A12.5 4.8 0 1 0 23.4 8.95"/>', // as drawn in the Figma file: 360 in a weight that matches the line, sitting inside an open ring, the degree mark clear of it; no arrowhead
   eye: '<path d="M4 14.5C5.9 10.3 8.7 8 12 8s6.1 2.3 8 6.5"/><circle cx="12" cy="14.8" r="3"/>',
   cam: '<rect x="2.5" y="6.5" width="12.5" height="11" rx="1"/><path d="M15 10.5l6.5-3.5v10L15 13.5"/>',
   wire: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/>',
