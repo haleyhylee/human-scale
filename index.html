@@ -1082,7 +1082,7 @@ svg.ic.xmark { width: 18px; height: 18px; }
 .mymodel .mmtxt span { margin-top: 3px; } /* the file types a little clear of the title */
 .mymodel .mmtxt em { font-style: normal; }
 .mymodel .mmshort { display: none; }
-@media (max-width: 860px) { .pstick > .mymodel .mmtxt > span { display: none; } .mymodel .mmfull { display: none; } .mymodel .mmshort { display: block; max-width: 4.6em; } .pstick:has(> .mymodel) { grid-template-columns: minmax(0, 1fr) auto; } .pstick > .mymodel { padding: 8px 6px 8px 12px; column-gap: 2px; } .pstick > .mymodel .mmtxt b { font-size: 12.5px; line-height: 1.3; } .pstick > .mymodel label.file.upfile { width: 30px; } } /* the box as wide as the short title and the icon */ /* on a phone: the title and the upload icon alone */
+@media (max-width: 860px) { .pstick > .mymodel .mmtxt > span { display: none; } .mymodel .mmfull { display: none; } .mymodel .mmshort { display: block; } .mymodel .mmshort > span { display: block; white-space: nowrap; } .pstick:has(> .mymodel) { grid-template-columns: minmax(0, 1fr) auto; } .pstick > .mymodel { padding: 8px 6px 8px 12.75px; column-gap: 5.6px; } /* left, between and right gaps alike, the icon's own inset counted */ .pstick > .mymodel .mmtxt b { font-size: 12.5px; line-height: 1.3; } .pstick > .mymodel label.file.upfile { width: 30px; } } /* the box as wide as the short title and the icon */ /* on a phone: the title and the upload icon alone */
 .pstick:not(:has(> .mymodel)) { grid-template-columns: minmax(0, 1fr); }
 #popProduct .popbd { container-type: inline-size; }
 @container (max-width: 520px) { /* a narrow chooser: as on desktop, the product on the left and your own model on the right, the title and icon alone */
@@ -1484,7 +1484,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
         <div class="popbd">
           <section id="tab-product">
             <div class="mymodel" id="myModelCard">
-              <div class="mmtxt"><b><span class="mmfull" data-en="Bring in your own 3D model">내 3D 모델 가져오기</span><span class="mmshort" data-en="My model">내 모델 가져오기</span></b><span><em>GLB · GLTF · OBJ · STL</em><em class="mmsep" data-en=", "> · </em><em class="mmdrop" data-en="or drop it anywhere">아무 곳에나 끌어 놓아도 돼요</em></span></div>
+              <div class="mmtxt"><b><span class="mmfull" data-en="Bring in your own 3D model">내 3D 모델 가져오기</span><span class="mmshort"><span data-en="Bring in">내 모델</span><span data-en="my model">가져오기</span></span></b><span><em>GLB · GLTF · OBJ · STL</em><em class="mmsep" data-en=", "> · </em><em class="mmdrop" data-en="or drop it anywhere">아무 곳에나 끌어 놓아도 돼요</em></span></div>
               <label class="file upfile" title="파일 선택" data-en-title="Choose a file"><input type="file" id="fileIn" accept=".glb,.gltf,.obj,.stl"><svg class="ic" data-ic="upfile" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"></svg></label>
               <div class="mmopts">
                 <button type="button" class="btn" id="backToBox" hidden data-en="Back to mockup">박스 목업으로</button>
@@ -10207,6 +10207,12 @@ $('presetQ').addEventListener('focus', () => openPop('product'));
 $('presetQ').addEventListener('input', () => openPop('product'));
 $('presetChips').addEventListener('click', (e) => { if (e.target.closest('.chips > .chip')) { $('paneR').scrollTop = 0; setTimeout(() => { const vf = $('variantField'); if (vf.hidden) closePop(); else requestAnimationFrame(() => { const bd = vf.closest('.popbd'); if (!bd) return; const over = vf.getBoundingClientRect().bottom - bd.getBoundingClientRect().bottom + 28; if (over > 0) bd.scrollBy({ top: over, behavior: 'smooth' }); }); }, 0); } }); // one that comes in sizes (paper: A4, A3 …): the list stays open for the size
 $('variantSeg').addEventListener('click', (e) => { if (e.target.closest('[data-size]')) setTimeout(closePop, 0); }); // the size picked: done
+{ // on a phone (no hover preview beside the list): the main view is the preview, so a pick shows the person using it at once
+  const phone = matchMedia('(max-width: 860px), (hover: none)');
+  const inUse = () => setTimeout(() => { if (!popOpen && phone.matches && S.source === 'box' && PRESETS[S.pkey]) play(); }, 60);
+  $('presetChips').addEventListener('click', (e) => { if (!e.target.closest('.chips > .chip')) return; setTimeout(() => { if (popOpen === 'product' && PRESETS[S.pkey]) showPrev(S.pkey); }, 0); inUse(); }); // one with sizes keeps the list open: its card shows it meanwhile
+  $('variantSeg').addEventListener('click', (e) => { if (e.target.closest('[data-size]')) inUse(); });
+}
 $('mineChips').addEventListener('click', (e) => { const c = e.target.closest('.chip'); if (c && !e.target.closest('.chip-x')) setTimeout(closePop, 0); });
 $('btnUpModel').addEventListener('click', () => { openPop('product'); $('fileIn').click(); });
 

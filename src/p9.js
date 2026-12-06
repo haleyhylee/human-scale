@@ -143,6 +143,12 @@ $('presetQ').addEventListener('focus', () => openPop('product'));
 $('presetQ').addEventListener('input', () => openPop('product'));
 $('presetChips').addEventListener('click', (e) => { if (e.target.closest('.chips > .chip')) { $('paneR').scrollTop = 0; setTimeout(() => { const vf = $('variantField'); if (vf.hidden) closePop(); else requestAnimationFrame(() => { const bd = vf.closest('.popbd'); if (!bd) return; const over = vf.getBoundingClientRect().bottom - bd.getBoundingClientRect().bottom + 28; if (over > 0) bd.scrollBy({ top: over, behavior: 'smooth' }); }); }, 0); } }); // one that comes in sizes (paper: A4, A3 …): the list stays open for the size
 $('variantSeg').addEventListener('click', (e) => { if (e.target.closest('[data-size]')) setTimeout(closePop, 0); }); // the size picked: done
+{ // on a phone (no hover preview beside the list): the main view is the preview, so a pick shows the person using it at once
+  const phone = matchMedia('(max-width: 860px), (hover: none)');
+  const inUse = () => setTimeout(() => { if (!popOpen && phone.matches && S.source === 'box' && PRESETS[S.pkey]) play(); }, 60);
+  $('presetChips').addEventListener('click', (e) => { if (!e.target.closest('.chips > .chip')) return; setTimeout(() => { if (popOpen === 'product' && PRESETS[S.pkey]) showPrev(S.pkey); }, 0); inUse(); }); // one with sizes keeps the list open: its card shows it meanwhile
+  $('variantSeg').addEventListener('click', (e) => { if (e.target.closest('[data-size]')) inUse(); });
+}
 $('mineChips').addEventListener('click', (e) => { const c = e.target.closest('.chip'); if (c && !e.target.closest('.chip-x')) setTimeout(closePop, 0); });
 $('btnUpModel').addEventListener('click', () => { openPop('product'); $('fileIn').click(); });
 
