@@ -20,6 +20,11 @@ It is not only for designers. Anyone with a product in mind, from a sheet of pap
 
 ## Screens
 
+![The product list: products by category, with a preview of a person using the one pointed at](docs/01-product-list.png)
+
+The product list: 96 examples by category. Point at one to see a person using it at once; step through products or categories with the arrows, or bring in your own 3D model.<br>
+제품 고르기: 예시 제품 96개를 카테고리별로 모았습니다. 마우스를 올리면 사람이 그 제품을 쓰는 모습이 바로 보이고, 화살표로 제품이나 카테고리를 넘겨 볼 수 있습니다. 내 3D 모델도 여기서 불러옵니다.
+
 | | |
 |---|---|
 | ![A child reaching the controls of a humidifier on a plinth](docs/02-child-humidifier.png) | ![A hand on a vertical mouse, from above](docs/03-vertical-mouse-grip.png) |
@@ -31,6 +36,7 @@ It is not only for designers. Anyone with a product in mind, from a sheet of pap
 
 - **Many people:** adult women and men, teens, children, older people and wheelchair users, built from real body-measurement data; the build follows height and weight (15–200 kg). No mannequin files to find.
 - **Real product sizes:** phones, laptops, appliances, furniture, paper and more, already measured.
+- **Quick to choose:** 96 examples by category; point at one and a person is shown using it before you pick. On a phone, a tap shows it in use in the main view.
 - **Use in motion:** play holding, pressing, opening and sitting.
 - **Universal design checks:** whether the hand reaches, whether it fits one hand, whether height and distance suit each person.
 - **3D in and out:** bring in your own design; export the scene with the person as a 3D file, already at the right size.
@@ -57,6 +63,7 @@ It is not only for designers. Anyone with a product in mind, from a sheet of pap
 
 - **다양한 사람:** 성인 여성·남성, 청소년, 어린이, 노인, 휠체어 사용자. 실제 신체 치수 자료를 바탕으로, 키와 몸무게(15–200kg)에 따라 체형이 바뀝니다. 마네킹 파일을 따로 구할 필요가 없습니다.
 - **제품 크기 예시:** 휴대폰, 노트북, 가전, 가구, 종이 등 자주 쓰는 제품의 실제 크기가 들어 있어 따로 찾아볼 필요가 없습니다.
+- **쉬운 제품 고르기:** 예시 제품 96개를 카테고리별로 모았습니다. 마우스를 올리면 고르기 전에 사람이 쓰는 모습을 미리 볼 수 있고, 휴대폰에서는 누르면 바로 메인 화면에서 쓰는 모습이 보입니다.
 - **실제 사용 동작:** 쥐기, 누르기, 펼치기, 앉기 같은 동작을 재생해 봅니다.
 - **유니버설 디자인 점검:** 손이 닿는지, 한 손으로 쥘 수 있는지, 높이와 거리가 적당한지 다양한 사람 기준으로 바로 알려 줍니다.
 - **3D 파일 불러오기·내보내기:** 내 디자인 파일을 불러오고, 사람과 함께 있는 장면을 크기가 맞춰진 3D 파일로 내보냅니다.

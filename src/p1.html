@@ -1105,6 +1105,14 @@ svg.ic.xmark { width: 18px; height: 18px; }
 /* boxed picks: the picked one a black box with white words, so it reads as pressed at a glance */
 .pane #placeSeg button[aria-pressed="true"], .pane #plForm button[aria-pressed="true"], .pane #plMat button[aria-pressed="true"], .pane #stdSeg button[aria-pressed="true"],
 .pane #placeSeg button[aria-pressed="true"]:hover, .pane #plForm button[aria-pressed="true"]:hover, .pane #plMat button[aria-pressed="true"]:hover, .pane #stdSeg button[aria-pressed="true"]:hover { border-color: var(--ink); background: var(--ink); color: #fff; font-weight: 500; }
+/* the other small picks in light boxes too, as "placed on": sizes (A4 A3 …, 20" 24" …), press or fill, fill or fit … easier to tell apart than plain words */
+.pane #variantSeg2, .pane #actSeg, .pane #imgFitSeg, .pane #liftSeg, .pane #laySeg, .pane #seatSeg, .pane #unitSeg, .pane #ceilStd { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; box-sizing: border-box; gap: 6px; border: 0; background: none; overflow: visible; }
+.pane #variantSeg2 button { padding: 0 2px; text-overflow: clip; } /* the columns set by p5.js: up to four to a row */
+.pane #laySeg[hidden] { display: none; }
+.pane #variantSeg2 button, .pane #actSeg button, .pane #imgFitSeg button, .pane #liftSeg button, .pane #laySeg button, .pane #seatSeg button, .pane #unitSeg button, .pane #ceilStd button, .pane #variantSeg2 button + button, .pane #actSeg button + button, .pane #imgFitSeg button + button, .pane #liftSeg button + button, .pane #laySeg button + button, .pane #seatSeg button + button, .pane #unitSeg button + button, .pane #ceilStd button + button { height: 30px; min-height: 30px; padding: 0 6px; border: 1px solid var(--line); border-radius: 0; background: #fff; font: 400 12px/1 var(--font-body); color: var(--ink-2); text-align: center; justify-content: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pane #variantSeg2 button:hover:not(:disabled), .pane #actSeg button:hover:not(:disabled), .pane #imgFitSeg button:hover:not(:disabled), .pane #liftSeg button:hover:not(:disabled), .pane #laySeg button:hover:not(:disabled), .pane #seatSeg button:hover:not(:disabled), .pane #unitSeg button:hover:not(:disabled), .pane #ceilStd button:hover:not(:disabled) { border-color: var(--mute); color: var(--ink); }
+.pane #variantSeg2 button[aria-pressed="true"], .pane #actSeg button[aria-pressed="true"], .pane #imgFitSeg button[aria-pressed="true"], .pane #liftSeg button[aria-pressed="true"], .pane #laySeg button[aria-pressed="true"], .pane #seatSeg button[aria-pressed="true"], .pane #unitSeg button[aria-pressed="true"], .pane #ceilStd button[aria-pressed="true"], .pane #variantSeg2 button[aria-pressed="true"]:hover, .pane #actSeg button[aria-pressed="true"]:hover, .pane #imgFitSeg button[aria-pressed="true"]:hover, .pane #liftSeg button[aria-pressed="true"]:hover, .pane #laySeg button[aria-pressed="true"]:hover, .pane #seatSeg button[aria-pressed="true"]:hover, .pane #unitSeg button[aria-pressed="true"]:hover, .pane #ceilStd button[aria-pressed="true"]:hover { border-color: var(--ink); background: var(--ink); color: #fff; font-weight: 500; }
+.pane #variantSeg2 button:disabled, .pane #actSeg button:disabled, .pane #imgFitSeg button:disabled, .pane #liftSeg button:disabled, .pane #laySeg button:disabled, .pane #seatSeg button:disabled, .pane #unitSeg button:disabled, .pane #ceilStd button:disabled { border-color: #f2f2f2; color: #d0d0d0; }
 /* several together: the note against the right edge, and "remove picked" too */
 .pane #unitField > .label { display: flex; align-items: baseline; }
 .pane #unitField > .label #unitSub { margin-left: auto; padding-left: 12px; text-align: right; } /* the title starts where the other titles do; only the note goes right */
@@ -1135,7 +1143,7 @@ html.pv .overlay .guide { display: none !important; }
 #colHex, #colHex2 { -webkit-touch-callout: none; } /* holding copies, so no phone callout over it */
 @keyframes copytip { 0% { opacity: 0; } 12%, 75% { opacity: 1; } 100% { opacity: 0; } }
 /* ceiling heights as a table of light boxes, like the places */
-.pane #ceilStd { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 8px 0 14px; } /* the same air under it as under the places, before the sliders */
+.pane #ceilStd { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; box-sizing: border-box; gap: 6px; margin: 8px 0 14px; } /* the same air under it as under the places, before the sliders */
 .pane #placeSeg button, .pane #placeSeg button + button { padding-inline: 4px; white-space: nowrap; line-height: 1.2; text-overflow: clip; font-size: var(--place-fs, 12px); } /* one line each: when a word is too long for its box, every box's words get a little smaller together (p9.js) */
 .pane #placeSeg + #surfRow { margin-top: 4px; } /* the places table a little closer to the sliders under it */
 /* the product's form: taller boxes, a round or square outline before the word */
@@ -1168,7 +1176,7 @@ html.pv .overlay .guide { display: none !important; }
 .imgbox svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; }
 .pane .file.imgpick:hover .imgbox { border-color: var(--ink); color: var(--ink); }
 .pane .file.imgpick:hover span { color: var(--accent); }
-.pane #imgFitSeg { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; }
+.pane #imgFitSeg { display: flex; flex-direction: column; align-items: stretch; gap: 4px; flex: none; } /* one under the other, the same width */
 /* detail choices in words (portrait or landscape …): light boxes like the places, with air before the sliders under them */
 .pane .det .dimrow.opt { margin-bottom: 12px; }
 .pane .det .seg[data-det]:not(.matsw) { display: grid; grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 6px; }
