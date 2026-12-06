@@ -713,10 +713,10 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 .stage .sfull { right: 20px; top: 22px; }
 .stage .sfull[aria-pressed="true"] { color: var(--accent); }
 .stage .sfull .flab { display: none; }
-@media (min-width: 861px) { /* the enlarge button says what it does: the view alone, or the panels back */
-  .stage .sfull { width: auto; border-radius: 17px; gap: 7px; padding: 0 10px 0 12px; font: 400 12px var(--font-body); }
-  .stage .sfull:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
-  .stage .sfull:not([aria-pressed="true"]) .flab-on, .stage .sfull[aria-pressed="true"] .flab-off { display: inline; }
+@media (min-width: 861px) { /* the enlarge button: its icon where it was, a short word under it as under Play */
+  .stage .sfull { right: 23px; }
+  .stage .sfull .flab { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: -4px; font-size: 9px; line-height: 1.2; white-space: nowrap; color: var(--ink); }
+  .stage .sfull:not([aria-pressed="true"]) .flab-on, .stage .sfull[aria-pressed="true"] .flab-off { display: block; }
 }
 .stage .sreset { right: 18px; bottom: 18px; }
 .stage > .scalebar { position: absolute; z-index: 4; left: 22px; bottom: 28px; margin: 0; pointer-events: none; } /* the scale sits in the view's lower left, like a map's; the caption below keeps only words */
@@ -1272,7 +1272,7 @@ html.pv .overlay .guide { display: none !important; }
   .prodblk .tsearch input, #popProduct .tsearch input { display: block; flex: 1 1 auto; min-width: 0; border: 0; background: none; padding: 6px 0; font: 400 14px var(--font-body); color: var(--ink); outline: none; }
   .prodblk .tsearch .ibtn, #popProduct .tsearch .ibtn { width: 32px; height: 26px; }
   .prodblk .tsearch, #popProduct .tsearch { padding-bottom: 2px; } .prodblk .tsearch input, #popProduct .tsearch input { height: 18px; padding: 0; line-height: 18px; } .prodblk .tsearch .ibtn, #popProduct .tsearch .ibtn { height: 22px; } /* the line right under the text and the glass */
-  .hs2 > .br { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); justify-items: center; gap: 0; } /* image, 3D and language share the width evenly */
+  .hs2 > .br { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 0; } #btnSnap { justify-self: start; } #btnExpOpen { justify-self: center; } #btnLang { justify-self: end; margin-right: 2px; } /* image under the ruler, the language under the gear, 3D in the middle */
   #paneL { padding-top: 6px; } /* the person tab starts close under the tabs; the figure brings its own air */
   /* the buttons over the 3D view, closer to its edges */
   .stage .sinfo { left: 6px; top: 6px; } .stage .sfull { right: 6px; top: 6px; } .stage .sreset { right: 6px; bottom: 6px; }
@@ -1448,7 +1448,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
       <button type="button" class="vbtn" data-view="top" aria-pressed="false"><svg class="vi"></svg><span class="vl"></span></button>
     </div>
     <button type="button" class="sbtn sinfo" id="btnInfo" aria-pressed="true" aria-label="사용법 팁" title="사용법 팁" data-en-aria="How-to tips" data-en-title="How-to tips"><svg class="ic" data-ic="info" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"></svg></button>
-    <button type="button" class="sbtn sfull" id="btnFull" aria-pressed="false" aria-label="3D 화면 크게 보기" title="3D 화면 크게 보기" data-en-aria="Enlarge the 3D view" data-en-title="Enlarge the 3D view (F)"><span class="flab flab-on" data-en="Bigger view">크게 보기</span><span class="flab flab-off" data-en="Show panels">패널 보기</span><svg class="ic" data-ic="full" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"></svg></button>
+    <button type="button" class="sbtn sfull" id="btnFull" aria-pressed="false" aria-label="3D 화면 크게 보기" title="3D 화면 크게 보기" data-en-aria="Enlarge the 3D view" data-en-title="Enlarge the 3D view (F)"><span class="flab flab-on" data-en="Bigger">크게</span><span class="flab flab-off" data-en="Panels">패널</span><svg class="ic" data-ic="full" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"></svg></button>
     <div class="zoom" role="group" aria-label="화면 확대" data-en-aria="Zoom">
       <button type="button" class="sbtn" id="zoomIn" aria-label="확대" title="확대" data-en-aria="Zoom in" data-en-title="Zoom in"><svg class="ic" data-ic="plus" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"></svg></button>
       <button type="button" class="sbtn" id="zoomOut" aria-label="축소" title="축소" data-en-aria="Zoom out" data-en-title="Zoom out"><svg class="ic" data-ic="minus" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"></svg></button>
