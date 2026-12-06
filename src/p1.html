@@ -1072,7 +1072,8 @@ svg.ic.xmark { width: 18px; height: 18px; }
 .pane #ceilStd button[aria-pressed="true"], .pane #ceilStd button[aria-pressed="true"]:hover { border-color: var(--ink); background: var(--ink); color: #fff; font-weight: 500; }
 /* the ceiling: on and off on the right like stand and sit, a roof before them; the note under the title, Default on the title's line */
 .pane #ceilOn { justify-content: flex-end; align-items: center; }
-.pane #ceilOn .roofic { width: 26px; height: 26px; margin-right: -24px; color: var(--ink); } /* close before On, within the row's own gap */
+.pane #ceilOn .roofic { width: 31px; height: 31px; margin-right: -26px; color: var(--ink); } /* close before On, within the row's own gap; as big as the word beside it */
+.pane #ceilOn:has(button[data-v="off"][aria-pressed="true"]) .roofic { color: var(--mute); } /* no ceiling: the roof as faint as the On beside it */
 .pane #ceilField > .label { flex-wrap: wrap; row-gap: 2px; }
 .pane #ceilField > .label .ceilsub { order: 3; flex: 0 0 100%; }
 /* detail choices in words (portrait or landscape …): light boxes like the places, with air before the sliders under them */
@@ -1645,7 +1646,7 @@ to solve everyday product scale guesswork.">일상적인 제품들의 스케일 
           </div>
           <div class="field" id="ceilField">
             <div class="label"><span data-en="Ceiling">천장</span><button type="button" class="reset" id="ceilReset" data-en="Default">기본값</button><span class="muted ceilsub" data-en="separate from where it stands">놓는 곳과 별개</span></div>
-            <div class="seg big2" id="ceilOn"><svg class="ic roofic" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 15.5L12 8l9.5 7.5"/><path d="M16 11.2V7.4h1.6v5"/></svg><button type="button" data-v="on" data-en="On">있음</button><button type="button" data-v="off" data-en="Off">없음</button></div>
+            <div class="seg big2" id="ceilOn"><svg class="ic roofic" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 15.5L12 8l9.5 7.5"/><path d="M16.6 11.7V7.4"/></svg><button type="button" data-v="on" data-en="On">있음</button><button type="button" data-v="off" data-en="Off">없음</button></div>
             <div id="ceilRows" hidden>
               <div class="seg full" id="ceilStd"></div>
               <div class="dimrow surfrow"><label for="ceilH" data-en="Height">높이</label><input type="range" id="ceilH" min="2000" max="8000" step="10"><input type="number" id="ceilHn" inputmode="decimal" min="2000" max="8000" step="1"></div>
