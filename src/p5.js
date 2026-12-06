@@ -802,7 +802,7 @@ function updateOverlay(pose) {
     let best = null;
     const DIAG = { up: ['ur', 'ul'], right: ['ur', 'dr'], left: ['ul', 'dl'], down: ['dr', 'dl'] }, order = [...new Set([...prefs.flatMap((sd) => DIAG[sd]), ...prefs])]; // off a corner first, so each leader runs on a slant
     const spots = order.map((sd) => at[sd]);
-    if (allB) spots.push([allB.x1 + gap, a.y - th / 2 - lift], [allB.x0 - gap - tw, a.y - th / 2 - lift], [a.x - tw / 2, allB.y0 - gap - th - lift], [allB.x1 + gap, allB.y0 - th], [allB.x0 - gap - tw, allB.y0 - th], [a.x - tw / 2, allB.y1 + gap + lift]); // then clear of everything: beside it all, over it all
+    if (allB) spots.push(...(prefs[0] === 'left' ? [[allB.x0 - gap - tw, a.y - th / 2 - lift], [allB.x1 + gap, a.y - th / 2 - lift]] : [[allB.x1 + gap, a.y - th / 2 - lift], [allB.x0 - gap - tw, a.y - th / 2 - lift]]),[a.x - tw / 2, allB.y0 - gap - th - lift], [allB.x1 + gap, allB.y0 - th], [allB.x0 - gap - tw, allB.y0 - th], [a.x - tw / 2, allB.y1 + gap + lift]); // then clear of everything: beside it all, over it all
     for (const [sx, sy] of spots) {
       const x = clamp(sx, safe.x0, Math.max(safe.x0, safe.x1 - tw)), y = clamp(sy, safe.y0, Math.max(safe.y0, safe.y1 - th)), r = { x0: x, y0: y, x1: x + tw, y1: y + th };
       const bad = (avoid && hit(r, avoid, 2) ? 4 : 0) + blocks.filter((q) => q !== avoid && hit(r, q, 2)).length * 3 + placed.filter((q) => hit(r, q)).length * 3 + segs.filter((sg) => segHit(r, sg)).length * 2;
@@ -836,8 +836,10 @@ function updateOverlay(pose) {
       if (pl === 'plinth') { const ps = plinthSize(), cz = product.position.z + fz - ps.d / 2, cp = cam.position, cands = [[0, fz, 0, 1], [ps.w / 2, cz - product.position.z, 1, 0], [-ps.w / 2, cz - product.position.z, -1, 0]].map(([dx, dz, nx, nz]) => { const p = product.parent.localToWorld(new V3(product.position.x + dx, h - 0.03, product.position.z + dz)), n = product.parent.localToWorld(new V3(product.position.x + dx + nx, h - 0.03, product.position.z + dz + nz)).sub(p); return [p, n.dot(cp.clone().sub(p).normalize())]; }); at = cands.sort((a, b) => b[1] - a[1])[0][0]; } // on whichever of its faces looks most toward the camera, so the leader stays short and crosses nothing
       $('t-sup').textContent = L(`${SURF_NAME[pl] ? SURF_NAME[pl][0] : pl === 'vanity' ? '젠다이' : ''} 높이 ${mmi(h)}`, `${SURF_NAME[pl] ? SURF_NAME[pl][1][0].toUpperCase() + SURF_NAME[pl][1].slice(1) : 'Ledge'} ${mmi(h)} mm high`); }
     callout($('t-sup'), at, on, ['left', 'right', 'down', 'up'], prodR); } // off to the side with a leader, like the other tags
-  const shoulderTop = R.arms[1].sh.getWorldPosition(new V3()).add(new V3(0, R.arms[1].sh.scale.y * 0.8, 0)); void headTop; // the person's tag points at the top of the free shoulder, not the air over the head
-  callout($('t-human'), shoulderTop, S.guides && S.view !== 'first' && personVis() !== 'off', ['right', 'up', 'left'], S.place === 'head' ? prodR : null);
+  void headTop; // the person's tag points at the top of a shoulder, not the air over the head: the shoulder on screen away from the product, the tag off to that side, so its leader never crosses the body
+  const shs = [0, 1].map((i) => R.arms[i].sh.getWorldPosition(new V3()).add(new V3(0, R.arms[i].sh.scale.y * 0.8, 0))), shx = shs.map((v) => proj(v).x), px = prodR ? (prodR.x0 + prodR.x1) / 2 : w / 2;
+  const far = Math.abs(shx[0] - px) > Math.abs(shx[1] - px) ? 0 : 1, side = shx[far] < shx[1 - far] ? 'left' : 'right';
+  callout($('t-human'), shs[far], S.guides && S.view !== 'first' && personVis() !== 'off', side === 'left' ? ['left', 'up', 'right'] : ['right', 'up', 'left'], S.place === 'head' ? prodR : null);
   $('leaderSvg').innerHTML = leaders.join('');
   const lines = S.guides && (S.view === 'front' || S.view === 'side');
   const Lm = S.E.land, base = human.position, pre = S.A.seated ? L('앉은 ', 'seated ') : '';
