@@ -9114,7 +9114,9 @@ for (const id of ['detRows', 'formRows', 'matRows']) $(id).addEventListener('cli
 $('unitAddR').addEventListener('click', () => addUnit(false));
 $('unitDel').addEventListener('click', () => {
   const r = S.row; if (!r || r.length < 2 || r[S.pick].n === 'A') return;
-  S.row = r.filter((_, i) => i !== S.pick); S.pick = S.row.findIndex((u) => u.n === 'A'); Object.assign(S, { w: S.row[S.pick].w, d: S.row[S.pick].d, h: S.row[S.pick].h });
+  const gone = r[S.pick].n; S.row = r.filter((_, i) => i !== S.pick);
+  const rest = S.row.filter((u) => u.n !== 'A').sort((a, b) => a.n < b.n ? -1 : 1), nx = rest.filter((u) => u.n < gone).pop() || rest[0]; // the next one that can go too (C gone: B), so a second tap removes it; A only when it is alone
+  S.pick = nx ? S.row.indexOf(nx) : S.row.findIndex((u) => u.n === 'A'); Object.assign(S, { w: S.row[S.pick].w, d: S.row[S.pick].d, h: S.row[S.pick].h });
   if (S.row.length === 1) S.row = null, S.pick = 0;
   refresh({ rebuild: true, refit: true });
 });
