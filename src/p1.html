@@ -1075,13 +1075,13 @@ svg.ic.xmark { width: 18px; height: 18px; }
 /* the search box: its line as close under the words as the Checks underline */
 @media (min-width: 861px) { .tsearch input { height: 17px; padding: 0; } }
 /* the product chooser: the examples line over the product shown, with the collapse icon and the steppers at its end; on wide screens your own model to its right */
-.pstick { display: grid; grid-template-columns: minmax(0, 1fr) 196px; column-gap: 12px; row-gap: 8px; align-items: start; }
+.pstick { display: grid; grid-template-columns: minmax(0, 1fr) 214px; column-gap: 12px; row-gap: 8px; align-items: start; }
 .pstick > .exrow { grid-column: 1; grid-row: 1; margin: 0; flex-wrap: nowrap; }
 .pstick > .pprev { grid-column: 1; grid-row: 2; }
 .pstick > .mymodel { grid-column: 2; grid-row: 2; align-self: stretch; min-height: 80px; padding: 10px 14px; column-gap: 12px; grid-template-columns: minmax(0, 1fr) auto; justify-content: stretch; }
 .pstick > .mymodel .mmtxt b { font-size: 13px; }
 .pstick > .mymodel .mmtxt span { font-size: 10.5px; }
-@media (min-width: 861px) { .pstick > .mymodel .mmsep, .pstick > .mymodel .mmdrop { display: none; } .pstick > .mymodel { padding: 10px 8px 10px 12px; column-gap: 6px; } } /* desktop: a narrower box, the products wider; the file types alone (dropping still works) */
+@media (min-width: 861px) { .pstick > .mymodel .mmsep, .pstick > .mymodel .mmdrop { display: none; } .pstick > .mymodel { padding: 10px 8px 10px 23px; column-gap: 6px; } } /* the words as far in from the left as from the top and bottom */ /* desktop: a narrower box, the products wider; the file types alone (dropping still works) */
 .mymodel .mmtxt span { margin-top: 3px; } /* the file types a little clear of the title */
 .mymodel .mmtxt em { font-style: normal; }
 @media (max-width: 860px) { .mymodel .mmtxt .mmsep { display: none; } .mymodel .mmtxt .mmdrop { display: block; } } /* on a phone: the file types on one line, "drop it anywhere" under them */
@@ -1095,6 +1095,7 @@ svg.ic.xmark { width: 18px; height: 18px; }
 .exrow .exacts { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
 .exrow #grpToggle { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border: 0; background: none; color: var(--ink); }
 .exrow #grpToggle:hover { color: #000; }
+.exrow #grpToggle { width: auto; gap: 3px; padding: 0 2px 0 6px; } .exrow #grpToggle .gtl { font: 500 12px var(--font-body); white-space: nowrap; } /* the words with the icon: what it does at a glance */
 .exrow .pstep { flex-direction: row; gap: 0; }
 .pprev.empty .pprev-t { padding-left: 0; }
 /* boxed picks: the picked one a black box with white words, so it reads as pressed at a glance */

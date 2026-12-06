@@ -564,6 +564,7 @@ if (PV) {
       fr = document.createElement('iframe'); fr.tabIndex = -1; fr.title = 'preview'; fr.setAttribute('aria-hidden', 'true'); fr.src = `${location.pathname}?pv=1`;
       fr.addEventListener('load', () => { const t = setInterval(() => { if (fr.contentWindow && fr.contentWindow.__pv) { clearInterval(t); ready = true; send(); } }, 100); });
       box.prepend(fr); document.body.append(box); addEventListener('resize', place);
+      $('popProduct').addEventListener('animationend', place); // the list rises into place as it opens: line up with where it ends, not where it was mid-way
     }
     if (!want && S.source === 'box' && PRESETS[S.pkey]) want = S.pkey;
     place(); label(); send();
