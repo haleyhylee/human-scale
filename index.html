@@ -543,6 +543,17 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 .camr { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; }
 .bgbtn { display: inline-flex; flex-direction: column; align-items: center; gap: 5px; width: 28px; border: 0; background: none; padding: 0; font: 400 9px var(--font-body); color: var(--ink); cursor: pointer; } /* the view's background: a dot of the colour, each press the next one */
 .bgbtn i { width: 18px; height: 18px; border-radius: 2px; border: 1px solid color-mix(in srgb, var(--ink) 35%, transparent); background: var(--viewport); }
+.colpop.bgpop { position: fixed; z-index: 70; left: 0; top: 0; width: 216px; gap: 12px; border-color: var(--ink); }
+.bgpop .bgsw { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.bgpop .bgsw button { aspect-ratio: 1; min-width: 0; padding: 0; border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); cursor: pointer; }
+.bgpop .bgsw button[aria-pressed="true"] { outline: 1.5px solid var(--ink); outline-offset: 2px; }
+.bgpop .bgsw button.clear, .bgbtn i.clear { background: repeating-conic-gradient(#d6d6d6 0 25%, #ffffff 0 50%) 0 0 / 8px 8px; }
+.bgpop .bgrow { display: flex; align-items: center; gap: 6px; }
+.bgpop .bgpick { flex: 1 1 auto; display: flex; flex-direction: row !important; align-items: center; gap: 6px !important; cursor: pointer; font: 500 11.5px var(--font-body); color: var(--ink); }
+.bgpop .bgpick input { width: 26px; height: 26px; padding: 0; border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); background: none; cursor: pointer; }
+.bgpop .bgpick input::-webkit-color-swatch-wrapper { padding: 0; } .bgpop .bgpick input::-webkit-color-swatch { border: 0; }
+.bgpop .bghash { font: 12px var(--font-mono); color: var(--ink-2); }
+.bgpop input.bghex { flex: 0 0 76px; width: 76px; }
 .bgbtn i.clear { background: repeating-conic-gradient(#d6d6d6 0 25%, #ffffff 0 50%) 0 0 / 8px 8px; } /* no background: the usual see-through checks */
 .bgbtn:hover i { border-color: var(--ink); }
 .camblk .lens { height: 16px; border: 0; background: none; overflow: visible; gap: 6px; align-items: center; }
@@ -1335,7 +1346,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
       </div>
       <div class="camr">
         <div class="lens" id="lensSeg"><button type="button" class="ll" id="lensDef" title="렌즈 (화각) · 누르면 기본값" data-en-title="Lens (field of view) · press for the default" aria-label="렌즈 기본값" data-en-aria="Default lens"><svg class="ic" data-ic="cam" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"></svg></button><button type="button" id="lensDial" class="dial" aria-label="렌즈 초점거리 (누를 때마다 바뀌어요)" data-en-aria="Lens focal length (each press steps on)" title="누를 때마다 16 · 24 · 35 · 50 · 85 · 200mm" data-en-title="Each press: 16 · 24 · 35 · 50 · 85 · 200 mm"><b id="lensVal">35</b><span class="mm">mm</span></button></div>
-        <button type="button" class="bgbtn" id="bgBtn" aria-label="배경색 (누를 때마다 바뀌어요)" data-en-aria="Background colour (each press steps on)" title="배경색 · 누를 때마다 바뀌어요" data-en-title="Background colour · each press steps on"><i id="bgDot"></i><span data-en="BG">배경</span></button>
+        <button type="button" class="bgbtn" id="bgBtn" aria-label="배경색 고르기" data-en-aria="Pick a background colour" title="배경색" data-en-title="Background colour"><i id="bgDot"></i><span data-en="BG">배경</span></button>
         <div class="looks" role="group" aria-label="표현 방식" data-en-aria="Look">
           <button type="button" class="look" id="lookWire" data-look="wire"><svg class="ic" data-ic="wire" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"></svg><span data-en="Wire">와이어</span></button>
           <button type="button" class="look" id="lookPen" data-look="pen"><svg class="ic" data-ic="pen" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"></svg><span data-en="Pen">선화</span></button>
@@ -1726,7 +1737,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
           </div>
           <div class="field" id="ceilField">
             <div class="label"><span data-en="Ceiling">천장</span><button type="button" class="reset" id="ceilReset" data-en="Default">기본값</button><span class="muted ceilsub" data-en="separate from where it stands">놓는 곳과 별개</span></div>
-            <div class="seg big2" id="ceilOn"><svg class="ic roofic" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 15.5L12 8l9.5 7.5"/><path d="M16.6 11.7V7.4"/></svg><button type="button" data-v="on" data-en="On">있음</button><button type="button" data-v="off" data-en="Off">없음</button></div>
+            <div class="seg big2" id="ceilOn"><svg class="ic roofic" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 15.5L12 8l9.5 7.5"/><path d="M17.3 12.2V9"/></svg><button type="button" data-v="on" data-en="On">있음</button><button type="button" data-v="off" data-en="Off">없음</button></div>
             <div id="ceilRows" hidden>
               <div class="seg full" id="ceilStd"></div>
               <div class="dimrow surfrow"><label for="ceilH" data-en="Height">높이</label><input type="range" id="ceilH" min="2000" max="8000" step="10"><input type="number" id="ceilHn" inputmode="decimal" min="2000" max="8000" step="1"></div>
@@ -10532,16 +10543,56 @@ for (const m of document.querySelectorAll('.more')) {
   new ResizeObserver(fit).observe(seg);
   new MutationObserver(fit).observe(seg, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden'] });
 }
-{ // the view's background: none at first (a saved PNG comes out see-through), then white and a few soft tones; each press the next one, kept for the next visit
-  const BGS = ['', '#ffffff', '#f2f1ed', '#e6e8eb', '#efe7da', '#d2d4d6'], root = document.documentElement;
-  let i = Math.max(0, BGS.indexOf(localStorage.getItem('hs-bg') || ''));
-  const set = () => {
-    BG_CLEAR = !BGS[i]; if (BGS[i]) root.style.setProperty('--viewport', BGS[i]); else root.style.removeProperty('--viewport');
-    $('bgDot').classList.toggle('clear', BG_CLEAR); const t = BG_CLEAR ? L('배경: 투명', 'Background: none') : L(`배경: ${BGS[i]}`, `Background: ${BGS[i]}`); $('bgBtn').title = t;
-    applyTheme(); refresh({});
+{ // the view's background: none at first (a saved PNG comes out see-through), or any colour, picked in a small window by the button; kept for the next visit
+  const BGS = ['', '#ffffff', '#f2f1ed', '#e6e8eb', '#efe7da', '#d2d4d6', '#1d1e1f'], root = document.documentElement, btn = $('bgBtn');
+  const norm = (v) => { v = String(v || '').trim().replace(/^#?/, '#').toLowerCase(); if (/^#[0-9a-f]{3}$/.test(v)) v = '#' + [...v.slice(1)].map((c) => c + c).join(''); return /^#[0-9a-f]{6}$/.test(v) ? v : null; };
+  let cur = (() => { try { return norm(localStorage.getItem('hs-bg')) || ''; } catch { return ''; } })(), pop = null;
+  const sync = () => {
+    if (!pop) return;
+    for (const b of pop.querySelectorAll('[data-bg]')) b.setAttribute('aria-pressed', String(b.dataset.bg === cur));
+    pop.querySelector('input[type=color]').value = cur || '#ffffff'; const hx = pop.querySelector('.bghex'); if (document.activeElement !== hx) hx.value = cur ? cur.slice(1).toUpperCase() : '';
+    hx.placeholder = L('투명', 'NONE');
   };
-  set();
-  $('bgBtn').addEventListener('click', () => { i = (i + 1) % BGS.length; try { localStorage.setItem('hs-bg', BGS[i]); } catch {} set(); });
+  const set = (v, keep) => {
+    cur = v; BG_CLEAR = !cur; if (cur) root.style.setProperty('--viewport', cur); else root.style.removeProperty('--viewport');
+    $('bgDot').classList.toggle('clear', BG_CLEAR); btn.title = BG_CLEAR ? L('배경: 투명', 'Background: none') : L(`배경: ${cur.toUpperCase()}`, `Background: ${cur.toUpperCase()}`);
+    if (keep !== false) { try { localStorage.setItem('hs-bg', cur); } catch {} }
+    applyTheme(); refresh({}); sync();
+  };
+  const close = () => { if (!pop || pop.hidden) return; pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
+  const place = () => {
+    const r = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+    let x = r.right + 8, y = r.top - 8; if (x + w > innerWidth - 8) x = Math.max(8, r.left + r.width / 2 - w / 2); if (x + w > innerWidth - 8) x = innerWidth - 8 - w;
+    if (x < r.right && x + w > r.left) y = r.bottom + 6; // no room beside it: under it
+    if (y + h > innerHeight - 8) y = Math.max(8, innerHeight - 8 - h);
+    Object.assign(pop.style, { left: `${Math.round(x)}px`, top: `${Math.round(y)}px` });
+  };
+  const open = () => {
+    if (!pop) {
+      pop = document.createElement('div'); pop.className = 'colpop bgpop'; pop.setAttribute('role', 'dialog'); pop.hidden = true;
+      pop.innerHTML = `<div class="cphead"><b></b><button type="button" class="cpx">×</button></div><div class="bgsw">${BGS.map((c) => `<button type="button" data-bg="${c}" class="${c ? '' : 'clear'}" style="${c ? `background:${c}` : ''}"></button>`).join('')}</div><div class="bgrow"><label class="bgpick"><input type="color"><span></span></label><span class="bghash">#</span><input type="text" class="bghex" maxlength="7" spellcheck="false" autocomplete="off"></div>`;
+      pop.addEventListener('click', (e) => { const b = e.target.closest('[data-bg]'); if (b) set(b.dataset.bg); if (e.target.closest('.cpx')) { close(); btn.focus(); } });
+      const cp = pop.querySelector('input[type=color]'), hx = pop.querySelector('.bghex');
+      cp.addEventListener('input', () => set(cp.value, false)); cp.addEventListener('change', () => set(cp.value));
+      hx.addEventListener('input', () => { const v = norm(hx.value); if (v && hx.value.replace('#', '').length === 6) set(v); });
+      hx.addEventListener('keydown', (e) => { if (e.key === 'Enter') { const v = hx.value.trim() ? norm(hx.value) : ''; if (v !== null) set(v); hx.blur(); } });
+      hx.addEventListener('blur', sync);
+      document.body.append(pop);
+      document.addEventListener('pointerdown', (e) => { if (pop && !pop.hidden && !pop.contains(e.target) && !btn.contains(e.target)) close(); }, true);
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && pop && !pop.hidden) { close(); btn.focus(); } });
+      addEventListener('resize', () => { if (pop && !pop.hidden) place(); });
+      document.addEventListener('scroll', () => { if (pop && !pop.hidden) { const r = btn.getBoundingClientRect(); if (!r.width || r.bottom < 0 || r.top > innerHeight) close(); else place(); } }, true); // a scrolled panel: it goes along with the button, and shuts once that is out of sight
+    }
+    pop.querySelector('.cphead b').textContent = L('배경색', 'Background');
+    pop.setAttribute('aria-label', L('배경색 고르기', 'Pick a background'));
+    pop.querySelector('.cpx').setAttribute('aria-label', L('닫기', 'Close'));
+    pop.querySelector('.bgpick span').textContent = L('직접 고르기', 'Custom');
+    for (const b of pop.querySelectorAll('[data-bg]')) { const t = b.dataset.bg ? b.dataset.bg.toUpperCase() : L('투명', 'None'); b.title = t; b.setAttribute('aria-label', t); }
+    pop.hidden = false; btn.setAttribute('aria-expanded', 'true'); sync(); place();
+  };
+  btn.setAttribute('aria-haspopup', 'dialog'); btn.setAttribute('aria-expanded', 'false');
+  set(cur, false);
+  btn.addEventListener('click', () => { if (pop && !pop.hidden) close(); else open(); });
 }
 const PV = new URLSearchParams(location.search).has('pv'); // this page inside the product list's preview: the view alone
 if (PV) {

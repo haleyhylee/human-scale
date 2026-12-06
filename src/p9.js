@@ -484,16 +484,56 @@ for (const m of document.querySelectorAll('.more')) {
   new ResizeObserver(fit).observe(seg);
   new MutationObserver(fit).observe(seg, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden'] });
 }
-{ // the view's background: none at first (a saved PNG comes out see-through), then white and a few soft tones; each press the next one, kept for the next visit
-  const BGS = ['', '#ffffff', '#f2f1ed', '#e6e8eb', '#efe7da', '#d2d4d6'], root = document.documentElement;
-  let i = Math.max(0, BGS.indexOf(localStorage.getItem('hs-bg') || ''));
-  const set = () => {
-    BG_CLEAR = !BGS[i]; if (BGS[i]) root.style.setProperty('--viewport', BGS[i]); else root.style.removeProperty('--viewport');
-    $('bgDot').classList.toggle('clear', BG_CLEAR); const t = BG_CLEAR ? L('배경: 투명', 'Background: none') : L(`배경: ${BGS[i]}`, `Background: ${BGS[i]}`); $('bgBtn').title = t;
-    applyTheme(); refresh({});
+{ // the view's background: none at first (a saved PNG comes out see-through), or any colour, picked in a small window by the button; kept for the next visit
+  const BGS = ['', '#ffffff', '#f2f1ed', '#e6e8eb', '#efe7da', '#d2d4d6', '#1d1e1f'], root = document.documentElement, btn = $('bgBtn');
+  const norm = (v) => { v = String(v || '').trim().replace(/^#?/, '#').toLowerCase(); if (/^#[0-9a-f]{3}$/.test(v)) v = '#' + [...v.slice(1)].map((c) => c + c).join(''); return /^#[0-9a-f]{6}$/.test(v) ? v : null; };
+  let cur = (() => { try { return norm(localStorage.getItem('hs-bg')) || ''; } catch { return ''; } })(), pop = null;
+  const sync = () => {
+    if (!pop) return;
+    for (const b of pop.querySelectorAll('[data-bg]')) b.setAttribute('aria-pressed', String(b.dataset.bg === cur));
+    pop.querySelector('input[type=color]').value = cur || '#ffffff'; const hx = pop.querySelector('.bghex'); if (document.activeElement !== hx) hx.value = cur ? cur.slice(1).toUpperCase() : '';
+    hx.placeholder = L('투명', 'NONE');
   };
-  set();
-  $('bgBtn').addEventListener('click', () => { i = (i + 1) % BGS.length; try { localStorage.setItem('hs-bg', BGS[i]); } catch {} set(); });
+  const set = (v, keep) => {
+    cur = v; BG_CLEAR = !cur; if (cur) root.style.setProperty('--viewport', cur); else root.style.removeProperty('--viewport');
+    $('bgDot').classList.toggle('clear', BG_CLEAR); btn.title = BG_CLEAR ? L('배경: 투명', 'Background: none') : L(`배경: ${cur.toUpperCase()}`, `Background: ${cur.toUpperCase()}`);
+    if (keep !== false) { try { localStorage.setItem('hs-bg', cur); } catch {} }
+    applyTheme(); refresh({}); sync();
+  };
+  const close = () => { if (!pop || pop.hidden) return; pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
+  const place = () => {
+    const r = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+    let x = r.right + 8, y = r.top - 8; if (x + w > innerWidth - 8) x = Math.max(8, r.left + r.width / 2 - w / 2); if (x + w > innerWidth - 8) x = innerWidth - 8 - w;
+    if (x < r.right && x + w > r.left) y = r.bottom + 6; // no room beside it: under it
+    if (y + h > innerHeight - 8) y = Math.max(8, innerHeight - 8 - h);
+    Object.assign(pop.style, { left: `${Math.round(x)}px`, top: `${Math.round(y)}px` });
+  };
+  const open = () => {
+    if (!pop) {
+      pop = document.createElement('div'); pop.className = 'colpop bgpop'; pop.setAttribute('role', 'dialog'); pop.hidden = true;
+      pop.innerHTML = `<div class="cphead"><b></b><button type="button" class="cpx">×</button></div><div class="bgsw">${BGS.map((c) => `<button type="button" data-bg="${c}" class="${c ? '' : 'clear'}" style="${c ? `background:${c}` : ''}"></button>`).join('')}</div><div class="bgrow"><label class="bgpick"><input type="color"><span></span></label><span class="bghash">#</span><input type="text" class="bghex" maxlength="7" spellcheck="false" autocomplete="off"></div>`;
+      pop.addEventListener('click', (e) => { const b = e.target.closest('[data-bg]'); if (b) set(b.dataset.bg); if (e.target.closest('.cpx')) { close(); btn.focus(); } });
+      const cp = pop.querySelector('input[type=color]'), hx = pop.querySelector('.bghex');
+      cp.addEventListener('input', () => set(cp.value, false)); cp.addEventListener('change', () => set(cp.value));
+      hx.addEventListener('input', () => { const v = norm(hx.value); if (v && hx.value.replace('#', '').length === 6) set(v); });
+      hx.addEventListener('keydown', (e) => { if (e.key === 'Enter') { const v = hx.value.trim() ? norm(hx.value) : ''; if (v !== null) set(v); hx.blur(); } });
+      hx.addEventListener('blur', sync);
+      document.body.append(pop);
+      document.addEventListener('pointerdown', (e) => { if (pop && !pop.hidden && !pop.contains(e.target) && !btn.contains(e.target)) close(); }, true);
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && pop && !pop.hidden) { close(); btn.focus(); } });
+      addEventListener('resize', () => { if (pop && !pop.hidden) place(); });
+      document.addEventListener('scroll', () => { if (pop && !pop.hidden) { const r = btn.getBoundingClientRect(); if (!r.width || r.bottom < 0 || r.top > innerHeight) close(); else place(); } }, true); // a scrolled panel: it goes along with the button, and shuts once that is out of sight
+    }
+    pop.querySelector('.cphead b').textContent = L('배경색', 'Background');
+    pop.setAttribute('aria-label', L('배경색 고르기', 'Pick a background'));
+    pop.querySelector('.cpx').setAttribute('aria-label', L('닫기', 'Close'));
+    pop.querySelector('.bgpick span').textContent = L('직접 고르기', 'Custom');
+    for (const b of pop.querySelectorAll('[data-bg]')) { const t = b.dataset.bg ? b.dataset.bg.toUpperCase() : L('투명', 'None'); b.title = t; b.setAttribute('aria-label', t); }
+    pop.hidden = false; btn.setAttribute('aria-expanded', 'true'); sync(); place();
+  };
+  btn.setAttribute('aria-haspopup', 'dialog'); btn.setAttribute('aria-expanded', 'false');
+  set(cur, false);
+  btn.addEventListener('click', () => { if (pop && !pop.hidden) close(); else open(); });
 }
 const PV = new URLSearchParams(location.search).has('pv'); // this page inside the product list's preview: the view alone
 if (PV) {
