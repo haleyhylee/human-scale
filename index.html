@@ -1084,7 +1084,7 @@ svg.ic.xmark { width: 18px; height: 18px; }
 @keyframes copytip { 0% { opacity: 0; } 12%, 75% { opacity: 1; } 100% { opacity: 0; } }
 /* ceiling heights as a table of light boxes, like the places */
 .pane #ceilStd { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 8px 0 14px; } /* the same air under it as under the places, before the sliders */
-.pane #placeSeg button, .pane #placeSeg button + button { padding-inline: 4px; white-space: normal; word-break: keep-all; line-height: 1.2; text-overflow: clip; } /* "Counter 85" whole, never cut to "Counter ..." */
+.pane #placeSeg button, .pane #placeSeg button + button { padding-inline: 4px; white-space: nowrap; line-height: 1.2; text-overflow: clip; font-size: var(--place-fs, 12px); } /* one line each: when a word is too long for its box, every box's words get a little smaller together (p9.js) */
 .pane #placeSeg + #surfRow { margin-top: 4px; } /* the places table a little closer to the sliders under it */
 /* the product's form: taller boxes, a round or square outline before the word */
 .pane #formRows .seg[data-det] button, .pane #formRows .seg[data-det] button + button { min-height: 42px; font-size: 13px; }
@@ -10479,6 +10479,16 @@ for (const m of document.querySelectorAll('.more')) {
   const step = (d) => { const b = btns()[at() + d]; if (b) b.click(); sync(); };
   $('matPrev').addEventListener('click', () => step(-1)); $('matNext').addEventListener('click', () => step(1));
   new MutationObserver(sync).observe($('matRows'), { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-pressed', 'hidden', 'disabled'] });
+}
+{ // the places table: every word on one line; when one is too long for its box, all the words a little smaller together
+  const seg = $('placeSeg');
+  const fit = () => {
+    seg.style.setProperty('--place-fs', '12px');
+    let k = 1; for (const b of seg.querySelectorAll('button')) if (!b.hidden && b.clientWidth && b.scrollWidth > b.clientWidth) k = Math.min(k, (b.clientWidth - 1) / b.scrollWidth);
+    if (k < 1) seg.style.setProperty('--place-fs', `${Math.max(9.5, Math.floor(12 * k * 4) / 4)}px`);
+  };
+  new ResizeObserver(fit).observe(seg);
+  new MutationObserver(fit).observe(seg, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden'] });
 }
 applyLang(); updateToast(); refresh({ refit: true });
 </script>

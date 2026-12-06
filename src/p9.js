@@ -470,4 +470,14 @@ for (const m of document.querySelectorAll('.more')) {
   $('matPrev').addEventListener('click', () => step(-1)); $('matNext').addEventListener('click', () => step(1));
   new MutationObserver(sync).observe($('matRows'), { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-pressed', 'hidden', 'disabled'] });
 }
+{ // the places table: every word on one line; when one is too long for its box, all the words a little smaller together
+  const seg = $('placeSeg');
+  const fit = () => {
+    seg.style.setProperty('--place-fs', '12px');
+    let k = 1; for (const b of seg.querySelectorAll('button')) if (!b.hidden && b.clientWidth && b.scrollWidth > b.clientWidth) k = Math.min(k, (b.clientWidth - 1) / b.scrollWidth);
+    if (k < 1) seg.style.setProperty('--place-fs', `${Math.max(9.5, Math.floor(12 * k * 4) / 4)}px`);
+  };
+  new ResizeObserver(fit).observe(seg);
+  new MutationObserver(fit).observe(seg, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden'] });
+}
 applyLang(); updateToast(); refresh({ refit: true });
