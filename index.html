@@ -3262,6 +3262,14 @@ function stoolRing(H, W, y) {
 // ceramic: a white glaze with no clear coat (a clear coat with no surroundings to reflect goes black round every rim and edge)
 const TOP_MAT = { ceramic: new THREE.MeshStandardMaterial({ color: 0xf3f1ec, roughness: 0.3, metalness: 0 }), wood: new THREE.MeshStandardMaterial({ color: 0x9c6b43, roughness: 0.72 }), glass: new THREE.MeshStandardMaterial({ color: 0xcfe2e4, roughness: 0.06, transparent: true, opacity: 0.4, depthWrite: false }), metal: new THREE.MeshStandardMaterial({ metalness: 1, roughness: 0.12, envMap: mats.metal.envMap, envMapIntensity: 1 }) }; TOP_MAT.metal.color = mats.foam.color; // polished metal in the product's colour (white: chrome)
 const MAT_ROW = { k: 'mat', ko: '재질', en: 'Material', opts: [['solid', '솔리드', 'Solid'], ['wood', '나무', 'Wood'], ['glass', '유리', 'Glass'], ['metal', '크롬', 'Chrome'], ['anod', '무광 메탈', 'Anodized']], def: 'solid' };
+{ // wood: a faint grain drawn once on a small canvas (a few wavy darker lines on the brown), just enough to tell it from a brown paint
+  const W = 256, cv = document.createElement('canvas'); cv.width = cv.height = W; const x = cv.getContext('2d');
+  x.fillStyle = '#a5734a'; x.fillRect(0, 0, W, W); let s = 7; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 34; i++) { const x0 = rnd() * W, a = 2 + rnd() * 5, f = 1 + Math.floor(rnd() * 3), ph = rnd() * 6.3; x.strokeStyle = `rgba(${rnd() < 0.5 ? '92,56,30' : '196,150,108'},${0.18 + rnd() * 0.28})`; x.lineWidth = 0.6 + rnd() * 1.8; x.beginPath();
+    for (let y = 0; y <= W; y += 4) { const xx = x0 + a * Math.sin((y / W) * Math.PI * 2 * f + ph); if (y) x.lineTo(xx, y); else x.moveTo(xx, y); } x.stroke(); } // the lines wrap at the edges, so the picture tiles: f whole waves down its height
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
+  TOP_MAT.wood.map = t; TOP_MAT.wood.color.set(0xffffff); TOP_MAT.wood.needsUpdate = true;
+}
 const ANOD_MATS = new Map();
 function anodMat() { const k = clamp(+(dv('anodR') ?? 60), 0, 100) / 100, key = k.toFixed(2); if (!ANOD_MATS.has(key)) { const m = new THREE.MeshStandardMaterial({ roughness: 0.22 + 0.7 * k, metalness: 0.75 - 0.25 * k, envMap: mats.metal.envMap, envMapIntensity: 0.9 }); m.color = mats.foam.color; ANOD_MATS.set(key, m); } return ANOD_MATS.get(key); } // anodized: the product's colour, as matte as set
 const matOf = (k) => (k === 'anod' ? anodMat() : TOP_MAT[k]);
