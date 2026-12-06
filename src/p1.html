@@ -945,6 +945,13 @@ svg.ic.xmark { width: 18px; height: 18px; }
 .pane #plinthRows .plopt + .plopt { margin-top: 6px; } /* the form and material boxes apart like the boxes in a table */
 /* controls: thin o and x, and a line under them saying what they do */
 #ctrlOnSeg svg * { stroke-width: 1.5; }
+.pane #ctrlOnSeg .ox { width: 40px; height: 30px; } .pane #ctrlOnSeg .ox svg { width: 22px; height: 22px; } /* o and x big enough to see */
+/* front or top: as big as stand / sit, each with a box and an orange dot where the controls are */
+.pane #faceSeg { justify-content: flex-start; gap: 0 34px; margin-top: 6px; }
+.pane #faceSeg button { display: inline-flex; align-items: center; gap: 7px; }
+.faceic { width: 24px; height: 24px; flex: none; }
+.faceic path { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; }
+.faceic circle { fill: var(--accent); stroke: none; }
 .pane .ctrlhint { margin: 2px 0 0; }
 #ctrlField:has(#ctrlOnSeg[hidden]) .ctrlhint { display: none; }
 /* materials: names at the size of the scene buttons' names, centred under each swatch */
@@ -1611,7 +1618,7 @@ to solve everyday product scale guesswork.">일상적인 제품들의 스케일 
             <p class="hint ctrlhint" data-en="○ the person uses its button or handle · ✕ the person only stands beside it">○ 사람이 버튼·손잡이를 직접 써 봐요 · ✕ 조작 없이 옆에 서 있기만 해요</p>
             <div id="ctrlBody" class="field-sub">
             <div class="row2">
-              <div class="seg" id="faceSeg"><button type="button" data-face="front" data-en="Front">앞면</button><button type="button" data-face="top" data-en="Top">윗면</button></div>
+              <div class="seg big2" id="faceSeg"><button type="button" data-face="front"><svg class="faceic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h13v12H3zM3 9l5-5h13l-5 5M16 21l5-5V4"/><circle cx="9.5" cy="15" r="2.3"/></svg><span data-en="Front">앞면</span></button><button type="button" data-face="top"><svg class="faceic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h13v12H3zM3 9l5-5h13l-5 5M16 21l5-5V4"/><circle cx="12" cy="6.5" r="1.9"/></svg><span data-en="Top">윗면</span></button></div>
               <div class="seg" id="actSeg"><button type="button" data-act="press" data-en="Press">누르기</button><button type="button" data-act="dispense" data-en="Fill a cup">컵 받기</button></div>
             </div>
             <p class="hint" id="ctrlHint" hidden></p>

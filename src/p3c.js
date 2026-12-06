@@ -280,7 +280,7 @@ const DETAIL = {
     { k: 'forient', ko: '방향', en: 'Orientation', opts: [['port', '세로', 'Portrait'], ['land', '가로', 'Landscape']], def: () => (dv('fsize') === 'art' ? 'land' : 'port'), apply: true },
     { ...DR('lean', '뒤로 기울기 (°)', 'Lean back (°)', 0, 60, 9, 1), apply: true, show: () => S.place !== 'wall' && !laidFlat() }, // stood on its leg: how far back it leans (past what the leg can prop, it is laid down)
     { k: 'fon', ko: '프레임', en: 'Frame', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }, { ...DR('ft', '프레임 폭', 'Frame width', 3, 60, 18), show: () => dv('fon') !== 'off' }, MAT_ROW, ANOD_ROW], // the frame's width is part of the frame: gone with it
-  cushion: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cyl', '원통', 'Round'], ['cube', '큐브', 'Square']], def: 'cyl', apply: true }, DR('rad', '테두리 R', 'Edge radius', 0, 20, 2.5, 0.5), MAT_ROW, ANOD_ROW],
+  cushion: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cyl', '원통', 'Round'], ['cube', '큐브', 'Square']], def: 'cyl', apply: true }, DR('rad', '테두리 R', 'Edge radius', 0, 20, 1.5, 0.5), MAT_ROW, ANOD_ROW],
   trolley: [{ k: 'tiers', ko: '단 수', en: 'Tiers', opts: [[1, '1단', '1'], [2, '2단', '2'], [3, '3단', '3'], [4, '4단', '4']], def: 2 }, MAT_ROW, ANOD_ROW],
   window: [{ k: 'panes', ko: '창 칸 수', en: 'Panes', opts: [[1, '1칸', '1'], [2, '2칸', '2'], [4, '4칸', '4']], def: 2 },
     { k: 'split', ko: '나누기', en: 'Split', opts: [['v', '좌우로', 'Side by side'], ['h', '위아래로', 'Stacked'], ['grid', '격자 2×2', 'Grid 2×2']], def: 'v' },
