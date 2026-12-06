@@ -697,7 +697,7 @@ $('dimReset').addEventListener('click', () => { if (!S.base) return; if (sizeUni
 }
 $('zoomIn').addEventListener('click', () => zoomView(0.8));
 $('zoomOut').addEventListener('click', () => zoomView(1.25));
-$('viewReset').addEventListener('click', () => location.reload()); // everything back to the start, as a reload (the language, body data, screen size and your models stay)
+$('viewReset').addEventListener('click', () => refresh({ refit: true })); // only the view back to its start (turning, zoom, panning): every setting stays
 canvas.addEventListener('wheel', (e) => { if (S.view !== 'first') return; e.preventDefault(); zoomView(e.deltaY > 0 ? 1.08 : 1 / 1.08); }, { passive: false });
 segBind('postureSeg', 'posture', (v) => { S.posture = v; refresh({ refit: true }); });
 $('hReset').addEventListener('click', () => { S.height = PERSONAS[S.persona].h; refresh(); });
