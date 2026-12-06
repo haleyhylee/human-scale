@@ -127,7 +127,6 @@ const vanGap = () => clamp(((S.surf && S.surf.vanGap) || 350) / 1000, 0.1, 0.9);
 const vanTap = () => (S.surf && S.surf.vanTap ? Math.min(S.surf.vanTap / 1000, 0.4) : Math.max(0.04, SURF.vanity - vanSink() - 0.03)); // the tap's height over the basin counter: set, or by default its top 3 cm under the ledge's (its upper face stays clear)
 const vanSink = () => (S.surf && S.surf.vanSink ? Math.min(S.surf.vanSink / 1000, SURF.vanity) : Math.max(0.62, SURF.vanity - 0.17)); // the basin's counter in front of the ledge: set (up to the ledge's own height, flush with it), or following it
 const VAN_SINK_D = 0.48;
-const GLASS_MIRROR = new THREE.MeshPhysicalMaterial({ color: 0xc9d4d9, metalness: 0.55, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.02 }); // a mirror's glass: bright and cool (there is nothing round it to reflect)
 const cookOn = () => S.source === 'box' && ['pan', 'pot'].includes(S.look) && S.place === 'counter'; // a pan or pot on the counter: on an induction hob
 const viewDistOn = () => S.source === 'box' && ['aboard', 'banner', 'pendant'].includes(S.look) && S.place === 'floor' && !S.supOff; // a pendant: how far the person stands from under it // a sign stood on the floor: looked at from a set distance
 const viewDist = () => (S.surf && S.surf.viewD ? S.surf.viewD / 1000 : APPLIANCE_GAP[S.look] || 1);
@@ -721,13 +720,6 @@ const drawerCols = () => detKind() === 'drawer' && dv('split') === 'cols'; // si
 const drawerUsed = (n) => (drawerCols() ? Math.floor(n / 2) : n - 1); // the one the person opens: the top one, or the middle column
 const drawerX = () => { if (!drawerCols()) return 0; const n = drawerCount(S.h / 1000), cw = (S.w / 1000 - 0.012) / n; return (-S.w / 2000 + 0.006 + drawerUsed(n) * cw + 0.035) * S.scale; }; // side by side: the door's bar, near its free left edge
 const drawerDoorY = (H, base) => Math.min(1.05, base + (H - base) * 0.8); // a door's bar handle: about halfway, never above a hand's easy reach
-let MESH_MAT = null;
-function meshMat() { // wire mesh: a grid of thin bars, see-through between them
-  if (MESH_MAT) return MESH_MAT;
-  const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 32, 32); x.fillStyle = '#fff'; x.fillRect(0, 0, 32, 6); x.fillRect(0, 0, 6, 32);
-  const tx = new THREE.CanvasTexture(c); tx.wrapS = tx.wrapT = THREE.RepeatWrapping;
-  return (MESH_MAT = new THREE.MeshStandardMaterial({ color: 0x3a3b3e, roughness: 0.45, metalness: 0.5, alphaMap: tx, alphaTest: 0.5, side: THREE.DoubleSide }));
-}
 /* units in a row (up to three, A first). A chest of drawers: each its own width, depth and height, fronts flush, 1 mm apart (a stacking
    tolerance); the person uses the picked one, which stays at the product's centre and the others sit beside it. Mockup solids: the main one
    (A) stays where it is and the person uses it; the others, each its own size, sit their own gap out from the neighbour toward A, fronts in
@@ -1329,17 +1321,6 @@ function backFrame(P) {
   return { origin: new V3(0, top - D3.H, z - D3.D), top, z };
 }
 /* a flat band along a curve (body frame), w wide and t thick, lying across the normal nf(p); mapped into the bag frame by toBag */
-function bandGeo(curve, w, t, nf, toBag) {
-  const N = 64, pos = [], idx = [], ring = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
-  for (let i = 0; i <= N; i++) {
-    const u = i / N, p = curve.getPoint(u), tg = curve.getTangent(u), n = nf(p), b = new V3().crossVectors(n, tg).normalize(), nn = new V3().crossVectors(tg, b).normalize();
-    const taper = 1 - 0.35 * Math.max(0, (u - 0.75) / 0.25); // narrower toward the bottom buckle
-    for (const [a, c] of ring) pos.push(...toBag(p.clone().addScaledVector(b, a * w / 2 * taper).addScaledVector(nn, c * t / 2)).toArray());
-  }
-  for (let i = 0; i < N; i++) for (let k = 0; k < 4; k++) { const a = i * 4 + k, b2 = i * 4 + ((k + 1) % 4), c = a + 4, d = b2 + 4; idx.push(a, c, b2, b2, c, d); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
-  return g;
-}
 /* a bag on the right shoulder (body frame): hung from just above the shoulder's top, swung out at the bottom clear of the hip.
    R turns the bag's frame into the body's (its width front to back, its face outward); origin is where its own origin goes */
 function shoulderBagFrame(Pp) {
@@ -2343,8 +2324,6 @@ function loftRR(wb, db, wt, dt, H, r) {
 function mergeGeos(list) { // flat lists of triangles, joined into one
   const P = [], N = []; for (const g of list) { P.push(...g.attributes.position.array); N.push(...g.attributes.normal.array); }
   const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); return out;
-}
-function _trapEnd() {
 }
 /* home appliances: plain bodies in the mockup colour, the working parts dark */
 const darkGloss = new THREE.MeshPhysicalMaterial({ color: 0x0e0f10, roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.05 });

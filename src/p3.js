@@ -77,39 +77,6 @@ const tok = (n) => getComputedStyle(document.documentElement).getPropertyValue(n
 
 /* cutting mat with a 10 cm grid and 1 cm rulers on two edges */
 const MAT_SIZE = 3.6;
-function makeMatTexture() {
-  const size = 2048, ppm = size / MAT_SIZE;
-  const cv = document.createElement('canvas');
-  cv.width = cv.height = size;
-  const g = cv.getContext('2d');
-  const line = tok('--mat-line');
-  g.fillStyle = tok('--mat'); g.fillRect(0, 0, size, size);
-  g.strokeStyle = line;
-  const n = Math.round(MAT_SIZE / 0.1);
-  for (let i = 0; i <= n; i++) {
-    const x = Math.round(i * 0.1 * ppm) + 0.5;
-    const major = i % 10 === 0, mid = i % 5 === 0;
-    g.globalAlpha = major ? 0.85 : mid ? 0.5 : 0.24;
-    g.lineWidth = major ? 3 : mid ? 2 : 1;
-    g.beginPath(); g.moveTo(x, 0); g.lineTo(x, size); g.moveTo(0, x); g.lineTo(size, x); g.stroke();
-  }
-  g.globalAlpha = 0.9; g.lineWidth = 1.5;
-  for (let i = 0; i <= Math.round(MAT_SIZE * 100); i++) {
-    const x = Math.round(i * 0.01 * ppm) + 0.5, L = i % 10 === 0 ? 30 : i % 5 === 0 ? 18 : 10;
-    g.beginPath(); g.moveTo(x, 0); g.lineTo(x, L); g.moveTo(0, x); g.lineTo(L, x); g.stroke();
-  }
-  g.fillStyle = line; g.globalAlpha = 0.95; g.textBaseline = 'top';
-  g.font = `500 20px ${tok('--font-mono')}`;
-  for (let i = 1; i < n; i++) {
-    g.fillText(String(i * 10), i * 0.1 * ppm + 5, 34);
-    g.fillText(String(i * 10), 34, i * 0.1 * ppm + 5);
-  }
-  g.globalAlpha = 1;
-  const tex = new THREE.CanvasTexture(cv);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-  return tex;
-}
 const floorShadow = new THREE.ShadowMaterial({ opacity: 0.16 }); // no grid: a floor that only takes the shadows, the background showing through
 const matMesh = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), floorShadow);
 matMesh.rotation.x = -Math.PI / 2;

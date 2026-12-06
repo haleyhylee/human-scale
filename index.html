@@ -588,7 +588,7 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 .pane .foot { font-size: 9.5px; color: var(--ink-2); }
 .pane .muted { color: var(--mute); }
 /* sliders: a hairline and an orange dot */
-.hs2 input[type="range"] { -webkit-appearance: none; appearance: none; height: 18px; background: transparent; cursor: pointer; }
+.hs2 input[type="range"] { -webkit-appearance: none; appearance: none; height: 17px; margin-bottom: 1px; background: transparent; cursor: pointer; will-change: transform; } /* odd height: the 1px track sits on a whole pixel; its own layer snaps to the screen's pixels, so no track smears thicker than the rest on a 125% or 150% display */
 .hs2 input[type="range"]::-webkit-slider-runnable-track { height: 1px; background: var(--rule); }
 .hs2 input[type="range"]::-moz-range-track { height: 1px; background: var(--rule); }
 .hs2 input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; margin-top: -4.5px; border: 0; border-radius: 50%; background: var(--accent); transition: transform 0.1s; }
@@ -1066,6 +1066,7 @@ svg.ic.xmark { width: 18px; height: 18px; }
 .vdot:not([data-lv]) { display: none; }
 /* ceiling heights as a table of light boxes, like the places */
 .pane #ceilStd { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 8px 0 14px; } /* the same air under it as under the places, before the sliders */
+.pane #placeSeg button, .pane #placeSeg button + button { padding-inline: 4px; white-space: normal; word-break: keep-all; line-height: 1.2; text-overflow: clip; } /* "Counter 85" whole, never cut to "Counter ..." */
 .pane #placeSeg + #surfRow { margin-top: 4px; } /* the places table a little closer to the sliders under it */
 .pane #ceilStd button, .pane #ceilStd button + button { height: auto; min-height: 30px; padding: 4px 6px; border: 1px solid var(--line); background: #fff; font: 400 12px/1.25 var(--font-body); color: var(--ink-2); text-align: center; justify-content: center; white-space: normal; word-break: keep-all; } /* in a narrow panel the words wrap inside the box rather than being cut */
 .pane #ceilStd button:hover:not([aria-pressed="true"]) { border-color: var(--mute); color: var(--ink); }
@@ -2429,39 +2430,6 @@ const tok = (n) => getComputedStyle(document.documentElement).getPropertyValue(n
 
 /* cutting mat with a 10 cm grid and 1 cm rulers on two edges */
 const MAT_SIZE = 3.6;
-function makeMatTexture() {
-  const size = 2048, ppm = size / MAT_SIZE;
-  const cv = document.createElement('canvas');
-  cv.width = cv.height = size;
-  const g = cv.getContext('2d');
-  const line = tok('--mat-line');
-  g.fillStyle = tok('--mat'); g.fillRect(0, 0, size, size);
-  g.strokeStyle = line;
-  const n = Math.round(MAT_SIZE / 0.1);
-  for (let i = 0; i <= n; i++) {
-    const x = Math.round(i * 0.1 * ppm) + 0.5;
-    const major = i % 10 === 0, mid = i % 5 === 0;
-    g.globalAlpha = major ? 0.85 : mid ? 0.5 : 0.24;
-    g.lineWidth = major ? 3 : mid ? 2 : 1;
-    g.beginPath(); g.moveTo(x, 0); g.lineTo(x, size); g.moveTo(0, x); g.lineTo(size, x); g.stroke();
-  }
-  g.globalAlpha = 0.9; g.lineWidth = 1.5;
-  for (let i = 0; i <= Math.round(MAT_SIZE * 100); i++) {
-    const x = Math.round(i * 0.01 * ppm) + 0.5, L = i % 10 === 0 ? 30 : i % 5 === 0 ? 18 : 10;
-    g.beginPath(); g.moveTo(x, 0); g.lineTo(x, L); g.moveTo(0, x); g.lineTo(L, x); g.stroke();
-  }
-  g.fillStyle = line; g.globalAlpha = 0.95; g.textBaseline = 'top';
-  g.font = `500 20px ${tok('--font-mono')}`;
-  for (let i = 1; i < n; i++) {
-    g.fillText(String(i * 10), i * 0.1 * ppm + 5, 34);
-    g.fillText(String(i * 10), 34, i * 0.1 * ppm + 5);
-  }
-  g.globalAlpha = 1;
-  const tex = new THREE.CanvasTexture(cv);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-  return tex;
-}
 const floorShadow = new THREE.ShadowMaterial({ opacity: 0.16 }); // no grid: a floor that only takes the shadows, the background showing through
 const matMesh = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), floorShadow);
 matMesh.rotation.x = -Math.PI / 2;
@@ -3195,7 +3163,6 @@ const vanGap = () => clamp(((S.surf && S.surf.vanGap) || 350) / 1000, 0.1, 0.9);
 const vanTap = () => (S.surf && S.surf.vanTap ? Math.min(S.surf.vanTap / 1000, 0.4) : Math.max(0.04, SURF.vanity - vanSink() - 0.03)); // the tap's height over the basin counter: set, or by default its top 3 cm under the ledge's (its upper face stays clear)
 const vanSink = () => (S.surf && S.surf.vanSink ? Math.min(S.surf.vanSink / 1000, SURF.vanity) : Math.max(0.62, SURF.vanity - 0.17)); // the basin's counter in front of the ledge: set (up to the ledge's own height, flush with it), or following it
 const VAN_SINK_D = 0.48;
-const GLASS_MIRROR = new THREE.MeshPhysicalMaterial({ color: 0xc9d4d9, metalness: 0.55, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.02 }); // a mirror's glass: bright and cool (there is nothing round it to reflect)
 const cookOn = () => S.source === 'box' && ['pan', 'pot'].includes(S.look) && S.place === 'counter'; // a pan or pot on the counter: on an induction hob
 const viewDistOn = () => S.source === 'box' && ['aboard', 'banner', 'pendant'].includes(S.look) && S.place === 'floor' && !S.supOff; // a pendant: how far the person stands from under it // a sign stood on the floor: looked at from a set distance
 const viewDist = () => (S.surf && S.surf.viewD ? S.surf.viewD / 1000 : APPLIANCE_GAP[S.look] || 1);
@@ -3789,13 +3756,6 @@ const drawerCols = () => detKind() === 'drawer' && dv('split') === 'cols'; // si
 const drawerUsed = (n) => (drawerCols() ? Math.floor(n / 2) : n - 1); // the one the person opens: the top one, or the middle column
 const drawerX = () => { if (!drawerCols()) return 0; const n = drawerCount(S.h / 1000), cw = (S.w / 1000 - 0.012) / n; return (-S.w / 2000 + 0.006 + drawerUsed(n) * cw + 0.035) * S.scale; }; // side by side: the door's bar, near its free left edge
 const drawerDoorY = (H, base) => Math.min(1.05, base + (H - base) * 0.8); // a door's bar handle: about halfway, never above a hand's easy reach
-let MESH_MAT = null;
-function meshMat() { // wire mesh: a grid of thin bars, see-through between them
-  if (MESH_MAT) return MESH_MAT;
-  const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 32, 32); x.fillStyle = '#fff'; x.fillRect(0, 0, 32, 6); x.fillRect(0, 0, 6, 32);
-  const tx = new THREE.CanvasTexture(c); tx.wrapS = tx.wrapT = THREE.RepeatWrapping;
-  return (MESH_MAT = new THREE.MeshStandardMaterial({ color: 0x3a3b3e, roughness: 0.45, metalness: 0.5, alphaMap: tx, alphaTest: 0.5, side: THREE.DoubleSide }));
-}
 /* units in a row (up to three, A first). A chest of drawers: each its own width, depth and height, fronts flush, 1 mm apart (a stacking
    tolerance); the person uses the picked one, which stays at the product's centre and the others sit beside it. Mockup solids: the main one
    (A) stays where it is and the person uses it; the others, each its own size, sit their own gap out from the neighbour toward A, fronts in
@@ -4397,17 +4357,6 @@ function backFrame(P) {
   return { origin: new V3(0, top - D3.H, z - D3.D), top, z };
 }
 /* a flat band along a curve (body frame), w wide and t thick, lying across the normal nf(p); mapped into the bag frame by toBag */
-function bandGeo(curve, w, t, nf, toBag) {
-  const N = 64, pos = [], idx = [], ring = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
-  for (let i = 0; i <= N; i++) {
-    const u = i / N, p = curve.getPoint(u), tg = curve.getTangent(u), n = nf(p), b = new V3().crossVectors(n, tg).normalize(), nn = new V3().crossVectors(tg, b).normalize();
-    const taper = 1 - 0.35 * Math.max(0, (u - 0.75) / 0.25); // narrower toward the bottom buckle
-    for (const [a, c] of ring) pos.push(...toBag(p.clone().addScaledVector(b, a * w / 2 * taper).addScaledVector(nn, c * t / 2)).toArray());
-  }
-  for (let i = 0; i < N; i++) for (let k = 0; k < 4; k++) { const a = i * 4 + k, b2 = i * 4 + ((k + 1) % 4), c = a + 4, d = b2 + 4; idx.push(a, c, b2, b2, c, d); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
-  return g;
-}
 /* a bag on the right shoulder (body frame): hung from just above the shoulder's top, swung out at the bottom clear of the hip.
    R turns the bag's frame into the body's (its width front to back, its face outward); origin is where its own origin goes */
 function shoulderBagFrame(Pp) {
@@ -5411,8 +5360,6 @@ function loftRR(wb, db, wt, dt, H, r) {
 function mergeGeos(list) { // flat lists of triangles, joined into one
   const P = [], N = []; for (const g of list) { P.push(...g.attributes.position.array); N.push(...g.attributes.normal.array); }
   const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); return out;
-}
-function _trapEnd() {
 }
 /* home appliances: plain bodies in the mockup colour, the working parts dark */
 const darkGloss = new THREE.MeshPhysicalMaterial({ color: 0x0e0f10, roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.05 });
