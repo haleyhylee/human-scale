@@ -124,7 +124,7 @@ const CEIL_UNDER = new THREE.MeshBasicMaterial({ color: 0xc9c9c5 }), CEIL_EDGE =
 const ceiling = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), [CEIL_EDGE, CEIL_EDGE, CEIL_NONE, CEIL_UNDER, CEIL_EDGE, CEIL_EDGE]); // flat, unlit (the lights are above it); seen from below only: from above it is not drawn, so it never hides the scene
 ceiling.visible = false; ceiling.userData.ceiling = true; scene.add(ceiling);
 
-const prodCol = () => (typeof S !== 'undefined' && S.color) || tok('--foam'); // the product's colour: chosen, or the brick red
+const prodCol = () => (typeof S !== 'undefined' && S.color) || tok('--foam'); // the product's colour: chosen, or the site orange
 function applyTheme() {
   scene.background = new THREE.Color(tok('--viewport'));
   for (const m of [mats.body, mats.joint, mats.band]) m.color.set(tok('--body'));

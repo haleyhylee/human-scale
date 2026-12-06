@@ -164,7 +164,7 @@ function syncUI() {
     const k = 1 - Math.max(R8, G8, B8) / 255, cm = (v) => (k >= 1 ? 0 : Math.round(((1 - v / 255 - k) / (1 - k)) * 100));
     const set = (id, v) => { const e = $(id); if (document.activeElement !== e) e.value = v; };
     set('colHex', hex.toUpperCase()); set('colHex2', hex.toUpperCase()); $('colNow').style.background = hex; $('colDot').style.background = hex; set('colC', cm(R8)); set('colM', cm(G8)); set('colY', cm(B8)); set('colK', Math.round(k * 100)); set('colR', R8); set('colG', G8); set('colB', B8);
-    if (!$('colSw').children.length) $('colSw').replaceChildren(...COL_SW.map((h) => { const b = document.createElement('button'); b.type = 'button'; b.style.background = h || tok('--foam'); b.dataset.c = h; b.title = h ? h.toUpperCase() : L('기본 (벽돌색)', 'Default (brick)'); return b; }));
+    if (!$('colSw').children.length) $('colSw').replaceChildren(...COL_SW.map((h) => { const b = document.createElement('button'); b.type = 'button'; b.style.background = h || tok('--foam'); b.dataset.c = h; b.title = h ? h.toUpperCase() : L('기본 (오렌지)', 'Default (orange)'); return b; }));
     for (const b of $('colSw').children) b.setAttribute('aria-pressed', String((b.dataset.c || '') === (S.color || '')));
     $('colReset').disabled = !S.color; $('colPrev').disabled = COL_HIST.i <= 0; $('colNext').disabled = COL_HIST.i >= COL_HIST.list.length - 1; if (!$('colPop').hidden) syncColPop(hex); void r; void g; void bl; void sRGB; }
   for (const b of $('imgFitSeg').children) b.setAttribute('aria-pressed', String(b.dataset.v === (S.imgFit || 'fill')));
@@ -498,7 +498,7 @@ const frontUse = () => S.view === 'front' && S.mode === 'use' && !carried();
 /* the person: shown, see-through or hidden — the viewer's pick, else hidden for a product floating in midair, see-through in the front view in use */
 const personVis = () => S.pv || (S.place === 'air' && !S.supOff ? 'off' : (frontUse() && S.ghost) || S.autoGhost ? 'ghost' : 'on');
 /* the stage buttons are icons: their names show on hover and are read out */
-const COL_SW = ['', '#ffffff', '#bdbdbd', '#555555', '#111111', '#e0561a', '#fdd835', '#2e7d32', '#1e88e5', '#7e57c2']; // nine: the brick default, white, grey, dark grey, black, then red, yellow, green, blue
+const COL_SW = ['', '#ffffff', '#bdbdbd', '#555555', '#111111', '#c62828', '#fdd835', '#2e7d32', '#1e88e5', '#7e57c2']; // nine: the orange default, white, grey, dark grey, black, then red, yellow, green, blue
 const COL_HIST = { list: [null], i: 0 }; // the colours picked, to step back and forth through
 const ICO = {
   tip: '<path d="M9.5 17.5h5M10.5 20.5h3M12 3.5a5.5 5.5 0 0 0-3.3 9.9c.7.5 1 1.2 1 2.1h4.6c0-.9.3-1.6 1-2.1A5.5 5.5 0 0 0 12 3.5z"/>',
