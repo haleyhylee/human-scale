@@ -522,7 +522,7 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 /* the three views */
 .vrow { height: 73px; display: grid; grid-template-columns: repeat(3, 1fr); align-items: stretch; padding: 0 12px; }
 .vopt { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; padding-bottom: 14px; color: var(--mute); font-size: 12px; }
-.vopt svg { height: 26px; }
+.vopt svg { height: 20px; }
 .vopt[aria-pressed="true"] { color: var(--ink); }
 .vopt:not([aria-pressed="true"]) svg { opacity: 0.55; }
 .vopt:hover { color: var(--ink); }
@@ -1022,9 +1022,9 @@ to solve everyday product scale guesswork.">일상적인 제품들의 스케일 
   <!-- ===== left column: views, camera, person ===== -->
   <aside class="cell col-l" aria-label="시점과 사람" data-en-aria="Views and person">
     <div class="blk vrow" role="group" aria-label="보는 시점" data-en-aria="Viewpoint">
-      <button type="button" class="vopt" id="vIso" data-v="bird"><svg class="ic" data-ic="iso" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"></svg><span data-en="Isometric">아이소메트릭</span></button>
-      <button type="button" class="vopt" id="vThird" data-v="third"><svg class="ic" data-ic="orbit" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"></svg><span data-en="3rd Person">3인칭</span></button>
-      <button type="button" class="vopt" id="vFirst" data-v="first"><svg class="ic" data-ic="eye" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"></svg><span data-en="1st Person">1인칭</span></button>
+      <button type="button" class="vopt" id="vIso" data-v="bird"><svg class="ic" data-ic="iso" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"></svg><span data-en="Isometric">아이소메트릭</span></button>
+      <button type="button" class="vopt" id="vThird" data-v="third"><svg class="ic" data-ic="orbit" width="32" height="20" viewBox="0 0 32 20" aria-hidden="true"></svg><span data-en="3rd Person">3인칭</span></button>
+      <button type="button" class="vopt" id="vFirst" data-v="first"><svg class="ic" data-ic="eye" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"></svg><span data-en="1st Person">1인칭</span></button>
     </div>
     <div class="blk camblk">
       <div class="cubes" role="group" aria-label="정투상 뷰" data-en-aria="Orthographic views">
@@ -9725,8 +9725,8 @@ const IC = {
   search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3l5 5"/>',
   message: '<path d="M20.5 15.5a2 2 0 0 1-2 2H8l-4.5 4V5.5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/>',
   iso: '<path d="M3.5 7.5L12 3l8.5 4.5"/><path d="M3.5 7.5v9M12 3v9M20.5 7.5v9"/><path d="M12 12l8.5 4.5L12 21l-8.5-4.5z"/>', // an open box from above: the back edges, the uprights and the floor
-  orbit: '<text x="11.6" y="10.2" text-anchor="middle" font-size="7" font-weight="400" font-family="Inter, sans-serif">360</text><circle cx="17.3" cy="4.4" r="1"/><path d="M8 13.2C6.2 13.7 5 14.5 5 15.5c0 1.7 3.1 3.1 7 3.1s7-1.4 7-3.1c0-1-1.1-1.9-2.9-2.4"/><path d="M15.9 11.8l1.3 1.3-1.4 1.1"/>', // as drawn in the Figma file: a small 360° over an open ring
-  eye: '<path d="M2.5 15C5 10 8.2 7.5 12 7.5S19 10 21.5 15"/><circle cx="12" cy="15" r="3.2"/>',
+  orbit: '<text x="15.2" y="9.4" text-anchor="middle" font-size="9" font-weight="400" font-family="Inter, sans-serif">360</text><circle cx="25" cy="3.2" r="1.7"/><path d="M8 11.8C5.4 12.4 4 13.2 4 14.2c0 2 5.4 3.6 12 3.6s12-1.6 12-3.6c0-1-1.3-1.8-3.5-2.4"/><path d="M23 10.5l1.6 1.3-1.4 1.5"/>', // as drawn in the Figma file: 360° sitting in an open ring, on a 32 x 20 box
+  eye: '<path d="M4 14.5C5.9 10.3 8.7 8 12 8s6.1 2.3 8 6.5"/><circle cx="12" cy="14.8" r="3"/>',
   cam: '<rect x="2.5" y="6.5" width="12.5" height="11" rx="1"/><path d="M15 10.5l6.5-3.5v10L15 13.5"/>',
   wire: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/>',
   pen: '<circle cx="12" cy="12" r="9"/><path d="M3.2 13.2c1.6 1.6 6.8 3.7 17.6 0"/><path d="M12 3c-1.9 4-4.4 13.4 0 18"/>',

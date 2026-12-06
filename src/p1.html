@@ -525,7 +525,7 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 /* the three views */
 .vrow { height: 73px; display: grid; grid-template-columns: repeat(3, 1fr); align-items: stretch; padding: 0 12px; }
 .vopt { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; padding-bottom: 14px; color: var(--mute); font-size: 12px; }
-.vopt svg { height: 26px; }
+.vopt svg { height: 20px; }
 .vopt[aria-pressed="true"] { color: var(--ink); }
 .vopt:not([aria-pressed="true"]) svg { opacity: 0.55; }
 .vopt:hover { color: var(--ink); }
@@ -1025,9 +1025,9 @@ to solve everyday product scale guesswork.">일상적인 제품들의 스케일 
   <!-- ===== left column: views, camera, person ===== -->
   <aside class="cell col-l" aria-label="시점과 사람" data-en-aria="Views and person">
     <div class="blk vrow" role="group" aria-label="보는 시점" data-en-aria="Viewpoint">
-      <button type="button" class="vopt" id="vIso" data-v="bird"><svg class="ic" data-ic="iso" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"></svg><span data-en="Isometric">아이소메트릭</span></button>
-      <button type="button" class="vopt" id="vThird" data-v="third"><svg class="ic" data-ic="orbit" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"></svg><span data-en="3rd Person">3인칭</span></button>
-      <button type="button" class="vopt" id="vFirst" data-v="first"><svg class="ic" data-ic="eye" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"></svg><span data-en="1st Person">1인칭</span></button>
+      <button type="button" class="vopt" id="vIso" data-v="bird"><svg class="ic" data-ic="iso" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"></svg><span data-en="Isometric">아이소메트릭</span></button>
+      <button type="button" class="vopt" id="vThird" data-v="third"><svg class="ic" data-ic="orbit" width="32" height="20" viewBox="0 0 32 20" aria-hidden="true"></svg><span data-en="3rd Person">3인칭</span></button>
+      <button type="button" class="vopt" id="vFirst" data-v="first"><svg class="ic" data-ic="eye" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"></svg><span data-en="1st Person">1인칭</span></button>
     </div>
     <div class="blk camblk">
       <div class="cubes" role="group" aria-label="정투상 뷰" data-en-aria="Orthographic views">
