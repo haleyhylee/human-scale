@@ -149,7 +149,24 @@ function headGeo() {
   let n = 0; // the ears: where headphones and earbuds go (head units, mirrored for the other side)
   for (let i = 0; i < pos.length / 3; i++) if (Math.abs(pos[i * 3]) > 0.36) { EAR.x += Math.abs(pos[i * 3]); EAR.y += pos[i * 3 + 1]; EAR.z += pos[i * 3 + 2]; n++; }
   if (n) EAR.multiplyScalar(1 / n); else EAR.set(0.38, -0.05, -0.04);
+  penEyes(g, pos, idx);
   return g;
+}
+/* for the line drawing: the same head with the upper lids smoothed away (their normals averaged out over the skin round them), so only
+   the lower lid's line is drawn and the eyes read as closed. Kept as a second normal attribute, swapped in for the line pass only */
+const PEN_EYE = { x: 0.15, y: 0.0, rx: 0.13, ry: 0.1, cut: -0.008 };
+function penEyes(g, pos, idx) {
+  const n = pos.length / 3, nb = Array.from({ length: n }, () => new Set());
+  for (let t = 0; t < idx.length; t += 3) for (let e = 0; e < 3; e++) { const a = idx[t + e], b = idx[t + ((e + 1) % 3)]; nb[a].add(b); nb[b].add(a); }
+  const w = new Float32Array(n), area = [];
+  for (let i = 0; i < n; i++) { const ax = Math.abs(pos[i * 3]), y = pos[i * 3 + 1], z = pos[i * 3 + 2]; const r = ((ax - PEN_EYE.x) / PEN_EYE.rx) ** 2 + ((y - PEN_EYE.y) / PEN_EYE.ry) ** 2; w[i] = smooth01((1.15 - r) / 0.35) * smooth01((y - PEN_EYE.cut) / 0.012) * smooth01((z - 0.25) / 0.06); if (w[i] > 0) area.push(i); }
+  const P = Float32Array.from(g.attributes.position.array), tp = new Float32Array(3); // the lid overhangs the eye, and that step in depth is the line: relax it flat
+  for (let it = 0; it < 30; it++) for (const i of area) { tp.fill(0); for (const j of nb[i]) for (let k = 0; k < 3; k++) tp[k] += P[j * 3 + k]; const c = nb[i].size || 1; for (let k = 0; k < 3; k++) P[i * 3 + k] += w[i] * 0.6 * (tp[k] / c - P[i * 3 + k]); }
+  g.userData.baseP = g.attributes.position; g.userData.penP = new THREE.BufferAttribute(P, 3);
+  const base = g.attributes.normal, N = Float32Array.from(base.array), tmp = new Float32Array(3);
+  for (let it = 0; it < 40; it++) for (const i of area) { tmp.fill(0); for (const j of nb[i]) { tmp[0] += N[j * 3]; tmp[1] += N[j * 3 + 1]; tmp[2] += N[j * 3 + 2]; } const l = Math.hypot(tmp[0], tmp[1], tmp[2]) || 1; for (let k = 0; k < 3; k++) N[i * 3 + k] += w[i] * (tmp[k] / l - N[i * 3 + k]); }
+  for (let i = 0; i < n; i++) { const l = Math.hypot(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]) || 1; N[i * 3] /= l; N[i * 3 + 1] /= l; N[i * 3 + 2] /= l; }
+  g.userData.baseN = base; g.userData.penN = new THREE.BufferAttribute(N, 3);
 }
 /* a display mannequin's head (head units: height 1, face toward +z): a smooth egg on a plain round neck, carrying the sculpt's own eyes,
    nose, mouth and ears. Every other vertex slides along its ray from the egg's centre onto the egg, or onto the neck where that is

@@ -306,12 +306,74 @@ function syncViews2() {
 
 /* ---------- the look: wireframe, line drawing or render ---------- */
 const WIRE = { on: false, mat: new THREE.MeshBasicMaterial({ color: 0x1a1a1a, wireframe: true, transparent: true, opacity: 0.5 }) };
+/* the person in wire: every triangle drawn made a dense mesh that outshouted the product. Now only what shapes the figure is drawn firmly,
+   its outline as seen from the camera and its sharp folds; the grid inside stays as a faint hint (its quad diagonals dropped). The lines
+   share the mesh's positions, so a pose or body change moves them too */
+WIRE.gmat = new THREE.LineBasicMaterial({ color: 0x1a1a1a, transparent: true, opacity: 0.09 });
+WIRE.cmat = new THREE.LineBasicMaterial({ color: 0x1a1a1a, transparent: true, opacity: 0.5 });
+WIRE.ps = new THREE.Scene(); WIRE.cache = new Map();
+function wireTopo(g) {
+  const P = g.attributes.position, n = P.count, I = g.index ? g.index.array : Uint32Array.from({ length: n }, (_, i) => i), nt = Math.floor(I.length / 3);
+  const weld = new Int32Array(n), keyOf = new Map(); // seams split vertices: weld them by place so neighbours are found
+  for (let i = 0; i < n; i++) { const k = `${Math.round(P.getX(i) * 1e4)},${Math.round(P.getY(i) * 1e4)},${Math.round(P.getZ(i) * 1e4)}`; let w = keyOf.get(k); if (w === undefined) { w = i; keyOf.set(k, i); } weld[i] = w; }
+  const d2 = (a, b) => (P.getX(a) - P.getX(b)) ** 2 + (P.getY(a) - P.getY(b)) ** 2 + (P.getZ(a) - P.getZ(b)) ** 2;
+  const E = new Map(); // edge → [a, b, times it is a triangle's longest side, triangle 1, triangle 2]
+  for (let t = 0; t < nt; t++) {
+    const v = [I[t * 3], I[t * 3 + 1], I[t * 3 + 2]], L = [d2(v[0], v[1]), d2(v[1], v[2]), d2(v[2], v[0])], lg = L.indexOf(Math.max(...L));
+    for (let e = 0; e < 3; e++) { const a = v[e], b = v[(e + 1) % 3], wa = weld[a], wb = weld[b], k = wa < wb ? wa * n + wb : wb * n + wa; let r = E.get(k); if (!r) E.set(k, r = [a, b, 0, t, -1]); else r[4] = t; if (e === lg) r[2]++; }
+  }
+  const grid = [], ea = [], eb = [], f1 = [], f2 = [];
+  for (const r of E.values()) { const two = r[4] >= 0; if (!two || r[2] < 2) grid.push(r[0], r[1]); ea.push(r[0]); eb.push(r[1]); f1.push(r[3]); f2.push(r[4]); } // a diagonal is the longest side of both its triangles
+  return { grid, I, nt, ea: Int32Array.from(ea), eb: Int32Array.from(eb), f1: Int32Array.from(f1), f2: Int32Array.from(f2), fn: new Float32Array(nt * 3), fc: new Float32Array(nt * 3), out: new Uint32Array(ea.length * 2) };
+}
+const _wv = new THREE.Vector3(), _wm = new THREE.Matrix4();
+function contour(T, P, o) { // the outline from here: edges between a face turned to the camera and one turned away, plus folds over ~40°
+  const p = P.array, I = T.I, fn = T.fn, fc = T.fc;
+  for (let t = 0; t < T.nt; t++) {
+    const a = I[t * 3] * 3, b = I[t * 3 + 1] * 3, c = I[t * 3 + 2] * 3;
+    const ux = p[b] - p[a], uy = p[b + 1] - p[a + 1], uz = p[b + 2] - p[a + 2], vx = p[c] - p[a], vy = p[c + 1] - p[a + 1], vz = p[c + 2] - p[a + 2];
+    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) || 1;
+    fn[t * 3] = nx / l; fn[t * 3 + 1] = ny / l; fn[t * 3 + 2] = nz / l;
+    fc[t * 3] = (p[a] + p[b] + p[c]) / 3; fc[t * 3 + 1] = (p[a + 1] + p[b + 1] + p[c + 1]) / 3; fc[t * 3 + 2] = (p[a + 2] + p[b + 2] + p[c + 2]) / 3;
+  }
+  _wm.copy(o.matrixWorld).invert(); const ortho = !!cam.isOrthographicCamera;
+  if (ortho) _wv.set(0, 0, -1).transformDirection(cam.matrixWorld).transformDirection(_wm); else _wv.copy(cam.position).applyMatrix4(_wm);
+  const face = (t) => ortho ? fn[t * 3] * _wv.x + fn[t * 3 + 1] * _wv.y + fn[t * 3 + 2] * _wv.z : fn[t * 3] * (fc[t * 3] - _wv.x) + fn[t * 3 + 1] * (fc[t * 3 + 1] - _wv.y) + fn[t * 3 + 2] * (fc[t * 3 + 2] - _wv.z);
+  let k = 0; const out = T.out;
+  for (let e = 0; e < T.ea.length; e++) {
+    const t1 = T.f1[e], t2 = T.f2[e]; let on;
+    if (t2 < 0) on = true; else { const s1 = face(t1) < 0, s2 = face(t2) < 0; on = s1 !== s2 || (fn[t1 * 3] * fn[t2 * 3] + fn[t1 * 3 + 1] * fn[t2 * 3 + 1] + fn[t1 * 3 + 2] * fn[t2 * 3 + 2]) < 0.76; }
+    if (on) { out[k++] = T.ea[e]; out[k++] = T.eb[e]; }
+  }
+  return k;
+}
+function personLines() {
+  const seen = new Set();
+  human.traverseVisible((o) => {
+    if (!o.isMesh) return; const g = o.geometry, P = g.attributes.position; if (!P || !P.count) return;
+    let c = WIRE.cache.get(o);
+    if (!c || c.src !== g || c.pos !== P || c.ix !== (g.index && g.index.array) || c.n !== P.count) {
+      if (c) { WIRE.ps.remove(c.grid, c.cont); c.grid.geometry.dispose(); c.cont.geometry.dispose(); }
+      const T = wireTopo(g);
+      const gg = new THREE.BufferGeometry(); gg.setAttribute('position', P); gg.setIndex(T.grid);
+      const cg = new THREE.BufferGeometry(); cg.setAttribute('position', P); cg.setIndex(new THREE.BufferAttribute(T.out, 1));
+      const grid = new THREE.LineSegments(gg, WIRE.gmat), cont = new THREE.LineSegments(cg, WIRE.cmat);
+      for (const l of [grid, cont]) { l.matrixAutoUpdate = false; l.frustumCulled = false; WIRE.ps.add(l); }
+      c = { src: g, pos: P, ix: g.index && g.index.array, n: P.count, T, grid, cont }; WIRE.cache.set(o, c);
+    }
+    const k = contour(c.T, P, o); c.cont.geometry.setDrawRange(0, k); c.cont.geometry.index.needsUpdate = true;
+    for (const l of [c.grid, c.cont]) { l.matrix.copy(o.matrixWorld); l.matrixWorld.copy(o.matrixWorld); l.visible = true; }
+    seen.add(o);
+  });
+  for (const [o, c] of WIRE.cache) if (!seen.has(o)) c.grid.visible = c.cont.visible = false;
+}
 { const f = drawScene; drawScene = function () {
   if (!WIRE.on) return f();
-  const fv = matMesh.visible, gv = groundLine.visible; matMesh.visible = false; groundLine.visible = false;
-  scene.overrideMaterial = WIRE.mat; renderer.render(scene, cam); scene.overrideMaterial = null; matMesh.visible = fv; groundLine.visible = gv;
-}; }
-function syncLooks() { const k = WIRE.on ? 'wire' : PEN.on ? 'pen' : 'render'; for (const b of document.querySelectorAll('.look')) b.setAttribute('aria-pressed', String(b.dataset.look === k)); }
+  const fv = matMesh.visible, gv = groundLine.visible, hv = human.visible; matMesh.visible = false; groundLine.visible = false;
+  scene.updateMatrixWorld(); cam.updateMatrixWorld(); if (hv) personLines(); human.visible = false;
+  scene.overrideMaterial = WIRE.mat; renderer.render(scene, cam); scene.overrideMaterial = null; matMesh.visible = fv; groundLine.visible = gv; human.visible = hv;
+  if (hv) { const ac = renderer.autoClear; renderer.autoClear = false; renderer.render(WIRE.ps, cam); renderer.autoClear = ac; }
+}; }function syncLooks() { const k = WIRE.on ? 'wire' : PEN.on ? 'pen' : 'render'; for (const b of document.querySelectorAll('.look')) b.setAttribute('aria-pressed', String(b.dataset.look === k)); }
 for (const b of document.querySelectorAll('.look')) b.addEventListener('click', () => { WIRE.on = b.dataset.look === 'wire'; PEN.on = b.dataset.look === 'pen'; syncPenBtn(); });
 { const f = syncPenBtn; syncPenBtn = function () { f(); syncLooks(); }; }
 

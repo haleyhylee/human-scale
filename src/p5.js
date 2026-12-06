@@ -517,7 +517,7 @@ const ICO = {
   nosupport: '<rect x="9" y="4.5" width="6" height="5" rx="0.6"/><rect x="5" y="11.5" width="14" height="8.5" rx="0.8" stroke-dasharray="2.2 2"/><path d="M4 4l16 16"/>',
   render: '<circle cx="12" cy="12" r="7.5"/><path d="M18.5 8.2A7.5 7.5 0 0 1 8.2 18.5A10.5 10.5 0 0 1 18.5 8.2z" fill="currentColor" stroke="none" opacity="0.45"/><path d="M4.5 12a7.5 2.6 0 0 0 15 0M12 4.5a2.6 7.5 0 0 0 0 15" stroke-width="1.1"/>',
   inuse: '<circle cx="8.5" cy="4.5" r="2.2"/><path d="M8.5 7.5v7M5 21l3.5-6.5L12 21M8.5 10l5 2.5"/><rect x="13.5" y="10" width="6" height="6" rx="0.8"/>',
-  compare: '<circle cx="6.5" cy="4.5" r="2.2"/><path d="M6.5 7.5v7M3.5 21l3-6.5 3 6.5M3.5 10.5l3-1 3 1"/><rect x="14" y="13" width="7" height="8" rx="0.8"/><path d="M11.5 3v18" stroke-dasharray="1.6 2.2"/>',
+  compare: '<circle cx="4" cy="4.5" r="2.2"/><path d="M4 7.5v7M1 21l3-6.5 3 6.5M1 10.5l3-1 3 1"/><rect x="16" y="13" width="6.5" height="8" rx="0.8"/><path d="M11.5 3v18" stroke-dasharray="1.6 2.2"/>',
   pen: '<path d="M4.5 19.5l3.8-.9L19 7.9a2 2 0 0 0-2.9-2.9L5.4 15.7z"/><path d="M14.6 6.5l2.9 2.9"/>',
   dims: '<path d="M12 2.5l5.5 3.2v6.4L12 15.3l-5.5-3.2V5.7z"/><path d="M6.5 5.7L12 8.9l5.5-3.2M12 8.9v6.4"/><path d="M3.5 20h17M6 17.5L3.5 20 6 22.5M18 17.5l2.5 2.5-2.5 2.5"/>',
   nodims: '<path d="M12 2.5l5.5 3.2v6.4L12 15.3l-5.5-3.2V5.7z"/><path d="M6.5 5.7L12 8.9l5.5-3.2M12 8.9v6.4"/><path d="M3.5 20h17M6 17.5L3.5 20 6 22.5M18 17.5l2.5 2.5-2.5 2.5"/><path d="M3 3l18 18"/>',
@@ -534,11 +534,11 @@ function syncSupportBtn() { const b = $('btnSupport'), on = !!S.supOff; b.hidden
    with its normals (and depth), then a full-screen pass draws ink where depth jumps or the surface turns sharply ---------- */
 const PEN = { on: false, rt: null, nm: new THREE.MeshNormalMaterial({ side: THREE.DoubleSide }) };
 PEN.mat = new THREE.ShaderMaterial({
-  uniforms: { tN: { value: null }, tD: { value: null }, tN2: { value: null }, tD2: { value: null }, ghost: { value: 0 }, res: { value: new THREE.Vector2(1, 1) }, near: { value: 0.1 }, far: { value: 100 }, ortho: { value: 0 }, px: { value: 1 }, paper: { value: new THREE.Color(0xffffff) }, bg: { value: new THREE.Color(0xf3f3f1) }, ink: { value: new THREE.Color(0x7c7f85) } },
+  uniforms: { tN: { value: null }, tD: { value: null }, tN2: { value: null }, tD2: { value: null }, ghost: { value: 0 }, res: { value: new THREE.Vector2(1, 1) }, near: { value: 0.1 }, far: { value: 100 }, ortho: { value: 0 }, px: { value: 1 }, thick: { value: 1 }, paper: { value: new THREE.Color(0xffffff) }, bg: { value: new THREE.Color(0xf3f3f1) }, ink: { value: new THREE.Color(0x7c7f85) } },
   vertexShader: 'void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }',
   fragmentShader: `
     precision highp float; precision highp sampler2D; // phones sample textures at low precision unless told: the depth came back in coarse steps, drawn as contour lines
-    uniform sampler2D tN; uniform sampler2D tD; uniform sampler2D tN2; uniform sampler2D tD2; uniform float ghost; uniform vec2 res; uniform float near, far, ortho, px; uniform vec3 paper, bg, ink;
+    uniform sampler2D tN; uniform sampler2D tD; uniform sampler2D tN2; uniform sampler2D tD2; uniform float ghost; uniform vec2 res; uniform float near, far, ortho, px, thick; uniform vec3 paper, bg, ink;
     float lin(float d) { if (ortho > 0.5) return near + d * (far - near); float z = d * 2.0 - 1.0; return 2.0 * near * far / (far + near - z * (far - near)); }
     float edgeAt(sampler2D TN, sampler2D TD, vec2 uv, vec2 o, float d0, float l0, vec3 n0, float crease) {
       float da = texture2D(TD, uv + o).x, db = texture2D(TD, uv - o).x;
@@ -555,7 +555,8 @@ PEN.mat = new THREE.ShaderMaterial({
     }
     void main() {
       vec2 uv = gl_FragCoord.xy / res, s = px / res;
-      float d0; float e = edges(tN, tD, uv, s, d0);
+      float d0; float e = edges(tN, tD, uv, s, d0), dd;
+      for (int i = 0; i <= 2; i++) for (int j = 0; j <= 2; j++) { if ((i == 0 && j == 0) || float(i) > thick || float(j) > thick) continue; e = max(e, edges(tN, tD, uv + vec2(float(i), float(j)) * s, s, dd)); } // spread each line by a pixel or two
       vec3 col = mix(d0 < 1.0 ? paper : bg, ink, clamp(e, 0.0, 1.0));
       if (ghost > 0.5) { float d1; float e2 = edges(tN2, tD2, uv, s, d1); if (d1 < 1.0) col = mix(col, paper, 0.3); col = mix(col, ink, 0.45 * clamp(e2, 0.0, 1.0)); } // the see-through person: a pale veil and faint lines over everything, the product's lines showing through
       gl_FragColor = vec4(col, 1.0);
@@ -581,13 +582,15 @@ function drawScene() {
   const gv = groundLine.visible; groundLine.visible = false;
   const cv = ceiling.visible; if (cam.position.y > S.ceil.h / 1000) ceiling.visible = false; // seen from above, the ceiling is not drawn (in lines either)
   scene.background = null; scene.overrideMaterial = PEN.nm; matMesh.visible = false; // the floor is the paper
+  const hg = GEO.head, hpen = hg && hg.userData.penN; if (hpen) { hg.setAttribute('normal', hpen); hg.setAttribute('position', hg.userData.penP); } // eyes drawn closed: no upper lid line
   const gh = personVis() === 'ghost' && human.visible, mkRT = () => new THREE.WebGLRenderTarget(sz.x, sz.y, { depthTexture: new THREE.DepthTexture(sz.x, sz.y, THREE.FloatType) });
   if (gh && (!PEN.rt2 || PEN.rt2.width !== sz.x || PEN.rt2.height !== sz.y)) { if (PEN.rt2) { PEN.rt2.depthTexture.dispose(); PEN.rt2.dispose(); } PEN.rt2 = mkRT(); }
   if (gh) human.visible = false; // the person see-through: drawn apart, so what is behind keeps its lines
   renderer.setRenderTarget(PEN.rt); renderer.setClearColor(0x8080ff, 1); renderer.clear(); renderer.render(scene, cam);
   if (gh) { human.visible = true; const hid = scene.children.filter((o) => o !== human && o.visible); for (const o of hid) o.visible = false; renderer.setRenderTarget(PEN.rt2); renderer.clear(); renderer.render(scene, cam); for (const o of hid) o.visible = true; }
+  if (hpen) { hg.setAttribute('normal', hg.userData.baseN); hg.setAttribute('position', hg.userData.baseP); }
   renderer.setRenderTarget(null); scene.overrideMaterial = null; scene.background = bg; matMesh.visible = fv; ceiling.visible = cv; groundLine.visible = gv; renderer.shadowMap.enabled = sh;
-  const u = PEN.mat.uniforms; u.tN.value = PEN.rt.texture; u.tD.value = PEN.rt.depthTexture; u.ghost.value = gh ? 1 : 0; u.tN2.value = gh ? PEN.rt2.texture : PEN.rt.texture; u.tD2.value = gh ? PEN.rt2.depthTexture : PEN.rt.depthTexture; u.res.value.set(sz.x, sz.y); u.near.value = cam.near; u.far.value = cam.far; u.ortho.value = cam.isOrthographicCamera ? 1 : 0; u.px.value = 1; if (bg && bg.isColor) u.bg.value.copy(bg).convertLinearToSRGB(); // the shader writes straight to the screen: the background in screen colour, so it stays as it was // a 1-device-pixel line at any screen density
+  const u = PEN.mat.uniforms; u.tN.value = PEN.rt.texture; u.tD.value = PEN.rt.depthTexture; u.ghost.value = gh ? 1 : 0; u.tN2.value = gh ? PEN.rt2.texture : PEN.rt.texture; u.tD2.value = gh ? PEN.rt2.depthTexture : PEN.rt.depthTexture; u.res.value.set(sz.x, sz.y); u.near.value = cam.near; u.far.value = cam.far; u.ortho.value = cam.isOrthographicCamera ? 1 : 0; u.px.value = 1; u.thick.value = renderer.getPixelRatio() > 1.4 ? 2 : 1; /* lines spread a pixel or two: about the weight of the page's own icons, so the drawing reads as ink, apart from the hairline wire */ if (bg && bg.isColor) u.bg.value.copy(bg).convertLinearToSRGB(); // the shader writes straight to the screen: the background in screen colour, so it stays as it was // a 1-device-pixel line at any screen density
   renderer.render(PEN.scene, PEN.cam);
   if (gv) { const ac = renderer.autoClear, vis = []; scene.traverse((o) => { if (o !== scene && o !== groundLine && o.visible && (o.isMesh || o.isLine || o.isPoints || o.isSprite)) { vis.push(o); o.visible = false; } }); const bg2 = scene.background; scene.background = null; renderer.autoClear = false; renderer.clearDepth(); renderer.render(scene, cam); renderer.autoClear = ac; scene.background = bg2; for (const o of vis) o.visible = true; } // the floor line over the drawing
 }
@@ -832,8 +835,8 @@ function updateOverlay(pose) {
   callout($('t-tg'), handTag ? hands[0].g.localToWorld(new V3(0, 0, 0)) : controlWorld(), S.guides && S.view !== 'top' && S.view !== 'first' && S.place !== 'back' && !lookOnly() && (handTag || S.mode === 'use'), handTag ? ['down', 'left', 'right', 'up'] : ['right', 'left', 'up', 'down'], handTag ? prodR : uni(prodR, scrBox(new THREE.Box3().setFromObject(hands[0].g))), handTag ? [armS] : [], 'tg');
   { const pl = S.place, on = ['table', 'desk', 'counter', 'vanity', 'plinth'].includes(pl) && !S.supOff && S.guides && S.view !== 'top' && S.view !== 'first' && !atDesk(); // what it stands on: its height, pointed at on its front just under the top
     let at = new V3();
-    if (on) { const h = pl === 'plinth' ? plinthSize().h : SURF[pl], fz = pl === 'plinth' ? Math.max(0, plinthSize().d / 2 - P.D / 2) : EDGE; at = product.parent.localToWorld(new V3(product.position.x, h - 0.03, product.position.z + fz));
-      if (pl === 'plinth') { const ps = plinthSize(), cz = product.position.z + fz - ps.d / 2, cp = cam.position, cands = [[0, fz, 0, 1], [ps.w / 2, cz - product.position.z, 1, 0], [-ps.w / 2, cz - product.position.z, -1, 0]].map(([dx, dz, nx, nz]) => { const p = product.parent.localToWorld(new V3(product.position.x + dx, h - 0.03, product.position.z + dz)), n = product.parent.localToWorld(new V3(product.position.x + dx + nx, h - 0.03, product.position.z + dz + nz)).sub(p); return [p, n.dot(cp.clone().sub(p).normalize())]; }); at = cands.sort((a, b) => b[1] - a[1])[0][0]; } // on whichever of its faces looks most toward the camera, so the leader stays short and crosses nothing
+    if (on) { let ay; const h = pl === 'plinth' ? plinthSize().h : SURF[pl], fz = pl === 'plinth' ? Math.max(0, plinthSize().d / 2 - P.D / 2) : EDGE; ay = pl === 'plinth' ? h * 0.75 : h - 0.03; at = product.parent.localToWorld(new V3(product.position.x, ay, product.position.z + fz)); // a plinth's tag a quarter of the way down its face, clear of the product's own tag
+      if (pl === 'plinth') { const ps = plinthSize(), cz = product.position.z + fz - ps.d / 2, cp = cam.position, cands = [[0, fz, 0, 1], [ps.w / 2, cz - product.position.z, 1, 0], [-ps.w / 2, cz - product.position.z, -1, 0]].map(([dx, dz, nx, nz]) => { const p = product.parent.localToWorld(new V3(product.position.x + dx, ay, product.position.z + dz)), n = product.parent.localToWorld(new V3(product.position.x + dx + nx, ay, product.position.z + dz + nz)).sub(p); return [p, n.dot(cp.clone().sub(p).normalize())]; }); at = cands.sort((a, b) => b[1] - a[1])[0][0]; } // on whichever of its faces looks most toward the camera, so the leader stays short and crosses nothing
       $('t-sup').textContent = L(`${SURF_NAME[pl] ? SURF_NAME[pl][0] : pl === 'vanity' ? '젠다이' : ''} 높이 ${mmi(h)}`, `${SURF_NAME[pl] ? SURF_NAME[pl][1][0].toUpperCase() + SURF_NAME[pl][1].slice(1) : 'Ledge'} ${mmi(h)} mm high`); }
     const hb = scrBox(visBox(human)), sx = on ? proj(at).x : 0, away = hb && on && sx > (hb.x0 + hb.x1) / 2; // off to the side away from the person, so the leader never crosses the body
     callout($('t-sup'), at, on, away ? ['right', 'left', 'down', 'up'] : ['left', 'right', 'down', 'up'], prodR); } // off to the side with a leader, like the other tags
@@ -961,6 +964,7 @@ function tick() {
 let detKey = '';
 const MAT_KEYS = ['mat', 'fin', 'smat', 'stemCol', 'fcol', 'partCol', 'anodR']; // material rows: shown as swatches, above the colour
 const FORM_KEYS = ['form', 'hform', 'bform', 'sform', 'gtype', 'btype', 'spout']; // a product's form: shown first
+const CORNER_IC = '<svg class="ic cornic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4v16H4" class="cornd"/><path d="M4 20v-8a8 8 0 0 1 8-8h8"/></svg>';
 function syncDetail() {
   const k = detKind() || (isElec() ? 'elec' : null), box = $('detField'); // a phone or such with no details of its own still has its material row
   box.hidden = !detKind();
@@ -971,6 +975,7 @@ function syncDetail() {
     $('detRows').replaceChildren(...spec.map((sp) => {
       const row = document.createElement('div'); row.className = sp.opts ? 'dimrow opt' : 'dimrow num';
       const lab = document.createElement('label'); lab.textContent = L(sp.ko, sp.en) + (sp.unit === '°' ? ' °' : ''); row.append(lab);
+      if (sp.k === 'rad' || sp.k === 'corner') { lab.innerHTML = CORNER_IC; lab.append(L('모서리값', 'Corner')); lab.classList.add('cornlab'); } // a rounded corner reads quicker than the words
       if (sp.opts) {
         const sw = MAT_KEYS.includes(sp.k), seg = document.createElement('div'); seg.className = sw ? 'seg matsw' : sp.opts.length > 4 || sp.opts.reduce((n, o) => n + L(o[1], o[2]).length, 0) > 18 ? 'seg wrap' : 'seg'; seg.dataset.det = sp.k; // many or long choices wrap onto a second line as chips; materials as round swatches
         for (const [v, ko, en] of sp.opts) { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v; if (sw) { const d = document.createElement('i'); d.className = 'mdot'; d.dataset.m = ['solid', 'same', 'mock'].includes(String(v)) ? 'solid' : String(v); const t = document.createElement('span'); t.textContent = L(ko, en); b.append(d, t); } else b.textContent = L(ko, en); seg.append(b); }

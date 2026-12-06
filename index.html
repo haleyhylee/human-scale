@@ -814,6 +814,9 @@ svg.ic { display: block; flex: 0 0 auto; fill: none; stroke: currentColor; strok
 svg.ic * { vector-effect: non-scaling-stroke; }
 svg.ic .fill { fill: currentColor; stroke: none; }
 svg.ic text { fill: currentColor; stroke: none; }
+label.cornlab { display: inline-flex; align-items: center; gap: 5px; }
+svg.cornic { width: 16px; height: 16px; color: var(--ink); stroke-width: 1.6; }
+svg.cornic .cornd { stroke: var(--mute); stroke-dasharray: 2.2 2.2; stroke-linecap: butt; opacity: .7; }
 
 /* ---- flat: square corners and no shadows, so every control sits on the sheet like the rules do ---- */
 #app *, #app *::before, #app *::after, .welcome *, .colpop * { border-radius: 0 !important; box-shadow: none !important; }
@@ -1592,7 +1595,7 @@ to solve everyday product scale guesswork.">일상적인 제품들의 스케일 
             <div id="plinthRows" hidden>
               <div class="dimrow surfrow"><label for="plW" data-en="Plinth W">단상 W</label><input type="range" id="plW" min="100" max="1500" step="10"><input type="number" id="plWn" inputmode="decimal" min="100" max="1500" step="1"></div>
               <div class="dimrow surfrow"><label for="plD" data-en="Plinth D">단상 D</label><input type="range" id="plD" min="100" max="1500" step="10"><input type="number" id="plDn" inputmode="decimal" min="100" max="1500" step="1"></div>
-              <div class="dimrow surfrow"><label for="plR" data-en="Corner R">모서리 R</label><input type="range" id="plR" min="0" max="200" step="1"><input type="number" id="plRn" inputmode="decimal" min="0" max="200" step="1"></div>
+              <div class="dimrow surfrow"><label for="plR" class="cornlab"><svg class="ic cornic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4v16H4" class="cornd"/><path d="M4 20v-8a8 8 0 0 1 8-8h8"/></svg><span data-en="Corner">모서리값</span></label><input type="range" id="plR" min="0" max="200" step="1"><input type="number" id="plRn" inputmode="decimal" min="0" max="200" step="1"></div>
               <div class="dimrow surfrow plopt"><label data-en="Shape">단상 형태</label><div class="seg" id="plForm" role="group"><button type="button" data-v="cube" data-en="Cube">큐브</button><button type="button" data-v="cyl" data-en="Cylinder">원통</button></div></div>
               <div class="dimrow surfrow plopt"><label data-en="Material">단상 재질</label><div class="seg" id="plMat" role="group"><button type="button" data-v="solid" data-en="Solid">솔리드</button><button type="button" data-v="glass" data-en="Glass">유리</button></div></div>
             </div>
@@ -2679,7 +2682,24 @@ function headGeo() {
   let n = 0; // the ears: where headphones and earbuds go (head units, mirrored for the other side)
   for (let i = 0; i < pos.length / 3; i++) if (Math.abs(pos[i * 3]) > 0.36) { EAR.x += Math.abs(pos[i * 3]); EAR.y += pos[i * 3 + 1]; EAR.z += pos[i * 3 + 2]; n++; }
   if (n) EAR.multiplyScalar(1 / n); else EAR.set(0.38, -0.05, -0.04);
+  penEyes(g, pos, idx);
   return g;
+}
+/* for the line drawing: the same head with the upper lids smoothed away (their normals averaged out over the skin round them), so only
+   the lower lid's line is drawn and the eyes read as closed. Kept as a second normal attribute, swapped in for the line pass only */
+const PEN_EYE = { x: 0.15, y: 0.0, rx: 0.13, ry: 0.1, cut: -0.008 };
+function penEyes(g, pos, idx) {
+  const n = pos.length / 3, nb = Array.from({ length: n }, () => new Set());
+  for (let t = 0; t < idx.length; t += 3) for (let e = 0; e < 3; e++) { const a = idx[t + e], b = idx[t + ((e + 1) % 3)]; nb[a].add(b); nb[b].add(a); }
+  const w = new Float32Array(n), area = [];
+  for (let i = 0; i < n; i++) { const ax = Math.abs(pos[i * 3]), y = pos[i * 3 + 1], z = pos[i * 3 + 2]; const r = ((ax - PEN_EYE.x) / PEN_EYE.rx) ** 2 + ((y - PEN_EYE.y) / PEN_EYE.ry) ** 2; w[i] = smooth01((1.15 - r) / 0.35) * smooth01((y - PEN_EYE.cut) / 0.012) * smooth01((z - 0.25) / 0.06); if (w[i] > 0) area.push(i); }
+  const P = Float32Array.from(g.attributes.position.array), tp = new Float32Array(3); // the lid overhangs the eye, and that step in depth is the line: relax it flat
+  for (let it = 0; it < 30; it++) for (const i of area) { tp.fill(0); for (const j of nb[i]) for (let k = 0; k < 3; k++) tp[k] += P[j * 3 + k]; const c = nb[i].size || 1; for (let k = 0; k < 3; k++) P[i * 3 + k] += w[i] * 0.6 * (tp[k] / c - P[i * 3 + k]); }
+  g.userData.baseP = g.attributes.position; g.userData.penP = new THREE.BufferAttribute(P, 3);
+  const base = g.attributes.normal, N = Float32Array.from(base.array), tmp = new Float32Array(3);
+  for (let it = 0; it < 40; it++) for (const i of area) { tmp.fill(0); for (const j of nb[i]) { tmp[0] += N[j * 3]; tmp[1] += N[j * 3 + 1]; tmp[2] += N[j * 3 + 2]; } const l = Math.hypot(tmp[0], tmp[1], tmp[2]) || 1; for (let k = 0; k < 3; k++) N[i * 3 + k] += w[i] * (tmp[k] / l - N[i * 3 + k]); }
+  for (let i = 0; i < n; i++) { const l = Math.hypot(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]) || 1; N[i * 3] /= l; N[i * 3 + 1] /= l; N[i * 3 + 2] /= l; }
+  g.userData.baseN = base; g.userData.penN = new THREE.BufferAttribute(N, 3);
 }
 /* a display mannequin's head (head units: height 1, face toward +z): a smooth egg on a plain round neck, carrying the sculpt's own eyes,
    nose, mouth and ears. Every other vertex slides along its ray from the egg's centre onto the egg, or onto the neck where that is
@@ -8311,7 +8331,7 @@ const ICO = {
   nosupport: '<rect x="9" y="4.5" width="6" height="5" rx="0.6"/><rect x="5" y="11.5" width="14" height="8.5" rx="0.8" stroke-dasharray="2.2 2"/><path d="M4 4l16 16"/>',
   render: '<circle cx="12" cy="12" r="7.5"/><path d="M18.5 8.2A7.5 7.5 0 0 1 8.2 18.5A10.5 10.5 0 0 1 18.5 8.2z" fill="currentColor" stroke="none" opacity="0.45"/><path d="M4.5 12a7.5 2.6 0 0 0 15 0M12 4.5a2.6 7.5 0 0 0 0 15" stroke-width="1.1"/>',
   inuse: '<circle cx="8.5" cy="4.5" r="2.2"/><path d="M8.5 7.5v7M5 21l3.5-6.5L12 21M8.5 10l5 2.5"/><rect x="13.5" y="10" width="6" height="6" rx="0.8"/>',
-  compare: '<circle cx="6.5" cy="4.5" r="2.2"/><path d="M6.5 7.5v7M3.5 21l3-6.5 3 6.5M3.5 10.5l3-1 3 1"/><rect x="14" y="13" width="7" height="8" rx="0.8"/><path d="M11.5 3v18" stroke-dasharray="1.6 2.2"/>',
+  compare: '<circle cx="4" cy="4.5" r="2.2"/><path d="M4 7.5v7M1 21l3-6.5 3 6.5M1 10.5l3-1 3 1"/><rect x="16" y="13" width="6.5" height="8" rx="0.8"/><path d="M11.5 3v18" stroke-dasharray="1.6 2.2"/>',
   pen: '<path d="M4.5 19.5l3.8-.9L19 7.9a2 2 0 0 0-2.9-2.9L5.4 15.7z"/><path d="M14.6 6.5l2.9 2.9"/>',
   dims: '<path d="M12 2.5l5.5 3.2v6.4L12 15.3l-5.5-3.2V5.7z"/><path d="M6.5 5.7L12 8.9l5.5-3.2M12 8.9v6.4"/><path d="M3.5 20h17M6 17.5L3.5 20 6 22.5M18 17.5l2.5 2.5-2.5 2.5"/>',
   nodims: '<path d="M12 2.5l5.5 3.2v6.4L12 15.3l-5.5-3.2V5.7z"/><path d="M6.5 5.7L12 8.9l5.5-3.2M12 8.9v6.4"/><path d="M3.5 20h17M6 17.5L3.5 20 6 22.5M18 17.5l2.5 2.5-2.5 2.5"/><path d="M3 3l18 18"/>',
@@ -8328,11 +8348,11 @@ function syncSupportBtn() { const b = $('btnSupport'), on = !!S.supOff; b.hidden
    with its normals (and depth), then a full-screen pass draws ink where depth jumps or the surface turns sharply ---------- */
 const PEN = { on: false, rt: null, nm: new THREE.MeshNormalMaterial({ side: THREE.DoubleSide }) };
 PEN.mat = new THREE.ShaderMaterial({
-  uniforms: { tN: { value: null }, tD: { value: null }, tN2: { value: null }, tD2: { value: null }, ghost: { value: 0 }, res: { value: new THREE.Vector2(1, 1) }, near: { value: 0.1 }, far: { value: 100 }, ortho: { value: 0 }, px: { value: 1 }, paper: { value: new THREE.Color(0xffffff) }, bg: { value: new THREE.Color(0xf3f3f1) }, ink: { value: new THREE.Color(0x7c7f85) } },
+  uniforms: { tN: { value: null }, tD: { value: null }, tN2: { value: null }, tD2: { value: null }, ghost: { value: 0 }, res: { value: new THREE.Vector2(1, 1) }, near: { value: 0.1 }, far: { value: 100 }, ortho: { value: 0 }, px: { value: 1 }, thick: { value: 1 }, paper: { value: new THREE.Color(0xffffff) }, bg: { value: new THREE.Color(0xf3f3f1) }, ink: { value: new THREE.Color(0x7c7f85) } },
   vertexShader: 'void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }',
   fragmentShader: `
     precision highp float; precision highp sampler2D; // phones sample textures at low precision unless told: the depth came back in coarse steps, drawn as contour lines
-    uniform sampler2D tN; uniform sampler2D tD; uniform sampler2D tN2; uniform sampler2D tD2; uniform float ghost; uniform vec2 res; uniform float near, far, ortho, px; uniform vec3 paper, bg, ink;
+    uniform sampler2D tN; uniform sampler2D tD; uniform sampler2D tN2; uniform sampler2D tD2; uniform float ghost; uniform vec2 res; uniform float near, far, ortho, px, thick; uniform vec3 paper, bg, ink;
     float lin(float d) { if (ortho > 0.5) return near + d * (far - near); float z = d * 2.0 - 1.0; return 2.0 * near * far / (far + near - z * (far - near)); }
     float edgeAt(sampler2D TN, sampler2D TD, vec2 uv, vec2 o, float d0, float l0, vec3 n0, float crease) {
       float da = texture2D(TD, uv + o).x, db = texture2D(TD, uv - o).x;
@@ -8349,7 +8369,8 @@ PEN.mat = new THREE.ShaderMaterial({
     }
     void main() {
       vec2 uv = gl_FragCoord.xy / res, s = px / res;
-      float d0; float e = edges(tN, tD, uv, s, d0);
+      float d0; float e = edges(tN, tD, uv, s, d0), dd;
+      for (int i = 0; i <= 2; i++) for (int j = 0; j <= 2; j++) { if ((i == 0 && j == 0) || float(i) > thick || float(j) > thick) continue; e = max(e, edges(tN, tD, uv + vec2(float(i), float(j)) * s, s, dd)); } // spread each line by a pixel or two
       vec3 col = mix(d0 < 1.0 ? paper : bg, ink, clamp(e, 0.0, 1.0));
       if (ghost > 0.5) { float d1; float e2 = edges(tN2, tD2, uv, s, d1); if (d1 < 1.0) col = mix(col, paper, 0.3); col = mix(col, ink, 0.45 * clamp(e2, 0.0, 1.0)); } // the see-through person: a pale veil and faint lines over everything, the product's lines showing through
       gl_FragColor = vec4(col, 1.0);
@@ -8375,13 +8396,15 @@ function drawScene() {
   const gv = groundLine.visible; groundLine.visible = false;
   const cv = ceiling.visible; if (cam.position.y > S.ceil.h / 1000) ceiling.visible = false; // seen from above, the ceiling is not drawn (in lines either)
   scene.background = null; scene.overrideMaterial = PEN.nm; matMesh.visible = false; // the floor is the paper
+  const hg = GEO.head, hpen = hg && hg.userData.penN; if (hpen) { hg.setAttribute('normal', hpen); hg.setAttribute('position', hg.userData.penP); } // eyes drawn closed: no upper lid line
   const gh = personVis() === 'ghost' && human.visible, mkRT = () => new THREE.WebGLRenderTarget(sz.x, sz.y, { depthTexture: new THREE.DepthTexture(sz.x, sz.y, THREE.FloatType) });
   if (gh && (!PEN.rt2 || PEN.rt2.width !== sz.x || PEN.rt2.height !== sz.y)) { if (PEN.rt2) { PEN.rt2.depthTexture.dispose(); PEN.rt2.dispose(); } PEN.rt2 = mkRT(); }
   if (gh) human.visible = false; // the person see-through: drawn apart, so what is behind keeps its lines
   renderer.setRenderTarget(PEN.rt); renderer.setClearColor(0x8080ff, 1); renderer.clear(); renderer.render(scene, cam);
   if (gh) { human.visible = true; const hid = scene.children.filter((o) => o !== human && o.visible); for (const o of hid) o.visible = false; renderer.setRenderTarget(PEN.rt2); renderer.clear(); renderer.render(scene, cam); for (const o of hid) o.visible = true; }
+  if (hpen) { hg.setAttribute('normal', hg.userData.baseN); hg.setAttribute('position', hg.userData.baseP); }
   renderer.setRenderTarget(null); scene.overrideMaterial = null; scene.background = bg; matMesh.visible = fv; ceiling.visible = cv; groundLine.visible = gv; renderer.shadowMap.enabled = sh;
-  const u = PEN.mat.uniforms; u.tN.value = PEN.rt.texture; u.tD.value = PEN.rt.depthTexture; u.ghost.value = gh ? 1 : 0; u.tN2.value = gh ? PEN.rt2.texture : PEN.rt.texture; u.tD2.value = gh ? PEN.rt2.depthTexture : PEN.rt.depthTexture; u.res.value.set(sz.x, sz.y); u.near.value = cam.near; u.far.value = cam.far; u.ortho.value = cam.isOrthographicCamera ? 1 : 0; u.px.value = 1; if (bg && bg.isColor) u.bg.value.copy(bg).convertLinearToSRGB(); // the shader writes straight to the screen: the background in screen colour, so it stays as it was // a 1-device-pixel line at any screen density
+  const u = PEN.mat.uniforms; u.tN.value = PEN.rt.texture; u.tD.value = PEN.rt.depthTexture; u.ghost.value = gh ? 1 : 0; u.tN2.value = gh ? PEN.rt2.texture : PEN.rt.texture; u.tD2.value = gh ? PEN.rt2.depthTexture : PEN.rt.depthTexture; u.res.value.set(sz.x, sz.y); u.near.value = cam.near; u.far.value = cam.far; u.ortho.value = cam.isOrthographicCamera ? 1 : 0; u.px.value = 1; u.thick.value = renderer.getPixelRatio() > 1.4 ? 2 : 1; /* lines spread a pixel or two: about the weight of the page's own icons, so the drawing reads as ink, apart from the hairline wire */ if (bg && bg.isColor) u.bg.value.copy(bg).convertLinearToSRGB(); // the shader writes straight to the screen: the background in screen colour, so it stays as it was // a 1-device-pixel line at any screen density
   renderer.render(PEN.scene, PEN.cam);
   if (gv) { const ac = renderer.autoClear, vis = []; scene.traverse((o) => { if (o !== scene && o !== groundLine && o.visible && (o.isMesh || o.isLine || o.isPoints || o.isSprite)) { vis.push(o); o.visible = false; } }); const bg2 = scene.background; scene.background = null; renderer.autoClear = false; renderer.clearDepth(); renderer.render(scene, cam); renderer.autoClear = ac; scene.background = bg2; for (const o of vis) o.visible = true; } // the floor line over the drawing
 }
@@ -8626,8 +8649,8 @@ function updateOverlay(pose) {
   callout($('t-tg'), handTag ? hands[0].g.localToWorld(new V3(0, 0, 0)) : controlWorld(), S.guides && S.view !== 'top' && S.view !== 'first' && S.place !== 'back' && !lookOnly() && (handTag || S.mode === 'use'), handTag ? ['down', 'left', 'right', 'up'] : ['right', 'left', 'up', 'down'], handTag ? prodR : uni(prodR, scrBox(new THREE.Box3().setFromObject(hands[0].g))), handTag ? [armS] : [], 'tg');
   { const pl = S.place, on = ['table', 'desk', 'counter', 'vanity', 'plinth'].includes(pl) && !S.supOff && S.guides && S.view !== 'top' && S.view !== 'first' && !atDesk(); // what it stands on: its height, pointed at on its front just under the top
     let at = new V3();
-    if (on) { const h = pl === 'plinth' ? plinthSize().h : SURF[pl], fz = pl === 'plinth' ? Math.max(0, plinthSize().d / 2 - P.D / 2) : EDGE; at = product.parent.localToWorld(new V3(product.position.x, h - 0.03, product.position.z + fz));
-      if (pl === 'plinth') { const ps = plinthSize(), cz = product.position.z + fz - ps.d / 2, cp = cam.position, cands = [[0, fz, 0, 1], [ps.w / 2, cz - product.position.z, 1, 0], [-ps.w / 2, cz - product.position.z, -1, 0]].map(([dx, dz, nx, nz]) => { const p = product.parent.localToWorld(new V3(product.position.x + dx, h - 0.03, product.position.z + dz)), n = product.parent.localToWorld(new V3(product.position.x + dx + nx, h - 0.03, product.position.z + dz + nz)).sub(p); return [p, n.dot(cp.clone().sub(p).normalize())]; }); at = cands.sort((a, b) => b[1] - a[1])[0][0]; } // on whichever of its faces looks most toward the camera, so the leader stays short and crosses nothing
+    if (on) { let ay; const h = pl === 'plinth' ? plinthSize().h : SURF[pl], fz = pl === 'plinth' ? Math.max(0, plinthSize().d / 2 - P.D / 2) : EDGE; ay = pl === 'plinth' ? h * 0.75 : h - 0.03; at = product.parent.localToWorld(new V3(product.position.x, ay, product.position.z + fz)); // a plinth's tag a quarter of the way down its face, clear of the product's own tag
+      if (pl === 'plinth') { const ps = plinthSize(), cz = product.position.z + fz - ps.d / 2, cp = cam.position, cands = [[0, fz, 0, 1], [ps.w / 2, cz - product.position.z, 1, 0], [-ps.w / 2, cz - product.position.z, -1, 0]].map(([dx, dz, nx, nz]) => { const p = product.parent.localToWorld(new V3(product.position.x + dx, ay, product.position.z + dz)), n = product.parent.localToWorld(new V3(product.position.x + dx + nx, ay, product.position.z + dz + nz)).sub(p); return [p, n.dot(cp.clone().sub(p).normalize())]; }); at = cands.sort((a, b) => b[1] - a[1])[0][0]; } // on whichever of its faces looks most toward the camera, so the leader stays short and crosses nothing
       $('t-sup').textContent = L(`${SURF_NAME[pl] ? SURF_NAME[pl][0] : pl === 'vanity' ? '젠다이' : ''} 높이 ${mmi(h)}`, `${SURF_NAME[pl] ? SURF_NAME[pl][1][0].toUpperCase() + SURF_NAME[pl][1].slice(1) : 'Ledge'} ${mmi(h)} mm high`); }
     const hb = scrBox(visBox(human)), sx = on ? proj(at).x : 0, away = hb && on && sx > (hb.x0 + hb.x1) / 2; // off to the side away from the person, so the leader never crosses the body
     callout($('t-sup'), at, on, away ? ['right', 'left', 'down', 'up'] : ['left', 'right', 'down', 'up'], prodR); } // off to the side with a leader, like the other tags
@@ -8755,6 +8778,7 @@ function tick() {
 let detKey = '';
 const MAT_KEYS = ['mat', 'fin', 'smat', 'stemCol', 'fcol', 'partCol', 'anodR']; // material rows: shown as swatches, above the colour
 const FORM_KEYS = ['form', 'hform', 'bform', 'sform', 'gtype', 'btype', 'spout']; // a product's form: shown first
+const CORNER_IC = '<svg class="ic cornic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4v16H4" class="cornd"/><path d="M4 20v-8a8 8 0 0 1 8-8h8"/></svg>';
 function syncDetail() {
   const k = detKind() || (isElec() ? 'elec' : null), box = $('detField'); // a phone or such with no details of its own still has its material row
   box.hidden = !detKind();
@@ -8765,6 +8789,7 @@ function syncDetail() {
     $('detRows').replaceChildren(...spec.map((sp) => {
       const row = document.createElement('div'); row.className = sp.opts ? 'dimrow opt' : 'dimrow num';
       const lab = document.createElement('label'); lab.textContent = L(sp.ko, sp.en) + (sp.unit === '°' ? ' °' : ''); row.append(lab);
+      if (sp.k === 'rad' || sp.k === 'corner') { lab.innerHTML = CORNER_IC; lab.append(L('모서리값', 'Corner')); lab.classList.add('cornlab'); } // a rounded corner reads quicker than the words
       if (sp.opts) {
         const sw = MAT_KEYS.includes(sp.k), seg = document.createElement('div'); seg.className = sw ? 'seg matsw' : sp.opts.length > 4 || sp.opts.reduce((n, o) => n + L(o[1], o[2]).length, 0) > 18 ? 'seg wrap' : 'seg'; seg.dataset.det = sp.k; // many or long choices wrap onto a second line as chips; materials as round swatches
         for (const [v, ko, en] of sp.opts) { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v; if (sw) { const d = document.createElement('i'); d.className = 'mdot'; d.dataset.m = ['solid', 'same', 'mock'].includes(String(v)) ? 'solid' : String(v); const t = document.createElement('span'); t.textContent = L(ko, en); b.append(d, t); } else b.textContent = L(ko, en); seg.append(b); }
@@ -10246,12 +10271,74 @@ function syncViews2() {
 
 /* ---------- the look: wireframe, line drawing or render ---------- */
 const WIRE = { on: false, mat: new THREE.MeshBasicMaterial({ color: 0x1a1a1a, wireframe: true, transparent: true, opacity: 0.5 }) };
+/* the person in wire: every triangle drawn made a dense mesh that outshouted the product. Now only what shapes the figure is drawn firmly,
+   its outline as seen from the camera and its sharp folds; the grid inside stays as a faint hint (its quad diagonals dropped). The lines
+   share the mesh's positions, so a pose or body change moves them too */
+WIRE.gmat = new THREE.LineBasicMaterial({ color: 0x1a1a1a, transparent: true, opacity: 0.09 });
+WIRE.cmat = new THREE.LineBasicMaterial({ color: 0x1a1a1a, transparent: true, opacity: 0.5 });
+WIRE.ps = new THREE.Scene(); WIRE.cache = new Map();
+function wireTopo(g) {
+  const P = g.attributes.position, n = P.count, I = g.index ? g.index.array : Uint32Array.from({ length: n }, (_, i) => i), nt = Math.floor(I.length / 3);
+  const weld = new Int32Array(n), keyOf = new Map(); // seams split vertices: weld them by place so neighbours are found
+  for (let i = 0; i < n; i++) { const k = `${Math.round(P.getX(i) * 1e4)},${Math.round(P.getY(i) * 1e4)},${Math.round(P.getZ(i) * 1e4)}`; let w = keyOf.get(k); if (w === undefined) { w = i; keyOf.set(k, i); } weld[i] = w; }
+  const d2 = (a, b) => (P.getX(a) - P.getX(b)) ** 2 + (P.getY(a) - P.getY(b)) ** 2 + (P.getZ(a) - P.getZ(b)) ** 2;
+  const E = new Map(); // edge → [a, b, times it is a triangle's longest side, triangle 1, triangle 2]
+  for (let t = 0; t < nt; t++) {
+    const v = [I[t * 3], I[t * 3 + 1], I[t * 3 + 2]], L = [d2(v[0], v[1]), d2(v[1], v[2]), d2(v[2], v[0])], lg = L.indexOf(Math.max(...L));
+    for (let e = 0; e < 3; e++) { const a = v[e], b = v[(e + 1) % 3], wa = weld[a], wb = weld[b], k = wa < wb ? wa * n + wb : wb * n + wa; let r = E.get(k); if (!r) E.set(k, r = [a, b, 0, t, -1]); else r[4] = t; if (e === lg) r[2]++; }
+  }
+  const grid = [], ea = [], eb = [], f1 = [], f2 = [];
+  for (const r of E.values()) { const two = r[4] >= 0; if (!two || r[2] < 2) grid.push(r[0], r[1]); ea.push(r[0]); eb.push(r[1]); f1.push(r[3]); f2.push(r[4]); } // a diagonal is the longest side of both its triangles
+  return { grid, I, nt, ea: Int32Array.from(ea), eb: Int32Array.from(eb), f1: Int32Array.from(f1), f2: Int32Array.from(f2), fn: new Float32Array(nt * 3), fc: new Float32Array(nt * 3), out: new Uint32Array(ea.length * 2) };
+}
+const _wv = new THREE.Vector3(), _wm = new THREE.Matrix4();
+function contour(T, P, o) { // the outline from here: edges between a face turned to the camera and one turned away, plus folds over ~40°
+  const p = P.array, I = T.I, fn = T.fn, fc = T.fc;
+  for (let t = 0; t < T.nt; t++) {
+    const a = I[t * 3] * 3, b = I[t * 3 + 1] * 3, c = I[t * 3 + 2] * 3;
+    const ux = p[b] - p[a], uy = p[b + 1] - p[a + 1], uz = p[b + 2] - p[a + 2], vx = p[c] - p[a], vy = p[c + 1] - p[a + 1], vz = p[c + 2] - p[a + 2];
+    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) || 1;
+    fn[t * 3] = nx / l; fn[t * 3 + 1] = ny / l; fn[t * 3 + 2] = nz / l;
+    fc[t * 3] = (p[a] + p[b] + p[c]) / 3; fc[t * 3 + 1] = (p[a + 1] + p[b + 1] + p[c + 1]) / 3; fc[t * 3 + 2] = (p[a + 2] + p[b + 2] + p[c + 2]) / 3;
+  }
+  _wm.copy(o.matrixWorld).invert(); const ortho = !!cam.isOrthographicCamera;
+  if (ortho) _wv.set(0, 0, -1).transformDirection(cam.matrixWorld).transformDirection(_wm); else _wv.copy(cam.position).applyMatrix4(_wm);
+  const face = (t) => ortho ? fn[t * 3] * _wv.x + fn[t * 3 + 1] * _wv.y + fn[t * 3 + 2] * _wv.z : fn[t * 3] * (fc[t * 3] - _wv.x) + fn[t * 3 + 1] * (fc[t * 3 + 1] - _wv.y) + fn[t * 3 + 2] * (fc[t * 3 + 2] - _wv.z);
+  let k = 0; const out = T.out;
+  for (let e = 0; e < T.ea.length; e++) {
+    const t1 = T.f1[e], t2 = T.f2[e]; let on;
+    if (t2 < 0) on = true; else { const s1 = face(t1) < 0, s2 = face(t2) < 0; on = s1 !== s2 || (fn[t1 * 3] * fn[t2 * 3] + fn[t1 * 3 + 1] * fn[t2 * 3 + 1] + fn[t1 * 3 + 2] * fn[t2 * 3 + 2]) < 0.76; }
+    if (on) { out[k++] = T.ea[e]; out[k++] = T.eb[e]; }
+  }
+  return k;
+}
+function personLines() {
+  const seen = new Set();
+  human.traverseVisible((o) => {
+    if (!o.isMesh) return; const g = o.geometry, P = g.attributes.position; if (!P || !P.count) return;
+    let c = WIRE.cache.get(o);
+    if (!c || c.src !== g || c.pos !== P || c.ix !== (g.index && g.index.array) || c.n !== P.count) {
+      if (c) { WIRE.ps.remove(c.grid, c.cont); c.grid.geometry.dispose(); c.cont.geometry.dispose(); }
+      const T = wireTopo(g);
+      const gg = new THREE.BufferGeometry(); gg.setAttribute('position', P); gg.setIndex(T.grid);
+      const cg = new THREE.BufferGeometry(); cg.setAttribute('position', P); cg.setIndex(new THREE.BufferAttribute(T.out, 1));
+      const grid = new THREE.LineSegments(gg, WIRE.gmat), cont = new THREE.LineSegments(cg, WIRE.cmat);
+      for (const l of [grid, cont]) { l.matrixAutoUpdate = false; l.frustumCulled = false; WIRE.ps.add(l); }
+      c = { src: g, pos: P, ix: g.index && g.index.array, n: P.count, T, grid, cont }; WIRE.cache.set(o, c);
+    }
+    const k = contour(c.T, P, o); c.cont.geometry.setDrawRange(0, k); c.cont.geometry.index.needsUpdate = true;
+    for (const l of [c.grid, c.cont]) { l.matrix.copy(o.matrixWorld); l.matrixWorld.copy(o.matrixWorld); l.visible = true; }
+    seen.add(o);
+  });
+  for (const [o, c] of WIRE.cache) if (!seen.has(o)) c.grid.visible = c.cont.visible = false;
+}
 { const f = drawScene; drawScene = function () {
   if (!WIRE.on) return f();
-  const fv = matMesh.visible, gv = groundLine.visible; matMesh.visible = false; groundLine.visible = false;
-  scene.overrideMaterial = WIRE.mat; renderer.render(scene, cam); scene.overrideMaterial = null; matMesh.visible = fv; groundLine.visible = gv;
-}; }
-function syncLooks() { const k = WIRE.on ? 'wire' : PEN.on ? 'pen' : 'render'; for (const b of document.querySelectorAll('.look')) b.setAttribute('aria-pressed', String(b.dataset.look === k)); }
+  const fv = matMesh.visible, gv = groundLine.visible, hv = human.visible; matMesh.visible = false; groundLine.visible = false;
+  scene.updateMatrixWorld(); cam.updateMatrixWorld(); if (hv) personLines(); human.visible = false;
+  scene.overrideMaterial = WIRE.mat; renderer.render(scene, cam); scene.overrideMaterial = null; matMesh.visible = fv; groundLine.visible = gv; human.visible = hv;
+  if (hv) { const ac = renderer.autoClear; renderer.autoClear = false; renderer.render(WIRE.ps, cam); renderer.autoClear = ac; }
+}; }function syncLooks() { const k = WIRE.on ? 'wire' : PEN.on ? 'pen' : 'render'; for (const b of document.querySelectorAll('.look')) b.setAttribute('aria-pressed', String(b.dataset.look === k)); }
 for (const b of document.querySelectorAll('.look')) b.addEventListener('click', () => { WIRE.on = b.dataset.look === 'wire'; PEN.on = b.dataset.look === 'pen'; syncPenBtn(); });
 { const f = syncPenBtn; syncPenBtn = function () { f(); syncLooks(); }; }
 

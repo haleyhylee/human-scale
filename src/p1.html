@@ -817,6 +817,9 @@ svg.ic { display: block; flex: 0 0 auto; fill: none; stroke: currentColor; strok
 svg.ic * { vector-effect: non-scaling-stroke; }
 svg.ic .fill { fill: currentColor; stroke: none; }
 svg.ic text { fill: currentColor; stroke: none; }
+label.cornlab { display: inline-flex; align-items: center; gap: 5px; }
+svg.cornic { width: 16px; height: 16px; color: var(--ink); stroke-width: 1.6; }
+svg.cornic .cornd { stroke: var(--mute); stroke-dasharray: 2.2 2.2; stroke-linecap: butt; opacity: .7; }
 
 /* ---- flat: square corners and no shadows, so every control sits on the sheet like the rules do ---- */
 #app *, #app *::before, #app *::after, .welcome *, .colpop * { border-radius: 0 !important; box-shadow: none !important; }
@@ -1595,7 +1598,7 @@ to solve everyday product scale guesswork.">일상적인 제품들의 스케일 
             <div id="plinthRows" hidden>
               <div class="dimrow surfrow"><label for="plW" data-en="Plinth W">단상 W</label><input type="range" id="plW" min="100" max="1500" step="10"><input type="number" id="plWn" inputmode="decimal" min="100" max="1500" step="1"></div>
               <div class="dimrow surfrow"><label for="plD" data-en="Plinth D">단상 D</label><input type="range" id="plD" min="100" max="1500" step="10"><input type="number" id="plDn" inputmode="decimal" min="100" max="1500" step="1"></div>
-              <div class="dimrow surfrow"><label for="plR" data-en="Corner R">모서리 R</label><input type="range" id="plR" min="0" max="200" step="1"><input type="number" id="plRn" inputmode="decimal" min="0" max="200" step="1"></div>
+              <div class="dimrow surfrow"><label for="plR" class="cornlab"><svg class="ic cornic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4v16H4" class="cornd"/><path d="M4 20v-8a8 8 0 0 1 8-8h8"/></svg><span data-en="Corner">모서리값</span></label><input type="range" id="plR" min="0" max="200" step="1"><input type="number" id="plRn" inputmode="decimal" min="0" max="200" step="1"></div>
               <div class="dimrow surfrow plopt"><label data-en="Shape">단상 형태</label><div class="seg" id="plForm" role="group"><button type="button" data-v="cube" data-en="Cube">큐브</button><button type="button" data-v="cyl" data-en="Cylinder">원통</button></div></div>
               <div class="dimrow surfrow plopt"><label data-en="Material">단상 재질</label><div class="seg" id="plMat" role="group"><button type="button" data-v="solid" data-en="Solid">솔리드</button><button type="button" data-v="glass" data-en="Glass">유리</button></div></div>
             </div>
