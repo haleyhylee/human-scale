@@ -333,7 +333,9 @@ $('btnInfo').addEventListener('click', () => $('btnTip').click());
 $('btnFull').addEventListener('click', () => { const on = !APP.classList.contains('focus'); APP.classList.toggle('focus', on); $('btnFull').setAttribute('aria-pressed', String(on)); });
 /* the framing: room at the top for the stage buttons and the height tag, a little at the bottom */
 $('tipdock').style.bottom = ''; // the old layout set it inline from the hud's position; the new one keeps the tip at the foot of the view
-overlayInsets = function () { const h = stage.getBoundingClientRect().height || 1; return { h, top: clamp(58 + (S.guides ? 22 : 0), 0, h * 0.3), bot: clamp(40, 0, h * 0.3) }; };
+overlayInsets = function () { const h = stage.getBoundingClientRect().height || 1;
+  if (window.matchMedia('(max-width: 700px)').matches) return { h, top: 26 + (S.guides ? 16 : 0), bot: 8 }; // the phone's short view: only room for the height tag over the head; the corner buttons sit clear of the scene
+  return { h, top: clamp(58 + (S.guides ? 22 : 0), 0, h * 0.3), bot: clamp(40, 0, h * 0.3) }; };
 /* the line under the view: the hint until the view is first turned, then what the checks say */
 canvas.addEventListener('pointerdown', () => { $('hint0').hidden = true; $('hudText').hidden = false; }, { once: true });
 

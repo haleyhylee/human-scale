@@ -392,8 +392,7 @@ function sceneBox() {
 /* space the floating controls cover at the top and bottom of the stage */
 function overlayInsets() {
   const sr = stage.getBoundingClientRect(), h = sr.height || 1;
-  if ($('stageTap').offsetParent) return { h, top: 6, bot: 34 }; // the phone preview: no bars over it, only the 'tap' pill at the bottom
-  const top = $('views').getBoundingClientRect().bottom - sr.top;
+  if ($('stageTap').offsetParent) return { h, top: 6, bot: 34 }; // the phone preview: no bars over it, only the 'tap' pill at the bottom  const top = $('views').getBoundingClientRect().bottom - sr.top;
   let hudTop = Math.min($('pill').getBoundingClientRect().top, $('btnPlay').getBoundingClientRect().top);
   $('tipdock').style.bottom = `${Math.max(8, sr.bottom - hudTop + 6)}px`; // the tip rides just above the bottom bar
   // the tip floats over the scene: the framing leaves it out, so the scene stays centred whether the tip is open or closed
@@ -441,6 +440,14 @@ function fitView() {
     const vEff = 2 * Math.atan(f * tv), hf = 2 * Math.atan(tv * aspect);
     let dist = (s.length() * 0.5 * 0.95) / Math.sin(Math.min(vEff, hf) / 2);
     const upS = UP.clone().addScaledVector(dir, -dir.y).normalize(); // screen-up for this direction
+    if (window.matchMedia('(max-width: 700px)').matches) { // the phone's short view: fit the box's own corners, not the sphere round it, so the person and the plinth fill it
+      const corners = []; for (let i = 0; i < 8; i++) corners.push(new V3(i & 1 ? box3.max.x : box3.min.x, i & 2 ? box3.max.y : box3.min.y, i & 4 ? box3.max.z : box3.min.z));
+      for (let it = 0; it < 3; it++) {
+        perspCam.position.copy(c).addScaledVector(dir, dist); perspCam.up.set(0, 1, 0); perspCam.lookAt(c); perspCam.updateMatrixWorld(true);
+        let mx = 0, my = 0; for (const p of corners) { const q = p.clone().applyMatrix4(perspCam.matrixWorldInverse), z = Math.max(-q.z, 1e-3); mx = Math.max(mx, Math.abs(q.x) / z); my = Math.max(my, Math.abs(q.y) / z); }
+        dist *= Math.max(my / (tv * f * 0.94), mx / (tv * aspect * 0.8));
+      }
+    }
     const tgt = c.clone().addScaledVector(upS, off * 2 * dist * tv);
     perspCam.up.set(0, 1, 0);
     perspCam.position.copy(tgt).addScaledVector(dir, dist);

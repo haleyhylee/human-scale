@@ -995,7 +995,8 @@ svg.ic.xmark { width: 18px; height: 18px; }
 /* the scene row: centred top to bottom, the first and last names on the panel's text edges */
 .acts { display: flex; justify-content: space-between; align-items: center; padding: 0 30px; }
 .acts .act { position: relative; top: -2px; }
-.acts .act .btn.ico { margin: 0 -10px; }
+.acts .act .btn.ico { margin: 0; }
+.acts .act { flex: 0 0 32px; width: 32px; } .acts .act .al { text-align: center; } /* each icon holds its place; its word, however long, centres under it */
 /* several together: "remove picked" right after the unit names, on their line */
 .pane .unitline { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 18px; margin-top: 6px; }
 .pane .unitline #unitSeg { margin-top: 0; }
@@ -1062,6 +1063,11 @@ svg.ic.xmark { width: 18px; height: 18px; }
 .pane .unitline #unitDel { margin-left: auto; }
 /* the checks dot: only once there is a verdict to show (while loading it would be a stray orange dot) */
 .vdot:not([data-lv]) { display: none; }
+/* ceiling heights as a table of light boxes, like the places */
+.pane #ceilStd { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.pane #ceilStd button, .pane #ceilStd button + button { height: 30px; min-height: 30px; padding: 0 6px; border: 1px solid var(--line); background: #fff; font: 400 12px/1 var(--font-body); color: var(--ink-2); text-align: center; justify-content: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pane #ceilStd button:hover:not([aria-pressed="true"]) { border-color: var(--mute); color: var(--ink); }
+.pane #ceilStd button[aria-pressed="true"], .pane #ceilStd button[aria-pressed="true"]:hover { border-color: var(--ink); background: var(--ink); color: #fff; font-weight: 500; }
 #paneL { padding-top: 26px; } #paneL > .ptitle { margin-bottom: 8px; } /* a little less air above Who, so the BMI line clears the more-below fade */
 /* ---- narrower screens: the columns stack under the 3D view and the page scrolls ---- */
 @media (max-width: 1100px) { :root { --colw: 260px; } .camblk { grid-template-columns: 136px 1fr; padding-left: 18px; } .who .whofig { left: 120px; } .who .chev.l { left: 98px; } .who .chev.r { left: 196px; } .bc { padding: 0 72px; } }
