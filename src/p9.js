@@ -595,23 +595,39 @@ if (PV) {
   new MutationObserver(() => { if (popOpen === 'product') requestAnimationFrame(open); else if (box) box.hidden = true; }).observe($('pops'), { attributes: true, attributeFilter: ['hidden'] });
   new MutationObserver(() => { if (popOpen === 'product') requestAnimationFrame(open); else if (box) box.hidden = true; }).observe($('popProduct'), { attributes: true, attributeFilter: ['hidden'] });
 }
-{ // a first visit: once the welcome is closed, one pointer to where the products are, shown once
-  const KEY = 'hs-hint-list', btn = $('toProducts');
-  let tip = null, timer = 0;
-  const done = () => { if (!tip) return; tip.remove(); tip = null; clearTimeout(timer); removeEventListener('resize', done); document.removeEventListener('scroll', done, true); try { localStorage.setItem(KEY, '1'); } catch {} };
-  const show = () => {
-    if (PV) return; // not in the list's preview copy
-    try { if (localStorage.getItem(KEY)) return; } catch { return; }
-    const r = btn.getBoundingClientRect(); if (!r.width || tip) return; // its pane not on screen (a phone on another tab): not now
-    tip = document.createElement('div'); tip.className = 'coach'; tip.setAttribute('role', 'status');
-    tip.innerHTML = `<span>${L('제품 목록에서 골라 보세요', 'Pick a product from the list')}</span><button type="button" aria-label="${L('닫기', 'Close')}">×</button>`;
+{ // a first visit: once the welcome is closed, short pointers shown once each, one after the other: where the products are, then that Play shows it in use
+  const app = document.querySelector('.app');
+  const TIPS = [
+    { key: 'hs-hint-list', el: () => $('toProducts'), text: () => L('제품 목록에서 골라 보세요', 'Pick a product from the list') },
+    { key: 'hs-hint-play', el: () => $('btnPlay').closest('.act') || $('btnPlay'), text: () => L('눌러서 사용하는 모습을 재생해 보세요', 'Press to watch it in use') },
+  ];
+  const seen = (t) => { try { return !!localStorage.getItem(t.key); } catch { return true; } };
+  let tip = null, cur = null, timer = 0, io = null;
+  const off = () => { removeEventListener('resize', hide); document.removeEventListener('scroll', hide, true); clearTimeout(timer); };
+  const hide = () => { if (!tip) return; tip.remove(); tip = null; off(); cur = null; }; // gone for now, to come back later (the layout changed under it)
+  const done = () => { if (!tip) return; const t = cur; tip.remove(); tip = null; off(); cur = null; try { localStorage.setItem(t.key, '1'); } catch {} setTimeout(next, 700); }; // seen: the next one, a moment later
+  const inView = (r) => r.width && r.bottom > 0 && r.top < innerHeight && r.left >= 0 && r.right <= innerWidth;
+  const next = () => {
+    if (PV || tip || !$('welcome').hidden || app.classList.contains('full') || app.classList.contains('focus') || popOpen) return; // not in the preview copy, over a pop-up or in the view alone
+    const t = TIPS.find((x) => !seen(x)); if (!t) return;
+    const btn = t.el(), r = btn.getBoundingClientRect();
+    if (!inView(r)) { // its pane not on screen (a phone on another tab): when it comes into sight
+      if (io) io.disconnect();
+      io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); io = null; setTimeout(next, 300); } }, { threshold: 1 }); io.observe(btn); return;
+    }
+    cur = t; tip = document.createElement('div'); tip.className = 'coach'; tip.setAttribute('role', 'status');
+    tip.innerHTML = `<span>${t.text()}</span><button type="button" aria-label="${L('닫기', 'Close')}">×</button>`;
     document.body.append(tip);
     const w = tip.offsetWidth; tip.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2))}px`; tip.style.top = `${r.bottom + 10}px`;
     tip.style.setProperty('--ax', `${r.left + r.width / 2 - parseFloat(tip.style.left)}px`);
-    tip.addEventListener('click', done); btn.addEventListener('click', done, { once: true }); addEventListener('resize', done); document.addEventListener('scroll', done, true); // it does not follow a scroll: it goes
+    tip.addEventListener('click', done); btn.addEventListener('click', () => { if (cur === t) done(); }, { once: true });
+    addEventListener('resize', hide); document.addEventListener('scroll', done, true); // it does not follow a scroll: it goes
     timer = setTimeout(done, 9000);
   };
-  if ($('welcome').hidden) setTimeout(show, 900);
-  else new MutationObserver((_, mo) => { if ($('welcome').hidden) { mo.disconnect(); setTimeout(show, 400); } }).observe($('welcome'), { attributes: true, attributeFilter: ['hidden'] });
+  new MutationObserver(() => { if (app.classList.contains('full') || app.classList.contains('focus')) hide(); else setTimeout(next, 500); }).observe(app, { attributes: true, attributeFilter: ['class'] }); // the view alone: the pointers wait for the panels
+  new MutationObserver(() => { if (popOpen) hide(); else setTimeout(next, 500); }).observe($('pops'), { attributes: true, attributeFilter: ['hidden'] });
+  addEventListener('resize', () => setTimeout(next, 500));
+  if ($('welcome').hidden) setTimeout(next, 900);
+  else new MutationObserver((_, mo) => { if ($('welcome').hidden) { mo.disconnect(); setTimeout(next, 400); } }).observe($('welcome'), { attributes: true, attributeFilter: ['hidden'] });
 }
 applyLang(); updateToast(); refresh({ refit: true });
