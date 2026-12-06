@@ -1054,8 +1054,8 @@ svg.ic.xmark { width: 18px; height: 18px; }
 .pane #placeSeg button[aria-pressed="true"], .pane #plForm button[aria-pressed="true"], .pane #plMat button[aria-pressed="true"], .pane #stdSeg button[aria-pressed="true"],
 .pane #placeSeg button[aria-pressed="true"]:hover, .pane #plForm button[aria-pressed="true"]:hover, .pane #plMat button[aria-pressed="true"]:hover, .pane #stdSeg button[aria-pressed="true"]:hover { border-color: var(--ink); background: var(--ink); color: #fff; font-weight: 500; }
 /* several together: the note against the right edge, and "remove picked" too */
-.pane #unitField > .label { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.pane #unitField > .label #unitSub { text-align: right; }
+.pane #unitField > .label { display: flex; align-items: baseline; }
+.pane #unitField > .label #unitSub { margin-left: auto; padding-left: 12px; text-align: right; } /* the title starts where the other titles do; only the note goes right */
 .pane .unitline #unitDel { margin-left: auto; }
 /* the checks dot: only once there is a verdict to show (while loading it would be a stray orange dot) */
 .vdot:not([data-lv]) { display: none; }
@@ -1146,7 +1146,8 @@ svg.ic.xmark { width: 18px; height: 18px; }
   .hs2 > .tc { justify-content: center; }
   .prodblk .tsearch, #popProduct .tsearch { display: flex; align-items: center; gap: 6px; margin: 0 0 14px; padding: 0 0 6px; border-bottom: 1px solid var(--ink); }
   .prodblk .tsearch input, #popProduct .tsearch input { display: block; flex: 1 1 auto; min-width: 0; border: 0; background: none; padding: 6px 0; font: 400 14px var(--font-body); color: var(--ink); outline: none; }
-  .prodblk .tsearch .ibtn, #popProduct .tsearch .ibtn { width: 32px; height: 32px; }
+  .prodblk .tsearch .ibtn, #popProduct .tsearch .ibtn { width: 32px; height: 26px; }
+  .prodblk .tsearch, #popProduct .tsearch { padding-bottom: 3px; } .prodblk .tsearch input, #popProduct .tsearch input { padding: 2px 0; } /* the line close under the text and the glass */
   /* the buttons over the 3D view, closer to its edges */
   .stage .sinfo { left: 6px; top: 6px; } .stage .sfull { right: 6px; top: 6px; } .stage .sreset { right: 6px; bottom: 6px; }
   .hs2 .stage .zoom { right: 6px; gap: 14px; }
