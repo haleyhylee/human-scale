@@ -169,9 +169,9 @@ $('btnUpModel').addEventListener('click', () => { openPop('product'); $('fileIn'
 const SIL = {
   adultM: { heads: 7.4, leg: 0.465, sw: 12.6, aw: 3.6, wx: 6.9, hw: 7.9 },
   adultF: { heads: 7.4, leg: 0.47, sw: 11.8, aw: 3.2, wx: 6.4, hw: 8.4, hair: 'bob' },
-  teen: { heads: 7.2, leg: 0.465, sw: 11.4, aw: 3.2, wx: 6.6, hw: 7.4, hair: 'tail' },
+  teen: { heads: 7.2, leg: 0.465, sw: 11.4, aw: 3.2, wx: 6.6, hw: 7.4 },
   child: { heads: 5.6, leg: 0.43, sw: 12.4, aw: 3.8, wx: 8, hw: 8.2 },
-  elderF: { heads: 7.1, leg: 0.455, sw: 12.2, aw: 3.3, wx: 7.4, hw: 8.8, hair: 'bun', skirt: true, cane: true },
+  elderF: { heads: 7.1, leg: 0.455, sw: 12.2, aw: 3.3, wx: 7.4, hw: 8.8, hair: 'short', skirt: true, cane: true },
   elderM: { heads: 7.1, leg: 0.455, sw: 12.2, aw: 3.6, wx: 8, hw: 8.2, cane: true },
   wheel: { heads: 7.25, leg: 0.455, seat: true },
 };
@@ -202,8 +202,8 @@ function silParts(k) {
       + 'C23.6 90 23.8 82 22.6 76.4C21.6 75.4 20 75.6 18 75.6C10 75.8 2 76 -3.6 75.4C-6.6 75 -7.6 72.6 -7.4 70'
       + 'C-7.2 64 -6.4 56 -6.2 50C-6 46 -7 40 -6.6 36.6C-6.2 33.8 -3.6 32.4 -1.4 31.6'
       + 'C-0.6 31 -0.8 29.6 -1.4 28.6C-4.6 27 -5.4 24 -5.2 21.8C-5 17.8 -2 15.7 1.5 15.7Z');
-    over.push({ t: 'd', d: 'M-2.8 36.5C-3 33.6 2.6 33.4 2.8 36.6L3.4 50.6C3.4 51 3.8 51.6 4.4 51.8L12.6 54.5C13.8 54.1 15.2 53.6 16.6 54C18.2 54.4 19.2 55.5 19.2 56.9C19.2 58.4 18 59.6 16.4 59.6'
-      + 'C15.2 59.6 14.2 59.1 13.4 58.4L3.4 56.8C0.4 56.6 -1.2 55 -1.4 52.6Z' }); // the arm, outlined over the body
+    over.push({ t: 'd', d: 'M-2.6 35.6C-2.4 33 2.8 33.2 2.6 37.4L-1.2 48.6L2.8 55.4C3.6 54.6 5.6 54.4 7 55.2C8.6 56 9 58.2 8.4 59.8'
+      + 'C7.8 61.4 6.2 62 4.8 61.4C3.8 61 3 60.4 2.4 59.6L-5.8 52.8C-7.6 51.4 -7.8 49.4 -7 48.6Z' }); // the arm, elbow back and the hand closed over the top of the rim, ready to push
     return { sh, under, over, vb: [-26, 4, 62, 96] };
   }
   /* one outline from the crown round the head, down the neck, over the trapezius and shoulder, down the outside of the arm, round a hand
@@ -214,8 +214,7 @@ function silParts(k) {
   const waist = ap + (hip - ap) * 0.48, knee = hip + (100 - hip) * 0.45, kx = hw * 0.74, axo = hw * 0.32 + 1.7, axi = 2.3, ci = 1.5, ki = 1.2;
   const wi = sw + 0.3 - aw * 0.72, ei = sw + 0.4 - aw, side = sw - aw - 1.9;
   if (o.hair === 'bob') D(mirrorPath([0, -0.7], [[[hr * 0.7, -0.7], [hr + 1, H * 0.12], [hr + 1, H * 0.5]], LINE([hr + 1, H * 0.5], [hr + 1.1, H * 1.02]), LINE([hr + 1.1, H * 1.02], [0, H * 1.02])]));
-  if (o.hair === 'bun') E(0, -1.6, 2.6, 2.3);
-  if (o.hair === 'tail') E(hr + 0.3, cy + 1.5, 1.6, 4);
+  if (o.hair === 'short') D(mirrorPath([0, 0], [[[hr * 0.6, 0], [hr + 1, H * 0.08], [hr + 1, H * 0.4]], [[hr + 1, H * 0.52], [hr + 0.6, H * 0.6], [hr * 0.6, H * 0.6]], LINE([hr * 0.6, H * 0.6], [0, H * 0.6])])); // short hair close round the head: no bun over the crown, so the outline's top is where the height is measured
   D(mirrorPath([0, 0], [
     [[hr * 0.56, 0], [hr, H * 0.17], [hr, cy]], // the head
     [[hr, H * 0.68], [hr * 0.78, H * 0.88], [hr * 0.52, H * 0.95]],
