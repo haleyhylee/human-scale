@@ -165,6 +165,7 @@ function applyLang() {
   $('btnAI').textContent = L('AI 제안', 'AI ideas');
 }
 for (const b of $('ceilOn').querySelectorAll('button')) b.addEventListener('click', () => { S.ceil = { ...S.ceil, on: b.dataset.v === 'on' }; refresh({ rebuild: S.place === 'wall' }); });
+$('ceilOn').querySelector('.roofic').addEventListener('click', () => $('ceilOn').querySelector('button[data-v="on"]').click()); // the roof icon is part of On
 $('ceilReset').addEventListener('click', () => { S.ceil = { on: S.ceil.on, std: 'ko', h: 2300, w: 4000, d: 4000, t: 9.5, a: 0 }; refresh({ rebuild: S.place === 'wall' }); }); // back to the Korean apartment, 9.5 mm (a plasterboard)
 $('ceilStd').addEventListener('click', (e) => { const b = e.target.closest('[data-std]'); if (!b) return; S.ceil = { ...S.ceil, std: b.dataset.std, h: CEIL_STDS[b.dataset.std][0] }; refresh({ rebuild: S.place === 'wall' }); });
 for (const [id, k, lo, hi] of [['ceilH', 'h', 2000, 8000], ['ceilW', 'w', 1000, 12000], ['ceilD', 'd', 1000, 12000], ['ceilT', 't', 4, 400], ['ceilA', 'a', 0, 45]]) { const set = (v) => { if (!(v >= lo && v <= hi)) return; S.ceil = { ...S.ceil, [k]: k === 't' ? Math.round(v * 2) / 2 : Math.round(v) }; refresh({ rebuild: k === 'h' && S.place === 'wall' }); }; $(id).addEventListener('input', (e) => set(+e.target.value)); $(id + 'n').addEventListener('change', (e) => set(+e.target.value)); }
