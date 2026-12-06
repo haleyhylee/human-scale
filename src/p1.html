@@ -1080,6 +1080,10 @@ svg.ic.xmark { width: 18px; height: 18px; }
 .pane #ceilStd { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 8px 0 14px; } /* the same air under it as under the places, before the sliders */
 .pane #placeSeg button, .pane #placeSeg button + button { padding-inline: 4px; white-space: normal; word-break: keep-all; line-height: 1.2; text-overflow: clip; } /* "Counter 85" whole, never cut to "Counter ..." */
 .pane #placeSeg + #surfRow { margin-top: 4px; } /* the places table a little closer to the sliders under it */
+.pane #seatSeg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 6px 0 10px; } /* the chair: fixed or fitted, two light boxes like the ceiling heights */
+.pane #seatSeg button, .pane #seatSeg button + button { height: auto; min-height: 30px; padding: 4px 6px; border: 1px solid var(--line); background: #fff; font: 400 12px/1.25 var(--font-body); color: var(--ink-2); text-align: center; justify-content: center; white-space: normal; word-break: keep-all; }
+.pane #seatSeg button:hover:not([aria-pressed="true"]):not(:disabled) { border-color: var(--mute); color: var(--ink); }
+.pane #seatSeg button[aria-pressed="true"], .pane #seatSeg button[aria-pressed="true"]:hover { border-color: var(--ink); background: var(--ink); color: #fff; font-weight: 500; }
 .pane #ceilStd button, .pane #ceilStd button + button { height: auto; min-height: 30px; padding: 4px 6px; border: 1px solid var(--line); background: #fff; font: 400 12px/1.25 var(--font-body); color: var(--ink-2); text-align: center; justify-content: center; white-space: normal; word-break: keep-all; } /* in a narrow panel the words wrap inside the box rather than being cut */
 .pane #ceilStd button:hover:not([aria-pressed="true"]) { border-color: var(--mute); color: var(--ink); }
 .pane #ceilStd button[aria-pressed="true"], .pane #ceilStd button[aria-pressed="true"]:hover { border-color: var(--ink); background: var(--ink); color: #fff; font-weight: 500; }
