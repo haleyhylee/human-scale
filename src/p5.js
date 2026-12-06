@@ -966,6 +966,7 @@ function tick() {
 let detKey = '';
 const MAT_KEYS = ['mat', 'fin', 'smat', 'stemCol', 'fcol', 'partCol', 'anodR']; // material rows: shown as swatches, above the colour
 const FORM_KEYS = ['form', 'hform', 'bform', 'sform', 'gtype', 'btype', 'spout']; // a product's form: shown first
+const FORM_IC = { cyl: '<circle cx="12" cy="12" r="7.5"/>', round: '<circle cx="12" cy="12" r="7.5"/>', sphere: '<circle cx="12" cy="12" r="7.5"/>', cube: '<rect x="5" y="5" width="14" height="14"/>', box: '<rect x="5" y="5" width="14" height="14"/>', square: '<rect x="5" y="5" width="14" height="14"/>', rect: '<rect x="3.5" y="6.5" width="17" height="11"/>', oval: '<ellipse cx="12" cy="12" rx="8.5" ry="6"/>' }; // a form's choice with its outline before the word: round or square at a glance
 const CORNER_IC = '<svg class="ic cornic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4v16H4" class="cornd"/><path d="M4 20v-8a8 8 0 0 1 8-8h8"/></svg>';
 function syncDetail() {
   const k = detKind() || (isElec() ? 'elec' : null), box = $('detField'); // a phone or such with no details of its own still has its material row
@@ -980,7 +981,7 @@ function syncDetail() {
       if (sp.k === 'rad' || sp.k === 'corner') { lab.innerHTML = CORNER_IC; lab.append(L('모서리값', 'Corner')); lab.classList.add('cornlab'); } // a rounded corner reads quicker than the words
       if (sp.opts) {
         const sw = MAT_KEYS.includes(sp.k), seg = document.createElement('div'); seg.className = sw ? 'seg matsw' : sp.opts.length > 4 || sp.opts.reduce((n, o) => n + L(o[1], o[2]).length, 0) > 18 ? 'seg wrap' : 'seg'; seg.dataset.det = sp.k; // many or long choices wrap onto a second line as chips; materials as round swatches
-        for (const [v, ko, en] of sp.opts) { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v; if (sw) { const d = document.createElement('i'); d.className = 'mdot'; d.dataset.m = ['solid', 'same', 'mock'].includes(String(v)) ? 'solid' : String(v); const t = document.createElement('span'); t.textContent = L(ko, en); b.append(d, t); } else b.textContent = L(ko, en); seg.append(b); }
+        for (const [v, ko, en] of sp.opts) { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v; const fi = FORM_KEYS.includes(sp.k) && FORM_IC[v]; if (fi) { b.innerHTML = `<svg class="formic" viewBox="0 0 24 24" aria-hidden="true">${FORM_IC[v]}</svg>`; const t = document.createElement('span'); t.textContent = L(ko, en); b.append(t); b.classList.add('hasic'); } else if (sw) { const d = document.createElement('i'); d.className = 'mdot'; d.dataset.m = ['solid', 'same', 'mock'].includes(String(v)) ? 'solid' : String(v); const t = document.createElement('span'); t.textContent = L(ko, en); b.append(d, t); } else b.textContent = L(ko, en); seg.append(b); }
         row.append(seg);
       } else {
         const r = document.createElement('input'); r.type = 'range'; r.min = sp.min; r.max = sp.max; r.step = sp.step; r.dataset.det = sp.k; r.setAttribute('aria-label', L(sp.ko, sp.en));

@@ -1080,6 +1080,10 @@ svg.ic.xmark { width: 18px; height: 18px; }
 .pane #ceilStd { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 8px 0 14px; } /* the same air under it as under the places, before the sliders */
 .pane #placeSeg button, .pane #placeSeg button + button { padding-inline: 4px; white-space: normal; word-break: keep-all; line-height: 1.2; text-overflow: clip; } /* "Counter 85" whole, never cut to "Counter ..." */
 .pane #placeSeg + #surfRow { margin-top: 4px; } /* the places table a little closer to the sliders under it */
+/* the product's form: taller boxes, a round or square outline before the word */
+.pane #formRows .seg[data-det] button, .pane #formRows .seg[data-det] button + button { min-height: 42px; font-size: 13px; }
+.pane .det .seg[data-det] button.hasic { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.formic { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; }
 .pane #seatSeg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 6px 0 10px; } /* the chair: fixed or fitted, two light boxes like the ceiling heights */
 .pane #seatSeg button, .pane #seatSeg button + button { height: auto; min-height: 30px; padding: 4px 6px; border: 1px solid var(--line); background: #fff; font: 400 12px/1.25 var(--font-body); color: var(--ink-2); text-align: center; justify-content: center; white-space: normal; word-break: keep-all; }
 .pane #seatSeg button:hover:not([aria-pressed="true"]):not(:disabled) { border-color: var(--mute); color: var(--ink); }
