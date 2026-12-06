@@ -964,7 +964,8 @@ svg.ic.xmark { width: 18px; height: 18px; }
 .mymodel label.file.upfile input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .mymodel label.file.upfile:hover { color: #000; }
 #fileStatus.quiet { display: none; }
-.stage .sinfo[data-new]::after { top: 1px; right: 1px; width: 5px; height: 5px; } /* the new-tip dot clear of the circle */
+.stage .sinfo[data-new]::after { top: 3px; right: 3px; width: 5.5px; height: 5.5px; } /* the new-tip dot just clear of the circle */
+.camblk .camr { margin-top: -2px; } /* the 35 mm a touch lower, its gap above matching the right edge by eye */
 .pstep .reset { display: inline-flex; align-items: center; justify-content: center; border: 0; background: none; }
 .pstep .reset svg.ic { width: 18px; height: 18px; }
 /* ---- narrower screens: the columns stack under the 3D view and the page scrolls ---- */
@@ -1030,6 +1031,14 @@ svg.ic.xmark { width: 18px; height: 18px; }
   .pgrid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
   .hs2 .toast { font-size: 12px; }
   .hs2 .tipdock { bottom: 10px; }
+  /* the tip: a slim strip, so the 3D view stays in sight */
+  .hs2 .tipdock { bottom: 6px; padding-inline: 6px; }
+  .hs2 .toast { width: 100%; gap: 6px; padding: 5px 6px 5px 9px; background: rgba(255, 255, 255, 0.88); }
+  .hs2 .toast .kicker { font-size: 9.5px; margin-bottom: 1px; }
+  .hs2 .toast .kicker .lv.ico svg { width: 11px; height: 11px; }
+  .hs2 .toast p { font-size: 11px; line-height: 1.3; }
+  .hs2 .toast .btn, .hs2 .toast .btn.accent { font-size: 11.5px; }
+  .hs2 .toast .acts2 { gap: 10px; }
   /* 2026-12 round: the title in the middle, the thumb up where search was, search at the top of the product tab */
   .app.hs2 { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-rows: 52px 40vh 46px auto auto auto auto; }
   @supports (height: 1svh) { .app.hs2 { grid-template-rows: 52px 40svh 46px auto auto auto auto; } }

@@ -28,7 +28,7 @@ const IC = {
   search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3l5 5"/>',
   message: '<path d="M20.5 15.5a2 2 0 0 1-2 2H8l-4.5 4V5.5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/>',
   iso: '<path d="M3.5 7.5L12 3l8.5 4.5"/><path d="M3.5 7.5v9M12 3v9M20.5 7.5v9"/><path d="M12 12l8.5 4.5L12 21l-8.5-4.5z"/>', // an open box from above: the back edges, the uprights and the floor
-  orbit: '<text x="15.2" y="9.4" text-anchor="middle" font-size="9" font-weight="400" font-family="Inter, sans-serif">360</text><circle cx="25" cy="3.2" r="1.7"/><path d="M8 11.8C5.4 12.4 4 13.2 4 14.2c0 2 5.4 3.6 12 3.6s12-1.6 12-3.6c0-1-1.3-1.8-3.5-2.4"/><path d="M23 10.5l1.6 1.3-1.4 1.5"/>', // as drawn in the Figma file: 360° sitting in an open ring, on a 32 x 20 box
+  orbit: '<text x="14.6" y="12.4" text-anchor="middle" font-size="8.6" font-weight="600" letter-spacing="-0.2" font-family="Inter, sans-serif">360</text><circle cx="24.8" cy="5.5" r="1.3"/><path d="M6.6 8.95A12.5 4.8 0 1 0 23.4 8.95"/>', // as drawn in the Figma file: 360 in a weight that matches the line, sitting inside an open ring, the degree mark clear of it; no arrowhead
   eye: '<path d="M4 14.5C5.9 10.3 8.7 8 12 8s6.1 2.3 8 6.5"/><circle cx="12" cy="14.8" r="3"/>',
   cam: '<rect x="2.5" y="6.5" width="12.5" height="11" rx="1"/><path d="M15 10.5l6.5-3.5v10L15 13.5"/>',
   wire: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/>',
@@ -192,7 +192,7 @@ function silParts(k) {
        and belly, along the top of the thigh, round the knee, down the shin and round the foot, back under the calf and thigh, up the
        back and round the head; the arm a second outline over it, resting the hand on the rim. The frame stays behind the person; the
        near wheel is drawn in front, filled white, so it hides the hip and lap. Wheel, caster and footplate stand on y = 100 */
-    under.push({ t: 'l', pts: [[-9.6, 44], [-9.6, 76.8], [21, 76.8], [24.4, 99.2], [34, 99.2]], w: 1.3 }, { t: 'l', pts: [[18, 76.8], [15.6, 93]], w: 1.2 }, { t: 'c', cx: 15.6, cy: 96.5, r: 3.5, w: 1.2 });
+    under.push({ t: 'l', pts: [[-15, 41.5], [-9.6, 41.5], [-9.6, 76.8], [21, 76.8], [24.4, 99.2], [34, 99.2]], w: 1.3 }, { t: 'l', pts: [[-16, 41.5], [-12.4, 41.5]], w: 3 }, { t: 'l', pts: [[18, 76.8], [15.6, 93]], w: 1.2 }, { t: 'c', cx: 15.6, cy: 96.5, r: 3.5, w: 1.2 });
     over.push({ t: 'c', cx: -1, cy: 79, r: 21, w: 1.3, fill: '#fff' }, { t: 'c', cx: -1, cy: 79, r: 2.2, w: 1.1 });
     D('M1.5 15.7C5.6 15.7 8 18.6 7.9 22.4C7.9 24 8.6 24.8 8.4 25.6C8.2 26.6 7.6 27.6 7.2 28.4C6.6 29.6 4.8 29.8 3.8 29.6'
       + 'C3.6 30.6 3.8 32 4.2 33.2C4.6 34.4 5.6 35 6 37C6.6 41 6.8 48 6.4 55C6.2 60 6.4 64 7.5 66.5'
@@ -201,8 +201,8 @@ function silParts(k) {
       + 'C23.6 90 23.8 82 22.6 76.4C21.6 75.4 20 75.6 18 75.6C10 75.8 2 76 -3.6 75.4C-6.6 75 -7.6 72.6 -7.4 70'
       + 'C-7.2 64 -6.4 56 -6.2 50C-6 46 -7 40 -6.6 36.6C-6.2 33.8 -3.6 32.4 -1.4 31.6'
       + 'C-0.6 31 -0.8 29.6 -1.4 28.6C-4.6 27 -5.4 24 -5.2 21.8C-5 17.8 -2 15.7 1.5 15.7Z');
-    over.push({ t: 'd', d: 'M-2.8 36.5C-3 33.6 2.6 33.4 2.8 36.6L3.4 50.6C3.4 51 3.8 51.6 4.4 51.8L13 54.6C15 54.6 17 55.4 17.4 56.6'
-      + 'C17.6 57.8 16.4 58.6 14.6 58.2L3.4 56.8C0.4 56.6 -1.2 55 -1.4 52.6Z' }); // the arm, outlined over the body
+    over.push({ t: 'd', d: 'M-2.8 36.5C-3 33.6 2.6 33.4 2.8 36.6L3.4 50.6C3.4 51 3.8 51.6 4.4 51.8L12.6 54.5C13.8 54.1 15.2 53.6 16.6 54C18.2 54.4 19.2 55.5 19.2 56.9C19.2 58.4 18 59.6 16.4 59.6'
+      + 'C15.2 59.6 14.2 59.1 13.4 58.4L3.4 56.8C0.4 56.6 -1.2 55 -1.4 52.6Z' }); // the arm, outlined over the body
     return { sh, under, over, vb: [-26, 4, 62, 96] };
   }
   /* one outline from the crown round the head, down the neck, over the trapezius and shoulder, down the outside of the arm, round a hand
