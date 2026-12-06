@@ -211,6 +211,7 @@ function syncUI() {
       if (b.dataset.shape === 'box') { const solid = forms.includes('frame') && forms.length === 2; b.dataset.ko = solid ? '솔리드' : '큐브'; b.dataset.en = solid ? 'Solid' : 'Cube'; b.textContent = L(b.dataset.ko, b.dataset.en); }
     }
     $('shapeSeg').style.gridTemplateColumns = `repeat(${Math.min(3, forms.length)}, minmax(0, 1fr))`;
+    $('shapeSeg').classList.toggle('big2', forms.length <= 3); // two or three forms: big words on the right, like stand and sit; the plain box's many stay small
   }
   if (!isModel) {
     const V = sizeUnit() || S, big = Math.max(V.w, roundBase() ? V.w : V.d, V.h), key = S.name + '|' + S.shape; // V: the mockup picked beside the main one, else the product

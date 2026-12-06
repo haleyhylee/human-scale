@@ -1019,6 +1019,7 @@ svg.ic.xmark { width: 18px; height: 18px; }
 .pane .reset:disabled { color: var(--mute); }
 /* posture: Stand and Sit, the same gap between them, against the right edge */
 .pane #postureSeg { justify-content: flex-end; }
+.pane #shapeSeg.big2 { justify-content: flex-end; gap: 0 42px; margin-top: 10px; } /* solid or frame: as big as stand and sit, on the right like them */
 /* body data: light boxes like the other picks, the picked one in a dark line */
 .pane #stdSeg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .pane #stdSeg button, .pane #stdSeg button + button { height: 30px; min-height: 30px; padding: 0 6px; border: 1px solid var(--line); border-radius: 0; background: #fff; font: 400 12px/1 var(--font-body); color: var(--ink-2); text-align: center; justify-content: center; }
@@ -8031,6 +8032,7 @@ function syncUI() {
       if (b.dataset.shape === 'box') { const solid = forms.includes('frame') && forms.length === 2; b.dataset.ko = solid ? '솔리드' : '큐브'; b.dataset.en = solid ? 'Solid' : 'Cube'; b.textContent = L(b.dataset.ko, b.dataset.en); }
     }
     $('shapeSeg').style.gridTemplateColumns = `repeat(${Math.min(3, forms.length)}, minmax(0, 1fr))`;
+    $('shapeSeg').classList.toggle('big2', forms.length <= 3); // two or three forms: big words on the right, like stand and sit; the plain box's many stay small
   }
   if (!isModel) {
     const V = sizeUnit() || S, big = Math.max(V.w, roundBase() ? V.w : V.d, V.h), key = S.name + '|' + S.shape; // V: the mockup picked beside the main one, else the product
