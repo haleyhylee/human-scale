@@ -1062,6 +1062,7 @@ svg.ic.xmark { width: 18px; height: 18px; }
 .pane .unitline #unitDel { margin-left: auto; }
 /* the checks dot: only once there is a verdict to show (while loading it would be a stray orange dot) */
 .vdot:not([data-lv]) { display: none; }
+#paneL { padding-top: 26px; } #paneL > .ptitle { margin-bottom: 8px; } /* a little less air above Who, so the BMI line clears the more-below fade */
 /* ---- narrower screens: the columns stack under the 3D view and the page scrolls ---- */
 @media (max-width: 1100px) { :root { --colw: 260px; } .camblk { grid-template-columns: 136px 1fr; padding-left: 18px; } .who .whofig { left: 120px; } .who .chev.l { left: 98px; } .who .chev.r { left: 196px; } .bc { padding: 0 72px; } }
 @media (max-width: 860px) {
@@ -1151,6 +1152,7 @@ svg.ic.xmark { width: 18px; height: 18px; }
   .prodblk .tsearch input, #popProduct .tsearch input { display: block; flex: 1 1 auto; min-width: 0; border: 0; background: none; padding: 6px 0; font: 400 14px var(--font-body); color: var(--ink); outline: none; }
   .prodblk .tsearch .ibtn, #popProduct .tsearch .ibtn { width: 32px; height: 26px; }
   .prodblk .tsearch, #popProduct .tsearch { padding-bottom: 2px; } .prodblk .tsearch input, #popProduct .tsearch input { height: 18px; padding: 0; line-height: 18px; } .prodblk .tsearch .ibtn, #popProduct .tsearch .ibtn { height: 22px; } /* the line right under the text and the glass */
+  .hs2 > .br { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); justify-items: center; gap: 0; } /* image, 3D and language share the width evenly */
   #paneL { padding-top: 6px; } /* the person tab starts close under the tabs; the figure brings its own air */
   /* the buttons over the 3D view, closer to its edges */
   .stage .sinfo { left: 6px; top: 6px; } .stage .sfull { right: 6px; top: 6px; } .stage .sreset { right: 6px; bottom: 6px; }
