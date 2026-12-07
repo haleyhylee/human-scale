@@ -1335,7 +1335,8 @@ html.pv .overlay .guide { display: none !important; }
   .hs2.focus > .mtabs, .hs2.focus > .col-l, .hs2.focus > .col-r, .hs2.focus > .bl, .hs2.focus > .br, .hs2.focus > .bc { display: none; }
   .hs2.focus > .tl, .hs2.focus > .tr { visibility: visible; border-bottom: 1px solid var(--rule); } /* the top bar stays whole: its line across, undo and the guestbook still to hand */
   /* measuring the screen and actual size belong to the view tab */
-  .hs2:not([data-mtab="view"]) > .bl { display: none; }}
+  .hs2:not([data-mtab="view"]) > .bl { display: none; }
+  .hs2 > .bl { border-top: 0; } /* the scene buttons above already rule it off: one line, not two stacked */}
 </style>
 
 <div class="welcome" id="welcome" hidden role="dialog" aria-modal="true" aria-labelledby="welcomeT" aria-describedby="welcomeD">
