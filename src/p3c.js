@@ -2870,7 +2870,7 @@ function teeGeo(group, W, D, H) {
   part('봉제선', 'Seams'); // stitching, laid on the cloth: each line drawn on the sewing pattern and dropped onto the front or the back
   const PT = M.pat, ray = new THREE.Raycaster(), panelOf = (from, to) => { const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', P); g2.setIndex(Array.from(cloth.index.array.subarray(from, to))); return new THREE.Mesh(g2, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); };
   const FM = panelOf(M.tb * 3, cloth.index.count), BM = panelOf(0, M.tb * 3);
-  const onCloth = (pts, sg) => { const runs = [[]]; for (const [x, y] of pts) { ray.set(new THREE.Vector3(x * sx, y0 + y * sy, sg), new THREE.Vector3(0, 0, -sg)); const h = ray.intersectObject(sg > 0 ? FM : BM)[0]; if (h) runs[runs.length - 1].push(h.point.add(new THREE.Vector3(0, 0, sg * 0.0006))); else if (runs[runs.length - 1].length) runs.push([]); } return runs.filter((q) => q.length > 1); }; // runs of points that land on the cloth
+  const onCloth = (pts, sg) => { const runs = [[]]; for (const [x, y] of pts) { ray.set(new THREE.Vector3(x * sx, y0 + y * sy, sg), new THREE.Vector3(0, 0, -sg)); const h = ray.intersectObject(sg > 0 ? FM : BM)[0]; if (h) runs[runs.length - 1].push(h.point.add(new THREE.Vector3(0, 0, sg * 0.0011))); else if (runs[runs.length - 1].length) runs.push([]); } return runs.filter((q) => q.length > 1); }; // runs of points that land on the cloth
   const tube = (q, r) => G(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(q), q.length * 2, r, 4, false), TEE_SEAM);
   const line = (pts, r = 0.00055, sgs = [1, -1]) => { for (const sg of sgs) for (const q of onCloth(pts, sg)) tube(q, r); };
   const run = (p0, p1, n = 24) => Array.from({ length: n + 1 }, (_, i) => [p0[0] + (p1[0] - p0[0]) * i / n, p0[1] + (p1[1] - p0[1]) * i / n]);
@@ -2885,18 +2885,23 @@ function teeGeo(group, W, D, H) {
   }
   const RW = 0.018, neckLine = (dep) => Array.from({ length: 41 }, (_, i) => { const u = Math.PI * i / 40; return [-(PT.nx + RW) * Math.cos(u), PT.l - dep * Math.sin(u)]; });
   line(neckLine(PT.ndf + RW), 0.0006, [1]); line(neckLine(PT.l - PT.nzb + RW), 0.0006, [-1]); // the rib's stitching, front and back
-  part('옷걸이', 'Hanger'); // a black suit hanger: broad shoulders inside the shirt, a block at the neck, a question-mark hook
-  const bar = M.hanger.filter(([x]) => Math.abs(x) < 0.2).map(([x, y, z]) => { const c = Math.exp(-((x / 0.05) ** 2)); return { x: x * sx, y: y0 + (y - 0.004 + 0.016 * c) * sy, z: z0 + z * kx, hy: (0.011 + 0.012 * c) * ky, hz: (0.007 + 0.004 * c) * kx }; });
-  const ring = 16, bp = [], bi = [];
-  bar.forEach((c) => { for (let j = 0; j <= ring; j++) { const a = (j / ring) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a); bp.push(c.x, c.y + c.hy * Math.sign(sa) * Math.abs(sa) ** 0.6, c.z + c.hz * Math.sign(ca) * Math.abs(ca) ** 0.6); } });
-  for (let i = 0; i < bar.length - 1; i++) for (let j = 0; j < ring; j++) { const p = i * (ring + 1) + j, q = p + ring + 1; bi.push(p, q, p + 1, p + 1, q, q + 1); }
+  part('옷걸이', 'Hanger'); // a black suit hanger: its arms along the shoulder seams with the shirt hung over them, a raised block at the neck, a question-mark hook
+  const SL = (PT.l - PT.sp[1]) / (PT.sp[0] - PT.nx), XE = 0.215; // (the same shape the cloth was wrapped over)
+  const hang = (a) => { const ln = PT.l - SL * (a - PT.nx), b = (a < 0.025 ? 1 : a < 0.05 ? (1 - (a - 0.025) / 0.025) ** 2 : 0) * 0.02, u = clamp((a - (PT.nx - 0.01)) / 0.06, 0, 1), dv_ = 0.012 * u * u * (3 - 2 * u); return [ln - 0.0015 + b - dv_, ln - 0.024 - dv_, a < 0.05 ? 0.015 : 0.012 + 0.008 * ((a - 0.05) / (XE - 0.05)) ** 2]; };
+  const NS = 96, ring = 24, bp = [], bi = [], se = (v) => Math.sign(v) * Math.abs(v) ** 0.6;
+  for (let i = 0; i <= NS; i++) { const x = -XE + (2 * XE * i) / NS, [tp, bt, th] = hang(Math.abs(x)), cy = (tp + bt) / 2, hy = (tp - bt) / 2, e = Math.min(1, (XE - Math.abs(x)) / 0.012 + 0.35); // its ends rounded off
+    for (let j = 0; j <= ring; j++) { const a = (j / ring) * Math.PI * 2; bp.push(x * sx, y0 + (cy + hy * e * se(Math.sin(a))) * sy, z0 + th * e * se(Math.cos(a)) * kx); } }
+  for (let i = 0; i < NS; i++) for (let j = 0; j < ring; j++) { const p = i * (ring + 1) + j, q = p + ring + 1; bi.push(p, q, p + 1, p + 1, q, q + 1); }
+  for (const [i0, flip] of [[0, true], [NS, false]]) { const c = bp.length / 3; let mx = 0, my = 0, mz = 0; for (let j = 0; j < ring; j++) { const k = (i0 * (ring + 1) + j) * 3; mx += bp[k]; my += bp[k + 1]; mz += bp[k + 2]; } bp.push(mx / ring, my / ring, mz / ring); for (let j = 0; j < ring; j++) { const p = i0 * (ring + 1) + j; flip ? bi.push(c, p + 1, p) : bi.push(c, p, p + 1); } }
   const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(bp, 3)); bg.setIndex(bi); bg.computeVertexNormals(); G(bg, TEE_HANGER);
-  const mid = bar[bar.length >> 1], top = mid.y + mid.hy, hz = mid.z, R = 0.027, cy = top + 0.05, cx = -R; // the hook: up from the block, curled over to the left, a ball at its tip
-  const hk = [new THREE.Vector3(0, top - 0.004, hz), new THREE.Vector3(0, top + 0.028, hz)];
-  for (let i = 0; i <= 24; i++) { const a = (i / 24) * deg(220); hk.push(new THREE.Vector3(cx + R * Math.cos(a), cy + R * Math.sin(a), hz)); }
-  G(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(hk), 64, 0.0026, 8, false), TEE_HOOK);
-  const tip = hk[hk.length - 1]; G(new THREE.SphereGeometry(0.0046, 12, 8).translate(tip.x, tip.y, tip.z), TEE_HOOK);
-  const pz0 = -t.D, pl = Math.max(0.01, hz + 0.02 - pz0); G(new THREE.CylinderGeometry(0.006, 0.006, pl, 16).rotateX(Math.PI / 2).translate(cx, cy + R - 0.0026 - 0.006, pz0 + pl / 2), mats.stemBlack); // the peg in the wall, through the hook's curl
+  // the hook: a rod up out of the block's flat top, a kink, then round in a ring over to the left and down, a ball at its end
+  const top = y0 + hang(0)[0] * sy, hz = z0, R = 0.026, cx = -0.004, cy = top + 0.032 + R * 0.72, a0 = deg(-42);
+  const hk = [new THREE.Vector3(0, top - 0.006, hz), new THREE.Vector3(0, top + 0.012, hz), new THREE.Vector3(0.002, top + 0.024, hz)];
+  for (let i = 0; i <= 30; i++) { const a = a0 + (i / 30) * (deg(196) - a0); hk.push(new THREE.Vector3(cx + R * Math.cos(a), cy + R * Math.sin(a), hz)); }
+  G(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(hk), 80, 0.0024, 10, false), TEE_HOOK);
+  const tip = hk[hk.length - 1]; G(new THREE.SphereGeometry(0.0045, 14, 10).translate(tip.x, tip.y, tip.z), TEE_HOOK);
+  G(new THREE.CylinderGeometry(0.0034, 0.0034, 0.006, 16).translate(0, top + 0.0005, hz), TEE_HOOK); // the ferrule where the rod goes in
+  const pz0 = -t.D, pl = Math.max(0.01, hz + 0.004 - pz0); G(new THREE.CylinderGeometry(0.004, 0.004, pl, 16).rotateX(Math.PI / 2).translate(cx, cy + R - 0.0024 - 0.004, pz0 + pl / 2), mats.stemBlack); // the peg in the wall, through the hook's ring
   part();
   group.userData.tee = t;
 }
