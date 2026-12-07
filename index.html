@@ -9079,13 +9079,12 @@ function sceneBox() {
   return b;
 }
 /* space the floating controls cover at the top and bottom of the stage */
-function overlayInsets() {
+function overlayInsets() { // the room the buttons over the 3D view take, top and bottom: the scene is framed in the band between them
   const sr = stage.getBoundingClientRect(), h = sr.height || 1;
-  if ($('stageTap').offsetParent) return { h, top: 6, bot: 34 }; // the phone preview: no bars over it, only the 'tap' pill at the bottom  const top = $('views').getBoundingClientRect().bottom - sr.top;
-  let hudTop = Math.min($('pill').getBoundingClientRect().top, $('btnPlay').getBoundingClientRect().top);
-  $('tipdock').style.bottom = `${Math.max(8, sr.bottom - hudTop + 6)}px`; // the tip rides just above the bottom bar
-  // the tip floats over the scene: the framing leaves it out, so the scene stays centred whether the tip is open or closed
-  return { h, top: clamp(top + 8 + (S.guides ? 24 : 0) /* room for the height tag over the head */, 0, h * 0.42), bot: clamp(sr.bottom - hudTop + 6, 0, h * 0.42) };
+  const vis = (e) => { if (!e || e.hidden || !e.offsetParent) return null; const r = e.getBoundingClientRect(); return r.width && r.height && r.bottom > sr.top && r.top < sr.bottom ? r : null; }; // only what is shown, over the view
+  const hi = [vis($('views')), vis($('btnInfo')), vis($('btnFull'))].filter(Boolean), lo = [vis($('pill')), vis($('btnPlay')), vis(stage.querySelector(':scope > .scalebar')), vis($('viewReset'))].filter(Boolean);
+  const top = hi.length ? Math.max(...hi.map((r) => r.bottom)) - sr.top : 0, hudTop = lo.length ? Math.min(...lo.map((r) => r.top)) : sr.bottom - 26;
+  return { h, top: clamp(top + 8 + (S.guides ? 24 : 0) /* room for the height tag over the head */, 0, h * 0.42), bot: clamp(sr.bottom - hudTop + 8, 0, h * 0.42) };
 }
 /* the way the camera looks in from, for the 3D views: the third-person one sets the angle the isometric takes too */
 function viewDir(v) {
@@ -9502,6 +9501,22 @@ function updateOverlay(pose) {
   };
   const blocks = [scrBox(visBox(human)), prodR, S.place !== 'wall' && surface.children.length && !S.supOff ? scrBox(new THREE.Box3().setFromObject(surface)) : null].filter(Boolean); // the person, the product and what it stands on: tags kept off all of them
   const allB = blocks.reduce((a, b) => uni(a, b), null);
+  const lines = S.guides && (S.view === 'front' || S.view === 'side');
+  const Lm = S.E.land, base = human.position, pre = S.A.seated ? L('앉은 ', 'seated ') : '';
+  const rows = [['g-eye', Lm.eyeY, `${pre}${L('눈', 'eye')} ${cmi(Lm.eyeY)}`], ['g-sh', Lm.shY, `${L('어깨', 'shoulder')} ${cmi(Lm.shY)}`], ['g-el', Lm.elY, `${L('팔꿈치', 'elbow')} ${cmi(Lm.elY)}`]];
+  { const A = S.A, ft = seatFootH(A); $('g-seat').hidden = $('g-foot').hidden = true; // seated: the seat's height, and the footrest's (a wheelchair's own, or the one a too-high chair needs)
+    if (A.seated && (A.chair === 'wheel' || A.chair === 'prop')) { rows.push(['g-seat', A.seatTop, `${L('좌석', 'seat')} ${cmi(A.seatTop)}`]); if (ft > 0.01) rows.push(['g-foot', ft, `${A.chair === 'wheel' ? L('발받침', 'footrest') : L('필요한 발받침', 'footrest needed')} ${cmi(ft)}`]); } }
+  if (S.mode === 'use' && S.place !== 'hand' && hasControls() && !lookOnly()) rows.push(['g-tg', controlWorld().y, `${tgLabel()} ${cmi(controlWorld().y)}`]); // no control line for something only looked at
+  else $('g-tg').hidden = true;
+  for (const [id, y, label] of rows) {
+    const el = $(id);
+    if (!lines || (id !== 'g-tg' && personVis() === 'off')) { el.hidden = true; continue; }
+    const s = proj(id === 'g-tg' ? new V3(0, y, 0) : new V3(base.x, y, base.z));
+    el.hidden = false;
+    el.style.transform = `translateY(${s.y.toFixed(1)}px)`;
+    if (el.firstChild.textContent !== label) el.firstChild.textContent = label;
+  }
+  if (lines) { const sr = stage.getBoundingClientRect(); for (const id of ['g-eye', 'g-sh', 'g-el', 'g-seat', 'g-foot', 'g-tg']) { const t = $(id); if (t.hidden || !t.firstChild || !t.firstChild.getBoundingClientRect) continue; const b = t.firstChild.getBoundingClientRect(); if (b.width) placed.push({ x0: b.left - sr.left, y0: b.top - sr.top, x1: b.right - sr.left, y1: b.bottom - sr.top }); } } // the guide lines' own words: tags keep off them
   const callout = (el, v, show, prefs, avoid, segs = [], cls = '', lift = 0) => { // prefs: which sides to try, in order; avoid: the screen box to keep clear of
     if (!show) { el.hidden = true; return; }
     const a = proj(v); if (!a.ok) { el.hidden = true; return; }
@@ -9513,12 +9528,16 @@ function updateOverlay(pose) {
     const DIAG = { up: ['ur', 'ul'], right: ['ur', 'dr'], left: ['ul', 'dl'], down: ['dr', 'dl'] }, order = [...new Set([...prefs.flatMap((sd) => DIAG[sd]), ...prefs])]; // off a corner first, so each leader runs on a slant
     const spots = order.map((sd) => at[sd]);
     if (allB) spots.push(...(prefs[0] === 'left' ? [[allB.x0 - gap - tw, a.y - th / 2 - lift], [allB.x1 + gap, a.y - th / 2 - lift]] : [[allB.x1 + gap, a.y - th / 2 - lift], [allB.x0 - gap - tw, a.y - th / 2 - lift]]),[a.x - tw / 2, allB.y0 - gap - th - lift], [allB.x1 + gap, allB.y0 - th], [allB.x0 - gap - tw, allB.y0 - th], [a.x - tw / 2, allB.y1 + gap + lift]); // then clear of everything: beside it all, over it all
-    for (const [sx, sy] of spots) {
+    const prev = el._spot; // the spot it had last frame: kept unless another is clearly better, so a tag never flickers between two equal places
+    if (prev != null && prev < spots.length) spots.unshift(spots.splice(prev, 1)[0]);
+    let bi = 0;
+    for (const [si, [sx, sy]] of spots.entries()) {
       const x = clamp(sx, safe.x0, Math.max(safe.x0, safe.x1 - tw)), y = clamp(sy, safe.y0, Math.max(safe.y0, safe.y1 - th)), r = { x0: x, y0: y, x1: x + tw, y1: y + th };
       const bad = (avoid && hit(r, avoid, 2) ? 4 : 0) + blocks.filter((q) => q !== avoid && hit(r, q, 2)).length * 3 + placed.filter((q) => hit(r, q)).length * 3 + segs.filter((sg) => segHit(r, sg)).length * 2;
-      if (!best || bad < best.bad) best = { r, bad };
+      if (!best || bad < best.bad) { best = { r, bad }; bi = si; }
       if (!bad) break;
     }
+    el._spot = prev != null && prev < spots.length ? (bi === 0 ? prev : bi <= prev ? bi - 1 : bi) : bi; // back to its index in the unshuffled list
     const r = best.r; placed.push(r);
     el.style.transform = `translate(${r.x0.toFixed(1)}px, ${r.y0.toFixed(1)}px)`;
     const nx = clamp(a.x, r.x0, r.x1), ny = clamp(a.y, r.y0, r.y1);
@@ -9549,24 +9568,9 @@ function updateOverlay(pose) {
     callout($('t-sup'), at, on, away ? ['right', 'left', 'down', 'up'] : ['left', 'right', 'down', 'up'], prodR); } // off to the side with a leader, like the other tags
   void headTop; // the person's tag points at the top of a shoulder, not the air over the head: the shoulder on screen away from the product, the tag off to that side, so its leader never crosses the body
   const shs = [0, 1].map((i) => R.arms[i].sh.getWorldPosition(new V3()).add(new V3(0, R.arms[i].sh.scale.y * 0.8, 0))), shx = shs.map((v) => proj(v).x), px = prodR ? (prodR.x0 + prodR.x1) / 2 : w / 2;
-  const far = Math.abs(shx[0] - px) > Math.abs(shx[1] - px) ? 0 : 1, side = shx[far] < shx[1 - far] ? 'left' : 'right';
-  callout($('t-human'), shs[far], S.guides && S.view !== 'first' && personVis() !== 'off', side === 'left' ? ['left', 'up', 'right'] : ['right', 'up', 'left'], S.place === 'head' ? prodR : null);
+  const dfar = Math.abs(shx[0] - px) - Math.abs(shx[1] - px), far = Math.abs(dfar) < 24 && updateOverlay._far != null ? updateOverlay._far : dfar > 0 ? 0 : 1, side = shx[far] < shx[1 - far] ? 'left' : 'right';
+  updateOverlay._far = far; callout($('t-human'), shs[far], S.guides && S.view !== 'first' && personVis() !== 'off', side === 'left' ? ['left', 'up', 'right'] : ['right', 'up', 'left'], S.place === 'head' ? prodR : null);
   $('leaderSvg').innerHTML = leaders.join('');
-  const lines = S.guides && (S.view === 'front' || S.view === 'side');
-  const Lm = S.E.land, base = human.position, pre = S.A.seated ? L('앉은 ', 'seated ') : '';
-  const rows = [['g-eye', Lm.eyeY, `${pre}${L('눈', 'eye')} ${cmi(Lm.eyeY)}`], ['g-sh', Lm.shY, `${L('어깨', 'shoulder')} ${cmi(Lm.shY)}`], ['g-el', Lm.elY, `${L('팔꿈치', 'elbow')} ${cmi(Lm.elY)}`]];
-  { const A = S.A, ft = seatFootH(A); $('g-seat').hidden = $('g-foot').hidden = true; // seated: the seat's height, and the footrest's (a wheelchair's own, or the one a too-high chair needs)
-    if (A.seated && (A.chair === 'wheel' || A.chair === 'prop')) { rows.push(['g-seat', A.seatTop, `${L('좌석', 'seat')} ${cmi(A.seatTop)}`]); if (ft > 0.01) rows.push(['g-foot', ft, `${A.chair === 'wheel' ? L('발받침', 'footrest') : L('필요한 발받침', 'footrest needed')} ${cmi(ft)}`]); } }
-  if (S.mode === 'use' && S.place !== 'hand' && hasControls() && !lookOnly()) rows.push(['g-tg', controlWorld().y, `${tgLabel()} ${cmi(controlWorld().y)}`]); // no control line for something only looked at
-  else $('g-tg').hidden = true;
-  for (const [id, y, label] of rows) {
-    const el = $(id);
-    if (!lines || (id !== 'g-tg' && personVis() === 'off')) { el.hidden = true; continue; }
-    const s = proj(id === 'g-tg' ? new V3(0, y, 0) : new V3(base.x, y, base.z));
-    el.hidden = false;
-    el.style.transform = `translateY(${s.y.toFixed(1)}px)`;
-    if (el.firstChild.textContent !== label) el.firstChild.textContent = label;
-  }
   if (meas.on) drawMeasure();
   const sb = $('scalebar');
   if (isTrueScale() && !ONE.on) { // at 1:1 the screen itself is the scale
@@ -11312,7 +11316,9 @@ document.addEventListener('keydown', (e) => { // F: the view alone, or the panel
 });
 /* the framing: room at the top for the stage buttons and the height tag, a little at the bottom */
 $('tipdock').style.bottom = ''; // the old layout set it inline from the hud's position; the new one keeps the tip at the foot of the view
+const insetsMeasured = overlayInsets; // the room the buttons on screen really take
 overlayInsets = function () { const h = stage.getBoundingClientRect().height || 1;
+  if (isOrtho()) return insetsMeasured(); // the flat views: the person and the floor centred between the corner buttons, the play button and the scale
   if (window.matchMedia('(max-width: 860px)').matches) return { h, top: 26 + (S.guides ? 16 : 0), bot: 8 }; // the phone's short view: only room for the height tag over the head; the corner buttons sit clear of the scene
   return { h, top: clamp(58 + (S.guides ? 22 : 0), 0, h * 0.3), bot: clamp(40, 0, h * 0.3) }; };
 /* the line under the view: the hint until the view is first turned, then what the checks say */

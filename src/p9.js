@@ -407,7 +407,9 @@ document.addEventListener('keydown', (e) => { // F: the view alone, or the panel
 });
 /* the framing: room at the top for the stage buttons and the height tag, a little at the bottom */
 $('tipdock').style.bottom = ''; // the old layout set it inline from the hud's position; the new one keeps the tip at the foot of the view
+const insetsMeasured = overlayInsets; // the room the buttons on screen really take
 overlayInsets = function () { const h = stage.getBoundingClientRect().height || 1;
+  if (isOrtho()) return insetsMeasured(); // the flat views: the person and the floor centred between the corner buttons, the play button and the scale
   if (window.matchMedia('(max-width: 860px)').matches) return { h, top: 26 + (S.guides ? 16 : 0), bot: 8 }; // the phone's short view: only room for the height tag over the head; the corner buttons sit clear of the scene
   return { h, top: clamp(58 + (S.guides ? 22 : 0), 0, h * 0.3), bot: clamp(40, 0, h * 0.3) }; };
 /* the line under the view: the hint until the view is first turned, then what the checks say */
