@@ -793,7 +793,7 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 .mymodel .mmopts .hint { margin: 0; font-size: 11.5px; line-height: 1.45; color: var(--ink-2); }
 .mymodel .mmopts .btn { align-self: flex-start; }
 .pop .pstick { position: sticky; top: -18px; z-index: 1; background: #fff; padding: 4px 0 8px; margin: 0; }
-@media (max-width: 860px) { .pop .pstick { top: -8px; } .pop .pstick::before { content: ''; position: absolute; left: 0; right: 0; top: -9px; height: 10px; background: #fff; } } /* a phone: stuck under the title with a little room, not hard against its rule */
+@media (max-width: 860px) { #popProduct .popbd { padding-top: 7px; } .pop .pstick { top: -8px; } #popProduct .pstick { top: 0; } .pop .pstick::before { content: ''; position: absolute; left: 0; right: 0; top: -9px; height: 10px; background: #fff; } } /* a phone: stuck under the title with a little room, not hard against its rule */
 .pop .pprev { border-color: var(--line); border-radius: 6px; }
 .pop .presets { gap: 12px; }
 .pop .pgroup + .pgroup { border-top-color: var(--line); padding-top: 12px; }
