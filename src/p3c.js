@@ -2836,10 +2836,33 @@ function teeLay(size = dv('tsize') || 'auto', fit = dv('fit') || 'reg', sleeve =
   return { C, Lg, Sh, sl, ang, so, cuff, ah: f.ah * k, nw: 0.17 * k, nd: f.nd, rw: 0.022, drop: f.drop, hook, W: Math.max(C, Sh + 2 * sl * Math.cos(ang)), H: Lg + hook, size, fit };
 }
 const teeMid = () => { const t = teeLay(), k = S.scale; return Math.round((teeBody().shoulderY + 0.02 - (t.Lg - t.H / 2) * k) * 1000); }; // hung with its neck at the person's shoulders, as if held up against them
-const TEE_MAT = new THREE.MeshPhysicalMaterial({ roughness: 0.95, sheen: 0.35, sheenRoughness: 0.8, sheenColor: new THREE.Color(0xffffff) }), TEE_IN = new THREE.MeshStandardMaterial({ roughness: 1 });
+const TEE_MAT = new THREE.MeshPhysicalMaterial({ roughness: 0.95, sheen: 0.35, sheenRoughness: 0.8, sheenColor: new THREE.Color(0xffffff) }), TEE_IN = new THREE.MeshStandardMaterial({ roughness: 1 }), TEE_SEAM = new THREE.MeshStandardMaterial({ roughness: 1 });
+/* a cloth panel inside an outline: a fine grid, its edge drawn in to the outline (and to a hole's rim), bulging softly from the seam with a few faint creases */
+function clothPanel(P, { T = 0.009, R = 0.034, z0 = 0, sign = 1, step = 0.0075, hole = null, wr = 0.0019 } = {}) {
+  const near = (x, y, Q, closed) => { let bd = Infinity, bx = x, by = y; const n = Q.length, m = closed ? n : n - 1;
+    for (let i = 0; i < m; i++) { const a = Q[i], b = Q[(i + 1) % n], dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy || 1e-12, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / l2)), px = a.x + t * dx, py = a.y + t * dy, d = (x - px) ** 2 + (y - py) ** 2; if (d < bd) { bd = d; bx = px; by = py; } }
+    return { d: Math.sqrt(bd), x: bx, y: by }; };
+  const inside = (x, y, Q) => { let c = false; for (let i = 0, j = Q.length - 1; i < Q.length; j = i++) { const a = Q[i], b = Q[j]; if ((a.y > y) !== (b.y > y) && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x) c = !c; } return c; };
+  const crease = (x, y) => 0.55 * Math.sin(x * 23 + y * 9) * Math.sin(y * 17 - x * 6 + 1.1) + 0.3 * Math.sin(x * 37 - y * 26 + 0.4) + 0.25 * Math.sin(x * 52 + 0.8) * Math.exp(-Math.max(0, y) / 0.1); // soft, uneven folds, a few more near the hem
+  const zAt = (x, y, d = near(x, y, P, true).d) => { const f = Math.min(d / R, 1); return z0 + sign * (T * Math.pow(Math.sin((Math.PI / 2) * f), 0.75) + wr * crease(x, y) * f); };
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const p of P) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); }
+  x0 -= step; y0 -= step; const nx = Math.ceil((x1 - x0) / step) + 2, ny = Math.ceil((y1 - y0) / step) + 2, pos = new Float32Array(nx * ny * 3), out = new Uint8Array(nx * ny);
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    let x = x0 + i * step, y = y0 + j * step, o = 0, z;
+    if (!inside(x, y, P)) { const q = near(x, y, P, true); x = q.x; y = q.y; o = 1; z = z0; }
+    else if (hole && inside(x, y, hole.poly)) { const q = near(x, y, hole.snap, false); x = q.x; y = q.y; o = 1; z = zAt(x, y); }
+    else z = zAt(x, y);
+    const k = j * nx + i; pos[k * 3] = x; pos[k * 3 + 1] = y; pos[k * 3 + 2] = z; out[k] = o;
+  }
+  const idx = [], tri = (a, b, c) => { if (out[a] && out[b] && out[c]) return; if (sign > 0) idx.push(a, b, c); else idx.push(a, c, b); };
+  for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) { const a = j * nx + i, b = a + 1, c = a + nx + 1, d = a + nx; tri(a, b, c); tri(a, c, d); }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setIndex(idx);
+  const uv = new Float32Array(nx * ny * 2); for (let k = 0; k < nx * ny; k++) { uv[k * 2] = (pos[k * 3] - x0) / (x1 - x0); uv[k * 2 + 1] = (pos[k * 3 + 1] - y0) / (y1 - y0); } geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  geo.computeVertexNormals(); return { geo, zAt: (x, y) => zAt(x, y) };
+}
 function teeGeo(group, W, D, H) {
   const t = teeLay(), { C, Lg, Sh, sl, ang, cuff, ah, nw, nd, hook } = t, own = meshIn(group);
-  const tc = S.color || '#f3f2ee'; TEE_MAT.color.set(tc); TEE_IN.color.set(tc).multiplyScalar(0.55); // white unless a colour is picked
+  const tc = S.color || '#f3f2ee'; TEE_MAT.color.set(tc); TEE_IN.color.set(tc).multiplyScalar(0.55); TEE_SEAM.color.set(tc).multiplyScalar(0.8); // white unless a colour is picked
   const g = new THREE.Group(); g.scale.set(W / t.W, H / t.H, 1); group.add(g); const G = meshIn(g); // stretched with the box if its size is typed in
   const { rw, drop } = t, ex = (shape, th, bv) => new THREE.ExtrudeGeometry(shape, { depth: th, bevelEnabled: true, bevelThickness: bv, bevelSize: bv * 0.8, bevelSegments: 6, curveSegments: 12 }); // a soft, rounded edge all round: cloth, not board
   const soft = (pts) => { // a closed outline with each corner rounded by its own radius ([x, y, r])
@@ -2855,22 +2878,31 @@ function teeGeo(group, W, D, H) {
   const d = new THREE.Vector2(Math.cos(ang), -Math.sin(ang)), te = sp.clone().addScaledVector(d, sl), be = te.clone().add(new THREE.Vector2(-Math.sin(ang), -Math.cos(ang)).multiplyScalar(cuff));
   const half = long ? [[C / 2, 0, 0.025], [A.x, A.y, 0.03], [sp.x, sp.y, 0.06], [hx, Lg, 0.012]] : [[C / 2, 0, 0.025], [A.x, A.y, 0.035], [be.x, be.y, 0.02], [te.x, te.y, 0.02], [sp.x, sp.y, 0.08], [hx, Lg, 0.012]]; // the right half, hem corner to the side of the neck; a short sleeve cut in one with the body
   const outline = [[0, 0, 0], ...half, [0, Lg - 0.012, 0], ...half.slice().reverse().map(([x, y, r]) => [-x, y, r])];
-  part('몸판', 'Body');
-  G(ex(soft(outline), 0.006, 0.016).translate(0, 0, -0.022), TEE_MAT);
-  if (long) { part('소매', 'Sleeves'); for (const sx of [-1, 1]) G(ex(soft([sp, te, be, A].map((v, i) => [sx * v.x, v.y, [0.04, 0.015, 0.015, 0.03][i]])), 0.004, 0.012).translate(0, 0, -0.02), TEE_MAT); } // a long sleeve hanging down, a little behind the body
-  part('목둘레', 'Neckline');
+  const z0 = -0.012, body = soft(outline).getSpacedPoints(320).slice(0, -1); // the seam between front and back sits in this plane; each panel bulges away from it
   const arc = (hw, dp, u) => new THREE.Vector2(hw * Math.cos(u * Math.PI / 2), Lg - dp * Math.sin(u * Math.PI / 2)); // a front neckline: from the side of the neck (u 0) to its middle (u 1)
-  const N = 20, inner = [], outer = []; for (let i = 0; i <= N; i++) { inner.push(arc(nw / 2, nd, i / N)); outer.push(arc(hx, nd + rw, i / N)); }
-  const ins = new THREE.Shape(); ins.moveTo(inner[0].x, inner[0].y); for (const v of inner.slice(1)) ins.lineTo(v.x, v.y); for (const v of inner.slice(0, -1).reverse()) ins.lineTo(-v.x, v.y); ins.quadraticCurveTo(0, Lg - 0.006, inner[0].x, inner[0].y);
-  G(new THREE.ShapeGeometry(ins, 24).translate(0, 0, 0.0004), TEE_IN); // the inside of the back, seen through the neck
-  const band = new THREE.Shape(); band.moveTo(outer[0].x, outer[0].y); for (const v of outer.slice(1)) band.lineTo(v.x, v.y); for (const v of outer.slice(0, -1).reverse()) band.lineTo(-v.x, v.y);
-  for (const v of inner) band.lineTo(-v.x, v.y); for (const v of inner.slice(0, -1).reverse()) band.lineTo(v.x, v.y); band.closePath();
-  G(ex(band, 0.001, 0.0035).translate(0, 0, -0.0015), TEE_MAT); // the rib round the neck, a band standing a little proud
+  const N = 24, inner = [], outer = []; for (let i = 0; i <= N; i++) { inner.push(arc(nw / 2, nd, i / N)); outer.push(arc(hx, nd + rw, i / N)); }
+  const neck = [...inner, ...inner.slice(0, -1).reverse().map((v) => new THREE.Vector2(-v.x, v.y))], hole = [...neck, new THREE.Vector2(-inner[0].x, Lg + 0.06), new THREE.Vector2(inner[0].x, Lg + 0.06)];
+  part('앞판', 'Front');
+  const F = clothPanel(body, { z0, sign: 1, hole: { poly: hole, snap: neck } }); G(F.geo, TEE_MAT);
+  part('뒤판', 'Back'); G(clothPanel(body, { z0, sign: -1, T: 0.006 }).geo, TEE_MAT);
+  if (long) { part('소매', 'Sleeves'); for (const sx of [-1, 1]) { const sp2 = soft([sp, te, be, A].map((v, i) => [sx * v.x, v.y, [0.04, 0.02, 0.02, 0.03][i]])).getSpacedPoints(160).slice(0, -1); for (const sg of [1, -1]) G(clothPanel(sp2, { z0: z0 - 0.003, sign: sg, T: sg > 0 ? 0.009 : 0.006, R: 0.035 }).geo, TEE_MAT); } } // a long sleeve, hanging a little behind the body
+  part('목둘레', 'Neckline');
+  const onF = (geo, dz) => { const ps = geo.attributes.position; for (let i = 0; i < ps.count; i++) ps.setZ(i, F.zAt(ps.getX(i), ps.getY(i)) + dz); ps.needsUpdate = true; geo.computeVertexNormals(); return geo; }; // laid on the front's surface
+  const ins = new THREE.Shape(neck.concat([new THREE.Vector2(-hx * 0.98, Lg - 0.004)]).concat([new THREE.Vector2(0, Lg - 0.012), new THREE.Vector2(hx * 0.98, Lg - 0.004)]));
+  G(onF(new THREE.ShapeGeometry(ins, 24), -0.008), TEE_IN); // the inside of the back, seen through the neck
+  const band = new THREE.Shape([...outer, ...outer.slice(0, -1).reverse().map((v) => new THREE.Vector2(-v.x, v.y)), ...neck.slice().reverse()]);
+  G(onF(new THREE.ShapeGeometry(band, 24), 0.0012), TEE_MAT); // the rib round the neck
+  const lip = new THREE.CatmullRomCurve3(neck.map((v) => new THREE.Vector3(v.x, v.y, F.zAt(v.x, v.y) - 0.0005)));
+  G(new THREE.TubeGeometry(lip, 96, 0.0032, 8, false), TEE_MAT); // its rolled edge
+  const stitch = (pts, r = 0.0007) => G(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((v) => new THREE.Vector3(v.x, v.y, F.zAt(v.x, v.y) + 0.0002))), Math.max(8, pts.length * 3), r, 5, false), TEE_SEAM); // a line of stitching on the front
+  stitch([...outer, ...outer.slice(0, -1).reverse().map((v) => new THREE.Vector2(-v.x, v.y))], 0.0011); // where the rib is sewn on
+  { const hy = 0.022, hw = C / 2 - 0.02, n = 24; stitch(Array.from({ length: n + 1 }, (_, i) => new THREE.Vector2(-hw + (2 * hw * i) / n, hy))); } // the hem
+  if (!long) for (const sx of [-1, 1]) { const dn = new THREE.Vector2(-Math.cos(ang), Math.sin(ang)).multiplyScalar(0.022), a0 = te.clone().add(dn).add(be.clone().sub(te).multiplyScalar(0.12)), a1 = be.clone().add(dn).add(te.clone().sub(be).multiplyScalar(0.12)); stitch(Array.from({ length: 9 }, (_, i) => new THREE.Vector2(sx * (a0.x + (a1.x - a0.x) * i / 8), a0.y + (a1.y - a0.y) * i / 8))); } // the sleeve hems
   const nd2 = nd + rw;
-  const u = USER_IMG.tee, pw = Math.min((+dv('prW') || 260) / 1000, C * 0.98), ph = u ? pw * u.h / u.w : pw, py = Lg - nd2 - 0.004 - (+dv('prY') || 0) / 1000 - ph / 2, im = u && userImgMat('tee', pw, ph);
-  if (im) { part('프린트', 'Print'); G(new THREE.PlaneGeometry(pw, ph).translate(0, Math.max(ph / 2 + 0.01, py), 0.0012), im); } // your print, its whole picture at the width and drop you set from the neck
+  const u = USER_IMG.tee, pw = Math.min((+dv('prW') || 260) / 1000, C * 0.98), ph = u ? pw * u.h / u.w : pw, py = Math.max(ph / 2 + 0.01, Lg - nd2 - 0.004 - (+dv('prY') || 0) / 1000 - ph / 2), im = u && userImgMat('tee', pw, ph);
+  if (im) { part('프린트', 'Print'); G(onF(new THREE.PlaneGeometry(pw, ph, 32, 32).translate(0, py, 0), 0.0008), im); } // your print, on the cloth as it bulges
   part('옷걸이', 'Hanger');
-  const hz = -0.012, hk = new THREE.CatmullRomCurve3([[0, Lg - 0.03, hz], [0, Lg + 0.045, hz], [0, Lg + 0.08, hz - 0.008], [0, Lg + 0.094, hz - 0.026], [0, Lg + 0.082, hz - 0.044], [0, Lg + 0.062, hz - 0.046]].map((p) => new THREE.Vector3(...p)));
+  const hz = -0.012 + 0.0, hk = new THREE.CatmullRomCurve3([[0, Lg - 0.03, hz], [0, Lg + 0.045, hz], [0, Lg + 0.08, hz - 0.008], [0, Lg + 0.094, hz - 0.026], [0, Lg + 0.082, hz - 0.044], [0, Lg + 0.062, hz - 0.046]].map((p) => new THREE.Vector3(...p)));
   G(new THREE.TubeGeometry(hk, 48, 0.0022, 8, false), steel);
   G(new THREE.CylinderGeometry(0.006, 0.006, D - 0.03, 16).rotateX(Math.PI / 2).translate(0, Lg + 0.074, -D + (D - 0.03) / 2), mats.stemBlack); // the hook in the wall
   part();
