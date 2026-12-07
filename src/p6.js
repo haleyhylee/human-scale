@@ -31,12 +31,13 @@ function buildChips() {
     g.className = 'pgroup'; g.dataset.pg = gi; t.type = 'button'; t.className = 'gname'; t.textContent = L(ko, en); row.className = 'chips';
     const open = !collapsedGroups.has(gi); g.classList.toggle('collapsed', !open); t.setAttribute('aria-expanded', String(open)); // every group starts open
     t.addEventListener('click', () => { const shut = !g.classList.contains('collapsed'); g.classList.toggle('collapsed', shut); t.setAttribute('aria-expanded', String(!shut)); if (shut) collapsedGroups.add(gi); else collapsedGroups.delete(gi); syncGrpToggle(); });
-    row.append(...keys.map((k) => {
+    row.append(...keys.flatMap((k) => {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'chip';
       if (k.startsWith('fam:')) { const f = k.slice(4), F = FAMILIES[f]; b.dataset.family = f; b.textContent = L(F.ko, F.en); b.addEventListener('click', () => { applyPreset(F.last || F.sizes[0][0]); goDims(); }); }
       else { b.dataset.preset = k; b.textContent = presetName(k); b.addEventListener('click', () => { applyPreset(k); goDims(); }); } // picked: straight on to its dimensions (a family too: its sizes are at the top there)
-      return b;
+      if (!GROUP_BREAK.has(k)) return [b];
+      const r = document.createElement('i'); r.className = 'chipsep'; r.setAttribute('aria-hidden', 'true'); return [b, r];
     }));
     g.append(t, row);
     return g;
@@ -76,7 +77,7 @@ function presetSearch() {
     }
     g.classList.toggle('nohit', !!q && !n); if (q && n) g.classList.remove('collapsed'); else if (!q) g.classList.toggle('collapsed', collapsedGroups.has(+g.dataset.pg)); hits += n;
   }
-  $('presetNone').hidden = !q || hits > 0; syncGrpToggle();
+  $('presetChips').classList.toggle('searching', !!q); $('presetNone').hidden = !q || hits > 0; syncGrpToggle();
 }
 /* the preview over the list: a product pointed at (not yet picked) shown in the box under the search; off the list, the one in use */
 const THUMB = (k) => { const T = typeof THUMBS !== 'undefined' ? THUMBS : {}, f = familyOf(k); return T[k] || (f && T[FAMILIES[f].sizes[0][0]]) || ''; }; // another size of a family: its first size's picture

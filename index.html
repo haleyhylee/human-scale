@@ -420,6 +420,7 @@ input:disabled { opacity: 0.55; }
 .dimrow input[type="number"] { height: 34px; padding: 0 8px; }
 .presets { display: flex; flex-direction: column; gap: 14px; }
 .pgroup { display: flex; flex-direction: column; gap: 7px; }
+.chips .chipsep { flex: 0 0 100%; height: 0; margin: 4px 0; border-top: 1px dashed var(--line); } .searching .chips .chipsep { display: none; } /* within a category: screens above, the rest below */
 .gall { margin-left: auto; display: inline-flex; gap: 10px; }
 .setfor .stepper { display: inline-flex; gap: 4px; margin-left: auto; flex: 0 0 auto; }
 .setfor .stepper .reset { min-width: 28px; font-size: 15px; line-height: 1; }
@@ -2084,6 +2085,8 @@ const SURF_LIM = { air: [0, 2000], wall: [300, 2200], plinth: [50, 1500], table:
 const FURN_H = { desk: [400, 2000], standing: [400, 2000], dining: [650, 800], bar: [850, 1150], coffee: [250, 550] }; // a desk or table's own height: sitting desks 600-900, standing ones up to 1250
 const roundBase = (sh = S.shape) => sh === 'cup' || sh === 'cone' || (sh === S.shape && (S.look === 'tumbler' || S.look === 'pot' || roundSeat())); // W = D (a cylinder can be deeper: its middle stretches)
 /* other words people type for a product, searched like its name */
+/* a rule inside a category after this item: electronics with a screen (a picture can go on it) above, the rest below */
+const GROUP_BREAK = new Set(['fam:tv']);
 const ALIAS = { cube: ['네모', '사각', '박스', 'box', 'square'], cyl: ['실린더', '원기둥', 'cylinder'], cone: ['콘'], disc: ['디스크', 'disk'], sphere: ['원', '공', 'ball'], airbuds: ['버드', '버즈', 'buds', '이어폰'], airmax: ['헤드셋'], trap: ['트라페조이드'], plinthp: ['좌대', '받침대'] };
 const PRESET_GROUPS = [
   [['오브젝트', 'Objects'], ['cube', 'cyl', 'sphere', 'snowman', 'cone', 'trap', 'plate', 'disc', 'plinthp']], // the plain forms
@@ -2335,6 +2338,8 @@ function bodySideAt(A, P, s, y, pr, z) {
 function seatedRest(A, P, s) {
   const bb = A.chair === 'product' && typeof holder !== 'undefined' && holder.userData.bikeBars; // on a bicycle: the hands on the grips, palms down, fingers over the bar
   if (bb) { const g = human.worldToLocal(holder.localToWorld(new V3(s * bb.x, bb.y, bb.z))); return { W: g.add(new V3(0, bb.r + A.hd.palmT / 2 + 0.002, -0.45 * A.hd.palmLen)), F: handFrame(new V3(0, -1, -0.25), new V3(-s * 0.15, -0.35, 1)) }; }
+  const la = A.chair === 'product' && typeof holder !== 'undefined' && holder.userData.loungeArms; // a lounge chair: the hands on its armrests' front, if the arms reach
+  if (la) for (let z = la.z; z >= la.z - 0.26; z -= 0.02) { const W = human.worldToLocal(holder.localToWorld(new V3(s * la.ax, la.y, z))).add(new V3(0, A.hd.palmT / 2 + 0.004, 0)); if (W.distanceTo(s < 0 ? P.shR : P.shL) < (A.upperArm + A.forearm) * 0.9) return { W, F: handFrame(new V3(0, -1, 0), new V3(-s * 0.1, 0, 1)) }; } // as far forward on the pad as the arm reaches, the elbow a little bent
   const l = P.legs[s < 0 ? 0 : 1], d = l.knee.clone().sub(l.hip).normalize(), up = new V3(0, 1, 0).addScaledVector(d, -d.y).normalize(), pr = limbProfiles(A, PERSONAS[S.persona]).leg[0];
   const at = (t) => l.hip.clone().lerp(l.knee, t).addScaledVector(up, profAt(pr, t) + A.hd.palmT / 2 + 0.004);
   const clear = (W) => { for (let y = W.y - 0.02; y <= W.y + 0.041; y += 0.015) for (const u of [-0.04, 0, 0.04]) if (W.z - 0.02 < torsoFrontAt(A, P, y, W.x + u)) return false; return true; };
@@ -3512,7 +3517,7 @@ const DETAIL = {
   carseat: [{ k: 'wheels', ko: '바퀴', en: 'Wheels', opts: [['off', '없음 (차 좌석)', 'None (in a car)'], ['on', '있음 (전동카트)', 'On (mobility scooter)']], def: 'off', apply: true },
     { ...DR('recline', '등받이 기울기 (°)', 'Backrest recline (°)', 5, 45, 22, 1), apply: true }, { ...DR('headH', '헤드레스트 높이', 'Headrest height', 0, 140, 90, 5), apply: true }, { ...DR('headA', '헤드레스트 각도 (°)', 'Headrest angle (°)', -10, 30, 8, 1), apply: true }],
   lounge: [{ ...DR('recline', '등받이 기울기 (°)', 'Backrest recline (°)', 12, 50, 38, 1), apply: true }, { ...DR('tilt', '좌면 기울기 (°)', 'Seat tilt (°)', 0, 20, 14, 1), apply: true }, { ...DR('headA', '헤드레스트 각도 (°)', 'Headrest angle (°)', -10, 35, 12, 1), apply: true },
-    { ...DR('armH', '팔걸이 높이', 'Armrest height', 440, 620, 520, 5), apply: true }, { k: 'ottoman', ko: '오토만', en: 'Ottoman', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on', apply: true }, { ...DR('otGap', '오토만 거리', 'Ottoman distance', 0, 700, 80, 10), apply: true, show: () => dv('ottoman') !== 'off' },
+    { k: 'arms', ko: '팔걸이', en: 'Armrests', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on', apply: true }, { ...DR('armH', '팔걸이 높이', 'Armrest height', 440, 620, 520, 5), apply: true, show: () => dv('arms') !== 'off' }, { k: 'ottoman', ko: '오토만', en: 'Ottoman', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on', apply: true }, { ...DR('otGap', '오토만 거리', 'Ottoman distance', 0, 700, 80, 10), apply: true, show: () => dv('ottoman') !== 'off' },
     { k: 'mat', ko: '재질', en: 'Material', opts: [['leather', '가죽', 'Leather'], ['solid', '솔리드', 'Solid']], def: 'leather' }, { k: 'wood', ko: '합판', en: 'Plywood', opts: [['walnut', '월넛', 'Walnut'], ['cherry', '체리', 'Cherry'], ['ebony', '블랙', 'Black']], def: 'walnut' }],
   bike: [{ ...DR('saddle', '안장 높이', 'Saddle height', 550, 1150, () => S.h, 5), apply: true }], // the seat post slid up or down
   stroller: [{ ...DR('bar', '손잡이 높이', 'Handle height', 850, 1150, 1000, 10), apply: true }], // set to the one pushing it
@@ -6175,7 +6180,7 @@ function loungeFrame(W, D, H) {
   const rec = deg(+dv('recline') || 38), tilt = deg(+dv('tilt') || 0), ha = deg(+dv('headA') || 0), sp = new V3(0, H, -0.04), sd = Math.min(0.56, D - 0.24);
   const bp = sp.clone().add(rotX(new V3(0, -0.05, -sd), -tilt)), head = new V3(0, 0.47, 0), at = (y) => bp.clone().add(rotX(head.clone().add(rotX(new V3(0, y, 0.05), ha)), -rec)), pad = at(0.15), padT = at(0.295), padB = at(0.005);
   const og = (+dv('otGap') || 0) / 1000;
-  return { rec, tilt, ha, sp, sd, bp, head, pad, padT, padB, arm: (+dv('armH') || 520) / 1000, ott: dv('ottoman') !== 'off', oz: og + 0.27, oh: 0.4 };
+  return { rec, tilt, ha, sp, sd, bp, head, pad, padT, padB, arms: dv('arms') !== 'off', arm: (+dv('armH') || 520) / 1000, ott: dv('ottoman') !== 'off', oz: og + 0.27, oh: 0.4 };
 }
 /* a car seat: a bucket with side bolsters, the backrest reclined, a headrest on two posts that slides up and tilts; on rails as in a car,
    or up on a mobility scooter's deck with four wheels and a tiller */
@@ -6219,7 +6224,8 @@ function loungeGeo(group, W, D, H, M) {
   b(sw + 0.04, 0.46, 0.025, 0, 0.23, -0.06, wood, 0.012); b(sw - 0.04, 0.44, 0.1, 0, 0.23, 0, leather, 0.045); b(sw - 0.08, 0.006, 0.01, 0, 0.23, 0.051, new THREE.MeshStandardMaterial({ color: 0x0c0c0c })); // the back shell, its cushion
   const hg = new THREE.Group(); hg.position.copy(f.head); hg.rotation.x = f.ha; bg.add(hg); const h = rbIn(meshIn(hg));
   h(sw - 0.02, 0.3, 0.025, 0, 0.15, -0.06, wood, 0.012); h(sw - 0.08, 0.29, 0.1, 0, 0.15, 0, leather, 0.045); // the headrest shell and cushion
-  for (const sx of [-1, 1]) { // the arms on the seat's sides, leather pads on plywood
+  if (f.arms && group === holder) group.userData.loungeArms = { ax: sw / 2 + 0.035, y: f.arm + 0.015, z: -0.17 }; // where a sitter's hands rest
+  if (f.arms) for (const sx of [-1, 1]) { // the arms on the seat's sides, leather pads on plywood
     const ax = sx * (sw / 2 + 0.035), z0 = -0.12, z1 = -0.12 - 0.42; rb(0.09, 0.022, 0.44, ax, f.arm - 0.035, (z0 + z1) / 2, wood, 0.01); rb(0.08, 0.04, 0.42, ax, f.arm - 0.005, (z0 + z1) / 2, leather, 0.018);
     const m = new THREE.Mesh(tubeGeo, new THREE.MeshStandardMaterial({ color: 0x1a1a1a })); seg(m, new V3(ax, f.arm - 0.045, -0.36), new V3(sx * (sw / 2 - 0.02), f.sp.y - 0.15, -0.38), 0.014); m.castShadow = true; m.userData.own = true; group.add(m);
   }
@@ -8147,15 +8153,16 @@ function furnitureChecks(out, add, push, b0) {
           const tlv = seat >= 0.45 && seat <= 0.56 ? 'good' : 'warn', tv = Math.round(((p.kind === 'elder' ? 0.5 : 0.5) / k) * 1000 / 5) * 5;
           add(L('타고 내리기', 'Getting on and off'), L(`좌면 ${cmi(seat)}cm · 45~56cm면 서서 옆으로 앉고 일어나기 쉬워요`, `seat ${cmi(seat)} cm · 45–56 cm is easy to sit onto and stand from`) + (tlv === 'good' ? '' : seat < 0.45 ? L(' · 낮아서 일어날 때 힘들어요', ' · low, hard to stand up from') : L(' · 높아서 걸터앉기 어려워요', ' · high, hard to sit onto')), tlv === 'warn' && careful ? 'bad' : tlv);
           if (tlv !== 'good') push(`cs-h:${S.persona}:${S.h}`, 'warn', L(`좌면을 ${S.h}→${tv}mm로 하면 타고 내리기 쉬워요.`, `A ${tv} mm seat (now ${S.h}) is easy to get on and off.`), ok, () => setDimEffective('h', tv));
-        } else add(L('좌면 높이', 'Seat height'), L(`${cmi(seat)}cm · 차 좌석 높이 · 오금(${cmi(pop)}cm)보다 ${cmi(Math.max(0, pop - seat))}cm 낮아 다리를 앞으로 뻗고 앉아요${careful ? ' · 내릴 때 손잡이를 짚어야 해요' : ''}`, `${cmi(seat)} cm, a car's · ${cmi(Math.max(0, pop - seat))} cm under the knee crease (${cmi(pop)} cm), legs out ahead${careful ? ' · needs a grab handle to get out' : ''}`), careful ? 'warn' : 'info');
+        } else add(L('좌면 높이', 'Seat height'), (pop - seat >= 0.02 ? L(`${cmi(seat)}cm · 차 좌석 높이 · 오금(${cmi(pop)}cm)보다 ${cmi(pop - seat)}cm 낮아 다리를 앞으로 뻗고 앉아요`, `${cmi(seat)} cm, a car's · ${cmi(pop - seat)} cm under the knee crease (${cmi(pop)} cm), legs out ahead`) : L(`${cmi(seat)}cm · 차 좌석 높이 · 오금(${cmi(pop)}cm)과 비슷해 발이 바닥에 닿아요`, `${cmi(seat)} cm, a car's · about the knee crease (${cmi(pop)} cm), feet on the floor`)) + (careful ? L(' · 내릴 때 손잡이를 짚어야 해요', ' · needs a grab handle to get out') : ''), careful ? 'warn' : 'info');
         add(L('등받이', 'Backrest'), L(`${rec}° 뒤로 · `, `${rec}° back · `) + (rec < 15 ? L('곧게 서 있어 오래 앉으면 허리가 피곤해요', 'upright, tiring on a long ride') : rec > 30 ? L('많이 누워 앞을 보려면 고개를 숙여요', 'laid far back, the head bends forward to see ahead') : L('운전·이동에 알맞은 각도예요(15~28°)', 'a good angle for the road (15–28°)')), rec < 15 || rec > 30 ? 'warn' : 'good');
       } else {
         const tilt = Math.round((f.tilt * 180) / Math.PI), hip = 90 + rec - tilt;
         add(L('앉는 높이', 'Seat height'), L(`앞끝 ${cmi(seat)}cm · 오금 높이 ${cmi(pop)}cm · 뒤로 ${tilt}° 기울어 깊이 기대 앉아요${p.kind === 'elder' ? ' · 노인은 일어날 때 팔걸이를 짚어야 해요' : ''}`, `front ${cmi(seat)} cm · knee crease ${cmi(pop)} cm · tipped back ${tilt}°, a deep lounging seat${p.kind === 'elder' ? ' · older people push up on the arms to stand' : ''}`), p.kind === 'elder' ? 'warn' : 'info');
         add(L('등받이', 'Backrest'), L(`${rec}° 뒤로 · 좌면 ${tilt}° · 엉덩이 각도 ${hip}° · `, `${rec}° back · seat ${tilt}° · hip angle ${hip}° · `) + (hip < 100 ? L('곧게 앉아 쉬는 의자로는 덜 편해요', 'upright, less restful') : hip > 125 ? L('많이 누워 책을 보기 어려워요', 'laid far back, hard to read') : L('쉬기 좋은 각도예요(100~125°)', 'restful (100–125°)')), hip < 100 || hip > 125 ? 'warn' : 'good');
-        const arm = f.arm * k, ad = arm - Lm.elY, alv = Math.abs(ad) <= 0.04 ? 'good' : Math.abs(ad) <= 0.08 ? 'warn' : 'bad';
+        if (!f.arms) add(L('팔걸이', 'Armrests'), L('없어요 · 팔은 허벅지 위에 놓여요 · 일어날 때 짚을 곳이 없어요', 'none · the arms lie on the thighs · nothing to push up on to stand'), p.kind === 'elder' ? 'warn' : 'info');
+        else { const arm = f.arm * k, ad = arm - Lm.elY, alv = Math.abs(ad) <= 0.04 ? 'good' : Math.abs(ad) <= 0.08 ? 'warn' : 'bad';
         add(L('팔걸이 높이', 'Armrest height'), `${cmi(arm)}cm · ` + (alv === 'good' ? L('앉은 팔꿈치 높이와 맞아요', 'level with the seated elbow') : ad > 0 ? L(`앉은 팔꿈치보다 ${cmi(ad)}cm 높아 어깨가 들려요`, `${cmi(ad)} cm above the seated elbow, lifts the shoulders`) : L(`앉은 팔꿈치보다 ${cmi(-ad)}cm 낮아 팔이 안 닿아요`, `${cmi(-ad)} cm below the seated elbow, the arms don't rest on it`)), alv);
-        if (alv !== 'good') { const v = clamp(Math.round((Lm.elY / k) * 200) * 5, 440, 620); push(`la-arm:${S.persona}:${dv('armH')}`, alv, L(`팔걸이를 ${dv('armH')}→${v}mm로 하면 팔꿈치가 편히 놓여요.`, `Armrests at ${v} mm (now ${dv('armH')}) rest the elbows.`), ok, () => { S.det = { ...S.det, armH: v }; }); }
+        if (alv !== 'good') { const v = clamp(Math.round((Lm.elY / k) * 200) * 5, 440, 620); push(`la-arm:${S.persona}:${dv('armH')}`, alv, L(`팔걸이를 ${dv('armH')}→${v}mm로 하면 팔꿈치가 편히 놓여요.`, `Armrests at ${v} mm (now ${dv('armH')}) rest the elbows.`), ok, () => { S.det = { ...S.det, armH: v }; }); } }
         if (f.ott) {
           const R = A.otReach || { horiz: 1, near: 0, far: 2 }, gap = +dv('otGap'), far = R.near - 0.04 > R.horiz, close = R.horiz > R.far, r = far ? 1 : close ? 0 : 0.9;
           const olv = far || close ? 'warn' : 'good', want = clamp(Math.round((gap + (((far ? R.horiz - R.near : R.horiz - 0.1 - R.far) / k) * 1000)) / 10) * 10, 0, 700);
@@ -9368,12 +9375,13 @@ function buildChips() {
     g.className = 'pgroup'; g.dataset.pg = gi; t.type = 'button'; t.className = 'gname'; t.textContent = L(ko, en); row.className = 'chips';
     const open = !collapsedGroups.has(gi); g.classList.toggle('collapsed', !open); t.setAttribute('aria-expanded', String(open)); // every group starts open
     t.addEventListener('click', () => { const shut = !g.classList.contains('collapsed'); g.classList.toggle('collapsed', shut); t.setAttribute('aria-expanded', String(!shut)); if (shut) collapsedGroups.add(gi); else collapsedGroups.delete(gi); syncGrpToggle(); });
-    row.append(...keys.map((k) => {
+    row.append(...keys.flatMap((k) => {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'chip';
       if (k.startsWith('fam:')) { const f = k.slice(4), F = FAMILIES[f]; b.dataset.family = f; b.textContent = L(F.ko, F.en); b.addEventListener('click', () => { applyPreset(F.last || F.sizes[0][0]); goDims(); }); }
       else { b.dataset.preset = k; b.textContent = presetName(k); b.addEventListener('click', () => { applyPreset(k); goDims(); }); } // picked: straight on to its dimensions (a family too: its sizes are at the top there)
-      return b;
+      if (!GROUP_BREAK.has(k)) return [b];
+      const r = document.createElement('i'); r.className = 'chipsep'; r.setAttribute('aria-hidden', 'true'); return [b, r];
     }));
     g.append(t, row);
     return g;
@@ -9413,7 +9421,7 @@ function presetSearch() {
     }
     g.classList.toggle('nohit', !!q && !n); if (q && n) g.classList.remove('collapsed'); else if (!q) g.classList.toggle('collapsed', collapsedGroups.has(+g.dataset.pg)); hits += n;
   }
-  $('presetNone').hidden = !q || hits > 0; syncGrpToggle();
+  $('presetChips').classList.toggle('searching', !!q); $('presetNone').hidden = !q || hits > 0; syncGrpToggle();
 }
 /* the preview over the list: a product pointed at (not yet picked) shown in the box under the search; off the list, the one in use */
 const THUMB = (k) => { const T = typeof THUMBS !== 'undefined' ? THUMBS : {}, f = familyOf(k); return T[k] || (f && T[FAMILIES[f].sizes[0][0]]) || ''; }; // another size of a family: its first size's picture

@@ -285,7 +285,7 @@ const DETAIL = {
   carseat: [{ k: 'wheels', ko: '바퀴', en: 'Wheels', opts: [['off', '없음 (차 좌석)', 'None (in a car)'], ['on', '있음 (전동카트)', 'On (mobility scooter)']], def: 'off', apply: true },
     { ...DR('recline', '등받이 기울기 (°)', 'Backrest recline (°)', 5, 45, 22, 1), apply: true }, { ...DR('headH', '헤드레스트 높이', 'Headrest height', 0, 140, 90, 5), apply: true }, { ...DR('headA', '헤드레스트 각도 (°)', 'Headrest angle (°)', -10, 30, 8, 1), apply: true }],
   lounge: [{ ...DR('recline', '등받이 기울기 (°)', 'Backrest recline (°)', 12, 50, 38, 1), apply: true }, { ...DR('tilt', '좌면 기울기 (°)', 'Seat tilt (°)', 0, 20, 14, 1), apply: true }, { ...DR('headA', '헤드레스트 각도 (°)', 'Headrest angle (°)', -10, 35, 12, 1), apply: true },
-    { ...DR('armH', '팔걸이 높이', 'Armrest height', 440, 620, 520, 5), apply: true }, { k: 'ottoman', ko: '오토만', en: 'Ottoman', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on', apply: true }, { ...DR('otGap', '오토만 거리', 'Ottoman distance', 0, 700, 80, 10), apply: true, show: () => dv('ottoman') !== 'off' },
+    { k: 'arms', ko: '팔걸이', en: 'Armrests', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on', apply: true }, { ...DR('armH', '팔걸이 높이', 'Armrest height', 440, 620, 520, 5), apply: true, show: () => dv('arms') !== 'off' }, { k: 'ottoman', ko: '오토만', en: 'Ottoman', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on', apply: true }, { ...DR('otGap', '오토만 거리', 'Ottoman distance', 0, 700, 80, 10), apply: true, show: () => dv('ottoman') !== 'off' },
     { k: 'mat', ko: '재질', en: 'Material', opts: [['leather', '가죽', 'Leather'], ['solid', '솔리드', 'Solid']], def: 'leather' }, { k: 'wood', ko: '합판', en: 'Plywood', opts: [['walnut', '월넛', 'Walnut'], ['cherry', '체리', 'Cherry'], ['ebony', '블랙', 'Black']], def: 'walnut' }],
   bike: [{ ...DR('saddle', '안장 높이', 'Saddle height', 550, 1150, () => S.h, 5), apply: true }], // the seat post slid up or down
   stroller: [{ ...DR('bar', '손잡이 높이', 'Handle height', 850, 1150, 1000, 10), apply: true }], // set to the one pushing it
@@ -2948,7 +2948,7 @@ function loungeFrame(W, D, H) {
   const rec = deg(+dv('recline') || 38), tilt = deg(+dv('tilt') || 0), ha = deg(+dv('headA') || 0), sp = new V3(0, H, -0.04), sd = Math.min(0.56, D - 0.24);
   const bp = sp.clone().add(rotX(new V3(0, -0.05, -sd), -tilt)), head = new V3(0, 0.47, 0), at = (y) => bp.clone().add(rotX(head.clone().add(rotX(new V3(0, y, 0.05), ha)), -rec)), pad = at(0.15), padT = at(0.295), padB = at(0.005);
   const og = (+dv('otGap') || 0) / 1000;
-  return { rec, tilt, ha, sp, sd, bp, head, pad, padT, padB, arm: (+dv('armH') || 520) / 1000, ott: dv('ottoman') !== 'off', oz: og + 0.27, oh: 0.4 };
+  return { rec, tilt, ha, sp, sd, bp, head, pad, padT, padB, arms: dv('arms') !== 'off', arm: (+dv('armH') || 520) / 1000, ott: dv('ottoman') !== 'off', oz: og + 0.27, oh: 0.4 };
 }
 /* a car seat: a bucket with side bolsters, the backrest reclined, a headrest on two posts that slides up and tilts; on rails as in a car,
    or up on a mobility scooter's deck with four wheels and a tiller */
@@ -2992,7 +2992,8 @@ function loungeGeo(group, W, D, H, M) {
   b(sw + 0.04, 0.46, 0.025, 0, 0.23, -0.06, wood, 0.012); b(sw - 0.04, 0.44, 0.1, 0, 0.23, 0, leather, 0.045); b(sw - 0.08, 0.006, 0.01, 0, 0.23, 0.051, new THREE.MeshStandardMaterial({ color: 0x0c0c0c })); // the back shell, its cushion
   const hg = new THREE.Group(); hg.position.copy(f.head); hg.rotation.x = f.ha; bg.add(hg); const h = rbIn(meshIn(hg));
   h(sw - 0.02, 0.3, 0.025, 0, 0.15, -0.06, wood, 0.012); h(sw - 0.08, 0.29, 0.1, 0, 0.15, 0, leather, 0.045); // the headrest shell and cushion
-  for (const sx of [-1, 1]) { // the arms on the seat's sides, leather pads on plywood
+  if (f.arms && group === holder) group.userData.loungeArms = { ax: sw / 2 + 0.035, y: f.arm + 0.015, z: -0.17 }; // where a sitter's hands rest
+  if (f.arms) for (const sx of [-1, 1]) { // the arms on the seat's sides, leather pads on plywood
     const ax = sx * (sw / 2 + 0.035), z0 = -0.12, z1 = -0.12 - 0.42; rb(0.09, 0.022, 0.44, ax, f.arm - 0.035, (z0 + z1) / 2, wood, 0.01); rb(0.08, 0.04, 0.42, ax, f.arm - 0.005, (z0 + z1) / 2, leather, 0.018);
     const m = new THREE.Mesh(tubeGeo, new THREE.MeshStandardMaterial({ color: 0x1a1a1a })); seg(m, new V3(ax, f.arm - 0.045, -0.36), new V3(sx * (sw / 2 - 0.02), f.sp.y - 0.15, -0.38), 0.014); m.castShadow = true; m.userData.own = true; group.add(m);
   }

@@ -239,6 +239,8 @@ const SURF_LIM = { air: [0, 2000], wall: [300, 2200], plinth: [50, 1500], table:
 const FURN_H = { desk: [400, 2000], standing: [400, 2000], dining: [650, 800], bar: [850, 1150], coffee: [250, 550] }; // a desk or table's own height: sitting desks 600-900, standing ones up to 1250
 const roundBase = (sh = S.shape) => sh === 'cup' || sh === 'cone' || (sh === S.shape && (S.look === 'tumbler' || S.look === 'pot' || roundSeat())); // W = D (a cylinder can be deeper: its middle stretches)
 /* other words people type for a product, searched like its name */
+/* a rule inside a category after this item: electronics with a screen (a picture can go on it) above, the rest below */
+const GROUP_BREAK = new Set(['fam:tv']);
 const ALIAS = { cube: ['네모', '사각', '박스', 'box', 'square'], cyl: ['실린더', '원기둥', 'cylinder'], cone: ['콘'], disc: ['디스크', 'disk'], sphere: ['원', '공', 'ball'], airbuds: ['버드', '버즈', 'buds', '이어폰'], airmax: ['헤드셋'], trap: ['트라페조이드'], plinthp: ['좌대', '받침대'] };
 const PRESET_GROUPS = [
   [['오브젝트', 'Objects'], ['cube', 'cyl', 'sphere', 'snowman', 'cone', 'trap', 'plate', 'disc', 'plinthp']], // the plain forms
@@ -490,6 +492,8 @@ function bodySideAt(A, P, s, y, pr, z) {
 function seatedRest(A, P, s) {
   const bb = A.chair === 'product' && typeof holder !== 'undefined' && holder.userData.bikeBars; // on a bicycle: the hands on the grips, palms down, fingers over the bar
   if (bb) { const g = human.worldToLocal(holder.localToWorld(new V3(s * bb.x, bb.y, bb.z))); return { W: g.add(new V3(0, bb.r + A.hd.palmT / 2 + 0.002, -0.45 * A.hd.palmLen)), F: handFrame(new V3(0, -1, -0.25), new V3(-s * 0.15, -0.35, 1)) }; }
+  const la = A.chair === 'product' && typeof holder !== 'undefined' && holder.userData.loungeArms; // a lounge chair: the hands on its armrests' front, if the arms reach
+  if (la) for (let z = la.z; z >= la.z - 0.26; z -= 0.02) { const W = human.worldToLocal(holder.localToWorld(new V3(s * la.ax, la.y, z))).add(new V3(0, A.hd.palmT / 2 + 0.004, 0)); if (W.distanceTo(s < 0 ? P.shR : P.shL) < (A.upperArm + A.forearm) * 0.9) return { W, F: handFrame(new V3(0, -1, 0), new V3(-s * 0.1, 0, 1)) }; } // as far forward on the pad as the arm reaches, the elbow a little bent
   const l = P.legs[s < 0 ? 0 : 1], d = l.knee.clone().sub(l.hip).normalize(), up = new V3(0, 1, 0).addScaledVector(d, -d.y).normalize(), pr = limbProfiles(A, PERSONAS[S.persona]).leg[0];
   const at = (t) => l.hip.clone().lerp(l.knee, t).addScaledVector(up, profAt(pr, t) + A.hd.palmT / 2 + 0.004);
   const clear = (W) => { for (let y = W.y - 0.02; y <= W.y + 0.041; y += 0.015) for (const u of [-0.04, 0, 0.04]) if (W.z - 0.02 < torsoFrontAt(A, P, y, W.x + u)) return false; return true; };
