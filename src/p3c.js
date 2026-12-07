@@ -73,7 +73,7 @@ function kind() {
   if (S.screen || S.look === 'paper' || S.shape === 'ring') return 'flat';
   if (S.look === 'backpack') return 'pack';
   if (S.look === 'luggage' || S.look === 'trolley' || S.look === 'stroller') return 'luggage';
-  if (S.look === 'tablelamp' || S.look === 'mushroom') return 'lamp';
+  if (S.look === 'tablelamp' || S.look === 'mushroom' || S.look === 'tasklamp') return 'lamp';
   if (S.shape === 'laptop' || S.look === 'keyboard') return 'laptop'; // a laptop or a keyboard: typed on, on a table or the desk
   if (S.shape === 'cup' || S.look === 'tumbler' || S.look === 'case' || S.look === 'pouch') return 'small';
   if (S.look === 'purifier' || S.look === 'coffee') return 'dispenser';
@@ -297,6 +297,10 @@ const DETAIL = {
   lounge: [{ ...DR('recline', '등받이 기울기 (°)', 'Backrest recline (°)', 12, 50, 38, 1), apply: true }, { ...DR('tilt', '좌면 기울기 (°)', 'Seat tilt (°)', 0, 20, 14, 1), apply: true }, { ...DR('headA', '헤드레스트 각도 (°)', 'Headrest angle (°)', -10, 35, 12, 1), apply: true },
     { k: 'arms', ko: '팔걸이', en: 'Armrests', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on', apply: true }, { ...DR('armH', '팔걸이 높이', 'Armrest height', 440, 620, 520, 5), apply: true, show: () => dv('arms') !== 'off' }, { k: 'ottoman', ko: '오토만', en: 'Ottoman', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on', apply: true }, { ...DR('otGap', '오토만 거리', 'Ottoman distance', 0, 700, 80, 10), apply: true, show: () => dv('ottoman') !== 'off' },
     { k: 'mat', ko: '재질', en: 'Material', opts: [['leather', '가죽', 'Leather'], ['solid', '솔리드', 'Solid']], def: 'leather' }, { ...DR('crad', '쿠션 R', 'Cushion radius', 2, 50, 45, 1), apply: true }, { k: 'wood', ko: '셸 재질', en: 'Shell material', opts: [['walnut', '월넛', 'Walnut'], ['cherry', '체리', 'Cherry'], ['oak', '오크', 'Oak'], ['ebony', '블랙', 'Black'], ['white', '화이트', 'White'], ['solid', '제품색', 'Product colour']], def: 'walnut' }, FRAME_ROW('alu')],
+  tasklamp: [{ k: 'shade', ko: '갓', en: 'Shade', opts: [['on', '있음', 'On'], ['off', '없음 (LED 헤드)', 'Off (LED head)']], def: 'on', apply: true },
+    { ...DR('lowA', '아래 팔 기울기 (°)', 'Lower arm tilt (°)', -30, 45, 6, 1), apply: true }, { ...DR('upA', '위 팔 각도 (°)', 'Upper arm angle (°)', -40, 75, 14, 1), apply: true }, { ...DR('headA', '헤드 각도 (°)', 'Head angle (°)', 0, 120, 62, 1), apply: true },
+    { ...DR('lowL', '아래 팔 길이', 'Lower arm length', 250, 700, 480, 5), apply: true }, { ...DR('upL', '위 팔 길이', 'Upper arm length', 300, 900, 600, 5), apply: true },
+    { ...SHADE_ROW('solid'), show: () => dv('shade') !== 'off' }, FRAME_ROW('alu'), ANOD_ROW],
   bike: [{ ...DR('saddle', '안장 높이', 'Saddle height', 550, 1150, () => S.h, 5), apply: true }], // the seat post slid up or down
   stroller: [{ ...DR('bar', '손잡이 높이', 'Handle height', 850, 1150, 1000, 10), apply: true }], // set to the one pushing it
   aboard: [FRAME_ROW('solid')], banner: [FRAME_ROW('solid')],
@@ -398,6 +402,7 @@ function detApply0() {
   else if (S.look === 'shelf') { const wl = dv('mount') === 'wall'; S.w = +dv('bays') * +dv('bayW') + +dv('postT'); S.h = (wl ? 0 : +dv('foot')) + +dv('tiers') * +dv('tierH') + (wl ? 120 : 0); if (wl && S.place !== 'wall') S.place = 'wall'; else if (!wl && S.place === 'wall') S.place = 'floor'; } // bays across, tiers up; on the wall: rails a little past the top shelf, hung at the height set
   else if (S.look === 'paper' && S.source === 'box') { // any paper or card: portrait or landscape (W and H swapped)
     const lo = Math.min(S.w, S.h), hi = Math.max(S.w, S.h); if (dv('orient') === 'h') { S.w = hi; S.h = lo; } else { S.w = lo; S.h = hi; } } // turned on its side, or upright
+  else if (S.look === 'tasklamp') { const a = taskLamp(); S.w = Math.round(a.W * 1000); S.d = Math.round(a.D * 1000); S.h = Math.round(a.H * 1000); }
   else if (S.look === 'armlamp') { const a = armLamp(); S.w = Math.round(a.W * 1000); S.d = Math.round(a.D * 1000); S.h = Math.round(a.H * 1000); }
   else if (S.look === 'teddy') { if (S.det && S.det.tsize != null && S.det._ts !== S.det.tsize) { S.det = { ...S.det, _ts: S.det.tsize }; delete S.det.tH; } const t = S.det && S.det.tH != null ? +S.det.tH : +dv('tsize'); S.h = t; S.w = Math.round(0.62 * t); S.d = Math.round(0.55 * t); S.place = t <= 200 ? 'hand' : 'plinth'; } // a keyring size goes in the hand, a big one on the plinth
   else if (S.look === 'cream') { const [w, h] = { 15: [45, 35], 30: [55, 42], 50: [62, 48], 100: [75, 58] }[dv('ml')]; const k = dv('form') === 'cube' ? 0.92 : 1; S.w = S.d = Math.round(w * k); S.h = h; }
@@ -417,7 +422,7 @@ function detKind() {
   if (S.look === 'mushroom' && S.source === 'box') return mushForm() === 'sphere' ? 'mushroomS' : 'mushroom';
   if (S.look === 'kettle' && S.source === 'box') return 'kettle';
   if (S.look === 'teddy') return 'teddy';
-  if ((S.look === 'pendant' || S.look === 'armlamp') && S.source === 'box') return S.look;
+  if ((S.look === 'pendant' || S.look === 'armlamp' || S.look === 'tasklamp') && S.source === 'box') return S.look;
   if (S.look === 'shelf' && S.source === 'box') return 'shelf';
   if (S.look === 'door' && S.source === 'box') return 'door';
   if (S.look === 'dmirror' && S.source === 'box') return 'dmirror';
@@ -2148,6 +2153,37 @@ function pendantGeo(group, W, D, H) {
 }
 /* an arm floor lamp: a base and pole, an arm pivoting on top (reaching forward, a counterweight behind), a shade hanging at its end.
    W, D, H follow from the parts (set in the details); a change in W, D or H scales the whole lamp */
+/* a desk task lamp in its side view (x along the arm, y up): the base disc, the lower arm up from a pivot on it, the upper arm balanced
+   on the lower arm's top (a short tail behind, springs down from it), the head on a knuckle at the tip, its shade (or a bare LED head) tilted down */
+function taskLamp() {
+  const g = (k) => (+dv(k) || 0) / 1000, la = deg(+dv('lowA') || 0), ua = deg(+dv('upA') || 0), ha = deg(+dv('headA') || 0), shade = dv('shade') !== 'off';
+  const R = 0.115, bh = 0.022, P0 = [0, bh + 0.035], L1 = g('lowL') || 0.48, L2 = g('upL') || 0.6, tl = Math.min(0.2, L2 * 0.28);
+  const P1 = [P0[0] - L1 * Math.sin(la), P0[1] + L1 * Math.cos(la)], u = [Math.cos(ua), Math.sin(ua)], P2 = [P1[0] + L2 * u[0], P1[1] + L2 * u[1]], T = [P1[0] - tl * u[0], P1[1] - tl * u[1]];
+  const d = [Math.cos(-ha), Math.sin(-ha)], kn = 0.035, hl = shade ? 0.13 : 0.07, hr = shade ? 0.078 : 0.026, H0 = [P2[0] + kn * d[0], P2[1] + kn * d[1]], H1 = [H0[0] + hl * d[0], H0[1] + hl * d[1]];
+  const ex = (p, r) => [p[0] - r, p[0] + r, p[1] - r, p[1] + r], pts = [ex(H0, hr), ex(H1, hr), ex(P2, 0.02), ex(P1, 0.02), ex(T, 0.02), [-R, R, 0, bh]];
+  const xmin = Math.min(...pts.map((p) => p[0])), xmax = Math.max(...pts.map((p) => p[1])), ymax = Math.max(...pts.map((p) => p[3]));
+  return { W: xmax - xmin, D: 2 * R, H: Math.max(ymax, 0.05), x0: -(xmin + xmax) / 2, R, bh, P0, P1, P2, T, u, d, H0, H1, hl, hr, shade };
+}
+function taskLampGeo(group, W, D, H) {
+  const A = taskLamp(), kx = W / A.W, ky = H / A.H, kz = D / A.D, cz = -D / 2, fm = frameMatOf(dv('fmat'), steel), V = (p) => new V3(p[0], p[1], 0);
+  const g = new THREE.Group(); g.position.set(A.x0 * kx, 0, cz); g.scale.set(kx, ky, kz); group.add(g); const G = meshIn(g);
+  const rod = (a, b, r, m = fm) => { const m3 = new THREE.Mesh(tubeGeo, m); seg(m3, V(a), V(b), r); m3.castShadow = true; m3.userData.own = true; g.add(m3); };
+  const knuckle = (p, r = 0.016) => G(new THREE.CylinderGeometry(r, r, 0.03, 20).rotateX(Math.PI / 2).translate(p[0], p[1], 0), fm);
+  part('받침', 'Base'); G(filletLathe(A.R, A.R * 0.97, A.bh, 0.004, 56), fm); G(new THREE.CylinderGeometry(0.014, 0.018, A.P0[1] - A.bh, 20).translate(0, A.bh + (A.P0[1] - A.bh) / 2, 0), fm); knuckle(A.P0);
+  part('팔', 'Arm'); for (const z of [-0.008, 0.008]) { const m = new THREE.Mesh(tubeGeo, fm); seg(m, V(A.P0).setZ(z), V(A.P1).setZ(z), 0.0045); m.castShadow = true; m.userData.own = true; g.add(m); } // the lower arm: two thin rods
+  knuckle(A.P1, 0.013); rod(A.T, A.P2, 0.0075); // the upper arm, its tail behind the joint
+  for (const z of [-0.012, 0.012]) { const m = new THREE.Mesh(tubeGeo, fm); seg(m, V(A.T).setZ(z), new V3(A.P0[0] - 0.03, A.P0[1] + 0.07, z), 0.0018); m.userData.own = true; g.add(m); } // the balancing springs
+  knuckle(A.P2, 0.014);
+  part(A.shade ? '갓' : '헤드', A.shade ? 'Shade' : 'Head'); const ax = new V3(A.d[0], A.d[1], 0), q = new THREE.Quaternion().setFromUnitVectors(new V3(0, -1, 0), ax), mid = V(A.H0).addScaledVector(ax, A.hl / 2);
+  rod(A.P2, A.H0, 0.007);
+  if (A.shade) { const sm = shadeMat(dv('smat') || 'solid'), sh = new THREE.Mesh(new THREE.CylinderGeometry(0.03, A.hr, A.hl, 48, 1, true), sm); sh.quaternion.copy(q); sh.position.copy(mid); sh.castShadow = true; sh.userData.own = true; g.add(sh);
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.004, 32), sm); cap.quaternion.copy(q); cap.position.copy(V(A.H0)); cap.userData.own = true; g.add(cap);
+    part('전구', 'Bulb'); const b = new THREE.Mesh(new THREE.SphereGeometry(0.022, 20, 14), bulbMat); b.position.copy(V(A.H0).addScaledVector(ax, A.hl * 0.45)); b.userData.own = true; g.add(b); }
+  else { const hd = new THREE.Mesh(new THREE.CylinderGeometry(A.hr, A.hr, A.hl, 32), fm); hd.quaternion.copy(q); hd.position.copy(mid); hd.castShadow = true; hd.userData.own = true; g.add(hd); // a bare LED head
+    part('전구', 'Bulb'); const led = new THREE.Mesh(new THREE.CircleGeometry(A.hr * 0.82, 32), bulbMat); led.quaternion.setFromUnitVectors(new V3(0, 0, 1), ax); led.position.copy(V(A.H1).addScaledVector(ax, 0.001)); led.userData.own = true; g.add(led); }
+  group.userData.focus = new V3((A.x0 + A.H1[0]) * kx, A.H1[1] * ky, cz);
+  part();
+}
 function armLamp() {
   const g = (k) => +dv(k) / 1000, a = deg(+dv('armA')), bd = g('baseD'), bh = g('baseH'), ph = g('poleH'), L = g('armL'), B = g('backL'), hd = g('headD'), hh = g('headH');
   const py = bh + ph, tip = [L * Math.cos(a), py + L * Math.sin(a)], tail = [-B * Math.cos(a), py - B * Math.sin(a)], cw = B > 0 ? Math.max(0.04, g('armT') * 3) : 0;
@@ -2281,6 +2317,7 @@ function buildProduct() {
   else if (S.look === 'mouse' && S.shape === 'box') mouseGeo(holder, W, D, Hh);
   else if (S.look === 'monitor' && S.shape === 'box') monitorGeo(holder, W, D, Hh);
   else if (S.look === 'armlamp' && S.shape === 'box') armLampGeo(holder, W, D, Hh);
+  else if (S.look === 'tasklamp' && S.shape === 'box') taskLampGeo(holder, W, D, Hh);
   else if (S.shape === 'glasses' || S.shape === 'sunglasses') { DET_ON = true; try { eyewearGeo(holder); } finally { DET_ON = false; } }
   else if (S.shape === 'helmet') helmetGeo(holder, W, D, Hh);
   else if (S.look === 'ledmask' && S.shape === 'box') ledMaskGeo(holder);

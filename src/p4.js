@@ -253,7 +253,7 @@ function evaluate() {
     const alv = ang > 60 || ang < -30 ? 'warn' : 'good';
     add(L('시선', 'Gaze'), Math.abs(ang) < 8 ? L(`눈에서 ${cmi(dist)}cm · 눈높이에서 봐요`, `${cmi(dist)} cm from the eyes · at eye level`) : ang >= 0 ? L(`눈에서 ${cmi(dist)}cm · 아래로 ${Math.round(ang)}°${ang > 60 ? ' · 목을 많이 숙여요' : ' · 편하게 내려다봐요'}`, `${cmi(dist)} cm from the eyes · ${Math.round(ang)}° down${ang > 60 ? ', the neck bows a lot' : ', an easy look down'}`) : L(`눈에서 ${cmi(dist)}cm · 위로 ${Math.round(-ang)}°${ang < -30 ? ' · 고개를 들어야 해요' : ' · 편하게 올려다봐요'}`, `${cmi(dist)} cm from the eyes · ${Math.round(-ang)}° up${ang < -30 ? ', the head tips back' : ', an easy look up'}`), alv);
     const top = sy + P.H;
-    add(L('윗면 높이', 'Top height'), L(`${cmi(top)}cm · 눈높이(${cmi(eyeY)}cm)보다 ${cmi(eyeY - top)}cm 낮아요`, `${cmi(top)} cm · ${cmi(eyeY - top)} cm below eye level (${cmi(eyeY)} cm)`), 'info');
+    add(L('윗면 높이', 'Top height'), L(`${cmi(top)}cm · 눈높이(${cmi(eyeY)}cm)보다 ${Math.abs(cmi(eyeY - top))}cm ${top > eyeY ? '높아요' : '낮아요'}`, `${cmi(top)} cm · ${Math.abs(cmi(eyeY - top))} cm ${top > eyeY ? 'above' : 'below'} eye level (${cmi(eyeY)} cm)`), 'info');
     add(L('크기 감각', 'Size'), sizeTxt, 'info');
     out.summary = out.checks[0].v;
     return out;
