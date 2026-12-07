@@ -1121,6 +1121,18 @@ svg.ic.xmark { width: 18px; height: 18px; }
 .exrow .exacts { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
 .exrow #grpToggle { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border: 0; background: none; color: var(--ink); }
 .exrow #grpToggle:hover { color: #000; }
+.exrow #chipView { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 30px; padding: 0; border: 0; background: none; color: var(--ink); }
+.chip .cth { display: none; }
+#presetChips.pics .chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 2px 4px; }
+@media (max-width: 860px) { #presetChips.pics .chips { grid-template-columns: repeat(5, minmax(0, 1fr)); } #presetChips.pics .chips .chip .cth { width: 40px; height: 30px; } }
+#presetChips.pics .chips .chip { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; height: auto; min-width: 0; padding: 4px 2px 5px; border-radius: 6px; border-color: transparent; background: none; }
+#presetChips.pics .chips .chip .cth { display: block; width: 44px; height: 33px; object-fit: contain; }
+#presetChips.pics .chips .chip .cn { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-width: 100%; font-size: 10.5px; line-height: 1.2; text-align: center; overflow: hidden; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; color: var(--ink-2); } /* a long name on two lines, not cut short */
+#presetChips.pics .chips .chip:hover { border-color: var(--line); }
+#presetChips.pics .chips .chip[aria-pressed="true"] { background: none; border-color: var(--ink); color: var(--ink); }
+#presetChips.pics .chips .chip[aria-pressed="true"] .cn { color: var(--ink); font-weight: 600; }
+#presetChips.pics .chips .chipsep { grid-column: 1 / -1; margin: 2px 0; }
+#presetChips.pics .chips .chip.nohit { display: none; }
 .exrow #grpToggle { width: auto; gap: 3px; padding: 0 2px 0 6px; } .exrow #grpToggle .gtl { font: 500 12px var(--font-body); white-space: nowrap; } /* the words with the icon: what it does at a glance */
 .exrow .pstep { flex-direction: row; gap: 0; }
 .pprev.empty .pprev-t { padding-left: 0; }
@@ -1557,7 +1569,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
             </div>
             <div class="field">
               <div class="pstick">
-                <div class="label exrow"><span class="exl"><span id="presetCount"></span> <span class="muted">· <span data-en="point at one to preview it">마우스를 올리면 미리 보여요</span></span></span><span class="exacts"><button type="button" class="reset" id="grpToggle"></button><span class="pstep"><button type="button" class="reset" id="pprevPrev" aria-label="이전 제품" data-en-aria="Previous product" title="이전 제품" data-en-title="Previous product">‹</button><button type="button" class="reset" id="pprevNext" aria-label="다음 제품" data-en-aria="Next product" title="다음 제품" data-en-title="Next product">›</button></span></span></div>
+                <div class="label exrow"><span class="exl"><span id="presetCount"></span> <span class="muted">· <span data-en="point at one to preview it">마우스를 올리면 미리 보여요</span></span></span><span class="exacts"><button type="button" class="reset" id="chipView"></button><button type="button" class="reset" id="grpToggle"></button><span class="pstep"><button type="button" class="reset" id="pprevPrev" aria-label="이전 제품" data-en-aria="Previous product" title="이전 제품" data-en-title="Previous product">‹</button><button type="button" class="reset" id="pprevNext" aria-label="다음 제품" data-en-aria="Next product" title="다음 제품" data-en-title="Next product">›</button></span></span></div>
                 <div class="pprev empty" id="pprev"><img id="pprevImg" alt="" aria-hidden="true"><div class="pprev-t"><b id="pprevName"></b><span id="pprevSize"></span><span class="muted" id="pprevHint" data-en="Point at a product to preview it">제품에 마우스를 올리면 미리 보여요</span><span class="muted" id="pprevHintT" data-en="Tap a product to choose it">제품을 누르면 여기 보여요</span></div></div>
               </div>
               <p class="hint" id="presetNone" hidden data-en="Nothing matches. Try another word.">맞는 제품이 없어요. 다른 단어로 찾아보세요.</p>
@@ -2089,11 +2101,11 @@ const FURN_H = { desk: [400, 2000], standing: [400, 2000], dining: [650, 800], b
 const roundBase = (sh = S.shape) => sh === 'cup' || sh === 'cone' || (sh === S.shape && (S.look === 'tumbler' || S.look === 'pot' || roundSeat())); // W = D (a cylinder can be deeper: its middle stretches)
 /* other words people type for a product, searched like its name */
 /* a rule inside a category after this item: electronics with a screen (a picture can go on it) above, the rest below */
-const GROUP_BREAK = new Set(['fam:tv']);
+const GROUP_BREAK = new Set(['fam:tv', 'cushion']); // within a category: the ones that take an image above the line, the rest below
 const ALIAS = { cube: ['네모', '사각', '박스', 'box', 'square'], cyl: ['실린더', '원기둥', 'cylinder'], cone: ['콘'], disc: ['디스크', 'disk'], sphere: ['원', '공', 'ball'], airbuds: ['버드', '버즈', 'buds', '이어폰'], airmax: ['헤드셋'], trap: ['트라페조이드'], plinthp: ['좌대', '받침대'] };
 const PRESET_GROUPS = [
   [['오브젝트', 'Objects'], ['cube', 'cyl', 'sphere', 'snowman', 'cone', 'trap', 'plate', 'disc', 'plinthp']], // the plain forms
-  [['목업', 'Mockups'], ['fam:paper', 'card', 'photocard', 'brochure', 'fam:book', 'fam:pillow', 'frame', 'dmirror', 'fmirror', 'aboard', 'signstand', 'banner', 'lipstick', 'tube', 'pump', 'cream', 'cushion', 'teddy']], // the things designers mock up: print, packaging, small goods
+  [['목업', 'Mockups'], ['fam:paper', 'card', 'photocard', 'brochure', 'fam:book', 'fam:pillow', 'frame', 'aboard', 'signstand', 'banner', 'tube', 'pump', 'cream', 'cushion', 'lipstick', 'dmirror', 'fmirror', 'teddy']], // the things designers mock up: print, packaging, small goods
   [['전자제품', 'Electronics'], ['fam:phone', 'fam:fold', 'flip', 'fam:tablet', 'fam:laptop', 'fam:monitor', 'fam:tv', 'fam:keyboard', 'fam:mouse', 'fam:case', 'fam:speaker', 'lightstick']],
   [['생활 제품', 'Appliances'], ['air', 'humidifier', 'purifier', 'coffee', 'robot', 'washer', 'fridge', 'standac', 'wallac', 'bin']],
   [['주방·식기', 'Kitchen & tableware'], ['tumbler', 'mug', 'glass', 'latte', 'dish', 'bowl', 'jar', 'pan', 'pot', 'kettle', 'microwave', 'ricecooker', 'sink']],
@@ -9511,8 +9523,8 @@ function buildChips() {
     row.append(...keys.flatMap((k) => {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'chip';
-      if (k.startsWith('fam:')) { const f = k.slice(4), F = FAMILIES[f]; b.dataset.family = f; b.textContent = L(F.ko, F.en); b.addEventListener('click', () => { applyPreset(F.last || F.sizes[0][0]); goDims(); }); }
-      else { b.dataset.preset = k; b.textContent = presetName(k); b.addEventListener('click', () => { applyPreset(k); goDims(); }); } // picked: straight on to its dimensions (a family too: its sizes are at the top there)
+      if (k.startsWith('fam:')) { const f = k.slice(4), F = FAMILIES[f]; b.dataset.family = f; chipFace(b, F.last || F.sizes[0][0], L(F.ko, F.en)); b.addEventListener('click', () => { applyPreset(F.last || F.sizes[0][0]); goDims(); }); }
+      else { b.dataset.preset = k; chipFace(b, k, presetName(k)); b.addEventListener('click', () => { applyPreset(k); goDims(); }); } // picked: straight on to its dimensions (a family too: its sizes are at the top there)
       if (!GROUP_BREAK.has(k)) return [b];
       const r = document.createElement('i'); r.className = 'chipsep'; r.setAttribute('aria-hidden', 'true'); return [b, r];
     }));
@@ -9520,7 +9532,7 @@ function buildChips() {
     return g;
   }));
   { const n = PRESET_GROUPS.reduce((a, [, keys]) => a + keys.length, 0); $('presetCount').textContent = L(`예시 제품 ${n}개`, `${n} Examples`); }
-  syncGrpToggle(); if ($('presetQ').value) presetSearch();
+  syncGrpToggle(); syncChipView(); if ($('presetQ').value) presetSearch();
   syncExamples();
 }
 /* a product that comes in sizes: its size picker sits right under its group's chips */
@@ -9536,6 +9548,16 @@ $('toProducts').addEventListener('click', () => $('tb-product').click());
   v.addEventListener('wheel', (e) => { if (v.scrollWidth <= v.clientWidth + 1 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; v.scrollLeft += e.deltaY; e.preventDefault(); }, { passive: false });
 }
 function anyOpen() { return [...$('presetChips').querySelectorAll('.pgroup')].some((g) => !g.classList.contains('collapsed')); }
+/* a product chip: its name, and a small picture of it shown when the list is set to pictures */
+function chipFace(b, k, name) { const im = document.createElement('img'), n = document.createElement('span'); im.className = 'cth'; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.dataset.k = k; n.className = 'cn'; n.textContent = name; b.append(im, n); b.title = name; }
+let chipPics = (() => { try { return localStorage.getItem('hs-chip-pics') === '1'; } catch { return false; } })();
+function syncChipView() { // words or pictures: the list of examples
+  $('presetChips').classList.toggle('pics', chipPics); if (chipPics) try { for (const im of $('presetChips').querySelectorAll('img.cth:not([src])')) { const src = THUMB(im.dataset.k); if (src) im.src = src; } } catch {} // the pictures load once they're wanted (and once they're defined)
+  const b = $('chipView'), t = chipPics ? L('텍스트로 보기', 'Show as text') : L('이미지로 보기', 'Show as pictures');
+  b.innerHTML = chipPics ? '<svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>' : '<svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg>';
+  b.setAttribute('aria-label', t); b.title = t; b.setAttribute('aria-pressed', String(chipPics));
+}
+$('chipView').addEventListener('click', () => { chipPics = !chipPics; try { localStorage.setItem('hs-chip-pics', chipPics ? '1' : '0'); } catch {} syncChipView(); });
 function syncGrpToggle() { // an icon: two chevrons closing in to shut every category, opening out to open them
   const o = anyOpen(), t = o ? L('전체 접기', 'Collapse all') : L('전체 펼치기', 'Expand all'), b = $('grpToggle');
   b.innerHTML = `<span class="gtl">${t}</span><svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="${o ? 'M7.5 4.5L12 9l4.5-4.5M7.5 19.5L12 15l4.5 4.5' : 'M7.5 9L12 4.5 16.5 9M7.5 15l4.5 4.5 4.5-4.5'}"/></svg>`;
@@ -11293,5 +11315,6 @@ if (PV) {
   else new MutationObserver((_, mo) => { if ($('welcome').hidden) { mo.disconnect(); setTimeout(next, 400); } }).observe($('welcome'), { attributes: true, attributeFilter: ['hidden'] });
 }
 applyLang(); updateToast(); refresh({ refit: true });
+syncChipView(); // the example pictures are defined by now
 </script>
 </body></html>

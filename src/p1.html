@@ -1124,6 +1124,18 @@ svg.ic.xmark { width: 18px; height: 18px; }
 .exrow .exacts { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
 .exrow #grpToggle { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border: 0; background: none; color: var(--ink); }
 .exrow #grpToggle:hover { color: #000; }
+.exrow #chipView { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 30px; padding: 0; border: 0; background: none; color: var(--ink); }
+.chip .cth { display: none; }
+#presetChips.pics .chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 2px 4px; }
+@media (max-width: 860px) { #presetChips.pics .chips { grid-template-columns: repeat(5, minmax(0, 1fr)); } #presetChips.pics .chips .chip .cth { width: 40px; height: 30px; } }
+#presetChips.pics .chips .chip { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; height: auto; min-width: 0; padding: 4px 2px 5px; border-radius: 6px; border-color: transparent; background: none; }
+#presetChips.pics .chips .chip .cth { display: block; width: 44px; height: 33px; object-fit: contain; }
+#presetChips.pics .chips .chip .cn { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-width: 100%; font-size: 10.5px; line-height: 1.2; text-align: center; overflow: hidden; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; color: var(--ink-2); } /* a long name on two lines, not cut short */
+#presetChips.pics .chips .chip:hover { border-color: var(--line); }
+#presetChips.pics .chips .chip[aria-pressed="true"] { background: none; border-color: var(--ink); color: var(--ink); }
+#presetChips.pics .chips .chip[aria-pressed="true"] .cn { color: var(--ink); font-weight: 600; }
+#presetChips.pics .chips .chipsep { grid-column: 1 / -1; margin: 2px 0; }
+#presetChips.pics .chips .chip.nohit { display: none; }
 .exrow #grpToggle { width: auto; gap: 3px; padding: 0 2px 0 6px; } .exrow #grpToggle .gtl { font: 500 12px var(--font-body); white-space: nowrap; } /* the words with the icon: what it does at a glance */
 .exrow .pstep { flex-direction: row; gap: 0; }
 .pprev.empty .pprev-t { padding-left: 0; }
@@ -1560,7 +1572,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
             </div>
             <div class="field">
               <div class="pstick">
-                <div class="label exrow"><span class="exl"><span id="presetCount"></span> <span class="muted">· <span data-en="point at one to preview it">마우스를 올리면 미리 보여요</span></span></span><span class="exacts"><button type="button" class="reset" id="grpToggle"></button><span class="pstep"><button type="button" class="reset" id="pprevPrev" aria-label="이전 제품" data-en-aria="Previous product" title="이전 제품" data-en-title="Previous product">‹</button><button type="button" class="reset" id="pprevNext" aria-label="다음 제품" data-en-aria="Next product" title="다음 제품" data-en-title="Next product">›</button></span></span></div>
+                <div class="label exrow"><span class="exl"><span id="presetCount"></span> <span class="muted">· <span data-en="point at one to preview it">마우스를 올리면 미리 보여요</span></span></span><span class="exacts"><button type="button" class="reset" id="chipView"></button><button type="button" class="reset" id="grpToggle"></button><span class="pstep"><button type="button" class="reset" id="pprevPrev" aria-label="이전 제품" data-en-aria="Previous product" title="이전 제품" data-en-title="Previous product">‹</button><button type="button" class="reset" id="pprevNext" aria-label="다음 제품" data-en-aria="Next product" title="다음 제품" data-en-title="Next product">›</button></span></span></div>
                 <div class="pprev empty" id="pprev"><img id="pprevImg" alt="" aria-hidden="true"><div class="pprev-t"><b id="pprevName"></b><span id="pprevSize"></span><span class="muted" id="pprevHint" data-en="Point at a product to preview it">제품에 마우스를 올리면 미리 보여요</span><span class="muted" id="pprevHintT" data-en="Tap a product to choose it">제품을 누르면 여기 보여요</span></div></div>
               </div>
               <p class="hint" id="presetNone" hidden data-en="Nothing matches. Try another word.">맞는 제품이 없어요. 다른 단어로 찾아보세요.</p>

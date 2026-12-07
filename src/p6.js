@@ -34,8 +34,8 @@ function buildChips() {
     row.append(...keys.flatMap((k) => {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'chip';
-      if (k.startsWith('fam:')) { const f = k.slice(4), F = FAMILIES[f]; b.dataset.family = f; b.textContent = L(F.ko, F.en); b.addEventListener('click', () => { applyPreset(F.last || F.sizes[0][0]); goDims(); }); }
-      else { b.dataset.preset = k; b.textContent = presetName(k); b.addEventListener('click', () => { applyPreset(k); goDims(); }); } // picked: straight on to its dimensions (a family too: its sizes are at the top there)
+      if (k.startsWith('fam:')) { const f = k.slice(4), F = FAMILIES[f]; b.dataset.family = f; chipFace(b, F.last || F.sizes[0][0], L(F.ko, F.en)); b.addEventListener('click', () => { applyPreset(F.last || F.sizes[0][0]); goDims(); }); }
+      else { b.dataset.preset = k; chipFace(b, k, presetName(k)); b.addEventListener('click', () => { applyPreset(k); goDims(); }); } // picked: straight on to its dimensions (a family too: its sizes are at the top there)
       if (!GROUP_BREAK.has(k)) return [b];
       const r = document.createElement('i'); r.className = 'chipsep'; r.setAttribute('aria-hidden', 'true'); return [b, r];
     }));
@@ -43,7 +43,7 @@ function buildChips() {
     return g;
   }));
   { const n = PRESET_GROUPS.reduce((a, [, keys]) => a + keys.length, 0); $('presetCount').textContent = L(`예시 제품 ${n}개`, `${n} Examples`); }
-  syncGrpToggle(); if ($('presetQ').value) presetSearch();
+  syncGrpToggle(); syncChipView(); if ($('presetQ').value) presetSearch();
   syncExamples();
 }
 /* a product that comes in sizes: its size picker sits right under its group's chips */
@@ -59,6 +59,16 @@ $('toProducts').addEventListener('click', () => $('tb-product').click());
   v.addEventListener('wheel', (e) => { if (v.scrollWidth <= v.clientWidth + 1 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; v.scrollLeft += e.deltaY; e.preventDefault(); }, { passive: false });
 }
 function anyOpen() { return [...$('presetChips').querySelectorAll('.pgroup')].some((g) => !g.classList.contains('collapsed')); }
+/* a product chip: its name, and a small picture of it shown when the list is set to pictures */
+function chipFace(b, k, name) { const im = document.createElement('img'), n = document.createElement('span'); im.className = 'cth'; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.dataset.k = k; n.className = 'cn'; n.textContent = name; b.append(im, n); b.title = name; }
+let chipPics = (() => { try { return localStorage.getItem('hs-chip-pics') === '1'; } catch { return false; } })();
+function syncChipView() { // words or pictures: the list of examples
+  $('presetChips').classList.toggle('pics', chipPics); if (chipPics) try { for (const im of $('presetChips').querySelectorAll('img.cth:not([src])')) { const src = THUMB(im.dataset.k); if (src) im.src = src; } } catch {} // the pictures load once they're wanted (and once they're defined)
+  const b = $('chipView'), t = chipPics ? L('텍스트로 보기', 'Show as text') : L('이미지로 보기', 'Show as pictures');
+  b.innerHTML = chipPics ? '<svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>' : '<svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg>';
+  b.setAttribute('aria-label', t); b.title = t; b.setAttribute('aria-pressed', String(chipPics));
+}
+$('chipView').addEventListener('click', () => { chipPics = !chipPics; try { localStorage.setItem('hs-chip-pics', chipPics ? '1' : '0'); } catch {} syncChipView(); });
 function syncGrpToggle() { // an icon: two chevrons closing in to shut every category, opening out to open them
   const o = anyOpen(), t = o ? L('전체 접기', 'Collapse all') : L('전체 펼치기', 'Expand all'), b = $('grpToggle');
   b.innerHTML = `<span class="gtl">${t}</span><svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="${o ? 'M7.5 4.5L12 9l4.5-4.5M7.5 19.5L12 15l4.5 4.5' : 'M7.5 9L12 4.5 16.5 9M7.5 15l4.5 4.5 4.5-4.5'}"/></svg>`;

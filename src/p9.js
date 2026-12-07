@@ -657,3 +657,4 @@ if (PV) {
   else new MutationObserver((_, mo) => { if ($('welcome').hidden) { mo.disconnect(); setTimeout(next, 400); } }).observe($('welcome'), { attributes: true, attributeFilter: ['hidden'] });
 }
 applyLang(); updateToast(); refresh({ refit: true });
+syncChipView(); // the example pictures are defined by now
