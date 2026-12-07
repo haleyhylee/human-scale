@@ -1090,6 +1090,7 @@ function syncDetail() {
     }));
     const fr = [...$('detRows').children].filter((r) => r.dataset.form).slice(0, 1); $('formRows').replaceChildren(...fr); // the form (shape) row goes to the top of the tab
     $('matRows').replaceChildren(...[...$('detRows').children].filter((r) => MAT_KEYS.includes(r.dataset.k))); // the materials: just above the colour
+    { const fx = [...$('detRows').children].find((r) => r.dataset.k === 'fhex'), src = fx && [...$('detRows').children, ...$('matRows').children].find((r) => FHEX_KEYS.includes(r.dataset.k) && r.querySelector('[data-v="custom"]')); if (fx && src) src.after(fx); } // the picked colour right under the row that asked for it
     for (const r of $('matRows').children) { const lb = r.querySelector('label'); if (lb && ['재질', 'Material'].includes(lb.textContent.trim())) lb.hidden = true; } // a row called just 'Material' under the 'Material' heading: the heading says it
   }
   $('formField').hidden = !$('formRows').children.length; $('matField').hidden = !$('matRows').children.length; $('matField').style.setProperty('--prodc', '#' + new THREE.Color(prodCol()).getHexString());

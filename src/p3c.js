@@ -180,11 +180,12 @@ const TOP_MAT = { ceramic: new THREE.MeshStandardMaterial({ color: 0xf3f1ec, rou
 /* a frame's own material (legs, bases, stands), apart from the body: 'same' follows the body's material where there is one */
 const FMAT_OPTS = [['solid', '제품색', 'Product colour'], ['black', '블랙', 'Black'], ['white', '화이트', 'White'], ['chrome', '크롬', 'Chrome'], ['alu', '알루미늄', 'Aluminium'], ['wood', '나무', 'Wood'], ['custom', '직접 고르기', 'Custom']];
 const FRAME_ROW = (def = 'solid', same = false) => ({ k: 'fmat', ko: '프레임 재질', en: 'Frame material', opts: same ? [same === 'def' ? ['same', '기본', 'Default'] : ['same', '본체와 같게', 'Same as body'], ...FMAT_OPTS] : FMAT_OPTS, def });
-let FMATS = null;
+let FMATS = null, CUSTOM_M = null;
+const customMat = () => { CUSTOM_M = CUSTOM_M || new THREE.MeshStandardMaterial({ roughness: 0.42, metalness: 0.15 }); CUSTOM_M.color.set(dv('fhex') || '#2b2b2b'); return CUSTOM_M; }; // a frame, stem or rail painted in a colour picked for it
 function frameMatOf(v, body) {
   FMATS = FMATS || { black: new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.45, metalness: 0.35 }), white: new THREE.MeshStandardMaterial({ color: 0xf1f1ee, roughness: 0.45, metalness: 0.05 }), chrome: new THREE.MeshStandardMaterial({ color: 0xdcdee0, metalness: 1, roughness: 0.12, envMapIntensity: 1 }), alu: new THREE.MeshStandardMaterial({ color: 0xc3c7cb, roughness: 0.32, metalness: 0.75 }) };
   if (!FMATS.chrome.envMap && mats.metal.envMap) { FMATS.chrome.envMap = mats.metal.envMap; FMATS.alu.envMap = mats.metal.envMap; FMATS.chrome.needsUpdate = FMATS.alu.needsUpdate = true; }
-  if (v === 'custom') { FMATS.custom = FMATS.custom || new THREE.MeshStandardMaterial({ roughness: 0.42, metalness: 0.15 }); FMATS.custom.color.set(dv('fhex') || '#2b2b2b'); return FMATS.custom; } // a painted frame in a colour picked for it
+  if (v === 'custom') return customMat();
   return v === 'same' || v == null ? body : v === 'solid' ? mats.foam : v === 'wood' ? TOP_MAT.wood : FMATS[v] || body;
 }
 const frameMat = (body) => (DET_ON ? frameMatOf(dv('fmat'), body) : body); // the product's frame, as chosen (a sitter's own chair keeps its own)
@@ -218,15 +219,15 @@ function lampDet(k, v) {
   return true;
 }
 const mushForm = () => (S.det && S.det.hform) || 'dome'; // read straight off the details: the rows themselves depend on it (a ball has no height of its own)
-const STEM_COL = (ko, en) => ({ k: 'stemCol', ko: ko.replace('색', '재질'), en: en.replace('colour', 'material'), opts: [['same', '솔리드', 'Solid'], ['black', '블랙', 'Black'], ['wood', '나무', 'Wood'], ['metal', '크롬', 'Chrome'], ['anod', '무광 메탈', 'Anodized'], ['glass', '유리', 'Glass']], def: 'same' }); // a lamp's stem (and base): solid in the product colour by default, or another material
-const stemMat = () => { const k = dv('stemCol'); return k === 'black' ? mats.stemBlack : k === 'same' || !k ? mats.foam : k === 'anod' ? anodMat() : TOP_MAT[k] || mats.foam; };
+const STEM_COL = (ko, en) => ({ k: 'stemCol', ko: ko.replace('색', '재질'), en: en.replace('colour', 'material'), opts: [['same', '솔리드', 'Solid'], ['black', '블랙', 'Black'], ['wood', '나무', 'Wood'], ['metal', '크롬', 'Chrome'], ['anod', '무광 메탈', 'Anodized'], ['glass', '유리', 'Glass'], ['custom', '직접 고르기', 'Custom']], def: 'same' }); // a lamp's stem (and base): solid in the product colour by default, or another material
+const stemMat = () => { const k = dv('stemCol'); return k === 'custom' ? customMat() : k === 'black' ? mats.stemBlack : k === 'same' || !k ? mats.foam : k === 'anod' ? anodMat() : TOP_MAT[k] || mats.foam; };
 const SHADE_MATS = {};
 const shadeMat = (k) => (k === 'solid' ? mats.foamDS : k === 'metal' ? (() => { const m = TOP_MAT.metal.clone(); m.side = THREE.DoubleSide; m.color = mats.foam.color; return m; })() : k === 'anod' ? (() => { const m = anodMat().clone(); m.side = THREE.DoubleSide; m.color = mats.foam.color; return m; })() : k === 'fabric' ? lampShade : (SHADE_MATS[k] ||= k === 'paper' ? new THREE.MeshStandardMaterial({ color: 0xfbf7ee, emissive: 0xffe7c2, emissiveIntensity: 0.5, roughness: 0.96, side: THREE.DoubleSide }) : new THREE.MeshStandardMaterial({ color: 0xf6f4f0, emissive: 0xffecd0, emissiveIntensity: 0.42, roughness: 0.14, side: THREE.DoubleSide }))); // fabric and paper glow warm, opal glass a little glossy, solid and metal don't
 const SFORM = () => (S.det && S.det.sform) || 'square'; // the sunglasses' shape sets their default lens and rim sizes
 const DR = (k, ko, en, min, max, def, step = 1, unit = 'mm') => ({ k, ko, en, min, max, def, step, unit });
 const ANOD_ROW = { ...DR('anodR', '무광 정도 (%)', 'Matte strength (%)', 0, 100, 60), show: () => [dv('mat'), dv('stemCol'), dv('smat'), dv('fin')].includes('anod') || dv('mat') === 'solid' || dv('fin') === 'solid' }; // how matte the anodized finish is
 const PLEAT_MM = { ...DR('pleatMm', '주름 간격 (mm마다 한 번 접힘)', 'Pleat spacing (one fold every mm)', 6, 80, 25), show: () => dv('pleat') === 'on' }; // how close the folds are
-const TABLE_ROWS = (t, leg, legKo = '다리 굵기', legEn = 'Leg thickness') => [DR('topT', '상판 두께', 'Top thickness', 12, 80, t), DR('legT', legKo, legEn, 15, 120, leg), MAT_ROW, ANOD_ROW];
+const TABLE_ROWS = (t, leg, legKo = '다리 굵기', legEn = 'Leg thickness', frame = null) => [DR('topT', '상판 두께', 'Top thickness', 12, 80, t), DR('legT', legKo, legEn, 15, 120, leg), MAT_ROW, ANOD_ROW, ...(frame ? [frame] : [])]; // frame: the legs' own material, as on the chairs
 /* a snowman: two to four balls, each one's size, how far each sits into the one below (or, below zero, the gap between them) */
 const SNOW_D = { 2: [120, 80], 3: [120, 90, 65], 4: [120, 95, 75, 55] };
 const snowTiers = () => (S.det && S.det.tiers) || 2;
@@ -252,12 +253,12 @@ const DETAIL = {
     DR('gasMin', '좌면 최저', 'Lowest seat', 330, 560, 400, 5), DR('gasMax', '좌면 최고', 'Highest seat', 380, 700, 520, 5), DR('wheel', '바퀴 지름', 'Caster diameter', 35, 80, 50, 5),
     { k: 'desk', ko: '책상', en: 'Desk', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }, DR('deskH', '책상 높이', 'Desk height', 600, 900, 720, 5), FRAME_ROW('same', 'def')], // at a desk with a monitor, keyboard and mouse: typing
   chair: [{ k: 'form', ko: '형태', en: 'Form', opts: [['legs', '다리', 'Legs'], ['solid', '솔리드', 'Solid'], ['frame', '프레임', 'Frame']], def: 'legs' }, DR('backH', '등받이 높이(좌면 위)', 'Backrest above seat', 150, 600, 400, 5), DR('seatT', '좌판 두께', 'Seat thickness', 12, 80, 30), DR('legT', '다리 굵기', 'Leg thickness', 15, 70, 32), MAT_ROW, ANOD_ROW, { ...FRAME_ROW('black', true), show: () => !['solid', 'cyl', 'cube'].includes(dv('form')) }],
-  pstool: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cyl', '원기둥', 'Cylinder'], ['cube', '큐브', 'Cube'], ['frame', '프레임', 'Frame'], ['legs', '다리', 'Legs']], def: 'cyl' }, DR('seatT', '좌판 두께', 'Seat thickness', 15, 90, 40), DR('legT', '다리 굵기', 'Leg thickness', 15, 60, 28), MAT_ROW, ANOD_ROW, { ...FRAME_ROW('same', true), show: () => !['solid', 'cyl', 'cube'].includes(dv('form')) }],
-  stool: [{ k: 'btable', ko: '바 테이블', en: 'Bar table', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }, DR('btH', '바 테이블 높이', 'Bar table height', 850, 1250, () => clamp(Math.round((S.h + 300) / 5) * 5, 850, 1250), 5), DR('ringH', '발받침 높이 (바닥에서)', 'Footrest height (from floor)', 100, 1000, () => Math.round(Math.max(180, S.h - 310) / 5) * 5, 5), DR('seatT', '좌판 두께', 'Seat thickness', 15, 90, 50), DR('legT', '다리 굵기', 'Leg thickness', 15, 60, 26), MAT_ROW, ANOD_ROW, { ...FRAME_ROW('same', true), show: () => !['solid', 'cyl', 'cube'].includes(dv('form')) }],
+  pstool: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cyl', '원기둥', 'Cylinder'], ['cube', '큐브', 'Cube'], ['frame', '프레임', 'Frame'], ['legs', '다리', 'Legs']], def: 'cyl' }, DR('seatT', '좌판 두께', 'Seat thickness', 15, 90, 40), DR('legT', '다리 굵기', 'Leg thickness', 15, 60, 28), MAT_ROW, ANOD_ROW, { ...FRAME_ROW('black', true), show: () => !['solid', 'cyl', 'cube'].includes(dv('form')) }],
+  stool: [{ k: 'btable', ko: '바 테이블', en: 'Bar table', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }, DR('btH', '바 테이블 높이', 'Bar table height', 850, 1250, () => clamp(Math.round((S.h + 300) / 5) * 5, 850, 1250), 5), DR('ringH', '발받침 높이 (바닥에서)', 'Footrest height (from floor)', 100, 1000, () => Math.round(Math.max(180, S.h - 310) / 5) * 5, 5), DR('seatT', '좌판 두께', 'Seat thickness', 15, 90, 50), DR('legT', '다리 굵기', 'Leg thickness', 15, 60, 26), MAT_ROW, ANOD_ROW, { ...FRAME_ROW('black', true), show: () => !['solid', 'cyl', 'cube'].includes(dv('form')) }],
   sofa: [DR('backH', '등받이 높이(좌면 위)', 'Backrest above seat', 200, 800, 420, 5), FRAME_ROW('solid')], armchair: [DR('backH', '등받이 높이(좌면 위)', 'Backrest above seat', 200, 800, 420, 5), FRAME_ROW('solid')], // the frame: its legs
   wardrobe: [{ k: 'form', ko: '형태', en: 'Form', opts: [['solid', '솔리드', 'Solid'], ['frame', '프레임', 'Frame']], def: 'solid' }, MAT_ROW, ANOD_ROW], // a frame: bars and glass, seen into
   drawer: [{ k: 'form', ko: '형태', en: 'Form', opts: [['solid', '솔리드', 'Solid'], ['frame', '프레임', 'Frame']], def: 'solid' }, { k: 'tiers', ko: '서랍 수', en: 'Drawers', opts: [[1, '1단', '1'], [2, '2단', '2'], [3, '3단', '3'], [4, '4단', '4'], [5, '5단', '5'], [6, '6단', '6']], def: () => clamp(Math.round((S.h / 1000 - 0.08) / 0.19), 1, 6) }, { k: 'split', ko: '나누기', en: 'Split', opts: [['rows', '가로로 나누기', 'Stacked'], ['cols', '세로로 나누기', 'Side by side']], def: 'rows' }, { k: 'casters', ko: '바퀴', en: 'Casters', opts: [[0, '없음', 'None'], [1, '있음', 'On']], def: 0 }, DR('caster', '바퀴 지름', 'Caster diameter', 30, 100, 50, 5), { k: 'shelves', ko: '문 안 선반 수 (세로 나누기)', en: 'Shelves inside (side by side)', opts: [[0, '없음', 'None'], [1, '1단', '1'], [2, '2단', '2'], [3, '3단', '3']], def: 1 }],
-  desk: TABLE_ROWS(25, 22, '옆판 두께', 'Side panel thickness'), standing: TABLE_ROWS(25, 70, '기둥 굵기', 'Column thickness'), dining: TABLE_ROWS(30, 55), bar: TABLE_ROWS(35, 44), coffee: TABLE_ROWS(30, 50, '발 굵기', 'Foot thickness'),
+  desk: TABLE_ROWS(25, 22, '옆판 두께', 'Side panel thickness', FRAME_ROW('same', true)), standing: TABLE_ROWS(25, 70, '기둥 굵기', 'Column thickness', FRAME_ROW('same', 'def')), dining: TABLE_ROWS(30, 55, undefined, undefined, FRAME_ROW('same', true)), bar: TABLE_ROWS(35, 44, undefined, undefined, FRAME_ROW('same', true)), coffee: TABLE_ROWS(30, 50, '발 굵기', 'Foot thickness'),
   frame: [DR('frameT', '프레임 두께', 'Frame thickness', 2, 100, 10), MAT_ROW, ANOD_ROW],
   prop: [MAT_ROW, ANOD_ROW], // the plain mockup solids
   propR: [DR('rad', '모서리 R', 'Corner radius', 0, 50, 0), MAT_ROW, ANOD_ROW], // the cube and the cylinder: sharp edges unless rounded
@@ -319,7 +320,7 @@ const DETAIL = {
   window: [{ k: 'panes', ko: '창 칸 수', en: 'Panes', opts: [[1, '1칸', '1'], [2, '2칸', '2'], [4, '4칸', '4']], def: 2 },
     { k: 'split', ko: '나누기', en: 'Split', opts: [['v', '좌우로', 'Side by side'], ['h', '위아래로', 'Stacked'], ['grid', '격자 2×2', 'Grid 2×2']], def: 'v' },
     DR('frameT', '창틀 폭', 'Frame width', 20, 150, 60), DR('sashT', '창살 폭', 'Sash width', 10, 120, 40),
-    { k: 'fcol', ko: '창틀 색', en: 'Frame colour', opts: [['same', '제품색', 'Product colour'], ['black', '블랙', 'Black'], ['wood', '나무', 'Wood'], ['metal', '메탈', 'Metal']], def: 'same' }],
+    { k: 'fcol', ko: '창틀 색', en: 'Frame colour', opts: [['same', '제품색', 'Product colour'], ['black', '블랙', 'Black'], ['wood', '나무', 'Wood'], ['metal', '메탈', 'Metal'], ['custom', '직접 고르기', 'Custom']], def: 'same' }],
   laptop: [{ k: 'lid', ko: '덮개', en: 'Lid', opts: [['open', '열림', 'Open'], ['closed', '닫힘', 'Closed']], def: 'open' }],
   purifier: [{ k: 'form', ko: '형태', en: 'Form', opts: [['box', '네모', 'Box'], ['cyl', '원통', 'Round']], def: 'box' }],
   airpurifier: [{ k: 'form', ko: '형태', en: 'Form', opts: [['box', '네모', 'Box'], ['cyl', '원통', 'Round']], def: 'box' }],
@@ -358,7 +359,7 @@ DETAIL.shelf = [{ k: 'mount', ko: '설치', en: 'Mount', opts: [['floor', '바�
   { ...DR('bayW', '한 칸 폭', 'Bay width', 300, 1200, 800, 5), apply: true }, { ...DR('tierH', '단 높이', 'Tier height', 150, 700, 350, 5), def: () => (dv('mount') === 'wall' ? 300 : 350), apply: true }, // on the wall rails, lower tiers
   { k: 'bottom', ko: '맨 아래 모듈', en: 'Bottom module', opts: [['shelf', '선반', 'Shelf'], ['cabinet', '수납장(문)', 'Cabinet (door)'], ['drawer', '서랍', 'Drawer']], def: 'shelf' },
   { ...DR('postT', '기둥 굵기', 'Post thickness', 12, 60, 25), apply: true }, DR('shelfT', '선반 두께', 'Shelf thickness', 3, 40, 10), { ...DR('foot', '바닥~첫 선반', 'Floor to first shelf', 0, 300, 30, 5), apply: true },
-  { k: 'fcol', ko: '프레임 색', en: 'Frame colour', opts: [['same', '제품색', 'Product colour'], ['white', '화이트', 'White'], ['black', '블랙', 'Black'], ['metal', '메탈', 'Metal']], def: 'metal' },
+  { k: 'fcol', ko: '프레임 색', en: 'Frame colour', opts: [['same', '제품색', 'Product colour'], ['white', '화이트', 'White'], ['black', '블랙', 'Black'], ['metal', '메탈', 'Metal'], ['custom', '직접 고르기', 'Custom']], def: 'metal' },
   { k: 'mat', ko: '선반 재질', en: 'Shelf material', opts: [['solid', '솔리드', 'Solid'], ['glass', '유리', 'Glass'], ['wood', '나무', 'Wood'], ['metal', '메탈', 'Metal']], def: 'solid' }];
 DETAIL.basin = [{ k: 'bowl', ko: '보울 모양', en: 'Bowl shape', opts: [['oval', '타원', 'Oval'], ['rect', '사각', 'Rectangular']], def: 'oval' }];
 DETAIL.door = [DR('jamb', '문틀 폭 (0 = 틀 없는 문)', 'Frame width (0 = no frame)', 0, 150, 50)]; // W and H are the whole opening with its frame
@@ -464,8 +465,9 @@ const FIN_ROW = { k: 'fin', ko: '재질', en: 'Material', opts: [['solid', '무�
 const ELEC_KEYS = new Set(PRESET_GROUPS.filter(([[ko]]) => ko === '전자제품' || ko === '생활 제품').flatMap(([, ks]) => ks).flatMap((k) => (k.startsWith('fam:') ? FAMILIES[k.slice(4)].sizes.map((s) => s[0]) : [k])).concat(['kettle', 'microwave', 'ricecooker', 'airbuds', 'airmax']));
 const isElec = () => S.source === 'box' && ELEC_KEYS.has(S.pkey) && !(DETAIL[detKind()] || []).some((r) => r.k === 'mat');
 const FHEX = new WeakMap(); // the frame's own colour, right under a frame row, while 'custom' is picked there
-const fhexRow = (fr) => { if (!FHEX.has(fr)) FHEX.set(fr, { k: 'fhex', ko: '프레임 색', en: 'Frame colour', col: true, def: '#2b2b2b', show: () => dv('fmat') === 'custom' && (!fr.show || fr.show()) }); return FHEX.get(fr); };
-const detSpec = () => { let b = DETAIL[detKind()] || []; const i = b.findIndex((x) => x.k === 'fmat'); if (i >= 0) b = [...b.slice(0, i + 1), fhexRow(b[i]), ...b.slice(i + 1)]; return isElec() ? [...b, FIN_ROW, ANOD_ROW] : b; };
+const FHEX_KEYS = ['fmat', 'fcol', 'stemCol'];
+const fhexRow = (fr) => { if (!FHEX.has(fr)) FHEX.set(fr, { k: 'fhex', ko: fr.k === 'stemCol' ? '기둥 색' : '프레임 색', en: fr.k === 'stemCol' ? 'Stem colour' : 'Frame colour', col: true, def: '#2b2b2b', show: () => dv(fr.k) === 'custom' && (!fr.show || fr.show()) }); return FHEX.get(fr); };
+const detSpec = () => { let b = DETAIL[detKind()] || []; const i = b.findIndex((x) => FHEX_KEYS.includes(x.k) && x.opts && x.opts.some((o) => o[0] === 'custom')); if (i >= 0) b = [...b.slice(0, i + 1), fhexRow(b[i]), ...b.slice(i + 1)]; return isElec() ? [...b, FIN_ROW, ANOD_ROW] : b; };
 const FINISH = { gloss: [0.22, 0], metal: [0.12, 1] };
 function applyFinish() { /* the body's product-colour material: matte (as matte as set), gloss, matte metal (as the anodized parts) or polished metal, all in the product's colour */
   const f = isElec() ? dv('fin') || 'solid' : 'solid', k = clamp(+(dv('anodR') ?? 60), 0, 100) / 100;
@@ -584,21 +586,21 @@ function seatGeo(group, kind, W, D, H, mat, ringY, frame = mats.frame) {
 const SINK = (W, D) => { if (S.look === 'basin') { const bw = Math.min(0.46, W - 0.12), bd = Math.min(0.32, D - 0.14); return { bw, bd, fr: 0.06, depth: 0.15, bz: -(0.06 + bd / 2) }; } const bw = Math.min(0.76, W - 0.2), bd = Math.min(0.44, D - 0.15); return { bw, bd, fr: 0.07, depth: 0.2, bz: -(0.07 + bd / 2) }; };
 function tableGeo(group, style, W, D, H, mat, keys = true, mouseX = 0.3) { // keys: the desk's keyboard and mouse; 'mouse': the mouse alone (a keyboard being checked is on the desk)
   const K = kit(group, topMat(mat)), X = kit(group, mats.frame), T = kit(group, mats.tire); // the chosen material is the whole table
-  const TP = kit(group, topMat(mat));
+  const TP = kit(group, topMat(mat)), LG = kit(group, frameMat(topMat(mat))), LX = kit(group, frameMat(mats.frame)); // the legs (LX: the standing desk's metal frame) in the frame's own material if chosen
   if (style === 'desk' || style === 'standing') {
     const t = q('topT', 0.025), pt = q('legT', 0.022), cw = q('legT', 0.07);
     TP.box(W, t, D, 0, H - t / 2, -D / 2, 0, Math.min(0.004, t / 3));
     if (style === 'standing') { // electric sit-stand frame: telescopic columns on T-feet
       for (const sx of [-1, 1]) {
         const x = sx * (W / 2 - 0.12), colH = Math.max(0.05, H - t - 0.055);
-        X.box(cw, colH, cw * 0.72, x, 0.03 + colH / 2, -D / 2, 0, 0.004);
-        X.box(0.06, 0.03, D - 0.08, x, 0.015, -D / 2, 0, 0.008);
-        X.box(0.05, 0.025, D - 0.12, x, H - t - 0.0125, -D / 2);
+        LX.box(cw, colH, cw * 0.72, x, 0.03 + colH / 2, -D / 2, 0, 0.004);
+        LX.box(0.06, 0.03, D - 0.08, x, 0.015, -D / 2, 0, 0.008);
+        LX.box(0.05, 0.025, D - 0.12, x, H - t - 0.0125, -D / 2);
       }
-      X.box(W - 0.3, 0.04, 0.03, 0, H - t - 0.03, -D / 2);
+      LX.box(W - 0.3, 0.04, 0.03, 0, H - t - 0.03, -D / 2);
     } else {
-      for (const sx of [-1, 1]) K.box(pt, H - t, D - 0.04, sx * (W / 2 - 0.03), (H - t) / 2, -D / 2);
-      K.box(W - 0.06 - 2 * pt, 0.3, 0.016, 0, H - t - 0.17, -D + 0.07); // modesty panel
+      for (const sx of [-1, 1]) LG.box(pt, H - t, D - 0.04, sx * (W / 2 - 0.03), (H - t) / 2, -D / 2);
+      LG.box(W - 0.06 - 2 * pt, 0.3, 0.016, 0, H - t - 0.17, -D + 0.07); // modesty panel
     }
     const zm = -Math.max(0.26, D - 0.15); // 24-inch monitor and keyboard give the desk its scale
     if (keys !== 'nomon' && !(S.deskNoMon && S.place === 'desk' && !isFurniture())) { // a monitor being checked stands in its place (or hidden with the support button)
@@ -617,18 +619,18 @@ function tableGeo(group, style, W, D, H, mat, keys = true, mouseX = 0.3) { // ke
   if (style === 'dining') {
     const t = q('topT', 0.03), lg = q('legT', 0.055), ins = 0.05, ap = 0.08, lx = W / 2 - ins - lg / 2, z0 = -(ins + lg / 2), z1 = -D + ins + lg / 2;
     TP.box(W, t, D, 0, H - t / 2, -D / 2, 0, Math.min(0.006, t / 3));
-    for (const sx of [-1, 1]) for (const z of [z0, z1]) K.box(lg, H - t, lg, sx * lx, (H - t) / 2, z);
-    for (const z of [z0, z1]) K.box(2 * lx, ap, 0.02, 0, H - t - ap / 2, z);
-    for (const sx of [-1, 1]) K.box(0.02, ap, z0 - z1, sx * lx, H - t - ap / 2, (z0 + z1) / 2);
+    for (const sx of [-1, 1]) for (const z of [z0, z1]) LG.box(lg, H - t, lg, sx * lx, (H - t) / 2, z);
+    for (const z of [z0, z1]) LG.box(2 * lx, ap, 0.02, 0, H - t - ap / 2, z);
+    for (const sx of [-1, 1]) LG.box(0.02, ap, z0 - z1, sx * lx, H - t - ap / 2, (z0 + z1) / 2);
     kit(group, mats.cup).cyl(0.13, 0.115, 0.014, 0, H + 0.007, -0.2, 40); // a dinner plate at the person's place
     return;
   }
   if (style === 'bar') {
     const t = q('topT', 0.035), ix = W / 2 - 0.07, z0 = -0.07, z1 = -D + 0.07;
     TP.box(W, t, D, 0, H - t / 2, -D / 2, 0, Math.min(0.006, t / 3));
-    for (const sx of [-1, 1]) for (const z of [z0, z1]) K.rod(new V3(sx * ix, 0, z), new V3(sx * ix, H - t, z), q('legT', 0.044) / 2);
-    for (const z of [z0, z1]) K.rod(new V3(-ix, 0.3, z), new V3(ix, 0.3, z), 0.014); // foot bars
-    for (const sx of [-1, 1]) K.rod(new V3(sx * ix, 0.3, z0), new V3(sx * ix, 0.3, z1), 0.014);
+    for (const sx of [-1, 1]) for (const z of [z0, z1]) LG.rod(new V3(sx * ix, 0, z), new V3(sx * ix, H - t, z), q('legT', 0.044) / 2);
+    for (const z of [z0, z1]) LG.rod(new V3(-ix, 0.3, z), new V3(ix, 0.3, z), 0.014); // foot bars
+    for (const sx of [-1, 1]) LG.rod(new V3(sx * ix, 0.3, z0), new V3(sx * ix, 0.3, z1), 0.014);
     return;
   }
   if (style === 'coffee') {
@@ -2519,7 +2521,7 @@ function cushionPillowGeo(group, W, D, H) {
 function shelfGeo(group, W, D, H) {
   const own = meshIn(group), nb = +dv('bays'), nt = +dv('tiers'), pt = clamp(+dv('postT') / 1000, 0.008, 0.08), st = clamp(+dv('shelfT') / 1000, 0.003, 0.05), foot = +dv('foot') / 1000;
   const W0 = nb * (+dv('bayW') / 1000) + pt, H0 = foot + nt * (+dv('tierH') / 1000), kx = W / W0, ky = H / H0, bw = +dv('bayW') / 1000 * kx, th = +dv('tierH') / 1000 * ky, f = foot * ky;
-  const fc = dv('fcol'), fm = fc === 'black' ? mats.stemBlack : fc === 'metal' ? mats.frame : fc === 'white' ? whiteFrame() : mats.foam, sm = dv('mat') === 'solid' ? mats.foam : matOf(dv('mat')) || mats.foam, x0 = -W / 2 + pt / 2;
+  const fc = dv('fcol'), fm = fc === 'custom' ? customMat() : fc === 'black' ? mats.stemBlack : fc === 'metal' ? mats.frame : fc === 'white' ? whiteFrame() : mats.foam, sm = dv('mat') === 'solid' ? mats.foam : matOf(dv('mat')) || mats.foam, x0 = -W / 2 + pt / 2;
   if (dv('mount') === 'wall') return wallShelfGeo(own, W, D, H, nb, nt, pt, st, fm, sm, x0, bw);
   part('기둥', 'Posts'); for (let i = 0; i <= nb; i++) for (const z of [-pt / 2, -D + pt / 2]) own(new THREE.BoxGeometry(pt, H, pt).translate(x0 + i * bw, H / 2, z), fm);
   part('선반', 'Shelves');
@@ -2598,7 +2600,7 @@ function deskMirrorGeo(group, W, D, H) {
 /* a window set in the wall: its outer frame flush with the wall's face, then 1, 2 or 4 sashes (side by side, stacked or 2×2), each a frame round its glass */
 function windowGeo(group, W, D, H) {
   part('창틀', 'Frame');
-  const own = meshIn(group), fc = dv('fcol'), m = fc === 'black' ? mats.stemBlack : fc === 'wood' ? TOP_MAT.wood : fc === 'metal' ? mats.frame : mats.foam;
+  const own = meshIn(group), fc = dv('fcol'), m = fc === 'custom' ? customMat() : fc === 'black' ? mats.stemBlack : fc === 'wood' ? TOP_MAT.wood : fc === 'metal' ? mats.frame : mats.foam;
   const ft = clamp(+dv('frameT') / 1000, 0.01, Math.min(W, H) * 0.3), st = clamp(+dv('sashT') / 1000, 0.008, Math.min(W, H) * 0.2), n = +dv('panes'), sp = dv('split');
   const bar = (w, h, d, x, y, z, mm = m) => own(new THREE.BoxGeometry(w, h, d).translate(x, y, z), mm);
   for (const sx of [-1, 1]) bar(ft, H, D, sx * (W - ft) / 2, H / 2, -D / 2); // the outer frame, through the wall's opening
