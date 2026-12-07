@@ -48,7 +48,7 @@ function refresh(o = {}) {
   placeExtras(pose);
   scene.updateMatrixWorld(true);
   renderChecks(); renderDims(); updateTags(); syncUI(); updateToast();
-  if (o.refit) fitView();
+  if (o.refit === 'soft' ? softFit() : o.refit) fitView();
   scheduleCommit();
 }
 /* who sits where: on the product (a chair being checked), or on their own seat at a table */
@@ -479,9 +479,18 @@ function viewDir(v) {
   return v === 'bird' ? new V3(0.42, 1.9, S.place === 'back' && kind() === 'pack' ? -0.75 : 0.75) : S.place === 'back' && kind() === 'bag' ? new V3(-0.95, 0.15, 0.5) /* a bag on the right shoulder: from that side */ : S.place === 'back' ? new V3(0.75, 0.15, -1) /* a backpack: from behind */ : laidFlat() && S.place === 'plinth' ? new V3(0.9, 0.75, 0.75) /* a sheet or a ring lying on the plinth: from above enough to see it */ : S.place === 'head' ? new V3(1, 0.12, 0.55) : carried() ? new V3(0.6, 0.12, 1) : furn() === 'bike' ? new V3(-1, 0.18, 0.12) /* a bicycle: from its right side, the drive side */ : atDesk() ? new V3(0.85, 0.42, 0.85) : S.mode === 'use' && S.place === 'plinth' && S.A.chair !== 'product' ? new V3(-0.9, 0.2, 1).applyQuaternion(human.quaternion) /* on the plinth: from in front and to one side, the plinth and the product nearer than the person, the depth easy to read */ : S.mode === 'use' ? new V3(1, 0.1, S.A.chair === 'product' ? 0.9 : 0.32) : new V3(0.3, 0.08, 1);
 }
 const isoDir = () => { const t = viewDir('third'); return new V3(t.x, 0, t.z).normalize().multiplyScalar(Math.sqrt(2 / 3)).setY(Math.sqrt(1 / 3)); }; // from where the third-person view looks, at the isometric's own height (35°)
+/* what the view frames; a refit only when it changed a lot once the person has turned or zoomed the view themselves */
+const fitBox = () => S.view === 'third' && S.place === 'hand' ? handBox() : S.place === 'head' && S.view !== 'bird' ? new THREE.Box3().expandByObject(R.head).expandByObject(holder).expandByScalar(0.08) /* worn on the head: the head fills the view */ : sceneBox();
+let camMoved = false, lastFit = null;
+for (const c of [controlsP, controlsO]) c.addEventListener('start', () => (camMoved = true));
+function softFit() { // a slider or a detail dragged: keep the person's own zoom and angle unless the framing is now clearly off
+  if (!camMoved || !lastFit || lastFit.view !== S.view) return true;
+  const b = fitBox(), c = b.getCenter(new V3()), s = b.getSize(new V3()), m0 = Math.max(lastFit.s.x, lastFit.s.y, lastFit.s.z, 1e-3), m1 = Math.max(s.x, s.y, s.z, 1e-3);
+  return m1 / m0 > 1.35 || m0 / m1 > 1.35 || c.distanceTo(lastFit.c) > 0.3 * Math.max(m0, m1);
+}
 function fitView() {
   queueGhostCheck();
-  const box3 = S.view === 'third' && S.place === 'hand' ? handBox() : S.place === 'head' && S.view !== 'bird' ? new THREE.Box3().expandByObject(R.head).expandByObject(holder).expandByScalar(0.08) /* worn on the head: the head fills the view */ : sceneBox(), c = box3.getCenter(new V3()), s = box3.getSize(new V3());
+  const box3 = fitBox(), c = box3.getCenter(new V3()), s = box3.getSize(new V3()); camMoved = false; lastFit = { c: c.clone(), s: s.clone(), view: S.view };
   const w = stage.clientWidth || 1, h = stage.clientHeight || 1, aspect = w / h;
   const ins = overlayInsets();
   const f = clamp((ins.h - ins.top - ins.bot) / ins.h, 0.45, 1); // share of the height left free

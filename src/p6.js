@@ -288,7 +288,7 @@ function addUnit(left, top) {
 }
 $('unitAddL').addEventListener('click', () => addUnit(true));
 $('unitAddT').addEventListener('click', () => addUnit(false, true));
-function setSurf(v, key) { if (key === 'wallD' && viewDistOn()) key = 'viewD'; const k = key || S.place, lim = k === 'vanD' ? [80, 400] : k === 'vanGap' ? [100, 900] : k === 'vanSink' ? [500, 1400] : k === 'vanTap' ? [50, 400] : k === 'wallD' || k === 'viewD' ? [200, 3000] : k === 'plinthR' ? [0, 200] : k === 'plinthW' || k === 'plinthD' ? [50, 1500] : (k === 'wall' && winLook() ? [0, 2000] : SURF_LIM[k]) || [400, 1200]; if (!['table', 'desk', 'counter', 'vanity', 'vanD', 'vanGap', 'vanSink', 'vanTap', 'plinth', 'air', 'wall', 'wallD', 'viewD', 'plinthW', 'plinthD', 'plinthR'].includes(k) || !(v >= lim[0] && v <= lim[1])) return; S.surf = { ...(S.surf || {}), [k === 'wall' && winLook() ? 'sill' : k]: Math.round(v) }; refresh({ rebuild: true, refit: true }); }
+function setSurf(v, key) { if (key === 'wallD' && viewDistOn()) key = 'viewD'; const k = key || S.place, lim = k === 'vanD' ? [80, 400] : k === 'vanGap' ? [100, 900] : k === 'vanSink' ? [500, 1400] : k === 'vanTap' ? [50, 400] : k === 'wallD' || k === 'viewD' ? [200, 3000] : k === 'plinthR' ? [0, 200] : k === 'plinthW' || k === 'plinthD' ? [50, 1500] : (k === 'wall' && winLook() ? [0, 2000] : SURF_LIM[k]) || [400, 1200]; if (!['table', 'desk', 'counter', 'vanity', 'vanD', 'vanGap', 'vanSink', 'vanTap', 'plinth', 'air', 'wall', 'wallD', 'viewD', 'plinthW', 'plinthD', 'plinthR'].includes(k) || !(v >= lim[0] && v <= lim[1])) return; S.surf = { ...(S.surf || {}), [k === 'wall' && winLook() ? 'sill' : k]: Math.round(v) }; refresh({ rebuild: true, refit: 'soft' }); }
 $('surfIn').addEventListener('input', (e) => setSurf(+e.target.value));
 for (const [id, k] of [['plForm', 'plinthForm'], ['plMat', 'plinthMat']]) $(id).addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (!b) return; S.surf = { ...(S.surf || {}), [k]: b.dataset.v }; refresh({ rebuild: true }); }); // the plinth: a cube or a cylinder, solid or glass
 $('surfReset').addEventListener('click', () => { if (!S.surf) return; const n = { ...S.surf }; delete n[S.place]; if (S.place === 'plinth') { delete n.plinthW; delete n.plinthD; delete n.plinthR; delete n.plinthForm; delete n.plinthMat; } if (S.place === 'wall') { delete n.wallD; delete n.sill; } if (S.place === 'vanity') { delete n.vanD; delete n.vanGap; delete n.vanSink; delete n.vanTap; } delete n.viewD; S.surf = n; refresh({ rebuild: true, refit: true }); }); // the table, desk, counter, plinth or height back to its default
@@ -296,7 +296,7 @@ $('surfNum').addEventListener('change', (e) => setSurf(+e.target.value));
 for (const [id, k] of [['plW', 'plinthW'], ['plD', 'plinthD'], ['plR', 'plinthR'], ['wallD', 'wallD'], ['vanD', 'vanD'], ['vanGap', 'vanGap'], ['vanSink', 'vanSink'], ['vanTap', 'vanTap']]) { $(id).addEventListener('input', (e) => setSurf(+e.target.value, k)); $(id + 'n').addEventListener('change', (e) => setSurf(+e.target.value, k)); }
 /* detail sizes: a slider or a number sets one part; a button picks a material or armrests on/off */
 $('detReset').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); const lamp = ['lamp', 'lampS'].includes(detKind()); S.det = {}; if (lamp && S.base) S.h = S.base.h; detApply(); S.preset = S.preset || null; refresh({ rebuild: true, refit: true }); }); // every detail back to its default (a cap's brim, a lamp's parts…)
-function setDet(k, v) { const sp = detSpec().find((x) => x.k === k); if (!sp) return; if (!sp.opts) v = clamp(Math.round(+v / sp.step) * sp.step, sp.min, sp.max); else v = sp.opts.find((o) => String(o[0]) === String(v))[0]; if (lampDet(k, v)) { refresh({ rebuild: true, refit: true }); return; } S.det = { ...(S.det || {}), [k]: v }; if (sp.apply) { detApply(); refresh({ rebuild: true, refit: true }); } else refresh({ rebuild: true }); }
+function setDet(k, v) { const sp = detSpec().find((x) => x.k === k); if (!sp) return; if (!sp.opts) v = clamp(Math.round(+v / sp.step) * sp.step, sp.min, sp.max); else v = sp.opts.find((o) => String(o[0]) === String(v))[0]; if (lampDet(k, v)) { refresh({ rebuild: true, refit: 'soft' }); return; } S.det = { ...(S.det || {}), [k]: v }; if (sp.apply) { detApply(); refresh({ rebuild: true, refit: 'soft' }); } else refresh({ rebuild: true }); }
 for (const id of ['detRows', 'matRows']) $(id).addEventListener('input', (e) => { const el = e.target; if (el.dataset.det && el.value !== '' && (el.type === 'range' || !isNaN(+el.value))) { if (el.type === 'number' && (+el.value < +el.min || +el.value > +el.max)) return; setDet(el.dataset.det, el.value); } });
 for (const id of ['detRows', 'matRows']) $(id).addEventListener('change', (e) => { const el = e.target; if (el.type === 'number' && el.dataset.det) setDet(el.dataset.det, el.value); });
 for (const id of ['detRows', 'formRows', 'matRows']) $(id).addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b) setDet(b.parentElement.dataset.det, b.dataset.v); });
@@ -316,7 +316,7 @@ $('unitSeg').addEventListener('click', (e) => {
   S.row = S.row.map((u, j) => (j === S.pick ? { ...u, w: S.w, d: S.d, h: S.h } : u)); S.pick = i; Object.assign(S, { w: S.row[i].w, d: S.row[i].d, h: S.row[i].h });
   refresh({ rebuild: true, refit: true });
 });
-function setGap(v) { const su = sizeUnit(); if (!su || !(v >= 0 && v <= 3000)) return; S.row = S.row.map((u, i) => (i === S.pick ? { ...u, gap: Math.round(v) } : u)); refresh({ rebuild: true, refit: true }); } // the picked mockup's gap to its neighbour toward A
+function setGap(v) { const su = sizeUnit(); if (!su || !(v >= 0 && v <= 3000)) return; S.row = S.row.map((u, i) => (i === S.pick ? { ...u, gap: Math.round(v) } : u)); refresh({ rebuild: true, refit: 'soft' }); } // the picked mockup's gap to its neighbour toward A
 $('gapIn').addEventListener('input', (e) => setGap(+e.target.value));
 $('gapNum').addEventListener('change', (e) => setGap(+e.target.value));
 $('btnGhost').addEventListener('click', () => { S.pv = { on: 'ghost', ghost: 'off', off: 'on' }[personVis()]; syncUI(); }); // person shown, see-through, hidden, in turn
@@ -708,8 +708,8 @@ $('dimReset').addEventListener('click', () => { if (!S.base) return; if (sizeUni
   d.addEventListener('click', () => { if (d.disabled) return; const i = STOPS.indexOf(cur()); set(STOPS[(i < 0 ? 1 : i + 1) % STOPS.length]); });
   $('lensDef').addEventListener('click', () => { if (!d.disabled) set(S.view === 'first' ? 24 : 35); });
 }
-$('zoomIn').addEventListener('click', () => zoomView(0.8));
-$('zoomOut').addEventListener('click', () => zoomView(1.25));
+$('zoomIn').addEventListener('click', () => { camMoved = true; zoomView(0.8); });
+$('zoomOut').addEventListener('click', () => { camMoved = true; zoomView(1.25); });
 $('viewReset').addEventListener('click', () => refresh({ refit: true })); // only the view back to its start (turning, zoom, panning): every setting stays
 canvas.addEventListener('wheel', (e) => { if (S.view !== 'first') return; e.preventDefault(); zoomView(e.deltaY > 0 ? 1.08 : 1 / 1.08); }, { passive: false });
 segBind('postureSeg', 'posture', (v) => { S.posture = v; refresh({ refit: true }); });
@@ -841,7 +841,7 @@ function resize() {
   const half = orthoCam.top;
   orthoCam.left = -half * (w / h); orthoCam.right = half * (w / h); orthoCam.updateProjectionMatrix();
 }
-new ResizeObserver(() => { resize(); if (S.E) fitView(); }).observe(stage);
+let stageW = 0; new ResizeObserver(() => { resize(); const w = stage.clientWidth, turned = Math.abs(w - stageW) > 40; stageW = w; if (S.E && (!camMoved || turned)) fitView(); }).observe(stage); // a phone's address bar coming and going changes only the height: the person's own zoom stays
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(applyTheme);
