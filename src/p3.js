@@ -17,6 +17,9 @@ const controlsO = new OrbitControls(orthoCam, canvas);
 controlsP.zoomToCursor = true; // the wheel or a pinch closes in on what is under it, not the middle between the person and the product
 controlsO.zoomToCursor = true; controlsO.enableRotate = false; controlsO.enableDamping = true; controlsO.screenSpacePanning = true; controlsO.enabled = false;
 controlsO.mouseButtons.LEFT = THREE.MOUSE.PAN; controlsO.touches.ONE = THREE.TOUCH.PAN;
+/* a pinch in three.js 0.160 takes the fingers' point from pageX/Y against the canvas' place on screen, so on a scrolled page it closes in below the fingers
+   (on a phone: the feet). A touch on a scrolled page zooms on the middle instead, as + does; the mouse wheel and an unscrolled page keep zooming to the point */
+canvas.addEventListener('pointerdown', (e) => { const ok = e.pointerType !== 'touch' || (scrollX === 0 && scrollY === 0); controlsP.zoomToCursor = ok; controlsO.zoomToCursor = ok; }, true);
 
 scene.add(new THREE.HemisphereLight(0xffffff, 0x80848a, 1.45));
 const sun = new THREE.DirectionalLight(0xffffff, 2.3);

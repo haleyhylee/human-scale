@@ -1286,9 +1286,10 @@ html.pv .overlay .guide { display: none !important; }
   .stage .sinfo { left: 6px; top: 6px; } .stage .sfull { right: 6px; top: 6px; } .stage .sreset { right: 6px; bottom: 6px; }
   .stage > .scalebar { left: 12px; bottom: 16px; }
   .hs2 .stage .zoom { right: 6px; gap: 14px; }
-  /* the 3D view at 16:9 of the screen width */
-  .app.hs2 { grid-template-rows: 52px 56.25vw 46px auto auto auto auto; }
-  .hs2 > .mtabs { top: calc(52px + 56.25vw); }
+  /* the 3D view at 3:4 of the screen width (capped below) */
+  .app.hs2 { --stageh: min(133.33vw, 60vh); grid-template-rows: 52px var(--stageh) 46px auto auto auto auto; } /* 3:4, taller than wide, but never more than 60% of the screen so the panels below keep room */
+  @supports (height: 1svh) { .app.hs2 { --stageh: min(133.33vw, 60svh); } }
+  .hs2 > .mtabs { top: calc(52px + var(--stageh)); }
   /* measuring the screen and actual size belong to the view tab */
   .hs2:not([data-mtab="view"]) > .bl { display: none; }}
 </style>
