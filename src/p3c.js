@@ -78,7 +78,7 @@ function kind() {
   if (S.shape === 'cup' || S.look === 'tumbler' || S.look === 'case' || S.look === 'pouch') return 'small';
   if (S.look === 'purifier' || S.look === 'coffee') return 'dispenser';
   if (S.source === 'box' && (S.look === 'banner' || S.look === 'aboard' || S.look === 'signstand' || S.look === 'fmirror')) return 'floor'; // signs stand on the floor (or a plinth): never on a table, a ledge or in the hand
-  if (S.look === 'airpurifier' || S.look === 'bin' || S.look === 'floorlamp' || S.look === 'robot' || S.look === 'armlamp' || S.look === 'pendant' || S.look === 'shelf') return 'floor';
+  if (S.look === 'airpurifier' || S.look === 'bed' || S.look === 'bin' || S.look === 'floorlamp' || S.look === 'robot' || S.look === 'armlamp' || S.look === 'pendant' || S.look === 'shelf') return 'floor';
   return 'free';
 }
 const PLACE_OK = { bag: ['back', 'hand', 'floor', 'plinth', 'air'], luggage: ['floor', 'plinth', 'air'], pack: ['back', 'floor', 'plinth', 'air'], lamp: ['desk', 'table', 'counter', 'vanity', 'plinth', 'air'], worn: ['head'], flat: ['hand', 'desk', 'plinth', 'air'], laptop: ['table', 'desk', 'plinth', 'air'], small: ['hand', 'desk', 'table', 'counter', 'vanity', 'plinth', 'air'], dispenser: ['counter', 'vanity', 'table', 'desk', 'plinth', 'air'], floor: ['floor', 'plinth', 'air'], window: [], mouse: ['desk', 'table', 'plinth', 'air'], monitor: ['desk', 'table', 'plinth', 'air'], tv: ['table', 'plinth', 'floor', 'air'] }; // plinth: a plain cube to stand it on; air: floating at a set height
@@ -103,7 +103,7 @@ const ctrlKind = () => ['free', 'dispenser', 'floor', 'lamp', 'monitor', 'tv'].i
 const ctrlOff = () => ctrlKind() && !!S.noCtrl; // controls switched off: it is only looked at
 const lookCtrl = () => S.source === 'box' && S.look === 'standac' && !ctrlOff(); // a display up top that is looked at, not touched (run from the remote)
 const lookAtIt = () => lookOnly() && !carried() && !atDesk();
-const grabbable = () => lookAtIt() && S.source === 'box' && !['banner', 'aboard', 'signstand', 'fmirror', 'pot', 'pan', 'kettle', 'snowman', 'teddy'].includes(S.look) && (kind() === 'free' || kind() === 'mouse' || S.look === 'paper' || S.shape === 'ring') && S.place !== 'wall'; // a mockup with no controls on: Play takes hold of it where it lies
+const grabbable = () => lookAtIt() && S.source === 'box' && !['banner', 'aboard', 'signstand', 'fmirror', 'bed', 'pot', 'pan', 'kettle', 'snowman', 'teddy'].includes(S.look) && (kind() === 'free' || kind() === 'mouse' || S.look === 'paper' || S.shape === 'ring') && S.place !== 'wall'; // a mockup with no controls on: Play takes hold of it where it lies
 const GRAB_MAX = 0.11; // narrower than this (in its narrow direction) goes in one fist // set down only to be looked at (a sheet, a mug, controls off): in use, the person stands at it and looks at it
 const hasControls = () => ctrlKind() && !ctrlOff(); // the others are simply held, worn, typed on or looked at
 const typedOn = () => S.source === 'box' && (S.shape === 'laptop' || S.look === 'keyboard'); // typed on: a laptop or a computer keyboard
@@ -128,7 +128,7 @@ const vanTap = () => (S.surf && S.surf.vanTap ? Math.min(S.surf.vanTap / 1000, 0
 const vanSink = () => (S.surf && S.surf.vanSink ? Math.min(S.surf.vanSink / 1000, SURF.vanity) : Math.max(0.62, SURF.vanity - 0.17)); // the basin's counter in front of the ledge: set (up to the ledge's own height, flush with it), or following it
 const VAN_SINK_D = 0.48;
 const cookOn = () => S.source === 'box' && ['pan', 'pot'].includes(S.look) && S.place === 'counter'; // a pan or pot on the counter: on an induction hob
-const viewDistOn = () => S.source === 'box' && ['aboard', 'signstand', 'fmirror', 'banner', 'pendant'].includes(S.look) && S.place === 'floor' && !S.supOff; // a pendant: how far the person stands from under it // a sign stood on the floor: looked at from a set distance
+const viewDistOn = () => S.source === 'box' && ['aboard', 'signstand', 'fmirror', 'bed', 'banner', 'pendant'].includes(S.look) && S.place === 'floor' && !S.supOff; // a pendant: how far the person stands from under it // a sign stood on the floor: looked at from a set distance
 const viewDist = () => (S.surf && S.surf.viewD ? S.surf.viewD / 1000 : APPLIANCE_GAP[S.look] || 1);
 const wallDist = () => (S.surf && S.surf.wallD ? S.surf.wallD / 1000 : S.source === 'box' && S.look === 'shelf' ? dims().D + 0.35 : S.source === 'box' && S.look === 'frame' ? 1 : S.source === 'box' && S.look === 'tv' ? Math.max(1.2, ((PRESETS[S.pkey] && PRESETS[S.pkey].diag) || 65) * 0.0254 * 1.2) : Math.max(0.45, 1.1 * Math.max(rowExt().w, dims().H))); // from the wall to the person's toes (m)
 const carried = () => S.place === 'hand' || S.place === 'head' || S.place === 'back'; // held in the hands, or worn on the head or the back
@@ -369,7 +369,14 @@ DETAIL.dmirror = [{ k: 'form', ko: '거울 모양', en: 'Mirror shape', opts: [[
   DR('tilt', '거울 각도 (0° = 수직, +는 위가 뒤로)', 'Mirror angle (0° upright, + leans back)', -80, 80, 10, 1, '°'), { k: 'stand', ko: '받침', en: 'Stand', opts: [['fork', 'U자 받침', 'Fork'], ['post', '기둥', 'Post']], def: 'fork' }, MAT_ROW, ANOD_ROW];
 DETAIL.tshirt = [{ k: 'tsize', ko: '사이즈', en: 'Size', opts: [['S', 'S', 'S'], ['M', 'M', 'M'], ['L', 'L', 'L'], ['XL', 'XL', 'XL'], ['XXL', 'XXL', 'XXL']], def: 'M', apply: true },
   { k: 'fit', ko: '핏', en: 'Fit', opts: [['reg', '레귤러', 'Regular'], ['boxy', '박스핏', 'Boxy'], ['over', '오버핏', 'Oversized']], def: 'reg', apply: true },
-  { k: 'sleeve', ko: '소매', en: 'Sleeves', opts: [['short', '반팔', 'Short'], ['long', '긴팔', 'Long']], def: 'short', apply: true }];
+  { k: 'sleeve', ko: '소매', en: 'Sleeves', opts: [['short', '반팔', 'Short'], ['long', '긴팔', 'Long']], def: 'short', apply: true },
+  { ...DR('prW', '프린트 크기 (폭)', 'Print size (width)', 40, 500, 260), show: () => !!USER_IMG.tee }, { ...DR('prY', '프린트 위치 (목에서 아래로)', 'Print position (down from the neck)', 0, 500, 70), show: () => !!USER_IMG.tee }];
+DETAIL.bed = [{ k: 'bsize', ko: '크기', en: 'Size', opts: [['S', '싱글', 'Single'], ['SS', '슈퍼싱글', 'Super single'], ['Q', '퀸', 'Queen'], ['K', '킹', 'King']], def: 'SS', apply: true },
+  { k: 'btype', ko: '형태', en: 'Type', opts: [['head', '헤드 있음', 'Headboard'], ['frame', '헤드 없음', 'No headboard'], ['mat', '매트리스만', 'Mattress only']], def: 'head', apply: true },
+  { ...DR('mt', '매트리스 두께', 'Mattress thickness', 100, 400, 250), apply: true }, { ...DR('fh', '프레임 높이', 'Frame height', 50, 500, 200), apply: true, show: () => dv('btype') !== 'mat' },
+  { ...DR('hh', '헤드 높이 (바닥에서)', 'Headboard height (from the floor)', 600, 1500, 1000), apply: true, show: () => dv('btype') === 'head' },
+  { k: 'bedding', ko: '이불·베개', en: 'Bedding', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on', apply: true }, FRAME_ROW('wood')];
+
 DETAIL.fmirror = [{ k: 'stand', ko: '받침', en: 'Stand', opts: [['easel', '뒷다리로 기대기', 'Back leg'], ['swing', '양쪽 기둥', 'Side posts']], def: 'easel', apply: true },
   { ...DR('tilt', '거울 각도 (0° = 수직, +는 위가 뒤로)', 'Mirror angle (0° upright, + leans back)', -15, 25, 8, 1, '°'), apply: true },
   { k: 'form', ko: '거울 모양', en: 'Mirror shape', opts: [['rect', '사각', 'Rectangle'], ['round', '둥근 모서리', 'Rounded'], ['arch', '아치', 'Arch'], ['oval', '타원', 'Oval']], def: 'rect' },
@@ -395,6 +402,7 @@ function detApply0() {
   else if (S.look === 'frame') { const [a, b] = { S: [150, 200], M: [250, 320], L: [350, 450], art: [500, 1200] }[dv('fsize')], land = dv('forient') === 'land'; S.w = land ? b : a; S.h = land ? a : b; S.d = 22; if (dv('fsize') === 'art') S.place = 'wall'; // portrait or landscape; the art-wall size only hangs
     if (S.place !== 'wall' && +dv('lean') > frameLeanMax()) { S.lay = 'flat'; S.det = { ...S.det, lean: 9 }; } } // leaned back past what its leg can prop: laid down instead
   else if (S.look === 'washer') { const on = dv('dryer') === 'on'; S.h = on ? 1880 : 850; S.ctrl = on ? 940 : 800; } // a dryer stacked on top: the controls on the strip between them
+  else if (S.look === 'bed') { const b = bedLay(); S.w = Math.round(b.W * 1000); S.d = Math.round(b.D * 1000); S.h = Math.round(b.H * 1000); S.ctrl = Math.round(b.top * 1000); } // the mattress size and the frame set the box
   else if (S.look === 'tshirt') { const t = teeLay(); S.w = Math.round(t.W * 1000); S.h = Math.round(t.H * 1000); S.d = 60; } // the size chart, the fit and the sleeves set the outline
   else if (S.look === 'fmirror') { if (dv('stand') !== 'swing' && (+dv('tilt') || 0) < 3) S.det = { ...S.det, tilt: 3 }; S.d = Math.round(fmirLay(S.w / 1000, S.h / 1000).d * 1000); } // leaned on its leg it can't stand upright or tip forward
   else if (S.look === 'signstand') { const [a, b] = SIGN_SIZES[dv('ssize')], land = dv('sorient') === 'land'; S.w = Math.max((land ? b : a) + 40, 320); S.d = 320; S.h = Math.max(S.h, (land ? a : b) + 600); } // the frame round the poster, over a 32 cm base
@@ -440,7 +448,7 @@ function detKind() {
   if (S.look === 'mouse' && S.source === 'box') return S.style === 'vertical' ? 'mouseV' : null;
   if (S.look === 'monitor' && S.source === 'box') return S.style === 'curved' ? 'monitorC' : 'monitor';
   if (S.look === 'frame' && S.source === 'box') return 'pframe'; // a picture frame (the shape 'frame', an open box frame, has its own rows)
-  if (['washer', 'humidifier', 'bin', 'signstand', 'fmirror', 'tshirt', 'aboard', 'banner', 'standac', 'wallac', 'cushion', 'window'].includes(S.look) && S.source === 'box') return S.look; // plates and bowls share the lathe, not the choices
+  if (['washer', 'humidifier', 'bin', 'signstand', 'fmirror', 'tshirt', 'bed', 'aboard', 'banner', 'standac', 'wallac', 'cushion', 'window'].includes(S.look) && S.source === 'box') return S.look; // plates and bowls share the lathe, not the choices
   if (['tube', 'pump', 'lipstick', 'cream', 'trap', 'bowl', 'jar', 'trolley', 'stroller'].includes(S.look) && S.source === 'box') return S.look; // book and disc: the plain mockups' material row
   if (isProp()) return ['cube', 'cyl', 'plinthp', 'plate'].includes(S.pkey) ? 'propR' : S.pkey === 'cone' ? 'cone' : S.pkey === 'sphere' ? 'propS' : S.pkey === 'disc' ? 'disc' : S.look === 'book' ? null : 'prop'; // a book: no material to choose
   if (S.look === 'hobo') return 'hobo';
@@ -1130,7 +1138,7 @@ function userImgMat(slot, fw, fh) {
     tex = u.tex.clone(); tex.needsUpdate = true;
     if (ia > fa) { tex.repeat.set(fa / ia, 1); tex.offset.set((1 - fa / ia) / 2, 0); } else { tex.repeat.set(1, ia / fa); tex.offset.set(0, (1 - ia / fa) / 2); }
   }
-  const m = slot === 'mug' ? new THREE.MeshPhysicalMaterial({ map: tex, roughness: 0.32, clearcoat: 0.8, clearcoatRoughness: 0.12 }) : ['paper', 'bag', 'book', 'frame', 'card', 'photocard', 'brochure', 'banner', 'aboard', 'sign', 'pillow', 'tee'].includes(slot) ? new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 }) : new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }); // paper takes the light, a screen gives its own
+  const m = slot === 'mug' ? new THREE.MeshPhysicalMaterial({ map: tex, roughness: 0.32, clearcoat: 0.8, clearcoatRoughness: 0.12 }) : ['paper', 'bag', 'book', 'frame', 'card', 'photocard', 'brochure', 'banner', 'aboard', 'sign', 'pillow', 'tee'].includes(slot) ? new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9, ...(slot === 'tee' ? { transparent: true, alphaTest: 0.03 } : {}) }) : new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }); // paper takes the light, a screen gives its own
   IMG_MATS.set(key, m); return m;
 }
 function setUserImg(slot, img) { // one image for everything: put on a sheet, it is on the screen, the sign, the mug and the rest too (slot kept for the callers)
@@ -2306,6 +2314,7 @@ function buildProduct() {
   else if (S.look === 'signstand' && S.shape === 'box') signStandGeo(holder, W, D, Hh);
   else if (S.look === 'fmirror' && S.shape === 'box') fmirrorGeo(holder, W, D, Hh);
   else if (S.look === 'tshirt' && S.shape === 'box') teeGeo(holder, W, D, Hh);
+  else if (S.look === 'bed' && S.shape === 'box') bedGeo(holder, W, D, Hh);
   else if (S.look === 'microwave' && S.shape === 'box') microwaveGeo(holder, W, D, Hh);
   else if (S.look === 'ricecooker' && S.shape === 'box') riceCookerGeo(holder, W, D, Hh);
   else if (S.look === 'humidifier' && S.shape === 'box') humidifierGeo(holder, W, D, Hh);
@@ -2782,6 +2791,36 @@ function bannerGeo(group, W, D, H) {
 /* an A-board: two framed panels leaning together at the top, a stay between them, your image on the front */
 const SIGN_SIZES = { A4: [210, 297], A3: [297, 420], A2: [420, 594] }; // the poster (mm, portrait)
 /* a sign stand: a round weighted base, a telescoping pole with its locking collar, a black snap frame on top with the poster facing the person */
+/* a bed: a mattress (single to king, 2 m long) on a frame, with a headboard or without, or the mattress alone on the floor; bedding over it */
+const BED_SIZES = { S: 1000, SS: 1100, Q: 1500, K: 1600 }; // mattress widths (mm), Korean sizes
+function bedLay() {
+  const mw = BED_SIZES[dv('bsize')] / 1000 || 1.1, ml = 2.0, type = dv('btype') || 'head', mat = type === 'mat', head = type === 'head', fr = mat ? 0 : 0.035, fh = mat ? 0 : (+dv('fh') || 200) / 1000, mt = (+dv('mt') || 250) / 1000, ht = head ? 0.07 : 0;
+  const top = fh + mt, bed = dv('bedding') !== 'off', hh = head ? Math.max((+dv('hh') || 1000) / 1000, top + 0.15) : 0;
+  return { mw, ml, mat, head, fr, fh, mt, ht, top, bed, hh, W: mw + 2 * fr, D: ml + 2 * fr + ht, H: Math.max(hh, top + (bed ? 0.15 : 0)) };
+}
+function bedGeo(group, W, D, H) {
+  const b = bedLay(), own = meshIn(group), fm = frameMatOf(dv('fmat'), mats.foam), cloth = new THREE.MeshStandardMaterial({ color: 0xf4f3ef, roughness: 0.95 }), cz = -b.fr - b.ml / 2;
+  const duvet = new THREE.MeshPhysicalMaterial({ color: prodCol(), roughness: 0.95, sheen: 0.4, sheenRoughness: 0.8 });
+  if (!b.mat) {
+    part('프레임', 'Frame');
+    own(new THREE.BoxGeometry(b.W - 0.02, Math.max(0.02, b.fh - 0.03), b.ml + 2 * b.fr - 0.02).translate(0, b.fh / 2 + 0.015 - 0.015, cz), fm); // the base
+    const rh = Math.min(0.08, b.mt * 0.35), ry = b.fh + rh / 2 - 0.01; // the rails round the mattress, a little up its sides
+    for (const sx of [-1, 1]) own(new RoundedBoxGeometry(b.fr, b.fh + rh, b.ml + 2 * b.fr, 2, 0.008).translate(sx * (b.W - b.fr) / 2, (b.fh + rh) / 2, cz), fm);
+    for (const z of [-b.fr / 2, -b.fr * 1.5 - b.ml]) own(new RoundedBoxGeometry(b.W, b.fh + rh, b.fr, 2, 0.008).translate(0, (b.fh + rh) / 2, z), fm);
+    if (b.head) { part('헤드', 'Headboard'); own(new RoundedBoxGeometry(b.W, b.hh, b.ht, 4, 0.02).translate(0, b.hh / 2, -b.D + b.ht / 2), fm); }
+  }
+  part('매트리스', 'Mattress');
+  own(new RoundedBoxGeometry(b.mw, b.mt, b.ml, 4, Math.min(0.05, b.mt * 0.3)).translate(0, b.fh + b.mt / 2, cz), cloth);
+  if (b.bed) {
+    part('이불', 'Duvet'); const dl = b.ml * 0.7, dz = -b.fr - dl / 2; // over the foot and the middle, folded back below the pillows
+    own(new RoundedBoxGeometry(b.mw + 0.08, Math.min(0.3, b.mt * 0.6) + 0.05, dl, 4, 0.03).translate(0, b.top - Math.min(0.3, b.mt * 0.6) / 2 + 0.025, dz + 0.02), duvet);
+    own(new RoundedBoxGeometry(b.mw + 0.06, 0.045, 0.22, 4, 0.02).translate(0, b.top + 0.04, -b.fr - dl + 0.12), duvet); // the fold
+    part('베개', 'Pillows'); const n = b.mw >= 1.4 ? 2 : 1, pw = n === 2 ? Math.min(0.6, b.mw / 2 - 0.08) : Math.min(0.6, b.mw - 0.3);
+    for (let i = 0; i < n; i++) own(new RoundedBoxGeometry(pw, 0.12, 0.4, 4, 0.05).translate(n === 2 ? (i ? 1 : -1) * (pw / 2 + 0.04) : 0, b.top + 0.055, -b.fr - b.ml + 0.28), cloth);
+  }
+  part();
+  group.userData.bed = b;
+}
 /* a T-shirt on a hanger, hung on a wall hook: laid out from a size chart (chest across, length), the fit and the sleeves */
 const TEE_SIZES = { S: [500, 680], M: [530, 700], L: [560, 720], XL: [590, 740], XXL: [620, 760] }; // chest across, flat; length from the shoulder (mm)
 const TEE_FIT = { reg: { dc: 0, dl: 0, sh: 0.86, ah: 0.21, so: 0.165, sl: 0.2, ang: 40, nd: 0.085 }, boxy: { dc: 60, dl: -40, sh: 1.0, ah: 0.25, so: 0.19, sl: 0.21, ang: 34, nd: 0.075 }, over: { dc: 120, dl: 30, sh: 1.04, ah: 0.27, so: 0.21, sl: 0.25, ang: 30, nd: 0.08 } };
@@ -2793,7 +2832,7 @@ function teeLay(size = dv('tsize') || 'M', fit = dv('fit') || 'reg', sleeve = dv
 const TEE_MAT = new THREE.MeshPhysicalMaterial({ roughness: 0.95, sheen: 0.35, sheenRoughness: 0.8, sheenColor: new THREE.Color(0xffffff) }), TEE_IN = new THREE.MeshStandardMaterial({ roughness: 1 });
 function teeGeo(group, W, D, H) {
   const t = teeLay(), { C, Lg, Sh, sl, ang, cuff, ah, nw, nd, hook } = t, own = meshIn(group);
-  TEE_MAT.color.set(prodCol()); TEE_IN.color.set(prodCol()).multiplyScalar(0.55);
+  const tc = S.color || '#f3f2ee'; TEE_MAT.color.set(tc); TEE_IN.color.set(tc).multiplyScalar(0.55); // white unless a colour is picked
   const g = new THREE.Group(); g.scale.set(W / t.W, H / t.H, 1); group.add(g); const G = meshIn(g); // stretched with the box if its size is typed in
   const ex = (shape, th) => new THREE.ExtrudeGeometry(shape, { depth: th, bevelEnabled: true, bevelThickness: 0.007, bevelSize: 0.007, bevelSegments: 3, curveSegments: 16 });
   const sp = new THREE.Vector2(Sh / 2, Lg - 0.035), A = new THREE.Vector2(C / 2, Lg - ah);
@@ -2813,8 +2852,8 @@ function teeGeo(group, W, D, H) {
   G(new THREE.ShapeGeometry(ins).translate(0, 0, 0.0005), TEE_IN); // the inside of the back, seen through the neck
   const rib = []; for (let i = 0; i <= 32; i++) { const u = i / 16, v = u <= 1 ? fr(u) : fr(2 - u); rib.push(new THREE.Vector3(u <= 1 ? v.x : -v.x, v.y, 0.0005)); }
   G(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rib), 64, 0.006, 8, false), TEE_MAT); // the rib round it
-  const pw = Math.min(0.26, C * 0.48), ph = pw * 1.1, im = userImgMat('tee', pw, ph);
-  if (im) { part('프린트', 'Print'); G(new THREE.PlaneGeometry(pw, ph).translate(0, Lg - nd - 0.07 - ph / 2, 0.0012), im); } // your print on the chest
+  const u = USER_IMG.tee, pw = Math.min((+dv('prW') || 260) / 1000, C * 0.98), ph = u ? pw * u.h / u.w : pw, py = Lg - nd + 0.0 - (+dv('prY') || 0) / 1000 - ph / 2, im = u && userImgMat('tee', pw, ph);
+  if (im) { part('프린트', 'Print'); G(new THREE.PlaneGeometry(pw, ph).translate(0, Math.max(ph / 2 + 0.01, py), 0.0012), im); } // your print, its whole picture at the width and drop you set from the neck
   part('옷걸이', 'Hanger');
   const hz = -0.012, hk = new THREE.CatmullRomCurve3([[0, Lg - 0.03, hz], [0, Lg + 0.045, hz], [0, Lg + 0.08, hz - 0.008], [0, Lg + 0.094, hz - 0.026], [0, Lg + 0.082, hz - 0.044], [0, Lg + 0.062, hz - 0.046]].map((p) => new THREE.Vector3(...p)));
   G(new THREE.TubeGeometry(hk, 48, 0.0022, 8, false), steel);
@@ -3878,7 +3917,7 @@ function flatTop() {
   return t;
 }
 /* how far the toes stay from big things on the floor (m): room to stand back, and for a door to swing past */
-const APPLIANCE_GAP = { pendant: 0.5, banner: 1.1, aboard: 0.85, signstand: 0.85, fmirror: 1.0, fridge: 0.32, washer: 0.16, standac: 0.38, airpurifier: 0.1, bin: 0.12, purifier: 0.25, door: 0.16, luggage: 0.03, wardrobe: 0.3, trolley: 0.18, stroller: 0.12, floorlamp: 0.12 };
+const APPLIANCE_GAP = { pendant: 0.5, banner: 1.1, aboard: 0.85, signstand: 0.85, fmirror: 1.0, bed: 0.35, fridge: 0.32, washer: 0.16, standac: 0.38, airpurifier: 0.1, bin: 0.12, purifier: 0.25, door: 0.16, luggage: 0.03, wardrobe: 0.3, trolley: 0.18, stroller: 0.12, floorlamp: 0.12 };
 function planHands() {
   const A = S.A, HD = A.hd;
   S.handRest = A.seated ? flatPose() : restPose(); // seated, the hands lie flat on the thighs (or on the beanbag)

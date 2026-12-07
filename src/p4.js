@@ -129,6 +129,18 @@ function teeChecks(A, add, push) {
   add(L('기장', 'Length'), hem > A.hipY + 0.06 ? L(`입으면 밑단이 ${cm(hem)}cm 높이 · 허리 근처라 크롭 느낌이에요`, `Worn, the hem is ${cm(hem)} cm up, near the waist: cropped`) : hem > crotch ? L(`입으면 밑단이 ${cm(hem)}cm 높이 · 골반에 걸쳐요`, `Worn, the hem is ${cm(hem)} cm up, at the hips`) : hem > crotch - 0.12 ? L(`입으면 밑단이 ${cm(hem)}cm 높이 · 엉덩이를 덮어요`, `Worn, the hem is ${cm(hem)} cm up, over the seat`) : L(`입으면 밑단이 ${cm(hem)}cm 높이 · 허벅지까지 내려와 롱 기장이에요`, `Worn, the hem is ${cm(hem)} cm up, down the thighs: long`), 'info');
   if (slv === 'warn') { const order = Object.keys(TEE_SIZES), i = order.indexOf(t.size), up = order.slice(i + 1).find((k) => teeLay(k).Sh - bi >= 0.03); if (up) push(`tee-size:${S.persona}:${t.size}`, 'warn', L(`${up} 사이즈면 어깨가 편해요.`, `Size ${up} fits the shoulders.`), L('적용', 'Apply'), () => { S.det = { ...S.det, tsize: up }; detApply0(); }); }
 }
+/* a bed: sitting on its edge (the mattress top against the back of the knee), lying on it (its length against the height), and room across */
+function bedChecks(A, add, push) {
+  const b = holder.userData.bed; if (!b) return;
+  const k = S.scale, cm = (m) => Math.round(m * 100), top = b.top * k, d = top - A.popliteal, old = /^elder/.test(S.persona);
+  const lv = d < -0.1 ? (old ? 'warn' : 'info') : d > 0.08 ? 'info' : 'good';
+  add(L('걸터앉기', 'Sitting on the edge'), d < -0.1 ? L(`매트리스 윗면 ${cm(top)}cm · 오금보다 ${cm(-d)}cm 낮아 일어서기 힘들어요${old ? ' · 어르신에겐 부담돼요' : ''}`, `Mattress top ${cm(top)} cm · ${cm(-d)} cm below the back of the knee: hard to get up${old ? ', hard for an older person' : ''}`) : d > 0.08 ? L(`매트리스 윗면 ${cm(top)}cm · 오금보다 ${cm(d)}cm 높아 발이 바닥에 잘 안 닿아요`, `Mattress top ${cm(top)} cm · ${cm(d)} cm above the back of the knee: the feet barely reach the floor`) : L(`매트리스 윗면 ${cm(top)}cm · 오금 높이와 비슷해 앉고 일어서기 편해요`, `Mattress top ${cm(top)} cm · about knee-crease height: easy to sit and stand`), lv);
+  if (lv !== 'good' && !b.mat) { const want = Math.round(clamp((A.popliteal / k - b.mt) * 1000, 50, 500) / 10) * 10; if (want !== Math.round(b.fh * 1000)) push(`bed-fh:${S.persona}:${Math.round(b.fh * 1000)}`, lv, L(`프레임 높이를 ${Math.round(b.fh * 1000)}→${want}mm로 하면 걸터앉기 편해요.`, `A ${want} mm frame (now ${Math.round(b.fh * 1000)}) suits sitting on the edge.`), L('적용', 'Apply'), () => { S.det = { ...S.det, fh: want }; detApply0(); }); }
+  const len = b.ml * k, need = A.H + 0.2;
+  add(L('길이', 'Length'), len >= need ? L(`매트리스 ${cm(len)}cm · 키 + ${cm(len - A.H)}cm라 누워도 발이 안 나와요`, `Mattress ${cm(len)} cm · height + ${cm(len - A.H)} cm: the feet stay on it`) : L(`매트리스 ${cm(len)}cm · 키 + 20cm(${cm(need)}cm)보다 짧아 발이 끝에 닿거나 나와요`, `Mattress ${cm(len)} cm · shorter than height + 20 cm (${cm(need)} cm): the feet reach the end`), len >= need ? 'good' : 'warn');
+  const w = b.mw * k, sh = 2 * A.shoulderHalf;
+  add(L('폭', 'Width'), w < 1.3 ? L(`폭 ${cm(w)}cm · 1인용 · 어깨너비(${cm(sh)}cm)의 ${(w / sh).toFixed(1)}배라 ${w / sh >= 2.5 ? '뒤척여도 여유 있어요' : '돌아눕기엔 빠듯해요'}`, `${cm(w)} cm across · for one · ${(w / sh).toFixed(1)}× the shoulders: ${w / sh >= 2.5 ? 'room to turn over' : 'tight to turn over'}`) : L(`폭 ${cm(w)}cm · 2인이면 한 사람에 ${cm(w / 2)}cm (어깨너비 ${cm(sh)}cm)`, `${cm(w)} cm across · for two, ${cm(w / 2)} cm each (shoulders ${cm(sh)} cm)`), w >= 1.3 && w / 2 < sh * 1.7 ? 'info' : w < 1.3 && w / sh < 2.5 ? 'info' : 'good');
+}
 function evaluate() {
   S.nod = 0; // the head upright unless it is looking down at something (set below)
   const A = S.A, p = PP(), P = dims(), sy = SURF[S.place], who = pLabel(PERSONAS[S.persona]), whoEn = who.toLowerCase(), ok = L('적용', 'Apply');
@@ -281,6 +293,7 @@ function evaluate() {
     if (stacked() && S.row.length > 1) add(L('쌓기', 'Stacked'), L(`${S.row.length}개 · 쌓은 높이 ${mmi((stackY().total / 1000) * S.scale)}mm`, `${S.row.length} stacked · ${mmi((stackY().total / 1000) * S.scale)} mm tall`), 'info');
     else if (rowProp() && rowUnits() && S.row.length > 1) add(L('여러 개', 'Side by side'), L(`${S.row.length}개 · 전체 폭 ${mmi((rowSpan().total / 1000) * S.scale)}mm · 사람은 메인 A를 봐요`, `${S.row.length} of them · ${mmi((rowSpan().total / 1000) * S.scale)} mm overall · the person looks at A, the main one`), 'info');
     if (S.source === 'box' && S.look === 'tshirt') teeChecks(A, add, push);
+    if (S.source === 'box' && S.look === 'bed') bedChecks(A, add, push);
     if (S.source === 'box' && S.look === 'fmirror') { human.updateMatrixWorld(true); c.y = human.localToWorld(b0.eye.clone()).y; fmirChecks(A, b0, add, push); } // a mirror: the eyes meet their own, level
     const tl = human.worldToLocal(c.clone()), dz = Math.max(0.05, tl.z - b0.eye.z), dy = eyeY - tl.y, dist = Math.hypot(dz, dy), ang = Math.atan2(dy, dz) * 180 / Math.PI;
     S.nod = clamp(deg(ang) - deg(22), 0, deg(40)); // the eyes drop about 22°, the neck bows for the rest
