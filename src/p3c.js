@@ -178,7 +178,7 @@ function stoolRing(H, W, y) {
 // ceramic: a white glaze with no clear coat (a clear coat with no surroundings to reflect goes black round every rim and edge)
 const TOP_MAT = { ceramic: new THREE.MeshStandardMaterial({ color: 0xf3f1ec, roughness: 0.3, metalness: 0 }), wood: new THREE.MeshStandardMaterial({ color: 0x9c6b43, roughness: 0.72 }), glass: new THREE.MeshStandardMaterial({ color: 0xcfe2e4, roughness: 0.06, transparent: true, opacity: 0.4, depthWrite: false }), metal: new THREE.MeshStandardMaterial({ metalness: 1, roughness: 0.12, envMap: mats.metal.envMap, envMapIntensity: 1 }) }; TOP_MAT.metal.color = mats.foam.color; TOP_MAT.leather = new THREE.MeshPhysicalMaterial({ roughness: 0.5, sheen: 0.6, sheenRoughness: 0.45, clearcoat: 0.25, clearcoatRoughness: 0.5 }); TOP_MAT.leather.color = mats.foam.color; // leather in the product's colour: a soft sheen // polished metal in the product's colour (white: chrome)
 /* a frame's own material (legs, bases, stands), apart from the body: 'same' follows the body's material where there is one */
-const FMAT_OPTS = [['solid', '제품색', 'Product colour'], ['black', '블랙', 'Black'], ['white', '화이트', 'White'], ['chrome', '크롬', 'Chrome'], ['alu', '알루미늄', 'Aluminium'], ['wood', '나무', 'Wood'], ['custom', '직접 고르기', 'Custom']];
+const FMAT_OPTS = [['solid', '제품색', 'Product colour'], ['black', '블랙 메탈', 'Black metal'], ['white', '화이트', 'White'], ['chrome', '크롬', 'Chrome'], ['alu', '알루미늄', 'Aluminium'], ['wood', '나무', 'Wood'], ['custom', '직접 고르기', 'Custom']];
 const FRAME_ROW = (def = 'solid', same = false) => ({ k: 'fmat', ko: '프레임 재질', en: 'Frame material', opts: same ? [same === 'def' ? ['same', '기본', 'Default'] : ['same', '본체와 같게', 'Same as body'], ...FMAT_OPTS] : FMAT_OPTS, def });
 let FMATS = null, CUSTOM_M = null;
 const customMat = () => { CUSTOM_M = CUSTOM_M || new THREE.MeshStandardMaterial({ roughness: 0.42, metalness: 0.15 }); CUSTOM_M.color.set(dv('fhex') || '#2b2b2b'); return CUSTOM_M; }; // a frame, stem or rail painted in a colour picked for it
@@ -219,8 +219,8 @@ function lampDet(k, v) {
   return true;
 }
 const mushForm = () => (S.det && S.det.hform) || 'dome'; // read straight off the details: the rows themselves depend on it (a ball has no height of its own)
-const STEM_COL = (ko, en) => ({ k: 'stemCol', ko: ko.replace('색', '재질'), en: en.replace('colour', 'material'), opts: [['same', '솔리드', 'Solid'], ['black', '블랙', 'Black'], ['wood', '나무', 'Wood'], ['metal', '크롬', 'Chrome'], ['anod', '무광 메탈', 'Anodized'], ['glass', '유리', 'Glass'], ['custom', '직접 고르기', 'Custom']], def: 'same' }); // a lamp's stem (and base): solid in the product colour by default, or another material
-const stemMat = () => { const k = dv('stemCol'); return k === 'custom' ? customMat() : k === 'black' ? mats.stemBlack : k === 'same' || !k ? mats.foam : k === 'anod' ? anodMat() : TOP_MAT[k] || mats.foam; };
+const STEM_COL = (ko, en, def = 'black') => ({ k: 'stemCol', ko: ko.replace('색', '재질'), en: en.replace('colour', 'material'), opts: [['same', '솔리드', 'Solid'], ['black', '블랙 메탈', 'Black metal'], ['wood', '나무', 'Wood'], ['metal', '크롬', 'Chrome'], ['anod', '무광 메탈', 'Anodized'], ['glass', '유리', 'Glass'], ['custom', '직접 고르기', 'Custom']], def }); // a lamp's stem (and base): solid in the product colour by default, or another material
+const stemMat = () => { const k = dv('stemCol'); return k === 'custom' ? customMat() : k === 'black' ? frameMatOf('black', mats.stemBlack) : k === 'same' || !k ? mats.foam : k === 'anod' ? anodMat() : TOP_MAT[k] || mats.foam; };
 const SHADE_MATS = {};
 const shadeMat = (k) => (k === 'solid' ? mats.foamDS : k === 'metal' ? (() => { const m = TOP_MAT.metal.clone(); m.side = THREE.DoubleSide; m.color = mats.foam.color; return m; })() : k === 'anod' ? (() => { const m = anodMat().clone(); m.side = THREE.DoubleSide; m.color = mats.foam.color; return m; })() : k === 'fabric' ? lampShade : (SHADE_MATS[k] ||= k === 'paper' ? new THREE.MeshStandardMaterial({ color: 0xfbf7ee, emissive: 0xffe7c2, emissiveIntensity: 0.5, roughness: 0.96, side: THREE.DoubleSide }) : new THREE.MeshStandardMaterial({ color: 0xf6f4f0, emissive: 0xffecd0, emissiveIntensity: 0.42, roughness: 0.14, side: THREE.DoubleSide }))); // fabric and paper glow warm, opal glass a little glossy, solid and metal don't
 const SFORM = () => (S.det && S.det.sform) || 'square'; // the sunglasses' shape sets their default lens and rim sizes
@@ -268,7 +268,7 @@ const DETAIL = {
     { ...DR('headD', '갓 지름(폭)', 'Shade diameter (width)', 60, 400, 150), apply: true }, { ...DR('headH', '갓 높이', 'Shade height', 20, 250, 90), apply: true },
     { ...DR('stemD', '기둥 지름', 'Stem diameter', 15, 300, 72), apply: true }, { ...DR('stemH', '기둥 높이(갓 아래)', 'Stem height (below the shade)', 20, 800, 80), apply: true },
     { ...DR('baseD', '받침 지름', 'Base diameter', 20, 400, () => Math.round(+dv('stemD') * 1.4)), apply: true }, { ...DR('baseH', '받침 높이(0: 없음)', 'Base height (0: none)', 0, 200, 0), apply: true },
-    SHADE_ROW('fabric'), PLEAT_ROW, PLEAT_MM, STEM_COL('기둥 색', 'Stem colour'), ANOD_ROW, LAMP_RAD],
+    SHADE_ROW('fabric'), PLEAT_ROW, PLEAT_MM, STEM_COL('기둥 색', 'Stem colour', 'same'), ANOD_ROW, LAMP_RAD],
   lamp: [LAMP_FORM_ROW(() => (S.look === 'floorlamp' ? 'cyl' : 'taper')), // a floor or table lamp: its shade, stem and base each sized; H is the whole lamp, so a change in H is the stem's
     DR('shadeH', '갓 높이', 'Shade height', 40, 800, () => (S.look === 'floorlamp' ? 300 : 190)),
     DR('stemH', '기둥 높이(받침~갓)', 'Stem height (base to shade)', 0, 2500, () => Math.max(0, S.h - +dv('baseH') - lampShadeMm())),
@@ -303,7 +303,7 @@ const DETAIL = {
   tasklamp: [{ k: 'shade', ko: '갓', en: 'Shade', opts: [['on', '있음', 'On'], ['off', '없음 (LED 헤드)', 'Off (LED head)']], def: 'on', apply: true },
     { ...DR('lowA', '아래 팔 기울기 (°)', 'Lower arm tilt (°)', -30, 45, 6, 1), apply: true }, { ...DR('upA', '위 팔 각도 (°)', 'Upper arm angle (°)', -40, 75, 14, 1), apply: true }, { ...DR('headA', '헤드 각도 (°)', 'Head angle (°)', 0, 120, 62, 1), apply: true },
     { ...DR('lowL', '아래 팔 길이', 'Lower arm length', 250, 700, 480, 5), apply: true }, { ...DR('upL', '위 팔 길이', 'Upper arm length', 300, 900, 600, 5), apply: true },
-    { ...SHADE_ROW('solid'), show: () => dv('shade') !== 'off' }, FRAME_ROW('alu'), ANOD_ROW],
+    { ...SHADE_ROW('solid'), show: () => dv('shade') !== 'off' }, FRAME_ROW('black'), ANOD_ROW],
   bike: [{ ...DR('saddle', '안장 높이', 'Saddle height', 550, 1150, () => S.h, 5), apply: true }], // the seat post slid up or down
   stroller: [{ ...DR('bar', '손잡이 높이', 'Handle height', 850, 1150, 1000, 10), apply: true }], // set to the one pushing it
   aboard: [FRAME_ROW('solid')], banner: [FRAME_ROW('solid')],
