@@ -586,6 +586,14 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 .act > .btn[hidden] { display: inline-flex !important; }
 .act:has(> .btn[hidden]), .act:has(> .btn:disabled) { opacity: 0.3; pointer-events: none; }
 .act .al { font-size: 9px; line-height: 1.2; color: var(--ink); white-space: nowrap; }
+.act.pair .btn.ico, .act.pair .al { color: #85888b; } .act.pair .btn.ico svg { opacity: 0.8; } /* in use or side by side: the one picked dark, the other light, as the looks */
+.act.pair .btn[aria-pressed="true"], .act.pair:has(> .btn[aria-pressed="true"]) .al { color: var(--ink); } .act.pair .btn[aria-pressed="true"] svg { opacity: 1; }
+.stage .splay { position: absolute; z-index: 4; left: 19px; bottom: 8px; width: 32px; } /* Play in the view's lower left, across from the reset; its word under it */
+.stage .splay .btn.ico { width: 32px; height: 30px; border: 0; background: none; color: var(--ink); border-radius: 6px; }
+.stage .splay .btn.ico:hover { background: #f3f3f3; }
+.stage .splay .btn.ico svg { width: 22px; height: 22px; stroke-width: 1.25; }
+.stage .splay .btn[aria-pressed="true"] { color: var(--accent); }
+.stage .splay .al { text-align: center; }
 
 /* ---- the sections in the side panes ---- */
 .pane section { display: flex; flex-direction: column; gap: 24px; }
@@ -723,7 +731,7 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
   .stage .sfull:not([aria-pressed="true"]) .flab-on, .stage .sfull[aria-pressed="true"] .flab-off { display: block; }
 }
 .stage .sreset { right: 18px; bottom: 18px; }
-.stage > .scalebar { position: absolute; z-index: 4; left: 22px; bottom: 28px; margin: 0; pointer-events: none; } /* the scale sits in the view's lower left, like a map's; the caption below keeps only words */
+.stage > .scalebar { position: absolute; z-index: 4; left: 72px; bottom: 28px; margin: 0; pointer-events: none; } /* the scale sits in the view's lower left, like a map's; the caption below keeps only words */
 .stage > .scalebar[hidden] { display: none; }
 .hs2 .stage .zoom { position: absolute; top: 50%; right: 18px; transform: translateY(-50%); display: flex; flex-direction: column; gap: 32px; z-index: 4; }
 .hs2 .stage .zoom .sbtn { position: static; }
@@ -1152,6 +1160,7 @@ html.pv .stage > :not(canvas):not(.overlay):not(.measure) { display: none !impor
 html.pv .overlay .guide { display: none !important; }
 .coach { position: fixed; z-index: 9998; display: flex; align-items: center; gap: 8px; padding: 7px 8px 7px 12px; background: var(--ink); color: #fff; font: 500 12px var(--font-body); white-space: nowrap; animation: coachin 0.25s ease both; cursor: pointer; } /* a first visit: where the products are */
 .coach::before { content: ''; position: absolute; top: -5px; left: calc(var(--ax, 50%) - 5px); border: 5px solid transparent; border-top: 0; border-bottom-color: var(--ink); }
+.coach.up::before { top: auto; bottom: -5px; border: 5px solid transparent; border-bottom: 0; border-top-color: var(--ink); }
 .coach button { border: 0; background: none; color: inherit; opacity: 0.7; font-size: 14px; line-height: 1; padding: 0 2px; cursor: pointer; }
 @keyframes coachin { from { opacity: 0; transform: translateY(4px); } }
 .copytip { position: fixed; z-index: 9999; transform: translate(-50%, -100%); padding: 5px 9px; background: var(--ink); color: var(--bg, #fff); font: 500 12px var(--font-body); white-space: nowrap; pointer-events: none; animation: copytip 1.4s ease forwards; } /* held hex code: copied */
@@ -1207,7 +1216,7 @@ html.pv .overlay .guide { display: none !important; }
 .pop .pgroup > #variantField #variantSeg button[aria-pressed="true"], .pop .pgroup > #variantField #variantSeg button[aria-pressed="true"]:hover { border-color: var(--ink); background: var(--ink); color: #fff; font-weight: 500; }
 #paneL { padding-top: 26px; } #paneL > .ptitle { margin-bottom: 8px; } /* a little less air above Who, so the BMI line clears the more-below fade */
 /* ---- narrower screens: the columns stack under the 3D view and the page scrolls ---- */
-@media (max-width: 1100px) { :root { --colw: 260px; } .camblk { grid-template-columns: 136px 1fr; padding-left: 18px; } .who .whofig { left: 120px; } .who .chev.l { left: 98px; } .who .chev.r { left: 196px; } .bc { padding: 0 72px; } }
+@media (max-width: 1100px) { :root { --colw: 260px; } .camblk { grid-template-columns: auto 1fr; column-gap: 4px; padding-left: 12px; padding-right: 12px; } .camblk .cubes { gap: 4px 2px; } .camblk .looks { gap: 6px; } .camblk .cammid { gap: 12px; } /* the narrow column: the cubes and the looks drawn in so all of it stays inside */ .who .whofig { left: 120px; } .who .chev.l { left: 98px; } .who .chev.r { left: 196px; } .bc { padding: 0 72px; } }
 @media (max-width: 860px) {
   body { overflow: auto; height: auto; }
   .hs2 { height: auto; grid-template-columns: 1fr 1fr; grid-template-rows: auto 56px 62vh auto auto auto;
@@ -1298,8 +1307,8 @@ html.pv .overlay .guide { display: none !important; }
   .hs2 > .br { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 0; } #btnSnap { justify-self: start; } #btnExpOpen { justify-self: center; } #btnLang { justify-self: end; margin-right: 2px; } /* image under the ruler, the language under the gear, 3D in the middle */
   #paneL { padding-top: 6px; } /* the person tab starts close under the tabs; the figure brings its own air */
   /* the buttons over the 3D view, closer to its edges */
-  .stage .sinfo { left: 6px; top: 6px; } .stage .sfull { right: 6px; top: 6px; } .stage .sreset { right: 6px; bottom: 6px; }
-  .stage > .scalebar { left: 12px; bottom: 16px; }
+  .stage .sinfo { left: 6px; top: 6px; } .stage .sfull { right: 6px; top: 6px; } .stage .sreset { right: 6px; bottom: 6px; } .stage .splay { left: 7px; bottom: 3px; }
+  .stage > .scalebar { left: 56px; bottom: 16px; }
   .hs2 .stage .zoom { right: 6px; gap: 14px; }
   /* the 3D view: 42% of the screen under the title bar */
   .app.hs2 { --stageh: calc((100vh - 52px) * 0.42); grid-template-rows: 52px var(--stageh) 46px auto auto auto auto; } /* under the title bar, 42% the 3D view, the rest the tabs and panels */
@@ -1395,8 +1404,8 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
       <div class="act"><button type="button" class="btn ico" id="btnGhost" aria-pressed="false"></button><span class="al" id="alGhost" data-en="Human">사람</span></div>
       <div class="act"><button type="button" class="btn ico" id="btnSupport" aria-pressed="false" hidden></button><span class="al" data-en="Support">받침</span></div>
       <div class="act"><button type="button" class="btn ico" id="btnGuides" aria-pressed="true"></button><span class="al" id="alGuides" data-en="Show">치수</span></div>
-      <div class="act"><button type="button" class="btn ico" id="btnMode"></button><span class="al" id="alMode" data-en="In Use">사용하기</span></div>
-      <div class="act"><button type="button" class="btn ico" id="btnPlay"></button><span class="al" id="alPlay" data-en="Play">동작</span></div>
+      <div class="act pair"><button type="button" class="btn ico" id="btnMode"></button><span class="al" id="alMode" data-en="In Use">사용하기</span></div>
+      <div class="act pair"><button type="button" class="btn ico" id="btnCmp"></button><span class="al" id="alCmp" data-en="Compare">나란히</span></div>
     </div>
     <div class="scrollwrap">
       <div class="pane" id="paneL">
@@ -1482,6 +1491,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
       <button type="button" class="sbtn" id="zoomIn" aria-label="확대" title="확대" data-en-aria="Zoom in" data-en-title="Zoom in"><svg class="ic" data-ic="plus" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"></svg></button>
       <button type="button" class="sbtn" id="zoomOut" aria-label="축소" title="축소" data-en-aria="Zoom out" data-en-title="Zoom out"><svg class="ic" data-ic="minus" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"></svg></button>
     </div>
+    <div class="act splay"><button type="button" class="btn ico" id="btnPlay"></button><span class="al" id="alPlay" data-en="Play">동작</span></div>
     <button type="button" class="sbtn sreset" id="viewReset" aria-label="보는 각도 처음으로" title="보는 각도·확대 처음으로 (설정은 그대로)" data-en-aria="Reset the view" data-en-title="Reset turning and zoom (settings stay)"><svg class="ic" data-ic="reset" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"></svg></button>
     <span class="scalebar" id="scalebar" hidden><i id="scalebarI"></i><span id="scalebarT"></span></span>
     <div class="one-badge" id="oneBadge" hidden data-en="Actual size · drag to move around">실제 사이즈 · 드래그로 이동</div>

@@ -19,7 +19,7 @@ MANUAL.splice(0, MANUAL.length,
   ['왼쪽 위 사용성 확인(엄지 아이콘)을 누르면 지금 이 사람이 쓰기 좋은지 항목별로 알려줘요.', 'Checks (the thumb, top left) tells you point by point whether it works for this person.'],
   ['다 됐으면 오른쪽 아래에서 이미지를 저장하거나 3D 파일(3DM·OBJ·STL)로 내보내요.', 'When it is right, save an image or export 3D files (3DM, OBJ, STL) at the bottom right.'],
 );
-for (const id of ['alGhost', 'alGuides', 'alMode', 'alPlay', 'hudText']) $(id).dataset.dyn = '1'; // set from the state, not by the language pass
+for (const id of ['alGhost', 'alGuides', 'alPlay', 'hudText']) $(id).dataset.dyn = '1'; // set from the state, not by the language pass
 
 /* ---------- the icons: one set on a 24 grid, drawn in thin lines; svg.ic in the page sets the weight ---------- */
 const IC = {
@@ -389,7 +389,6 @@ for (const b of document.querySelectorAll('.look')) b.addEventListener('click', 
 function syncActs() {
   $('alGhost').textContent = { on: L('사람', 'Human'), ghost: L('반투명', 'See-through'), off: L('사람 숨김', 'Hidden') }[personVis()];
   $('alGuides').textContent = S.guides ? L('치수', 'Show') : L('치수 끔', 'Hide');
-  $('alMode').textContent = S.mode === 'compare' ? L('나란히', 'Compare') : L('사용하기', 'In Use');
   $('alPlay').textContent = anim.played ? L('멈춤', 'Stop') : L('동작', 'Play');
 }
 for (const a of document.querySelectorAll('.act')) a.addEventListener('click', (e) => { const b = a.querySelector('.btn'); if (!e.target.closest('.btn') && !b.disabled) b.click(); });
@@ -605,7 +604,7 @@ if (PV) {
   const app = document.querySelector('.app');
   const TIPS = [
     { key: 'hs-hint-list', el: () => $('toProducts'), text: () => L('제품 목록에서 골라 보세요', 'Pick a product from the list') },
-    { key: 'hs-hint-play', el: () => $('btnPlay').closest('.act') || $('btnPlay'), text: () => L('눌러서 사용하는 모습을 재생해 보세요', 'Press to watch it in use') },
+    { key: 'hs-hint-play', up: true, el: () => $('btnPlay').closest('.act') || $('btnPlay'), text: () => L('눌러서 사용하는 모습을 재생해 보세요', 'Press to watch it in use') },
   ];
   const seen = (t) => { try { return !!localStorage.getItem(t.key); } catch { return true; } };
   let tip = null, cur = null, timer = 0, io = null;
@@ -624,7 +623,7 @@ if (PV) {
     cur = t; tip = document.createElement('div'); tip.className = 'coach'; tip.setAttribute('role', 'status');
     tip.innerHTML = `<span>${t.text()}</span><button type="button" aria-label="${L('닫기', 'Close')}">×</button>`;
     document.body.append(tip);
-    const w = tip.offsetWidth; tip.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2))}px`; tip.style.top = `${r.bottom + 10}px`;
+    const w = tip.offsetWidth; tip.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2))}px`; tip.style.top = `${t.up ? r.top - tip.offsetHeight - 10 : r.bottom + 10}px`; tip.classList.toggle('up', !!t.up); // Play sits low in the view: the pointer above it
     tip.style.setProperty('--ax', `${r.left + r.width / 2 - parseFloat(tip.style.left)}px`);
     tip.addEventListener('click', done); btn.addEventListener('click', () => { if (cur === t) done(); }, { once: true });
     addEventListener('resize', hide); document.addEventListener('scroll', done, true); // it does not follow a scroll: it goes

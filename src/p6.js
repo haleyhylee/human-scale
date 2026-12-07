@@ -250,7 +250,8 @@ function setLang(v) {
 const setMsg = (id, text) => { const el = $(id); el.textContent = text; el.dataset.dyn = '1'; }; // a status line that stays put when the language changes
 segBind('actSeg', 'act', (v) => { S.action = v; refresh(); });
 segBind('ctrlOnSeg', 'on', (v) => { S.noCtrl = v === '0'; refresh({ refit: true }); }); // off: no control point, the person simply stands beside it
-$('btnMode').addEventListener('click', () => { if ($('btnMode').disabled) return; const v = S.mode === 'compare' ? 'use' : 'compare'; S.mode = v; if (S.source === 'box' && S.look === 'parcel') { S.place = v === 'compare' ? 'floor' : 'hand'; refresh({ rebuild: true, refit: true }); return; } refresh({ refit: true }); }); // a parcel box: carried in use, set on the floor beside the person side by side
+const setMode = (v) => { if ($('btnMode').disabled || S.mode === v) return; S.mode = v; if (S.source === 'box' && S.look === 'parcel') { S.place = v === 'compare' ? 'floor' : 'hand'; refresh({ rebuild: true, refit: true }); return; } refresh({ refit: true }); }; // a parcel box: carried in use, set on the floor beside the person side by side
+$('btnMode').addEventListener('click', () => setMode('use')); $('btnCmp').addEventListener('click', () => setMode('compare'));
 for (const b of $('views').querySelectorAll('[data-view]')) b.addEventListener('click', () => { if (!b.disabled) pressView(b.dataset.view); });
 function goDims() { $('tb-set').click(); const pn = document.querySelector('.panel'); if (pn) pn.scrollTop = 0; }
 for (const t of document.querySelectorAll('[role="tab"][aria-controls]')) { // the panel tabs (the example tabs have their own)
