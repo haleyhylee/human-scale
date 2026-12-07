@@ -588,7 +588,8 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 .act .al { font-size: 9px; line-height: 1.2; color: var(--ink); white-space: nowrap; }
 .act.pair .btn.ico, .act.pair .al { color: #85888b; } .act.pair .btn.ico svg { opacity: 0.8; } /* in use or side by side: the one picked dark, the other light, as the looks */
 .act.pair .btn[aria-pressed="true"], .act.pair:has(> .btn[aria-pressed="true"]) .al { color: var(--ink); } .act.pair .btn[aria-pressed="true"] svg { opacity: 1; }
-.stage .splay { position: absolute; z-index: 4; left: 19px; bottom: 8px; width: 32px; } /* Play in the view's lower left, across from the reset; its word under it */
+.stage .splay { position: absolute; z-index: 4; left: 19px; bottom: 20px; width: 32px; } /* Play in the view's lower left, across from the reset, an icon alone */
+.stage .splay .al { display: none; }
 .stage .splay .btn.ico { width: 32px; height: 30px; border: 0; background: none; color: var(--ink); border-radius: 6px; }
 .stage .splay .btn.ico:hover { background: #f3f3f3; }
 .stage .splay .btn.ico svg { width: 22px; height: 22px; stroke-width: 1.25; }
@@ -725,11 +726,6 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 .stage .sfull { right: 20px; top: 22px; }
 .stage .sfull[aria-pressed="true"] { color: var(--accent); }
 .stage .sfull .flab { display: none; }
-@media (min-width: 861px) { /* the enlarge button: its icon where it was, a short word under it as under Play */
-  .stage .sfull { right: 23px; }
-  .stage .sfull .flab { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: -4px; font-size: 9px; line-height: 1.2; white-space: nowrap; color: var(--ink); }
-  .stage .sfull:not([aria-pressed="true"]) .flab-on, .stage .sfull[aria-pressed="true"] .flab-off { display: block; }
-}
 .stage .sreset { right: 18px; bottom: 18px; }
 .stage > .scalebar { position: absolute; z-index: 4; left: 72px; bottom: 28px; margin: 0; pointer-events: none; } /* the scale sits in the view's lower left, like a map's; the caption below keeps only words */
 .stage > .scalebar[hidden] { display: none; }
@@ -1307,7 +1303,7 @@ html.pv .overlay .guide { display: none !important; }
   .hs2 > .br { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 0; } #btnSnap { justify-self: start; } #btnExpOpen { justify-self: center; } #btnLang { justify-self: end; margin-right: 2px; } /* image under the ruler, the language under the gear, 3D in the middle */
   #paneL { padding-top: 6px; } /* the person tab starts close under the tabs; the figure brings its own air */
   /* the buttons over the 3D view, closer to its edges */
-  .stage .sinfo { left: 6px; top: 6px; } .stage .sfull { right: 6px; top: 6px; } .stage .sreset { right: 6px; bottom: 6px; } .stage .splay { left: 7px; bottom: 3px; }
+  .stage .sinfo { left: 6px; top: 6px; } .stage .sfull { right: 6px; top: 6px; } .stage .sreset { right: 6px; bottom: 6px; } .stage .splay { left: 7px; bottom: 8px; }
   .stage > .scalebar { left: 56px; bottom: 16px; }
   .hs2 .stage .zoom { right: 6px; gap: 14px; }
   /* the 3D view: 42% of the screen under the title bar */
@@ -1392,7 +1388,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
       </div>
       <div class="camr">
         <div class="lens" id="lensSeg"><button type="button" class="ll" id="lensDef" title="렌즈 (화각) · 누르면 기본값" data-en-title="Lens (field of view) · press for the default" aria-label="렌즈 기본값" data-en-aria="Default lens"><svg class="ic" data-ic="cam" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"></svg></button><button type="button" id="lensDial" class="dial" aria-label="렌즈 초점거리 (누를 때마다 바뀌어요)" data-en-aria="Lens focal length (each press steps on)" title="누를 때마다 16 · 24 · 35 · 50 · 85 · 200mm" data-en-title="Each press: 16 · 24 · 35 · 50 · 85 · 200 mm"><b id="lensVal">35</b><span class="mm">mm</span></button></div>
-        <div class="cammid"><button type="button" class="turnbtn" id="btnTurn" aria-pressed="false" title="턴테이블 · 저절로 천천히 돌아요" data-en-title="Turntable · turns slowly by itself"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v9"/><path d="M15.6 9.2c2.9.6 4.9 1.8 4.9 3.3 0 2-3.8 3.6-8.5 3.6s-8.5-1.6-8.5-3.6c0-1.5 2-2.7 4.9-3.3"/><path d="M8.6 7.6l-2.2 1.6 1.9 1.9"/><path d="M3.5 12.5v2.5c0 2 3.8 3.6 8.5 3.6s8.5-1.6 8.5-3.6v-2.5"/></svg><span data-en="Turntable">턴테이블</span></button><button type="button" class="bgbtn" id="bgBtn" aria-label="배경색 고르기" data-en-aria="Pick a background colour" title="배경색" data-en-title="Background colour"><i id="bgDot"></i><span data-en="BG">배경</span></button></div>
+        <div class="cammid"><button type="button" class="turnbtn" id="btnTurn" aria-pressed="false" title="턴테이블 · 저절로 천천히 돌아요" data-en-title="Turntable · turns slowly by itself"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(0 -1.5)"><path d="M15.6 9.2c2.9.6 4.9 1.8 4.9 3.3 0 2-3.8 3.6-8.5 3.6s-8.5-1.6-8.5-3.6c0-1.5 2-2.7 4.9-3.3"/><path d="M8.6 7.6l-2.2 1.6 1.9 1.9"/><path d="M3.5 12.5v2.5c0 2 3.8 3.6 8.5 3.6s8.5-1.6 8.5-3.6v-2.5"/></g></svg><span data-en="Turntable">턴테이블</span></button><button type="button" class="bgbtn" id="bgBtn" aria-label="배경색 고르기" data-en-aria="Pick a background colour" title="배경색" data-en-title="Background colour"><i id="bgDot"></i><span data-en="BG">배경</span></button></div>
         <div class="looks" role="group" aria-label="표현 방식" data-en-aria="Look">
           <button type="button" class="look" id="lookWire" data-look="wire"><svg class="ic" data-ic="wire" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"></svg><span data-en="Wire">와이어</span></button>
           <button type="button" class="look" id="lookPen" data-look="pen"><svg class="ic" data-ic="pen" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"></svg><span data-en="Pen">선화</span></button>
