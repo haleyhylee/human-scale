@@ -1122,6 +1122,7 @@ svg.ic.xmark { width: 18px; height: 18px; }
 .pane #unitField .unit-acts { display: grid; grid-template-columns: repeat(3, var(--uw)); gap: 6px; }
 .pane #unitField .unit-acts .chip { padding: 0 2px; justify-content: center; }
 .pane #unitSeg button, .pane #unitSeg button + button { height: 44px; min-height: 44px; }
+.pane #unitSeg button:has(.fixmark), .pane #unitSeg button:has(.fixmark):hover:not(:disabled) { border-color: var(--accent); } /* A, the one that stays: a thin orange line, picked or not */
 .pane .unitline #unitDel, .pane .unitline #unitDel:hover:not(:disabled) { padding-bottom: 2px; }
 .pane #unitField .unit-acts { margin-top: 12px; }
 /* the checks dot: only once there is a verdict to show (while loading it would be a stray orange dot) */
