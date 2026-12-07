@@ -178,12 +178,13 @@ function stoolRing(H, W, y) {
 // ceramic: a white glaze with no clear coat (a clear coat with no surroundings to reflect goes black round every rim and edge)
 const TOP_MAT = { ceramic: new THREE.MeshStandardMaterial({ color: 0xf3f1ec, roughness: 0.3, metalness: 0 }), wood: new THREE.MeshStandardMaterial({ color: 0x9c6b43, roughness: 0.72 }), glass: new THREE.MeshStandardMaterial({ color: 0xcfe2e4, roughness: 0.06, transparent: true, opacity: 0.4, depthWrite: false }), metal: new THREE.MeshStandardMaterial({ metalness: 1, roughness: 0.12, envMap: mats.metal.envMap, envMapIntensity: 1 }) }; TOP_MAT.metal.color = mats.foam.color; TOP_MAT.leather = new THREE.MeshPhysicalMaterial({ roughness: 0.5, sheen: 0.6, sheenRoughness: 0.45, clearcoat: 0.25, clearcoatRoughness: 0.5 }); TOP_MAT.leather.color = mats.foam.color; // leather in the product's colour: a soft sheen // polished metal in the product's colour (white: chrome)
 /* a frame's own material (legs, bases, stands), apart from the body: 'same' follows the body's material where there is one */
-const FMAT_OPTS = [['solid', '제품색', 'Product colour'], ['black', '블랙', 'Black'], ['white', '화이트', 'White'], ['chrome', '크롬', 'Chrome'], ['alu', '알루미늄', 'Aluminium'], ['wood', '나무', 'Wood']];
+const FMAT_OPTS = [['solid', '제품색', 'Product colour'], ['black', '블랙', 'Black'], ['white', '화이트', 'White'], ['chrome', '크롬', 'Chrome'], ['alu', '알루미늄', 'Aluminium'], ['wood', '나무', 'Wood'], ['custom', '직접 고르기', 'Custom']];
 const FRAME_ROW = (def = 'solid', same = false) => ({ k: 'fmat', ko: '프레임 재질', en: 'Frame material', opts: same ? [same === 'def' ? ['same', '기본', 'Default'] : ['same', '본체와 같게', 'Same as body'], ...FMAT_OPTS] : FMAT_OPTS, def });
 let FMATS = null;
 function frameMatOf(v, body) {
   FMATS = FMATS || { black: new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.45, metalness: 0.35 }), white: new THREE.MeshStandardMaterial({ color: 0xf1f1ee, roughness: 0.45, metalness: 0.05 }), chrome: new THREE.MeshStandardMaterial({ color: 0xdcdee0, metalness: 1, roughness: 0.12, envMapIntensity: 1 }), alu: new THREE.MeshStandardMaterial({ color: 0xc3c7cb, roughness: 0.32, metalness: 0.75 }) };
   if (!FMATS.chrome.envMap && mats.metal.envMap) { FMATS.chrome.envMap = mats.metal.envMap; FMATS.alu.envMap = mats.metal.envMap; FMATS.chrome.needsUpdate = FMATS.alu.needsUpdate = true; }
+  if (v === 'custom') { FMATS.custom = FMATS.custom || new THREE.MeshStandardMaterial({ roughness: 0.42, metalness: 0.15 }); FMATS.custom.color.set(dv('fhex') || '#2b2b2b'); return FMATS.custom; } // a painted frame in a colour picked for it
   return v === 'same' || v == null ? body : v === 'solid' ? mats.foam : v === 'wood' ? TOP_MAT.wood : FMATS[v] || body;
 }
 const frameMat = (body) => (DET_ON ? frameMatOf(dv('fmat'), body) : body); // the product's frame, as chosen (a sitter's own chair keeps its own)
@@ -250,7 +251,7 @@ const DETAIL = {
     { k: 'arm', ko: '팔걸이', en: 'Armrests', opts: [[1, '있음', 'On'], [0, '없음', 'Off']], def: 1 }, DR('armH', '팔걸이 높이(좌면 위)', 'Armrest above seat', 120, 350, 235, 5), DR('armGap', '팔걸이 안쪽 간격', 'Between armrests', 380, 700, () => S.w - 15, 5), DR('armL', '팔걸이 길이', 'Armrest length', 120, 380, 250, 5),
     DR('gasMin', '좌면 최저', 'Lowest seat', 330, 560, 400, 5), DR('gasMax', '좌면 최고', 'Highest seat', 380, 700, 520, 5), DR('wheel', '바퀴 지름', 'Caster diameter', 35, 80, 50, 5),
     { k: 'desk', ko: '책상', en: 'Desk', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }, DR('deskH', '책상 높이', 'Desk height', 600, 900, 720, 5), FRAME_ROW('same', 'def')], // at a desk with a monitor, keyboard and mouse: typing
-  chair: [{ k: 'form', ko: '형태', en: 'Form', opts: [['legs', '다리', 'Legs'], ['solid', '솔리드', 'Solid'], ['frame', '프레임', 'Frame']], def: 'legs' }, DR('backH', '등받이 높이(좌면 위)', 'Backrest above seat', 150, 600, 400, 5), DR('seatT', '좌판 두께', 'Seat thickness', 12, 80, 30), DR('legT', '다리 굵기', 'Leg thickness', 15, 70, 32), MAT_ROW, ANOD_ROW, { ...FRAME_ROW('same', true), show: () => !['solid', 'cyl', 'cube'].includes(dv('form')) }],
+  chair: [{ k: 'form', ko: '형태', en: 'Form', opts: [['legs', '다리', 'Legs'], ['solid', '솔리드', 'Solid'], ['frame', '프레임', 'Frame']], def: 'legs' }, DR('backH', '등받이 높이(좌면 위)', 'Backrest above seat', 150, 600, 400, 5), DR('seatT', '좌판 두께', 'Seat thickness', 12, 80, 30), DR('legT', '다리 굵기', 'Leg thickness', 15, 70, 32), MAT_ROW, ANOD_ROW, { ...FRAME_ROW('black', true), show: () => !['solid', 'cyl', 'cube'].includes(dv('form')) }],
   pstool: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cyl', '원기둥', 'Cylinder'], ['cube', '큐브', 'Cube'], ['frame', '프레임', 'Frame'], ['legs', '다리', 'Legs']], def: 'cyl' }, DR('seatT', '좌판 두께', 'Seat thickness', 15, 90, 40), DR('legT', '다리 굵기', 'Leg thickness', 15, 60, 28), MAT_ROW, ANOD_ROW, { ...FRAME_ROW('same', true), show: () => !['solid', 'cyl', 'cube'].includes(dv('form')) }],
   stool: [{ k: 'btable', ko: '바 테이블', en: 'Bar table', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }, DR('btH', '바 테이블 높이', 'Bar table height', 850, 1250, () => clamp(Math.round((S.h + 300) / 5) * 5, 850, 1250), 5), DR('ringH', '발받침 높이 (바닥에서)', 'Footrest height (from floor)', 100, 1000, () => Math.round(Math.max(180, S.h - 310) / 5) * 5, 5), DR('seatT', '좌판 두께', 'Seat thickness', 15, 90, 50), DR('legT', '다리 굵기', 'Leg thickness', 15, 60, 26), MAT_ROW, ANOD_ROW, { ...FRAME_ROW('same', true), show: () => !['solid', 'cyl', 'cube'].includes(dv('form')) }],
   sofa: [DR('backH', '등받이 높이(좌면 위)', 'Backrest above seat', 200, 800, 420, 5), FRAME_ROW('solid')], armchair: [DR('backH', '등받이 높이(좌면 위)', 'Backrest above seat', 200, 800, 420, 5), FRAME_ROW('solid')], // the frame: its legs
@@ -462,7 +463,9 @@ function detKind() {
 const FIN_ROW = { k: 'fin', ko: '재질', en: 'Material', opts: [['solid', '무광', 'Matte'], ['gloss', '유광', 'Gloss'], ['anod', '무광 메탈', 'Anodized'], ['metal', '크롬', 'Chrome']], def: 'solid' };
 const ELEC_KEYS = new Set(PRESET_GROUPS.filter(([[ko]]) => ko === '전자제품' || ko === '생활 제품').flatMap(([, ks]) => ks).flatMap((k) => (k.startsWith('fam:') ? FAMILIES[k.slice(4)].sizes.map((s) => s[0]) : [k])).concat(['kettle', 'microwave', 'ricecooker', 'airbuds', 'airmax']));
 const isElec = () => S.source === 'box' && ELEC_KEYS.has(S.pkey) && !(DETAIL[detKind()] || []).some((r) => r.k === 'mat');
-const detSpec = () => { const b = DETAIL[detKind()] || []; return isElec() ? [...b, FIN_ROW, ANOD_ROW] : b; };
+const FHEX = new WeakMap(); // the frame's own colour, right under a frame row, while 'custom' is picked there
+const fhexRow = (fr) => { if (!FHEX.has(fr)) FHEX.set(fr, { k: 'fhex', ko: '프레임 색', en: 'Frame colour', col: true, def: '#2b2b2b', show: () => dv('fmat') === 'custom' && (!fr.show || fr.show()) }); return FHEX.get(fr); };
+const detSpec = () => { let b = DETAIL[detKind()] || []; const i = b.findIndex((x) => x.k === 'fmat'); if (i >= 0) b = [...b.slice(0, i + 1), fhexRow(b[i]), ...b.slice(i + 1)]; return isElec() ? [...b, FIN_ROW, ANOD_ROW] : b; };
 const FINISH = { gloss: [0.22, 0], metal: [0.12, 1] };
 function applyFinish() { /* the body's product-colour material: matte (as matte as set), gloss, matte metal (as the anodized parts) or polished metal, all in the product's colour */
   const f = isElec() ? dv('fin') || 'solid' : 'solid', k = clamp(+(dv('anodR') ?? 60), 0, 100) / 100;
@@ -568,7 +571,7 @@ function seatGeo(group, kind, W, D, H, mat, ringY, frame = mats.frame) {
     for (const sx of [-1, 1]) { for (const sz of [0, 1]) F.box(b, hy, b, sx * (W / 2 - b / 2), hy / 2, -b / 2 - sz * (D - b)); F.box(b, bh, b, sx * (W / 2 - b / 2), H + bh / 2, -D + b / 2); F.box(b, b, D - 2 * b, sx * (W / 2 - b / 2), hy - b / 2, cz); }
     for (const z of [-b / 2, -D + b / 2]) F.box(W - 2 * b, b, b, 0, hy - b / 2, z);
     for (const y of [H + bh - b / 2, H + bh * 0.45]) F.box(W - 2 * b, b, b, 0, y, -D + b / 2);
-    S2.box(W - 2 * b + 0.002, t * 0.6, D - 2 * b + 0.002, 0, H - t * 0.3, cz); return;
+    S2.box(W + 0.006, t, D + 0.006, 0, H - t / 2, cz, 0, Math.min(0.008, t / 3)); return; // the seat over the whole frame, a little proud of its edges
   }
   S2.box(W, t, D, 0, H - t / 2, cz, 0, Math.min(0.008, t / 3));
   for (const sx of [-1, 1]) {

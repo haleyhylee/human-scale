@@ -1075,6 +1075,10 @@ function syncDetail() {
         const sw = MAT_KEYS.includes(sp.k), seg = document.createElement('div'); seg.className = sw ? 'seg matsw' : sp.opts.length > 4 || sp.opts.reduce((n, o) => n + L(o[1], o[2]).length, 0) > 18 ? 'seg wrap' : 'seg'; seg.dataset.det = sp.k; // many or long choices wrap onto a second line as chips; materials as round swatches
         for (const [v, ko, en] of sp.opts) { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v; const fi = FORM_KEYS.includes(sp.k) && FORM_IC[v]; if (fi) { b.innerHTML = `<svg class="formic" viewBox="0 0 24 24" aria-hidden="true">${FORM_IC[v]}</svg>`; const t = document.createElement('span'); t.textContent = L(ko, en); b.append(t); b.classList.add('hasic'); } else if (sw) { const d = document.createElement('i'); d.className = 'mdot'; d.dataset.m = ['solid', 'same', 'mock'].includes(String(v)) ? 'solid' : String(v); const t = document.createElement('span'); t.textContent = L(ko, en); b.append(d, t); } else b.textContent = L(ko, en); seg.append(b); }
         row.append(seg);
+      } else if (sp.col) { // a colour of its own: the system picker, its code beside it
+        const c = document.createElement('input'); c.type = 'color'; c.className = 'detcol'; c.dataset.det = sp.k; c.setAttribute('aria-label', L(sp.ko, sp.en));
+        const t = document.createElement('input'); t.type = 'text'; t.className = 'dethex'; t.dataset.det = sp.k; t.maxLength = 7; t.spellcheck = false; t.setAttribute('aria-label', L(sp.ko, sp.en) + ' HEX');
+        row.className = 'dimrow num dcolrow'; row.append(c, t);
       } else {
         const r = document.createElement('input'); r.type = 'range'; r.min = sp.min; r.max = sp.max; r.step = sp.step; r.dataset.det = sp.k; r.setAttribute('aria-label', L(sp.ko, sp.en));
         const n = document.createElement('input'); n.type = 'number'; n.min = sp.min; n.max = sp.max; n.step = sp.step; n.dataset.det = sp.k; n.inputMode = 'decimal';
@@ -1095,7 +1099,7 @@ function syncDetail() {
     if (sp.show) for (const r of rowsIn(`.dimrow[data-k="${sp.k}"]`)) r.hidden = !sp.show(); // a row that only applies with another choice
     const v = dv(sp.k);
     if (sp.opts) for (const b of rowsIn(`[data-det="${sp.k}"] button`)) b.setAttribute('aria-pressed', String(String(v) === b.dataset.v));
-    else for (const el of rowsIn(`input[data-det="${sp.k}"]`)) if (document.activeElement !== el) el.value = v;
+    else for (const el of rowsIn(`input[data-det="${sp.k}"]`)) if (document.activeElement !== el) el.value = sp.col && el.type === 'text' ? String(v).toUpperCase() : v;
   }
   $('detSub').textContent = k === 'office' ? L(`좌면 ${S.h}mm`, `seat ${S.h} mm`) : '';
   $('detHint').textContent = k === 'office' ? L('좌면 높이(H)는 가스 실린더 최저~최고 안에서 이 사람에게 맞게 정해져요. 바퀴가 커지면 다리만 올라가요.', 'The seat (H) is set for this person within the gas lift’s lowest to highest. Bigger casters raise only the base.')
