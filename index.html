@@ -1294,9 +1294,9 @@ html.pv .overlay .guide { display: none !important; }
   .stage .sinfo { left: 6px; top: 6px; } .stage .sfull { right: 6px; top: 6px; } .stage .sreset { right: 6px; bottom: 6px; }
   .stage > .scalebar { left: 12px; bottom: 16px; }
   .hs2 .stage .zoom { right: 6px; gap: 14px; }
-  /* the 3D view: half the screen under the title bar */
-  .app.hs2 { --stageh: calc((100vh - 52px) / 2); grid-template-rows: 52px var(--stageh) 46px auto auto auto auto; } /* under the title bar, half the screen the 3D view, half the tabs and panels */
-  @supports (height: 1svh) { .app.hs2 { --stageh: calc((100svh - 52px) / 2); } }
+  /* the 3D view: 42% of the screen under the title bar */
+  .app.hs2 { --stageh: calc((100vh - 52px) * 0.42); grid-template-rows: 52px var(--stageh) 46px auto auto auto auto; } /* under the title bar, 42% the 3D view, the rest the tabs and panels */
+  @supports (height: 1svh) { .app.hs2 { --stageh: calc((100svh - 52px) * 0.42); } }
   .hs2 > .mtabs { top: calc(52px + var(--stageh)); }
   /* measuring the screen and actual size belong to the view tab */
   .hs2:not([data-mtab="view"]) > .bl { display: none; }}
