@@ -204,6 +204,8 @@ const PRESETS = {
   chair: FURN({ name: '의자', en: 'Chair', shape: 'chair', style: 'chair', w: 460, d: 420, h: 440 }),
   pstool: FURN({ name: '스툴', en: 'Stool', shape: 'chair', style: 'pstool', w: 350, d: 350, h: 450 }), // no backrest
   toilet: FURN({ name: '변기', en: 'Toilet', shape: 'chair', style: 'toilet', w: 380, d: 700, h: 410 }), // H is the seat's top
+  carseat: FURN({ name: '카시트', en: 'Car seat', shape: 'chair', style: 'carseat', w: 540, d: 600, h: 300 }), // H is the cushion's top: low as in a car, or on a wheeled base (a mobility scooter's seat)
+  lounge: FURN({ name: '라운지 체어', en: 'Lounge chair', shape: 'chair', style: 'lounge', w: 840, d: 840, h: 390 }), // plywood shells, leather cushions, a swivel base, an ottoman; H is the seat's front
   bike: FURN({ name: '자전거', en: 'Bicycle', shape: 'chair', style: 'bike', w: 600, d: 1720, h: 820 }), // H is the saddle's height off the ground; W the handlebar
   stool: FURN({ name: '바 의자', en: 'Bar stool', shape: 'chair', style: 'stool', w: 380, d: 380, h: 750 }),
   office: FURN({ name: '사무용 의자', en: 'Office chair', shape: 'chair', style: 'office', w: 500, d: 480, h: 460 }),
@@ -245,12 +247,12 @@ const PRESET_GROUPS = [
   [['생활 제품', 'Appliances'], ['air', 'humidifier', 'purifier', 'coffee', 'robot', 'washer', 'fridge', 'standac', 'wallac', 'bin']],
   [['주방·식기', 'Kitchen & tableware'], ['tumbler', 'mug', 'glass', 'latte', 'dish', 'bowl', 'jar', 'pan', 'pot', 'kettle', 'microwave', 'ricecooker', 'sink']],
   [['조명', 'Lighting'], ['floorlamp', 'armlamp', 'tablelamp', 'mushroom', 'pendant']],
-  [['가구', 'Furniture'], ['desk', 'standing', 'dining', 'living', 'bar', 'stool', 'drawer', 'wardrobe', 'shelf', 'trolley', 'chair', 'pstool', 'office', 'fam:sofa', 'beanbag']],
+  [['가구', 'Furniture'], ['desk', 'standing', 'dining', 'living', 'bar', 'stool', 'drawer', 'wardrobe', 'shelf', 'trolley', 'chair', 'pstool', 'office', 'fam:sofa', 'lounge', 'beanbag']],
   [['웨어러블', 'Wearables'], ['glasses', 'sunglasses', 'cap', 'helmet', 'airbuds', 'airmax', 'ring']], // worn on the body: eyewear, a cap, a helmet, earbuds, headphones, a ring
   [['가방·캐리어', 'Bags & luggage'], ['wallet', 'fam:pouch', 'pencase', 'ecobag', 'hobo', 'backpack', 'fam:luggage', 'fam:parcel']],
   [['욕실', 'Bathroom'], ['toilet', 'basin']],
   [['문·창문', 'Doors & windows'], ['door', 'window']],
-  [['자전거·유모차', 'Bikes & strollers'], ['bike', 'stroller']],
+  [['탈것·이동', 'Getting around'], ['bike', 'stroller', 'carseat']],
 ];
 /* ring sizes (Korean 호 = Japanese 号): inner diameter 13.0 mm at size 1, +1/3 mm per size */
 const ringD = (n) => 13 + (n - 1) / 3;

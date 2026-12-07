@@ -57,6 +57,8 @@ function seatSetup(p) {
   if (onSeat) { // sits on the chair being checked; a wheelchair user moves across and parks the wheelchair beside it
     const P = dims(), round = st === 'stool' || st === 'pstool', hipZ = round ? -P.D / 2 + 0.03 : st === 'beanbag' ? -0.42 * P.D : Math.max(-P.D + 0.13, 0.05 - A.thigh);
     Object.assign(A, { seated: true, chair: 'product', seatTop: P.H, hipZ, seatEdge: round ? P.D / 2 - 0.03 : -hipZ, seatRound: round ? { zc: -0.03, R: P.D / 2 } : null, footrest: null, lounge: st === 'beanbag', parked: !!p.seated }); // seatRound: a round seat's middle (from the hips) and radius
+    if (st === 'carseat') { const k = S.scale, f = carseatFrame(P.W / k, P.D / k, P.H / k), hz = (f.piv.z + 0.14) * k; A.hipZ = hz; A.seatEdge = -hz; A.footrest = f.wheels ? { y: 0.2 * k, z: A.thigh * 0.8 + 0.12 } : { y: 0, z: A.thigh + A.shank * 0.62 }; } // back against the backrest; the feet on the scooter's deck, or out ahead as in a car
+    if (st === 'lounge') { const k = S.scale, f = loungeFrame(P.W / k, P.D / k, P.H / k), hz = (f.bp.z + 0.06) * k; A.hipZ = hz; A.seatEdge = -hz; A.seatTop = (f.bp.y + 0.03) * k; /* the down cushion gives */ if (f.ott) { const dy = f.oh * k + 0.01 + A.ankleY - (A.seatTop + 0.055 * A.H), horiz = Math.sqrt(Math.max(0.01, (0.95 * (A.thigh + A.shank)) ** 2 - dy * dy)), near = (f.oz - 0.265) * k + 0.04 - hz, far = (f.oz + 0.265) * k - 0.06 - hz; A.otReach = { horiz, near, far }; A.footrest = { y: f.oh * k + 0.01, z: clamp(horiz, near, far) - 0.03 }; } } // the heels as far out on the ottoman as the legs reach // sunk into the seat, back against the back; the heels on the ottoman
     if (st === 'toilet') { const hz = -0.27 * S.scale; A.hipZ = hz; A.seatEdge = -hz; } // the hips over the opening, the back near the tank
     if (st === 'bike') { const b = bikeFrame(S.w / 1000, S.d / 1000, S.h / 1000), k = S.scale, hz = (b.saddle.z + 0.03) * k; A.hipZ = hz; A.seatEdge = 0.08; A.seatRound = null; A.parked = false; A.footrest = { side: (s) => { const pd = s < 0 ? b.pedR : b.pedL; return { x: s * 0.1 * k, y: pd.y * k + 0.012, z: pd.z * k - hz - 0.1 }; } }; } // the hips over the saddle, a foot on each pedal (the ball of the foot on it)
     if (st === 'stool') { const ring = stoolRing(S.h / 1000, S.w / 1000, clamp(+dv('ringH') / 1000, 0.05, S.h / 1000 - 0.06)); A.footrest = { y: ring.y * S.scale + 0.009, z: -P.D / 2 + ring.r * S.scale + 0.015 - hipZ }; }
@@ -104,6 +106,8 @@ const CK_AT = [
   ['head', ['머리 위', 'Headroom', '천장', 'Ceiling', '머리 크기', 'Head', '머리 폭', 'Head width', '머리에 맞춤', 'Fit', '머리와 간격', 'Room round the head', '헤드밴드', 'Headband', '크라운', 'Crown', '챙', 'Brim', '이어컵', 'Ear cups', '귀 구멍', 'Ear opening', '코에 얹힘', 'On the nose', '안경다리', 'Temples', '테 폭', 'Frame width', '착용', 'Worn']],
   ['hand', ['쥐기', 'Grasp', '한 손 쥐기', 'One-hand grip', '엄지 닿기', 'Thumb reach', '손과 비교', 'Against the hand', '손바닥에 올리기', 'On the palm', '한 손 들기', 'One hand', '양손 들기', 'Two hands', '들기', 'Holding', 'Carry', '반지 호수', 'Ring size', '보석', 'Stone', '밴드 폭', 'Band width', '손 닿기', 'Reach', '조작', 'Use', '사용', '손잡이', 'Handle', '출수 버튼', 'Dispense button', '핸들', 'Handlebar', '키보드 높이', 'Keyboard height', '문 손잡이', 'Door handle', '옷봉', 'Hanging rail', '엄지', '팔꿈치']],
   ['elbow', ['팔걸이', 'Armrests', '팔걸이 높이', 'Armrest height', '팔걸이 간격', 'Between armrests']],
+  ['foot', ['오토만', 'Ottoman']],
+  ['head', ['헤드레스트', 'Headrest']],
   ['knee', ['무릎 공간', 'Knee room', '좌면 깊이', 'Seat depth', '일어나기', 'Getting up']],
   ['foot', ['발받침', 'Footrest', '멈췄을 때', 'Stopping']],
   ['hip', ['좌면 높이', 'Seat height', '앉는 높이', '안장 높이', 'Saddle height', '좌면 폭', 'Seat width', '의자 차이', 'Stool gap', '옮겨 앉기', 'Transfer', '휠체어', 'Wheelchair', '휠체어 사용자', 'Wheelchair user', '등받이', 'Backrest']],
@@ -202,6 +206,8 @@ const dimScale = (big) => (big <= 1000 && rowProp() ? { min: 1, max: 1000, step:
 const RING_DIMS = { w: { min: 1, max: 12, step: 0.5 }, d: { min: 0.8, max: 4, step: 0.1 }, h: { min: 0, max: 12, step: 0.5 } };
 const furnHintText = () => ({
   toilet: L('H는 변기 시트 윗면 높이예요(보통 40~43cm). D는 벽에서 앞끝까지예요.', 'H is the top of the seat (usually 40–43 cm). D runs from the wall to the front.'),
+  carseat: L('H는 방석 윗면 높이예요. 바퀴를 켜면 전동카트처럼 바닥판 위로 올라가요(약 52cm).', 'H is the top of the cushion. With wheels it sits up on a scooter deck (about 52 cm).'),
+  lounge: L('H는 좌면 앞끝 높이예요. 등받이·좌면·헤드레스트 각도와 오토만은 디테일 사이즈에서 바꿔요.', 'H is the seat front. Recline, seat tilt, headrest angle and the ottoman are in Detail sizes.'),
   bike: L('H는 안장 높이예요(땅에서 안장 윗면까지). W는 핸들 폭, D는 앞뒤 바퀴 끝까지 길이예요.', 'H is the saddle height (ground to the top of the saddle). W is the handlebar width, D the length over both wheels.'),
   sink: L('H는 조리대 높이예요. 개수대 깊이는 20cm로 봐요.', 'H is the counter height. The bowl is 20 cm deep.'),
   coffee: L('H는 내린 상판 높이예요. 올리면 20cm 높아지고 소파 쪽으로 12cm 다가와요.', 'H is the lowered top. Lifted, it rises 20 cm and comes 12 cm toward the sofa.'),
