@@ -367,6 +367,9 @@ DETAIL.photocard = [{ k: 'orient', ko: '방향', en: 'Orientation', opts: [['v',
   { k: 'coat', ko: '코팅', en: 'Coating', opts: [['matte', '무광', 'Matte'], ['gloss', '유광', 'Gloss'], ['holo', '홀로그램', 'Holographic']], def: 'matte' }];
 DETAIL.dmirror = [{ k: 'form', ko: '거울 모양', en: 'Mirror shape', opts: [['round', '원형', 'Round'], ['oval', '타원', 'Oval'], ['rect', '사각', 'Rectangle']], def: 'round' },
   DR('tilt', '거울 각도 (0° = 수직, +는 위가 뒤로)', 'Mirror angle (0° upright, + leans back)', -80, 80, 10, 1, '°'), { k: 'stand', ko: '받침', en: 'Stand', opts: [['fork', 'U자 받침', 'Fork'], ['post', '기둥', 'Post']], def: 'fork' }, MAT_ROW, ANOD_ROW];
+DETAIL.tshirt = [{ k: 'tsize', ko: '사이즈', en: 'Size', opts: [['S', 'S', 'S'], ['M', 'M', 'M'], ['L', 'L', 'L'], ['XL', 'XL', 'XL'], ['XXL', 'XXL', 'XXL']], def: 'M', apply: true },
+  { k: 'fit', ko: '핏', en: 'Fit', opts: [['reg', '레귤러', 'Regular'], ['boxy', '박스핏', 'Boxy'], ['over', '오버핏', 'Oversized']], def: 'reg', apply: true },
+  { k: 'sleeve', ko: '소매', en: 'Sleeves', opts: [['short', '반팔', 'Short'], ['long', '긴팔', 'Long']], def: 'short', apply: true }];
 DETAIL.fmirror = [{ k: 'stand', ko: '받침', en: 'Stand', opts: [['easel', '뒷다리로 기대기', 'Back leg'], ['swing', '양쪽 기둥', 'Side posts']], def: 'easel', apply: true },
   { ...DR('tilt', '거울 각도 (0° = 수직, +는 위가 뒤로)', 'Mirror angle (0° upright, + leans back)', -15, 25, 8, 1, '°'), apply: true },
   { k: 'form', ko: '거울 모양', en: 'Mirror shape', opts: [['rect', '사각', 'Rectangle'], ['round', '둥근 모서리', 'Rounded'], ['arch', '아치', 'Arch'], ['oval', '타원', 'Oval']], def: 'rect' },
@@ -392,6 +395,7 @@ function detApply0() {
   else if (S.look === 'frame') { const [a, b] = { S: [150, 200], M: [250, 320], L: [350, 450], art: [500, 1200] }[dv('fsize')], land = dv('forient') === 'land'; S.w = land ? b : a; S.h = land ? a : b; S.d = 22; if (dv('fsize') === 'art') S.place = 'wall'; // portrait or landscape; the art-wall size only hangs
     if (S.place !== 'wall' && +dv('lean') > frameLeanMax()) { S.lay = 'flat'; S.det = { ...S.det, lean: 9 }; } } // leaned back past what its leg can prop: laid down instead
   else if (S.look === 'washer') { const on = dv('dryer') === 'on'; S.h = on ? 1880 : 850; S.ctrl = on ? 940 : 800; } // a dryer stacked on top: the controls on the strip between them
+  else if (S.look === 'tshirt') { const t = teeLay(); S.w = Math.round(t.W * 1000); S.h = Math.round(t.H * 1000); S.d = 60; } // the size chart, the fit and the sleeves set the outline
   else if (S.look === 'fmirror') { if (dv('stand') !== 'swing' && (+dv('tilt') || 0) < 3) S.det = { ...S.det, tilt: 3 }; S.d = Math.round(fmirLay(S.w / 1000, S.h / 1000).d * 1000); } // leaned on its leg it can't stand upright or tip forward
   else if (S.look === 'signstand') { const [a, b] = SIGN_SIZES[dv('ssize')], land = dv('sorient') === 'land'; S.w = Math.max((land ? b : a) + 40, 320); S.d = 320; S.h = Math.max(S.h, (land ? a : b) + 600); } // the frame round the poster, over a 32 cm base
   else if (furn() === 'bike') { S.h = +dv('saddle'); S.ctrl = S.h; }
@@ -436,7 +440,7 @@ function detKind() {
   if (S.look === 'mouse' && S.source === 'box') return S.style === 'vertical' ? 'mouseV' : null;
   if (S.look === 'monitor' && S.source === 'box') return S.style === 'curved' ? 'monitorC' : 'monitor';
   if (S.look === 'frame' && S.source === 'box') return 'pframe'; // a picture frame (the shape 'frame', an open box frame, has its own rows)
-  if (['washer', 'humidifier', 'bin', 'signstand', 'fmirror', 'aboard', 'banner', 'standac', 'wallac', 'cushion', 'window'].includes(S.look) && S.source === 'box') return S.look; // plates and bowls share the lathe, not the choices
+  if (['washer', 'humidifier', 'bin', 'signstand', 'fmirror', 'tshirt', 'aboard', 'banner', 'standac', 'wallac', 'cushion', 'window'].includes(S.look) && S.source === 'box') return S.look; // plates and bowls share the lathe, not the choices
   if (['tube', 'pump', 'lipstick', 'cream', 'trap', 'bowl', 'jar', 'trolley', 'stroller'].includes(S.look) && S.source === 'box') return S.look; // book and disc: the plain mockups' material row
   if (isProp()) return ['cube', 'cyl', 'plinthp', 'plate'].includes(S.pkey) ? 'propR' : S.pkey === 'cone' ? 'cone' : S.pkey === 'sphere' ? 'propS' : S.pkey === 'disc' ? 'disc' : S.look === 'book' ? null : 'prop'; // a book: no material to choose
   if (S.look === 'hobo') return 'hobo';
@@ -1109,9 +1113,9 @@ function roundRect(w, h, r) {
   return s;
 }
 /* your own image on an A4 sheet or a screen, filling the face edge to edge (cropped to fit); one material per face shape, kept until the image changes */
-const USER_IMG = { lightstick: null, plate: null, cosm: null, glass: null, photocard: null, paper: null, screen: null, book: null, frame: null, card: null, brochure: null, banner: null, aboard: null, sign: null, mug: null, cap: null, bag: null, pillow: null }, IMG_MATS = new Map();
+const USER_IMG = { lightstick: null, plate: null, cosm: null, glass: null, photocard: null, paper: null, screen: null, book: null, frame: null, card: null, brochure: null, banner: null, aboard: null, sign: null, mug: null, cap: null, bag: null, pillow: null, tee: null }, IMG_MATS = new Map();
 const paperSlot = () => (S.pkey === 'photocard' ? 'photocard' : S.pkey === 'card' ? 'card' : S.pkey === 'brochure' ? 'brochure' : 'paper');
-const imgSlot = () => (S.source !== 'box' ? null : S.shape === 'cap' ? 'cap' : S.shape === 'cup' && S.style === 'mug' ? 'mug' : S.look === 'paper' ? paperSlot() : S.look === 'banner' || S.look === 'aboard' ? S.look : S.look === 'signstand' ? 'sign' : S.look === 'book' ? 'book' : S.look === 'frame' ? 'frame' : S.look === 'tote' ? 'bag' : S.look === 'pillow' ? 'pillow' : S.look === 'lightstick' ? 'lightstick' : S.pkey === 'plate' || S.pkey === 'disc' || S.look === 'bowl' ? 'plate' : ['tube', 'pump', 'cream', 'cushion'].includes(S.look) ? 'cosm' : (S.shape === 'cup' && S.style === 'glass') || S.look === 'jar' ? 'glass' : S.screen || S.shape === 'laptop' || S.look === 'monitor' || S.look === 'tv' ? 'screen' : null);
+const imgSlot = () => (S.source !== 'box' ? null : S.shape === 'cap' ? 'cap' : S.shape === 'cup' && S.style === 'mug' ? 'mug' : S.look === 'paper' ? paperSlot() : S.look === 'banner' || S.look === 'aboard' ? S.look : S.look === 'signstand' ? 'sign' : S.look === 'book' ? 'book' : S.look === 'frame' ? 'frame' : S.look === 'tote' ? 'bag' : S.look === 'pillow' ? 'pillow' : S.look === 'tshirt' ? 'tee' : S.look === 'lightstick' ? 'lightstick' : S.pkey === 'plate' || S.pkey === 'disc' || S.look === 'bowl' ? 'plate' : ['tube', 'pump', 'cream', 'cushion'].includes(S.look) ? 'cosm' : (S.shape === 'cup' && S.style === 'glass') || S.look === 'jar' ? 'glass' : S.screen || S.shape === 'laptop' || S.look === 'monitor' || S.look === 'tv' ? 'screen' : null);
 function userImgMat(slot, fw, fh) {
   const u = USER_IMG[slot]; if (!u) return null;
   const fa = fw / fh, fit = S.imgFit === 'fit', key = `${slot}|${fa.toFixed(3)}|${fit ? 'fit' : 'fill'}`;
@@ -1126,7 +1130,7 @@ function userImgMat(slot, fw, fh) {
     tex = u.tex.clone(); tex.needsUpdate = true;
     if (ia > fa) { tex.repeat.set(fa / ia, 1); tex.offset.set((1 - fa / ia) / 2, 0); } else { tex.repeat.set(1, ia / fa); tex.offset.set(0, (1 - ia / fa) / 2); }
   }
-  const m = slot === 'mug' ? new THREE.MeshPhysicalMaterial({ map: tex, roughness: 0.32, clearcoat: 0.8, clearcoatRoughness: 0.12 }) : ['paper', 'bag', 'book', 'frame', 'card', 'photocard', 'brochure', 'banner', 'aboard', 'sign', 'pillow'].includes(slot) ? new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 }) : new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }); // paper takes the light, a screen gives its own
+  const m = slot === 'mug' ? new THREE.MeshPhysicalMaterial({ map: tex, roughness: 0.32, clearcoat: 0.8, clearcoatRoughness: 0.12 }) : ['paper', 'bag', 'book', 'frame', 'card', 'photocard', 'brochure', 'banner', 'aboard', 'sign', 'pillow', 'tee'].includes(slot) ? new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 }) : new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }); // paper takes the light, a screen gives its own
   IMG_MATS.set(key, m); return m;
 }
 function setUserImg(slot, img) { // one image for everything: put on a sheet, it is on the screen, the sign, the mug and the rest too (slot kept for the callers)
@@ -2301,6 +2305,7 @@ function buildProduct() {
   else if (S.look === 'aboard' && S.shape === 'box') aboardGeo(holder, W, D, Hh);
   else if (S.look === 'signstand' && S.shape === 'box') signStandGeo(holder, W, D, Hh);
   else if (S.look === 'fmirror' && S.shape === 'box') fmirrorGeo(holder, W, D, Hh);
+  else if (S.look === 'tshirt' && S.shape === 'box') teeGeo(holder, W, D, Hh);
   else if (S.look === 'microwave' && S.shape === 'box') microwaveGeo(holder, W, D, Hh);
   else if (S.look === 'ricecooker' && S.shape === 'box') riceCookerGeo(holder, W, D, Hh);
   else if (S.look === 'humidifier' && S.shape === 'box') humidifierGeo(holder, W, D, Hh);
@@ -2777,6 +2782,46 @@ function bannerGeo(group, W, D, H) {
 /* an A-board: two framed panels leaning together at the top, a stay between them, your image on the front */
 const SIGN_SIZES = { A4: [210, 297], A3: [297, 420], A2: [420, 594] }; // the poster (mm, portrait)
 /* a sign stand: a round weighted base, a telescoping pole with its locking collar, a black snap frame on top with the poster facing the person */
+/* a T-shirt on a hanger, hung on a wall hook: laid out from a size chart (chest across, length), the fit and the sleeves */
+const TEE_SIZES = { S: [500, 680], M: [530, 700], L: [560, 720], XL: [590, 740], XXL: [620, 760] }; // chest across, flat; length from the shoulder (mm)
+const TEE_FIT = { reg: { dc: 0, dl: 0, sh: 0.86, ah: 0.21, so: 0.165, sl: 0.2, ang: 40, nd: 0.085 }, boxy: { dc: 60, dl: -40, sh: 1.0, ah: 0.25, so: 0.19, sl: 0.21, ang: 34, nd: 0.075 }, over: { dc: 120, dl: 30, sh: 1.04, ah: 0.27, so: 0.21, sl: 0.25, ang: 30, nd: 0.08 } };
+function teeLay(size = dv('tsize') || 'M', fit = dv('fit') || 'reg', sleeve = dv('sleeve') || 'short') {
+  const [c, l] = TEE_SIZES[size] || TEE_SIZES.M, f = TEE_FIT[fit] || TEE_FIT.reg, k = c / 530, C = (c + f.dc) / 1000, Lg = (l + f.dl) / 1000, Sh = C * f.sh, long = sleeve === 'long';
+  const sl = long ? 0.58 * k + (fit === 'reg' ? 0 : -0.04) : f.sl * k, ang = deg(long ? 74 : f.ang), so = f.so * k, cuff = long ? 0.1 * k : so, hook = 0.1;
+  return { C, Lg, Sh, sl, ang, so, cuff, ah: f.ah * k, nw: 0.19 * k, nd: f.nd, hook, W: Math.max(C, Sh + 2 * sl * Math.cos(ang)), H: Lg + hook, size, fit };
+}
+const TEE_MAT = new THREE.MeshPhysicalMaterial({ roughness: 0.95, sheen: 0.35, sheenRoughness: 0.8, sheenColor: new THREE.Color(0xffffff) }), TEE_IN = new THREE.MeshStandardMaterial({ roughness: 1 });
+function teeGeo(group, W, D, H) {
+  const t = teeLay(), { C, Lg, Sh, sl, ang, cuff, ah, nw, nd, hook } = t, own = meshIn(group);
+  TEE_MAT.color.set(prodCol()); TEE_IN.color.set(prodCol()).multiplyScalar(0.55);
+  const g = new THREE.Group(); g.scale.set(W / t.W, H / t.H, 1); group.add(g); const G = meshIn(g); // stretched with the box if its size is typed in
+  const ex = (shape, th) => new THREE.ExtrudeGeometry(shape, { depth: th, bevelEnabled: true, bevelThickness: 0.007, bevelSize: 0.007, bevelSegments: 3, curveSegments: 16 });
+  const sp = new THREE.Vector2(Sh / 2, Lg - 0.035), A = new THREE.Vector2(C / 2, Lg - ah);
+  part('몸판', 'Body');
+  const b = new THREE.Shape(); b.moveTo(-C / 2, 0); b.quadraticCurveTo(0, -0.006, C / 2, 0); b.lineTo(A.x, A.y); b.lineTo(sp.x, sp.y); b.lineTo(nw / 2, Lg);
+  b.quadraticCurveTo(0, Lg - 0.03, -nw / 2, Lg); b.lineTo(-sp.x, sp.y); b.lineTo(-A.x, A.y); b.closePath();
+  G(ex(b, 0.012).translate(0, 0, -0.019), TEE_MAT);
+  part('소매', 'Sleeves');
+  for (const sx of [-1, 1]) { // a sleeve hanging out and down from the shoulder, a little behind the body
+    const d = new THREE.Vector2(Math.cos(ang), -Math.sin(ang)), te = sp.clone().addScaledVector(d, sl), be = te.clone().add(new THREE.Vector2(-Math.sin(ang), -Math.cos(ang)).multiplyScalar(cuff));
+    const s = new THREE.Shape([sp, te, be, A].map((v) => new THREE.Vector2(sx * v.x, v.y)));
+    G(ex(s, 0.008).translate(0, 0, -0.018), TEE_MAT);
+  }
+  part('목둘레', 'Neckline');
+  const fr = (u) => { const x = (nw / 2) * Math.cos(u * Math.PI / 2), y = Lg - nd * Math.sin(u * Math.PI / 2); return new THREE.Vector2(x, y); }; // the front neckline, from the side of the neck down to its middle
+  const ins = new THREE.Shape(); ins.moveTo(nw / 2, Lg); for (let i = 1; i <= 16; i++) ins.lineTo(fr(i / 16).x, fr(i / 16).y); for (let i = 15; i >= 0; i--) { const v = fr(i / 16); ins.lineTo(-v.x, v.y); } ins.quadraticCurveTo(0, Lg - 0.03, nw / 2, Lg);
+  G(new THREE.ShapeGeometry(ins).translate(0, 0, 0.0005), TEE_IN); // the inside of the back, seen through the neck
+  const rib = []; for (let i = 0; i <= 32; i++) { const u = i / 16, v = u <= 1 ? fr(u) : fr(2 - u); rib.push(new THREE.Vector3(u <= 1 ? v.x : -v.x, v.y, 0.0005)); }
+  G(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rib), 64, 0.006, 8, false), TEE_MAT); // the rib round it
+  const pw = Math.min(0.26, C * 0.48), ph = pw * 1.1, im = userImgMat('tee', pw, ph);
+  if (im) { part('프린트', 'Print'); G(new THREE.PlaneGeometry(pw, ph).translate(0, Lg - nd - 0.07 - ph / 2, 0.0012), im); } // your print on the chest
+  part('옷걸이', 'Hanger');
+  const hz = -0.012, hk = new THREE.CatmullRomCurve3([[0, Lg - 0.03, hz], [0, Lg + 0.045, hz], [0, Lg + 0.08, hz - 0.008], [0, Lg + 0.094, hz - 0.026], [0, Lg + 0.082, hz - 0.044], [0, Lg + 0.062, hz - 0.046]].map((p) => new THREE.Vector3(...p)));
+  G(new THREE.TubeGeometry(hk, 48, 0.0022, 8, false), steel);
+  G(new THREE.CylinderGeometry(0.006, 0.006, D - 0.03, 16).rotateX(Math.PI / 2).translate(0, Lg + 0.074, -D + (D - 0.03) / 2), mats.stemBlack); // the hook in the wall
+  part();
+  group.userData.tee = t;
+}
 /* a full-length mirror: leaned on a back leg (its foot at the floor in front), or swung between two posts on feet; the glass a real mirror */
 const FMIR_FD = 0.028, FMIR_POST = 0.032;
 function fmirLay(W, H, tilt = +dv('tilt') || 0, stand = dv('stand')) { // where the glass sits, in the product's own frame (front at z 0): its bottom and top middles, and the depth the stand needs

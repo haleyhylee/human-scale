@@ -188,6 +188,7 @@ const PRESETS = {
   bookA4: { name: '책 A4', en: 'Book A4', shape: 'box', look: 'book', w: 210, d: 16, h: 297, place: 'hand', face: 'front', ctrl: 100, action: 'press', prop: true, noCtrl: true }, // textbooks, manuals, picture books
   sphere: { name: '구', en: 'Sphere', shape: 'sphere', w: 100, d: 100, h: 100, place: 'plinth', face: 'front', ctrl: 50, action: 'press', prop: true, noCtrl: true },
   cone: { name: '원뿔', en: 'Cone', shape: 'cone', w: 100, d: 100, h: 100, place: 'plinth', face: 'front', ctrl: 75, action: 'press', prop: true, noCtrl: true },
+  tshirt: { name: '티셔츠', en: 'T-shirt', shape: 'box', look: 'tshirt', w: 762, d: 60, h: 800, place: 'wall', face: 'front', ctrl: 1450, action: 'press', noCtrl: true, noHand: true }, // on a hanger, hung on a wall hook: sizes S–XXL, regular to oversized
   ring: { name: '반지', en: 'Ring', shape: 'ring', w: 3, d: 1.6, h: 5.2, size: 11, place: 'hand', face: 'front', ctrl: 0, action: 'press' }, // band width, band thickness, stone (mm); worn on the ring finger
   desk: FURN({ name: '컴퓨터 책상', en: 'Computer desk', shape: 'desk', style: 'desk', w: 1200, d: 600, h: 740, posture: 'sit' }),
   standing: FURN({ name: '스탠딩 책상', en: 'Standing desk', shape: 'desk', style: 'standing', w: 1200, d: 700, h: 1000, posture: 'stand' }), // electric legs, 62–127 cm
@@ -252,7 +253,7 @@ const PRESET_GROUPS = [
   [['주방·식기', 'Kitchen & tableware'], ['tumbler', 'mug', 'glass', 'latte', 'dish', 'bowl', 'jar', 'pan', 'pot', 'kettle', 'microwave', 'ricecooker', 'sink']],
   [['조명', 'Lighting'], ['floorlamp', 'armlamp', 'tablelamp', 'tasklamp', 'mushroom', 'pendant']],
   [['가구', 'Furniture'], ['desk', 'standing', 'dining', 'living', 'bar', 'stool', 'drawer', 'wardrobe', 'shelf', 'trolley', 'chair', 'pstool', 'office', 'fam:sofa', 'lounge', 'beanbag']],
-  [['웨어러블', 'Wearables'], ['glasses', 'sunglasses', 'cap', 'helmet', 'airbuds', 'airmax', 'ring']], // worn on the body: eyewear, a cap, a helmet, earbuds, headphones, a ring
+  [['웨어러블', 'Wearables'], ['tshirt', 'glasses', 'sunglasses', 'cap', 'helmet', 'airbuds', 'airmax', 'ring']], // worn on the body: eyewear, a cap, a helmet, earbuds, headphones, a ring
   [['가방·캐리어', 'Bags & luggage'], ['wallet', 'fam:pouch', 'pencase', 'ecobag', 'hobo', 'backpack', 'fam:luggage', 'fam:parcel']],
   [['욕실', 'Bathroom'], ['toilet', 'basin']],
   [['문·창문', 'Doors & windows'], ['door', 'window']],

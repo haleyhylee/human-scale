@@ -119,6 +119,16 @@ function fmirChecks(A, b0, add, push) {
   if (best != null) push(`fm-tilt:${S.persona}:${t0}`, 'warn', L(`거울 각도를 ${t0}→${best}°로 하면 머리부터 발끝까지 비쳐요.`, `At ${best}° (now ${t0}°) it shows you head to toe.`), L('적용', 'Apply'), () => { S.det = { ...S.det, tilt: best }; detApply0(); });
   else { const need = Math.ceil((A.H / 2 + 2 * lay.ft + 0.12) * 20) * 50; if (need > S.h) push(`fm-h:${S.persona}:${S.h}`, 'warn', L(`거울은 키의 절반보다 길어야 해요 · 높이를 ${S.h}→${need}mm로 하면 다 비쳐요.`, `A mirror must be over half your height · ${need} mm tall (now ${S.h}) shows it all.`), L('적용', 'Apply'), () => { S.h = need; detApply0(); }); }
 }
+/* a T-shirt on the wall: how it would sit on this person — the shoulder seams against the shoulders, the hem against the hips */
+function teeChecks(A, add, push) {
+  const t = holder.userData.tee; if (!t) return;
+  const cm = (m) => Math.round(m * 100), bi = 2 * A.shoulderHalf, d = t.Sh - bi, hem = A.shoulderY + 0.02 - t.Lg, crotch = A.hipY - 0.04;
+  add(L('치수', 'Measurements'), L(`가슴단면 ${cm(t.C)}cm · 총장 ${cm(t.Lg)}cm · 어깨 ${cm(t.Sh)}cm`, `Chest ${cm(t.C)} cm across · ${cm(t.Lg)} cm long · shoulders ${cm(t.Sh)} cm`), 'info');
+  const slv = d < 0.02 ? 'warn' : 'good';
+  add(L('어깨', 'Shoulders'), d < 0.02 ? L(`어깨너비(${cm(bi)}cm)보다 좁아 어깨가 껴요`, `Narrower than the shoulders (${cm(bi)} cm): tight`) : d < 0.1 ? L(`어깨선이 어깨 끝에 맞아요 · 어깨너비 ${cm(bi)}cm`, `The seams sit on the shoulder points · shoulders ${cm(bi)} cm`) : L(`어깨선이 팔 쪽으로 ${cm((d - 0.06) / 2)}cm 내려와요 · 드롭숄더`, `The seams drop ${cm((d - 0.06) / 2)} cm down the arms · dropped shoulders`), slv);
+  add(L('기장', 'Length'), hem > A.hipY + 0.06 ? L(`입으면 밑단이 ${cm(hem)}cm 높이 · 허리 근처라 크롭 느낌이에요`, `Worn, the hem is ${cm(hem)} cm up, near the waist: cropped`) : hem > crotch ? L(`입으면 밑단이 ${cm(hem)}cm 높이 · 골반에 걸쳐요`, `Worn, the hem is ${cm(hem)} cm up, at the hips`) : hem > crotch - 0.12 ? L(`입으면 밑단이 ${cm(hem)}cm 높이 · 엉덩이를 덮어요`, `Worn, the hem is ${cm(hem)} cm up, over the seat`) : L(`입으면 밑단이 ${cm(hem)}cm 높이 · 허벅지까지 내려와 롱 기장이에요`, `Worn, the hem is ${cm(hem)} cm up, down the thighs: long`), 'info');
+  if (slv === 'warn') { const order = Object.keys(TEE_SIZES), i = order.indexOf(t.size), up = order.slice(i + 1).find((k) => teeLay(k).Sh - bi >= 0.03); if (up) push(`tee-size:${S.persona}:${t.size}`, 'warn', L(`${up} 사이즈면 어깨가 편해요.`, `Size ${up} fits the shoulders.`), L('적용', 'Apply'), () => { S.det = { ...S.det, tsize: up }; detApply0(); }); }
+}
 function evaluate() {
   S.nod = 0; // the head upright unless it is looking down at something (set below)
   const A = S.A, p = PP(), P = dims(), sy = SURF[S.place], who = pLabel(PERSONAS[S.persona]), whoEn = who.toLowerCase(), ok = L('적용', 'Apply');
@@ -270,6 +280,7 @@ function evaluate() {
     else if (grabbable()) { const w = S.look === 'pencase' ? Math.min(P.D, P.H) : Math.min(P.W, P.D), fist = !laidFlat() && P.H >= 0.025 && w <= GRAB_MAX; add(L('쥐기', 'Grasp'), fist ? L(`동작 보기를 누르면 한 손으로 쥐어요 · 쥐는 폭 ${mmi(w)}mm`, `Play takes it in one hand · ${mmi(w)} mm across`) : laidFlat() || P.H < 0.025 ? L('얇아서 쥐기보다 손바닥을 얹어요 · 동작 보기에서 보여요', 'Too thin to grip · Play rests a palm on it') : L(`한 손에 쥐기엔 커요(${mmi(w)}mm) · 동작 보기를 누르면 손바닥을 위에 얹어요`, `Too big for one hand (${mmi(w)} mm) · Play rests a palm on top`), fist ? 'good' : 'info'); }
     if (stacked() && S.row.length > 1) add(L('쌓기', 'Stacked'), L(`${S.row.length}개 · 쌓은 높이 ${mmi((stackY().total / 1000) * S.scale)}mm`, `${S.row.length} stacked · ${mmi((stackY().total / 1000) * S.scale)} mm tall`), 'info');
     else if (rowProp() && rowUnits() && S.row.length > 1) add(L('여러 개', 'Side by side'), L(`${S.row.length}개 · 전체 폭 ${mmi((rowSpan().total / 1000) * S.scale)}mm · 사람은 메인 A를 봐요`, `${S.row.length} of them · ${mmi((rowSpan().total / 1000) * S.scale)} mm overall · the person looks at A, the main one`), 'info');
+    if (S.source === 'box' && S.look === 'tshirt') teeChecks(A, add, push);
     if (S.source === 'box' && S.look === 'fmirror') { human.updateMatrixWorld(true); c.y = human.localToWorld(b0.eye.clone()).y; fmirChecks(A, b0, add, push); } // a mirror: the eyes meet their own, level
     const tl = human.worldToLocal(c.clone()), dz = Math.max(0.05, tl.z - b0.eye.z), dy = eyeY - tl.y, dist = Math.hypot(dz, dy), ang = Math.atan2(dy, dz) * 180 / Math.PI;
     S.nod = clamp(deg(ang) - deg(22), 0, deg(40)); // the eyes drop about 22°, the neck bows for the rest
