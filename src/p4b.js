@@ -202,9 +202,9 @@ function furnitureChecks(out, add, push, b0) {
         add(L('팔걸이 높이', 'Armrest height'), `${cmi(arm)}cm · ` + (alv === 'good' ? L('앉은 팔꿈치 높이와 맞아요', 'level with the seated elbow') : ad > 0 ? L(`앉은 팔꿈치보다 ${cmi(ad)}cm 높아 어깨가 들려요`, `${cmi(ad)} cm above the seated elbow, lifts the shoulders`) : L(`앉은 팔꿈치보다 ${cmi(-ad)}cm 낮아 팔이 안 닿아요`, `${cmi(-ad)} cm below the seated elbow, the arms don't rest on it`)), alv);
         if (alv !== 'good') { const v = clamp(Math.round((Lm.elY / k) * 200) * 5, 440, 620); push(`la-arm:${S.persona}:${dv('armH')}`, alv, L(`팔걸이를 ${dv('armH')}→${v}mm로 하면 팔꿈치가 편히 놓여요.`, `Armrests at ${v} mm (now ${dv('armH')}) rest the elbows.`), ok, () => { S.det = { ...S.det, armH: v }; }); }
         if (f.ott) {
-          const R = A.otReach || { horiz: 1, near: 0, far: 2 }, gap = +dv('otGap'), far = R.near > R.horiz + 0.005, close = R.far < R.horiz * 0.8, r = far ? 1 : close ? 0 : 0.9;
-          const olv = far || close ? 'warn' : 'good', want = clamp(Math.round((gap + (((far ? R.horiz - R.near : R.horiz * 0.9 - R.far) / k) * 1000)) / 10) * 10, 0, 700);
-          add(L('오토만', 'Ottoman'), L(`의자에서 ${cmi(gap / 1000 * k)}cm · 높이 ${cmi(f.oh * k)}cm · `, `${cmi(gap / 1000 * k)} cm from the chair · ${cmi(f.oh * k)} cm high · `) + (r > 0.99 ? L('멀어서 다리를 쭉 펴도 발꿈치만 겨우 닿아요', 'too far: the heels only just reach with the legs locked') : r < 0.78 ? L('가까워서 무릎이 많이 굽어요', 'close: the knees bend up') : L('발꿈치를 올려 다리를 편하게 뻗어요', 'the heels rest on it, the legs easy')), olv);
+          const R = A.otReach || { horiz: 1, near: 0, far: 2 }, gap = +dv('otGap'), far = R.near - 0.04 > R.horiz, close = R.horiz > R.far, r = far ? 1 : close ? 0 : 0.9;
+          const olv = far || close ? 'warn' : 'good', want = clamp(Math.round((gap + (((far ? R.horiz - R.near : R.horiz - 0.1 - R.far) / k) * 1000)) / 10) * 10, 0, 700);
+          add(L('오토만', 'Ottoman'), L(`의자에서 ${cmi(gap / 1000 * k)}cm · 높이 ${cmi(f.oh * k)}cm · `, `${cmi(gap / 1000 * k)} cm from the chair · ${cmi(f.oh * k)} cm high · `) + (r > 0.99 ? L('멀어서 발꿈치가 닿지 않아요', 'too far: the heels don\'t reach it') : r < 0.78 ? L('가까워서 무릎이 들려요', 'close: the knees lift off the seat') : L('발꿈치를 올려 다리를 편하게 뻗어요', 'the heels rest on it, the legs easy')), olv);
           if (olv !== 'good') push(`la-ot:${S.persona}:${gap}`, 'warn', L(`오토만을 ${gap}→${want}mm 거리에 두면 ${who} 다리가 편해요.`, `The ottoman ${want} mm out (now ${gap}) suits this ${whoEn}'s legs.`), ok, () => { S.det = { ...S.det, otGap: want }; });
         }
       }

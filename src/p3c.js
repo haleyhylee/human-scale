@@ -176,8 +176,8 @@ function stoolRing(H, W, y) {
    The H field stays the overall height (for an office chair: its seat, set by the gas lift between lowest and highest to suit the person).
    Only the product being checked takes them; a desk under someone's laptop keeps the defaults. */
 // ceramic: a white glaze with no clear coat (a clear coat with no surroundings to reflect goes black round every rim and edge)
-const TOP_MAT = { ceramic: new THREE.MeshStandardMaterial({ color: 0xf3f1ec, roughness: 0.3, metalness: 0 }), wood: new THREE.MeshStandardMaterial({ color: 0x9c6b43, roughness: 0.72 }), glass: new THREE.MeshStandardMaterial({ color: 0xcfe2e4, roughness: 0.06, transparent: true, opacity: 0.4, depthWrite: false }), metal: new THREE.MeshStandardMaterial({ metalness: 1, roughness: 0.12, envMap: mats.metal.envMap, envMapIntensity: 1 }) }; TOP_MAT.metal.color = mats.foam.color; // polished metal in the product's colour (white: chrome)
-const MAT_ROW = { k: 'mat', ko: '재질', en: 'Material', opts: [['solid', '솔리드', 'Solid'], ['wood', '나무', 'Wood'], ['glass', '유리', 'Glass'], ['metal', '크롬', 'Chrome'], ['anod', '무광 메탈', 'Anodized']], def: 'solid' };
+const TOP_MAT = { ceramic: new THREE.MeshStandardMaterial({ color: 0xf3f1ec, roughness: 0.3, metalness: 0 }), wood: new THREE.MeshStandardMaterial({ color: 0x9c6b43, roughness: 0.72 }), glass: new THREE.MeshStandardMaterial({ color: 0xcfe2e4, roughness: 0.06, transparent: true, opacity: 0.4, depthWrite: false }), metal: new THREE.MeshStandardMaterial({ metalness: 1, roughness: 0.12, envMap: mats.metal.envMap, envMapIntensity: 1 }) }; TOP_MAT.metal.color = mats.foam.color; TOP_MAT.leather = new THREE.MeshPhysicalMaterial({ roughness: 0.5, sheen: 0.6, sheenRoughness: 0.45, clearcoat: 0.25, clearcoatRoughness: 0.5 }); TOP_MAT.leather.color = mats.foam.color; // leather in the product's colour: a soft sheen // polished metal in the product's colour (white: chrome)
+const MAT_ROW = { k: 'mat', ko: '재질', en: 'Material', opts: [['solid', '솔리드', 'Solid'], ['wood', '나무', 'Wood'], ['glass', '유리', 'Glass'], ['metal', '크롬', 'Chrome'], ['anod', '무광 메탈', 'Anodized'], ['leather', '가죽', 'Leather']], def: 'solid' };
 { // wood: a faint grain drawn once on a small canvas (a few wavy darker lines on the brown), just enough to tell it from a brown paint
   const W = 256, cv = document.createElement('canvas'); cv.width = cv.height = W; const x = cv.getContext('2d');
   x.fillStyle = '#a5734a'; x.fillRect(0, 0, W, W); let s = 7; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
@@ -286,7 +286,7 @@ const DETAIL = {
     { ...DR('recline', '등받이 기울기 (°)', 'Backrest recline (°)', 5, 45, 22, 1), apply: true }, { ...DR('headH', '헤드레스트 높이', 'Headrest height', 0, 140, 90, 5), apply: true }, { ...DR('headA', '헤드레스트 각도 (°)', 'Headrest angle (°)', -10, 30, 8, 1), apply: true }],
   lounge: [{ ...DR('recline', '등받이 기울기 (°)', 'Backrest recline (°)', 12, 50, 38, 1), apply: true }, { ...DR('tilt', '좌면 기울기 (°)', 'Seat tilt (°)', 0, 20, 14, 1), apply: true }, { ...DR('headA', '헤드레스트 각도 (°)', 'Headrest angle (°)', -10, 35, 12, 1), apply: true },
     { ...DR('armH', '팔걸이 높이', 'Armrest height', 440, 620, 520, 5), apply: true }, { k: 'ottoman', ko: '오토만', en: 'Ottoman', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on', apply: true }, { ...DR('otGap', '오토만 거리', 'Ottoman distance', 0, 700, 80, 10), apply: true, show: () => dv('ottoman') !== 'off' },
-    { k: 'lcol', ko: '가죽', en: 'Leather', opts: [['black', '블랙', 'Black'], ['tan', '탄', 'Tan'], ['white', '화이트', 'White'], ['product', '제품색', 'Product colour']], def: 'black' }, { k: 'wood', ko: '합판', en: 'Plywood', opts: [['walnut', '월넛', 'Walnut'], ['cherry', '체리', 'Cherry'], ['ebony', '블랙', 'Black']], def: 'walnut' }],
+    { k: 'mat', ko: '재질', en: 'Material', opts: [['leather', '가죽', 'Leather'], ['solid', '솔리드', 'Solid']], def: 'leather' }, { k: 'wood', ko: '합판', en: 'Plywood', opts: [['walnut', '월넛', 'Walnut'], ['cherry', '체리', 'Cherry'], ['ebony', '블랙', 'Black']], def: 'walnut' }],
   bike: [{ ...DR('saddle', '안장 높이', 'Saddle height', 550, 1150, () => S.h, 5), apply: true }], // the seat post slid up or down
   stroller: [{ ...DR('bar', '손잡이 높이', 'Handle height', 850, 1150, 1000, 10), apply: true }], // set to the one pushing it
   signstand: [{ k: 'ssize', ko: '크기', en: 'Size', opts: [['A4', 'A4', 'A4'], ['A3', 'A3', 'A3'], ['A2', 'A2', 'A2']], def: 'A3', apply: true }, { k: 'sorient', ko: '방향', en: 'Orientation', opts: [['port', '세로', 'Portrait'], ['land', '가로', 'Landscape']], def: 'port', apply: true }],
@@ -2979,7 +2979,7 @@ function carseatGeo(group, W, D, H, M) {
 /* a lounge chair: moulded plywood shells (seat, back, head) holding leather cushions, the arms on the seat, a five-star swivel base;
    the back reclines, the headrest tilts on it, the seat tips back; the ottoman in front on its own four-star base */
 function loungeGeo(group, W, D, H, M) {
-  const own = meshIn(group), f = loungeFrame(W, D, H), lc = dv('lcol'), leather = lc === 'product' ? M : new THREE.MeshStandardMaterial({ color: { black: 0x1c1c1d, tan: 0x9a6a3e, white: 0xeeeae2 }[lc] || 0x1c1c1d, roughness: 0.42 });
+  const own = meshIn(group), f = loungeFrame(W, D, H), leather = dv('mat') === 'solid' ? M : TOP_MAT.leather; // the cushions in the product's colour
   const wood = new THREE.MeshStandardMaterial({ color: { walnut: 0x5a3a24, cherry: 0x8e4f2f, ebony: 0x232020 }[dv('wood')] || 0x5a3a24, roughness: 0.5 }), alu = steel, sw = Math.min(W, 0.9) - 0.12;
   const rbIn = (o) => (w, h, d, x, y, z, m, r = 0.03) => o(new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2, h / 2, d / 2) * 0.98).translate(x, y, z), m);
   const rb = rbIn(own), zc = -D * 0.52;

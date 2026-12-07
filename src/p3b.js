@@ -400,7 +400,7 @@ function applyPose({ P, arms }) {
     seatSquash(A, P, i);
     segLimb(r.lo, l.knee, l.ankle, pr.leg[1], XAX, J.kn, J.an);
     ball(r.hip, l.hip, J.hip); ball(r.kn, l.knee, J.kn); ball(r.an, l.ankle, J.an);
-    const th = (l.toe || 0) * deg(38); // toes point down when the feet hang or rest on a footrest
+    const th = l.footA ?? (l.toe || 0) * deg(38); // toes point down when the feet hang or rest on a footrest
     r.foot.position.copy(l.ankle).sub(new V3(0, A.ankleY, 0.25 * A.footL).applyAxisAngle(XAX, th));
     r.foot.rotation.set(th, 0, 0);
     r.foot.scale.setScalar(A.footL);

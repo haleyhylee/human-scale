@@ -406,7 +406,7 @@ function basePose(A, p, flex, nodK = 0) { // nodK: how far into the action (the 
   }
   P.spine = new V3(0, Math.cos(th), Math.sin(th));
   P.neckBase = P.pelvis.clone().addScaledVector(P.spine, A.torso);
-  const nth = (th < 0 ? th * 0.3 : th * 0.55) + (p.stoop && !A.seated ? deg(8) : 0) + (S.nod || 0) * nodK; // leaning back, the head stays more upright; S.nod: bowed to look down at something, while acting
+  const nth = A.headRecline != null && th < 0 ? th + A.headRecline : (th < 0 ? th * 0.3 : th * 0.55) + (p.stoop && !A.seated ? deg(8) : 0) + (S.nod || 0) * nodK; // leaning back, the head stays more upright; S.nod: bowed to look down at something, while acting
   P.neckDir = new V3(0, Math.cos(nth), Math.sin(nth));
   P.headFwd = new V3(0, -Math.sin(nth), Math.cos(nth));
   P.neckTop = P.neckBase.clone().addScaledVector(P.neckDir, A.neckLen);
@@ -428,6 +428,12 @@ function thighProfile(f) {
    Feet go on a footrest (bar stool), flat on the floor, or hang with the toes pointing down when the seat is too high. */
 function seatedLeg(A, hip, s) {
   const x = s * A.hipX * 1.1;
+  if (A.thighA != null) { // a lounge chair: the thigh lies along the tipped-back seat; the heel on the ottoman, the foot stood up (toes up, its top toward the person), or down to the floor
+    const a = A.thighA, knee = new V3(s * A.hipX * 1.05, hip.y + A.thigh * Math.sin(a), A.thigh * Math.cos(a)), fr = A.footrest;
+    let short = !fr;
+    if (fr) { const ty = fr.y + A.ankleY, dy = ty - knee.y, az = Math.abs(dy) < A.shank * 0.98 ? knee.z + Math.sqrt(A.shank * A.shank - dy * dy) : -1; if (az >= fr.zMin && az <= fr.zMax) return { hip, knee, ankle: new V3(x, ty, az), toe: 0, footA: -deg(78) }; short = az < fr.zMin; } // too far off: the legs hang; too close: the knees rise (below)
+    if (short) { const c = (knee.y - A.ankleY) / A.shank, sf = A.seatFrontRel, bc = sf ? Math.atan2(sf.z + 0.05 - knee.z, knee.y - (sf.y - 0.14)) : 0, b = Math.max(bc, c < 1 ? Math.max(deg(6), Math.acos(c)) : deg(6)), /* the shin forward past the seat's front edge */ ankle = new V3(x, knee.y - A.shank * Math.cos(b), knee.z + A.shank * Math.sin(b)); return { hip, knee, ankle, toe: clamp((ankle.y - A.ankleY) / (0.55 * A.footL), 0, 1) }; }
+  }
   if (A.footrest) {
     const fr = A.footrest.side ? A.footrest.side(s) : A.footrest; // a bicycle: each foot on its own pedal
     const r = ik2(hip, new V3(fr.x ?? x, fr.y + A.ankleY + 0.002, fr.z + 0.03), A.thigh, A.shank, new V3(0, 1, 1)); // the heel flat on the front of the ring, on it (not through it) and clear of the legs behind
