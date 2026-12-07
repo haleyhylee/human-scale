@@ -61,7 +61,7 @@ $('toProducts').addEventListener('click', () => $('tb-product').click());
 function anyOpen() { return [...$('presetChips').querySelectorAll('.pgroup')].some((g) => !g.classList.contains('collapsed')); }
 /* a product chip: its name, and a small picture of it shown when the list is set to pictures */
 function chipFace(b, k, name) { const im = document.createElement('img'), n = document.createElement('span'); im.className = 'cth'; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.dataset.k = k; n.className = 'cn'; n.textContent = name; b.append(im, n); b.title = name; }
-let chipPics = (() => { try { return localStorage.getItem('hs-chip-pics') === '1'; } catch { return false; } })();
+let chipPics = (() => { try { return localStorage.getItem('hs-chip-pics') !== '0'; } catch { return true; } })();
 function syncChipView() { // words or pictures: the list of examples
   $('presetChips').classList.toggle('pics', chipPics); if (chipPics) try { for (const im of $('presetChips').querySelectorAll('img.cth:not([src])')) { const src = THUMB(im.dataset.k); if (src) im.src = src; } } catch {} // the pictures load once they're wanted (and once they're defined)
   const b = $('chipView'), t = chipPics ? L('텍스트로 보기', 'Show as text') : L('이미지로 보기', 'Show as pictures');
