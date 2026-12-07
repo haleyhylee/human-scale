@@ -955,13 +955,13 @@ function setGhost(on) {
 const clock = new THREE.Clock();
 function tick() {
   const pv = personVis(); setGhost(pv === 'ghost'); human.visible = pv !== 'off'; syncGhostBtn();
-  stepAnim(Math.min(clock.getDelta(), 0.05));
+  const dt = Math.min(clock.getDelta(), 0.05); stepAnim(dt);
   human.updateMatrixWorld(true);
   const pose = poseNow();
   applyPose(pose);
   placeExtras(pose);
   if (S.view === 'first') firstPerson(pose);
-  else (isOrtho() ? controlsO : controlsP).update();
+  else (isOrtho() ? controlsO : controlsP).update(dt); // the time since the last frame: the turntable turns as fast on a 120 Hz phone as on a 60 Hz screen
   drawScene();
   updateOverlay(pose);
   if (ghostWait && anim.phase !== 'reach' && !--ghostWait) S.autoGhost = hiddenByPerson(); // not while the hands are on their way: judged where they end up

@@ -595,6 +595,12 @@ if (PV) {
   new MutationObserver(() => { if (popOpen === 'product') requestAnimationFrame(open); else if (box) box.hidden = true; }).observe($('pops'), { attributes: true, attributeFilter: ['hidden'] });
   new MutationObserver(() => { if (popOpen === 'product') requestAnimationFrame(open); else if (box) box.hidden = true; }).observe($('popProduct'), { attributes: true, attributeFilter: ['hidden'] });
 }
+{ // turntable: the 3D view turns slowly round the person and the product by itself, in the 3rd-person view; another view or a second press stops it
+  const b = $('btnTurn');
+  const set = (on) => { controlsP.autoRotate = on; controlsP.autoRotateSpeed = 2.4; b.setAttribute('aria-pressed', String(on)); }; // about 25 s a turn
+  b.addEventListener('click', () => { const on = !controlsP.autoRotate; if (on && S.view !== 'third') setView('third'); set(on); });
+  const sv = setView; setView = function (...a) { const r = sv.apply(this, a); if (S.view !== 'third' && controlsP.autoRotate) set(false); return r; };
+}
 { // a first visit: once the welcome is closed, short pointers shown once each, one after the other: where the products are, then that Play shows it in use
   const app = document.querySelector('.app');
   const TIPS = [
