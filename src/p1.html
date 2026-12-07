@@ -1301,6 +1301,11 @@ html.pv .overlay .guide { display: none !important; }
   .app.hs2 { --stageh: calc((100vh - 52px) * 0.42); grid-template-rows: 52px var(--stageh) 46px auto auto auto auto; } /* under the title bar, 42% the 3D view, the rest the tabs and panels */
   @supports (height: 1svh) { .app.hs2 { --stageh: calc((100svh - 52px) * 0.42); } }
   .hs2 > .mtabs { top: calc(52px + var(--stageh)); }
+  /* full view on a phone: the 3D view fills the screen under the title bar; the tabs and panels step out of the way */
+  .app.hs2.focus { --stageh: calc(100vh - 52px); grid-template-rows: 52px var(--stageh); }
+  @supports (height: 1svh) { .app.hs2.focus { --stageh: calc(100svh - 52px); } }
+  .hs2.focus > .mtabs, .hs2.focus > .col-l, .hs2.focus > .col-r, .hs2.focus > .bl, .hs2.focus > .br, .hs2.focus > .bc { display: none; }
+  .hs2.focus > .tl, .hs2.focus > .tr { visibility: visible; border-bottom: 1px solid var(--rule); } /* the top bar stays whole: its line across, undo and the guestbook still to hand */
   /* measuring the screen and actual size belong to the view tab */
   .hs2:not([data-mtab="view"]) > .bl { display: none; }}
 </style>

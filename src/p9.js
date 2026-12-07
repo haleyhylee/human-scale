@@ -401,7 +401,7 @@ for (const name of ['syncGhostBtn', 'syncGuidesBtn', 'syncPlay']) {
 /* ---------- the stage's own buttons ---------- */
 $('btnInfo').addEventListener('click', () => $('btnTip').click());
 { const f = updateToast; updateToast = function () { f(); const t = $('btnTip'), b = $('btnInfo'); b.setAttribute('aria-pressed', t.getAttribute('aria-pressed')); b.toggleAttribute('data-new', t.hasAttribute('data-new')); }; }
-$('btnFull').addEventListener('click', () => { const on = !APP.classList.contains('focus'); APP.classList.toggle('focus', on); $('btnFull').setAttribute('aria-pressed', String(on)); });
+$('btnFull').addEventListener('click', () => { const on = !APP.classList.contains('focus'); APP.classList.toggle('focus', on); $('btnFull').setAttribute('aria-pressed', String(on)); if (on) scrollTo(0, 0); }); // on a phone the page may be scrolled down a panel: the full view starts at the top
 document.addEventListener('keydown', (e) => { // F: the view alone, or the panels back; Esc: the panels back
   if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, textarea, select, [contenteditable]') || !$('welcome').hidden) return;
   if ((e.key === 'f' || e.key === 'F') || (e.key === 'Escape' && APP.classList.contains('focus') && $('colPop').hidden)) { e.preventDefault(); $('btnFull').click(); }
