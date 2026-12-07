@@ -3610,6 +3610,7 @@ DETAIL.shelf = [{ k: 'mount', ko: '설치', en: 'Mount', opts: [['floor', '바�
   { ...DR('postT', '기둥 굵기', 'Post thickness', 12, 60, 25), apply: true }, DR('shelfT', '선반 두께', 'Shelf thickness', 3, 40, 10), { ...DR('foot', '바닥~첫 선반', 'Floor to first shelf', 0, 300, 30, 5), apply: true },
   { k: 'fcol', ko: '프레임 색', en: 'Frame colour', opts: [['same', '제품색', 'Product colour'], ['white', '화이트', 'White'], ['black', '블랙', 'Black'], ['metal', '메탈', 'Metal']], def: 'metal' },
   { k: 'mat', ko: '선반 재질', en: 'Shelf material', opts: [['solid', '솔리드', 'Solid'], ['glass', '유리', 'Glass'], ['wood', '나무', 'Wood'], ['metal', '메탈', 'Metal']], def: 'solid' }];
+DETAIL.basin = [{ k: 'bowl', ko: '보울 모양', en: 'Bowl shape', opts: [['oval', '타원', 'Oval'], ['rect', '사각', 'Rectangular']], def: 'oval' }];
 DETAIL.door = [DR('jamb', '문틀 폭 (0 = 틀 없는 문)', 'Frame width (0 = no frame)', 0, 150, 50)]; // W and H are the whole opening with its frame
 const doorLeaf = () => { const j = (+dv('jamb') || 0) / 1000 * S.scale, W = dims().W, H = dims().H; return { w: W - 2 * j - (j ? 0.006 : 0), h: H - j - (j ? 0.006 : 0.003) }; }; // the leaf itself, inside its frame
 DETAIL.paper = [{ k: 'orient', ko: '방향', en: 'Orientation', opts: [['v', '세로', 'Portrait'], ['h', '가로', 'Landscape']], def: 'v', apply: true }, DR('corner', '귀도리 (모서리 R)', 'Corner radius', 0, 30, 0, 0.5)]; // paper and cards: their corners rounded off
@@ -3699,7 +3700,7 @@ function detKind() {
   if (S.look === 'mouse' && S.source === 'box') return S.style === 'vertical' ? 'mouseV' : null;
   if (S.look === 'monitor' && S.source === 'box') return S.style === 'curved' ? 'monitorC' : 'monitor';
   if (S.look === 'frame' && S.source === 'box') return 'pframe'; // a picture frame (the shape 'frame', an open box frame, has its own rows)
-  if (['washer', 'humidifier', 'bin', 'signstand', 'fmirror', 'tshirt', 'bed', 'aboard', 'banner', 'standac', 'wallac', 'cushion', 'window'].includes(S.look) && S.source === 'box') return S.look; // plates and bowls share the lathe, not the choices
+  if (['washer', 'humidifier', 'bin', 'signstand', 'fmirror', 'tshirt', 'bed', 'aboard', 'banner', 'standac', 'wallac', 'cushion', 'window', 'basin'].includes(S.look) && S.source === 'box') return S.look; // plates and bowls share the lathe, not the choices
   if (['tube', 'pump', 'lipstick', 'cream', 'trap', 'bowl', 'jar', 'trolley', 'stroller'].includes(S.look) && S.source === 'box') return S.look; // book and disc: the plain mockups' material row
   if (isProp()) return ['cube', 'cyl', 'plinthp', 'plate'].includes(S.pkey) ? 'propR' : S.pkey === 'cone' ? 'cone' : S.pkey === 'sphere' ? 'propS' : S.pkey === 'disc' ? 'disc' : S.look === 'book' ? null : 'prop'; // a book: no material to choose
   if (S.look === 'hobo') return 'hobo';
@@ -3901,11 +3902,21 @@ function tableGeo(group, style, W, D, H, mat, keys = true, mouseX = 0.3) { // ke
   }
   if (style === 'sink' && S.look === 'basin') { // a wall-hung basin: a ceramic body, its bowl sunk in the top, a lever mixer on the back ledge, the trap below
     const own = meshIn(group), M = topMat(mat), sk = SINK(W, D), { bw, bd, fr, depth, bz } = sk, bh = 0.17, r = Math.min(0.05, W * 0.1), V2 = THREE.Vector2;
-    const top = roundRect(W, D, r), hole = new THREE.Path(); hole.absellipse(0, fr + bd / 2, bw / 2, bd / 2, 0, Math.PI * 2, true); top.holes.push(hole);
+    const sq = DET_ON && dv('bowl') === 'rect', br = Math.min(0.045, bd * 0.2); // a rectangular bowl: straight sides, rounded corners, a flat floor
+    const opening = (w, d, y0) => { if (!sq) { const h = new THREE.Path(); h.absellipse(0, y0, w / 2, d / 2, 0, Math.PI * 2, true); return h; } const h = new THREE.Path(), c = Math.min(br, w / 2 - 0.001, d / 2 - 0.001), x0 = -w / 2, ya = y0 - d / 2;
+      h.moveTo(x0 + c, ya); h.quadraticCurveTo(x0, ya, x0, ya + c); h.lineTo(x0, ya + d - c); h.quadraticCurveTo(x0, ya + d, x0 + c, ya + d); h.lineTo(x0 + w - c, ya + d); h.quadraticCurveTo(x0 + w, ya + d, x0 + w, ya + d - c); h.lineTo(x0 + w, ya + c); h.quadraticCurveTo(x0 + w, ya, x0 + w - c, ya); h.closePath(); return h; };
+    const top = roundRect(W, D, r); top.holes.push(opening(bw, bd, fr + bd / 2));
     own(new THREE.ExtrudeGeometry(top, { depth: 0.025, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006, bevelSegments: 3, curveSegments: 32 }).applyMatrix4(ON_DECK).translate(0, H - 0.031, 0), M); // the top with the bowl's opening
-    const body = roundRect(W - 0.03, D - 0.01, Math.max(r - 0.015, 0.005)), bh2 = new THREE.Path(); bh2.absellipse(0, fr + bd / 2 - 0.005, bw / 2 - 0.002, bd / 2 - 0.002, 0, Math.PI * 2, true); body.holes.push(bh2);
+    const body = roundRect(W - 0.03, D - 0.01, Math.max(r - 0.015, 0.005)); body.holes.push(opening(bw + 0.004, bd + 0.004, fr + bd / 2 - 0.005));
     own(new THREE.ExtrudeGeometry(body, { depth: bh - 0.03, bevelEnabled: false, curveSegments: 32 }).applyMatrix4(ON_DECK).translate(0, H - bh, -0.005), M); // the body under it, to the wall, open where the bowl sinks in
-    const bowl = new THREE.SphereGeometry(1, 48, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).scale(bw / 2 - 0.004, depth, bd / 2 - 0.004).translate(0, H - 0.004, bz); own(bowl, Object.assign(M.clone(), { side: THREE.BackSide })); // the bowl, seen from inside
+    if (sq) { // walls straight down, eased into a flat floor, seen from inside
+      const N = 64, Lv = 12, pos = [], idx = [], c = Math.min(br, bw / 2 - 0.002, bd / 2 - 0.002), sh = opening(bw - 0.002, bd - 0.002, 0).getSpacedPoints(N).slice(0, N);
+      for (let k = 0; k <= Lv; k++) { const u = k / Lv, fl = u < 0.75 ? 1 : Math.cos(((u - 0.75) / 0.25) * Math.PI / 2) ** 0.6, y = H - 0.004 - depth * Math.min(1, u / 0.85 + 0.0), sc = 0.02 + 0.98 * fl; // the bottom rounds in to the floor
+        for (const p of sh) pos.push(p.x * sc, Math.max(H - depth, y), bz + p.y * sc); }
+      for (let k = 0; k < Lv; k++) for (let i = 0; i < N; i++) { const j = (i + 1) % N, a = k * N; idx.push(a + i, a + N + i, a + j, a + j, a + N + i, a + N + j); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); own(g, Object.assign(M.clone(), { side: THREE.DoubleSide }));
+      own(new THREE.ShapeGeometry(new THREE.Shape(opening(bw - 0.002, bd - 0.002, 0).getSpacedPoints(N)), 1).applyMatrix4(ON_DECK).translate(0, H - depth + 0.0005, bz), Object.assign(M.clone(), { side: THREE.DoubleSide })); // its floor
+    } else { const bowl = new THREE.SphereGeometry(1, 48, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).scale(bw / 2 - 0.004, depth, bd / 2 - 0.004).translate(0, H - 0.004, bz); own(bowl, Object.assign(M.clone(), { side: THREE.BackSide })); } // the bowl, seen from inside
     own(new THREE.CylinderGeometry(0.018, 0.018, 0.004, 24).translate(0, H - depth + 0.004, bz), steel); // the drain
     const zf = -(fr + bd) - (D - fr - bd) / 2;
     own(new THREE.CylinderGeometry(0.022, 0.025, 0.12, 24).translate(0, H + 0.06, zf), steel); // the mixer's body
