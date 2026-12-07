@@ -123,7 +123,7 @@ function fmirChecks(A, b0, add, push) {
 function teeChecks(A, add, push) {
   const t = holder.userData.tee; if (!t) return;
   const cm = (m) => Math.round(m * 100), bi = 2 * A.shoulderHalf, d = t.Sh - bi, hem = A.shoulderY + 0.02 - t.Lg, crotch = A.hipY - 0.04;
-  add(L('치수', 'Measurements'), L(`가슴단면 ${cm(t.C)}cm · 총장 ${cm(t.Lg)}cm · 어깨 ${cm(t.Sh)}cm`, `Chest ${cm(t.C)} cm across · ${cm(t.Lg)} cm long · shoulders ${cm(t.Sh)} cm`), 'info');
+  add(L('치수', 'Measurements'), L(`${(dv('tsize') || 'auto') === 'auto' ? `${/^\d/.test(t.size) ? '키즈 ' : ''}${t.size} (사람에 맞게) · ` : ''}가슴단면 ${cm(t.C)}cm · 총장 ${cm(t.Lg)}cm · 어깨 ${cm(t.Sh)}cm`, `${(dv('tsize') || 'auto') === 'auto' ? `${/^\d/.test(t.size) ? 'Kids ' : ''}${t.size} (fits the person) · ` : ''}Chest ${cm(t.C)} cm across · ${cm(t.Lg)} cm long · shoulders ${cm(t.Sh)} cm`), 'info');
   const slv = d < 0.02 ? 'warn' : 'good';
   add(L('어깨', 'Shoulders'), d < 0.02 ? L(`어깨너비(${cm(bi)}cm)보다 좁아 어깨가 껴요`, `Narrower than the shoulders (${cm(bi)} cm): tight`) : d < 0.1 ? L(`어깨선이 어깨 끝에 맞아요 · 어깨너비 ${cm(bi)}cm`, `The seams sit on the shoulder points · shoulders ${cm(bi)} cm`) : L(`어깨선이 팔 쪽으로 ${cm((d - 0.06) / 2)}cm 내려와요 · 드롭숄더`, `The seams drop ${cm((d - 0.06) / 2)} cm down the arms · dropped shoulders`), slv);
   add(L('기장', 'Length'), hem > A.hipY + 0.06 ? L(`입으면 밑단이 ${cm(hem)}cm 높이 · 허리 근처라 크롭 느낌이에요`, `Worn, the hem is ${cm(hem)} cm up, near the waist: cropped`) : hem > crotch ? L(`입으면 밑단이 ${cm(hem)}cm 높이 · 골반에 걸쳐요`, `Worn, the hem is ${cm(hem)} cm up, at the hips`) : hem > crotch - 0.12 ? L(`입으면 밑단이 ${cm(hem)}cm 높이 · 엉덩이를 덮어요`, `Worn, the hem is ${cm(hem)} cm up, over the seat`) : L(`입으면 밑단이 ${cm(hem)}cm 높이 · 허벅지까지 내려와 롱 기장이에요`, `Worn, the hem is ${cm(hem)} cm up, down the thighs: long`), 'info');

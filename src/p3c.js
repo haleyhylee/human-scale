@@ -119,7 +119,7 @@ const plinthSize = () => ({ w: ((S.surf && S.surf.plinthW) || plinthFit('w')) / 
 const winLook = () => S.source === 'box' && S.look === 'window';
 const winSill = () => (S.surf && S.surf.sill != null ? S.surf.sill : 900); // a window: from the floor to the bottom of its frame (mm)
 const wallFace = () => (S.place === 'wall' && winLook() ? 0 : -dims().D); // the wall's face: a window sits in the wall, its frame flush with the face; the rest hang in front
-const wallMid = () => (winLook() ? winSill() + S.h * S.scale / 2 : 0) || (S.surf && S.surf.wall) || (S.source === 'box' && S.look === 'tshirt' && S.A ? teeMid() : 0) || (S.source === 'box' && S.look === 'wallac' ? 1950 : S.source === 'box' && S.look === 'tv' ? 1100 : 1450); // where its middle hangs (mm): a wall air conditioner high up, the rest at eye height
+const wallMid = () => (winLook() ? winSill() + S.h * S.scale / 2 : 0) || (S.surf && S.surf.wall) || (S.source === 'box' && S.look === 'tshirt' ? teeMid() : 0) || (S.source === 'box' && S.look === 'wallac' ? 1950 : S.source === 'box' && S.look === 'tv' ? 1100 : 1450); // where its middle hangs (mm): a wall air conditioner high up, the rest at eye height
 const SURF_NAME = { plinth: ['단상', 'plinth'], table: ['테이블', 'table'], desk: ['책상', 'desk'], counter: ['조리대', 'counter'], wall: ['벽', 'wall'] };
 function expSurfOk() { return !carried() && !!SURF_NAME[S.place] && surface.children.length > 0; } // something it stands on (or hangs on) to take along
 const vanD = () => clamp(((S.surf && S.surf.vanD) || 200) / 1000, 0.08, 0.4); // the vanity ledge's depth (m)
@@ -367,7 +367,7 @@ DETAIL.photocard = [{ k: 'orient', ko: '방향', en: 'Orientation', opts: [['v',
   { k: 'coat', ko: '코팅', en: 'Coating', opts: [['matte', '무광', 'Matte'], ['gloss', '유광', 'Gloss'], ['holo', '홀로그램', 'Holographic']], def: 'matte' }];
 DETAIL.dmirror = [{ k: 'form', ko: '거울 모양', en: 'Mirror shape', opts: [['round', '원형', 'Round'], ['oval', '타원', 'Oval'], ['rect', '사각', 'Rectangle']], def: 'round' },
   DR('tilt', '거울 각도 (0° = 수직, +는 위가 뒤로)', 'Mirror angle (0° upright, + leans back)', -80, 80, 10, 1, '°'), { k: 'stand', ko: '받침', en: 'Stand', opts: [['fork', 'U자 받침', 'Fork'], ['post', '기둥', 'Post']], def: 'fork' }, MAT_ROW, ANOD_ROW];
-DETAIL.tshirt = [{ k: 'tsize', ko: '사이즈', en: 'Size', opts: [['S', 'S', 'S'], ['M', 'M', 'M'], ['L', 'L', 'L'], ['XL', 'XL', 'XL'], ['XXL', 'XXL', 'XXL']], def: 'M', apply: true },
+DETAIL.tshirt = [{ k: 'tsize', ko: '사이즈', en: 'Size', opts: [['auto', '사람에 맞게', 'Fits the person'], ['110', '키즈 110', 'Kids 110'], ['130', '키즈 130', 'Kids 130'], ['150', '키즈 150', 'Kids 150'], ...['XS', 'S', 'M', 'L', 'XL', 'XXL'].map((k) => [k, k, k])], def: 'auto', apply: true },
   { k: 'fit', ko: '핏', en: 'Fit', opts: [['reg', '레귤러', 'Regular'], ['boxy', '박스핏', 'Boxy'], ['over', '오버핏', 'Oversized']], def: 'reg', apply: true },
   { k: 'sleeve', ko: '소매', en: 'Sleeves', opts: [['short', '반팔', 'Short'], ['long', '긴팔', 'Long']], def: 'short', apply: true },
   { ...DR('prW', '프린트 크기 (폭)', 'Print size (width)', 40, 500, 260), show: () => !!USER_IMG.tee }, { ...DR('prY', '프린트 위치 (목에서 아래로)', 'Print position (down from the neck)', 0, 500, 70), show: () => !!USER_IMG.tee }];
@@ -2822,14 +2822,20 @@ function bedGeo(group, W, D, H) {
   group.userData.bed = b;
 }
 /* a T-shirt on a hanger, hung on a wall hook: laid out from a size chart (chest across, length), the fit and the sleeves */
-const TEE_SIZES = { S: [500, 680], M: [530, 700], L: [560, 720], XL: [590, 740], XXL: [620, 760] }; // chest across, flat; length from the shoulder (mm)
+const TEE_SIZES = { 110: [340, 450], 130: [390, 510], 150: [440, 580], XS: [460, 640], S: [490, 670], M: [520, 700], L: [550, 720], XL: [580, 740], XXL: [610, 760] }; // chest across, flat; length from the shoulder (mm): kids' 110–150, then adults
+const teeBody = () => anthro(PERSONAS[S.persona], S.height, S.bmi); // the person as they are now (the body S.A may lag a change)
+function teeAuto(A = teeBody()) { // the size that fits this person: its chest round the body's, with about 10 cm to spare (regular fit)
+  const a = A.chestW / 2, b = A.chestD / 2, round = Math.PI * (3 * (a + b) - Math.sqrt((3 * a + b) * (a + 3 * b))) + 0.06, want = (round + 0.1) / 2 * 1000; // the model's chest runs a little slim: +6 cm
+  const ks = Object.keys(TEE_SIZES); return ks.find((k) => TEE_SIZES[k][0] >= want - 8) || ks[ks.length - 1];
+}
 const TEE_FIT = { reg: { dc: 0, dl: 0, sh: 0.86, ah: 0.21, so: 0.165, sl: 0.2, ang: 28, nd: 0.07, drop: 0.04 }, boxy: { dc: 60, dl: -40, sh: 1.0, ah: 0.25, so: 0.2, sl: 0.21, ang: 22, nd: 0.065, drop: 0.06 }, over: { dc: 120, dl: 30, sh: 1.04, ah: 0.27, so: 0.22, sl: 0.25, ang: 18, nd: 0.068, drop: 0.065 } }; // drop: how far the shoulder point sits below the side of the neck
-function teeLay(size = dv('tsize') || 'M', fit = dv('fit') || 'reg', sleeve = dv('sleeve') || 'short') {
-  const [c, l] = TEE_SIZES[size] || TEE_SIZES.M, f = TEE_FIT[fit] || TEE_FIT.reg, k = c / 530, C = (c + f.dc) / 1000, Lg = (l + f.dl) / 1000, Sh = C * f.sh, long = sleeve === 'long';
+function teeLay(size = dv('tsize') || 'auto', fit = dv('fit') || 'reg', sleeve = dv('sleeve') || 'short') {
+  if (size === 'auto') size = teeAuto();
+  const [c, l] = TEE_SIZES[size] || TEE_SIZES.M, f = TEE_FIT[fit] || TEE_FIT.reg, k = c / 520, C = (c + f.dc) / 1000, Lg = (l + f.dl) / 1000, Sh = C * f.sh, long = sleeve === 'long';
   const sl = long ? 0.58 * k + (fit === 'reg' ? 0 : -0.04) : f.sl * k, ang = deg(long ? 74 : f.ang), so = f.so * k, cuff = long ? 0.1 * k : so, hook = 0.1;
   return { C, Lg, Sh, sl, ang, so, cuff, ah: f.ah * k, nw: 0.17 * k, nd: f.nd, rw: 0.022, drop: f.drop, hook, W: Math.max(C, Sh + 2 * sl * Math.cos(ang)), H: Lg + hook, size, fit };
 }
-const teeMid = () => { const t = teeLay(), k = S.scale; return Math.round((S.A.shoulderY + 0.02 - (t.Lg - t.H / 2) * k) * 1000); }; // hung with its neck at the person's shoulders, as if held up against them
+const teeMid = () => { const t = teeLay(), k = S.scale; return Math.round((teeBody().shoulderY + 0.02 - (t.Lg - t.H / 2) * k) * 1000); }; // hung with its neck at the person's shoulders, as if held up against them
 const TEE_MAT = new THREE.MeshPhysicalMaterial({ roughness: 0.95, sheen: 0.35, sheenRoughness: 0.8, sheenColor: new THREE.Color(0xffffff) }), TEE_IN = new THREE.MeshStandardMaterial({ roughness: 1 });
 function teeGeo(group, W, D, H) {
   const t = teeLay(), { C, Lg, Sh, sl, ang, cuff, ah, nw, nd, hook } = t, own = meshIn(group);

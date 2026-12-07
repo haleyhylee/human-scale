@@ -3,6 +3,7 @@
 let builtRow = '';
 function refresh(o = {}) {
   if (S.source === 'box' && S.look === 'tv') { const t = tvScreen(), h = t.sh + 2 * t.b + t.standH; if (S.h !== h) { S.h = h; o = { ...o, rebuild: true }; } } // a TV's stand comes and goes with the wall
+  if (S.source === 'box' && S.look === 'tshirt' && (dv('tsize') || 'auto') === 'auto') { const t = teeLay(), w = Math.round(t.W * 1000), h = Math.round(t.H * 1000); if (S.w !== w || S.h !== h) { S.w = w; S.h = h; o = { ...o, rebuild: true }; } } // sized to the person: a new person, a new size
   if (S.ceil.on && S.source === 'box' && S.look === 'pendant' && S.h !== S.ceil.h) { S.h = S.ceil.h; o = { ...o, rebuild: true }; } // a pendant hangs from the ceiling that is there
   applyFinish();
   const p = PERSONAS[S.persona], k = kind(); // an example keeps a place and a use that make sense for it, whatever was clicked or restored
