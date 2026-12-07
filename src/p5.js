@@ -275,7 +275,7 @@ function syncUI() {
     $('unitDel').disabled = r.length < 2 || r[S.pick || 0].n === 'A';
     const prop = rowProp(), pk = r[S.pick || 0], su = sizeUnit();
     $('unitLbl').textContent = prop ? L('여러 개 놓기', 'Several together') : L('유닛 이어 붙이기', 'Units side by side');
-    $('unitSub').textContent = prop ? L('최대 3개 · A가 메인', 'up to 3 · A is the main one') : L('최대 3개 · 1mm 간격 · 크기는 고른 유닛 것', "up to 3, 1 mm apart · the size is the picked unit's");
+    $('unitSub').textContent = prop ? L('최대 3개 · A가 메인', 'up to 3 · A is main') : L('최대 3개 · 1mm 간격 · 크기는 고른 유닛 것', "up to 3, 1 mm apart · the size is the picked unit's");
     { const s = document.createElement('span'); s.className = 'fixnote'; s.innerHTML = `<b>*</b>${L('A는 뺄 수 없어요', 'A stays')}`; $('unitSub').append(' · ', s); } // the orange star on A, said once
     $('unitDel').textContent = prop ? L('고른 것 빼기', 'Remove picked') : L('고른 유닛 빼기', 'Remove picked');
     $('gapRow').hidden = !su || stacked() || !!su.top; // stacked boxes (or one set on top) have no gap

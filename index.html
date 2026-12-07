@@ -1114,6 +1114,16 @@ svg.ic.xmark { width: 18px; height: 18px; }
 .pane #unitField > .label { display: flex; align-items: baseline; }
 .pane #unitField > .label #unitSub { margin-left: auto; padding-left: 12px; text-align: right; } /* the title starts where the other titles do; only the note goes right */
 .pane .unitline #unitDel { margin-left: auto; }
+/* several together: the note on the title's line (wrapping there if it must), the units as narrow tall boxes side by side with "remove" on their line, even gaps */
+@media (max-width: 860px) { .pane #unitField > .label { flex-wrap: nowrap; } .pane #unitField > .label #unitSub { flex: 1 1 auto; min-width: 0; } } /* a phone has the width for it; the narrow desktop column keeps the note under the title */
+.pane .unitline { flex-wrap: wrap; align-items: center; margin-top: 12px; } /* "remove" drops under the units when three fill the column */
+#unitField { --uw: 72px; } @media (max-width: 860px) { #unitField { --uw: 84px; } } /* one column width for the units and the + buttons, so their edges line up */
+.pane #unitSeg { width: auto; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: var(--uw); gap: 6px; margin-top: 0; }
+.pane #unitField .unit-acts { display: grid; grid-template-columns: repeat(3, var(--uw)); gap: 6px; }
+.pane #unitField .unit-acts .chip { padding: 0 2px; justify-content: center; }
+.pane #unitSeg button, .pane #unitSeg button + button { height: 44px; min-height: 44px; }
+.pane .unitline #unitDel, .pane .unitline #unitDel:hover:not(:disabled) { padding-bottom: 2px; }
+.pane #unitField .unit-acts { margin-top: 12px; }
 /* the checks dot: only once there is a verdict to show (while loading it would be a stray orange dot) */
 .vdot:not([data-lv]) { display: none; }
 /* the product list's preview: a box to the list's left, the person using the product pointed at */
@@ -1283,9 +1293,9 @@ html.pv .overlay .guide { display: none !important; }
   .stage .sinfo { left: 6px; top: 6px; } .stage .sfull { right: 6px; top: 6px; } .stage .sreset { right: 6px; bottom: 6px; }
   .stage > .scalebar { left: 12px; bottom: 16px; }
   .hs2 .stage .zoom { right: 6px; gap: 14px; }
-  /* the 3D view at 3:4 of the screen width (capped below) */
-  .app.hs2 { --stageh: min(133.33vw, 60vh); grid-template-rows: 52px var(--stageh) 46px auto auto auto auto; } /* 3:4, taller than wide, but never more than 60% of the screen so the panels below keep room */
-  @supports (height: 1svh) { .app.hs2 { --stageh: min(133.33vw, 60svh); } }
+  /* the 3D view: half the screen under the title bar */
+  .app.hs2 { --stageh: calc((100vh - 52px) / 2); grid-template-rows: 52px var(--stageh) 46px auto auto auto auto; } /* under the title bar, half the screen the 3D view, half the tabs and panels */
+  @supports (height: 1svh) { .app.hs2 { --stageh: calc((100svh - 52px) / 2); } }
   .hs2 > .mtabs { top: calc(52px + var(--stageh)); }
   /* measuring the screen and actual size belong to the view tab */
   .hs2:not([data-mtab="view"]) > .bl { display: none; }}
@@ -8170,7 +8180,7 @@ function syncUI() {
     $('unitDel').disabled = r.length < 2 || r[S.pick || 0].n === 'A';
     const prop = rowProp(), pk = r[S.pick || 0], su = sizeUnit();
     $('unitLbl').textContent = prop ? L('여러 개 놓기', 'Several together') : L('유닛 이어 붙이기', 'Units side by side');
-    $('unitSub').textContent = prop ? L('최대 3개 · A가 메인', 'up to 3 · A is the main one') : L('최대 3개 · 1mm 간격 · 크기는 고른 유닛 것', "up to 3, 1 mm apart · the size is the picked unit's");
+    $('unitSub').textContent = prop ? L('최대 3개 · A가 메인', 'up to 3 · A is main') : L('최대 3개 · 1mm 간격 · 크기는 고른 유닛 것', "up to 3, 1 mm apart · the size is the picked unit's");
     { const s = document.createElement('span'); s.className = 'fixnote'; s.innerHTML = `<b>*</b>${L('A는 뺄 수 없어요', 'A stays')}`; $('unitSub').append(' · ', s); } // the orange star on A, said once
     $('unitDel').textContent = prop ? L('고른 것 빼기', 'Remove picked') : L('고른 유닛 빼기', 'Remove picked');
     $('gapRow').hidden = !su || stacked() || !!su.top; // stacked boxes (or one set on top) have no gap
