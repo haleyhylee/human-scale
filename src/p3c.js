@@ -77,7 +77,7 @@ function kind() {
   if (S.shape === 'laptop' || S.look === 'keyboard') return 'laptop'; // a laptop or a keyboard: typed on, on a table or the desk
   if (S.shape === 'cup' || S.look === 'tumbler' || S.look === 'case' || S.look === 'pouch') return 'small';
   if (S.look === 'purifier' || S.look === 'coffee') return 'dispenser';
-  if (S.source === 'box' && (S.look === 'banner' || S.look === 'aboard' || S.look === 'signstand')) return 'floor'; // signs stand on the floor (or a plinth): never on a table, a ledge or in the hand
+  if (S.source === 'box' && (S.look === 'banner' || S.look === 'aboard' || S.look === 'signstand' || S.look === 'fmirror')) return 'floor'; // signs stand on the floor (or a plinth): never on a table, a ledge or in the hand
   if (S.look === 'airpurifier' || S.look === 'bin' || S.look === 'floorlamp' || S.look === 'robot' || S.look === 'armlamp' || S.look === 'pendant' || S.look === 'shelf') return 'floor';
   return 'free';
 }
@@ -103,7 +103,7 @@ const ctrlKind = () => ['free', 'dispenser', 'floor', 'lamp', 'monitor', 'tv'].i
 const ctrlOff = () => ctrlKind() && !!S.noCtrl; // controls switched off: it is only looked at
 const lookCtrl = () => S.source === 'box' && S.look === 'standac' && !ctrlOff(); // a display up top that is looked at, not touched (run from the remote)
 const lookAtIt = () => lookOnly() && !carried() && !atDesk();
-const grabbable = () => lookAtIt() && S.source === 'box' && !['banner', 'aboard', 'signstand', 'pot', 'pan', 'kettle', 'snowman', 'teddy'].includes(S.look) && (kind() === 'free' || kind() === 'mouse' || S.look === 'paper' || S.shape === 'ring') && S.place !== 'wall'; // a mockup with no controls on: Play takes hold of it where it lies
+const grabbable = () => lookAtIt() && S.source === 'box' && !['banner', 'aboard', 'signstand', 'fmirror', 'pot', 'pan', 'kettle', 'snowman', 'teddy'].includes(S.look) && (kind() === 'free' || kind() === 'mouse' || S.look === 'paper' || S.shape === 'ring') && S.place !== 'wall'; // a mockup with no controls on: Play takes hold of it where it lies
 const GRAB_MAX = 0.11; // narrower than this (in its narrow direction) goes in one fist // set down only to be looked at (a sheet, a mug, controls off): in use, the person stands at it and looks at it
 const hasControls = () => ctrlKind() && !ctrlOff(); // the others are simply held, worn, typed on or looked at
 const typedOn = () => S.source === 'box' && (S.shape === 'laptop' || S.look === 'keyboard'); // typed on: a laptop or a computer keyboard
@@ -128,7 +128,7 @@ const vanTap = () => (S.surf && S.surf.vanTap ? Math.min(S.surf.vanTap / 1000, 0
 const vanSink = () => (S.surf && S.surf.vanSink ? Math.min(S.surf.vanSink / 1000, SURF.vanity) : Math.max(0.62, SURF.vanity - 0.17)); // the basin's counter in front of the ledge: set (up to the ledge's own height, flush with it), or following it
 const VAN_SINK_D = 0.48;
 const cookOn = () => S.source === 'box' && ['pan', 'pot'].includes(S.look) && S.place === 'counter'; // a pan or pot on the counter: on an induction hob
-const viewDistOn = () => S.source === 'box' && ['aboard', 'signstand', 'banner', 'pendant'].includes(S.look) && S.place === 'floor' && !S.supOff; // a pendant: how far the person stands from under it // a sign stood on the floor: looked at from a set distance
+const viewDistOn = () => S.source === 'box' && ['aboard', 'signstand', 'fmirror', 'banner', 'pendant'].includes(S.look) && S.place === 'floor' && !S.supOff; // a pendant: how far the person stands from under it // a sign stood on the floor: looked at from a set distance
 const viewDist = () => (S.surf && S.surf.viewD ? S.surf.viewD / 1000 : APPLIANCE_GAP[S.look] || 1);
 const wallDist = () => (S.surf && S.surf.wallD ? S.surf.wallD / 1000 : S.source === 'box' && S.look === 'shelf' ? dims().D + 0.35 : S.source === 'box' && S.look === 'frame' ? 1 : S.source === 'box' && S.look === 'tv' ? Math.max(1.2, ((PRESETS[S.pkey] && PRESETS[S.pkey].diag) || 65) * 0.0254 * 1.2) : Math.max(0.45, 1.1 * Math.max(rowExt().w, dims().H))); // from the wall to the person's toes (m)
 const carried = () => S.place === 'hand' || S.place === 'head' || S.place === 'back'; // held in the hands, or worn on the head or the back
@@ -367,6 +367,10 @@ DETAIL.photocard = [{ k: 'orient', ko: '방향', en: 'Orientation', opts: [['v',
   { k: 'coat', ko: '코팅', en: 'Coating', opts: [['matte', '무광', 'Matte'], ['gloss', '유광', 'Gloss'], ['holo', '홀로그램', 'Holographic']], def: 'matte' }];
 DETAIL.dmirror = [{ k: 'form', ko: '거울 모양', en: 'Mirror shape', opts: [['round', '원형', 'Round'], ['oval', '타원', 'Oval'], ['rect', '사각', 'Rectangle']], def: 'round' },
   DR('tilt', '거울 각도 (0° = 수직, +는 위가 뒤로)', 'Mirror angle (0° upright, + leans back)', -80, 80, 10, 1, '°'), { k: 'stand', ko: '받침', en: 'Stand', opts: [['fork', 'U자 받침', 'Fork'], ['post', '기둥', 'Post']], def: 'fork' }, MAT_ROW, ANOD_ROW];
+DETAIL.fmirror = [{ k: 'stand', ko: '받침', en: 'Stand', opts: [['easel', '뒷다리로 기대기', 'Back leg'], ['swing', '양쪽 기둥', 'Side posts']], def: 'easel', apply: true },
+  { ...DR('tilt', '거울 각도 (0° = 수직, +는 위가 뒤로)', 'Mirror angle (0° upright, + leans back)', -15, 25, 8, 1, '°'), apply: true },
+  { k: 'form', ko: '거울 모양', en: 'Mirror shape', opts: [['rect', '사각', 'Rectangle'], ['round', '둥근 모서리', 'Rounded'], ['arch', '아치', 'Arch'], ['oval', '타원', 'Oval']], def: 'rect' },
+  DR('ft', '프레임 폭', 'Frame width', 4, 80, 22), FRAME_ROW('solid')];
 DETAIL.tv = [{ k: 'stand', ko: '받침', en: 'Stand', opts: [['feet', '양쪽 다리', 'Feet'], ['pedestal', '가운데 받침', 'Pedestal'], ['none', '없음 (벽걸이)', 'None (wall)']], def: () => (S.place === 'wall' ? 'none' : 'feet'), apply: true }, DR('bezel', '베젤 두께', 'Bezel', 2, 40, () => ((PRESETS[S.pkey] && PRESETS[S.pkey].diag) >= 98 ? 10 : 8))];
 const tvScreen = () => { const d = (PRESETS[S.pkey] && PRESETS[S.pkey].diag) || 65, b = (+dv('bezel') || 8), standH = dv('stand') === 'none' || S.place === 'wall' ? 0 : 70; return { d, sw: Math.round(d * 22.14), sh: Math.round(d * 12.45), b, standH }; }; // a 16:9 screen's own size (mm), its bezel, the stand under it
 DETAIL.mouseV = [DR('vang', '손잡이 면 각도', 'Grip angle', 30, 90, 57, 1, '°')];
@@ -388,6 +392,7 @@ function detApply0() {
   else if (S.look === 'frame') { const [a, b] = { S: [150, 200], M: [250, 320], L: [350, 450], art: [500, 1200] }[dv('fsize')], land = dv('forient') === 'land'; S.w = land ? b : a; S.h = land ? a : b; S.d = 22; if (dv('fsize') === 'art') S.place = 'wall'; // portrait or landscape; the art-wall size only hangs
     if (S.place !== 'wall' && +dv('lean') > frameLeanMax()) { S.lay = 'flat'; S.det = { ...S.det, lean: 9 }; } } // leaned back past what its leg can prop: laid down instead
   else if (S.look === 'washer') { const on = dv('dryer') === 'on'; S.h = on ? 1880 : 850; S.ctrl = on ? 940 : 800; } // a dryer stacked on top: the controls on the strip between them
+  else if (S.look === 'fmirror') { if (dv('stand') !== 'swing' && (+dv('tilt') || 0) < 3) S.det = { ...S.det, tilt: 3 }; S.d = Math.round(fmirLay(S.w / 1000, S.h / 1000).d * 1000); } // leaned on its leg it can't stand upright or tip forward
   else if (S.look === 'signstand') { const [a, b] = SIGN_SIZES[dv('ssize')], land = dv('sorient') === 'land'; S.w = Math.max((land ? b : a) + 40, 320); S.d = 320; S.h = Math.max(S.h, (land ? a : b) + 600); } // the frame round the poster, over a 32 cm base
   else if (furn() === 'bike') { S.h = +dv('saddle'); S.ctrl = S.h; }
   else if (furn() === 'carseat' && dv('wheels') !== ((S.det && S.det._wh) || 'off')) { S.h = dv('wheels') === 'on' ? 520 : 300; S.det = { ...S.det, _wh: dv('wheels') }; } // on wheels the seat sits up on the scooter's deck
@@ -431,7 +436,7 @@ function detKind() {
   if (S.look === 'mouse' && S.source === 'box') return S.style === 'vertical' ? 'mouseV' : null;
   if (S.look === 'monitor' && S.source === 'box') return S.style === 'curved' ? 'monitorC' : 'monitor';
   if (S.look === 'frame' && S.source === 'box') return 'pframe'; // a picture frame (the shape 'frame', an open box frame, has its own rows)
-  if (['washer', 'humidifier', 'bin', 'signstand', 'aboard', 'banner', 'standac', 'wallac', 'cushion', 'window'].includes(S.look) && S.source === 'box') return S.look; // plates and bowls share the lathe, not the choices
+  if (['washer', 'humidifier', 'bin', 'signstand', 'fmirror', 'aboard', 'banner', 'standac', 'wallac', 'cushion', 'window'].includes(S.look) && S.source === 'box') return S.look; // plates and bowls share the lathe, not the choices
   if (['tube', 'pump', 'lipstick', 'cream', 'trap', 'bowl', 'jar', 'trolley', 'stroller'].includes(S.look) && S.source === 'box') return S.look; // book and disc: the plain mockups' material row
   if (isProp()) return ['cube', 'cyl', 'plinthp', 'plate'].includes(S.pkey) ? 'propR' : S.pkey === 'cone' ? 'cone' : S.pkey === 'sphere' ? 'propS' : S.pkey === 'disc' ? 'disc' : S.look === 'book' ? null : 'prop'; // a book: no material to choose
   if (S.look === 'hobo') return 'hobo';
@@ -1716,9 +1721,9 @@ function barAlong(pts, w, h0, h1, seg = 48) { // a flat bar w thick and h0 tall 
 function planarMirror(geo) {
   const rt = new THREE.WebGLRenderTarget(768, 768, { samples: 4, type: THREE.HalfFloatType }), vcam = new THREE.PerspectiveCamera(), texM = new THREE.Matrix4();
   const mat = new THREE.ShaderMaterial({
-    uniforms: { tDiffuse: { value: rt.texture }, textureMatrix: { value: texM }, on: { value: 0 } },
+    uniforms: { tDiffuse: { value: rt.texture }, textureMatrix: { value: texM }, on: { value: 0 }, bg: { value: new THREE.Color() } },
     vertexShader: 'uniform mat4 textureMatrix; varying vec4 vUv; void main() { vUv = textureMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: 'uniform sampler2D tDiffuse; uniform float on; varying vec4 vUv; void main() { vec3 c = texture2DProj(tDiffuse, vUv).rgb * 0.9; gl_FragColor = vec4(mix(vec3(0.62, 0.65, 0.68), c, on), 1.0);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}',
+    fragmentShader: 'uniform sampler2D tDiffuse; uniform float on; uniform vec3 bg; varying vec4 vUv; void main() { vec4 t = texture2DProj(tDiffuse, vUv); vec3 c = (t.rgb + bg * (1.0 - t.a)) * 0.9; gl_FragColor = vec4(mix(vec3(0.62, 0.65, 0.68), c, on), 1.0);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}',
   });
   const mesh = new THREE.Mesh(geo, mat), N = new V3(), P0 = new V3(), C0 = new V3(), view = new V3(), look = new V3(), tgt = new V3(), Rm = new THREE.Matrix4(), plane = new THREE.Plane(), clip = new THREE.Vector4(), qv = new THREE.Vector4();
   mesh.userData.mirror = true;
@@ -1736,6 +1741,7 @@ function planarMirror(geo) {
     e[2] = clip.x; e[6] = clip.y; e[10] = clip.z + 1; e[14] = clip.w;
     const fp = S.view === 'first' ? [torso, R.head, R.neck, ...R.arms.flatMap((m) => [m.up, m.sh, m.el]), ...R.legs.flatMap((l) => [l.hip, l.up, l.lo, l.kn, l.an, l.foot])].filter((o) => o && !o.visible) : []; // from the eyes the body is hidden; the mirror still shows it, face and all
     for (const o of fp) o.visible = true;
+    if (scn.background && scn.background.isColor) mat.uniforms.bg.value.copy(scn.background); else mat.uniforms.bg.value.copy(MIR_BG); // where the room behind is empty, the stage's own colour, not black
     mesh.visible = false; const au = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false;
     renderer.setRenderTarget(rt); renderer.state.buffers.depth.setMask(true); renderer.clear(); renderer.render(scn, vcam);
     renderer.setRenderTarget(null); renderer.shadowMap.autoUpdate = au; mesh.visible = true; mat.uniforms.on.value = 1;
@@ -2294,6 +2300,7 @@ function buildProduct() {
   else if (S.look === 'banner' && S.shape === 'box') bannerGeo(holder, W, D, Hh);
   else if (S.look === 'aboard' && S.shape === 'box') aboardGeo(holder, W, D, Hh);
   else if (S.look === 'signstand' && S.shape === 'box') signStandGeo(holder, W, D, Hh);
+  else if (S.look === 'fmirror' && S.shape === 'box') fmirrorGeo(holder, W, D, Hh);
   else if (S.look === 'microwave' && S.shape === 'box') microwaveGeo(holder, W, D, Hh);
   else if (S.look === 'ricecooker' && S.shape === 'box') riceCookerGeo(holder, W, D, Hh);
   else if (S.look === 'humidifier' && S.shape === 'box') humidifierGeo(holder, W, D, Hh);
@@ -2770,6 +2777,54 @@ function bannerGeo(group, W, D, H) {
 /* an A-board: two framed panels leaning together at the top, a stay between them, your image on the front */
 const SIGN_SIZES = { A4: [210, 297], A3: [297, 420], A2: [420, 594] }; // the poster (mm, portrait)
 /* a sign stand: a round weighted base, a telescoping pole with its locking collar, a black snap frame on top with the poster facing the person */
+/* a full-length mirror: leaned on a back leg (its foot at the floor in front), or swung between two posts on feet; the glass a real mirror */
+const FMIR_FD = 0.028, FMIR_POST = 0.032;
+function fmirLay(W, H, tilt = +dv('tilt') || 0, stand = dv('stand')) { // where the glass sits, in the product's own frame (front at z 0): its bottom and top middles, and the depth the stand needs
+  const easel = stand !== 'swing', a = deg(clamp(tilt, easel ? 3 : -15, 25)), fd = FMIR_FD, ft = clamp((+dv('ft') || 22) / 1000, 0.004, Math.min(W, H) * 0.3);
+  if (easel) {
+    const L = H / Math.cos(a), hy = L * 0.6, yh = hy * Math.cos(a) - fd * Math.sin(a), zh = -hy * Math.sin(a) - fd * Math.cos(a), legA = a + deg(8), zf = zh - yh * Math.tan(legA);
+    const at = (y) => new V3(0, y * Math.cos(a), -y * Math.sin(a));
+    return { easel, a, L, w: W, ft, d: Math.max(0.2, -zf + 0.02), hinge: new V3(0, yh, zh), foot: new V3(0, 0.012, zf), B: at(ft), T: at(L - ft), M: at(L / 2) };
+  }
+  const L = H - 0.12, py = 0.1 + L / 2, d = Math.max(0.36, 2 * ((L / 2) * Math.abs(Math.sin(a)) + fd) + 0.06), cz = -d / 2;
+  const at = (y) => new V3(0, py + (y - L / 2) * Math.cos(a), cz - (y - L / 2) * Math.sin(a) + (fd / 2) * Math.cos(a));
+  return { easel, a, L, w: W - 2 * FMIR_POST - 0.016, ft, d, py, B: at(ft), T: at(L - ft), M: at(L / 2) };
+}
+function fmirShape(form, w, h) {
+  if (form === 'oval') { const s = new THREE.Shape(); s.absellipse(0, h / 2, w / 2, h / 2, 0, Math.PI * 2, false, 0); return s; }
+  if (form === 'arch') { const s = new THREE.Shape(), r = Math.min(w / 2, h / 2); s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(w / 2, h - r); s.absarc(0, h - r, r, 0, Math.PI, false); s.lineTo(-w / 2, 0); return s; }
+  return roundRect(w, h, form === 'round' ? Math.min(0.12, w * 0.22, h * 0.22) : Math.min(0.004, w * 0.05));
+}
+function fmirrorGeo(group, W, D, H) {
+  const own = meshIn(group), f = fmirLay(W, H), form = dv('form') || 'rect', fm = frameMatOf(dv('fmat'), mats.foam), fd = FMIR_FD, ft = f.ft, L = f.L, w = f.w;
+  const g = new THREE.Group(); group.add(g);
+  if (f.easel) { g.position.set(0, 0, 0); g.rotation.x = -f.a; }
+  else { g.position.set(0, f.py, -f.d / 2); g.rotation.x = -f.a; }
+  const P = new THREE.Group(); P.position.set(0, f.easel ? 0 : -L / 2, f.easel ? 0 : fd / 2); g.add(P); const G = meshIn(P);
+  part('프레임', 'Frame');
+  G(new THREE.ExtrudeGeometry(fmirShape(form, w, L), { depth: fd - 0.006, bevelEnabled: false, curveSegments: 48 }).translate(0, 0, -fd), fm); // the body behind the glass
+  const lip = fmirShape(form, w, L); // the rim round the glass, standing proud of it
+  const hp = new THREE.Path(fmirShape(form, w - 2 * ft, L - 2 * ft).getPoints(64).map((pt) => new THREE.Vector2(pt.x, pt.y + ft))); lip.holes.push(hp);
+  G(new THREE.ExtrudeGeometry(lip, { depth: 0.006, bevelEnabled: true, bevelThickness: 0.0015, bevelSize: 0.0015, bevelSegments: 2, curveSegments: 48 }).translate(0, 0, -0.006), fm);
+  part('거울', 'Mirror');
+  const glass = planarMirror(new THREE.ShapeGeometry(fmirShape(form, w - 2 * ft + 0.004, L - 2 * ft + 0.004), 64).translate(0, ft - 0.002, -0.004)); glass.userData.own = true; P.add(glass); // you, in it
+  part('받침', 'Stand');
+  if (f.easel) {
+    const h = f.hinge, ft0 = f.foot, dy = h.y - ft0.y, dz = h.z - ft0.z, len = Math.hypot(dy, dz);
+    own(new THREE.BoxGeometry(0.05, len, 0.018).rotateX(Math.atan2(dz, dy)).translate(0, (h.y + ft0.y) / 2, (h.z + ft0.z) / 2 - 0.009), fm); // the back leg
+    own(new THREE.CylinderGeometry(0.008, 0.008, 0.07, 16).rotateZ(Math.PI / 2).translate(0, h.y, h.z - 0.004), steel); // its hinge
+    for (const sx of [-1, 1]) G(new THREE.BoxGeometry(0.04, 0.012, 0.02).translate(sx * (w / 2 - 0.04), 0.006, -fd / 2), mats.stemBlack); // rubber feet that keep it from sliding
+  } else {
+    const ph = f.py + 0.03, pz = -f.d / 2, px = W / 2 - FMIR_POST / 2;
+    for (const sx of [-1, 1]) {
+      own(new THREE.BoxGeometry(FMIR_POST, ph, FMIR_POST).translate(sx * px, ph / 2, pz), fm); // a post
+      own(new RoundedBoxGeometry(FMIR_POST + 0.01, 0.03, f.d, 2, 0.008).translate(sx * px, 0.015, pz), fm); // its foot, front to back
+      own(new THREE.CylinderGeometry(0.011, 0.011, 0.02, 20).rotateZ(Math.PI / 2).translate(sx * (w / 2 + 0.008), f.py, pz), steel); // the pivot knob
+    }
+  }
+  part();
+  group.userData.focus = f.M.clone(); group.userData.fmir = { B: f.B.clone(), T: f.T.clone(), M: f.M.clone() };
+}
 function signStandGeo(group, W, D, H) {
   const own = meshIn(group), [a, b] = SIGN_SIZES[dv('ssize') || 'A3'], land = dv('sorient') === 'land', pw = (land ? b : a) / 1000, ph = (land ? a : b) / 1000, bw = 0.02, fd = 0.018, cz = -D / 2;
   const blk = frameMatOf(dv('fmat'), new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.45, metalness: 0.35 })), R = Math.min(W, D) / 2, fh = ph + 2 * bw, fw = pw + 2 * bw, fy = H - fh;
@@ -3778,7 +3833,7 @@ function flatTop() {
   return t;
 }
 /* how far the toes stay from big things on the floor (m): room to stand back, and for a door to swing past */
-const APPLIANCE_GAP = { pendant: 0.5, banner: 1.1, aboard: 0.85, signstand: 0.85, fridge: 0.32, washer: 0.16, standac: 0.38, airpurifier: 0.1, bin: 0.12, purifier: 0.25, door: 0.16, luggage: 0.03, wardrobe: 0.3, trolley: 0.18, stroller: 0.12, floorlamp: 0.12 };
+const APPLIANCE_GAP = { pendant: 0.5, banner: 1.1, aboard: 0.85, signstand: 0.85, fmirror: 1.0, fridge: 0.32, washer: 0.16, standac: 0.38, airpurifier: 0.1, bin: 0.12, purifier: 0.25, door: 0.16, luggage: 0.03, wardrobe: 0.3, trolley: 0.18, stroller: 0.12, floorlamp: 0.12 };
 function planHands() {
   const A = S.A, HD = A.hd;
   S.handRest = A.seated ? flatPose() : restPose(); // seated, the hands lie flat on the thighs (or on the beanbag)

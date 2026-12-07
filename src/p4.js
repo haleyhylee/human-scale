@@ -95,6 +95,30 @@ function bellyReach(E) {
   for (let df = 0; df <= 16; df += 2) { const P = basePose(A, PP(), f0 + df, 1), g = handGoal(S.plan, -1, P, P.shR); if (!g) return; over = g.W.distanceTo(P.shR) - lim; if (over <= 0) { E.flex = f0 + df; return; } } // a little more lean first
   S.handShort = true; const cm = (over * 100).toFixed(1); E.checks.unshift({ k: L('손', 'Reach'), v: back >= 0.003 ? L(`배 때문에 뒤로 물러나 손이 ${cm}cm 모자라 닿지 않아요`, `Stood back for the belly, the hand falls ${cm} cm short`) : L(`팔을 뻗어도 손이 ${cm}cm 모자라 닿지 않아요`, `Even at full stretch the hand falls ${cm} cm short`), level: 'bad' }); E.verdict = 'bad'; E.summary = E.checks[0].v;
 }
+/* a full-length mirror: which part of the body the eye sees in it. Side on, the eye's ray to the glass bounces to the body; equally, a straight line from the eye to the body's reflection must cross the glass */
+function fmirSee(A, b0, lay) {
+  human.updateMatrixWorld(true); holder.updateMatrixWorld(true);
+  const B = lay.B, T = lay.T, E = holder.worldToLocal(human.localToWorld(b0.eye.clone())), dz = T.z - B.z, dy = T.y - B.y, len = Math.hypot(dz, dy), nz = -dy / len, ny = dz / len;
+  const sees = (y) => {
+    const P = holder.worldToLocal(human.localToWorld(new V3(0, y, b0.eye.z))), k = 2 * ((P.z - B.z) * nz + (P.y - B.y) * ny), Rz = P.z - k * nz, Ry = P.y - k * ny; // the body point, reflected in the glass's line
+    const ez = Rz - E.z, ey = Ry - E.y, den = ez * dy - ey * dz; if (Math.abs(den) < 1e-9) return false;
+    const s = ((B.z - E.z) * ey - (B.y - E.y) * ez) / den; return s >= 0 && s <= 1;
+  };
+  let lo = null, hi = null; for (let y = 0; y <= A.H + 1e-6; y += 0.005) if (sees(Math.min(y, A.H))) { if (lo == null) lo = y; hi = Math.min(y, A.H); }
+  return { lo, hi };
+}
+function fmirChecks(A, b0, add, push) {
+  const lay = holder.userData.fmir; if (!lay) return;
+  const full = (v) => v.lo != null && v.lo <= 0.015 && v.hi >= A.H - 0.015, v = fmirSee(A, b0, lay), cm = (m) => Math.round(m * 100), t0 = +dv('tilt') || 0;
+  if (full(v)) { add(L('전신', 'Whole body'), L('머리부터 발끝까지 다 비쳐요', 'Head to toe, all of you shows in it'), 'good'); return; }
+  const miss = []; if (v.lo == null) miss.push(L('몸이 거울에 비치지 않아요', 'The body does not show in it at all'));
+  else { if (v.lo > 0.015) miss.push(L(`바닥에서 ${cm(v.lo)}cm까지(발${v.lo > 0.45 ? '·무릎' : ''})는 안 비쳐요`, `The lowest ${cm(v.lo)} cm (the feet${v.lo > 0.45 ? ', the knees' : ''}) don't show`)); if (v.hi < A.H - 0.015) miss.push(L(`머리 위 ${cm(A.H - v.hi)}cm가 잘려요`, `The top ${cm(A.H - v.hi)} cm of the head is cut off`)); }
+  add(L('전신', 'Whole body'), miss.join(' · '), 'warn');
+  const easel = dv('stand') !== 'swing'; let best = null;
+  for (let t = easel ? 3 : -15; t <= 25; t++) if (full(fmirSee(A, b0, fmirLay(S.w / 1000, S.h / 1000, t))) && (best == null || Math.abs(t - t0) < Math.abs(best - t0))) best = t;
+  if (best != null) push(`fm-tilt:${S.persona}:${t0}`, 'warn', L(`거울 각도를 ${t0}→${best}°로 하면 머리부터 발끝까지 비쳐요.`, `At ${best}° (now ${t0}°) it shows you head to toe.`), L('적용', 'Apply'), () => { S.det = { ...S.det, tilt: best }; detApply0(); });
+  else { const need = Math.ceil((A.H / 2 + 2 * lay.ft + 0.12) * 20) * 50; if (need > S.h) push(`fm-h:${S.persona}:${S.h}`, 'warn', L(`거울은 키의 절반보다 길어야 해요 · 높이를 ${S.h}→${need}mm로 하면 다 비쳐요.`, `A mirror must be over half your height · ${need} mm tall (now ${S.h}) shows it all.`), L('적용', 'Apply'), () => { S.h = need; detApply0(); }); }
+}
 function evaluate() {
   S.nod = 0; // the head upright unless it is looking down at something (set below)
   const A = S.A, p = PP(), P = dims(), sy = SURF[S.place], who = pLabel(PERSONAS[S.persona]), whoEn = who.toLowerCase(), ok = L('적용', 'Apply');
@@ -246,6 +270,7 @@ function evaluate() {
     else if (grabbable()) { const w = S.look === 'pencase' ? Math.min(P.D, P.H) : Math.min(P.W, P.D), fist = !laidFlat() && P.H >= 0.025 && w <= GRAB_MAX; add(L('쥐기', 'Grasp'), fist ? L(`동작 보기를 누르면 한 손으로 쥐어요 · 쥐는 폭 ${mmi(w)}mm`, `Play takes it in one hand · ${mmi(w)} mm across`) : laidFlat() || P.H < 0.025 ? L('얇아서 쥐기보다 손바닥을 얹어요 · 동작 보기에서 보여요', 'Too thin to grip · Play rests a palm on it') : L(`한 손에 쥐기엔 커요(${mmi(w)}mm) · 동작 보기를 누르면 손바닥을 위에 얹어요`, `Too big for one hand (${mmi(w)} mm) · Play rests a palm on top`), fist ? 'good' : 'info'); }
     if (stacked() && S.row.length > 1) add(L('쌓기', 'Stacked'), L(`${S.row.length}개 · 쌓은 높이 ${mmi((stackY().total / 1000) * S.scale)}mm`, `${S.row.length} stacked · ${mmi((stackY().total / 1000) * S.scale)} mm tall`), 'info');
     else if (rowProp() && rowUnits() && S.row.length > 1) add(L('여러 개', 'Side by side'), L(`${S.row.length}개 · 전체 폭 ${mmi((rowSpan().total / 1000) * S.scale)}mm · 사람은 메인 A를 봐요`, `${S.row.length} of them · ${mmi((rowSpan().total / 1000) * S.scale)} mm overall · the person looks at A, the main one`), 'info');
+    if (S.source === 'box' && S.look === 'fmirror') { human.updateMatrixWorld(true); c.y = human.localToWorld(b0.eye.clone()).y; fmirChecks(A, b0, add, push); } // a mirror: the eyes meet their own, level
     const tl = human.worldToLocal(c.clone()), dz = Math.max(0.05, tl.z - b0.eye.z), dy = eyeY - tl.y, dist = Math.hypot(dz, dy), ang = Math.atan2(dy, dz) * 180 / Math.PI;
     S.nod = clamp(deg(ang) - deg(22), 0, deg(40)); // the eyes drop about 22°, the neck bows for the rest
     out.target = c; out.targetLocal = tl;

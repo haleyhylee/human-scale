@@ -114,8 +114,9 @@ function ceilShape(W, D, T, a) {
 }
 
 const prodCol = () => (typeof S !== 'undefined' && S.color) || tok('--foam'); // the product's colour: chosen, or the site orange
+const MIR_BG = new THREE.Color('#ffffff'); // what a mirror shows where the room behind is empty
 function applyTheme() {
-  scene.background = BG_CLEAR ? null : new THREE.Color(tok('--viewport'));
+  scene.background = BG_CLEAR ? null : new THREE.Color(tok('--viewport')); MIR_BG.set(tok('--viewport'));
   for (const m of [mats.body, mats.joint, mats.band]) m.color.set(tok('--body'));
   mats.leather.color.set(prodCol()).multiplyScalar(0.78);
   mats.foam.color.set(prodCol()); mats.glaze.color.set(prodCol()); mats.foamDS.color.set(prodCol()); mats.shadeMetal.color.set(prodCol());
