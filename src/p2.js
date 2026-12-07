@@ -59,6 +59,7 @@ const FURN = (o) => ({ place: 'floor', face: 'top', ctrl: o.h, action: 'press', 
 const PRESETS = {
   purifier: { name: '정수기', en: 'Water purifier', shape: 'box', look: 'purifier', w: 180, d: 420, h: 380, place: 'plinth', face: 'front', ctrl: 230, action: 'dispense', noHand: true },
   coffee: { name: '커피머신', en: 'Coffee machine', shape: 'box', look: 'coffee', w: 240, d: 400, h: 330, place: 'plinth', face: 'top', ctrl: 160, action: 'dispense', noHand: true }, // button on top, cup on the drip tray
+  bin: { name: '쓰레기통', en: 'Trash bin', shape: 'box', look: 'bin', w: 300, d: 300, h: 460, place: 'floor', face: 'top', ctrl: 460, action: 'press', noHand: true }, // round or square, the lid lifting when its button at the front is pressed
   air: { name: '공기청정기', en: 'Air purifier', shape: 'box', look: 'airpurifier', w: 300, d: 300, h: 720, place: 'floor', face: 'top', ctrl: 720, action: 'press', noHand: true },
   tumbler: { name: '텀블러', en: 'Tumbler', shape: 'cyl', look: 'tumbler', w: 72, d: 72, h: 190, place: 'hand', face: 'front', ctrl: 120, action: 'press' },
   phonemini: { name: '스마트폰 5.4인치', en: 'Smartphone 5.4"', shape: 'box', w: 64, d: 7, h: 131, place: 'hand', face: 'front', ctrl: 65, action: 'press', screen: true },
@@ -145,6 +146,7 @@ const PRESETS = {
   parcel5: { name: '택배박스 5호', en: 'Parcel box No.5', shape: 'box', look: 'parcel', w: 480, d: 380, h: 340, place: 'hand', face: 'front', ctrl: 170, action: 'press', noCtrl: true },
   parcel6: { name: '택배박스 6호', en: 'Parcel box No.6', shape: 'box', look: 'parcel', w: 520, d: 480, h: 400, place: 'hand', face: 'front', ctrl: 200, action: 'press', noCtrl: true },
   parcel7: { name: '택배박스 7호', en: 'Parcel box No.7', shape: 'box', look: 'parcel', w: 620, d: 480, h: 400, place: 'hand', face: 'front', ctrl: 200, action: 'press', noCtrl: true },
+  stroller: { name: '유모차', en: 'Stroller', shape: 'box', look: 'stroller', w: 560, d: 860, h: 1060, place: 'floor', face: 'top', ctrl: 1000, action: 'press', noHand: true }, // pushed with both hands on its bar; the bar's height (the control) set to suit
   trolley: { name: '수납 트롤리', en: 'Storage trolley', shape: 'box', look: 'trolley', w: 450, d: 350, h: 800, place: 'floor', face: 'top', ctrl: 860, action: 'press', noHand: true }, // tiers of trays on castors, pushed by a bar at the back
   dish: { name: '접시', en: 'Plate', shape: 'box', look: 'bowl', w: 250, d: 250, h: 25, place: 'table', face: 'top', ctrl: 30, action: 'press', posture: 'sit', prop: true, noCtrl: true }, // a rice bowl, a soup bowl or a shallow bowl, S/M/L
   bowl: { name: '그릇', en: 'Bowl', shape: 'box', look: 'bowl', w: 115, d: 115, h: 65, place: 'table', face: 'top', ctrl: 30, action: 'press', posture: 'sit', prop: true, noCtrl: true }, // a rice bowl, a soup bowl or a shallow bowl, S/M/L
@@ -175,6 +177,7 @@ const PRESETS = {
   teddy: { name: '곰인형', en: 'Teddy bear', shape: 'box', look: 'teddy', w: 62, d: 55, h: 100, place: 'hand', face: 'front', ctrl: 50, action: 'press', noCtrl: true }, // a sitting bear; up to 20 cm a keyring on its head (not in its height)
   lightstick: { name: '응원봉', en: 'Light stick', shape: 'box', look: 'lightstick', w: 95, d: 95, h: 250, place: 'hand', face: 'front', ctrl: 120, action: 'press', noCtrl: true }, // a globe on a handle: lights up when used
   banner: { name: '배너', en: 'Banner stand', shape: 'box', look: 'banner', w: 600, d: 400, h: 1800, place: 'floor', face: 'front', ctrl: 900, action: 'press', noCtrl: true, noHand: true }, // your image on a tall stand
+  signstand: { name: '안내판 스탠드', en: 'Sign stand', shape: 'box', look: 'signstand', w: 337, d: 320, h: 1300, place: 'floor', face: 'front', ctrl: 1000, action: 'press', noCtrl: true, noHand: true }, // a poster in a black snap frame on a pole, your image in it
   aboard: { name: '입간판', en: 'A-board', shape: 'box', look: 'aboard', w: 600, d: 550, h: 1000, place: 'floor', face: 'front', ctrl: 500, action: 'press', noCtrl: true, noHand: true }, // an A-frame sign, your image on its face
   bookShin: { name: '책 신국판', en: 'Book 152×225', shape: 'box', look: 'book', w: 152, d: 22, h: 225, place: 'hand', face: 'front', ctrl: 100, action: 'press', prop: true, noCtrl: true }, // the common Korean trade book; held up to read
   book: { name: '책 A5', en: 'Book A5', shape: 'box', look: 'book', w: 148, d: 22, h: 210, place: 'hand', face: 'front', ctrl: 100, action: 'press', prop: true, noCtrl: true }, // stood up: cover, spine and the block of pages
@@ -199,6 +202,7 @@ const PRESETS = {
   beanbag: FURN({ name: '빈백', en: 'Beanbag', shape: 'chair', style: 'beanbag', w: 900, d: 900, h: 220 }), // H = how high you sit once it gives way
   chair: FURN({ name: '의자', en: 'Chair', shape: 'chair', style: 'chair', w: 460, d: 420, h: 440 }),
   pstool: FURN({ name: '스툴', en: 'Stool', shape: 'chair', style: 'pstool', w: 350, d: 350, h: 450 }), // no backrest
+  bike: FURN({ name: '자전거', en: 'Bicycle', shape: 'chair', style: 'bike', w: 600, d: 1720, h: 820 }), // H is the saddle's height off the ground; W the handlebar
   stool: FURN({ name: '바 의자', en: 'Bar stool', shape: 'chair', style: 'stool', w: 380, d: 380, h: 750 }),
   office: FURN({ name: '사무용 의자', en: 'Office chair', shape: 'chair', style: 'office', w: 500, d: 480, h: 460 }),
 };
@@ -234,15 +238,16 @@ const roundBase = (sh = S.shape) => sh === 'cup' || sh === 'cone' || (sh === S.s
 const ALIAS = { cube: ['네모', '사각', '박스', 'box', 'square'], cyl: ['실린더', '원기둥', 'cylinder'], cone: ['콘'], disc: ['디스크', 'disk'], sphere: ['원', '공', 'ball'], airbuds: ['버드', '버즈', 'buds', '이어폰'], airmax: ['헤드셋'], trap: ['트라페조이드'], plinthp: ['좌대', '받침대'] };
 const PRESET_GROUPS = [
   [['오브젝트', 'Objects'], ['cube', 'cyl', 'sphere', 'snowman', 'cone', 'trap', 'plate', 'disc', 'plinthp']], // the plain forms
-  [['목업', 'Mockups'], ['fam:paper', 'card', 'photocard', 'brochure', 'fam:book', 'fam:pillow', 'frame', 'dmirror', 'aboard', 'banner', 'lipstick', 'tube', 'pump', 'cream', 'cushion', 'teddy']], // the things designers mock up: print, packaging, small goods
+  [['목업', 'Mockups'], ['fam:paper', 'card', 'photocard', 'brochure', 'fam:book', 'fam:pillow', 'frame', 'dmirror', 'aboard', 'signstand', 'banner', 'lipstick', 'tube', 'pump', 'cream', 'cushion', 'teddy']], // the things designers mock up: print, packaging, small goods
   [['전자제품', 'Electronics'], ['fam:phone', 'fam:fold', 'flip', 'fam:tablet', 'fam:laptop', 'fam:monitor', 'fam:tv', 'fam:keyboard', 'fam:mouse', 'fam:case', 'fam:speaker', 'lightstick']],
-  [['생활 제품', 'Appliances'], ['air', 'humidifier', 'purifier', 'coffee', 'robot', 'washer', 'fridge', 'standac', 'wallac']],
+  [['생활 제품', 'Appliances'], ['air', 'humidifier', 'purifier', 'coffee', 'robot', 'washer', 'fridge', 'standac', 'wallac', 'bin']],
   [['주방·식기', 'Kitchen & tableware'], ['tumbler', 'mug', 'glass', 'latte', 'dish', 'bowl', 'jar', 'pan', 'pot', 'kettle', 'microwave', 'ricecooker', 'sink']],
   [['조명', 'Lighting'], ['floorlamp', 'armlamp', 'tablelamp', 'mushroom', 'pendant']],
   [['가구', 'Furniture'], ['desk', 'standing', 'dining', 'living', 'bar', 'stool', 'drawer', 'wardrobe', 'shelf', 'trolley', 'chair', 'pstool', 'office', 'fam:sofa', 'beanbag']],
   [['웨어러블', 'Wearables'], ['glasses', 'sunglasses', 'cap', 'helmet', 'airbuds', 'airmax', 'ring']], // worn on the body: eyewear, a cap, a helmet, earbuds, headphones, a ring
   [['가방·캐리어', 'Bags & luggage'], ['wallet', 'fam:pouch', 'pencase', 'ecobag', 'hobo', 'backpack', 'fam:luggage', 'fam:parcel']],
   [['문·창문', 'Doors & windows'], ['door', 'window']],
+  [['자전거·유모차', 'Bikes & strollers'], ['bike', 'stroller']],
 ];
 /* ring sizes (Korean 호 = Japanese 号): inner diameter 13.0 mm at size 1, +1/3 mm per size */
 const ringD = (n) => 13 + (n - 1) / 3;
@@ -419,7 +424,8 @@ function thighProfile(f) {
 function seatedLeg(A, hip, s) {
   const x = s * A.hipX * 1.1;
   if (A.footrest) {
-    const r = ik2(hip, new V3(x, A.footrest.y + A.ankleY + 0.002, A.footrest.z + 0.03), A.thigh, A.shank, new V3(0, 1, 1)); // the heel flat on the front of the ring, on it (not through it) and clear of the legs behind
+    const fr = A.footrest.side ? A.footrest.side(s) : A.footrest; // a bicycle: each foot on its own pedal
+    const r = ik2(hip, new V3(fr.x ?? x, fr.y + A.ankleY + 0.002, fr.z + 0.03), A.thigh, A.shank, new V3(0, 1, 1)); // the heel flat on the front of the ring, on it (not through it) and clear of the legs behind
     return { hip, knee: r.E, ankle: r.W, toe: 0 };
   }
   const zf = clamp(A.seatEdge ?? A.thigh * 0.75, 0.04, A.thigh * 0.96);
@@ -471,6 +477,8 @@ function bodySideAt(A, P, s, y, pr, z) {
 /* seated, the hand at rest: on top of the thigh halfway to the knee, the palm down on it and the fingers along it (so they follow it down
    toward the knee, under a table's edge), turned in a little. Returns the wrist and the hand's frame */
 function seatedRest(A, P, s) {
+  const bb = A.chair === 'product' && typeof holder !== 'undefined' && holder.userData.bikeBars; // on a bicycle: the hands on the grips, palms down, fingers over the bar
+  if (bb) { const g = human.worldToLocal(holder.localToWorld(new V3(s * bb.x, bb.y, bb.z))); return { W: g.add(new V3(0, bb.r + A.hd.palmT / 2 + 0.002, -0.45 * A.hd.palmLen)), F: handFrame(new V3(0, -1, -0.25), new V3(-s * 0.15, -0.35, 1)) }; }
   const l = P.legs[s < 0 ? 0 : 1], d = l.knee.clone().sub(l.hip).normalize(), up = new V3(0, 1, 0).addScaledVector(d, -d.y).normalize(), pr = limbProfiles(A, PERSONAS[S.persona]).leg[0];
   const at = (t) => l.hip.clone().lerp(l.knee, t).addScaledVector(up, profAt(pr, t) + A.hd.palmT / 2 + 0.004);
   const clear = (W) => { for (let y = W.y - 0.02; y <= W.y + 0.041; y += 0.015) for (const u of [-0.04, 0, 0.04]) if (W.z - 0.02 < torsoFrontAt(A, P, y, W.x + u)) return false; return true; };

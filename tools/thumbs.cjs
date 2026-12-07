@@ -15,6 +15,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
   const FACE = [0.32, 0.2, 1], PHONE = [0.5, -0.35, 1, 26], VIEW = { a4: FACE, card: FACE, photocard: FACE, brochure: FACE, dmirror: [0.45, 0.3, 1],
     bookA6: [0.6, -0.6, 1, 25], cushion: [0.3, 0.5, 1], phonemini: PHONE, foldxl: PHONE, ipadmini: PHONE, flip: [0.5, -0.3, 1, 18], // phones and tablets screen first, seen a little from the lower right and leaning, as one is held out; the flip a little less, its cameras at the lower right
     mug: [-0.75, 0.6, 1.35], // the handle to the right
+    bike: [-1, 0.3, 0.25], stroller: [0.75, 0.35, -1], // a bicycle from its drive side; a stroller from the front, its seat seen
     mouseG: [0.4, 1, 0.6], airpods: [0.35, 0.5, 1], hobo: [0.45, 0.15, 1], backpack: [0.45, 0.15, 1], ecobag: [0.45, 0.15, 1] };
   const PLAY = { cushion: 2600 }; // shown in use: the compact open (ms of Play before the picture)
   const jobs = tries.length ? tries.map((a) => { const [k, v] = a.split('@'); return [k, v.split(',').map(Number), a]; }) : keys.filter((k) => !only.length || only.includes(k)).map((k) => [k, VIEW[k], null]);

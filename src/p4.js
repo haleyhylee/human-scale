@@ -372,5 +372,6 @@ function setDimEffective(field, mm) {
   S[field] = v;
   if (roundBase() && (field === 'w' || field === 'd')) { S.w = v; S.d = v; }
   if (field === 'h') S.ctrl = Math.min(S.ctrl, v);
+  if (field === 'h' && furn() === 'bike') S.det = { ...S.det, saddle: v }; // a bicycle's height is its saddle's
   S.preset = null;
 }

@@ -442,7 +442,7 @@ const inHand = (F, o) => F.x.clone().multiplyScalar(o.x).addScaledVector(F.y, o.
 function poseNow() {
   const A = S.A, p = PP(), E = S.E, plan = S.plan, k = effReach(); // at rest until Play
   const using = S.mode === 'use' && !carried() && E && E.targetLocal;
-  const P = basePose(A, p, using ? E.flex * k : 0, S.mode === 'use' && !carried() ? k : 0);
+  const P = basePose(A, p, using ? E.flex * (furn() === 'bike' ? 1 : k) : 0, S.mode === 'use' && !carried() ? k : 0);
   const arms = [];
   for (const s of [-1, 1]) {
     const sh = s < 0 ? P.shR : P.shL;
