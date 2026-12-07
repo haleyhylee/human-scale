@@ -74,6 +74,7 @@ const mats = {
   kraft: new THREE.MeshStandardMaterial({ color: 0xc9a26e, roughness: 0.9 }), tape: new THREE.MeshStandardMaterial({ color: 0xd8b27c, roughness: 0.35 }), seam: new THREE.MeshStandardMaterial({ color: 0x6b5233, roughness: 0.9 }),
   glass: new THREE.MeshPhysicalMaterial({ color: 0xe8f1f4, roughness: 0.06, metalness: 0, transparent: true, opacity: 0.38, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false }),
   gold: new THREE.MeshStandardMaterial({ color: 0xd6b46a, roughness: 0.22, metalness: 1 }),
+  ringMetal: new THREE.MeshStandardMaterial({ roughness: 0.28, metalness: 0.55 }), // a ring's band: polished metal in the product colour
   gem: new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.02, metalness: 0, clearcoat: 1, transparent: true, opacity: 0.9 }),
   mat: new THREE.MeshStandardMaterial({ roughness: 0.95 }),
 };
@@ -119,7 +120,7 @@ function applyTheme() {
   scene.background = BG_CLEAR ? null : new THREE.Color(tok('--viewport')); MIR_BG.set(tok('--viewport'));
   for (const m of [mats.body, mats.joint, mats.band]) m.color.set(tok('--body'));
   mats.leather.color.set(prodCol()).multiplyScalar(0.78);
-  mats.foam.color.set(prodCol()); mats.glaze.color.set(prodCol()); mats.foamDS.color.set(prodCol()); mats.shadeMetal.color.set(prodCol());
+  mats.foam.color.set(prodCol()); mats.glaze.color.set(prodCol()); mats.foamDS.color.set(prodCol()); mats.shadeMetal.color.set(prodCol()); mats.ringMetal.color.set(prodCol());
   mats.pad.color.set(prodCol()).multiplyScalar(0.62);
   mats.trim.color.set(prodCol()).lerp(new THREE.Color(0xffffff), 0.08);
   mats.surface.color.set(tok('--surface'));
