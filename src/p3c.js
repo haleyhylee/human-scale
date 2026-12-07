@@ -177,6 +177,16 @@ function stoolRing(H, W, y) {
    Only the product being checked takes them; a desk under someone's laptop keeps the defaults. */
 // ceramic: a white glaze with no clear coat (a clear coat with no surroundings to reflect goes black round every rim and edge)
 const TOP_MAT = { ceramic: new THREE.MeshStandardMaterial({ color: 0xf3f1ec, roughness: 0.3, metalness: 0 }), wood: new THREE.MeshStandardMaterial({ color: 0x9c6b43, roughness: 0.72 }), glass: new THREE.MeshStandardMaterial({ color: 0xcfe2e4, roughness: 0.06, transparent: true, opacity: 0.4, depthWrite: false }), metal: new THREE.MeshStandardMaterial({ metalness: 1, roughness: 0.12, envMap: mats.metal.envMap, envMapIntensity: 1 }) }; TOP_MAT.metal.color = mats.foam.color; TOP_MAT.leather = new THREE.MeshPhysicalMaterial({ roughness: 0.5, sheen: 0.6, sheenRoughness: 0.45, clearcoat: 0.25, clearcoatRoughness: 0.5 }); TOP_MAT.leather.color = mats.foam.color; // leather in the product's colour: a soft sheen // polished metal in the product's colour (white: chrome)
+/* a frame's own material (legs, bases, stands), apart from the body: 'same' follows the body's material where there is one */
+const FMAT_OPTS = [['solid', '제품색', 'Product colour'], ['black', '블랙', 'Black'], ['white', '화이트', 'White'], ['chrome', '크롬', 'Chrome'], ['alu', '알루미늄', 'Aluminium'], ['wood', '나무', 'Wood']];
+const FRAME_ROW = (def = 'solid', same = false) => ({ k: 'fmat', ko: '프레임 재질', en: 'Frame material', opts: same ? [same === 'def' ? ['same', '기본', 'Default'] : ['same', '본체와 같게', 'Same as body'], ...FMAT_OPTS] : FMAT_OPTS, def });
+let FMATS = null;
+function frameMatOf(v, body) {
+  FMATS = FMATS || { black: new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.45, metalness: 0.35 }), white: new THREE.MeshStandardMaterial({ color: 0xf1f1ee, roughness: 0.45, metalness: 0.05 }), chrome: new THREE.MeshStandardMaterial({ color: 0xdcdee0, metalness: 1, roughness: 0.12, envMapIntensity: 1 }), alu: new THREE.MeshStandardMaterial({ color: 0xc3c7cb, roughness: 0.32, metalness: 0.75 }) };
+  if (!FMATS.chrome.envMap && mats.metal.envMap) { FMATS.chrome.envMap = mats.metal.envMap; FMATS.alu.envMap = mats.metal.envMap; FMATS.chrome.needsUpdate = FMATS.alu.needsUpdate = true; }
+  return v === 'same' || v == null ? body : v === 'solid' ? mats.foam : v === 'wood' ? TOP_MAT.wood : FMATS[v] || body;
+}
+const frameMat = (body) => (DET_ON ? frameMatOf(dv('fmat'), body) : body); // the product's frame, as chosen (a sitter's own chair keeps its own)
 const MAT_ROW = { k: 'mat', ko: '재질', en: 'Material', opts: [['solid', '솔리드', 'Solid'], ['wood', '나무', 'Wood'], ['glass', '유리', 'Glass'], ['metal', '크롬', 'Chrome'], ['anod', '무광 메탈', 'Anodized'], ['leather', '가죽', 'Leather']], def: 'solid' };
 { // wood: a faint grain drawn once on a small canvas (a few wavy darker lines on the brown), just enough to tell it from a brown paint
   const W = 256, cv = document.createElement('canvas'); cv.width = cv.height = W; const x = cv.getContext('2d');
@@ -239,11 +249,11 @@ const DETAIL = {
   office: [DR('backH', '등받이 높이', 'Backrest height', 250, 850, 500, 5), DR('backW', '등받이 폭', 'Backrest width', 280, 650, () => Math.round(S.w * 0.9), 5), DR('backT', '등받이 기울기', 'Backrest tilt', 0, 30, 10, 1, '°'),
     { k: 'arm', ko: '팔걸이', en: 'Armrests', opts: [[1, '있음', 'On'], [0, '없음', 'Off']], def: 1 }, DR('armH', '팔걸이 높이(좌면 위)', 'Armrest above seat', 120, 350, 235, 5), DR('armGap', '팔걸이 안쪽 간격', 'Between armrests', 380, 700, () => S.w - 15, 5), DR('armL', '팔걸이 길이', 'Armrest length', 120, 380, 250, 5),
     DR('gasMin', '좌면 최저', 'Lowest seat', 330, 560, 400, 5), DR('gasMax', '좌면 최고', 'Highest seat', 380, 700, 520, 5), DR('wheel', '바퀴 지름', 'Caster diameter', 35, 80, 50, 5),
-    { k: 'desk', ko: '책상', en: 'Desk', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }, DR('deskH', '책상 높이', 'Desk height', 600, 900, 720, 5)], // at a desk with a monitor, keyboard and mouse: typing
-  chair: [{ k: 'form', ko: '형태', en: 'Form', opts: [['legs', '다리', 'Legs'], ['solid', '솔리드', 'Solid'], ['frame', '프레임', 'Frame']], def: 'legs' }, DR('backH', '등받이 높이(좌면 위)', 'Backrest above seat', 150, 600, 400, 5), DR('seatT', '좌판 두께', 'Seat thickness', 12, 80, 30), DR('legT', '다리 굵기', 'Leg thickness', 15, 70, 32), MAT_ROW, ANOD_ROW],
-  pstool: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cyl', '원기둥', 'Cylinder'], ['cube', '큐브', 'Cube'], ['frame', '프레임', 'Frame'], ['legs', '다리', 'Legs']], def: 'cyl' }, DR('seatT', '좌판 두께', 'Seat thickness', 15, 90, 40), DR('legT', '다리 굵기', 'Leg thickness', 15, 60, 28), MAT_ROW, ANOD_ROW],
-  stool: [{ k: 'btable', ko: '바 테이블', en: 'Bar table', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }, DR('btH', '바 테이블 높이', 'Bar table height', 850, 1250, () => clamp(Math.round((S.h + 300) / 5) * 5, 850, 1250), 5), DR('ringH', '발받침 높이 (바닥에서)', 'Footrest height (from floor)', 100, 1000, () => Math.round(Math.max(180, S.h - 310) / 5) * 5, 5), DR('seatT', '좌판 두께', 'Seat thickness', 15, 90, 50), DR('legT', '다리 굵기', 'Leg thickness', 15, 60, 26), MAT_ROW, ANOD_ROW],
-  sofa: [DR('backH', '등받이 높이(좌면 위)', 'Backrest above seat', 200, 800, 420, 5)], armchair: [DR('backH', '등받이 높이(좌면 위)', 'Backrest above seat', 200, 800, 420, 5)],
+    { k: 'desk', ko: '책상', en: 'Desk', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }, DR('deskH', '책상 높이', 'Desk height', 600, 900, 720, 5), FRAME_ROW('same', 'def')], // at a desk with a monitor, keyboard and mouse: typing
+  chair: [{ k: 'form', ko: '형태', en: 'Form', opts: [['legs', '다리', 'Legs'], ['solid', '솔리드', 'Solid'], ['frame', '프레임', 'Frame']], def: 'legs' }, DR('backH', '등받이 높이(좌면 위)', 'Backrest above seat', 150, 600, 400, 5), DR('seatT', '좌판 두께', 'Seat thickness', 12, 80, 30), DR('legT', '다리 굵기', 'Leg thickness', 15, 70, 32), MAT_ROW, ANOD_ROW, { ...FRAME_ROW('same', true), show: () => !['solid', 'cyl', 'cube'].includes(dv('form')) }],
+  pstool: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cyl', '원기둥', 'Cylinder'], ['cube', '큐브', 'Cube'], ['frame', '프레임', 'Frame'], ['legs', '다리', 'Legs']], def: 'cyl' }, DR('seatT', '좌판 두께', 'Seat thickness', 15, 90, 40), DR('legT', '다리 굵기', 'Leg thickness', 15, 60, 28), MAT_ROW, ANOD_ROW, { ...FRAME_ROW('same', true), show: () => !['solid', 'cyl', 'cube'].includes(dv('form')) }],
+  stool: [{ k: 'btable', ko: '바 테이블', en: 'Bar table', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }, DR('btH', '바 테이블 높이', 'Bar table height', 850, 1250, () => clamp(Math.round((S.h + 300) / 5) * 5, 850, 1250), 5), DR('ringH', '발받침 높이 (바닥에서)', 'Footrest height (from floor)', 100, 1000, () => Math.round(Math.max(180, S.h - 310) / 5) * 5, 5), DR('seatT', '좌판 두께', 'Seat thickness', 15, 90, 50), DR('legT', '다리 굵기', 'Leg thickness', 15, 60, 26), MAT_ROW, ANOD_ROW, { ...FRAME_ROW('same', true), show: () => !['solid', 'cyl', 'cube'].includes(dv('form')) }],
+  sofa: [DR('backH', '등받이 높이(좌면 위)', 'Backrest above seat', 200, 800, 420, 5), FRAME_ROW('solid')], armchair: [DR('backH', '등받이 높이(좌면 위)', 'Backrest above seat', 200, 800, 420, 5), FRAME_ROW('solid')], // the frame: its legs
   wardrobe: [{ k: 'form', ko: '형태', en: 'Form', opts: [['solid', '솔리드', 'Solid'], ['frame', '프레임', 'Frame']], def: 'solid' }, MAT_ROW, ANOD_ROW], // a frame: bars and glass, seen into
   drawer: [{ k: 'form', ko: '형태', en: 'Form', opts: [['solid', '솔리드', 'Solid'], ['frame', '프레임', 'Frame']], def: 'solid' }, { k: 'tiers', ko: '서랍 수', en: 'Drawers', opts: [[1, '1단', '1'], [2, '2단', '2'], [3, '3단', '3'], [4, '4단', '4'], [5, '5단', '5'], [6, '6단', '6']], def: () => clamp(Math.round((S.h / 1000 - 0.08) / 0.19), 1, 6) }, { k: 'split', ko: '나누기', en: 'Split', opts: [['rows', '가로로 나누기', 'Stacked'], ['cols', '세로로 나누기', 'Side by side']], def: 'rows' }, { k: 'casters', ko: '바퀴', en: 'Casters', opts: [[0, '없음', 'None'], [1, '있음', 'On']], def: 0 }, DR('caster', '바퀴 지름', 'Caster diameter', 30, 100, 50, 5), { k: 'shelves', ko: '문 안 선반 수 (세로 나누기)', en: 'Shelves inside (side by side)', opts: [[0, '없음', 'None'], [1, '1단', '1'], [2, '2단', '2'], [3, '3단', '3']], def: 1 }],
   desk: TABLE_ROWS(25, 22, '옆판 두께', 'Side panel thickness'), standing: TABLE_ROWS(25, 70, '기둥 굵기', 'Column thickness'), dining: TABLE_ROWS(30, 55), bar: TABLE_ROWS(35, 44), coffee: TABLE_ROWS(30, 50, '발 굵기', 'Foot thickness'),
@@ -283,13 +293,14 @@ const DETAIL = {
   washer: [{ k: 'dryer', ko: '건조기', en: 'Dryer on top', opts: [['off', '없음', 'No'], ['on', '위에 올리기', 'Stacked']], def: 'off', apply: true }],
   humidifier: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cyl', '원통', 'Round'], ['cube', '큐브', 'Square']], def: 'cyl' }],
   carseat: [{ k: 'wheels', ko: '바퀴', en: 'Wheels', opts: [['off', '없음 (차 좌석)', 'None (in a car)'], ['on', '있음 (전동카트)', 'On (mobility scooter)']], def: 'off', apply: true },
-    { ...DR('recline', '등받이 기울기 (°)', 'Backrest recline (°)', 5, 45, 22, 1), apply: true }, { ...DR('headH', '헤드레스트 높이', 'Headrest height', 0, 140, 90, 5), apply: true }, { ...DR('headA', '헤드레스트 각도 (°)', 'Headrest angle (°)', -10, 30, 8, 1), apply: true }],
+    { ...DR('recline', '등받이 기울기 (°)', 'Backrest recline (°)', 5, 45, 22, 1), apply: true }, { ...DR('headH', '헤드레스트 높이', 'Headrest height', 0, 140, 90, 5), apply: true }, { ...DR('headA', '헤드레스트 각도 (°)', 'Headrest angle (°)', -10, 30, 8, 1), apply: true }, FRAME_ROW('black')],
   lounge: [{ ...DR('recline', '등받이 기울기 (°)', 'Backrest recline (°)', 12, 50, 38, 1), apply: true }, { ...DR('tilt', '좌면 기울기 (°)', 'Seat tilt (°)', 0, 20, 14, 1), apply: true }, { ...DR('headA', '헤드레스트 각도 (°)', 'Headrest angle (°)', -10, 35, 12, 1), apply: true },
     { k: 'arms', ko: '팔걸이', en: 'Armrests', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on', apply: true }, { ...DR('armH', '팔걸이 높이', 'Armrest height', 440, 620, 520, 5), apply: true, show: () => dv('arms') !== 'off' }, { k: 'ottoman', ko: '오토만', en: 'Ottoman', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on', apply: true }, { ...DR('otGap', '오토만 거리', 'Ottoman distance', 0, 700, 80, 10), apply: true, show: () => dv('ottoman') !== 'off' },
-    { k: 'mat', ko: '재질', en: 'Material', opts: [['leather', '가죽', 'Leather'], ['solid', '솔리드', 'Solid']], def: 'leather' }, { k: 'wood', ko: '합판', en: 'Plywood', opts: [['walnut', '월넛', 'Walnut'], ['cherry', '체리', 'Cherry'], ['ebony', '블랙', 'Black']], def: 'walnut' }],
+    { k: 'mat', ko: '재질', en: 'Material', opts: [['leather', '가죽', 'Leather'], ['solid', '솔리드', 'Solid']], def: 'leather' }, { ...DR('crad', '쿠션 R', 'Cushion radius', 2, 50, 45, 1), apply: true }, { k: 'wood', ko: '셸 재질', en: 'Shell material', opts: [['walnut', '월넛', 'Walnut'], ['cherry', '체리', 'Cherry'], ['oak', '오크', 'Oak'], ['ebony', '블랙', 'Black'], ['white', '화이트', 'White'], ['solid', '제품색', 'Product colour']], def: 'walnut' }, FRAME_ROW('alu')],
   bike: [{ ...DR('saddle', '안장 높이', 'Saddle height', 550, 1150, () => S.h, 5), apply: true }], // the seat post slid up or down
   stroller: [{ ...DR('bar', '손잡이 높이', 'Handle height', 850, 1150, 1000, 10), apply: true }], // set to the one pushing it
-  signstand: [{ k: 'ssize', ko: '크기', en: 'Size', opts: [['A4', 'A4', 'A4'], ['A3', 'A3', 'A3'], ['A2', 'A2', 'A2']], def: 'A3', apply: true }, { k: 'sorient', ko: '방향', en: 'Orientation', opts: [['port', '세로', 'Portrait'], ['land', '가로', 'Landscape']], def: 'port', apply: true }],
+  aboard: [FRAME_ROW('solid')], banner: [FRAME_ROW('solid')],
+  signstand: [{ k: 'ssize', ko: '크기', en: 'Size', opts: [['A4', 'A4', 'A4'], ['A3', 'A3', 'A3'], ['A2', 'A2', 'A2']], def: 'A3', apply: true }, { k: 'sorient', ko: '방향', en: 'Orientation', opts: [['port', '세로', 'Portrait'], ['land', '가로', 'Landscape']], def: 'port', apply: true }, FRAME_ROW('black')],
   bin: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cyl', '원통', 'Round'], ['cube', '사각', 'Square']], def: 'cyl' }],
   standac: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cube', '사각 슬림', 'Slim square'], ['cyl', '원통', 'Round']], def: 'cube' }],
   wallac: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cube', '사각', 'Square'], ['cyl', '원통', 'Round']], def: 'cube' }],
@@ -415,7 +426,7 @@ function detKind() {
   if (S.look === 'mouse' && S.source === 'box') return S.style === 'vertical' ? 'mouseV' : null;
   if (S.look === 'monitor' && S.source === 'box') return S.style === 'curved' ? 'monitorC' : 'monitor';
   if (S.look === 'frame' && S.source === 'box') return 'pframe'; // a picture frame (the shape 'frame', an open box frame, has its own rows)
-  if (['washer', 'humidifier', 'bin', 'signstand', 'standac', 'wallac', 'cushion', 'window'].includes(S.look) && S.source === 'box') return S.look; // plates and bowls share the lathe, not the choices
+  if (['washer', 'humidifier', 'bin', 'signstand', 'aboard', 'banner', 'standac', 'wallac', 'cushion', 'window'].includes(S.look) && S.source === 'box') return S.look; // plates and bowls share the lathe, not the choices
   if (['tube', 'pump', 'lipstick', 'cream', 'trap', 'bowl', 'jar', 'trolley', 'stroller'].includes(S.look) && S.source === 'box') return S.look; // book and disc: the plain mockups' material row
   if (isProp()) return ['cube', 'cyl', 'plinthp', 'plate'].includes(S.pkey) ? 'propR' : S.pkey === 'cone' ? 'cone' : S.pkey === 'sphere' ? 'propS' : S.pkey === 'disc' ? 'disc' : S.look === 'book' ? null : 'prop'; // a book: no material to choose
   if (S.look === 'hobo') return 'hobo';
@@ -441,7 +452,7 @@ const topMat = (mat) => (DET_ON && dv('mat') && dv('mat') !== 'solid' ? matOf(dv
 const propMat = () => (dv('mat') && dv('mat') !== 'solid' ? matOf(dv('mat')) : mats.foam); // a mockup solid in its chosen material
 function seatGeo(group, kind, W, D, H, mat, ringY, frame = mats.frame) {
   const M = ['stool', 'pstool', 'chair'].includes(kind) ? topMat(mat) : mat; // the chosen material is the whole chair or stool, not just its seat
-  const K = kit(group, M), X = kit(group, frame), S2 = kit(group, topMat(mat)), cz = -D / 2;
+  const K = kit(group, M), X = kit(group, frameMat(frame)), S2 = kit(group, topMat(mat)), F = kit(group, frameMat(M)), cz = -D / 2; // F: legs and rails, in the frame's own material if chosen
   if (kind === 'bike') { bikeGeo(group, W, D, H, M); return; }
   if (kind === 'toilet') { toiletGeo(group, W, D, H, M); return; }
   if (kind === 'carseat') { carseatGeo(group, W, D, H, M); return; }
@@ -451,9 +462,9 @@ function seatGeo(group, kind, W, D, H, mat, ringY, frame = mats.frame) {
     S2.cyl(R, R * 0.96, st, 0, H - st / 2, cz, 40);
     for (let i = 0; i < 4; i++) {
       const a = Math.PI / 4 + (i * Math.PI) / 2, c = Math.cos(a), s = Math.sin(a);
-      K.rod(new V3(c * R * 0.6, H - st, cz + s * R * 0.6), new V3(c * R * 0.95, 0, cz + s * R * 0.95), lr);
+      F.rod(new V3(c * R * 0.6, H - st, cz + s * R * 0.6), new V3(c * R * 0.95, 0, cz + s * R * 0.95), lr);
     }
-    K.mesh(new THREE.TorusGeometry(ring.r, 0.009, 10, 48), 0, ring.y, cz).rotation.x = Math.PI / 2; // footrest ring
+    F.mesh(new THREE.TorusGeometry(ring.r, 0.009, 10, 48), 0, ring.y, cz).rotation.x = Math.PI / 2; // footrest ring
     return;
   }
   if (kind === 'office') {
@@ -488,14 +499,14 @@ function seatGeo(group, kind, W, D, H, mat, ringY, frame = mats.frame) {
     if (form === 'cube') { S2.box(W, H, D, 0, H / 2, cz, 0, Math.min(0.012, W / 10)); return; }
     if (form === 'frame') { // square tube: four legs, a ring of rails top and bottom, a seat board on top
       const b = Math.max(0.014, q('legT', 0.028) * 0.8), st = q('seatT', 0.04), hy = H - st;
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) K.box(b, hy, b, sx * (W / 2 - b / 2), hy / 2, cz + sz * (D / 2 - b / 2));
-      for (const y of [Math.min(0.12, hy * 0.3), hy - b / 2]) { for (const sz of [-1, 1]) K.box(W - 2 * b, b, b, 0, y, cz + sz * (D / 2 - b / 2)); for (const sx of [-1, 1]) K.box(b, b, D - 2 * b, sx * (W / 2 - b / 2), y, cz); }
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) F.box(b, hy, b, sx * (W / 2 - b / 2), hy / 2, cz + sz * (D / 2 - b / 2));
+      for (const y of [Math.min(0.12, hy * 0.3), hy - b / 2]) { for (const sz of [-1, 1]) F.box(W - 2 * b, b, b, 0, y, cz + sz * (D / 2 - b / 2)); for (const sx of [-1, 1]) F.box(b, b, D - 2 * b, sx * (W / 2 - b / 2), y, cz); }
       S2.box(W, st, D, 0, H - st / 2, cz, 0, Math.min(0.004, st / 3)); return;
     }
     const R = W / 2, st = q('seatT', 0.04), ry = Math.min(0.2, H * 0.4), rr = R * 0.85 + (R * 0.62 - R * 0.85) * (ry / Math.max(H - st, 0.1)) + 0.01;
     S2.cyl(R, R * 0.97, st, 0, H - st / 2, cz, 40);
-    for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + (i * Math.PI) / 2, c = Math.cos(a), s = Math.sin(a); K.rod(new V3(c * R * 0.62, H - st, cz + s * R * 0.62), new V3(c * R * 0.85, 0, cz + s * R * 0.85), q('legT', 0.028) / 2); }
-    K.mesh(new THREE.TorusGeometry(rr, 0.008, 8, 40), 0, ry, cz).rotation.x = Math.PI / 2;
+    for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + (i * Math.PI) / 2, c = Math.cos(a), s = Math.sin(a); F.rod(new V3(c * R * 0.62, H - st, cz + s * R * 0.62), new V3(c * R * 0.85, 0, cz + s * R * 0.85), q('legT', 0.028) / 2); }
+    F.mesh(new THREE.TorusGeometry(rr, 0.008, 8, 40), 0, ry, cz).rotation.x = Math.PI / 2;
     return;
   }
   if (kind === 'beanbag') { // a soft sack that gives way: you sink to H in the dent, the back rises tall behind you
@@ -521,7 +532,7 @@ function seatGeo(group, kind, W, D, H, mat, ringY, frame = mats.frame) {
     }
     for (const sx of [-1, 1]) {
       K.box(armW, 0.6 - legH, D + bk, sx * (W / 2 - armW / 2), legH + (0.6 - legH) / 2, -(D + bk) / 2, 0, 0.05);
-      for (const sz of [0, 1]) K.cyl(0.02, 0.016, legH, sx * (W / 2 - 0.06), legH / 2, -0.06 - sz * (D + bk - 0.12), 12);
+      for (const sz of [0, 1]) F.cyl(0.02, 0.016, legH, sx * (W / 2 - 0.06), legH / 2, -0.06 - sz * (D + bk - 0.12), 12);
     }
     K.box(W, sbh + 0.1, 0.12, 0, H - 0.12 + (sbh + 0.1) / 2, -D - bk + 0.06, 0, 0.03);
     return;
@@ -531,15 +542,15 @@ function seatGeo(group, kind, W, D, H, mat, ringY, frame = mats.frame) {
   if (cform === 'solid') { const bt = Math.max(0.04, t * 1.5); S2.box(W, H, D, 0, H / 2, cz, 0, 0.008); K.box(W, bh, bt, 0, H + bh / 2, -D + bt / 2, 0, 0.008); return; } // a block to sit on and a panel to lean on
   if (cform === 'frame') { // square tube outlines: legs, the seat's rim, the back's uprights and rails, a thin seat board
     const b = Math.max(0.014, lg * 0.6), hy = H - t;
-    for (const sx of [-1, 1]) { for (const sz of [0, 1]) K.box(b, hy, b, sx * (W / 2 - b / 2), hy / 2, -b / 2 - sz * (D - b)); K.box(b, bh, b, sx * (W / 2 - b / 2), H + bh / 2, -D + b / 2); K.box(b, b, D - 2 * b, sx * (W / 2 - b / 2), hy - b / 2, cz); }
-    for (const z of [-b / 2, -D + b / 2]) K.box(W - 2 * b, b, b, 0, hy - b / 2, z);
-    for (const y of [H + bh - b / 2, H + bh * 0.45]) K.box(W - 2 * b, b, b, 0, y, -D + b / 2);
+    for (const sx of [-1, 1]) { for (const sz of [0, 1]) F.box(b, hy, b, sx * (W / 2 - b / 2), hy / 2, -b / 2 - sz * (D - b)); F.box(b, bh, b, sx * (W / 2 - b / 2), H + bh / 2, -D + b / 2); F.box(b, b, D - 2 * b, sx * (W / 2 - b / 2), hy - b / 2, cz); }
+    for (const z of [-b / 2, -D + b / 2]) F.box(W - 2 * b, b, b, 0, hy - b / 2, z);
+    for (const y of [H + bh - b / 2, H + bh * 0.45]) F.box(W - 2 * b, b, b, 0, y, -D + b / 2);
     S2.box(W - 2 * b + 0.002, t * 0.6, D - 2 * b + 0.002, 0, H - t * 0.3, cz); return;
   }
   S2.box(W, t, D, 0, H - t / 2, cz, 0, Math.min(0.008, t / 3));
   for (const sx of [-1, 1]) {
-    for (const sz of [0, 1]) K.box(lg, H - t, lg, sx * (W / 2 - ins), (H - t) / 2, -ins - sz * (D - 2 * ins));
-    K.box(lg, bh, lg, sx * (W / 2 - ins), H + bh / 2, -D + ins); // the back posts end level with the backrest's top
+    for (const sz of [0, 1]) F.box(lg, H - t, lg, sx * (W / 2 - ins), (H - t) / 2, -ins - sz * (D - 2 * ins));
+    F.box(lg, bh, lg, sx * (W / 2 - ins), H + bh / 2, -D + ins); // the back posts end level with the backrest's top
   }
   K.box(W, Math.min(0.2, bh * 0.5), 0.022, 0, H + bh - Math.min(0.1, bh * 0.25), -D + 0.012, deg(-6));
 }
@@ -2712,10 +2723,10 @@ function lightstickGeo(group, W, D, H) {
 }
 /* a banner stand: a heavy base, a tall frame, your image filling it */
 function bannerGeo(group, W, D, H) {
-  const own = meshIn(group), bh = 0.06, fw = 0.02, cz = -D / 2, ih = H - bh - 2 * fw - 0.02;
-  own(new RoundedBoxGeometry(W, bh, D, 2, 0.006).translate(0, bh / 2, cz), mats.foam);
-  for (const sx of [-1, 1]) own(new THREE.BoxGeometry(fw, H - bh, 0.02).translate(sx * (W / 2 - fw / 2), bh + (H - bh) / 2, cz), mats.foam);
-  for (const y of [bh + 0.02 + fw / 2, H - fw / 2]) own(new THREE.BoxGeometry(W, fw, 0.02).translate(0, y, cz), mats.foam);
+  const own = meshIn(group), fm = frameMatOf(dv('fmat'), mats.foam), bh = 0.06, fw = 0.02, cz = -D / 2, ih = H - bh - 2 * fw - 0.02;
+  own(new RoundedBoxGeometry(W, bh, D, 2, 0.006).translate(0, bh / 2, cz), fm);
+  for (const sx of [-1, 1]) own(new THREE.BoxGeometry(fw, H - bh, 0.02).translate(sx * (W / 2 - fw / 2), bh + (H - bh) / 2, cz), fm);
+  for (const y of [bh + 0.02 + fw / 2, H - fw / 2]) own(new THREE.BoxGeometry(W, fw, 0.02).translate(0, y, cz), fm);
   const im = userImgMat('banner', W - 2 * fw, ih) || mats.paper;
   own(new THREE.BoxGeometry(W - 2 * fw, ih, 0.002).translate(0, bh + 0.02 + fw + ih / 2, cz), [mats.paper, mats.paper, mats.paper, mats.paper, im, mats.paper]);
 }
@@ -2724,7 +2735,7 @@ const SIGN_SIZES = { A4: [210, 297], A3: [297, 420], A2: [420, 594] }; // the po
 /* a sign stand: a round weighted base, a telescoping pole with its locking collar, a black snap frame on top with the poster facing the person */
 function signStandGeo(group, W, D, H) {
   const own = meshIn(group), [a, b] = SIGN_SIZES[dv('ssize') || 'A3'], land = dv('sorient') === 'land', pw = (land ? b : a) / 1000, ph = (land ? a : b) / 1000, bw = 0.02, fd = 0.018, cz = -D / 2;
-  const blk = new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.45, metalness: 0.35 }), R = Math.min(W, D) / 2, fh = ph + 2 * bw, fw = pw + 2 * bw, fy = H - fh;
+  const blk = frameMatOf(dv('fmat'), new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.45, metalness: 0.35 })), R = Math.min(W, D) / 2, fh = ph + 2 * bw, fw = pw + 2 * bw, fy = H - fh;
   own(new THREE.LatheGeometry([new THREE.Vector2(0, 0), new THREE.Vector2(R - 0.01, 0), new THREE.Vector2(R, 0.012), new THREE.Vector2(R * 0.9, 0.032), new THREE.Vector2(0.03, 0.04), new THREE.Vector2(0, 0.04)], 64).translate(0, 0, cz), blk); // the base
   const mid = 0.04 + (fy - 0.04) * 0.48;
   own(new THREE.CylinderGeometry(0.016, 0.016, mid - 0.04, 24).translate(0, 0.04 + (mid - 0.04) / 2, cz), blk); // the lower tube
@@ -2732,21 +2743,21 @@ function signStandGeo(group, W, D, H) {
   own(new THREE.CylinderGeometry(0.022, 0.02, 0.05, 24).translate(0, mid, cz), blk); // the locking collar
   const fr = [[0, fh / 2 - bw / 2, fw, bw], [0, -fh / 2 + bw / 2, fw, bw], [-fw / 2 + bw / 2, 0, bw, fh], [fw / 2 - bw / 2, 0, bw, fh]];
   for (const [x, y, w, h] of fr) own(new RoundedBoxGeometry(w, h, fd, 2, 0.004).translate(x, fy + fh / 2 + y, cz), blk); // the snap frame
-  own(new THREE.BoxGeometry(pw, ph, 0.004).translate(0, fy + fh / 2, cz - 0.002), blk); // the back board
+  own(new THREE.BoxGeometry(pw, ph, 0.004).translate(0, fy + fh / 2, cz - 0.002), mats.paper); // the back board
   const im = userImgMat('sign', pw, ph) || mats.paper;
   own(new THREE.PlaneGeometry(pw, ph).translate(0, fy + fh / 2, cz + 0.0005), im); // the poster, under its clear cover
   own(new THREE.PlaneGeometry(pw, ph).translate(0, fy + fh / 2, cz + 0.004), new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.05, transparent: true, opacity: 0.12, depthWrite: false }));
 }
 function aboardGeo(group, W, D, H) {
-  const own = meshIn(group), fw = 0.022, sl = Math.atan2(D / 2, H), len = H / Math.cos(sl), cz = -D / 2;
+  const own = meshIn(group), fm = frameMatOf(dv('fmat'), mats.foam), fw = 0.022, sl = Math.atan2(D / 2, H), len = H / Math.cos(sl), cz = -D / 2;
   for (const s of [1, -1]) {
     const g = new THREE.Group(); g.position.set(0, H, cz); g.rotation.x = s * sl; group.add(g); const G = meshIn(g);
-    for (const sx of [-1, 1]) G(new THREE.BoxGeometry(fw, len, fw).translate(sx * (W / 2 - fw / 2), -len / 2, 0), mats.foam);
-    for (const y of [-fw / 2, -len * 0.92]) G(new THREE.BoxGeometry(W, fw, fw).translate(0, y, 0), mats.foam);
+    for (const sx of [-1, 1]) G(new THREE.BoxGeometry(fw, len, fw).translate(sx * (W / 2 - fw / 2), -len / 2, 0), fm);
+    for (const y of [-fw / 2, -len * 0.92]) G(new THREE.BoxGeometry(W, fw, fw).translate(0, y, 0), fm);
     const iw = W - 2 * fw, ih = len * 0.92 - fw * 1.5, front = s < 0, im = (front && userImgMat('aboard', iw, ih)) || mats.paper; // the panel leaning toward the person: its outer face carries the image
     G(new THREE.BoxGeometry(iw, ih, 0.003).translate(0, -fw - ih / 2, -s * 0.004), front ? [mats.paper, mats.paper, mats.paper, mats.paper, im, mats.paper] : mats.paper);
   }
-  for (const sx of [-1, 1]) own(new THREE.BoxGeometry(0.008, 0.008, D * 0.55).translate(sx * (W / 2 - fw / 2), H * 0.45, cz), mats.foam); // the stays
+  for (const sx of [-1, 1]) own(new THREE.BoxGeometry(0.008, 0.008, D * 0.55).translate(sx * (W / 2 - fw / 2), H * 0.45, cz), fm); // the stays
 }
 /* a four-door fridge: tall doors over short drawers in two columns, a dark seam between; the top right door swings open on its outer hinge */
 function fridgeGeo(group, W, D, H) {
@@ -2953,7 +2964,7 @@ function loungeFrame(W, D, H) {
 /* a car seat: a bucket with side bolsters, the backrest reclined, a headrest on two posts that slides up and tilts; on rails as in a car,
    or up on a mobility scooter's deck with four wheels and a tiller */
 function carseatGeo(group, W, D, H, M) {
-  const own = meshIn(group), f = carseatFrame(W, D, H), dark = new THREE.MeshStandardMaterial({ color: 0x2a2b2d, roughness: 0.6 }), sd = D - 0.1, sz = -0.02 - sd / 2, iw = W * 0.6, bw = (W - iw) / 2;
+  const own = meshIn(group), f = carseatFrame(W, D, H), dark = new THREE.MeshStandardMaterial({ color: 0x2a2b2d, roughness: 0.6 }), fm = frameMat(dark), sd = D - 0.1, sz = -0.02 - sd / 2, iw = W * 0.6, bw = (W - iw) / 2;
   const rb = (w, h, d, x, y, z, m, r = 0.025) => own(new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2, h / 2, d / 2) * 0.98).translate(x, y, z), m);
   rb(iw, 0.09, sd, 0, H - 0.045, sz, M); // the seat cushion
   for (const s of [-1, 1]) rb(bw, 0.13, sd * 0.92, s * (iw + bw) / 2, H - 0.02, sz - 0.02, M, 0.04); // its side bolsters
@@ -2965,14 +2976,14 @@ function carseatGeo(group, W, D, H, M) {
   for (const s of [-1, 1]) { const len = f.hh + 0.08; ho(new THREE.CylinderGeometry(0.006, 0.006, len, 12).translate(s * 0.07, -len / 2 + 0.03, 0.02), steel); } // the posts, out by as far as it is raised
   ho(new RoundedBoxGeometry(W * 0.52, 0.2, 0.1, 3, 0.035).translate(0, 0.1, 0.05), M); // the pad
   if (!f.wheels) { // on rails, as bolted in a car
-    for (const s of [-1, 1]) { rb(0.035, 0.03, D + 0.1, s * W * 0.3, 0.015, -D / 2, steel, 0.005); for (const z of [-0.08, -D + 0.12]) { const h = Math.max(0.01, H - 0.15 - 0.03); rb(0.04, h, 0.05, s * W * 0.3, 0.03 + h / 2, z, dark, 0.005); } }
+    for (const s of [-1, 1]) { rb(0.035, 0.03, D + 0.1, s * W * 0.3, 0.015, -D / 2, fm, 0.005); for (const z of [-0.08, -D + 0.12]) { const h = Math.max(0.01, H - 0.15 - 0.03); rb(0.04, h, 0.05, s * W * 0.3, 0.03 + h / 2, z, fm, 0.005); } }
     return;
   }
-  const dy = 0.2, dz0 = -D - 0.08, dz1 = 0.62; rb(W + 0.14, 0.05, dz1 - dz0, 0, dy - 0.025, (dz0 + dz1) / 2, dark, 0.02); // the deck the feet rest on
+  const dy = 0.2, dz0 = -D - 0.08, dz1 = 0.62; rb(W + 0.14, 0.05, dz1 - dz0, 0, dy - 0.025, (dz0 + dz1) / 2, fm, 0.02); // the deck the feet rest on
   for (const sx of [-1, 1]) for (const z of [dz0 + 0.13, dz1 - 0.1]) { own(new THREE.CylinderGeometry(0.11, 0.11, 0.07, 32).rotateZ(Math.PI / 2).translate(sx * (W / 2 + 0.11), 0.11, z), mats.tire || dark); own(new THREE.CylinderGeometry(0.05, 0.05, 0.072, 20).rotateZ(Math.PI / 2).translate(sx * (W / 2 + 0.11), 0.11, z), steel); }
-  own(new THREE.CylinderGeometry(0.03, 0.03, Math.max(0.01, H - 0.15 - dy), 20).translate(0, (dy + H - 0.15) / 2, sz), steel); // the seat post
+  own(new THREE.CylinderGeometry(0.03, 0.03, Math.max(0.01, H - 0.15 - dy), 20).translate(0, (dy + H - 0.15) / 2, sz), fm); // the seat post
   const t0 = new V3(0, dy, dz1 - 0.06), t1 = new V3(0, 0.8, dz1 - 0.2), tl = t0.distanceTo(t1); // the tiller and its bar
-  own(new THREE.CylinderGeometry(0.025, 0.03, tl, 16).rotateX(Math.atan2(t0.z - t1.z, t1.y - t0.y)).translate(0, (t0.y + t1.y) / 2, (t0.z + t1.z) / 2), dark);
+  own(new THREE.CylinderGeometry(0.025, 0.03, tl, 16).rotateX(Math.atan2(t0.z - t1.z, t1.y - t0.y)).translate(0, (t0.y + t1.y) / 2, (t0.z + t1.z) / 2), fm);
   own(new THREE.CylinderGeometry(0.014, 0.014, 0.5, 16).rotateZ(Math.PI / 2).translate(0, t1.y, t1.z), dark);
   rb(0.16, 0.06, 0.1, 0, t1.y + 0.02, t1.z + 0.02, dark, 0.02);
 }
@@ -2980,18 +2991,18 @@ function carseatGeo(group, W, D, H, M) {
    the back reclines, the headrest tilts on it, the seat tips back; the ottoman in front on its own four-star base */
 function loungeGeo(group, W, D, H, M) {
   const own = meshIn(group), f = loungeFrame(W, D, H), leather = dv('mat') === 'solid' ? M : TOP_MAT.leather; // the cushions in the product's colour
-  const wood = new THREE.MeshStandardMaterial({ color: { walnut: 0x5a3a24, cherry: 0x8e4f2f, ebony: 0x232020 }[dv('wood')] || 0x5a3a24, roughness: 0.5 }), alu = steel, sw = Math.min(W, 0.9) - 0.12;
+  const wv = dv('wood'), wood = wv === 'solid' ? M : new THREE.MeshStandardMaterial({ color: { walnut: 0x5a3a24, cherry: 0x8e4f2f, oak: 0xb98a58, ebony: 0x232020, white: 0xefece6 }[wv] || 0x5a3a24, roughness: wv === 'white' ? 0.4 : 0.5 }), alu = frameMat(steel), cr = clamp((+dv('crad') || 45) / 1000, 0.002, 0.05), sw = Math.min(W, 0.9) - 0.12;
   const rbIn = (o) => (w, h, d, x, y, z, m, r = 0.03) => o(new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2, h / 2, d / 2) * 0.98).translate(x, y, z), m);
   const rb = rbIn(own), zc = -D * 0.52;
   const star = (n, R, y0, x0, z0) => { for (let i = 0; i < n; i++) { const a = (i * 2 * Math.PI) / n + (n === 4 ? Math.PI / 4 : 0), e = new V3(x0 + R * Math.sin(a), 0.03, z0 + R * Math.cos(a)); const m = new THREE.Mesh(tubeGeo, alu); seg(m, new V3(x0, y0, z0), e, 0.02); m.castShadow = true; m.userData.own = true; group.add(m); own(new THREE.CylinderGeometry(0.022, 0.024, 0.016, 16).translate(e.x, 0.008, e.z), new THREE.MeshStandardMaterial({ color: 0x222222 })); } };
   star(5, 0.38, 0.11, 0, zc); own(new THREE.CylinderGeometry(0.04, 0.05, 0.16, 24).translate(0, 0.17, zc), alu); // the swivel base and its column
   const sg = new THREE.Group(); sg.position.copy(f.sp); sg.rotation.x = -f.tilt; group.add(sg); const s = rbIn(meshIn(sg));
-  s(sw, 0.025, f.sd + 0.03, 0, -0.115, -f.sd / 2, wood, 0.012); s(sw - 0.04, 0.1, f.sd, 0, -0.05, -f.sd / 2, leather, 0.045); s(sw - 0.08, 0.006, 0.01, 0, 0.0, -f.sd * 0.55, new THREE.MeshStandardMaterial({ color: 0x0c0c0c })); // the seat shell, its cushion, a tuft seam
+  s(sw, 0.025, f.sd + 0.03, 0, -0.115, -f.sd / 2, wood, 0.012); s(sw - 0.04, 0.1, f.sd, 0, -0.05, -f.sd / 2, leather, cr); s(sw - 0.08, 0.006, 0.01, 0, 0.0, -f.sd * 0.55, new THREE.MeshStandardMaterial({ color: 0x0c0c0c })); // the seat shell, its cushion, a tuft seam
   own(new THREE.CylinderGeometry(0.05, 0.06, Math.max(0.02, f.sp.y - 0.13 - 0.25), 20).translate(0, 0.25 + Math.max(0.02, f.sp.y - 0.13 - 0.25) / 2, zc), new THREE.MeshStandardMaterial({ color: 0x1a1a1a })); // the spindle under the seat
   const bg = new THREE.Group(); bg.position.copy(f.bp); bg.rotation.x = -f.rec; group.add(bg); const b = rbIn(meshIn(bg));
-  b(sw + 0.04, 0.46, 0.025, 0, 0.23, -0.06, wood, 0.012); b(sw - 0.04, 0.44, 0.1, 0, 0.23, 0, leather, 0.045); b(sw - 0.08, 0.006, 0.01, 0, 0.23, 0.051, new THREE.MeshStandardMaterial({ color: 0x0c0c0c })); // the back shell, its cushion
+  b(sw + 0.04, 0.46, 0.025, 0, 0.23, -0.06, wood, 0.012); b(sw - 0.04, 0.44, 0.1, 0, 0.23, 0, leather, cr); b(sw - 0.08, 0.006, 0.01, 0, 0.23, 0.051, new THREE.MeshStandardMaterial({ color: 0x0c0c0c })); // the back shell, its cushion
   const hg = new THREE.Group(); hg.position.copy(f.head); hg.rotation.x = f.ha; bg.add(hg); const h = rbIn(meshIn(hg));
-  h(sw - 0.02, 0.3, 0.025, 0, 0.15, -0.06, wood, 0.012); h(sw - 0.08, 0.29, 0.1, 0, 0.15, 0, leather, 0.045); // the headrest shell and cushion
+  h(sw - 0.02, 0.3, 0.025, 0, 0.15, -0.06, wood, 0.012); h(sw - 0.08, 0.29, 0.1, 0, 0.15, 0, leather, cr); // the headrest shell and cushion
   if (f.arms && group === holder) group.userData.loungeArms = { ax: sw / 2 + 0.035, y: f.arm + 0.015, z: -0.17 }; // where a sitter's hands rest
   if (f.arms) for (const sx of [-1, 1]) { // the arms on the seat's sides, leather pads on plywood
     const ax = sx * (sw / 2 + 0.035), z0 = -0.12, z1 = -0.12 - 0.42; rb(0.09, 0.022, 0.44, ax, f.arm - 0.035, (z0 + z1) / 2, wood, 0.01); rb(0.08, 0.04, 0.42, ax, f.arm - 0.005, (z0 + z1) / 2, leather, 0.018);
@@ -3000,7 +3011,7 @@ function loungeGeo(group, W, D, H, M) {
   if (!f.ott) return;
   const oz = f.oz, ow = Math.min(sw, 0.66); star(4, 0.3, 0.1, 0, oz); own(new THREE.CylinderGeometry(0.035, 0.04, 0.18, 20).translate(0, 0.17, oz), alu); // the ottoman on its own base
   const og = new THREE.Group(); og.position.set(0, f.oh, oz); og.rotation.x = deg(-4); group.add(og); const o = rbIn(meshIn(og));
-  o(ow, 0.025, 0.53, 0, -0.105, 0, wood, 0.012); o(ow - 0.05, 0.1, 0.5, 0, -0.05, 0, leather, 0.045); o(ow - 0.09, 0.006, 0.01, 0, 0.0, 0, new THREE.MeshStandardMaterial({ color: 0x0c0c0c }));
+  o(ow, 0.025, 0.53, 0, -0.105, 0, wood, 0.012); o(ow - 0.05, 0.1, 0.5, 0, -0.05, 0, leather, cr); o(ow - 0.09, 0.006, 0.01, 0, 0.0, 0, new THREE.MeshStandardMaterial({ color: 0x0c0c0c }));
 }
 /* a toilet against the wall (−D): a tapering pedestal, the bowl's rim, the seat ring on it at H, the lid up against the tank, a dual
    flush button on the tank's lid */
