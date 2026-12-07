@@ -192,6 +192,7 @@ const PRESETS = {
   dining: FURN({ name: '식탁', en: 'Dining table', shape: 'desk', style: 'dining', w: 1400, d: 800, h: 740, posture: 'sit' }),
   living: FURN({ name: '거실 테이블', en: 'Coffee table', shape: 'desk', style: 'coffee', w: 1100, d: 550, h: 420, posture: 'sit' }), // lift-up top
   bar: FURN({ name: '바 테이블', en: 'Bar table', shape: 'desk', style: 'bar', w: 1200, d: 500, h: 1050, posture: 'sit' }),
+  basin: FURN({ name: '세면대', en: 'Washbasin', shape: 'desk', style: 'sink', look: 'basin', w: 600, d: 480, h: 830, posture: 'stand' }), // a wall-hung basin: a sink's use (water, washing hands) and checks, room for the knees under it
   sink: FURN({ name: '싱크대', en: 'Kitchen sink', shape: 'desk', style: 'sink', w: 1000, d: 600, h: 850, posture: 'stand' }),
   wardrobe: FURN({ name: '옷장', en: 'Wardrobe', shape: 'desk', style: 'wardrobe', w: 900, d: 600, h: 2000, posture: 'stand' }), // two doors, a hanging rail inside
   drawer: FURN({ name: '서랍장', en: 'Chest of drawers', shape: 'desk', style: 'drawer', w: 800, d: 450, h: 1000, posture: 'stand' }),
@@ -202,6 +203,7 @@ const PRESETS = {
   beanbag: FURN({ name: '빈백', en: 'Beanbag', shape: 'chair', style: 'beanbag', w: 900, d: 900, h: 220 }), // H = how high you sit once it gives way
   chair: FURN({ name: '의자', en: 'Chair', shape: 'chair', style: 'chair', w: 460, d: 420, h: 440 }),
   pstool: FURN({ name: '스툴', en: 'Stool', shape: 'chair', style: 'pstool', w: 350, d: 350, h: 450 }), // no backrest
+  toilet: FURN({ name: '변기', en: 'Toilet', shape: 'chair', style: 'toilet', w: 380, d: 700, h: 410 }), // H is the seat's top
   bike: FURN({ name: '자전거', en: 'Bicycle', shape: 'chair', style: 'bike', w: 600, d: 1720, h: 820 }), // H is the saddle's height off the ground; W the handlebar
   stool: FURN({ name: '바 의자', en: 'Bar stool', shape: 'chair', style: 'stool', w: 380, d: 380, h: 750 }),
   office: FURN({ name: '사무용 의자', en: 'Office chair', shape: 'chair', style: 'office', w: 500, d: 480, h: 460 }),
@@ -246,6 +248,7 @@ const PRESET_GROUPS = [
   [['가구', 'Furniture'], ['desk', 'standing', 'dining', 'living', 'bar', 'stool', 'drawer', 'wardrobe', 'shelf', 'trolley', 'chair', 'pstool', 'office', 'fam:sofa', 'beanbag']],
   [['웨어러블', 'Wearables'], ['glasses', 'sunglasses', 'cap', 'helmet', 'airbuds', 'airmax', 'ring']], // worn on the body: eyewear, a cap, a helmet, earbuds, headphones, a ring
   [['가방·캐리어', 'Bags & luggage'], ['wallet', 'fam:pouch', 'pencase', 'ecobag', 'hobo', 'backpack', 'fam:luggage', 'fam:parcel']],
+  [['욕실', 'Bathroom'], ['toilet', 'basin']],
   [['문·창문', 'Doors & windows'], ['door', 'window']],
   [['자전거·유모차', 'Bikes & strollers'], ['bike', 'stroller']],
 ];

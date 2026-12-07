@@ -437,6 +437,7 @@ function seatGeo(group, kind, W, D, H, mat, ringY, frame = mats.frame) {
   const M = ['stool', 'pstool', 'chair'].includes(kind) ? topMat(mat) : mat; // the chosen material is the whole chair or stool, not just its seat
   const K = kit(group, M), X = kit(group, frame), S2 = kit(group, topMat(mat)), cz = -D / 2;
   if (kind === 'bike') { bikeGeo(group, W, D, H, M); return; }
+  if (kind === 'toilet') { toiletGeo(group, W, D, H, M); return; }
   if (kind === 'stool') {
     const R = W / 2, ring = stoolRing(H, W, ringY ?? (DET_ON && furn() === 'stool' ? clamp(+dv('ringH') / 1000, 0.05, H - 0.06) : undefined)), st = q('seatT', 0.05), lr = q('legT', 0.026) / 2;
     S2.cyl(R, R * 0.96, st, 0, H - st / 2, cz, 40);
@@ -535,7 +536,7 @@ function seatGeo(group, kind, W, D, H, mat, ringY, frame = mats.frame) {
   K.box(W, Math.min(0.2, bh * 0.5), 0.022, 0, H + bh - Math.min(0.1, bh * 0.25), -D + 0.012, deg(-6));
 }
 /* tables: H is the top (the counter for a sink, the lowered top for a lift-up table) */
-const SINK = (W, D) => { const bw = Math.min(0.76, W - 0.2), bd = Math.min(0.44, D - 0.15); return { bw, bd, fr: 0.07, depth: 0.2, bz: -(0.07 + bd / 2) }; };
+const SINK = (W, D) => { if (S.look === 'basin') { const bw = Math.min(0.46, W - 0.12), bd = Math.min(0.32, D - 0.14); return { bw, bd, fr: 0.06, depth: 0.15, bz: -(0.06 + bd / 2) }; } const bw = Math.min(0.76, W - 0.2), bd = Math.min(0.44, D - 0.15); return { bw, bd, fr: 0.07, depth: 0.2, bz: -(0.07 + bd / 2) }; };
 function tableGeo(group, style, W, D, H, mat, keys = true, mouseX = 0.3) { // keys: the desk's keyboard and mouse; 'mouse': the mouse alone (a keyboard being checked is on the desk)
   const K = kit(group, topMat(mat)), X = kit(group, mats.frame), T = kit(group, mats.tire); // the chosen material is the whole table
   const TP = kit(group, topMat(mat));
@@ -604,6 +605,21 @@ function tableGeo(group, style, W, D, H, mat, keys = true, mouseX = 0.3) { // ke
     }
     group.userData.lift = { lp, arms, c0: new V3(0, H - t / 2, -D / 2) };
     setLift(group, anim.lift);
+    return;
+  }
+  if (style === 'sink' && S.look === 'basin') { // a wall-hung basin: a ceramic body, its bowl sunk in the top, a lever mixer on the back ledge, the trap below
+    const own = meshIn(group), M = topMat(mat), sk = SINK(W, D), { bw, bd, fr, depth, bz } = sk, bh = 0.17, r = Math.min(0.05, W * 0.1), V2 = THREE.Vector2;
+    const top = roundRect(W, D, r), hole = new THREE.Path(); hole.absellipse(0, fr + bd / 2, bw / 2, bd / 2, 0, Math.PI * 2, true); top.holes.push(hole);
+    own(new THREE.ExtrudeGeometry(top, { depth: 0.025, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006, bevelSegments: 3, curveSegments: 32 }).applyMatrix4(ON_DECK).translate(0, H - 0.031, 0), M); // the top with the bowl's opening
+    own(new THREE.ExtrudeGeometry(roundRect(W - 0.03, D - 0.01, Math.max(r - 0.015, 0.005)), { depth: bh - 0.03, bevelEnabled: false, curveSegments: 16 }).applyMatrix4(ON_DECK).translate(0, H - bh, -0.005), M); // the body under it, to the wall
+    const bowl = new THREE.SphereGeometry(1, 48, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).scale(bw / 2 - 0.004, depth, bd / 2 - 0.004).translate(0, H - 0.004, bz); own(bowl, Object.assign(M.clone(), { side: THREE.BackSide })); // the bowl, seen from inside
+    own(new THREE.CylinderGeometry(0.018, 0.018, 0.004, 24).translate(0, H - depth + 0.004, bz), steel); // the drain
+    const zf = -(fr + bd) - (D - fr - bd) / 2;
+    own(new THREE.CylinderGeometry(0.022, 0.025, 0.12, 24).translate(0, H + 0.06, zf), steel); // the mixer's body
+    own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(0, H + 0.1, zf), new V3(0, H + 0.11, zf + 0.06), new V3(0, H + 0.095, zf + 0.11)]), 16, 0.011, 12), steel); // its spout
+    own(new THREE.BoxGeometry(0.014, 0.012, 0.08).rotateX(-0.3).translate(0, H + 0.13, zf - 0.03), steel); // the lever
+    own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(0, H - depth, bz), new V3(0, H - depth - 0.12, bz), new V3(0, H - depth - 0.2, bz + 0.02), new V3(0, H - depth - 0.14, bz + 0.03), new V3(0, H - depth - 0.12, -D + 0.04), new V3(0, H - depth - 0.12, -D)]), 40, 0.016, 12), steel); // the trap to the wall
+    group.userData.sink = { tip: new V3(0, H + 0.085, zf + 0.115), bottom: H - depth };
     return;
   }
   if (style === 'sink') {
@@ -2913,6 +2929,20 @@ function trolleyGeo(group, W, D, H) {
   for (const sx of [-1, 1]) { const x = sx * (W / 2 - 0.02); own(new THREE.CylinderGeometry(pr * 0.8, pr * 0.8, hb - H + 0.06, 12).translate(x, H - 0.06 + (hb - H + 0.06) / 2, zb), m); own(new THREE.CylinderGeometry(pr * 0.8, pr * 0.8, zb + 0.02, 12).rotateX(Math.PI / 2).translate(x, H - 0.06, (zb - 0.02) / 2), m); }
   own(new THREE.CylinderGeometry(0.014, 0.014, W - 0.04, 20).rotateZ(Math.PI / 2).translate(0, hb, zb), m); // the grip, in the trolley's material
 }
+/* a toilet against the wall (−D): a tapering pedestal, the bowl's rim, the seat ring on it at H, the lid up against the tank, a dual
+   flush button on the tank's lid */
+function toiletGeo(group, W, D, H, M) {
+  const own = meshIn(group), V2 = THREE.Vector2, white = new THREE.MeshStandardMaterial({ color: 0xf6f6f4, roughness: 0.3 }), td = 0.19, tz = -D + td / 2, bl = D - td + 0.02, bz = -bl / 2, rw = W / 2, rl = bl / 2, rimY = H - 0.025;
+  const ped = new THREE.LatheGeometry([new V2(0, 0), new V2(0.55, 0), new V2(0.5, 0.08), new V2(0.62, 0.55), new V2(0.92, 0.85), new V2(1, 1), new V2(0.86, 1), new V2(0.3, 0.6), new V2(0, 0.6)], 64);
+  ped.scale(rw, rimY, rl).translate(0, 0, bz); own(ped, M); // the pedestal flaring out to the rim, open inside as a bowl
+  own(new THREE.CircleGeometry(1, 48).rotateX(-Math.PI / 2).scale(rw * 0.34, 1, rl * 0.3).translate(0, rimY * 0.6 + 0.002, bz + 0.03), new THREE.MeshStandardMaterial({ color: 0xbcd3dd, roughness: 0.1 })); // the water
+  own(new THREE.TorusGeometry(1, 0.13, 12, 64).rotateX(Math.PI / 2).scale(rw * 0.86, 0.12, rl * 0.92).translate(0, H - 0.012, bz + 0.01), white); // the seat ring
+  const lid = new THREE.Group(); lid.position.set(0, H + 0.005, -D + td + 0.02); lid.rotation.x = -deg(100); group.add(lid);
+  meshIn(lid)(new THREE.CylinderGeometry(1, 1, 0.02, 48).scale(rw * 0.95, 1, rl * 0.98).translate(0, 0.01, rl * 0.98), white); // the lid, up
+  own(new RoundedBoxGeometry(Math.max(W * 0.95, 0.34), 0.38, td, 3, 0.02).translate(0, H + 0.2 - 0.02, tz), M); // the tank
+  own(new RoundedBoxGeometry(Math.max(W * 0.97, 0.35), 0.025, td + 0.015, 3, 0.008).translate(0, H + 0.37, tz), M); // its lid
+  own(new THREE.CylinderGeometry(0.022, 0.022, 0.008, 32).translate(0, H + 0.386, tz), steel); // the flush button
+}
 /* a bicycle, in the seat's frame (the rider faces +z, the front wheel's front at z 0, the back wheel's back at −D): the key points
    from its size. W the handlebar's width, D the length over the wheels, H the saddle's top off the ground */
 function bikeFrame(W, D, H) {
@@ -3218,6 +3248,7 @@ function furnPoint(hand) {
     case 'sink': { const sk = SINK(S.w / 1000, S.d / 1000); return new V3(hand ? 0.03 : 0, P.H - sk.depth * k + (hand ? 0.08 : 0), sk.bz * k + (hand ? 0.03 : 0)); } // in the bowl, where hands wash
     case 'wardrobe': return new V3(hand ? 0.04 * k : 0, Math.min(1.1, (S.h / 1000) * 0.5) * k, hand ? 0.03 : 0.015); // a door handle
     case 'drawer': return new V3(drawerX() + (hand ? 0.03 : 0), drawerHandle(drawerCount(S.h / 1000) - 1) + (hand ? 0.012 : 0), hand ? 0.03 : 0.012); // the top drawer's handle
+    case 'toilet': return new V3(0, P.H, -0.27 * S.scale); // the seat
     case 'bike': { const b = bikeFrame(S.w / 1000, S.d / 1000, S.h / 1000); return new V3(0, P.H, b.saddle.z * S.scale); } // the saddle
     case 'chair': case 'stool': case 'pstool': case 'office': case 'armchair': case 'sofa': case 'beanbag': return new V3(0, P.H, -P.D / 2);
     default: return new V3(x, P.H, -Math.min(0.12, P.D / 3));

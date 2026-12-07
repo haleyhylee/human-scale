@@ -128,7 +128,7 @@ function openPop(k) {
   if (document.activeElement !== $('presetQ')) requestAnimationFrame(() => $(POPS[k]).querySelector('.pclose').focus({ preventScroll: true }));
 }
 function closePop() {
-  if (!popOpen) return;
+  $('ckFloat').hidden = true; if (!popOpen) return;
   $(POPS[popOpen]).hidden = true; $('pops').hidden = true; popOpen = null;
   const b = popBack; popBack = null;
   if (b && b !== $('presetQ') && b.focus && document.contains(b)) b.focus({ preventScroll: true });
@@ -417,7 +417,28 @@ canvas.addEventListener('pointerdown', () => { $('hint0').hidden = true; $('hudT
 $('btnExpOpen').addEventListener('click', () => openPop('export'));
 function syncLangBtn() { const b = $('btnLang'); b.textContent = LANG === 'en' ? 'KR' : 'EN'; b.lang = LANG === 'en' ? 'ko' : 'en'; b.title = LANG === 'en' ? '한국어로 보기' : 'View in English'; b.setAttribute('aria-label', b.title); }
 $('btnLang').addEventListener('click', () => { setLang(LANG === 'en' ? 'ko' : 'en'); syncLangBtn(); if (popOpen === 'person') buildPersonGrid(); if (popOpen === 'board') buildBoard(true); });
-$('btnChecks').addEventListener('click', () => openPop('checks'));
+$('btnChecks').addEventListener('click', () => { ckFloatHide(); openPop('checks'); if (!ckHover()) requestAnimationFrame(ckInline); });
+/* the checks' picture: a pointer that hovers gets it floating (under the button, or beside the list with the row's place picked out); a phone has it in the list */
+const ckHover = () => window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 861px)').matches;
+let ckWait = 0;
+function ckInline() { if (popOpen !== 'checks' || ckHover()) { $('ckSlot').replaceChildren(); return; } if ($('ckPrev').parentElement !== $('ckSlot')) $('ckSlot').append($('ckPrev')); ckPrevDraw(); }
+function ckFloatAt(x, y, hi) {
+  const f = $('ckFloat'); if (f.firstElementChild !== $('ckPrev')) f.append($('ckPrev'));
+  ckPrevDraw(hi); f.hidden = false;
+  const r = f.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
+  f.style.left = `${Math.round(clamp(typeof x === 'function' ? x(r.width) : x, 8, vw - r.width - 8))}px`; f.style.top = `${Math.round(clamp(y - (typeof x === 'function' ? r.height / 2 : 0), 8, vh - r.height - 8))}px`;
+}
+function ckFloatHide() { $('ckFloat').hidden = true; }
+$('btnChecks').addEventListener('mouseenter', () => { if (!ckHover() || popOpen) return; clearTimeout(ckWait); ckWait = setTimeout(() => { const b = $('btnChecks').getBoundingClientRect(); ckFloatAt(b.left, b.bottom + 8, -1); }, 120); });
+$('btnChecks').addEventListener('mouseleave', () => { clearTimeout(ckWait); ckFloatHide(); });
+$('checks').addEventListener('mouseover', (e) => {
+  const li = e.target.closest('li'); if (!li || !ckHover()) return;
+  const pop = $('popChecks').getBoundingClientRect(), lr = li.getBoundingClientRect(), i = +li.dataset.i;
+  ckFloatAt((w) => (pop.left - w - 16 >= 8 ? pop.left - w - 16 : pop.right + 16), lr.top + lr.height / 2, i);
+});
+$('checks').addEventListener('mouseleave', ckFloatHide);
+$('checks').addEventListener('click', (e) => { const li = e.target.closest('li'); if (!li || ckHover() || popOpen !== 'checks') return; ckPrevDraw(+li.dataset.i); $('ckSlot').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }); // a phone: tapping a row picks its place out in the picture
+addEventListener('resize', () => { ckFloatHide(); if (popOpen === 'checks') ckInline(); });
 $('btnBoard').addEventListener('click', () => openPop('board'));
 { const t = $('brandTitle'); t.addEventListener('click', () => location.reload()); t.addEventListener('keydown', (e) => { if (e.key === 'Enter') location.reload(); }); }
 
@@ -453,7 +474,7 @@ let lastSource = S.source;
 function sync2() {
   syncWho(); syncActs(); syncViews2(); syncLooks(); syncLangBtn();
   { const k = S.source === 'box' ? S.pkey : null, src = k ? THUMB(k) : '', im = $('prodThumb'); if (im.getAttribute('src') !== src) { if (src) im.src = src; else im.removeAttribute('src'); } im.parentElement.classList.toggle('none', !src); const P = dims(); $('prodSize').textContent = `${mmi(P.W)} × ${mmi(P.D)} × ${mmi(P.H)} mm`; }
-  if (S.E) { $('verdictDot').dataset.lv = S.E.verdict; $('checkLead').textContent = S.E.summary; $('btnChecks').title = S.E.summary; }
+  if (S.E) { $('verdictDot').dataset.lv = S.E.verdict; $('checkLead').textContent = S.E.summary; $('btnChecks').setAttribute('aria-description', S.E.summary); if (popOpen === 'checks' && !ckHover()) requestAnimationFrame(ckInline); }
   if (S.source !== lastSource) { if (S.source === 'model' && popOpen === 'product') closePop(); lastSource = S.source; }
   for (const m of document.querySelectorAll('.more')) m.upd && m.upd();
 }

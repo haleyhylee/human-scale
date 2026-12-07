@@ -42,7 +42,7 @@ function refresh(o = {}) {
   for (let i = 0; i < 4; i++) { const need = torsoNeed(); if (need < 0.003) break; S.torsoBack += need + 0.01; layoutHuman(); layoutProduct(); human.updateMatrixWorld(true); product.updateMatrixWorld(true); S.E = evaluate(); planHands(); } // a big belly: stood back till the hands are clear of it
   bellyReach(S.E);
   if (S.plan && (S.plan.kind === 'pot2' || (S.plan.kind === 'bar' && S.source === 'box' && S.look === 'kettle')) && S.E && S.mode === 'use' && !carried()) S.E.flex = potFlex(S.E.flex || 0); // the hands out at the handles: lean till the wrists get there
-  const pose = poseNow();
+  const pose = poseNow(); S.pose = pose;
   applyPose(pose);
   placeExtras(pose);
   scene.updateMatrixWorld(true);
@@ -57,6 +57,7 @@ function seatSetup(p) {
   if (onSeat) { // sits on the chair being checked; a wheelchair user moves across and parks the wheelchair beside it
     const P = dims(), round = st === 'stool' || st === 'pstool', hipZ = round ? -P.D / 2 + 0.03 : st === 'beanbag' ? -0.42 * P.D : Math.max(-P.D + 0.13, 0.05 - A.thigh);
     Object.assign(A, { seated: true, chair: 'product', seatTop: P.H, hipZ, seatEdge: round ? P.D / 2 - 0.03 : -hipZ, seatRound: round ? { zc: -0.03, R: P.D / 2 } : null, footrest: null, lounge: st === 'beanbag', parked: !!p.seated }); // seatRound: a round seat's middle (from the hips) and radius
+    if (st === 'toilet') { const hz = -0.27 * S.scale; A.hipZ = hz; A.seatEdge = -hz; } // the hips over the opening, the back near the tank
     if (st === 'bike') { const b = bikeFrame(S.w / 1000, S.d / 1000, S.h / 1000), k = S.scale, hz = (b.saddle.z + 0.03) * k; A.hipZ = hz; A.seatEdge = 0.08; A.seatRound = null; A.parked = false; A.footrest = { side: (s) => { const pd = s < 0 ? b.pedR : b.pedL; return { x: s * 0.1 * k, y: pd.y * k + 0.012, z: pd.z * k - hz - 0.1 }; } }; } // the hips over the saddle, a foot on each pedal (the ball of the foot on it)
     if (st === 'stool') { const ring = stoolRing(S.h / 1000, S.w / 1000, clamp(+dv('ringH') / 1000, 0.05, S.h / 1000 - 0.06)); A.footrest = { y: ring.y * S.scale + 0.009, z: -P.D / 2 + ring.r * S.scale + 0.015 - hipZ }; }
     return;
@@ -77,8 +78,8 @@ function fitSeat(A, kind) {
 
 function renderChecks() {
   const E = S.E;
-  $('checks').replaceChildren(...E.checks.map((c) => {
-    const li = document.createElement('li');
+  $('checks').replaceChildren(...E.checks.map((c, i) => {
+    const li = document.createElement('li'); li.dataset.i = i; if (c.level === 'warn' || c.level === 'bad') li.className = 'ckbad';
     const k = document.createElement('span'); k.className = 'k'; k.textContent = c.k;
     const v = document.createElement('span'); v.className = 'v';
     const pill = document.createElement('span'); setLv(pill, c.level);
@@ -95,6 +96,59 @@ function renderChecks() {
     const box = $('checkSum'); box.replaceChildren(...rows.map(([k, v]) => { const r = document.createElement('div'); r.className = 'row'; const a = document.createElement('b'); a.textContent = k; const b = document.createElement('span'); b.textContent = v; r.append(a, b); return r; }));
     // the overall result is not repeated here: the same line heads the list below
   }
+}
+
+/* what a check is about, on the person or the product: its label (in either language) to a place */
+const CK_AT = [
+  ['eye', ['시선', 'Gaze', '시야', 'View', '화면 높이', 'Screen height', '모니터 높이', 'Monitor height', '모니터 거리', 'Monitor distance', '모니터', 'Monitor', '렌즈', 'Lenses', '렌즈 중심', 'Lens centres']],
+  ['head', ['머리 위', 'Headroom', '천장', 'Ceiling', '머리 크기', 'Head', '머리 폭', 'Head width', '머리에 맞춤', 'Fit', '머리와 간격', 'Room round the head', '헤드밴드', 'Headband', '크라운', 'Crown', '챙', 'Brim', '이어컵', 'Ear cups', '귀 구멍', 'Ear opening', '코에 얹힘', 'On the nose', '안경다리', 'Temples', '테 폭', 'Frame width', '착용', 'Worn']],
+  ['hand', ['쥐기', 'Grasp', '한 손 쥐기', 'One-hand grip', '엄지 닿기', 'Thumb reach', '손과 비교', 'Against the hand', '손바닥에 올리기', 'On the palm', '한 손 들기', 'One hand', '양손 들기', 'Two hands', '들기', 'Holding', 'Carry', '반지 호수', 'Ring size', '보석', 'Stone', '밴드 폭', 'Band width', '손 닿기', 'Reach', '조작', 'Use', '사용', '손잡이', 'Handle', '출수 버튼', 'Dispense button', '핸들', 'Handlebar', '키보드 높이', 'Keyboard height', '문 손잡이', 'Door handle', '옷봉', 'Hanging rail', '엄지', '팔꿈치']],
+  ['elbow', ['팔걸이', 'Armrests', '팔걸이 높이', 'Armrest height', '팔걸이 간격', 'Between armrests']],
+  ['knee', ['무릎 공간', 'Knee room', '좌면 깊이', 'Seat depth', '일어나기', 'Getting up']],
+  ['foot', ['발받침', 'Footrest', '멈췄을 때', 'Stopping']],
+  ['hip', ['좌면 높이', 'Seat height', '앉는 높이', '안장 높이', 'Saddle height', '좌면 폭', 'Seat width', '의자 차이', 'Stool gap', '옮겨 앉기', 'Transfer', '휠체어', 'Wheelchair', '휠체어 사용자', 'Wheelchair user', '등받이', 'Backrest']],
+  ['back', ['메기', 'Carrying', '가방 폭', 'Bag width', '가방 길이', 'Bag length', '몸통', 'Body', '배', 'Belly', '품 넓이', 'Arm span', '자세', 'Posture']],
+];
+function ckAnchor(k) {
+  let at = (CK_AT.find(([, ls]) => ls.includes(k)) || ['prod'])[0]; const pose = S.pose;
+  if (at === 'prod' && isFurniture() && S.shape === 'desk' && /높이|height/i.test(k) && !/옷|rail|바닥|Bottom/i.test(k)) at = 'elbow'; // a table's or a counter's height: against the elbow
+  if (at !== 'prod' && pose && human.visible) {
+    const P = pose.P, A = S.A, arm = pose.arms[0];
+    const v = at === 'eye' ? P.eye : at === 'head' ? P.headCenter.clone().addScaledVector(P.neckDir, A.headH * 0.3) : at === 'hand' ? arm.wr : at === 'elbow' ? arm.el : at === 'knee' ? P.legs[0].knee : at === 'foot' ? P.legs[0].ankle : at === 'hip' ? P.pelvis : P.pelvis.clone().lerp(P.neckBase, 0.45);
+    return human.localToWorld(v.clone());
+  }
+  const b = new THREE.Box3().setFromObject(product); if (b.isEmpty()) return null;
+  const c = b.getCenter(new V3()); return at === 'prod' && /높이|height|바닥|Bottom|옷봉/i.test(k) ? c.setY(b.max.y) : c; // a height: at the product's top
+}
+/* draw the view into the picture and circle what fails (warn or bad), one ring per place, the worst level */
+function ckPrevDraw(hi = -1) {
+  const E = S.E; if (!E) return;
+  const src = renderer.domElement, cv = $('ckCv'), mk = marker.visible;
+  marker.visible = false; drawScene(); marker.visible = mk;
+  cam.updateMatrixWorld(); const sw = src.width, sh = src.height, px = (p) => { const q = p.clone().project(cam); return [((q.x + 1) / 2) * sw, ((1 - q.y) / 2) * sh, q.z]; };
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; // cropped to the person and the product, with room round them, at 4:3
+  for (const o of [product, human.visible ? human : null, chair]) { if (!o) continue; const b = new THREE.Box3().setFromObject(o); if (b.isEmpty()) continue; for (let i = 0; i < 8; i++) { const [u, v] = px(new V3(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z)); x0 = Math.min(x0, u); x1 = Math.max(x1, u); y0 = Math.min(y0, v); y1 = Math.max(y1, v); } }
+  if (!Number.isFinite(x0)) { x0 = 0; y0 = 0; x1 = sw; y1 = sh; }
+  const pad = 0.12 * Math.max(x1 - x0, y1 - y0); let cw = x1 - x0 + 2 * pad, ch = y1 - y0 + 2 * pad;
+  if (cw / ch < 4 / 3) cw = (ch * 4) / 3; else ch = (cw * 3) / 4;
+  if (cw > sw) { cw = sw; ch = (cw * 3) / 4; } if (ch > sh) { ch = sh; cw = (ch * 4) / 3; }
+  const cx = clamp((x0 + x1) / 2 - cw / 2, 0, Math.max(0, sw - cw)), cy = clamp((y0 + y1) / 2 - ch / 2, 0, Math.max(0, sh - ch));
+  const w = 720, h = 540; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const x = cv.getContext('2d'), st = getComputedStyle($('stage')); x.clearRect(0, 0, w, h); x.drawImage(src, cx, cy, cw, ch, 0, 0, w, h);
+  $('ckPrev').style.background = st.backgroundColor && st.backgroundColor !== 'rgba(0, 0, 0, 0)' ? st.backgroundColor : '';
+  const marks = [];
+  E.checks.forEach((c, i) => {
+    if (c.level !== 'warn' && c.level !== 'bad') return;
+    const p = ckAnchor(c.k); if (!p) return;
+    const [u, v, z] = px(p); if (z > 1) return;
+    const mx = clamp(((u - cx) / cw) * 100, 4, 96), my = clamp(((v - cy) / ch) * 100, 5, 95), m = marks.find((o) => Math.hypot((o.x - mx) * 4, (o.y - my) * 3) < 40); // within a ring's width: one ring
+    if (m) { m.is.push(i); if (c.level === 'bad') m.lv = 'bad'; } else marks.push({ x: mx, y: my, lv: c.level, is: [i] });
+  });
+  const box = $('ckMarks');
+  box.replaceChildren(...marks.map((m) => { const d = document.createElement('span'); d.className = `ckmark ${m.lv}${m.is.includes(hi) ? ' on' : ''}`; d.style.left = `${m.x}%`; d.style.top = `${m.y}%`; d.dataset.is = m.is.join(' '); const i = document.createElement('i'); i.textContent = '!'; d.append(i); return d; }));
+  box.classList.toggle('focus', hi >= 0 && marks.some((m) => m.is.includes(hi)));
+  const n = E.checks.filter((c) => c.level === 'warn' || c.level === 'bad').length;
+  $('ckCap').textContent = n ? L(`살펴볼 곳 ${n}군데를 동그라미로 표시했어요`, `${n} to look at, circled`) : L('맞지 않는 곳이 없어요', 'Nothing fails');
 }
 
 function renderDims() {
@@ -114,6 +168,8 @@ function renderDims() {
 const tgLabel = () => {
   const st = furn();
   if (st === 'bike') return L('안장', 'Saddle');
+  if (st === 'sink' && S.look === 'basin') return L('볼 바닥', 'Bowl bottom');
+  if (st === 'toilet') return L('좌면', 'Seat');
   if (st) return st === 'sink' ? L('개수대 바닥', 'Bowl bottom') : st === 'drawer' ? (drawerCols() ? L('문 손잡이', 'Door handle') : L('위 서랍', 'Top drawer')) : st === 'wardrobe' ? L('문 손잡이', 'Door handle') : S.shape === 'chair' ? L('좌면', 'Seat') : L('상판', 'Top');
   if ((S.look === 'luggage' || S.look === 'trolley' || S.look === 'stroller') && S.source === 'box') return L('손잡이', 'Handle');
   if (lookCtrl()) return L('표시부', 'Display');
@@ -145,6 +201,7 @@ const NO_CTRL = new Set(['book', 'frame', 'banner', 'aboard', 'signstand', 'snow
 const dimScale = (big) => (big <= 1000 && rowProp() ? { min: 1, max: 1000, step: 1 } /* mockup solids: up to a metre on the slider */ : big <= 300 ? { min: 1, max: 300, step: 1 } : big <= 1000 ? { min: 10, max: 1500, step: 5 } : { min: 10, max: 3000, step: 10 });
 const RING_DIMS = { w: { min: 1, max: 12, step: 0.5 }, d: { min: 0.8, max: 4, step: 0.1 }, h: { min: 0, max: 12, step: 0.5 } };
 const furnHintText = () => ({
+  toilet: L('H는 변기 시트 윗면 높이예요(보통 40~43cm). D는 벽에서 앞끝까지예요.', 'H is the top of the seat (usually 40–43 cm). D runs from the wall to the front.'),
   bike: L('H는 안장 높이예요(땅에서 안장 윗면까지). W는 핸들 폭, D는 앞뒤 바퀴 끝까지 길이예요.', 'H is the saddle height (ground to the top of the saddle). W is the handlebar width, D the length over both wheels.'),
   sink: L('H는 조리대 높이예요. 개수대 깊이는 20cm로 봐요.', 'H is the counter height. The bowl is 20 cm deep.'),
   coffee: L('H는 내린 상판 높이예요. 올리면 20cm 높아지고 소파 쪽으로 12cm 다가와요.', 'H is the lowered top. Lifted, it rises 20 cm and comes 12 cm toward the sofa.'),
@@ -404,6 +461,11 @@ function overlayInsets() {
   // the tip floats over the scene: the framing leaves it out, so the scene stays centred whether the tip is open or closed
   return { h, top: clamp(top + 8 + (S.guides ? 24 : 0) /* room for the height tag over the head */, 0, h * 0.42), bot: clamp(sr.bottom - hudTop + 6, 0, h * 0.42) };
 }
+/* the way the camera looks in from, for the 3D views: the third-person one sets the angle the isometric takes too */
+function viewDir(v) {
+  return v === 'bird' ? new V3(0.42, 1.9, S.place === 'back' && kind() === 'pack' ? -0.75 : 0.75) : S.place === 'back' && kind() === 'bag' ? new V3(-0.95, 0.15, 0.5) /* a bag on the right shoulder: from that side */ : S.place === 'back' ? new V3(0.75, 0.15, -1) /* a backpack: from behind */ : laidFlat() && S.place === 'plinth' ? new V3(0.9, 0.75, 0.75) /* a sheet or a ring lying on the plinth: from above enough to see it */ : S.place === 'head' ? new V3(1, 0.12, 0.55) : carried() ? new V3(0.6, 0.12, 1) : furn() === 'bike' ? new V3(-1, 0.18, 0.12) /* a bicycle: from its right side, the drive side */ : atDesk() ? new V3(0.85, 0.42, 0.85) : S.mode === 'use' && S.place === 'plinth' && S.A.chair !== 'product' ? new V3(-0.9, 0.2, 1).applyQuaternion(human.quaternion) /* on the plinth: from in front and to one side, the plinth and the product nearer than the person, the depth easy to read */ : S.mode === 'use' ? new V3(1, 0.1, S.A.chair === 'product' ? 0.9 : 0.32) : new V3(0.3, 0.08, 1);
+}
+const isoDir = () => { const t = viewDir('third'); return new V3(t.x, 0, t.z).normalize().multiplyScalar(Math.sqrt(2 / 3)).setY(Math.sqrt(1 / 3)); }; // from where the third-person view looks, at the isometric's own height (35°)
 function fitView() {
   queueGhostCheck();
   const box3 = S.view === 'third' && S.place === 'hand' ? handBox() : S.place === 'head' && S.view !== 'bird' ? new THREE.Box3().expandByObject(R.head).expandByObject(holder).expandByScalar(0.08) /* worn on the head: the head fills the view */ : sceneBox(), c = box3.getCenter(new V3()), s = box3.getSize(new V3());
@@ -417,13 +479,13 @@ function fitView() {
     if (S.view === 'front') { ww = s.x; hh = s.y; }
     else if (S.view === 'side') { ww = s.z; hh = s.y; }
     else if (S.view === 'top') { ww = s.x; hh = s.z; up = new V3(0, 0, -1); }
-    else { /* isometric: from the front right and above, all three axes foreshortened alike, sized to what the box spans on screen */
-      const d = new V3(1, 1, 1).normalize(); orthoCam.up.set(0, 1, 0); orthoCam.position.copy(c).addScaledVector(d, 10); orthoCam.lookAt(c); orthoCam.updateMatrixWorld(true);
+    else { /* isometric: from where the third-person view looks, all three axes foreshortened alike, sized to what the box spans on screen */
+      const d = isoDir(); orthoCam.up.set(0, 1, 0); // from where the third-person view looks, at the isometric's own height (35°) orthoCam.position.copy(c).addScaledVector(d, 10); orthoCam.lookAt(c); orthoCam.updateMatrixWorld(true);
       const lo = new V3(1e9, 1e9, 1e9), hi = new V3(-1e9, -1e9, -1e9); for (let i = 0; i < 8; i++) { const q = new V3(i & 1 ? box3.max.x : box3.min.x, i & 2 ? box3.max.y : box3.min.y, i & 4 ? box3.max.z : box3.min.z).applyMatrix4(orthoCam.matrixWorldInverse); lo.min(q); hi.max(q); }
       ww = hi.x - lo.x; hh = hi.y - lo.y; up = new V3(0, 1, 0).sub(d.clone().multiplyScalar(d.y)).normalize(); }
     const half = Math.max(hh / (2 * f), ww / (2 * aspect)) * 1.12 + 0.03;
     const cc = c.clone().addScaledVector(up, off * 2 * half);
-    const back = (S.place === 'back' && kind() === 'pack') !== !!S.viewFlip, pos = S.view === 'front' ? new V3(cc.x, cc.y, back ? box3.min.z - 5 : box3.max.z + 5) /* worn on the back: its own front, from behind; or turned round to the back */ : S.view === 'side' ? new V3(S.viewFlip ? box3.min.x - 5 : box3.max.x + 5, cc.y, cc.z) : S.view === 'bird' ? cc.clone().addScaledVector(new V3(1, 1, 1).normalize(), 10) : new V3(cc.x, S.viewFlip ? box3.min.y - 5 : box3.max.y + 5, cc.z); /* isometric; from above, or from underneath */
+    const back = (S.place === 'back' && kind() === 'pack') !== !!S.viewFlip, pos = S.view === 'front' ? new V3(cc.x, cc.y, back ? box3.min.z - 5 : box3.max.z + 5) /* worn on the back: its own front, from behind; or turned round to the back */ : S.view === 'side' ? new V3(S.viewFlip ? box3.min.x - 5 : box3.max.x + 5, cc.y, cc.z) : S.view === 'bird' ? cc.clone().addScaledVector(isoDir(), 10) : new V3(cc.x, S.viewFlip ? box3.min.y - 5 : box3.max.y + 5, cc.z); /* isometric; from above, or from underneath */
     Object.assign(orthoCam, { left: -half * aspect, right: half * aspect, top: half, bottom: -half, zoom: 1 });
     orthoCam.up.copy(up); orthoCam.position.copy(pos); orthoCam.lookAt(cc);
     orthoCam.updateProjectionMatrix();
@@ -435,7 +497,7 @@ function fitView() {
     perspCam.aspect = aspect; perspCam.updateProjectionMatrix();
     if (S.view === 'first') return;
     // 3인칭 looks from the side at eye level
-    const dir = S.view === 'bird' ? new V3(0.42, 1.9, S.place === 'back' && kind() === 'pack' ? -0.75 : 0.75) : S.place === 'back' && kind() === 'bag' ? new V3(-0.95, 0.15, 0.5) /* a bag on the right shoulder: from that side */ : S.place === 'back' ? new V3(0.75, 0.15, -1) /* a backpack: from behind */ : laidFlat() && S.place === 'plinth' ? new V3(0.9, 0.75, 0.75) /* a sheet or a ring lying on the plinth: from above enough to see it */ : S.place === 'head' ? new V3(1, 0.12, 0.55) : carried() ? new V3(0.6, 0.12, 1) : furn() === 'bike' ? new V3(-1, 0.18, 0.12) /* a bicycle: from its right side, the drive side */ : atDesk() ? new V3(0.85, 0.42, 0.85) : S.mode === 'use' && S.place === 'plinth' && S.A.chair !== 'product' ? new V3(-0.9, 0.2, 1).applyQuaternion(human.quaternion) /* on the plinth: from in front and to one side, the plinth and the product nearer than the person, the depth easy to read */ : S.mode === 'use' ? new V3(1, 0.1, S.A.chair === 'product' ? 0.9 : 0.32) : new V3(0.3, 0.08, 1);
+    const dir = viewDir(S.view);
     let faceOn = false;
     if (S.view === 'third' && S.place === 'hand' && (['screen', 'paper', 'card', 'brochure', 'book', 'photocard'].includes(imgSlot()) || (S.source === 'box' && S.look === 'cushion')) && S.shape !== 'laptop') { // a screen or a printed sheet in the hand: turned to show its face, from over the shoulder
       product.updateMatrixWorld(true); const q = product.getWorldQuaternion(new THREE.Quaternion()), fn = new V3(0, 0, 1).applyQuaternion(q), side = new V3(1, 0, 0).applyQuaternion(human.quaternion);
@@ -960,7 +1022,7 @@ function tick() {
   const pv = personVis(); setGhost(pv === 'ghost'); human.visible = pv !== 'off'; syncGhostBtn();
   const dt = Math.min(clock.getDelta(), 0.05); stepAnim(dt);
   human.updateMatrixWorld(true);
-  const pose = poseNow();
+  const pose = poseNow(); S.pose = pose;
   applyPose(pose);
   placeExtras(pose);
   if (S.view === 'first') firstPerson(pose);

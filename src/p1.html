@@ -817,6 +817,23 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 .pop .csum, .pop .checklist { border-color: var(--line); border-radius: 6px; }
 .pop .checklist li { border-color: var(--line); }
 #tab-check { display: flex; flex-direction: column; gap: 12px; }
+/* a picture of the view with what fails circled: in the list on a phone, beside the list (or under the button) on hover on a desktop */
+.ckprev { position: relative; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: #f4f4f2; }
+.ckprev canvas { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; }
+.ckpic { position: relative; }
+.ckmarks { position: absolute; inset: 0; pointer-events: none; }
+#app .ckmark, .ckmark { position: absolute; width: 46px; height: 46px; margin: -23px 0 0 -23px; border: 2px solid var(--bad); border-radius: 50% !important; box-sizing: border-box; transition: transform 0.15s; }
+.ckmark.warn { border-color: var(--warn); }
+#app .ckmark i, .ckmark i { position: absolute; right: -7px; top: -7px; width: 17px; height: 17px; border-radius: 50% !important; background: var(--bad); color: #fff; font: 700 11.5px/17px var(--font-body); font-style: normal; text-align: center; }
+.ckmark.warn i { background: var(--warn); }
+.ckmark.on { transform: scale(1.18); outline: 3px solid rgba(255, 255, 255, 0.8); }
+.ckmarks.focus .ckmark:not(.on) { opacity: 0.35; }
+.ckcap { margin: 0; padding: 7px 10px; font-size: 12px; color: var(--ink-2); border-top: 1px solid var(--line); background: #fff; }
+.ckcap:empty { display: none; }
+.ckslot:empty { display: none; }
+.ckfloat { position: fixed; z-index: 70; width: 340px; pointer-events: none; animation: wfade 0.12s ease-out; }
+.ckfloat .ckprev { box-shadow: 0 12px 36px rgba(0, 0, 0, 0.14); border-color: var(--rule); }
+.checklist li.ckbad { cursor: default; }
 /* the export */
 .exlead { margin: 0 0 4px; font-size: 13px; font-weight: 600; }
 .exlead .muted { font-weight: 400; color: var(--ink-2); margin-left: 4px; }
@@ -1516,6 +1533,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
     <div class="dropzone" id="dropzone" hidden><div><b data-en="Drop it to bring in your 3D model">놓으면 내 3D 모델을 불러와요</b><span>GLB · GLTF · OBJ · STL</span></div></div>
 
     <!-- ===== pop-ups over the 3D view ===== -->
+    <div class="ckfloat" id="ckFloat" hidden><div class="ckprev" id="ckPrev"><div class="ckpic"><canvas id="ckCv"></canvas><div class="ckmarks" id="ckMarks"></div></div><p class="ckcap" id="ckCap"></p></div></div>
     <div class="pops" id="pops" hidden>
       <div class="pop" id="popProduct" role="dialog" aria-modal="true" aria-labelledby="popProductT" hidden>
         <div class="pophd"><h3 id="popProductT" data-en="Choose a product">제품 고르기</h3><button type="button" class="pclose" aria-label="닫기" data-en-aria="Close">×</button></div>
@@ -1589,6 +1607,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
           <section id="tab-check">
             <div class="cverdict"><span class="lv info" id="tabPill">-</span><p id="checkLead"></p></div>
             <div class="csum" id="checkSum"></div>
+            <div class="ckslot" id="ckSlot"></div>
             <ul class="checklist" id="checks"></ul>
             <p class="foot" data-en="A comfortable control height is between elbow and shoulder. The lean angle is how far the body bends until the hand reaches. These are simple rules, so use them to set direction.">편한 조작 높이는 팔꿈치~어깨 사이로 봐요. 허리 숙임은 손이 닿을 때까지 몸을 굽힌 각도예요. 단순한 규칙이라 방향을 잡는 용도로 쓰세요.</p>
           </section>
