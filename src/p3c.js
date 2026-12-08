@@ -3360,17 +3360,25 @@ function strollerGeo(group, W, D, H) { // side on, as the photos: one straight t
   // the seat on the hubs: a pan, the back reclined toward the one pushing (the child faces forward), a footrest, padded sides
   const sw = 2 * xw - 0.1, pz = hub0.z - 0.1, py = hubY + 0.07, back = deg(22);
   own(new RoundedBoxGeometry(sw, 0.06, 0.3, 3, 0.025).rotateX(-0.08).translate(0, py, pz), m);
-  const bTop = new V3(0, py + 0.5 * Math.cos(back), pz + 0.15 + 0.5 * Math.sin(back));
-  own(new RoundedBoxGeometry(sw, 0.52, 0.07, 3, 0.03).translate(0, 0.26, 0).rotateX(back).translate(0, py, pz + 0.14), m);
+  own(new RoundedBoxGeometry(sw, 0.46, 0.07, 3, 0.03).translate(0, 0.23, 0).rotateX(back).translate(0, py, pz + 0.14), m);
   own(new RoundedBoxGeometry(sw - 0.02, 0.22, 0.04, 3, 0.015).translate(0, -0.11, 0).rotateX(-0.55).translate(0, py - 0.01, pz - 0.15), m);
   for (const s of [-1, 1]) { own(new RoundedBoxGeometry(0.04, 0.16, 0.32, 3, 0.015).translate(s * (sw / 2 + 0.015), py + 0.07, pz + 0.02), m); tube(new V3(s * xw, hubY, hub0.z), new V3(s * xw, py + 0.13, pz - 0.2), tr * 0.8); } // its sides; the arm up to the bumper bar
   const bump = [new V3(-xw, py + 0.13, pz - 0.2), new V3(-xw + 0.04, py + 0.16, pz - 0.27), new V3(0, py + 0.17, pz - 0.3), new V3(xw - 0.04, py + 0.16, pz - 0.27), new V3(xw, py + 0.13, pz - 0.2)];
   own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(bump), 40, 0.014, 10, false), lea); // the bumper bar in front of the child
-  // the hood: a shell over the seat's top, reaching forward, open at the front and underneath
-  const hood = new THREE.SphereGeometry(1, 40, 20, Math.PI, Math.PI, 0, Math.PI * 0.6).scale(sw / 2 + 0.05, 0.3, 0.34).rotateX(-0.18); // its back edge on the seat's back, its sides down past the child's head
-  const hc = new V3(0, bTop.y - 0.2, bTop.z + 0.065), hm = Object.assign(m.clone(), { side: THREE.DoubleSide });
-  own(hood.translate(hc.x, hc.y, hc.z), hm);
-  own(new THREE.CircleGeometry(1, 40, 0, Math.PI).scale(sw / 2 + 0.05, 0.3, 1).rotateX(-0.18).translate(hc.x, hc.y, hc.z), hm); // its back, closed over the seat's back
+  // the hood: fabric folded round a hinge on each side of the seat back, like a pram's — ribs fanning from behind the backrest up and forward over the child's head, open at the front
+  const hl = 0.3, C = new V3(0, py + hl * Math.cos(back), pz + 0.14 + hl * Math.sin(back)); // the hinge, two thirds up the backrest: the hood covers its top
+  const Rx = sw / 2 + 0.035, Ry = Math.min(0.245, Math.max(0.16, H * 0.23)), a0 = -back - 0.12, a1 = 0.95, NA = 24, NT = 28; // its half-width, its reach, from behind the back to well forward
+  const sq = (v) => Math.sign(v) * Math.abs(v) ** 0.62; // a squarish arch, so the hood clears the backrest's corners
+  const hp = (a, t) => { const u = sq(Math.cos(t)), v = sq(Math.sin(t)); return new V3(u * Rx, C.y + v * Ry * Math.cos(a), C.z - v * Ry * Math.sin(a)); }; // t: round from one hinge over the top to the other; a: the rib's tilt, + forward
+  const pos = [], idx = [];
+  for (let i = 0; i <= NA; i++) { const a = a0 + (a1 - a0) * i / NA, bil = 1 + 0.03 * Math.sin(Math.PI * ((i * 4) % NA) / NA); for (let j = 0; j <= NT; j++) { const q = hp(a, Math.PI * j / NT); pos.push(q.x * bil, C.y + (q.y - C.y) * bil, C.z + (q.z - C.z) * bil); } } // a slight billow between the ribs
+  for (let i = 0; i < NA; i++) for (let j = 0; j < NT; j++) { const k = i * (NT + 1) + j; idx.push(k, k + 1, k + NT + 1, k + 1, k + NT + 2, k + NT + 1); }
+  const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); hg.setIndex(idx); hg.computeVertexNormals();
+  const hm = Object.assign(m.clone(), { side: THREE.DoubleSide }); own(hg, hm);
+  const rib = (a, r = 0.006, mat = fr) => own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: 21 }, (_, j) => hp(a, Math.PI * j / 20))), 40, r, 8, false), mat);
+  for (const f of [0.38, 0.7]) rib(a0 + (a1 - a0) * f); rib(a1, 0.011, hm); rib(a0, 0.008, hm); // two ribs inside; the front edge piped, the back edge closed down on the backrest
+  const brim = Array.from({ length: 21 }, (_, j) => { const t = Math.PI * j / 20, q = hp(a1 + 0.12, t); return new V3(q.x * 1.02, q.y - 0.012, q.z); }); own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(brim), 40, 0.009, 8, false), hm); // a short visor past the front rib
+  for (const s of [-1, 1]) { own(new THREE.CylinderGeometry(0.024, 0.024, 0.014, 20).rotateZ(Math.PI / 2).translate(s * (Rx + 0.004), C.y, C.z), fr); tube(new V3(s * (Rx + 0.004), C.y, C.z), new V3(s * xw, hubY, hub0.z), tr * 0.6); } // the hinge buttons, and a strut down to the hub
   // the basket under the seat, inside the triangle
   const bk = new THREE.MeshStandardMaterial({ color: 0x2f3032, roughness: 0.95 }); own(new RoundedBoxGeometry(sw - 0.02, 0.1, Math.min(0.42, D * 0.45), 2, 0.02).translate(0, rB + 0.08, (zB + hub0.z) / 2 - 0.08), bk);
 }
