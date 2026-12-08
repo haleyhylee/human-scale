@@ -712,3 +712,16 @@ if (PV) {
 }
 applyLang(); updateToast(); refresh({ refit: true });
 syncChipView(); // the example pictures are defined by now
+
+{ // support: phones go straight to KakaoPay; elsewhere a QR to scan with the phone
+  const URL_TIP = 'https://qr.kakaopay.com/Ej8AGdTET', pop = $('tipPop');
+  let back = null;
+  const esc = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+  const close = () => { if (pop.hidden) return; pop.hidden = true; document.removeEventListener('keydown', esc, true); back && back.focus(); };
+  for (const b of document.querySelectorAll('[data-tip]')) b.addEventListener('click', () => {
+    if (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820) { window.open(URL_TIP, '_blank', 'noopener'); return; }
+    back = b; pop.hidden = false; document.addEventListener('keydown', esc, true); pop.querySelector('.tipx').focus();
+  });
+  pop.querySelector('.tipx').addEventListener('click', close);
+  pop.addEventListener('click', (e) => { if (e.target === pop) close(); });
+}
