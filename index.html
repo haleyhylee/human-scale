@@ -28,8 +28,8 @@ if (!/github\.io$|^localhost$|^127\.|^$/.test(location.hostname)) { window.va = 
   --mat: #d2d3d4;
   --mat-line: #9a9da1;
   --foam: #e0561a;
-  --body: #eeebe6;
-  --surface: #efeee9;
+  --body: #eaeaea;
+  --surface: #ededed;
   --tire: #2c2e30;
   --accent: #e0561a;
   --slider: #e0561a;
@@ -47,7 +47,7 @@ if (!/github\.io$|^localhost$|^127\.|^$/.test(location.hostname)) { window.va = 
 }
 :root[data-theme="dark"] {
   --bg: #131414; --panel: #18191a; --raise: #202122; --ink: #e6e7e8; --ink-2: #9a9da0; --line: #2e3031;
-  --viewport: #151617; --mat: #34373a; --mat-line: #8b9095; --foam: #ff7638; --body: #d8d4cd; --surface: #3d3f41; --tire: #101112;
+  --viewport: #151617; --mat: #34373a; --mat-line: #8b9095; --foam: #ff7638; --body: #d4d4d4; --surface: #3f3f3f; --tire: #101112;
   --accent: #ff7638; --on-accent: #ffffff; --accent-ink: #ff9a68; --slider: #ff7638;
   --good: #52c283; --warn: #e3ad42; --bad: #f2705c; --good-bg: #183026; --warn-bg: #362c13; --bad-bg: #3a1d18;
   color-scheme: dark;
@@ -1926,7 +1926,7 @@ let STD = (() => { try { const v = localStorage.getItem('hs.std'); if (STDS[v]) 
 const applyStd = () => { for (const [k, [h, bmi]] of Object.entries(STDS[STD])) { PERSONAS[k].h = h; PERSONAS[k].bmi = bmi; } };
 applyStd();
 /* ceiling heights by the kind of home (mm): finished floor to finished ceiling */
-const CEIL_STDS = { ko: [2300, '한국 아파트', 'Korean apartment'], koNew: [2400, '한국 신축 아파트', 'Korean new apartment'], us: [2440, '미국 주택 (8ft)', 'US house (8 ft)'], usNew: [2740, '미국 신축 (9ft)', 'US new build (9 ft)'], eu: [2500, '유럽 아파트', 'European apartment'], office: [2700, '사무실', 'Office'], gallery: [3800, '갤러리 (소)', 'Gallery, small'], galleryL: [5300, '갤러리 (대)', 'Gallery, large'] }; // galleries: a small one about 3.8 m, a big one about 5.3 m, as hire specs list them
+const CEIL_STDS = { ko: [2300, '한국 아파트', 'Korean apt'], koNew: [2400, '한국 신축', 'Korean new'], us: [2440, '미국 주택 (8ft)', 'US house 8 ft'], usNew: [2740, '미국 신축 (9ft)', 'US new 9 ft'], eu: [2500, '유럽 아파트', 'European apt'], office: [2700, '사무실', 'Office'], gallery: [3800, '갤러리 (소)', 'Gallery, small'], galleryL: [5300, '갤러리 (대)', 'Gallery, large'] }; // galleries: a small one about 3.8 m, a big one about 5.3 m, as hire specs list them
 const ORDER = ['adultF', 'adultM', 'teen', 'child', 'elderF', 'elderM', 'wheel'];
 const pLabel = (p) => L(p.label, p.en);
 /* furniture: shape 'desk' = anything with a top (H = top height), 'chair' = anything you sit on (H = seat height) */
@@ -8853,7 +8853,7 @@ function syncUI() {
   for (const b of $('personaChips').children) b.setAttribute('aria-pressed', String(b.dataset.persona === S.persona));
   { const c = S.ceil; for (const b of $('ceilOn').querySelectorAll('button')) b.setAttribute('aria-pressed', String((b.dataset.v === 'on') === !!c.on)); $('ceilRows').hidden = !c.on;
     if (!$('ceilStd').children.length) $('ceilStd').replaceChildren(...Object.keys(CEIL_STDS).map((k) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.std = k; return b; }));
-    for (const b of $('ceilStd').children) { const [mm, ko, en] = CEIL_STDS[b.dataset.std]; b.textContent = `${L(ko, en)} ${mm / 10}`; b.setAttribute('aria-pressed', String(c.std === b.dataset.std && c.h === mm)); }
+    for (const b of $('ceilStd').children) { const [mm, ko, en] = CEIL_STDS[b.dataset.std]; b.replaceChildren(L(ko, en), document.createElement('br'), `${mm / 10}`); /* the name, then the height under it: every chip on two lines alike */ b.setAttribute('aria-pressed', String(c.std === b.dataset.std && c.h === mm)); }
     for (const [id, k] of [['ceilH', 'h'], ['ceilW', 'w'], ['ceilD', 'd'], ['ceilT', 't'], ['ceilA', 'a']]) for (const e of [$(id), $(id + 'n')]) if (document.activeElement !== e) e.value = k === 'a' ? ceilPitch() : c[k] || 9.5; } $('ceilReset').disabled = c.std === 'ko' && c.h === 2300 && c.w === 4000 && c.d === 4000 && (c.t || 9.5) === 9.5 && !c.a;
   $('laySeg').hidden = !layable(); for (const b of $('laySeg').children) b.setAttribute('aria-pressed', String(b.dataset.v === (laidFlat() ? 'flat' : 'stand')));
   { const hex = '#' + new THREE.Color(prodCol()).getHexString(), c = new THREE.Color(hex), r = Math.round(c.r * 255), g = Math.round(c.g * 255), bl = Math.round(c.b * 255); // the colour in every form, kept in step

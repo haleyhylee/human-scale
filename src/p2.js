@@ -51,7 +51,7 @@ let STD = (() => { try { const v = localStorage.getItem('hs.std'); if (STDS[v]) 
 const applyStd = () => { for (const [k, [h, bmi]] of Object.entries(STDS[STD])) { PERSONAS[k].h = h; PERSONAS[k].bmi = bmi; } };
 applyStd();
 /* ceiling heights by the kind of home (mm): finished floor to finished ceiling */
-const CEIL_STDS = { ko: [2300, '한국 아파트', 'Korean apartment'], koNew: [2400, '한국 신축 아파트', 'Korean new apartment'], us: [2440, '미국 주택 (8ft)', 'US house (8 ft)'], usNew: [2740, '미국 신축 (9ft)', 'US new build (9 ft)'], eu: [2500, '유럽 아파트', 'European apartment'], office: [2700, '사무실', 'Office'], gallery: [3800, '갤러리 (소)', 'Gallery, small'], galleryL: [5300, '갤러리 (대)', 'Gallery, large'] }; // galleries: a small one about 3.8 m, a big one about 5.3 m, as hire specs list them
+const CEIL_STDS = { ko: [2300, '한국 아파트', 'Korean apt'], koNew: [2400, '한국 신축', 'Korean new'], us: [2440, '미국 주택 (8ft)', 'US house 8 ft'], usNew: [2740, '미국 신축 (9ft)', 'US new 9 ft'], eu: [2500, '유럽 아파트', 'European apt'], office: [2700, '사무실', 'Office'], gallery: [3800, '갤러리 (소)', 'Gallery, small'], galleryL: [5300, '갤러리 (대)', 'Gallery, large'] }; // galleries: a small one about 3.8 m, a big one about 5.3 m, as hire specs list them
 const ORDER = ['adultF', 'adultM', 'teen', 'child', 'elderF', 'elderM', 'wheel'];
 const pLabel = (p) => L(p.label, p.en);
 /* furniture: shape 'desk' = anything with a top (H = top height), 'chair' = anything you sit on (H = seat height) */
