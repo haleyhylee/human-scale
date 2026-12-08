@@ -754,10 +754,10 @@ document.addEventListener('keydown', (e) => {
   if (!dir || e.metaKey || e.ctrlKey || e.altKey || (el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable))) return;
   e.preventDefault(); const st = deg(15);
   if (S.view === 'first') { fpLook.yaw -= dir[0] * st; fpLook.pitch = clamp(fpLook.pitch + dir[1] * st, -1.4, 1.4); return; }
-  if (isOrtho()) return;
-  const t = controlsP.target, v = perspCam.position.clone().sub(t), sp = new THREE.Spherical().setFromVector3(v);
-  sp.theta -= dir[0] * st; sp.phi = clamp(sp.phi - dir[1] * st, Math.max(0.05, controlsP.minPolarAngle), Math.min(Math.PI - 0.05, controlsP.maxPolarAngle)); sp.makeSafe();
-  perspCam.position.copy(t).add(new V3().setFromSpherical(sp)); controlsP.update();
+  if (isOrtho() && S.view !== 'bird') return; // the flat views stay square on; the isometric turns as the 3rd-person view does
+  const C = isOrtho() ? controlsO : controlsP, cm = C.object, t = C.target, v = cm.position.clone().sub(t), sp = new THREE.Spherical().setFromVector3(v);
+  sp.theta -= dir[0] * st; sp.phi = clamp(sp.phi - dir[1] * st, Math.max(0.05, C.minPolarAngle), Math.min(Math.PI - 0.05, C.maxPolarAngle)); sp.makeSafe();
+  cm.position.copy(t).add(new V3().setFromSpherical(sp)); C.update();
 });
 document.addEventListener('keydown', (e) => {
   const el = document.activeElement, typing = el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && el.type !== 'range' && el.type !== 'checkbox';
