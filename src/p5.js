@@ -3,6 +3,7 @@
 let builtRow = '';
 function refresh(o = {}) {
   if (typeof PEN !== "undefined") PEN.ver++; // the pen keeps a still drawing until something changes
+  { const k = S.source + '|' + S.pkey, st = $('fileStatus'); if (refresh.pk !== undefined && k !== refresh.pk && S.source !== 'model' && st && st.dataset.dyn) { delete st.dataset.dyn; st.textContent = L('SolidWorks·Rhino 모델은 STL이나 OBJ로 내보내면 들어가요. 단위는 크기를 보고 추정해요.', 'Export SolidWorks or Rhino models as STL or OBJ. The unit is guessed from the size.'); } refresh.pk = k; } // another product chosen: the note about the last file goes back to the standing one
   if (S.source === 'box' && S.look === 'tv') { const t = tvScreen(), h = t.sh + 2 * t.b + t.standH; if (S.h !== h) { S.h = h; o = { ...o, rebuild: true }; } } // a TV's stand comes and goes with the wall
   if (S.source === 'box' && S.look === 'tshirt' && (dv('tsize') || 'auto') === 'auto') { const t = teeLay(), w = Math.round(t.W * 1000), h = Math.round(t.H * 1000), d = Math.round(t.D * 1000); if (S.w !== w || S.h !== h || S.d !== d) { S.w = w; S.h = h; S.d = d; o = { ...o, rebuild: true }; } } // sized to the person: a new person, a new size
   if (S.ceil.on && S.source === 'box' && S.look === 'pendant' && S.h !== S.ceil.h) { S.h = S.ceil.h; o = { ...o, rebuild: true }; } // a pendant hangs from the ceiling that is there
