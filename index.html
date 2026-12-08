@@ -113,8 +113,6 @@ button { cursor: pointer; }
 .wcard .wfoot { display: flex; flex-direction: column; gap: 8px; align-items: center; }
 .wcard .woff { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-2); cursor: pointer; user-select: none; }
 .wcard .woff input { width: 14px; height: 14px; margin: 0; accent-color: var(--accent); cursor: pointer; }
-.wcard .wkick .wme { color: inherit; text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; } /* the maker: a link to their Instagram */
-.wcard .wkick .wme:hover { color: var(--ink); }
 .wcard .wkick { white-space: pre-line; margin: 0; font-size: 11px; line-height: 1.45; color: var(--ink-2); opacity: 0.8; text-align: center; word-break: keep-all; text-wrap: balance; }
 @keyframes wfade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .welcome, .wcard { animation: none; } }
@@ -850,6 +848,8 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 /* the export */
 .exlead { margin: 0 0 4px; font-size: 13px; font-weight: 600; }
 .exlead .muted { font-weight: 400; color: var(--ink-2); margin-left: 4px; }
+.exlead { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; } /* a file icon at the left of each: the 3D files and the drawing told apart */
+.exlead .exico { flex: none; width: 28px; height: 28px; margin: -2px 4px -2px -2px; fill: none; stroke: var(--ink); stroke-width: 1.2; stroke-linejoin: round; stroke-linecap: round; }
 .check.box { padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
 .check.box:hover { border-color: var(--ink); }
 .check.box input { width: 15px; height: 15px; accent-color: var(--accent); margin: 0 4px 0 0; }
@@ -1497,7 +1497,7 @@ html.pv .overlay .guide { display: none !important; }
     <div class="wfoot">
       <label class="woff"><input type="checkbox" id="welcomeOff"><span data-en="Don't show this again">다시 보지 않기</span></label>
       <p class="wkick"><span data-en="Designed &amp; built by a ">일상적인 제품들의 스케일 추측 문제를 해결하기 위해
-</span><a class="wme" href="https://instagram.com/hyeym" target="_blank" rel="noopener" data-en="product designer">제품디자이너</a><span data-en=" as a side project
+</span><span class="wme" data-en="product designer">제품디자이너</span><span data-en=" as a side project
 to solve everyday product scale guesswork.">가 직접 기획·제작한 사이드 프로젝트입니다.</span></p>
     </div>
   </div>
@@ -1750,7 +1750,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
         <div class="pophd"><h3 id="popExportT" data-en="Export 3D files and drawings">3D 파일 · 도면 내보내기</h3><button type="button" class="pclose" aria-label="닫기" data-en-aria="Close">×</button></div>
         <div class="popbd">
           <div class="field" id="expField">
-            <p class="exlead"><span data-en="Model files">모델 파일</span> <span class="muted" data-en="as drawn, at this size, mm">지금 크기 그대로 · mm</span></p>
+            <p class="exlead"><svg class="exico" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 2.75h9l4 4v14.5h-13z"/><path d="M14.5 2.75v4h4"/><path d="M12 9.6l3.4 1.9v3.9L12 17.3l-3.4-1.9v-3.9z"/><path d="M8.6 11.5L12 13.4l3.4-1.9M12 13.4v3.9"/></svg><span data-en="Model files">모델 파일</span> <span class="muted" data-en="as drawn, at this size, mm">지금 크기 그대로 · mm</span></p>
             <label class="check box"><input type="checkbox" id="expPerson"> <span data-en="With the person">사람도 함께</span></label>
             <label class="check box" id="expSurfRow"><input type="checkbox" id="expSurf"> <span id="expSurfT">단상도 함께</span></label>
             <button type="button" class="btn wide accent" id="btnExport" data-en="Download 3DM · OBJ · STL (zip)">3DM · OBJ · STL 받기 (zip)</button>
@@ -1764,7 +1764,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
               <li><b data-en="Surfaces">면으로</b><span data-en="All meshes: MeshToNURB or QuadRemesh in Rhino">모두 메시예요. 라이노에서 MeshToNURB·QuadRemesh</span></li>
             </ul>
             <div class="vecsec">
-              <p class="exlead"><span data-en="Line drawing">벡터 도면</span> <span class="muted" data-en="SVG (Illustrator) · DXF (CAD)">SVG(일러스트) · DXF(캐드)</span></p>
+              <p class="exlead"><svg class="exico" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 2.75h9l4 4v14.5h-13z"/><path d="M14.5 2.75v4h4"/><path d="M8.6 16.6c0-3.3 1.5-5 3.4-5s3.4 1.7 3.4 5"/><path d="M8.4 11.6h7.2"/><rect x="11" y="10.6" width="2" height="2" fill="#fff"/><circle cx="8" cy="11.6" r="0.9" fill="#fff"/><circle cx="16" cy="11.6" r="0.9" fill="#fff"/><rect x="7.6" y="16.4" width="2" height="2" fill="#fff"/><rect x="14.4" y="16.4" width="2" height="2" fill="#fff"/></svg><span data-en="Line drawing">벡터 도면</span> <span class="muted" data-en="SVG (Illustrator) · DXF (CAD)">SVG(일러스트) · DXF(캐드)</span></p>
               <p class="hint vechint" id="vecHint"></p>
               <button type="button" class="btn wide accent" id="btnVector" data-en="Download SVG · DXF (zip)">SVG · DXF 받기 (zip)</button>
               <p class="hint" id="vecMsg" aria-live="polite" hidden></p>
