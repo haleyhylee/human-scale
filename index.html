@@ -1188,8 +1188,10 @@ svg.ic.xmark { width: 18px; height: 18px; }
 .colwheel:hover i { transform: scale(1.08); }
 /* the detailed picker: a title and a close mark on top; the rainbow bar to turn the hue */
 @media (max-width: 860px) { /* a phone: the picker as a sheet over the foot of the screen, whole, not hanging off the panel below the fold */
-  #app .colpop:not(.bgpop) { position: fixed; z-index: 80; left: 0; right: 0; top: auto; bottom: 0; width: auto; max-width: none; max-height: 54vh; max-height: 54dvh; overflow-y: auto; overscroll-behavior: contain; padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); border: 0; border-top: 1px solid var(--ink); }
-  #app .colpop:not(.bgpop) .sv { height: 120px; }
+  #app .colpop:not(.bgpop) { position: fixed; z-index: 80; left: 0; right: 0; top: auto; bottom: 0; width: auto; max-width: none; max-height: 72vh; max-height: 72dvh; overflow-y: auto; overscroll-behavior: contain; gap: 8px; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); border: 0; border-top: 1px solid var(--ink); }
+  #app .colpop:not(.bgpop) .sv { height: clamp(64px, 14dvh, 110px); } /* the square shrinks first, so every field fits without scrolling */
+  #app .colpop:not(.bgpop) input[type="text"], #app .colpop:not(.bgpop) input[type="number"] { height: 28px; }
+  #app .colpop:not(.bgpop) label { gap: 2px; }
   body:has(#colPop:not([hidden])) .coach { display: none; } /* a tip pointing at what the sheet now covers */
 }
 .colpop .cphead { display: flex; align-items: center; justify-content: space-between; margin: -4px -6px -2px 0; }
