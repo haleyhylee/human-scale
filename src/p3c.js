@@ -299,7 +299,7 @@ const DETAIL = {
     { k: 'ml', ko: '용량', en: 'Volume', opts: [[250, '250ml', '250 ml'], [500, '500ml', '500 ml'], [1000, '1000ml', '1000 ml']], def: 500, apply: true }],
   kiosk: [{ k: 'kstand', ko: '받침', en: 'Stand', opts: [['on', '받침 있음', 'Floor stand'], ['off', '받침 없음 (조리대 위)', 'Countertop']], def: 'on', apply: true },
     { k: 'kscr', ko: '화면', en: 'Screen', opts: [['21', '21.5인치', '21.5"'], ['24', '24인치', '24"'], ['27', '27인치', '27"'], ['32', '32인치', '32"']], def: '24', apply: true },
-    { ...DR('ktilt', '화면 기울기(수직 기준)', 'Screen tilt (from upright)', 0, 45, 15, 1, '°'), apply: true }],
+    { ...DR('ktilt', '화면 기울기(수직 기준)', 'Screen tilt (from upright)', 0, 45, 15, 1, '°'), apply: true }, DR('krad', '모서리 R', 'Corner radius', 0, 40, 5)],
   washer: [{ k: 'dryer', ko: '건조기', en: 'Dryer on top', opts: [['off', '없음', 'No'], ['on', '위에 올리기', 'Stacked']], def: 'off', apply: true }],
   humidifier: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cyl', '원통', 'Round'], ['cube', '큐브', 'Square']], def: 'cyl' }],
   carseat: [{ k: 'wheels', ko: '바퀴', en: 'Wheels', opts: [['off', '차 좌석', 'In a car'], ['on', '전동카트', 'On a scooter']], def: 'off', apply: true },
@@ -3005,28 +3005,28 @@ function kioskLay() {
   return { on, dw, dh, sw, hs, st, pmH, yP, zf, zp, t, W, D, H, up, touch };
 }
 function kioskGeo(group, W, D, H) {
-  const own = meshIn(group), k = kioskLay(), M = mats.foam, rb = (w, h, d, x, y, z, m, r = 0.01) => own(new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2, h / 2, d / 2) * 0.98).translate(x, y, z), m);
+  const own = meshIn(group), k = kioskLay(), M = mats.foam, R = Math.max(0.0005, clamp(+dv('krad') || 0, 0, 40) / 1000), rb = (w, h, d, x, y, z, m, r = 0.01) => own(new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2, h / 2, d / 2) * 0.98).translate(x, y, z), m);
   const pmD = 0.2, y0 = k.yP - k.pmH;
   // the payment unit
-  rb(W, k.pmH, pmD, 0, y0 + k.pmH / 2, -k.zf - pmD / 2, M, 0.03); // the unit: as wide as the screen, its corners well rounded
+  rb(W, k.pmH, pmD, 0, y0 + k.pmH / 2, -k.zf - pmD / 2, M, R); // the unit: as wide as the screen, its corners at the chosen radius
   const fz = -k.zf + 0.001, lx = -W * 0.24, rx = W / 2 - 0.022 - 0.055;
   const qy = y0 + k.pmH * 0.62; rb(0.07, 0.085, 0.006, lx, qy, fz, mats.trim, 0.008); rb(0.044, 0.044, 0.004, lx, qy + 0.006, fz + 0.002, darkGloss, 0.003); // the QR / barcode scanner: a dark window in a grey surround
   rb(0.12, 0.006, 0.004, lx, y0 + k.pmH * 0.2, fz, darkGloss, 0.002); rb(0.13, 0.012, 0.01, lx, y0 + k.pmH * 0.2 - 0.009, fz + 0.004, M, 0.004); // the receipt slot over its lip
-  const tw = 0.11, th = k.pmH - 0.03, ty = y0 + k.pmH / 2; rb(tw, th, k.zf + 0.01, rx, ty, -k.zf / 2 - 0.005, M, 0.018); // the card terminal, standing out of the front, inside the unit's outline
+  const tw = 0.11, th = k.pmH - 0.03, ty = y0 + k.pmH / 2; rb(tw, th, k.zf + 0.01, rx, ty, -k.zf / 2 - 0.005, M, R); // the card terminal, standing out of the front, inside the unit's outline
   rb(0.08, 0.012, 0.004, rx, ty + th / 2 - 0.002, -k.zf / 2, darkGloss, 0.002); // the card slot along its top
   rb(0.07, 0.05, 0.003, rx, ty + th * 0.18, 0.0005, darkGloss, 0.004); // its small landscape screen
   rb(0.06, 0.045, 0.003, rx, ty - th * 0.24, 0.0005, mats.trim, 0.012); // the tap-to-pay pad
   // the screen, hinged along its bottom edge and tilted back
   const g = new THREE.Group(); g.position.set(0, k.yP, k.zp); g.rotation.x = -k.t; group.add(g); const so = meshIn(g);
-  so(new RoundedBoxGeometry(k.sw, k.hs, k.st, 3, 0.012).translate(0, k.hs / 2, -k.st / 2), darkGloss); // the black bezel
-  so(new RoundedBoxGeometry(k.sw - 0.004, k.hs - 0.004, k.st * 0.7, 3, 0.012).translate(0, k.hs / 2, -k.st * 0.65), M); // the shell behind it, in the body's colour
+  so(new RoundedBoxGeometry(k.sw, k.hs, k.st, 3, Math.min(R, k.st / 2 - 0.001)).translate(0, k.hs / 2, -k.st / 2), darkGloss); // the black bezel
+  so(new RoundedBoxGeometry(k.sw - 0.004, k.hs - 0.004, k.st * 0.7, 3, Math.min(R, k.st * 0.35 - 0.001)).translate(0, k.hs / 2, -k.st * 0.65), M); // the shell behind it, in the body's colour
   so(new THREE.PlaneGeometry(k.dw, k.dh).translate(0, 0.05 + k.dh / 2, 0.0006), userImgMat('screen', k.dw, k.dh) || screenLit()); // the display: your image, or lit
-  so(new RoundedBoxGeometry(k.sw * 0.7, Math.min(0.3, k.hs * 0.45), 0.08, 3, 0.02).translate(0, Math.min(0.3, k.hs * 0.45) / 2, -k.st - 0.03), M); // the hinge housing behind its lower half
+  so(new RoundedBoxGeometry(k.sw * 0.7, Math.min(0.3, k.hs * 0.45), 0.08, 3, Math.min(R, 0.039)).translate(0, Math.min(0.3, k.hs * 0.45) / 2, -k.st - 0.03), M); // the hinge housing behind its lower half
   group.userData.ctrlZ = k.touch.z; // you touch the display, set back by the tilt
-  if (!k.on) { rb(W, 0.012, Math.max(pmD, D - 0.02), 0, 0.006, -Math.max(pmD, D - 0.02) / 2, M, 0.005); return; } // a foot under it on the counter
+  if (!k.on) { rb(W, 0.012, Math.max(pmD, D - 0.02), 0, 0.006, -Math.max(pmD, D - 0.02) / 2, M, Math.min(R, 0.005)); return; } // a foot under it on the counter
   // the column and the base plate
-  const cw = Math.min(W * 0.7, 0.3), cd = 0.16; rb(cw, y0 - 0.012, cd, 0, 0.012 + (y0 - 0.012) / 2, -k.zf - 0.03 - cd / 2, M, 0.008);
-  const bw = Math.max(W + 0.06, 0.4), base = new THREE.Shape(); { const hw = bw / 2, fw = hw * 0.82, r = 0.03; base.moveTo(-fw + r, 0); base.lineTo(fw - r, 0); base.quadraticCurveTo(fw, 0, fw + 0.004, -r); base.lineTo(hw, -D + r); base.quadraticCurveTo(hw, -D, hw - r, -D); base.lineTo(-hw + r, -D); base.quadraticCurveTo(-hw, -D, -hw, -D + r); base.lineTo(-fw - 0.004, -r); base.quadraticCurveTo(-fw, 0, -fw + r, 0); } // a plate wider at the back
+  const cw = Math.min(W * 0.7, 0.3), cd = 0.16; rb(cw, y0 - 0.012, cd, 0, 0.012 + (y0 - 0.012) / 2, -k.zf - 0.03 - cd / 2, M, R);
+  const bw = Math.max(W + 0.06, 0.4), base = new THREE.Shape(); { const hw = bw / 2, fw = hw * 0.82, r = Math.max(0.002, Math.min(R, 0.06)); base.moveTo(-fw + r, 0); base.lineTo(fw - r, 0); base.quadraticCurveTo(fw, 0, fw + 0.004, -r); base.lineTo(hw, -D + r); base.quadraticCurveTo(hw, -D, hw - r, -D); base.lineTo(-hw + r, -D); base.quadraticCurveTo(-hw, -D, -hw, -D + r); base.lineTo(-fw - 0.004, -r); base.quadraticCurveTo(-fw, 0, -fw + r, 0); } // a plate wider at the back
   own(new THREE.ExtrudeGeometry(base, { depth: 0.012, bevelEnabled: false }).rotateX(Math.PI / 2).translate(0, 0.012, 0), M);
 }
 /* a park bench (seat frame: its front at z 0, H the seat's top): wooden slats across two cast-metal side frames (a third under a long one),
