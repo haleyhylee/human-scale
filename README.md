@@ -4,7 +4,7 @@
 
 사람을 기준으로 제품의 크기를 확인하는 3D 온라인 목업
 
-Site: https://humanscale.vercel.app/
+Site: https://human-scale.vercel.app/
 
 ## About
 
