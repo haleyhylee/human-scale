@@ -246,7 +246,7 @@ const FURN_H = { desk: [400, 2000], standing: [400, 2000], dining: [650, 800], b
 const roundBase = (sh = S.shape) => sh === 'cup' || sh === 'cone' || (sh === S.shape && (S.look === 'tumbler' || S.look === 'pot' || roundSeat())); // W = D (a cylinder can be deeper: its middle stretches)
 /* other words people type for a product, searched like its name */
 /* a rule inside a category after this item: electronics with a screen (a picture can go on it) above, the rest below */
-const GROUP_BREAK = new Set(['kiosk', 'cushion']); // within a category: the ones that take an image above the line, the rest below
+const GROUP_BREAK = new Set(['kiosk', 'banner']); // within a category: the ones that take an image above the line, the rest below
 const ALIAS = { bench: ['의자', '공원', '공원 의자', '야외', 'park'], kiosk: ['무인주문기', '무인 주문기', '셀프 주문', '주문기', '계산대', 'self order', 'pos'], cube: ['네모', '사각', '박스', 'box', 'square'], cyl: ['실린더', '원기둥', 'cylinder'], cone: ['콘'], disc: ['디스크', 'disk'], sphere: ['원', '공', 'ball'], airbuds: ['버드', '버즈', 'buds', '이어폰'], airmax: ['헤드셋'], trap: ['트라페조이드'], plinthp: ['좌대', '받침대'] };
 const PRESET_GROUPS = [
   [['오브젝트', 'Objects'], ['cube', 'cyl', 'sphere', 'snowman', 'cone', 'trap', 'plate', 'disc', 'plinthp']], // the plain forms
