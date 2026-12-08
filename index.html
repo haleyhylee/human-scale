@@ -1100,6 +1100,16 @@ svg.ic.xmark { width: 18px; height: 18px; }
 .board .bdel .bdelgo { background: var(--ink); color: #fff; }
 .board .bdelm { flex-basis: 100%; font-size: 11.5px; color: var(--accent-ink, var(--accent)); }
 .board .bdelm:empty { display: none; }
+/* after a download: a small thank-you at the foot of the page, asking for a coffee */
+.coffee { position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 110; display: flex; align-items: center; gap: 10px; width: max-content; max-width: calc(100vw - 24px); padding: 8px 8px 8px 16px; background: #fff; border: 1px solid var(--ink); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14); animation: rise 0.22s ease-out; }
+.coffee[hidden] { display: none; }
+.coffee .cfmsg { font-size: 13px; line-height: 1.4; color: var(--ink); word-break: keep-all; text-wrap: balance; }
+.coffee .cfgo { flex: none; background: var(--ink); color: #fff; border-color: var(--ink); }
+.coffee .cfgo:hover { background: #000; }
+.coffee .cfx { flex: none; width: 28px; height: 28px; font-size: 18px; }
+@media (min-width: 861px) { .coffee { bottom: 92px; } } /* above the bottom bar */
+@media (max-width: 560px) { .coffee { gap: 8px; padding: 6px 6px 6px 12px; } .coffee .cfmsg { font-size: 12px; } }
+@media (prefers-reduced-motion: reduce) { .coffee { animation: none; } }
 /* support: a coffee via KakaoPay — on phones the link itself, elsewhere a QR to scan */
 .popft:has(.tipbtn) { justify-content: space-between; align-items: center; gap: 12px; padding: 10px 16px; }
 .popft:has(.tipbtn):not(:has(.credit)) { justify-content: center; }
@@ -1422,6 +1432,11 @@ html.pv .overlay .guide { display: none !important; }
   .hs2 > .bl { border-top: 0; } /* the scene buttons above already rule it off: one line, not two stacked */}
 </style>
 
+<div class="coffee" id="coffee" role="status" hidden>
+  <span class="cfmsg" data-en="Did it help? A coffee would be lovely :)">도움이 되었다면 커피 한 잔 부탁드려요!&nbsp;ㅎㅎ</span>
+  <button type="button" class="tipbtn cfgo" data-tip data-en="Buy a coffee">커피 사주기</button>
+  <button type="button" class="pclose cfx" aria-label="닫기" data-en-aria="Close">×</button>
+</div>
 <div class="tippop" id="tipPop" role="dialog" aria-modal="true" aria-labelledby="tipT" hidden>
   <div class="tipcard">
     <button type="button" class="pclose tipx" aria-label="닫기" data-en-aria="Close">×</button>
@@ -11754,6 +11769,14 @@ if (PV) {
 applyLang(); updateToast(); refresh({ refit: true });
 syncChipView(); // the example pictures are defined by now
 
+{ // after a download: once per visit, a small ask for a coffee; it goes by itself after a while
+  const bar = $('coffee'); let asked = false, timer = 0;
+  const hide = () => { bar.hidden = true; clearTimeout(timer); };
+  bar.querySelector('.cfx').addEventListener('click', hide);
+  bar.querySelector('.cfgo').addEventListener('click', hide);
+  const f = saveBytes;
+  saveBytes = async function (...a) { const r = await f(...a); if (r === 'saved' && !asked) { asked = true; setTimeout(() => { bar.hidden = false; timer = setTimeout(hide, 12000); }, 700); } return r; };
+}
 { // support: phones go straight to KakaoPay; elsewhere a QR to scan with the phone
   const URL_TIP = 'https://qr.kakaopay.com/Ej8AGdTET', pop = $('tipPop');
   let back = null;

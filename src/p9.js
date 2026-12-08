@@ -713,6 +713,14 @@ if (PV) {
 applyLang(); updateToast(); refresh({ refit: true });
 syncChipView(); // the example pictures are defined by now
 
+{ // after a download: once per visit, a small ask for a coffee; it goes by itself after a while
+  const bar = $('coffee'); let asked = false, timer = 0;
+  const hide = () => { bar.hidden = true; clearTimeout(timer); };
+  bar.querySelector('.cfx').addEventListener('click', hide);
+  bar.querySelector('.cfgo').addEventListener('click', hide);
+  const f = saveBytes;
+  saveBytes = async function (...a) { const r = await f(...a); if (r === 'saved' && !asked) { asked = true; setTimeout(() => { bar.hidden = false; timer = setTimeout(hide, 12000); }, 700); } return r; };
+}
 { // support: phones go straight to KakaoPay; elsewhere a QR to scan with the phone
   const URL_TIP = 'https://qr.kakaopay.com/Ej8AGdTET', pop = $('tipPop');
   let back = null;
