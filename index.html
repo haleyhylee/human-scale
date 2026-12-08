@@ -6183,7 +6183,7 @@ function potGeo(group, W, D, H) {
     const a = Math.atan2(R, (R * R - dome * dome) / (2 * dome)), rs = R / Math.sin(a); // a spherical cap R wide and dome high
     own(new THREE.SphereGeometry(rs, 64, 12, 0, Math.PI * 2, 0, a).translate(0, H + 0.004 + dome - rs, cz), gl);
     own(new THREE.TorusGeometry(R + 0.001, 0.004, 10, 72).rotateX(Math.PI / 2).translate(0, H + 0.004, cz), steel);
-    own(new THREE.CylinderGeometry(0.012, 0.016, 0.022, 24).translate(0, H + 0.004 + dome + 0.011, cz), new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.5 }));
+    own(new THREE.CylinderGeometry(0.017, 0.011, 0.022, 24).translate(0, H + 0.004 + dome + 0.011, cz), new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.5 }));
   }
 }
 /* a kettle: a tapered body (narrower at the top) on a power base, a flat lid with a knob, a squared loop handle on the right; on the left a
