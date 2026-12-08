@@ -3227,11 +3227,14 @@ function carseatGeo(group, W, D, H, M) {
     for (const s of [-1, 1]) { rb(0.035, 0.03, D + 0.1, s * W * 0.3, 0.015, -D / 2, fm, 0.005); for (const z of [-0.08, -D + 0.12]) { const h = Math.max(0.01, H - 0.15 - 0.03); rb(0.04, h, 0.05, s * W * 0.3, 0.03 + h / 2, z, fm, 0.005); } }
     return;
   }
-  const dy = 0.2, dz0 = -D - 0.08, dz1 = 0.62; rb(W + 0.14, 0.05, dz1 - dz0, 0, dy - 0.025, (dz0 + dz1) / 2, fm, 0.02); // the deck the feet rest on
+  const dy = 0.2, dz0 = -D - 0.08, dz1 = 0.54; rb(W + 0.14, 0.05, dz1 - dz0, 0, dy - 0.025, (dz0 + dz1) / 2, fm, 0.02); // the deck the feet rest on
   for (const sx of [-1, 1]) for (const z of [dz0 + 0.13, dz1 - 0.1]) { own(new THREE.CylinderGeometry(0.11, 0.11, 0.07, 32).rotateZ(Math.PI / 2).translate(sx * (W / 2 + 0.11), 0.11, z), mats.tire || dark); own(new THREE.CylinderGeometry(0.05, 0.05, 0.072, 20).rotateZ(Math.PI / 2).translate(sx * (W / 2 + 0.11), 0.11, z), steel); }
   own(new THREE.CylinderGeometry(0.03, 0.03, Math.max(0.01, H - 0.15 - dy), 20).translate(0, (dy + H - 0.15) / 2, sz), fm); // the seat post
-  const t0 = new V3(0, dy, dz1 - 0.1), t1 = new V3(0, H + 0.3, f.piv.z + 0.14 + 0.32), tl = t0.distanceTo(t1); // the tiller, from the deck's nose back up to a bar over the lap, where the seated hands rest on it
-  own(new THREE.CylinderGeometry(0.025, 0.03, tl, 16).rotateX(Math.atan2(t1.z - t0.z, t1.y - t0.y)).translate(0, (t0.y + t1.y) / 2, (t0.z + t1.z) / 2), fm);
+  const t1 = new V3(0, H + 0.3, f.piv.z + 0.14 + 0.32), t0 = new V3(0, dy, dz1 - 0.14), kn = new V3(0, t1.y - 0.07, 0); // the tiller: a nearly upright column from just behind the front wheels, then a short stem leaning back to a bar over the lap, where the seated hands rest on it
+  kn.z = Math.max(t1.z + 0.02, Math.min(t0.z, t0.z - Math.tan(deg(20)) * (kn.y - t0.y)));
+  const rod = (a, b, r0, r1, m) => { const l = a.distanceTo(b); own(new THREE.CylinderGeometry(r0, r1, l, 16).rotateX(Math.atan2(b.z - a.z, b.y - a.y)).translate(0, (a.y + b.y) / 2, (a.z + b.z) / 2), m); };
+  rod(t0, kn, 0.03, 0.036, fm); rod(kn, t1, 0.024, 0.03, fm); own(new THREE.SphereGeometry(0.03, 16, 12).translate(0, kn.y, kn.z), fm); // the column, the bend, the stem
+  rb(W * 0.5 + 0.1, 0.16, 0.05, 0, dy + 0.11, t0.z + 0.03, fm, 0.02); // the front shield over the column's foot
   own(new THREE.CylinderGeometry(0.014, 0.014, 0.5, 16).rotateZ(Math.PI / 2).translate(0, t1.y, t1.z), dark);
   rb(0.16, 0.06, 0.1, 0, t1.y + 0.02, t1.z + 0.02, dark, 0.02);
   for (const sx of [-1, 1]) own(new THREE.CylinderGeometry(0.018, 0.018, 0.1, 16).rotateZ(Math.PI / 2).translate(sx * 0.2, t1.y, t1.z), mats.tire || dark); // the grips
