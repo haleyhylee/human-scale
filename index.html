@@ -7381,20 +7381,20 @@ function twoHandHold(P) { // a box too big for one hand: upright in front of the
   };
   return { origin: new V3(0, yh - Math.min(0.4 * D3.H, 0.1), zc + D3.D / 2), basis: [new V3(1, 0, 0), UP.clone(), new V3(0, 0, 1)], hand };
 }
-/* a cushion hugged: its back against the chest (and belly), the arms round its sides, both palms flat on its front (body frame) */
+/* a cushion hugged: its back against the chest (and belly), the arms round its sides, both palms flat on its front (body frame).
+   A long one (a body pillow) stands upright in the arms, its length up and down, its top under the chin */
 function hugHold(P) {
-  const A = S.A, D3 = dims(), HD = A.hd, elY = P.shR.y - A.upperArm, chin = P.headCenter.y - 0.45 * A.headH, long = D3.W > 1.5 * D3.H;
-  let yc = Math.min(elY + (long ? 0.02 : 0.03), chin - 0.03 - D3.H / 2); // its middle about at the elbows, its top under the chin
+  const A = S.A, D0 = dims(), HD = A.hd, elY = P.shR.y - A.upperArm, chin = P.headCenter.y - 0.45 * A.headH, long = D0.W > 1.5 * D0.H;
+  const D3 = long ? { W: D0.H, H: D0.W, D: D0.D } : D0; // upright: its height across, its length up
+  let yc = long ? chin - 0.02 - D3.H / 2 : Math.min(elY + 0.03, chin - 0.03 - D3.H / 2); // its middle about at the elbows, its top under the chin
   if (A.seated) yc = Math.max(yc, (A.seatTop || 0) + 2.3 * A.thighR + 0.012 + D3.H / 2); // sitting: its bottom clear of the thighs
-  const back = () => { let f = 0; for (let i = 0; i <= 10; i++) for (const u of [-0.45, -0.25, 0, 0.25, 0.45]) f = Math.max(f, torsoFrontAt(A, P, yc - D3.H / 2 + (D3.H * i) / 10, u * Math.min(D3.W, 0.36))); return Math.max(A.chestD / 2, f) + 0.006; }; // its back against the chest and belly, not into them
-  const zc = Math.max(back(), yc + D3.H / 2 > chin ? P.headCenter.z + 0.5 * A.headD + 0.012 : 0) + D3.D / 2, thick = (x, y) => (D3.D / 2) * Math.pow(Math.max(0, 1 - (2 * x / D3.W) ** 2) * Math.max(0, 1 - (2 * y / D3.H) ** 2), 0.42);
-  if (long) { // a long one lies across the lap, its top edge against the belly, the hands resting on it
-    const oy = A.seated ? (A.seatTop || 0) + 2.3 * A.thighR + 0.008 + D3.D : elY - 0.03, belly = (() => { let f = 0; for (const u of [-0.4, 0, 0.4]) for (let i = 0; i <= 4; i++) f = Math.max(f, torsoFrontAt(A, P, oy - D3.D + (D3.D * i) / 4, u * 0.3)); return Math.max(A.chestD / 2, f) + 0.006; })();
-    const hx = 0.12, hand = (s) => { const F = handFrame(new V3(0, -1, 0), new V3(-s * 0.3, 0, 1).normalize()); return { F, W: new V3(s * hx, oy - D3.D / 2 + thick(Math.max(0, hx - 0.1), D3.H * 0.1) + HD.palmT / 2 + 0.02, belly + D3.H * 0.5).addScaledVector(F.y, -0.5 * HD.palmLen) }; };
-    return { origin: new V3(0, oy, belly + D3.H), basis: [new V3(1, 0, 0), new V3(0, 0, -1), UP.clone()], hand, long };
-  }
+  const ox = long && yc + D3.H / 2 > chin + 0.02 ? -(D3.W / 2 + 0.03) : 0; // upright and taller than the chin (sitting): to one side, the face resting against its edge
+  const back = () => { let f = 0; for (let i = 0; i <= 10; i++) for (const u of [-0.45, -0.25, 0, 0.25, 0.45]) f = Math.max(f, torsoFrontAt(A, P, yc - D3.H / 2 + (D3.H * i) / 10, ox + u * Math.min(D3.W, 0.36))); return Math.max(A.chestD / 2, f) + 0.006; }; // its back against the chest and belly, not int
+  const zc = Math.max(back(), yc + D3.H / 2 > chin ? P.headCenter.z + (ox ? 0.3 : 0.5) * A.headD + 0.012 : 0) + D3.D / 2, thick = (x, y) => (D3.D / 2) * Math.pow(Math.max(0, 1 - (2 * x / D3.W) ** 2) * Math.max(0, 1 - (2 * y / D3.H) ** 2), 0.42);
   const hx = Math.max(0.06, D3.W / 2 - 0.09), fz = (x) => zc + thick(Math.max(0, x - 0.12), 0.04) + HD.palmT / 2 + 0.014; // clear of its fullest part under the fingers // the arms round its sides, the palms on its front near the edges
-  const hand = (s) => { const F = handFrame(new V3(0, 0, -1), new V3(-s, 0.15, 0).normalize()); return { F, W: new V3(s * hx, yc - 0.02, fz(hx)).addScaledVector(F.y, -0.5 * HD.palmLen) }; };
+  const hy = long ? Math.min(yc, elY + 0.08) : yc - 0.02; // upright: the arms round it at the chest, below its middle if it is tall
+  const hand = (s) => { const F = handFrame(new V3(0, 0, -1), new V3(-s, 0.15, 0).normalize()); return { F, W: new V3(ox + s * hx, hy, fz(hx)).addScaledVector(F.y, -0.5 * HD.palmLen) }; };
+  if (long) return { origin: new V3(ox + D3.W / 2, yc, zc + D3.D / 2), basis: [UP.clone(), new V3(-1, 0, 0), new V3(0, 0, 1)], hand }; // its length (W) up, its height (H) across
   return { origin: new V3(0, yc - D3.H / 2, zc + D3.D / 2), basis: [new V3(1, 0, 0), UP.clone(), new V3(0, 0, 1)], hand };
 }
 /* the home row of the keyboard in use (a laptop's own, or the desk keyboard in front of the monitor), world space */
