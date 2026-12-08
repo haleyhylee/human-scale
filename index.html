@@ -9671,7 +9671,7 @@ function updateOverlay(pose) {
     for (const [px, py] of [[cx, cy], [(r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2], [r.x0, r.y0], [r.x1, r.y0], [r.x0, r.y1], [r.x1, r.y1]]) { const t = clamp(((px - s.ax) * dx + (py - s.ay) * dy) / L2, 0, 1); if (Math.hypot(s.ax + t * dx - px, s.ay + t * dy - py) < s.r) return true; }
     return false;
   };
-  const blocks = [scrBox(visBox(human)), prodR, S.place !== 'wall' && surface.children.length && !S.supOff ? scrBox(new THREE.Box3().setFromObject(surface)) : null].filter(Boolean); // the person, the product and what it stands on: tags kept off all of them
+  const blocks = [scrBox(visBox(human)), prodR, S.place !== 'wall' && S.place !== 'vanity' && surface.children.length && !S.supOff ? scrBox(new THREE.Box3().setFromObject(surface)) : null].filter(Boolean); // the person, the product and what it stands on: tags kept off all of them (not a wall, nor the bathroom's wall of ledge and cabinet: it fills the view, so a tag beside it would go round to the top)
   const allB = blocks.reduce((a, b) => uni(a, b), null);
   const lines = S.guides && (S.view === 'front' || S.view === 'side');
   const Lm = S.E.land, base = human.position, pre = S.A.seated ? L('앉은 ', 'seated ') : '';
@@ -9735,7 +9735,8 @@ function updateOverlay(pose) {
       if (pl === 'plinth') { const ps = plinthSize(), cz = product.position.z + fz - ps.d / 2, cp = cam.position, cands = [[0, fz, 0, 1], [ps.w / 2, cz - product.position.z, 1, 0], [-ps.w / 2, cz - product.position.z, -1, 0]].map(([dx, dz, nx, nz]) => { const p = product.parent.localToWorld(new V3(product.position.x + dx, ay, product.position.z + dz)), n = product.parent.localToWorld(new V3(product.position.x + dx + nx, ay, product.position.z + dz + nz)).sub(p); return [p, n.dot(cp.clone().sub(p).normalize())]; }); at = cands.sort((a, b) => b[1] - a[1])[0][0]; } // on whichever of its faces looks most toward the camera, so the leader stays short and crosses nothing
       $('t-sup').textContent = L(`${SURF_NAME[pl] ? SURF_NAME[pl][0] : pl === 'vanity' ? '젠다이' : ''} 높이 ${mmi(h)}`, `${SURF_NAME[pl] ? SURF_NAME[pl][1][0].toUpperCase() + SURF_NAME[pl][1].slice(1) : 'Ledge'} ${mmi(h)} mm high`); }
     const hb = scrBox(visBox(human)), sx = on ? proj(at).x : 0, away = hb && on && sx > (hb.x0 + hb.x1) / 2; // off to the side away from the person, so the leader never crosses the body
-    callout($('t-sup'), at, on, away ? ['right', 'left', 'down', 'up'] : ['left', 'right', 'down', 'up'], prodR); } // off to the side with a leader, like the other tags
+    { const el = $('t-sup'); if (el._pl !== pl) { el._pl = pl; el._spot = null; } } // a new support: its tag looks for its place afresh, not where the last one's sat
+    callout($('t-sup'), at, on, pl === 'vanity' ? (away ? ['right', 'down', 'left', 'up'] : ['left', 'down', 'right', 'up']) : away ? ['right', 'left', 'down', 'up'] : ['left', 'right', 'down', 'up'], pl === 'vanity' ? null : prodR); } // the ledge's point is beside the product, not under it: nothing to keep clear of there // off to the side with a leader, like the other tags
   void headTop; // the person's tag points at the top of a shoulder, not the air over the head: the shoulder on screen away from the product, the tag off to that side, so its leader never crosses the body
   const shs = [0, 1].map((i) => R.arms[i].sh.getWorldPosition(new V3()).add(new V3(0, R.arms[i].sh.scale.y * 0.8, 0))), shx = shs.map((v) => proj(v).x), px = prodR ? (prodR.x0 + prodR.x1) / 2 : w / 2;
   const dfar = Math.abs(shx[0] - px) - Math.abs(shx[1] - px), far = Math.abs(dfar) < 24 && updateOverlay._far != null ? updateOverlay._far : dfar > 0 ? 0 : 1, side = shx[far] < shx[1 - far] ? 'left' : 'right';
