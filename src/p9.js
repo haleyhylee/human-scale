@@ -695,10 +695,16 @@ if (PV) {
   const set = (on) => { controlsP.autoRotate = on; controlsP.autoRotateSpeed = 2.4; b.setAttribute('aria-pressed', String(on)); }; // about 25 s a turn
   b.addEventListener('click', () => { const on = !controlsP.autoRotate; if (on && S.view !== 'third') setView('third'); set(on); });
   const sv = setView; setView = function (...a) { const r = sv.apply(this, a); if (S.view !== 'third' && controlsP.autoRotate) set(false); return r; };
+  // on opening the site: a turn of about five seconds round the person and the product, then still; a touch or drag in the view stops it at once
+  let intro = 0; const stop = () => { if (intro) { clearTimeout(intro); intro = 0; set(false); } };
+  const start = () => { if (intro || PV || controlsP.autoRotate || S.view !== 'third' || matchMedia('(prefers-reduced-motion: reduce)').matches) return; set(true); intro = setTimeout(() => { intro = 0; set(false); }, 5000); };
+  canvas.addEventListener('pointerdown', stop); canvas.addEventListener('wheel', stop, { passive: true }); b.addEventListener('click', () => { clearTimeout(intro); intro = 0; }, true);
+  const w = $('welcome'); if (w.hidden) setTimeout(start, 900); else new MutationObserver((_, mo) => { if (w.hidden) { mo.disconnect(); setTimeout(start, 400); } }).observe(w, { attributes: true, attributeFilter: ['hidden'] }); // after the welcome is closed
 }
 { // a first visit: once the welcome is closed, short pointers shown once each, one after the other: where the products are, then that Play shows it in use
   const app = document.querySelector('.app');
   const TIPS = [
+    { key: 'hs-hint-turn', mid: true, el: () => canvas, text: () => L('드래그해서 돌려볼 수 있어요', 'Drag to turn it round') },
     { key: 'hs-hint-list', el: () => $('toProducts'), text: () => L('제품 목록에서 골라 보세요', 'Pick a product from the list') },
     { key: 'hs-hint-play', up: true, el: () => $('btnPlay').closest('.act') || $('btnPlay'), text: () => L('눌러서 사용하는 모습을 재생해 보세요', 'Press to watch it in use') },
   ];
@@ -719,9 +725,9 @@ if (PV) {
     cur = t; tip = document.createElement('div'); tip.className = 'coach'; tip.setAttribute('role', 'status');
     tip.innerHTML = `<span>${t.text()}</span><button type="button" aria-label="${L('닫기', 'Close')}">×</button>`;
     document.body.append(tip);
-    const w = tip.offsetWidth; tip.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2))}px`; tip.style.top = `${t.up ? r.top - tip.offsetHeight - 10 : r.bottom + 10}px`; tip.classList.toggle('up', !!t.up); // Play sits low in the view: the pointer above it
+    const w = tip.offsetWidth; tip.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2))}px`; tip.style.top = `${t.mid ? r.top + r.height * 0.7 : t.up ? r.top - tip.offsetHeight - 10 : r.bottom + 10}px`; tip.classList.toggle('mid', !!t.mid); // the view itself: in it, low down, no pointer tip.classList.toggle('up', !!t.up); // Play sits low in the view: the pointer above it
     tip.style.setProperty('--ax', `${r.left + r.width / 2 - parseFloat(tip.style.left)}px`);
-    tip.addEventListener('click', done); btn.addEventListener('click', () => { if (cur === t) done(); }, { once: true });
+    tip.addEventListener('click', done); btn.addEventListener(t.mid ? 'pointerdown' : 'click', () => { if (cur === t) done(); }, { once: true });
     addEventListener('resize', hide); document.addEventListener('scroll', done, true); // it does not follow a scroll: it goes
     timer = setTimeout(done, 9000);
   };

@@ -1298,6 +1298,7 @@ html.pv .stage > :not(canvas):not(.overlay):not(.measure) { display: none !impor
 html.pv .overlay .guide { display: none !important; }
 .coach { position: fixed; z-index: 9998; display: flex; align-items: center; gap: 8px; padding: 7px 8px 7px 12px; background: var(--ink); color: #fff; font: 500 12px var(--font-body); white-space: nowrap; animation: coachin 0.25s ease both; cursor: pointer; } /* a first visit: where the products are */
 .coach::before { content: ''; position: absolute; top: -5px; left: calc(var(--ax, 50%) - 5px); border: 5px solid transparent; border-top: 0; border-bottom-color: var(--ink); }
+.coach.mid::before { display: none; }
 .coach.up::before { top: auto; bottom: -5px; border: 5px solid transparent; border-bottom: 0; border-top-color: var(--ink); }
 .coach button { border: 0; background: none; color: inherit; opacity: 0.7; font-size: 14px; line-height: 1; padding: 0 2px; cursor: pointer; }
 @keyframes coachin { from { opacity: 0; transform: translateY(4px); } }
