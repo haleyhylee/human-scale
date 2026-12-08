@@ -151,7 +151,7 @@ segBind('shapeSeg', 'shape', (v) => {
   if (roundBase(v)) S.d = S.w;
   S.screen = S.screen && v === 'box';
   if (!own) S.preset = null;
-  refresh({ rebuild: true, refit: true });
+  refresh({ rebuild: true, refit: 'soft' }); // the person's own angle and zoom stay, unless the new form no longer fits the view
 });
 segBind('placeSeg', 'place', (v) => { const was = S.place; S.placeSet = v; S.placeGrp = groupOf(S.pkey); if (S.supOff) { S.supOff = false; S.supPrev = null; if (S.surf) S.surf = { ...S.surf, air: S.supAir }; } S.place = v; if (v === 'desk') deskSeat(); else if (was === 'desk' && S.preDesk) { S.posture = S.preDesk; S.preDesk = null; } refresh({ refit: true }); }); // leaving the desk gives back the posture from before it
 /* at the desk the person sits on an office chair: a seat height left at another seat's default becomes the office chair's */
@@ -710,7 +710,7 @@ $('dimReset').addEventListener('click', () => { if (!S.base) return; if (sizeUni
 }
 $('zoomIn').addEventListener('click', () => { camMoved = true; zoomView(0.8); });
 $('zoomOut').addEventListener('click', () => { camMoved = true; zoomView(1.25); });
-$('viewReset').addEventListener('click', () => refresh({ refit: true })); // only the view back to its start (turning, zoom, panning): every setting stays
+$('viewReset').addEventListener('click', () => { camMoved = false; refresh({ refit: true }); }); // only the view back to its start (turning, zoom, panning): every setting stays
 canvas.addEventListener('wheel', (e) => { if (S.view !== 'first') return; e.preventDefault(); zoomView(e.deltaY > 0 ? 1.08 : 1 / 1.08); }, { passive: false });
 segBind('postureSeg', 'posture', (v) => { S.posture = v; refresh({ refit: true }); });
 $('hReset').addEventListener('click', () => { S.height = PERSONAS[S.persona].h; refresh(); });
@@ -757,7 +757,7 @@ document.addEventListener('keydown', (e) => {
   if (isOrtho() && S.view !== 'bird') return; // the flat views stay square on; the isometric turns as the 3rd-person view does
   const C = isOrtho() ? controlsO : controlsP, cm = C.object, t = C.target, v = cm.position.clone().sub(t), sp = new THREE.Spherical().setFromVector3(v);
   sp.theta -= dir[0] * st; sp.phi = clamp(sp.phi - dir[1] * st, Math.max(0.05, C.minPolarAngle), Math.min(Math.PI - 0.05, C.maxPolarAngle)); sp.makeSafe();
-  cm.position.copy(t).add(new V3().setFromSpherical(sp)); C.update();
+  cm.position.copy(t).add(new V3().setFromSpherical(sp)); C.update(); camMoved = true; // the person's own angle: kept when a setting changes, as after a drag
 });
 document.addEventListener('keydown', (e) => {
   const el = document.activeElement, typing = el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && el.type !== 'range' && el.type !== 'checkbox';

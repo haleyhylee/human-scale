@@ -110,6 +110,7 @@ button { cursor: pointer; }
 .wart .dim { stroke: var(--accent); stroke-width: 1.4; fill: none; stroke-linecap: round; }
 .wart text { font: 700 9.5px var(--font-display); font-stretch: 80%; fill: var(--accent-ink); letter-spacing: 0.04em; }
 .wcard .wlead { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ink); word-break: keep-all; text-wrap: pretty; }
+@media (min-width: 861px) { .wcard .wlead > span { display: block; } } /* a desktop: the question on a line of its own */
 .wcard .whow { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: baseline; padding: 10px 12px; border-radius: 8px; background: var(--raise); border: 1px solid var(--line); }
 .wcard .whow p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); word-break: keep-all; }
 .wcard .wgo { height: 40px; font-size: 14px; }
@@ -1497,7 +1498,7 @@ html.pv .overlay .guide { display: none !important; }
       <path class="dim" d="M226 86H272M226 81V91M272 81V91"/>
       <text x="249" y="77" text-anchor="middle">400</text>
     </svg>
-    <p class="wlead" id="welcomeD" data-en="Struggling to visualize product dimensions on screen? Compare 3D models and mockups directly against real human proportions.">화면 속 제품 치수가 가늠이 안 되시나요? 3D 모델과 목업을 실제 사람 비율과 직접 비교해 보세요.</p>
+    <p class="wlead" id="welcomeD"><span data-en="Ever struggled to picture a product's size on screen?">화면 속 제품 치수가 가늠이 안 될 때가 있으셨나요?</span> <span data-en="Compare 3D models and mockups directly against real human proportions.">3D 모델과 목업을 실제 사람 비율과 직접 비교해 보세요.</span></p>
     <div class="whow"><span class="lv info" data-en="How to use">사용법</span><p data-en="Adjust the object dimensions or upload a model to check scale instantly.">제품 치수를 조절하거나 모델을 올려 즉시 스케일을 확인해 보세요.</p></div>
     <button type="button" class="btn accent wgo" id="welcomeGo" data-en="Start Exploring">시작하기</button>
     <div class="wfoot">

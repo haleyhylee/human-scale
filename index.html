@@ -107,6 +107,7 @@ button { cursor: pointer; }
 .wart .dim { stroke: var(--accent); stroke-width: 1.4; fill: none; stroke-linecap: round; }
 .wart text { font: 700 9.5px var(--font-display); font-stretch: 80%; fill: var(--accent-ink); letter-spacing: 0.04em; }
 .wcard .wlead { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ink); word-break: keep-all; text-wrap: pretty; }
+@media (min-width: 861px) { .wcard .wlead > span { display: block; } } /* a desktop: the question on a line of its own */
 .wcard .whow { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: baseline; padding: 10px 12px; border-radius: 8px; background: var(--raise); border: 1px solid var(--line); }
 .wcard .whow p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); word-break: keep-all; }
 .wcard .wgo { height: 40px; font-size: 14px; }
@@ -1494,7 +1495,7 @@ html.pv .overlay .guide { display: none !important; }
       <path class="dim" d="M226 86H272M226 81V91M272 81V91"/>
       <text x="249" y="77" text-anchor="middle">400</text>
     </svg>
-    <p class="wlead" id="welcomeD" data-en="Struggling to visualize product dimensions on screen? Compare 3D models and mockups directly against real human proportions.">화면 속 제품 치수가 가늠이 안 되시나요? 3D 모델과 목업을 실제 사람 비율과 직접 비교해 보세요.</p>
+    <p class="wlead" id="welcomeD"><span data-en="Ever struggled to picture a product's size on screen?">화면 속 제품 치수가 가늠이 안 될 때가 있으셨나요?</span> <span data-en="Compare 3D models and mockups directly against real human proportions.">3D 모델과 목업을 실제 사람 비율과 직접 비교해 보세요.</span></p>
     <div class="whow"><span class="lv info" data-en="How to use">사용법</span><p data-en="Adjust the object dimensions or upload a model to check scale instantly.">제품 치수를 조절하거나 모델을 올려 즉시 스케일을 확인해 보세요.</p></div>
     <button type="button" class="btn accent wgo" id="welcomeGo" data-en="Start Exploring">시작하기</button>
     <div class="wfoot">
@@ -9239,7 +9240,10 @@ function softFit() { // a slider or a detail dragged: keep the person's own zoom
 }
 function fitView() {
   queueGhostCheck();
-  const box3 = fitBox(), c = box3.getCenter(new V3()), s = box3.getSize(new V3()); camMoved = false; lastFit = { c: c.clone(), s: s.clone(), view: S.view };
+  for (const C of [controlsO, controlsP]) { const dmp = C.enableDamping; C.enableDamping = false; C.update(); C.enableDamping = dmp; } // spend what is left of a turn still easing out, before the angle is read and the camera set afresh
+  const C0 = isOrtho() ? controlsO : controlsP, turnable = S.view === 'third' || S.view === 'bird';
+  const keep = camMoved && lastFit && lastFit.view === S.view && turnable && cam === C0.object ? cam.position.clone().sub(C0.target).normalize() : null; // the angle the person turned to: kept when the scene changes; only the framing is fitted afresh
+  const box3 = fitBox(), c = box3.getCenter(new V3()), s = box3.getSize(new V3()); camMoved = !!keep; lastFit = { c: c.clone(), s: s.clone(), view: S.view };
   const w = stage.clientWidth || 1, h = stage.clientHeight || 1, aspect = w / h;
   const ins = overlayInsets();
   const f = clamp((ins.h - ins.top - ins.bot) / ins.h, 0.45, 1); // share of the height left free
@@ -9251,13 +9255,12 @@ function fitView() {
     else if (S.view === 'side') { ww = s.z; hh = s.y; }
     else if (S.view === 'top') { ww = s.x; hh = s.z; up = new V3(0, 0, -1); }
     else { /* isometric: from where the third-person view looks, all three axes foreshortened alike, sized to what the box spans on screen */
-      const d = isoDir(); orthoCam.up.set(0, 1, 0); orthoCam.position.copy(c).addScaledVector(d, 10); orthoCam.lookAt(c); orthoCam.updateMatrixWorld(true); // from where the third-person view looks, at the isometric's own height (35°)
+      const d = keep || isoDir(); orthoCam.up.set(0, 1, 0); orthoCam.position.copy(c).addScaledVector(d, 10); orthoCam.lookAt(c); orthoCam.updateMatrixWorld(true); // from where the third-person view looks, at the isometric's own height (35°)
       const lo = new V3(1e9, 1e9, 1e9), hi = new V3(-1e9, -1e9, -1e9); for (let i = 0; i < 8; i++) { const q = new V3(i & 1 ? box3.max.x : box3.min.x, i & 2 ? box3.max.y : box3.min.y, i & 4 ? box3.max.z : box3.min.z).applyMatrix4(orthoCam.matrixWorldInverse); lo.min(q); hi.max(q); }
       ww = hi.x - lo.x; hh = hi.y - lo.y; up = new V3(0, 1, 0).sub(d.clone().multiplyScalar(d.y)).normalize(); }
     const flat = S.view === 'front' || S.view === 'side', half = Math.max(hh / (2 * f), ww / (2 * aspect)) * (flat ? 1.04 : 1.12) + (flat ? 0.015 : 0.03); // the flat views: the person as big as the room between the buttons allows
     const cc = c.clone().addScaledVector(up, off * 2 * half);
-    const back = (S.place === 'back' && kind() === 'pack') !== !!S.viewFlip, pos = S.view === 'front' ? new V3(cc.x, cc.y, back ? box3.min.z - 5 : box3.max.z + 5) /* worn on the back: its own front, from behind; or turned round to the back */ : S.view === 'side' ? new V3(S.viewFlip ? box3.min.x - 5 : box3.max.x + 5, cc.y, cc.z) : S.view === 'bird' ? cc.clone().addScaledVector(isoDir(), 10) : new V3(cc.x, S.viewFlip ? box3.min.y - 5 : box3.max.y + 5, cc.z); /* isometric; from above, or from underneath */
-    { const dmp = controlsO.enableDamping; controlsO.enableDamping = false; controlsO.update(); controlsO.enableDamping = dmp; } // spend what is left of a turn still easing out, before the camera is set afresh
+    const back = (S.place === 'back' && kind() === 'pack') !== !!S.viewFlip, pos = S.view === 'front' ? new V3(cc.x, cc.y, back ? box3.min.z - 5 : box3.max.z + 5) /* worn on the back: its own front, from behind; or turned round to the back */ : S.view === 'side' ? new V3(S.viewFlip ? box3.min.x - 5 : box3.max.x + 5, cc.y, cc.z) : S.view === 'bird' ? cc.clone().addScaledVector(keep || isoDir(), 10) : new V3(cc.x, S.viewFlip ? box3.min.y - 5 : box3.max.y + 5, cc.z); /* isometric; from above, or from underneath */
     Object.assign(orthoCam, { left: -half * aspect, right: half * aspect, top: half, bottom: -half, zoom: 1 });
     orthoCam.up.copy(S.view === 'bird' ? new V3(0, 1, 0) : up); orthoCam.position.copy(pos); orthoCam.lookAt(cc); // the isometric turns about the vertical: the world's up keeps it level as it turns
     orthoCam.updateProjectionMatrix();
@@ -9273,9 +9276,9 @@ function fitView() {
     perspCam.aspect = aspect; perspCam.updateProjectionMatrix();
     if (S.view === 'first') return;
     // 3인칭 looks from the side at eye level
-    const dir = viewDir(S.view);
+    const dir = keep ? keep.clone() : viewDir(S.view);
     let faceOn = false;
-    if (S.view === 'third' && S.place === 'hand' && (['screen', 'paper', 'card', 'brochure', 'book', 'photocard'].includes(imgSlot()) || (S.source === 'box' && S.look === 'cushion')) && S.shape !== 'laptop') { // a screen or a printed sheet in the hand: turned to show its face, from over the shoulder
+    if (!keep && S.view === 'third' && S.place === 'hand' && (['screen', 'paper', 'card', 'brochure', 'book', 'photocard'].includes(imgSlot()) || (S.source === 'box' && S.look === 'cushion')) && S.shape !== 'laptop') { // a screen or a printed sheet in the hand: turned to show its face, from over the shoulder
       product.updateMatrixWorld(true); const q = product.getWorldQuaternion(new THREE.Quaternion()), fn = new V3(0, 0, 1).applyQuaternion(q), side = new V3(1, 0, 0).applyQuaternion(human.quaternion);
       if (fn.lengthSq() > 0.5) { dir.copy(fn).addScaledVector(side, 0.45).addScaledVector(UP, 0.2); faceOn = true; } // from beside the head, away from the holding arm: the face seen past the ear
     }
@@ -10060,7 +10063,7 @@ segBind('shapeSeg', 'shape', (v) => {
   if (roundBase(v)) S.d = S.w;
   S.screen = S.screen && v === 'box';
   if (!own) S.preset = null;
-  refresh({ rebuild: true, refit: true });
+  refresh({ rebuild: true, refit: 'soft' }); // the person's own angle and zoom stay, unless the new form no longer fits the view
 });
 segBind('placeSeg', 'place', (v) => { const was = S.place; S.placeSet = v; S.placeGrp = groupOf(S.pkey); if (S.supOff) { S.supOff = false; S.supPrev = null; if (S.surf) S.surf = { ...S.surf, air: S.supAir }; } S.place = v; if (v === 'desk') deskSeat(); else if (was === 'desk' && S.preDesk) { S.posture = S.preDesk; S.preDesk = null; } refresh({ refit: true }); }); // leaving the desk gives back the posture from before it
 /* at the desk the person sits on an office chair: a seat height left at another seat's default becomes the office chair's */
@@ -10619,7 +10622,7 @@ $('dimReset').addEventListener('click', () => { if (!S.base) return; if (sizeUni
 }
 $('zoomIn').addEventListener('click', () => { camMoved = true; zoomView(0.8); });
 $('zoomOut').addEventListener('click', () => { camMoved = true; zoomView(1.25); });
-$('viewReset').addEventListener('click', () => refresh({ refit: true })); // only the view back to its start (turning, zoom, panning): every setting stays
+$('viewReset').addEventListener('click', () => { camMoved = false; refresh({ refit: true }); }); // only the view back to its start (turning, zoom, panning): every setting stays
 canvas.addEventListener('wheel', (e) => { if (S.view !== 'first') return; e.preventDefault(); zoomView(e.deltaY > 0 ? 1.08 : 1 / 1.08); }, { passive: false });
 segBind('postureSeg', 'posture', (v) => { S.posture = v; refresh({ refit: true }); });
 $('hReset').addEventListener('click', () => { S.height = PERSONAS[S.persona].h; refresh(); });
@@ -10666,7 +10669,7 @@ document.addEventListener('keydown', (e) => {
   if (isOrtho() && S.view !== 'bird') return; // the flat views stay square on; the isometric turns as the 3rd-person view does
   const C = isOrtho() ? controlsO : controlsP, cm = C.object, t = C.target, v = cm.position.clone().sub(t), sp = new THREE.Spherical().setFromVector3(v);
   sp.theta -= dir[0] * st; sp.phi = clamp(sp.phi - dir[1] * st, Math.max(0.05, C.minPolarAngle), Math.min(Math.PI - 0.05, C.maxPolarAngle)); sp.makeSafe();
-  cm.position.copy(t).add(new V3().setFromSpherical(sp)); C.update();
+  cm.position.copy(t).add(new V3().setFromSpherical(sp)); C.update(); camMoved = true; // the person's own angle: kept when a setting changes, as after a drag
 });
 document.addEventListener('keydown', (e) => {
   const el = document.activeElement, typing = el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && el.type !== 'range' && el.type !== 'checkbox';
