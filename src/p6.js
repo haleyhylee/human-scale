@@ -882,6 +882,8 @@ document.addEventListener('touchmove', (e) => { if (e.touches.length > 1 && !e.t
   if (!off) { W.hidden = false; document.addEventListener('keydown', esc, true); requestAnimationFrame(() => $('welcomeGo').focus({ preventScroll: true })); }
 }
 
+const VISITS = { d: null, t: null };
+function showVisits() { const el = document.querySelector('#board .bvis'); if (!el) return; if (VISITS.t == null) { el.hidden = true; return; } const f = (n) => Number(n || 0).toLocaleString('en-US'); el.innerHTML = `${L('오늘', 'Today')} <b>${f(VISITS.d)}</b><i aria-hidden="true">/</i>${L('전체', 'Total')} <b>${f(VISITS.t)}</b>`; el.hidden = false; }
 { // visitors, today / all time: a free counter (no sign-up); each browser counts once a day, on the live site only
   const NS = 'https://abacus.jasoncameron.dev', SPACE = 'human-scale-site';
   const day = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10).replace(/-/g, ''); // the day in Korea
@@ -891,7 +893,6 @@ document.addEventListener('touchmove', (e) => { if (e.touches.length > 1 && !e.t
   Promise.all([one('d' + day), one('total')]).then(([d, t]) => {
     if (t == null) return; // the counter is down: show nothing
     if (hit) { try { localStorage.setItem('hs-visit-day', day); } catch {} }
-    const f = (n) => Number(n || 0).toLocaleString('en-US');
-    $('visToday').textContent = f(d); $('visTotal').textContent = f(t); $('welcomeVis').hidden = false;
+    VISITS.d = d || 0; VISITS.t = t; showVisits(); // shown in the guestbook, beside Post
   });
 }

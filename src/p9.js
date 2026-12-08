@@ -457,7 +457,7 @@ function buildBoard(force) {
   if (box.dataset.lang === LANG && !force) { box.reload && box.reload(); return; } box.dataset.lang = LANG; // opened again: fetch the latest notes
   const KINDS = [['love', '잘 썼어요', 'Loved it', IC.thumb], ['bug', '버그 제보', 'Bug', '<path d="M12 3.8L21.2 19.8H2.8z"/><path d="M12 9.8v4.8M12 17.2v.2"/>'], ['idea', '아이디어', 'Idea', '<path d="M9.5 17.5h5M10.5 20.5h3"/><path d="M9 14.6A6 6 0 1 1 15 14.6V17.5H9z"/>']]; // thin line icons, like the rest
   const kindOf = (k) => KINDS.find((x) => x[0] === k) || KINDS[0], icon = (k, n) => `<svg class="ic" width="${n}" height="${n}" viewBox="0 0 24 24" aria-hidden="true">${kindOf(k)[3]}</svg>`;
-  box.innerHTML = `<form class="bform"><div class="bkinds" role="group"></div><input type="text" name="who" maxlength="40" autocomplete="nickname"><textarea name="msg" maxlength="2000" required></textarea><input type="text" name="hp" class="bhp" tabindex="-1" autocomplete="off" aria-hidden="true"><p class="bnote"></p><p class="berr" role="status" hidden></p><button type="submit" class="bsend"></button></form><div class="blist" aria-live="polite"></div>`;
+  box.innerHTML = `<form class="bform"><div class="bkinds" role="group"></div><input type="text" name="who" maxlength="40" autocomplete="nickname"><textarea name="msg" maxlength="2000" required></textarea><input type="text" name="hp" class="bhp" tabindex="-1" autocomplete="off" aria-hidden="true"><p class="bnote"></p><p class="berr" role="status" hidden></p><div class="bsendrow"><p class="bvis" hidden></p><button type="submit" class="bsend"></button></div></form><div class="blist" aria-live="polite"></div>`;
   const fm = box.querySelector('form'), kinds = fm.querySelector('.bkinds'), listEl = box.querySelector('.blist'), err = fm.querySelector('.berr');
   kinds.replaceChildren(...KINDS.map(([k, ko, en]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.innerHTML = `${icon(k, 16)}<span>${L(ko, en)}</span>`; b.setAttribute('aria-pressed', String(k === boardKind)); b.addEventListener('click', () => { boardKind = k; for (const c of kinds.children) c.setAttribute('aria-pressed', String(c.dataset.k === k)); }); return b; }));
   fm.who.placeholder = L('이름 (선택)', 'Name (optional)'); fm.msg.placeholder = L('어떤 점이 좋았는지, 어디서 문제가 생겼는지 적어 주세요. 버그라면 어떤 제품·사람·시점이었는지 함께 적어 주시면 빨리 고칠 수 있어요.', 'Tell us what worked or what went wrong. For a bug, say which product, person and view it was.');
@@ -504,7 +504,7 @@ function buildBoard(force) {
     try { const r = await fetch(BOARD_API, { cache: 'no-store' }); if (r.status === 503) { listEl.innerHTML = `<p class="bempty">${L('글 목록은 준비 중이에요.', 'The list is coming soon.')}</p>`; return; } if (!r.ok) throw 0; const j = await r.json(); listEl.replaceChildren(...j.items.map(row)); empty(); }
     catch { listEl.innerHTML = `<p class="bempty">${L('글 목록을 불러오지 못했어요.', 'Could not load the notes.')}</p>`; }
   };
-  load(); box.reload = load;
+  load(); box.reload = load; showVisits();
   fm.addEventListener('submit', async (e) => {
     e.preventDefault(); const msg = fm.msg.value.trim(); if (!msg) return; say('');
     const P = dims(), ctx = `${prodName()} ${mmi(P.W)}×${mmi(P.D)}×${mmi(P.H)}mm · ${pLabel(PERSONAS[S.persona])} ${S.height}cm · ${S.view}`;
