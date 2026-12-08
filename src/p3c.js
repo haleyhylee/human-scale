@@ -1100,7 +1100,7 @@ function cupGeo(group, style, W, H) {
   m.castShadow = true; m.receiveShadow = style !== 'glass'; m.userData.own = true;
   group.add(m);
   if (style === 'glass') { const y0 = 0.3 * H, y1 = 0.75 * H, rr = (y) => 0.85 * R + 0.15 * R * (y / H); wrapDecal(group, 'glass', rr(y1), rr(y0), (y0 + y1) / 2, y1 - y0, -R); return; } // your label round its front
-  const hr = style === 'latte' ? Math.max(0.24 * H, 0.012) : 0.3 * H, tube = style === 'latte' ? 0.0042 : 0.0058; // a latte cup takes one finger
+  const hr = style === 'latte' ? Math.max(0.35 * H, 0.017) : 0.3 * H, tube = style === 'latte' ? 0.0045 : 0.0058; // a latte cup takes one finger: a loop it fits through
   const hx = style === 'latte' ? 0.86 * R : R, hy = style === 'latte' ? 0.58 * H : 0.52 * H;
   const h = new THREE.Mesh(new THREE.TorusGeometry(hr, tube, 12, 32, Math.PI), mat);
   h.position.set(hx - tube * 0.5, hy, -R); h.rotation.z = -Math.PI / 2; h.castShadow = true; h.userData.own = true;
@@ -3945,7 +3945,8 @@ function handleGrip(HD) {
   const tube = hd.tube * k, Q = hd.bar.clone().multiplyScalar(k), hr = hd.hr * k, T = HD.thumb;
   // in hand space the handle's arc lies in the x-z plane (the cup's up toward -z, the thumb side), the bar nearest the palm, the cup beyond it
   const make = (zc) => {
-    const rod = new V3(HD.palmT / 2 + tube + 0.002, 0.62 * HD.palmLen, zc), Ct = new V3(rod.x + hr, rod.y, zc), ax = Ct.x + hd.hx * k;
+    const F0 = HD.fingers[0], thru = [deg(90), deg(95), deg(40)], xm = F0.L[0] + 0.5 * F0.L[1] * Math.sin(thru[0] + thru[1]); // the finger(s) through it: out past the bar, down through the hole, the tip under it
+    const rod = new V3(Math.max(HD.palmT / 2 + tube + 0.002, xm - (tube + hr) / 2), F0.y - F0.r[0] - tube - 0.002, zc), Ct = new V3(rod.x + hr, rod.y, zc), ax = Ct.x + hd.hx * k;
     const prof = hd.out.map(([r, y]) => [r * k, y * k]), cupR = (h) => { if (h <= prof[0][1]) return prof[0][0]; for (let i = 1; i < prof.length; i++) if (h <= prof[i][1]) { const [r0, y0] = prof[i - 1], [r1, y1] = prof[i]; return r0 + ((r1 - r0) * (h - y0)) / Math.max(y1 - y0, 1e-6); } return -1; };
     const sdf3 = (x, y, z) => {
       const qx = x - Ct.x, qz = z - zc; let ph = Math.atan2(qz, qx); if (Math.cos(ph) > 0) ph = qz >= 0 ? Math.PI / 2 : -Math.PI / 2; // the half of the ring toward the palm
@@ -3954,12 +3955,12 @@ function handleGrip(HD) {
       const dC = Math.hypot(Math.max(dr, 0), Math.max(dh, 0)) + Math.min(Math.max(dr, dh), 0);
       return Math.min(dT, dC);
     };
-    const sh = { sdf3, curlPast: true }, f = HD.fingers.map((F) => solveClear(sh, new V3(0, F.y, F.z), UP, FAX, F.L, F.r, [90, 105, 85]));
+    const sh = { sdf3, curlPast: true }, n = zc !== F0.z ? 2 : 1, f = HD.fingers.map((F, i) => (i < n ? thru.slice() : solveClear(sh, new V3(0, F.y, F.z), UP, FAX, F.L, F.r, [90, 105, 85])));
     return { rod, Ct, sh, f, wrap: f[0][0] + f[0][1] + (zc !== HD.fingers[0].z ? f[1][0] + f[1][1] : 0) };
   };
   // one finger through the handle, or two when there is room for both
   const one = make(HD.fingers[0].z), two = hd.open * k > 0.032 ? make((HD.fingers[0].z + HD.fingers[1].z) / 2) : null;
-  const g = two && two.f[0][1] > deg(35) && two.f[1][1] > deg(35) ? two : one;
+  const g = two && hd.open * k > 4.8 * HD.fingers[0].r[1] ? two : one;
   // the thumb comes down on top of the handle, beside the cup: swung in until it touches
   const caps = [];
   HD.fingers.forEach((F, i) => { const q = digitPts(new V3(0, F.y, F.z), UP, FAX, F.L, g.f[i]); for (let j = 0; j + 1 < q.length; j++) caps.push([q[j], q[j + 1], F.r[j]]); });
