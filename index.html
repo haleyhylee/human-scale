@@ -3528,6 +3528,9 @@ const vanTap = () => (S.surf && S.surf.vanTap ? Math.min(S.surf.vanTap / 1000, 0
 const vanSink = () => (S.surf && S.surf.vanSink ? Math.min(S.surf.vanSink / 1000, SURF.vanity) : Math.max(0.62, SURF.vanity - 0.17)); // the basin's counter in front of the ledge: set (up to the ledge's own height, flush with it), or following it
 const VAN_SINK_D = 0.48;
 const cookOn = () => S.source === 'box' && ['pan', 'pot'].includes(S.look) && S.place === 'counter'; // a pan or pot on the counter: on an induction hob
+const HOB = { w: 0.6, d: 0.52, inset: 0.03, zone: 0.21 }; // one hob for both: 60 x 52 cm glass, 3 cm in from the counter's edge, a 21 cm zone at its middle
+const hobZ = () => EDGE - HOB.inset - HOB.d / 2; // the zone's centre
+const cookDz = () => { if (!cookOn() || S.cookOff) return 0; const P = dims(), bz = S.look === 'pan' ? -P.D + P.W / 2 : -P.D / 2; return hobZ() - bz; }; // the product moved so its body sits on the zone (a pan forward, its handle over the edge; a pot back)
 const viewDistOn = () => S.source === 'box' && ['aboard', 'signstand', 'fmirror', 'bed', 'banner', 'pendant'].includes(S.look) && S.place === 'floor' && !S.supOff; // a pendant: how far the person stands from under it // a sign stood on the floor: looked at from a set distance
 const viewDist = () => (S.surf && S.surf.viewD ? S.surf.viewD / 1000 : APPLIANCE_GAP[S.look] || 1);
 const wallDist = () => (S.surf && S.surf.wallD ? S.surf.wallD / 1000 : S.source === 'box' && S.look === 'shelf' ? dims().D + 0.35 : S.source === 'box' && S.look === 'frame' ? 1 : S.source === 'box' && S.look === 'tv' ? Math.max(1.2, ((PRESETS[S.pkey] && PRESETS[S.pkey].diag) || 65) * 0.0254 * 1.2) : Math.max(0.45, 1.1 * Math.max(rowExt().w, dims().H))); // from the wall to the person's toes (m)
@@ -7015,11 +7018,12 @@ function buildSurface() {
     box(surface, w, h - 0.13, d, E.c, 0.1 + (h - 0.13) / 2, EDGE - d / 2, mats.surface);
     box(surface, w, 0.1, d - 0.07, E.c, 0.05, EDGE - 0.07 - (d - 0.07) / 2, mats.surface);
     box(surface, w + 0.02, 0.03, d + 0.02, E.c, h - 0.015, EDGE - d / 2 + 0.01, mats.surfaceTop);
-    if (cookOn() && !S.cookOff) { const P2 = dims(), iw = Math.max(0.58, P2.W + 0.1), id = Math.min(d - 0.06, 0.52), glass = new THREE.MeshPhysicalMaterial({ color: 0x2c2e32, roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.02 }); // gloss glass, a shade lighter than a black pan // an induction hob flush in the counter, centred under the pan
-      const bz = S.look === 'pan' ? -P2.D + P2.W / 2 : -P2.D / 2, hz = clamp(bz, EDGE - d + 0.03 + id / 2, EDGE - 0.03 - id / 2); box(surface, iw, 0.004, id, E.c, h + 0.0005, hz, glass); // the zone under the pan's body, not its handle
-      const ring = new THREE.Mesh(new THREE.RingGeometry(Math.max(0.06, Math.min(P2.W, P2.D) / 2 * 0.8), Math.max(0.065, Math.min(P2.W, P2.D) / 2 * 0.8 + 0.004), 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x8a8d92 })); ring.position.set(E.c, h + 0.0027, bz); surface.add(ring);
+    if (cookOn() && !S.cookOff) { // an induction hob flush in the counter, the same for a pan or a pot: the product is moved onto its zone (cookDz)
+      const glass = new THREE.MeshPhysicalMaterial({ color: 0x2c2e32, roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.02 }), iw = HOB.w, id = HOB.d, hz = hobZ(); // gloss glass, a shade lighter than a black pan
+      box(surface, iw, 0.004, id, E.c, h + 0.0005, hz, glass);
+      const ring = new THREE.Mesh(new THREE.RingGeometry(HOB.zone / 2 - 0.003, HOB.zone / 2, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x8a8d92 })); ring.position.set(E.c, h + 0.0027, hz); surface.add(ring);
       { const cw = Math.min(iw - 0.06, 0.42), ch = 0.045, cp = new THREE.Mesh(new THREE.PlaneGeometry(cw, ch).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: hobPanelTex(), transparent: true, depthWrite: false })); cp.position.set(E.c, h + 0.0028, hz + id / 2 - 0.012 - ch / 2); surface.add(cp); } // the touch controls along the front edge (printed, not working)
-      for (const sx of [-1, 1]) { const r2 = new THREE.Mesh(new THREE.RingGeometry(0.07, 0.074, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x55585c })); r2.position.set(E.c + sx * iw * 0.33, h + 0.0027, hz - id * 0.18); if (iw > 0.7) surface.add(r2); } }
+    }
   } else if (atDesk()) {
     const dl = deskLayout(), g = new THREE.Group();
     g.position.set(-dl.xc, 0, -dl.zf);
@@ -7103,7 +7107,7 @@ function layoutHuman() {
   } else if (A.seated) {
     const front = A.thigh + 0.14 + (A.chair === 'wheel' ? 0.07 : 0); // knees (a wheelchair's footrests further on)
     z = PL() === 'table' ? EDGE + 0.22 : PL() === 'counter' ? EDGE + front + 0.02 : PL() === 'plinth' ? Math.max(0, plinthSize().d / 2 - dims().D / 2) + front + 0.03 : PL() === 'wall' ? wallDist() + front : viewDistOn() ? viewDist() + front /* the set viewing distance, to the footrests or knees, as it is to a standing person's toes */ : 0.15 + front; // a plinth's face, or the set distance from the wall, before the knees and footrests
-  } else z = PL() === 'wall' ? wallDist() + toe /* stood back far enough to take it all in, or as set */ : PL() === 'plinth' ? Math.max(0, plinthSize().d / 2 - dims().D / 2) + 0.06 + toe : PL() === 'vanity' ? EDGE + ((S.vanLvl || 0) < 2 ? VAN_SINK_D : 0) + 0.02 + toe /* in front of the basin, reaching over it to the ledge */ : PL() === 'counter' ? EDGE - 0.02 + toe + (S.source === 'box' && S.look === 'microwave' ? 0.08 : 0) : PL() === 'table' ? EDGE + 0.03 + toe : ((viewDistOn() ? viewDist() : null) ?? (S.source === 'box' && S.style === 'drawer' && !drawerCols() ? dims().D * 0.62 + 0.06 : null) ?? APPLIANCE_GAP[S.source === 'box' && S.look] ?? (dims().H > 0.6 && S.look !== 'floorlamp' ? 0.03 : 0.1)) + toe; // up to a tall thing on the floor (a plinth): toes close
+  } else z = PL() === 'wall' ? wallDist() + toe /* stood back far enough to take it all in, or as set */ : PL() === 'plinth' ? Math.max(0, plinthSize().d / 2 - dims().D / 2) + 0.06 + toe : PL() === 'vanity' ? EDGE + ((S.vanLvl || 0) < 2 ? VAN_SINK_D : 0) + 0.02 + toe /* in front of the basin, reaching over it to the ledge */ : PL() === 'counter' ? EDGE - 0.02 + toe + (S.source === 'box' && S.look === 'microwave' ? 0.08 : 0) + Math.max(0, cookDz() - 0.02) /* a pan's handle out over the edge: a step back */ : PL() === 'table' ? EDGE + 0.03 + toe : ((viewDistOn() ? viewDist() : null) ?? (S.source === 'box' && S.style === 'drawer' && !drawerCols() ? dims().D * 0.62 + 0.06 : null) ?? APPLIANCE_GAP[S.source === 'box' && S.look] ?? (dims().H > 0.6 && S.look !== 'floorlamp' ? 0.03 : 0.1)) + toe; // up to a tall thing on the floor (a plinth): toes close
   S.bellyPush = 0;
   if (!A.seated && !st && ['table', 'counter', 'vanity', 'plinth'].includes(PL())) { // the belly never through the edge of what it stands at: stood back if it would be
     const pl = PL(), van = pl === 'vanity' && (S.vanLvl || 0) < 2, ez = pl === 'plinth' ? Math.max(0, plinthSize().d / 2 - dims().D / 2) : EDGE + (van ? VAN_SINK_D : 0), eh = pl === 'plinth' ? plinthSize().h : van ? vanSink() : SURF[pl];
@@ -7143,7 +7147,7 @@ function layoutProduct() {
   holder.position.set(0, 0, 0); holder.rotation.set(0, 0, 0);
   if (plateHeld()) { holder.rotation.x = Math.PI / 2; holder.position.z = -dims().D; } // its top turned to face the eyes
   if (!carried()) {
-    product.position.set(0, SURF[S.place], 0); product.rotation.set(0, 0, 0); holder.scale.setScalar(S.scale);
+    product.position.set(0, SURF[S.place], cookDz()); product.rotation.set(0, 0, 0); holder.scale.setScalar(S.scale);
     if (laidFlat() && S.shape === 'ring') { const o = (ringD(S.ringSize) + 2 * S.d) / 1000; holder.position.set(0, S.w / 2000, -(o / 2 + S.h / 1000)); } // lying on its side, stone toward the person
     else if (laidFlat()) { product.rotation.x = -Math.PI / 2; product.position.y += dims().H; } // the sheet lies flat, its short edge toward the person
     else if (plateUp()) { product.rotation.x = Math.PI / 2; product.position.z -= dims().D; } // stood up flat against the wall
