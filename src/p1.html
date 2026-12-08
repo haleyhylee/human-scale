@@ -1113,6 +1113,9 @@ svg.ic.xmark { width: 18px; height: 18px; }
 @media (min-width: 861px) { .coffee { bottom: 92px; } } /* above the bottom bar */
 @media (max-width: 560px) { .coffee { gap: 8px; padding: 6px 6px 6px 12px; } .coffee .cfmsg { font-size: 12px; } }
 @media (prefers-reduced-motion: reduce) { .coffee { animation: none; } }
+/* the line drawing, under the model files */
+.vecsec { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.vecsec .vechint { margin: 0; }
 /* the coffee card before a 3D download; on phones a KakaoPay button instead of the QR */
 .tipcard .tipphone { display: none; }
 .tippop.phone .tipqrt { display: none; }
@@ -1743,7 +1746,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
       </div>
 
       <div class="pop narrow" id="popExport" role="dialog" aria-modal="true" aria-labelledby="popExportT" hidden>
-        <div class="pophd"><h3 id="popExportT" data-en="Export 3D model files">3D 모델 파일 내보내기</h3><button type="button" class="pclose" aria-label="닫기" data-en-aria="Close">×</button></div>
+        <div class="pophd"><h3 id="popExportT" data-en="Export 3D files and drawings">3D 파일 · 도면 내보내기</h3><button type="button" class="pclose" aria-label="닫기" data-en-aria="Close">×</button></div>
         <div class="popbd">
           <div class="field" id="expField">
             <p class="exlead"><span data-en="Model files">모델 파일</span> <span class="muted" data-en="as drawn, at this size, mm">지금 크기 그대로 · mm</span></p>
@@ -1759,6 +1762,12 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
               <li><b>SOLIDWORKS</b><span data-en="Open the .stl or .obj, Options → Solid Body">.stl·.obj 열기 → 옵션에서 '솔리드 바디'</span></li>
               <li><b data-en="Surfaces">면으로</b><span data-en="All meshes: MeshToNURB or QuadRemesh in Rhino">모두 메시예요. 라이노에서 MeshToNURB·QuadRemesh</span></li>
             </ul>
+            <div class="vecsec">
+              <p class="exlead"><span data-en="Line drawing">벡터 도면</span> <span class="muted" data-en="SVG (Illustrator) · DXF (CAD)">SVG(일러스트) · DXF(캐드)</span></p>
+              <p class="hint vechint" id="vecHint"></p>
+              <button type="button" class="btn wide accent" id="btnVector" data-en="Download SVG · DXF (zip)">SVG · DXF 받기 (zip)</button>
+              <p class="hint" id="vecMsg" aria-live="polite" hidden></p>
+            </div>
           </div>
         </div>
       </div>

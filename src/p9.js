@@ -737,11 +737,17 @@ let openCoffee = () => {}; // the coffee card: openCoffee(onDownload?) — with 
   for (const b of document.querySelectorAll('[data-tip]')) b.addEventListener('click', () => { if (phone()) { window.open(URL_TIP, '_blank', 'noopener'); return; } openCoffee(); });
   pop.querySelector('.tipx').addEventListener('click', close);
   pop.addEventListener('click', (e) => { if (e.target === pop) close(); });
-  // the 3D download: the card comes first, its button downloads
+  // the 3D and drawing downloads: the card comes first, its button downloads
   let pass = false;
   document.addEventListener('click', (e) => {
-    const b = e.target.closest && e.target.closest('#btnExport'); if (!b || pass || b.disabled) return;
+    const b = e.target.closest && e.target.closest('#btnExport, #btnVector'); if (!b || pass || b.disabled) return;
     e.preventDefault(); e.stopImmediatePropagation();
+    dl.textContent = b.id === 'btnVector' ? L('도면 받기 (SVG · DXF)', 'Download the drawing (SVG · DXF)') : L('3D 파일 받기 (zip)', 'Download the 3D files (zip)');
     openCoffee(() => { pass = true; b.click(); pass = false; });
   }, true);
+}
+
+{ // the drawing's note: real size only in the flat views
+  const hint = () => { $('vecHint').textContent = isTrueScale() ? L(`지금 보기(${S.view === 'top' ? '평면' : S.view === 'side' ? '측면' : '정면'})는 1:1 실제 크기(mm)로 받아져요. 보이는 선만 담겨요.`, `This view (${S.view}) comes out 1:1, real size in mm. Only the lines you can see.`) : L('지금 보기는 화면 모양 그대로예요(실척 아님). 1:1 도면은 정면·측면·평면 보기에서 받아 주세요.', 'This view comes out as on screen (not to scale). For 1:1, use the front, side or top view.'); };
+  $('btnExpOpen').addEventListener('click', hint); hint();
 }

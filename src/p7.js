@@ -282,3 +282,152 @@ async function snapPNG() {
   finally { marker.visible = mk; renderer.setPixelRatio(pr); renderer.setSize(size.x, size.y, false); btn.disabled = false; }
 }
 $('btnSnap').addEventListener('click', snapPNG);
+
+/* ---------- the drawing: the view as lines (SVG for Illustrator, DXF for CAD). Every edge of what is drawn — outlines, folds and the
+   silhouette against the camera — with what is hidden behind something left out (a depth picture of the scene is checked along each edge).
+   In the front, side and top views it is at real size (1 mm in the file is 1 mm of the thing); in the others it is the picture's shape only ---------- */
+function vectorDrawing() {
+  const C = cam; C.updateMatrixWorld(true); scene.updateMatrixWorld(true);
+  const ortho = !!C.isOrthographicCamera, real = ortho && isTrueScale(), Vi = C.matrixWorldInverse, VP = new THREE.Matrix4().multiplyMatrices(C.projectionMatrix, Vi);
+  const near = C.near, far = C.far, roots = [[product, 'Product'], ...(human.visible && personVis() ? [[human, 'Person']] : []), ...(surface.visible ? [[surface, 'Scene']] : [])];
+  // the depth picture: only these, each pixel the distance from the camera
+  const db = renderer.getDrawingBufferSize(new THREE.Vector2()), k = Math.min(1, 3000 / Math.max(db.x, db.y)), RW = Math.max(2, Math.round(db.x * k)), RH = Math.max(2, Math.round(db.y * k));
+  const rt = new THREE.WebGLRenderTarget(RW, RH, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+  const dm = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { n: { value: near }, f: { value: far } },
+    vertexShader: 'varying float vz; void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); vz = -mv.z; gl_Position = projectionMatrix * mv; }',
+    fragmentShader: '#include <packing>\nuniform float n; uniform float f; varying float vz; void main() { gl_FragColor = packDepthToRGBA(clamp((vz - n) / (f - n), 0.0, 0.9999)); }' });
+  const tops = new Set(roots.map(([r]) => r)), hid = [];
+  for (const o of scene.children) if (!tops.has(o) && o.visible) { hid.push(o); o.visible = false; }
+  const seeThru = (m) => { const a = Array.isArray(m) ? m : [m]; return a.some((x) => x && ((x.transparent && x.opacity < 0.95) || x.transmission > 0 || x.colorWrite === false)); }; // glass and overlays hide nothing behind them
+  const skipM = []; for (const [r] of roots) r.traverse((o) => { if (o.visible && o.isMesh && (o.material === mats.marker || o.userData.decal || seeThru(o.material))) { skipM.push(o); o.visible = false; } }); // the control marker isn't part of the thing
+  const cc = renderer.getClearColor(new THREE.Color()), ca = renderer.getClearAlpha(), ov = scene.overrideMaterial, bg = scene.background;
+  const buf = new Uint8Array(RW * RH * 4);
+  try {
+    scene.overrideMaterial = dm; scene.background = null; renderer.setClearColor(0xffffff, 1); renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, C);
+    renderer.readRenderTargetPixels(rt, 0, 0, RW, RH, buf);
+  } finally {
+    renderer.setRenderTarget(null); scene.overrideMaterial = ov; scene.background = bg; renderer.setClearColor(cc, ca);
+    hid.forEach((o) => (o.visible = true)); skipM.forEach((o) => (o.visible = true)); rt.dispose(); dm.dispose();
+  }
+  const depthAt = (x, y) => { const i = (y * RW + x) * 4; return (buf[i] / 255 / 16777216 + buf[i + 1] / 255 / 65536 + buf[i + 2] / 255 / 256 + buf[i + 3] / 255) * (far - near) + near; }; // unpackRGBAToDepth
+  const pxW = (d) => ortho ? (C.top - C.bottom) / C.zoom / RH : (2 * d * Math.tan((C.fov * Math.PI) / 360)) / RH; // a pixel's size in metres at that distance
+  const cssW = renderer.domElement.clientWidth || db.x, cssH = renderer.domElement.clientHeight || db.y;
+  const out2 = (p) => { // a world point to the drawing (mm, y up)
+    if (ortho) { const q = p.clone().applyMatrix4(Vi); return [q.x * 1000, q.y * 1000]; }
+    const q = p.clone().applyMatrix4(VP); return [q.x * cssW / 2 * 0.2645833, q.y * cssH / 2 * 0.2645833]; // a perspective picture: at the size it is on screen (96 dpi)
+  };
+  const camPos = C.getWorldPosition(new V3()), camDir = C.getWorldDirection(new V3());
+  const layers = new Map(), seg = (lay, a, b) => { if (!layers.has(lay)) layers.set(lay, []); layers.get(lay).push([a, b]); };
+  const A = new V3(), B = new V3(), Q = new V3(), N0 = new V3(), N1 = new V3(), U = new V3(), W = new V3();
+  for (const [root, lay] of roots) {
+    const parts = []; meshesOf(root, new THREE.Matrix4(), (m, p) => parts.push(p)); // see-through ones too (a person shown faintly, glass): drawn, but hiding nothing
+    for (const { pos, idx } of parts) {
+      // the same corner of neighbouring faces is one point (meshes split their corners for flat shading)
+      const key = new Map(), vid = new Int32Array(pos.length / 3), P = [];
+      for (let i = 0; i < pos.length / 3; i++) { const kk = `${Math.round(pos[i * 3] * 50)},${Math.round(pos[i * 3 + 1] * 50)},${Math.round(pos[i * 3 + 2] * 50)}`; let j = key.get(kk); if (j === undefined) { j = P.length / 3; key.set(kk, j); P.push(pos[i * 3] / 1000, pos[i * 3 + 1] / 1000, pos[i * 3 + 2] / 1000); } vid[i] = j; }
+      const nf = idx.length / 3, FN = new Float32Array(nf * 3), FC = new Float32Array(nf * 3), edges = new Map();
+      for (let f = 0; f < nf; f++) {
+        const a = vid[idx[f * 3]], b = vid[idx[f * 3 + 1]], c = vid[idx[f * 3 + 2]];
+        A.fromArray(P, a * 3); B.fromArray(P, b * 3); Q.fromArray(P, c * 3); U.subVectors(B, A); W.subVectors(Q, A); U.cross(W).normalize(); U.toArray(FN, f * 3);
+        FC[f * 3] = (A.x + B.x + Q.x) / 3; FC[f * 3 + 1] = (A.y + B.y + Q.y) / 3; FC[f * 3 + 2] = (A.z + B.z + Q.z) / 3;
+        for (const [u, v] of [[a, b], [b, c], [c, a]]) { if (u === v) continue; const e = u < v ? u * 4194304 + v : v * 4194304 + u; const l = edges.get(e); if (l) l.push(f); else edges.set(e, [f]); }
+      }
+      const front = (f) => { N0.fromArray(FN, f * 3); if (ortho) return N0.dot(camDir) < 0; Q.fromArray(FC, f * 3).sub(camPos); return N0.dot(Q) < 0; };
+      for (const [e, fs] of edges) {
+        let keep = fs.length !== 2; // an open edge, or one shared by more than two faces
+        if (!keep) { N0.fromArray(FN, fs[0] * 3); N1.fromArray(FN, fs[1] * 3); keep = N0.dot(N1) < 0.82 || front(fs[0]) !== front(fs[1]); } // a fold of over 35°, or the outline against the camera
+        if (!keep) continue;
+        const u = Math.floor(e / 4194304), v = e % 4194304; A.fromArray(P, u * 3); B.fromArray(P, v * 3);
+        // walk along it in the depth picture: the parts nothing is in front of are drawn
+        const pa = A.clone().applyMatrix4(VP), pb = B.clone().applyMatrix4(VP), lenPx = Math.hypot((pb.x - pa.x) * RW / 2, (pb.y - pa.y) * RH / 2), n = Math.max(2, Math.min(4000, Math.ceil(lenPx / 1.2)));
+        let run = null;
+        const flush = (t1) => { if (run !== null && t1 > run) seg(lay, out2(A.clone().lerp(B, run)), out2(A.clone().lerp(B, t1))); run = null; };
+        let last = -1;
+        for (let i = 0; i <= n; i++) {
+          const t = i / n; Q.lerpVectors(A, B, t); const q = Q.clone().applyMatrix4(VP), x = Math.floor((q.x * 0.5 + 0.5) * RW), y = Math.floor((q.y * 0.5 + 0.5) * RH);
+          let vis = false;
+          if (x >= 0 && y >= 0 && x < RW && y < RH && q.z > -1 && q.z < 1) {
+            const d = ortho ? -Q.clone().applyMatrix4(Vi).z : -Q.clone().applyMatrix4(Vi).z; let dmax = 0;
+            for (let yy = Math.max(0, y - 1); yy <= Math.min(RH - 1, y + 1); yy++) for (let xx = Math.max(0, x - 1); xx <= Math.min(RW - 1, x + 1); xx++) dmax = Math.max(dmax, depthAt(xx, yy));
+            vis = d <= dmax + 0.0015 + 3 * pxW(d);
+          }
+          if (vis) { if (run === null) run = t; last = t; } else if (run !== null) flush(last);
+        }
+        if (run !== null) flush(last);
+      }
+    }
+  }
+  // the floor, in the side-on views
+  if (real && S.view !== 'top') { const bx = new THREE.Box3().setFromObject(product); if (human.visible) bx.expandByObject(human); const y0 = out2(new V3(bx.getCenter(new V3()).x, 0, bx.getCenter(new V3()).z))[1]; let x0 = Infinity, x1 = -Infinity; for (const l of layers.values()) for (const s of l) for (const p of s) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); } if (x0 < x1) seg('Floor', [x0 - 60, y0], [x1 + 60, y0]); }
+  // segments joined end to end into lines
+  const lines = new Map();
+  for (const [lay, segs] of layers) {
+    const kf = (p) => `${Math.round(p[0] * 100)},${Math.round(p[1] * 100)}`, at = new Map(), used = new Uint8Array(segs.length), res = [];
+    segs.forEach((s, i) => { for (const p of s) { const kk = kf(p); (at.get(kk) || at.set(kk, []).get(kk)).push(i); } });
+    const next = (p) => { for (const j of at.get(kf(p)) || []) if (!used[j]) return j; return -1; };
+    for (let i = 0; i < segs.length; i++) {
+      if (used[i]) continue; used[i] = 1; const ln = [segs[i][0], segs[i][1]];
+      for (let end = 0; end < 2; end++) { for (;;) { const p = end ? ln[ln.length - 1] : ln[0], j = next(p); if (j < 0) break; used[j] = 1; const s = segs[j], o = kf(s[0]) === kf(p) ? s[1] : s[0]; if (end) ln.push(o); else ln.unshift(o); } }
+      res.push(ln);
+    }
+    lines.set(lay, res);
+  }
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const l of lines.values()) for (const ln of l) for (const p of ln) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
+  return { lines, box: [x0, y0, x1, y1], real };
+}
+function writeSVG({ lines, box }, title) {
+  const m = 10, [x0, y0, x1, y1] = box, w = x1 - x0 + 2 * m, h = y1 - y0 + 2 * m, f = (v) => +v.toFixed(3);
+  const sty = { Product: ['#000000', 0.35], Person: ['#555555', 0.25], Scene: ['#888888', 0.25], Floor: ['#000000', 0.25] }, esc = (s) => s.replace(/[<&>"]/g, (c) => ({ '<': '&lt;', '&': '&amp;', '>': '&gt;', '"': '&quot;' })[c]);
+  let s = `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="${f(w)}mm" height="${f(h)}mm" viewBox="0 0 ${f(w)} ${f(h)}">\n<title>${esc(title)}</title>\n`;
+  for (const [lay, ls] of lines) {
+    const [c, sw] = sty[lay] || ['#000000', 0.25];
+    s += `<g id="${lay}" inkscape:groupmode="layer" inkscape:label="${lay}" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">\n`;
+    for (const ln of ls) s += `<path d="M${ln.map((p) => `${f(p[0] - x0 + m)} ${f(y1 - p[1] + m)}`).join('L')}"/>\n`;
+    s += '</g>\n';
+  }
+  return s + '</svg>\n';
+}
+function writeDXF({ lines, box }) {
+  const [x0, y0] = box, f = (v) => (+v.toFixed(4)).toString(), o = [], put = (...a) => { for (let i = 0; i < a.length; i += 2) o.push(String(a[i]), String(a[i + 1])); };
+  const col = { Product: 1, Person: 8, Scene: 9, Floor: 7 }, names = [...lines.keys()];
+  put(0, 'SECTION', 2, 'HEADER', 9, '$ACADVER', 1, 'AC1009', 9, '$INSUNITS', 70, 4, 9, '$MEASUREMENT', 70, 1, 0, 'ENDSEC');
+  put(0, 'SECTION', 2, 'TABLES', 0, 'TABLE', 2, 'LTYPE', 70, 1, 0, 'LTYPE', 2, 'CONTINUOUS', 70, 0, 3, 'Solid line', 72, 65, 73, 0, 40, 0, 0, 'ENDTAB');
+  put(0, 'TABLE', 2, 'LAYER', 70, names.length + 1, 0, 'LAYER', 2, '0', 70, 0, 62, 7, 6, 'CONTINUOUS');
+  for (const n of names) put(0, 'LAYER', 2, n, 70, 0, 62, col[n] || 7, 6, 'CONTINUOUS');
+  put(0, 'ENDTAB', 0, 'ENDSEC', 0, 'SECTION', 2, 'ENTITIES');
+  for (const [lay, ls] of lines) for (const ln of ls) {
+    if (ln.length === 2) { put(0, 'LINE', 8, lay, 10, f(ln[0][0] - x0), 20, f(ln[0][1] - y0), 30, 0, 11, f(ln[1][0] - x0), 21, f(ln[1][1] - y0), 31, 0); continue; }
+    put(0, 'POLYLINE', 8, lay, 66, 1, 10, 0, 20, 0, 30, 0, 70, 0);
+    for (const p of ln) put(0, 'VERTEX', 8, lay, 10, f(p[0] - x0), 20, f(p[1] - y0), 30, 0);
+    put(0, 'SEQEND', 8, lay);
+  }
+  put(0, 'ENDSEC', 0, 'EOF');
+  return o.join('\r\n') + '\r\n';
+}
+$('btnVector').addEventListener('click', async () => {
+  const btn = $('btnVector'), msg = $('vecMsg'), say = (t) => { msg.textContent = t; msg.hidden = !t; };
+  if (btn.disabled) return;
+  btn.disabled = true; say(L('도면을 그리는 중이에요…', 'Drawing the lines…'));
+  await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 30)));
+  try {
+    const d = vectorDrawing(); let n = 0; for (const l of d.lines.values()) n += l.length;
+    if (!n) { say(L('그릴 선이 없어요', 'Nothing to draw')); return; }
+    const P = dims(), key = String((S.source === 'model' ? 'model' : S.pkey) || 'custom').replace(/[^a-z0-9_-]+/gi, '') || 'view', vw = String(S.view).replace(/[^a-z0-9]+/gi, '');
+    const base = `${key}-${vw}${d.real ? '-1to1' : ''}`, title = `${prodName()} ${mmi(P.W)}×${mmi(P.D)}×${mmi(P.H)} mm · ${vw}`, enc = new TextEncoder();
+    const note = '﻿' + [
+      `Human Scale — ${title}`, '',
+      d.real ? '· 실제 크기(1:1, 단위 mm)예요. 일러스트레이터에서 .svg를 열면 그대로 mm 치수예요.' : '· 정면·측면·평면 보기가 아니라 실제 크기는 아니에요(화면에 보이는 크기). 1:1 도면은 정면·측면·평면 보기에서 받아 주세요.',
+      '· .svg — 일러스트레이터·피그마에서 열어요. 레이어(그룹): Product / Person / Scene / Floor. 저장하면 .ai로 쓸 수 있어요.',
+      '· .dxf — 오토캐드·라이노 등 캐드에서 열어요. 단위 mm, 레이어 같음.',
+      '· 지금 화면에서 보이는 선만 담겨요(가려진 선은 빠져요).', '',
+      d.real ? '· Real size (1:1, millimetres). Open the .svg in Illustrator and it measures true.' : '· Not real size (this view is not front, side or top): it is the picture as on screen. For 1:1, export from the front, side or top view.',
+      '· .svg opens in Illustrator or Figma; groups as layers: Product / Person / Scene / Floor. Save as .ai from Illustrator.',
+      '· .dxf opens in AutoCAD, Rhino and other CAD; millimetres, the same layers.', '· Only the lines you can see in this view; hidden lines are left out.',
+    ].join('\r\n') + '\r\n';
+    const zip = zipStore([{ name: `${base}.svg`, data: enc.encode(writeSVG(d, title)) }, { name: `${base}.dxf`, data: enc.encode(writeDXF(d)) }, { name: 'README.txt', data: enc.encode(note) }]);
+    const r = await saveBytes(`human-scale-${base}-drawing.zip`, zip);
+    say(r === 'saved' ? `${base}-drawing.zip · ${d.real ? L('1:1 실제 크기', '1:1 real size') : L('화면 크기(실척 아님)', 'screen size (not to scale)')}` : r === 'declined' ? L('저장을 취소했어요', 'Not saved') : L('저장하지 못했어요', "Couldn't save"));
+  } catch (e) { console.error(e); say(L('도면을 만들지 못했어요', "Couldn't make the drawing")); }
+  finally { btn.disabled = false; }
+});
