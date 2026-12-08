@@ -119,7 +119,9 @@ const isCoffee = () => /커피|coffee|espresso|에스프레소|라떼|latte|캡�
 const plinthFit = (k) => { if (S.place !== 'plinth' || isFurniture()) return 400; const E = rowExt(), round = S.surf && S.surf.plinthForm === 'cyl', v = (round ? Math.hypot(E.w, E.d) : k === 'w' ? E.w : E.d) * 1000 + 60; return Math.max(400, Math.ceil(v / 50) * 50); }; // big enough for what stands on it (a round one round its corners)
 const plinthSize = () => ({ w: ((S.surf && S.surf.plinthW) || plinthFit('w')) / 1000, d: ((S.surf && S.surf.plinthD) || plinthFit('d')) / 1000, h: SURF.plinth });
 const winLook = () => S.source === 'box' && S.look === 'window';
-const winSill = () => (S.surf && S.surf.sill != null ? S.surf.sill : 900); // a window: from the floor to the bottom of its frame (mm)
+const winFull = () => winLook() && dv('wfull') === 'on'; // floor to ceiling
+const winWallH = () => (S.ceil && S.ceil.on ? S.ceil.h : 2600); // mm: the ceiling, or the wall's own top
+const winSill = () => (winFull() ? 0 : S.surf && S.surf.sill != null ? S.surf.sill : 900); // a window: from the floor to the bottom of its frame (mm)
 const wallFace = () => (S.place === 'wall' && winLook() ? 0 : -dims().D); // the wall's face: a window sits in the wall, its frame flush with the face; the rest hang in front
 const wallMid = () => (winLook() ? winSill() + S.h * S.scale / 2 : 0) || (S.surf && S.surf.wall) || (S.source === 'box' && S.look === 'tshirt' ? teeMid() : 0) || (S.source === 'box' && S.look === 'wallac' ? 1950 : S.source === 'box' && S.look === 'tv' ? 1100 : 1450); // where its middle hangs (mm): a wall air conditioner high up, the rest at eye height
 const SURF_NAME = { plinth: ['단상', 'plinth'], table: ['테이블', 'table'], desk: ['책상', 'desk'], counter: ['조리대', 'counter'], wall: ['벽', 'wall'] };
@@ -332,7 +334,9 @@ const DETAIL = {
   window: [{ k: 'panes', ko: '창 칸 수', en: 'Panes', opts: [[1, '1칸', '1'], [2, '2칸', '2'], [4, '4칸', '4']], def: 2 },
     { k: 'split', ko: '나누기', en: 'Split', opts: [['v', '좌우로', 'Side by side'], ['h', '위아래로', 'Stacked'], ['grid', '격자 2×2', 'Grid 2×2']], def: 'v' },
     DR('frameT', '창틀 폭', 'Frame width', 20, 150, 60), DR('sashT', '창살 폭', 'Sash width', 10, 120, 40),
-    { k: 'fcol', ko: '창틀 색', en: 'Frame colour', opts: [['same', '제품색', 'Product colour'], ['black', '블랙', 'Black'], ['wood', '나무', 'Wood'], ['metal', '메탈', 'Metal'], ['custom', '직접 고르기', 'Custom']], def: 'same' }],
+    { k: 'fcol', ko: '창틀 색', en: 'Frame colour', opts: [['same', '제품색', 'Product colour'], ['black', '블랙', 'Black'], ['wood', '나무', 'Wood'], ['metal', '메탈', 'Metal'], ['custom', '직접 고르기', 'Custom']], def: 'same' },
+    { k: 'wfull', ko: '높이', en: 'Height', opts: [['off', '창 높이', 'As set'], ['on', '바닥부터 천장까지', 'Floor to ceiling']], def: 'off', apply: true }, // the whole wall's height
+    { k: 'blind', ko: '블라인드', en: 'Blind', opts: [['off', '없음', 'None'], ['on', '있음', 'On']], def: 'off' }],
   laptop: [{ k: 'lid', ko: '덮개', en: 'Lid', opts: [['open', '열림', 'Open'], ['closed', '닫힘', 'Closed']], def: 'open' }],
   purifier: [{ k: 'form', ko: '형태', en: 'Form', opts: [['box', '네모', 'Box'], ['cyl', '원통', 'Round']], def: 'box' }],
   airpurifier: [{ k: 'form', ko: '형태', en: 'Form', opts: [['box', '네모', 'Box'], ['cyl', '원통', 'Round']], def: 'box' }],
@@ -423,6 +427,7 @@ function detApply0() {
   else if (S.look === 'kiosk') { const on = dv('kstand') !== 'off', k = kioskLay(); S.w = Math.round(k.W * 1000); S.d = Math.round(k.D * 1000); S.h = Math.round(k.H * 1000); S.ctrl = Math.round(k.touch.y * 1000); // its size follows the screen, the stand and the tilt; you touch the screen's middle
     if (on && S.place !== 'floor' && S.place !== 'plinth') S.place = 'floor'; else if (!on && (S.place === 'floor' || S.place === 'plinth')) S.place = 'table'; }
   else if (S.look === 'fridge') { const fd = dv('fdoor'); [S.w, S.d, S.h, S.ctrl] = fd === '2t' ? [550, 600, 1430, 790] : fd === '2' ? [600, 700, 1850, 1150] : [910, 700, 1850, 1150]; } // a studio fridge: lower, the fridge's handle at the top of its door
+  else if (S.look === 'window') { if (dv('wfull') === 'on') S.h = Math.round(winWallH() / (S.scale || 1)); else if (S.h >= 2000) S.h = 1200; } // floor to ceiling, or back to a window's height
   else if (S.look === 'washer') { const on = dv('dryer') === 'on'; S.h = on ? 1880 : 850; S.ctrl = on ? 940 : 800; } // a dryer stacked on top: the controls on the strip between them
   else if (S.look === 'bed') { const b = bedLay(); S.w = Math.round(b.W * 1000); S.d = Math.round(b.D * 1000); S.h = Math.round(b.H * 1000); S.ctrl = Math.round(b.top * 1000); } // the mattress size and the frame set the box
   else if (S.look === 'tshirt') { const t = teeLay(); S.w = Math.round(t.W * 1000); S.h = Math.round(t.H * 1000); S.d = Math.round(t.D * 1000); } // the size chart and the fit set the outline
@@ -2659,6 +2664,14 @@ function windowGeo(group, W, D, H) {
     for (const sy of [-1, 1]) bar(cw - 2 * st, st, sd, x, y + sy * (rh - st) / 2, z);
     part('유리', 'Glass'); own(new THREE.BoxGeometry(Math.max(0.01, cw - 2 * st), Math.max(0.01, rh - 2 * st), 0.006).translate(x, y, z), mats.glass); part('창살', 'Sash');
   }
+  if (dv('blind') === 'on') { // a venetian blind on the room side: a head rail at the top, slats 25 mm deep every 22 mm, tilted half open, down to the sill
+    part('블라인드', 'Blind'); const bw = W - 2 * ft + 0.02, zb = 0.035, sm = new THREE.MeshStandardMaterial({ color: 0xf2f1ed, roughness: 0.6, side: THREE.DoubleSide }), y1 = H - ft, y0 = ft + 0.01;
+    own(new THREE.BoxGeometry(bw + 0.01, 0.045, 0.05).translate(0, y1 - 0.0225, zb), sm); // the head rail
+    const parts = []; for (let y = y1 - 0.06; y > y0; y -= 0.022) parts.push([new THREE.BoxGeometry(bw, 0.0006, 0.025).rotateX(deg(35)), new THREE.Matrix4().makeTranslation(0, y, zb)]);
+    if (parts.length) own(mergeGeo(parts), sm);
+    own(new THREE.BoxGeometry(bw, 0.012, 0.028).translate(0, y0 + 0.006, zb), sm); // the bottom rail
+    for (const sx of [-0.35, 0.35]) own(new THREE.CylinderGeometry(0.001, 0.001, y1 - y0, 4).translate(sx * bw, (y0 + y1) / 2, zb), sm); // the ladder cords
+  }
   part();
 }
 /* a perforated vent: rows of small dark holes on white (a texture, made once) */
@@ -3646,10 +3659,10 @@ function buildSurface() {
   } else if (S.place === 'wall') { // a plain wall, 120 mm thick, the product hung on its face
     const w = Math.max(2.4, E.w + 1.2);
     if (winLook()) { // the window sits in an opening through the wall, its frame flush with the face
-      const t = Math.max(0.2, P.D + 0.06), y0 = SURF.wall, y1 = y0 + P.H, top = S.ceil.on ? Math.max(S.ceil.h / 1000, y1 + 0.05) : Math.max(2.6, y1 + 0.3), x0 = E.c - P.W / 2, x1 = E.c + P.W / 2, L = E.c - w / 2, R = E.c + w / 2;
+      const t = Math.max(0.2, P.D + 0.06), y0 = SURF.wall, y1 = y0 + P.H, top = winFull() ? Math.max(y1, winWallH() / 1000) : S.ceil.on ? Math.max(S.ceil.h / 1000, y1 + 0.05) : Math.max(2.6, y1 + 0.3), x0 = E.c - P.W / 2, x1 = E.c + P.W / 2, L = E.c - w / 2, R = E.c + w / 2;
       box(surface, x0 - L, top, t, (L + x0) / 2, top / 2, -t / 2, mats.surfaceTop); box(surface, R - x1, top, t, (x1 + R) / 2, top / 2, -t / 2, mats.surfaceTop);
       if (y0 > 0.001) box(surface, P.W, y0, t, E.c, y0 / 2, -t / 2, mats.surfaceTop);
-      box(surface, P.W, top - y1, t, E.c, (y1 + top) / 2, -t / 2, mats.surfaceTop);
+      if (top - y1 > 0.001) box(surface, P.W, top - y1, t, E.c, (y1 + top) / 2, -t / 2, mats.surfaceTop);
     } else { const wh = S.ceil.on ? S.ceil.h / 1000 : 2.6; box(surface, w, wh, 0.12, E.c, wh / 2, -P.D - 0.06, mats.surfaceTop); } // up to the ceiling, when there is one // a shade darker, so a white sheet on it shows
   } else if (S.place === 'plinth') { // a plain cube, its size set on its own
     const pl = plinthSize(), glass = S.surf && S.surf.plinthMat === 'glass', pm = glass ? TOP_MAT.glass : mats.surface; // solid, or glass
