@@ -1148,6 +1148,8 @@ svg.ic.xmark { width: 18px; height: 18px; }
 .tipcard p { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); word-break: keep-all; }
 .tipcard .tipx { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; font-size: 20px; }
 .tipqr { width: 180px; height: 180px; margin: 6px 0 2px; padding: 10px; background: #fff; border: 1px solid var(--line); box-sizing: content-box; }
+.tippop.phone .tipqr { width: 90px; height: 90px; padding: 6px; } /* on a phone: half the size (it is tapped, not scanned) */
+@media (max-width: 760px) { .tipqr { width: 90px; height: 90px; padding: 6px; } }
 .tiplink { font-size: 12px; color: var(--ink-2); text-decoration: underline; text-underline-offset: 2px; }
 .tiplink:hover { color: var(--ink); }
 /* the welcome button: plain black, no ring round it */
@@ -1294,6 +1296,7 @@ html.pv .stage { position: fixed !important; inset: 0 !important; width: 100vw !
 html.pv .stage > :not(canvas):not(.overlay):not(.measure) { display: none !important; }
 html.pv .overlay .guide { display: none !important; }
 .coach { position: fixed; z-index: 9998; display: flex; align-items: center; gap: 8px; padding: 7px 8px 7px 12px; background: var(--ink); color: #fff; font: 500 12px var(--font-body); white-space: nowrap; animation: coachin 0.25s ease both; cursor: pointer; } /* a first visit: where the products are */
+body:has(.tippop:not([hidden])) .coach { visibility: hidden; } /* no tip over the coffee card */
 .coach::before { content: ''; position: absolute; top: -5px; left: calc(var(--ax, 50%) - 5px); border: 5px solid transparent; border-top: 0; border-bottom-color: var(--ink); }
 .coach.mid::before { display: none; }
 .coach.up::before { top: auto; bottom: -5px; border: 5px solid transparent; border-bottom: 0; border-top-color: var(--ink); }
