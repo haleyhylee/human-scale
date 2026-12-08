@@ -239,6 +239,9 @@ span.br { display: block; }
 .mdot[data-m="black"] { background: #1d1d1f; }
 .mdot[data-m="custom"] { background: conic-gradient(from 90deg, #e8453c, #f2b33d, #5fbf5a, #3c8fe8, #9b5de5, #e8453c); }
 .mdot[data-m="white"] { background: #f3f3f1; }
+.pane .det .seg.matsw { grid-auto-flow: row; } /* swatches wrap onto more rows, not one long row */
+.mdot[data-m="chrome"] { background: linear-gradient(135deg, #f7f8fa 0%, #9aa0a6 38%, #eef0f2 58%, #6d7278 100%); }
+.mdot[data-m="alu"] { background: linear-gradient(135deg, #eceef0 0%, #babec2 50%, #dcdee0 100%); }
 #matField .dimrow.opt { padding-top: 2px; } .det .dimrow.opt .seg.matsw button { height: auto; min-height: 0; }
 @supports (-webkit-touch-callout: none) { input[type="number"], input[type="text"], input[type="search"], textarea { font-size: 16px; } } /* iPhone and iPad zoom the whole page into a smaller field when it is tapped */
 #unitSeg { align-self: flex-start; } /* as wide as its units, not a long empty bar */
@@ -1175,7 +1178,7 @@ svg.ic.xmark { width: 18px; height: 18px; }
 /* several together: the note on the title's line (wrapping there if it must), the units as narrow tall boxes side by side with "remove" on their line, even gaps */
 @media (max-width: 860px) { .pane #unitField > .label { flex-wrap: nowrap; } .pane #unitField > .label #unitSub { flex: 1 1 auto; min-width: 0; } } /* a phone has the width for it; the narrow desktop column keeps the note under the title */
 .pane .unitline { flex-wrap: wrap; align-items: center; margin-top: 12px; } /* "remove" drops under the units when three fill the column */
-#unitField { --uw: 72px; } @media (max-width: 860px) { #unitField { --uw: 84px; } } @media (min-width: 861px) and (max-width: 1279px) { #unitField { --uw: 62px; } } /* the narrow desktop column: three across still fit */ /* one column width for the units and the + buttons, so their edges line up */
+@media (min-width: 861px) and (max-width: 1279px) { .pane #detField .seg button { font-size: 12px; padding-left: 4px; padding-right: 4px; letter-spacing: -0.01em; } } /* the narrow desktop column: option names stay on one line */ #unitField { --uw: 72px; } @media (max-width: 860px) { #unitField { --uw: 84px; } } @media (min-width: 861px) and (max-width: 1279px) { #unitField { --uw: 62px; } } /* the narrow desktop column: three across still fit */ /* one column width for the units and the + buttons, so their edges line up */
 .pane #unitSeg { width: auto; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: var(--uw); gap: 6px; margin-top: 0; }
 .pane #unitField .unit-acts { display: grid; grid-template-columns: repeat(3, var(--uw)); gap: 6px; }
 .pane #unitField .unit-acts .chip { padding: 0 2px; justify-content: center; }

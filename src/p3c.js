@@ -262,7 +262,7 @@ const DETAIL = {
   frame: [DR('frameT', '프레임 두께', 'Frame thickness', 2, 100, 10), MAT_ROW, ANOD_ROW],
   prop: [MAT_ROW, ANOD_ROW], // the plain mockup solids
   propR: [DR('rad', '모서리 R', 'Corner radius', 0, 50, 0), MAT_ROW, ANOD_ROW], // the cube and the cylinder: sharp edges unless rounded
-  cone: [DR('topD', '윗면 깎기 (지름)', 'Flat top (diameter)', 0, 1000, 0), { k: 'flip', ko: '방향', en: 'Way up', opts: [['up', '뾰족한 쪽 위', 'Point up'], ['down', '뒤집기 (뾰족한 쪽 아래)', 'Upside down']], def: 'up' }, DR('rad', '모서리 R', 'Edge radius', 0, 50, 0), MAT_ROW, ANOD_ROW], // a cone: its point cut flat, turned over, its rim rounded
+  cone: [DR('topD', '윗면 깎기 (지름)', 'Flat top (diameter)', 0, 1000, 0), { k: 'flip', ko: '방향', en: 'Way up', opts: [['up', '뾰족한 쪽 위', 'Point up'], ['down', '뾰족한 쪽 아래', 'Point down']], def: 'up' }, DR('rad', '모서리 R', 'Edge radius', 0, 50, 0), MAT_ROW, ANOD_ROW], // a cone: its point cut flat, turned over, its rim rounded
   propS: [DR('cut', '바닥 깎기', 'Base cut', 0, 450, SPHERE_CUT_DEF), DR('cutTop', '윗부분 깎기', 'Top cut', 0, 450, 0), MAT_ROW, ANOD_ROW], // the sphere: cut flat underneath to stand (0: a whole ball), and on top if wanted
   mushroom: [LAMP_FORM_ROW('dome', true),
     { ...DR('headD', '갓 지름(폭)', 'Shade diameter (width)', 60, 400, 150), apply: true }, { ...DR('headH', '갓 높이', 'Shade height', 20, 250, 90), apply: true },
@@ -284,7 +284,7 @@ const DETAIL = {
   dish: [{ k: 'btype', ko: '종류', en: 'Type', opts: [['plate', '접시', 'Plate'], ['shallow', '접시형 볼', 'Shallow bowl']], def: 'plate', apply: true }],
   cap: [{ k: 'crown', ko: '크라운 깊이', en: 'Crown', opts: [['deep', '딥', 'Deep'], ['mid', '미디엄', 'Medium'], ['low', '로우', 'Low']], def: 'mid' }, { k: 'brim', ko: '챙 휘어짐', en: 'Brim', opts: [['curve', '많이', 'Curved'], ['slight', '약간', 'Slight'], ['flat', '평평', 'Flat']], def: 'slight' }, DR('brimL', '챙 길이', 'Brim length', 50, 90, 70), { k: 'back', ko: '뒤 조절', en: 'Back', opts: [['strap', '스트랩 버클', 'Strap buckle'], ['snap', '스냅백', 'Snapback'], ['closed', '막힘', 'Closed']], def: 'strap' }],
   mug: [{ k: 'mat', ko: '재질', en: 'Material', opts: [['solid', '솔리드', 'Solid'], ['ceramic', '세라믹', 'Ceramic'], ['glass', '유리', 'Glass'], ['metal', '메탈', 'Metal'], ['wood', '나무', 'Wood']], def: 'solid' }],
-  ring: [{ k: 'stone', ko: '보석(다이아)', en: 'Stone (diamond)', opts: [[0, '없음', 'None'], [3, '0.1ct · 3.0mm', '0.1 ct · 3.0 mm'], [3.8, '0.2ct · 3.8mm', '0.2 ct · 3.8 mm'], [4.1, '0.25ct · 4.1mm', '0.25 ct · 4.1 mm'], [5.2, '0.5ct · 5.2mm', '0.5 ct · 5.2 mm'], [5.8, '0.75ct · 5.8mm', '0.75 ct · 5.8 mm'], [6.5, '1ct · 6.5mm', '1 ct · 6.5 mm'], [7.4, '1.5ct · 7.4mm', '1.5 ct · 7.4 mm'], [8.2, '2ct · 8.2mm', '2 ct · 8.2 mm'], [9.4, '3ct · 9.4mm', '3 ct · 9.4 mm']], def: 5.2, apply: true },
+  ring: [{ k: 'stone', ko: '보석(다이아)', en: 'Stone (diamond)', opts: [[0, '없음', 'None'], [3, '0.1ct · 3.0mm', '0.1ct · 3.0mm'], [3.8, '0.2ct · 3.8mm', '0.2ct · 3.8mm'], [4.1, '0.25ct · 4.1mm', '0.25ct · 4.1mm'], [5.2, '0.5ct · 5.2mm', '0.5ct · 5.2mm'], [5.8, '0.75ct · 5.8mm', '0.75ct · 5.8mm'], [6.5, '1ct · 6.5mm', '1 ct · 6.5 mm'], [7.4, '1.5ct · 7.4mm', '1.5ct · 7.4mm'], [8.2, '2ct · 8.2mm', '2 ct · 8.2 mm'], [9.4, '3ct · 9.4mm', '3 ct · 9.4 mm']], def: 5.2, apply: true },
     { k: 'prof', ko: '링 단면', en: 'Band profile', opts: [['round', '둥근형', 'Rounded'], ['flat', '납작형', 'Flat']], def: 'round' }, { ...DR('bt', '링 두께', 'Band thickness', 1, 3, 1.6, 0.1, 'mm'), apply: true }], // round brilliant sizes as sold; none for a plain band
   cupglass: [{ k: 'mat', ko: '재질', en: 'Material', opts: [['glass', '유리', 'Glass'], ['ceramic', '세라믹', 'Ceramic'], ['solid', '솔리드', 'Solid']], def: 'glass' }],
   latte: [{ k: 'mat', ko: '재질', en: 'Material', opts: [['ceramic', '세라믹', 'Ceramic'], ['solid', '솔리드', 'Solid']], def: 'ceramic' }], // ceramic: glazed in the product colour
@@ -295,12 +295,12 @@ const DETAIL = {
     { k: 'ml', ko: '용량', en: 'Volume', opts: [[250, '250ml', '250 ml'], [500, '500ml', '500 ml'], [1000, '1000ml', '1000 ml']], def: 500, apply: true }],
   washer: [{ k: 'dryer', ko: '건조기', en: 'Dryer on top', opts: [['off', '없음', 'No'], ['on', '위에 올리기', 'Stacked']], def: 'off', apply: true }],
   humidifier: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cyl', '원통', 'Round'], ['cube', '큐브', 'Square']], def: 'cyl' }],
-  carseat: [{ k: 'wheels', ko: '바퀴', en: 'Wheels', opts: [['off', '없음 (차 좌석)', 'None (in a car)'], ['on', '있음 (전동카트)', 'On (mobility scooter)']], def: 'off', apply: true },
+  carseat: [{ k: 'wheels', ko: '바퀴', en: 'Wheels', opts: [['off', '차 좌석', 'In a car'], ['on', '전동카트', 'On a scooter']], def: 'off', apply: true },
     { ...DR('recline', '등받이 기울기 (°)', 'Backrest recline (°)', 5, 45, 22, 1), apply: true }, { ...DR('headH', '헤드레스트 높이', 'Headrest height', 0, 140, 90, 5), apply: true }, { ...DR('headA', '헤드레스트 각도 (°)', 'Headrest angle (°)', -10, 30, 8, 1), apply: true }, FRAME_ROW('black')],
   lounge: [{ ...DR('recline', '등받이 기울기 (°)', 'Backrest recline (°)', 12, 50, 38, 1), apply: true }, { ...DR('tilt', '좌면 기울기 (°)', 'Seat tilt (°)', 0, 20, 14, 1), apply: true }, { ...DR('headA', '헤드레스트 각도 (°)', 'Headrest angle (°)', -10, 35, 12, 1), apply: true },
     { k: 'arms', ko: '팔걸이', en: 'Armrests', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on', apply: true }, { ...DR('armH', '팔걸이 높이', 'Armrest height', 440, 620, 520, 5), apply: true, show: () => dv('arms') !== 'off' }, { k: 'ottoman', ko: '오토만', en: 'Ottoman', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on', apply: true }, { ...DR('otGap', '오토만 거리', 'Ottoman distance', 0, 700, 80, 10), apply: true, show: () => dv('ottoman') !== 'off' },
     { k: 'mat', ko: '재질', en: 'Material', opts: [['leather', '가죽', 'Leather'], ['solid', '솔리드', 'Solid']], def: 'leather' }, { ...DR('crad', '쿠션 R', 'Cushion radius', 2, 50, 45, 1), apply: true }, { k: 'wood', ko: '셸 재질', en: 'Shell material', opts: [['walnut', '월넛', 'Walnut'], ['cherry', '체리', 'Cherry'], ['oak', '오크', 'Oak'], ['ebony', '블랙', 'Black'], ['white', '화이트', 'White'], ['solid', '제품색', 'Product colour']], def: 'walnut' }, FRAME_ROW('alu')],
-  tasklamp: [{ k: 'shade', ko: '갓', en: 'Shade', opts: [['on', '있음', 'On'], ['off', '없음 (LED 헤드)', 'Off (LED head)']], def: 'on', apply: true },
+  tasklamp: [{ k: 'shade', ko: '갓', en: 'Shade', opts: [['on', '있음', 'On'], ['off', 'LED 헤드만', 'LED head only']], def: 'on', apply: true },
     { ...DR('lowA', '아래 팔 기울기 (°)', 'Lower arm tilt (°)', -30, 45, 6, 1), apply: true }, { ...DR('upA', '위 팔 각도 (°)', 'Upper arm angle (°)', -40, 75, 14, 1), apply: true }, { ...DR('headA', '헤드 각도 (°)', 'Head angle (°)', 0, 120, 62, 1), apply: true },
     { ...DR('lowL', '아래 팔 길이', 'Lower arm length', 250, 700, 480, 5), apply: true }, { ...DR('upL', '위 팔 길이', 'Upper arm length', 300, 900, 600, 5), apply: true },
     { ...SHADE_ROW('solid'), show: () => dv('shade') !== 'off' }, FRAME_ROW('black'), ANOD_ROW],
@@ -344,7 +344,7 @@ DETAIL.kettle = [{ k: 'spout', ko: '주둥이', en: 'Spout', opts: [['goose', '�
 DETAIL.pendant = [{ k: 'bform', ko: '바 형태', en: 'Bar shape', opts: [['cyl', '원통', 'Round'], ['cube', '사각', 'Square']], def: 'cyl' },
   DR('barT', '바 높이(두께)', 'Bar height', 10, 250, 50), DR('drop', '천장~바 (줄 길이)', 'Ceiling to bar (cord)', 100, 2200, 800, 10),
   { k: 'cords', ko: '줄 수', en: 'Cords', opts: [[1, '1줄', '1'], [2, '2줄', '2']], def: 2 },
-  { k: 'canopy', ko: '천장 덮개', en: 'Ceiling canopy', opts: [['cyl', '원형', 'Round'], ['cube', '사각', 'Square'], ['bar', '일자(바 길이)', 'Long (bar length)']], def: 'cyl' }, DR('canD', '덮개 크기', 'Canopy size', 30, 300, 110),
+  { k: 'canopy', ko: '천장 덮개', en: 'Ceiling canopy', opts: [['cyl', '원형', 'Round'], ['cube', '사각', 'Square'], ['bar', '일자(바 길이)', 'Bar length']], def: 'cyl' }, DR('canD', '덮개 크기', 'Canopy size', 30, 300, 110),
   { k: 'smat', ko: '바 재질', en: 'Bar material', opts: [['solid', '솔리드', 'Solid'], ['metal', '메탈', 'Metal'], ['glass', '유리(우윳빛)', 'Opal glass'], ['fabric', '패브릭', 'Fabric'], ['paper', '종이(한지)', 'Paper']], def: 'solid' },
   { k: 'glow', ko: '빛 나오는 곳', en: 'Light from', opts: [['down', '아래', 'Below'], ['updown', '위아래', 'Up and down'], ['all', '전체', 'All round']], def: 'down' }, STEM_COL('줄·덮개 색', 'Cord and canopy colour'), ANOD_ROW];
 DETAIL.armlamp = [{ k: 'form', ko: '형태', en: 'Form', opts: [['cyl', '원형', 'Round'], ['cube', '사각', 'Square']], def: 'cyl', apply: true },
@@ -371,7 +371,7 @@ DETAIL.photocard = [{ k: 'orient', ko: '방향', en: 'Orientation', opts: [['v',
   { k: 'coat', ko: '코팅', en: 'Coating', opts: [['matte', '무광', 'Matte'], ['gloss', '유광', 'Gloss'], ['holo', '홀로그램', 'Holographic']], def: 'matte' }];
 DETAIL.dmirror = [{ k: 'form', ko: '거울 모양', en: 'Mirror shape', opts: [['round', '원형', 'Round'], ['oval', '타원', 'Oval'], ['rect', '사각', 'Rectangle']], def: 'round' },
   DR('tilt', '거울 각도 (0° = 수직, +는 위가 뒤로)', 'Mirror angle (0° upright, + leans back)', -80, 80, 10, 1, '°'), { k: 'stand', ko: '받침', en: 'Stand', opts: [['fork', 'U자 받침', 'Fork'], ['post', '기둥', 'Post']], def: 'fork' }, MAT_ROW, ANOD_ROW];
-DETAIL.tshirt = [{ k: 'tsize', ko: '사이즈', en: 'Size', opts: [['auto', '사람에 맞게', 'Fits the person'], ['110', '키즈 110', 'Kids 110'], ['130', '키즈 130', 'Kids 130'], ['150', '키즈 150', 'Kids 150'], ...['XS', 'S', 'M', 'L', 'XL', 'XXL'].map((k) => [k, k, k])], def: 'auto', apply: true },
+DETAIL.tshirt = [{ k: 'tsize', ko: '사이즈', en: 'Size', opts: [['auto', '사람에 맞게', 'Fit person'], ['110', '키즈 110', 'Kids 110'], ['130', '키즈 130', 'Kids 130'], ['150', '키즈 150', 'Kids 150'], ...['XS', 'S', 'M', 'L', 'XL', 'XXL'].map((k) => [k, k, k])], def: 'auto', apply: true },
   { k: 'fit', ko: '핏', en: 'Fit', opts: [['reg', '레귤러', 'Regular'], ['boxy', '박스핏', 'Boxy'], ['over', '오버핏', 'Oversized']], def: 'reg', apply: true },
   { ...DR('prW', '프린트 크기 (폭)', 'Print size (width)', 40, 500, 260), show: () => !!USER_IMG.tee }, { ...DR('prY', '프린트 위치 (목에서 아래로)', 'Print position (down from the neck)', 0, 500, 70), show: () => !!USER_IMG.tee }];
 DETAIL.bed = [{ k: 'bsize', ko: '크기', en: 'Size', opts: [['S', '싱글', 'Single'], ['SS', '슈퍼싱글', 'Super single'], ['Q', '퀸', 'Queen'], ['K', '킹', 'King']], def: 'SS', apply: true },
@@ -380,7 +380,7 @@ DETAIL.bed = [{ k: 'bsize', ko: '크기', en: 'Size', opts: [['S', '싱글', 'Si
   { ...DR('hh', '헤드 높이 (바닥에서)', 'Headboard height (from the floor)', 600, 1500, 1000), apply: true, show: () => dv('btype') === 'head' },
   { k: 'bedding', ko: '이불·베개', en: 'Bedding', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on', apply: true }, FRAME_ROW('wood')];
 
-DETAIL.fmirror = [{ k: 'stand', ko: '받침', en: 'Stand', opts: [['easel', '뒷다리로 기대기', 'Back leg'], ['swing', '양쪽 기둥', 'Side posts']], def: 'easel', apply: true },
+DETAIL.fmirror = [{ k: 'stand', ko: '받침', en: 'Stand', opts: [['easel', '뒷다리', 'Back leg'], ['swing', '양쪽 기둥', 'Side posts']], def: 'easel', apply: true },
   { ...DR('tilt', '거울 각도 (0° = 수직, +는 위가 뒤로)', 'Mirror angle (0° upright, + leans back)', -15, 25, 8, 1, '°'), apply: true },
   { k: 'form', ko: '거울 모양', en: 'Mirror shape', opts: [['rect', '사각', 'Rectangle'], ['round', '둥근 모서리', 'Rounded'], ['arch', '아치', 'Arch'], ['oval', '타원', 'Oval']], def: 'rect' },
   DR('ft', '프레임 폭', 'Frame width', 4, 80, 22), FRAME_ROW('solid')];
@@ -3221,16 +3221,19 @@ function carseatGeo(group, W, D, H, M) {
   for (const s of [-1, 1]) { const len = f.hh + 0.08; ho(new THREE.CylinderGeometry(0.006, 0.006, len, 12).translate(s * 0.07, -len / 2 + 0.03, 0.02), steel); } // the posts, out by as far as it is raised
   ho(new RoundedBoxGeometry(W * 0.52, 0.2, 0.1, 3, 0.035).translate(0, 0.1, 0.05), M); // the pad
   if (!f.wheels) { // on rails, as bolted in a car
+    group.userData.bikeBars = null;
     for (const s of [-1, 1]) { rb(0.035, 0.03, D + 0.1, s * W * 0.3, 0.015, -D / 2, fm, 0.005); for (const z of [-0.08, -D + 0.12]) { const h = Math.max(0.01, H - 0.15 - 0.03); rb(0.04, h, 0.05, s * W * 0.3, 0.03 + h / 2, z, fm, 0.005); } }
     return;
   }
   const dy = 0.2, dz0 = -D - 0.08, dz1 = 0.62; rb(W + 0.14, 0.05, dz1 - dz0, 0, dy - 0.025, (dz0 + dz1) / 2, fm, 0.02); // the deck the feet rest on
   for (const sx of [-1, 1]) for (const z of [dz0 + 0.13, dz1 - 0.1]) { own(new THREE.CylinderGeometry(0.11, 0.11, 0.07, 32).rotateZ(Math.PI / 2).translate(sx * (W / 2 + 0.11), 0.11, z), mats.tire || dark); own(new THREE.CylinderGeometry(0.05, 0.05, 0.072, 20).rotateZ(Math.PI / 2).translate(sx * (W / 2 + 0.11), 0.11, z), steel); }
   own(new THREE.CylinderGeometry(0.03, 0.03, Math.max(0.01, H - 0.15 - dy), 20).translate(0, (dy + H - 0.15) / 2, sz), fm); // the seat post
-  const t0 = new V3(0, dy, dz1 - 0.06), t1 = new V3(0, 0.8, dz1 - 0.2), tl = t0.distanceTo(t1); // the tiller and its bar
-  own(new THREE.CylinderGeometry(0.025, 0.03, tl, 16).rotateX(Math.atan2(t0.z - t1.z, t1.y - t0.y)).translate(0, (t0.y + t1.y) / 2, (t0.z + t1.z) / 2), fm);
+  const t0 = new V3(0, dy, dz1 - 0.1), t1 = new V3(0, H + 0.3, f.piv.z + 0.14 + 0.32), tl = t0.distanceTo(t1); // the tiller, from the deck's nose back up to a bar over the lap, where the seated hands rest on it
+  own(new THREE.CylinderGeometry(0.025, 0.03, tl, 16).rotateX(Math.atan2(t1.z - t0.z, t1.y - t0.y)).translate(0, (t0.y + t1.y) / 2, (t0.z + t1.z) / 2), fm);
   own(new THREE.CylinderGeometry(0.014, 0.014, 0.5, 16).rotateZ(Math.PI / 2).translate(0, t1.y, t1.z), dark);
   rb(0.16, 0.06, 0.1, 0, t1.y + 0.02, t1.z + 0.02, dark, 0.02);
+  for (const sx of [-1, 1]) own(new THREE.CylinderGeometry(0.018, 0.018, 0.1, 16).rotateZ(Math.PI / 2).translate(sx * 0.2, t1.y, t1.z), mats.tire || dark); // the grips
+  group.userData.bikeBars = { x: 0.2, y: t1.y, z: t1.z, r: 0.018 }; // the hands on them, as on a bicycle's
 }
 /* a lounge chair: moulded plywood shells (seat, back, head) holding leather cushions, the arms on the seat, a five-star swivel base;
    the back reclines, the headrest tilts on it, the seat tips back; the ottoman in front on its own four-star base */
@@ -3550,7 +3553,7 @@ function layoutHuman() {
     if (st === 'drawer' && dr && !drawerCols()) { const hy = product.localToWorld(new V3(0, drawerHandle(drawerCount(S.h / 1000) - 1), 0)).y, P0 = basePose(A, PP(), 0); let f = Math.max(A.waistD, A.hipD) / 2; for (let y = hy - 0.12; y <= hy + 0.061; y += 0.02) for (const u of [-0.1, 0, 0.1, 0.2]) f = Math.max(f, torsoFrontAt(A, P0, y, u) || 0); z = Math.max(z, dr.pull * S.scale + f + 0.012 + A.hd.palmLen + 0.06); } // far enough back that the drawer, and the hand pulling it (palm and wrist behind the handle), stop short of the body
   } else if (A.seated) {
     const front = A.thigh + 0.14 + (A.chair === 'wheel' ? 0.07 : 0); // knees (a wheelchair's footrests further on)
-    z = PL() === 'table' ? EDGE + 0.22 : PL() === 'counter' ? EDGE + front + 0.02 : PL() === 'plinth' ? Math.max(0, plinthSize().d / 2 - dims().D / 2) + front + 0.03 : PL() === 'wall' ? wallDist() + front : 0.15 + front; // a plinth's face, or the set distance from the wall, before the knees and footrests
+    z = PL() === 'table' ? EDGE + 0.22 : PL() === 'counter' ? EDGE + front + 0.02 : PL() === 'plinth' ? Math.max(0, plinthSize().d / 2 - dims().D / 2) + front + 0.03 : PL() === 'wall' ? wallDist() + front : viewDistOn() ? viewDist() + front /* the set viewing distance, to the footrests or knees, as it is to a standing person's toes */ : 0.15 + front; // a plinth's face, or the set distance from the wall, before the knees and footrests
   } else z = PL() === 'wall' ? wallDist() + toe /* stood back far enough to take it all in, or as set */ : PL() === 'plinth' ? Math.max(0, plinthSize().d / 2 - dims().D / 2) + 0.06 + toe : PL() === 'vanity' ? EDGE + ((S.vanLvl || 0) < 2 ? VAN_SINK_D : 0) + 0.02 + toe /* in front of the basin, reaching over it to the ledge */ : PL() === 'counter' ? EDGE - 0.02 + toe + (S.source === 'box' && S.look === 'microwave' ? 0.08 : 0) : PL() === 'table' ? EDGE + 0.03 + toe : ((viewDistOn() ? viewDist() : null) ?? (S.source === 'box' && S.style === 'drawer' && !drawerCols() ? dims().D * 0.62 + 0.06 : null) ?? APPLIANCE_GAP[S.source === 'box' && S.look] ?? (dims().H > 0.6 && S.look !== 'floorlamp' ? 0.03 : 0.1)) + toe; // up to a tall thing on the floor (a plinth): toes close
   S.bellyPush = 0;
   if (!A.seated && !st && ['table', 'counter', 'vanity', 'plinth'].includes(PL())) { // the belly never through the edge of what it stands at: stood back if it would be

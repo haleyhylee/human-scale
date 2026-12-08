@@ -33,7 +33,7 @@ function refresh(o = {}) {
   layoutHuman();
   layoutProduct();
   { const on = S.guides && S.view !== 'first' && S.mode === 'use' && !isFurniture() && (S.place === 'wall' || viewDistOn()); distLine.visible = on; // the viewing distance, drawn on the floor beside the person
-    if (on) { const z0 = S.place === 'wall' ? wallFace() : 0, d = S.place === 'wall' ? wallDist() : viewDist(), x = human.position.x + 0.32, y = 0.002, t = 0.06;
+    if (on) { const z0 = S.place === 'wall' ? wallFace() : 0, d = S.place === 'wall' ? wallDist() : viewDist(), hw = (() => { const b = new THREE.Box3().setFromObject(human); if (chair.visible) b.union(new THREE.Box3().setFromObject(chair)); return b.isEmpty() ? 0.26 : b.max.x - human.position.x; })(), x = human.position.x + Math.max(0.32, hw + 0.08), y = 0.002, t = 0.06; // beside the person, clear of a wheelchair's wheels
       distLine.geometry.setFromPoints([new V3(x, y, z0), new V3(x, y, z0 + d), new V3(x - t, y, z0), new V3(x + t, y, z0), new V3(x - t, y, z0 + d), new V3(x + t, y, z0 + d)]); } }
   { const c = S.ceil; ceiling.visible = !!c.on; if (c.on) { const key = [c.w, c.d, c.t || 9.5, ceilPitch()].join(); if (ceiling.userData.key !== key) { ceiling.userData.key = key; ceilShape(c.w / 1000, c.d / 1000, (c.t || 9.5) / 1000, ceilPitch()); } ceiling.position.set(human.position.x / 2, c.h / 1000, human.position.z / 2); } } // the ceiling, centred between the person and the product; pitched, a gable: the height is at the eaves, the middle rises
   human.updateMatrixWorld(true);
@@ -640,7 +640,7 @@ PEN.mat = new THREE.ShaderMaterial({
       float la = lin(da), st = la - l0, slope = db < 1.0 ? l0 - lin(db) : 0.0;
       float soft = texture2D(TN, uv).a < 0.75 ? 1.0 : 0.0; // the head: a finer step in depth counts
       float e = (st - max(slope, 0.0) > mix(0.025, 0.012, soft) * l0 + 1.5 * abs(slope)) ? 1.0 : 0.0; // the near side of a real jump in depth: further than the surface's own slope carries it
-      if (crease > 0.5) { vec3 na = texture2D(TN, uv + o).xyz * 2.0 - 1.0; e = max(e, mix(smoothstep(0.5, 0.62, 1.0 - dot(n0, na)), smoothstep(0.3, 0.42, 1.0 - dot(n0, na)), soft)); } // a sharp turn of the surface, drawn on one side only
+      if (crease > 0.5 && abs(st - slope) < 0.006 * l0) { vec3 na = texture2D(TN, uv + o).xyz * 2.0 - 1.0; e = max(e, mix(smoothstep(0.5, 0.62, 1.0 - dot(n0, na)), smoothstep(0.3, 0.42, 1.0 - dot(n0, na)), soft)); } // a sharp turn of the surface, drawn on one side only
       return e;
     }
     float edges(sampler2D TN, sampler2D TD, vec2 uv, vec2 s, out float d0) {
@@ -1087,7 +1087,7 @@ function tick() {
 
 /* the detail-size rows for the current chair, table or headphones: built when the kind changes, values kept in step on every refresh */
 let detKey = '';
-const MAT_KEYS = ['mat', 'fin', 'smat', 'stemCol', 'fcol', 'partCol', 'anodR']; // material rows: shown as swatches, above the colour
+const MAT_KEYS = ['mat', 'fin', 'smat', 'stemCol', 'fcol', 'partCol', 'anodR', 'fmat']; // material rows: shown as swatches, above the colour
 const FORM_KEYS = ['form', 'hform', 'bform', 'sform', 'gtype', 'btype', 'spout']; // a product's form: shown first
 const FORM_IC = { cyl: '<ellipse cx="12" cy="6.5" rx="6.5" ry="2.6"/><path d="M5.5 6.5v11c0 1.45 2.9 2.6 6.5 2.6s6.5-1.15 6.5-2.6v-11"/>', round: '<circle cx="12" cy="12" r="7.5"/>', sphere: '<circle cx="12" cy="12" r="7.5"/>', cube: '<path d="M4 9h11v11H4zM4 9l5-5h11l-5 5M15 20l5-5V4"/>', box: '<rect x="5" y="5" width="14" height="14"/>', square: '<rect x="5" y="5" width="14" height="14"/>', rect: '<rect x="3.5" y="6.5" width="17" height="11"/>', oval: '<ellipse cx="12" cy="12" rx="8.5" ry="6"/>' }; // a form's choice with its outline before the word: round or square at a glance
 const CORNER_IC = '<svg class="ic cornic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4v16H4" class="cornd"/><path d="M4 20v-8a8 8 0 0 1 8-8h8"/></svg>';
