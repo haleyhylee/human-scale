@@ -276,10 +276,12 @@ function updateNeck(P, A) {
   const g = R.neck.geometry, pa = g.attributes.position, n = NECK_RING.length;
   const q = new THREE.Quaternion().setFromUnitVectors(UP, P.neckDir);
   const top = NECK_RING.map((v) => v.clone().multiplyScalar(A.headH).applyQuaternion(q).add(P.headCenter));
-  const c0 = top.reduce((a, v) => a.add(v), new V3()).multiplyScalar(1 / n), c1 = P.neckBase.clone().addScaledVector(P.spine, -0.03 * A.H);
+  const raw = NECK_RING.map((v) => v.clone().multiplyScalar(A.headH)), rc = raw.reduce((a, v) => a.add(v), new V3()).multiplyScalar(1 / n), q1 = new THREE.Quaternion().setFromUnitVectors(UP, P.spine.clone().normalize());
+  const c0 = top.reduce((a, v) => a.add(v), new V3()).multiplyScalar(1 / n), bow = Math.min(1, P.neckDir.angleTo(P.spine) / 0.6), c1 = P.neckBase.clone().addScaledVector(P.spine, (0.02 - 0.05 * bow) * A.H); // a little under the collar (the base point sits well down in the chest): enough to meet the chest when the head nods, not a long sleeve inside it
   for (let k = 0; k <= NECK_K; k++) {
-    const t = k / NECK_K, f = 1 + 0.18 * Math.max(0, (t - 0.55) / 0.45) ** 2, c = c0.clone().lerp(c1, t); // straight where it shows, wider inside the chest
-    for (let i = 0; i < n; i++) { const r = top[i].clone().sub(c0).multiplyScalar(f); pa.setXYZ(k * n + i, c.x + r.x, c.y + r.y, c.z + r.z); }
+    const t = k / NECK_K, f = 1, c = c0.clone().lerp(c1, t); // straight: it ends just inside the collar, so no flare to show
+    const qk = q.clone().slerp(q1, t * t * (1 - bow)); // the rings turn from the head's tilt to the chest's, so the end stays flat inside the collar when the head bows
+    for (let i = 0; i < n; i++) { const r = raw[i].clone().sub(rc).applyQuaternion(qk).multiplyScalar(f); pa.setXYZ(k * n + i, c.x + r.x, c.y + r.y, c.z + r.z); }
   }
   pa.needsUpdate = true;
   g.computeVertexNormals();

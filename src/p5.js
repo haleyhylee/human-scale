@@ -623,6 +623,9 @@ function syncSupportBtn() { const b = $('btnSupport'), on = !!S.supOff; b.hidden
 /* ---------- line drawing ("pen") mode: everything white, its outlines and creases in ink, like a product sheet. The scene is drawn once
    with its normals (and depth), then a full-screen pass draws ink where depth jumps or the surface turns sharply ---------- */
 const PEN = { on: false, blue: false, rt: null, nm: new THREE.MeshNormalMaterial({ side: THREE.DoubleSide }) };
+PEN.nmH = new THREE.MeshNormalMaterial({ side: THREE.DoubleSide }); PEN.nmH.depthFunc = THREE.EqualDepth; PEN.nmH.depthWrite = false; // the head again over itself, marked (alpha one half): its soft folds, the shut eyes and the ears, drawn at a gentler turn
+PEN.nmH.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace(/}\s*$/, '\tgl_FragColor.a = 0.5;\n}'); };
+function penMarkHead(rt) { const h = R.head; if (!h || !h.visible || !human.visible) return; const m = h.material, ac = renderer.autoClear; h.material = PEN.nmH; renderer.autoClear = false; renderer.setRenderTarget(rt); renderer.render(h, cam); renderer.autoClear = ac; h.material = m; }
 PEN.mat = new THREE.ShaderMaterial({
   uniforms: { tN: { value: null }, tD: { value: null }, tN2: { value: null }, tD2: { value: null }, ghost: { value: 0 }, res: { value: new THREE.Vector2(1, 1) }, near: { value: 0.1 }, far: { value: 100 }, ortho: { value: 0 }, px: { value: 1 }, thick: { value: 1 }, wt: { value: 1 }, clear: { value: 0 }, paper: { value: new THREE.Color(0xffffff) }, bg: { value: new THREE.Color(0xf3f3f1) }, ink: { value: new THREE.Color(0x7c7f85) } },
   vertexShader: 'void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }',
@@ -634,8 +637,9 @@ PEN.mat = new THREE.ShaderMaterial({
       float da = texture2D(TD, uv + o).x, db = texture2D(TD, uv - o).x;
       if (!(da < 1.0)) return 1.0; // the outline sits on the object's own edge pixel
       float la = lin(da), st = la - l0, slope = db < 1.0 ? l0 - lin(db) : 0.0;
-      float e = (st - max(slope, 0.0) > 0.025 * l0 + 1.5 * abs(slope)) ? 1.0 : 0.0; // the near side of a real jump in depth: further than the surface's own slope carries it
-      if (crease > 0.5) { vec3 na = texture2D(TN, uv + o).xyz * 2.0 - 1.0; e = max(e, smoothstep(0.5, 0.62, 1.0 - dot(n0, na))); } // a sharp turn of the surface, drawn on one side only
+      float soft = texture2D(TN, uv).a < 0.75 ? 1.0 : 0.0; // the head: a finer step in depth counts
+      float e = (st - max(slope, 0.0) > mix(0.025, 0.012, soft) * l0 + 1.5 * abs(slope)) ? 1.0 : 0.0; // the near side of a real jump in depth: further than the surface's own slope carries it
+      if (crease > 0.5) { vec3 na = texture2D(TN, uv + o).xyz * 2.0 - 1.0; e = max(e, mix(smoothstep(0.5, 0.62, 1.0 - dot(n0, na)), smoothstep(0.3, 0.42, 1.0 - dot(n0, na)), soft)); } // a sharp turn of the surface, drawn on one side only
       return e;
     }
     float edges(sampler2D TN, sampler2D TD, vec2 uv, vec2 s, out float d0) {
@@ -693,8 +697,8 @@ function drawScene(live) {
   const gh = personVis() === 'ghost' && human.visible, mkRT = () => new THREE.WebGLRenderTarget(sz.x, sz.y, { depthTexture: new THREE.DepthTexture(sz.x, sz.y, THREE.FloatType) });
   if (gh && (!PEN.rt2 || PEN.rt2.width !== sz.x || PEN.rt2.height !== sz.y)) { if (PEN.rt2) { PEN.rt2.depthTexture.dispose(); PEN.rt2.dispose(); } PEN.rt2 = mkRT(); }
   if (gh) human.visible = false; // the person see-through: drawn apart, so what is behind keeps its lines
-  renderer.setRenderTarget(PEN.rt); renderer.setClearColor(0x8080ff, 1); renderer.clear(); renderer.render(scene, cam);
-  if (gh) { human.visible = true; const hid = scene.children.filter((o) => o !== human && o.visible); for (const o of hid) o.visible = false; renderer.setRenderTarget(PEN.rt2); renderer.clear(); renderer.render(scene, cam); for (const o of hid) o.visible = true; }
+  renderer.setRenderTarget(PEN.rt); renderer.setClearColor(0x8080ff, 1); renderer.clear(); renderer.render(scene, cam); if (!gh) penMarkHead(PEN.rt);
+  if (gh) { human.visible = true; const hid = scene.children.filter((o) => o !== human && o.visible); for (const o of hid) o.visible = false; renderer.setRenderTarget(PEN.rt2); renderer.clear(); renderer.render(scene, cam); penMarkHead(PEN.rt2); for (const o of hid) o.visible = true; }
   if (hpen) { hg.setAttribute('normal', hg.userData.baseN); hg.setAttribute('position', hg.userData.baseP); }
   renderer.setRenderTarget(null); renderer.setClearColor(0x000000, 0); scene.overrideMaterial = null; scene.background = bg; matMesh.visible = fv; ceiling.visible = cv; ceilLines.visible = true; groundLine.visible = gv; renderer.shadowMap.enabled = sh;
   const u = PEN.mat.uniforms; u.tN.value = PEN.rt.texture; u.tD.value = PEN.rt.depthTexture; u.ghost.value = gh ? 1 : 0; u.tN2.value = gh ? PEN.rt2.texture : PEN.rt.texture; u.tD2.value = gh ? PEN.rt2.depthTexture : PEN.rt.depthTexture; u.res.value.set(sz.x, sz.y); u.near.value = cam.near; u.far.value = cam.far; u.ortho.value = cam.isOrthographicCamera ? 1 : 0; u.px.value = 1; u.clear.value = bg ? 0 : 1; { const w = 0.7 * renderer.getPixelRatio() * ss; u.thick.value = Math.max(w - 1, 0); u.wt.value = Math.min(w, 1); } /* lines 0.7 screen px wide at any density: device pixels past the first spread fainter, under one pixel the line is drawn lighter */ penInk(u); if (bg && bg.isColor) u.bg.value.copy(bg).convertLinearToSRGB(); // the shader writes straight to the screen: the background in screen colour, so it stays as it was // a 1-device-pixel line at any screen density
