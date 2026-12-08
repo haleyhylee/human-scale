@@ -3390,19 +3390,20 @@ function toiletGeo(group, W, D, H, M) { // a close-coupled toilet: a skirted bow
   own(new THREE.SphereGeometry(1, 48, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).scale(riw - 0.002, 0.24, ril - 0.002).translate(0, rimY, zcb), Object.assign(M.clone(), { side: THREE.BackSide })); // the bowl, seen from inside
   own(new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2).scale(riw * 0.5, 1, ril * 0.45).translate(0, rimY - 0.17, zcb + 0.02), new THREE.MeshStandardMaterial({ color: 0xbcd3dd, roughness: 0.08 })); // the water
   // the seat: a flat D with an egg-shaped hole, from the front of the rim back to the hinge
-  const sOut = dShape(rw - 0.004, -0.004, hingeZ - 0.012, 5), sIn = egg(riw + 0.006, ril + 0.006, zcb), st = 0.02;
-  own(strip(sOut, rimY + 0.004 + st, sIn, rimY + 0.004 + st, true), M); own(strip(sOut, rimY + 0.004, sOut, rimY + 0.004 + st, true), M); own(strip(sIn, rimY + 0.004, sIn, rimY + 0.004 + st, false), M);
+  const sOut = dShape(rw - 0.004, -0.004, hingeZ - 0.012, 5), sIn = egg(riw + 0.006, ril + 0.006, zcb), st = 0.026, M2 = M; // seat and lid: closed solids, every face wound outward: solid all round, seen from any side
+  own(strip(sOut, rimY + 0.004 + st, sIn, rimY + 0.004 + st, true), M2); own(strip(sOut, rimY + 0.004, sIn, rimY + 0.004, false), M2); // its top and underside own(strip(sOut, rimY + 0.004, sOut, rimY + 0.004 + st, true), M2); own(strip(sIn, rimY + 0.004, sIn, rimY + 0.004 + st, false), M2);
   for (const sx of [-1, 1]) { own(new THREE.CylinderGeometry(0.009, 0.009, 0.05, 16).rotateZ(Math.PI / 2).translate(sx * rw * 0.42, rimY + 0.012, hingeZ), steel); } // the hinges
   // the lid, up: hinged at the seat's back, leaning a little back onto the tank's front edge
   const lid = new THREE.Group(); lid.position.set(0, rimY + 0.006 + st, hingeZ); lid.rotation.x = -deg(92) * (TOILET_LID.a ?? 0); group.add(lid); group.userData.toiletLid = lid; // shut by default; Play lifts it
   { // a moulded lid: a flat underside, a rounded edge, its top domed gently up to the middle
     const lOut = dShape(rw - 0.002, -0.002 - hingeZ, -0.008, 5), cz = (lOut[N / 4][1] + lOut[3 * N / 4][1]) / 2, lp = [], li = [];
-    const prof = [[0.985, 0], [1, 0.005], [0.995, 0.011], [0.975, 0.016], [0.94, 0.021], [0.85, 0.027], [0.7, 0.032], [0.5, 0.035], [0.25, 0.037]];
-    lp.push(0, 0, cz); prof.forEach(([f, y]) => lOut.forEach(([x, z]) => lp.push(x * f, y, cz + (z - cz) * f))); lp.push(0, 0.0375, cz);
+    const prof = [[0.99, 0], [1, 0.006], [1, 0.02], [0.99, 0.027], [0.965, 0.032], [0.9, 0.037], [0.75, 0.041], [0.5, 0.043], [0.25, 0.044]]; // a 2 cm skirt round the edge, domed to 4.4 cm
+    lp.push(0, 0, cz); prof.forEach(([f, y]) => lOut.forEach(([x, z]) => lp.push(x * f, y, cz + (z - cz) * f))); lp.push(0, 0.0445, cz);
     const top = 1 + prof.length * N;
     for (let i = 0; i < N; i++) { const j = (i + 1) % N; li.push(0, 1 + j, 1 + i); li.push(top, 1 + (prof.length - 1) * N + i, 1 + (prof.length - 1) * N + j); }
     for (let k = 0; k + 1 < prof.length; k++) for (let i = 0; i < N; i++) { const j = (i + 1) % N, a = 1 + k * N, b = a + N; li.push(a + i, a + j, b + i, a + j, b + j, b + i); }
-    meshIn(lid)(geo(lp, li), M); // the seat and lid in the product's colour, as the bowl
+    for (let i = 0; i < li.length; i += 3) { const t = li[i + 1]; li[i + 1] = li[i + 2]; li[i + 2] = t; } // wound outward (the faces were inside out: only the underside showed, the lid looked paper-thin)
+    meshIn(lid)(geo(lp, li), M2); // the seat and lid in the product's colour, as the bowl
   }
   // the tank on the back deck: square-ish, its lid lipped over, a chrome lever on its front left
   const tw = Math.max(W * 0.94, 0.34), th = 0.36;
