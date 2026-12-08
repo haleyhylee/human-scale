@@ -2147,7 +2147,7 @@ const PRESETS = {
   bowl: { name: '그릇', en: 'Bowl', shape: 'box', look: 'bowl', w: 115, d: 115, h: 65, place: 'table', face: 'top', ctrl: 30, action: 'press', posture: 'sit', prop: true, noCtrl: true }, // a rice bowl, a soup bowl or a shallow bowl, S/M/L
   jar: { name: '유리병', en: 'Glass jar', shape: 'box', look: 'jar', w: 80, d: 80, h: 130, place: 'hand', face: 'front', ctrl: 60, action: 'press', noCtrl: true }, // a glass jar with a screw metal lid, 250/500/1000 ml
   washer: { name: '드럼 세탁기', en: 'Front-load washer', shape: 'box', look: 'washer', w: 600, d: 650, h: 850, place: 'floor', face: 'front', ctrl: 800, action: 'press', noHand: true }, // a round glass door, the dial up on the front
-  fridge: { name: '양문형 냉장고', en: 'Four-door fridge', shape: 'box', look: 'fridge', w: 910, d: 700, h: 1850, place: 'floor', face: 'front', ctrl: 1150, action: 'press', noHand: true }, // four flat doors; the top right one opens on its hinge
+  fridge: { name: '냉장고', en: 'Fridge', shape: 'box', look: 'fridge', w: 910, d: 700, h: 1850, place: 'floor', face: 'front', ctrl: 1150, action: 'press', noHand: true }, // four flat doors; the top right one opens on its hinge
   standac: { name: '스탠드 에어컨', en: 'Tower air conditioner', shape: 'box', look: 'standac', w: 320, d: 320, h: 1850, place: 'floor', face: 'front', ctrl: 1600, action: 'press', noHand: true }, // a slim column with a round display up top: only looked at
   wallac: { name: '벽걸이 에어컨', en: 'Wall air conditioner', shape: 'box', look: 'wallac', w: 900, d: 220, h: 300, place: 'wall', face: 'front', ctrl: 150, action: 'press', noCtrl: true, noHand: true }, // on the wall up high; its vane swings open
   frame: { name: '액자', en: 'Picture frame', shape: 'box', look: 'frame', w: 250, d: 22, h: 320, place: 'wall', face: 'front', ctrl: 160, action: 'press', noCtrl: true }, // your picture in a frame, on the wall or stood on a table
@@ -3695,6 +3695,7 @@ const DETAIL = {
   kiosk: [{ k: 'kstand', ko: '받침', en: 'Stand', opts: [['on', '받침 있음', 'Floor stand'], ['off', '받침 없음 (테이블 위)', 'Tabletop']], def: 'on', apply: true },
     { k: 'kscr', ko: '화면', en: 'Screen', opts: [['21', '21.5인치', '21.5"'], ['24', '24인치', '24"'], ['27', '27인치', '27"'], ['32', '32인치', '32"']], def: '24', apply: true },
     { ...DR('ktilt', '화면 기울기(수직 기준)', 'Screen tilt (from upright)', 0, 45, 15, 1, '°'), apply: true }, DR('krad', '모서리 R', 'Corner radius', 0, 40, 5)],
+  fridge: [{ k: 'fdoor', ko: '도어', en: 'Doors', opts: [['4', '4도어 (양문형)', 'Four doors'], ['2', '2도어 (아래 냉동)', 'Two doors, freezer below'], ['2t', '2도어 (위 냉동)', 'Two doors, freezer on top']], def: '4', apply: true }], // two: the right column alone, a narrower fridge
   washer: [{ k: 'dryer', ko: '건조기', en: 'Dryer on top', opts: [['off', '없음', 'No'], ['on', '위에 올리기', 'Stacked']], def: 'off', apply: true }],
   humidifier: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cyl', '원통', 'Round'], ['cube', '큐브', 'Square']], def: 'cyl' }],
   carseat: [{ k: 'wheels', ko: '바퀴', en: 'Wheels', opts: [['off', '차 좌석', 'In a car'], ['on', '전동카트', 'On a scooter']], def: 'off', apply: true },
@@ -3706,7 +3707,8 @@ const DETAIL = {
     { ...DR('lowA', '아래 팔 기울기 (°)', 'Lower arm tilt (°)', -30, 45, 6, 1), apply: true }, { ...DR('upA', '위 팔 각도 (°)', 'Upper arm angle (°)', -40, 75, 14, 1), apply: true }, { ...DR('headA', '헤드 각도 (°)', 'Head angle (°)', 0, 120, 62, 1), apply: true },
     { ...DR('lowL', '아래 팔 길이', 'Lower arm length', 250, 700, 480, 5), apply: true }, { ...DR('upL', '위 팔 길이', 'Upper arm length', 300, 900, 600, 5), apply: true },
     { ...SHADE_ROW('solid'), show: () => dv('shade') !== 'off' }, FRAME_ROW('black'), ANOD_ROW],
-  bike: [{ ...DR('saddle', '안장 높이', 'Saddle height', 550, 1150, () => S.h, 5), apply: true }], // the seat post slid up or down
+  bike: [{ k: 'bwheel', ko: '바퀴 크기', en: 'Wheel size', opts: [['20', '20인치', '20 in'], ['24', '24인치', '24 in'], ['26', '26인치', '26 in'], ['27.5', '27.5인치', '27.5 in'], ['700c', '700C (28인치)', '700C (28 in)']], def: '27.5', apply: true }, // tyre size: the wheels, and the bike's length with them
+    { ...DR('saddle', '안장 높이', 'Saddle height', 550, 1150, () => S.h, 5), apply: true }], // the seat post slid up or down
   stroller: [{ ...DR('bar', '손잡이 높이', 'Handle height', 850, 1150, 1000, 10), apply: true }], // set to the one pushing it
   aboard: [FRAME_ROW('solid')], banner: [FRAME_ROW('solid')],
   signstand: [{ k: 'ssize', ko: '크기', en: 'Size', opts: [['A4', 'A4', 'A4'], ['A3', 'A3', 'A3'], ['A2', 'A2', 'A2']], def: 'A3', apply: true }, { k: 'sorient', ko: '방향', en: 'Orientation', opts: [['port', '세로', 'Portrait'], ['land', '가로', 'Landscape']], def: 'port', apply: true }, FRAME_ROW('black')],
@@ -3809,12 +3811,13 @@ function detApply0() {
     if (S.place !== 'wall' && +dv('lean') > frameLeanMax()) { S.lay = 'flat'; S.det = { ...S.det, lean: 9 }; } } // leaned back past what its leg can prop: laid down instead
   else if (S.look === 'kiosk') { const on = dv('kstand') !== 'off', k = kioskLay(); S.w = Math.round(k.W * 1000); S.d = Math.round(k.D * 1000); S.h = Math.round(k.H * 1000); S.ctrl = Math.round(k.touch.y * 1000); // its size follows the screen, the stand and the tilt; you touch the screen's middle
     if (on && S.place !== 'floor' && S.place !== 'plinth') S.place = 'floor'; else if (!on && (S.place === 'floor' || S.place === 'plinth')) S.place = 'table'; }
+  else if (S.look === 'fridge') { const fd = dv('fdoor'); [S.w, S.d, S.h, S.ctrl] = fd === '2t' ? [550, 600, 1430, 790] : fd === '2' ? [600, 700, 1850, 1150] : [910, 700, 1850, 1150]; } // a studio fridge: lower, the fridge's handle at the top of its door
   else if (S.look === 'washer') { const on = dv('dryer') === 'on'; S.h = on ? 1880 : 850; S.ctrl = on ? 940 : 800; } // a dryer stacked on top: the controls on the strip between them
   else if (S.look === 'bed') { const b = bedLay(); S.w = Math.round(b.W * 1000); S.d = Math.round(b.D * 1000); S.h = Math.round(b.H * 1000); S.ctrl = Math.round(b.top * 1000); } // the mattress size and the frame set the box
   else if (S.look === 'tshirt') { const t = teeLay(); S.w = Math.round(t.W * 1000); S.h = Math.round(t.H * 1000); S.d = Math.round(t.D * 1000); } // the size chart and the fit set the outline
   else if (S.look === 'fmirror') { if (dv('stand') !== 'swing' && (+dv('tilt') || 0) < 3) S.det = { ...S.det, tilt: 3 }; S.d = Math.round(fmirLay(S.w / 1000, S.h / 1000).d * 1000); } // leaned on its leg it can't stand upright or tip forward
   else if (S.look === 'signstand') { const [a, b] = SIGN_SIZES[dv('ssize')], land = dv('sorient') === 'land'; S.w = Math.max((land ? b : a) + 40, 320); S.d = 320; S.h = Math.max(S.h, (land ? a : b) + 600); } // the frame round the poster, over a 32 cm base
-  else if (furn() === 'bike') { S.h = +dv('saddle'); S.ctrl = S.h; }
+  else if (furn() === 'bike') { S.h = +dv('saddle'); S.ctrl = S.h; const bw = BIKE_WHEEL[dv('bwheel')]; if (bw) S.d = bw.len; } // the length follows the wheels
   else if (furn() === 'carseat' && dv('wheels') !== ((S.det && S.det._wh) || 'off')) { S.h = dv('wheels') === 'on' ? 520 : 300; S.det = { ...S.det, _wh: dv('wheels') }; } // on wheels the seat sits up on the scooter's deck
   else if (S.look === 'stroller') { S.ctrl = +dv('bar'); S.h = Math.max(1040, S.ctrl + 20); } // the bar's height is the control; the hood stays under it
   else if (S.look === 'cushion') { const sq = dv('form') === 'cube'; S.w = S.d = sq ? 80 : 84; S.h = 26; }
@@ -3856,7 +3859,7 @@ function detKind() {
   if (S.look === 'mouse' && S.source === 'box') return S.style === 'vertical' ? 'mouseV' : null;
   if (S.look === 'monitor' && S.source === 'box') return S.style === 'curved' ? 'monitorC' : 'monitor';
   if (S.look === 'frame' && S.source === 'box') return 'pframe'; // a picture frame (the shape 'frame', an open box frame, has its own rows)
-  if (['kiosk', 'washer', 'humidifier', 'bin', 'signstand', 'fmirror', 'tshirt', 'bed', 'aboard', 'banner', 'standac', 'wallac', 'cushion', 'window', 'basin'].includes(S.look) && S.source === 'box') return S.look; // plates and bowls share the lathe, not the choices
+  if (['kiosk', 'fridge', 'washer', 'humidifier', 'bin', 'signstand', 'fmirror', 'tshirt', 'bed', 'aboard', 'banner', 'standac', 'wallac', 'cushion', 'window', 'basin'].includes(S.look) && S.source === 'box') return S.look; // plates and bowls share the lathe, not the choices
   if (['tube', 'pump', 'lipstick', 'cream', 'trap', 'bowl', 'jar', 'trolley', 'stroller'].includes(S.look) && S.source === 'box') return S.look; // book and disc: the plain mockups' material row
   if (isProp()) return ['cube', 'cyl', 'plinthp', 'plate'].includes(S.pkey) ? 'propR' : S.pkey === 'cone' ? 'cone' : S.pkey === 'sphere' ? 'propS' : S.pkey === 'disc' ? 'disc' : S.look === 'book' ? null : 'prop'; // a book: no material to choose
   if (S.look === 'hobo') return 'hobo';
@@ -6475,12 +6478,17 @@ function aboardGeo(group, W, D, H) {
 }
 /* a four-door fridge: tall doors over short drawers in two columns, a dark seam between; the top right door swings open on its outer hinge */
 function fridgeGeo(group, W, D, H) {
-  const own = meshIn(group), dD = 0.05, body = D - dD, base = 0.05, split = base + (H - base) * 0.38, g = 0.004, cw = W / 2;
+  const fd = dv('fdoor'), two = fd === '2' || fd === '2t', topZ = fd === '2t', W1 = W, G = two ? new THREE.Group() : group; // two doors: only the right column of the four-door (the fridge door above, the freezer below)
+  if (two) { G.position.x = -W / 2; group.add(G); W *= 2; }
+  const own = meshIn(G), dD = 0.05, body = D - dD, base = 0.05, split = base + (H - base) * (topZ ? 0.64 : 0.38), g = 0.004, cw = W / 2;
+  // the fridge (behind the door that opens) and the freezer: the fridge above the freezer, or (a studio fridge) the small freezer on top
+  const fy0 = topZ ? base : split, fy1 = topZ ? split : H, zy0 = topZ ? split : 0, zy1 = topZ ? H : split;
   const zf = -dD, wt = 0.03, cav = new THREE.MeshStandardMaterial({ color: 0xf3f4f5, roughness: 0.55 }), shelfM = new THREE.MeshPhysicalMaterial({ color: 0xdfe8ec, roughness: 0.08, transparent: true, opacity: 0.45, depthWrite: false });
-  own(new RoundedBoxGeometry(W - 0.004, split, body, 2, 0.006).translate(0, split / 2, zf - body / 2), mats.foam); // the freezer below
-  own(new RoundedBoxGeometry(cw - 0.002, H - split, body, 2, 0.006).translate(-cw / 2, split + (H - split) / 2, zf - body / 2), mats.foam); // behind the closed left door
+  if (topZ) own(new THREE.BoxGeometry(cw - 0.002, base, body).translate(cw / 2, base / 2, zf - body / 2), mats.foam); // under the fridge
+  own(two ? new RoundedBoxGeometry(cw - 0.002, zy1 - zy0, body, 2, 0.006).translate(cw / 2, (zy0 + zy1) / 2, zf - body / 2) : new RoundedBoxGeometry(W - 0.004, split, body, 2, 0.006).translate(0, split / 2, zf - body / 2), mats.foam); // the freezer below
+  if (!two) own(new RoundedBoxGeometry(cw - 0.002, H - split, body, 2, 0.006).translate(-cw / 2, split + (H - split) / 2, zf - body / 2), mats.foam); // behind the closed left door
   { // the fridge behind the right door: white walls, glass shelves, two crisper drawers at the bottom, a light at the top
-    const x0 = 0.001, x1 = W / 2 - 0.002, cx = (x0 + x1) / 2, iw = x1 - x0 - 2 * wt, y0 = split, y1 = H - 0.002, ih = y1 - y0 - 2 * wt, id = body - wt;
+    const x0 = 0.001, x1 = W / 2 - 0.002, cx = (x0 + x1) / 2, iw = x1 - x0 - 2 * wt, y0 = fy0, y1 = fy1 - 0.002, ih = y1 - y0 - 2 * wt, id = body - wt;
     own(new THREE.BoxGeometry(x1 - x0, y1 - y0, wt).translate(cx, (y0 + y1) / 2, -D + wt / 2), mats.foam); own(new THREE.BoxGeometry(iw, ih, 0.002).translate(cx, (y0 + y1) / 2, -D + wt + 0.001), cav); // back: the cabinet's own colour outside, white inside
     own(new THREE.BoxGeometry(x1 - x0, wt, body).translate(cx, y1 - wt / 2, zf - body / 2), mats.foam); own(new THREE.BoxGeometry(iw, 0.002, id).translate(cx, y1 - wt - 0.001, zf - id / 2 - 0.002), cav); // top
     own(new THREE.BoxGeometry(x1 - x0, wt, body).translate(cx, y0 + wt / 2, zf - body / 2), mats.foam); own(new THREE.BoxGeometry(iw, 0.002, id).translate(cx, y0 + wt + 0.001, zf - id / 2 - 0.002), cav); // floor
@@ -6492,23 +6500,23 @@ function fridgeGeo(group, W, D, H) {
     for (let i = 1; i <= n; i++) own(new THREE.BoxGeometry(iw - 0.004, 0.006, id - 0.03).translate(cx, y0 + wt + dh + 0.02 + sp * i, zf - (id - 0.03) / 2 - 0.004), shelfM);
     own(new THREE.BoxGeometry(iw * 0.6, 0.008, 0.03).translate(cx, y1 - wt - 0.006, zf - id * 0.35), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.8 })); // the light
   }
-  own(new THREE.BoxGeometry(W - 0.02, base, 0.02).translate(0, base / 2, -dD - 0.02), darkGloss); // the toe kick
-  own(new THREE.BoxGeometry(W - 0.01, 0.012, dD - 0.004).translate(0, split, -dD / 2), darkGloss); // the line between doors and drawers
+  own(new THREE.BoxGeometry(two ? cw - 0.01 : W - 0.02, base, 0.02).translate(two ? cw / 2 : 0, base / 2, -dD - 0.02), darkGloss); // the toe kick
+  own(new THREE.BoxGeometry(two ? cw - 0.005 : W - 0.01, 0.012, dD - 0.004).translate(two ? cw / 2 : 0, split, -dD / 2), darkGloss); // the line between doors and drawers
   const panel = (g2, w, h, x, y) => own(new RoundedBoxGeometry(w, h, dD - 0.004, 2, 0.004).translate(x, y, -dD / 2), mats.foam);
-  panel(group, cw - g, split - base - 0.012, -cw / 2, base + (split - base) / 2); panel(group, cw - g, split - base - 0.012, cw / 2, base + (split - base) / 2); // lower doors
-  panel(group, cw - g, H - split - 0.012, -cw / 2, split + (H - split) / 2); // the top left door
-  const door = new THREE.Group(); door.position.set(W / 2, 0, 0); group.add(door);
-  meshIn(door)(new RoundedBoxGeometry(cw - g, H - split - 0.012, dD - 0.004, 2, 0.004).translate(-cw / 2, split + (H - split) / 2, -dD / 2), mats.foam);
-  meshIn(door)(new THREE.BoxGeometry(cw - g - 0.02, H - split - 0.04, 0.004).translate(-cw / 2, split + (H - split) / 2, -dD - 0.004), mats.cup); // the inner liner, seen when open
-  for (let i = 0; i < 4; i++) { const y = split + 0.08 + i * (H - split - 0.16) / 3.4; meshIn(door)(new THREE.BoxGeometry(cw - g - 0.07, 0.07, 0.07).translate(-cw / 2, y + 0.035, -dD - 0.04), shelfM); } // the door bins
-  own(new THREE.BoxGeometry(0.006, H - base - 0.01, dD - 0.01).translate(0, base + (H - base) / 2, -dD / 2), darkGloss); // the centre seam
+  if (!two) panel(G, cw - g, split - base - 0.012, -cw / 2, base + (split - base) / 2); panel(G, cw - g, (topZ ? H : split) - (topZ ? split : base) - 0.012, cw / 2, topZ ? (split + H) / 2 : base + (split - base) / 2); // lower doors (with the freezer on top: the freezer door)
+  if (!two) panel(G, cw - g, H - split - 0.012, -cw / 2, split + (H - split) / 2); // the top left door
+  const door = new THREE.Group(); door.position.set(W / 2, 0, 0); G.add(door);
+  meshIn(door)(new RoundedBoxGeometry(cw - g, fy1 - fy0 - 0.012, dD - 0.004, 2, 0.004).translate(-cw / 2, (fy0 + fy1) / 2, -dD / 2), mats.foam);
+  meshIn(door)(new THREE.BoxGeometry(cw - g - 0.02, fy1 - fy0 - 0.04, 0.004).translate(-cw / 2, (fy0 + fy1) / 2, -dD - 0.004), mats.cup); // the inner liner, seen when open
+  for (let i = 0; i < 4; i++) { const y = fy0 + 0.08 + i * (fy1 - fy0 - 0.16) / 3.4; meshIn(door)(new THREE.BoxGeometry(cw - g - 0.07, 0.07, 0.07).translate(-cw / 2, y + 0.035, -dD - 0.04), shelfM); } // the door bins
+  if (!two) own(new THREE.BoxGeometry(0.006, H - base - 0.01, dD - 0.01).translate(0, base + (H - base) / 2, -dD / 2), darkGloss); // the centre seam
   // bar handles by the seam, standing off the doors with room for the fingers: long on the upper doors, short at the top of the lower ones
-  const hy = Math.min(H - 0.1, S.ctrl / 1000), uh = Math.min(0.42, (H - split) * 0.4), lh = Math.min(0.22, (split - base) * 0.5), hx = 0.035;
+  const uh = Math.min(topZ ? 0.2 : 0.42, (fy1 - fy0) * 0.4), lh = Math.min(0.22, (zy1 - Math.max(zy0, base)) * 0.5), hy = Math.min(H - 0.1, S.ctrl / 1000, fy1 - 0.04 - uh / 2), hx = 0.035;
   const pull = (g, x, y0, y1) => { const X = kit(g, mats.frame); X.rod(new V3(x, y0, PULL_Z), new V3(x, y1, PULL_Z), 0.006); for (const py of [y0 + 0.012, y1 - 0.012]) X.rod(new V3(x, py, -0.001), new V3(x, py, PULL_Z), 0.004); };
-  pull(door, hx - W / 2, hy - uh / 2, hy + uh / 2); pull(group, -hx, hy - uh / 2, hy + uh / 2); // the upper doors (the right one swings with its door)
-  for (const sx of [-1, 1]) pull(group, sx * hx, split - 0.03 - lh, split - 0.03);
-  group.userData.door = { g: door, max: deg(70), hinge: new V3(W / 2, 0, 0), hold: true };
-  group.userData.handle = new V3(hx, hy, PULL_Z); group.userData.handleR = 0.006;
+  pull(door, hx - W / 2, hy - uh / 2, hy + uh / 2); if (!two) pull(G, -hx, hy - uh / 2, hy + uh / 2); // the upper doors (the right one swings with its door)
+  for (const sx of two ? [1] : [-1, 1]) { if (topZ) pull(G, sx * hx, split + 0.03, split + 0.03 + lh); else pull(G, sx * hx, split - 0.03 - lh, split - 0.03); } // short, by the line between the doors
+  group.userData.door = { g: door, max: deg(70), hinge: new V3(W1 / 2, 0, 0), hold: true };
+  group.userData.handle = new V3(two ? hx - W1 / 2 : hx, hy, PULL_Z); group.userData.handleR = 0.006;
 }
 /* a tower air conditioner: a slim column (square or round), dark vents down its front edges, a round display up top */
 function standAcGeo(group, W, D, H) {
@@ -6778,8 +6786,9 @@ function toiletGeo(group, W, D, H, M) { // a close-coupled toilet: a skirted bow
 }
 /* a bicycle, in the seat's frame (the rider faces +z, the front wheel's front at z 0, the back wheel's back at −D): the key points
    from its size. W the handlebar's width, D the length over the wheels, H the saddle's top off the ground */
+const BIKE_WHEEL = { 20: { r: 0.254, len: 1450 }, 24: { r: 0.305, len: 1600 }, 26: { r: 0.33, len: 1680 }, 27.5: { r: 0.345, len: 1720 }, '700c': { r: 0.35, len: 1740 } }; // the tyre's outside radius (m), the bike's length (mm)
 function bikeFrame(W, D, H) {
-  const r = clamp(D * 0.2, 0.2, 0.345), zf = -r, zr = -D + r, wb = zf - zr, bb = new V3(0, r - 0.07, zr + Math.min(0.43, wb * 0.42)), sa = deg(73), crank = clamp(r * 0.5, 0.12, 0.172);
+  const bw = BIKE_WHEEL[dv('bwheel')], r = bw ? Math.min(bw.r, D * 0.24) : clamp(D * 0.2, 0.2, 0.345), zf = -r, zr = -D + r, wb = zf - zr, bb = new V3(0, r - 0.07, zr + Math.min(0.43, wb * 0.42)), sa = deg(73), crank = clamp(r * 0.5, 0.12, 0.172);
   const sy = H - 0.035, saddle = new V3(0, H, bb.z - (sy - bb.y) / Math.tan(sa) - 0.02), seatTop = new V3(0, sy - 0.06, bb.z - (sy - 0.06 - bb.y) / Math.tan(sa));
   const ha = deg(71), up = new V3(0, Math.sin(ha), -Math.cos(ha)), crown = new V3(0, r + 0.06, zf - 0.045), headTop = crown.clone().addScaledVector(up, clamp(0.1 + (H - 0.7) * 0.35, 0.09, 0.2));
   const bar = new V3(0, Math.max(headTop.y + 0.08, H + 0.03), headTop.z - 0.1), a = deg(-25);
