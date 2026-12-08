@@ -401,7 +401,7 @@ DETAIL.tv = [{ k: 'stand', ko: '받침', en: 'Stand', opts: [['feet', '양쪽 �
 const tvScreen = () => { const d = (PRESETS[S.pkey] && PRESETS[S.pkey].diag) || 65, b = (+dv('bezel') || 8), standH = dv('stand') === 'none' || S.place === 'wall' ? 0 : 70; return { d, sw: Math.round(d * 22.14), sh: Math.round(d * 12.45), b, standH }; }; // a 16:9 screen's own size (mm), its bezel, the stand under it
 DETAIL.mouseV = [DR('vang', '손잡이 면 각도', 'Grip angle', 30, 90, 57, 1, '°')];
 DETAIL.pot = [{ k: 'plid', ko: '뚜껑', en: 'Lid', opts: [['off', '없음', 'None'], ['on', '있음', 'On']], def: 'off' }, { ...FRAME_ROW('black'), ko: '손잡이 재질', en: 'Handle material' }]; // the body in the product's colour, the handles as chosen // a glass lid in a steel rim, a knob on top
-DETAIL.pan = [{ ...FRAME_ROW('black'), ko: '손잡이 재질', en: 'Handle material' }]; // as the pot: the pan itself in the product's colour, its handle as chosen (wood too)
+DETAIL.pan = [{ k: 'pfin', ko: '마감', en: 'Finish', opts: [['gloss', '유광', 'Gloss'], ['matte', '무광', 'Matte']], def: 'gloss' }, { ...FRAME_ROW('black'), ko: '손잡이 재질', en: 'Handle material' }]; // as the pot: the pan itself in the product's colour, its handle as chosen (wood too)
 DETAIL.monitor = [{ k: 'mcount', ko: '모니터 대수', en: 'Monitors', opts: [['1', '1대', 'Single'], ['2', '2대 (듀얼)', 'Dual'], ['3', '3대 (트리플)', 'Triple'], ['3u', '3대 (2 + 위 1)', 'Two, one above']], def: '1' }, // side by side, the outer ones turned in toward the person
   { ...DR('lift', '화면 아래 높이(받침에서)', 'Screen bottom above base', 20, 250, 90), apply: true }, DR('bezel', '베젤 두께', 'Bezel', 2, 30, 7),
   { k: 'stand', ko: '받침', en: 'Stand', opts: [['plate', '사각 판', 'Plate'], ['round', '원형', 'Round'], ['v', 'V자 다리', 'V legs']], def: 'plate' }];
@@ -2755,9 +2755,11 @@ function humidifierGeo(group, W, D, H) {
   own(new THREE.CylinderGeometry(0.006, 0.006, 0.003, 20).rotateX(Math.PI / 2).translate(0, S.ctrl / 1000, 0.0015), mats.trim); group.userData.ctrlZ = 0.003; // the button (its face 3 mm out)
 }
 /* a frying pan: a shallow pan with a flared wall, the handle pointing toward you */
+let PAN_GLOSS = null;
 function panGeo(group, W, D, H) {
   const own = meshIn(group), R = W / 2, h = Math.min(H, 0.055), cz = -D + R, pts = [new THREE.Vector2(0, 0.003), new THREE.Vector2(R * 0.78, 0.003), new THREE.Vector2(R * 0.86, 0.006), new THREE.Vector2(R, h), new THREE.Vector2(R - 0.003, h), new THREE.Vector2(R * 0.84, 0.008), new THREE.Vector2(0, 0.008)];
-  own(new THREE.LatheGeometry(pts, 72).translate(0, 0, cz), mats.foam); // the body, in the product's colour
+  const body = dv('pfin') === 'matte' ? mats.foam : (PAN_GLOSS ||= new THREE.MeshPhysicalMaterial({ roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.06 })); body.color = mats.foam.color; // gloss by default: a coated pan, the product's colour shared
+  own(new THREE.LatheGeometry(pts, 72).translate(0, 0, cz), body); // the body, in the product's colour
   own(new THREE.CylinderGeometry(R * 0.8, R * 0.8, 0.003, 48).translate(0, 0.0015, cz), steel); // the base
   const hl = D - W, hy = h * 0.75; // the handle: out from the rim, rising a little
   own(sweepGeo([new V3(0, hy, cz + R - 0.01), new V3(0, hy + 0.01, cz + R + hl * 0.5), new V3(0, hy + 0.025, 0)].map((p) => new V3(p.z, p.y, 0)), rrectProfile(0.011, 0.016, 0.006)).rotateY(-Math.PI / 2), frameMat(mats.pad)); // the handle, in its own material
