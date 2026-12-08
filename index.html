@@ -1060,6 +1060,25 @@ svg.ic.xmark { width: 18px; height: 18px; }
 .board .bsend { background: var(--ink); border-radius: 0; }
 .board .bsend:hover { background: #000; }
 .bhint > span { display: inline; padding: 0; } /* one line on wide screens; two on phones */
+/* the maker's line stays on one line each, smaller if it must; the visitor count under it */
+.wcard .wkick { white-space: pre; font-size: min(11px, 2.7vw); text-wrap: nowrap; }
+.wcard .wvis { margin: 0; font-size: 10.5px; color: var(--ink-2); opacity: 0.8; font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+.wcard .wvis b { font-weight: 600; color: var(--ink); }
+.wcard .wvis i { font-style: normal; margin: 0 4px; color: var(--line-2, #bbb); }
+.wcard .wvis[hidden] { display: none; }
+/* phones: a shorter card */
+@media (max-width: 560px) {
+  .wcard { padding: 20px 20px 14px; gap: 10px; }
+  .wcard .wx { top: 10px; right: 10px; }
+  .wcard .wm { font-size: 22px; }
+  .wcard .wsub { margin-top: -6px; }
+  .wart { max-height: 128px; }
+  .wcard .wlead { font-size: 13px; line-height: 1.5; }
+  .wcard .whow { padding: 9px 0; }
+  .wcard .whow p { font-size: 12px; }
+  .wcard .wgo { height: 40px; }
+  .wcard .wfoot { gap: 6px; }
+}
 /* the welcome button: plain black, no ring round it */
 .wcard .wgo, .wcard .wgo:focus, .wcard .wgo:focus-visible { outline: none; box-shadow: none !important; border: 0; }
 /* colours: a little air between the picked colour and its code */
@@ -1398,6 +1417,7 @@ html.pv .overlay .guide { display: none !important; }
       <p class="wkick"><span data-en="Designed &amp; built by a ">일상적인 제품들의 스케일 추측 문제를 해결하기 위해
 </span><a class="wme" href="https://instagram.com/hyeym" target="_blank" rel="noopener" data-en="product designer">제품디자이너</a><span data-en=" as a side project
 to solve everyday product scale guesswork.">가 직접 기획·제작한 사이드 프로젝트입니다.</span></p>
+      <p class="wvis" id="welcomeVis" hidden><span data-en="Today">오늘</span> <b id="visToday">0</b> <i aria-hidden="true">/</i> <span data-en="Total">전체</span> <b id="visTotal">0</b></p>
     </div>
   </div>
 </div>
@@ -6535,6 +6555,7 @@ function loungeGeo(group, W, D, H, M) {
 }
 /* a toilet against the wall (−D): a tapering pedestal, the bowl's rim, the seat ring on it at H, the lid up against the tank, a dual
    flush button on the tank's lid */
+const TOILET_LID = { a: null }; // how far the lid is up (0 shut, 1 up against the tank), kept across rebuilds
 function toiletGeo(group, W, D, H, M) { // a close-coupled toilet: a skirted bowl to the wall, a flat seat, its lid up against the tank, the tank on the back deck
   const own = meshIn(group), white = new THREE.MeshStandardMaterial({ color: 0xf7f7f5, roughness: 0.28 }), rw = W / 2, td = 0.19, rimY = H - 0.024, N = 72;
   const tankF = -D + td, hingeZ = tankF + 0.036, riw = rw * 0.6, ril = Math.max(0.11, Math.min(0.15, (-hingeZ - 0.1) / 2)), zcb = -(0.055 + ril); // the opening: an egg under the seat's hole
@@ -6554,14 +6575,14 @@ function toiletGeo(group, W, D, H, M) { // a close-coupled toilet: a skirted bow
   own(new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2).scale(riw * 0.5, 1, ril * 0.45).translate(0, rimY - 0.17, zcb + 0.02), new THREE.MeshStandardMaterial({ color: 0xbcd3dd, roughness: 0.08 })); // the water
   // the seat: a flat D with an egg-shaped hole, from the front of the rim back to the hinge
   const sOut = dShape(rw - 0.004, -0.004, hingeZ - 0.012, 5), sIn = egg(riw + 0.006, ril + 0.006, zcb), st = 0.02;
-  own(strip(sOut, rimY + 0.004 + st, sIn, rimY + 0.004 + st, true), white); own(strip(sOut, rimY + 0.004, sOut, rimY + 0.004 + st, true), white); own(strip(sIn, rimY + 0.004, sIn, rimY + 0.004 + st, false), white);
+  own(strip(sOut, rimY + 0.004 + st, sIn, rimY + 0.004 + st, true), M); own(strip(sOut, rimY + 0.004, sOut, rimY + 0.004 + st, true), M); own(strip(sIn, rimY + 0.004, sIn, rimY + 0.004 + st, false), M);
   for (const sx of [-1, 1]) { own(new THREE.CylinderGeometry(0.009, 0.009, 0.05, 16).rotateZ(Math.PI / 2).translate(sx * rw * 0.42, rimY + 0.012, hingeZ), steel); } // the hinges
   // the lid, up: hinged at the seat's back, leaning a little back onto the tank's front edge
-  const lid = new THREE.Group(); lid.position.set(0, rimY + 0.006 + st, hingeZ); lid.rotation.x = -deg(92); group.add(lid);
+  const lid = new THREE.Group(); lid.position.set(0, rimY + 0.006 + st, hingeZ); lid.rotation.x = -deg(92) * (TOILET_LID.a ?? 0); group.add(lid); group.userData.toiletLid = lid; // shut by default; Play lifts it
   const lOut = dShape(rw - 0.002, -0.002 - hingeZ, -0.008, 5).map(([x, z]) => [x, z]), lp = [], li = [];
   for (const y of [0, 0.018]) { lp.push(0, y, (lOut[N / 4][1] + lOut[3 * N / 4][1]) / 2); lOut.forEach(([x, z]) => lp.push(x, y, z)); }
   for (let i = 0; i < N; i++) { const j = (i + 1) % N; li.push(0, 1 + j, 1 + i, N + 1, N + 2 + i, N + 2 + j, 1 + i, 1 + j, N + 2 + i, 1 + j, N + 2 + j, N + 2 + i); }
-  meshIn(lid)(geo(lp, li), white);
+  meshIn(lid)(geo(lp, li), M); // the seat and lid in the product's colour, as the bowl
   // the tank on the back deck: square-ish, its lid lipped over, a chrome lever on its front left
   const tw = Math.max(W * 0.94, 0.34), th = 0.36;
   own(new RoundedBoxGeometry(tw, th, td - 0.006, 4, 0.03).translate(0, rimY + th / 2, -D + td / 2 + 0.002), M);
@@ -9001,7 +9022,7 @@ function syncUI() {
   { const cmp = S.mode === 'compare', off = (carried() && !(S.source === 'box' && S.look === 'parcel')) || (lookOnly() && !lookAtIt() && !(S.source === 'box' && S.look === 'parcel')); for (const [id, on, ko, en] of [['btnMode', !cmp, '사용하기', 'In use'], ['btnCmp', cmp, '나란히', 'Compare']]) { const b = $(id); icoBtn(b, id === 'btnMode' ? 'inuse' : 'compare', ko, en); b.setAttribute('aria-pressed', String(on)); b.disabled = off; } } // in use or side by side: two buttons, the one picked dark; a ring, a sheet, a phone laid on the desk or a mug set down is only looked at
   $('modelOpts').hidden = !isModel; $('backToBox').hidden = !isModel;
   syncPlay();
-  $('btnPlay').disabled = handKind() === 'clutch' || (S.source === 'box' && (S.look === 'snowman' || S.look === 'teddy')) || (lookAtIt() && !grabbable() && !(holder.userData.door && holder.userData.door.auto) && !(S.plan && (S.plan.kind === 'pot2' || (S.plan.kind === 'bar' && S.source === 'box' && (S.look === 'pan' || S.look === 'kettle'))))) || (S.mode === 'compare' && S.place !== 'hand') || (A.chair === 'product' && !officeDesk()) || S.place === 'head' || S.place === 'back';
+  $('btnPlay').disabled = !holder.userData.toiletLid && (handKind() === 'clutch' || (S.source === 'box' && (S.look === 'snowman' || S.look === 'teddy')) || (lookAtIt() && !grabbable() && !(holder.userData.door && holder.userData.door.auto) && !(S.plan && (S.plan.kind === 'pot2' || (S.plan.kind === 'bar' && S.source === 'box' && (S.look === 'pan' || S.look === 'kettle'))))) || (S.mode === 'compare' && S.place !== 'hand') || (A.chair === 'product' && !officeDesk()) || S.place === 'head' || S.place === 'back');
   const fpBtn = $('views').querySelector('[data-view="first"]'); // worn things can't be seen from your own eyes
   fpBtn.disabled = S.place === 'head' || S.place === 'back';
   fpBtn.title = S.place === 'head' ? L('머리에 쓰는 제품은 1인칭으로 볼 수 없어요', "Worn on the head, so there's nothing to see from the eyes") : '';
@@ -9640,6 +9661,7 @@ function syncPlay() {
 }
 function play() {
   anim.played = true; syncPlay();
+  if (holder.userData.toiletLid) return; // a toilet: Play only lifts the lid
   if (foldKind()) { refresh({ rebuild: true }); Object.assign(anim, { phase: 'unfold', t: 0, open: 0, reach: 1 }); return; } // a foldable opens in the hands
   if (reduceMotion) { anim.reach = 1; anim.pour = 0; anim.fill = isDispense() ? 0.85 : 0; anim.open = (S.plan && (S.plan.kind === 'pull' || S.plan.kind === 'bookTurn')) || bookInHand() ? 1 : 0; anim.lift = S.lift; setLift(holder, anim.lift); return; }
   if (furn() === 'coffee' && S.mode === 'use') { // show the lift-up: top goes up, then the hand reaches it
@@ -9699,6 +9721,12 @@ function setGhost(on) {
   for (const m of [mats.body, mats.joint, mats.band, mats.seat, mats.seatFrame]) { m.transparent = on; m.opacity = on ? 0.3 : 1; m.depthWrite = !on; m.needsUpdate = true; }
 }
 
+/* a toilet's lid: shut by default and with no one there; Play lifts it */
+function toiletLidStep(dt) {
+  const lid = holder.userData.toiletLid; if (!lid) return;
+  const want = human.visible && anim.played ? 1 : 0, a = TOILET_LID.a ?? want, n = reduceMotion ? want : a + Math.sign(want - a) * Math.min(Math.abs(want - a), dt / 0.7);
+  TOILET_LID.a = n; const e = n * n * (3 - 2 * n); lid.rotation.x = -deg(92) * e;
+}
 const clock = new THREE.Clock();
 function tick() {
   const pv = personVis(); setGhost(pv === 'ghost'); human.visible = pv !== 'off'; syncGhostBtn();
@@ -9709,6 +9737,7 @@ function tick() {
   placeExtras(pose);
   if (S.view === 'first') firstPerson(pose);
   else (isOrtho() ? controlsO : controlsP).update(dt); // the time since the last frame: the turntable turns as fast on a 120 Hz phone as on a 60 Hz screen
+  toiletLidStep(dt);
   drawScene(true);
   updateOverlay(pose);
   if (ghostWait && anim.phase !== 'reach' && !--ghostWait) S.autoGhost = hiddenByPerson(); // not while the hands are on their way: judged where they end up
@@ -10657,6 +10686,20 @@ document.addEventListener('touchmove', (e) => { if (e.touches.length > 1 && !e.t
   $('welcomeX').addEventListener('click', close);
   W.addEventListener('click', (e) => { if (e.target === W) close(); });
   if (!off) { W.hidden = false; document.addEventListener('keydown', esc, true); requestAnimationFrame(() => $('welcomeGo').focus({ preventScroll: true })); }
+}
+
+{ // visitors, today / all time: a free counter (no sign-up); each browser counts once a day, on the live site only
+  const NS = 'https://abacus.jasoncameron.dev', SPACE = 'human-scale-site';
+  const day = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10).replace(/-/g, ''); // the day in Korea
+  let seen = ''; try { seen = localStorage.getItem('hs-visit-day') || ''; } catch {}
+  const live = /(^|\.)human-scale\.vercel\.app$|\.github\.io$/.test(location.hostname), hit = live && seen !== day;
+  const one = (k) => fetch(`${NS}/${hit ? 'hit' : 'get'}/${SPACE}/${k}`, { cache: 'no-store' }).then((r) => r.json()).then((j) => (Number.isFinite(j.value) ? j.value : 0)).catch(() => null);
+  Promise.all([one('d' + day), one('total')]).then(([d, t]) => {
+    if (t == null) return; // the counter is down: show nothing
+    if (hit) { try { localStorage.setItem('hs-visit-day', day); } catch {} }
+    const f = (n) => Number(n || 0).toLocaleString('en-US');
+    $('visToday').textContent = f(d); $('visTotal').textContent = f(t); $('welcomeVis').hidden = false;
+  });
 }
 
 /* ---------- model files: the product as drawn, at its size now, in millimetres ----------

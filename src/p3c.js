@@ -3263,6 +3263,7 @@ function loungeGeo(group, W, D, H, M) {
 }
 /* a toilet against the wall (−D): a tapering pedestal, the bowl's rim, the seat ring on it at H, the lid up against the tank, a dual
    flush button on the tank's lid */
+const TOILET_LID = { a: null }; // how far the lid is up (0 shut, 1 up against the tank), kept across rebuilds
 function toiletGeo(group, W, D, H, M) { // a close-coupled toilet: a skirted bowl to the wall, a flat seat, its lid up against the tank, the tank on the back deck
   const own = meshIn(group), white = new THREE.MeshStandardMaterial({ color: 0xf7f7f5, roughness: 0.28 }), rw = W / 2, td = 0.19, rimY = H - 0.024, N = 72;
   const tankF = -D + td, hingeZ = tankF + 0.036, riw = rw * 0.6, ril = Math.max(0.11, Math.min(0.15, (-hingeZ - 0.1) / 2)), zcb = -(0.055 + ril); // the opening: an egg under the seat's hole
@@ -3282,14 +3283,14 @@ function toiletGeo(group, W, D, H, M) { // a close-coupled toilet: a skirted bow
   own(new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2).scale(riw * 0.5, 1, ril * 0.45).translate(0, rimY - 0.17, zcb + 0.02), new THREE.MeshStandardMaterial({ color: 0xbcd3dd, roughness: 0.08 })); // the water
   // the seat: a flat D with an egg-shaped hole, from the front of the rim back to the hinge
   const sOut = dShape(rw - 0.004, -0.004, hingeZ - 0.012, 5), sIn = egg(riw + 0.006, ril + 0.006, zcb), st = 0.02;
-  own(strip(sOut, rimY + 0.004 + st, sIn, rimY + 0.004 + st, true), white); own(strip(sOut, rimY + 0.004, sOut, rimY + 0.004 + st, true), white); own(strip(sIn, rimY + 0.004, sIn, rimY + 0.004 + st, false), white);
+  own(strip(sOut, rimY + 0.004 + st, sIn, rimY + 0.004 + st, true), M); own(strip(sOut, rimY + 0.004, sOut, rimY + 0.004 + st, true), M); own(strip(sIn, rimY + 0.004, sIn, rimY + 0.004 + st, false), M);
   for (const sx of [-1, 1]) { own(new THREE.CylinderGeometry(0.009, 0.009, 0.05, 16).rotateZ(Math.PI / 2).translate(sx * rw * 0.42, rimY + 0.012, hingeZ), steel); } // the hinges
   // the lid, up: hinged at the seat's back, leaning a little back onto the tank's front edge
-  const lid = new THREE.Group(); lid.position.set(0, rimY + 0.006 + st, hingeZ); lid.rotation.x = -deg(92); group.add(lid);
+  const lid = new THREE.Group(); lid.position.set(0, rimY + 0.006 + st, hingeZ); lid.rotation.x = -deg(92) * (TOILET_LID.a ?? 0); group.add(lid); group.userData.toiletLid = lid; // shut by default; Play lifts it
   const lOut = dShape(rw - 0.002, -0.002 - hingeZ, -0.008, 5).map(([x, z]) => [x, z]), lp = [], li = [];
   for (const y of [0, 0.018]) { lp.push(0, y, (lOut[N / 4][1] + lOut[3 * N / 4][1]) / 2); lOut.forEach(([x, z]) => lp.push(x, y, z)); }
   for (let i = 0; i < N; i++) { const j = (i + 1) % N; li.push(0, 1 + j, 1 + i, N + 1, N + 2 + i, N + 2 + j, 1 + i, 1 + j, N + 2 + i, 1 + j, N + 2 + j, N + 2 + i); }
-  meshIn(lid)(geo(lp, li), white);
+  meshIn(lid)(geo(lp, li), M); // the seat and lid in the product's colour, as the bowl
   // the tank on the back deck: square-ish, its lid lipped over, a chrome lever on its front left
   const tw = Math.max(W * 0.94, 0.34), th = 0.36;
   own(new RoundedBoxGeometry(tw, th, td - 0.006, 4, 0.03).translate(0, rimY + th / 2, -D + td / 2 + 0.002), M);
