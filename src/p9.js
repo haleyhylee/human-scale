@@ -778,3 +778,26 @@ let openCoffee = () => {}; // the coffee card: openCoffee(onDownload?) — with 
   const hint = () => { $('vecHint').textContent = isTrueScale() ? L(`지금 보기(${S.view === 'top' ? '평면' : S.view === 'side' ? '측면' : '정면'})는 1:1 실제 크기(mm)로 받아져요. 보이는 선만 담겨요.`, `This view (${S.view}) comes out 1:1, real size in mm. Only the lines you can see.`) : L('지금 보기는 화면 모양 그대로예요(실척 아님). 1:1 도면은 정면·측면·평면 보기에서 받아 주세요.', 'This view comes out as on screen (not to scale). For 1:1, use the front, side or top view.'); };
   $('btnExpOpen').addEventListener('click', hint); hint();
 }
+
+/* the owner's view of the import-error log: open the site with #importlog, give the guestbook password */
+{
+  const show = async () => {
+    if (location.hash !== '#importlog') return;
+    const pw = prompt(L('관리자 비밀번호', 'Owner password')); if (!pw) return;
+    const api = /\.vercel\.app$/.test(location.hostname) ? '/api/importlog' : 'https://human-scale.vercel.app/api/importlog';
+    const call = (b) => fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...b, pw }) }).then((r) => r.json().then((j) => ({ ok: r.ok, j })));
+    let res; try { res = await call({ list: true }); } catch { alert(L('불러오지 못했어요', 'Could not load')); return; }
+    if (!res.ok) { alert(res.j.error === 'wrong-password' ? L('비밀번호가 틀렸어요', 'Wrong password') : res.j.error === 'locked' ? L('잠시 후 다시 해 주세요', 'Try again later') : L('불러오지 못했어요', 'Could not load') + ' (' + res.j.error + ')'); return; }
+    const esc = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    const kb = (n) => (n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.round(n / 1024) + ' KB');
+    const box = document.createElement('div');
+    box.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#fff;overflow:auto;padding:20px;font:13px/1.45 var(--font-body,system-ui);color:#111';
+    const rows = res.j.items.map((x) => `<tr><td>${esc(new Date(x.t).toLocaleString())}</td><td>${esc(x.name)}</td><td>${esc(x.ext)}</td><td style="text-align:right">${kb(x.size)}</td><td>${esc(x.err)}</td><td style="font-family:monospace;font-size:11px">${esc(x.head)}</td><td style="font-size:11px;color:#777">${esc(x.ua)}</td></tr>`).join('');
+    box.innerHTML = `<div style="display:flex;gap:10px;align-items:center;margin-bottom:12px"><b style="font-size:16px">${L('모델 불러오기 오류', 'Model import errors')} · ${res.j.items.length}</b><span style="flex:1"></span><button type="button" data-a="clear">${L('모두 지우기', 'Clear all')}</button><button type="button" data-a="close">${L('닫기', 'Close')}</button></div>`
+      + (rows ? `<table style="border-collapse:collapse;width:100%"><thead><tr style="text-align:left;border-bottom:1px solid #ccc"><th>${L('시간', 'Time')}</th><th>${L('파일', 'File')}</th><th>${L('형식', 'Type')}</th><th>${L('크기', 'Size')}</th><th>${L('오류', 'Error')}</th><th>${L('첫 바이트', 'First bytes')}</th><th>${L('브라우저', 'Browser')}</th></tr></thead><tbody>${rows}</tbody></table>` : `<p>${L('아직 기록된 오류가 없어요.', 'No errors logged yet.')}</p>`);
+    box.querySelectorAll('th').forEach((c) => { c.style.whiteSpace = 'nowrap'; }); box.querySelectorAll('td,th').forEach((c) => { c.style.padding = '6px 8px'; c.style.borderBottom = '1px solid #eee'; c.style.verticalAlign = 'top'; });
+    box.addEventListener('click', async (e) => { const a = e.target.dataset && e.target.dataset.a; if (a === 'close') { box.remove(); history.replaceState(null, '', location.pathname + location.search); } else if (a === 'clear' && confirm(L('기록을 모두 지울까요?', 'Clear the whole log?'))) { const r = await call({ clear: true }).catch(() => null); if (r && r.ok) { box.remove(); location.hash = ''; } } });
+    document.body.appendChild(box);
+  };
+  addEventListener('hashchange', show); setTimeout(show, 800);
+}

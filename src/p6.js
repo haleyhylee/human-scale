@@ -345,13 +345,22 @@ function guessUnit(obj) {
   const m = Math.max(s.x, s.y, s.z);
   return m > 40 ? 0.001 : m > 4 ? 0.01 : 1;
 }
+/* a file that would not open: a few facts about it (never the file) go to the owner's log, to find which files break */
+const IMPORT_LOG_API = /\.vercel\.app$/.test(location.hostname) ? '/api/importlog' : 'https://human-scale.vercel.app/api/importlog';
+function logImportErr(f, ext, err, buf) {
+  try {
+    const head = buf ? [...new Uint8Array(buf.slice(0, 16))].map((x) => x.toString(16).padStart(2, '0')).join(' ') : '';
+    fetch(IMPORT_LOG_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify({ name: f.name, size: f.size, ext, err: String((err && (err.message || err)) || err).slice(0, 300), head, ua: navigator.userAgent, lang: LANG }) }).catch(() => {});
+  } catch {}
+}
 $('fileIn').addEventListener('change', async (e) => {
   const f = e.target.files && e.target.files[0];
   if (!f) return;
   const ext = f.name.split('.').pop().toLowerCase();
   setMsg('fileStatus', L(`${f.name} 불러오는 중…`, `Loading ${f.name}…`));
+  let buf = null;
   try {
-    const buf = await f.arrayBuffer();
+    buf = await f.arrayBuffer();
     let obj;
     if (ext === 'glb') obj = (await gltfLoader.parseAsync(buf, '')).scene;
     else if (ext === 'gltf') obj = (await gltfLoader.parseAsync(new TextDecoder().decode(buf), '')).scene;
@@ -363,6 +372,7 @@ $('fileIn').addEventListener('change', async (e) => {
       o.castShadow = true; o.receiveShadow = true;
       if (ext === 'obj') o.material = mats.foam;
     });
+    { const sz = new THREE.Box3().setFromObject(obj).getSize(new V3()); if (!(sz.x + sz.y + sz.z > 0) || !isFinite(sz.x + sz.y + sz.z)) throw new Error('empty or broken geometry'); } // read, but nothing to show
     modelRaw = obj;
     S.unit = guessUnit(obj);
     $('unitSel').value = String(S.unit);
@@ -375,9 +385,10 @@ $('fileIn').addEventListener('change', async (e) => {
     const P = dims();
     setMsg('fileStatus', L(`${f.name} · ${mmi(P.W)} × ${mmi(P.D)} × ${mmi(P.H)} mm로 읽었어요. 크기가 이상하면 단위를 바꿔 보세요.`, `${f.name} read as ${mmi(P.W)} × ${mmi(P.D)} × ${mmi(P.H)} mm. If the size looks wrong, change the unit.`));
   } catch (err) {
+    logImportErr(f, ext, err, buf);
     setMsg('fileStatus', ext === 'gltf'
-      ? L('이 GLTF는 외부 파일을 참조해서 열 수 없어요. GLB 한 파일로 내보내 주세요.', "This GLTF refers to outside files, so it can't open. Export a single GLB instead.")
-      : L('파일을 읽지 못했어요. GLB, OBJ, STL 파일인지 확인해 주세요.', "Couldn't read the file. Check that it's GLB, OBJ or STL."));
+      ? L('이 GLTF는 외부 파일을 참조해서 열 수 없어요. GLB 한 파일로 내보내 주세요. (고치는 데 쓰려고 파일 이름·크기·형식만 기록돼요. 파일은 저장되지 않아요.)', "This GLTF refers to outside files, so it can't open. Export a single GLB instead. (Its name, size and format are logged so we can fix this; the file itself is never kept.)")
+      : L('파일을 읽지 못했어요. GLB, OBJ, STL 파일인지 확인해 주세요. (고치는 데 쓰려고 파일 이름·크기·형식만 기록돼요. 파일은 저장되지 않아요.)', "Couldn't read the file. Check that it's GLB, OBJ or STL. (Its name, size and format are logged so we can fix this; the file itself is never kept.)"));
   }
   e.target.value = '';
 });
