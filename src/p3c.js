@@ -187,7 +187,6 @@ const customMat = () => { CUSTOM_M = CUSTOM_M || new THREE.MeshStandardMaterial(
 function frameMatOf(v, body) {
   FMATS = FMATS || { black: new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.45, metalness: 0.35 }), white: new THREE.MeshStandardMaterial({ color: 0xf1f1ee, roughness: 0.45, metalness: 0.05 }), chrome: new THREE.MeshStandardMaterial({ color: 0xdcdee0, metalness: 1, roughness: 0.12, envMapIntensity: 1 }), alu: new THREE.MeshStandardMaterial({ color: 0xc3c7cb, roughness: 0.32, metalness: 0.75 }) };
   if (!FMATS.chrome.envMap && mats.metal.envMap) { FMATS.chrome.envMap = mats.metal.envMap; FMATS.alu.envMap = mats.metal.envMap; FMATS.chrome.needsUpdate = FMATS.alu.needsUpdate = true; }
-  if (v === 'gmetal') return (FMATS.gmetal ||= new THREE.MeshStandardMaterial({ color: 0x9da1a6, roughness: 0.5, metalness: 0.45 })); // matte grey metal (a pan's body)
   if (v === 'coat') return darkGloss;
   if (v === 'custom') return customMat();
   return v === 'same' || v == null ? body : v === 'solid' ? mats.foam : v === 'wood' ? TOP_MAT.wood : FMATS[v] || body;
@@ -399,7 +398,7 @@ DETAIL.fmirror = [{ k: 'stand', ko: '받침', en: 'Stand', opts: [['easel', '뒷
 DETAIL.tv = [{ k: 'stand', ko: '받침', en: 'Stand', opts: [['feet', '양쪽 다리', 'Feet'], ['pedestal', '가운데 받침', 'Pedestal'], ['none', '없음 (벽걸이)', 'None (wall)']], def: () => (S.place === 'wall' ? 'none' : 'feet'), apply: true }, DR('bezel', '베젤 두께', 'Bezel', 2, 40, () => ((PRESETS[S.pkey] && PRESETS[S.pkey].diag) >= 98 ? 10 : 8))];
 const tvScreen = () => { const d = (PRESETS[S.pkey] && PRESETS[S.pkey].diag) || 65, b = (+dv('bezel') || 8), standH = dv('stand') === 'none' || S.place === 'wall' ? 0 : 70; return { d, sw: Math.round(d * 22.14), sh: Math.round(d * 12.45), b, standH }; }; // a 16:9 screen's own size (mm), its bezel, the stand under it
 DETAIL.mouseV = [DR('vang', '손잡이 면 각도', 'Grip angle', 30, 90, 57, 1, '°')];
-DETAIL.pan = [{ ...FRAME_ROW('gmetal'), ko: '팬 재질', en: 'Pan material', opts: [['gmetal', '무광 메탈 (회색)', 'Matte grey metal'], ['coat', '블랙 코팅', 'Black non-stick'], ...FMAT_OPTS] }]; // the pan's metal body: grey by default, so it shows on a black hob
+DETAIL.pan = [{ ...FRAME_ROW('black'), ko: '팬 재질', en: 'Pan material', opts: [['coat', '블랙 코팅', 'Black non-stick'], ...FMAT_OPTS] }]; // the pan's metal body: black metal by default (the hob a shade lighter and glossy, so it shows)
 DETAIL.monitor = [{ k: 'mcount', ko: '모니터 대수', en: 'Monitors', opts: [['1', '1대', 'Single'], ['2', '2대 (듀얼)', 'Dual'], ['3', '3대 (트리플)', 'Triple'], ['3u', '3대 (2 + 위 1)', 'Two, one above']], def: '1' }, // side by side, the outer ones turned in toward the person
   { ...DR('lift', '화면 아래 높이(받침에서)', 'Screen bottom above base', 20, 250, 90), apply: true }, DR('bezel', '베젤 두께', 'Bezel', 2, 30, 7),
   { k: 'stand', ko: '받침', en: 'Stand', opts: [['plate', '사각 판', 'Plate'], ['round', '원형', 'Round'], ['v', 'V자 다리', 'V legs']], def: 'plate' }];
@@ -3618,7 +3617,7 @@ function buildSurface() {
     box(surface, w, h - 0.13, d, E.c, 0.1 + (h - 0.13) / 2, EDGE - d / 2, mats.surface);
     box(surface, w, 0.1, d - 0.07, E.c, 0.05, EDGE - 0.07 - (d - 0.07) / 2, mats.surface);
     box(surface, w + 0.02, 0.03, d + 0.02, E.c, h - 0.015, EDGE - d / 2 + 0.01, mats.surfaceTop);
-    if (cookOn() && !S.cookOff) { const P2 = dims(), iw = Math.max(0.58, P2.W + 0.1), id = Math.min(d - 0.06, 0.52), glass = new THREE.MeshPhysicalMaterial({ color: 0x0b0b0c, roughness: 0.12, clearcoat: 1 }); // an induction hob flush in the counter, centred under the pan
+    if (cookOn() && !S.cookOff) { const P2 = dims(), iw = Math.max(0.58, P2.W + 0.1), id = Math.min(d - 0.06, 0.52), glass = new THREE.MeshPhysicalMaterial({ color: 0x2c2e32, roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.02 }); // gloss glass, a shade lighter than a black pan // an induction hob flush in the counter, centred under the pan
       const bz = S.look === 'pan' ? -P2.D + P2.W / 2 : -P2.D / 2, hz = clamp(bz, EDGE - d + 0.03 + id / 2, EDGE - 0.03 - id / 2); box(surface, iw, 0.004, id, E.c, h + 0.0005, hz, glass); // the zone under the pan's body, not its handle
       const ring = new THREE.Mesh(new THREE.RingGeometry(Math.max(0.06, Math.min(P2.W, P2.D) / 2 * 0.8), Math.max(0.065, Math.min(P2.W, P2.D) / 2 * 0.8 + 0.004), 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x8a8d92 })); ring.position.set(E.c, h + 0.0027, bz); surface.add(ring);
       for (const sx of [-1, 1]) { const r2 = new THREE.Mesh(new THREE.RingGeometry(0.07, 0.074, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x55585c })); r2.position.set(E.c + sx * iw * 0.33, h + 0.0027, hz - id * 0.18); if (iw > 0.7) surface.add(r2); } }
