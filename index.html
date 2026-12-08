@@ -10420,8 +10420,8 @@ $('fileIn').addEventListener('change', async (e) => {
   } catch (err) {
     logImportErr(f, ext, err, buf);
     setMsg('fileStatus', ext === 'gltf'
-      ? L('이 GLTF는 외부 파일을 참조해서 열 수 없어요. GLB 한 파일로 내보내 주세요. (고치는 데 쓰려고 파일 이름·크기·형식만 기록돼요. 파일은 저장되지 않아요.)', "This GLTF refers to outside files, so it can't open. Export a single GLB instead. (Its name, size and format are logged so we can fix this; the file itself is never kept.)")
-      : L('파일을 읽지 못했어요. GLB, OBJ, STL 파일인지 확인해 주세요. (고치는 데 쓰려고 파일 이름·크기·형식만 기록돼요. 파일은 저장되지 않아요.)', "Couldn't read the file. Check that it's GLB, OBJ or STL. (Its name, size and format are logged so we can fix this; the file itself is never kept.)"));
+      ? L('이 GLTF는 외부 파일을 참조해서 열 수 없어요. GLB 한 파일로 내보내 주세요.', "This GLTF refers to outside files, so it can't open. Export a single GLB instead.")
+      : L('파일을 읽지 못했어요. GLB, OBJ, STL 파일인지 확인해 주세요.', "Couldn't read the file. Check that it's GLB, OBJ or STL."));
   }
   e.target.value = '';
 });
