@@ -6999,7 +6999,11 @@ function buildSurface() {
     const pl = plinthSize(), glass = S.surf && S.surf.plinthMat === 'glass', pm = glass ? TOP_MAT.glass : mats.surface; // solid, or glass
     const pr = Math.min(((S.surf && S.surf.plinthR) || 0) / 1000, Math.min(pl.w, pl.d) / 2 - 0.001);
     const put = (geo) => { const m = new THREE.Mesh(geo, pm); m.position.set(E.c, pl.h / 2, -E.d / 2); m.castShadow = !glass; m.receiveShadow = true; m.userData.own = true; surface.add(m); };
-    if (S.surf && S.surf.plinthForm === 'cyl') put(new THREE.CylinderGeometry(0.5, 0.5, 1, 96).scale(pl.w, pl.h, pl.d)); // a round plinth, W across (D the other way)
+    if (S.surf && S.surf.plinthForm === 'cyl') { // a round plinth, W across (D the other way), its top and bottom rims rounded by the radius set
+      const rw = pl.w / 2, r = Math.min(((S.surf && S.surf.plinthR) || 0) / 1000, rw - 0.001, pl.h / 2 - 0.001);
+      if (r > 0.0005) { const pts = [new THREE.Vector2(0, -pl.h / 2)], n = 10; for (let i = 0; i <= n; i++) { const a = -Math.PI / 2 + (i / n) * (Math.PI / 2); pts.push(new THREE.Vector2(rw - r + r * Math.cos(a), -pl.h / 2 + r + r * Math.sin(a))); } for (let i = 0; i <= n; i++) { const a = (i / n) * (Math.PI / 2); pts.push(new THREE.Vector2(rw - r + r * Math.cos(a), pl.h / 2 - r + r * Math.sin(a))); } pts.push(new THREE.Vector2(0, pl.h / 2));
+        const g = new THREE.LatheGeometry(pts, 96).scale(1, 1, pl.d / pl.w); g.computeVertexNormals(); put(g); }
+      else put(new THREE.CylinderGeometry(0.5, 0.5, 1, 96).scale(pl.w, pl.h, pl.d)); }
     else if (pr > 0 || glass) put(pr > 0 ? new RoundedBoxGeometry(pl.w, pl.h, pl.d, 6, pr) : new THREE.BoxGeometry(pl.w, pl.h, pl.d)); // rounded edges, as set
     else box(surface, pl.w, pl.h, pl.d, E.c, pl.h / 2, -E.d / 2, mats.surface); // centred under the product (or the row of mockups, fronts in line)
   } else if (S.place === 'table') {
