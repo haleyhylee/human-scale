@@ -401,7 +401,7 @@ DETAIL.fmirror = [{ k: 'stand', ko: '받침', en: 'Stand', opts: [['easel', '뒷
 DETAIL.tv = [{ k: 'stand', ko: '받침', en: 'Stand', opts: [['feet', '양쪽 다리', 'Feet'], ['pedestal', '가운데 받침', 'Pedestal'], ['none', '없음 (벽걸이)', 'None (wall)']], def: () => (S.place === 'wall' ? 'none' : 'feet'), apply: true }, DR('bezel', '베젤 두께', 'Bezel', 2, 40, () => ((PRESETS[S.pkey] && PRESETS[S.pkey].diag) >= 98 ? 10 : 8))];
 const tvScreen = () => { const d = (PRESETS[S.pkey] && PRESETS[S.pkey].diag) || 65, b = (+dv('bezel') || 8), standH = dv('stand') === 'none' || S.place === 'wall' ? 0 : 70; return { d, sw: Math.round(d * 22.14), sh: Math.round(d * 12.45), b, standH }; }; // a 16:9 screen's own size (mm), its bezel, the stand under it
 DETAIL.mouseV = [DR('vang', '손잡이 면 각도', 'Grip angle', 30, 90, 57, 1, '°')];
-DETAIL.pot = [{ k: 'plid', ko: '뚜껑', en: 'Lid', opts: [['off', '없음', 'None'], ['on', '있음', 'On']], def: 'off' }]; // a glass lid in a steel rim, a knob on top
+DETAIL.pot = [{ k: 'plid', ko: '뚜껑', en: 'Lid', opts: [['off', '없음', 'None'], ['on', '있음', 'On']], def: 'off' }, { ...FRAME_ROW('black'), ko: '손잡이 재질', en: 'Handle material' }]; // the body in the product's colour, the handles as chosen // a glass lid in a steel rim, a knob on top
 DETAIL.pan = [{ ...FRAME_ROW('black'), ko: '팬 재질', en: 'Pan material', opts: [['coat', '블랙 코팅', 'Black non-stick'], ...FMAT_OPTS] }]; // the pan's metal body: black metal by default (the hob a shade lighter and glossy, so it shows)
 DETAIL.monitor = [{ k: 'mcount', ko: '모니터 대수', en: 'Monitors', opts: [['1', '1대', 'Single'], ['2', '2대 (듀얼)', 'Dual'], ['3', '3대 (트리플)', 'Triple'], ['3u', '3대 (2 + 위 1)', 'Two, one above']], def: '1' }, // side by side, the outer ones turned in toward the person
   { ...DR('lift', '화면 아래 높이(받침에서)', 'Screen bottom above base', 20, 250, 90), apply: true }, DR('bezel', '베젤 두께', 'Bezel', 2, 30, 7),
@@ -2388,7 +2388,7 @@ function buildProduct() {
   else if (S.look === 'ricecooker' && S.shape === 'box') riceCookerGeo(holder, W, D, Hh);
   else if (S.look === 'humidifier' && S.shape === 'box') humidifierGeo(holder, W, D, Hh);
   else if (S.look === 'pan' && S.shape === 'box') { DET_ON = true; try { panGeo(holder, W, D, Hh); } finally { DET_ON = false; } }
-  else if (S.look === 'pot' && S.shape === 'box') potGeo(holder, W, D, Hh);
+  else if (S.look === 'pot' && S.shape === 'box') { DET_ON = true; try { potGeo(holder, W, D, Hh); } finally { DET_ON = false; } }
   else if (S.look === 'kettle' && S.shape === 'box') kettleGeo(holder, W, D, Hh);
   else if (S.look === 'fridge' && S.shape === 'box') fridgeGeo(holder, W, D, Hh);
   else if (S.look === 'standac' && S.shape === 'box') standAcGeo(holder, W, D, Hh);
@@ -2776,9 +2776,9 @@ function potLoopGeo() {
 function potGeo(group, W, D, H) {
   const own = meshIn(group), R = W / 2, cz = -W / 2, t = 0.0025, V2 = THREE.Vector2; // round: W is the diameter (D follows it)
   const wall = [new V2(0, 0), new V2(R * 0.96, 0), new V2(R * 0.98, 0.004), new V2(R, H), new V2(R - t, H), new V2(R * 0.98 - t, 0.0065), new V2(R * 0.96 - t, 0.005), new V2(0, 0.005)]; // a wall with a thickness: outside up, inside down, so the inside shows when you look in
-  own(new THREE.LatheGeometry(wall, 72).translate(0, 0, cz), steel);
-  own(new THREE.TorusGeometry(R - t / 2, 0.003, 8, 64).rotateX(Math.PI / 2).translate(0, H, cz), steel);
-  for (const sx of [-1, 1]) own(potLoopGeo().rotateY(sx > 0 ? 0 : Math.PI).translate(sx * (R + 0.002), H * 0.82, cz), mats.pad); // side handles, looping outward
+  own(new THREE.LatheGeometry(wall, 72).translate(0, 0, cz), mats.foam); // the body, in the product's colour
+  own(new THREE.TorusGeometry(R - t / 2, 0.003, 8, 64).rotateX(Math.PI / 2).translate(0, H, cz), mats.foam);
+  for (const sx of [-1, 1]) own(potLoopGeo().rotateY(sx > 0 ? 0 : Math.PI).translate(sx * (R + 0.002), H * 0.82, cz), frameMat(mats.pad)); // side handles, looping outward, in the handle material
   group.userData.potHandles = [-1, 1].map((sx) => new V3(sx * (R + 0.002 + POT_LOOP), H * 0.82, cz));
   if (dv('plid') === 'on') { // the lid: a low glass dome sitting in the rim, a steel band round it, a black knob
     const dome = Math.min(0.025, R * 0.22), gl = new THREE.MeshPhysicalMaterial({ color: 0xd9e4e8, roughness: 0.05, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide });
