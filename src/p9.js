@@ -730,7 +730,7 @@ let openCoffee = () => {}; // the coffee card: openCoffee(onDownload?) — with 
   const close = () => { if (pop.hidden) return; pop.hidden = true; go = null; document.removeEventListener('keydown', esc, true); back && back.focus(); };
   openCoffee = (onDownload) => {
     back = document.activeElement; go = onDownload || null; dl.hidden = !go;
-    pop.classList.toggle('phone', phone()); pop.hidden = false; document.addEventListener('keydown', esc, true);
+    const ph = phone(); pop.classList.toggle('phone', ph); pop.querySelector('.tipqra').tabIndex = ph ? 0 : -1; pop.hidden = false; document.addEventListener('keydown', esc, true);
     (go ? dl : pop.querySelector('.tipx')).focus();
   };
   dl.addEventListener('click', () => { const g = go; close(); g && g(); });
