@@ -3004,8 +3004,9 @@ function kioskLay() {
   const touch = new V3(0, yP, zp).addScaledVector(up, 0.05 + dh / 2); // the middle of the display
   return { on, dw, dh, sw, hs, st, pmH, yP, zf, zp, t, W, D, H, up, touch };
 }
-function kioskGeo(group, W, D, H) {
-  const own = meshIn(group), k = kioskLay(), M = mats.foam, R = Math.max(0.0005, clamp(+dv('krad') || 0, 0, 40) / 1000), rb = (w, h, d, x, y, z, m, r = 0.01) => own(new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2, h / 2, d / 2) * 0.98).translate(x, y, z), m);
+function kioskGeo(group, W0, D0, H0) {
+  // size always from the screen, stand and tilt: the payment unit is exactly as wide as the screen
+  const k = kioskLay(), W = k.W, D = k.D, own = meshIn(group), M = mats.foam, R = Math.max(0.0005, clamp(+dv('krad') || 0, 0, 40) / 1000), rb = (w, h, d, x, y, z, m, r = 0.01) => own(new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2, h / 2, d / 2) * 0.98).translate(x, y, z), m);
   const pmD = 0.2, y0 = k.yP - k.pmH;
   // the payment unit
   rb(W, k.pmH, pmD, 0, y0 + k.pmH / 2, -k.zf - pmD / 2, M, R); // the unit: as wide as the screen, its corners at the chosen radius
@@ -3026,7 +3027,7 @@ function kioskGeo(group, W, D, H) {
   if (!k.on) { rb(W, 0.012, Math.max(pmD, D - 0.02), 0, 0.006, -Math.max(pmD, D - 0.02) / 2, M, Math.min(R, 0.005)); return; } // a foot under it on the counter
   // the column and the base plate
   const cw = Math.min(W * 0.7, 0.3), cd = 0.16; rb(cw, y0 - 0.012, cd, 0, 0.012 + (y0 - 0.012) / 2, -k.zf - 0.03 - cd / 2, M, R);
-  const bw = Math.max(W + 0.06, 0.4), base = new THREE.Shape(); { const hw = bw / 2, fw = hw * 0.82, r = Math.max(0.002, Math.min(R, 0.06)); base.moveTo(-fw + r, 0); base.lineTo(fw - r, 0); base.quadraticCurveTo(fw, 0, fw + 0.004, -r); base.lineTo(hw, -D + r); base.quadraticCurveTo(hw, -D, hw - r, -D); base.lineTo(-hw + r, -D); base.quadraticCurveTo(-hw, -D, -hw, -D + r); base.lineTo(-fw - 0.004, -r); base.quadraticCurveTo(-fw, 0, -fw + r, 0); } // a plate wider at the back
+  const bw = W, base = new THREE.Shape(); { const hw = bw / 2, fw = hw * 0.82, r = Math.max(0.002, Math.min(R, 0.06)); base.moveTo(-fw + r, 0); base.lineTo(fw - r, 0); base.quadraticCurveTo(fw, 0, fw + 0.004, -r); base.lineTo(hw, -D + r); base.quadraticCurveTo(hw, -D, hw - r, -D); base.lineTo(-hw + r, -D); base.quadraticCurveTo(-hw, -D, -hw, -D + r); base.lineTo(-fw - 0.004, -r); base.quadraticCurveTo(-fw, 0, -fw + r, 0); } // a plate wider at the back
   own(new THREE.ExtrudeGeometry(base, { depth: 0.012, bevelEnabled: false }).rotateX(Math.PI / 2).translate(0, 0.012, 0), M);
 }
 /* a park bench (seat frame: its front at z 0, H the seat's top): wooden slats across two cast-metal side frames (a third under a long one),
