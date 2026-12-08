@@ -119,7 +119,7 @@ $('btnSupport').addEventListener('click', () => {
   if (S.supOff && S.supPrev === 'vanity') S.vanLvl = 0;
   if (!S.supOff && cookOn() && !S.cookOff) { S.cookOff = true; refresh({ rebuild: true }); return; } // on the counter: first the hob goes, then the counter
   S.cookOff = false;
-  if (!S.supOff && S.place === 'desk' && !S.deskNoMon && !typedOn()) { S.deskNoMon = true; refresh({ rebuild: true }); return; } // on the desk: first the monitor goes, then the desk, then both come back
+  if (!S.supOff && S.place === 'desk' && !S.deskNoMon && !typedOn() && !(S.source === 'box' && S.look === 'kiosk')) { S.deskNoMon = true; refresh({ rebuild: true }); return; } // on the desk: first the monitor goes, then the desk, then both come back
   S.deskNoMon = false;
   if (S.supOff) { const back = S.supPrev; S.supOff = false; S.supPrev = null; S.surf = { ...(S.surf || {}), air: S.supAir }; S.place = back || S.place; }
   else { if (!supportable()) return; const y = Math.round((S.place === 'wall' ? SURF.wall : SURF[S.place]) * 1000); S.supAir = S.surf ? S.surf.air : undefined; S.supPrev = S.place; S.supOff = true; S.surf = { ...(S.surf || {}), air: y }; S.place = 'air'; }

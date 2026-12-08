@@ -3472,7 +3472,7 @@ function kind() {
   if (S.shape === 'laptop' || S.look === 'keyboard') return 'laptop'; // a laptop or a keyboard: typed on, on a table or the desk
   if (S.shape === 'cup' || S.look === 'tumbler' || S.look === 'case' || S.look === 'pouch') return 'small';
   if (S.look === 'purifier' || S.look === 'coffee') return 'dispenser';
-  if (S.source === 'box' && S.look === 'kiosk') return dv('kstand') === 'off' ? 'lamp' : 'floor'; // on its own column and base, or set on a counter
+  if (S.source === 'box' && S.look === 'kiosk') return dv('kstand') === 'off' ? 'lamp' : 'floor'; // on its own column and base, or set on a desk
   if (S.source === 'box' && (S.look === 'banner' || S.look === 'aboard' || S.look === 'signstand' || S.look === 'fmirror')) return 'floor'; // signs stand on the floor (or a plinth): never on a table, a ledge or in the hand
   if (S.look === 'airpurifier' || S.look === 'bed' || S.look === 'bin' || S.look === 'floorlamp' || S.look === 'robot' || S.look === 'armlamp' || S.look === 'pendant' || S.look === 'shelf') return 'floor';
   return 'free';
@@ -3692,7 +3692,7 @@ const DETAIL = {
     { k: 'mat', ko: '재질', en: 'Material', opts: [['ceramic', '도자기', 'Ceramic'], ['solid', '솔리드', 'Solid'], ['wood', '나무', 'Wood'], ['glass', '유리', 'Glass'], ['metal', '메탈', 'Metal']], def: 'ceramic' }],
   jar: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cyl', '원통', 'Round'], ['cube', '사각', 'Square']], def: 'cyl', apply: true },
     { k: 'ml', ko: '용량', en: 'Volume', opts: [[250, '250ml', '250 ml'], [500, '500ml', '500 ml'], [1000, '1000ml', '1000 ml']], def: 500, apply: true }],
-  kiosk: [{ k: 'kstand', ko: '받침', en: 'Stand', opts: [['on', '받침 있음', 'Floor stand'], ['off', '받침 없음 (조리대 위)', 'Countertop']], def: 'on', apply: true },
+  kiosk: [{ k: 'kstand', ko: '받침', en: 'Stand', opts: [['on', '받침 있음', 'Floor stand'], ['off', '받침 없음 (책상 위)', 'Tabletop']], def: 'on', apply: true },
     { k: 'kscr', ko: '화면', en: 'Screen', opts: [['21', '21.5인치', '21.5"'], ['24', '24인치', '24"'], ['27', '27인치', '27"'], ['32', '32인치', '32"']], def: '24', apply: true },
     { ...DR('ktilt', '화면 기울기(수직 기준)', 'Screen tilt (from upright)', 0, 45, 15, 1, '°'), apply: true }, DR('krad', '모서리 R', 'Corner radius', 0, 40, 5)],
   washer: [{ k: 'dryer', ko: '건조기', en: 'Dryer on top', opts: [['off', '없음', 'No'], ['on', '위에 올리기', 'Stacked']], def: 'off', apply: true }],
@@ -3808,7 +3808,7 @@ function detApply0() {
   else if (S.look === 'frame') { const [a, b] = { S: [150, 200], M: [250, 320], L: [350, 450], art: [500, 1200] }[dv('fsize')], land = dv('forient') === 'land'; S.w = land ? b : a; S.h = land ? a : b; S.d = 22; if (dv('fsize') === 'art') S.place = 'wall'; // portrait or landscape; the art-wall size only hangs
     if (S.place !== 'wall' && +dv('lean') > frameLeanMax()) { S.lay = 'flat'; S.det = { ...S.det, lean: 9 }; } } // leaned back past what its leg can prop: laid down instead
   else if (S.look === 'kiosk') { const on = dv('kstand') !== 'off', k = kioskLay(); S.w = Math.round(k.W * 1000); S.d = Math.round(k.D * 1000); S.h = Math.round(k.H * 1000); S.ctrl = Math.round(k.touch.y * 1000); // its size follows the screen, the stand and the tilt; you touch the screen's middle
-    if (on && S.place !== 'floor' && S.place !== 'plinth') S.place = 'floor'; else if (!on && (S.place === 'floor' || S.place === 'plinth')) S.place = 'counter'; }
+    if (on && S.place !== 'floor' && S.place !== 'plinth') S.place = 'floor'; else if (!on && (S.place === 'floor' || S.place === 'plinth')) S.place = 'desk'; }
   else if (S.look === 'washer') { const on = dv('dryer') === 'on'; S.h = on ? 1880 : 850; S.ctrl = on ? 940 : 800; } // a dryer stacked on top: the controls on the strip between them
   else if (S.look === 'bed') { const b = bedLay(); S.w = Math.round(b.W * 1000); S.d = Math.round(b.D * 1000); S.h = Math.round(b.H * 1000); S.ctrl = Math.round(b.top * 1000); } // the mattress size and the frame set the box
   else if (S.look === 'tshirt') { const t = teeLay(); S.w = Math.round(t.W * 1000); S.h = Math.round(t.H * 1000); S.d = Math.round(t.D * 1000); } // the size chart and the fit set the outline
@@ -4009,7 +4009,7 @@ function tableGeo(group, style, W, D, H, mat, keys = true, mouseX = 0.3) { // ke
       LG.box(W - 0.06 - 2 * pt, 0.3, 0.016, 0, H - t - 0.17, -D + 0.07); // modesty panel
     }
     const zm = -Math.max(0.26, D - 0.15); // 24-inch monitor and keyboard give the desk its scale
-    if (keys !== 'nomon' && !(S.deskNoMon && S.place === 'desk' && !isFurniture())) { // a monitor being checked stands in its place (or hidden with the support button)
+    if (keys !== 'nomon' && !((S.deskNoMon || (S.source === 'box' && S.look === 'kiosk')) && S.place === 'desk' && !isFurniture())) { // a monitor being checked stands in its place (or hidden with the support button)
       X.box(0.22, 0.012, 0.17, 0, H + 0.006, zm - 0.02, 0, 0.004);
       X.box(0.045, 0.2, 0.022, 0, H + 0.11, zm - 0.035);
       X.box(0.54, 0.32, 0.028, 0, H + 0.26, zm, 0, 0.006);
@@ -10139,7 +10139,7 @@ $('btnSupport').addEventListener('click', () => {
   if (S.supOff && S.supPrev === 'vanity') S.vanLvl = 0;
   if (!S.supOff && cookOn() && !S.cookOff) { S.cookOff = true; refresh({ rebuild: true }); return; } // on the counter: first the hob goes, then the counter
   S.cookOff = false;
-  if (!S.supOff && S.place === 'desk' && !S.deskNoMon && !typedOn()) { S.deskNoMon = true; refresh({ rebuild: true }); return; } // on the desk: first the monitor goes, then the desk, then both come back
+  if (!S.supOff && S.place === 'desk' && !S.deskNoMon && !typedOn() && !(S.source === 'box' && S.look === 'kiosk')) { S.deskNoMon = true; refresh({ rebuild: true }); return; } // on the desk: first the monitor goes, then the desk, then both come back
   S.deskNoMon = false;
   if (S.supOff) { const back = S.supPrev; S.supOff = false; S.supPrev = null; S.surf = { ...(S.surf || {}), air: S.supAir }; S.place = back || S.place; }
   else { if (!supportable()) return; const y = Math.round((S.place === 'wall' ? SURF.wall : SURF[S.place]) * 1000); S.supAir = S.surf ? S.surf.air : undefined; S.supPrev = S.place; S.supOff = true; S.surf = { ...(S.surf || {}), air: y }; S.place = 'air'; }
