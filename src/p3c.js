@@ -295,7 +295,7 @@ const DETAIL = {
   cupglass: [{ k: 'mat', ko: '재질', en: 'Material', opts: [['glass', '유리', 'Glass'], ['ceramic', '세라믹', 'Ceramic'], ['solid', '솔리드', 'Solid']], def: 'glass' }],
   latte: [{ k: 'mat', ko: '재질', en: 'Material', opts: [['ceramic', '세라믹', 'Ceramic'], ['solid', '솔리드', 'Solid']], def: 'ceramic' }], // ceramic: glazed in the product colour
   bowl: [{ k: 'btype', ko: '종류', en: 'Type', opts: [['rice', '밥그릇', 'Rice bowl'], ['soup', '국그릇', 'Soup bowl']], def: 'rice', apply: true },
-    { k: 'bsize', ko: '크기', en: 'Size', opts: [['S', '소', 'S'], ['M', '중', 'M'], ['L', '대', 'L']], def: 'M', apply: true },
+    { k: 'bsize', ko: '크기', en: 'Size', opts: [['S', '소', 'S'], ['M', '중', 'M'], ['L', '대', 'L'], ['XL', '특대 (양푼)', 'XL (mixing bowl)']], def: 'M', apply: true },
     { k: 'mat', ko: '재질', en: 'Material', opts: [['ceramic', '도자기', 'Ceramic'], ['solid', '솔리드', 'Solid'], ['wood', '나무', 'Wood'], ['glass', '유리', 'Glass'], ['metal', '메탈', 'Metal']], def: 'ceramic' }],
   jar: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cyl', '원통', 'Round'], ['cube', '사각', 'Square']], def: 'cyl', apply: true },
     { k: 'ml', ko: '용량', en: 'Volume', opts: [[250, '250ml', '250 ml'], [500, '500ml', '500 ml'], [1000, '1000ml', '1000 ml']], def: 500, apply: true }],
@@ -407,7 +407,7 @@ DETAIL.monitorC = [{ k: 'curve', ko: '곡률', en: 'Curvature', opts: [[1000, '1
 DETAIL.lampS = DETAIL.lamp.filter((r) => r.k !== 'shadeH'); // a ball shade: as wide (W) as it is tall
 DETAIL.mushroomS = DETAIL.mushroom.filter((r) => r.k !== 'headH').map((r) => (r.k === 'headD' ? { ...r, ko: '갓(구) 지름', en: 'Ball diameter' } : r)); // a ball shade: as tall as it is wide
 
-const BOWL_SIZES = { plate: { S: [200, 22], M: [250, 25], L: [280, 27] }, rice: { S: [105, 55], M: [115, 65], L: [125, 72] }, soup: { S: [130, 62], M: [145, 70], L: [160, 80] }, shallow: { S: [150, 45], M: [180, 55], L: [210, 62] } }; // diameter, height (mm)
+const BOWL_SIZES = { plate: { S: [200, 22], M: [250, 25], L: [280, 27], XL: [320, 30] }, rice: { S: [105, 55], M: [115, 65], L: [125, 72], XL: [260, 110] }, soup: { S: [130, 62], M: [145, 70], L: [160, 80], XL: [280, 120] }, shallow: { S: [150, 45], M: [180, 55], L: [210, 62], XL: [280, 85] } }; // XL: a big mixing bowl (yangpun), a platter // diameter, height (mm)
 const JAR_SIZES = { cyl: { 250: [65, 100], 500: [80, 130], 1000: [100, 170] }, cube: { 250: [60, 95], 500: [75, 120], 1000: [95, 150] } }; // width, height (mm)
 function detApply() { // a bowl's type and size, or a jar's form and volume, set its outer size
   if (S.source === 'box' && S.shape === 'frame') return; // an open box frame: its own rows size nothing
@@ -3277,8 +3277,8 @@ function jarGeo(group, W, D, H) {
   own(body, mats.glass);
   own(new THREE.CylinderGeometry(neck / 2, sq ? W * 0.5 : W / 2, bh * 0.1, sq ? 4 : 64, 1, true).rotateY(sq ? Math.PI / 4 : 0).scale(sq ? 1.41 * 0.72 : 1, 1, sq ? 1.41 * 0.72 : 1).translate(0, bh * 0.91, -D / 2), mats.glass); // the shoulder
   own(new THREE.CylinderGeometry(neck / 2, neck / 2, bh * 0.04 + 0.002, 48, 1, true).translate(0, bh * 0.98, -D / 2), mats.glass); // the neck
-  own(new THREE.CylinderGeometry(neck / 2 + 0.003, neck / 2 + 0.003, lh, 64).translate(0, bh + lh / 2 - 0.001, -D / 2), steel); // the lid
-  for (let i = 0; i < 3; i++) own(new THREE.TorusGeometry(neck / 2 + 0.003, 0.0006, 6, 64).rotateX(Math.PI / 2).translate(0, bh + lh * (0.25 + i * 0.25), -D / 2), steel); // its grip ridges
+  own(new THREE.CylinderGeometry(neck / 2 + 0.003, neck / 2 + 0.003, lh, 64).translate(0, bh + lh / 2 - 0.001, -D / 2), mats.foam); // the lid, in the product's colour (the glass stays clear)
+  for (let i = 0; i < 3; i++) own(new THREE.TorusGeometry(neck / 2 + 0.003, 0.0006, 6, 64).rotateX(Math.PI / 2).translate(0, bh + lh * (0.25 + i * 0.25), -D / 2), mats.foam); // its grip ridges
   if (sq) frontDecal(group, 'glass', W * 0.8, bh * 0.5, bh * 0.43, 0); else wrapDecal(group, 'glass', W / 2, W / 2, bh * 0.43, bh * 0.5, -D / 2); // your label
 }
 /* a storage trolley: four posts on castors, two to four trays between them, a push bar standing up behind at the handle height */
