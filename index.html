@@ -1095,6 +1095,11 @@ svg.ic.xmark { width: 18px; height: 18px; }
 #app .colwheel i, .colwheel i { display: block; width: 17px; height: 17px; border-radius: 50% !important; background: conic-gradient(#f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); -webkit-mask: radial-gradient(circle, transparent 3.5px, #000 4px); mask: radial-gradient(circle, transparent 3.5px, #000 4px); }
 .colwheel:hover i { transform: scale(1.08); }
 /* the detailed picker: a title and a close mark on top; the rainbow bar to turn the hue */
+@media (max-width: 860px) { /* a phone: the picker as a sheet over the foot of the screen, whole, not hanging off the panel below the fold */
+  #app .colpop:not(.bgpop) { position: fixed; z-index: 80; left: 0; right: 0; top: auto; bottom: 0; width: auto; max-width: none; max-height: 54vh; max-height: 54dvh; overflow-y: auto; overscroll-behavior: contain; padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); border: 0; border-top: 1px solid var(--ink); }
+  #app .colpop:not(.bgpop) .sv { height: 120px; }
+  body:has(#colPop:not([hidden])) .coach { display: none; } /* a tip pointing at what the sheet now covers */
+}
 .colpop .cphead { display: flex; align-items: center; justify-content: space-between; margin: -4px -6px -2px 0; }
 .colpop .cphead b { font: 600 12px var(--font-body); color: var(--ink); }
 .colpop .cpx { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; font-size: 18px; line-height: 1; }
@@ -9082,7 +9087,7 @@ function sceneBox() {
 function overlayInsets() { // the room the buttons over the 3D view take, top and bottom: the scene is framed in the band between them
   const sr = stage.getBoundingClientRect(), h = sr.height || 1;
   const vis = (e) => { if (!e || e.hidden || !e.offsetParent) return null; const r = e.getBoundingClientRect(); return r.width && r.height && r.bottom > sr.top && r.top < sr.bottom ? r : null; }; // only what is shown, over the view
-  const hi = [vis($('views')), vis($('btnInfo')), vis($('btnFull'))].filter(Boolean), lo = [vis($('pill')), vis($('btnPlay')), vis(stage.querySelector(':scope > .scalebar')), vis($('viewReset'))].filter(Boolean);
+  const hi = [vis($('views'))].filter(Boolean), /* the corner buttons stay out: the scene is centred between them, and the tags keep off them */ lo = [vis($('pill')), vis($('btnPlay')), vis(stage.querySelector(':scope > .scalebar')), vis($('viewReset'))].filter(Boolean);
   const top = hi.length ? Math.max(...hi.map((r) => r.bottom)) - sr.top : 0, hudTop = lo.length ? Math.min(...lo.map((r) => r.top)) : sr.bottom - 26;
   return { h, top: clamp(top + 8 + (S.guides ? 24 : 0) /* room for the height tag over the head */, 0, h * 0.42), bot: clamp(sr.bottom - hudTop + 8, 0, h * 0.42) };
 }
@@ -9117,7 +9122,7 @@ function fitView() {
       const d = isoDir(); orthoCam.up.set(0, 1, 0); // from where the third-person view looks, at the isometric's own height (35°) orthoCam.position.copy(c).addScaledVector(d, 10); orthoCam.lookAt(c); orthoCam.updateMatrixWorld(true);
       const lo = new V3(1e9, 1e9, 1e9), hi = new V3(-1e9, -1e9, -1e9); for (let i = 0; i < 8; i++) { const q = new V3(i & 1 ? box3.max.x : box3.min.x, i & 2 ? box3.max.y : box3.min.y, i & 4 ? box3.max.z : box3.min.z).applyMatrix4(orthoCam.matrixWorldInverse); lo.min(q); hi.max(q); }
       ww = hi.x - lo.x; hh = hi.y - lo.y; up = new V3(0, 1, 0).sub(d.clone().multiplyScalar(d.y)).normalize(); }
-    const half = Math.max(hh / (2 * f), ww / (2 * aspect)) * 1.12 + 0.03;
+    const flat = S.view === 'front' || S.view === 'side', half = Math.max(hh / (2 * f), ww / (2 * aspect)) * (flat ? 1.04 : 1.12) + (flat ? 0.015 : 0.03); // the flat views: the person as big as the room between the buttons allows
     const cc = c.clone().addScaledVector(up, off * 2 * half);
     const back = (S.place === 'back' && kind() === 'pack') !== !!S.viewFlip, pos = S.view === 'front' ? new V3(cc.x, cc.y, back ? box3.min.z - 5 : box3.max.z + 5) /* worn on the back: its own front, from behind; or turned round to the back */ : S.view === 'side' ? new V3(S.viewFlip ? box3.min.x - 5 : box3.max.x + 5, cc.y, cc.z) : S.view === 'bird' ? cc.clone().addScaledVector(isoDir(), 10) : new V3(cc.x, S.viewFlip ? box3.min.y - 5 : box3.max.y + 5, cc.z); /* isometric; from above, or from underneath */
     Object.assign(orthoCam, { left: -half * aspect, right: half * aspect, top: half, bottom: -half, zoom: 1 });
@@ -9489,6 +9494,7 @@ function updateOverlay(pose) {
   const P = dims(), A = S.A;
   // labels stand off what they name, outside the product (and the hand holding it), each joined to its point by a thin line
   const ins = overlayInsets(), safe = { x0: 6, y0: ins.top - (S.guides ? 22 : 0), x1: w - 62, y1: h - ins.bot - 4 }, placed = [], leaders = [];
+  { const sr = stage.getBoundingClientRect(); for (const id of ['btnInfo', 'btnFull']) { const e = $(id); if (!e || !e.offsetParent) continue; const b = e.getBoundingClientRect(); if (b.width) placed.push({ x0: b.left - sr.left, y0: b.top - sr.top, x1: b.right - sr.left, y1: b.bottom - sr.top }); } } // the corner buttons: no tag over them
   const scrBox = (b) => { if (!b || b.isEmpty()) return null; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, n = 0; for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) { const q = new V3(x, y, z).project(cam); if (q.z > 1 || q.z < -1) continue; n++; const sx = ((q.x + 1) / 2) * w, sy = ((1 - q.y) / 2) * h; x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy); } return n ? { x0, y0, x1, y1 } : null; };
   const uni = (a, b) => (!a ? b : !b ? a : { x0: Math.min(a.x0, b.x0), y0: Math.min(a.y0, b.y0), x1: Math.max(a.x1, b.x1), y1: Math.max(a.y1, b.y1) });
   const held = S.place === 'hand' && S.view !== 'first';
@@ -9528,16 +9534,14 @@ function updateOverlay(pose) {
     const DIAG = { up: ['ur', 'ul'], right: ['ur', 'dr'], left: ['ul', 'dl'], down: ['dr', 'dl'] }, order = [...new Set([...prefs.flatMap((sd) => DIAG[sd]), ...prefs])]; // off a corner first, so each leader runs on a slant
     const spots = order.map((sd) => at[sd]);
     if (allB) spots.push(...(prefs[0] === 'left' ? [[allB.x0 - gap - tw, a.y - th / 2 - lift], [allB.x1 + gap, a.y - th / 2 - lift]] : [[allB.x1 + gap, a.y - th / 2 - lift], [allB.x0 - gap - tw, a.y - th / 2 - lift]]),[a.x - tw / 2, allB.y0 - gap - th - lift], [allB.x1 + gap, allB.y0 - th], [allB.x0 - gap - tw, allB.y0 - th], [a.x - tw / 2, allB.y1 + gap + lift]); // then clear of everything: beside it all, over it all
-    const prev = el._spot; // the spot it had last frame: kept unless another is clearly better, so a tag never flickers between two equal places
-    if (prev != null && prev < spots.length) spots.unshift(spots.splice(prev, 1)[0]);
-    let bi = 0;
-    for (const [si, [sx, sy]] of spots.entries()) {
-      const x = clamp(sx, safe.x0, Math.max(safe.x0, safe.x1 - tw)), y = clamp(sy, safe.y0, Math.max(safe.y0, safe.y1 - th)), r = { x0: x, y0: y, x1: x + tw, y1: y + th };
-      const bad = (avoid && hit(r, avoid, 2) ? 4 : 0) + blocks.filter((q) => q !== avoid && hit(r, q, 2)).length * 3 + placed.filter((q) => hit(r, q)).length * 3 + segs.filter((sg) => segHit(r, sg)).length * 2;
-      if (!best || bad < best.bad) { best = { r, bad }; bi = si; }
-      if (!bad) break;
-    }
-    el._spot = prev != null && prev < spots.length ? (bi === 0 ? prev : bi <= prev ? bi - 1 : bi) : bi; // back to its index in the unshuffled list
+    const score = ([sx, sy]) => { const x = clamp(sx, safe.x0, Math.max(safe.x0, safe.x1 - tw)), y = clamp(sy, safe.y0, Math.max(safe.y0, safe.y1 - th)), r = { x0: x, y0: y, x1: x + tw, y1: y + th };
+      return { r, bad: (avoid && hit(r, avoid, 2) ? 4 : 0) + blocks.filter((q) => q !== avoid && hit(r, q, 2)).length * 3 + placed.filter((q) => hit(r, q)).length * 8 /* over another tag: unreadable, the worst */ + segs.filter((sg) => segHit(r, sg)).length * 2 }; };
+    const prev = el._spot; // the spot it had last frame: tried first and kept while it is clear, so a tag never flickers between two equal places
+    const order2 = spots.map((_, i) => i); if (prev != null && prev < spots.length) order2.unshift(...order2.splice(prev, 1));
+    let bi = -1;
+    for (const i of order2) { const c = score(spots[i]); if (!best || c.bad < best.bad) { best = c; bi = i; } if (!c.bad) break; }
+    if (best.bad >= 8) for (const q of placed.slice()) for (const sp of [[q.x1 + 8, q.y0], [q.x0 - 8 - tw, q.y0], [q.x0, q.y1 + 6], [q.x1 - tw, q.y1 + 6], [q.x0, q.y0 - th - 6]]) { const c = score(sp); if (c.bad < best.bad) { best = c; bi = -1; } } // over another tag still: beside it instead
+    el._spot = bi >= 0 ? bi : null;
     const r = best.r; placed.push(r);
     el.style.transform = `translate(${r.x0.toFixed(1)}px, ${r.y0.toFixed(1)}px)`;
     const nx = clamp(a.x, r.x0, r.x1), ny = clamp(a.y, r.y0, r.y1);
