@@ -487,7 +487,7 @@ function torsoNeed() {
 /* the person's own seat: a wheelchair, or the chair, stool or sofa that goes with the table (front edge at A.seatEdge) */
 function buildChair(A) {
   disposeGroup(chair);
-  if (!A.seated) return;
+  if (!A.seated || (dinTable() && (S.dinLvl || 0) > 1)) return; // a dining table's support pressed twice: the chair goes too
   if (A.chair === 'product') { // the empty wheelchair waits beside the chair, angled for the transfer
     if (!A.parked) return;
     const P = dims(), g = new THREE.Group();

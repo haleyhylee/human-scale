@@ -13,7 +13,7 @@ function applyPreset(k) {
   else if (sup && S.surf) S.surf = { ...S.surf, air: supAir }; // or back to how the air height was
   S.seatMode = 'fixed'; S.seatH = PROPS[propKind()].h; S.preDesk = null; S.row = null; S.pick = 0; S.det = {}; S.ctrlWant = null; S.ctrlTop = null; S.parts = null; S.pbase = null; S.mineId = null; S.cup = false;
   if (S.look === 'armlamp' || S.look === 'shelf' || S.look === 'tv') detApply(); // its size follows from its parts
-  S.lay = null; S.deskNoMon = false; S.vanLvl = 0; S.cookOff = false; // stood or laid as it usually is; the desk with its monitor
+  S.lay = null; S.deskNoMon = false; S.vanLvl = 0; S.cookOff = false; S.dinLvl = 0; // stood or laid as it usually is; the desk with its monitor
   anim.lift = 0; anim.fill = 0;
   refresh({ rebuild: true, refit: true });
 }
@@ -114,6 +114,7 @@ $('prodNext').addEventListener('click', () => stepProduct(1));
 /* the support (table, counter, plinth…) hidden: it floats where it stood, and comes back as it was */
 $('btnPen').addEventListener('click', () => { penNext(); syncPenBtn(); });
 $('btnSupport').addEventListener('click', () => {
+  if (dinTable()) { S.dinLvl = ((S.dinLvl || 0) + 1) % 3; refresh({ rebuild: true }); return; } // a dining table: first the plate goes, then the chair too, then both come back
   if (!S.supOff && S.place === 'vanity' && (S.vanLvl || 0) < 2) { S.vanLvl = (S.vanLvl || 0) + 1; refresh({ rebuild: true, refit: true }); return; } // the bathroom: first the mirror cabinet goes, then the basin, then the ledge too
   if (S.supOff && S.supPrev === 'vanity') S.vanLvl = 0;
   if (!S.supOff && cookOn() && !S.cookOff) { S.cookOff = true; refresh({ rebuild: true }); return; } // on the counter: first the hob goes, then the counter

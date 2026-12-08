@@ -93,6 +93,7 @@ const tooBigFor = (p) => { if (S.source !== 'box' || isFurniture()) return false
 const placeOk = (p) => !tooBigFor(p) && placeOk0(p);
 const placeOk0 = (p) => (p === 'air' && S.source === 'box' && NO_AIR.includes(S.look) ? false : null) ?? ((p === 'air' && S.supOff) || (p === 'wall' ? wallOk() : (kind() === 'free' ? !(p === 'hand' && S.noHand) && p !== 'back' : PLACE_OK[kind()].includes(p)))); // with its support hidden, anything floats where it stood
 const PL = () => (S.supOff && S.supPrev) || S.place; // where it stands for the person's sake: under a hidden support, where it stood
+const dinTable = () => isFurniture() && S.style === 'dining' && S.source === 'box'; // a dining table: its support is the plate and the chair
 const supportable = () => ['table', 'desk', 'counter', 'vanity', 'plinth', 'wall'].includes(S.place) && !atDesk() && !isFurniture() && !(S.source === 'box' && NO_AIR.includes(S.look)); // stood on (or hung on) something that can be hidden
 const isProp = () => S.source === 'box' && !!(PRESETS[S.pkey] && PRESETS[S.pkey].prop); // a plain mockup solid: cube, cylinder, sphere, cone, plate
 const SPHERE_CUT_DEF = () => Math.round(0.067 * Math.min(S.w, S.h)); // by default a ball is cut flat underneath to about half its width across, so it stands
@@ -622,7 +623,7 @@ function tableGeo(group, style, W, D, H, mat, keys = true, mouseX = 0.3) { // ke
     for (const sx of [-1, 1]) for (const z of [z0, z1]) LG.box(lg, H - t, lg, sx * lx, (H - t) / 2, z);
     for (const z of [z0, z1]) LG.box(2 * lx, ap, 0.02, 0, H - t - ap / 2, z);
     for (const sx of [-1, 1]) LG.box(0.02, ap, z0 - z1, sx * lx, H - t - ap / 2, (z0 + z1) / 2);
-    kit(group, mats.cup).cyl(0.13, 0.115, 0.014, 0, H + 0.007, -0.2, 40); // a dinner plate at the person's place
+    if (!S.dinLvl) kit(group, mats.cup).cyl(0.13, 0.115, 0.014, 0, H + 0.007, -0.2, 40); // a dinner plate at the person's place (gone once the support is pressed)
     return;
   }
   if (style === 'bar') {
@@ -3507,8 +3508,8 @@ function buildSurface() {
     box(surface, w, 0.1, d - 0.07, E.c, 0.05, EDGE - 0.07 - (d - 0.07) / 2, mats.surface);
     box(surface, w + 0.02, 0.03, d + 0.02, E.c, h - 0.015, EDGE - d / 2 + 0.01, mats.surfaceTop);
     if (cookOn() && !S.cookOff) { const P2 = dims(), iw = Math.max(0.58, P2.W + 0.1), id = Math.min(d - 0.06, 0.52), glass = new THREE.MeshPhysicalMaterial({ color: 0x0b0b0c, roughness: 0.12, clearcoat: 1 }); // an induction hob flush in the counter, centred under the pan
-      const hz = Math.min(-P2.D / 2, EDGE - 0.03 - id / 2); box(surface, iw, 0.004, id, E.c, h + 0.0005, hz, glass);
-      const ring = new THREE.Mesh(new THREE.RingGeometry(Math.max(0.06, Math.min(P2.W, P2.D) / 2 * 0.8), Math.max(0.065, Math.min(P2.W, P2.D) / 2 * 0.8 + 0.004), 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x8a8d92 })); ring.position.set(E.c, h + 0.0027, -P2.D / 2); surface.add(ring);
+      const bz = S.look === 'pan' ? -P2.D + P2.W / 2 : -P2.D / 2, hz = clamp(bz, EDGE - d + 0.03 + id / 2, EDGE - 0.03 - id / 2); box(surface, iw, 0.004, id, E.c, h + 0.0005, hz, glass); // the zone under the pan's body, not its handle
+      const ring = new THREE.Mesh(new THREE.RingGeometry(Math.max(0.06, Math.min(P2.W, P2.D) / 2 * 0.8), Math.max(0.065, Math.min(P2.W, P2.D) / 2 * 0.8 + 0.004), 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x8a8d92 })); ring.position.set(E.c, h + 0.0027, bz); surface.add(ring);
       for (const sx of [-1, 1]) { const r2 = new THREE.Mesh(new THREE.RingGeometry(0.07, 0.074, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x55585c })); r2.position.set(E.c + sx * iw * 0.33, h + 0.0027, hz - id * 0.18); if (iw > 0.7) surface.add(r2); } }
   } else if (atDesk()) {
     const dl = deskLayout(), g = new THREE.Group();
