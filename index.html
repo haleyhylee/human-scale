@@ -1131,7 +1131,7 @@ svg.ic.xmark { width: 18px; height: 18px; }
 .tipqra:hover .tipqr { border-color: var(--ink); }
 /* on a computer the KakaoPay link only shows 404 (it opens in the phone app): the QR is for the phone camera, not a link */
 .tippop:not(.phone) .tipqra { pointer-events: none; cursor: default; }
-.tippop:not(.phone) .tiplink { display: none; }
+.tiplink { display: none; } /* the QR itself is the link on a phone */
 .tipcard .tipdl { width: 100%; height: 42px; margin-top: 6px; border: 0; background: var(--accent); color: #fff; font: 600 13.5px var(--font-body); cursor: pointer; }
 .tipcard .tipdl:hover { background: color-mix(in srgb, var(--accent) 88%, #000); }
 .tipcard .tipdl[hidden] { display: none; }
@@ -1477,7 +1477,7 @@ body:has(.tippop:not([hidden])) .coach { visibility: hidden; } /* no tip over th
     <p class="tipphone" data-en="Tap the QR code to open KakaoPay.">QR코드를 누르면 카카오페이로 연결됩니다.</p>
     <a class="tipqra" href="https://qr.kakaopay.com/Ej8AGdTET" target="_blank" rel="noopener" aria-label="카카오페이로 후원하기" data-en-aria="Send via KakaoPay"><svg class="tipqr" aria-hidden="true" viewBox="0 0 29 29" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h29v29H0z"/><path stroke="#000000" d="M0 0.5h7m2 0h2m4 0h6m1 0h7M0 1.5h1m5 0h1m13 0h1m1 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h5m1 0h1m1 0h1m2 0h2m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h2m1 0h1m4 0h4m2 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h4m1 0h4m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h1m1 0h1m2 0h5m2 0h1m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h3m1 0h2m1 0h1m3 0h1M0 8.5h1m1 0h5m2 0h1m2 0h1m1 0h2m6 0h5M0 9.5h2m1 0h1m3 0h1m1 0h1m2 0h1m2 0h2m1 0h7m3 0h1M0 10.5h3m3 0h2m1 0h2m1 0h1m8 0h1m1 0h1M0 11.5h3m1 0h2m1 0h2m2 0h2m1 0h1m1 0h1m2 0h2m4 0h1m1 0h1M2 12.5h2m2 0h2m2 0h3m4 0h1m1 0h1m5 0h2M1 13.5h1m3 0h1m1 0h1m2 0h1m2 0h3m1 0h3m1 0h4m3 0h1M0 14.5h1m1 0h1m3 0h3m2 0h5m1 0h2m1 0h3m2 0h2M1 15.5h2m2 0h1m4 0h1m2 0h1m1 0h2m1 0h1m3 0h2m3 0h1M2 16.5h1m1 0h3m1 0h2m4 0h7m4 0h2M0 17.5h3m4 0h2m2 0h1m3 0h3m1 0h4m1 0h1m1 0h1m1 0h1M0 18.5h1m5 0h4m1 0h1m3 0h2m1 0h1m1 0h2m4 0h1M0 19.5h1m1 0h3m5 0h1m1 0h1m1 0h3m1 0h1m5 0h1m2 0h1M0 20.5h1m3 0h1m1 0h3m1 0h2m3 0h1m4 0h5m1 0h3M8 21.5h4m1 0h4m1 0h1m1 0h1m3 0h5M0 22.5h7m3 0h1m1 0h4m2 0h3m1 0h1m1 0h3M0 23.5h1m5 0h1m1 0h4m1 0h1m1 0h2m2 0h2m3 0h1M0 24.5h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h3m3 0h5m1 0h2M0 25.5h1m1 0h3m1 0h1m1 0h4m1 0h1m1 0h2m1 0h1m4 0h1m1 0h4M0 26.5h1m1 0h3m1 0h1m1 0h1m4 0h1m1 0h1m1 0h1m3 0h7M0 27.5h1m5 0h1m3 0h2m1 0h4m2 0h2m1 0h4m1 0h1M0 28.5h7m1 0h1m2 0h5m1 0h1m1 0h1m2 0h1m1 0h3"/></svg></a>
     <a class="tiplink" href="https://qr.kakaopay.com/Ej8AGdTET" target="_blank" rel="noopener" data-en="Open KakaoPay link">카카오페이 링크 열기</a>
-    <button type="button" class="tipdl" hidden data-en="Download the 3D files (zip)">3D 파일 받기 (zip)</button>
+    <button type="button" class="tipdl" hidden data-en="Skip this time, download the 3D files (zip)">이번에는 건너뛰고 3D 파일 받기 (zip)</button>
   </div>
 </div>
 <div class="welcome" id="welcome" hidden role="dialog" aria-modal="true" aria-labelledby="welcomeT" aria-describedby="welcomeD">
@@ -12161,7 +12161,7 @@ let openCoffee = () => {}; // the coffee card: openCoffee(onDownload?) — with 
   document.addEventListener('click', (e) => {
     const b = e.target.closest && e.target.closest('#btnExport, #btnVector'); if (!b || pass || b.disabled) return;
     e.preventDefault(); e.stopImmediatePropagation();
-    dl.textContent = b.id === 'btnVector' ? L('도면 받기 (SVG · DXF)', 'Download the drawing (SVG · DXF)') : L('3D 파일 받기 (zip)', 'Download the 3D files (zip)');
+    dl.textContent = b.id === 'btnVector' ? L('이번에는 건너뛰고 도면 받기 (SVG · DXF)', 'Skip this time, download the drawing (SVG · DXF)') : L('이번에는 건너뛰고 3D 파일 받기 (zip)', 'Skip this time, download the 3D files (zip)');
     openCoffee(() => { pass = true; b.click(); pass = false; });
   }, true);
 }
