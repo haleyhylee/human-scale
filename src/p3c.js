@@ -2301,6 +2301,7 @@ function buildProduct() {
   part(); // nothing named yet
   disposeGroup(holder);
   holder.userData = {};
+  applyTheme(); // a white-by-default product (a ceramic, a t-shirt) takes its white, or back to orange
   const W = S.w / 1000, D = (roundBase() ? S.w : S.d) / 1000, Hh = S.h / 1000;
   if (S.source === 'model' && modelInner) holder.add(modelInner);
   else if (isFurniture()) {
@@ -3287,10 +3288,15 @@ function toiletGeo(group, W, D, H, M) { // a close-coupled toilet: a skirted bow
   for (const sx of [-1, 1]) { own(new THREE.CylinderGeometry(0.009, 0.009, 0.05, 16).rotateZ(Math.PI / 2).translate(sx * rw * 0.42, rimY + 0.012, hingeZ), steel); } // the hinges
   // the lid, up: hinged at the seat's back, leaning a little back onto the tank's front edge
   const lid = new THREE.Group(); lid.position.set(0, rimY + 0.006 + st, hingeZ); lid.rotation.x = -deg(92) * (TOILET_LID.a ?? 0); group.add(lid); group.userData.toiletLid = lid; // shut by default; Play lifts it
-  const lOut = dShape(rw - 0.002, -0.002 - hingeZ, -0.008, 5).map(([x, z]) => [x, z]), lp = [], li = [];
-  for (const y of [0, 0.018]) { lp.push(0, y, (lOut[N / 4][1] + lOut[3 * N / 4][1]) / 2); lOut.forEach(([x, z]) => lp.push(x, y, z)); }
-  for (let i = 0; i < N; i++) { const j = (i + 1) % N; li.push(0, 1 + j, 1 + i, N + 1, N + 2 + i, N + 2 + j, 1 + i, 1 + j, N + 2 + i, 1 + j, N + 2 + j, N + 2 + i); }
-  meshIn(lid)(geo(lp, li), M); // the seat and lid in the product's colour, as the bowl
+  { // a moulded lid: a flat underside, a rounded edge, its top domed gently up to the middle
+    const lOut = dShape(rw - 0.002, -0.002 - hingeZ, -0.008, 5), cz = (lOut[N / 4][1] + lOut[3 * N / 4][1]) / 2, lp = [], li = [];
+    const prof = [[0.985, 0], [1, 0.005], [0.995, 0.011], [0.975, 0.016], [0.94, 0.021], [0.85, 0.027], [0.7, 0.032], [0.5, 0.035], [0.25, 0.037]];
+    lp.push(0, 0, cz); prof.forEach(([f, y]) => lOut.forEach(([x, z]) => lp.push(x * f, y, cz + (z - cz) * f))); lp.push(0, 0.0375, cz);
+    const top = 1 + prof.length * N;
+    for (let i = 0; i < N; i++) { const j = (i + 1) % N; li.push(0, 1 + j, 1 + i); li.push(top, 1 + (prof.length - 1) * N + i, 1 + (prof.length - 1) * N + j); }
+    for (let k = 0; k + 1 < prof.length; k++) for (let i = 0; i < N; i++) { const j = (i + 1) % N, a = 1 + k * N, b = a + N; li.push(a + i, a + j, b + i, a + j, b + j, b + i); }
+    meshIn(lid)(geo(lp, li), M); // the seat and lid in the product's colour, as the bowl
+  }
   // the tank on the back deck: square-ish, its lid lipped over, a chrome lever on its front left
   const tw = Math.max(W * 0.94, 0.34), th = 0.36;
   own(new RoundedBoxGeometry(tw, th, td - 0.006, 4, 0.03).translate(0, rimY + th / 2, -D + td / 2 + 0.002), M);

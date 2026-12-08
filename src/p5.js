@@ -239,8 +239,9 @@ function syncUI() {
     const k = 1 - Math.max(R8, G8, B8) / 255, cm = (v) => (k >= 1 ? 0 : Math.round(((1 - v / 255 - k) / (1 - k)) * 100));
     const set = (id, v) => { const e = $(id); if (document.activeElement !== e) e.value = v; };
     set('colHex', hex.toUpperCase()); set('colHex2', hex.toUpperCase()); $('colNow').style.background = hex; $('colDot').style.background = hex; set('colC', cm(R8)); set('colM', cm(G8)); set('colY', cm(B8)); set('colK', Math.round(k * 100)); set('colR', R8); set('colG', G8); set('colB', B8);
-    if (!$('colSw').children.length) $('colSw').replaceChildren(...COL_SW.map((h) => { const b = document.createElement('button'); b.type = 'button'; b.style.background = h || tok('--foam'); b.dataset.c = h; b.title = h ? h.toUpperCase() : L('기본 (오렌지)', 'Default (orange)'); return b; }));
-    for (const b of $('colSw').children) b.setAttribute('aria-pressed', String((b.dataset.c || '') === (S.color || '')));
+    if (!$('colSw').children.length) $('colSw').replaceChildren(...COL_SW.map((h) => { const b = document.createElement('button'); b.type = 'button'; b.style.background = h || tok('--foam'); b.dataset.c = h; return b; }));
+    const wd = whiteDef(), cur = S.color || (wd ? '#ffffff' : ''); // white things: no colour picked shows on the white swatch; the orange one picks orange
+    for (const b of $('colSw').children) { const h = b.dataset.c; b.title = h ? h.toUpperCase() : wd ? L('오렌지', 'Orange') : L('기본 (오렌지)', 'Default (orange)'); b.setAttribute('aria-pressed', String(h ? h === cur : wd ? S.color === foamHex() : !S.color)); }
     $('colReset').disabled = !S.color; $('colPrev').disabled = COL_HIST.i <= 0; $('colNext').disabled = COL_HIST.i >= COL_HIST.list.length - 1; if (!$('colPop').hidden) syncColPop(hex); void r; void g; void bl; void sRGB; }
   for (const b of $('imgFitSeg').children) b.setAttribute('aria-pressed', String(b.dataset.v === (S.imgFit || 'fill')));
   for (const b of $('stdSeg').children) b.setAttribute('aria-pressed', String(b.dataset.std === STD));
@@ -1079,10 +1080,10 @@ function setGhost(on) {
   for (const m of [mats.body, mats.joint, mats.band, mats.seat, mats.seatFrame]) { m.transparent = on; m.opacity = on ? 0.3 : 1; m.depthWrite = !on; m.needsUpdate = true; }
 }
 
-/* a toilet's lid: shut by default and with no one there; Play lifts it */
+/* a toilet's lid: shut by default; Play lifts it, with or without someone there */
 function toiletLidStep(dt) {
   const lid = holder.userData.toiletLid; if (!lid) return;
-  const want = human.visible && anim.played ? 1 : 0, a = TOILET_LID.a ?? want, n = reduceMotion ? want : a + Math.sign(want - a) * Math.min(Math.abs(want - a), dt / 0.7);
+  const want = anim.played ? 1 : 0, a = TOILET_LID.a ?? want, n = reduceMotion ? want : a + Math.sign(want - a) * Math.min(Math.abs(want - a), dt / 0.7);
   TOILET_LID.a = n; const e = n * n * (3 - 2 * n); lid.rotation.x = -deg(92) * e;
 }
 const clock = new THREE.Clock();

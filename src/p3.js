@@ -114,12 +114,17 @@ function ceilShape(W, D, T, a) {
   return r;
 }
 
-const prodCol = () => (typeof S !== 'undefined' && S.color) || tok('--foam'); // the product's colour: chosen, or the site orange
+/* things that are white unless you pick a colour: glazed ceramics (cups, bowls, plates, sanitaryware) and a t-shirt. The orange swatch then means orange */
+const whiteDef = () => typeof S !== 'undefined' && S.source !== 'model' && ((S.shape === 'cup' && (dv('mat') || { mug: 'solid', glass: 'glass' }[S.style] || 'ceramic') === 'ceramic') || (S.look === 'bowl' && (dv('mat') || 'ceramic') === 'ceramic') || S.look === 'tshirt' || S.style === 'toilet' || S.look === 'basin');
+const WHITE_GLAZE = '#f3f1ec';
+const prodCol = () => (typeof S !== 'undefined' && S.color) || (whiteDef() ? WHITE_GLAZE : tok('--foam')); // the product's colour: chosen, or its own white, or the site orange
+const foamHex = () => '#' + new THREE.Color(tok('--foam')).getHexString();
 const MIR_BG = new THREE.Color('#ffffff'); // what a mirror shows where the room behind is empty
 function applyTheme() {
   scene.background = BG_CLEAR ? null : new THREE.Color(tok('--viewport')); MIR_BG.set(tok('--viewport'));
   for (const m of [mats.body, mats.joint, mats.band]) m.color.set(tok('--body'));
   mats.leather.color.set(prodCol()).multiplyScalar(0.78);
+  try { TOP_MAT.ceramic.color.set(prodCol()); } catch (e) { /* not made yet */ } // a glaze in the product's colour: white unless one is picked
   mats.foam.color.set(prodCol()); mats.glaze.color.set(prodCol()); mats.foamDS.color.set(prodCol()); mats.shadeMetal.color.set(prodCol()); mats.ringMetal.color.set(prodCol());
   mats.pad.color.set(prodCol()).multiplyScalar(0.62);
   mats.trim.color.set(prodCol()).lerp(new THREE.Color(0xffffff), 0.08);

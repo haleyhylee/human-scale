@@ -189,7 +189,7 @@ function setColor(hex, fromHist) { // the product's colour: from a swatch, the p
 const colStep = (d) => { const H = COL_HIST, i = clamp(H.i + d, 0, H.list.length - 1); if (i === H.i) return; H.i = i; setColor(H.list[i], true); refresh(); };
 $('colPrev').addEventListener('click', () => colStep(-1));
 $('colNext').addEventListener('click', () => colStep(1));
-$('colSw').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setColor(b.dataset.c || null); });
+$('colSw').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setColor(b.dataset.c || (whiteDef() ? foamHex() : null)); }); // on a white-by-default product the orange swatch means orange
 $('colReset').addEventListener('click', () => setColor(null));
 const hexIn = (v) => { v = v.trim(); if (!v.startsWith('#')) v = '#' + v; if (/^#[0-9a-f]{3}$/i.test(v)) v = '#' + v.slice(1).split('').map((c) => c + c).join(''); setColor(v); };
 $('colHex').addEventListener('change', (e) => hexIn(e.target.value));
