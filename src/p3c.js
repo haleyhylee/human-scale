@@ -77,6 +77,7 @@ function kind() {
   if (S.shape === 'laptop' || S.look === 'keyboard') return 'laptop'; // a laptop or a keyboard: typed on, on a table or the desk
   if (S.shape === 'cup' || S.look === 'tumbler' || S.look === 'case' || S.look === 'pouch') return 'small';
   if (S.look === 'purifier' || S.look === 'coffee') return 'dispenser';
+  if (S.source === 'box' && S.look === 'kiosk') return dv('kstand') === 'off' ? 'lamp' : 'floor'; // on its own column and base, or set on a counter
   if (S.source === 'box' && (S.look === 'banner' || S.look === 'aboard' || S.look === 'signstand' || S.look === 'fmirror')) return 'floor'; // signs stand on the floor (or a plinth): never on a table, a ledge or in the hand
   if (S.look === 'airpurifier' || S.look === 'bed' || S.look === 'bin' || S.look === 'floorlamp' || S.look === 'robot' || S.look === 'armlamp' || S.look === 'pendant' || S.look === 'shelf') return 'floor';
   return 'free';
@@ -84,7 +85,7 @@ function kind() {
 const PLACE_OK = { bag: ['back', 'hand', 'floor', 'plinth', 'air'], luggage: ['floor', 'plinth', 'air'], pack: ['back', 'floor', 'plinth', 'air'], lamp: ['desk', 'table', 'counter', 'vanity', 'plinth', 'air'], worn: ['head'], flat: ['hand', 'desk', 'plinth', 'air'], laptop: ['table', 'desk', 'plinth', 'air'], small: ['hand', 'desk', 'table', 'counter', 'vanity', 'plinth', 'air'], dispenser: ['counter', 'vanity', 'table', 'desk', 'plinth', 'air'], floor: ['floor', 'plinth', 'air'], window: [], mouse: ['desk', 'table', 'plinth', 'air'], monitor: ['desk', 'table', 'plinth', 'air'], tv: ['table', 'plinth', 'floor', 'air'] }; // plinth: a plain cube to stand it on; air: floating at a set height
 const plateUp = () => S.source === 'box' && (S.shape === 'plate' || S.pkey === 'disc') && S.place === 'wall';
 const plateHeld = () => S.source === 'box' && (S.shape === 'plate' || S.pkey === 'disc') && S.place === 'hand'; // held up like a sheet, its top face (the image) toward the eyes // a plate hangs flat on the wall, its thickness out from it
-const NO_AIR = ['fridge', 'standac', 'wallac']; // big appliances never float
+const NO_AIR = ['fridge', 'standac', 'wallac', 'kiosk']; // big appliances never float
 const wallOk = () => S.source === 'box' && ((S.look === 'shelf' && dv('mount') === 'wall') || S.look === 'tv' || S.look === 'paper' || S.look === 'window' || S.look === 'frame' || S.look === 'wallac' || (PRESETS[S.pkey] && PRESETS[S.pkey].place === 'wall') || S.shape === 'plate' || !!S.screen); // a sheet, a plate or a screen can hang on a wall
 const tooBigFor = (p) => { if (S.source !== 'box' || isFurniture()) return false; const W = S.w * S.scale, D = S.d * S.scale, H = S.h * S.scale; // mm: a thing plainly too big for the place
   if (p === 'hand') return Math.max(W, D, H) > 1000;
@@ -294,6 +295,9 @@ const DETAIL = {
     { k: 'mat', ko: '재질', en: 'Material', opts: [['ceramic', '도자기', 'Ceramic'], ['solid', '솔리드', 'Solid'], ['wood', '나무', 'Wood'], ['glass', '유리', 'Glass'], ['metal', '메탈', 'Metal']], def: 'ceramic' }],
   jar: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cyl', '원통', 'Round'], ['cube', '사각', 'Square']], def: 'cyl', apply: true },
     { k: 'ml', ko: '용량', en: 'Volume', opts: [[250, '250ml', '250 ml'], [500, '500ml', '500 ml'], [1000, '1000ml', '1000 ml']], def: 500, apply: true }],
+  kiosk: [{ k: 'kstand', ko: '받침', en: 'Stand', opts: [['on', '받침 있음', 'Floor stand'], ['off', '받침 없음 (조리대 위)', 'Countertop']], def: 'on', apply: true },
+    { k: 'kscr', ko: '화면', en: 'Screen', opts: [['21', '21.5인치', '21.5"'], ['24', '24인치', '24"'], ['27', '27인치', '27"'], ['32', '32인치', '32"']], def: '24', apply: true },
+    { ...DR('ktilt', '화면 기울기(수직 기준)', 'Screen tilt (from upright)', 0, 45, 15, 1, '°'), apply: true }],
   washer: [{ k: 'dryer', ko: '건조기', en: 'Dryer on top', opts: [['off', '없음', 'No'], ['on', '위에 올리기', 'Stacked']], def: 'off', apply: true }],
   humidifier: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cyl', '원통', 'Round'], ['cube', '큐브', 'Square']], def: 'cyl' }],
   carseat: [{ k: 'wheels', ko: '바퀴', en: 'Wheels', opts: [['off', '차 좌석', 'In a car'], ['on', '전동카트', 'On a scooter']], def: 'off', apply: true },
@@ -405,6 +409,8 @@ function detApply0() {
   else if (S.look === 'jar') { const [w, h] = JAR_SIZES[dv('form')][dv('ml')]; S.w = S.d = w; S.h = h; }
   else if (S.look === 'frame') { const [a, b] = { S: [150, 200], M: [250, 320], L: [350, 450], art: [500, 1200] }[dv('fsize')], land = dv('forient') === 'land'; S.w = land ? b : a; S.h = land ? a : b; S.d = 22; if (dv('fsize') === 'art') S.place = 'wall'; // portrait or landscape; the art-wall size only hangs
     if (S.place !== 'wall' && +dv('lean') > frameLeanMax()) { S.lay = 'flat'; S.det = { ...S.det, lean: 9 }; } } // leaned back past what its leg can prop: laid down instead
+  else if (S.look === 'kiosk') { const on = dv('kstand') !== 'off', k = kioskLay(); S.w = Math.round(k.W * 1000); S.d = Math.round(k.D * 1000); S.h = Math.round(k.H * 1000); S.ctrl = Math.round(k.touch.y * 1000); // its size follows the screen, the stand and the tilt; you touch the screen's middle
+    if (on && S.place !== 'floor' && S.place !== 'plinth') S.place = 'floor'; else if (!on && (S.place === 'floor' || S.place === 'plinth')) S.place = 'counter'; }
   else if (S.look === 'washer') { const on = dv('dryer') === 'on'; S.h = on ? 1880 : 850; S.ctrl = on ? 940 : 800; } // a dryer stacked on top: the controls on the strip between them
   else if (S.look === 'bed') { const b = bedLay(); S.w = Math.round(b.W * 1000); S.d = Math.round(b.D * 1000); S.h = Math.round(b.H * 1000); S.ctrl = Math.round(b.top * 1000); } // the mattress size and the frame set the box
   else if (S.look === 'tshirt') { const t = teeLay(); S.w = Math.round(t.W * 1000); S.h = Math.round(t.H * 1000); S.d = Math.round(t.D * 1000); } // the size chart and the fit set the outline
@@ -452,7 +458,7 @@ function detKind() {
   if (S.look === 'mouse' && S.source === 'box') return S.style === 'vertical' ? 'mouseV' : null;
   if (S.look === 'monitor' && S.source === 'box') return S.style === 'curved' ? 'monitorC' : 'monitor';
   if (S.look === 'frame' && S.source === 'box') return 'pframe'; // a picture frame (the shape 'frame', an open box frame, has its own rows)
-  if (['washer', 'humidifier', 'bin', 'signstand', 'fmirror', 'tshirt', 'bed', 'aboard', 'banner', 'standac', 'wallac', 'cushion', 'window', 'basin'].includes(S.look) && S.source === 'box') return S.look; // plates and bowls share the lathe, not the choices
+  if (['kiosk', 'washer', 'humidifier', 'bin', 'signstand', 'fmirror', 'tshirt', 'bed', 'aboard', 'banner', 'standac', 'wallac', 'cushion', 'window', 'basin'].includes(S.look) && S.source === 'box') return S.look; // plates and bowls share the lathe, not the choices
   if (['tube', 'pump', 'lipstick', 'cream', 'trap', 'bowl', 'jar', 'trolley', 'stroller'].includes(S.look) && S.source === 'box') return S.look; // book and disc: the plain mockups' material row
   if (isProp()) return ['cube', 'cyl', 'plinthp', 'plate'].includes(S.pkey) ? 'propR' : S.pkey === 'cone' ? 'cone' : S.pkey === 'sphere' ? 'propS' : S.pkey === 'disc' ? 'disc' : S.look === 'book' ? null : 'prop'; // a book: no material to choose
   if (S.look === 'hobo') return 'hobo';
@@ -1148,7 +1154,7 @@ function roundRect(w, h, r) {
 /* your own image on an A4 sheet or a screen, filling the face edge to edge (cropped to fit); one material per face shape, kept until the image changes */
 const USER_IMG = { lightstick: null, plate: null, cosm: null, glass: null, photocard: null, paper: null, screen: null, book: null, frame: null, card: null, brochure: null, banner: null, aboard: null, sign: null, mug: null, cap: null, bag: null, pillow: null, tee: null }, IMG_MATS = new Map();
 const paperSlot = () => (S.pkey === 'photocard' ? 'photocard' : S.pkey === 'card' ? 'card' : S.pkey === 'brochure' ? 'brochure' : 'paper');
-const imgSlot = () => (S.source !== 'box' ? null : S.shape === 'cap' ? 'cap' : S.shape === 'cup' && S.style === 'mug' ? 'mug' : S.look === 'paper' ? paperSlot() : S.look === 'banner' || S.look === 'aboard' ? S.look : S.look === 'signstand' ? 'sign' : S.look === 'book' ? 'book' : S.look === 'frame' ? 'frame' : S.look === 'tote' ? 'bag' : S.look === 'pillow' ? 'pillow' : S.look === 'tshirt' ? 'tee' : S.look === 'lightstick' ? 'lightstick' : S.pkey === 'plate' || S.pkey === 'disc' || S.look === 'bowl' ? 'plate' : ['tube', 'pump', 'cream', 'cushion'].includes(S.look) ? 'cosm' : (S.shape === 'cup' && S.style === 'glass') || S.look === 'jar' ? 'glass' : S.screen || S.shape === 'laptop' || S.look === 'monitor' || S.look === 'tv' ? 'screen' : null);
+const imgSlot = () => (S.source !== 'box' ? null : S.shape === 'cap' ? 'cap' : S.shape === 'cup' && S.style === 'mug' ? 'mug' : S.look === 'paper' ? paperSlot() : S.look === 'banner' || S.look === 'aboard' ? S.look : S.look === 'signstand' ? 'sign' : S.look === 'book' ? 'book' : S.look === 'frame' ? 'frame' : S.look === 'tote' ? 'bag' : S.look === 'pillow' ? 'pillow' : S.look === 'tshirt' ? 'tee' : S.look === 'lightstick' ? 'lightstick' : S.pkey === 'plate' || S.pkey === 'disc' || S.look === 'bowl' ? 'plate' : ['tube', 'pump', 'cream', 'cushion'].includes(S.look) ? 'cosm' : (S.shape === 'cup' && S.style === 'glass') || S.look === 'jar' ? 'glass' : S.screen || S.shape === 'laptop' || S.look === 'monitor' || S.look === 'tv' || S.look === 'kiosk' ? 'screen' : null);
 function userImgMat(slot, fw, fh) {
   const u = USER_IMG[slot]; if (!u) return null;
   const fa = fw / fh, fit = S.imgFit === 'fit', key = `${slot}|${fa.toFixed(3)}|${fit ? 'fit' : 'fill'}`;
@@ -2338,6 +2344,7 @@ function buildProduct() {
   else if (S.look === 'banner' && S.shape === 'box') bannerGeo(holder, W, D, Hh);
   else if (S.look === 'aboard' && S.shape === 'box') aboardGeo(holder, W, D, Hh);
   else if (S.look === 'signstand' && S.shape === 'box') signStandGeo(holder, W, D, Hh);
+  else if (S.look === 'kiosk' && S.shape === 'box') kioskGeo(holder, W, D, Hh);
   else if (S.look === 'fmirror' && S.shape === 'box') fmirrorGeo(holder, W, D, Hh);
   else if (S.look === 'tshirt' && S.shape === 'box') teeGeo(holder, W, D, Hh);
   else if (S.look === 'bed' && S.shape === 'box') bedGeo(holder, W, D, Hh);
@@ -2979,6 +2986,44 @@ function fmirrorGeo(group, W, D, H) {
   }
   part();
   group.userData.focus = f.M.clone(); group.userData.fmir = { B: f.B.clone(), T: f.T.clone(), M: f.M.clone() };
+}
+/* a self-order kiosk (product frame: its front at z 0, the floor or counter at y 0). The screen in portrait, in a black bezel, tilted back
+   on a hinge along its bottom edge; under it the payment unit: a QR scanner and the receipt slot on the left, the card terminal standing
+   out on the right. With the stand: on a column over a flat base plate, the payment unit at about 95 cm; without: set straight on a counter */
+const KIOSK_SCR = { 21: [0.268, 0.476], 24: [0.299, 0.531], 27: [0.336, 0.598], 32: [0.398, 0.708] }; // portrait display areas, m
+function kioskLay() {
+  const on = dv('kstand') !== 'off', [dw, dh] = KIOSK_SCR[dv('kscr')] || KIOSK_SCR[24], t = deg(clamp(+dv('ktilt') || 0, 0, 45));
+  const sw = dw + 0.04, hs = dh + 0.09, st = 0.05, pmH = on ? 0.24 : 0.2, yP = on ? 0.95 : pmH, zf = 0.035, zp = -zf - 0.005; // the bezel round the display (a deeper chin below it); the hinge just behind the unit's front
+  const W = Math.max(sw, 0.36) + 0.02, up = new V3(0, Math.cos(t), -Math.sin(t)), back = new V3(0, Math.sin(t), Math.cos(t)).negate();
+  const top = new V3(0, yP, zp).addScaledVector(up, hs), topBack = top.clone().addScaledVector(back, st);
+  const H = Math.max(top.y, topBack.y), D = on ? Math.max(0.5, -topBack.z + 0.08) : Math.max(0.3, -topBack.z + 0.04);
+  const touch = new V3(0, yP, zp).addScaledVector(up, 0.05 + dh / 2); // the middle of the display
+  return { on, dw, dh, sw, hs, st, pmH, yP, zf, zp, t, W, D, H, up, touch };
+}
+function kioskGeo(group, W, D, H) {
+  const own = meshIn(group), k = kioskLay(), M = mats.foam, rb = (w, h, d, x, y, z, m, r = 0.01) => own(new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2, h / 2, d / 2) * 0.98).translate(x, y, z), m);
+  const pmD = 0.2, y0 = k.yP - k.pmH;
+  // the payment unit
+  rb(W, k.pmH, pmD, 0, y0 + k.pmH / 2, -k.zf - pmD / 2, M, 0.012);
+  const fz = -k.zf + 0.001, lx = -W * 0.22, rx = W * 0.24;
+  const qy = y0 + k.pmH * 0.62; rb(0.07, 0.085, 0.006, lx, qy, fz, mats.trim, 0.008); rb(0.044, 0.044, 0.004, lx, qy + 0.006, fz + 0.002, darkGloss, 0.003); // the QR / barcode scanner: a dark window in a grey surround
+  rb(0.12, 0.006, 0.004, lx, y0 + k.pmH * 0.2, fz, darkGloss, 0.002); rb(0.13, 0.012, 0.01, lx, y0 + k.pmH * 0.2 - 0.009, fz + 0.004, M, 0.004); // the receipt slot over its lip
+  const tw = 0.11, th = k.pmH + 0.01, ty = y0 + k.pmH / 2 + 0.005; rb(tw, th, k.zf, rx, ty, -k.zf / 2, M, 0.012); // the card terminal, standing out of the front, a little over the unit's top
+  rb(0.08, 0.012, 0.004, rx, ty + th / 2 - 0.002, -k.zf / 2, darkGloss, 0.002); // the card slot along its top
+  rb(0.07, 0.05, 0.003, rx, ty + th * 0.18, 0.0005, darkGloss, 0.004); // its small landscape screen
+  rb(0.06, 0.045, 0.003, rx, ty - th * 0.24, 0.0005, mats.trim, 0.012); // the tap-to-pay pad
+  // the screen, hinged along its bottom edge and tilted back
+  const g = new THREE.Group(); g.position.set(0, k.yP, k.zp); g.rotation.x = -k.t; group.add(g); const so = meshIn(g);
+  so(new RoundedBoxGeometry(k.sw, k.hs, k.st, 3, 0.012).translate(0, k.hs / 2, -k.st / 2), darkGloss); // the black bezel
+  so(new RoundedBoxGeometry(k.sw - 0.004, k.hs - 0.004, k.st * 0.7, 3, 0.012).translate(0, k.hs / 2, -k.st * 0.65), M); // the shell behind it, in the body's colour
+  so(new THREE.PlaneGeometry(k.dw, k.dh).translate(0, 0.05 + k.dh / 2, 0.0006), userImgMat('screen', k.dw, k.dh) || screenLit()); // the display: your image, or lit
+  so(new RoundedBoxGeometry(k.sw * 0.7, Math.min(0.3, k.hs * 0.45), 0.08, 3, 0.02).translate(0, Math.min(0.3, k.hs * 0.45) / 2, -k.st - 0.03), M); // the hinge housing behind its lower half
+  group.userData.ctrlZ = k.touch.z; // you touch the display, set back by the tilt
+  if (!k.on) { rb(W, 0.012, Math.max(pmD, D - 0.02), 0, 0.006, -Math.max(pmD, D - 0.02) / 2, M, 0.005); return; } // a foot under it on the counter
+  // the column and the base plate
+  const cw = Math.min(W * 0.62, 0.3), cd = 0.16; rb(cw, y0 - 0.012, cd, 0, 0.012 + (y0 - 0.012) / 2, -k.zf - 0.03 - cd / 2, M, 0.008);
+  const bw = Math.max(W, 0.46), base = new THREE.Shape(); { const hw = bw / 2, fw = hw * 0.82, r = 0.03; base.moveTo(-fw + r, 0); base.lineTo(fw - r, 0); base.quadraticCurveTo(fw, 0, fw + 0.004, -r); base.lineTo(hw, -D + r); base.quadraticCurveTo(hw, -D, hw - r, -D); base.lineTo(-hw + r, -D); base.quadraticCurveTo(-hw, -D, -hw, -D + r); base.lineTo(-fw - 0.004, -r); base.quadraticCurveTo(-fw, 0, -fw + r, 0); } // a plate wider at the back
+  own(new THREE.ExtrudeGeometry(base, { depth: 0.012, bevelEnabled: false }).rotateX(Math.PI / 2).translate(0, 0.012, 0), M);
 }
 function signStandGeo(group, W, D, H) {
   const own = meshIn(group), [a, b] = SIGN_SIZES[dv('ssize') || 'A3'], land = dv('sorient') === 'land', pw = (land ? b : a) / 1000, ph = (land ? a : b) / 1000, bw = 0.02, fd = 0.018, cz = -D / 2;
@@ -4047,7 +4092,7 @@ function flatTop() {
   return t;
 }
 /* how far the toes stay from big things on the floor (m): room to stand back, and for a door to swing past */
-const APPLIANCE_GAP = { pendant: 0.5, banner: 1.1, aboard: 0.85, signstand: 0.85, fmirror: 1.0, bed: 0.35, fridge: 0.32, washer: 0.16, standac: 0.38, airpurifier: 0.1, bin: 0.12, purifier: 0.25, door: 0.16, luggage: 0.03, wardrobe: 0.3, trolley: 0.18, stroller: 0.12, floorlamp: 0.12 };
+const APPLIANCE_GAP = { kiosk: 0.3, pendant: 0.5, banner: 1.1, aboard: 0.85, signstand: 0.85, fmirror: 1.0, bed: 0.35, fridge: 0.32, washer: 0.16, standac: 0.38, airpurifier: 0.1, bin: 0.12, purifier: 0.25, door: 0.16, luggage: 0.03, wardrobe: 0.3, trolley: 0.18, stroller: 0.12, floorlamp: 0.12 };
 function planHands() {
   const A = S.A, HD = A.hd;
   S.handRest = A.seated ? flatPose() : restPose(); // seated, the hands lie flat on the thighs (or on the beanbag)

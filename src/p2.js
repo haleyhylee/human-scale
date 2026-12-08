@@ -179,6 +179,7 @@ const PRESETS = {
   lightstick: { name: '응원봉', en: 'Light stick', shape: 'box', look: 'lightstick', w: 95, d: 95, h: 250, place: 'hand', face: 'front', ctrl: 120, action: 'press', noCtrl: true }, // a globe on a handle: lights up when used
   banner: { name: '배너', en: 'Banner stand', shape: 'box', look: 'banner', w: 600, d: 400, h: 1800, place: 'floor', face: 'front', ctrl: 900, action: 'press', noCtrl: true, noHand: true }, // your image on a tall stand
   fmirror: { name: '전신거울', en: 'Full-length mirror', shape: 'box', look: 'fmirror', w: 500, d: 460, h: 1600, place: 'floor', face: 'front', ctrl: 1000, action: 'press', noCtrl: true, noHand: true }, // a standing mirror, tilted as set: the person sees themself in it
+  kiosk: { name: '키오스크', en: 'Self-order kiosk', shape: 'box', look: 'kiosk', w: 480, d: 520, h: 1700, place: 'floor', face: 'front', ctrl: 1330, action: 'press', noHand: true }, // a portrait touch screen tilted back over a payment unit (card reader, QR scanner, receipt), on a column and base or set on a counter
   signstand: { name: '안내판 스탠드', en: 'Sign stand', shape: 'box', look: 'signstand', w: 337, d: 320, h: 1300, place: 'floor', face: 'front', ctrl: 1000, action: 'press', noCtrl: true, noHand: true }, // a poster in a black snap frame on a pole, your image in it
   aboard: { name: '입간판', en: 'A-board', shape: 'box', look: 'aboard', w: 600, d: 550, h: 1000, place: 'floor', face: 'front', ctrl: 500, action: 'press', noCtrl: true, noHand: true }, // an A-frame sign, your image on its face
   bookShin: { name: '책 신국판', en: 'Book 152×225', shape: 'box', look: 'book', w: 152, d: 22, h: 225, place: 'hand', face: 'front', ctrl: 100, action: 'press', prop: true, noCtrl: true }, // the common Korean trade book; held up to read
@@ -245,12 +246,12 @@ const roundBase = (sh = S.shape) => sh === 'cup' || sh === 'cone' || (sh === S.s
 /* other words people type for a product, searched like its name */
 /* a rule inside a category after this item: electronics with a screen (a picture can go on it) above, the rest below */
 const GROUP_BREAK = new Set(['fam:tv', 'cushion']); // within a category: the ones that take an image above the line, the rest below
-const ALIAS = { cube: ['네모', '사각', '박스', 'box', 'square'], cyl: ['실린더', '원기둥', 'cylinder'], cone: ['콘'], disc: ['디스크', 'disk'], sphere: ['원', '공', 'ball'], airbuds: ['버드', '버즈', 'buds', '이어폰'], airmax: ['헤드셋'], trap: ['트라페조이드'], plinthp: ['좌대', '받침대'] };
+const ALIAS = { kiosk: ['무인주문기', '무인 주문기', '셀프 주문', '주문기', '계산대', 'self order', 'pos'], cube: ['네모', '사각', '박스', 'box', 'square'], cyl: ['실린더', '원기둥', 'cylinder'], cone: ['콘'], disc: ['디스크', 'disk'], sphere: ['원', '공', 'ball'], airbuds: ['버드', '버즈', 'buds', '이어폰'], airmax: ['헤드셋'], trap: ['트라페조이드'], plinthp: ['좌대', '받침대'] };
 const PRESET_GROUPS = [
   [['오브젝트', 'Objects'], ['cube', 'cyl', 'sphere', 'snowman', 'cone', 'trap', 'plate', 'disc', 'plinthp']], // the plain forms
   [['목업', 'Mockups'], ['fam:paper', 'card', 'photocard', 'brochure', 'fam:book', 'fam:pillow', 'frame', 'aboard', 'signstand', 'banner', 'tube', 'pump', 'cream', 'cushion', 'lipstick', 'dmirror', 'fmirror', 'teddy']], // the things designers mock up: print, packaging, small goods
   [['전자제품', 'Electronics'], ['fam:phone', 'fam:fold', 'flip', 'fam:tablet', 'fam:laptop', 'fam:monitor', 'fam:tv', 'fam:keyboard', 'fam:mouse', 'fam:case', 'fam:speaker', 'lightstick']],
-  [['생활 제품', 'Appliances'], ['air', 'humidifier', 'purifier', 'coffee', 'robot', 'washer', 'fridge', 'standac', 'wallac', 'bin']],
+  [['생활 제품', 'Appliances'], ['air', 'humidifier', 'purifier', 'coffee', 'robot', 'washer', 'fridge', 'standac', 'wallac', 'bin', 'kiosk']],
   [['주방·식기', 'Kitchen & tableware'], ['tumbler', 'mug', 'glass', 'latte', 'dish', 'bowl', 'jar', 'pan', 'pot', 'kettle', 'microwave', 'ricecooker', 'sink']],
   [['조명', 'Lighting'], ['floorlamp', 'armlamp', 'tablelamp', 'tasklamp', 'mushroom', 'pendant']],
   [['가구', 'Furniture'], ['desk', 'standing', 'dining', 'living', 'bar', 'stool', 'drawer', 'wardrobe', 'shelf', 'trolley', 'chair', 'pstool', 'office', 'fam:sofa', 'lounge', 'beanbag', 'bed']],

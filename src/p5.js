@@ -209,7 +209,7 @@ function segSet(id, key, val) { for (const b of $(id).children) b.setAttribute('
 function setNum(id, v) { const el = $(id); if (document.activeElement !== el) el.value = v; }
 
 let dimR = null;
-const NO_CTRL = new Set(['book', 'frame', 'banner', 'aboard', 'signstand', 'snowman', 'teddy', 'pan', 'pot', 'kettle', 'cushion', 'pencase', 'lipstick', 'tube', 'cream', 'plate', 'dish', 'bowl', 'jar', 'plinthp', 'wallac', 'window', 'pendant', 'armlamp', 'monitor', 'pillow', 'shelf', 'dmirror', 'tv', 'ledmask']); // nothing on them to press: no controls section at all
+const NO_CTRL = new Set(['kiosk', 'book', 'frame', 'banner', 'aboard', 'signstand', 'snowman', 'teddy', 'pan', 'pot', 'kettle', 'cushion', 'pencase', 'lipstick', 'tube', 'cream', 'plate', 'dish', 'bowl', 'jar', 'plinthp', 'wallac', 'window', 'pendant', 'armlamp', 'monitor', 'pillow', 'shelf', 'dmirror', 'tv', 'ledmask']); // nothing on them to press: no controls section at all
 /* slider range and step that suit the product's size: 1 mm for hand-held things, 5 mm for appliances, 10 mm for furniture */
 const dimScale = (big) => (big <= 1000 && rowProp() ? { min: 1, max: 1000, step: 1 } /* mockup solids: up to a metre on the slider */ : big <= 300 ? { min: 1, max: 300, step: 1 } : big <= 1000 ? { min: 10, max: 1500, step: 5 } : { min: 10, max: 3000, step: 10 });
 const RING_DIMS = { w: { min: 1, max: 12, step: 0.5 }, d: { min: 0.8, max: 4, step: 0.1 }, h: { min: 0, max: 12, step: 0.5 } };
