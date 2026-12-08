@@ -23,3 +23,10 @@ The site is one file, `index.html`, built from the parts in `src/`.
   in the Vercel project's environment variables. Without them the list shows as not ready and notes go to GitHub issues.
 
 After a change: build, smoke test, check the changed products with handchk, make the site, commit `index.html` and `src/`.
+
+## Keeping keys secret
+
+- Keys, tokens and passwords live only in Vercel → Settings → Environment Variables, read by `api/*.js` on the server. Nothing in `src/` or `index.html` ever holds one: everything there is sent to every visitor.
+- `.gitignore` keeps `.env*`, `.vercel/` and key files out of commits.
+- `tools/build.sh` runs `tools/secretscan.sh`, which stops the build if anything that looks like a key is in the repository.
+- The API answers errors with a bare code (`server`, `not-configured`), never the error itself, so no key or storage address can leak through a response.

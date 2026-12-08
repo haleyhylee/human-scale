@@ -27,3 +27,4 @@ open(check, 'w', encoding='utf-8').write(js)
 print('built', out, len(html.encode('utf-8')), 'bytes')
 PY
 node --check "$CHECK" && echo "syntax ok"
+"$ROOT/tools/secretscan.sh"

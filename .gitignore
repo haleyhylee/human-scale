@@ -1,0 +1,10 @@
+# secrets never go in the repository: they live only in Vercel → Settings → Environment Variables
+.env
+.env.*
+!.env.example
+.vercel/
+*.pem
+*.key
+*.p12
+secrets.*
+credentials*.json
