@@ -1082,6 +1082,27 @@ svg.ic.xmark { width: 18px; height: 18px; }
   .wcard .wgo { height: 40px; }
   .wcard .wfoot { gap: 6px; }
 }
+/* the guestbook list: notes in plain rows; ✕ asks for the password in place */
+.board .bhp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.board .berr { margin: 0; font-size: 12px; color: var(--ink-2); }
+.board .blist { display: flex; flex-direction: column; border-top: 1px solid var(--line); margin-top: 6px; }
+.board .bempty { margin: 0; padding: 18px 0; font-size: 12.5px; color: var(--ink-2); text-align: center; }
+.board .bitem { padding: 12px 0; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+.board .bihd { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 11.5px; color: var(--ink-2); }
+.board .bik { display: inline-flex; align-items: center; gap: 3px; flex: none; }
+.board .bik svg.ic { width: 13px; height: 13px; }
+.board .biw { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); font-weight: 600; }
+.board .bit { flex: none; margin-left: auto; font-variant-numeric: tabular-nums; }
+.board .bix { flex: none; width: 24px; height: 24px; margin: -4px -4px -4px 0; display: inline-flex; align-items: center; justify-content: center; border: 0; background: none; color: var(--ink-2); cursor: pointer; }
+.board .bix:hover { color: var(--ink); }
+.board .bim { margin: 0; font-size: 13px; line-height: 1.55; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+.board .bic { margin: 0; font-size: 11px; color: var(--ink-2); opacity: 0.8; }
+.board .bdel { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.board .bdel input { flex: 1 1 120px; min-width: 0; height: 32px; border: 1px solid var(--line); padding: 0 10px; font: 400 13px var(--font-body); background: #fff; color: var(--ink); }
+.board .bdel button { height: 32px; padding: 0 12px; border: 1px solid var(--ink); background: #fff; color: var(--ink); font-size: 12px; cursor: pointer; }
+.board .bdel .bdelgo { background: var(--ink); color: #fff; }
+.board .bdelm { flex-basis: 100%; font-size: 11.5px; color: var(--accent-ink, var(--accent)); }
+.board .bdelm:empty { display: none; }
 /* the welcome button: plain black, no ring round it */
 .wcard .wgo, .wcard .wgo:focus, .wcard .wgo:focus-visible { outline: none; box-shadow: none !important; border: 0; }
 /* colours: a little air between the picked colour and its code */

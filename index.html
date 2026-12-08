@@ -1079,6 +1079,27 @@ svg.ic.xmark { width: 18px; height: 18px; }
   .wcard .wgo { height: 40px; }
   .wcard .wfoot { gap: 6px; }
 }
+/* the guestbook list: notes in plain rows; ✕ asks for the password in place */
+.board .bhp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.board .berr { margin: 0; font-size: 12px; color: var(--ink-2); }
+.board .blist { display: flex; flex-direction: column; border-top: 1px solid var(--line); margin-top: 6px; }
+.board .bempty { margin: 0; padding: 18px 0; font-size: 12.5px; color: var(--ink-2); text-align: center; }
+.board .bitem { padding: 12px 0; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+.board .bihd { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 11.5px; color: var(--ink-2); }
+.board .bik { display: inline-flex; align-items: center; gap: 3px; flex: none; }
+.board .bik svg.ic { width: 13px; height: 13px; }
+.board .biw { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); font-weight: 600; }
+.board .bit { flex: none; margin-left: auto; font-variant-numeric: tabular-nums; }
+.board .bix { flex: none; width: 24px; height: 24px; margin: -4px -4px -4px 0; display: inline-flex; align-items: center; justify-content: center; border: 0; background: none; color: var(--ink-2); cursor: pointer; }
+.board .bix:hover { color: var(--ink); }
+.board .bim { margin: 0; font-size: 13px; line-height: 1.55; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+.board .bic { margin: 0; font-size: 11px; color: var(--ink-2); opacity: 0.8; }
+.board .bdel { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.board .bdel input { flex: 1 1 120px; min-width: 0; height: 32px; border: 1px solid var(--line); padding: 0 10px; font: 400 13px var(--font-body); background: #fff; color: var(--ink); }
+.board .bdel button { height: 32px; padding: 0 12px; border: 1px solid var(--ink); background: #fff; color: var(--ink); font-size: 12px; cursor: pointer; }
+.board .bdel .bdelgo { background: var(--ink); color: #fff; }
+.board .bdelm { flex-basis: 100%; font-size: 11.5px; color: var(--accent-ink, var(--accent)); }
+.board .bdelm:empty { display: none; }
 /* the welcome button: plain black, no ring round it */
 .wcard .wgo, .wcard .wgo:focus, .wcard .wgo:focus-visible { outline: none; box-shadow: none !important; border: 0; }
 /* colours: a little air between the picked colour and its code */
@@ -11449,22 +11470,72 @@ function buildBoard(force) {
     for (const [k, v] of Object.entries(a)) s.setAttribute(k, v);
     box.replaceChildren(s); return;
   }
-  if (box.dataset.lang === LANG && !force) return; box.dataset.lang = LANG;
+  if (box.dataset.lang === LANG && !force) { box.reload && box.reload(); return; } box.dataset.lang = LANG; // opened again: fetch the latest notes
   const KINDS = [['love', '잘 썼어요', 'Loved it', IC.thumb], ['bug', '버그 제보', 'Bug', '<path d="M12 3.8L21.2 19.8H2.8z"/><path d="M12 9.8v4.8M12 17.2v.2"/>'], ['idea', '아이디어', 'Idea', '<path d="M9.5 17.5h5M10.5 20.5h3"/><path d="M9 14.6A6 6 0 1 1 15 14.6V17.5H9z"/>']]; // thin line icons, like the rest
-  box.innerHTML = `<form class="bform"><div class="bkinds" role="group"></div><input type="text" name="who" maxlength="40" autocomplete="nickname"><textarea name="msg" maxlength="3000" required></textarea><p class="bnote"></p><button type="submit" class="bsend"></button></form>`;
-  const fm = box.querySelector('form'), kinds = fm.querySelector('.bkinds');
-  kinds.replaceChildren(...KINDS.map(([k, ko, en, ic]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.innerHTML = `<svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span>${L(ko, en)}</span>`; b.setAttribute('aria-pressed', String(k === boardKind)); b.addEventListener('click', () => { boardKind = k; for (const c of kinds.children) c.setAttribute('aria-pressed', String(c.dataset.k === k)); }); return b; }));
+  const kindOf = (k) => KINDS.find((x) => x[0] === k) || KINDS[0], icon = (k, n) => `<svg class="ic" width="${n}" height="${n}" viewBox="0 0 24 24" aria-hidden="true">${kindOf(k)[3]}</svg>`;
+  box.innerHTML = `<form class="bform"><div class="bkinds" role="group"></div><input type="text" name="who" maxlength="40" autocomplete="nickname"><textarea name="msg" maxlength="2000" required></textarea><input type="text" name="hp" class="bhp" tabindex="-1" autocomplete="off" aria-hidden="true"><p class="bnote"></p><p class="berr" role="status" hidden></p><button type="submit" class="bsend"></button></form><div class="blist" aria-live="polite"></div>`;
+  const fm = box.querySelector('form'), kinds = fm.querySelector('.bkinds'), listEl = box.querySelector('.blist'), err = fm.querySelector('.berr');
+  kinds.replaceChildren(...KINDS.map(([k, ko, en]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.innerHTML = `${icon(k, 16)}<span>${L(ko, en)}</span>`; b.setAttribute('aria-pressed', String(k === boardKind)); b.addEventListener('click', () => { boardKind = k; for (const c of kinds.children) c.setAttribute('aria-pressed', String(c.dataset.k === k)); }); return b; }));
   fm.who.placeholder = L('이름 (선택)', 'Name (optional)'); fm.msg.placeholder = L('어떤 점이 좋았는지, 어디서 문제가 생겼는지 적어 주세요. 버그라면 어떤 제품·사람·시점이었는지 함께 적어 주시면 빨리 고칠 수 있어요.', 'Tell us what worked or what went wrong. For a bug, say which product, person and view it was.');
-  fm.querySelector('.bnote').textContent = L('보내기를 누르면 GitHub에 글이 열려요 (GitHub 계정이 필요해요). 지금 보고 있던 제품·사람 정보가 함께 담겨요.', 'Send opens your note on GitHub (a GitHub account is needed), with the product and person you were looking at.');
-  fm.querySelector('.bsend').textContent = L('보내기', 'Send');
-  fm.addEventListener('submit', (e) => {
-    e.preventDefault(); const msg = fm.msg.value.trim(); if (!msg) return;
-    const P = dims(), K = KINDS.find((x) => x[0] === boardKind), title = `[${K[2]}] ${msg.split('\n')[0].slice(0, 60)}`;
-    const ctx = `${prodName()} ${mmi(P.W)}×${mmi(P.D)}×${mmi(P.H)}mm · ${pLabel(PERSONAS[S.persona])} ${S.height}cm · ${S.view} · ${navigator.userAgent}`;
-    const body = `${msg}\n\n— ${fm.who.value.trim() || 'anonymous'}\n\n<sub>${ctx}</sub>`;
-    window.open(`https://github.com/${BOARD.repo}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`, '_blank', 'noopener');
+  fm.querySelector('.bnote').textContent = L('로그인 없이 익명으로 남겨져요. 남긴 글은 아래 목록에 모두에게 보여요.', 'No sign-in needed: notes are anonymous and show in the list below for everyone.');
+  const send = fm.querySelector('.bsend'); send.textContent = L('남기기', 'Post');
+  const say = (t) => { err.textContent = t || ''; err.hidden = !t; };
+  const when = (t) => { const d = new Date(t), p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+  const row = (it) => {
+    const li = document.createElement('article'); li.className = 'bitem'; li.dataset.id = it.id;
+    const hd = document.createElement('div'); hd.className = 'bihd';
+    const kd = document.createElement('span'); kd.className = 'bik'; kd.innerHTML = `${icon(it.kind, 14)}<span>${L(kindOf(it.kind)[1], kindOf(it.kind)[2])}</span>`;
+    const who = document.createElement('b'); who.className = 'biw'; who.textContent = it.who || L('익명', 'Anonymous');
+    const tm = document.createElement('time'); tm.className = 'bit'; tm.dateTime = new Date(it.t).toISOString(); tm.textContent = when(it.t);
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'bix'; x.setAttribute('aria-label', L('삭제', 'Delete')); x.title = L('삭제 (비밀번호 필요)', 'Delete (password needed)'); x.innerHTML = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9" stroke="currentColor" stroke-width="1.2" fill="none"/></svg>';
+    hd.append(kd, who, tm, x);
+    const msg = document.createElement('p'); msg.className = 'bim'; msg.textContent = it.msg;
+    li.append(hd, msg);
+    if (it.kind === 'bug' && it.ctx) { const c = document.createElement('p'); c.className = 'bic'; c.textContent = it.ctx; li.append(c); }
+    x.addEventListener('click', () => askDelete(li, it.id, x));
+    return li;
+  };
+  let pw = ''; // the right password, kept for this page only once it has worked
+  async function del(id, p) { const r = await fetch(BOARD_API, { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, pw: p }) }); return r.status; }
+  function askDelete(li, id, x) {
+    if (li.querySelector('.bdel')) return;
+    if (pw) { del(id, pw).then((st) => { if (st === 200) li.remove(), empty(); else { pw = ''; askDelete(li, id, x); } }); return; }
+    const f = document.createElement('form'); f.className = 'bdel';
+    f.innerHTML = `<input type="password" name="pw" inputmode="numeric" autocomplete="off" maxlength="40" required><button type="submit" class="bdelgo"></button><button type="button" class="bdelno"></button><span class="bdelm" role="status"></span>`;
+    f.pw.placeholder = L('비밀번호', 'Password'); f.pw.setAttribute('aria-label', L('삭제 비밀번호', 'Password to delete'));
+    f.querySelector('.bdelgo').textContent = L('삭제', 'Delete'); f.querySelector('.bdelno').textContent = L('취소', 'Cancel');
+    const m = f.querySelector('.bdelm');
+    f.querySelector('.bdelno').addEventListener('click', () => { f.remove(); x.focus(); });
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault(); const p = f.pw.value.trim(); if (!p) return; m.textContent = '';
+      let st = 0; try { st = await del(id, p); } catch {}
+      if (st === 200) { pw = p; li.remove(); empty(); return; }
+      m.textContent = st === 403 ? L('비밀번호가 맞지 않아요', 'Wrong password') : st === 429 ? L('잠시 후 다시 해 주세요', 'Too many tries; wait a while') : L('지우지 못했어요', 'Could not delete');
+      f.pw.select();
+    });
+    li.append(f); f.pw.focus();
+  }
+  const empty = () => { if (!listEl.querySelector('.bitem')) listEl.innerHTML = `<p class="bempty">${L('아직 남긴 글이 없어요. 첫 글을 남겨 주세요.', 'No notes yet. Be the first.')}</p>`; };
+  const load = async () => {
+    try { const r = await fetch(BOARD_API, { cache: 'no-store' }); if (!r.ok) throw 0; const j = await r.json(); listEl.replaceChildren(...j.items.map(row)); empty(); }
+    catch { listEl.innerHTML = `<p class="bempty">${L('글 목록을 불러오지 못했어요.', 'Could not load the notes.')}</p>`; }
+  };
+  load(); box.reload = load;
+  fm.addEventListener('submit', async (e) => {
+    e.preventDefault(); const msg = fm.msg.value.trim(); if (!msg) return; say('');
+    const P = dims(), ctx = `${prodName()} ${mmi(P.W)}×${mmi(P.D)}×${mmi(P.H)}mm · ${pLabel(PERSONAS[S.persona])} ${S.height}cm · ${S.view}`;
+    send.disabled = true;
+    try {
+      const r = await fetch(BOARD_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: boardKind, who: fm.who.value.trim(), msg, ctx, hp: fm.hp.value }) });
+      if (r.status === 429) throw L('잠시 후 다시 남겨 주세요.', 'Too many notes at once; try again in a few minutes.');
+      if (!r.ok) throw L('남기지 못했어요. 잠시 후 다시 해 주세요.', 'Could not post. Please try again shortly.');
+      const j = await r.json(); if (j.item) { listEl.querySelector('.bempty')?.remove(); listEl.prepend(row(j.item)); }
+      fm.msg.value = ''; say(L('남겼어요. 고마워요!', 'Posted. Thank you!'));
+    } catch (m) { say(typeof m === 'string' ? m : L('남기지 못했어요. 잠시 후 다시 해 주세요.', 'Could not post. Please try again shortly.')); }
+    send.disabled = false;
   });
 }
+const BOARD_API = /\.vercel\.app$/.test(location.hostname) ? '/api/guestbook' : 'https://human-scale.vercel.app/api/guestbook'; // GitHub Pages has no server: it asks the Vercel one
 
 /* ---------- the product card, the checks and everything that follows the state ---------- */
 let lastSource = S.source;
