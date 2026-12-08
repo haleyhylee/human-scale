@@ -419,11 +419,11 @@ canvas.addEventListener('pointerdown', () => { $('hint0').hidden = true; $('hudT
 $('btnExpOpen').addEventListener('click', () => openPop('export'));
 function syncLangBtn() { const b = $('btnLang'); b.textContent = LANG === 'en' ? 'KR' : 'EN'; b.lang = LANG === 'en' ? 'ko' : 'en'; b.title = LANG === 'en' ? '한국어로 보기' : 'View in English'; b.setAttribute('aria-label', b.title); }
 $('btnLang').addEventListener('click', () => { setLang(LANG === 'en' ? 'ko' : 'en'); syncLangBtn(); if (popOpen === 'person') buildPersonGrid(); if (popOpen === 'board') buildBoard(true); });
-$('btnChecks').addEventListener('click', () => { ckFloatHide(); openPop('checks'); if (!ckHover()) requestAnimationFrame(ckInline); });
+$('btnChecks').addEventListener('click', () => { ckFloatHide(); openPop('checks'); requestAnimationFrame(ckInline); });
 /* the checks' picture: a pointer that hovers gets it floating (under the button, or beside the list with the row's place picked out); a phone has it in the list */
 const ckHover = () => window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 861px)').matches;
 let ckWait = 0;
-function ckInline() { if (popOpen !== 'checks' || ckHover()) { $('ckSlot').replaceChildren(); return; } if ($('ckPrev').parentElement !== $('ckSlot')) $('ckSlot').append($('ckPrev')); ckPrevDraw(); }
+function ckInline() { if (popOpen !== 'checks') { $('ckSlot').replaceChildren(); return; } if ($('ckPrev').parentElement !== $('ckSlot')) $('ckSlot').append($('ckPrev')); ckPrevDraw(); }
 function ckFloatAt(x, y, hi) {
   const f = $('ckFloat'); if (f.firstElementChild !== $('ckPrev')) f.append($('ckPrev'));
   ckPrevDraw(hi); f.hidden = false;
@@ -433,12 +433,30 @@ function ckFloatAt(x, y, hi) {
 function ckFloatHide() { $('ckFloat').hidden = true; }
 $('btnChecks').addEventListener('mouseenter', () => { if (!ckHover() || popOpen) return; clearTimeout(ckWait); ckWait = setTimeout(() => { const b = $('btnChecks').getBoundingClientRect(); ckFloatAt(b.left, b.bottom + 8, -1); }, 120); });
 $('btnChecks').addEventListener('mouseleave', () => { clearTimeout(ckWait); ckFloatHide(); });
-$('checks').addEventListener('mouseover', (e) => {
-  const li = e.target.closest('li'); if (!li || !ckHover()) return;
-  const pop = $('popChecks').getBoundingClientRect(), lr = li.getBoundingClientRect(), i = +li.dataset.i;
-  ckFloatAt((w) => (pop.left - w - 16 >= 8 ? pop.left - w - 16 : pop.right + 16), lr.top + lr.height / 2, i);
+$('checks').addEventListener('mouseover', (e) => { // a pointer over a row picks its place out in the picture above the list
+  const li = e.target.closest('li'); if (!li || !ckHover() || popOpen !== 'checks') return;
+  const i = +li.dataset.i; if (i !== ckHiNow) ckPrevDraw(i);
 });
-$('checks').addEventListener('mouseleave', ckFloatHide);
+$('checks').addEventListener('mouseleave', () => { if (ckHover() && popOpen === 'checks' && ckHiNow !== -1) ckPrevDraw(-1); });
+{ // the picture in the list turns: a drag (mouse or finger) orbits the camera round what it looks at, and the picture follows
+  const pic = document.querySelector('#ckPrev .ckpic'); let drag = null;
+  pic.addEventListener('pointerdown', (e) => {
+    if ($('ckPrev').parentElement !== $('ckSlot') || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    if (S.view !== 'third' && S.view !== 'bird') setView('third'); // a flat or eye-level view has nothing to turn: the 3rd-person view is
+    drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; pic.setPointerCapture(e.pointerId); pic.classList.add('turning'); camMoved = true; e.preventDefault();
+  });
+  pic.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y, C = controlsP; drag.x = e.clientX; drag.y = e.clientY;
+    const off = perspCam.position.clone().sub(C.target), sp = new THREE.Spherical().setFromVector3(off), k = (2 * Math.PI) / Math.max(240, pic.clientWidth * 1.4);
+    sp.theta -= dx * k; sp.phi = clamp(sp.phi - dy * k, Math.max(0.05, C.minPolarAngle), Math.min(Math.PI - 0.05, C.maxPolarAngle)); sp.makeSafe();
+    perspCam.position.copy(C.target).add(new V3().setFromSpherical(sp)); perspCam.lookAt(C.target);
+    const dmp = C.enableDamping; C.enableDamping = false; C.update(); C.enableDamping = dmp;
+    ckPrevDraw(ckHiNow);
+  });
+  const end = (e) => { if (!drag || e.pointerId !== drag.id) return; drag = null; pic.classList.remove('turning'); };
+  pic.addEventListener('pointerup', end); pic.addEventListener('pointercancel', end);
+}
 $('checks').addEventListener('click', (e) => { const li = e.target.closest('li'); if (!li || ckHover() || popOpen !== 'checks') return; ckPrevDraw(+li.dataset.i); $('ckSlot').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }); // a phone: tapping a row picks its place out in the picture
 addEventListener('resize', () => { ckFloatHide(); if (popOpen === 'checks') ckInline(); });
 $('btnBoard').addEventListener('click', () => openPop('board'));
@@ -549,7 +567,7 @@ let lastSource = S.source;
 function sync2() {
   syncWho(); syncActs(); syncViews2(); syncLooks(); syncLangBtn();
   { const k = S.source === 'box' ? S.pkey : null, src = k ? THUMB(k) : '', im = $('prodThumb'); if (im.getAttribute('src') !== src) { if (src) im.src = src; else im.removeAttribute('src'); } im.parentElement.classList.toggle('none', !src); const P = dims(); $('prodSize').textContent = `${mmi(P.W)} × ${mmi(P.D)} × ${mmi(P.H)} mm`; }
-  if (S.E) { $('verdictDot').dataset.lv = S.E.verdict; $('checkLead').textContent = S.E.summary; $('btnChecks').setAttribute('aria-description', S.E.summary); if (popOpen === 'checks' && !ckHover()) requestAnimationFrame(ckInline); }
+  if (S.E) { $('verdictDot').dataset.lv = S.E.verdict; $('checkLead').textContent = S.E.summary; $('btnChecks').setAttribute('aria-description', S.E.summary); if (popOpen === 'checks') requestAnimationFrame(ckInline); }
   if (S.source !== lastSource) { if (S.source === 'model' && popOpen === 'product') closePop(); lastSource = S.source; }
   for (const m of document.querySelectorAll('.more')) m.upd && m.upd();
 }

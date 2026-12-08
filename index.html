@@ -834,6 +834,8 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 .ckprev { position: relative; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: #f4f4f2; }
 .ckprev canvas { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; }
 .ckpic { position: relative; }
+.ckslot .ckpic { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.ckslot .ckpic.turning { cursor: grabbing; }
 .ckmarks { position: absolute; inset: 0; pointer-events: none; }
 #app .ckmark, .ckmark { position: absolute; width: 46px; height: 46px; margin: -23px 0 0 -23px; border: 2px solid var(--bad); border-radius: 50% !important; box-sizing: border-box; transition: transform 0.15s; }
 .ckmark.warn { border-color: var(--warn); }
@@ -8517,7 +8519,7 @@ function evaluate() {
     return out;
   }
   if (deskItem()) return deskItemChecks(out, add, P);
-  if (S.mode === 'use' && hasControls() && !carried() && !isFurniture() && !lookAtIt() && !(S.source === 'box' && S.look === 'door')) { // acting, the head bows toward the control (not at a door: you open one looking ahead)
+  if (S.mode === 'use' && hasControls() && !carried() && !isFurniture() && !lookAtIt() && !(S.source === 'box' && S.look === 'door') && !lyingOnBed()) { // acting, the head bows toward the control (not at a door: you open one looking ahead)
     human.updateMatrixWorld(true);
     const tl = human.worldToLocal(controlWorld()), dz = Math.max(0.05, tl.z - b0.eye.z), dy = eyeY - tl.y;
     S.nod = clamp(Math.atan2(dy, dz) - deg(22), 0, deg(40));
@@ -8533,7 +8535,7 @@ function evaluate() {
     if (S.source === 'box' && S.look === 'bed') bedChecks(A, add, push);
     if (S.source === 'box' && S.look === 'fmirror') { human.updateMatrixWorld(true); c.y = human.localToWorld(b0.eye.clone()).y; fmirChecks(A, b0, add, push); } // a mirror: the eyes meet their own, level
     const tl = human.worldToLocal(c.clone()), dz = Math.max(0.05, tl.z - b0.eye.z), dy = eyeY - tl.y, dist = Math.hypot(dz, dy), ang = Math.atan2(dy, dz) * 180 / Math.PI;
-    S.nod = clamp(deg(ang) - deg(22), 0, deg(40)); // the eyes drop about 22°, the neck bows for the rest
+    S.nod = lyingOnBed() ? 0 : clamp(deg(ang) - deg(22), 0, deg(40)); // the eyes drop about 22°, the neck bows for the rest (lying in bed: the head stays on the pillow)
     out.target = c; out.targetLocal = tl;
     if (grabbable()) { const pc = S.look === 'pencase', fist = pc || (!laidFlat() && P.H >= 0.025 && Math.min(P.W, P.D) <= GRAB_MAX && S.look !== 'pump'), tg = fist ? tl : human.worldToLocal(flatTop()), rch = (f) => basePose(A, p, f).shR.distanceTo(tg) / A.reach; let f = 0; while (f < 34 && rch(f) > (pc ? 0.84 : 0.74)) f += 2; out.flex = f; } // taking hold of it: lean in just enough that the elbow bends, the forearm doing the reaching (a pencil case near the edge: hardly a lean, the other arm left hanging)
     const alv = ang > 60 || ang < -30 ? 'warn' : 'good';
@@ -9079,8 +9081,9 @@ function ckAnchor(k) {
   const c = b.getCenter(new V3()); return at === 'prod' && /높이|height|바닥|Bottom|옷봉/i.test(k) ? c.setY(b.max.y) : c; // a height: at the product's top
 }
 /* draw the view into the picture and circle what fails (warn or bad), one ring per place, the worst level */
+let ckHiNow = -1; // the row picked out in the picture, kept while it is turned
 function ckPrevDraw(hi = -1) {
-  const E = S.E; if (!E) return;
+  const E = S.E; if (!E) return; ckHiNow = hi;
   const src = renderer.domElement, cv = $('ckCv'), mk = marker.visible;
   marker.visible = false; drawScene(); marker.visible = mk;
   cam.updateMatrixWorld(); const sw = src.width, sh = src.height, px = (p) => { const q = p.clone().project(cam); return [((q.x + 1) / 2) * sw, ((1 - q.y) / 2) * sh, q.z]; };
@@ -9106,7 +9109,8 @@ function ckPrevDraw(hi = -1) {
   box.replaceChildren(...marks.map((m) => { const d = document.createElement('span'); d.className = `ckmark ${m.lv}${m.is.includes(hi) ? ' on' : ''}`; d.style.left = `${m.x}%`; d.style.top = `${m.y}%`; d.dataset.is = m.is.join(' '); const i = document.createElement('i'); i.textContent = '!'; d.append(i); return d; }));
   box.classList.toggle('focus', hi >= 0 && marks.some((m) => m.is.includes(hi)));
   const n = E.checks.filter((c) => c.level === 'warn' || c.level === 'bad').length;
-  $('ckCap').textContent = n ? L(`살펴볼 곳 ${n}군데를 동그라미로 표시했어요`, `${n} to look at, circled`) : L('맞지 않는 곳이 없어요', 'Nothing fails');
+  const turn = $('ckPrev').parentElement === $('ckSlot') ? L(' · 드래그해서 돌려 보세요', ' · drag to turn it') : '';
+  $('ckCap').textContent = (n ? L(`살펴볼 곳 ${n}군데를 동그라미로 표시했어요`, `${n} to look at, circled`) : L('맞지 않는 곳이 없어요', 'Nothing fails')) + turn;
 }
 
 function renderDims() {
@@ -11887,11 +11891,11 @@ canvas.addEventListener('pointerdown', () => { $('hint0').hidden = true; $('hudT
 $('btnExpOpen').addEventListener('click', () => openPop('export'));
 function syncLangBtn() { const b = $('btnLang'); b.textContent = LANG === 'en' ? 'KR' : 'EN'; b.lang = LANG === 'en' ? 'ko' : 'en'; b.title = LANG === 'en' ? '한국어로 보기' : 'View in English'; b.setAttribute('aria-label', b.title); }
 $('btnLang').addEventListener('click', () => { setLang(LANG === 'en' ? 'ko' : 'en'); syncLangBtn(); if (popOpen === 'person') buildPersonGrid(); if (popOpen === 'board') buildBoard(true); });
-$('btnChecks').addEventListener('click', () => { ckFloatHide(); openPop('checks'); if (!ckHover()) requestAnimationFrame(ckInline); });
+$('btnChecks').addEventListener('click', () => { ckFloatHide(); openPop('checks'); requestAnimationFrame(ckInline); });
 /* the checks' picture: a pointer that hovers gets it floating (under the button, or beside the list with the row's place picked out); a phone has it in the list */
 const ckHover = () => window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 861px)').matches;
 let ckWait = 0;
-function ckInline() { if (popOpen !== 'checks' || ckHover()) { $('ckSlot').replaceChildren(); return; } if ($('ckPrev').parentElement !== $('ckSlot')) $('ckSlot').append($('ckPrev')); ckPrevDraw(); }
+function ckInline() { if (popOpen !== 'checks') { $('ckSlot').replaceChildren(); return; } if ($('ckPrev').parentElement !== $('ckSlot')) $('ckSlot').append($('ckPrev')); ckPrevDraw(); }
 function ckFloatAt(x, y, hi) {
   const f = $('ckFloat'); if (f.firstElementChild !== $('ckPrev')) f.append($('ckPrev'));
   ckPrevDraw(hi); f.hidden = false;
@@ -11901,12 +11905,30 @@ function ckFloatAt(x, y, hi) {
 function ckFloatHide() { $('ckFloat').hidden = true; }
 $('btnChecks').addEventListener('mouseenter', () => { if (!ckHover() || popOpen) return; clearTimeout(ckWait); ckWait = setTimeout(() => { const b = $('btnChecks').getBoundingClientRect(); ckFloatAt(b.left, b.bottom + 8, -1); }, 120); });
 $('btnChecks').addEventListener('mouseleave', () => { clearTimeout(ckWait); ckFloatHide(); });
-$('checks').addEventListener('mouseover', (e) => {
-  const li = e.target.closest('li'); if (!li || !ckHover()) return;
-  const pop = $('popChecks').getBoundingClientRect(), lr = li.getBoundingClientRect(), i = +li.dataset.i;
-  ckFloatAt((w) => (pop.left - w - 16 >= 8 ? pop.left - w - 16 : pop.right + 16), lr.top + lr.height / 2, i);
+$('checks').addEventListener('mouseover', (e) => { // a pointer over a row picks its place out in the picture above the list
+  const li = e.target.closest('li'); if (!li || !ckHover() || popOpen !== 'checks') return;
+  const i = +li.dataset.i; if (i !== ckHiNow) ckPrevDraw(i);
 });
-$('checks').addEventListener('mouseleave', ckFloatHide);
+$('checks').addEventListener('mouseleave', () => { if (ckHover() && popOpen === 'checks' && ckHiNow !== -1) ckPrevDraw(-1); });
+{ // the picture in the list turns: a drag (mouse or finger) orbits the camera round what it looks at, and the picture follows
+  const pic = document.querySelector('#ckPrev .ckpic'); let drag = null;
+  pic.addEventListener('pointerdown', (e) => {
+    if ($('ckPrev').parentElement !== $('ckSlot') || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    if (S.view !== 'third' && S.view !== 'bird') setView('third'); // a flat or eye-level view has nothing to turn: the 3rd-person view is
+    drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; pic.setPointerCapture(e.pointerId); pic.classList.add('turning'); camMoved = true; e.preventDefault();
+  });
+  pic.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y, C = controlsP; drag.x = e.clientX; drag.y = e.clientY;
+    const off = perspCam.position.clone().sub(C.target), sp = new THREE.Spherical().setFromVector3(off), k = (2 * Math.PI) / Math.max(240, pic.clientWidth * 1.4);
+    sp.theta -= dx * k; sp.phi = clamp(sp.phi - dy * k, Math.max(0.05, C.minPolarAngle), Math.min(Math.PI - 0.05, C.maxPolarAngle)); sp.makeSafe();
+    perspCam.position.copy(C.target).add(new V3().setFromSpherical(sp)); perspCam.lookAt(C.target);
+    const dmp = C.enableDamping; C.enableDamping = false; C.update(); C.enableDamping = dmp;
+    ckPrevDraw(ckHiNow);
+  });
+  const end = (e) => { if (!drag || e.pointerId !== drag.id) return; drag = null; pic.classList.remove('turning'); };
+  pic.addEventListener('pointerup', end); pic.addEventListener('pointercancel', end);
+}
 $('checks').addEventListener('click', (e) => { const li = e.target.closest('li'); if (!li || ckHover() || popOpen !== 'checks') return; ckPrevDraw(+li.dataset.i); $('ckSlot').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }); // a phone: tapping a row picks its place out in the picture
 addEventListener('resize', () => { ckFloatHide(); if (popOpen === 'checks') ckInline(); });
 $('btnBoard').addEventListener('click', () => openPop('board'));
@@ -12017,7 +12039,7 @@ let lastSource = S.source;
 function sync2() {
   syncWho(); syncActs(); syncViews2(); syncLooks(); syncLangBtn();
   { const k = S.source === 'box' ? S.pkey : null, src = k ? THUMB(k) : '', im = $('prodThumb'); if (im.getAttribute('src') !== src) { if (src) im.src = src; else im.removeAttribute('src'); } im.parentElement.classList.toggle('none', !src); const P = dims(); $('prodSize').textContent = `${mmi(P.W)} × ${mmi(P.D)} × ${mmi(P.H)} mm`; }
-  if (S.E) { $('verdictDot').dataset.lv = S.E.verdict; $('checkLead').textContent = S.E.summary; $('btnChecks').setAttribute('aria-description', S.E.summary); if (popOpen === 'checks' && !ckHover()) requestAnimationFrame(ckInline); }
+  if (S.E) { $('verdictDot').dataset.lv = S.E.verdict; $('checkLead').textContent = S.E.summary; $('btnChecks').setAttribute('aria-description', S.E.summary); if (popOpen === 'checks') requestAnimationFrame(ckInline); }
   if (S.source !== lastSource) { if (S.source === 'model' && popOpen === 'product') closePop(); lastSource = S.source; }
   for (const m of document.querySelectorAll('.more')) m.upd && m.upd();
 }

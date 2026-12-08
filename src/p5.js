@@ -134,8 +134,9 @@ function ckAnchor(k) {
   const c = b.getCenter(new V3()); return at === 'prod' && /높이|height|바닥|Bottom|옷봉/i.test(k) ? c.setY(b.max.y) : c; // a height: at the product's top
 }
 /* draw the view into the picture and circle what fails (warn or bad), one ring per place, the worst level */
+let ckHiNow = -1; // the row picked out in the picture, kept while it is turned
 function ckPrevDraw(hi = -1) {
-  const E = S.E; if (!E) return;
+  const E = S.E; if (!E) return; ckHiNow = hi;
   const src = renderer.domElement, cv = $('ckCv'), mk = marker.visible;
   marker.visible = false; drawScene(); marker.visible = mk;
   cam.updateMatrixWorld(); const sw = src.width, sh = src.height, px = (p) => { const q = p.clone().project(cam); return [((q.x + 1) / 2) * sw, ((1 - q.y) / 2) * sh, q.z]; };
@@ -161,7 +162,8 @@ function ckPrevDraw(hi = -1) {
   box.replaceChildren(...marks.map((m) => { const d = document.createElement('span'); d.className = `ckmark ${m.lv}${m.is.includes(hi) ? ' on' : ''}`; d.style.left = `${m.x}%`; d.style.top = `${m.y}%`; d.dataset.is = m.is.join(' '); const i = document.createElement('i'); i.textContent = '!'; d.append(i); return d; }));
   box.classList.toggle('focus', hi >= 0 && marks.some((m) => m.is.includes(hi)));
   const n = E.checks.filter((c) => c.level === 'warn' || c.level === 'bad').length;
-  $('ckCap').textContent = n ? L(`살펴볼 곳 ${n}군데를 동그라미로 표시했어요`, `${n} to look at, circled`) : L('맞지 않는 곳이 없어요', 'Nothing fails');
+  const turn = $('ckPrev').parentElement === $('ckSlot') ? L(' · 드래그해서 돌려 보세요', ' · drag to turn it') : '';
+  $('ckCap').textContent = (n ? L(`살펴볼 곳 ${n}군데를 동그라미로 표시했어요`, `${n} to look at, circled`) : L('맞지 않는 곳이 없어요', 'Nothing fails')) + turn;
 }
 
 function renderDims() {

@@ -837,6 +837,8 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 .ckprev { position: relative; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: #f4f4f2; }
 .ckprev canvas { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; }
 .ckpic { position: relative; }
+.ckslot .ckpic { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.ckslot .ckpic.turning { cursor: grabbing; }
 .ckmarks { position: absolute; inset: 0; pointer-events: none; }
 #app .ckmark, .ckmark { position: absolute; width: 46px; height: 46px; margin: -23px 0 0 -23px; border: 2px solid var(--bad); border-radius: 50% !important; box-sizing: border-box; transition: transform 0.15s; }
 .ckmark.warn { border-color: var(--warn); }
