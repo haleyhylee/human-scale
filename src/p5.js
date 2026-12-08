@@ -503,16 +503,21 @@ function fitView() {
     else if (S.view === 'side') { ww = s.z; hh = s.y; }
     else if (S.view === 'top') { ww = s.x; hh = s.z; up = new V3(0, 0, -1); }
     else { /* isometric: from where the third-person view looks, all three axes foreshortened alike, sized to what the box spans on screen */
-      const d = isoDir(); orthoCam.up.set(0, 1, 0); // from where the third-person view looks, at the isometric's own height (35°) orthoCam.position.copy(c).addScaledVector(d, 10); orthoCam.lookAt(c); orthoCam.updateMatrixWorld(true);
+      const d = isoDir(); orthoCam.up.set(0, 1, 0); orthoCam.position.copy(c).addScaledVector(d, 10); orthoCam.lookAt(c); orthoCam.updateMatrixWorld(true); // from where the third-person view looks, at the isometric's own height (35°)
       const lo = new V3(1e9, 1e9, 1e9), hi = new V3(-1e9, -1e9, -1e9); for (let i = 0; i < 8; i++) { const q = new V3(i & 1 ? box3.max.x : box3.min.x, i & 2 ? box3.max.y : box3.min.y, i & 4 ? box3.max.z : box3.min.z).applyMatrix4(orthoCam.matrixWorldInverse); lo.min(q); hi.max(q); }
       ww = hi.x - lo.x; hh = hi.y - lo.y; up = new V3(0, 1, 0).sub(d.clone().multiplyScalar(d.y)).normalize(); }
     const flat = S.view === 'front' || S.view === 'side', half = Math.max(hh / (2 * f), ww / (2 * aspect)) * (flat ? 1.04 : 1.12) + (flat ? 0.015 : 0.03); // the flat views: the person as big as the room between the buttons allows
     const cc = c.clone().addScaledVector(up, off * 2 * half);
     const back = (S.place === 'back' && kind() === 'pack') !== !!S.viewFlip, pos = S.view === 'front' ? new V3(cc.x, cc.y, back ? box3.min.z - 5 : box3.max.z + 5) /* worn on the back: its own front, from behind; or turned round to the back */ : S.view === 'side' ? new V3(S.viewFlip ? box3.min.x - 5 : box3.max.x + 5, cc.y, cc.z) : S.view === 'bird' ? cc.clone().addScaledVector(isoDir(), 10) : new V3(cc.x, S.viewFlip ? box3.min.y - 5 : box3.max.y + 5, cc.z); /* isometric; from above, or from underneath */
+    { const dmp = controlsO.enableDamping; controlsO.enableDamping = false; controlsO.update(); controlsO.enableDamping = dmp; } // spend what is left of a turn still easing out, before the camera is set afresh
     Object.assign(orthoCam, { left: -half * aspect, right: half * aspect, top: half, bottom: -half, zoom: 1 });
-    orthoCam.up.copy(up); orthoCam.position.copy(pos); orthoCam.lookAt(cc);
+    orthoCam.up.copy(S.view === 'bird' ? new V3(0, 1, 0) : up); orthoCam.position.copy(pos); orthoCam.lookAt(cc); // the isometric turns about the vertical: the world's up keeps it level as it turns
     orthoCam.updateProjectionMatrix();
     ONE.zoom = null; controlsO.target.copy(cc); controlsO.update(); // (not taken for the wheel leaving 1:1)
+    { const spin = S.view === 'bird'; // the isometric turns like the 3rd-person view (still a parallel view, so no longer strictly isometric once turned); the flat views only pan
+      controlsO.enableRotate = spin; controlsO.maxPolarAngle = deg(89);
+      controlsO.mouseButtons.LEFT = spin ? THREE.MOUSE.ROTATE : THREE.MOUSE.PAN; controlsO.mouseButtons.RIGHT = THREE.MOUSE.PAN;
+      controlsO.touches.ONE = spin ? THREE.TOUCH.ROTATE : THREE.TOUCH.PAN; controlsO.touches.TWO = THREE.TOUCH.DOLLY_PAN; }
     applyOne();
   } else {
     cam = perspCam; controlsO.enabled = false; controlsP.enabled = S.view !== 'first';
