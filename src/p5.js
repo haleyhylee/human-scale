@@ -67,7 +67,8 @@ function seatSetup(p) {
       if (clear > 0 && (!f.ott || reach(hz) < (f.oz - 0.265) * k)) { hz += clear; A.hipZ = hz; A.seatEdge = -hz; } // the feet down on the floor: the hips slide forward till the knees are over the edge, not in the cushion
       A.seatFrontRel = { z: f.sp.z * k - hz, y: f.sp.y * k };
       if (f.ott) { const ky = A.seatTop + 0.055 * A.H + A.thigh * Math.sin(f.tilt), dy = f.oh * k + 0.01 + A.ankleY - ky, horiz = A.thigh * Math.cos(f.tilt) + Math.sqrt(Math.max(0, A.shank ** 2 - dy * dy)), near = (f.oz - 0.265) * k + 0.04 - hz, far = (f.oz + 0.265) * k - 0.02 - hz; A.otReach = { horiz, near, far }; A.footrest = { y: f.oh * k + 0.01, z: clamp(horiz, near, far) - 0.03, zMin: near - 0.04, zMax: far }; } } // sunk into the seat, back against the back, the thighs along it, the head back on the headrest; the heels on the ottoman where the shins reach
-    if (st === 'toilet') { const hz = -0.27 * S.scale; A.hipZ = hz; A.seatEdge = -hz; } // the hips over the opening, the back near the tank
+    if (st === 'toilet') { const hz = -0.27 * S.scale; A.hipZ = hz; A.seatEdge = -hz; }
+    if (st === 'bench') { const hz = (-BENCH_SD + 0.14) * S.scale; A.hipZ = hz; A.seatEdge = -hz; } // the back against the backrest // the hips over the opening, the back near the tank
     if (st === 'bike') { const b = bikeFrame(S.w / 1000, S.d / 1000, S.h / 1000), k = S.scale, hz = (b.saddle.z + 0.03) * k; A.hipZ = hz; A.seatEdge = 0.08; A.seatRound = null; A.parked = false; A.footrest = { side: (s) => { const pd = s < 0 ? b.pedR : b.pedL; return { x: s * 0.1 * k, y: pd.y * k + 0.012, z: pd.z * k - hz - 0.1 }; } }; } // the hips over the saddle, a foot on each pedal (the ball of the foot on it)
     if (st === 'stool') { const ring = stoolRing(S.h / 1000, S.w / 1000, clamp(+dv('ringH') / 1000, 0.05, S.h / 1000 - 0.06)); A.footrest = { y: ring.y * S.scale + 0.009, z: -P.D / 2 + ring.r * S.scale + 0.015 - hipZ }; }
     return;

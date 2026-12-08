@@ -207,6 +207,7 @@ const PRESETS = {
   sofa4: FURN({ name: '4인 소파', en: '4-seat sofa', shape: 'chair', style: 'sofa', w: 2600, d: 600, h: 420 }),
   beanbag: FURN({ name: '빈백', en: 'Beanbag', shape: 'chair', style: 'beanbag', w: 900, d: 900, h: 220 }), // H = how high you sit once it gives way
   chair: FURN({ name: '의자', en: 'Chair', shape: 'chair', style: 'chair', w: 460, d: 420, h: 440 }),
+  bench: FURN({ name: '벤치', en: 'Park bench', shape: 'chair', style: 'bench', w: 1500, d: 640, h: 430 }), // a park bench: wooden slats on cast-metal side frames, a reclined slatted back and armrests (either can go)
   pstool: FURN({ name: '스툴', en: 'Stool', shape: 'chair', style: 'pstool', w: 350, d: 350, h: 450 }), // no backrest
   toilet: FURN({ name: '변기', en: 'Toilet', shape: 'chair', style: 'toilet', w: 380, d: 700, h: 410 }), // H is the seat's top
   carseat: FURN({ name: '카시트', en: 'Car seat', shape: 'chair', style: 'carseat', w: 540, d: 600, h: 300 }), // H is the cushion's top: low as in a car, or on a wheeled base (a mobility scooter's seat)
@@ -246,7 +247,7 @@ const roundBase = (sh = S.shape) => sh === 'cup' || sh === 'cone' || (sh === S.s
 /* other words people type for a product, searched like its name */
 /* a rule inside a category after this item: electronics with a screen (a picture can go on it) above, the rest below */
 const GROUP_BREAK = new Set(['fam:tv', 'cushion']); // within a category: the ones that take an image above the line, the rest below
-const ALIAS = { kiosk: ['무인주문기', '무인 주문기', '셀프 주문', '주문기', '계산대', 'self order', 'pos'], cube: ['네모', '사각', '박스', 'box', 'square'], cyl: ['실린더', '원기둥', 'cylinder'], cone: ['콘'], disc: ['디스크', 'disk'], sphere: ['원', '공', 'ball'], airbuds: ['버드', '버즈', 'buds', '이어폰'], airmax: ['헤드셋'], trap: ['트라페조이드'], plinthp: ['좌대', '받침대'] };
+const ALIAS = { bench: ['의자', '공원', '공원 의자', '야외', 'park'], kiosk: ['무인주문기', '무인 주문기', '셀프 주문', '주문기', '계산대', 'self order', 'pos'], cube: ['네모', '사각', '박스', 'box', 'square'], cyl: ['실린더', '원기둥', 'cylinder'], cone: ['콘'], disc: ['디스크', 'disk'], sphere: ['원', '공', 'ball'], airbuds: ['버드', '버즈', 'buds', '이어폰'], airmax: ['헤드셋'], trap: ['트라페조이드'], plinthp: ['좌대', '받침대'] };
 const PRESET_GROUPS = [
   [['오브젝트', 'Objects'], ['cube', 'cyl', 'sphere', 'snowman', 'cone', 'trap', 'plate', 'disc', 'plinthp']], // the plain forms
   [['목업', 'Mockups'], ['fam:paper', 'card', 'photocard', 'brochure', 'fam:book', 'fam:pillow', 'frame', 'aboard', 'signstand', 'banner', 'tube', 'pump', 'cream', 'cushion', 'lipstick', 'dmirror', 'fmirror', 'teddy']], // the things designers mock up: print, packaging, small goods
@@ -254,7 +255,7 @@ const PRESET_GROUPS = [
   [['생활 제품', 'Appliances'], ['air', 'humidifier', 'purifier', 'coffee', 'robot', 'washer', 'fridge', 'standac', 'wallac', 'bin', 'kiosk']],
   [['주방·식기', 'Kitchen & tableware'], ['tumbler', 'mug', 'glass', 'latte', 'dish', 'bowl', 'jar', 'pan', 'pot', 'kettle', 'microwave', 'ricecooker', 'sink']],
   [['조명', 'Lighting'], ['floorlamp', 'armlamp', 'tablelamp', 'tasklamp', 'mushroom', 'pendant']],
-  [['가구', 'Furniture'], ['desk', 'standing', 'dining', 'living', 'bar', 'stool', 'drawer', 'wardrobe', 'shelf', 'trolley', 'chair', 'pstool', 'office', 'fam:sofa', 'lounge', 'beanbag', 'bed']],
+  [['가구', 'Furniture'], ['desk', 'standing', 'dining', 'living', 'bar', 'stool', 'drawer', 'wardrobe', 'shelf', 'trolley', 'chair', 'pstool', 'bench', 'office', 'fam:sofa', 'lounge', 'beanbag', 'bed']],
   [['웨어러블', 'Wearables'], ['tshirt', 'glasses', 'sunglasses', 'cap', 'helmet', 'airbuds', 'airmax', 'ring']], // worn on the body: eyewear, a cap, a helmet, earbuds, headphones, a ring
   [['가방·캐리어', 'Bags & luggage'], ['wallet', 'fam:pouch', 'pencase', 'ecobag', 'hobo', 'backpack', 'fam:luggage', 'fam:parcel']],
   [['욕실', 'Bathroom'], ['toilet', 'basin']],

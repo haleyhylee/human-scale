@@ -254,6 +254,8 @@ const DETAIL = {
     { k: 'arm', ko: '팔걸이', en: 'Armrests', opts: [[1, '있음', 'On'], [0, '없음', 'Off']], def: 1 }, DR('armH', '팔걸이 높이(좌면 위)', 'Armrest above seat', 120, 350, 235, 5), DR('armGap', '팔걸이 안쪽 간격', 'Between armrests', 380, 700, () => S.w - 15, 5), DR('armL', '팔걸이 길이', 'Armrest length', 120, 380, 250, 5),
     DR('gasMin', '좌면 최저', 'Lowest seat', 330, 560, 400, 5), DR('gasMax', '좌면 최고', 'Highest seat', 380, 700, 520, 5), DR('wheel', '바퀴 지름', 'Caster diameter', 35, 80, 50, 5),
     { k: 'desk', ko: '책상', en: 'Desk', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }, DR('deskH', '책상 높이', 'Desk height', 600, 900, 720, 5), FRAME_ROW('same', 'def')], // at a desk with a monitor, keyboard and mouse: typing
+  bench: [{ k: 'bback', ko: '등받이', en: 'Backrest', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }, { k: 'barm', ko: '팔걸이', en: 'Armrests', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' },
+    { k: 'bslat', ko: '좌판', en: 'Slats', opts: [['wood', '나무', 'Wood'], ['solid', '제품색', 'Product colour']], def: 'wood' }, FRAME_ROW('black')],
   chair: [{ k: 'form', ko: '형태', en: 'Form', opts: [['legs', '다리', 'Legs'], ['solid', '솔리드', 'Solid'], ['frame', '프레임', 'Frame']], def: 'legs' }, DR('backH', '등받이 높이(좌면 위)', 'Backrest above seat', 150, 600, 400, 5), DR('seatT', '좌판 두께', 'Seat thickness', 12, 80, 30), DR('legT', '다리 굵기', 'Leg thickness', 15, 70, 32), MAT_ROW, ANOD_ROW, { ...FRAME_ROW('black', true), show: () => !['solid', 'cyl', 'cube'].includes(dv('form')) }],
   pstool: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cyl', '원기둥', 'Cylinder'], ['cube', '큐브', 'Cube'], ['frame', '프레임', 'Frame'], ['legs', '다리', 'Legs']], def: 'cyl' }, DR('seatT', '좌판 두께', 'Seat thickness', 15, 90, 40), DR('legT', '다리 굵기', 'Leg thickness', 15, 60, 28), MAT_ROW, ANOD_ROW, { ...FRAME_ROW('black', true), show: () => !['solid', 'cyl', 'cube'].includes(dv('form')) }],
   stool: [{ k: 'btable', ko: '바 테이블', en: 'Bar table', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }, DR('btH', '바 테이블 높이', 'Bar table height', 850, 1250, () => clamp(Math.round((S.h + 300) / 5) * 5, 850, 1250), 5), DR('ringH', '발받침 높이 (바닥에서)', 'Footrest height (from floor)', 100, 1000, () => Math.round(Math.max(180, S.h - 310) / 5) * 5, 5), DR('seatT', '좌판 두께', 'Seat thickness', 15, 90, 50), DR('legT', '다리 굵기', 'Leg thickness', 15, 60, 26), MAT_ROW, ANOD_ROW, { ...FRAME_ROW('black', true), show: () => !['solid', 'cyl', 'cube'].includes(dv('form')) }],
@@ -379,7 +381,8 @@ DETAIL.dmirror = [{ k: 'form', ko: '거울 모양', en: 'Mirror shape', opts: [[
 DETAIL.tshirt = [{ k: 'tsize', ko: '사이즈', en: 'Size', opts: [['auto', '사람에 맞게', 'Fit person'], ['110', '키즈 110', 'Kids 110'], ['130', '키즈 130', 'Kids 130'], ['150', '키즈 150', 'Kids 150'], ...['XS', 'S', 'M', 'L', 'XL', 'XXL'].map((k) => [k, k, k])], def: 'auto', apply: true },
   { k: 'fit', ko: '핏', en: 'Fit', opts: [['reg', '레귤러', 'Regular'], ['boxy', '박스핏', 'Boxy'], ['over', '오버핏', 'Oversized']], def: 'reg', apply: true },
   { ...DR('prW', '프린트 크기 (폭)', 'Print size (width)', 40, 500, 260), show: () => !!USER_IMG.tee }, { ...DR('prY', '프린트 위치 (목에서 아래로)', 'Print position (down from the neck)', 0, 500, 70), show: () => !!USER_IMG.tee }];
-DETAIL.bed = [{ k: 'bsize', ko: '크기', en: 'Size', opts: [['S', '싱글', 'Single'], ['SS', '슈퍼싱글', 'Super single'], ['Q', '퀸', 'Queen'], ['K', '킹', 'King']], def: 'SS', apply: true },
+DETAIL.bed = [{ k: 'bsize', ko: '크기', en: 'Size', opts: [['S', '싱글', 'Single'], ['SS', '슈퍼싱글', 'Super single'], ['Q', '퀸', 'Queen'], ['K', '킹', 'King'], ['C', '직접', 'Custom']], def: 'SS', apply: true },
+  { ...DR('bmw', '매트리스 폭', 'Mattress width', 700, 2400, 1100, 10), apply: true, show: () => dv('bsize') === 'C' }, { ...DR('bml', '매트리스 길이', 'Mattress length', 1600, 2400, 2000, 10), apply: true },
   { k: 'btype', ko: '형태', en: 'Type', opts: [['head', '헤드 있음', 'Headboard'], ['frame', '헤드 없음', 'No headboard'], ['mat', '매트리스만', 'Mattress only']], def: 'head', apply: true },
   { ...DR('mt', '매트리스 두께', 'Mattress thickness', 100, 400, 250), apply: true }, { ...DR('fh', '프레임 높이', 'Frame height', 50, 500, 200), apply: true, show: () => dv('btype') !== 'mat' },
   { ...DR('hh', '헤드 높이 (바닥에서)', 'Headboard height (from the floor)', 600, 1500, 1000), apply: true, show: () => dv('btype') === 'head' },
@@ -490,6 +493,7 @@ function seatGeo(group, kind, W, D, H, mat, ringY, frame = mats.frame) {
   const K = kit(group, M), X = kit(group, frameMat(frame)), S2 = kit(group, topMat(mat)), F = kit(group, frameMat(M)), cz = -D / 2; // F: legs and rails, in the frame's own material if chosen
   if (kind === 'bike') { bikeGeo(group, W, D, H, M); return; }
   if (kind === 'toilet') { toiletGeo(group, W, D, H, M); return; }
+  if (kind === 'bench') { benchGeo(group, W, D, H, M); return; }
   if (kind === 'carseat') { carseatGeo(group, W, D, H, M); return; }
   if (kind === 'lounge') { loungeGeo(group, W, D, H, M); return; }
   if (kind === 'stool') {
@@ -2827,7 +2831,7 @@ const SIGN_SIZES = { A4: [210, 297], A3: [297, 420], A2: [420, 594] }; // the po
 /* a bed: a mattress (single to king, 2 m long) on a frame, with a headboard or without, or the mattress alone on the floor; bedding over it */
 const BED_SIZES = { S: 1000, SS: 1100, Q: 1500, K: 1600 }; // mattress widths (mm), Korean sizes
 function bedLay() {
-  const mw = BED_SIZES[dv('bsize')] / 1000 || 1.1, ml = 2.0, type = dv('btype') || 'head', mat = type === 'mat', head = type === 'head', fr = mat ? 0 : 0.035, fh = mat ? 0 : (+dv('fh') || 200) / 1000, mt = (+dv('mt') || 250) / 1000, ht = head ? 0.07 : 0;
+  const mw = (dv('bsize') === 'C' ? +dv('bmw') : BED_SIZES[dv('bsize')]) / 1000 || 1.1, ml = (+dv('bml') || 2000) / 1000, type = dv('btype') || 'head', mat = type === 'mat', head = type === 'head', fr = mat ? 0 : 0.035, fh = mat ? 0 : (+dv('fh') || 200) / 1000, mt = (+dv('mt') || 250) / 1000, ht = head ? 0.07 : 0;
   const top = fh + mt, bed = dv('bedding') !== 'off', hh = head ? Math.max((+dv('hh') || 1000) / 1000, top + 0.15) : 0;
   return { mw, ml, mat, head, fr, fh, mt, ht, top, bed, hh, W: mw + 2 * fr, D: ml + 2 * fr + ht, H: Math.max(hh, top + (bed ? 0.15 : 0)) };
 }
@@ -2994,7 +2998,7 @@ const KIOSK_SCR = { 21: [0.268, 0.476], 24: [0.299, 0.531], 27: [0.336, 0.598], 
 function kioskLay() {
   const on = dv('kstand') !== 'off', [dw, dh] = KIOSK_SCR[dv('kscr')] || KIOSK_SCR[24], t = deg(clamp(+dv('ktilt') || 0, 0, 45));
   const sw = dw + 0.04, hs = dh + 0.09, st = 0.05, pmH = on ? 0.24 : 0.2, yP = on ? 0.95 : pmH, zf = 0.035, zp = -zf - 0.005; // the bezel round the display (a deeper chin below it); the hinge just behind the unit's front
-  const W = Math.max(sw, 0.36) + 0.02, up = new V3(0, Math.cos(t), -Math.sin(t)), back = new V3(0, Math.sin(t), Math.cos(t)).negate();
+  const W = sw, up = new V3(0, Math.cos(t), -Math.sin(t)), back = new V3(0, Math.sin(t), Math.cos(t)).negate();
   const top = new V3(0, yP, zp).addScaledVector(up, hs), topBack = top.clone().addScaledVector(back, st);
   const H = Math.max(top.y, topBack.y), D = on ? Math.max(0.5, -topBack.z + 0.08) : Math.max(0.3, -topBack.z + 0.04);
   const touch = new V3(0, yP, zp).addScaledVector(up, 0.05 + dh / 2); // the middle of the display
@@ -3004,11 +3008,11 @@ function kioskGeo(group, W, D, H) {
   const own = meshIn(group), k = kioskLay(), M = mats.foam, rb = (w, h, d, x, y, z, m, r = 0.01) => own(new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2, h / 2, d / 2) * 0.98).translate(x, y, z), m);
   const pmD = 0.2, y0 = k.yP - k.pmH;
   // the payment unit
-  rb(W, k.pmH, pmD, 0, y0 + k.pmH / 2, -k.zf - pmD / 2, M, 0.012);
-  const fz = -k.zf + 0.001, lx = -W * 0.22, rx = W * 0.24;
+  rb(W, k.pmH, pmD, 0, y0 + k.pmH / 2, -k.zf - pmD / 2, M, 0.03); // the unit: as wide as the screen, its corners well rounded
+  const fz = -k.zf + 0.001, lx = -W * 0.24, rx = W / 2 - 0.022 - 0.055;
   const qy = y0 + k.pmH * 0.62; rb(0.07, 0.085, 0.006, lx, qy, fz, mats.trim, 0.008); rb(0.044, 0.044, 0.004, lx, qy + 0.006, fz + 0.002, darkGloss, 0.003); // the QR / barcode scanner: a dark window in a grey surround
   rb(0.12, 0.006, 0.004, lx, y0 + k.pmH * 0.2, fz, darkGloss, 0.002); rb(0.13, 0.012, 0.01, lx, y0 + k.pmH * 0.2 - 0.009, fz + 0.004, M, 0.004); // the receipt slot over its lip
-  const tw = 0.11, th = k.pmH + 0.01, ty = y0 + k.pmH / 2 + 0.005; rb(tw, th, k.zf, rx, ty, -k.zf / 2, M, 0.012); // the card terminal, standing out of the front, a little over the unit's top
+  const tw = 0.11, th = k.pmH - 0.03, ty = y0 + k.pmH / 2; rb(tw, th, k.zf + 0.01, rx, ty, -k.zf / 2 - 0.005, M, 0.018); // the card terminal, standing out of the front, inside the unit's outline
   rb(0.08, 0.012, 0.004, rx, ty + th / 2 - 0.002, -k.zf / 2, darkGloss, 0.002); // the card slot along its top
   rb(0.07, 0.05, 0.003, rx, ty + th * 0.18, 0.0005, darkGloss, 0.004); // its small landscape screen
   rb(0.06, 0.045, 0.003, rx, ty - th * 0.24, 0.0005, mats.trim, 0.012); // the tap-to-pay pad
@@ -3021,9 +3025,31 @@ function kioskGeo(group, W, D, H) {
   group.userData.ctrlZ = k.touch.z; // you touch the display, set back by the tilt
   if (!k.on) { rb(W, 0.012, Math.max(pmD, D - 0.02), 0, 0.006, -Math.max(pmD, D - 0.02) / 2, M, 0.005); return; } // a foot under it on the counter
   // the column and the base plate
-  const cw = Math.min(W * 0.62, 0.3), cd = 0.16; rb(cw, y0 - 0.012, cd, 0, 0.012 + (y0 - 0.012) / 2, -k.zf - 0.03 - cd / 2, M, 0.008);
-  const bw = Math.max(W, 0.46), base = new THREE.Shape(); { const hw = bw / 2, fw = hw * 0.82, r = 0.03; base.moveTo(-fw + r, 0); base.lineTo(fw - r, 0); base.quadraticCurveTo(fw, 0, fw + 0.004, -r); base.lineTo(hw, -D + r); base.quadraticCurveTo(hw, -D, hw - r, -D); base.lineTo(-hw + r, -D); base.quadraticCurveTo(-hw, -D, -hw, -D + r); base.lineTo(-fw - 0.004, -r); base.quadraticCurveTo(-fw, 0, -fw + r, 0); } // a plate wider at the back
+  const cw = Math.min(W * 0.7, 0.3), cd = 0.16; rb(cw, y0 - 0.012, cd, 0, 0.012 + (y0 - 0.012) / 2, -k.zf - 0.03 - cd / 2, M, 0.008);
+  const bw = Math.max(W + 0.06, 0.4), base = new THREE.Shape(); { const hw = bw / 2, fw = hw * 0.82, r = 0.03; base.moveTo(-fw + r, 0); base.lineTo(fw - r, 0); base.quadraticCurveTo(fw, 0, fw + 0.004, -r); base.lineTo(hw, -D + r); base.quadraticCurveTo(hw, -D, hw - r, -D); base.lineTo(-hw + r, -D); base.quadraticCurveTo(-hw, -D, -hw, -D + r); base.lineTo(-fw - 0.004, -r); base.quadraticCurveTo(-fw, 0, -fw + r, 0); } // a plate wider at the back
   own(new THREE.ExtrudeGeometry(base, { depth: 0.012, bevelEnabled: false }).rotateX(Math.PI / 2).translate(0, 0.012, 0), M);
+}
+/* a park bench (seat frame: its front at z 0, H the seat's top): wooden slats across two cast-metal side frames (a third under a long one),
+   the back of slats leaning back 15°, armrests on the side frames */
+const BENCH_SD = 0.45; // the seat's depth, front to back
+function benchGeo(group, W, D, H, M) {
+  const own = meshIn(group), iron = frameMatOf(dv('fmat'), new THREE.MeshStandardMaterial({ color: 0x202124, roughness: 0.55, metalness: 0.4 })), wood = dv('bslat') === 'solid' ? M : TOP_MAT.wood;
+  const back = dv('bback') !== 'off', arms = dv('barm') !== 'off', sd = Math.min(BENCH_SD, D - 0.03), bk = deg(15), bh = 0.42, st = 0.028;
+  const bar = (a, b, w, t, m) => { const d = new V3().subVectors(b, a), l = d.length(); own(new RoundedBoxGeometry(w, l, t, 2, Math.min(w, t) * 0.3).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), d.normalize())).translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2), m); };
+  const ys = H - st, bz0 = -sd + 0.03, up = new V3(0, Math.cos(bk), -Math.sin(bk)), b0 = new V3(0, ys + 0.03, bz0), bTop = b0.clone().addScaledVector(up, bh);
+  const frames = [-1, 1].map((s) => s * (W / 2 - 0.09)); if (W > 1.4) frames.push(0);
+  for (const x of frames) { // a side frame: front leg, back leg (running on up as the back's support), the rail under the seat, a foot rail
+    const side = Math.abs(x) > 0.01, fw = 0.045, ft = 0.035;
+    bar(new V3(x, 0, -0.05), new V3(x, ys, -0.06), fw, ft, iron);
+    bar(new V3(x, 0, -sd + 0.02), new V3(x, ys, bz0), fw, ft, iron);
+    bar(new V3(x, ys - 0.02, -0.03), new V3(x, ys - 0.02, -sd + 0.01), ft, fw, iron);
+    bar(new V3(x, 0.06, -0.07), new V3(x, 0.06, -sd + 0.04), 0.03, 0.025, iron);
+    if (back) bar(b0.clone().setX(x), bTop.clone().setX(x).addScaledVector(up, 0.02), fw, ft, iron);
+    if (arms && side) { const ay = H + 0.22; bar(new V3(x, ys, -0.06), new V3(x, ay, -0.08), 0.035, 0.03, iron); bar(new V3(x, ay, -0.02), new V3(x, ay, -sd + 0.05), 0.05, 0.035, iron); } // the armrest on its post
+  }
+  const n = 5, sw = (sd - 0.01) / n; // the seat slats, a little gap between, the front one rounded over
+  for (let i = 0; i < n; i++) own(new RoundedBoxGeometry(W, st, sw - 0.012, 2, 0.008).translate(0, ys + st / 2, -0.005 - sw * (i + 0.5)), wood);
+  if (back) for (let i = 0; i < 3; i++) { const c = b0.clone().addScaledVector(up, 0.11 + i * 0.12); own(new RoundedBoxGeometry(W, 0.095, 0.024, 2, 0.008).rotateX(-bk).translate(0, c.y + 0.02 * Math.sin(bk), c.z + 0.02 * Math.cos(bk)), wood); } // the back slats, on the front of the supports
 }
 function signStandGeo(group, W, D, H) {
   const own = meshIn(group), [a, b] = SIGN_SIZES[dv('ssize') || 'A3'], land = dv('sorient') === 'land', pw = (land ? b : a) / 1000, ph = (land ? a : b) / 1000, bw = 0.02, fd = 0.018, cz = -D / 2;
@@ -3642,7 +3668,14 @@ function layoutHuman() {
   if (S.source === 'box' && S.look === 'door' && holder.userData.handle) { const h = holder.userData.handle.clone().multiplyScalar(S.scale); x = h.x - (A.shJX + 0.105); z = Math.max(toe + 0.03, z + h.z - 0.004); } // a door of any size or depth: stood where its lever is just outside the right shoulder, as at a standard door
   human.position.set(x, 0, z + (S.torsoBack || 0)); // torsoBack: a heavy build stood (or sat) back till the hands reach their goals clear of the belly
   human.rotation.set(0, Math.PI, 0);
+  if (lyingOnBed()) { // on a bed: lying on the back on the mattress, the head on the pillow at the headboard, the feet toward the foot end
+    const b = holder.userData.bed, k = S.scale; human.position.set(0, 0, 0); human.quaternion.setFromRotationMatrix(LIE_M); human.updateMatrixWorld(true);
+    const bx = new THREE.Box3().setFromObject(human), len = bx.max.z - bx.min.z, zHead = -(b.fr + b.ml - 0.04) * k, zFoot = Math.min(-b.fr * k - 0.02, zHead + len);
+    human.position.set(0, b.top * k - 0.02 - bx.min.y, Math.max(zFoot - bx.max.z, zHead - bx.min.z)); // sunk a little into the mattress
+  }
 }
+const LIE_M = new THREE.Matrix4().makeBasis(new V3(1, 0, 0), new V3(0, 0, -1), new V3(0, 1, 0)); // the body's up along −z (head to the headboard), its front up
+const lyingOnBed = () => S.source === 'box' && S.look === 'bed' && !!holder.userData.bed && !S.A.seated && S.mode === 'use';
 
 function layoutProduct() {
   const P = dims();
@@ -3685,6 +3718,7 @@ function furnPoint(hand) {
     case 'toilet': return new V3(0, P.H, -0.27 * S.scale); // the seat
     case 'carseat': case 'lounge': return new V3(0, P.H, -P.D / 2);
     case 'bike': { const b = bikeFrame(S.w / 1000, S.d / 1000, S.h / 1000); return new V3(0, P.H, b.saddle.z * S.scale); } // the saddle
+    case 'bench': return new V3(0, P.H, -0.25 * S.scale);
     case 'chair': case 'stool': case 'pstool': case 'office': case 'armchair': case 'sofa': case 'beanbag': return new V3(0, P.H, -P.D / 2);
     default: return new V3(x, P.H, -Math.min(0.12, P.D / 3));
   }

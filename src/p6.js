@@ -694,6 +694,11 @@ function setDimRaw(key, v) {
   if (key === 'h' && FURN_H[furn()]) v = clamp(v, ...FURN_H[furn()]);
   if (key === 'h' && S.source === 'box' && S.look === 'cushion') v = Math.max(10, v); // a compact no thinner than 10 mm
   if (key === 'h' && S.ceil.on && S.source === 'box' && S.look === 'pendant') S.ceil = { ...S.ceil, h: clamp(Math.round(v), 2000, 8000) }; // a pendant's H is the ceiling: moving one moves the other // a desk or table no lower or higher than one can be
+  if (S.source === 'box' && S.look === 'bed') { const b = bedLay(), d = { ...(S.det || {}) }; // a bed's size is its mattress and frame: W, D and H set those, so the bed follows
+    if (key === 'w') { d.bsize = 'C'; d.bmw = clamp(Math.round(v - 2 * b.fr * 1000), 700, 2400); }
+    else if (key === 'd') d.bml = clamp(Math.round(v - (2 * b.fr + b.ht) * 1000), 1600, 2400);
+    else if (b.head) d.hh = clamp(Math.round(v), 600, 1500); else if (b.mat) d.mt = clamp(Math.round(v - (b.bed ? 150 : 0)), 100, 400); else d.fh = clamp(Math.round(v - b.mt * 1000 - (b.bed ? 150 : 0)), 50, 500);
+    S.det = d; S.preset = null; detApply(); return; }
   S[key] = v;
   if (roundBase() && (key === 'w' || key === 'd')) { S.w = v; S.d = v; }
   if (key === 'h' && S.shape !== 'ring') { if (S.ctrlWant == null) S.ctrlWant = S.ctrl; S.ctrl = Math.min(S.ctrlWant, v); } // a lower product pulls its control down with it; taller again, the control goes back up to where it was
