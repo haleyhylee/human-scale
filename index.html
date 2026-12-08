@@ -3734,7 +3734,8 @@ const DETAIL = {
     DR('frameT', '창틀 폭', 'Frame width', 20, 150, 60), DR('sashT', '창살 폭', 'Sash width', 10, 120, 40),
     { k: 'fcol', ko: '창틀 색', en: 'Frame colour', opts: [['same', '제품색', 'Product colour'], ['black', '블랙', 'Black'], ['wood', '나무', 'Wood'], ['metal', '메탈', 'Metal'], ['custom', '직접 고르기', 'Custom']], def: 'same' },
     { k: 'wfull', ko: '높이', en: 'Height', opts: [['off', '창 높이', 'As set'], ['on', '바닥부터 천장까지', 'Floor to ceiling']], def: 'off', apply: true }, // the whole wall's height
-    { k: 'blind', ko: '블라인드', en: 'Blind', opts: [['off', '없음', 'None'], ['on', '있음', 'On']], def: 'off' }],
+    { k: 'blind', ko: '블라인드', en: 'Blind', opts: [['off', '없음', 'None'], ['on', '있음', 'On']], def: 'off' },
+    { ...FRAME_ROW('white'), ko: '블라인드 재질', en: 'Blind material', show: () => dv('blind') === 'on' }],
   laptop: [{ k: 'lid', ko: '덮개', en: 'Lid', opts: [['open', '열림', 'Open'], ['closed', '닫힘', 'Closed']], def: 'open' }],
   purifier: [{ k: 'form', ko: '형태', en: 'Form', opts: [['box', '네모', 'Box'], ['cyl', '원통', 'Round']], def: 'box' }],
   airpurifier: [{ k: 'form', ko: '형태', en: 'Form', opts: [['box', '네모', 'Box'], ['cyl', '원통', 'Round']], def: 'box' }],
@@ -6063,7 +6064,7 @@ function windowGeo(group, W, D, H) {
     part('유리', 'Glass'); own(new THREE.BoxGeometry(Math.max(0.01, cw - 2 * st), Math.max(0.01, rh - 2 * st), 0.006).translate(x, y, z), mats.glass); part('창살', 'Sash');
   }
   if (dv('blind') === 'on') { // a venetian blind on the room side: a head rail at the top, slats 25 mm deep every 22 mm, tilted half open, down to the sill
-    part('블라인드', 'Blind'); const bw = W - 2 * ft + 0.02, zb = 0.035, sm = new THREE.MeshStandardMaterial({ color: 0xf2f1ed, roughness: 0.6, side: THREE.DoubleSide }), y1 = H - ft, y0 = ft + 0.01;
+    part('블라인드', 'Blind'); const bw = W - 2 * ft + 0.02, zb = 0.035, sm = frameMatOf(dv('fmat'), mats.foam), y1 = H - ft, y0 = ft + 0.01;
     own(new THREE.BoxGeometry(bw + 0.01, 0.045, 0.05).translate(0, y1 - 0.0225, zb), sm); // the head rail
     const parts = []; for (let y = y1 - 0.06; y > y0; y -= 0.022) parts.push([new THREE.BoxGeometry(bw, 0.0006, 0.025).rotateX(deg(35)), new THREE.Matrix4().makeTranslation(0, y, zb)]);
     if (parts.length) own(mergeGeo(parts), sm);
