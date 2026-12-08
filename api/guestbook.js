@@ -1,7 +1,7 @@
 /* The guestbook: anonymous notes, kept in Upstash Redis (connect it to the Vercel project under Storage).
    GET lists the latest notes; POST adds one; DELETE removes one, with the owner's password.
    Environment variables (Vercel → Settings → Environment Variables):
-     KV_REST_API_URL + KV_REST_API_TOKEN (or UPSTASH_REDIS_REST_URL + UPSTASH_REDIS_REST_TOKEN) — set by the Upstash integration
+     KV_REST_API_URL + KV_REST_API_TOKEN (or any <PREFIX>_REST_API_URL / _TOKEN) — set by the Upstash integration
      GUESTBOOK_PASSWORD — the password the delete button asks for (never written in this file) */
 const crypto = require('crypto');
 
@@ -9,8 +9,9 @@ const ORIGINS = ['https://human-scale.vercel.app', 'https://haleyhylee.github.io
 const KINDS = ['love', 'bug', 'idea'];
 const MAX_LIST = 200, POSTS_PER_10MIN = 5, WRONG_PW_PER_15MIN = 5;
 
-const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+const envEnd = (end) => { const k = Object.keys(process.env).find((n) => n.endsWith(end) && !n.endsWith('READ_ONLY_TOKEN')); return k ? process.env[k] : ''; }; // whatever prefix the integration was given
+const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || envEnd('_REST_API_URL') || envEnd('_REDIS_REST_URL');
+const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || envEnd('_REST_API_TOKEN') || envEnd('_REDIS_REST_TOKEN');
 const PW = process.env.GUESTBOOK_PASSWORD || '';
 
 async function redis(cmds) { // one round trip: a pipeline of commands, each ['CMD', ...args]
