@@ -112,7 +112,7 @@ function stepProduct(d) {
 $('prodPrev').addEventListener('click', () => stepProduct(-1));
 $('prodNext').addEventListener('click', () => stepProduct(1));
 /* the support (table, counter, plinth…) hidden: it floats where it stood, and comes back as it was */
-$('btnPen').addEventListener('click', () => { PEN.on = !PEN.on; syncPenBtn(); });
+$('btnPen').addEventListener('click', () => { penNext(); syncPenBtn(); });
 $('btnSupport').addEventListener('click', () => {
   if (!S.supOff && S.place === 'vanity' && (S.vanLvl || 0) < 2) { S.vanLvl = (S.vanLvl || 0) + 1; refresh({ rebuild: true, refit: true }); return; } // the bathroom: first the mirror cabinet goes, then the basin, then the ledge too
   if (S.supOff && S.supPrev === 'vanity') S.vanLvl = 0;

@@ -382,7 +382,7 @@ function personLines() {
     WIRE.cl.geometry = ceilLines.geometry; WIRE.cl.matrix.copy(ceilLines.matrixWorld); const ac = renderer.autoClear; renderer.autoClear = false; renderer.render(WIRE.cs, cam); renderer.autoClear = ac; } groundLine.visible = gv; human.visible = hv;
   if (hv) { const ac = renderer.autoClear; renderer.autoClear = false; renderer.render(WIRE.ps, cam); renderer.autoClear = ac; }
 }; }function syncLooks() { const k = WIRE.on ? 'wire' : PEN.on ? 'pen' : 'render'; for (const b of document.querySelectorAll('.look')) b.setAttribute('aria-pressed', String(b.dataset.look === k)); }
-for (const b of document.querySelectorAll('.look')) b.addEventListener('click', () => { WIRE.on = b.dataset.look === 'wire'; PEN.on = b.dataset.look === 'pen'; syncPenBtn(); });
+for (const b of document.querySelectorAll('.look')) b.addEventListener('click', () => { const pen = b.dataset.look === 'pen'; if (pen && PEN.on && !WIRE.on) PEN.blue = !PEN.blue; else PEN.blue = false; WIRE.on = b.dataset.look === 'wire'; PEN.on = pen; syncPenBtn(); });
 { const f = syncPenBtn; syncPenBtn = function () { f(); syncLooks(); }; }
 
 /* ---------- the scene buttons and their names ---------- */
