@@ -11517,7 +11517,7 @@ function buildBoard(force) {
   }
   const empty = () => { if (!listEl.querySelector('.bitem')) listEl.innerHTML = `<p class="bempty">${L('아직 남긴 글이 없어요. 첫 글을 남겨 주세요.', 'No notes yet. Be the first.')}</p>`; };
   const load = async () => {
-    try { const r = await fetch(BOARD_API, { cache: 'no-store' }); if (!r.ok) throw 0; const j = await r.json(); listEl.replaceChildren(...j.items.map(row)); empty(); }
+    try { const r = await fetch(BOARD_API, { cache: 'no-store' }); if (r.status === 503) { listEl.innerHTML = `<p class="bempty">${L('글 목록은 준비 중이에요.', 'The list is coming soon.')}</p>`; return; } if (!r.ok) throw 0; const j = await r.json(); listEl.replaceChildren(...j.items.map(row)); empty(); }
     catch { listEl.innerHTML = `<p class="bempty">${L('글 목록을 불러오지 못했어요.', 'Could not load the notes.')}</p>`; }
   };
   load(); box.reload = load;
@@ -11527,6 +11527,8 @@ function buildBoard(force) {
     send.disabled = true;
     try {
       const r = await fetch(BOARD_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: boardKind, who: fm.who.value.trim(), msg, ctx, hp: fm.hp.value }) });
+      if (r.status === 503) { // the store isn't connected yet: hand the note to GitHub as before
+        const K = kindOf(boardKind); window.open(`https://github.com/${BOARD.repo}/issues/new?title=${encodeURIComponent(`[${K[2]}] ${msg.split('\n')[0].slice(0, 60)}`)}&body=${encodeURIComponent(`${msg}\n\n— ${fm.who.value.trim() || 'anonymous'}\n\n<sub>${ctx}</sub>`)}`, '_blank', 'noopener'); send.disabled = false; return; }
       if (r.status === 429) throw L('잠시 후 다시 남겨 주세요.', 'Too many notes at once; try again in a few minutes.');
       if (!r.ok) throw L('남기지 못했어요. 잠시 후 다시 해 주세요.', 'Could not post. Please try again shortly.');
       const j = await r.json(); if (j.item) { listEl.querySelector('.bempty')?.remove(); listEl.prepend(row(j.item)); }
