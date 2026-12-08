@@ -446,6 +446,21 @@ $('btnBoard').addEventListener('click', () => openPop('board'));
 
 /* ---------- the guestbook ---------- */
 let boardKind = 'love'; // the first in the row, picked to start with
+/* a note in the other language, machine-translated in the reader's browser (Google's, else MyMemory's), kept per note so each is asked once */
+const HANGUL = /[\uac00-\ud7a3]/, needsTr = (t) => (LANG === 'en' ? HANGUL.test(t) : !HANGUL.test(t) && /[A-Za-z]{3}/.test(t));
+const TR_CACHE = (() => { try { return JSON.parse(localStorage.getItem('hs-tr') || '{}'); } catch { return {}; } })();
+async function translateNote(id, text) {
+  const to = LANG === 'en' ? 'en' : 'ko', from = to === 'en' ? 'ko' : 'en', key = `${id}:${to}`;
+  if (TR_CACHE[key]) return TR_CACHE[key];
+  const get = async (url, pick) => { const ac = new AbortController(), t = setTimeout(() => ac.abort(), 6000); try { const r = await fetch(url, { signal: ac.signal }); if (!r.ok) return ''; return pick(await r.json()) || ''; } catch { return ''; } finally { clearTimeout(t); } };
+  const q = encodeURIComponent(text.slice(0, 1800));
+  let out = await get(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${from}&tl=${to}&dt=t&q=${q}`, (j) => (Array.isArray(j) && Array.isArray(j[0]) ? j[0].map((x) => x && x[0]).join('') : ''));
+  if (!out) out = await get(`https://api.mymemory.translated.net/get?langpair=${from}|${to}&q=${encodeURIComponent(text.slice(0, 480))}`, (j) => (j && j.responseStatus === 200 && j.responseData ? j.responseData.translatedText : ''));
+  out = out.trim(); if (!out || out === text.trim()) return '';
+  TR_CACHE[key] = out; const ks = Object.keys(TR_CACHE); if (ks.length > 300) delete TR_CACHE[ks[0]];
+  try { localStorage.setItem('hs-tr', JSON.stringify(TR_CACHE)); } catch {}
+  return out;
+}
 function buildBoard(force) {
   const box = $('board');
   if (BOARD.repoId && BOARD.categoryId) { // giscus: comments kept in the repository's Discussions
@@ -475,6 +490,12 @@ function buildBoard(force) {
     hd.append(kd, who, tm, x);
     const msg = document.createElement('p'); msg.className = 'bim'; msg.textContent = it.msg;
     li.append(hd, msg);
+    if (needsTr(it.msg)) translateNote(it.id, it.msg).then((tr) => { // shown translated, the original a tap away
+      if (!tr || !msg.isConnected) return;
+      let orig = false; const tg = document.createElement('button'); tg.type = 'button'; tg.className = 'bitr';
+      const show = () => { msg.textContent = orig ? it.msg : tr; tg.textContent = orig ? L('번역 보기', 'Show translation') : L('자동 번역됨 · 원문 보기', 'Translated from Korean · Show original'); msg.lang = orig ? (HANGUL.test(it.msg) ? 'ko' : 'en') : LANG; };
+      tg.addEventListener('click', () => { orig = !orig; show(); }); show(); msg.after(tg);
+    });
     if (it.kind === 'bug' && it.ctx) { const c = document.createElement('p'); c.className = 'bic'; c.textContent = it.ctx; li.append(c); }
     x.addEventListener('click', () => askDelete(li, it.id, x));
     return li;
