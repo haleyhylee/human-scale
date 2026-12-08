@@ -713,23 +713,35 @@ if (PV) {
 applyLang(); updateToast(); refresh({ refit: true });
 syncChipView(); // the example pictures are defined by now
 
-{ // after a download: once per visit, a small ask for a coffee; it goes by itself after a while
+let openCoffee = () => {}; // the coffee card: openCoffee(onDownload?) — with onDownload, it has a download button under the QR
+{ // after an image download: once per visit, a small ask for a coffee; it goes by itself after a while (3D files ask before, in the card)
   const bar = $('coffee'); let asked = false, timer = 0;
   const hide = () => { bar.hidden = true; clearTimeout(timer); };
   bar.querySelector('.cfx').addEventListener('click', hide);
   bar.querySelector('.cfgo').addEventListener('click', hide);
   const f = saveBytes;
-  saveBytes = async function (...a) { const r = await f(...a); if (r === 'saved' && !asked) { asked = true; setTimeout(() => { bar.hidden = false; timer = setTimeout(hide, 12000); }, 700); } return r; };
+  saveBytes = async function (...a) { const r = await f(...a); if (r === 'saved' && !asked && a[2] === 'image/png') { asked = true; setTimeout(() => { bar.hidden = false; timer = setTimeout(hide, 12000); }, 700); } return r; };
 }
-{ // support: phones go straight to KakaoPay; elsewhere a QR to scan with the phone
-  const URL_TIP = 'https://qr.kakaopay.com/Ej8AGdTET', pop = $('tipPop');
-  let back = null;
+{ // support: a QR to scan on a computer; on a phone the KakaoPay link itself
+  const URL_TIP = 'https://qr.kakaopay.com/Ej8AGdTET', pop = $('tipPop'), dl = pop.querySelector('.tipdl');
+  const phone = () => matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820;
+  let back = null, go = null;
   const esc = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
-  const close = () => { if (pop.hidden) return; pop.hidden = true; document.removeEventListener('keydown', esc, true); back && back.focus(); };
-  for (const b of document.querySelectorAll('[data-tip]')) b.addEventListener('click', () => {
-    if (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820) { window.open(URL_TIP, '_blank', 'noopener'); return; }
-    back = b; pop.hidden = false; document.addEventListener('keydown', esc, true); pop.querySelector('.tipx').focus();
-  });
+  const close = () => { if (pop.hidden) return; pop.hidden = true; go = null; document.removeEventListener('keydown', esc, true); back && back.focus(); };
+  openCoffee = (onDownload) => {
+    back = document.activeElement; go = onDownload || null; dl.hidden = !go;
+    pop.classList.toggle('phone', phone()); pop.hidden = false; document.addEventListener('keydown', esc, true);
+    (go ? dl : pop.querySelector('.tipx')).focus();
+  };
+  dl.addEventListener('click', () => { const g = go; close(); g && g(); });
+  for (const b of document.querySelectorAll('[data-tip]')) b.addEventListener('click', () => { if (phone()) { window.open(URL_TIP, '_blank', 'noopener'); return; } openCoffee(); });
   pop.querySelector('.tipx').addEventListener('click', close);
   pop.addEventListener('click', (e) => { if (e.target === pop) close(); });
+  // the 3D download: the card comes first, its button downloads
+  let pass = false;
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('#btnExport'); if (!b || pass || b.disabled) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    openCoffee(() => { pass = true; b.click(); pass = false; });
+  }, true);
 }
