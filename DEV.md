@@ -18,4 +18,8 @@ The site is one file, `index.html`, built from the parts in `src/`.
   - `smoke.cjs`: opens every preset, reports errors. `handchk.cjs`: checks hands against products (`key:place:k=v`, `--play`).
   - `thumbs.cjs`: re-renders the preview pictures into `p8.js` (run after a product's model changes).
 
+- `api/guestbook.js`: the guestbook, a Vercel function on Upstash Redis. It needs the Upstash integration's
+  `*_REST_API_URL` / `*_REST_API_TOKEN` and `GUESTBOOK_PASSWORD` (the delete password, never in the repository)
+  in the Vercel project's environment variables. Without them the list shows as not ready and notes go to GitHub issues.
+
 After a change: build, smoke test, check the changed products with handchk, make the site, commit `index.html` and `src/`.

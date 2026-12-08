@@ -39,9 +39,12 @@ The product list: 108 examples by category. Point at one to see a person using i
 - **Quick to choose:** 108 examples by category; point at one and a person is shown using it before you pick. On a phone, a tap shows it in use in the main view.
 - **Use in motion:** play holding, pressing, opening and sitting.
 - **Universal design checks:** whether the hand reaches, whether it fits one hand, whether height and distance suit each person.
-- **3D in and out:** bring in your own design; export the scene with the person as a 3D file, already at the right size.
+- **3D in and out:** bring in your own design; export the scene with the person as 3DM, OBJ or STL, already at the right size, in layers (Product by part / Person / Scene).
+- **Vector drawings:** the lines you see, as SVG (Illustrator, Figma) and DXF (CAD), in layers; front, side and top views come out 1:1 in millimetres.
 - **Your images on mock-ups:** paper, phones, book covers.
-- **Views:** many angles and first person, actual size on screen, image export.
+- **Views:** front, side, top, perspective, isometric and first person; render, pen and x-ray looks; image export.
+- **Actual size on screen:** set it once against a ruler, and the product shows at real size on your monitor.
+- **Guestbook:** leave a note on the site, no sign-in needed.
 
 ---
 
@@ -66,9 +69,12 @@ The product list: 108 examples by category. Point at one to see a person using i
 - **쉬운 제품 고르기:** 예시 제품 108개를 카테고리별로 모았습니다. 마우스를 올리면 고르기 전에 사람이 쓰는 모습을 미리 볼 수 있고, 휴대폰에서는 누르면 바로 메인 화면에서 쓰는 모습이 보입니다.
 - **실제 사용 동작:** 쥐기, 누르기, 펼치기, 앉기 같은 동작을 재생해 봅니다.
 - **유니버설 디자인 점검:** 손이 닿는지, 한 손으로 쥘 수 있는지, 높이와 거리가 적당한지 다양한 사람 기준으로 바로 알려 줍니다.
-- **3D 파일 불러오기·내보내기:** 내 디자인 파일을 불러오고, 사람과 함께 있는 장면을 크기가 맞춰진 3D 파일로 내보냅니다.
+- **3D 파일 불러오기·내보내기:** 내 디자인 파일을 불러오고, 사람과 함께 있는 장면을 크기가 맞춰진 3DM·OBJ·STL로 내보냅니다. 레이어가 나뉘어 있습니다(Product 부품별 / Person / Scene).
+- **벡터 도면:** 보이는 선 그대로 SVG(일러스트·피그마)와 DXF(캐드)로 받습니다. 레이어가 나뉘어 있고, 정면·측면·평면은 1:1 mm 도면입니다.
 - **내 이미지 목업:** 종이, 스마트폰, 책 표지 등에 내 이미지를 입혀 봅니다.
-- **다양한 시점:** 여러 시점과 1인칭 시점, 실제 크기 화면 표시, 이미지 저장.
+- **다양한 시점:** 정면·측면·평면·투시·아이소·1인칭 시점, 렌더·펜·엑스레이 모드, 이미지 저장.
+- **실제 크기 화면 표시:** 자를 대고 한 번 맞추면 모니터 위에 제품이 실물 크기로 보입니다.
+- **방명록:** 로그인 없이 사이트에서 바로 의견을 남길 수 있습니다.
 
 ---
 
