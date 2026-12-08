@@ -397,7 +397,7 @@ const BOWL_SIZES = { plate: { S: [200, 22], M: [250, 25], L: [280, 27] }, rice: 
 const JAR_SIZES = { cyl: { 250: [65, 100], 500: [80, 130], 1000: [100, 170] }, cube: { 250: [60, 95], 500: [75, 120], 1000: [95, 150] } }; // width, height (mm)
 function detApply() { // a bowl's type and size, or a jar's form and volume, set its outer size
   if (S.source === 'box' && S.shape === 'frame') return; // an open box frame: its own rows size nothing
-  const was = [S.w, S.d, S.h]; detApply0(); if (![S.w, S.d, S.h].every((v) => Number.isFinite(v) && v > 0)) [S.w, S.d, S.h] = was; // a size worked out from rows that are not there keeps the size it had
+  const was = [S.w, S.d, S.h]; detApply0(); if (![S.w, S.d, S.h].every((v, i) => Number.isFinite(v) && (v > 0 || (i === 2 && v === 0 && S.shape === 'ring')))) [S.w, S.d, S.h] = was; // (a ring's stone may be none: 0) // a size worked out from rows that are not there keeps the size it had
 }
 function detApply0() {
   if (S.look === 'bowl') { const [w, h] = BOWL_SIZES[dv('btype')][dv('bsize')]; S.w = S.d = w; S.h = h; }
