@@ -3545,7 +3545,7 @@ function deskLayout() {
   const P = dims(), lap = S.shape === 'laptop' && S.source === 'box', kbd = S.look === 'keyboard' && S.source === 'box';
   const D = Math.max(0.6, P.D + (lap || kbd ? 0.4 : 0.2)), zm = -Math.max(0.26, D - 0.15);
   if (lap) return { W: 1.2, D, xc: 0, zf: -0.06, zm, lap };
-  if (S.source === 'box' && S.look === 'monitor') { const Dm = Math.max(0.65, P.D + 0.45), zmm = -Math.max(0.26, Dm - 0.15); return { W: Math.max(1.2, P.W * (monCount() === 3 ? 2.8 : monCount() === 2 ? 1.9 : 1) + 0.5), D: Dm, xc: 0, zf: zmm + P.D / 2, zm: zmm, mon: true }; } // a monitor takes the desk monitor's place
+  if (S.source === 'box' && S.look === 'monitor') { const Dm = Math.max(0.65, P.D + 0.45), zmm = -Math.max(0.26, Dm - 0.15); return { W: Math.max(1.2, P.W * (monCount() === 3 && dv('mcount') !== '3u' ? 2.8 : monCount() >= 2 ? 1.9 : 1) + 0.5), D: Dm, xc: 0, zf: zmm + P.D / 2, zm: zmm, mon: true }; } // a monitor takes the desk monitor's place
   if (S.source === 'box' && S.look === 'mouse') return { W: 1.2, D, xc: S.style === 'vertical' ? 0.36 : 0.3, zf: -0.15 + P.D / 2, zm, mouse: true }; /* a vertical mouse a little further out, in line with the forearm, so the wrist stays straight */ // a mouse takes the desk mouse's place
   if (kbd) { const xc = -keyboardLayout(P.W, P.D).home.x, mouseX = Math.max(0.3, xc + P.W / 2 + 0.075); return { W: Math.max(1.2, 2 * (mouseX + 0.12)), D, xc, zf: -0.07, zm, kbd, mouseX }; } // a keyboard takes the desk keyboard's place, the person in front of its letters (not the number pad), the mouse moved out past it
   const xc = Math.max(0.42, 0.36 + P.W / 2), W = Math.max(1.2, 2 * (xc + P.W / 2 + 0.06)); // clear of the monitor (to 0.27) and the mouse (to 0.33)
@@ -3795,7 +3795,7 @@ DETAIL.fmirror = [{ k: 'stand', ko: '받침', en: 'Stand', opts: [['easel', '뒷
 DETAIL.tv = [{ k: 'stand', ko: '받침', en: 'Stand', opts: [['feet', '양쪽 다리', 'Feet'], ['pedestal', '가운데 받침', 'Pedestal'], ['none', '없음 (벽걸이)', 'None (wall)']], def: () => (S.place === 'wall' ? 'none' : 'feet'), apply: true }, DR('bezel', '베젤 두께', 'Bezel', 2, 40, () => ((PRESETS[S.pkey] && PRESETS[S.pkey].diag) >= 98 ? 10 : 8))];
 const tvScreen = () => { const d = (PRESETS[S.pkey] && PRESETS[S.pkey].diag) || 65, b = (+dv('bezel') || 8), standH = dv('stand') === 'none' || S.place === 'wall' ? 0 : 70; return { d, sw: Math.round(d * 22.14), sh: Math.round(d * 12.45), b, standH }; }; // a 16:9 screen's own size (mm), its bezel, the stand under it
 DETAIL.mouseV = [DR('vang', '손잡이 면 각도', 'Grip angle', 30, 90, 57, 1, '°')];
-DETAIL.monitor = [{ k: 'mcount', ko: '모니터 대수', en: 'Monitors', opts: [['1', '1대', 'Single'], ['2', '2대 (듀얼)', 'Dual'], ['3', '3대 (트리플)', 'Triple']], def: '1' }, // side by side, the outer ones turned in toward the person
+DETAIL.monitor = [{ k: 'mcount', ko: '모니터 대수', en: 'Monitors', opts: [['1', '1대', 'Single'], ['2', '2대 (듀얼)', 'Dual'], ['3', '3대 (트리플)', 'Triple'], ['3u', '3대 (2 + 위 1)', 'Two, one above']], def: '1' }, // side by side, the outer ones turned in toward the person
   { ...DR('lift', '화면 아래 높이(받침에서)', 'Screen bottom above base', 20, 250, 90), apply: true }, DR('bezel', '베젤 두께', 'Bezel', 2, 30, 7),
   { k: 'stand', ko: '받침', en: 'Stand', opts: [['plate', '사각 판', 'Plate'], ['round', '원형', 'Round'], ['v', 'V자 다리', 'V legs']], def: 'plate' }];
 DETAIL.monitorC = [{ k: 'curve', ko: '곡률', en: 'Curvature', opts: [[1000, '1000R', '1000R'], [1500, '1500R', '1500R'], [1800, '1800R', '1800R']], def: 1800 }, ...DETAIL.monitor];
@@ -5564,15 +5564,25 @@ function mouseGeo(group, W, D, H) {
   part();
 }
 /* a monitor: a base, a neck behind, a panel 16:9 with its bezel (flat, or curved to the set radius) and the dark screen */
-const monCount = () => (S.source === 'box' && S.look === 'monitor' ? clamp(+dv('mcount') || 1, 1, 3) : 1);
+const monCount = () => (S.source === 'box' && S.look === 'monitor' ? clamp(parseInt(dv('mcount'), 10) || 1, 1, 3) : 1);
+let MON_BARE = false; // a monitor on an arm: no stand of its own
 const MON_TOE = deg(25), MON_GAP = 0.004; // side monitors turned in, a hair apart at the edges
 /* one monitor, or two (meeting in the middle, both turned in) or three (the middle one straight, the outer two turned in) */
 function monitorGeo(group, W, D, H) {
   const n = monCount(); if (n === 1) return monitorOne(group, W, D, H);
   const bz = clamp(+dv('bezel') / 1000, 0.002, 0.03), zp = -Math.min(D * 0.38, 0.09); // the screen's plane, as in one
   const side = (sx, x0) => { const P = new THREE.Group(), C = new THREE.Group(); P.position.set(x0, 0, zp); P.rotation.y = -sx * MON_TOE; C.position.set(sx * W / 2, 0, -zp); P.add(C); group.add(P); monitorOne(C, W, D, H); }; // pivoting on its inner edge
-  if (n === 2) { side(-1, -MON_GAP / 2); side(1, MON_GAP / 2); }
-  else { monitorOne(group, W, D, H); side(-1, -(W / 2 + MON_GAP)); side(1, W / 2 + MON_GAP); }
+  if (n === 2 || dv('mcount') === '3u') { side(-1, -MON_GAP / 2); side(1, MON_GAP / 2); }
+  if (dv('mcount') === '3u') { // the third on a pole behind the pair, centred above them, tipped down toward the eyes
+    const pH = W * 0.5625 + 2 * bz, lift = Math.max(0.02, H - pH - 0.012), yb = 0.012 + lift + pH + 0.03, t = deg(12), zq = zp - 0.06;
+    const P = new THREE.Group(); P.position.set(0, yb, zq); P.rotation.x = t; group.add(P); const C = new THREE.Group(); C.position.set(0, -0.012 - lift, -zp); P.add(C);
+    MON_BARE = true; try { monitorOne(C, W, D, H); } finally { MON_BARE = false; }
+    const own = meshIn(group), pm = mats.stemBlack, top = yb + pH / 2, zpole = zq - 0.06;
+    own(new THREE.CylinderGeometry(0.018, 0.018, top, 20).translate(0, top / 2, zpole), pm); // the pole
+    own(new RoundedBoxGeometry(0.1, 0.03, 0.04, 2, 0.008).translate(0, top - 0.02, (zpole + zq) / 2), pm); // the bracket to the panel's back
+    own(new THREE.CylinderGeometry(0.09, 0.09, 0.012, 40).translate(0, 0.006, zpole), pm); // its base
+  }
+  else if (n === 3) { monitorOne(group, W, D, H); side(-1, -(W / 2 + MON_GAP)); side(1, W / 2 + MON_GAP); }
   const f = group.userData.focus; group.userData.focus = new V3(0, f ? f.y : H / 2, zp);
 }
 function monitorOne(group, W, D, H) {
@@ -5580,10 +5590,11 @@ function monitorOne(group, W, D, H) {
   const th = Math.min(R ? 0.5 : 0.4, W / R || 0), sag = R ? R * (1 - Math.cos(th / 2)) : 0, zp = -Math.min(D * 0.38, 0.09) - sag, pm = mats.foam, st = dv('stand'), bd = Math.min(D * 0.95, 0.24), bw = Math.min(W * 0.42, 0.3), dark = mats.stemBlack;
   const yc = 0.012 + lift + pH / 2; group.userData.focus = new V3(0, yc, zp);
   part('받침', 'Stand');
-  if (st === 'round') own(new THREE.CylinderGeometry(bd / 2, bd / 2 * 1.02, 0.012, 56).translate(0, 0.006, -D / 2), pm);
+  if (MON_BARE) {} // on an arm
+  else if (st === 'round') own(new THREE.CylinderGeometry(bd / 2, bd / 2 * 1.02, 0.012, 56).translate(0, 0.006, -D / 2), pm);
   else if (st === 'v') for (const s of [-1, 1]) own(new RoundedBoxGeometry(0.03, 0.012, bd, 2, 0.004).rotateY(s * 0.55).translate(s * bw * 0.25, 0.006, -D / 2 - 0.01), pm);
   else own(new RoundedBoxGeometry(bw, 0.012, bd, 2, 0.004).translate(0, 0.006, -D / 2), pm);
-  const nz = zp - 0.04; own(new RoundedBoxGeometry(0.05, yc - 0.012, 0.024, 2, 0.006).translate(0, 0.012 + (yc - 0.012) / 2, nz), pm); // the neck, up to the panel's middle
+  const nz = zp - 0.04; if (!MON_BARE) own(new RoundedBoxGeometry(0.05, yc - 0.012, 0.024, 2, 0.006).translate(0, 0.012 + (yc - 0.012) / 2, nz), pm); // the neck, up to the panel's middle
   part('패널', 'Panel');
   if (!curved) {
     own(new RoundedBoxGeometry(W, pH, 0.022, 2, 0.004).translate(0, yc, zp - 0.011), pm);
