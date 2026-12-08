@@ -372,8 +372,8 @@ function personLines() {
   });
   for (const [o, c] of WIRE.cache) if (!seen.has(o)) c.grid.visible = c.cont.visible = false;
 }
-{ const f = drawScene; drawScene = function () {
-  if (!WIRE.on) return f();
+{ const f = drawScene; drawScene = function (live) {
+  if (!WIRE.on) return f(live);
   const fv = matMesh.visible, gv = groundLine.visible, hv = human.visible; matMesh.visible = false; groundLine.visible = false;
   scene.updateMatrixWorld(); cam.updateMatrixWorld(); if (hv) personLines(); human.visible = false;
   const cv = ceiling.visible; ceiling.visible = false; // the ceiling as its outline only (drawn below), not its triangles

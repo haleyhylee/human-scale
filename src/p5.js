@@ -2,6 +2,7 @@
 /* ---------- update pipeline ---------- */
 let builtRow = '';
 function refresh(o = {}) {
+  if (typeof PEN !== "undefined") PEN.ver++; // the pen keeps a still drawing until something changes
   if (S.source === 'box' && S.look === 'tv') { const t = tvScreen(), h = t.sh + 2 * t.b + t.standH; if (S.h !== h) { S.h = h; o = { ...o, rebuild: true }; } } // a TV's stand comes and goes with the wall
   if (S.source === 'box' && S.look === 'tshirt' && (dv('tsize') || 'auto') === 'auto') { const t = teeLay(), w = Math.round(t.W * 1000), h = Math.round(t.H * 1000), d = Math.round(t.D * 1000); if (S.w !== w || S.h !== h || S.d !== d) { S.w = w; S.h = h; S.d = d; o = { ...o, rebuild: true }; } } // sized to the person: a new person, a new size
   if (S.ceil.on && S.source === 'box' && S.look === 'pendant' && S.h !== S.ceil.h) { S.h = S.ceil.h; o = { ...o, rebuild: true }; } // a pendant hangs from the ceiling that is there
@@ -666,10 +667,22 @@ function ceilChecks(out) { // with the ceiling on: the product's top and the per
   add(L('천장', 'Ceiling'), `${cmi(c)}cm · ` + (d < 0 ? L(`제품이 천장보다 ${cmi(-d)}cm 높아 안 들어가요`, `the product is ${cmi(-d)} cm too tall to fit`) : L(`제품 위로 ${cmi(d)}cm`, `${cmi(d)} cm above the product`) + (d < 0.05 ? L(' · 거의 닿아요', ' · nearly touching') : '')), d < 0 ? 'bad' : d < 0.05 ? 'warn' : 'good');
   if (!S.A.seated) { const reach = S.A.shoulderY + S.A.armLen; add(L('머리 위', 'Headroom'), L(`머리 위 ${cmi(hd)}cm · 팔을 뻗으면 ${reach >= ch ? '천장에 닿아요' : `천장까지 ${cmi(ch - reach)}cm`}`, `${cmi(hd)} cm above the head · arms up ${reach >= ch ? 'touch the ceiling' : `stop ${cmi(ch - reach)} cm short`}`), hd < 0.1 ? 'bad' : 'info'); }
 }
-function drawScene() {
+/* the pen drawn at twice the size and shrunk: four pixels to one, so lines take soft in-between shades as a drawing does, not stair steps.
+   Live, only once the view has stood still a few frames: drawn once, then shown again until something changes; while moving, the plain size */
+PEN.blit = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: { t: { value: null } }, vertexShader: 'varying vec2 v; void main() { v = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }', fragmentShader: 'uniform sampler2D t; varying vec2 v; void main() { gl_FragColor = texture2D(t, v); }', depthTest: false, depthWrite: false, transparent: false })); PEN.blit.frustumCulled = false;
+PEN.blitScene = new THREE.Scene(); PEN.blitScene.add(PEN.blit); PEN.ver = 0; PEN.still = 0;
+function penSig(sz) { cam.updateMatrixWorld(); return [JSON.stringify(S), cam.matrixWorld.elements.join(), cam.projectionMatrix.elements.join(), PEN.blue, personVis(), human.visible, marker.visible, scene.background && scene.background.isColor ? scene.background.getHex() : 0, sz.x, sz.y, PEN.ver, anim.phase].join('|'); }
+function drawScene(live) {
   groundLine.visible = isTrueScale() && S.view !== 'top';
-  if (!PEN.on) { renderer.render(scene, cam); return; }
-  const sz = renderer.getDrawingBufferSize(new THREE.Vector2());
+  if (!PEN.on) { PEN.still = 0; renderer.render(scene, cam); return; }
+  const sz0 = renderer.getDrawingBufferSize(new THREE.Vector2());
+  let ss = 2;
+  if (live) { const sig = penSig(sz0); PEN.still = sig === PEN.sig ? PEN.still + 1 : 0; PEN.sig = sig; if (PEN.still < 4) ss = 1; else if (PEN.hqSig === sig) ss = 0; } // moving: plain; still a moment: once at twice the size; then the same again
+  else if (sz0.x * sz0.y > 4e6) ss = 1; // a large picture to save: already fine enough
+  if (ss === 0) { const gv = groundLine.visible; penShow(); penGround(gv); return; }
+  const sz = sz0.clone().multiplyScalar(ss);
+  let out = null;
+  if (ss > 1) { if (!PEN.hq || PEN.hq.width !== sz.x || PEN.hq.height !== sz.y) { if (PEN.hq) PEN.hq.dispose(); PEN.hq = new THREE.WebGLRenderTarget(sz.x, sz.y, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false }); } out = PEN.hq; }
   if (!PEN.rt || PEN.rt.width !== sz.x || PEN.rt.height !== sz.y) { if (PEN.rt) { PEN.rt.depthTexture.dispose(); PEN.rt.dispose(); } PEN.rt = new THREE.WebGLRenderTarget(sz.x, sz.y, { depthTexture: new THREE.DepthTexture(sz.x, sz.y, THREE.FloatType) }); }
   const bg = scene.background, sh = renderer.shadowMap.enabled, fv = matMesh.visible;
   const gv = groundLine.visible; groundLine.visible = false;
@@ -684,8 +697,13 @@ function drawScene() {
   if (gh) { human.visible = true; const hid = scene.children.filter((o) => o !== human && o.visible); for (const o of hid) o.visible = false; renderer.setRenderTarget(PEN.rt2); renderer.clear(); renderer.render(scene, cam); for (const o of hid) o.visible = true; }
   if (hpen) { hg.setAttribute('normal', hg.userData.baseN); hg.setAttribute('position', hg.userData.baseP); }
   renderer.setRenderTarget(null); renderer.setClearColor(0x000000, 0); scene.overrideMaterial = null; scene.background = bg; matMesh.visible = fv; ceiling.visible = cv; ceilLines.visible = true; groundLine.visible = gv; renderer.shadowMap.enabled = sh;
-  const u = PEN.mat.uniforms; u.tN.value = PEN.rt.texture; u.tD.value = PEN.rt.depthTexture; u.ghost.value = gh ? 1 : 0; u.tN2.value = gh ? PEN.rt2.texture : PEN.rt.texture; u.tD2.value = gh ? PEN.rt2.depthTexture : PEN.rt.depthTexture; u.res.value.set(sz.x, sz.y); u.near.value = cam.near; u.far.value = cam.far; u.ortho.value = cam.isOrthographicCamera ? 1 : 0; u.px.value = 1; u.clear.value = bg ? 0 : 1; { const w = 0.7 * renderer.getPixelRatio(); u.thick.value = Math.max(w - 1, 0); u.wt.value = Math.min(w, 1); } /* lines 0.7 screen px wide at any density: device pixels past the first spread fainter, under one pixel the line is drawn lighter */ penInk(u); if (bg && bg.isColor) u.bg.value.copy(bg).convertLinearToSRGB(); // the shader writes straight to the screen: the background in screen colour, so it stays as it was // a 1-device-pixel line at any screen density
-  renderer.render(PEN.scene, PEN.cam);
+  const u = PEN.mat.uniforms; u.tN.value = PEN.rt.texture; u.tD.value = PEN.rt.depthTexture; u.ghost.value = gh ? 1 : 0; u.tN2.value = gh ? PEN.rt2.texture : PEN.rt.texture; u.tD2.value = gh ? PEN.rt2.depthTexture : PEN.rt.depthTexture; u.res.value.set(sz.x, sz.y); u.near.value = cam.near; u.far.value = cam.far; u.ortho.value = cam.isOrthographicCamera ? 1 : 0; u.px.value = 1; u.clear.value = bg ? 0 : 1; { const w = 0.7 * renderer.getPixelRatio() * ss; u.thick.value = Math.max(w - 1, 0); u.wt.value = Math.min(w, 1); } /* lines 0.7 screen px wide at any density: device pixels past the first spread fainter, under one pixel the line is drawn lighter */ penInk(u); if (bg && bg.isColor) u.bg.value.copy(bg).convertLinearToSRGB(); // the shader writes straight to the screen: the background in screen colour, so it stays as it was // a 1-device-pixel line at any screen density
+  renderer.setRenderTarget(out); renderer.render(PEN.scene, PEN.cam); renderer.setRenderTarget(null);
+  if (out) { PEN.hqSig = live ? PEN.sig : null; penShow(); }
+  penGround(gv);
+}
+function penShow() { PEN.blit.material.uniforms.t.value = PEN.hq.texture; const ac = renderer.autoClear; renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(PEN.blitScene, PEN.cam); renderer.autoClear = ac; } // the big drawing, shrunk to the screen: each screen pixel the mean of four
+function penGround(gv) {
   if (gv) { const ac = renderer.autoClear, vis = []; scene.traverse((o) => { if (o !== scene && o !== groundLine && o.visible && (o.isMesh || o.isLine || o.isPoints || o.isSprite)) { vis.push(o); o.visible = false; } }); const bg2 = scene.background; scene.background = null; renderer.autoClear = false; renderer.clearDepth(); renderer.render(scene, cam); renderer.autoClear = ac; scene.background = bg2; for (const o of vis) o.visible = true; } // the floor line over the drawing
 }
 const topCtrl = () => S.face === 'top' && S.action !== 'dispense'; // a control on top: set how far back it sits, as a front one's height
@@ -1057,7 +1075,7 @@ function tick() {
   placeExtras(pose);
   if (S.view === 'first') firstPerson(pose);
   else (isOrtho() ? controlsO : controlsP).update(dt); // the time since the last frame: the turntable turns as fast on a 120 Hz phone as on a 60 Hz screen
-  drawScene();
+  drawScene(true);
   updateOverlay(pose);
   if (ghostWait && anim.phase !== 'reach' && !--ghostWait) S.autoGhost = hiddenByPerson(); // not while the hands are on their way: judged where they end up
 }
