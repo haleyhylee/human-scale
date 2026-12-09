@@ -867,7 +867,7 @@ async function applyScene(code) {
 const sceneProd = () => `${prodName()} ${S.w}×${S.d}×${S.h}`;
 const myScenes = () => { try { return JSON.parse(localStorage.getItem('hs-scenes') || '[]'); } catch { return []; } };
 const setMyScenes = (a) => { try { localStorage.setItem('hs-scenes', JSON.stringify(a.slice(0, 60))); } catch {} };
-let sceneSort = 'top';
+let sceneSort = 'top', scenePw = ''; // scenePw: the owner's delete password, once it has worked, for this page only
 const sceneLiked = () => { try { return new Set(JSON.parse(localStorage.getItem('hs-scene-liked') || '[]')); } catch { return new Set(); } };
 async function buildScene() {
   const box = $('scene'), code = await sceneCode(), link = `${location.origin}${location.pathname}?scene=${code}`;
@@ -899,9 +899,29 @@ async function buildScene() {
       lk.addEventListener('click', async () => { if (lk.getAttribute('aria-pressed') === 'true') return; lk.disabled = true; try { const r = await fetch(SCENE_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ like: it.id }) }); const j = await r.json(); if (r.ok) { lk.textContent = `♥ ${j.likes}`; lk.setAttribute('aria-pressed', 'true'); const s2 = sceneLiked(); s2.add(it.id); localStorage.setItem('hs-scene-liked', JSON.stringify([...s2].slice(-300))); } } catch {} lk.disabled = false; });
       el.append(lk); }
     el.append(op);
+    if (!mine) { const x = document.createElement('button'); x.type = 'button'; x.className = 'sx'; x.textContent = '×'; x.setAttribute('aria-label', L('삭제', 'Delete')); x.title = L('삭제 (비밀번호 필요)', 'Delete (password needed)'); x.addEventListener('click', () => askDel(el, it.id, x)); el.append(x); }
     if (mine) { const x = document.createElement('button'); x.type = 'button'; x.className = 'sx'; x.textContent = '×'; x.setAttribute('aria-label', L('삭제', 'Delete')); x.addEventListener('click', () => { setMyScenes(myScenes().filter((m) => m.id !== it.id)); drawMine(); }); el.append(x); }
     return el;
   };
+  const del = async (id, p) => { const r = await fetch(SCENE_API, { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, pw: p }) }); return r.status; };
+  const askDel = (el, id, x) => { // the owner's password (the guestbook's), asked once per page
+    if (el.nextElementSibling && el.nextElementSibling.classList.contains('sdel')) return;
+    const gone = () => { const f = el.nextElementSibling; if (f && f.classList.contains('sdel')) f.remove(); el.remove(); };
+    if (scenePw) { del(id, scenePw).then((st) => { if (st === 200) gone(); else { scenePw = ''; askDel(el, id, x); } }); return; }
+    const f = document.createElement('form'); f.className = 'sdel';
+    f.innerHTML = `<input type="password" name="pw" autocomplete="off" maxlength="100" required><button type="submit" class="sb dark"></button><button type="button" class="sb"></button><span class="smsg" role="status"></span>`;
+    f.pw.placeholder = L('비밀번호', 'Password'); f.pw.setAttribute('aria-label', L('삭제 비밀번호', 'Password to delete'));
+    const [go, no] = f.querySelectorAll('button'), m = f.querySelector('.smsg'); go.textContent = L('삭제', 'Delete'); no.textContent = L('취소', 'Cancel');
+    no.addEventListener('click', () => { f.remove(); x.focus(); });
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault(); const p = f.pw.value.trim(); if (!p) return; m.textContent = ''; go.disabled = true;
+      let st = 0; try { st = await del(id, p); } catch {}
+      go.disabled = false;
+      if (st === 200) { scenePw = p; gone(); return; }
+      m.textContent = st === 403 ? L('비밀번호가 맞지 않아요', 'Wrong password') : st === 429 ? L('잠시 후 다시 해 주세요', 'Too many tries; wait a while') : L('지우지 못했어요', 'Could not delete');
+      f.pw.select();
+    });
+    el.after(f); f.pw.focus(); };
   const empty = (t) => { const p = document.createElement('p'); p.className = 'sempty'; p.textContent = t; return p; };
   const drawMine = () => { const l = q('[data-l="mine"]'), a = myScenes(); l.replaceChildren(...(a.length ? a.map((it) => item(it, true)) : [empty(L('아직 저장한 장면이 없어요. 이 브라우저에만 저장돼요.', 'Nothing saved yet. Saved scenes stay in this browser.'))])); };
   const drawAll = async () => {
