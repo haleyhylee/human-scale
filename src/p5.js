@@ -1037,7 +1037,7 @@ function play() {
     Object.assign(anim, { phase: 'wait', t: 0, reach: 0, pour: 0 });
     return;
   }
-  Object.assign(anim, { played: true, phase: 'reach', t: 0, reach: 0, pour: 0, fill: 0, open: 0, drink: 0, wave: 0 });
+  Object.assign(anim, { played: true, phase: 'reach', t: 0, reach: 0, pour: 0, fill: 0, open: 0, drink: 0, wave: 0, dry: 0, sweep: 0, sweepB: 0 });
 }
 function liftMoved() { if (!reduceMotion) Object.assign(anim, { phase: 'wait', t: 0, reach: 0 }); } // the hand waits for the top to move
 function stepAnim(dt) {
@@ -1052,7 +1052,7 @@ function stepAnim(dt) {
   if (anim.phase === 'reach') {
     const k = clamp(anim.t / 0.9, 0, 1);
     anim.reach = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
-    if (k >= 1) { queueGhostCheck(2); anim.phase = bookInHand() && S.mode === 'use' ? 'unfold' : flows() ? 'pour' : S.plan && S.plan.kind === 'type' ? 'type' : (S.plan && (S.plan.kind === 'pull' || S.plan.kind === 'bookTurn' || (S.plan.kind === 'bar' && holder.userData.door))) || (holder.userData.door && holder.userData.door.auto) ? 'pull' : drinking() ? 'drink' : waving() ? 'wave' : 'idle'; anim.t = 0; } // after reaching: water runs, the fingers type, the drawer comes out, the cup goes to the lips, or the light stick is waved
+    if (k >= 1) { queueGhostCheck(2); anim.phase = bookInHand() && S.mode === 'use' ? 'unfold' : flows() ? 'pour' : S.plan && S.plan.kind === 'type' ? 'type' : (S.plan && (S.plan.kind === 'pull' || S.plan.kind === 'bookTurn' || (S.plan.kind === 'bar' && holder.userData.door))) || (holder.userData.door && holder.userData.door.auto) ? 'pull' : drinking() ? 'drink' : drying() ? 'dry' : waving() ? 'wave' : 'idle'; anim.t = 0; } // after reaching: water runs, the fingers type, the drawer comes out, the cup goes to the lips, or the light stick is waved
   } else if (anim.phase === 'pour') {
     anim.pour = clamp(anim.t / 0.25, 0, 1);
     if (isDispense()) anim.fill = clamp(anim.t / 1.9, 0, 1) * 0.85;
@@ -1065,6 +1065,11 @@ function stepAnim(dt) {
     const t = anim.t, e = (x) => { const k = clamp(x, 0, 1); return k * k * (3 - 2 * k); };
     anim.drink = t < 1.1 ? e(t / 1.1) : t < 2.1 ? 1 : 1 - e((t - 2.1) / 0.9);
     if (t >= 3) { anim.phase = 'idle'; anim.drink = 0; }
+  } else if (anim.phase === 'dry') { // up beside the head, swept over the hair for a few seconds, and back down
+    const t = anim.t, T = 6, e = (x) => { const k = clamp(x, 0, 1); return k * k * (3 - 2 * k); }, on = Math.min(1, Math.max(0, (t - 0.8) / 0.5)) * Math.min(1, Math.max(0, (T - 1 - t) / 0.5));
+    anim.dry = t < 1.1 ? e(t / 1.1) : t < T - 1 ? 1 : 1 - e((t - (T - 1)) / 1);
+    anim.sweep = Math.sin((t - 0.8) * 2 * Math.PI * 0.8) * on; anim.sweepB = Math.sin((t - 0.8) * 2 * Math.PI * 0.37) * on;
+    if (t >= T) { anim.phase = 'idle'; anim.dry = 0; anim.sweep = 0; anim.sweepB = 0; }
   } else if (anim.phase === 'wave') { // the light stick swung forward and back, a few beats
     const t = anim.t, T = 3.2; anim.wave = Math.sin(t * 2 * Math.PI * 1.4) * Math.min(1, t / 0.35) * Math.min(1, Math.max(0, (T - t) / 0.35));
     if (t >= T) { anim.phase = 'idle'; anim.wave = 0; }

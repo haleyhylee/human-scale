@@ -2387,6 +2387,7 @@ function buildProduct() {
   else if (S.look === 'shelf' && S.shape === 'box') shelfGeo(holder, W, D, Hh);
   else if (S.look === 'pillow' && S.shape === 'box') cushionPillowGeo(holder, W, D, Hh);
   else if (S.look === 'lightstick' && S.shape === 'box') lightstickGeo(holder, W, D, Hh);
+  else if (S.look === 'dryer' && S.shape === 'box') dryerGeo(holder, W, D, Hh);
   else if (S.look === 'banner' && S.shape === 'box') bannerGeo(holder, W, D, Hh);
   else if (S.look === 'aboard' && S.shape === 'box') aboardGeo(holder, W, D, Hh);
   else if (S.look === 'signstand' && S.shape === 'box') signStandGeo(holder, W, D, Hh);
@@ -2911,6 +2912,45 @@ function lightstickGeo(group, W, D, H) {
   else own(new THREE.SphereGeometry(R * 0.5, 32, 20).translate(0, cy, cz), new THREE.MeshStandardMaterial({ color: S.color ? lc.clone().lerp(new THREE.Color(0xffffff), 0.3) : 0xf4f4f4, emissive: S.color ? lc : 0xffffff, emissiveIntensity: S.color ? 0.35 : 0, roughness: 0.6 })).userData.core = true;
   group.userData.glow = [glow];
   group.traverse((o) => { if (o.userData && o.userData.core) group.userData.glow.push(o.material); });
+}
+/* a hair dryer, held by its handle (in the middle of its length) with the air going out at the far end (-z):
+   salon  a long barrel, its back a vented grille, tapering to a flat nozzle; a pistol grip with two switches and its cord
+   ring   a short open ring (the air comes out round the hole), on a straight round handle with the motor and a mesh filter in it */
+function dryerLay(W, D, H) {
+  const ring = S.style === 'ring', R = W / 2, ay = H - R; // the barrel or ring: its axis along z at ay
+  const hw = ring ? W * 0.58 : W * 0.38, hd = ring ? hw : Math.min(D * 0.2, W * 0.5), hh = ay - (ring ? 0 : R * 0.4); // the handle: its width across, its depth along the barrel, its top (in the barrel)
+  return { ring, R, ay, hw, hd, hh, hc: Math.min(hh * 0.52, ay - R - 0.05) };
+}
+function dryerGeo(group, W, D, H) {
+  const own = meshIn(group), L = dryerLay(W, D, H), { R, ay } = L, cz = -D / 2, body = propMat();
+  const dark = new THREE.MeshStandardMaterial({ color: 0x2a2a2c, roughness: 0.55, metalness: 0.2 });
+  const along = (g) => g.rotateX(-Math.PI / 2).translate(0, ay, 0); // a lathe about y laid along the barrel: its foot at z 0 (the back), its length toward -z
+  const cord = (x0, y0, z0) => { const c = new THREE.CatmullRomCurve3([new V3(x0, y0, z0), new V3(x0, y0 - 0.04, z0 + 0.012), new V3(x0 + 0.01, y0 - 0.09, z0 + 0.05), new V3(x0 + 0.02, y0 - 0.12, z0 + 0.13)]); own(new THREE.TubeGeometry(c, 24, 0.0035, 10), dark); own(new THREE.CylinderGeometry(0.0075, 0.0055, 0.028, 18).translate(x0, y0 - 0.014, z0), dark); }; // the strain relief, then the cord falling away
+  if (L.ring) {
+    const ri = R * 0.48, e = 0.004, p = [[ri + e, 0], [R - e, 0], [R, e], [R, D - e], [R - e, D], [ri + e, D], [ri, D - e], [ri, e], [ri + e, 0]].map(([x, y]) => new THREE.Vector2(x, y));
+    own(along(new THREE.LatheGeometry(p, 72)), body); // the ring: open through the middle
+    own(along(new THREE.RingGeometry(ri + 0.0015, ri + 0.006, 72)).translate(0, 0, -D - 0.0003), dark); // the slot the air comes out of, round the hole at the front
+    const hr = L.hw / 2, top = ay - R * 0.7;
+    own(new THREE.CylinderGeometry(hr, hr, top, 48).translate(0, top / 2, cz), body); // the handle, up into the ring
+    own(new THREE.CylinderGeometry(hr + 0.0012, hr + 0.0012, 0.05, 48, 1, true).translate(0, 0.03, cz), steel); // the filter round its foot
+    for (let i = 0; i < 9; i++) own(new THREE.TorusGeometry(hr + 0.0013, 0.0007, 6, 48).rotateX(Math.PI / 2).translate(0, 0.009 + i * 0.0052, cz), dark); // its mesh, as fine rings
+    own(new THREE.CylinderGeometry(hr, hr * 0.9, 0.006, 48).translate(0, 0.003, cz), body); // the cap at the foot
+    own(new RoundedBoxGeometry(0.008, 0.016, 0.004, 2, 0.0015).translate(0, top - 0.035, cz + hr - 0.0008), dark); // the switches on the back of the handle, under the thumb
+    own(new THREE.CylinderGeometry(0.003, 0.003, 0.004, 16).rotateX(Math.PI / 2).translate(0, top - 0.06, cz + hr), dark);
+    cord(0, 0, cz);
+    return;
+  }
+  const t = (f) => f * D, p = [[0, t(0.012)], [R * 0.9, 0], [R, t(0.03)], [R, t(0.56)], [R * 0.96, t(0.62)], [R * 0.66, t(0.78)], [R * 0.6, t(0.8)], [0, t(0.8)]].map(([x, y]) => new THREE.Vector2(x, y));
+  own(along(new THREE.LatheGeometry(p, 64)), body); // the barrel, rounded at the back, tapering at the front
+  own(along(new THREE.CircleGeometry(R * 0.78, 48).rotateX(Math.PI / 2)).translate(0, 0, 0.0002), dark); // the vented back
+  for (let i = 1; i <= 4; i++) own(along(new THREE.TorusGeometry(R * 0.78 * i / 5, 0.0011, 6, 48).rotateX(Math.PI / 2)).translate(0, 0, 0.0012), body); // its grille
+  own(new THREE.CylinderGeometry(R * 0.6, R * 0.62, t(0.2), 48).scale(1.25, 1, 0.42).rotateX(Math.PI / 2).rotateZ(0).translate(0, ay, -t(0.9)).scale(1, 1, 1), dark); // the nozzle, flattened to a slot
+  const hw = L.hw, hd = L.hd, top = L.hh;
+  own(new RoundedBoxGeometry(hw, top, hd, 4, Math.min(hw, hd) * 0.45).translate(0, top / 2, cz), body); // the pistol grip
+  own(new RoundedBoxGeometry(hw * 0.5, 0.022, 0.004, 2, 0.0015).translate(0, top - 0.05, cz + hd / 2 - 0.0008), dark); // the two switches on its back, under the thumb
+  own(new RoundedBoxGeometry(hw * 0.5, 0.016, 0.004, 2, 0.0015).translate(0, top - 0.08, cz + hd / 2 - 0.0008), dark);
+  own(new THREE.TorusGeometry(0.009, 0.0022, 8, 24).translate(0, 0.012, cz + hd / 2 + 0.006), dark); // the hanging loop
+  cord(0, 0, cz);
 }
 /* a banner stand: a heavy base, a tall frame, your image filling it */
 function bannerGeo(group, W, D, H) {
@@ -4049,6 +4089,7 @@ function handKind() {
   if (box && S.shape === 'ring') return 'ring';
   if (box && S.shape === 'cup' && S.style !== 'glass') return 'handle';
   if (box && S.look === 'parcel') return 'box';
+  if (box && S.look === 'dryer') return 'grip'; // a hair dryer: by its handle
   if (box && S.look === 'pillow') return 'hug'; // a cushion: hugged to the chest // a parcel box: carried in both hands from underneath
   if (box && (S.look === 'tote' || S.look === 'hobo')) return 'hang'; // a bag hanging from the hand by its handles
   if (box && S.look === 'pouch') return 'clutch'; // a pouch carried at the side, the hand over it, its back against the hip
@@ -4419,6 +4460,7 @@ function planHands() {
     else if (kind === 'box') S.plan = { kind: 'box', hp: flatPose() };
     else if (kind === 'hug') S.plan = { kind: 'hug', hp: flatPose() };
     else if (S.look === 'lightstick' && S.source === 'box') { const hh = P.H - P.W - 0.025 * S.scale; S.plan = objectGrip(HD, { W: P.W * 0.42, D: P.D * 0.42, H: P.H }, true, 0.5 - (hh * 0.45) / P.H); S.plan.lsW = P.W; } // the fist closed round the handle, under the globe
+    else if (S.look === 'dryer' && S.source === 'box') { const g = dryerLay(P.W, P.D, P.H); S.plan = objectGrip(HD, { W: g.hw, D: g.hd, H: P.H }, true, 0.5 - g.hc / P.H); S.plan.swap = false; } // the fist round the handle, under the barrel
     else if (S.look === 'teddy' && S.source === 'box') { S.plan = objectGrip(HD, { W: P.W * 1.05, D: P.D * 1.05, H: P.H }, false, 0.22); S.plan.dims = { W: P.W / S.scale, D: P.D / S.scale, H: P.H / S.scale }; } // the fist round its body (arms and legs in it), the head above the hand
     else S.plan = objectGrip(HD, P, roundGrip(), S.look === 'book' && S.source === 'box' ? 0.42 : 0.1);
     return;
@@ -4823,19 +4865,37 @@ function handGoal(plan, s, P, sh) {
       }
       let F = handFrame(new V3(1, 0, 0), new V3(0.25, 0, 1)), W = S.place === 'hand' ? holdWrist(A, P) : null;
       if (W && waving() && anim.wave) { const a = deg(24) * anim.wave, c = Math.cos(a), sn = Math.sin(a), y = F.y.clone().multiplyScalar(c).addScaledVector(F.z, sn), z = F.z.clone().multiplyScalar(c).addScaledVector(F.y, -sn); F = { x: F.x, y, z, q: new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(F.x, y, z)) }; W = W.clone().add(new V3(0, 0.012 * Math.abs(anim.wave), 0.035 * anim.wave)); } // swung forward and back: the wrist flicks, the forearm goes with it a little
-      return S.place === 'hand' ? sip(plan, { F, W, pole: new V3(-0.35, -1, -0.6), hp: plan.hp }, P) : { F, W: S.cupLocal.clone().sub(inHand(F, plan.off)), pole: new V3(-0.55, -1, -0.35), hp: plan.hp };
+      return S.place === 'hand' ? dryHold(plan, sip(plan, { F, W, pole: new V3(-0.35, -1, -0.6), hp: plan.hp }, P), P) : { F, W: S.cupLocal.clone().sub(inHand(F, plan.off)), pole: new V3(-0.55, -1, -0.35), hp: plan.hp };
     }
   }
   return null;
 }
 /* drinking: a cup or a tumbler held in the hand goes to the lips when Play runs */
 const waving = () => S.source === 'box' && S.look === 'lightstick' && S.place === 'hand'; // a light stick: waved when Play runs
+const drying = () => S.source === 'box' && S.look === 'dryer' && S.place === 'hand' && !!S.plan && S.plan.kind === 'grip'; // a hair dryer: up to the hair when Play runs
+/* drying the hair: the dryer raised beside the head on the right, its nozzle about 12 cm from the hair, aimed at it, swept forward and back and up and down */
+function dryGoal(plan, P) {
+  const D3 = dims(), L = dryerLay(D3.W, D3.D, D3.H), hH = S.A.headH, up = P.neckDir.clone().normalize(), fwd = P.headFwd.clone().setY(0).normalize(), side = new V3(Math.sign(P.shR.x) || -1, 0, 0);
+  const C = P.headCenter.clone().addScaledVector(up, 0.08 * hH).addScaledVector(side, 0.14 * hH); // the hair on the upper side of the head
+  const o = side.clone().addScaledVector(up, 0.12 + 0.14 * anim.sweepB).addScaledVector(fwd, 0.18 + 0.4 * anim.sweep).normalize(); // out from the hair toward the dryer
+  const N = C.clone().addScaledVector(o, 0.4 * hH + 0.08), Zp = o.clone(), Yp = UP.clone().addScaledVector(Zp, -Zp.dot(UP)).normalize(), Xp = new V3().crossVectors(Yp, Zp);
+  const O = N.clone().addScaledVector(Yp, -L.ay).addScaledVector(Zp, D3.D); // the nozzle (product frame 0, ay, -D) on N
+  const Mh = new THREE.Matrix4().makeBasis(Xp, Yp, Zp).setPosition(O).multiply(handToProduct(plan).invert()), W = new V3(), q = new THREE.Quaternion();
+  Mh.decompose(W, q, new V3());
+  return { q, W };
+}
+function dryHold(plan, g, P) {
+  const d = anim.dry;
+  if (!(d > 0) || !drying()) return g;
+  const t = dryGoal(plan, P), s = Math.sign(P.shR.x) || -1;
+  return { F: { q: g.F.q.clone().slerp(t.q, d) }, W: g.W.clone().lerp(t.W, d), pole: g.pole.clone().lerp(new V3(s * 0.9, -0.55, -0.25), d), hp: g.hp };
+}
 const drinkware = () => S.source === 'box' && (S.look === 'tumbler' || S.shape === 'cup');
 const drinking = () => S.place === 'hand' && drinkware() && !!S.plan && (S.plan.kind === 'grip' || S.plan.kind === 'handle');
 const mouthPoint = (P) => P.headCenter.clone().addScaledVector(P.neckDir, -0.32 * S.A.headH).addScaledVector(P.headFwd, 0.6 * S.A.headH); // on the lower lip (body frame)
 function handToProduct(plan) { // where the held thing sits in the hand: hand frame to product frame
   if (plan.kind !== 'grip') return plan.rel.clone();
-  const D3 = plan.dims ? { W: plan.dims.W * S.scale, D: plan.dims.D * S.scale, H: plan.dims.H * S.scale } : dims(), t = drinkware() || (S.source === 'box' && S.look === 'teddy') ? -1 : 1, Yp = new V3(0, 0, -1), Xp = (plan.swap ? new V3(0, -1, 0) : new V3(1, 0, 0)).multiplyScalar(t), Zp = (plan.swap ? new V3(1, 0, 0) : new V3(0, 1, 0)).multiplyScalar(t);
+  const D3 = plan.dims ? { W: plan.dims.W * S.scale, D: plan.dims.D * S.scale, H: plan.dims.H * S.scale } : dims(), t = drinkware() || (S.source === 'box' && (S.look === 'teddy' || S.look === 'dryer')) ? -1 : 1, Yp = new V3(0, 0, -1), Xp = (plan.swap ? new V3(0, -1, 0) : new V3(1, 0, 0)).multiplyScalar(t), Zp = (plan.swap ? new V3(1, 0, 0) : new V3(0, 1, 0)).multiplyScalar(t);
   return new THREE.Matrix4().makeBasis(Xp, Yp, Zp).setPosition(plan.off.clone().addScaledVector(Yp, -D3.H / 2).addScaledVector(Zp, D3.D / 2));
 }
 /* the cup tipped to the lips: its rim (a tumbler's mouthpiece) on the lower lip, tilted back toward the face; the right hand's frame and
@@ -4957,7 +5017,7 @@ function placeExtras(pose) {
   if (S.place === 'hand' && grip) {
     const P = dims(), e = hr.matrixWorld.elements;
     const X = new V3(e[0], e[1], e[2]).normalize(), Y = new V3(e[4], e[5], e[6]).normalize(), Z = new V3(e[8], e[9], e[10]).normalize();
-    const Yp = Z.clone().negate(), turn = drinkware() ? -1 : 1;
+    const Yp = Z.clone().negate(), turn = drinkware() || (S.source === 'box' && S.look === 'dryer') ? -1 : 1;
     let Xp = (plan.swap ? Y.clone().negate() : X.clone()).multiplyScalar(turn), Zp = (plan.swap ? X.clone() : Y.clone()).multiplyScalar(turn);
     if (pose && S.look === 'tumbler' && S.source === 'box') { // its mouthpiece turns to the lips
       const d = human.localToWorld(mouthPoint(pose.P)).sub(hr.localToWorld(plan.off.clone()));

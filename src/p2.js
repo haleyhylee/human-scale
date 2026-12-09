@@ -176,6 +176,8 @@ const PRESETS = {
   pencase: { name: '필통', en: 'Pencil case', shape: 'box', look: 'pencase', w: 200, d: 55, h: 55, place: 'table', face: 'front', ctrl: 27, action: 'press', prop: true, noCtrl: true }, // a soft zipped case
   snowman: { name: '눈사람', en: 'Snowman', shape: 'box', look: 'snowman', w: 120, d: 120, h: 180, place: 'plinth', face: 'front', ctrl: 100, action: 'press', noCtrl: true }, // balls stacked, each a little into the one below
   teddy: { name: '곰인형', en: 'Teddy bear', shape: 'box', look: 'teddy', w: 62, d: 55, h: 100, place: 'hand', face: 'front', ctrl: 50, action: 'press', noCtrl: true }, // a sitting bear; up to 20 cm a keyring on its head (not in its height)
+  dryerS: { name: '드라이기 살롱형', en: 'Hair dryer, salon', shape: 'box', look: 'dryer', style: 'salon', w: 95, d: 250, h: 240, place: 'hand', face: 'front', ctrl: 120, action: 'press', noCtrl: true }, // a long barrel with a vented back, a narrow nozzle, a pistol grip with its cord: dries the hair on Play
+  dryerR: { name: '드라이기 링형', en: 'Hair dryer, ring', shape: 'box', look: 'dryer', style: 'ring', w: 80, d: 100, h: 245, place: 'hand', face: 'front', ctrl: 120, action: 'press', noCtrl: true }, // a short open ring on a straight round handle, the motor and filter in the handle
   lightstick: { name: '응원봉', en: 'Light stick', shape: 'box', look: 'lightstick', w: 95, d: 95, h: 250, place: 'hand', face: 'front', ctrl: 120, action: 'press', noCtrl: true }, // a globe on a handle: lights up when used
   banner: { name: '배너', en: 'Banner stand', shape: 'box', look: 'banner', w: 600, d: 400, h: 1800, place: 'floor', face: 'front', ctrl: 900, action: 'press', noCtrl: true, noHand: true }, // your image on a tall stand
   fmirror: { name: '전신거울', en: 'Full-length mirror', shape: 'box', look: 'fmirror', w: 500, d: 460, h: 1600, place: 'floor', face: 'front', ctrl: 1000, action: 'press', noCtrl: true, noHand: true }, // a standing mirror, tilted as set: the person sees themself in it
@@ -247,12 +249,12 @@ const roundBase = (sh = S.shape) => sh === 'cup' || sh === 'cone' || (sh === S.s
 /* other words people type for a product, searched like its name */
 /* a rule inside a category after this item: electronics with a screen (a picture can go on it) above, the rest below */
 const GROUP_BREAK = new Set(['kiosk', 'banner']); // within a category: the ones that take an image above the line, the rest below
-const ALIAS = { bench: ['의자', '공원', '공원 의자', '야외', 'park'], kiosk: ['무인주문기', '무인 주문기', '셀프 주문', '주문기', '계산대', 'self order', 'pos'], cube: ['네모', '사각', '박스', 'box', 'square'], cyl: ['실린더', '원기둥', 'cylinder'], cone: ['콘'], disc: ['디스크', 'disk'], sphere: ['원', '공', 'ball'], airbuds: ['버드', '버즈', 'buds', '이어폰'], airmax: ['헤드셋'], trap: ['트라페조이드'], plinthp: ['좌대', '받침대'] };
+const ALIAS = { dryerS: ['드라이어', '헤어드라이어', '헤어 드라이기', '미용실', '살롱', 'dryer', 'hair dryer', 'blow dryer'], dryerR: ['드라이어', '헤어드라이어', '헤어 드라이기', '링', '고속', 'dryer', 'hair dryer', 'blow dryer'], bench: ['의자', '공원', '공원 의자', '야외', 'park'], kiosk: ['무인주문기', '무인 주문기', '셀프 주문', '주문기', '계산대', 'self order', 'pos'], cube: ['네모', '사각', '박스', 'box', 'square'], cyl: ['실린더', '원기둥', 'cylinder'], cone: ['콘'], disc: ['디스크', 'disk'], sphere: ['원', '공', 'ball'], airbuds: ['버드', '버즈', 'buds', '이어폰'], airmax: ['헤드셋'], trap: ['트라페조이드'], plinthp: ['좌대', '받침대'] };
 const PRESET_GROUPS = [
   [['오브젝트', 'Objects'], ['cube', 'cyl', 'sphere', 'snowman', 'cone', 'trap', 'plate', 'disc', 'plinthp']], // the plain forms
   [['목업', 'Mockups'], ['fam:paper', 'card', 'photocard', 'brochure', 'fam:book', 'fam:pillow', 'frame', 'aboard', 'signstand', 'banner', 'tube', 'pump', 'cream', 'cushion', 'lipstick', 'dmirror', 'fmirror', 'teddy']], // the things designers mock up: print, packaging, small goods
   [['전자제품', 'Electronics'], ['fam:phone', 'fam:fold', 'flip', 'fam:tablet', 'fam:laptop', 'fam:monitor', 'fam:tv', 'kiosk', 'fam:keyboard', 'fam:mouse', 'fam:case', 'fam:speaker', 'lightstick']],
-  [['생활 제품', 'Appliances'], ['air', 'humidifier', 'purifier', 'coffee', 'robot', 'washer', 'fridge', 'standac', 'wallac', 'bin']],
+  [['생활 제품', 'Appliances'], ['air', 'humidifier', 'purifier', 'coffee', 'robot', 'washer', 'fridge', 'standac', 'wallac', 'bin', 'dryerS', 'dryerR']],
   [['주방·식기', 'Kitchen & tableware'], ['tumbler', 'mug', 'glass', 'latte', 'dish', 'bowl', 'jar', 'pan', 'pot', 'kettle', 'microwave', 'ricecooker', 'sink']],
   [['조명', 'Lighting'], ['floorlamp', 'armlamp', 'tablelamp', 'tasklamp', 'mushroom', 'pendant']],
   [['가구', 'Furniture'], ['desk', 'standing', 'dining', 'living', 'bar', 'stool', 'drawer', 'wardrobe', 'shelf', 'trolley', 'chair', 'pstool', 'bench', 'office', 'fam:sofa', 'lounge', 'beanbag', 'bed']],

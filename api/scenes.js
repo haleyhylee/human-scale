@@ -2,6 +2,7 @@
    Kept in the same Upstash Redis as the guestbook.
    GET ?sort=top|new lists them; GET ?c=ABC2345 gives the scene under a short code; POST { save: code } keeps one under a 7-character code;
    POST { title, who, prod, code, thumb } adds one to the gallery (thumb: a small square JPEG data URL, served at GET ?thumb=id); POST { like: id } recommends one (once per visitor);
+   POST { keep: ID, og, prod } with a wide JPEG keeps a link's preview picture; GET ?share=ID (/s/ID) is the link page, GET ?og=ID its picture;
    DELETE { id, pw } removes one, with the guestbook's owner password.
    Environment variables (Vercel → Settings → Environment Variables), never written in this file:
      KV_REST_API_URL + KV_REST_API_TOKEN (or any <PREFIX>_REST_API_URL / _TOKEN) — set by the Upstash integration
@@ -10,7 +11,7 @@ const crypto = require('crypto');
 
 const ORIGINS = ['https://human-scale.vercel.app', 'https://haleyhylee.github.io'];
 const SHORT_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', SHORT_RE = /^[A-HJKMNP-Z2-9]{7}$/, SAVES_PER_10MIN = 60, TEMP_SEC = 30 * 86400; // no 0/O, 1/I/L: read aloud or typed without mix-ups
-const MAX_LIST = 120, POSTS_PER_10MIN = 5, LIKES_PER_10MIN = 60, WRONG_PW_PER_15MIN = 5, MAX_CODE = 8000, MAX_THUMB = 90000; // MAX_THUMB: base64 characters of a small square JPEG
+const MAX_LIST = 120, POSTS_PER_10MIN = 5, LIKES_PER_10MIN = 60, WRONG_PW_PER_15MIN = 5, MAX_CODE = 8000, MAX_THUMB = 90000, MAX_OG = 200000; // MAX_THUMB: base64 characters of a small square JPEG
 
 const envEnd = (end) => { const k = Object.keys(process.env).find((n) => n.endsWith(end) && !n.endsWith('READ_ONLY_TOKEN')); return k ? process.env[k] : ''; };
 const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || envEnd('_REST_API_URL') || envEnd('_REDIS_REST_URL');
@@ -56,6 +57,30 @@ module.exports = async (req, res) => {
       res.setHeader('Content-Type', 'image/jpeg'); res.setHeader('Cache-Control', 'public, max-age=31536000, s-maxage=31536000, immutable'); // kept at Vercel's edge too: asked once
       return res.status(200).send(Buffer.from(b64, 'base64'));
     }
+    if (req.method === 'GET' && req.query?.og) { // a linked scene's wide picture, for chat-app link previews
+      const id = String(req.query.og).toUpperCase(); if (!SHORT_RE.test(id)) return res.status(400).end();
+      const [b64] = await redis([['GET', `sc:og:${id}`]]);
+      if (!b64) { res.setHeader('Cache-Control', 'public, s-maxage=60'); res.setHeader('Location', '/og-image.png?v=3'); return res.status(302).end(); } // none kept: the site's own
+      res.setHeader('Content-Type', 'image/jpeg'); res.setHeader('Cache-Control', 'public, max-age=31536000, s-maxage=31536000, immutable');
+      return res.status(200).send(Buffer.from(b64, 'base64'));
+    }
+    if (req.method === 'GET' && req.query?.share) { // /s/ID: a page with the scene's own link preview that opens the scene
+      const id = String(req.query.share).toUpperCase(); if (!SHORT_RE.test(id)) { res.setHeader('Location', '/'); return res.status(302).end(); }
+      const [code, prod] = await redis([['EXISTS', `sc:code:${id}`], ['GET', `sc:ogt:${id}`]]);
+      const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+      const site = 'https://human-scale.vercel.app', to = code ? `/?scene=${id}` : '/';
+      const title = esc(prod ? `${prod} · Human — Scale` : 'Human — Scale'), desc = esc(code ? '사람을 기준으로 본 이 장면을 그대로 열어요 · Open this scene as it was set up' : '사람을 기준으로 제품 크기를 확인하기');
+      const img = code ? `${site}/api/scenes?og=${id}` : `${site}/og-image.png?v=3`;
+      res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.setHeader('Cache-Control', 'public, s-maxage=300');
+      return res.status(200).send(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${title}</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${desc}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Human — Scale"><meta property="og:url" content="${site}/s/${id}">
+<meta property="og:title" content="${title}"><meta property="og:description" content="${desc}">
+<meta property="og:image" content="${img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${title}"><meta name="twitter:image" content="${img}">
+<meta http-equiv="refresh" content="0;url=${to}"><link rel="canonical" href="${site}${to}"></head>
+<body><script>location.replace(${JSON.stringify(to)})</script><a href="${to}">Human — Scale</a></body></html>`);
+    }
     if (req.method === 'GET') { res.setHeader('Cache-Control', 'public, s-maxage=20, stale-while-revalidate=60'); return res.status(200).json({ items: await list(String(req.query?.sort || '')) }); } // the list served from the edge for 20 s: fewer calls
 
     const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
@@ -79,7 +104,8 @@ module.exports = async (req, res) => {
       const id = String(b.keep).toUpperCase(); if (!SHORT_RE.test(id)) return res.status(400).json({ error: 'bad-id' });
       const [code] = await redis([['GET', `sc:code:${id}`]]); if (!code) return res.status(404).json({ error: 'gone' });
       const h = crypto.createHash('sha256').update(code).digest('hex').slice(0, 32);
-      await redis([['PERSIST', `sc:code:${id}`], ['PERSIST', `sc:hash:${h}`]]);
+      const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(b.og || '')), og = m && m[1].length <= MAX_OG ? m[1] : ''; // a link: its picture, the first one sent
+      await redis([['PERSIST', `sc:code:${id}`], ['PERSIST', `sc:hash:${h}`], ...(og ? [['SET', `sc:og:${id}`, og, 'NX'], ['SET', `sc:ogt:${id}`, clean(b.prod, 80), 'NX']] : [])]);
       return res.status(200).json({ ok: true });
     }
 

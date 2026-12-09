@@ -887,11 +887,22 @@ function sceneThumb(n = 240) { // the view as it is, a square from its middle, s
   marker.visible = mk; drawScene();
   return c.toDataURL('image/jpeg', 0.78);
 }
+function sceneOg() { // the view as it is, wide (1.91:1) for chat-app link previews, with the site's name in a corner
+  const mk = marker.visible; marker.visible = false; drawScene();
+  const gl = renderer.domElement, w = gl.width, h = gl.height, W = 1000, H = 524, c = document.createElement('canvas'); c.width = W; c.height = H;
+  let sw = w, sh = w * H / W; if (sh > h) { sh = h; sw = h * W / H; }
+  const x = c.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H); x.drawImage(gl, (w - sw) / 2, (h - sh) / 2, sw, sh, 0, 0, W, H);
+  marker.visible = mk; drawScene();
+  x.font = '700 26px Inter, Pretendard, sans-serif'; const t1 = 'Human', t2 = 'Scale', a = x.measureText(t1).width, g = 10, dash = 26, bw = a + g * 2 + dash + x.measureText(t2).width + 36;
+  x.fillStyle = 'rgba(255,255,255,0.92)'; x.fillRect(24, H - 70, bw, 46); x.fillStyle = '#1a1a1a'; x.textBaseline = 'middle';
+  x.fillText(t1, 42, H - 47); x.fillStyle = '#e0561a'; x.fillRect(42 + a + g, H - 49, dash, 4); x.fillStyle = '#1a1a1a'; x.fillText(t2, 42 + a + g * 2 + dash, H - 47);
+  return c.toDataURL('image/jpeg', 0.8);
+}
 let sceneTab = 'all';
 const sceneStars = () => { try { return JSON.parse(localStorage.getItem('hs-scene-stars') || '[]'); } catch { return []; } };
 const setStars = (a) => { try { localStorage.setItem('hs-scene-stars', JSON.stringify(a.slice(0, 200))); } catch {} };
 async function buildScene() {
-  const box = $('scene'), long = await sceneCode(), thumb = sceneThumb(); let code = long, link = `${location.origin}${location.pathname}?scene=${long}`;
+  const box = $('scene'), long = await sceneCode(), thumb = sceneThumb(), ogPic = sceneOg(); let code = long, link = `${location.origin}${location.pathname}?scene=${long}`;
   box.innerHTML = `<div class="snow">
       <img class="sthumb" alt="" src="${thumb}">
       <div class="snowr"><div class="scoderow"><output class="scode" aria-label="${L('장면 코드', 'Scene code')}">·······</output><button type="button" class="sb dark" data-a="copy">${L('복사', 'Copy')}</button><button type="button" class="sb" data-a="link">${L('링크', 'Link')}</button></div>
@@ -901,8 +912,8 @@ async function buildScene() {
     <div class="stabs" role="tablist"><button type="button" role="tab" data-t="all">${L('모두의 장면', 'Shared')}</button><button type="button" role="tab" data-t="star">${L('별표', 'Starred')}</button><button type="button" role="tab" data-t="mine">${L('내 장면', 'Mine')}</button><span class="ssort" hidden><button type="button" data-s="top">${L('인기순', 'Popular')}</button><button type="button" data-s="new">${L('최신순', 'New')}</button></span></div>
     <div class="sgrid"></div>`;
   const q = (x) => box.querySelector(x), grid = q('.sgrid'), say = (t) => { q('.smsg').textContent = t || ''; };
-  shortCode(long).then((id) => { if (id) { code = id; link = `${location.origin}${location.pathname}?scene=${id}`; } q('.scode').textContent = id || L('코드를 못 만들었어요', 'No code'); q('.scode').classList.toggle('long', !id); });
-  const keep = () => { if (code !== long) fetch(SCENE_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ keep: code }) }).catch(() => {}); }; // used: the server keeps it for good
+  shortCode(long).then((id) => { if (id) { code = id; link = `https://human-scale.vercel.app/s/${id}`; } q('.scode').textContent = id || L('코드를 못 만들었어요', 'No code'); q('.scode').classList.toggle('long', !id); });
+  const keep = (wide) => { if (code !== long) fetch(SCENE_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ keep: code, ...(wide ? { og: wide, prod: sceneProd() } : {}) }) }).catch(() => {}); }; // a link also sends its preview picture // used: the server keeps it for good
   const copy = async (t, ok) => { let done = false; try { await navigator.clipboard.writeText(t); done = true; } catch { const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.append(ta); ta.select(); try { done = document.execCommand('copy'); } catch {} ta.remove(); } say(done ? ok : L('복사가 안 됐어요', "Couldn't copy")); };
   const del = async (id, p) => { const r = await fetch(SCENE_API, { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, pw: p }) }); return r.status; };
   const askDel = (card, id) => { // the owner's password (the guestbook's), asked once per page
@@ -969,7 +980,7 @@ async function buildScene() {
   const title = () => q('[name="title"]').value.trim();
   box.onclick = async (e) => { // set, not added: the box is built again each time the pop-up opens
     const a = e.target.closest('button[data-a]'); if (!a) return; const k = a.dataset.a;
-    if (k === 'copy' || k === 'link' || k === 'keep' || k === 'share') keep();
+    if (k === 'copy' || k === 'keep' || k === 'share') keep(); else if (k === 'link') keep(ogPic);
     if (k === 'copy') copy(code, L('복사했어요. 제품 검색창에 넣으면 이 장면이 열려요', 'Copied. Type it in the product search to open this scene'));
     else if (k === 'link') copy(link, L('링크를 복사했어요', 'Link copied'));
     else if (k === 'keep') { setMyScenes([{ id: Date.now().toString(36), t: Date.now(), title: title() || sceneProd(), prod: sceneProd(), code: long, thumb: sceneThumb(160) }, ...myScenes()]); say(L('내 장면에 저장했어요', 'Saved to Mine')); sceneTab = 'mine'; draw(); }
