@@ -161,6 +161,10 @@ segBind('faceSeg', 'face', (v) => { S.face = v; refresh(); });
 segBind('liftSeg', 'lift', (v) => { S.lift = +v; refresh(); liftMoved(); });
 segBind('seatSeg', 'seat', (v) => { if (v === 'fixed' && S.seatMode === 'fit' && S.A.chair === 'prop') S.seatH = mmi(S.A.seatTop); S.seatMode = v; refresh(); });
 $('stoopIn').addEventListener('input', (e) => { S.stoop = +e.target.value; refresh(); });
+$('stepIn').addEventListener('input', (e) => { S.step = +e.target.value; refresh({ refit: true }); });
+$('stepIn').addEventListener('change', () => commit());
+$('stepReset').addEventListener('click', () => { S.step = 0; refresh({ refit: true }); commit(); });
+$('stepTicks').addEventListener('click', (e) => { const b = e.target.closest('[data-step]'); if (!b) return; S.step = +b.dataset.step; refresh({ refit: true }); commit(); });
 $('stoopReset').addEventListener('click', () => { S.stoop = null; refresh(); });
 $('bowIn').addEventListener('input', (e) => { S.bow = +e.target.value; refresh(); });
 $('bowReset').addEventListener('click', () => { S.bow = 0; refresh(); });
@@ -739,7 +743,7 @@ $('wReset').addEventListener('click', () => { S.bmi = PERSONAS[S.persona].bmi; r
 $('sReset').addEventListener('click', () => { S.scale = 1; refresh({ rebuild: true }); });
 $('cReset').addEventListener('click', () => { if (topCtrl()) { S.ctrlTop = null; refresh({ rebuild: true }); return; } S.ctrl = ctrlDefault(); S.ctrlWant = null; refresh(); });
 
-const HKEYS = ['surf', 'det', 'row', 'pick', 'persona', 'height', 'bmi', 'stoop', 'bow', 'posture', 'source', 'preset', 'pkey', 'name', 'shape', 'style', 'look', 'noHand', 'noCtrl', 'parts', 'pbase', 'cup', 'w', 'd', 'h', 'scale', 'place', 'face', 'ctrl', 'action', 'mode', 'base', 'screen', 'seatMode', 'seatH', 'lift', 'ringSize'];
+const HKEYS = ['surf', 'det', 'row', 'pick', 'persona', 'height', 'bmi', 'stoop', 'step', 'bow', 'posture', 'source', 'preset', 'pkey', 'name', 'shape', 'style', 'look', 'noHand', 'noCtrl', 'parts', 'pbase', 'cup', 'w', 'd', 'h', 'scale', 'place', 'face', 'ctrl', 'action', 'mode', 'base', 'screen', 'seatMode', 'seatH', 'lift', 'ringSize'];
 const hist = { list: [], i: -1, timer: 0 };
 const snap = () => Object.fromEntries(HKEYS.map((k) => [k, S[k]]));
 function commit() {

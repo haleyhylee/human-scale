@@ -1645,6 +1645,12 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
             <div class="label" data-en="Posture">자세</div>
             <div class="seg big2" id="postureSeg"><button type="button" data-posture="stand" data-en="Stand">서기</button><button type="button" data-posture="sit" data-en="Sit">앉기</button></div>
           </div>
+          <div class="field" id="stepField">
+            <div class="lrow"><label for="stepIn" data-en="Step stool">발판</label><button type="button" class="reset" id="stepReset" data-en="None">없음</button><output class="mono" id="stepOut" for="stepIn"></output></div>
+            <input type="range" id="stepIn" min="0" max="600" step="10">
+            <div class="ticks" id="stepTicks"><button type="button" data-step="100">10</button><button type="button" data-step="200">20</button><button type="button" data-step="300">30</button><button type="button" data-step="450">45</button></div>
+            <p class="hint" data-en="Stand on a step: how high (cm) it lifts the person to reach">사람을 발판 위에 세워요 · 높이(cm)만큼 올라가요</p>
+          </div>
           <div class="field" id="stoopField">
             <div class="lrow"><label for="stoopIn" data-en="Stoop">허리 굽음</label><button type="button" class="reset" id="stoopReset" data-en="Default">기본값</button><output class="mono" id="stoopOut" for="stoopIn"></output></div>
             <input type="range" id="stoopIn" min="0" max="60" step="1">

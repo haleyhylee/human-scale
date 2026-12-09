@@ -860,7 +860,7 @@ async function applyScene(code) {
   SCENE_HOLD = true; if (turnOff) turnOff();
   const keep = {}; for (const k of SCENE_KEYS) if (k in st) keep[k] = st[k];
   if (!keep.surf) keep.surf = {}; if (!keep.det) keep.det = {};
-  for (const k of ['stoop', 'color', 'ctrlTop', 'ctrlWant']) if (!(k in st)) keep[k] = null;
+  for (const k of ['stoop', 'step', 'color', 'ctrlTop', 'ctrlWant']) if (!(k in st)) keep[k] = null;
   Object.assign(S, keep); S.model = null; if (S.source === 'model') S.source = 'box';
   anim.lift = S.lift || 0;
   closePop(); setView(st.view || 'third', true); S.viewFlip = !!st.flip;

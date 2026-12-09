@@ -386,6 +386,7 @@ function syncUI() {
   if ((S.place === 'head' || S.place === 'back') && S.view === 'first') setView('third');
   syncGhostBtn(); syncSupportBtn(); syncBodyVis();
   segSet('postureSeg', 'posture', A.seated ? 'sit' : 'stand');
+  { const v = S.step || 0, f = $('stepField'); f.hidden = !!A.seated; $('stepIn').value = v; $('stepOut').textContent = v ? `${v / 10} cm` : L('없음', 'None'); for (const b of $('stepTicks').children) b.setAttribute('aria-pressed', String(+b.dataset.step === v)); }
   const st = furn(), noSit = st === 'sink' || st === 'drawer' || st === 'wardrobe';
   for (const b of $('postureSeg').children) b.disabled = !!p.seated || A.chair === 'product' || (noSit && b.dataset.posture === 'sit') || (atDesk() && b.dataset.posture === 'stand');
   { const own = typeof HUG !== 'undefined' && HUG ? Math.round(HUG.auto) : A.seated ? 0 : PERSONAS[S.persona].stoop || 0, mx = 60, v = Math.min(S.stoop ?? own, mx); /* hugging: the default is the lean that rests the chin on the frame */ $('stoopIn').max = mx; $('stoopIn').value = v; $('stoopOut').textContent = `${v}°`; $('stoopReset').disabled = v === own; const b = S.bow || 0; $('bowIn').value = b; $('bowOut').textContent = `${b}°`; $('bowReset').disabled = !b; } // the back's bend (an older person's own when standing) and the head's
@@ -935,7 +936,7 @@ function updateOverlay(pose) {
   const allB = blocks.reduce((a, b) => uni(a, b), null);
   const lines = S.guides && (S.view === 'front' || S.view === 'side');
   const Lm = S.E.land, base = human.position, pre = S.A.seated ? L('앉은 ', 'seated ') : '';
-  const rows = [['g-eye', Lm.eyeY, `${pre}${L('눈', 'eye')} ${cmi(Lm.eyeY)}`], ['g-sh', Lm.shY, `${L('어깨', 'shoulder')} ${cmi(Lm.shY)}`], ['g-el', Lm.elY, `${L('팔꿈치', 'elbow')} ${cmi(Lm.elY)}`]];
+  const stY = stepH(), rows = [['g-eye', Lm.eyeY + stY, `${pre}${L('눈', 'eye')} ${cmi(Lm.eyeY + stY)}`], ['g-sh', Lm.shY + stY, `${L('어깨', 'shoulder')} ${cmi(Lm.shY + stY)}`], ['g-el', Lm.elY + stY, `${L('팔꿈치', 'elbow')} ${cmi(Lm.elY + stY)}`]]; // on a step: from the floor
   { const A = S.A, ft = seatFootH(A); $('g-seat').hidden = $('g-foot').hidden = true; // seated: the seat's height, and the footrest's (a wheelchair's own, or the one a too-high chair needs)
     if (A.seated && (A.chair === 'wheel' || A.chair === 'prop')) { rows.push(['g-seat', A.seatTop, `${L('좌석', 'seat')} ${cmi(A.seatTop)}`]); if (ft > 0.01) rows.push(['g-foot', ft, `${A.chair === 'wheel' ? L('발받침', 'footrest') : L('필요한 발받침', 'footrest needed')} ${cmi(ft)}`]); } }
   if (S.mode === 'use' && S.place !== 'hand' && hasControls() && !lookOnly()) rows.push(['g-tg', controlWorld().y, `${tgLabel()} ${cmi(controlWorld().y)}`]); // no control line for something only looked at

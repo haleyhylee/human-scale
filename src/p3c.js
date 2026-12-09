@@ -65,7 +65,7 @@ function kind() {
   if (S.source !== 'box') return 'free';
   if (['headphone', 'earbud', 'glasses', 'sunglasses', 'helmet', 'cap'].includes(S.shape)) return 'worn';
   if (S.look === 'window') return 'window';
-  if (S.look === 'ledmask' || (S.look === 'medal' && S.source === 'box')) return 'worn';
+  if (S.look === 'ledmask' || (['medal', 'pinmic', 'headset'].includes(S.look) && S.source === 'box')) return 'worn';
   if (S.look === 'mouse') return 'mouse';
   if (S.look === 'monitor') return 'monitor';
   if (S.look === 'tv') return 'tv';
@@ -259,7 +259,10 @@ function seatedEdge(th, base) { let gap = base; if (S.A && S.A.seated) { const A
 const officeDeskZ = () => (S.A ? S.A.hipZ : -0.2) + seatedEdge(+dv('deskH') / 1000, 0.2); // the desk's front edge, in front of the seated person
 const PULL_Z = 0.03; // a bar pull's rod stands this far off the front: room for the fingers behind it
 const LAMP_RAD = DR('rad', '모서리 R', 'Edge radius', 0, 40, 2, 0.5); // lamps: the base's edges and a square shade's corners rounded
+const PHONE_CASE_KEYS = new Set(['phonemini', 'phone', 'galaxy']); // bar phones only (no foldables)
+const phoneCaseT = () => (S.source === 'box' && S.screen && PHONE_CASE_KEYS.has(S.pkey) && dv('pcase') === 'on' ? Math.max(0.5, +dv('pct') || 1.5) : 0); // the case's wall (mm), 0 with none
 const DETAIL = {
+  phone: [{ k: 'pcase', ko: '케이스', en: 'Case', opts: [['off', '없음', 'None'], ['on', '씌우기', 'On']], def: 'off', apply: true }, { ...DR('pct', '케이스 두께', 'Case thickness', 0.8, 4, 1.5, 0.1), show: () => dv('pcase') === 'on', apply: true }],
   office: [DR('backH', '등받이 높이', 'Backrest height', 250, 850, 500, 5), DR('backW', '등받이 폭', 'Backrest width', 280, 650, () => Math.round(S.w * 0.9), 5), DR('backT', '등받이 기울기', 'Backrest tilt', 0, 30, 10, 1, '°'),
     { k: 'arm', ko: '팔걸이', en: 'Armrests', opts: [[1, '있음', 'On'], [0, '없음', 'Off']], def: 1 }, DR('armH', '팔걸이 높이(좌면 위)', 'Armrest above seat', 120, 350, 235, 5), DR('armGap', '팔걸이 안쪽 간격', 'Between armrests', 380, 700, () => S.w - 15, 5), DR('armL', '팔걸이 길이', 'Armrest length', 120, 380, 250, 5),
     DR('gasMin', '좌면 최저', 'Lowest seat', 330, 560, 400, 5), DR('gasMax', '좌면 최고', 'Highest seat', 380, 700, 520, 5), DR('wheel', '바퀴 지름', 'Caster diameter', 35, 80, 50, 5),
@@ -426,6 +429,7 @@ function detApply() { // a bowl's type and size, or a jar's form and volume, set
   const was = [S.w, S.d, S.h]; detApply0(); if (![S.w, S.d, S.h].every((v, i) => Number.isFinite(v) && (v > 0 || (i === 2 && v === 0 && S.shape === 'ring')))) [S.w, S.d, S.h] = was; // (a ring's stone may be none: 0) // a size worked out from rows that are not there keeps the size it had
 }
 function detApply0() {
+  if (S.source === 'box' && S.screen && PHONE_CASE_KEYS.has(S.pkey)) { const t = phoneCaseT(), old = (S.det && S.det._pc) || 0; if (t !== old) { const lip = (x) => (x ? x + 0.8 : 0); S.w = +(S.w + 2 * (t - old)).toFixed(1); S.h = +(S.h + 2 * (t - old)).toFixed(1); S.d = +(S.d + lip(t) - lip(old)).toFixed(1); S.det = { ...S.det, _pc: t }; } return; } // a case adds its walls round the phone, its back and a lip over the screen
   if (S.look === 'bowl') { const [w, h] = BOWL_SIZES[dv('btype')][dv('bsize')]; S.w = S.d = w; S.h = h; }
   else if (S.look === 'jar') { const [w, h] = JAR_SIZES[dv('form')][dv('ml')]; S.w = S.d = w; S.h = h; }
   else if (S.look === 'frame') { const [a, b] = { S: [150, 200], M: [250, 320], L: [350, 450], art: [500, 1200] }[dv('fsize')], land = dv('forient') === 'land'; S.w = land ? b : a; S.h = land ? a : b; S.d = 22; if (dv('fsize') === 'art') S.place = 'wall'; // portrait or landscape; the art-wall size only hangs
@@ -460,6 +464,7 @@ function detApply0() {
 function detKind() {
   if (S.source !== 'box') return null;
   if (S.shape === 'headphone') return 'headphone';
+  if (S.screen && PHONE_CASE_KEYS.has(S.pkey)) return 'phone';
   if (S.shape === 'frame') return 'frame';
   if (S.shape === 'cup' && S.style === 'mug') return 'mug';
   if (S.shape === 'cup' && S.style === 'glass') return 'cupglass';
@@ -1269,7 +1274,19 @@ function foldGeo(group) {
   }
   group.userData.fold = { g: piv, book };
 }
-function phoneGeo(group, W, D, H) {
+function phoneGeo(group, W, D, H) { // a phone, in its case when it has one: the case takes the outer size, your image on its back
+  const t = phoneCaseT() / 1000; if (!t) return phoneDev(group, W, D, H);
+  const lip = 0.0008, Wd = W - 2 * t, Hd = H - 2 * t, Dd = D - t - lip, dev = phoneDev(group, Wd, Dd, Hd, true); dev.position.set(0, t, -lip - Dd / 2);
+  const r = 0.135 * W, rd = 0.135 * Wd, rr = (w, h, r0, x0, y0, P = THREE.Shape) => { const s = new P(), x = x0 - w / 2; s.moveTo(x + r0, y0); s.lineTo(x + w - r0, y0); s.quadraticCurveTo(x + w, y0, x + w, y0 + r0); s.lineTo(x + w, y0 + h - r0); s.quadraticCurveTo(x + w, y0 + h, x + w - r0, y0 + h); s.lineTo(x + r0, y0 + h); s.quadraticCurveTo(x, y0 + h, x, y0 + h - r0); s.lineTo(x, y0 + r0); s.quadraticCurveTo(x, y0, x + r0, y0); return s; };
+  const own = meshIn(group), cm = mats.trim;
+  const wall = rr(W, H, r, 0, 0); wall.holes.push(rr(Wd + 0.0002, Hd + 0.0002, rd, 0, t, THREE.Path));
+  own(new THREE.ExtrudeGeometry(wall, { depth: D - t, bevelEnabled: false, curveSegments: 18 }).translate(0, 0, -D + t), cm); // the walls round the phone and the lip over the screen's edge
+  const isl = 0.37 * Wd, m = 0.075 * Wd, ix = Wd / 2 - m - isl / 2, iy = t + Hd - m - isl / 2, hs = isl + 0.003; // the camera island, as the phone has it (seen from the front, at +x)
+  const back = rr(W, H, r, 0, 0); back.holes.push(rr(hs, hs, hs * 0.3, ix, iy - hs / 2, THREE.Path));
+  own(new THREE.ExtrudeGeometry(back, { depth: t, bevelEnabled: false, curveSegments: 18 }).translate(0, 0, -D), cm); // the back, open round the cameras
+  const im = userImgMat('screen', W - 2 * t, H - 2 * t); if (im) { const b2 = rr(W - 2 * t, H - 2 * t, Math.max(r - t, 0.001), 0, t); b2.holes.push(rr(hs + 0.002, hs + 0.002, hs * 0.3, -ix, iy - hs / 2 - 0.001, THREE.Path)); const g = fitUV(new THREE.ShapeGeometry(b2, 16)); g.rotateY(Math.PI).translate(0, 0, -D - 0.0003); own(g, im); } // your image printed on the back (upright, seen from behind)
+}
+function phoneDev(group, W, D, H, noImg) {
   const tab = W > 0.11, dev = new THREE.Group(), add = (geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; m.userData.own = true; dev.add(m); return m; };
   dev.position.z = -D / 2; dev.userData.screen = true; dev.userData.device = true; dev.userData.own = true;
   group.add(dev);
@@ -1278,7 +1295,7 @@ function phoneGeo(group, W, D, H) {
   const gW = W - 2 * bev - 0.0003, gH = H - 2 * bev - 0.0003, front = D / 2 + 0.00006;
   add(new THREE.ShapeGeometry(roundRect(gW, gH, Math.max(r - bev, 0.0005)), 16).translate(0, bev + 0.00015, front), screenMat); // the glass
   const bz = tab ? Math.max(0.045 * W, bev + 0.004) : Math.max(0.026 * W, bev + 0.0012), sW = W - 2 * bz, sH = H - 2 * bz;
-  add(fitUV(new THREE.ShapeGeometry(roundRect(sW, sH, Math.max(r - bz, 0.0008)), 16)).translate(0, bz, front + 0.00005), userImgMat('screen', sW, sH) || screenLit()); // the screen (your image, if you gave one)
+  add(fitUV(new THREE.ShapeGeometry(roundRect(sW, sH, Math.max(r - bz, 0.0008)), 16)).translate(0, bz, front + 0.00005), (!noImg && userImgMat('screen', sW, sH)) || screenLit()); // the screen (your image, if you gave one; in a case it goes on the case)
   if (foldKind() === 'flip') { // a flip phone, closed: its cameras sit on the front, at the bottom right of the cover screen
     const rr = 0.0042, cx = W / 2 - bz - rr * 1.9, cy = bz + rr * 1.9;
     for (const dx of [0, -rr * 2.9]) { const ring = add(new THREE.CylinderGeometry(rr * 1.3, rr * 1.36, 0.0012, 32), mats.frame, cx + dx, cy, front + 0.0006); ring.rotation.x = Math.PI / 2; add(new THREE.CircleGeometry(rr, 28), lensMat, cx + dx, cy, front + 0.0013); }
@@ -1297,6 +1314,7 @@ function phoneGeo(group, W, D, H) {
   if (tab) { btn(0.03, W / 2 - 0.035, H + 0.0004, 'x'); btn(0.022, W / 2 + 0.0004, H - 0.04); btn(0.022, W / 2 + 0.0004, H - 0.068); }
   else { btn(0.016, W / 2 + 0.0004, 0.66 * H); btn(0.011, -W / 2 - 0.0004, 0.74 * H); btn(0.011, -W / 2 - 0.0004, 0.65 * H); }
   add(new RoundedBoxGeometry(tab ? 0.0095 : 0.0088, 0.0012, Math.min(D * 0.45, 0.0032), 2, 0.0005), mats.tire, 0, 0.0003, 0); // the charging port
+  return dev;
 }
 
 /* ---------- appliances and a tumbler ---------- */
@@ -2400,6 +2418,8 @@ function buildProduct() {
   else if (S.look === 'shopbag' && S.shape === 'box') shopbagGeo(holder, W, D, Hh);
   else if (S.look === 'trophy' && S.shape === 'box') trophyGeo(holder, W, D, Hh);
   else if (S.look === 'medal' && S.shape === 'box') medalGeo(holder, W, D, Hh);
+  else if (S.look === 'pinmic' && S.shape === 'box') pinMicGeo(holder, W, D, Hh);
+  else if (S.look === 'headset' && S.shape === 'box') headsetGeo(holder, W, D, Hh);
   else if (S.look === 'watch' && S.shape === 'box') watchGeo(holder, W, D, Hh);
   else if (S.look === 'vending' && S.shape === 'box') vendingGeo(holder, W, D, Hh);
   else if (S.look === 'elevcall' && S.shape === 'box') elevCallGeo(holder, W, D, Hh);
@@ -2990,7 +3010,7 @@ function sprayGeo(group, W, D, H) {
 }
 /* a paper carrier bag: an open box with a folded top, rope handles front and back drawn together over it, your image on the front */
 function shopbagGeo(group, W, D, H) {
-  const own = meshIn(group), cz = -D / 2, drop = (BAG_DROP.shopbag || 0.12) * S.scale, inside = new THREE.MeshStandardMaterial({ color: 0x3b3328, roughness: 0.9 });
+  const own = meshIn(group), cz = -D / 2, drop = BAG_DROP.shopbag || 0.12, inside = new THREE.MeshStandardMaterial({ color: 0x3b3328, roughness: 0.9 });
   const m = mats.foam; own(new THREE.BoxGeometry(W, H, D).translate(0, H / 2, cz), [m, m, inside, m, m, m]); // the bag, its open top dark
   own(new THREE.BoxGeometry(W + 0.002, H * 0.08, D + 0.002).translate(0, H - H * 0.04, cz), mats.trim); // the folded-in top
   for (const sx of [-1, 1]) own(new THREE.BoxGeometry(0.0015, H * 0.9, 0.0015).translate(sx * W / 2, H * 0.47, cz), new THREE.MeshStandardMaterial({ color: 0x000000, transparent: true, opacity: 0.15 })); // the side folds
@@ -3001,14 +3021,14 @@ function shopbagGeo(group, W, D, H) {
 /* a trophy: a cup with two handles on a stem, on a stepped base */
 function trophyGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, gold = S.color ? mats.foam : new THREE.MeshStandardMaterial({ color: 0xe2b44a, metalness: 0.35, roughness: 0.3 }), base = new THREE.MeshStandardMaterial({ color: 0x232326, roughness: 0.35 });
-  const bh = H * 0.17, bw = Math.min(W * 0.62, D * 1.1), sh = H * 0.2, sr = 0.013 * Math.min(1.6, S.scale), R = Math.min(W * 0.3, D / 2), cy = bh + sh;
+  const bh = H * 0.17, bw = Math.min(W * 0.62, D * 1.1), sh = H * 0.2, sr = 0.013 * Math.min(1.6, S.scale) / S.scale, R = Math.min(W * 0.3, D / 2), cy = bh + sh;
   own(new RoundedBoxGeometry(bw, bh * 0.62, D * 0.95, 3, 0.004).translate(0, bh * 0.31, cz), base); own(new RoundedBoxGeometry(bw * 0.78, bh * 0.38, D * 0.75, 3, 0.004).translate(0, bh * 0.81, cz), base); // the base
   own(new THREE.BoxGeometry(bw * 0.55, bh * 0.3, 0.002).translate(0, bh * 0.3, cz + D * 0.475 + 0.001), gold); // the plate on its front
   own(new THREE.CylinderGeometry(sr * 2.2, sr * 3.2, sh * 0.12, 32).translate(0, bh + sh * 0.06, cz), gold);
   own(new THREE.CylinderGeometry(sr, sr * 1.15, sh, 32).translate(0, bh + sh / 2, cz), gold); own(new THREE.SphereGeometry(sr * 1.9, 24, 16).translate(0, bh + sh * 0.62, cz), gold); // the stem and its knot
   const p = [[0, 0], [sr * 1.6, 0], [R * 0.55, (H - cy) * 0.18], [R * 0.86, (H - cy) * 0.45], [R, H - cy], [R * 0.95, H - cy], [R * 0.82, (H - cy) * 0.47], [R * 0.5, (H - cy) * 0.22], [0, (H - cy) * 0.12]].map(([x, y]) => new THREE.Vector2(x, y));
   const cup = own(new THREE.LatheGeometry(p, 56).translate(0, cy, cz), gold); cup.material = gold;
-  for (const sx of [-1, 1]) own(new THREE.TorusGeometry((H - cy) * 0.2, 0.005 * Math.min(1.6, S.scale), 10, 32, Math.PI).rotateZ(sx > 0 ? -Math.PI / 2 : Math.PI / 2).translate(sx * R * 0.9, cy + (H - cy) * 0.6, cz), gold); // the handles
+  for (const sx of [-1, 1]) own(new THREE.TorusGeometry((H - cy) * 0.2, 0.005 * Math.min(1.6, S.scale) / S.scale, 10, 32, Math.PI).rotateZ(sx > 0 ? -Math.PI / 2 : Math.PI / 2).translate(sx * R * 0.9, cy + (H - cy) * 0.6, cz), gold); // the handles
 }
 /* a medal: a ribbon round the neck (made to this person's neck and chest), the disc hanging on the chest. Product frame: the body's, at the foot of the neck */
 function medalGeo(group, W, D, H) {
@@ -3022,6 +3042,45 @@ function medalGeo(group, W, D, H) {
   own(new THREE.TorusGeometry(0.006, 0.0015, 8, 20).translate(0, -drop - 0.004, zc), gold); // the ring the ribbon goes through
   own(new THREE.CylinderGeometry(r, r, D, 56).rotateX(Math.PI / 2).translate(0, -drop - 0.01 - r, zc + D / 2), gold); // the disc
   own(new THREE.TorusGeometry(r * 0.86, 0.0012, 8, 56).translate(0, -drop - 0.01 - r, zc + D + 0.0002), gold); // its rim line
+}
+/* mics worn for talking on camera or singing on stage */
+const micBlack = () => new THREE.MeshStandardMaterial({ color: 0x1c1d1f, roughness: 0.55 });
+function furBall(r) { const g = new THREE.SphereGeometry(r, 24, 16), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const v = new V3().fromBufferAttribute(p, i), k = 1 + 0.18 * Math.sin(v.x * 900) * Math.sin(v.y * 1100 + v.z * 700); v.multiplyScalar(k); p.setXYZ(i, v.x, v.y, v.z); } g.computeVertexNormals(); return g; } // a shaggy windshield
+/* a lavalier: product frame the body's, at the foot of the neck. 'clip': a transmitter with its mic and windshield clipped on the chest;
+   'wired': a tiny mic at the collar, its cable down to the bodypack clipped on the waistband at the back (W x H x D: the pack or the transmitter) */
+function pinMicGeo(group, W, D, H) {
+  const own = meshIn(group), A = S.A || { H: 1.7, chestD: 0.2, waistD: 0.18, waistW: 0.26, hipY: 0.9, shoulderY: 1.4 }, k = A.H / 1.7, blk = micBlack(), zc = A.chestD * 0.56 + 0.006;
+  if (S.style === 'clip') {
+    const y = -0.11 * k - H / 2, z = zc + D / 2;
+    own(new RoundedBoxGeometry(W, H, D, 3, Math.min(W, D) * 0.25).translate(0, y, z), mats.foam); // the transmitter
+    own(new THREE.BoxGeometry(W * 0.6, H * 0.7, 0.002).translate(0, y, zc - 0.0005), steel); // its clip behind
+    own(furBall(W * 0.55).scale(1.05, 0.8, 0.9).translate(-W * 0.12, y + H / 2 + W * 0.28, z), new THREE.MeshStandardMaterial({ color: 0x18181a, roughness: 1 })); // the windshield over its mic
+    for (let i = 0; i < 3; i++) own(new THREE.CircleGeometry(0.0012, 10).translate(-W / 2 + 0.004, y + H * 0.25 - i * 0.004, z + D / 2 + 0.0003), new THREE.MeshStandardMaterial({ color: [0x3ddc84, 0x3ddc84, 0xe0402e][i], emissive: [0x3ddc84, 0x3ddc84, 0xe0402e][i], emissiveIntensity: 0.8 })); // its lights
+    return;
+  }
+  const my = -0.1 * k, mz = zc + 0.006;
+  own(new RoundedBoxGeometry(0.008, 0.016, 0.004, 2, 0.0015).translate(0.02, my - 0.004, zc + 0.002), blk); // the clip
+  own(furBall(0.0065).translate(0.02, my + 0.008, mz + 0.002), new THREE.MeshStandardMaterial({ color: 0x18181a, roughness: 1 })); // the mic in its foam
+  const wy = (A.hipY + 0.06) - (A.shoulderY + 0.03), pz = -(A.waistD / 2 + 0.006 + D / 2), px = -0.05; // the pack on the waistband at the back
+  own(new RoundedBoxGeometry(W, H, D, 3, 0.006).translate(px, wy + 0.02 - H / 2 + H * 0.35, pz), mats.foam);
+  own(new THREE.CylinderGeometry(0.0025, 0.0025, 0.07, 10).translate(px + W * 0.32, wy + 0.02 + H * 0.35 + 0.035, pz), blk); // its aerial
+  const c = new THREE.CatmullRomCurve3([new V3(0.02, my - 0.012, zc + 0.001), new V3(0.03, my - 0.1 * k, A.chestD * 0.56), new V3(0.06, wy + 0.05, A.waistD * 0.5 + 0.004), new V3(A.waistW / 2 + 0.006, wy + 0.03, 0), new V3(-0.0, wy + 0.04, -(A.waistD / 2 + 0.006)), new V3(px + W * 0.2, wy + 0.02 + H * 0.35, pz)]);
+  own(new THREE.TubeGeometry(c, 80, 0.0013, 6), blk); // the cable
+}
+/* a headset mic: product frame the head's (as worn: at its middle, y up the neck). A thin band round the back of the head below the crown,
+   hooks over both ears, a boom from the right ear along the cheek to the corner of the mouth, its little mic there */
+function headsetGeo(group, W, D, H) {
+  const own = meshIn(group), A = S.A || { headW: 0.15, headD: 0.19, headH: 0.23 }, hw = A.headW / 2, hd = A.headD / 2, hh = A.headH, blk = micBlack(), r = 0.0018;
+  const ear = (s) => new V3(s * (hw + 0.004), -0.1 * hh, -0.08 * hd); // the top of the ear, where the hook rides
+  const band = new THREE.CatmullRomCurve3([ear(-1).add(new V3(0, 0.012, 0)), new V3(-hw * 0.8, -0.16 * hh, -hd * 0.42), new V3(0, -0.2 * hh, -hd * 0.66), new V3(hw * 0.8, -0.16 * hh, -hd * 0.42), ear(1).add(new V3(0, 0.012, 0))]);
+  own(new THREE.TubeGeometry(band, 60, r * 1.3, 8), blk); // the band behind the head
+  for (const s of [-1, 1]) { const e = ear(s), hook = new THREE.CatmullRomCurve3([e.clone().add(new V3(0, 0.012, 0)), e.clone().add(new V3(s * 0.006, 0.014, 0.016)), e.clone().add(new V3(s * 0.008, -0.01, 0.026)), e.clone().add(new V3(s * 0.006, -0.04, 0.018))]); own(new THREE.TubeGeometry(hook, 24, r * 1.6, 8), blk); } // over and round each ear
+  const e = ear(-1), mouth = new V3(-0.028, -0.36 * hh, 0.55 * hh), m0 = e.clone().add(new V3(-0.006, -0.03, 0.02));
+  own(new RoundedBoxGeometry(0.012, 0.014, 0.012, 2, 0.003).translate(m0.x - 0.002, m0.y, m0.z), new THREE.MeshStandardMaterial({ color: 0x8d9095, roughness: 0.5 })); // the clip block at the ear
+  const boom = new THREE.CatmullRomCurve3([m0, m0.clone().lerp(mouth, 0.4).add(new V3(-0.016, -0.012, 0)), m0.clone().lerp(mouth, 0.8).add(new V3(-0.008, -0.006, 0)), mouth.clone().add(new V3(0.005, 0, -0.004))]);
+  own(new THREE.TubeGeometry(boom, 40, r, 8), blk); // the boom along the cheek
+  own(new THREE.SphereGeometry(0.0055, 16, 12).translate(mouth.x + 0.008, mouth.y, mouth.z), new THREE.MeshStandardMaterial({ color: 0x8d9095, metalness: 0.6, roughness: 0.4, wireframe: false })); // the mic, by the corner of the mouth
+  own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([e.clone().add(new V3(0, -0.04, 0.01)), new V3(-hw * 0.9, -0.6 * hh, -0.02), new V3(-hw * 0.7, -1.0 * hh, -0.05)]), 30, 0.0012, 6), blk); // its cable down behind the ear
 }
 /* a watch on the wrist (product frame: y along the forearm, z out of the back of the wrist): the band round the wrist, made to this person's, the case on top */
 function watchGeo(group, W, D, H) {
@@ -4006,7 +4065,28 @@ function hobPanelTex() {
   HOB_TEX = new THREE.CanvasTexture(c); HOB_TEX.colorSpace = THREE.SRGBColorSpace; HOB_TEX.anisotropy = 4; return HOB_TEX;
 }
 const CUP_STAND = { key: null, z: 0 };
+/* a step stool under the person's feet: lifts them by its height (its height printed on its front) */
+const stepH = () => ((S.step || 0) > 0 && S.A && !S.A.seated && S.posture !== 'sit' ? S.step / 1000 : 0);
+let stepMesh = null, stepKey = '';
 function layoutHuman() {
+  layoutHuman0();
+  const h = stepH();
+  if (h) human.position.y += h;
+  const key = h ? `${S.step}|${L('발판', 'Step')}` : '';
+  if (key !== stepKey) {
+    stepKey = key; if (stepMesh) { human.remove(stepMesh); stepMesh.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map) o.material.map.dispose(); }); stepMesh = null; }
+    if (h) {
+      const w = 0.46, d = 0.34, c = document.createElement('canvas'); c.width = 512; c.height = Math.max(64, Math.round(512 * h / w)); const g = c.getContext('2d');
+      g.fillStyle = '#e6e3dc'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#e0561a'; g.font = `600 ${Math.min(64, c.height * 0.5)}px Inter, Pretendard, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(`${L('발판', 'Step')} ${S.step / 10} cm`, 256, c.height / 2);
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+      const side = new THREE.MeshStandardMaterial({ color: 0xe6e3dc, roughness: 0.8 }), front = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 });
+      stepMesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [side, side, new THREE.MeshStandardMaterial({ color: 0x9a978f, roughness: 0.9 }), side, front, side]); stepMesh.castShadow = stepMesh.receiveShadow = true;
+      human.add(stepMesh);
+    }
+  }
+  if (stepMesh) stepMesh.position.set(0, -h / 2, 0.04);
+}
+function layoutHuman0() {
   const A = S.A, P = dims(), st = furn();
   surface.position.x = 0;
   if (carried()) { human.position.set(0, 0, 0); human.rotation.set(0, 0, 0); return; }
@@ -5258,15 +5338,15 @@ function placeExtras(pose) {
     const M = hh.matrixWorld.clone().multiply(rel), sc = new V3();
     M.decompose(product.position, product.quaternion, sc);
   }
-  if (S.place === 'head' && pose && S.source === 'box' && S.look === 'medal') { // round the neck, on the body's axes (the ribbon is made to this person)
+  if (S.place === 'head' && pose && S.source === 'box' && (S.look === 'medal' || S.look === 'pinmic')) { // round the neck, on the body's axes (the ribbon is made to this person)
     product.position.copy(human.localToWorld(pose.P.neckBase.clone()));
-    product.quaternion.copy(human.quaternion);
+    product.quaternion.copy(human.quaternion); holder.scale.setScalar(1);
   }
   if (S.place === 'hand' && plan && plan.kind === 'watch') { // on the wrist, a little up the forearm, the case on its back
     const e = hr.matrixWorld.elements, axis = new V3(e[4], e[5], e[6]).normalize(), zp = new V3(-e[0], -e[1], -e[2]);
     zp.addScaledVector(axis, -zp.dot(axis)).normalize();
     product.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new V3().crossVectors(axis, zp), axis, zp));
-    product.position.copy(hr.localToWorld(new V3(0, -0.032, 0)));
+    product.position.copy(hr.localToWorld(new V3(0, -0.032, 0))); holder.scale.setScalar(1);
   }
   if (S.place === 'hand' && plan && plan.kind === 'ring') { // on the ring finger, 40% up from the knuckle, stone on the back of the hand
     const f = fingerPts(S.A.hd, (arms && arms[0].hp) || plan.hp)[2];
