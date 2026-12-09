@@ -1599,7 +1599,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
           </div>
           <div class="field" id="stoopField">
             <div class="lrow"><label for="stoopIn" data-en="Stoop">허리 굽음</label><button type="button" class="reset" id="stoopReset" data-en="Default">기본값</button><output class="mono" id="stoopOut" for="stoopIn"></output></div>
-            <input type="range" id="stoopIn" min="0" max="40" step="1">
+            <input type="range" id="stoopIn" min="0" max="60" step="1">
             <p class="hint" data-en="How far the back bends forward, standing or seated · older people stand a little bent">등이 앞으로 굽은 정도 (서기·앉기 모두) · 노인은 서 있을 때 기본으로 조금 굽어 있어요</p>
           </div>
           <div class="field" id="bowField">
@@ -7234,10 +7234,11 @@ function hugLayout() {
   HUG = null; if (!hugOn()) return;
   const A = S.A, h = holder.userData.hug; holder.updateMatrixWorld(true);
   const top = h.g.localToWorld(h.top.clone()), want = top.y + 0.006, bowFor = (th) => -0.25 * th - 8 * Math.min(1, th / 10); // the head held up from the lean (the neck a little over 0.3 of it), the face forward
-  const chin = (th) => { HUG = { th, bow: bowFor(th) }; return hugChin(basePose(A, PP(), 0, 0), A); };
+  const bw = S.bow || 0, chin = (th) => { HUG = { th, bow: bowFor(th) + bw }; return hugChin(basePose(A, PP(), 0, 0), A); }; // a set head bow comes on top
   let th = 0;
   if (chin(0).y > want) { let lo = 0, hi = 80; for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (chin(m).y > want) lo = m; else hi = m; } th = (lo + hi) / 2; } // leaned till the chin comes down onto it
-  const c = chin(th); HUG = { th, bow: bowFor(th) };
+  const auto = th; if (S.stoop != null) th = Math.min(S.stoop, auto); // a set stoop: leaned that far, the chin held over the frame (no further than onto it)
+  const c = chin(th); HUG = { th, bow: bowFor(th) + bw, auto };
   let zH = top.z + c.z; // sat so the chin is over the frame
   if (['table', 'counter'].includes(S.place)) { // never through the table: its front edge comes just clear of the body where the body is at its top, the mirror drawn in to the chest
     const P = basePose(A, PP(), 0, 0), deskY = SURF[S.place], perp = new V3(0, -P.spine.z, P.spine.y); let zf = -Infinity;
@@ -7250,16 +7251,44 @@ function hugLayout() {
   }
   human.position.x = top.x; human.position.z = zH; human.updateMatrixWorld(true);
 }
+// the fingers of a hand round the cylinder body: each joint bent just enough to lie along the surface (or along the other hand's fingers,
+// for the hand outside), never into it; the thumb up along the side, out of it
+function wrapPose(HD, wr, q, cb, outer) {
+  const a0 = human.worldToLocal(holder.localToWorld(new V3(0, 0, cb.za))), ax = human.worldToLocal(holder.localToWorld(new V3(0, 1, cb.za))).sub(a0).normalize();
+  const rad = (p) => { const w = p.clone().applyQuaternion(q).add(wr).sub(a0); return w.addScaledVector(ax, -w.dot(ax)).length(); };
+  const hp = flatPose(), gap = outer ? HD.palmT * 1.0 + 0.002 : 0.0015;
+  HD.fingers.forEach((Fg, i) => {
+    const need = cb.R + gap + Fg.r[0];
+    for (let j = 0; j < 3; j++) {
+      const tip = (a) => { hp.f[i][j] = a; return fingerPts(HD, hp)[i][j + 1]; };
+      if (rad(tip(hp.f[i][j])) >= need) continue; // clear as it is
+      let lo = hp.f[i][j], hi = lo; // bend back toward straight (or outward) until the joint's end is clear
+      for (let k = 0; k < 20 && rad(tip(hi)) < need; k++) hi -= deg(6);
+      for (let k = 0; k < 14; k++) { const m = (lo + hi) / 2; if (rad(tip(m)) >= need) hi = m; else lo = m; }
+      hp.f[i][j] = hi;
+    }
+    for (let j = 0; j < 3; j++) { // then bend each joint in as far as it goes while every joint past it stays clear
+      const ok = () => fingerPts(HD, hp)[i].slice(j + 1).every((p) => rad(p) >= need);
+      for (let k = 0; k < 15; k++) { const was = hp.f[i][j]; hp.f[i][j] = was + deg(4); if (hp.f[i][j] > deg(95) || !ok()) { hp.f[i][j] = was; break; } }
+    }
+  });
+  const tneed = cb.R + gap + HD.thumb.r[0] * 1.3;
+  for (const tx of [0.15, 0, -0.15, -0.3, -0.45, -0.6, -0.8, -1]) { hp.tm = new V3(tx, 0.7, -0.7).normalize(); hp.t = [deg(4), deg(6)]; if (fingerPts(HD, hp)[4].slice(1).every((p) => rad(p) >= tneed)) break; }
+  return hp;
+}
 function hugPose() {
   const A = S.A, P = basePose(A, PP(), 0, 0), h = holder.userData.hug, HD = A.hd; human.updateMatrixWorld(true); holder.updateMatrixWorld(true);
-  const deskY = human.worldToLocal(holder.localToWorld(new V3(0, 0, 0))).y, arms = [], cb = dv('stand') === 'cyl' && holder.userData.cylBody, yh = cb ? Math.min(cb.H * 0.55, h.g.position.y - h.h * 0.2) : 0;
+  const deskY = human.worldToLocal(holder.localToWorld(new V3(0, 0, 0))).y, arms = [], cb = dv('stand') === 'cyl' && holder.userData.cylBody;
   const sides = [-1, 1].map((gx) => human.worldToLocal(h.g.localToWorld(new V3(gx * (h.w / 2 + HD.palmT * 0.55), -h.h * 0.12, h.zb + Math.min(0.05, (h.zf - h.zb) * 0.3))))); // the palms on the frame's sides, toward its back
   for (const s of [-1, 1]) {
     const sh = s < 0 ? P.shR : P.shL; let T = sides.find((v) => Math.sign(v.x) === s) || sides[s < 0 ? 0 : 1], fd = new V3(-s * 0.35, -0.15, 1).normalize(), pn = new V3(-s, 0, 0);
-    if (cb) { // the cylinder body: round its side to beyond the widest point, the fingers on toward its back, the palm against it
-      const iq = human.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(holder.getWorldQuaternion(new THREE.Quaternion())), phi = deg(118), rr = cb.R + HD.palmT * 0.55;
-      const cand = [-1, 1].map((sx) => ({ p: human.worldToLocal(holder.localToWorld(new V3(sx * rr * Math.sin(phi), yh, cb.za + rr * Math.cos(phi)))), t: new V3(sx * Math.cos(phi), -0.12, -Math.sin(phi)).normalize().applyQuaternion(iq), n: new V3(-sx * Math.sin(phi), 0, -Math.cos(phi)).applyQuaternion(iq) }));
-      const c = cand.find((o) => Math.sign(o.p.x) === s) || cand[s < 0 ? 0 : 1]; T = c.p; fd = c.t; pn = c.n;
+    if (cb) { // the cylinder body held round: the forearms low along its sides from the elbows on the desk, the hands crossing behind it,
+      // each on past the middle toward the other side, the left one outside the right (further out, a little higher), the palms cupped to it
+      const iq = human.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(holder.getWorldQuaternion(new THREE.Quaternion()));
+      const sx = Math.sign(human.worldToLocal(holder.localToWorld(new V3(1, 0, cb.za))).x - human.worldToLocal(holder.localToWorld(new V3(0, 0, cb.za))).x) === s ? 1 : -1; // this hand's side, in the product's own frame
+      const left = s > 0, phi = Math.PI + 0.22, rr = cb.R + HD.palmT * (left ? 1.75 : 0.75), y = Math.min(cb.H * 0.5, 0.035 + HD.palmW * 0.5 + (left ? HD.palmT * 0.8 : 0));
+      T = human.worldToLocal(holder.localToWorld(new V3(sx * rr * Math.sin(phi), y, cb.za + rr * Math.cos(phi))));
+      fd = new V3(sx * Math.cos(phi), 0, -Math.sin(phi)).normalize().applyQuaternion(iq); pn = new V3(-sx * Math.sin(phi), 0, -Math.cos(phi)).applyQuaternion(iq);
     }
     const wr = T.clone().addScaledVector(fd, -HD.palmLen * 0.45); // the wrist a little nearer than the palm's middle
     const ey = deskY + 0.045, ua = A.upperArm, fa = A.forearm, r1 = Math.sqrt(Math.max(0, ua * ua - (sh.y - ey) ** 2)), r2 = Math.sqrt(Math.max(0, fa * fa - (wr.y - ey) ** 2));
@@ -7271,7 +7300,7 @@ function hugPose() {
     }
     const rc = armIK(sh, wr, A, el ? el.clone().sub(sh.clone().lerp(wr, 0.5)) : new V3(s * 0.6, -1, 0));
     const F = handFrame(pn, fd); // the palm on the frame (or the body), the fingers on round its back
-    arms.push({ ...rc, q: F.q, hp: restPose() });
+    arms.push({ ...rc, q: F.q, hp: cb ? wrapPose(HD, rc.wr, F.q, cb, s > 0) : restPose() });
   }
   return { P, arms };
 }
@@ -9445,7 +9474,7 @@ function syncUI() {
   segSet('postureSeg', 'posture', A.seated ? 'sit' : 'stand');
   const st = furn(), noSit = st === 'sink' || st === 'drawer' || st === 'wardrobe';
   for (const b of $('postureSeg').children) b.disabled = !!p.seated || A.chair === 'product' || (noSit && b.dataset.posture === 'sit') || (atDesk() && b.dataset.posture === 'stand');
-  { const own = A.seated ? 0 : PERSONAS[S.persona].stoop || 0, v = S.stoop ?? own; $('stoopIn').value = v; $('stoopOut').textContent = `${v}°`; $('stoopReset').disabled = v === own; const b = S.bow || 0; $('bowIn').value = b; $('bowOut').textContent = `${b}°`; $('bowReset').disabled = !b; } // the back's bend (an older person's own when standing) and the head's
+  { const own = typeof HUG !== 'undefined' && HUG ? Math.round(HUG.auto) : A.seated ? 0 : PERSONAS[S.persona].stoop || 0, mx = typeof HUG !== 'undefined' && HUG ? own : 60, v = Math.min(S.stoop ?? own, mx); /* hugging: the lean that rests the chin on the frame, and no further */ $('stoopIn').max = mx; $('stoopIn').value = v; $('stoopOut').textContent = `${v}°`; $('stoopReset').disabled = v === own; const b = S.bow || 0; $('bowIn').value = b; $('bowOut').textContent = `${b}°`; $('bowReset').disabled = !b; } // the back's bend (an older person's own when standing) and the head's
   const prop = A.chair === 'prop', pr = prop ? PROPS[A.prop] : null;
   $('seatField').hidden = !prop;
   if (prop) {

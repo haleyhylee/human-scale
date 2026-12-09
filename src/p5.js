@@ -388,7 +388,7 @@ function syncUI() {
   segSet('postureSeg', 'posture', A.seated ? 'sit' : 'stand');
   const st = furn(), noSit = st === 'sink' || st === 'drawer' || st === 'wardrobe';
   for (const b of $('postureSeg').children) b.disabled = !!p.seated || A.chair === 'product' || (noSit && b.dataset.posture === 'sit') || (atDesk() && b.dataset.posture === 'stand');
-  { const own = A.seated ? 0 : PERSONAS[S.persona].stoop || 0, v = S.stoop ?? own; $('stoopIn').value = v; $('stoopOut').textContent = `${v}°`; $('stoopReset').disabled = v === own; const b = S.bow || 0; $('bowIn').value = b; $('bowOut').textContent = `${b}°`; $('bowReset').disabled = !b; } // the back's bend (an older person's own when standing) and the head's
+  { const own = typeof HUG !== 'undefined' && HUG ? Math.round(HUG.auto) : A.seated ? 0 : PERSONAS[S.persona].stoop || 0, mx = typeof HUG !== 'undefined' && HUG ? own : 60, v = Math.min(S.stoop ?? own, mx); /* hugging: the lean that rests the chin on the frame, and no further */ $('stoopIn').max = mx; $('stoopIn').value = v; $('stoopOut').textContent = `${v}°`; $('stoopReset').disabled = v === own; const b = S.bow || 0; $('bowIn').value = b; $('bowOut').textContent = `${b}°`; $('bowReset').disabled = !b; } // the back's bend (an older person's own when standing) and the head's
   const prop = A.chair === 'prop', pr = prop ? PROPS[A.prop] : null;
   $('seatField').hidden = !prop;
   if (prop) {
