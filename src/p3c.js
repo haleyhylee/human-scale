@@ -5035,18 +5035,17 @@ function cardGoal(P) {
 function edgeHand(f, s, g) {
   const HD = S.A.hd, inward = f.Xp.clone().multiplyScalar(s);
   const F = handFrame(f.n.clone(), f.Yp.clone().multiplyScalar(Math.cos(g.a)).addScaledVector(inward, Math.sin(g.a)));
-  const W = f.origin.clone().addScaledVector(f.Yp, g.up).addScaledVector(f.Xp, -s * f.D3.W / 2).addScaledVector(inward, g.inset).addScaledVector(f.n, -(f.D3.D + HD.palmT / 2 + 0.002 + (S.look === 'book' && S.source === 'box' && handKind() === 'sheet' ? 0.006 : 0))); // a big book held in both hands sits a little off the palms, so its bottom edge rides clear of the forearms
+  const W = f.origin.clone().addScaledVector(f.Yp, g.up).addScaledVector(f.Xp, -s * f.D3.W / 2).addScaledVector(inward, g.inset + (g.c1 ? CONS1.out : 0)).addScaledVector(f.n, (g.c1 ? CONS1.fwd : 0) - (f.D3.D + HD.palmT / 2 + 0.002 + (S.look === 'book' && S.source === 'box' && handKind() === 'sheet' ? 0.006 : 0))); // a big book held in both hands sits a little off the palms, so its bottom edge rides clear of the forearms
   return { F, W };
 }
-var CONS1 = { in: 0.055, up: 0.05, tu: -0.2, ti: 0.95, qn: 0.25, qu: 0.08, qi: 1 }; // a console in one hand: where the hand sits, and the thumb laid across its face to the D-pad (metacarpal, tip: up and in)
+var CONS1 = { out: 0, fwd: 0, up: 0.25, tu: 0.3, ti: 0.95, qn: 0, qu: 0.1, qi: 1 }; // a console in one hand: where the hand sits, and the thumb laid across its face to the D-pad (metacarpal, tip: up and in)
 var CONS_BY = { hybrid: { a: 60, up: -0.05 }, brick: { a: 6, up: -0.25 } }, consG = () => CONS_BY[S.style] || CONS_BY.brick; // a console's grip: how far the fingers tip in across its back, how high up its side the wrist comes (share of H)
 function edgeGrip(kind) {
   const HD = S.A.hd, D3 = dims(), half = D3.W / 2, pl = HD.palmLen, pw = HD.palmW, reach = pl + HD.fingers[1].L.reduce((x, y) => x + y, 0), clear = 0.008 + D3.D;
   const at = (t) => 0.5 * pw * Math.cos(t) - 0.38 * pl * Math.sin(t) - clear;
   if (kind === 'face') { // one hand: a phone's fingers reach straight across its back and wrap the far edge; a tablet's spread up and in
     const phone = isPhone(D3), c1 = S.source === 'box' && S.look === 'console', a = deg(phone ? 90 : 85), g = { a, inset: at(a), up: c1 ? CONS1.up * D3.H : phone ? 0.2 * D3.H : 0.38 * D3.H - 0.45 * pl * Math.cos(a), phone, c1 }; // a console in one hand: the hand up level with its D-pad // a tablet: the hand wraps the middle of its side, fingers straight across its back
-    if (!c1) g.inset -= thumbClear(g); // the hand set out from the edge just enough that the thumb comes round it without cutting into it (a console's thumb lies on its face, over the D-pad)
-    else g.inset += CONS1.in;
+    g.inset -= thumbClear(g); // the hand set out from the edge just enough that the thumb comes round it without cutting into it
     return g;
   }
   if (S.source === 'box' && S.look === 'console') { // a console: each hand comes up from below its end, the palm round it, the fingers up and in across its back, the thumb on the controls
@@ -5604,7 +5603,7 @@ function handGoal(plan, s, P, sh) {
     case 'sheet': case 'face': {
       const bk = bookInHand() && anim.played && S.mode === 'use' ? anim.open : -1;
       if (bk >= 0) return bookHands(plan, P, s, sh, A, bk); // a book opening in the hands
-      if (plan.kind === 'face' && !right) return null;
+      if (plan.kind === 'face' && right === !!(plan.g && plan.g.c1)) return null; // one hand: the right; a console in the left, its thumb on the D-pad
       const ff = faceFrame(P), h = edgeHand(ff, s, plan.g);
       if (cardLike()) { const g = cardGoal(P); return { ...g, pole: CARD_POLE.clone() }; } // held up to look at: pinched between the thumb and the index finger
       return { F: h.F, W: h.W, pole: new V3(s * 0.6, -1, -0.3), hp: plan.hp };
@@ -5860,8 +5859,11 @@ function placeExtras(pose) {
     product.quaternion.copy(human.quaternion).multiply(new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(Xp, Yp, Zp)));
     product.position.copy(human.localToWorld(h.origin.clone()));
   }
+  if (S.place === 'hand' && pose && plan && plan.kind === 'face' && plan.g && plan.g.c1) { // a console in the left hand: set at the face frame (where the hand's grip was worked out)
+    const f = faceFrame(pose.P); product.quaternion.copy(human.quaternion).multiply(new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(f.Xp, f.Yp, f.n))); product.position.copy(human.localToWorld(f.origin.clone()));
+  }
   let rel = null;
-  if (S.place === 'hand' && pose && plan && (plan.kind === 'sheet' || plan.kind === 'face')) { // the sheet or device rides on the right hand, so it travels with it
+  if (S.place === 'hand' && pose && plan && (plan.kind === 'sheet' || plan.kind === 'face') && !(plan.g && plan.g.c1)) { // (a console in the left hand stays where the face frame put it, the hand closing on it there) // the sheet or device rides on the right hand, so it travels with it
     const f = faceFrame(pose.P), h = edgeHand(f, -1, plan.g);
     if (cardLike()) rel = cardHold(pose.P).rel.clone(); // the card where the pinch holds it
     else rel = new THREE.Matrix4().makeBasis(h.F.x, h.F.y, h.F.z).setPosition(h.W).invert().multiply(new THREE.Matrix4().makeBasis(f.Xp, f.Yp, f.n).setPosition(f.origin));
