@@ -2,15 +2,16 @@
 /* ---------- pose and ergonomic checks ---------- */
 /* the person stands (or sits) at rest until Play: then reaches, presses, types or pulls, and stays there */
 const effReach = () => (S.mode === 'use' && !carried() && !anim.played && anim.phase === 'idle' ? 0 : anim.reach);
-const anim = { played: false, reach: 1, pour: 0, fill: 0, lift: 0, open: 0, drink: 0, wave: 0, dry: 0, sweep: 0, sweepB: 0, phase: 'idle', t: 0 };
+const anim = { played: false, reach: 1, pour: 0, fill: 0, lift: 0, open: 0, drink: 0, wave: 0, dry: 0, sweep: 0, sweepB: 0, show: 0, osc: 0, phase: 'idle', t: 0 };
 
 function isFlat(P) { return S.shape === 'box' && S.source === 'box' && Math.min(P.W, P.D) / Math.max(P.W, P.D) < 0.35; }
-const roundGrip = () => S.source === 'box' && (['cyl', 'cup', 'sphere'].includes(S.shape) || S.look === 'lightstick' || S.look === 'dryer' || (['jar', 'pump', 'cream', 'lipstick'].includes(S.look) && dv('form') !== 'cube'));
+const roundGrip = () => S.source === 'box' && (['cyl', 'cup', 'sphere'].includes(S.shape) || S.look === 'lightstick' || S.look === 'dryer' || S.look === 'mic' || S.look === 'trophy' || S.look === 'spray' || (['jar', 'pump', 'cream', 'lipstick'].includes(S.look) && dv('form') !== 'cube'));
 /* the width the fingers close around */
 function gripSize(P) {
   if (S.shape === 'cup') return P.W * (S.style === 'latte' ? 0.72 : S.style === 'glass' ? 0.92 : 1);
   if (S.source === 'box' && S.look === 'lightstick') return P.W * 0.42; // the handle, not the globe
   if (S.source === 'box' && S.look === 'dryer') return dryerLay(P.W, P.D, P.H).hw;
+  if (S.source === 'box' && (S.look === 'mic' || S.look === 'trophy')) return heldStem(P).w;
   if (roundGrip()) return P.W;
   return isFlat(P) ? Math.max(P.W, P.D) : (P.W + P.D) / 2;
 }

@@ -65,11 +65,11 @@ function kind() {
   if (S.source !== 'box') return 'free';
   if (['headphone', 'earbud', 'glasses', 'sunglasses', 'helmet', 'cap'].includes(S.shape)) return 'worn';
   if (S.look === 'window') return 'window';
-  if (S.look === 'ledmask') return 'worn';
+  if (S.look === 'ledmask' || (S.look === 'medal' && S.source === 'box')) return 'worn';
   if (S.look === 'mouse') return 'mouse';
   if (S.look === 'monitor') return 'monitor';
   if (S.look === 'tv') return 'tv';
-  if (S.look === 'tote' || S.look === 'hobo') return 'bag';
+  if (S.look === 'tote' || S.look === 'hobo' || S.look === 'shopbag') return 'bag';
   if (S.screen || S.look === 'paper' || S.shape === 'ring') return 'flat';
   if (S.look === 'backpack') return 'pack';
   if (S.look === 'luggage' || S.look === 'trolley' || S.look === 'stroller') return 'luggage';
@@ -1178,7 +1178,7 @@ function roundRect(w, h, r) {
 /* your own image on an A4 sheet or a screen, filling the face edge to edge (cropped to fit); one material per face shape, kept until the image changes */
 const USER_IMG = { lightstick: null, plate: null, cosm: null, glass: null, photocard: null, paper: null, screen: null, book: null, frame: null, card: null, brochure: null, banner: null, aboard: null, sign: null, mug: null, cap: null, bag: null, pillow: null, tee: null }, IMG_MATS = new Map();
 const paperSlot = () => (S.pkey === 'photocard' ? 'photocard' : S.pkey === 'card' ? 'card' : S.pkey === 'brochure' ? 'brochure' : 'paper');
-const imgSlot = () => (S.source !== 'box' ? null : S.shape === 'cap' ? 'cap' : S.shape === 'cup' && S.style === 'mug' ? 'mug' : S.look === 'paper' ? paperSlot() : S.look === 'banner' || S.look === 'aboard' ? S.look : S.look === 'signstand' ? 'sign' : S.look === 'book' ? 'book' : S.look === 'frame' ? 'frame' : S.look === 'tote' ? 'bag' : S.look === 'pillow' ? 'pillow' : S.look === 'tshirt' ? 'tee' : S.look === 'lightstick' ? 'lightstick' : S.pkey === 'plate' || S.pkey === 'disc' || S.look === 'bowl' ? 'plate' : ['tube', 'pump', 'cream', 'cushion'].includes(S.look) ? 'cosm' : (S.shape === 'cup' && S.style === 'glass') || S.look === 'jar' ? 'glass' : S.screen || S.shape === 'laptop' || S.look === 'monitor' || S.look === 'tv' || S.look === 'kiosk' ? 'screen' : null);
+const imgSlot = () => (S.source !== 'box' ? null : S.shape === 'cap' ? 'cap' : S.shape === 'cup' && S.style === 'mug' ? 'mug' : S.look === 'paper' ? paperSlot() : S.look === 'banner' || S.look === 'aboard' ? S.look : S.look === 'signstand' ? 'sign' : S.look === 'book' ? 'book' : S.look === 'frame' ? 'frame' : S.look === 'tote' || S.look === 'shopbag' ? 'bag' : S.look === 'pillow' ? 'pillow' : S.look === 'tshirt' ? 'tee' : S.look === 'lightstick' ? 'lightstick' : S.pkey === 'plate' || S.pkey === 'disc' || S.look === 'bowl' ? 'plate' : ['tube', 'pump', 'cream', 'cushion', 'spray'].includes(S.look) ? 'cosm' : (S.shape === 'cup' && S.style === 'glass') || S.look === 'jar' ? 'glass' : S.screen || S.shape === 'laptop' || S.look === 'monitor' || S.look === 'tv' || S.look === 'kiosk' ? 'screen' : null);
 function userImgMat(slot, fw, fh) {
   const u = USER_IMG[slot]; if (!u) return null;
   const fa = fw / fh, fit = S.imgFit === 'fit', key = `${slot}|${fa.toFixed(3)}|${fit ? 'fit' : 'fill'}`;
@@ -1643,7 +1643,7 @@ function stadiumShape(w, d) { // drawn as points with no repeated corner: a repe
 const stadiumPlate = (w, d, t, bev = 0, seg = 3) => new THREE.ExtrudeGeometry(stadiumShape(Math.max(w - 2 * bev, 0.0004), Math.max(d - 2 * bev, 0.0004)), { depth: Math.max(t - 2 * bev, 0.0001), bevelEnabled: bev > 0, bevelThickness: bev, bevelSize: bev, bevelSegments: seg, curveSegments: 48 }).translate(0, bev, bev);
 const tubeAlong = (pts, r, seg = 40) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), seg, r, 10, false);
 const bagMat = () => (dv('mat') === 'leather' ? mats.leather : mats.foam);
-const BAG_DROP = { tote: 0.15, hobo: 0.22 }; // how far the handle rises over the bag (m, at 100%)
+const BAG_DROP = { tote: 0.15, hobo: 0.22, shopbag: 0.12 }; // how far the handle rises over the bag (m, at 100%)
 const bagDrop = () => (S.place === 'back' ? { tote: 0.27, hobo: 0.25 } : BAG_DROP)[S.look] || 0; // the strap rises higher to go over a shoulder
 const bagTop = () => (S.h / 1000 + bagDrop()) * S.scale; // from its bottom up to where the hand (or the shoulder) holds the handles
 /* a soft sewn body: a grid over its face, front and back pushed apart by half(u, v) (u -1..1 across, v 0..1 up), stitched round the rim */
@@ -2389,6 +2389,12 @@ function buildProduct() {
   else if (S.look === 'lightstick' && S.shape === 'box') lightstickGeo(holder, W, D, Hh);
   else if (S.look === 'dryer' && S.shape === 'box') dryerGeo(holder, W, D, Hh);
   else if (S.look === 'atm' && S.shape === 'box') atmGeo(holder, W, D, Hh);
+  else if (S.look === 'mic' && S.shape === 'box') micGeo(holder, W, D, Hh);
+  else if (S.look === 'spray' && S.shape === 'box') sprayGeo(holder, W, D, Hh);
+  else if (S.look === 'shopbag' && S.shape === 'box') shopbagGeo(holder, W, D, Hh);
+  else if (S.look === 'trophy' && S.shape === 'box') trophyGeo(holder, W, D, Hh);
+  else if (S.look === 'medal' && S.shape === 'box') medalGeo(holder, W, D, Hh);
+  else if (S.look === 'watch' && S.shape === 'box') watchGeo(holder, W, D, Hh);
   else if (S.look === 'vending' && S.shape === 'box') vendingGeo(holder, W, D, Hh);
   else if (S.look === 'elevcall' && S.shape === 'box') elevCallGeo(holder, W, D, Hh);
   else if (S.look === 'doorlock' && S.shape === 'box') doorlockGeo(holder, W, D, Hh);
@@ -2955,6 +2961,73 @@ function dryerGeo(group, W, D, H) {
   own(new RoundedBoxGeometry(hw * 0.5, 0.016, 0.004, 2, 0.0015).translate(0, top - 0.08, cz + hd / 2 - 0.0008), dark);
   own(new THREE.TorusGeometry(0.009, 0.0022, 8, 24).translate(0, 0.012, cz + hd / 2 + 0.006), dark); // the hanging loop
   cord(0, 0, cz);
+}
+/* a handheld mic: a tapering handle, a band, a ball grille (a mesh over a dark foam) */
+function micGeo(group, W, D, H) {
+  const own = meshIn(group), R = W / 2, cz = -D / 2, hh = H - W * 0.92, dark = new THREE.MeshStandardMaterial({ color: 0x1f2022, roughness: 0.6 });
+  own(new THREE.CylinderGeometry(W * 0.33, W * 0.24, hh, 40).translate(0, hh / 2, cz), mats.foam); // the handle
+  own(new THREE.CylinderGeometry(W * 0.36, W * 0.34, W * 0.2, 40).translate(0, hh + W * 0.06, cz), steel); // the band under the head
+  own(new THREE.SphereGeometry(R * 0.93, 32, 24).translate(0, H - R, cz), dark);
+  own(new THREE.SphereGeometry(R, 24, 16).translate(0, H - R, cz), new THREE.MeshStandardMaterial({ color: 0xc9ccd0, metalness: 0.8, roughness: 0.3, wireframe: true })); // the grille
+  own(new RoundedBoxGeometry(W * 0.16, W * 0.34, 0.004, 2, 0.0015).translate(0, hh * 0.62, cz + W * 0.3 - 0.0005), dark); // the switch
+  own(new THREE.CylinderGeometry(W * 0.2, W * 0.2, 0.004, 24).translate(0, 0.002, cz), steel); // the connector at the foot
+}
+/* a mist spray: a round bottle, a metal collar, a pump head with its nozzle toward the front; your image as the label round its front */
+function sprayGeo(group, W, D, H) {
+  const own = meshIn(group), R = W / 2, cz = -D / 2, hb = H * 0.66, y2 = hb + H * 0.07, y3 = y2 + H * 0.06;
+  const p = [[0, 0], [R - 0.003, 0], [R, 0.003], [R, hb], [R * 0.82, hb + H * 0.04], [R * 0.46, y2], [0, y2]].map(([x, y]) => new THREE.Vector2(x, y));
+  own(new THREE.LatheGeometry(p, 48).translate(0, 0, cz), mats.foam); // the bottle
+  const lab = userImgMat('cosm', Math.PI * R, hb * 0.72); if (lab) { const c = lab.clone(); c.side = THREE.DoubleSide; own(new THREE.CylinderGeometry(R + 0.0005, R + 0.0005, hb * 0.72, 48, 1, true, -Math.PI / 2, Math.PI).translate(0, hb * 0.48, cz), c); } // the label
+  own(new THREE.CylinderGeometry(R * 0.46, R * 0.48, y3 - y2, 32).translate(0, (y2 + y3) / 2, cz), steel); // the collar
+  own(new THREE.CylinderGeometry(R * 0.4, R * 0.42, H - y3, 32).translate(0, (y3 + H) / 2, cz), mats.trim); // the pump head
+  own(new THREE.CylinderGeometry(0.0018, 0.0018, 0.003, 12).rotateX(Math.PI / 2).translate(0, H - (H - y3) * 0.45, cz + R * 0.4 + 0.001), darkGloss); // its nozzle
+}
+/* a paper carrier bag: an open box with a folded top, rope handles front and back drawn together over it, your image on the front */
+function shopbagGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, drop = (BAG_DROP.shopbag || 0.12) * S.scale, inside = new THREE.MeshStandardMaterial({ color: 0x3b3328, roughness: 0.9 });
+  const m = mats.foam; own(new THREE.BoxGeometry(W, H, D).translate(0, H / 2, cz), [m, m, inside, m, m, m]); // the bag, its open top dark
+  own(new THREE.BoxGeometry(W + 0.002, H * 0.08, D + 0.002).translate(0, H - H * 0.04, cz), mats.trim); // the folded-in top
+  for (const sx of [-1, 1]) own(new THREE.BoxGeometry(0.0015, H * 0.9, 0.0015).translate(sx * W / 2, H * 0.47, cz), new THREE.MeshStandardMaterial({ color: 0x000000, transparent: true, opacity: 0.15 })); // the side folds
+  const im = userImgMat('bag', W * 0.86, H * 0.7); if (im) own(new THREE.PlaneGeometry(W * 0.86, H * 0.7).translate(0, H * 0.46, 0.0006), im); // the print
+  const rope = new THREE.MeshStandardMaterial({ color: 0xf3efe6, roughness: 0.85 });
+  for (const zf of [-0.003, -D + 0.003]) { const z1 = cz + (zf - cz) * 0.15, c = new THREE.CatmullRomCurve3([new V3(-W * 0.2, H - 0.02, zf), new V3(-W * 0.19, H + drop * 0.55, (zf + z1) / 2), new V3(0, H + drop, z1), new V3(W * 0.19, H + drop * 0.55, (zf + z1) / 2), new V3(W * 0.2, H - 0.02, zf)]); own(new THREE.TubeGeometry(c, 40, 0.0032, 8), rope); }
+}
+/* a trophy: a cup with two handles on a stem, on a stepped base */
+function trophyGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, gold = S.color ? mats.foam : new THREE.MeshStandardMaterial({ color: 0xe2b44a, metalness: 0.35, roughness: 0.3 }), base = new THREE.MeshStandardMaterial({ color: 0x232326, roughness: 0.35 });
+  const bh = H * 0.17, bw = Math.min(W * 0.62, D * 1.1), sh = H * 0.2, sr = 0.013 * Math.min(1.6, S.scale), R = Math.min(W * 0.3, D / 2), cy = bh + sh;
+  own(new RoundedBoxGeometry(bw, bh * 0.62, D * 0.95, 3, 0.004).translate(0, bh * 0.31, cz), base); own(new RoundedBoxGeometry(bw * 0.78, bh * 0.38, D * 0.75, 3, 0.004).translate(0, bh * 0.81, cz), base); // the base
+  own(new THREE.BoxGeometry(bw * 0.55, bh * 0.3, 0.002).translate(0, bh * 0.3, cz + D * 0.475 + 0.001), gold); // the plate on its front
+  own(new THREE.CylinderGeometry(sr * 2.2, sr * 3.2, sh * 0.12, 32).translate(0, bh + sh * 0.06, cz), gold);
+  own(new THREE.CylinderGeometry(sr, sr * 1.15, sh, 32).translate(0, bh + sh / 2, cz), gold); own(new THREE.SphereGeometry(sr * 1.9, 24, 16).translate(0, bh + sh * 0.62, cz), gold); // the stem and its knot
+  const p = [[0, 0], [sr * 1.6, 0], [R * 0.55, (H - cy) * 0.18], [R * 0.86, (H - cy) * 0.45], [R, H - cy], [R * 0.95, H - cy], [R * 0.82, (H - cy) * 0.47], [R * 0.5, (H - cy) * 0.22], [0, (H - cy) * 0.12]].map(([x, y]) => new THREE.Vector2(x, y));
+  const cup = own(new THREE.LatheGeometry(p, 56).translate(0, cy, cz), gold); cup.material = gold;
+  for (const sx of [-1, 1]) own(new THREE.TorusGeometry((H - cy) * 0.2, 0.005 * Math.min(1.6, S.scale), 10, 32, Math.PI).rotateZ(sx > 0 ? -Math.PI / 2 : Math.PI / 2).translate(sx * R * 0.9, cy + (H - cy) * 0.6, cz), gold); // the handles
+}
+/* a medal: a ribbon round the neck (made to this person's neck and chest), the disc hanging on the chest. Product frame: the body's, at the foot of the neck */
+function medalGeo(group, W, D, H) {
+  const own = meshIn(group), A = S.A || { neckR: 0.055, chestD: 0.2, H: 1.7 }, k = A.H / 1.7, r = W / 2, gold = new THREE.MeshStandardMaterial({ color: 0xe2b44a, metalness: 0.35, roughness: 0.3 });
+  const rx = A.neckR + 0.016, rz = A.neckR * 0.95 + 0.012, drop = 0.15 * k, zc = A.chestD * 0.62 + 0.012, M = new V3(0, -drop, zc);
+  const pts = [M, new V3(-rx * 0.55, -drop * 0.5, A.chestD * 0.5), new V3(-rx, -0.005, rz * 0.35), new V3(-rx * 0.75, 0.012, -rz * 0.7), new V3(0, 0.02, -rz), new V3(rx * 0.75, 0.012, -rz * 0.7), new V3(rx, -0.005, rz * 0.35), new V3(rx * 0.55, -drop * 0.5, A.chestD * 0.5), M.clone()];
+  const c = new THREE.CatmullRomCurve3(pts, false), n = 80, pos = [], idx = [], wd = 0.011;
+  for (let i = 0; i <= n; i++) { const p = c.getPoint(i / n), t = c.getTangent(i / n), out = new V3(p.x, 0, p.z - A.chestD * 0.1).normalize(), w = new V3().crossVectors(t, out).normalize().multiplyScalar(wd); pos.push(p.x + w.x, p.y + w.y, p.z + w.z, p.x - w.x, p.y - w.y, p.z - w.z); if (i < n) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const rib = mats.foam.clone(); rib.side = THREE.DoubleSide; own(g, rib); // the ribbon
+  own(new THREE.TorusGeometry(0.006, 0.0015, 8, 20).translate(0, -drop - 0.004, zc), gold); // the ring the ribbon goes through
+  own(new THREE.CylinderGeometry(r, r, D, 56).rotateX(Math.PI / 2).translate(0, -drop - 0.01 - r, zc + D / 2), gold); // the disc
+  own(new THREE.TorusGeometry(r * 0.86, 0.0012, 8, 56).translate(0, -drop - 0.01 - r, zc + D + 0.0002), gold); // its rim line
+}
+/* a watch on the wrist (product frame: y along the forearm, z out of the back of the wrist): the band round the wrist, made to this person's, the case on top */
+function watchGeo(group, W, D, H) {
+  const own = meshIn(group), hd = S.A ? S.A.hd : { palmW: 0.08, palmT: 0.028 }, a = hd.palmW * 0.36, b = hd.palmT * 0.78, t = 0.0032, bw = Math.min(W, H) * 0.55, round = S.style === 'round';
+  const sh = new THREE.Shape(); sh.absellipse(0, 0, a + t, b + t, 0, Math.PI * 2, false); const hole = new THREE.Path(); hole.absellipse(0, 0, a, b, 0, Math.PI * 2, true); sh.holes.push(hole);
+  const band = new THREE.ExtrudeGeometry(sh, { depth: bw, bevelEnabled: false, curveSegments: 48 }).translate(0, 0, -bw / 2).rotateX(-Math.PI / 2);
+  own(band, new THREE.MeshStandardMaterial({ color: S.color ? mats.foam.color : 0x2b2c2e, roughness: 0.7 })); // the band
+  const z0 = b + t + D / 2, body = mats.trim;
+  if (round) own(new THREE.CylinderGeometry(W / 2, W / 2, D, 64).rotateX(Math.PI / 2).translate(0, 0, z0), body); else own(new RoundedBoxGeometry(W, H, D, 4, Math.min(W, H) * 0.2).translate(0, 0, z0), body); // the case
+  const im = userImgMat('screen', W * 0.84, H * 0.84) || darkGloss, ft = z0 + D / 2 + 0.0004;
+  if (round) own(new THREE.CircleGeometry(W * 0.43, 64).translate(0, 0, ft), im); else own(new THREE.PlaneGeometry(W * 0.84, H * 0.84).translate(0, 0, ft), im); // the face
+  own(new THREE.CylinderGeometry(0.0028, 0.0028, 0.004, 16).rotateZ(Math.PI / 2).translate((round ? W / 2 : W / 2) + 0.0015, H * 0.12, z0), steel); // the crown
 }
 /* public things with buttons at a set height (product frame: the front at z 0, the floor or wall mount at y 0) */
 const pubMats = () => ({ steel: new THREE.MeshStandardMaterial({ color: 0xb9bcc0, roughness: 0.35, metalness: 0.75 }), black: new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.45 }), key: new THREE.MeshStandardMaterial({ color: 0xe9eaec, roughness: 0.4, metalness: 0.3 }), lit: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffe7c2, emissiveIntensity: 0.6, roughness: 0.4 }) });
@@ -4161,7 +4234,8 @@ function handKind() {
   if (box && S.look === 'parcel') return 'box';
   if (box && S.look === 'dryer') return 'grip'; // a hair dryer: by its handle
   if (box && S.look === 'pillow') return 'hug'; // a cushion: hugged to the chest // a parcel box: carried in both hands from underneath
-  if (box && (S.look === 'tote' || S.look === 'hobo')) return 'hang'; // a bag hanging from the hand by its handles
+  if (box && (S.look === 'tote' || S.look === 'hobo' || S.look === 'shopbag')) return 'hang';
+  if (box && S.look === 'watch') return 'watch'; // on the wrist // a bag hanging from the hand by its handles
   if (box && S.look === 'pouch') return 'clutch'; // a pouch carried at the side, the hand over it, its back against the hip
   if (box && S.look === 'paper') return Math.max(P.W, P.H) > 0.32 ? 'sheet' : 'face';
   if (plateHeld()) return Math.max(P.W, P.H) > 0.24 ? 'sheet' : 'face'; // a plate or disc: one hand, both past 24 cm // an A4 sheet in one hand, a poster in two
@@ -4530,6 +4604,8 @@ function planHands() {
     else if (kind === 'box') S.plan = { kind: 'box', hp: flatPose() };
     else if (kind === 'hug') S.plan = { kind: 'hug', hp: flatPose() };
     else if (S.look === 'lightstick' && S.source === 'box') { const hh = P.H - P.W - 0.025 * S.scale; S.plan = objectGrip(HD, { W: P.W * 0.42, D: P.D * 0.42, H: P.H }, true, 0.5 - (hh * 0.45) / P.H); S.plan.lsW = P.W; } // the fist closed round the handle, under the globe
+    else if (kind === 'watch') S.plan = { kind: 'watch', hp: restPose() };
+    else if ((S.look === 'mic' || S.look === 'trophy') && S.source === 'box') { const g = heldStem(P); S.plan = objectGrip(HD, { W: g.w, D: g.w, H: P.H }, true, 0.5 - g.hc / P.H); S.plan.swap = false; } // the fist round the handle or the stem
     else if (S.look === 'dryer' && S.source === 'box') { const g = dryerLay(P.W, P.D, P.H); S.plan = objectGrip(HD, { W: g.hw, D: g.hd, H: P.H }, true, 0.5 - g.hc / P.H); S.plan.swap = false; } // the fist round the handle, under the barrel
     else if (S.look === 'teddy' && S.source === 'box') { S.plan = objectGrip(HD, { W: P.W * 1.05, D: P.D * 1.05, H: P.H }, false, 0.22); S.plan.dims = { W: P.W / S.scale, D: P.D / S.scale, H: P.H / S.scale }; } // the fist round its body (arms and legs in it), the head above the hand
     else S.plan = objectGrip(HD, P, roundGrip(), S.look === 'book' && S.source === 'box' ? 0.42 : 0.1);
@@ -4857,6 +4933,7 @@ function handGoal(plan, s, P, sh) {
       const at = S.pressLocal.clone().addScaledVector(to, -0.06 * (1 - k)).add(new V3(0, 0.07 * (1 - k), 0));
       return { F, W: at.sub(inHand(F, plan.tip)), pole: new V3(-0.55, -1, -0.35), hp: plan.hp };
     }
+    case 'watch': return right ? { F: handFrame(new V3(0.15, -1, 0.1), new V3(1, 0.05, 0.45)), W: new V3(P.shR.x + 0.06, P.shR.y - 0.2, P.shR.z + 0.3), pole: new V3(-0.6, -1, 0.1), hp: plan.hp } : null; // the forearm across the front, the back of the wrist up to the eyes
     case 'ring': return right ? { F: handFrame(new V3(0.1, 0, -1), new V3(0.3, 1, 0.12)), W: new V3(P.shR.x + 0.05, P.shR.y - 0.12, P.shR.z + 0.3), pole: new V3(-0.6, -1, 0.1), hp: plan.hp } : null;
     case 'grab': if (right && sh.distanceTo(plan.grab.W) > A.reach * 0.97) return null; // out of reach (on the floor): the hand hangs open like the other, not a fist in the air
       return right ? { F: { q: plan.grab.q }, W: plan.grab.W, pole: new V3(-0.3, -1, -0.6), hp: plan.hp } : null; // the elbow back and down by the side
@@ -4909,7 +4986,7 @@ function handGoal(plan, s, P, sh) {
       const { W, pole, rc } = shoulderBagArm(A, P);
       return { F: handFrame(new V3(-s, 0, 0), new V3().subVectors(rc.wr, rc.el)), W, pole, hp: plan.hp };
     }
-    case 'hang': { if (!right) return null; const W = restWrist(A, P, s), rc = armIK(sh, W, A, new V3(s * 0.25, -0.3, -1)); return { F: handFrame(new V3(-s, 0, 0), new V3().subVectors(rc.wr, rc.el)), W, pole: new V3(s * 0.25, -0.3, -1), hp: plan.hp }; } // the right arm hangs, the bag in its hand
+    case 'hang': { if (!right) return null; const W = restWrist(A, P, s).add(new V3(s * Math.max(0, dims().D - 0.05) * 0.7, 0, 0)), rc = armIK(sh, W, A, new V3(s * 0.25, -0.3, -1)); return { F: handFrame(new V3(-s, 0, 0), new V3().subVectors(rc.wr, rc.el)), W, pole: new V3(s * 0.25, -0.3, -1), hp: plan.hp }; } // the right arm hangs, the bag in its hand
     case 'clutch': { if (right) return null; /* the left hand, the pouch between it and the hip */ const W = restWrist(A, P, s).add(new V3(s * (dims().D + 0.004), 0, 0)), rc = armIK(sh, W, A, new V3(s * 0.25, -0.3, -1)); return { F: handFrame(new V3(-s, 0, 0), new V3().subVectors(rc.wr, rc.el)), W, pole: new V3(s * 0.25, -0.3, -1), hp: plan.hp }; }
     case 'palm': if (S.source === 'box' && S.look === 'cushion') { // a cushion compact: held up open on one palm at chin height, the mirror toward the face; the other hand dabs the puff on the cheek
         if (right) { // held up open on the palm just below the eyes and turned square to the face: its base tipped toward the face, its mirror side facing it
@@ -4935,7 +5012,7 @@ function handGoal(plan, s, P, sh) {
       }
       let F = handFrame(new V3(1, 0, 0), new V3(0.25, 0, 1)), W = S.place === 'hand' ? holdWrist(A, P) : null;
       if (W && waving() && anim.wave) { const a = deg(24) * anim.wave, c = Math.cos(a), sn = Math.sin(a), y = F.y.clone().multiplyScalar(c).addScaledVector(F.z, sn), z = F.z.clone().multiplyScalar(c).addScaledVector(F.y, -sn); F = { x: F.x, y, z, q: new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(F.x, y, z)) }; W = W.clone().add(new V3(0, 0.012 * Math.abs(anim.wave), 0.035 * anim.wave)); } // swung forward and back: the wrist flicks, the forearm goes with it a little
-      return S.place === 'hand' ? dryHold(plan, sip(plan, { F, W, pole: new V3(-0.35, -1, -0.6), hp: plan.hp }, P), P) : { F, W: S.cupLocal.clone().sub(inHand(F, plan.off)), pole: new V3(-0.55, -1, -0.35), hp: plan.hp };
+      return S.place === 'hand' ? showHold(plan, dryHold(plan, sip(plan, { F, W, pole: new V3(-0.35, -1, -0.6), hp: plan.hp }, P), P), P) : { F, W: S.cupLocal.clone().sub(inHand(F, plan.off)), pole: new V3(-0.55, -1, -0.35), hp: plan.hp };
     }
   }
   return null;
@@ -4959,6 +5036,31 @@ function dryHold(plan, g, P) {
   if (!(d > 0) || !drying()) return g;
   const t = dryGoal(plan, P), s = Math.sign(P.shR.x) || -1;
   return { F: { q: g.F.q.clone().slerp(t.q, d) }, W: g.W.clone().lerp(t.W, d), pole: g.pole.clone().lerp(new V3(s * 0.9, -0.55, -0.25), d), hp: g.hp };
+}
+/* a mic up to the lips, a trophy raised over the head: Play */
+const heldStem = (P) => (S.look === 'mic' ? { w: P.W * 0.6, hc: (P.H - P.W) * 0.42 } : { w: 0.03 * Math.min(1.6, S.scale), hc: P.H * 0.27 });
+const showing = () => S.source === 'box' && (S.look === 'mic' || S.look === 'trophy') && S.place === 'hand' && !!S.plan && S.plan.kind === 'grip';
+function holdAt(plan, Xp, Yp, Zp, pp, at) { // the hand that puts product point pp (product frame) at 'at' (body frame), the product turned to Xp Yp Zp
+  const O = at.clone().addScaledVector(Xp, -pp.x).addScaledVector(Yp, -pp.y).addScaledVector(Zp, -pp.z);
+  const Mh = new THREE.Matrix4().makeBasis(Xp, Yp, Zp).setPosition(O).multiply(handToProduct(plan).invert()), W = new V3(), q = new THREE.Quaternion();
+  Mh.decompose(W, q, new V3()); return { q, W };
+}
+function showGoal(plan, P) {
+  const D3 = dims(), up = P.neckDir.clone().normalize(), fwd = P.headFwd.clone().setY(0).normalize(), side = new V3(Math.sign(P.shR.x) || -1, 0, 0), o = anim.osc || 0;
+  if (S.look === 'mic') { // the grille just off the lips, the mic tipped up toward them, nodding a little as one sings
+    const Yp = UP.clone().multiplyScalar(0.62).addScaledVector(fwd, -0.78).addScaledVector(side, -0.1).normalize(), Xp = new V3().crossVectors(Yp, fwd).normalize(), Zp = new V3().crossVectors(Xp, Yp);
+    const at = mouthPoint(P).addScaledVector(fwd, 0.035 + D3.W / 2).addScaledVector(up, -0.012 + 0.006 * o);
+    return holdAt(plan, Xp, Yp, Zp, new V3(0, D3.H - D3.W / 2, -D3.D / 2), at);
+  }
+  const Yp = UP.clone().addScaledVector(side, 0.12 * o).normalize(), Zp = fwd.clone().addScaledVector(Yp, -fwd.dot(Yp)).normalize(), Xp = new V3().crossVectors(Yp, Zp); // a trophy held high over the head, swayed
+  const at = P.headCenter.clone().addScaledVector(up, S.A.headH * 0.55 + 0.32).addScaledVector(fwd, 0.1).addScaledVector(side, 0.08);
+  return holdAt(plan, Xp, Yp, Zp, new V3(0, D3.H * 0.27, -D3.D / 2), at);
+}
+function showHold(plan, g, P) {
+  const d = anim.show;
+  if (!(d > 0) || !showing()) return g;
+  const t = showGoal(plan, P), s = Math.sign(P.shR.x) || -1;
+  return { F: { q: g.F.q.clone().slerp(t.q, d) }, W: g.W.clone().lerp(t.W, d), pole: g.pole.clone().lerp(S.look === 'mic' ? new V3(s * 0.3, -1, 0.2) : new V3(s * 0.8, -0.3, 0.1), d), hp: g.hp };
 }
 const drinkware = () => S.source === 'box' && (S.look === 'tumbler' || S.shape === 'cup');
 const drinking = () => S.place === 'hand' && drinkware() && !!S.plan && (S.plan.kind === 'grip' || S.plan.kind === 'handle');
@@ -5074,6 +5176,16 @@ function placeExtras(pose) {
     const hh = plan.kind === 'clutch' ? hands[1].g : hr; hh.updateMatrixWorld(true);
     const M = hh.matrixWorld.clone().multiply(rel), sc = new V3();
     M.decompose(product.position, product.quaternion, sc);
+  }
+  if (S.place === 'head' && pose && S.source === 'box' && S.look === 'medal') { // round the neck, on the body's axes (the ribbon is made to this person)
+    product.position.copy(human.localToWorld(pose.P.neckBase.clone()));
+    product.quaternion.copy(human.quaternion);
+  }
+  if (S.place === 'hand' && plan && plan.kind === 'watch') { // on the wrist, a little up the forearm, the case on its back
+    const e = hr.matrixWorld.elements, axis = new V3(e[4], e[5], e[6]).normalize(), zp = new V3(-e[0], -e[1], -e[2]);
+    zp.addScaledVector(axis, -zp.dot(axis)).normalize();
+    product.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new V3().crossVectors(axis, zp), axis, zp));
+    product.position.copy(hr.localToWorld(new V3(0, -0.032, 0)));
   }
   if (S.place === 'hand' && plan && plan.kind === 'ring') { // on the ring finger, 40% up from the knuckle, stone on the back of the hand
     const f = fingerPts(S.A.hd, (arms && arms[0].hp) || plan.hp)[2];

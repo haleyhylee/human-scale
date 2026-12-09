@@ -27,7 +27,7 @@ function refresh(o = {}) {
   buildBody(S.A, p);
   if (o.rebuild) { anim.fill = 0; anim.open = 0; }
   { const rk = rowProp() && rowUnits() ? JSON.stringify(S.row) : ''; if (rk !== builtRow) { builtRow = rk; o = { ...o, rebuild: true }; } } // mockups beside the main one come and go with the place (none in the hands or at the desk)
-  if (o.rebuild || S.place === 'head' || S.place === 'back' || S.look === 'backpack') buildProduct(); // worn things are fitted to this person
+  if (o.rebuild || S.place === 'head' || S.place === 'back' || S.look === 'backpack' || (S.source === 'box' && S.look === 'watch')) buildProduct(); // worn things are fitted to this person
   buildSurface();
   buildChair(S.A);
   S.torsoBack = 0;
@@ -1037,7 +1037,7 @@ function play() {
     Object.assign(anim, { phase: 'wait', t: 0, reach: 0, pour: 0 });
     return;
   }
-  Object.assign(anim, { played: true, phase: 'reach', t: 0, reach: 0, pour: 0, fill: 0, open: 0, drink: 0, wave: 0, dry: 0, sweep: 0, sweepB: 0 });
+  Object.assign(anim, { played: true, phase: 'reach', t: 0, reach: 0, pour: 0, fill: 0, open: 0, drink: 0, wave: 0, dry: 0, sweep: 0, sweepB: 0, show: 0, osc: 0 });
 }
 function liftMoved() { if (!reduceMotion) Object.assign(anim, { phase: 'wait', t: 0, reach: 0 }); } // the hand waits for the top to move
 function stepAnim(dt) {
@@ -1052,7 +1052,7 @@ function stepAnim(dt) {
   if (anim.phase === 'reach') {
     const k = clamp(anim.t / 0.9, 0, 1);
     anim.reach = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
-    if (k >= 1) { queueGhostCheck(2); anim.phase = bookInHand() && S.mode === 'use' ? 'unfold' : flows() ? 'pour' : S.plan && S.plan.kind === 'type' ? 'type' : (S.plan && (S.plan.kind === 'pull' || S.plan.kind === 'bookTurn' || (S.plan.kind === 'bar' && holder.userData.door))) || (holder.userData.door && holder.userData.door.auto) ? 'pull' : drinking() ? 'drink' : drying() ? 'dry' : waving() ? 'wave' : 'idle'; anim.t = 0; } // after reaching: water runs, the fingers type, the drawer comes out, the cup goes to the lips, or the light stick is waved
+    if (k >= 1) { queueGhostCheck(2); anim.phase = bookInHand() && S.mode === 'use' ? 'unfold' : flows() ? 'pour' : S.plan && S.plan.kind === 'type' ? 'type' : (S.plan && (S.plan.kind === 'pull' || S.plan.kind === 'bookTurn' || (S.plan.kind === 'bar' && holder.userData.door))) || (holder.userData.door && holder.userData.door.auto) ? 'pull' : drinking() ? 'drink' : drying() ? 'dry' : showing() ? 'show' : waving() ? 'wave' : 'idle'; anim.t = 0; } // after reaching: water runs, the fingers type, the drawer comes out, the cup goes to the lips, or the light stick is waved
   } else if (anim.phase === 'pour') {
     anim.pour = clamp(anim.t / 0.25, 0, 1);
     if (isDispense()) anim.fill = clamp(anim.t / 1.9, 0, 1) * 0.85;
@@ -1065,6 +1065,10 @@ function stepAnim(dt) {
     const t = anim.t, e = (x) => { const k = clamp(x, 0, 1); return k * k * (3 - 2 * k); };
     anim.drink = t < 1.1 ? e(t / 1.1) : t < 2.1 ? 1 : 1 - e((t - 2.1) / 0.9);
     if (t >= 3) { anim.phase = 'idle'; anim.drink = 0; }
+  } else if (anim.phase === 'show') { // a mic to the lips, a trophy up over the head, held a few seconds, then down
+    const t = anim.t, T = 4.5, e = (x) => { const k = clamp(x, 0, 1); return k * k * (3 - 2 * k); };
+    anim.show = t < 1 ? e(t) : t < T - 0.9 ? 1 : 1 - e((t - (T - 0.9)) / 0.9); anim.osc = Math.sin(t * 2 * Math.PI * 0.9) * Math.min(1, Math.max(0, t - 0.8)) * Math.min(1, Math.max(0, T - 0.9 - t));
+    if (t >= T) { anim.phase = 'idle'; anim.show = 0; anim.osc = 0; }
   } else if (anim.phase === 'dry') { // up beside the head, swept over the hair for a few seconds, and back down
     const t = anim.t, T = 6, e = (x) => { const k = clamp(x, 0, 1); return k * k * (3 - 2 * k); }, on = Math.min(1, Math.max(0, (t - 0.8) / 0.5)) * Math.min(1, Math.max(0, (T - 1 - t) / 0.5));
     anim.dry = t < 1.1 ? e(t / 1.1) : t < T - 1 ? 1 : 1 - e((t - (T - 1)) / 1);
