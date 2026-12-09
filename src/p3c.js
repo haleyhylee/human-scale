@@ -3332,9 +3332,10 @@ const steelBlack = () => new THREE.MeshStandardMaterial({ color: 0x1a1a1c, metal
 function pianoGeo(group, W, D, H) {
   const own = meshIn(group), body = S.color ? mats.foam : new THREE.MeshStandardMaterial({ color: 0x1d1d1f, roughness: 0.35 }), white = new THREE.MeshStandardMaterial({ color: 0xf6f5f1, roughness: 0.35 }), black = new THREE.MeshStandardMaterial({ color: 0x111112, roughness: 0.3 });
   // a slim 88-key stage piano lying on a double-braced X stand, a music rest clipped on behind the keys, a sustain pedal on its cord
-  const kd = 0.15, kz0 = -0.025, bh = 0.11, by = H - bh + 0.01, cz = -D / 2; // the keys' depth, their front, the case's height and its bottom
+  const kd = 0.15, kz0 = -0.025, bh = 0.09, by = H - 0.02 - bh, cz = -D / 2; // the keys' depth, their front, the case's height (its top just under the keys) and its bottom
   own(new RoundedBoxGeometry(W, bh, D, 3, 0.012).translate(0, by + bh / 2, cz), body); // the case
-  own(new RoundedBoxGeometry(W - 0.08, 0.04, kd + 0.03, 2, 0.004).translate(0, H - 0.03, kz0 - kd / 2 - 0.005), black); // the well the keys sit in
+  { const zb = kz0 - kd - 0.008; own(new RoundedBoxGeometry(W, 0.045, -D - zb, 3, 0.01).translate(0, H - 0.0175, (zb - D) / 2), body); // the panel behind the keys, a little above them
+    for (const sx of [-1, 1]) own(new RoundedBoxGeometry(0.045, 0.04, kd + 0.02, 2, 0.008).translate(sx * (W / 2 - 0.0225), H - 0.02, kz0 - kd / 2), body); } // the cheeks at each end
   const n = 52, kw = (W - 0.1) / n;
   for (let i = 0; i < n; i++) own(new THREE.BoxGeometry(kw - 0.0012, 0.02, kd).translate(-W / 2 + 0.05 + kw * (i + 0.5), H - 0.01, kz0 - kd / 2), white);
   for (let i = 0; i < n - 1; i++) { const m = (i + 5) % 7; if (m === 2 || m === 6) continue; own(new THREE.BoxGeometry(kw * 0.58, 0.012, kd * 0.62).translate(-W / 2 + 0.05 + kw * (i + 1), H + 0.006, kz0 - kd * 0.31 - 0.04), black); } // the black keys in twos and threes (starting from A)
@@ -4866,7 +4867,7 @@ function handKind() {
   if (box && S.shape === 'ring') return 'ring';
   if (box && S.shape === 'cup' && S.style !== 'glass') return 'handle';
   if (box && S.look === 'parcel') return 'box';
-  if (box && S.look === 'console') return 'sheet'; // a handheld console: in both hands, a thumb on each side's controls
+  if (box && S.look === 'console') return P.W > 0.13 ? 'sheet' : 'face'; // a handheld console: a narrow one in one hand like a phone; past 13 cm wide, in both hands, a thumb on each side's controls
   if (box && S.look === 'dryer') return 'grip'; // a hair dryer: by its handle
   if (box && S.look === 'pillow') return 'hug'; // a cushion: hugged to the chest // a parcel box: carried in both hands from underneath
   if (box && (S.look === 'tote' || S.look === 'hobo' || S.look === 'shopbag')) return 'hang';
