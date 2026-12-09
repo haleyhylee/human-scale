@@ -390,7 +390,7 @@ function ik2(S0, T, a, b, pole) {
 /* skeleton in the body's own frame: feet on y = 0, facing +Z, right side = -X */
 function basePose(A, p, flex, nodK = 0) { // nodK: how far into the action (the head bows only then)
   const H = A.H;
-  const stp = A.seated ? S.stoop || 0 : p.stoop || 0; // seated: only a bend that is set (an older person sits up)
+  const stp = typeof HUG !== 'undefined' && HUG ? HUG.th : A.seated ? S.stoop || 0 : p.stoop || 0; // seated: only a bend that is set (an older person sits up); hugging the desk mirror: the lean that puts the chin on it
   const th = deg(flex + stp);
   const P = { legs: [] };
   if (!A.seated) {
@@ -416,7 +416,7 @@ function basePose(A, p, flex, nodK = 0) { // nodK: how far into the action (the 
   }
   P.spine = new V3(0, Math.cos(th), Math.sin(th));
   P.neckBase = P.pelvis.clone().addScaledVector(P.spine, A.torso);
-  const nth = A.headRecline != null && th < 0 ? th + A.headRecline : (th < 0 ? th * 0.3 : th * 0.55) + (stp ? deg(8) * Math.min(1, stp / 10) : 0) + (S.nod || 0) * nodK + deg(S.bow || 0); // S.bow: the head bowed as set // leaning back, the head stays more upright; S.nod: bowed to look down at something, while acting
+  const nth = A.headRecline != null && th < 0 ? th + A.headRecline : (th < 0 ? th * 0.3 : th * 0.55) + (stp ? deg(8) * Math.min(1, stp / 10) : 0) + (S.nod || 0) * nodK + deg(typeof HUG !== 'undefined' && HUG ? HUG.bow : S.bow || 0); // S.bow: the head bowed as set // leaning back, the head stays more upright; S.nod: bowed to look down at something, while acting
   P.neckDir = new V3(0, Math.cos(nth), Math.sin(nth));
   P.headFwd = new V3(0, -Math.sin(nth), Math.cos(nth));
   P.neckTop = P.neckBase.clone().addScaledVector(P.neckDir, A.neckLen);

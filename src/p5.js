@@ -33,6 +33,7 @@ function refresh(o = {}) {
   S.torsoBack = 0;
   layoutHuman();
   layoutProduct();
+  hugLayout(); // hugging the desk mirror: leant in and sat so the chin rests on it
   { const on = S.guides && S.view !== 'first' && S.mode === 'use' && !isFurniture() && (S.place === 'wall' || viewDistOn()); distLine.visible = on; // the viewing distance, drawn on the floor beside the person
     if (on) { const z0 = S.place === 'wall' ? wallFace() : 0, d = S.place === 'wall' ? wallDist() : viewDist(), hw = (() => { const b = new THREE.Box3().setFromObject(human); if (chair.visible) b.union(new THREE.Box3().setFromObject(chair)); return b.isEmpty() ? 0.26 : b.max.x - human.position.x; })(), x = human.position.x + Math.max(0.32, hw + 0.08), y = 0.002, t = 0.06; // beside the person, clear of a wheelchair's wheels
       distLine.geometry.setFromPoints([new V3(x, y, z0), new V3(x, y, z0 + d), new V3(x - t, y, z0), new V3(x + t, y, z0), new V3(x - t, y, z0 + d), new V3(x + t, y, z0 + d)]); } }
@@ -43,7 +44,7 @@ function refresh(o = {}) {
   if (S.E && !isFurniture()) { const E = S.E; seatFeet(S.A, (k, v, level) => E.checks.push({ k, v, level: level === 'warn' ? 'info' : level })); } // seated on a chair at a table, desk or counter: do the feet reach the floor (said, but it is the chair's doing, not the product's)
   ceilChecks(S.E);
   planHands();
-  for (let i = 0; i < 4; i++) { const need = torsoNeed(); if (need < 0.003) break; S.torsoBack += need + 0.01; layoutHuman(); layoutProduct(); human.updateMatrixWorld(true); product.updateMatrixWorld(true); S.E = evaluate(); planHands(); } // a big belly: stood back till the hands are clear of it
+  for (let i = 0; i < 4; i++) { const need = torsoNeed(); if (need < 0.003) break; S.torsoBack += need + 0.01; layoutHuman(); layoutProduct(); hugLayout(); human.updateMatrixWorld(true); product.updateMatrixWorld(true); S.E = evaluate(); planHands(); } // a big belly: stood back till the hands are clear of it
   bellyReach(S.E);
   if (S.plan && (S.plan.kind === 'pot2' || (S.plan.kind === 'bar' && S.source === 'box' && S.look === 'kettle')) && S.E && S.mode === 'use' && !carried()) S.E.flex = potFlex(S.E.flex || 0); // the hands out at the handles: lean till the wrists get there
   const pose = poseNow(); S.pose = pose;

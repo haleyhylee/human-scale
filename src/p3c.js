@@ -391,7 +391,7 @@ const cardLike = () => S.source === 'box' && (S.pkey === 'card' || S.pkey === 'p
 DETAIL.photocard = [{ k: 'orient', ko: '방향', en: 'Orientation', opts: [['v', '세로', 'Portrait'], ['h', '가로', 'Landscape']], def: 'v', apply: true }, DR('corner', '귀도리 (모서리 R)', 'Corner radius', 0, 10, 3, 0.5),
   { k: 'coat', ko: '코팅', en: 'Coating', opts: [['matte', '무광', 'Matte'], ['gloss', '유광', 'Gloss'], ['holo', '홀로그램', 'Holographic']], def: 'matte' }];
 DETAIL.dmirror = [{ k: 'form', ko: '거울 모양', en: 'Mirror shape', opts: [['round', '원형', 'Round'], ['oval', '타원', 'Oval'], ['rect', '사각', 'Rectangle']], def: 'round' },
-  DR('tilt', '거울 각도 (0° = 수직, +는 위가 뒤로)', 'Mirror angle (0° upright, + leans back)', -80, 80, 10, 1, '°'), DR('mdepth', '프레임 두께 (거울 앞으로)', 'Frame depth (out in front of the glass)', 12, 200, 12, 1), { k: 'stand', ko: '받침', en: 'Stand', opts: [['fork', 'U자 받침', 'Fork'], ['post', '기둥', 'Post']], def: 'fork' }, MAT_ROW, ANOD_ROW];
+  DR('tilt', '거울 각도 (0° = 수직, +는 위가 뒤로)', 'Mirror angle (0° upright, + leans back)', -80, 80, 10, 1, '°'), DR('mdepth', '프레임 두께 (거울 앞으로)', 'Frame depth (out in front of the glass)', 12, 200, 12, 1), { k: 'hug', ko: '사람 자세', en: 'Pose', opts: [['off', '보기', 'Looking'], ['on', '안고 기대기', 'Hug and lean']], def: 'off' }, { k: 'stand', ko: '받침', en: 'Stand', opts: [['fork', 'U자 받침', 'Fork'], ['post', '기둥', 'Post']], def: 'fork' }, MAT_ROW, ANOD_ROW];
 DETAIL.tshirt = [{ k: 'tsize', ko: '사이즈', en: 'Size', opts: [['auto', '사람에 맞게', 'Fit person'], ['110', '키즈 110', 'Kids 110'], ['130', '키즈 130', 'Kids 130'], ['150', '키즈 150', 'Kids 150'], ...['XS', 'S', 'M', 'L', 'XL', 'XXL'].map((k) => [k, k, k])], def: 'auto', apply: true },
   { k: 'fit', ko: '핏', en: 'Fit', opts: [['reg', '레귤러', 'Regular'], ['boxy', '박스핏', 'Boxy'], ['over', '오버핏', 'Oversized']], def: 'reg', apply: true },
   { ...DR('prW', '프린트 크기 (폭)', 'Print size (width)', 40, 500, 260), show: () => !!USER_IMG.tee }, { ...DR('prY', '프린트 위치 (목에서 아래로)', 'Print position (down from the neck)', 0, 500, 70), show: () => !!USER_IMG.tee }];
@@ -2650,6 +2650,7 @@ function deskMirrorGeo(group, W, D, H) {
   const glass = planarMirror(new THREE.ShapeGeometry(inner, 64).translate(0, -(mh - 2 * fr) / 2, ft / 2 + 0.0026)); glass.userData.own = true; g.add(glass); // your face in it, as in a real mirror
   if (!fork) G(new THREE.CylinderGeometry(0.008, 0.008, 0.02, 16).rotateX(Math.PI / 2).translate(0, 0, -ft / 2 - 0.01), m); // the pivot behind
   else for (const sx of [-1, 1]) G(new THREE.CylinderGeometry(0.005, 0.005, 0.012, 16).rotateZ(Math.PI / 2).translate(sx * (mwF / 2 + 0.004), 0, 0), steel);
+  { const zb = -ft / 2 - 0.002, zf = ft / 2 + 0.0015 + Math.max(0, rimD); group.userData.hug = { g, top: new V3(0, mh / 2 + 0.004, zf - Math.min(0.03, (zf - zb) / 2)), w: mwF + 0.004, h: mh, zb, zf }; } // for a hug: where the chin rests on top, how wide and deep the frame is
   group.userData.focus = new V3(0, py, cz);
   group.userData.handle = fork ? new V3(mwF / 2 + 0.008, bh + (py - bh) * 0.5, cz + 0.007) : new V3(0, bh + (py - bh) * 0.5, cz - 0.003); // set by its stand, not by the glass
   group.userData.stand = fork ? { x: mwF / 2 + 0.008, y: bh, z: cz, w: 0.0105, d: 0.0145, h: Math.max(0.03, py - mh / 2 - bh - (form === "rect" ? 0.012 : 0)), round: false } : { x: 0, y: bh, z: cz - 0.01, w: 0.0155, d: 0.0155, h: Math.max(0.03, py - mh / 2 - bh - 0.006), round: true }; // the part the hand takes hold of
@@ -3775,6 +3776,41 @@ function layoutHuman() {
   }
 }
 const LIE_M = new THREE.Matrix4().makeBasis(new V3(1, 0, 0), new V3(0, 0, -1), new V3(0, 1, 0)); // the body's up along −z (head to the headboard), its front up
+/* the desk mirror hugged: the chest leans in to it, the chin rests on top of its frame (on the depth, a little in from its front), the arms go
+   round it with the elbows down on the desk and the hands on its sides toward the back, the shoulders let go */
+var HUG = null;
+const hugOn = () => S.source === 'box' && S.look === 'dmirror' && dv('hug') === 'on' && S.mode === 'use' && !carried() && !!holder.userData.hug;
+const hugChin = (P, A) => P.headCenter.clone().addScaledVector(P.neckDir, -0.56 * A.headH).addScaledVector(P.headFwd, 0.3 * A.headH); // under the jaw, at the front of the chin
+function hugLayout() {
+  HUG = null; if (!hugOn()) return;
+  const A = S.A, h = holder.userData.hug; holder.updateMatrixWorld(true);
+  const top = h.g.localToWorld(h.top.clone()), want = top.y + 0.006, bowFor = (th) => -0.25 * th - 8 * Math.min(1, th / 10); // the head held up from the lean (the neck a little over 0.3 of it), the face forward
+  const chin = (th) => { HUG = { th, bow: bowFor(th) }; return hugChin(basePose(A, PP(), 0, 0), A); };
+  let th = 0;
+  if (chin(0).y > want) { let lo = 0, hi = 80; for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (chin(m).y > want) lo = m; else hi = m; } th = (lo + hi) / 2; } // leaned till the chin comes down onto it
+  const c = chin(th); HUG = { th, bow: bowFor(th) };
+  human.position.x = top.x; human.position.z = top.z + c.z; human.updateMatrixWorld(true); // sat so the chin is over the frame
+}
+function hugPose() {
+  const A = S.A, P = basePose(A, PP(), 0, 0), h = holder.userData.hug, HD = A.hd; human.updateMatrixWorld(true); holder.updateMatrixWorld(true);
+  const deskY = human.worldToLocal(holder.localToWorld(new V3(0, 0, 0))).y, arms = [];
+  const sides = [-1, 1].map((gx) => human.worldToLocal(h.g.localToWorld(new V3(gx * (h.w / 2 + HD.palmT * 0.55), -h.h * 0.12, h.zb + Math.min(0.05, (h.zf - h.zb) * 0.3))))); // the palms on the frame's sides, toward its back
+  for (const s of [-1, 1]) {
+    const sh = s < 0 ? P.shR : P.shL, T = sides.find((v) => Math.sign(v.x) === s) || sides[s < 0 ? 0 : 1];
+    const wr = T.clone().add(new V3(0, 0, -HD.palmLen * 0.45)); // the wrist a little nearer than the palm's middle
+    const ey = deskY + 0.045, ua = A.upperArm, fa = A.forearm, r1 = Math.sqrt(Math.max(0, ua * ua - (sh.y - ey) ** 2)), r2 = Math.sqrt(Math.max(0, fa * fa - (wr.y - ey) ** 2));
+    const dx = wr.x - sh.x, dz = wr.z - sh.z, d = Math.hypot(dx, dz); let el = null;
+    if (sh.y - ey < ua && Math.abs(wr.y - ey) < fa && d > 1e-4 && d <= r1 + r2 && d >= Math.abs(r1 - r2)) { // the elbow on the desk: where the upper arm from the shoulder and the forearm to the wrist meet at its height
+      const a = (r1 * r1 - r2 * r2 + d * d) / (2 * d), hh = Math.sqrt(Math.max(0, r1 * r1 - a * a)), mx = sh.x + (a * dx) / d, mz = sh.z + (a * dz) / d;
+      const c1 = new V3(mx + (hh * dz) / d, ey, mz - (hh * dx) / d), c2 = new V3(mx - (hh * dz) / d, ey, mz + (hh * dx) / d);
+      el = Math.abs(c1.x) * s * Math.sign(c1.x) >= Math.abs(c2.x) * s * Math.sign(c2.x) ? c1 : c2; // the one out to the side
+    }
+    const rc = armIK(sh, wr, A, el ? el.clone().sub(sh.clone().lerp(wr, 0.5)) : new V3(s * 0.6, -1, 0));
+    const F = handFrame(new V3(-s, 0, 0), new V3(-s * 0.35, -0.15, 1)); // the palm on the frame, the fingers on round its back
+    arms.push({ ...rc, q: F.q, hp: restPose() });
+  }
+  return { P, arms };
+}
 const lyingOnBed = () => S.source === 'box' && S.look === 'bed' && !!holder.userData.bed && !S.A.seated && S.mode === 'use';
 
 function layoutProduct() {
