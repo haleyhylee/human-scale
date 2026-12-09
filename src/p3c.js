@@ -125,7 +125,7 @@ const winSill = () => (winFull() ? 0 : S.surf && S.surf.sill != null ? S.surf.si
 const wallFace = () => (S.place === 'wall' && winLook() ? 0 : -dims().D); // the wall's face: a window sits in the wall, its frame flush with the face; the rest hang in front
 const wallMid = () => (winLook() ? winSill() + S.h * S.scale / 2 : 0) || (S.surf && S.surf.wall) || (S.source === 'box' && S.look === 'tshirt' ? teeMid() : 0) || (S.source === 'box' && S.look === 'wallac' ? 1950 : S.source === 'box' && S.look === 'tv' ? 1100 : 1450); // where its middle hangs (mm): a wall air conditioner high up, the rest at eye height
 const SURF_NAME = { plinth: ['단상', 'plinth'], table: ['테이블', 'table'], desk: ['책상', 'desk'], counter: ['조리대', 'counter'], vanity: ['젠다이', 'vanity'], wall: ['벽', 'wall'] };
-const backOk = () => ['table', 'counter', 'desk'].includes(S.place) && !isFurniture() && !(S.place === 'desk' && (S.shape === 'laptop' || ['keyboard', 'mouse', 'monitor', 'kiosk'].includes(S.look))); // a product that can be set further back on its table, counter or desk
+const backOk = () => ['table', 'counter', 'desk'].includes(S.place) && !isFurniture() && !(S.source === 'box' && S.look === 'dmirror' && dv('hug') === 'on') && !(S.place === 'desk' && (S.shape === 'laptop' || ['keyboard', 'mouse', 'monitor', 'kiosk'].includes(S.look))); // a product that can be set further back on its table, counter or desk
 const prodBack = () => (backOk() && S.surf && S.surf.back ? clamp(S.surf.back, -50, 600) / 1000 : 0); // how far back (− forward, to flush with the edge) from the usual place 5 cm in from the front edge, m
 const surfName = () => SURF_NAME[S.place] || (barTable() ? ['바 테이블', 'bar table'] : officeDesk() ? ['책상', 'desk'] : null); // what the product stands on, or the table or desk set by a stool or chair
 function expSurfOk() { return !carried() && !!surfName() && surface.children.length > 0; } // something it stands on (or hangs on) to take along
@@ -391,7 +391,7 @@ const cardLike = () => S.source === 'box' && (S.pkey === 'card' || S.pkey === 'p
 DETAIL.photocard = [{ k: 'orient', ko: '방향', en: 'Orientation', opts: [['v', '세로', 'Portrait'], ['h', '가로', 'Landscape']], def: 'v', apply: true }, DR('corner', '귀도리 (모서리 R)', 'Corner radius', 0, 10, 3, 0.5),
   { k: 'coat', ko: '코팅', en: 'Coating', opts: [['matte', '무광', 'Matte'], ['gloss', '유광', 'Gloss'], ['holo', '홀로그램', 'Holographic']], def: 'matte' }];
 DETAIL.dmirror = [{ k: 'form', ko: '거울 모양', en: 'Mirror shape', opts: [['round', '원형', 'Round'], ['oval', '타원', 'Oval'], ['rect', '사각', 'Rectangle']], def: 'round' },
-  DR('tilt', '거울 각도 (0° = 수직, +는 위가 뒤로)', 'Mirror angle (0° upright, + leans back)', -80, 80, 10, 1, '°'), DR('mdepth', '프레임 두께 (거울 앞으로)', 'Frame depth (out in front of the glass)', 12, 200, 12, 1), { k: 'hug', ko: '사람 자세', en: 'Pose', opts: [['off', '보기', 'Looking'], ['on', '안고 기대기', 'Hug and lean']], def: 'off' }, { k: 'stand', ko: '받침', en: 'Stand', opts: [['fork', 'U자 받침', 'Fork'], ['post', '기둥', 'Post']], def: 'fork' }, MAT_ROW, ANOD_ROW];
+  DR('tilt', '거울 각도 (0° = 수직, +는 위가 뒤로)', 'Mirror angle (0° upright, + leans back)', -80, 80, 10, 1, '°'), DR('mdepth', '프레임 두께 (거울 앞으로)', 'Frame depth (out in front of the glass)', 12, 200, 12, 1), { k: 'hug', ko: '사람 자세', en: 'Pose', opts: [['off', '보기', 'Looking'], ['on', '안고 기대기', 'Hug and lean']], def: 'off' }, { k: 'stand', ko: '받침', en: 'Stand', opts: [['fork', 'U자 받침', 'Fork'], ['post', '기둥', 'Post'], ['cyl', '원통', 'Cylinder']], def: 'fork' }, MAT_ROW, ANOD_ROW];
 DETAIL.tshirt = [{ k: 'tsize', ko: '사이즈', en: 'Size', opts: [['auto', '사람에 맞게', 'Fit person'], ['110', '키즈 110', 'Kids 110'], ['130', '키즈 130', 'Kids 130'], ['150', '키즈 150', 'Kids 150'], ...['XS', 'S', 'M', 'L', 'XL', 'XXL'].map((k) => [k, k, k])], def: 'auto', apply: true },
   { k: 'fit', ko: '핏', en: 'Fit', opts: [['reg', '레귤러', 'Regular'], ['boxy', '박스핏', 'Boxy'], ['over', '오버핏', 'Oversized']], def: 'reg', apply: true },
   { ...DR('prW', '프린트 크기 (폭)', 'Print size (width)', 40, 500, 260), show: () => !!USER_IMG.tee }, { ...DR('prY', '프린트 위치 (목에서 아래로)', 'Print position (down from the neck)', 0, 500, 70), show: () => !!USER_IMG.tee }];
@@ -2630,14 +2630,41 @@ function tvGeo(group, W, D, H) {
   part();
 }
 /* a desk mirror: a base, a U-shaped fork (or a post) holding the mirror on a pivot at its middle, tilted to the set angle */
+/* a cylinder (axis upright at z = za, from the floor to H, radius R) with everything on the front side of a plane (n·p > d) cut away:
+   the side, the bottom and top discs clipped, and the flat cut face closing it; the side shaded round */
+function clippedCylinder(R, za, H, n, d, N = 96) {
+  const pos = [], nor = [], out = (p) => n.dot(p) - d, cap = [];
+  const clip = (poly) => { const r = []; for (let i = 0; i < poly.length; i++) { const A = poly[i], B = poly[(i + 1) % poly.length], fa = out(A.p), fb = out(B.p); if (fa <= 0) r.push(A); if ((fa <= 0) !== (fb <= 0)) { const t = fa / (fa - fb), p = A.p.clone().lerp(B.p, t); r.push({ p, n: A.n.clone().lerp(B.n, t).normalize() }); cap.push(p); } } return r; };
+  const fan = (poly) => { for (let i = 1; i + 1 < poly.length; i++) for (const v of [poly[0], poly[i], poly[i + 1]]) { pos.push(v.p.x, v.p.y, v.p.z); nor.push(v.n.x, v.n.y, v.n.z); } };
+  const ring = (y) => Array.from({ length: N }, (_, i) => { const t = (i / N) * Math.PI * 2; return new V3(R * Math.sin(t), y, za + R * Math.cos(t)); });
+  const lo = ring(0), hi = ring(H), rad = (p) => new V3(p.x, 0, p.z - za).normalize();
+  for (let i = 0; i < N; i++) { const j = (i + 1) % N; fan(clip([lo[i], lo[j], hi[j], hi[i]].map((p) => ({ p, n: rad(p) })))); }
+  fan(clip(lo.slice().reverse().map((p) => ({ p, n: new V3(0, -1, 0) }))));
+  fan(clip(hi.map((p) => ({ p, n: new V3(0, 1, 0) }))));
+  if (cap.length >= 3) { // the cut face: its points round their middle, in the plane
+    const c = cap.reduce((s, p) => s.add(p), new V3()).multiplyScalar(1 / cap.length), u = new V3(1, 0, 0).addScaledVector(n, -n.x).normalize(), w = new V3().crossVectors(n, u);
+    const pts = cap.map((p) => ({ p, a: Math.atan2(p.clone().sub(c).dot(w), p.clone().sub(c).dot(u)) })).sort((x, y) => x.a - y.a).filter((q, i, arr) => !i || q.p.distanceToSquared(arr[i - 1].p) > 1e-12);
+    for (let i = 0; i < pts.length; i++) { const A = pts[i].p, B = pts[(i + 1) % pts.length].p; for (const v of [c, A, B]) { pos.push(v.x, v.y, v.z); nor.push(n.x, n.y, n.z); } }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  return g;
+}
 function deskMirrorGeo(group, W, D, H) {
-  const own = meshIn(group), m = propMat(), cz = -D / 2, bh = Math.min(0.018, H * 0.06), form = dv('form'), fork = dv('stand') !== 'post', a = deg(+dv('tilt') || 0);
+  const own = meshIn(group), m = propMat(), cz = -D / 2, cyl = dv('stand') === 'cyl', bh = cyl ? 0 : Math.min(0.018, H * 0.06), form = dv('form'), fork = dv('stand') === 'fork', a = deg(+dv('tilt') || 0);
   const mw = fork ? W - 0.03 : W, mh = Math.min(H - bh - 0.04, form === 'round' ? mw : mw * 1.13), mwF = form === 'round' ? mh : mw; // the glass sized by the width (its height in proportion), as tall as the height leaves room for over a short stand
   const py = H - mh / 2 - 0.004, ft = 0.008, fr = 0.006, rimD = clamp(+dv('mdepth') || 12, 12, 200) / 1000 - 0.012; // the pivot: the mirror's middle; rimD: the frame's rim standing out in front of the glass, the glass set back in it
+  if (cyl) { // a cylinder behind and under the glass, its front cut away along the glass's back (so the cut follows the mirror's angle)
+    const zb = -ft / 2 - 0.002, n = new V3(0, Math.sin(a), Math.cos(a)), R = (form === 'round' ? mh : mwF) / 2 + 0.012, za = cz + zb * Math.cos(a), d = n.dot(new V3(0, py, cz).addScaledVector(n, zb));
+    part('본체', 'Body'); own(clippedCylinder(R, za, H, n, d), m);
+    const yAt = (x, z) => (n.y > 0.01 ? Math.min(H, (d - n.z * z) / n.y) : H);
+    group.userData.cylBody = { R, za, H };
+    group.userData.stand = { x: 0, y: 0, z: za, w: 2 * R, d: 2 * R, h: 0, round: true, base: { x: R * 0.55, y: yAt(R * 0.55, za - R * 0.45), z: za - R * 0.45 } }; // too big to grip: the palm rests on its top
+  } else {
   part('받침', 'Base'); own((form === 'rect' ? new RoundedBoxGeometry(W * 0.8, bh, D, 3, Math.min(0.01, bh / 2)).translate(0, bh / 2, cz) : stadiumPlate(W * 0.8, D, bh, Math.min(0.005, bh / 3)).applyMatrix4(ON_DECK)), m);
   part('지지대', 'Stand');
   if (fork) { for (const sx of [-1, 1]) own(new THREE.BoxGeometry(0.008, py - bh + 0.01, 0.012).translate(sx * (mwF / 2 + 0.008), bh + (py - bh) / 2, cz), m); own(new THREE.BoxGeometry(mwF + 0.024, 0.008, 0.012).translate(0, bh + 0.004, cz), m); }
   else own(new THREE.CylinderGeometry(0.006, 0.007, py - bh - mh * 0.0, 20).translate(0, bh + (py - bh) / 2, cz - 0.01), m);
+  }
   const g = new THREE.Group(); g.position.set(0, py, cz); g.rotation.x = -a; group.add(g); const G = meshIn(g);
   const shape = form === 'rect' ? roundRect(mwF, mh, 0.01) : (() => { const s = new THREE.Shape(); s.absellipse(0, mh / 2, mwF / 2, mh / 2, 0, Math.PI * 2, false, 0); return s; })();
   part('테', 'Frame'); G(new THREE.ExtrudeGeometry(shape, { depth: ft, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.002, bevelSegments: 2, curveSegments: 64 }).translate(0, -mh / 2, -ft / 2), m);
@@ -2648,13 +2675,15 @@ function deskMirrorGeo(group, W, D, H) {
   }
   part('거울', 'Mirror'); const inner = form === 'rect' ? roundRect(mwF - 2 * fr, mh - 2 * fr, 0.006) : (() => { const s = new THREE.Shape(); s.absellipse(0, (mh - 2 * fr) / 2, (mwF - 2 * fr) / 2, (mh - 2 * fr) / 2, 0, Math.PI * 2, false, 0); return s; })();
   const glass = planarMirror(new THREE.ShapeGeometry(inner, 64).translate(0, -(mh - 2 * fr) / 2, ft / 2 + 0.0026)); glass.userData.own = true; g.add(glass); // your face in it, as in a real mirror
-  if (!fork) G(new THREE.CylinderGeometry(0.008, 0.008, 0.02, 16).rotateX(Math.PI / 2).translate(0, 0, -ft / 2 - 0.01), m); // the pivot behind
+  if (cyl) { /* sat on the cylinder's cut face: no pivot */ } else if (!fork) G(new THREE.CylinderGeometry(0.008, 0.008, 0.02, 16).rotateX(Math.PI / 2).translate(0, 0, -ft / 2 - 0.01), m); // the pivot behind
   else for (const sx of [-1, 1]) G(new THREE.CylinderGeometry(0.005, 0.005, 0.012, 16).rotateZ(Math.PI / 2).translate(sx * (mwF / 2 + 0.004), 0, 0), steel);
-  { const zb = -ft / 2 - 0.002, zf = ft / 2 + 0.0015 + Math.max(0, rimD); group.userData.hug = { g, top: new V3(0, mh / 2 + 0.004, zf - Math.min(0.03, (zf - zb) / 2)), w: mwF + 0.004, h: mh, zb, zf }; } // for a hug: where the chin rests on top, how wide and deep the frame is
+  { const zb = -ft / 2 - 0.002, zf = ft / 2 + 0.0015 + Math.max(0, rimD); group.userData.hug = { g, top: new V3(0, mh / 2 + 0.004, zf - Math.min(0.03, (zf - zb) / 2)), w: cyl ? 2 * group.userData.cylBody.R : mwF + 0.004, h: mh, zb, zf }; } // for a hug: where the chin rests on top, how wide and deep the frame is
   group.userData.focus = new V3(0, py, cz);
-  group.userData.handle = fork ? new V3(mwF / 2 + 0.008, bh + (py - bh) * 0.5, cz + 0.007) : new V3(0, bh + (py - bh) * 0.5, cz - 0.003); // set by its stand, not by the glass
+  group.userData.handle = cyl ? new V3(group.userData.cylBody.R, H * 0.4, group.userData.cylBody.za) : fork ? new V3(mwF / 2 + 0.008, bh + (py - bh) * 0.5, cz + 0.007) : new V3(0, bh + (py - bh) * 0.5, cz - 0.003); // set by its stand, not by the glass
+  if (!cyl) {
   group.userData.stand = fork ? { x: mwF / 2 + 0.008, y: bh, z: cz, w: 0.0105, d: 0.0145, h: Math.max(0.03, py - mh / 2 - bh - (form === "rect" ? 0.012 : 0)), round: false } : { x: 0, y: bh, z: cz - 0.01, w: 0.0155, d: 0.0155, h: Math.max(0.03, py - mh / 2 - bh - 0.006), round: true }; // the part the hand takes hold of
   group.userData.stand.base = { x: W * 0.4 - 0.035, y: bh, z: cz + D * 0.12 }; // and where a palm can rest on the base instead
+  }
   part();
 }
 /* a window set in the wall: its outer frame flush with the wall's face, then 1, 2 or 4 sashes (side by side, stacked or 2×2), each a frame round its glass */
@@ -3789,15 +3818,30 @@ function hugLayout() {
   let th = 0;
   if (chin(0).y > want) { let lo = 0, hi = 80; for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (chin(m).y > want) lo = m; else hi = m; } th = (lo + hi) / 2; } // leaned till the chin comes down onto it
   const c = chin(th); HUG = { th, bow: bowFor(th) };
-  human.position.x = top.x; human.position.z = top.z + c.z; human.updateMatrixWorld(true); // sat so the chin is over the frame
+  let zH = top.z + c.z; // sat so the chin is over the frame
+  if (['table', 'counter'].includes(S.place)) { // never through the table: its front edge comes just clear of the body where the body is at its top, the mirror drawn in to the chest
+    const P = basePose(A, PP(), 0, 0), deskY = SURF[S.place], perp = new V3(0, -P.spine.z, P.spine.y); let zf = -Infinity;
+    for (const [f, , hd, z0] of torsoKeys(A, PERSONAS[S.persona])) { const q = P.pelvis.clone().addScaledVector(P.spine, f * A.torso).addScaledVector(perp, z0 + hd); if (q.y < deskY + 0.03) zf = Math.max(zf, q.z); }
+    for (const L of P.legs) zf = Math.max(zf, L.knee.y + 0.07 > deskY - 0.035 ? L.knee.z + 0.06 : -Infinity); // knees too high to go under it: they meet its edge
+    if (!Number.isFinite(zf)) zf = 0.12;
+    let edge = zH - zf - 0.015;
+    if (edge < 0.012) { edge = 0.012; zH = edge + zf + 0.015; } // the mirror can come no nearer than the table's edge: the chin falls a little short
+    if (Math.abs(edge - EDGE) > 1e-4) { EDGE = edge; buildSurface(); }
+  }
+  human.position.x = top.x; human.position.z = zH; human.updateMatrixWorld(true);
 }
 function hugPose() {
   const A = S.A, P = basePose(A, PP(), 0, 0), h = holder.userData.hug, HD = A.hd; human.updateMatrixWorld(true); holder.updateMatrixWorld(true);
-  const deskY = human.worldToLocal(holder.localToWorld(new V3(0, 0, 0))).y, arms = [];
+  const deskY = human.worldToLocal(holder.localToWorld(new V3(0, 0, 0))).y, arms = [], cb = dv('stand') === 'cyl' && holder.userData.cylBody, yh = cb ? Math.min(cb.H * 0.55, h.g.position.y - h.h * 0.2) : 0;
   const sides = [-1, 1].map((gx) => human.worldToLocal(h.g.localToWorld(new V3(gx * (h.w / 2 + HD.palmT * 0.55), -h.h * 0.12, h.zb + Math.min(0.05, (h.zf - h.zb) * 0.3))))); // the palms on the frame's sides, toward its back
   for (const s of [-1, 1]) {
-    const sh = s < 0 ? P.shR : P.shL, T = sides.find((v) => Math.sign(v.x) === s) || sides[s < 0 ? 0 : 1];
-    const wr = T.clone().add(new V3(0, 0, -HD.palmLen * 0.45)); // the wrist a little nearer than the palm's middle
+    const sh = s < 0 ? P.shR : P.shL; let T = sides.find((v) => Math.sign(v.x) === s) || sides[s < 0 ? 0 : 1], fd = new V3(-s * 0.35, -0.15, 1).normalize(), pn = new V3(-s, 0, 0);
+    if (cb) { // the cylinder body: round its side to beyond the widest point, the fingers on toward its back, the palm against it
+      const iq = human.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(holder.getWorldQuaternion(new THREE.Quaternion())), phi = deg(118), rr = cb.R + HD.palmT * 0.55;
+      const cand = [-1, 1].map((sx) => ({ p: human.worldToLocal(holder.localToWorld(new V3(sx * rr * Math.sin(phi), yh, cb.za + rr * Math.cos(phi)))), t: new V3(sx * Math.cos(phi), -0.12, -Math.sin(phi)).normalize().applyQuaternion(iq), n: new V3(-sx * Math.sin(phi), 0, -Math.cos(phi)).applyQuaternion(iq) }));
+      const c = cand.find((o) => Math.sign(o.p.x) === s) || cand[s < 0 ? 0 : 1]; T = c.p; fd = c.t; pn = c.n;
+    }
+    const wr = T.clone().addScaledVector(fd, -HD.palmLen * 0.45); // the wrist a little nearer than the palm's middle
     const ey = deskY + 0.045, ua = A.upperArm, fa = A.forearm, r1 = Math.sqrt(Math.max(0, ua * ua - (sh.y - ey) ** 2)), r2 = Math.sqrt(Math.max(0, fa * fa - (wr.y - ey) ** 2));
     const dx = wr.x - sh.x, dz = wr.z - sh.z, d = Math.hypot(dx, dz); let el = null;
     if (sh.y - ey < ua && Math.abs(wr.y - ey) < fa && d > 1e-4 && d <= r1 + r2 && d >= Math.abs(r1 - r2)) { // the elbow on the desk: where the upper arm from the shoulder and the forearm to the wrist meet at its height
@@ -3806,7 +3850,7 @@ function hugPose() {
       el = Math.abs(c1.x) * s * Math.sign(c1.x) >= Math.abs(c2.x) * s * Math.sign(c2.x) ? c1 : c2; // the one out to the side
     }
     const rc = armIK(sh, wr, A, el ? el.clone().sub(sh.clone().lerp(wr, 0.5)) : new V3(s * 0.6, -1, 0));
-    const F = handFrame(new V3(-s, 0, 0), new V3(-s * 0.35, -0.15, 1)); // the palm on the frame, the fingers on round its back
+    const F = handFrame(pn, fd); // the palm on the frame (or the body), the fingers on round its back
     arms.push({ ...rc, q: F.q, hp: restPose() });
   }
   return { P, arms };
