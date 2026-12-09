@@ -391,7 +391,7 @@ DETAIL.ladder = [{ k: 'climb', ko: '올라서기', en: 'Stand on it', opts: [['o
 const CUSH_ROWS = [{ k: 'cush', ko: '방석', en: 'Seat cushion', opts: [['off', '없음', 'None'], ['on', '올리기', 'On']], def: 'off', apply: true }, { ...DR('cushT', '방석 두께', 'Cushion thickness', 10, 100, 40, 5), show: () => dv('cush') === 'on', apply: true }];
 DETAIL.podium = [{ k: 'pmic', ko: '발표용 마이크', en: 'Lectern mic', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }];
 DETAIL.chair.push(...CUSH_ROWS); DETAIL.office.push(...CUSH_ROWS); // a cushion on a chair or an office chair
-DETAIL.tocup = [{ k: 'cupm', ko: '컵', en: 'Cup', opts: [['paper', '종이', 'Paper'], ['clear', '투명', 'Clear']], def: 'paper' }, { k: 'lid', ko: '뚜껑', en: 'Lid', opts: [['flat', '플랫 리드', 'Flat lid'], ['dome', '돔 리드', 'Dome lid']], def: 'flat' }, { k: 'sleeve', ko: '슬리브', en: 'Sleeve', opts: [['off', '없음', 'None'], ['on', '끼우기', 'On']], def: 'off' }];
+DETAIL.tocup = [{ k: 'cupm', ko: '컵', en: 'Cup', opts: [['paper', '종이', 'Paper'], ['clear', '투명', 'Clear']], def: 'paper' }, { k: 'lid', ko: '뚜껑', en: 'Lid', opts: [['flat', '플랫 리드', 'Flat lid'], ['hot', '핫 리드', 'Hot sip lid'], ['paper', '종이 리드', 'Paper lid'], ['dome', '돔 리드', 'Dome lid']], def: 'flat' }, { k: 'lidc', ko: '뚜껑 색', en: 'Lid colour', opts: [['black', '검정', 'Black'], ['white', '흰색', 'White']], def: 'black', show: () => dv('lid') === 'hot' }, { k: 'sleeve', ko: '슬리브', en: 'Sleeve', opts: [['off', '없음', 'None'], ['on', '끼우기', 'On']], def: 'off' }, { ...DR('slvH', '슬리브 높이', 'Sleeve height', 20, 120, 60), show: () => dv('sleeve') === 'on' }, { ...DR('slvY', '슬리브 위치 (바닥부터)', 'Sleeve from the bottom', 0, 120, 40), show: () => dv('sleeve') === 'on' }];
 DETAIL.basin = [{ k: 'bowl', ko: '보울 모양', en: 'Bowl shape', opts: [['oval', '타원', 'Oval'], ['rect', '사각', 'Rectangular']], def: 'oval' }];
 DETAIL.door = [DR('jamb', '문틀 폭 (0 = 틀 없는 문)', 'Frame width (0 = no frame)', 0, 150, 50)]; // W and H are the whole opening with its frame
 const doorLeaf = () => { const j = (+dv('jamb') || 0) / 1000 * S.scale, W = dims().W, H = dims().H; return { w: W - 2 * j - (j ? 0.006 : 0), h: H - j - (j ? 0.006 : 0.003) }; }; // the leaf itself, inside its frame
@@ -3256,7 +3256,7 @@ function cardTermGeo(group, W, D, H) {
    round opening for a straw, and a corrugated cardboard sleeve round its middle; H includes the lid */
 function toCupGeo(group, W, H) {
   const R = W / 2, V2 = THREE.Vector2, own = meshIn(group), cz = -R, clear = dv('cupm') === 'clear', dome = dv('lid') === 'dome';
-  const lidH = dome ? Math.min(0.035, H * 0.24) : Math.min(0.013, H * 0.1), ch = H - lidH + 0.003, Rb = R * 0.68, rr = (y) => Rb + (R - 0.002 - Rb) * (y / ch); // the cup's height (the lid's skirt over its rim) and its radius going up
+  const lk = dv('lid'), lidH = dome ? Math.min(0.035, H * 0.24) : lk === 'hot' ? Math.min(0.022, H * 0.15) : lk === 'paper' ? Math.min(0.012, H * 0.09) : Math.min(0.013, H * 0.1), ch = H - lidH + 0.003, Rb = R * 0.68, rr = (y) => Rb + (R - 0.002 - Rb) * (y / ch); // the cup's height (the lid's skirt over its rim) and its radius going up
   const cupM = clear ? new THREE.MeshPhysicalMaterial({ color: 0xeef6f8, roughness: 0.05, transmission: 0.9, thickness: 0.004, transparent: true, opacity: 0.35, side: THREE.DoubleSide }) : mats.foam;
   own(new THREE.LatheGeometry([new V2(0, 0.002), new V2(Rb - 0.002, 0.002), new V2(Rb - 0.002, 0), new V2(Rb, 0), new V2(rr(ch - 0.004), ch - 0.004)], 64).translate(0, 0, cz), cupM); // the wall
   own(new THREE.TorusGeometry(R - 0.0015, 0.0017, 8, 64).rotateX(Math.PI / 2).translate(0, ch - 0.003, cz), cupM); // the rolled rim
@@ -3267,13 +3267,24 @@ function toCupGeo(group, W, H) {
     [[0.3, 0.2, 0.62], [-0.35, 0.1, 0.7], [0.05, -0.4, 0.66], [-0.1, 0.4, 0.78], [0.38, -0.25, 0.8]].forEach(([x, z, t], i) => own(new RoundedBoxGeometry(0.022, 0.02, 0.022, 2, 0.004).rotateY(i * 0.7).rotateX(i * 0.4).translate(x * R, fy * t, cz + z * R), ice));
   }
   if (dv('sleeve') === 'on') { // the sleeve: corrugated brown card round the middle, following the taper
-    const y0 = ch * 0.3, y1 = ch * 0.72, k = 0.0022, kraft = new THREE.MeshStandardMaterial({ color: 0xa8784a, roughness: 0.9 });
+    const y0 = clamp(+dv('slvY') / 1000, 0, ch - 0.02), y1 = clamp(y0 + +dv('slvH') / 1000, y0 + 0.01, ch - 0.006), k = 0.0022, kraft = new THREE.MeshStandardMaterial({ color: 0xa8784a, roughness: 0.9 });
     own(new THREE.CylinderGeometry(rr(y1) + k, rr(y0) + k, y1 - y0, 64, 1, true).translate(0, (y0 + y1) / 2, cz), kraft);
     for (const y of [y0, y1]) own(new THREE.TorusGeometry(rr(y) + k, 0.0012, 6, 64).rotateX(Math.PI / 2).translate(0, y, cz), kraft); // its cut edges
   }
-  const lidM = clear || dome ? new THREE.MeshPhysicalMaterial({ color: 0xf4f8f9, roughness: 0.08, transmission: 0.85, transparent: true, opacity: 0.45, side: THREE.DoubleSide }) : new THREE.MeshStandardMaterial({ color: 0xf6f5f2, roughness: 0.55 }); // a paper cup's flat lid is white plastic; a dome is clear
+  const lidM = (clear && lk === 'flat') || dome ? new THREE.MeshPhysicalMaterial({ color: 0xf4f8f9, roughness: 0.08, transmission: 0.85, transparent: true, opacity: 0.45, side: THREE.DoubleSide }) : new THREE.MeshStandardMaterial({ color: 0xf6f5f2, roughness: 0.55 }); // a paper cup's flat lid is white plastic; a dome is clear
   const y0 = ch - 0.009, Rl = R + 0.0022;
-  if (!dome) {
+  if (lk === 'hot') { // a hot-cup sip lid: a skirt over the rim, a raised ring round a recessed middle, the sip opening on a bump at its front edge
+    const hm = new THREE.MeshStandardMaterial({ color: dv('lidc') === 'white' ? 0xf4f3ef : 0x26282a, roughness: 0.45 }), top = H, ring = top - 0.0015;
+    own(new THREE.LatheGeometry([new V2(R - 0.002, y0), new V2(Rl, y0 + 0.001), new V2(Rl + 0.0008, ch + 0.002), new V2(Rl, ch + 0.004), new V2(R - 0.004, ch + 0.006), new V2(R - 0.006, ring - 0.003), new V2(R - 0.009, ring), new V2(R - 0.014, ring), new V2(R - 0.018, top - 0.008), new V2(0, top - 0.008)], 64).translate(0, 0, cz), hm); // the skirt, the step up, the raised ring, the well
+    own(new RoundedBoxGeometry(R * 0.5, 0.004, 0.014, 2, 0.002).translate(0, top - 0.0005, cz + R - 0.011), hm); // the bump the lips go over
+    own(new THREE.ShapeGeometry(ovalShape(0.0055, 0.0028, 2.2), 16).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x0c0a08, roughness: 0.8 })).position.set(0, top + 0.0017, cz + R - 0.011); // the sip hole on it
+  } else if (lk === 'paper') { // a moulded pulp lid: a tall plain skirt, a flat top inside a low rim, a tear-back tab over a keyhole opening
+    const pm = new THREE.MeshStandardMaterial({ color: 0xe8dcc3, roughness: 0.95 });
+    own(new THREE.LatheGeometry([new V2(R - 0.002, y0), new V2(Rl, y0 + 0.0005), new V2(Rl + 0.0006, H - 0.002), new V2(Rl - 0.0015, H), new V2(R - 0.004, H), new V2(R - 0.0055, H - 0.003), new V2(0, H - 0.003)], 64).translate(0, 0, cz), pm);
+    const kh = new THREE.Shape(); kh.absarc(0, 0, 0.0055, Math.PI * 0.15, Math.PI * 0.85, true); kh.lineTo(-0.003, 0.009); kh.lineTo(0.003, 0.009); kh.closePath(); // the keyhole: a round opening, a slot toward the middle
+    own(new THREE.ShapeGeometry(kh, 16).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x15100c, roughness: 0.8 })).position.set(0, H - 0.0028, cz + R - 0.016);
+    own(new THREE.CylinderGeometry(0.0065, 0.0065, 0.0008, 24, 1, false, -Math.PI / 2, Math.PI).translate(0, H - 0.0024, cz + R - 0.026), pm); // the tab folded back toward the middle
+  } else if (!dome) {
     own(new THREE.LatheGeometry([new V2(R - 0.002, y0), new V2(Rl, y0 + 0.001), new V2(Rl, ch + 0.002), new V2(R - 0.001, H - 0.002), new V2(R - 0.006, H), new V2(R - 0.009, H - 0.004), new V2(R * 0.5, H - 0.004), new V2(0, H - 0.004)], 64).translate(0, 0, cz), lidM); // the skirt over the rim, a raised ring, the recessed top
     own(new THREE.ShapeGeometry(ovalShape(R * 0.22, 0.004, 2.4), 16).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x1d1611, roughness: 0.6 })).position.set(0, H + 0.0003, cz + R * 0.72); // the sip slot near the edge, toward the lips
   } else {
