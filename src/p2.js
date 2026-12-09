@@ -310,7 +310,7 @@ const ALIAS = { boneph: ['골전도', '이어폰', '헤드폰', '샥즈'], earho
 const PRESET_GROUPS = [
   [['오브젝트', 'Objects'], ['cube', 'cyl', 'sphere', 'snowman', 'cone', 'trap', 'plate', 'disc', 'plinthp']], // the plain forms
   [['목업', 'Mockups'], ['fam:paper', 'card', 'photocard', 'brochure', 'fam:book', 'fam:pillow', 'frame', 'aboard', 'signstand', 'banner', 'tube', 'pump', 'cream', 'cushion', 'lipstick', 'spray', 'shopbag', 'trophy', 'medal', 'dmirror', 'fmirror', 'teddy']], // the things designers mock up: print, packaging, small goods
-  [['전자제품', 'Electronics'], ['fam:phone', 'fam:fold', 'flip', 'fam:tablet', 'fam:laptop', 'fam:monitor', 'fam:tv', 'fam:keyboard', 'fam:mouse', 'fam:case', 'fam:speaker', 'lightstick', 'mic']],
+  [['전자제품', 'Electronics'], ['fam:phone', 'fam:fold', 'flip', 'fam:tablet', 'fam:laptop', 'fam:monitor', 'fam:tv', 'fam:keyboard', 'fam:mouse', 'fam:case', 'fam:speaker', 'lightstick', 'mic', 'epiano', 'djctrl', 'padctrl', 'retropc', 'gameboy', 'gameswitch']],
   [['생활 제품', 'Appliances'], ['air', 'humidifier', 'purifier', 'coffee', 'robot', 'washer', 'fridge', 'standac', 'wallac', 'bin', 'dryerS', 'dryerR', 'powerstrip', 'powerstripF', 'lightswitch', 'ladderS', 'ladderM', 'ladderL', 'crate', 'bugzap']],
   [['주방·식기', 'Kitchen & tableware'], ['tumbler', 'beer', 'beercan', 'beercanS', 'pet', 'mug', 'glass', 'latte', 'dish', 'bowl', 'jar', 'pan', 'pot', 'kettle', 'microwave', 'ricecooker', 'dishwasher', 'sink']],
   [['조명', 'Lighting'], ['floorlamp', 'armlamp', 'tablelamp', 'tasklamp', 'mushroom', 'pendant']],
@@ -318,7 +318,7 @@ const PRESET_GROUPS = [
   [['웨어러블', 'Wearables'], ['tshirt', 'glasses', 'sunglasses', 'cap', 'helmet', 'airbuds', 'airmax', 'ring', 'watchSq', 'watchR', 'pinmic', 'clipmic', 'headset', 'boneph', 'earhook', 'earbud', 'umbrella', 'umbrellaL', 'cane']], // worn on the body: eyewear, a cap, a helmet, earbuds, headphones, a ring
   [['가방·캐리어', 'Bags & luggage'], ['wallet', 'fam:pouch', 'pencase', 'ecobag', 'hobo', 'backpack', 'fam:luggage', 'shoptrolley', 'cart', 'wagon', 'boxcart', 'handtruck', 'fam:parcel']],
   [['욕실', 'Bathroom'], ['toilet', 'basin']],
-  [['공공 시설', 'Public'], ['atm', 'vending', 'elevcall', 'doorlock', 'kiosk', 'pos', 'cardterm', 'servebot', 'phonebooth', 'evcharger', 'fuelpump', 'podium']], [['스포츠', 'Sports'], ['racket', 'pingpong', 'tennis', 'hoop', 'goal']], [['악기·게임', 'Music & games'], ['epiano', 'djctrl', 'padctrl', 'retropc', 'gameboy', 'gameswitch']], // buttons and slots at a fixed height: who can reach them
+  [['공공 시설', 'Public'], ['atm', 'vending', 'elevcall', 'doorlock', 'kiosk', 'pos', 'cardterm', 'servebot', 'phonebooth', 'evcharger', 'fuelpump', 'podium']], [['스포츠', 'Sports'], ['racket', 'pingpong', 'tennis', 'hoop', 'goal']], // buttons and slots at a fixed height: who can reach them
   [['문·창문', 'Doors & windows'], ['door', 'window']],
   [['탈것·이동', 'Getting around'], ['bike', 'skateboard', 'stroller', 'carseat']],
 ];

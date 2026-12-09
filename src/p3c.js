@@ -3130,8 +3130,8 @@ const rodGeo = (a, b, r, seg = 10) => { const d = new V3().subVectors(b, a), g =
 function cartGeo(group, W, D, H) {
   const own = meshIn(group), wire = new THREE.MeshStandardMaterial({ color: 0xc8cbcf, metalness: 0.7, roughness: 0.35 }), paint = new THREE.MeshStandardMaterial({ color: 0xb4b8bd, metalness: 0.25, roughness: 0.5 }), red = S.color ? mats.foam : new THREE.MeshStandardMaterial({ color: 0xd8262e, roughness: 0.45 }), r = 0.0028, hb = luggageHandle() / S.scale;
   // the basket: its back (by the person) a gate slanting in toward the bottom so carts nest, the floor shorter and narrower than the top
-  const yb = H * 0.5, yt = Math.min(H * 0.88, hb - 0.08), zT0 = -0.07, zT1 = -D + 0.03, zB0 = zT0 - Math.min(0.24, D * 0.25), zB1 = zT1 + 0.05;
-  const at = (u, t, side) => { const z0 = zB0 + (zT0 - zB0) * t, z1 = zB1 + (zT1 - zB1) * t, z = z0 + (z1 - z0) * u, hw = (W / 2 - 0.012) * (1 - 0.12 * u) * (0.86 + 0.14 * t); return new V3(side * hw, yb + (yt - yb) * t, z); };
+  const yb = H * 0.5, yt = Math.min(H * 0.88, hb - 0.08), zT0 = -0.07, zT1 = -D + 0.03, zB0 = zT0 - Math.min(0.12, D * 0.13), zB1 = zT1 + 0.05;
+  const at = (u, t, side) => { const z0 = zB0 + (zT0 - zB0) * t, z1 = zB1 + (zT1 - zB1) * t, z = z0 + (z1 - z0) * u, hw = (W / 2 - 0.012) * (1 - 0.1 * u) * (0.92 + 0.08 * t); return new V3(side * hw, yb + (yt - yb) * t, z); };
   for (let i = 0; i <= 5; i++) { const t = i / 5, rr = i === 5 ? r * 2 : r; for (const s of [-1, 1]) own(rodGeo(at(0, t, s), at(1, t, s), rr), wire); own(rodGeo(at(0, t, -1), at(0, t, 1), rr), wire); own(rodGeo(at(1, t, -1), at(1, t, 1), rr), wire); } // the rails round it
   const nu = Math.max(6, Math.round(D / 0.05)); for (let i = 0; i <= nu; i++) { const u = i / nu; for (const s of [-1, 1]) own(rodGeo(at(u, 0, s), at(u, 1, s), r), wire); own(rodGeo(at(u, 0, -1), at(u, 0, 1), r), wire); } // the side wires, the floor's cross wires
   const nx = Math.max(6, Math.round(W / 0.045)); for (let i = 0; i <= nx; i++) { const x = -1 + 2 * i / nx, lerpX = (a, b) => a.clone().lerp(b, (x + 1) / 2); own(rodGeo(lerpX(at(0, 0, -1), at(0, 0, 1)), lerpX(at(0, 1, -1), at(0, 1, 1)), r), wire); own(rodGeo(lerpX(at(1, 0, -1), at(1, 0, 1)), lerpX(at(1, 1, -1), at(1, 1, 1)), r), wire); own(rodGeo(lerpX(at(0, 0, -1), at(0, 0, 1)), lerpX(at(1, 0, -1), at(1, 0, 1)), r), wire); } // the gate, the front, the floor's long wires
@@ -4860,7 +4860,7 @@ const isPhone = (P) => Math.max(P.W, P.H) <= 0.17;
 /* a flat thing held up to look at, front face toward the eyes (body frame): a sheet about 42 cm away, a tablet 38, a phone 33 */
 function faceFrame(P) {
   const D3 = dims(), sheet = handKind() === 'sheet', phone = !sheet && isPhone(D3);
-  const card = cardLike(), [side, drop, dist] = card ? [-0.1, 0.1, 0.42] : S.source === 'box' && S.pkey === 'brochure' ? [0.02, 0.24, 0.3] : sheet ? [0, 0.27, 0.33] : phone ? [-0.035, 0.21, 0.26] : [-0.03, 0.24, 0.3]; // a business card: held out at eye level to show it
+  const card = cardLike(), [side, drop, dist] = card ? [-0.1, 0.1, 0.42] : S.source === 'box' && S.pkey === 'brochure' ? [0.02, 0.24, 0.3] : S.source === 'box' && S.look === 'console' && sheet ? [0, 0.36, 0.27] /* a handheld console: low and close, elbows bent, looked down at */ : sheet ? [0, 0.27, 0.33] : phone ? [-0.035, 0.21, 0.26] : [-0.03, 0.24, 0.3]; // a business card: held out at eye level to show it
   const C = new V3(side, P.eye.y - drop, P.eye.z + dist), n = P.eye.clone().sub(C).normalize();
   const Yp = UP.clone().addScaledVector(n, -n.dot(UP)).normalize(), Xp = new V3().crossVectors(Yp, n);
   return { D3, n, Yp, Xp, origin: C.clone().addScaledVector(Yp, -D3.H / 2) };
@@ -5205,7 +5205,8 @@ function planHands() {
   }
   if (S.place === 'hand') {
     const kind = handKind(), P = dims();
-    if (kind === 'ring') S.plan = { kind: 'ring', hp: showPose() };
+    if (S.look === 'racket' && S.source === 'box') { const hl = P.H * (S.style === 'bug' ? 0.38 : 0.3); S.plan = objectGrip(HD, { W: 0.03 * S.scale, D: 0.03 * S.scale, H: P.H }, true, 0.5 - (hl * 0.5) / P.H); S.plan.swap = false; } // the fist round the grip
+    else if (kind === 'ring') S.plan = { kind: 'ring', hp: showPose() };
     else if (kind === 'clutch') S.plan = clutchHold(HD, P);
     else if (kind === 'hang') S.plan = hangHold(HD, P);
     else if (kind === 'sheet' || kind === 'face') { const g = edgeGrip(kind); S.plan = { kind, hp: edgePose(g), g }; }
@@ -5215,7 +5216,6 @@ function planHands() {
     else if (kind === 'hug') S.plan = { kind: 'hug', hp: flatPose() };
     else if (S.look === 'lightstick' && S.source === 'box') { const hh = P.H - P.W - 0.025 * S.scale; S.plan = objectGrip(HD, { W: P.W * 0.42, D: P.D * 0.42, H: P.H }, true, 0.5 - (hh * 0.45) / P.H); S.plan.lsW = P.W; } // the fist closed round the handle, under the globe
     else if (kind === 'watch') S.plan = { kind: 'watch', hp: restPose() };
-    else if (S.look === 'racket' && S.source === 'box') { const hl = P.H * (S.style === 'bug' ? 0.38 : 0.3); S.plan = objectGrip(HD, { W: 0.03 * S.scale, D: 0.03 * S.scale, H: P.H }, true, 0.5 - (hl * 0.5) / P.H); S.plan.swap = false; } // the fist round the grip
     else if ((S.look === 'mic' || S.look === 'trophy') && S.source === 'box') { const g = heldStem(P); S.plan = objectGrip(HD, { W: g.w, D: g.w, H: P.H }, true, 0.5 - g.hc / P.H); S.plan.swap = false; } // the fist round the handle or the stem
     else if (S.look === 'dryer' && S.source === 'box') { const g = dryerLay(P.W, P.D, P.H); S.plan = objectGrip(HD, { W: g.hw, D: g.hd, H: P.H }, true, 0.5 - g.hc / P.H); S.plan.swap = false; } // the fist round the handle, under the barrel
     else if (S.look === 'teddy' && S.source === 'box') { S.plan = objectGrip(HD, { W: P.W * 1.05, D: P.D * 1.05, H: P.H }, false, 0.22); S.plan.dims = { W: P.W / S.scale, D: P.D / S.scale, H: P.H / S.scale }; } // the fist round its body (arms and legs in it), the head above the hand

@@ -1192,7 +1192,8 @@ function syncDetail() {
     if (sp.opts) for (const b of rowsIn(`[data-det="${sp.k}"] button`)) b.setAttribute('aria-pressed', String(String(v) === b.dataset.v));
     else for (const el of rowsIn(`input[data-det="${sp.k}"]`)) if (document.activeElement !== el) el.value = sp.col && el.type === 'text' ? String(v).toUpperCase() : v;
   }
-  $('detSub').textContent = k === 'office' ? L(`좌면 ${S.h}mm`, `seat ${S.h} mm`) : '';
+  { const cu = (k === 'office' || k === 'chair') && dv('cush') === 'on' ? (S.det && S.det._cu) || 0 : 0, h0 = Math.round(S.h - cu); // a cushion: the seat as made and where you sit on it, side by side
+    $('detSub').textContent = cu ? L(`좌판 ${h0}mm · 방석 포함 ${Math.round(S.h)}mm`, `seat ${h0} mm · with cushion ${Math.round(S.h)} mm`) : k === 'office' ? L(`좌면 ${S.h}mm`, `seat ${S.h} mm`) : ''; }
   $('detHint').textContent = k === 'office' ? L('좌면 높이(H)는 가스 실린더 최저~최고 안에서 이 사람에게 맞게 정해져요. 바퀴가 커지면 다리만 올라가요.', 'The seat (H) is set for this person within the gas lift’s lowest to highest. Bigger casters raise only the base.')
     : k === 'headphone' ? L('W·D·H는 전체 크기, 여기서는 귀마개와 머리띠를 따로 정해요.', 'W, D and H are the overall size; set the ear cushions and the headband here.')
     : k === 'glasses' || k === 'sunglasses' ? L('렌즈와 테로 앞면의 폭(W)·높이(H)가 정해져요. 깊이(D)는 다리 길이예요. 콧등에 얹히고 다리는 귀에 걸려요.', 'The lenses and rims set the front’s width (W) and height (H); D is the temple length. It rests on the nose, the temples over the ears.')
