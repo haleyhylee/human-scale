@@ -125,6 +125,8 @@ const winSill = () => (winFull() ? 0 : S.surf && S.surf.sill != null ? S.surf.si
 const wallFace = () => (S.place === 'wall' && winLook() ? 0 : -dims().D); // the wall's face: a window sits in the wall, its frame flush with the face; the rest hang in front
 const wallMid = () => (winLook() ? winSill() + S.h * S.scale / 2 : 0) || (S.surf && S.surf.wall) || (S.source === 'box' && S.look === 'tshirt' ? teeMid() : 0) || (S.source === 'box' && S.look === 'wallac' ? 1950 : S.source === 'box' && S.look === 'tv' ? 1100 : 1450); // where its middle hangs (mm): a wall air conditioner high up, the rest at eye height
 const SURF_NAME = { plinth: ['단상', 'plinth'], table: ['테이블', 'table'], desk: ['책상', 'desk'], counter: ['조리대', 'counter'], vanity: ['젠다이', 'vanity'], wall: ['벽', 'wall'] };
+const backOk = () => ['table', 'counter', 'desk'].includes(S.place) && !isFurniture() && !(S.place === 'desk' && (S.shape === 'laptop' || ['keyboard', 'mouse', 'monitor', 'kiosk'].includes(S.look))); // a product that can be set further back on its table, counter or desk
+const prodBack = () => (backOk() && S.surf && S.surf.back ? clamp(S.surf.back, 0, 600) / 1000 : 0); // how far back from the usual place (5 cm in from the front edge), m
 const surfName = () => SURF_NAME[S.place] || (barTable() ? ['바 테이블', 'bar table'] : officeDesk() ? ['책상', 'desk'] : null); // what the product stands on, or the table or desk set by a stool or chair
 function expSurfOk() { return !carried() && !!surfName() && surface.children.length > 0; } // something it stands on (or hangs on) to take along
 const vanD = () => clamp(((S.surf && S.surf.vanD) || 200) / 1000, 0.08, 0.4); // the vanity ledge's depth (m)
@@ -156,8 +158,9 @@ function deskLayout() {
   if (S.source === 'box' && S.look === 'monitor') { const Dm = Math.max(0.65, P.D + 0.45), zmm = -Math.max(0.26, Dm - 0.15); return { W: Math.max(1.2, P.W * (monCount() === 3 && dv('mcount') !== '3u' ? 2.8 : monCount() >= 2 ? 1.9 : 1) + 0.5), D: Dm, xc: 0, zf: zmm + P.D / 2, zm: zmm, mon: true }; } // a monitor takes the desk monitor's place
   if (S.source === 'box' && S.look === 'mouse') return { W: 1.2, D, xc: S.style === 'vertical' ? 0.36 : 0.3, zf: -0.15 + P.D / 2, zm, mouse: true }; /* a vertical mouse a little further out, in line with the forearm, so the wrist stays straight */ // a mouse takes the desk mouse's place
   if (kbd) { const xc = -keyboardLayout(P.W, P.D).home.x, mouseX = Math.max(0.3, xc + P.W / 2 + 0.075); return { W: Math.max(1.2, 2 * (mouseX + 0.12)), D, xc, zf: -0.07, zm, kbd, mouseX }; } // a keyboard takes the desk keyboard's place, the person in front of its letters (not the number pad), the mouse moved out past it
-  const xc = Math.max(0.42, 0.36 + P.W / 2), W = Math.max(1.2, 2 * (xc + P.W / 2 + 0.06)); // clear of the monitor (to 0.27) and the mouse (to 0.33)
+  const xc = Math.max(0.42, 0.36 + P.W / 2), W = Math.max(1.2, 2 * (xc + P.W / 2 + 0.06)), bk = prodBack(); // clear of the monitor (to 0.27) and the mouse (to 0.33); bk: set further back, as asked
   const zc = clamp(deskItem() ? -(0.1 + P.D / 2) : P.H > 0.3 || P.D > 0.25 ? zm : -0.3, -(D - 0.03) + P.D / 2, -0.06 - P.D / 2); // tall or deep things line up with the monitor; a ring or a sheet lies near the front
+  if (bk) { const z = zc - bk; return { W, D: Math.max(D, -z + P.D / 2 + 0.06), xc, zf: z + P.D / 2, zm, lap }; } // that much further back than usual, the desk deeper to hold it
   return { W, D, xc, zf: zc + P.D / 2, zm, lap };
 }
 
@@ -3642,7 +3645,7 @@ function buildSurface() {
     return;
   }
   if (S.place === 'counter') {
-    const w = Math.max(1.1, E.w + 0.6), d = Math.max(0.6, E.d + 0.12), h = SURF.counter;
+    const w = Math.max(1.1, E.w + 0.6), d = Math.max(0.6, E.d + 0.07 + EDGE), h = SURF.counter;
     box(surface, w, h - 0.13, d, E.c, 0.1 + (h - 0.13) / 2, EDGE - d / 2, mats.surface);
     box(surface, w, 0.1, d - 0.07, E.c, 0.05, EDGE - 0.07 - (d - 0.07) / 2, mats.surface);
     box(surface, w + 0.02, 0.03, d + 0.02, E.c, h - 0.015, EDGE - d / 2 + 0.01, mats.surfaceTop);
@@ -3678,7 +3681,7 @@ function buildSurface() {
     else if (pr > 0 || glass) put(pr > 0 ? new RoundedBoxGeometry(pl.w, pl.h, pl.d, 6, pr) : new THREE.BoxGeometry(pl.w, pl.h, pl.d)); // rounded edges, as set
     else box(surface, pl.w, pl.h, pl.d, E.c, pl.h / 2, -E.d / 2, mats.surface); // centred under the product (or the row of mockups, fronts in line)
   } else if (S.place === 'table') {
-    const w = Math.max(1.0, E.w + 0.6), d = Math.max(0.7, E.d + 0.25), h = SURF.table;
+    const w = Math.max(1.0, E.w + 0.6), d = Math.max(0.7, E.d + 0.2 + EDGE), h = SURF.table;
     box(surface, w, 0.03, d, E.c, h - 0.015, EDGE - d / 2, mats.surfaceTop);
     for (const sx of [-1, 1]) for (const sz of [0, 1]) box(surface, 0.04, h - 0.03, 0.04, E.c + sx * (w / 2 - 0.05), (h - 0.03) / 2, EDGE - 0.05 - sz * (d - 0.1), mats.surface);
   }

@@ -2,6 +2,7 @@
 /* ---------- update pipeline ---------- */
 let builtRow = '';
 function refresh(o = {}) {
+  EDGE = 0.05 + (S.place === 'desk' ? 0 : prodBack()); // the table's or counter's front edge: further out from the product when it is set back
   if (typeof PEN !== "undefined") PEN.ver++; // the pen keeps a still drawing until something changes
   { const k = S.source + '|' + S.pkey, st = $('fileStatus'); if (refresh.pk !== undefined && k !== refresh.pk && S.source !== 'model' && st && st.dataset.dyn) { delete st.dataset.dyn; st.textContent = L('SolidWorks·Rhino 모델은 STL이나 OBJ로 내보내면 들어가요. 단위는 크기를 보고 추정해요.', 'Export SolidWorks or Rhino models as STL or OBJ. The unit is guessed from the size.'); } refresh.pk = k; } // another product chosen: the note about the last file goes back to the standing one
   if (S.source === 'box' && S.look === 'tv') { const t = tvScreen(), h = t.sh + 2 * t.b + t.standH; if (S.h !== h) { S.h = h; o = { ...o, rebuild: true }; } } // a TV's stand comes and goes with the wall
@@ -335,9 +336,10 @@ function syncUI() {
     const NM = { table: ['테이블', 'Table'], desk: ['책상', 'Desk'], counter: ['조리대', 'Counter'], vanity: ['젠다이 높이', 'Ledge height'], plinth: ['단상 H', 'Plinth H'], air: ['공중 높이', 'Height'], wall: ['벽 중심 높이', 'Wall centre'] };
     const on = !!NM[S.place] && !isFurniture(), mm = S.place === 'wall' ? (winLook() ? winSill() : wallMid()) : Math.round(SURF[S.place] * 1000), lim = S.place === 'wall' && winLook() ? [0, 2000] : SURF_LIM[S.place] || [400, 1200];
     $('surfRow').hidden = !on;
-    $('surfReset').hidden = !on && !viewDistOn(); $('surfReset').disabled = !(S.surf && (S.surf[S.place] != null || (viewDistOn() && S.surf.viewD != null) || (S.place === 'wall' && S.surf.sill != null) || (S.place === 'plinth' && (S.surf.plinthW != null || S.surf.plinthD != null || S.surf.plinthR != null || S.surf.plinthForm != null || S.surf.plinthMat != null))));
+    $('surfReset').hidden = !on && !viewDistOn(); $('surfReset').disabled = !(S.surf && ((backOk() && S.surf.back) || S.surf[S.place] != null || (viewDistOn() && S.surf.viewD != null) || (S.place === 'wall' && S.surf.sill != null) || (S.place === 'plinth' && (S.surf.plinthW != null || S.surf.plinthD != null || S.surf.plinthR != null || S.surf.plinthForm != null || S.surf.plinthMat != null))));
     if (on && S.place === 'wall' && winLook()) NM.wall = ['창 아래 높이', 'Sill height'];
     if (on) { $('surfLab').textContent = L(...NM[S.place]); for (const id of ['surfIn', 'surfNum']) { $(id).min = lim[0]; $(id).max = lim[1]; if (document.activeElement !== $(id)) $(id).value = mm; } }
+    { const ok = backOk(); $('backRow').hidden = !ok; if (ok) { const v = (S.surf && S.surf.back) || 0; for (const id of ['backD', 'backDn']) if (document.activeElement !== $(id)) $(id).value = v; } } // set further back on the table
     $('vanityRows').hidden = !(S.place === 'vanity' && !isFurniture()); if (S.place === 'vanity') for (const [id, v] of [['vanD', vanD()], ['vanDn', vanD()], ['vanGap', vanGap()], ['vanGapn', vanGap()], ['vanSink', vanSink()], ['vanSinkn', vanSink()], ['vanTap', vanTap()], ['vanTapn', vanTap()]]) if (document.activeElement !== $(id)) $(id).value = Math.round(v * 1000);
     const pl = S.place === 'plinth' && !isFurniture();
     $('plinthRows').hidden = !pl;

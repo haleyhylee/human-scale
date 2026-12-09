@@ -295,7 +295,7 @@ function setLv(el, level, label = lvText(level), icon = level) {
   el.setAttribute('role', 'img'); el.setAttribute('aria-label', label); el.title = label;
 }
 const RANK = { good: 0, info: 0, warn: 1, bad: 2 };
-const EDGE = 0.05; // front edge of a table or counter (product front face sits at z = 0)
+let EDGE = 0.05; // front edge of a table or counter (product front face sits at z = 0): 5 cm in front of it, more when the product is set back (prodBack, set in refresh)
 
 const S = {
   mode: 'use', view: 'third', guides: true, lens: 35, lensFP: 24, posture: 'stand',
