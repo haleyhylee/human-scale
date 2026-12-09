@@ -3388,7 +3388,7 @@ function consoleGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, dark = new THREE.MeshStandardMaterial({ color: 0x232427, roughness: 0.45 }), btn = (x, y, r, m) => own(new THREE.CylinderGeometry(r, r, 0.004, 24).rotateX(Math.PI / 2).translate(x, y, 0.001), m);
   const dpad = (x, y, s) => { own(new RoundedBoxGeometry(s, s * 0.33, 0.006, 1, 0.0015).translate(x, y, 0.001), dark); own(new RoundedBoxGeometry(s * 0.33, s, 0.006, 1, 0.0015).translate(x, y, 0.001), dark); };
   if (S.style === 'hybrid') {
-    const jw = Math.min(0.036, W * 0.15), sw = W - 2 * jw, m = new THREE.MeshStandardMaterial({ color: S.color ? mats.foam.color : 0xff4f4f, roughness: 0.5 }), m2 = new THREE.MeshStandardMaterial({ color: S.color ? mats.foam.color : 0x2fb8e6, roughness: 0.5 });
+    const jw = Math.min(0.036, W * 0.15), sw = W - 2 * jw, m = new THREE.MeshStandardMaterial({ color: S.color ? mats.foam.color : 0xf26b1d, roughness: 0.5 }), m2 = new THREE.MeshStandardMaterial({ color: S.color ? mats.foam.color : 0x2fb8e6, roughness: 0.5 });
     own(new RoundedBoxGeometry(sw, H, D, 3, 0.004).translate(0, H / 2, cz), dark);
     const scw = sw - 0.012, sch = Math.min(H - 0.014, scw * 9 / 16); own(new THREE.PlaneGeometry(scw, sch).translate(0, H / 2, 0.0005), userImgMat('screen', scw, sch) || screenLit());
     for (const sx of [-1, 1]) { const x = sx * (sw / 2 + jw / 2); own(new RoundedBoxGeometry(jw, H, D, 4, jw * 0.45).translate(x, H / 2, cz), sx < 0 ? m : m2);
@@ -4994,7 +4994,7 @@ function edgeHand(f, s, g) {
   const W = f.origin.clone().addScaledVector(f.Yp, g.up).addScaledVector(f.Xp, -s * f.D3.W / 2).addScaledVector(inward, g.inset).addScaledVector(f.n, -(f.D3.D + HD.palmT / 2 + 0.002 + (S.look === 'book' && S.source === 'box' && handKind() === 'sheet' ? 0.006 : 0))); // a big book held in both hands sits a little off the palms, so its bottom edge rides clear of the forearms
   return { F, W };
 }
-const CONS_BY = { hybrid: { a: 60, up: -0.05 }, brick: { a: 40, up: 0.02 } }, consG = () => CONS_BY[S.style] || CONS_BY.brick; // a console's grip: how far the fingers tip in across its back, how high up its side the wrist comes (share of H)
+var CONS_BY = { hybrid: { a: 60, up: -0.05 }, brick: { a: 6, up: -0.25 } }, consG = () => CONS_BY[S.style] || CONS_BY.brick; // a console's grip: how far the fingers tip in across its back, how high up its side the wrist comes (share of H)
 function edgeGrip(kind) {
   const HD = S.A.hd, D3 = dims(), half = D3.W / 2, pl = HD.palmLen, pw = HD.palmW, reach = pl + HD.fingers[1].L.reduce((x, y) => x + y, 0), clear = 0.008 + D3.D;
   const at = (t) => 0.5 * pw * Math.cos(t) - 0.38 * pl * Math.sin(t) - clear;
