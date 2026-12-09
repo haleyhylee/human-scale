@@ -890,7 +890,7 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 .scene .ssort[hidden] { display: none; }
 .scene .ssort button { border: 0; background: none; padding: 0; font: 400 12px var(--font-body); color: var(--ink-2); cursor: pointer; }
 .scene .ssort button[aria-pressed="true"] { color: var(--ink); font-weight: 600; }
-.scene .sgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 12px; }
+.scene .sgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 10px; }
 .scene .sgrid .sempty { grid-column: 1 / -1; padding: 18px 0; margin: 0; font-size: 12.5px; color: var(--ink-2); }
 .scene .scard { position: relative; display: flex; flex-direction: column; gap: 6px; cursor: pointer; min-width: 0; outline-offset: 3px; }
 .scene .scimg { position: relative; aspect-ratio: 1 / 1; background: #f3f3f1; border: 1px solid var(--line); overflow: hidden; }
@@ -908,7 +908,7 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 .scene .sdel div { display: flex; gap: 6px; } .scene .sdel .sb { flex: 1 1 0; padding: 0 6px; }
 .scene .sdel .smsg2 { font-size: 11.5px; color: var(--accent); }
 .scene .shp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
-@media (max-width: 560px) { .scene .sgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .scene .sthumb { width: 56px; height: 56px; } .scene .snow { gap: 10px; } .scene .scode { font-size: 18px; letter-spacing: 0.04em; overflow: visible; } .scene .scoderow .sb { padding: 0 10px; } }
+@media (max-width: 560px) { .scene .sgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; } .scene .sctx b { font-size: 11.5px; } .scene .slike { font-size: 11px; } .scene .sthumb { width: 56px; height: 56px; } .scene .snow { gap: 10px; } .scene .scode { font-size: 18px; letter-spacing: 0.04em; overflow: visible; } .scene .scoderow .sb { padding: 0 10px; } }
 .board { min-height: 240px; display: flex; flex-direction: column; gap: 12px; }
 .board .bnote { padding: 14px 16px; border: 1px dashed var(--mute); border-radius: 8px; font-size: 12.5px; line-height: 1.55; color: var(--ink-2); }
 .board .bform { display: flex; flex-direction: column; gap: 8px; }
@@ -12489,6 +12489,7 @@ if (PV) {
   const TIPS = [
     { key: 'hs-hint-turn', mid: true, el: () => canvas, text: () => L('드래그해서 돌려볼 수 있어요', 'Drag to turn it round') },
     { key: 'hs-hint-list', el: () => $('toProducts'), text: () => L('제품 목록에서 골라 보세요', 'Pick a product from the list') },
+    { key: 'hs-hint-scene', el: () => $('btnScene'), text: () => L('지금 화면을 저장하고 다른 사람 장면도 구경해 보세요', 'Save this view, and see what others made') },
     { key: 'hs-hint-play', up: true, el: () => $('btnPlay').closest('.act') || $('btnPlay'), text: () => L('눌러서 사용하는 모습을 재생해 보세요', 'Press to watch it in use') },
   ];
   const seen = (t) => { try { return !!localStorage.getItem(t.key); } catch { return true; } };
@@ -12508,7 +12509,10 @@ if (PV) {
     cur = t; tip = document.createElement('div'); tip.className = 'coach'; tip.setAttribute('role', 'status');
     tip.innerHTML = `<span>${t.text()}</span><button type="button" aria-label="${L('닫기', 'Close')}">×</button>`;
     document.body.append(tip);
-    const w = tip.offsetWidth; tip.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2))}px`; tip.style.top = `${t.mid ? r.top + r.height * 0.7 : t.up ? r.top - tip.offsetHeight - 10 : r.bottom + 10}px`; tip.classList.toggle('mid', !!t.mid); // the view itself: in it, low down, no pointer tip.classList.toggle('up', !!t.up); // Play sits low in the view: the pointer above it
+    const w = tip.offsetWidth, h = tip.offsetHeight; tip.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2))}px`;
+    let up = !!t.up; if (up && r.top - h - 10 < 8) up = false; else if (!up && !t.mid && r.bottom + 10 + h > innerHeight - 8) up = true; // above or below as asked, flipped where there is no room
+    tip.style.top = `${t.mid ? r.top + r.height * 0.7 : up ? r.top - h - 10 : r.bottom + 10}px`;
+    tip.classList.toggle('mid', !!t.mid); tip.classList.toggle('up', !t.mid && up); // the view itself: in it, low down, no pointer; above its button: the pointer under it, down to it
     tip.style.setProperty('--ax', `${r.left + r.width / 2 - parseFloat(tip.style.left)}px`);
     tip.addEventListener('click', done); btn.addEventListener(t.mid ? 'pointerdown' : 'click', () => { if (cur === t) done(); }, { once: true });
     addEventListener('resize', hide); document.addEventListener('scroll', done, true); // it does not follow a scroll: it goes
