@@ -125,7 +125,7 @@ const winSill = () => (winFull() ? 0 : S.surf && S.surf.sill != null ? S.surf.si
 const wallFace = () => (S.place === 'wall' && winLook() ? 0 : -dims().D); // the wall's face: a window sits in the wall, its frame flush with the face; the rest hang in front
 const wallMid = () => (winLook() ? winSill() + S.h * S.scale / 2 : 0) || (S.surf && S.surf.wall) || (S.source === 'box' && S.look === 'tshirt' ? teeMid() : 0) || (S.source === 'box' && S.look === 'wallac' ? 1950 : S.source === 'box' && S.look === 'tv' ? 1100 : 1450); // where its middle hangs (mm): a wall air conditioner high up, the rest at eye height
 const SURF_NAME = { plinth: ['단상', 'plinth'], table: ['테이블', 'table'], desk: ['책상', 'desk'], counter: ['조리대', 'counter'], vanity: ['젠다이', 'vanity'], wall: ['벽', 'wall'] };
-const backOk = () => ['table', 'counter', 'desk'].includes(S.place) && !isFurniture() && !(S.source === 'box' && S.look === 'dmirror' && dv('hug') === 'on') && !(S.place === 'desk' && (S.shape === 'laptop' || ['keyboard', 'mouse', 'monitor', 'kiosk'].includes(S.look))); // a product that can be set further back on its table, counter or desk
+const backOk = () => ['table', 'counter', 'desk'].includes(S.place) && !isFurniture() && !(S.place === 'desk' && (S.shape === 'laptop' || ['keyboard', 'mouse', 'monitor', 'kiosk'].includes(S.look))); // a product that can be set further back on its table, counter or desk
 const prodBack = () => (backOk() && S.surf && S.surf.back ? clamp(S.surf.back, -50, 600) / 1000 : 0); // how far back (− forward, to flush with the edge) from the usual place 5 cm in from the front edge, m
 const surfName = () => SURF_NAME[S.place] || (barTable() ? ['바 테이블', 'bar table'] : officeDesk() ? ['책상', 'desk'] : null); // what the product stands on, or the table or desk set by a stool or chair
 function expSurfOk() { return !carried() && !!surfName() && surface.children.length > 0; } // something it stands on (or hangs on) to take along
@@ -3817,18 +3817,26 @@ function hugLayout() {
   const bw = S.bow || 0, chin = (th) => { HUG = { th, bow: bowFor(th) + bw }; return hugChin(basePose(A, PP(), 0, 0), A); }; // a set head bow comes on top
   let th = 0;
   if (chin(0).y > want) { let lo = 0, hi = 80; for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (chin(m).y > want) lo = m; else hi = m; } th = (lo + hi) / 2; } // leaned till the chin comes down onto it
-  const auto = th; if (S.stoop != null) th = Math.min(S.stoop, auto); // a set stoop: leaned that far, the chin held over the frame (no further than onto it)
-  const c = chin(th); HUG = { th, bow: bowFor(th) + bw, auto };
-  let zH = top.z + c.z; // sat so the chin is over the frame
-  if (['table', 'counter'].includes(S.place)) { // never through the table: its front edge comes just clear of the body where the body is at its top, the mirror drawn in to the chest
-    const P = basePose(A, PP(), 0, 0), deskY = SURF[S.place], perp = new V3(0, -P.spine.z, P.spine.y); let zf = -Infinity;
+  let auto = th; if (S.stoop != null) th = Math.min(S.stoop, auto); // a set stoop: leaned that far, the chin held over the frame (no further than onto it)
+  let c = chin(th), zH = top.z + c.z; // sat so the chin is over the frame
+  const deskY = human.worldToLocal(holder.localToWorld(new V3(0, 0, 0))).y, front = () => { // how far forward the body comes below the top: its belly, or knees too high to go under
+    const P = basePose(A, PP(), 0, 0), perp = new V3(0, -P.spine.z, P.spine.y); let zf = -Infinity;
     for (const [f, , hd, z0] of torsoKeys(A, PERSONAS[S.persona])) { const q = P.pelvis.clone().addScaledVector(P.spine, f * A.torso).addScaledVector(perp, z0 + hd); if (q.y < deskY + 0.03) zf = Math.max(zf, q.z); }
-    for (const L of P.legs) zf = Math.max(zf, L.knee.y + 0.07 > deskY - 0.035 ? L.knee.z + 0.06 : -Infinity); // knees too high to go under it: they meet its edge
-    if (!Number.isFinite(zf)) zf = 0.12;
-    let edge = zH - zf - 0.015;
-    if (edge < 0.012) { edge = 0.012; zH = edge + zf + 0.015; } // the mirror can come no nearer than the table's edge: the chin falls a little short
+    for (const L of P.legs) zf = Math.max(zf, L.knee.y + 0.07 > deskY - 0.035 ? L.knee.z + 0.06 : -Infinity);
+    return Number.isFinite(zf) ? zf : 0.12; };
+  const bk = S.surf && S.surf.back ? clamp(S.surf.back, -50, 600) / 1000 : 0; let need = -Infinity; // the body's front no nearer than this (world z)
+  if (['table', 'counter'].includes(S.place)) { // the table's front edge just clear of the body (the mirror drawn in to the chest), then moved by the set offset:
+    // nearer the product (−) leaves a gap at the chest; further (+) and the person sits back from it and leans in further to reach
+    const auto0 = Math.max(0.012, zH - front() - 0.015), edge = Math.max(0, auto0 + bk);
     if (Math.abs(edge - EDGE) > 1e-4) { EDGE = edge; buildSurface(); }
+    need = edge + 0.015;
+  } else if (S.place === 'desk') { surface.updateMatrixWorld(true); need = new THREE.Box3().setFromObject(surface).max.z + 0.015; } // the desk set: its front edge where it is
+  if (zH - front() < need) { // too near for the table: sat back to clear it, leaning in until the chin reaches the frame (over its top, or up to its front lower down)
+    const frontZ = h.g.localToWorld(new V3(0, h.top.y, h.zf)).z, reach = (t) => { const q = chin(t), z = need + front() - q.z; return z - (q.y >= want ? top.z : frontZ + 0.012); };
+    if (S.stoop == null) { let best = th, bv = reach(th); for (let t = th + 1; bv > 0.008 && t <= 70; t += 1) { const v = reach(t); if (v < bv - 1e-4) { bv = v; best = t; } } th = best; auto = th; } // the least lean that reaches it, or else the nearest it gets (leaning further only brings the belly into the edge)
+    c = chin(th); zH = need + front();
   }
+  HUG = { th, bow: bowFor(th) + bw, auto };
   human.position.x = top.x; human.position.z = zH; human.updateMatrixWorld(true);
 }
 // the fingers of a hand round the cylinder body: each joint bent just enough to lie along the surface (or along the other hand's fingers,
