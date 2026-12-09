@@ -385,7 +385,7 @@ function syncUI() {
   segSet('postureSeg', 'posture', A.seated ? 'sit' : 'stand');
   const st = furn(), noSit = st === 'sink' || st === 'drawer' || st === 'wardrobe';
   for (const b of $('postureSeg').children) b.disabled = !!p.seated || A.chair === 'product' || (noSit && b.dataset.posture === 'sit') || (atDesk() && b.dataset.posture === 'stand');
-  { const own = PERSONAS[S.persona].stoop || 0, v = S.stoop ?? own; $('stoopField').hidden = !!A.seated; $('stoopIn').value = v; $('stoopOut').textContent = `${v}°`; $('stoopReset').disabled = v === own; } // the back's stoop: standing only
+  { const own = A.seated ? 0 : PERSONAS[S.persona].stoop || 0, v = S.stoop ?? own; $('stoopIn').value = v; $('stoopOut').textContent = `${v}°`; $('stoopReset').disabled = v === own; const b = S.bow || 0; $('bowIn').value = b; $('bowOut').textContent = `${b}°`; $('bowReset').disabled = !b; } // the back's bend (an older person's own when standing) and the head's
   const prop = A.chair === 'prop', pr = prop ? PROPS[A.prop] : null;
   $('seatField').hidden = !prop;
   if (prop) {

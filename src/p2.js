@@ -300,7 +300,7 @@ const EDGE = 0.05; // front edge of a table or counter (product front face sits 
 const S = {
   mode: 'use', view: 'third', guides: true, lens: 35, lensFP: 24, posture: 'stand',
   ceil: { on: false, std: 'ko', h: 2300, w: 4000, d: 4000, t: 9.5 }, // t: the slab's thickness (mm), its underside at h // a ceiling over the scene, kept from product to product
-  persona: 'adultF', height: PERSONAS.adultF.h, bmi: PERSONAS.adultF.bmi, stoop: null, // stoop: the back's bend in degrees (null: the person's own)
+  persona: 'adultF', height: PERSONAS.adultF.h, bmi: PERSONAS.adultF.bmi, stoop: null, bow: 0, // bow: the head bowed further, in degrees; stoop: the back's bend in degrees (null: the person's own)
   source: 'box', preset: 'cube', pkey: 'cube', name: '큐브', shape: 'box', style: null, w: 80, d: 80, h: 80, scale: 1, base: { w: 80, d: 80, h: 80 }, screen: false, det: {},
   seatMode: 'fixed', seatH: 450, lift: 0, look: null, ringSize: 11, noHand: false, noCtrl: true, ghost: true,
   place: 'plinth', face: 'front', ctrl: 40, action: 'press',
@@ -390,7 +390,8 @@ function ik2(S0, T, a, b, pole) {
 /* skeleton in the body's own frame: feet on y = 0, facing +Z, right side = -X */
 function basePose(A, p, flex, nodK = 0) { // nodK: how far into the action (the head bows only then)
   const H = A.H;
-  const th = deg(flex + (A.seated ? 0 : p.stoop || 0));
+  const stp = A.seated ? S.stoop || 0 : p.stoop || 0; // seated: only a bend that is set (an older person sits up)
+  const th = deg(flex + stp);
   const P = { legs: [] };
   if (!A.seated) {
     const leg = A.thigh + A.shank;
@@ -415,7 +416,7 @@ function basePose(A, p, flex, nodK = 0) { // nodK: how far into the action (the 
   }
   P.spine = new V3(0, Math.cos(th), Math.sin(th));
   P.neckBase = P.pelvis.clone().addScaledVector(P.spine, A.torso);
-  const nth = A.headRecline != null && th < 0 ? th + A.headRecline : (th < 0 ? th * 0.3 : th * 0.55) + (p.stoop && !A.seated ? deg(8) * Math.min(1, p.stoop / 10) : 0) + (S.nod || 0) * nodK; // leaning back, the head stays more upright; S.nod: bowed to look down at something, while acting
+  const nth = A.headRecline != null && th < 0 ? th + A.headRecline : (th < 0 ? th * 0.3 : th * 0.55) + (stp ? deg(8) * Math.min(1, stp / 10) : 0) + (S.nod || 0) * nodK + deg(S.bow || 0); // S.bow: the head bowed as set // leaning back, the head stays more upright; S.nod: bowed to look down at something, while acting
   P.neckDir = new V3(0, Math.cos(nth), Math.sin(nth));
   P.headFwd = new V3(0, -Math.sin(nth), Math.cos(nth));
   P.neckTop = P.neckBase.clone().addScaledVector(P.neckDir, A.neckLen);
