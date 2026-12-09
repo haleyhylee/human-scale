@@ -137,7 +137,7 @@ const dimRound = (v) => (S.shape === 'ring' ? Math.round(v * 10) / 10 : Math.rou
 const dimMin = (key) => (S.shape === 'ring' ? (key === 'h' ? 0 : 0.5) : 1);
 for (const [id, key] of [['pW', 'w'], ['pD', 'd'], ['pH', 'h']]) {
   $(id).addEventListener('change', (e) => {
-    setDimRaw(key, clamp(dimRound(+e.target.value || 0), dimMin(key), 3000));
+    setDimRaw(key, clamp(dimRound(+e.target.value || 0), dimMin(key), Math.max(S.w, S.d, S.h) > 3000 ? 30000 : 3000));
     refresh({ rebuild: true });
   });
 }

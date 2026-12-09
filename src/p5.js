@@ -216,9 +216,9 @@ function segSet(id, key, val) { for (const b of $(id).children) b.setAttribute('
 function setNum(id, v) { const el = $(id); if (document.activeElement !== el) el.value = v; }
 
 let dimR = null;
-const NO_CTRL = new Set(['umbrella', 'console', 'ladder', 'cardterm', 'beer', 'pet', 'servebot', 'dishwasher', 'lightswitch', 'atm', 'vending', 'elevcall', 'doorlock', 'kiosk', 'book', 'frame', 'banner', 'aboard', 'signstand', 'snowman', 'teddy', 'pan', 'pot', 'kettle', 'cushion', 'pencase', 'lipstick', 'tube', 'cream', 'plate', 'dish', 'bowl', 'jar', 'plinthp', 'wallac', 'window', 'pendant', 'armlamp', 'monitor', 'pillow', 'shelf', 'dmirror', 'tv', 'ledmask']); // nothing on them to press: no controls section at all
+const NO_CTRL = new Set(['racket', 'crate', 'skateboard', 'pingpong', 'tennis', 'hoop', 'goal', 'boneph', 'earhook', 'earbud', 'umbrella', 'console', 'ladder', 'cardterm', 'beer', 'pet', 'servebot', 'dishwasher', 'lightswitch', 'atm', 'vending', 'elevcall', 'doorlock', 'kiosk', 'book', 'frame', 'banner', 'aboard', 'signstand', 'snowman', 'teddy', 'pan', 'pot', 'kettle', 'cushion', 'pencase', 'lipstick', 'tube', 'cream', 'plate', 'dish', 'bowl', 'jar', 'plinthp', 'wallac', 'window', 'pendant', 'armlamp', 'monitor', 'pillow', 'shelf', 'dmirror', 'tv', 'ledmask']); // nothing on them to press: no controls section at all
 /* slider range and step that suit the product's size: 1 mm for hand-held things, 5 mm for appliances, 10 mm for furniture */
-const dimScale = (big) => (big <= 1000 && rowProp() ? { min: 1, max: 1000, step: 1 } /* mockup solids: up to a metre on the slider */ : big <= 300 ? { min: 1, max: 300, step: 1 } : big <= 1000 ? { min: 10, max: 1500, step: 5 } : { min: 10, max: 3000, step: 10 });
+const dimScale = (big) => (big <= 1000 && rowProp() ? { min: 1, max: 1000, step: 1 } /* mockup solids: up to a metre on the slider */ : big <= 300 ? { min: 1, max: 300, step: 1 } : big <= 1000 ? { min: 10, max: 1500, step: 5 } : big <= 3000 ? { min: 10, max: 3000, step: 10 } : { min: 100, max: 30000, step: 50 });
 const RING_DIMS = { w: { min: 1, max: 12, step: 0.5 }, d: { min: 0.8, max: 4, step: 0.1 }, h: { min: 0, max: 12, step: 0.5 } };
 const furnHintText = () => ({
   toilet: L('H는 변기 시트 윗면 높이예요(보통 40~43cm). D는 벽에서 앞끝까지예요.', 'H is the top of the seat (usually 40–43 cm). D runs from the wall to the front.'),
@@ -505,7 +505,7 @@ function fitView() {
   for (const C of [controlsO, controlsP]) { const dmp = C.enableDamping; C.enableDamping = false; C.update(); C.enableDamping = dmp; } // spend what is left of a turn still easing out, before the angle is read and the camera set afresh
   const C0 = isOrtho() ? controlsO : controlsP, turnable = S.view === 'third' || S.view === 'bird';
   const keep = camMoved && lastFit && lastFit.view === S.view && turnable && cam === C0.object ? cam.position.clone().sub(C0.target).normalize() : null; // the angle the person turned to: kept when the scene changes; only the framing is fitted afresh
-  const box3 = fitBox(), c = box3.getCenter(new V3()), s = box3.getSize(new V3()); camMoved = !!keep; lastFit = { c: c.clone(), s: s.clone(), view: S.view };
+  const box3 = fitBox(), c = box3.getCenter(new V3()), s = box3.getSize(new V3()); const R = Math.max(10, s.length()); orthoCam.far = Math.max(60, 3 * R); orthoCam.updateProjectionMatrix(); // a court or a goal: the camera stands back past it, so none of it is cut off camMoved = !!keep; lastFit = { c: c.clone(), s: s.clone(), view: S.view };
   const w = stage.clientWidth || 1, h = stage.clientHeight || 1, aspect = w / h;
   const ins = overlayInsets();
   const f = clamp((ins.h - ins.top - ins.bot) / ins.h, 0.45, 1); // share of the height left free
@@ -517,12 +517,12 @@ function fitView() {
     else if (S.view === 'side') { ww = s.z; hh = s.y; }
     else if (S.view === 'top') { ww = s.x; hh = s.z; up = new V3(0, 0, -1); }
     else { /* isometric: from where the third-person view looks, all three axes foreshortened alike, sized to what the box spans on screen */
-      const d = keep || isoDir(); orthoCam.up.set(0, 1, 0); orthoCam.position.copy(c).addScaledVector(d, 10); orthoCam.lookAt(c); orthoCam.updateMatrixWorld(true); // from where the third-person view looks, at the isometric's own height (35°)
+      const d = keep || isoDir(); orthoCam.up.set(0, 1, 0); orthoCam.position.copy(c).addScaledVector(d, R); orthoCam.lookAt(c); orthoCam.updateMatrixWorld(true); // from where the third-person view looks, at the isometric's own height (35°)
       const lo = new V3(1e9, 1e9, 1e9), hi = new V3(-1e9, -1e9, -1e9); for (let i = 0; i < 8; i++) { const q = new V3(i & 1 ? box3.max.x : box3.min.x, i & 2 ? box3.max.y : box3.min.y, i & 4 ? box3.max.z : box3.min.z).applyMatrix4(orthoCam.matrixWorldInverse); lo.min(q); hi.max(q); }
       ww = hi.x - lo.x; hh = hi.y - lo.y; up = new V3(0, 1, 0).sub(d.clone().multiplyScalar(d.y)).normalize(); }
     const flat = S.view === 'front' || S.view === 'side', half = Math.max(hh / (2 * f), ww / (2 * aspect)) * (flat ? 1.04 : 1.12) + (flat ? 0.015 : 0.03); // the flat views: the person as big as the room between the buttons allows
     const cc = c.clone().addScaledVector(up, off * 2 * half);
-    const back = (S.place === 'back' && kind() === 'pack') !== !!S.viewFlip, pos = S.view === 'front' ? new V3(cc.x, cc.y, back ? box3.min.z - 5 : box3.max.z + 5) /* worn on the back: its own front, from behind; or turned round to the back */ : S.view === 'side' ? new V3(S.viewFlip ? box3.min.x - 5 : box3.max.x + 5, cc.y, cc.z) : S.view === 'bird' ? cc.clone().addScaledVector(keep || isoDir(), 10) : new V3(cc.x, S.viewFlip ? box3.min.y - 5 : box3.max.y + 5, cc.z); /* isometric; from above, or from underneath */
+    const back = (S.place === 'back' && kind() === 'pack') !== !!S.viewFlip, pos = S.view === 'front' ? new V3(cc.x, cc.y, back ? box3.min.z - R / 2 : box3.max.z + R / 2) /* worn on the back: its own front, from behind; or turned round to the back */ : S.view === 'side' ? new V3(S.viewFlip ? box3.min.x - R / 2 : box3.max.x + R / 2, cc.y, cc.z) : S.view === 'bird' ? cc.clone().addScaledVector(keep || isoDir(), R) : new V3(cc.x, S.viewFlip ? box3.min.y - R / 2 : box3.max.y + R / 2, cc.z); /* isometric; from above, or from underneath */
     Object.assign(orthoCam, { left: -half * aspect, right: half * aspect, top: half, bottom: -half, zoom: 1 });
     orthoCam.up.copy(S.view === 'bird' ? new V3(0, 1, 0) : up); orthoCam.position.copy(pos); orthoCam.lookAt(cc); // the isometric turns about the vertical: the world's up keeps it level as it turns
     orthoCam.updateProjectionMatrix();
@@ -535,7 +535,7 @@ function fitView() {
   } else {
     cam = perspCam; controlsO.enabled = false; controlsP.enabled = S.view !== 'first';
     perspCam.fov = lensFov(S.view === 'first' ? S.lensFP : S.lens); // 1-person starts wide, close to what eyes take in
-    perspCam.aspect = aspect; perspCam.updateProjectionMatrix();
+    perspCam.aspect = aspect; perspCam.far = Math.max(80, 4 * R); controlsP.maxDistance = Math.max(20, 2 * R); perspCam.updateProjectionMatrix();
     if (S.view === 'first') return;
     // 3인칭 looks from the side at eye level
     const dir = keep ? keep.clone() : viewDir(S.view);
