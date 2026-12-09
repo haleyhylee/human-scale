@@ -75,7 +75,7 @@ function kind() {
   if (S.look === 'luggage' || S.look === 'trolley' || S.look === 'stroller' || S.look === 'cart' || S.look === 'shoptrolley' || S.look === 'wagon' || S.look === 'boxcart' || S.look === 'handtruck' || S.look === 'umbrellaL' || S.look === 'cane') return 'luggage';
   if (S.look === 'tablelamp' || S.look === 'mushroom' || S.look === 'tasklamp') return 'lamp';
   if (S.shape === 'laptop' || S.look === 'keyboard') return 'laptop'; // a laptop or a keyboard: typed on, on a table or the desk
-  if (S.shape === 'cup' || S.look === 'tumbler' || S.look === 'beer' || S.look === 'pet' || S.look === 'case' || S.look === 'pouch') return 'small';
+  if (S.shape === 'cup' || S.look === 'tumbler' || S.look === 'beer' || S.look === 'pet' || S.look === 'tocup' || S.look === 'case' || S.look === 'pouch') return 'small';
   if (S.look === 'purifier' || S.look === 'coffee') return 'dispenser';
   if (S.source === 'box' && S.look === 'kiosk') return dv('kstand') === 'off' ? 'lamp' : 'floor'; // on its own column and base, or set on a table
   if (S.source === 'box' && (S.look === 'banner' || S.look === 'aboard' || S.look === 'signstand' || S.look === 'fmirror')) return 'floor'; // signs stand on the floor (or a plinth): never on a table, a ledge or in the hand
@@ -391,6 +391,7 @@ DETAIL.ladder = [{ k: 'climb', ko: '올라서기', en: 'Stand on it', opts: [['o
 const CUSH_ROWS = [{ k: 'cush', ko: '방석', en: 'Seat cushion', opts: [['off', '없음', 'None'], ['on', '올리기', 'On']], def: 'off', apply: true }, { ...DR('cushT', '방석 두께', 'Cushion thickness', 10, 100, 40, 5), show: () => dv('cush') === 'on', apply: true }];
 DETAIL.podium = [{ k: 'pmic', ko: '발표용 마이크', en: 'Lectern mic', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }];
 DETAIL.chair.push(...CUSH_ROWS); DETAIL.office.push(...CUSH_ROWS); // a cushion on a chair or an office chair
+DETAIL.tocup = [{ k: 'cupm', ko: '컵', en: 'Cup', opts: [['paper', '종이', 'Paper'], ['clear', '투명', 'Clear']], def: 'paper' }, { k: 'lid', ko: '뚜껑', en: 'Lid', opts: [['flat', '플랫 리드', 'Flat lid'], ['dome', '돔 리드', 'Dome lid']], def: 'flat' }, { k: 'sleeve', ko: '슬리브', en: 'Sleeve', opts: [['off', '없음', 'None'], ['on', '끼우기', 'On']], def: 'off' }];
 DETAIL.basin = [{ k: 'bowl', ko: '보울 모양', en: 'Bowl shape', opts: [['oval', '타원', 'Oval'], ['rect', '사각', 'Rectangular']], def: 'oval' }];
 DETAIL.door = [DR('jamb', '문틀 폭 (0 = 틀 없는 문)', 'Frame width (0 = no frame)', 0, 150, 50)]; // W and H are the whole opening with its frame
 const doorLeaf = () => { const j = (+dv('jamb') || 0) / 1000 * S.scale, W = dims().W, H = dims().H; return { w: W - 2 * j - (j ? 0.006 : 0), h: H - j - (j ? 0.006 : 0.003) }; }; // the leaf itself, inside its frame
@@ -494,7 +495,7 @@ function detKind() {
   if (S.look === 'mouse' && S.source === 'box') return S.style === 'vertical' ? 'mouseV' : null;
   if (S.look === 'monitor' && S.source === 'box') return S.style === 'curved' ? 'monitorC' : 'monitor';
   if (S.look === 'frame' && S.source === 'box') return 'pframe'; // a picture frame (the shape 'frame', an open box frame, has its own rows)
-  if (['kiosk', 'pan', 'pot', 'fridge', 'washer', 'humidifier', 'bin', 'signstand', 'fmirror', 'tshirt', 'bed', 'aboard', 'banner', 'standac', 'wallac', 'cushion', 'window', 'basin'].includes(S.look) && S.source === 'box') return S.look; // plates and bowls share the lathe, not the choices
+  if (['kiosk', 'pan', 'pot', 'fridge', 'washer', 'humidifier', 'bin', 'signstand', 'fmirror', 'tshirt', 'bed', 'aboard', 'banner', 'standac', 'wallac', 'cushion', 'window', 'basin', 'tocup'].includes(S.look) && S.source === 'box') return S.look; // plates and bowls share the lathe, not the choices
   if (['tube', 'pump', 'lipstick', 'cream', 'trap', 'bowl', 'jar', 'trolley', 'stroller'].includes(S.look) && S.source === 'box') return S.look; // book and disc: the plain mockups' material row
   if (isProp()) return ['cube', 'cyl', 'plinthp', 'plate'].includes(S.pkey) ? 'propR' : S.pkey === 'cone' ? 'cone' : S.pkey === 'sphere' ? 'propS' : S.pkey === 'disc' ? 'disc' : S.look === 'book' ? null : 'prop'; // a book: no material to choose
   if (S.look === 'hobo') return 'hobo';
@@ -2442,6 +2443,7 @@ function buildProduct() {
   else if (S.look === 'pos' && S.shape === 'box') posGeo(holder, W, D, Hh);
   else if (S.look === 'cardterm' && S.shape === 'box') cardTermGeo(holder, W, D, Hh);
   else if ((S.look === 'beer' || S.look === 'pet') && S.shape === 'cyl') drinkGeo(holder, W, Hh);
+  else if (S.look === 'tocup' && S.shape === 'cyl') toCupGeo(holder, W, Hh);
   else if (S.look === 'lightswitch' && S.shape === 'box') lightSwitchGeo(holder, W, D, Hh);
   else if (S.look === 'mic' && S.shape === 'box') micGeo(holder, W, D, Hh);
   else if (S.look === 'spray' && S.shape === 'box') sprayGeo(holder, W, D, Hh);
@@ -3250,6 +3252,36 @@ function cardTermGeo(group, W, D, H) {
   own(new THREE.BoxGeometry(W * 0.7, 0.004, 0.01).translate(0, lo * 0.55, 0.003), dark); // the card slot
 }
 /* drinks: a brown beer bottle, a can, a big PET bottle (W x H, round) */
+/* a takeaway cup: a tapered cup (paper, or clear PET with iced coffee in it), a rolled rim, a flat lid with a sip slot or a domed one with a
+   round opening for a straw, and a corrugated cardboard sleeve round its middle; H includes the lid */
+function toCupGeo(group, W, H) {
+  const R = W / 2, V2 = THREE.Vector2, own = meshIn(group), cz = -R, clear = dv('cupm') === 'clear', dome = dv('lid') === 'dome';
+  const lidH = dome ? Math.min(0.035, H * 0.24) : Math.min(0.013, H * 0.1), ch = H - lidH + 0.003, Rb = R * 0.68, rr = (y) => Rb + (R - 0.002 - Rb) * (y / ch); // the cup's height (the lid's skirt over its rim) and its radius going up
+  const cupM = clear ? new THREE.MeshPhysicalMaterial({ color: 0xeef6f8, roughness: 0.05, transmission: 0.9, thickness: 0.004, transparent: true, opacity: 0.35, side: THREE.DoubleSide }) : mats.foam;
+  own(new THREE.LatheGeometry([new V2(0, 0.002), new V2(Rb - 0.002, 0.002), new V2(Rb - 0.002, 0), new V2(Rb, 0), new V2(rr(ch - 0.004), ch - 0.004)], 64).translate(0, 0, cz), cupM); // the wall
+  own(new THREE.TorusGeometry(R - 0.0015, 0.0017, 8, 64).rotateX(Math.PI / 2).translate(0, ch - 0.003, cz), cupM); // the rolled rim
+  if (clear) { // iced coffee: the coffee, a creamier layer at the top, ice cubes in it
+    const fy = ch * 0.82, inset = 0.0015, liq = (y0, y1, c, o) => own(new THREE.CylinderGeometry(rr(y1) - inset, rr(y0) - inset, y1 - y0, 48).translate(0, (y0 + y1) / 2, cz), new THREE.MeshStandardMaterial({ color: c, roughness: 0.25 })); // opaque, so it shows through the clear wall
+    liq(0.003, fy * 0.78, 0x3b2112, 0.92); liq(fy * 0.78, fy, 0x8a5a36, 0.85);
+    const ice = new THREE.MeshStandardMaterial({ color: 0xe8eef0, roughness: 0.1, metalness: 0.1 });
+    [[0.3, 0.2, 0.62], [-0.35, 0.1, 0.7], [0.05, -0.4, 0.66], [-0.1, 0.4, 0.78], [0.38, -0.25, 0.8]].forEach(([x, z, t], i) => own(new RoundedBoxGeometry(0.022, 0.02, 0.022, 2, 0.004).rotateY(i * 0.7).rotateX(i * 0.4).translate(x * R, fy * t, cz + z * R), ice));
+  }
+  if (dv('sleeve') === 'on') { // the sleeve: corrugated brown card round the middle, following the taper
+    const y0 = ch * 0.3, y1 = ch * 0.72, k = 0.0022, kraft = new THREE.MeshStandardMaterial({ color: 0xa8784a, roughness: 0.9 });
+    own(new THREE.CylinderGeometry(rr(y1) + k, rr(y0) + k, y1 - y0, 64, 1, true).translate(0, (y0 + y1) / 2, cz), kraft);
+    for (const y of [y0, y1]) own(new THREE.TorusGeometry(rr(y) + k, 0.0012, 6, 64).rotateX(Math.PI / 2).translate(0, y, cz), kraft); // its cut edges
+  }
+  const lidM = clear || dome ? new THREE.MeshPhysicalMaterial({ color: 0xf4f8f9, roughness: 0.08, transmission: 0.85, transparent: true, opacity: 0.45, side: THREE.DoubleSide }) : new THREE.MeshStandardMaterial({ color: 0xf6f5f2, roughness: 0.55 }); // a paper cup's flat lid is white plastic; a dome is clear
+  const y0 = ch - 0.009, Rl = R + 0.0022;
+  if (!dome) {
+    own(new THREE.LatheGeometry([new V2(R - 0.002, y0), new V2(Rl, y0 + 0.001), new V2(Rl, ch + 0.002), new V2(R - 0.001, H - 0.002), new V2(R - 0.006, H), new V2(R - 0.009, H - 0.004), new V2(R * 0.5, H - 0.004), new V2(0, H - 0.004)], 64).translate(0, 0, cz), lidM); // the skirt over the rim, a raised ring, the recessed top
+    own(new THREE.ShapeGeometry(ovalShape(R * 0.22, 0.004, 2.4), 16).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x1d1611, roughness: 0.6 })).position.set(0, H + 0.0003, cz + R * 0.72); // the sip slot near the edge, toward the lips
+  } else {
+    const top = H, pts = [new V2(R - 0.002, y0), new V2(Rl, y0 + 0.001), new V2(Rl, ch + 0.003), new V2(R - 0.001, ch + 0.004)];
+    for (let i = 1; i <= 10; i++) { const t = i / 10, a = t * Math.PI / 2; pts.push(new V2(Math.max(0.006, (R - 0.003) * Math.cos(a)), ch + 0.004 + (top - ch - 0.004) * Math.sin(a))); } pts.push(new V2(0.0055, top), new V2(0.0055, top - 0.006));
+    own(new THREE.LatheGeometry(pts, 64).translate(0, 0, cz), lidM); // the dome, a round hole at the top for the straw
+  }
+}
 function drinkGeo(group, W, H) {
   const R = W / 2, V2 = THREE.Vector2, own = meshIn(group), cz = -R, lathe = (pts, m) => own(new THREE.LatheGeometry(pts, 56).translate(0, 0, cz), m);
   if (S.look === 'beer' && S.style === 'can') {
@@ -5714,7 +5746,7 @@ function showHold(plan, g, P) {
   const t = showGoal(plan, P), s = Math.sign(P.shR.x) || -1;
   return { F: { q: g.F.q.clone().slerp(t.q, d) }, W: g.W.clone().lerp(t.W, d), pole: g.pole.clone().lerp(S.look === 'mic' ? new V3(s * 0.3, -1, 0.2) : new V3(s * 0.8, -0.3, 0.1), d), hp: g.hp };
 }
-const drinkware = () => S.source === 'box' && (S.look === 'tumbler' || S.look === 'beer' || S.look === 'pet' || S.shape === 'cup');
+const drinkware = () => S.source === 'box' && (S.look === 'tumbler' || S.look === 'beer' || S.look === 'pet' || S.look === 'tocup' || S.shape === 'cup');
 const drinking = () => S.place === 'hand' && drinkware() && !!S.plan && (S.plan.kind === 'grip' || S.plan.kind === 'handle');
 const mouthPoint = (P) => P.headCenter.clone().addScaledVector(P.neckDir, -0.32 * S.A.headH).addScaledVector(P.headFwd, 0.6 * S.A.headH); // on the lower lip (body frame)
 function handToProduct(plan) { // where the held thing sits in the hand: hand frame to product frame

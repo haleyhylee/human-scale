@@ -13,6 +13,7 @@ function gripSize(P) {
   if (S.source === 'box' && S.look === 'dryer') return dryerLay(P.W, P.D, P.H).hw;
   if (S.source === 'box' && (S.look === 'mic' || S.look === 'trophy')) return heldStem(P).w;
   if (S.source === 'box' && S.look === 'racket') return 0.03 * S.scale;
+  if (S.source === 'box' && S.look === 'tocup') return P.W * 0.86; // a tapered cup: held round its middle
   if (roundGrip()) return P.W;
   return isFlat(P) ? Math.max(P.W, P.D) : (P.W + P.D) / 2;
 }
