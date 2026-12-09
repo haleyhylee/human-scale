@@ -334,6 +334,7 @@ const PROPS = {
   chair: { h: 450, w: 0.44, d: 0.42, ko: '의자', en: 'chair' },
   stool: { h: 750, w: 0.38, d: 0.38, ko: '바 의자', en: 'bar stool' },
   sofa: { h: 420, w: 1.7, d: 0.56, ko: '소파', en: 'sofa' },
+  pbench: { h: 480, w: 0.56, d: 0.3, ko: '피아노 의자', en: 'keyboard bench' }, // the padded bench on X legs a digital piano comes with
 };
 const LIFT = { L: 0.23, phi: deg(62) }; // lift-up coffee table: parallel arms swing the top up and toward the sofa
 const LIFT_RISE = LIFT.L * Math.sin(LIFT.phi), LIFT_FWD = LIFT.L * (1 - Math.cos(LIFT.phi));
@@ -369,7 +370,7 @@ const S = {
 };
 const isFurniture = () => S.source === 'box' && (S.shape === 'desk' || S.shape === 'chair');
 const furn = () => (isFurniture() ? S.style || (S.shape === 'desk' ? 'desk' : 'chair') : null); // which kind of furniture
-const propKind = () => (S.source === 'box' && S.look === 'pillow' ? 'sofa' : null) || ({ desk: 'office', standing: 'office', dining: 'chair', bar: 'stool', coffee: 'sofa' })[furn()] || (S.place === 'desk' && !isFurniture() ? 'office' : 'chair');
+const propKind = () => (S.source === 'box' && S.look === 'pillow' ? 'sofa' : S.source === 'box' && S.look === 'piano' ? 'pbench' : null) || ({ desk: 'office', standing: 'office', dining: 'chair', bar: 'stool', coffee: 'sofa' })[furn()] || (S.place === 'desk' && !isFurniture() ? 'office' : 'chair');
 const atDesk = () => S.place === 'desk' && !isFurniture(); // a product on the computer desk, its person seated at the keyboard
 const deskLike = (st) => st === 'desk' || st === 'standing';
 const prodName = () => (S.source === 'model' ? S.name : S.pkey === 'box' ? L('박스 목업', 'Box mockup') : S.pkey && PRESETS[S.pkey] ? presetName(S.pkey) : S.name);
@@ -448,7 +449,8 @@ function ik2(S0, T, a, b, pole) {
 }
 
 /* skeleton in the body's own frame: feet on y = 0, facing +Z, right side = -X */
-const FOOT = { on: false, at: null, k: 0 }; // the right foot onto a pedal (human frame), k: how far
+const FOOT = { on: false, at: null, k: 0 };
+const STANCE = { w: 0 }; // standing with the feet apart (human frame, m out from the middle to each ankle): a skateboard's stance, over its trucks // the right foot onto a pedal (human frame), k: how far
 function basePose(A, p, flex, nodK = 0) { // nodK: how far into the action (the head bows only then)
   const H = A.H;
   const stp = typeof HUG !== 'undefined' && HUG ? HUG.th : A.seated ? S.stoop || 0 : p.stoop || 0; // seated: only a bend that is set (an older person sits up); hugging the desk mirror: the lean that puts the chin on it
@@ -457,11 +459,12 @@ function basePose(A, p, flex, nodK = 0) { // nodK: how far into the action (the 
   if (!A.seated) {
     const leg = A.thigh + A.shank;
     const back = 0.2 * A.torso * Math.sin(deg(flex)); // hips move back when bending forward
-    const py = A.ankleY + Math.sqrt(Math.max(leg * leg - back * back, 0)) * (p.stoop ? 0.997 - 0.012 * Math.min(1, p.stoop / 10) : 0.997);
+    const spread = STANCE.w > A.hipX ? STANCE.w - A.hipX : 0; // feet apart: the legs splay out, the hips drop a little and the knees give
+    const py = A.ankleY + Math.sqrt(Math.max(leg * leg - back * back - spread * spread, 0)) * (p.stoop ? 0.997 - 0.012 * Math.min(1, p.stoop / 10) : 0.997) - (spread ? 0.03 : 0);
     P.pelvis = new V3(0, py, -back);
     for (const s of [-1, 1]) {
       const hip = new V3(s * A.hipX, py, -back);
-      let ankle = new V3(s * A.hipX * 1.06, A.ankleY, 0), footA;
+      let ankle = new V3(spread ? s * STANCE.w : s * A.hipX * 1.06, A.ankleY, 0), footA;
       if (s < 0 && FOOT.on && FOOT.at && FOOT.k > 0) { const e = FOOT.k * FOOT.k * (3 - 2 * FOOT.k), lift = Math.sin(Math.PI * Math.min(1, FOOT.k * 1.2)) * 0.05; ankle = ankle.lerp(new V3(FOOT.at.x, FOOT.at.y + A.ankleY + lift - 0.015 * e, FOOT.at.z - 0.6 * A.footL), e); footA = deg(8) * e; }
       P.legs.push({ hip, knee: ik2(hip, ankle, A.thigh, A.shank, new V3(0, 0, 1)).E, ankle, toe: 0, footA });
     }
