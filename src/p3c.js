@@ -391,7 +391,7 @@ const cardLike = () => S.source === 'box' && (S.pkey === 'card' || S.pkey === 'p
 DETAIL.photocard = [{ k: 'orient', ko: '방향', en: 'Orientation', opts: [['v', '세로', 'Portrait'], ['h', '가로', 'Landscape']], def: 'v', apply: true }, DR('corner', '귀도리 (모서리 R)', 'Corner radius', 0, 10, 3, 0.5),
   { k: 'coat', ko: '코팅', en: 'Coating', opts: [['matte', '무광', 'Matte'], ['gloss', '유광', 'Gloss'], ['holo', '홀로그램', 'Holographic']], def: 'matte' }];
 DETAIL.dmirror = [{ k: 'form', ko: '거울 모양', en: 'Mirror shape', opts: [['round', '원형', 'Round'], ['oval', '타원', 'Oval'], ['rect', '사각', 'Rectangle']], def: 'round' },
-  DR('tilt', '거울 각도 (0° = 수직, +는 위가 뒤로)', 'Mirror angle (0° upright, + leans back)', -80, 80, 10, 1, '°'), { k: 'stand', ko: '받침', en: 'Stand', opts: [['fork', 'U자 받침', 'Fork'], ['post', '기둥', 'Post']], def: 'fork' }, MAT_ROW, ANOD_ROW];
+  DR('tilt', '거울 각도 (0° = 수직, +는 위가 뒤로)', 'Mirror angle (0° upright, + leans back)', -80, 80, 10, 1, '°'), DR('mdepth', '거울 두께 (앞뒤 깊이)', 'Mirror thickness (front to back)', 6, 200, 12, 1), { k: 'stand', ko: '받침', en: 'Stand', opts: [['fork', 'U자 받침', 'Fork'], ['post', '기둥', 'Post']], def: 'fork' }, MAT_ROW, ANOD_ROW];
 DETAIL.tshirt = [{ k: 'tsize', ko: '사이즈', en: 'Size', opts: [['auto', '사람에 맞게', 'Fit person'], ['110', '키즈 110', 'Kids 110'], ['130', '키즈 130', 'Kids 130'], ['150', '키즈 150', 'Kids 150'], ...['XS', 'S', 'M', 'L', 'XL', 'XXL'].map((k) => [k, k, k])], def: 'auto', apply: true },
   { k: 'fit', ko: '핏', en: 'Fit', opts: [['reg', '레귤러', 'Regular'], ['boxy', '박스핏', 'Boxy'], ['over', '오버핏', 'Oversized']], def: 'reg', apply: true },
   { ...DR('prW', '프린트 크기 (폭)', 'Print size (width)', 40, 500, 260), show: () => !!USER_IMG.tee }, { ...DR('prY', '프린트 위치 (목에서 아래로)', 'Print position (down from the neck)', 0, 500, 70), show: () => !!USER_IMG.tee }];
@@ -2633,7 +2633,7 @@ function tvGeo(group, W, D, H) {
 function deskMirrorGeo(group, W, D, H) {
   const own = meshIn(group), m = propMat(), cz = -D / 2, bh = Math.min(0.018, H * 0.06), form = dv('form'), fork = dv('stand') !== 'post', a = deg(+dv('tilt') || 0);
   const mw = fork ? W - 0.03 : W, mh = Math.min(H - bh - 0.04, form === 'round' ? mw : mw * 1.13), mwF = form === 'round' ? mh : mw; // the glass sized by the width (its height in proportion), as tall as the height leaves room for over a short stand
-  const py = H - mh / 2 - 0.004, ft = 0.008, fr = 0.006; // the pivot: the mirror's middle
+  const py = H - mh / 2 - 0.004, ft = Math.max(0.002, clamp(+dv('mdepth') || 12, 6, 200) / 1000 - 0.004), fr = 0.006; // the pivot: the mirror's middle; ft: the back's depth as set, less the 2 mm rounding front and back
   part('받침', 'Base'); own((form === 'rect' ? new RoundedBoxGeometry(W * 0.8, bh, D, 3, Math.min(0.01, bh / 2)).translate(0, bh / 2, cz) : stadiumPlate(W * 0.8, D, bh, Math.min(0.005, bh / 3)).applyMatrix4(ON_DECK)), m);
   part('지지대', 'Stand');
   if (fork) { for (const sx of [-1, 1]) own(new THREE.BoxGeometry(0.008, py - bh + 0.01, 0.012).translate(sx * (mwF / 2 + 0.008), bh + (py - bh) / 2, cz), m); own(new THREE.BoxGeometry(mwF + 0.024, 0.008, 0.012).translate(0, bh + 0.004, cz), m); }
