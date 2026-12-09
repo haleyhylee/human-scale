@@ -517,7 +517,7 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 .tc { display: flex; align-items: center; justify-content: center; }
 .title { margin: 0; font: 600 24px/1 var(--font-body); letter-spacing: -0.02em; white-space: nowrap; cursor: pointer; user-select: none; }
 .title i { font-style: normal; font-weight: 400; color: var(--accent); }
-.tr { display: flex; align-items: center; gap: 8px; padding: 0 22px 0 30px; }
+.tr { display: flex; align-items: center; gap: 8px; padding: 0 22px 0 19px; } /* the bookmark as far in from its edge as undo and the thumb are from theirs */
 .tsearch { flex: 1 1 auto; display: flex; align-items: center; gap: 8px; min-width: 0; }
 .tsearch input { flex: 1 1 auto; min-width: 0; height: 26px; padding: 0 0 2px; border: 0; border-bottom: 1px solid var(--mute); border-radius: 0; background: none; font: 400 13px var(--font-body); color: var(--ink); }
 .tsearch input::placeholder { color: var(--mute); }
@@ -870,36 +870,48 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 #expField .btn.wide { height: 42px; margin: 6px 0 4px; font-size: 13.5px; }
 .pop .explist { margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
 /* the guestbook */
-.scene { display: flex; flex-direction: column; gap: 18px; }
-.scene section { display: flex; flex-direction: column; gap: 8px; }
-.scene h4 { margin: 0; font: 600 13px var(--font-body); color: var(--ink); }
-.scene .shint { margin: 0; font-size: 12px; line-height: 1.55; color: var(--ink-2); }
-.scene input[type="text"] { width: 100%; border: 1px solid var(--line); border-radius: 0; padding: 8px 10px; font: 400 13px/1.4 var(--font-body); background: #fff; color: var(--ink); }
-.scene .scode { font: 400 11.5px/1.4 var(--font-mono, monospace); color: var(--ink-2); }
-.scene .srow { display: flex; gap: 8px; }
-.scene .srow > * { flex: 1 1 0; min-width: 0; }
-.scene button.sb { height: 34px; padding: 0 10px; border: 1px solid var(--ink); background: #fff; color: var(--ink); font: 600 12.5px var(--font-body); cursor: pointer; white-space: nowrap; }
+.scene { display: flex; flex-direction: column; gap: 12px; }
+.scene .snow { display: flex; gap: 14px; align-items: center; }
+.scene .sthumb { flex: none; width: 72px; height: 72px; object-fit: cover; border: 1px solid var(--line); background: #fff; }
+.scene .snowr { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.scene .scoderow { display: flex; align-items: center; gap: 6px; }
+.scene .scode { flex: 1 1 auto; min-width: 0; font: 600 22px/1 var(--font-mono, ui-monospace, monospace); letter-spacing: 0.12em; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scene .scode.long { font-size: 12px; letter-spacing: 0; font-weight: 400; color: var(--ink-2); }
+.scene .shint { margin: 0; font-size: 12px; line-height: 1.5; color: var(--ink-2); }
+.scene .ssave { display: flex; gap: 6px; }
+.scene .ssave input[name="title"] { flex: 1 1 auto; min-width: 0; }
+.scene input[type="text"], .scene input[type="password"] { border: 1px solid var(--line); border-radius: 0; padding: 7px 10px; font: 400 13px/1.4 var(--font-body); background: #fff; color: var(--ink); height: 34px; }
+.scene button.sb { flex: none; height: 34px; padding: 0 14px; border: 1px solid var(--ink); background: #fff; color: var(--ink); font: 600 12.5px var(--font-body); cursor: pointer; white-space: nowrap; }
 .scene button.sb.dark { background: var(--ink); color: #fff; }
 .scene button.sb:disabled { opacity: 0.4; cursor: default; }
-.scene .smsg { margin: 0; font-size: 12px; color: var(--accent); min-height: 0; }
+.scene .smsg { margin: -4px 0 0; font-size: 12px; color: var(--accent); }
 .scene .smsg:empty { display: none; }
-.scene .stabs { display: flex; gap: 14px; }
-.scene .stabs button { border: 0; background: none; padding: 2px 0; font: 400 12.5px var(--font-body); color: var(--ink-2); cursor: pointer; border-bottom: 1px solid transparent; }
-.scene .stabs button[aria-pressed="true"] { color: var(--ink); font-weight: 600; }
-.scene .slist { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
-.scene .sit { display: flex; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--line); }
-.scene .sit .stx { flex: 1 1 auto; min-width: 0; }
-.scene .sit b { display: block; font: 600 13px var(--font-body); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.scene .sit small { display: block; font-size: 11.5px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.scene .sit button { flex: none; height: 30px; padding: 0 10px; border: 1px solid var(--line); background: #fff; color: var(--ink); font: 400 12px var(--font-body); cursor: pointer; }
-.scene .sit button.slike[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
-.scene .sit button.sx { width: 30px; padding: 0; color: var(--ink-2); }
-.scene .sempty { padding: 12px 0; font-size: 12px; color: var(--ink-2); }
-.scene .sdel { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 0; border-bottom: 1px solid var(--line); }
-.scene .sdel input { flex: 1 1 120px; width: auto; border: 1px solid var(--line); padding: 7px 10px; font: 400 13px var(--font-body); }
-.scene .sdel .sb { height: 32px; }
-.scene .sdel .smsg { flex-basis: 100%; }
+.scene .stabs { display: flex; align-items: flex-end; gap: 18px; border-bottom: 1px solid var(--line); margin-top: 6px; }
+.scene .stabs [data-t] { border: 0; background: none; padding: 6px 0 8px; margin-bottom: -1px; font: 400 14px var(--font-body); color: var(--ink-2); cursor: pointer; border-bottom: 2px solid transparent; }
+.scene .stabs [data-t][aria-selected="true"] { color: var(--ink); font-weight: 600; border-bottom-color: var(--ink); }
+.scene .ssort { margin-left: auto; display: flex; gap: 10px; padding-bottom: 9px; }
+.scene .ssort[hidden] { display: none; }
+.scene .ssort button { border: 0; background: none; padding: 0; font: 400 12px var(--font-body); color: var(--ink-2); cursor: pointer; }
+.scene .ssort button[aria-pressed="true"] { color: var(--ink); font-weight: 600; }
+.scene .sgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 12px; }
+.scene .sgrid .sempty { grid-column: 1 / -1; padding: 18px 0; margin: 0; font-size: 12.5px; color: var(--ink-2); }
+.scene .scard { position: relative; display: flex; flex-direction: column; gap: 6px; cursor: pointer; min-width: 0; outline-offset: 3px; }
+.scene .scimg { position: relative; aspect-ratio: 1 / 1; background: #f3f3f1; border: 1px solid var(--line); overflow: hidden; }
+.scene .scimg img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.25s; }
+.scene .scard:hover .scimg img { transform: scale(1.04); }
+.scene .scx { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border: 0; border-radius: 50%; background: rgba(255,255,255,0.88); color: var(--ink-2); font-size: 15px; line-height: 1; cursor: pointer; opacity: 0; transition: opacity 0.15s; }
+.scene .scard:hover .scx, .scene .scard:focus-within .scx { opacity: 1; }
+@media (hover: none) { .scene .scx { opacity: 1; } }
+.scene .sctx { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.scene .sctx b { flex: 1 1 auto; min-width: 0; font: 600 12.5px/1.3 var(--font-body); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scene .slike { flex: none; border: 0; background: none; padding: 0; font: 400 12px var(--font-body); color: var(--ink-2); cursor: pointer; }
+.scene .slike[aria-pressed="true"] { color: var(--accent); }
+.scene .sdel { position: absolute; inset: 0 0 auto 0; aspect-ratio: 1 / 1; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 10px; background: rgba(255,255,255,0.95); border: 1px solid var(--line); cursor: default; }
+.scene .sdel input { width: 100%; }
+.scene .sdel div { display: flex; gap: 6px; } .scene .sdel .sb { flex: 1 1 0; padding: 0 6px; }
+.scene .sdel .smsg2 { font-size: 11.5px; color: var(--accent); }
 .scene .shp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+@media (max-width: 560px) { .scene .sgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .scene .sthumb { width: 56px; height: 56px; } .scene .snow { gap: 10px; } .scene .scode { font-size: 18px; letter-spacing: 0.04em; overflow: visible; } .scene .scoderow .sb { padding: 0 10px; } }
 .board { min-height: 240px; display: flex; flex-direction: column; gap: 12px; }
 .board .bnote { padding: 14px 16px; border: 1px dashed var(--mute); border-radius: 8px; font-size: 12.5px; line-height: 1.55; color: var(--ink-2); }
 .board .bform { display: flex; flex-direction: column; gap: 8px; }
