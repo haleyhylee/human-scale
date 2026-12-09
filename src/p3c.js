@@ -110,7 +110,7 @@ const GRAB_MAX = 0.11; // narrower than this (in its narrow direction) goes in o
 const hasControls = () => ctrlKind() && !ctrlOff(); // the others are simply held, worn, typed on or looked at
 const typedOn = () => S.source === 'box' && (S.shape === 'laptop' || S.look === 'keyboard'); // typed on: a laptop or a computer keyboard
 const lidClosed = () => S.source === 'box' && S.shape === 'laptop' && dv('lid') === 'closed';
-const lookOnly = () => laidFlat() || ctrlOff() || lidClosed() || S.place === 'wall' || (kind() === 'small' && S.place !== 'hand') || (kind() === 'pack' && S.place !== 'back'); // set down just to be looked at: no reaching or pressing
+const lookOnly = () => laidFlat() || ctrlOff() || lidClosed() || (S.place === 'wall' && !(S.source === 'box' && ['elevcall', 'doorlock'].includes(S.look))) || (kind() === 'small' && S.place !== 'hand') || (kind() === 'pack' && S.place !== 'back'); // set down just to be looked at: no reaching or pressing
 const isDispense = () => S.action === 'dispense' && !isFurniture() && S.place !== 'hand' && canDispense();
 const coffeeLook = () => S.source === 'box' && S.look === 'coffee'; // a coffee machine: the cup always on its tray, its buttons on the top or the front
 const cupInHand = () => isDispense() && S.face === 'front' && !coffeeLook();
@@ -123,7 +123,7 @@ const winFull = () => winLook() && dv('wfull') === 'on'; // floor to ceiling
 const winWallH = () => (S.ceil && S.ceil.on ? S.ceil.h : 2600); // mm: the ceiling, or the wall's own top
 const winSill = () => (winFull() ? 0 : S.surf && S.surf.sill != null ? S.surf.sill : 900); // a window: from the floor to the bottom of its frame (mm)
 const wallFace = () => (S.place === 'wall' && winLook() ? 0 : -dims().D); // the wall's face: a window sits in the wall, its frame flush with the face; the rest hang in front
-const wallMid = () => (winLook() ? winSill() + S.h * S.scale / 2 : 0) || (S.surf && S.surf.wall) || (S.source === 'box' && S.look === 'tshirt' ? teeMid() : 0) || (S.source === 'box' && S.look === 'wallac' ? 1950 : S.source === 'box' && S.look === 'tv' ? 1100 : 1450); // where its middle hangs (mm): a wall air conditioner high up, the rest at eye height
+const wallMid = () => (winLook() ? winSill() + S.h * S.scale / 2 : 0) || (S.surf && S.surf.wall) || (S.source === 'box' && S.look === 'tshirt' ? teeMid() : 0) || (S.source === 'box' && PRESETS[S.pkey] && PRESETS[S.pkey].mid) || (S.source === 'box' && S.look === 'wallac' ? 1950 : S.source === 'box' && S.look === 'tv' ? 1100 : 1450); // where its middle hangs (mm): a wall air conditioner high up, the rest at eye height
 const SURF_NAME = { plinth: ['단상', 'plinth'], table: ['테이블', 'table'], desk: ['책상', 'desk'], counter: ['조리대', 'counter'], vanity: ['젠다이', 'vanity'], wall: ['벽', 'wall'] };
 const backOk = () => ['table', 'counter', 'desk'].includes(S.place) && !isFurniture() && !(S.place === 'desk' && (S.shape === 'laptop' || ['keyboard', 'mouse', 'monitor', 'kiosk'].includes(S.look))); // a product that can be set further back on its table, counter or desk
 const backLim = () => (hugOn() && ['table', 'counter'].includes(S.place) ? [-Math.round(((HUG && HUG.edge0) || 0.012) * 1000), 1500] : [-50, 600]); // hugging the desk mirror: the person goes back with it, so it may go much further
@@ -141,7 +141,7 @@ const hobZ = () => EDGE - HOB.inset - HOB.d / 2; // the zone's centre
 const cookDz = () => { if (!cookOn() || S.cookOff) return 0; const P = dims(), bz = S.look === 'pan' ? -P.D + P.W / 2 : -P.D / 2; return hobZ() - bz; }; // the product moved so its body sits on the zone (a pan forward, its handle over the edge; a pot back)
 const viewDistOn = () => S.source === 'box' && ['aboard', 'signstand', 'fmirror', 'bed', 'banner', 'pendant'].includes(S.look) && S.place === 'floor' && !S.supOff; // a pendant: how far the person stands from under it // a sign stood on the floor: looked at from a set distance
 const viewDist = () => (S.surf && S.surf.viewD ? S.surf.viewD / 1000 : APPLIANCE_GAP[S.look] || 1);
-const wallDist = () => (S.surf && S.surf.wallD ? S.surf.wallD / 1000 : S.source === 'box' && S.look === 'shelf' ? dims().D + 0.35 : S.source === 'box' && S.look === 'frame' ? 1 : S.source === 'box' && S.look === 'tv' ? Math.max(1.2, ((PRESETS[S.pkey] && PRESETS[S.pkey].diag) || 65) * 0.0254 * 1.2) : Math.max(0.45, 1.1 * Math.max(rowExt().w, dims().H))); // from the wall to the person's toes (m)
+const wallDist = () => (S.surf && S.surf.wallD ? S.surf.wallD / 1000 : S.source === 'box' && ['elevcall', 'doorlock'].includes(S.look) ? 0.3 : S.source === 'box' && S.look === 'shelf' ? dims().D + 0.35 : S.source === 'box' && S.look === 'frame' ? 1 : S.source === 'box' && S.look === 'tv' ? Math.max(1.2, ((PRESETS[S.pkey] && PRESETS[S.pkey].diag) || 65) * 0.0254 * 1.2) : Math.max(0.45, 1.1 * Math.max(rowExt().w, dims().H))); // from the wall to the person's toes (m)
 const carried = () => S.place === 'hand' || S.place === 'head' || S.place === 'back'; // held in the hands, or worn on the head or the back
 const setDown = () => S.source === 'box' && (S.shape === 'ring' || S.look === 'paper' || S.screen); // things that are held, or laid flat on the desk: a ring, a sheet, a phone, a tablet
 const deskItem = () => atDesk() && setDown();
@@ -2388,6 +2388,10 @@ function buildProduct() {
   else if (S.look === 'pillow' && S.shape === 'box') cushionPillowGeo(holder, W, D, Hh);
   else if (S.look === 'lightstick' && S.shape === 'box') lightstickGeo(holder, W, D, Hh);
   else if (S.look === 'dryer' && S.shape === 'box') dryerGeo(holder, W, D, Hh);
+  else if (S.look === 'atm' && S.shape === 'box') atmGeo(holder, W, D, Hh);
+  else if (S.look === 'vending' && S.shape === 'box') vendingGeo(holder, W, D, Hh);
+  else if (S.look === 'elevcall' && S.shape === 'box') elevCallGeo(holder, W, D, Hh);
+  else if (S.look === 'doorlock' && S.shape === 'box') doorlockGeo(holder, W, D, Hh);
   else if (S.look === 'banner' && S.shape === 'box') bannerGeo(holder, W, D, Hh);
   else if (S.look === 'aboard' && S.shape === 'box') aboardGeo(holder, W, D, Hh);
   else if (S.look === 'signstand' && S.shape === 'box') signStandGeo(holder, W, D, Hh);
@@ -2951,6 +2955,72 @@ function dryerGeo(group, W, D, H) {
   own(new RoundedBoxGeometry(hw * 0.5, 0.016, 0.004, 2, 0.0015).translate(0, top - 0.08, cz + hd / 2 - 0.0008), dark);
   own(new THREE.TorusGeometry(0.009, 0.0022, 8, 24).translate(0, 0.012, cz + hd / 2 + 0.006), dark); // the hanging loop
   cord(0, 0, cz);
+}
+/* public things with buttons at a set height (product frame: the front at z 0, the floor or wall mount at y 0) */
+const pubMats = () => ({ steel: new THREE.MeshStandardMaterial({ color: 0xb9bcc0, roughness: 0.35, metalness: 0.75 }), black: new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.45 }), key: new THREE.MeshStandardMaterial({ color: 0xe9eaec, roughness: 0.4, metalness: 0.3 }), lit: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffe7c2, emissiveIntensity: 0.6, roughness: 0.4 }) });
+const keyGrid = (own, m, cols, rows, kw, gap, x0, y0, z, along = null) => { for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const x = x0 + (c - (cols - 1) / 2) * (kw + gap), y = -(r - (rows - 1) / 2) * (kw + gap); const g = new RoundedBoxGeometry(kw, kw, 0.006, 2, 0.0015); if (along) along(g, x, y); else g.translate(x, y0 + y, z); own(g, m); } };
+/* an ATM: a cabinet; a shelf sticking out at 90 cm with the keypad on its sloping top; the screen set back above it, tilted back; the card slot and the cash slot beside and below the screen */
+function atmGeo(group, W, D, H) {
+  const own = meshIn(group), m = pubMats(), M = mats.foam, s = H / 1.45, sh = 0.9 * s, back = 0.24 * s, sd = D - back;
+  own(new RoundedBoxGeometry(W, sh, D, 3, 0.012).translate(0, sh / 2, -D / 2), M); // the lower cabinet, the shelf at its top
+  own(new RoundedBoxGeometry(W, H - sh, sd, 3, 0.012).translate(0, sh + (H - sh) / 2, -back - sd / 2), M); // the upper part, set back
+  own(new RoundedBoxGeometry(W * 0.92, 0.012, back * 0.96, 2, 0.004).translate(0, sh + 0.006, -back / 2), m.black); // the shelf's dark top
+  keyGrid(own, m.key, 3, 4, 0.02 * s, 0.006 * s, -W * 0.12, 0, 0, (g, x, y) => g.rotateX(-Math.PI / 2 + 0.2).translate(x, sh + 0.016, -back * 0.5 + y)); // the keypad on the shelf
+  for (let i = 0; i < 4; i++) own(new RoundedBoxGeometry(0.036 * s, 0.02 * s, 0.006, 2, 0.0015).rotateX(-Math.PI / 2 + 0.2).translate(W * 0.17, sh + 0.016, -back * 0.5 + (i - 1.5) * 0.026 * s), i === 0 ? new THREE.MeshStandardMaterial({ color: 0x2f9b57, roughness: 0.5 }) : i === 1 ? new THREE.MeshStandardMaterial({ color: 0xd8b62a, roughness: 0.5 }) : i === 2 ? new THREE.MeshStandardMaterial({ color: 0xc8402e, roughness: 0.5 }) : m.key); // confirm, correct, cancel
+  const sy = sh + 0.27 * s, sw = W * 0.62, shh = 0.26 * s, g = new THREE.Group(); g.position.set(-W * 0.06, sy, -back); g.rotation.x = -0.18; group.add(g); const so = meshIn(g);
+  so(new RoundedBoxGeometry(sw + 0.03, shh + 0.03, 0.02, 2, 0.006).translate(0, 0, -0.008), m.black); so(new THREE.PlaneGeometry(sw, shh).translate(0, 0, 0.0025), userImgMat('screen', sw, shh) || screenLit()); // the screen
+  own(new RoundedBoxGeometry(0.07 * s, 0.035 * s, 0.01, 2, 0.003).translate(W * 0.36, sy + 0.04 * s, -back + 0.004), m.black); own(new THREE.BoxGeometry(0.05 * s, 0.003, 0.012).translate(W * 0.36, sy + 0.04 * s, -back + 0.006), m.lit); // the card slot, lit
+  own(new RoundedBoxGeometry(0.2 * s, 0.03 * s, 0.012, 2, 0.004).translate(-W * 0.06, sh + 0.08 * s, -back + 0.004), m.black); // the cash slot under the screen
+  own(new RoundedBoxGeometry(0.1 * s, 0.012 * s, 0.01, 2, 0.003).translate(W * 0.36, sy - 0.07 * s, -back + 0.004), m.black); // the receipt slot
+  own(new RoundedBoxGeometry(W + 0.02, 0.05 * s, sd + 0.02, 2, 0.008).translate(0, H - 0.025 * s, -back - sd / 2), M); // the hood over the screen
+  group.userData.ctrlZ = -back * 0.5; // the keypad, on the shelf
+}
+/* a drinks vending machine: rows of cans and bottles behind glass, a button under each, the pay panel down the right, the pick-up flap at the foot */
+function vendingGeo(group, W, D, H) {
+  const own = meshIn(group), m = pubMats(), M = mats.foam, s = H / 1.83, pw = 0.24 * s, gw = W - pw - 0.08 * s, gx = -W / 2 + 0.04 * s + gw / 2;
+  const gy0 = 0.98 * s, gy1 = H - 0.12 * s, rz = 0.09, gl = gx - gw / 2, gr = gx + gw / 2; // the display window, set into the front by rz
+  own(new RoundedBoxGeometry(W, H, D - rz, 3, 0.015).translate(0, H / 2, -rz - (D - rz) / 2), M); // the cabinet behind the window
+  const fb = (x0, x1, y0, y1) => own(new THREE.BoxGeometry(x1 - x0, y1 - y0, rz + 0.01).translate((x0 + x1) / 2, (y0 + y1) / 2, -(rz + 0.01) / 2), M);
+  fb(-W / 2, W / 2, 0, gy0); fb(-W / 2, W / 2, gy1, H); fb(-W / 2, gl, gy0, gy1); fb(gr, W / 2, gy0, gy1); // the frame round it
+  own(new THREE.BoxGeometry(gw, gy1 - gy0, 0.006).translate(gx, (gy0 + gy1) / 2, -rz + 0.004), new THREE.MeshStandardMaterial({ color: 0xf6f7f8, roughness: 0.6 })); // the lit back of the display
+  const rows = 4, cols = 6, rh = (gy1 - gy0) / rows, cw = gw / cols, cans = [0xc8402e, 0x2f6fb5, 0xe9e9e9, 0x2f9b57, 0xf0b429, 0x6b3fa0];
+  for (let r = 0; r < rows; r++) {
+    const y = gy0 + r * rh;
+    own(new THREE.BoxGeometry(gw, 0.008, 0.06).translate(gx, y + 0.004, -0.04), m.steel); // the shelf
+    for (let c = 0; c < cols; c++) { const x = gx - gw / 2 + cw * (c + 0.5), tall = (r + c) % 3 === 0, ch = tall ? Math.min(rh * 0.78, 0.2 * s) : Math.min(rh * 0.6, 0.123 * s), cr = tall ? 0.033 * s : 0.033 * s;
+      own(new THREE.CylinderGeometry(cr, cr, ch, 20).translate(x, y + 0.008 + ch / 2, -0.05), new THREE.MeshStandardMaterial({ color: cans[(c + r * 2) % cans.length], roughness: 0.35, metalness: 0.4 }));
+      own(new RoundedBoxGeometry(0.03 * s, 0.014 * s, 0.006, 2, 0.002).translate(x, y + 0.008 + 0.012 * s, -0.009), m.lit); } // the button under each, lit
+  }
+  own(new THREE.BoxGeometry(gw, gy1 - gy0, 0.004).translate(gx, (gy0 + gy1) / 2, -0.004), new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.05, transparent: true, opacity: 0.18, depthWrite: false })); // the glass
+  own(new THREE.BoxGeometry(gw + 0.02, 0.02, 0.008).translate(gx, gy0 - 0.01, -0.002), m.black);
+  const px = W / 2 - 0.02 * s - pw / 2; own(new THREE.BoxGeometry(pw, 0.7 * s, 0.006).translate(px, 1.18 * s, -0.002), m.black); // the pay panel
+  own(new RoundedBoxGeometry(0.1 * s, 0.05 * s, 0.006, 2, 0.003).translate(px, 1.42 * s, 0.002), screenLit()); // its small display
+  own(new RoundedBoxGeometry(0.03 * s, 0.05 * s, 0.008, 2, 0.003).translate(px - 0.05 * s, 1.27 * s, 0.002), m.steel); own(new RoundedBoxGeometry(0.11 * s, 0.03 * s, 0.008, 2, 0.003).translate(px + 0.02 * s, 1.18 * s, 0.002), m.steel); // the coin slot, the note slot
+  own(new RoundedBoxGeometry(0.08 * s, 0.08 * s, 0.006, 2, 0.006).translate(px, 1.05 * s, 0.002), m.key); // the card / tap pad
+  own(new RoundedBoxGeometry(0.1 * s, 0.07 * s, 0.03, 2, 0.006).translate(px, 0.9 * s, -0.01), m.black); // the change cup
+  own(new RoundedBoxGeometry(gw * 0.8, 0.18 * s, 0.012, 2, 0.006).translate(gx, 0.25 * s, -0.004), m.black); own(new THREE.BoxGeometry(gw * 0.8, 0.02, 0.016).translate(gx, 0.33 * s, 0), M); // the pick-up flap at the foot
+  group.userData.ctrlZ = -0.005; // a button on the bottom row
+}
+/* an elevator call panel: a steel plate on the wall with an up and a down button */
+function elevCallGeo(group, W, D, H) {
+  const own = meshIn(group), m = pubMats(), r = Math.min(W, H / 2) * 0.24;
+  own(new RoundedBoxGeometry(W, H, D, 2, 0.004).translate(0, H / 2, -D / 2), m.steel);
+  for (const [y, up] of [[H * 0.62, 1], [H * 0.34, -1]]) {
+    own(new THREE.CylinderGeometry(r * 1.18, r * 1.18, 0.003, 40).rotateX(Math.PI / 2).translate(0, y, 0.0015), m.lit); // the lit ring
+    own(new THREE.CylinderGeometry(r, r, 0.007, 40).rotateX(Math.PI / 2).translate(0, y, 0.0035), mats.foam); // the button
+    const t = new THREE.Shape(); t.moveTo(-r * 0.45, -up * r * 0.3); t.lineTo(r * 0.45, -up * r * 0.3); t.lineTo(0, up * r * 0.4); t.closePath();
+    own(new THREE.ShapeGeometry(t).translate(0, y, 0.0072), m.black); // the arrow on it
+  }
+  group.userData.ctrlZ = 0.007;
+}
+/* a digital door lock on a door: the keypad up top, a handle (push-pull bar) below */
+function doorlockGeo(group, W, D, H) {
+  const own = meshIn(group), m = pubMats(), M = mats.foam;
+  own(new RoundedBoxGeometry(W, H, D * 0.6, 3, Math.min(0.02, W * 0.3)).translate(0, H / 2, -D * 0.7), M); // the body
+  const kh = H * 0.46, ky = H * 0.7; own(new RoundedBoxGeometry(W * 0.82, kh, 0.006, 2, 0.006).translate(0, ky, -D * 0.4 + 0.003), m.black); // the touch keypad
+  keyGrid(own, m.lit, 3, 4, W * 0.16, W * 0.06, 0, ky, -D * 0.4 + 0.0065);
+  own(new RoundedBoxGeometry(W * 0.5, H * 0.32, D * 0.5, 3, Math.min(W * 0.2, 0.012)).translate(0, H * 0.24, -D * 0.25), m.steel); // the push-pull handle
+  group.userData.ctrlZ = -D * 0.4 + 0.009;
 }
 /* a banner stand: a heavy base, a tall frame, your image filling it */
 function bannerGeo(group, W, D, H) {
@@ -4421,7 +4491,7 @@ function flatTop() {
   return t;
 }
 /* how far the toes stay from big things on the floor (m): room to stand back, and for a door to swing past */
-const APPLIANCE_GAP = { kiosk: 0.3, pendant: 0.5, banner: 1.1, aboard: 0.85, signstand: 0.85, fmirror: 1.0, bed: 0.35, fridge: 0.32, washer: 0.16, standac: 0.38, airpurifier: 0.1, bin: 0.12, purifier: 0.25, door: 0.16, luggage: 0.03, wardrobe: 0.3, trolley: 0.18, stroller: 0.12, floorlamp: 0.12 };
+const APPLIANCE_GAP = { atm: 0.12, vending: 0.2, kiosk: 0.3, pendant: 0.5, banner: 1.1, aboard: 0.85, signstand: 0.85, fmirror: 1.0, bed: 0.35, fridge: 0.32, washer: 0.16, standac: 0.38, airpurifier: 0.1, bin: 0.12, purifier: 0.25, door: 0.16, luggage: 0.03, wardrobe: 0.3, trolley: 0.18, stroller: 0.12, floorlamp: 0.12 };
 function planHands() {
   const A = S.A, HD = A.hd;
   S.handRest = A.seated ? flatPose() : restPose(); // seated, the hands lie flat on the thighs (or on the beanbag)
