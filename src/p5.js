@@ -46,6 +46,7 @@ function refresh(o = {}) {
   planHands();
   for (let i = 0; i < 4; i++) { const need = torsoNeed(); if (need < 0.003) break; S.torsoBack += need + 0.01; layoutHuman(); layoutProduct(); hugLayout(); human.updateMatrixWorld(true); product.updateMatrixWorld(true); S.E = evaluate(); planHands(); } // a big belly: stood back till the hands are clear of it
   bellyReach(S.E);
+  if (FOOT.on && S.E) S.E.flex = 0; // a pedal: stood up straight, only the foot goes out
   if (S.plan && (S.plan.kind === 'pot2' || (S.plan.kind === 'bar' && S.source === 'box' && S.look === 'kettle')) && S.E && S.mode === 'use' && !carried()) S.E.flex = potFlex(S.E.flex || 0); // the hands out at the handles: lean till the wrists get there
   const pose = poseNow(); S.pose = pose;
   applyPose(pose);
@@ -56,7 +57,8 @@ function refresh(o = {}) {
   scheduleCommit();
 }
 /* who sits where: on the product (a chair being checked), or on their own seat at a table */
-function seatSetup(p) {
+function seatSetup(p) { seatSetup0(p); const A = S.A; if (A.seated && (S.step || 0) > 0 && A.chair !== 'wheel' && !A.footrest && A.thighA == null && !A.lounge) A.footrest = { y: S.step / 1000, z: A.thigh * 0.92 - 0.01, step: true }; } // a step stool under the feet: they rest on it
+function seatSetup0(p) {
   const A = S.A, st = furn(), onSeat = S.shape === 'chair' && isFurniture() && S.mode === 'use';
   Object.assign(A, { thighA: null, headRecline: null, seatFrontRel: null }); // a lounge chair's own leg and head posture, off for every other seat
   if (p.seated && !onSeat) { A.seatEdge = A.thigh; return; } // stays in the wheelchair at tables and counters
@@ -188,7 +190,7 @@ const tgLabel = () => {
   if (st === 'sink' && S.look === 'basin') return L('볼 바닥', 'Bowl bottom');
   if (st === 'toilet') return L('좌면', 'Seat');
   if (st) return st === 'sink' ? L('개수대 바닥', 'Bowl bottom') : st === 'drawer' ? (drawerCols() ? L('문 손잡이', 'Door handle') : L('위 서랍', 'Top drawer')) : st === 'wardrobe' ? L('문 손잡이', 'Door handle') : S.shape === 'chair' ? L('좌면', 'Seat') : L('상판', 'Top');
-  if (['luggage', 'trolley', 'stroller', 'cart', 'shoptrolley'].includes(S.look) && S.source === 'box') return L('손잡이', 'Handle');
+  if (['luggage', 'trolley', 'stroller', 'cart', 'shoptrolley', 'wagon', 'boxcart', 'handtruck'].includes(S.look) && S.source === 'box') return L('손잡이', 'Handle');
   if (lookCtrl()) return L('표시부', 'Display');
   return cupInHand() ? L('출수구', 'Outlet') : typedOn() ? L('키보드', 'Keyboard') : S.source === 'box' && holder.userData.handle ? L('손잡이', 'Handle') : L('조작부', 'Control');
 };
@@ -214,7 +216,7 @@ function segSet(id, key, val) { for (const b of $(id).children) b.setAttribute('
 function setNum(id, v) { const el = $(id); if (document.activeElement !== el) el.value = v; }
 
 let dimR = null;
-const NO_CTRL = new Set(['servebot', 'dishwasher', 'lightswitch', 'atm', 'vending', 'elevcall', 'doorlock', 'kiosk', 'book', 'frame', 'banner', 'aboard', 'signstand', 'snowman', 'teddy', 'pan', 'pot', 'kettle', 'cushion', 'pencase', 'lipstick', 'tube', 'cream', 'plate', 'dish', 'bowl', 'jar', 'plinthp', 'wallac', 'window', 'pendant', 'armlamp', 'monitor', 'pillow', 'shelf', 'dmirror', 'tv', 'ledmask']); // nothing on them to press: no controls section at all
+const NO_CTRL = new Set(['ladder', 'cardterm', 'beer', 'pet', 'servebot', 'dishwasher', 'lightswitch', 'atm', 'vending', 'elevcall', 'doorlock', 'kiosk', 'book', 'frame', 'banner', 'aboard', 'signstand', 'snowman', 'teddy', 'pan', 'pot', 'kettle', 'cushion', 'pencase', 'lipstick', 'tube', 'cream', 'plate', 'dish', 'bowl', 'jar', 'plinthp', 'wallac', 'window', 'pendant', 'armlamp', 'monitor', 'pillow', 'shelf', 'dmirror', 'tv', 'ledmask']); // nothing on them to press: no controls section at all
 /* slider range and step that suit the product's size: 1 mm for hand-held things, 5 mm for appliances, 10 mm for furniture */
 const dimScale = (big) => (big <= 1000 && rowProp() ? { min: 1, max: 1000, step: 1 } /* mockup solids: up to a metre on the slider */ : big <= 300 ? { min: 1, max: 300, step: 1 } : big <= 1000 ? { min: 10, max: 1500, step: 5 } : { min: 10, max: 3000, step: 10 });
 const RING_DIMS = { w: { min: 1, max: 12, step: 0.5 }, d: { min: 0.8, max: 4, step: 0.1 }, h: { min: 0, max: 12, step: 0.5 } };
@@ -386,7 +388,7 @@ function syncUI() {
   if ((S.place === 'head' || S.place === 'back') && S.view === 'first') setView('third');
   syncGhostBtn(); syncSupportBtn(); syncBodyVis();
   segSet('postureSeg', 'posture', A.seated ? 'sit' : 'stand');
-  { const v = S.step || 0, f = $('stepField'); f.hidden = !!A.seated; $('stepIn').value = v; $('stepOut').textContent = v ? `${v / 10} cm` : L('없음', 'None'); for (const b of $('stepTicks').children) b.setAttribute('aria-pressed', String(+b.dataset.step === v)); }
+  { const v = S.step || 0, f = $('stepField'); f.hidden = A.chair === 'wheel' || ladderOn(); $('stepIn').value = v; $('stepOut').textContent = v ? `${v / 10} cm` : L('없음', 'None'); for (const b of $('stepTicks').children) b.setAttribute('aria-pressed', String(+b.dataset.step === v)); }
   const st = furn(), noSit = st === 'sink' || st === 'drawer' || st === 'wardrobe';
   for (const b of $('postureSeg').children) b.disabled = !!p.seated || A.chair === 'product' || (noSit && b.dataset.posture === 'sit') || (atDesk() && b.dataset.posture === 'stand');
   { const own = typeof HUG !== 'undefined' && HUG ? Math.round(HUG.auto) : A.seated ? 0 : PERSONAS[S.persona].stoop || 0, mx = 60, v = Math.min(S.stoop ?? own, mx); /* hugging: the default is the lean that rests the chin on the frame */ $('stoopIn').max = mx; $('stoopIn').value = v; $('stoopOut').textContent = `${v}°`; $('stoopReset').disabled = v === own; const b = S.bow || 0; $('bowIn').value = b; $('bowOut').textContent = `${b}°`; $('bowReset').disabled = !b; } // the back's bend (an older person's own when standing) and the head's
@@ -1104,6 +1106,23 @@ function toiletLidStep(dt) {
   const want = anim.played ? 1 : 0, a = TOILET_LID.a ?? want, n = reduceMotion ? want : a + Math.sign(want - a) * Math.min(Math.abs(want - a), dt / 0.7);
   TOILET_LID.a = n; const e = n * n * (3 - 2 * n); lid.rotation.x = -deg(92) * e;
 }
+/* something carried in the right hand to the product: a plug (pushed into its socket at the end), a phone (tapped on a card terminal) */
+let handThing = null;
+function handThingStep() {
+  const plug = holder.userData.plug, tap = S.source === 'box' && S.look === 'cardterm' && S.mode === 'use' && S.plan && S.plan.kind === 'press';
+  const want = anim.played && S.mode === 'use' && S.plan && S.plan.kind === 'press' && (plug || tap);
+  if (!want) { if (handThing) { handThing.parent && handThing.parent.remove(handThing); handThing = null; } if (plug) plug.visible = false; return; }
+  const home = plug && (anim.phase !== 'reach' || anim.reach >= 0.999);
+  if (plug) {
+    if (home) { if (handThing) { handThing.parent && handThing.parent.remove(handThing); handThing = null; } const k = holder.userData.socket; plug.visible = true; plug.position.copy(k.at).addScaledVector(k.n, 0.0005); plug.quaternion.setFromUnitVectors(new V3(0, 1, 0), k.n); return; } // pushed home
+    plug.visible = false;
+  }
+  if (!handThing) { handThing = plug ? plugMesh() : tapPhoneMesh(); hands[0].g.add(handThing); }
+  const tip = S.plan.tip.clone(), sc = hands[0].g.scale.x || 1;
+  if (plug) { handThing.position.copy(tip).add(new V3(0, PLUG_L / sc, 0)); handThing.rotation.set(Math.PI, 0, 0); } // ahead of the fingertip, the pins out in front
+  else handThing.position.copy(tip).add(new V3(0.008 / sc, -0.07 / sc, 0)); // flat in the palm, the screen to the hand
+  handThing.scale.setScalar(1 / sc);
+}
 function dwDoorStep(dt) { // a dishwasher's door: drops open on Play
   const d = holder.userData.dwDoor; if (!d) return;
   const want = anim.played && (anim.phase !== 'reach' || anim.reach > 0.9) ? 1 : 0, a = DW_DOOR.a ?? want, n = reduceMotion ? want : a + Math.sign(want - a) * Math.min(Math.abs(want - a), dt / 0.9);
@@ -1119,7 +1138,7 @@ function tick() {
   placeExtras(pose);
   if (S.view === 'first') firstPerson(pose);
   else (isOrtho() ? controlsO : controlsP).update(dt); // the time since the last frame: the turntable turns as fast on a 120 Hz phone as on a 60 Hz screen
-  toiletLidStep(dt); dwDoorStep(dt);
+  toiletLidStep(dt); dwDoorStep(dt); handThingStep(); FOOT.k = FOOT.on ? anim.reach : 0; { const pd = holder.userData.pedal; if (pd) pd.g.rotation.x = deg(10) * (FOOT.on ? anim.reach : 0); }
   drawScene(true);
   updateOverlay(pose);
   if (ghostWait && anim.phase !== 'reach' && !--ghostWait) S.autoGhost = hiddenByPerson(); // not while the hands are on their way: judged where they end up

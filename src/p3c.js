@@ -72,10 +72,10 @@ function kind() {
   if (S.look === 'tote' || S.look === 'hobo' || S.look === 'shopbag') return 'bag';
   if (S.screen || S.look === 'paper' || S.shape === 'ring') return 'flat';
   if (S.look === 'backpack') return 'pack';
-  if (S.look === 'luggage' || S.look === 'trolley' || S.look === 'stroller' || S.look === 'cart' || S.look === 'shoptrolley') return 'luggage';
+  if (S.look === 'luggage' || S.look === 'trolley' || S.look === 'stroller' || S.look === 'cart' || S.look === 'shoptrolley' || S.look === 'wagon' || S.look === 'boxcart' || S.look === 'handtruck') return 'luggage';
   if (S.look === 'tablelamp' || S.look === 'mushroom' || S.look === 'tasklamp') return 'lamp';
   if (S.shape === 'laptop' || S.look === 'keyboard') return 'laptop'; // a laptop or a keyboard: typed on, on a table or the desk
-  if (S.shape === 'cup' || S.look === 'tumbler' || S.look === 'case' || S.look === 'pouch') return 'small';
+  if (S.shape === 'cup' || S.look === 'tumbler' || S.look === 'beer' || S.look === 'pet' || S.look === 'case' || S.look === 'pouch') return 'small';
   if (S.look === 'purifier' || S.look === 'coffee') return 'dispenser';
   if (S.source === 'box' && S.look === 'kiosk') return dv('kstand') === 'off' ? 'lamp' : 'floor'; // on its own column and base, or set on a table
   if (S.source === 'box' && (S.look === 'banner' || S.look === 'aboard' || S.look === 'signstand' || S.look === 'fmirror')) return 'floor'; // signs stand on the floor (or a plinth): never on a table, a ledge or in the hand
@@ -105,7 +105,7 @@ const ctrlKind = () => ['free', 'dispenser', 'floor', 'lamp', 'monitor', 'tv'].i
 const ctrlOff = () => ctrlKind() && !!S.noCtrl; // controls switched off: it is only looked at
 const lookCtrl = () => S.source === 'box' && S.look === 'standac' && !ctrlOff(); // a display up top that is looked at, not touched (run from the remote)
 const lookAtIt = () => lookOnly() && !carried() && !atDesk();
-const grabbable = () => lookAtIt() && S.source === 'box' && !['banner', 'aboard', 'signstand', 'fmirror', 'bed', 'pot', 'pan', 'kettle', 'snowman', 'teddy'].includes(S.look) && (kind() === 'free' || kind() === 'mouse' || S.look === 'paper' || S.shape === 'ring') && S.place !== 'wall'; // a mockup with no controls on: Play takes hold of it where it lies
+const grabbable = () => lookAtIt() && S.source === 'box' && !['banner', 'aboard', 'signstand', 'fmirror', 'bed', 'pot', 'pan', 'kettle', 'snowman', 'teddy', 'ladder'].includes(S.look) && (kind() === 'free' || kind() === 'mouse' || S.look === 'paper' || S.shape === 'ring') && S.place !== 'wall'; // a mockup with no controls on: Play takes hold of it where it lies
 const GRAB_MAX = 0.11; // narrower than this (in its narrow direction) goes in one fist // set down only to be looked at (a sheet, a mug, controls off): in use, the person stands at it and looks at it
 const hasControls = () => ctrlKind() && !ctrlOff(); // the others are simply held, worn, typed on or looked at
 const typedOn = () => S.source === 'box' && (S.shape === 'laptop' || S.look === 'keyboard'); // typed on: a laptop or a computer keyboard
@@ -330,7 +330,7 @@ const DETAIL = {
   stroller: [{ ...DR('bar', '손잡이 높이', 'Handle height', 850, 1150, 1000, 10), apply: true }], // set to the one pushing it
   aboard: [FRAME_ROW('solid')], banner: [FRAME_ROW('solid')],
   signstand: [{ k: 'ssize', ko: '크기', en: 'Size', opts: [['A4', 'A4', 'A4'], ['A3', 'A3', 'A3'], ['A2', 'A2', 'A2']], def: 'A3', apply: true }, { k: 'sorient', ko: '방향', en: 'Orientation', opts: [['port', '세로', 'Portrait'], ['land', '가로', 'Landscape']], def: 'port', apply: true }, FRAME_ROW('black')],
-  bin: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cyl', '원통', 'Round'], ['cube', '사각', 'Square']], def: 'cyl' }],
+  bin: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cyl', '원통', 'Round'], ['cube', '사각', 'Square']], def: 'cyl' }, { k: 'op', ko: '여는 방식', en: 'Opens by', opts: [['sensor', '동작 센서', 'Motion sensor'], ['pedal', '발 페달', 'Foot pedal'], ['button', '버튼', 'Button']], def: 'sensor', apply: true }],
   standac: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cube', '사각 슬림', 'Slim square'], ['cyl', '원통', 'Round']], def: 'cube' }],
   wallac: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cube', '사각', 'Square'], ['cyl', '원통', 'Round']], def: 'cube' }],
   pframe: [{ k: 'fsize', ko: '크기', en: 'Size', opts: [['S', '소', 'S'], ['M', '중', 'M'], ['L', '대', 'L'], ['art', '아트월', 'Art wall']], def: 'M', apply: true },
@@ -386,6 +386,9 @@ DETAIL.shelf = [{ k: 'mount', ko: '설치', en: 'Mount', opts: [['floor', '바�
   { ...DR('postT', '기둥 굵기', 'Post thickness', 12, 60, 25), apply: true }, DR('shelfT', '선반 두께', 'Shelf thickness', 3, 40, 10), { ...DR('foot', '바닥~첫 선반', 'Floor to first shelf', 0, 300, 30, 5), apply: true },
   { k: 'fcol', ko: '프레임 색', en: 'Frame colour', opts: [['same', '제품색', 'Product colour'], ['white', '화이트', 'White'], ['black', '블랙', 'Black'], ['metal', '메탈', 'Metal'], ['custom', '직접 고르기', 'Custom']], def: 'metal' },
   { k: 'mat', ko: '선반 재질', en: 'Shelf material', opts: [['solid', '솔리드', 'Solid'], ['glass', '유리', 'Glass'], ['wood', '나무', 'Wood'], ['metal', '메탈', 'Metal']], def: 'solid' }];
+DETAIL.ladder = [{ k: 'climb', ko: '올라서기', en: 'Stand on it', opts: [['off', '옆에 서기', 'Beside'], ['on', '올라서기', 'On it']], def: 'off' }];
+const CUSH_ROWS = [{ k: 'cush', ko: '방석', en: 'Seat cushion', opts: [['off', '없음', 'None'], ['on', '올리기', 'On']], def: 'off', apply: true }, { ...DR('cushT', '방석 두께', 'Cushion thickness', 10, 100, 40, 5), show: () => dv('cush') === 'on', apply: true }];
+DETAIL.chair.push(...CUSH_ROWS); DETAIL.office.push(...CUSH_ROWS); // a cushion on a chair or an office chair
 DETAIL.basin = [{ k: 'bowl', ko: '보울 모양', en: 'Bowl shape', opts: [['oval', '타원', 'Oval'], ['rect', '사각', 'Rectangular']], def: 'oval' }];
 DETAIL.door = [DR('jamb', '문틀 폭 (0 = 틀 없는 문)', 'Frame width (0 = no frame)', 0, 150, 50)]; // W and H are the whole opening with its frame
 const doorLeaf = () => { const j = (+dv('jamb') || 0) / 1000 * S.scale, W = dims().W, H = dims().H; return { w: W - 2 * j - (j ? 0.006 : 0), h: H - j - (j ? 0.006 : 0.003) }; }; // the leaf itself, inside its frame
@@ -430,6 +433,7 @@ function detApply() { // a bowl's type and size, or a jar's form and volume, set
 }
 function detApply0() {
   if (S.source === 'box' && S.screen && PHONE_CASE_KEYS.has(S.pkey)) { const t = phoneCaseT(), old = (S.det && S.det._pc) || 0; if (t !== old) { const lip = (x) => (x ? x + 0.8 : 0); S.w = +(S.w + 2 * (t - old)).toFixed(1); S.h = +(S.h + 2 * (t - old)).toFixed(1); S.d = +(S.d + lip(t) - lip(old)).toFixed(1); S.det = { ...S.det, _pc: t }; } return; } // a case adds its walls round the phone, its back and a lip over the screen
+  if ((furn() === 'chair' || furn() === 'office') ) { const t = dv('cush') === 'on' ? +dv('cushT') || 0 : 0, old = (S.det && S.det._cu) || 0; if (t !== old) { S.h = +(S.h + t - old).toFixed(1); S.det = { ...(S.det || {}), _cu: t }; } } // a cushion: H (where you sit) goes up by it
   if (S.look === 'bowl') { const [w, h] = BOWL_SIZES[dv('btype')][dv('bsize')]; S.w = S.d = w; S.h = h; }
   else if (S.look === 'jar') { const [w, h] = JAR_SIZES[dv('form')][dv('ml')]; S.w = S.d = w; S.h = h; }
   else if (S.look === 'frame') { const [a, b] = { S: [150, 200], M: [250, 320], L: [350, 450], art: [500, 1200] }[dv('fsize')], land = dv('forient') === 'land'; S.w = land ? b : a; S.h = land ? a : b; S.d = 22; if (dv('fsize') === 'art') S.place = 'wall'; // portrait or landscape; the art-wall size only hangs
@@ -480,6 +484,7 @@ function detKind() {
   if ((S.look === 'pendant' || S.look === 'armlamp' || S.look === 'tasklamp') && S.source === 'box') return S.look;
   if (S.look === 'shelf' && S.source === 'box') return 'shelf';
   if (S.look === 'door' && S.source === 'box') return 'door';
+  if (S.look === 'ladder' && S.source === 'box') return 'ladder';
   if (S.look === 'dmirror' && S.source === 'box') return 'dmirror';
   if (S.look === 'tv' && S.source === 'box') return 'tv';
   if (S.look === 'paper' && S.source === 'box') return S.pkey === 'photocard' ? 'photocard' : S.pkey === 'card' ? 'card' : 'paper';
@@ -513,6 +518,11 @@ let DET_ON = false; // set while the product itself is being built
 const q = (k, d) => { if (!DET_ON) return d; const v = dv(k); return v == null ? d : v / 1000; };
 const topMat = (mat) => (DET_ON && dv('mat') && dv('mat') !== 'solid' ? matOf(dv('mat')) : mat);
 const propMat = () => (dv('mat') && dv('mat') !== 'solid' ? matOf(dv('mat')) : mats.foam); // a mockup solid in its chosen material
+function cushionOn(group, W, D, h, t) { // a square seat cushion laid on the seat, a tie at the back
+  const m = new THREE.MeshStandardMaterial({ color: 0xd9c9a8, roughness: 0.95 }), w = Math.min(W * 0.92, 0.44), d = Math.min(D * 0.9, 0.42), g = new RoundedBoxGeometry(w, t, d, 5, Math.min(t * 0.45, 0.02)), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i) / (w / 2), z = p.getZ(i) / (d / 2), y = p.getY(i); if (y > 0) p.setY(i, y * (1 - 0.25 * (x * x + z * z) * 0.5)); } g.computeVertexNormals(); // puffed in the middle
+  const c = new THREE.Mesh(g.translate(0, h + t / 2, -D / 2 + (D - d) * 0.1), m); c.castShadow = c.receiveShadow = true; c.userData.own = true; group.add(c);
+}
 function seatGeo(group, kind, W, D, H, mat, ringY, frame = mats.frame) {
   const M = ['stool', 'pstool', 'chair'].includes(kind) ? topMat(mat) : mat; // the chosen material is the whole chair or stool, not just its seat
   const K = kit(group, M), X = kit(group, frameMat(frame)), S2 = kit(group, topMat(mat)), F = kit(group, frameMat(M)), cz = -D / 2; // F: legs and rails, in the frame's own material if chosen
@@ -2377,7 +2387,8 @@ function buildProduct() {
   if (S.source === 'model' && modelInner) holder.add(modelInner);
   else if (isFurniture()) {
     DET_ON = true;
-    try { (S.shape === 'chair' ? seatGeo : tableGeo)(holder, furn(), W, D, Hh, mats.foam);
+    const cu = S.shape === 'chair' && (furn() === 'chair' || furn() === 'office') ? ((S.det && S.det._cu) || 0) / 1000 : 0;
+    try { (S.shape === 'chair' ? seatGeo : tableGeo)(holder, furn(), W, D, Hh - cu, mats.foam); if (cu) cushionOn(holder, W, D, Hh - cu, cu);
     const r = rowUnits();
     if (r && r.length > 1) { const off = rowOffsets(); r.forEach((u, i) => { if (i === rowMain()) return; const g = new THREE.Group(); g.position.x = off[i] / 1000; g.userData.own = true; holder.add(g); tableGeo(g, furn(), u.w / 1000, u.d / 1000, u.h / 1000, mats.foam); }); } } finally { DET_ON = false; }
   }
@@ -2412,6 +2423,13 @@ function buildProduct() {
   else if (S.look === 'servebot' && S.shape === 'box') serveBotGeo(holder, W, D, Hh);
   else if (S.look === 'dishwasher' && S.shape === 'box') dishwasherGeo(holder, W, D, Hh);
   else if (S.look === 'powerstrip' && S.shape === 'box') powerStripGeo(holder, W, D, Hh);
+  else if (S.look === 'wagon' && S.shape === 'box') wagonGeo(holder, W, D, Hh);
+  else if (S.look === 'boxcart' && S.shape === 'box') boxCartGeo(holder, W, D, Hh);
+  else if (S.look === 'handtruck' && S.shape === 'box') handTruckGeo(holder, W, D, Hh);
+  else if (S.look === 'ladder' && S.shape === 'box') ladderGeo(holder, W, D, Hh);
+  else if (S.look === 'pos' && S.shape === 'box') posGeo(holder, W, D, Hh);
+  else if (S.look === 'cardterm' && S.shape === 'box') cardTermGeo(holder, W, D, Hh);
+  else if ((S.look === 'beer' || S.look === 'pet') && S.shape === 'cyl') drinkGeo(holder, W, Hh);
   else if (S.look === 'lightswitch' && S.shape === 'box') lightSwitchGeo(holder, W, D, Hh);
   else if (S.look === 'mic' && S.shape === 'box') micGeo(holder, W, D, Hh);
   else if (S.look === 'spray' && S.shape === 'box') sprayGeo(holder, W, D, Hh);
@@ -2833,8 +2851,10 @@ function binGeo(group, W, D, H) {
   const lg = sq ? new THREE.ExtrudeGeometry(roundRect(W + 0.004, D + 0.004, r + 0.002), { depth: lh - 0.006, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006, bevelSegments: 3, curveSegments: 12 }).applyMatrix4(ON_DECK).translate(0, 0.006, D / 2 + 0.002)
     : new THREE.LatheGeometry([new V2(0, 0), new V2(R + 0.003, 0), new V2(R + 0.003, lh * 0.55), new V2(R - 0.012, lh), new V2(0, lh)], 72).scale(1, 1, kz);
   meshIn(lid)(lg.translate(0, 0, lo), mats.foam);
-  const bz = -topCtrlZ(D) - hz; // the button, on the lid's front
-  meshIn(lid)(new THREE.CylinderGeometry(0.02, 0.02, 0.004, 40).scale(1.5, 1, 1).translate(0, lh + (sq ? 0.008 : 0.002), bz), mats.trim);
+  const bz = -topCtrlZ(D) - hz, op = dv('op'); // the button (or the sensor's window), on the lid's front
+  if (op === 'button') meshIn(lid)(new THREE.CylinderGeometry(0.02, 0.02, 0.004, 40).scale(1.5, 1, 1).translate(0, lh + (sq ? 0.008 : 0.002), bz), mats.trim);
+  else if (op === 'sensor') { meshIn(lid)(new RoundedBoxGeometry(0.05, 0.004, 0.018, 2, 0.002).translate(0, lh + (sq ? 0.008 : 0.002), bz), new THREE.MeshPhysicalMaterial({ color: 0x141416, roughness: 0.1, clearcoat: 1 })); meshIn(lid)(new THREE.CircleGeometry(0.0018, 12).rotateX(-Math.PI / 2).translate(0.03, lh + (sq ? 0.0085 : 0.0025), bz), new THREE.MeshBasicMaterial({ color: 0x3ddc84 })); }
+  else { const pw = Math.min(0.16, W * 0.45), pd = new THREE.Group(); pd.position.set(0, 0.03, -0.01); group.add(pd); meshIn(pd)(new RoundedBoxGeometry(pw, 0.016, 0.07, 2, 0.006).translate(0, 0, 0.035), mats.trim); group.userData.pedal = { g: pd, at: new V3(0, 0.045, 0.04) }; } // the pedal at its foot
   group.userData.door = { g: lid, max: deg(78), axis: 'x', sign: -1, hinge: new V3(0, bh, hz), auto: true };
 }
 /* a humidifier: a frosted shade that glows, round or square, on a white base with a button at the front */
@@ -3020,7 +3040,7 @@ function shopbagGeo(group, W, D, H) {
 }
 /* a trophy: a cup with two handles on a stem, on a stepped base */
 function trophyGeo(group, W, D, H) {
-  const own = meshIn(group), cz = -D / 2, gold = S.color ? mats.foam : new THREE.MeshStandardMaterial({ color: 0xe2b44a, metalness: 0.35, roughness: 0.3 }), base = new THREE.MeshStandardMaterial({ color: 0x232326, roughness: 0.35 });
+  const own = meshIn(group), cz = -D / 2, gold = S.color ? mats.foam : new THREE.MeshStandardMaterial({ color: 0xf0c050, metalness: 1, roughness: 0.16, envMap: mats.metal.envMap || null, envMapIntensity: 1.3 }), base = new THREE.MeshStandardMaterial({ color: 0x232326, roughness: 0.35 });
   const bh = H * 0.17, bw = Math.min(W * 0.62, D * 1.1), sh = H * 0.2, sr = 0.013 * Math.min(1.6, S.scale) / S.scale, R = Math.min(W * 0.3, D / 2), cy = bh + sh;
   own(new RoundedBoxGeometry(bw, bh * 0.62, D * 0.95, 3, 0.004).translate(0, bh * 0.31, cz), base); own(new RoundedBoxGeometry(bw * 0.78, bh * 0.38, D * 0.75, 3, 0.004).translate(0, bh * 0.81, cz), base); // the base
   own(new THREE.BoxGeometry(bw * 0.55, bh * 0.3, 0.002).translate(0, bh * 0.3, cz + D * 0.475 + 0.001), gold); // the plate on its front
@@ -3049,7 +3069,7 @@ function furBall(r) { const g = new THREE.SphereGeometry(r, 24, 16), p = g.attri
 /* a lavalier: product frame the body's, at the foot of the neck. 'clip': a transmitter with its mic and windshield clipped on the chest;
    'wired': a tiny mic at the collar, its cable down to the bodypack clipped on the waistband at the back (W x H x D: the pack or the transmitter) */
 function pinMicGeo(group, W, D, H) {
-  const own = meshIn(group), A = S.A || { H: 1.7, chestD: 0.2, waistD: 0.18, waistW: 0.26, hipY: 0.9, shoulderY: 1.4 }, k = A.H / 1.7, blk = micBlack(), zc = A.chestD * 0.56 + 0.006;
+  const own = meshIn(group), A = S.A || { H: 1.7, chestD: 0.2, waistD: 0.18, waistW: 0.26, hipY: 0.9, shoulderY: 1.4 }, k = A.H / 1.7, blk = micBlack(); let zc = A.chestD * 0.56 + 0.006;
   if (S.style === 'clip') {
     const y = -0.11 * k - H / 2, z = zc + D / 2;
     own(new RoundedBoxGeometry(W, H, D, 3, Math.min(W, D) * 0.25).translate(0, y, z), mats.foam); // the transmitter
@@ -3058,7 +3078,7 @@ function pinMicGeo(group, W, D, H) {
     for (let i = 0; i < 3; i++) own(new THREE.CircleGeometry(0.0012, 10).translate(-W / 2 + 0.004, y + H * 0.25 - i * 0.004, z + D / 2 + 0.0003), new THREE.MeshStandardMaterial({ color: [0x3ddc84, 0x3ddc84, 0xe0402e][i], emissive: [0x3ddc84, 0x3ddc84, 0xe0402e][i], emissiveIntensity: 0.8 })); // its lights
     return;
   }
-  const my = -0.1 * k, mz = zc + 0.006;
+  const my = -0.035 * k; zc = A.chestD * 0.4; const mz = zc + 0.006; // just under the collarbone, by the neck
   own(new RoundedBoxGeometry(0.008, 0.016, 0.004, 2, 0.0015).translate(0.02, my - 0.004, zc + 0.002), blk); // the clip
   own(furBall(0.0065).translate(0.02, my + 0.008, mz + 0.002), new THREE.MeshStandardMaterial({ color: 0x18181a, roughness: 1 })); // the mic in its foam
   const wy = (A.hipY + 0.06) - (A.shoulderY + 0.03), pz = -(A.waistD / 2 + 0.006 + D / 2), px = -0.05; // the pack on the waistband at the back
@@ -3123,6 +3143,113 @@ function shopTrolleyGeo(group, W, D, H) {
   own(new THREE.CylinderGeometry(0.014, 0.014, W - 0.07, 20).rotateZ(Math.PI / 2).translate(0, hb, -0.01), new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.7 })); // the grip
   own(rodGeo(new V3(-bw * 0.3, by0, bz1 + 0.04), new V3(0, 0.005, bz1 + 0.02), 0.006), fr); own(rodGeo(new V3(bw * 0.3, by0, bz1 + 0.04), new V3(0, 0.005, bz1 + 0.02), 0.006), fr); // the foot it stands on
 }
+/* a camping wagon: a fabric tub on a folding steel frame with X braces at the sides, four fat wheels, the pull handle stood up at the front */
+const blackFrame = () => new THREE.MeshStandardMaterial({ color: 0x1f2022, metalness: 0.45, roughness: 0.45 });
+function wagonGeo(group, W, D, H) {
+  const own = meshIn(group), fr = blackFrame(), hb = luggageHandle() / S.scale, wr = Math.min(0.1, H * 0.16), y0 = wr + 0.06, z0 = -0.05, z1 = -D + 0.03, cx = W / 2 - 0.02;
+  own(new RoundedBoxGeometry(W - 0.05, H - y0 - 0.02, z0 - z1 - 0.02, 3, 0.03).translate(0, (y0 + H - 0.02) / 2, (z0 + z1) / 2), mats.foam); // the fabric tub
+  own(new THREE.BoxGeometry(W - 0.08, 0.004, z0 - z1 - 0.06).translate(0, H - 0.03, (z0 + z1) / 2), new THREE.MeshStandardMaterial({ color: 0x111112, roughness: 1 })); // its dark inside, seen from above
+  for (const sx of [-1, 1]) {
+    const x = sx * cx;
+    for (const z of [z0, z1]) own(rodGeo(new V3(x, wr, z), new V3(x, H, z), 0.009), fr); // the corner posts
+    own(rodGeo(new V3(x, H, z0), new V3(x, H, z1), 0.009), fr); own(rodGeo(new V3(x, y0, z0), new V3(x, y0, z1), 0.008), fr); // the top and bottom rails
+    own(rodGeo(new V3(x + sx * 0.004, y0, z0), new V3(x + sx * 0.004, H, z1), 0.006), fr); own(rodGeo(new V3(x + sx * 0.004, H, z0), new V3(x + sx * 0.004, y0, z1), 0.006), fr); // the X brace
+    for (const z of [z0 - 0.01, z1 + 0.01]) { own(new THREE.CylinderGeometry(wr, wr, 0.055, 28).rotateZ(Math.PI / 2).translate(sx * (cx + 0.035), wr, z), mats.tire); own(new THREE.CylinderGeometry(wr * 0.45, wr * 0.45, 0.058, 20).rotateZ(Math.PI / 2).translate(sx * (cx + 0.035), wr, z), fr); }
+  }
+  for (const z of [z0, z1]) own(rodGeo(new V3(-cx, H, z), new V3(cx, H, z), 0.009), fr);
+  own(rodGeo(new V3(0, wr + 0.02, z0 + 0.01), new V3(0, hb - 0.08, 0.06), 0.011), fr); // the pull handle, stood up
+  const loop = new THREE.TorusGeometry(0.045, 0.011, 10, 28).translate(0, hb - 0.035, 0.065); own(loop, fr); // its D grip
+}
+/* a folding box cart: a ribbed crate on four casters, the telescopic handle out of its back */
+function boxCartGeo(group, W, D, H) {
+  const own = meshIn(group), al = new THREE.MeshStandardMaterial({ color: 0xc9ccd0, metalness: 0.7, roughness: 0.3 }), hb = luggageHandle() / S.scale, cr = 0.03, y0 = cr * 2 + 0.02, cz = -D / 2;
+  own(new RoundedBoxGeometry(W, H - y0, D, 3, 0.012).translate(0, (y0 + H) / 2, cz), mats.foam); // the crate
+  own(new THREE.BoxGeometry(W - 0.03, 0.004, D - 0.03).translate(0, H + 0.001, cz), new THREE.MeshStandardMaterial({ color: 0x3a3936, roughness: 1 })); // its open top, the inside in shadow
+  for (let i = 0; i < 9; i++) for (const sx of [-1, 1]) own(new THREE.BoxGeometry(0.004, (H - y0) * 0.55, 0.012).translate(sx * (W / 2 + 0.001), y0 + (H - y0) * 0.4, -0.04 - i * (D - 0.08) / 8), mats.trim); // the ribs on its sides
+  own(new RoundedBoxGeometry(W * 0.34, 0.03, 0.006, 2, 0.002).translate(0, H - 0.06, -D - 0.002), mats.trim); // the hand slot
+  for (const sx of [-1, 1]) for (const z of [-0.04, -D + 0.04]) { own(new THREE.CylinderGeometry(cr, cr, 0.022, 20).rotateZ(Math.PI / 2).translate(sx * (W / 2 - 0.05), cr, z), mats.tire); own(new THREE.BoxGeometry(0.03, 0.03, 0.03).translate(sx * (W / 2 - 0.05), cr * 2 + 0.005, z), mats.trim); }
+  for (const sx of [-1, 1]) own(rodGeo(new V3(sx * W * 0.3, y0 + 0.04, 0.008), new V3(sx * W * 0.3, hb, 0.008), 0.009), al); // the telescopic tubes, behind it
+  own(new THREE.CylinderGeometry(0.014, 0.014, W * 0.6 + 0.03, 16).rotateZ(Math.PI / 2).translate(0, hb, 0.008), new THREE.MeshStandardMaterial({ color: 0x222224, roughness: 0.6 })); // the grip
+}
+/* a platform hand truck: a plastic deck on four casters, its U handle folded up at the near end */
+function handTruckGeo(group, W, D, H) {
+  const own = meshIn(group), tube = new THREE.MeshStandardMaterial({ color: 0xeeeeec, metalness: 0.3, roughness: 0.4 }), hb = luggageHandle() / S.scale, cr = 0.05, dy = H, cz = -D / 2;
+  own(new RoundedBoxGeometry(W, 0.035, D, 3, 0.012).translate(0, dy - 0.0175, cz), mats.foam); // the deck
+  for (let i = 0; i < 6; i++) own(new THREE.CylinderGeometry(0.01, 0.01, 0.002, 16).translate((i % 3 - 1) * W * 0.3, dy + 0.001, cz + (i < 3 ? -1 : 1) * D * 0.2), mats.trim); // its non-slip dots
+  for (const sx of [-1, 1]) for (const z of [-0.07, -D + 0.07]) { own(new THREE.CylinderGeometry(cr, cr, 0.03, 24).rotateZ(Math.PI / 2).translate(sx * (W / 2 - 0.07), cr, z), mats.tire); own(new THREE.BoxGeometry(0.05, dy - 0.035 - cr, 0.05).translate(sx * (W / 2 - 0.07), cr + (dy - 0.035 - cr) / 2, z), tube); }
+  const hx = W / 2 - 0.04, hz = -0.025;
+  for (const sx of [-1, 1]) { own(rodGeo(new V3(sx * hx, dy, hz), new V3(sx * hx, hb - 0.06, hz), 0.012), tube); own(new RoundedBoxGeometry(0.05, 0.07, 0.04, 2, 0.008).translate(sx * hx, dy + 0.03, hz), steel); } // the uprights on their hinges
+  const top = new THREE.CatmullRomCurve3([new V3(-hx, hb - 0.06, hz), new V3(-hx + 0.02, hb - 0.01, hz), new V3(0, hb, hz), new V3(hx - 0.02, hb - 0.01, hz), new V3(hx, hb - 0.06, hz)]); own(new THREE.TubeGeometry(top, 30, 0.012, 10), tube); // the bend at the top
+  for (const f of [0.35, 0.65]) { const y = dy + (hb - dy) * f; own(rodGeo(new V3(-hx, y, hz), new V3(hx, y, hz), 0.009), tube); } // the cross bars
+}
+/* step ladders: 'S' a two-step stool with a top platform; the others A-frames, n treads up the front, the top cap at H */
+const LADDER = { S: { n: 2 }, M: { n: 4 }, L: { n: 7 } };
+function ladderLay(W, D, H) { const n = (LADDER[S.style] || LADDER.M).n, plat = S.style === 'S', dz = plat ? D * 0.25 : D * 0.32, td = plat ? 0.13 : 0.1; const treads = []; for (let i = 1; i <= n; i++) { const y = (H * i) / n, zf = -dz * (y / H); treads.push({ y, zf, d: i === n ? (plat ? D * 0.62 : 0.16) : td }); } const stand = plat ? treads[n - 1] : treads[Math.max(0, n - 3)]; return { n, dz, treads, stand }; }
+function ladderGeo(group, W, D, H) {
+  const own = meshIn(group), al = new THREE.MeshStandardMaterial({ color: 0xc8cbcf, metalness: 0.6, roughness: 0.35 }), L = ladderLay(W, D, H), rw = 0.028, x = W / 2 - rw / 2, plat = S.style === 'S';
+  for (const sx of [-1, 1]) {
+    own(rodGeo(new V3(sx * x, 0, -0.02), new V3(sx * (x - 0.03), H, -L.dz - 0.02), rw / 2), al); // the front rails
+    own(rodGeo(new V3(sx * (x - 0.03), H, -L.dz - 0.08), new V3(sx * x, 0, -D + 0.02), rw / 2), al); // the back legs
+    for (const z of [-0.02, -D + 0.02]) own(new RoundedBoxGeometry(0.04, 0.02, 0.05, 2, 0.006).translate(sx * x, 0.01, z), mats.tire); // the feet
+    own(rodGeo(new V3(sx * (x - 0.01), H * 0.38, -0.02 - L.dz * 0.38), new V3(sx * (x - 0.01), H * 0.38, -D + 0.02 + (D - L.dz - 0.1) * 0.38), 0.004), steel); // the spreader
+  }
+  L.treads.forEach((t, i) => { const top = i === L.n - 1, w = W - 0.02 - (t.y / H) * 0.06; own(new RoundedBoxGeometry(w, top ? 0.04 : 0.025, t.d, 2, 0.006).translate(0, t.y - (top ? 0.02 : 0.0125), t.zf - t.d / 2 - 0.01), top ? mats.foam : al); if (!top) own(new THREE.BoxGeometry(w - 0.01, 0.003, t.d - 0.02).translate(0, t.y + 0.001, t.zf - t.d / 2 - 0.01), mats.tire); }); // the treads (ribbed tops), the cap in the product colour
+  if (!plat) { const g = new THREE.CatmullRomCurve3([new V3(-x + 0.03, H, -L.dz - 0.06), new V3(-x + 0.03, H + 0.32, -L.dz - 0.1), new V3(x - 0.03, H + 0.32, -L.dz - 0.1), new V3(x - 0.03, H, -L.dz - 0.06)], false, 'catmullrom', 0.05); own(new THREE.TubeGeometry(g, 40, 0.012, 10), al); } // the hand rail over the cap
+}
+const ladderOn = () => S.source === 'box' && S.look === 'ladder' && dv('climb') === 'on' && S.mode === 'use' && !(S.A && S.A.seated);
+/* a restaurant POS: a touch screen on a stand, tilted back, a customer display behind it */
+function posGeo(group, W, D, H) {
+  const own = meshIn(group), dark = new THREE.MeshStandardMaterial({ color: 0x232427, roughness: 0.45 }), cz = -D / 2, sw = W, sh = Math.min(H * 0.62, W * 0.75), tilt = 0.32, yc = S.ctrl / 1000, zs = -D * 0.42;
+  own(new RoundedBoxGeometry(W * 0.62, 0.035, D * 0.8, 3, 0.01).translate(0, 0.0175, cz), mats.foam); // the base
+  own(new RoundedBoxGeometry(0.07, yc, 0.05, 2, 0.01).rotateX(-0.12).translate(0, yc / 2 + 0.02, zs - 0.06), mats.foam); // the stand
+  const g = new THREE.Group(); g.position.set(0, yc, zs); g.rotation.x = -tilt; group.add(g); const so = meshIn(g);
+  so(new RoundedBoxGeometry(sw, sh, 0.035, 3, 0.01).translate(0, 0, -0.0175), mats.foam); so(new THREE.PlaneGeometry(sw - 0.03, sh - 0.03).translate(0, 0, 0.0005), userImgMat('screen', sw - 0.03, sh - 0.03) || screenLit());
+  own(new RoundedBoxGeometry(W * 0.5, W * 0.3, 0.025, 2, 0.006).rotateX(0.2).translate(0, H - W * 0.15, -D + 0.03), dark); // the customer display, facing away
+  own(new RoundedBoxGeometry(0.06, H - W * 0.3 - 0.03, 0.03, 2, 0.008).translate(0, (H - W * 0.3) / 2 + 0.02, -D + 0.04), mats.foam);
+  group.userData.ctrlZ = zs + Math.sin(tilt) * 0 + 0.002; // on the screen, at its middle
+}
+/* a card terminal on the counter: a wedge, its keypad low at the front, the screen high at the back with the contactless mark; a card slot at its front */
+let TAP_TEX = null;
+function tapTex() { if (TAP_TEX) return TAP_TEX; const c = document.createElement('canvas'); c.width = 256; c.height = 320; const g = c.getContext('2d'); g.fillStyle = '#0d1a24'; g.fillRect(0, 0, 256, 320); g.strokeStyle = '#ffffff'; g.lineWidth = 9; g.lineCap = 'round'; for (let i = 0; i < 4; i++) { g.beginPath(); g.arc(80, 140, 24 + i * 22, -0.75, 0.75); g.stroke(); } g.fillStyle = '#ffffff'; g.font = '600 30px Inter, Pretendard, sans-serif'; g.textAlign = 'center'; g.fillText('TAP', 150, 270); TAP_TEX = new THREE.CanvasTexture(c); TAP_TEX.colorSpace = THREE.SRGBColorSpace; return TAP_TEX; }
+function cardTermGeo(group, W, D, H) {
+  const own = meshIn(group), dark = new THREE.MeshStandardMaterial({ color: 0x26272a, roughness: 0.5 }), s = new THREE.Shape(), lo = H * 0.42;
+  s.moveTo(0, 0); s.lineTo(0, lo); s.lineTo(-D * 0.5, lo + (H - lo) * 0.25); s.lineTo(-D, H); s.lineTo(-D, 0); s.closePath();
+  own(new THREE.ExtrudeGeometry(s, { depth: W, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 2 }).rotateY(-Math.PI / 2).translate(W / 2, 0, 0), mats.foam); // the wedge (its side profile run across its width)
+  const a1 = Math.atan2((H - lo) * 0.25, D * 0.5), a2 = Math.atan2((H - lo) * 0.75, D * 0.5);
+  keyGrid(own, new THREE.MeshStandardMaterial({ color: 0xe9eaec, roughness: 0.5 }), 3, 4, 0.012, 0.004, 0, 0, 0, (g, x, y) => g.rotateX(-Math.PI / 2 + a1).translate(x, lo + (H - lo) * 0.125 + 0.006, -D * 0.25 - y)); // the keypad
+  const sm = new THREE.Mesh(new THREE.PlaneGeometry(W * 0.72, D * 0.38).rotateX(-Math.PI / 2 + a2).translate(0, lo + (H - lo) * 0.625 + 0.005, -D * 0.75), new THREE.MeshBasicMaterial({ map: tapTex() })); sm.userData.own = true; group.add(sm); // the screen
+  own(new THREE.BoxGeometry(W * 0.7, 0.004, 0.01).translate(0, lo * 0.55, 0.003), dark); // the card slot
+}
+/* drinks: a brown beer bottle, a can, a big PET bottle (W x H, round) */
+function drinkGeo(group, W, H) {
+  const R = W / 2, V2 = THREE.Vector2, own = meshIn(group), cz = -R, lathe = (pts, m) => own(new THREE.LatheGeometry(pts, 56).translate(0, 0, cz), m);
+  if (S.look === 'beer' && S.style === 'can') {
+    const al = new THREE.MeshStandardMaterial({ color: 0xd9dcdf, metalness: 0.8, roughness: 0.3, envMap: mats.metal.envMap || null });
+    lathe([new V2(0, 0), new V2(R * 0.78, 0), new V2(R, H * 0.06), new V2(R, H * 0.9), new V2(R * 0.84, H * 0.985), new V2(R * 0.84, H), new V2(0, H - 0.004)], al);
+    const lab = userImgMat('cosm', Math.PI * W, H * 0.8) || mats.foam; own(new THREE.CylinderGeometry(R + 0.0008, R + 0.0008, H * 0.8, 56, 1, true).translate(0, H * 0.48, cz), lab); // the printed body
+    own(new RoundedBoxGeometry(R * 0.5, 0.002, R * 0.7, 2, 0.001).translate(0, H + 0.001, cz + R * 0.25), al); // the tab
+    return;
+  }
+  const pet = S.look === 'pet', glass = pet ? new THREE.MeshPhysicalMaterial({ color: 0xdbeef5, roughness: 0.08, transmission: 0.85, thickness: 0.01, transparent: true, opacity: 0.55 }) : new THREE.MeshPhysicalMaterial({ color: 0x5a2c0c, roughness: 0.12, clearcoat: 1, transparent: true, opacity: 0.94 });
+  const nr = pet ? 0.0145 : 0.0135, sh = pet ? H * 0.62 : H * 0.55, nk = pet ? H * 0.9 : H * 0.8;
+  const pts = [new V2(0, 0), new V2(R * 0.9, 0), new V2(R, H * 0.03), new V2(R, sh)]; for (let i = 1; i <= 8; i++) { const t = i / 8; pts.push(new V2(R + (nr - R) * (0.5 - 0.5 * Math.cos(Math.PI * t)), sh + (nk - sh) * t)); } pts.push(new V2(nr, H - 0.012), new V2(0, H - 0.012));
+  lathe(pts, glass);
+  if (pet) { for (let i = 0; i < 3; i++) own(new THREE.TorusGeometry(R + 0.0005, 0.0015, 6, 48).rotateX(Math.PI / 2).translate(0, H * (0.12 + i * 0.12), cz), glass); own(new THREE.CylinderGeometry(R - 0.002, R - 0.002, H * 0.6 * 0.97, 48).translate(0, H * 0.3, cz), new THREE.MeshPhysicalMaterial({ color: 0xcfe8f2, transparent: true, opacity: 0.25, roughness: 0.1 })); } // the waisted ribs; the water in it
+  else own(new THREE.CylinderGeometry(R * 0.97, R * 0.97, H * 0.5, 48).translate(0, H * 0.27, cz), new THREE.MeshStandardMaterial({ color: 0x2a1405, roughness: 0.3, transparent: true, opacity: 0.6 })); // the beer in it
+  const lab = userImgMat('cosm', Math.PI * W, H * (pet ? 0.12 : 0.22)) || mats.foam; own(new THREE.CylinderGeometry(R + 0.0008, R + 0.0008, H * (pet ? 0.12 : 0.22), 56, 1, true).translate(0, pet ? H * 0.5 : H * 0.32, cz), lab); // the label
+  own(new THREE.CylinderGeometry(nr + 0.0015, nr + 0.0015, pet ? 0.02 : 0.008, 28).translate(0, H - (pet ? 0.01 : 0.004), cz), pet ? mats.foam : new THREE.MeshStandardMaterial({ color: 0xc9a53a, metalness: 0.7, roughness: 0.35 })); // the cap (a crown cap on the bottle)
+}
+/* a plug in the hand, then pushed into a socket (its axis along +y, the pins at y 0) */
+const PLUG_L = 0.042;
+function plugMesh() {
+  const g = new THREE.Group(), o = meshIn(g), w = new THREE.MeshStandardMaterial({ color: 0xf2f2f0, roughness: 0.45 });
+  o(new THREE.CylinderGeometry(0.019, 0.018, 0.022, 28).translate(0, 0.011, 0), w); o(new THREE.CylinderGeometry(0.012, 0.016, 0.02, 24).translate(0, 0.032, 0), w); // the body, a grip behind it
+  for (const sx of [-1, 1]) o(new THREE.CylinderGeometry(0.0024, 0.0024, 0.019, 10).translate(sx * 0.0095, -0.0095, 0), steel); // the pins
+  o(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(0, 0.042, 0), new V3(0, 0.09, 0.01), new V3(0.03, 0.16, 0.06), new V3(0.05, 0.22, 0.14)]), 20, 0.004, 8), w); // the cord
+  return g;
+}
+/* a phone held flat in the palm, to tap on the card terminal */
+function tapPhoneMesh() { const g = new THREE.Group(), o = meshIn(g); o(new RoundedBoxGeometry(0.008, 0.15, 0.072, 3, 0.003), new THREE.MeshStandardMaterial({ color: 0x1b1c1f, roughness: 0.35 })); return g; }
 /* a serving robot: a low round-cornered base, two slim pillars at the back, trays in tiers, a screen face on top */
 function serveBotGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, white = new THREE.MeshStandardMaterial({ color: 0xf4f4f2, roughness: 0.4 }), dark = new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.5 }), s = H / 1.3;
@@ -3153,12 +3280,16 @@ function dishwasherGeo(group, W, D, H) {
 }
 /* a power strip lying flat: four round sockets with their earth clips, a lit main switch at the end, the cord out of it */
 function powerStripGeo(group, W, D, H) {
-  const own = meshIn(group), cz = -D / 2, body = new THREE.MeshStandardMaterial({ color: S.color ? mats.foam.color : 0xf4f4f2, roughness: 0.45 }), dark = new THREE.MeshStandardMaterial({ color: 0x2a2a2c, roughness: 0.6 });
+  const own = meshIn(group), up = S.style === 'front', cz = -D / 2, body = new THREE.MeshStandardMaterial({ color: S.color ? mats.foam.color : 0xf4f4f2, roughness: 0.45 }), face = new THREE.MeshStandardMaterial({ color: 0xe4e4e2, roughness: 0.5 }), dark = new THREE.MeshStandardMaterial({ color: 0x2a2a2c, roughness: 0.6 });
   own(new RoundedBoxGeometry(W, H, D, 4, Math.min(H, D) * 0.3).translate(0, H / 2, cz), body);
-  const sw = Math.min(0.05, W * 0.16), n = 4, pitch = (W - sw - 0.03) / n, sr = Math.min(D * 0.38, pitch * 0.42);
-  for (let i = 0; i < n; i++) { const x = -W / 2 + 0.015 + pitch * (i + 0.5); own(new THREE.CylinderGeometry(sr, sr, 0.004, 40).translate(x, H - 0.0015, cz), new THREE.MeshStandardMaterial({ color: 0xe4e4e2, roughness: 0.5 })); for (const sx of [-1, 1]) own(new THREE.CylinderGeometry(sr * 0.13, sr * 0.13, 0.003, 16).translate(x + sx * sr * 0.38, H + 0.0006, cz), dark); }
-  const sx = W / 2 - 0.012 - sw / 2; own(new RoundedBoxGeometry(sw * 0.7, 0.008, D * 0.55, 2, 0.003).rotateZ(0.12).translate(sx, H + 0.002, cz), new THREE.MeshStandardMaterial({ color: 0xd8432e, emissive: 0xd8432e, emissiveIntensity: 0.4, roughness: 0.4 })); // the lit switch
+  const fw = up ? H : D, sw = Math.min(0.05, W * 0.16), n = 4, pitch = (W - sw - 0.03) / n, sr = Math.min(fw * 0.38, pitch * 0.42);
+  const onFace = (g, x, out) => (up ? g.rotateX(Math.PI / 2).translate(x, H / 2, out) : g.translate(x, H - 0.0015 + out, cz)); // on the top, or on the front
+  let best = null;
+  for (let i = 0; i < n; i++) { const x = -W / 2 + 0.015 + pitch * (i + 0.5); own(onFace(new THREE.CylinderGeometry(sr, sr, 0.004, 40), x, up ? -0.0015 : 0), face); for (const sx of [-1, 1]) own(onFace(new THREE.CylinderGeometry(sr * 0.13, sr * 0.13, 0.005, 12), x + sx * sr * 0.5, up ? -0.0005 : 0.0005), dark); if (!best || Math.abs(x) < Math.abs(best)) best = x; }
+  group.userData.socket = { at: up ? new V3(best, H / 2, 0.0005) : new V3(best, H + 0.0005, cz), n: up ? new V3(0, 0, 1) : new V3(0, 1, 0) };
+  const sx = W / 2 - 0.012 - sw / 2, lit = new THREE.MeshStandardMaterial({ color: 0xd8432e, emissive: 0xd8432e, emissiveIntensity: 0.4, roughness: 0.4 }); own(up ? new RoundedBoxGeometry(sw * 0.7, H * 0.55, 0.008, 2, 0.003).rotateX(0.12).translate(sx, H / 2, 0.002) : new RoundedBoxGeometry(sw * 0.7, 0.008, D * 0.55, 2, 0.003).rotateZ(0.12).translate(sx, H + 0.002, cz), lit); // the lit switch
   const c = new THREE.CatmullRomCurve3([new V3(W / 2, H * 0.5, cz), new V3(W / 2 + 0.06, H * 0.3, cz), new V3(W / 2 + 0.14, 0.004, cz - 0.04), new V3(W / 2 + 0.3, 0.004, cz - 0.02)]); own(new THREE.TubeGeometry(c, 30, 0.004, 10), body); // the cord
+  const pl = plugMesh(); pl.visible = false; pl.userData.noBox = true; group.add(pl); group.userData.plug = pl; // the plug Play pushes in
 }
 /* a wall light switch: a plate with two rockers */
 function lightSwitchGeo(group, W, D, H) {
@@ -4002,15 +4133,16 @@ function buildSurface() {
     return;
   }
   if (S.place === 'counter') {
-    const w = Math.max(1.1, E.w + 0.6), d = Math.max(0.6, E.d + 0.07 + EDGE), h = SURF.counter;
-    box(surface, w, h - 0.13, d, E.c, 0.1 + (h - 0.13) / 2, EDGE - d / 2, mats.surface);
-    box(surface, w, 0.1, d - 0.07, E.c, 0.05, EDGE - 0.07 - (d - 0.07) / 2, mats.surface);
-    box(surface, w + 0.02, 0.03, d + 0.02, E.c, h - 0.015, EDGE - d / 2 + 0.01, mats.surfaceTop);
+    const hob = cookOn() && !S.cookOff, w = Math.max(1.1, E.w + 0.6) + (hob ? 0.45 : 0), d = Math.max(0.6, E.d + 0.07 + EDGE), h = SURF.counter, xc = E.c - (hob ? 0.22 : 0); // with the hob: longer to the left, for its other zones
+    box(surface, w, h - 0.13, d, xc, 0.1 + (h - 0.13) / 2, EDGE - d / 2, mats.surface);
+    box(surface, w, 0.1, d - 0.07, xc, 0.05, EDGE - 0.07 - (d - 0.07) / 2, mats.surface);
+    box(surface, w + 0.02, 0.03, d + 0.02, xc, h - 0.015, EDGE - d / 2 + 0.01, mats.surfaceTop);
     if (cookOn() && !S.cookOff) { // an induction hob flush in the counter, the same for a pan or a pot: the product is moved onto its zone (cookDz)
       const glass = new THREE.MeshPhysicalMaterial({ color: 0x2c2e32, roughness: 0.02, clearcoat: 1, clearcoatRoughness: 0, envMap: mats.metal.envMap || null, envMapIntensity: 0.9 }), iw = HOB.w, id = HOB.d, hz = hobZ(); // gloss glass, a shade lighter than a black pan
-      box(surface, iw, 0.004, id, E.c, h + 0.0005, hz, glass);
-      const ring = new THREE.Mesh(new THREE.RingGeometry(HOB.zone / 2 - 0.003, HOB.zone / 2, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x8a8d92 })); ring.position.set(E.c, h + 0.0027, hz); surface.add(ring);
-      { const cw = Math.min(iw - 0.06, 0.42), ch = 0.045, cp = new THREE.Mesh(new THREE.PlaneGeometry(cw, ch).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: hobPanelTex(), transparent: true, depthWrite: false })); cp.position.set(E.c, h + 0.0028, hz + id / 2 - 0.012 - ch / 2); surface.add(cp); } // the touch controls along the front edge (printed, not working)
+      const gw = iw + 0.18, gx = E.c - 0.19; box(surface, gw, 0.004, id, gx, h + 0.0005, hz, glass); // three zones: the big one the pan is on, two smaller on its left (back and front)
+      for (const [x, z, r] of [[E.c, hz, HOB.zone / 2], [E.c - 0.38, hz - 0.115, 0.09], [E.c - 0.38, hz + 0.115, 0.075]]) { const ring = new THREE.Mesh(new THREE.RingGeometry(r - 0.003, r, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x8a8d92 })); ring.position.set(x, h + 0.0027, z); surface.add(ring); }
+      { const glow = new THREE.Mesh(new THREE.CircleGeometry(Math.max(HOB.zone / 2 + 0.035, dims().W / 2 + 0.03), 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: hobGlowTex(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); glow.position.set(E.c, h + 0.0029, hz); surface.add(glow); } // the zone under the pan, on: glowing red round it
+      { const cw = Math.min(gw - 0.08, 0.5), ch = 0.045, cp = new THREE.Mesh(new THREE.PlaneGeometry(cw, ch).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: hobPanelTex(), transparent: true, depthWrite: false })); cp.position.set(gx, h + 0.0028, hz + id / 2 - 0.012 - ch / 2); surface.add(cp); } // the touch controls along the front edge (printed, not working)
     }
   } else if (atDesk()) {
     const dl = deskLayout(), g = new THREE.Group();
@@ -4061,20 +4193,27 @@ function hobPanelTex() {
   g.lineWidth = 1.4; g.beginPath(); g.moveTo(x0, my); g.lineTo(x1, my); g.stroke(); // the slider
   g.font = `500 ${Math.round(mm(4.2))}px system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'bottom';
   for (let i = 0; i <= 9; i++) { const x = x0 + ((x1 - x0) * i) / 9; g.beginPath(); g.arc(x, my, i === 6 ? mm(1.8) : mm(1), 0, Math.PI * 2); g.fill(); g.fillText(String(i), x, my - mm(3)); } // set to 6
-  g.lineWidth = 2.2; timer(mm(345)); zone(mm(375), true); zone(mm(400), false);
+  g.lineWidth = 2.2; timer(mm(335));
+  { const x0 = mm(356), y0 = my - mm(9), w = mm(46), hh = mm(18); g.lineWidth = 1.6; g.beginPath(); g.roundRect(x0, y0, w, hh, mm(2.5)); g.stroke(); // the zone keys laid out like the hob: two on the left, the big one on the right, lit
+    for (const [cx, cy, r] of [[x0 + mm(10), y0 + mm(5), mm(3.2)], [x0 + mm(10), y0 + mm(13), mm(2.6)]]) { g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke(); }
+    g.fillStyle = '#ff5a3c'; g.strokeStyle = '#ff5a3c'; g.beginPath(); g.arc(x0 + mm(31), y0 + mm(9), mm(5.5), 0, Math.PI * 2); g.stroke(); g.font = `600 ${Math.round(mm(6))}px system-ui, sans-serif`; g.textBaseline = 'middle'; g.fillText('6', x0 + mm(31), y0 + mm(9.4)); g.fillStyle = g.strokeStyle = '#c9ccd1'; }
   HOB_TEX = new THREE.CanvasTexture(c); HOB_TEX.colorSpace = THREE.SRGBColorSpace; HOB_TEX.anisotropy = 4; return HOB_TEX;
 }
+let HOB_GLOW = null;
+function hobGlowTex() { if (HOB_GLOW) return HOB_GLOW; const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), gr = g.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, 'rgba(255,60,20,0.55)'); gr.addColorStop(0.6, 'rgba(255,50,15,0.7)'); gr.addColorStop(0.74, 'rgba(255,90,40,0.95)'); gr.addColorStop(0.78, 'rgba(255,40,10,0.5)'); gr.addColorStop(1, 'rgba(255,20,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); HOB_GLOW = new THREE.CanvasTexture(c); HOB_GLOW.colorSpace = THREE.SRGBColorSpace; return HOB_GLOW; }
 const CUP_STAND = { key: null, z: 0 };
 /* a step stool under the person's feet: lifts them by its height (its height printed on its front) */
-const stepH = () => ((S.step || 0) > 0 && S.A && !S.A.seated && S.posture !== 'sit' ? S.step / 1000 : 0);
+const ladderStand = () => { if (!ladderOn()) return null; const P = dims(), L = ladderLay(P.W / S.scale, P.D / S.scale, P.H / S.scale); return { y: L.stand.y * S.scale, z: (L.stand.zf - L.stand.d / 2 - 0.01) * S.scale }; }; // the tread stood on, its middle (product frame)
+const stepH = () => { const ls = ladderStand(); if (ls) return ls.y; return (S.step || 0) > 0 && S.A && !S.A.seated && S.posture !== 'sit' ? S.step / 1000 : 0; };
 let stepMesh = null, stepKey = '';
 function layoutHuman() {
   layoutHuman0();
-  const h = stepH();
-  if (h) human.position.y += h;
-  const key = h ? `${S.step}|${L('발판', 'Step')}` : '';
+  const ls = ladderStand(), fr = S.A && S.A.seated && S.A.footrest && S.A.footrest.step ? S.A.footrest : null, h = ls ? 0 : fr ? fr.y : stepH();
+  if (ls) human.position.set(0, ls.y, ls.z + 0.45 * S.A.footL); // on the ladder's tread, the balls of the feet on it
+  else if (h && !fr) human.position.y += h;
+  const key = h ? `${S.step}|${L('발판', 'Step')}|${fr ? 's' : ''}` : '';
   if (key !== stepKey) {
-    stepKey = key; if (stepMesh) { human.remove(stepMesh); stepMesh.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map) o.material.map.dispose(); }); stepMesh = null; }
+    stepKey = key; if (stepMesh) { human.remove(stepMesh); stepMesh.traverse((o) => { if (o.geometry) o.geometry.dispose(); for (const m of [].concat(o.material || [])) if (m.map) m.map.dispose(); }); stepMesh = null; }
     if (h) {
       const w = 0.46, d = 0.34, c = document.createElement('canvas'); c.width = 512; c.height = Math.max(64, Math.round(512 * h / w)); const g = c.getContext('2d');
       g.fillStyle = '#e6e3dc'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#e0561a'; g.font = `600 ${Math.min(64, c.height * 0.5)}px Inter, Pretendard, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(`${L('발판', 'Step')} ${S.step / 10} cm`, 256, c.height / 2);
@@ -4084,7 +4223,7 @@ function layoutHuman() {
       human.add(stepMesh);
     }
   }
-  if (stepMesh) stepMesh.position.set(0, -h / 2, 0.04);
+  if (stepMesh) { if (fr) stepMesh.position.set(0, h / 2, fr.z + 0.03 + 0.1); else stepMesh.position.set(0, -h / 2, 0.04); }
 }
 function layoutHuman0() {
   const A = S.A, P = dims(), st = furn();
@@ -4328,6 +4467,10 @@ function controlWorld() {
   if (S.look === 'stroller' && S.source === 'box') return new V3(0, sy + luggageHandle(), 0.06); // the push bar, out past the back wheels
   if (S.look === 'cart' && S.source === 'box') return new V3(0, sy + luggageHandle(), 0.05); // the cart's bar
   if (S.look === 'shoptrolley' && S.source === 'box') return new V3(0, sy + luggageHandle(), 0.0); // the trolley bag's handle
+  if (S.look === 'wagon' && S.source === 'box') return new V3(0, sy + luggageHandle() - 0.035 * S.scale, 0.065 * S.scale); // the wagon's D grip
+  if ((S.look === 'boxcart' || S.look === 'handtruck') && S.source === 'box') return new V3(0, sy + luggageHandle(), (S.look === 'boxcart' ? 0.008 : -0.025) * S.scale); // the cart's grip bar
+  if (S.look === 'powerstrip' && S.source === 'box' && holder.userData.socket) { const k = holder.userData.socket; return k.at.clone().addScaledVector(k.n, PLUG_L).multiplyScalar(S.scale).add(new V3(0, sy, 0)); } // the back of the plug, pushed home in a socket
+  if (S.look === 'cardterm' && S.source === 'box') { const P2 = dims(); return new V3(0, sy + P2.H * 0.84, -P2.D * 0.75); } // over its screen
   if (S.look === 'door' && S.source === 'box' && holder.userData.handle) return holder.userData.handle.clone().multiplyScalar(S.scale).add(new V3(0, sy, 0)); // a door: its lever (off to one side, further on a wide door)
   if (S.source === 'box' && S.look === 'dmirror' && holder.userData.handle) return holder.userData.handle.clone().multiplyScalar(S.scale).add(new V3(0, sy, 0)); // a desk mirror: its stand
   if (S.source === 'box' && S.look === 'kettle' && holder.userData.handle) return holder.userData.handle.clone().multiplyScalar(S.scale).add(new V3(0, sy, 0)); // a kettle: its handle
@@ -4726,9 +4869,9 @@ function flatTop() {
   return t;
 }
 /* how far the toes stay from big things on the floor (m): room to stand back, and for a door to swing past */
-const APPLIANCE_GAP = { cart: 0.14, shoptrolley: 0.08, servebot: 0.25, dishwasher: 0.3, atm: 0.12, vending: 0.2, kiosk: 0.3, pendant: 0.5, banner: 1.1, aboard: 0.85, signstand: 0.85, fmirror: 1.0, bed: 0.35, fridge: 0.32, washer: 0.16, standac: 0.38, airpurifier: 0.1, bin: 0.12, purifier: 0.25, door: 0.16, luggage: 0.03, wardrobe: 0.3, trolley: 0.18, stroller: 0.12, floorlamp: 0.12 };
+const APPLIANCE_GAP = { wagon: 0.08, boxcart: 0.06, handtruck: 0.06, ladder: 0.25, cart: 0.14, shoptrolley: 0.08, servebot: 0.25, dishwasher: 0.3, atm: 0.12, vending: 0.2, kiosk: 0.3, pendant: 0.5, banner: 1.1, aboard: 0.85, signstand: 0.85, fmirror: 1.0, bed: 0.35, fridge: 0.32, washer: 0.16, standac: 0.38, airpurifier: 0.1, bin: 0.12, purifier: 0.25, door: 0.16, luggage: 0.03, wardrobe: 0.3, trolley: 0.18, stroller: 0.12, floorlamp: 0.12 };
 function planHands() {
-  const A = S.A, HD = A.hd;
+  const A = S.A, HD = A.hd; FOOT.on = false;
   S.handRest = A.seated ? flatPose() : restPose(); // seated, the hands lie flat on the thighs (or on the beanbag)
   S.plan = null;
   if (S.place === 'back' && kind() === 'bag') { S.plan = { kind: 'shoulderbag', hp: restPose() }; return; } // a bag on the shoulder: the arm hangs outside it
@@ -4868,7 +5011,7 @@ function planHands() {
       S.plan = { kind: 'bar', hp, F, W: bar.clone().sub(inHand(F, c)) };
     }
     S.pressLocal = bar;
-  } else if (['luggage', 'trolley', 'stroller', 'cart', 'shoptrolley'].includes(S.look) && S.source === 'box') { // the trolley handle's bar in an overhand grip, fingers wrapped round it (a stroller's in both hands)
+  } else if (['luggage', 'trolley', 'stroller', 'cart', 'shoptrolley', 'wagon', 'boxcart', 'handtruck'].includes(S.look) && S.source === 'box') { // the trolley handle's bar in an overhand grip, fingers wrapped round it (a stroller's in both hands)
     const k = S.scale, bar = human.worldToLocal(controlWorld()), F = handFrame(new V3(0, -1, 0), new V3(0.05, -0.25, 1)), Zh = new V3().crossVectors(F.x, F.y).normalize();
     // the grip as made, in hand space: a suitcase's handle a rounded box 24 mm tall, 32 mm deep (corners 10 mm), a trolley's a 28 mm rod; it runs across the body
     const lug = S.look === 'luggage', hA = (lug ? 0.016 : 0.014) * k, hB = (lug ? 0.012 : 0.014) * k, hR = (lug ? 0.01 : 0.014) * k, toH = (v) => new V3(v.dot(F.x), v.dot(F.y), v.dot(Zh));
@@ -4878,7 +5021,7 @@ function planHands() {
     const f = HD.fingers.map((g) => solveClear({ sdf3: sdfBar }, new V3(0, g.y, g.z), UP, FAX, g.L, g.r, [95, 105, 85]));
     const hp = { f, ...thumbRest(HD, sdfBar, f, new V3(0.55, 0.45, -0.7), c.clone().add(new V3(0, -0.01, -0.03))) }; // the thumb round the bar's near side, off the end of the fist
     S.plan = { kind: 'bar', hp, F, W: bar.clone().sub(inHand(F, c)), sh: { sdf3: sdfBar } };
-    if (S.look === 'stroller' || S.look === 'cart') { const gx = Math.min(0.2, (S.w / 1000) * 0.32) * k; S.plan = { kind: 'bar2', hp, side: (s) => { const Fs = handFrame(new V3(0, -1, 0), new V3(-s * 0.05, -0.25, 1)); return { F: Fs, W: bar.clone().add(new V3(s * gx, 0, 0)).sub(inHand(Fs, c)) }; } }; } // a hand each side, shoulder-width apart
+    if (S.look === 'stroller' || S.look === 'cart' || S.look === 'handtruck') { const gx = Math.min(0.2, (S.w / 1000) * 0.32) * k; S.plan = { kind: 'bar2', hp, side: (s) => { const Fs = handFrame(new V3(0, -1, 0), new V3(-s * 0.05, -0.25, 1)); return { F: Fs, W: bar.clone().add(new V3(s * gx, 0, 0)).sub(inHand(Fs, c)) }; } }; } // a hand each side, shoulder-width apart
     S.pressLocal = bar;
   } else if (isFurniture()) {
     S.plan = { kind: 'flat', hp: flatPose() };
@@ -4888,6 +5031,15 @@ function planHands() {
     S.cupLocal = human.worldToLocal(new V3(0, Math.max(c.y - 0.084, SURF[S.place] + 0.052), 0.058)); // under the outlet (35 mm out), far enough off the front that the fingers round the cup's back miss it
     const hp = pointPose(), pts = fingerPts(HD, hp)[0], dir = new V3().subVectors(pts[3], pts[2]).normalize();
     S.plan.press2 = { hp, tip: pts[3].clone().addScaledVector(dir, HD.fingers[0].r[2] * 0.8), at: human.worldToLocal(frontButton() ? product.localToWorld(buttonPoint().add(new V3(0, 0, 0.006))) : product.localToWorld(buttonPoint()).add(new V3(0, 0.004, 0))) }; // on its face: just off the front, or just over the top
+  } else if (S.look === 'cardterm' && S.source === 'box') { // a phone held flat in the palm, its back laid over the screen
+    S.plan = { kind: 'press', hp: flatPose(), tip: new V3(-(HD.palmT / 2 + 0.012), HD.palmLen * 0.95, 0) };
+    S.pressLocal = human.worldToLocal(c.clone().add(new V3(0, 0.006, 0)));
+  } else if (S.look === 'bin' && S.source === 'box' && dv('op') === 'sensor') { // the open hand held over the sensor, not touching it
+    S.plan = { kind: 'press', hp: flatPose(), tip: new V3(HD.palmT / 2, HD.palmLen * 0.55, 0) };
+    S.pressLocal = human.worldToLocal(c.clone().add(new V3(0, 0.1, 0)));
+  } else if (S.look === 'bin' && S.source === 'box' && dv('op') === 'pedal' && holder.userData.pedal) { // the foot on the pedal, the hands down
+    S.plan = { kind: 'look', hp: restPose() }; product.updateMatrixWorld(true); human.updateMatrixWorld(true);
+    S.pressLocal = human.worldToLocal(c.clone()); FOOT.on = true; FOOT.at = human.worldToLocal(holder.localToWorld(holder.userData.pedal.at.clone()));
   } else if (lookCtrl()) { // only looked at: both hands stay down, the head lifts to the display
     S.plan = { kind: 'look', hp: restPose() };
     S.pressLocal = human.worldToLocal(c.clone());
@@ -5223,7 +5375,7 @@ function showHold(plan, g, P) {
   const t = showGoal(plan, P), s = Math.sign(P.shR.x) || -1;
   return { F: { q: g.F.q.clone().slerp(t.q, d) }, W: g.W.clone().lerp(t.W, d), pole: g.pole.clone().lerp(S.look === 'mic' ? new V3(s * 0.3, -1, 0.2) : new V3(s * 0.8, -0.3, 0.1), d), hp: g.hp };
 }
-const drinkware = () => S.source === 'box' && (S.look === 'tumbler' || S.shape === 'cup');
+const drinkware = () => S.source === 'box' && (S.look === 'tumbler' || S.look === 'beer' || S.look === 'pet' || S.shape === 'cup');
 const drinking = () => S.place === 'hand' && drinkware() && !!S.plan && (S.plan.kind === 'grip' || S.plan.kind === 'handle');
 const mouthPoint = (P) => P.headCenter.clone().addScaledVector(P.neckDir, -0.32 * S.A.headH).addScaledVector(P.headFwd, 0.6 * S.A.headH); // on the lower lip (body frame)
 function handToProduct(plan) { // where the held thing sits in the hand: hand frame to product frame
@@ -5234,10 +5386,10 @@ function handToProduct(plan) { // where the held thing sits in the hand: hand fr
 /* the cup tipped to the lips: its rim (a tumbler's mouthpiece) on the lower lip, tilted back toward the face; the right hand's frame and
    wrist (body frame) that hold it there */
 function drinkGoal(plan, P) {
-  const D3 = dims(), R = D3.W / 2, tum = S.look === 'tumbler', th = deg(tum ? 52 : S.style === 'latte' ? 38 : 45);
+  const D3 = dims(), R = D3.W / 2, tum = S.look === 'tumbler', btl = S.look === 'beer' || S.look === 'pet', th = deg(tum ? 52 : btl ? 60 : S.style === 'latte' ? 38 : 45);
   const b = P.headFwd.clone().setY(0).normalize().negate(); // from the cup toward the face
   const Yp = UP.clone().multiplyScalar(Math.cos(th)).addScaledVector(b, Math.sin(th)), Zp = b.clone().multiplyScalar(Math.cos(th)).addScaledVector(UP, -Math.sin(th)), Xp = new V3().crossVectors(Yp, Zp);
-  const rim = new V3(0, D3.H + (tum ? 0.002 : 0), tum ? -0.44 * R : 0); // product frame: the mouthpiece, or the near rim
+  const rim = new V3(0, D3.H + (tum ? 0.002 : 0), tum ? -0.44 * R : btl && !(S.look === 'beer' && S.style === 'can') ? -R : btl ? -0.35 * R : 0); // a bottle's mouth at its middle (product frame z -R), a can's opening near its edge // product frame: the mouthpiece, or the near rim
   const O = mouthPoint(P).sub(Xp.clone().multiplyScalar(rim.x).addScaledVector(Yp, rim.y).addScaledVector(Zp, rim.z));
   const Mh = new THREE.Matrix4().makeBasis(Xp, Yp, Zp).setPosition(O).multiply(handToProduct(plan).invert()), W = new V3(), q = new THREE.Quaternion();
   Mh.decompose(W, q, new V3());

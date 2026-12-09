@@ -61,6 +61,10 @@ const PRESETS = {
   coffee: { name: '커피머신', en: 'Coffee machine', shape: 'box', look: 'coffee', w: 240, d: 400, h: 330, place: 'plinth', face: 'top', ctrl: 160, action: 'dispense', noHand: true }, // button on top, cup on the drip tray
   bin: { name: '쓰레기통', en: 'Trash bin', shape: 'box', look: 'bin', w: 300, d: 300, h: 460, place: 'floor', face: 'top', ctrl: 460, action: 'press', noHand: true }, // round or square, the lid lifting when its button at the front is pressed
   air: { name: '공기청정기', en: 'Air purifier', shape: 'box', look: 'airpurifier', w: 300, d: 300, h: 720, place: 'floor', face: 'top', ctrl: 720, action: 'press', noHand: true },
+  beer: { name: '맥주병', en: 'Beer bottle', shape: 'cyl', look: 'beer', style: 'bottle', w: 66, d: 66, h: 255, place: 'hand', face: 'front', ctrl: 120, action: 'press', noCtrl: true }, // 500 ml, brown glass, a crown cap
+  beercan: { name: '맥주캔 500ml', en: 'Beer can 500 ml', shape: 'cyl', look: 'beer', style: 'can', w: 66, d: 66, h: 168, place: 'hand', face: 'front', ctrl: 80, action: 'press', noCtrl: true },
+  beercanS: { name: '맥주캔 355ml', en: 'Beer can 355 ml', shape: 'cyl', look: 'beer', style: 'can', w: 66, d: 66, h: 122, place: 'hand', face: 'front', ctrl: 60, action: 'press', noCtrl: true },
+  pet: { name: '페트병 1.5L', en: 'PET bottle 1.5 L', shape: 'cyl', look: 'pet', w: 92, d: 92, h: 318, place: 'hand', face: 'front', ctrl: 150, action: 'press', noCtrl: true },
   tumbler: { name: '텀블러', en: 'Tumbler', shape: 'cyl', look: 'tumbler', w: 72, d: 72, h: 190, place: 'hand', face: 'front', ctrl: 120, action: 'press' },
   phonemini: { name: '스마트폰 5.4인치', en: 'Smartphone 5.4"', shape: 'box', w: 64, d: 7, h: 131, place: 'hand', face: 'front', ctrl: 65, action: 'press', screen: true },
   phone: { name: '스마트폰 6.3인치', en: 'Smartphone 6.3"', shape: 'box', w: 72, d: 8, h: 150, place: 'hand', face: 'front', ctrl: 75, action: 'press', screen: true },
@@ -190,10 +194,19 @@ const PRESETS = {
   watchSq: { name: '스마트워치 사각', en: 'Smartwatch, square', shape: 'box', look: 'watch', style: 'square', w: 40, d: 11, h: 46, place: 'hand', face: 'front', ctrl: 0, action: 'press', noCtrl: true }, // on the wrist: the case on the back of it, the band round it
   watchR: { name: '스마트워치 원형', en: 'Smartwatch, round', shape: 'box', look: 'watch', style: 'round', w: 44, d: 11, h: 44, place: 'hand', face: 'front', ctrl: 0, action: 'press', noCtrl: true },
   cart: { name: '마트 카트', en: 'Shopping cart', shape: 'box', look: 'cart', w: 560, d: 950, h: 1010, place: 'floor', face: 'top', ctrl: 1000, action: 'press', noHand: true }, // a wire basket on castors, pushed with both hands on its bar; the bar's height set to suit
+  wagon: { name: '캠핑 웨건', en: 'Folding camp wagon', shape: 'box', look: 'wagon', w: 530, d: 900, h: 600, place: 'floor', face: 'top', ctrl: 900, action: 'press' }, // a fabric tub on a folding frame, four fat wheels, the pull handle stood up at the front (ctrl: its grip)
+  boxcart: { name: '폴딩 박스 카트', en: 'Folding box cart', shape: 'box', look: 'boxcart', w: 400, d: 380, h: 420, place: 'floor', face: 'top', ctrl: 950, action: 'press' }, // a ribbed crate on casters, a telescopic handle
+  handtruck: { name: '평판 대차', en: 'Platform hand truck', shape: 'box', look: 'handtruck', w: 480, d: 730, h: 150, place: 'floor', face: 'top', ctrl: 900, action: 'press' }, // a deck on casters, a folding U handle (H: the deck)
   shoptrolley: { name: '장바구니 캐리어', en: 'Shopping trolley bag', shape: 'box', look: 'shoptrolley', w: 380, d: 300, h: 960, place: 'floor', face: 'top', ctrl: 950, action: 'press', noHand: true }, // a market trolley: a bag on a frame with two wheels, the handle on top
+  pos: { name: '포스기', en: 'POS terminal', shape: 'box', look: 'pos', w: 360, d: 300, h: 380, place: 'counter', face: 'front', ctrl: 230, action: 'press' }, // a touch screen on a stand, tilted back; the customer display behind (ctrl: the screen's middle)
+  cardterm: { name: '카드 결제기', en: 'Card terminal', shape: 'box', look: 'cardterm', w: 85, d: 180, h: 75, place: 'counter', face: 'top', ctrl: 75, action: 'press' }, // a wedge: keypad at the front, the screen with the contactless mark at the back; Play taps a phone on it
   servebot: { name: '서빙로봇', en: 'Serving robot', shape: 'box', look: 'servebot', w: 500, d: 520, h: 1300, place: 'floor', face: 'front', ctrl: 1000, action: 'press', noHand: true }, // trays in tiers between two pillars, a screen up top: the dish taken off the top tray
   dishwasher: { name: '식기세척기 빌트인', en: 'Built-in dishwasher', shape: 'box', look: 'dishwasher', w: 600, d: 600, h: 870, place: 'floor', face: 'front', ctrl: 800, action: 'press', noHand: true }, // under the worktop: a door that drops open on Play, two racks inside
-  powerstrip: { name: '멀티탭', en: 'Power strip', shape: 'box', look: 'powerstrip', w: 330, d: 52, h: 38, place: 'floor', face: 'top', ctrl: 38, action: 'press' }, // four sockets in a row, a lit main switch, its cord
+  powerstrip: { name: '멀티탭 (눕힌형)', en: 'Power strip, flat', shape: 'box', look: 'powerstrip', w: 330, d: 52, h: 38, place: 'table', face: 'top', ctrl: 38, action: 'press' }, // four sockets in a row, a lit main switch, its cord
+  powerstripF: { name: '멀티탭 (평면형)', en: 'Power strip, upright', shape: 'box', look: 'powerstrip', style: 'front', w: 330, d: 38, h: 52, place: 'table', face: 'front', ctrl: 26, action: 'press' }, // the sockets face the person
+  ladderS: { name: '발받침 사다리 (2단)', en: 'Step stool, 2 steps', shape: 'box', look: 'ladder', style: 'S', w: 420, d: 480, h: 450, place: 'floor', face: 'top', ctrl: 450, action: 'press', noCtrl: true }, // for things on a high shelf: a step and a top to stand on
+  ladderM: { name: '사다리 (4단)', en: 'Step ladder, 4 steps', shape: 'box', look: 'ladder', style: 'M', w: 460, d: 760, h: 1100, place: 'floor', face: 'top', ctrl: 1100, action: 'press', noCtrl: true },
+  ladderL: { name: '사다리 (7단)', en: 'Step ladder, 7 steps', shape: 'box', look: 'ladder', style: 'L', w: 540, d: 1250, h: 1950, place: 'floor', face: 'top', ctrl: 1950, action: 'press', noCtrl: true },
   lightswitch: { name: '조명 스위치', en: 'Light switch', shape: 'box', look: 'lightswitch', w: 70, d: 12, h: 120, place: 'wall', face: 'front', ctrl: 60, action: 'press', mid: 1200 }, // a two-gang rocker switch on the wall, its middle at 120 cm
   pinmic: { name: '핀마이크 (바디팩)', en: 'Lavalier mic with bodypack', shape: 'box', look: 'pinmic', style: 'wired', w: 62, d: 22, h: 85, place: 'head', face: 'front', ctrl: 0, action: 'press', noCtrl: true }, // a tiny mic clipped at the collar, its cable to the transmitter pack on the waistband at the back
   clipmic: { name: '무선 클립 마이크', en: 'Wireless clip-on mic', shape: 'box', look: 'pinmic', style: 'clip', w: 30, d: 16, h: 45, place: 'head', face: 'front', ctrl: 0, action: 'press', noCtrl: true }, // a small transmitter with its mic and a furry windshield, clipped on the chest
@@ -269,21 +282,21 @@ const roundBase = (sh = S.shape) => sh === 'cup' || sh === 'cone' || (sh === S.s
 /* other words people type for a product, searched like its name */
 /* a rule inside a category after this item: electronics with a screen (a picture can go on it) above, the rest below */
 const GROUP_BREAK = new Set(['kiosk', 'banner']); // within a category: the ones that take an image above the line, the rest below
-const ALIAS = { pinmic: ['핀마이크', '라발리에', '바디팩', '방송용 마이크', '유튜버', 'lavalier', 'lav mic'], clipmic: ['무선마이크', '무선 마이크', '클립 마이크', '핀마이크', '유튜버', 'wireless mic'], headset: ['이어마이크', '헤드셋 마이크', '헤드마이크', '아이돌', '가수', 'headset mic', 'headworn'], cart: ['카트', '마트', '장보기', '쇼핑카트', '웨건', 'wagon', 'trolley'], shoptrolley: ['시장', '바퀴 가방', '바퀴가방', '장바구니', '캐리어', '시장가방', 'granny cart'], servebot: ['서빙', '로봇', '식당', 'robot'], dishwasher: ['식세기', '식기세척기', '빌트인', 'dishwasher'], powerstrip: ['멀티탭', '콘센트', '전원', 'power strip', 'socket'], lightswitch: ['스위치', '전등 스위치', '조명', 'switch'], mic: ['마이크', '노래방', '보컬', 'microphone', 'karaoke'], spray: ['스프레이', '미스트', '향수', '분무기', 'mist', 'perfume'], shopbag: ['쇼핑백', '종이가방', '종이 가방', 'paper bag', 'shopping bag'], trophy: ['트로피', '우승컵', '상패', 'cup'], medal: ['메달', '금메달', 'gold medal'], watchSq: ['워치', '시계', '손목시계', '스마트워치', 'watch', 'smartwatch'], watchR: ['워치', '시계', '손목시계', '스마트워치', 'watch', 'smartwatch'], atm: ['현금인출기', '현금 인출기', '은행', '자동화기기', 'cash machine'], vending: ['자판기', '음료 자판기', '자동판매기', 'vending'], elevcall: ['엘리베이터', '승강기', '호출 버튼', 'elevator', 'lift'], doorlock: ['디지털 도어락', '번호키', '현관', 'door lock', 'keypad'], dryerS: ['드라이어', '헤어드라이어', '헤어 드라이기', '미용실', '살롱', 'dryer', 'hair dryer', 'blow dryer'], dryerR: ['드라이어', '헤어드라이어', '헤어 드라이기', '링', '고속', 'dryer', 'hair dryer', 'blow dryer'], bench: ['의자', '공원', '공원 의자', '야외', 'park'], kiosk: ['무인주문기', '무인 주문기', '셀프 주문', '주문기', '계산대', 'self order', 'pos'], cube: ['네모', '사각', '박스', 'box', 'square'], cyl: ['실린더', '원기둥', 'cylinder'], cone: ['콘'], disc: ['디스크', 'disk'], sphere: ['원', '공', 'ball'], airbuds: ['버드', '버즈', 'buds', '이어폰'], airmax: ['헤드셋'], trap: ['트라페조이드'], plinthp: ['좌대', '받침대'] };
+const ALIAS = { wagon: ['웨건', '캠핑웨건', '카트', '수레', 'wagon'], boxcart: ['박스카트', '폴딩카트', '접이식 카트', '장바구니 카트', '카트'], handtruck: ['대차', '핸드카', '구루마', '평판카트', '카트', 'dolly'], powerstripF: ['멀티탭', '콘센트'], powerstrip: ['멀티탭', '콘센트'], ladderS: ['사다리', '발판', '발받침', '스텝스툴'], ladderM: ['사다리', 'A형 사다리'], ladderL: ['사다리', '큰 사다리'], pos: ['포스', 'POS', '계산대', '포스기'], cardterm: ['카드결제기', '단말기', '카드 단말기', 'NFC', '결제기'], beer: ['맥주', '병맥주', '술', '소주'], beercan: ['맥주캔', '캔맥주', '캔'], beercanS: ['맥주캔', '캔맥주', '캔', '음료캔'], pet: ['페트병', '생수', '물병', '음료'], pinmic: ['핀마이크', '라발리에', '바디팩', '방송용 마이크', '유튜버', 'lavalier', 'lav mic'], clipmic: ['무선마이크', '무선 마이크', '클립 마이크', '핀마이크', '유튜버', 'wireless mic'], headset: ['이어마이크', '헤드셋 마이크', '헤드마이크', '아이돌', '가수', 'headset mic', 'headworn'], cart: ['카트', '마트', '장보기', '쇼핑카트', '웨건', 'wagon', 'trolley'], shoptrolley: ['시장', '바퀴 가방', '바퀴가방', '장바구니', '캐리어', '시장가방', 'granny cart'], servebot: ['서빙', '로봇', '식당', 'robot'], dishwasher: ['식세기', '식기세척기', '빌트인', 'dishwasher'], powerstrip: ['멀티탭', '콘센트', '전원', 'power strip', 'socket'], lightswitch: ['스위치', '전등 스위치', '조명', 'switch'], mic: ['마이크', '노래방', '보컬', 'microphone', 'karaoke'], spray: ['스프레이', '미스트', '향수', '분무기', 'mist', 'perfume'], shopbag: ['쇼핑백', '종이가방', '종이 가방', 'paper bag', 'shopping bag'], trophy: ['트로피', '우승컵', '상패', 'cup'], medal: ['메달', '금메달', 'gold medal'], watchSq: ['워치', '시계', '손목시계', '스마트워치', 'watch', 'smartwatch'], watchR: ['워치', '시계', '손목시계', '스마트워치', 'watch', 'smartwatch'], atm: ['현금인출기', '현금 인출기', '은행', '자동화기기', 'cash machine'], vending: ['자판기', '음료 자판기', '자동판매기', 'vending'], elevcall: ['엘리베이터', '승강기', '호출 버튼', 'elevator', 'lift'], doorlock: ['디지털 도어락', '번호키', '현관', 'door lock', 'keypad'], dryerS: ['드라이어', '헤어드라이어', '헤어 드라이기', '미용실', '살롱', 'dryer', 'hair dryer', 'blow dryer'], dryerR: ['드라이어', '헤어드라이어', '헤어 드라이기', '링', '고속', 'dryer', 'hair dryer', 'blow dryer'], bench: ['의자', '공원', '공원 의자', '야외', 'park'], kiosk: ['무인주문기', '무인 주문기', '셀프 주문', '주문기', '계산대', 'self order', 'pos'], cube: ['네모', '사각', '박스', 'box', 'square'], cyl: ['실린더', '원기둥', 'cylinder'], cone: ['콘'], disc: ['디스크', 'disk'], sphere: ['원', '공', 'ball'], airbuds: ['버드', '버즈', 'buds', '이어폰'], airmax: ['헤드셋'], trap: ['트라페조이드'], plinthp: ['좌대', '받침대'] };
 const PRESET_GROUPS = [
   [['오브젝트', 'Objects'], ['cube', 'cyl', 'sphere', 'snowman', 'cone', 'trap', 'plate', 'disc', 'plinthp']], // the plain forms
   [['목업', 'Mockups'], ['fam:paper', 'card', 'photocard', 'brochure', 'fam:book', 'fam:pillow', 'frame', 'aboard', 'signstand', 'banner', 'tube', 'pump', 'cream', 'cushion', 'lipstick', 'spray', 'shopbag', 'trophy', 'medal', 'dmirror', 'fmirror', 'teddy']], // the things designers mock up: print, packaging, small goods
   [['전자제품', 'Electronics'], ['fam:phone', 'fam:fold', 'flip', 'fam:tablet', 'fam:laptop', 'fam:monitor', 'fam:tv', 'fam:keyboard', 'fam:mouse', 'fam:case', 'fam:speaker', 'lightstick', 'mic']],
-  [['생활 제품', 'Appliances'], ['air', 'humidifier', 'purifier', 'coffee', 'robot', 'washer', 'fridge', 'standac', 'wallac', 'bin', 'dryerS', 'dryerR', 'powerstrip', 'lightswitch']],
-  [['주방·식기', 'Kitchen & tableware'], ['tumbler', 'mug', 'glass', 'latte', 'dish', 'bowl', 'jar', 'pan', 'pot', 'kettle', 'microwave', 'ricecooker', 'dishwasher', 'sink']],
+  [['생활 제품', 'Appliances'], ['air', 'humidifier', 'purifier', 'coffee', 'robot', 'washer', 'fridge', 'standac', 'wallac', 'bin', 'dryerS', 'dryerR', 'powerstrip', 'powerstripF', 'lightswitch', 'ladderS', 'ladderM', 'ladderL']],
+  [['주방·식기', 'Kitchen & tableware'], ['tumbler', 'beer', 'beercan', 'beercanS', 'pet', 'mug', 'glass', 'latte', 'dish', 'bowl', 'jar', 'pan', 'pot', 'kettle', 'microwave', 'ricecooker', 'dishwasher', 'sink']],
   [['조명', 'Lighting'], ['floorlamp', 'armlamp', 'tablelamp', 'tasklamp', 'mushroom', 'pendant']],
   [['가구', 'Furniture'], ['desk', 'standing', 'dining', 'living', 'bar', 'stool', 'drawer', 'wardrobe', 'shelf', 'trolley', 'chair', 'pstool', 'bench', 'office', 'fam:sofa', 'lounge', 'beanbag', 'bed']],
   [['웨어러블', 'Wearables'], ['tshirt', 'glasses', 'sunglasses', 'cap', 'helmet', 'airbuds', 'airmax', 'ring', 'watchSq', 'watchR', 'pinmic', 'clipmic', 'headset']], // worn on the body: eyewear, a cap, a helmet, earbuds, headphones, a ring
   [['가방·캐리어', 'Bags & luggage'], ['wallet', 'fam:pouch', 'pencase', 'ecobag', 'hobo', 'backpack', 'fam:luggage', 'fam:parcel']],
   [['욕실', 'Bathroom'], ['toilet', 'basin']],
-  [['공공 시설', 'Public'], ['atm', 'vending', 'elevcall', 'doorlock', 'kiosk', 'servebot']], // buttons and slots at a fixed height: who can reach them
+  [['공공 시설', 'Public'], ['atm', 'vending', 'elevcall', 'doorlock', 'kiosk', 'pos', 'cardterm', 'servebot']], // buttons and slots at a fixed height: who can reach them
   [['문·창문', 'Doors & windows'], ['door', 'window']],
-  [['탈것·이동', 'Getting around'], ['bike', 'stroller', 'cart', 'shoptrolley', 'carseat']],
+  [['탈것·이동', 'Getting around'], ['bike', 'stroller', 'cart', 'wagon', 'boxcart', 'handtruck', 'shoptrolley', 'carseat']],
 ];
 /* ring sizes (Korean 호 = Japanese 号): inner diameter 13.0 mm at size 1, +1/3 mm per size */
 const ringD = (n) => 13 + (n - 1) / 3;
@@ -411,6 +424,7 @@ function ik2(S0, T, a, b, pole) {
 }
 
 /* skeleton in the body's own frame: feet on y = 0, facing +Z, right side = -X */
+const FOOT = { on: false, at: null, k: 0 }; // the right foot onto a pedal (human frame), k: how far
 function basePose(A, p, flex, nodK = 0) { // nodK: how far into the action (the head bows only then)
   const H = A.H;
   const stp = typeof HUG !== 'undefined' && HUG ? HUG.th : A.seated ? S.stoop || 0 : p.stoop || 0; // seated: only a bend that is set (an older person sits up); hugging the desk mirror: the lean that puts the chin on it
@@ -423,8 +437,9 @@ function basePose(A, p, flex, nodK = 0) { // nodK: how far into the action (the 
     P.pelvis = new V3(0, py, -back);
     for (const s of [-1, 1]) {
       const hip = new V3(s * A.hipX, py, -back);
-      const ankle = new V3(s * A.hipX * 1.06, A.ankleY, 0);
-      P.legs.push({ hip, knee: ik2(hip, ankle, A.thigh, A.shank, new V3(0, 0, 1)).E, ankle, toe: 0 });
+      let ankle = new V3(s * A.hipX * 1.06, A.ankleY, 0), footA;
+      if (s < 0 && FOOT.on && FOOT.at && FOOT.k > 0) { const e = FOOT.k * FOOT.k * (3 - 2 * FOOT.k), lift = Math.sin(Math.PI * Math.min(1, FOOT.k * 1.2)) * 0.05; ankle = ankle.lerp(new V3(FOOT.at.x, FOOT.at.y + A.ankleY + lift - 0.015 * e, FOOT.at.z - 0.6 * A.footL), e); footA = deg(8) * e; }
+      P.legs.push({ hip, knee: ik2(hip, ankle, A.thigh, A.shank, new V3(0, 0, 1)).E, ankle, toe: 0, footA });
     }
   } else {
     const py = A.seatTop + 0.055 * H;
