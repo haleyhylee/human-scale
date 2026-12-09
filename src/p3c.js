@@ -2640,10 +2640,10 @@ function deskMirrorGeo(group, W, D, H) {
   else own(new THREE.CylinderGeometry(0.006, 0.007, py - bh - mh * 0.0, 20).translate(0, bh + (py - bh) / 2, cz - 0.01), m);
   const g = new THREE.Group(); g.position.set(0, py, cz); g.rotation.x = -a; group.add(g); const G = meshIn(g);
   const shape = form === 'rect' ? roundRect(mwF, mh, 0.01) : (() => { const s = new THREE.Shape(); s.absellipse(0, mh / 2, mwF / 2, mh / 2, 0, Math.PI * 2, false, 0); return s; })();
-  part('테', 'Frame'); G(new THREE.ExtrudeGeometry(shape, { depth: ft, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.002, bevelSegments: 2, curveSegments: 64 }).translate(0, -mh / 2, -ft / 2), m);
+  part('테', 'Frame'); G(new THREE.ExtrudeGeometry(shape, { depth: ft, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.002, bevelSegments: 2, curveSegments: 64 }).translate(0, -mh / 2, 0.004 - ft), m); // its front where it always is (the glass on it), the depth all added behind
   part('거울', 'Mirror'); const inner = form === 'rect' ? roundRect(mwF - 2 * fr, mh - 2 * fr, 0.006) : (() => { const s = new THREE.Shape(); s.absellipse(0, (mh - 2 * fr) / 2, (mwF - 2 * fr) / 2, (mh - 2 * fr) / 2, 0, Math.PI * 2, false, 0); return s; })();
-  const glass = planarMirror(new THREE.ShapeGeometry(inner, 64).translate(0, -(mh - 2 * fr) / 2, ft / 2 + 0.0026)); glass.userData.own = true; g.add(glass); // your face in it, as in a real mirror
-  if (!fork) G(new THREE.CylinderGeometry(0.008, 0.008, 0.02, 16).rotateX(Math.PI / 2).translate(0, 0, -ft / 2 - 0.01), m); // the pivot behind
+  const glass = planarMirror(new THREE.ShapeGeometry(inner, 64).translate(0, -(mh - 2 * fr) / 2, 0.004 + 0.0026)); glass.userData.own = true; g.add(glass); // your face in it, as in a real mirror
+  if (!fork) G(new THREE.CylinderGeometry(0.008, 0.008, 0.02, 16).rotateX(Math.PI / 2).translate(0, 0, 0.004 - ft - 0.01), m); // the pivot behind
   else for (const sx of [-1, 1]) G(new THREE.CylinderGeometry(0.005, 0.005, 0.012, 16).rotateZ(Math.PI / 2).translate(sx * (mwF / 2 + 0.004), 0, 0), steel);
   group.userData.focus = new V3(0, py, cz);
   group.userData.handle = fork ? new V3(mwF / 2 + 0.008, bh + (py - bh) * 0.5, cz + 0.007) : new V3(0, bh + (py - bh) * 0.5, cz - 0.003); // set by its stand, not by the glass
