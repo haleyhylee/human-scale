@@ -26,6 +26,7 @@ const IC = {
   undo: '<path d="M9 13.5L4.5 9 9 4.5"/><path d="M4.5 9H15a5 5 0 0 1 0 10h-3.5"/>',
   thumb: '<path d="M7.5 10.5v10"/><path d="M7.5 10.5l3.6-7.6a2.3 2.3 0 0 1 2.4 2.3v3.6h5.1a2 2 0 0 1 2 2.3l-1.3 7.6a2 2 0 0 1-2 1.8H7.5"/><path d="M7.5 10.5H4.6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h2.9"/>',
   search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3l5 5"/>',
+  bookmark: '<path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/>',
   message: '<path d="M20.5 15.5a2 2 0 0 1-2 2H8l-4.5 4V5.5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/>',
   iso: '<path d="M3.5 7.5L12 3l8.5 4.5"/><path d="M3.5 7.5v9M12 3v9M20.5 7.5v9"/><path d="M12 12l8.5 4.5L12 21l-8.5-4.5z"/>', // an open box from above: the back edges, the uprights and the floor
   orbit: '<text x="16" y="10.05" text-anchor="middle" font-size="10.2" font-weight="700" textLength="19.2" lengthAdjust="spacingAndGlyphs" font-family="Inter, sans-serif">360</text><circle cx="28.16" cy="2.01" r="1.28"/><path d="M4.4 8.63A15.36 6.43 0 1 0 27.6 8.63"/>', // traced from the Figma image (1200 px) at 1/37.5: the ring runs the full width and opens under the number, bold 360 sits on the ring's shoulders, the degree ring top right
@@ -114,7 +115,7 @@ ICO.play = '<path d="M8 5.5l10.5 6.5L8 18.5z"/>'; ICO.rest = '<rect x="7" y="7" 
 delete $('btnPlay').dataset.ico; syncPlay();
 
 /* ---------- pop-ups over the 3D view ---------- */
-const POPS = { product: 'popProduct', person: 'popPerson', checks: 'popChecks', export: 'popExport', board: 'popBoard' };
+const POPS = { product: 'popProduct', person: 'popPerson', checks: 'popChecks', export: 'popExport', board: 'popBoard', scene: 'popScene' };
 let popOpen = null, popBack = null;
 function openPop(k) {
   if (popOpen !== k) {
@@ -123,6 +124,7 @@ function openPop(k) {
     $(POPS[k]).hidden = false; $('pops').hidden = false; popOpen = k;
     if (k === 'person') buildPersonGrid();
     if (k === 'board') buildBoard();
+    if (k === 'scene') buildScene();
     if (k === 'product') { const g = $('presetChips').querySelector('.chip[aria-pressed="true"]'); if (g) requestAnimationFrame(() => g.scrollIntoView({ block: 'center' })); }
   }
   if (document.activeElement !== $('presetQ')) requestAnimationFrame(() => $(POPS[k]).querySelector('.pclose').focus({ preventScroll: true }));
@@ -460,6 +462,7 @@ $('checks').addEventListener('mouseleave', () => { if (ckHover() && popOpen === 
 $('checks').addEventListener('click', (e) => { const li = e.target.closest('li'); if (!li || ckHover() || popOpen !== 'checks') return; ckPrevDraw(+li.dataset.i); $('ckSlot').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }); // a phone: tapping a row picks its place out in the picture
 addEventListener('resize', () => { ckFloatHide(); if (popOpen === 'checks') ckInline(); });
 $('btnBoard').addEventListener('click', () => openPop('board'));
+$('btnScene').addEventListener('click', () => openPop('scene'));
 { const t = $('brandTitle'); t.addEventListener('click', () => location.reload()); t.addEventListener('keydown', (e) => { if (e.key === 'Enter') location.reload(); }); }
 
 /* ---------- the guestbook ---------- */
@@ -713,9 +716,10 @@ if (PV) {
   const set = (on) => { controlsP.autoRotate = on; controlsP.autoRotateSpeed = 2.4; b.setAttribute('aria-pressed', String(on)); }; // about 25 s a turn
   b.addEventListener('click', () => { const on = !controlsP.autoRotate; if (on && S.view !== 'third') setView('third'); set(on); });
   const sv = setView; setView = function (...a) { const r = sv.apply(this, a); if (S.view !== 'third' && controlsP.autoRotate) set(false); return r; };
+  turnOff = () => { stop(); set(false); }; // a scene opened from a code: held still where it was
   // on opening the site: a turn of about five seconds round the person and the product, then still; a touch or drag in the view stops it at once
   let intro = 0; const stop = () => { if (intro) { clearTimeout(intro); intro = 0; set(false); } };
-  const start = () => { if (intro || PV || controlsP.autoRotate || S.view !== 'third' || matchMedia('(prefers-reduced-motion: reduce)').matches) return; set(true); intro = setTimeout(() => { intro = 0; set(false); }, 5000); };
+  const start = () => { if (SCENE_HOLD || intro || PV || controlsP.autoRotate || S.view !== 'third' || matchMedia('(prefers-reduced-motion: reduce)').matches) return; set(true); intro = setTimeout(() => { intro = 0; set(false); }, 5000); };
   canvas.addEventListener('pointerdown', stop); canvas.addEventListener('wheel', stop, { passive: true }); b.addEventListener('click', () => { clearTimeout(intro); intro = 0; }, true);
   const w = $('welcome'); if (w.hidden) setTimeout(start, 900); else new MutationObserver((_, mo) => { if (w.hidden) { mo.disconnect(); setTimeout(start, 400); } }).observe(w, { attributes: true, attributeFilter: ['hidden'] }); // after the welcome is closed
 }
@@ -819,3 +823,109 @@ let openCoffee = () => {}; // the coffee card: openCoffee(onDownload?) — with 
   };
   addEventListener('hashchange', show); setTimeout(show, 800);
 }
+
+/* ---------- scenes: the whole setup as a code (product, size, colour, person, pose, place, view, camera) ----------
+   The code pasted into the product search (or opened as ?scene=…) brings it all back; scenes can be kept here or shared in a gallery. */
+var SCENE_HOLD, turnOff; // set by the turntable above (declared here, so not reset)
+const SCENE_KEYS = [...HKEYS, 'color', 'lens', 'lensFP', 'guides', 'ceil', 'nod', 'vanLvl', 'dinLvl', 'ghost', 'deskNoMon', 'ctrlTop', 'ctrlWant', 'itemMode', 'cookOff', 'supOff'];
+const SCENE_API = /\.vercel\.app$/.test(location.hostname) ? '/api/scenes' : 'https://human-scale.vercel.app/api/scenes';
+const SCENE_RE = /HS1-[A-Za-z0-9_-]{16,}/;
+const r4 = (v) => Math.round(v * 1e4) / 1e4, b64u = (u8) => { let t = ''; for (let i = 0; i < u8.length; i += 0x8000) t += String.fromCharCode(...u8.subarray(i, i + 0x8000)); return btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64u = (t) => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+async function squeeze(u8, how) { const cs = how === 'in' ? new DecompressionStream('deflate-raw') : new CompressionStream('deflate-raw'); return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(cs)).arrayBuffer()); }
+function sceneState() {
+  const st = {}; for (const k of SCENE_KEYS) if (S[k] !== undefined && S[k] !== null) st[k] = S[k];
+  if (S.source === 'model') { st.source = 'box'; st.preset = st.pkey = 'box'; } // an imported model file is not in the code: a box of its size stands in
+  st.view = S.view; st.flip = !!S.viewFlip;
+  st.cam = { p: perspCam.position.toArray().map(r4), t: controlsP.target.toArray().map(r4), op: orthoCam.position.toArray().map(r4), ot: controlsO.target.toArray().map(r4), oz: r4(orthoCam.zoom), fp: [r4(fpLook.yaw), r4(fpLook.pitch)] };
+  return st;
+}
+async function sceneCode() { for (const C of [controlsO, controlsP]) { const d = C.enableDamping; C.enableDamping = false; C.update(); C.enableDamping = d; } // a turn still easing out: settled first
+  return 'HS1-' + b64u(await squeeze(new TextEncoder().encode(JSON.stringify(sceneState())))); }
+async function readScene(code) { try { const m = String(code).match(SCENE_RE); if (!m) return null; const st = JSON.parse(new TextDecoder().decode(await squeeze(unb64u(m[0].slice(4)), 'in'))); return st && typeof st === 'object' && st.pkey ? st : null; } catch { return null; } }
+async function applyScene(code) {
+  const st = await readScene(code); if (!st) return false;
+  if (hist.timer) commit();
+  SCENE_HOLD = true; if (turnOff) turnOff();
+  const keep = {}; for (const k of SCENE_KEYS) if (k in st) keep[k] = st[k];
+  if (!keep.surf) keep.surf = {}; if (!keep.det) keep.det = {};
+  for (const k of ['stoop', 'color', 'ctrlTop', 'ctrlWant']) if (!(k in st)) keep[k] = null;
+  Object.assign(S, keep); S.model = null; if (S.source === 'model') S.source = 'box';
+  anim.lift = S.lift || 0;
+  closePop(); setView(st.view || 'third', true); S.viewFlip = !!st.flip;
+  refresh({ rebuild: true, refit: true });
+  const c = st.cam; if (c) { // the camera exactly where it was
+    if (c.p && c.t) { perspCam.position.fromArray(c.p); controlsP.target.fromArray(c.t); }
+    if (c.op && c.ot) { orthoCam.position.fromArray(c.op); controlsO.target.fromArray(c.ot); orthoCam.zoom = c.oz || 1; orthoCam.updateProjectionMatrix(); }
+    if (c.fp) { fpLook.yaw = c.fp[0]; fpLook.pitch = c.fp[1]; }
+    for (const C of [controlsO, controlsP]) { const d = C.enableDamping; C.enableDamping = false; C.update(); C.enableDamping = d; }
+    camMoved = true;
+  }
+  commit(); syncLens();
+  return true;
+}
+const sceneProd = () => `${prodName()} ${S.w}×${S.d}×${S.h}`;
+const myScenes = () => { try { return JSON.parse(localStorage.getItem('hs-scenes') || '[]'); } catch { return []; } };
+const setMyScenes = (a) => { try { localStorage.setItem('hs-scenes', JSON.stringify(a.slice(0, 60))); } catch {} };
+let sceneSort = 'top';
+const sceneLiked = () => { try { return new Set(JSON.parse(localStorage.getItem('hs-scene-liked') || '[]')); } catch { return new Set(); } };
+async function buildScene() {
+  const box = $('scene'), code = await sceneCode(), link = `${location.origin}${location.pathname}?scene=${code}`;
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  box.innerHTML = `<section><h4>${L('지금 장면 코드', 'This scene as a code')}</h4>
+    <p class="shint">${L('제품·크기·색·사람·자세·배치·시점·카메라까지 지금 화면 그대로 담겨요. 이 코드를 제품 검색창에 붙여넣거나 링크를 열면 똑같이 열려요.', 'Product, size, colour, person, pose, placement, view and camera, just as they are now. Paste the code into the product search, or open the link, to get it back exactly.')}${S.source === 'model' ? L(' 가져온 3D 모델 파일은 코드에 담기지 않아 같은 크기의 박스로 열려요.', ' An imported 3D model is not in the code: it opens as a box of its size.') : ''}</p>
+    <input type="text" class="scode" readonly value="${esc(code)}" aria-label="${L('장면 코드', 'Scene code')}">
+    <div class="srow"><button type="button" class="sb dark" data-a="copy">${L('코드 복사', 'Copy code')}</button><button type="button" class="sb" data-a="link">${L('링크 복사', 'Copy link')}</button></div>
+    <p class="smsg" data-m="copy" aria-live="polite"></p></section>
+    <section><h4>${L('저장 · 공유', 'Save · share')}</h4>
+    <input type="text" name="title" maxlength="60" placeholder="${L('장면 이름 (예: 거울 안고 기대기)', 'Scene name (e.g. hugging the mirror)')}">
+    <input type="text" name="who" maxlength="30" placeholder="${L('닉네임 (공유할 때, 선택)', 'Nickname (when sharing, optional)')}" autocomplete="nickname"><input type="text" name="hp" class="shp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="srow"><button type="button" class="sb" data-a="keep">${L('내 장면에 저장', 'Save to my scenes')}</button><button type="button" class="sb dark" data-a="share">${L('갤러리에 공유', 'Share to gallery')}</button></div>
+    <p class="smsg" data-m="save" aria-live="polite"></p></section>
+    <section><h4>${L('내 장면', 'My scenes')}</h4><div class="slist" data-l="mine"></div></section>
+    <section><h4>${L('모두의 장면', 'Shared scenes')}</h4>
+    <div class="stabs" role="group"><button type="button" data-s="top">${L('추천순', 'Most liked')}</button><button type="button" data-s="new">${L('최신순', 'Newest')}</button></div>
+    <div class="slist" data-l="all"><p class="sempty">${L('불러오는 중…', 'Loading…')}</p></div></section>
+    <section><h4>${L('코드로 열기', 'Open a code')}</h4><div class="srow"><input type="text" name="paste" placeholder="HS1-…" aria-label="${L('장면 코드 붙여넣기', 'Paste a scene code')}"><button type="button" class="sb dark" data-a="open" style="flex:0 0 auto">${L('열기', 'Open')}</button></div><p class="smsg" data-m="open" aria-live="polite"></p></section>`;
+  const q = (s) => box.querySelector(s), msg = (k, t) => { q(`[data-m="${k}"]`).textContent = t || ''; };
+  const copy = async (t, k, ok) => { let done = false; try { await navigator.clipboard.writeText(t); done = true; } catch { const el = q('.scode'); el.value = t; el.select(); try { done = document.execCommand('copy'); } catch {} el.value = code; } msg(k, done ? ok : L('복사가 안 됐어요. 코드를 길게 눌러 직접 복사해 주세요.', "Couldn't copy: select the code and copy it yourself.")); };
+  const item = (it, mine) => {
+    const el = document.createElement('div'); el.className = 'sit';
+    const tx = document.createElement('div'); tx.className = 'stx'; const b = document.createElement('b'); b.textContent = it.title; const sm = document.createElement('small');
+    const d = new Date(it.t); sm.textContent = [it.who, it.prod, `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`].filter(Boolean).join(' · '); tx.append(b, sm);
+    const op = document.createElement('button'); op.type = 'button'; op.textContent = L('열기', 'Open'); op.addEventListener('click', () => applyScene(it.code));
+    el.append(tx);
+    if (!mine) { const lk = document.createElement('button'); lk.type = 'button'; lk.className = 'slike'; const liked = sceneLiked(); lk.setAttribute('aria-pressed', String(liked.has(it.id))); lk.textContent = `♥ ${it.likes || 0}`; lk.title = L('추천', 'Recommend');
+      lk.addEventListener('click', async () => { if (lk.getAttribute('aria-pressed') === 'true') return; lk.disabled = true; try { const r = await fetch(SCENE_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ like: it.id }) }); const j = await r.json(); if (r.ok) { lk.textContent = `♥ ${j.likes}`; lk.setAttribute('aria-pressed', 'true'); const s2 = sceneLiked(); s2.add(it.id); localStorage.setItem('hs-scene-liked', JSON.stringify([...s2].slice(-300))); } } catch {} lk.disabled = false; });
+      el.append(lk); }
+    el.append(op);
+    if (mine) { const x = document.createElement('button'); x.type = 'button'; x.className = 'sx'; x.textContent = '×'; x.setAttribute('aria-label', L('삭제', 'Delete')); x.addEventListener('click', () => { setMyScenes(myScenes().filter((m) => m.id !== it.id)); drawMine(); }); el.append(x); }
+    return el;
+  };
+  const empty = (t) => { const p = document.createElement('p'); p.className = 'sempty'; p.textContent = t; return p; };
+  const drawMine = () => { const l = q('[data-l="mine"]'), a = myScenes(); l.replaceChildren(...(a.length ? a.map((it) => item(it, true)) : [empty(L('아직 저장한 장면이 없어요. 이 브라우저에만 저장돼요.', 'Nothing saved yet. Saved scenes stay in this browser.'))])); };
+  const drawAll = async () => {
+    for (const t of q('.stabs').children) t.setAttribute('aria-pressed', String(t.dataset.s === sceneSort));
+    const l = q('[data-l="all"]');
+    try { const r = await fetch(`${SCENE_API}?sort=${sceneSort}`); if (!r.ok) throw 0; const j = await r.json(); l.replaceChildren(...(j.items.length ? j.items.map((it) => item(it, false)) : [empty(L('아직 공유된 장면이 없어요. 첫 장면을 올려 주세요!', 'No shared scenes yet. Be the first!'))])); }
+    catch { l.replaceChildren(empty(L('갤러리를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.', "Couldn't load the gallery. Try again in a moment."))); }
+  };
+  drawMine(); drawAll();
+  for (const t of q('.stabs').children) t.addEventListener('click', () => { sceneSort = t.dataset.s; drawAll(); });
+  const title = () => q('[name="title"]').value.trim();
+  box.addEventListener('click', async (e) => {
+    const a = e.target.closest('button[data-a]'); if (!a) return; const k = a.dataset.a;
+    if (k === 'copy') copy(code, 'copy', L('코드를 복사했어요. 제품 검색창에 붙여넣으면 이 장면이 열려요.', 'Copied. Paste it into the product search to open this scene.'));
+    else if (k === 'link') copy(link, 'copy', L('링크를 복사했어요.', 'Link copied.'));
+    else if (k === 'keep') { const it = { id: Date.now().toString(36), t: Date.now(), title: title() || sceneProd(), prod: sceneProd(), code }; setMyScenes([it, ...myScenes()]); drawMine(); msg('save', L('내 장면에 저장했어요.', 'Saved to my scenes.')); }
+    else if (k === 'share') {
+      if (!title()) { msg('save', L('공유할 장면 이름을 적어 주세요.', 'Give the scene a name to share it.')); q('[name="title"]').focus(); return; }
+      a.disabled = true; msg('save', L('올리는 중…', 'Sharing…'));
+      try { const r = await fetch(SCENE_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: title(), who: q('[name="who"]').value.trim(), prod: sceneProd(), code, hp: q('[name="hp"]').value }) });
+        msg('save', r.ok ? L('갤러리에 올렸어요. 고마워요!', 'Shared. Thank you!') : r.status === 429 ? L('잠시 뒤에 다시 올려 주세요.', 'Please wait a little before sharing again.') : L('올리지 못했어요. 잠시 뒤 다시 해 주세요.', "Couldn't share it. Try again shortly."));
+        if (r.ok) { sceneSort = 'new'; drawAll(); } } catch { msg('save', L('올리지 못했어요. 잠시 뒤 다시 해 주세요.', "Couldn't share it. Try again shortly.")); }
+      a.disabled = false;
+    } else if (k === 'open') { const v = q('[name="paste"]').value; if (!(await applyScene(v))) msg('open', L('올바른 장면 코드가 아니에요. HS1- 로 시작하는 코드 전체를 붙여넣어 주세요.', 'Not a scene code: paste the whole code, starting HS1-.')); }
+  });
+}
+{ const u = new URLSearchParams(location.search).get('scene'); if (u) applyScene(u).then((ok) => { if (ok) history.replaceState(null, '', location.pathname); }); } // a shared link: open its scene
