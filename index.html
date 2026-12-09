@@ -7160,8 +7160,9 @@ function layoutHuman() {
   human.rotation.set(0, Math.PI, 0);
   if (lyingOnBed()) { // on a bed: lying on the back on the mattress, the head on the pillow at the headboard, the feet toward the foot end
     const b = holder.userData.bed, k = S.scale; human.position.set(0, 0, 0); human.quaternion.setFromRotationMatrix(LIE_M); human.updateMatrixWorld(true);
-    const bx = new THREE.Box3().setFromObject(human), len = bx.max.z - bx.min.z, zHead = -(b.fr + b.ml - 0.04) * k, zFoot = Math.min(-b.fr * k - 0.02, zHead + len);
-    human.position.set(0, b.top * k - 0.02 - bx.min.y, Math.max(zFoot - bx.max.z, zHead - bx.min.z)); // sunk a little into the mattress
+    const bx = new THREE.Box3().setFromObject(human), zTop = -(b.fr + b.ml - 0.04) * k, zPil = (-b.fr - b.ml + 0.48) * k; // the head end of the mattress; the pillow's front edge
+    const zHead = zPil - S.A.headH - 0.01, zFoot = -b.fr * k - 0.02; // the neck at the pillow's edge, the whole head on it; a tall body slides up (never past the head end) to keep its feet on
+    human.position.set(0, b.top * k - 0.02 - bx.min.y, Math.max(zTop, Math.min(zHead, zFoot - (bx.max.z - bx.min.z))) - bx.min.z); // sunk a little into the mattress
   }
 }
 const LIE_M = new THREE.Matrix4().makeBasis(new V3(1, 0, 0), new V3(0, 0, -1), new V3(0, 1, 0)); // the body's up along −z (head to the headboard), its front up
