@@ -3343,7 +3343,7 @@ function retroPcGeo(group, W, D, H) {
   const mh = H - ch - 0.03, mw = Math.min(cw * 0.95, mh * 1.15), mz = z0 - 0.04, mb = ch + 0.03;
   own(new THREE.CylinderGeometry(0.11, 0.13, 0.03, 32).translate(0, ch + 0.015, mz - 0.14), beige); // the swivel foot
   own(new RoundedBoxGeometry(mw, mh, 0.06, 3, 0.012).translate(0, mb + mh / 2, mz - 0.03), beige); // the bezel
-  own(new THREE.BoxGeometry(mw * 0.82, mh * 0.8, 0.2).translate(0, mb + mh * 0.52, mz - 0.16).scale(1, 1, 1), beige); const tube = new THREE.CylinderGeometry(mw * 0.22, mw * 0.4, 0.16, 4, 1).rotateY(Math.PI / 4).rotateX(Math.PI / 2).translate(0, mb + mh * 0.52, mz - 0.33); own(tube, beige); // the tube's housing behind
+  own(new THREE.BoxGeometry(mw * 0.82, mh * 0.8, 0.2).translate(0, mb + mh * 0.52, mz - 0.16).scale(1, 1, 1), beige); const tube = new THREE.CylinderGeometry(mw * 0.82 * 0.7071, mw * 0.32, 0.13, 4, 1).rotateY(Math.PI / 4).rotateX(Math.PI / 2).scale(1, (mh * 0.8) / (mw * 0.82), 1).translate(0, mb + mh * 0.52, mz - 0.26 - 0.065); own(tube, beige); // the tube's housing, narrowing to the back // the tube's housing behind
   const sw = mw * 0.76, shh = mh * 0.7; own(new THREE.PlaneGeometry(sw, shh).translate(0, mb + mh * 0.55, mz + 0.0005), userImgMat('screen', sw, shh) || new THREE.MeshStandardMaterial({ color: 0x3f7dcc, emissive: 0x2c6fc6, emissiveIntensity: 0.55, roughness: 0.2 })); // the screen
   for (let i = 0; i < 6; i++) own(new THREE.CylinderGeometry(0.0035, 0.0035, 0.004, 10).rotateX(Math.PI / 2).translate(-0.05 + i * 0.015, mb + mh * 0.09, mz + 0.002), dark); // its buttons under the glass
   own(new RoundedBoxGeometry(cw, 0.032, kd, 2, 0.006).rotateX(-0.06).translate(0, 0.02, -kd / 2), beige); // the keyboard
