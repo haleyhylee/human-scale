@@ -1904,7 +1904,8 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
               <button type="button" data-place="back" data-en="On the back" hidden>등에 메기</button>
             </div>
             <div class="dimrow surfrow" id="surfRow" hidden><label for="surfIn" id="surfLab">높이</label><input type="range" id="surfIn" min="400" max="1200" step="5" aria-label="놓는 곳 높이" data-en-aria="Surface height"><input type="number" id="surfNum" inputmode="decimal" min="400" max="1200" step="1"></div>
-            <div class="dimrow surfrow" id="backRow" hidden><label for="backD" data-en="Set back">뒤로 놓기</label><input type="range" id="backD" min="0" max="600" step="10" aria-label="제품을 앞 가장자리에서 뒤로" data-en-aria="Product set back from the front edge"><input type="number" id="backDn" inputmode="decimal" min="0" max="600" step="1"></div>
+            <div class="dimrow surfrow" id="backRow" hidden><label for="backD" data-en="Front / back">앞뒤 위치</label><input type="range" id="backD" min="-50" max="600" step="10" aria-label="제품 앞뒤 위치 (−는 앞으로, +는 뒤로)" data-en-aria="Product front to back (− forward, + back)"><input type="number" id="backDn" inputmode="decimal" min="-50" max="600" step="1"></div>
+            <p class="hint" id="backHint" hidden data-en="mm from the usual place (5 cm in from the edge) · − forward, to flush with the edge · + back">평소 자리(가장자리에서 5cm 안)에서 mm · −는 앞으로(가장자리까지) · +는 뒤로</p>
             <div class="seg full" id="laySeg" hidden style="margin-top:8px"><button type="button" data-v="stand" data-en="Stood up">세워 두기</button><button type="button" data-v="flat" data-en="Laid flat">눕혀 두기</button></div>
             <div class="dimrow surfrow" id="wallRow" hidden><label for="wallD" data-en="From wall">벽과 거리</label><input type="range" id="wallD" min="200" max="3000" step="10"><input type="number" id="wallDn" inputmode="decimal" min="200" max="3000" step="1"></div>
             <div id="vanityRows" hidden>

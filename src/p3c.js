@@ -126,7 +126,7 @@ const wallFace = () => (S.place === 'wall' && winLook() ? 0 : -dims().D); // the
 const wallMid = () => (winLook() ? winSill() + S.h * S.scale / 2 : 0) || (S.surf && S.surf.wall) || (S.source === 'box' && S.look === 'tshirt' ? teeMid() : 0) || (S.source === 'box' && S.look === 'wallac' ? 1950 : S.source === 'box' && S.look === 'tv' ? 1100 : 1450); // where its middle hangs (mm): a wall air conditioner high up, the rest at eye height
 const SURF_NAME = { plinth: ['단상', 'plinth'], table: ['테이블', 'table'], desk: ['책상', 'desk'], counter: ['조리대', 'counter'], vanity: ['젠다이', 'vanity'], wall: ['벽', 'wall'] };
 const backOk = () => ['table', 'counter', 'desk'].includes(S.place) && !isFurniture() && !(S.place === 'desk' && (S.shape === 'laptop' || ['keyboard', 'mouse', 'monitor', 'kiosk'].includes(S.look))); // a product that can be set further back on its table, counter or desk
-const prodBack = () => (backOk() && S.surf && S.surf.back ? clamp(S.surf.back, 0, 600) / 1000 : 0); // how far back from the usual place (5 cm in from the front edge), m
+const prodBack = () => (backOk() && S.surf && S.surf.back ? clamp(S.surf.back, -50, 600) / 1000 : 0); // how far back (− forward, to flush with the edge) from the usual place 5 cm in from the front edge, m
 const surfName = () => SURF_NAME[S.place] || (barTable() ? ['바 테이블', 'bar table'] : officeDesk() ? ['책상', 'desk'] : null); // what the product stands on, or the table or desk set by a stool or chair
 function expSurfOk() { return !carried() && !!surfName() && surface.children.length > 0; } // something it stands on (or hangs on) to take along
 const vanD = () => clamp(((S.surf && S.surf.vanD) || 200) / 1000, 0.08, 0.4); // the vanity ledge's depth (m)
@@ -160,7 +160,7 @@ function deskLayout() {
   if (kbd) { const xc = -keyboardLayout(P.W, P.D).home.x, mouseX = Math.max(0.3, xc + P.W / 2 + 0.075); return { W: Math.max(1.2, 2 * (mouseX + 0.12)), D, xc, zf: -0.07, zm, kbd, mouseX }; } // a keyboard takes the desk keyboard's place, the person in front of its letters (not the number pad), the mouse moved out past it
   const xc = Math.max(0.42, 0.36 + P.W / 2), W = Math.max(1.2, 2 * (xc + P.W / 2 + 0.06)), bk = prodBack(); // clear of the monitor (to 0.27) and the mouse (to 0.33); bk: set further back, as asked
   const zc = clamp(deskItem() ? -(0.1 + P.D / 2) : P.H > 0.3 || P.D > 0.25 ? zm : -0.3, -(D - 0.03) + P.D / 2, -0.06 - P.D / 2); // tall or deep things line up with the monitor; a ring or a sheet lies near the front
-  if (bk) { const z = zc - bk; return { W, D: Math.max(D, -z + P.D / 2 + 0.06), xc, zf: z + P.D / 2, zm, lap }; } // that much further back than usual, the desk deeper to hold it
+  if (bk) { const z = Math.min(zc - bk, -P.D / 2); return { W, D: Math.max(D, -z + P.D / 2 + 0.06), xc, zf: z + P.D / 2, zm, lap }; } // that much further back than usual, the desk deeper to hold it
   return { W, D, xc, zf: zc + P.D / 2, zm, lap };
 }
 
