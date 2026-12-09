@@ -9,7 +9,7 @@
 const crypto = require('crypto');
 
 const ORIGINS = ['https://human-scale.vercel.app', 'https://haleyhylee.github.io'];
-const SHORT_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', SHORT_RE = /^[A-HJKMNP-Z2-9]{7}$/, SAVES_PER_10MIN = 60; // no 0/O, 1/I/L: read aloud or typed without mix-ups
+const SHORT_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', SHORT_RE = /^[A-HJKMNP-Z2-9]{7}$/, SAVES_PER_10MIN = 60, TEMP_SEC = 30 * 86400; // no 0/O, 1/I/L: read aloud or typed without mix-ups
 const MAX_LIST = 120, POSTS_PER_10MIN = 5, LIKES_PER_10MIN = 60, WRONG_PW_PER_15MIN = 5, MAX_CODE = 8000, MAX_THUMB = 90000; // MAX_THUMB: base64 characters of a small square JPEG
 
 const envEnd = (end) => { const k = Object.keys(process.env).find((n) => n.endsWith(end) && !n.endsWith('READ_ONLY_TOKEN')); return k ? process.env[k] : ''; };
@@ -53,10 +53,10 @@ module.exports = async (req, res) => {
     if (req.method === 'GET' && req.query?.thumb) { // a shared scene's square picture: never changes, so cached for good
       const id = clean(req.query.thumb, 40), [b64] = await redis([['GET', `sc:thumb:${id}`]]);
       if (!b64) return res.status(404).end();
-      res.setHeader('Content-Type', 'image/jpeg'); res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      res.setHeader('Content-Type', 'image/jpeg'); res.setHeader('Cache-Control', 'public, max-age=31536000, s-maxage=31536000, immutable'); // kept at Vercel's edge too: asked once
       return res.status(200).send(Buffer.from(b64, 'base64'));
     }
-    if (req.method === 'GET') return res.status(200).json({ items: await list(String(req.query?.sort || '')) });
+    if (req.method === 'GET') { res.setHeader('Cache-Control', 'public, s-maxage=20, stale-while-revalidate=60'); return res.status(200).json({ items: await list(String(req.query?.sort || '')) }); } // the list served from the edge for 20 s: fewer calls
 
     const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
     const ip = ipKey(ipOf(req));
@@ -69,10 +69,18 @@ module.exports = async (req, res) => {
       if ((await hits(`sc:rl:save:${ip}`, 600)) > SAVES_PER_10MIN) return res.status(429).json({ error: 'slow-down' });
       for (let i = 0; i < 6; i++) {
         const id = Array.from(crypto.randomBytes(7), (x) => SHORT_ABC[x % SHORT_ABC.length]).join('');
-        const [ok] = await redis([['SET', `sc:code:${id}`, code, 'NX']]);
-        if (ok) { await redis([['SET', `sc:hash:${h}`, id]]); return res.status(201).json({ id }); }
+        const [ok] = await redis([['SET', `sc:code:${id}`, code, 'NX', 'EX', TEMP_SEC]]);
+        if (ok) { await redis([['SET', `sc:hash:${h}`, id, 'EX', TEMP_SEC]]); return res.status(201).json({ id }); }
       }
       return res.status(500).json({ error: 'no-id' });
+    }
+
+    if (req.method === 'POST' && b.keep) { // a code copied, linked, saved or shared: kept for good (one only shown goes after 30 days)
+      const id = String(b.keep).toUpperCase(); if (!SHORT_RE.test(id)) return res.status(400).json({ error: 'bad-id' });
+      const [code] = await redis([['GET', `sc:code:${id}`]]); if (!code) return res.status(404).json({ error: 'gone' });
+      const h = crypto.createHash('sha256').update(code).digest('hex').slice(0, 32);
+      await redis([['PERSIST', `sc:code:${id}`], ['PERSIST', `sc:hash:${h}`]]);
+      return res.status(200).json({ ok: true });
     }
 
     if (req.method === 'POST' && b.like) { // a recommendation: one per visitor per scene

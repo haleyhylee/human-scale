@@ -883,7 +883,7 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 .scene button.sb:disabled { opacity: 0.4; cursor: default; }
 .scene .smsg { margin: -4px 0 0; font-size: 12px; color: var(--accent); }
 .scene .smsg:empty { display: none; }
-.scene .stabs { display: flex; align-items: flex-end; gap: 18px; border-bottom: 1px solid var(--line); margin-top: 6px; }
+.scene .stabs { display: flex; align-items: flex-end; gap: 16px; border-bottom: 1px solid var(--line); margin-top: 6px; }
 .scene .stabs [data-t] { border: 0; background: none; padding: 6px 0 8px; margin-bottom: -1px; font: 400 14px var(--font-body); color: var(--ink-2); cursor: pointer; border-bottom: 2px solid transparent; }
 .scene .stabs [data-t][aria-selected="true"] { color: var(--ink); font-weight: 600; border-bottom-color: var(--ink); }
 .scene .ssort { margin-left: auto; display: flex; gap: 10px; padding-bottom: 9px; }
@@ -896,6 +896,8 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 .scene .scimg { position: relative; aspect-ratio: 1 / 1; background: #f3f3f1; border: 1px solid var(--line); overflow: hidden; }
 .scene .scimg img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.25s; }
 .scene .scard:hover .scimg img { transform: scale(1.04); }
+.scene .sstar { position: absolute; top: 4px; left: 4px; width: 26px; height: 26px; border: 0; border-radius: 50%; background: rgba(255,255,255,0.88); color: var(--ink-2); font-size: 15px; line-height: 1; cursor: pointer; }
+.scene .sstar[aria-pressed="true"] { color: var(--accent); }
 .scene .scx { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border: 0; border-radius: 50%; background: rgba(255,255,255,0.88); color: var(--ink-2); font-size: 15px; line-height: 1; cursor: pointer; opacity: 0; transition: opacity 0.15s; }
 .scene .scard:hover .scx, .scene .scard:focus-within .scx { opacity: 1; }
 @media (hover: none) { .scene .scx { opacity: 1; } }
@@ -12489,7 +12491,7 @@ if (PV) {
   const TIPS = [
     { key: 'hs-hint-turn', mid: true, el: () => canvas, text: () => L('드래그해서 돌려볼 수 있어요', 'Drag to turn it round') },
     { key: 'hs-hint-list', el: () => $('toProducts'), text: () => L('제품 목록에서 골라 보세요', 'Pick a product from the list') },
-    { key: 'hs-hint-scene', el: () => $('btnScene'), text: () => L('지금 화면을 저장하고 다른 사람 장면도 구경해 보세요', 'Save this view, and see what others made') },
+    { key: 'hs-hint-scene', el: () => $('btnScene'), text: () => L('지금 설정을 코드로 저장하고, 다른 사람 장면도 구경해 보세요', 'Save your setup as a code, and see what others made') },
     { key: 'hs-hint-play', up: true, el: () => $('btnPlay').closest('.act') || $('btnPlay'), text: () => L('눌러서 사용하는 모습을 재생해 보세요', 'Press to watch it in use') },
   ];
   const seen = (t) => { try { return !!localStorage.getItem(t.key); } catch { return true; } };
@@ -12639,7 +12641,7 @@ async function applyScene(code) {
 const sceneProd = () => `${prodName()} ${S.w}×${S.d}×${S.h}`;
 const myScenes = () => { try { return JSON.parse(localStorage.getItem('hs-scenes') || '[]'); } catch { return []; } };
 const setMyScenes = (a) => { try { localStorage.setItem('hs-scenes', JSON.stringify(a.slice(0, 60))); } catch {} };
-let sceneSort = 'top', scenePw = ''; // scenePw: the owner's delete password, once it has worked, for this page only
+let sceneSort = 'top', scenePw = '', sceneFresh = false; // sceneFresh: past the edge's 20 s copy, right after sharing // scenePw: the owner's delete password, once it has worked, for this page only
 const sceneLiked = () => { try { return new Set(JSON.parse(localStorage.getItem('hs-scene-liked') || '[]')); } catch { return new Set(); } };
 function sceneThumb(n = 240) { // the view as it is, a square from its middle, small (a JPEG data URL)
   const mk = marker.visible; marker.visible = false; drawScene();
@@ -12649,18 +12651,21 @@ function sceneThumb(n = 240) { // the view as it is, a square from its middle, s
   return c.toDataURL('image/jpeg', 0.78);
 }
 let sceneTab = 'all';
+const sceneStars = () => { try { return JSON.parse(localStorage.getItem('hs-scene-stars') || '[]'); } catch { return []; } };
+const setStars = (a) => { try { localStorage.setItem('hs-scene-stars', JSON.stringify(a.slice(0, 200))); } catch {} };
 async function buildScene() {
   const box = $('scene'), long = await sceneCode(), thumb = sceneThumb(); let code = long, link = `${location.origin}${location.pathname}?scene=${long}`;
   box.innerHTML = `<div class="snow">
       <img class="sthumb" alt="" src="${thumb}">
       <div class="snowr"><div class="scoderow"><output class="scode" aria-label="${L('장면 코드', 'Scene code')}">·······</output><button type="button" class="sb dark" data-a="copy">${L('복사', 'Copy')}</button><button type="button" class="sb" data-a="link">${L('링크', 'Link')}</button></div>
-      <p class="shint">${L('제품 검색창에 이 코드를 넣으면 지금 화면 그대로 열려요', 'Type this code in the product search to open this view as it is')}</p></div></div>
+      <p class="shint">${L('지금 설정이 이 코드에 담겨요 · 제품 검색창에 넣으면 그대로 열려요', 'Your setup in one code · type it in the product search to open it')}</p></div></div>
     <div class="ssave"><input type="text" name="title" maxlength="60" placeholder="${L('장면 이름', 'Scene name')}" aria-label="${L('장면 이름', 'Scene name')}"><input type="text" name="hp" class="shp" tabindex="-1" autocomplete="off" aria-hidden="true"><button type="button" class="sb" data-a="keep">${L('저장', 'Save')}</button><button type="button" class="sb dark" data-a="share">${L('공유', 'Share')}</button></div>
     <p class="smsg" aria-live="polite"></p>
-    <div class="stabs" role="tablist"><button type="button" role="tab" data-t="all">${L('모두의 장면', 'Shared')}</button><button type="button" role="tab" data-t="mine">${L('내 장면', 'Mine')}</button><span class="ssort"><button type="button" data-s="top">${L('추천순', 'Top')}</button><button type="button" data-s="new">${L('최신순', 'New')}</button></span></div>
+    <div class="stabs" role="tablist"><button type="button" role="tab" data-t="all">${L('모두의 장면', 'Shared')}</button><button type="button" role="tab" data-t="star">${L('별표', 'Starred')}</button><button type="button" role="tab" data-t="mine">${L('내 장면', 'Mine')}</button><span class="ssort" hidden><button type="button" data-s="top">${L('인기순', 'Popular')}</button><button type="button" data-s="new">${L('최신순', 'New')}</button></span></div>
     <div class="sgrid"></div>`;
   const q = (x) => box.querySelector(x), grid = q('.sgrid'), say = (t) => { q('.smsg').textContent = t || ''; };
   shortCode(long).then((id) => { if (id) { code = id; link = `${location.origin}${location.pathname}?scene=${id}`; } q('.scode').textContent = id || L('코드를 못 만들었어요', 'No code'); q('.scode').classList.toggle('long', !id); });
+  const keep = () => { if (code !== long) fetch(SCENE_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ keep: code }) }).catch(() => {}); }; // used: the server keeps it for good
   const copy = async (t, ok) => { let done = false; try { await navigator.clipboard.writeText(t); done = true; } catch { const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.append(ta); ta.select(); try { done = document.execCommand('copy'); } catch {} ta.remove(); } say(done ? ok : L('복사가 안 됐어요', "Couldn't copy")); };
   const del = async (id, p) => { const r = await fetch(SCENE_API, { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, pw: p }) }); return r.status; };
   const askDel = (card, id) => { // the owner's password (the guestbook's), asked once per page
@@ -12684,13 +12689,21 @@ async function buildScene() {
   const card = (it, mine) => { // a square picture of the scene, its name, its likes; a tap opens it
     const c = document.createElement('div'); c.className = 'scard'; c.tabIndex = 0; c.setAttribute('role', 'button'); c.title = L('이 장면 열기', 'Open this scene');
     const im = document.createElement('div'); im.className = 'scimg';
-    const src = mine ? it.thumb : it.th ? `${SCENE_API}?thumb=${encodeURIComponent(it.id)}` : '';
+    const src = mine === true ? it.thumb : it.th ? `${SCENE_API}?thumb=${encodeURIComponent(it.id)}` : '';
     if (src) { const i = document.createElement('img'); i.alt = ''; i.loading = 'lazy'; i.src = src; im.append(i); }
     const x = document.createElement('button'); x.type = 'button'; x.className = 'scx'; x.textContent = '×'; x.setAttribute('aria-label', L('삭제', 'Delete'));
-    x.addEventListener('click', (e) => { e.stopPropagation(); if (mine) { setMyScenes(myScenes().filter((m) => m.id !== it.id)); c.remove(); if (!grid.children.length) draw(); } else askDel(c, it.id); });
-    im.append(x);
+    x.addEventListener('click', (e) => { e.stopPropagation(); if (mine === true) { setMyScenes(myScenes().filter((m) => m.id !== it.id)); c.remove(); if (!grid.children.length) draw(); } else askDel(c, it.id); });
+    if (mine !== 'star') im.append(x);
+    if (mine !== true) { // a star: kept in this browser to come back to
+      const st = document.createElement('button'); st.type = 'button'; st.className = 'sstar'; const on = () => sceneStars().some((m) => m.id === it.id);
+      const paint = () => { const v = on(); st.textContent = v ? '★' : '☆'; st.setAttribute('aria-pressed', String(v)); st.setAttribute('aria-label', v ? L('별표 빼기', 'Unstar') : L('별표', 'Star')); }; paint();
+      st.addEventListener('click', (e) => { e.stopPropagation(); const a = sceneStars();
+        if (on()) { setStars(a.filter((m) => m.id !== it.id)); if (mine === 'star') { c.remove(); if (!grid.children.length) draw(); return; } }
+        else setStars([{ id: it.id, t: it.t, title: it.title, prod: it.prod, code: it.code, th: it.th, likes: it.likes }, ...a]);
+        paint(); });
+      im.append(st); }
     const t = document.createElement('div'); t.className = 'sctx'; const b = document.createElement('b'); b.textContent = it.title; t.append(b);
-    if (!mine) { const lk = document.createElement('button'); lk.type = 'button'; lk.className = 'slike'; lk.title = L('추천', 'Like'); lk.setAttribute('aria-pressed', String(sceneLiked().has(it.id))); lk.textContent = `♥ ${it.likes || 0}`;
+    if (mine === false) { const lk = document.createElement('button'); lk.type = 'button'; lk.className = 'slike'; lk.title = L('추천', 'Like'); lk.setAttribute('aria-pressed', String(sceneLiked().has(it.id))); lk.textContent = `♥ ${it.likes || 0}`;
       lk.addEventListener('click', async (e) => { e.stopPropagation(); if (lk.getAttribute('aria-pressed') === 'true') return; lk.disabled = true;
         try { const r = await fetch(SCENE_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ like: it.id }) }); const j = await r.json(); if (r.ok) { lk.textContent = `♥ ${j.likes}`; lk.setAttribute('aria-pressed', 'true'); const s2 = sceneLiked(); s2.add(it.id); localStorage.setItem('hs-scene-liked', JSON.stringify([...s2].slice(-300))); } } catch {}
         lk.disabled = false; });
@@ -12705,10 +12718,12 @@ async function buildScene() {
     const n = ++drawN;
     for (const b of q('.stabs').querySelectorAll('[data-t]')) b.setAttribute('aria-selected', String(b.dataset.t === sceneTab));
     for (const b of q('.ssort').children) b.setAttribute('aria-pressed', String(b.dataset.s === sceneSort));
-    q('.ssort').hidden = sceneTab !== 'all';
+    q('.ssort').hidden = true;
+    if (sceneTab === 'star') { const a = sceneStars(); grid.replaceChildren(...(a.length ? a.map((it) => card(it, 'star')) : [note(L('모두의 장면에서 ☆를 누르면 여기 모여요', 'Star scenes in Shared to keep them here'))])); return; }
     if (sceneTab === 'mine') { const a = myScenes(); grid.replaceChildren(...(a.length ? a.map((it) => card(it, true)) : [note(L('저장한 장면이 여기 모여요 (이 브라우저에만 저장돼요)', 'Scenes you save show here (in this browser only)'))])); return; }
     grid.replaceChildren(note(L('불러오는 중…', 'Loading…')));
-    try { const r = await fetch(`${SCENE_API}?sort=${sceneSort}`); if (!r.ok) throw 0; const j = await r.json(); if (sceneTab !== 'all' || n !== drawN || !grid.isConnected) return; grid.replaceChildren(...(j.items.length ? j.items.map((it) => card(it, false)) : [note(L('아직 공유된 장면이 없어요. 첫 장면을 올려 주세요!', 'No shared scenes yet. Be the first!'))])); }
+    try { const r = await fetch(`${SCENE_API}?sort=${sceneSort}${sceneFresh ? `&_=${Date.now()}` : ''}`); sceneFresh = false; if (!r.ok) throw 0; const j = await r.json(); if (sceneTab !== 'all' || n !== drawN || !grid.isConnected) return;
+      const many = j.items.length >= 12; q('.ssort').hidden = !many; if (!many) j.items.sort((a, b) => b.t - a.t); /* a few: newest first, no choice of order until there are enough to sort */ grid.replaceChildren(...(j.items.length ? j.items.map((it) => card(it, false)) : [note(L('아직 공유된 장면이 없어요. 첫 장면을 올려 주세요!', 'No shared scenes yet. Be the first!'))])); }
     catch { grid.replaceChildren(note(L('갤러리를 불러오지 못했어요', "Couldn't load the gallery"))); }
   };
   for (const b of q('.stabs').querySelectorAll('[data-t]')) b.addEventListener('click', () => { sceneTab = b.dataset.t; draw(); });
@@ -12717,6 +12732,7 @@ async function buildScene() {
   const title = () => q('[name="title"]').value.trim();
   box.onclick = async (e) => { // set, not added: the box is built again each time the pop-up opens
     const a = e.target.closest('button[data-a]'); if (!a) return; const k = a.dataset.a;
+    if (k === 'copy' || k === 'link' || k === 'keep' || k === 'share') keep();
     if (k === 'copy') copy(code, L('복사했어요. 제품 검색창에 넣으면 이 장면이 열려요', 'Copied. Type it in the product search to open this scene'));
     else if (k === 'link') copy(link, L('링크를 복사했어요', 'Link copied'));
     else if (k === 'keep') { setMyScenes([{ id: Date.now().toString(36), t: Date.now(), title: title() || sceneProd(), prod: sceneProd(), code: long, thumb: sceneThumb(160) }, ...myScenes()]); say(L('내 장면에 저장했어요', 'Saved to Mine')); sceneTab = 'mine'; draw(); }
@@ -12725,7 +12741,7 @@ async function buildScene() {
       a.disabled = true; say(L('올리는 중…', 'Sharing…'));
       try { const r = await fetch(SCENE_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: title(), prod: sceneProd(), code: long, thumb, hp: q('[name="hp"]').value }) });
         say(r.ok ? L('모두의 장면에 올렸어요. 고마워요!', 'Shared. Thank you!') : r.status === 429 ? L('잠시 뒤에 다시 올려 주세요', 'Please wait a little') : L('올리지 못했어요', "Couldn't share it"));
-        if (r.ok) { sceneTab = 'all'; sceneSort = 'new'; draw(); } } catch { say(L('올리지 못했어요', "Couldn't share it")); }
+        if (r.ok) { sceneTab = 'all'; sceneSort = 'new'; sceneFresh = true; draw(); } } catch { say(L('올리지 못했어요', "Couldn't share it")); }
       a.disabled = false;
     }
   };
