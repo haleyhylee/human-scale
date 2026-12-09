@@ -1,7 +1,7 @@
 
 /* ---------- controls ---------- */
 function segBind(id, key, fn) { for (const b of $(id).children) b.addEventListener('click', () => { if (!b.disabled) fn(b.dataset[key]); }); }
-function setPersona(k) { const p = PERSONAS[k]; S.persona = k; S.height = p.h; S.bmi = p.bmi; refresh({ refit: true }); }
+function setPersona(k) { const p = PERSONAS[k]; S.persona = k; S.height = p.h; S.bmi = p.bmi; S.stoop = null; refresh({ refit: true }); }
 function applyPreset(k) {
   const pr = PRESETS[k], was = S.supOff ? S.supPrev : S.place, sup = !!S.supOff, supAir = S.supAir; // where the last one stood (under a hidden support too)
   Object.assign(S, { source: 'box', preset: k, pkey: k, name: pr.name, shape: pr.shape, style: pr.style || null, look: pr.look || null, noHand: !!pr.noHand, noCtrl: !!pr.noCtrl, w: pr.w, d: pr.d, h: pr.h, place: pr.place, face: pr.face, ctrl: pr.ctrl, action: pr.action, scale: 1, posture: pr.posture || 'stand', base: { w: pr.w, d: pr.d, h: pr.h }, screen: !!pr.screen, lift: 0, ringSize: pr.size || S.ringSize });
@@ -160,6 +160,8 @@ function deskSeat() { if (!S.preDesk) S.preDesk = S.posture; S.posture = 'sit'; 
 segBind('faceSeg', 'face', (v) => { S.face = v; refresh(); });
 segBind('liftSeg', 'lift', (v) => { S.lift = +v; refresh(); liftMoved(); });
 segBind('seatSeg', 'seat', (v) => { if (v === 'fixed' && S.seatMode === 'fit' && S.A.chair === 'prop') S.seatH = mmi(S.A.seatTop); S.seatMode = v; refresh(); });
+$('stoopIn').addEventListener('input', (e) => { S.stoop = +e.target.value; refresh(); });
+$('stoopReset').addEventListener('click', () => { S.stoop = null; refresh(); });
 $('seatIn').addEventListener('input', (e) => { S.seatMode = 'fixed'; S.seatH = +e.target.value; refresh(); });
 $('seatReset').addEventListener('click', () => { S.seatMode = 'fixed'; S.seatH = PROPS[propKind()].h; refresh(); });
 segBind('langSeg', 'lang', (v) => setLang(v));
@@ -735,7 +737,7 @@ $('wReset').addEventListener('click', () => { S.bmi = PERSONAS[S.persona].bmi; r
 $('sReset').addEventListener('click', () => { S.scale = 1; refresh({ rebuild: true }); });
 $('cReset').addEventListener('click', () => { if (topCtrl()) { S.ctrlTop = null; refresh({ rebuild: true }); return; } S.ctrl = ctrlDefault(); S.ctrlWant = null; refresh(); });
 
-const HKEYS = ['surf', 'det', 'row', 'pick', 'persona', 'height', 'bmi', 'posture', 'source', 'preset', 'pkey', 'name', 'shape', 'style', 'look', 'noHand', 'noCtrl', 'parts', 'pbase', 'cup', 'w', 'd', 'h', 'scale', 'place', 'face', 'ctrl', 'action', 'mode', 'base', 'screen', 'seatMode', 'seatH', 'lift', 'ringSize'];
+const HKEYS = ['surf', 'det', 'row', 'pick', 'persona', 'height', 'bmi', 'stoop', 'posture', 'source', 'preset', 'pkey', 'name', 'shape', 'style', 'look', 'noHand', 'noCtrl', 'parts', 'pbase', 'cup', 'w', 'd', 'h', 'scale', 'place', 'face', 'ctrl', 'action', 'mode', 'base', 'screen', 'seatMode', 'seatH', 'lift', 'ringSize'];
 const hist = { list: [], i: -1, timer: 0 };
 const snap = () => Object.fromEntries(HKEYS.map((k) => [k, S[k]]));
 function commit() {

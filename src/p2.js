@@ -300,7 +300,7 @@ const EDGE = 0.05; // front edge of a table or counter (product front face sits 
 const S = {
   mode: 'use', view: 'third', guides: true, lens: 35, lensFP: 24, posture: 'stand',
   ceil: { on: false, std: 'ko', h: 2300, w: 4000, d: 4000, t: 9.5 }, // t: the slab's thickness (mm), its underside at h // a ceiling over the scene, kept from product to product
-  persona: 'adultF', height: PERSONAS.adultF.h, bmi: PERSONAS.adultF.bmi,
+  persona: 'adultF', height: PERSONAS.adultF.h, bmi: PERSONAS.adultF.bmi, stoop: null, // stoop: the back's bend in degrees (null: the person's own)
   source: 'box', preset: 'cube', pkey: 'cube', name: '큐브', shape: 'box', style: null, w: 80, d: 80, h: 80, scale: 1, base: { w: 80, d: 80, h: 80 }, screen: false, det: {},
   seatMode: 'fixed', seatH: 450, lift: 0, look: null, ringSize: 11, noHand: false, noCtrl: true, ghost: true,
   place: 'plinth', face: 'front', ctrl: 40, action: 'press',
@@ -315,7 +315,8 @@ const deskLike = (st) => st === 'desk' || st === 'standing';
 const prodName = () => (S.source === 'model' ? S.name : S.pkey === 'box' ? L('박스 목업', 'Box mockup') : S.pkey && PRESETS[S.pkey] ? presetName(S.pkey) : S.name);
 /* persona with the posture this scene actually puts them in */
 function PP() {
-  const p = PERSONAS[S.persona];
+  let p = PERSONAS[S.persona];
+  if (S.stoop != null && S.stoop !== (p.stoop || 0)) p = { ...p, stoop: S.stoop }; // the back's stoop as set (the older people have one of their own)
   return S.A && S.A.seated && !p.seated ? { ...p, seated: true, maxFlex: p.maxFlex ?? 25 } : p;
 }
 
@@ -394,7 +395,7 @@ function basePose(A, p, flex, nodK = 0) { // nodK: how far into the action (the 
   if (!A.seated) {
     const leg = A.thigh + A.shank;
     const back = 0.2 * A.torso * Math.sin(deg(flex)); // hips move back when bending forward
-    const py = A.ankleY + Math.sqrt(Math.max(leg * leg - back * back, 0)) * (p.stoop ? 0.985 : 0.997);
+    const py = A.ankleY + Math.sqrt(Math.max(leg * leg - back * back, 0)) * (p.stoop ? 0.997 - 0.012 * Math.min(1, p.stoop / 10) : 0.997);
     P.pelvis = new V3(0, py, -back);
     for (const s of [-1, 1]) {
       const hip = new V3(s * A.hipX, py, -back);
@@ -414,7 +415,7 @@ function basePose(A, p, flex, nodK = 0) { // nodK: how far into the action (the 
   }
   P.spine = new V3(0, Math.cos(th), Math.sin(th));
   P.neckBase = P.pelvis.clone().addScaledVector(P.spine, A.torso);
-  const nth = A.headRecline != null && th < 0 ? th + A.headRecline : (th < 0 ? th * 0.3 : th * 0.55) + (p.stoop && !A.seated ? deg(8) : 0) + (S.nod || 0) * nodK; // leaning back, the head stays more upright; S.nod: bowed to look down at something, while acting
+  const nth = A.headRecline != null && th < 0 ? th + A.headRecline : (th < 0 ? th * 0.3 : th * 0.55) + (p.stoop && !A.seated ? deg(8) * Math.min(1, p.stoop / 10) : 0) + (S.nod || 0) * nodK; // leaning back, the head stays more upright; S.nod: bowed to look down at something, while acting
   P.neckDir = new V3(0, Math.cos(nth), Math.sin(nth));
   P.headFwd = new V3(0, -Math.sin(nth), Math.cos(nth));
   P.neckTop = P.neckBase.clone().addScaledVector(P.neckDir, A.neckLen);

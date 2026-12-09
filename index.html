@@ -1597,6 +1597,11 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
             <div class="label" data-en="Posture">자세</div>
             <div class="seg big2" id="postureSeg"><button type="button" data-posture="stand" data-en="Stand">서기</button><button type="button" data-posture="sit" data-en="Sit">앉기</button></div>
           </div>
+          <div class="field" id="stoopField">
+            <div class="lrow"><label for="stoopIn" data-en="Stoop">허리 굽음</label><button type="button" class="reset" id="stoopReset" data-en="Default">기본값</button><output class="mono" id="stoopOut" for="stoopIn"></output></div>
+            <input type="range" id="stoopIn" min="0" max="40" step="1">
+            <p class="hint" data-en="How far the back bends forward when standing · older people start bent">서 있을 때 등이 앞으로 굽은 정도 · 노인은 기본으로 조금 굽어 있어요</p>
+          </div>
           <div class="field" id="seatField" hidden>
             <div class="lrow"><label for="seatIn" id="seatLbl">의자 높이</label><button type="button" class="reset" id="seatReset" data-en="Default">기본값</button><output class="mono" id="seatOut" for="seatIn"></output></div>
             <div class="seg" id="seatSeg"><button type="button" data-seat="fixed" data-en="Keep fixed">높이 고정</button><button type="button" data-seat="fit" data-en="Fit the person">사람에 맞춤</button></div>
@@ -2305,7 +2310,7 @@ const EDGE = 0.05; // front edge of a table or counter (product front face sits 
 const S = {
   mode: 'use', view: 'third', guides: true, lens: 35, lensFP: 24, posture: 'stand',
   ceil: { on: false, std: 'ko', h: 2300, w: 4000, d: 4000, t: 9.5 }, // t: the slab's thickness (mm), its underside at h // a ceiling over the scene, kept from product to product
-  persona: 'adultF', height: PERSONAS.adultF.h, bmi: PERSONAS.adultF.bmi,
+  persona: 'adultF', height: PERSONAS.adultF.h, bmi: PERSONAS.adultF.bmi, stoop: null, // stoop: the back's bend in degrees (null: the person's own)
   source: 'box', preset: 'cube', pkey: 'cube', name: '큐브', shape: 'box', style: null, w: 80, d: 80, h: 80, scale: 1, base: { w: 80, d: 80, h: 80 }, screen: false, det: {},
   seatMode: 'fixed', seatH: 450, lift: 0, look: null, ringSize: 11, noHand: false, noCtrl: true, ghost: true,
   place: 'plinth', face: 'front', ctrl: 40, action: 'press',
@@ -2320,7 +2325,8 @@ const deskLike = (st) => st === 'desk' || st === 'standing';
 const prodName = () => (S.source === 'model' ? S.name : S.pkey === 'box' ? L('박스 목업', 'Box mockup') : S.pkey && PRESETS[S.pkey] ? presetName(S.pkey) : S.name);
 /* persona with the posture this scene actually puts them in */
 function PP() {
-  const p = PERSONAS[S.persona];
+  let p = PERSONAS[S.persona];
+  if (S.stoop != null && S.stoop !== (p.stoop || 0)) p = { ...p, stoop: S.stoop }; // the back's stoop as set (the older people have one of their own)
   return S.A && S.A.seated && !p.seated ? { ...p, seated: true, maxFlex: p.maxFlex ?? 25 } : p;
 }
 
@@ -2399,7 +2405,7 @@ function basePose(A, p, flex, nodK = 0) { // nodK: how far into the action (the 
   if (!A.seated) {
     const leg = A.thigh + A.shank;
     const back = 0.2 * A.torso * Math.sin(deg(flex)); // hips move back when bending forward
-    const py = A.ankleY + Math.sqrt(Math.max(leg * leg - back * back, 0)) * (p.stoop ? 0.985 : 0.997);
+    const py = A.ankleY + Math.sqrt(Math.max(leg * leg - back * back, 0)) * (p.stoop ? 0.997 - 0.012 * Math.min(1, p.stoop / 10) : 0.997);
     P.pelvis = new V3(0, py, -back);
     for (const s of [-1, 1]) {
       const hip = new V3(s * A.hipX, py, -back);
@@ -2419,7 +2425,7 @@ function basePose(A, p, flex, nodK = 0) { // nodK: how far into the action (the 
   }
   P.spine = new V3(0, Math.cos(th), Math.sin(th));
   P.neckBase = P.pelvis.clone().addScaledVector(P.spine, A.torso);
-  const nth = A.headRecline != null && th < 0 ? th + A.headRecline : (th < 0 ? th * 0.3 : th * 0.55) + (p.stoop && !A.seated ? deg(8) : 0) + (S.nod || 0) * nodK; // leaning back, the head stays more upright; S.nod: bowed to look down at something, while acting
+  const nth = A.headRecline != null && th < 0 ? th + A.headRecline : (th < 0 ? th * 0.3 : th * 0.55) + (p.stoop && !A.seated ? deg(8) * Math.min(1, p.stoop / 10) : 0) + (S.nod || 0) * nodK; // leaning back, the head stays more upright; S.nod: bowed to look down at something, while acting
   P.neckDir = new V3(0, Math.cos(nth), Math.sin(nth));
   P.headFwd = new V3(0, -Math.sin(nth), Math.cos(nth));
   P.neckTop = P.neckBase.clone().addScaledVector(P.neckDir, A.neckLen);
@@ -9340,6 +9346,7 @@ function syncUI() {
   segSet('postureSeg', 'posture', A.seated ? 'sit' : 'stand');
   const st = furn(), noSit = st === 'sink' || st === 'drawer' || st === 'wardrobe';
   for (const b of $('postureSeg').children) b.disabled = !!p.seated || A.chair === 'product' || (noSit && b.dataset.posture === 'sit') || (atDesk() && b.dataset.posture === 'stand');
+  { const own = PERSONAS[S.persona].stoop || 0, v = S.stoop ?? own; $('stoopField').hidden = !!A.seated; $('stoopIn').value = v; $('stoopOut').textContent = `${v}°`; $('stoopReset').disabled = v === own; } // the back's stoop: standing only
   const prop = A.chair === 'prop', pr = prop ? PROPS[A.prop] : null;
   $('seatField').hidden = !prop;
   if (prop) {
@@ -10125,7 +10132,7 @@ function syncDetail() {
 
 /* ---------- controls ---------- */
 function segBind(id, key, fn) { for (const b of $(id).children) b.addEventListener('click', () => { if (!b.disabled) fn(b.dataset[key]); }); }
-function setPersona(k) { const p = PERSONAS[k]; S.persona = k; S.height = p.h; S.bmi = p.bmi; refresh({ refit: true }); }
+function setPersona(k) { const p = PERSONAS[k]; S.persona = k; S.height = p.h; S.bmi = p.bmi; S.stoop = null; refresh({ refit: true }); }
 function applyPreset(k) {
   const pr = PRESETS[k], was = S.supOff ? S.supPrev : S.place, sup = !!S.supOff, supAir = S.supAir; // where the last one stood (under a hidden support too)
   Object.assign(S, { source: 'box', preset: k, pkey: k, name: pr.name, shape: pr.shape, style: pr.style || null, look: pr.look || null, noHand: !!pr.noHand, noCtrl: !!pr.noCtrl, w: pr.w, d: pr.d, h: pr.h, place: pr.place, face: pr.face, ctrl: pr.ctrl, action: pr.action, scale: 1, posture: pr.posture || 'stand', base: { w: pr.w, d: pr.d, h: pr.h }, screen: !!pr.screen, lift: 0, ringSize: pr.size || S.ringSize });
@@ -10284,6 +10291,8 @@ function deskSeat() { if (!S.preDesk) S.preDesk = S.posture; S.posture = 'sit'; 
 segBind('faceSeg', 'face', (v) => { S.face = v; refresh(); });
 segBind('liftSeg', 'lift', (v) => { S.lift = +v; refresh(); liftMoved(); });
 segBind('seatSeg', 'seat', (v) => { if (v === 'fixed' && S.seatMode === 'fit' && S.A.chair === 'prop') S.seatH = mmi(S.A.seatTop); S.seatMode = v; refresh(); });
+$('stoopIn').addEventListener('input', (e) => { S.stoop = +e.target.value; refresh(); });
+$('stoopReset').addEventListener('click', () => { S.stoop = null; refresh(); });
 $('seatIn').addEventListener('input', (e) => { S.seatMode = 'fixed'; S.seatH = +e.target.value; refresh(); });
 $('seatReset').addEventListener('click', () => { S.seatMode = 'fixed'; S.seatH = PROPS[propKind()].h; refresh(); });
 segBind('langSeg', 'lang', (v) => setLang(v));
@@ -10859,7 +10868,7 @@ $('wReset').addEventListener('click', () => { S.bmi = PERSONAS[S.persona].bmi; r
 $('sReset').addEventListener('click', () => { S.scale = 1; refresh({ rebuild: true }); });
 $('cReset').addEventListener('click', () => { if (topCtrl()) { S.ctrlTop = null; refresh({ rebuild: true }); return; } S.ctrl = ctrlDefault(); S.ctrlWant = null; refresh(); });
 
-const HKEYS = ['surf', 'det', 'row', 'pick', 'persona', 'height', 'bmi', 'posture', 'source', 'preset', 'pkey', 'name', 'shape', 'style', 'look', 'noHand', 'noCtrl', 'parts', 'pbase', 'cup', 'w', 'd', 'h', 'scale', 'place', 'face', 'ctrl', 'action', 'mode', 'base', 'screen', 'seatMode', 'seatH', 'lift', 'ringSize'];
+const HKEYS = ['surf', 'det', 'row', 'pick', 'persona', 'height', 'bmi', 'stoop', 'posture', 'source', 'preset', 'pkey', 'name', 'shape', 'style', 'look', 'noHand', 'noCtrl', 'parts', 'pbase', 'cup', 'w', 'd', 'h', 'scale', 'place', 'face', 'ctrl', 'action', 'mode', 'base', 'screen', 'seatMode', 'seatH', 'lift', 'ringSize'];
 const hist = { list: [], i: -1, timer: 0 };
 const snap = () => Object.fromEntries(HKEYS.map((k) => [k, S[k]]));
 function commit() {

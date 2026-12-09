@@ -1600,6 +1600,11 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
             <div class="label" data-en="Posture">자세</div>
             <div class="seg big2" id="postureSeg"><button type="button" data-posture="stand" data-en="Stand">서기</button><button type="button" data-posture="sit" data-en="Sit">앉기</button></div>
           </div>
+          <div class="field" id="stoopField">
+            <div class="lrow"><label for="stoopIn" data-en="Stoop">허리 굽음</label><button type="button" class="reset" id="stoopReset" data-en="Default">기본값</button><output class="mono" id="stoopOut" for="stoopIn"></output></div>
+            <input type="range" id="stoopIn" min="0" max="40" step="1">
+            <p class="hint" data-en="How far the back bends forward when standing · older people start bent">서 있을 때 등이 앞으로 굽은 정도 · 노인은 기본으로 조금 굽어 있어요</p>
+          </div>
           <div class="field" id="seatField" hidden>
             <div class="lrow"><label for="seatIn" id="seatLbl">의자 높이</label><button type="button" class="reset" id="seatReset" data-en="Default">기본값</button><output class="mono" id="seatOut" for="seatIn"></output></div>
             <div class="seg" id="seatSeg"><button type="button" data-seat="fixed" data-en="Keep fixed">높이 고정</button><button type="button" data-seat="fit" data-en="Fit the person">사람에 맞춤</button></div>
