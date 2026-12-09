@@ -3810,7 +3810,7 @@ const cardLike = () => S.source === 'box' && (S.pkey === 'card' || S.pkey === 'p
 DETAIL.photocard = [{ k: 'orient', ko: '방향', en: 'Orientation', opts: [['v', '세로', 'Portrait'], ['h', '가로', 'Landscape']], def: 'v', apply: true }, DR('corner', '귀도리 (모서리 R)', 'Corner radius', 0, 10, 3, 0.5),
   { k: 'coat', ko: '코팅', en: 'Coating', opts: [['matte', '무광', 'Matte'], ['gloss', '유광', 'Gloss'], ['holo', '홀로그램', 'Holographic']], def: 'matte' }];
 DETAIL.dmirror = [{ k: 'form', ko: '거울 모양', en: 'Mirror shape', opts: [['round', '원형', 'Round'], ['oval', '타원', 'Oval'], ['rect', '사각', 'Rectangle']], def: 'round' },
-  DR('tilt', '거울 각도 (0° = 수직, +는 위가 뒤로)', 'Mirror angle (0° upright, + leans back)', -80, 80, 10, 1, '°'), DR('mdepth', '거울 두께 (앞뒤 깊이)', 'Mirror thickness (front to back)', 6, 200, 12, 1), { k: 'stand', ko: '받침', en: 'Stand', opts: [['fork', 'U자 받침', 'Fork'], ['post', '기둥', 'Post']], def: 'fork' }, MAT_ROW, ANOD_ROW];
+  DR('tilt', '거울 각도 (0° = 수직, +는 위가 뒤로)', 'Mirror angle (0° upright, + leans back)', -80, 80, 10, 1, '°'), DR('mdepth', '프레임 두께 (거울 앞으로)', 'Frame depth (out in front of the glass)', 12, 200, 12, 1), { k: 'stand', ko: '받침', en: 'Stand', opts: [['fork', 'U자 받침', 'Fork'], ['post', '기둥', 'Post']], def: 'fork' }, MAT_ROW, ANOD_ROW];
 DETAIL.tshirt = [{ k: 'tsize', ko: '사이즈', en: 'Size', opts: [['auto', '사람에 맞게', 'Fit person'], ['110', '키즈 110', 'Kids 110'], ['130', '키즈 130', 'Kids 130'], ['150', '키즈 150', 'Kids 150'], ...['XS', 'S', 'M', 'L', 'XL', 'XXL'].map((k) => [k, k, k])], def: 'auto', apply: true },
   { k: 'fit', ko: '핏', en: 'Fit', opts: [['reg', '레귤러', 'Regular'], ['boxy', '박스핏', 'Boxy'], ['over', '오버핏', 'Oversized']], def: 'reg', apply: true },
   { ...DR('prW', '프린트 크기 (폭)', 'Print size (width)', 40, 500, 260), show: () => !!USER_IMG.tee }, { ...DR('prY', '프린트 위치 (목에서 아래로)', 'Print position (down from the neck)', 0, 500, 70), show: () => !!USER_IMG.tee }];
@@ -6052,17 +6052,22 @@ function tvGeo(group, W, D, H) {
 function deskMirrorGeo(group, W, D, H) {
   const own = meshIn(group), m = propMat(), cz = -D / 2, bh = Math.min(0.018, H * 0.06), form = dv('form'), fork = dv('stand') !== 'post', a = deg(+dv('tilt') || 0);
   const mw = fork ? W - 0.03 : W, mh = Math.min(H - bh - 0.04, form === 'round' ? mw : mw * 1.13), mwF = form === 'round' ? mh : mw; // the glass sized by the width (its height in proportion), as tall as the height leaves room for over a short stand
-  const py = H - mh / 2 - 0.004, ft = Math.max(0.002, clamp(+dv('mdepth') || 12, 6, 200) / 1000 - 0.004), fr = 0.006; // the pivot: the mirror's middle; ft: the back's depth as set, less the 2 mm rounding front and back
+  const py = H - mh / 2 - 0.004, ft = 0.008, fr = 0.006, rimD = clamp(+dv('mdepth') || 12, 12, 200) / 1000 - 0.012; // the pivot: the mirror's middle; rimD: the frame's rim standing out in front of the glass, the glass set back in it
   part('받침', 'Base'); own((form === 'rect' ? new RoundedBoxGeometry(W * 0.8, bh, D, 3, Math.min(0.01, bh / 2)).translate(0, bh / 2, cz) : stadiumPlate(W * 0.8, D, bh, Math.min(0.005, bh / 3)).applyMatrix4(ON_DECK)), m);
   part('지지대', 'Stand');
   if (fork) { for (const sx of [-1, 1]) own(new THREE.BoxGeometry(0.008, py - bh + 0.01, 0.012).translate(sx * (mwF / 2 + 0.008), bh + (py - bh) / 2, cz), m); own(new THREE.BoxGeometry(mwF + 0.024, 0.008, 0.012).translate(0, bh + 0.004, cz), m); }
   else own(new THREE.CylinderGeometry(0.006, 0.007, py - bh - mh * 0.0, 20).translate(0, bh + (py - bh) / 2, cz - 0.01), m);
   const g = new THREE.Group(); g.position.set(0, py, cz); g.rotation.x = -a; group.add(g); const G = meshIn(g);
   const shape = form === 'rect' ? roundRect(mwF, mh, 0.01) : (() => { const s = new THREE.Shape(); s.absellipse(0, mh / 2, mwF / 2, mh / 2, 0, Math.PI * 2, false, 0); return s; })();
-  part('테', 'Frame'); G(new THREE.ExtrudeGeometry(shape, { depth: ft, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.002, bevelSegments: 2, curveSegments: 64 }).translate(0, -mh / 2, 0.004 - ft), m); // its front where it always is (the glass on it), the depth all added behind
+  part('테', 'Frame'); G(new THREE.ExtrudeGeometry(shape, { depth: ft, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.002, bevelSegments: 2, curveSegments: 64 }).translate(0, -mh / 2, -ft / 2), m);
+  if (rimD > 0.0005) { // the rim round the glass, as deep as set, in front of it: outside flush with the frame's edge, inside on the glass's edge
+    const cs = (w, h, r) => { const s = new THREE.Shape(); if (form === 'rect') { const x = w / 2, y = h / 2; s.moveTo(-x + r, -y); s.lineTo(x - r, -y); s.quadraticCurveTo(x, -y, x, -y + r); s.lineTo(x, y - r); s.quadraticCurveTo(x, y, x - r, y); s.lineTo(-x + r, y); s.quadraticCurveTo(-x, y, -x, y - r); s.lineTo(-x, -y + r); s.quadraticCurveTo(-x, -y, -x + r, -y); } else s.absellipse(0, 0, w / 2, h / 2, 0, Math.PI * 2, false, 0); return s; };
+    const o = cs(mwF + 0.004, mh + 0.004, 0.012); o.holes.push(cs(mwF - 2 * fr, mh - 2 * fr, 0.006));
+    G(new THREE.ExtrudeGeometry(o, { depth: rimD, bevelEnabled: false, curveSegments: 64 }).translate(0, 0, ft / 2 + 0.0015), m);
+  }
   part('거울', 'Mirror'); const inner = form === 'rect' ? roundRect(mwF - 2 * fr, mh - 2 * fr, 0.006) : (() => { const s = new THREE.Shape(); s.absellipse(0, (mh - 2 * fr) / 2, (mwF - 2 * fr) / 2, (mh - 2 * fr) / 2, 0, Math.PI * 2, false, 0); return s; })();
-  const glass = planarMirror(new THREE.ShapeGeometry(inner, 64).translate(0, -(mh - 2 * fr) / 2, 0.004 + 0.0026)); glass.userData.own = true; g.add(glass); // your face in it, as in a real mirror
-  if (!fork) G(new THREE.CylinderGeometry(0.008, 0.008, 0.02, 16).rotateX(Math.PI / 2).translate(0, 0, 0.004 - ft - 0.01), m); // the pivot behind
+  const glass = planarMirror(new THREE.ShapeGeometry(inner, 64).translate(0, -(mh - 2 * fr) / 2, ft / 2 + 0.0026)); glass.userData.own = true; g.add(glass); // your face in it, as in a real mirror
+  if (!fork) G(new THREE.CylinderGeometry(0.008, 0.008, 0.02, 16).rotateX(Math.PI / 2).translate(0, 0, -ft / 2 - 0.01), m); // the pivot behind
   else for (const sx of [-1, 1]) G(new THREE.CylinderGeometry(0.005, 0.005, 0.012, 16).rotateZ(Math.PI / 2).translate(sx * (mwF / 2 + 0.004), 0, 0), steel);
   group.userData.focus = new V3(0, py, cz);
   group.userData.handle = fork ? new V3(mwF / 2 + 0.008, bh + (py - bh) * 0.5, cz + 0.007) : new V3(0, bh + (py - bh) * 0.5, cz - 0.003); // set by its stand, not by the glass
