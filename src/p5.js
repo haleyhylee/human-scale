@@ -190,7 +190,7 @@ const tgLabel = () => {
   if (st === 'sink' && S.look === 'basin') return L('볼 바닥', 'Bowl bottom');
   if (st === 'toilet') return L('좌면', 'Seat');
   if (st) return st === 'sink' ? L('개수대 바닥', 'Bowl bottom') : st === 'drawer' ? (drawerCols() ? L('문 손잡이', 'Door handle') : L('위 서랍', 'Top drawer')) : st === 'wardrobe' ? L('문 손잡이', 'Door handle') : S.shape === 'chair' ? L('좌면', 'Seat') : L('상판', 'Top');
-  if (['luggage', 'trolley', 'stroller', 'cart', 'shoptrolley', 'wagon', 'boxcart', 'handtruck'].includes(S.look) && S.source === 'box') return L('손잡이', 'Handle');
+  if (['luggage', 'trolley', 'stroller', 'cart', 'shoptrolley', 'wagon', 'boxcart', 'handtruck', 'umbrellaL', 'cane'].includes(S.look) && S.source === 'box') return L('손잡이', 'Handle');
   if (lookCtrl()) return L('표시부', 'Display');
   return cupInHand() ? L('출수구', 'Outlet') : typedOn() ? L('키보드', 'Keyboard') : S.source === 'box' && holder.userData.handle ? L('손잡이', 'Handle') : L('조작부', 'Control');
 };
@@ -216,7 +216,7 @@ function segSet(id, key, val) { for (const b of $(id).children) b.setAttribute('
 function setNum(id, v) { const el = $(id); if (document.activeElement !== el) el.value = v; }
 
 let dimR = null;
-const NO_CTRL = new Set(['ladder', 'cardterm', 'beer', 'pet', 'servebot', 'dishwasher', 'lightswitch', 'atm', 'vending', 'elevcall', 'doorlock', 'kiosk', 'book', 'frame', 'banner', 'aboard', 'signstand', 'snowman', 'teddy', 'pan', 'pot', 'kettle', 'cushion', 'pencase', 'lipstick', 'tube', 'cream', 'plate', 'dish', 'bowl', 'jar', 'plinthp', 'wallac', 'window', 'pendant', 'armlamp', 'monitor', 'pillow', 'shelf', 'dmirror', 'tv', 'ledmask']); // nothing on them to press: no controls section at all
+const NO_CTRL = new Set(['umbrella', 'console', 'ladder', 'cardterm', 'beer', 'pet', 'servebot', 'dishwasher', 'lightswitch', 'atm', 'vending', 'elevcall', 'doorlock', 'kiosk', 'book', 'frame', 'banner', 'aboard', 'signstand', 'snowman', 'teddy', 'pan', 'pot', 'kettle', 'cushion', 'pencase', 'lipstick', 'tube', 'cream', 'plate', 'dish', 'bowl', 'jar', 'plinthp', 'wallac', 'window', 'pendant', 'armlamp', 'monitor', 'pillow', 'shelf', 'dmirror', 'tv', 'ledmask']); // nothing on them to press: no controls section at all
 /* slider range and step that suit the product's size: 1 mm for hand-held things, 5 mm for appliances, 10 mm for furniture */
 const dimScale = (big) => (big <= 1000 && rowProp() ? { min: 1, max: 1000, step: 1 } /* mockup solids: up to a metre on the slider */ : big <= 300 ? { min: 1, max: 300, step: 1 } : big <= 1000 ? { min: 10, max: 1500, step: 5 } : { min: 10, max: 3000, step: 10 });
 const RING_DIMS = { w: { min: 1, max: 12, step: 0.5 }, d: { min: 0.8, max: 4, step: 0.1 }, h: { min: 0, max: 12, step: 0.5 } };
