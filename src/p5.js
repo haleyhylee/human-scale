@@ -188,7 +188,7 @@ const tgLabel = () => {
   if (st === 'sink' && S.look === 'basin') return L('볼 바닥', 'Bowl bottom');
   if (st === 'toilet') return L('좌면', 'Seat');
   if (st) return st === 'sink' ? L('개수대 바닥', 'Bowl bottom') : st === 'drawer' ? (drawerCols() ? L('문 손잡이', 'Door handle') : L('위 서랍', 'Top drawer')) : st === 'wardrobe' ? L('문 손잡이', 'Door handle') : S.shape === 'chair' ? L('좌면', 'Seat') : L('상판', 'Top');
-  if ((S.look === 'luggage' || S.look === 'trolley' || S.look === 'stroller') && S.source === 'box') return L('손잡이', 'Handle');
+  if (['luggage', 'trolley', 'stroller', 'cart', 'shoptrolley'].includes(S.look) && S.source === 'box') return L('손잡이', 'Handle');
   if (lookCtrl()) return L('표시부', 'Display');
   return cupInHand() ? L('출수구', 'Outlet') : typedOn() ? L('키보드', 'Keyboard') : S.source === 'box' && holder.userData.handle ? L('손잡이', 'Handle') : L('조작부', 'Control');
 };
@@ -214,7 +214,7 @@ function segSet(id, key, val) { for (const b of $(id).children) b.setAttribute('
 function setNum(id, v) { const el = $(id); if (document.activeElement !== el) el.value = v; }
 
 let dimR = null;
-const NO_CTRL = new Set(['atm', 'vending', 'elevcall', 'doorlock', 'kiosk', 'book', 'frame', 'banner', 'aboard', 'signstand', 'snowman', 'teddy', 'pan', 'pot', 'kettle', 'cushion', 'pencase', 'lipstick', 'tube', 'cream', 'plate', 'dish', 'bowl', 'jar', 'plinthp', 'wallac', 'window', 'pendant', 'armlamp', 'monitor', 'pillow', 'shelf', 'dmirror', 'tv', 'ledmask']); // nothing on them to press: no controls section at all
+const NO_CTRL = new Set(['servebot', 'dishwasher', 'lightswitch', 'atm', 'vending', 'elevcall', 'doorlock', 'kiosk', 'book', 'frame', 'banner', 'aboard', 'signstand', 'snowman', 'teddy', 'pan', 'pot', 'kettle', 'cushion', 'pencase', 'lipstick', 'tube', 'cream', 'plate', 'dish', 'bowl', 'jar', 'plinthp', 'wallac', 'window', 'pendant', 'armlamp', 'monitor', 'pillow', 'shelf', 'dmirror', 'tv', 'ledmask']); // nothing on them to press: no controls section at all
 /* slider range and step that suit the product's size: 1 mm for hand-held things, 5 mm for appliances, 10 mm for furniture */
 const dimScale = (big) => (big <= 1000 && rowProp() ? { min: 1, max: 1000, step: 1 } /* mockup solids: up to a metre on the slider */ : big <= 300 ? { min: 1, max: 300, step: 1 } : big <= 1000 ? { min: 10, max: 1500, step: 5 } : { min: 10, max: 3000, step: 10 });
 const RING_DIMS = { w: { min: 1, max: 12, step: 0.5 }, d: { min: 0.8, max: 4, step: 0.1 }, h: { min: 0, max: 12, step: 0.5 } };
@@ -1103,6 +1103,11 @@ function toiletLidStep(dt) {
   const want = anim.played ? 1 : 0, a = TOILET_LID.a ?? want, n = reduceMotion ? want : a + Math.sign(want - a) * Math.min(Math.abs(want - a), dt / 0.7);
   TOILET_LID.a = n; const e = n * n * (3 - 2 * n); lid.rotation.x = -deg(92) * e;
 }
+function dwDoorStep(dt) { // a dishwasher's door: drops open on Play
+  const d = holder.userData.dwDoor; if (!d) return;
+  const want = anim.played && (anim.phase !== 'reach' || anim.reach > 0.9) ? 1 : 0, a = DW_DOOR.a ?? want, n = reduceMotion ? want : a + Math.sign(want - a) * Math.min(Math.abs(want - a), dt / 0.9);
+  DW_DOOR.a = n; d.rotation.x = deg(88) * n * n * (3 - 2 * n);
+}
 const clock = new THREE.Clock();
 function tick() {
   const pv = personVis(); setGhost(pv === 'ghost'); human.visible = pv !== 'off'; syncGhostBtn();
@@ -1113,7 +1118,7 @@ function tick() {
   placeExtras(pose);
   if (S.view === 'first') firstPerson(pose);
   else (isOrtho() ? controlsO : controlsP).update(dt); // the time since the last frame: the turntable turns as fast on a 120 Hz phone as on a 60 Hz screen
-  toiletLidStep(dt);
+  toiletLidStep(dt); dwDoorStep(dt);
   drawScene(true);
   updateOverlay(pose);
   if (ghostWait && anim.phase !== 'reach' && !--ghostWait) S.autoGhost = hiddenByPerson(); // not while the hands are on their way: judged where they end up
