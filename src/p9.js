@@ -787,7 +787,7 @@ let openCoffee = () => {}; // the coffee card: openCoffee(onDownload?) — with 
   document.addEventListener('click', (e) => {
     const b = e.target.closest && e.target.closest('#btnExport, #btnVector'); if (!b || pass || b.disabled) return;
     e.preventDefault(); e.stopImmediatePropagation();
-    const fx = typeof EXP_FMT === 'undefined' || EXP_FMT === 'zip' ? 'zip' : EXP_FMT.toUpperCase(); dl.textContent = b.id === 'btnVector' ? L('이번에는 건너뛰고 도면 받기 (SVG · DXF)', 'Skip this time, download the drawing (SVG · DXF)') : L(`이번에는 건너뛰고 3D 파일 받기 (${fx})`, `Skip this time, download the 3D file (${fx})`);
+    const fx = typeof EXP_FMT === 'undefined' || EXP_FMT === 'zip' ? 'zip' : EXP_FMT.toUpperCase(); dl.textContent = b.id === 'btnVector' ? (() => { const v = typeof VEC_FMT === 'undefined' || VEC_FMT === 'zip' ? 'SVG · DXF' : VEC_FMT.toUpperCase(); return L(`이번에는 건너뛰고 도면 받기 (${v})`, `Skip this time, download the drawing (${v})`); })() : L(`이번에는 건너뛰고 3D 파일 받기 (${fx})`, `Skip this time, download the 3D file (${fx})`);
     openCoffee(() => { pass = true; b.click(); pass = false; });
   }, true);
 }

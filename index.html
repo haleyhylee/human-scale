@@ -1785,7 +1785,8 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
             <div class="vecsec">
               <p class="exlead"><svg class="exico" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 2.75h9l4 4v14.5h-13z"/><path d="M14.5 2.75v4h4"/><path d="M8.6 16.6c0-3.3 1.5-5 3.4-5s3.4 1.7 3.4 5"/><path d="M8.4 11.6h7.2"/><rect x="11" y="10.6" width="2" height="2" fill="#fff"/><circle cx="8" cy="11.6" r="0.9" fill="#fff"/><circle cx="16" cy="11.6" r="0.9" fill="#fff"/><rect x="7.6" y="16.4" width="2" height="2" fill="#fff"/><rect x="14.4" y="16.4" width="2" height="2" fill="#fff"/></svg><span data-en="Line drawing">벡터 도면</span> <span class="muted" data-en="SVG (Illustrator) · DXF (CAD)">SVG(일러스트) · DXF(캐드)</span></p>
               <p class="hint vechint" id="vecHint"></p>
-              <button type="button" class="btn wide accent" id="btnVector" data-en="Download SVG · DXF (zip)">SVG · DXF 받기 (zip)</button>
+              <div class="seg expfmt" id="vecFmt" role="group" aria-label="도면 형식" data-en-aria="Drawing file type"><button type="button" data-f="svg" aria-pressed="false">SVG</button><button type="button" data-f="dxf" aria-pressed="false">DXF</button><button type="button" data-f="zip" aria-pressed="true" data-en="All (zip)">모두 (zip)</button></div>
+              <button type="button" class="btn wide accent" id="btnVector">SVG · DXF 받기 (zip)</button>
               <p class="hint" id="vecMsg" aria-live="polite" hidden></p>
             </div>
           </div>
@@ -11284,10 +11285,14 @@ function readme(title, size, scene) {
 }
 /* which file to take: one format on its own (a single file where it can be), or all three in a zip */
 var EXP_FMT = 'zip'; try { const f = localStorage.getItem('hs-exp-fmt'); if (['3dm', 'obj', 'stl', 'zip'].includes(f)) EXP_FMT = f; } catch {}
+var VEC_FMT = 'zip'; try { const f = localStorage.getItem('hs-vec-fmt'); if (['svg', 'dxf', 'zip'].includes(f)) VEC_FMT = f; } catch {}
 function syncExpFmt() {
   for (const b of $('expFmt').children) b.setAttribute('aria-pressed', String(b.dataset.f === EXP_FMT));
+  for (const b of $('vecFmt').children) b.setAttribute('aria-pressed', String(b.dataset.f === VEC_FMT));
+  $('btnVector').textContent = VEC_FMT === 'zip' ? L('SVG · DXF 받기 (zip)', 'Download SVG · DXF (zip)') : L(`${VEC_FMT.toUpperCase()} 파일 받기`, `Download ${VEC_FMT.toUpperCase()}`);
   $('btnExport').textContent = EXP_FMT === 'zip' ? L('3DM · OBJ · STL 받기 (zip)', 'Download 3DM · OBJ · STL (zip)') : L(`${EXP_FMT.toUpperCase()} 파일 받기`, `Download ${EXP_FMT.toUpperCase()}`);
 }
+$('vecFmt').addEventListener('click', (e) => { const b = e.target.closest('button[data-f]'); if (!b) return; VEC_FMT = b.dataset.f; try { localStorage.setItem('hs-vec-fmt', VEC_FMT); } catch {} syncExpFmt(); });
 $('expFmt').addEventListener('click', (e) => { const b = e.target.closest('button[data-f]'); if (!b) return; EXP_FMT = b.dataset.f; try { localStorage.setItem('hs-exp-fmt', EXP_FMT); } catch {} syncExpFmt(); $('expMsg').hidden = true; });
 syncExpFmt();
 $('btnExport').addEventListener('click', async () => {
@@ -11317,7 +11322,9 @@ async function snapPNG() {
   const pr = renderer.getPixelRatio(), size = renderer.getSize(new THREE.Vector2()), k = Math.min(2 * pr, 4096 / Math.max(size.x, size.y)), mk = marker.visible;
   try {
     marker.visible = false; renderer.setPixelRatio(k); renderer.setSize(size.x, size.y, false); drawScene();
-    const blob = await new Promise((res) => renderer.domElement.toBlob(res, 'image/png'));
+    const gl = renderer.domElement, out = document.createElement('canvas'); out.width = gl.width; out.height = gl.height;
+    const x = out.getContext('2d'); x.drawImage(gl, 0, 0); paintOverlay(x, out.width / gl.getBoundingClientRect().width, gl.getBoundingClientRect()); // the sizes on screen go in too
+    const blob = await new Promise((res) => out.toBlob(res, 'image/png'));
     if (!blob) throw new Error('no image');
     const key = String((S.source === 'model' ? 'model' : S.pkey) || 'custom').replace(/[^a-z0-9_-]+/gi, '') || 'view', d = new Date(), stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}${String(d.getSeconds()).padStart(2, '0')}`;
     const r = await saveBytes(`human-scale-${key}-${S.view}-${stamp}.png`, new Uint8Array(await blob.arrayBuffer()), 'image/png');
@@ -11326,6 +11333,42 @@ async function snapPNG() {
   finally { marker.visible = mk; renderer.setPixelRatio(pr); renderer.setSize(size.x, size.y, false); btn.disabled = false; }
 }
 $('btnSnap').addEventListener('click', snapPNG);
+/* the labels and lines drawn over the 3D view (the sizes, the person, the guide heights, the ruler), painted onto a picture of it as they are on screen */
+function paintOverlay(x, k, cr) {
+  const shown = (el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+  const box = (el) => { const r = el.getBoundingClientRect(); return { l: (r.left - cr.left) * k, t: (r.top - cr.top) * k, w: r.width * k, h: r.height * k }; };
+  const paint = (c) => c && c !== 'none' && c !== 'transparent' && !/rgba\([^)]*,\s*0\)$/.test(c);
+  const label = (el) => { // a box with its text, as styled
+    if (!shown(el) || !el.textContent.trim()) return;
+    const st = getComputedStyle(el), b = box(el), rad = (parseFloat(st.borderTopLeftRadius) || 0) * k, bw = (parseFloat(st.borderTopWidth) || 0) * k;
+    x.beginPath(); x.roundRect(b.l, b.t, b.w, b.h, rad);
+    if (paint(st.backgroundColor)) { x.fillStyle = st.backgroundColor; x.fill(); }
+    if (bw > 0 && st.borderTopStyle !== 'none' && paint(st.borderTopColor)) { x.lineWidth = bw; x.strokeStyle = st.borderTopColor; x.beginPath(); x.roundRect(b.l + bw / 2, b.t + bw / 2, b.w - bw, b.h - bw, rad); x.stroke(); }
+    x.fillStyle = st.color; x.font = `${st.fontWeight} ${parseFloat(st.fontSize) * k}px ${st.fontFamily}`; x.textBaseline = 'middle'; x.textAlign = 'left';
+    const lines = el.innerText.split('\n').filter((t) => t.trim()), pl = (parseFloat(st.paddingLeft) || 0) * k + bw, pt = (parseFloat(st.paddingTop) || 0) * k + bw, lh = (b.h - 2 * pt) / Math.max(1, lines.length);
+    lines.forEach((t, i) => x.fillText(t, b.l + pl, b.t + pt + lh * (i + 0.5)));
+  };
+  const svg = (sv) => { // lines and dots
+    if (!sv || !shown(sv)) return; const o = sv.getBoundingClientRect();
+    for (const el of sv.querySelectorAll('line, circle, path, polyline, rect')) {
+      if (!shown(el)) continue; const st = getComputedStyle(el); x.save(); x.translate((o.left - cr.left) * k, (o.top - cr.top) * k); x.scale(k, k);
+      const p = el.tagName === 'line' ? new Path2D(`M${el.getAttribute('x1')} ${el.getAttribute('y1')}L${el.getAttribute('x2')} ${el.getAttribute('y2')}`)
+        : el.tagName === 'circle' ? (() => { const q = new Path2D(); q.arc(+el.getAttribute('cx'), +el.getAttribute('cy'), +el.getAttribute('r'), 0, 2 * Math.PI); return q; })()
+        : el.tagName === 'rect' ? (() => { const q = new Path2D(); q.rect(+el.getAttribute('x'), +el.getAttribute('y'), +el.getAttribute('width'), +el.getAttribute('height')); return q; })()
+        : el.tagName === 'polyline' ? new Path2D('M' + el.getAttribute('points').trim().replace(/\s+/g, 'L')) : new Path2D(el.getAttribute('d') || '');
+      if (paint(st.fill) && el.tagName !== 'line') { x.fillStyle = st.fill; x.globalAlpha = +st.fillOpacity || 1; x.fill(p); }
+      if (paint(st.stroke)) { x.globalAlpha = +st.strokeOpacity || 1; x.strokeStyle = st.stroke; x.lineWidth = parseFloat(st.strokeWidth) || 1; const da = st.strokeDasharray; x.setLineDash(da && da !== 'none' ? da.split(/[ ,]+/).map(parseFloat) : []); x.stroke(p); }
+      x.restore();
+    }
+  };
+  svg($('leaderSvg')); svg($('measureSvg'));
+  for (const g of document.querySelectorAll('#stage .overlay .guide')) { // a dashed line right across, with its name
+    if (!shown(g)) continue; const st = getComputedStyle(g), b = box(g);
+    if (paint(st.borderTopColor) && st.borderTopStyle !== 'none') { x.save(); x.strokeStyle = st.borderTopColor; x.lineWidth = Math.max(1, (parseFloat(st.borderTopWidth) || 1) * k); x.setLineDash(st.borderTopStyle === 'dashed' ? [3 * k, 3 * k] : []); x.beginPath(); x.moveTo(b.l, b.t + x.lineWidth / 2); x.lineTo(b.l + b.w, b.t + x.lineWidth / 2); x.stroke(); x.restore(); }
+    const sp = g.querySelector('span'); if (sp) label(sp);
+  }
+  for (const t of document.querySelectorAll('#stage .overlay .tag, #measureTag #measureTxt')) label(t);
+}
 
 /* ---------- the drawing: the view as lines (SVG for Illustrator, DXF for CAD). Every edge of what is drawn — outlines, folds and the
    silhouette against the camera — with what is hidden behind something left out (a depth picture of the scene is checked along each edge).
@@ -11469,9 +11512,10 @@ $('btnVector').addEventListener('click', async () => {
       '· .svg opens in Illustrator or Figma; groups as layers: Product / Person / Scene / Floor. Save as .ai from Illustrator.',
       '· .dxf opens in AutoCAD, Rhino and other CAD; millimetres, the same layers.', '· Only the lines you can see in this view; hidden lines are left out.',
     ].join('\r\n') + '\r\n';
-    const zip = zipStore([{ name: `${base}.svg`, data: enc.encode(writeSVG(d, title)) }, { name: `${base}.dxf`, data: enc.encode(writeDXF(d)) }, { name: 'README.txt', data: enc.encode(note) }]);
-    const r = await saveBytes(`human-scale-${base}-drawing.zip`, zip);
-    say(r === 'saved' ? `${base}-drawing.zip · ${d.real ? L('1:1 실제 크기', '1:1 real size') : L('화면 크기(실척 아님)', 'screen size (not to scale)')}` : r === 'declined' ? L('저장을 취소했어요', 'Not saved') : L('저장하지 못했어요', "Couldn't save"));
+    const out = VEC_FMT === 'svg' ? { name: `${base}.svg`, data: enc.encode(writeSVG(d, title)), type: 'image/svg+xml' } : VEC_FMT === 'dxf' ? { name: `${base}.dxf`, data: enc.encode(writeDXF(d)), type: 'application/dxf' }
+      : { name: `${base}-drawing.zip`, data: zipStore([{ name: `${base}.svg`, data: enc.encode(writeSVG(d, title)) }, { name: `${base}.dxf`, data: enc.encode(writeDXF(d)) }, { name: 'README.txt', data: enc.encode(note) }]), type: 'application/zip' };
+    const r = await saveBytes(`human-scale-${out.name}`, out.data, out.type);
+    say(r === 'saved' ? `${out.name} · ${d.real ? L('1:1 실제 크기', '1:1 real size') : L('화면 크기(실척 아님)', 'screen size (not to scale)')}` : r === 'declined' ? L('저장을 취소했어요', 'Not saved') : L('저장하지 못했어요', "Couldn't save"));
   } catch (e) { console.error(e); say(L('도면을 만들지 못했어요', "Couldn't make the drawing")); }
   finally { btn.disabled = false; }
 });
@@ -12272,7 +12316,7 @@ let openCoffee = () => {}; // the coffee card: openCoffee(onDownload?) — with 
   document.addEventListener('click', (e) => {
     const b = e.target.closest && e.target.closest('#btnExport, #btnVector'); if (!b || pass || b.disabled) return;
     e.preventDefault(); e.stopImmediatePropagation();
-    const fx = typeof EXP_FMT === 'undefined' || EXP_FMT === 'zip' ? 'zip' : EXP_FMT.toUpperCase(); dl.textContent = b.id === 'btnVector' ? L('이번에는 건너뛰고 도면 받기 (SVG · DXF)', 'Skip this time, download the drawing (SVG · DXF)') : L(`이번에는 건너뛰고 3D 파일 받기 (${fx})`, `Skip this time, download the 3D file (${fx})`);
+    const fx = typeof EXP_FMT === 'undefined' || EXP_FMT === 'zip' ? 'zip' : EXP_FMT.toUpperCase(); dl.textContent = b.id === 'btnVector' ? (() => { const v = typeof VEC_FMT === 'undefined' || VEC_FMT === 'zip' ? 'SVG · DXF' : VEC_FMT.toUpperCase(); return L(`이번에는 건너뛰고 도면 받기 (${v})`, `Skip this time, download the drawing (${v})`); })() : L(`이번에는 건너뛰고 3D 파일 받기 (${fx})`, `Skip this time, download the 3D file (${fx})`);
     openCoffee(() => { pass = true; b.click(); pass = false; });
   }, true);
 }
