@@ -830,6 +830,13 @@ var SCENE_HOLD, turnOff; // set by the turntable above (declared here, so not re
 const SCENE_KEYS = [...HKEYS, 'color', 'lens', 'lensFP', 'guides', 'ceil', 'nod', 'vanLvl', 'dinLvl', 'ghost', 'deskNoMon', 'ctrlTop', 'ctrlWant', 'itemMode', 'cookOff', 'supOff'];
 const SCENE_API = /\.vercel\.app$/.test(location.hostname) ? '/api/scenes' : 'https://human-scale.vercel.app/api/scenes';
 const SCENE_RE = /HS1-[A-Za-z0-9_-]{16,}/;
+const isShort = (t) => { const v = String(t || '').trim(); return /^[A-HJKMNP-Z2-9]{7}$/i.test(v) && /\d/.test(v) && /[a-z]/i.test(v); }; // a 7-character code: the scene kept on the server under it
+const sceneIsCode = (t) => SCENE_RE.test(String(t || '')) || isShort(t);
+const shortMemo = new Map();
+async function shortCode(long) { // the same scene, the same short code; none if the server can't be reached (the long code still works)
+  if (shortMemo.has(long)) return shortMemo.get(long);
+  try { const r = await fetch(SCENE_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ save: long }) }); if (!r.ok) return null; const { id } = await r.json(); if (id) shortMemo.set(long, id); return id || null; } catch { return null; }
+}
 const r4 = (v) => Math.round(v * 1e4) / 1e4, b64u = (u8) => { let t = ''; for (let i = 0; i < u8.length; i += 0x8000) t += String.fromCharCode(...u8.subarray(i, i + 0x8000)); return btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const unb64u = (t) => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 async function squeeze(u8, how) { const cs = how === 'in' ? new DecompressionStream('deflate-raw') : new CompressionStream('deflate-raw'); return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(cs)).arrayBuffer()); }
@@ -842,7 +849,7 @@ function sceneState() {
 }
 async function sceneCode() { for (const C of [controlsO, controlsP]) { const d = C.enableDamping; C.enableDamping = false; C.update(); C.enableDamping = d; } // a turn still easing out: settled first
   return 'HS1-' + b64u(await squeeze(new TextEncoder().encode(JSON.stringify(sceneState())))); }
-async function readScene(code) { try { const m = String(code).match(SCENE_RE); if (!m) return null; const st = JSON.parse(new TextDecoder().decode(await squeeze(unb64u(m[0].slice(4)), 'in'))); return st && typeof st === 'object' && st.pkey ? st : null; } catch { return null; } }
+async function readScene(code) { try { if (isShort(code)) { const r = await fetch(`${SCENE_API}?c=${encodeURIComponent(String(code).trim().toUpperCase())}`); if (!r.ok) return null; code = (await r.json()).code; } const m = String(code).match(SCENE_RE); if (!m) return null; const st = JSON.parse(new TextDecoder().decode(await squeeze(unb64u(m[0].slice(4)), 'in'))); return st && typeof st === 'object' && st.pkey ? st : null; } catch { return null; } }
 async function applyScene(code) {
   const st = await readScene(code); if (!st) return false;
   if (hist.timer) commit();
@@ -870,11 +877,11 @@ const setMyScenes = (a) => { try { localStorage.setItem('hs-scenes', JSON.string
 let sceneSort = 'top', scenePw = ''; // scenePw: the owner's delete password, once it has worked, for this page only
 const sceneLiked = () => { try { return new Set(JSON.parse(localStorage.getItem('hs-scene-liked') || '[]')); } catch { return new Set(); } };
 async function buildScene() {
-  const box = $('scene'), code = await sceneCode(), link = `${location.origin}${location.pathname}?scene=${code}`;
+  const box = $('scene'), long = await sceneCode(); let code = long, link = `${location.origin}${location.pathname}?scene=${long}`;
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   box.innerHTML = `<section><h4>${L('지금 장면 코드', 'This scene as a code')}</h4>
-    <p class="shint">${L('제품·크기·색·사람·자세·배치·시점·카메라까지 지금 화면 그대로 담겨요. 이 코드를 제품 검색창에 붙여넣거나 링크를 열면 똑같이 열려요.', 'Product, size, colour, person, pose, placement, view and camera, just as they are now. Paste the code into the product search, or open the link, to get it back exactly.')}${S.source === 'model' ? L(' 가져온 3D 모델 파일은 코드에 담기지 않아 같은 크기의 박스로 열려요.', ' An imported 3D model is not in the code: it opens as a box of its size.') : ''}</p>
-    <input type="text" class="scode" readonly value="${esc(code)}" aria-label="${L('장면 코드', 'Scene code')}">
+    <p class="shint">${L('제품·크기·색·사람·자세·배치·시점·카메라까지 지금 화면 그대로 담겨요. 이 코드를 제품 검색창에 입력하거나 링크를 열면 똑같이 열려요.', 'Product, size, colour, person, pose, placement, view and camera, just as they are now. Type or paste the code into the product search, or open the link, to get it back exactly.')}${S.source === 'model' ? L(' 가져온 3D 모델 파일은 코드에 담기지 않아 같은 크기의 박스로 열려요.', ' An imported 3D model is not in the code: it opens as a box of its size.') : ''}</p>
+    <input type="text" class="scode" readonly value="${L('코드 만드는 중…', 'Making the code…')}" aria-label="${L('장면 코드', 'Scene code')}">
     <div class="srow"><button type="button" class="sb dark" data-a="copy">${L('코드 복사', 'Copy code')}</button><button type="button" class="sb" data-a="link">${L('링크 복사', 'Copy link')}</button></div>
     <p class="smsg" data-m="copy" aria-live="polite"></p></section>
     <section><h4>${L('저장 · 공유', 'Save · share')}</h4>
@@ -886,7 +893,8 @@ async function buildScene() {
     <section><h4>${L('모두의 장면', 'Shared scenes')}</h4>
     <div class="stabs" role="group"><button type="button" data-s="top">${L('추천순', 'Most liked')}</button><button type="button" data-s="new">${L('최신순', 'Newest')}</button></div>
     <div class="slist" data-l="all"><p class="sempty">${L('불러오는 중…', 'Loading…')}</p></div></section>
-    <section><h4>${L('코드로 열기', 'Open a code')}</h4><div class="srow"><input type="text" name="paste" placeholder="HS1-…" aria-label="${L('장면 코드 붙여넣기', 'Paste a scene code')}"><button type="button" class="sb dark" data-a="open" style="flex:0 0 auto">${L('열기', 'Open')}</button></div><p class="smsg" data-m="open" aria-live="polite"></p></section>`;
+    <section><h4>${L('코드로 열기', 'Open a code')}</h4><div class="srow"><input type="text" name="paste" placeholder="ABC2345" aria-label="${L('장면 코드 붙여넣기', 'Paste a scene code')}"><button type="button" class="sb dark" data-a="open" style="flex:0 0 auto">${L('열기', 'Open')}</button></div><p class="smsg" data-m="open" aria-live="polite"></p></section>`;
+  shortCode(long).then((id) => { if (id) { code = id; link = `${location.origin}${location.pathname}?scene=${id}`; } const el = box.querySelector('.scode'); if (el) el.value = code; }); // 7 characters when the server keeps it, else the long code
   const q = (s) => box.querySelector(s), msg = (k, t) => { q(`[data-m="${k}"]`).textContent = t || ''; };
   const copy = async (t, k, ok) => { let done = false; try { await navigator.clipboard.writeText(t); done = true; } catch { const el = q('.scode'); el.value = t; el.select(); try { done = document.execCommand('copy'); } catch {} el.value = code; } msg(k, done ? ok : L('복사가 안 됐어요. 코드를 길게 눌러 직접 복사해 주세요.', "Couldn't copy: select the code and copy it yourself.")); };
   const item = (it, mine) => {
@@ -937,15 +945,15 @@ async function buildScene() {
     const a = e.target.closest('button[data-a]'); if (!a) return; const k = a.dataset.a;
     if (k === 'copy') copy(code, 'copy', L('코드를 복사했어요. 제품 검색창에 붙여넣으면 이 장면이 열려요.', 'Copied. Paste it into the product search to open this scene.'));
     else if (k === 'link') copy(link, 'copy', L('링크를 복사했어요.', 'Link copied.'));
-    else if (k === 'keep') { const it = { id: Date.now().toString(36), t: Date.now(), title: title() || sceneProd(), prod: sceneProd(), code }; setMyScenes([it, ...myScenes()]); drawMine(); msg('save', L('내 장면에 저장했어요.', 'Saved to my scenes.')); }
+    else if (k === 'keep') { const it = { id: Date.now().toString(36), t: Date.now(), title: title() || sceneProd(), prod: sceneProd(), code: long }; setMyScenes([it, ...myScenes()]); drawMine(); msg('save', L('내 장면에 저장했어요.', 'Saved to my scenes.')); }
     else if (k === 'share') {
       if (!title()) { msg('save', L('공유할 장면 이름을 적어 주세요.', 'Give the scene a name to share it.')); q('[name="title"]').focus(); return; }
       a.disabled = true; msg('save', L('올리는 중…', 'Sharing…'));
-      try { const r = await fetch(SCENE_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: title(), who: q('[name="who"]').value.trim(), prod: sceneProd(), code, hp: q('[name="hp"]').value }) });
+      try { const r = await fetch(SCENE_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: title(), who: q('[name="who"]').value.trim(), prod: sceneProd(), code: long, hp: q('[name="hp"]').value }) });
         msg('save', r.ok ? L('갤러리에 올렸어요. 고마워요!', 'Shared. Thank you!') : r.status === 429 ? L('잠시 뒤에 다시 올려 주세요.', 'Please wait a little before sharing again.') : L('올리지 못했어요. 잠시 뒤 다시 해 주세요.', "Couldn't share it. Try again shortly."));
         if (r.ok) { sceneSort = 'new'; drawAll(); } } catch { msg('save', L('올리지 못했어요. 잠시 뒤 다시 해 주세요.', "Couldn't share it. Try again shortly.")); }
       a.disabled = false;
-    } else if (k === 'open') { const v = q('[name="paste"]').value; if (!(await applyScene(v))) msg('open', L('올바른 장면 코드가 아니에요. HS1- 로 시작하는 코드 전체를 붙여넣어 주세요.', 'Not a scene code: paste the whole code, starting HS1-.')); }
+    } else if (k === 'open') { const v = q('[name="paste"]').value; if (!(await applyScene(v))) msg('open', L('찾을 수 없는 장면 코드예요. 7자리 코드를 다시 확인해 주세요.', "No scene under that code. Check the 7 characters.")); }
   });
 }
-{ const u = new URLSearchParams(location.search).get('scene'); if (u) applyScene(u).then((ok) => { if (ok) history.replaceState(null, '', location.pathname); }); } // a shared link: open its scene
+{ const u = new URLSearchParams(location.search).get('scene'); if (u && sceneIsCode(u)) applyScene(u).then((ok) => { if (ok) history.replaceState(null, '', location.pathname); }); } // a shared link: open its scene

@@ -99,7 +99,7 @@ for (const [id, d] of [['pprevPrev', -1], ['pprevNext', 1]]) $(id).addEventListe
 const chipKey = (b) => (b.dataset.family ? FAMILIES[b.dataset.family].sizes[0][0] : b.dataset.preset);
 $('presetChips').addEventListener('pointerover', (e) => { const b = e.target.closest('.chip'); if (b && e.pointerType === 'mouse') showPrev(chipKey(b), b.textContent); });
 $('presetChips').addEventListener('pointerleave', () => { if (S.source === 'box' && PRESETS[S.pkey]) showPrev(S.pkey, undefined, true); });
-$('presetQ').addEventListener('input', () => { if (SCENE_RE.test($('presetQ').value)) { const v = $('presetQ').value; applyScene(v).then((ok) => { if (ok) { $('presetQ').value = ''; presetSearch(); $('presetQ').blur(); } }); return; } presetSearch(); }); // a scene code pasted in: that scene opens
+$('presetQ').addEventListener('input', () => { if (sceneIsCode($('presetQ').value)) { const v = $('presetQ').value; applyScene(v).then((ok) => { if (ok) { $('presetQ').value = ''; presetSearch(); $('presetQ').blur(); } }); return; } presetSearch(); }); // a scene code pasted in: that scene opens
 $('presetQBtn').addEventListener('click', () => { presetSearch(); $('presetQ').focus(); });
 $('presetQ').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); const b = $('presetChips').querySelector('.pgroup:not(.nohit) .chips > .chip:not(.nohit)'); if (b && $('presetQ').value.trim()) b.click(); } }); // Enter: the first match
 /* the products in the order they are listed (a family as one, at its usual size): the one before or after this one, on into the next category at the end of one */

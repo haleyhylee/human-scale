@@ -1,6 +1,7 @@
 /* Shared scenes: a scene code (the whole setup: product, size, colour, person, pose, view, camera) posted with a title, for others to open.
    Kept in the same Upstash Redis as the guestbook.
-   GET ?sort=top|new lists them; POST { title, who, prod, code } adds one; POST { like: id } recommends one (once per visitor);
+   GET ?sort=top|new lists them; GET ?c=ABC2345 gives the scene under a short code; POST { save: code } keeps one under a 7-character code;
+   POST { title, who, prod, code } adds one to the gallery; POST { like: id } recommends one (once per visitor);
    DELETE { id, pw } removes one, with the guestbook's owner password.
    Environment variables (Vercel → Settings → Environment Variables), never written in this file:
      KV_REST_API_URL + KV_REST_API_TOKEN (or any <PREFIX>_REST_API_URL / _TOKEN) — set by the Upstash integration
@@ -8,6 +9,7 @@
 const crypto = require('crypto');
 
 const ORIGINS = ['https://human-scale.vercel.app', 'https://haleyhylee.github.io'];
+const SHORT_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', SHORT_RE = /^[A-HJKMNP-Z2-9]{7}$/, SAVES_PER_10MIN = 60; // no 0/O, 1/I/L: read aloud or typed without mix-ups
 const MAX_LIST = 120, POSTS_PER_10MIN = 5, LIKES_PER_10MIN = 60, WRONG_PW_PER_15MIN = 5, MAX_CODE = 8000;
 
 const envEnd = (end) => { const k = Object.keys(process.env).find((n) => n.endsWith(end) && !n.endsWith('READ_ONLY_TOKEN')); return k ? process.env[k] : ''; };
@@ -44,10 +46,28 @@ module.exports = async (req, res) => {
   if (!URL_ || !TOKEN) return res.status(503).json({ error: 'not-configured' });
 
   try {
+    if (req.method === 'GET' && req.query?.c) { // a short code: the scene saved under it
+      const id = String(req.query.c).toUpperCase(); if (!SHORT_RE.test(id)) return res.status(400).json({ error: 'bad-id' });
+      const [code] = await redis([['GET', `sc:code:${id}`]]); return code ? res.status(200).json({ code }) : res.status(404).json({ error: 'gone' });
+    }
     if (req.method === 'GET') return res.status(200).json({ items: await list(String(req.query?.sort || '')) });
 
     const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
     const ip = ipKey(ipOf(req));
+
+    if (req.method === 'POST' && b.save) { // a scene kept under a 7-character code (the same scene always gets the same one)
+      const code = String(b.save).trim();
+      if (!/^HS1-[A-Za-z0-9_-]+$/.test(code) || code.length > MAX_CODE) return res.status(400).json({ error: 'bad-code' });
+      const h = crypto.createHash('sha256').update(code).digest('hex').slice(0, 32), [had] = await redis([['GET', `sc:hash:${h}`]]);
+      if (had) return res.status(200).json({ id: had });
+      if ((await hits(`sc:rl:save:${ip}`, 600)) > SAVES_PER_10MIN) return res.status(429).json({ error: 'slow-down' });
+      for (let i = 0; i < 6; i++) {
+        const id = Array.from(crypto.randomBytes(7), (x) => SHORT_ABC[x % SHORT_ABC.length]).join('');
+        const [ok] = await redis([['SET', `sc:code:${id}`, code, 'NX']]);
+        if (ok) { await redis([['SET', `sc:hash:${h}`, id]]); return res.status(201).json({ id }); }
+      }
+      return res.status(500).json({ error: 'no-id' });
+    }
 
     if (req.method === 'POST' && b.like) { // a recommendation: one per visitor per scene
       const id = clean(b.like, 40);
