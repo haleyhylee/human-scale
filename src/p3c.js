@@ -4995,13 +4995,15 @@ function edgeHand(f, s, g) {
   const W = f.origin.clone().addScaledVector(f.Yp, g.up).addScaledVector(f.Xp, -s * f.D3.W / 2).addScaledVector(inward, g.inset).addScaledVector(f.n, -(f.D3.D + HD.palmT / 2 + 0.002 + (S.look === 'book' && S.source === 'box' && handKind() === 'sheet' ? 0.006 : 0))); // a big book held in both hands sits a little off the palms, so its bottom edge rides clear of the forearms
   return { F, W };
 }
+var CONS1 = { in: 0.055, up: 0.05, tu: -0.2, ti: 0.95, qn: 0.25, qu: 0.08, qi: 1 }; // a console in one hand: where the hand sits, and the thumb laid across its face to the D-pad (metacarpal, tip: up and in)
 var CONS_BY = { hybrid: { a: 60, up: -0.05 }, brick: { a: 6, up: -0.25 } }, consG = () => CONS_BY[S.style] || CONS_BY.brick; // a console's grip: how far the fingers tip in across its back, how high up its side the wrist comes (share of H)
 function edgeGrip(kind) {
   const HD = S.A.hd, D3 = dims(), half = D3.W / 2, pl = HD.palmLen, pw = HD.palmW, reach = pl + HD.fingers[1].L.reduce((x, y) => x + y, 0), clear = 0.008 + D3.D;
   const at = (t) => 0.5 * pw * Math.cos(t) - 0.38 * pl * Math.sin(t) - clear;
   if (kind === 'face') { // one hand: a phone's fingers reach straight across its back and wrap the far edge; a tablet's spread up and in
-    const phone = isPhone(D3), a = deg(phone ? 90 : 85), g = { a, inset: at(a), up: phone ? 0.2 * D3.H : 0.38 * D3.H - 0.45 * pl * Math.cos(a), phone }; // a tablet: the hand wraps the middle of its side, fingers straight across its back
-    g.inset -= thumbClear(g); // the hand set out from the edge just enough that the thumb comes round it without cutting into it
+    const phone = isPhone(D3), c1 = S.source === 'box' && S.look === 'console', a = deg(phone ? 90 : 85), g = { a, inset: at(a), up: c1 ? CONS1.up * D3.H : phone ? 0.2 * D3.H : 0.38 * D3.H - 0.45 * pl * Math.cos(a), phone, c1 }; // a console in one hand: the hand up level with its D-pad // a tablet: the hand wraps the middle of its side, fingers straight across its back
+    if (!c1) g.inset -= thumbClear(g); // the hand set out from the edge just enough that the thumb comes round it without cutting into it (a console's thumb lies on its face, over the D-pad)
+    else g.inset += CONS1.in;
     return g;
   }
   if (S.source === 'box' && S.look === 'console') { // a console: each hand comes up from below its end, the palm round it, the fingers up and in across its back, the thumb on the controls
@@ -5037,7 +5039,7 @@ function edgePose(g) {
   const paper = S.look === 'paper' && S.source === 'box' && S.pkey !== 'card', front = D3.D + HD.palmT / 2 + 0.002 + (paper && !(g.a < deg(60)) ? 0.002 : 0); // front: the sheet's face as it rides (paper sits 2 mm off the palm), so the thumb's pad comes down on it, not into it
   const lift = paper && !(g.a < deg(60)) ? 0.007 : 0.002, e0 = clamp((front + T.r[0] + lift - T.base.x) / T.L[0], 0.3, 0.95), rest = Math.sqrt(1 - e0 * e0); // paper: the thumb arches up off the palm sooner and comes down on the face, so the sheet sits deeper in the hand (its edge nearer the thumb's root)
   const dx = paper && !(g.a < deg(60)) ? -clamp((T.r[0] + lift - T.r[1] - 0.0005) / T.L[1], 0, 0.6) : -0.05, ip = Math.sqrt(1 - dx * dx) / Math.hypot(0.5, 0.86); // the thumb's tip down onto the face
-  const bro = S.source === 'box' && S.pkey === 'brochure', tm = (bro ? h(e0, 0.6 * rest, 0.8 * rest) : h(e0, 0.86 * rest, 0.5 * rest)).normalize(), tq = h(dx, 0.5 * ip, 0.86 * ip).normalize(); // a brochure held near its edge: the thumb reaches further in across its face
+  const bro = S.source === 'box' && S.pkey === 'brochure', tm = (g.c1 ? h(e0, CONS1.tu * rest, CONS1.ti * rest) : bro ? h(e0, 0.6 * rest, 0.8 * rest) : h(e0, 0.86 * rest, 0.5 * rest)).normalize(), tq = (g.c1 ? h(CONS1.qn, CONS1.qu, CONS1.qi) : h(dx, 0.5 * ip, 0.86 * ip)).normalize(); // a brochure held near its edge: the thumb reaches further in across its face
   let f = HD.fingers.map(() => [deg(2), deg(3), deg(2)]);
   if (g.phone && !(unfolded() && foldKind() === 'book')) { // opening a foldable, the fingers lie straight along its back
     const x0 = HD.palmT / 2 + 0.002, shape = { kind: 'r', cx: x0 + D3.D / 2, cy: -g.inset + D3.W / 2, ax: D3.D / 2 + 0.0012, by: D3.W / 2 + 0.0012, z0: -(D3.H - g.up), z1: g.up };
