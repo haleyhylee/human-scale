@@ -329,7 +329,7 @@ function syncUI() {
   if (isFurniture()) $('furnHint').textContent = furnHintText();
   $('liftField').hidden = furn() !== 'coffee';
   $('unitField').hidden = !rowOn();
-  { const ok = expSurfOk(); $('expSurfRow').hidden = !ok; if (ok) { const n = SURF_NAME[S.place]; $('expSurfT').textContent = L(`${n[0]}도 함께`, `With the ${n[1]}`); } } // the export can take what it stands on
+  { const ok = expSurfOk(); $('expSurfRow').hidden = !ok; if (ok) { const n = surfName(); $('expSurfT').textContent = L(`${n[0]}도 함께`, `With the ${n[1]}`); } } // the export can take what it stands on
   syncDetail();
   { // the surface's own height, for a product set on a table, desk or counter
     const NM = { table: ['테이블', 'Table'], desk: ['책상', 'Desk'], counter: ['조리대', 'Counter'], vanity: ['젠다이 높이', 'Ledge height'], plinth: ['단상 H', 'Plinth H'], air: ['공중 높이', 'Height'], wall: ['벽 중심 높이', 'Wall centre'] };

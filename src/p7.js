@@ -197,7 +197,7 @@ function exportParts(opt = {}) {
   const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
   for (const p of parts) for (let i = 0; i < p.pos.length; i += 3) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], p.pos[i + k]); hi[k] = Math.max(hi[k], p.pos[i + k]); }
   if (opt.person) { const l = []; meshesOf(human, frame, (m, p) => l.push(p)); if (l.length) parts.push({ ...mergeParts(l, 'person', 1), lname: 'Person' }); }
-  if (opt.surf && expSurfOk()) { const l = []; meshesOf(surface, frame, (m, p) => l.push(p)); if (l.length) parts.push({ ...mergeParts(l, SURF_NAME[S.place][1], 2), lname: 'Scene' }); }
+  if (opt.surf && expSurfOk()) { const l = []; meshesOf(surface, frame, (m, p) => l.push(p)); if (l.length) parts.push({ ...mergeParts(l, surfName()[1].replace(/ /g, '-'), 2), lname: 'Scene' }); }
   const o = [(lo[0] + hi[0]) / 2, scene ? 0 : lo[1], hi[2]];
   for (const p of parts) for (let i = 0; i < p.pos.length; i += 3) for (let k = 0; k < 3; k++) p.pos[i + k] -= o[k];
   const pal = [[222, 92, 50], [70, 70, 74], [120, 150, 190], [190, 160, 90], [150, 110, 80], [230, 200, 140], [255, 215, 120], [120, 160, 120], [170, 120, 170], [110, 170, 170]];
@@ -244,6 +244,14 @@ function readme(title, size, scene) {
     "· SOLIDWORKS: its own files can't be written. File > Open, Files of type: Mesh Files, Options: Import as Solid Body, then open the .stl or .obj.",
   ].join('\r\n') + '\r\n';
 }
+/* which file to take: one format on its own (a single file where it can be), or all three in a zip */
+var EXP_FMT = 'zip'; try { const f = localStorage.getItem('hs-exp-fmt'); if (['3dm', 'obj', 'stl', 'zip'].includes(f)) EXP_FMT = f; } catch {}
+function syncExpFmt() {
+  for (const b of $('expFmt').children) b.setAttribute('aria-pressed', String(b.dataset.f === EXP_FMT));
+  $('btnExport').textContent = EXP_FMT === 'zip' ? L('3DM · OBJ · STL 받기 (zip)', 'Download 3DM · OBJ · STL (zip)') : L(`${EXP_FMT.toUpperCase()} 파일 받기`, `Download ${EXP_FMT.toUpperCase()}`);
+}
+$('expFmt').addEventListener('click', (e) => { const b = e.target.closest('button[data-f]'); if (!b) return; EXP_FMT = b.dataset.f; try { localStorage.setItem('hs-exp-fmt', EXP_FMT); } catch {} syncExpFmt(); $('expMsg').hidden = true; });
+syncExpFmt();
 $('btnExport').addEventListener('click', async () => {
   const btn = $('btnExport'), msg = $('expMsg'), say = (t) => { msg.textContent = t; msg.hidden = !t; };
   if (btn.disabled) return;
@@ -254,15 +262,13 @@ $('btnExport').addEventListener('click', async () => {
     if (!parts.length) { say(L('내보낼 모양이 없어요', 'Nothing to export')); return; }
     const key = String((S.source === 'model' ? 'model' : S.pkey) || 'custom').replace(/[^a-z0-9_-]+/gi, '') || 'model', base = `${key}-${size.join('x')}mm`, title = `${prodName()} ${size.join('×')} mm`;
     const extra = parts.filter((p) => p.layer === 1 || p.layer === 2), tag = extra.map((p) => '-' + p.name).join(''), enc = new TextEncoder(); // the person and the plinth (the product's own layers aren't extra)
-    const zip = zipStore([
-      { name: `${base}${tag}.3dm`, data: write3dm(parts.map(zUp), layers) },
-      { name: `${base}${tag}.obj`, data: enc.encode(writeOBJ(parts.map(zUp), title)) },
-      { name: `${base}.stl`, data: writeSTL(parts.filter((p) => p.layer !== 1 && p.layer !== 2).map(zUp), title) },
-      ...extra.filter((p) => p.layer === 1 || p.layer === 2).map((p) => ({ name: `${base}-${p.name}.stl`, data: writeSTL([zUp(p)], `${title} · ${p.name}`) })), // one STL each, to place as separate parts
-      { name: 'README.txt', data: enc.encode(readme(title, size, extra.length > 0)) },
-    ]);
-    const r = await saveBytes(`human-scale-${base}${tag}.zip`, zip);
-    say(r === 'saved' ? L(`${base}${tag}.zip · ${(zip.length / 1048576).toFixed(1)}MB`, `${base}${tag}.zip · ${(zip.length / 1048576).toFixed(1)} MB`) : r === 'declined' ? L('저장을 취소했어요', 'Not saved') : r === 'busy' ? L('저장 창이 이미 열려 있어요. 잠시 뒤 다시 눌러 주세요', 'A save is already open; try again in a moment') : L('파일이 너무 커서 저장하지 못했어요', 'Too large to save here'));
+    const f3dm = () => ({ name: `${base}${tag}.3dm`, data: write3dm(parts.map(zUp), layers) }), fobj = () => ({ name: `${base}${tag}.obj`, data: enc.encode(writeOBJ(parts.map(zUp), title)) });
+    const fstl = () => [{ name: `${base}.stl`, data: writeSTL(parts.filter((p) => p.layer !== 1 && p.layer !== 2).map(zUp), title) }, ...extra.map((p) => ({ name: `${base}-${p.name}.stl`, data: writeSTL([zUp(p)], `${title} · ${p.name}`) }))]; // one STL each, to place as separate parts
+    const one = EXP_FMT === '3dm' ? f3dm() : EXP_FMT === 'obj' ? fobj() : EXP_FMT === 'stl' && !extra.length ? fstl()[0] : null; // a single file; STL with the person or the plinth is several, so zipped
+    const out = one ? { name: `human-scale-${one.name}`, data: one.data, type: EXP_FMT === 'obj' ? 'text/plain' : 'application/octet-stream' }
+      : { name: `human-scale-${base}${tag}${EXP_FMT === 'stl' ? '-stl' : ''}.zip`, data: zipStore([...(EXP_FMT === 'stl' ? fstl() : [f3dm(), fobj(), ...fstl()]), { name: 'README.txt', data: enc.encode(readme(title, size, extra.length > 0)) }]), type: 'application/zip' };
+    const r = await saveBytes(out.name, out.data, out.type), fn = out.name.replace(/^human-scale-/, ''), mb = (out.data.length / 1048576).toFixed(1);
+    say(r === 'saved' ? L(`${fn} · ${mb}MB`, `${fn} · ${mb} MB`) : r === 'declined' ? L('저장을 취소했어요', 'Not saved') : r === 'busy' ? L('저장 창이 이미 열려 있어요. 잠시 뒤 다시 눌러 주세요', 'A save is already open; try again in a moment') : L('파일이 너무 커서 저장하지 못했어요', 'Too large to save here'));
   } catch (e) { console.error(e); say(L('파일을 만들지 못했어요', "Couldn't make the files")); }
   finally { btn.disabled = false; }
 });

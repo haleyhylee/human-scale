@@ -834,6 +834,10 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 .ckprev { position: relative; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: #f4f4f2; }
 .ckprev canvas { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; }
 .ckpic { position: relative; }
+.pop .seg.expfmt { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 2px 0 10px; }
+#popExport .seg.expfmt button, #popExport .seg.expfmt button + button { width: 100%; height: 36px; margin: 0; padding: 0 8px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink-2); font: 500 13px var(--font-body); box-shadow: none; }
+#popExport .seg.expfmt button:hover { border-color: var(--ink); color: var(--ink); }
+#popExport .seg.expfmt button[aria-pressed="true"] { border-color: var(--accent); background: #fff7f2; color: var(--ink); font-weight: 700; }
 .ckslot .ckpic { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 .ckslot .ckpic.turning { cursor: grabbing; }
 .ckmarks { position: absolute; inset: 0; pointer-events: none; }
@@ -1767,7 +1771,8 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
             <p class="exlead"><svg class="exico" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 2.75h9l4 4v14.5h-13z"/><path d="M14.5 2.75v4h4"/><path d="M12 9.6l3.4 1.9v3.9L12 17.3l-3.4-1.9v-3.9z"/><path d="M8.6 11.5L12 13.4l3.4-1.9M12 13.4v3.9"/></svg><span data-en="Model files">모델 파일</span> <span class="muted" data-en="as drawn, at this size, mm">지금 크기 그대로 · mm</span></p>
             <label class="check box"><input type="checkbox" id="expPerson" checked> <span data-en="With the person">사람도 함께</span></label>
             <label class="check box" id="expSurfRow"><input type="checkbox" id="expSurf"> <span id="expSurfT">단상도 함께</span></label>
-            <button type="button" class="btn wide accent" id="btnExport" data-en="Download 3DM · OBJ · STL (zip)">3DM · OBJ · STL 받기 (zip)</button>
+            <div class="seg expfmt" id="expFmt" role="group" aria-label="파일 형식" data-en-aria="File type"><button type="button" data-f="3dm" aria-pressed="false">3DM</button><button type="button" data-f="obj" aria-pressed="false">OBJ</button><button type="button" data-f="stl" aria-pressed="false">STL</button><button type="button" data-f="zip" aria-pressed="true" data-en="All (zip)">모두 (zip)</button></div>
+            <button type="button" class="btn wide accent" id="btnExport">3DM · OBJ · STL 받기 (zip)</button>
             <p class="hint" id="expMsg" aria-live="polite" hidden></p>
             <ul class="explist">
               <li><b data-en="Contents">담기는 것</b><span><span data-en="The product alone. Tick the person or the plinth for">제품만. 사람·단상을 체크하면</span><span class="br" data-en="the whole scene (floor at 0).">화면 그대로의 장면 (바닥 0)</span></span></li>
@@ -3524,8 +3529,9 @@ const winWallH = () => (S.ceil && S.ceil.on ? S.ceil.h : 2600); // mm: the ceili
 const winSill = () => (winFull() ? 0 : S.surf && S.surf.sill != null ? S.surf.sill : 900); // a window: from the floor to the bottom of its frame (mm)
 const wallFace = () => (S.place === 'wall' && winLook() ? 0 : -dims().D); // the wall's face: a window sits in the wall, its frame flush with the face; the rest hang in front
 const wallMid = () => (winLook() ? winSill() + S.h * S.scale / 2 : 0) || (S.surf && S.surf.wall) || (S.source === 'box' && S.look === 'tshirt' ? teeMid() : 0) || (S.source === 'box' && S.look === 'wallac' ? 1950 : S.source === 'box' && S.look === 'tv' ? 1100 : 1450); // where its middle hangs (mm): a wall air conditioner high up, the rest at eye height
-const SURF_NAME = { plinth: ['단상', 'plinth'], table: ['테이블', 'table'], desk: ['책상', 'desk'], counter: ['조리대', 'counter'], wall: ['벽', 'wall'] };
-function expSurfOk() { return !carried() && !!SURF_NAME[S.place] && surface.children.length > 0; } // something it stands on (or hangs on) to take along
+const SURF_NAME = { plinth: ['단상', 'plinth'], table: ['테이블', 'table'], desk: ['책상', 'desk'], counter: ['조리대', 'counter'], vanity: ['젠다이', 'vanity'], wall: ['벽', 'wall'] };
+const surfName = () => SURF_NAME[S.place] || (barTable() ? ['바 테이블', 'bar table'] : officeDesk() ? ['책상', 'desk'] : null); // what the product stands on, or the table or desk set by a stool or chair
+function expSurfOk() { return !carried() && !!surfName() && surface.children.length > 0; } // something it stands on (or hangs on) to take along
 const vanD = () => clamp(((S.surf && S.surf.vanD) || 200) / 1000, 0.08, 0.4); // the vanity ledge's depth (m)
 const vanGap = () => clamp(((S.surf && S.surf.vanGap) || 350) / 1000, 0.1, 0.9); // from the ledge up to the mirror cabinet (m)
 const vanTap = () => (S.surf && S.surf.vanTap ? Math.min(S.surf.vanTap / 1000, 0.4) : Math.max(0.04, SURF.vanity - vanSink() - 0.03)); // the tap's height over the basin counter: set, or by default its top 3 cm under the ledge's (its upper face stays clear)
@@ -9277,7 +9283,7 @@ function syncUI() {
   if (isFurniture()) $('furnHint').textContent = furnHintText();
   $('liftField').hidden = furn() !== 'coffee';
   $('unitField').hidden = !rowOn();
-  { const ok = expSurfOk(); $('expSurfRow').hidden = !ok; if (ok) { const n = SURF_NAME[S.place]; $('expSurfT').textContent = L(`${n[0]}도 함께`, `With the ${n[1]}`); } } // the export can take what it stands on
+  { const ok = expSurfOk(); $('expSurfRow').hidden = !ok; if (ok) { const n = surfName(); $('expSurfT').textContent = L(`${n[0]}도 함께`, `With the ${n[1]}`); } } // the export can take what it stands on
   syncDetail();
   { // the surface's own height, for a product set on a table, desk or counter
     const NM = { table: ['테이블', 'Table'], desk: ['책상', 'Desk'], counter: ['조리대', 'Counter'], vanity: ['젠다이 높이', 'Ledge height'], plinth: ['단상 H', 'Plinth H'], air: ['공중 높이', 'Height'], wall: ['벽 중심 높이', 'Wall centre'] };
@@ -10372,7 +10378,7 @@ function setLang(v) {
   LANG = v;
   { let picked = null; try { picked = localStorage.getItem('hs.std'); } catch {} if (!STDS[picked]) setStd(v === 'ko' ? 'ko' : 'intl', true); } // not picked yet: it follows the language
   try { localStorage.setItem('hs-lang', v); } catch {}
-  applyLang(); buildChips();
+  applyLang(); buildChips(); if (typeof syncExpFmt === 'function') syncExpFmt();
   $('hTicks').dataset.p = '';
   refresh();
 }
@@ -11229,7 +11235,7 @@ function exportParts(opt = {}) {
   const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
   for (const p of parts) for (let i = 0; i < p.pos.length; i += 3) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], p.pos[i + k]); hi[k] = Math.max(hi[k], p.pos[i + k]); }
   if (opt.person) { const l = []; meshesOf(human, frame, (m, p) => l.push(p)); if (l.length) parts.push({ ...mergeParts(l, 'person', 1), lname: 'Person' }); }
-  if (opt.surf && expSurfOk()) { const l = []; meshesOf(surface, frame, (m, p) => l.push(p)); if (l.length) parts.push({ ...mergeParts(l, SURF_NAME[S.place][1], 2), lname: 'Scene' }); }
+  if (opt.surf && expSurfOk()) { const l = []; meshesOf(surface, frame, (m, p) => l.push(p)); if (l.length) parts.push({ ...mergeParts(l, surfName()[1].replace(/ /g, '-'), 2), lname: 'Scene' }); }
   const o = [(lo[0] + hi[0]) / 2, scene ? 0 : lo[1], hi[2]];
   for (const p of parts) for (let i = 0; i < p.pos.length; i += 3) for (let k = 0; k < 3; k++) p.pos[i + k] -= o[k];
   const pal = [[222, 92, 50], [70, 70, 74], [120, 150, 190], [190, 160, 90], [150, 110, 80], [230, 200, 140], [255, 215, 120], [120, 160, 120], [170, 120, 170], [110, 170, 170]];
@@ -11276,6 +11282,14 @@ function readme(title, size, scene) {
     "· SOLIDWORKS: its own files can't be written. File > Open, Files of type: Mesh Files, Options: Import as Solid Body, then open the .stl or .obj.",
   ].join('\r\n') + '\r\n';
 }
+/* which file to take: one format on its own (a single file where it can be), or all three in a zip */
+var EXP_FMT = 'zip'; try { const f = localStorage.getItem('hs-exp-fmt'); if (['3dm', 'obj', 'stl', 'zip'].includes(f)) EXP_FMT = f; } catch {}
+function syncExpFmt() {
+  for (const b of $('expFmt').children) b.setAttribute('aria-pressed', String(b.dataset.f === EXP_FMT));
+  $('btnExport').textContent = EXP_FMT === 'zip' ? L('3DM · OBJ · STL 받기 (zip)', 'Download 3DM · OBJ · STL (zip)') : L(`${EXP_FMT.toUpperCase()} 파일 받기`, `Download ${EXP_FMT.toUpperCase()}`);
+}
+$('expFmt').addEventListener('click', (e) => { const b = e.target.closest('button[data-f]'); if (!b) return; EXP_FMT = b.dataset.f; try { localStorage.setItem('hs-exp-fmt', EXP_FMT); } catch {} syncExpFmt(); $('expMsg').hidden = true; });
+syncExpFmt();
 $('btnExport').addEventListener('click', async () => {
   const btn = $('btnExport'), msg = $('expMsg'), say = (t) => { msg.textContent = t; msg.hidden = !t; };
   if (btn.disabled) return;
@@ -11286,15 +11300,13 @@ $('btnExport').addEventListener('click', async () => {
     if (!parts.length) { say(L('내보낼 모양이 없어요', 'Nothing to export')); return; }
     const key = String((S.source === 'model' ? 'model' : S.pkey) || 'custom').replace(/[^a-z0-9_-]+/gi, '') || 'model', base = `${key}-${size.join('x')}mm`, title = `${prodName()} ${size.join('×')} mm`;
     const extra = parts.filter((p) => p.layer === 1 || p.layer === 2), tag = extra.map((p) => '-' + p.name).join(''), enc = new TextEncoder(); // the person and the plinth (the product's own layers aren't extra)
-    const zip = zipStore([
-      { name: `${base}${tag}.3dm`, data: write3dm(parts.map(zUp), layers) },
-      { name: `${base}${tag}.obj`, data: enc.encode(writeOBJ(parts.map(zUp), title)) },
-      { name: `${base}.stl`, data: writeSTL(parts.filter((p) => p.layer !== 1 && p.layer !== 2).map(zUp), title) },
-      ...extra.filter((p) => p.layer === 1 || p.layer === 2).map((p) => ({ name: `${base}-${p.name}.stl`, data: writeSTL([zUp(p)], `${title} · ${p.name}`) })), // one STL each, to place as separate parts
-      { name: 'README.txt', data: enc.encode(readme(title, size, extra.length > 0)) },
-    ]);
-    const r = await saveBytes(`human-scale-${base}${tag}.zip`, zip);
-    say(r === 'saved' ? L(`${base}${tag}.zip · ${(zip.length / 1048576).toFixed(1)}MB`, `${base}${tag}.zip · ${(zip.length / 1048576).toFixed(1)} MB`) : r === 'declined' ? L('저장을 취소했어요', 'Not saved') : r === 'busy' ? L('저장 창이 이미 열려 있어요. 잠시 뒤 다시 눌러 주세요', 'A save is already open; try again in a moment') : L('파일이 너무 커서 저장하지 못했어요', 'Too large to save here'));
+    const f3dm = () => ({ name: `${base}${tag}.3dm`, data: write3dm(parts.map(zUp), layers) }), fobj = () => ({ name: `${base}${tag}.obj`, data: enc.encode(writeOBJ(parts.map(zUp), title)) });
+    const fstl = () => [{ name: `${base}.stl`, data: writeSTL(parts.filter((p) => p.layer !== 1 && p.layer !== 2).map(zUp), title) }, ...extra.map((p) => ({ name: `${base}-${p.name}.stl`, data: writeSTL([zUp(p)], `${title} · ${p.name}`) }))]; // one STL each, to place as separate parts
+    const one = EXP_FMT === '3dm' ? f3dm() : EXP_FMT === 'obj' ? fobj() : EXP_FMT === 'stl' && !extra.length ? fstl()[0] : null; // a single file; STL with the person or the plinth is several, so zipped
+    const out = one ? { name: `human-scale-${one.name}`, data: one.data, type: EXP_FMT === 'obj' ? 'text/plain' : 'application/octet-stream' }
+      : { name: `human-scale-${base}${tag}${EXP_FMT === 'stl' ? '-stl' : ''}.zip`, data: zipStore([...(EXP_FMT === 'stl' ? fstl() : [f3dm(), fobj(), ...fstl()]), { name: 'README.txt', data: enc.encode(readme(title, size, extra.length > 0)) }]), type: 'application/zip' };
+    const r = await saveBytes(out.name, out.data, out.type), fn = out.name.replace(/^human-scale-/, ''), mb = (out.data.length / 1048576).toFixed(1);
+    say(r === 'saved' ? L(`${fn} · ${mb}MB`, `${fn} · ${mb} MB`) : r === 'declined' ? L('저장을 취소했어요', 'Not saved') : r === 'busy' ? L('저장 창이 이미 열려 있어요. 잠시 뒤 다시 눌러 주세요', 'A save is already open; try again in a moment') : L('파일이 너무 커서 저장하지 못했어요', 'Too large to save here'));
   } catch (e) { console.error(e); say(L('파일을 만들지 못했어요', "Couldn't make the files")); }
   finally { btn.disabled = false; }
 });
@@ -12260,7 +12272,7 @@ let openCoffee = () => {}; // the coffee card: openCoffee(onDownload?) — with 
   document.addEventListener('click', (e) => {
     const b = e.target.closest && e.target.closest('#btnExport, #btnVector'); if (!b || pass || b.disabled) return;
     e.preventDefault(); e.stopImmediatePropagation();
-    dl.textContent = b.id === 'btnVector' ? L('이번에는 건너뛰고 도면 받기 (SVG · DXF)', 'Skip this time, download the drawing (SVG · DXF)') : L('이번에는 건너뛰고 3D 파일 받기 (zip)', 'Skip this time, download the 3D files (zip)');
+    const fx = typeof EXP_FMT === 'undefined' || EXP_FMT === 'zip' ? 'zip' : EXP_FMT.toUpperCase(); dl.textContent = b.id === 'btnVector' ? L('이번에는 건너뛰고 도면 받기 (SVG · DXF)', 'Skip this time, download the drawing (SVG · DXF)') : L(`이번에는 건너뛰고 3D 파일 받기 (${fx})`, `Skip this time, download the 3D file (${fx})`);
     openCoffee(() => { pass = true; b.click(); pass = false; });
   }, true);
 }

@@ -255,7 +255,7 @@ function setLang(v) {
   LANG = v;
   { let picked = null; try { picked = localStorage.getItem('hs.std'); } catch {} if (!STDS[picked]) setStd(v === 'ko' ? 'ko' : 'intl', true); } // not picked yet: it follows the language
   try { localStorage.setItem('hs-lang', v); } catch {}
-  applyLang(); buildChips();
+  applyLang(); buildChips(); if (typeof syncExpFmt === 'function') syncExpFmt();
   $('hTicks').dataset.p = '';
   refresh();
 }

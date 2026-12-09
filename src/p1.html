@@ -837,6 +837,10 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 .ckprev { position: relative; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: #f4f4f2; }
 .ckprev canvas { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; }
 .ckpic { position: relative; }
+.pop .seg.expfmt { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 2px 0 10px; }
+#popExport .seg.expfmt button, #popExport .seg.expfmt button + button { width: 100%; height: 36px; margin: 0; padding: 0 8px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink-2); font: 500 13px var(--font-body); box-shadow: none; }
+#popExport .seg.expfmt button:hover { border-color: var(--ink); color: var(--ink); }
+#popExport .seg.expfmt button[aria-pressed="true"] { border-color: var(--accent); background: #fff7f2; color: var(--ink); font-weight: 700; }
 .ckslot .ckpic { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 .ckslot .ckpic.turning { cursor: grabbing; }
 .ckmarks { position: absolute; inset: 0; pointer-events: none; }
@@ -1770,7 +1774,8 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
             <p class="exlead"><svg class="exico" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 2.75h9l4 4v14.5h-13z"/><path d="M14.5 2.75v4h4"/><path d="M12 9.6l3.4 1.9v3.9L12 17.3l-3.4-1.9v-3.9z"/><path d="M8.6 11.5L12 13.4l3.4-1.9M12 13.4v3.9"/></svg><span data-en="Model files">모델 파일</span> <span class="muted" data-en="as drawn, at this size, mm">지금 크기 그대로 · mm</span></p>
             <label class="check box"><input type="checkbox" id="expPerson" checked> <span data-en="With the person">사람도 함께</span></label>
             <label class="check box" id="expSurfRow"><input type="checkbox" id="expSurf"> <span id="expSurfT">단상도 함께</span></label>
-            <button type="button" class="btn wide accent" id="btnExport" data-en="Download 3DM · OBJ · STL (zip)">3DM · OBJ · STL 받기 (zip)</button>
+            <div class="seg expfmt" id="expFmt" role="group" aria-label="파일 형식" data-en-aria="File type"><button type="button" data-f="3dm" aria-pressed="false">3DM</button><button type="button" data-f="obj" aria-pressed="false">OBJ</button><button type="button" data-f="stl" aria-pressed="false">STL</button><button type="button" data-f="zip" aria-pressed="true" data-en="All (zip)">모두 (zip)</button></div>
+            <button type="button" class="btn wide accent" id="btnExport">3DM · OBJ · STL 받기 (zip)</button>
             <p class="hint" id="expMsg" aria-live="polite" hidden></p>
             <ul class="explist">
               <li><b data-en="Contents">담기는 것</b><span><span data-en="The product alone. Tick the person or the plinth for">제품만. 사람·단상을 체크하면</span><span class="br" data-en="the whole scene (floor at 0).">화면 그대로의 장면 (바닥 0)</span></span></li>
