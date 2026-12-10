@@ -1538,6 +1538,9 @@ body:has(.tippop:not([hidden])) .coach { visibility: hidden; } /* no tip over th
 .pane .lrow > .reset, .pane .label > .reset { align-self: baseline; } .pane .field.fold > .ftl { height: 32px; min-height: 0; align-items: center; } .pane .field.fold > .ftl > * { align-self: center; } .pane .field.fold > .ftl > .reset { line-height: 17px; padding-top: 2px; } /* folded: the title and its Default on one line at the same place in every row; a big value or switch centred beside them */ /* a Default sits on its title's line */
 .pane .field.who.fold .lab { position: static; }
 @media (max-width: 860px) { .pane .foldbar, #paneL .foldbar { margin: 0 0 10px; } }
+@media (max-width: 860px) { /* a phone: the folded + a little smaller, its title not moved */
+  .pane .field.fold > .label::before { font-size: 10px; margin-right: calc(9px + 0.23 * 13px); }
+  .pane .field.fold > .lab::before, .pane .field.fold > .lrow > label:first-child::before { font-size: 10px; margin-right: calc(17px + 0.23 * 13px); } }
 </style>
 
 <div class="coffee" id="coffee" role="status" hidden>
