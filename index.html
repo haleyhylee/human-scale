@@ -1532,7 +1532,7 @@ body:has(.tippop:not([hidden])) .coach { visibility: hidden; } /* no tip over th
 .pane .foldall:hover { color: var(--accent); }
 .pane .field > .ftl { cursor: pointer; user-select: none; }
 .pane .field.fold > :not(.ftl):not(.foldbar) { display: none !important; }
-.pane .field.fold > .label::before, .pane .field.fold > .lab::before, .pane .field.fold > .lrow > label:first-child::before { content: "+"; }
+.pane .field.fold > .label::before, .pane .field.fold > .lab::before, .pane .field.fold > .lrow > label:first-child::before { background: linear-gradient(var(--accent), var(--accent)) var(--vx, 50%) var(--vy, 52%) / 1px 0.92em no-repeat; } /* folded: the same dash, a short upright through its middle */
 .pane .field.fold:not([hidden]) { height: 46px; margin: 0 !important; padding: 0 !important; border: 0 !important; display: flex !important; flex-direction: column; justify-content: center; position: static; } /* folded: every title on the same even step, whatever its row holds */
 .pane .field.fold > .ftl { position: static; margin: 0 !important; display: flex; align-items: center; min-height: 30px; } .pane .field.fold > .ftl > .seg, .pane .field.fold > .ftl > output, .pane .field.fold > .ftl > .reset { margin-top: 0; margin-bottom: 0; }
 .pane .lrow > .reset, .pane .label > .reset { align-self: baseline; } .pane .field.fold > .ftl { height: 32px; min-height: 0; align-items: center; } .pane .field.fold > .ftl > * { align-self: center; } .pane .field.fold > .ftl > .reset { line-height: 17px; padding-top: 2px; } /* folded: the title and its Default on one line at the same place in every row; a big value or switch centred beside them */ /* a Default sits on its title's line */
