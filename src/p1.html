@@ -1003,7 +1003,7 @@ svg.cornic .cornd { stroke: var(--mute); stroke-dasharray: 2.2 2.2; stroke-linec
 .pane .colrow .btn.ico { width: 26px; height: 26px; border: 0; background: none; }
 .pane .colrow .btn.ico svg { width: 18px; height: 18px; }
 /* the person stands on a line that runs the width of the panel, as in the drawing */
-.pane .field.who { border-bottom: 1px solid var(--rule); }
+.pane .field.who { border-bottom: 1px solid var(--rule); } .pane .field.who.fold { border-bottom: 0; padding-bottom: 0; margin-bottom: 0; }
 /* the welcome card, on the white sheet: the title as in the top bar, thin lines, the person as in the panel */
 .welcome { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(255, 255, 255, 0.86); }
 .wcard { padding: 26px 26px 20px; gap: 14px; animation: none; }
@@ -1529,6 +1529,15 @@ body:has(.tippop:not([hidden])) .coach { visibility: hidden; } /* no tip over th
   /* measuring the screen and actual size belong to the view tab */
   .hs2:not([data-mtab="view"]) > .bl { display: none; }
   .hs2 > .bl { border-top: 0; } /* the scene buttons above already rule it off: one line, not two stacked */}
+.pane .foldbar { display: flex; justify-content: flex-end; margin: -46px 0 24px; min-height: 22px; } /* level with the pane title */
+#paneL .foldbar { margin: -32px 0 12px; }
+.pane .foldall { height: auto; padding: 2px 0; border: 0; background: none; font: 400 11px var(--font-body); color: var(--mute); cursor: pointer; }
+.pane .foldall:hover { color: var(--accent); }
+.pane .field > .ftl { cursor: pointer; user-select: none; }
+.pane .field.fold > :not(.ftl):not(.foldbar) { display: none !important; }
+.pane .field.fold > .label::before, .pane .field.fold > .lab::before, .pane .field.fold > .lrow > label:first-child::before { content: "+"; }
+.pane .field.fold { padding-bottom: 2px; }
+@media (max-width: 860px) { .pane .foldbar, #paneL .foldbar { margin: 0 0 10px; } }
 </style>
 
 <div class="coffee" id="coffee" role="status" hidden>
@@ -1636,6 +1645,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
       <div class="pane" id="paneL">
         <h2 class="ptitle" data-en="Person">사람</h2>
         <section id="tab-person">
+          <div class="foldbar"><button type="button" class="foldall" data-sec="tab-person" aria-pressed="false"><span class="fa-c" data-en="Fold all">모두 접기</span><span class="fa-o" data-en="Unfold all" hidden>모두 펼치기</span></button></div>
           <div class="field who">
             <div class="lab" data-en="Who">사람</div>
             <button type="button" class="whoname" id="whoBtn" aria-haspopup="dialog" title="사람 고르기" data-en-title="Choose a person"><span id="whoName"></span></button>
@@ -1907,6 +1917,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
       <div class="pane" id="paneR">
         <h2 class="ptitle" data-en="Dimensions">치수</h2>
         <section id="tab-set">
+          <div class="foldbar"><button type="button" class="foldall" data-sec="tab-set" aria-pressed="false"><span class="fa-c" data-en="Fold all">모두 접기</span><span class="fa-o" data-en="Unfold all" hidden>모두 펼치기</span></button></div>
           <div class="field" id="variantField2" hidden><div class="label" data-en="Sizes">사이즈 종류</div><div class="seg full" id="variantSeg2"></div></div>
           <div class="field" id="shapeField">
             <div class="label" data-en="Shape">형태</div>

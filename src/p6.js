@@ -935,3 +935,25 @@ $('ovIn').addEventListener('input', (e) => { S.ovText = e.target.value.slice(0, 
 $('ovEx').addEventListener('click', () => { S.ovText = (S.ovText && S.ovText.trim() ? S.ovText.trim() + '\n' : '') + OV_EX; refresh({ refit: 'soft' }); });
 $('ovClr').addEventListener('click', () => { S.ovText = ''; refresh(); });
 $('ovAvg').addEventListener('change', (e) => { S.ovAvg = e.target.checked; refresh(); });
+/* fold a section of the person or dimensions pane by its title (the orange dash turns to +); fold or unfold them all; kept between visits */
+const FOLD = (() => { try { return new Set(JSON.parse(localStorage.getItem('hs-fold') || '[]')); } catch { return new Set(); } })();
+const foldKey = (f) => f.id || f.closest('section').id + ':' + [...f.parentElement.children].filter((x) => x.classList.contains('field')).indexOf(f);
+const foldTitle = (f) => { const t = f.firstElementChild; return t && t.matches('.label, .lab, .lrow') ? t : null; };
+const foldSecs = ['tab-person', 'tab-set'].map((id) => $(id));
+const foldFields = (sec) => [...sec.querySelectorAll(':scope > .field')].filter(foldTitle);
+function syncFold() {
+  for (const sec of foldSecs) { let any = false, all = true;
+    for (const f of foldFields(sec)) { const t = foldTitle(f), on = FOLD.has(foldKey(f)); t.classList.add('ftl'); t.tabIndex = 0; t.setAttribute('aria-expanded', String(!on)); f.classList.toggle('fold', on); if (!f.hidden) { any = any || on; all = all && on; } }
+    const b = sec.querySelector('.foldall'), shut = all && foldFields(sec).some((f) => !f.hidden); b.setAttribute('aria-pressed', String(shut)); b.querySelector('.fa-c').hidden = shut; b.querySelector('.fa-o').hidden = !shut; }
+  try { localStorage.setItem('hs-fold', JSON.stringify([...FOLD])); } catch {}
+}
+for (const sec of foldSecs) {
+  sec.addEventListener('click', (e) => {
+    const fa = e.target.closest('.foldall'); if (fa) { const fs = foldFields(sec), shut = fa.getAttribute('aria-pressed') === 'true'; for (const f of fs) FOLD[shut ? 'delete' : 'add'](foldKey(f)); syncFold(); return; }
+    const t = e.target.closest('.ftl'); if (!t || t.parentElement.parentElement !== sec) return;
+    if (e.target.closest('button, input, select, textarea, a, .seg, output, [role="group"]')) return; // the title's own controls still work
+    e.preventDefault(); const k = foldKey(t.parentElement); FOLD.has(k) ? FOLD.delete(k) : FOLD.add(k); syncFold();
+  });
+  sec.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('ftl')) { e.preventDefault(); e.target.click(); } });
+}
+syncFold();
