@@ -1003,7 +1003,7 @@ svg.cornic .cornd { stroke: var(--mute); stroke-dasharray: 2.2 2.2; stroke-linec
 .pane .colrow .btn.ico { width: 26px; height: 26px; border: 0; background: none; }
 .pane .colrow .btn.ico svg { width: 18px; height: 18px; }
 /* the person stands on a line that runs the width of the panel, as in the drawing */
-.pane .field.who { border-bottom: 1px solid var(--rule); } .pane .field.who.fold { height: 64px; }
+.pane .field.who { border-bottom: 1px solid var(--rule); } .pane .field.who.fold { height: 46px; }
 /* the welcome card, on the white sheet: the title as in the top bar, thin lines, the person as in the panel */
 .welcome { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(255, 255, 255, 0.86); }
 .wcard { padding: 26px 26px 20px; gap: 14px; animation: none; }
@@ -1536,7 +1536,9 @@ body:has(.tippop:not([hidden])) .coach { visibility: hidden; } /* no tip over th
 .pane .field > .ftl { cursor: pointer; user-select: none; }
 .pane .field.fold > :not(.ftl):not(.foldbar) { display: none !important; }
 .pane .field.fold > .label::before, .pane .field.fold > .lab::before, .pane .field.fold > .lrow > label:first-child::before { content: "+"; }
-.pane .field.fold { padding-bottom: 2px; }
+.pane .field.fold:not([hidden]) { height: 46px; margin: 0 !important; padding: 0 !important; border: 0 !important; display: flex !important; flex-direction: column; justify-content: center; position: static; } /* folded: every title on the same even step, whatever its row holds */
+.pane .field.fold > .ftl { position: static; margin: 0 !important; display: flex; align-items: center; min-height: 30px; } .pane .field.fold > .ftl > .seg, .pane .field.fold > .ftl > output, .pane .field.fold > .ftl > .reset { margin-top: 0; margin-bottom: 0; align-self: center; }
+.pane .field.who.fold .lab { position: static; }
 @media (max-width: 860px) { .pane .foldbar, #paneL .foldbar { margin: 0 0 10px; } }
 </style>
 
