@@ -337,6 +337,7 @@ span.br { display: block; }
 .big small { font: 500 12px var(--font-mono); color: var(--ink-2); margin-left: 3px; }
 .mono { font: 500 13px var(--font-mono); font-variant-numeric: tabular-nums; }
 input[type="range"] { width: 100%; height: 28px; margin: 0; accent-color: var(--accent); }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); } /* every tick box in the site orange */
 .ticks { display: flex; gap: 6px; flex-wrap: wrap; }
 .ticks button { height: 28px; padding: 0 9px; border: 1px solid var(--line); border-radius: 5px; background: var(--raise); font: 500 12px var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink-2); }
 .ticks button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent-ink); }
@@ -1299,16 +1300,16 @@ svg.ic.xmark { width: 18px; height: 18px; }
 .exrow #grpToggle { width: auto; gap: 3px; padding: 0 2px 0 6px; } .exrow #grpToggle .gtl { font: 500 12px var(--font-body); white-space: nowrap; } /* the words with the icon: what it does at a glance */
 .exrow .pstep { flex-direction: row; gap: 0; }
 .pprev.empty .pprev-t { padding-left: 0; }
-.pane #kitSeg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 4px; }
+.pane #kitSeg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 0; }
 .pane #kitSeg button { height: 30px; min-height: 30px; padding: 0 4px; border: 1px solid var(--line); border-radius: 0; background: #fff; font: 400 12px/1 var(--font-body); color: var(--ink-2); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: clip; cursor: pointer; }
 .pane #kitSeg button:hover:not(:disabled) { border-color: var(--mute); color: var(--ink); }
 .pane #kitSeg button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: #fff; font-weight: 500; }
 .pane #kitSeg button:disabled { border-color: #f2f2f2; color: #d0d0d0; cursor: default; }
-.pane #kitRows { margin-top: 6px; } .pane #kitRows .kitlab { margin: 4px 0 0; } .pane #kitRows .surfrow { padding-top: 5px; padding-bottom: 5px; }
+.pane #kitRows { margin-top: 16px; } .pane #kitRows .kitlab { margin: 0 0 10px; } .pane #kitRows .surfrow { padding-top: 5px; padding-bottom: 5px; }
 .pane #kitStack { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-.ovbox { margin-top: 12px; } .ovbox .label .reset + .reset { margin-left: 8px; }
-.ovbox textarea { width: 100%; min-width: 0; box-sizing: border-box; border: 1px solid var(--line); border-radius: 0; background: #fff; color: var(--ink); padding: 7px 9px; font: 400 12px/1.5 var(--font-body); resize: vertical; margin-top: 4px; }
-.ovbox .ovavg { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 6px; font-size: 12px; color: var(--ink-2); } .ovbox .ovavg label { display: flex; align-items: center; gap: 6px; } .ovbox .ovavg .reset { position: static; margin: 0; }
+.ovbox { gap: 8px; } .ovbox .label .reset + .reset { margin-left: 8px; }
+.ovbox textarea { width: 100%; min-width: 0; box-sizing: border-box; border: 1px solid var(--line); border-radius: 0; background: #fff; color: var(--ink); padding: 7px 9px; font: 400 12px/1.5 var(--font-body); resize: vertical; margin: 0; }
+.ovbox .ovavg { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 0; font-size: 12px; color: var(--ink-2); } .ovbox .ovavg label { display: flex; align-items: center; gap: 6px; } .ovbox .ovavg .reset { position: static; margin: 0; }
 .ovleg { display: grid; gap: 3px; margin-top: 6px; font-size: 11.5px; color: var(--ink-2); } .ovleg:empty { display: none; }
 .ovleg div { display: flex; gap: 6px; align-items: center; } .ovleg i { width: 10px; height: 10px; flex: none; border: 2px solid; } .ovleg b { font-weight: 600; color: var(--ink); } .ovleg span { margin-left: auto; font-variant-numeric: tabular-nums; }
 .tag.kit { font-weight: 600; } .tag.kit.good { color: #1f7a47; } .tag.kit.warn { color: #9a6c00; } .tag.kit.bad { color: #c0261f; }
@@ -1928,13 +1929,18 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
               <input type="range" id="ringIn" min="1" max="30" step="1">
             </div>
             <p class="hint" id="dimStep"></p>
-            <div class="ovbox" id="ovBox">
-              <div class="label"><span data-en="Outline other sizes">다른 제품 크기 겹쳐보기</span><button type="button" class="reset" id="ovEx" data-en="Example">예시</button></div>
-              <textarea id="ovIn" rows="3" spellcheck="false" placeholder="한 줄에 하나씩: 이름 W×D×H&#10;예) 쿠쿠 CFD-C151MONW 300×450×530" data-en-ph="One a line: name W×D×H&#10;e.g. Brand X 300×450×530"></textarea>
-              <div class="ovavg"><label><input type="checkbox" id="ovAvg" checked> <span data-en="Average box">평균 박스도 보기</span></label><button type="button" class="reset" id="ovClr" data-en="Clear">지우기</button></div>
-              <div class="ovleg" id="ovLeg"></div>
-            </div>
             <p class="hint" id="furnHint" hidden></p>
+          </div>
+          <div class="field">
+            <div class="lrow"><label for="sIn" data-en="Scale">배율</label><button type="button" class="reset" id="sReset" data-en="Default">기본값</button><output class="big" id="sOut" for="sIn"></output></div>
+            <input type="range" id="sIn" min="50" max="200" step="5">
+            <p class="hint" id="sDims"></p>
+          </div>
+          <div class="field ovbox" id="ovBox">
+            <div class="label"><span data-en="Outline other sizes">다른 제품 크기 겹쳐보기</span><button type="button" class="reset" id="ovEx" data-en="Example">예시</button></div>
+            <textarea id="ovIn" rows="3" spellcheck="false" placeholder="한 줄에 하나씩: 이름 W×D×H&#10;예) 쿠쿠 CFD-C151MONW 300×450×530" data-en-ph="One a line: name W×D×H&#10;e.g. Brand X 300×450×530"></textarea>
+            <div class="ovavg"><label><input type="checkbox" id="ovAvg" checked> <span data-en="Average box">평균 박스도 보기</span></label><button type="button" class="reset" id="ovClr" data-en="Clear">지우기</button></div>
+            <div class="ovleg" id="ovLeg"></div>
           </div>
           <div class="field" id="partsField" hidden>
             <div class="label"><span data-en="Parts">부품별 치수</span> <span class="muted" data-en="mm · W D H">mm · 폭 깊이 높이</span></div>
@@ -1945,11 +1951,6 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
             <div class="label"><span data-en="Detail Sizes">세부 치수</span> <span class="muted" id="detSub"></span><button type="button" class="reset" id="detReset" data-en="Default">기본값</button></div>
             <div class="dimrows" id="detRows"></div>
             <p class="hint" id="detHint"></p>
-          </div>
-          <div class="field">
-            <div class="lrow"><label for="sIn" data-en="Scale">배율</label><button type="button" class="reset" id="sReset" data-en="Default">기본값</button><output class="big" id="sOut" for="sIn"></output></div>
-            <input type="range" id="sIn" min="50" max="200" step="5">
-            <p class="hint" id="sDims"></p>
           </div>
           <div class="field" id="unitField" hidden>
             <div class="label"><span id="unitLbl">유닛 이어 붙이기</span> <span class="muted" id="unitSub">최대 3개 · 1mm 간격 · 크기는 고른 유닛 것</span></div>
@@ -2975,7 +2976,11 @@ function ceilShape(W, D, T, a) {
 /* things that are white unless you pick a colour: glazed ceramics (cups, bowls, plates, sanitaryware) and a t-shirt. The orange swatch then means orange */
 const whiteDef = () => typeof S !== 'undefined' && S.source !== 'model' && ((S.shape === 'cup' && (dv('mat') || { mug: 'solid', glass: 'glass' }[S.style] || 'ceramic') === 'ceramic') || (S.look === 'bowl' && (dv('mat') || 'ceramic') === 'ceramic') || S.look === 'tshirt' || (S.look === 'tocup' && dv('cupm') !== 'clear') || S.style === 'toilet' || S.look === 'basin' || S.look === 'kiosk' || S.look === 'fwaste');
 const WHITE_GLAZE = '#f3f1ec';
-const prodCol = () => (typeof S !== 'undefined' && S.color) || (whiteDef() ? WHITE_GLAZE : tok('--foam')); // the product's colour: chosen, or its own white, or the site orange
+/* products whose own body colour is not the site orange until a colour is picked (a black cane, a gold trophy): the swatch shows that colour */
+const NAT_COL = { cane: '#2c2d30', trophy: '#f0c050', cart: '#d8262e', piano: '#1d1d1f', djctrl: '#1b1c1f', padctrl: '#26272a', retropc: '#e9e1cb', earbud: '#f6f6f4', racket: '#2a2c30', powerstrip: '#f4f4f2', lightswitch: '#f6f6f4', tv: '#1c1c1e', headset: '#1c1d1f', pinmic: '#1c1d1f', paper: '#f7f7f4' };
+const SHADE_COL = { fabric: '#f1e7d6', paper: '#fbf7ee', glass: '#f6f4f0' }; // a lamp's own shade, until a colour is picked
+const natDef = () => (typeof S !== 'undefined' && S.source !== 'model' && S.shape === 'box' && !(S.look === 'racket' && S.style === 'bug') && (NAT_COL[S.look] || ((S.look === 'floorlamp' || S.look === 'tablelamp') && SHADE_COL[dv('smat')]))) || null;
+const prodCol = () => (typeof S !== 'undefined' && S.color) || (whiteDef() ? WHITE_GLAZE : natDef() || tok('--foam')); // the product's colour: chosen, or its own white, or the site orange
 const foamHex = () => '#' + new THREE.Color(tok('--foam')).getHexString();
 const MIR_BG = new THREE.Color('#ffffff'); // what a mirror shows where the room behind is empty
 function applyTheme() {
@@ -3809,7 +3814,8 @@ const mushForm = () => (S.det && S.det.hform) || 'dome'; // read straight off th
 const STEM_COL = (ko, en, def = 'black') => ({ k: 'stemCol', ko: ko.replace('색', '재질'), en: en.replace('colour', 'material'), opts: [['same', '솔리드', 'Solid'], ['black', '블랙 메탈', 'Black metal'], ['wood', '나무', 'Wood'], ['metal', '크롬', 'Chrome'], ['anod', '무광 메탈', 'Anodized'], ['glass', '유리', 'Glass'], ['custom', '직접 고르기', 'Custom']], def }); // a lamp's stem (and base): solid in the product colour by default, or another material
 const stemMat = () => { const k = dv('stemCol'); return k === 'custom' ? customMat() : k === 'black' ? frameMatOf('black', mats.stemBlack) : k === 'same' || !k ? mats.foam : k === 'anod' ? anodMat() : TOP_MAT[k] || mats.foam; };
 const SHADE_MATS = {};
-const shadeMat = (k) => (k === 'solid' ? mats.foamDS : k === 'metal' ? (() => { const m = TOP_MAT.metal.clone(); m.side = THREE.DoubleSide; m.color = mats.foam.color; return m; })() : k === 'anod' ? (() => { const m = anodMat().clone(); m.side = THREE.DoubleSide; m.color = mats.foam.color; return m; })() : k === 'fabric' ? lampShade : (SHADE_MATS[k] ||= k === 'paper' ? new THREE.MeshStandardMaterial({ color: 0xfbf7ee, emissive: 0xffe7c2, emissiveIntensity: 0.5, roughness: 0.96, side: THREE.DoubleSide }) : new THREE.MeshStandardMaterial({ color: 0xf6f4f0, emissive: 0xffecd0, emissiveIntensity: 0.42, roughness: 0.14, side: THREE.DoubleSide }))); // fabric and paper glow warm, opal glass a little glossy, solid and metal don't
+const shadeMat0 = (k) => (k === 'solid' ? mats.foamDS : k === 'metal' ? (() => { const m = TOP_MAT.metal.clone(); m.side = THREE.DoubleSide; m.color = mats.foam.color; return m; })() : k === 'anod' ? (() => { const m = anodMat().clone(); m.side = THREE.DoubleSide; m.color = mats.foam.color; return m; })() : k === 'fabric' ? lampShade : (SHADE_MATS[k] ||= k === 'paper' ? new THREE.MeshStandardMaterial({ color: 0xfbf7ee, emissive: 0xffe7c2, emissiveIntensity: 0.5, roughness: 0.96, side: THREE.DoubleSide }) : new THREE.MeshStandardMaterial({ color: 0xf6f4f0, emissive: 0xffecd0, emissiveIntensity: 0.42, roughness: 0.14, side: THREE.DoubleSide }))); // fabric and paper glow warm, opal glass a little glossy, solid and metal don't
+const shadeMat = (k) => { const m0 = shadeMat0(k); if (!(S.color && SHADE_COL[k])) return m0; const m = m0.clone(); m.color = mats.foam.color; m.emissive = mats.foam.color.clone().lerp(new THREE.Color(0xffe7c2), 0.6); return m; }; // fabric, paper and opal glass take a picked colour, still lit from inside
 const SFORM = () => (S.det && S.det.sform) || 'square'; // the sunglasses' shape sets their default lens and rim sizes
 const DR = (k, ko, en, min, max, def, step = 1, unit = 'mm') => ({ k, ko, en, min, max, def, step, unit });
 const ANOD_ROW = { ...DR('anodR', '무광 정도 (%)', 'Matte strength (%)', 0, 100, 60), show: () => [dv('mat'), dv('stemCol'), dv('smat'), dv('fin')].includes('anod') || dv('mat') === 'solid' || dv('fin') === 'solid' }; // how matte the anodized finish is
@@ -6279,7 +6285,7 @@ function wallShelfGeo(own, W, D, H, nb, nt, pt, st, fm, sm, x0, bw) {
 }
 /* a TV: a thin panel (bezel round the dark screen), on two feet, a pedestal, or on the wall */
 function tvGeo(group, W, D, H) {
-  const own = meshIn(group), t = tvScreen(), k = S.scale, sh = (t.standH / 1000) * k, ph = H - sh, b = (t.b / 1000) * k, pt = Math.min(0.03, D * 0.5), pz = S.place === 'wall' ? -D + pt : -D * 0.55, dark = mats.stemBlack;
+  const own = meshIn(group), t = tvScreen(), k = S.scale, sh = (t.standH / 1000) * k, ph = H - sh, b = (t.b / 1000) * k, pt = Math.min(0.03, D * 0.5), pz = S.place === 'wall' ? -D + pt : -D * 0.55, dark = S.color ? mats.foam : mats.stemBlack;
   part('패널', 'Panel'); own(new RoundedBoxGeometry(W, ph, pt, 2, 0.003).translate(0, sh + ph / 2, pz + pt / 2 - pt), dark);
   own(new RoundedBoxGeometry(W * 0.7, ph * 0.6, Math.max(0.005, D - pt - 0.002) * (S.place === 'wall' ? 0.3 : 0.5), 2, 0.004).translate(0, sh + ph * 0.45, pz - pt - 0.008), dark); // the back, a little thicker
   part('화면', 'Screen'); own(new THREE.PlaneGeometry(W - 2 * b, ph - 2 * b).translate(0, sh + ph / 2, pz + 0.0006), userImgMat('screen', W - 2 * b, ph - 2 * b) || screenMat);
@@ -6673,7 +6679,7 @@ function furBall(r) { const g = new THREE.SphereGeometry(r, 24, 16), p = g.attri
 /* a lavalier: product frame the body's, at the foot of the neck. 'clip': a transmitter with its mic and windshield clipped on the chest;
    'wired': a tiny mic at the collar, its cable down to the bodypack clipped on the waistband at the back (W x H x D: the pack or the transmitter) */
 function pinMicGeo(group, W, D, H) {
-  const own = meshIn(group), A = S.A || { H: 1.7, chestD: 0.2, waistD: 0.18, waistW: 0.26, hipY: 0.9, shoulderY: 1.4 }, k = A.H / 1.7, blk = micBlack(); let zc = A.chestD * 0.56 + 0.006;
+  const own = meshIn(group), A = S.A || { H: 1.7, chestD: 0.2, waistD: 0.18, waistW: 0.26, hipY: 0.9, shoulderY: 1.4 }, k = A.H / 1.7, blk = S.color ? mats.foam : micBlack(); let zc = A.chestD * 0.56 + 0.006;
   if (S.style === 'clip') {
     const y = -0.11 * k - H / 2, z = zc + D / 2;
     own(new RoundedBoxGeometry(W, H, D, 3, Math.min(W, D) * 0.25).translate(0, y, z), mats.foam); // the transmitter
@@ -7031,7 +7037,7 @@ const earHook = (E, s, from) => new THREE.CatmullRomCurve3([from || new V3(s * E
 const headA = () => S.A || { headW: 0.158, headD: 0.194, headH: 0.22 };
 /* a headset mic: hooks over both ears, a thin band round the back of the head, a boom from the right ear along the cheek to the corner of the mouth */
 function headsetGeo(group, W, D, H) {
-  const own = meshIn(group), E = earOf(headA()), blk = micBlack(), r = 0.0018, grey = new THREE.MeshStandardMaterial({ color: 0x8d9095, roughness: 0.5 });
+  const own = meshIn(group), E = earOf(headA()), blk = S.color ? mats.foam : micBlack(), r = 0.0018, grey = new THREE.MeshStandardMaterial({ color: 0x8d9095, roughness: 0.5 });
   for (const s of [-1, 1]) own(new THREE.TubeGeometry(earHook(E, s), 40, r * 1.5, 8), blk);
   own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(-(E.root - 0.002), E.bot + 0.006, E.zb * 0.5), new V3(-E.hw * 0.85, -0.22 * E.hh, -0.5 * E.hd), new V3(0, -0.25 * E.hh, -0.72 * E.hd), new V3(E.hw * 0.85, -0.22 * E.hh, -0.5 * E.hd), new V3(E.root - 0.002, E.bot + 0.006, E.zb * 0.5)]), 60, r * 1.3, 8), blk); // the band behind the head, under the bump of the skull
   const kx = E.hw / 0.0792, ky = E.hh / 0.22, kz = E.hd / 0.0969, P3 = (x, y, z) => new V3(x * kx, y * ky, z * kz); // the face, measured off the sculpt (its 50th-percentile size), scaled to this head
@@ -8041,7 +8047,7 @@ function plainSolid(group, W, D, Hh) {
     : S.shape === 'sphere' ? ballGeo(W, D, Hh, sphereCut() / 1000, sphereCutTop() / 1000).translate(0, 0, -D / 2)
     : rr != null && rr <= 0 ? new THREE.BoxGeometry(W, Hh, D).translate(0, Hh / 2, -D / 2)
     : new RoundedBoxGeometry(W, Hh, D, rr != null ? 6 : 3, rr != null ? rr : Math.min(0.016, Math.min(W, D, Hh) * 0.12)).translate(0, Hh / 2, -D / 2);
-  const m = new THREE.Mesh(geo, S.look === 'paper' ? mats.paper : propMat());
+  const m = new THREE.Mesh(geo, S.look === 'paper' ? (S.color ? mats.foam : mats.paper) : propMat());
   m.castShadow = true; m.receiveShadow = true; m.userData.own = true;
   group.add(m);
   { const pi = (S.pkey === 'plate' || S.pkey === 'disc') && userImgMat('plate', W, D); // a plate or disc: your image on its top

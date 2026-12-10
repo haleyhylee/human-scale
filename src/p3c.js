@@ -236,7 +236,8 @@ const mushForm = () => (S.det && S.det.hform) || 'dome'; // read straight off th
 const STEM_COL = (ko, en, def = 'black') => ({ k: 'stemCol', ko: ko.replace('색', '재질'), en: en.replace('colour', 'material'), opts: [['same', '솔리드', 'Solid'], ['black', '블랙 메탈', 'Black metal'], ['wood', '나무', 'Wood'], ['metal', '크롬', 'Chrome'], ['anod', '무광 메탈', 'Anodized'], ['glass', '유리', 'Glass'], ['custom', '직접 고르기', 'Custom']], def }); // a lamp's stem (and base): solid in the product colour by default, or another material
 const stemMat = () => { const k = dv('stemCol'); return k === 'custom' ? customMat() : k === 'black' ? frameMatOf('black', mats.stemBlack) : k === 'same' || !k ? mats.foam : k === 'anod' ? anodMat() : TOP_MAT[k] || mats.foam; };
 const SHADE_MATS = {};
-const shadeMat = (k) => (k === 'solid' ? mats.foamDS : k === 'metal' ? (() => { const m = TOP_MAT.metal.clone(); m.side = THREE.DoubleSide; m.color = mats.foam.color; return m; })() : k === 'anod' ? (() => { const m = anodMat().clone(); m.side = THREE.DoubleSide; m.color = mats.foam.color; return m; })() : k === 'fabric' ? lampShade : (SHADE_MATS[k] ||= k === 'paper' ? new THREE.MeshStandardMaterial({ color: 0xfbf7ee, emissive: 0xffe7c2, emissiveIntensity: 0.5, roughness: 0.96, side: THREE.DoubleSide }) : new THREE.MeshStandardMaterial({ color: 0xf6f4f0, emissive: 0xffecd0, emissiveIntensity: 0.42, roughness: 0.14, side: THREE.DoubleSide }))); // fabric and paper glow warm, opal glass a little glossy, solid and metal don't
+const shadeMat0 = (k) => (k === 'solid' ? mats.foamDS : k === 'metal' ? (() => { const m = TOP_MAT.metal.clone(); m.side = THREE.DoubleSide; m.color = mats.foam.color; return m; })() : k === 'anod' ? (() => { const m = anodMat().clone(); m.side = THREE.DoubleSide; m.color = mats.foam.color; return m; })() : k === 'fabric' ? lampShade : (SHADE_MATS[k] ||= k === 'paper' ? new THREE.MeshStandardMaterial({ color: 0xfbf7ee, emissive: 0xffe7c2, emissiveIntensity: 0.5, roughness: 0.96, side: THREE.DoubleSide }) : new THREE.MeshStandardMaterial({ color: 0xf6f4f0, emissive: 0xffecd0, emissiveIntensity: 0.42, roughness: 0.14, side: THREE.DoubleSide }))); // fabric and paper glow warm, opal glass a little glossy, solid and metal don't
+const shadeMat = (k) => { const m0 = shadeMat0(k); if (!(S.color && SHADE_COL[k])) return m0; const m = m0.clone(); m.color = mats.foam.color; m.emissive = mats.foam.color.clone().lerp(new THREE.Color(0xffe7c2), 0.6); return m; }; // fabric, paper and opal glass take a picked colour, still lit from inside
 const SFORM = () => (S.det && S.det.sform) || 'square'; // the sunglasses' shape sets their default lens and rim sizes
 const DR = (k, ko, en, min, max, def, step = 1, unit = 'mm') => ({ k, ko, en, min, max, def, step, unit });
 const ANOD_ROW = { ...DR('anodR', '무광 정도 (%)', 'Matte strength (%)', 0, 100, 60), show: () => [dv('mat'), dv('stemCol'), dv('smat'), dv('fin')].includes('anod') || dv('mat') === 'solid' || dv('fin') === 'solid' }; // how matte the anodized finish is
@@ -2706,7 +2707,7 @@ function wallShelfGeo(own, W, D, H, nb, nt, pt, st, fm, sm, x0, bw) {
 }
 /* a TV: a thin panel (bezel round the dark screen), on two feet, a pedestal, or on the wall */
 function tvGeo(group, W, D, H) {
-  const own = meshIn(group), t = tvScreen(), k = S.scale, sh = (t.standH / 1000) * k, ph = H - sh, b = (t.b / 1000) * k, pt = Math.min(0.03, D * 0.5), pz = S.place === 'wall' ? -D + pt : -D * 0.55, dark = mats.stemBlack;
+  const own = meshIn(group), t = tvScreen(), k = S.scale, sh = (t.standH / 1000) * k, ph = H - sh, b = (t.b / 1000) * k, pt = Math.min(0.03, D * 0.5), pz = S.place === 'wall' ? -D + pt : -D * 0.55, dark = S.color ? mats.foam : mats.stemBlack;
   part('패널', 'Panel'); own(new RoundedBoxGeometry(W, ph, pt, 2, 0.003).translate(0, sh + ph / 2, pz + pt / 2 - pt), dark);
   own(new RoundedBoxGeometry(W * 0.7, ph * 0.6, Math.max(0.005, D - pt - 0.002) * (S.place === 'wall' ? 0.3 : 0.5), 2, 0.004).translate(0, sh + ph * 0.45, pz - pt - 0.008), dark); // the back, a little thicker
   part('화면', 'Screen'); own(new THREE.PlaneGeometry(W - 2 * b, ph - 2 * b).translate(0, sh + ph / 2, pz + 0.0006), userImgMat('screen', W - 2 * b, ph - 2 * b) || screenMat);
@@ -3100,7 +3101,7 @@ function furBall(r) { const g = new THREE.SphereGeometry(r, 24, 16), p = g.attri
 /* a lavalier: product frame the body's, at the foot of the neck. 'clip': a transmitter with its mic and windshield clipped on the chest;
    'wired': a tiny mic at the collar, its cable down to the bodypack clipped on the waistband at the back (W x H x D: the pack or the transmitter) */
 function pinMicGeo(group, W, D, H) {
-  const own = meshIn(group), A = S.A || { H: 1.7, chestD: 0.2, waistD: 0.18, waistW: 0.26, hipY: 0.9, shoulderY: 1.4 }, k = A.H / 1.7, blk = micBlack(); let zc = A.chestD * 0.56 + 0.006;
+  const own = meshIn(group), A = S.A || { H: 1.7, chestD: 0.2, waistD: 0.18, waistW: 0.26, hipY: 0.9, shoulderY: 1.4 }, k = A.H / 1.7, blk = S.color ? mats.foam : micBlack(); let zc = A.chestD * 0.56 + 0.006;
   if (S.style === 'clip') {
     const y = -0.11 * k - H / 2, z = zc + D / 2;
     own(new RoundedBoxGeometry(W, H, D, 3, Math.min(W, D) * 0.25).translate(0, y, z), mats.foam); // the transmitter
@@ -3458,7 +3459,7 @@ const earHook = (E, s, from) => new THREE.CatmullRomCurve3([from || new V3(s * E
 const headA = () => S.A || { headW: 0.158, headD: 0.194, headH: 0.22 };
 /* a headset mic: hooks over both ears, a thin band round the back of the head, a boom from the right ear along the cheek to the corner of the mouth */
 function headsetGeo(group, W, D, H) {
-  const own = meshIn(group), E = earOf(headA()), blk = micBlack(), r = 0.0018, grey = new THREE.MeshStandardMaterial({ color: 0x8d9095, roughness: 0.5 });
+  const own = meshIn(group), E = earOf(headA()), blk = S.color ? mats.foam : micBlack(), r = 0.0018, grey = new THREE.MeshStandardMaterial({ color: 0x8d9095, roughness: 0.5 });
   for (const s of [-1, 1]) own(new THREE.TubeGeometry(earHook(E, s), 40, r * 1.5, 8), blk);
   own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(-(E.root - 0.002), E.bot + 0.006, E.zb * 0.5), new V3(-E.hw * 0.85, -0.22 * E.hh, -0.5 * E.hd), new V3(0, -0.25 * E.hh, -0.72 * E.hd), new V3(E.hw * 0.85, -0.22 * E.hh, -0.5 * E.hd), new V3(E.root - 0.002, E.bot + 0.006, E.zb * 0.5)]), 60, r * 1.3, 8), blk); // the band behind the head, under the bump of the skull
   const kx = E.hw / 0.0792, ky = E.hh / 0.22, kz = E.hd / 0.0969, P3 = (x, y, z) => new V3(x * kx, y * ky, z * kz); // the face, measured off the sculpt (its 50th-percentile size), scaled to this head
@@ -4468,7 +4469,7 @@ function plainSolid(group, W, D, Hh) {
     : S.shape === 'sphere' ? ballGeo(W, D, Hh, sphereCut() / 1000, sphereCutTop() / 1000).translate(0, 0, -D / 2)
     : rr != null && rr <= 0 ? new THREE.BoxGeometry(W, Hh, D).translate(0, Hh / 2, -D / 2)
     : new RoundedBoxGeometry(W, Hh, D, rr != null ? 6 : 3, rr != null ? rr : Math.min(0.016, Math.min(W, D, Hh) * 0.12)).translate(0, Hh / 2, -D / 2);
-  const m = new THREE.Mesh(geo, S.look === 'paper' ? mats.paper : propMat());
+  const m = new THREE.Mesh(geo, S.look === 'paper' ? (S.color ? mats.foam : mats.paper) : propMat());
   m.castShadow = true; m.receiveShadow = true; m.userData.own = true;
   group.add(m);
   { const pi = (S.pkey === 'plate' || S.pkey === 'disc') && userImgMat('plate', W, D); // a plate or disc: your image on its top

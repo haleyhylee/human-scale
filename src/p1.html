@@ -340,6 +340,7 @@ span.br { display: block; }
 .big small { font: 500 12px var(--font-mono); color: var(--ink-2); margin-left: 3px; }
 .mono { font: 500 13px var(--font-mono); font-variant-numeric: tabular-nums; }
 input[type="range"] { width: 100%; height: 28px; margin: 0; accent-color: var(--accent); }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); } /* every tick box in the site orange */
 .ticks { display: flex; gap: 6px; flex-wrap: wrap; }
 .ticks button { height: 28px; padding: 0 9px; border: 1px solid var(--line); border-radius: 5px; background: var(--raise); font: 500 12px var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink-2); }
 .ticks button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent-ink); }
@@ -1302,16 +1303,16 @@ svg.ic.xmark { width: 18px; height: 18px; }
 .exrow #grpToggle { width: auto; gap: 3px; padding: 0 2px 0 6px; } .exrow #grpToggle .gtl { font: 500 12px var(--font-body); white-space: nowrap; } /* the words with the icon: what it does at a glance */
 .exrow .pstep { flex-direction: row; gap: 0; }
 .pprev.empty .pprev-t { padding-left: 0; }
-.pane #kitSeg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 4px; }
+.pane #kitSeg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 0; }
 .pane #kitSeg button { height: 30px; min-height: 30px; padding: 0 4px; border: 1px solid var(--line); border-radius: 0; background: #fff; font: 400 12px/1 var(--font-body); color: var(--ink-2); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: clip; cursor: pointer; }
 .pane #kitSeg button:hover:not(:disabled) { border-color: var(--mute); color: var(--ink); }
 .pane #kitSeg button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: #fff; font-weight: 500; }
 .pane #kitSeg button:disabled { border-color: #f2f2f2; color: #d0d0d0; cursor: default; }
-.pane #kitRows { margin-top: 6px; } .pane #kitRows .kitlab { margin: 4px 0 0; } .pane #kitRows .surfrow { padding-top: 5px; padding-bottom: 5px; }
+.pane #kitRows { margin-top: 16px; } .pane #kitRows .kitlab { margin: 0 0 10px; } .pane #kitRows .surfrow { padding-top: 5px; padding-bottom: 5px; }
 .pane #kitStack { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-.ovbox { margin-top: 12px; } .ovbox .label .reset + .reset { margin-left: 8px; }
-.ovbox textarea { width: 100%; min-width: 0; box-sizing: border-box; border: 1px solid var(--line); border-radius: 0; background: #fff; color: var(--ink); padding: 7px 9px; font: 400 12px/1.5 var(--font-body); resize: vertical; margin-top: 4px; }
-.ovbox .ovavg { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 6px; font-size: 12px; color: var(--ink-2); } .ovbox .ovavg label { display: flex; align-items: center; gap: 6px; } .ovbox .ovavg .reset { position: static; margin: 0; }
+.ovbox { gap: 8px; } .ovbox .label .reset + .reset { margin-left: 8px; }
+.ovbox textarea { width: 100%; min-width: 0; box-sizing: border-box; border: 1px solid var(--line); border-radius: 0; background: #fff; color: var(--ink); padding: 7px 9px; font: 400 12px/1.5 var(--font-body); resize: vertical; margin: 0; }
+.ovbox .ovavg { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 0; font-size: 12px; color: var(--ink-2); } .ovbox .ovavg label { display: flex; align-items: center; gap: 6px; } .ovbox .ovavg .reset { position: static; margin: 0; }
 .ovleg { display: grid; gap: 3px; margin-top: 6px; font-size: 11.5px; color: var(--ink-2); } .ovleg:empty { display: none; }
 .ovleg div { display: flex; gap: 6px; align-items: center; } .ovleg i { width: 10px; height: 10px; flex: none; border: 2px solid; } .ovleg b { font-weight: 600; color: var(--ink); } .ovleg span { margin-left: auto; font-variant-numeric: tabular-nums; }
 .tag.kit { font-weight: 600; } .tag.kit.good { color: #1f7a47; } .tag.kit.warn { color: #9a6c00; } .tag.kit.bad { color: #c0261f; }
@@ -1931,13 +1932,18 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
               <input type="range" id="ringIn" min="1" max="30" step="1">
             </div>
             <p class="hint" id="dimStep"></p>
-            <div class="ovbox" id="ovBox">
-              <div class="label"><span data-en="Outline other sizes">다른 제품 크기 겹쳐보기</span><button type="button" class="reset" id="ovEx" data-en="Example">예시</button></div>
-              <textarea id="ovIn" rows="3" spellcheck="false" placeholder="한 줄에 하나씩: 이름 W×D×H&#10;예) 쿠쿠 CFD-C151MONW 300×450×530" data-en-ph="One a line: name W×D×H&#10;e.g. Brand X 300×450×530"></textarea>
-              <div class="ovavg"><label><input type="checkbox" id="ovAvg" checked> <span data-en="Average box">평균 박스도 보기</span></label><button type="button" class="reset" id="ovClr" data-en="Clear">지우기</button></div>
-              <div class="ovleg" id="ovLeg"></div>
-            </div>
             <p class="hint" id="furnHint" hidden></p>
+          </div>
+          <div class="field">
+            <div class="lrow"><label for="sIn" data-en="Scale">배율</label><button type="button" class="reset" id="sReset" data-en="Default">기본값</button><output class="big" id="sOut" for="sIn"></output></div>
+            <input type="range" id="sIn" min="50" max="200" step="5">
+            <p class="hint" id="sDims"></p>
+          </div>
+          <div class="field ovbox" id="ovBox">
+            <div class="label"><span data-en="Outline other sizes">다른 제품 크기 겹쳐보기</span><button type="button" class="reset" id="ovEx" data-en="Example">예시</button></div>
+            <textarea id="ovIn" rows="3" spellcheck="false" placeholder="한 줄에 하나씩: 이름 W×D×H&#10;예) 쿠쿠 CFD-C151MONW 300×450×530" data-en-ph="One a line: name W×D×H&#10;e.g. Brand X 300×450×530"></textarea>
+            <div class="ovavg"><label><input type="checkbox" id="ovAvg" checked> <span data-en="Average box">평균 박스도 보기</span></label><button type="button" class="reset" id="ovClr" data-en="Clear">지우기</button></div>
+            <div class="ovleg" id="ovLeg"></div>
           </div>
           <div class="field" id="partsField" hidden>
             <div class="label"><span data-en="Parts">부품별 치수</span> <span class="muted" data-en="mm · W D H">mm · 폭 깊이 높이</span></div>
@@ -1948,11 +1954,6 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
             <div class="label"><span data-en="Detail Sizes">세부 치수</span> <span class="muted" id="detSub"></span><button type="button" class="reset" id="detReset" data-en="Default">기본값</button></div>
             <div class="dimrows" id="detRows"></div>
             <p class="hint" id="detHint"></p>
-          </div>
-          <div class="field">
-            <div class="lrow"><label for="sIn" data-en="Scale">배율</label><button type="button" class="reset" id="sReset" data-en="Default">기본값</button><output class="big" id="sOut" for="sIn"></output></div>
-            <input type="range" id="sIn" min="50" max="200" step="5">
-            <p class="hint" id="sDims"></p>
           </div>
           <div class="field" id="unitField" hidden>
             <div class="label"><span id="unitLbl">유닛 이어 붙이기</span> <span class="muted" id="unitSub">최대 3개 · 1mm 간격 · 크기는 고른 유닛 것</span></div>

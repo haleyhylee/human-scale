@@ -117,7 +117,11 @@ function ceilShape(W, D, T, a) {
 /* things that are white unless you pick a colour: glazed ceramics (cups, bowls, plates, sanitaryware) and a t-shirt. The orange swatch then means orange */
 const whiteDef = () => typeof S !== 'undefined' && S.source !== 'model' && ((S.shape === 'cup' && (dv('mat') || { mug: 'solid', glass: 'glass' }[S.style] || 'ceramic') === 'ceramic') || (S.look === 'bowl' && (dv('mat') || 'ceramic') === 'ceramic') || S.look === 'tshirt' || (S.look === 'tocup' && dv('cupm') !== 'clear') || S.style === 'toilet' || S.look === 'basin' || S.look === 'kiosk' || S.look === 'fwaste');
 const WHITE_GLAZE = '#f3f1ec';
-const prodCol = () => (typeof S !== 'undefined' && S.color) || (whiteDef() ? WHITE_GLAZE : tok('--foam')); // the product's colour: chosen, or its own white, or the site orange
+/* products whose own body colour is not the site orange until a colour is picked (a black cane, a gold trophy): the swatch shows that colour */
+const NAT_COL = { cane: '#2c2d30', trophy: '#f0c050', cart: '#d8262e', piano: '#1d1d1f', djctrl: '#1b1c1f', padctrl: '#26272a', retropc: '#e9e1cb', earbud: '#f6f6f4', racket: '#2a2c30', powerstrip: '#f4f4f2', lightswitch: '#f6f6f4', tv: '#1c1c1e', headset: '#1c1d1f', pinmic: '#1c1d1f', paper: '#f7f7f4' };
+const SHADE_COL = { fabric: '#f1e7d6', paper: '#fbf7ee', glass: '#f6f4f0' }; // a lamp's own shade, until a colour is picked
+const natDef = () => (typeof S !== 'undefined' && S.source !== 'model' && S.shape === 'box' && !(S.look === 'racket' && S.style === 'bug') && (NAT_COL[S.look] || ((S.look === 'floorlamp' || S.look === 'tablelamp') && SHADE_COL[dv('smat')]))) || null;
+const prodCol = () => (typeof S !== 'undefined' && S.color) || (whiteDef() ? WHITE_GLAZE : natDef() || tok('--foam')); // the product's colour: chosen, or its own white, or the site orange
 const foamHex = () => '#' + new THREE.Color(tok('--foam')).getHexString();
 const MIR_BG = new THREE.Color('#ffffff'); // what a mirror shows where the room behind is empty
 function applyTheme() {
