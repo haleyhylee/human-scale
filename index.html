@@ -1526,10 +1526,10 @@ body:has(.tippop:not([hidden])) .coach { visibility: hidden; } /* no tip over th
   /* measuring the screen and actual size belong to the view tab */
   .hs2:not([data-mtab="view"]) > .bl { display: none; }
   .hs2 > .bl { border-top: 0; } /* the scene buttons above already rule it off: one line, not two stacked */}
-.pane .foldbar { display: flex; justify-content: flex-end; margin: -46px 0 24px; min-height: 22px; } /* level with the pane title */
-#paneL .foldbar { margin: -32px 0 12px; }
-.pane .foldall { height: auto; padding: 2px 0; border: 0; background: none; font: 400 11px var(--font-body); color: var(--mute); cursor: pointer; }
-.pane .foldall:hover { color: var(--accent); }
+.pane .foldbar { display: flex; justify-content: flex-end; margin: -50px 0 20px; min-height: 30px; } /* level with the pane title */
+#paneL .foldbar { margin: -36px 0 8px; }
+.pane .foldall { display: inline-flex; align-items: center; justify-content: center; gap: 3px; height: 30px; padding: 0 2px 0 6px; border: 0; background: none; color: var(--ink); cursor: pointer; } /* as the product picker's collapse-all: the words and two chevrons */
+.pane .foldall:hover { color: #000; } .pane .foldall .gtl { font: 500 12px var(--font-body); white-space: nowrap; }
 .pane .field > .ftl { cursor: pointer; user-select: none; }
 .pane .field.fold > :not(.ftl):not(.foldbar) { display: none !important; }
 .pane .field.fold > .label::before, .pane .field.fold > .lab::before, .pane .field.fold > .lrow > label:first-child::before { background: linear-gradient(var(--accent), var(--accent)) var(--vx, 50%) var(--vy, 52%) / 1px 0.92em no-repeat; } /* folded: the same dash, a short upright through its middle */
@@ -1645,7 +1645,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
       <div class="pane" id="paneL">
         <h2 class="ptitle" data-en="Person">사람</h2>
         <section id="tab-person">
-          <div class="foldbar"><button type="button" class="foldall" data-sec="tab-person" aria-pressed="false"><span class="fa-c" data-en="Fold all">모두 접기</span><span class="fa-o" data-en="Unfold all" hidden>모두 펼치기</span></button></div>
+          <div class="foldbar"><button type="button" class="foldall" data-sec="tab-person" aria-pressed="false"></button></div>
           <div class="field who">
             <div class="lab" data-en="Who">사람</div>
             <button type="button" class="whoname" id="whoBtn" aria-haspopup="dialog" title="사람 고르기" data-en-title="Choose a person"><span id="whoName"></span></button>
@@ -1917,7 +1917,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
       <div class="pane" id="paneR">
         <h2 class="ptitle" data-en="Dimensions">치수</h2>
         <section id="tab-set">
-          <div class="foldbar"><button type="button" class="foldall" data-sec="tab-set" aria-pressed="false"><span class="fa-c" data-en="Fold all">모두 접기</span><span class="fa-o" data-en="Unfold all" hidden>모두 펼치기</span></button></div>
+          <div class="foldbar"><button type="button" class="foldall" data-sec="tab-set" aria-pressed="false"></button></div>
           <div class="field" id="variantField2" hidden><div class="label" data-en="Sizes">사이즈 종류</div><div class="seg full" id="variantSeg2"></div></div>
           <div class="field" id="shapeField">
             <div class="label" data-en="Shape">형태</div>
@@ -12006,7 +12006,7 @@ function setLang(v) {
   LANG = v;
   { let picked = null; try { picked = localStorage.getItem('hs.std'); } catch {} if (!STDS[picked]) setStd(v === 'ko' ? 'ko' : 'intl', true); } // not picked yet: it follows the language
   try { localStorage.setItem('hs-lang', v); } catch {}
-  applyLang(); buildChips(); if (typeof syncExpFmt === 'function') syncExpFmt();
+  applyLang(); buildChips(); if (typeof syncExpFmt === 'function') syncExpFmt(); syncFold();
   $('hTicks').dataset.p = '';
   refresh();
 }
@@ -12687,7 +12687,7 @@ const foldFields = (sec) => [...sec.querySelectorAll(':scope > .field')].filter(
 function syncFold() {
   for (const sec of foldSecs) { let any = false, all = true;
     for (const f of foldFields(sec)) { const t = foldTitle(f), on = FOLD.has(foldKey(f)); t.classList.add('ftl'); t.tabIndex = 0; t.setAttribute('aria-expanded', String(!on)); f.classList.toggle('fold', on); if (!f.hidden) { any = any || on; all = all && on; } }
-    const b = sec.querySelector('.foldall'), shut = all && foldFields(sec).some((f) => !f.hidden); b.setAttribute('aria-pressed', String(shut)); b.querySelector('.fa-c').hidden = shut; b.querySelector('.fa-o').hidden = !shut; }
+    const b = sec.querySelector('.foldall'), shut = all && foldFields(sec).some((f) => !f.hidden); b.setAttribute('aria-pressed', String(shut)); const t = shut ? L('전체 펼치기', 'Expand all') : L('전체 접기', 'Collapse all'); b.innerHTML = `<span class="gtl">${t}</span><svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="${shut ? 'M7.5 9L12 4.5 16.5 9M7.5 15l4.5 4.5 4.5-4.5' : 'M7.5 4.5L12 9l4.5-4.5M7.5 19.5L12 15l4.5 4.5'}"/></svg>`; b.setAttribute('aria-label', t); b.title = t; } // the words and chevrons of the product picker's collapse-all
   try { localStorage.setItem('hs-fold', JSON.stringify([...FOLD])); } catch {}
 }
 for (const sec of foldSecs) {
