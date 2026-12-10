@@ -1936,12 +1936,6 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
             <input type="range" id="sIn" min="50" max="200" step="5">
             <p class="hint" id="sDims"></p>
           </div>
-          <div class="field ovbox" id="ovBox">
-            <div class="label"><span data-en="Outline other sizes">다른 제품 크기 겹쳐보기</span><button type="button" class="reset" id="ovEx" data-en="Example">예시</button></div>
-            <textarea id="ovIn" rows="3" spellcheck="false" placeholder="한 줄에 하나씩: 이름 W×D×H&#10;예) 쿠쿠 CFD-C151MONW 300×450×530" data-en-ph="One a line: name W×D×H&#10;e.g. Brand X 300×450×530"></textarea>
-            <div class="ovavg"><label><input type="checkbox" id="ovAvg" checked> <span data-en="Average box">평균 박스도 보기</span></label><button type="button" class="reset" id="ovClr" data-en="Clear">지우기</button></div>
-            <div class="ovleg" id="ovLeg"></div>
-          </div>
           <div class="field" id="partsField" hidden>
             <div class="label"><span data-en="Parts">부품별 치수</span> <span class="muted" data-en="mm · W D H">mm · 폭 깊이 높이</span></div>
             <div class="prows" id="partRows"></div>
@@ -1951,13 +1945,6 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
             <div class="label"><span data-en="Detail Sizes">세부 치수</span> <span class="muted" id="detSub"></span><button type="button" class="reset" id="detReset" data-en="Default">기본값</button></div>
             <div class="dimrows" id="detRows"></div>
             <p class="hint" id="detHint"></p>
-          </div>
-          <div class="field" id="unitField" hidden>
-            <div class="label"><span id="unitLbl">유닛 이어 붙이기</span> <span class="muted" id="unitSub">최대 3개 · 1mm 간격 · 크기는 고른 유닛 것</span></div>
-            <div class="unitline"><div class="seg" id="unitSeg" role="group" aria-label="사람이 쓸 유닛" data-en-aria="Unit the person uses"></div><button type="button" class="chip" id="unitDel">고른 유닛 빼기</button></div>
-            <div class="chips unit-acts"><button type="button" class="chip" id="unitAddL" data-en="+ Left">+ 왼쪽에</button><button type="button" class="chip" id="unitAddR" data-en="+ Right">+ 오른쪽에</button><button type="button" class="chip" id="unitAddT" data-en="+ On top" hidden>+ 위에</button></div>
-            <div class="dimrow surfrow" id="gapRow" hidden><label for="gapIn" id="gapLbl">간격</label><input type="range" id="gapIn" min="0" max="1000" step="5"><input type="number" id="gapNum" inputmode="decimal" min="0" max="3000" step="1"></div>
-            <p class="hint" id="unitHint"></p>
           </div>
           <div class="field" id="liftField" hidden>
             <div class="label"><span data-en="Lift-up top">리프트업 상판</span> <span class="muted" data-en="rises 20 cm, comes 12 cm closer">20cm 올라오고 12cm 다가와요</span></div>
@@ -2020,6 +2007,19 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
               <input type="range" id="cIn" min="0" max="400" step="5">
             </div>
             </div>
+          </div>
+          <div class="field" id="unitField" hidden>
+            <div class="label"><span id="unitLbl">유닛 이어 붙이기</span> <span class="muted" id="unitSub">최대 3개 · 1mm 간격 · 크기는 고른 유닛 것</span></div>
+            <div class="unitline"><div class="seg" id="unitSeg" role="group" aria-label="사람이 쓸 유닛" data-en-aria="Unit the person uses"></div><button type="button" class="chip" id="unitDel">고른 유닛 빼기</button></div>
+            <div class="chips unit-acts"><button type="button" class="chip" id="unitAddL" data-en="+ Left">+ 왼쪽에</button><button type="button" class="chip" id="unitAddR" data-en="+ Right">+ 오른쪽에</button><button type="button" class="chip" id="unitAddT" data-en="+ On top" hidden>+ 위에</button></div>
+            <div class="dimrow surfrow" id="gapRow" hidden><label for="gapIn" id="gapLbl">간격</label><input type="range" id="gapIn" min="0" max="1000" step="5"><input type="number" id="gapNum" inputmode="decimal" min="0" max="3000" step="1"></div>
+            <p class="hint" id="unitHint"></p>
+          </div>
+          <div class="field ovbox" id="ovBox">
+            <div class="label"><span data-en="Outline other sizes">다른 제품 크기 겹쳐보기</span><button type="button" class="reset" id="ovEx" data-en="Example">예시</button></div>
+            <textarea id="ovIn" rows="3" spellcheck="false" placeholder="한 줄에 하나씩: 이름 W×D×H&#10;예) 쿠쿠 CFD-C151MONW 300×450×530" data-en-ph="One a line: name W×D×H&#10;e.g. Brand X 300×450×530"></textarea>
+            <div class="ovavg"><label><input type="checkbox" id="ovAvg" checked> <span data-en="Average box">평균 박스도 보기</span></label><button type="button" class="reset" id="ovClr" data-en="Clear">지우기</button></div>
+            <div class="ovleg" id="ovLeg"></div>
           </div>
           <div class="field" id="imgField" hidden>
             <div class="label"><span id="imgLbl">화면에 이미지</span> <span class="muted" data-en="put your own design on it">내 디자인 얹어 보기</span></div>
