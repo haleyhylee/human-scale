@@ -77,12 +77,13 @@ function kind() {
   if (S.shape === 'laptop' || S.look === 'keyboard') return 'laptop'; // a laptop or a keyboard: typed on, on a table or the desk
   if (S.shape === 'cup' || S.look === 'tumbler' || S.look === 'beer' || S.look === 'pet' || S.look === 'tocup' || S.look === 'case' || S.look === 'pouch') return 'small';
   if (S.look === 'purifier' || S.look === 'coffee') return 'dispenser';
+  if (S.look === 'fwaste') return 'fwaste'; // a big one on the floor, a small one on the worktop
   if (S.source === 'box' && S.look === 'kiosk') return dv('kstand') === 'off' ? 'lamp' : 'floor'; // on its own column and base, or set on a table
   if (S.source === 'box' && (S.look === 'banner' || S.look === 'aboard' || S.look === 'signstand' || S.look === 'fmirror')) return 'floor'; // signs stand on the floor (or a plinth): never on a table, a ledge or in the hand
   if (S.look === 'airpurifier' || S.look === 'bed' || S.look === 'bin' || S.look === 'floorlamp' || S.look === 'robot' || S.look === 'armlamp' || S.look === 'pendant' || S.look === 'shelf') return 'floor';
   return 'free';
 }
-const PLACE_OK = { bag: ['back', 'hand', 'floor', 'plinth', 'air'], luggage: ['floor', 'plinth', 'air'], pack: ['back', 'floor', 'plinth', 'air'], lamp: ['desk', 'table', 'counter', 'vanity', 'plinth', 'air'], worn: ['head'], flat: ['hand', 'desk', 'plinth', 'air'], laptop: ['table', 'desk', 'plinth', 'air'], small: ['hand', 'desk', 'table', 'counter', 'vanity', 'plinth', 'air'], dispenser: ['counter', 'vanity', 'table', 'desk', 'plinth', 'air'], floor: ['floor', 'plinth', 'air'], window: [], mouse: ['desk', 'table', 'plinth', 'air'], monitor: ['desk', 'table', 'plinth', 'air'], tv: ['table', 'plinth', 'floor', 'air'] }; // plinth: a plain cube to stand it on; air: floating at a set height
+const PLACE_OK = { fwaste: ['floor', 'counter', 'table', 'plinth', 'air'], bag: ['back', 'hand', 'floor', 'plinth', 'air'], luggage: ['floor', 'plinth', 'air'], pack: ['back', 'floor', 'plinth', 'air'], lamp: ['desk', 'table', 'counter', 'vanity', 'plinth', 'air'], worn: ['head'], flat: ['hand', 'desk', 'plinth', 'air'], laptop: ['table', 'desk', 'plinth', 'air'], small: ['hand', 'desk', 'table', 'counter', 'vanity', 'plinth', 'air'], dispenser: ['counter', 'vanity', 'table', 'desk', 'plinth', 'air'], floor: ['floor', 'plinth', 'air'], window: [], mouse: ['desk', 'table', 'plinth', 'air'], monitor: ['desk', 'table', 'plinth', 'air'], tv: ['table', 'plinth', 'floor', 'air'] }; // plinth: a plain cube to stand it on; air: floating at a set height
 const plateUp = () => S.source === 'box' && (S.shape === 'plate' || S.pkey === 'disc') && S.place === 'wall';
 const plateHeld = () => S.source === 'box' && (S.shape === 'plate' || S.pkey === 'disc') && S.place === 'hand'; // held up like a sheet, its top face (the image) toward the eyes // a plate hangs flat on the wall, its thickness out from it
 const NO_AIR = ['fridge', 'standac', 'wallac', 'kiosk']; // big appliances never float
@@ -331,6 +332,7 @@ const DETAIL = {
   stroller: [{ ...DR('bar', '손잡이 높이', 'Handle height', 850, 1150, 1000, 10), apply: true }], // set to the one pushing it
   aboard: [FRAME_ROW('solid')], banner: [FRAME_ROW('solid')],
   signstand: [{ k: 'ssize', ko: '크기', en: 'Size', opts: [['A4', 'A4', 'A4'], ['A3', 'A3', 'A3'], ['A2', 'A2', 'A2']], def: 'A3', apply: true }, { k: 'sorient', ko: '방향', en: 'Orientation', opts: [['port', '세로', 'Portrait'], ['land', '가로', 'Landscape']], def: 'port', apply: true }, FRAME_ROW('black')],
+  fwaste: [{ k: 'op', ko: '여는 방식', en: 'Opens by', opts: [['button', '버튼', 'Button'], ['sensor', '동작 센서', 'Motion sensor'], ['pedal', '발 페달', 'Foot pedal']], def: 'button', apply: true }],
   bin: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cyl', '원통', 'Round'], ['cube', '사각', 'Square']], def: 'cyl' }, { k: 'op', ko: '여는 방식', en: 'Opens by', opts: [['sensor', '동작 센서', 'Motion sensor'], ['pedal', '발 페달', 'Foot pedal'], ['button', '버튼', 'Button']], def: 'sensor', apply: true }],
   standac: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cube', '사각 슬림', 'Slim square'], ['cyl', '원통', 'Round']], def: 'cube' }],
   wallac: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cube', '사각', 'Square'], ['cyl', '원통', 'Round']], def: 'cube' }],
@@ -495,7 +497,7 @@ function detKind() {
   if (S.look === 'mouse' && S.source === 'box') return S.style === 'vertical' ? 'mouseV' : null;
   if (S.look === 'monitor' && S.source === 'box') return S.style === 'curved' ? 'monitorC' : 'monitor';
   if (S.look === 'frame' && S.source === 'box') return 'pframe'; // a picture frame (the shape 'frame', an open box frame, has its own rows)
-  if (['kiosk', 'pan', 'pot', 'fridge', 'washer', 'humidifier', 'bin', 'signstand', 'fmirror', 'tshirt', 'bed', 'aboard', 'banner', 'standac', 'wallac', 'cushion', 'window', 'basin', 'tocup'].includes(S.look) && S.source === 'box') return S.look; // plates and bowls share the lathe, not the choices
+  if (['kiosk', 'pan', 'pot', 'fridge', 'washer', 'humidifier', 'bin', 'fwaste', 'signstand', 'fmirror', 'tshirt', 'bed', 'aboard', 'banner', 'standac', 'wallac', 'cushion', 'window', 'basin', 'tocup'].includes(S.look) && S.source === 'box') return S.look; // plates and bowls share the lathe, not the choices
   if (['tube', 'pump', 'lipstick', 'cream', 'trap', 'bowl', 'jar', 'trolley', 'stroller'].includes(S.look) && S.source === 'box') return S.look; // book and disc: the plain mockups' material row
   if (isProp()) return ['cube', 'cyl', 'plinthp', 'plate'].includes(S.pkey) ? 'propR' : S.pkey === 'cone' ? 'cone' : S.pkey === 'sphere' ? 'propS' : S.pkey === 'disc' ? 'disc' : S.look === 'book' ? null : 'prop'; // a book: no material to choose
   if (S.look === 'hobo') return 'hobo';
@@ -2510,6 +2512,7 @@ function buildProduct() {
   else if (S.look === 'coffee' && S.shape === 'box') coffeeGeo(holder, W, D, Hh);
   else if (S.look === 'airpurifier' && S.shape === 'box') airPurifierGeo(holder, W, D, Hh);
   else if (S.look === 'bin' && S.shape === 'box') binGeo(holder, W, D, Hh);
+  else if (S.look === 'fwaste' && S.shape === 'box') fwasteGeo(holder, W, D, Hh);
   else if (S.look === 'tumbler' && S.shape === 'cyl') tumblerGeo(holder, W, Hh);
   else if (S.shape === 'parts' && S.parts && S.pbase) partsGeo(holder, W, D, Hh);
   else if (S.shape === 'frame' || isProp()) propSolid(holder, W, D, Hh);
@@ -4487,6 +4490,7 @@ function buildSurface() {
   const P = dims(), E = rowExt(); // E: the row of mockups, when there is one
   if (barTable()) { const g = new THREE.Group(); tableGeo(g, 'bar', 1.0, 0.5, +dv('btH') / 1000, mats.surfaceTop, false); g.rotation.y = Math.PI; g.position.set(0, 0, (S.A ? S.A.hipZ : -0.2) + seatedEdge(+dv('btH') / 1000, 0.3)); surface.add(g); surface.userData.desk = g; return; } // the bar table the stool is pulled up to
   if (officeDesk()) { const g = new THREE.Group(); tableGeo(g, 'desk', 1.2, 0.7, +dv('deskH') / 1000, mats.surfaceTop, true); g.rotation.y = Math.PI; g.position.set(0, 0, officeDeskZ()); surface.add(g); surface.userData.desk = g; return; } // the desk the chair is pulled up to, facing it
+  if (kitBuild(surface)) return; // a kitchen round it: the worktop, the cabinets, a fridge or a washer
   if (S.place === 'vanity') { // a bathroom: the wall, the ledge (젠다이) on it with the product, a mirror cabinet over it, the basin unit in front
     const w = Math.max(1.0, E.w + 0.5), vd = vanD(), h = SURF.vanity, z0 = EDGE, zb = z0 - vd, ws = 0.12, lvl = S.vanLvl || 0;
     box(surface, w + 0.6, Math.max(2.4, h + vanGap() + 0.9), ws, E.c, Math.max(2.4, h + vanGap() + 0.9) / 2, zb - ws / 2, mats.surfaceTop); // the wall
@@ -4629,6 +4633,7 @@ function layoutHuman0() {
     const front = A.thigh + 0.14 + (A.chair === 'wheel' ? 0.07 : 0); // knees (a wheelchair's footrests further on)
     z = PL() === 'table' ? EDGE + 0.22 : PL() === 'counter' ? EDGE + front + 0.02 : PL() === 'plinth' ? Math.max(0, plinthSize().d / 2 - dims().D / 2) + front + 0.03 : PL() === 'wall' ? wallDist() + front : viewDistOn() ? viewDist() + front /* the set viewing distance, to the footrests or knees, as it is to a standing person's toes */ : 0.15 + front; // a plinth's face, or the set distance from the wall, before the knees and footrests
   } else z = PL() === 'wall' ? wallDist() + toe /* stood back far enough to take it all in, or as set */ : PL() === 'plinth' ? Math.max(0, plinthSize().d / 2 - dims().D / 2) + 0.06 + toe : PL() === 'vanity' ? EDGE + ((S.vanLvl || 0) < 2 ? VAN_SINK_D : 0) + 0.02 + toe /* in front of the basin, reaching over it to the ledge */ : PL() === 'counter' ? EDGE - 0.02 + toe + (S.source === 'box' && S.look === 'microwave' ? 0.08 : 0) + Math.max(0, cookDz() - 0.02) /* a pan's handle out over the edge: a step back */ : PL() === 'table' ? EDGE + 0.03 + toe : ((viewDistOn() ? viewDist() : null) ?? (S.source === 'box' && S.style === 'drawer' && !drawerCols() ? dims().D * 0.62 + 0.06 : null) ?? APPLIANCE_GAP[S.source === 'box' && S.look] ?? (dims().H > 0.6 && S.look !== 'floorlamp' ? 0.03 : 0.1)) + toe; // up to a tall thing on the floor (a plinth): toes close
+  if (!A.seated && !st && kitSlot()) z = kitStand(z, A); // in a kitchen: clear of the worktop and the fridge or washer
   S.bellyPush = 0;
   if (!A.seated && !st && ['table', 'counter', 'vanity', 'plinth'].includes(PL())) { // the belly never through the edge of what it stands at: stood back if it would be
     const pl = PL(), van = pl === 'vanity' && (S.vanLvl || 0) < 2, ez = pl === 'plinth' ? Math.max(0, plinthSize().d / 2 - dims().D / 2) : EDGE + (van ? VAN_SINK_D : 0), eh = pl === 'plinth' ? plinthSize().h : van ? vanSink() : SURF[pl];
@@ -4792,7 +4797,7 @@ function layoutProduct() {
   holder.position.set(0, 0, 0); holder.rotation.set(0, 0, 0);
   if (plateHeld()) { holder.rotation.x = Math.PI / 2; holder.position.z = -dims().D; } // its top turned to face the eyes
   if (!carried()) {
-    product.position.set(0, SURF[S.place], cookDz()); product.rotation.set(0, 0, 0); holder.scale.setScalar(S.scale);
+    product.position.set(0, SURF[S.place] + kitLift(), cookDz()); product.rotation.set(0, 0, 0); holder.scale.setScalar(S.scale);
     if (laidFlat() && S.shape === 'ring') { const o = (ringD(S.ringSize) + 2 * S.d) / 1000; holder.position.set(0, S.w / 2000, -(o / 2 + S.h / 1000)); } // lying on its side, stone toward the person
     else if (laidFlat()) { product.rotation.x = -Math.PI / 2; product.position.y += dims().H; } // the sheet lies flat, its short edge toward the person
     else if (plateUp()) { product.rotation.x = Math.PI / 2; product.position.z -= dims().D; } // stood up flat against the wall
@@ -4832,7 +4837,7 @@ function furnPoint(hand) {
   }
 }
 function controlWorld() {
-  const P = dims(), sy = SURF[S.place];
+  const P = dims(), sy = SURF[S.place] + kitLift();
   if (isFurniture()) return furnPoint(false);
   if (typedOn() && (holder.userData.laptop || holder.userData.keyboard)) return keyboardPoint(); // you type on it
   if (S.look === 'luggage' && S.source === 'box') return new V3(0, sy + Math.max(luggageHandle(), (S.h / 1000 + 0.08) * S.scale), -P.D * 0.82); // the pulled-out trolley handle (never lower than it goes: 8 cm over the case)
@@ -4855,7 +4860,7 @@ function controlWorld() {
   return new V3(0, sy + ctrlM(), (holder.userData.ctrlZ || 0) * S.scale); // on the control's own face (a dial stands off the front)
 }
 function targetWorld() {
-  const c = controlWorld(), sy = SURF[S.place];
+  const c = controlWorld(), sy = SURF[S.place] + kitLift();
   if (isFurniture()) return furnPoint(true);
   if (S.face === 'top') return c.add(new V3(0, 0.012, 0));
   if (cupInHand()) return new V3(0, Math.max(c.y - 0.085, sy + 0.052), 0.085); // hand beside a cup under the outlet
@@ -5248,7 +5253,7 @@ function flatTop() {
   return t;
 }
 /* how far the toes stay from big things on the floor (m): room to stand back, and for a door to swing past */
-const APPLIANCE_GAP = { phonebooth: -0.42, evcharger: 0.12, fuelpump: 0.2, podium: 0.06, pingpong: 0.3, tennis: 0.5, hoop: 0.4, goal: 0.6, crate: 0.15, cane: -0.06, umbrellaL: -0.06, piano: 0.12, wagon: 0.08, boxcart: 0.06, handtruck: 0.06, ladder: 0.25, cart: 0.14, shoptrolley: 0.08, servebot: 0.25, dishwasher: 0.3, atm: 0.12, vending: 0.2, kiosk: 0.3, pendant: 0.5, banner: 1.1, aboard: 0.85, signstand: 0.85, fmirror: 1.0, bed: 0.35, fridge: 0.32, washer: 0.16, standac: 0.38, airpurifier: 0.1, bin: 0.12, purifier: 0.25, door: 0.16, luggage: 0.03, wardrobe: 0.3, trolley: 0.18, stroller: 0.12, floorlamp: 0.12 };
+const APPLIANCE_GAP = { phonebooth: -0.42, evcharger: 0.12, fuelpump: 0.2, podium: 0.06, pingpong: 0.3, tennis: 0.5, hoop: 0.4, goal: 0.6, crate: 0.15, cane: -0.06, umbrellaL: -0.06, piano: 0.12, wagon: 0.08, boxcart: 0.06, handtruck: 0.06, ladder: 0.25, cart: 0.14, shoptrolley: 0.08, servebot: 0.25, dishwasher: 0.3, atm: 0.12, vending: 0.2, kiosk: 0.3, pendant: 0.5, banner: 1.1, aboard: 0.85, signstand: 0.85, fmirror: 1.0, bed: 0.35, fridge: 0.32, washer: 0.16, standac: 0.38, airpurifier: 0.1, bin: 0.12, fwaste: 0.12, purifier: 0.25, door: 0.16, luggage: 0.03, wardrobe: 0.3, trolley: 0.18, stroller: 0.12, floorlamp: 0.12 };
 function planHands() {
   const A = S.A, HD = A.hd; FOOT.on = false; STANCE.w = S.look === 'skateboard' && ladderOn() ? clamp((S.w / 1000 / 2 - 0.2) * S.scale, 0.12, 0.26) : 0; // on a skateboard: a foot over each truck
   S.handRest = A.seated ? flatPose() : restPose(); // seated, the hands lie flat on the thighs (or on the beanbag)
@@ -5414,10 +5419,10 @@ function planHands() {
   } else if (S.look === 'cardterm' && S.source === 'box') { // a phone held flat in the palm, its back laid over the screen
     S.plan = { kind: 'press', hp: flatPose(), tip: new V3(-(HD.palmT / 2 + 0.012), HD.palmLen * 0.95, 0) };
     S.pressLocal = human.worldToLocal(c.clone().add(new V3(0, 0.006, 0)));
-  } else if (S.look === 'bin' && S.source === 'box' && dv('op') === 'sensor') { // the open hand held over the sensor, not touching it
+  } else if (binLike() && S.source === 'box' && dv('op') === 'sensor') { // the open hand held over the sensor, not touching it
     S.plan = { kind: 'press', hp: flatPose(), tip: new V3(HD.palmT / 2, HD.palmLen * 0.55, 0) };
     S.pressLocal = human.worldToLocal(c.clone().add(new V3(0, 0.1, 0)));
-  } else if (S.look === 'bin' && S.source === 'box' && dv('op') === 'pedal' && holder.userData.pedal) { // the foot on the pedal, the hands down
+  } else if (binLike() && S.source === 'box' && dv('op') === 'pedal' && holder.userData.pedal) { // the foot on the pedal, the hands down
     S.plan = { kind: 'look', hp: restPose() }; product.updateMatrixWorld(true); human.updateMatrixWorld(true);
     S.pressLocal = human.worldToLocal(c.clone()); FOOT.on = true; FOOT.at = human.worldToLocal(holder.localToWorld(holder.userData.pedal.at.clone()));
   } else if (lookCtrl()) { // only looked at: both hands stay down, the head lifts to the display

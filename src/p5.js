@@ -43,6 +43,7 @@ function refresh(o = {}) {
   S.E = evaluate();
   if (S.E && !isFurniture()) { const E = S.E; seatFeet(S.A, (k, v, level) => E.checks.push({ k, v, level: level === 'warn' ? 'info' : level })); } // seated on a chair at a table, desk or counter: do the feet reach the floor (said, but it is the chair's doing, not the product's)
   ceilChecks(S.E);
+  kitChecks(S.E); ovBuild(); // in a kitchen: what is over, beside and behind it; other sizes outlined over it
   planHands();
   for (let i = 0; i < 4; i++) { const need = torsoNeed(); if (need < 0.003) break; S.torsoBack += need + 0.01; layoutHuman(); layoutProduct(); hugLayout(); human.updateMatrixWorld(true); product.updateMatrixWorld(true); S.E = evaluate(); planHands(); } // a big belly: stood back till the hands are clear of it
   bellyReach(S.E);
@@ -337,11 +338,11 @@ function syncUI() {
   syncDetail();
   { // the surface's own height, for a product set on a table, desk or counter
     const NM = { table: ['테이블', 'Table'], desk: ['책상', 'Desk'], counter: ['조리대', 'Counter'], vanity: ['젠다이 높이', 'Ledge height'], plinth: ['단상 H', 'Plinth H'], air: ['공중 높이', 'Height'], wall: ['벽 중심 높이', 'Wall centre'] };
-    const on = !!NM[S.place] && !isFurniture(), mm = S.place === 'wall' ? (winLook() ? winSill() : wallMid()) : Math.round(SURF[S.place] * 1000), lim = S.place === 'wall' && winLook() ? [0, 2000] : SURF_LIM[S.place] || [400, 1200];
+    const kp = kitSlot() ? 'counter' : S.place, on = !!NM[kp] && !isFurniture(), mm = kp === 'wall' ? (winLook() ? winSill() : wallMid()) : Math.round(SURF[kp] * 1000), lim = kp === 'wall' && winLook() ? [0, 2000] : SURF_LIM[kp] || [400, 1200];
     $('surfRow').hidden = !on;
-    $('surfReset').hidden = !on && !viewDistOn(); $('surfReset').disabled = !(S.surf && ((backOk() && S.surf.back) || S.surf[S.place] != null || (viewDistOn() && S.surf.viewD != null) || (S.place === 'wall' && S.surf.sill != null) || (S.place === 'plinth' && (S.surf.plinthW != null || S.surf.plinthD != null || S.surf.plinthR != null || S.surf.plinthForm != null || S.surf.plinthMat != null))));
+    $('surfReset').hidden = !on && !viewDistOn(); $('surfReset').disabled = !(S.surf && ((kitSlot() && ['counter', 'kitUp', 'kitPrep', 'kitGap', 'kitSide', 'kitStack'].some((k) => S.surf[k] != null)) || (backOk() && S.surf.back) || S.surf[S.place] != null || (viewDistOn() && S.surf.viewD != null) || (S.place === 'wall' && S.surf.sill != null) || (S.place === 'plinth' && (S.surf.plinthW != null || S.surf.plinthD != null || S.surf.plinthR != null || S.surf.plinthForm != null || S.surf.plinthMat != null))));
     if (on && S.place === 'wall' && winLook()) NM.wall = ['창 아래 높이', 'Sill height'];
-    if (on) { $('surfLab').textContent = L(...NM[S.place]); for (const id of ['surfIn', 'surfNum']) { $(id).min = lim[0]; $(id).max = lim[1]; if (document.activeElement !== $(id)) $(id).value = mm; } }
+    if (on) { $('surfLab').textContent = kitSlot() ? L('조리대 높이', 'Worktop height') : L(...NM[S.place]); for (const id of ['surfIn', 'surfNum']) { $(id).min = lim[0]; $(id).max = lim[1]; if (document.activeElement !== $(id)) $(id).value = mm; } }
     { const ok = backOk(); $('backRow').hidden = !ok; $('backHint').hidden = !ok; if (ok) { const [mn, mx] = backLim(), v = clamp((S.surf && S.surf.back) || 0, mn, mx), hug = mx > 600; for (const id of ['backD', 'backDn']) { $(id).min = mn; $(id).max = mx; if (document.activeElement !== $(id)) $(id).value = v; } $('backHint').textContent = hug ? L('기대는 자리에서 mm · −는 앞으로(제품이 책상 끝까지, 가슴과 책상 사이가 벌어져요) · +는 뒤로(사람도 함께 물러나 몸을 숙이고 팔을 뻗어요)', 'mm from where they lean · − forward (the product to the edge, a gap at the chest) · + back (the person goes back too, leaning and reaching)') : L('평소 자리(가장자리에서 5cm 안)에서 mm · −는 앞으로(가장자리까지) · +는 뒤로', 'mm from the usual place (5 cm in from the edge) · − forward, to flush with the edge · + back'); } } // set further back on the table
     $('vanityRows').hidden = !(S.place === 'vanity' && !isFurniture()); if (S.place === 'vanity') for (const [id, v] of [['vanD', vanD()], ['vanDn', vanD()], ['vanGap', vanGap()], ['vanGapn', vanGap()], ['vanSink', vanSink()], ['vanSinkn', vanSink()], ['vanTap', vanTap()], ['vanTapn', vanTap()]]) if (document.activeElement !== $(id)) $(id).value = Math.round(v * 1000);
     const pl = S.place === 'plinth' && !isFurniture();
@@ -351,6 +352,7 @@ function syncUI() {
     if (pl) { const ps = plinthSize(); for (const [id, v] of [['plW', ps.w], ['plWn', ps.w], ['plD', ps.d], ['plDn', ps.d], ['plR', ((S.surf && S.surf.plinthR) || 0) / 1000], ['plRn', ((S.surf && S.surf.plinthR) || 0) / 1000]]) if (document.activeElement !== $(id)) $(id).value = Math.round(v * 1000); }
     for (const b of $('placeSeg').children) { const k = b.dataset.place; if (!NM[k]) continue; const c = k === 'wall' ? Math.round((winLook() ? winSill() : wallMid()) / 10) : Math.round(SURF[k] * 100), nm = { plinth: ['단상', 'Plinth'], air: ['공중', 'Midair'], wall: ['벽', 'Wall'], vanity: ['젠다이', 'Vanity'] }[k] || NM[k]; b.dataset.ko = `${nm[0]} ${c}`; b.dataset.en = `${nm[1]} ${c}`; b.textContent = LANG === 'en' ? b.dataset.en : b.dataset.ko; }
   }
+  syncKit();
   for (const id of ['rH', 'pH']) $(id).disabled = detKind() === 'office' || (S.source === 'box' && (S.shape === 'glasses' || S.shape === 'sunglasses')); // a gas lift, or eyewear sized by its lenses
   if (rowOn()) {
     const r = S.row || [{ n: 'A', w: S.w, d: S.d, h: S.h }], seg = $('unitSeg');
@@ -1000,6 +1002,7 @@ function updateOverlay(pose) {
     const hb = scrBox(visBox(human)), sx = on ? proj(at).x : 0, away = hb && on && sx > (hb.x0 + hb.x1) / 2; // off to the side away from the person, so the leader never crosses the body
     { const el = $('t-sup'); if (el._pl !== pl) { el._pl = pl; el._spot = null; } } // a new support: its tag looks for its place afresh, not where the last one's sat
     callout($('t-sup'), at, on, pl === 'vanity' ? (away ? ['right', 'down', 'left', 'up'] : ['left', 'down', 'right', 'up']) : away ? ['right', 'left', 'down', 'up'] : ['left', 'right', 'down', 'up'], pl === 'vanity' ? null : prodR); } // the ledge's point is beside the product, not under it: nothing to keep clear of there // off to the side with a leader, like the other tags
+  { const el = $('t-kit'), k = KIT_TAG, on = !!k && S.guides && S.view !== 'first'; if (k) { el.textContent = k.t; el.className = `tag kit ${k.lvl}`; } callout(el, k ? k.at : new V3(), on, ['right', 'left', 'up', 'down'], prodR); } // in a kitchen: the tightest clearance, by its line
   void headTop; // the person's tag points at the top of a shoulder, not the air over the head: the shoulder on screen away from the product, the tag off to that side, so its leader never crosses the body
   const shs = [0, 1].map((i) => R.arms[i].sh.getWorldPosition(new V3()).add(new V3(0, R.arms[i].sh.scale.y * 0.8, 0))), shx = shs.map((v) => proj(v).x), px = prodR ? (prodR.x0 + prodR.x1) / 2 : w / 2;
   const dfar = Math.abs(shx[0] - px) - Math.abs(shx[1] - px), far = Math.abs(dfar) < 24 && updateOverlay._far != null ? updateOverlay._far : dfar > 0 ? 0 : 1, side = shx[far] < shx[1 - far] ? 'left' : 'right';
@@ -1206,3 +1209,21 @@ function syncDetail() {
   $('detHint').hidden = !$('detHint').textContent;
 }
 { const a = document.querySelector('.hud-acts'), more = () => a.classList.toggle('more', a.scrollWidth - a.clientWidth - a.scrollLeft > 4); a.addEventListener('scroll', more, { passive: true }); new ResizeObserver(more).observe(a); new MutationObserver(more).observe(a, { subtree: true, attributes: true, childList: true, characterData: true }); } // fades at the right edge while buttons are hidden off it
+
+/* the kitchen picks and their sizes, and the outlined sizes' key */
+function syncKit() {
+  const show = !isFurniture() && S.mode !== 'compare' && S.place !== 'head' && S.place !== 'back' && KIT_SLOTS.some(([k]) => kitOkFor(k)), k = kitSlot();
+  $('kitRows').hidden = !show;
+  if (show) {
+    for (const b of $('kitSeg').children) { const v = b.dataset.v; b.disabled = !!v && !kitOkFor(v); b.setAttribute('aria-pressed', String(v === (k || ''))); }
+    $('kitUpRow').hidden = !k || k === 'util'; $('kitPrepRow').hidden = k !== 'top'; $('kitGapRow').hidden = k !== 'gap' && k !== 'util'; $('kitSideRow').hidden = k !== 'end'; $('kitStackRow').hidden = k !== 'util';
+    if (k === 'gap' || k === 'util') $('kitGapLab').textContent = k === 'util' ? L('세탁기~벽 틈', 'Washer to wall') : L('하부장~냉장고 틈', 'Cabinet to fridge');
+    for (const [id, v] of [['kitUp', kitUp()], ['kitPrep', kitPrep()], ['kitGap', kitGap()], ['kitSide', kitSide()]]) for (const e of [id, id + 'n']) if (document.activeElement !== $(e)) $(e).value = Math.round(v * 1000);
+    for (const b of $('kitStack').children) b.setAttribute('aria-pressed', String(b.dataset.v === (kitStack() ? 'on' : 'off')));
+    $('kitHint').textContent = !k ? L('제품을 주방 안에 두고 상부장·싱크대·냉장고 사이 여유를 mm로 봐요.', 'Set the product in a kitchen and read the room round it in mm.')
+      : { top: L('개수대 · 조리대 · 가열대가 한 줄이에요. 뚜껑을 다 열었을 때 상부장에 닿는지 점선 상자로 보여줘요.', 'Sink, worktop and hob in a row. The dashed box is the lid fully open.'), under: L('싱크대 하부장 문을 열고 안에 둬요. 싱크볼·배수관 아래 높이와 뒤 배관까지 깊이를 봐요.', 'In the cabinet under the sink, doors open: the height under the bowl and drain, the depth to the pipes.'), end: L('하부장 끝 바닥에 둬요. 하부장과 간격, 조리대와 높이 차를 봐요.', 'On the floor at the end of the run: the gap to the cabinets and the height against the worktop.'), gap: L('하부장과 냉장고 사이 틈에 둬요. 틈새 폭을 줄이면서 양옆 여유를 봐요.', 'In the gap between the cabinets and the fridge: narrow it and watch the room each side.'), util: L('다용도실: 세탁기(위에 건조기)와 벽 사이 틈에 둬요.', 'Utility room: in the gap between the washer (a dryer on it) and the wall.') }[k];
+  }
+  { const l = ovList(), on = l.length > 0, a = on && S.ovAvg !== false ? ovAvg(l) : null; if (document.activeElement !== $('ovIn')) $('ovIn').value = S.ovText || ''; $('ovAvg').checked = S.ovAvg !== false; $('ovClr').disabled = !S.ovText;
+    const row = (u, col, b) => `<div><i style="border-color:#${col.toString(16).padStart(6, '0')}"></i>${b ? `<b>${ovEsc(u.n)}</b>` : ovEsc(u.n)}<span>${u.w}×${u.d}×${u.h}</span></div>`;
+    $('ovLeg').innerHTML = on ? l.map((u, i) => row(u, OV_COL[i % OV_COL.length], false)).join('') + (a ? row(a, 0xe0561a, true) : '') + ((S.ovText || '').trim().split(/\n/).filter((x) => x.trim()).length > l.length ? `<div class="muted">${L('읽지 못한 줄이 있어요 · 이름 W×D×H 형식으로 적어 주세요', 'Some lines could not be read · write name W×D×H')}</div>` : '') : ''; }
+}

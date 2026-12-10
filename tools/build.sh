@@ -11,7 +11,7 @@ import os, sys
 root, check = sys.argv[1], sys.argv[2]
 src = os.path.join(root, 'src')
 read = lambda p: open(p, encoding='utf-8', newline='').read()
-parts = ['p2.js', 'p2b.js', 'p2c.js', 'p3.js', 'p3b.js', 'p3c.js', 'p4.js', 'p4b.js', 'p5.js', 'p6.js', 'p7.js', 'p8.js', 'p8b.js', 'p9.js']
+parts = ['p2.js', 'p2b.js', 'p2c.js', 'p3.js', 'p3b.js', 'p3c.js', 'p3k.js', 'p4.js', 'p4b.js', 'p5.js', 'p6.js', 'p7.js', 'p8.js', 'p8b.js', 'p9.js']
 js = ''.join(read(os.path.join(src, p)) for p in parts if os.path.exists(os.path.join(src, p)))
 imp = '<script type="importmap">\n{ "imports": {\n  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",\n  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"\n} }\n</script>\n<script type="module">\n'
 out = os.path.join(root, 'index.html')

@@ -154,7 +154,7 @@ segBind('shapeSeg', 'shape', (v) => {
   if (!own) S.preset = null;
   refresh({ rebuild: true, refit: 'soft' }); // the person's own angle and zoom stay, unless the new form no longer fits the view
 });
-segBind('placeSeg', 'place', (v) => { const was = S.place; S.placeSet = v; S.placeGrp = groupOf(S.pkey); if (S.supOff) { S.supOff = false; S.supPrev = null; if (S.surf) S.surf = { ...S.surf, air: S.supAir }; } S.place = v; if (v === 'desk') deskSeat(); else if (was === 'desk' && S.preDesk) { S.posture = S.preDesk; S.preDesk = null; } refresh({ refit: true }); }); // leaving the desk gives back the posture from before it
+segBind('placeSeg', 'place', (v) => { const was = S.place; if (S.surf && S.surf.kit && kitPlace(S.surf.kit) !== v) { S.surf = { ...S.surf }; delete S.surf.kit; } /* another place: out of the kitchen */ S.placeSet = v; S.placeGrp = groupOf(S.pkey); if (S.supOff) { S.supOff = false; S.supPrev = null; if (S.surf) S.surf = { ...S.surf, air: S.supAir }; } S.place = v; if (v === 'desk') deskSeat(); else if (was === 'desk' && S.preDesk) { S.posture = S.preDesk; S.preDesk = null; } refresh({ refit: true }); }); // leaving the desk gives back the posture from before it
 /* at the desk the person sits on an office chair: a seat height left at another seat's default becomes the office chair's */
 function deskSeat() { if (!S.preDesk) S.preDesk = S.posture; S.posture = 'sit'; if (S.seatMode === 'fixed' && Object.values(PROPS).some((p) => p.h === S.seatH)) S.seatH = PROPS.office.h; }
 segBind('faceSeg', 'face', (v) => { S.face = v; refresh(); });
@@ -297,10 +297,10 @@ function addUnit(left, top) {
 }
 $('unitAddL').addEventListener('click', () => addUnit(true));
 $('unitAddT').addEventListener('click', () => addUnit(false, true));
-function setSurf(v, key) { if (key === 'wallD' && viewDistOn()) key = 'viewD'; const k = key || S.place, lim = k === 'vanD' ? [80, 400] : k === 'vanGap' ? [100, 900] : k === 'vanSink' ? [500, 1400] : k === 'vanTap' ? [50, 400] : k === 'wallD' || k === 'viewD' ? [200, 3000] : k === 'plinthR' ? [0, 200] : k === 'back' ? backLim() : k === 'plinthW' || k === 'plinthD' ? [50, 1500] : (k === 'wall' && winLook() ? [0, 2000] : SURF_LIM[k]) || [400, 1200]; if (!['table', 'desk', 'counter', 'vanity', 'back', 'vanD', 'vanGap', 'vanSink', 'vanTap', 'plinth', 'air', 'wall', 'wallD', 'viewD', 'plinthW', 'plinthD', 'plinthR'].includes(k) || !(v >= lim[0] && v <= lim[1])) return; S.surf = { ...(S.surf || {}), [k === 'wall' && winLook() ? 'sill' : k]: Math.round(v) }; refresh({ rebuild: true, refit: 'soft' }); }
+function setSurf(v, key) { if (key === 'wallD' && viewDistOn()) key = 'viewD'; const k = key || (kitSlot() ? 'counter' : S.place), lim = k === 'vanD' ? [80, 400] : k === 'vanGap' ? [100, 900] : k === 'vanSink' ? [500, 1400] : k === 'vanTap' ? [50, 400] : k === 'wallD' || k === 'viewD' ? [200, 3000] : k === 'plinthR' ? [0, 200] : k === 'back' ? backLim() : k === 'plinthW' || k === 'plinthD' ? [50, 1500] : (k === 'wall' && winLook() ? [0, 2000] : SURF_LIM[k]) || [400, 1200]; if (!['table', 'desk', 'counter', 'vanity', 'back', 'vanD', 'vanGap', 'vanSink', 'vanTap', 'plinth', 'air', 'wall', 'wallD', 'viewD', 'plinthW', 'plinthD', 'plinthR'].includes(k) || !(v >= lim[0] && v <= lim[1])) return; S.surf = { ...(S.surf || {}), [k === 'wall' && winLook() ? 'sill' : k]: Math.round(v) }; refresh({ rebuild: true, refit: 'soft' }); }
 $('surfIn').addEventListener('input', (e) => setSurf(+e.target.value));
 for (const [id, k] of [['plForm', 'plinthForm'], ['plMat', 'plinthMat']]) $(id).addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (!b) return; S.surf = { ...(S.surf || {}), [k]: b.dataset.v }; refresh({ rebuild: true }); }); // the plinth: a cube or a cylinder, solid or glass
-$('surfReset').addEventListener('click', () => { if (!S.surf) return; const n = { ...S.surf }; delete n[S.place]; delete n.back; if (S.place === 'plinth') { delete n.plinthW; delete n.plinthD; delete n.plinthR; delete n.plinthForm; delete n.plinthMat; } if (S.place === 'wall') { delete n.wallD; delete n.sill; } if (S.place === 'vanity') { delete n.vanD; delete n.vanGap; delete n.vanSink; delete n.vanTap; } delete n.viewD; S.surf = n; refresh({ rebuild: true, refit: true }); }); // the table, desk, counter, plinth or height back to its default
+$('surfReset').addEventListener('click', () => { if (!S.surf) return; const n = { ...S.surf }; if (kitSlot()) for (const k of ['counter', 'kitUp', 'kitPrep', 'kitGap', 'kitSide', 'kitStack']) delete n[k]; delete n[S.place]; delete n.back; if (S.place === 'plinth') { delete n.plinthW; delete n.plinthD; delete n.plinthR; delete n.plinthForm; delete n.plinthMat; } if (S.place === 'wall') { delete n.wallD; delete n.sill; } if (S.place === 'vanity') { delete n.vanD; delete n.vanGap; delete n.vanSink; delete n.vanTap; } delete n.viewD; S.surf = n; refresh({ rebuild: true, refit: true }); }); // the table, desk, counter, plinth or height back to its default
 $('surfNum').addEventListener('change', (e) => setSurf(+e.target.value));
 for (const [id, k] of [['backD', 'back'], ['plW', 'plinthW'], ['plD', 'plinthD'], ['plR', 'plinthR'], ['wallD', 'wallD'], ['vanD', 'vanD'], ['vanGap', 'vanGap'], ['vanSink', 'vanSink'], ['vanTap', 'vanTap']]) { $(id).addEventListener('input', (e) => setSurf(+e.target.value, k)); $(id + 'n').addEventListener('change', (e) => setSurf(+e.target.value, k)); }
 /* detail sizes: a slider or a number sets one part; a button picks a material or armrests on/off */
@@ -743,7 +743,7 @@ $('wReset').addEventListener('click', () => { S.bmi = PERSONAS[S.persona].bmi; r
 $('sReset').addEventListener('click', () => { S.scale = 1; refresh({ rebuild: true }); });
 $('cReset').addEventListener('click', () => { if (topCtrl()) { S.ctrlTop = null; refresh({ rebuild: true }); return; } S.ctrl = ctrlDefault(); S.ctrlWant = null; refresh(); });
 
-const HKEYS = ['surf', 'det', 'row', 'pick', 'persona', 'height', 'bmi', 'stoop', 'step', 'bow', 'posture', 'source', 'preset', 'pkey', 'name', 'shape', 'style', 'look', 'noHand', 'noCtrl', 'parts', 'pbase', 'cup', 'w', 'd', 'h', 'scale', 'place', 'face', 'ctrl', 'action', 'mode', 'base', 'screen', 'seatMode', 'seatH', 'lift', 'ringSize'];
+const HKEYS = ['surf', 'ovText', 'ovAvg', 'det', 'row', 'pick', 'persona', 'height', 'bmi', 'stoop', 'step', 'bow', 'posture', 'source', 'preset', 'pkey', 'name', 'shape', 'style', 'look', 'noHand', 'noCtrl', 'parts', 'pbase', 'cup', 'w', 'd', 'h', 'scale', 'place', 'face', 'ctrl', 'action', 'mode', 'base', 'screen', 'seatMode', 'seatH', 'lift', 'ringSize'];
 const hist = { list: [], i: -1, timer: 0 };
 const snap = () => Object.fromEntries(HKEYS.map((k) => [k, S[k]]));
 function commit() {
@@ -921,3 +921,17 @@ function showVisits() { const el = document.querySelector('#board .bvis'); if (!
     VISITS.d = d || 0; VISITS.t = t; showVisits(); // shown in the guestbook, beside Post
   });
 }
+
+/* the kitchen round the product: where in it, and its sizes */
+$('kitSeg').addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (!b || b.disabled) return; const v = b.dataset.v, n = { ...(S.surf || {}) };
+  if (v) n.kit = v; else delete n.kit; S.surf = n;
+  const pl = v ? kitPlace(v) : null, pb = pl && $('placeSeg').querySelector(`[data-place="${pl}"]`);
+  if (pb && S.place !== pl) pb.click(); else refresh({ refit: true }); });
+for (const k of ['kitUp', 'kitPrep', 'kitGap', 'kitSide']) { const set = (v) => { const r = $(k), lo = +r.min, hi = +r.max; if (!(v >= lo && v <= hi)) return; S.surf = { ...(S.surf || {}), [k]: Math.round(v) }; refresh({ refit: 'soft' }); };
+  $(k).addEventListener('input', (e) => set(+e.target.value)); $(k + 'n').addEventListener('change', (e) => set(+e.target.value)); }
+$('kitStack').addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (!b) return; S.surf = { ...(S.surf || {}), kitStack: b.dataset.v }; refresh({ refit: 'soft' }); });
+/* other products' sizes outlined over this one */
+$('ovIn').addEventListener('input', (e) => { S.ovText = e.target.value.slice(0, 3000); refresh(); });
+$('ovEx').addEventListener('click', () => { S.ovText = (S.ovText && S.ovText.trim() ? S.ovText.trim() + '\n' : '') + OV_EX; refresh({ refit: 'soft' }); });
+$('ovClr').addEventListener('click', () => { S.ovText = ''; refresh(); });
+$('ovAvg').addEventListener('change', (e) => { S.ovAvg = e.target.checked; refresh(); });

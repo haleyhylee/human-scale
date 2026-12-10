@@ -115,7 +115,7 @@ function ceilShape(W, D, T, a) {
 }
 
 /* things that are white unless you pick a colour: glazed ceramics (cups, bowls, plates, sanitaryware) and a t-shirt. The orange swatch then means orange */
-const whiteDef = () => typeof S !== 'undefined' && S.source !== 'model' && ((S.shape === 'cup' && (dv('mat') || { mug: 'solid', glass: 'glass' }[S.style] || 'ceramic') === 'ceramic') || (S.look === 'bowl' && (dv('mat') || 'ceramic') === 'ceramic') || S.look === 'tshirt' || (S.look === 'tocup' && dv('cupm') !== 'clear') || S.style === 'toilet' || S.look === 'basin' || S.look === 'kiosk');
+const whiteDef = () => typeof S !== 'undefined' && S.source !== 'model' && ((S.shape === 'cup' && (dv('mat') || { mug: 'solid', glass: 'glass' }[S.style] || 'ceramic') === 'ceramic') || (S.look === 'bowl' && (dv('mat') || 'ceramic') === 'ceramic') || S.look === 'tshirt' || (S.look === 'tocup' && dv('cupm') !== 'clear') || S.style === 'toilet' || S.look === 'basin' || S.look === 'kiosk' || S.look === 'fwaste');
 const WHITE_GLAZE = '#f3f1ec';
 const prodCol = () => (typeof S !== 'undefined' && S.color) || (whiteDef() ? WHITE_GLAZE : tok('--foam')); // the product's colour: chosen, or its own white, or the site orange
 const foamHex = () => '#' + new THREE.Color(tok('--foam')).getHexString();

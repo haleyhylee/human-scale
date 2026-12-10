@@ -1302,6 +1302,19 @@ svg.ic.xmark { width: 18px; height: 18px; }
 .exrow #grpToggle { width: auto; gap: 3px; padding: 0 2px 0 6px; } .exrow #grpToggle .gtl { font: 500 12px var(--font-body); white-space: nowrap; } /* the words with the icon: what it does at a glance */
 .exrow .pstep { flex-direction: row; gap: 0; }
 .pprev.empty .pprev-t { padding-left: 0; }
+.pane #kitSeg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 4px; }
+.pane #kitSeg button { height: 30px; min-height: 30px; padding: 0 4px; border: 1px solid var(--line); border-radius: 0; background: #fff; font: 400 12px/1 var(--font-body); color: var(--ink-2); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: clip; cursor: pointer; }
+.pane #kitSeg button:hover:not(:disabled) { border-color: var(--mute); color: var(--ink); }
+.pane #kitSeg button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: #fff; font-weight: 500; }
+.pane #kitSeg button:disabled { border-color: #f2f2f2; color: #d0d0d0; cursor: default; }
+.pane #kitRows { margin-top: 6px; } .pane #kitRows .kitlab { margin: 4px 0 0; } .pane #kitRows .surfrow { padding-top: 5px; padding-bottom: 5px; }
+.pane #kitStack { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.ovbox { margin-top: 12px; } .ovbox .label .reset + .reset { margin-left: 8px; }
+.ovbox textarea { width: 100%; min-width: 0; box-sizing: border-box; border: 1px solid var(--line); border-radius: 0; background: #fff; color: var(--ink); padding: 7px 9px; font: 400 12px/1.5 var(--font-body); resize: vertical; margin-top: 4px; }
+.ovbox .ovavg { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 6px; font-size: 12px; color: var(--ink-2); } .ovbox .ovavg label { display: flex; align-items: center; gap: 6px; } .ovbox .ovavg .reset { position: static; margin: 0; }
+.ovleg { display: grid; gap: 3px; margin-top: 6px; font-size: 11.5px; color: var(--ink-2); } .ovleg:empty { display: none; }
+.ovleg div { display: flex; gap: 6px; align-items: center; } .ovleg i { width: 10px; height: 10px; flex: none; border: 2px solid; } .ovleg b { font-weight: 600; color: var(--ink); } .ovleg span { margin-left: auto; font-variant-numeric: tabular-nums; }
+.tag.kit { font-weight: 600; } .tag.kit.good { color: #1f7a47; } .tag.kit.warn { color: #9a6c00; } .tag.kit.bad { color: #c0261f; }
 #pprevHintT { display: none; }
 @media (max-width: 860px), (hover: none) { .exrow .exl .muted { display: none; } #pprevHint { display: none; } .pprev.empty #pprevHintT { display: inline; } } /* nothing to point with: no hover hints; the empty box says to tap */
 /* boxed picks: the picked one a black box with white words, so it reads as pressed at a glance */
@@ -1702,6 +1715,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
       <div class="tag unit" id="t-u1" hidden></div>
       <div class="tag unit" id="t-u2" hidden></div>
       <div class="tag target" id="t-tg" hidden></div>
+      <div class="tag kit" id="t-kit" hidden></div>
     </div>
     <!-- the old view row: kept for the view logic, the new left column drives it -->
     <div class="views" id="views" hidden>
@@ -1917,6 +1931,12 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
               <input type="range" id="ringIn" min="1" max="30" step="1">
             </div>
             <p class="hint" id="dimStep"></p>
+            <div class="ovbox" id="ovBox">
+              <div class="label"><span data-en="Outline other sizes">다른 제품 크기 겹쳐보기</span><button type="button" class="reset" id="ovEx" data-en="Example">예시</button></div>
+              <textarea id="ovIn" rows="3" spellcheck="false" placeholder="한 줄에 하나씩: 이름 W×D×H&#10;예) 쿠쿠 CFD-C151MONW 300×450×530" data-en-ph="One a line: name W×D×H&#10;e.g. Brand X 300×450×530"></textarea>
+              <div class="ovavg"><label><input type="checkbox" id="ovAvg" checked> <span data-en="Average box">평균 박스도 보기</span></label><button type="button" class="reset" id="ovClr" data-en="Clear">지우기</button></div>
+              <div class="ovleg" id="ovLeg"></div>
+            </div>
             <p class="hint" id="furnHint" hidden></p>
           </div>
           <div class="field" id="partsField" hidden>
@@ -1960,6 +1980,16 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
               <button type="button" data-place="back" data-en="On the back" hidden>등에 메기</button>
             </div>
             <div class="dimrow surfrow" id="surfRow" hidden><label for="surfIn" id="surfLab">높이</label><input type="range" id="surfIn" min="400" max="1200" step="5" aria-label="놓는 곳 높이" data-en-aria="Surface height"><input type="number" id="surfNum" inputmode="decimal" min="400" max="1200" step="1"></div>
+            <div id="kitRows" hidden>
+              <div class="label kitlab"><span data-en="Kitchen around it">주방에 놓고 보기</span> <span class="muted" data-en="cabinets, sink, fridge">상부장·하부장·냉장고</span></div>
+              <div id="kitSeg" role="group" aria-label="주방 배치" data-en-aria="Kitchen placement"><button type="button" data-v="" data-en="Off">끄기</button><button type="button" data-v="top" data-en="On worktop">조리대 위</button><button type="button" data-v="under" data-en="Under sink">싱크대 아래</button><button type="button" data-v="end" data-en="End of run">하부장 옆</button><button type="button" data-v="gap" data-en="Fridge gap">냉장고 틈새</button><button type="button" data-v="util" data-en="Utility room">다용도실</button></div>
+              <div class="dimrow surfrow" id="kitUpRow"><label for="kitUp" data-en="Cabinet gap">상부장 간격</label><input type="range" id="kitUp" min="300" max="1000" step="10"><input type="number" id="kitUpn" inputmode="decimal" min="300" max="1000" step="1"></div>
+              <div class="dimrow surfrow" id="kitPrepRow"><label for="kitPrep" data-en="Worktop space">조리대 폭</label><input type="range" id="kitPrep" min="400" max="1500" step="10"><input type="number" id="kitPrepn" inputmode="decimal" min="400" max="1500" step="1"></div>
+              <div class="dimrow surfrow" id="kitGapRow"><label for="kitGap" id="kitGapLab" data-en="Gap width">틈새 폭</label><input type="range" id="kitGap" min="100" max="1500" step="5"><input type="number" id="kitGapn" inputmode="decimal" min="100" max="1500" step="1"></div>
+              <div class="dimrow surfrow" id="kitSideRow"><label for="kitSide" data-en="From cabinets">하부장과 간격</label><input type="range" id="kitSide" min="0" max="600" step="5"><input type="number" id="kitSiden" inputmode="decimal" min="0" max="600" step="1"></div>
+              <div class="dimrow surfrow" id="kitStackRow"><label data-en="Dryer">건조기</label><div class="seg" id="kitStack" role="group"><button type="button" data-v="on" data-en="Stacked">세탁기 위에</button><button type="button" data-v="off" data-en="None">없음</button></div></div>
+              <p class="hint" id="kitHint"></p>
+            </div>
             <div class="dimrow surfrow" id="backRow" hidden><label for="backD" data-en="Front / back">앞뒤 위치</label><input type="range" id="backD" min="-50" max="600" step="10" aria-label="제품 앞뒤 위치 (−는 앞으로, +는 뒤로)" data-en-aria="Product front to back (− forward, + back)"><input type="number" id="backDn" inputmode="decimal" min="-50" max="600" step="1"></div>
             <p class="hint" id="backHint" hidden data-en="mm from the usual place (5 cm in from the edge) · − forward, to flush with the edge · + back">평소 자리(가장자리에서 5cm 안)에서 mm · −는 앞으로(가장자리까지) · +는 뒤로</p>
             <div class="seg full" id="laySeg" hidden style="margin-top:8px"><button type="button" data-v="stand" data-en="Stood up">세워 두기</button><button type="button" data-v="flat" data-en="Laid flat">눕혀 두기</button></div>

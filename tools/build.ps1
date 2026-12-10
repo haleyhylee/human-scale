@@ -5,7 +5,7 @@ $ErrorActionPreference = 'Stop'
 $enc = New-Object System.Text.UTF8Encoding($false)
 $src = Join-Path $Root 'src'
 if (-not $Out) { $Out = Join-Path $Root 'index.html' }
-$parts = 'p2.js','p2b.js','p2c.js','p3.js','p3b.js','p3c.js','p4.js','p4b.js','p5.js','p6.js','p7.js','p8.js','p8b.js','p9.js'
+$parts = 'p2.js','p2b.js','p2c.js','p3.js','p3b.js','p3c.js','p3k.js','p4.js','p4b.js','p5.js','p6.js','p7.js','p8.js','p8b.js','p9.js'
 $js = ($parts | Where-Object { Test-Path (Join-Path $src $_) } | ForEach-Object { [IO.File]::ReadAllText((Join-Path $src $_), $enc) }) -join ''
 $imp = "<script type=`"importmap`">`n{ `"imports`": {`n  `"three`": `"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js`",`n  `"three/addons/`": `"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/`"`n} }`n</script>`n<script type=`"module`">`n"
 $cur = [IO.File]::ReadAllText((Join-Path $Root 'index.html'), $enc)
