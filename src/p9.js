@@ -733,7 +733,8 @@ if (PV) {
   ];
   const seen = (t) => { try { return !!localStorage.getItem(t.key); } catch { return true; } };
   let tip = null, cur = null, timer = 0, io = null;
-  const off = () => { removeEventListener('resize', hide); document.removeEventListener('scroll', hide, true); clearTimeout(timer); };
+  let rs = 0; const onScroll = () => { hide(); clearTimeout(rs); rs = setTimeout(next, 1200); }; // a scroll puts it away for now; it comes back once the scrolling stops
+  const off = () => { removeEventListener('resize', hide); document.removeEventListener('scroll', onScroll, true); clearTimeout(timer); };
   const hide = () => { if (!tip) return; tip.remove(); tip = null; off(); cur = null; }; // gone for now, to come back later (the layout changed under it)
   const done = () => { if (!tip) return; const t = cur; tip.remove(); tip = null; off(); cur = null; try { localStorage.setItem(t.key, '1'); } catch {} setTimeout(next, 700); }; // seen: the next one, a moment later
   const inView = (r) => r.width && r.bottom > 0 && r.top < innerHeight && r.left >= 0 && r.right <= innerWidth;
@@ -754,7 +755,7 @@ if (PV) {
     tip.classList.toggle('mid', !!t.mid); tip.classList.toggle('up', !t.mid && up); // the view itself: in it, low down, no pointer; above its button: the pointer under it, down to it
     tip.style.setProperty('--ax', `${r.left + r.width / 2 - parseFloat(tip.style.left)}px`);
     tip.addEventListener('click', done); btn.addEventListener(t.mid ? 'pointerdown' : 'click', () => { if (cur === t) done(); }, { once: true });
-    addEventListener('resize', hide); document.addEventListener('scroll', done, true); // it does not follow a scroll: it goes
+    addEventListener('resize', hide); document.addEventListener('scroll', onScroll, true); // it does not follow a scroll: it steps aside until the scrolling stops
     timer = setTimeout(done, 9000);
   };
   new MutationObserver(() => { if (app.classList.contains('full') || app.classList.contains('focus')) hide(); else setTimeout(next, 500); }).observe(app, { attributes: true, attributeFilter: ['class'] }); // the view alone: the pointers wait for the panels
