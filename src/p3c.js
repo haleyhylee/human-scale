@@ -406,6 +406,10 @@ const cardLike = () => S.source === 'box' && (S.pkey === 'card' || S.pkey === 'p
 DETAIL.photocard = [{ k: 'orient', ko: '방향', en: 'Orientation', opts: [['v', '세로', 'Portrait'], ['h', '가로', 'Landscape']], def: 'v', apply: true }, DR('corner', '귀도리 (모서리 R)', 'Corner radius', 0, 10, 3, 0.5),
   { k: 'coat', ko: '코팅', en: 'Coating', opts: [['matte', '무광', 'Matte'], ['gloss', '유광', 'Gloss'], ['holo', '홀로그램', 'Holographic']], def: 'matte' }];
 DETAIL.trophy = [{ k: 'tbase', ko: '받침', en: 'Base', opts: [['on', '받침 있음', 'With base'], ['off', '받침 없음', 'No base']], def: 'on' }, { ...MAT_ROW, opts: MAT_ROW.opts.filter(([k]) => k !== 'leather') }, ANOD_ROW];
+DETAIL.elevcall = [{ k: 'elev', ko: '엘리베이터', en: 'Elevator', opts: [['on', '보이기', 'Shown'], ['off', '버튼만', 'Button only']], def: 'on' },
+  { k: 'elDoor', ko: '문', en: 'Doors', opts: [['closed', '닫힘', 'Shut'], ['open', '열림 (안쪽 크기)', 'Open (car size)']], def: 'closed', show: () => dv('elev') !== 'off' },
+  ...[DR('elDW', '문 폭', 'Door width', 700, 1500, 900, 10), DR('elDH', '문 높이', 'Door height', 1800, 2600, 2100, 10), DR('elGap', '문과 버튼 간격', 'Doors to the button', 100, 1500, 300, 10)].map((r) => ({ ...r, show: () => dv('elev') !== 'off' })),
+  ...[DR('elCW', '엘리베이터 폭 (안쪽)', 'Car width (inside)', 900, 3000, 1600, 10), DR('elCD', '엘리베이터 깊이 (안쪽)', 'Car depth (inside)', 900, 3000, 1400, 10), DR('elCH', '엘리베이터 높이 (안쪽)', 'Car height (inside)', 2000, 3000, 2300, 10)].map((r) => ({ ...r, show: () => dv('elev') !== 'off' && dv('elDoor') === 'open' }))];
 DETAIL.dmirror = [{ k: 'form', ko: '거울 모양', en: 'Mirror shape', opts: [['round', '원형', 'Round'], ['oval', '타원', 'Oval'], ['rect', '사각', 'Rectangle']], def: 'round' },
   DR('tilt', '거울 각도 (0° = 수직, +는 위가 뒤로)', 'Mirror angle (0° upright, + leans back)', -80, 80, 10, 1, '°'), DR('mdepth', '프레임 두께 (거울 앞으로)', 'Frame depth (out in front of the glass)', 12, 200, 12, 1), { k: 'hug', ko: '사람 자세', en: 'Pose', opts: [['off', '보기', 'Looking'], ['on', '안고 기대기', 'Hug and lean']], def: 'off' }, { ...DR('press', '얼굴 밀착 (겹쳐 보기)', 'Face pressed in (overlap)', 0, 200, 0, 5), show: () => S.mode === 'use' }, { k: 'stand', ko: '받침', en: 'Stand', opts: [['fork', 'U자 받침', 'Fork'], ['post', '기둥', 'Post'], ['cyl', '원통', 'Cylinder']], def: 'fork' }, MAT_ROW, ANOD_ROW];
 DETAIL.tshirt = [{ k: 'tsize', ko: '사이즈', en: 'Size', opts: [['auto', '사람에 맞게', 'Fit person'], ['110', '키즈 110', 'Kids 110'], ['130', '키즈 130', 'Kids 130'], ['150', '키즈 150', 'Kids 150'], ...['XS', 'S', 'M', 'L', 'XL', 'XXL'].map((k) => [k, k, k])], def: 'auto', apply: true },
@@ -490,6 +494,7 @@ function detKind() {
   if (S.look === 'mushroom' && S.source === 'box') return mushForm() === 'sphere' ? 'mushroomS' : 'mushroom';
   if (S.look === 'kettle' && S.source === 'box') return 'kettle';
   if (S.look === 'teddy') return 'teddy';
+  if (S.look === 'elevcall' && S.source === 'box') return 'elevcall';
   if (S.look === 'trophy' && S.source === 'box') return 'trophy';
   if ((S.look === 'pendant' || S.look === 'armlamp' || S.look === 'tasklamp') && S.source === 'box') return S.look;
   if (S.look === 'shelf' && S.source === 'box') return 'shelf';
@@ -4489,6 +4494,26 @@ function plainSolid(group, W, D, Hh) {
   let fm = im; if (coat && coat !== 'matte') { const base = im || mats.paper; fm = new THREE.MeshPhysicalMaterial({ map: base.map || null, color: base.map ? 0xffffff : base.color, roughness: coat === 'gloss' ? 0.12 : 0.22, metalness: coat === 'holo' ? 0.35 : 0, clearcoat: 1, clearcoatRoughness: 0.05, iridescence: coat === 'holo' ? 1 : 0, iridescenceIOR: 1.6, iridescenceThicknessRange: [120, 900] }); } // gloss: a clear shine; holographic: a rainbow sheen that shifts as it turns
   if (fm) { const f = new THREE.Mesh(face(), fm); f.userData.own = true; f.userData.decal = true; f.receiveShadow = true; group.add(f); } // your image printed on the sheet's face
 }
+/* beside the elevator call button: the elevator itself, its doors in an opening in the wall (to the person's left of the panel), a steel frame round them,
+   and the car behind (seen through the doors when they are open); every size set in the details */
+const elevOn = () => S.source === 'box' && S.look === 'elevcall' && S.place === 'wall' && dv('elev') !== 'off';
+function elevBuild(g, E, P, w) {
+  const mm = (k) => (+dv(k) || 0) / 1000, dw = mm('elDW'), dh = mm('elDH'), cw = Math.max(mm('elCW'), dw), cd = mm('elCD'), ch = Math.max(mm('elCH'), dh), gap = mm('elGap'), open = dv('elDoor') === 'open';
+  const t = 0.12, zf = -P.D, zc = zf - t / 2, wh = Math.max(S.ceil.on ? S.ceil.h / 1000 : 2.6, ch + 0.25), dc = E.c - P.W / 2 - gap - dw / 2, x0 = dc - dw / 2, x1 = dc + dw / 2;
+  const L = Math.min(E.c - w / 2, dc - cw / 2 - 0.4), R = Math.max(E.c + w / 2, dc + cw / 2 + 0.2), wm = mats.surfaceTop, m = pubMats();
+  box(g, x0 - L, wh, t, (L + x0) / 2, wh / 2, zc, wm); box(g, R - x1, wh, t, (x1 + R) / 2, wh / 2, zc, wm); box(g, dw, wh - dh, t, dc, (dh + wh) / 2, zc, wm); // the wall, with the door opening through it
+  const fw = 0.06, fz = zf + 0.006; box(g, fw, dh + fw, 0.012, x0 - fw / 2, (dh + fw) / 2, fz, m.steel); box(g, fw, dh + fw, 0.012, x1 + fw / 2, (dh + fw) / 2, fz, m.steel); box(g, dw + 2 * fw, fw, 0.012, dc, dh + fw / 2, fz, m.steel); // the frame round the doors
+  box(g, dw + 2 * fw, 0.006, 0.09, dc, 0.003, zf - 0.03, m.steel); // the sill
+  const lw = dw / 2, lz = zf - t - 0.02;
+  if (!open) for (const sx of [-1, 1]) box(g, lw - 0.002, dh, 0.03, dc + sx * lw / 2, dh / 2, lz, m.steel); // the two leaves, shut
+  else for (const sx of [-1, 1]) box(g, lw, dh, 0.03, dc + sx * (lw + lw / 2 - 0.02), dh / 2, lz - 0.035, m.steel); // slid aside behind the wall
+  if (!open) return; // shut: the car behind the wall is not seen
+  const zb = zf - t - 0.06, cz = zb - cd / 2, ct = 0.04, cm = mats.surface; // the car: inner size as set
+  box(g, cw + 2 * ct, ct, cd + ct, dc, -ct / 2, cz - ct / 2, cm); box(g, cw + 2 * ct, ct, cd + ct, dc, ch + ct / 2, cz - ct / 2, cm); // floor and ceiling
+  box(g, cw + 2 * ct, ch, ct, dc, ch / 2, zb - cd - ct / 2, cm); for (const sx of [-1, 1]) box(g, ct, ch, cd, dc + sx * (cw / 2 + ct / 2), ch / 2, cz, cm); // back and sides
+  box(g, Math.max(0.001, (cw - dw) / 2), dh, 0.02, dc - dw / 2 - (cw - dw) / 4, dh / 2, zb + 0.01, cm); box(g, Math.max(0.001, (cw - dw) / 2), dh, 0.02, dc + dw / 2 + (cw - dw) / 4, dh / 2, zb + 0.01, cm); // the car's front either side of its doorway
+  box(g, cw, ch - dh, 0.02, dc, (dh + ch) / 2, zb + 0.01, cm);
+}
 function buildSurface() {
   disposeGroup(surface);
   surface.userData.desk = null;
@@ -4539,7 +4564,8 @@ function buildSurface() {
       box(surface, x0 - L, top, t, (L + x0) / 2, top / 2, -t / 2, mats.surfaceTop); box(surface, R - x1, top, t, (x1 + R) / 2, top / 2, -t / 2, mats.surfaceTop);
       if (y0 > 0.001) box(surface, P.W, y0, t, E.c, y0 / 2, -t / 2, mats.surfaceTop);
       if (top - y1 > 0.001) box(surface, P.W, top - y1, t, E.c, (y1 + top) / 2, -t / 2, mats.surfaceTop);
-    } else { const wh = S.ceil.on ? S.ceil.h / 1000 : 2.6; box(surface, w, wh, 0.12, E.c, wh / 2, -P.D - 0.06, mats.surfaceTop); } // up to the ceiling, when there is one // a shade darker, so a white sheet on it shows
+    } else if (elevOn()) elevBuild(surface, E, P, w);
+    else { const wh = S.ceil.on ? S.ceil.h / 1000 : 2.6; box(surface, w, wh, 0.12, E.c, wh / 2, -P.D - 0.06, mats.surfaceTop); } // up to the ceiling, when there is one // a shade darker, so a white sheet on it shows
   } else if (S.place === 'plinth') { // a plain cube, its size set on its own
     const pl = plinthSize(), glass = S.surf && S.surf.plinthMat === 'glass', pm = glass ? TOP_MAT.glass : mats.surface; // solid, or glass
     const pr = Math.min(((S.surf && S.surf.plinthR) || 0) / 1000, Math.min(pl.w, pl.d) / 2 - 0.001);
