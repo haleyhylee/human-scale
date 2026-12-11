@@ -855,8 +855,8 @@ function sceneState() {
 async function sceneCode() { for (const C of [controlsO, controlsP]) { const d = C.enableDamping; C.enableDamping = false; C.update(); C.enableDamping = d; } // a turn still easing out: settled first
   return 'HS1-' + b64u(await squeeze(new TextEncoder().encode(JSON.stringify(sceneState())))); }
 async function readScene(code) { try { if (isShort(code)) { const r = await fetch(`${SCENE_API}?c=${encodeURIComponent(String(code).trim().toUpperCase())}`); if (!r.ok) return null; code = (await r.json()).code; } const m = String(code).match(SCENE_RE); if (!m) return null; const st = JSON.parse(new TextDecoder().decode(await squeeze(unb64u(m[0].slice(4)), 'in'))); return st && typeof st === 'object' && st.pkey ? st : null; } catch { return null; } }
-async function applyScene(code) {
-  const st = await readScene(code); if (!st) return false;
+async function applyScene(code) { const st = await readScene(code); return st ? applyState(st) : false; }
+function applyState(st) {
   if (hist.timer) commit();
   SCENE_HOLD = true; if (turnOff) turnOff();
   const keep = {}; for (const k of SCENE_KEYS) if (k in st) keep[k] = st[k];
@@ -961,6 +961,12 @@ async function buildScene() {
     const open = () => applyScene(it.code); c.addEventListener('click', open); c.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target === c) open(); });
     return c;
   };
+  const defCard = () => { // the scene a first visit opens with: always first, kept in the page, not on the server
+    const c = document.createElement('div'); c.className = 'scard sdef'; c.tabIndex = 0; c.setAttribute('role', 'button'); c.title = L('처음 화면으로', 'Back to the start');
+    const im = document.createElement('div'); im.className = 'scimg'; const i = document.createElement('img'); i.alt = ''; i.loading = 'lazy'; i.src = 'scene-default.jpg'; im.append(i);
+    const t = document.createElement('div'); t.className = 'sctx'; const b = document.createElement('b'); b.textContent = L('기본 장면', 'Default scene'); t.append(b);
+    c.append(im, t); const open = () => applyState(DEF_ST()); c.addEventListener('click', open); c.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target === c) open(); });
+    return c; };
   const note = (t) => { const p = document.createElement('p'); p.className = 'sempty'; p.textContent = t; return p; };
   let drawN = 0;
   const draw = async () => {
@@ -972,7 +978,7 @@ async function buildScene() {
     if (sceneTab === 'mine') { const a = myScenes(); grid.replaceChildren(...(a.length ? a.map((it) => card(it, true)) : [note(L('저장한 장면이 여기 모여요 (이 브라우저에만 저장돼요)', 'Scenes you save show here (in this browser only)'))])); return; }
     grid.replaceChildren(note(L('불러오는 중…', 'Loading…')));
     try { const r = await fetch(`${SCENE_API}?sort=${sceneSort}${sceneFresh ? `&_=${Date.now()}` : ''}`); sceneFresh = false; if (!r.ok) throw 0; const j = await r.json(); if (sceneTab !== 'all' || n !== drawN || !grid.isConnected) return;
-      const many = j.items.length >= 12; q('.ssort').hidden = !many; if (!many) j.items.sort((a, b) => b.t - a.t); /* a few: newest first, no choice of order until there are enough to sort */ grid.replaceChildren(...(j.items.length ? j.items.map((it) => card(it, false)) : [note(L('아직 공유된 장면이 없어요. 첫 장면을 올려 주세요!', 'No shared scenes yet. Be the first!'))])); }
+      const many = j.items.length >= 12; q('.ssort').hidden = !many; if (!many) j.items.sort((a, b) => b.t - a.t); /* a few: newest first, no choice of order until there are enough to sort */ grid.replaceChildren(defCard(), ...j.items.map((it) => card(it, false))); }
     catch { grid.replaceChildren(note(L('갤러리를 불러오지 못했어요', "Couldn't load the gallery"))); }
   };
   for (const b of q('.stabs').querySelectorAll('[data-t]')) b.addEventListener('click', () => { sceneTab = b.dataset.t; draw(); });
@@ -995,4 +1001,11 @@ async function buildScene() {
     }
   };
 }
-{ const u = new URLSearchParams(location.search).get('scene'); if (u && sceneIsCode(u)) applyScene(u).then((ok) => { if (ok) history.replaceState(null, '', location.pathname); }); } // a shared link: open its scene
+const DEF0 = JSON.stringify((() => { const st = sceneState(); for (const k of SCENE_KEYS) if (!(k in st)) st[k] = null; return st; })()), DEF_ST = () => JSON.parse(DEF0); // the setup a first visit opens with (its camera too)
+{ // the scene as it was left: kept on leaving or reloading the page, opened again next time (a shared link wins)
+  const save = () => { try { localStorage.setItem('hs-last', JSON.stringify(sceneState())); } catch {} };
+  addEventListener('pagehide', save); document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+  const u = new URLSearchParams(location.search).get('scene');
+  if (u && sceneIsCode(u)) applyScene(u).then((ok) => { if (ok) history.replaceState(null, '', location.pathname); }); // a shared link: open its scene
+  else { let st = null; try { st = JSON.parse(localStorage.getItem('hs-last') || 'null'); } catch {} if (st && st.pkey) { try { applyState(st); } catch { try { localStorage.removeItem('hs-last'); } catch {} } } }
+}
