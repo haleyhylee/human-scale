@@ -3811,6 +3811,41 @@ const MAT_ROW = { k: 'mat', ko: '재질', en: 'Material', opts: [['solid', '솔�
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
   TOP_MAT.wood.map = t; TOP_MAT.wood.color.set(0xffffff); TOP_MAT.wood.needsUpdate = true;
 }
+{ // leather and ceramic you can tell at a glance: drawn in the shader from where each point sits in the world (mm-scale, so the same on a ring and a sofa), with no UVs to need
+  const NZ = `varying vec3 vWP;
+float h31(vec3 p){ p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
+vec3 h33(vec3 p){ p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }
+float vn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(h31(i), h31(i + vec3(1,0,0)), f.x), mix(h31(i + vec3(0,1,0)), h31(i + vec3(1,1,0)), f.x), f.y), mix(mix(h31(i + vec3(0,0,1)), h31(i + vec3(1,0,1)), f.x), mix(h31(i + vec3(0,1,1)), h31(i + vec3(1,1,1)), f.x), f.y), f.z); }
+vec2 vor(vec3 p, out float id){ vec3 i = floor(p), f = fract(p); float d1 = 8.0, d2 = 8.0; id = 0.0;
+  for (int z = -1; z <= 1; z++) for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec3 g = vec3(x, y, z), o = h33(i + g); vec3 r = g + o - f; float d = dot(r, r); if (d < d1) { d2 = d1; d1 = d; id = h31(i + g + 7.0); } else if (d < d2) d2 = d; }
+  return vec2(sqrt(d1), sqrt(d2)); }
+vec3 bumpN(vec3 sp, vec3 sn, vec2 dh, float fd){ vec3 sx = dFdx(sp), sy = dFdy(sp), r1 = cross(sy, sn), r2 = cross(sn, sx); float det = dot(sx, r1) * fd; vec3 g = sign(det) * (dh.x * r1 + dh.y * r2); return normalize(abs(det) * sn - g); }
+`;
+  const PROG = {
+    // leather: a pebble grain (cells ~1.6 mm with creases between), a slow mottle in the colour, rougher in the creases
+    leather: { col: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.0006, 0.0025, fw); float idc; vec2 v = vor(vWP * 620.0, idc); float cr = (1.0 - smoothstep(0.0, 0.16, v.y - v.x)) * k; float mot = vn(vWP * 22.0) * 0.6 + vn(vWP * 70.0) * 0.4;
+        diffuseColor.rgb *= (0.88 + 0.2 * mot) * (1.0 - 0.14 * cr) * (1.0 + 0.05 * (idc - 0.5) * k); }`,
+      rough: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.0006, 0.0025, fw); float idc; vec2 v = vor(vWP * 620.0, idc); roughnessFactor = clamp(roughnessFactor + 0.2 * (1.0 - smoothstep(0.0, 0.16, v.y - v.x)) * k + 0.1 * (1.0 - k) + 0.1 * vn(vWP * 50.0), 0.0, 1.0); }`,
+      nrm: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.0006, 0.0025, fw); float idc; vec2 v = vor(vWP * 620.0, idc); float h = (smoothstep(0.0, 0.2, v.y - v.x) * 0.00012 + vn(vWP * 160.0) * 0.00006) * k + (vn(vWP * 28.0) * 0.6 + vn(vWP * 9.0)) * 0.0007;
+        normal = bumpN(-vViewPosition, normal, vec2(dFdx(h), dFdy(h)), faceDirection); }` },
+    // ceramic: specks of iron and grey in the glaze (cells of 2.5 mm, over half holding a speck of 0.25–0.9 mm), as in a speckled stoneware
+    glaze: { col: `{ vec3 c = floor(vWP * 400.0); vec3 f = fract(vWP * 400.0); float sp = 0.0; vec3 sc = vec3(0.0);
+        for (int z = -1; z <= 1; z++) for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec3 g = vec3(x, y, z); vec3 o = h33(c + g); float hh = h31(c + g + 3.0); if (hh > 0.62) continue;
+          float rad = 0.1 + 0.26 * h31(c + g + 9.0); vec3 rr = (g + o - f) * vec3(1.0, 1.0 + 0.6 * o.x, 1.0); float d = length(rr) + (vn((vWP + o) * 2900.0) - 0.5) * 0.12; float a = 1.0 - smoothstep(rad - 0.05, rad + 0.05, d);
+          vec3 k = hh < 0.3 ? vec3(0.36, 0.18, 0.12) : hh < 0.45 ? vec3(0.55, 0.42, 0.36) : vec3(0.62, 0.6, 0.58); if (a > sp) { sp = a; sc = k; } }
+        float fw = length(fwidth(vWP)); float k = 1.0 - smoothstep(0.0012, 0.004, fw); // far off, the specks blend into a faint tint instead of shimmering
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * sc * 1.05, sp * k) * (1.0 - 0.04 * (1.0 - k)) * (0.985 + 0.03 * vn(vWP * 60.0)); }` } };
+  const texify = (m, kind) => { const P = PROG[kind];
+    m.onBeforeCompile = (s) => { s.vertexShader = 'varying vec3 vWP;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      s.fragmentShader = NZ + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + P.col);
+      if (P.rough) s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + P.rough);
+      if (P.nrm) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + P.nrm); };
+    m.customProgramCacheKey = () => 'hs-' + kind;
+    m.clone = function () { const c = THREE.Material.prototype.clone.call(this); texify(c, kind); return c; }; // a copy (a two-sided part) keeps the pattern
+    m.needsUpdate = true; return m; };
+  texify(TOP_MAT.leather, 'leather'); texify(TOP_MAT.glaze, 'glaze');
+}
 const ANOD_MATS = new Map();
 function anodMat() { const k = clamp(+(dv('anodR') ?? 60), 0, 100) / 100, key = k.toFixed(2); if (!ANOD_MATS.has(key)) { const m = new THREE.MeshStandardMaterial({ roughness: 0.22 + 0.7 * k, metalness: 0.75 - 0.25 * k, envMap: mats.metal.envMap, envMapIntensity: 0.9 }); m.color = mats.foam.color; ANOD_MATS.set(key, m); } return ANOD_MATS.get(key); } // anodized: the product's colour, as matte as set
 const matOf = (k) => (k === 'anod' ? anodMat() : TOP_MAT[k]);
