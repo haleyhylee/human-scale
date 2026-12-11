@@ -143,9 +143,9 @@ const hobZ = () => EDGE - HOB.inset - HOB.d / 2; // the zone's centre
 const cookDz = () => { if (!cookOn() || S.cookOff) return 0; const P = dims(), bz = S.look === 'pan' ? -P.D + P.W / 2 : -P.D / 2; return hobZ() - bz; }; // the product moved so its body sits on the zone (a pan forward, its handle over the edge; a pot back)
 const viewDistOn = () => S.source === 'box' && ['aboard', 'signstand', 'fmirror', 'bed', 'banner', 'pendant'].includes(S.look) && S.place === 'floor' && !S.supOff; // a pendant: how far the person stands from under it // a sign stood on the floor: looked at from a set distance
 let GAP_NOW = null; // on the floor: how far the person stands from the product's front (m), as last placed; null where it is not theirs to set
-const gapUse = (d) => { if (S.place !== 'floor' || viewDistOn() || isFurniture()) return d; const v = S.surf && S.surf.gapD != null ? S.surf.gapD / 1000 : d; GAP_NOW = v; return v; }; // a set distance, or the usual one
+const gapUse = (d) => { if (S.place !== 'floor' || viewDistOn() || isFurniture() || d < 0) return d; const v = S.surf && S.surf.gapD != null ? S.surf.gapD / 1000 : d; GAP_NOW = v; return v; }; // a set distance, or the usual one
 const viewDist = () => (S.surf && S.surf.viewD ? S.surf.viewD / 1000 : APPLIANCE_GAP[S.look] || 1);
-const wallDist = () => (S.surf && S.surf.wallD ? S.surf.wallD / 1000 : S.source === 'box' && ['elevcall', 'doorlock', 'lightswitch'].includes(S.look) ? 0.3 : S.source === 'box' && S.look === 'shelf' ? dims().D + 0.35 : S.source === 'box' && S.look === 'frame' ? 1 : S.source === 'box' && S.look === 'tv' ? Math.max(1.2, ((PRESETS[S.pkey] && PRESETS[S.pkey].diag) || 65) * 0.0254 * 1.2) : Math.max(0.45, 1.1 * Math.max(rowExt().w, dims().H))); // from the wall to the person's toes (m)
+const wallDist = () => (S.surf && S.surf.wallD ? S.surf.wallD / 1000 : S.source === 'box' && ['elevcall', 'doorlock', 'lightswitch'].includes(S.look) ? 0.3 : S.source === 'box' && ['showerH', 'showerR'].includes(S.look) ? 0.5 : S.source === 'box' && S.look === 'shelf' ? dims().D + 0.35 : S.source === 'box' && S.look === 'frame' ? 1 : S.source === 'box' && S.look === 'tv' ? Math.max(1.2, ((PRESETS[S.pkey] && PRESETS[S.pkey].diag) || 65) * 0.0254 * 1.2) : Math.max(0.45, 1.1 * Math.max(rowExt().w, dims().H))); // from the wall to the person's toes (m)
 const carried = () => S.place === 'hand' || S.place === 'head' || S.place === 'back'; // held in the hands, or worn on the head or the back
 const setDown = () => S.source === 'box' && (S.shape === 'ring' || S.look === 'paper' || S.screen); // things that are held, or laid flat on the desk: a ring, a sheet, a phone, a tablet
 const deskItem = () => atDesk() && setDown();
@@ -531,6 +531,7 @@ function detKind() {
   if (S.look === 'teddy') return 'teddy';
   if (S.look === 'elevcall' && S.source === 'box') return 'elevcall';
   if (S.look === 'trophy' && S.source === 'box') return 'trophy';
+  if (S.source === 'box' && NEWK.has(S.look)) return S.look; // batch F: rows of their own
   if ((S.look === 'pendant' || S.look === 'armlamp' || S.look === 'tasklamp') && S.source === 'box') return S.look;
   if (S.look === 'shelf' && S.source === 'box') return 'shelf';
   if (S.look === 'door' && S.source === 'box') return 'door';
@@ -2562,6 +2563,7 @@ function buildProduct() {
   else if (S.look === 'airpurifier' && S.shape === 'box') airPurifierGeo(holder, W, D, Hh);
   else if (S.look === 'bin' && S.shape === 'box') binGeo(holder, W, D, Hh);
   else if (S.look === 'fwaste' && S.shape === 'box') fwasteGeo(holder, W, D, Hh);
+  else if (S.shape === 'box' && NEWGEO[S.look]) NEWGEO[S.look](holder, W, D, Hh);
   else if (S.look === 'tumbler' && S.shape === 'cyl') tumblerGeo(holder, W, Hh);
   else if (S.shape === 'parts' && S.parts && S.pbase) partsGeo(holder, W, D, Hh);
   else if (S.shape === 'frame' || isProp()) propSolid(holder, W, D, Hh);
@@ -4362,6 +4364,13 @@ function toiletGeo(group, W, D, H, M) { // a close-coupled toilet: a skirted bow
   const lv = new V3(-tw / 2 - 0.004, rimY + th - 0.055, tankF - 0.032), lt = new V3(-tw / 2 - 0.03, lv.y, tankF + 0.002); // on the tank's side, by its front corner, clear of the lid
   own(new THREE.CylinderGeometry(0.013, 0.013, 0.01, 20).rotateZ(Math.PI / 2).translate(lv.x, lv.y, lv.z), steel);
   { const d = new V3().subVectors(lt, lv), l = d.length(); own(new RoundedBoxGeometry(0.012, 0.01, l, 2, 0.004).translate(0, 0, l / 2).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0, 0, 1), d.normalize())).translate(lv.x, lv.y, lv.z), steel); } // the flush lever
+  if (dv('bidet') === 'on') { // a bidet seat: its unit across the back of the seat, its control panel out at the right
+    const bw = Math.min(tw, W * 0.92), bz0 = tankF + 0.004, bz1 = hingeZ + 0.03, by = rimY + 0.004;
+    own(new RoundedBoxGeometry(bw, 0.075, bz1 - bz0 + 0.02, 4, 0.025).translate(0, by + 0.0375, (bz0 + bz1) / 2), M);
+    own(new THREE.BoxGeometry(bw * 0.5, 0.004, 0.004).translate(0, by + 0.05, bz1 + 0.01), new THREE.MeshBasicMaterial({ color: 0x7fc7ff })); // its light strip
+    const px = rw + 0.035, pz = zcb + 0.02, pl = 0.2; own(new RoundedBoxGeometry(0.05, 0.03, pl, 3, 0.01).translate(px, rimY + 0.03, pz), M); own(new RoundedBoxGeometry(0.03, 0.02, 0.05, 2, 0.006).translate(px - 0.02, rimY + 0.012, pz - pl / 2 + 0.03), M); // the side panel on its arm
+    const bm = new THREE.MeshStandardMaterial({ color: 0x8f949a, roughness: 0.4 }); for (let i = 0; i < 4; i++) own(new THREE.CylinderGeometry(0.007, 0.007, 0.004, 16).translate(px, rimY + 0.046, pz - pl / 2 + 0.03 + i * 0.04), i === 0 ? new THREE.MeshStandardMaterial({ color: 0xd9534f, roughness: 0.4 }) : bm); // its buttons, stop in red
+  }
 }
 /* a bicycle, in the seat's frame (the rider faces +z, the front wheel's front at z 0, the back wheel's back at −D): the key points
    from its size. W the handlebar's width, D the length over the wheels, H the saddle's top off the ground */
@@ -5327,7 +5336,7 @@ function flatTop() {
   return t;
 }
 /* how far the toes stay from big things on the floor (m): room to stand back, and for a door to swing past */
-const APPLIANCE_GAP = { phonebooth: -0.42, evcharger: 0.12, fuelpump: 0.2, podium: 0.06, pingpong: 0.3, tennis: 0.5, hoop: 0.4, goal: 0.6, crate: 0.15, cane: -0.06, umbrellaL: -0.06, piano: 0.12, wagon: 0.08, boxcart: 0.06, handtruck: 0.06, ladder: 0.25, cart: 0.14, shoptrolley: 0.08, servebot: 0.25, dishwasher: 0.3, atm: 0.12, vending: 0.2, kiosk: 0.3, pendant: 0.5, banner: 1.1, aboard: 0.85, signstand: 0.85, fmirror: 1.0, bed: 0.35, fridge: 0.32, washer: 0.16, standac: 0.38, airpurifier: 0.1, bin: 0.12, fwaste: 0.12, purifier: 0.25, door: 0.16, luggage: 0.03, wardrobe: 0.3, trolley: 0.18, stroller: 0.12, floorlamp: 0.12 };
+const APPLIANCE_GAP = { plant: 0.3, phonebooth: -0.42, showerbooth: -0.45, patio: 0.45, sunbed: 0.3, rack: 0.35, evcharger: 0.12, fuelpump: 0.2, podium: 0.06, pingpong: 0.3, tennis: 0.5, hoop: 0.4, goal: 0.6, crate: 0.15, cane: -0.06, umbrellaL: -0.06, piano: 0.12, wagon: 0.08, boxcart: 0.06, handtruck: 0.06, ladder: 0.25, cart: 0.14, shoptrolley: 0.08, servebot: 0.25, dishwasher: 0.3, atm: 0.12, vending: 0.2, kiosk: 0.3, pendant: 0.5, banner: 1.1, aboard: 0.85, signstand: 0.85, fmirror: 1.0, bed: 0.35, fridge: 0.32, washer: 0.16, standac: 0.38, airpurifier: 0.1, bin: 0.12, fwaste: 0.12, purifier: 0.25, door: 0.16, luggage: 0.03, wardrobe: 0.3, trolley: 0.18, stroller: 0.12, floorlamp: 0.12 };
 function planHands() {
   const A = S.A, HD = A.hd; FOOT.on = false; STANCE.w = S.look === 'skateboard' && ladderOn() ? clamp((S.w / 1000 / 2 - 0.2) * S.scale, 0.12, 0.26) : 0; // on a skateboard: a foot over each truck
   S.handRest = A.seated ? flatPose() : restPose(); // seated, the hands lie flat on the thighs (or on the beanbag)

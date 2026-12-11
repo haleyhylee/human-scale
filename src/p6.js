@@ -11,7 +11,7 @@ function applyPreset(k) {
   if (keep && keep !== S.place && !['floor', 'wall', 'head', 'back'].includes(pr.place) && placeOk(keep) && !isFurniture() && !['head', 'back'].includes(keep)) S.place = keep; // somewhere it can stand too: it goes there, in place of the last one; if not, where it usually goes
   if (sup && S.place === was && supportable()) { S.supPrev = was; S.supOff = true; S.place = 'air'; S.supAir = supAir; } // the support stays hidden
   else if (sup && S.surf) S.surf = { ...S.surf, air: supAir }; // or back to how the air height was
-  S.seatMode = 'fixed'; S.seatH = PROPS[propKind()].h; S.preDesk = null; S.row = null; S.pick = 0; S.det = {}; S.ctrlWant = null; S.ctrlTop = null; S.parts = null; S.pbase = null; S.mineId = null; S.cup = false;
+  S.seatMode = 'fixed'; S.seatH = PROPS[propKind()].h; S.preDesk = null; S.row = null; S.pick = 0; S.det = {}; S.ctrlWant = null; S.ctrlTop = null; S.parts = null; S.pbase = null; S.mineId = null; S.cup = false; if (pr.det) S.det = { ...pr.det }; // a preset can start with rows set (a bidet: the toilet with its seat)
   if (S.look === 'armlamp' || S.look === 'shelf' || S.look === 'tv') detApply(); // its size follows from its parts
   S.lay = null; S.deskNoMon = false; S.vanLvl = 0; S.cookOff = false; S.dinLvl = 0; // stood or laid as it usually is; the desk with its monitor
   anim.lift = 0; anim.fill = 0;
