@@ -2315,7 +2315,7 @@ const PRESETS = {
   mic: { name: '마이크', en: 'Microphone', shape: 'box', look: 'mic', w: 54, d: 54, h: 200, place: 'hand', face: 'front', ctrl: 120, action: 'press', noCtrl: true }, // a handheld vocal mic: a round grille on a tapering handle; up to the lips on Play
   spray: { name: '스프레이', en: 'Spray bottle', shape: 'box', look: 'spray', w: 50, d: 50, h: 175, place: 'hand', face: 'front', ctrl: 160, action: 'press', noCtrl: true }, // a mist spray: a round bottle, a pump head with its nozzle, your image as its label
   shopbag: { name: '쇼핑백', en: 'Shopping bag', shape: 'box', look: 'shopbag', w: 320, d: 120, h: 400, place: 'hand', face: 'front', ctrl: 200, action: 'press' }, // a paper carrier bag with rope handles: your image on its front
-  trophy: { name: '트로피', en: 'Trophy', shape: 'box', look: 'trophy', w: 170, d: 110, h: 360, place: 'hand', face: 'front', ctrl: 120, action: 'press', noCtrl: true }, // a cup with two handles on a stem and a base: held by the stem, raised on Play
+  trophy: { name: '트로피', en: 'Trophy', shape: 'box', look: 'trophy', w: 120, d: 80, h: 250, place: 'hand', face: 'front', ctrl: 120, action: 'press', noCtrl: true }, // a cup with two handles on a stem and a base: held by the stem, raised on Play
   medal: { name: '메달', en: 'Medal', shape: 'box', look: 'medal', w: 70, d: 5, h: 70, place: 'head', face: 'front', ctrl: 0, action: 'press', noCtrl: true }, // on a ribbon round the neck, the disc on the chest
   watchSq: { name: '스마트워치 사각', en: 'Smartwatch, square', shape: 'box', look: 'watch', style: 'square', w: 40, d: 11, h: 46, place: 'hand', face: 'front', ctrl: 0, action: 'press', noCtrl: true }, // on the wrist: the case on the back of it, the band round it
   watchR: { name: '스마트워치 원형', en: 'Smartwatch, round', shape: 'box', look: 'watch', style: 'round', w: 44, d: 11, h: 44, place: 'hand', face: 'front', ctrl: 0, action: 'press', noCtrl: true },
@@ -2995,7 +2995,7 @@ function ceilShape(W, D, T, a) {
 const whiteDef = () => typeof S !== 'undefined' && S.source !== 'model' && ((S.shape === 'cup' && (dv('mat') || { mug: 'solid', glass: 'glass' }[S.style] || 'ceramic') === 'ceramic') || (S.look === 'bowl' && (dv('mat') || 'ceramic') === 'ceramic') || S.look === 'tshirt' || (S.look === 'tocup' && dv('cupm') !== 'clear') || S.style === 'toilet' || S.look === 'basin' || S.look === 'kiosk' || S.look === 'fwaste');
 const WHITE_GLAZE = '#f3f1ec';
 /* products whose own body colour is not the site orange until a colour is picked (a black cane, a gold trophy): the swatch shows that colour */
-const NAT_COL = { cane: '#2c2d30', trophy: '#f0c050', cart: '#d8262e', piano: '#1d1d1f', djctrl: '#1b1c1f', padctrl: '#26272a', retropc: '#e9e1cb', earbud: '#f6f6f4', racket: '#2a2c30', powerstrip: '#f4f4f2', lightswitch: '#f6f6f4', tv: '#1c1c1e', headset: '#1c1d1f', pinmic: '#1c1d1f', paper: '#f7f7f4' };
+const NAT_COL = { cane: '#2c2d30', cart: '#d8262e', piano: '#1d1d1f', djctrl: '#1b1c1f', padctrl: '#26272a', retropc: '#e9e1cb', earbud: '#f6f6f4', racket: '#2a2c30', powerstrip: '#f4f4f2', lightswitch: '#f6f6f4', tv: '#1c1c1e', headset: '#1c1d1f', pinmic: '#1c1d1f', paper: '#f7f7f4' };
 const SHADE_COL = { fabric: '#f1e7d6', paper: '#fbf7ee', glass: '#f6f4f0' }; // a lamp's own shade, until a colour is picked
 const natDef = () => (typeof S !== 'undefined' && S.source !== 'model' && S.shape === 'box' && !(S.look === 'racket' && S.style === 'bug') && (NAT_COL[S.look] || ((S.look === 'floorlamp' || S.look === 'tablelamp') && SHADE_COL[dv('smat')]))) || null;
 const prodCol = () => (typeof S !== 'undefined' && S.color) || (whiteDef() ? WHITE_GLAZE : natDef() || tok('--foam')); // the product's colour: chosen, or its own white, or the site orange
@@ -4001,6 +4001,7 @@ DETAIL.card = [{ k: 'orient', ko: '방향', en: 'Orientation', opts: [['h', '가
 const cardLike = () => S.source === 'box' && (S.pkey === 'card' || S.pkey === 'photocard'); // pinched up to look at, the way a business card is shown
 DETAIL.photocard = [{ k: 'orient', ko: '방향', en: 'Orientation', opts: [['v', '세로', 'Portrait'], ['h', '가로', 'Landscape']], def: 'v', apply: true }, DR('corner', '귀도리 (모서리 R)', 'Corner radius', 0, 10, 3, 0.5),
   { k: 'coat', ko: '코팅', en: 'Coating', opts: [['matte', '무광', 'Matte'], ['gloss', '유광', 'Gloss'], ['holo', '홀로그램', 'Holographic']], def: 'matte' }];
+DETAIL.trophy = [{ k: 'tbase', ko: '받침', en: 'Base', opts: [['on', '받침 있음', 'With base'], ['off', '받침 없음', 'No base']], def: 'on' }, { ...MAT_ROW, opts: MAT_ROW.opts.filter(([k]) => k !== 'leather') }, ANOD_ROW];
 DETAIL.dmirror = [{ k: 'form', ko: '거울 모양', en: 'Mirror shape', opts: [['round', '원형', 'Round'], ['oval', '타원', 'Oval'], ['rect', '사각', 'Rectangle']], def: 'round' },
   DR('tilt', '거울 각도 (0° = 수직, +는 위가 뒤로)', 'Mirror angle (0° upright, + leans back)', -80, 80, 10, 1, '°'), DR('mdepth', '프레임 두께 (거울 앞으로)', 'Frame depth (out in front of the glass)', 12, 200, 12, 1), { k: 'hug', ko: '사람 자세', en: 'Pose', opts: [['off', '보기', 'Looking'], ['on', '안고 기대기', 'Hug and lean']], def: 'off' }, { ...DR('press', '얼굴 밀착 (겹쳐 보기)', 'Face pressed in (overlap)', 0, 200, 0, 5), show: () => S.mode === 'use' }, { k: 'stand', ko: '받침', en: 'Stand', opts: [['fork', 'U자 받침', 'Fork'], ['post', '기둥', 'Post'], ['cyl', '원통', 'Cylinder']], def: 'fork' }, MAT_ROW, ANOD_ROW];
 DETAIL.tshirt = [{ k: 'tsize', ko: '사이즈', en: 'Size', opts: [['auto', '사람에 맞게', 'Fit person'], ['110', '키즈 110', 'Kids 110'], ['130', '키즈 130', 'Kids 130'], ['150', '키즈 150', 'Kids 150'], ...['XS', 'S', 'M', 'L', 'XL', 'XXL'].map((k) => [k, k, k])], def: 'auto', apply: true },
@@ -4085,6 +4086,7 @@ function detKind() {
   if (S.look === 'mushroom' && S.source === 'box') return mushForm() === 'sphere' ? 'mushroomS' : 'mushroom';
   if (S.look === 'kettle' && S.source === 'box') return 'kettle';
   if (S.look === 'teddy') return 'teddy';
+  if (S.look === 'trophy' && S.source === 'box') return 'trophy';
   if ((S.look === 'pendant' || S.look === 'armlamp' || S.look === 'tasklamp') && S.source === 'box') return S.look;
   if (S.look === 'shelf' && S.source === 'box') return 'shelf';
   if (S.look === 'door' && S.source === 'box') return 'door';
@@ -6670,11 +6672,11 @@ function shopbagGeo(group, W, D, H) {
 }
 /* a trophy: a cup with two handles on a stem, on a stepped base */
 function trophyGeo(group, W, D, H) {
-  const own = meshIn(group), cz = -D / 2, gold = S.color ? mats.foam : new THREE.MeshStandardMaterial({ color: 0xf0c050, metalness: 1, roughness: 0.16, envMap: mats.metal.envMap || null, envMapIntensity: 1.3 }), base = new THREE.MeshStandardMaterial({ color: 0x232326, roughness: 0.35 });
-  const bh = H * 0.17, bw = Math.min(W * 0.62, D * 1.1), sh = H * 0.2, sr = 0.013 * Math.min(1.6, S.scale) / S.scale, R = Math.min(W * 0.3, D / 2), cy = bh + sh;
-  own(new RoundedBoxGeometry(bw, bh * 0.62, D * 0.95, 3, 0.004).translate(0, bh * 0.31, cz), base); own(new RoundedBoxGeometry(bw * 0.78, bh * 0.38, D * 0.75, 3, 0.004).translate(0, bh * 0.81, cz), base); // the base
-  own(new THREE.BoxGeometry(bw * 0.55, bh * 0.3, 0.002).translate(0, bh * 0.3, cz + D * 0.475 + 0.001), gold); // the plate on its front
-  own(new THREE.CylinderGeometry(sr * 2.2, sr * 3.2, sh * 0.12, 32).translate(0, bh + sh * 0.06, cz), gold);
+  const own = meshIn(group), cz = -D / 2, gold = propMat(), base = new THREE.MeshStandardMaterial({ color: 0x232326, roughness: 0.35 }); // the cup, stem and plate: the product colour, or the chosen material (wood, glass, chrome, matte metal)
+  const noBase = dv('tbase') === 'off', bh = noBase ? 0 : H * 0.17, bw = Math.min(W * 0.62, D * 1.1), sh = H * 0.2, sr = 0.013 * Math.min(1.6, S.scale) / S.scale, R = Math.min(W * 0.3, D / 2), cy = bh + sh;
+  if (!noBase) { own(new RoundedBoxGeometry(bw, bh * 0.62, D * 0.95, 3, 0.004).translate(0, bh * 0.31, cz), base); own(new RoundedBoxGeometry(bw * 0.78, bh * 0.38, D * 0.75, 3, 0.004).translate(0, bh * 0.81, cz), base); // the base
+  own(new THREE.BoxGeometry(bw * 0.55, bh * 0.3, 0.002).translate(0, bh * 0.3, cz + D * 0.475 + 0.001), gold); } // the plate on its front; or no base: the cup's foot on the table
+  own(new THREE.CylinderGeometry(noBase ? R * 0.42 : sr * 2.2, noBase ? R * 0.62 : sr * 3.2, sh * 0.12, 48).translate(0, bh + sh * 0.06, cz), gold); // its foot: wide enough to stand on when there is no base
   own(new THREE.CylinderGeometry(sr, sr * 1.15, sh, 32).translate(0, bh + sh / 2, cz), gold); own(new THREE.SphereGeometry(sr * 1.9, 24, 16).translate(0, bh + sh * 0.62, cz), gold); // the stem and its knot
   const p = [[0, 0], [sr * 1.6, 0], [R * 0.55, (H - cy) * 0.18], [R * 0.86, (H - cy) * 0.45], [R, H - cy], [R * 0.95, H - cy], [R * 0.82, (H - cy) * 0.47], [R * 0.5, (H - cy) * 0.22], [0, (H - cy) * 0.12]].map(([x, y]) => new THREE.Vector2(x, y));
   const cup = own(new THREE.LatheGeometry(p, 56).translate(0, cy, cz), gold); cup.material = gold;

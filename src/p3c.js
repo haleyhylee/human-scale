@@ -405,6 +405,7 @@ DETAIL.card = [{ k: 'orient', ko: '방향', en: 'Orientation', opts: [['h', '가
 const cardLike = () => S.source === 'box' && (S.pkey === 'card' || S.pkey === 'photocard'); // pinched up to look at, the way a business card is shown
 DETAIL.photocard = [{ k: 'orient', ko: '방향', en: 'Orientation', opts: [['v', '세로', 'Portrait'], ['h', '가로', 'Landscape']], def: 'v', apply: true }, DR('corner', '귀도리 (모서리 R)', 'Corner radius', 0, 10, 3, 0.5),
   { k: 'coat', ko: '코팅', en: 'Coating', opts: [['matte', '무광', 'Matte'], ['gloss', '유광', 'Gloss'], ['holo', '홀로그램', 'Holographic']], def: 'matte' }];
+DETAIL.trophy = [{ k: 'tbase', ko: '받침', en: 'Base', opts: [['on', '받침 있음', 'With base'], ['off', '받침 없음', 'No base']], def: 'on' }, { ...MAT_ROW, opts: MAT_ROW.opts.filter(([k]) => k !== 'leather') }, ANOD_ROW];
 DETAIL.dmirror = [{ k: 'form', ko: '거울 모양', en: 'Mirror shape', opts: [['round', '원형', 'Round'], ['oval', '타원', 'Oval'], ['rect', '사각', 'Rectangle']], def: 'round' },
   DR('tilt', '거울 각도 (0° = 수직, +는 위가 뒤로)', 'Mirror angle (0° upright, + leans back)', -80, 80, 10, 1, '°'), DR('mdepth', '프레임 두께 (거울 앞으로)', 'Frame depth (out in front of the glass)', 12, 200, 12, 1), { k: 'hug', ko: '사람 자세', en: 'Pose', opts: [['off', '보기', 'Looking'], ['on', '안고 기대기', 'Hug and lean']], def: 'off' }, { ...DR('press', '얼굴 밀착 (겹쳐 보기)', 'Face pressed in (overlap)', 0, 200, 0, 5), show: () => S.mode === 'use' }, { k: 'stand', ko: '받침', en: 'Stand', opts: [['fork', 'U자 받침', 'Fork'], ['post', '기둥', 'Post'], ['cyl', '원통', 'Cylinder']], def: 'fork' }, MAT_ROW, ANOD_ROW];
 DETAIL.tshirt = [{ k: 'tsize', ko: '사이즈', en: 'Size', opts: [['auto', '사람에 맞게', 'Fit person'], ['110', '키즈 110', 'Kids 110'], ['130', '키즈 130', 'Kids 130'], ['150', '키즈 150', 'Kids 150'], ...['XS', 'S', 'M', 'L', 'XL', 'XXL'].map((k) => [k, k, k])], def: 'auto', apply: true },
@@ -489,6 +490,7 @@ function detKind() {
   if (S.look === 'mushroom' && S.source === 'box') return mushForm() === 'sphere' ? 'mushroomS' : 'mushroom';
   if (S.look === 'kettle' && S.source === 'box') return 'kettle';
   if (S.look === 'teddy') return 'teddy';
+  if (S.look === 'trophy' && S.source === 'box') return 'trophy';
   if ((S.look === 'pendant' || S.look === 'armlamp' || S.look === 'tasklamp') && S.source === 'box') return S.look;
   if (S.look === 'shelf' && S.source === 'box') return 'shelf';
   if (S.look === 'door' && S.source === 'box') return 'door';
@@ -3074,11 +3076,11 @@ function shopbagGeo(group, W, D, H) {
 }
 /* a trophy: a cup with two handles on a stem, on a stepped base */
 function trophyGeo(group, W, D, H) {
-  const own = meshIn(group), cz = -D / 2, gold = S.color ? mats.foam : new THREE.MeshStandardMaterial({ color: 0xf0c050, metalness: 1, roughness: 0.16, envMap: mats.metal.envMap || null, envMapIntensity: 1.3 }), base = new THREE.MeshStandardMaterial({ color: 0x232326, roughness: 0.35 });
-  const bh = H * 0.17, bw = Math.min(W * 0.62, D * 1.1), sh = H * 0.2, sr = 0.013 * Math.min(1.6, S.scale) / S.scale, R = Math.min(W * 0.3, D / 2), cy = bh + sh;
-  own(new RoundedBoxGeometry(bw, bh * 0.62, D * 0.95, 3, 0.004).translate(0, bh * 0.31, cz), base); own(new RoundedBoxGeometry(bw * 0.78, bh * 0.38, D * 0.75, 3, 0.004).translate(0, bh * 0.81, cz), base); // the base
-  own(new THREE.BoxGeometry(bw * 0.55, bh * 0.3, 0.002).translate(0, bh * 0.3, cz + D * 0.475 + 0.001), gold); // the plate on its front
-  own(new THREE.CylinderGeometry(sr * 2.2, sr * 3.2, sh * 0.12, 32).translate(0, bh + sh * 0.06, cz), gold);
+  const own = meshIn(group), cz = -D / 2, gold = propMat(), base = new THREE.MeshStandardMaterial({ color: 0x232326, roughness: 0.35 }); // the cup, stem and plate: the product colour, or the chosen material (wood, glass, chrome, matte metal)
+  const noBase = dv('tbase') === 'off', bh = noBase ? 0 : H * 0.17, bw = Math.min(W * 0.62, D * 1.1), sh = H * 0.2, sr = 0.013 * Math.min(1.6, S.scale) / S.scale, R = Math.min(W * 0.3, D / 2), cy = bh + sh;
+  if (!noBase) { own(new RoundedBoxGeometry(bw, bh * 0.62, D * 0.95, 3, 0.004).translate(0, bh * 0.31, cz), base); own(new RoundedBoxGeometry(bw * 0.78, bh * 0.38, D * 0.75, 3, 0.004).translate(0, bh * 0.81, cz), base); // the base
+  own(new THREE.BoxGeometry(bw * 0.55, bh * 0.3, 0.002).translate(0, bh * 0.3, cz + D * 0.475 + 0.001), gold); } // the plate on its front; or no base: the cup's foot on the table
+  own(new THREE.CylinderGeometry(noBase ? R * 0.42 : sr * 2.2, noBase ? R * 0.62 : sr * 3.2, sh * 0.12, 48).translate(0, bh + sh * 0.06, cz), gold); // its foot: wide enough to stand on when there is no base
   own(new THREE.CylinderGeometry(sr, sr * 1.15, sh, 32).translate(0, bh + sh / 2, cz), gold); own(new THREE.SphereGeometry(sr * 1.9, 24, 16).translate(0, bh + sh * 0.62, cz), gold); // the stem and its knot
   const p = [[0, 0], [sr * 1.6, 0], [R * 0.55, (H - cy) * 0.18], [R * 0.86, (H - cy) * 0.45], [R, H - cy], [R * 0.95, H - cy], [R * 0.82, (H - cy) * 0.47], [R * 0.5, (H - cy) * 0.22], [0, (H - cy) * 0.12]].map(([x, y]) => new THREE.Vector2(x, y));
   const cup = own(new THREE.LatheGeometry(p, 56).translate(0, cy, cz), gold); cup.material = gold;
