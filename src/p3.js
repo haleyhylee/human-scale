@@ -44,7 +44,7 @@ function chromeEnv() {
 }
 const mats = {
   body: new THREE.MeshPhysicalMaterial({ roughness: 0.4, clearcoat: 0.55, clearcoatRoughness: 0.25 }), // satin, like a display mannequin
-  foam: new THREE.MeshStandardMaterial({ roughness: 0.88 }),
+  foam: new THREE.MeshStandardMaterial({ roughness: 0.88, name: 'foam' }), // named: its clones carry the name, so a wood or glass finish finds them too
   foamDS: new THREE.MeshStandardMaterial({ roughness: 0.88, side: THREE.DoubleSide }), // the product colour seen from both sides (an open lamp shade)
   shadeMetal: new THREE.MeshStandardMaterial({ roughness: 0.32, metalness: 0.65, side: THREE.DoubleSide }), // a painted metal shade, the product colour
   stemBlack: new THREE.MeshStandardMaterial({ color: 0x1c1c1e, roughness: 0.42, metalness: 0.15 }), // a black lamp stem

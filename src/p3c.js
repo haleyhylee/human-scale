@@ -239,7 +239,7 @@ const STEM_COL = (ko, en, def = 'black') => ({ k: 'stemCol', ko: ko.replace('색
 const stemMat = () => { const k = dv('stemCol'); return k === 'custom' ? customMat() : k === 'black' ? frameMatOf('black', mats.stemBlack) : k === 'same' || !k ? mats.foam : k === 'anod' ? anodMat() : TOP_MAT[k] || mats.foam; };
 const SHADE_MATS = {};
 const shadeMat0 = (k) => (k === 'solid' ? mats.foamDS : k === 'metal' ? (() => { const m = TOP_MAT.metal.clone(); m.side = THREE.DoubleSide; m.color = mats.foam.color; return m; })() : k === 'anod' ? (() => { const m = anodMat().clone(); m.side = THREE.DoubleSide; m.color = mats.foam.color; return m; })() : k === 'fabric' ? lampShade : (SHADE_MATS[k] ||= k === 'paper' ? new THREE.MeshStandardMaterial({ color: 0xfbf7ee, emissive: 0xffe7c2, emissiveIntensity: 0.5, roughness: 0.96, side: THREE.DoubleSide }) : new THREE.MeshStandardMaterial({ color: 0xf6f4f0, emissive: 0xffecd0, emissiveIntensity: 0.42, roughness: 0.14, side: THREE.DoubleSide }))); // fabric and paper glow warm, opal glass a little glossy, solid and metal don't
-const shadeMat = (k) => { const m0 = shadeMat0(k); if (!(S.color && SHADE_COL[k])) return m0; const m = m0.clone(); m.color = mats.foam.color; m.emissive = mats.foam.color.clone().lerp(new THREE.Color(0xffe7c2), 0.6); return m; }; // fabric, paper and opal glass take a picked colour, still lit from inside
+const shadeMat = (k) => { const m0 = shadeMat0(k); if (!(colOn() && SHADE_COL[k])) return m0; const m = m0.clone(); m.color = mats.foam.color; m.emissive = mats.foam.color.clone().lerp(new THREE.Color(0xffe7c2), 0.6); return m; }; // fabric, paper and opal glass take a picked colour, still lit from inside
 const SFORM = () => (S.det && S.det.sform) || 'square'; // the sunglasses' shape sets their default lens and rim sizes
 const DR = (k, ko, en, min, max, def, step = 1, unit = 'mm') => ({ k, ko, en, min, max, def, step, unit });
 const ANOD_ROW = { ...DR('anodR', '무광 정도 (%)', 'Matte strength (%)', 0, 100, 60), show: () => [dv('mat'), dv('stemCol'), dv('smat'), dv('fin')].includes('anod') || dv('mat') === 'solid' || dv('fin') === 'solid' }; // how matte the anodized finish is
@@ -517,17 +517,18 @@ function detKind() {
   return isFurniture() && DETAIL[furn()] ? furn() : null;
 }
 /* electronics and appliances: what their body is finished in (the product colour stays) */
-const FIN_ROW = { k: 'fin', ko: '재질', en: 'Material', opts: [['solid', '무광', 'Matte'], ['gloss', '유광', 'Gloss'], ['anod', '무광 메탈', 'Anodized'], ['metal', '크롬', 'Chrome']], def: 'solid' };
-const ELEC_KEYS = new Set(PRESET_GROUPS.filter(([[ko]]) => ko === '전자제품' || ko === '생활 제품').flatMap(([, ks]) => ks).flatMap((k) => (k.startsWith('fam:') ? FAMILIES[k.slice(4)].sizes.map((s) => s[0]) : [k])).concat(['kettle', 'microwave', 'ricecooker', 'airbuds', 'airmax']));
-const isElec = () => S.source === 'box' && ELEC_KEYS.has(S.pkey) && !(DETAIL[detKind()] || []).some((r) => r.k === 'mat');
+const FIN_ROW = { k: 'fin', ko: '재질', en: 'Material', opts: [['solid', '무광', 'Matte'], ['gloss', '유광', 'Gloss'], ['anod', '무광 메탈', 'Anodized'], ['metal', '크롬', 'Chrome'], ['wood', '나무', 'Wood'], ['glass', '유리', 'Glass']], def: 'solid' };
+const colOn = () => !!S.color || (isElec() && (dv('fin') || 'solid') !== 'solid'); // the product colour (and its finish) on the parts that otherwise keep their own: a colour picked, or a finish other than plain matte
+const isElec = () => S.source === 'box' && !['parcel', 'goal', 'signstand', 'tshirt'].includes(S.look) && !(DETAIL[detKind()] || []).some((r) => r.k === 'mat' || r.k === 'fin' || r.ko === '재질'); // every product with no material row of its own: the finish row (matte, gloss, metal, wood, glass) on its product-colour body
 const FHEX = new WeakMap(); // the frame's own colour, right under a frame row, while 'custom' is picked there
 const FHEX_KEYS = ['fmat', 'fcol', 'stemCol'];
 const fhexRow = (fr) => { if (!FHEX.has(fr)) FHEX.set(fr, { k: 'fhex', ko: fr.k === 'stemCol' ? '기둥 색' : '프레임 색', en: fr.k === 'stemCol' ? 'Stem colour' : 'Frame colour', col: true, def: '#2b2b2b', show: () => dv(fr.k) === 'custom' && (!fr.show || fr.show()) }); return FHEX.get(fr); };
 const detSpec = () => { let b = DETAIL[detKind()] || []; const i = b.findIndex((x) => FHEX_KEYS.includes(x.k) && x.opts && x.opts.some((o) => o[0] === 'custom')); if (i >= 0) b = [...b.slice(0, i + 1), fhexRow(b[i]), ...b.slice(i + 1)]; return isElec() ? [...b, FIN_ROW, ANOD_ROW] : b; };
 const FINISH = { gloss: [0.22, 0], metal: [0.12, 1] };
+function finVals() { const f = isElec() ? dv('fin') || 'solid' : 'solid', k = clamp(+(dv('anodR') ?? 60), 0, 100) / 100; return f === 'solid' ? [Math.min(1, 0.4 + 0.8 * k), 0] : f === 'anod' ? [0.22 + 0.7 * k, 0.75 - 0.25 * k] : FINISH[f] || [0.88, 0]; }
 function applyFinish() { /* the body's product-colour material: matte (as matte as set), gloss, matte metal (as the anodized parts) or polished metal, all in the product's colour */
   const f = isElec() ? dv('fin') || 'solid' : 'solid', k = clamp(+(dv('anodR') ?? 60), 0, 100) / 100;
-  const [r, m] = f === 'solid' ? [Math.min(1, 0.4 + 0.8 * k), 0] : f === 'anod' ? [0.22 + 0.7 * k, 0.75 - 0.25 * k] : FINISH[f] || [0.88, 0];
+  const [r, m] = finVals();
   mats.foam.roughness = r; mats.foam.metalness = m; const env = m > 0 ? mats.metal.envMap : null; if (mats.foam.envMap !== env) { mats.foam.envMap = env; mats.foam.envMapIntensity = 0.9; mats.foam.needsUpdate = true; } }
 function dv(k) { const sp = detSpec().find((x) => x.k === k); if (!sp) return undefined; const v = S.det && S.det[k] != null ? S.det[k] : sp.def; return typeof v === 'function' ? v() : v; }
 let DET_ON = false; // set while the product itself is being built
@@ -2531,6 +2532,9 @@ function buildProduct() {
     const off = rowOffsets(), m = rowMain();
     const ys = unitYs(); S.row.forEach((u, i) => { if (i === m) return; const g = new THREE.Group(), w = u.w / 1000, d = (roundBase() ? u.w : u.d) / 1000, h = u.h / 1000; g.position.set(off[i] / 1000, ys[i] / 1000, S.place === 'wall' ? (d - D) / 2 : stacked() || u.top ? (d - D) / 2 : 0); g.userData.own = true; g.userData.unit = u.n; holder.add(g); propSolid(g, w, d, h); });
   }
+  { const f = isElec() && dv('fin'), fc = mats.foam.color, same = (m) => m && m !== mats.foam && m.color && m.color.equals(fc) && !m.map; // parts made in the product colour as materials of their own
+    if (f && f !== 'solid' && f !== 'wood' && f !== 'glass') { const [r, mt] = finVals(); holder.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) if (same(m)) { m.roughness = r; m.metalness = mt; if (mt > 0) { m.envMap = mats.metal.envMap; m.envMapIntensity = 0.9; } m.needsUpdate = true; } }); } // gloss or metal on those too
+    if (f === 'wood' || f === 'glass') { const M = TOP_MAT[f], isF = (m) => m && (m === mats.foam || m === mats.trim || m.name === 'foam' || same(m)), sw = (m) => (!isF(m) ? m : m.side === THREE.FrontSide ? M : Object.assign(M.clone(), { side: m.side })); holder.traverse((o) => { if (!o.isMesh) return; o.material = Array.isArray(o.material) ? o.material.map(sw) : sw(o.material); }); } } // wood or glass: every product-colour part in it
   part(); // the names end with the product
   holder.scale.setScalar(S.scale);
 }
@@ -2716,7 +2720,7 @@ function wallShelfGeo(own, W, D, H, nb, nt, pt, st, fm, sm, x0, bw) {
 }
 /* a TV: a thin panel (bezel round the dark screen), on two feet, a pedestal, or on the wall */
 function tvGeo(group, W, D, H) {
-  const own = meshIn(group), t = tvScreen(), k = S.scale, sh = (t.standH / 1000) * k, ph = H - sh, b = (t.b / 1000) * k, pt = Math.min(0.03, D * 0.5), pz = S.place === 'wall' ? -D + pt : -D * 0.55, dark = S.color ? mats.foam : mats.stemBlack;
+  const own = meshIn(group), t = tvScreen(), k = S.scale, sh = (t.standH / 1000) * k, ph = H - sh, b = (t.b / 1000) * k, pt = Math.min(0.03, D * 0.5), pz = S.place === 'wall' ? -D + pt : -D * 0.55, dark = colOn() ? mats.foam : mats.stemBlack;
   part('패널', 'Panel'); own(new RoundedBoxGeometry(W, ph, pt, 2, 0.003).translate(0, sh + ph / 2, pz + pt / 2 - pt), dark);
   own(new RoundedBoxGeometry(W * 0.7, ph * 0.6, Math.max(0.005, D - pt - 0.002) * (S.place === 'wall' ? 0.3 : 0.5), 2, 0.004).translate(0, sh + ph * 0.45, pz - pt - 0.008), dark); // the back, a little thicker
   part('화면', 'Screen'); own(new THREE.PlaneGeometry(W - 2 * b, ph - 2 * b).translate(0, sh + ph / 2, pz + 0.0006), userImgMat('screen', W - 2 * b, ph - 2 * b) || screenMat);
@@ -3110,7 +3114,7 @@ function furBall(r) { const g = new THREE.SphereGeometry(r, 24, 16), p = g.attri
 /* a lavalier: product frame the body's, at the foot of the neck. 'clip': a transmitter with its mic and windshield clipped on the chest;
    'wired': a tiny mic at the collar, its cable down to the bodypack clipped on the waistband at the back (W x H x D: the pack or the transmitter) */
 function pinMicGeo(group, W, D, H) {
-  const own = meshIn(group), A = S.A || { H: 1.7, chestD: 0.2, waistD: 0.18, waistW: 0.26, hipY: 0.9, shoulderY: 1.4 }, k = A.H / 1.7, blk = S.color ? mats.foam : micBlack(); let zc = A.chestD * 0.56 + 0.006;
+  const own = meshIn(group), A = S.A || { H: 1.7, chestD: 0.2, waistD: 0.18, waistW: 0.26, hipY: 0.9, shoulderY: 1.4 }, k = A.H / 1.7, blk = colOn() ? mats.foam : micBlack(); let zc = A.chestD * 0.56 + 0.006;
   if (S.style === 'clip') {
     const y = -0.11 * k - H / 2, z = zc + D / 2;
     own(new RoundedBoxGeometry(W, H, D, 3, Math.min(W, D) * 0.25).translate(0, y, z), mats.foam); // the transmitter
@@ -3133,7 +3137,7 @@ function watchGeo(group, W, D, H) {
   const own = meshIn(group), hd = S.A ? S.A.hd : { palmW: 0.08, palmT: 0.028 }, a = hd.palmW * 0.36, b = hd.palmT * 0.78, t = 0.0032, bw = Math.min(W, H) * 0.55, round = S.style === 'round';
   const sh = new THREE.Shape(); sh.absellipse(0, 0, a + t, b + t, 0, Math.PI * 2, false); const hole = new THREE.Path(); hole.absellipse(0, 0, a, b, 0, Math.PI * 2, true); sh.holes.push(hole);
   const band = new THREE.ExtrudeGeometry(sh, { depth: bw, bevelEnabled: false, curveSegments: 48 }).translate(0, 0, -bw / 2).rotateX(-Math.PI / 2);
-  own(band, new THREE.MeshStandardMaterial({ color: S.color ? mats.foam.color : 0x2b2c2e, roughness: 0.7 })); // the band
+  own(band, new THREE.MeshStandardMaterial({ color: colOn() ? mats.foam.color : 0x2b2c2e, roughness: 0.7 })); // the band
   const z0 = b + t + D / 2, body = mats.trim;
   if (round) own(new THREE.CylinderGeometry(W / 2, W / 2, D, 64).rotateX(Math.PI / 2).translate(0, 0, z0), body); else own(new RoundedBoxGeometry(W, H, D, 4, Math.min(W, H) * 0.2).translate(0, 0, z0), body); // the case
   const im = userImgMat('screen', W * 0.84, H * 0.84) || darkGloss, ft = z0 + D / 2 + 0.0004;
@@ -3144,7 +3148,7 @@ function watchGeo(group, W, D, H) {
 const rodGeo = (a, b, r, seg = 10) => { const d = new V3().subVectors(b, a), g = new THREE.CylinderGeometry(r, r, d.length(), seg); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, d.clone().normalize())); const m = a.clone().add(b).multiplyScalar(0.5); return g.translate(m.x, m.y, m.z); };
 /* a supermarket cart (product frame: the push bar toward the person at +z, the basket ahead): a tapered wire basket, a lower tray, four castors */
 function cartGeo(group, W, D, H) {
-  const own = meshIn(group), wire = new THREE.MeshStandardMaterial({ color: 0xc8cbcf, metalness: 0.7, roughness: 0.35 }), paint = new THREE.MeshStandardMaterial({ color: 0xb4b8bd, metalness: 0.25, roughness: 0.5 }), red = S.color ? mats.foam : new THREE.MeshStandardMaterial({ color: 0xd8262e, roughness: 0.45 }), r = 0.0028, hb = luggageHandle() / S.scale;
+  const own = meshIn(group), wire = new THREE.MeshStandardMaterial({ color: 0xc8cbcf, metalness: 0.7, roughness: 0.35 }), paint = new THREE.MeshStandardMaterial({ color: 0xb4b8bd, metalness: 0.25, roughness: 0.5 }), red = colOn() ? mats.foam : new THREE.MeshStandardMaterial({ color: 0xd8262e, roughness: 0.45 }), r = 0.0028, hb = luggageHandle() / S.scale;
   // the basket: its back (by the person) a gate slanting in toward the bottom so carts nest, the floor shorter and narrower than the top
   const yb = H * 0.5, yt = Math.min(H * 0.88, hb - 0.08), zT0 = -0.07, zT1 = -D + 0.03, zB0 = zT0 - Math.min(0.12, D * 0.13), zB1 = zT1 + 0.05;
   const at = (u, t, side) => { const z0 = zB0 + (zT0 - zB0) * t, z1 = zB1 + (zT1 - zB1) * t, z = z0 + (z1 - z0) * u, hw = (W / 2 - 0.012) * (1 - 0.1 * u) * (0.92 + 0.08 * t); return new V3(side * hw, yb + (yt - yb) * t, z); };
@@ -3359,7 +3363,7 @@ function umbrellaLGeo(group, W, D, H) {
 }
 /* a walking cane: a rubber foot, a shaft, an offset handle along its top (ctrl: the handle) */
 function caneGeo(group, W, D, H) {
-  const own = meshIn(group), cz = -D / 2, sh = S.color ? mats.foam : new THREE.MeshStandardMaterial({ color: 0x2c2d30, metalness: 0.5, roughness: 0.35 }), rub = mats.tire;
+  const own = meshIn(group), cz = -D / 2, sh = colOn() ? mats.foam : new THREE.MeshStandardMaterial({ color: 0x2c2d30, metalness: 0.5, roughness: 0.35 }), rub = mats.tire;
   own(new THREE.CylinderGeometry(0.015, 0.017, 0.035, 20).translate(0, 0.0175, cz), rub);
   own(new THREE.CylinderGeometry(0.0105, 0.0105, H - 0.07, 16).translate(0, 0.035 + (H - 0.07) / 2, cz), sh);
   const c = new THREE.CatmullRomCurve3([new V3(0, H - 0.04, cz), new V3(0.005, H - 0.012, cz), new V3(0.04, H - 0.002, cz), new V3(W - 0.03, H - 0.006, cz), new V3(W - 0.01, H - 0.012, cz)]);
@@ -3386,7 +3390,7 @@ function pBenchGeo(group, W, D, H, M) {
 const steelBlack = () => new THREE.MeshStandardMaterial({ color: 0x1a1a1c, metalness: 0.4, roughness: 0.45 });
 /* instruments and controllers, all typed on: holder.userData.keyboard.home is where the hands go (spread: how far apart) */
 function pianoGeo(group, W, D, H) {
-  const own = meshIn(group), body = S.color ? mats.foam : new THREE.MeshStandardMaterial({ color: 0x1d1d1f, roughness: 0.35 }), white = new THREE.MeshStandardMaterial({ color: 0xf6f5f1, roughness: 0.35 }), black = new THREE.MeshStandardMaterial({ color: 0x111112, roughness: 0.3 });
+  const own = meshIn(group), body = colOn() ? mats.foam : new THREE.MeshStandardMaterial({ color: 0x1d1d1f, roughness: 0.35 }), white = new THREE.MeshStandardMaterial({ color: 0xf6f5f1, roughness: 0.35 }), black = new THREE.MeshStandardMaterial({ color: 0x111112, roughness: 0.3 });
   // a slim 88-key stage piano lying on a double-braced X stand, a music rest clipped on behind the keys, a sustain pedal on its cord
   const kd = 0.15, kz0 = -0.025, bh = 0.09, by = H - 0.02 - bh, cz = -D / 2; // the keys' depth, their front, the case's height (its top just under the keys) and its bottom
   own(new RoundedBoxGeometry(W, bh, D, 3, 0.012).translate(0, by + bh / 2, cz), body); // the case
@@ -3405,7 +3409,7 @@ function pianoGeo(group, W, D, H) {
   group.userData.keyboard = { home: new V3(0, H + 0.002, kz0 - 0.05), spread: 0.18 };
 }
 function djGeo(group, W, D, H) {
-  const own = meshIn(group), body = S.color ? mats.foam : new THREE.MeshStandardMaterial({ color: 0x1b1c1f, roughness: 0.45 }), top = new THREE.MeshStandardMaterial({ color: 0x2a2b2f, roughness: 0.5 }), cz = -D / 2;
+  const own = meshIn(group), body = colOn() ? mats.foam : new THREE.MeshStandardMaterial({ color: 0x1b1c1f, roughness: 0.45 }), top = new THREE.MeshStandardMaterial({ color: 0x2a2b2f, roughness: 0.5 }), cz = -D / 2;
   own(new RoundedBoxGeometry(W, H, D, 3, 0.012).translate(0, H / 2, cz), body);
   const jr = Math.min(W * 0.14, D * 0.27);
   for (const sx of [-1, 1]) { const x = sx * W * 0.3; own(new THREE.CylinderGeometry(jr, jr, 0.012, 48).translate(x, H + 0.006, cz - D * 0.08), steel); own(new THREE.CylinderGeometry(jr * 0.78, jr * 0.78, 0.004, 48).translate(x, H + 0.014, cz - D * 0.08), top); own(new THREE.CylinderGeometry(jr * 0.2, jr * 0.2, 0.006, 24).translate(x, H + 0.016, cz - D * 0.08), new THREE.MeshStandardMaterial({ color: 0x4fc3f7, emissive: 0x2a8fc0, emissiveIntensity: 0.6 })); // the jog wheels
@@ -3416,7 +3420,7 @@ function djGeo(group, W, D, H) {
   group.userData.keyboard = { home: new V3(0, H + 0.004, cz - D * 0.08), spread: W * 0.3 };
 }
 function padGeo(group, W, D, H) {
-  const own = meshIn(group), body = S.color ? mats.foam : new THREE.MeshStandardMaterial({ color: 0x26272a, roughness: 0.45 }), cz = -D / 2, pw = Math.min(W, D * 1.1) * 0.19, gap = pw * 0.14;
+  const own = meshIn(group), body = colOn() ? mats.foam : new THREE.MeshStandardMaterial({ color: 0x26272a, roughness: 0.45 }), cz = -D / 2, pw = Math.min(W, D * 1.1) * 0.19, gap = pw * 0.14;
   own(new RoundedBoxGeometry(W, H, D, 3, 0.008).translate(0, H / 2, cz), body);
   const cols = [0xff5a5f, 0xffb13d, 0x4fd18b, 0x4aa8ff];
   for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { const col = cols[(r + c) % 4]; own(new RoundedBoxGeometry(pw, 0.008, pw, 2, 0.003).translate((c - 1.5) * (pw + gap), H + 0.003, -D * 0.6 + (r - 1.5) * (pw + gap) * 0.98 + 0.02), new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.3, roughness: 0.8 })); } // the 4 x 4 pads, lit
@@ -3425,7 +3429,7 @@ function padGeo(group, W, D, H) {
 }
 /* a beige desktop computer from the 90s: the case lying flat, a CRT on it, the keyboard in front (W x D x H: the whole set) */
 function retroPcGeo(group, W, D, H) {
-  const own = meshIn(group), beige = S.color ? mats.foam : new THREE.MeshStandardMaterial({ color: 0xe9e1cb, roughness: 0.55 }), dark = new THREE.MeshStandardMaterial({ color: 0x3a3a38, roughness: 0.6 }), kd = 0.18, ch = Math.min(0.16, H * 0.3), cw = Math.min(W, 0.44), z0 = -kd - 0.04;
+  const own = meshIn(group), beige = colOn() ? mats.foam : new THREE.MeshStandardMaterial({ color: 0xe9e1cb, roughness: 0.55 }), dark = new THREE.MeshStandardMaterial({ color: 0x3a3a38, roughness: 0.6 }), kd = 0.18, ch = Math.min(0.16, H * 0.3), cw = Math.min(W, 0.44), z0 = -kd - 0.04;
   own(new RoundedBoxGeometry(cw, ch, D - kd - 0.04, 2, 0.006).translate(0, ch / 2, z0 - (D - kd - 0.04) / 2), beige); // the case
   own(new RoundedBoxGeometry(cw * 0.36, 0.022, 0.006, 2, 0.002).translate(cw * 0.18, ch * 0.66, z0 + 0.002), dark); own(new RoundedBoxGeometry(cw * 0.36, 0.014, 0.006, 2, 0.002).translate(cw * 0.18, ch * 0.32, z0 + 0.002), dark); // the CD and floppy drives
   for (let i = 0; i < 7; i++) own(new THREE.BoxGeometry(cw * 0.3, 0.003, 0.004).translate(-cw * 0.28, ch * 0.2 + i * 0.012, z0 + 0.001), dark); // the vent slats
@@ -3445,7 +3449,7 @@ function consoleGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, dark = new THREE.MeshStandardMaterial({ color: 0x232427, roughness: 0.45 }), btn = (x, y, r, m) => own(new THREE.CylinderGeometry(r, r, 0.004, 24).rotateX(Math.PI / 2).translate(x, y, 0.001), m);
   const dpad = (x, y, s) => { own(new RoundedBoxGeometry(s, s * 0.33, 0.006, 1, 0.0015).translate(x, y, 0.001), dark); own(new RoundedBoxGeometry(s * 0.33, s, 0.006, 1, 0.0015).translate(x, y, 0.001), dark); };
   if (S.style === 'hybrid') {
-    const jw = Math.min(0.036, W * 0.15), sw = W - 2 * jw, m = new THREE.MeshStandardMaterial({ color: S.color ? mats.foam.color : 0xf26b1d, roughness: 0.5 }), m2 = new THREE.MeshStandardMaterial({ color: S.color ? mats.foam.color : 0x2fb8e6, roughness: 0.5 });
+    const jw = Math.min(0.036, W * 0.15), sw = W - 2 * jw, m = new THREE.MeshStandardMaterial({ color: colOn() ? mats.foam.color : 0xf26b1d, roughness: 0.5 }), m2 = new THREE.MeshStandardMaterial({ color: colOn() ? mats.foam.color : 0x2fb8e6, roughness: 0.5 });
     own(new RoundedBoxGeometry(sw, H, D, 3, 0.004).translate(0, H / 2, cz), dark);
     const scw = sw - 0.012, sch = Math.min(H - 0.014, scw * 9 / 16); own(new THREE.PlaneGeometry(scw, sch).translate(0, H / 2, 0.0005), userImgMat('screen', scw, sch) || screenLit());
     for (const sx of [-1, 1]) { const x = sx * (sw / 2 + jw / 2); own(new RoundedBoxGeometry(jw, H, D, 4, jw * 0.45).translate(x, H / 2, cz), sx < 0 ? m : m2);
@@ -3468,7 +3472,7 @@ const earHook = (E, s, from) => new THREE.CatmullRomCurve3([from || new V3(s * E
 const headA = () => S.A || { headW: 0.158, headD: 0.194, headH: 0.22 };
 /* a headset mic: hooks over both ears, a thin band round the back of the head, a boom from the right ear along the cheek to the corner of the mouth */
 function headsetGeo(group, W, D, H) {
-  const own = meshIn(group), E = earOf(headA()), blk = S.color ? mats.foam : micBlack(), r = 0.0018, grey = new THREE.MeshStandardMaterial({ color: 0x8d9095, roughness: 0.5 });
+  const own = meshIn(group), E = earOf(headA()), blk = colOn() ? mats.foam : micBlack(), r = 0.0018, grey = new THREE.MeshStandardMaterial({ color: 0x8d9095, roughness: 0.5 });
   for (const s of [-1, 1]) own(new THREE.TubeGeometry(earHook(E, s), 40, r * 1.5, 8), blk);
   own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(-(E.root - 0.002), E.bot + 0.006, E.zb * 0.5), new V3(-E.hw * 0.85, -0.22 * E.hh, -0.5 * E.hd), new V3(0, -0.25 * E.hh, -0.72 * E.hd), new V3(E.hw * 0.85, -0.22 * E.hh, -0.5 * E.hd), new V3(E.root - 0.002, E.bot + 0.006, E.zb * 0.5)]), 60, r * 1.3, 8), blk); // the band behind the head, under the bump of the skull
   const kx = E.hw / 0.0792, ky = E.hh / 0.22, kz = E.hd / 0.0969, P3 = (x, y, z) => new V3(x * kx, y * ky, z * kz); // the face, measured off the sculpt (its 50th-percentile size), scaled to this head
@@ -3501,7 +3505,7 @@ function earHookGeo(group, W, D, H) {
 }
 /* wired earbuds, as they used to be: a bud in each ear, the cords down beside the neck to a Y under the chin, one cord down the chest to the plug */
 function wiredBudGeo(group, W, D, H) {
-  const own = meshIn(group), E = earOf(headA()), wm = S.color ? mats.foam : new THREE.MeshStandardMaterial({ color: 0xf6f6f4, roughness: 0.4 }), hh = E.hh, r = 0.0011;
+  const own = meshIn(group), E = earOf(headA()), wm = colOn() ? mats.foam : new THREE.MeshStandardMaterial({ color: 0xf6f6f4, roughness: 0.4 }), hh = E.hh, r = 0.0011;
   const split = new V3(0, -1.4 * hh, 0.12);
   for (const s of [-1, 1]) {
     const c = E.canal(s), b = c.clone().add(new V3(s * 0.006, 0, 0.004));
@@ -3516,7 +3520,7 @@ function wiredBudGeo(group, W, D, H) {
 /* rackets, held at the grip (H the whole length; the head at the top) */
 function racketGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, bug = S.style === 'bug', hl = bug ? H * 0.38 : H * 0.3, ry = hl + (H - hl) / 2, rw = W / 2, rh = (H - hl) / 2;
-  const frame = bug ? mats.foam : new THREE.MeshStandardMaterial({ color: S.color ? mats.foam.color : 0x2a2c30, roughness: 0.35, metalness: 0.2 }), grip = new THREE.MeshStandardMaterial({ color: bug ? 0x2a2b2e : 0xf2f2f0, roughness: 0.8 });
+  const frame = bug ? mats.foam : new THREE.MeshStandardMaterial({ color: colOn() ? mats.foam.color : 0x2a2c30, roughness: 0.35, metalness: 0.2 }), grip = new THREE.MeshStandardMaterial({ color: bug ? 0x2a2b2e : 0xf2f2f0, roughness: 0.8 });
   own(new THREE.CylinderGeometry(0.014, 0.016, hl * 0.9, 8).translate(0, hl * 0.45, cz), grip); own(new THREE.CylinderGeometry(0.018, 0.018, 0.012, 8).translate(0, 0.006, cz), grip); // the grip and its butt
   if (bug) own(new RoundedBoxGeometry(0.014, 0.01, 0.008, 2, 0.003).translate(0, hl * 0.6, cz + 0.016), new THREE.MeshStandardMaterial({ color: 0xd8262e, roughness: 0.4 })); // the zap button
   const ring = new THREE.Shape(); if (bug) { const a = rw, b = rh, rr = 0.03; ring.moveTo(-a + rr, -b); ring.lineTo(a - rr, -b); ring.quadraticCurveTo(a, -b, a, -b + rr); ring.lineTo(a, b - rr); ring.quadraticCurveTo(a, b, a - rr, b); ring.lineTo(-a + rr, b); ring.quadraticCurveTo(-a, b, -a, b - rr); ring.lineTo(-a, -b + rr); ring.quadraticCurveTo(-a, -b, -a + rr, -b); } else ring.absellipse(0, 0, rw, rh, 0, Math.PI * 2);
@@ -3666,7 +3670,7 @@ function dishwasherGeo(group, W, D, H) {
 }
 /* a power strip lying flat: four round sockets with their earth clips, a lit main switch at the end, the cord out of it */
 function powerStripGeo(group, W, D, H) {
-  const own = meshIn(group), up = S.style === 'front', cz = -D / 2, body = new THREE.MeshStandardMaterial({ color: S.color ? mats.foam.color : 0xf4f4f2, roughness: 0.45 }), face = new THREE.MeshStandardMaterial({ color: 0xe4e4e2, roughness: 0.5 }), dark = new THREE.MeshStandardMaterial({ color: 0x2a2a2c, roughness: 0.6 });
+  const own = meshIn(group), up = S.style === 'front', cz = -D / 2, body = new THREE.MeshStandardMaterial({ color: colOn() ? mats.foam.color : 0xf4f4f2, roughness: 0.45 }), face = new THREE.MeshStandardMaterial({ color: 0xe4e4e2, roughness: 0.5 }), dark = new THREE.MeshStandardMaterial({ color: 0x2a2a2c, roughness: 0.6 });
   own(new RoundedBoxGeometry(W, H, D, 4, Math.min(H, D) * 0.3).translate(0, H / 2, cz), body);
   const fw = up ? H : D, sw = Math.min(0.05, W * 0.16), n = 4, pitch = (W - sw - 0.03) / n, sr = Math.min(fw * 0.38, pitch * 0.42);
   const onFace = (g, x, out) => (up ? g.rotateX(Math.PI / 2).translate(x, H / 2, out) : g.translate(x, H - 0.0015 + out, cz)); // on the top, or on the front
@@ -3679,7 +3683,7 @@ function powerStripGeo(group, W, D, H) {
 }
 /* a wall light switch: a plate with two rockers */
 function lightSwitchGeo(group, W, D, H) {
-  const own = meshIn(group), plate = new THREE.MeshStandardMaterial({ color: S.color ? mats.foam.color : 0xf6f6f4, roughness: 0.4 });
+  const own = meshIn(group), plate = new THREE.MeshStandardMaterial({ color: colOn() ? mats.foam.color : 0xf6f6f4, roughness: 0.4 });
   own(new RoundedBoxGeometry(W, H, D * 0.6, 3, 0.004).translate(0, H / 2, -D * 0.7), plate);
   const rw = W * 0.36, rh = H * 0.55; for (const sx of [-1, 1]) { own(new RoundedBoxGeometry(rw, rh, D * 0.6, 3, 0.003).rotateX(sx > 0 ? 0.06 : -0.06).translate(sx * (rw / 2 + 0.002), H / 2, -D * 0.25), mats.trim); own(new THREE.BoxGeometry(rw * 0.3, 0.003, 0.001).translate(sx * (rw / 2 + 0.002), H / 2 + rh * 0.36, D * 0.06), new THREE.MeshStandardMaterial({ color: 0xffb347, emissive: 0xffb347, emissiveIntensity: 0.6 })); } // the rockers, each with its locator light
   group.userData.ctrlZ = D * 0.05;
@@ -4478,7 +4482,7 @@ function plainSolid(group, W, D, Hh) {
     : S.shape === 'sphere' ? ballGeo(W, D, Hh, sphereCut() / 1000, sphereCutTop() / 1000).translate(0, 0, -D / 2)
     : rr != null && rr <= 0 ? new THREE.BoxGeometry(W, Hh, D).translate(0, Hh / 2, -D / 2)
     : new RoundedBoxGeometry(W, Hh, D, rr != null ? 6 : 3, rr != null ? rr : Math.min(0.016, Math.min(W, D, Hh) * 0.12)).translate(0, Hh / 2, -D / 2);
-  const m = new THREE.Mesh(geo, S.look === 'paper' ? (S.color ? mats.foam : mats.paper) : propMat());
+  const m = new THREE.Mesh(geo, S.look === 'paper' ? (colOn() ? mats.foam : mats.paper) : propMat());
   m.castShadow = true; m.receiveShadow = true; m.userData.own = true;
   group.add(m);
   { const pi = (S.pkey === 'plate' || S.pkey === 'disc') && userImgMat('plate', W, D); // a plate or disc: your image on its top
