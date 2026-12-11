@@ -406,7 +406,7 @@ const cardLike = () => S.source === 'box' && (S.pkey === 'card' || S.pkey === 'p
 DETAIL.photocard = [{ k: 'orient', ko: '방향', en: 'Orientation', opts: [['v', '세로', 'Portrait'], ['h', '가로', 'Landscape']], def: 'v', apply: true }, DR('corner', '귀도리 (모서리 R)', 'Corner radius', 0, 10, 3, 0.5),
   { k: 'coat', ko: '코팅', en: 'Coating', opts: [['matte', '무광', 'Matte'], ['gloss', '유광', 'Gloss'], ['holo', '홀로그램', 'Holographic']], def: 'matte' }];
 DETAIL.dmirror = [{ k: 'form', ko: '거울 모양', en: 'Mirror shape', opts: [['round', '원형', 'Round'], ['oval', '타원', 'Oval'], ['rect', '사각', 'Rectangle']], def: 'round' },
-  DR('tilt', '거울 각도 (0° = 수직, +는 위가 뒤로)', 'Mirror angle (0° upright, + leans back)', -80, 80, 10, 1, '°'), DR('mdepth', '프레임 두께 (거울 앞으로)', 'Frame depth (out in front of the glass)', 12, 200, 12, 1), { k: 'hug', ko: '사람 자세', en: 'Pose', opts: [['off', '보기', 'Looking'], ['on', '안고 기대기', 'Hug and lean']], def: 'off' }, { k: 'stand', ko: '받침', en: 'Stand', opts: [['fork', 'U자 받침', 'Fork'], ['post', '기둥', 'Post'], ['cyl', '원통', 'Cylinder']], def: 'fork' }, MAT_ROW, ANOD_ROW];
+  DR('tilt', '거울 각도 (0° = 수직, +는 위가 뒤로)', 'Mirror angle (0° upright, + leans back)', -80, 80, 10, 1, '°'), DR('mdepth', '프레임 두께 (거울 앞으로)', 'Frame depth (out in front of the glass)', 12, 200, 12, 1), { k: 'hug', ko: '사람 자세', en: 'Pose', opts: [['off', '보기', 'Looking'], ['on', '안고 기대기', 'Hug and lean']], def: 'off' }, { ...DR('press', '얼굴 밀착 (겹쳐 보기)', 'Face pressed in (overlap)', 0, 200, 0, 5), show: () => S.mode === 'use' }, { k: 'stand', ko: '받침', en: 'Stand', opts: [['fork', 'U자 받침', 'Fork'], ['post', '기둥', 'Post'], ['cyl', '원통', 'Cylinder']], def: 'fork' }, MAT_ROW, ANOD_ROW];
 DETAIL.tshirt = [{ k: 'tsize', ko: '사이즈', en: 'Size', opts: [['auto', '사람에 맞게', 'Fit person'], ['110', '키즈 110', 'Kids 110'], ['130', '키즈 130', 'Kids 130'], ['150', '키즈 150', 'Kids 150'], ...['XS', 'S', 'M', 'L', 'XL', 'XXL'].map((k) => [k, k, k])], def: 'auto', apply: true },
   { k: 'fit', ko: '핏', en: 'Fit', opts: [['reg', '레귤러', 'Regular'], ['boxy', '박스핏', 'Boxy'], ['over', '오버핏', 'Oversized']], def: 'reg', apply: true },
   { ...DR('prW', '프린트 크기 (폭)', 'Print size (width)', 40, 500, 260), show: () => !!USER_IMG.tee }, { ...DR('prY', '프린트 위치 (목에서 아래로)', 'Print position (down from the neck)', 0, 500, 70), show: () => !!USER_IMG.tee }];
@@ -4717,6 +4717,7 @@ function hugLayout() {
     if (S.stoop == null) auto = best.th; else best = place(clamp(S.stoop, 0, 60));
     HUG = { th: best.th, bow: bowFor(best.th) + bw, auto }; P = best.Q; zH = best.z;
   } else { P = basePose(A, PP(), 0, 0); zH = near(P, human.position.z); }
+  zH -= (dv('press') || 0) / 1000; // set to press in: the person further forward than just clear, the face into the mirror (to see the overlap)
   if (hug && ['table', 'counter'].includes(S.place)) { // the table's front edge just clear of the body where the body is below its top, then moved by the set offset (further: the person sits back with it)
     const deskY = SURF[S.place], perp = new V3(0, -P.spine.z, P.spine.y); let zf = -Infinity;
     for (const [f, , hd, z0] of torsoKeys(A, PERSONAS[S.persona])) { const q = P.pelvis.clone().addScaledVector(P.spine, f * A.torso).addScaledVector(perp, z0 + hd); if (q.y < deskY + 0.03) zf = Math.max(zf, q.z); }
