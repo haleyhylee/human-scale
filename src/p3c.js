@@ -128,8 +128,8 @@ const wallFace = () => (S.place === 'wall' && winLook() ? 0 : -dims().D); // the
 const wallMid = () => (winLook() ? winSill() + S.h * S.scale / 2 : 0) || (S.surf && S.surf.wall) || (S.source === 'box' && S.look === 'tshirt' ? teeMid() : 0) || (S.source === 'box' && PRESETS[S.pkey] && PRESETS[S.pkey].mid) || (S.source === 'box' && S.look === 'wallac' ? 1950 : S.source === 'box' && S.look === 'tv' ? 1100 : 1450); // where its middle hangs (mm): a wall air conditioner high up, the rest at eye height
 const SURF_NAME = { plinth: ['단상', 'plinth'], table: ['테이블', 'table'], desk: ['책상', 'desk'], counter: ['조리대', 'counter'], vanity: ['젠다이', 'vanity'], wall: ['벽', 'wall'] };
 const backOk = () => ['table', 'counter', 'desk'].includes(S.place) && !isFurniture() && !(S.place === 'desk' && (S.shape === 'laptop' || ['keyboard', 'mouse', 'monitor', 'kiosk'].includes(S.look))); // a product that can be set further back on its table, counter or desk
-const backLim = () => (hugOn() && ['table', 'counter'].includes(S.place) ? [-Math.round(((HUG && HUG.edge0) || 0.012) * 1000), 1500] : [-50, 600]); // hugging the desk mirror: the person goes back with it, so it may go much further
-const prodBack = () => (backOk() && S.surf && S.surf.back ? clamp(S.surf.back, -50, 600) / 1000 : 0); // how far back (− forward, to flush with the edge) from the usual place 5 cm in from the front edge, m
+const backLim = () => (hugOn() && ['table', 'counter'].includes(S.place) ? [-100, 2000] : [-50, 1000]); // round ends; forward of flush with the edge it simply stays flush // hugging the desk mirror: the person goes back with it, so it may go much further
+const prodBack = () => (backOk() && S.surf && S.surf.back ? clamp(S.surf.back, -50, 1000) / 1000 : 0); // how far back (− forward, to flush with the edge) from the usual place 5 cm in from the front edge, m
 const surfName = () => SURF_NAME[S.place] || (barTable() ? ['바 테이블', 'bar table'] : officeDesk() ? ['책상', 'desk'] : null); // what the product stands on, or the table or desk set by a stool or chair
 function expSurfOk() { return !carried() && !!surfName() && surface.children.length > 0; } // something it stands on (or hangs on) to take along
 const vanD = () => clamp(((S.surf && S.surf.vanD) || 200) / 1000, 0.08, 0.4); // the vanity ledge's depth (m)
@@ -4723,7 +4723,7 @@ function hugLayout() {
     for (const [f, , hd, z0] of torsoKeys(A, PERSONAS[S.persona])) { const q = P.pelvis.clone().addScaledVector(P.spine, f * A.torso).addScaledVector(perp, z0 + hd); if (q.y < deskY + 0.03) zf = Math.max(zf, q.z); }
     for (const L of P.legs) zf = Math.max(zf, L.knee.y + 0.07 > deskY - 0.035 ? L.knee.z + 0.06 : -Infinity); // knees too high to go under it: they meet its edge
     if (!Number.isFinite(zf)) zf = 0.12;
-    const e0 = Math.max(0.012, zH - zf - 0.015), bk = S.surf && S.surf.back ? clamp(S.surf.back, -1000, 1500) / 1000 : 0, edge = Math.max(0, e0 + bk); HUG.edge0 = e0; // edge0: from there the slider runs back to the product flush with the edge
+    const e0 = Math.max(0.012, zH - zf - 0.015), bk = S.surf && S.surf.back ? clamp(S.surf.back, -1000, 2000) / 1000 : 0, edge = Math.max(0, e0 + bk); HUG.edge0 = e0; // edge0: from there the slider runs back to the product flush with the edge
     zH = Math.max(zH, edge + zf + 0.015);
     if (Math.abs(edge - EDGE) > 1e-4) { EDGE = edge; buildSurface(); }
   }
