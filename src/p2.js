@@ -336,7 +336,7 @@ const PRESET_GROUPS = [
   [['주방·식기', 'Kitchen & tableware'], ['tumbler', 'tocup', 'beer', 'beercan', 'beercanS', 'pet', 'mug', 'glass', 'latte', 'dish', 'bowl', 'jar', 'pan', 'pot', 'kettle', 'microwave', 'ricecooker', 'dishwasher', 'sink', 'fwaste']],
   [['조명', 'Lighting'], ['floorlamp', 'armlamp', 'tablelamp', 'tasklamp', 'mushroom', 'pendant']],
   [['가구', 'Furniture'], ['desk', 'standing', 'dining', 'living', 'bar', 'stool', 'drawer', 'wardrobe', 'shelf', 'trolley', 'chair', 'pstool', 'bench', 'office', 'fam:sofa', 'lounge', 'beanbag', 'bed']],
-  [['웨어러블', 'Wearables'], ['tshirt', 'glasses', 'sunglasses', 'cap', 'helmet', 'airbuds', 'airmax', 'ring', 'watchSq', 'watchR', 'pinmic', 'clipmic', 'headset', 'boneph', 'earhook', 'earbud', 'umbrella', 'umbrellaL', 'cane']], // worn on the body: eyewear, a cap, a helmet, earbuds, headphones, a ring
+  [['웨어러블', 'Wearables'], ['tshirt', 'glasses', 'sunglasses', 'cap', 'helmet', 'airbuds', 'airmax', 'ring', 'watchSq', 'watchR', 'pinmic', 'clipmic', 'headset', 'boneph', 'earhook', 'earbud', 'cane']], // worn on the body: eyewear, a cap, a helmet, earbuds, headphones, a ring
   [['가방·캐리어', 'Bags & luggage'], ['wallet', 'fam:pouch', 'pencase', 'ecobag', 'hobo', 'backpack', 'fam:luggage', 'shoptrolley', 'cart', 'wagon', 'boxcart', 'handtruck', 'fam:parcel']],
   [['욕실', 'Bathroom'], ['toilet', 'bidet', 'basin', 'showerbooth', 'showerH', 'showerR', 'ebrush']],
   [['홈·소품', 'Home & objects'], ['tray', 'plantS', 'plantM', 'plantL', 'perfume', 'candle', 'rack', 'patio', 'sunbed', 'petri', 'flask', 'beaker']],

@@ -1250,7 +1250,7 @@ function roundRect(w, h, r) {
 /* your own image on an A4 sheet or a screen, filling the face edge to edge (cropped to fit); one material per face shape, kept until the image changes */
 const USER_IMG = { lightstick: null, plate: null, cosm: null, glass: null, photocard: null, paper: null, screen: null, book: null, frame: null, card: null, brochure: null, banner: null, aboard: null, sign: null, mug: null, cap: null, bag: null, pillow: null, tee: null }, IMG_MATS = new Map();
 const paperSlot = () => (S.pkey === 'photocard' ? 'photocard' : S.pkey === 'card' ? 'card' : S.pkey === 'brochure' ? 'brochure' : 'paper');
-const imgSlot = () => (S.source !== 'box' ? null : S.shape === 'cap' ? 'cap' : S.shape === 'cup' && S.style === 'mug' ? 'mug' : S.look === 'paper' ? paperSlot() : S.look === 'banner' || S.look === 'aboard' ? S.look : S.look === 'signstand' ? 'sign' : S.look === 'book' ? 'book' : S.look === 'frame' ? 'frame' : S.look === 'tote' || S.look === 'shopbag' ? 'bag' : S.look === 'pillow' ? 'pillow' : S.look === 'tshirt' ? 'tee' : S.look === 'lightstick' ? 'lightstick' : S.pkey === 'plate' || S.pkey === 'disc' || S.look === 'bowl' ? 'plate' : ['tube', 'pump', 'cream', 'cushion', 'spray'].includes(S.look) ? 'cosm' : (S.shape === 'cup' && S.style === 'glass') || S.look === 'jar' ? 'glass' : S.screen || S.shape === 'laptop' || S.look === 'monitor' || S.look === 'tv' || S.look === 'kiosk' ? 'screen' : null);
+const imgSlot = () => (S.source !== 'box' ? null : S.shape === 'cap' ? 'cap' : S.shape === 'cup' && S.style === 'mug' ? 'mug' : S.look === 'paper' ? paperSlot() : S.look === 'banner' || S.look === 'aboard' ? S.look : S.look === 'signstand' ? 'sign' : S.look === 'book' ? 'book' : S.look === 'frame' ? 'frame' : S.look === 'tote' || S.look === 'shopbag' ? 'bag' : S.look === 'pillow' ? 'pillow' : S.look === 'tshirt' ? 'tee' : S.look === 'lightstick' ? 'lightstick' : S.pkey === 'plate' || S.pkey === 'disc' || S.look === 'bowl' ? 'plate' : ['tube', 'pump', 'cream', 'cushion', 'spray'].includes(S.look) ? 'cosm' : (S.shape === 'cup' && S.style === 'glass') || S.look === 'jar' ? 'glass' : S.screen || S.look === 'watch' || S.shape === 'laptop' || S.look === 'monitor' || S.look === 'tv' || S.look === 'kiosk' ? 'screen' : null);
 function userImgMat(slot, fw, fh) {
   const u = USER_IMG[slot]; if (!u) return null;
   const fa = fw / fh, fit = S.imgFit === 'fit', key = `${slot}|${fa.toFixed(3)}|${fit ? 'fit' : 'fill'}`;
@@ -3181,11 +3181,11 @@ function watchGeo(group, W, D, H) {
   const sh = new THREE.Shape(); sh.absellipse(0, 0, a + t, b + t, 0, Math.PI * 2, false); const hole = new THREE.Path(); hole.absellipse(0, 0, a, b, 0, Math.PI * 2, true); sh.holes.push(hole);
   const band = new THREE.ExtrudeGeometry(sh, { depth: bw, bevelEnabled: false, curveSegments: 48 }).translate(0, 0, -bw / 2).rotateX(-Math.PI / 2);
   own(band, new THREE.MeshStandardMaterial({ color: colOn() ? mats.foam.color : 0x2b2c2e, roughness: 0.7 })); // the band
-  const z0 = b + t + D / 2, body = mats.trim;
-  if (round) own(new THREE.CylinderGeometry(W / 2, W / 2, D, 64).rotateX(Math.PI / 2).translate(0, 0, z0), body); else own(new RoundedBoxGeometry(W, H, D, 4, Math.min(W, H) * 0.2).translate(0, 0, z0), body); // the case
+  const z0 = b + t + D / 2, body = mats.trim, cs = new THREE.Group(); cs.rotation.z = -Math.PI / 2; group.add(cs); const cOwn = meshIn(cs); // the case turned so 12 o'clock runs round the wrist and the crown points to the hand
+  if (round) cOwn(new THREE.CylinderGeometry(W / 2, W / 2, D, 64).rotateX(Math.PI / 2).translate(0, 0, z0), body); else cOwn(new RoundedBoxGeometry(W, H, D, 4, Math.min(W, H) * 0.2).translate(0, 0, z0), body); // the case
   const im = userImgMat('screen', W * 0.84, H * 0.84) || darkGloss, ft = z0 + D / 2 + 0.0004;
-  if (round) own(new THREE.CircleGeometry(W * 0.43, 64).translate(0, 0, ft), im); else own(new THREE.PlaneGeometry(W * 0.84, H * 0.84).translate(0, 0, ft), im); // the face
-  own(new THREE.CylinderGeometry(0.0028, 0.0028, 0.004, 16).rotateZ(Math.PI / 2).translate((round ? W / 2 : W / 2) + 0.0015, H * 0.12, z0), steel); // the crown
+  if (round) cOwn(fitUV(new THREE.CircleGeometry(W * 0.43, 64)).translate(0, 0, ft), im); else cOwn(fitUV(new THREE.ShapeGeometry(roundRect(W * 0.84, H * 0.84, Math.min(W, H) * 0.07), 10)).translate(0, -H * 0.42, ft), im); // the face, its corners softly rounded
+  cOwn(new THREE.CylinderGeometry(0.0028, 0.0028, 0.004, 16).rotateZ(Math.PI / 2).translate(-W / 2 - 0.0015, -H * 0.12, z0), steel); // the crown, at 3 o'clock
 }
 /* a rod between two points */
 const rodGeo = (a, b, r, seg = 10) => { const d = new V3().subVectors(b, a), g = new THREE.CylinderGeometry(r, r, d.length(), seg); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, d.clone().normalize())); const m = a.clone().add(b).multiplyScalar(0.5); return g.translate(m.x, m.y, m.z); };
@@ -3514,11 +3514,12 @@ const earOf = (A) => { const hw = A.headW / 2, hd = A.headD / 2, hh = A.headH; r
 const earHook = (E, s, from) => new THREE.CatmullRomCurve3([from || new V3(s * E.root, E.top - 0.008, E.zf * 0.55), new V3(s * (E.root + 0.003), E.top + 0.003, E.zf * 0.1), new V3(s * (E.root + 0.003), E.top - 0.002, E.zb * 0.75), new V3(s * (E.root + 0.002), (E.top + E.bot) / 2, E.zb - 0.002), new V3(s * (E.root - 0.001), E.bot + 0.012, E.zb * 0.45)], false, 'centripetal'); // snug in the crease
 const headA = () => S.A || { headW: 0.158, headD: 0.194, headH: 0.22 };
 /* a headset mic: hooks over both ears, a thin band round the back of the head, a boom from the right ear along the cheek to the corner of the mouth */
+const earHookFront = (E, s, pts) => new THREE.CatmullRomCurve3([...pts, new V3(s * (E.root + 0.003), E.bot + 0.55 * (E.top - E.bot), E.zf + 0.005), new V3(s * (E.root + 0.003), E.top - 0.004, E.zf * 0.6 + 0.003), new V3(s * (E.root + 0.003), E.top + 0.003, E.zf * 0.1), new V3(s * (E.root + 0.003), E.top - 0.002, E.zb * 0.75), new V3(s * (E.root + 0.002), (E.top + E.bot) / 2, E.zb - 0.002), new V3(s * (E.root - 0.001), E.bot + 0.012, E.zb * 0.45)], false, 'centripetal'); // up the front edge of the ear where it meets the cheek, over the top in the crease, down behind: round the auricle, never across it
 function headsetGeo(group, W, D, H) { // a singer's ear-set mic: a thin hook over the right ear, a block at the jaw hinge, a boom along the cheek to a round mesh mic at the corner of the mouth; in-ear monitors in both ears, their cords down the back of the neck
   const own = meshIn(group), E = earOf(headA()), blk = colOn() ? mats.foam : micBlack(), r = 0.0016, mesh = new THREE.MeshStandardMaterial({ color: 0x9a9da2, roughness: 0.35, metalness: 0.6 });
   const kx = E.hw / 0.0792, ky = E.hh / 0.22, kz = E.hd / 0.0969, P3 = (x, y, z) => new V3(x * kx, y * ky, z * kz); // the face, measured off the sculpt (its 50th-percentile size), scaled to this head
   const s = -1, hb = new V3(s * (E.root + 0.007), E.bot + 0.004, E.zf + 0.006); // the block, in front of the lobe at the jaw hinge
-  own(new THREE.TubeGeometry(earHook(E, s, hb.clone().add(new V3(0, 0.01, -0.006))), 40, r * 1.2, 8), blk); // the hook over the ear
+  own(new THREE.TubeGeometry(earHookFront(E, s, [hb.clone().add(new V3(0, 0.008, 0))]), 48, r * 1.2, 8), blk); // the hook over the ear
   own(new RoundedBoxGeometry(0.009, 0.02, 0.012, 2, 0.003).translate(hb.x, hb.y, hb.z), blk); // the block the boom turns in
   const mic = P3(-0.032, -0.064, 0.124);
   own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([hb.clone().add(new V3(0, -0.006, 0.004)), P3(-0.081, -0.066, 0.055), P3(-0.074, -0.072, 0.09), P3(-0.055, -0.071, 0.112), mic.clone().add(new V3(-0.009, -0.002, -0.002))]), 48, r, 8), blk); // the boom, along the jaw and just off the cheek
@@ -3527,7 +3528,7 @@ function headsetGeo(group, W, D, H) { // a singer's ear-set mic: a thin hook ove
   for (const sd of [-1, 1]) { // the in-ear monitors: a moulded shell in the bowl of each ear, a clear cord over the ear and down behind it
     const c = E.canal(sd), sh = c.clone().add(new V3(sd * 0.007, 0.002, 0.004));
     own(new THREE.SphereGeometry(1, 20, 14).scale(0.0075, 0.0105, 0.009).translate(sh.x, sh.y, sh.z), mats.foam);
-    own(new THREE.TubeGeometry(earHook(E, sd, sh.clone().add(new V3(sd * 0.002, 0.008, -0.004))), 40, 0.0012, 6), new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.4 }));
+    own(new THREE.TubeGeometry(earHookFront(E, sd, [sh.clone().add(new V3(sd * 0.003, 0.002, 0.004)), new V3(sd * (E.root + 0.007), sh.y + 0.003, E.zf + 0.003)]), 48, 0.0012, 6), new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.4 }));
     own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(sd * (E.root - 0.001), E.bot + 0.012, E.zb * 0.45), new V3(sd * E.hw * 0.75, -0.6 * E.hh, -0.35 * E.hd), new V3(sd * E.hw * 0.25, -1.05 * E.hh, -0.5 * E.hd)]), 30, 0.0011, 6), new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.4 })); }
   own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([hb.clone().add(new V3(0, -0.01, -0.003)), new V3(-E.hw * 0.85, -0.6 * E.hh, -0.25 * E.hd), new V3(-E.hw * 0.2, -1.05 * E.hh, -0.5 * E.hd)]), 30, 0.0012, 6), blk); // the mic cord, down behind the neck to its pack
 }
