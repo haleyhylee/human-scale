@@ -3166,15 +3166,18 @@ function pinMicGeo(group, W, D, H) {
   const my = -0.035 * k; zc = A.chestD * 0.4; const mz = zc + 0.006; // just under the collarbone, by the neck
   own(new RoundedBoxGeometry(0.008, 0.016, 0.004, 2, 0.0015).translate(0.02, my - 0.004, zc + 0.002), blk); // the clip
   own(furBall(0.0065).translate(0.02, my + 0.008, mz + 0.002), new THREE.MeshStandardMaterial({ color: 0x18181a, roughness: 1 })); // the mic in its foam
-  const wy = (A.hipY + 0.06) - (A.shoulderY + 0.03), pz = -(A.waistD / 2 + 0.006 + D / 2), px = -0.05; // the pack on the waistband at the back
-  own(new RoundedBoxGeometry(W, H, D, 3, 0.006).translate(px, wy + 0.02 - H / 2 + H * 0.35, pz), mats.foam);
-  own(new THREE.CylinderGeometry(0.0025, 0.0025, 0.07, 10).translate(px + W * 0.32, wy + 0.02 + H * 0.35 + 0.035, pz), blk); // its aerial
-  const c = new THREE.CatmullRomCurve3([new V3(0.02, my - 0.012, zc + 0.001), new V3(0.03, my - 0.1 * k, A.chestD * 0.56), new V3(0.06, wy + 0.05, A.waistD * 0.5 + 0.004), new V3(A.waistW / 2 + 0.006, wy + 0.03, 0), new V3(-0.0, wy + 0.04, -(A.waistD / 2 + 0.006)), new V3(px + W * 0.2, wy + 0.02 + H * 0.35, pz)]);
+  const tor = A.torso || (A.shoulderY - A.hipY) * 1.05, wb = -(1 - 0.38) * tor, wy = wb + H * 0.3, pz = -(A.waistD / 2 + D / 2 + 0.012), px = -0.05; // the pack clipped on the waistband at the back: its top over the band, its face out from the back
+  own(new RoundedBoxGeometry(W, H, D, 3, 0.006).translate(px, wy - H / 2 + 0.02, pz), mats.foam);
+  own(new THREE.BoxGeometry(W * 0.5, H * 0.75, 0.003).translate(px, wy - H * 0.3, pz + D / 2 + 0.0015), steel); // its belt clip, between it and the back
+  own(new THREE.CylinderGeometry(0.0025, 0.0025, 0.07, 10).translate(px + W * 0.32, wy + 0.02 + 0.035, pz), blk); // its aerial
+  for (let i = 0; i < 2; i++) own(new THREE.CircleGeometry(0.0016, 10).rotateY(Math.PI).translate(px - W * 0.3 + i * 0.006, wy - 0.004, pz - D / 2 - 0.0004), new THREE.MeshBasicMaterial({ color: i ? 0xe0402e : 0x3ddc84 })); // its lights, on the outer face
+  const c = new THREE.CatmullRomCurve3([new V3(0.02, my - 0.012, zc + 0.001), new V3(0.03, my - 0.1 * k, A.chestD * 0.56), new V3(0.06, wb + 0.06, A.waistD * 0.5 + 0.008), new V3(A.waistW / 2 + 0.01, wb + 0.03, 0), new V3(0.0, wb + 0.03, -(A.waistD / 2 + 0.012)), new V3(px + W * 0.2, wy + 0.02, pz)]);
   own(new THREE.TubeGeometry(c, 80, 0.0013, 6), blk); // the cable
 }
+const WATCH_UP = 0.038, watchWristR = () => { const A = S.A; if (!A) return 0.026; const pr = limbProfiles(A, PERSONAS[S.persona]).arm[1]; return profAt(pr, 1 - WATCH_UP / A.forearm) + 0.0008; }; // the forearm's radius where the band sits
 /* a watch on the wrist (product frame: y along the forearm, z out of the back of the wrist): the band round the wrist, made to this person's, the case on top */
 function watchGeo(group, W, D, H) {
-  const own = meshIn(group), hd = S.A ? S.A.hd : { palmW: 0.08, palmT: 0.028 }, a = hd.palmW * 0.36, b = hd.palmT * 0.78, t = 0.0032, bw = Math.min(W, H) * 0.55, round = S.style === 'round';
+  const own = meshIn(group), wr = watchWristR(), a = wr, b = wr, t = 0.0032, bw = Math.min(W, H) * 0.55, round = S.style === 'round';
   const sh = new THREE.Shape(); sh.absellipse(0, 0, a + t, b + t, 0, Math.PI * 2, false); const hole = new THREE.Path(); hole.absellipse(0, 0, a, b, 0, Math.PI * 2, true); sh.holes.push(hole);
   const band = new THREE.ExtrudeGeometry(sh, { depth: bw, bevelEnabled: false, curveSegments: 48 }).translate(0, 0, -bw / 2).rotateX(-Math.PI / 2);
   own(band, new THREE.MeshStandardMaterial({ color: colOn() ? mats.foam.color : 0x2b2c2e, roughness: 0.7 })); // the band
@@ -3511,16 +3514,22 @@ const earOf = (A) => { const hw = A.headW / 2, hd = A.headD / 2, hh = A.headH; r
 const earHook = (E, s, from) => new THREE.CatmullRomCurve3([from || new V3(s * E.root, E.top - 0.008, E.zf * 0.55), new V3(s * (E.root + 0.003), E.top + 0.003, E.zf * 0.1), new V3(s * (E.root + 0.003), E.top - 0.002, E.zb * 0.75), new V3(s * (E.root + 0.002), (E.top + E.bot) / 2, E.zb - 0.002), new V3(s * (E.root - 0.001), E.bot + 0.012, E.zb * 0.45)], false, 'centripetal'); // snug in the crease
 const headA = () => S.A || { headW: 0.158, headD: 0.194, headH: 0.22 };
 /* a headset mic: hooks over both ears, a thin band round the back of the head, a boom from the right ear along the cheek to the corner of the mouth */
-function headsetGeo(group, W, D, H) {
-  const own = meshIn(group), E = earOf(headA()), blk = colOn() ? mats.foam : micBlack(), r = 0.0018, grey = new THREE.MeshStandardMaterial({ color: 0x8d9095, roughness: 0.5 });
-  for (const s of [-1, 1]) own(new THREE.TubeGeometry(earHook(E, s), 40, r * 1.5, 8), blk);
-  own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(-(E.root - 0.002), E.bot + 0.006, E.zb * 0.5), new V3(-E.hw * 0.85, -0.22 * E.hh, -0.5 * E.hd), new V3(0, -0.25 * E.hh, -0.72 * E.hd), new V3(E.hw * 0.85, -0.22 * E.hh, -0.5 * E.hd), new V3(E.root - 0.002, E.bot + 0.006, E.zb * 0.5)]), 60, r * 1.3, 8), blk); // the band behind the head, under the bump of the skull
+function headsetGeo(group, W, D, H) { // a singer's ear-set mic: a thin hook over the right ear, a block at the jaw hinge, a boom along the cheek to a round mesh mic at the corner of the mouth; in-ear monitors in both ears, their cords down the back of the neck
+  const own = meshIn(group), E = earOf(headA()), blk = colOn() ? mats.foam : micBlack(), r = 0.0016, mesh = new THREE.MeshStandardMaterial({ color: 0x9a9da2, roughness: 0.35, metalness: 0.6 });
   const kx = E.hw / 0.0792, ky = E.hh / 0.22, kz = E.hd / 0.0969, P3 = (x, y, z) => new V3(x * kx, y * ky, z * kz); // the face, measured off the sculpt (its 50th-percentile size), scaled to this head
-  const m0 = new V3(-(E.root + 0.006), E.bot + 0.012, E.zf + 0.004), mic = P3(-0.038, -0.075, 0.123);
-  own(new RoundedBoxGeometry(0.01, 0.016, 0.012, 2, 0.003).translate(m0.x, m0.y, m0.z), grey); // the clip in front of the lobe
-  own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([m0, P3(-0.077, -0.058, 0.05), P3(-0.069, -0.068, 0.08), P3(-0.056, -0.073, 0.105), mic.clone().add(new V3(-0.005, 0, -0.003))]), 40, r, 8), blk); // the boom, just off the cheek
-  own(new THREE.SphereGeometry(0.0055, 16, 12).translate(mic.x, mic.y, mic.z), grey); // the mic, off the corner of the mouth
-  own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([m0.clone().add(new V3(0, -0.01, -0.004)), new V3(-E.hw * 0.95, -0.55 * E.hh, -0.02), new V3(-E.hw * 0.75, -1.0 * E.hh, -0.05)]), 30, 0.0012, 6), blk); // its cable, down behind the jaw
+  const s = -1, hb = new V3(s * (E.root + 0.007), E.bot + 0.004, E.zf + 0.006); // the block, in front of the lobe at the jaw hinge
+  own(new THREE.TubeGeometry(earHook(E, s, hb.clone().add(new V3(0, 0.01, -0.006))), 40, r * 1.2, 8), blk); // the hook over the ear
+  own(new RoundedBoxGeometry(0.009, 0.02, 0.012, 2, 0.003).translate(hb.x, hb.y, hb.z), blk); // the block the boom turns in
+  const mic = P3(-0.032, -0.064, 0.124);
+  own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([hb.clone().add(new V3(0, -0.006, 0.004)), P3(-0.081, -0.066, 0.055), P3(-0.074, -0.072, 0.09), P3(-0.055, -0.071, 0.112), mic.clone().add(new V3(-0.009, -0.002, -0.002))]), 48, r, 8), blk); // the boom, along the jaw and just off the cheek
+  const cap = new THREE.Group(); cap.position.copy(mic); cap.lookAt(mic.clone().add(new V3(0.6, 0.2, -0.75))); group.add(cap); const cm = meshIn(cap); // the mic's face toward the mouth
+  cm(new THREE.CylinderGeometry(0.0072, 0.0072, 0.008, 24).rotateX(Math.PI / 2), blk); cm(new THREE.CircleGeometry(0.0062, 24).translate(0, 0, 0.0041), mesh); cm(new THREE.CircleGeometry(0.0062, 24).rotateY(Math.PI).translate(0, 0, -0.0041), mesh); // its round mesh head
+  for (const sd of [-1, 1]) { // the in-ear monitors: a moulded shell in the bowl of each ear, a clear cord over the ear and down behind it
+    const c = E.canal(sd), sh = c.clone().add(new V3(sd * 0.007, 0.002, 0.004));
+    own(new THREE.SphereGeometry(1, 20, 14).scale(0.0075, 0.0105, 0.009).translate(sh.x, sh.y, sh.z), mats.foam);
+    own(new THREE.TubeGeometry(earHook(E, sd, sh.clone().add(new V3(sd * 0.002, 0.008, -0.004))), 40, 0.0012, 6), new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.4 }));
+    own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(sd * (E.root - 0.001), E.bot + 0.012, E.zb * 0.45), new V3(sd * E.hw * 0.75, -0.6 * E.hh, -0.35 * E.hd), new V3(sd * E.hw * 0.25, -1.05 * E.hh, -0.5 * E.hd)]), 30, 0.0011, 6), new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.4 })); }
+  own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([hb.clone().add(new V3(0, -0.01, -0.003)), new V3(-E.hw * 0.85, -0.6 * E.hh, -0.25 * E.hd), new V3(-E.hw * 0.2, -1.05 * E.hh, -0.5 * E.hd)]), 30, 0.0012, 6), blk); // the mic cord, down behind the neck to its pack
 }
 /* bone-conduction headphones: a pad on the cheekbone in front of each ear, a hook over it, the titanium band round the back of the head */
 function bonePhGeo(group, W, D, H) {
@@ -5968,10 +5977,13 @@ function placeExtras(pose) {
     product.quaternion.copy(human.quaternion); holder.scale.setScalar(1);
   }
   if (S.place === 'hand' && plan && plan.kind === 'watch') { // on the wrist, a little up the forearm, the case on its back
-    const e = hr.matrixWorld.elements, axis = new V3(e[4], e[5], e[6]).normalize(), zp = new V3(-e[0], -e[1], -e[2]);
+    const e = hr.matrixWorld.elements, ar = arms && arms[0], el = ar ? human.localToWorld(ar.el.clone()) : null, wr = ar ? human.localToWorld(ar.wr.clone()) : hr.localToWorld(new V3());
+    const axis = el ? wr.clone().sub(el).normalize() : new V3(e[4], e[5], e[6]).normalize(), zp = new V3(-e[0], -e[1], -e[2]); // the band goes round the forearm, not the hand
     zp.addScaledVector(axis, -zp.dot(axis)).normalize();
+    const c = wr.clone().addScaledVector(axis, -WATCH_UP); // just above the wrist bone
+    if (pose) { const eye = human.localToWorld(mouthPoint(pose.P).add(new V3(0, 0.07, 0))).sub(c); eye.addScaledVector(axis, -eye.dot(axis)); if (eye.lengthSq() > 1e-8) { eye.normalize(); if (eye.dot(zp) > -0.2) zp.lerp(eye, 0.75).normalize(); } } // the forearm turns so the face looks up at the eyes
     product.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new V3().crossVectors(axis, zp), axis, zp));
-    product.position.copy(hr.localToWorld(new V3(0, -0.032, 0))); holder.scale.setScalar(1);
+    product.position.copy(c); holder.scale.setScalar(1);
   }
   if (S.place === 'hand' && plan && plan.kind === 'ring') { // on the ring finger, 40% up from the knuckle, stone on the back of the hand
     const f = fingerPts(S.A.hd, (arms && arms[0].hp) || plan.hp)[2];
