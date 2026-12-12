@@ -3534,13 +3534,15 @@ function headsetGeo(group, W, D, H) { // a singer's ear-set mic: a thin hook ove
 }
 /* bone-conduction headphones: a pad on the cheekbone in front of each ear, a hook over it, the titanium band round the back of the head */
 function bonePhGeo(group, W, D, H) {
-  const own = meshIn(group), E = earOf(headA()), m = mats.foam, r = 0.0024;
+  const own = meshIn(group), E = earOf(headA()), m = mats.foam, r = 0.0024, side = [];
   for (const s of [-1, 1]) {
     const pc = new V3(s * (E.root + 0.007), -0.06 * E.hh, E.zf + 0.014);
     own(new THREE.SphereGeometry(1, 24, 16).scale(0.0075, 0.016, 0.012).translate(pc.x, pc.y, pc.z), m); // the transducer, on the bone
-    own(new THREE.TubeGeometry(earHook(E, s, pc.clone().add(new V3(0, 0.012, -0.004))), 40, r, 10), m); // up and over the ear
+    const h = earHook(E, s, pc.clone().add(new V3(0, 0.012, -0.004))).points.slice(0, 3); // up and over the ear
+    side.push([...h, new V3(s * (E.root + 0.002), (E.top + E.bot) / 2 - 0.008, E.zb - 0.006)]); // and on down behind it, already turning back toward the nape
   }
-  own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(-(E.root - 0.002), E.bot + 0.006, E.zb * 0.5), new V3(-E.hw * 0.8, -0.26 * E.hh, -0.55 * E.hd), new V3(0, -0.32 * E.hh, -0.68 * E.hd), new V3(E.hw * 0.8, -0.26 * E.hh, -0.55 * E.hd), new V3(E.root - 0.002, E.bot + 0.006, E.zb * 0.5)]), 60, r, 10), m); // the band round the nape
+  const pts = [...side[0], new V3(-E.hw * 0.78, -0.25 * E.hh, -0.56 * E.hd), new V3(0, -0.32 * E.hh, -0.68 * E.hd), new V3(E.hw * 0.78, -0.25 * E.hh, -0.56 * E.hd), ...side[1].reverse()];
+  own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'centripetal'), 240, r, 10), m); // one unbroken titanium band: pad, over the ear, round the nape, over the other ear, pad
   own(new RoundedBoxGeometry(0.012, 0.03, 0.01, 2, 0.004).translate(E.hw * 0.86, -0.25 * E.hh, -0.5 * E.hd), m); // the battery pod on the band
 }
 /* ear-hook earphones: a bud in each ear, its body just outside, a hook up over the ear and down behind it */
@@ -3550,7 +3552,7 @@ function earHookGeo(group, W, D, H) {
     const c = E.canal(s), body = c.clone().add(new V3(s * 0.012, 0.002, 0.002));
     own(new THREE.SphereGeometry(0.0055, 16, 12).translate(c.x - s * 0.001, c.y, c.z), dark); // the tip, in the canal
     own(new RoundedBoxGeometry(0.014, 0.026, 0.022, 3, 0.006).translate(body.x, body.y, body.z), m); // the body, outside the ear
-    own(new THREE.TubeGeometry(earHook(E, s, body.clone().add(new V3(-s * 0.002, 0.012, -0.004))), 40, 0.0026, 10), m); // the hook
+    own(new THREE.TubeGeometry(earHookFront(E, s, [body.clone().add(new V3(-s * 0.002, 0.011, 0.004))]), 60, 0.0026, 10), m); // the hook: out of the top of the body, up the front edge of the ear, over and down behind it
   }
 }
 /* wired earbuds, as they used to be: a bud in each ear, the cords down beside the neck to a Y under the chin, one cord down the chest to the plug */
