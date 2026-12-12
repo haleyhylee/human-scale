@@ -36,7 +36,16 @@ async function list(sort) {
   const [ids] = await redis([['ZREVRANGE', sort === 'new' ? 'sc:new' : 'sc:top', 0, MAX_LIST - 1]]);
   if (!ids || !ids.length) return [];
   const [rows, likes] = await redis([['HMGET', 'sc:items', ...ids], ['ZMSCORE', 'sc:top', ...ids]]);
-  return rows.map((s, i) => { try { const it = JSON.parse(s); it.likes = Math.round(+likes[i] || 0); return it; } catch { return null; } }).filter(Boolean);
+  const items = rows.map((s, i) => { try { const it = JSON.parse(s); it.likes = Math.round(+likes[i] || 0); return it; } catch { return null; } }).filter(Boolean);
+  for (const it of items) if (!it.sc && it.code) { // an older card with no short code: given one once, kept for good, so every card shows its code
+    try { const id = await shortFor(it.code); if (id) { it.sc = id; const { likes: _l, ...keep } = it; await redis([['HSET', 'sc:items', it.id, JSON.stringify(keep)]]); } } catch {} }
+  return items;
+}
+async function shortFor(code) { // the scene's 7-character code: the one it already has, or a new one kept for good
+  const h = crypto.createHash('sha256').update(code).digest('hex').slice(0, 32), [had] = await redis([['GET', `sc:hash:${h}`]]);
+  if (had) { await redis([['PERSIST', `sc:code:${had}`], ['PERSIST', `sc:hash:${h}`]]); return had; }
+  for (let i = 0; i < 6; i++) { const id = Array.from(crypto.randomBytes(7), (x) => SHORT_ABC[x % SHORT_ABC.length]).join(''); const [ok] = await redis([['SET', `sc:code:${id}`, code, 'NX']]); if (ok) { await redis([['SET', `sc:hash:${h}`, id]]); return id; } }
+  return null;
 }
 
 module.exports = async (req, res) => {

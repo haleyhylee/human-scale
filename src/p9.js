@@ -959,7 +959,8 @@ async function buildScene() {
         else setStars([{ id: it.id, t: it.t, title: it.title, sc: it.sc, prod: it.prod, code: it.code, th: it.th, likes: it.likes }, ...a]);
         paint(); });
       im.append(st); }
-    const t = document.createElement('div'); t.className = 'sctx'; const b = document.createElement('b'); b.textContent = it.title || it.sc || it.prod || L('장면', 'Scene'); if (!it.title && it.sc) b.className = 'scodet'; t.append(b, copyBtn(() => it.sc || shortCode(it.code)));
+    const t = document.createElement('div'); t.className = 'sctx'; const b = document.createElement('b'); b.textContent = it.sc || '·······'; b.className = 'scodet'; if (it.title) b.title = it.title; // only the code shows on a card
+    if (!it.sc && it.code) shortCode(it.code).then((id) => { if (id) { it.sc = id; b.textContent = id; } }); t.append(b, copyBtn(() => it.sc || shortCode(it.code)));
     if (mine === false) { const lk = document.createElement('button'); lk.type = 'button'; lk.className = 'slike'; lk.title = L('추천', 'Like'); lk.setAttribute('aria-pressed', String(sceneLiked().has(it.id))); lk.textContent = `♥ ${it.likes || 0}`;
       lk.addEventListener('click', async (e) => { e.stopPropagation(); if (lk.getAttribute('aria-pressed') === 'true') return; lk.disabled = true;
         try { const r = await fetch(SCENE_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ like: it.id }) }); const j = await r.json(); if (r.ok) { lk.textContent = `♥ ${j.likes}`; lk.setAttribute('aria-pressed', 'true'); const s2 = sceneLiked(); s2.add(it.id); localStorage.setItem('hs-scene-liked', JSON.stringify([...s2].slice(-300))); } } catch {}
@@ -972,7 +973,7 @@ async function buildScene() {
   const defCard = () => { // the scene a first visit opens with: always first, kept in the page, not on the server
     const c = document.createElement('div'); c.className = 'scard sdef'; c.tabIndex = 0; c.setAttribute('role', 'button'); c.title = L('처음 화면으로', 'Back to the start');
     const im = document.createElement('div'); im.className = 'scimg'; const i = document.createElement('img'); i.alt = ''; i.loading = 'lazy'; i.src = 'scene-default.jpg'; im.append(i);
-    const t = document.createElement('div'); t.className = 'sctx'; const b = document.createElement('b'); b.textContent = L('기본 장면', 'Default scene'); t.append(b, copyBtn(async () => shortCode(await codeOf(DEF_ST()))));
+    const t = document.createElement('div'); t.className = 'sctx'; const b = document.createElement('b'); b.textContent = '·······'; b.className = 'scodet'; b.title = L('기본 장면', 'Default scene'); codeOf(DEF_ST()).then(shortCode).then((id) => { if (id) b.textContent = id; }); t.append(b, copyBtn(async () => shortCode(await codeOf(DEF_ST()))));
     c.append(im, t); const open = () => applyState(DEF_ST()); c.addEventListener('click', open); c.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target === c) open(); });
     return c; };
   const note = (t) => { const p = document.createElement('p'); p.className = 'sempty'; p.textContent = t; return p; };
