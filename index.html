@@ -9446,7 +9446,7 @@ const drying = () => S.source === 'box' && S.look === 'dryer' && S.place === 'ha
 function dryGoal(plan, P) {
   const D3 = dims(), L = dryerLay(D3.W, D3.D, D3.H), hH = S.A.headH, up = P.neckDir.clone().normalize(), fwd = P.headFwd.clone().setY(0).normalize(), side = new V3(Math.sign(P.shR.x) || -1, 0, 0);
   const C = P.headCenter.clone().addScaledVector(up, 0.08 * hH).addScaledVector(side, 0.14 * hH); // the hair on the upper side of the head
-  const o = side.clone().addScaledVector(up, 0.12 + 0.14 * anim.sweepB).addScaledVector(fwd, 0.18 + 0.4 * anim.sweep).normalize(); // out from the hair toward the dryer
+  const o = side.clone().addScaledVector(up, 0.5 + 0.2 * anim.sweepB).addScaledVector(fwd, 0.12 + 0.35 * anim.sweep).normalize(); // out from the hair toward the dryer: above and to the side, aimed down at the hair, so the handle runs on down the forearm and the wrist stays straight
   const N = C.clone().addScaledVector(o, 0.4 * hH + 0.08), Zp = o.clone(), Yp = UP.clone().addScaledVector(Zp, -Zp.dot(UP)).normalize(), Xp = new V3().crossVectors(Yp, Zp);
   const O = N.clone().addScaledVector(Yp, -L.ay).addScaledVector(Zp, D3.D); // the nozzle (product frame 0, ay, -D) on N
   const Mh = new THREE.Matrix4().makeBasis(Xp, Yp, Zp).setPosition(O).multiply(handToProduct(plan).invert()), W = new V3(), q = new THREE.Quaternion();
