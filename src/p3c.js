@@ -5822,21 +5822,32 @@ function handGoal(plan, s, P, sh) {
 const waving = () => S.source === 'box' && (S.look === 'lightstick' || S.look === 'racket') && S.place === 'hand'; // a light stick: waved when Play runs
 const drying = () => S.source === 'box' && S.look === 'dryer' && S.place === 'hand' && !!S.plan && S.plan.kind === 'grip'; // a hair dryer: up to the hair when Play runs
 /* drying the hair: the dryer raised beside the head on the right, its nozzle about 12 cm from the hair, aimed at it, swept forward and back and up and down */
-function dryGoal(plan, P) {
-  const D3 = dims(), L = dryerLay(D3.W, D3.D, D3.H), hH = S.A.headH, up = P.neckDir.clone().normalize(), fwd = P.headFwd.clone().setY(0).normalize(), side = new V3(Math.sign(P.shR.x) || -1, 0, 0);
-  const C = P.headCenter.clone().addScaledVector(up, 0.08 * hH).addScaledVector(side, 0.14 * hH); // the hair on the upper side of the head
-  const o = side.clone().addScaledVector(up, 0.5 + 0.2 * anim.sweepB).addScaledVector(fwd, 0.12 + 0.35 * anim.sweep).normalize(); // out from the hair toward the dryer: above and to the side, aimed down at the hair, so the handle runs on down the forearm and the wrist stays straight
-  const N = C.clone().addScaledVector(o, 0.4 * hH + 0.08), Zp = o.clone(), Yp = UP.clone().addScaledVector(Zp, -Zp.dot(UP)).normalize(), Xp = new V3().crossVectors(Yp, Zp);
-  const O = N.clone().addScaledVector(Yp, -L.ay).addScaledVector(Zp, D3.D); // the nozzle (product frame 0, ay, -D) on N
-  const Mh = new THREE.Matrix4().makeBasis(Xp, Yp, Zp).setPosition(O).multiply(handToProduct(plan).invert()), W = new V3(), q = new THREE.Quaternion();
-  Mh.decompose(W, q, new V3());
-  return { q, W };
+function dryGoal(plan, P) { // as one really holds it: the elbow out to the side and below the hand, the forearm rising in toward the head (held like a pistol, the barrel follows the forearm), the wrist straight (tipped toward the thumb or the little finger only as a grip does);
+  // the forearm turned (within its range) so the dryer stands upright and its nozzle points at the hair as nearly as it can
+  const D3 = dims(), L = dryerLay(D3.W, D3.D, D3.H), A = S.A, hH = A.headH, up = P.neckDir.clone().normalize(), fwd = P.headFwd.clone().setY(0).normalize(), sx = Math.sign(P.shR.x) || -1, side = new V3(sx, 0, 0);
+  const C = P.headCenter.clone().addScaledVector(up, 0.1 * hH + 0.1 * hH * (anim.sweepB - 0.5)).addScaledVector(side, 0.32 * hH).addScaledVector(fwd, -0.1 * hH + 0.25 * hH * (anim.sweep - 0.5)); // the hair on that side of the head, swept over it
+  const key = [Math.round(anim.sweep * 20), Math.round(anim.sweepB * 20), D3.W, D3.D, D3.H, A.H, S.style].join('|'); if (DRY_CACHE.key === key) return DRY_CACHE.v;
+  const rel = handToProduct(plan); let best = null;
+  for (const wo of [0.04, 0.1, 0.16, 0.22]) for (const wu of [0.12, 0.2, 0.28]) for (const wf of [0, 0.08, 0.16]) for (const pf of [-0.3, 0.2, 0.7]) for (const pd of [-0.2, -0.6, -1]) {
+    const W = P.shR.clone().addScaledVector(side, wo).addScaledVector(up, wu).addScaledVector(fwd, wf + 0.08 * (anim.sweep - 0.5)), pole = side.clone().addScaledVector(UP, pd).addScaledVector(fwd, pf);
+    const rc = armIK(P.shR, W, A, pole), fa = new V3().subVectors(rc.wr, rc.el).normalize(), ua = rc.el.clone().sub(P.shR).normalize(), m = new V3().crossVectors(fa, ua); m.addScaledVector(fa, -m.dot(fa)).normalize();
+    const bad = rc.wr.distanceTo(W) * 20 + Math.max(0, rc.el.y - rc.wr.y + 0.05) * 8; // out of reach; the elbow up by the hand
+    for (let tw = -120; tw <= 120; tw += 10) for (let u = -40; u <= 40; u += 10) {
+      const F0 = handFrame(m.clone().applyAxisAngle(fa, deg(tw)), fa), q = F0.q.clone().multiply(new THREE.Quaternion().setFromAxisAngle(new V3(1, 0, 0), deg(u)));
+      const e = new THREE.Matrix4().compose(rc.wr, q, new V3(1, 1, 1)).multiply(rel).elements, Yp = new V3(e[4], e[5], e[6]).normalize(), Zp = new V3(e[8], e[9], e[10]).normalize();
+      const N = new V3(e[12], e[13], e[14]).addScaledVector(Yp, L.ay).addScaledVector(Zp, -D3.D), toH = C.clone().sub(N), d = toH.length();
+      const sc = 2 * -Zp.dot(toH.normalize()) + 3 * Yp.dot(UP) - bad - Math.max(0, Math.abs(u) - 20) * 0.03 - (tw / 150) ** 2 - Math.max(0, 0.08 - d) * 20 - Math.max(0, d - 0.3) * 4 - (N.distanceTo(P.headCenter) < 0.62 * hH ? 4 : 0);
+      if (!best || sc > best.sc) best = { sc, q, W: rc.wr.clone(), pole, u, tw };
+    }
+  }
+  DRY_CACHE.key = key; DRY_CACHE.v = best; return best;
 }
+const DRY_CACHE = { key: null, v: null };
 function dryHold(plan, g, P) {
   const d = anim.dry;
   if (!(d > 0) || !drying()) return g;
   const t = dryGoal(plan, P), s = Math.sign(P.shR.x) || -1;
-  return { F: { q: g.F.q.clone().slerp(t.q, d) }, W: g.W.clone().lerp(t.W, d), pole: g.pole.clone().lerp(new V3(s * 0.9, -0.55, -0.25), d), hp: g.hp };
+  return { F: { q: g.F.q.clone().slerp(t.q, d) }, W: g.W.clone().lerp(t.W, d), pole: g.pole.clone().lerp(t.pole, d), hp: g.hp };
 }
 /* a mic up to the lips, a trophy raised over the head: Play */
 const heldStem = (P) => (S.look === 'mic' ? { w: P.W * 0.6, hc: (P.H - P.W) * 0.42 } : { w: 0.03 * Math.min(1.6, S.scale), hc: P.H * 0.27 });
