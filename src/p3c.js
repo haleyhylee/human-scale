@@ -3156,7 +3156,7 @@ function furBall(r) { const g = new THREE.SphereGeometry(r, 24, 16), p = g.attri
 function pinMicGeo(group, W, D, H) {
   const own = meshIn(group), A = S.A || { H: 1.7, chestD: 0.2, waistD: 0.18, waistW: 0.26, hipY: 0.9, shoulderY: 1.4 }, k = A.H / 1.7, blk = colOn() ? mats.foam : micBlack(); let zc = A.chestD * 0.56 + 0.006;
   if (S.style === 'clip') {
-    const y = -0.11 * k - H / 2, z = zc + D / 2;
+    const y = -0.065 * k - H / 2, z = zc + D / 2; // clipped high on the chest, a hand under the collarbones
     own(new RoundedBoxGeometry(W, H, D, 3, Math.min(W, D) * 0.25).translate(0, y, z), mats.foam); // the transmitter
     own(new THREE.BoxGeometry(W * 0.6, H * 0.7, 0.002).translate(0, y, zc - 0.0005), steel); // its clip behind
     own(furBall(W * 0.55).scale(1.05, 0.8, 0.9).translate(-W * 0.12, y + H / 2 + W * 0.28, z), new THREE.MeshStandardMaterial({ color: 0x18181a, roughness: 1 })); // the windshield over its mic
