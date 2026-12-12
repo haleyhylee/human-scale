@@ -62,6 +62,7 @@ function seatSetup(p) { seatSetup0(p); const A = S.A; if (A.seated && (S.step ||
 function seatSetup0(p) {
   const A = S.A, st = furn(), onSeat = S.shape === 'chair' && isFurniture() && S.mode === 'use';
   Object.assign(A, { thighA: null, headRecline: null, seatFrontRel: null }); // a lounge chair's own leg and head posture, off for every other seat
+  if (seatSpecial(A)) return; // lying on a sun lounger, sitting on a patio chair
   if (p.seated && !onSeat) { A.seatEdge = A.thigh; return; } // stays in the wheelchair at tables and counters
   if (onSeat) { // sits on the chair being checked; a wheelchair user moves across and parks the wheelchair beside it
     const P = dims(), round = st === 'stool' || st === 'pstool', hipZ = round ? -P.D / 2 + 0.03 : st === 'beanbag' ? -0.42 * P.D : Math.max(-P.D + 0.13, 0.05 - A.thigh);

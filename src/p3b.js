@@ -445,7 +445,7 @@ function poseNow() {
   if (typeof HUG !== 'undefined' && HUG) return hugPose(); // hugging the desk mirror: a pose of its own
   const A = S.A, p = PP(), E = S.E, plan = S.plan, k = effReach(); // at rest until Play
   const using = S.mode === 'use' && !carried() && E && E.targetLocal;
-  const P = basePose(A, p, using ? E.flex * (['bike', 'carseat', 'lounge'].includes(furn()) ? 1 : k) : 0, S.mode === 'use' && !carried() ? k : 0);
+  const P = basePose(A, p, sunLie() ? sunFlex() : using ? E.flex * (['bike', 'carseat', 'lounge'].includes(furn()) ? 1 : k) : 0, S.mode === 'use' && !carried() ? k : 0);
   const arms = [];
   for (const s of [-1, 1]) {
     const sh = s < 0 ? P.shR : P.shL;

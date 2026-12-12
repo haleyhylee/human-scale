@@ -4666,7 +4666,7 @@ const ladderStand = () => { if (!ladderOn()) return null; const P = dims(); if (
 const stepH = () => { const ls = ladderStand(); if (ls) return ls.y; return (S.step || 0) > 0 && S.A && !S.A.seated && S.posture !== 'sit' ? S.step / 1000 : 0; };
 let stepMesh = null, stepKey = '';
 function layoutHuman() {
-  GAP_NOW = null; layoutHuman0();
+  GAP_NOW = null; layoutHuman0(); placeSpecial();
   const ls = ladderStand(), fr = S.A && S.A.seated && S.A.footrest && S.A.footrest.step ? S.A.footrest : null, h = ls ? 0 : fr ? fr.y : stepH();
   if (ls) human.position.set(0, ls.y, ls.z + 0.3 * S.A.footL); // on the ladder's tread, the balls of the feet on it
   else if (h && !fr) human.position.y += h;

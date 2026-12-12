@@ -108,10 +108,10 @@ function patioGeo(group, W, D, H) {
   own(new THREE.CylinderGeometry(0.03, 0.03, H - 0.05, 20).translate(0, (H - 0.05) / 2 + 0.02, cz), alu); // the pedestal
   for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2 + Math.PI / 4, l = Math.min(W, D) * 0.33; own(new THREE.BoxGeometry(0.04, 0.03, l).translate(0, 0.015, l / 2).applyMatrix4(new THREE.Matrix4().makeRotationY(a)).translate(0, 0, cz), alu); } // its cross feet
   const n = +(dv('chairs') ?? 4), R = Math.max(W, D) / 2 + 0.28;
-  for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + (n === 2 ? Math.PI / 2 : Math.PI / 4), g = new THREE.Group(); g.position.set(Math.sin(a) * R, 0, cz + Math.cos(a) * R); g.rotation.y = a + Math.PI; group.add(g); const m = meshIn(g), sw = 0.46, sh = 0.45; // each faces the table
+  for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, g = new THREE.Group(); g.position.set(Math.sin(a) * R, 0, cz + Math.cos(a) * R); g.rotation.y = a + Math.PI; group.add(g); const m = meshIn(g), sw = 0.46, sh = 0.45; // each faces the table
     m(new THREE.BoxGeometry(sw, 0.025, sw).translate(0, sh, 0), wood); m(new THREE.BoxGeometry(sw, 0.36, 0.025).rotateX(-0.12).translate(0, sh + 0.22, -sw / 2 + 0.01), wood); // the seat and back
     for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) m(new THREE.CylinderGeometry(0.013, 0.013, sh, 10).translate(x * (sw / 2 - 0.03), sh / 2, z * (sw / 2 - 0.03)), alu);
-    for (const x of [-1, 1]) { m(new THREE.CylinderGeometry(0.012, 0.012, 0.58, 10).rotateX(0.12).translate(x * (sw / 2 - 0.03), sh + 0.28, -sw / 2 + 0.02), alu); m(new THREE.BoxGeometry(0.04, 0.02, sw * 0.85).translate(x * (sw / 2 + 0.005), sh + 0.21, 0), alu); m(new THREE.CylinderGeometry(0.012, 0.012, 0.21, 10).translate(x * (sw / 2 + 0.005), sh + 0.105, sw * 0.32), alu); } } // legs, back posts, arms
+    for (const x of [-1, 1]) { m(new THREE.CylinderGeometry(0.012, 0.012, 0.4, 10).rotateX(0.12).translate(x * (sw / 2 - 0.03), sh + 0.2, -sw / 2 + 0.01), alu); m(new THREE.BoxGeometry(0.04, 0.02, sw * 0.85).translate(x * (sw / 2 + 0.005), sh + 0.21, 0), alu); m(new THREE.CylinderGeometry(0.012, 0.012, 0.21, 10).translate(x * (sw / 2 + 0.005), sh + 0.105, sw * 0.32), alu); } } // legs, back posts, arms
   if (dv('para') !== 'off') { const pH = clamp(+(dv('pH') ?? 2400), 1800, 3000) / 1000, pr = clamp(+(dv('pD') ?? 2400), 1500, 3500) / 2000, rise = pr * 0.26, ribs = 8;
     own(new THREE.CylinderGeometry(0.019, 0.019, pH, 16).translate(0, pH / 2, cz), alu); // the pole, through the table
     own(new THREE.CylinderGeometry(0.13, 0.15, 0.08, 24).translate(0, 0.04, cz), alu); // its weighted base
@@ -279,3 +279,24 @@ DETAIL.beaker = DETAIL.flask;
 DETAIL.rack = [DR('cloth', '걸린 옷 (벌)', 'Clothes on it', 0, 20, 6, 1, ''), { k: 'wheels', ko: '바퀴', en: 'Casters', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }];
 DETAIL.toilet = [{ k: 'bidet', ko: '비데', en: 'Bidet seat', opts: [['off', '없음', 'None'], ['on', '있음', 'On']], def: 'off' }];
 const NEWGEO = { showerbooth: showerBoothGeo, showerH: showerHGeo, showerR: showerRGeo, ebrush: ebrushGeo, patio: patioGeo, sunbed: sunbedGeo, charger: chargerGeo, tray: trayGeo, plant: plantGeo, perfume: perfumeGeo, candle: candleGeo, petri: petriGeo, flask: flaskGeo, beaker: beakerGeo, rack: rackGeo };
+/* lying on the sun lounger (the back as raised, the legs out along it) and sitting on the patio set's front chair */
+const sunLie = () => S.source === 'box' && S.look === 'sunbed' && S.mode === 'use' && !carried() && S.place === 'floor';
+const patioSit = () => S.source === 'box' && S.look === 'patio' && S.mode === 'use' && S.place === 'floor' && +(dv('chairs') ?? 4) > 0;
+const sunLay = () => { const D = S.d / 1000, bl = Math.min(0.72, D * 0.38); return { zb: -(D - bl), a: deg(clamp(+(dv('back') ?? 45), 0, 80)) }; };
+const sunFlex = () => -(90 - (sunLay().a * 180) / Math.PI); // the trunk laid back along the back rest: 90° back when it is flat
+const patioChairZ = () => -S.d / 2000 + Math.max(S.w, S.d) / 2000 + 0.28; // the front chair's middle (product's own frame)
+function seatSpecial(A) { // set the seat up for these two; true when done
+  const k = S.scale;
+  if (sunLie()) { const top = S.h / 1000 * k, py = top + 0.055 * A.H; Object.assign(A, { seated: true, chair: 'product', seatTop: top, hipZ: 0, seatEdge: A.thigh, seatRound: null, lounge: false, parked: false, thighA: 0, headRecline: deg(Math.max(8, 30 - (sunLay().a * 180) / Math.PI * 0.3)), footrest: { y: py - A.ankleY - 0.045, z: A.thigh + A.shank, zMin: -5, zMax: 5 } }); return true; } // the thighs and shins straight out along the cushion, the heels on it
+  if (patioSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: 0.4625 * k, hipZ: 0, seatEdge: 0.3 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; }
+  return false;
+}
+function placeSpecial() { // after the usual layout: on the lounger's cushion with the hips by the hinge, or on the front chair facing the table
+  if (!S.A || !S.A.seated) return;
+  let at = null, ry = Math.PI;
+  if (sunLie()) { at = new V3(0, 0, sunLay().zb + 0.1); ry = 0; } // facing the foot end: the legs run toward the front, the back lies back on the raised rest
+  else if (patioSit()) at = new V3(0, 0, patioChairZ() + 0.09); // the hips a little back on the seat
+  if (!at) return;
+  holder.updateMatrixWorld(true); const w = holder.localToWorld(at); if (human.parent) human.parent.worldToLocal(w);
+  human.position.set(w.x, 0, w.z); human.rotation.set(0, ry, 0); GAP_NOW = null;
+}

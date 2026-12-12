@@ -123,10 +123,10 @@ module.exports = async (req, res) => {
       if (b.hp) return res.status(200).json({ ok: true }); // a bot filled the hidden field
       const code = String(b.code || '').trim();
       if (!/^HS1-[A-Za-z0-9_-]+$/.test(code) || code.length > MAX_CODE) return res.status(400).json({ error: 'bad-code' });
-      const title = clean(b.title, 60); if (!title) return res.status(400).json({ error: 'no-title' });
+      const title = clean(b.title, 60), sc = SHORT_RE.test(String(b.sc || '').toUpperCase()) ? String(b.sc).toUpperCase() : ''; // a name is optional: without one the card shows its code
       if ((await hits(`sc:rl:post:${ip}`, 600)) > POSTS_PER_10MIN) return res.status(429).json({ error: 'slow-down' });
       const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(b.thumb || '')), th = m && m[1].length <= MAX_THUMB ? m[1] : '';
-      const item = { id: `${Date.now().toString(36)}${crypto.randomBytes(4).toString('hex')}`, t: Date.now(), title, who: clean(b.who, 30), prod: clean(b.prod, 60), code, th: th ? 1 : 0 };
+      const item = { id: `${Date.now().toString(36)}${crypto.randomBytes(4).toString('hex')}`, t: Date.now(), title, sc, who: clean(b.who, 30), prod: clean(b.prod, 60), code, th: th ? 1 : 0 };
       await redis([['HSET', 'sc:items', item.id, JSON.stringify(item)], ['ZADD', 'sc:new', item.t, item.id], ['ZADD', 'sc:top', 0, item.id], ...(th ? [['SET', `sc:thumb:${item.id}`, th]] : [])]);
       return res.status(201).json({ item: { ...item, likes: 0 } });
     }

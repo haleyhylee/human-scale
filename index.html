@@ -902,7 +902,10 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 .scene .scx { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border: 0; border-radius: 50%; background: rgba(255,255,255,0.88); color: var(--ink-2); font-size: 15px; line-height: 1; cursor: pointer; opacity: 0; transition: opacity 0.15s; }
 .scene .scard:hover .scx, .scene .scard:focus-within .scx { opacity: 1; }
 @media (hover: none) { .scene .scx { opacity: 1; } }
-.scene .sctx { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.scene .sctx { display: flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: wrap; }
+.scene .sctx b.scodet { font-family: var(--font-mono, ui-monospace, monospace); letter-spacing: 0.06em; }
+.scene .scopy { flex: 0 0 auto; border: 1px solid var(--line, #d9d9d6); background: #fff; color: var(--ink-2); border-radius: 999px; padding: 2px 8px; font: 500 11px/1.4 var(--font-body); cursor: pointer; }
+.scene .scopy:hover { color: var(--ink); border-color: var(--ink-2); } .scene .scopy:disabled { opacity: 0.5; }
 .scene .sctx b { flex: 1 1 auto; min-width: 0; font: 600 12.5px/1.3 var(--font-body); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .scene .slike { flex: none; border: 0; background: none; padding: 0; font: 400 12px var(--font-body); color: var(--ink-2); cursor: pointer; }
 .scene .slike[aria-pressed="true"] { color: var(--accent); }
@@ -3524,7 +3527,7 @@ function poseNow() {
   if (typeof HUG !== 'undefined' && HUG) return hugPose(); // hugging the desk mirror: a pose of its own
   const A = S.A, p = PP(), E = S.E, plan = S.plan, k = effReach(); // at rest until Play
   const using = S.mode === 'use' && !carried() && E && E.targetLocal;
-  const P = basePose(A, p, using ? E.flex * (['bike', 'carseat', 'lounge'].includes(furn()) ? 1 : k) : 0, S.mode === 'use' && !carried() ? k : 0);
+  const P = basePose(A, p, sunLie() ? sunFlex() : using ? E.flex * (['bike', 'carseat', 'lounge'].includes(furn()) ? 1 : k) : 0, S.mode === 'use' && !carried() ? k : 0);
   const arms = [];
   for (const s of [-1, 1]) {
     const sh = s < 0 ? P.shR : P.shL;
@@ -8283,7 +8286,7 @@ const ladderStand = () => { if (!ladderOn()) return null; const P = dims(); if (
 const stepH = () => { const ls = ladderStand(); if (ls) return ls.y; return (S.step || 0) > 0 && S.A && !S.A.seated && S.posture !== 'sit' ? S.step / 1000 : 0; };
 let stepMesh = null, stepKey = '';
 function layoutHuman() {
-  GAP_NOW = null; layoutHuman0();
+  GAP_NOW = null; layoutHuman0(); placeSpecial();
   const ls = ladderStand(), fr = S.A && S.A.seated && S.A.footrest && S.A.footrest.step ? S.A.footrest : null, h = ls ? 0 : fr ? fr.y : stepH();
   if (ls) human.position.set(0, ls.y, ls.z + 0.3 * S.A.footL); // on the ladder's tread, the balls of the feet on it
   else if (h && !fr) human.position.y += h;
@@ -10017,10 +10020,10 @@ function patioGeo(group, W, D, H) {
   own(new THREE.CylinderGeometry(0.03, 0.03, H - 0.05, 20).translate(0, (H - 0.05) / 2 + 0.02, cz), alu); // the pedestal
   for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2 + Math.PI / 4, l = Math.min(W, D) * 0.33; own(new THREE.BoxGeometry(0.04, 0.03, l).translate(0, 0.015, l / 2).applyMatrix4(new THREE.Matrix4().makeRotationY(a)).translate(0, 0, cz), alu); } // its cross feet
   const n = +(dv('chairs') ?? 4), R = Math.max(W, D) / 2 + 0.28;
-  for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + (n === 2 ? Math.PI / 2 : Math.PI / 4), g = new THREE.Group(); g.position.set(Math.sin(a) * R, 0, cz + Math.cos(a) * R); g.rotation.y = a + Math.PI; group.add(g); const m = meshIn(g), sw = 0.46, sh = 0.45; // each faces the table
+  for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, g = new THREE.Group(); g.position.set(Math.sin(a) * R, 0, cz + Math.cos(a) * R); g.rotation.y = a + Math.PI; group.add(g); const m = meshIn(g), sw = 0.46, sh = 0.45; // each faces the table
     m(new THREE.BoxGeometry(sw, 0.025, sw).translate(0, sh, 0), wood); m(new THREE.BoxGeometry(sw, 0.36, 0.025).rotateX(-0.12).translate(0, sh + 0.22, -sw / 2 + 0.01), wood); // the seat and back
     for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) m(new THREE.CylinderGeometry(0.013, 0.013, sh, 10).translate(x * (sw / 2 - 0.03), sh / 2, z * (sw / 2 - 0.03)), alu);
-    for (const x of [-1, 1]) { m(new THREE.CylinderGeometry(0.012, 0.012, 0.58, 10).rotateX(0.12).translate(x * (sw / 2 - 0.03), sh + 0.28, -sw / 2 + 0.02), alu); m(new THREE.BoxGeometry(0.04, 0.02, sw * 0.85).translate(x * (sw / 2 + 0.005), sh + 0.21, 0), alu); m(new THREE.CylinderGeometry(0.012, 0.012, 0.21, 10).translate(x * (sw / 2 + 0.005), sh + 0.105, sw * 0.32), alu); } } // legs, back posts, arms
+    for (const x of [-1, 1]) { m(new THREE.CylinderGeometry(0.012, 0.012, 0.4, 10).rotateX(0.12).translate(x * (sw / 2 - 0.03), sh + 0.2, -sw / 2 + 0.01), alu); m(new THREE.BoxGeometry(0.04, 0.02, sw * 0.85).translate(x * (sw / 2 + 0.005), sh + 0.21, 0), alu); m(new THREE.CylinderGeometry(0.012, 0.012, 0.21, 10).translate(x * (sw / 2 + 0.005), sh + 0.105, sw * 0.32), alu); } } // legs, back posts, arms
   if (dv('para') !== 'off') { const pH = clamp(+(dv('pH') ?? 2400), 1800, 3000) / 1000, pr = clamp(+(dv('pD') ?? 2400), 1500, 3500) / 2000, rise = pr * 0.26, ribs = 8;
     own(new THREE.CylinderGeometry(0.019, 0.019, pH, 16).translate(0, pH / 2, cz), alu); // the pole, through the table
     own(new THREE.CylinderGeometry(0.13, 0.15, 0.08, 24).translate(0, 0.04, cz), alu); // its weighted base
@@ -10188,6 +10191,27 @@ DETAIL.beaker = DETAIL.flask;
 DETAIL.rack = [DR('cloth', '걸린 옷 (벌)', 'Clothes on it', 0, 20, 6, 1, ''), { k: 'wheels', ko: '바퀴', en: 'Casters', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }];
 DETAIL.toilet = [{ k: 'bidet', ko: '비데', en: 'Bidet seat', opts: [['off', '없음', 'None'], ['on', '있음', 'On']], def: 'off' }];
 const NEWGEO = { showerbooth: showerBoothGeo, showerH: showerHGeo, showerR: showerRGeo, ebrush: ebrushGeo, patio: patioGeo, sunbed: sunbedGeo, charger: chargerGeo, tray: trayGeo, plant: plantGeo, perfume: perfumeGeo, candle: candleGeo, petri: petriGeo, flask: flaskGeo, beaker: beakerGeo, rack: rackGeo };
+/* lying on the sun lounger (the back as raised, the legs out along it) and sitting on the patio set's front chair */
+const sunLie = () => S.source === 'box' && S.look === 'sunbed' && S.mode === 'use' && !carried() && S.place === 'floor';
+const patioSit = () => S.source === 'box' && S.look === 'patio' && S.mode === 'use' && S.place === 'floor' && +(dv('chairs') ?? 4) > 0;
+const sunLay = () => { const D = S.d / 1000, bl = Math.min(0.72, D * 0.38); return { zb: -(D - bl), a: deg(clamp(+(dv('back') ?? 45), 0, 80)) }; };
+const sunFlex = () => -(90 - (sunLay().a * 180) / Math.PI); // the trunk laid back along the back rest: 90° back when it is flat
+const patioChairZ = () => -S.d / 2000 + Math.max(S.w, S.d) / 2000 + 0.28; // the front chair's middle (product's own frame)
+function seatSpecial(A) { // set the seat up for these two; true when done
+  const k = S.scale;
+  if (sunLie()) { const top = S.h / 1000 * k, py = top + 0.055 * A.H; Object.assign(A, { seated: true, chair: 'product', seatTop: top, hipZ: 0, seatEdge: A.thigh, seatRound: null, lounge: false, parked: false, thighA: 0, headRecline: deg(Math.max(8, 30 - (sunLay().a * 180) / Math.PI * 0.3)), footrest: { y: py - A.ankleY - 0.045, z: A.thigh + A.shank, zMin: -5, zMax: 5 } }); return true; } // the thighs and shins straight out along the cushion, the heels on it
+  if (patioSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: 0.4625 * k, hipZ: 0, seatEdge: 0.3 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; }
+  return false;
+}
+function placeSpecial() { // after the usual layout: on the lounger's cushion with the hips by the hinge, or on the front chair facing the table
+  if (!S.A || !S.A.seated) return;
+  let at = null, ry = Math.PI;
+  if (sunLie()) { at = new V3(0, 0, sunLay().zb + 0.1); ry = 0; } // facing the foot end: the legs run toward the front, the back lies back on the raised rest
+  else if (patioSit()) at = new V3(0, 0, patioChairZ() + 0.09); // the hips a little back on the seat
+  if (!at) return;
+  holder.updateMatrixWorld(true); const w = holder.localToWorld(at); if (human.parent) human.parent.worldToLocal(w);
+  human.position.set(w.x, 0, w.z); human.rotation.set(0, ry, 0); GAP_NOW = null;
+}
 
 /* ---------- pose and ergonomic checks ---------- */
 /* the person stands (or sits) at rest until Play: then reaches, presses, types or pulls, and stays there */
@@ -10964,6 +10988,7 @@ function seatSetup(p) { seatSetup0(p); const A = S.A; if (A.seated && (S.step ||
 function seatSetup0(p) {
   const A = S.A, st = furn(), onSeat = S.shape === 'chair' && isFurniture() && S.mode === 'use';
   Object.assign(A, { thighA: null, headRecline: null, seatFrontRel: null }); // a lounge chair's own leg and head posture, off for every other seat
+  if (seatSpecial(A)) return; // lying on a sun lounger, sitting on a patio chair
   if (p.seated && !onSeat) { A.seatEdge = A.thigh; return; } // stays in the wheelchair at tables and counters
   if (onSeat) { // sits on the chair being checked; a wheelchair user moves across and parks the wheelchair beside it
     const P = dims(), round = st === 'stool' || st === 'pstool', hipZ = round ? -P.D / 2 + 0.03 : st === 'beanbag' ? -0.42 * P.D : Math.max(-P.D + 0.13, 0.05 - A.thigh);
@@ -14433,6 +14458,7 @@ function sceneState() {
   st.cam = { p: perspCam.position.toArray().map(r4), t: controlsP.target.toArray().map(r4), op: orthoCam.position.toArray().map(r4), ot: controlsO.target.toArray().map(r4), oz: r4(orthoCam.zoom), fp: [r4(fpLook.yaw), r4(fpLook.pitch)] };
   return st;
 }
+const codeOf = async (st) => 'HS1-' + b64u(await squeeze(new TextEncoder().encode(JSON.stringify(st)))); // any state as a code (the default scene's, for its copy button)
 async function sceneCode() { for (const C of [controlsO, controlsP]) { const d = C.enableDamping; C.enableDamping = false; C.update(); C.enableDamping = d; } // a turn still easing out: settled first
   return 'HS1-' + b64u(await squeeze(new TextEncoder().encode(JSON.stringify(sceneState())))); }
 async function readScene(code) { try { if (isShort(code)) { const r = await fetch(`${SCENE_API}?c=${encodeURIComponent(String(code).trim().toUpperCase())}`); if (!r.ok) return null; code = (await r.json()).code; } const m = String(code).match(SCENE_RE); if (!m) return null; const st = JSON.parse(new TextDecoder().decode(await squeeze(unb64u(m[0].slice(4)), 'in'))); return st && typeof st === 'object' && st.pkey ? st : null; } catch { return null; } }
@@ -14489,7 +14515,7 @@ async function buildScene() {
       <img class="sthumb" alt="" src="${thumb}">
       <div class="snowr"><div class="scoderow"><output class="scode" aria-label="${L('장면 코드', 'Scene code')}">·······</output><button type="button" class="sb dark" data-a="copy">${L('복사', 'Copy')}</button><button type="button" class="sb" data-a="link">${L('링크', 'Link')}</button></div>
       <p class="shint">${L('지금 설정이 이 코드에 담겨요 · 제품 검색창에 넣으면 그대로 열려요', 'Your setup in one code · type it in the product search to open it')}</p></div></div>
-    <div class="ssave"><input type="text" name="title" maxlength="60" placeholder="${L('장면 이름', 'Scene name')}" aria-label="${L('장면 이름', 'Scene name')}"><input type="text" name="hp" class="shp" tabindex="-1" autocomplete="off" aria-hidden="true"><button type="button" class="sb" data-a="keep">${L('저장', 'Save')}</button><button type="button" class="sb dark" data-a="share">${L('공유', 'Share')}</button></div>
+    <div class="ssave"><input type="text" name="title" maxlength="60" placeholder="${L('장면 이름 (선택)', 'Name (optional)')}" aria-label="${L('장면 이름', 'Scene name')}"><input type="text" name="hp" class="shp" tabindex="-1" autocomplete="off" aria-hidden="true"><button type="button" class="sb" data-a="keep">${L('저장', 'Save')}</button><button type="button" class="sb dark" data-a="share">${L('공유', 'Share')}</button></div>
     <p class="smsg" aria-live="polite"></p>
     <div class="stabs" role="tablist"><button type="button" role="tab" data-t="all">${L('모두의 장면', 'Shared')}</button><button type="button" role="tab" data-t="star">${L('별표', 'Starred')}</button><button type="button" role="tab" data-t="mine">${L('내 장면', 'Mine')}</button><span class="ssort" hidden><button type="button" data-s="top">${L('인기순', 'Popular')}</button><button type="button" data-s="new">${L('최신순', 'New')}</button></span></div>
     <div class="sgrid"></div>`;
@@ -14516,6 +14542,13 @@ async function buildScene() {
       f.pw.select();
     });
     card.append(f); f.pw.focus(); };
+  const copyBtn = (get) => { // a card's code, copied to paste in the product search (asked for from the server the first time, for an older card)
+    const c = document.createElement('button'); c.type = 'button'; c.className = 'scopy'; c.textContent = L('코드 복사', 'Copy code'); c.title = L('이 장면의 코드를 복사해요', "Copy this scene's code");
+    c.addEventListener('click', async (e) => { e.stopPropagation(); c.disabled = true; let id = null; try { id = await get(); } catch {} c.disabled = false;
+      if (!id) { say(L('코드를 못 가져왔어요', "Couldn't get the code")); return; }
+      fetch(SCENE_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ keep: id }) }).catch(() => {}); // copied: kept for good
+      copy(id, L(`${id} 복사했어요. 제품 검색창에 넣으면 이 장면이 열려요`, `Copied ${id}. Type it in the product search to open this scene`)); });
+    c.addEventListener('keydown', (e) => e.stopPropagation()); return c; };
   const card = (it, mine) => { // a square picture of the scene, its name, its likes; a tap opens it
     const c = document.createElement('div'); c.className = 'scard'; c.tabIndex = 0; c.setAttribute('role', 'button'); c.title = L('이 장면 열기', 'Open this scene');
     const im = document.createElement('div'); im.className = 'scimg';
@@ -14529,10 +14562,10 @@ async function buildScene() {
       const paint = () => { const v = on(); st.textContent = v ? '★' : '☆'; st.setAttribute('aria-pressed', String(v)); st.setAttribute('aria-label', v ? L('별표 빼기', 'Unstar') : L('별표', 'Star')); }; paint();
       st.addEventListener('click', (e) => { e.stopPropagation(); const a = sceneStars();
         if (on()) { setStars(a.filter((m) => m.id !== it.id)); if (mine === 'star') { c.remove(); if (!grid.children.length) draw(); return; } }
-        else setStars([{ id: it.id, t: it.t, title: it.title, prod: it.prod, code: it.code, th: it.th, likes: it.likes }, ...a]);
+        else setStars([{ id: it.id, t: it.t, title: it.title, sc: it.sc, prod: it.prod, code: it.code, th: it.th, likes: it.likes }, ...a]);
         paint(); });
       im.append(st); }
-    const t = document.createElement('div'); t.className = 'sctx'; const b = document.createElement('b'); b.textContent = it.title; t.append(b);
+    const t = document.createElement('div'); t.className = 'sctx'; const b = document.createElement('b'); b.textContent = it.title || it.sc || it.prod || L('장면', 'Scene'); if (!it.title && it.sc) b.className = 'scodet'; t.append(b, copyBtn(() => it.sc || shortCode(it.code)));
     if (mine === false) { const lk = document.createElement('button'); lk.type = 'button'; lk.className = 'slike'; lk.title = L('추천', 'Like'); lk.setAttribute('aria-pressed', String(sceneLiked().has(it.id))); lk.textContent = `♥ ${it.likes || 0}`;
       lk.addEventListener('click', async (e) => { e.stopPropagation(); if (lk.getAttribute('aria-pressed') === 'true') return; lk.disabled = true;
         try { const r = await fetch(SCENE_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ like: it.id }) }); const j = await r.json(); if (r.ok) { lk.textContent = `♥ ${j.likes}`; lk.setAttribute('aria-pressed', 'true'); const s2 = sceneLiked(); s2.add(it.id); localStorage.setItem('hs-scene-liked', JSON.stringify([...s2].slice(-300))); } } catch {}
@@ -14545,7 +14578,7 @@ async function buildScene() {
   const defCard = () => { // the scene a first visit opens with: always first, kept in the page, not on the server
     const c = document.createElement('div'); c.className = 'scard sdef'; c.tabIndex = 0; c.setAttribute('role', 'button'); c.title = L('처음 화면으로', 'Back to the start');
     const im = document.createElement('div'); im.className = 'scimg'; const i = document.createElement('img'); i.alt = ''; i.loading = 'lazy'; i.src = 'scene-default.jpg'; im.append(i);
-    const t = document.createElement('div'); t.className = 'sctx'; const b = document.createElement('b'); b.textContent = L('기본 장면', 'Default scene'); t.append(b);
+    const t = document.createElement('div'); t.className = 'sctx'; const b = document.createElement('b'); b.textContent = L('기본 장면', 'Default scene'); t.append(b, copyBtn(async () => shortCode(await codeOf(DEF_ST()))));
     c.append(im, t); const open = () => applyState(DEF_ST()); c.addEventListener('click', open); c.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target === c) open(); });
     return c; };
   const note = (t) => { const p = document.createElement('p'); p.className = 'sempty'; p.textContent = t; return p; };
@@ -14571,11 +14604,10 @@ async function buildScene() {
     if (k === 'copy' || k === 'keep' || k === 'share') keep(); else if (k === 'link') keep(ogPic);
     if (k === 'copy') copy(code, L('복사했어요. 제품 검색창에 넣으면 이 장면이 열려요', 'Copied. Type it in the product search to open this scene'));
     else if (k === 'link') copy(link, L('링크를 복사했어요', 'Link copied'));
-    else if (k === 'keep') { setMyScenes([{ id: Date.now().toString(36), t: Date.now(), title: title() || sceneProd(), prod: sceneProd(), code: long, thumb: sceneThumb(160) }, ...myScenes()]); say(L('내 장면에 저장했어요', 'Saved to Mine')); sceneTab = 'mine'; draw(); }
+    else if (k === 'keep') { setMyScenes([{ id: Date.now().toString(36), t: Date.now(), title: title(), sc: code !== long ? code : '', prod: sceneProd(), code: long, thumb: sceneThumb(160) }, ...myScenes()]); say(L('내 장면에 저장했어요', 'Saved to Mine')); sceneTab = 'mine'; draw(); }
     else if (k === 'share') {
-      if (!title()) { say(L('공유할 장면 이름을 적어 주세요', 'Name the scene to share it')); q('[name="title"]').focus(); return; }
       a.disabled = true; say(L('올리는 중…', 'Sharing…'));
-      try { const r = await fetch(SCENE_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: title(), prod: sceneProd(), code: long, thumb, hp: q('[name="hp"]').value }) });
+      try { const r = await fetch(SCENE_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: title(), sc: code !== long ? code : '', prod: sceneProd(), code: long, thumb, hp: q('[name="hp"]').value }) });
         say(r.ok ? L('모두의 장면에 올렸어요. 고마워요!', 'Shared. Thank you!') : r.status === 429 ? L('잠시 뒤에 다시 올려 주세요', 'Please wait a little') : L('올리지 못했어요', "Couldn't share it"));
         if (r.ok) { sceneTab = 'all'; sceneSort = 'new'; sceneFresh = true; draw(); } } catch { say(L('올리지 못했어요', "Couldn't share it")); }
       a.disabled = false;
