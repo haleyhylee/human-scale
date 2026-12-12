@@ -1,7 +1,7 @@
 
 /* ---------- batch F: bathroom (shower enclosure, hand shower, rain shower, toothbrush), outdoor (parasol set, sun lounger), a 3-in-1 charger,
    home objects (tray, potted plants, perfume, candle, clothes rack) and lab glass (petri dish, flask, beaker) ---------- */
-const NEWK = new Set(['showerbooth', 'showerR', 'patio', 'sunbed', 'charger', 'tray', 'plant', 'perfume', 'candle', 'petri', 'flask', 'beaker', 'rack']); // looks with rows of their own
+const NEWK = new Set(['showerbooth', 'showerR', 'patio', 'sunbed', 'charger', 'tray', 'plant', 'perfume', 'candle', 'petri', 'flask', 'beaker', 'rack', 'locker']); // looks with rows of their own
 const labGlass = () => new THREE.MeshPhysicalMaterial({ color: 0xeef6f7, roughness: 0.04, transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide, clearcoat: 1 });
 const chromeOr = () => (colOn() ? mats.foam : mats.metal); // taps and showers: chrome, unless a colour or a finish is picked
 const mergeG = (gs) => { // many small pieces (leaves) as one mesh
@@ -263,6 +263,36 @@ function rackGeo(group, W, D, H) {
     sh.moveTo(-nk, y0); sh.lineTo(-hw, y0 - 0.05); sh.lineTo(-hw - 0.03, y0 - L * 0.62); sh.lineTo(-hw + 0.03, y0 - L * 0.62); sh.lineTo(-hw + 0.04, y0 - L); sh.lineTo(hw - 0.04, y0 - L); sh.lineTo(hw - 0.03, y0 - L * 0.62); sh.lineTo(hw + 0.03, y0 - L * 0.62); sh.lineTo(hw, y0 - 0.05); sh.lineTo(nk, y0); sh.quadraticCurveTo(0, y0 - sl * 0.4, -nk, y0);
     m(new THREE.ExtrudeGeometry(sh, { depth: coat ? 0.05 : 0.025, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 2 }).translate(0, 0, -(coat ? 0.025 : 0.0125)), new THREE.MeshStandardMaterial({ color: cols[i % cols.length], roughness: 0.9 })); }
 }
+/* a steel locker, as in a school or a changing room: a sheet-steel cabinet on a low plinth, its front split into doors in columns and rows;
+   on each door a name-card slot, louvres top and bottom, a lever handle with a lock on the left, hinged on the right; one door may stand open */
+const lockerLay = () => { const H = S.h / 1000, base = 0.06, top = 0.02, r = Math.round(clamp(+(dv('lrows') ?? 2), 1, 4)), c = Math.round(clamp(+(dv('lcols') ?? 3), 1, 4)), dh = (H - base - top) / r; return { base, top, r, c, dh, hy: (i) => base + (r - 1 - i) * dh + (r === 1 ? Math.min(1.05, dh * 0.55) : dh * 0.5) }; }; // hy(row from the top): the handle's height
+const lockerCtrl = () => Math.round(lockerLay().hy(0) * 1000); // the top row's handle: the one to reach
+function lockerGeo(group, W, D, H) {
+  const own = meshIn(group), L = lockerLay(), F = mats.foam, t = 0.008, g = 0.003, inner = new THREE.MeshStandardMaterial({ color: F.color.clone().multiplyScalar(0.5), roughness: 0.6, metalness: 0.25 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x1b1c1e, roughness: 0.7 }), cz = -D / 2, fz = -0.012; // the doors' faces sit a little behind the front of the frame
+  own(new THREE.BoxGeometry(W, H - L.base, t).translate(0, L.base + (H - L.base) / 2, -D + t / 2), F); // the back
+  for (const sx of [-1, 1]) own(new THREE.BoxGeometry(t, H - L.base, D).translate(sx * (W / 2 - t / 2), L.base + (H - L.base) / 2, cz), F); // the sides
+  own(new THREE.BoxGeometry(W, L.top, D).translate(0, H - L.top / 2, cz), F); own(new THREE.BoxGeometry(W, t, D).translate(0, L.base + t / 2, cz), F); // top and floor
+  own(new THREE.BoxGeometry(W - 0.03, L.base, D - 0.03).translate(0, L.base / 2, cz - 0.01), dark); // the plinth, set back
+  const cw = (W - 2 * t) / L.c;
+  for (let i = 1; i < L.c; i++) own(new THREE.BoxGeometry(t * 0.6, H - L.base - L.top, D - 0.02).translate(-W / 2 + t + i * cw, L.base + (H - L.base - L.top) / 2, cz - 0.01), F); // the walls between the columns
+  for (let j = 1; j < L.r; j++) own(new THREE.BoxGeometry(W - 2 * t, t * 0.6, D - 0.02).translate(0, L.base + j * L.dh, cz - 0.01), F); // the shelves between the rows
+  for (let i = 0; i < L.c; i++) for (let j = 0; j < L.r; j++) own(new THREE.BoxGeometry(cw - 0.004, L.dh - 0.004, 0.002).translate(-W / 2 + t + (i + 0.5) * cw, L.base + j * L.dh + L.dh / 2, -D + t + 0.002), inner); // the inside, darker
+  if (L.r === 1) for (let i = 0; i < L.c; i++) { const x = -W / 2 + t + (i + 0.5) * cw, sy = H - L.top - 0.3; own(new THREE.BoxGeometry(cw - 0.01, 0.006, D - 0.04).translate(x, sy, cz - 0.01), F); own(new THREE.CylinderGeometry(0.009, 0.009, cw - 0.02, 12).rotateZ(Math.PI / 2).translate(x, sy - 0.06, cz - 0.02), mats.metal); } // a hat shelf and a hanging rail in a full-height locker
+  const openAt = dv('ldoor') === 'open' ? [L.c - 1, 0] : null, dw = cw - 2 * g, dhh = L.dh - 2 * g;
+  const vents = (m, x0, y0) => { for (let k = 0; k < 6; k++) m(new RoundedBoxGeometry(0.03, 0.005, 0.003, 1, 0.0015).translate(x0, y0 - k * 0.011, 0.0012), dark); }; // a block of louvres
+  for (let i = 0; i < L.c; i++) for (let j = 0; j < L.r; j++) { // j counts rows from the top
+    const xr = -W / 2 + t + (i + 1) * cw - g, yb = L.base + (L.r - 1 - j) * L.dh + g, dg = new THREE.Group(); dg.position.set(xr, yb, fz); group.add(dg); // hinged on the right
+    if (openAt && openAt[0] === i && openAt[1] === j) dg.rotation.y = -1.75;
+    const m = meshIn(dg), cx = -dw / 2;
+    m(new RoundedBoxGeometry(dw, dhh, 0.016, 2, 0.003).translate(cx, dhh / 2, -0.008), F); // the door, a folded steel pan
+    m(new RoundedBoxGeometry(0.06, 0.016, 0.003, 1, 0.0015).translate(cx - dw * 0.28, dhh - 0.04, 0.0012), mats.metal); m(new THREE.PlaneGeometry(0.052, 0.009).translate(cx - dw * 0.28, dhh - 0.04, 0.003), new THREE.MeshStandardMaterial({ color: 0xf2f0ea, roughness: 0.8 })); // the name-card holder
+    vents(m, cx + dw * 0.3, dhh - 0.025); if (dhh > 0.55) vents(m, cx + dw * 0.3, 0.09); // louvres, top and bottom
+    const hy = (L.r === 1 ? Math.min(1.05, L.dh * 0.55) : L.dh * 0.5) - g, hx = cx - dw / 2 + 0.045;
+    m(new RoundedBoxGeometry(0.04, 0.05, 0.006, 2, 0.008).translate(hx, hy, 0.003), mats.metal); m(new RoundedBoxGeometry(0.03, 0.012, 0.012, 2, 0.005).translate(hx, hy + 0.008, 0.01), mats.metal); m(new THREE.CircleGeometry(0.004, 12).translate(hx, hy - 0.013, 0.0065), dark); // the handle plate, its lever and the lock
+    for (const hy2 of [0.12, dhh - 0.12]) m(new THREE.CylinderGeometry(0.004, 0.004, 0.05, 10).translate(0.001, hy2, -0.002), mats.metal); // the hinges
+  }
+}
 /* their rows */
 DETAIL.showerbooth = [{ k: 'sform', ko: '형태', en: 'Form', opts: [['sq', '사각 (여닫이)', 'Square (hinged door)'], ['quad', '코너 라운드 (슬라이딩)', 'Quadrant (sliding)']], def: 'sq' }, { k: 'sdoor', ko: '문', en: 'Door', opts: [['shut', '닫힘', 'Shut'], ['open', '열림', 'Open']], def: 'shut' }];
 DETAIL.showerR = [DR('headD', '헤드 지름', 'Head diameter', 150, 450, 250, 10)];
@@ -277,8 +307,9 @@ DETAIL.petri = [{ k: 'agar', ko: '배지 (내용물)', en: 'Agar in it', opts: [
 DETAIL.flask = [DR('fill', '채움 (%)', 'Fill (%)', 0, 95, 40, 1, '%')];
 DETAIL.beaker = DETAIL.flask;
 DETAIL.rack = [DR('cloth', '걸린 옷 (벌)', 'Clothes on it', 0, 20, 6, 1, ''), { k: 'wheels', ko: '바퀴', en: 'Casters', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }];
+DETAIL.locker = [{ k: 'lcols', ko: '가로 (열)', en: 'Columns', opts: [[1, '1열', '1'], [2, '2열', '2'], [3, '3열', '3'], [4, '4열', '4']], def: 3, apply: true }, { k: 'lrows', ko: '세로 (단)', en: 'Rows', opts: [[1, '1단', '1'], [2, '2단', '2'], [3, '3단', '3'], [4, '4단', '4']], def: 2, apply: true }, { k: 'ldoor', ko: '문', en: 'Door', opts: [['shut', '닫힘', 'Shut'], ['open', '하나 열기', 'One open']], def: 'shut' }];
 DETAIL.toilet = [{ k: 'bidet', ko: '비데', en: 'Bidet seat', opts: [['off', '없음', 'None'], ['on', '있음', 'On']], def: 'off' }];
-const NEWGEO = { showerbooth: showerBoothGeo, showerH: showerHGeo, showerR: showerRGeo, ebrush: ebrushGeo, patio: patioGeo, sunbed: sunbedGeo, charger: chargerGeo, tray: trayGeo, plant: plantGeo, perfume: perfumeGeo, candle: candleGeo, petri: petriGeo, flask: flaskGeo, beaker: beakerGeo, rack: rackGeo };
+const NEWGEO = { showerbooth: showerBoothGeo, showerH: showerHGeo, showerR: showerRGeo, ebrush: ebrushGeo, patio: patioGeo, sunbed: sunbedGeo, charger: chargerGeo, tray: trayGeo, plant: plantGeo, perfume: perfumeGeo, candle: candleGeo, petri: petriGeo, flask: flaskGeo, beaker: beakerGeo, locker: lockerGeo, rack: rackGeo };
 /* lying on the sun lounger (the back as raised, the legs out along it) and sitting on the patio set's front chair */
 const sunLie = () => S.source === 'box' && S.look === 'sunbed' && S.mode === 'use' && !carried() && S.place === 'floor';
 const patioSit = () => S.source === 'box' && S.look === 'patio' && S.mode === 'use' && S.place === 'floor' && +(dv('chairs') ?? 4) > 0;
