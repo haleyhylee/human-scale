@@ -1080,7 +1080,7 @@ function stepAnim(dt) {
   } else if (anim.phase === 'dry') { // up beside the head, swept over the hair for a few seconds, and back down
     const t = anim.t, T = 6, e = (x) => { const k = clamp(x, 0, 1); return k * k * (3 - 2 * k); }, on = Math.min(1, Math.max(0, (t - 0.8) / 0.5)) * Math.min(1, Math.max(0, (T - 1 - t) / 0.5));
     anim.dry = t < 1.1 ? e(t / 1.1) : t < T - 1 ? 1 : 1 - e((t - (T - 1)) / 1);
-    anim.sweep = Math.sin((t - 0.8) * 2 * Math.PI * 0.8) * on; anim.sweepB = Math.sin((t - 0.8) * 2 * Math.PI * 0.37) * on;
+    anim.sweep = Math.sin((t - 0.8) * 2 * Math.PI * 0.45) * on; anim.sweepB = Math.sin((t - 0.8) * 2 * Math.PI * 0.22) * on; // slow, small
     if (t >= T) { anim.phase = 'idle'; anim.dry = 0; anim.sweep = 0; anim.sweepB = 0; }
   } else if (anim.phase === 'wave') { // the light stick swung forward and back, a few beats
     const t = anim.t, T = 3.2; anim.wave = Math.sin(t * 2 * Math.PI * 1.4) * Math.min(1, t / 0.35) * Math.min(1, Math.max(0, (T - t) / 0.35));
