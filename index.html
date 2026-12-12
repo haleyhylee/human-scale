@@ -8622,6 +8622,7 @@ function handKind() {
   if (box && S.look === 'parcel') return 'box';
   if (box && S.look === 'console') return P.W > 0.13 ? 'sheet' : 'face'; // a handheld console: a narrow one in one hand like a phone; past 13 cm wide, in both hands, a thumb on each side's controls
   if (box && S.look === 'dryer') return 'grip'; // a hair dryer: by its handle
+  if (box && S.look === 'perfume') return 'palm'; // a perfume: stood on the open palm, shown, not hidden in a fist
   if (box && S.look === 'pillow') return 'hug'; // a cushion: hugged to the chest // a parcel box: carried in both hands from underneath
   if (box && (S.look === 'tote' || S.look === 'hobo' || S.look === 'shopbag')) return 'hang';
   if (box && S.look === 'watch') return 'watch'; // on the wrist // a bag hanging from the hand by its handles
@@ -10122,10 +10123,10 @@ function plantGeo(group, W, D, H) {
 }
 /* a perfume: a heavy clear bottle (round or square) with the scent inside, a plain label, a cap (a cylinder or a ball) in the product's colour */
 function perfumeGeo(group, W, D, H) {
-  const own = meshIn(group), cz = -D / 2, sq = dv('bform') === 'square', ball = dv('cap') === 'ball', capH = ball ? Math.min(W * 0.72, H * 0.4) : H * 0.32, bH = H - capH - 0.006, glass = labGlass(), juice = new THREE.MeshPhysicalMaterial({ color: 0xead9a8, roughness: 0.1, transparent: true, opacity: 0.55, depthWrite: false });
+  const own0 = meshIn(group), own = (g, m) => { const o = own0(g, m); if (m.transparent) o.castShadow = o.receiveShadow = false; return o; }, cz = -D / 2, sq = dv('bform') === 'square', ball = dv('cap') === 'ball', capH = ball ? Math.min(W * 0.72, H * 0.4) : H * 0.32, bH = H - capH - 0.006, glass = labGlass(), juice = new THREE.MeshPhysicalMaterial({ color: 0xead9a8, roughness: 0.1, transparent: true, opacity: 0.55, depthWrite: false });
   const wall = Math.min(0.004, W * 0.06), bot = Math.min(0.012, bH * 0.15);
   if (sq) { own(new RoundedBoxGeometry(W, bH, D, 3, 0.004).translate(0, bH / 2, cz), glass); own(new RoundedBoxGeometry(W - 2 * wall, bH * 0.8 - bot, D - 2 * wall, 2, 0.002).translate(0, bot + (bH * 0.8 - bot) / 2, cz), juice); own(new THREE.PlaneGeometry(W * 0.62, bH * 0.36).translate(0, bH * 0.45, 0.0006), new THREE.MeshStandardMaterial({ color: 0xf6f4ee, roughness: 0.8 })); }
-  else { const r = W / 2; own(new THREE.CylinderGeometry(r, r, bH, 48).translate(0, bH / 2, cz), glass); own(new THREE.CylinderGeometry(r - wall, r - wall, bH * 0.8 - bot, 48).translate(0, bot + (bH * 0.8 - bot) / 2, cz), juice); own(new THREE.CylinderGeometry(r + 0.0004, r + 0.0004, bH * 0.36, 32, 1, true, -0.55, 1.1).translate(0, bH * 0.45, cz), new THREE.MeshStandardMaterial({ color: 0xf6f4ee, roughness: 0.8, side: THREE.DoubleSide })); }
+  else { const r = W / 2; own(new THREE.CylinderGeometry(r, r, bH, 48).translate(0, bH / 2, cz), glass); own(new THREE.CylinderGeometry(r - wall, r - wall, bH * 0.8 - bot, 48).translate(0, bot + (bH * 0.8 - bot) / 2, cz), juice); own(new THREE.CylinderGeometry(r + 0.0004, r + 0.0004, bH * 0.36, 32, 1, true, -0.55, 1.1).translate(0, bH * 0.45, cz), new THREE.MeshStandardMaterial({ color: 0xf6f4ee, roughness: 0.8 })); }
   own(new THREE.CylinderGeometry(W * 0.16, W * 0.16, 0.008, 24).translate(0, bH + 0.004, cz), mats.metal); // the collar
   if (ball) own(new THREE.SphereGeometry(capH / 2, 40, 24).translate(0, bH + 0.006 + capH / 2, cz), mats.foam);
   else own(new THREE.CylinderGeometry(Math.min(W, D) * 0.36, Math.min(W, D) * 0.36, capH, 48).translate(0, bH + 0.006 + capH / 2, cz), mats.foam); // the cap
