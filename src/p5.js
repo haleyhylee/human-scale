@@ -408,7 +408,7 @@ function syncUI() {
       ? (A.prop === 'stool' ? L('바 의자를 이 사람 팔꿈치가 상판 바로 아래 오도록 맞췄어요. 사람을 바꾸면 같이 바뀌어요.', 'The stool is set so this person\'s elbows sit just under the bar top. It changes with the person.') : L('발이 바닥에 닿도록 사람에 맞췄어요. 사람을 바꾸면 의자도 바뀌어요.', 'Set so the feet reach the floor. It changes with the person.'))
       : L('높이를 고정했어요. 사람을 바꿔도 의자는 그대로예요.', 'Height is fixed: change the person and the seat stays put.');
   }
-  $('hReset').disabled = Math.abs(S.height - p.h) < 0.05;
+  $('hReset').disabled = Math.abs(S.height - p.h) < 0.05; $('personReset').disabled = personIsDefault();
   $('wReset').disabled = Math.abs(S.bmi - p.bmi) < 0.05;
   $('sReset').disabled = S.scale === 1;
   $('cReset').disabled = topCtrl() ? S.ctrlTop == null : S.ctrl === ctrlDefault();
@@ -1151,7 +1151,7 @@ function tick() {
 
 /* the detail-size rows for the current chair, table or headphones: built when the kind changes, values kept in step on every refresh */
 let detKey = '';
-const MAT_KEYS = ['mat', 'fin', 'smat', 'stemCol', 'fcol', 'partCol', 'anodR', 'fmat']; // material rows: shown as swatches, above the colour
+const MAT_KEYS = ['mat', 'fin', 'smat', 'stemCol', 'fcol', 'partCol', 'anodR', 'fmat', 'imgT']; // material rows: shown as swatches, above the colour
 const FORM_KEYS = ['form', 'hform', 'bform', 'sform', 'gtype', 'btype', 'spout']; // a product's form: shown first
 const FORM_IC = { cyl: '<ellipse cx="12" cy="6.5" rx="6.5" ry="2.6"/><path d="M5.5 6.5v11c0 1.45 2.9 2.6 6.5 2.6s6.5-1.15 6.5-2.6v-11"/>', round: '<circle cx="12" cy="12" r="7.5"/>', sphere: '<circle cx="12" cy="12" r="7.5"/>', cube: '<path d="M4 9h11v11H4zM4 9l5-5h11l-5 5M15 20l5-5V4"/>', box: '<rect x="5" y="5" width="14" height="14"/>', square: '<rect x="5" y="5" width="14" height="14"/>', rect: '<rect x="3.5" y="6.5" width="17" height="11"/>', oval: '<ellipse cx="12" cy="12" rx="8.5" ry="6"/>' }; // a form's choice with its outline before the word: round or square at a glance
 const CORNER_IC = '<svg class="ic cornic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4v16H4" class="cornd"/><path d="M4 20v-8a8 8 0 0 1 8-8h8"/></svg>';
@@ -1188,6 +1188,7 @@ function syncDetail() {
     { const fx = [...$('detRows').children].find((r) => r.dataset.k === 'fhex'), src = fx && [...$('detRows').children, ...$('matRows').children].find((r) => FHEX_KEYS.includes(r.dataset.k) && r.querySelector('[data-v="custom"]')); if (fx && src) src.after(fx); } // the picked colour right under the row that asked for it
     { const mr = [...$('matRows').children]; for (const r of mr) { const lb = r.querySelector('label'); if (lb && ['재질', 'Material'].includes(lb.textContent.trim())) { if (mr.length > 1) lb.textContent = L('제품 재질', 'Product material'); else lb.hidden = true; } } } // a row called just 'Material': alone under the 'Material' heading the heading says it; beside a frame's material it is the product's own
   }
+  { const on = !!k && (dv('mat') === 'img' || dv('fin') === 'img') && spec.some((x) => x.k === 'imgT'); $('matImg').hidden = !on; $('matImgName').textContent = MAT_IMG.name || L('타일처럼 반복돼요', 'repeated like tiles'); $('matImgDel').hidden = !MAT_IMG.name; } // your own material picture: put in here, repeated over the product
   $('formField').hidden = !$('formRows').children.length; $('matField').hidden = !$('matRows').children.length; $('matField').style.setProperty('--prodc', '#' + new THREE.Color(prodCol()).getHexString());
   box.hidden = !$('detRows').children.length; // only a form to pick: nothing left for the detail sizes
   const rowsIn = (sel) => [...$('detRows').querySelectorAll(sel), ...$('formRows').querySelectorAll(sel), ...$('matRows').querySelectorAll(sel)];

@@ -211,7 +211,7 @@ function frameMatOf(v, body) {
   return v === 'same' || v == null ? body : v === 'solid' ? mats.foam : v === 'wood' ? TOP_MAT.wood : FMATS[v] || body;
 }
 const frameMat = (body) => (DET_ON ? frameMatOf(dv('fmat'), body) : body); // the product's frame, as chosen (a sitter's own chair keeps its own)
-const MAT_ROW = { k: 'mat', ko: '재질', en: 'Material', opts: [['solid', '솔리드', 'Solid'], ['gloss', '유광', 'Gloss'], ['wood', '나무', 'Wood'], ['glass', '유리', 'Glass'], ['metal', '크롬', 'Chrome'], ['anod', '무광 메탈', 'Anodized'], ['leather', '가죽', 'Leather'], ['glaze', '세라믹', 'Ceramic']], def: 'solid' };
+const MAT_ROW = { k: 'mat', ko: '재질', en: 'Material', opts: [['solid', '솔리드', 'Solid'], ['gloss', '유광', 'Gloss'], ['wood', '나무', 'Wood'], ['glass', '유리', 'Glass'], ['metal', '크롬', 'Chrome'], ['anod', '무광 메탈', 'Anodized'], ['leather', '가죽', 'Leather'], ['glaze', '세라믹', 'Ceramic'], ['cloth', '패브릭', 'Fabric'], ['mesh', '메쉬', 'Mesh'], ['img', '내 이미지', 'Your image']], def: 'solid' };
 { // wood: a faint grain drawn once on a small canvas (a few wavy darker lines on the brown), just enough to tell it from a brown paint
   const W = 256, cv = document.createElement('canvas'); cv.width = cv.height = W; const x = cv.getContext('2d');
   x.fillStyle = '#a5734a'; x.fillRect(0, 0, W, W); let s = 7; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
@@ -220,8 +220,12 @@ const MAT_ROW = { k: 'mat', ko: '재질', en: 'Material', opts: [['solid', '솔�
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
   TOP_MAT.wood.map = t; TOP_MAT.wood.color.set(0xffffff); TOP_MAT.wood.needsUpdate = true;
 }
+/* a picture of a material put in by the person (kept for this visit): repeated over the product at the tile size */
+const MAT_IMG = { name: '', u: { tex: { value: null }, tile: { value: 0.15 }, on: { value: 0 } } };
+function setMatImg(tex, name = '') { if (MAT_IMG.u.tex.value) MAT_IMG.u.tex.value.dispose(); MAT_IMG.u.tex.value = tex; MAT_IMG.u.on.value = tex ? 1 : 0; MAT_IMG.name = tex ? name : ''; }
 { // leather and ceramic you can tell at a glance: drawn in the shader from where each point sits in the world (mm-scale, so the same on a ring and a sofa), with no UVs to need
-  const NZ = `varying vec3 vWP;
+  const NZ = `varying vec3 vWP; varying vec3 vWN;
+vec2 tp2(vec3 p, vec3 n){ vec3 a = abs(n); return a.x > a.y && a.x > a.z ? p.zy : a.y > a.z ? p.xz : p.xy; }
 float h31(vec3 p){ p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
 vec3 h33(vec3 p){ p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }
 float vn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -245,15 +249,31 @@ vec3 bumpN(vec3 sp, vec3 sn, vec2 dh, float fd){ vec3 sx = dFdx(sp), sy = dFdy(s
           vec3 k = hh < 0.3 ? vec3(0.36, 0.18, 0.12) : hh < 0.45 ? vec3(0.55, 0.42, 0.36) : vec3(0.62, 0.6, 0.58); if (a > sp) { sp = a; sc = k; } }
         float fw = length(fwidth(vWP)); float k = 1.0 - smoothstep(0.0012, 0.004, fw); // far off, the specks blend into a faint tint instead of shimmering
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * sc * 1.05, sp * k) * (1.0 - 0.04 * (1.0 - k)) * (0.985 + 0.03 * vn(vWP * 60.0)); }` } };
+  // fabric: a fine herringbone twill (threads ~0.7 mm, the chevron turning every ~6 mm), heathered with lighter flecks, matte with a soft sheen
+  PROG.cloth = { col: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.0012, 0.005, fw); vec2 q = tp2(vWP, vWN) * vec2(560.0, 420.0); float zig = abs(fract(q.y / 6.0) - 0.5) * 6.0; float th = 0.5 + 0.5 * sin((q.x + zig) * 3.14159 * 1.0); float fl = smoothstep(0.7, 0.92, vn(vWP * 900.0)), mot = vn(vWP * 260.0) * 0.6 + vn(vWP * 40.0) * 0.4;
+        diffuseColor.rgb *= (0.92 + 0.14 * mot) * mix(0.97, 0.82 + 0.3 * th, k) + 0.2 * fl * mix(0.4, 1.0, k); }`,
+    rough: `{ roughnessFactor = 0.95; }`,
+    nrm: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.0012, 0.005, fw); vec2 q = tp2(vWP, vWN) * vec2(560.0, 420.0); float zig = abs(fract(q.y / 6.0) - 0.5) * 6.0; float h = (0.5 + 0.5 * sin((q.x + zig) * 3.14159)) * 0.00025 * k + vn(vWP * 40.0) * 0.0004; normal = bumpN(-vViewPosition, normal, vec2(dFdx(h), dFdy(h)), faceDirection); }` };
+  // mesh: an open weave of strands (cells of ~2.5 mm), the gaps dark as you look into them
+  PROG.mesh = { col: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.0008, 0.003, fw); vec2 f = abs(fract(tp2(vWP, vWN) * vec2(420.0, 300.0)) - 0.5); float hole = smoothstep(0.26, 0.32, min(f.x, f.y)); diffuseColor.rgb *= mix(0.62, mix(1.0, 0.2, hole), k); }`,
+    rough: `{ roughnessFactor = 0.7; }`,
+    nrm: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.0008, 0.003, fw); vec2 f = abs(fract(tp2(vWP, vWN) * vec2(420.0, 300.0)) - 0.5); float h = (1.0 - smoothstep(0.2, 0.34, min(f.x, f.y))) * 0.00015 * k; normal = bumpN(-vViewPosition, normal, vec2(dFdx(h), dFdy(h)), faceDirection); }` };
+  // your image: put on every face from the side it faces most (blended at the turns), repeated at the tile size
+  PROG.img = { uni: true, col: `{ if (uImgOn > 0.5) { vec3 w = pow(abs(normalize(vWN)), vec3(4.0)); w /= (w.x + w.y + w.z); vec3 p = vWP / uImgT;
+        vec3 c = texture2D(uImg, fract(p.zy)).rgb * w.x + texture2D(uImg, fract(p.xz)).rgb * w.y + texture2D(uImg, fract(p.xy)).rgb * w.z; diffuseColor.rgb = c; } }`, rough: `{ roughnessFactor = 0.85; }` };
   const texify = (m, kind) => { const P = PROG[kind];
-    m.onBeforeCompile = (s) => { s.vertexShader = 'varying vec3 vWP;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-      s.fragmentShader = NZ + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + P.col);
+    m.onBeforeCompile = (s) => { s.vertexShader = 'varying vec3 vWP; varying vec3 vWN;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vWN = normalize(mat3(modelMatrix) * objectNormal);');
+      if (P.uni) { s.uniforms.uImg = MAT_IMG.u.tex; s.uniforms.uImgT = MAT_IMG.u.tile; s.uniforms.uImgOn = MAT_IMG.u.on; }
+      s.fragmentShader = (P.uni ? 'uniform sampler2D uImg; uniform float uImgT; uniform float uImgOn;\n' : '') + NZ + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + P.col);
       if (P.rough) s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + P.rough);
       if (P.nrm) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + P.nrm); };
     m.customProgramCacheKey = () => 'hs-' + kind;
     m.clone = function () { const c = THREE.Material.prototype.clone.call(this); texify(c, kind); return c; }; // a copy (a two-sided part) keeps the pattern
     m.needsUpdate = true; return m; };
-  texify(TOP_MAT.leather, 'leather'); texify(TOP_MAT.glaze, 'glaze');
+  TOP_MAT.cloth = new THREE.MeshPhysicalMaterial({ roughness: 0.95, sheen: 0.5, sheenRoughness: 0.6 }); TOP_MAT.cloth.color = mats.foam.color;
+  TOP_MAT.mesh = new THREE.MeshStandardMaterial({ roughness: 0.7 }); TOP_MAT.mesh.color = mats.foam.color;
+  TOP_MAT.img = new THREE.MeshStandardMaterial({ roughness: 0.85 }); TOP_MAT.img.color = mats.foam.color; // the product colour till a picture is put in
+  texify(TOP_MAT.leather, 'leather'); texify(TOP_MAT.glaze, 'glaze'); texify(TOP_MAT.cloth, 'cloth'); texify(TOP_MAT.mesh, 'mesh'); texify(TOP_MAT.img, 'img');
 }
 const ANOD_MATS = new Map();
 function anodMat() { const k = clamp(+(dv('anodR') ?? 60), 0, 100) / 100, key = k.toFixed(2); if (!ANOD_MATS.has(key)) { const m = new THREE.MeshStandardMaterial({ roughness: 0.22 + 0.7 * k, metalness: 0.75 - 0.25 * k, envMap: mats.metal.envMap, envMapIntensity: 0.9 }); m.color = mats.foam.color; ANOD_MATS.set(key, m); } return ANOD_MATS.get(key); } // anodized: the product's colour, as matte as set
@@ -564,14 +584,15 @@ function detKind() {
   return isFurniture() && DETAIL[furn()] ? furn() : null;
 }
 /* electronics and appliances: what their body is finished in (the product colour stays) */
-const FIN_ROW = { k: 'fin', ko: '재질', en: 'Material', opts: [['solid', '무광', 'Matte'], ['gloss', '유광', 'Gloss'], ['anod', '무광 메탈', 'Anodized'], ['metal', '크롬', 'Chrome'], ['wood', '나무', 'Wood'], ['glass', '유리', 'Glass'], ['leather', '가죽', 'Leather'], ['glaze', '세라믹', 'Ceramic']], def: 'solid' };
+const FIN_ROW = { k: 'fin', ko: '재질', en: 'Material', opts: [['solid', '무광', 'Matte'], ['gloss', '유광', 'Gloss'], ['anod', '무광 메탈', 'Anodized'], ['metal', '크롬', 'Chrome'], ['wood', '나무', 'Wood'], ['glass', '유리', 'Glass'], ['leather', '가죽', 'Leather'], ['glaze', '세라믹', 'Ceramic'], ['cloth', '패브릭', 'Fabric'], ['mesh', '메쉬', 'Mesh'], ['img', '내 이미지', 'Your image']], def: 'solid' };
 const GLASS_ROWS = [{ ...DR('glOp', '유리 불투명도 (%)', 'Glass opacity (%)', 5, 100, 40), show: () => [dv('mat'), dv('fin')].includes('glass') }, { ...DR('glFrost', '프로스트 (%) · 높이면 아크릴처럼', 'Frost (%) · up for frosted acrylic', 0, 100, 0), show: () => [dv('mat'), dv('fin')].includes('glass') }]; // the glass clearer or more solid, and frosted (milky, soft reflections)
 const colOn = () => !!S.color || (isElec() && (dv('fin') || 'solid') !== 'solid'); // the product colour (and its finish) on the parts that otherwise keep their own: a colour picked, or a finish other than plain matte
 const isElec = () => S.source === 'box' && !['parcel', 'goal', 'signstand', 'tshirt'].includes(S.look) && !(DETAIL[detKind()] || []).some((r) => r.k === 'mat' || r.k === 'fin' || r.ko === '재질'); // every product with no material row of its own: the finish row (matte, gloss, metal, wood, glass) on its product-colour body
 const FHEX = new WeakMap(); // the frame's own colour, right under a frame row, while 'custom' is picked there
 const FHEX_KEYS = ['fmat', 'fcol', 'stemCol'];
 const fhexRow = (fr) => { if (!FHEX.has(fr)) FHEX.set(fr, { k: 'fhex', ko: fr.k === 'stemCol' ? '기둥 색' : '프레임 색', en: fr.k === 'stemCol' ? 'Stem colour' : 'Frame colour', col: true, def: '#2b2b2b', show: () => dv(fr.k) === 'custom' && (!fr.show || fr.show()) }); return FHEX.get(fr); };
-const detSpec = () => { let b = DETAIL[detKind()] || []; const i = b.findIndex((x) => FHEX_KEYS.includes(x.k) && x.opts && x.opts.some((o) => o[0] === 'custom')); if (i >= 0) b = [...b.slice(0, i + 1), fhexRow(b[i]), ...b.slice(i + 1)]; const r = isElec() ? [...b, FIN_ROW, ANOD_ROW] : b; return r.some((x) => x.opts && x.opts.some((o) => o[0] === 'glass') && (x.k === 'mat' || x.k === 'fin')) ? [...r, ...GLASS_ROWS] : r; };
+const detSpec = () => { let b = DETAIL[detKind()] || []; const i = b.findIndex((x) => FHEX_KEYS.includes(x.k) && x.opts && x.opts.some((o) => o[0] === 'custom')); if (i >= 0) b = [...b.slice(0, i + 1), fhexRow(b[i]), ...b.slice(i + 1)]; const r = isElec() ? [...b, FIN_ROW, ANOD_ROW] : b; const g = r.some((x) => x.opts && x.opts.some((o) => o[0] === 'glass') && (x.k === 'mat' || x.k === 'fin')) ? [...r, ...GLASS_ROWS] : r; return g.some((x) => x.opts && x.opts.some((o) => o[0] === 'img') && (x.k === 'mat' || x.k === 'fin')) ? [...g, MATIMG_ROW] : g; };
+const MATIMG_ROW = { ...DR('imgT', '이미지 한 장 크기', 'Image tile size', 10, 1000, 150, 5), show: () => dv('mat') === 'img' || dv('fin') === 'img' }; // a picture of a material, repeated at this size
 const FINISH = { gloss: [0.22, 0], metal: [0.12, 1] };
 function finVals() { const f = isElec() ? dv('fin') || 'solid' : 'solid', k = clamp(+(dv('anodR') ?? 60), 0, 100) / 100; return f === 'solid' ? [Math.min(1, 0.4 + 0.8 * k), 0] : f === 'anod' ? [0.22 + 0.7 * k, 0.75 - 0.25 * k] : FINISH[f] || [0.88, 0]; }
 function applyGlass() { const G = TOP_MAT.glass, on = [dv('mat'), dv('fin')].includes('glass'), op = on ? clamp(+(dv('glOp') ?? 40), 5, 100) / 100 : 0.4, fr = on ? clamp(+(dv('glFrost') ?? 0), 0, 100) / 100 : 0; // the glass as set: how see-through, how frosted
@@ -583,6 +604,7 @@ function applyFinish() { /* the body's product-colour material: matte (as matte 
 function dv(k) { const sp = detSpec().find((x) => x.k === k); if (!sp) return undefined; const v = S.det && S.det[k] != null ? S.det[k] : sp.def; return typeof v === 'function' ? v() : v; }
 let DET_ON = false; // set while the product itself is being built
 const q = (k, d) => { if (!DET_ON) return d; const v = dv(k); return v == null ? d : v / 1000; };
+const matImgTile = () => { MAT_IMG.u.tile.value = clamp(+(dv('imgT') ?? 150), 10, 1000) / 1000; };
 const topMat = (mat) => (DET_ON && dv('mat') && dv('mat') !== 'solid' ? matOf(dv('mat')) : mat);
 const propMat = () => (dv('mat') && dv('mat') !== 'solid' ? matOf(dv('mat')) : mats.foam); // a mockup solid in its chosen material
 function cushionOn(group, W, D, h, t) { // a square seat cushion laid on the seat, a tie at the back
@@ -2616,9 +2638,10 @@ function buildProduct() {
     const off = rowOffsets(), m = rowMain();
     const ys = unitYs(); S.row.forEach((u, i) => { if (i === m) return; const g = new THREE.Group(), w = u.w / 1000, d = (roundBase() ? u.w : u.d) / 1000, h = u.h / 1000; g.position.set(off[i] / 1000, ys[i] / 1000, S.place === 'wall' ? (d - D) / 2 : stacked() || u.top ? (d - D) / 2 : 0); g.userData.own = true; g.userData.unit = u.n; holder.add(g); propSolid(g, w, d, h); });
   }
+  matImgTile();
   { const f = isElec() && dv('fin'), fc = mats.foam.color, same = (m) => m && m !== mats.foam && m.color && m.color.equals(fc) && !m.map; // parts made in the product colour as materials of their own
-    if (f && !['solid', 'wood', 'glass', 'leather', 'glaze'].includes(f)) { const [r, mt] = finVals(); holder.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) if (same(m)) { m.roughness = r; m.metalness = mt; if (mt > 0) { m.envMap = mats.metal.envMap; m.envMapIntensity = 0.9; } m.needsUpdate = true; } }); } // gloss or metal on those too
-    if (['wood', 'glass', 'leather', 'glaze'].includes(f)) { const M = TOP_MAT[f], isF = (m) => m && (m === mats.foam || m === mats.trim || m.name === 'foam' || same(m)), sw = (m) => (!isF(m) ? m : m.side === THREE.FrontSide ? M : Object.assign(M.clone(), { side: m.side })); holder.traverse((o) => { if (!o.isMesh) return; o.material = Array.isArray(o.material) ? o.material.map(sw) : sw(o.material); }); } } // wood or glass: every product-colour part in it
+    if (f && !['solid', 'wood', 'glass', 'leather', 'glaze', 'cloth', 'mesh', 'img'].includes(f)) { const [r, mt] = finVals(); holder.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) if (same(m)) { m.roughness = r; m.metalness = mt; if (mt > 0) { m.envMap = mats.metal.envMap; m.envMapIntensity = 0.9; } m.needsUpdate = true; } }); } // gloss or metal on those too
+    if (['wood', 'glass', 'leather', 'glaze', 'cloth', 'mesh', 'img'].includes(f)) { const M = TOP_MAT[f], isF = (m) => m && (m === mats.foam || m === mats.trim || m.name === 'foam' || same(m)), sw = (m) => (!isF(m) ? m : m.side === THREE.FrontSide ? M : Object.assign(M.clone(), { side: m.side })); holder.traverse((o) => { if (!o.isMesh) return; o.material = Array.isArray(o.material) ? o.material.map(sw) : sw(o.material); }); } } // wood or glass: every product-colour part in it
   part(); // the names end with the product
   holder.scale.setScalar(S.scale);
 }

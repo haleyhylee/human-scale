@@ -115,10 +115,30 @@ function patioGeo(group, W, D, H) {
   if (dv('para') !== 'off') { const pH = clamp(+(dv('pH') ?? 2400), 1800, 3000) / 1000, pr = clamp(+(dv('pD') ?? 2400), 1500, 3500) / 2000, rise = pr * 0.26, ribs = 8;
     own(new THREE.CylinderGeometry(0.019, 0.019, pH, 16).translate(0, pH / 2, cz), alu); // the pole, through the table
     own(new THREE.CylinderGeometry(0.13, 0.15, 0.08, 24).translate(0, 0.04, cz), alu); // its weighted base
-    const c = new THREE.ConeGeometry(pr, rise, ribs, 1, true).rotateY(Math.PI / ribs).translate(0, pH - rise / 2, cz); own(c, Object.assign(mats.foamDS || mats.foam)); // the canopy, in the product's colour
-    const val = new THREE.CylinderGeometry(pr, pr, 0.12, ribs, 1, true).rotateY(Math.PI / ribs).translate(0, pH - rise - 0.06, cz); own(val, mats.foamDS || mats.foam); // the valance
-    own(new THREE.SphereGeometry(0.03, 16, 12).translate(0, pH + 0.015, cz), alu);
-    for (let i = 0; i < ribs; i++) { const a = (i / ribs) * Math.PI * 2 + Math.PI / ribs * 0, tip = new V3(Math.cos(a) * pr * 0.98, pH - rise - 0.01, cz + Math.sin(a) * pr * 0.98); own(tubeAlong([new V3(0, pH - rise * 0.25 - 0.35, cz), new V3(tip.x * 0.5, pH - rise * 0.6 - 0.1, cz + (tip.z - cz) * 0.5), tip], 0.006, 12), alu); } } // the stretchers under it
+    const cloth = TOP_MAT.cloth.clone(); cloth.side = THREE.DoubleSide; cloth.color = mats.foam.color; // the canopy in a woven fabric, the product's colour
+    const yTop = pH - 0.02, step = (2 * Math.PI) / ribs, sag = pr * 0.022;
+    const canopy = (r0, r1, yAt, nr = 24, nt = ribs * 16, sg = sag) => { // a surface between ribs: straight-edged panels that sag a little between the ribs
+      const pos = [], idx = [];
+      for (let j = 0; j <= nr; j++) { const u = j / nr; for (let i = 0; i <= nt; i++) { const t = (i / nt) * 2 * Math.PI, m = ((t % step) + step) % step - step / 2, f = Math.sin((Math.PI * (m + step / 2)) / step), edge = Math.cos(step / 2) / Math.cos(m); // f: 0 at a rib, 1 mid-panel
+        const r = (r0 + (r1 - r0) * u) * (0.94 + 0.06 * edge) , y = yAt(u) - sg * u * f * f; pos.push(Math.cos(t) * r, y, cz + Math.sin(t) * r); } }
+      for (let j = 0; j < nr; j++) for (let i = 0; i < nt; i++) { const a0 = j * (nt + 1) + i, b0 = a0 + 1, c0 = a0 + nt + 1, d0 = c0 + 1; idx.push(a0, c0, b0, b0, c0, d0); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; };
+    const ventR = pr * 0.2;
+    own(canopy(ventR * 0.85, pr, (u) => yTop - 0.06 - rise * Math.pow(u, 1.35)), cloth); // the main canopy, open at the top under the vent
+    own(canopy(0.02, ventR * 1.15, (u) => yTop + 0.06 - 0.07 * Math.pow(u, 1.2), 8, ribs * 8, 0.008), cloth); // the wind vent: a small cap over the gap
+    for (let i = 0; i < ribs; i++) { // the valance: a short flap hanging from each panel's edge, its hem cut in a shallow curve
+      const t0 = i * step, t1 = t0 + step, p0 = new V3(Math.cos(t0) * pr * 0.94, 0, Math.sin(t0) * pr * 0.94), p1 = new V3(Math.cos(t1) * pr * 0.94, 0, Math.sin(t1) * pr * 0.94), y0 = yTop - 0.06 - rise, pos = [], idx = [], n = 16;
+      for (let k = 0; k <= n; k++) { const v = k / n, p = p0.clone().lerp(p1, v), drop = sag * Math.sin(Math.PI * v) ** 2, hem = 0.05 + 0.035 * Math.sin(Math.PI * v); pos.push(p.x, y0 - drop, cz + p.z, p.x, y0 - drop - hem, cz + p.z); }
+      for (let k = 0; k < n; k++) { const q = k * 2; idx.push(q, q + 1, q + 2, q + 2, q + 1, q + 3); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); own(g, cloth);
+    }
+    own(new THREE.SphereGeometry(0.028, 16, 12).translate(0, yTop + 0.085, cz), alu); own(new THREE.CylinderGeometry(0.008, 0.008, 0.06, 10).translate(0, yTop + 0.055, cz), alu); // the finial on top
+    own(new THREE.CylinderGeometry(0.045, 0.045, 0.05, 20).translate(0, yTop - 0.06, cz), alu); // the top hub the ribs hang from
+    const yRun = yTop - 0.06 - rise - 0.32; own(new THREE.CylinderGeometry(0.034, 0.034, 0.09, 20).translate(0, yRun, cz), alu); // the runner, pushed up the pole to open it
+    for (let i = 0; i < ribs; i++) { const t = i * step, c = Math.cos(t), sn = Math.sin(t), at = (u) => new V3(c * (0.04 + (pr * 0.94 - 0.04) * u), yTop - 0.075 - rise * Math.pow(u, 1.35), cz + sn * (0.04 + (pr * 0.94 - 0.04) * u));
+      own(tubeAlong([0, 0.25, 0.5, 0.75, 1].map(at), 0.007, 16), alu); // a rib under the fabric
+      own(new THREE.SphereGeometry(0.011, 10, 8).translate(...at(1).toArray()), alu); // its tip cap
+      own(tubeAlong([new V3(c * 0.035, yRun + 0.03, cz + sn * 0.035), at(0.45).add(new V3(0, -0.012, 0))], 0.005, 8), alu); } } // a stretcher from the runner to mid-rib
 }
 /* a sun lounger: a slatted frame on legs, a cushion on it, the back raised at the head end (the back, −z) */
 function sunbedGeo(group, W, D, H) {

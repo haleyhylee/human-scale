@@ -1,16 +1,9 @@
 
 /* ---------- controls ---------- */
 function segBind(id, key, fn) { for (const b of $(id).children) b.addEventListener('click', () => { if (!b.disabled) fn(b.dataset[key]); }); }
-/* everything back to how it starts, but the person picked (and the product on show): their height and build, the pose, the place, size, colour and every detail, the view */
-function resetAll() {
-  if (hist.timer) commit();
-  const p = PERSONAS[S.persona];
-  Object.assign(S, { height: p.h, bmi: p.bmi, stoop: null, bow: 0, step: 0, nod: 0, lens: 35, lensFP: 24, guides: true, ghost: true, ceil: { on: false, std: 'ko', h: 2300, w: 4000, d: 4000, t: 9.5, a: 0 }, surf: {}, placeSet: null, placeGrp: null, supOff: false, supPrev: null, supAir: null, color: null, ovText: '', ovAvg: true, ovOff: [], ctrlTop: null, ctrlWant: null, itemMode: null, mode: 'use' });
-  if (typeof turnOff === 'function' && turnOff) turnOff();
-  closePop(); setView('third'); camMoved = false;
-  if (S.source === 'box' && PRESETS[S.pkey]) applyPreset(S.pkey); else { S.scale = 1; S.det = {}; if (S.base) Object.assign(S, S.base); refresh({ rebuild: true, refit: true }); }
-  commit(); syncLens();
-}
+/* the person back to their defaults (height, build, stoop, bow, step, seat): who it is stays, and the product, the view and everything else */
+const personIsDefault = () => { const p = PERSONAS[S.persona]; return Math.abs(S.height - p.h) < 0.05 && Math.abs(S.bmi - p.bmi) < 0.05 && S.stoop == null && !S.bow && !S.step && S.seatMode === 'fixed' && S.seatH === PROPS[propKind()].h; };
+function resetPerson() { if (hist.timer) commit(); const p = PERSONAS[S.persona]; Object.assign(S, { height: p.h, bmi: p.bmi, stoop: null, bow: 0, step: 0, seatMode: 'fixed', seatH: PROPS[propKind()].h }); refresh({ refit: true }); commit(); }
 function setPersona(k) { const p = PERSONAS[k]; S.persona = k; S.height = p.h; S.bmi = p.bmi; S.stoop = null; S.bow = 0; refresh({ refit: true }); }
 function applyPreset(k) {
   const pr = PRESETS[k], was = S.supOff ? S.supPrev : S.place, sup = !!S.supOff, supAir = S.supAir; // where the last one stood (under a hidden support too)
@@ -529,6 +522,13 @@ $('imgIn').addEventListener('change', async (e) => {
     refresh({ rebuild: true });
   } catch { setMsg('imgHint', L('이 이미지는 읽지 못했어요. JPG나 PNG로 넣어 주세요.', "Couldn't read that image. Try a JPG or PNG.")); }
 });
+$('matImgIn').addEventListener('change', async (e) => { // a picture of a material (a fabric, a stone): made at most 1024 px, repeated over the product
+  const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { const bmp = await createImageBitmap(f), k = Math.min(1, 1024 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; setMatImg(tex, f.name); refresh({ rebuild: true });
+  } catch { setMsg('imgHint', L('이 이미지는 읽지 못했어요. JPG나 PNG로 넣어 주세요.', "Couldn't read that image. Try a JPG or PNG.")); }
+});
+$('matImgDel').addEventListener('click', () => { setMatImg(null); refresh({ rebuild: true }); });
 $('imgDel').addEventListener('click', () => { const slot = imgSlot(); if (!slot) return; setUserImg(slot, null); refresh({ rebuild: true }); });
 $('partRows').addEventListener('change', (e) => { const el = e.target; if (el.dataset && el.dataset.part != null && el.dataset.k) editPart(+el.dataset.part, el.dataset.k, +el.value); });
 $('partRows').addEventListener('click', (e) => { const b = e.target.closest('.pm'); if (!b) return; const i = +b.dataset.part; S.parts = S.parts.map((p, j) => (j === i ? { ...p, m: !p.m } : p)); S.preset = null; refresh({ rebuild: true }); });
@@ -748,7 +748,7 @@ $('zoomOut').addEventListener('click', () => { camMoved = true; zoomView(1.25); 
 $('viewReset').addEventListener('click', () => { camMoved = false; refresh({ refit: true }); }); // only the view back to its start (turning, zoom, panning): every setting stays
 canvas.addEventListener('wheel', (e) => { if (S.view !== 'first') return; e.preventDefault(); zoomView(e.deltaY > 0 ? 1.08 : 1 / 1.08); }, { passive: false });
 segBind('postureSeg', 'posture', (v) => { S.posture = v; refresh({ refit: true }); });
-$('resetAllBtn').addEventListener('click', resetAll);
+$('personReset').addEventListener('click', resetPerson);
 $('hReset').addEventListener('click', () => { S.height = PERSONAS[S.persona].h; refresh(); });
 $('wReset').addEventListener('click', () => { S.bmi = PERSONAS[S.persona].bmi; refresh(); });
 $('sReset').addEventListener('click', () => { S.scale = 1; refresh({ rebuild: true }); });
