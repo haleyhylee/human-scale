@@ -119,6 +119,7 @@ $('prodNext').addEventListener('click', () => stepProduct(1));
 /* the support (table, counter, plinth…) hidden: it floats where it stood, and comes back as it was */
 $('btnPen').addEventListener('click', () => { penNext(); syncPenBtn(); });
 $('btnSupport').addEventListener('click', () => {
+  if (chairTable()) { const k = chairTable(); setDet(k, dv(k) === 'off' ? 'on' : 'off'); return; } // an office chair or bar stool: its desk or bar table goes, then comes back
   if (dinTable()) { S.dinLvl = ((S.dinLvl || 0) + 1) % 3; refresh({ rebuild: true }); return; } // a dining table: first the plate goes, then the chair too, then both come back
   if (!S.supOff && S.place === 'vanity' && (S.vanLvl || 0) < 2) { S.vanLvl = (S.vanLvl || 0) + 1; refresh({ rebuild: true, refit: true }); return; } // the bathroom: first the mirror cabinet goes, then the basin, then the ledge too
   if (S.supOff && S.supPrev === 'vanity') S.vanLvl = 0;

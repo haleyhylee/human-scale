@@ -97,6 +97,8 @@ const tooBigFor = (p) => { if ((p === 'plinth' || p === 'air') && groundOnly()) 
 const placeOk = (p) => !tooBigFor(p) && placeOk0(p);
 const placeOk0 = (p) => (p === 'air' && S.source === 'box' && NO_AIR.includes(S.look) ? false : null) ?? ((p === 'air' && S.supOff) || (p === 'wall' ? wallOk() : (kind() === 'free' ? !(p === 'hand' && S.noHand) && p !== 'back' : PLACE_OK[kind()].includes(p)))); // with its support hidden, anything floats where it stood
 const PL = () => (S.supOff && S.supPrev) || S.place; // where it stands for the person's sake: under a hidden support, where it stood
+const OFOOT = { r0: 0.2, r1: 0.275 }; // the office chair's footrest ring: inner and outer radius (m), round the gas column
+const chairTable = () => S.source === 'box' && isFurniture() && (furn() === 'office' ? 'desk' : furn() === 'stool' ? 'btable' : null); // a chair or stool set at its own desk or bar table: the support button takes that away
 const dinTable = () => isFurniture() && S.style === 'dining' && S.source === 'box'; // a dining table: its support is the plate and the chair
 const supportable = () => ['table', 'desk', 'counter', 'vanity', 'plinth', 'wall'].includes(S.place) && !atDesk() && !isFurniture() && !(S.source === 'box' && NO_AIR.includes(S.look)); // stood on (or hung on) something that can be hidden
 const isProp = () => S.source === 'box' && !!(PRESETS[S.pkey] && PRESETS[S.pkey].prop); // a plain mockup solid: cube, cylinder, sphere, cone, plate
@@ -323,6 +325,8 @@ const snowBalls = () => { // diameters (mm), bottom up, and each ball's centre h
   return { d, y, c, t, flat: 2 * Math.sqrt(Math.max(0, c * (d[0] - c))), flatTop: 2 * Math.sqrt(Math.max(0, t * (d[n - 1] - t))), h: y[n - 1] + d[n - 1] / 2 - t }; // flat: the diameter of the flat it stands on; t, flatTop: the top ball's top cut off flat
 };
 const officeDesk = () => S.source === 'box' && isFurniture() && furn() === 'office' && dv('desk') !== 'off'; // an office chair at its desk
+const officeLean = () => S.source === 'box' && isFurniture() && furn() === 'office' && dv('oplay') === 'lean'; // on Play: leaning back, the backrest tilting with the sitter
+const officeType = () => officeDesk() && !officeLean(); // at its desk, typing on Play
 const barTable = () => S.source === 'box' && isFurniture() && furn() === 'stool' && dv('btable') !== 'off'; // a bar stool at its bar table
 /* how far in front of a seated person's hips a table's front edge at height th must be: at least base, and clear of the belly */
 function seatedEdge(th, base) { let gap = base; if (S.A && S.A.seated) { const A = S.A, P0 = basePose(A, PP(), 0); for (let y = th - 0.08; y <= th + 0.021; y += 0.02) for (const u of [-0.1, 0, 0.1]) gap = Math.max(gap, (torsoFrontAt(A, P0, y, u) || 0) + 0.012); } return gap; }
@@ -340,7 +344,10 @@ const DETAIL = {
     { k: 'lumb', ko: '요추 받침', en: 'Lumbar support', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }, { ...DR('lumbH', '요추 높이(좌면 위)', 'Lumbar above seat', 150, 320, 200, 5), show: () => dv('lumb') !== 'off' }, { ...DR('lumbD', '요추 돌출', 'Lumbar depth', 5, 45, 22, 1), show: () => dv('lumb') !== 'off' },
     { k: 'head', ko: '헤드레스트', en: 'Headrest', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }, { ...DR('headH', '헤드레스트 높이(좌면 위)', 'Headrest above seat', 550, 950, 720, 5), show: () => dv('head') === 'on' },
     { k: 'gas', ko: '가스 실린더', en: 'Gas cylinder', opts: [['chrome', '크롬 노출', 'Chrome'], ['cover', '커버', 'Covered']], def: 'chrome' },
-    { k: 'desk', ko: '책상', en: 'Desk', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }, DR('deskH', '책상 높이', 'Desk height', 600, 900, 720, 5), FRAME_ROW('same', 'def')], // at a desk with a monitor, keyboard and mouse: typing
+    { k: 'desk', ko: '책상', en: 'Desk', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }, DR('deskH', '책상 높이', 'Desk height', 600, 900, 720, 5),
+    { k: 'oplay', ko: '재생 동작', en: 'On Play', opts: [['type', '타이핑', 'Typing'], ['lean', '뒤로 기대기', 'Recline']], def: () => (dv('desk') === 'off' ? 'lean' : 'type') }, { ...DR('lean', '기대는 각도', 'Recline angle', 5, 25, 15, 1, '°'), show: () => dv('oplay') === 'lean' },
+    { k: 'ofoot', ko: '발받침', en: 'Footrest', opts: [['off', '없음', 'Off'], ['ring', '의자 링', 'Ring on chair'], ['stool', '바닥 발판', 'Floor footrest']], def: 'off' }, { ...DR('ofootH', '발받침 높이', 'Footrest height', 100, 320, 180, 5), show: () => dv('ofoot') !== 'off' },
+    FRAME_ROW('same', 'def')], // at a desk with a monitor, keyboard and mouse: typing
   bench: [{ k: 'bback', ko: '등받이', en: 'Backrest', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }, { k: 'barm', ko: '팔걸이', en: 'Armrests', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' },
     { k: 'bslat', ko: '좌판', en: 'Slats', opts: [['wood', '나무', 'Wood'], ['solid', '제품색', 'Product colour']], def: 'wood' }, FRAME_ROW('solid')],
   chair: [{ k: 'form', ko: '형태', en: 'Form', opts: [['legs', '다리', 'Legs'], ['solid', '솔리드', 'Solid'], ['frame', '프레임', 'Frame']], def: 'legs' }, DR('backH', '등받이 높이(좌면 위)', 'Backrest above seat', 150, 600, 400, 5), DR('seatT', '좌판 두께', 'Seat thickness', 12, 80, 30), DR('legT', '다리 굵기', 'Leg thickness', 15, 70, 32), MAT_ROW, ANOD_ROW, { ...FRAME_ROW('black', true), show: () => !['solid', 'cyl', 'cube'].includes(dv('form')) }],
@@ -675,9 +682,20 @@ function seatGeo(group, kind, W, D, H, mat, ringY, frame = mats.frame) {
       X.rod(new V3(0, 0.095 + lift, cz), e, 0.017);
       K.cyl(wr, wr, 0.028, e.x, wr + 0.003, e.z, 20).rotation.z = Math.PI / 2;
     }
+    if (DET_ON && dv('ofoot') === 'ring') { // a child's footrest: a flat C-shaped ring round the front of the gas column, on two arms from a collar
+      const fy = clamp(q('ofootH', 0.18), gBot + 0.03, gTop - 0.05), t = 0.022, r0 = OFOOT.r0, r1 = OFOOT.r1, a0 = -Math.PI / 2 - deg(75), a1 = -Math.PI / 2 + deg(75), sh = new THREE.Shape();
+      sh.absarc(0, 0, r1, a0, a1, false); sh.absarc(0, 0, r0, a1, a0, true);
+      const g = new THREE.ExtrudeGeometry(sh, { depth: t, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.006, bevelSegments: 3, curveSegments: 40 });
+      X.mesh(g, 0, fy - t - 0.004, cz).rotation.x = -Math.PI / 2; // the shape's -y comes round to the front (+z)
+      for (const sx of [-1, 1]) { const a = deg(50) * sx; X.rod(new V3(0.035 * Math.sin(a), fy - 0.016, cz + 0.035 * Math.cos(a)), new V3((r0 + 0.01) * Math.sin(a), fy - 0.016, cz + (r0 + 0.01) * Math.cos(a)), 0.011); }
+      X.cyl(0.04, 0.04, 0.035, 0, fy - 0.016, cz, 24); // the collar clamped on the column
+    }
     const bh = q('backH', 0.5), bw = q('backW', W * 0.9), bt = deg(DET_ON ? dv('backT') : 10), by = H + 0.11 + (bh / 2) * Math.cos(bt);
     const bc = q('backC', 0.035), bz = -D - 0.035, b0 = H + 0.11, up = new V3(0, Math.cos(bt), -Math.sin(bt)), fw = new V3(0, Math.sin(bt), Math.cos(bt)), at = (s, f = 0) => new V3(0, b0, bz).addScaledVector(up, s).addScaledVector(fw, f);
-    X.rod(new V3(0, H - 0.09, -D + 0.06), new V3(0, H + 0.14, -D - 0.065), 0.018); X.rod(new V3(0, H + 0.14, -D - 0.065), at(Math.min(bh * 0.6, 0.3), -0.045), 0.016); // the spine up the back
+    X.rod(new V3(0, H - 0.09, -D + 0.06), new V3(0, H + 0.14, -D - 0.065), 0.018); // the spine up the back, to the tilt hinge
+    const BP = new THREE.Group(), BI = new THREE.Group(), pz = S.A && S.A.chair === 'product' && furn() === 'office' ? S.A.hipZ / S.scale : -D + 0.13, py = H + 0.09; BP.position.set(0, py, pz); BI.position.set(0, -py, -pz); BP.add(BI); group.add(BP); // the backrest (and headrest) tips back about the sitter's hips, so the back stays on it as they lean
+    { const K = kit(BI, M), X = kit(BI, frameMat(frame));
+    X.rod(new V3(0, H + 0.14, -D - 0.065), at(Math.min(bh * 0.6, 0.3), -0.045), 0.016);
     { const m = K.mesh(softPadGeo(bw, bh, 0.06, bc, (v) => 0.012 * Math.sin(Math.PI * v) - 0.01 * v), 0, b0, bz); m.rotation.x = -bt; } // backrest leaning back, its sides wrapping forward
     if (!DET_ON || dv('lumb') !== 'off') { // a lumbar pad at the small of the back
       const ls = clamp(q('lumbH', 0.2) - 0.11, 0.05, bh - 0.06) / Math.cos(bt), ld = q('lumbD', 0.022), lw = bw * 0.72, c = at(ls - 0.04, 0.03 + ld - 0.0125 + bc * 0.04);
@@ -689,6 +707,8 @@ function seatGeo(group, kind, W, D, H, mat, ringY, frame = mats.frame) {
       for (const sx of [-1, 1]) X.rod(at(bh - 0.06, -0.035).add(new V3(sx * 0.05, 0, 0)), at(hs - 0.03, -0.01).add(new V3(sx * 0.05, 0, 0)), 0.008);
       const m = K.mesh(softPadGeo(hw2, 0.15, 0.05, 0.03), c.x, c.y, c.z + ht); m.rotation.x = -bt * 0.5;
     }
+    }
+    if (group === holder) holder.userData.tick = () => { const k = S.mode === 'use' && officeLean() ? effReach() : 0; BP.rotation.x = -deg(+dv('lean') || 0) * k; }; // tips back with the sitter on Play
     if (!DET_ON || dv('arm')) {
       const ah = q('armH', 0.235), ax = (q('armGap', W - 0.015) + 0.075) / 2, al = q('armL', 0.25);
       for (const sx of [-1, 1]) {
@@ -5534,7 +5554,9 @@ function keyboardPoint() {
 }
 /* both hands at once: given a world point for the right hand and one for the left, the hand frame for each side, and what touches the point */
 function twoGoal(kind, hp, pts, frame, tip, pole) {
-  return { kind, hp, at: pts.map((p) => human.worldToLocal(p.clone())), frame, tip, pole };
+  const at = pts.map((p) => human.worldToLocal(p.clone()));
+  if (at[0].x > at[1].x) at.reverse(); // each hand on its own side of the keys (a chair turned to face its desk mirrors the product's left and right)
+  return { kind, hp, at, frame, tip, pole };
 }
 /* where the palm rests on top of something too big or flat to grip (world): near the front edge, in front of the right shoulder as far as the top allows */
 function flatTop() {
@@ -5591,7 +5613,7 @@ function planHands() {
     else S.plan = objectGrip(HD, P, roundGrip(), S.look === 'book' && S.source === 'box' ? 0.42 : 0.1);
     return;
   }
-  if ((A.chair === 'product' && !officeDesk()) || (S.mode !== 'use' && !atDesk() && !officeDesk())) return; // in the office chair at its desk: typing
+  if ((A.chair === 'product' && !officeType()) || (S.mode !== 'use' && !atDesk() && !officeType())) return; // in the office chair at its desk: typing
   const lap = typedOn(), c = controlWorld(), st = furn();
   const kb = S.mode === 'use' && atDesk() && !lap ? null : keyboardPoint(); // at the desk: typing while the product stands by, reaching for it in use
   if (!kb && S.mode !== 'use') return;
