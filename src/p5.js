@@ -11,6 +11,7 @@ function refresh(o = {}) {
   applyFinish();
   const p = PERSONAS[S.persona], k = kind(); // an example keeps a place and a use that make sense for it, whatever was clicked or restored
   if (PLACE_OK[k] && !placeOk(S.place) && !isFurniture()) S.place = PLACE_OK[k][0];
+  if (['plinth', 'air'].includes(S.place) && !placeOk(S.place)) S.place = 'floor'; // somewhere it can't go (a bed on a plinth): back on the floor
   if (S.action === 'dispense' && !canDispense()) S.action = 'press';
   if (k === 'dispenser') S.action = 'dispense';
   if (rowUnits()) { const m = rowMain(), u = S.row[m]; if (u && (u.w !== S.w || u.d !== S.d || u.h !== S.h)) S.row = S.row.map((x, i) => (i === m ? { ...x, w: S.w, d: S.d, h: S.h } : x)); } // the product's own size is the main unit's (a chest: the picked one; mockups: A)
@@ -41,7 +42,7 @@ function refresh(o = {}) {
   human.updateMatrixWorld(true);
   product.updateMatrixWorld(true);
   S.E = evaluate();
-  if (typeof loftDeskSit === 'function' && loftDeskSit() && dv('ldfit') !== 'set' && !S._ldtBusy && S.E && S.E.land) { const v = clamp(Math.round(((S.E.land.elY - 0.03) / S.scale) * 100) * 10, 500, 800); if (Math.abs(v - (S._ldt ?? 740)) > 5) { S._ldt = v; S._ldtBusy = true; try { refresh({ ...o, rebuild: true }); } finally { S._ldtBusy = false; } return; } } // the loft's desk fitted to the seated elbow, once per change
+  if (typeof loftDeskSit === 'function' && loftDeskSit() && dv('ldfit') !== 'set' && !S._ldtBusy && S.E && S.E.land) { const v = clamp(Math.round(((S.E.land.elY - 0.03) / S.scale) * 100) * 10, 400, 800); if (Math.abs(v - (S._ldt ?? 740)) > 5) { S._ldt = v; S._ldtBusy = true; try { refresh({ ...o, rebuild: true }); } finally { S._ldtBusy = false; } return; } } // the loft's desk fitted to the seated elbow, once per change
   if (typeof loftDeskSit === 'function' && loftDeskSit() && S.E) { const top = S.E.land.eyeY + 0.115 * S.A.H / 1.7, hb = Math.min(+(dv('deckH') ?? 1400) / 1000, S.h / 1000 - 0.3), c = (hb - 0.045) * S.scale - top, lv = c < 0.01 ? 'bad' : c < 0.08 ? 'warn' : 'good'; S.E.checks.push({ k: L('머리 위 여유', 'Headroom'), v: L(`앉으면 머리 위로 침대 바닥까지 ${(c * 100).toFixed(1)}cm${lv === 'good' ? '' : ' — 침대 바닥 높이를 올리는 게 좋아요'}`, `${(c * 100).toFixed(1)} cm from the seated head to the bed deck${lv === 'good' ? '' : ' — raise the bed deck'}`), level: lv }); if (RANK[lv] > RANK[S.E.verdict]) S.E.verdict = lv; } // under the loft: room over the seated head
   if (S._deskFit && S.E && S.E.land) { S._deskFit = false; const v = clamp(mmi(S.E.land.elY - 0.02 - 0.0) , 600, 1300); setDimEffective('h', v); S.ctrl = S.h; return refresh(o); } // the standing desk set to sit or stand: its top just under that elbow
   if (S.E && !isFurniture()) { const E = S.E; seatFeet(S.A, (k, v, level) => E.checks.push({ k, v, level: level === 'warn' ? 'info' : level })); } // seated on a chair at a table, desk or counter: do the feet reach the floor (said, but it is the chair's doing, not the product's)
@@ -61,7 +62,8 @@ function refresh(o = {}) {
   scheduleCommit();
 }
 /* who sits where: on the product (a chair being checked), or on their own seat at a table */
-function seatSetup(p) { seatSetup0(p); const A = S.A; if (A.seated && (S.step || 0) > 0 && A.chair !== 'wheel' && !A.footrest && A.thighA == null && !A.lounge) A.footrest = { y: S.step / 1000, z: A.thigh * 0.92 - 0.01, step: true }; } // a step stool under the feet: they rest on it
+function seatSetup(p) { const ld = typeof loftDesk === 'function' && loftDesk(), sm = S.seatMode; if (ld && dv('lchair') === 'low') S.seatMode = 'fit'; try { seatSetup0(p); } finally { S.seatMode = sm; } const A = S.A; if (ld && dv('lfoot') === 'on' && A.seated && A.chair === 'prop' && !A.footrest) { const g = Math.round((A.seatTop - A.popliteal) * 100) / 100; if (g > 0.02) A.footrest = { y: g, z: A.thigh * 0.92 - 0.01, step: true }; } // the loft's desk: a low chair fitted to the person, a footrest as high as the feet hang
+  if (A.seated && (S.step || 0) > 0 && A.chair !== 'wheel' && !A.footrest && A.thighA == null && !A.lounge) A.footrest = { y: S.step / 1000, z: A.thigh * 0.92 - 0.01, step: true }; } // a step stool under the feet: they rest on it
 function seatSetup0(p) {
   const A = S.A, st = furn(), onSeat = S.shape === 'chair' && isFurniture() && S.mode === 'use';
   Object.assign(A, { thighA: null, headRecline: null, seatFrontRel: null }); // a lounge chair's own leg and head posture, off for every other seat
@@ -1156,7 +1158,7 @@ function tick() {
 
 /* the detail-size rows for the current chair, table or headphones: built when the kind changes, values kept in step on every refresh */
 let detKey = '';
-const MAT_KEYS = ['mat', 'fin', 'smat', 'stemCol', 'fcol', 'partCol', 'anodR', 'fmat', 'imgT']; // material rows: shown as swatches, above the colour
+const MAT_KEYS = ['mat', 'fin', 'smat', 'stemCol', 'fcol', 'partCol', 'anodR', 'fmat', 'meshD', 'imgT']; // material rows: shown as swatches, above the colour
 const FORM_KEYS = ['form', 'hform', 'bform', 'sform', 'gtype', 'btype', 'spout']; // a product's form: shown first
 const FORM_IC = { cyl: '<ellipse cx="12" cy="6.5" rx="6.5" ry="2.6"/><path d="M5.5 6.5v11c0 1.45 2.9 2.6 6.5 2.6s6.5-1.15 6.5-2.6v-11"/>', round: '<circle cx="12" cy="12" r="7.5"/>', sphere: '<circle cx="12" cy="12" r="7.5"/>', cube: '<path d="M4 9h11v11H4zM4 9l5-5h11l-5 5M15 20l5-5V4"/>', box: '<rect x="5" y="5" width="14" height="14"/>', square: '<rect x="5" y="5" width="14" height="14"/>', rect: '<rect x="3.5" y="6.5" width="17" height="11"/>', oval: '<ellipse cx="12" cy="12" rx="8.5" ry="6"/>' }; // a form's choice with its outline before the word: round or square at a glance
 const CORNER_IC = '<svg class="ic cornic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4v16H4" class="cornd"/><path d="M4 20v-8a8 8 0 0 1 8-8h8"/></svg>';

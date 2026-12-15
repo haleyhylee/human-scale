@@ -3726,7 +3726,9 @@ const plateUp = () => S.source === 'box' && (S.shape === 'plate' || S.pkey === '
 const plateHeld = () => S.source === 'box' && (S.shape === 'plate' || S.pkey === 'disc') && S.place === 'hand'; // held up like a sheet, its top face (the image) toward the eyes // a plate hangs flat on the wall, its thickness out from it
 const NO_AIR = ['fridge', 'standac', 'wallac', 'kiosk']; // big appliances never float
 const wallOk = () => S.source === 'box' && ((S.look === 'shelf' && dv('mount') === 'wall') || S.look === 'tv' || S.look === 'paper' || S.look === 'window' || S.look === 'frame' || S.look === 'wallac' || (PRESETS[S.pkey] && PRESETS[S.pkey].place === 'wall') || S.shape === 'plate' || !!S.screen); // a sheet, a plate or a screen can hang on a wall
-const tooBigFor = (p) => { if (S.source !== 'box' || isFurniture()) return false; const W = S.w * S.scale, D = S.d * S.scale, H = S.h * S.scale; // mm: a thing plainly too big for the place
+const FLOOR_ONLY = ['fridge', 'standac', 'door', 'atm', 'vending', 'kiosk', 'phonebooth', 'evcharger', 'fuelpump', 'podium', 'pingpong', 'tennis', 'hoop', 'goal', 'bed', 'loft', 'tent', 'patio', 'sunbed', 'showerbooth', 'showerH', 'showerR', 'locker', 'wardrobe', 'ladder', 'cart', 'shoptrolley', 'stroller', 'wheelchair', 'scooter', 'bike', 'servebot', 'pendant', 'banner', 'signstand', 'aboard', 'fmirror', 'rack', 'wagon', 'boxcart', 'handtruck', 'washer', 'dishwasher', 'carseat']; // room-sized, lived-in or rolling things: they stand on the floor, never up on a plinth or in the air
+const groundOnly = () => S.source === 'box' && (isFurniture() || FLOOR_ONLY.includes(S.look) || S.h * S.scale > 1500 || S.w * S.d * S.scale * S.scale > 1.2e6); // furniture someone sits at or in, and anything too big for a display plinth
+const tooBigFor = (p) => { if ((p === 'plinth' || p === 'air') && groundOnly()) return true; if (S.source !== 'box' || isFurniture()) return false; const W = S.w * S.scale, D = S.d * S.scale, H = S.h * S.scale; // mm: a thing plainly too big for the place
   if (p === 'hand') return Math.max(W, D, H) > 1000;
   if (['table', 'desk', 'counter', 'vanity'].includes(p)) return H > 1200 || W > 2000 || (p === 'vanity' && (D > vanD() * 1000 + 60 || H > 700)); // a ledge: nothing much deeper than it
   return false; };
@@ -3859,6 +3861,7 @@ const MAT_ROW = { k: 'mat', ko: '재질', en: 'Material', opts: [['solid', '솔�
   TOP_MAT.wood.map = t; TOP_MAT.wood.color.set(0xffffff); TOP_MAT.wood.needsUpdate = true;
 }
 /* a picture of a material put in by the person (kept for this visit): repeated over the product at the tile size */
+const MESH_U = { value: 1 }; // the mesh's cells: 1 is ~2.4 mm across, more is finer
 const MAT_IMG = { name: '', u: { tex: { value: null }, tile: { value: 0.15 }, on: { value: 0 } } };
 function setMatImg(tex, name = '') { if (MAT_IMG.u.tex.value) MAT_IMG.u.tex.value.dispose(); MAT_IMG.u.tex.value = tex; MAT_IMG.u.on.value = tex ? 1 : 0; MAT_IMG.name = tex ? name : ''; }
 { // leather and ceramic you can tell at a glance: drawn in the shader from where each point sits in the world (mm-scale, so the same on a ring and a sofa), with no UVs to need
@@ -3893,16 +3896,17 @@ vec3 bumpN(vec3 sp, vec3 sn, vec2 dh, float fd){ vec3 sx = dFdx(sp), sy = dFdy(s
     rough: `{ roughnessFactor = 0.95; }`,
     nrm: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.0012, 0.005, fw); vec2 q = tp2(vWP, vWN) * vec2(560.0, 420.0); float zig = abs(fract(q.y / 6.0) - 0.5) * 6.0; float h = (0.5 + 0.5 * sin((q.x + zig) * 3.14159)) * 0.00025 * k + vn(vWP * 40.0) * 0.0004; normal = bumpN(-vViewPosition, normal, vec2(dFdx(h), dFdy(h)), faceDirection); }` };
   // mesh: an open weave of strands (cells of ~2.5 mm), the gaps dark as you look into them
-  PROG.mesh = { col: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.0008, 0.003, fw); vec2 f = abs(fract(tp2(vWP, vWN) * vec2(420.0, 300.0)) - 0.5); float hole = smoothstep(0.26, 0.32, min(f.x, f.y)); diffuseColor.rgb *= mix(0.62, mix(1.0, 0.2, hole), k); }`,
-    rough: `{ roughnessFactor = 0.7; }`,
-    nrm: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.0008, 0.003, fw); vec2 f = abs(fract(tp2(vWP, vWN) * vec2(420.0, 300.0)) - 0.5); float h = (1.0 - smoothstep(0.2, 0.34, min(f.x, f.y))) * 0.00015 * k; normal = bumpN(-vViewPosition, normal, vec2(dFdx(h), dFdy(h)), faceDirection); }` };
+  PROG.mesh = { col: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.0005 / uMeshD, 0.002 / uMeshD, fw); vec2 f = abs(fract(tp2(vWP, vWN) * vec2(420.0, 300.0) * uMeshD) - 0.5); float hole = smoothstep(0.26, 0.32, min(f.x, f.y)); diffuseColor.rgb *= mix(0.62, mix(1.0, 0.2, hole), k); }`,
+    mu: true, rough: `{ roughnessFactor = 0.7; }`,
+    nrm: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.0005 / uMeshD, 0.002 / uMeshD, fw); vec2 f = abs(fract(tp2(vWP, vWN) * vec2(420.0, 300.0) * uMeshD) - 0.5); float h = (1.0 - smoothstep(0.2, 0.34, min(f.x, f.y))) * 0.00015 * k; normal = bumpN(-vViewPosition, normal, vec2(dFdx(h), dFdy(h)), faceDirection); }` };
   // your image: put on every face from the side it faces most (blended at the turns), repeated at the tile size
   PROG.img = { uni: true, col: `{ if (uImgOn > 0.5) { vec3 w = pow(abs(normalize(vWN)), vec3(4.0)); w /= (w.x + w.y + w.z); vec3 p = vWP / uImgT;
         vec3 c = texture2D(uImg, fract(p.zy)).rgb * w.x + texture2D(uImg, fract(p.xz)).rgb * w.y + texture2D(uImg, fract(p.xy)).rgb * w.z; diffuseColor.rgb = c; } }`, rough: `{ roughnessFactor = 0.85; }` };
   const texify = (m, kind) => { const P = PROG[kind];
     m.onBeforeCompile = (s) => { s.vertexShader = 'varying vec3 vWP; varying vec3 vWN;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vWN = normalize(mat3(modelMatrix) * objectNormal);');
+      if (P.mu) s.uniforms.uMeshD = MESH_U;
       if (P.uni) { s.uniforms.uImg = MAT_IMG.u.tex; s.uniforms.uImgT = MAT_IMG.u.tile; s.uniforms.uImgOn = MAT_IMG.u.on; }
-      s.fragmentShader = (P.uni ? 'uniform sampler2D uImg; uniform float uImgT; uniform float uImgOn;\n' : '') + NZ + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + P.col);
+      s.fragmentShader = (P.uni ? 'uniform sampler2D uImg; uniform float uImgT; uniform float uImgOn;\n' : '') + (P.mu ? 'uniform float uMeshD;\n' : '') + NZ + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + P.col);
       if (P.rough) s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + P.rough);
       if (P.nrm) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + P.nrm); };
     m.customProgramCacheKey = () => 'hs-' + kind;
@@ -4231,7 +4235,8 @@ const isElec = () => S.source === 'box' && !['parcel', 'goal', 'signstand', 'tsh
 const FHEX = new WeakMap(); // the frame's own colour, right under a frame row, while 'custom' is picked there
 const FHEX_KEYS = ['fmat', 'fcol', 'stemCol'];
 const fhexRow = (fr) => { if (!FHEX.has(fr)) FHEX.set(fr, { k: 'fhex', ko: fr.k === 'stemCol' ? '기둥 색' : '프레임 색', en: fr.k === 'stemCol' ? 'Stem colour' : 'Frame colour', col: true, def: '#2b2b2b', show: () => dv(fr.k) === 'custom' && (!fr.show || fr.show()) }); return FHEX.get(fr); };
-const detSpec = () => { let b = DETAIL[detKind()] || []; const i = b.findIndex((x) => FHEX_KEYS.includes(x.k) && x.opts && x.opts.some((o) => o[0] === 'custom')); if (i >= 0) b = [...b.slice(0, i + 1), fhexRow(b[i]), ...b.slice(i + 1)]; const r = isElec() ? [...b, FIN_ROW, ANOD_ROW] : b; const g = r.some((x) => x.opts && x.opts.some((o) => o[0] === 'glass') && (x.k === 'mat' || x.k === 'fin')) ? [...r, ...GLASS_ROWS] : r; return g.some((x) => x.opts && x.opts.some((o) => o[0] === 'img') && (x.k === 'mat' || x.k === 'fin')) ? [...g, MATIMG_ROW] : g; };
+const detSpec = () => { let b = DETAIL[detKind()] || []; const i = b.findIndex((x) => FHEX_KEYS.includes(x.k) && x.opts && x.opts.some((o) => o[0] === 'custom')); if (i >= 0) b = [...b.slice(0, i + 1), fhexRow(b[i]), ...b.slice(i + 1)]; const r = isElec() ? [...b, FIN_ROW, ANOD_ROW] : b; const g = r.some((x) => x.opts && x.opts.some((o) => o[0] === 'glass') && (x.k === 'mat' || x.k === 'fin')) ? [...r, ...GLASS_ROWS] : r; const hasO = (v) => g.some((x) => x.opts && x.opts.some((o) => o[0] === v) && (x.k === 'mat' || x.k === 'fin')); return [...g, ...(hasO('mesh') ? [MESHD_ROW] : []), ...(hasO('img') ? [MATIMG_ROW] : [])]; };
+const MESHD_ROW = { ...DR('meshD', '메쉬 칸 크기 (작을수록 촘촘)', 'Mesh cell size (smaller is finer)', 0.5, 8, 2.4, 0.1), show: () => dv('mat') === 'mesh' || dv('fin') === 'mesh' };
 const MATIMG_ROW = { ...DR('imgT', '이미지 한 장 크기', 'Image tile size', 10, 1000, 150, 5), show: () => dv('mat') === 'img' || dv('fin') === 'img' }; // a picture of a material, repeated at this size
 const FINISH = { gloss: [0.22, 0], metal: [0.12, 1] };
 function finVals() { const f = isElec() ? dv('fin') || 'solid' : 'solid', k = clamp(+(dv('anodR') ?? 60), 0, 100) / 100; return f === 'solid' ? [Math.min(1, 0.4 + 0.8 * k), 0] : f === 'anod' ? [0.22 + 0.7 * k, 0.75 - 0.25 * k] : FINISH[f] || [0.88, 0]; }
@@ -4244,7 +4249,7 @@ function applyFinish() { /* the body's product-colour material: matte (as matte 
 function dv(k) { const sp = detSpec().find((x) => x.k === k); if (!sp) return undefined; const v = S.det && S.det[k] != null ? S.det[k] : sp.def; return typeof v === 'function' ? v() : v; }
 let DET_ON = false; // set while the product itself is being built
 const q = (k, d) => { if (!DET_ON) return d; const v = dv(k); return v == null ? d : v / 1000; };
-const matImgTile = () => { MAT_IMG.u.tile.value = clamp(+(dv('imgT') ?? 150), 10, 1000) / 1000; };
+const matImgTile = () => { MAT_IMG.u.tile.value = clamp(+(dv('imgT') ?? 150), 10, 1000) / 1000; MESH_U.value = 2.4 / clamp(+(dv('meshD') ?? 2.4), 0.5, 8); };
 const topMat = (mat) => (DET_ON && dv('mat') && dv('mat') !== 'solid' ? matOf(dv('mat')) : mat);
 const propMat = () => (dv('mat') && dv('mat') !== 'solid' ? matOf(dv('mat')) : mats.foam); // a mockup solid in its chosen material
 function cushionOn(group, W, D, h, t) { // a square seat cushion laid on the seat, a tie at the back
@@ -8472,12 +8477,12 @@ function layoutHuman() {
   const ls = ladderStand(), fr = S.A && S.A.seated && S.A.footrest && S.A.footrest.step ? S.A.footrest : null, h = ls ? 0 : fr ? fr.y : stepH();
   if (ls) human.position.set(0, ls.y, ls.z + 0.3 * S.A.footL); // on the ladder's tread, the balls of the feet on it
   else if (h && !fr) human.position.y += h;
-  const key = h ? `${S.step}|${L('발판', 'Step')}|${fr ? 's' : ''}` : '';
+  const key = h ? `${Math.round(h * 1000)}|${L('발판', 'Step')}|${fr ? 's' : ''}` : '';
   if (key !== stepKey) {
     stepKey = key; if (stepMesh) { human.remove(stepMesh); stepMesh.traverse((o) => { if (o.geometry) o.geometry.dispose(); for (const m of [].concat(o.material || [])) if (m.map) m.map.dispose(); }); stepMesh = null; }
     if (h) {
       const w = 0.46, d = 0.34, c = document.createElement('canvas'); c.width = 512; c.height = Math.max(64, Math.round(512 * h / w)); const g = c.getContext('2d');
-      g.fillStyle = '#e6e3dc'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#e0561a'; g.font = `600 ${Math.min(64, c.height * 0.5)}px Inter, Pretendard, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(`${L('발판', 'Step')} ${S.step / 10} cm`, 256, c.height / 2);
+      g.fillStyle = '#e6e3dc'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#e0561a'; g.font = `600 ${Math.min(64, c.height * 0.5)}px Inter, Pretendard, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(`${fr && !S.step ? L('발받침', 'Footrest') : L('발판', 'Step')} ${Math.round(h * 1000) / 10} cm`, 256, c.height / 2);
       const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
       const side = new THREE.MeshStandardMaterial({ color: 0xe6e3dc, roughness: 0.8 }), front = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 });
       stepMesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [side, side, new THREE.MeshStandardMaterial({ color: 0x9a978f, roughness: 0.9 }), side, front, side]); stepMesh.castShadow = stepMesh.receiveShadow = true;
@@ -10515,7 +10520,7 @@ DETAIL.beaker = DETAIL.flask;
 DETAIL.rack = [DR('cloth', '걸린 옷 (벌)', 'Clothes on it', 0, 20, 6, 1, ''), { k: 'wheels', ko: '바퀴', en: 'Casters', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }];
 DETAIL.locker = [{ k: 'lcols', ko: '가로 (열)', en: 'Columns', opts: [[1, '1열', '1'], [2, '2열', '2'], [3, '3열', '3'], [4, '4열', '4']], def: 3, apply: true }, { k: 'lrows', ko: '세로 (단)', en: 'Rows', opts: [[1, '1단', '1'], [2, '2단', '2'], [3, '3단', '3'], [4, '4단', '4']], def: 2, apply: true }, { k: 'ldoor', ko: '문', en: 'Door', opts: [['shut', '닫힘', 'Shut'], ['open', '하나 열기', 'One open']], def: 'shut' }];
 DETAIL.tent = [{ k: 'tpose', ko: '사용하기 자세', en: 'Pose in use', opts: [['sit', '안에 앉기', 'Sit inside'], ['lie', '안에 눕기', 'Lie inside'], ['out', '밖에 서기', 'Stand outside']], def: 'sit' }, { k: 'tdoor', ko: '문', en: 'Door', opts: [['open', '말아 올림', 'Rolled up'], ['shut', '닫힘', 'Shut']], def: 'open' }];
-DETAIL.loft = [{ ...DR('deckH', '침대 바닥 높이', 'Bed deck height', 1000, 1700, 1400, 10), apply: true }, { k: 'lower', ko: '아래층', en: 'Below', opts: [['desk', '책상', 'Desk'], ['bed', '침대 (2층 침대)', 'Bed (bunk)'], ['none', '비움', 'Empty']], def: 'desk' }, { k: 'ldfit', ko: '책상 높이', en: 'Desk height', opts: [['fit', '앉은 사람에 맞춤', 'Fit the seated person'], ['set', '직접', 'Set']], def: 'fit', show: () => loftDesk() }, { ...DR('ldeskH', '책상 높이 (직접)', 'Desk height (set)', 500, 800, 740, 10), show: () => loftDesk() && dv('ldfit') === 'set' }];
+DETAIL.loft = [{ ...DR('deckH', '침대 바닥 높이', 'Bed deck height', 1000, 1700, 1400, 10), apply: true }, { k: 'lower', ko: '아래층', en: 'Below', opts: [['desk', '책상', 'Desk'], ['bed', '침대 (2층 침대)', 'Bed (bunk)'], ['none', '비움', 'Empty']], def: 'desk' }, { k: 'ldfit', ko: '책상 높이', en: 'Desk height', opts: [['fit', '앉은 사람에 맞춤', 'Fit the seated person'], ['set', '직접', 'Set']], def: 'fit', show: () => loftDesk() }, { ...DR('ldeskH', '책상 높이 (직접)', 'Desk height (set)', 400, 800, 740, 10), show: () => loftDesk() && dv('ldfit') === 'set' }, { k: 'lchair', ko: '의자', en: 'Chair', opts: [['std', '기본 의자', 'Standard'], ['low', '낮은 의자 (사람에 맞춤)', 'Low (fits the person)']], def: 'std', show: () => loftDesk() }, { k: 'lfoot', ko: '발받침', en: 'Footrest', opts: [['off', '없음', 'None'], ['on', '있음 (발이 뜨는 만큼)', 'On (as high as the feet hang)']], def: 'off', show: () => loftDesk() }];
 DETAIL.toilet = [{ k: 'bidet', ko: '비데', en: 'Bidet seat', opts: [['off', '없음', 'None'], ['on', '있음', 'On']], def: 'off' }];
 const NEWGEO = { showerbooth: showerBoothGeo, showerH: showerHGeo, showerR: showerRGeo, ebrush: ebrushGeo, patio: patioGeo, sunbed: sunbedGeo, charger: chargerGeo, tray: trayGeo, plant: plantGeo, perfume: perfumeGeo, candle: candleGeo, petri: petriGeo, flask: flaskGeo, beaker: beakerGeo, locker: lockerGeo, rack: rackGeo, tent: tentGeo, loft: loftBedGeo };
 /* lying on the sun lounger (the back as raised, the legs out along it) and sitting on the patio set's front chair */
@@ -11269,6 +11274,7 @@ function refresh(o = {}) {
   applyFinish();
   const p = PERSONAS[S.persona], k = kind(); // an example keeps a place and a use that make sense for it, whatever was clicked or restored
   if (PLACE_OK[k] && !placeOk(S.place) && !isFurniture()) S.place = PLACE_OK[k][0];
+  if (['plinth', 'air'].includes(S.place) && !placeOk(S.place)) S.place = 'floor'; // somewhere it can't go (a bed on a plinth): back on the floor
   if (S.action === 'dispense' && !canDispense()) S.action = 'press';
   if (k === 'dispenser') S.action = 'dispense';
   if (rowUnits()) { const m = rowMain(), u = S.row[m]; if (u && (u.w !== S.w || u.d !== S.d || u.h !== S.h)) S.row = S.row.map((x, i) => (i === m ? { ...x, w: S.w, d: S.d, h: S.h } : x)); } // the product's own size is the main unit's (a chest: the picked one; mockups: A)
@@ -11299,7 +11305,7 @@ function refresh(o = {}) {
   human.updateMatrixWorld(true);
   product.updateMatrixWorld(true);
   S.E = evaluate();
-  if (typeof loftDeskSit === 'function' && loftDeskSit() && dv('ldfit') !== 'set' && !S._ldtBusy && S.E && S.E.land) { const v = clamp(Math.round(((S.E.land.elY - 0.03) / S.scale) * 100) * 10, 500, 800); if (Math.abs(v - (S._ldt ?? 740)) > 5) { S._ldt = v; S._ldtBusy = true; try { refresh({ ...o, rebuild: true }); } finally { S._ldtBusy = false; } return; } } // the loft's desk fitted to the seated elbow, once per change
+  if (typeof loftDeskSit === 'function' && loftDeskSit() && dv('ldfit') !== 'set' && !S._ldtBusy && S.E && S.E.land) { const v = clamp(Math.round(((S.E.land.elY - 0.03) / S.scale) * 100) * 10, 400, 800); if (Math.abs(v - (S._ldt ?? 740)) > 5) { S._ldt = v; S._ldtBusy = true; try { refresh({ ...o, rebuild: true }); } finally { S._ldtBusy = false; } return; } } // the loft's desk fitted to the seated elbow, once per change
   if (typeof loftDeskSit === 'function' && loftDeskSit() && S.E) { const top = S.E.land.eyeY + 0.115 * S.A.H / 1.7, hb = Math.min(+(dv('deckH') ?? 1400) / 1000, S.h / 1000 - 0.3), c = (hb - 0.045) * S.scale - top, lv = c < 0.01 ? 'bad' : c < 0.08 ? 'warn' : 'good'; S.E.checks.push({ k: L('머리 위 여유', 'Headroom'), v: L(`앉으면 머리 위로 침대 바닥까지 ${(c * 100).toFixed(1)}cm${lv === 'good' ? '' : ' — 침대 바닥 높이를 올리는 게 좋아요'}`, `${(c * 100).toFixed(1)} cm from the seated head to the bed deck${lv === 'good' ? '' : ' — raise the bed deck'}`), level: lv }); if (RANK[lv] > RANK[S.E.verdict]) S.E.verdict = lv; } // under the loft: room over the seated head
   if (S._deskFit && S.E && S.E.land) { S._deskFit = false; const v = clamp(mmi(S.E.land.elY - 0.02 - 0.0) , 600, 1300); setDimEffective('h', v); S.ctrl = S.h; return refresh(o); } // the standing desk set to sit or stand: its top just under that elbow
   if (S.E && !isFurniture()) { const E = S.E; seatFeet(S.A, (k, v, level) => E.checks.push({ k, v, level: level === 'warn' ? 'info' : level })); } // seated on a chair at a table, desk or counter: do the feet reach the floor (said, but it is the chair's doing, not the product's)
@@ -11319,7 +11325,8 @@ function refresh(o = {}) {
   scheduleCommit();
 }
 /* who sits where: on the product (a chair being checked), or on their own seat at a table */
-function seatSetup(p) { seatSetup0(p); const A = S.A; if (A.seated && (S.step || 0) > 0 && A.chair !== 'wheel' && !A.footrest && A.thighA == null && !A.lounge) A.footrest = { y: S.step / 1000, z: A.thigh * 0.92 - 0.01, step: true }; } // a step stool under the feet: they rest on it
+function seatSetup(p) { const ld = typeof loftDesk === 'function' && loftDesk(), sm = S.seatMode; if (ld && dv('lchair') === 'low') S.seatMode = 'fit'; try { seatSetup0(p); } finally { S.seatMode = sm; } const A = S.A; if (ld && dv('lfoot') === 'on' && A.seated && A.chair === 'prop' && !A.footrest) { const g = Math.round((A.seatTop - A.popliteal) * 100) / 100; if (g > 0.02) A.footrest = { y: g, z: A.thigh * 0.92 - 0.01, step: true }; } // the loft's desk: a low chair fitted to the person, a footrest as high as the feet hang
+  if (A.seated && (S.step || 0) > 0 && A.chair !== 'wheel' && !A.footrest && A.thighA == null && !A.lounge) A.footrest = { y: S.step / 1000, z: A.thigh * 0.92 - 0.01, step: true }; } // a step stool under the feet: they rest on it
 function seatSetup0(p) {
   const A = S.A, st = furn(), onSeat = S.shape === 'chair' && isFurniture() && S.mode === 'use';
   Object.assign(A, { thighA: null, headRecline: null, seatFrontRel: null }); // a lounge chair's own leg and head posture, off for every other seat
@@ -12414,7 +12421,7 @@ function tick() {
 
 /* the detail-size rows for the current chair, table or headphones: built when the kind changes, values kept in step on every refresh */
 let detKey = '';
-const MAT_KEYS = ['mat', 'fin', 'smat', 'stemCol', 'fcol', 'partCol', 'anodR', 'fmat', 'imgT']; // material rows: shown as swatches, above the colour
+const MAT_KEYS = ['mat', 'fin', 'smat', 'stemCol', 'fcol', 'partCol', 'anodR', 'fmat', 'meshD', 'imgT']; // material rows: shown as swatches, above the colour
 const FORM_KEYS = ['form', 'hform', 'bform', 'sform', 'gtype', 'btype', 'spout']; // a product's form: shown first
 const FORM_IC = { cyl: '<ellipse cx="12" cy="6.5" rx="6.5" ry="2.6"/><path d="M5.5 6.5v11c0 1.45 2.9 2.6 6.5 2.6s6.5-1.15 6.5-2.6v-11"/>', round: '<circle cx="12" cy="12" r="7.5"/>', sphere: '<circle cx="12" cy="12" r="7.5"/>', cube: '<path d="M4 9h11v11H4zM4 9l5-5h11l-5 5M15 20l5-5V4"/>', box: '<rect x="5" y="5" width="14" height="14"/>', square: '<rect x="5" y="5" width="14" height="14"/>', rect: '<rect x="3.5" y="6.5" width="17" height="11"/>', oval: '<ellipse cx="12" cy="12" rx="8.5" ry="6"/>' }; // a form's choice with its outline before the word: round or square at a glance
 const CORNER_IC = '<svg class="ic cornic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4v16H4" class="cornd"/><path d="M4 20v-8a8 8 0 0 1 8-8h8"/></svg>';

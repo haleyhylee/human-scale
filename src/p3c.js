@@ -88,7 +88,9 @@ const plateUp = () => S.source === 'box' && (S.shape === 'plate' || S.pkey === '
 const plateHeld = () => S.source === 'box' && (S.shape === 'plate' || S.pkey === 'disc') && S.place === 'hand'; // held up like a sheet, its top face (the image) toward the eyes // a plate hangs flat on the wall, its thickness out from it
 const NO_AIR = ['fridge', 'standac', 'wallac', 'kiosk']; // big appliances never float
 const wallOk = () => S.source === 'box' && ((S.look === 'shelf' && dv('mount') === 'wall') || S.look === 'tv' || S.look === 'paper' || S.look === 'window' || S.look === 'frame' || S.look === 'wallac' || (PRESETS[S.pkey] && PRESETS[S.pkey].place === 'wall') || S.shape === 'plate' || !!S.screen); // a sheet, a plate or a screen can hang on a wall
-const tooBigFor = (p) => { if (S.source !== 'box' || isFurniture()) return false; const W = S.w * S.scale, D = S.d * S.scale, H = S.h * S.scale; // mm: a thing plainly too big for the place
+const FLOOR_ONLY = ['fridge', 'standac', 'door', 'atm', 'vending', 'kiosk', 'phonebooth', 'evcharger', 'fuelpump', 'podium', 'pingpong', 'tennis', 'hoop', 'goal', 'bed', 'loft', 'tent', 'patio', 'sunbed', 'showerbooth', 'showerH', 'showerR', 'locker', 'wardrobe', 'ladder', 'cart', 'shoptrolley', 'stroller', 'wheelchair', 'scooter', 'bike', 'servebot', 'pendant', 'banner', 'signstand', 'aboard', 'fmirror', 'rack', 'wagon', 'boxcart', 'handtruck', 'washer', 'dishwasher', 'carseat']; // room-sized, lived-in or rolling things: they stand on the floor, never up on a plinth or in the air
+const groundOnly = () => S.source === 'box' && (isFurniture() || FLOOR_ONLY.includes(S.look) || S.h * S.scale > 1500 || S.w * S.d * S.scale * S.scale > 1.2e6); // furniture someone sits at or in, and anything too big for a display plinth
+const tooBigFor = (p) => { if ((p === 'plinth' || p === 'air') && groundOnly()) return true; if (S.source !== 'box' || isFurniture()) return false; const W = S.w * S.scale, D = S.d * S.scale, H = S.h * S.scale; // mm: a thing plainly too big for the place
   if (p === 'hand') return Math.max(W, D, H) > 1000;
   if (['table', 'desk', 'counter', 'vanity'].includes(p)) return H > 1200 || W > 2000 || (p === 'vanity' && (D > vanD() * 1000 + 60 || H > 700)); // a ledge: nothing much deeper than it
   return false; };
@@ -221,6 +223,7 @@ const MAT_ROW = { k: 'mat', ko: '재질', en: 'Material', opts: [['solid', '솔�
   TOP_MAT.wood.map = t; TOP_MAT.wood.color.set(0xffffff); TOP_MAT.wood.needsUpdate = true;
 }
 /* a picture of a material put in by the person (kept for this visit): repeated over the product at the tile size */
+const MESH_U = { value: 1 }; // the mesh's cells: 1 is ~2.4 mm across, more is finer
 const MAT_IMG = { name: '', u: { tex: { value: null }, tile: { value: 0.15 }, on: { value: 0 } } };
 function setMatImg(tex, name = '') { if (MAT_IMG.u.tex.value) MAT_IMG.u.tex.value.dispose(); MAT_IMG.u.tex.value = tex; MAT_IMG.u.on.value = tex ? 1 : 0; MAT_IMG.name = tex ? name : ''; }
 { // leather and ceramic you can tell at a glance: drawn in the shader from where each point sits in the world (mm-scale, so the same on a ring and a sofa), with no UVs to need
@@ -255,16 +258,17 @@ vec3 bumpN(vec3 sp, vec3 sn, vec2 dh, float fd){ vec3 sx = dFdx(sp), sy = dFdy(s
     rough: `{ roughnessFactor = 0.95; }`,
     nrm: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.0012, 0.005, fw); vec2 q = tp2(vWP, vWN) * vec2(560.0, 420.0); float zig = abs(fract(q.y / 6.0) - 0.5) * 6.0; float h = (0.5 + 0.5 * sin((q.x + zig) * 3.14159)) * 0.00025 * k + vn(vWP * 40.0) * 0.0004; normal = bumpN(-vViewPosition, normal, vec2(dFdx(h), dFdy(h)), faceDirection); }` };
   // mesh: an open weave of strands (cells of ~2.5 mm), the gaps dark as you look into them
-  PROG.mesh = { col: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.0008, 0.003, fw); vec2 f = abs(fract(tp2(vWP, vWN) * vec2(420.0, 300.0)) - 0.5); float hole = smoothstep(0.26, 0.32, min(f.x, f.y)); diffuseColor.rgb *= mix(0.62, mix(1.0, 0.2, hole), k); }`,
-    rough: `{ roughnessFactor = 0.7; }`,
-    nrm: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.0008, 0.003, fw); vec2 f = abs(fract(tp2(vWP, vWN) * vec2(420.0, 300.0)) - 0.5); float h = (1.0 - smoothstep(0.2, 0.34, min(f.x, f.y))) * 0.00015 * k; normal = bumpN(-vViewPosition, normal, vec2(dFdx(h), dFdy(h)), faceDirection); }` };
+  PROG.mesh = { col: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.0005 / uMeshD, 0.002 / uMeshD, fw); vec2 f = abs(fract(tp2(vWP, vWN) * vec2(420.0, 300.0) * uMeshD) - 0.5); float hole = smoothstep(0.26, 0.32, min(f.x, f.y)); diffuseColor.rgb *= mix(0.62, mix(1.0, 0.2, hole), k); }`,
+    mu: true, rough: `{ roughnessFactor = 0.7; }`,
+    nrm: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.0005 / uMeshD, 0.002 / uMeshD, fw); vec2 f = abs(fract(tp2(vWP, vWN) * vec2(420.0, 300.0) * uMeshD) - 0.5); float h = (1.0 - smoothstep(0.2, 0.34, min(f.x, f.y))) * 0.00015 * k; normal = bumpN(-vViewPosition, normal, vec2(dFdx(h), dFdy(h)), faceDirection); }` };
   // your image: put on every face from the side it faces most (blended at the turns), repeated at the tile size
   PROG.img = { uni: true, col: `{ if (uImgOn > 0.5) { vec3 w = pow(abs(normalize(vWN)), vec3(4.0)); w /= (w.x + w.y + w.z); vec3 p = vWP / uImgT;
         vec3 c = texture2D(uImg, fract(p.zy)).rgb * w.x + texture2D(uImg, fract(p.xz)).rgb * w.y + texture2D(uImg, fract(p.xy)).rgb * w.z; diffuseColor.rgb = c; } }`, rough: `{ roughnessFactor = 0.85; }` };
   const texify = (m, kind) => { const P = PROG[kind];
     m.onBeforeCompile = (s) => { s.vertexShader = 'varying vec3 vWP; varying vec3 vWN;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vWN = normalize(mat3(modelMatrix) * objectNormal);');
+      if (P.mu) s.uniforms.uMeshD = MESH_U;
       if (P.uni) { s.uniforms.uImg = MAT_IMG.u.tex; s.uniforms.uImgT = MAT_IMG.u.tile; s.uniforms.uImgOn = MAT_IMG.u.on; }
-      s.fragmentShader = (P.uni ? 'uniform sampler2D uImg; uniform float uImgT; uniform float uImgOn;\n' : '') + NZ + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + P.col);
+      s.fragmentShader = (P.uni ? 'uniform sampler2D uImg; uniform float uImgT; uniform float uImgOn;\n' : '') + (P.mu ? 'uniform float uMeshD;\n' : '') + NZ + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + P.col);
       if (P.rough) s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + P.rough);
       if (P.nrm) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + P.nrm); };
     m.customProgramCacheKey = () => 'hs-' + kind;
@@ -593,7 +597,8 @@ const isElec = () => S.source === 'box' && !['parcel', 'goal', 'signstand', 'tsh
 const FHEX = new WeakMap(); // the frame's own colour, right under a frame row, while 'custom' is picked there
 const FHEX_KEYS = ['fmat', 'fcol', 'stemCol'];
 const fhexRow = (fr) => { if (!FHEX.has(fr)) FHEX.set(fr, { k: 'fhex', ko: fr.k === 'stemCol' ? '기둥 색' : '프레임 색', en: fr.k === 'stemCol' ? 'Stem colour' : 'Frame colour', col: true, def: '#2b2b2b', show: () => dv(fr.k) === 'custom' && (!fr.show || fr.show()) }); return FHEX.get(fr); };
-const detSpec = () => { let b = DETAIL[detKind()] || []; const i = b.findIndex((x) => FHEX_KEYS.includes(x.k) && x.opts && x.opts.some((o) => o[0] === 'custom')); if (i >= 0) b = [...b.slice(0, i + 1), fhexRow(b[i]), ...b.slice(i + 1)]; const r = isElec() ? [...b, FIN_ROW, ANOD_ROW] : b; const g = r.some((x) => x.opts && x.opts.some((o) => o[0] === 'glass') && (x.k === 'mat' || x.k === 'fin')) ? [...r, ...GLASS_ROWS] : r; return g.some((x) => x.opts && x.opts.some((o) => o[0] === 'img') && (x.k === 'mat' || x.k === 'fin')) ? [...g, MATIMG_ROW] : g; };
+const detSpec = () => { let b = DETAIL[detKind()] || []; const i = b.findIndex((x) => FHEX_KEYS.includes(x.k) && x.opts && x.opts.some((o) => o[0] === 'custom')); if (i >= 0) b = [...b.slice(0, i + 1), fhexRow(b[i]), ...b.slice(i + 1)]; const r = isElec() ? [...b, FIN_ROW, ANOD_ROW] : b; const g = r.some((x) => x.opts && x.opts.some((o) => o[0] === 'glass') && (x.k === 'mat' || x.k === 'fin')) ? [...r, ...GLASS_ROWS] : r; const hasO = (v) => g.some((x) => x.opts && x.opts.some((o) => o[0] === v) && (x.k === 'mat' || x.k === 'fin')); return [...g, ...(hasO('mesh') ? [MESHD_ROW] : []), ...(hasO('img') ? [MATIMG_ROW] : [])]; };
+const MESHD_ROW = { ...DR('meshD', '메쉬 칸 크기 (작을수록 촘촘)', 'Mesh cell size (smaller is finer)', 0.5, 8, 2.4, 0.1), show: () => dv('mat') === 'mesh' || dv('fin') === 'mesh' };
 const MATIMG_ROW = { ...DR('imgT', '이미지 한 장 크기', 'Image tile size', 10, 1000, 150, 5), show: () => dv('mat') === 'img' || dv('fin') === 'img' }; // a picture of a material, repeated at this size
 const FINISH = { gloss: [0.22, 0], metal: [0.12, 1] };
 function finVals() { const f = isElec() ? dv('fin') || 'solid' : 'solid', k = clamp(+(dv('anodR') ?? 60), 0, 100) / 100; return f === 'solid' ? [Math.min(1, 0.4 + 0.8 * k), 0] : f === 'anod' ? [0.22 + 0.7 * k, 0.75 - 0.25 * k] : FINISH[f] || [0.88, 0]; }
@@ -606,7 +611,7 @@ function applyFinish() { /* the body's product-colour material: matte (as matte 
 function dv(k) { const sp = detSpec().find((x) => x.k === k); if (!sp) return undefined; const v = S.det && S.det[k] != null ? S.det[k] : sp.def; return typeof v === 'function' ? v() : v; }
 let DET_ON = false; // set while the product itself is being built
 const q = (k, d) => { if (!DET_ON) return d; const v = dv(k); return v == null ? d : v / 1000; };
-const matImgTile = () => { MAT_IMG.u.tile.value = clamp(+(dv('imgT') ?? 150), 10, 1000) / 1000; };
+const matImgTile = () => { MAT_IMG.u.tile.value = clamp(+(dv('imgT') ?? 150), 10, 1000) / 1000; MESH_U.value = 2.4 / clamp(+(dv('meshD') ?? 2.4), 0.5, 8); };
 const topMat = (mat) => (DET_ON && dv('mat') && dv('mat') !== 'solid' ? matOf(dv('mat')) : mat);
 const propMat = () => (dv('mat') && dv('mat') !== 'solid' ? matOf(dv('mat')) : mats.foam); // a mockup solid in its chosen material
 function cushionOn(group, W, D, h, t) { // a square seat cushion laid on the seat, a tie at the back
@@ -4834,12 +4839,12 @@ function layoutHuman() {
   const ls = ladderStand(), fr = S.A && S.A.seated && S.A.footrest && S.A.footrest.step ? S.A.footrest : null, h = ls ? 0 : fr ? fr.y : stepH();
   if (ls) human.position.set(0, ls.y, ls.z + 0.3 * S.A.footL); // on the ladder's tread, the balls of the feet on it
   else if (h && !fr) human.position.y += h;
-  const key = h ? `${S.step}|${L('발판', 'Step')}|${fr ? 's' : ''}` : '';
+  const key = h ? `${Math.round(h * 1000)}|${L('발판', 'Step')}|${fr ? 's' : ''}` : '';
   if (key !== stepKey) {
     stepKey = key; if (stepMesh) { human.remove(stepMesh); stepMesh.traverse((o) => { if (o.geometry) o.geometry.dispose(); for (const m of [].concat(o.material || [])) if (m.map) m.map.dispose(); }); stepMesh = null; }
     if (h) {
       const w = 0.46, d = 0.34, c = document.createElement('canvas'); c.width = 512; c.height = Math.max(64, Math.round(512 * h / w)); const g = c.getContext('2d');
-      g.fillStyle = '#e6e3dc'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#e0561a'; g.font = `600 ${Math.min(64, c.height * 0.5)}px Inter, Pretendard, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(`${L('발판', 'Step')} ${S.step / 10} cm`, 256, c.height / 2);
+      g.fillStyle = '#e6e3dc'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#e0561a'; g.font = `600 ${Math.min(64, c.height * 0.5)}px Inter, Pretendard, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(`${fr && !S.step ? L('발받침', 'Footrest') : L('발판', 'Step')} ${Math.round(h * 1000) / 10} cm`, 256, c.height / 2);
       const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
       const side = new THREE.MeshStandardMaterial({ color: 0xe6e3dc, roughness: 0.8 }), front = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 });
       stepMesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [side, side, new THREE.MeshStandardMaterial({ color: 0x9a978f, roughness: 0.9 }), side, front, side]); stepMesh.castShadow = stepMesh.receiveShadow = true;
