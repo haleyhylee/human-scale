@@ -325,6 +325,7 @@ const FAMILIES = {
   watch: { ko: '스마트워치', en: 'Smartwatch', sizes: [['watchSq', '사각', 'Square'], ['watchR', '원형', 'Round']] },
   charger: { ko: '3in1 충전기', en: '3-in-1 charger', sizes: [['chargerF', '패드형', 'Pad'], ['chargerS', '스탠드형', 'Stand']] },
   plant: { ko: '화분', en: 'Potted plant', last: 'plantM', sizes: [['plantS', '소', 'Small'], ['plantM', '중', 'Medium'], ['plantL', '대', 'Large']] },
+  racket: { ko: '라켓', en: 'Racket', sizes: [['racket', '테니스 라켓', 'Tennis racket'], ['bugzap', '전기 모기채', 'Electric fly swatter']] },
   shower: { ko: '샤워기', en: 'Shower', sizes: [['showerH', '슬라이드바', 'Hand shower on rail'], ['showerR', '해바라기', 'Rain shower column']] },
 };
 const groupOf = (k) => { const f = Object.keys(FAMILIES).find((n) => FAMILIES[n].sizes.some((x) => x[0] === k)); return PRESET_GROUPS.findIndex(([, keys]) => keys.includes(k) || (f && keys.includes(`fam:${f}`))); }; // the category a product sits in
@@ -343,7 +344,7 @@ const PRESET_GROUPS = [
   [['오브젝트', 'Objects'], ['cube', 'cyl', 'sphere', 'snowman', 'cone', 'trap', 'plate', 'disc', 'plinthp']], // the plain forms
   [['목업', 'Mockups'], ['fam:paper', 'card', 'photocard', 'brochure', 'fam:book', 'fam:pillow', 'frame', 'aboard', 'signstand', 'banner', 'tube', 'pump', 'cream', 'cushion', 'lipstick', 'spray', 'shopbag', 'trophy', 'medal', 'dmirror', 'fmirror', 'teddy']], // the things designers mock up: print, packaging, small goods
   [['전자제품', 'Electronics'], ['fam:phone', 'fam:fold', 'flip', 'fam:tablet', 'fam:laptop', 'fam:monitor', 'fam:tv', 'fam:keyboard', 'fam:mouse', 'fam:case', 'fam:speaker', 'lightstick', 'mic', 'epiano', 'djctrl', 'padctrl', 'retropc', 'gameboy', 'gameswitch', 'fam:charger']],
-  [['생활 제품', 'Appliances'], ['air', 'humidifier', 'purifier', 'coffee', 'robot', 'washer', 'fridge', 'standac', 'wallac', 'bin', 'fam:dryer', 'fam:strip', 'lightswitch', 'fam:ladder', 'crate', 'bugzap']],
+  [['생활 제품', 'Appliances'], ['air', 'humidifier', 'purifier', 'coffee', 'robot', 'washer', 'fridge', 'standac', 'wallac', 'bin', 'fam:dryer', 'fam:strip', 'lightswitch', 'fam:ladder', 'crate']],
   [['주방·식기', 'Kitchen & tableware'], ['tumbler', 'tocup', 'beer', 'fam:beercan', 'pet', 'mug', 'glass', 'latte', 'dish', 'bowl', 'jar', 'pan', 'pot', 'kettle', 'microwave', 'ricecooker', 'dishwasher', 'sink', 'fwaste']],
   [['조명', 'Lighting'], ['floorlamp', 'armlamp', 'tablelamp', 'tasklamp', 'mushroom', 'pendant']],
   [['가구', 'Furniture'], ['desk', 'standing', 'dining', 'living', 'bar', 'stool', 'drawer', 'wardrobe', 'locker', 'shelf', 'trolley', 'chair', 'pstool', 'bench', 'office', 'fam:sofa', 'lounge', 'beanbag', 'bed', 'loft']],
@@ -351,7 +352,7 @@ const PRESET_GROUPS = [
   [['가방·캐리어', 'Bags & luggage'], ['wallet', 'fam:pouch', 'pencase', 'ecobag', 'hobo', 'backpack', 'fam:luggage', 'shoptrolley', 'cart', 'wagon', 'boxcart', 'handtruck', 'fam:parcel']],
   [['욕실', 'Bathroom'], ['toilet', 'bidet', 'basin', 'showerbooth', 'fam:shower', 'ebrush']],
   [['홈·소품', 'Home & objects'], ['tray', 'fam:plant', 'perfume', 'candle', 'rack', 'patio', 'sunbed', 'tent', 'petri', 'flask', 'beaker']],
-  [['공공 시설', 'Public'], ['atm', 'vending', 'elevcall', 'doorlock', 'kiosk', 'pos', 'cardterm', 'servebot', 'phonebooth', 'evcharger', 'fuelpump', 'podium']], [['스포츠', 'Sports'], ['racket', 'pingpong', 'tennis', 'hoop', 'goal']], // buttons and slots at a fixed height: who can reach them
+  [['공공 시설', 'Public'], ['atm', 'vending', 'elevcall', 'doorlock', 'kiosk', 'pos', 'cardterm', 'servebot', 'phonebooth', 'evcharger', 'fuelpump', 'podium']], [['스포츠', 'Sports'], ['fam:racket', 'pingpong', 'tennis', 'hoop', 'goal']], // buttons and slots at a fixed height: who can reach them
   [['문·창문', 'Doors & windows'], ['door', 'window']],
   [['탈것·이동', 'Getting around'], ['bike', 'skateboard', 'stroller', 'carseat']],
 ];

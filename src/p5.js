@@ -280,6 +280,7 @@ function syncUI() {
   const fam = S.source === 'box' ? familyOf(S.pkey) : null; // a product with sizes: its chip lit, and its sizes to pick from
   for (const b of $('presetChips').querySelectorAll('[data-family]')) b.setAttribute('aria-pressed', String(b.dataset.family === fam));
   $('variantField').hidden = $('variantField2').hidden = !fam;
+  if (fam) { const lb = $('variantField2').querySelector('.label'), sized = FAMILIES[fam].sizes.every(([, ko]) => /\d/.test(ko)); lb.dataset.ko = sized ? '사이즈 종류' : '종류'; lb.dataset.en = sized ? 'Sizes' : 'Type'; lb.textContent = L(lb.dataset.ko, lb.dataset.en); } // sizes (13", No.4…) or kinds (salon / ring)
   syncExamples(); syncParts(); syncMine();
   { const slot = imgSlot(); $('imgField').hidden = !slot; if (slot) { $('imgLbl').textContent = slot === 'cap' ? L('내 이미지 · 모든 제품 공통 (자수는 PNG 추천)', 'Your image · on every product (PNG for embroidery)') : L('내 이미지 · 모든 제품 공통', 'Your image · on every product'); $('imgDel').hidden = !USER_IMG[slot]; } }
   $('setName').textContent = prodName(); $('setName').title = prodName(); // cut short in a narrow panel: the whole name on hover
