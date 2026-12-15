@@ -14,7 +14,7 @@ function fwasteGeo(group, W, D, H) {
   const bw = W - 2 * t - 0.03, bd = D - 2 * t - 0.03, by = foot + 0.012, bht = bh - foot - 0.03;
   shell(bw, bd, Math.max(r - 0.02, 0.004), bht, mid, by); slab(bw - 0.01, bd - 0.01, Math.max(r - 0.025, 0.003), 0.004, mid, by); // the bucket inside: lifted out to empty
   own(new THREE.TorusGeometry(0.035, 0.004, 8, 40, Math.PI).rotateZ(0).translate(0, by + bht - 0.008, cz), dark); // its handle, folded down
-  shell(W + 0.0015, D + 0.0015, r + 0.001, 0.008, dark, bh - 0.008); // the gasket the lid closes on
+  shell(W + 0.0015, D + 0.0015, r + 0.001, 0.008, dark, bh - 0.007); // the gasket the lid closes on (1 mm proud of the body's rim: no flicker)
   const hz = -D + 0.01, lid = new THREE.Group(); lid.position.set(0, bh, hz); group.add(lid); const lo = cz - hz;
   const lg = new THREE.ExtrudeGeometry(roundRect(W - 0.008, D - 0.008, Math.max(r - 0.004, 0.003)), { depth: lh - 0.012, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.004, bevelSegments: 4, curveSegments: 12 }).applyMatrix4(ON_DECK).translate(0, 0.012, (D - 0.008) / 2);
   meshIn(lid)(lg.translate(0, 0, lo), mats.foam);
@@ -34,7 +34,7 @@ function fwasteGeo(group, W, D, H) {
 const KIT = { top: 0.03, deep: 0.6, over: 0.02, toe: 0.1, toeIn: 0.05, upD: 0.35, upH: 0.72, sinkW: 0.8, hobW: 0.6, bowl: 0.2, bowlW: 0.62, bowlD: 0.42, door: 0.018, drop: 0.11, hose: 0.09, fr: { w: 0.91, d: 0.72, h: 1.85 }, wa: { w: 0.6, d: 0.66, h: 0.85 } };
 const KIT_SLOTS = [['top', '조리대 위', 'On worktop'], ['under', '싱크대 아래', 'Under sink'], ['end', '하부장 옆', 'End of run'], ['gap', '냉장고 틈새', 'Fridge gap'], ['util', '다용도실', 'Utility room']];
 const kitPlace = (k) => (k === 'top' ? 'counter' : 'floor');
-const KIT_NO = ['bed', 'sunbed', 'patio', 'showerbooth', 'phonebooth', 'pingpong', 'tennis', 'hoop', 'goal', 'locker', 'cart', 'shoptrolley', 'stroller', 'wheelchair', 'scooter', 'bike']; // room-sized or rolling things: no kitchen run round them
+const KIT_NO = ['bed', 'tent', 'loft', 'sunbed', 'patio', 'showerbooth', 'phonebooth', 'pingpong', 'tennis', 'hoop', 'goal', 'locker', 'cart', 'shoptrolley', 'stroller', 'wheelchair', 'scooter', 'bike']; // room-sized or rolling things: no kitchen run round them
 const kitOkFor = (k) => !isFurniture() && !(S.source === 'box' && KIT_NO.includes(S.look)) && !(S.d > 1000 || S.w > 2000 || S.h > 2400) && S.mode !== 'compare' && S.place !== 'head' && S.place !== 'back' && placeOk(kitPlace(k)) && !(k === 'top' && S.source === 'box' && ['pan', 'pot'].includes(S.look));
 const kitSlot = () => { const k = S.surf && S.surf.kit; return k && !S.supOff && S.place === kitPlace(k) && kitOkFor(k) ? k : null; };
 const kitNum = (k, d, lo, hi) => clamp(S.surf && S.surf[k] != null ? +S.surf[k] : d, lo, hi);

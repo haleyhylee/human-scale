@@ -1,7 +1,7 @@
 
 /* ---------- batch F: bathroom (shower enclosure, hand shower, rain shower, toothbrush), outdoor (parasol set, sun lounger), a 3-in-1 charger,
    home objects (tray, potted plants, perfume, candle, clothes rack) and lab glass (petri dish, flask, beaker) ---------- */
-const NEWK = new Set(['showerbooth', 'showerR', 'patio', 'sunbed', 'charger', 'tray', 'plant', 'perfume', 'candle', 'petri', 'flask', 'beaker', 'rack', 'locker']); // looks with rows of their own
+const NEWK = new Set(['showerbooth', 'showerR', 'patio', 'sunbed', 'charger', 'tray', 'plant', 'perfume', 'candle', 'petri', 'flask', 'beaker', 'rack', 'locker', 'tent', 'loft']); // looks with rows of their own
 const labGlass = () => new THREE.MeshPhysicalMaterial({ color: 0xeef6f7, roughness: 0.04, transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide, clearcoat: 1 });
 const chromeOr = () => (colOn() ? mats.foam : mats.metal); // taps and showers: chrome, unless a colour or a finish is picked
 const mergeG = (gs) => { // many small pieces (leaves) as one mesh
@@ -146,7 +146,7 @@ function sunbedGeo(group, W, D, H) {
   const deckY = H - ct, flat = D - bl, zb = -flat; // the flat part runs from the foot (z 0) to the hinge at zb
   own(new THREE.BoxGeometry(W, ft, flat).translate(0, deckY - ft / 2, -flat / 2), wood); // the frame under the flat part
   for (const s of [-1, 1]) for (const z of [-0.08, -flat + 0.08]) own(new THREE.BoxGeometry(0.05, deckY - ft, 0.05).translate(s * (W / 2 - 0.04), (deckY - ft) / 2, z), wood); // legs
-  for (const s of [-1, 1]) own(new THREE.CylinderGeometry(0.05, 0.05, 0.03, 20).rotateZ(Math.PI / 2).translate(s * (W / 2 - 0.04), 0.05, -flat - 0.02), mats.stemBlack); // wheels at the head end
+  for (const s of [-1, 1]) own(new THREE.CylinderGeometry(0.05, 0.05, 0.03, 20).rotateZ(Math.PI / 2).translate(s * (W / 2 + 0.001), 0.05, -flat + 0.08), mats.stemBlack); // wheels at the head end, on the outside of the head legs
   own(new RoundedBoxGeometry(W - 0.04, ct, flat - 0.02, 3, 0.02).translate(0, deckY + ct / 2, -flat / 2 - 0.01), F); // the cushion
   const g = new THREE.Group(); g.position.set(0, deckY, zb); g.rotation.x = a; group.add(g); const m = meshIn(g); // the back, hinged
   m(new THREE.BoxGeometry(W, ft, bl).translate(0, -ft / 2, -bl / 2), wood); m(new RoundedBoxGeometry(W - 0.04, ct, bl - 0.02, 3, 0.02).translate(0, ct / 2, -bl / 2), F);
@@ -313,6 +313,57 @@ function lockerGeo(group, W, D, H) {
     for (const hy2 of [0.12, dhh - 0.12]) m(new THREE.CylinderGeometry(0.004, 0.004, 0.05, 10).translate(0.001, hy2, -0.002), mats.metal); // the hinges
   }
 }
+
+/* a dome tent: the fly a pillow-shaped dome over the floor (W across, D deep, H high), two poles crossing corner to corner over it,
+   a bathtub floor in grey up the walls, the door on the front rolled up (or zipped shut), seams over the top, guy lines out to pegs */
+function tentGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, N = 44, ex = 0.42, open = dv('tdoor') !== 'shut', dark = new THREE.MeshStandardMaterial({ color: 0x3a3c40, roughness: 0.85, side: THREE.DoubleSide });
+  const cloth = TOP_MAT.cloth.clone(); cloth.side = THREE.DoubleSide; cloth.color = mats.foam.color;
+  const f = (u, v) => Math.pow(Math.max(0, (1 - u * u) * (1 - v * v)), ex), P = (u, v, o = 0) => { const y = H * f(u, v), x = (u * W) / 2, z = cz + (v * D) / 2, r = new V3(x, y, z - cz); const l = r.length() || 1; return new V3(x + (o * x) / l, y + (o * y) / l, z + (o * (z - cz)) / l); };
+  const door = (u, v, y) => open && v > 0.2 && Math.abs(u) < 0.46 * Math.pow(Math.max(0, 1 - (y / (0.8 * H)) ** 2), 0.35); // the doorway, on the front wall
+  const pos = [], body = [], band = [], idx = (i, j) => i * (N + 1) + j;
+  for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) { const p = P(-1 + (2 * i) / N, -1 + (2 * j) / N); pos.push(p.x, p.y, p.z); }
+  const Y = (k) => pos[k * 3 + 1], U = (k) => -1 + (2 * Math.floor(k / (N + 1))) / N, Vv = (k) => -1 + (2 * (k % (N + 1))) / N;
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) for (const t of [[idx(i, j), idx(i, j + 1), idx(i + 1, j)], [idx(i + 1, j), idx(i, j + 1), idx(i + 1, j + 1)]]) {
+    if (t.every((k) => door(U(k), Vv(k), Y(k)))) continue;
+    (t.every((k) => Y(k) < 0.09) ? band : body).push(...t);
+  }
+  for (const [list, m] of [[body, cloth], [band, dark]]) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(list); g.computeVertexNormals(); own(g, m); }
+  own(new THREE.PlaneGeometry(W - 0.01, D - 0.01).rotateX(-Math.PI / 2).translate(0, 0.002, cz), dark); // the floor
+  const pole = new THREE.MeshStandardMaterial({ color: 0x2b2d31, roughness: 0.4, metalness: 0.4 }), M = 36;
+  for (const s of [-1, 1]) { const pts = []; for (let k = 0; k <= M; k++) { const t = -0.995 + (1.99 * k) / M; pts.push(P(t, s * t, 0.012)); } own(tubeAlong(pts, 0.0065, 60), pole); for (const e of [pts[0], pts[M]]) own(new THREE.CylinderGeometry(0.012, 0.012, 0.04, 10).translate(e.x, 0.02, e.z), pole); } // the poles, out to a foot at each corner
+  const seam = new THREE.MeshStandardMaterial({ color: mats.foam.color.clone().multiplyScalar(0.72), roughness: 0.8 });
+  for (const [a, b] of [[0, 1], [1, 0]]) { const pts = []; for (let k = 0; k <= M; k++) { const t = -0.97 + (1.94 * k) / M; pts.push(P(a * t, b * t, 0.003)); } own(tubeAlong(pts, 0.0025, 60), seam); } // the seams over the top
+  if (open) { const vt = Math.sqrt(1 - Math.pow(0.8, 1 / ex)), c = P(0, vt * 0.98, 0.03), w = 0.62 * W * 0.46; own(new THREE.CylinderGeometry(0.035, 0.035, w, 20).rotateZ(Math.PI / 2).translate(c.x, c.y - 0.03, c.z), cloth); for (const sx of [-1, 1]) own(new THREE.TorusGeometry(0.04, 0.004, 6, 16).rotateY(Math.PI / 2).translate(sx * w * 0.3, c.y - 0.03, c.z), dark); } // the door rolled up over the opening, tied with two loops
+  else { const pts = []; for (let k = 0; k <= M; k++) { const a = Math.PI * (k / M), y = 0.8 * H * Math.sin(a) ** 0.9, u = -0.46 * Math.cos(a), v = Math.sqrt(Math.max(0, 1 - Math.pow(Math.max(y / H, 0.001), 1 / ex) / (1 - u * u))); pts.push(P(u, v, 0.004)); } own(tubeAlong(pts, 0.003, 60), dark); } // the zip round the shut door
+  const line = [], pegs = [];
+  for (const [u, v, dx, dz] of [[-0.8, 0, -0.55, 0], [0.8, 0, 0.55, 0], [0, -0.8, 0, -0.55], [0, 0.8, 0, 0.55]]) { const a = P(u, v, 0.01), g = new V3(a.x + dx, 0, a.z + dz); line.push(a.x, a.y, a.z, g.x, 0.03, g.z); pegs.push(g); } // guy lines from the walls out to pegs
+  const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(line, 3)); group.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x6b6e73 })));
+  for (const g of pegs) own(new THREE.CylinderGeometry(0.006, 0.003, 0.06, 8).translate(g.x, 0.02, g.z), pole);
+}
+/* a loft bed: four posts, the bed deck up top on rails and slats with a mattress, a guard rail round it, a ladder at the front's right end;
+   under it a desk across the back on cleats, a shelf over the desk, low rails to brace it */
+function loftBedGeo(group, W, D, H) {
+  const own = meshIn(group), F = kit(group, mats.foam), cz = -D / 2, pw = 0.06, hb = Math.min(+(dv('deckH') ?? 1400) / 1000, H - 0.3), xi = W / 2 - pw, wood = TOP_MAT.wood, bed = new THREE.MeshStandardMaterial({ color: 0xf2f1ec, roughness: 0.9 });
+  for (const sx of [-1, 1]) for (const z of [-pw / 2, -D + pw / 2]) F.box(pw, H, pw, sx * (W / 2 - pw / 2), H / 2, z, 0, 0.006); // the posts
+  for (const z of [-0.02, -D + 0.02]) F.box(W - 2 * pw, 0.14, 0.04, 0, hb - 0.07, z); for (const sx of [-1, 1]) F.box(0.04, 0.14, D - 2 * pw, sx * (xi + 0.02), hb - 0.07, cz); // the deck's rails
+  for (const z of [-0.045, -D + 0.045]) F.box(W - 2 * pw, 0.025, 0.012, 0, hb - 0.0325, z); const ns = 14; for (let i = 0; i < ns; i++) F.box(0.07, 0.02, D - 0.1, -xi + 0.06 + ((2 * xi - 0.12) * i) / (ns - 1), hb - 0.01, cz); // the ledges and the slats on them
+  own(new RoundedBoxGeometry(W - 2 * pw - 0.01, 0.15, D - 0.09, 3, 0.04).translate(0, hb + 0.075, cz), bed); // the mattress
+  const lw = 0.42, lx1 = xi, lx0 = xi - lw; // the ladder between the right front post and a stile
+  F.box(W - 2 * pw, 0.06, 0.04, 0, H - 0.03, -D + 0.02); F.box(W - 2 * pw, 0.08, 0.04, 0, hb + 0.24, -D + 0.02); // the guard along the back
+  for (const sx of [-1, 1]) { F.box(0.04, 0.06, D - 2 * pw, sx * (xi + 0.02), H - 0.03, cz); F.box(0.04, 0.08, D - 2 * pw, sx * (xi + 0.02), hb + 0.24, cz); } // and the ends
+  F.box(lx0 + xi, 0.06, 0.04, (-xi + lx0) / 2, H - 0.03, -0.02); F.box(lx0 + xi, 0.08, 0.04, (-xi + lx0) / 2, hb + 0.24, -0.02); // and the front, up to the ladder
+  F.box(0.04, H, 0.05, lx0 - 0.02, H / 2, -0.025, 0, 0.004); // the ladder's stile
+  const nr = Math.max(3, Math.round(hb / 0.28)); for (let i = 1; i <= nr; i++) F.box(lw, 0.03, 0.06, (lx0 + lx1) / 2, (hb * i) / nr - 0.015 - (i === nr ? 0.07 : 0), -0.03, 0, 0.004); // its rungs
+  if (dv('ldesk') !== 'off') {
+    const dt = 0.74, dd = Math.min(0.62, D - 0.08), zb = -D + 0.04;
+    own(new THREE.BoxGeometry(2 * xi, 0.025, dd).translate(0, dt - 0.0125, zb + dd / 2), wood); // the desk top
+    for (const sx of [-1, 1]) F.box(0.04, 0.05, D - 2 * pw, sx * (xi + 0.02), dt - 0.05, cz); F.box(2 * xi, 0.06, 0.02, 0, dt - 0.055, zb + 0.01); // the cleats under it
+    own(new THREE.BoxGeometry(2 * xi, 0.02, 0.24).translate(0, dt + 0.36, zb + 0.12), wood); F.box(2 * xi, 0.3, 0.012, 0, dt + 0.2, -D + 0.026); // the shelf over it, a back panel under the shelf
+  }
+  for (const sx of [-1, 1]) F.box(0.04, 0.05, D - 2 * pw, sx * (xi + 0.02), 0.12, cz); F.box(2 * xi, 0.05, 0.04, 0, 0.12, -D + 0.02); // the low braces
+  group.userData.ctrlZ = -0.3;
+}
 /* their rows */
 DETAIL.showerbooth = [{ k: 'sform', ko: '형태', en: 'Form', opts: [['sq', '사각 (여닫이)', 'Square (hinged door)'], ['quad', '코너 라운드 (슬라이딩)', 'Quadrant (sliding)']], def: 'sq' }, { k: 'sdoor', ko: '문', en: 'Door', opts: [['shut', '닫힘', 'Shut'], ['open', '열림', 'Open']], def: 'shut' }];
 DETAIL.showerR = [DR('headD', '헤드 지름', 'Head diameter', 150, 450, 250, 10)];
@@ -328,8 +379,10 @@ DETAIL.flask = [DR('fill', '채움 (%)', 'Fill (%)', 0, 95, 40, 1, '%')];
 DETAIL.beaker = DETAIL.flask;
 DETAIL.rack = [DR('cloth', '걸린 옷 (벌)', 'Clothes on it', 0, 20, 6, 1, ''), { k: 'wheels', ko: '바퀴', en: 'Casters', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }];
 DETAIL.locker = [{ k: 'lcols', ko: '가로 (열)', en: 'Columns', opts: [[1, '1열', '1'], [2, '2열', '2'], [3, '3열', '3'], [4, '4열', '4']], def: 3, apply: true }, { k: 'lrows', ko: '세로 (단)', en: 'Rows', opts: [[1, '1단', '1'], [2, '2단', '2'], [3, '3단', '3'], [4, '4단', '4']], def: 2, apply: true }, { k: 'ldoor', ko: '문', en: 'Door', opts: [['shut', '닫힘', 'Shut'], ['open', '하나 열기', 'One open']], def: 'shut' }];
+DETAIL.tent = [{ k: 'tdoor', ko: '문', en: 'Door', opts: [['open', '말아 올림', 'Rolled up'], ['shut', '닫힘', 'Shut']], def: 'open' }];
+DETAIL.loft = [{ ...DR('deckH', '침대 바닥 높이', 'Bed deck height', 1000, 1700, 1400, 10), apply: true }, { k: 'ldesk', ko: '아래 책상', en: 'Desk under it', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }];
 DETAIL.toilet = [{ k: 'bidet', ko: '비데', en: 'Bidet seat', opts: [['off', '없음', 'None'], ['on', '있음', 'On']], def: 'off' }];
-const NEWGEO = { showerbooth: showerBoothGeo, showerH: showerHGeo, showerR: showerRGeo, ebrush: ebrushGeo, patio: patioGeo, sunbed: sunbedGeo, charger: chargerGeo, tray: trayGeo, plant: plantGeo, perfume: perfumeGeo, candle: candleGeo, petri: petriGeo, flask: flaskGeo, beaker: beakerGeo, locker: lockerGeo, rack: rackGeo };
+const NEWGEO = { showerbooth: showerBoothGeo, showerH: showerHGeo, showerR: showerRGeo, ebrush: ebrushGeo, patio: patioGeo, sunbed: sunbedGeo, charger: chargerGeo, tray: trayGeo, plant: plantGeo, perfume: perfumeGeo, candle: candleGeo, petri: petriGeo, flask: flaskGeo, beaker: beakerGeo, locker: lockerGeo, rack: rackGeo, tent: tentGeo, loft: loftBedGeo };
 /* lying on the sun lounger (the back as raised, the legs out along it) and sitting on the patio set's front chair */
 const sunLie = () => S.source === 'box' && S.look === 'sunbed' && S.mode === 'use' && !carried() && S.place === 'floor';
 const patioSit = () => S.source === 'box' && S.look === 'patio' && S.mode === 'use' && S.place === 'floor' && +(dv('chairs') ?? 4) > 0;
