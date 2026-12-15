@@ -6231,7 +6231,8 @@ function placeExtras(pose) {
   product.updateMatrixWorld(true);
   const dr = holder.userData.drawers;
   if (dr && dr.top) dr.top.position.z = (use ? anim.open : 0) * dr.pull;
-  { const rk = holder.userData.rocker; if (rk) rk.g.rotation.x = S.mode === 'use' && anim.played && (anim.reach || 0) > 0.9 ? -rk.a : rk.a; } // a light switch's rocker flips over as the finger presses it
+  { const rk = holder.userData.rocker; if (rk) rk.g.rotation.x = S.mode === 'use' && anim.played && (anim.reach || 0) > 0.9 ? -rk.a : rk.a; }
+  { const tk = holder.userData.tick; if (tk) tk(S.mode === 'use' && anim.played && (anim.reach || 0) > 0.9); } // a product's own working parts: an espresso machine brewing and steaming once its key is pressed // a light switch's rocker flips over as the finger presses it
   const gl = holder.userData.glow; if (gl) { const v = S.mode === 'use' ? (anim.reach || 0) : 0; const b0 = S.color ? 0.3 : 0; gl[0].emissiveIntensity = b0 + v * 1.1; gl[0].opacity = 0.55 + 0.35 * v; if (gl[1]) gl[1].emissiveIntensity = b0 * 1.2 + v * 1.6; } // a set colour glows a little even at rest // the light stick switches on
   const wd = holder.userData.door;
   if (wd && pose && S.source === 'box' && S.look === 'cushion' && S.place === 'hand') { // the lid opens just so far that the mirror faces the eyes
