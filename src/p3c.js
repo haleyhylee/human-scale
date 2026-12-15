@@ -312,6 +312,10 @@ const DETAIL = {
   office: [DR('backH', '등받이 높이', 'Backrest height', 250, 850, 500, 5), DR('backW', '등받이 폭', 'Backrest width', 280, 650, () => Math.round(S.w * 0.9), 5), DR('backT', '등받이 기울기', 'Backrest tilt', 0, 30, 10, 1, '°'),
     { k: 'arm', ko: '팔걸이', en: 'Armrests', opts: [[1, '있음', 'On'], [0, '없음', 'Off']], def: 1 }, DR('armH', '팔걸이 높이(좌면 위)', 'Armrest above seat', 120, 350, 235, 5), DR('armGap', '팔걸이 안쪽 간격', 'Between armrests', 380, 700, () => S.w - 15, 5), DR('armL', '팔걸이 길이', 'Armrest length', 120, 380, 250, 5),
     DR('gasMin', '좌면 최저', 'Lowest seat', 330, 560, 400, 5), DR('gasMax', '좌면 최고', 'Highest seat', 380, 700, 520, 5), DR('wheel', '바퀴 지름', 'Caster diameter', 35, 80, 50, 5),
+    DR('backC', '등받이 곡률(감싸기)', 'Backrest wrap', 0, 80, 35, 1), DR('seatC', '좌판 곡률(옆)', 'Seat side curve', 0, 40, 15, 1), DR('seatF', '좌판 앞 꺾임', 'Seat front roll-off', 0, 50, 20, 1),
+    { k: 'lumb', ko: '요추 받침', en: 'Lumbar support', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }, { ...DR('lumbH', '요추 높이(좌면 위)', 'Lumbar above seat', 150, 320, 200, 5), show: () => dv('lumb') !== 'off' }, { ...DR('lumbD', '요추 돌출', 'Lumbar depth', 5, 45, 22, 1), show: () => dv('lumb') !== 'off' },
+    { k: 'head', ko: '헤드레스트', en: 'Headrest', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }, { ...DR('headH', '헤드레스트 높이(좌면 위)', 'Headrest above seat', 550, 950, 720, 5), show: () => dv('head') === 'on' },
+    { k: 'gas', ko: '가스 실린더', en: 'Gas cylinder', opts: [['chrome', '크롬 노출', 'Chrome'], ['cover', '커버', 'Covered']], def: 'chrome' },
     { k: 'desk', ko: '책상', en: 'Desk', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }, DR('deskH', '책상 높이', 'Desk height', 600, 900, 720, 5), FRAME_ROW('same', 'def')], // at a desk with a monitor, keyboard and mouse: typing
   bench: [{ k: 'bback', ko: '등받이', en: 'Backrest', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }, { k: 'barm', ko: '팔걸이', en: 'Armrests', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' },
     { k: 'bslat', ko: '좌판', en: 'Slats', opts: [['wood', '나무', 'Wood'], ['solid', '제품색', 'Product colour']], def: 'wood' }, FRAME_ROW('black')],
@@ -586,6 +590,25 @@ function cushionOn(group, W, D, h, t) { // a square seat cushion laid on the sea
   for (let i = 0; i < p.count; i++) { const x = p.getX(i) / (w / 2), z = p.getZ(i) / (d / 2), y = p.getY(i); if (y > 0) p.setY(i, y * (1 - 0.25 * (x * x + z * z) * 0.5)); } g.computeVertexNormals(); // puffed in the middle
   const c = new THREE.Mesh(g.translate(0, h + t / 2, -D / 2 + (D - d) * 0.1), m); c.castShadow = c.receiveShadow = true; c.userData.own = true; group.add(c);
 }
+/* a soft pad (seat, backrest, headrest): w wide, h long (local y 0..h), t thick about z = 0, its front +z; the sides brought forward by bend (a wrap), prof(v) pushes it in or out along its length, the ends rounded off */
+function softPadGeo(w, h, t, bend = 0, prof = null, N = 30) {
+  const M = 56, re = Math.min(0.035, h / 4, w / 4), pos = [], uv = [], idx = [];
+  for (let j = 0; j <= N; j++) {
+    const v = j / N, y = v * h, e = Math.min(y, h - y), k = e < re ? Math.sqrt(Math.max(0, 1 - (1 - e / re) ** 2)) : 1, a = w - 2 * re + 2 * re * k, b = Math.max(t * k, 1e-4), R = b / 2, L = Math.max(a / 2 - R, 0), dz = prof ? prof(v) : 0;
+    for (let i = 0; i < M; i++) {
+      const f = i / M; let x, z;
+      if (f < 0.3) { x = -L + (2 * L * f) / 0.3; z = R; }
+      else if (f < 0.5) { const an = Math.PI / 2 - (Math.PI * (f - 0.3)) / 0.2; x = L + R * Math.cos(an); z = R * Math.sin(an); }
+      else if (f < 0.8) { x = L - (2 * L * (f - 0.5)) / 0.3; z = -R; }
+      else { const an = -Math.PI / 2 - (Math.PI * (f - 0.8)) / 0.2; x = -L + R * Math.cos(an); z = R * Math.sin(an); }
+      pos.push(x, y, z + bend * (2 * x / w) ** 2 + dz); uv.push(f, v);
+    }
+  }
+  for (let j = 0; j < N; j++) for (let i = 0; i < M; i++) { const a = j * M + i, b = j * M + ((i + 1) % M), c = a + M, d = b + M; idx.push(a, c, b, b, c, d); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+  const n = g.attributes.normal, mid = (Math.round(N / 2) * M + Math.round(0.15 * M)); if (n.getZ(mid) < 0) { for (let i = 0; i < idx.length; i += 3) { const s = idx[i + 1]; idx[i + 1] = idx[i + 2]; idx[i + 2] = s; } g.setIndex(idx); g.computeVertexNormals(); } // front faces out
+  return g;
+}
 function seatGeo(group, kind, W, D, H, mat, ringY, frame = mats.frame) {
   const M = ['stool', 'pstool', 'chair'].includes(kind) ? topMat(mat) : mat; // the chosen material is the whole chair or stool, not just its seat
   const K = kit(group, M), X = kit(group, frameMat(frame)), S2 = kit(group, topMat(mat)), F = kit(group, frameMat(M)), cz = -D / 2; // F: legs and rails, in the frame's own material if chosen
@@ -607,10 +630,13 @@ function seatGeo(group, kind, W, D, H, mat, ringY, frame = mats.frame) {
   }
   if (kind === 'office') {
     const wr = q('wheel', 0.05) / 2, lift = wr * 2 - 0.05; // bigger casters raise the base, not the seat
-    K.box(W, 0.075, D, 0, H - 0.0375, cz, 0, 0.03); // cushion
-    X.box(W * 0.62, 0.03, D * 0.62, 0, H - 0.09, cz);
-    X.cyl(0.032, 0.032, 0.13, 0, 0.165 + lift, cz, 20); // gas lift
-    X.cyl(0.022, 0.022, Math.max(0.02, H - 0.335 - lift), 0, (H - 0.105 + 0.23 + lift) / 2, cz, 16);
+    const seatC = q('seatC', 0.015), seatF = q('seatF', 0.02);
+    K.mesh(softPadGeo(W, D, 0.075, seatC, (v) => -seatF * Math.max(0, 1 - v / 0.2) ** 2 + 0.006 * Math.sin(Math.PI * v)), 0, H - 0.0375 - seatC * 0.5, 0).rotation.x = -Math.PI / 2; // the seat: its sides rising a little, its front edge rolling down (a waterfall) off the backs of the knees
+    X.box(W * 0.62, 0.03, D * 0.62, 0, H - 0.09, cz); // the tilt mechanism under it
+    X.rod(new V3(W * 0.2, H - 0.095, cz + 0.06), new V3(W * 0.36, H - 0.11, cz + 0.1), 0.006); X.cyl(0.011, 0.011, 0.03, W * 0.36 + 0.012, H - 0.11, cz + 0.1, 12).rotation.z = Math.PI / 2; // the height lever
+    const gTop = H - 0.105, gBot = 0.125 + lift, gMid = gBot + Math.min(0.12, Math.max(0.03, (gTop - gBot) * 0.45));
+    if (DET_ON && dv('gas') === 'cover') { X.cyl(0.036, 0.038, gMid - gBot + 0.02, 0, (gMid + gBot + 0.02) / 2, cz, 24); X.cyl(0.031, 0.031, Math.max(0.02, gTop - gMid), 0, (gTop + gMid) / 2, cz, 24); } // a telescopic shroud over the gas spring
+    else { X.cyl(0.029, 0.029, gMid - gBot, 0, (gMid + gBot) / 2, cz, 24); X.cyl(0.031, 0.031, 0.012, 0, gMid, cz, 24); kit(group, frameMatOf('chrome')).cyl(0.0205, 0.0205, Math.max(0.02, gTop - gMid), 0, (gTop + gMid) / 2, cz, 24); } // the gas spring: its black body in the base, the chrome piston rising to the seat
     X.cyl(0.045, 0.05, 0.05, 0, 0.1 + lift, cz, 20);
     for (let i = 0; i < 5; i++) { // five-star base on casters
       const a = (i * 2 * Math.PI) / 5, e = new V3(0.3 * Math.sin(a), 0.06 + lift, cz + 0.3 * Math.cos(a));
@@ -618,8 +644,19 @@ function seatGeo(group, kind, W, D, H, mat, ringY, frame = mats.frame) {
       K.cyl(wr, wr, 0.028, e.x, wr + 0.003, e.z, 20).rotation.z = Math.PI / 2;
     }
     const bh = q('backH', 0.5), bw = q('backW', W * 0.9), bt = deg(DET_ON ? dv('backT') : 10), by = H + 0.11 + (bh / 2) * Math.cos(bt);
-    X.rod(new V3(0, H - 0.09, -D + 0.06), new V3(0, H + 0.14, -D - 0.035), 0.018);
-    K.box(bw, bh, 0.06, 0, by, -D - 0.035 - (bh / 2) * Math.sin(bt), -bt, 0.025); // backrest leaning back
+    const bc = q('backC', 0.035), bz = -D - 0.035, b0 = H + 0.11, up = new V3(0, Math.cos(bt), -Math.sin(bt)), fw = new V3(0, Math.sin(bt), Math.cos(bt)), at = (s, f = 0) => new V3(0, b0, bz).addScaledVector(up, s).addScaledVector(fw, f);
+    X.rod(new V3(0, H - 0.09, -D + 0.06), new V3(0, H + 0.14, -D - 0.065), 0.018); X.rod(new V3(0, H + 0.14, -D - 0.065), at(Math.min(bh * 0.6, 0.3), -0.045), 0.016); // the spine up the back
+    { const m = K.mesh(softPadGeo(bw, bh, 0.06, bc, (v) => 0.012 * Math.sin(Math.PI * v) - 0.01 * v), 0, b0, bz); m.rotation.x = -bt; } // backrest leaning back, its sides wrapping forward
+    if (!DET_ON || dv('lumb') !== 'off') { // a lumbar pad at the small of the back
+      const ls = clamp(q('lumbH', 0.2) - 0.11, 0.05, bh - 0.06) / Math.cos(bt), ld = q('lumbD', 0.022), lw = bw * 0.72, c = at(ls - 0.04, 0.03 + ld - 0.0125 + bc * 0.04);
+      const m = X.mesh(softPadGeo(lw, 0.08, 0.025, bc * 0.72 * 0.72), c.x, c.y, c.z); m.rotation.x = -bt;
+      for (const sx of [-1, 1]) { const k = at(ls, 0.03 + bc * 0.64).add(new V3(sx * lw * 0.5, 0, 0)); X.cyl(0.012, 0.012, 0.016, k.x, k.y, k.z, 14).rotation.z = Math.PI / 2; } // its knobs at the sides
+    }
+    if (DET_ON && dv('head') === 'on') { // a headrest on a stem above the backrest
+      const hs = Math.max(bh + 0.1, (q('headH', 0.72) - 0.11) / Math.cos(bt)), hw2 = Math.min(bw * 0.62, 0.3), ht = 0.06 * Math.sin(bt * 0.5), c = at(hs - 0.075, 0.02);
+      for (const sx of [-1, 1]) X.rod(at(bh - 0.06, -0.035).add(new V3(sx * 0.05, 0, 0)), at(hs - 0.03, -0.01).add(new V3(sx * 0.05, 0, 0)), 0.008);
+      const m = K.mesh(softPadGeo(hw2, 0.15, 0.05, 0.03), c.x, c.y, c.z + ht); m.rotation.x = -bt * 0.5;
+    }
     if (!DET_ON || dv('arm')) {
       const ah = q('armH', 0.235), ax = (q('armGap', W - 0.015) + 0.075) / 2, al = q('armL', 0.25);
       for (const sx of [-1, 1]) {

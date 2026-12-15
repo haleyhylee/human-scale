@@ -34,7 +34,8 @@ function fwasteGeo(group, W, D, H) {
 const KIT = { top: 0.03, deep: 0.6, over: 0.02, toe: 0.1, toeIn: 0.05, upD: 0.35, upH: 0.72, sinkW: 0.8, hobW: 0.6, bowl: 0.2, bowlW: 0.62, bowlD: 0.42, door: 0.018, drop: 0.11, hose: 0.09, fr: { w: 0.91, d: 0.72, h: 1.85 }, wa: { w: 0.6, d: 0.66, h: 0.85 } };
 const KIT_SLOTS = [['top', '조리대 위', 'On worktop'], ['under', '싱크대 아래', 'Under sink'], ['end', '하부장 옆', 'End of run'], ['gap', '냉장고 틈새', 'Fridge gap'], ['util', '다용도실', 'Utility room']];
 const kitPlace = (k) => (k === 'top' ? 'counter' : 'floor');
-const kitOkFor = (k) => !isFurniture() && S.mode !== 'compare' && S.place !== 'head' && S.place !== 'back' && placeOk(kitPlace(k)) && !(k === 'top' && S.source === 'box' && ['pan', 'pot'].includes(S.look));
+const KIT_NO = ['bed', 'sunbed', 'patio', 'showerbooth', 'phonebooth', 'pingpong', 'tennis', 'hoop', 'goal', 'locker', 'cart', 'shoptrolley', 'stroller', 'wheelchair', 'scooter', 'bike']; // room-sized or rolling things: no kitchen run round them
+const kitOkFor = (k) => !isFurniture() && !(S.source === 'box' && KIT_NO.includes(S.look)) && !(S.d > 1000 || S.w > 2000 || S.h > 2400) && S.mode !== 'compare' && S.place !== 'head' && S.place !== 'back' && placeOk(kitPlace(k)) && !(k === 'top' && S.source === 'box' && ['pan', 'pot'].includes(S.look));
 const kitSlot = () => { const k = S.surf && S.surf.kit; return k && !S.supOff && S.place === kitPlace(k) && kitOkFor(k) ? k : null; };
 const kitNum = (k, d, lo, hi) => clamp(S.surf && S.surf[k] != null ? +S.surf[k] : d, lo, hi);
 const kitUp = () => kitNum('kitUp', 600, 300, 1000) / 1000; // the worktop up to the wall cabinets
@@ -228,6 +229,7 @@ function kitChecks(out) {
   kitOvChecks(K, add, y0);
 }
 /* ---------- other products' sizes, outlined over this one: each W × D × H, fronts in line and centred, standing where it stands ---------- */
+const OV_EX_EN = 'Bluevent FG-AWM240 320×450×384\nCuckoo CFD-C151MONW 300×450×530\nLincle RC-GT500 315×348×522\nXi Final Kitchen 260×450×504\nCarrier KFCS-B010GMTW 320×390×420';
 const OV_EX = '블루벤트 FG-AWM240 320×450×384\n쿠쿠 CFD-C151MONW 300×450×530\n린클 RC-GT500 315×348×522\n자이 파이널키친 260×450×504\n캐리어 KFCS-B010GMTW 320×390×420';
 const OV_COL = [0x3b82c4, 0x8a5cc2, 0x2f9e8f, 0xc2603b, 0x6b8e23, 0xb8860b, 0xc2417a, 0x4f6d8f, 0x8f6b4f, 0x5c8a5c];
 function ovParse(txt) {
@@ -240,19 +242,22 @@ function ovParse(txt) {
 }
 const ovEsc = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const ovList = () => ovParse(S.ovText);
+const ovKey = (u) => `${u.n}|${u.w}|${u.d}|${u.h}`;
+const ovIsOn = (u) => !(S.ovOff || []).includes(ovKey(u));
+const ovShown = () => ovList().filter(ovIsOn); // the ones switched off in the list are not drawn, checked or averaged
 const ovAvg = (l) => (l.length ? { n: L('평균', 'Average'), w: Math.round(l.reduce((s, u) => s + u.w, 0) / l.length), d: Math.round(l.reduce((s, u) => s + u.d, 0) / l.length), h: Math.round(l.reduce((s, u) => s + u.h, 0) / l.length) } : null);
 const ovGroup = new THREE.Group(); scene.add(ovGroup);
 function ovBuild() {
   for (const c of [...ovGroup.children]) { ovGroup.remove(c); c.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); }
-  const l = ovList(); ovGroup.visible = !!l.length && !carried() && !isFurniture(); if (!ovGroup.visible) return;
+  const all = ovList(), l = all.filter(ovIsOn); ovGroup.visible = !!l.length && !carried() && !isFurniture(); if (!ovGroup.visible) return;
   const E = rowExt(), y0 = product.position.y, zf = product.position.z, put = (u, col, avg) => { const w = u.w / 1000, d = u.d / 1000, h = u.h / 1000;
     const e = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w, h, d)), new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: avg ? 1 : 0.85, depthTest: !avg })); e.position.set(E.c, y0 + h / 2, zf - d / 2); if (avg) e.renderOrder = 9; ovGroup.add(e);
     if (avg) { const f = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.1, depthWrite: false })); f.position.copy(e.position); ovGroup.add(f); } };
-  l.forEach((u, i) => put(u, OV_COL[i % OV_COL.length], false));
+  all.forEach((u, i) => { if (ovIsOn(u)) put(u, OV_COL[i % OV_COL.length], false); }); // each keeps its colour in the list
   if (S.ovAvg !== false) put(ovAvg(l), 0xe0561a, true);
 }
 function kitOvChecks(K, add, y0) { // how many of the outlined sizes would fit where this one is
-  const l = ovList(); if (!l.length) return; let room = null, why = '';
+  const l = ovShown(); if (!l.length) return; let room = null, why = '';
   if (K.k === 'top' || K.k === 'gap') room = { h: K.up - y0 }; if (K.k === 'under') { room = { h: (K.roomTop ?? kitBowl(K).y) - y0, w: K.open.x1 - K.open.x0 - 2 * KIT.door }; }
   if (K.gap) room = { ...(room || {}), w: K.gap[1] - K.gap[0] };
   if (!room) return;

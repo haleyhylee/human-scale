@@ -1,6 +1,16 @@
 
 /* ---------- controls ---------- */
 function segBind(id, key, fn) { for (const b of $(id).children) b.addEventListener('click', () => { if (!b.disabled) fn(b.dataset[key]); }); }
+/* everything back to how it starts, but the person picked (and the product on show): their height and build, the pose, the place, size, colour and every detail, the view */
+function resetAll() {
+  if (hist.timer) commit();
+  const p = PERSONAS[S.persona];
+  Object.assign(S, { height: p.h, bmi: p.bmi, stoop: null, bow: 0, step: 0, nod: 0, lens: 35, lensFP: 24, guides: true, ghost: true, ceil: { on: false, std: 'ko', h: 2300, w: 4000, d: 4000, t: 9.5, a: 0 }, surf: {}, placeSet: null, placeGrp: null, supOff: false, supPrev: null, supAir: null, color: null, ovText: '', ovAvg: true, ovOff: [], ctrlTop: null, ctrlWant: null, itemMode: null, mode: 'use' });
+  if (typeof turnOff === 'function' && turnOff) turnOff();
+  closePop(); setView('third'); camMoved = false;
+  if (S.source === 'box' && PRESETS[S.pkey]) applyPreset(S.pkey); else { S.scale = 1; S.det = {}; if (S.base) Object.assign(S, S.base); refresh({ rebuild: true, refit: true }); }
+  commit(); syncLens();
+}
 function setPersona(k) { const p = PERSONAS[k]; S.persona = k; S.height = p.h; S.bmi = p.bmi; S.stoop = null; S.bow = 0; refresh({ refit: true }); }
 function applyPreset(k) {
   const pr = PRESETS[k], was = S.supOff ? S.supPrev : S.place, sup = !!S.supOff, supAir = S.supAir; // where the last one stood (under a hidden support too)
@@ -738,12 +748,13 @@ $('zoomOut').addEventListener('click', () => { camMoved = true; zoomView(1.25); 
 $('viewReset').addEventListener('click', () => { camMoved = false; refresh({ refit: true }); }); // only the view back to its start (turning, zoom, panning): every setting stays
 canvas.addEventListener('wheel', (e) => { if (S.view !== 'first') return; e.preventDefault(); zoomView(e.deltaY > 0 ? 1.08 : 1 / 1.08); }, { passive: false });
 segBind('postureSeg', 'posture', (v) => { S.posture = v; refresh({ refit: true }); });
+$('resetAllBtn').addEventListener('click', resetAll);
 $('hReset').addEventListener('click', () => { S.height = PERSONAS[S.persona].h; refresh(); });
 $('wReset').addEventListener('click', () => { S.bmi = PERSONAS[S.persona].bmi; refresh(); });
 $('sReset').addEventListener('click', () => { S.scale = 1; refresh({ rebuild: true }); });
 $('cReset').addEventListener('click', () => { if (topCtrl()) { S.ctrlTop = null; refresh({ rebuild: true }); return; } S.ctrl = ctrlDefault(); S.ctrlWant = null; refresh(); });
 
-const HKEYS = ['surf', 'ovText', 'ovAvg', 'det', 'row', 'pick', 'persona', 'height', 'bmi', 'stoop', 'step', 'bow', 'posture', 'source', 'preset', 'pkey', 'name', 'shape', 'style', 'look', 'noHand', 'noCtrl', 'parts', 'pbase', 'cup', 'w', 'd', 'h', 'scale', 'place', 'face', 'ctrl', 'action', 'mode', 'base', 'screen', 'seatMode', 'seatH', 'lift', 'ringSize'];
+const HKEYS = ['surf', 'ovText', 'ovAvg', 'ovOff', 'det', 'row', 'pick', 'persona', 'height', 'bmi', 'stoop', 'step', 'bow', 'posture', 'source', 'preset', 'pkey', 'name', 'shape', 'style', 'look', 'noHand', 'noCtrl', 'parts', 'pbase', 'cup', 'w', 'd', 'h', 'scale', 'place', 'face', 'ctrl', 'action', 'mode', 'base', 'screen', 'seatMode', 'seatH', 'lift', 'ringSize'];
 const hist = { list: [], i: -1, timer: 0 };
 const snap = () => Object.fromEntries(HKEYS.map((k) => [k, S[k]]));
 function commit() {
@@ -932,8 +943,10 @@ for (const k of ['kitUp', 'kitPrep', 'kitGap', 'kitSide']) { const set = (v) => 
 $('kitStack').addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (!b) return; S.surf = { ...(S.surf || {}), kitStack: b.dataset.v }; refresh({ refit: 'soft' }); });
 /* other products' sizes outlined over this one */
 $('ovIn').addEventListener('input', (e) => { S.ovText = e.target.value.slice(0, 3000); refresh(); });
-$('ovEx').addEventListener('click', () => { S.ovText = (S.ovText && S.ovText.trim() ? S.ovText.trim() + '\n' : '') + OV_EX; refresh({ refit: 'soft' }); });
-$('ovClr').addEventListener('click', () => { S.ovText = ''; refresh(); });
+$('ovEx').addEventListener('click', () => { const cur = (S.ovText || '').trim(), have = new Set(cur.split(/\n/).map((x) => x.trim())), add = L(OV_EX, OV_EX_EN).split(/\n/).filter((x) => !have.has(x)); if (!add.length) return; S.ovText = (cur ? cur + '\n' : '') + add.join('\n'); refresh({ refit: 'soft' }); }); // the example once: pressed again it adds nothing
+$('ovClr').addEventListener('click', () => { S.ovText = ''; S.ovOff = []; refresh(); });
+$('ovAll').addEventListener('click', () => { const l = ovList(); S.ovOff = l.some(ovIsOn) ? l.map(ovKey) : []; S.ovAvg = !!l.length && !S.ovOff.length; refresh(); commit(); }); // every outline off (the average too), or all back on
+$('ovLeg').addEventListener('click', (e) => { const b = e.target.closest('[data-ov]'); if (!b) return; if (b.dataset.ov === 'avg') S.ovAvg = S.ovAvg === false; else { const u = ovList()[+b.dataset.ov]; if (!u) return; const k = ovKey(u), off = new Set(S.ovOff || []); if (off.has(k)) off.delete(k); else off.add(k); S.ovOff = [...off]; } refresh(); commit(); }); // one outline on or off
 $('ovAvg').addEventListener('change', (e) => { S.ovAvg = e.target.checked; refresh(); });
 /* fold a section of the person or dimensions pane by its title (the orange dash turns to +); fold or unfold them all; kept between visits */
 const FOLD = (() => { try { return new Set(JSON.parse(localStorage.getItem('hs-fold') || '[]')); } catch { return new Set(); } })();

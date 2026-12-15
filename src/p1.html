@@ -242,7 +242,7 @@ span.br { display: block; }
 .pane .det .seg.matsw { grid-auto-flow: row; } /* swatches wrap onto more rows, not one long row */
 .mdot[data-m="chrome"] { background: linear-gradient(135deg, #f7f8fa 0%, #9aa0a6 38%, #eef0f2 58%, #6d7278 100%); }
 .mdot[data-m="alu"] { background: linear-gradient(135deg, #eceef0 0%, #babec2 50%, #dcdee0 100%); }
-#matField .dimrow.opt { padding-top: 2px; } .det .dimrow.opt .seg.matsw button { height: auto; min-height: 0; }
+#matField .dimrow.opt { padding-top: 2px; } #matRows > .dimrow:not([hidden]) ~ .dimrow:not([hidden]) { border-top: 1px solid var(--line, #e4e4e4); margin-top: 10px; padding-top: 12px; } .det .dimrow.opt .seg.matsw button { height: auto; min-height: 0; }
 @supports (-webkit-touch-callout: none) { input[type="number"], input[type="text"], input[type="search"], textarea { font-size: 16px; } } /* iPhone and iPad zoom the whole page into a smaller field when it is tapped */
 #unitSeg { align-self: flex-start; } /* as wide as its units, not a long empty bar */
 .swatches button { aspect-ratio: 1; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.14); padding: 0; cursor: pointer; }
@@ -288,7 +288,7 @@ span.br { display: block; }
 .psearch svg { width: 18px; height: 18px; }
 .pgroup.nohit { display: none; }
 .presets .chip.nohit { display: none; }
-.brandrow { flex: 1 1 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; row-gap: 4px; } .brandrow .brand, .brandrow .phr { display: contents; } .brandrow .wm { grid-column: 1; grid-row: 1; min-width: 0; overflow: hidden; cursor: pointer; } .brandrow .hist { grid-column: 2; grid-row: 1; justify-self: stretch; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .brandrow .hist .btn { width: auto; } /* the two as wide as the credit under them */ .brandrow .sub { grid-column: 1; grid-row: 2; } .brandrow .credit { grid-column: 2; grid-row: 2; justify-self: end; } /* the wordmark level with undo and redo, the line under it level with the credit */
+.brandrow { flex: 1 1 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; row-gap: 4px; } .brandrow .brand, .brandrow .phr { display: contents; } .brandrow .wm { grid-column: 1; grid-row: 1; min-width: 0; overflow: hidden; cursor: pointer; } .brandrow .hist { grid-column: 2; grid-row: 1; justify-self: stretch; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .brandrow .hist .btn { width: auto; } /* the two as wide as the credit under them */ .brandrow .sub { grid-column: 1; grid-row: 2; } .brandrow .credit { grid-column: 2; grid-row: 2; justify-self: end; } /* the wordmark level with undo and redo, the line under it level with the credit */
 
 .phr { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; } /* undo and redo, then the credit under them */
 .credit { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--ink-2); font-weight: 350; text-decoration: none; line-height: 1.2; text-align: right; }
@@ -1319,7 +1319,7 @@ svg.ic.xmark { width: 18px; height: 18px; }
 .ovbox textarea { width: 100%; min-width: 0; box-sizing: border-box; border: 1px solid var(--line); border-radius: 0; background: #fff; color: var(--ink); padding: 7px 9px; font: 400 12px/1.5 var(--font-body); resize: vertical; margin: 0; }
 .ovbox .ovavg { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 0; font-size: 12px; color: var(--ink-2); } .ovbox .ovavg label { display: flex; align-items: center; gap: 6px; } .ovbox .ovavg .reset { position: static; margin: 0; }
 .ovleg { display: grid; gap: 3px; margin-top: 6px; font-size: 11.5px; color: var(--ink-2); } .ovleg:empty { display: none; }
-.ovleg div { display: flex; gap: 6px; align-items: center; } .ovleg i { width: 10px; height: 10px; flex: none; border: 2px solid; } .ovleg b { font-weight: 600; color: var(--ink); } .ovleg span { margin-left: auto; font-variant-numeric: tabular-nums; }
+.ovleg div { display: flex; gap: 6px; align-items: center; } .ovleg i { width: 10px; height: 10px; flex: none; border: 2px solid; } .ovbtns { display: flex; gap: 12px; } .ovtg { width: 14px; height: 14px; flex: none; padding: 0; border: 2px solid var(--c); background: var(--c); box-shadow: inset 0 0 0 2px var(--panel, #fff); cursor: pointer; border-radius: 2px; } .ovtg[aria-pressed="false"] { background: transparent; box-shadow: none; } .ovleg div.off { opacity: 0.45; } .ovleg b { font-weight: 600; color: var(--ink); } .ovleg span { margin-left: auto; font-variant-numeric: tabular-nums; }
 .tag.kit { font-weight: 600; } .tag.kit.good { color: #1f7a47; } .tag.kit.warn { color: #9a6c00; } .tag.kit.bad { color: #c0261f; }
 #pprevHintT { display: none; }
 @media (max-width: 860px), (hover: none) { .exrow .exl .muted { display: none; } #pprevHint { display: none; } .pprev.empty #pprevHintT { display: inline; } } /* nothing to point with: no hover hints; the empty box says to tap */
@@ -1607,6 +1607,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
     <div class="hist">
       <button type="button" class="ibtn" id="undoBtn" aria-label="이전 상태로" title="이전 (Ctrl+Z)" data-en-aria="Undo" data-en-title="Undo (Ctrl+Z)"><svg class="ic" data-ic="undo" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"></svg></button>
       <button type="button" class="ibtn redo" id="redoBtn" aria-label="다음 상태로" title="다음 (Ctrl+Shift+Z)" data-en-aria="Redo" data-en-title="Redo (Ctrl+Shift+Z)"><svg class="ic" data-ic="undo" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"></svg></button>
+      <button type="button" class="ibtn" id="resetAllBtn" aria-label="사람 종류만 두고 모두 기본값으로" title="전체 초기화 (사람 종류·제품은 그대로)" data-en-aria="Reset everything but the person" data-en-title="Reset all (person type and product stay)"><svg class="ic" data-ic="reset" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"></svg></button>
     </div>
     <button type="button" class="checksbtn" id="btnChecks" aria-haspopup="dialog"><span class="ul" data-en="Checks">사용성 확인</span><span class="thumb"><svg class="ic" data-ic="thumb" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"></svg><i class="vdot" id="verdictDot"></i></span></button>
   </header>
@@ -2045,7 +2046,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
           <div class="field ovbox" id="ovBox">
             <div class="label"><span data-en="Outline other sizes">다른 제품 크기 겹쳐보기</span><button type="button" class="reset" id="ovEx" data-en="Example">예시</button></div>
             <textarea id="ovIn" rows="3" spellcheck="false" placeholder="한 줄에 하나씩: 이름 W×D×H&#10;예) 쿠쿠 CFD-C151MONW 300×450×530" data-en-ph="One a line: name W×D×H&#10;e.g. Brand X 300×450×530"></textarea>
-            <div class="ovavg"><label><input type="checkbox" id="ovAvg" checked> <span data-en="Average box">평균 박스도 보기</span></label><button type="button" class="reset" id="ovClr" data-en="Clear">지우기</button></div>
+            <div class="ovavg"><label><input type="checkbox" id="ovAvg" checked> <span data-en="Average box">평균 박스도 보기</span></label><span class="ovbtns"><button type="button" class="reset" id="ovAll" hidden>모두 끄기</button><button type="button" class="reset" id="ovClr" data-en="Clear">지우기</button></span></div>
             <div class="ovleg" id="ovLeg"></div>
           </div>
           <div class="field" id="imgField" hidden>
