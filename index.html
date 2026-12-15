@@ -3766,10 +3766,12 @@ const lampCtrl = () => { // a lamp's switch spot (product frame, scaled): on the
    standing on the drip tray when the button is on top (coffee machine) */
 /* what the box is: an example keeps its own use, so only places and controls that make sense for it are offered (a tablet is held or laid
    on the desk, a mug never fills a cup, an air purifier stands on the floor); your own box, cylinder or sphere, or a loaded model, can be anything */
+const WALL_ONLY = ['wshelf', 'wallac', 'elevcall', 'doorlock', 'lightswitch', 'showerH', 'showerR']; // fitted to a wall: no other place to put them
 function kind() {
   if (S.source !== 'box') return 'free';
   if (['headphone', 'earbud', 'glasses', 'sunglasses', 'helmet', 'cap'].includes(S.shape)) return 'worn';
   if (S.look === 'window') return 'window';
+  if (WALL_ONLY.includes(S.look)) return 'wallonly'; // fixed to a wall: nowhere else
   if (S.look === 'ledmask' || (['medal', 'pinmic', 'headset', 'boneph', 'earhook', 'earbud'].includes(S.look) && S.source === 'box')) return 'worn';
   if (S.look === 'mouse') return 'mouse';
   if (S.look === 'monitor') return 'monitor';
@@ -3788,7 +3790,7 @@ function kind() {
   if (S.look === 'airpurifier' || S.look === 'bed' || S.look === 'bin' || S.look === 'floorlamp' || S.look === 'robot' || S.look === 'armlamp' || S.look === 'pendant' || S.look === 'shelf') return 'floor';
   return 'free';
 }
-const PLACE_OK = { fwaste: ['floor', 'counter', 'table', 'plinth', 'air'], bag: ['back', 'hand', 'floor', 'plinth', 'air'], luggage: ['floor', 'plinth', 'air'], pack: ['back', 'floor', 'plinth', 'air'], lamp: ['desk', 'table', 'counter', 'vanity', 'plinth', 'air'], worn: ['head'], flat: ['hand', 'desk', 'plinth', 'air'], laptop: ['table', 'desk', 'plinth', 'air'], small: ['hand', 'desk', 'table', 'counter', 'vanity', 'plinth', 'air'], dispenser: ['counter', 'vanity', 'table', 'desk', 'plinth', 'air'], floor: ['floor', 'plinth', 'air'], window: [], mouse: ['desk', 'table', 'plinth', 'air'], monitor: ['desk', 'table', 'plinth', 'air'], tv: ['table', 'plinth', 'floor', 'air'] }; // plinth: a plain cube to stand it on; air: floating at a set height
+const PLACE_OK = { wallonly: [], fwaste: ['floor', 'counter', 'table', 'plinth', 'air'], bag: ['back', 'hand', 'floor', 'plinth', 'air'], luggage: ['floor', 'plinth', 'air'], pack: ['back', 'floor', 'plinth', 'air'], lamp: ['desk', 'table', 'counter', 'vanity', 'plinth', 'air'], worn: ['head'], flat: ['hand', 'desk', 'plinth', 'air'], laptop: ['table', 'desk', 'plinth', 'air'], small: ['hand', 'desk', 'table', 'counter', 'vanity', 'plinth', 'air'], dispenser: ['counter', 'vanity', 'table', 'desk', 'plinth', 'air'], floor: ['floor', 'plinth', 'air'], window: [], mouse: ['desk', 'table', 'plinth', 'air'], monitor: ['desk', 'table', 'plinth', 'air'], tv: ['table', 'plinth', 'floor', 'air'] }; // plinth: a plain cube to stand it on; air: floating at a set height
 const plateUp = () => S.source === 'box' && (S.shape === 'plate' || S.pkey === 'disc') && S.place === 'wall';
 const plateHeld = () => S.source === 'box' && (S.shape === 'plate' || S.pkey === 'disc') && S.place === 'hand'; // held up like a sheet, its top face (the image) toward the eyes // a plate hangs flat on the wall, its thickness out from it
 const NO_AIR = ['styler', 'fridge', 'standac', 'wallac', 'kiosk']; // big appliances never float
@@ -4050,7 +4052,7 @@ const DETAIL = {
     { k: 'head', ko: '헤드레스트', en: 'Headrest', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }, { ...DR('headH', '헤드레스트 높이(좌면 위)', 'Headrest above seat', 550, 950, 720, 5), show: () => dv('head') === 'on' },
     { k: 'gas', ko: '가스 실린더', en: 'Gas cylinder', opts: [['chrome', '크롬 노출', 'Chrome'], ['cover', '커버', 'Covered']], def: 'chrome' },
     { k: 'desk', ko: '책상', en: 'Desk', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }, DR('deskH', '책상 높이', 'Desk height', 600, 900, 720, 5),
-    { k: 'oplay', ko: '재생 동작', en: 'On Play', opts: [['type', '타이핑', 'Typing'], ['lean', '뒤로 기대기', 'Recline']], def: () => (dv('desk') === 'off' ? 'lean' : 'type') }, { ...DR('lean', '기대는 각도', 'Recline angle', 5, 25, 15, 1, '°'), show: () => dv('oplay') === 'lean' },
+    { k: 'oplay', ko: '재생 동작', en: 'On Play', opts: [['type', '타이핑', 'Typing'], ['lean', '뒤로 기대기', 'Recline']], def: 'lean' }, { ...DR('lean', '기대는 각도', 'Recline angle', 5, 25, 15, 1, '°'), show: () => dv('oplay') === 'lean' },
     { k: 'ofoot', ko: '발받침', en: 'Footrest', opts: [['off', '없음', 'Off'], ['ring', '의자 링', 'Ring on chair'], ['stool', '바닥 발판', 'Floor footrest']], def: 'off' }, { ...DR('ofootH', '발받침 높이', 'Footrest height', 100, 320, 180, 5), show: () => dv('ofoot') !== 'off' },
     FRAME_ROW('same', 'def')], // at a desk with a monitor, keyboard and mouse: typing
   bench: [{ k: 'bback', ko: '등받이', en: 'Backrest', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }, { k: 'barm', ko: '팔걸이', en: 'Armrests', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' },
@@ -4397,10 +4399,13 @@ function seatGeo(group, kind, W, D, H, mat, ringY, frame = mats.frame) {
     }
     const bh = q('backH', 0.5), bw = q('backW', W * 0.9), bt = deg(DET_ON ? dv('backT') : 10), by = H + 0.11 + (bh / 2) * Math.cos(bt);
     const bc = q('backC', 0.035), bz = -D - 0.035, b0 = H + 0.11, up = new V3(0, Math.cos(bt), -Math.sin(bt)), fw = new V3(0, Math.sin(bt), Math.cos(bt)), at = (s, f = 0) => new V3(0, b0, bz).addScaledVector(up, s).addScaledVector(fw, f);
-    X.rod(new V3(0, H - 0.09, -D + 0.06), new V3(0, H + 0.14, -D - 0.065), 0.018); // the spine up the back, to the tilt hinge
-    const BP = new THREE.Group(), BI = new THREE.Group(), pz = S.A && S.A.chair === 'product' && furn() === 'office' ? S.A.hipZ / S.scale : -D + 0.13, py = H + 0.09; BP.position.set(0, py, pz); BI.position.set(0, -py, -pz); BP.add(BI); group.add(BP); // the backrest (and headrest) tips back about the sitter's hips, so the back stays on it as they lean
+    let spineTop = null; const BP = new THREE.Group(), BI = new THREE.Group(), pz = S.A && S.A.chair === 'product' && furn() === 'office' ? S.A.hipZ / S.scale : -D + 0.13, py = H + 0.09; BP.position.set(0, py, pz); BI.position.set(0, -py, -pz); BP.add(BI); group.add(BP); // the backrest (and headrest) tips back about the sitter's hips, so the back stays on it as they lean
     { const K = kit(BI, M), X = kit(BI, frameMat(frame));
-    X.rod(new V3(0, H + 0.14, -D - 0.065), at(Math.min(bh * 0.6, 0.3), -0.045), 0.016);
+    const bk = (s) => -0.03 + 0.012 * Math.sin(Math.PI * s / bh) - 0.01 * s / bh, sr = 0.016; // the backrest's rear face (from its middle), along it
+    const s2 = 0.05, s3 = Math.min(bh * 0.55, 0.28), P2 = at(s2, bk(s2) - sr * 0.7), P3 = at(s3, bk(s3) - sr * 0.7), P1 = new V3(0, H - 0.075, Math.min(P2.z + 0.06, -D + 0.02)); // the spine: from under the seat's back edge, up the back of the backrest
+    X.rod(P1, P2, sr); X.rod(P2, P3, sr); for (const p of [P1, P2]) X.mesh(new THREE.SphereGeometry(sr, 16, 12), p.x, p.y, p.z);
+    { const c = at((s2 + s3) / 2, bk((s2 + s3) / 2) - 0.006), m = X.box(0.075, s3 - s2 + 0.05, 0.012, c.x, c.y, c.z, 0, 0.004); m.rotation.x = -bt; } // the bracket plate bolted to the back of the backrest
+    spineTop = P1;
     { const m = K.mesh(softPadGeo(bw, bh, 0.06, bc, (v) => 0.012 * Math.sin(Math.PI * v) - 0.01 * v), 0, b0, bz); m.rotation.x = -bt; } // backrest leaning back, its sides wrapping forward
     if (!DET_ON || dv('lumb') !== 'off') { // a lumbar pad at the small of the back
       const ls = clamp(q('lumbH', 0.2) - 0.11, 0.05, bh - 0.06) / Math.cos(bt), ld = q('lumbD', 0.022), lw = bw * 0.72, c = at(ls - 0.04, 0.03 + ld - 0.0125 + bc * 0.04);
@@ -4409,11 +4414,13 @@ function seatGeo(group, kind, W, D, H, mat, ringY, frame = mats.frame) {
     }
     if (DET_ON && dv('head') === 'on') { // a headrest on a stem above the backrest
       const hs = Math.max(bh + 0.1, (q('headH', 0.72) - 0.11) / Math.cos(bt)), hw2 = Math.min(bw * 0.62, 0.3), ht = 0.06 * Math.sin(bt * 0.5), c = at(hs - 0.075, 0.02);
-      for (const sx of [-1, 1]) X.rod(at(bh - 0.06, -0.035).add(new V3(sx * 0.05, 0, 0)), at(hs - 0.03, -0.01).add(new V3(sx * 0.05, 0, 0)), 0.008);
+      for (const sx of [-1, 1]) X.rod(at(bh - 0.1, -0.008).add(new V3(sx * 0.05, 0, 0)), at(hs - 0.035, 0.02).add(new V3(sx * 0.05, 0, ht)), 0.008); // the stems: from inside the backrest's top up into the headrest
       const m = K.mesh(softPadGeo(hw2, 0.15, 0.05, 0.03), c.x, c.y, c.z + ht); m.rotation.x = -bt * 0.5;
     }
     }
-    if (group === holder) holder.userData.tick = () => { const k = S.mode === 'use' && officeLean() ? effReach() : 0; BP.rotation.x = -deg(+dv('lean') || 0) * k; }; // tips back with the sitter on Play
+    const P0 = new V3(0, H - 0.09, cz - D * 0.25), low = X.rod(P0, spineTop, 0.018); // the spine's lower arm, from inside the tilt mechanism to the knuckle under the seat's back edge (it follows the backrest as it tips)
+    const lowSet = () => { BP.updateMatrix(); const e = spineTop.clone().applyMatrix4(BI.matrix).applyMatrix4(BP.matrix); seg(low, P0, e, 0.018); };
+    if (group === holder) holder.userData.tick = () => { const k = S.mode === 'use' && officeLean() ? effReach() : 0, r = -deg(+dv('lean') || 0) * k; if (BP.rotation.x !== r) { BP.rotation.x = r; lowSet(); } }; // tips back with the sitter on Play
     if (!DET_ON || dv('arm')) {
       const ah = q('armH', 0.235), ax = (q('armGap', W - 0.015) + 0.075) / 2, al = q('armL', 0.25);
       for (const sx of [-1, 1]) {
