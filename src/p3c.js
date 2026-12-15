@@ -88,7 +88,7 @@ const plateUp = () => S.source === 'box' && (S.shape === 'plate' || S.pkey === '
 const plateHeld = () => S.source === 'box' && (S.shape === 'plate' || S.pkey === 'disc') && S.place === 'hand'; // held up like a sheet, its top face (the image) toward the eyes // a plate hangs flat on the wall, its thickness out from it
 const NO_AIR = ['styler', 'fridge', 'standac', 'wallac', 'kiosk']; // big appliances never float
 const wallOk = () => S.source === 'box' && ((S.look === 'shelf' && dv('mount') === 'wall') || S.look === 'tv' || S.look === 'paper' || S.look === 'window' || S.look === 'frame' || S.look === 'wallac' || (PRESETS[S.pkey] && PRESETS[S.pkey].place === 'wall') || S.shape === 'plate' || !!S.screen); // a sheet, a plate or a screen can hang on a wall
-const FLOOR_ONLY = ['styler', 'fridge', 'standac', 'door', 'atm', 'vending', 'kiosk', 'phonebooth', 'evcharger', 'fuelpump', 'podium', 'pingpong', 'tennis', 'hoop', 'goal', 'bed', 'loft', 'tent', 'patio', 'sunbed', 'showerbooth', 'showerH', 'showerR', 'locker', 'wardrobe', 'ladder', 'cart', 'shoptrolley', 'stroller', 'wheelchair', 'scooter', 'bike', 'servebot', 'pendant', 'banner', 'signstand', 'aboard', 'fmirror', 'rack', 'wagon', 'boxcart', 'handtruck', 'washer', 'dishwasher', 'carseat']; // room-sized, lived-in or rolling things: they stand on the floor, never up on a plinth or in the air
+const FLOOR_ONLY = ['styler', 'campchair', 'pctower', 'fridge', 'standac', 'door', 'atm', 'vending', 'kiosk', 'phonebooth', 'evcharger', 'fuelpump', 'podium', 'pingpong', 'tennis', 'hoop', 'goal', 'bed', 'loft', 'tent', 'patio', 'sunbed', 'showerbooth', 'showerH', 'showerR', 'locker', 'wardrobe', 'ladder', 'cart', 'shoptrolley', 'stroller', 'wheelchair', 'scooter', 'bike', 'servebot', 'pendant', 'banner', 'signstand', 'aboard', 'fmirror', 'rack', 'wagon', 'boxcart', 'handtruck', 'washer', 'dishwasher', 'carseat']; // room-sized, lived-in or rolling things: they stand on the floor, never up on a plinth or in the air
 const groundOnly = () => S.source === 'box' && (isFurniture() || FLOOR_ONLY.includes(S.look) || S.h * S.scale > 1500 || S.w * S.d * S.scale * S.scale > 1.2e6); // furniture someone sits at or in, and anything too big for a display plinth
 const tooBigFor = (p) => { if ((p === 'plinth' || p === 'air') && groundOnly()) return true; if (S.source !== 'box' || isFurniture()) return false; const W = S.w * S.scale, D = S.d * S.scale, H = S.h * S.scale; // mm: a thing plainly too big for the place
   if (p === 'hand') return Math.max(W, D, H) > 1000;
@@ -499,7 +499,7 @@ DETAIL.tv = [{ k: 'stand', ko: '받침', en: 'Stand', opts: [['feet', '양쪽 �
 const tvScreen = () => { const d = (PRESETS[S.pkey] && PRESETS[S.pkey].diag) || 65, b = (+dv('bezel') || 8), standH = dv('stand') === 'none' || S.place === 'wall' ? 0 : 70; return { d, sw: Math.round(d * 22.14), sh: Math.round(d * 12.45), b, standH }; }; // a 16:9 screen's own size (mm), its bezel, the stand under it
 DETAIL.mouseV = [DR('vang', '손잡이 면 각도', 'Grip angle', 30, 90, 57, 1, '°')];
 DETAIL.pot = [{ k: 'pfin', ko: '마감', en: 'Finish', opts: [['gloss', '유광', 'Gloss'], ['matte', '무광', 'Matte']], def: 'gloss' }, { k: 'plid', ko: '뚜껑', en: 'Lid', opts: [['off', '없음', 'None'], ['on', '있음', 'On']], def: 'off' }, { ...FRAME_ROW('black'), ko: '손잡이 재질', en: 'Handle material' }]; // the body in the product's colour, the handles as chosen // a glass lid in a steel rim, a knob on top
-DETAIL.pan = [{ k: 'pfin', ko: '마감', en: 'Finish', opts: [['gloss', '유광', 'Gloss'], ['matte', '무광', 'Matte']], def: 'gloss' }, { ...FRAME_ROW('black'), ko: '손잡이 재질', en: 'Handle material' }]; // as the pot: the pan itself in the product's colour, its handle as chosen (wood too)
+DETAIL.pan = [{ k: 'pform', ko: '형태', en: 'Form', opts: [['round', '원형', 'Round'], ['square', '사각', 'Square']], def: 'round' }, { k: 'pfin', ko: '마감', en: 'Finish', opts: [['gloss', '유광', 'Gloss'], ['matte', '무광', 'Matte']], def: 'gloss' }, { ...FRAME_ROW('black'), ko: '손잡이 재질', en: 'Handle material' }]; // as the pot: the pan itself in the product's colour, its handle as chosen (wood too)
 DETAIL.monitor = [{ k: 'mcount', ko: '모니터 대수', en: 'Monitors', opts: [['1', '1대', 'Single'], ['2', '2대 (듀얼)', 'Dual'], ['3', '3대 (트리플)', 'Triple'], ['3u', '3대 (2 + 위 1)', 'Two, one above']], def: '1' }, // side by side, the outer ones turned in toward the person
   { ...DR('lift', '화면 아래 높이(받침에서)', 'Screen bottom above base', 20, 250, 90), apply: true }, DR('bezel', '베젤 두께', 'Bezel', 2, 30, 7),
   { k: 'stand', ko: '받침', en: 'Stand', opts: [['plate', '사각 판', 'Plate'], ['round', '원형', 'Round'], ['v', 'V자 다리', 'V legs']], def: 'plate' }];
@@ -3044,11 +3044,21 @@ function humidifierGeo(group, W, D, H) {
 /* a frying pan: a shallow pan with a flared wall, the handle pointing toward you */
 let PAN_GLOSS = null;
 const panBody = () => { if (dv('pfin') === 'matte') return mats.foam; const m = (PAN_GLOSS ||= new THREE.MeshPhysicalMaterial({ roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.06 })); m.color = mats.foam.color; return m; }; // a pan's or pot's body: gloss (coated) by default, in the product's colour
+/* a profile (r, y) turned round a rounded square instead of a circle: r is the half side at that height, the corners rounded at k·r */
+function rsqLathe(pts, k = 0.28, per = 14) {
+  const ring = []; for (let q = 0; q < 4; q++) { const a0 = (q * Math.PI) / 2; for (let i = 0; i < per; i++) ring.push([a0 + (i / per) * (Math.PI / 2), q]); } // corners, each a quarter turn
+  const n = ring.length, pos = [], idx = [];
+  for (const p of pts) { const r = p.x, rc = Math.max(1e-5, r * k), c = r - rc;
+    for (const [a] of ring) { const qa = a % (Math.PI / 2), q = Math.floor(a / (Math.PI / 2) + 1e-6), sx = q === 0 || q === 3 ? 1 : -1, sz = q < 2 ? 1 : -1; const ang = a + Math.PI / 4 - Math.PI / 4; const cx = Math.cos(ang) >= 0 ? c : -c, cz2 = Math.sin(ang) >= 0 ? c : -c; pos.push(cx + rc * Math.cos(ang), p.y, cz2 + rc * Math.sin(ang)); } }
+  for (let j = 0; j < pts.length - 1; j++) for (let i = 0; i < n; i++) { const a = j * n + i, b = j * n + ((i + 1) % n), c = (j + 1) * n + i, d = (j + 1) * n + ((i + 1) % n); idx.push(a, c, b, b, c, d); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
 function panGeo(group, W, D, H) {
   const own = meshIn(group), R = W / 2, h = Math.min(H, 0.055), cz = -D + R, pts = [new THREE.Vector2(0, 0.003), new THREE.Vector2(R * 0.78, 0.003), new THREE.Vector2(R * 0.86, 0.006), new THREE.Vector2(R, h), new THREE.Vector2(R - 0.003, h), new THREE.Vector2(R * 0.84, 0.008), new THREE.Vector2(0, 0.008)];
   const body = panBody();
-  own(new THREE.LatheGeometry(pts, 72).translate(0, 0, cz), body); // the body, in the product's colour
-  own(new THREE.CylinderGeometry(R * 0.8, R * 0.8, 0.003, 48).translate(0, 0.0015, cz), steel); // the base
+  const sq = dv('pform') === 'square';
+  own((sq ? rsqLathe(pts, 0.22) : new THREE.LatheGeometry(pts, 72)).translate(0, 0, cz), body); // the body, in the product's colour: round, or a square with rounded corners
+  own(sq ? new RoundedBoxGeometry(R * 1.6, 0.003, R * 1.6, 2, R * 0.3).translate(0, 0.0015, cz) : new THREE.CylinderGeometry(R * 0.8, R * 0.8, 0.003, 48).translate(0, 0.0015, cz), steel); // the base
   const hl = D - W, hy = h * 0.75; // the handle: out from the rim, rising a little
   own(sweepGeo([new V3(0, hy, cz + R - 0.01), new V3(0, hy + 0.01, cz + R + hl * 0.5), new V3(0, hy + 0.025, 0)].map((p) => new V3(p.z, p.y, 0)), rrectProfile(0.011, 0.016, 0.006)).rotateY(-Math.PI / 2), frameMat(mats.pad)); // the handle, in its own material
   group.userData.handle = new V3(0, hy + 0.02, -0.05); group.userData.handleAxis = 'z'; group.userData.handleR = 0.012; group.userData.handleRise = 0.015 / Math.max(hl * 0.5, 0.01); // rising toward its end
@@ -4013,9 +4023,10 @@ function bedGeo(group, W, D, H) {
   part('매트리스', 'Mattress');
   own(new RoundedBoxGeometry(b.mw, b.mt, b.ml, 4, Math.min(0.05, b.mt * 0.3)).translate(0, b.fh + b.mt / 2, cz), cloth);
   if (b.bed) {
-    part('이불', 'Duvet'); const dl = b.ml * 0.7, dz = -b.fr - dl / 2; // over the foot and the middle, folded back below the pillows
-    own(new RoundedBoxGeometry(b.mw + 0.08, Math.min(0.3, b.mt * 0.6) + 0.05, dl, 4, 0.03).translate(0, b.top - Math.min(0.3, b.mt * 0.6) / 2 + 0.025, dz + 0.02), duvet);
-    own(new RoundedBoxGeometry(b.mw + 0.06, 0.045, 0.22, 4, 0.02).translate(0, b.top + 0.04, -b.fr - dl + 0.12), duvet); // the fold
+    part('이불', 'Duvet'); const dl = b.ml * 0.7, dz = -b.fr - dl / 2, lie = S.mode === 'use' && S.posture !== 'sit' && !(S.A && S.A.seated); // over the foot and the middle, folded back below the pillows
+    if (!lie) { own(new RoundedBoxGeometry(b.mw + 0.08, Math.min(0.3, b.mt * 0.6) + 0.05, dl, 4, 0.03).translate(0, b.top - Math.min(0.3, b.mt * 0.6) / 2 + 0.025, dz + 0.02), duvet);
+      own(new RoundedBoxGeometry(b.mw + 0.06, 0.045, 0.22, 4, 0.02).translate(0, b.top + 0.04, -b.fr - dl + 0.12), duvet); } // the fold
+    else { const tl = b.ml * 0.42; own(new RoundedBoxGeometry(b.mw + 0.06, 0.016, tl, 3, 0.007).translate(0, b.top + 0.002, -b.fr - tl / 2 + 0.02), duvet); own(new RoundedBoxGeometry(b.mw + 0.05, 0.03, 0.1, 3, 0.012).translate(0, b.top + 0.01, -b.fr - tl + 0.07), duvet); for (const sx of [-1, 1]) own(new THREE.BoxGeometry(0.012, Math.min(0.25, b.mt * 0.8), tl).translate(sx * (b.mw / 2 + 0.03), b.top - Math.min(0.25, b.mt * 0.8) / 2 + 0.008, -b.fr - tl / 2 + 0.02), duvet); } // someone lying on it: the duvet folded flat over the foot end, hanging down the sides, under the legs
     part('베개', 'Pillows'); const n = b.mw >= 1.4 ? 2 : 1, pw = n === 2 ? Math.min(0.6, b.mw / 2 - 0.08) : Math.min(0.6, b.mw - 0.3);
     for (let i = 0; i < n; i++) own(new RoundedBoxGeometry(pw, 0.12, 0.4, 4, 0.05).translate(n === 2 ? (i ? 1 : -1) * (pw / 2 + 0.04) : 0, b.top + 0.055, -b.fr - b.ml + 0.28), cloth);
   }
