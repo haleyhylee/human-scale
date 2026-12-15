@@ -529,6 +529,7 @@ function detApply0() {
   if (S.source === 'box' && S.screen && PHONE_CASE_KEYS.has(S.pkey)) { const t = phoneCaseT(), old = (S.det && S.det._pc) || 0; if (t !== old) { const lip = (x) => (x ? x + 0.8 : 0); S.w = +(S.w + 2 * (t - old)).toFixed(1); S.h = +(S.h + 2 * (t - old)).toFixed(1); S.d = +(S.d + lip(t) - lip(old)).toFixed(1); S.det = { ...S.det, _pc: t }; } return; } // a case adds its walls round the phone, its back and a lip over the screen
   if ((furn() === 'chair' || furn() === 'office') ) { const t = dv('cush') === 'on' ? +dv('cushT') || 0 : 0, old = (S.det && S.det._cu) || 0; if (t !== old) { S.h = +(S.h + t - old).toFixed(1); S.det = { ...(S.det || {}), _cu: t }; } } // a cushion: H (where you sit) goes up by it
   if (S.look === 'bowl') { const [w, h] = BOWL_SIZES[dv('btype')][dv('bsize')]; S.w = S.d = w; S.h = h; }
+  if (S.look === 'loft') { const need = +(dv('deckH') ?? 1400) + 300; if (S.h < need) S.h = need; } // the posts reach the guard rail over a raised deck
   else if (S.look === 'jar') { const [w, h] = JAR_SIZES[dv('form')][dv('ml')]; S.w = S.d = w; S.h = h; }
   else if (S.look === 'frame') { const [a, b] = { S: [150, 200], M: [250, 320], L: [350, 450], art: [500, 1200] }[dv('fsize')], land = dv('forient') === 'land'; S.w = land ? b : a; S.h = land ? a : b; S.d = 22; if (dv('fsize') === 'art') S.place = 'wall'; // portrait or landscape; the art-wall size only hangs
     if (S.place !== 'wall' && +dv('lean') > frameLeanMax()) { S.lay = 'flat'; S.det = { ...S.det, lean: 9 }; } } // leaned back past what its leg can prop: laid down instead
@@ -4916,6 +4917,8 @@ const stepH = () => { const ls = ladderStand(); if (ls) return ls.y; return (S.s
 let stepMesh = null, stepKey = '';
 function layoutHuman() {
   GAP_NOW = null; layoutHuman0(); placeSpecial();
+  if (S.source === 'box' && S.look === 'wshelf' && S.place === 'wall' && dv('wspos') && dv('wspos') !== 'center' && S.A && !carried()) { const left = new V3(1, 0, 0).applyQuaternion(human.quaternion); human.position.addScaledVector(left, (dv('wspos') === 'left' ? -1 : 1) * ((S.w / 2000) * S.scale + 0.25)); } // the shelf to the person's left or right: they stand beside it
+  if (S.source === 'box' && S.look === 'dishwasher' && S.mode === 'use' && S.A && !S.A.seated && !carried()) human.position.x += (S.w / 2000) * S.scale + 0.2; // a dishwasher's door drops open to the floor: stood beside it, not on it
   const ls = ladderStand(), fr = S.A && S.A.seated && S.A.footrest && S.A.footrest.step ? S.A.footrest : null, h = ls ? 0 : fr ? fr.y : stepH();
   if (ls) human.position.set(0, ls.y, ls.z + 0.3 * S.A.footL); // on the ladder's tread, the balls of the feet on it
   else if (h && !fr) human.position.y += h;
@@ -5594,7 +5597,7 @@ function flatTop() {
   return t;
 }
 /* how far the toes stay from big things on the floor (m): room to stand back, and for a door to swing past */
-const APPLIANCE_GAP = { styler: 0.32, tent: 0.35, loft: 0.3, plant: 0.3, phonebooth: -0.42, showerbooth: -0.45, patio: 0.45, sunbed: 0.3, rack: 0.35, evcharger: 0.12, fuelpump: 0.2, podium: 0.06, pingpong: 0.3, tennis: 0.5, hoop: 0.4, goal: 0.6, crate: 0.15, cane: -0.06, umbrellaL: -0.06, piano: 0.12, wagon: 0.08, boxcart: 0.06, handtruck: 0.06, ladder: 0.25, cart: 0.14, shoptrolley: 0.08, servebot: 0.25, dishwasher: 0.3, atm: 0.12, vending: 0.2, kiosk: 0.3, pendant: 0.5, banner: 1.1, aboard: 0.85, signstand: 0.85, fmirror: 1.0, bed: 0.35, fridge: 0.32, washer: 0.16, standac: 0.38, airpurifier: 0.1, bin: 0.12, fwaste: 0.12, purifier: 0.25, door: 0.16, luggage: 0.03, wardrobe: 0.3, trolley: 0.18, stroller: 0.12, floorlamp: 0.12 };
+const APPLIANCE_GAP = { styler: 0.32, tent: 0.35, loft: 0.3, plant: 0.3, phonebooth: -0.42, showerbooth: -0.45, patio: 0.45, sunbed: 0.3, rack: 0.35, evcharger: 0.12, fuelpump: 0.2, podium: 0.06, pingpong: 0.3, tennis: 0.5, hoop: 0.4, goal: 0.6, crate: 0.15, cane: -0.06, umbrellaL: -0.06, piano: 0.12, wagon: 0.08, boxcart: 0.06, handtruck: 0.06, ladder: 0.25, cart: 0.14, shoptrolley: 0.08, servebot: 0.25, dishwasher: 0.04, locker: 0.32, shelf: 0.12, bathshelf: 0.1, atm: 0.12, vending: 0.2, kiosk: 0.3, pendant: 0.5, banner: 1.1, aboard: 0.85, signstand: 0.85, fmirror: 1.0, bed: 0.35, fridge: 0.32, washer: 0.16, standac: 0.38, airpurifier: 0.1, bin: 0.12, fwaste: 0.12, purifier: 0.25, door: 0.16, luggage: 0.03, wardrobe: 0.3, trolley: 0.18, stroller: 0.12, floorlamp: 0.12 };
 function planHands() {
   const A = S.A, HD = A.hd; FOOT.on = false; STANCE.w = S.look === 'skateboard' && ladderOn() ? clamp((S.w / 1000 / 2 - 0.17) * S.scale - 0.065, 0.1, 0.26) : 0; // on a skateboard: a foot over each truck, the whole foot on the flat of the deck (not up on the kicktails)
   S.handRest = A.seated ? flatPose() : restPose(); // seated, the hands lie flat on the thighs (or on the beanbag)
