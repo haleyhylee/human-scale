@@ -41,6 +41,8 @@ function refresh(o = {}) {
   human.updateMatrixWorld(true);
   product.updateMatrixWorld(true);
   S.E = evaluate();
+  if (typeof loftDeskSit === 'function' && loftDeskSit() && dv('ldfit') !== 'set' && !S._ldtBusy && S.E && S.E.land) { const v = clamp(Math.round(((S.E.land.elY - 0.03) / S.scale) * 100) * 10, 500, 800); if (Math.abs(v - (S._ldt ?? 740)) > 5) { S._ldt = v; S._ldtBusy = true; try { refresh({ ...o, rebuild: true }); } finally { S._ldtBusy = false; } return; } } // the loft's desk fitted to the seated elbow, once per change
+  if (typeof loftDeskSit === 'function' && loftDeskSit() && S.E) { const top = S.E.land.eyeY + 0.115 * S.A.H / 1.7, hb = Math.min(+(dv('deckH') ?? 1400) / 1000, S.h / 1000 - 0.3), c = (hb - 0.045) * S.scale - top, lv = c < 0.01 ? 'bad' : c < 0.08 ? 'warn' : 'good'; S.E.checks.push({ k: L('머리 위 여유', 'Headroom'), v: L(`앉으면 머리 위로 침대 바닥까지 ${(c * 100).toFixed(1)}cm${lv === 'good' ? '' : ' — 침대 바닥 높이를 올리는 게 좋아요'}`, `${(c * 100).toFixed(1)} cm from the seated head to the bed deck${lv === 'good' ? '' : ' — raise the bed deck'}`), level: lv }); if (RANK[lv] > RANK[S.E.verdict]) S.E.verdict = lv; } // under the loft: room over the seated head
   if (S._deskFit && S.E && S.E.land) { S._deskFit = false; const v = clamp(mmi(S.E.land.elY - 0.02 - 0.0) , 600, 1300); setDimEffective('h', v); S.ctrl = S.h; return refresh(o); } // the standing desk set to sit or stand: its top just under that elbow
   if (S.E && !isFurniture()) { const E = S.E; seatFeet(S.A, (k, v, level) => E.checks.push({ k, v, level: level === 'warn' ? 'info' : level })); } // seated on a chair at a table, desk or counter: do the feet reach the floor (said, but it is the chair's doing, not the product's)
   ceilChecks(S.E);

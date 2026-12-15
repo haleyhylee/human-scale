@@ -365,14 +365,19 @@ function loftBedGeo(group, W, D, H) {
     F.box(W - 2 * pw, 0.06, 0.04, 0, lb + 0.36, -D + 0.02); for (const sx of [-1, 1]) F.box(0.04, 0.06, D - 2 * pw, sx * (xi + 0.02), lb + 0.36, cz); // a low rail along the back and the ends, at pillow height
   }
   if (low === 'desk') {
-    const dt = 0.74, dd = Math.min(0.62, D - 0.08), zb = -D + 0.04;
+    const dt = loftDeskTop(), dd = Math.min(0.62, D - 0.08), zb = -D + 0.04;
     own(new THREE.BoxGeometry(2 * xi, 0.025, dd).translate(0, dt - 0.0125, zb + dd / 2), wood); // the desk top
     for (const sx of [-1, 1]) F.box(0.04, 0.05, D - 2 * pw, sx * (xi + 0.02), dt - 0.05, cz); F.box(2 * xi, 0.06, 0.02, 0, dt - 0.055, zb + 0.01); // the cleats under it
-    own(new THREE.BoxGeometry(2 * xi, 0.02, 0.24).translate(0, dt + 0.36, zb + 0.12), wood); F.box(2 * xi, 0.3, 0.012, 0, dt + 0.2, -D + 0.026); // the shelf over it, a back panel under the shelf
+    const sh = Math.min(dt + 0.36, hb - 0.2); own(new THREE.BoxGeometry(2 * xi, 0.02, 0.24).translate(0, sh, zb + 0.12), wood); F.box(2 * xi, sh - dt - 0.03, 0.012, 0, (dt + sh) / 2, -D + 0.026); // the shelf over it, a back panel under the shelf
   }
   if (low !== 'bed') { for (const sx of [-1, 1]) F.box(0.04, 0.05, D - 2 * pw, sx * (xi + 0.02), 0.12, cz); F.box(2 * xi, 0.05, 0.04, 0, 0.12, -D + 0.02); } // the low braces (a bunk's lower bed braces it instead)
   group.userData.ctrlZ = -0.3;
 }
+/* the loft's desk: its top fitted to the seated person's elbow unless set by hand; where they sit, a desk's reach from its front edge */
+const loftDesk = () => S.source === 'box' && S.look === 'loft' && dv('ldesk') !== 'off' && (dv('lower') ?? 'desk') === 'desk';
+const loftDeskTop = () => (dv('ldfit') === 'set' ? +(dv('ldeskH') ?? 740) : S._ldt ?? 740) / 1000;
+const loftDeskSit = () => loftDesk() && S.posture === 'sit' && S.A && S.A.seated;
+const loftDeskFront = () => -S.d / 1000 + 0.04 + Math.min(0.62, S.d / 1000 - 0.08);
 /* their rows */
 DETAIL.showerbooth = [{ k: 'sform', ko: '형태', en: 'Form', opts: [['sq', '사각 (여닫이)', 'Square (hinged door)'], ['quad', '코너 라운드 (슬라이딩)', 'Quadrant (sliding)']], def: 'sq' }, { k: 'sdoor', ko: '문', en: 'Door', opts: [['shut', '닫힘', 'Shut'], ['open', '열림', 'Open']], def: 'shut' }];
 DETAIL.showerR = [DR('headD', '헤드 지름', 'Head diameter', 150, 450, 250, 10)];
@@ -389,7 +394,7 @@ DETAIL.beaker = DETAIL.flask;
 DETAIL.rack = [DR('cloth', '걸린 옷 (벌)', 'Clothes on it', 0, 20, 6, 1, ''), { k: 'wheels', ko: '바퀴', en: 'Casters', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }];
 DETAIL.locker = [{ k: 'lcols', ko: '가로 (열)', en: 'Columns', opts: [[1, '1열', '1'], [2, '2열', '2'], [3, '3열', '3'], [4, '4열', '4']], def: 3, apply: true }, { k: 'lrows', ko: '세로 (단)', en: 'Rows', opts: [[1, '1단', '1'], [2, '2단', '2'], [3, '3단', '3'], [4, '4단', '4']], def: 2, apply: true }, { k: 'ldoor', ko: '문', en: 'Door', opts: [['shut', '닫힘', 'Shut'], ['open', '하나 열기', 'One open']], def: 'shut' }];
 DETAIL.tent = [{ k: 'tpose', ko: '사용하기 자세', en: 'Pose in use', opts: [['sit', '안에 앉기', 'Sit inside'], ['lie', '안에 눕기', 'Lie inside'], ['out', '밖에 서기', 'Stand outside']], def: 'sit' }, { k: 'tdoor', ko: '문', en: 'Door', opts: [['open', '말아 올림', 'Rolled up'], ['shut', '닫힘', 'Shut']], def: 'open' }];
-DETAIL.loft = [{ ...DR('deckH', '침대 바닥 높이', 'Bed deck height', 1000, 1700, 1400, 10), apply: true }, { k: 'lower', ko: '아래층', en: 'Below', opts: [['desk', '책상', 'Desk'], ['bed', '침대 (2층 침대)', 'Bed (bunk)'], ['none', '비움', 'Empty']], def: 'desk' }];
+DETAIL.loft = [{ ...DR('deckH', '침대 바닥 높이', 'Bed deck height', 1000, 1700, 1400, 10), apply: true }, { k: 'lower', ko: '아래층', en: 'Below', opts: [['desk', '책상', 'Desk'], ['bed', '침대 (2층 침대)', 'Bed (bunk)'], ['none', '비움', 'Empty']], def: 'desk' }, { k: 'ldfit', ko: '책상 높이', en: 'Desk height', opts: [['fit', '앉은 사람에 맞춤', 'Fit the seated person'], ['set', '직접', 'Set']], def: 'fit', show: () => loftDesk() }, { ...DR('ldeskH', '책상 높이 (직접)', 'Desk height (set)', 500, 800, 740, 10), show: () => loftDesk() && dv('ldfit') === 'set' }];
 DETAIL.toilet = [{ k: 'bidet', ko: '비데', en: 'Bidet seat', opts: [['off', '없음', 'None'], ['on', '있음', 'On']], def: 'off' }];
 const NEWGEO = { showerbooth: showerBoothGeo, showerH: showerHGeo, showerR: showerRGeo, ebrush: ebrushGeo, patio: patioGeo, sunbed: sunbedGeo, charger: chargerGeo, tray: trayGeo, plant: plantGeo, perfume: perfumeGeo, candle: candleGeo, petri: petriGeo, flask: flaskGeo, beaker: beakerGeo, locker: lockerGeo, rack: rackGeo, tent: tentGeo, loft: loftBedGeo };
 /* lying on the sun lounger (the back as raised, the legs out along it) and sitting on the patio set's front chair */
@@ -413,6 +418,7 @@ function placeSpecial() { // after the usual layout: on the lounger's cushion wi
   if (sunLie()) { at = new V3(0, 0, sunLay().zb + 0.1); ry = 0; } // facing the foot end: the legs run toward the front, the back lies back on the raised rest
   else if (tentIn('sit')) { at = new V3(0, 0, -S.d / 1000 * 0.72); ry = 0; } // back of the middle, facing the door
   else if (patioSit()) at = new V3(0, 0, patioChairZ() + 0.09); // the hips a little back on the seat
+  else if (loftDeskSit()) { holder.updateMatrixWorld(true); const w = holder.localToWorld(new V3(0, 0, loftDeskFront() + 0.2 * S.scale)); if (human.parent) human.parent.worldToLocal(w); human.position.z = w.z; GAP_NOW = null; return; } // at the desk under the deck, as far from its edge as at any desk, the chair with them
   if (!at) return;
   holder.updateMatrixWorld(true); const w = holder.localToWorld(at); if (human.parent) human.parent.worldToLocal(w);
   human.position.set(w.x, 0, w.z); human.rotation.set(0, ry, 0); GAP_NOW = null;
