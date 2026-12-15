@@ -345,7 +345,7 @@ const DETAIL = {
   sofa: [DR('backH', '등받이 높이(좌면 위)', 'Backrest above seat', 200, 800, 420, 5), FRAME_ROW('solid')], armchair: [DR('backH', '등받이 높이(좌면 위)', 'Backrest above seat', 200, 800, 420, 5), FRAME_ROW('solid')], // the frame: its legs
   wardrobe: [{ k: 'form', ko: '형태', en: 'Form', opts: [['solid', '솔리드', 'Solid'], ['frame', '프레임', 'Frame']], def: 'solid' }, MAT_ROW, ANOD_ROW], // a frame: bars and glass, seen into
   drawer: [{ k: 'form', ko: '형태', en: 'Form', opts: [['solid', '솔리드', 'Solid'], ['frame', '프레임', 'Frame']], def: 'solid' }, { k: 'tiers', ko: '서랍 수', en: 'Drawers', opts: [[1, '1단', '1'], [2, '2단', '2'], [3, '3단', '3'], [4, '4단', '4'], [5, '5단', '5'], [6, '6단', '6']], def: () => clamp(Math.round((S.h / 1000 - 0.08) / 0.19), 1, 6) }, { k: 'split', ko: '나누기', en: 'Split', opts: [['rows', '가로로 나누기', 'Stacked'], ['cols', '세로로 나누기', 'Side by side']], def: 'rows' }, { k: 'casters', ko: '바퀴', en: 'Casters', opts: [[0, '없음', 'None'], [1, '있음', 'On']], def: 0 }, DR('caster', '바퀴 지름', 'Caster diameter', 30, 100, 50, 5), { k: 'shelves', ko: '문 안 선반 수 (세로 나누기)', en: 'Shelves inside (side by side)', opts: [[0, '없음', 'None'], [1, '1단', '1'], [2, '2단', '2'], [3, '3단', '3']], def: 1 }],
-  desk: TABLE_ROWS(25, 22, '옆판 두께', 'Side panel thickness', FRAME_ROW('same', true)), standing: TABLE_ROWS(25, 70, '기둥 굵기', 'Column thickness', FRAME_ROW('same', 'def')), dining: TABLE_ROWS(30, 55, undefined, undefined, FRAME_ROW('same', true)), bar: TABLE_ROWS(35, 44, undefined, undefined, FRAME_ROW('same', true)), coffee: TABLE_ROWS(30, 50, '발 굵기', 'Foot thickness'),
+  desk: TABLE_ROWS(25, 22, '옆판 두께', 'Side panel thickness', FRAME_ROW('same', true)), standing: [{ k: 'sdmode', ko: '쓰는 자세', en: 'Used', opts: [['stand', '서서', 'Standing'], ['sit', '앉아서', 'Sitting']], def: 'stand', apply: true }, ...TABLE_ROWS(25, 70, '기둥 굵기', 'Column thickness', FRAME_ROW('same', 'def'))], dining: TABLE_ROWS(30, 55, undefined, undefined, FRAME_ROW('same', true)), bar: TABLE_ROWS(35, 44, undefined, undefined, FRAME_ROW('same', true)), coffee: TABLE_ROWS(30, 50, '발 굵기', 'Foot thickness'),
   frame: [DR('frameT', '프레임 두께', 'Frame thickness', 2, 100, 10), MAT_ROW, ANOD_ROW],
   prop: [MAT_ROW, ANOD_ROW], // the plain mockup solids
   propR: [DR('rad', '모서리 R', 'Corner radius', 0, 50, 0), MAT_ROW, ANOD_ROW], // the cube and the cylinder: sharp edges unless rounded
@@ -510,6 +510,7 @@ function detApply() { // a bowl's type and size, or a jar's form and volume, set
   const was = [S.w, S.d, S.h]; detApply0(); if (![S.w, S.d, S.h].every((v, i) => Number.isFinite(v) && (v > 0 || (i === 2 && v === 0 && S.shape === 'ring')))) [S.w, S.d, S.h] = was; // (a ring's stone may be none: 0) // a size worked out from rows that are not there keeps the size it had
 }
 function detApply0() {
+  if (furn() === 'standing' && S.posture !== dv('sdmode')) { S.posture = dv('sdmode'); S._deskFit = true; } // sit or stand at it: the top then goes to the elbow (after the person is laid out)
   if (S.source === 'box' && S.screen && PHONE_CASE_KEYS.has(S.pkey)) { const t = phoneCaseT(), old = (S.det && S.det._pc) || 0; if (t !== old) { const lip = (x) => (x ? x + 0.8 : 0); S.w = +(S.w + 2 * (t - old)).toFixed(1); S.h = +(S.h + 2 * (t - old)).toFixed(1); S.d = +(S.d + lip(t) - lip(old)).toFixed(1); S.det = { ...S.det, _pc: t }; } return; } // a case adds its walls round the phone, its back and a lip over the screen
   if ((furn() === 'chair' || furn() === 'office') ) { const t = dv('cush') === 'on' ? +dv('cushT') || 0 : 0, old = (S.det && S.det._cu) || 0; if (t !== old) { S.h = +(S.h + t - old).toFixed(1); S.det = { ...(S.det || {}), _cu: t }; } } // a cushion: H (where you sit) goes up by it
   if (S.look === 'bowl') { const [w, h] = BOWL_SIZES[dv('btype')][dv('bsize')]; S.w = S.d = w; S.h = h; }
@@ -760,14 +761,26 @@ function tableGeo(group, style, W, D, H, mat, keys = true, mouseX = 0.3) { // ke
   if (style === 'desk' || style === 'standing') {
     const t = q('topT', 0.025), pt = q('legT', 0.022), cw = q('legT', 0.07);
     TP.box(W, t, D, 0, H - t / 2, -D / 2, 0, Math.min(0.004, t / 3));
-    if (style === 'standing') { // electric sit-stand frame: telescopic columns on T-feet
+    if (style === 'standing') { // electric sit-stand frame: a three-stage column each side on a tapered foot, a motor head and a side rail under the top, a crossbar between, a keypad and a cable tray
+      const fl = Math.min(D - 0.05, 0.72), fh = 0.038, fwd = 0.07, y0 = fh, yt = H - t - 0.028, L = Math.max(0.12, yt - y0), dark = new THREE.MeshStandardMaterial({ color: 0x1f2023, roughness: 0.55 }), DK = kit(group, dark);
+      const fs = new THREE.Shape(); fs.moveTo(-fl / 2, 0); fs.lineTo(fl / 2, 0); fs.lineTo(fl / 2, fh * 0.5); fs.quadraticCurveTo(fl * 0.3, fh, 0.06, fh); fs.lineTo(-0.06, fh); fs.quadraticCurveTo(-fl * 0.3, fh, -fl / 2, fh * 0.5); fs.closePath(); // the foot's side: tall at the column, tapering to its ends
+      const cs = [[cw, cw * 0.72], [cw - 0.007, cw * 0.72 - 0.007], [cw - 0.014, cw * 0.72 - 0.014]], st = [[0, 0.44], [0.4, 0.76], [0.72, 1]]; // the three stages, widest at the bottom; where each runs (as a share of the column)
       for (const sx of [-1, 1]) {
-        const x = sx * (W / 2 - 0.12), colH = Math.max(0.05, H - t - 0.055);
-        LX.box(cw, colH, cw * 0.72, x, 0.03 + colH / 2, -D / 2, 0, 0.004);
-        LX.box(0.06, 0.03, D - 0.08, x, 0.015, -D / 2, 0, 0.008);
-        LX.box(0.05, 0.025, D - 0.12, x, H - t - 0.0125, -D / 2);
+        const x = sx * (W / 2 - 0.13);
+        LX.mesh(new THREE.ExtrudeGeometry(fs, { depth: fwd - 0.01, bevelEnabled: true, bevelThickness: 0.005, bevelSize: 0.005, bevelSegments: 3, curveSegments: 10 }).rotateY(-Math.PI / 2).translate(x + (fwd - 0.01) / 2, 0.008, -D / 2), 0, 0, 0); // the foot
+        for (const z of [-D / 2 + fl / 2 - 0.035, -D / 2 - fl / 2 + 0.035]) DK.cyl(0.014, 0.012, 0.01, x, 0.004, z, 16); // its levelling glides
+        for (let i = 0; i < 3; i++) { const [a, b] = st[i], ya = y0 + L * a, yb = i === 2 ? yt : y0 + L * b, [cx, cz2] = cs[i]; LX.box(cx, yb - ya, cz2, x, (ya + yb) / 2, -D / 2, 0, 0.004); if (i < 2) DK.box(cx + 0.003, 0.008, cz2 + 0.003, x, yb - 0.004, -D / 2, 0, 0.002); } // the stages, a dark collar where each one slides out of the one below
+        LX.box(cw + 0.012, 0.03, cw * 0.72 + 0.03, x, yt + 0.003, -D / 2, 0, 0.005); // the motor head on top
+        LX.box(0.055, 0.025, D - 0.1, x, H - t - 0.0125, -D / 2, 0, 0.003); // the side rail screwed under the top
       }
-      LX.box(W - 0.3, 0.04, 0.03, 0, H - t - 0.03, -D / 2);
+      LX.box(W - 0.26 - cw, 0.045, 0.028, 0, H - t - 0.05, -D / 2, 0, 0.004); // the crossbar between the columns
+      const kx = W / 2 - 0.3, ky = H - t - 0.016; DK.box(0.14, 0.028, 0.055, kx, ky, -0.035, 0, 0.006); // the keypad under the front edge
+      for (const [bx, by] of [[0.038, 0.006], [0.038, -0.006]]) DK.mesh(new THREE.CylinderGeometry(0.0055, 0.0055, 0.004, 16).rotateX(Math.PI / 2), kx + bx, ky + by, -0.0055).material = new THREE.MeshStandardMaterial({ color: 0x55585e, roughness: 0.4 }); // up and down
+      for (let i = 0; i < 3; i++) DK.mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.003, 14).rotateX(Math.PI / 2), kx + 0.012 + i * 0.011, ky - 0.008, -0.006).material = new THREE.MeshStandardMaterial({ color: 0x45484e, roughness: 0.4 }); // memory presets
+      { const cv = document.createElement('canvas'); cv.width = 128; cv.height = 48; const c = cv.getContext('2d'); c.fillStyle = '#0b0d0e'; c.fillRect(0, 0, 128, 48); c.fillStyle = '#5ee0ff'; c.font = 'bold 34px monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText((H * 100).toFixed(1), 64, 26);
+        const sc = new THREE.Mesh(new THREE.PlaneGeometry(0.046, 0.017), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv) })); sc.position.set(kx - 0.03, ky, -0.0074); sc.userData.own = true; group.add(sc); } // its display: the height in cm
+      const tw = Math.min(W * 0.55, 0.8), ty = H - t - 0.1, tz = -D + 0.13; // the cable tray hung under the back
+      DK.box(tw, 0.004, 0.11, 0, ty, tz); DK.box(tw, 0.06, 0.004, 0, ty + 0.03, tz - 0.055); DK.box(tw, 0.045, 0.004, 0, ty + 0.0225, tz + 0.055); for (const ex of [-1, 1]) { DK.box(0.004, 0.06, 0.11, ex * tw / 2, ty + 0.03, tz); DK.box(0.03, H - t - ty - 0.06, 0.004, ex * (tw / 2 - 0.05), (H - t + ty + 0.06) / 2, tz - 0.053); }
     } else {
       for (const sx of [-1, 1]) LG.box(pt, H - t, D - 0.04, sx * (W / 2 - 0.03), (H - t) / 2, -D / 2);
       LG.box(W - 0.06 - 2 * pt, 0.3, 0.016, 0, H - t - 0.15, -D + 0.07); // modesty panel, up to the top

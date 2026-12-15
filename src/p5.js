@@ -41,6 +41,7 @@ function refresh(o = {}) {
   human.updateMatrixWorld(true);
   product.updateMatrixWorld(true);
   S.E = evaluate();
+  if (S._deskFit && S.E && S.E.land) { S._deskFit = false; const v = clamp(mmi(S.E.land.elY - 0.02 - 0.0) , 600, 1300); setDimEffective('h', v); S.ctrl = S.h; return refresh(o); } // the standing desk set to sit or stand: its top just under that elbow
   if (S.E && !isFurniture()) { const E = S.E; seatFeet(S.A, (k, v, level) => E.checks.push({ k, v, level: level === 'warn' ? 'info' : level })); } // seated on a chair at a table, desk or counter: do the feet reach the floor (said, but it is the chair's doing, not the product's)
   ceilChecks(S.E);
   kitChecks(S.E); ovBuild(); // in a kitchen: what is over, beside and behind it; other sizes outlined over it
