@@ -536,9 +536,10 @@ function fitView() {
     Object.assign(orthoCam, { left: -half * aspect, right: half * aspect, top: half, bottom: -half, zoom: 1 });
     orthoCam.up.copy(S.view === 'bird' ? new V3(0, 1, 0) : up); orthoCam.position.copy(pos); orthoCam.lookAt(cc); // the isometric turns about the vertical: the world's up keeps it level as it turns
     orthoCam.updateProjectionMatrix();
+    controlsO.maxPolarAngle = S.view === 'bird' ? deg(89) : Math.PI; // the flat views dead level: an 89° cap tipped the side view a degree down, showing the tops of things
     ONE.zoom = null; controlsO.target.copy(cc); controlsO.update(); // (not taken for the wheel leaving 1:1)
     { const spin = S.view === 'bird'; // the isometric turns like the 3rd-person view (still a parallel view, so no longer strictly isometric once turned); the flat views only pan
-      controlsO.enableRotate = spin; controlsO.maxPolarAngle = deg(89);
+      controlsO.enableRotate = spin;
       controlsO.mouseButtons.LEFT = spin ? THREE.MOUSE.ROTATE : THREE.MOUSE.PAN; controlsO.mouseButtons.RIGHT = THREE.MOUSE.PAN;
       controlsO.touches.ONE = spin ? THREE.TOUCH.ROTATE : THREE.TOUCH.PAN; controlsO.touches.TWO = THREE.TOUCH.DOLLY_PAN; }
     applyOne();
