@@ -86,9 +86,9 @@ function kind() {
 const PLACE_OK = { fwaste: ['floor', 'counter', 'table', 'plinth', 'air'], bag: ['back', 'hand', 'floor', 'plinth', 'air'], luggage: ['floor', 'plinth', 'air'], pack: ['back', 'floor', 'plinth', 'air'], lamp: ['desk', 'table', 'counter', 'vanity', 'plinth', 'air'], worn: ['head'], flat: ['hand', 'desk', 'plinth', 'air'], laptop: ['table', 'desk', 'plinth', 'air'], small: ['hand', 'desk', 'table', 'counter', 'vanity', 'plinth', 'air'], dispenser: ['counter', 'vanity', 'table', 'desk', 'plinth', 'air'], floor: ['floor', 'plinth', 'air'], window: [], mouse: ['desk', 'table', 'plinth', 'air'], monitor: ['desk', 'table', 'plinth', 'air'], tv: ['table', 'plinth', 'floor', 'air'] }; // plinth: a plain cube to stand it on; air: floating at a set height
 const plateUp = () => S.source === 'box' && (S.shape === 'plate' || S.pkey === 'disc') && S.place === 'wall';
 const plateHeld = () => S.source === 'box' && (S.shape === 'plate' || S.pkey === 'disc') && S.place === 'hand'; // held up like a sheet, its top face (the image) toward the eyes // a plate hangs flat on the wall, its thickness out from it
-const NO_AIR = ['fridge', 'standac', 'wallac', 'kiosk']; // big appliances never float
+const NO_AIR = ['styler', 'fridge', 'standac', 'wallac', 'kiosk']; // big appliances never float
 const wallOk = () => S.source === 'box' && ((S.look === 'shelf' && dv('mount') === 'wall') || S.look === 'tv' || S.look === 'paper' || S.look === 'window' || S.look === 'frame' || S.look === 'wallac' || (PRESETS[S.pkey] && PRESETS[S.pkey].place === 'wall') || S.shape === 'plate' || !!S.screen); // a sheet, a plate or a screen can hang on a wall
-const FLOOR_ONLY = ['fridge', 'standac', 'door', 'atm', 'vending', 'kiosk', 'phonebooth', 'evcharger', 'fuelpump', 'podium', 'pingpong', 'tennis', 'hoop', 'goal', 'bed', 'loft', 'tent', 'patio', 'sunbed', 'showerbooth', 'showerH', 'showerR', 'locker', 'wardrobe', 'ladder', 'cart', 'shoptrolley', 'stroller', 'wheelchair', 'scooter', 'bike', 'servebot', 'pendant', 'banner', 'signstand', 'aboard', 'fmirror', 'rack', 'wagon', 'boxcart', 'handtruck', 'washer', 'dishwasher', 'carseat']; // room-sized, lived-in or rolling things: they stand on the floor, never up on a plinth or in the air
+const FLOOR_ONLY = ['styler', 'fridge', 'standac', 'door', 'atm', 'vending', 'kiosk', 'phonebooth', 'evcharger', 'fuelpump', 'podium', 'pingpong', 'tennis', 'hoop', 'goal', 'bed', 'loft', 'tent', 'patio', 'sunbed', 'showerbooth', 'showerH', 'showerR', 'locker', 'wardrobe', 'ladder', 'cart', 'shoptrolley', 'stroller', 'wheelchair', 'scooter', 'bike', 'servebot', 'pendant', 'banner', 'signstand', 'aboard', 'fmirror', 'rack', 'wagon', 'boxcart', 'handtruck', 'washer', 'dishwasher', 'carseat']; // room-sized, lived-in or rolling things: they stand on the floor, never up on a plinth or in the air
 const groundOnly = () => S.source === 'box' && (isFurniture() || FLOOR_ONLY.includes(S.look) || S.h * S.scale > 1500 || S.w * S.d * S.scale * S.scale > 1.2e6); // furniture someone sits at or in, and anything too big for a display plinth
 const tooBigFor = (p) => { if ((p === 'plinth' || p === 'air') && groundOnly()) return true; if (S.source !== 'box' || isFurniture()) return false; const W = S.w * S.scale, D = S.d * S.scale, H = S.h * S.scale; // mm: a thing plainly too big for the place
   if (p === 'hand') return Math.max(W, D, H) > 1000;
@@ -533,6 +533,7 @@ function detApply0() {
   else if (S.look === 'signstand') { const [a, b] = SIGN_SIZES[dv('ssize')], land = dv('sorient') === 'land'; S.w = Math.max((land ? b : a) + 40, 320); S.d = 320; S.h = Math.max(S.h, (land ? a : b) + 600); } // the frame round the poster, over a 32 cm base
   else if (furn() === 'bike') { S.h = +dv('saddle'); S.ctrl = S.h; const bw = BIKE_WHEEL[dv('bwheel')]; if (bw) S.d = bw.len; } // the length follows the wheels
   else if (furn() === 'carseat' && dv('wheels') !== ((S.det && S.det._wh) || 'off')) { S.h = dv('wheels') === 'on' ? 520 : 300; S.det = { ...S.det, _wh: dv('wheels') }; } // on wheels the seat sits up on the scooter's deck
+  else if (S.look === 'lightswitch' && dv('swform') !== ((S.det && S.det._sf) || 'wide')) { const sq = dv('swform') === 'square'; S.w = sq ? 86 : 70; S.h = sq ? 86 : 120; S.det = { ...S.det, _sf: dv('swform') }; } // the square plate is about 86 mm each way, the wide one 70 × 120
   else if (S.look === 'tocup' && (dv('lid') === 'dome') !== ((S.det && S.det._ld) === 'dome')) { S.h += dv('lid') === 'dome' ? 30 : -30; S.det = { ...S.det, _ld: dv('lid') }; } // a dome stands about 3 cm higher than a flat lid: the cup keeps its own height under it
   else if (S.look === 'stroller') { S.ctrl = +dv('bar'); S.h = Math.max(1040, S.ctrl + 20); } // the bar's height is the control; the hood stays under it
   else if (S.look === 'cushion') { const sq = dv('form') === 'cube'; S.w = S.d = sq ? 80 : 84; S.h = 26; }
@@ -2583,6 +2584,7 @@ function buildProduct() {
   else if (S.look === 'pos' && S.shape === 'box') posGeo(holder, W, D, Hh);
   else if (S.look === 'cardterm' && S.shape === 'box') cardTermGeo(holder, W, D, Hh);
   else if ((S.look === 'beer' || S.look === 'pet') && S.shape === 'cyl') drinkGeo(holder, W, Hh);
+  else if (S.look === 'lightswitch' && dv('swform') !== ((S.det && S.det._sf) || 'wide')) { const sq = dv('swform') === 'square'; S.w = sq ? 86 : 70; S.h = sq ? 86 : 120; S.det = { ...S.det, _sf: dv('swform') }; } // the square plate is about 86 mm each way, the wide one 70 × 120
   else if (S.look === 'tocup' && S.shape === 'cyl') toCupGeo(holder, W, Hh);
   else if (S.look === 'lightswitch' && S.shape === 'box') lightSwitchGeo(holder, W, D, Hh);
   else if (S.look === 'mic' && S.shape === 'box') micGeo(holder, W, D, Hh);
@@ -3890,10 +3892,26 @@ function powerStripGeo(group, W, D, H) {
   const pl = plugMesh(); pl.visible = false; pl.userData.noBox = true; group.add(pl); group.userData.plug = pl; // the plug Play pushes in
 }
 /* a wall light switch: a plate with two rockers */
+/* a light switch: a plate and 1–4 rockers; wide (tall strips side by side, a locator light each) or square (a flat square plate, flat rockers split by a fine gap, 4 as 2×2);
+   one rocker (the one the hand goes to) is a pivot that flips when pressed */
 function lightSwitchGeo(group, W, D, H) {
-  const own = meshIn(group), plate = new THREE.MeshStandardMaterial({ color: colOn() ? mats.foam.color : 0xf6f6f4, roughness: 0.4 });
-  own(new RoundedBoxGeometry(W, H, D * 0.6, 3, 0.004).translate(0, H / 2, -D * 0.7), plate);
-  const rw = W * 0.36, rh = H * 0.55; for (const sx of [-1, 1]) { own(new RoundedBoxGeometry(rw, rh, D * 0.6, 3, 0.003).rotateX(sx > 0 ? 0.06 : -0.06).translate(sx * (rw / 2 + 0.002), H / 2, -D * 0.25), mats.trim); own(new THREE.BoxGeometry(rw * 0.3, 0.003, 0.001).translate(sx * (rw / 2 + 0.002), H / 2 + rh * 0.36, D * 0.06), new THREE.MeshStandardMaterial({ color: 0xffb347, emissive: 0xffb347, emissiveIntensity: 0.6 })); } // the rockers, each with its locator light
+  const own = meshIn(group), sq = dv('swform') === 'square', n = +(dv('gang') ?? 2), plate = new THREE.MeshStandardMaterial({ color: colOn() ? mats.foam.color : 0xf6f6f4, roughness: sq ? 0.55 : 0.4 }), rk = colOn() ? plate : mats.trim;
+  const pd = sq ? D * 0.45 : D * 0.6;
+  own(new RoundedBoxGeometry(W, H, pd, 3, sq ? 0.0015 : 0.004).translate(0, H / 2, -D + pd / 2), plate); // the plate on the wall
+  const fr = sq ? 0.012 : Math.min(W, H) * 0.09, iw = W - 2 * fr, ih = H - 2 * fr, gap = sq ? 0.0012 : 0.003; // the window the rockers sit in
+  const cols = sq && n === 4 ? 2 : n, rows = sq && n === 4 ? 2 : 1, rw = (iw - gap * (cols - 1)) / cols, rh = sq ? (ih - gap * (rows - 1)) / rows : ih * 0.86, z0 = -D + pd; // each rocker
+  if (sq) own(new THREE.BoxGeometry(iw + 0.001, ih + 0.001, 0.0008).translate(0, H / 2, z0 + 0.0004), new THREE.MeshStandardMaterial({ color: 0x8c8a84, roughness: 0.8 })); // the dark gap round and between them
+  const tilt = sq ? 0.025 : 0.06, rd = sq ? 0.0045 : D * 0.55, led = new THREE.MeshStandardMaterial({ color: 0xffb347, emissive: 0xffb347, emissiveIntensity: 0.6 });
+  const act = cols - 1, actRow = rows - 1; // the hand goes to the right one (the lower right of four)
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const x = -iw / 2 + rw / 2 + c * (rw + gap), y = H / 2 + (rows > 1 ? (r === 0 ? 1 : -1) * (rh + gap) / 2 : 0), on = (c + r) % 2 === 0;
+    const g = new THREE.Group(); g.position.set(x, y, z0); group.add(g); const m = meshIn(g);
+    m(new RoundedBoxGeometry(rw, rh, rd, 3, sq ? 0.0008 : 0.003).translate(0, 0, rd / 2 - 0.0015), rk); // the rocker, its pivot across its middle
+    if (!sq) m(new THREE.BoxGeometry(Math.min(rw * 0.3, 0.008), 0.0025, 0.001).translate(0, rh * 0.36, rd - 0.0012), led); // its locator light
+    else m(new THREE.BoxGeometry(Math.min(rw * 0.22, 0.008), 0.0007, 0.0004).translate(0, rh * 0.32, rd - 0.0013), new THREE.MeshStandardMaterial({ color: 0xb9b7b0, roughness: 0.6 })); // a fine line marking its top
+    const a = on ? tilt : -tilt; g.rotation.x = a;
+    if (c === act && r === actRow) { group.userData.rocker = { g, a }; group.userData.ctrlPt = new V3(x, y + rh * 0.25 * Math.sign(-a || 1), z0 + rd); }
+  }
   group.userData.ctrlZ = D * 0.05;
 }
 /* public things with buttons at a set height (product frame: the front at z 0, the floor or wall mount at y 0) */
@@ -5512,7 +5530,7 @@ function flatTop() {
   return t;
 }
 /* how far the toes stay from big things on the floor (m): room to stand back, and for a door to swing past */
-const APPLIANCE_GAP = { tent: 0.35, loft: 0.3, plant: 0.3, phonebooth: -0.42, showerbooth: -0.45, patio: 0.45, sunbed: 0.3, rack: 0.35, evcharger: 0.12, fuelpump: 0.2, podium: 0.06, pingpong: 0.3, tennis: 0.5, hoop: 0.4, goal: 0.6, crate: 0.15, cane: -0.06, umbrellaL: -0.06, piano: 0.12, wagon: 0.08, boxcart: 0.06, handtruck: 0.06, ladder: 0.25, cart: 0.14, shoptrolley: 0.08, servebot: 0.25, dishwasher: 0.3, atm: 0.12, vending: 0.2, kiosk: 0.3, pendant: 0.5, banner: 1.1, aboard: 0.85, signstand: 0.85, fmirror: 1.0, bed: 0.35, fridge: 0.32, washer: 0.16, standac: 0.38, airpurifier: 0.1, bin: 0.12, fwaste: 0.12, purifier: 0.25, door: 0.16, luggage: 0.03, wardrobe: 0.3, trolley: 0.18, stroller: 0.12, floorlamp: 0.12 };
+const APPLIANCE_GAP = { styler: 0.32, tent: 0.35, loft: 0.3, plant: 0.3, phonebooth: -0.42, showerbooth: -0.45, patio: 0.45, sunbed: 0.3, rack: 0.35, evcharger: 0.12, fuelpump: 0.2, podium: 0.06, pingpong: 0.3, tennis: 0.5, hoop: 0.4, goal: 0.6, crate: 0.15, cane: -0.06, umbrellaL: -0.06, piano: 0.12, wagon: 0.08, boxcart: 0.06, handtruck: 0.06, ladder: 0.25, cart: 0.14, shoptrolley: 0.08, servebot: 0.25, dishwasher: 0.3, atm: 0.12, vending: 0.2, kiosk: 0.3, pendant: 0.5, banner: 1.1, aboard: 0.85, signstand: 0.85, fmirror: 1.0, bed: 0.35, fridge: 0.32, washer: 0.16, standac: 0.38, airpurifier: 0.1, bin: 0.12, fwaste: 0.12, purifier: 0.25, door: 0.16, luggage: 0.03, wardrobe: 0.3, trolley: 0.18, stroller: 0.12, floorlamp: 0.12 };
 function planHands() {
   const A = S.A, HD = A.hd; FOOT.on = false; STANCE.w = S.look === 'skateboard' && ladderOn() ? clamp((S.w / 1000 / 2 - 0.17) * S.scale - 0.065, 0.1, 0.26) : 0; // on a skateboard: a foot over each truck, the whole foot on the flat of the deck (not up on the kicktails)
   S.handRest = A.seated ? flatPose() : restPose(); // seated, the hands lie flat on the thighs (or on the beanbag)
@@ -6202,6 +6220,7 @@ function placeExtras(pose) {
   product.updateMatrixWorld(true);
   const dr = holder.userData.drawers;
   if (dr && dr.top) dr.top.position.z = (use ? anim.open : 0) * dr.pull;
+  { const rk = holder.userData.rocker; if (rk) rk.g.rotation.x = S.mode === 'use' && anim.played && (anim.reach || 0) > 0.9 ? -rk.a : rk.a; } // a light switch's rocker flips over as the finger presses it
   const gl = holder.userData.glow; if (gl) { const v = S.mode === 'use' ? (anim.reach || 0) : 0; const b0 = S.color ? 0.3 : 0; gl[0].emissiveIntensity = b0 + v * 1.1; gl[0].opacity = 0.55 + 0.35 * v; if (gl[1]) gl[1].emissiveIntensity = b0 * 1.2 + v * 1.6; } // a set colour glows a little even at rest // the light stick switches on
   const wd = holder.userData.door;
   if (wd && pose && S.source === 'box' && S.look === 'cushion' && S.place === 'hand') { // the lid opens just so far that the mirror faces the eyes

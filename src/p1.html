@@ -1318,7 +1318,7 @@ svg.ic.xmark { width: 18px; height: 18px; }
 .pane #kitSeg button:disabled { border-color: #f2f2f2; color: #d0d0d0; cursor: default; }
 .pane #kitRows { margin-top: 16px; } .pane #kitRows .kitlab { margin: 0 0 10px; } .pane #kitRows .surfrow { padding-top: 5px; padding-bottom: 5px; }
 .pane #kitStack { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-.ovbox { gap: 8px; } .ovbox .label .reset + .reset { margin-left: 8px; }
+.ovbox { gap: 8px; } .ovbox .label .reset + .reset { margin-left: 8px; } .ovbox .label { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .ovbox .label .ovbtns .reset { position: static; margin: 0; } #ovBody { display: flex; flex-direction: column; gap: 8px; } #ovBody[hidden] { display: none; }
 .ovbox textarea { width: 100%; min-width: 0; box-sizing: border-box; border: 1px solid var(--line); border-radius: 0; background: #fff; color: var(--ink); padding: 7px 9px; font: 400 12px/1.5 var(--font-body); resize: vertical; margin: 0; }
 .ovbox .ovavg { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 0; font-size: 12px; color: var(--ink-2); } .ovbox .ovavg label { display: flex; align-items: center; gap: 6px; } .ovbox .ovavg .reset { position: static; margin: 0; }
 .ovleg { display: grid; gap: 3px; margin-top: 6px; font-size: 11.5px; color: var(--ink-2); } .ovleg:empty { display: none; }
@@ -2046,10 +2046,12 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
             <p class="hint" id="unitHint"></p>
           </div>
           <div class="field ovbox" id="ovBox">
-            <div class="label"><span data-en="Outline other sizes">다른 제품 크기 겹쳐보기</span><button type="button" class="reset" id="ovEx" data-en="Example">예시</button></div>
+            <div class="label"><span data-en="Outline other sizes">다른 제품 크기 겹쳐보기</span><span class="ovbtns"><button type="button" class="reset" id="ovClr" data-en="Clear">지우기</button><button type="button" class="reset" id="ovHide">끄기</button></span></div>
+            <div id="ovBody">
             <textarea id="ovIn" rows="3" spellcheck="false" placeholder="한 줄에 하나씩: 이름 W×D×H&#10;예) 쿠쿠 CFD-C151MONW 300×450×530" data-en-ph="One a line: name W×D×H&#10;e.g. Brand X 300×450×530"></textarea>
-            <div class="ovavg"><label><input type="checkbox" id="ovAvg" checked> <span data-en="Average box">평균 박스도 보기</span></label><span class="ovbtns"><button type="button" class="reset" id="ovAll" hidden>모두 끄기</button><button type="button" class="reset" id="ovClr" data-en="Clear">지우기</button></span></div>
+            <div class="ovavg"><label><input type="checkbox" id="ovAvg" checked> <span data-en="Average box">평균 박스도 보기</span></label><span class="ovbtns"><button type="button" class="reset" id="ovAll" hidden>모두 끄기</button><button type="button" class="reset" id="ovEx" data-en="Real-product examples">실제 제품 예시</button></span></div>
             <div class="ovleg" id="ovLeg"></div>
+            </div>
           </div>
           <div class="field" id="imgField" hidden>
             <div class="label"><span id="imgLbl">화면에 이미지</span> <span class="muted" data-en="put your own design on it">내 디자인 얹어 보기</span></div>

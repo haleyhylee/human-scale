@@ -6,9 +6,11 @@ const personIsDefault = () => { const p = PERSONAS[S.persona]; return Math.abs(S
 function resetPerson() { if (hist.timer) commit(); const p = PERSONAS[S.persona]; Object.assign(S, { height: p.h, bmi: p.bmi, stoop: null, bow: 0, step: 0, seatMode: 'fixed', seatH: PROPS[propKind()].h }); refresh({ refit: true }); commit(); }
 function setPersona(k) { const p = PERSONAS[k]; S.persona = k; S.height = p.h; S.bmi = p.bmi; S.stoop = null; S.bow = 0; refresh({ refit: true }); }
 function applyPreset(k) {
+  ovStash();
   const pr = PRESETS[k], was = S.supOff ? S.supPrev : S.place, sup = !!S.supOff, supAir = S.supAir; // where the last one stood (under a hidden support too)
   Object.assign(S, { source: 'box', preset: k, pkey: k, name: pr.name, shape: pr.shape, style: pr.style || null, look: pr.look || null, noHand: !!pr.noHand, noCtrl: !!pr.noCtrl, w: pr.w, d: pr.d, h: pr.h, place: pr.place, face: pr.face, ctrl: pr.ctrl, action: pr.action, scale: 1, posture: pr.posture || 'stand', base: { w: pr.w, d: pr.d, h: pr.h }, screen: !!pr.screen, lift: 0, ringSize: pr.size || S.ringSize });
   S.mode = 'use'; S.itemMode = null; // every product starts in use
+  ovLoad(); // this product's own outlines (each product keeps its list)
   S.supOff = false; S.supPrev = null;
   const keep = S.placeSet && S.placeGrp === groupOf(k) ? S.placeSet : null; if (!keep) { S.placeSet = null; S.placeGrp = null; } // a place picked by hand carries on through its own category; elsewhere each product starts where it belongs
   if (keep && keep !== S.place && !['floor', 'wall', 'head', 'back'].includes(pr.place) && placeOk(keep) && !isFurniture() && !['head', 'back'].includes(keep)) S.place = keep; // somewhere it can stand too: it goes there, in place of the last one; if not, where it usually goes
@@ -754,7 +756,7 @@ $('wReset').addEventListener('click', () => { S.bmi = PERSONAS[S.persona].bmi; r
 $('sReset').addEventListener('click', () => { S.scale = 1; refresh({ rebuild: true }); });
 $('cReset').addEventListener('click', () => { if (topCtrl()) { S.ctrlTop = null; refresh({ rebuild: true }); return; } S.ctrl = ctrlDefault(); S.ctrlWant = null; refresh(); });
 
-const HKEYS = ['surf', 'ovText', 'ovAvg', 'ovOff', 'det', 'row', 'pick', 'persona', 'height', 'bmi', 'stoop', 'step', 'bow', 'posture', 'source', 'preset', 'pkey', 'name', 'shape', 'style', 'look', 'noHand', 'noCtrl', 'parts', 'pbase', 'cup', 'w', 'd', 'h', 'scale', 'place', 'face', 'ctrl', 'action', 'mode', 'base', 'screen', 'seatMode', 'seatH', 'lift', 'ringSize'];
+const HKEYS = ['surf', 'ovText', 'ovAvg', 'ovOff', 'ovBy', 'ovHide', 'det', 'row', 'pick', 'persona', 'height', 'bmi', 'stoop', 'step', 'bow', 'posture', 'source', 'preset', 'pkey', 'name', 'shape', 'style', 'look', 'noHand', 'noCtrl', 'parts', 'pbase', 'cup', 'w', 'd', 'h', 'scale', 'place', 'face', 'ctrl', 'action', 'mode', 'base', 'screen', 'seatMode', 'seatH', 'lift', 'ringSize'];
 const hist = { list: [], i: -1, timer: 0 };
 const snap = () => Object.fromEntries(HKEYS.map((k) => [k, S[k]]));
 function commit() {
@@ -943,7 +945,8 @@ for (const k of ['kitUp', 'kitPrep', 'kitGap', 'kitSide']) { const set = (v) => 
 $('kitStack').addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (!b) return; S.surf = { ...(S.surf || {}), kitStack: b.dataset.v }; refresh({ refit: 'soft' }); });
 /* other products' sizes outlined over this one */
 $('ovIn').addEventListener('input', (e) => { S.ovText = e.target.value.slice(0, 3000); refresh(); });
-$('ovEx').addEventListener('click', () => { const cur = (S.ovText || '').trim(), have = new Set(cur.split(/\n/).map((x) => x.trim())), add = L(OV_EX, OV_EX_EN).split(/\n/).filter((x) => !have.has(x)); if (!add.length) return; S.ovText = (cur ? cur + '\n' : '') + add.join('\n'); refresh({ refit: 'soft' }); }); // the example once: pressed again it adds nothing
+$('ovHide').addEventListener('click', () => { S.ovHide = !S.ovHide; refresh({ refit: 'soft' }); commit(); }); // the whole thing off (the list kept) or back on
+$('ovEx').addEventListener('click', () => { const ex = ovEx(); if (!ex) return; const cur = (S.ovText || '').trim(), have = new Set(cur.split(/\n/).map((x) => x.trim())), add = L(ex[0], ex[1]).split(/\n/).filter((x) => !have.has(x)); if (!add.length) return; S.ovText = (cur ? cur + '\n' : '') + add.join('\n'); refresh({ refit: 'soft' }); }); // the example once: pressed again it adds nothing
 $('ovClr').addEventListener('click', () => { S.ovText = ''; S.ovOff = []; refresh(); });
 $('ovAll').addEventListener('click', () => { const l = ovList(); S.ovOff = l.some(ovIsOn) ? l.map(ovKey) : []; S.ovAvg = !!l.length && !S.ovOff.length; refresh(); commit(); }); // every outline off (the average too), or all back on
 $('ovLeg').addEventListener('click', (e) => { const b = e.target.closest('[data-ov]'); if (!b) return; if (b.dataset.ov === 'avg') S.ovAvg = S.ovAvg === false; else { const u = ovList()[+b.dataset.ov]; if (!u) return; const k = ovKey(u), off = new Set(S.ovOff || []); if (off.has(k)) off.delete(k); else off.add(k); S.ovOff = [...off]; } refresh(); commit(); }); // one outline on or off

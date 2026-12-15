@@ -1,7 +1,7 @@
 
 /* ---------- batch F: bathroom (shower enclosure, hand shower, rain shower, toothbrush), outdoor (parasol set, sun lounger), a 3-in-1 charger,
    home objects (tray, potted plants, perfume, candle, clothes rack) and lab glass (petri dish, flask, beaker) ---------- */
-const NEWK = new Set(['showerbooth', 'showerR', 'patio', 'sunbed', 'charger', 'tray', 'plant', 'perfume', 'candle', 'petri', 'flask', 'beaker', 'rack', 'locker', 'tent', 'loft']); // looks with rows of their own
+const NEWK = new Set(['styler', 'projector', 'lightswitch', 'showerbooth', 'showerR', 'patio', 'sunbed', 'charger', 'tray', 'plant', 'perfume', 'candle', 'petri', 'flask', 'beaker', 'rack', 'locker', 'tent', 'loft']); // looks with rows of their own
 const labGlass = () => new THREE.MeshPhysicalMaterial({ color: 0xeef6f7, roughness: 0.04, transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide, clearcoat: 1 });
 const chromeOr = () => (colOn() ? mats.foam : mats.metal); // taps and showers: chrome, unless a colour or a finish is picked
 const mergeG = (gs) => { // many small pieces (leaves) as one mesh
@@ -378,6 +378,91 @@ const loftDesk = () => S.source === 'box' && S.look === 'loft' && dv('ldesk') !=
 const loftDeskTop = () => (dv('ldfit') === 'set' ? +(dv('ldeskH') ?? 740) : S._ldt ?? 740) / 1000;
 const loftDeskSit = () => loftDesk() && S.posture === 'sit' && S.A && S.A.seated;
 const loftDeskFront = () => -S.d / 1000 + 0.04 + Math.min(0.62, S.d / 1000 - 0.08);
+
+/* a clothing care cabinet (a steam closet): a tall cabinet, its whole front one door on a right hinge with a slim bar by the left edge; a dot display up the door;
+   inside, a white liner, a moving hanger rail with clothes hung side-on (front to back), a vent grille at the floor, two water tanks below; a trouser press on the door's back */
+function stylerGeo(group, W, D, H) {
+  const own = meshIn(group), F = kit(group, mats.foam), dD = 0.045, zb = -dD, bd = D - dD, base = 0.05, t = 0.018, liner = mats.cup, dark = new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.5 }), grey = new THREE.MeshStandardMaterial({ color: 0xb9bcc0, roughness: 0.45, metalness: 0.4 });
+  for (const sx of [-1, 1]) F.box(t, H - base, bd, sx * (W / 2 - t / 2), base + (H - base) / 2, zb - bd / 2, 0, 0.004); // the sides
+  F.box(W, t, bd, 0, H - t / 2, zb - bd / 2, 0, 0.004); F.box(W - 2 * t, 0.012, bd, 0, base + 0.006, zb - bd / 2); F.box(W - 2 * t, H - base - t, 0.012, 0, base + (H - base - t) / 2, zb - bd + 0.006); // top, floor, back
+  own(new THREE.BoxGeometry(W - 0.03, base, 0.02).translate(0, base / 2, zb - 0.03), dark); // the toe kick
+  const iw = W - 2 * t, y0 = base + 0.012, tankH = Math.min(0.3, H * 0.16), cy0 = y0 + tankH + 0.02, cy1 = H - t - 0.11, id = bd - 0.014;
+  for (const sx of [-1, 1]) own(new THREE.BoxGeometry(0.002, cy1 - cy0, id).translate(sx * (iw / 2 - 0.001), (cy0 + cy1) / 2, zb - id / 2), liner); // the liner walls
+  own(new THREE.BoxGeometry(iw, cy1 - cy0, 0.002).translate(0, (cy0 + cy1) / 2, zb - id + 0.001), liner); own(new THREE.BoxGeometry(iw, 0.002, id).translate(0, cy1, zb - id / 2), liner);
+  own(new RoundedBoxGeometry(iw, 0.016, id, 2, 0.004).translate(0, cy0 - 0.008, zb - id / 2), liner); // the cavity's floor, over the tanks
+  for (let i = 0; i < 7; i++) own(new THREE.BoxGeometry(iw * 0.6, 0.004, 0.002).translate(0, cy0 + 0.03 + i * 0.012, zb - id + 0.003), dark); // the steam vent grille in the back, low down
+  own(new RoundedBoxGeometry(iw * 0.92, 0.012, id * 0.8, 2, 0.004).translate(0, cy0 + (cy1 - cy0) * 0.42, zb - id / 2 - 0.01), liner); // the shelf for knits, half way
+  const tw = iw / 2 - 0.01, tk = new THREE.MeshPhysicalMaterial({ color: 0xdfe3e6, roughness: 0.25, transmission: 0.3, transparent: true, opacity: 0.85 }); // the two water tanks, fill and drain
+  for (const sx of [-1, 1]) { const x = sx * (tw / 2 + 0.005); own(new RoundedBoxGeometry(tw, tankH - 0.01, id * 0.9, 3, 0.012).translate(x, y0 + tankH / 2, zb - id * 0.45 - 0.005), tk); own(new RoundedBoxGeometry(tw * 0.5, 0.018, 0.02, 2, 0.006).translate(x, y0 + tankH - 0.03, zb - 0.012), dark); own(new THREE.BoxGeometry(tw * 0.7, 0.012, 0.002).translate(x, y0 + tankH * 0.45, zb - 0.0045), sx < 0 ? new THREE.MeshStandardMaterial({ color: 0x4a90c8, roughness: 0.4 }) : grey); } // their grips and labels
+  // the moving hanger rail along the depth, and the hangers on it, each across the width
+  const ry = cy1 - 0.035, n = Math.max(3, Math.min(5, +(dv('hangers') ?? 3))), X = kit(group, grey);
+  X.rod(new V3(0, ry, zb - 0.03), new V3(0, ry, zb - id + 0.03), 0.009); own(new RoundedBoxGeometry(0.05, 0.03, 0.06, 2, 0.008).translate(0, ry + 0.02, zb - id / 2), dark); // the rail, its motor box
+  const cloth = ['#3b4a63', '#c9b79c', '#8d9196', '#6e5848', '#e8e6df'], show = dv('clothes') !== 'off';
+  for (let i = 0; i < n; i++) { const z = zb - 0.06 - ((id - 0.12) * i) / Math.max(1, n - 1), hw = Math.min(iw - 0.04, 0.4), hy = ry - 0.045;
+    const hg = kit(group, dark); hg.rod(new V3(0, ry - 0.008, z), new V3(0, hy, z), 0.0025); hg.rod(new V3(-hw / 2, hy - 0.05, z), new V3(0, hy, z), 0.006); hg.rod(new V3(hw / 2, hy - 0.05, z), new V3(0, hy, z), 0.006); // a hook, the shoulders
+    if (show && i < n - 1) { const L = Math.min(0.75, (cy1 - cy0) * 0.62), sh = new THREE.Shape(), a = Math.min(hw / 2 + 0.02, iw / 2 - 0.045), b = a * 0.8; // a shirt or coat hung on it, flat and side-on
+      sh.moveTo(-0.05, 0); sh.lineTo(-a + 0.02, -0.05); sh.lineTo(-a - 0.03, -0.32); sh.lineTo(-a + 0.04, -0.34); sh.lineTo(-b + 0.02, -0.16); sh.lineTo(-b, -L); sh.lineTo(b, -L); sh.lineTo(b - 0.02, -0.16); sh.lineTo(a - 0.04, -0.34); sh.lineTo(a + 0.03, -0.32); sh.lineTo(a - 0.02, -0.05); sh.lineTo(0.05, 0); sh.quadraticCurveTo(0, -0.04, -0.05, 0);
+      const cm = TOP_MAT.cloth.clone(); cm.color = new THREE.Color(cloth[i % cloth.length]); own(new THREE.ExtrudeGeometry(sh, { depth: 0.012, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 2 }).translate(0, 0, -0.006).translate(0, hy - 0.035, z), cm); }
+  }
+  // the door: one panel, hinged at the right; a slim bar by its left edge; a dot display up top; inside, a liner and a trouser press
+  const door = new THREE.Group(); door.position.set(W / 2, 0, 0); group.add(door); const own2 = meshIn(door), dx = -W / 2, dh = H - base - 0.006;
+  own2(new RoundedBoxGeometry(W - 0.004, dh, dD - 0.004, 3, 0.006).translate(dx, base + 0.003 + dh / 2, -dD / 2), mats.foam);
+  own2(new THREE.BoxGeometry(W - 0.05, dh - 0.06, 0.004).translate(dx, base + dh / 2, -dD - 0.002), liner); // its inner liner
+  own2(new RoundedBoxGeometry(0.075, 0.028, 0.002, 2, 0.006).translate(dx, H - 0.2, 0.0005), new THREE.MeshStandardMaterial({ color: 0x1c1c1e, roughness: 0.25 })); // the display window
+  for (let i = 0; i < 4; i++) own2(new THREE.CircleGeometry(0.0022, 12).translate(dx - 0.021 + i * 0.014, H - 0.2, 0.0017), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.7 }));
+  const pz = -dD - 0.004, pw = Math.min(0.3, W * 0.55), ph = Math.min(0.95, dh * 0.5), py = base + dh * 0.32; // the trouser press: a clear panel on the door's back, a clamp bar across its top
+  own2(new RoundedBoxGeometry(pw, ph, 0.006, 2, 0.01).translate(dx, py, pz - 0.006), TOP_MAT.glass); own2(new RoundedBoxGeometry(pw + 0.02, 0.03, 0.02, 2, 0.006).translate(dx, py + ph / 2, pz - 0.012), grey);
+  const hx = dx + W / 2 - 0.035 - W + 0.06, hb = kit(door, grey), hy0 = Math.min(H - 0.35, S.ctrl / 1000); // the bar by the left edge (in the door's frame)
+  hb.rod(new V3(hx, hy0 - 0.18, PULL_Z), new V3(hx, hy0 + 0.18, PULL_Z), 0.006); for (const yy of [hy0 - 0.17, hy0 + 0.17]) hb.rod(new V3(hx, yy, -0.001), new V3(hx, yy, PULL_Z), 0.004);
+  group.userData.door = { g: door, max: deg(95), hinge: new V3(W / 2, 0, 0), hold: true };
+  group.userData.handle = new V3(hx + W / 2, hy0, PULL_Z); group.userData.handleR = 0.006;
+}
+/* a projector: a cube with a lens in its front and vents in its sides and a strap handle (box), or a lens drum held in a cradle, tilted up (round); its beam, when on, a soft cone forward */
+function projectorGeo(group, W, D, H) {
+  const own = meshIn(group), round = dv('pform') === 'round', dark = new THREE.MeshStandardMaterial({ color: 0x1a1b1d, roughness: 0.35 }), glass = new THREE.MeshPhysicalMaterial({ color: 0x0e1622, roughness: 0.05, metalness: 0.2, clearcoat: 1 }), grill = new THREE.MeshStandardMaterial({ color: 0x55585e, roughness: 0.7 }), cz = -D / 2;
+  let lens;
+  if (!round) {
+    const bh = H * 0.86; own(new RoundedBoxGeometry(W, bh, D, 4, Math.min(W, D) * 0.12).translate(0, bh / 2, cz), mats.foam); // the body
+    const lr = Math.min(W, bh) * 0.22; own(new THREE.CylinderGeometry(lr * 1.15, lr * 1.2, 0.01, 40).rotateX(Math.PI / 2).translate(0, bh * 0.52, 0.002), dark); own(new THREE.CylinderGeometry(lr, lr, 0.006, 40).rotateX(Math.PI / 2).translate(0, bh * 0.52, 0.006), glass); // the lens in its dark ring
+    lens = new V3(0, bh * 0.52, 0.01);
+    for (const sx of [-1, 1]) for (let i = 0; i < 6; i++) own(new THREE.BoxGeometry(0.002, bh * 0.5, 0.006).translate(sx * (W / 2 + 0.0006), bh * 0.5, cz - D * 0.3 + i * D * 0.12), grill); // side vents
+    const hw = W * 0.7, tube = Math.min(0.006, H * 0.03), g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(-hw / 2, bh - 0.004, cz), new V3(-hw / 2, H - tube, cz), new V3(hw / 2, H - tube, cz), new V3(hw / 2, bh - 0.004, cz)], false, 'catmullrom', 0.2), 32, tube, 8); own(g, new THREE.MeshStandardMaterial({ color: 0x8a6d52, roughness: 0.8 })); // the strap handle on top
+    own(new THREE.CircleGeometry(Math.min(W, D) * 0.06, 24).rotateX(-Math.PI / 2).translate(W * 0.28, bh + 0.0008, cz + D * 0.2), dark); // the power key
+    group.userData.ctrlPt = new V3(W * 0.28, bh + 0.002, cz + D * 0.2);
+  } else {
+    const r = Math.min(W * 0.8, D) / 2 * 0.94, L = Math.min(H * 0.72, 0.13), base = 0.014, py = base + Math.max(r + 0.012, L * 0.5 * 0.3 + r * 0.95), tilt = deg(+(dv('ptilt') ?? 75)); // a spotlight-like drum: its lens on the flat end, held at its middle by a U, turned forward from upright
+    const drum = new THREE.Group(); drum.position.set(0, py, cz); drum.rotation.x = tilt; group.add(drum); const od = meshIn(drum); // +y in the drum: toward the lens
+    od(new THREE.CylinderGeometry(r, r, L, 56), mats.foam); od(new THREE.TorusGeometry(r - 0.001, 0.0025, 8, 56).rotateX(Math.PI / 2).translate(0, L / 2 - 0.001, 0), mats.foam);
+    od(new THREE.CircleGeometry(r * 0.96, 56).rotateX(-Math.PI / 2).translate(0, L / 2 + 0.0004, 0), dark); od(new THREE.CylinderGeometry(r * 0.55, r * 0.55, 0.004, 40).translate(0, L / 2 + 0.002, 0), new THREE.MeshStandardMaterial({ color: 0x34363a, roughness: 0.4, metalness: 0.5 })); od(new THREE.CircleGeometry(r * 0.42, 40).rotateX(-Math.PI / 2).translate(0, L / 2 + 0.0042, 0), glass); // the lens end: a dark face, a ring, the glass
+    for (let i = 0; i < 10; i++) od(new THREE.TorusGeometry(r + 0.0004, 0.0007, 4, 56).rotateX(Math.PI / 2).translate(0, -L / 2 + 0.008 + i * 0.004, 0), grill); od(new THREE.CircleGeometry(r * 0.98, 56).rotateX(Math.PI / 2).translate(0, -L / 2 - 0.0004, 0), grill); // the speaker grille round the back end
+    for (const sx of [-1, 1]) { own(new RoundedBoxGeometry(0.012, py - base + 0.012, 0.03, 2, 0.004).translate(sx * (r + 0.009), base + (py - base) / 2 + 0.006, cz), dark); own(new THREE.CylinderGeometry(0.009, 0.009, 0.006, 20).rotateZ(Math.PI / 2).translate(sx * (r + 0.0035), py, cz), new THREE.MeshStandardMaterial({ color: 0x34363a, roughness: 0.4, metalness: 0.5 })); } // the cradle's arms, the pivots
+    own(new RoundedBoxGeometry(2 * r + 0.03, 0.01, 0.03, 2, 0.004).translate(0, base + 0.005, cz), dark); own(new THREE.CylinderGeometry(Math.min(W, D) * 0.46, Math.min(W, D) * 0.48, base, 48).translate(0, base / 2, cz), dark); // its bar and round foot
+    lens = new V3(0, py + Math.cos(tilt) * (L / 2 + 0.004), cz + Math.sin(tilt) * (L / 2 + 0.004));
+    group.userData.ctrlPt = new V3(0, py + r * Math.sin(tilt) + Math.cos(tilt) * 0, cz - r * Math.cos(tilt)); // the key on the drum's top side
+  }
+  if (dv('beam') === 'on') { const len = 1.4, a = round ? Math.PI / 2 - deg(+(dv('ptilt') ?? 75)) : 0, sp = 0.35; const cone = new THREE.CylinderGeometry(sp, 0.01, len, 32, 1, true).rotateX(Math.PI / 2).translate(0, 0, len / 2).rotateX(-a).translate(lens.x, lens.y, lens.z); own(cone, new THREE.MeshBasicMaterial({ color: 0xfff3d6, transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide })); } // the light thrown forward
+}
+/* a smart speaker: a fabric puck with four dots (mini), a fabric pill standing up (tall), or a ball with a light ring at its foot (ball) */
+function aispeakerGeo(group, W, D, H) {
+  const own = meshIn(group), st = S.style || 'mini', fab = Object.assign(new THREE.MeshPhysicalMaterial({ roughness: 1, sheen: 0.8, sheenRoughness: 0.5, sheenColor: new THREE.Color(0xffffff) }), { color: mats.foam.color }), cz = -D / 2, dark = new THREE.MeshStandardMaterial({ color: 0x2b2c2f, roughness: 0.6 }), dot = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.8 });
+  if (st === 'mini') {
+    const R = W / 2, b = H * 0.35; own(new THREE.CylinderGeometry(R * 0.96, R * 0.9, b, 48).translate(0, b / 2, cz), dark); // the base
+    const top = new THREE.LatheGeometry([new THREE.Vector2(R * 0.97, b - 0.001), new THREE.Vector2(R, b), new THREE.Vector2(R, H - H * 0.35), new THREE.Vector2(R * 0.85, H - H * 0.12), new THREE.Vector2(R * 0.5, H - 0.002), new THREE.Vector2(0, H)], 64).translate(0, 0, cz); own(top, fab); // the fabric dome
+    for (let i = 0; i < 4; i++) own(new THREE.SphereGeometry(0.0018, 10, 8).translate(-0.0105 + i * 0.007, H - 0.0008, cz), dot); // the four lights
+    group.userData.ctrlPt = new V3(0, H, cz);
+  } else if (st === 'tall') {
+    const w = W, d = D, bh = H; own(new RoundedBoxGeometry(w, bh, d, 8, Math.min(w, d) * 0.48).translate(0, bh / 2, cz), fab); // the pill, fabric all over
+    own(new RoundedBoxGeometry(w * 0.8, 0.006, d * 0.7, 3, 0.002).translate(0, 0.003, cz), dark); // its foot
+    for (let i = 0; i < 4; i++) own(new THREE.SphereGeometry(0.0022, 10, 8).translate(-0.012 + i * 0.008, bh * 0.62, 0.0006), dot); // the four lights through the fabric
+    group.userData.ctrlPt = new V3(0, bh - 0.002, cz);
+  } else {
+    const R = Math.min(W, H) / 2, cy = R; own(new THREE.SphereGeometry(R, 48, 32, 0, Math.PI * 2, 0, Math.PI * 0.82).translate(0, cy, cz), fab); // the ball, fabric over the top
+    own(new THREE.SphereGeometry(R * 0.99, 48, 12, 0, Math.PI * 2, Math.PI * 0.82, Math.PI * 0.18).translate(0, cy, cz), dark); // its flat foot
+    own(new THREE.TorusGeometry(R * Math.sin(Math.PI * 0.82) * 0.96, 0.002, 6, 64).rotateX(Math.PI / 2).translate(0, cy + R * Math.cos(Math.PI * 0.82) + 0.002, cz), new THREE.MeshStandardMaterial({ color: 0x4fc3f7, emissive: 0x4fc3f7, emissiveIntensity: 0.9 })); // the light ring
+    for (const sx of [-1, 1, 0]) own(new THREE.CircleGeometry(0.004, 16).rotateX(-Math.PI / 2).translate(sx * 0.013, 2 * R - 0.0004, cz), dark); // the keys on top
+    group.userData.ctrlPt = new V3(0, 2 * R, cz);
+  }
+}
 /* their rows */
 DETAIL.showerbooth = [{ k: 'sform', ko: '형태', en: 'Form', opts: [['sq', '사각 (여닫이)', 'Square (hinged door)'], ['quad', '코너 라운드 (슬라이딩)', 'Quadrant (sliding)']], def: 'sq' }, { k: 'sdoor', ko: '문', en: 'Door', opts: [['shut', '닫힘', 'Shut'], ['open', '열림', 'Open']], def: 'shut' }];
 DETAIL.showerR = [DR('headD', '헤드 지름', 'Head diameter', 150, 450, 250, 10)];
@@ -395,8 +480,11 @@ DETAIL.rack = [DR('cloth', '걸린 옷 (벌)', 'Clothes on it', 0, 20, 6, 1, '')
 DETAIL.locker = [{ k: 'lcols', ko: '가로 (열)', en: 'Columns', opts: [[1, '1열', '1'], [2, '2열', '2'], [3, '3열', '3'], [4, '4열', '4']], def: 3, apply: true }, { k: 'lrows', ko: '세로 (단)', en: 'Rows', opts: [[1, '1단', '1'], [2, '2단', '2'], [3, '3단', '3'], [4, '4단', '4']], def: 2, apply: true }, { k: 'ldoor', ko: '문', en: 'Door', opts: [['shut', '닫힘', 'Shut'], ['open', '하나 열기', 'One open']], def: 'shut' }];
 DETAIL.tent = [{ k: 'tpose', ko: '사용하기 자세', en: 'Pose in use', opts: [['sit', '안에 앉기', 'Sit inside'], ['lie', '안에 눕기', 'Lie inside'], ['out', '밖에 서기', 'Stand outside']], def: 'sit' }, { k: 'tdoor', ko: '문', en: 'Door', opts: [['open', '말아 올림', 'Rolled up'], ['shut', '닫힘', 'Shut']], def: 'open' }];
 DETAIL.loft = [{ ...DR('deckH', '침대 바닥 높이', 'Bed deck height', 1000, 1700, 1400, 10), apply: true }, { k: 'lower', ko: '아래층', en: 'Below', opts: [['desk', '책상', 'Desk'], ['bed', '침대 (2층 침대)', 'Bed (bunk)'], ['none', '비움', 'Empty']], def: 'desk' }, { k: 'ldfit', ko: '책상 높이', en: 'Desk height', opts: [['fit', '앉은 사람에 맞춤', 'Fit the seated person'], ['set', '직접', 'Set']], def: 'fit', show: () => loftDesk() }, { ...DR('ldeskH', '책상 높이 (직접)', 'Desk height (set)', 400, 800, 740, 10), show: () => loftDesk() && dv('ldfit') === 'set' }, { k: 'lchair', ko: '의자', en: 'Chair', opts: [['std', '기본 의자', 'Standard'], ['low', '낮은 의자 (사람에 맞춤)', 'Low (fits the person)']], def: 'std', show: () => loftDesk() }, { k: 'lfoot', ko: '발받침', en: 'Footrest', opts: [['off', '없음', 'None'], ['on', '있음 (발이 뜨는 만큼)', 'On (as high as the feet hang)']], def: 'off', show: () => loftDesk() }];
+DETAIL.lightswitch = [{ k: 'swform', ko: '형태', en: 'Form', opts: [['wide', '와이드 (세로 긴 버튼)', 'Wide rockers'], ['square', '사각 (평판)', 'Square, flat']], def: 'wide', apply: true }, { k: 'gang', ko: '버튼 수', en: 'Buttons', opts: [[1, '1구', '1'], [2, '2구', '2'], [3, '3구', '3'], [4, '4구', '4']], def: 2 }];
+DETAIL.styler = [{ k: 'hangers', ko: '옷걸이', en: 'Hangers', opts: [[3, '3개', '3'], [4, '4개', '4'], [5, '5개', '5']], def: 3 }, { k: 'clothes', ko: '걸린 옷', en: 'Clothes on it', opts: [['on', '보이기', 'Show'], ['off', '숨기기', 'Hide']], def: 'on' }];
+DETAIL.projector = [{ k: 'pform', ko: '형태', en: 'Form', opts: [['box', '큐브 (손잡이)', 'Cube with a strap'], ['round', '원통 (거치대)', 'Drum in a cradle']], def: 'box' }, { ...DR('ptilt', '기울기 (원통)', 'Tilt (drum)', 0, 120, 75, 5, '°'), show: () => dv('pform') === 'round' }, { k: 'beam', ko: '빛 (투사)', en: 'Beam', opts: [['off', '끄기', 'Off'], ['on', '켜기', 'On']], def: 'off' }];
 DETAIL.toilet = [{ k: 'bidet', ko: '비데', en: 'Bidet seat', opts: [['off', '없음', 'None'], ['on', '있음', 'On']], def: 'off' }];
-const NEWGEO = { showerbooth: showerBoothGeo, showerH: showerHGeo, showerR: showerRGeo, ebrush: ebrushGeo, patio: patioGeo, sunbed: sunbedGeo, charger: chargerGeo, tray: trayGeo, plant: plantGeo, perfume: perfumeGeo, candle: candleGeo, petri: petriGeo, flask: flaskGeo, beaker: beakerGeo, locker: lockerGeo, rack: rackGeo, tent: tentGeo, loft: loftBedGeo };
+const NEWGEO = { styler: stylerGeo, projector: projectorGeo, aispeaker: aispeakerGeo, showerbooth: showerBoothGeo, showerH: showerHGeo, showerR: showerRGeo, ebrush: ebrushGeo, patio: patioGeo, sunbed: sunbedGeo, charger: chargerGeo, tray: trayGeo, plant: plantGeo, perfume: perfumeGeo, candle: candleGeo, petri: petriGeo, flask: flaskGeo, beaker: beakerGeo, locker: lockerGeo, rack: rackGeo, tent: tentGeo, loft: loftBedGeo };
 /* lying on the sun lounger (the back as raised, the legs out along it) and sitting on the patio set's front chair */
 const sunLie = () => S.source === 'box' && S.look === 'sunbed' && S.mode === 'use' && !carried() && S.place === 'floor';
 const tentIn = (p) => S.source === 'box' && S.look === 'tent' && S.mode === 'use' && !carried() && S.place === 'floor' && (dv('tpose') ?? 'sit') === p; // inside the tent: sitting up or lying on the pad
