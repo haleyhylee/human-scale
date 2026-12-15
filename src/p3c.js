@@ -3673,14 +3673,23 @@ function tennisGeo(group, W, D, H) {
   own(net.translate(0, 0.914 / 2 + 0.03, cz), new THREE.MeshStandardMaterial({ color: 0x1b1c1f, transparent: true, opacity: 0.5, side: THREE.DoubleSide })); own(new THREE.BoxGeometry(W + 1.83, 0.05, 0.01).translate(0, 0.914, cz), white); // the net, sagging to 91.4 cm in the middle; its tape
 }
 function hoopGeo(group, W, D, H) {
-  const own = meshIn(group), white = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, roughness: 0.2 }), dark = new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.5 }), rim = 3.05 * (H / 3.95), rr = 0.2286, bz = -2 * rr - 0.15, pz = -D + 0.45;
+  const own = meshIn(group), white = new THREE.MeshStandardMaterial({ color: 0xcfdbe3, transparent: true, opacity: 0.7, roughness: 0.15 }), dark = new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.5 }), rim = 3.05 * (H / 3.95), rr = 0.2286, bz = -2 * rr - 0.15, pz = -D + 0.45;
   own(new RoundedBoxGeometry(1.0, 0.45, 0.9, 3, 0.05).translate(0, 0.225, -D + 0.45), mats.foam); // the base
   own(new THREE.BoxGeometry(0.12, rim + 0.1, 0.12).translate(0, (rim + 0.1) / 2 + 0.3, pz), dark); // the pole
   own(rodGeo(new V3(0, rim + 0.3, pz), new V3(0, rim + 0.1, bz - 0.05), 0.04), dark); own(rodGeo(new V3(0, rim - 0.2, pz), new V3(0, rim + 0.05, bz - 0.05), 0.035), dark); // the arm out to the board
-  own(new THREE.BoxGeometry(W, H - rim + 0.15, 0.03).translate(0, (H + rim - 0.15) / 2, bz), white); // the board
+  const bh = H - rim + 0.15, by = (H + rim - 0.15) / 2, edge = new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.5 });
+  own(new THREE.BoxGeometry(W - 0.06, bh - 0.06, 0.02).translate(0, by, bz), white); // the board, clear acrylic tinted so it reads on a white page
+  for (const sy of [-1, 1]) own(new THREE.BoxGeometry(W, 0.03, 0.035).translate(0, by + sy * (bh / 2 - 0.015), bz), edge); for (const sx of [-1, 1]) own(new THREE.BoxGeometry(0.03, bh, 0.035).translate(sx * (W / 2 - 0.015), by, bz), edge); // its frame
   for (const [w, h, y] of [[0.59, 0.05, rim + 0.025], [0.59, 0.05, rim + 0.45 - 0.025]]) own(new THREE.BoxGeometry(w, h, 0.005).translate(0, y, bz + 0.018), new THREE.MeshBasicMaterial({ color: 0xd8262e })); for (const sx of [-1, 1]) own(new THREE.BoxGeometry(0.05, 0.45, 0.005).translate(sx * 0.27, rim + 0.225, bz + 0.018), new THREE.MeshBasicMaterial({ color: 0xd8262e })); // the square over the rim
-  own(new THREE.TorusGeometry(rr, 0.01, 10, 48).rotateX(Math.PI / 2).translate(0, rim, bz + 0.15 + rr), new THREE.MeshStandardMaterial({ color: 0xe0561a, roughness: 0.4, metalness: 0.4 })); // the rim
-  own(new THREE.CylinderGeometry(rr, rr * 0.6, 0.42, 16, 4, true).translate(0, rim - 0.21, bz + 0.15 + rr), new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true })); // the net
+  const rimM = new THREE.MeshStandardMaterial({ color: 0xe0561a, roughness: 0.4, metalness: 0.4 }), rc = bz + 0.15 + rr, f0 = bz + 0.01; // the rim's centre; the board's face
+  own(new THREE.TorusGeometry(rr, 0.01, 10, 48).rotateX(Math.PI / 2).translate(0, rim, rc), rimM); // the rim
+  own(new THREE.BoxGeometry(0.26, 0.14, 0.012).translate(0, rim - 0.06, f0 + 0.006), rimM); // the bracket's plate, bolted to the board
+  for (const sx of [-1, 1]) { own(new THREE.BoxGeometry(0.012, 0.012, rc - rr - f0 + 0.01).translate(sx * 0.07, rim - 0.004, (f0 + rc - rr) / 2), rimM); own(rodGeo(new V3(sx * 0.07, rim - 0.12, f0 + 0.01), new V3(sx * 0.05, rim - 0.005, rc - rr + 0.005), 0.007), rimM); } // the arms out to the rim and the braces under them
+  own(new THREE.BoxGeometry(0.13, 0.008, rc - rr - f0).translate(0, rim - 0.006, (f0 + rc - rr) / 2), rimM); // the flange under the rim's back
+  const net = new THREE.MeshStandardMaterial({ color: 0x8f959c, roughness: 0.9 }), nS = 12, nH = 0.42, top = (i) => new V3(Math.cos((i / nS) * Math.PI * 2) * rr, rim - 0.01, rc + Math.sin((i / nS) * Math.PI * 2) * rr);
+  const at = (i, t) => { const a = (i / nS) * Math.PI * 2, r = rr * (1 - 0.4 * t); return new V3(Math.cos(a) * r, rim - 0.01 - nH * t, rc + Math.sin(a) * r); };
+  for (let i = 0; i < nS; i++) for (const d of [1, -1]) { const pts = []; for (let k = 0; k <= 4; k++) pts.push(at(i + d * k * 0.5, k / 4)); own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 12, 0.0035, 5), net); } // the net: cords crossing in diamonds, narrowing down
+  own(new THREE.TorusGeometry(rr * 0.6, 0.004, 6, 32).rotateX(Math.PI / 2).translate(0, rim - 0.01 - nH, rc), net); // its bottom edge
 }
 function goalGeo(group, W, D, H) {
   const own = meshIn(group), white = new THREE.MeshStandardMaterial({ color: 0xf6f6f4, roughness: 0.4 }), r = 0.06, net = new THREE.MeshBasicMaterial({ color: 0xdddddd, wireframe: true, transparent: true, opacity: 0.6 });
