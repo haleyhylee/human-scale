@@ -314,34 +314,33 @@ function lockerGeo(group, W, D, H) {
   }
 }
 
-/* a dome tent: the fly a pillow-shaped dome over the floor (W across, D deep, H high), two poles crossing corner to corner over it,
-   a bathtub floor in grey up the walls, the door on the front rolled up (or zipped shut), seams over the top, guy lines out to pegs */
+/* a dome tent: the fly over a rectangle (W across, D deep, H high), two poles crossing corner to corner on clips, a dark bathtub band round the
+   bottom, a D-shaped door on the front (the tan inner tent showing when it is open, the fly with its zip round it when shut), guy lines to pegs */
+const maskMat = (m, glsl, key) => { m.onBeforeCompile = (sh) => { sh.vertexShader = 'varying vec3 vOP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vOP = position;'); sh.fragmentShader = 'varying vec3 vOP;\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', glsl + '\n#include <clipping_planes_fragment>'); }; m.customProgramCacheKey = () => key; return m; }; // drawn only where glsl does not discard (by the point's own position)
 function tentGeo(group, W, D, H) {
-  const own = meshIn(group), cz = -D / 2, N = 44, ex = 0.42, open = dv('tdoor') !== 'shut', dark = new THREE.MeshStandardMaterial({ color: 0x3a3c40, roughness: 0.85, side: THREE.DoubleSide });
-  const cloth = TOP_MAT.cloth.clone(); cloth.side = THREE.DoubleSide; cloth.color = mats.foam.color;
-  if (tentIn('sit') || tentIn('lie')) Object.assign(cloth, { transparent: true, opacity: 0.38, depthWrite: false }); // someone inside: the fly see-through, so the body shows
-  own(new RoundedBoxGeometry(Math.min(1.85, W - 0.2), TENT_PAD, Math.min(0.56, D * 0.4), 2, 0.01).translate(0, TENT_PAD / 2 + 0.002, -D / 2), new THREE.MeshStandardMaterial({ color: 0x3d5a73, roughness: 0.8 })); // a sleeping pad down the middle
-  const f = (u, v) => Math.pow(Math.max(0, (1 - u * u) * (1 - v * v)), ex), P = (u, v, o = 0) => { const y = H * f(u, v), x = (u * W) / 2, z = cz + (v * D) / 2, r = new V3(x, y, z - cz); const l = r.length() || 1; return new V3(x + (o * x) / l, y + (o * y) / l, z + (o * (z - cz)) / l); };
-  const door = (u, v, y) => open && v > 0.2 && Math.abs(u) < 0.46 * Math.pow(Math.max(0, 1 - (y / (0.8 * H)) ** 2), 0.35); // the doorway, on the front wall
-  const pos = [], body = [], band = [], idx = (i, j) => i * (N + 1) + j;
-  for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) { const p = P(-1 + (2 * i) / N, -1 + (2 * j) / N); pos.push(p.x, p.y, p.z); }
-  const Y = (k) => pos[k * 3 + 1], U = (k) => -1 + (2 * Math.floor(k / (N + 1))) / N, Vv = (k) => -1 + (2 * (k % (N + 1))) / N;
-  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) for (const t of [[idx(i, j), idx(i, j + 1), idx(i + 1, j)], [idx(i + 1, j), idx(i, j + 1), idx(i + 1, j + 1)]]) {
-    if (t.every((k) => door(U(k), Vv(k), Y(k)))) continue;
-    (t.every((k) => Y(k) < 0.09) ? band : body).push(...t);
+  const own = meshIn(group), cz = -D / 2, N = 56, open = dv('tdoor') !== 'shut', inside = tentIn('sit') || tentIn('lie'), see = (m) => (inside ? Object.assign(m, { transparent: true, opacity: 0.38, depthWrite: false }) : m);
+  const cloth = see(TOP_MAT.cloth.clone()); cloth.side = THREE.DoubleSide; cloth.color = mats.foam.color;
+  const f = (u, v) => Math.sqrt(Math.max(0, 1 - Math.abs(u) ** 2.6)) * Math.sqrt(Math.max(0, 1 - Math.abs(v) ** 2.2)); // steep walls, a broad top
+  const P = (u, v, o = 0) => { const x = (u * W) / 2, y = H * f(u, v), z = (v * D) / 2, l = Math.hypot(x, y, z) || 1; return new V3(x + (o * x) / l, y + (o * y) / l, cz + z + (o * z) / l); };
+  const surf = (o) => { const pos = [], idx = []; for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) { const p = P(-1 + (2 * i) / N, -1 + (2 * j) / N, o); pos.push(p.x, p.y, p.z); } for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const a = i * (N + 1) + j, b = a + N + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; };
+  own(surf(0), cloth); // the fly
+  const band = Math.min(0.15, H * 0.12), dark = 0x2c2d30, n = (x) => x.toFixed(4);
+  own(surf(0.0015), see(maskMat(new THREE.MeshStandardMaterial({ color: dark, roughness: 0.7, side: THREE.DoubleSide }), `if (vOP.y > ${n(band)}) discard;`, 'tentBand' + n(band)))); // the bathtub band, a clean edge at its height
+  const a = Math.min(W * 0.22, 0.5), yb = band + 0.03, h = H * 0.8 - yb, zf = n(cz), door = `float dq = pow(abs(vOP.x) / ${n(a)}, 2.6) + pow(max(vOP.y - ${n(yb)}, 0.0) / ${n(h)}, 2.6); bool inD = vOP.z > ${zf} && vOP.y > ${n(yb)} && dq < 1.0; bool trim = inD && (dq > 0.86 || vOP.y < ${n(yb + 0.014)});`;
+  own(surf(0.0025), see(maskMat(new THREE.MeshStandardMaterial({ color: open ? 0xb48c5c : mats.foam.color.getHex(), roughness: 0.85, side: THREE.DoubleSide }), door + ' if (!inD || trim) discard;', 'tentDoor' + [a, yb, h, cz].map(n).join()))); // the door: the inner tent (open) or the fly (shut)
+  own(surf(0.003), see(maskMat(new THREE.MeshStandardMaterial({ color: mats.foam.color.clone().multiplyScalar(0.62).getHex(), roughness: 0.6, side: THREE.DoubleSide }), door + ' if (!trim) discard;', 'tentTrim' + [a, yb, h, cz].map(n).join()))); // its zip and binding round the edge
+  if (inside) own(new RoundedBoxGeometry(Math.min(1.85, W - 0.25), TENT_PAD, Math.min(0.56, D * 0.4), 2, 0.01).translate(0, TENT_PAD / 2 + 0.002, cz), new THREE.MeshStandardMaterial({ color: 0x3d5a73, roughness: 0.8 })); // a sleeping pad under whoever is in it
+  own(new THREE.PlaneGeometry(W - 0.02, D - 0.02).rotateX(-Math.PI / 2).translate(0, 0.002, cz), new THREE.MeshStandardMaterial({ color: dark, roughness: 0.9 })); // the floor
+  const pole = new THREE.MeshStandardMaterial({ color: 0x6f6a5e, roughness: 0.35, metalness: 0.5 }), red = new THREE.MeshStandardMaterial({ color: 0xd2232a, roughness: 0.5 }), M = 48;
+  for (const sg of [-1, 1]) {
+    const pts = []; for (let k = 0; k <= M; k++) { const t = -0.99 + (1.98 * k) / M; pts.push(P(t, sg * t, 0.014)); } own(tubeAlong(pts, 0.0055, 80), pole); // the pole, over the top corner to corner
+    for (let k = 3; k < M - 2; k += 5) { const p = pts[k], tg = pts[k + 1].clone().sub(pts[k - 1]).normalize(); own(new THREE.TorusGeometry(0.009, 0.0035, 6, 14).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0, 0, 1), tg)).translate(p.x, p.y, p.z), red); } // the clips holding the fly
+    for (const e of [pts[0], pts[M]]) { own(new THREE.CylinderGeometry(0.011, 0.011, 0.05, 12).translate(e.x, 0.025, e.z), red); own(new THREE.ConeGeometry(0.004, 0.03, 8).rotateX(Math.PI).translate(e.x * 1.02, 0.01, cz + (e.z - cz) * 1.02), red); } // the red pole ends in their corner grommets, a peg beside
   }
-  for (const [list, m] of [[body, cloth], [band, dark]]) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(list); g.computeVertexNormals(); own(g, m); }
-  own(new THREE.PlaneGeometry(W - 0.01, D - 0.01).rotateX(-Math.PI / 2).translate(0, 0.002, cz), dark); // the floor
-  const pole = new THREE.MeshStandardMaterial({ color: 0x2b2d31, roughness: 0.4, metalness: 0.4 }), M = 36;
-  for (const s of [-1, 1]) { const pts = []; for (let k = 0; k <= M; k++) { const t = -0.995 + (1.99 * k) / M; pts.push(P(t, s * t, 0.012)); } own(tubeAlong(pts, 0.0065, 60), pole); for (const e of [pts[0], pts[M]]) own(new THREE.CylinderGeometry(0.012, 0.012, 0.04, 10).translate(e.x, 0.02, e.z), pole); } // the poles, out to a foot at each corner
-  const seam = new THREE.MeshStandardMaterial({ color: mats.foam.color.clone().multiplyScalar(0.72), roughness: 0.8 });
-  for (const [a, b] of [[0, 1], [1, 0]]) { const pts = []; for (let k = 0; k <= M; k++) { const t = -0.97 + (1.94 * k) / M; pts.push(P(a * t, b * t, 0.003)); } own(tubeAlong(pts, 0.0025, 60), seam); } // the seams over the top
-  if (open) { const vt = Math.sqrt(1 - Math.pow(0.8, 1 / ex)), c = P(0, vt * 0.86, 0.033), w = 0.62 * W * 0.46; own(new THREE.CylinderGeometry(0.035, 0.035, w, 20).rotateZ(Math.PI / 2).translate(c.x, c.y, c.z), cloth); for (const sx of [-1, 1]) own(new THREE.TorusGeometry(0.04, 0.004, 6, 16).rotateY(Math.PI / 2).translate(sx * w * 0.3, c.y, c.z), dark); } // the door rolled up over the opening, tied with two loops
-  else { const pts = []; for (let k = 0; k <= M; k++) { const a = Math.PI * (k / M), y = 0.8 * H * Math.sin(a) ** 0.9, u = -0.46 * Math.cos(a), v = Math.sqrt(Math.max(0, 1 - Math.pow(Math.max(y / H, 0.001), 1 / ex) / (1 - u * u))); pts.push(P(u, v, 0.004)); } own(tubeAlong(pts, 0.003, 60), dark); } // the zip round the shut door
   const line = [], pegs = [];
-  for (const [u, v, dx, dz] of [[-0.8, 0, -0.55, 0], [0.8, 0, 0.55, 0], [0, -0.8, 0, -0.55], [0, 0.8, 0, 0.55]]) { const a = P(u, v, 0.01), g = new V3(a.x + dx, 0, a.z + dz); line.push(a.x, a.y, a.z, g.x, 0.03, g.z); pegs.push(g); } // guy lines from the walls out to pegs
-  const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(line, 3)); group.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x6b6e73 })));
-  for (const g of pegs) own(new THREE.CylinderGeometry(0.006, 0.003, 0.06, 8).translate(g.x, 0.02, g.z), pole);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const p = P(sx * 0.55, sz * 0.55, 0.016), g = new V3(p.x + sx * 0.65, 0, p.z + sz * 0.65); line.push(p.x, p.y, p.z, g.x, 0.02, g.z); pegs.push(g); } // guy lines from high on the poles out past the corners
+  const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(line, 3)); group.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x8e9297 })));
+  for (const g of pegs) own(new THREE.CylinderGeometry(0.005, 0.002, 0.05, 8).translate(g.x, 0.02, g.z), red);
 }
 /* a loft bed: four posts, the bed deck up top on rails and slats with a mattress, a guard rail round it, a ladder at the front's right end;
    under it a desk across the back on cleats, a shelf over the desk, low rails to brace it */
