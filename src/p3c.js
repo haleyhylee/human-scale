@@ -3049,10 +3049,10 @@ function panGeo(group, W, D, H) {
 /* a pot: straight sides, a rolled rim, a loop handle on each side, no lid */
 const POT_LOOP = 0.036, POT_LOOP_W = 0.05; // a side handle: a squared loop, its bar this far out from the pot's wall and straight across the fingers (±POT_LOOP_W), room inside for them hooked round it
 /* the side handle's path, out from the wall (x 0) to its bar (x POT_LOOP) and back, round-cornered; z across */
-function potLoopGeo() {
-  const L = POT_LOOP, w = POT_LOOP_W, rc = 0.012, P = [];
+function potLoopGeo(R = 1) {
+  const L = POT_LOOP, w = POT_LOOP_W, rc = 0.012, P = [], rA = R * 0.996, e = Math.sqrt(Math.max(0, rA * rA - (w - 0.006) * (w - 0.006))) - R - 0.002 - 0.0015; // the ends run back into the curved wall (it falls away from x 0 at ±w)
   const arc = (cx, cz, a0, a1) => { for (let i = 0; i <= 6; i++) { const a = a0 + ((a1 - a0) * i) / 6; P.push(new V3(cx + rc * Math.cos(a), 0, cz + rc * Math.sin(a))); } };
-  P.push(new V3(-0.004, 0, -w)); arc(L - rc, -w + rc, -Math.PI / 2, 0); arc(L - rc, w - rc, 0, Math.PI / 2); P.push(new V3(-0.004, 0, w));
+  P.push(new V3(e, 0, -w)); P.push(new V3(e / 2, 0, -w)); arc(L - rc, -w + rc, -Math.PI / 2, 0); arc(L - rc, w - rc, 0, Math.PI / 2); P.push(new V3(e / 2, 0, w)); P.push(new V3(e, 0, w));
   return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P, false, 'catmullrom', 0.05), 48, 0.006, 10, false);
 }
 function potGeo(group, W, D, H) {
@@ -3061,7 +3061,11 @@ function potGeo(group, W, D, H) {
   const body = panBody(); // gloss by default, as the pan
   own(new THREE.LatheGeometry(wall, 72).translate(0, 0, cz), body); // the body, in the product's colour
   own(new THREE.TorusGeometry(R - t / 2, 0.003, 8, 64).rotateX(Math.PI / 2).translate(0, H, cz), body);
-  for (const sx of [-1, 1]) own(potLoopGeo().rotateY(sx > 0 ? 0 : Math.PI).translate(sx * (R + 0.002), H * 0.82, cz), frameMat(mats.pad)); // side handles, looping outward, in the handle material
+  for (const sx of [-1, 1]) {
+    own(potLoopGeo(R).rotateY(sx > 0 ? 0 : Math.PI).translate(sx * (R + 0.002), H * 0.82, cz), frameMat(mats.pad)); // side handles, looping outward, in the handle material
+    for (const sz of [-1, 1]) { const rA = R * 0.996, a = Math.asin(Math.min(0.95, POT_LOOP_W / rA)), x = Math.cos(a) * rA, z = sz * Math.sin(a) * rA; // a riveted bracket where each end meets the wall, flat on it
+      own(new THREE.CylinderGeometry(0.011, 0.011, 0.004, 20).rotateZ(Math.PI / 2).rotateY(-sx * sz * a).translate(sx * (x + 0.0012 * Math.cos(a)), H * 0.82, cz + z + sz * 0.0012 * Math.sin(a)), frameMat(mats.pad)); }
+  }
   group.userData.potHandles = [-1, 1].map((sx) => new V3(sx * (R + 0.002 + POT_LOOP), H * 0.82, cz));
   if (dv('plid') === 'on') { // the lid: a low glass dome sitting in the rim, a steel band round it, a black knob
     const dome = Math.min(0.025, R * 0.22), gl = new THREE.MeshPhysicalMaterial({ color: 0xd9e4e8, roughness: 0.05, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide });
