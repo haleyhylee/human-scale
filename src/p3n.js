@@ -827,14 +827,14 @@ const mbedLay = () => { const care = (dv('mkind') || 'home') === 'care', W = S.w
   const hz = -fr - ml + Lb, n = twin === 'split' ? 2 : 1, dw = n === 2 ? (W - (care ? 0.12 : 0.1) - 0.012) / 2 : W - (care ? 0.12 : 0.1); return { care, W, D, fr, ml, mt, dk, top: dk + mt, twin, n, dw, a, kn, Lb, Ls, Lt, hz, zf: -fr }; };
 const mbedLie = () => S.source === 'box' && S.look === 'mbed' && S.mode === 'use' && !carried() && S.place === 'floor';
 function mbedGeo(group, W, D, H) {
-  const own = meshIn(group), M = gMats(), L = mbedLay(), cz = -D / 2, cloth = new THREE.MeshStandardMaterial({ color: 0xf4f3ef, roughness: 0.95 }), band = new THREE.MeshStandardMaterial({ color: L.care ? 0x3d4a5c : 0x8d8f93, roughness: 0.9 }), steel = new THREE.MeshStandardMaterial({ color: 0xe9e9e6, roughness: 0.4, metalness: 0.3 }), plastic = new THREE.MeshStandardMaterial({ color: 0xe6e4df, roughness: 0.55 });
+  const own = meshIn(group), M = gMats(), L = mbedLay(), cz = -D / 2, cloth = new THREE.MeshStandardMaterial({ color: 0xf4f3ef, roughness: 0.95 }), band = new THREE.MeshStandardMaterial({ color: L.care ? 0x3d4a5c : 0x8d8f93, roughness: 0.9 }), steel = new THREE.MeshStandardMaterial({ color: 0xe9e9e6, roughness: 0.4, metalness: 0.3 }), plastic = mats.foam;
   const soft = Object.assign(new THREE.MeshPhysicalMaterial({ roughness: 1, sheen: 0.6, sheenRoughness: 0.6, sheenColor: new THREE.Color(0xffffff) }), { color: mats.foam.color });
   const mat = L.care ? new THREE.MeshStandardMaterial({ color: 0x3d4a5c, roughness: 0.6 }) : cloth; // the care bed's mattress: a wipe-clean cover
   const deck = (x, w, a, kn) => { // the hinged deck and its mattress, sections chained: back (up from the hinge), seat (flat), thigh (up), calf (down again)
     const sec = (g, len, dir) => { const o = meshIn(g), z0 = dir * len / 2; o(new THREE.BoxGeometry(w, 0.012, len - 0.004).translate(0, 0.006, z0), M.dark); o(new RoundedBoxGeometry(w, L.mt, len + 0.01, 3, Math.min(0.03, L.mt * 0.3)).translate(0, 0.012 + L.mt / 2, z0), mat); if (!L.care) o(new THREE.BoxGeometry(w + 0.002, L.mt * 0.45, len + 0.012).translate(0, 0.012 + L.mt * 0.32, z0), band); }; // the board, the mattress (a band round a home mattress's sides)
     const root = new THREE.Group(); root.position.set(x, L.dk, L.hz); group.add(root);
     const back = new THREE.Group(); back.rotation.x = a; root.add(back); sec(back, L.Lb, -1);
-    const pl = meshIn(back); pl(new RoundedBoxGeometry(Math.min(w * 0.75, 0.62), 0.12, 0.38, 4, 0.05).translate(0, 0.012 + L.mt + 0.05, -L.Lb + 0.24), cloth); // the pillow
+    const pl = meshIn(back); const ps = mbedLie() && S.A && !S.A.lyingOff ? clamp(lieHeadS(S.A, lieHipOff(S.A, 0.12)) - 0.03, 0.3, L.Lb - 0.17) : L.Lb - 0.24; pl(new RoundedBoxGeometry(Math.min(w * 0.75, 0.62), 0.12, 0.38, 4, 0.05).translate(0, 0.012 + L.mt + 0.05, -ps), cloth); // the pillow, under the head of the person lying there
     const seat = new THREE.Group(); root.add(seat); sec(seat, L.Ls, 1);
     const th = new THREE.Group(); th.position.z = L.Ls; th.rotation.x = -kn; root.add(th); sec(th, L.Lt, 1);
     const calf = new THREE.Group(); calf.position.z = L.Lt; calf.rotation.x = kn * 1.12; th.add(calf); sec(calf, L.ml - L.Lb - L.Ls - L.Lt, 1);
@@ -936,14 +936,17 @@ const sunLie = () => S.source === 'box' && (S.look === 'sunbed' || S.look === 'm
 const tentIn = (p) => S.source === 'box' && S.look === 'tent' && S.mode === 'use' && !carried() && S.place === 'floor' && (dv('tpose') ?? 'sit') === p; // inside the tent: sitting up or lying on the pad
 const TENT_PAD = 0.03; // the sleeping pad's thickness
 const patioSit = () => S.source === 'box' && S.look === 'patio' && S.mode === 'use' && S.place === 'floor' && +(dv('chairs') ?? 4) > 0;
-const sunLay = () => { if (S.look === 'mbed') { const L = mbedLay(); return { zb: L.hz, a: L.a, top: L.top, kn: L.kn, x: L.n === 2 ? -(L.dw + 0.012) / 2 : 0 }; } const D = S.d / 1000, bl = Math.min(0.72, D * 0.38); return { zb: -(D - bl), a: deg(clamp(+(dv('back') ?? 45), 0, 80)) }; };
+const sunLay = () => { if (S.look === 'mbed') { const L = mbedLay(); return { zb: L.hz, a: L.a, t: 0.012 + L.mt, top: L.top, kn: L.kn, x: L.n === 2 ? -(L.dw + 0.012) / 2 : 0 }; } const D = S.d / 1000, bl = Math.min(0.72, D * 0.38); return { zb: -(D - bl), a: deg(clamp(+(dv('back') ?? 45), 0, 80)) }; };
+/* lying back on a raised back rest: how far in front of its hinge the hips sit (m), so the seat takes the buttocks and the rest takes the back (no gap behind) */
+const lieHipOff = (A, def) => { const sl = sunLay(), a = sl.a, t = sl.t || 0, d1 = 0.055 * A.H, d2 = 0.5 * (A.hipD || 0.2) + 0.01; return a > deg(8) ? clamp((t + d2 - (t + d1) * Math.cos(a)) / Math.sin(a), 0, Math.max(def, 0.25)) : def; }; // the rest pivots at its foot, t under its top face
+const lieHeadS = (A, off) => { const sl = sunLay(), a = sl.a; return ((sl.t || 0) + 0.055 * A.H) * Math.sin(a) - off * Math.cos(a) + 0.43 * A.H; }; // how far up the rest from its hinge the head lies
 const sunFlex = () => -(90 - (sunLay().a * 180) / Math.PI); // the trunk laid back along the back rest: 90° back when it is flat
 const patioChairZ = () => -S.d / 2000 + Math.max(S.w, S.d) / 2000 + 0.28; // the front chair's middle (product's own frame)
 const campSit = () => S.source === 'box' && S.look === 'campchair' && S.mode === 'use' && S.place === 'floor';
 function seatSpecial(A) { // set the seat up for these two; true when done
   const k = S.scale;
   if (campSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: (S.h / 1000 * 0.45 - 0.035) * k, hipZ: 0, seatEdge: 0.36 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // in the sagging seat
-  if (sunLie()) { const sl = sunLay(), kr = sl.kn ?? 0, kn = kr ? Math.asin(Math.min(0.9, (A.thigh - 0.12 * k) * Math.sin(kr) / A.thigh)) : 0, top = (sunLay().top ?? S.h / 1000) * k, py = top + 0.055 * A.H; Object.assign(A, { seated: true, chair: 'product', seatTop: top, hipZ: 0, seatEdge: A.thigh, seatRound: null, lounge: false, parked: false, thighA: kn, headRecline: deg(Math.max(8, 30 - (sunLay().a * 180) / Math.PI * 0.3)), footrest: { y: py - A.ankleY - 0.045 + (kr ? (mbedLay().Lt * Math.sin(kr) - 0.3 * Math.sin(kr * 0.12)) * k : 0), z: A.thigh + A.shank, zMin: -5, zMax: 5 } }); return true; } // the thighs and shins straight out along the cushion, the heels on it
+  if (sunLie()) { const sl = sunLay(), kr = sl.kn ?? 0, kn = kr ? Math.asin(Math.min(0.9, (A.thigh - 0.12 * k) * Math.sin(kr) / A.thigh)) : 0, top = (sunLay().top ?? S.h / 1000) * k, py = top + 0.055 * A.H; Object.assign(A, { seated: true, chair: 'product', seatTop: top, hipZ: 0, seatEdge: A.thigh, seatRound: null, lounge: false, parked: false, thighA: kn, headRecline: S.look === 'mbed' ? deg(12) : deg(Math.max(8, 30 - (sunLay().a * 180) / Math.PI * 0.3)), footrest: { y: py - A.ankleY - 0.045 + (kr ? (mbedLay().Lt * Math.sin(kr) - 0.3 * Math.sin(kr * 0.12)) * k : 0), z: A.thigh + A.shank, zMin: -5, zMax: 5 } }); return true; } // the thighs and shins straight out along the cushion, the heels on it
   if (tentIn('sit')) { const top = TENT_PAD * k, py = top + 0.055 * A.H; Object.assign(A, { seated: true, chair: 'product', seatTop: top, hipZ: 0, seatEdge: A.thigh, seatRound: null, lounge: false, parked: false, thighA: 0, headRecline: 0, footrest: { y: py - A.ankleY - 0.045, z: A.thigh + A.shank, zMin: -5, zMax: 5 } }); return true; } // on the pad, the legs straight out toward the door
   if (patioSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: 0.4625 * k, hipZ: 0, seatEdge: 0.3 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; }
   return false;
@@ -951,7 +954,7 @@ function seatSpecial(A) { // set the seat up for these two; true when done
 function placeSpecial() { // after the usual layout: on the lounger's cushion with the hips by the hinge, or on the front chair facing the table
   if (!S.A || !S.A.seated) return;
   let at = null, ry = Math.PI;
-  if (sunLie()) { const sl = sunLay(); at = new V3(sl.x ?? 0, 0, sl.zb + (S.look === 'mbed' ? 0.12 : 0.1)); ry = 0; } // facing the foot end: the legs run toward the front, the back lies back on the raised rest
+  if (sunLie()) { const sl = sunLay(); at = new V3(sl.x ?? 0, 0, sl.zb + lieHipOff(S.A, S.look === 'mbed' ? 0.12 : 0.1)); ry = 0; } // facing the foot end: the legs run toward the front, the back lies back on the raised rest
   else if (tentIn('sit')) { at = new V3(0, 0, -S.d / 1000 * 0.72); ry = 0; } // back of the middle, facing the door
   else if (campSit()) { at = new V3(0, 0, -S.d / 1000 * 0.62); ry = 0; } // the hips at the back of the sling, facing out
   else if (patioSit()) at = new V3(0, 0, patioChairZ() + 0.09); // the hips a little back on the seat

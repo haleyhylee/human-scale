@@ -56,6 +56,7 @@ function refresh(o = {}) {
   const pose = poseNow(); S.pose = pose;
   applyPose(pose);
   placeExtras(pose);
+  if (S.source === 'box' && S.look === 'pinmic' && S.place === 'head') { human.updateMatrixWorld(true); buildProduct(); placeExtras(pose); } // a pin mic is laid on this body's skin: built again on the pose just set
   scene.updateMatrixWorld(true);
   renderChecks(); renderDims(); updateTags(); syncUI(); updateToast();
   if (o.refit === 'soft' ? softFit() : o.refit) fitView();
