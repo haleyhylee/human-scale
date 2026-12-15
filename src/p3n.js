@@ -319,6 +319,8 @@ function lockerGeo(group, W, D, H) {
 function tentGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, N = 44, ex = 0.42, open = dv('tdoor') !== 'shut', dark = new THREE.MeshStandardMaterial({ color: 0x3a3c40, roughness: 0.85, side: THREE.DoubleSide });
   const cloth = TOP_MAT.cloth.clone(); cloth.side = THREE.DoubleSide; cloth.color = mats.foam.color;
+  if (tentIn('sit') || tentIn('lie')) Object.assign(cloth, { transparent: true, opacity: 0.38, depthWrite: false }); // someone inside: the fly see-through, so the body shows
+  own(new RoundedBoxGeometry(Math.min(1.85, W - 0.2), TENT_PAD, Math.min(0.56, D * 0.4), 2, 0.01).translate(0, TENT_PAD / 2 + 0.002, -D / 2), new THREE.MeshStandardMaterial({ color: 0x3d5a73, roughness: 0.8 })); // a sleeping pad down the middle
   const f = (u, v) => Math.pow(Math.max(0, (1 - u * u) * (1 - v * v)), ex), P = (u, v, o = 0) => { const y = H * f(u, v), x = (u * W) / 2, z = cz + (v * D) / 2, r = new V3(x, y, z - cz); const l = r.length() || 1; return new V3(x + (o * x) / l, y + (o * y) / l, z + (o * (z - cz)) / l); };
   const door = (u, v, y) => open && v > 0.2 && Math.abs(u) < 0.46 * Math.pow(Math.max(0, 1 - (y / (0.8 * H)) ** 2), 0.35); // the doorway, on the front wall
   const pos = [], body = [], band = [], idx = (i, j) => i * (N + 1) + j;
@@ -334,7 +336,7 @@ function tentGeo(group, W, D, H) {
   for (const s of [-1, 1]) { const pts = []; for (let k = 0; k <= M; k++) { const t = -0.995 + (1.99 * k) / M; pts.push(P(t, s * t, 0.012)); } own(tubeAlong(pts, 0.0065, 60), pole); for (const e of [pts[0], pts[M]]) own(new THREE.CylinderGeometry(0.012, 0.012, 0.04, 10).translate(e.x, 0.02, e.z), pole); } // the poles, out to a foot at each corner
   const seam = new THREE.MeshStandardMaterial({ color: mats.foam.color.clone().multiplyScalar(0.72), roughness: 0.8 });
   for (const [a, b] of [[0, 1], [1, 0]]) { const pts = []; for (let k = 0; k <= M; k++) { const t = -0.97 + (1.94 * k) / M; pts.push(P(a * t, b * t, 0.003)); } own(tubeAlong(pts, 0.0025, 60), seam); } // the seams over the top
-  if (open) { const vt = Math.sqrt(1 - Math.pow(0.8, 1 / ex)), c = P(0, vt * 0.98, 0.03), w = 0.62 * W * 0.46; own(new THREE.CylinderGeometry(0.035, 0.035, w, 20).rotateZ(Math.PI / 2).translate(c.x, c.y - 0.03, c.z), cloth); for (const sx of [-1, 1]) own(new THREE.TorusGeometry(0.04, 0.004, 6, 16).rotateY(Math.PI / 2).translate(sx * w * 0.3, c.y - 0.03, c.z), dark); } // the door rolled up over the opening, tied with two loops
+  if (open) { const vt = Math.sqrt(1 - Math.pow(0.8, 1 / ex)), c = P(0, vt * 0.86, 0.033), w = 0.62 * W * 0.46; own(new THREE.CylinderGeometry(0.035, 0.035, w, 20).rotateZ(Math.PI / 2).translate(c.x, c.y, c.z), cloth); for (const sx of [-1, 1]) own(new THREE.TorusGeometry(0.04, 0.004, 6, 16).rotateY(Math.PI / 2).translate(sx * w * 0.3, c.y, c.z), dark); } // the door rolled up over the opening, tied with two loops
   else { const pts = []; for (let k = 0; k <= M; k++) { const a = Math.PI * (k / M), y = 0.8 * H * Math.sin(a) ** 0.9, u = -0.46 * Math.cos(a), v = Math.sqrt(Math.max(0, 1 - Math.pow(Math.max(y / H, 0.001), 1 / ex) / (1 - u * u))); pts.push(P(u, v, 0.004)); } own(tubeAlong(pts, 0.003, 60), dark); } // the zip round the shut door
   const line = [], pegs = [];
   for (const [u, v, dx, dz] of [[-0.8, 0, -0.55, 0], [0.8, 0, 0.55, 0], [0, -0.8, 0, -0.55], [0, 0.8, 0, 0.55]]) { const a = P(u, v, 0.01), g = new V3(a.x + dx, 0, a.z + dz); line.push(a.x, a.y, a.z, g.x, 0.03, g.z); pegs.push(g); } // guy lines from the walls out to pegs
@@ -379,12 +381,14 @@ DETAIL.flask = [DR('fill', '채움 (%)', 'Fill (%)', 0, 95, 40, 1, '%')];
 DETAIL.beaker = DETAIL.flask;
 DETAIL.rack = [DR('cloth', '걸린 옷 (벌)', 'Clothes on it', 0, 20, 6, 1, ''), { k: 'wheels', ko: '바퀴', en: 'Casters', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }];
 DETAIL.locker = [{ k: 'lcols', ko: '가로 (열)', en: 'Columns', opts: [[1, '1열', '1'], [2, '2열', '2'], [3, '3열', '3'], [4, '4열', '4']], def: 3, apply: true }, { k: 'lrows', ko: '세로 (단)', en: 'Rows', opts: [[1, '1단', '1'], [2, '2단', '2'], [3, '3단', '3'], [4, '4단', '4']], def: 2, apply: true }, { k: 'ldoor', ko: '문', en: 'Door', opts: [['shut', '닫힘', 'Shut'], ['open', '하나 열기', 'One open']], def: 'shut' }];
-DETAIL.tent = [{ k: 'tdoor', ko: '문', en: 'Door', opts: [['open', '말아 올림', 'Rolled up'], ['shut', '닫힘', 'Shut']], def: 'open' }];
+DETAIL.tent = [{ k: 'tpose', ko: '사용하기 자세', en: 'Pose in use', opts: [['sit', '안에 앉기', 'Sit inside'], ['lie', '안에 눕기', 'Lie inside'], ['out', '밖에 서기', 'Stand outside']], def: 'sit' }, { k: 'tdoor', ko: '문', en: 'Door', opts: [['open', '말아 올림', 'Rolled up'], ['shut', '닫힘', 'Shut']], def: 'open' }];
 DETAIL.loft = [{ ...DR('deckH', '침대 바닥 높이', 'Bed deck height', 1000, 1700, 1400, 10), apply: true }, { k: 'ldesk', ko: '아래 책상', en: 'Desk under it', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }];
 DETAIL.toilet = [{ k: 'bidet', ko: '비데', en: 'Bidet seat', opts: [['off', '없음', 'None'], ['on', '있음', 'On']], def: 'off' }];
 const NEWGEO = { showerbooth: showerBoothGeo, showerH: showerHGeo, showerR: showerRGeo, ebrush: ebrushGeo, patio: patioGeo, sunbed: sunbedGeo, charger: chargerGeo, tray: trayGeo, plant: plantGeo, perfume: perfumeGeo, candle: candleGeo, petri: petriGeo, flask: flaskGeo, beaker: beakerGeo, locker: lockerGeo, rack: rackGeo, tent: tentGeo, loft: loftBedGeo };
 /* lying on the sun lounger (the back as raised, the legs out along it) and sitting on the patio set's front chair */
 const sunLie = () => S.source === 'box' && S.look === 'sunbed' && S.mode === 'use' && !carried() && S.place === 'floor';
+const tentIn = (p) => S.source === 'box' && S.look === 'tent' && S.mode === 'use' && !carried() && S.place === 'floor' && (dv('tpose') ?? 'sit') === p; // inside the tent: sitting up or lying on the pad
+const TENT_PAD = 0.03; // the sleeping pad's thickness
 const patioSit = () => S.source === 'box' && S.look === 'patio' && S.mode === 'use' && S.place === 'floor' && +(dv('chairs') ?? 4) > 0;
 const sunLay = () => { const D = S.d / 1000, bl = Math.min(0.72, D * 0.38); return { zb: -(D - bl), a: deg(clamp(+(dv('back') ?? 45), 0, 80)) }; };
 const sunFlex = () => -(90 - (sunLay().a * 180) / Math.PI); // the trunk laid back along the back rest: 90° back when it is flat
@@ -392,6 +396,7 @@ const patioChairZ = () => -S.d / 2000 + Math.max(S.w, S.d) / 2000 + 0.28; // the
 function seatSpecial(A) { // set the seat up for these two; true when done
   const k = S.scale;
   if (sunLie()) { const top = S.h / 1000 * k, py = top + 0.055 * A.H; Object.assign(A, { seated: true, chair: 'product', seatTop: top, hipZ: 0, seatEdge: A.thigh, seatRound: null, lounge: false, parked: false, thighA: 0, headRecline: deg(Math.max(8, 30 - (sunLay().a * 180) / Math.PI * 0.3)), footrest: { y: py - A.ankleY - 0.045, z: A.thigh + A.shank, zMin: -5, zMax: 5 } }); return true; } // the thighs and shins straight out along the cushion, the heels on it
+  if (tentIn('sit')) { const top = TENT_PAD * k, py = top + 0.055 * A.H; Object.assign(A, { seated: true, chair: 'product', seatTop: top, hipZ: 0, seatEdge: A.thigh, seatRound: null, lounge: false, parked: false, thighA: 0, headRecline: 0, footrest: { y: py - A.ankleY - 0.045, z: A.thigh + A.shank, zMin: -5, zMax: 5 } }); return true; } // on the pad, the legs straight out toward the door
   if (patioSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: 0.4625 * k, hipZ: 0, seatEdge: 0.3 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; }
   return false;
 }
@@ -399,6 +404,7 @@ function placeSpecial() { // after the usual layout: on the lounger's cushion wi
   if (!S.A || !S.A.seated) return;
   let at = null, ry = Math.PI;
   if (sunLie()) { at = new V3(0, 0, sunLay().zb + 0.1); ry = 0; } // facing the foot end: the legs run toward the front, the back lies back on the raised rest
+  else if (tentIn('sit')) { at = new V3(0, 0, -S.d / 1000 * 0.72); ry = 0; } // back of the middle, facing the door
   else if (patioSit()) at = new V3(0, 0, patioChairZ() + 0.09); // the hips a little back on the seat
   if (!at) return;
   holder.updateMatrixWorld(true); const w = holder.localToWorld(at); if (human.parent) human.parent.worldToLocal(w);

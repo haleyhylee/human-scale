@@ -4865,6 +4865,10 @@ function layoutHuman0() {
     const zHead = zPil - S.A.headH - 0.01, zFoot = -b.fr * k - 0.02; // the neck at the pillow's edge, the whole head on it; a tall body slides up (never past the head end) to keep its feet on
     human.position.set(0, b.top * k - 0.02 - bx.min.y, Math.max(zTop, Math.min(zHead, zFoot - (bx.max.z - bx.min.z))) - bx.min.z); // sunk a little into the mattress
   }
+  if (typeof tentIn === 'function' && tentIn('lie')) { // in the tent: on the back on the pad, along the tent's length, the head to the left
+    const k = S.scale; human.position.set(0, 0, 0); human.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeRotationY(Math.PI / 2).multiply(LIE_M)); human.updateMatrixWorld(true);
+    const bx = new THREE.Box3().setFromObject(human); human.position.set(-(bx.min.x + bx.max.x) / 2, (TENT_PAD + 0.002) * k - 0.01 - bx.min.y, -S.d / 2000 * k - (bx.min.z + bx.max.z) / 2);
+  }
 }
 const LIE_M = new THREE.Matrix4().makeBasis(new V3(1, 0, 0), new V3(0, 0, -1), new V3(0, 1, 0)); // the body's up along −z (head to the headboard), its front up
 /* the desk mirror hugged: the chest leans in to it, the chin rests on top of its frame (on the depth, a little in from its front), the arms go
@@ -4992,6 +4996,7 @@ function hugPose() {
   return { P, arms };
 }
 const lyingOnBed = () => S.source === 'box' && S.look === 'bed' && !!holder.userData.bed && !S.A.seated && S.mode === 'use';
+const lyingFlat = () => lyingOnBed() || (typeof tentIn === 'function' && tentIn('lie')); // on the back, the arms down the sides: in bed, or in the tent
 
 function layoutProduct() {
   const P = dims();
