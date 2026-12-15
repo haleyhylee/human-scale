@@ -268,6 +268,22 @@ function beakerGeo(group, W, D, H) {
 }
 /* a clothes rack: two uprights on feet, the rail across the top, casters if wanted; shirts and coats on hangers along it */
 function rackGeo(group, W, D, H) {
+  const rf = dv('rform') || 'single';
+  if (rf === 'double') { // two rails one over the other in a black frame on T feet
+    const own = meshIn(group), cz = -D / 2, blk = new THREE.MeshStandardMaterial({ color: 0x1c1c1e, roughness: 0.45, metalness: 0.3 }), F = dv('rcol') === 'black' ? blk : mats.foam, b = 0.025;
+    for (const sx of [-1, 1]) { const x = sx * (W / 2 - b / 2); own(new THREE.BoxGeometry(b, H - 0.03, b).translate(x, 0.03 + (H - 0.03) / 2, cz), F); own(new THREE.BoxGeometry(0.03, 0.03, D).translate(x, 0.015, cz), F); for (const z of [-0.02, -D + 0.02]) own(new THREE.CylinderGeometry(0.012, 0.012, 0.006, 12).translate(x, 0.003, z), blk); } // the posts on their feet
+    const r1 = H - b / 2, r2 = H * 0.5; for (const y of [r1, r2]) own(new THREE.BoxGeometry(W, b, b).translate(0, y, cz), F); own(new THREE.BoxGeometry(W - 2 * b, b * 0.8, b * 0.8).translate(0, 0.05, cz), F); // the two rails, a low bar
+    if (Math.round(+(dv('cloth') ?? 6)) > 0) { hangClothes(group, -W / 2 + b, W / 2 - b, r1, cz, r1 - r2 - 0.12, Math.max(D, 0.35), 3, b / 2); hangClothes(group, -W / 2 + b, W / 2 - b, r2, cz, r2 - 0.12, Math.max(D, 0.35), 8, b / 2); }
+    return; }
+  if (rf === 'system') { // a metal system wardrobe: posts in bays, a shelf on top, rails, shelves down one bay, a bottom shelf
+    const own = meshIn(group), cz = -D / 2, F = mats.foam, pr = 0.012, nb = Math.max(1, Math.round(W / 0.8)), bw = W / nb, shelf = new THREE.MeshStandardMaterial({ color: 0xf5f4f0, roughness: 0.5 });
+    for (let i = 0; i <= nb; i++) for (const z of [-0.03, -D + 0.03]) own(new THREE.CylinderGeometry(pr, pr, H - 0.01, 16).translate(-W / 2 + i * bw, (H - 0.01) / 2 + 0.01, z), F); // the posts
+    const sh = (x, w, y) => { own(new THREE.BoxGeometry(w, 0.018, D - 0.03).translate(x, y, cz), shelf); for (const z of [-0.03, -D + 0.03]) own(new THREE.CylinderGeometry(0.006, 0.006, w, 10).rotateZ(Math.PI / 2).translate(x, y - 0.0135, z), F); };
+    for (let i = 0; i < nb; i++) { const x = -W / 2 + (i + 0.5) * bw; sh(x, bw, H - 0.04); sh(x, bw, 0.08); // the top and bottom shelves
+      if (i % 2 === 1) { for (const y of [H * 0.38, H * 0.62]) { sh(x, bw, y); if (+(dv('cloth') ?? 6) > 0) foldedStacks(group, x - bw / 2 + 0.03, x + bw / 2 - 0.03, y + 0.009, cz, D, 0.22, 5 + i); } }
+      else { const ry = H - 0.14; own(new THREE.CylinderGeometry(0.011, 0.011, bw, 16).rotateZ(Math.PI / 2).translate(x, ry, cz), F); for (const ex of [x - bw / 2, x + bw / 2]) own(new THREE.CylinderGeometry(0.008, 0.008, D - 0.06, 12).rotateX(Math.PI / 2).translate(ex, ry, cz), F); // the rail on cross bars between the front and back posts
+        if (+(dv('cloth') ?? 6) > 0) hangClothes(group, x - bw / 2, x + bw / 2, ry, cz, ry - 0.2, D, 4 + i, 0.011); } }
+    return; }
   const own = meshIn(group), cz = -D / 2, F = mats.foam, tr = 0.0125, wh = dv('wheels') !== 'off' ? 0.06 : 0, n = Math.round(clamp(+(dv('cloth') ?? 6), 0, 20));
   for (const s of [-1, 1]) { const x = s * (W / 2 - tr); own(new THREE.CylinderGeometry(tr, tr, H - wh - 0.03, 20).translate(x, wh + 0.03 + (H - wh - 0.03) / 2, cz), F); own(new RoundedBoxGeometry(0.04, 0.03, D, 2, 0.008).translate(x, wh + 0.015, cz), F); // an upright on its foot
     if (wh) for (const z of [-0.03, -D + 0.03]) { own(new THREE.CylinderGeometry(0.025, 0.025, 0.02, 20).rotateZ(Math.PI / 2).translate(x, 0.025, z), mats.stemBlack); own(new THREE.BoxGeometry(0.03, wh - 0.025, 0.02).translate(x, 0.025 + (wh - 0.025) / 2, z), mats.trim); } }
@@ -842,6 +858,40 @@ function mbedGeo(group, W, D, H) {
   own(new RoundedBoxGeometry(0.05, 0.12, 0.025, 2, 0.01).translate(W / 2 + 0.015, L.top + 0.05, L.hz + 0.15), plastic); { const k = new THREE.CatmullRomCurve3([new V3(W / 2 - 0.03, fy, L.hz), new V3(W / 2 + 0.03, fy + 0.05, L.hz + 0.08), new V3(W / 2 + 0.015, L.top - 0.01, L.hz + 0.15)]); own(new THREE.TubeGeometry(k, 12, 0.003, 6), M.dark); } // the hand control on its cord
   group.userData.ctrlPt = new V3(W / 2 + 0.03, L.top + 0.07, L.hz + 0.15);
 }
+
+/* ---------- a wardrobe with choices: doors (2-4, a mirror on one), drawers under them, what is inside (a rail, two rails, shelves, or half and half), clothes in it; doors shut, open or none ---------- */
+const CLOTH_COLS = [0xe9e4da, 0x2f3a4a, 0x9a7b5c, 0x3f5a46, 0xc9ccd2, 0x7b2f35, 0x1f1f22, 0xd8c39b, 0xbfc8d6, 0xe8d9c4];
+function hangClothes(group, x0, x1, ry, zc, maxLen, depth, seed = 5, railR = 0.012) { // shirts and coats on hangers, side-on along a rail
+  let s = seed; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647), n = Math.max(1, Math.floor((x1 - x0) / 0.07)), wood = TOP_MAT.wood;
+  for (let i = 0; i < n; i++) { const x = x0 + 0.04 + ((x1 - x0 - 0.08) * i) / Math.max(1, n - 1), g = new THREE.Group(); g.position.set(x, ry + railR - 0.0165, zc); g.rotation.y = Math.PI / 2; group.add(g); const m = meshIn(g), sw = Math.min(depth * 0.9, 0.44), L = Math.min(maxLen, 0.55 + rnd() * 0.5), coat = rnd() < 0.3;
+    m(new THREE.TorusGeometry(0.018, 0.0016, 6, 16, Math.PI * 1.3).rotateZ(-0.3), mats.metal); m(new THREE.CylinderGeometry(0.0016, 0.0016, 0.044, 6).translate(0, -0.034, 0), mats.metal); m(new THREE.BoxGeometry(sw, 0.012, 0.012).translate(0, -0.06, 0), wood);
+    const sh = new THREE.Shape(), hw = sw / 2, nk = 0.045, y0 = -0.055; sh.moveTo(-nk, y0); sh.lineTo(-hw, y0 - 0.05); sh.lineTo(-hw - 0.025, y0 - L * 0.6); sh.lineTo(-hw + 0.025, y0 - L * 0.6); sh.lineTo(-hw + 0.035, y0 - L); sh.lineTo(hw - 0.035, y0 - L); sh.lineTo(hw - 0.025, y0 - L * 0.6); sh.lineTo(hw + 0.025, y0 - L * 0.6); sh.lineTo(hw, y0 - 0.05); sh.lineTo(nk, y0); sh.quadraticCurveTo(0, y0 - 0.03, -nk, y0);
+    m(new THREE.ExtrudeGeometry(sh, { depth: coat ? 0.04 : 0.02, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006, bevelSegments: 2 }).translate(0, 0, -(coat ? 0.02 : 0.01)), new THREE.MeshStandardMaterial({ color: CLOTH_COLS[(i + seed) % CLOTH_COLS.length], roughness: 0.92 })); }
+}
+function foldedStacks(group, x0, x1, y, zc, depth, maxH, seed = 3) { // folded clothes in piles on a shelf
+  let s = seed; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647), n = Math.max(1, Math.floor((x1 - x0) / 0.3)), w = Math.min(0.28, (x1 - x0) / n - 0.03);
+  for (let i = 0; i < n; i++) { const cx = x0 + ((i + 0.5) * (x1 - x0)) / n; let yy = y; const k = 2 + Math.floor(rnd() * 4); for (let j = 0; j < k && yy - y < maxH - 0.05; j++) { const h = 0.035 + rnd() * 0.02; const own = meshIn(group); own(new RoundedBoxGeometry(w, h, Math.min(depth * 0.75, 0.3), 2, 0.012).translate(cx + (rnd() - 0.5) * 0.01, yy + h / 2, zc), new THREE.MeshStandardMaterial({ color: CLOTH_COLS[(i * 3 + j + seed) % CLOTH_COLS.length], roughness: 0.95 })); yy += h; } }
+}
+function wardrobeSolid(group, W, D, H, mat) {
+  const own = meshIn(group), B = topMat(mat), K = kit(group, B), X = kit(group, mats.frame), base = 0.06, t = 0.02, zb = -0.02, cd = D - 0.02, cz = zb - cd / 2;
+  const nDr = Math.round(clamp(+(dv('wdrw') ?? 0), 0, 3)), drH = 0.2, y0 = base + nDr * drH, nd = +(dv('wdoors') ?? 0) || (W < 1.1 ? 2 : W < 1.6 ? 3 : 4), dmode = dv('wdoor') || 'shut', lay = dv('wlay') || 'hang', cloth = dv('wcloth') !== 'off', ix = W / 2 - t;
+  for (const sx of [-1, 1]) K.box(t, H - base, cd, sx * (W / 2 - t / 2), base + (H - base) / 2, cz); K.box(W, t, cd, 0, H - t / 2, cz); K.box(W - 2 * t, t, cd, 0, base + t / 2, cz); K.box(W - 2 * t, H - base - 2 * t, 0.008, 0, base + (H - base) / 2, zb - cd + 0.004); // the carcass
+  if (nDr) { K.box(W - 2 * t, t, cd, 0, y0 + t / 2, cz); for (let i = 0; i < nDr; i++) { const y = base + i * drH; K.box(W - 0.008, drH - 0.006, 0.019, 0, y + drH / 2, -0.0095, 0, 0.003); X.box(Math.min(0.4, W * 0.4), 0.012, 0.014, 0, y + drH - 0.05, 0.007); } } // drawers under the doors, each with a bar pull
+  const two = lay === 'mix' || nd >= 4 || W >= 1.3, bays = two ? [[-ix, -t / 2], [t / 2, ix]] : [[-ix, ix]]; if (two) K.box(t, H - y0 - t - (nDr ? t : t), cd - 0.02, 0, y0 + (nDr ? t : t) + (H - y0 - 2 * t) / 2, cz - 0.01); // a partition down the middle
+  bays.forEach(([a, b], bi) => { const kind = lay === 'mix' ? (bi === 0 ? 'hang' : 'shelf') : lay, bw = b - a, mx = (a + b) / 2, rail = (y) => X.rod(new V3(a + 0.002, y, cz), new V3(b - 0.002, y, cz), 0.012);
+    if (kind === 'shelf') { const n = Math.max(2, Math.floor((H - y0 - 0.1) / 0.33)), step = (H - y0 - t) / (n + 1); for (let i = 1; i <= n; i++) { const y = y0 + t + i * step; K.box(bw, 0.018, cd - 0.05, mx, y, cz - 0.01); if (cloth) foldedStacks(group, a + 0.02, b - 0.02, y + 0.009, cz, cd, step - 0.02, 3 + i + bi); } if (cloth) foldedStacks(group, a + 0.02, b - 0.02, y0 + t, cz, cd, step - 0.02, 2 + bi); }
+    else if (kind === 'double') { const r1 = H - 0.16, mid = y0 + (H - y0) * 0.5; K.box(bw, 0.018, cd - 0.05, mx, H - 0.09, cz - 0.01); rail(r1); K.box(bw, 0.018, cd - 0.05, mx, mid + 0.06, cz - 0.01); rail(mid); if (cloth) { hangClothes(group, a, b, r1, cz, r1 - mid - 0.16, cd, 7 + bi); hangClothes(group, a, b, mid, cz, mid - y0 - 0.12, cd, 2 + bi); } }
+    else { const r1 = H - 0.16; K.box(bw, 0.018, cd - 0.05, mx, H - 0.09, cz - 0.01); rail(r1); if (cloth) hangClothes(group, a, b, r1, cz, r1 - y0 - 0.12, cd, 4 + bi); } });
+  const hy = Math.min(1.1, H * 0.5), dw = W / nd, dh = H - y0 - 0.006, dy = y0 + dh / 2 + 0.003, mirror = dv('wmirror') === 'on';
+  group.userData.wardrobe = { rail: H - 0.12, shelf: H - 0.06, handle: hy, hx: W / 2 - dw + 0.04 };
+  if (dmode === 'none') return;
+  for (let i = 0; i < nd; i++) { const l = -W / 2 + i * dw, hingeR = i >= nd / 2, hx = hingeR ? l + dw : l, g = new THREE.Group(); g.position.set(hx, 0, 0); group.add(g);
+    if (dmode === 'open') g.rotation.y = (hingeR ? 1 : -1) * deg(100);
+    const cx = l + dw / 2 - hx, Kd = kit(g, B), Xd = kit(g, mats.frame); Kd.box(dw - 0.004, dh, 0.019, cx, dy, -0.0095, 0, 0.003);
+    if (mirror && i === 0) meshIn(g)(new THREE.BoxGeometry(dw - 0.05, dh - 0.08, 0.003).translate(cx, dy, 0.0015), mats.metal); // a full-length mirror on the first door
+    const px = cx + (hingeR ? -1 : 1) * (dw / 2 - 0.04); Xd.rod(new V3(px, hy - 0.2, PULL_Z), new V3(px, hy + 0.2, PULL_Z), 0.006); for (const py of [hy - 0.19, hy + 0.19]) Xd.rod(new V3(px, py, -0.001), new V3(px, py, PULL_Z), 0.004); // the long bar pull by its free edge
+    if (i === nd - 1 && dmode === 'shut') group.userData.door = { g, max: deg(80), hinge: new V3(hx, 0, 0), hold: true }; }
+}
 /* their rows */
 DETAIL.showerbooth = [{ k: 'sform', ko: '형태', en: 'Form', opts: [['sq', '사각 (여닫이)', 'Square (hinged door)'], ['quad', '코너 라운드 (슬라이딩)', 'Quadrant (sliding)']], def: 'sq' }, { k: 'sdoor', ko: '문', en: 'Door', opts: [['shut', '닫힘', 'Shut'], ['open', '열림', 'Open']], def: 'shut' }];
 DETAIL.showerR = [DR('headD', '헤드 지름', 'Head diameter', 150, 450, 250, 10)];
@@ -855,7 +905,7 @@ DETAIL.candle = [{ k: 'cform', ko: '형태', en: 'Form', opts: [['jar', '유리 
 DETAIL.petri = [{ k: 'agar', ko: '배지 (내용물)', en: 'Agar in it', opts: [['on', '보이기', 'Show'], ['off', '비우기', 'Empty']], def: 'on' }];
 DETAIL.flask = [DR('fill', '채움 (%)', 'Fill (%)', 0, 95, 40, 1, '%')];
 DETAIL.beaker = DETAIL.flask;
-DETAIL.rack = [DR('cloth', '걸린 옷 (벌)', 'Clothes on it', 0, 20, 6, 1, ''), { k: 'wheels', ko: '바퀴', en: 'Casters', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }];
+DETAIL.rack = [{ k: 'rform', ko: '형태', en: 'Kind', opts: [['single', '1단 행거', 'Single rail'], ['double', '2단 행거', 'Two rails'], ['system', '시스템 행거 (선반)', 'System, with shelves']], def: 'single' }, DR('cloth', '걸린 옷 (벌)', 'Clothes on it', 0, 20, 6, 1, ''), { k: 'wheels', ko: '바퀴', en: 'Casters', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on', show: () => (dv('rform') || 'single') === 'single' }, { k: 'rcol', ko: '프레임 색', en: 'Frame colour', opts: [['plain', '제품 색', 'Product colour'], ['black', '블랙', 'Black']], def: 'plain', show: () => dv('rform') === 'double' }];
 DETAIL.locker = [{ k: 'lcols', ko: '가로 (열)', en: 'Columns', opts: [[1, '1열', '1'], [2, '2열', '2'], [3, '3열', '3'], [4, '4열', '4']], def: 3, apply: true }, { k: 'lrows', ko: '세로 (단)', en: 'Rows', opts: [[1, '1단', '1'], [2, '2단', '2'], [3, '3단', '3'], [4, '4단', '4']], def: 2, apply: true }, { k: 'ldoor', ko: '문', en: 'Door', opts: [['shut', '닫힘', 'Shut'], ['open', '하나 열기', 'One open']], def: 'shut' }];
 DETAIL.tent = [{ k: 'tpose', ko: '사용하기 자세', en: 'Pose in use', opts: [['sit', '안에 앉기', 'Sit inside'], ['lie', '안에 눕기', 'Lie inside'], ['out', '밖에 서기', 'Stand outside']], def: 'sit' }, { k: 'tdoor', ko: '문', en: 'Door', opts: [['open', '말아 올림', 'Rolled up'], ['shut', '닫힘', 'Shut']], def: 'open' }];
 DETAIL.loft = [{ ...DR('deckH', '침대 바닥 높이', 'Bed deck height', 1000, 1700, 1400, 10), apply: true }, { k: 'lower', ko: '아래층', en: 'Below', opts: [['desk', '책상', 'Desk'], ['bed', '침대 (2층 침대)', 'Bed (bunk)'], ['none', '비움', 'Empty']], def: 'desk' }, { k: 'ldfit', ko: '책상 높이', en: 'Desk height', opts: [['fit', '앉은 사람에 맞춤', 'Fit the seated person'], ['set', '직접', 'Set']], def: 'fit', show: () => loftDesk() }, { ...DR('ldeskH', '책상 높이 (직접)', 'Desk height (set)', 400, 800, 740, 10), show: () => loftDesk() && dv('ldfit') === 'set' }, { k: 'lchair', ko: '의자', en: 'Chair', opts: [['std', '기본 의자', 'Standard'], ['low', '낮은 의자 (사람에 맞춤)', 'Low (fits the person)']], def: 'std', show: () => loftDesk() }, { k: 'lfoot', ko: '발받침', en: 'Footrest', opts: [['off', '없음', 'None'], ['on', '있음 (발이 뜨는 만큼)', 'On (as high as the feet hang)']], def: 'off', show: () => loftDesk() }];

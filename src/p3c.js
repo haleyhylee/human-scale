@@ -347,7 +347,9 @@ const DETAIL = {
   pstool: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cyl', '원기둥', 'Cylinder'], ['cube', '큐브', 'Cube'], ['frame', '프레임', 'Frame'], ['legs', '다리', 'Legs']], def: 'cyl' }, DR('seatT', '좌판 두께', 'Seat thickness', 15, 90, 40), DR('legT', '다리 굵기', 'Leg thickness', 15, 60, 28), MAT_ROW, ANOD_ROW, { ...FRAME_ROW('black', true), show: () => !['solid', 'cyl', 'cube'].includes(dv('form')) }],
   stool: [{ k: 'btable', ko: '바 테이블', en: 'Bar table', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }, DR('btH', '바 테이블 높이', 'Bar table height', 850, 1250, () => clamp(Math.round((S.h + 300) / 5) * 5, 850, 1250), 5), DR('ringH', '발받침 높이 (바닥에서)', 'Footrest height (from floor)', 100, 1000, () => Math.round(Math.max(180, S.h - 310) / 5) * 5, 5), DR('seatT', '좌판 두께', 'Seat thickness', 15, 90, 50), DR('legT', '다리 굵기', 'Leg thickness', 15, 60, 26), MAT_ROW, ANOD_ROW, { ...FRAME_ROW('black', true), show: () => !['solid', 'cyl', 'cube'].includes(dv('form')) }],
   sofa: [DR('backH', '등받이 높이(좌면 위)', 'Backrest above seat', 200, 800, 420, 5), FRAME_ROW('solid')], armchair: [DR('backH', '등받이 높이(좌면 위)', 'Backrest above seat', 200, 800, 420, 5), FRAME_ROW('solid')], // the frame: its legs
-  wardrobe: [{ k: 'form', ko: '형태', en: 'Form', opts: [['solid', '솔리드', 'Solid'], ['frame', '프레임', 'Frame']], def: 'solid' }, MAT_ROW, ANOD_ROW], // a frame: bars and glass, seen into
+  wardrobe: [{ k: 'form', ko: '형태', en: 'Form', opts: [['solid', '솔리드', 'Solid'], ['frame', '프레임', 'Frame']], def: 'solid' }, { k: 'wdoor', ko: '문', en: 'Doors', opts: [['shut', '닫힘', 'Shut'], ['open', '열림', 'Open'], ['none', '없음 (오픈형)', 'None (open)']], def: 'shut', show: () => dv('form') !== 'frame' },
+    { k: 'wdoors', ko: '문 개수', en: 'Door count', opts: [[0, '자동', 'Auto'], [2, '2짝', '2'], [3, '3짝', '3'], [4, '4짝', '4']], def: 0, show: () => dv('form') !== 'frame' }, { k: 'wlay', ko: '내부', en: 'Inside', opts: [['hang', '옷봉 1단', 'One rail'], ['double', '옷봉 2단', 'Two rails'], ['shelf', '선반', 'Shelves'], ['mix', '옷봉 + 선반', 'Rail + shelves']], def: 'hang', show: () => dv('form') !== 'frame' },
+    { k: 'wdrw', ko: '아래 서랍', en: 'Drawers below', opts: [[0, '없음', 'None'], [1, '1단', '1'], [2, '2단', '2'], [3, '3단', '3']], def: 0, show: () => dv('form') !== 'frame' }, { k: 'wmirror', ko: '거울 문', en: 'Mirror door', opts: [['off', '없음', 'Off'], ['on', '있음', 'On']], def: 'off', show: () => dv('form') !== 'frame' }, { k: 'wcloth', ko: '옷', en: 'Clothes', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on', show: () => dv('form') !== 'frame' }, MAT_ROW, ANOD_ROW], // a frame: bars and glass, seen into
   drawer: [{ k: 'form', ko: '형태', en: 'Form', opts: [['solid', '솔리드', 'Solid'], ['frame', '프레임', 'Frame']], def: 'solid' }, { k: 'tiers', ko: '서랍 수', en: 'Drawers', opts: [[1, '1단', '1'], [2, '2단', '2'], [3, '3단', '3'], [4, '4단', '4'], [5, '5단', '5'], [6, '6단', '6']], def: () => clamp(Math.round((S.h / 1000 - 0.08) / 0.19), 1, 6) }, { k: 'split', ko: '나누기', en: 'Split', opts: [['rows', '가로로 나누기', 'Stacked'], ['cols', '세로로 나누기', 'Side by side']], def: 'rows' }, { k: 'casters', ko: '바퀴', en: 'Casters', opts: [[0, '없음', 'None'], [1, '있음', 'On']], def: 0 }, DR('caster', '바퀴 지름', 'Caster diameter', 30, 100, 50, 5), { k: 'shelves', ko: '문 안 선반 수 (세로 나누기)', en: 'Shelves inside (side by side)', opts: [[0, '없음', 'None'], [1, '1단', '1'], [2, '2단', '2'], [3, '3단', '3']], def: 1 }],
   desk: TABLE_ROWS(25, 22, '옆판 두께', 'Side panel thickness', FRAME_ROW('same', true)), standing: [{ k: 'sdmode', ko: '쓰는 자세', en: 'Used', opts: [['stand', '서서', 'Standing'], ['sit', '앉아서', 'Sitting']], def: 'stand', apply: true }, ...TABLE_ROWS(25, 70, '기둥 굵기', 'Column thickness', FRAME_ROW('same', 'def'))], dining: TABLE_ROWS(30, 55, undefined, undefined, FRAME_ROW('same', true)), bar: TABLE_ROWS(35, 44, undefined, undefined, FRAME_ROW('same', true)), coffee: TABLE_ROWS(30, 50, '발 굵기', 'Foot thickness'),
   frame: [DR('frameT', '프레임 두께', 'Frame thickness', 2, 100, 10), MAT_ROW, ANOD_ROW],
@@ -905,7 +907,8 @@ function tableGeo(group, style, W, D, H, mat, keys = true, mouseX = 0.3) { // ke
       for (const y of [base + b / 2, H - b / 2]) { for (const sz of [0, 1]) X.box(W - 2 * b, b, b, 0, y, zb - b / 2 - sz * (cd - b)); for (const sx of [-1, 1]) X.box(b, b, cd - 2 * b, sx * (W / 2 - b / 2), y, zb - cd / 2); }
       for (const sx of [-1, 1]) G.box(0.004, ht - 2 * b, cd - 2 * b, sx * (W / 2 - b / 2), base + ht / 2, zb - cd / 2); // glass sides and back
       G.box(W - 2 * b, ht - 2 * b, 0.004, 0, base + ht / 2, zb - cd + b / 2);
-    } else { // the carcass's boards, hollow between them
+    } else { wardrobeSolid(group, W, D, H, mat); return; // doors, drawers, rails, shelves and clothes as chosen
+      // (the old carcass, kept for reference)
       for (const sx of [-1, 1]) K.box(t, H - base, cd, sx * (W / 2 - t / 2), base + (H - base) / 2, zb - cd / 2);
       K.box(W, t, cd, 0, H - t / 2, zb - cd / 2); K.box(W - 2 * t, t, cd, 0, base + t / 2, zb - cd / 2);
       K.box(W - 2 * t, H - base - 2 * t, 0.008, 0, base + (H - base) / 2, zb - cd + 0.004); // the back
@@ -5113,7 +5116,7 @@ function furnPoint(hand) {
     case 'dining': return new V3(hand ? 0.17 * k : 0, P.H, -0.2 * k); // beside the plate
     case 'coffee': return new V3(x, tableTop(), -0.06 * P.D - 0.06 * k + S.lift * LIFT_FWD * k); // just inside the near edge of the lifting panel
     case 'sink': { const sk = SINK(S.w / 1000, S.d / 1000); return new V3(hand ? 0.03 : 0, P.H - sk.depth * k + (hand ? 0.08 : 0), sk.bz * k + (hand ? 0.03 : 0)); } // in the bowl, where hands wash
-    case 'wardrobe': return new V3(hand ? 0.04 * k : 0, Math.min(1.1, (S.h / 1000) * 0.5) * k, hand ? 0.03 : 0.015); // a door handle
+    case 'wardrobe': return new V3(hand ? (holder.userData.wardrobe?.hx ?? 0.04) * k : 0, Math.min(1.1, (S.h / 1000) * 0.5) * k, hand ? 0.03 : 0.015); // a door handle
     case 'drawer': return new V3(drawerX() + (hand ? 0.03 : 0), drawerHandle(drawerCount(S.h / 1000) - 1) + (hand ? 0.012 : 0), hand ? 0.03 : 0.012); // the top drawer's handle
     case 'toilet': return new V3(0, P.H, -0.27 * S.scale); // the seat
     case 'carseat': case 'lounge': return new V3(0, P.H, -P.D / 2);
@@ -5623,7 +5626,7 @@ function planHands() {
     S.plan = { kind: 'pull', hp, F, W: at.clone().sub(inHand(F, c)) };
     S.pressLocal = at;
   } else if (st === 'wardrobe') { // the right door's long bar handle in a sideways fist: palm toward the bar, the bar near the finger roots, fingers round behind it (between it and the door), thumb up
-    const k = S.scale, bar = human.worldToLocal(product.localToWorld(new V3(0.04 * k, Math.min(1.1, (S.h / 1000) * 0.5) * k, PULL_Z * k))), rr = 0.006 * k;
+    const k = S.scale, bar = human.worldToLocal(product.localToWorld(new V3((holder.userData.wardrobe?.hx ?? 0.04) * k, Math.min(1.1, (S.h / 1000) * 0.5) * k, PULL_Z * k))), rr = 0.006 * k;
     const F = handFrame(new V3(1, 0, 0), new V3(0, 0, 1)), c = new V3(HD.palmT / 2 + rr + 0.002, 0.84 * HD.palmLen, 0), face = c.y + (PULL_Z - 0.0005) * k; // the door's face, along the fingers (hand y)
     const shape = { sdf3: (x, y, z) => Math.min(Math.hypot(x - c.x, y - c.y) - rr, face - y), curlPast: true };
     const f = HD.fingers.map((g) => solveClear(shape, new V3(0, g.y, g.z), UP, FAX, g.L, g.r, [95, 105, 85]));
