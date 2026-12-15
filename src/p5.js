@@ -249,8 +249,9 @@ function syncUI() {
     const set = (id, v) => { const e = $(id); if (document.activeElement !== e) e.value = v; };
     set('colHex', hex.toUpperCase()); set('colHex2', hex.toUpperCase()); $('colNow').style.background = hex; $('colDot').style.background = hex; set('colC', cm(R8)); set('colM', cm(G8)); set('colY', cm(B8)); set('colK', Math.round(k * 100)); set('colR', R8); set('colG', G8); set('colB', B8);
     if (!$('colSw').children.length) $('colSw').replaceChildren(...COL_SW.map((h) => { const b = document.createElement('button'); b.type = 'button'; b.style.background = h || tok('--foam'); b.dataset.c = h; return b; }));
+    { const nd = natDef(), b0 = [...$('colSw').children].find((b) => !b.dataset.c); if (b0) b0.style.background = nd || tok('--foam'); } // a product with a colour of its own (a cart's red): the default swatch shows that colour, not the orange
     const wd = whiteDef(), cur = S.color || (wd ? '#ffffff' : ''); // white things: no colour picked shows on the white swatch; the orange one picks orange
-    for (const b of $('colSw').children) { const h = b.dataset.c; b.title = h ? h.toUpperCase() : wd ? L('오렌지', 'Orange') : L('기본 (오렌지)', 'Default (orange)'); b.setAttribute('aria-pressed', String(h ? h === cur : wd ? S.color === foamHex() : !S.color)); }
+    for (const b of $('colSw').children) { const h = b.dataset.c; b.title = h ? h.toUpperCase() : wd ? L('오렌지', 'Orange') : natDef() ? L('기본 (제품 고유색)', 'Default (its own colour)') : L('기본 (오렌지)', 'Default (orange)'); b.setAttribute('aria-pressed', String(h ? h === cur : wd ? S.color === foamHex() : !S.color)); }
     $('colReset').disabled = !S.color; $('colPrev').disabled = COL_HIST.i <= 0; $('colNext').disabled = COL_HIST.i >= COL_HIST.list.length - 1; if (!$('colPop').hidden) syncColPop(hex); void r; void g; void bl; void sRGB; }
   for (const b of $('imgFitSeg').children) b.setAttribute('aria-pressed', String(b.dataset.v === (S.imgFit || 'fill')));
   for (const b of $('stdSeg').children) b.setAttribute('aria-pressed', String(b.dataset.std === STD));
