@@ -1007,6 +1007,7 @@ const patioChairZ = () => -S.d / 2000 + Math.max(S.w, S.d) / 2000 + 0.28; // the
 const campSit = () => S.source === 'box' && S.look === 'campchair' && S.mode === 'use' && S.place === 'floor';
 function seatSpecial(A) { // set the seat up for these two; true when done
   const k = S.scale;
+  if (vanSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: VAN_STOOL * k, hipZ: 0, seatEdge: 0.15 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // on the stool at the vanity
   if (foldSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: (S.h / 1000 * 0.56 + 0.005) * k, hipZ: 0, seatEdge: 0.24 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // on the padded seat
   if (campSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: (S.h / 1000 * 0.45 - 0.035) * k, hipZ: 0, seatEdge: 0.36 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // in the sagging seat
   if (sunLie()) { const sl = sunLay(), kr = sl.kn ?? 0, kn = kr ? Math.asin(Math.min(0.9, (A.thigh - 0.12 * k) * Math.sin(kr) / A.thigh)) : 0, top = (sunLay().top ?? S.h / 1000) * k, py = top + 0.055 * A.H; Object.assign(A, { seated: true, chair: 'product', seatTop: top, hipZ: 0, seatEdge: A.thigh, seatRound: null, lounge: false, parked: false, thighA: kn, headRecline: S.look === 'mbed' ? deg(12) : deg(Math.max(8, 30 - (sunLay().a * 180) / Math.PI * 0.3)), footrest: { y: py - A.ankleY - 0.045 + (kr ? (mbedLay().Lt * Math.sin(kr) - 0.3 * Math.sin(kr * 0.12)) * k : 0), z: A.thigh + A.shank, zMin: -5, zMax: 5 } }); return true; } // the thighs and shins straight out along the cushion, the heels on it
@@ -1025,6 +1026,7 @@ function placeSpecial() { // after the usual layout: on the lounger's cushion wi
   else if (fdIn()) at = new V3(0, 0, FD_HIP);
   else if (loftBunkSit()) { at = new V3(0, 0, -0.085 - 0.12); ry = 0; } // under the deck, the hips back on the mattress, facing out // in bed facing the table, its front edge over the lap
   else if (tentIn('sit')) { at = new V3(0, 0, -S.d / 1000 * 0.72); ry = 0; } // back of the middle, facing the door
+  else if (vanSit()) at = new V3(0, 0, 0.4 * S.scale); // on the stool, facing the mirror
   else if (foldSit()) { at = new V3(0, 0, -0.25 * S.scale); ry = 0; } // the hips at the back of the seat, facing out
   else if (campSit()) { at = new V3(0, 0, -S.d / 1000 * 0.62); ry = 0; } // the hips at the back of the sling, facing out
   else if (patioSit()) at = new V3(0, 0, patioChairZ() + 0.09); // the hips a little back on the seat
@@ -1133,7 +1135,202 @@ function foldchairGeo(group, W, D, H) {
   own(new RoundedBoxGeometry(W - 0.03, 0.045, sd, 3, 0.014).translate(0, sy - 0.0225 + 0.005, -0.01 - sd / 2), pad); // the seat
   const bk = back().rotateX(lean); const c = post(0, H - bh - 0.01); own(bk.translate(0, c.y, c.z + 0.02), pad); // the back, on the posts' slope
 }
-DETAIL.foldchair = [{ k: 'fold', ko: '상태', en: 'State', opts: [['open', '펼침', 'Open'], ['fold', '접힘', 'Folded']], def: 'open' }];
+DETAIL.foldchair = [{ k: 'fold', ko: '상태', en: 'State', opts: [['open', '펼침', 'Open'], ['fold', '접힘', 'Folded']], def: 'open', apply: true }];
 const foldSit = () => S.source === 'box' && S.look === 'foldchair' && S.mode === 'use' && S.place === 'floor' && dv('fold') !== 'fold';
 NEWK.add('rollator'); NEWK.add('foldchair'); NEWGEO.rollator = rollatorGeo; NEWGEO.foldchair = foldchairGeo;
-const restSit = () => campSit() || foldSit(); // sat in the product chair itself: the hands rest on the thighs, the back upright
+const restSit = () => campSit() || foldSit() || vanSit(); // sat in the product chair itself: the hands rest on the thighs, the back upright
+
+/* ---------- batch I: CD players, a turntable, a ring binder, display stands, a vanity ---------- */
+const PAPER_COLS = [0xf2d7c9, 0xcfe0e8, 0xe9e3c8, 0xd9d0e6, 0xf4f1ea, 0xc9dccb, 0xe8c4c4, 0x2f3a4a];
+const paperMats = () => PAPER_COLS.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.7 }));
+const textTex = (txt, w = 256, h = 64, fg = '#7fe9ff', bg = '#0b0d10', fs = 0.55) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = fg; g.font = `bold ${Math.round(h * fs)}px monospace`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, w / 2, h / 2); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshBasicMaterial({ map: t, toneMapped: false }); };
+const cdDisc = (own, r, y, x = 0, z = 0) => { own(new THREE.CylinderGeometry(r, r, 0.0012, 48).translate(x, y, z), new THREE.MeshPhysicalMaterial({ color: 0xd9dde4, metalness: 0.9, roughness: 0.15, iridescence: 1, iridescenceIOR: 1.6 })); own(new THREE.CylinderGeometry(r * 0.36, r * 0.36, 0.0014, 32).translate(x, y + 0.0002, z), mats.trim); own(new THREE.CylinderGeometry(r * 0.12, r * 0.12, 0.0016, 24).translate(x, y + 0.0003, z), new THREE.MeshStandardMaterial({ color: 0xeeeeee, roughness: 0.4 })); };
+function cdplayerGeo(group, W, D, H) {
+  const own = meshIn(group), M = gMats(), st = S.style || 'port';
+  if (st === 'deck') { // a hi-fi deck: the tray slot at the left, a display, buttons, a volume knob, on four feet
+    const fh = 0.012; own(new RoundedBoxGeometry(W, H - fh, D, 3, 0.004).translate(0, fh + (H - fh) / 2, -D / 2), mats.foam);
+    for (const sx of [-1, 1]) for (const z of [-0.04, -D + 0.04]) own(new THREE.CylinderGeometry(0.018, 0.02, fh, 20).translate(sx * (W / 2 - 0.05), fh / 2, z), M.dark);
+    own(new RoundedBoxGeometry(W * 0.34, 0.012, 0.004, 2, 0.002).translate(-W * 0.24, fh + (H - fh) * 0.62, 0.0005), M.dark); // the tray's slot
+    own(new THREE.PlaneGeometry(W * 0.22, (H - fh) * 0.34).translate(W * 0.05, fh + (H - fh) * 0.55, 0.0012), textTex('01  12:34')); // the display
+    for (let i = 0; i < 4; i++) own(new THREE.CylinderGeometry(0.0055, 0.0055, 0.004, 16).rotateX(Math.PI / 2).translate(W * (0.2 + i * 0.045), fh + (H - fh) * 0.4, 0.001), M.dark);
+    own(new THREE.CylinderGeometry(0.022, 0.024, 0.016, 32).rotateX(Math.PI / 2).translate(W * 0.4, fh + (H - fh) * 0.5, 0.008), M.steel); // the volume knob
+    own(new THREE.CylinderGeometry(0.004, 0.004, 0.004, 12).rotateX(Math.PI / 2).translate(-W * 0.44, fh + (H - fh) * 0.3, 0.001), M.dark); // power
+    group.userData.ctrlPt = new V3(W * 0.2, fh + (H - fh) * 0.4, 0.004); return; }
+  if (st === 'wall') { // a square body on the wall, the disc turning behind a clear cover, a pull cord hanging from it
+    const bd = Math.min(D, 0.04); own(new RoundedBoxGeometry(W, H, bd, 4, 0.01).translate(0, H / 2, -D + bd / 2), mats.foam);
+    const fz = -D + bd; own(new THREE.CylinderGeometry(W * 0.4, W * 0.4, 0.002, 48).rotateX(Math.PI / 2).translate(0, H / 2, fz + 0.001), M.dark); // the speaker cloth round it
+    const dg = new THREE.Group(); dg.rotation.x = Math.PI / 2; dg.position.set(0, H / 2, fz + 0.004); group.add(dg); cdDisc(meshIn(dg), W * 0.34, 0);
+    own(new THREE.CylinderGeometry(W * 0.36, W * 0.36, 0.006, 48).rotateX(Math.PI / 2).translate(0, H / 2, fz + 0.008), M.clear); // its clear cover
+    const cx = W * 0.32, ly = -0.3; own(rodGeo(new V3(cx, 0.005, fz - 0.01), new V3(cx, ly, fz - 0.01), 0.0012), M.dark); own(new THREE.CylinderGeometry(0.006, 0.008, 0.03, 16).translate(cx, ly - 0.015, fz - 0.01), mats.trim); // the cord, its pull
+    group.userData.ctrlPt = new V3(cx, ly - 0.02, fz - 0.002); return; }
+  // portable: a round body, the disc under a window in the lid, buttons round the front edge
+  const r = Math.min(W, D) / 2, cz = -D / 2; own(new THREE.CylinderGeometry(r, r, H * 0.7, 64).translate(0, H * 0.35, cz), mats.foam);
+  own(new THREE.CylinderGeometry(r * 0.99, r * 0.97, H * 0.3, 64).translate(0, H * 0.85, cz), mats.trim); // the lid, a shade off
+  cdDisc(own, r * 0.6, H * 0.99, 0, cz - r * 0.08); own(new THREE.CylinderGeometry(r * 0.62, r * 0.62, 0.0015, 48).translate(0, H + 0.0004, cz - r * 0.08), M.clear); // the window, the disc under it
+  for (let i = 0; i < 4; i++) { const a = -0.5 + i * 0.33; own(new RoundedBoxGeometry(0.012, 0.006, 0.006, 2, 0.002).rotateY(a).translate(Math.sin(a) * r * 1.0, H * 0.4, cz + Math.cos(a) * r * 1.0), M.dark); } // the keys round the edge
+  own(new RoundedBoxGeometry(0.02, 0.004, 0.01, 2, 0.002).translate(r * 0.55, H + 0.001, cz + r * 0.62), M.dark); // the open key
+  group.userData.ctrlPt = new V3(r * 0.55, H + 0.004, cz + r * 0.62);
+}
+/* a record player: a plinth on four feet, a platter with a record, the tone arm on its pivot with a counterweight, start key and speed knob */
+function turntableGeo(group, W, D, H) {
+  const own = meshIn(group), M = gMats(), ph = Math.min(H * 0.55, 0.075), fh = 0.012, cz = -D / 2, px = -W * 0.08, pr = Math.min(D * 0.44, W * 0.36);
+  own(new RoundedBoxGeometry(W, ph - fh, D, 3, 0.006).translate(0, fh + (ph - fh) / 2, cz), dv('ttmat') === 'wood' ? TOP_MAT.wood : mats.foam);
+  for (const sx of [-1, 1]) for (const z of [-0.04, -D + 0.04]) own(new THREE.CylinderGeometry(0.022, 0.026, fh, 20).translate(sx * (W / 2 - 0.05), fh / 2, z), M.dark);
+  own(new THREE.CylinderGeometry(pr, pr, 0.014, 64).translate(px, ph + 0.007, cz), M.steel); // the platter
+  own(new THREE.CylinderGeometry(pr * 0.98, pr * 0.98, 0.0016, 64).translate(px, ph + 0.0148, cz), new THREE.MeshStandardMaterial({ color: 0x111214, roughness: 0.35 })); // the record
+  own(new THREE.CylinderGeometry(pr * 0.33, pr * 0.33, 0.0018, 40).translate(px, ph + 0.0152, cz), mats.trim); own(new THREE.CylinderGeometry(0.0035, 0.0035, 0.02, 12).translate(px, ph + 0.02, cz), M.steel); // the label, the spindle
+  const pv = new V3(W / 2 - 0.07, ph, -D + 0.08); own(new THREE.CylinderGeometry(0.024, 0.026, 0.03, 24).translate(pv.x, ph + 0.015, pv.z), M.steel); // the arm's pivot
+  const tip = new V3(px + pr * 0.85, ph + 0.03, cz + pr * 0.3), base = new V3(pv.x, ph + 0.035, pv.z);
+  own(rodGeo(base, tip, 0.0035), M.steel); own(new RoundedBoxGeometry(0.02, 0.01, 0.03, 2, 0.003).translate(tip.x, tip.y - 0.006, tip.z), M.dark); // the arm, the headshell
+  const back = base.clone().add(base.clone().sub(tip).normalize().multiplyScalar(0.05)); own(rodGeo(base, back, 0.0035), M.steel); own(new THREE.CylinderGeometry(0.013, 0.013, 0.025, 20).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, back.clone().sub(base).normalize())).translate(back.x, back.y, back.z), M.dark); // the counterweight
+  own(rodGeo(new V3(pv.x + 0.03, ph + 0.03, pv.z + 0.06), new V3(pv.x + 0.03, ph + 0.03, pv.z + 0.14), 0.002), M.steel); // the arm rest
+  own(new THREE.CylinderGeometry(0.012, 0.012, 0.004, 20).translate(-W / 2 + 0.05, ph + 0.002, -0.045), M.dark); own(new THREE.CylinderGeometry(0.009, 0.01, 0.01, 20).translate(-W / 2 + 0.085, ph + 0.005, -0.045), M.steel); // start key, speed knob
+  if (dv('ttcover') === 'open') { const g = new THREE.Group(); g.position.set(0, ph, -D); g.rotation.x = -1.35; group.add(g); const og = meshIn(g), ch = Math.max(0.06, H - ph); og(new THREE.BoxGeometry(W, ch, D).translate(0, ch / 2, D / 2), new THREE.MeshPhysicalMaterial({ color: 0x20242a, roughness: 0.05, transparent: true, opacity: 0.22, depthWrite: false })); } // the dust cover, raised
+  group.userData.ctrlPt = new V3(-W / 2 + 0.05, ph + 0.005, -0.045);
+}
+/* a ring binder: closed, stood on its edge with the spine toward you (a label, a finger hole); open, laid flat with its rings and the paper */
+function binderGeo(group, W, D, H) {
+  const own = meshIn(group), M = gMats(), t = 0.003, steel = M.steel, paper = new THREE.MeshStandardMaterial({ color: 0xf6f5f0, roughness: 0.8 });
+  if (dv('bopen') === 'open') { const sp = Math.min(0.07, W * 0.1), cw = (W - sp) / 2;
+    for (const sx of [-1, 1]) own(new RoundedBoxGeometry(cw, t, D, 2, 0.0012).translate(sx * (sp / 2 + cw / 2), t / 2, -D / 2), mats.foam);
+    own(new RoundedBoxGeometry(sp, t, D, 2, 0.0012).translate(0, t / 2, -D / 2), mats.foam); // the spine, laid flat
+    own(new THREE.BoxGeometry(cw * 0.92, 0.012, D * 0.94).translate(sp / 2 + cw / 2 + 0.004, t + 0.006, -D / 2), paper); // the paper, on the right
+    own(new THREE.BoxGeometry(0.03, 0.002, D * 0.8).translate(sp / 2 + 0.02, t + 0.001, -D / 2), steel); // the ring plate
+    for (const z of [-D * 0.25, -D * 0.5, -D * 0.75]) own(new THREE.TorusGeometry(0.015, 0.0018, 8, 24, Math.PI).rotateY(Math.PI / 2).translate(sp / 2 + 0.02, t + 0.002, z), steel);
+    return; }
+  for (const sx of [-1, 1]) own(new RoundedBoxGeometry(t, H, D, 2, 0.0012).translate(sx * (W / 2 - t / 2), H / 2, -D / 2), mats.foam); // the covers
+  own(new RoundedBoxGeometry(W, H, t, 2, 0.0012).translate(0, H / 2, -t / 2), mats.foam); // the spine, toward you
+  own(new THREE.BoxGeometry(W - 2 * t - 0.004, H * 0.97, D * 0.95).translate(0, H / 2, -D / 2 - 0.004), paper); // the paper inside
+  own(new RoundedBoxGeometry(W * 0.7, H * 0.3, 0.001, 2, 0.0004).translate(0, H * 0.62, 0.0006), paper); // the label in its pocket
+  own(new THREE.TorusGeometry(Math.min(W * 0.28, 0.015), 0.002, 8, 24).translate(0, H * 0.22, 0.0008), M.dark); // the finger hole's ring
+}
+DETAIL.binder = [{ k: 'bopen', ko: '상태', en: 'State', opts: [['closed', '세워 둠', 'Stood up'], ['open', '펼침', 'Open']], def: 'closed', apply: true }];
+DETAIL.cdplayer = [];
+DETAIL.turntable = [{ k: 'ttcover', ko: '덮개', en: 'Dust cover', opts: [['off', '없음', 'None'], ['open', '열림', 'Open']], def: 'open' }, { k: 'ttmat', ko: '재질', en: 'Material', opts: [['plain', '제품 색', 'Product colour'], ['wood', '나무', 'Wood']], def: 'plain' }];
+
+/* display stands: a steel frame with a mesh back, wall shelving with lit shelves, a magazine cubby case, a magazine stand on legs, clear wall pockets */
+const meshTex = (() => { let t = null; return () => { if (t) return t; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.strokeStyle = '#fff'; g.lineWidth = 5; g.beginPath(); g.moveTo(0, 32); g.lineTo(32, 0); g.lineTo(64, 32); g.lineTo(32, 64); g.closePath(); g.stroke(); t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }; })();
+const dispMat = () => (dv('dmat') === 'wood' ? TOP_MAT.wood : dv('dmat') === 'white' ? new THREE.MeshStandardMaterial({ color: 0xf3f2ee, roughness: 0.6 }) : mats.foam);
+const mags = (own, x0, x1, y, z, h, lean, P, n) => { const w = h * 0.72, k = Math.max(1, Math.min(n || 9, Math.floor((x1 - x0) / (w + 0.02)))), gap = (x1 - x0 - k * w) / (k + 1); for (let i = 0; i < k; i++) { const x = x0 + gap + w / 2 + i * (w + gap); own(new THREE.BoxGeometry(w, h, 0.004).translate(0, h / 2, 0).rotateX(-lean).translate(x, y, z), P[(i * 3 + Math.round(y * 10)) % P.length]); } };
+function displayGeo(group, W, D, H) {
+  const own = meshIn(group), M = gMats(), st = S.style || 'mesh', m = dispMat(), P = paperMats();
+  if (st === 'mesh') {
+    const tb = 0.03, X = kit(group, m), bh = 0.08;
+    own(new RoundedBoxGeometry(W, bh, D, 2, 0.006).translate(0, bh / 2 + 0.012, -D / 2), m); for (const sx of [-1, 1]) for (const z of [-0.04, -D + 0.04]) own(new THREE.CylinderGeometry(0.015, 0.015, 0.012, 12).translate(sx * (W / 2 - 0.05), 0.006, z), M.dark);
+    for (const x of [-W / 2 + tb / 2, -W / 2 + 0.11, W / 2 - 0.11, W / 2 - tb / 2]) own(new THREE.BoxGeometry(tb, H - bh, tb).translate(x, bh + (H - bh) / 2, -D + tb / 2 + 0.01), m); // the posts
+    own(new THREE.BoxGeometry(W, tb, tb).translate(0, H - tb / 2, -D + tb / 2 + 0.01), m); own(new THREE.BoxGeometry(W, tb, tb).translate(0, bh + tb / 2 + 0.01, -D + tb / 2 + 0.01), m);
+    const mw = W - 0.25, mh = H - bh - 0.08, tex = meshTex().clone(); tex.needsUpdate = true; tex.repeat.set(mw / 0.07, mh / 0.07);
+    own(new THREE.PlaneGeometry(mw, mh).translate(0, bh + 0.04 + mh / 2, -D + 0.025), Object.assign(new THREE.MeshStandardMaterial({ alphaMap: tex, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.5 }), { color: m.color })); // the mesh back
+    const n = Math.max(1, Math.min(6, +dv('tiers') || 3)); for (let i = 1; i <= n; i++) { const y = bh + (H - bh) * i / (n + 1); own(new THREE.BoxGeometry(W - 0.02, 0.02, D - 0.06).translate(0, y, -D / 2 + 0.03), m); mags(own, -W / 2 + 0.06, W / 2 - 0.06, y + 0.01, -D / 2, 0.22, 0.12, P, 4); }
+    return; }
+  if (st === 'wall') {
+    const sd = 0.06, bh = 0.42, n = Math.max(1, Math.min(7, +dv('tiers') || 4)), led = new THREE.MeshStandardMaterial({ color: 0xfff4d8, emissive: 0xffe9b0, emissiveIntensity: 1.2 });
+    own(new THREE.BoxGeometry(W, H, 0.02).translate(0, H / 2, -D + 0.01), m); for (const sx of [-1, 1]) own(new THREE.BoxGeometry(0.04, H, sd + 0.02).translate(sx * (W / 2 - 0.02), H / 2, -D + 0.02 + sd / 2), m); // the back, the side posts
+    own(new THREE.BoxGeometry(W, bh, D).translate(0, bh / 2, -D / 2), m); for (const sx of [-1, 1]) own(new THREE.BoxGeometry(W / 2 - 0.02, bh - 0.06, 0.004).translate(sx * W / 4, bh / 2, 0.002), m); for (const sx of [-1, 1]) own(new THREE.BoxGeometry(0.12, 0.012, 0.01).translate(sx * W / 4, bh - 0.06, 0.006), M.dark); // the base cabinet, its drawers and pulls
+    const top = H - 0.06; for (let i = 0; i < n; i++) { const y = bh + 0.25 + (top - bh - 0.25) * i / Math.max(1, n - 1), dd = i === n - 1 ? 0.3 : D - 0.1; own(new THREE.BoxGeometry(W - 0.08, 0.035, dd).translate(0, y, -D + 0.02 + dd / 2), m); own(new THREE.BoxGeometry(W - 0.16, 0.004, 0.012).translate(0, y - 0.0195, -D + 0.02 + dd - 0.03), led); if (i < n - 1) mags(own, -W / 2 + 0.1, W / 2 - 0.1, y + 0.0175, -D + 0.1, 0.26, 0.08, P, 5); } // the shelves, an LED strip under each
+    return; }
+  if (st === 'cubby') {
+    const t = 0.018, cols = Math.max(1, Math.round(W / 0.3)), rows = Math.max(2, Math.round((H - 0.06) / 0.34)), cw = (W - t) / cols, rh = (H - 0.06 - t) / rows;
+    own(new THREE.BoxGeometry(W, H - 0.06, 0.01).translate(0, 0.06 + (H - 0.06) / 2, -D + 0.005), m); own(new THREE.BoxGeometry(W - 0.02, 0.06, D - 0.02).translate(0, 0.03, -D / 2 - 0.01), m); // the back, the plinth
+    for (let i = 0; i <= cols; i++) own(new THREE.BoxGeometry(t, H - 0.06, D).translate(-W / 2 + t / 2 + i * cw, 0.06 + (H - 0.06) / 2, -D / 2), m);
+    for (let j = 0; j <= rows; j++) own(new THREE.BoxGeometry(W, t, D).translate(0, 0.06 + t / 2 + j * rh, -D / 2), m);
+    for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) { const x = -W / 2 + t + cw * (i + 0.5) - t / 2, y0 = 0.06 + t + j * rh, a = 0.42; // a sloped board in each, a lip at its foot, a magazine on it
+      own(new THREE.BoxGeometry(cw - t - 0.002, 0.012, rh * 0.95 / Math.cos(a)).rotateX(-(Math.PI / 2 - a)).translate(x, y0 + rh * 0.45, -D * 0.55), m); own(new THREE.BoxGeometry(cw - t - 0.002, 0.05, 0.014).translate(x, y0 + 0.025, -0.03), m);
+      if ((i + j) % 3 !== 2) own(new THREE.BoxGeometry((cw - t) * 0.75, rh * 0.62, 0.004).rotateX(-(0.25)).translate(x, y0 + rh * 0.38, -0.07 - rh * 0.1), P[(i + 2 * j) % P.length]); }
+    return; }
+  if (st === 'easel') { // a magazine stand on splayed legs: a slanted back, three ledges
+    const lh = 0.3, t = 0.02, X = kit(group, TOP_MAT.wood), lean = 0.12;
+    for (const sx of [-1, 1]) X.rod(new V3(sx * (W / 2 - 0.04), 0, -0.02), new V3(sx * (W / 2 - 0.06), lh + 0.02, -0.06), 0.017);
+    const g = new THREE.Group(); g.position.set(0, lh, -0.06); g.rotation.x = -lean; group.add(g); const og = meshIn(g), ph = H - lh;
+    og(new THREE.BoxGeometry(W - 0.04, ph, 0.012).translate(0, ph / 2, -0.12), m); for (const sx of [-1, 1]) og(new THREE.BoxGeometry(t, ph, 0.13).translate(sx * (W / 2 - t / 2), ph / 2, -0.065), m);
+    for (let i = 0; i < 3; i++) { const y = 0.02 + ph * i / 3; og(new THREE.BoxGeometry(W - 0.04, 0.02, 0.12).translate(0, y, -0.06), m); og(new THREE.BoxGeometry(W - 0.04, 0.035, 0.012).translate(0, y + 0.02, -0.002), m); mags(og, -W / 2 + 0.04, W / 2 - 0.04, y + 0.01, -0.1, Math.min(0.26, ph / 3 - 0.06), 0.08, P, 3); } // the ledges, their lips, magazines
+    return; }
+}
+function dispwallGeo(group, W, D, H) { // clear acrylic pockets in a grid on the wall, cards standing in them
+  const own = meshIn(group), M = gMats(), P = paperMats(), cols = Math.max(1, Math.round(W / 0.3)), rows = Math.max(1, Math.round(H / 0.15)), cw = W / cols, rh = H / rows, pd = Math.min(D, 0.07), ac = new THREE.MeshPhysicalMaterial({ color: 0xf2f6f8, roughness: 0.05, transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide });
+  for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) { const x = -W / 2 + cw * (i + 0.5), y = rh * j + 0.004, w = cw - 0.012, ph = rh * 0.62;
+    own(new THREE.BoxGeometry(w, ph, 0.003).translate(x, y + ph / 2, -D + 0.0015), ac); own(new THREE.BoxGeometry(w, 0.004, pd).translate(x, y, -D + pd / 2), ac); own(new THREE.BoxGeometry(w, ph * 0.7, 0.003).translate(x, y + ph * 0.35, -D + pd), ac); for (const sx of [-1, 1]) own(new THREE.BoxGeometry(0.003, ph * 0.7, pd).translate(x + sx * w / 2, y + ph * 0.35, -D + pd / 2), ac); // the back, floor, front, ends
+    const k = Math.max(1, Math.floor(w / 0.1)); for (let n = 0; n < k; n++) own(new THREE.BoxGeometry(w / k - 0.012, rh * 0.82, 0.003).rotateX(-0.25).translate(x - w / 2 + (n + 0.5) * w / k, y + rh * 0.4, -D + pd * 0.45), P[(n + i * 2 + j * 3) % P.length]); // the cards, leaning back
+    own(new THREE.BoxGeometry(0.03, 0.025, 0.004).translate(x, y + ph + 0.008, -D + 0.002), M.clear); } // a hook tab
+}
+DETAIL.display = [{ k: 'tiers', ko: '선반 수', en: 'Shelves', opts: [['2', '2', '2'], ['3', '3', '3'], ['4', '4', '4'], ['5', '5', '5']], def: '3', show: () => ['mesh', 'wall'].includes(S.style) }, { k: 'dmat', ko: '재질', en: 'Material', opts: [['plain', '제품 색', 'Product colour'], ['wood', '나무', 'Wood'], ['white', '화이트', 'White']], def: 'plain' }];
+DETAIL.dispwall = [];
+
+/* a vanity: a desk with a drawer under its top, a mirror on its back (square, round, arched, or ringed with bulbs, or none), open shelves
+   beside the mirror and drawer pedestals under the top, left, right or both; a stool in front when sat at */
+const VAN_DH = 0.75, VAN_STOOL = 0.45;
+const vanSit = () => S.source === 'box' && S.look === 'vanity' && S.mode === 'use' && S.place === 'floor';
+const sides = (v) => (v === 'both' ? [-1, 1] : v === 'left' ? [-1] : v === 'right' ? [1] : []); // as seen by the person facing it
+function vanityGeo(group, W, D, H) {
+  const own = meshIn(group), M = gMats(), m = dv('vmat') === 'wood' ? TOP_MAT.wood : dv('vmat') === 'white' ? new THREE.MeshStandardMaterial({ color: 0xf4f3ef, roughness: 0.55 }) : mats.foam, t = 0.02, dh = VAN_DH, P = paperMats();
+  const pw = Math.min(0.4, W * 0.32), peds = sides(dv('vlow')), tops = sides(dv('vtop'));
+  own(new THREE.BoxGeometry(W, 0.025, D).translate(0, dh - 0.0125, -D / 2), m); // the top
+  for (const sx of [-1, 1]) own(new THREE.BoxGeometry(t, dh - 0.025, D - 0.01).translate(sx * (W / 2 - t / 2), (dh - 0.025) / 2, -D / 2 - 0.005), m); // the sides
+  own(new THREE.BoxGeometry(W - 2 * t, dh - 0.2, 0.012).translate(0, (dh - 0.2) / 2 + 0.05, -D + 0.006), m); // the back
+  const dx0 = -W / 2 + t + (peds.includes(-1) ? pw : 0), dx1 = W / 2 - t - (peds.includes(1) ? pw : 0);
+  own(new THREE.BoxGeometry(dx1 - dx0 - 0.004, 0.13, 0.018).translate((dx0 + dx1) / 2, dh - 0.025 - 0.067, -0.009), m); own(new THREE.BoxGeometry(Math.min(0.16, (dx1 - dx0) * 0.4), 0.01, 0.006).translate((dx0 + dx1) / 2, dh - 0.11, 0.003), M.steel); // the drawer under the top, its pull
+  own(new THREE.BoxGeometry(dx1 - dx0, 0.012, D - 0.05).translate((dx0 + dx1) / 2, 0.08, -D / 2 - 0.02), m); // a low shelf
+  for (const s of peds) { const x = s * (W / 2 - t - pw / 2), n = 3, hh = (dh - 0.025 - 0.02) / n; own(new THREE.BoxGeometry(t, dh - 0.025, D - 0.01).translate(s * (W / 2 - t - pw) - s * t / 2, (dh - 0.025) / 2, -D / 2 - 0.005), m); for (let i = 0; i < n; i++) { own(new THREE.BoxGeometry(pw - t - 0.004, hh - 0.004, 0.018).translate(x - s * t / 2, 0.02 + hh * (i + 0.5), -0.009), m); own(new THREE.BoxGeometry(0.1, 0.01, 0.006).translate(x - s * t / 2, 0.02 + hh * (i + 0.5) + hh * 0.3, 0.003), M.steel); } } // a drawer pedestal
+  // above the top
+  const uh = H - dh, sw = 0.15, sd = Math.min(0.18, D * 0.45), form = dv('vmir') || 'rect';
+  for (const s of tops) { const x = s * (W / 2 - sw / 2); own(new THREE.BoxGeometry(sw, uh, t / 2).translate(x, dh + uh / 2, -D + t / 4), m); for (const sx of [-1, 1]) own(new THREE.BoxGeometry(t * 0.8, uh, sd).translate(x + sx * (sw / 2 - t * 0.4), dh + uh / 2, -D + sd / 2), m); for (let i = 0; i <= 3; i++) { const y = dh + i * (uh - t * 0.8) / 3 + t * 0.4; own(new THREE.BoxGeometry(sw - 1.6 * t, t * 0.8, sd).translate(x, y, -D + sd / 2), m); if (i < 3 && i > 0) { own(new THREE.CylinderGeometry(0.018, 0.02, 0.07, 16).translate(x - 0.02, y + 0.035 + t * 0.4, -D + sd / 2), P[i]); own(new THREE.CylinderGeometry(0.013, 0.013, 0.1, 16).translate(x + 0.03, y + 0.05 + t * 0.4, -D + sd / 2), P[i + 3]); } } } // open shelves beside the mirror, a few bottles on them
+  if (form !== 'off') { const xl = -W / 2 + (tops.includes(-1) ? sw : 0.03), xr = W / 2 - (tops.includes(1) ? sw : 0.03), cx = (xl + xr) / 2, aw = xr - xl - 0.02, ah = uh - 0.03, z = -D + 0.03, holly = form === 'holly';
+    let mw = aw, mh = ah, f = form === 'round' ? 'oval' : form === 'arch' ? 'arch' : 'rect'; if (form === 'round') mw = mh = Math.min(aw, ah); if (form === 'arch') mw = Math.min(aw, ah * 0.8);
+    const fr = holly ? 0.075 : 0.012, back = fmirShape(f, mw, mh), g = new THREE.Group(); g.position.set(cx, dh + 0.01, z); group.add(g); const og = meshIn(g);
+    og(new THREE.ExtrudeGeometry(back, { depth: 0.022, bevelEnabled: false, curveSegments: 48 }).translate(0, 0, -0.022), m); // the frame
+    const glass = planarMirror(new THREE.ShapeGeometry(fmirShape(f, mw - 2 * fr, mh - 2 * fr), 64).translate(0, fr, 0.002)); glass.userData.own = true; g.add(glass);
+    if (holly) { const bulb = new THREE.MeshStandardMaterial({ color: 0xfff6e6, emissive: 0xffe2b0, emissiveIntensity: 1.4 }), nb = Math.max(2, Math.round((mh - 0.08) / 0.16)); for (const sx of [-1, 1]) for (let i = 0; i < nb; i++) og(new THREE.SphereGeometry(0.024, 20, 14).translate(sx * (mw / 2 - fr / 2), 0.06 + i * (mh - 0.12) / Math.max(1, nb - 1), 0.012), bulb); } // the bulbs down each side
+    own(new THREE.CylinderGeometry(0.02, 0.022, 0.09, 16).translate(cx + mw * 0.3, dh + 0.045, -D + 0.08), P[1]); own(new THREE.CylinderGeometry(0.016, 0.016, 0.06, 16).translate(cx + mw * 0.3 + 0.05, dh + 0.03, -D + 0.08), P[4]); } // a couple of bottles at its foot
+  if (vanSit()) { const z = 0.36, X = kit(group, M.steel); own(new THREE.CylinderGeometry(0.17, 0.17, 0.05, 32).translate(0, VAN_STOOL - 0.025, z), m); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) X.rod(new V3(a * 0.1, VAN_STOOL - 0.05, z + b * 0.1), new V3(a * 0.16, 0, z + b * 0.16), 0.01); } // the stool, pulled up
+}
+DETAIL.vanity = [{ k: 'vmir', ko: '거울', en: 'Mirror', opts: [['rect', '사각', 'Square'], ['round', '원형', 'Round'], ['arch', '반원 (아치)', 'Arched'], ['holly', '조명 (배우 거울)', 'With bulbs'], ['off', '없음', 'None']], def: 'rect' },
+  { k: 'vtop', ko: '거울 옆 선반', en: 'Shelves by the mirror', opts: [['off', '없음', 'None'], ['left', '왼쪽', 'Left'], ['right', '오른쪽', 'Right'], ['both', '양쪽', 'Both']], def: 'right' },
+  { k: 'vlow', ko: '아래 서랍장', en: 'Drawers below', opts: [['off', '없음', 'None'], ['left', '왼쪽', 'Left'], ['right', '오른쪽', 'Right'], ['both', '양쪽', 'Both']], def: 'off' },
+  { k: 'vmat', ko: '재질', en: 'Material', opts: [['plain', '제품 색', 'Product colour'], ['white', '화이트', 'White'], ['wood', '나무', 'Wood']], def: 'plain' }];
+for (const k of ['cdplayer', 'turntable', 'binder', 'display', 'dispwall', 'vanity']) NEWK.add(k);
+Object.assign(NEWGEO, { cdplayer: cdplayerGeo, turntable: turntableGeo, binder: binderGeo, display: displayGeo, dispwall: dispwallGeo, vanity: vanityGeo });
+
+/* a 3D printer: open frame (a bed that slides front to back under a gantry on two posts, the spool on top), or enclosed (a box with glass
+   door, sides and lid round the bed and the head on its gantry); a small screen and knob at the front, a print on the bed */
+function printer3dGeo(group, W, D, H) {
+  const own = meshIn(group), M = gMats(), al = new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.5, metalness: 0.5 }), bedM = new THREE.MeshStandardMaterial({ color: 0x1b1c1e, roughness: 0.35 }), cz = -D / 2;
+  const print = (y, z) => own(new THREE.LatheGeometry([new THREE.Vector2(0, 0), new THREE.Vector2(0.03, 0), new THREE.Vector2(0.036, 0.03), new THREE.Vector2(0.026, 0.06), new THREE.Vector2(0.02, 0.07), new THREE.Vector2(0, 0.07)], 32).translate(0, y, z), mats.trim);
+  const screen = (x, y, z, tilt) => { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.x = -tilt; group.add(g); const og = meshIn(g); og(new RoundedBoxGeometry(0.1, 0.07, 0.012, 2, 0.004).translate(0, 0, -0.006), al); og(new THREE.PlaneGeometry(0.085, 0.055).translate(0, 0, 0.0005), textTex('PRINT 42%', 256, 160, '#e8f1ff', '#203040', 0.22)); return g; };
+  if (S.style !== 'closed') {
+    const bh = 0.06, px = W / 2 - 0.05, top = H - 0.02, gy = H * 0.5, bw = Math.min(0.235, W - 0.12);
+    own(new RoundedBoxGeometry(W - 0.06, bh, D - 0.04, 2, 0.006).translate(0, bh / 2, cz), mats.foam); // the base
+    for (const sx of [-1, 1]) own(new THREE.BoxGeometry(0.02, 0.012, D - 0.04).translate(sx * 0.06, bh + 0.006, cz), M.steel); // the rails
+    own(new THREE.BoxGeometry(bw + 0.02, 0.008, bw + 0.02).translate(0, bh + 0.02, cz + 0.03), M.steel); own(new THREE.BoxGeometry(bw, 0.002, bw).translate(0, bh + 0.025, cz + 0.03), bedM); // the bed, its sheet
+    print(bh + 0.026, cz + 0.03);
+    for (const sx of [-1, 1]) own(new THREE.BoxGeometry(0.02, top - bh, 0.04).translate(sx * px, bh + (top - bh) / 2, cz - 0.04), mats.foam); own(new THREE.BoxGeometry(2 * px + 0.02, 0.02, 0.04).translate(0, top - 0.01, cz - 0.04), mats.foam); // the posts, the top bar
+    own(new THREE.BoxGeometry(2 * px - 0.02, 0.02, 0.02).translate(0, gy, cz - 0.01), al); // the gantry
+    own(new RoundedBoxGeometry(0.06, 0.07, 0.05, 2, 0.006).translate(0.02, gy - 0.01, cz + 0.02), al); own(new THREE.CylinderGeometry(0.003, 0.0005, 0.012, 8).translate(0.02, gy - 0.051, cz + 0.03), M.steel); // the head, its nozzle
+    own(new THREE.CylinderGeometry(0.02, 0.02, 0.004, 24).rotateX(Math.PI / 2).translate(0.02, gy - 0.01, cz + 0.046), M.dark); // its fan
+    own(rodGeo(new V3(0, top, cz - 0.04), new V3(0, top + 0.03, cz - 0.04), 0.006), M.steel); own(new THREE.CylinderGeometry(0.1, 0.1, 0.065, 40).rotateZ(Math.PI / 2).translate(0, top + 0.1, cz - 0.04), new THREE.MeshStandardMaterial({ color: 0xe9e7e1, roughness: 0.5 })); own(new THREE.CylinderGeometry(0.03, 0.03, 0.068, 24).rotateZ(Math.PI / 2).translate(0, top + 0.1, cz - 0.04), M.dark); // the spool on top
+    own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(0, top + 0.03, cz - 0.02), new V3(0.06, top + 0.02, cz + 0.05), new V3(0.03, gy + 0.03, cz + 0.03)]), 16, 0.002, 6), M.clear); // the feed tube
+    screen(W * 0.28, bh * 0.6, 0.0, 0.5); own(new THREE.CylinderGeometry(0.012, 0.012, 0.012, 20).rotateX(Math.PI / 2).translate(W * 0.28 + 0.075, bh * 0.5, 0.0), M.dark);
+    group.userData.ctrlPt = new V3(W * 0.28 + 0.075, bh * 0.5, 0.008); return;
+  }
+  const f = 0.022, glass = new THREE.MeshPhysicalMaterial({ color: 0x2a3038, roughness: 0.05, transparent: true, opacity: 0.25, depthWrite: false, side: THREE.DoubleSide }), bot = 0.07;
+  for (const sx of [-1, 1]) for (const z of [-f / 2, -D + f / 2]) own(new THREE.BoxGeometry(f, H, f).translate(sx * (W / 2 - f / 2), H / 2, z), mats.foam); // the corner posts
+  for (const y of [bot, H - f / 2]) { own(new THREE.BoxGeometry(W, f, f).translate(0, y, -f / 2), mats.foam); own(new THREE.BoxGeometry(W, f, f).translate(0, y, -D + f / 2), mats.foam); for (const sx of [-1, 1]) own(new THREE.BoxGeometry(f, f, D).translate(sx * (W / 2 - f / 2), y, cz), mats.foam); }
+  own(new THREE.BoxGeometry(W, bot, D).translate(0, bot / 2, cz), mats.foam); own(new THREE.BoxGeometry(W - 2 * f, H - bot - f, 0.004).translate(0, (H + bot) / 2, -D + 0.002), mats.foam); // the base, the back
+  own(new THREE.BoxGeometry(W - 2 * f, H - bot - f, 0.004).translate(0, (H + bot) / 2, -0.002), glass); for (const sx of [-1, 1]) own(new THREE.BoxGeometry(0.004, H - bot - f, D - 2 * f).translate(sx * (W / 2 - 0.002), (H + bot) / 2, cz), glass); own(new THREE.BoxGeometry(W - 2 * f, 0.004, D - 2 * f).translate(0, H - 0.002, cz), glass); // the glass door, sides, lid
+  own(new THREE.BoxGeometry(0.012, 0.12, 0.012).translate(W / 2 - f - 0.02, H * 0.55, 0.004), M.dark); // the door's handle
+  const bw = Math.min(W - 0.1, D - 0.1), by = bot + 0.08; own(new THREE.BoxGeometry(bw, 0.008, bw).translate(0, by, cz), bedM); print(by + 0.004, cz);
+  const gy = H - 0.06; own(new THREE.BoxGeometry(W - 2 * f, 0.018, 0.018).translate(0, gy, cz + 0.02), al); for (const sx of [-1, 1]) own(new THREE.BoxGeometry(0.018, 0.018, D - 2 * f).translate(sx * (W / 2 - f - 0.012), gy, cz), al); // the XY gantry
+  own(new RoundedBoxGeometry(0.06, 0.08, 0.06, 2, 0.008).translate(-0.03, gy - 0.03, cz + 0.02), M.dark); own(new THREE.CylinderGeometry(0.003, 0.0005, 0.012, 8).translate(-0.03, gy - 0.076, cz + 0.02), M.steel); // the head
+  for (const sx of [-1, 1]) own(new THREE.CylinderGeometry(0.014, 0.014, 0.004, 16).translate(sx * (W / 2 - 0.05), bot + 0.002, cz), mats.foam);
+  screen(-W / 2 + 0.08, bot * 0.5, 0.0, 0.25); group.userData.ctrlPt = new V3(-W / 2 + 0.08, bot * 0.5, 0.004);
+}
+DETAIL.printer3d = [];
+NEWK.add('printer3d'); NEWGEO.printer3d = printer3dGeo;
+/* run at once after a single change; while builds come thick and fast (a slider dragged) wait until they stop, so dragging stays smooth on a phone.
+   Things worn on the body are built again with every pose: left alone */
+const ZF_T = new Map();
+function deZfightSoon(root) {
+  if (root === holder && (S.place === 'head' || S.place === 'back')) return;
+  const now = performance.now(), st = ZF_T.get(root) || { last: 0, id: 0 }; clearTimeout(st.id);
+  if (now - st.last > 300) deZfight(root); else st.id = setTimeout(() => deZfight(root), 180);
+  st.last = now; ZF_T.set(root, st);
+}
