@@ -74,7 +74,7 @@ function kind() {
   if (S.look === 'tote' || S.look === 'hobo' || S.look === 'shopbag') return 'bag';
   if (S.screen || S.look === 'paper' || S.shape === 'ring') return 'flat';
   if (S.look === 'backpack') return 'pack';
-  if (S.look === 'luggage' || S.look === 'trolley' || S.look === 'stroller' || S.look === 'cart' || S.look === 'shoptrolley' || S.look === 'wagon' || S.look === 'boxcart' || S.look === 'handtruck' || S.look === 'umbrellaL' || S.look === 'cane') return 'luggage';
+  if (S.look === 'rollator' || S.look === 'luggage' || S.look === 'trolley' || S.look === 'stroller' || S.look === 'cart' || S.look === 'shoptrolley' || S.look === 'wagon' || S.look === 'boxcart' || S.look === 'handtruck' || S.look === 'umbrellaL' || S.look === 'cane') return 'luggage';
   if (S.look === 'tablelamp' || S.look === 'mushroom' || S.look === 'tasklamp') return 'lamp';
   if (S.shape === 'laptop' || S.look === 'keyboard') return 'laptop'; // a laptop or a keyboard: typed on, on a table or the desk
   if (S.shape === 'cup' || S.look === 'tumbler' || S.look === 'beer' || S.look === 'pet' || S.look === 'tocup' || S.look === 'case' || S.look === 'pouch') return 'small';
@@ -90,7 +90,7 @@ const plateUp = () => S.source === 'box' && (S.shape === 'plate' || S.pkey === '
 const plateHeld = () => S.source === 'box' && (S.shape === 'plate' || S.pkey === 'disc') && S.place === 'hand'; // held up like a sheet, its top face (the image) toward the eyes // a plate hangs flat on the wall, its thickness out from it
 const NO_AIR = ['styler', 'fridge', 'standac', 'wallac', 'kiosk']; // big appliances never float
 const wallOk = () => S.source === 'box' && ((S.look === 'shelf' && dv('mount') === 'wall') || S.look === 'tv' || S.look === 'paper' || S.look === 'window' || S.look === 'frame' || S.look === 'wallac' || (PRESETS[S.pkey] && PRESETS[S.pkey].place === 'wall') || S.shape === 'plate' || !!S.screen); // a sheet, a plate or a screen can hang on a wall
-const FLOOR_ONLY = ['styler', 'mbed', 'night', 'bathshelf', 'campchair', 'pctower', 'fridge', 'standac', 'door', 'atm', 'vending', 'kiosk', 'phonebooth', 'evcharger', 'fuelpump', 'podium', 'pingpong', 'tennis', 'hoop', 'goal', 'bed', 'loft', 'tent', 'patio', 'sunbed', 'showerbooth', 'showerH', 'showerR', 'locker', 'wardrobe', 'ladder', 'cart', 'shoptrolley', 'stroller', 'wheelchair', 'scooter', 'bike', 'servebot', 'pendant', 'banner', 'signstand', 'aboard', 'fmirror', 'rack', 'wagon', 'boxcart', 'handtruck', 'washer', 'dishwasher', 'carseat']; // room-sized, lived-in or rolling things: they stand on the floor, never up on a plinth or in the air
+const FLOOR_ONLY = ['rollator', 'foldchair', 'styler', 'mbed', 'night', 'bathshelf', 'campchair', 'pctower', 'fridge', 'standac', 'door', 'atm', 'vending', 'kiosk', 'phonebooth', 'evcharger', 'fuelpump', 'podium', 'pingpong', 'tennis', 'hoop', 'goal', 'bed', 'loft', 'tent', 'patio', 'sunbed', 'showerbooth', 'showerH', 'showerR', 'locker', 'wardrobe', 'ladder', 'cart', 'shoptrolley', 'stroller', 'wheelchair', 'scooter', 'bike', 'servebot', 'pendant', 'banner', 'signstand', 'aboard', 'fmirror', 'rack', 'wagon', 'boxcart', 'handtruck', 'washer', 'dishwasher', 'carseat']; // room-sized, lived-in or rolling things: they stand on the floor, never up on a plinth or in the air
 const groundOnly = () => S.source === 'box' && (isFurniture() || FLOOR_ONLY.includes(S.look) || S.h * S.scale > 1500 || S.w * S.d * S.scale * S.scale > 1.2e6); // furniture someone sits at or in, and anything too big for a display plinth
 const tooBigFor = (p) => { if ((p === 'plinth' || p === 'air') && groundOnly()) return true; if (S.source !== 'box' || isFurniture()) return false; const W = S.w * S.scale, D = S.d * S.scale, H = S.h * S.scale; // mm: a thing plainly too big for the place
   if (p === 'hand') return Math.max(W, D, H) > 1000;
@@ -149,7 +149,7 @@ const hobZ = () => EDGE - HOB.inset - HOB.d / 2; // the zone's centre
 const cookDz = () => { if (!cookOn() || S.cookOff) return 0; const P = dims(), bz = S.look === 'pan' ? -P.D + P.W / 2 : -P.D / 2; return hobZ() - bz; }; // the product moved so its body sits on the zone (a pan forward, its handle over the edge; a pot back)
 const viewDistOn = () => S.source === 'box' && ['aboard', 'signstand', 'fmirror', 'bed', 'banner', 'pendant'].includes(S.look) && S.place === 'floor' && !S.supOff; // a pendant: how far the person stands from under it // a sign stood on the floor: looked at from a set distance
 let GAP_NOW = null; // on the floor: how far the person stands from the product's front (m), as last placed; null where it is not theirs to set
-const PUSHED = ['luggage', 'trolley', 'stroller', 'cart', 'shoptrolley', 'wagon', 'boxcart', 'handtruck'];
+const PUSHED = ['rollator', 'luggage', 'trolley', 'stroller', 'cart', 'shoptrolley', 'wagon', 'boxcart', 'handtruck'];
 const floorFront = () => { if (S.source !== 'box' || !PUSHED.includes(S.look)) return 0; // pushed by a handle at z = 0: how far behind it the wheels on the floor are (the cart's back casters, the stroller's wheels)
   const key = [holder.children.length, S.pkey, S.look, S.style, S.w, S.d, S.h, S.scale, JSON.stringify(S.det || {})].join('|'); if (holder.userData.ffKey === key) return holder.userData.ff;
   product.updateMatrixWorld(true); let zf = -Infinity; const v = new V3(), z0 = product.position.z;
@@ -413,6 +413,7 @@ const DETAIL = {
   bike: [{ k: 'bwheel', ko: '바퀴 크기', en: 'Wheel size', opts: [['20', '20인치', '20 in'], ['24', '24인치', '24 in'], ['26', '26인치', '26 in'], ['27.5', '27.5인치', '27.5 in'], ['700c', '700C (28인치)', '700C (28 in)']], def: '27.5', apply: true }, // tyre size: the wheels, and the bike's length with them
     { ...DR('saddle', '안장 높이', 'Saddle height', 550, 1150, () => S.h, 5), apply: true }], // the seat post slid up or down
   stroller: [{ ...DR('bar', '손잡이 높이', 'Handle height', 850, 1150, 1000, 10), apply: true }], // set to the one pushing it
+  medal: [{ k: 'mcol', ko: '메달 색', en: 'Medal finish', opts: [['gold', '금', 'Gold'], ['silver', '은', 'Silver'], ['bronze', '동', 'Bronze'], ['solid', '제품색', 'Product colour']], def: 'gold' }],
   aboard: [FRAME_ROW('solid')], banner: [FRAME_ROW('solid')],
   signstand: [{ k: 'ssize', ko: '크기', en: 'Size', opts: [['A4', 'A4', 'A4'], ['A3', 'A3', 'A3'], ['A2', 'A2', 'A2']], def: 'A3', apply: true }, { k: 'sorient', ko: '방향', en: 'Orientation', opts: [['port', '세로', 'Portrait'], ['land', '가로', 'Landscape']], def: 'port', apply: true }, FRAME_ROW('solid')],
   fwaste: [{ k: 'op', ko: '여는 방식', en: 'Opens by', opts: [['button', '버튼', 'Button'], ['sensor', '동작 센서', 'Motion sensor'], ['pedal', '발 페달', 'Foot pedal']], def: 'button', apply: true }],
@@ -548,6 +549,8 @@ function detApply0() {
   else if (furn() === 'carseat' && dv('wheels') !== ((S.det && S.det._wh) || 'off')) { S.h = dv('wheels') === 'on' ? 520 : 300; S.det = { ...S.det, _wh: dv('wheels') }; } // on wheels the seat sits up on the scooter's deck
   else if (S.look === 'lightswitch' && dv('swform') !== ((S.det && S.det._sf) || 'wide')) { const sq = dv('swform') === 'square'; S.w = sq ? 86 : 70; S.h = sq ? 86 : 120; S.det = { ...S.det, _sf: dv('swform') }; } // the square plate is about 86 mm each way, the wide one 70 × 120
   else if (S.look === 'tocup' && (dv('lid') === 'dome') !== ((S.det && S.det._ld) === 'dome')) { S.h += dv('lid') === 'dome' ? 30 : -30; S.det = { ...S.det, _ld: dv('lid') }; } // a dome stands about 3 cm higher than a flat lid: the cup keeps its own height under it
+  else if (S.look === 'rollator') { S.ctrl = +dv('bar'); S.h = S.ctrl + 20; }
+  else if (S.look === 'foldchair' && dv('fold') !== ((S.det && S.det._fo) || 'open')) { const f = dv('fold') === 'fold'; S.d = f ? 60 : 500; S.h = f ? 880 : 800; S.det = { ...S.det, _fo: dv('fold') }; } // folded flat it stands taller and thin
   else if (S.look === 'stroller') { S.ctrl = +dv('bar'); S.h = Math.max(1040, S.ctrl + 20); } // the bar's height is the control; the hood stays under it
   else if (S.look === 'cushion') { const sq = dv('form') === 'cube'; S.w = S.d = sq ? 80 : 84; S.h = 26; }
   else if (S.shape === 'ring' && S.source === 'box') { S.h = +dv('stone'); S.d = +dv('bt') || S.d; } // the stone's width (0: a plain band), the band's thickness
@@ -582,6 +585,7 @@ function detKind() {
   if (S.look === 'teddy') return 'teddy';
   if (S.look === 'elevcall' && S.source === 'box') return 'elevcall';
   if (S.look === 'trophy' && S.source === 'box') return 'trophy';
+  if (S.look === 'medal' && S.source === 'box') return 'medal';
   if (S.source === 'box' && NEWK.has(S.look)) return S.look; // batch F: rows of their own
   if ((S.look === 'pendant' || S.look === 'armlamp' || S.look === 'tasklamp') && S.source === 'box') return S.look;
   if (S.look === 'shelf' && S.source === 'box') return 'shelf';
@@ -2700,6 +2704,7 @@ function buildProduct() {
     if (['wood', 'glass', 'leather', 'glaze', 'cloth', 'mesh', 'img'].includes(f)) { const M = TOP_MAT[f], isF = (m) => m && (m === mats.foam || m === mats.trim || m.name === 'foam' || same(m)), sw = (m) => (!isF(m) ? m : m.side === THREE.FrontSide ? M : Object.assign(M.clone(), { side: m.side })); holder.traverse((o) => { if (!o.isMesh) return; o.material = Array.isArray(o.material) ? o.material.map(sw) : sw(o.material); }); } } // wood or glass: every product-colour part in it
   part(); // the names end with the product
   holder.scale.setScalar(S.scale);
+  if (typeof deZfight === 'function') deZfight(holder);
 }
 
 /* cosmetics mockups. A squeeze tube standing on its cap, round at the cap and flattening to a crimped seal at the top; a pump bottle (the
@@ -3253,8 +3258,12 @@ function sprayGeo(group, W, D, H) {
 /* a paper carrier bag: an open box with a folded top, rope handles front and back drawn together over it, your image on the front */
 function shopbagGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, drop = BAG_DROP.shopbag || 0.12, inside = new THREE.MeshStandardMaterial({ color: 0x3b3328, roughness: 0.9 });
-  const m = mats.foam; own(new THREE.BoxGeometry(W, H, D).translate(0, H / 2, cz), [m, m, inside, m, m, m]); // the bag, its open top dark
-  own(new THREE.BoxGeometry(W + 0.002, H * 0.08, D + 0.002).translate(0, H - H * 0.04, cz), mats.trim); // the folded-in top
+  const m = mats.foam, t = 0.0015, bh = H * 0.08, fold = new THREE.MeshStandardMaterial({ color: 0x000000, transparent: true, opacity: 0.12, depthWrite: false }); // open at the top: thin walls, the paper's colour outside, dark inside
+  own(new THREE.BoxGeometry(W, H, t).translate(0, H / 2, -t / 2), [m, m, m, m, m, inside]); own(new THREE.BoxGeometry(W, H, t).translate(0, H / 2, -D + t / 2), [m, m, m, m, inside, m]); // the front and the back
+  for (const sx of [-1, 1]) own(new THREE.BoxGeometry(t, H, D - 2 * t).translate(sx * (W / 2 - t / 2), H / 2, cz), sx > 0 ? [m, inside, m, m, m, m] : [inside, m, m, m, m, m]); // the gusseted sides
+  own(new THREE.BoxGeometry(W - 2 * t, t, D - 2 * t).translate(0, t / 2, cz), [m, m, inside, m, m, m]); // the base
+  own(new THREE.PlaneGeometry(W - 2 * t, bh).rotateY(Math.PI).translate(0, H - bh / 2, -t - 0.0004), m); own(new THREE.PlaneGeometry(W - 2 * t, bh).translate(0, H - bh / 2, -D + t + 0.0004), m); for (const sx of [-1, 1]) own(new THREE.PlaneGeometry(D - 2 * t, bh).rotateY(-sx * Math.PI / 2).translate(sx * (W / 2 - t - 0.0004), H - bh / 2, cz), m); // the top turned in: the paper's own colour round the inside of the rim
+  own(new THREE.BoxGeometry(W + 0.0004, 0.0008, D + 0.0004).translate(0, H - bh, cz), fold); // the crease where it turns in
   for (const sx of [-1, 1]) own(new THREE.BoxGeometry(0.0015, H * 0.9, 0.0015).translate(sx * W / 2, H * 0.47, cz), new THREE.MeshStandardMaterial({ color: 0x000000, transparent: true, opacity: 0.15 })); // the side folds
   const im = userImgMat('bag', W * 0.86, H * 0.7); if (im) own(new THREE.PlaneGeometry(W * 0.86, H * 0.7).translate(0, H * 0.46, 0.0006), im); // the print
   const rope = new THREE.MeshStandardMaterial({ color: 0xf3efe6, roughness: 0.85 });
@@ -3273,17 +3282,24 @@ function trophyGeo(group, W, D, H) {
   for (const sx of [-1, 1]) own(new THREE.TorusGeometry((H - cy) * 0.2, 0.005 * Math.min(1.6, S.scale) / S.scale, 10, 32, Math.PI).rotateZ(sx > 0 ? -Math.PI / 2 : Math.PI / 2).translate(sx * R * 0.9, cy + (H - cy) * 0.6, cz), gold); // the handles
 }
 /* a medal: a ribbon round the neck (made to this person's neck and chest), the disc hanging on the chest. Product frame: the body's, at the foot of the neck */
-function medalGeo(group, W, D, H) {
-  const own = meshIn(group), A = S.A || { neckR: 0.055, chestD: 0.2, H: 1.7 }, k = A.H / 1.7, r = W / 2, gold = new THREE.MeshStandardMaterial({ color: 0xe2b44a, metalness: 0.35, roughness: 0.3 });
-  const rx = A.neckR + 0.016, rz = A.neckR * 0.95 + 0.012, drop = 0.15 * k, zc = A.chestD * 0.62 + 0.012, M = new V3(0, -drop, zc);
-  const pts = [M, new V3(-rx * 0.55, -drop * 0.5, A.chestD * 0.5), new V3(-rx, -0.005, rz * 0.35), new V3(-rx * 0.75, 0.012, -rz * 0.7), new V3(0, 0.02, -rz), new V3(rx * 0.75, 0.012, -rz * 0.7), new V3(rx, -0.005, rz * 0.35), new V3(rx * 0.55, -drop * 0.5, A.chestD * 0.5), M.clone()];
-  const c = new THREE.CatmullRomCurve3(pts, false), n = 80, pos = [], idx = [], wd = 0.011;
+const MEDAL_COL = { gold: [0xd9ad45, 0.45], silver: [0xc9cdd3, 0.6], bronze: [0xb3743d, 0.45] };
+function medalGeo(group, W, D, H) { // laid on this body: the ribbon over the tops of the shoulders round the back of the neck and down the chest, the disc resting on the chest
+  const own = meshIn(group), A = S.A || { neckR: 0.055, chestD: 0.2, H: 1.7 }, k = A.H / 1.7, r = W / 2, mc = MEDAL_COL[dv('mcol') || 'gold'], gold = mc ? new THREE.MeshStandardMaterial({ color: mc[0], metalness: mc[1], roughness: 0.3 }) : mats.foam, gap = 0.003;
+  const topAt = (x, z) => { const p = torsoSkin(new V3(x, 0.3, z), new V3(x, -0.2, z)); return p ? p.y : null; }; // the skin's height under (x, z), from above
+  const frontAt = (x, y) => { const p = skinAt(x, y, 1); return p ? p.z : null; };
+  const drop = 0.15 * k, cy = -drop - 0.01 - r; let zc = A.chestD * 0.62 + 0.012; // the disc's middle; its back on the chest
+  { let mz = -1; for (const x of [-r * 0.8, 0, r * 0.8]) for (const y of [cy - r * 0.8, cy, cy + r * 0.8]) { const z = frontAt(x, y); if (z != null) mz = Math.max(mz, z); } if (mz > -1) zc = mz + 0.002; }
+  const M = new V3(0, -drop, zc), rx = A.neckR + 0.016, rz = A.neckR * 0.95 + 0.016, loop = [];
+  for (let i = 0; i <= 16; i++) { const a = Math.PI * (0.42 + (1.16 * i) / 16), x = rx * Math.sin(a), z = rz * Math.cos(a), ty = topAt(x, z); loop.push(new V3(x, (ty ?? 0) + gap + 0.003, z)); } // round the back of the neck, left to right, on the tops of the shoulders
+  const down = (P) => { const out = []; for (let i = 1; i < 12; i++) { const t = i / 12, p = P.clone().lerp(M, t), fz = frontAt(p.x, p.y), ty = topAt(p.x, p.z); if (fz != null) p.z = Math.max(p.z, fz + gap); if (ty != null && p.y < ty + gap) p.y = ty + gap; out.push(p); } return out; }; // straight down to the ring, lifted off the skin
+  const L0 = loop[0], R0 = loop[loop.length - 1], pts = [M, ...down(L0).reverse(), ...loop, ...down(R0), M.clone()];
+  const c = new THREE.CatmullRomCurve3(pts, false, 'centripetal'), n = 120, pos = [], idx = [], wd = 0.011;
   for (let i = 0; i <= n; i++) { const p = c.getPoint(i / n), t = c.getTangent(i / n), out = new V3(p.x, 0, p.z - A.chestD * 0.1).normalize(), w = new V3().crossVectors(t, out).normalize().multiplyScalar(wd); pos.push(p.x + w.x, p.y + w.y, p.z + w.z, p.x - w.x, p.y - w.y, p.z - w.z); if (i < n) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
-  const rib = mats.foam.clone(); rib.side = THREE.DoubleSide; own(g, rib); // the ribbon
-  own(new THREE.TorusGeometry(0.006, 0.0015, 8, 20).translate(0, -drop - 0.004, zc), gold); // the ring the ribbon goes through
-  own(new THREE.CylinderGeometry(r, r, D, 56).rotateX(Math.PI / 2).translate(0, -drop - 0.01 - r, zc + D / 2), gold); // the disc
-  own(new THREE.TorusGeometry(r * 0.86, 0.0012, 8, 56).translate(0, -drop - 0.01 - r, zc + D + 0.0002), gold); // its rim line
+  const rib = mats.foam.clone(); rib.side = THREE.DoubleSide; own(g, rib); // the ribbon, in the product colour
+  own(new THREE.TorusGeometry(0.006, 0.0015, 8, 20).translate(0, -drop - 0.004, zc + D / 2), gold); // the ring the ribbon goes through
+  own(new THREE.CylinderGeometry(r, r, D, 56).rotateX(Math.PI / 2).translate(0, cy, zc + D / 2), gold); // the disc
+  own(new THREE.TorusGeometry(r * 0.86, 0.0012, 8, 56).translate(0, cy, zc + D + 0.0002), gold); // its rim line
 }
 /* mics worn for talking on camera or singing on stage */
 const micBlack = () => new THREE.MeshStandardMaterial({ color: 0x1c1d1f, roughness: 0.55 });
@@ -4816,7 +4832,8 @@ function elevBuild(g, E, P, w) {
   box(g, Math.max(0.001, (cw - dw) / 2), dh, 0.02, dc - dw / 2 - (cw - dw) / 4, dh / 2, zb + 0.01, cm); box(g, Math.max(0.001, (cw - dw) / 2), dh, 0.02, dc + dw / 2 + (cw - dw) / 4, dh / 2, zb + 0.01, cm); // the car's front either side of its doorway
   box(g, cw, ch - dh, 0.02, dc, (dh + ch) / 2, zb + 0.01, cm);
 }
-function buildSurface() {
+function buildSurface() { buildSurface0(); if (typeof deZfight === 'function') deZfight(surface); }
+function buildSurface0() {
   disposeGroup(surface);
   surface.userData.desk = null;
   const P = dims(), E = rowExt(); // E: the row of mockups, when there is one
@@ -5153,7 +5170,7 @@ function layoutProduct() {
   if (isDispense()) spout.position.set(0, ctrlM(), 0);
   if (cupOnTray()) { setTray(Math.min(P.W * 0.8, 0.17), 0.12); tray.position.set(0, 0, 0.025); }
   if (isDispense()) setSpoutLook();
-  if (S.face === 'top') { marker.position.set(0, P.H + 0.003, -topCtrlZ(P.D)); marker.rotation.set(-Math.PI / 2, 0, 0); }
+  if (S.face === 'top' && !(holder.userData.ctrlPt && S.source === 'box' && NEWK.has(S.look))) { marker.position.set(0, P.H + 0.003, -topCtrlZ(P.D)); marker.rotation.set(-Math.PI / 2, 0, 0); }
   else if (S.action === 'dispense') { marker.position.set(0, ctrlM() - 0.024, 0.035); marker.rotation.set(-Math.PI / 2, 0, 0); }
   else if (lampCtrl()) { marker.position.copy(lampCtrl()).add(new V3(0, 0, 0.003)); marker.rotation.set(0, 0, 0); }
   else if (holder.userData.ctrlPt) { marker.position.copy(holder.userData.ctrlPt).multiplyScalar(S.scale); marker.rotation.set(-(holder.userData.ctrlTilt || 0), 0, 0); }
@@ -5186,6 +5203,7 @@ function controlWorld() {
   if (S.look === 'trolley' && S.source === 'box') return new V3(0, sy + luggageHandle(), 0.03); // the push bar
   if (S.look === 'stroller' && S.source === 'box') return new V3(0, sy + luggageHandle(), 0.06); // the push bar, out past the back wheels
   if (S.look === 'cart' && S.source === 'box') return new V3(0, sy + luggageHandle(), 0.05); // the cart's bar
+  if (S.look === 'rollator' && S.source === 'box') return new V3(0, sy + luggageHandle(), -0.02); // between its two grips
   if (S.look === 'shoptrolley' && S.source === 'box') return new V3(0, sy + luggageHandle(), 0.0); // the trolley bag's handle
   if ((S.look === 'umbrellaL' || S.look === 'cane') && S.source === 'box') { const P2 = dims(); return new V3(S.look === 'cane' ? P2.W * 0.55 : 0.045 * 1.5 * S.scale, sy + luggageHandle() - 0.012 * S.scale, -P2.D / 2); } // the handle's top
   if (S.look === 'wagon' && S.source === 'box') return new V3(0, sy + luggageHandle() - 0.035 * S.scale, 0.065 * S.scale); // the wagon's D grip
@@ -5598,7 +5616,7 @@ function flatTop() {
   return t;
 }
 /* how far the toes stay from big things on the floor (m): room to stand back, and for a door to swing past */
-const APPLIANCE_GAP = { styler: 0.32, tent: 0.35, loft: 0.3, plant: 0.3, phonebooth: -0.42, showerbooth: -0.45, patio: 0.45, sunbed: 0.3, rack: 0.35, evcharger: 0.42, fuelpump: 0.4, podium: 0.06, pingpong: 0.3, tennis: 0.5, hoop: 0.4, goal: 0.6, crate: 0.15, cane: -0.06, umbrellaL: -0.06, piano: 0.12, wagon: 0.08, boxcart: 0.06, handtruck: 0.06, ladder: 0.25, cart: 0.14, shoptrolley: 0.08, servebot: 0.25, dishwasher: 0.04, locker: 0.32, shelf: 0.12, bathshelf: 0.1, atm: 0.25, vending: 0.3, kiosk: 0.45, pendant: 0.5, banner: 1.1, aboard: 0.85, signstand: 0.85, fmirror: 1.0, bed: 0.35, fridge: 0.32, washer: 0.16, standac: 0.38, airpurifier: 0.1, bin: 0.12, fwaste: 0.12, purifier: 0.25, door: 0.16, luggage: 0.03, wardrobe: 0.3, trolley: 0.18, stroller: 0.12, floorlamp: 0.12 };
+const APPLIANCE_GAP = { rollator: 0.02, foldchair: 0.35, styler: 0.32, tent: 0.35, loft: 0.3, plant: 0.3, phonebooth: -0.42, showerbooth: -0.45, patio: 0.45, sunbed: 0.3, rack: 0.35, evcharger: 0.42, fuelpump: 0.4, podium: 0.06, pingpong: 0.3, tennis: 0.5, hoop: 0.4, goal: 0.6, crate: 0.15, cane: -0.06, umbrellaL: -0.06, piano: 0.12, wagon: 0.08, boxcart: 0.06, handtruck: 0.06, ladder: 0.25, cart: 0.14, shoptrolley: 0.08, servebot: 0.25, dishwasher: 0.04, locker: 0.32, shelf: 0.12, bathshelf: 0.1, atm: 0.25, vending: 0.3, kiosk: 0.45, pendant: 0.5, banner: 1.1, aboard: 0.85, signstand: 0.85, fmirror: 1.0, bed: 0.35, fridge: 0.32, washer: 0.16, standac: 0.38, airpurifier: 0.1, bin: 0.12, fwaste: 0.12, purifier: 0.25, door: 0.16, luggage: 0.03, wardrobe: 0.3, trolley: 0.18, stroller: 0.12, floorlamp: 0.12 };
 function planHands() {
   const A = S.A, HD = A.hd; FOOT.on = false; STANCE.w = S.look === 'skateboard' && ladderOn() ? clamp((S.w / 1000 / 2 - 0.17) * S.scale - 0.065, 0.1, 0.26) : 0; // on a skateboard: a foot over each truck, the whole foot on the flat of the deck (not up on the kicktails)
   S.handRest = A.seated ? flatPose() : restPose(); // seated, the hands lie flat on the thighs (or on the beanbag)
@@ -5742,7 +5760,7 @@ function planHands() {
       S.plan = { kind: 'bar', hp, F, W: bar.clone().sub(inHand(F, c)) };
     }
     S.pressLocal = bar;
-  } else if (['luggage', 'trolley', 'stroller', 'cart', 'shoptrolley', 'wagon', 'boxcart', 'handtruck', 'umbrellaL', 'cane'].includes(S.look) && S.source === 'box') { // the trolley handle's bar in an overhand grip, fingers wrapped round it (a stroller's in both hands)
+  } else if (['rollator', 'luggage', 'trolley', 'stroller', 'cart', 'shoptrolley', 'wagon', 'boxcart', 'handtruck', 'umbrellaL', 'cane'].includes(S.look) && S.source === 'box') { // the trolley handle's bar in an overhand grip, fingers wrapped round it (a stroller's in both hands)
     const k = S.scale, bar = human.worldToLocal(controlWorld()), F = handFrame(new V3(0, -1, 0), new V3(0.05, -0.25, 1)), Zh = new V3().crossVectors(F.x, F.y).normalize();
     // the grip as made, in hand space: a suitcase's handle a rounded box 24 mm tall, 32 mm deep (corners 10 mm), a trolley's a 28 mm rod; it runs across the body
     const lug = S.look === 'luggage', hA = (lug ? 0.016 : 0.014) * k, hB = (lug ? 0.012 : 0.014) * k, hR = (lug ? 0.01 : 0.014) * k, toH = (v) => new V3(v.dot(F.x), v.dot(F.y), v.dot(Zh));
@@ -5753,6 +5771,14 @@ function planHands() {
     const hp = { f, ...thumbRest(HD, sdfBar, f, new V3(0.55, 0.45, -0.7), c.clone().add(new V3(0, -0.01, -0.03))) }; // the thumb round the bar's near side, off the end of the fist
     S.plan = { kind: 'bar', hp, F, W: bar.clone().sub(inHand(F, c)), sh: { sdf3: sdfBar } };
     if (S.look === 'stroller' || S.look === 'cart' || S.look === 'handtruck') { const gx = Math.min(0.2, (S.w / 1000) * 0.32) * k; S.plan = { kind: 'bar2', hp, side: (s) => { const Fs = handFrame(new V3(0, -1, 0), new V3(-s * 0.05, -0.25, 1)); return { F: Fs, W: bar.clone().add(new V3(s * gx, 0, 0)).sub(inHand(Fs, c)) }; } }; } // a hand each side, shoulder-width apart
+    if (S.look === 'rollator') { // its grips run fore and aft: each hand round one, palm down and in, the fingers curled round under it
+      const gx = RL_GX * k, Fr = (s) => handFrame(new V3(-s * 0.35, -1, 0.05), new V3(-s * 0.7, -0.45, 0.55)), F0 = Fr(-1), Z0 = new V3().crossVectors(F0.x, F0.y).normalize(), to0 = (v) => new V3(v.dot(F0.x), v.dot(F0.y), v.dot(Z0));
+      const ax = to0(new V3(0, 0, 1)).normalize(), rr = 0.016 * k, c2 = new V3(HD.palmT / 2 + rr + 0.0015, 0.55 * HD.palmLen, 0);
+      const sdf2 = (x, y, z) => { const q = new V3(x, y, z).sub(c2); q.addScaledVector(ax, -q.dot(ax)); return q.length() - rr; };
+      const f2 = HD.fingers.map((g) => solveClear({ sdf3: sdf2 }, new V3(0, g.y, g.z), UP, FAX, g.L, g.r, [95, 105, 85]));
+      const hp2 = { f: f2, ...thumbRest(HD, sdf2, f2, new V3(0.55, 0.45, -0.7), c2.clone().add(new V3(0, -0.01, -0.03))) };
+      S.plan = { kind: 'bar2', hp: hp2, side: (s) => { const Fs = Fr(s); return { F: Fs, W: bar.clone().add(new V3(s * gx, 0, 0)).sub(inHand(Fs, c2)) }; } };
+    }
     S.pressLocal = bar;
   } else if (isFurniture()) {
     S.plan = { kind: 'flat', hp: flatPose() };

@@ -467,7 +467,8 @@ function projectorGeo(group, W, D, H) {
     for (const sx of [-1, 1]) { own(new RoundedBoxGeometry(0.012, py - base + 0.012, 0.03, 2, 0.004).translate(sx * (r + 0.009), base + (py - base) / 2 + 0.006, cz), dark); own(new THREE.CylinderGeometry(0.009, 0.009, 0.006, 20).rotateZ(Math.PI / 2).translate(sx * (r + 0.0035), py, cz), new THREE.MeshStandardMaterial({ color: 0x34363a, roughness: 0.4, metalness: 0.5 })); } // the cradle's arms, the pivots
     own(new RoundedBoxGeometry(2 * r + 0.03, 0.01, 0.03, 2, 0.004).translate(0, base + 0.005, cz), dark); own(new THREE.CylinderGeometry(Math.min(W, D) * 0.46, Math.min(W, D) * 0.48, base, 48).translate(0, base / 2, cz), dark); // its bar and round foot
     lens = new V3(0, py + Math.cos(tilt) * (L / 2 + 0.004), cz + Math.sin(tilt) * (L / 2 + 0.004));
-    group.userData.ctrlPt = new V3(0, py + r * Math.sin(tilt) + Math.cos(tilt) * 0, cz - r * Math.cos(tilt)); // the key on the drum's top side
+    group.userData.ctrlPt = new V3(0, py + (r + 0.003) * Math.sin(tilt), cz - (r + 0.003) * Math.cos(tilt)); group.userData.ctrlTilt = tilt - Math.PI / 2; // the key on the drum's top side
+    od(new THREE.CylinderGeometry(0.009, 0.009, 0.004, 24).rotateX(Math.PI / 2).translate(0, 0, -r - 0.001), dark); // the key itself
   }
   if (dv('beam') === 'on') { const len = 1.4, a = round ? Math.PI / 2 - deg(+(dv('ptilt') ?? 75)) : 0, sp = 0.35; const cone = new THREE.CylinderGeometry(sp, 0.01, len, 32, 1, true).rotateX(Math.PI / 2).translate(0, 0, len / 2).rotateX(-a).translate(lens.x, lens.y, lens.z); own(cone, new THREE.MeshBasicMaterial({ color: 0xfff3d6, transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide })); } // the light thrown forward
 }
@@ -724,7 +725,7 @@ function petbowlGeo(group, W, D, H) {
 }
 /* a camping chair: an X-braced folding frame, a fabric seat sagging between the side rails, a fabric back, arms with a cup holder in the right one */
 function campchairGeo(group, W, D, H) {
-  const own = meshIn(group), M = gMats(), cz = -D / 2, sy = H * 0.45, ay = H * 0.66, X = kit(group, M.dark), r = 0.009, fab = Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.95, side: THREE.DoubleSide }), { color: mats.foam.color }), hw = W / 2 - 0.02;
+  const own = meshIn(group), M = gMats(), cz = -D / 2, sy = H * 0.45, ay = H * 0.66, X = kit(group, M.steel), r = 0.009, fab = Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.95, side: THREE.DoubleSide }), { color: mats.foam.color }), hw = W / 2 - 0.02;
   for (const sx of [-1, 1]) { const x = sx * hw; X.rod(new V3(x, 0.01, -0.03), new V3(x, ay, -0.06), r); X.rod(new V3(x, 0.01, -D + 0.05), new V3(x, H, -D + 0.02), r); X.rod(new V3(x, 0.01, -0.03), new V3(x, sy, -D + 0.08), r * 0.8); X.rod(new V3(x, 0.01, -D + 0.05), new V3(x, sy, -0.06), r * 0.8); X.rod(new V3(x, ay, -0.06), new V3(x, ay, -D + 0.04), r * 0.9); for (const z of [-0.03, -D + 0.05]) own(new THREE.CylinderGeometry(0.014, 0.014, 0.012, 12).translate(x, 0.006, z), M.dark); } // each side: a front leg up to the arm, a back leg up to the back, an X between, the arm rail
   for (const [y, z] of [[0.08, -0.03], [0.08, -D + 0.05]]) { X.rod(new V3(-hw, y, z), new V3(0, y + 0.18, z), r * 0.7); X.rod(new V3(hw, y, z), new V3(0, y + 0.18, z), r * 0.7); X.rod(new V3(-hw, y + 0.18, z), new V3(0, y, z), r * 0.7); X.rod(new V3(hw, y + 0.18, z), new V3(0, y, z), r * 0.7); } // the X braces across the front and back
   const nx = 16, nz = 10, sw = 2 * hw - 0.02, sd = D - 0.16, pos = [], idx = []; for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const u = i / nx - 0.5, v = j / nz; pos.push(u * sw, sy - 0.05 * (1 - (2 * u) ** 2) * Math.sin(Math.PI * v) - 0.01 * v, -0.08 - v * sd); } for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i; idx.push(a, a + nx + 1, a + 1, a + 1, a + nx + 1, a + nx + 2); }
@@ -1006,6 +1007,7 @@ const patioChairZ = () => -S.d / 2000 + Math.max(S.w, S.d) / 2000 + 0.28; // the
 const campSit = () => S.source === 'box' && S.look === 'campchair' && S.mode === 'use' && S.place === 'floor';
 function seatSpecial(A) { // set the seat up for these two; true when done
   const k = S.scale;
+  if (foldSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: (S.h / 1000 * 0.56 + 0.005) * k, hipZ: 0, seatEdge: 0.24 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // on the padded seat
   if (campSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: (S.h / 1000 * 0.45 - 0.035) * k, hipZ: 0, seatEdge: 0.36 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // in the sagging seat
   if (sunLie()) { const sl = sunLay(), kr = sl.kn ?? 0, kn = kr ? Math.asin(Math.min(0.9, (A.thigh - 0.12 * k) * Math.sin(kr) / A.thigh)) : 0, top = (sunLay().top ?? S.h / 1000) * k, py = top + 0.055 * A.H; Object.assign(A, { seated: true, chair: 'product', seatTop: top, hipZ: 0, seatEdge: A.thigh, seatRound: null, lounge: false, parked: false, thighA: kn, headRecline: S.look === 'mbed' ? deg(12) : deg(Math.max(8, 30 - (sunLay().a * 180) / Math.PI * 0.3)), footrest: { y: py - A.ankleY - 0.045 + (kr ? (mbedLay().Lt * Math.sin(kr) - 0.3 * Math.sin(kr * 0.12)) * k : 0), z: A.thigh + A.shank, zMin: -5, zMax: 5 } }); return true; } // the thighs and shins straight out along the cushion, the heels on it
   if (loftBunkSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: 0.45 * k, hipZ: 0, seatEdge: 0.12 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // on the lower mattress's front edge
@@ -1023,6 +1025,7 @@ function placeSpecial() { // after the usual layout: on the lounger's cushion wi
   else if (fdIn()) at = new V3(0, 0, FD_HIP);
   else if (loftBunkSit()) { at = new V3(0, 0, -0.085 - 0.12); ry = 0; } // under the deck, the hips back on the mattress, facing out // in bed facing the table, its front edge over the lap
   else if (tentIn('sit')) { at = new V3(0, 0, -S.d / 1000 * 0.72); ry = 0; } // back of the middle, facing the door
+  else if (foldSit()) { at = new V3(0, 0, -0.25 * S.scale); ry = 0; } // the hips at the back of the seat, facing out
   else if (campSit()) { at = new V3(0, 0, -S.d / 1000 * 0.62); ry = 0; } // the hips at the back of the sling, facing out
   else if (patioSit()) at = new V3(0, 0, patioChairZ() + 0.09); // the hips a little back on the seat
   else if (loftDeskSit()) { holder.updateMatrixWorld(true); const w = holder.localToWorld(new V3(0, 0, loftDeskFront() + 0.2 * S.scale)); if (human.parent) human.parent.worldToLocal(w); human.position.z = w.z; GAP_NOW = null; return; } // at the desk under the deck, as far from its edge as at any desk, the chair with them
@@ -1030,3 +1033,107 @@ function placeSpecial() { // after the usual layout: on the lounger's cushion wi
   holder.updateMatrixWorld(true); const w = holder.localToWorld(at); if (human.parent) human.parent.worldToLocal(w);
   human.position.set(w.x, 0, w.z); human.rotation.set(0, ry, 0); GAP_NOW = null;
 }
+
+/* coplanar faces of two parts (a panel laid flush on a body, a screen on its bezel) fight for the same depth and flicker as the camera
+   moves. After each build: faces bucketed by plane; where two parts' faces overlap in the same plane, the part added later (the detail)
+   is drawn with a polygon offset so it always wins. Its material is a copy that follows the original's colour and finish each frame */
+const ZF_SYNC = ['color', 'emissive', 'opacity', 'transparent', 'map', 'roughness', 'metalness', 'visible', 'side'];
+const ZF_V = new WeakMap(), ZF_OF = new WeakMap();
+function zfVariant(m, lvl) {
+  if (ZF_OF.has(m)) return m; let vs = ZF_V.get(m); if (!vs) ZF_V.set(m, (vs = {})); let v = vs[lvl];
+  if (!v) { v = m.clone(); v.polygonOffset = true; v.polygonOffsetFactor = -lvl; v.polygonOffsetUnits = -4 * lvl; ZF_OF.set(v, m); vs[lvl] = v; }
+  return v;
+}
+const zfSync = function () { const ms = [].concat(this.material); for (const v of ms) { const o = v && ZF_OF.get(v); if (!o) continue; for (const k of ZF_SYNC) { const a = o[k]; if (a && a.isColor) v[k].copy(a); else if (v[k] !== a) { v[k] = a; if (k === 'map' || k === 'transparent' || k === 'side') v.needsUpdate = true; } } } };
+function deZfight(root) {
+  try {
+    root.updateMatrixWorld(true); const meshes = [];
+    root.traverse((o) => { if (o.isMesh && o.geometry && o.geometry.attributes.position && !o.isInstancedMesh) meshes.push(o); });
+    if (meshes.length < 2) return;
+    const B = new Map(), a = new V3(), b = new V3(), c = new V3(), e1 = new V3(), e2 = new V3(), n = new V3(); let tris = 0;
+    meshes.forEach((o, id) => {
+      const g = o.geometry, pa = g.attributes.position, ix = g.index, cnt = ix ? ix.count : pa.count, ms = [].concat(o.material);
+      if (cnt > 60000 || tris > 120000) return; tris += cnt / 3;
+      const grs = g.groups.length ? g.groups : [{ start: 0, count: cnt, materialIndex: 0 }];
+      for (const gr of grs) { const m = ms[gr.materialIndex] || ms[0]; if (!m || m.depthWrite === false || m.depthTest === false || (m.transparent && m.opacity < 0.3)) continue;
+        for (let i = gr.start; i < Math.min(cnt, gr.start + gr.count); i += 3) {
+          const i0 = ix ? ix.getX(i) : i, i1 = ix ? ix.getX(i + 1) : i + 1, i2 = ix ? ix.getX(i + 2) : i + 2;
+          a.fromBufferAttribute(pa, i0).applyMatrix4(o.matrixWorld); b.fromBufferAttribute(pa, i1).applyMatrix4(o.matrixWorld); c.fromBufferAttribute(pa, i2).applyMatrix4(o.matrixWorld);
+          n.crossVectors(e1.subVectors(b, a), e2.subVectors(c, a)); const ar = n.length() / 2; if (ar < 1e-6) continue; n.multiplyScalar(0.5 / ar);
+          const ax = Math.abs(n.x) > Math.abs(n.y) && Math.abs(n.x) > Math.abs(n.z) ? 0 : Math.abs(n.y) > Math.abs(n.z) ? 1 : 2, u = (ax + 1) % 3, w = (ax + 2) % 3, A = [a, b, c].map((p) => [p.getComponent(u), p.getComponent(w)]);
+          const key = Math.round(n.x * 40) + ',' + Math.round(n.y * 40) + ',' + Math.round(n.z * 40) + ',' + Math.round(n.dot(a) / 0.0001);
+          let arr = B.get(key); if (!arr) B.set(key, (arr = [])); arr.push({ id, A, ar });
+        } }
+    });
+    const pen = (t1, t2) => { let mn = 1e9; for (const T of [t1, t2]) for (let e = 0; e < 3; e++) { const p0 = T[e], p1 = T[(e + 1) % 3]; let nx = p1[1] - p0[1], ny = p0[0] - p1[0]; const L = Math.hypot(nx, ny); if (L < 1e-9) continue; nx /= L; ny /= L; let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9; for (const q of t1) { const d = q[0] * nx + q[1] * ny; a0 = Math.min(a0, d); a1 = Math.max(a1, d); } for (const q of t2) { const d = q[0] * nx + q[1] * ny; b0 = Math.min(b0, d); b1 = Math.max(b1, d); } mn = Math.min(mn, Math.min(a1, b1) - Math.max(a0, b0)); if (mn <= 0) return mn; } return mn; };
+    const pairs = new Set();
+    for (const [key, arr] of B) { const k = key.split(','), nb = B.get(k[0] + ',' + k[1] + ',' + k[2] + ',' + (+k[3] + 1)), all = nb ? arr.concat(nb) : arr; if (all.length < 2 || all.length > 3000) continue;
+      const ids = new Set(all.map((t) => t.id)); if (ids.size < 2) continue;
+      for (let i = 0; i < arr.length; i++) for (let j = i + 1; j < all.length; j++) { const P = arr[i], Q = all[j]; if (P.id === Q.id) continue; const lo = Math.min(P.id, Q.id), hi = Math.max(P.id, Q.id), pk = lo * 100000 + hi; if (pairs.has(pk)) continue; if (pen(P.A, Q.A) > 0.0003) pairs.add(pk); } }
+    if (!pairs.size) return;
+    const lvl = new Array(meshes.length).fill(0); [...pairs].sort((x, y) => x - y).forEach((pk) => { const lo = Math.floor(pk / 100000), hi = pk % 100000; lvl[hi] = Math.min(4, Math.max(lvl[hi], lvl[lo] + 1)); });
+    meshes.forEach((o, id) => { if (!lvl[id] || o.onBeforeRender !== THREE.Object3D.prototype.onBeforeRender) return; o.material = Array.isArray(o.material) ? o.material.map((m) => zfVariant(m, lvl[id])) : zfVariant(o.material, lvl[id]); o.onBeforeRender = zfSync; });
+  } catch (e) { console.warn('deZfight', e); }
+}
+
+/* ---------- a rollator (a walker on four wheels) and a folding chair ---------- */
+const RL_GX = 0.235; // half the distance between the rollator's grips (m)
+/* product frame: the grips toward the person at +z, running fore and aft, the frame ahead; big castors at the front, fixed wheels at the back,
+   a padded seat over a bag, a padded back bar across, brake levers under the grips with their cables */
+function rollatorGeo(group, W, D, H) {
+  const own = meshIn(group), M = gMats(), X = kit(group, mats.foam), r = 0.012, hb = luggageHandle() / S.scale, hw = W / 2 - 0.035, wr = 0.1;
+  const tyre = new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.8 }), hub = new THREE.MeshStandardMaterial({ color: 0x5c5f62, roughness: 0.4, metalness: 0.4 }), grip = new THREE.MeshStandardMaterial({ color: 0x232426, roughness: 0.9 });
+  const zr = -0.13, zf = -D + 0.1, sy = Math.min(0.6, hb - 0.28), J = (s) => new V3(s * hw, sy - 0.03, zr - 0.09);
+  const wheel = (x, z) => { own(new THREE.CylinderGeometry(wr, wr, 0.03, 32).rotateZ(Math.PI / 2).translate(x, wr, z), tyre); own(new THREE.CylinderGeometry(wr * 0.62, wr * 0.62, 0.034, 24).rotateZ(Math.PI / 2).translate(x, wr, z), hub); own(new THREE.CylinderGeometry(0.014, 0.014, 0.04, 12).rotateZ(Math.PI / 2).translate(x, wr, z), M.steel); };
+  for (const s of [-1, 1]) {
+    const x = s * hw, xi = s * (hw - 0.03);
+    wheel(s * (hw + 0.005), zr); X.rod(new V3(xi, wr, zr), new V3(xi, wr + 0.05, zr), r * 0.8); // the back wheel on its axle stub
+    wheel(s * (hw - 0.01), zf - 0.035); X.rod(new V3(s * (hw - 0.01), wr, zf - 0.035), new V3(s * (hw - 0.01), wr + 0.09, zf), 0.008); own(new THREE.CylinderGeometry(0.02, 0.02, 0.03, 16).translate(s * (hw - 0.01), wr + 0.1, zf), hub); // a castor: its fork and swivel
+    X.rod(new V3(xi, wr + 0.05, zr), J(s), r); // the back leg up to the hinge
+    X.rod(new V3(s * (hw - 0.01), wr + 0.11, zf), J(s).add(new V3(0, 0.12, 0.02)), r); // the front post, raked back up to the stem
+    const top = new V3(x, hb - 0.04, -0.15);
+    X.rod(J(s), top, r); // the stem up to the handle
+    const tube = new THREE.CatmullRomCurve3([top, new V3(x, hb - 0.005, -0.12), new V3(x, hb, -0.08)]); own(new THREE.TubeGeometry(tube, 12, r, 10), mats.foam);
+    own(new THREE.CylinderGeometry(0.016, 0.016, 0.13, 20).rotateX(Math.PI / 2).translate(x, hb, -0.04 + 0.025), grip); own(new THREE.CylinderGeometry(0.019, 0.019, 0.01, 20).rotateX(Math.PI / 2).translate(x, hb, 0.04), grip); // the grip, a flared end
+    own(new RoundedBoxGeometry(0.02, 0.012, 0.1, 2, 0.005).translate(x, hb - 0.035, -0.035), grip); own(new RoundedBoxGeometry(0.03, 0.03, 0.03, 2, 0.008).translate(x, hb - 0.012, -0.1), grip); // the brake lever under it, its housing
+    own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(x, hb - 0.02, -0.11), new V3(s * (hw + 0.05), hb - 0.15, -0.2), new V3(s * (hw + 0.03), sy - 0.05, zr - 0.06), new V3(s * (hw + 0.01), wr + 0.08, zr)]), 24, 0.003, 6), tyre); // its cable down to the back wheel
+    X.rod(new V3(x, sy - 0.03, zr - 0.09), new V3(s * (hw - 0.01), sy - 0.03, zf + 0.04), r * 0.8); // the seat rail
+  }
+  for (const [a, b] of [[new V3(-hw, 0.24, -D * 0.45), new V3(hw, sy - 0.06, -D * 0.45)], [new V3(hw, 0.24, -D * 0.45), new V3(-hw, sy - 0.06, -D * 0.45)]]) X.rod(a, b, 0.009); // the folding cross brace
+  own(new RoundedBoxGeometry(2 * hw - 0.02, 0.05, Math.min(0.32, D * 0.5), 3, 0.015).translate(0, sy, (zr - 0.09 + zf + 0.04) / 2), mats.trim); // the seat
+  own(new RoundedBoxGeometry(2 * hw - 0.1, 0.17, Math.min(0.26, D * 0.4), 2, 0.02).translate(0, sy - 0.12, (zr - 0.09 + zf + 0.04) / 2), tyre); // the bag under it
+  own(new THREE.CylinderGeometry(0.03, 0.03, 2 * hw - 0.03, 20).rotateZ(Math.PI / 2).translate(0, sy + 0.2, zr - 0.06), mats.trim); // the back bar
+}
+DETAIL.rollator = [{ ...DR('bar', '손잡이 높이', 'Handle height', 750, 1000, 880, 10), apply: true }];
+
+/* a folding chair, open: the back posts run on down as the front legs, the back legs cross them at the seat's pivot; a padded seat, an
+   arched padded back with a hand slot. Folded: all of it flat in one plane, the seat turned up between the posts under the back */
+function foldchairGeo(group, W, D, H) {
+  const own = meshIn(group), X = kit(group, mats.foam), r = 0.011, hw = W / 2 - 0.014, fold = dv('fold') === 'fold', pad = mats.trim;
+  const cap = new THREE.MeshStandardMaterial({ color: 0x232426, roughness: 0.8 }), bh = 0.24, bw = W - 0.02;
+  const back = () => { const sh = new THREE.Shape(), hwb = bw / 2, rr = hwb; sh.moveTo(-hwb, 0); sh.lineTo(hwb, 0); sh.lineTo(hwb, bh - rr * 0.45); sh.absarc(0, bh - rr * 0.45 - Math.sqrt(rr * rr - hwb * hwb + 1e-9), rr, 0, Math.PI, false); sh.lineTo(-hwb, 0);
+    const hole = new THREE.Path(), hy = bh - 0.05; hole.absellipse(0, hy, 0.045, 0.014, 0, Math.PI * 2, true); sh.holes.push(hole);
+    return new THREE.ExtrudeGeometry(sh, { depth: 0.032, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006, bevelSegments: 2, curveSegments: 24 }).translate(0, 0, -0.016); };
+  const foot = (p) => own(new THREE.CylinderGeometry(0.014, 0.012, 0.022, 12).translate(p.x, 0.011, p.z), cap);
+  if (fold) {
+    const zu = -0.025, zl = -D + 0.015, top = H - bh + 0.02;
+    for (const s of [-1, 1]) { X.rod(new V3(s * hw, 0.01, zu), new V3(s * hw, top + 0.05, zu - 0.004), r); X.rod(new V3(s * (hw - 0.026), 0.01, zl), new V3(s * (hw - 0.026), top - 0.12, zl + 0.012), r); foot(new V3(s * hw, 0, zu)); foot(new V3(s * (hw - 0.026), 0, zl)); }
+    for (const [y, z, x] of [[0.1, zu, hw], [0.14, zl, hw - 0.026]]) X.rod(new V3(-x, y, z), new V3(x, y, z), r * 0.8); // the bars across, low down
+    own(new RoundedBoxGeometry(W - 0.07, 0.4, 0.04, 3, 0.012).translate(0, top - 0.23, (zu + zl) / 2), pad); // the seat, turned up
+    own(back().translate(0, top - 0.02, zu - 0.002), pad); return;
+  }
+  const sy = H * 0.56, sd = Math.min(0.4, D * 0.8), ft = new V3(0, 0, -D * 0.28), tp = new V3(0, H - 0.04, -D + 0.05), lean = Math.atan2(tp.z - ft.z, tp.y - ft.y); // the posts' line, from the front foot up to the top of the back
+  const post = (s, y) => new V3(s * hw, y, ft.z + (tp.z - ft.z) * (y / tp.y));
+  for (const s of [-1, 1]) {
+    X.rod(post(s, 0.01), post(s, H - 0.03), r); foot(post(s, 0));
+    const rf = new V3(s * (hw - 0.026), 0.01, -D + 0.012), rt = new V3(s * (hw - 0.026), sy - 0.045, -0.04); X.rod(rf, rt, r); foot(rf); // the back leg, from behind up to the seat's front
+    X.rod(new V3(s * (hw - 0.012), sy - 0.04, -0.03), post(s, sy - 0.04), r * 0.8); // the seat's side rail, to its pivot on the post
+  }
+  X.rod(post(-1, 0.13), post(1, 0.13), r * 0.8); X.rod(new V3(-(hw - 0.026), 0.15, -D + 0.03), new V3(hw - 0.026, 0.15, -D + 0.03), r * 0.8); // the bars across, low down
+  own(new RoundedBoxGeometry(W - 0.03, 0.045, sd, 3, 0.014).translate(0, sy - 0.0225 + 0.005, -0.01 - sd / 2), pad); // the seat
+  const bk = back().rotateX(lean); const c = post(0, H - bh - 0.01); own(bk.translate(0, c.y, c.z + 0.02), pad); // the back, on the posts' slope
+}
+DETAIL.foldchair = [{ k: 'fold', ko: '상태', en: 'State', opts: [['open', '펼침', 'Open'], ['fold', '접힘', 'Folded']], def: 'open' }];
+const foldSit = () => S.source === 'box' && S.look === 'foldchair' && S.mode === 'use' && S.place === 'floor' && dv('fold') !== 'fold';
+NEWK.add('rollator'); NEWK.add('foldchair'); NEWGEO.rollator = rollatorGeo; NEWGEO.foldchair = foldchairGeo;
+const restSit = () => campSit() || foldSit(); // sat in the product chair itself: the hands rest on the thighs, the back upright

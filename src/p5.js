@@ -68,7 +68,7 @@ function refresh(o = {}) {
   const pose = poseNow(); S.pose = pose;
   applyPose(pose);
   placeExtras(pose);
-  if (S.source === 'box' && S.look === 'pinmic' && S.place === 'head') { human.updateMatrixWorld(true); buildProduct(); placeExtras(pose); } // a pin mic is laid on this body's skin: built again on the pose just set
+  if (S.source === 'box' && (S.look === 'pinmic' || S.look === 'medal') && S.place === 'head') { human.updateMatrixWorld(true); buildProduct(); placeExtras(pose); } // a pin mic is laid on this body's skin: built again on the pose just set
   scene.updateMatrixWorld(true);
   renderChecks(); renderDims(); updateTags(); syncUI(); updateToast();
   if (o.refit === 'soft' ? softFit() : o.refit) fitView();
@@ -212,7 +212,7 @@ const tgLabel = () => {
   if (st === 'sink' && S.look === 'basin') return L('볼 바닥', 'Bowl bottom');
   if (st === 'toilet') return L('좌면', 'Seat');
   if (st) return st === 'sink' ? L('개수대 바닥', 'Bowl bottom') : st === 'drawer' ? (drawerCols() ? L('문 손잡이', 'Door handle') : L('위 서랍', 'Top drawer')) : st === 'wardrobe' ? L('문 손잡이', 'Door handle') : S.shape === 'chair' ? L('좌면', 'Seat') : L('상판', 'Top');
-  if (['luggage', 'trolley', 'stroller', 'cart', 'shoptrolley', 'wagon', 'boxcart', 'handtruck', 'umbrellaL', 'cane'].includes(S.look) && S.source === 'box') return L('손잡이', 'Handle');
+  if (['rollator', 'luggage', 'trolley', 'stroller', 'cart', 'shoptrolley', 'wagon', 'boxcart', 'handtruck', 'umbrellaL', 'cane'].includes(S.look) && S.source === 'box') return L('손잡이', 'Handle');
   if (lookCtrl()) return L('표시부', 'Display');
   return cupInHand() ? L('출수구', 'Outlet') : typedOn() ? L('키보드', 'Keyboard') : S.source === 'box' && holder.userData.handle ? L('손잡이', 'Handle') : L('조작부', 'Control');
 };

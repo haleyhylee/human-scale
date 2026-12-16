@@ -444,7 +444,7 @@ const inHand = (F, o) => F.x.clone().multiplyScalar(o.x).addScaledVector(F.y, o.
 function poseNow() {
   if (typeof HUG !== 'undefined' && HUG) return hugPose(); // hugging the desk mirror: a pose of its own
   const A = S.A, p = PP(), E = S.E, plan = S.plan, k = effReach(); // at rest until Play
-  const using = S.mode === 'use' && !carried() && E && E.targetLocal;
+  const using = S.mode === 'use' && !carried() && E && E.targetLocal && !(typeof restSit === 'function' && restSit()); // sat in a chair that is the product: nothing to reach for, sitting back
   const P = basePose(A, p, sunLie() ? sunFlex() : tentIn('sit') ? -6 : typeof btIn === 'function' && btIn() ? -14 : typeof fdIn === 'function' && fdIn() ? 3 : S.mode === 'use' && officeLean() ? -Math.min(40, (+dv('backT') || 0) + (+dv('lean') || 0)) * k : using ? E.flex * (['bike', 'carseat', 'lounge'].includes(furn()) ? 1 : k) : 0, S.mode === 'use' && !carried() ? k : 0);
   if (typeof fdIn === 'function' && fdIn() && dv('fdsit') !== 'long') crossLegs(A, P); // at a floor desk: cross-legged
   const arms = [];
@@ -455,7 +455,7 @@ function poseNow() {
     const rc = armIK(sh, restW, A, new V3(s * 0.25, -0.3, -1));
     const Fr = lie ? handFrame(new V3(0, 0, -1), new V3().subVectors(rc.wr, rc.el)) : A.seated ? (A.lounge && !loungeWide(A) ? handFrame(new V3(0, -1, 0), new V3(-s * 0.15, 0, 1)) : seatedRest(A, P, s).F) : handFrame(new V3(-s, 0, 0), new V3().subVectors(rc.wr, rc.el)); // seated: along the thigh
     let out = { ...rc, q: Fr.q, hp: S.handRest };
-    let g = plan && k > 0 && (S.mode === 'use' || carried()) && !(typeof lyingFlat === 'function' && lyingFlat()) ? handGoal(plan, s, P, sh) : null; // lying in bed: nothing to press, the arms rest at the sides on the mattress // side by side: the arms hang at rest // where this hand goes, if anywhere
+    let g = plan && k > 0 && (S.mode === 'use' || carried()) && !(typeof restSit === 'function' && restSit()) && !(typeof lyingFlat === 'function' && lyingFlat()) ? handGoal(plan, s, P, sh) : null; // lying in bed: nothing to press, the arms rest at the sides on the mattress // side by side: the arms hang at rest // where this hand goes, if anywhere
     if (g && !(S.place === 'hand' || carried()) && S.handShort && g.W.distanceTo(sh) > (A.upperArm + A.forearm) * 0.997) g = null; // stood back for the belly, the hand can no longer get there: it stays down (the checks say it is out of reach)
     if (g) {
       if (S.place === 'hand' || carried()) clearOfTorso(g, A, P); // held: the hand (and what it holds) comes forward; a fixed goal: the person stood back instead (torsoNeed)
