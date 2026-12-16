@@ -674,9 +674,21 @@ function floordeskGeo(group, W, D, H) {
   own(new RoundedBoxGeometry(W, tT, D, 3, 0.008).translate(0, H - tT / 2, cz), m); // the top
   if (dv('fdleg') === 'panel') { for (const sx of [-1, 1]) own(new RoundedBoxGeometry(0.025, H - tT, D - 0.06, 2, 0.006).translate(sx * (W / 2 - 0.05), (H - tT) / 2, cz), m); own(new RoundedBoxGeometry(W - 0.12, 0.08, 0.018, 2, 0.005).translate(0, H - tT - 0.04, -D + 0.05), m); } // two panel legs, a modesty rail behind
   else { for (const sx of [-1, 1]) for (const z of [-0.05, -D + 0.05]) own(new THREE.CylinderGeometry(0.018, 0.014, H - tT, 16).translate(sx * (W / 2 - 0.05), (H - tT) / 2, z), m); own(new RoundedBoxGeometry(W - 0.1, 0.04, D - 0.1, 2, 0.006).translate(0, H - tT - 0.02, cz), m); } // four legs under an apron
-  if (fdIn() && dv('fdcush') !== 'off') own(new RoundedBoxGeometry(0.5, FD_CUSH, 0.5, 3, 0.025).translate(0, FD_CUSH / 2, FD_HIP + 0.04), new THREE.MeshStandardMaterial({ color: 0xe9e5dc, roughness: 0.95 })); // the floor cushion they sit on (not the product)
+  if (fdIn() && dv('fdcush') !== 'off') own(new RoundedBoxGeometry(0.5, FD_CUSH, 0.5, 3, 0.025).translate(0, FD_CUSH / 2, FD_HIP - 0.07), new THREE.MeshStandardMaterial({ color: 0xe9e5dc, roughness: 0.95 })); // the floor cushion they sit on (not the product)
 }
-const FD_HIP = 0.24, FD_CUSH = 0.06; // a floor desk: the hips' place in front of its front edge, the cushion's thickness
+/* cross-legged on the floor: each thigh out to its side and forward, the knee low; the shin back in under the other leg, the ankle near the middle
+   (the left one in front of and a little over the right); the feet turned in along the shins */
+function crossLegs(A, P) {
+  const fl = (dv('fdcush') !== 'off' ? FD_CUSH : 0) * S.scale, T = A.thigh, Sh = A.shank;
+  P.legs.forEach((l, i) => {
+    const side = Math.sign(l.hip.x - P.pelvis.x) || (i ? 1 : -1), front = side > 0 ? 1 : 0;
+    const kd = new V3(side * 0.56, 0, 0.83); kd.y = (fl + 0.075 * A.H / 1.7 - l.hip.y) / T; kd.normalize(); l.knee = l.hip.clone().addScaledVector(kd, T);
+    const ay = fl + A.ankleY * 0.85 + front * 0.045, az = l.hip.z + T * 0.42 + (front ? 0.06 : -0.02), dy = ay - l.knee.y, dz = az - l.knee.z, r2 = Sh * Sh - dy * dy - dz * dz;
+    l.ankle = r2 > 0 ? new V3(l.knee.x - side * Math.sqrt(r2), ay, az) : l.knee.clone().add(new V3(-side, dy, dz).normalize().multiplyScalar(Sh));
+    l.toe = 0; l.footA = 0; l.footYaw = -side * 1.2;
+  });
+}
+const FD_HIP = 0.3, FD_CUSH = 0.06; // a floor desk: the hips' place in front of its front edge, the cushion's thickness
 const fdIn = () => S.source === 'box' && S.look === 'floordesk' && S.mode === 'use' && !carried() && S.place === 'floor';
 function bedtableGeo0(group, W, D, H) {
   const own = meshIn(group), M = gMats(), cz = -D / 2, wood = dv('btmat') !== 'plain', top = wood ? TOP_MAT.wood : mats.foam, legM = wood ? TOP_MAT.wood : M.dark, t = 0.016, th = H - t, tilt = deg(+(dv('btilt') ?? 20)), tw = W * 0.66, sw = W - tw - 0.006;
@@ -967,7 +979,7 @@ DETAIL.scissors = [DR('sopen', '벌림 각도', 'Opened', 0, 50, 12, 1, '°')];
 DETAIL.induct = [{ k: 'pform', ko: '형태', en: 'Form', opts: [['square', '사각', 'Square'], ['round', '원형', 'Round']], def: 'square' }];
 DETAIL.board = [{ k: 'bmat', ko: '재질', en: 'Material', opts: [['plastic', '플라스틱', 'Plastic'], ['wood', '나무', 'Wood']], def: 'plastic' }, { k: 'bhole', ko: '걸이 구멍', en: 'Hanging hole', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }];
 DETAIL.overbed = [{ k: 'obtype', ko: '형태', en: 'Kind', opts: [['span', '양쪽 기둥 (침대를 가로질러)', 'Two posts (across the bed)'], ['c', '한쪽 기둥 (C형)', 'One post (C-shape)']], def: 'span' }];
-DETAIL.floordesk = [{ k: 'fdleg', ko: '다리', en: 'Legs', opts: [['four', '네 다리', 'Four legs'], ['panel', '판 다리', 'Panel legs']], def: 'four' }, { k: 'fdmat', ko: '재질', en: 'Material', opts: [['plain', '제품 색', 'Product colour'], ['wood', '나무', 'Wood']], def: 'plain' }, { k: 'fdcush', ko: '방석', en: 'Floor cushion', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }];
+DETAIL.floordesk = [{ k: 'fdsit', ko: '앉는 자세', en: 'Sitting', opts: [['cross', '양반다리', 'Cross-legged'], ['long', '다리 뻗기', 'Legs out']], def: 'cross' }, { k: 'fdleg', ko: '다리', en: 'Legs', opts: [['four', '네 다리', 'Four legs'], ['panel', '판 다리', 'Panel legs']], def: 'four' }, { k: 'fdmat', ko: '재질', en: 'Material', opts: [['plain', '제품 색', 'Product colour'], ['wood', '나무', 'Wood']], def: 'plain' }, { k: 'fdcush', ko: '방석', en: 'Floor cushion', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }];
 DETAIL.bedtable = [DR('btilt', '상판 기울기', 'Top tilt', 0, 40, 20, 1, '°'), { k: 'btmat', ko: '재질', en: 'Material', opts: [['plain', '제품 색', 'Product colour'], ['wood', '나무', 'Wood']], def: 'plain' }];
 DETAIL.blender = [{ k: 'bfruit', ko: '과일', en: 'Fruit in it', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }];
 DETAIL.espresso = [{ k: 'groups', ko: '그룹 헤드', en: 'Group heads', opts: [[1, '1구', '1'], [2, '2구', '2'], [3, '3구', '3']], def: 2 }];

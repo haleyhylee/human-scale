@@ -403,8 +403,8 @@ function applyPose({ P, arms }) {
     segLimb(r.lo, l.knee, l.ankle, pr.leg[1], XAX, J.kn, J.an);
     ball(r.hip, l.hip, J.hip); ball(r.kn, l.knee, J.kn); ball(r.an, l.ankle, J.an);
     const th = l.footA ?? (l.toe || 0) * deg(38); // toes point down when the feet hang or rest on a footrest
-    r.foot.position.copy(l.ankle).sub(new V3(0, A.ankleY, 0.25 * A.footL).applyAxisAngle(XAX, th));
-    r.foot.rotation.set(th, 0, 0);
+    const yw = l.footYaw || 0; r.foot.position.copy(l.ankle).sub(new V3(0, A.ankleY, 0.25 * A.footL).applyAxisAngle(XAX, th).applyAxisAngle(new V3(0, 1, 0), yw));
+    r.foot.rotation.set(th, yw, 0, 'YXZ'); // turned too, when the legs are crossed
     r.foot.scale.setScalar(A.footL);
   });
 }
@@ -446,6 +446,7 @@ function poseNow() {
   const A = S.A, p = PP(), E = S.E, plan = S.plan, k = effReach(); // at rest until Play
   const using = S.mode === 'use' && !carried() && E && E.targetLocal;
   const P = basePose(A, p, sunLie() ? sunFlex() : tentIn('sit') ? -6 : typeof btIn === 'function' && btIn() ? -14 : typeof fdIn === 'function' && fdIn() ? 3 : S.mode === 'use' && officeLean() ? -Math.min(40, (+dv('backT') || 0) + (+dv('lean') || 0)) * k : using ? E.flex * (['bike', 'carseat', 'lounge'].includes(furn()) ? 1 : k) : 0, S.mode === 'use' && !carried() ? k : 0);
+  if (typeof fdIn === 'function' && fdIn() && dv('fdsit') !== 'long') crossLegs(A, P); // at a floor desk: cross-legged
   const arms = [];
   for (const s of [-1, 1]) {
     const sh = s < 0 ? P.shR : P.shL;
