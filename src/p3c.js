@@ -549,7 +549,7 @@ function detApply0() {
   else if (furn() === 'carseat' && dv('wheels') !== ((S.det && S.det._wh) || 'off')) { S.h = dv('wheels') === 'on' ? 520 : 300; S.det = { ...S.det, _wh: dv('wheels') }; } // on wheels the seat sits up on the scooter's deck
   else if (S.look === 'lightswitch' && dv('swform') !== ((S.det && S.det._sf) || 'wide')) { const sq = dv('swform') === 'square'; S.w = sq ? 86 : 70; S.h = sq ? 86 : 120; S.det = { ...S.det, _sf: dv('swform') }; } // the square plate is about 86 mm each way, the wide one 70 × 120
   else if (S.look === 'tocup' && (dv('lid') === 'dome') !== ((S.det && S.det._ld) === 'dome')) { S.h += dv('lid') === 'dome' ? 30 : -30; S.det = { ...S.det, _ld: dv('lid') }; } // a dome stands about 3 cm higher than a flat lid: the cup keeps its own height under it
-  else if (S.look === 'binder' && dv('bopen') !== ((S.det && S.det._bo) || 'closed')) { const o = dv('bopen') === 'open'; S.w = o ? 640 : 60; S.d = o ? 320 : 290; S.h = o ? 30 : 320; S.det = { ...S.det, _bo: dv('bopen') }; } // opened out it lies flat
+  else if (S.look === 'binder' && (dv('bopen') + dv('bspine')) !== ((S.det && S.det._bo) || 'closed70')) { const o = dv('bopen') === 'open', sp = +dv('bspine') || 70; S.w = o ? 2 * 290 + sp : sp; S.d = o ? 320 : 290; S.h = o ? 30 : 320; S.det = { ...S.det, _bo: dv('bopen') + dv('bspine') }; } // opened out it lies flat
   else if (S.look === 'rollator') { S.ctrl = +dv('bar'); S.h = S.ctrl + 20; }
   else if (S.look === 'foldchair' && dv('fold') !== ((S.det && S.det._fo) || 'open')) { const f = dv('fold') === 'fold'; S.d = f ? 60 : 500; S.h = f ? 880 : 800; S.det = { ...S.det, _fo: dv('fold') }; } // folded flat it stands taller and thin
   else if (S.look === 'stroller') { S.ctrl = +dv('bar'); S.h = Math.max(1040, S.ctrl + 20); } // the bar's height is the control; the hood stays under it
@@ -3351,13 +3351,23 @@ function pinMicGeo(group, W, D, H) {
 }
 const WATCH_UP = 0.038, watchWristR = () => { const A = S.A; if (!A) return 0.026; const pr = limbProfiles(A, PERSONAS[S.persona]).arm[1]; return profAt(pr, 1 - WATCH_UP / A.forearm) + 0.0008; }; // the forearm's radius where the band sits
 /* a watch on the wrist (product frame: y along the forearm, z out of the back of the wrist): the band round the wrist, made to this person's, the case on top */
+const dialMat = (() => { let m = null; return () => { if (m) return m; const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#f7f5ef'; g.fillRect(0, 0, 256, 256); g.translate(128, 128); g.fillStyle = '#1d1e20';
+  for (let i = 0; i < 60; i++) { g.save(); g.rotate(i * Math.PI / 30); const big = i % 5 === 0; g.fillRect(-(big ? 3 : 1), -122, big ? 6 : 2, big ? 22 : 8); g.restore(); } // the minute track, hour bars
+  const hand = (a, l, w) => { g.save(); g.rotate(a); g.fillRect(-w / 2, -l, w, l + 14); g.restore(); }; hand(-Math.PI / 3 + 0.08, 62, 8); hand(Math.PI / 3, 96, 5); g.fillStyle = '#d9542b'; hand(Math.PI * 0.9, 104, 2); g.beginPath(); g.arc(0, 0, 7, 0, Math.PI * 2); g.fill(); // hour, minute, seconds hands
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.4 }); return m; }; })();
+// the dial's picture is made with 12 at the top; the case turns it round the wrist with everything else
 function watchGeo(group, W, D, H) {
-  const own = meshIn(group), wr = watchWristR(), a = wr, b = wr, t = 0.0032, bw = Math.min(W, H) * 0.55, round = S.style === 'round';
+  const own = meshIn(group), wr = watchWristR(), a = wr, b = wr, t = 0.0032, analog = S.style === 'analog', bw = Math.min(W, H) * (analog ? 0.5 : 0.55), round = S.style === 'round' || analog;
   const sh = new THREE.Shape(); sh.absellipse(0, 0, a + t, b + t, 0, Math.PI * 2, false); const hole = new THREE.Path(); hole.absellipse(0, 0, a, b, 0, Math.PI * 2, true); sh.holes.push(hole);
   const band = new THREE.ExtrudeGeometry(sh, { depth: bw, bevelEnabled: false, curveSegments: 48 }).translate(0, 0, -bw / 2).rotateX(-Math.PI / 2);
   own(band, new THREE.MeshStandardMaterial({ color: colOn() ? mats.foam.color : 0x2b2c2e, roughness: 0.7 })); // the band
   const z0 = b + t + D / 2, body = mats.trim, cs = new THREE.Group(); cs.rotation.z = -Math.PI / 2; group.add(cs); const cOwn = meshIn(cs); // the case turned so 12 o'clock runs round the wrist and the crown points to the hand
   if (round) cOwn(new THREE.CylinderGeometry(W / 2, W / 2, D, 64).rotateX(Math.PI / 2).translate(0, 0, z0), body); else cOwn(new RoundedBoxGeometry(W, H, D, 4, Math.min(W, H) * 0.2).translate(0, 0, z0), body); // the case
+  if (analog) { const ft = z0 + D / 2; // a wristwatch: a steel bezel round a printed dial, hands at ten past ten, a domed glass over it, lugs to the band
+    cOwn(new THREE.TorusGeometry(W * 0.46, W * 0.04, 12, 64).translate(0, 0, ft), steel); cOwn(new THREE.CircleGeometry(W * 0.44, 64).translate(0, 0, ft + 0.0003), dialMat());
+    cOwn(new THREE.SphereGeometry(W * 0.44, 48, 12, 0, Math.PI * 2, 0, 0.35).rotateX(Math.PI / 2).translate(0, 0, ft - W * 0.44 * Math.cos(0.35) + 0.0006), new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.02, transparent: true, opacity: 0.12, depthWrite: false })); // the glass
+    for (const sy of [-1, 1]) for (const sx of [-1, 1]) cOwn(new THREE.BoxGeometry(0.0022, W * 0.16, D * 0.6).translate(sx * W * 0.24, sy * W * 0.5, z0 - D * 0.1), body); // the lugs
+    cOwn(new THREE.CylinderGeometry(0.0026, 0.0026, 0.004, 16).rotateZ(Math.PI / 2).translate(-W / 2 - 0.0018, 0, z0), steel); return; } // the crown at 3
   const im = userImgMat('screen', W * 0.84, H * 0.84) || darkGloss, ft = z0 + D / 2 + 0.0004;
   if (round) cOwn(fitUV(new THREE.CircleGeometry(W * 0.43, 64)).translate(0, 0, ft), im); else cOwn(fitUV(new THREE.ShapeGeometry(roundRect(W * 0.84, H * 0.84, Math.min(W, H) * 0.07), 10)).translate(0, -H * 0.42, ft), im); // the face, its corners softly rounded
   cOwn(new THREE.CylinderGeometry(0.0028, 0.0028, 0.004, 16).rotateZ(Math.PI / 2).translate(-W / 2 - 0.0015, -H * 0.12, z0), steel); // the crown, at 3 o'clock
@@ -4936,7 +4946,7 @@ const stepH = () => { const ls = ladderStand(); if (ls) return ls.y; return (S.s
 let stepMesh = null, stepKey = '';
 function layoutHuman() {
   GAP_NOW = null; layoutHuman0(); placeSpecial();
-  if (S.source === 'box' && S.look === 'wshelf' && S.place === 'wall' && dv('wspos') && dv('wspos') !== 'center' && S.A && !carried()) { const left = new V3(1, 0, 0).applyQuaternion(human.quaternion); human.position.addScaledVector(left, (dv('wspos') === 'left' ? -1 : 1) * ((S.w / 2000) * S.scale + 0.25)); } // the shelf to the person's left or right: they stand beside it
+  { const sp = typeof sidePos === 'function' ? sidePos() : null; if (sp && sp !== 'center' && S.A && !carried() && (S.place === 'wall' || S.place === 'floor')) { const left = new V3(1, 0, 0).applyQuaternion(human.quaternion); human.position.addScaledVector(left, (sp === 'left' ? -1 : 1) * ((S.w / 2000) * S.scale + 0.25)); } } // the shelf to the person's left or right: they stand beside it
   if (S.source === 'box' && S.look === 'dishwasher' && S.mode === 'use' && S.A && !S.A.seated && !carried()) human.position.x += (S.w / 2000) * S.scale + 0.2; // a dishwasher's door drops open to the floor: stood beside it, not on it
   const ls = ladderStand(), fr = S.A && S.A.seated && S.A.footrest && S.A.footrest.step ? S.A.footrest : null, h = ls ? 0 : fr ? fr.y : stepH();
   if (ls) human.position.set(0, ls.y, ls.z + 0.3 * S.A.footL); // on the ladder's tread, the balls of the feet on it

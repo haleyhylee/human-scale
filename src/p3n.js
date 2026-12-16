@@ -1138,7 +1138,7 @@ function foldchairGeo(group, W, D, H) {
 DETAIL.foldchair = [{ k: 'fold', ko: '상태', en: 'State', opts: [['open', '펼침', 'Open'], ['fold', '접힘', 'Folded']], def: 'open', apply: true }];
 const foldSit = () => S.source === 'box' && S.look === 'foldchair' && S.mode === 'use' && S.place === 'floor' && dv('fold') !== 'fold';
 NEWK.add('rollator'); NEWK.add('foldchair'); NEWGEO.rollator = rollatorGeo; NEWGEO.foldchair = foldchairGeo;
-const restSit = () => campSit() || foldSit() || vanSit(); // sat in the product chair itself: the hands rest on the thighs, the back upright
+const restSit = () => campSit() || foldSit() || vanSit() || (S.source === 'box' && ['display', 'dispwall'].includes(S.look) && S.mode === 'use'); // also: stood looking at a display, nothing to reach for // sat in the product chair itself: the hands rest on the thighs, the back upright
 
 /* ---------- batch I: CD players, a turntable, a ring binder, display stands, a vanity ---------- */
 const PAPER_COLS = [0xf2d7c9, 0xcfe0e8, 0xe9e3c8, 0xd9d0e6, 0xf4f1ea, 0xc9dccb, 0xe8c4c4, 0x2f3a4a];
@@ -1198,13 +1198,16 @@ function binderGeo(group, W, D, H) {
     own(new THREE.BoxGeometry(0.03, 0.002, D * 0.8).translate(sp / 2 + 0.02, t + 0.001, -D / 2), steel); // the ring plate
     for (const z of [-D * 0.25, -D * 0.5, -D * 0.75]) own(new THREE.TorusGeometry(0.015, 0.0018, 8, 24, Math.PI).rotateY(Math.PI / 2).translate(sp / 2 + 0.02, t + 0.002, z), steel);
     return; }
+  const ov = 0.004; // a lever-arch file: board covers a little proud of the paper, the spine toward you with a label up top, two steel eyelets and a ringed finger hole low down
   for (const sx of [-1, 1]) own(new RoundedBoxGeometry(t, H, D, 2, 0.0012).translate(sx * (W / 2 - t / 2), H / 2, -D / 2), mats.foam); // the covers
-  own(new RoundedBoxGeometry(W, H, t, 2, 0.0012).translate(0, H / 2, -t / 2), mats.foam); // the spine, toward you
-  own(new THREE.BoxGeometry(W - 2 * t - 0.004, H * 0.97, D * 0.95).translate(0, H / 2, -D / 2 - 0.004), paper); // the paper inside
-  own(new RoundedBoxGeometry(W * 0.7, H * 0.3, 0.001, 2, 0.0004).translate(0, H * 0.62, 0.0006), paper); // the label in its pocket
-  own(new THREE.TorusGeometry(Math.min(W * 0.28, 0.015), 0.002, 8, 24).translate(0, H * 0.22, 0.0008), M.dark); // the finger hole's ring
+  own(new RoundedBoxGeometry(W, H, t, 2, 0.0012).translate(0, H / 2, -t / 2), mats.foam); // the spine
+  own(new THREE.BoxGeometry(W - 2 * t - 0.002, H - 2 * ov, D - t - ov).translate(0, H / 2, -t - (D - t - ov) / 2), new THREE.MeshStandardMaterial({ color: 0xe9e6dc, roughness: 0.85 })); // the paper's edges, seen at the top
+  own(new THREE.BoxGeometry(0.012, H * 0.5, D * 0.6).translate(0, H / 2, -D * 0.45), steel); // the lever arch inside
+  own(new RoundedBoxGeometry(W * 0.62, H * 0.36, 0.0012, 2, 0.0005).translate(0, H * 0.74, 0.0006), paper); own(new RoundedBoxGeometry(W * 0.66, H * 0.38, 0.0008, 2, 0.0004).translate(0, H * 0.74, 0.0002), M.clear); // the label in its clear pocket
+  for (const y of [0.46, 0.3]) own(new RoundedBoxGeometry(W * 0.36, 0.011, 0.003, 2, 0.0045).translate(0, H * y, 0.0012), steel); // the steel eyelets
+  const fr = Math.min(W * 0.2, 0.013); own(new THREE.TorusGeometry(fr, 0.0028, 10, 32).translate(0, H * 0.12, 0.0012), steel); own(new THREE.CircleGeometry(fr, 32).translate(0, H * 0.12, 0.0004), M.dark); // the finger hole, its steel ring
 }
-DETAIL.binder = [{ k: 'bopen', ko: '상태', en: 'State', opts: [['closed', '세워 둠', 'Stood up'], ['open', '펼침', 'Open']], def: 'closed', apply: true }];
+DETAIL.binder = [{ k: 'bopen', ko: '상태', en: 'State', opts: [['closed', '세워 둠', 'Stood up'], ['open', '펼침', 'Open']], def: 'closed', apply: true }, { k: 'bspine', ko: '등 폭', en: 'Spine', opts: [['50', '5cm', '5 cm'], ['70', '7cm', '7 cm']], def: '70', apply: true }];
 DETAIL.cdplayer = [];
 DETAIL.turntable = [{ k: 'ttcover', ko: '덮개', en: 'Dust cover', opts: [['off', '없음', 'None'], ['open', '열림', 'Open']], def: 'open' }, { k: 'ttmat', ko: '재질', en: 'Material', opts: [['plain', '제품 색', 'Product colour'], ['wood', '나무', 'Wood']], def: 'plain' }];
 
@@ -1334,3 +1337,32 @@ function deZfightSoon(root) {
   if (now - st.last > 300) deZfight(root); else st.id = setTimeout(() => deZfight(root), 180);
   st.last = now; ZF_T.set(root, st);
 }
+
+/* a menu on a clipboard: a hardboard board, a printed sheet on it, the steel clip across the top holding it */
+const menuTex = (() => { let m = null; return () => { if (m) return m; const c = document.createElement('canvas'); c.width = 512; c.height = 704; const g = c.getContext('2d');
+  g.fillStyle = '#fbfbf8'; g.fillRect(0, 0, 512, 704); g.strokeStyle = '#222'; g.lineWidth = 3; g.strokeRect(26, 26, 460, 652); g.lineWidth = 1; g.strokeRect(34, 34, 444, 636);
+  g.fillStyle = '#222'; g.textAlign = 'center'; g.font = 'bold 22px sans-serif'; g.fillText('CAFE', 256, 98); g.font = '13px sans-serif'; g.fillText('MENU', 256, 120);
+  const sec = (x, y, title, items) => { g.textAlign = 'left'; g.font = 'bold 19px sans-serif'; g.fillText(title, x, y); g.font = '12px sans-serif'; items.forEach((it, i) => { g.textAlign = 'left'; g.fillText(it, x + 4, y + 24 + i * 19); g.textAlign = 'right'; g.fillText((4 + (i % 3) * 0.5).toFixed(1), x + 170, y + 24 + i * 19); }); };
+  sec(70, 170, 'Coffee', ['Espresso', 'Americano', 'Cafe latte', 'Cappuccino', 'Vanilla latte', 'Mocha', 'Caramel macchiato']); sec(275, 170, 'Tea', ['Earl grey', 'Chamomile', 'Peppermint', 'Ginger', 'Yuja']);
+  sec(70, 345, 'Non-Coffee', ['Choco', 'Green tea latte', 'Lemonade', 'Yogurt smoothie']); sec(275, 300, 'Dessert', ['Ice cream', 'Tiramisu', 'Cheesecake', 'Waffle']);
+  sec(70, 480, 'Signature', ['Cream latte', 'Honey cold brew']); sec(275, 430, 'Season', ['Strawberry latte', 'Bingsu']);
+  g.textAlign = 'center'; g.font = '10px sans-serif'; g.fillText('one drink per person, please', 256, 640);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 }); return m; }; })();
+function clipboardGeo(group, W, D, H) {
+  const own = meshIn(group), bt = 0.003, z0 = -D, steel = new THREE.MeshStandardMaterial({ color: 0xd6d4cf, roughness: 0.25, metalness: 0.9 }), m = dv('cbmat') === 'wood' ? new THREE.MeshStandardMaterial({ color: 0x4a3426, roughness: 0.7 }) : mats.foam;
+  own(new RoundedBoxGeometry(W, H, bt, 2, 0.0014).translate(0, H / 2, z0 + bt / 2), m); // the board
+  const pw = W * 0.84, ph = pw * 1.375, py = Math.min(H - 0.03, ph + W * 0.05); own(new THREE.BoxGeometry(pw, ph, 0.0006).translate(0, py - ph / 2, z0 + bt + 0.0003), new THREE.MeshStandardMaterial({ color: 0xfbfbf8, roughness: 0.8 }));
+  own(new THREE.PlaneGeometry(pw, ph).translate(0, py - ph / 2, z0 + bt + 0.0007), menuTex()); // the sheet, the menu printed on it
+  const cw = Math.min(0.12, W * 0.5), cy = H - 0.035, zc = z0 + bt + 0.001;
+  own(new RoundedBoxGeometry(cw, 0.045, 0.004, 2, 0.0018).translate(0, cy, zc + 0.002), steel); // the clip's plate across the top of the sheet
+  own(new THREE.CylinderGeometry(0.006, 0.006, cw * 0.9, 20).rotateZ(Math.PI / 2).translate(0, cy + 0.022, zc + 0.008), steel); // its rolled hinge
+  const lever = new THREE.Shape(); lever.moveTo(-0.028, 0); lever.lineTo(0.028, 0); lever.lineTo(0.02, 0.034); lever.absarc(0, 0.034, 0.02, 0, Math.PI, false); lever.lineTo(-0.028, 0); const hole = new THREE.Path(); hole.absellipse(0, 0.032, 0.009, 0.007, 0, Math.PI * 2, true); lever.holes.push(hole);
+  own(new THREE.ExtrudeGeometry(lever, { depth: 0.003, bevelEnabled: true, bevelThickness: 0.001, bevelSize: 0.001, bevelSegments: 1 }).rotateX(-0.5).translate(0, cy + 0.022, zc + 0.008), steel); // the lever with its hanging hole, sprung back
+  for (const sx of [-1, 1]) own(new THREE.CylinderGeometry(0.0035, 0.0035, 0.004, 12).rotateX(Math.PI / 2).translate(sx * cw * 0.38, cy - 0.006, zc + 0.004), steel); // the rivets
+}
+DETAIL.clipboard = [{ k: 'cbmat', ko: '보드', en: 'Board', opts: [['plain', '제품 색', 'Product colour'], ['wood', '하드보드 (갈색)', 'Hardboard (brown)']], def: 'plain' }];
+NEWK.add('clipboard'); NEWGEO.clipboard = clipboardGeo;
+/* storage and display pieces: stood in front of, or set to the person's left or right (they stand beside it) */
+const SIDE_KINDS = ['display', 'dispwall', 'drawer', 'wardrobe', 'rack', 'locker', 'shelf', 'night', 'bathshelf'];
+for (const k of SIDE_KINDS) if (DETAIL[k] && !DETAIL[k].some((r) => r.k === 'spos')) DETAIL[k].unshift({ k: 'spos', ko: '사람 기준 위치', en: 'Beside the person', opts: [['left', '왼쪽', 'Left'], ['center', '정면', 'In front'], ['right', '오른쪽', 'Right']], def: 'center' });
+const sidePos = () => { if (S.source !== 'box' && !isFurniture()) return null; const k = detKind(); return k === 'wshelf' ? dv('wspos') : SIDE_KINDS.includes(k) ? dv('spos') : null; };
