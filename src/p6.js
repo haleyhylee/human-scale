@@ -974,3 +974,21 @@ for (const sec of foldSecs) {
   sec.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('ftl')) { e.preventDefault(); e.target.click(); } });
 }
 syncFold();
+
+/* VR: the scene at 1:1 in a headset (WebXR). You stand where the person stands, facing the way they face, your eyes at your own height;
+   the person's body is hidden while you are in it. Without a headset browser the button says so */
+renderer.xr.enabled = true;
+const VR = { sess: null };
+async function vrStart() {
+  const b = $('btnVR'), sp = b.querySelector('span');
+  if (VR.sess) { VR.sess.end(); return; }
+  const ok = !!(navigator.xr && (await navigator.xr.isSessionSupported('immersive-vr').catch(() => false)));
+  if (!ok) { sp.textContent = L('헤드셋 필요', 'Needs headset'); b.classList.add('nope'); setTimeout(() => { sp.textContent = 'VR'; b.classList.remove('nope'); }, 2600); return; }
+  let s; try { s = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor'] }); } catch (e) { sp.textContent = L('열 수 없음', 'Not available'); setTimeout(() => { sp.textContent = 'VR'; }, 2600); return; }
+  VR.sess = s; renderer.xr.setReferenceSpaceType('local-floor'); await renderer.xr.setSession(s);
+  human.updateMatrixWorld(true); const p = human.getWorldPosition(new V3()), q = human.getWorldQuaternion(new THREE.Quaternion()).multiply(new THREE.Quaternion().setFromAxisAngle(UP, Math.PI)); // the person faces +z of their own frame; a headset looks down −z
+  const base = renderer.xr.getReferenceSpace(); renderer.xr.setReferenceSpace(base.getOffsetReferenceSpace(new XRRigidTransform({ x: p.x, y: 0, z: p.z }, { x: q.x, y: q.y, z: q.z, w: q.w }).inverse));
+  VR.hv = human.visible; human.visible = false; b.setAttribute('aria-pressed', 'true');
+  s.addEventListener('end', () => { VR.sess = null; human.visible = VR.hv !== false; b.setAttribute('aria-pressed', 'false'); refresh({ refit: false }); });
+}
+$('btnVR').addEventListener('click', vrStart);

@@ -3719,8 +3719,8 @@ function headsetGeo(group, W, D, H) { // a singer's ear-set mic: a thin hook ove
     const c = E.canal(sd), sh = c.clone().add(new V3(sd * 0.007, 0.002, 0.004));
     own(new THREE.SphereGeometry(1, 20, 14).scale(0.0075, 0.0105, 0.009).translate(sh.x, sh.y, sh.z), mats.foam);
     own(new THREE.TubeGeometry(earHookFront(E, sd, [sh.clone().add(new V3(sd * 0.003, 0.002, 0.004)), new V3(sd * (E.root + 0.007), sh.y + 0.003, E.zf + 0.003)]), 48, 0.0012, 6), new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.4 }));
-    own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(sd * (E.root - 0.001), E.bot + 0.012, E.zb * 0.45), new V3(sd * E.hw * 0.75, -0.6 * E.hh, -0.35 * E.hd), new V3(sd * E.hw * 0.25, -1.05 * E.hh, -0.5 * E.hd)]), 30, 0.0011, 6), new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.4 })); }
-  own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([hb.clone().add(new V3(0, -0.01, -0.003)), new V3(-E.hw * 0.85, -0.6 * E.hh, -0.25 * E.hd), new V3(-E.hw * 0.2, -1.05 * E.hh, -0.5 * E.hd)]), 30, 0.0012, 6), blk); // the mic cord, down behind the neck to its pack
+    own(new THREE.TubeGeometry(cordOff(group, new THREE.CatmullRomCurve3([new V3(sd * (E.root - 0.001), E.bot + 0.012, E.zb * 0.45), new V3(sd * E.hw * 0.75, -0.6 * E.hh, -0.35 * E.hd), new V3(sd * E.hw * 0.25, -1.05 * E.hh, -0.5 * E.hd)]), 30), 30, 0.0011, 6), new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.4 })); }
+  own(new THREE.TubeGeometry(cordOff(group, new THREE.CatmullRomCurve3([hb.clone().add(new V3(0, -0.01, -0.003)), new V3(-E.hw * 0.85, -0.6 * E.hh, -0.25 * E.hd), new V3(-E.hw * 0.2, -1.05 * E.hh, -0.5 * E.hd)]), 30), 30, 0.0012, 6), blk); // the mic cord, down behind the neck to its pack
 }
 /* bone-conduction headphones: a pad on the cheekbone in front of each ear, a hook over it, the titanium band round the back of the head */
 function bonePhGeo(group, W, D, H) {
@@ -3746,6 +3746,23 @@ function earHookGeo(group, W, D, H) {
   }
 }
 /* wired earbuds, as they used to be: a bud in each ear, the cords down beside the neck to a Y under the chin, one cord down the chest to the plug */
+/* a cord's path kept off the body: each point that falls inside the torso or neck is moved out the shortest way, gap clear of the skin.
+   pts in group's own frame; the body as posed now */
+const CLR_RC = new THREE.Raycaster(), CLR_DIRS = [[1,0,0],[-1,0,0],[0,0,1],[0,0,-1],[0,1,0],[0,-1,0],[0.7,0,0.7],[-0.7,0,0.7],[0.7,0,-0.7],[-0.7,0,-0.7],[0,0.6,0.8],[0,-0.6,0.8]].map((d) => new V3(...d).normalize());
+function clearOfBody(group, pts, gap = 0.003) {
+  const ms = [R.torso, R.neck].filter((m) => m && m.geometry && m.geometry.attributes.position); if (!ms.length || !S.pose) return pts;
+  human.updateMatrixWorld(true); group.updateMatrixWorld(true); const sides = ms.map((m) => m.material.side); ms.forEach((m) => { m.material.side = THREE.DoubleSide; m.geometry.computeBoundingSphere(); });
+  const hits = (p, d, m) => { CLR_RC.set(p, d); CLR_RC.far = 1; return CLR_RC.intersectObject(m, false); };
+  const out = pts.map((q) => { let p = group.localToWorld(q.clone());
+    for (let it = 0; it < 3; it++) { let moved = false;
+      for (const m of ms) { const h0 = hits(p, CLR_DIRS[0], m); if (h0.length % 2 === 0) continue; let best = null; // inside this part: out along the nearest way
+        for (const d of CLR_DIRS) { const h = hits(p, d, m)[0]; if (h && (!best || h.distance < best.t)) best = { t: h.distance, d }; }
+        if (best) { p.addScaledVector(best.d, best.t + gap); moved = true; } }
+      if (!moved) break; }
+    return group.worldToLocal(p); });
+  ms.forEach((m, i) => { m.material.side = sides[i]; }); return out;
+}
+const cordOff = (group, curve, n = 48, gap = 0.003) => new THREE.CatmullRomCurve3(clearOfBody(group, curve.getPoints(n), gap)); // a cord's curve, kept off the body
 function wiredBudGeo(group, W, D, H) {
   const own = meshIn(group), E = earOf(headA()), wm = mats.foam, hh = E.hh, r = 0.0011;
   const split = new V3(0, -1.4 * hh, 0.12);
@@ -3753,10 +3770,10 @@ function wiredBudGeo(group, W, D, H) {
     const c = E.canal(s), b = c.clone().add(new V3(s * 0.006, 0, 0.004));
     own(new THREE.SphereGeometry(0.0085, 20, 14).scale(0.8, 1, 1).translate(b.x, b.y, b.z), wm); // the bud, in the bowl of the ear
     own(new THREE.CylinderGeometry(0.0028, 0.0024, 0.02, 12).translate(b.x + s * 0.002, b.y - 0.012, b.z + 0.003), wm); // its stem
-    own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(b.x + s * 0.002, b.y - 0.022, b.z + 0.003), new V3(s * E.hw * 1.04, -0.42 * hh, 0.05 * E.hd), new V3(s * E.hw * 0.78, -0.85 * hh, 0.01), new V3(s * E.hw * 0.4, -1.2 * hh, 0.1), split]), 50, r, 6), wm);
+    own(new THREE.TubeGeometry(cordOff(group, new THREE.CatmullRomCurve3([new V3(b.x + s * 0.002, b.y - 0.022, b.z + 0.003), new V3(s * E.hw * 1.04, -0.42 * hh, 0.05 * E.hd), new V3(s * E.hw * 0.78, -0.85 * hh, 0.01), new V3(s * E.hw * 0.4, -1.2 * hh, 0.1), split])), 50, r, 6), wm);
   }
   own(new THREE.SphereGeometry(0.003, 10, 8).translate(split.x, split.y, split.z), wm); // the splitter
-  const jack = new V3(0.03, -2.7 * hh, 0.15); own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([split, new V3(0.01, -1.9 * hh, 0.14), new V3(0.03, -2.4 * hh, 0.15), jack]), 40, r * 1.2, 6), wm);
+  const jc = cordOff(group, new THREE.CatmullRomCurve3([split, new V3(0.01, -1.9 * hh, 0.14), new V3(0.03, -2.4 * hh, 0.15), new V3(0.03, -2.7 * hh, 0.15)]), 40, 0.004), jack = jc.points[jc.points.length - 1]; own(new THREE.TubeGeometry(jc, 40, r * 1.2, 6), wm);
   own(new THREE.CylinderGeometry(0.0035, 0.0035, 0.018, 12).translate(jack.x, jack.y - 0.009, jack.z), wm); own(new THREE.CylinderGeometry(0.0018, 0.0018, 0.014, 10).translate(jack.x, jack.y - 0.025, jack.z), steel); // the plug
 }
 /* rackets, held at the grip (H the whole length; the head at the top) */
@@ -5283,6 +5300,7 @@ function objectGrip(HD, P, cyl, up) {
 function handKind() {
   if (S.place !== 'hand' || !S.A) return null;
   const P = dims(), box = S.source === 'box', span = S.A.span;
+  if (camHeld()) return 'cam'; // a camera up to shoot: the right hand round its grip, the index on the shutter
   if (box && S.shape === 'ring') return 'ring';
   if (box && S.shape === 'cup' && S.style !== 'glass') return 'handle';
   if (box && S.look === 'parcel') return 'box';
@@ -5659,6 +5677,7 @@ function planHands() {
   if (S.place === 'hand') {
     const kind = handKind(), P = dims();
     if (S.look === 'racket' && S.source === 'box') { const hl = P.H * (S.style === 'bug' ? 0.38 : 0.3); S.plan = objectGrip(HD, { W: 0.03 * S.scale, D: 0.03 * S.scale, H: P.H }, true, 0.5 - (hl * 0.5) / P.H); S.plan.swap = false; } // the fist round the grip
+    else if (kind === 'cam') { const h = camHold(P); S.plan = { kind: 'cam', hp: h.hp, Hm: h.Hm, rel: h.rel }; }
     else if (kind === 'ring') S.plan = { kind: 'ring', hp: showPose() };
     else if (kind === 'clutch') S.plan = clutchHold(HD, P);
     else if (kind === 'hang') S.plan = hangHold(HD, P);
@@ -5996,6 +6015,7 @@ function handGoal(plan, s, P, sh) {
       if (cardLike()) { const g = cardGoal(P); return { ...g, pole: CARD_POLE.clone() }; } // held up to look at: pinched between the thumb and the index finger
       return { F: h.F, W: h.W, pole: new V3(s * 0.6, -1, -0.3), hp: plan.hp };
     }
+    case 'cam': return right ? camGoal(plan, P) : null; // the right hand round the camera; the left at rest
     case 'box': { const h = twoHandHold(P).hand(s); return { F: h.F, W: h.W, pole: new V3(s * 0.6, -1, -0.3), hp: plan.hp }; }
     case 'hug': { const g = hugHold(P), h = g.hand(s); return { F: h.F, W: h.W, pole: g.long ? new V3(s * 1, -0.2, -0.3) : new V3(s * 1, -0.4, 0.15), hp: plan.hp }; }
     case 'type': case 'wash': case 'flat2': { const F = plan.frame(s); return { F, W: plan.at[right ? 0 : 1].clone().sub(inHand(F, plan.tip)), pole: plan.pole(s), hp: plan.hp }; }
@@ -6268,7 +6288,7 @@ function placeExtras(pose) {
     if (cardLike()) rel = cardHold(pose.P).rel.clone(); // the card where the pinch holds it
     else rel = new THREE.Matrix4().makeBasis(h.F.x, h.F.y, h.F.z).setPosition(h.W).invert().multiply(new THREE.Matrix4().makeBasis(f.Xp, f.Yp, f.n).setPosition(f.origin));
     if (S.look === 'paper' && S.source === 'box' && S.pkey !== 'card') rel.multiply(new THREE.Matrix4().makeTranslation(S.pkey === 'brochure' ? -0.016 : 0, 0, 0.002)); // a sheet held like a tablet, its edge in the palm; a brochure slid over toward the fingertips, so the hand holds it nearer its edge
-  } else if (S.place === 'hand' && plan && (plan.kind === 'palm' || plan.kind === 'handle' || plan.kind === 'clutch' || plan.kind === 'hang')) rel = plan.rel;
+  } else if (S.place === 'hand' && plan && (plan.kind === 'palm' || plan.kind === 'handle' || plan.kind === 'clutch' || plan.kind === 'hang' || plan.kind === 'cam')) rel = plan.rel;
   if (rel) {
     const hh = plan.kind === 'clutch' ? hands[1].g : hr; hh.updateMatrixWorld(true);
     const M = hh.matrixWorld.clone().multiply(rel), sc = new V3();

@@ -68,7 +68,7 @@ function refresh(o = {}) {
   const pose = poseNow(); S.pose = pose;
   applyPose(pose);
   placeExtras(pose);
-  if (S.source === 'box' && (S.look === 'pinmic' || S.look === 'medal') && S.place === 'head') { human.updateMatrixWorld(true); buildProduct(); placeExtras(pose); } // a pin mic is laid on this body's skin: built again on the pose just set
+  if (S.source === 'box' && ['pinmic', 'medal', 'earbud', 'headset'].includes(S.look) && S.place === 'head') { human.updateMatrixWorld(true); buildProduct(); placeExtras(pose); } // a pin mic is laid on this body's skin: built again on the pose just set
   scene.updateMatrixWorld(true);
   renderChecks(); renderDims(); updateTags(); syncUI(); updateToast();
   if (o.refit === 'soft' ? softFit() : o.refit) fitView();
@@ -1159,12 +1159,13 @@ function dwDoorStep(dt) { // a dishwasher's door: drops open on Play
 }
 const clock = new THREE.Clock();
 function tick() {
-  const pv = personVis(); setGhost(pv === 'ghost'); human.visible = pv !== 'off'; syncGhostBtn();
+  const pv = personVis(); setGhost(pv === 'ghost'); human.visible = pv !== 'off' && !renderer.xr.isPresenting; syncGhostBtn();
   const dt = Math.min(clock.getDelta(), 0.05); stepAnim(dt);
   human.updateMatrixWorld(true);
   const pose = poseNow(); S.pose = pose;
   applyPose(pose);
   placeExtras(pose);
+  if (renderer.xr.isPresenting) { renderer.render(scene, perspCam); return; } // in the headset: plain, the person's own body out of the way
   if (S.view === 'first') firstPerson(pose);
   else (isOrtho() ? controlsO : controlsP).update(dt); // the time since the last frame: the turntable turns as fast on a 120 Hz phone as on a 60 Hz screen
   toiletLidStep(dt); dwDoorStep(dt); handThingStep(); FOOT.k = FOOT.on ? anim.reach : 0; { const pd = holder.userData.pedal; if (pd) pd.g.rotation.x = deg(10) * (FOOT.on ? anim.reach : 0); }

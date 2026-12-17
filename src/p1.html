@@ -551,7 +551,7 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 .vopt:hover { color: var(--ink); }
 .vopt:disabled { opacity: 0.3; cursor: default; }
 /* the cube cross and the camera */
-.camblk { height: 140px; display: grid; grid-template-columns: 150px 1fr; padding: 14px 18px 12px 28px; }
+.camblk { height: 140px; display: grid; grid-template-columns: 140px 1fr; padding: 14px 18px 12px 14px; }
 .camblk .camr { margin-top: -4px; } /* the 35 mm sits as far from the rule above as from the right edge */
 .cubes { display: grid; grid-template-columns: repeat(4, 30px); grid-template-rows: repeat(3, 32px); gap: 4px 6px; grid-template-areas: ". t . ." "l f r b" ". u . ."; align-content: center; }
 .cube { width: 30px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 4px; }
@@ -562,12 +562,13 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 .cube:hover { background: #f6f6f6; }
 .cube:disabled { opacity: 0.35; cursor: default; }
 .camr { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; }
-.cammid { display: flex; align-items: flex-end; gap: 18px; } /* the turntable left of BG, its word under its icon as under BG and Wire */
+.cammid { display: flex; align-items: flex-end; gap: 12px; } .cammid > button { width: 28px; overflow: visible; line-height: 1.2; } /* VR, turntable, BG: three columns over Wire, Pen, Render, their words on one line */ /* the turntable left of BG, its word under its icon as under BG and Wire */
 .turnbtn { display: inline-flex; flex-direction: column; align-items: center; gap: 3px; padding: 0; border: 0; background: none; font: 400 9px/1.2 var(--font-body); color: #85888b; cursor: pointer; white-space: nowrap; }
 .turnbtn:hover { color: var(--ink); }
 .turnbtn[aria-pressed="true"] { color: var(--accent); }
-.bgbtn { display: inline-flex; flex-direction: column; align-items: center; gap: 5px; width: 28px; border: 0; background: none; padding: 0; font: 400 9px var(--font-body); color: var(--ink); cursor: pointer; } /* the view's background: a dot of the colour, each press the next one */
-.bgbtn i { width: 18px; height: 18px; border-radius: 2px; border: 1px solid color-mix(in srgb, var(--ink) 35%, transparent); background: var(--viewport); }
+.turnbtn.nope { color: var(--ink); }
+.bgbtn { display: inline-flex; flex-direction: column; align-items: center; gap: 3px; width: 28px; border: 0; background: none; padding: 0; font: 400 9px var(--font-body); color: var(--ink); cursor: pointer; } /* the view's background: a dot of the colour, each press the next one */
+.bgbtn i { width: 18px; height: 18px; margin: 2px 0; box-sizing: border-box; border-radius: 2px; border: 1px solid color-mix(in srgb, var(--ink) 35%, transparent); background: var(--viewport); }
 .colpop.bgpop { position: fixed; z-index: 70; left: 0; top: 0; width: 216px; gap: 12px; border-color: var(--ink); }
 .bgpop .bgsw { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
 .bgpop .bgsw button { aspect-ratio: 1; min-width: 0; padding: 0; border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); cursor: pointer; }
@@ -581,14 +582,14 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 .bgpop input.bghex { flex: 0 0 76px; width: 76px; }
 .bgbtn i.clear { background: repeating-conic-gradient(#d6d6d6 0 25%, #ffffff 0 50%) 0 0 / 8px 8px; } /* no background: the usual see-through checks */
 .bgbtn:hover i { border-color: var(--ink); }
-.camblk .lens { height: 16px; border: 0; background: none; overflow: visible; gap: 6px; align-items: center; }
+.camblk .lens { height: 16px; border: 0; background: none; overflow: visible; gap: 6px; align-items: center; margin-right: 5px; } /* the mm ends where the BG square and the Render ball end */
 .camblk .lens > .ll { padding: 0; color: var(--ink); }
 .camblk .lens .dial { padding: 0; font: 400 13px var(--font-body); color: var(--ink); gap: 4px; }
 .camblk .lens .dial b { font-weight: 700; }
 .camblk .lens .dial:disabled { opacity: 0.35; }
 .camblk .lens .dial.turning { background: none; color: var(--accent); }
 .looks { display: flex; gap: 12px; }
-.look { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 9px; color: var(--mute); width: 28px; }
+.look { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 9px; line-height: 1.2; color: var(--mute); width: 28px; }
 .look svg { height: 22px; }
 .look[aria-pressed="true"] { color: var(--ink); }
 .look.penblue[aria-pressed="true"], #btnPen.penblue { color: var(--foam); } .look:not([aria-pressed="true"]) { color: #85888b; } .look:not([aria-pressed="true"]) svg { opacity: 0.8; }
@@ -1431,7 +1432,7 @@ body:has(.tippop:not([hidden])) .coach { visibility: hidden; } /* no tip over th
 .pop .pgroup > #variantField #variantSeg button[aria-pressed="true"], .pop .pgroup > #variantField #variantSeg button[aria-pressed="true"]:hover { border-color: var(--ink); background: var(--ink); color: #fff; font-weight: 500; }
 #paneL { padding-top: 26px; } #paneL > .ptitle { margin-bottom: 8px; } /* a little less air above Who, so the BMI line clears the more-below fade */
 /* ---- narrower screens: the columns stack under the 3D view and the page scrolls ---- */
-@media (max-width: 1100px) { :root { --colw: 260px; } .camblk { grid-template-columns: auto 1fr; column-gap: 4px; padding-left: 12px; padding-right: 12px; } .camblk .cubes { gap: 4px 2px; } .camblk .looks { gap: 6px; } .camblk .cammid { gap: 12px; } /* the narrow column: the cubes and the looks drawn in so all of it stays inside */ .who .whofig { left: 120px; } .who .chev.l { left: 98px; } .who .chev.r { left: 196px; } .bc { padding: 0 72px; } }
+@media (max-width: 1100px) { :root { --colw: 260px; } .camblk { grid-template-columns: auto 1fr; column-gap: 4px; padding-left: 12px; padding-right: 12px; } .camblk .cubes { gap: 4px 2px; } .camblk .looks { gap: 11px; } .camblk .cammid { gap: 11px; } /* the narrow column: the cubes and the looks drawn in so all of it stays inside */ .who .whofig { left: 120px; } .who .chev.l { left: 98px; } .who .chev.r { left: 196px; } .bc { padding: 0 72px; } }
 @media (max-width: 860px) {
   body { overflow: auto; height: auto; }
   .hs2 { height: auto; grid-template-columns: 1fr 1fr; grid-template-rows: auto 56px 62vh auto auto auto;
@@ -1640,7 +1641,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
       </div>
       <div class="camr">
         <div class="lens" id="lensSeg"><button type="button" class="ll" id="lensDef" title="렌즈 (화각) · 누르면 기본값" data-en-title="Lens (field of view) · press for the default" aria-label="렌즈 기본값" data-en-aria="Default lens"><svg class="ic" data-ic="cam" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"></svg></button><button type="button" id="lensDial" class="dial" aria-label="렌즈 초점거리 (누를 때마다 바뀌어요)" data-en-aria="Lens focal length (each press steps on)" title="누를 때마다 16 · 24 · 35 · 50 · 85 · 200mm" data-en-title="Each press: 16 · 24 · 35 · 50 · 85 · 200 mm"><b id="lensVal">35</b><span class="mm">mm</span></button></div>
-        <div class="cammid"><button type="button" class="turnbtn" id="btnTurn" aria-pressed="false" title="턴테이블 · 저절로 천천히 돌아요" data-en-title="Turntable · turns slowly by itself"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v9"/><path d="M15.6 9.2c2.9.6 4.9 1.8 4.9 3.3 0 2-3.8 3.6-8.5 3.6s-8.5-1.6-8.5-3.6c0-1.5 2-2.7 4.9-3.3"/><path d="M3.5 12.5v2.5c0 2 3.8 3.6 8.5 3.6s8.5-1.6 8.5-3.6v-2.5"/></svg><span data-en="Turntable">턴테이블</span></button><button type="button" class="bgbtn" id="bgBtn" aria-label="배경색 고르기" data-en-aria="Pick a background colour" title="배경색" data-en-title="Background colour"><i id="bgDot"></i><span data-en="BG">배경</span></button></div>
+        <div class="cammid"><button type="button" class="turnbtn" id="btnVR" title="VR로 보기 · 헤드셋(퀘스트 등) 브라우저에서 사람 자리에 실제 크기로 서 봐요" data-en-title="View in VR · on a headset browser (Quest etc.), stand where the person stands, at real size"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 7.5h19v9.5h-6l-2-2.7a1.9 1.9 0 0 0-3 0l-2 2.7h-6z"/><circle cx="7.6" cy="12" r="1.7"/><circle cx="16.4" cy="12" r="1.7"/></svg><span data-en="VR">VR</span></button><button type="button" class="turnbtn" id="btnTurn" aria-pressed="false" title="턴테이블 · 저절로 천천히 돌아요" data-en-title="Turntable · turns slowly by itself"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v9"/><path d="M15.6 9.2c2.9.6 4.9 1.8 4.9 3.3 0 2-3.8 3.6-8.5 3.6s-8.5-1.6-8.5-3.6c0-1.5 2-2.7 4.9-3.3"/><path d="M3.5 12.5v2.5c0 2 3.8 3.6 8.5 3.6s8.5-1.6 8.5-3.6v-2.5"/></svg><span data-en="Turntable">턴테이블</span></button><button type="button" class="bgbtn" id="bgBtn" aria-label="배경색 고르기" data-en-aria="Pick a background colour" title="배경색" data-en-title="Background colour"><i id="bgDot"></i><span data-en="BG">배경</span></button></div>
         <div class="looks" role="group" aria-label="표현 방식" data-en-aria="Look">
           <button type="button" class="look" id="lookWire" data-look="wire"><svg class="ic" data-ic="wire" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"></svg><span data-en="Wire">와이어</span></button>
           <button type="button" class="look" id="lookPen" data-look="pen"><svg class="ic" data-ic="pen" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"></svg><span data-en="Pen">선화</span></button>

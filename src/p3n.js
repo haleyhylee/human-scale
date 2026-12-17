@@ -1,7 +1,7 @@
 
 /* ---------- batch F: bathroom (shower enclosure, hand shower, rain shower, toothbrush), outdoor (parasol set, sun lounger), a 3-in-1 charger,
    home objects (tray, potted plants, perfume, candle, clothes rack) and lab glass (petri dish, flask, beaker) ---------- */
-const NEWK = new Set(['overbed', 'floordesk', 'mbed', 'digicam', 'dslr', 'instcam', 'instphoto', 'blender', 'espresso', 'night', 'bathshelf', 'wshelf', 'airfryB', 'airfryO', 'oven', 'pctower', 'mixer', 'hairiron', 'tape', 'scissors', 'lockbox', 'induct', 'board', 'bedtable', 'petcarrier', 'petbowl', 'campchair', 'styler', 'projector', 'lightswitch', 'showerbooth', 'showerR', 'patio', 'sunbed', 'charger', 'tray', 'plant', 'perfume', 'candle', 'petri', 'flask', 'beaker', 'rack', 'locker', 'tent', 'loft']); // looks with rows of their own
+const NEWK = new Set(['overbed', 'floordesk', 'mbed', 'digicam', 'camcorder', 'dslr', 'instcam', 'instphoto', 'blender', 'espresso', 'night', 'bathshelf', 'wshelf', 'airfryB', 'airfryO', 'oven', 'pctower', 'mixer', 'hairiron', 'tape', 'scissors', 'lockbox', 'induct', 'board', 'bedtable', 'petcarrier', 'petbowl', 'campchair', 'styler', 'projector', 'lightswitch', 'showerbooth', 'showerR', 'patio', 'sunbed', 'charger', 'tray', 'plant', 'perfume', 'candle', 'petri', 'flask', 'beaker', 'rack', 'locker', 'tent', 'loft']); // looks with rows of their own
 const labGlass = () => new THREE.MeshPhysicalMaterial({ color: 0xeef6f7, roughness: 0.04, transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide, clearcoat: 1 });
 const chromeOr = () => (colOn() ? mats.foam : mats.metal); // taps and showers: chrome, unless a colour or a finish is picked
 const mergeG = (gs) => { // many small pieces (leaves) as one mesh
@@ -992,7 +992,7 @@ DETAIL.mbed = [{ k: 'mkind', ko: '종류', en: 'Kind', opts: [['home', '일반�
   DR('mdeck', '매트리스 높이', 'Mattress height', 380, 760, 480, 10, 'mm'), { k: 'mrail', ko: '사이드 레일', en: 'Side rails', opts: [['up', '올림', 'Up'], ['down', '내림', 'Down'], ['off', '없음', 'Off']], def: 'up', show: () => dv('mkind') === 'care' }, { k: 'mtable', ko: '식탁 (오버베드 테이블)', en: 'Overbed table', opts: [['off', '없음', 'Off'], ['on', '있음', 'On']], def: 'off', show: () => dv('mkind') === 'care' }];
 DETAIL.mbed.find((r) => r.k === 'mdeck').show = () => dv('mkind') === 'care';
 DETAIL.toilet = [{ k: 'bidet', ko: '비데', en: 'Bidet seat', opts: [['off', '없음', 'None'], ['on', '있음', 'On']], def: 'off' }];
-const NEWGEO = { overbed: overbedGeo, floordesk: floordeskGeo, mbed: mbedGeo, digicam: faceOut(digicamGeo), dslr: faceOut(dslrGeo), instcam: faceOut(instcamGeo), instphoto: instphotoGeo, blender: blenderGeo, espresso: espressoGeo, night: nightGeo, bathshelf: bathshelfGeo, wshelf: wshelfGeo, airfryB: airfryBGeo, airfryO: airfryOGeo, oven: ovenGeo, pctower: pctowerGeo, mixer: mixerGeo, hairiron: hairironGeo, tape: tapeGeo, scissors: scissorsGeo, lockbox: lockboxGeo, induct: inductGeo, board: boardGeo, bedtable: bedtableGeo, petcarrier: petcarrierGeo, petbowl: petbowlGeo, campchair: campchairGeo, styler: stylerGeo, projector: faceOut(projectorGeo), aispeaker: aispeakerGeo, showerbooth: showerBoothGeo, showerH: showerHGeo, showerR: showerRGeo, ebrush: ebrushGeo, patio: patioGeo, sunbed: sunbedGeo, charger: chargerGeo, tray: trayGeo, plant: plantGeo, perfume: perfumeGeo, candle: candleGeo, petri: petriGeo, flask: flaskGeo, beaker: beakerGeo, locker: lockerGeo, rack: rackGeo, tent: tentGeo, loft: loftBedGeo };
+const NEWGEO = { overbed: overbedGeo, floordesk: floordeskGeo, mbed: mbedGeo, digicam: faceOut(digicamGeo), camcorder: faceOut(camcorderGeo), dslr: faceOut(dslrGeo), instcam: faceOut(instcamGeo), instphoto: instphotoGeo, blender: blenderGeo, espresso: espressoGeo, night: nightGeo, bathshelf: bathshelfGeo, wshelf: wshelfGeo, airfryB: airfryBGeo, airfryO: airfryOGeo, oven: ovenGeo, pctower: pctowerGeo, mixer: mixerGeo, hairiron: hairironGeo, tape: tapeGeo, scissors: scissorsGeo, lockbox: lockboxGeo, induct: inductGeo, board: boardGeo, bedtable: bedtableGeo, petcarrier: petcarrierGeo, petbowl: petbowlGeo, campchair: campchairGeo, styler: stylerGeo, projector: faceOut(projectorGeo), aispeaker: aispeakerGeo, showerbooth: showerBoothGeo, showerH: showerHGeo, showerR: showerRGeo, ebrush: ebrushGeo, patio: patioGeo, sunbed: sunbedGeo, charger: chargerGeo, tray: trayGeo, plant: plantGeo, perfume: perfumeGeo, candle: candleGeo, petri: petriGeo, flask: flaskGeo, beaker: beakerGeo, locker: lockerGeo, rack: rackGeo, tent: tentGeo, loft: loftBedGeo };
 /* lying on the sun lounger (the back as raised, the legs out along it) and sitting on the patio set's front chair */
 const sunLie = () => S.source === 'box' && (S.look === 'sunbed' || S.look === 'mbed') && S.mode === 'use' && !carried() && S.place === 'floor';
 const tentIn = (p) => S.source === 'box' && S.look === 'tent' && S.mode === 'use' && !carried() && S.place === 'floor' && (dv('tpose') ?? 'sit') === p; // inside the tent: sitting up or lying on the pad
@@ -1366,3 +1366,92 @@ NEWK.add('clipboard'); NEWGEO.clipboard = clipboardGeo;
 const SIDE_KINDS = ['display', 'dispwall', 'drawer', 'wardrobe', 'rack', 'locker', 'shelf', 'night', 'bathshelf'];
 for (const k of SIDE_KINDS) if (DETAIL[k] && !DETAIL[k].some((r) => r.k === 'spos')) DETAIL[k].unshift({ k: 'spos', ko: '사람 기준 위치', en: 'Beside the person', opts: [['left', '왼쪽', 'Left'], ['center', '정면', 'In front'], ['right', '오른쪽', 'Right']], def: 'center' });
 const sidePos = () => { if (S.source !== 'box' && !isFurniture()) return null; const k = detKind(); return k === 'wshelf' ? dv('wspos') : SIDE_KINDS.includes(k) ? dv('spos') : null; };
+
+/* ---------- cameras held to shoot: up before the face, the screen to the eyes, the lens out; the right hand round the grip end ---------- */
+const CAM_HOLD = new Set(['digicam', 'camcorder']);
+const camHeld = () => S.source === 'box' && S.place === 'hand' && CAM_HOLD.has(S.look);
+/* the camera's solid parts in its own frame (x to its right = the person's right, y up, z toward the person; the screen face at z = 0),
+   where the index finger goes (the shutter, or the zoom lever), where the thumb goes, and which way that face looks */
+function camSpec(P) {
+  const { W, D, H } = P;
+  if (S.look === 'camcorder') { const bl = D * 0.74, lr = Math.min(W, H) * 0.36;
+    const pt = S.A.hd.palmT / 2 + 0.0015; // the palm flat on the right side, under the strap, the fingers out along it toward the lens
+    return { box: [[-W / 2, W / 2, 0, H, -bl, 0]], cyl: [[0, H * 0.56, lr * 1.12, -D, -bl]], idx: null, thumb: new V3(W / 2 - 0.012, H * 0.62, 0.001), tn: new V3(0, 0, 1), o: [[W / 2 + pt, W / 2 + pt + 0.004], [H * 0.15, H * 0.75], [-0.03, 0.04]], ang: [[-0.2, 0.2], [-0.25, 0.35], [-0.3, 0.3]], curl: [0, 0.45], touch: [0, 1, 2, 3] }; }
+  const bd = Math.min(D * 0.62, 0.024), r = Math.min(H * 0.38, (D - bd) * 3);
+  return { box: [[-W / 2, W / 2, 0, H, -bd, 0]], cyl: [[-W * 0.1, H * 0.52, r + 0.008, -D, -bd]], idx: new V3(W * 0.32, H + 0.003, -bd / 2), thumb: new V3(W * 0.4, H * 0.74, 0.001), tn: new V3(0, 0, 1), o: [[W / 2 - 0.01, W / 2 + 0.045], [-0.05, H], [-0.03, 0.09]] };
+}
+let camHoldMemo = null;
+/* the right hand fitted to the camera: searched for the hand's place and turn and the fingers' bend that puts the index fingertip on the
+   shutter, the thumb's pad on the back, and the other fingers wrapped on the grip, touching it and nowhere through it */
+function camHold(P) {
+  const HD = S.A.hd, key = [S.look, P.W, P.D, P.H, HD.HL].map((v) => (typeof v === 'number' ? v.toFixed(4) : v)).join();
+  if (camHoldMemo && camHoldMemo.key === key) return camHoldMemo;
+  const sp = camSpec(P), T = HD.thumb, pos = (a) => Math.max(a, 0);
+  const sd = (p) => { let m = Infinity;
+    for (const b of sp.box) { const qx = Math.max(b[0] - p.x, p.x - b[1]), qy = Math.max(b[2] - p.y, p.y - b[3]), qz = Math.max(b[4] - p.z, p.z - b[5]); m = Math.min(m, Math.hypot(pos(qx), pos(qy), pos(qz)) + Math.min(Math.max(qx, qy, qz), 0)); }
+    for (const c of sp.cyl) { const dr = Math.hypot(p.x - c[0], p.y - c[1]) - c[2], dz = Math.max(c[3] - p.z, p.z - c[4]); m = Math.min(m, Math.hypot(pos(dr), pos(dz)) + Math.min(Math.max(dr, dz), 0)); }
+    return m; };
+  let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const an = sp.ang || [[-0.7, 0.7], [-0.7, 0.9], [-0.7, 0.7]], cu = sp.curl, lim = [sp.o[0], sp.o[1], sp.o[2], ...an, ...(cu ? [cu, cu, cu, cu, cu, cu] : [[0, 1.6], [0, 1.6], [0, 1.1], [0.3, 1.75], [0.3, 1.75], [0.1, 1.2]])], touch = sp.touch || [1, 2, 3];
+  const frame = (v) => { const [b, g, dl] = [v[3], v[4], v[5]], y = new V3(-Math.sin(b) * Math.cos(g), Math.sin(g), -Math.cos(b) * Math.cos(g)), z = new V3(0, -1, 0).addScaledVector(y, y.y).normalize().applyAxisAngle(y, dl), x = new V3().crossVectors(y, z); return { x, y, z, o: new V3(v[0], v[1], v[2]) }; };
+  const toP = (F, h) => F.o.clone().addScaledVector(F.x, h.x).addScaledVector(F.y, h.y).addScaledVector(F.z, h.z);
+  const toH = (F, w) => new V3(w.dot(F.x), w.dot(F.y), w.dot(F.z));
+  const thumbOf = (F) => { const tb = toP(F, T.base), tt = sp.thumb.clone().addScaledVector(sp.tn, T.r[1] * 0.9), ik = ik2(tb, tt, T.L[0], T.L[1], F.x.clone().addScaledVector(F.y, 0.4));
+    const tm = toH(F, ik.E.clone().sub(tb).normalize()), d2 = toH(F, ik.W.clone().sub(ik.E).normalize()); let ax = new V3().crossVectors(tm, d2); if (ax.lengthSq() < 1e-10) ax = new V3(0, 0, 1); ax.normalize();
+    return { tm, tq: new V3().crossVectors(ax, tm), t: [0, Math.acos(clamp(tm.dot(d2), -1, 1))], miss: Math.max(0, ik.d - (T.L[0] + T.L[1]) * 0.999) }; };
+  const palm = []; for (const hx of [-0.5, 0.5]) for (const hy of [0.15, 0.5, 0.85]) for (const hz of [-0.42, 0, 0.42]) palm.push(new V3(hx * HD.palmT, hy * HD.palmLen, hz * HD.palmW));
+  const cost = (v, full) => { const F = frame(v), th = thumbOf(F), g = [v[9], v[10], v[11]], hp = { f: [[v[6], v[7], v[8]], g, g.map((a) => a * 1.05), g.map((a) => a * 1.1)], tm: th.tm, tq: th.tq, t: th.t };
+    const fp = fingerPts(HD, hp); let c = 0, pen = 0;
+    if (sp.idx) c += toP(F, fp[0][3]).distanceTo(sp.idx.clone().add(new V3(0, HD.fingers[0].r[2] * 0.9, 0))) * 1000;
+    fp.forEach((d, i) => { const r = i < 4 ? HD.fingers[i].r : T.r; let mn = Infinity;
+      for (let j = 0; j + 1 < d.length; j++) for (let t = 0; t <= 3; t++) { if (i === 0 && sp.idx && j === d.length - 2 && t === 3) continue; const p = toP(F, d[j].clone().lerp(d[j + 1], t / 3)), e = sd(p) - r[Math.min(j, r.length - 1)]; pen += pos(-e); mn = Math.min(mn, e); }
+      if (touch.includes(i)) c += pos(mn) * 1000 * 0.7; });
+    let pc = Infinity; for (const h of palm) { const e = sd(toP(F, h)) - 0.002; pen += pos(-e); if (h.x > 0 && h.y > 0.4 * HD.palmLen) pc = Math.min(pc, e); }
+    c += pos(pc) * 1000 * 0.5 + pen * 1000 * 6 + th.miss * 1000 * 0.8;
+    const tt = toP(F, fp[4][2]); c += tt.distanceTo(sp.thumb.clone().addScaledVector(sp.tn, T.r[1] * 0.9)) * 1000 * 0.6;
+    return full ? { c, F, hp } : c; };
+  let best = null, bc = Infinity;
+  for (let i = 0; i < 3000; i++) { const v = lim.map(([a, b]) => a + (b - a) * rnd()), c = cost(v); if (c < bc) { bc = c; best = v; } }
+  for (let i = 0, s = 0.25; i < 4000; i++, s *= 0.9993) { const v = best.map((x, k) => clamp(x + (rnd() - 0.5) * s * (lim[k][1] - lim[k][0]), lim[k][0], lim[k][1])), c = cost(v); if (c < bc) { bc = c; best = v; } }
+  const r = cost(best, true), Hm = new THREE.Matrix4().makeBasis(r.F.x, r.F.y, r.F.z).setPosition(r.F.o);
+  return (camHoldMemo = { key, hp: r.hp, Hm, rel: Hm.clone().invert(), score: bc });
+}
+/* where the camera is held, in the body frame: before the face and a little below, the screen square to the eyes (a camcorder off to the right, its side screen toward them) */
+function camFrame(P) {
+  const D3 = dims(), cc = S.look === 'camcorder', C = new V3(cc ? -0.07 : 0, P.eye.y - (cc ? 0.1 : 0.12), P.eye.z + (cc ? 0.3 : 0.32));
+  const n = P.eye.clone().add(new V3(cc ? -0.07 : 0, 0, 0)).sub(C).normalize(), Yp = UP.clone().addScaledVector(n, -n.dot(UP)).normalize(), Xp = new V3().crossVectors(Yp, n);
+  const O = C.clone().addScaledVector(Yp, -D3.H / 2).addScaledVector(Xp, cc ? 0 : 0.12 * D3.W).addScaledVector(n, cc ? 0.4 * D3.D : 0);
+  return new THREE.Matrix4().makeBasis(Xp, Yp, n).setPosition(O);
+}
+function camGoal(plan, P) {
+  const M = camFrame(P).multiply(plan.Hm), x = new V3(), y = new V3(), z = new V3(); M.extractBasis(x, y, z);
+  return { F: { x, y, z, q: new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)) }, W: new V3().setFromMatrixPosition(M), pole: new V3(-0.6, -1, -0.35), hp: plan.hp };
+}
+/* a flat band along a path, its width across the path and the given side (a strap) */
+function bandGeo(pts, hw, th, side) {
+  const pos = [], idx = [], n = pts.length;
+  for (let i = 0; i < n; i++) { const t = pts[Math.min(i + 1, n - 1)].clone().sub(pts[Math.max(i - 1, 0)]).normalize(), b = new V3().crossVectors(t, side).normalize(), o = new V3().crossVectors(b, t).normalize();
+    for (const [u, w] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const p = pts[i].clone().addScaledVector(b, u * hw).addScaledVector(o, w * th / 2); pos.push(p.x, p.y, p.z); } }
+  for (let i = 0; i + 1 < n; i++) for (let k = 0; k < 4; k++) { const a = i * 4 + k, b = i * 4 + ((k + 1) % 4), c = a + 4, d = b + 4; idx.push(a, c, b, b, c, d); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+/* a camcorder: a long rounded body, the lens and its hood in front, the screen swung out on the left toward the person, a hand strap down
+   the right side, the zoom lever on top, the record key and the eyepiece on the back */
+function camcorderGeo(group, W, D, H) {
+  const own = meshIn(group), M = gMats(), bl = D * 0.74, lr = Math.min(W, H) * 0.36, ly = H * 0.56, rub = new THREE.MeshStandardMaterial({ color: 0x1c1d1f, roughness: 0.85 }), glass = new THREE.MeshPhysicalMaterial({ color: 0x0c0f14, roughness: 0.02, clearcoat: 1 }), silver = new THREE.MeshStandardMaterial({ color: 0xd9dadc, roughness: 0.22, metalness: 0.85 });
+  own(new RoundedBoxGeometry(W, H, bl, 5, Math.min(W, H) * 0.28).translate(0, H / 2, -bl / 2), mats.foam); // the body
+  const lg = new THREE.Group(); lg.position.set(0, ly, 0); group.add(lg); const ol = meshIn(lg), L = D - bl;
+  const ze = ringStack(ol, M.dark, [[lr, L * 0.55, rub], [lr * 1.04, 0.002, silver], [lr * 1.12, L * 0.45 - 0.002 + 0.004, M.dark]], -bl + 0.004);
+  ol(new THREE.CircleGeometry(lr * 0.72, 40).rotateY(Math.PI).translate(0, 0, ze - 0.0004), glass); ol(new THREE.TorusGeometry(lr * 0.8, 0.0012, 6, 40).translate(0, 0, ze - 0.0006), silver); // the glass, a bright ring round it
+  own(new RoundedBoxGeometry(W * 0.12, 0.005, 0.014, 2, 0.002).translate(W * 0.22, H + 0.002, -bl * 0.62), M.dark); // the zoom lever
+  for (let i = 0; i < 3; i++) own(new THREE.CylinderGeometry(0.0018, 0.0018, 0.002, 10).translate(-W * 0.18 + i * 0.006, H + 0.0006, -bl * 0.86), M.dark); // the mic holes
+  const vf = new THREE.Group(); vf.position.set(-W * 0.12, H * 0.78, 0); group.add(vf); const ov = meshIn(vf); ov(new RoundedBoxGeometry(W * 0.5, H * 0.3, 0.02, 3, 0.006).translate(0, 0, 0.006), rub); ov(new THREE.PlaneGeometry(W * 0.34, H * 0.18).translate(0, 0, 0.0162), M.black); // the eyepiece
+  own(new THREE.CylinderGeometry(0.0075, 0.0075, 0.003, 24).rotateX(Math.PI / 2).translate(W / 2 - 0.012, H * 0.62, 0.0015), M.dark); own(new THREE.CylinderGeometry(0.0042, 0.0042, 0.002, 20).rotateX(Math.PI / 2).translate(W / 2 - 0.012, H * 0.62, 0.0035), new THREE.MeshStandardMaterial({ color: 0xd8262e, roughness: 0.4 })); // the record key
+  const pw = Math.min(0.075, bl * 0.62), ph = H * 0.78, pt = 0.007, pz = -bl * 0.84, px = -W / 2 - 0.004 - pw / 2; // the screen, swung out
+  own(new RoundedBoxGeometry(pw, ph, pt, 2, 0.002).translate(px, H * 0.5, pz), rub); own(new THREE.PlaneGeometry(pw - 0.008, ph - 0.008).translate(px, H * 0.5, pz + pt / 2 + 0.0004), camScreen('● REC 00:12'));
+  own(new THREE.CylinderGeometry(0.003, 0.003, ph * 0.5, 12).translate(-W / 2 - 0.002, H * 0.5, pz), M.dark); own(new THREE.PlaneGeometry(pw, ph).rotateY(-Math.PI / 2).translate(-W / 2 - 0.0006, H * 0.5, pz + pw / 2 + 0.002), rub); // its hinge, the dark bay it swung out of
+  const gap = (S.A && S.A.hd ? S.A.hd.palmT : 0.029) + 0.012, sx = W / 2, side = new V3(1, 0, 0);
+  const strap = new THREE.CatmullRomCurve3([new V3(sx - 0.002, H * 0.8, -0.012), new V3(sx + gap * 0.8, H * 0.74, -bl * 0.2), new V3(sx + gap, H * 0.6, -bl * 0.45), new V3(sx + gap * 0.8, H * 0.46, -bl * 0.7), new V3(sx - 0.002, H * 0.4, -bl * 0.9)]);
+  own(bandGeo(strap.getPoints(30), 0.012, 0.004, side), rub); // the hand strap
+  group.userData.ctrlPt = new V3(W / 2 - 0.012, H * 0.62, 0.004);
+}
