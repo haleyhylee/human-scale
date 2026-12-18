@@ -5673,6 +5673,7 @@ function planHands() {
   S.handRest = A.seated ? flatPose() : restPose(); // seated, the hands lie flat on the thighs (or on the beanbag)
   S.plan = null;
   if (typeof sunLie === 'function' && (sunLie() || tentIn('lie'))) return; // lying back on a lounger or a motion bed, or in a tent: the hands rest on the body, nothing to press
+  if (S.source === 'box' && S.look === 'loft' && S.A.seated) return; // under a loft bed (at its desk or on the lower bunk): nothing on it to press, the hands rest on the thighs
   if (S.place === 'back' && kind() === 'bag') { S.plan = { kind: 'shoulderbag', hp: restPose() }; return; } // a bag on the shoulder: the arm hangs outside it
   if (S.place === 'head' || S.place === 'back') return; // worn: the hands rest
   if (grabbable()) {

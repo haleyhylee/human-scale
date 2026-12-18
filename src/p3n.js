@@ -1042,7 +1042,7 @@ function placeSpecial() { // after the usual layout: on the lounger's cushion wi
   else if (foldSit()) { at = new V3(0, 0, -0.25 * S.scale); ry = 0; } // the hips at the back of the seat, facing out
   else if (campSit()) { at = new V3(0, 0, -S.d / 1000 + 0.1 + 0.074 * S.A.H / S.scale); ry = 0; } // the back against the sling's back (the hips as far ahead of it as this body is deep behind them), facing out
   else if (patioSit()) at = new V3(0, 0, patioChairZ() + 0.09); // the hips a little back on the seat
-  else if (loftDeskSit()) { holder.updateMatrixWorld(true); const w = holder.localToWorld(new V3(0, 0, loftDeskFront() + 0.2 * S.scale)); if (human.parent) human.parent.worldToLocal(w); human.position.z = w.z; GAP_NOW = null; return; } // at the desk under the deck, as far from its edge as at any desk, the chair with them
+  else if (loftDeskSit()) { holder.updateMatrixWorld(true); const lk = [S.persona, S.height, S.bmi, S.pkey, S.h, S.w, S.d, S.scale, JSON.stringify(S.det || {})].join('|'); if (lk !== S._loftKey) { S._loftKey = lk; S.loftBack = 0; } const w = holder.localToWorld(new V3(0, 0, loftDeskFront() + 0.2 * S.scale + (S.loftBack || 0))); /* sat back when too tall to bend under the deck at the desk */ if (human.parent) human.parent.worldToLocal(w); human.position.z = w.z; GAP_NOW = null; return; } // at the desk under the deck, as far from its edge as at any desk, the chair with them
   if (!at) return;
   holder.updateMatrixWorld(true); const w = holder.localToWorld(at); if (human.parent) human.parent.worldToLocal(w);
   human.position.set(w.x, 0, w.z); human.rotation.set(0, ry, 0); GAP_NOW = null;

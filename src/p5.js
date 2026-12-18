@@ -58,7 +58,7 @@ function refresh(o = {}) {
     if (top != null) {
       const c = deck * sc - top, lv = c < 0.01 ? (low === 'none' ? 'warn' : 'bad') : c < 0.08 ? 'warn' : 'good', need = Math.ceil(((top + 0.08) / sc + 0.045) * 100) * 10, cm = (c * 100).toFixed(1);
       const tip = lv === 'good' ? '' : need > 2000 ? L(' — 이 키로는 아래층을 쓰기 어려워요', ' — too tall for the lower level') : L(` — 침대 바닥을 ${need}mm 이상으로 올리세요`, ` — raise the deck to ${need} mm or more`);
-      S.E.checks.push({ k: L('머리 위 여유', 'Headroom'), v: c < 0 ? L(`${k} 머리가 침대 바닥에 ${(-c * 100).toFixed(1)}cm 걸려요${tip}`, `${(-c * 100).toFixed(1)} cm of the head hits the deck ${k}${tip}`) : L(`${k} 머리 위로 침대 바닥까지 ${cm}cm${tip}`, `${cm} cm from the head to the deck ${k}${tip}`), level: lv }); if (RANK[lv] > RANK[S.E.verdict]) S.E.verdict = lv;
+      S.E.checks.push({ k: L('머리 위 여유', 'Headroom'), v: c < 0 ? (low === 'none' ? L(`${k} 머리가 침대 바닥에 ${(-c * 100).toFixed(1)}cm 걸려요${tip}`, `${(-c * 100).toFixed(1)} cm of the head hits the deck ${k}${tip}`) : L(`${k} 머리가 침대 바닥보다 ${(-c * 100).toFixed(1)}cm 높아 ${low === 'desk' ? '몸을 숙이거나 의자를 빼서 앉아요' : '몸을 앞으로 숙여 앉아요'}${tip}`, `${k}, the head stands ${(-c * 100).toFixed(1)} cm above the deck: ${low === 'desk' ? 'bent over, or sat back from the desk' : 'bent forward'}${tip}`)) : L(`${k} 머리 위로 침대 바닥까지 ${cm}cm${tip}`, `${cm} cm from the head to the deck ${k}${tip}`), level: lv }); if (RANK[lv] > RANK[S.E.verdict]) S.E.verdict = lv;
     }
   }
   if (S.source === 'box' && S.look === 'showerbooth' && S.mode === 'use' && S.E && S.A && !S.A.seated && !carried()) { // standing on the tray under the rain head
@@ -78,6 +78,7 @@ function refresh(o = {}) {
   applyPose(pose);
   placeExtras(pose);
   lieLenCheck(S.E); // lying back: the feet against the foot end, on the posed body
+  if (S._relayout && !S._relBusy) { S._relBusy = true; try { for (let i = 0; i < 4 && S._relayout; i++) { S._relayout = false; refresh(o); } } finally { S._relBusy = false; S._relayout = false; } return; } // laid out again: sat back from a loft's desk
   if (typeof lyingFlat === 'function' && lyingFlat() && !S._lieBusy) { const key = [S.persona, S.height, S.bmi, S.pkey, S.scale].join('|'); if (key !== S._lieKey) { S._lieKey = key; S._lieBusy = true; try { refresh(o); } finally { S._lieBusy = false; } return; } } // lying in bed or in a tent: laid out again once this body's pose is on it (the first pass measured the last one)
   if (S.source === 'box' && ['pinmic', 'medal', 'earbud', 'headset'].includes(S.look) && S.place === 'head') { human.updateMatrixWorld(true); buildProduct(); placeExtras(pose); } // a pin mic is laid on this body's skin: built again on the pose just set
   scene.updateMatrixWorld(true);

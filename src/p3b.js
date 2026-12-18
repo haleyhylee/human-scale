@@ -441,11 +441,49 @@ function handFrame(X, Y) {
 }
 const inHand = (F, o) => F.x.clone().multiplyScalar(o.x).addScaledVector(F.y, o.y).addScaledVector(F.z, o.z);
 
+/* under a loft bed (at its desk, sitting up in the lower bunk, or standing beneath): how far the top of the head is over the deck's underside
+   less 2 cm (body pose P, the person laid out) */
+const loftUnder = () => S.source === 'box' && S.look === 'loft' && S.mode === 'use' && !carried() && S.place === 'floor'; // whatever is below the deck, the person is under it
+function loftOver(P) {
+  const deck = (Math.min(+(dv('deckH') ?? 1400) / 1000, S.h / 1000 - 0.3) - 0.045) * S.scale; human.updateMatrixWorld(true);
+  applyPose({ P, arms: [] }); human.updateMatrixWorld(true); holder.updateMatrixWorld(true); const hb = new THREE.Box3().setFromObject(R.head), c = holder.worldToLocal(hb.getCenter(new V3())), W = (S.w / 1000) * S.scale, D = (S.d / 1000) * S.scale, r = (hb.max.x - hb.min.x) / 2; // the head as posed: bowed, the crown and the back of the skull rise
+  if (Math.abs(c.x) > W / 2 + r || c.z > r || c.z < -D - r) return -1; // not under the deck at all (sitting on the bunk's edge, or in front of it): nothing to clear
+  return hb.max.y - (deck - 0.02);
+}
+/* bent over under a loft bed: does the head, neck or trunk (as just posed) go into any of it (the desk top, the shelf over it, its back panel,
+   the frame)? A point is inside a part when rays from it cross that part an odd number of times both ways */
+function loftHit() {
+  human.updateMatrixWorld(true); product.updateMatrixWorld(true); const body = [R.head, R.neck, torso].filter(Boolean), bb = new THREE.Box3(); body.forEach((g) => bb.expandByObject(g));
+  const parts = []; product.traverse((o) => { if (o.isMesh && o.visible && !o.material.transparent && o.geometry.attributes.position && new THREE.Box3().setFromObject(o).intersectsBox(bb)) parts.push(o); }); if (!parts.length) return false;
+  const side = parts.map((o) => o.material.side); parts.forEach((o) => (o.material.side = THREE.DoubleSide)); const rc = LOFT_RC, v = new V3(); let hit = false;
+  try { for (const g of body) { g.traverse((o) => { if (hit || !o.isMesh || !o.geometry.attributes.position) return; const pa = o.geometry.attributes.position, st = Math.max(1, Math.floor(pa.count / 300));
+    for (let i = 0; i < pa.count && !hit; i += st) { v.fromBufferAttribute(pa, i).applyMatrix4(o.matrixWorld); let inn = true; for (const d of LOFT_DIRS) { rc.set(v, d); if (rc.intersectObjects(parts, false).length % 2 === 0) { inn = false; break; } } if (inn) hit = true; } }); if (hit) break; } }
+  finally { parts.forEach((o, i) => (o.material.side = side[i])); }
+  return hit;
+}
+const LOFT_RC = new THREE.Raycaster(), LOFT_DIRS = [new V3(1, 0.013, 0.007).normalize(), new V3(-0.011, 1, 0.017).normalize()];
 function poseNow() {
   if (typeof HUG !== 'undefined' && HUG) return hugPose(); // hugging the desk mirror: a pose of its own
   const A = S.A, p = PP(), E = S.E, plan = S.plan, k = effReach(); // at rest until Play
   const using = S.mode === 'use' && !carried() && E && E.targetLocal && !(typeof restSit === 'function' && restSit()); // sat in a chair that is the product: nothing to reach for, sitting back
-  const P = basePose(A, p, sunLie() ? sunFlex() : tentIn('sit') ? -6 : typeof btIn === 'function' && btIn() ? -14 : typeof fdIn === 'function' && fdIn() ? 3 : S.mode === 'use' && officeLean() ? -Math.min(40, (+dv('backT') || 0) + (+dv('lean') || 0)) * k : using ? E.flex * (['bike', 'carseat', 'lounge'].includes(furn()) ? 1 : k) : 0, S.mode === 'use' && !carried() ? k : 0);
+  const fl0 = sunLie() ? sunFlex() : tentIn('sit') ? -6 : typeof btIn === 'function' && btIn() ? -14 : typeof fdIn === 'function' && fdIn() ? 3 : S.mode === 'use' && officeLean() ? -Math.min(40, (+dv('backT') || 0) + (+dv('lean') || 0)) * k : using ? E.flex * (['bike', 'carseat', 'lounge'].includes(furn()) ? 1 : k) : 0, kk = S.mode === 'use' && !carried() ? k : 0;
+  let P = basePose(A, p, fl0, kk);
+  S.duck = 0; if (loftUnder()) { // under a loft bed's deck: bent forward the least that lets the head clear it touching nothing; at its desk the chair pulled back a little if that's what it takes, or, if nothing will do, till the head is out from under the deck
+    const desk = loftDeskSit(), ck = [S.persona, S.height, S.bmi, S.pkey, S.h, S.w, S.d, S.scale, JSON.stringify(S.det || {}), Math.round(fl0), S.loftBack || 0].join('|');
+    if (S._duck && S._duck.k === ck) { if (S._duck.f !== fl0) P = basePose(A, p, S._duck.f, kk); S.duck = S._duck.f - fl0; }
+    else {
+      const z0 = human.position.z; let best = null;
+      for (const b of desk ? [0, 0.04, 0.08, 0.12, 0.16, 0.2, 0.24, 0.28] : [0]) { human.position.z = z0 + b; let f = fl0;
+        for (let i = 0; i <= 24; i++) { if (i) f += 3; const Q = i ? basePose(A, p, f, kk) : P, o = loftOver(Q); if (o <= 0 && !loftHit()) { best = { b, f }; break; } }
+        if (best) break; }
+      human.position.z = z0;
+      if (best && best.b === 0) { S._duck = { k: ck, f: best.f }; if (best.f !== fl0) P = basePose(A, p, best.f, kk); S.duck = best.f - fl0; }
+      else if (best) { S.loftBack = (S.loftBack || 0) + best.b; S._relayout = true; }
+      else if (desk) { applyPose({ P, arms: [] }); human.updateMatrixWorld(true); holder.updateMatrixWorld(true); const hb = new THREE.Box3().setFromObject(R.head), c = holder.worldToLocal(hb.getCenter(new V3())), r = (hb.max.z - hb.min.z) / 2; S.loftBack = (S.loftBack || 0) + Math.max(0.02, r - c.z + 0.02); S._relayout = true; }
+      else S._duck = { k: ck, f: fl0 }; // nothing clears it: upright, and the check says so
+    }
+  }
+
   if (typeof fdIn === 'function' && fdIn() && dv('fdsit') !== 'long') crossLegs(A, P); // at a floor desk: cross-legged
   const arms = [];
   for (const s of [-1, 1]) {
