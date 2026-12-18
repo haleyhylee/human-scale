@@ -108,7 +108,8 @@ button { cursor: pointer; }
 .wart text { font: 700 9.5px var(--font-display); font-stretch: 80%; fill: var(--accent-ink); letter-spacing: 0.04em; }
 .wcard .wlead { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ink); word-break: keep-all; text-wrap: pretty; }
 @media (min-width: 861px) { .wcard .wlead > span { display: block; } }
-.wcard .whow p > span { display: block; } /* how to use, broken after its first half (on a desktop it wrapped mid-phrase too) */ /* a desktop: the question on a line of its own */
+.wcard .whow p > span { display: block; }
+.wcard .whow .wsteps > span { white-space: pre-wrap; padding-left: 1.1em; text-indent: -1.1em; } .wcard .whow .wsteps > span + span { margin-top: 3px; } /* how to use, broken after its first half (on a desktop it wrapped mid-phrase too) */ /* a desktop: the question on a line of its own */
 .wcard .whow { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: baseline; padding: 10px 12px; border-radius: 8px; background: var(--raise); border: 1px solid var(--line); }
 .wcard .whow p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); word-break: keep-all; }
 .wcard .wgo { height: 40px; font-size: 14px; }
@@ -1593,7 +1594,7 @@ body:has(.tippop:not([hidden])) .coach { visibility: hidden; } /* no tip over th
       <text x="249" y="77" text-anchor="middle">400</text>
     </svg>
     <p class="wlead" id="welcomeD"><span data-en="Ever struggled to picture a product's size on screen?">화면 속 제품 치수가 가늠이 안 될 때가 있으셨나요?</span> <span data-en="Compare 3D models and mockups directly against real human proportions.">3D 모델과 목업을 실제 사람 비율과 직접 비교해 보세요.</span></p>
-    <div class="whow"><span class="lv info" data-en="How to use">사용법</span><p><span data-en="Adjust the object dimensions or upload a model">제품 치수를 조절하거나 모델을 올려</span> <span data-en="to check scale instantly.">즉시 스케일을 확인해 보세요.</span></p></div>
+    <div class="whow"><span class="lv info" data-en="How to use">사용법</span><p class="wsteps"><span data-en="1  Pick a product: from the ☰ list or search, or your own 3D model">1  제품 고르기: ☰ 목록·검색, 또는 내 3D 모델</span><span data-en="2  Change the size and the person: dimensions, body, height">2  크기·사람 바꾸기: 치수, 체형, 키</span><span data-en="3  Press ▶: see it held or sat on, with hand and posture checks">3  ▶ 누르기: 쥐고 앉는 모습과 손·자세 확인</span></p></div>
     <button type="button" class="btn accent wgo" id="welcomeGo" data-en="Start Exploring">시작하기</button>
     <div class="wfoot">
       <label class="woff"><input type="checkbox" id="welcomeOff"><span data-en="Don't show this again">다시 보지 않기</span></label>
@@ -13377,7 +13378,14 @@ function syncSupportBtn() { const b = $('btnSupport'), on = !!S.supOff; b.hidden
   if (dinTable()) { const v = S.dinLvl || 0, [ko, en] = [['보조 보임 (누르면 그릇 숨기기)', 'Support shown (hide the plate)'], ['그릇 숨김 (누르면 의자도 숨기기)', 'Plate hidden (hide the chair too)'], ['보조 숨김 (누르면 보이기)', 'Support hidden (show)']][v]; b.hidden = !S.A.seated; icoBtn(b, v === 2 ? 'nosupport' : v ? 'halfsupport' : 'support', ko, en); b.setAttribute('aria-pressed', String(v === 2)); return; } const half = !on && ((S.cookOff && cookOn()) || (S.deskNoMon && S.place === 'desk') || (S.place === 'vanity' && (S.vanLvl || 0) > 0)), [ko, en] = on ? ['보조 숨김 (누르면 보이기)', 'Support hidden (show)'] : half && cookOn() ? ['인덕션 숨김 (누르면 조리대도 숨기기)', 'Hob hidden (hide the counter too)'] : cookOn() ? ['보조 보임 (누르면 인덕션 숨기기)', 'Support shown (hide the hob)'] : half ? (S.place === 'vanity' ? (S.vanLvl === 1 ? ['상부장 숨김 (누르면 세면대도 숨기기)', 'Cabinet hidden (hide the basin too)'] : ['세면대도 숨김 (누르면 젠다이도 숨기기)', 'Basin hidden too (hide the ledge too)']) : ['모니터 숨김 (누르면 책상도 숨기기)', 'Monitor hidden (hide the desk too)']) : S.place === 'desk' ? ['보조 보임 (누르면 모니터 숨기기)', 'Support shown (hide the monitor)'] : S.place === 'vanity' ? ['보조 보임 (누르면 상부장 숨기기)', 'Support shown (hide the cabinet)'] : ['보조 보임 (누르면 숨기기)', 'Support shown (hide)']; icoBtn(b, on ? 'nosupport' : half ? 'halfsupport' : 'support', ko, en); b.setAttribute('aria-pressed', String(on)); }
 /* ---------- line drawing ("pen") mode: everything white, its outlines and creases in ink, like a product sheet. The scene is drawn once
    with its normals (and depth), then a full-screen pass draws ink where depth jumps or the surface turns sharply ---------- */
-const PEN = { on: false, blue: false, rt: null, nm: new THREE.MeshNormalMaterial({ side: THREE.DoubleSide }) };
+const PEN = { on: false, blue: false, rt: null };
+/* the pen's first picture: each surface's facing in colour, and in alpha which part it is (the person all one, 1; each product part its own of 59 steps from 0.77), so two parts meeting flush (a door on its cabinet, a cushion on the seat) still part with a line */
+PEN.nm = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { pid: { value: 1 } }, vertexShader: 'varying vec3 vN; void main() { vN = normalMatrix * normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: 'uniform float pid; varying vec3 vN; void main() { vec3 n = dot(vN, vN) > 0.0 ? normalize(vN) : vec3(0.0, 0.0, 1.0); if (!gl_FrontFacing) n = -n; gl_FragColor = vec4(n * 0.5 + 0.5, pid); }' });
+function penIds(on) { // tag each mesh's draw with its part number (put back after)
+  if (!on) { for (const [o, f] of PEN.obr) { if (f) o.onBeforeRender = f; else delete o.onBeforeRender; } PEN.obr = null; return; }
+  const hm = new Set(); human.traverse((o) => hm.add(o)); PEN.obr = []; let k = 0;
+  scene.traverse((o) => { if (!o.isMesh) return; const own = Object.prototype.hasOwnProperty.call(o, 'onBeforeRender') ? o.onBeforeRender : null, f0 = o.onBeforeRender, id = hm.has(o) ? 1 : (196 + (k++ % 59)) / 255; PEN.obr.push([o, own]); o.onBeforeRender = function (...a) { f0.apply(this, a); PEN.nm.uniforms.pid.value = id; PEN.nm.uniformsNeedUpdate = true; }; });
+}
 PEN.nmH = new THREE.MeshNormalMaterial({ side: THREE.DoubleSide }); PEN.nmH.depthFunc = THREE.EqualDepth; PEN.nmH.depthWrite = false; // the head again over itself, marked (alpha one half): its soft folds, the shut eyes and the ears, drawn at a gentler turn
 PEN.nmH.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace(/}\s*$/, '\tgl_FragColor.a = 0.5;\n}'); };
 function penMarkHead(rt) { const h = R.head; if (!h || !h.visible || !human.visible) return; const m = h.material, ac = renderer.autoClear; h.material = PEN.nmH; renderer.autoClear = false; renderer.setRenderTarget(rt); renderer.render(h, cam); renderer.autoClear = ac; h.material = m; }
@@ -13394,7 +13402,9 @@ PEN.mat = new THREE.ShaderMaterial({
       float la = lin(da), st = la - l0, slope = db < 1.0 ? l0 - lin(db) : 0.0;
       float soft = texture2D(TN, uv).a < 0.75 ? 1.0 : 0.0; // the head: a finer step in depth counts
       float e = (st - max(slope, 0.0) > mix(0.025, 0.012, soft) * l0 + 1.5 * abs(slope)) ? 1.0 : 0.0; // the near side of a real jump in depth: further than the surface's own slope carries it
-      if (crease > 0.5 && abs(st - slope) < 0.006 * l0) { vec3 na = texture2D(TN, uv + o).xyz * 2.0 - 1.0; e = max(e, mix(smoothstep(0.5, 0.62, 1.0 - dot(n0, na)), smoothstep(0.3, 0.42, 1.0 - dot(n0, na)), soft)); } // a sharp turn of the surface, drawn on one side only
+      float id0 = texture2D(TN, uv).a, ida = texture2D(TN, uv + o).a;
+      if (id0 > 0.76 && ida > 0.76 && max(id0, ida) < 0.999 && abs(ida - id0) > 0.002 && (st > 0.002 * l0 || (crease > 0.5 && st > -0.002 * l0))) e = 1.0; // where one product part meets another: on the nearer one (flush: on one side only); not against the person, where worn things lie in the skin
+      if (crease > 0.5 && abs(st - slope) < 0.006 * l0) { vec3 na = texture2D(TN, uv + o).xyz * 2.0 - 1.0; e = max(e, mix(smoothstep(0.3, 0.4, 1.0 - dot(n0, na)), smoothstep(0.3, 0.42, 1.0 - dot(n0, na)), soft)); } // a sharp turn of the surface, drawn on one side only
       return e;
     }
     float edges(sampler2D TN, sampler2D TD, vec2 uv, vec2 s, out float d0) {
@@ -13453,8 +13463,9 @@ function drawScene(live) {
   const gh = personVis() === 'ghost' && human.visible, mkRT = () => new THREE.WebGLRenderTarget(sz.x, sz.y, { depthTexture: new THREE.DepthTexture(sz.x, sz.y, THREE.FloatType) });
   if (gh && (!PEN.rt2 || PEN.rt2.width !== sz.x || PEN.rt2.height !== sz.y)) { if (PEN.rt2) { PEN.rt2.depthTexture.dispose(); PEN.rt2.dispose(); } PEN.rt2 = mkRT(); }
   if (gh) human.visible = false; // the person see-through: drawn apart, so what is behind keeps its lines
-  renderer.setRenderTarget(PEN.rt); renderer.setClearColor(0x8080ff, 1); renderer.clear(); renderer.render(scene, cam); if (!gh) penMarkHead(PEN.rt);
+  penIds(true); renderer.setRenderTarget(PEN.rt); renderer.setClearColor(0x8080ff, 1); renderer.clear(); renderer.render(scene, cam); if (!gh) penMarkHead(PEN.rt);
   if (gh) { human.visible = true; const hid = scene.children.filter((o) => o !== human && o.visible); for (const o of hid) o.visible = false; renderer.setRenderTarget(PEN.rt2); renderer.clear(); renderer.render(scene, cam); penMarkHead(PEN.rt2); for (const o of hid) o.visible = true; }
+  penIds(false);
   if (hpen) { hg.setAttribute('normal', hg.userData.baseN); hg.setAttribute('position', hg.userData.baseP); }
   renderer.setRenderTarget(null); renderer.setClearColor(0x000000, 0); scene.overrideMaterial = null; scene.background = bg; matMesh.visible = fv; ceiling.visible = cv; ceilLines.visible = true; groundLine.visible = gv; renderer.shadowMap.enabled = sh;
   const u = PEN.mat.uniforms; u.tN.value = PEN.rt.texture; u.tD.value = PEN.rt.depthTexture; u.ghost.value = gh ? 1 : 0; u.tN2.value = gh ? PEN.rt2.texture : PEN.rt.texture; u.tD2.value = gh ? PEN.rt2.depthTexture : PEN.rt.depthTexture; u.res.value.set(sz.x, sz.y); u.near.value = cam.near; u.far.value = cam.far; u.ortho.value = cam.isOrthographicCamera ? 1 : 0; u.px.value = 1; u.clear.value = bg ? 0 : 1; { const w = 0.7 * renderer.getPixelRatio() * ss; u.thick.value = Math.max(w - 1, 0); u.wt.value = Math.min(w, 1); } /* lines 0.7 screen px wide at any density: device pixels past the first spread fainter, under one pixel the line is drawn lighter */ penInk(u); if (bg && bg.isColor) u.bg.value.copy(bg).convertLinearToSRGB(); // the shader writes straight to the screen: the background in screen colour, so it stays as it was // a 1-device-pixel line at any screen density
