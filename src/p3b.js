@@ -412,20 +412,20 @@ function applyPose({ P, arms }) {
 /* seated (not lounging): the buttocks (part -1, the torso) and the backs of the thighs (part 0 or 1) flatten on the seat's top instead of
    sinking into it; a thigh only over the seat, its front edge rounded off. Standing, the torso gets its own shape back */
 function seatSquash(A, P, part) {
-  const on = A.seated && !A.lounge && A.seatTop != null, y0 = (A.seatTop || 0) + 0.003, v = new V3();
+  const on = A.seated && !A.lounge && A.seatTop != null, y0 = (A.seatTop || 0) + 0.003, v = new V3(), sl = A.seatSlope || 0, yAt = (z) => y0 + sl * (z - P.pelvis.z); // a seat tilted back (a lounge chair's) rises toward its front
   if (part < 0) {
     const g = R.torso.geometry, pa = g.attributes.position; if (!pa) return;
     if (!g.userData.base) g.userData.base = pa.array.slice();
     if (!on && !g.userData.squashed) return;
     pa.array.set(g.userData.base); g.userData.squashed = false;
-    if (on) { const q = torso.quaternion, qi = q.clone().invert(); for (let i = 0; i < pa.count; i++) { v.fromBufferAttribute(pa, i).applyQuaternion(q).add(torso.position); if (v.y < y0) { v.y = y0; v.sub(torso.position).applyQuaternion(qi); pa.setXYZ(i, v.x, v.y, v.z); g.userData.squashed = true; } } }
+    if (on) { const q = torso.quaternion, qi = q.clone().invert(); for (let i = 0; i < pa.count; i++) { v.fromBufferAttribute(pa, i).applyQuaternion(q).add(torso.position); const yz = yAt(v.z); if (v.y < yz) { v.y = yz; v.sub(torso.position).applyQuaternion(qi); pa.setXYZ(i, v.x, v.y, v.z); g.userData.squashed = true; } } }
     pa.needsUpdate = true; g.computeVertexNormals(); return;
   }
   if (!on) return;
   const g = R.legs[part].up.geometry, pa = g.attributes.position, hz = P.legs[part].hip.z, edge = hz + (A.seatEdge ?? A.thigh), rr = 0.06, rs = A.seatRound; let hit = false; // rr: a soft roll-off, wide enough that the thigh's rings either side of the edge stay over it
   for (let i = 0; i < pa.count; i++) { // over the seat: on its top; just past its edge (straight, or round on a stool): rolling off it
     v.fromBufferAttribute(pa, i); const out = rs ? Math.hypot(v.x - P.pelvis.x, v.z - hz - rs.zc) - rs.R : v.z - edge; if (out > rr) continue;
-    const top = out > 0 ? y0 - (rr - Math.sqrt(Math.max(0, rr * rr - out * out))) : y0; if (v.y < top) { pa.setY(i, top); hit = true; }
+    const top = yAt(v.z) - (out > 0 ? rr - Math.sqrt(Math.max(0, rr * rr - out * out)) : 0); if (v.y < top) { pa.setY(i, top); hit = true; }
   }
   if (hit) { pa.needsUpdate = true; g.computeVertexNormals(); }
 }

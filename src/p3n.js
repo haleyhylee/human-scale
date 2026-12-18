@@ -1028,7 +1028,7 @@ function placeSpecial() { // after the usual layout: on the lounger's cushion wi
   else if (tentIn('sit')) { at = new V3(0, 0, -S.d / 1000 * 0.72); ry = 0; } // back of the middle, facing the door
   else if (vanSit()) at = new V3(0, 0, 0.4 * S.scale); // on the stool, facing the mirror
   else if (foldSit()) { at = new V3(0, 0, -0.25 * S.scale); ry = 0; } // the hips at the back of the seat, facing out
-  else if (campSit()) { at = new V3(0, 0, -S.d / 1000 * 0.62); ry = 0; } // the hips at the back of the sling, facing out
+  else if (campSit()) { at = new V3(0, 0, -S.d / 1000 + 0.1 + 0.074 * S.A.H / S.scale); ry = 0; } // the back against the sling's back (the hips as far ahead of it as this body is deep behind them), facing out
   else if (patioSit()) at = new V3(0, 0, patioChairZ() + 0.09); // the hips a little back on the seat
   else if (loftDeskSit()) { holder.updateMatrixWorld(true); const w = holder.localToWorld(new V3(0, 0, loftDeskFront() + 0.2 * S.scale)); if (human.parent) human.parent.worldToLocal(w); human.position.z = w.z; GAP_NOW = null; return; } // at the desk under the deck, as far from its edge as at any desk, the chair with them
   if (!at) return;
