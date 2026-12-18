@@ -96,7 +96,9 @@ const monitorTxt = (P) => L(`24인치 모니터(54×32cm) 대비 폭 ${Math.roun
 function bellyReach(E) {
   const A = S.A, back = (S.torsoBack || 0) + (S.bellyPush || 0); S.handShort = false; if (!E || !S.plan || S.mode !== 'use' || S.place === 'hand' || carried()) return;
   const lim = (A.upperArm + A.forearm) * 0.995, f0 = E.flex || 0; let over = 0;
-  for (let df = 0; df <= 16; df += 2) { const P = basePose(A, PP(), f0 + df, 1), g = handGoal(S.plan, -1, P, P.shR); if (!g) return; over = g.W.distanceTo(P.shR) - lim; if (over <= 0) { E.flex = f0 + df; return; } } // a little more lean first
+  const p0 = PP(), mf = p0.maxFlex ?? (p0.seated ? 25 : 60), top = Math.max(f0 + 16, Math.min(mf, bodyClearFlex(A, p0, mf))); let seen = false; // lean on, as far as the body clears the product: the point the hand goes to can sit lower than the one the reach was judged by (a lamp's switch under its shade), and a tall person must bow further for it
+  for (let f = f0; f <= top; f += 2) { const P = basePose(A, p0, f, 1), g = handGoal(S.plan, -1, P, P.shR); if (!g) { if (S.plan.kind !== 'press') return; continue; } seen = true; over = g.W.distanceTo(P.shR) - lim; if (over <= 0) { E.flex = f; return; } }
+  if (!seen) return;
   S.handShort = true; const cm = (over * 100).toFixed(1); E.checks.unshift({ k: L('손', 'Reach'), v: back >= 0.003 ? L(`배 때문에 뒤로 물러나 손이 ${cm}cm 모자라 닿지 않아요`, `Stood back for the belly, the hand falls ${cm} cm short`) : L(`팔을 뻗어도 손이 ${cm}cm 모자라 닿지 않아요`, `Even at full stretch the hand falls ${cm} cm short`), level: 'bad' }); E.verdict = 'bad'; E.summary = E.checks[0].v;
 }
 /* a full-length mirror: which part of the body the eye sees in it. Side on, the eye's ray to the glass bounces to the body; equally, a straight line from the eye to the body's reflection must cross the glass */

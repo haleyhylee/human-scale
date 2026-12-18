@@ -3973,9 +3973,13 @@ function serveBotGeo(group, W, D, H) {
 /* a built-in dishwasher under a worktop: a door panel with a handle and a control strip along its top edge; Play drops the door open on its foot hinge */
 const DW_DOOR = { a: null };
 function dishwasherGeo(group, W, D, H) {
-  const own = meshIn(group), inox = new THREE.MeshStandardMaterial({ color: 0xd3d6da, metalness: 0.3, roughness: 0.35 }), top = 0.04, kick = 0.1, dh = H - top - kick - 0.005;
-  own(new THREE.BoxGeometry(W + 0.04, top, D + 0.02).translate(0, H - top / 2, -D / 2 + 0.01), TOP_MAT.ceramic); // the worktop over it
-  own(new THREE.BoxGeometry(W, kick - 0.01, 0.02).translate(0, (kick - 0.01) / 2, -0.06), new THREE.MeshStandardMaterial({ color: 0x2b2c2e, roughness: 0.8 })); // the plinth
+  const ct = S.preset === 'dishwasherT' || H < 0.6, own = meshIn(group), inox = new THREE.MeshStandardMaterial({ color: 0xd3d6da, metalness: 0.3, roughness: 0.35 }), top = ct ? 0.02 : 0.04, kick = ct ? 0.022 : 0.1, dh = H - top - kick - 0.005;
+  if (ct) { const sh = 0.015, dark = new THREE.MeshStandardMaterial({ color: 0x2b2c2e, roughness: 0.8 }); // a countertop one: its own cabinet round the tub, on four little feet
+    own(new RoundedBoxGeometry(W, top + 0.004, D - 0.02, 2, 0.006).translate(0, H - (top + 0.004) / 2, -D / 2 - 0.01), mats.foam); for (const sx of [-1, 1]) own(new RoundedBoxGeometry(sh, H - kick, D - 0.02, 2, 0.004).translate(sx * (W / 2 - sh / 2), kick + (H - kick) / 2, -D / 2 - 0.01), mats.foam);
+    own(new THREE.BoxGeometry(W, H - kick, sh).translate(0, kick + (H - kick) / 2, -D + sh / 2), mats.foam); own(new THREE.BoxGeometry(W - 2 * sh, 0.012, D - 0.03).translate(0, kick + 0.006, -D / 2 - 0.015), mats.foam);
+    for (const sx of [-1, 1]) for (const z of [-0.05, -D + 0.05]) own(new THREE.CylinderGeometry(0.012, 0.014, kick, 16).translate(sx * (W / 2 - 0.05), kick / 2, z), dark); }
+  else { own(new THREE.BoxGeometry(W + 0.04, top, D + 0.02).translate(0, H - top / 2, -D / 2 + 0.01), TOP_MAT.ceramic); // the worktop over it
+    own(new THREE.BoxGeometry(W, kick - 0.01, 0.02).translate(0, (kick - 0.01) / 2, -0.06), new THREE.MeshStandardMaterial({ color: 0x2b2c2e, roughness: 0.8 })); } // the plinth
   const tz = -0.04, inner = (w, h, d, x, y, z) => own(new THREE.BoxGeometry(w, h, d).translate(x, y, z), inox);
   inner(W - 0.02, 0.01, D - 0.06, 0, kick, tz - (D - 0.06) / 2); inner(W - 0.02, 0.01, D - 0.06, 0, kick + dh, tz - (D - 0.06) / 2); inner(W - 0.02, dh, 0.01, 0, kick + dh / 2, -D + 0.02); for (const sx of [-1, 1]) inner(0.01, dh, D - 0.06, sx * (W / 2 - 0.015), kick + dh / 2, tz - (D - 0.06) / 2); // the tub
   const rack = new THREE.MeshStandardMaterial({ color: 0x9aa0a6, metalness: 0.5, roughness: 0.4 });
@@ -3985,7 +3989,10 @@ function dishwasherGeo(group, W, D, H) {
   od(new THREE.BoxGeometry(W - 0.004, 0.003, 0.018).translate(0, dh + 0.0015, -0.01), new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.5 })); // the control strip on its top edge
   od(new RoundedBoxGeometry(W * 0.5, 0.025, 0.02, 3, 0.008).translate(0, dh - 0.06, 0.012), inox); // the handle
   od(new THREE.BoxGeometry(W - 0.06, dh - 0.06, 0.004).translate(0, dh / 2, -0.022), inox); // its inner face
-  group.userData.ctrlZ = 0.022;
+  if (ct) { od(new RoundedBoxGeometry(W * 0.62, dh * 0.5, 0.004, 2, 0.01).translate(0, dh * 0.42, 0.0005), new THREE.MeshStandardMaterial({ color: 0x1c2126, roughness: 0.15, metalness: 0.2, transparent: true, opacity: 0.82 })); } // a smoked window to watch the wash through
+  group.userData.ctrlZ = 0.022; if (!ct) group.userData.ctrlPt = new V3(W / 2 - 0.07, kick + dh - 0.02, 0.022); // a built-in's start key at the right end of the door's top, by the person stood beside it
+  if (ct) { const ry = H - (top + 0.004) / 2; for (let i = 0; i < 4; i++) own(new THREE.CylinderGeometry(0.0042, 0.0042, 0.003, 16).rotateX(Math.PI / 2).translate(W / 2 - 0.028 - i * 0.02, ry, 0.0015 - 0.01), inox); // the buttons on the cabinet's top rail, clear of the door
+    group.userData.ctrlPt = new V3(W / 2 - 0.028, ry, 0.004 - 0.01); }
 }
 /* a power strip lying flat: four round sockets with their earth clips, a lit main switch at the end, the cord out of it */
 function powerStripGeo(group, W, D, H) {
@@ -4966,7 +4973,6 @@ let stepMesh = null, stepKey = '';
 function layoutHuman() {
   GAP_NOW = null; layoutHuman0(); placeSpecial();
   { const sp = typeof sidePos === 'function' ? sidePos() : null; if (sp && sp !== 'center' && S.A && !carried() && (S.place === 'wall' || S.place === 'floor')) { const left = new V3(1, 0, 0).applyQuaternion(human.quaternion); human.position.addScaledVector(left, (sp === 'left' ? -1 : 1) * ((S.w / 2000) * S.scale + 0.25)); } } // the shelf to the person's left or right: they stand beside it
-  if (S.source === 'box' && S.look === 'dishwasher' && S.mode === 'use' && S.A && !S.A.seated && !carried()) human.position.x += (S.w / 2000) * S.scale + 0.2; // a dishwasher's door drops open to the floor: stood beside it, not on it
   const ls = ladderStand(), fr = S.A && S.A.seated && S.A.footrest && S.A.footrest.step ? S.A.footrest : null, h = ls ? 0 : fr ? fr.y : stepH();
   if (ls) human.position.set(0, ls.y, ls.z + 0.3 * S.A.footL); // on the ladder's tread, the balls of the feet on it
   else if (h && !fr) human.position.y += h;
@@ -5035,7 +5041,7 @@ function layoutHuman0() {
   if (S.mode === 'use' && !A.seated && !isFurniture() && S.place !== 'hand' && !cupInHand() && hasControls()) { // a control standing out in front of the product (a coffee machine's head): stood back so the hand pressing it is clear of the body
     const c = controlWorld(); if (c.z > 0.02 || (S.source === 'box' && S.look === 'ricecooker')) { let f = 0; for (const fl of [0, 15, 30]) { const P0 = basePose(A, PP(), fl), top = P0.shR.y - 0.02; for (let y = c.y - 0.1; y <= Math.min(top, c.y + 0.1); y += 0.04) for (const u of [-0.1, 0, 0.1]) f = Math.max(f, torsoFrontAt(A, P0, y, u) || 0); } z = Math.max(z, c.z + f + A.hd.palmLen + 0.08); }
   }
-  let x = S.source === 'box' && S.look === 'fridge' ? -dims().W * 0.22 : S.source === 'box' && S.look === 'microwave' ? dims().W * 0.38 : S.source === 'box' && S.look === 'dishwasher' ? dims().W / 2 + 0.12 : S.source === 'box' && (S.look === 'cane' || S.look === 'umbrellaL') && S.mode === 'use' ? -(S.A.shoulderHalf + 0.06) : 0; // at a fridge: in front of the left door, clear of the right one as it swings
+  let x = S.source === 'box' && S.look === 'fridge' ? -dims().W * 0.22 : S.source === 'box' && S.look === 'microwave' ? dims().W * 0.38 : S.source === 'box' && S.look === 'dishwasher' ? (S.place === 'counter' ? dims().W / 2 + S.A.shoulderHalf * 0.85 + 0.02 : dims().W / 2 + 0.12) : S.source === 'box' && (S.look === 'cane' || S.look === 'umbrellaL') && S.mode === 'use' ? -(S.A.shoulderHalf + 0.06) : 0; // at a fridge: in front of the left door, clear of the right one as it swings
   if (S.source === 'box' && S.look === 'door' && holder.userData.handle) { const h = holder.userData.handle.clone().multiplyScalar(S.scale); x = h.x - (A.shJX + 0.105); z = Math.max(toe + 0.03, z + h.z - 0.004); } // a door of any size or depth: stood where its lever is just outside the right shoulder, as at a standard door
   human.position.set(x, 0, z + (S.torsoBack || 0)); // torsoBack: a heavy build stood (or sat) back till the hands reach their goals clear of the belly
   human.rotation.set(0, Math.PI, 0);
@@ -5247,6 +5253,7 @@ function controlWorld() {
   if (S.face === 'top') return new V3(0, sy + P.H, -topCtrlZ(P.D));
   if (coffeeLook() && S.face === 'front') return new V3(0, sy + ctrlM() + Math.max(0.02, (P.H - ctrlM()) * 0.55), 0.092); // a coffee machine's buttons on the front of the head, above the cup (not under it)
   if (lampCtrl()) return lampCtrl().add(new V3(0, sy, 0));
+  if (S.source === 'box' && S.look === 'dishwasher' && holder.userData.ctrlPt) return holder.userData.ctrlPt.clone().multiplyScalar(S.scale).add(new V3(0, sy, 0)); // a countertop dishwasher's buttons on the cabinet's top rail, at its right end
   return new V3(0, sy + ctrlM(), (holder.userData.ctrlZ || 0) * S.scale); // on the control's own face (a dial stands off the front)
 }
 function targetWorld() {
@@ -5305,7 +5312,7 @@ function handKind() {
   if (camHeld()) return 'cam'; // a camera up to shoot: the right hand round its grip, the index on the shutter
   if (box && S.shape === 'ring') return 'ring';
   if (box && S.shape === 'cup' && S.style !== 'glass') return 'handle';
-  if (box && S.look === 'parcel') return 'box';
+  if (box && (S.look === 'parcel' || S.look === 'dslr' || S.look === 'instcam')) return 'box'; // a DSLR or an instant camera: in both hands whatever the hand's span (a tall person's big hand doesn't make it a thing balanced on one palm)
   if (box && S.look === 'console') return P.W > 0.13 ? 'sheet' : 'face'; // a handheld console: a narrow one in one hand like a phone; past 13 cm wide, in both hands, a thumb on each side's controls
   if (box && S.look === 'dryer') return 'grip'; // a hair dryer: by its handle
   if (box && S.look === 'perfume') return 'palm'; // a perfume: stood on the open palm, shown, not hidden in a fist

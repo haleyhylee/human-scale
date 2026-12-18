@@ -2349,6 +2349,7 @@ const PRESETS = {
   cardterm: { name: '카드 결제기', en: 'Card terminal', shape: 'box', look: 'cardterm', w: 85, d: 180, h: 75, place: 'counter', face: 'top', ctrl: 75, action: 'press' }, // a wedge: keypad at the front, the screen with the contactless mark at the back; Play taps a phone on it
   servebot: { name: '서빙로봇', en: 'Serving robot', shape: 'box', look: 'servebot', w: 500, d: 520, h: 1300, place: 'floor', face: 'front', ctrl: 1000, action: 'press', noHand: true }, // trays in tiers between two pillars, a screen up top: the dish taken off the top tray
   dishwasher: { name: '식기세척기 빌트인', en: 'Built-in dishwasher', shape: 'box', look: 'dishwasher', w: 600, d: 600, h: 870, place: 'floor', face: 'front', ctrl: 800, action: 'press', noHand: true }, // under the worktop: a door that drops open on Play, two racks inside
+  dishwasherT: { name: '식기세척기 탁상형', en: 'Countertop dishwasher', shape: 'box', look: 'dishwasher', w: 550, d: 500, h: 440, place: 'counter', face: 'front', ctrl: 428, action: 'press', noHand: true }, // on the worktop (6 place settings): a cabinet of its own, a glass-windowed door that drops open on Play
   powerstrip: { name: '멀티탭 (눕힌형)', en: 'Power strip, flat', shape: 'box', look: 'powerstrip', w: 330, d: 52, h: 38, place: 'table', face: 'top', ctrl: 38, action: 'press' }, // four sockets in a row, a lit main switch, its cord
   powerstripF: { name: '멀티탭 (평면형)', en: 'Power strip, upright', shape: 'box', look: 'powerstrip', style: 'front', w: 330, d: 38, h: 52, place: 'table', face: 'front', ctrl: 26, action: 'press' }, // the sockets face the person
   ladderS: { name: '발받침 사다리 (2단)', en: 'Step stool, 2 steps', shape: 'box', look: 'ladder', style: 'S', w: 420, d: 480, h: 450, place: 'floor', face: 'top', ctrl: 450, action: 'press', noCtrl: true }, // for things on a high shelf: a step and a top to stand on
@@ -2503,6 +2504,7 @@ const PRESETS = {
 };
 /* one product, several sizes: the product is picked first, then its size */
 const FAMILIES = {
+  dishwash: { ko: '식기세척기', en: 'Dishwasher', sizes: [['dishwasher', '빌트인', 'Built-in'], ['dishwasherT', '탁상형', 'Countertop']] },
   printer3d: { ko: '3D 프린터', en: '3D printer', sizes: [['p3dO', '오픈형', 'Open frame'], ['p3dC', '케이스형', 'Enclosed']] },
   cdplayer: { ko: 'CD 플레이어', en: 'CD player', sizes: [['cdP', '휴대용', 'Portable'], ['cdD', '오디오 데크', 'Hi-fi deck'], ['cdW', '벽걸이', 'Wall']] },
   display: { ko: '진열대', en: 'Display stand', sizes: [['dispM', '메탈 메쉬', 'Steel mesh'], ['dispW', '벽면 조명', 'Lit wall'], ['dispC', '잡지 칸', 'Cubbies'], ['dispE', '잡지꽂이', 'Magazine stand'], ['dispA', '아크릴 벽걸이', 'Clear pockets']] },
@@ -2565,7 +2567,7 @@ const PRESET_GROUPS = [
   [['목업', 'Mockups'], ['fam:paper', 'card', 'photocard', 'fam:instphoto', 'brochure', 'clipboard', 'fam:book', 'binder', 'fam:pillow', 'frame', 'aboard', 'signstand', 'banner', 'tube', 'pump', 'cream', 'cushion', 'lipstick', 'spray', 'shopbag', 'trophy', 'medal', 'dmirror', 'fmirror', 'teddy']], // the things designers mock up: print, packaging, small goods
   [['전자제품', 'Electronics'], ['fam:phone', 'fam:fold', 'flip', 'fam:tablet', 'fam:laptop', 'fam:monitor', 'fam:tv', 'pctower', 'fam:printer3d', 'fam:keyboard', 'fam:mouse', 'fam:speaker', 'fam:aispeaker', 'fam:cdplayer', 'turntable', 'fam:projector', 'fam:camera', 'lightstick', 'mic', 'epiano', 'djctrl', 'padctrl', 'fam:charger', 'fam:case', 'retropc', 'gameboy', 'gameswitch']], // with a screen | without | the game consoles, split by lines
   [['생활 제품', 'Appliances'], ['air', 'humidifier', 'purifier', 'coffee', 'robot', 'washer', 'fridge', 'fam:styler', 'standac', 'wallac', 'bin', 'fam:dryer', 'fam:hairiron', 'fam:strip', 'lightswitch', 'fam:ladder', 'crate']],
-  [['주방·식기', 'Kitchen & tableware'], ['tumbler', 'tocup', 'beer', 'fam:beercan', 'pet', 'mug', 'glass', 'latte', 'dish', 'bowl', 'jar', 'fam:pan', 'pot', 'board', 'fam:lockbox', 'kettle', 'fam:induct', 'mixer', 'blender', 'fam:espresso', 'fam:airfry', 'microwave', 'oven', 'ricecooker', 'dishwasher', 'sink', 'fwaste']],
+  [['주방·식기', 'Kitchen & tableware'], ['tumbler', 'tocup', 'beer', 'fam:beercan', 'pet', 'mug', 'glass', 'latte', 'dish', 'bowl', 'jar', 'fam:pan', 'pot', 'board', 'fam:lockbox', 'kettle', 'fam:induct', 'mixer', 'blender', 'fam:espresso', 'fam:airfry', 'microwave', 'oven', 'ricecooker', 'fam:dishwash', 'sink', 'fwaste']],
   [['조명', 'Lighting'], ['floorlamp', 'armlamp', 'tablelamp', 'tasklamp', 'mushroom', 'pendant']],
   [['가구', 'Furniture'], ['desk', 'standing', 'dining', 'living', 'bar', 'stool', 'drawer', 'vanity', 'wardrobe', 'rackS', 'fam:rack', 'locker', 'shelf', 'fam:display', 'trolley', 'chair', 'foldchair', 'pstool', 'bench', 'office', 'fam:sofa', 'lounge', 'beanbag', 'bed', 'fam:mbed', 'loft', 'night', 'bedtable', 'overbed', 'floordesk', 'wshelf']],
   [['웨어러블', 'Wearables'], ['tshirt', 'glasses', 'sunglasses', 'cap', 'helmet', 'airbuds', 'airmax', 'ring', 'fam:watch', 'pinmic', 'clipmic', 'headset', 'boneph', 'earhook', 'earbud', 'cane']], // worn on the body: eyewear, a cap, a helmet, earbuds, headphones, a ring
@@ -7704,9 +7706,13 @@ function serveBotGeo(group, W, D, H) {
 /* a built-in dishwasher under a worktop: a door panel with a handle and a control strip along its top edge; Play drops the door open on its foot hinge */
 const DW_DOOR = { a: null };
 function dishwasherGeo(group, W, D, H) {
-  const own = meshIn(group), inox = new THREE.MeshStandardMaterial({ color: 0xd3d6da, metalness: 0.3, roughness: 0.35 }), top = 0.04, kick = 0.1, dh = H - top - kick - 0.005;
-  own(new THREE.BoxGeometry(W + 0.04, top, D + 0.02).translate(0, H - top / 2, -D / 2 + 0.01), TOP_MAT.ceramic); // the worktop over it
-  own(new THREE.BoxGeometry(W, kick - 0.01, 0.02).translate(0, (kick - 0.01) / 2, -0.06), new THREE.MeshStandardMaterial({ color: 0x2b2c2e, roughness: 0.8 })); // the plinth
+  const ct = S.preset === 'dishwasherT' || H < 0.6, own = meshIn(group), inox = new THREE.MeshStandardMaterial({ color: 0xd3d6da, metalness: 0.3, roughness: 0.35 }), top = ct ? 0.02 : 0.04, kick = ct ? 0.022 : 0.1, dh = H - top - kick - 0.005;
+  if (ct) { const sh = 0.015, dark = new THREE.MeshStandardMaterial({ color: 0x2b2c2e, roughness: 0.8 }); // a countertop one: its own cabinet round the tub, on four little feet
+    own(new RoundedBoxGeometry(W, top + 0.004, D - 0.02, 2, 0.006).translate(0, H - (top + 0.004) / 2, -D / 2 - 0.01), mats.foam); for (const sx of [-1, 1]) own(new RoundedBoxGeometry(sh, H - kick, D - 0.02, 2, 0.004).translate(sx * (W / 2 - sh / 2), kick + (H - kick) / 2, -D / 2 - 0.01), mats.foam);
+    own(new THREE.BoxGeometry(W, H - kick, sh).translate(0, kick + (H - kick) / 2, -D + sh / 2), mats.foam); own(new THREE.BoxGeometry(W - 2 * sh, 0.012, D - 0.03).translate(0, kick + 0.006, -D / 2 - 0.015), mats.foam);
+    for (const sx of [-1, 1]) for (const z of [-0.05, -D + 0.05]) own(new THREE.CylinderGeometry(0.012, 0.014, kick, 16).translate(sx * (W / 2 - 0.05), kick / 2, z), dark); }
+  else { own(new THREE.BoxGeometry(W + 0.04, top, D + 0.02).translate(0, H - top / 2, -D / 2 + 0.01), TOP_MAT.ceramic); // the worktop over it
+    own(new THREE.BoxGeometry(W, kick - 0.01, 0.02).translate(0, (kick - 0.01) / 2, -0.06), new THREE.MeshStandardMaterial({ color: 0x2b2c2e, roughness: 0.8 })); } // the plinth
   const tz = -0.04, inner = (w, h, d, x, y, z) => own(new THREE.BoxGeometry(w, h, d).translate(x, y, z), inox);
   inner(W - 0.02, 0.01, D - 0.06, 0, kick, tz - (D - 0.06) / 2); inner(W - 0.02, 0.01, D - 0.06, 0, kick + dh, tz - (D - 0.06) / 2); inner(W - 0.02, dh, 0.01, 0, kick + dh / 2, -D + 0.02); for (const sx of [-1, 1]) inner(0.01, dh, D - 0.06, sx * (W / 2 - 0.015), kick + dh / 2, tz - (D - 0.06) / 2); // the tub
   const rack = new THREE.MeshStandardMaterial({ color: 0x9aa0a6, metalness: 0.5, roughness: 0.4 });
@@ -7716,7 +7722,10 @@ function dishwasherGeo(group, W, D, H) {
   od(new THREE.BoxGeometry(W - 0.004, 0.003, 0.018).translate(0, dh + 0.0015, -0.01), new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.5 })); // the control strip on its top edge
   od(new RoundedBoxGeometry(W * 0.5, 0.025, 0.02, 3, 0.008).translate(0, dh - 0.06, 0.012), inox); // the handle
   od(new THREE.BoxGeometry(W - 0.06, dh - 0.06, 0.004).translate(0, dh / 2, -0.022), inox); // its inner face
-  group.userData.ctrlZ = 0.022;
+  if (ct) { od(new RoundedBoxGeometry(W * 0.62, dh * 0.5, 0.004, 2, 0.01).translate(0, dh * 0.42, 0.0005), new THREE.MeshStandardMaterial({ color: 0x1c2126, roughness: 0.15, metalness: 0.2, transparent: true, opacity: 0.82 })); } // a smoked window to watch the wash through
+  group.userData.ctrlZ = 0.022; if (!ct) group.userData.ctrlPt = new V3(W / 2 - 0.07, kick + dh - 0.02, 0.022); // a built-in's start key at the right end of the door's top, by the person stood beside it
+  if (ct) { const ry = H - (top + 0.004) / 2; for (let i = 0; i < 4; i++) own(new THREE.CylinderGeometry(0.0042, 0.0042, 0.003, 16).rotateX(Math.PI / 2).translate(W / 2 - 0.028 - i * 0.02, ry, 0.0015 - 0.01), inox); // the buttons on the cabinet's top rail, clear of the door
+    group.userData.ctrlPt = new V3(W / 2 - 0.028, ry, 0.004 - 0.01); }
 }
 /* a power strip lying flat: four round sockets with their earth clips, a lit main switch at the end, the cord out of it */
 function powerStripGeo(group, W, D, H) {
@@ -8697,7 +8706,6 @@ let stepMesh = null, stepKey = '';
 function layoutHuman() {
   GAP_NOW = null; layoutHuman0(); placeSpecial();
   { const sp = typeof sidePos === 'function' ? sidePos() : null; if (sp && sp !== 'center' && S.A && !carried() && (S.place === 'wall' || S.place === 'floor')) { const left = new V3(1, 0, 0).applyQuaternion(human.quaternion); human.position.addScaledVector(left, (sp === 'left' ? -1 : 1) * ((S.w / 2000) * S.scale + 0.25)); } } // the shelf to the person's left or right: they stand beside it
-  if (S.source === 'box' && S.look === 'dishwasher' && S.mode === 'use' && S.A && !S.A.seated && !carried()) human.position.x += (S.w / 2000) * S.scale + 0.2; // a dishwasher's door drops open to the floor: stood beside it, not on it
   const ls = ladderStand(), fr = S.A && S.A.seated && S.A.footrest && S.A.footrest.step ? S.A.footrest : null, h = ls ? 0 : fr ? fr.y : stepH();
   if (ls) human.position.set(0, ls.y, ls.z + 0.3 * S.A.footL); // on the ladder's tread, the balls of the feet on it
   else if (h && !fr) human.position.y += h;
@@ -8766,7 +8774,7 @@ function layoutHuman0() {
   if (S.mode === 'use' && !A.seated && !isFurniture() && S.place !== 'hand' && !cupInHand() && hasControls()) { // a control standing out in front of the product (a coffee machine's head): stood back so the hand pressing it is clear of the body
     const c = controlWorld(); if (c.z > 0.02 || (S.source === 'box' && S.look === 'ricecooker')) { let f = 0; for (const fl of [0, 15, 30]) { const P0 = basePose(A, PP(), fl), top = P0.shR.y - 0.02; for (let y = c.y - 0.1; y <= Math.min(top, c.y + 0.1); y += 0.04) for (const u of [-0.1, 0, 0.1]) f = Math.max(f, torsoFrontAt(A, P0, y, u) || 0); } z = Math.max(z, c.z + f + A.hd.palmLen + 0.08); }
   }
-  let x = S.source === 'box' && S.look === 'fridge' ? -dims().W * 0.22 : S.source === 'box' && S.look === 'microwave' ? dims().W * 0.38 : S.source === 'box' && S.look === 'dishwasher' ? dims().W / 2 + 0.12 : S.source === 'box' && (S.look === 'cane' || S.look === 'umbrellaL') && S.mode === 'use' ? -(S.A.shoulderHalf + 0.06) : 0; // at a fridge: in front of the left door, clear of the right one as it swings
+  let x = S.source === 'box' && S.look === 'fridge' ? -dims().W * 0.22 : S.source === 'box' && S.look === 'microwave' ? dims().W * 0.38 : S.source === 'box' && S.look === 'dishwasher' ? (S.place === 'counter' ? dims().W / 2 + S.A.shoulderHalf * 0.85 + 0.02 : dims().W / 2 + 0.12) : S.source === 'box' && (S.look === 'cane' || S.look === 'umbrellaL') && S.mode === 'use' ? -(S.A.shoulderHalf + 0.06) : 0; // at a fridge: in front of the left door, clear of the right one as it swings
   if (S.source === 'box' && S.look === 'door' && holder.userData.handle) { const h = holder.userData.handle.clone().multiplyScalar(S.scale); x = h.x - (A.shJX + 0.105); z = Math.max(toe + 0.03, z + h.z - 0.004); } // a door of any size or depth: stood where its lever is just outside the right shoulder, as at a standard door
   human.position.set(x, 0, z + (S.torsoBack || 0)); // torsoBack: a heavy build stood (or sat) back till the hands reach their goals clear of the belly
   human.rotation.set(0, Math.PI, 0);
@@ -8978,6 +8986,7 @@ function controlWorld() {
   if (S.face === 'top') return new V3(0, sy + P.H, -topCtrlZ(P.D));
   if (coffeeLook() && S.face === 'front') return new V3(0, sy + ctrlM() + Math.max(0.02, (P.H - ctrlM()) * 0.55), 0.092); // a coffee machine's buttons on the front of the head, above the cup (not under it)
   if (lampCtrl()) return lampCtrl().add(new V3(0, sy, 0));
+  if (S.source === 'box' && S.look === 'dishwasher' && holder.userData.ctrlPt) return holder.userData.ctrlPt.clone().multiplyScalar(S.scale).add(new V3(0, sy, 0)); // a countertop dishwasher's buttons on the cabinet's top rail, at its right end
   return new V3(0, sy + ctrlM(), (holder.userData.ctrlZ || 0) * S.scale); // on the control's own face (a dial stands off the front)
 }
 function targetWorld() {
@@ -9036,7 +9045,7 @@ function handKind() {
   if (camHeld()) return 'cam'; // a camera up to shoot: the right hand round its grip, the index on the shutter
   if (box && S.shape === 'ring') return 'ring';
   if (box && S.shape === 'cup' && S.style !== 'glass') return 'handle';
-  if (box && S.look === 'parcel') return 'box';
+  if (box && (S.look === 'parcel' || S.look === 'dslr' || S.look === 'instcam')) return 'box'; // a DSLR or an instant camera: in both hands whatever the hand's span (a tall person's big hand doesn't make it a thing balanced on one palm)
   if (box && S.look === 'console') return P.W > 0.13 ? 'sheet' : 'face'; // a handheld console: a narrow one in one hand like a phone; past 13 cm wide, in both hands, a thumb on each side's controls
   if (box && S.look === 'dryer') return 'grip'; // a hair dryer: by its handle
   if (box && S.look === 'perfume') return 'palm'; // a perfume: stood on the open palm, shown, not hidden in a fist
@@ -11942,7 +11951,9 @@ const monitorTxt = (P) => L(`24인치 모니터(54×32cm) 대비 폭 ${Math.roun
 function bellyReach(E) {
   const A = S.A, back = (S.torsoBack || 0) + (S.bellyPush || 0); S.handShort = false; if (!E || !S.plan || S.mode !== 'use' || S.place === 'hand' || carried()) return;
   const lim = (A.upperArm + A.forearm) * 0.995, f0 = E.flex || 0; let over = 0;
-  for (let df = 0; df <= 16; df += 2) { const P = basePose(A, PP(), f0 + df, 1), g = handGoal(S.plan, -1, P, P.shR); if (!g) return; over = g.W.distanceTo(P.shR) - lim; if (over <= 0) { E.flex = f0 + df; return; } } // a little more lean first
+  const p0 = PP(), mf = p0.maxFlex ?? (p0.seated ? 25 : 60), top = Math.max(f0 + 16, Math.min(mf, bodyClearFlex(A, p0, mf))); let seen = false; // lean on, as far as the body clears the product: the point the hand goes to can sit lower than the one the reach was judged by (a lamp's switch under its shade), and a tall person must bow further for it
+  for (let f = f0; f <= top; f += 2) { const P = basePose(A, p0, f, 1), g = handGoal(S.plan, -1, P, P.shR); if (!g) { if (S.plan.kind !== 'press') return; continue; } seen = true; over = g.W.distanceTo(P.shR) - lim; if (over <= 0) { E.flex = f; return; } }
+  if (!seen) return;
   S.handShort = true; const cm = (over * 100).toFixed(1); E.checks.unshift({ k: L('손', 'Reach'), v: back >= 0.003 ? L(`배 때문에 뒤로 물러나 손이 ${cm}cm 모자라 닿지 않아요`, `Stood back for the belly, the hand falls ${cm} cm short`) : L(`팔을 뻗어도 손이 ${cm}cm 모자라 닿지 않아요`, `Even at full stretch the hand falls ${cm} cm short`), level: 'bad' }); E.verdict = 'bad'; E.summary = E.checks[0].v;
 }
 /* a full-length mirror: which part of the body the eye sees in it. Side on, the eye's ray to the glass bounces to the body; equally, a straight line from the eye to the body's reflection must cross the glass */
