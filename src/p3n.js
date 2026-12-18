@@ -1375,10 +1375,10 @@ const camHeld = () => S.source === 'box' && S.place === 'hand' && CAM_HOLD.has(S
 function camSpec(P) {
   const { W, D, H } = P;
   if (S.look === 'camcorder') { const bl = D * 0.74, lr = Math.min(W, H) * 0.36;
-    const pt = S.A.hd.palmT / 2 + 0.0015; // the palm flat on the right side, under the strap, the fingers out along it toward the lens
-    return { box: [[-W / 2, W / 2, 0, H, -bl, 0]], cyl: [[0, H * 0.56, lr * 1.12, -D, -bl]], idx: null, thumb: new V3(W / 2 - 0.012, H * 0.62, 0.001), tn: new V3(0, 0, 1), o: [[W / 2 + pt, W / 2 + pt + 0.004], [H * 0.15, H * 0.75], [-0.03, 0.04]], ang: [[-0.2, 0.2], [-0.25, 0.35], [-0.3, 0.3]], curl: [0, 0.45], touch: [0, 1, 2, 3] }; }
+    const pt = S.A.hd.palmT / 2 + 0.0015; // the hand in the strap: the palm flat up the right side (the ㅣ of a ㄱ), the fingers bent over onto the top (the ㅡ), the thumb out of the strap on the back, holding it up
+    return { box: [[-W / 2, W / 2, 0, H, -bl, 0]], cyl: [[0, H * 0.56, lr * 1.12, -D, -bl]], idx: null, thumb: new V3(W / 2 - 0.016, H * 0.8, 0.001), tn: new V3(0, 0, 1), up: true, o: [[W / 2 + pt, W / 2 + pt + 0.003], [H * 0.6 - 0.85 * S.A.hd.palmLen, H * 0.6 - 0.4 * S.A.hd.palmLen], [-bl * 0.58, -bl * 0.4]], ang: [[0, 0.45], [-0.2, 0.2], [-0.3, 0.3]], cl: [[1.15, 1.75], [0, 0.9], [0, 0.7]], touch: [0, 1, 2, 3], top: H }; } // the whole hand under the strap (it crosses the palm, H × 0.6 up), the fingers leaning a little forward; the thumb round on the back (the face toward the person), up toward the sky, holding it
   const bd = Math.min(D * 0.62, 0.024), r = Math.min(H * 0.38, (D - bd) * 3);
-  return { box: [[-W / 2, W / 2, 0, H, -bd, 0]], cyl: [[-W * 0.1, H * 0.52, r + 0.008, -D, -bd]], idx: new V3(W * 0.32, H + 0.003, -bd / 2), thumb: new V3(W * 0.4, H * 0.74, 0.001), tn: new V3(0, 0, 1), o: [[W / 2 - 0.01, W / 2 + 0.045], [-0.05, H], [-0.03, 0.09]] };
+  return { box: [[-W / 2, W / 2, 0, H, -bd, 0]], cyl: [[-W * 0.1, H * 0.52, r + 0.008, -D - 0.15, -bd]], idx: new V3(W * 0.32, H + 0.003, -bd / 2), thumb: new V3(W * 0.41, H * 0.72, 0.001), tn: new V3(0, 0, 1), up: true, o: [[W / 2 - 0.015, W / 2 + 0.045], [-0.1, 0.02], [-0.05, 0.03]], ang: [[-0.45, 0.45], [-0.45, 0.45], [-1.4, 1.4]], cl: [[0, 1.6], [0, 1.6], [0, 1.1]], thumbLay: false, idxSide: W / 2, rest: [1.25, 1.35, 0.7] }; // the hand stood up under the right end, cupping it: the thumb up the back by the screen's right edge, the fingers round it, the index over the top onto the shutter
 }
 let camHoldMemo = null;
 /* the right hand fitted to the camera: searched for the hand's place and turn and the fingers' bend that puts the index fingertip on the
@@ -1392,23 +1392,27 @@ function camHold(P) {
     for (const c of sp.cyl) { const dr = Math.hypot(p.x - c[0], p.y - c[1]) - c[2], dz = Math.max(c[3] - p.z, p.z - c[4]); m = Math.min(m, Math.hypot(pos(dr), pos(dz)) + Math.min(Math.max(dr, dz), 0)); }
     return m; };
   let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  const an = sp.ang || [[-0.7, 0.7], [-0.7, 0.9], [-0.7, 0.7]], cu = sp.curl, lim = [sp.o[0], sp.o[1], sp.o[2], ...an, ...(cu ? [cu, cu, cu, cu, cu, cu] : [[0, 1.6], [0, 1.6], [0, 1.1], [0.3, 1.75], [0.3, 1.75], [0.1, 1.2]])], touch = sp.touch || [1, 2, 3];
-  const frame = (v) => { const [b, g, dl] = [v[3], v[4], v[5]], y = new V3(-Math.sin(b) * Math.cos(g), Math.sin(g), -Math.cos(b) * Math.cos(g)), z = new V3(0, -1, 0).addScaledVector(y, y.y).normalize().applyAxisAngle(y, dl), x = new V3().crossVectors(y, z); return { x, y, z, o: new V3(v[0], v[1], v[2]) }; };
+  const an = sp.ang || [[-0.7, 0.7], [-0.7, 0.9], [-0.7, 0.7]], cu = sp.curl, lim = [sp.o[0], sp.o[1], sp.o[2], ...an, ...(sp.cl ? [...sp.cl, ...sp.cl] : cu ? [cu, cu, cu, cu, cu, cu] : [[0, 1.6], [0, 1.6], [0, 1.1], [0.3, 1.75], [0.3, 1.75], [0.1, 1.2]])], touch = sp.touch || [1, 2, 3];
+  const frame = (v) => { if (sp.up) { const y = new V3(-v[4], 1, -v[3]).normalize(), z = new V3(0, 0, -1).addScaledVector(y, y.z).normalize().applyAxisAngle(y, v[5]); return { x: new V3().crossVectors(y, z), y, z, o: new V3(v[0], v[1], v[2]) }; } // fingers up the side
+    const [b, g, dl] = [v[3], v[4], v[5]], y = new V3(-Math.sin(b) * Math.cos(g), Math.sin(g), -Math.cos(b) * Math.cos(g)), z = new V3(0, -1, 0).addScaledVector(y, y.y).normalize().applyAxisAngle(y, dl), x = new V3().crossVectors(y, z); return { x, y, z, o: new V3(v[0], v[1], v[2]) }; };
   const toP = (F, h) => F.o.clone().addScaledVector(F.x, h.x).addScaledVector(F.y, h.y).addScaledVector(F.z, h.z);
   const toH = (F, w) => new V3(w.dot(F.x), w.dot(F.y), w.dot(F.z));
-  const thumbOf = (F) => { const tb = toP(F, T.base), tt = sp.thumb.clone().addScaledVector(sp.tn, T.r[1] * 0.9), ik = ik2(tb, tt, T.L[0], T.L[1], F.x.clone().addScaledVector(F.y, 0.4));
+  const thumbOf = (F) => { if (sp.thumbFree) { const tm = new V3(-0.08, 0.2, -0.97).normalize(), tq = new V3(0, 1, 0).addScaledVector(tm, -tm.y).normalize(); return { tm, tq, t: [0, 0.04], miss: 0, E: null }; } // spread flat, holding it up, pressing nothing
+    const tb = toP(F, T.base), tt = sp.thumb.clone().addScaledVector(sp.tn, T.r[1] * 0.9), ik = ik2(tb, tt, T.L[0], T.L[1], F.x.clone().addScaledVector(F.y, 0.4));
     const tm = toH(F, ik.E.clone().sub(tb).normalize()), d2 = toH(F, ik.W.clone().sub(ik.E).normalize()); let ax = new V3().crossVectors(tm, d2); if (ax.lengthSq() < 1e-10) ax = new V3(0, 0, 1); ax.normalize();
-    return { tm, tq: new V3().crossVectors(ax, tm), t: [0, Math.acos(clamp(tm.dot(d2), -1, 1))], miss: Math.max(0, ik.d - (T.L[0] + T.L[1]) * 0.999) }; };
+    return { tm, tq: new V3().crossVectors(ax, tm), t: [0, Math.acos(clamp(tm.dot(d2), -1, 1))], miss: Math.max(0, ik.d - (T.L[0] + T.L[1]) * 0.999), E: ik.E }; };
   const palm = []; for (const hx of [-0.5, 0.5]) for (const hy of [0.15, 0.5, 0.85]) for (const hz of [-0.42, 0, 0.42]) palm.push(new V3(hx * HD.palmT, hy * HD.palmLen, hz * HD.palmW));
   const cost = (v, full) => { const F = frame(v), th = thumbOf(F), g = [v[9], v[10], v[11]], hp = { f: [[v[6], v[7], v[8]], g, g.map((a) => a * 1.05), g.map((a) => a * 1.1)], tm: th.tm, tq: th.tq, t: th.t };
     const fp = fingerPts(HD, hp); let c = 0, pen = 0;
     if (sp.idx) c += toP(F, fp[0][3]).distanceTo(sp.idx.clone().add(new V3(0, HD.fingers[0].r[2] * 0.9, 0))) * 1000;
     fp.forEach((d, i) => { const r = i < 4 ? HD.fingers[i].r : T.r; let mn = Infinity;
       for (let j = 0; j + 1 < d.length; j++) for (let t = 0; t <= 3; t++) { if (i === 0 && sp.idx && j === d.length - 2 && t === 3) continue; const p = toP(F, d[j].clone().lerp(d[j + 1], t / 3)), e = sd(p) - r[Math.min(j, r.length - 1)]; pen += pos(-e); mn = Math.min(mn, e); }
-      if (touch.includes(i)) c += pos(mn) * 1000 * 0.7; });
+      if (touch.includes(i)) c += pos(mn) * 1000 * 0.7 * (sp.wTouch || 1); });
+    if (sp.rest) c += sp.rest.reduce((a, r, k) => a + Math.abs(v[9 + k] - r), 0) * 4; // the other fingers curled in loosely, not splayed
+    if (sp.idxSide != null) { const d = fp[0], ri = HD.fingers[0].r[0]; let e = 0; for (let t = 1; t <= 3; t++) { const p = toP(F, d[0].clone().lerp(d[1], t / 4)); e += Math.abs(p.x - (sp.idxSide + ri)) + pos(-p.y) + pos(p.y - P.H - ri); } const r1 = HD.fingers[0].r[1]; for (let t = 1; t <= 3; t++) { const p = toP(F, d[1].clone().lerp(d[2], t / 3)); e += Math.abs(p.y - (P.H + 0.003 + r1)); } c += (e / 6) * 1000 * 1.5; } // ...and its next joint lying along the top, its underside on the shutter // the index's first joint stood flat up the camera's right end, bearing its weight (the ㅣ of a ㄱ), then over the top
     let pc = Infinity; for (const h of palm) { const e = sd(toP(F, h)) - 0.002; pen += pos(-e); if (h.x > 0 && h.y > 0.4 * HD.palmLen) pc = Math.min(pc, e); }
-    c += pos(pc) * 1000 * 0.5 + pen * 1000 * 6 + th.miss * 1000 * 0.8;
-    const tt = toP(F, fp[4][2]); c += tt.distanceTo(sp.thumb.clone().addScaledVector(sp.tn, T.r[1] * 0.9)) * 1000 * 0.6;
+    c += pos(pc) * 1000 * 0.5 * (sp.wPalm || 1) + pen * 1000 * 6 + th.miss * 1000 * 0.8;
+    if (!sp.thumbFree) { const tt = toP(F, fp[4][2]); c += tt.distanceTo(sp.thumb.clone().addScaledVector(sp.tn, T.r[1] * 0.9)) * 1000 * 0.6; if (th.E && sp.thumbLay !== false) c += Math.abs(th.E.clone().sub(sp.thumb).dot(sp.tn) - T.r[0]) * 1000 * 0.8; } // the thumb laid along the back, not stood off it
     return full ? { c, F, hp } : c; };
   let best = null, bc = Infinity;
   for (let i = 0; i < 3000; i++) { const v = lim.map(([a, b]) => a + (b - a) * rnd()), c = cost(v); if (c < bc) { bc = c; best = v; } }
@@ -1418,8 +1422,9 @@ function camHold(P) {
 }
 /* where the camera is held, in the body frame: before the face and a little below, the screen square to the eyes (a camcorder off to the right, its side screen toward them) */
 function camFrame(P) {
-  const D3 = dims(), cc = S.look === 'camcorder', C = new V3(cc ? -0.07 : 0, P.eye.y - (cc ? 0.1 : 0.12), P.eye.z + (cc ? 0.3 : 0.32));
-  const n = P.eye.clone().add(new V3(cc ? -0.07 : 0, 0, 0)).sub(C).normalize(), Yp = UP.clone().addScaledVector(n, -n.dot(UP)).normalize(), Xp = new V3().crossVectors(Yp, n);
+  const D3 = dims(), cc = S.look === 'camcorder', C = new V3(cc ? -0.07 : 0, P.eye.y - (cc ? 0.15 : 0.12), P.eye.z + (cc ? 0.3 : 0.32));
+  const n = P.eye.clone().add(new V3(cc ? -0.07 : 0, 0, 0)).sub(C); if (cc) n.y = 0; n.normalize(); // a camcorder level, filming straight ahead (a compact's screen square to the eyes)
+  const Yp = UP.clone().addScaledVector(n, -n.dot(UP)).normalize(), Xp = new V3().crossVectors(Yp, n);
   const O = C.clone().addScaledVector(Yp, -D3.H / 2).addScaledVector(Xp, cc ? 0 : 0.12 * D3.W).addScaledVector(n, cc ? 0.4 * D3.D : 0);
   return new THREE.Matrix4().makeBasis(Xp, Yp, n).setPosition(O);
 }
@@ -1450,8 +1455,8 @@ function camcorderGeo(group, W, D, H) {
   const pw = Math.min(0.075, bl * 0.62), ph = H * 0.78, pt = 0.007, pz = -bl * 0.84, px = -W / 2 - 0.004 - pw / 2; // the screen, swung out
   own(new RoundedBoxGeometry(pw, ph, pt, 2, 0.002).translate(px, H * 0.5, pz), rub); own(new THREE.PlaneGeometry(pw - 0.008, ph - 0.008).translate(px, H * 0.5, pz + pt / 2 + 0.0004), camScreen('● REC 00:12'));
   own(new THREE.CylinderGeometry(0.003, 0.003, ph * 0.5, 12).translate(-W / 2 - 0.002, H * 0.5, pz), M.dark); own(new THREE.PlaneGeometry(pw, ph).rotateY(-Math.PI / 2).translate(-W / 2 - 0.0006, H * 0.5, pz + pw / 2 + 0.002), rub); // its hinge, the dark bay it swung out of
-  const gap = (S.A && S.A.hd ? S.A.hd.palmT : 0.029) + 0.012, sx = W / 2, side = new V3(1, 0, 0);
-  const strap = new THREE.CatmullRomCurve3([new V3(sx - 0.002, H * 0.8, -0.012), new V3(sx + gap * 0.8, H * 0.74, -bl * 0.2), new V3(sx + gap, H * 0.6, -bl * 0.45), new V3(sx + gap * 0.8, H * 0.46, -bl * 0.7), new V3(sx - 0.002, H * 0.4, -bl * 0.9)]);
-  own(bandGeo(strap.getPoints(30), 0.012, 0.004, side), rub); // the hand strap
+  const gap = (S.A && S.A.hd ? S.A.hd.palmT : 0.029) + 0.009, sx = W / 2, side = new V3(1, 0, 0), sy = H * 0.6; // the strap across the right side, front to back, the hand slid in under it
+  const strap = new THREE.CatmullRomCurve3([new V3(sx - 0.002, sy, -0.004), new V3(sx + gap * 0.8, sy, -bl * 0.03), new V3(sx + gap, sy, -bl * 0.12), new V3(sx + gap, sy, -bl * 0.5), new V3(sx + gap, sy, -bl * 0.86), new V3(sx + gap * 0.8, sy, -bl * 0.95), new V3(sx - 0.002, sy, -bl * 0.98)], false, 'centripetal');
+  own(bandGeo(strap.getPoints(30), 0.011, 0.004, side), rub); for (const z of [-0.004, -bl * 0.98]) own(new RoundedBoxGeometry(0.006, 0.026, 0.012, 2, 0.002).translate(sx, sy, z), rub); // the hand strap, its two anchors
   group.userData.ctrlPt = new V3(W / 2 - 0.012, H * 0.62, 0.004);
 }
