@@ -12584,9 +12584,11 @@ function furnitureChecks(out, add, push, b0) {
 /* ---------- update pipeline ---------- */
 let builtRow = '';
 /* fewer columns while a button's longest word still does not fit its box (names wrap onto two lines, but a word is never cut) */
-function fitSegCols(vs) { if (!vs || !vs.clientWidth) return; const cols = () => getComputedStyle(vs).gridTemplateColumns.split(' ').length; let c = cols(); for (let k = 0; k < 4 && c > 1 && [...vs.children].some((b) => b.scrollWidth > b.clientWidth + 1); k++) { c -= 1; vs.style.gridTemplateColumns = `repeat(${c}, minmax(0, 1fr))`; } const n = vs.children.length, even = Math.ceil(n / Math.ceil(n / c)); if (even < c) vs.style.gridTemplateColumns = `repeat(${even}, minmax(0, 1fr))`; } // rows as even as they go (four as 2 + 2, not 3 + 1)
+function fitSegCols(vs) { if (!vs || !vs.clientWidth) return; const cols = () => getComputedStyle(vs).gridTemplateColumns.split(' ').length; let c = cols(); for (let k = 0; k < 4 && c > 1 && [...vs.children].some((b) => b.scrollWidth > b.clientWidth + 1); k++) { c -= 1; vs.style.gridTemplateColumns = `repeat(${c}, minmax(0, 1fr))`; } const n = vs.children.length; c = Math.min(c, Math.ceil(n / Math.ceil(n / c))); // rows as even as they go (four as 2 + 2, not 3 + 1)
+  const bs = [...vs.children], k = n % c; bs.forEach((b) => (b.style.gridColumn = '')); vs.style.gridTemplateColumns = `repeat(${c}, minmax(0, 1fr))`;
+  if (k && n > c) { vs.style.gridTemplateColumns = `repeat(${2 * c}, minmax(0, 1fr))`; bs.forEach((b) => (b.style.gridColumn = 'span 2')); bs[n - k].style.gridColumn = `${c - k + 1} / span 2`; } } // a short last row centred: half-width steps, each button two of them, the row's first one moved in
 if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { const vs = document.getElementById('variantSeg2'); if (vs && vs.children.length) { refitSeg2(); } }).observe(document.getElementById('variantSeg2'));
-function refitSeg2() { const vs = $('variantSeg2'), n = vs.children.length; vs.style.gridTemplateColumns = `repeat(${n > 4 ? (n === 9 ? 3 : Math.min(4, Math.ceil(n / 2))) : Math.max(n, 1)}, minmax(0, 1fr))`; fitSegCols(vs); }
+function refitSeg2() { const vs = $('variantSeg2'), n = vs.children.length; [...vs.children].forEach((b) => (b.style.gridColumn = '')); vs.style.gridTemplateColumns = `repeat(${n > 4 ? (n === 9 ? 3 : Math.min(4, Math.ceil(n / 2))) : Math.max(n, 1)}, minmax(0, 1fr))`; fitSegCols(vs); }
 function refresh(o = {}) {
   EDGE = 0.05 + (S.place === 'desk' ? 0 : prodBack()); // the table's or counter's front edge: further out from the product when it is set back
   if (typeof PEN !== "undefined") PEN.ver++; // the pen keeps a still drawing until something changes
