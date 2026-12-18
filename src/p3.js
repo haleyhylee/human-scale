@@ -118,7 +118,7 @@ function ceilShape(W, D, T, a) {
 const whiteDef = () => typeof S !== 'undefined' && S.source !== 'model' && ((S.shape === 'cup' && (dv('mat') || { mug: 'solid', glass: 'glass' }[S.style] || 'ceramic') === 'ceramic') || (S.look === 'bowl' && (dv('mat') || 'ceramic') === 'ceramic') || S.look === 'tshirt' || (S.look === 'tocup' && dv('cupm') !== 'clear') || S.style === 'toilet' || S.look === 'basin' || S.look === 'kiosk' || S.look === 'fwaste');
 const WHITE_GLAZE = '#f3f1ec';
 /* products whose own body colour is not the site orange until a colour is picked (a black cane, a gold trophy): the swatch shows that colour */
-const NAT_COL = { paper: '#f7f7f4' }; // only a sheet of paper keeps a body colour of its own: everything else starts in the product colour
+const NAT_COL = { paper: '#f7f7f4', showerH: '#d9dadc', showerR: '#d9dadc' }; // a sheet of paper and the chrome showers keep a colour of their own (the default swatch shows it): everything else starts in the product colour
 const SHADE_COL = { fabric: '#f1e7d6', paper: '#fbf7ee', glass: '#f6f4f0' }; // a lamp's own shade, until a colour is picked
 const natDef = () => (typeof S !== 'undefined' && S.source !== 'model' && S.shape === 'box' && !(S.look === 'racket' && S.style === 'bug') && (NAT_COL[S.look] || ((S.look === 'floorlamp' || S.look === 'tablelamp') && SHADE_COL[dv('smat')]))) || null;
 const prodCol = () => (typeof S !== 'undefined' && S.color) || (whiteDef() ? WHITE_GLAZE : natDef() || tok('--foam')); // the product's colour: chosen, or its own white, or the site orange

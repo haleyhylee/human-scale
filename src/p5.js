@@ -3,8 +3,7 @@
 let builtRow = '';
 /* fewer columns while a button's longest word still does not fit its box (names wrap onto two lines, but a word is never cut) */
 function fitSegCols(vs) { if (!vs || !vs.clientWidth) return; const cols = () => getComputedStyle(vs).gridTemplateColumns.split(' ').length; let c = cols(); for (let k = 0; k < 4 && c > 1 && [...vs.children].some((b) => b.scrollWidth > b.clientWidth + 1); k++) { c -= 1; vs.style.gridTemplateColumns = `repeat(${c}, minmax(0, 1fr))`; } const n = vs.children.length; c = Math.min(c, Math.ceil(n / Math.ceil(n / c))); // rows as even as they go (four as 2 + 2, not 3 + 1)
-  const bs = [...vs.children], k = n % c; bs.forEach((b) => (b.style.gridColumn = '')); vs.style.gridTemplateColumns = `repeat(${c}, minmax(0, 1fr))`;
-  if (k && n > c) { vs.style.gridTemplateColumns = `repeat(${2 * c}, minmax(0, 1fr))`; bs.forEach((b) => (b.style.gridColumn = 'span 2')); bs[n - k].style.gridColumn = `${c - k + 1} / span 2`; } } // a short last row centred: half-width steps, each button two of them, the row's first one moved in
+  const bs = [...vs.children], k = n % c; bs.forEach((b) => (b.style.gridColumn = '')); vs.style.gridTemplateColumns = `repeat(${c}, minmax(0, 1fr))`; } // a short last row left as it falls, from the left
 if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { const vs = document.getElementById('variantSeg2'); if (vs && vs.children.length) { refitSeg2(); } }).observe(document.getElementById('variantSeg2'));
 function refitSeg2() { const vs = $('variantSeg2'), n = vs.children.length; [...vs.children].forEach((b) => (b.style.gridColumn = '')); vs.style.gridTemplateColumns = `repeat(${n > 4 ? (n === 9 ? 3 : Math.min(4, Math.ceil(n / 2))) : Math.max(n, 1)}, minmax(0, 1fr))`; fitSegCols(vs); }
 function refresh(o = {}) {
@@ -578,7 +577,7 @@ function fitView() {
     // 3인칭 looks from the side at eye level
     const dir = keep ? keep.clone() : viewDir(S.view);
     let faceOn = false;
-    if (!keep && S.view === 'third' && S.place === 'hand' && (['screen', 'paper', 'card', 'brochure', 'book', 'photocard'].includes(imgSlot()) || (S.source === 'box' && S.look === 'cushion')) && S.shape !== 'laptop') { // a screen or a printed sheet in the hand: turned to show its face, from over the shoulder
+    if (!keep && S.view === 'third' && S.place === 'hand' && (['screen', 'paper', 'card', 'brochure', 'book', 'photocard', 'photo'].includes(imgSlot()) || (S.source === 'box' && S.look === 'cushion')) && S.shape !== 'laptop') { // a screen or a printed sheet in the hand: turned to show its face, from over the shoulder
       product.updateMatrixWorld(true); const q = product.getWorldQuaternion(new THREE.Quaternion()), fn = new V3(0, 0, 1).applyQuaternion(q), side = new V3(1, 0, 0).applyQuaternion(human.quaternion);
       if (fn.lengthSq() > 0.5) { dir.copy(fn).addScaledVector(side, 0.45).addScaledVector(UP, 0.2); faceOn = true; } // from beside the head, away from the holding arm: the face seen past the ear
     }

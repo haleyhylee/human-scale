@@ -15,7 +15,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
   const FACE = [0.32, 0.2, 1], PHONE = [0.5, -0.35, 1, 26], VIEW = { a4: FACE, card: FACE, photocard: FACE, brochure: FACE, dmirror: [0.45, 0.3, 1],
     bookA6: [0.6, -0.6, 1, 25], cushion: [0.3, 0.5, 1], phonemini: PHONE, foldxl: PHONE, ipadmini: PHONE, flip: [0.5, -0.3, 1, 18], // phones and tablets screen first, seen a little from the lower right and leaning, as one is held out; the flip a little less, its cameras at the lower right
     mug: [-0.75, 0.6, 1.35], // the handle to the right
-    digicam: [-0.35, 0.2, -1], dslr: [-0.45, 0.25, -1], // cameras lens first (built with the lens to −z), a little from the left and above
+    digicam: [-0.35, 0.2, -1], dslr: [-0.45, 0.25, -1], instphoto: [-0.3, 0.15, 1, 12], eshaver: [0.3, 0.25, 1], razor: [0.3, 0.25, 1], // cameras lens first (built with the lens to −z), a little from the left and above
     bike: [-1, 0.3, 0.25], stroller: [0.75, 0.35, -1], // a bicycle from its drive side; a stroller from the front, its seat seen
     mouseG: [0.4, 1, 0.6], airpods: [0.35, 0.5, 1], hobo: [0.45, 0.15, 1], backpack: [0.45, 0.15, 1], ecobag: [0.45, 0.15, 1] };
   const PLAY = { cushion: 2600 }; // shown in use: the compact open (ms of Play before the picture)
@@ -28,7 +28,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
       scene.updateMatrixWorld(true);
       const R = window.__thR || (window.__thR = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }));
       R.setSize(384, 288, false); R.setClearColor(0x000000, 0); R.outputColorSpace = renderer.outputColorSpace; R.toneMapping = renderer.toneMapping; R.toneMappingExposure = renderer.toneMappingExposure;
-      const hid = [human, surface, ...(typeof marker !== 'undefined' ? [marker] : [])].filter((o) => o && o.visible); hid.forEach((o) => (o.visible = false));
+      const hid = [...new Set([human, surface, ...(typeof marker !== 'undefined' ? [marker] : []), ...scene.children.filter((o) => o !== product && !o.isLight && !o.isCamera && !(o.children.length && o.children.every((c) => c.isLight)))])].filter((o) => o && o.visible); /* only the product: no person, support, control ring or dimension marks */ hid.forEach((o) => (o.visible = false));
       const mir = []; product.traverse((o) => { if (o.userData && o.userData.mirror) { mir.push([o, o.material, o.onBeforeRender]); o.material = window.__thGlass || (window.__thGlass = new THREE.MeshPhysicalMaterial({ color: 0xc9d4d9, metalness: 0.55, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.02 })); o.onBeforeRender = () => {}; } }); /* a live reflection has nothing to show here: plain mirror glass instead */
       const bx = visBox(product), c = bx.getCenter(new V3()), r = Math.max(0.01, bx.getSize(new V3()).length() / 2), cm = new THREE.PerspectiveCamera(28, 4 / 3, 0.005, 100);
       const d = new V3(${dir.slice(0, 3).join(', ')}).normalize(); if (${own}) { const q = new THREE.Quaternion(); let t = product; while (t.children.length === 1 && !t.isMesh) t = t.children[0]; t.getWorldQuaternion(q); d.applyQuaternion(q); cm.up.set(0, 1, 0).applyQuaternion(q); } /* those seen in their own frame: a thing tilted in the hand still faces the camera */ cm.position.copy(c).addScaledVector(d, (r / Math.sin((14 * Math.PI) / 180)) * 1.02); cm.lookAt(c); cm.rotateZ(${(dir[3] || 0) * Math.PI / 180}); /* a 4th number: the picture tilted, in degrees */
