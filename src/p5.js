@@ -725,6 +725,7 @@ PEN.blitScene = new THREE.Scene(); PEN.blitScene.add(PEN.blit); PEN.ver = 0; PEN
 function penSig(sz) { cam.updateMatrixWorld(); return [JSON.stringify(S), cam.matrixWorld.elements.join(), cam.projectionMatrix.elements.join(), PEN.blue, personVis(), human.visible, marker.visible, scene.background && scene.background.isColor ? scene.background.getHex() : 0, sz.x, sz.y, PEN.ver, anim.phase].join('|'); }
 function drawScene(live) {
   groundLine.visible = isTrueScale() && S.view !== 'top';
+  if (S.view !== 'first' && R.head.parent) { const hb = new THREE.Box3().setFromObject(R.head), c = hb.getCenter(new V3()), h = hb.getSize(new V3()).multiplyScalar(0.5), d = cam.position.clone().sub(c); R.head.visible = (d.x / h.x) ** 2 + (d.y / h.y) ** 2 + (d.z / h.z) ** 2 > 0.9; } // the camera pushed into the head: the face's inside (lids, lips) would hang in front as grey shards
   if (!PEN.on) { PEN.still = 0; renderer.render(scene, cam); return; }
   const sz0 = renderer.getDrawingBufferSize(new THREE.Vector2());
   let ss = 2;
@@ -1127,6 +1128,8 @@ function setGhost(on) {
   if (on === ghostOn) return;
   ghostOn = on;
   for (const m of [mats.body, mats.joint, mats.band, mats.seat, mats.seatFrame]) { m.transparent = on; m.opacity = on ? 0.3 : 1; m.depthWrite = !on; m.needsUpdate = true; }
+  if (!setGhost.hd) { setGhost.hd = new THREE.Mesh(R.head.geometry, new THREE.MeshBasicMaterial({ colorWrite: false, transparent: true })); setGhost.hd.renderOrder = 1; R.head.add(setGhost.hd); }
+  setGhost.hd.visible = on; R.head.renderOrder = on ? 2 : 0; // see-through, only the face's outer skin: its depth laid first, so the lids and lips inside it don't show through as grey shards
 }
 
 /* a toilet's lid: shut by default; Play lifts it, with or without someone there */
