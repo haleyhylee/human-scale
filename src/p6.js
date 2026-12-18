@@ -888,6 +888,7 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(applyTheme
 applyTheme();
 applyLang();
 resize();
+if (!/[?&]pv\b/.test(location.search)) { const p = PERSONAS.wheel; Object.assign(S, { persona: 'wheel', height: p.h, bmi: p.bmi }); VIEW0 = { k: 'microwave', a: -1.75 }; applyPreset('microwave'); } // a first visit: a wheelchair user at a microwave on the worktop (the list's preview page sets its own)
 refresh({ rebuild: true });
 commit();
 setView('third');

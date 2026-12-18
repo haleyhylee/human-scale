@@ -467,6 +467,7 @@ function poseNow() {
   const A = S.A, p = PP(), E = S.E, plan = S.plan, k = effReach(); // at rest until Play
   const using = S.mode === 'use' && !carried() && E && E.targetLocal && !(typeof restSit === 'function' && restSit()); // sat in a chair that is the product: nothing to reach for, sitting back
   const fl0 = sunLie() ? sunFlex() : tentIn('sit') ? -6 : typeof btIn === 'function' && btIn() ? -14 : typeof fdIn === 'function' && fdIn() ? 3 : S.mode === 'use' && officeLean() ? -Math.min(40, (+dv('backT') || 0) + (+dv('lean') || 0)) * k : using ? E.flex * (['bike', 'carseat', 'lounge'].includes(furn()) ? 1 : k) : 0, kk = S.mode === 'use' && !carried() ? k : 0;
+  SQUAT.d = using && S.squatD ? S.squatD * k : 0; // crouched for something low (the knees bend as the back does)
   let P = basePose(A, p, fl0, kk);
   S.duck = 0; if (loftUnder()) { // under a loft bed's deck: bent forward the least that lets the head clear it touching nothing; at its desk the chair pulled back a little if that's what it takes, or, if nothing will do, till the head is out from under the deck
     const desk = loftDeskSit(), ck = [S.persona, S.height, S.bmi, S.pkey, S.h, S.w, S.d, S.scale, JSON.stringify(S.det || {}), Math.round(fl0), S.loftBack || 0].join('|');
@@ -502,6 +503,7 @@ function poseNow() {
     }
     arms.push(out);
   }
+  SQUAT.d = 0;
   return { P, arms };
 }
 

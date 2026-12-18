@@ -575,6 +575,7 @@ function ik2(S0, T, a, b, pole) {
 
 /* skeleton in the body's own frame: feet on y = 0, facing +Z, right side = -X */
 const FOOT = { on: false, at: null, k: 0 };
+const SQUAT = { d: 0 }; // standing, the hips let down this far (m) on bent knees: for something low on the floor, a crouch rather than a stiff-legged bow
 const STANCE = { w: 0 }; // standing with the feet apart (human frame, m out from the middle to each ankle): a skateboard's stance, over its trucks // the right foot onto a pedal (human frame), k: how far
 const LIE_LEG = 0.036, LIE_HEAD = 20; // in bed: how far back the ankles go (a share of the height), how far the head bows forward onto the pillow (°)
 const LIE_BED = () => typeof lyingOnBed === 'function' && S.mode === 'use' && !!S.A && !S.A.seated && lyingOnBed();
@@ -585,9 +586,9 @@ function basePose(A, p, flex, nodK = 0) { // nodK: how far into the action (the 
   const P = { legs: [] };
   if (!A.seated) {
     const leg = A.thigh + A.shank;
-    const back = 0.2 * A.torso * Math.sin(deg(flex)); // hips move back when bending forward
+    const sq = SQUAT.d > 0 ? Math.min(SQUAT.d, 0.62 * (A.thigh + A.shank)) : 0, back = 0.2 * A.torso * Math.sin(deg(flex)) + 0.3 * sq; // hips move back when bending forward (and when crouching, over the heels)
     const spread = STANCE.w > A.hipX ? STANCE.w - A.hipX : 0; // feet apart: the legs splay out, the hips drop a little and the knees give
-    const py = A.ankleY + Math.sqrt(Math.max(leg * leg - back * back - spread * spread, 0)) * (p.stoop ? 0.997 - 0.012 * Math.min(1, p.stoop / 10) : 0.997) - (spread ? 0.03 : 0);
+    const py = A.ankleY + Math.sqrt(Math.max(leg * leg - back * back - spread * spread, 0)) * (p.stoop ? 0.997 - 0.012 * Math.min(1, p.stoop / 10) : 0.997) - (spread ? 0.03 : 0) - sq;
     P.pelvis = new V3(0, py, -back);
     for (const s of [-1, 1]) {
       const hip = new V3(s * A.hipX, py, -back);

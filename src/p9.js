@@ -717,9 +717,9 @@ if (PV) {
   b.addEventListener('click', () => { const on = !controlsP.autoRotate; if (on && S.view !== 'third') setView('third'); set(on); });
   const sv = setView; setView = function (...a) { const r = sv.apply(this, a); if (S.view !== 'third' && controlsP.autoRotate) set(false); return r; };
   turnOff = () => { stop(); set(false); }; // a scene opened from a code: held still where it was
-  // on opening the site: a turn of about five seconds round the person and the product, then still; a touch or drag in the view stops it at once
+  // on opening the site: five seconds turning round the person and the product, out and back, then still; a touch or drag in the view stops it at once
   let intro = 0; const stop = () => { if (intro) { clearTimeout(intro); intro = 0; set(false); } };
-  const start = () => { if (SCENE_HOLD || intro || PV || controlsP.autoRotate || S.view !== 'third' || matchMedia('(prefers-reduced-motion: reduce)').matches) return; set(true); intro = setTimeout(() => { intro = 0; set(false); }, 5000); };
+  const start = () => { if (SCENE_HOLD || intro || PV || controlsP.autoRotate || S.view !== 'third' || matchMedia('(prefers-reduced-motion: reduce)').matches) return; set(true); controlsP.autoRotateSpeed = -2.4; intro = setTimeout(() => { controlsP.autoRotateSpeed = 2.4; intro = setTimeout(() => { intro = 0; set(false); }, 2500); }, 2500); }; // out a little and back: it settles where the view was framed, not past it (a turn the one way ended behind the person)
   canvas.addEventListener('pointerdown', stop); canvas.addEventListener('wheel', stop, { passive: true }); b.addEventListener('click', () => { clearTimeout(intro); intro = 0; }, true);
   const w = $('welcome'); if (w.hidden) setTimeout(start, 900); else new MutationObserver((_, mo) => { if (w.hidden) { mo.disconnect(); setTimeout(start, 400); } }).observe(w, { attributes: true, attributeFilter: ['hidden'] }); // after the welcome is closed
 }

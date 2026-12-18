@@ -2710,6 +2710,7 @@ function ik2(S0, T, a, b, pole) {
 
 /* skeleton in the body's own frame: feet on y = 0, facing +Z, right side = -X */
 const FOOT = { on: false, at: null, k: 0 };
+const SQUAT = { d: 0 }; // standing, the hips let down this far (m) on bent knees: for something low on the floor, a crouch rather than a stiff-legged bow
 const STANCE = { w: 0 }; // standing with the feet apart (human frame, m out from the middle to each ankle): a skateboard's stance, over its trucks // the right foot onto a pedal (human frame), k: how far
 const LIE_LEG = 0.036, LIE_HEAD = 20; // in bed: how far back the ankles go (a share of the height), how far the head bows forward onto the pillow (°)
 const LIE_BED = () => typeof lyingOnBed === 'function' && S.mode === 'use' && !!S.A && !S.A.seated && lyingOnBed();
@@ -2720,9 +2721,9 @@ function basePose(A, p, flex, nodK = 0) { // nodK: how far into the action (the 
   const P = { legs: [] };
   if (!A.seated) {
     const leg = A.thigh + A.shank;
-    const back = 0.2 * A.torso * Math.sin(deg(flex)); // hips move back when bending forward
+    const sq = SQUAT.d > 0 ? Math.min(SQUAT.d, 0.62 * (A.thigh + A.shank)) : 0, back = 0.2 * A.torso * Math.sin(deg(flex)) + 0.3 * sq; // hips move back when bending forward (and when crouching, over the heels)
     const spread = STANCE.w > A.hipX ? STANCE.w - A.hipX : 0; // feet apart: the legs splay out, the hips drop a little and the knees give
-    const py = A.ankleY + Math.sqrt(Math.max(leg * leg - back * back - spread * spread, 0)) * (p.stoop ? 0.997 - 0.012 * Math.min(1, p.stoop / 10) : 0.997) - (spread ? 0.03 : 0);
+    const py = A.ankleY + Math.sqrt(Math.max(leg * leg - back * back - spread * spread, 0)) * (p.stoop ? 0.997 - 0.012 * Math.min(1, p.stoop / 10) : 0.997) - (spread ? 0.03 : 0) - sq;
     P.pelvis = new V3(0, py, -back);
     for (const s of [-1, 1]) {
       const hip = new V3(s * A.hipX, py, -back);
@@ -3677,6 +3678,7 @@ function poseNow() {
   const A = S.A, p = PP(), E = S.E, plan = S.plan, k = effReach(); // at rest until Play
   const using = S.mode === 'use' && !carried() && E && E.targetLocal && !(typeof restSit === 'function' && restSit()); // sat in a chair that is the product: nothing to reach for, sitting back
   const fl0 = sunLie() ? sunFlex() : tentIn('sit') ? -6 : typeof btIn === 'function' && btIn() ? -14 : typeof fdIn === 'function' && fdIn() ? 3 : S.mode === 'use' && officeLean() ? -Math.min(40, (+dv('backT') || 0) + (+dv('lean') || 0)) * k : using ? E.flex * (['bike', 'carseat', 'lounge'].includes(furn()) ? 1 : k) : 0, kk = S.mode === 'use' && !carried() ? k : 0;
+  SQUAT.d = using && S.squatD ? S.squatD * k : 0; // crouched for something low (the knees bend as the back does)
   let P = basePose(A, p, fl0, kk);
   S.duck = 0; if (loftUnder()) { // under a loft bed's deck: bent forward the least that lets the head clear it touching nothing; at its desk the chair pulled back a little if that's what it takes, or, if nothing will do, till the head is out from under the deck
     const desk = loftDeskSit(), ck = [S.persona, S.height, S.bmi, S.pkey, S.h, S.w, S.d, S.scale, JSON.stringify(S.det || {}), Math.round(fl0), S.loftBack || 0].join('|');
@@ -3712,6 +3714,7 @@ function poseNow() {
     }
     arms.push(out);
   }
+  SQUAT.d = 0;
   return { P, arms };
 }
 
@@ -9454,8 +9457,27 @@ function flatTop() {
   t.x = lx(x0 + off) < lx(x0 - off) ? x0 + off : x0 - off; t.x = clamp(t.x, Math.min(x0, b.min.x + 0.04), Math.max(x0, b.max.x - 0.04));
   return t;
 }
+/* tall racks and stands, and a patio table under its parasol: the hand goes to the rail, shelf or table top nearest the shoulder's height (looking down through it near the front, or at a rack's middle where its rails run), not to the very top */
+const SHELF_LOOKS = ['rack', 'display', 'patio'];
+function shelfTop() {
+  const t = flatTop(); if (!(S.source === 'box' && SHELF_LOOKS.includes(S.look))) return t;
+  const b = mainBox(), sw = [0, 30].map((f) => human.localToWorld(basePose(S.A, PP(), f).shR.clone())), arm = (S.A.upperArm + S.A.forearm) * 0.8, nm = new V3(), hits = [], dist = (q) => Math.min(...sw.map((w) => q.distanceTo(w))); // from the shoulder upright, or leaning in a little
+  product.updateMatrixWorld(true);
+  const zs = [(b.min.z + b.max.z) / 2]; for (let z = b.max.z - 0.04, i = 0; z > b.min.z + 0.02 && i < 8; z -= Math.max(0.06, (b.max.z - b.min.z) / 8), i++) zs.push(z);
+  for (const z of zs) { // looking down at a few depths, front to back (a shelf set back), and dead on the middle, where a rack's thin rails run
+    const rc = new THREE.Raycaster(new V3(t.x, b.max.y + 0.05, z), new V3(0, -1, 0), 0, b.max.y - b.min.y + 0.05);
+    for (const h of rc.intersectObject(product, true)) {
+      if (!h.face || !h.object.visible || h.point.y < b.min.y + 0.1 || (S.look === 'patio' && (h.point.y > b.min.y + 1.2 || h.point.y < b.min.y + 0.6)) || (S.look === 'rack' && h.point.y < b.min.y + 0.6)) continue; // a patio set: its table, not a chair's seat or the parasol; a rack: its rails and shelves, not the shoe rack at its foot (a rail out of reach is what the check should say)
+      if (nm.copy(h.face.normal).transformDirection(h.object.matrixWorld).y < 0.6) continue; // only what faces up: something to rest the hand on
+      hits.push(h.point.clone());
+    }
+  }
+  if (!hits.length) return t;
+  const ok = hits.filter((q) => dist(q) <= arm); // within an arm's length of the shoulder: the highest of those (a rail to take a hanger from, the shelf at the chest); else the nearest
+  return ok.length ? ok.reduce((a, q) => (q.y > a.y + 0.02 || (Math.abs(q.y - a.y) <= 0.02 && q.z > a.z) ? q : a)) : hits.reduce((a, q) => (dist(q) < dist(a) ? q : a));
+}
 /* how far the toes stay from big things on the floor (m): room to stand back, and for a door to swing past */
-const APPLIANCE_GAP = { display: 0.45, rollator: 0.02, foldchair: 0.35, styler: 0.32, tent: 0.35, loft: 0.3, plant: 0.3, phonebooth: -0.42, showerbooth: -0.65, patio: 0.45, sunbed: 0.3, rack: 0.35, evcharger: 0.42, fuelpump: 0.4, podium: 0.06, pingpong: 0.3, tennis: 0.5, hoop: 0.4, goal: 0.6, crate: 0.15, cane: -0.06, umbrellaL: -0.06, piano: 0.12, wagon: 0.08, boxcart: 0.06, handtruck: 0.06, ladder: 0.25, cart: 0.14, shoptrolley: 0.08, servebot: 0.25, dishwasher: 0.04, locker: 0.32, shelf: 0.12, bathshelf: 0.1, atm: 0.25, vending: 0.3, kiosk: 0.45, pendant: 0.5, banner: 1.1, aboard: 0.85, signstand: 0.85, fmirror: 1.0, bed: 0.35, fridge: 0.32, washer: 0.16, standac: 0.38, airpurifier: 0.1, bin: 0.12, fwaste: 0.12, purifier: 0.25, door: 0.16, luggage: 0.03, wardrobe: 0.3, trolley: 0.18, stroller: 0.12, floorlamp: 0.12 };
+const APPLIANCE_GAP = { display: 0.25, rollator: 0.02, foldchair: 0.35, styler: 0.32, tent: 0.35, loft: 0.3, plant: 0.3, phonebooth: -0.42, showerbooth: -0.65, patio: 0.45, sunbed: 0.3, rack: 0.25, evcharger: 0.42, fuelpump: 0.4, podium: 0.06, pingpong: 0.3, tennis: 0.5, hoop: 0.4, goal: 0.6, crate: 0.15, cane: -0.06, umbrellaL: -0.06, piano: 0.12, wagon: 0.08, boxcart: 0.06, handtruck: 0.06, ladder: 0.25, cart: 0.14, shoptrolley: 0.08, servebot: 0.25, dishwasher: 0.04, locker: 0.32, shelf: 0.12, bathshelf: 0.1, atm: 0.25, vending: 0.3, kiosk: 0.45, pendant: 0.5, banner: 1.1, aboard: 0.85, signstand: 0.85, fmirror: 1.0, bed: 0.35, fridge: 0.32, washer: 0.16, standac: 0.38, airpurifier: 0.1, bin: 0.12, fwaste: 0.12, purifier: 0.25, door: 0.16, luggage: 0.03, wardrobe: 0.3, trolley: 0.18, stroller: 0.12, floorlamp: 0.12 };
 function planHands() {
   const A = S.A, HD = A.hd; FOOT.on = false; STANCE.w = S.look === 'skateboard' && ladderOn() ? clamp((S.w / 1000 / 2 - 0.17) * S.scale - 0.065, 0.1, 0.26) : 0; // on a skateboard: a foot over each truck, the whole foot on the flat of the deck (not up on the kicktails)
   S.handRest = A.seated ? flatPose() : restPose(); // seated, the hands lie flat on the thighs (or on the beanbag)
@@ -9481,7 +9503,7 @@ function planHands() {
     else if (S.look === 'book' && !laidFlat()) { const g = objectGrip(HD, P, false, 0); S.plan = { ...g, kind: 'grab', grab: grabGoal(g, null, [0, 4]) }; } // stood up: the right hand round its side, halfway up, thumb on the front cover, fingers round the back
     else if (!laidFlat() && P.H >= 0.025 && Math.min(P.W, P.D) <= GRAB_MAX && S.look !== 'pump' && S.look !== 'pencase') { const { g, gg } = supportGrip(HD, P, ['cyl', 'sphere', 'cone', 'parts'].includes(S.shape)); S.plan = { ...g, kind: 'grab', grab: gg }; } // a fist round its middle, raised till the hand clears what it stands on
     else if (S.look === 'book' && laidFlat() && holder.userData.bookFold) S.plan = bookTurn(HD); // lying shut on the table: the hand opens it
-    else { const t = flatTop();
+    else { const t = shelfTop();
       S.pressLocal = human.worldToLocal(t); S.plan = { kind: 'flat', hp: flatPose() }; } // too big or too flat for a fist (a sheet, a plate, a ring): the palm rests on it
     return;
   }
@@ -12061,11 +12083,22 @@ function deskItemChecks(out, add, P) {
 const monitorTxt = (P) => L(`24인치 모니터(54×32cm) 대비 폭 ${Math.round((P.W / 0.54) * 100)}% · 높이 ${Math.round((P.H / 0.32) * 100)}%`, `${Math.round((P.W / 0.54) * 100)}% the width and ${Math.round((P.H / 0.32) * 100)}% the height of a 24-inch monitor (54×32 cm)`);
 /* the hand may not reach what it is going for (a short arm, or stood back for a big belly) even leaning in: say so (it stays down) */
 function bellyReach(E) {
-  const A = S.A, back = (S.torsoBack || 0) + (S.bellyPush || 0); S.handShort = false; if (!E || !S.plan || S.mode !== 'use' || S.place === 'hand' || carried()) return;
+  const A = S.A, back = (S.torsoBack || 0) + (S.bellyPush || 0); S.handShort = false; S.squatD = 0; SQUAT.d = 0; if (!E || !S.plan || (typeof restSit === 'function' && restSit()) || S.mode !== 'use' || S.place === 'hand' || carried()) return;
   const lim = (A.upperArm + A.forearm) * 0.995, f0 = E.flex || 0; let over = 0;
   const p0 = PP(), mf = p0.maxFlex ?? (p0.seated ? 25 : 60), top = Math.max(f0 + 16, Math.min(mf, bodyClearFlex(A, p0, mf))); let seen = false; // lean on, as far as the body clears the product: the point the hand goes to can sit lower than the one the reach was judged by (a lamp's switch under its shade), and a tall person must bow further for it
   for (let f = f0; f <= top; f += 2) { const P = basePose(A, p0, f, 1), g = handGoal(S.plan, -1, P, P.shR); if (!g) { if (S.plan.kind !== 'press') return; continue; } seen = true; over = g.W.distanceTo(P.shR) - lim; if (over <= 0) { E.flex = f; return; } }
+  if (seen && f0 > 0) for (let f = f0 - 2; f >= 0; f -= 2) { const P = basePose(A, p0, f, 1), g = handGoal(S.plan, -1, P, P.shR); if (g && g.W.distanceTo(P.shR) <= lim) { E.flex = f; return; } } // something high (a shelf above the shoulder): leaning in less, not more, brings it nearer
   if (!seen) return;
+  if (!A.seated && !p0.seated) { // still short, and it lies low: crouch, bending the knees, with the back no further over than it needs
+    const lowF = Math.max(f0, top);
+    const dMax = 0.62 * (A.thigh + A.shank); let best = null;
+    const pb = new THREE.Box3(); { product.updateMatrixWorld(true); human.updateMatrixWorld(true); const wb = mainBox(); for (let i = 0; i < 8; i++) pb.expandByPoint(human.worldToLocal(new V3(i & 1 ? wb.max.x : wb.min.x, i & 2 ? wb.max.y : wb.min.y, i & 4 ? wb.max.z : wb.min.z))); }
+    const kneeIn = (P) => P.legs.some((l) => [l.knee, l.knee.clone().lerp(l.ankle, 0.35), l.knee.clone().lerp(l.hip, 0.35)].some((q) => pb.distanceToPoint(q) < 0.1)); // the bent knees (and the leg either side) kept clear of the product: no crouching into a low cabinet
+    for (let d = 0.05; d <= dMax + 1e-6; d += 0.05) { SQUAT.d = d;
+      for (let f = Math.min(f0, 20); f <= lowF; f += 3) { const P = basePose(A, p0, f, 1), g = handGoal(S.plan, -1, P, P.shR); if (g && g.W.distanceTo(P.shR) <= lim) { if (kneeIn(P)) break; const c = (f / 60) ** 2 + (d / dMax) ** 2; if (!best || c < best.c) best = { d, f, c }; break; } } } // the crouch and the bend shared out: neither a stiff-legged bow nor a frog's squat with the back flat
+    SQUAT.d = 0;
+    if (best) { const { d, f } = best; S.squatD = d; E.flex = f; E.checks.push({ k: L('자세', 'Posture'), v: L(`무릎을 ${cmi(d)}cm 굽혀 쪼그려 앉아야 닿아요`, `Reached crouching, the knees bent ${cmi(d)} cm`), level: d > 0.2 ? 'warn' : 'info' }); if (d > 0.2 && RANK.warn > RANK[E.verdict]) E.verdict = 'warn'; return; }
+  }
   S.handShort = true; const cm = (over * 100).toFixed(1); E.checks.unshift({ k: L('손', 'Reach'), v: back >= 0.003 ? L(`배 때문에 뒤로 물러나 손이 ${cm}cm 모자라 닿지 않아요`, `Stood back for the belly, the hand falls ${cm} cm short`) : L(`팔을 뻗어도 손이 ${cm}cm 모자라 닿지 않아요`, `Even at full stretch the hand falls ${cm} cm short`), level: 'bad' }); E.verdict = 'bad'; E.summary = E.checks[0].v;
 }
 /* a full-length mirror: which part of the body the eye sees in it. Side on, the eye's ray to the glass bounces to the body; equally, a straight line from the eye to the body's reflection must cross the glass */
@@ -12273,8 +12306,9 @@ function evaluate() {
   }
   if (S.mode === 'use' && lookAtIt()) { // standing at the plinth, looking down at what lies on it
     human.updateMatrixWorld(true);
-    const b = mainBox(), c = b.getCenter(new V3()); if (S.place !== 'wall') c.y = b.max.y; // on a wall: its middle
+    const b = mainBox(), c = b.getCenter(new V3()); if (S.place !== 'wall') c.y = b.max.y; if (S.source === 'box' && SHELF_LOOKS.includes(S.look)) c.copy(shelfTop()); // on a wall: its middle; a rack or a stand: the rail or shelf the hand goes to
     if (grabbable() && S.look === 'cushion') add(L('사용', 'Use'), L('동작 보기를 누르면 뚜껑을 열고 손끝으로 퍼프를 톡톡 찍어요', 'Play opens the lid and dabs the puff with two fingertips'), 'info');
+    else if (S.source === 'box' && SHELF_LOOKS.includes(S.look)) { const sp = shelfTop(), dsp = restSit(); add(L('사용', 'Use'), dsp ? L(`서서 진열을 봐요 · 손 닿는 선반 ${cmi(sp.y)}cm`, `Stood looking at what is on show · the shelf in reach ${cmi(sp.y)} cm`) : S.look === 'patio' ? L(`앉아서 테이블(${cmi(sp.y)}cm)에 손을 얹어요`, `Sat with a hand on the table (${cmi(sp.y)} cm)`) : L(`동작 보기를 누르면 ${cmi(sp.y)}cm 높이 ${S.look === 'rack' ? '봉이나 선반' : '선반'}에 손을 뻗어요`, `Play reaches for the ${S.look === 'rack' ? 'rail or shelf' : 'shelf'} at ${cmi(sp.y)} cm`), 'info'); } // a rack, a stand, a patio table: the rail or shelf the hand goes to, not a palm on the very top
     else if (grabbable()) { const w = S.look === 'pencase' ? Math.min(P.D, P.H) : Math.min(P.W, P.D), fist = !laidFlat() && P.H >= 0.025 && w <= GRAB_MAX; add(L('쥐기', 'Grasp'), fist ? L(`동작 보기를 누르면 한 손으로 쥐어요 · 쥐는 폭 ${mmi(w)}mm`, `Play takes it in one hand · ${mmi(w)} mm across`) : laidFlat() || P.H < 0.025 ? L('얇아서 쥐기보다 손바닥을 얹어요 · 동작 보기에서 보여요', 'Too thin to grip · Play rests a palm on it') : L(`한 손에 쥐기엔 커요(${mmi(w)}mm) · 동작 보기를 누르면 손바닥을 위에 얹어요`, `Too big for one hand (${mmi(w)} mm) · Play rests a palm on top`), fist ? 'good' : 'info'); }
     if (stacked() && S.row.length > 1) add(L('쌓기', 'Stacked'), L(`${S.row.length}개 · 쌓은 높이 ${mmi((stackY().total / 1000) * S.scale)}mm`, `${S.row.length} stacked · ${mmi((stackY().total / 1000) * S.scale)} mm tall`), 'info');
     else if (rowProp() && rowUnits() && S.row.length > 1) add(L('여러 개', 'Side by side'), L(`${S.row.length}개 · 전체 폭 ${mmi((rowSpan().total / 1000) * S.scale)}mm · 사람은 메인 A를 봐요`, `${S.row.length} of them · ${mmi((rowSpan().total / 1000) * S.scale)} mm overall · the person looks at A, the main one`), 'info');
@@ -12285,7 +12319,7 @@ function evaluate() {
     const tl = human.worldToLocal(c.clone()), dz = Math.max(0.05, tl.z - b0.eye.z), dy = eyeY - tl.y, dist = Math.hypot(dz, dy), ang = Math.atan2(dy, dz) * 180 / Math.PI;
     S.nod = lyingFlat() ? 0 : clamp(deg(ang) - deg(22), 0, deg(40)); // the eyes drop about 22°, the neck bows for the rest (lying in bed: the head stays on the pillow)
     out.target = c; out.targetLocal = tl;
-    if (grabbable()) { const pc = S.look === 'pencase', fist = pc || (!laidFlat() && P.H >= 0.025 && Math.min(P.W, P.D) <= GRAB_MAX && S.look !== 'pump'), tg = fist ? tl : human.worldToLocal(flatTop()), rch = (f) => basePose(A, p, f).shR.distanceTo(tg) / A.reach; let f = 0; while (f < 34 && rch(f) > (pc ? 0.84 : 0.74)) f += 2; out.flex = f; } // taking hold of it: lean in just enough that the elbow bends, the forearm doing the reaching (a pencil case near the edge: hardly a lean, the other arm left hanging)
+    if (grabbable()) { const pc = S.look === 'pencase', fist = pc || (!laidFlat() && P.H >= 0.025 && Math.min(P.W, P.D) <= GRAB_MAX && S.look !== 'pump'), tg = fist ? tl : human.worldToLocal(shelfTop()), rch = (f) => basePose(A, p, f).shR.distanceTo(tg) / A.reach; let f = 0, bf = 0; const fMax = S.source === 'box' && SHELF_LOOKS.includes(S.look) && tg.y > basePose(A, p, 0).shR.y - 0.15 ? 12 : 34; /* a rail or shelf up near the shoulder: reached standing up straight, not leaning into the clothes */ while (f < fMax && rch(f) > (pc ? 0.84 : 0.74)) { if (rch(f) < rch(bf)) bf = f; f += 2; } out.flex = rch(f) > (pc ? 0.84 : 0.74) && rch(bf) <= rch(f) ? bf : f; } // (out of reach however far it leans, as something high up: the lean that brings it nearest, which for a high rail is none) // taking hold of it: lean in just enough that the elbow bends, the forearm doing the reaching (a pencil case near the edge: hardly a lean, the other arm left hanging)
     const alv = ang > 60 || ang < -30 ? 'warn' : 'good';
     add(L('시선', 'Gaze'), Math.abs(ang) < 8 ? L(`눈에서 ${cmi(dist)}cm · 눈높이에서 봐요`, `${cmi(dist)} cm from the eyes · at eye level`) : ang >= 0 ? L(`눈에서 ${cmi(dist)}cm · 아래로 ${Math.round(ang)}°${ang > 60 ? ' · 목을 많이 숙여요' : ' · 편하게 내려다봐요'}`, `${cmi(dist)} cm from the eyes · ${Math.round(ang)}° down${ang > 60 ? ', the neck bows a lot' : ', an easy look down'}`) : L(`눈에서 ${cmi(dist)}cm · 위로 ${Math.round(-ang)}°${ang < -30 ? ' · 고개를 들어야 해요' : ' · 편하게 올려다봐요'}`, `${cmi(dist)} cm from the eyes · ${Math.round(-ang)}° up${ang < -30 ? ', the head tips back' : ', an easy look up'}`), alv);
     const top = sy + P.H;
@@ -13221,7 +13255,9 @@ function overlayInsets() { // the room the buttons over the 3D view take, top an
   return { h, top: clamp(top + 8 + (S.guides ? 24 : 0) /* room for the height tag over the head */, 0, h * 0.42), bot: clamp(sr.bottom - hudTop + 8, 0, h * 0.42) };
 }
 /* the way the camera looks in from, for the 3D views: the third-person one sets the angle the isometric takes too */
+let VIEW0 = null; // the first visit's product: seen from the side, turned 100° off the usual third-person line: from beside and behind, the door and the person both in sight (from behind the wheelchair, its back hid the person and the microwave's door)
 function viewDir(v) {
+  if (v === 'third' && VIEW0 && S.pkey === VIEW0.k && S.persona === 'wheel' && !VIEW0.in) { VIEW0.in = true; const t = viewDir(v); VIEW0.in = false; return t.applyAxisAngle(new V3(0, 1, 0), VIEW0.a); } // kept for that pairing, so a later refit frames it the same
   return v === 'bird' ? new V3(0.42, 1.9, S.place === 'back' && kind() === 'pack' ? -0.75 : 0.75) : S.place === 'back' && kind() === 'bag' ? new V3(-0.95, 0.15, 0.5) /* a bag on the right shoulder: from that side */ : S.place === 'back' ? new V3(0.75, 0.15, -1) /* a backpack: from behind */ : laidFlat() && S.place === 'plinth' ? new V3(0.9, 0.75, 0.75) /* a sheet or a ring lying on the plinth: from above enough to see it */ : S.place === 'head' ? new V3(1, 0.12, 0.55) : carried() ? new V3(0.6, 0.12, 1) : furn() === 'bike' ? new V3(-1, 0.18, 0.12) /* a bicycle: from its right side, the drive side */ : atDesk() ? new V3(0.85, 0.42, 0.85) : S.mode === 'use' && S.place === 'plinth' && S.A.chair !== 'product' ? new V3(-0.9, 0.2, 1).applyQuaternion(human.quaternion) /* on the plinth: from in front and to one side, the plinth and the product nearer than the person, the depth easy to read */ : S.mode === 'use' ? new V3(1, 0.1, S.A.chair === 'product' ? 0.9 : 0.32) : new V3(0.3, 0.08, 1);
 }
 const isoDir = () => { const t = viewDir('third'); return new V3(t.x, 0, t.z).normalize().multiplyScalar(Math.sqrt(2 / 3)).setY(Math.sqrt(1 / 3)); }; // from where the third-person view looks, at the isometric's own height (35°)
@@ -14868,6 +14904,7 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(applyTheme
 applyTheme();
 applyLang();
 resize();
+if (!/[?&]pv\b/.test(location.search)) { const p = PERSONAS.wheel; Object.assign(S, { persona: 'wheel', height: p.h, bmi: p.bmi }); VIEW0 = { k: 'microwave', a: -1.75 }; applyPreset('microwave'); } // a first visit: a wheelchair user at a microwave on the worktop (the list's preview page sets its own)
 refresh({ rebuild: true });
 commit();
 setView('third');
@@ -16230,9 +16267,9 @@ if (PV) {
   b.addEventListener('click', () => { const on = !controlsP.autoRotate; if (on && S.view !== 'third') setView('third'); set(on); });
   const sv = setView; setView = function (...a) { const r = sv.apply(this, a); if (S.view !== 'third' && controlsP.autoRotate) set(false); return r; };
   turnOff = () => { stop(); set(false); }; // a scene opened from a code: held still where it was
-  // on opening the site: a turn of about five seconds round the person and the product, then still; a touch or drag in the view stops it at once
+  // on opening the site: five seconds turning round the person and the product, out and back, then still; a touch or drag in the view stops it at once
   let intro = 0; const stop = () => { if (intro) { clearTimeout(intro); intro = 0; set(false); } };
-  const start = () => { if (SCENE_HOLD || intro || PV || controlsP.autoRotate || S.view !== 'third' || matchMedia('(prefers-reduced-motion: reduce)').matches) return; set(true); intro = setTimeout(() => { intro = 0; set(false); }, 5000); };
+  const start = () => { if (SCENE_HOLD || intro || PV || controlsP.autoRotate || S.view !== 'third' || matchMedia('(prefers-reduced-motion: reduce)').matches) return; set(true); controlsP.autoRotateSpeed = -2.4; intro = setTimeout(() => { controlsP.autoRotateSpeed = 2.4; intro = setTimeout(() => { intro = 0; set(false); }, 2500); }, 2500); }; // out a little and back: it settles where the view was framed, not past it (a turn the one way ended behind the person)
   canvas.addEventListener('pointerdown', stop); canvas.addEventListener('wheel', stop, { passive: true }); b.addEventListener('click', () => { clearTimeout(intro); intro = 0; }, true);
   const w = $('welcome'); if (w.hidden) setTimeout(start, 900); else new MutationObserver((_, mo) => { if (w.hidden) { mo.disconnect(); setTimeout(start, 400); } }).observe(w, { attributes: true, attributeFilter: ['hidden'] }); // after the welcome is closed
 }

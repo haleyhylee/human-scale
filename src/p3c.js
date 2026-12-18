@@ -5666,8 +5666,27 @@ function flatTop() {
   t.x = lx(x0 + off) < lx(x0 - off) ? x0 + off : x0 - off; t.x = clamp(t.x, Math.min(x0, b.min.x + 0.04), Math.max(x0, b.max.x - 0.04));
   return t;
 }
+/* tall racks and stands, and a patio table under its parasol: the hand goes to the rail, shelf or table top nearest the shoulder's height (looking down through it near the front, or at a rack's middle where its rails run), not to the very top */
+const SHELF_LOOKS = ['rack', 'display', 'patio'];
+function shelfTop() {
+  const t = flatTop(); if (!(S.source === 'box' && SHELF_LOOKS.includes(S.look))) return t;
+  const b = mainBox(), sw = [0, 30].map((f) => human.localToWorld(basePose(S.A, PP(), f).shR.clone())), arm = (S.A.upperArm + S.A.forearm) * 0.8, nm = new V3(), hits = [], dist = (q) => Math.min(...sw.map((w) => q.distanceTo(w))); // from the shoulder upright, or leaning in a little
+  product.updateMatrixWorld(true);
+  const zs = [(b.min.z + b.max.z) / 2]; for (let z = b.max.z - 0.04, i = 0; z > b.min.z + 0.02 && i < 8; z -= Math.max(0.06, (b.max.z - b.min.z) / 8), i++) zs.push(z);
+  for (const z of zs) { // looking down at a few depths, front to back (a shelf set back), and dead on the middle, where a rack's thin rails run
+    const rc = new THREE.Raycaster(new V3(t.x, b.max.y + 0.05, z), new V3(0, -1, 0), 0, b.max.y - b.min.y + 0.05);
+    for (const h of rc.intersectObject(product, true)) {
+      if (!h.face || !h.object.visible || h.point.y < b.min.y + 0.1 || (S.look === 'patio' && (h.point.y > b.min.y + 1.2 || h.point.y < b.min.y + 0.6)) || (S.look === 'rack' && h.point.y < b.min.y + 0.6)) continue; // a patio set: its table, not a chair's seat or the parasol; a rack: its rails and shelves, not the shoe rack at its foot (a rail out of reach is what the check should say)
+      if (nm.copy(h.face.normal).transformDirection(h.object.matrixWorld).y < 0.6) continue; // only what faces up: something to rest the hand on
+      hits.push(h.point.clone());
+    }
+  }
+  if (!hits.length) return t;
+  const ok = hits.filter((q) => dist(q) <= arm); // within an arm's length of the shoulder: the highest of those (a rail to take a hanger from, the shelf at the chest); else the nearest
+  return ok.length ? ok.reduce((a, q) => (q.y > a.y + 0.02 || (Math.abs(q.y - a.y) <= 0.02 && q.z > a.z) ? q : a)) : hits.reduce((a, q) => (dist(q) < dist(a) ? q : a));
+}
 /* how far the toes stay from big things on the floor (m): room to stand back, and for a door to swing past */
-const APPLIANCE_GAP = { display: 0.45, rollator: 0.02, foldchair: 0.35, styler: 0.32, tent: 0.35, loft: 0.3, plant: 0.3, phonebooth: -0.42, showerbooth: -0.65, patio: 0.45, sunbed: 0.3, rack: 0.35, evcharger: 0.42, fuelpump: 0.4, podium: 0.06, pingpong: 0.3, tennis: 0.5, hoop: 0.4, goal: 0.6, crate: 0.15, cane: -0.06, umbrellaL: -0.06, piano: 0.12, wagon: 0.08, boxcart: 0.06, handtruck: 0.06, ladder: 0.25, cart: 0.14, shoptrolley: 0.08, servebot: 0.25, dishwasher: 0.04, locker: 0.32, shelf: 0.12, bathshelf: 0.1, atm: 0.25, vending: 0.3, kiosk: 0.45, pendant: 0.5, banner: 1.1, aboard: 0.85, signstand: 0.85, fmirror: 1.0, bed: 0.35, fridge: 0.32, washer: 0.16, standac: 0.38, airpurifier: 0.1, bin: 0.12, fwaste: 0.12, purifier: 0.25, door: 0.16, luggage: 0.03, wardrobe: 0.3, trolley: 0.18, stroller: 0.12, floorlamp: 0.12 };
+const APPLIANCE_GAP = { display: 0.25, rollator: 0.02, foldchair: 0.35, styler: 0.32, tent: 0.35, loft: 0.3, plant: 0.3, phonebooth: -0.42, showerbooth: -0.65, patio: 0.45, sunbed: 0.3, rack: 0.25, evcharger: 0.42, fuelpump: 0.4, podium: 0.06, pingpong: 0.3, tennis: 0.5, hoop: 0.4, goal: 0.6, crate: 0.15, cane: -0.06, umbrellaL: -0.06, piano: 0.12, wagon: 0.08, boxcart: 0.06, handtruck: 0.06, ladder: 0.25, cart: 0.14, shoptrolley: 0.08, servebot: 0.25, dishwasher: 0.04, locker: 0.32, shelf: 0.12, bathshelf: 0.1, atm: 0.25, vending: 0.3, kiosk: 0.45, pendant: 0.5, banner: 1.1, aboard: 0.85, signstand: 0.85, fmirror: 1.0, bed: 0.35, fridge: 0.32, washer: 0.16, standac: 0.38, airpurifier: 0.1, bin: 0.12, fwaste: 0.12, purifier: 0.25, door: 0.16, luggage: 0.03, wardrobe: 0.3, trolley: 0.18, stroller: 0.12, floorlamp: 0.12 };
 function planHands() {
   const A = S.A, HD = A.hd; FOOT.on = false; STANCE.w = S.look === 'skateboard' && ladderOn() ? clamp((S.w / 1000 / 2 - 0.17) * S.scale - 0.065, 0.1, 0.26) : 0; // on a skateboard: a foot over each truck, the whole foot on the flat of the deck (not up on the kicktails)
   S.handRest = A.seated ? flatPose() : restPose(); // seated, the hands lie flat on the thighs (or on the beanbag)
@@ -5693,7 +5712,7 @@ function planHands() {
     else if (S.look === 'book' && !laidFlat()) { const g = objectGrip(HD, P, false, 0); S.plan = { ...g, kind: 'grab', grab: grabGoal(g, null, [0, 4]) }; } // stood up: the right hand round its side, halfway up, thumb on the front cover, fingers round the back
     else if (!laidFlat() && P.H >= 0.025 && Math.min(P.W, P.D) <= GRAB_MAX && S.look !== 'pump' && S.look !== 'pencase') { const { g, gg } = supportGrip(HD, P, ['cyl', 'sphere', 'cone', 'parts'].includes(S.shape)); S.plan = { ...g, kind: 'grab', grab: gg }; } // a fist round its middle, raised till the hand clears what it stands on
     else if (S.look === 'book' && laidFlat() && holder.userData.bookFold) S.plan = bookTurn(HD); // lying shut on the table: the hand opens it
-    else { const t = flatTop();
+    else { const t = shelfTop();
       S.pressLocal = human.worldToLocal(t); S.plan = { kind: 'flat', hp: flatPose() }; } // too big or too flat for a fist (a sheet, a plate, a ring): the palm rests on it
     return;
   }
