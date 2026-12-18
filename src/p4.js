@@ -147,6 +147,18 @@ function bedChecks(A, add, push) {
   const w = b.mw * k, sh = 2 * A.shoulderHalf;
   add(L('폭', 'Width'), w < 1.3 ? L(`폭 ${cm(w)}cm · 1인용 · 어깨너비(${cm(sh)}cm)의 ${(w / sh).toFixed(1)}배라 ${w / sh >= 2.5 ? '뒤척여도 여유 있어요' : '돌아눕기엔 빠듯해요'}`, `${cm(w)} cm across · for one · ${(w / sh).toFixed(1)}× the shoulders: ${w / sh >= 2.5 ? 'room to turn over' : 'tight to turn over'}`) : L(`폭 ${cm(w)}cm · 2인이면 한 사람에 ${cm(w / 2)}cm (어깨너비 ${cm(sh)}cm)`, `${cm(w)} cm across · for two, ${cm(w / 2)} cm each (shoulders ${cm(sh)} cm)`), w >= 1.3 && w / 2 < sh * 1.7 ? 'info' : w < 1.3 && w / sh < 2.5 ? 'info' : 'good');
 }
+/* lying on a lounger, a motion bed or in a tent: the length against the body; in a tent a tall body is lain corner to corner */
+function lieChecks(A, add) {
+  const cm = (m) => Math.round(m * 100);
+  if (tentIn('lie')) { const f = S._tentFit || { a: 0, ok: true }, len = (S.w / 1000) * S.scale;
+    add(L('길이', 'Length'), !f.ok ? L(`텐트 길이 ${cm(len)}cm · 대각선으로 누워도 머리나 발이 벽에 닿아요`, `Tent ${cm(len)} cm long · even corner to corner the head or feet touch the wall`) : f.a > 0 ? L(`텐트 길이 ${cm(len)}cm · 키(${cm(A.H)}cm)보다 짧아 대각선으로 누워요`, `Tent ${cm(len)} cm long · shorter than the body (${cm(A.H)} cm): lain corner to corner`) : L(`텐트 길이 ${cm(len)}cm · 키(${cm(A.H)}cm)대로 곧게 누워요`, `Tent ${cm(len)} cm long · the body (${cm(A.H)} cm) lies straight`), !f.ok ? 'bad' : f.a > 0 ? 'warn' : 'good'); return; }
+}
+/* a lounger or a motion bed: how far the heels lie from its foot end (z 0), measured once the pose is on the body */
+function lieLenCheck(E) {
+  if (!E || !(typeof sunLie === 'function' && sunLie())) return;
+  const cm = (m) => Math.round(m * 100); human.updateMatrixWorld(true); holder.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(human), feet = holder.worldToLocal(new V3(0, 0, b.max.z)).z, lv = feet > 0.005 ? 'warn' : 'good';
+  E.checks.push({ k: L('길이', 'Length'), v: feet > 0.005 ? L(`누우면 발이 끝에서 ${cm(feet)}cm 나와요`, `Lying back, the feet go ${cm(feet)} cm past the end`) : L(`누우면 발끝에서 끝까지 ${cm(-feet)}cm 남아요`, `Lying back, ${cm(-feet)} cm left past the feet`), level: lv }); if (RANK[lv] > RANK[E.verdict]) E.verdict = lv;
+}
 function evaluate() {
   S.nod = 0; // the head upright unless it is looking down at something (set below)
   const A = S.A, p = PP(), P = dims(), sy = SURF[S.place], who = pLabel(PERSONAS[S.persona]), whoEn = who.toLowerCase(), ok = L('적용', 'Apply');
@@ -301,6 +313,7 @@ function evaluate() {
     else if (rowProp() && rowUnits() && S.row.length > 1) add(L('여러 개', 'Side by side'), L(`${S.row.length}개 · 전체 폭 ${mmi((rowSpan().total / 1000) * S.scale)}mm · 사람은 메인 A를 봐요`, `${S.row.length} of them · ${mmi((rowSpan().total / 1000) * S.scale)} mm overall · the person looks at A, the main one`), 'info');
     if (S.source === 'box' && S.look === 'tshirt') teeChecks(A, add, push);
     if (S.source === 'box' && S.look === 'bed') bedChecks(A, add, push);
+    if (typeof sunLie === 'function' && (sunLie() || tentIn('lie'))) lieChecks(A, add);
     if (S.source === 'box' && S.look === 'fmirror') { human.updateMatrixWorld(true); c.y = human.localToWorld(b0.eye.clone()).y; fmirChecks(A, b0, add, push); } // a mirror: the eyes meet their own, level
     const tl = human.worldToLocal(c.clone()), dz = Math.max(0.05, tl.z - b0.eye.z), dy = eyeY - tl.y, dist = Math.hypot(dz, dy), ang = Math.atan2(dy, dz) * 180 / Math.PI;
     S.nod = lyingFlat() ? 0 : clamp(deg(ang) - deg(22), 0, deg(40)); // the eyes drop about 22°, the neck bows for the rest (lying in bed: the head stays on the pillow)

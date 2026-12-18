@@ -5046,15 +5046,29 @@ function layoutHuman0() {
   human.rotation.set(0, Math.PI, 0);
   if (lyingOnBed()) { // on a bed: lying on the back on the mattress, the head on the pillow at the headboard, the feet toward the foot end
     const b = holder.userData.bed, k = S.scale; human.position.set(0, 0, 0); human.quaternion.setFromRotationMatrix(LIE_M); human.updateMatrixWorld(true);
-    const bx = new THREE.Box3().setFromObject(human), zTop = -(b.fr + b.ml - 0.04) * k, zPil = (-b.fr - b.ml + 0.48) * k; // the head end of the mattress; the pillow's front edge
-    const zHead = zPil - S.A.headH - 0.01, zFoot = -b.fr * k - 0.02; // the neck at the pillow's edge, the whole head on it; a tall body slides up (never past the head end) to keep its feet on
-    human.position.set(0, b.top * k - 0.02 - bx.min.y, Math.max(zTop, Math.min(zHead, zFoot - (bx.max.z - bx.min.z))) - bx.min.z); // sunk a little into the mattress
+    const bx = lieBox(), zTop = -(b.fr + b.ml - 0.04) * k, zPil = (-b.fr - b.ml + 0.48) * k; // the head end of the mattress; the pillow's front edge
+    const zHead = zPil - S.A.headH - 0.01; // the neck at the pillow's edge, the whole head on it; a body longer than the mattress keeps its head there and its feet go over the foot end (the foot rail is below the mattress top), as a tall sleeper lies
+    human.position.set(0, b.top * k - 0.02 - bx.min.y, Math.max(zTop, zHead) - bx.min.z); // sunk a little into the mattress
   }
   if (typeof tentIn === 'function' && tentIn('lie')) { // in the tent: on the back on the pad, along the tent's length, the head to the left
-    const k = S.scale; human.position.set(0, 0, 0); human.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeRotationY(Math.PI / 2).multiply(LIE_M)); human.updateMatrixWorld(true);
-    const bx = new THREE.Box3().setFromObject(human); human.position.set(-(bx.min.x + bx.max.x) / 2, (TENT_PAD + 0.002) * k - 0.01 - bx.min.y, -S.d / 2000 * k - (bx.min.z + bx.max.z) / 2);
+    const k = S.scale, lay = (a) => { human.position.set(0, 0, 0); human.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeRotationY(Math.PI / 2 + a).multiply(LIE_M)); human.updateMatrixWorld(true); };
+    lay(0); const L0 = lieBox(), len = L0.max.x - L0.min.x, a = tentLie(len); lay(a); S._tentFit = TENT_FIT; // longer than the tent: lain across it corner to corner, as far as the walls let
+    const bx = lieBox(); human.position.set(-(bx.min.x + bx.max.x) / 2, (TENT_PAD + 0.002) * k - 0.01 - bx.min.y, -S.d / 2000 * k - (bx.min.z + bx.max.z) / 2);
   }
 }
+/* lying in the tent: the turn off its length (radians) that keeps the head, heels, shoulders and elbows under the walls: none if the body fits along it, else the least that does; if even corner to corner is too short, that and a note for the checks */
+let TENT_FIT = null;
+function tentLie(len) {
+  const W = (S.w / 1000) * S.scale, D = (S.d / 1000) * S.scale, H = (S.h / 1000) * S.scale, f = (u, v) => Math.sqrt(Math.max(0, 1 - Math.abs(u) ** 2.6)) * Math.sqrt(Math.max(0, 1 - Math.abs(v) ** 2.2));
+  const sk = (len * S.A.shoulderHalf * 2) / S.A.H, pts = [[0.5, 0.1, 0.2], [0.33, sk / 2 + 0.03, 0.26], [0.15, sk / 2, 0.26]]; // along the body (fraction of its length from the middle), half its width there, its height there: head and heels, shoulders and elbows (both ends alike, so either way round)
+  const room = (a) => { let m = 9; for (const [t, w, h] of pts) for (const e of [-1, 1]) for (const s of [-1, 1]) { const x = e * t * len * Math.cos(a) - s * w * Math.sin(a), z = e * t * len * Math.sin(a) + s * w * Math.cos(a); m = Math.min(m, H * f((2 * x) / W, (2 * z) / D) - h - 0.02); } return m; };
+  const top = Math.atan2(D, W); let best = 0, bm = -9;
+  for (let a = 0; a <= top + 1e-6; a += 0.01) { const m = room(a); if (m >= 0) { TENT_FIT = { a, ok: true }; return a; } if (m > bm) { bm = m; best = a; } }
+  TENT_FIT = { a: best, ok: false, short: -bm }; return best;
+}
+/* the lying body's box at the origin: the meshes still hold the last frame's pose, from before a change of height, so the box is scaled to this
+   height (lying straight, the body is 1.0034 statures long, head to heel) */
+function lieBox() { const b = new THREE.Box3().setFromObject(human), len = Math.max(b.max.z - b.min.z, b.max.x - b.min.x), f = len > 0.3 ? (S.A.H * 1.0034) / len : 1; b.min.multiplyScalar(f); b.max.multiplyScalar(f); return b; }
 const LIE_M = new THREE.Matrix4().makeBasis(new V3(1, 0, 0), new V3(0, 0, -1), new V3(0, 1, 0)); // the body's up along −z (head to the headboard), its front up
 /* the desk mirror hugged: the chest leans in to it, the chin rests on top of its frame (on the depth, a little in from its front), the arms go
    round it with the elbows down on the desk and the hands on its sides toward the back, the shoulders let go */
@@ -5658,7 +5672,7 @@ function planHands() {
   const A = S.A, HD = A.hd; FOOT.on = false; STANCE.w = S.look === 'skateboard' && ladderOn() ? clamp((S.w / 1000 / 2 - 0.17) * S.scale - 0.065, 0.1, 0.26) : 0; // on a skateboard: a foot over each truck, the whole foot on the flat of the deck (not up on the kicktails)
   S.handRest = A.seated ? flatPose() : restPose(); // seated, the hands lie flat on the thighs (or on the beanbag)
   S.plan = null;
-  if (typeof sunLie === 'function' && sunLie()) return; // lying back on a lounger or a motion bed: the hands rest on the body, nothing to press
+  if (typeof sunLie === 'function' && (sunLie() || tentIn('lie'))) return; // lying back on a lounger or a motion bed, or in a tent: the hands rest on the body, nothing to press
   if (S.place === 'back' && kind() === 'bag') { S.plan = { kind: 'shoulderbag', hp: restPose() }; return; } // a bag on the shoulder: the arm hangs outside it
   if (S.place === 'head' || S.place === 'back') return; // worn: the hands rest
   if (grabbable()) {

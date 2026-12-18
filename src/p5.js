@@ -77,6 +77,8 @@ function refresh(o = {}) {
   const pose = poseNow(); S.pose = pose;
   applyPose(pose);
   placeExtras(pose);
+  lieLenCheck(S.E); // lying back: the feet against the foot end, on the posed body
+  if (typeof lyingFlat === 'function' && lyingFlat() && !S._lieBusy) { const key = [S.persona, S.height, S.bmi, S.pkey, S.scale].join('|'); if (key !== S._lieKey) { S._lieKey = key; S._lieBusy = true; try { refresh(o); } finally { S._lieBusy = false; } return; } } // lying in bed or in a tent: laid out again once this body's pose is on it (the first pass measured the last one)
   if (S.source === 'box' && ['pinmic', 'medal', 'earbud', 'headset'].includes(S.look) && S.place === 'head') { human.updateMatrixWorld(true); buildProduct(); placeExtras(pose); } // a pin mic is laid on this body's skin: built again on the pose just set
   scene.updateMatrixWorld(true);
   renderChecks(); renderDims(); updateTags(); syncUI(); updateToast();
