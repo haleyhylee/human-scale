@@ -97,29 +97,35 @@ function bellyReach(E) {
   const A = S.A, back = (S.torsoBack || 0) + (S.bellyPush || 0); S.handShort = false; S.squatD = 0; S.kneel = 0; SQUAT.d = 0; SQUAT.kn = 0; if (!E || !S.plan || (typeof restSit === 'function' && restSit()) || S.mode !== 'use' || S.place === 'hand' || carried()) return;
   const lim = (A.upperArm + A.forearm) * 0.995, f0 = E.flex || 0; let over = 0;
   const p0 = PP(), mf = p0.maxFlex ?? (p0.seated ? 25 : 60), top = Math.max(f0 + 16, Math.min(mf, bodyClearFlex(A, p0, mf))); let seen = false; // lean on, as far as the body clears the product: the point the hand goes to can sit lower than the one the reach was judged by (a lamp's switch under its shade), and a tall person must bow further for it
-  for (let f = f0; f <= top; f += 2) { const P = basePose(A, p0, f, 1), g = handGoal(S.plan, -1, P, P.shR); if (!g) { if (S.plan.kind !== 'press') return; continue; } seen = true; over = g.W.distanceTo(P.shR) - lim; if (over <= 0) { E.flex = f; return; } }
-  if (seen && f0 > 0) for (let f = f0 - 2; f >= 0; f -= 2) { const P = basePose(A, p0, f, 1), g = handGoal(S.plan, -1, P, P.shR); if (g && g.W.distanceTo(P.shR) <= lim) { E.flex = f; return; } } // something high (a shelf above the shoulder): leaning in less, not more, brings it nearer
-  if (!seen) return;
+  const lowDoor = S.look === 'washer' && S.style !== 'top' && dv('wact') === 'load'; // a front loader's door, low on the front: knelt down to, not bowed into
+  const bow = () => { for (let f = f0; f <= top; f += 2) { const P = basePose(A, p0, f, 1), g = handGoal(S.plan, -1, P, P.shR); if (!g) { if (S.plan.kind !== 'press') return 'stop'; continue; } seen = true; over = g.W.distanceTo(P.shR) - lim; if (over <= 0) { E.flex = f; if (S.look === 'washer' && S.style === 'top' && dv('wact') === 'load') { const c = E.checks.find((x) => x.k === L('손 닿기', 'Reach')); if (c && c.level === 'bad') { c.v = A.seated ? L(`앉은 채 ${Math.round(f)}° 숙여 통 안에 겨우 닿아요`, `Leaning ${Math.round(f)}° from the seat, just reaching into the tub`) : L(`배를 세탁기 모서리에 대고 ${Math.round(f)}° 숙여야 통 안에 닿아요`, `Leaning ${Math.round(f)}° over, the belly against the rim, to reach into the tub`); c.level = 'warn'; E.verdict = E.checks.some((x) => x.level === 'bad') ? 'bad' : 'warn'; E.summary = c.v; } } return true; } } return false; }; // a top loader: leaning over its rim, belly on it, is how it is used
+  if (lowDoor && !A.seated && !p0.seated) seen = true; else if (bow()) return;
+  if (seen && f0 > 0 && !lowDoor) for (let f = f0 - 2; f >= 0; f -= 2) { const P = basePose(A, p0, f, 1), g = handGoal(S.plan, -1, P, P.shR); if (g && g.W.distanceTo(P.shR) <= lim) { E.flex = f; return; } } // something high (a shelf above the shoulder): leaning in less, not more, brings it nearer
+  if (!seen && !((lowDoor || S.look === 'shoecab') && E.targetLocal && E.targetLocal.y < 0.6 && !A.seated && !p0.seated)) return; // no hand goal standing, but it lies low (the bottom shelf of a rack): still try getting down to it
   if (!A.seated && !p0.seated) { // still short, and it lies low: crouch, bending the knees, with the back no further over than it needs
     const lowF = Math.max(f0, top);
     const dMax = 0.62 * (A.thigh + A.shank); let best = null;
+    const downReach = () => { const rc = E.checks.find((x) => x.k === L('손 닿기', 'Reach')); if (rc && rc.level === 'bad') { rc.v = L('몸을 낮추면 손이 닿아요', 'Reached once down low'); rc.level = 'good'; E.verdict = E.checks.reduce((v, x) => (RANK[x.level] > RANK[v] ? x.level : v), 'good'); E.summary = (E.checks.find((x) => x.level === E.verdict) || E.checks[0]).v; } }; // the stand-up verdict no longer holds once down low
     const lowGaze = (f) => { const c = E.checks.find((x) => x.k === L('시선', 'Gaze')); if (!c || !E.targetLocal) return; const d = cmi(basePose(A, p0, f, 1).eye.distanceTo(E.targetLocal)); c.v = L(`몸을 낮춰 눈에서 ${d}cm · 고개를 숙여 내려다봐요`, `${d} cm from the eyes once down · looking down, head bowed`); c.level = 'info'; }; // down low, the eyes come down with the body: the standing figure no longer holds
-    const pb = new THREE.Box3(); { product.updateMatrixWorld(true); human.updateMatrixWorld(true); const wb = mainBox(); for (let i = 0; i < 8; i++) pb.expandByPoint(human.worldToLocal(new V3(i & 1 ? wb.max.x : wb.min.x, i & 2 ? wb.max.y : wb.min.y, i & 4 ? wb.max.z : wb.min.z))); }
+    const pb = new THREE.Box3(); { const sw = []; product.traverse((o) => { if (o.userData.swingDoor && o.visible) { sw.push(o); o.visible = false; } }); product.updateMatrixWorld(true); human.updateMatrixWorld(true); const wb = mainBox(); sw.forEach((o) => (o.visible = true)); /* a door swung open stands aside: knelt beside, not counted as the cabinet */ for (let i = 0; i < 8; i++) pb.expandByPoint(human.worldToLocal(new V3(i & 1 ? wb.max.x : wb.min.x, i & 2 ? wb.max.y : wb.min.y, i & 4 ? wb.max.z : wb.min.z))); }
     const kneeIn = (P) => P.legs.some((l) => [l.knee, l.knee.clone().lerp(l.ankle, 0.35), l.knee.clone().lerp(l.hip, 0.35)].some((q) => pb.distanceToPoint(q) < 0.1)); // the bent knees (and the leg either side) kept clear of the product: no crouching into a low cabinet
     { const P0 = basePose(A, p0, f0, 1), g0 = handGoal(S.plan, -1, P0, P0.shR); // on the floor (a pet's bowl): down on one knee, the back bent no further than it needs
-      if (g0 && g0.W.y < 0.3) { SQUAT.kn = 1; let kf = null;
+      if ((g0 ? g0.W.y : E.targetLocal ? E.targetLocal.y : 9) < (lowDoor ? 0.6 : S.look === 'shoecab' ? 0.45 : 0.3)) { SQUAT.kn = 1; let kf = null;
+        const chestIn = (P) => [P.headCenter, P.shL, P.shR].some((q) => pb.distanceToPoint(q) < 0.08) || [0, 0.2, 0.4, 0.6].some((t) => pb.distanceToPoint(P.neckBase.clone().lerp(P.pelvis, t)) < 0.13); // a tall person on their knees: the chest and head stay out of the cabinet's top
         const footIn = (P) => P.legs.some((l) => [l.ankle, l.ankle.clone().add(new V3(0, -0.04, 0.12))].some((q) => pb.distanceToPoint(q) < 0.04)); // the planted foot beside it, not in it
-        for (const ft of [[1.9, 0.95], [2.8, 0.8], [1.9, 0.45], [3.4, 0.3]]) { SQUAT.kf = ft; // the planted foot beside it: ahead, or wider, or nearer, for a broad one
+        for (const ft of [[1.9, 0.95], [2.8, 0.8], [1.9, 0.45], [3.4, 0.3], 'both']) { if (ft === 'both' && kf) break; SQUAT.kf = ft; // the planted foot beside it: ahead, or wider, or nearer, for a broad one
           for (const kz of [0.24, 0.18, 0.12, 0.06, 0]) { SQUAT.kz = kz; // nearer on the knees if it can be, so the back need not go flat
-            for (let f = 0; f <= 70; f += 3) { const P = basePose(A, p0, f, 1), g = handGoal(S.plan, -1, P, P.shR); if (g && g.W.distanceTo(P.shR) <= lim) { if (!kneeIn(P) && !footIn(P) && (!kf || f < kf.f - 2)) kf = { f, kz, ft }; break; } } } }
+            for (let f = 0; f <= 70; f += 3) { const P = basePose(A, p0, f, 1), g = handGoal(S.plan, -1, P, P.shR); if (g && g.W.distanceTo(P.shR) <= lim) { if (!kneeIn(P) && !footIn(P) && !chestIn(P) && (!kf || f < kf.f - 2)) kf = { f, kz, ft }; break; } } } }
         SQUAT.kn = 0; SQUAT.kz = 0; SQUAT.kf = null;
-        if (kf) { S.kneel = 1; S.kneelZ = kf.kz; S.kneelF = kf.ft; E.flex = kf.f; SQUAT.kn = 1; SQUAT.kz = kf.kz; SQUAT.kf = kf.ft; lowGaze(kf.f); SQUAT.kn = 0; SQUAT.kz = 0; SQUAT.kf = null; E.checks.push({ k: L('자세', 'Posture'), v: L('바닥에 있어 한쪽 무릎을 꿇어야 닿아요', 'On the floor: reached down on one knee'), level: 'warn' }); if (RANK.warn > RANK[E.verdict]) E.verdict = 'warn'; return; } } }
+        if (kf) { S.kneel = 1; S.kneelZ = kf.kz; S.kneelF = kf.ft; E.flex = kf.f; SQUAT.kn = 1; SQUAT.kz = kf.kz; SQUAT.kf = kf.ft; lowGaze(kf.f); SQUAT.kn = 0; SQUAT.kz = 0; SQUAT.kf = null; downReach(); E.checks.push({ k: L('자세', 'Posture'), v: S.look === 'shoecab' ? (kf.ft === 'both' ? L('낮은 칸이라 두 무릎을 꿇어야 닿아요', 'A low shelf: reached kneeling on both knees') : L('낮은 칸이라 한쪽 무릎을 꿇어야 닿아요', 'A low shelf: reached down on one knee')) : lowDoor ? (kf.ft === 'both' ? L('투입구가 낮아 두 무릎을 꿇어야 닿아요', 'The door is low: reached kneeling on both knees') : L('투입구가 낮아 한쪽 무릎을 꿇어야 닿아요', 'The door is low: reached down on one knee')) : kf.ft === 'both' ? L('바닥에 있어 두 무릎을 꿇어야 닿아요', 'On the floor: reached kneeling on both knees') : L('바닥에 있어 한쪽 무릎을 꿇어야 닿아요', 'On the floor: reached down on one knee'), level: 'warn' }); if (RANK.warn > RANK[E.verdict]) E.verdict = 'warn'; return; } } }
     for (let d = 0.05; d <= dMax + 1e-6; d += 0.05) { SQUAT.d = d;
       for (let f = Math.min(f0, 20); f <= lowF; f += 3) { const P = basePose(A, p0, f, 1), g = handGoal(S.plan, -1, P, P.shR); if (g && g.W.distanceTo(P.shR) <= lim) { if (kneeIn(P)) break; const c = (f / 60) ** 2 + (d / dMax) ** 2; if (!best || c < best.c) best = { d, f, c }; break; } } } // the crouch and the bend shared out: neither a stiff-legged bow nor a frog's squat with the back flat
     SQUAT.d = 0;
-    if (best) { const { d, f } = best; S.squatD = d; E.flex = f; SQUAT.d = d; lowGaze(f); SQUAT.d = 0; E.checks.push({ k: L('자세', 'Posture'), v: L(`무릎을 ${cmi(d)}cm 굽혀 쪼그려 앉아야 닿아요`, `Reached crouching, the knees bent ${cmi(d)} cm`), level: d > 0.2 ? 'warn' : 'info' }); if (d > 0.2 && RANK.warn > RANK[E.verdict]) E.verdict = 'warn'; return; }
+    if (best) { const { d, f } = best; S.squatD = d; E.flex = f; SQUAT.d = d; lowGaze(f); SQUAT.d = 0; downReach(); E.checks.push({ k: L('자세', 'Posture'), v: L(`무릎을 ${cmi(d)}cm 굽혀 쪼그려 앉아야 닿아요`, `Reached crouching, the knees bent ${cmi(d)} cm`), level: d > 0.2 ? 'warn' : 'info' }); if (d > 0.2 && RANK.warn > RANK[E.verdict]) E.verdict = 'warn'; return; }
   }
-  S.handShort = true; const cm = (over * 100).toFixed(1); E.checks.unshift({ k: L('손', 'Reach'), v: back >= 0.003 ? L(`배 때문에 뒤로 물러나 손이 ${cm}cm 모자라 닿지 않아요`, `Stood back for the belly, the hand falls ${cm} cm short`) : L(`팔을 뻗어도 손이 ${cm}cm 모자라 닿지 않아요`, `Even at full stretch the hand falls ${cm} cm short`), level: 'bad' }); E.verdict = 'bad'; E.summary = E.checks[0].v;
+  if (lowDoor && !A.seated && !p0.seated && bow()) return; // could not get down to it: bowed in as far as it goes
+  if (!(over > 0.0005) && E.targetLocal) over = Math.max(0.005, E.targetLocal.distanceTo(basePose(A, p0, top, 1).shR) - lim); // no hand goal was found at all: the shortfall from the shoulder
+  S.handShort = true; if (E.checks.some((x) => x.k === L('손 닿기', 'Reach') && x.level === 'bad')) return; /* the reach check already says it falls short: not said twice with another number */ const cm = (over * 100).toFixed(1); E.checks.unshift({ k: L('손', 'Reach'), v: back >= 0.003 ? L(`배 때문에 뒤로 물러나 손이 ${cm}cm 모자라 닿지 않아요`, `Stood back for the belly, the hand falls ${cm} cm short`) : L(`팔을 뻗어도 손이 ${cm}cm 모자라 닿지 않아요`, `Even at full stretch the hand falls ${cm} cm short`), level: 'bad' }); E.verdict = 'bad'; E.summary = E.checks[0].v;
 }
 /* a full-length mirror: which part of the body the eye sees in it. Side on, the eye's ray to the glass bounces to the body; equally, a straight line from the eye to the body's reflection must cross the glass */
 function fmirSee(A, b0, lay) {
@@ -371,7 +377,7 @@ function evaluate() {
   const tw = targetWorld(), tl = human.worldToLocal(tw.clone());
   out.target = tw; out.targetLocal = tl;
   const mf = p.maxFlex ?? (p.seated ? 25 : 60), cf = bodyClearFlex(A, p, mf), rs = reachSolve(A, p, tl, cf); // no deeper than the body clears the product
-  if (cf < mf && !rs.ok) rs.blocked = true;
+  if (cf < mf && !rs.ok && tl.y < shY) rs.blocked = true; // bowing into it only matters for something below the shoulder: overhead, crouching cannot help
   out.flex = rs.f;
   const ty = tl.y, careful = p.kind === 'elder' || p.seated, flexWarn = careful ? 6 : 10;
   const [reachTxt, reachLv] = reachText(rs, A, careful);
@@ -380,7 +386,7 @@ function evaluate() {
   const nm = typeof tgLabel === 'function' ? tgLabel() : cupInHand() ? L('출수구', 'Outlet') : S.source === 'box' && holder.userData.handle ? L('손잡이', 'Handle') : L('조작부', 'Control');
   const handNm = cupInHand() ? L('컵 든 손', 'Cup hand') : L('손', 'Hand');
   let zoneTxt, zoneLv;
-  if (ty > eyeY) { zoneTxt = L(`눈높이보다 ${cmi(ty - eyeY)}cm 높아요`, `${cmi(ty - eyeY)} cm above eye level`); zoneLv = 'bad'; }
+  if (ty > eyeY) { zoneTxt = L(`눈높이보다 ${cmi(ty - eyeY)}cm 높아요`, `${cmi(ty - eyeY)} cm above eye level`); zoneLv = S.source === 'box' && ['strap', 'busbell'].includes(S.look) && rs.ok ? (S.look === 'strap' ? 'info' : 'warn') : 'bad'; if (zoneLv !== 'bad') zoneTxt += L(' · 팔을 들어 닿아요', ', reached with the arm raised'); } // a strap is meant to be overhead: only out of reach is wrong
   else if (ty > shY + 0.015) { zoneTxt = L(`어깨보다 ${cmi(ty - shY)}cm 높아 팔을 들어야 해요`, `${cmi(ty - shY)} cm above the shoulder, the arm has to lift`); zoneLv = 'warn'; }
   else if (ty >= elY - 0.15) { zoneTxt = ty >= elY ? L('팔꿈치~어깨 사이라 편해요', 'between elbow and shoulder, comfortable') : L(`팔꿈치보다 ${cmi(elY - ty)}cm 아래 · 편한 높이예요`, `${cmi(elY - ty)} cm below the elbow, comfortable`); zoneLv = 'good'; }
   else { zoneTxt = L(`팔꿈치보다 ${cmi(elY - ty)}cm 낮아요`, `${cmi(elY - ty)} cm below the elbow`); zoneLv = rs.f > flexWarn ? 'warn' : 'info'; }
@@ -407,7 +413,8 @@ function evaluate() {
     if (atDesk()) add(L('접근', 'Access'), L('책상 아래 무릎 공간으로 가까이 앉아요', 'Knees go under the desk, so you sit close'), 'good');
     else if (S.place === 'table') add(L('접근', 'Access'), L('테이블 아래 무릎 공간으로 가까이 다가가요', 'Knees go under the table, so you get close'), 'good');
     else if (S.place === 'counter') add(L('접근', 'Access'), L('조리대 아래 무릎 공간이 없어 멀리서 팔을 뻗어요', 'No knee space under the counter, so you reach from afar'), 'warn');
-    else add(L('접근', 'Access'), L('바닥 제품이라 몸을 숙이기 어려워요', 'On the floor, hard to lean down to'), rs.f > flexWarn ? 'warn' : 'info');
+    else if (ty < 0.6) add(L('접근', 'Access'), L('바닥 제품이라 몸을 숙이기 어려워요', 'On the floor, hard to lean down to'), rs.f > flexWarn ? 'warn' : 'info');
+    else add(L('접근', 'Access'), L('발판과 무릎 때문에 바짝 다가가기 어려워요', 'The footrests and knees keep you from pulling right up to it'), 'info'); // a floor-standing thing with its control up high: the trouble is getting close, not bending down
   }
   if (S.shape === 'laptop' && holder.userData.laptop) { // screens on laptops sit low
     const top = sy + holder.userData.laptop.screenTop * S.scale, gap = eyeY - top;

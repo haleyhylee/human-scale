@@ -81,6 +81,9 @@ function refresh(o = {}) {
   if (S._relayout && !S._relBusy) { S._relBusy = true; try { for (let i = 0; i < 4 && S._relayout; i++) { S._relayout = false; refresh(o); } } finally { S._relBusy = false; S._relayout = false; } return; } // laid out again: sat back from a loft's desk
   if (typeof lyingFlat === 'function' && lyingFlat() && !S._lieBusy) { const key = [S.persona, S.height, S.bmi, S.pkey, S.scale].join('|'); if (key !== S._lieKey) { S._lieKey = key; S._lieBusy = true; try { refresh(o); } finally { S._lieBusy = false; } return; } } // lying in bed or in a tent: laid out again once this body's pose is on it (the first pass measured the last one)
   if (S.source === 'box' && ['pinmic', 'medal', 'earbud', 'headset'].includes(S.look) && S.place === 'head') { human.updateMatrixWorld(true); buildProduct(); placeExtras(pose); } // a pin mic is laid on this body's skin: built again on the pose just set
+  if (!CMP.busy && cmpWant()) { cmpBuild(); CMP.busy = true; try { return refresh(o); } finally { CMP.busy = false; } } // a person to compare with: their poses worked out first, then this one's again
+  if (!CMP.busy && !cmpWant()) cmpClear();
+  if (!CMP.inB) { reachBuild(); if (CMP.info && cmpWant() && S.E) S.E.checks.push(CMP.info); }
   scene.updateMatrixWorld(true);
   renderChecks(); renderDims(); updateTags(); syncUI(); updateToast();
   if (o.refit === 'soft' ? softFit() : o.refit) fitView();
@@ -268,6 +271,7 @@ const furnHintText = () => ({
   beanbag: L('H는 앉아서 꺼졌을 때의 좌면 높이예요. 빈백 전체는 이보다 높아요.', 'H is the seat once it gives way under you. The bag itself is taller.'),
 })[furn()] || (S.shape === 'chair' ? L('H는 좌면 높이예요. 사용하기에서는 사람이 직접 앉아요.', 'H is the seat height. In use, the person sits on it.') : L('H는 상판 높이예요. 사람 탭에서 서기·앉기를 바꿀 수 있어요.', 'H is the top height. Switch standing and sitting on the Person tab.'));
 function syncUI() {
+  if (typeof reachUI === 'function') reachUI();
   syncPenBtn(); syncGuidesBtn();
   const p = PERSONAS[S.persona], A = S.A, ring = S.shape === 'ring' && S.source === 'box';
   for (const b of $('personaChips').children) b.setAttribute('aria-pressed', String(b.dataset.persona === S.persona));
@@ -1193,7 +1197,7 @@ function tick() {
   human.updateMatrixWorld(true);
   const pose = poseNow(); S.pose = pose;
   applyPose(pose);
-  placeExtras(pose);
+  placeExtras(pose); cmpTick();
   if (renderer.xr.isPresenting) { if (typeof vrFrame === 'function') vrFrame(); renderer.render(scene, perspCam); return; } // in the headset: plain, the person's own body out of the way
   if (S.view === 'first') firstPerson(pose);
   else (isOrtho() ? controlsO : controlsP).update(dt); // the time since the last frame: the turntable turns as fast on a 120 Hz phone as on a 60 Hz screen

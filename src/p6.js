@@ -752,6 +752,8 @@ $('zoomOut').addEventListener('click', () => { camMoved = true; zoomView(1.25); 
 $('viewReset').addEventListener('click', () => { camMoved = false; refresh({ refit: true }); }); // only the view back to its start (turning, zoom, panning): every setting stays
 canvas.addEventListener('wheel', (e) => { if (S.view !== 'first') return; e.preventDefault(); zoomView(e.deltaY > 0 ? 1.08 : 1 / 1.08); }, { passive: false });
 segBind('postureSeg', 'posture', (v) => { S.posture = v; refresh({ refit: true }); });
+segBind('reachSeg', 'reach', (v) => { S.reachOn = v === 'on'; refresh(); });
+$('cmpSel').addEventListener('change', (e) => { S.cmp = e.target.value || null; refresh(); });
 $('personReset').addEventListener('click', resetPerson);
 $('hReset').addEventListener('click', () => { S.height = PERSONAS[S.persona].h; refresh(); });
 $('wReset').addEventListener('click', () => { S.bmi = PERSONAS[S.persona].bmi; refresh(); });

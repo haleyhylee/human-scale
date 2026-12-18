@@ -157,7 +157,7 @@ const floorFront = () => { if (S.source !== 'box' || !PUSHED.includes(S.look)) r
   const ff = Number.isFinite(zf) ? Math.min(0, Math.max(-0.6, zf - z0)) : 0; holder.userData.ffKey = key; holder.userData.ff = ff; return ff; };
 const gapUse = (d) => { if (S.place !== 'floor' || viewDistOn() || isFurniture() || d < 0) return d; const ff = floorFront(), v = S.surf && S.surf.gapD != null ? S.surf.gapD / 1000 : Math.max(0, d - ff); GAP_NOW = v; return v + ff; }; // the distance shown and set is from the toes to what stands on the floor // a set distance, or the usual one
 const viewDist = () => (S.surf && S.surf.viewD ? S.surf.viewD / 1000 : APPLIANCE_GAP[S.look] || 1);
-const wallDist = () => (S.surf && S.surf.wallD ? S.surf.wallD / 1000 : S.source === 'box' && ['elevcall', 'doorlock', 'lightswitch'].includes(S.look) ? 0.3 : S.source === 'box' && ['showerH', 'showerR'].includes(S.look) ? 0.5 : S.source === 'box' && S.look === 'shelf' ? dims().D + 0.35 : S.source === 'box' && S.look === 'frame' ? 1 : S.source === 'box' && S.look === 'tv' ? Math.max(1.2, ((PRESETS[S.pkey] && PRESETS[S.pkey].diag) || 65) * 0.0254 * 1.2) : Math.max(0.45, 1.1 * Math.max(rowExt().w, dims().H))); // from the wall to the person's toes (m)
+const wallDist = () => (S.surf && S.surf.wallD ? S.surf.wallD / 1000 : S.source === 'box' && ['elevcall', 'doorlock', 'lightswitch'].includes(S.look) ? 0.3 : S.source === 'box' && ['showerH', 'showerR'].includes(S.look) ? 0.5 : S.source === 'box' && S.look === 'changer' ? dims().D + 0.05 : S.source === 'box' && S.look === 'troll' ? 0.3 : S.source === 'box' && S.look === 'shelf' ? dims().D + 0.35 : S.source === 'box' && S.look === 'frame' ? 1 : S.source === 'box' && S.look === 'tv' ? Math.max(1.2, ((PRESETS[S.pkey] && PRESETS[S.pkey].diag) || 65) * 0.0254 * 1.2) : Math.max(0.45, 1.1 * Math.max(rowExt().w, dims().H))); // from the wall to the person's toes (m)
 const carried = () => S.place === 'hand' || S.place === 'head' || S.place === 'back'; // held in the hands, or worn on the head or the back
 const setDown = () => S.source === 'box' && (S.shape === 'ring' || S.look === 'paper' || S.screen); // things that are held, or laid flat on the desk: a ring, a sheet, a phone, a tablet
 const deskItem = () => atDesk() && setDown();
@@ -350,8 +350,8 @@ const DETAIL = {
     { k: 'oplay', ko: '재생 동작', en: 'On Play', opts: [['type', '타이핑', 'Typing'], ['lean', '뒤로 기대기', 'Recline']], def: 'lean' }, { ...DR('lean', '기대는 각도', 'Recline angle', 5, 25, 15, 1, '°'), show: () => dv('oplay') === 'lean' },
     { k: 'ofoot', ko: '발받침', en: 'Footrest', opts: [['off', '없음', 'Off'], ['ring', '의자 링', 'Ring on chair'], ['stool', '바닥 발판', 'Floor footrest']], def: 'off' }, { ...DR('ofootH', '발받침 높이', 'Footrest height', 100, 320, 180, 5), show: () => dv('ofoot') !== 'off' },
     FRAME_ROW('same', 'def')], // at a desk with a monitor, keyboard and mouse: typing
-  bench: [{ k: 'bback', ko: '등받이', en: 'Backrest', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }, { k: 'barm', ko: '팔걸이', en: 'Armrests', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' },
-    { k: 'bslat', ko: '좌판', en: 'Slats', opts: [['wood', '나무', 'Wood'], ['solid', '제품색', 'Product colour']], def: 'wood' }, FRAME_ROW('solid')],
+  bench: [{ k: 'bkind', ko: '종류', en: 'Kind', opts: [['park', '공원 벤치', 'Park bench'], ['entry', '현관 벤치', 'Entry bench']], def: 'park' }, { k: 'bback', ko: '등받이', en: 'Backrest', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on', show: () => dv('bkind') !== 'entry' }, { k: 'barm', ko: '팔걸이', en: 'Armrests', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on', show: () => dv('bkind') !== 'entry' },
+    { k: 'bslat', ko: '좌판', en: 'Slats', opts: [['wood', '나무', 'Wood'], ['solid', '제품색', 'Product colour']], def: 'wood' }, { ...FRAME_ROW('solid'), show: () => dv('bkind') !== 'entry' }],
   chair: [{ k: 'form', ko: '형태', en: 'Form', opts: [['legs', '다리', 'Legs'], ['solid', '솔리드', 'Solid'], ['frame', '프레임', 'Frame']], def: 'legs' }, DR('backH', '등받이 높이(좌면 위)', 'Backrest above seat', 150, 600, 400, 5), DR('seatT', '좌판 두께', 'Seat thickness', 12, 80, 30), DR('legT', '다리 굵기', 'Leg thickness', 15, 70, 32), MAT_ROW, ANOD_ROW, { ...FRAME_ROW('solid', true), show: () => !['solid', 'cyl', 'cube'].includes(dv('form')) }],
   pstool: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cyl', '원기둥', 'Cylinder'], ['cube', '큐브', 'Cube'], ['frame', '프레임', 'Frame'], ['legs', '다리', 'Legs']], def: 'cyl' }, DR('seatT', '좌판 두께', 'Seat thickness', 15, 90, 40), DR('legT', '다리 굵기', 'Leg thickness', 15, 60, 28), MAT_ROW, ANOD_ROW, { ...FRAME_ROW('solid', true), show: () => !['solid', 'cyl', 'cube'].includes(dv('form')) }],
   stool: [{ k: 'btable', ko: '바 테이블', en: 'Bar table', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }, DR('btH', '바 테이블 높이', 'Bar table height', 850, 1250, () => clamp(Math.round((S.h + 300) / 5) * 5, 850, 1250), 5), DR('ringH', '발받침 높이 (바닥에서)', 'Footrest height (from floor)', 100, 1000, () => Math.round(Math.max(180, S.h - 310) / 5) * 5, 5), DR('seatT', '좌판 두께', 'Seat thickness', 15, 90, 50), DR('legT', '다리 굵기', 'Leg thickness', 15, 60, 26), MAT_ROW, ANOD_ROW, { ...FRAME_ROW('solid', true), show: () => !['solid', 'cyl', 'cube'].includes(dv('form')) }],
@@ -399,7 +399,7 @@ const DETAIL = {
     { k: 'kscr', ko: '화면', en: 'Screen', opts: [['21', '21.5인치', '21.5"'], ['24', '24인치', '24"'], ['27', '27인치', '27"'], ['32', '32인치', '32"']], def: '24', apply: true },
     { ...DR('ktilt', '화면 기울기(수직 기준)', 'Screen tilt (from upright)', 0, 45, 15, 1, '°'), apply: true }, DR('krad', '모서리 R', 'Corner radius', 0, 40, 5)],
   fridge: [{ k: 'fdoor', ko: '도어', en: 'Doors', opts: [['4', '4도어 (양문형)', 'Four doors'], ['2', '2도어 (아래 냉동)', 'Two doors, freezer below'], ['2t', '2도어 (위 냉동)', 'Two doors, freezer on top']], def: '4', apply: true }], // two: the right column alone, a narrower fridge
-  washer: [{ k: 'dryer', ko: '건조기', en: 'Dryer on top', opts: [['off', '없음', 'No'], ['on', '위에 올리기', 'Stacked']], def: 'off', apply: true }],
+  washer: [{ k: 'dryer', ko: '건조기', en: 'Dryer on top', opts: [['off', '없음', 'No'], ['on', '위에 올리기', 'Stacked']], def: 'off', apply: true, show: () => !S.style }, { k: 'wact', ko: '동작', en: 'Action', opts: [['load', '빨래 넣고 꺼내기', 'Loading laundry'], ['dial', '조작부 누르기', 'Pressing the controls']], def: 'dial', show: () => dv('dryer') !== 'on' }],
   humidifier: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cyl', '원통', 'Round'], ['cube', '큐브', 'Square']], def: 'cyl' }],
   carseat: [{ k: 'wheels', ko: '바퀴', en: 'Wheels', opts: [['off', '차 좌석', 'In a car'], ['on', '전동카트', 'On a scooter']], def: 'off', apply: true },
     { ...DR('recline', '등받이 기울기 (°)', 'Backrest recline (°)', 5, 45, 22, 1), apply: true }, { ...DR('headH', '헤드레스트 높이', 'Headrest height', 0, 140, 90, 5), apply: true }, { ...DR('headA', '헤드레스트 각도 (°)', 'Headrest angle (°)', -10, 30, 8, 1), apply: true }, FRAME_ROW('solid')],
@@ -540,7 +540,8 @@ function detApply0() {
   else if (S.look === 'fridge') { const fd = dv('fdoor'); [S.w, S.d, S.h, S.ctrl] = fd === '2t' ? [550, 600, 1430, 790] : fd === '2' ? [600, 700, 1850, 1150] : [910, 700, 1850, 1150]; } // a studio fridge: lower, the fridge's handle at the top of its door
   else if (S.look === 'window') { if (dv('wfull') === 'on') S.h = Math.round(winWallH() / (S.scale || 1)); else if (S.h >= 2000) S.h = 1200; } // floor to ceiling, or back to a window's height
   else if (S.look === 'locker') S.ctrl = lockerCtrl(); // the handle on the top row's door
-  else if (S.look === 'washer') { const on = dv('dryer') === 'on'; S.h = on ? 1880 : 850; S.ctrl = on ? 940 : 800; } // a dryer stacked on top: the controls on the strip between them
+  else if (S.look === 'washer' && !S.style) { const on = dv('dryer') === 'on'; S.h = on ? 1880 : 850; S.ctrl = on ? 940 : 800; }
+  else if (S.look === 'shoecab' && dv('scstyle') !== ((S.det && S.det._sc) || 'tall')) { const st = dv('scstyle'); [S.w, S.d, S.h, S.ctrl] = st === 'low' ? [1000, 350, 900, 700] : st === 'open' ? [800, 300, 800, 400] : [900, 350, 1800, 1000]; S.det = { ...S.det, _sc: st }; } // each kind its usual size // a dryer stacked on top: the controls on the strip between them
   else if (S.look === 'bed') { const b = bedLay(); S.w = Math.round(b.W * 1000); S.d = Math.round(b.D * 1000); S.h = Math.round(b.H * 1000); S.ctrl = Math.round(b.top * 1000); } // the mattress size and the frame set the box
   else if (S.look === 'tshirt') { const t = teeLay(); S.w = Math.round(t.W * 1000); S.h = Math.round(t.H * 1000); S.d = Math.round(t.D * 1000); } // the size chart and the fit set the outline
   else if (S.look === 'fmirror') { if (dv('stand') !== 'swing' && (+dv('tilt') || 0) < 3) S.det = { ...S.det, tilt: 3 }; S.d = Math.round(fmirLay(S.w / 1000, S.h / 1000).d * 1000); } // leaned on its leg it can't stand upright or tip forward
@@ -2795,6 +2796,7 @@ function drum(own, cx, cy, R) { // a front-loader's door: a dark ring and the gl
   own(new THREE.CylinderGeometry(R * 0.68, R * 0.68, 0.004, 48).rotateX(Math.PI / 2).translate(cx, cy, -0.02), steel);
 }
 function washerGeo(group, W, D, H) {
+  if (S.style === 'top') return topWasherGeo(group, W, D, H); if (S.style === 'dryer') return cdryerGeo(group, W, D, H);
   const own = meshIn(group), on = dv('dryer') === 'on', uh = on ? (H - 0.08) / 2 : H, r = Math.min(0.03, W * 0.05);
   const unit = (y0, h, panel) => {
     own(new RoundedBoxGeometry(W, h, D, 3, r).translate(0, y0 + h / 2, -D / 2), mats.foam);
@@ -2806,6 +2808,10 @@ function washerGeo(group, W, D, H) {
       own(new RoundedBoxGeometry(W * 0.22, 0.04, 0.004, 2, 0.002).translate(-W * 0.31, y0 + 0.07, 0.002), mats.trim); // the filter hatch, low down
     }
   };
+  if (!on && dv('wact') === 'load') { // the door swung open, reached into for the laundry
+    const cy = H * 0.44, R = Math.min(W * 0.44, H * 0.31); own(holedFront(W, H, D, r, 0, cy, R * 0.8), mats.foam); openPorthole(own, 0, cy, R); wDoorLeaf(group, own, 0, cy, R, 0);
+    const py = H - Math.min(0.11, H * 0.13); own(new RoundedBoxGeometry(W * 0.22, 0.07, 0.006, 2, 0.003).translate(-W * 0.31, py, 0.003), mats.trim); own(new THREE.BoxGeometry(W * 0.18, 0.018, 0.004).translate(W * 0.27, py + 0.008, 0.002), darkGloss); own(new THREE.CylinderGeometry(0.022, 0.022, 0.016, 40).rotateX(Math.PI / 2).translate(0, S.ctrl / 1000, 0.008), darkGloss);
+    group.userData.ctrlPt = new V3(0, cy - R * 0.35, -0.07); return; }
   if (!on) { unit(0, H, true); own(new THREE.CylinderGeometry(0.022, 0.022, 0.016, 40).rotateX(Math.PI / 2).translate(0, S.ctrl / 1000, 0.008), darkGloss); group.userData.ctrlZ = 0.016; return; } // the dial, at the set height (its face 16 mm out)
   unit(0, uh, false); unit(H - uh, uh, false);
   own(new RoundedBoxGeometry(W, 0.08, D - 0.01, 2, 0.004).translate(0, uh + 0.04, -D / 2), darkGloss); // the control strip between them
@@ -4314,6 +4320,7 @@ function kioskGeo(group, W0, D0, H0) {
    the back of slats leaning back 15°, armrests on the side frames */
 const BENCH_SD = 0.45; // the seat's depth, front to back
 function benchGeo(group, W, D, H, M) {
+  if (dv('bkind') === 'entry') return entryBenchGeo(group, W, D, H);
   const own = meshIn(group), iron = frameMatOf(dv('fmat'), mats.foam), wood = dv('bslat') === 'solid' ? M : TOP_MAT.wood;
   const back = dv('bback') !== 'off', arms = dv('barm') !== 'off', sd = Math.min(BENCH_SD, D - 0.03), bk = deg(15), bh = 0.42, st = 0.028;
   const bar = (a, b, w, t, m) => { const d = new V3().subVectors(b, a), l = d.length(); own(new RoundedBoxGeometry(w, l, t, 2, Math.min(w, t) * 0.3).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), d.normalize())).translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2), m); };
@@ -5266,6 +5273,7 @@ function controlWorld() {
   if (S.face === 'top') return new V3(0, sy + P.H, -topCtrlZ(P.D));
   if (coffeeLook() && S.face === 'front') return new V3(0, sy + ctrlM() + Math.max(0.02, (P.H - ctrlM()) * 0.55), 0.092); // a coffee machine's buttons on the front of the head, above the cup (not under it)
   if (lampCtrl()) return lampCtrl().add(new V3(0, sy, 0));
+  if (typeof ctrlOwn === 'function' && ctrlOwn()) return holder.userData.ctrlPt.clone().multiplyScalar(S.scale).add(new V3(0, sy, 0)); // batch I: the point each one sets
   if (S.source === 'box' && S.look === 'dishwasher' && holder.userData.ctrlPt) return holder.userData.ctrlPt.clone().multiplyScalar(S.scale).add(new V3(0, sy, 0)); // a countertop dishwasher's buttons on the cabinet's top rail, at its right end
   return new V3(0, sy + ctrlM(), (holder.userData.ctrlZ || 0) * S.scale); // on the control's own face (a dial stands off the front)
 }

@@ -503,6 +503,10 @@ function poseNow() {
     if (g && !(S.place === 'hand' || carried()) && S.handShort && g.W.distanceTo(sh) > (A.upperArm + A.forearm) * 0.997) g = null; // stood back for the belly, the hand can no longer get there: it stays down (the checks say it is out of reach)
     if (!g && s > 0 && SQUAT.kn > 0 && !lie && !A.seated) { const fl = kneelHand(A, P, s, sh); // down on one knee: the free hand on the floor beside, propping the body up (or on the raised knee if the floor is too far)
       const c = armIK(sh, restW.clone().lerp(fl.W, SQUAT.kn), A, new V3(s * 0.4, 0, -1)); out = { ...c, q: Fr.q.clone().slerp(fl.F.q, SQUAT.kn), hp: blendPose(S.handRest, flatPose(), SQUAT.kn) }; }
+    if (!g && s > 0 && k > 0 && !lie && !A.seated && S.mode === 'use' && S.look === 'washer' && S.style === 'top' && dv('wact') === 'load') { // the free hand braced on the washer's front edge as the other reaches into the tub
+      const up = A.hd.palmT / 2 + 0.004; product.updateMatrixWorld(true); human.updateMatrixWorld(true); const e = human.worldToLocal(product.localToWorld(new V3(0, dims().H - 0.12 + 0.012, 0)));
+      const W = new V3(sh.x + s * 0.04, e.y + up + 0.012, e.z + 0.09 - 0.5 * A.hd.palmLen);
+      if (W.distanceTo(sh) <= (A.upperArm + A.forearm) * 0.97) { const F = handFrame(new V3(0, -1, 0), new V3(-s * 0.15, 0, 1)), c = armIK(sh, restW.clone().lerp(W, k), A, new V3(s * 0.4, 0, -1)); out = { ...c, q: Fr.q.clone().slerp(F.q, k), hp: blendPose(S.handRest, flatPose(), k) }; } }
     if (g) {
       if (S.place === 'hand' || carried()) clearOfTorso(g, A, P); // held: the hand (and what it holds) comes forward; a fixed goal: the person stood back instead (torsoNeed)
       const ch = armIK(sh, restW.clone().lerp(g.W, k), A, g.pole);
