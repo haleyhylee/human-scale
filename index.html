@@ -2829,6 +2829,16 @@ function seatedRest(A, P, s) {
   const at = (t) => l.hip.clone().lerp(l.knee, t).addScaledVector(up, profAt(pr, t) + A.hd.palmT / 2 + 0.004);
   const clear = (W) => { for (let y = W.y - 0.02; y <= W.y + 0.041; y += 0.015) for (const u of [-0.04, 0, 0.04]) if (W.z - 0.02 < torsoFrontAt(A, P, y, W.x + u)) return false; return true; };
   let t = 0.5; while (t < 0.72 && !clear(at(t))) t += 0.025; /* a heavy belly over the lap: the hand further down the thigh, clear of it */
+  const sfm = []; if (typeof surface !== 'undefined' && surface.visible && !isFurniture()) { surface.traverse((o) => { if (o.isMesh && o.visible) sfm.push(o); }); for (const g of [typeof holder !== 'undefined' && holder, typeof product !== 'undefined' && product]) if (g) g.traverse((o) => { if (o.isMesh && o.visible && !sfm.includes(o)) sfm.push(o); }); }
+  const rc = new THREE.Raycaster(), DN = new V3(0, -1, 0), HL = A.hd.palmLen + A.hd.fingers[2].L.reduce((a, b) => a + b, 0), pt = A.hd.palmT, hdp = Math.max(pt / 2, handDepth(A.hd, S.handRest || flatPose()));
+  const hitsAt = (p) => { const w = human.localToWorld(p.clone()); rc.set(w.clone().add(new V3(0, 1.5, 0)), DN); rc.far = 3; return rc.intersectObjects(sfm, false).map((h) => h.point.y - w.y); }; // what lies over this spot, as heights over it
+  const blocked = (W, dir) => { if (!sfm.length) return false; scene.updateMatrixWorld(true); const side = new V3().crossVectors(dir, new V3(0, 1, 0)).normalize(); for (const f of [0, 0.45, 0.9, 1]) for (const g of [-1.5, -1, -0.5, 0, 0.5, 1, 1.5]) { const hs = hitsAt(W.clone().addScaledVector(dir, f * HL).addScaledVector(side, g * A.hd.palmW)); if (hs.some((y) => y > -hdp + 0.001 && y < pt / 2 + 0.05)) return true; } return false; }; // a top face over the hand's bottom but within a slab's thickness of its top: the hand inside the table or the thing on it, or against its underside (a surface it lies on, just under it, does not count)
+  if (clear(at(t)) && blocked(at(t), d)) { /* a long-legged sitter: the thigh up under the table's top. The hand back toward the hip, or else up on the table beside the product */
+    let u = t; while (u > 0.2 && blocked(at(u), d)) u -= 0.05;
+    if (!blocked(at(u), d) && clear(at(u))) return { W: at(u), F: handFrame(up.clone().negate(), d.clone().add(new V3(-s * 0.15, 0, 0))) };
+    const fw = new V3(d.x, 0, d.z).normalize(), base = at(t), ez = human.worldToLocal(holder.localToWorld(new V3(0, 0, EDGE))).z + 0.015; // the wrist just in from the table's front edge
+    for (let dx = 0; dx <= 0.4; dx += 0.02) { const p = new V3(base.x + s * dx, base.y, ez), hs = hitsAt(p.clone().addScaledVector(fw, 0.3 * HL)).map((y) => y + base.y); if (!hs.length) continue; const W = new V3(p.x, Math.max(...hs) + handDepth(A.hd, flatPose()) + 0.003, ez); if (!blocked(W, fw)) return { W, F: handFrame(new V3(0, -1, 0), fw.clone().add(new V3(-s * 0.15, 0, 0))) }; }
+  }
   if (clear(at(t))) return { W: at(t), F: handFrame(up.clone().negate(), d.clone().add(new V3(-s * 0.15, 0, 0))) };
   /* still under it: the palm cupped over the knee instead, out past the belly */
   const kr = jointSizes(limbProfiles(A, PERSONAS[S.persona])).kn;
@@ -9196,7 +9206,7 @@ function edgeGrip(kind) {
   }
   inset = Math.min(inset, half - 0.002 - 0.5 * pl * Math.sin(a) - 0.5 * pw * Math.cos(a));
   const far = S.source === 'box' && S.look === 'book' && /^elder/.test(S.persona); // held out at arm's length (older eyes), the forearm comes in level under it: the hands further up its sides, its bottom corners clear below the wrists
-  const g = { a, inset, up: Math.max(far ? 0.065 : 0.1 * D3.H, 0.5 * pw * Math.sin(a) + 0.01) };
+  const g = { a, inset, up: Math.max(far ? 0.065 : 0.1 * D3.H, 0.5 * pw * Math.sin(a) + 0.01, 0.5 * pw) }; // high enough up its sides that a big hand's wrist stays clear of its bottom corners
   g.inset -= thumbClear(g); // both hands set out a little, so neither thumb cuts into the sheet's edge
   return g;
 }
@@ -11765,7 +11775,7 @@ function camSpec(P) {
     const gp = S.A.hd.palmT + 0.016, yr = H * 0.8, yf = H * 0.45; // the strap high at the back, in the web between thumb and index, slanting down to the front // the strap's ends where it turns back to the body, the zoom lever on top, the record key on the back: all kept clear
     return { box: [[-W / 2, W / 2, 0, H, -bl, 0], [W * 0.16, W * 0.28, H, H + 0.0045, -bl * 0.62 - 0.007, -bl * 0.62 + 0.007], [W / 2 - 0.0195, W / 2 - 0.0045, H * 0.4 - 0.0075, H * 0.4 + 0.0075, 0, 0.0045], [W / 2 - 0.006, W / 2 + gp * 0.6, yr - 0.012, yr + 0.012, 0.004, 0.016], [W / 2 - 0.006, W / 2 + gp + 0.003, yf - 0.012, yf + 0.012, -bl - 0.007, -bl + 0.005]], cyl: [[0, H * 0.56, lr * 1.12, -D, -bl]], idx: null, thumb: new V3(W / 2 - 0.014, H * 0.82, 0.001), tn: new V3(0, 0, 1), up: true, o: [[W / 2 - 0.012, W / 2 + pt + 0.003], [H - S.A.hd.palmLen - 0.022, H - S.A.hd.palmLen + 0.016], [-bl * 0.64, -bl * 0.5]], ang: [[-0.25, 0.45], [-0.4, 0.08], [-0.3, 0.3]], cl: [[1.15, 1.75], [0, 0.9], [0, 0.7]], touch: [0, 1, 2, 3], topLay: H, strapY: [yr, yf, bl], thumbUp: true, heel: true }; } // the whole hand under the strap (it crosses the palm, H × 0.6 up), the fingers leaning a little forward; the thumb round on the back (the face toward the person), up toward the sky, holding it
   const bd = Math.min(D * 0.62, 0.024), r = Math.min(H * 0.38, (D - bd) * 3);
-  return { box: [[-W / 2, W / 2, 0, H, -bd, 0]], cyl: [[-W * 0.1, H * 0.52, r + 0.008, -D - 0.15, -bd]], idx: new V3(W * 0.32, H + 0.003, -bd / 2), thumb: new V3(W * 0.41, H * 0.72, 0.001), tn: new V3(0, 0, 1), up: true, o: [[W / 2 - 0.015, W / 2 + 0.045], [-0.1, 0.02], [-0.05, 0.03]], ang: [[-0.45, 0.45], [-0.45, 0.45], [-1.4, 1.4]], cl: [[0, 1.6], [0, 1.6], [0, 1.1]], thumbLay: false, idxSide: W / 2, rest: [1.25, 1.35, 0.7] }; // the hand stood up under the right end, cupping it: the thumb up the back by the screen's right edge, the fingers round it, the index over the top onto the shutter
+  return { box: [[-W / 2, W / 2, 0, H, -bd, 0]], cyl: [[-W * 0.1, H * 0.52, r + 0.008, -D - 0.15, -bd]], idx: new V3(W * 0.32, H + 0.003, -bd / 2), thumb: new V3(W * 0.41, H * 0.72, 0.001), tn: new V3(0, 0, 1), up: true, o: [[W / 2 - 0.015, W / 2 + 0.045], [-0.1, 0.02], [-0.05, 0.03]], ang: [[-0.45, 0.45], [-0.45, 0.45], [-1.4, 1.4]], cl: [[0, 1.6], [0, 1.6], [0, 1.1]], thumbLay: false, idxSide: W / 2, idxArch: true, rest: [1.25, 1.35, 0.7] }; // the hand stood up under the right end, cupping it: the thumb up the back by the screen's right edge, the fingers round it, the index over the top onto the shutter
 }
 let camHoldMemo = null;
 /* the right hand fitted to the camera: searched for the hand's place and turn and the fingers' bend that puts the index fingertip on the
@@ -11807,6 +11817,14 @@ function camHold(P) {
   let best = null, bc = Infinity;
   for (let i = 0; i < 3000; i++) { const v = lim.map(([a, b]) => a + (b - a) * rnd()), c = cost(v); if (c < bc) { bc = c; best = v; } }
   for (let i = 0, s = 0.25; i < 4000; i++, s *= 0.9993) { const v = best.map((x, k) => clamp(x + (rnd() - 0.5) * s * (lim[k][1] - lim[k][0]), lim[k][0], lim[k][1])), c = cost(v); if (c < bc) { bc = c; best = v; } }
+  if (sp.idxArch) { // the hand and the other fingers stay as found; only the index's three joints are set again, into an arch that presses the shutter
+    const F = frame(best), th = thumbOf(F), ri = HD.fingers[0].r, ic = (a) => { const g = [best[9], best[10], best[11]], fp = fingerPts(HD, { f: [a, g, g.map((x) => x * 1.05), g.map((x) => x * 1.1)], tm: th.tm, tq: th.tq, t: th.t })[0];
+      const q = fp.map((h) => toP(F, h)); let pen = 0; for (let j = 0; j + 1 < q.length; j++) for (let t = 0; t <= 3; t++) { if (j === q.length - 2 && t === 3) continue; pen += pos(ri[Math.min(j, ri.length - 1)] - sd(q[j].clone().lerp(q[j + 1], t / 3))); }
+      return q[3].distanceTo(sp.idx.clone().add(new V3(0.003, ri[2] * 0.7, 0))) * 1000 * 2 + pen * 6000 + (pos(0.65 * (q[2].x - q[3].x) - (q[2].y - q[3].y)) + pos(q[1].y + 0.006 - q[2].y) + pos(q[3].x - q[2].x + 0.003)) * 1000 * 1.5; }; // the tip ending on the shutter, not past it; the knuckle before it the arch's top, the last bone coming down onto the button at 33° or more
+    let ba = [best[6], best[7], best[8]], bi = ic(ba); const il = [lim[6], lim[7], [0, 1.4]]; // the last joint may bend to 80°, as a fingertip pressing does
+    for (let i = 0; i < 1500; i++) { const a = il.map(([x, y]) => x + (y - x) * rnd()), c = ic(a); if (c < bi) { bi = c; ba = a; } }
+    for (let i = 0, s = 0.25; i < 2500; i++, s *= 0.998) { const a = ba.map((x, k) => clamp(x + (rnd() - 0.5) * s * (il[k][1] - il[k][0]), il[k][0], il[k][1])), c = ic(a); if (c < bi) { bi = c; ba = a; } }
+    best = [...best.slice(0, 6), ...ba, ...best.slice(9)]; }
   const r = cost(best, true), Hm = new THREE.Matrix4().makeBasis(r.F.x, r.F.y, r.F.z).setPosition(r.F.o);
   let strapX = null; if (sp.strapY != null) { const [yr, yf, bl] = sp.strapY, fq = fingerPts(HD, r.hp), pts = []; // the back of the hand where the strap crosses it, station by station front to back, so the strap can hug it
     for (const hx of [-0.5, 0.5]) for (let hy = 0; hy <= 1.0001; hy += 0.05) for (let hz = -0.5; hz <= 0.5001; hz += 0.05) pts.push([toP(r.F, new V3(hx * HD.palmT, hy * HD.palmLen, hz * HD.palmW)), 0.0012]);

@@ -696,6 +696,16 @@ function seatedRest(A, P, s) {
   const at = (t) => l.hip.clone().lerp(l.knee, t).addScaledVector(up, profAt(pr, t) + A.hd.palmT / 2 + 0.004);
   const clear = (W) => { for (let y = W.y - 0.02; y <= W.y + 0.041; y += 0.015) for (const u of [-0.04, 0, 0.04]) if (W.z - 0.02 < torsoFrontAt(A, P, y, W.x + u)) return false; return true; };
   let t = 0.5; while (t < 0.72 && !clear(at(t))) t += 0.025; /* a heavy belly over the lap: the hand further down the thigh, clear of it */
+  const sfm = []; if (typeof surface !== 'undefined' && surface.visible && !isFurniture()) { surface.traverse((o) => { if (o.isMesh && o.visible) sfm.push(o); }); for (const g of [typeof holder !== 'undefined' && holder, typeof product !== 'undefined' && product]) if (g) g.traverse((o) => { if (o.isMesh && o.visible && !sfm.includes(o)) sfm.push(o); }); }
+  const rc = new THREE.Raycaster(), DN = new V3(0, -1, 0), HL = A.hd.palmLen + A.hd.fingers[2].L.reduce((a, b) => a + b, 0), pt = A.hd.palmT, hdp = Math.max(pt / 2, handDepth(A.hd, S.handRest || flatPose()));
+  const hitsAt = (p) => { const w = human.localToWorld(p.clone()); rc.set(w.clone().add(new V3(0, 1.5, 0)), DN); rc.far = 3; return rc.intersectObjects(sfm, false).map((h) => h.point.y - w.y); }; // what lies over this spot, as heights over it
+  const blocked = (W, dir) => { if (!sfm.length) return false; scene.updateMatrixWorld(true); const side = new V3().crossVectors(dir, new V3(0, 1, 0)).normalize(); for (const f of [0, 0.45, 0.9, 1]) for (const g of [-1.5, -1, -0.5, 0, 0.5, 1, 1.5]) { const hs = hitsAt(W.clone().addScaledVector(dir, f * HL).addScaledVector(side, g * A.hd.palmW)); if (hs.some((y) => y > -hdp + 0.001 && y < pt / 2 + 0.05)) return true; } return false; }; // a top face over the hand's bottom but within a slab's thickness of its top: the hand inside the table or the thing on it, or against its underside (a surface it lies on, just under it, does not count)
+  if (clear(at(t)) && blocked(at(t), d)) { /* a long-legged sitter: the thigh up under the table's top. The hand back toward the hip, or else up on the table beside the product */
+    let u = t; while (u > 0.2 && blocked(at(u), d)) u -= 0.05;
+    if (!blocked(at(u), d) && clear(at(u))) return { W: at(u), F: handFrame(up.clone().negate(), d.clone().add(new V3(-s * 0.15, 0, 0))) };
+    const fw = new V3(d.x, 0, d.z).normalize(), base = at(t), ez = human.worldToLocal(holder.localToWorld(new V3(0, 0, EDGE))).z + 0.015; // the wrist just in from the table's front edge
+    for (let dx = 0; dx <= 0.4; dx += 0.02) { const p = new V3(base.x + s * dx, base.y, ez), hs = hitsAt(p.clone().addScaledVector(fw, 0.3 * HL)).map((y) => y + base.y); if (!hs.length) continue; const W = new V3(p.x, Math.max(...hs) + handDepth(A.hd, flatPose()) + 0.003, ez); if (!blocked(W, fw)) return { W, F: handFrame(new V3(0, -1, 0), fw.clone().add(new V3(-s * 0.15, 0, 0))) }; }
+  }
   if (clear(at(t))) return { W: at(t), F: handFrame(up.clone().negate(), d.clone().add(new V3(-s * 0.15, 0, 0))) };
   /* still under it: the palm cupped over the knee instead, out past the belly */
   const kr = jointSizes(limbProfiles(A, PERSONAS[S.persona])).kn;

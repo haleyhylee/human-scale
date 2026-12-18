@@ -5463,7 +5463,7 @@ function edgeGrip(kind) {
   }
   inset = Math.min(inset, half - 0.002 - 0.5 * pl * Math.sin(a) - 0.5 * pw * Math.cos(a));
   const far = S.source === 'box' && S.look === 'book' && /^elder/.test(S.persona); // held out at arm's length (older eyes), the forearm comes in level under it: the hands further up its sides, its bottom corners clear below the wrists
-  const g = { a, inset, up: Math.max(far ? 0.065 : 0.1 * D3.H, 0.5 * pw * Math.sin(a) + 0.01) };
+  const g = { a, inset, up: Math.max(far ? 0.065 : 0.1 * D3.H, 0.5 * pw * Math.sin(a) + 0.01, 0.5 * pw) }; // high enough up its sides that a big hand's wrist stays clear of its bottom corners
   g.inset -= thumbClear(g); // both hands set out a little, so neither thumb cuts into the sheet's edge
   return g;
 }
