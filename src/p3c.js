@@ -5595,7 +5595,7 @@ function twoHandHold(P) { // a box too big for one hand: upright in front of the
   const A = S.A, D3 = dims(), HD = A.hd;
   const elY = P.shR.y - A.upperArm, yh = elY + 0.03, zc = A.chestD / 2 + 0.07 + D3.D / 2;
   if (S.look === 'parcel' && S.source === 'box') { // carried like a parcel: the bottom just under the elbows, the palms up under its sides, fingers forward
-    const topX = handDepth(HD, flatPose()), pr = limbProfiles(A, PERSONAS[S.persona]); // the highest part of the open hand: the box rests on that, not into it
+    const topX = handDepth(HD, carryPose()), pr = limbProfiles(A, PERSONAS[S.persona]); // the highest part of the open hand: the box rests on that, not into it
     const back = (yb) => { let f = 0; for (let i = 0; i <= 8; i++) for (const u of [-0.45, -0.2, 0, 0.2, 0.45]) f = Math.max(f, torsoFrontAt(A, P, yb + (D3.H * i) / 8, u * D3.W)); return Math.max(A.chestD / 2 + 0.015, f + 0.01); }; // its back against the chest and belly, not into them
     let yb = elY - 0.05, zb = back(yb) + D3.D / 2, hz = D3.D * 0.08; // hz: the palms' middle in front of the box's middle
     const at = (s, yb) => { const F = handFrame(UP.clone(), new V3(-s * 0.35, 0, 1)), c = new V3(s * Math.max(0.05, D3.W / 2 - 0.05), yb - topX - 0.0015, zb + hz); return { F, W: c.addScaledVector(F.y, -0.5 * HD.palmLen) }; };
@@ -6027,7 +6027,7 @@ function handGoal(plan, s, P, sh) {
       return { F: h.F, W: h.W, pole: new V3(s * 0.6, -1, -0.3), hp: plan.hp };
     }
     case 'cam': return right ? camGoal(plan, P) : null; // the right hand round the camera; the left at rest
-    case 'box': { const h = twoHandHold(P).hand(s); return { F: h.F, W: h.W, pole: new V3(s * 0.6, -1, -0.3), hp: plan.hp }; }
+    case 'box': { const h = twoHandHold(P).hand(s); return { F: h.F, W: h.W, pole: new V3(s * 0.6, -1, -0.3), hp: S.look === 'parcel' && S.source === 'box' ? carryPose() : plan.hp }; }
     case 'hug': { const g = hugHold(P), h = g.hand(s); return { F: h.F, W: h.W, pole: g.long ? new V3(s * 1, -0.2, -0.3) : new V3(s * 1, -0.4, 0.15), hp: plan.hp }; }
     case 'type': case 'wash': case 'flat2': { const F = plan.frame(s); return { F, W: plan.at[right ? 0 : 1].clone().sub(inHand(F, plan.tip)), pole: plan.pole(s), hp: plan.hp }; }
     case 'press': {

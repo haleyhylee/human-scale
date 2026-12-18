@@ -774,6 +774,7 @@ const restPose = () => ({ f: [0, 1, 2, 3].map((i) => [deg(12 + 4 * i), deg(20 + 
 const pointPose = () => ({ f: [[deg(4), deg(4), deg(3)], ...[1, 2, 3].map(() => [deg(80), deg(100), deg(62)])], tm: new V3(0.55, 0.62, 0.55).normalize(), tq: new V3(0, 1, 0), t: [deg(20), deg(25)] });
 const showPose = () => ({ f: [0, 1, 2, 3].map((i) => [deg(6 + 3 * i), deg(10 + 4 * i), deg(6 + 2 * i)]), tm: new V3(0.3, 0.75, -0.6).normalize(), tq: new V3(0.6, 0, 0.8).normalize(), t: [deg(8), deg(10)] }); // relaxed open hand, for showing a ring
 const typePose = () => ({ f: [0, 1, 2, 3].map((i) => [deg(22 + 3 * i), deg(42), deg(18)]), tm: new V3(0.55, 0.72, -0.42).normalize(), tq: new V3(0.6, 0.1, 0.8).normalize(), t: [deg(8), deg(12)] }); // curled onto the keys, thumb over the space bar
+const carryPose = () => ({ f: [0, 1, 2, 3].map(() => [deg(2), deg(2), deg(2)]), tm: new V3(-0.04, 0.75, -0.66).normalize(), tq: new V3(0.5, 0, 0.86).normalize(), t: [deg(3), deg(3)] }); // a box carried on the palms: fingers and thumb laid out flat, the palm itself under it
 const flatPose = () => ({ f: [0, 1, 2, 3].map((i) => [deg(4 + i), deg(6 + i), deg(4)]), tm: new V3(0.15, 0.7, -0.7).normalize(), tq: new V3(0.5, 0, 0.86).normalize(), t: [deg(6), deg(8)] });
 /* a two-bone thumb reaching a spot: as a pose (direction, bend plane, joint angles) */
 function thumbIK(HD, tip, pole) {
