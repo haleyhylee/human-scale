@@ -27,13 +27,13 @@ const L = (ko, en) => (LANG === 'en' ? en : ko);
    their stature instead (kidHead): about 19.4 cm at 122 cm (6.3 heads, a 7 year old), 21.5 at 162 (7.5 heads, a 15 year old) — near
    adult size, so it is the body that is short */
 const PERSONAS = {
-  adultF: { label: '성인 여성', en: 'Adult woman', h: 159.6, bmi: 22.6, hr: [135, 190], br: [16, 40], sex: 'F', heads: 7.25, leg: 0.458, ticks: [150, 155, 160, 165, 170] },
-  adultM: { label: '성인 남성', en: 'Adult man', h: 172.5, bmi: 24.5, hr: [145, 200], br: [16, 40], sex: 'M', heads: 7.25, leg: 0.453, ticks: [165, 170, 175, 180, 185] },
-  teen: { label: '청소년', en: 'Teen', h: 162, bmi: 20.5, hr: [135, 195], br: [15, 35], sex: 'N', heads: 7.5, leg: 0.455, kind: 'teen', ticks: [150, 155, 160, 165, 170] },
+  adultF: { label: '성인 여성', en: 'Adult woman', h: 159.6, bmi: 22.6, hr: [135, 205], br: [16, 40], sex: 'F', heads: 7.25, leg: 0.458, ticks: [150, 155, 160, 165, 170] },
+  adultM: { label: '성인 남성', en: 'Adult man', h: 172.5, bmi: 24.5, hr: [145, 220], br: [16, 40], sex: 'M', heads: 7.25, leg: 0.453, ticks: [165, 170, 175, 180, 185] },
+  teen: { label: '청소년', en: 'Teen', h: 162, bmi: 20.5, hr: [135, 205], br: [15, 35], sex: 'N', heads: 7.5, leg: 0.455, kind: 'teen', ticks: [150, 155, 160, 165, 170] },
   child: { label: '어린이', en: 'Child', h: 122, bmi: 16, hr: [90, 165], br: [12, 30], sex: 'N', heads: 6.3, leg: 0.43, kind: 'child', ticks: [100, 110, 120, 130, 140] },
-  elderF: { label: '노인 여성', en: 'Older woman', h: 152, bmi: 23.5, hr: [130, 180], br: [16, 40], sex: 'F', heads: 7.1, leg: 0.45, stoop: 10, maxFlex: 40, kind: 'elder', ticks: [145, 150, 155, 160] },
-  elderM: { label: '노인 남성', en: 'Older man', h: 165, bmi: 23.5, hr: [140, 190], br: [16, 40], sex: 'M', heads: 7.1, leg: 0.448, stoop: 8, maxFlex: 40, kind: 'elder', ticks: [155, 160, 165, 170] },
-  wheel: { label: '휠체어 사용자', en: 'Wheelchair user', h: 165, bmi: 23, hr: [130, 200], br: [16, 40], sex: 'N', heads: 7.25, leg: 0.455, seated: true, maxFlex: 25, kind: 'wheel', ticks: [150, 160, 170, 180] },
+  elderF: { label: '노인 여성', en: 'Older woman', h: 152, bmi: 23.5, hr: [130, 190], br: [16, 40], sex: 'F', heads: 7.1, leg: 0.45, stoop: 10, maxFlex: 40, kind: 'elder', ticks: [145, 150, 155, 160] },
+  elderM: { label: '노인 남성', en: 'Older man', h: 165, bmi: 23.5, hr: [140, 205], br: [16, 40], sex: 'M', heads: 7.1, leg: 0.448, stoop: 8, maxFlex: 40, kind: 'elder', ticks: [155, 160, 165, 170] },
+  wheel: { label: '휠체어 사용자', en: 'Wheelchair user', h: 165, bmi: 23, hr: [130, 215], br: [16, 40], sex: 'N', heads: 7.25, leg: 0.455, seated: true, maxFlex: 25, kind: 'wheel', ticks: [150, 160, 170, 180] },
 };
 const bmiHi = (p, hcm) => 200 / (hcm / 100) ** 2, bmiLo = (p, hcm) => 15 / (hcm / 100) ** 2; // anyone: 15 to 200 kg
 /* body data: each person's average height (cm) and BMI by where the data comes from. Korean: Size Korea (8th, 2021); US: CDC NHANES 2015–2018;

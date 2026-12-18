@@ -1000,9 +1000,9 @@ function vrProduct(step) { const L0 = vrProducts(); if (!L0.length) return; cons
 function vrSay() { // a card floating before the eyes for a moment: the product, whose eyes, the controls
   const v = VR_VIEWS[VR.view], c = document.createElement('canvas'); c.width = 1024; c.height = 300; const g = c.getContext('2d');
   g.fillStyle = 'rgba(255,255,255,0.94)'; g.beginPath(); g.roundRect(0, 0, 1024, 300, 28); g.fill();
-  g.fillStyle = '#1d1e20'; g.font = '700 60px Pretendard, Inter, sans-serif'; g.fillText((S.name || '').slice(0, 26), 44, 92);
-  g.fillStyle = '#e8562a'; g.font = '600 46px Pretendard, Inter, sans-serif'; g.fillText(L('시점 · ', 'Eyes · ') + L(v.ko, v.en), 44, 170);
-  g.fillStyle = '#6b6e72'; g.font = '400 34px Pretendard, Inter, sans-serif'; g.fillText(L('스틱 ◀ ▶ 제품   ·   A / X 다음 시점   ·   B / Y 이전 시점', 'Stick ◀ ▶ product   ·   A / X next eyes   ·   B / Y back'), 44, 248);
+  g.fillStyle = '#1d1e20'; g.font = '700 58px Pretendard, Inter, sans-serif'; g.fillText((S.name || '').slice(0, 26), 44, 82);
+  g.fillStyle = '#e8562a'; g.font = '600 46px Pretendard, Inter, sans-serif'; g.fillText(L('시점 · ', 'Eyes · ') + L(v.ko, v.en), 44, 150);
+  g.fillStyle = '#6b6e72'; g.font = '400 34px Pretendard, Inter, sans-serif'; g.font = '400 30px Pretendard, Inter, sans-serif'; g.fillText(L('컨트롤러 · 스틱 ◀ ▶ 제품   A / X 다음 시점   B / Y 이전 시점', 'Controller · stick ◀ ▶ product   A / X next eyes   B / Y back'), 44, 226); g.fillText(L('손 · 오른손 집기 다음 제품   왼손 집기 다음 시점', 'Hands · right pinch next product   left pinch next eyes'), 44, 270);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   if (!VR.label) { VR.label = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.62 * 300 / 1024), new THREE.MeshBasicMaterial({ transparent: true, depthTest: false })); VR.label.renderOrder = 999; }
   if (VR.label.material.map) VR.label.material.map.dispose(); VR.label.material.map = t; VR.label.material.needsUpdate = true;
@@ -1031,9 +1031,11 @@ async function vrStart() {
   if (VR.sess) { VR.sess.end(); return; }
   const ok = !!(navigator.xr && (await navigator.xr.isSessionSupported('immersive-vr').catch(() => false)));
   if (!ok) { sp.textContent = L('헤드셋 필요', 'Needs headset'); b.classList.add('nope'); setTimeout(() => { sp.textContent = 'VR'; b.classList.remove('nope'); }, 2600); return; }
-  let s; try { s = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor'] }); } catch (e) { sp.textContent = L('열 수 없음', 'Not available'); setTimeout(() => { sp.textContent = 'VR'; }, 2600); return; }
+  let s; try { s = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'hand-tracking'] }); } catch (e) { sp.textContent = L('열 수 없음', 'Not available'); setTimeout(() => { sp.textContent = 'VR'; }, 2600); return; }
   VR.sess = s; renderer.xr.setReferenceSpaceType('local-floor'); await renderer.xr.setSession(s);
   VR.base = renderer.xr.getReferenceSpace(); VR.dy = 0; VR.view = 0; VR.pads.clear(); VR.need = true; vrSay();
+  s.addEventListener('select', (e) => { const src = e.inputSource; if (!src || !src.hand) return; if (src.handedness === 'left') vrView(VR.view + 1); else vrProduct(1); }); // bare hands (no controller): a pinch of the right fingers, the next product; of the left, the next eyes
+  s.addEventListener('squeeze', (e) => { const src = e.inputSource; if (!src || !src.hand) return; if (src.handedness === 'left') vrView(VR.view - 1); else vrProduct(-1); }); // a fist, where the headset reports one: back a step
   VR.hv = human.visible; human.visible = false; b.setAttribute('aria-pressed', 'true');
   s.addEventListener('end', () => { VR.sess = null; if (VR.label && VR.label.parent) scene.remove(VR.label); human.visible = VR.hv !== false; b.setAttribute('aria-pressed', 'false'); refresh({ refit: false }); });
 }
