@@ -6,6 +6,7 @@ const personIsDefault = () => { const p = PERSONAS[S.persona]; return Math.abs(S
 function resetPerson() { if (hist.timer) commit(); const p = PERSONAS[S.persona]; Object.assign(S, { height: p.h, bmi: p.bmi, stoop: null, bow: 0, step: 0, seatMode: 'fixed', seatH: PROPS[propKind()].h }); refresh({ refit: true }); commit(); }
 function setPersona(k) { const p = PERSONAS[k]; S.persona = k; S.height = p.h; S.bmi = p.bmi; S.stoop = null; S.bow = 0; refresh({ refit: true }); }
 function applyPreset(k) {
+  if (!PRESETS[k]) k = k === 'instcam' ? 'digicam' : Object.keys(PRESETS)[0]; // a product since taken out (an old link or saved scene): the nearest one still here
   ovStash();
   const pr = PRESETS[k], was = S.supOff ? S.supPrev : S.place, sup = !!S.supOff, supAir = S.supAir; // where the last one stood (under a hidden support too)
   Object.assign(S, { source: 'box', preset: k, pkey: k, name: pr.name, shape: pr.shape, style: pr.style || null, look: pr.look || null, noHand: !!pr.noHand, noCtrl: !!pr.noCtrl, w: pr.w, d: pr.d, h: pr.h, place: pr.place, face: pr.face, ctrl: pr.ctrl, action: pr.action, scale: 1, posture: pr.posture || 'stand', base: { w: pr.w, d: pr.d, h: pr.h }, screen: !!pr.screen, lift: 0, ringSize: pr.size || S.ringSize });

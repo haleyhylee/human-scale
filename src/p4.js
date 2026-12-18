@@ -343,7 +343,7 @@ function evaluate() {
   const [reachTxt, reachLv] = reachText(rs, A, careful);
   add(L('손 닿기', 'Reach'), rs.ok ? `${reachTxt} · ${L('팔 뻗음', 'arm stretch')} ${Math.round(rs.r * 100)}%` : reachTxt, reachLv);
 
-  const nm = cupInHand() ? L('출수구', 'Outlet') : S.source === 'box' && holder.userData.handle ? L('손잡이', 'Handle') : L('조작부', 'Control');
+  const nm = typeof tgLabel === 'function' ? tgLabel() : cupInHand() ? L('출수구', 'Outlet') : S.source === 'box' && holder.userData.handle ? L('손잡이', 'Handle') : L('조작부', 'Control');
   const handNm = cupInHand() ? L('컵 든 손', 'Cup hand') : L('손', 'Hand');
   let zoneTxt, zoneLv;
   if (ty > eyeY) { zoneTxt = L(`눈높이보다 ${cmi(ty - eyeY)}cm 높아요`, `${cmi(ty - eyeY)} cm above eye level`); zoneLv = 'bad'; }

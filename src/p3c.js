@@ -3670,7 +3670,7 @@ function retroPcGeo(group, W, D, H) {
   for (let i = 0; i < 7; i++) own(new THREE.BoxGeometry(cw * 0.3, 0.003, 0.004).translate(-cw * 0.28, ch * 0.2 + i * 0.012, z0 + 0.001), dark); // the vent slats
   own(new RoundedBoxGeometry(0.018, 0.018, 0.006, 2, 0.003).translate(-cw * 0.05, ch * 0.5, z0 + 0.002), new THREE.MeshStandardMaterial({ color: 0xd9d2bd, roughness: 0.5 })); // the power button
   const mh = H - ch - 0.03, mw = Math.min(cw * 0.95, mh * 1.15), mz = z0 - 0.04, mb = ch + 0.03;
-  own(new THREE.CylinderGeometry(0.11, 0.13, 0.03, 32).translate(0, ch + 0.015, mz - 0.14), beige); // the swivel foot
+  own(new THREE.CylinderGeometry(0.11, 0.13, 0.03, 32).translate(0, ch + 0.015, mz - 0.14), beige); const nh = mh * 0.12 + 0.02; own(new THREE.CylinderGeometry(0.075, 0.095, nh, 32).translate(0, mb - 0.005 + nh / 2, mz - 0.14), beige); // the swivel foot, its neck up into the tube's housing
   own(new RoundedBoxGeometry(mw, mh, 0.06, 3, 0.012).translate(0, mb + mh / 2, mz - 0.03), beige); // the bezel
   own(new THREE.BoxGeometry(mw * 0.82, mh * 0.8, 0.2).translate(0, mb + mh * 0.52, mz - 0.16).scale(1, 1, 1), beige); const tube = new THREE.CylinderGeometry(mw * 0.82 * 0.7071, mw * 0.32, 0.13, 4, 1).rotateY(Math.PI / 4).rotateX(Math.PI / 2).scale(1, (mh * 0.8) / (mw * 0.82), 1).translate(0, mb + mh * 0.52, mz - 0.26 - 0.065); own(tube, beige); // the tube's housing, narrowing to the back // the tube's housing behind
   const sw = mw * 0.76, shh = mh * 0.7; own(new THREE.PlaneGeometry(sw, shh).translate(0, mb + mh * 0.55, mz + 0.0005), userImgMat('screen', sw, shh) || new THREE.MeshStandardMaterial({ color: 0x3f7dcc, emissive: 0x2c6fc6, emissiveIntensity: 0.55, roughness: 0.2 })); // the screen
@@ -3697,7 +3697,7 @@ function consoleGeo(group, W, D, H) {
   const sw = W * 0.6, sh = H * 0.33; own(new THREE.PlaneGeometry(sw, sh).translate(0, H * 0.7, 0.0022), userImgMat('screen', sw, sh) || new THREE.MeshStandardMaterial({ color: 0x9fb26a, roughness: 0.7 })); // the screen, the old greenish LCD
   dpad(-W * 0.24, H * 0.3, 0.026); btn(W * 0.3, H * 0.33, 0.0065, new THREE.MeshStandardMaterial({ color: 0x9a2a52, roughness: 0.4 })); btn(W * 0.14, H * 0.29, 0.0065, new THREE.MeshStandardMaterial({ color: 0x9a2a52, roughness: 0.4 })); // the D-pad, the A and B buttons
   for (const sx of [-1, 1]) own(new RoundedBoxGeometry(0.014, 0.004, 0.004, 1, 0.0015).rotateZ(0.45).translate(sx * 0.011, H * 0.14, 0.001), dark); // start and select
-  for (let i = 0; i < 6; i++) own(new RoundedBoxGeometry(0.0025, 0.016, 0.002, 1, 0.001).rotateZ(-0.5).translate(W * 0.28 + i * 0.005, H * 0.08, 0.0005), dark); // the speaker slots
+  for (let i = 0; i < 6; i++) own(new RoundedBoxGeometry(0.0025, 0.016, 0.002, 1, 0.001).rotateZ(-0.5).translate(W * 0.16 + i * 0.0045, H * 0.11, 0.0005), dark); // the speaker slots, on the face inside its rounded corner
 }
 /* the ear, measured off the head sculpt (product frame of a thing worn on the head: x out to the ears, y up, z forward): its root against
    the skull, its outer rim, its top and lobe, its front and back edges, and the opening of the ear canal */
@@ -4002,10 +4002,9 @@ function powerStripGeo(group, W, D, H) {
   const onFace = (g, x, out) => (up ? g.rotateX(Math.PI / 2).translate(x, H / 2, out) : g.translate(x, H - 0.0015 + out, cz)); // on the top, or on the front
   let best = null;
   for (let i = 0; i < n; i++) { const x = -W / 2 + 0.015 + pitch * (i + 0.5); own(onFace(new THREE.CylinderGeometry(sr, sr, 0.004, 40), x, up ? -0.0015 : 0), face); for (const sx of [-1, 1]) own(onFace(new THREE.CylinderGeometry(sr * 0.13, sr * 0.13, 0.005, 12), x + sx * sr * 0.5, up ? -0.0005 : 0.0005), dark); if (!best || Math.abs(x) < Math.abs(best)) best = x; }
-  group.userData.socket = { at: up ? new V3(best, H / 2, 0.0005) : new V3(best, H + 0.0005, cz), n: up ? new V3(0, 0, 1) : new V3(0, 1, 0) };
   const sx = W / 2 - 0.012 - sw / 2, lit = new THREE.MeshStandardMaterial({ color: 0xd8432e, emissive: 0xd8432e, emissiveIntensity: 0.4, roughness: 0.4 }); own(up ? new RoundedBoxGeometry(sw * 0.7, H * 0.55, 0.008, 2, 0.003).rotateX(0.12).translate(sx, H / 2, 0.002) : new RoundedBoxGeometry(sw * 0.7, 0.008, D * 0.55, 2, 0.003).rotateZ(0.12).translate(sx, H + 0.002, cz), lit); // the lit switch
   const c = new THREE.CatmullRomCurve3([new V3(W / 2, H * 0.5, cz), new V3(W / 2 + 0.06, H * 0.3, cz), new V3(W / 2 + 0.14, 0.004, cz - 0.04), new V3(W / 2 + 0.3, 0.004, cz - 0.02)]); own(new THREE.TubeGeometry(c, 30, 0.004, 10), body); // the cord
-  const pl = plugMesh(); pl.visible = false; pl.userData.noBox = true; group.add(pl); group.userData.plug = pl; // the plug Play pushes in
+  group.userData.switchPt = up ? new V3(sx, H / 2, 0.007) : new V3(sx, H + 0.007, cz); // the control: the lit rocker switch, pressed on Play
 }
 /* a wall light switch: a plate with two rockers */
 /* a light switch: a plate and 1–4 rockers; wide (tall strips side by side, a locator light each) or square (a flat square plate, flat rockers split by a fine gap, 4 as 2×2);
@@ -5246,7 +5245,7 @@ function controlWorld() {
   if ((S.look === 'umbrellaL' || S.look === 'cane') && S.source === 'box') { const P2 = dims(); return new V3(S.look === 'cane' ? P2.W * 0.55 : 0.045 * 1.5 * S.scale, sy + luggageHandle() - 0.012 * S.scale, -P2.D / 2); } // the handle's top
   if (S.look === 'wagon' && S.source === 'box') return new V3(0, sy + luggageHandle() - 0.035 * S.scale, 0.065 * S.scale); // the wagon's D grip
   if ((S.look === 'boxcart' || S.look === 'handtruck') && S.source === 'box') return new V3(0, sy + luggageHandle(), (S.look === 'boxcart' ? 0.008 : -0.025) * S.scale); // the cart's grip bar
-  if (S.look === 'powerstrip' && S.source === 'box' && holder.userData.socket) { const k = holder.userData.socket; return k.at.clone().addScaledVector(k.n, PLUG_L).multiplyScalar(S.scale).add(new V3(0, sy, 0)); } // the back of the plug, pushed home in a socket
+  if (S.look === 'powerstrip' && S.source === 'box' && holder.userData.switchPt) return holder.userData.switchPt.clone().multiplyScalar(S.scale).add(new V3(0, sy, 0)); // the back of the plug, pushed home in a socket
   if (S.look === 'cardterm' && S.source === 'box') { const P2 = dims(); return new V3(0, sy + P2.H * 0.84, -P2.D * 0.75); } // over its screen
   if (S.look === 'door' && S.source === 'box' && holder.userData.handle) return holder.userData.handle.clone().multiplyScalar(S.scale).add(new V3(0, sy, 0)); // a door: its lever (off to one side, further on a wide door)
   if (S.source === 'box' && S.look === 'dmirror' && holder.userData.handle) return holder.userData.handle.clone().multiplyScalar(S.scale).add(new V3(0, sy, 0)); // a desk mirror: its stand
@@ -5314,7 +5313,7 @@ function handKind() {
   if (camHeld()) return 'cam'; // a camera up to shoot: the right hand round its grip, the index on the shutter
   if (box && S.shape === 'ring') return 'ring';
   if (box && S.shape === 'cup' && S.style !== 'glass') return 'handle';
-  if (box && (S.look === 'parcel' || S.look === 'dslr' || S.look === 'instcam')) return 'box'; // a DSLR or an instant camera: in both hands whatever the hand's span (a tall person's big hand doesn't make it a thing balanced on one palm)
+  if (box && S.look === 'parcel') return 'box';
   if (box && S.look === 'console') return P.W > 0.13 ? 'sheet' : 'face'; // a handheld console: a narrow one in one hand like a phone; past 13 cm wide, in both hands, a thumb on each side's controls
   if (box && S.look === 'dryer') return 'grip'; // a hair dryer: by its handle
   if (box && S.look === 'perfume') return 'palm'; // a perfume: stood on the open palm, shown, not hidden in a fist
@@ -5701,6 +5700,7 @@ function planHands() {
     else if (kind === 'watch') S.plan = { kind: 'watch', hp: restPose() };
     else if ((S.look === 'mic' || S.look === 'trophy') && S.source === 'box') { const g = heldStem(P); S.plan = objectGrip(HD, { W: g.w, D: g.w, H: P.H }, true, 0.5 - g.hc / P.H); S.plan.swap = false; } // the fist round the handle or the stem
     else if (S.look === 'dryer' && S.source === 'box') { const g = dryerLay(P.W, P.D, P.H); S.plan = objectGrip(HD, { W: g.hw, D: g.hd, H: P.H }, true, 0.5 - g.hc / P.H); S.plan.swap = false; } // the fist round the handle, under the barrel
+    else if (S.look === 'hairiron' && S.source === 'box') { const gl = P.H * 0.42; S.plan = objectGrip(HD, P, false, 0.5 - (gl * 0.5 + 0.006 * S.scale) / P.H); } // a hair iron: the fist round the handle below the hot plates or barrel, never on them
     else if (S.look === 'teddy' && S.source === 'box') { S.plan = objectGrip(HD, { W: P.W * 1.05, D: P.D * 1.05, H: P.H }, false, 0.22); S.plan.dims = { W: P.W / S.scale, D: P.D / S.scale, H: P.H / S.scale }; } // the fist round its body (arms and legs in it), the head above the hand
     else S.plan = objectGrip(HD, P, roundGrip(), S.look === 'book' && S.source === 'box' ? 0.42 : 0.1);
     return;

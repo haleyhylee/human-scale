@@ -1,6 +1,10 @@
 
 /* ---------- update pipeline ---------- */
 let builtRow = '';
+/* fewer columns while a button's longest word still does not fit its box (names wrap onto two lines, but a word is never cut) */
+function fitSegCols(vs) { if (!vs || !vs.clientWidth) return; const cols = () => getComputedStyle(vs).gridTemplateColumns.split(' ').length; let c = cols(); for (let k = 0; k < 4 && c > 1 && [...vs.children].some((b) => b.scrollWidth > b.clientWidth + 1); k++) { c -= 1; vs.style.gridTemplateColumns = `repeat(${c}, minmax(0, 1fr))`; } const n = vs.children.length, even = Math.ceil(n / Math.ceil(n / c)); if (even < c) vs.style.gridTemplateColumns = `repeat(${even}, minmax(0, 1fr))`; } // rows as even as they go (four as 2 + 2, not 3 + 1)
+if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { const vs = document.getElementById('variantSeg2'); if (vs && vs.children.length) { refitSeg2(); } }).observe(document.getElementById('variantSeg2'));
+function refitSeg2() { const vs = $('variantSeg2'), n = vs.children.length; vs.style.gridTemplateColumns = `repeat(${n > 4 ? (n === 9 ? 3 : Math.min(4, Math.ceil(n / 2))) : Math.max(n, 1)}, minmax(0, 1fr))`; fitSegCols(vs); }
 function refresh(o = {}) {
   EDGE = 0.05 + (S.place === 'desk' ? 0 : prodBack()); // the table's or counter's front edge: further out from the product when it is set back
   if (typeof PEN !== "undefined") PEN.ver++; // the pen keeps a still drawing until something changes
@@ -218,6 +222,7 @@ const tgLabel = () => {
   if (st) return st === 'sink' ? L('개수대 바닥', 'Bowl bottom') : st === 'drawer' ? (drawerCols() ? L('문 손잡이', 'Door handle') : L('위 서랍', 'Top drawer')) : st === 'wardrobe' ? L('문 손잡이', 'Door handle') : S.shape === 'chair' ? L('좌면', 'Seat') : L('상판', 'Top');
   if (['rollator', 'luggage', 'trolley', 'stroller', 'cart', 'shoptrolley', 'wagon', 'boxcart', 'handtruck', 'umbrellaL', 'cane'].includes(S.look) && S.source === 'box') return L('손잡이', 'Handle');
   if (lookCtrl()) return L('표시부', 'Display');
+  if (S.source === 'box' && !cupInHand()) { const own = { podium: L('상판', 'Top'), locker: L('손잡이', 'Handle'), bin: L('투입구', 'Opening'), servebot: L('선반', 'Tray') }[S.look]; if (own) return own; } // not a button: named for what the hand goes to
   return cupInHand() ? L('출수구', 'Outlet') : typedOn() ? L('키보드', 'Keyboard') : S.source === 'box' && holder.userData.handle ? L('손잡이', 'Handle') : L('조작부', 'Control');
 };
 function updateTags() {
@@ -311,6 +316,7 @@ function syncUI() {
   if (fam) { FAMILIES[fam].last = S.pkey; $('variantSeg').replaceChildren(...FAMILIES[fam].sizes.map(([k, ko, en]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.size = k; b.textContent = L(ko, en); b.setAttribute('aria-pressed', String(S.pkey === k)); return b; })); }
   $('variantSeg2').replaceChildren(...[...$('variantSeg').children].map((b) => b.cloneNode(true))); // the same sizes at the top of the Dimensions tab
   for (const vs of [$('variantSeg'), $('variantSeg2')]) { const n = vs.children.length, side = vs.id === 'variantSeg2' /* the narrow panel: no more than four to a row, nine as three by three */; vs.style.gridTemplateColumns = `repeat(${n > 4 ? (side ? (n === 9 ? 3 : Math.min(4, Math.ceil(n / 2))) : Math.ceil(n / 2)) : Math.max(n, 1)}, minmax(0, 1fr))`; vs.classList.toggle("odd", n > 4 && n % 2 === 1); } // many sizes (the TVs): two rows
+  fitSegCols($('variantSeg2'));
   segSet('langSeg', 'lang', LANG); segSet('shapeSeg', 'shape', S.shape); segSet('placeSeg', 'place', S.place); segSet('faceSeg', 'face', S.face); { const t = $('faceSeg').querySelector('[data-face="top"]'); t.disabled = S.source === 'box' && S.look === 'fridge'; if (t.disabled && S.face === 'top') S.face = 'front'; } // a fridge: its controls are on the door
   segSet('actSeg', 'act', S.action); // press or fill a cup: the one in use marked (this sat after a comment, so never ran)
   const isModel = S.source === 'model', fixedForm = isFurniture() || ring || ['cup', 'laptop', 'headphone', 'earbud'].includes(S.shape) || S.look === 'paper' || kind() !== 'free'; // these come only from the examples
