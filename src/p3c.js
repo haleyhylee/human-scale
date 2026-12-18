@@ -6173,10 +6173,12 @@ const SHAVE = { d: 0.4, f: 0.44 }; // the jaw point (fractions of the head heigh
 /* the skin on the jaw (body frame), found on the head itself: a ray in from the side at that height and depth; its outward normal */
 function jawSkin(P, up, fwd, side, d) {
   const hH = S.A.headH, J0 = P.headCenter.clone().addScaledVector(up, d * hH).addScaledVector(fwd, SHAVE.f * hH), ms = []; R.head.traverse((o) => { if (o.isMesh) ms.push(o); });
-  human.updateMatrixWorld(true); const rc = new THREE.Raycaster(), o = human.localToWorld(J0.clone().addScaledVector(side, 0.25)), dir = human.localToWorld(J0.clone()).sub(o).normalize(); rc.set(o, dir);
-  const h = rc.intersectObjects(ms, false)[0]; if (!h) return { J: J0.addScaledVector(side, 0.24 * hH), n: side.clone().addScaledVector(fwd, 0.3).normalize() };
-  const q = human.getWorldQuaternion(new THREE.Quaternion()).invert(), n = h.face.normal.clone().transformDirection(h.object.matrixWorld).applyQuaternion(q).normalize();
-  return { J: human.worldToLocal(h.point.clone()), n };
+  human.updateMatrixWorld(true); const rc = new THREE.Raycaster();
+  const hit = (u, f) => { const c = J0.clone().addScaledVector(up, u).addScaledVector(fwd, f), a = human.localToWorld(c.clone().addScaledVector(side, 0.25)); rc.set(a, human.localToWorld(c).sub(a).normalize()); const h = rc.intersectObjects(ms, false)[0]; return h && human.worldToLocal(h.point.clone()); };
+  const p = hit(0, 0); if (!p) return { J: J0.addScaledVector(side, 0.24 * hH), n: side.clone().addScaledVector(fwd, 0.3).normalize() };
+  const r = 0.012, pu = hit(r, 0), pd = hit(-r, 0), pf = hit(0, r), pb = hit(0, -r); // the skin's lie over a cutter's width, not one facet's tilt
+  let n = pu && pd && pf && pb ? new V3().crossVectors(pu.sub(pd), pf.sub(pb)).normalize() : side.clone().addScaledVector(fwd, 0.3).normalize(); if (n.dot(side) < 0) n.negate();
+  return { J: p, n };
 } // the jaw point (fractions of the head height: down, forward, to the side), the skin's outward normal there, how far the shaver's head leans onto it
 function showGoal(plan, P) {
   const D3 = dims(), up = P.neckDir.clone().normalize(), fwd = P.headFwd.clone().setY(0).normalize(), side = new V3(Math.sign(P.shR.x) || -1, 0, 0), o = anim.osc || 0;
@@ -6187,7 +6189,6 @@ function showGoal(plan, P) {
   }
   if (S.look === 'shaver') { // the head on the jaw below the cheekbone, on the side of the hand that holds it, stroked down and up as Play runs
     const sk = jawSkin(P, up, fwd, side, -SHAVE.d + 0.04 * o), J = sk.J, n = sk.n;
-    if ((S.style || 'foil') === 'razor') { const Zp = n.clone().negate(), Yp = up.clone().addScaledVector(Zp, -up.dot(Zp)).normalize(), Xp = new V3().crossVectors(Yp, Zp); return holdAt(plan, Xp, Yp, Zp, new V3(0, D3.H - 0.008, -D3.D / 2 + 0.007), J.addScaledVector(n, 0.001)); } // the blades flat on the skin, the handle hanging below
     const sv = holder.userData.shave; if (!sv) return holdAt(plan, side.clone().negate(), up, fwd, new V3(0, D3.H, -D3.D / 2), J);
     const a = sv.a, Xp = new V3().crossVectors(up, n).normalize(); let w = new V3().crossVectors(n, Xp).normalize(); if (w.dot(up) < 0) w.negate(); // the cutters' face flat on the skin (its normal into the face), the body hanging below the head
     const Yp = n.clone().multiplyScalar(-Math.cos(a)).addScaledVector(w, Math.sin(a)), Zp = n.clone().multiplyScalar(-Math.sin(a)).addScaledVector(w, -Math.cos(a)), X2 = new V3().crossVectors(Yp, Zp);

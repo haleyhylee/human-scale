@@ -23,7 +23,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
   for (const [k, view, tag] of jobs) {
     const own = !!view, dir = view || [0.75, 0.6, 1.35];
     await p.evaluate((k) => window.__ev(`applyPreset('${k}'); refresh({ rebuild: true, refit: true });`), k);
-    if (PLAY[k]) { await p.evaluate(() => window.__play()); await p.waitForTimeout(PLAY[k]); }
+    if (PLAY[k]) { await p.evaluate(() => window.__ev('play()')); await p.waitForTimeout(PLAY[k]); }
     const url = await p.evaluate(([k, dir, own]) => window.__ev(`(() => {
       scene.updateMatrixWorld(true);
       const R = window.__thR || (window.__thR = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }));

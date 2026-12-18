@@ -759,7 +759,7 @@ function shaverGeo(group, W, D, H) {
   } else { const hb = H - 0.016;
     own(lathe([[0, 0], [0.0075, 0], [0.008, 0.004], [0.0072, hb * 0.45], [0.0058, hb * 0.8], [0.0045, hb], [0, hb]], 28).scale(1, 1, L.hd / 0.016).translate(0, 0, cz), mats.foam); // the handle, slimming to the neck
     own(new RoundedBoxGeometry(0.009, hb * 0.32, L.hd * 0.5, 2, 0.003).translate(0, hb * 0.32, cz + 0.004), rub); // the thumb grip
-    const cg = new THREE.Group(); cg.position.set(0, H - 0.008, cz); cg.rotation.x = -0.25; group.add(cg); const oc = meshIn(cg);
+    const ct = -0.6, cg = new THREE.Group(); cg.position.set(0, H - 0.008, cz); cg.rotation.x = ct; group.add(cg); { const n = new V3(0, 0, 1).applyAxisAngle(new V3(1, 0, 0), ct); group.userData.shave = { pt: new V3(0, H - 0.008, cz).addScaledVector(n, 0.0064), n, a: ct + Math.PI / 2 }; } /* the cartridge set back on its neck, so the handle stands off the jaw as one holds a razor */ const oc = meshIn(cg);
     oc(new RoundedBoxGeometry(W, 0.016, 0.012, 3, 0.004), mats.trim); // the cartridge
     for (let i = 0; i < 3; i++) oc(new THREE.BoxGeometry(W * 0.86, 0.0012, 0.0008).translate(0, -0.004 + i * 0.0035, 0.0061), silver); // the blades on its face
     oc(new THREE.BoxGeometry(W * 0.86, 0.003, 0.0008).translate(0, 0.0065, 0.0061), new THREE.MeshStandardMaterial({ color: 0x8fd0e8, roughness: 0.5 })); // the lubricating strip
