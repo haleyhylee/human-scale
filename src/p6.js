@@ -978,7 +978,54 @@ syncFold();
 /* VR: the scene at 1:1 in a headset (WebXR). You stand where the person stands, facing the way they face, your eyes at your own height;
    the person's body is hidden while you are in it. Without a headset browser the button says so */
 renderer.xr.enabled = true;
-const VR = { sess: null };
+const VR = { sess: null, dy: 0, view: 0, need: false, pads: new Map(), label: null, labelT: 0 };
+/* whose eyes you look through: the person on the page, then a tall man, a wheelchair user, a child; or your own height */
+const VR_VIEWS = [
+  { ko: '지금 사람', en: 'This person' },
+  { ko: '190cm 남성', en: '190 cm man', p: 'adultM', h: 190 },
+  { ko: '휠체어 사용자', en: 'Wheelchair user', p: 'wheel' },
+  { ko: '어린이', en: 'Child', p: 'child' },
+  { ko: '내 키 그대로', en: 'My own height', me: true },
+];
+function vrView(i) { // switch whose eyes: the person changes on the page too, so what they can reach and see is theirs
+  VR.view = (i + VR_VIEWS.length) % VR_VIEWS.length; const v = VR_VIEWS[VR.view];
+  if (v.p) { setPersona(v.p); if (v.h) { S.height = v.h; refresh({ refit: false }); } }
+  VR.need = true; vrSay();
+}
+function vrProducts() { // the product list in order, each family's sizes in turn
+  const out = []; for (const b of document.querySelectorAll('#presetChips .chip')) { if (b.dataset.family && FAMILIES[b.dataset.family]) FAMILIES[b.dataset.family].sizes.forEach((z) => out.push(z[0])); else if (b.dataset.preset) out.push(b.dataset.preset); }
+  return out;
+}
+function vrProduct(step) { const L0 = vrProducts(); if (!L0.length) return; const i = L0.indexOf(S.preset); applyPreset(L0[(i + step + L0.length) % L0.length]); VR.need = true; vrSay(); }
+function vrSay() { // a card floating before the eyes for a moment: the product, whose eyes, the controls
+  const v = VR_VIEWS[VR.view], c = document.createElement('canvas'); c.width = 1024; c.height = 300; const g = c.getContext('2d');
+  g.fillStyle = 'rgba(255,255,255,0.94)'; g.beginPath(); g.roundRect(0, 0, 1024, 300, 28); g.fill();
+  g.fillStyle = '#1d1e20'; g.font = '700 60px Pretendard, Inter, sans-serif'; g.fillText((S.name || '').slice(0, 26), 44, 92);
+  g.fillStyle = '#e8562a'; g.font = '600 46px Pretendard, Inter, sans-serif'; g.fillText(L('시점 · ', 'Eyes · ') + L(v.ko, v.en), 44, 170);
+  g.fillStyle = '#6b6e72'; g.font = '400 34px Pretendard, Inter, sans-serif'; g.fillText(L('스틱 ◀ ▶ 제품   ·   A / X 다음 시점   ·   B / Y 이전 시점', 'Stick ◀ ▶ product   ·   A / X next eyes   ·   B / Y back'), 44, 248);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  if (!VR.label) { VR.label = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.62 * 300 / 1024), new THREE.MeshBasicMaterial({ transparent: true, depthTest: false })); VR.label.renderOrder = 999; }
+  if (VR.label.material.map) VR.label.material.map.dispose(); VR.label.material.map = t; VR.label.material.needsUpdate = true;
+  VR.labelT = performance.now() + 3200; VR.labelPut = true;
+}
+function vrPlace() { // stand where the person stands, facing their way, the eyes at their eye height (or your own)
+  const xc = renderer.xr.getCamera(), real = xc.position.y - VR.dy; if (!(real > 0.3) && !VR_VIEWS[VR.view].me) return false; // the headset not tracking yet
+  human.updateMatrixWorld(true); const p = human.getWorldPosition(new V3()), q = human.getWorldQuaternion(new THREE.Quaternion()).multiply(new THREE.Quaternion().setFromAxisAngle(UP, Math.PI)); // the person faces +z of their own frame; a headset looks down −z
+  const eye = S.pose && S.pose.P ? human.localToWorld(S.pose.P.eye.clone()).y : real;
+  VR.dy = VR_VIEWS[VR.view].me ? 0 : eye - real;
+  renderer.xr.setReferenceSpace(VR.base.getOffsetReferenceSpace(new XRRigidTransform({ x: p.x, y: VR.dy, z: p.z }, { x: q.x, y: q.y, z: q.z, w: q.w }).inverse));
+  return true;
+}
+function vrFrame() { // each frame in the headset: the controllers, the place, the card
+  if (VR.need && vrPlace()) VR.need = false;
+  for (const src of (VR.sess && VR.sess.inputSources) || []) { const gp = src.gamepad; if (!gp) continue; const was = VR.pads.get(src) || {}, now = { x: gp.axes.length > 2 ? gp.axes[2] : gp.axes[0] || 0, a: !!(gp.buttons[4] && gp.buttons[4].pressed), b: !!(gp.buttons[5] && gp.buttons[5].pressed) };
+    if (now.x > 0.7 && !(was.x > 0.7)) vrProduct(1); if (now.x < -0.7 && !(was.x < -0.7)) vrProduct(-1);
+    if (now.a && !was.a) vrView(VR.view + 1); if (now.b && !was.b) vrView(VR.view - 1);
+    VR.pads.set(src, now); }
+  const lb = VR.label; if (!lb) return;
+  if (VR.labelPut) { const xc = renderer.xr.getCamera(), f = new V3(0, 0, -1).applyQuaternion(xc.quaternion); f.y = 0; if (f.lengthSq() < 1e-6) f.set(0, 0, -1); f.normalize(); lb.position.copy(xc.position).addScaledVector(f, 0.9).add(new V3(0, -0.12, 0)); lb.lookAt(xc.position.x, lb.position.y, xc.position.z); if (!lb.parent) scene.add(lb); VR.labelPut = false; }
+  if (lb.parent && performance.now() > VR.labelT) scene.remove(lb);
+}
 async function vrStart() {
   const b = $('btnVR'), sp = b.querySelector('span');
   if (VR.sess) { VR.sess.end(); return; }
@@ -986,9 +1033,8 @@ async function vrStart() {
   if (!ok) { sp.textContent = L('헤드셋 필요', 'Needs headset'); b.classList.add('nope'); setTimeout(() => { sp.textContent = 'VR'; b.classList.remove('nope'); }, 2600); return; }
   let s; try { s = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor'] }); } catch (e) { sp.textContent = L('열 수 없음', 'Not available'); setTimeout(() => { sp.textContent = 'VR'; }, 2600); return; }
   VR.sess = s; renderer.xr.setReferenceSpaceType('local-floor'); await renderer.xr.setSession(s);
-  human.updateMatrixWorld(true); const p = human.getWorldPosition(new V3()), q = human.getWorldQuaternion(new THREE.Quaternion()).multiply(new THREE.Quaternion().setFromAxisAngle(UP, Math.PI)); // the person faces +z of their own frame; a headset looks down −z
-  const base = renderer.xr.getReferenceSpace(); renderer.xr.setReferenceSpace(base.getOffsetReferenceSpace(new XRRigidTransform({ x: p.x, y: 0, z: p.z }, { x: q.x, y: q.y, z: q.z, w: q.w }).inverse));
+  VR.base = renderer.xr.getReferenceSpace(); VR.dy = 0; VR.view = 0; VR.pads.clear(); VR.need = true; vrSay();
   VR.hv = human.visible; human.visible = false; b.setAttribute('aria-pressed', 'true');
-  s.addEventListener('end', () => { VR.sess = null; human.visible = VR.hv !== false; b.setAttribute('aria-pressed', 'false'); refresh({ refit: false }); });
+  s.addEventListener('end', () => { VR.sess = null; if (VR.label && VR.label.parent) scene.remove(VR.label); human.visible = VR.hv !== false; b.setAttribute('aria-pressed', 'false'); refresh({ refit: false }); });
 }
 $('btnVR').addEventListener('click', vrStart);

@@ -1165,7 +1165,7 @@ function tick() {
   const pose = poseNow(); S.pose = pose;
   applyPose(pose);
   placeExtras(pose);
-  if (renderer.xr.isPresenting) { renderer.render(scene, perspCam); return; } // in the headset: plain, the person's own body out of the way
+  if (renderer.xr.isPresenting) { if (typeof vrFrame === 'function') vrFrame(); renderer.render(scene, perspCam); return; } // in the headset: plain, the person's own body out of the way
   if (S.view === 'first') firstPerson(pose);
   else (isOrtho() ? controlsO : controlsP).update(dt); // the time since the last frame: the turntable turns as fast on a 120 Hz phone as on a 60 Hz screen
   toiletLidStep(dt); dwDoorStep(dt); handThingStep(); FOOT.k = FOOT.on ? anim.reach : 0; { const pd = holder.userData.pedal; if (pd) pd.g.rotation.x = deg(10) * (FOOT.on ? anim.reach : 0); }
