@@ -4969,6 +4969,7 @@ const CUP_STAND = { key: null, z: 0 };
 /* a step stool under the person's feet: lifts them by its height (its height printed on its front) */
 const ladderStand = () => { if (!ladderOn()) return null; const P = dims(); if (S.look !== 'ladder') return { y: P.H + 0.0015 * S.scale, z: -P.D / 2 }; /* the soles just on top: level with the deck they flicker into it */ const L = ladderLay(P.W / S.scale, P.D / S.scale, P.H / S.scale); return { y: L.stand.y * S.scale, z: (L.stand.zf - L.stand.d / 2 - 0.01) * S.scale }; }; // the tread stood on, its middle (product frame)
 const stepH = () => { const ls = ladderStand(); if (ls) return ls.y; return (S.step || 0) > 0 && S.A && !S.A.seated && S.posture !== 'sit' ? S.step / 1000 : 0; };
+const trayLift = () => (S.source === 'box' && S.look === 'showerbooth' && S.mode === 'use' && !carried() && S.place === 'floor' && S.A && !S.A.seated ? 0.045 * S.scale : 0); // the booth's tray, 45 mm
 let stepMesh = null, stepKey = '';
 function layoutHuman() {
   GAP_NOW = null; layoutHuman0(); placeSpecial();
@@ -4976,6 +4977,7 @@ function layoutHuman() {
   const ls = ladderStand(), fr = S.A && S.A.seated && S.A.footrest && S.A.footrest.step ? S.A.footrest : null, h = ls ? 0 : fr ? fr.y : stepH();
   if (ls) human.position.set(0, ls.y, ls.z + 0.3 * S.A.footL); // on the ladder's tread, the balls of the feet on it
   else if (h && !fr) human.position.y += h;
+  { const tl = trayLift(); if (tl) human.position.y += tl; } // standing in the shower booth: on its tray, not sunk into it
   const key = h ? `${Math.round(h * 1000)}|${L('발판', 'Step')}|${fr ? 's' : ''}` : '';
   if (key !== stepKey) {
     stepKey = key; if (stepMesh) { human.remove(stepMesh); stepMesh.traverse((o) => { if (o.geometry) o.geometry.dispose(); for (const m of [].concat(o.material || [])) if (m.map) m.map.dispose(); }); stepMesh = null; }
@@ -5654,7 +5656,7 @@ function flatTop() {
   return t;
 }
 /* how far the toes stay from big things on the floor (m): room to stand back, and for a door to swing past */
-const APPLIANCE_GAP = { display: 0.45, rollator: 0.02, foldchair: 0.35, styler: 0.32, tent: 0.35, loft: 0.3, plant: 0.3, phonebooth: -0.42, showerbooth: -0.45, patio: 0.45, sunbed: 0.3, rack: 0.35, evcharger: 0.42, fuelpump: 0.4, podium: 0.06, pingpong: 0.3, tennis: 0.5, hoop: 0.4, goal: 0.6, crate: 0.15, cane: -0.06, umbrellaL: -0.06, piano: 0.12, wagon: 0.08, boxcart: 0.06, handtruck: 0.06, ladder: 0.25, cart: 0.14, shoptrolley: 0.08, servebot: 0.25, dishwasher: 0.04, locker: 0.32, shelf: 0.12, bathshelf: 0.1, atm: 0.25, vending: 0.3, kiosk: 0.45, pendant: 0.5, banner: 1.1, aboard: 0.85, signstand: 0.85, fmirror: 1.0, bed: 0.35, fridge: 0.32, washer: 0.16, standac: 0.38, airpurifier: 0.1, bin: 0.12, fwaste: 0.12, purifier: 0.25, door: 0.16, luggage: 0.03, wardrobe: 0.3, trolley: 0.18, stroller: 0.12, floorlamp: 0.12 };
+const APPLIANCE_GAP = { display: 0.45, rollator: 0.02, foldchair: 0.35, styler: 0.32, tent: 0.35, loft: 0.3, plant: 0.3, phonebooth: -0.42, showerbooth: -0.65, patio: 0.45, sunbed: 0.3, rack: 0.35, evcharger: 0.42, fuelpump: 0.4, podium: 0.06, pingpong: 0.3, tennis: 0.5, hoop: 0.4, goal: 0.6, crate: 0.15, cane: -0.06, umbrellaL: -0.06, piano: 0.12, wagon: 0.08, boxcart: 0.06, handtruck: 0.06, ladder: 0.25, cart: 0.14, shoptrolley: 0.08, servebot: 0.25, dishwasher: 0.04, locker: 0.32, shelf: 0.12, bathshelf: 0.1, atm: 0.25, vending: 0.3, kiosk: 0.45, pendant: 0.5, banner: 1.1, aboard: 0.85, signstand: 0.85, fmirror: 1.0, bed: 0.35, fridge: 0.32, washer: 0.16, standac: 0.38, airpurifier: 0.1, bin: 0.12, fwaste: 0.12, purifier: 0.25, door: 0.16, luggage: 0.03, wardrobe: 0.3, trolley: 0.18, stroller: 0.12, floorlamp: 0.12 };
 function planHands() {
   const A = S.A, HD = A.hd; FOOT.on = false; STANCE.w = S.look === 'skateboard' && ladderOn() ? clamp((S.w / 1000 / 2 - 0.17) * S.scale - 0.065, 0.1, 0.26) : 0; // on a skateboard: a foot over each truck, the whole foot on the flat of the deck (not up on the kicktails)
   S.handRest = A.seated ? flatPose() : restPose(); // seated, the hands lie flat on the thighs (or on the beanbag)

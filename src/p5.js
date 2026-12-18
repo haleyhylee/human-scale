@@ -56,6 +56,10 @@ function refresh(o = {}) {
       S.E.checks.push({ k: L('머리 위 여유', 'Headroom'), v: c < 0 ? L(`${k} 머리가 침대 바닥에 ${(-c * 100).toFixed(1)}cm 걸려요${tip}`, `${(-c * 100).toFixed(1)} cm of the head hits the deck ${k}${tip}`) : L(`${k} 머리 위로 침대 바닥까지 ${cm}cm${tip}`, `${cm} cm from the head to the deck ${k}${tip}`), level: lv }); if (RANK[lv] > RANK[S.E.verdict]) S.E.verdict = lv;
     }
   }
+  if (S.source === 'box' && S.look === 'showerbooth' && S.mode === 'use' && S.E && S.A && !S.A.seated && !carried()) { // standing on the tray under the rain head
+    const sc = S.scale, hb = (S.h / 1000 - 0.125) * sc, c = hb - (S.A.H + 0.045 * sc), lv = c < 0 ? 'bad' : c < 0.05 ? 'warn' : 'good', need = Math.ceil(((S.A.H + 0.045 * sc + 0.05) / sc + 0.125) * 100) * 10;
+    S.E.checks.push({ k: L('머리 위 여유', 'Headroom'), v: c < 0 ? L(`샤워 헤드가 머리에 ${cmi(-c)}cm 걸려요 — 부스 높이 ${need}mm 이상이거나 헤드를 높게 다세요`, `the rain head is ${cmi(-c)} cm into the head — a ${need} mm booth, or the head set higher`) : L(`샤워 헤드까지 ${cmi(c)}cm${lv === 'warn' ? ' · 빠듯해요' : ''}`, `${cmi(c)} cm to the rain head${lv === 'warn' ? ', tight' : ''}`), level: lv }); if (RANK[lv] > RANK[S.E.verdict]) S.E.verdict = lv;
+  }
   if (S._deskFit && S.E && S.E.land) { S._deskFit = false; const v = clamp(mmi(S.E.land.elY - 0.02 - 0.0) , 600, 1300); setDimEffective('h', v); S.ctrl = S.h; return refresh(o); } // the standing desk set to sit or stand: its top just under that elbow
   if (S.E && !isFurniture()) { const E = S.E; seatFeet(S.A, (k, v, level) => E.checks.push({ k, v, level: level === 'warn' ? 'info' : level })); } // seated on a chair at a table, desk or counter: do the feet reach the floor (said, but it is the chair's doing, not the product's)
   ceilChecks(S.E);
@@ -966,7 +970,7 @@ function updateOverlay(pose) {
   const allB = blocks.reduce((a, b) => uni(a, b), null);
   const lines = S.guides && (S.view === 'front' || S.view === 'side');
   const Lm = S.E.land, base = human.position, pre = S.A.seated ? L('앉은 ', 'seated ') : '';
-  const stY = stepH(), rows = [['g-eye', Lm.eyeY + stY, `${pre}${L('눈', 'eye')} ${cmi(Lm.eyeY + stY)}`], ['g-sh', Lm.shY + stY, `${L('어깨', 'shoulder')} ${cmi(Lm.shY + stY)}`], ['g-el', Lm.elY + stY, `${L('팔꿈치', 'elbow')} ${cmi(Lm.elY + stY)}`]]; // on a step: from the floor
+  const stY = stepH() + trayLift(), rows = [['g-eye', Lm.eyeY + stY, `${pre}${L('눈', 'eye')} ${cmi(Lm.eyeY + stY)}`], ['g-sh', Lm.shY + stY, `${L('어깨', 'shoulder')} ${cmi(Lm.shY + stY)}`], ['g-el', Lm.elY + stY, `${L('팔꿈치', 'elbow')} ${cmi(Lm.elY + stY)}`]]; // on a step: from the floor
   { const A = S.A, ft = seatFootH(A); $('g-seat').hidden = $('g-foot').hidden = true; // seated: the seat's height, and the footrest's (a wheelchair's own, or the one a too-high chair needs)
     if (A.seated && (A.chair === 'wheel' || A.chair === 'prop')) { rows.push(['g-seat', A.seatTop, `${L('좌석', 'seat')} ${cmi(A.seatTop)}`]); if (ft > 0.01) rows.push(['g-foot', ft, `${A.chair === 'wheel' ? L('발받침', 'footrest') : L('필요한 발받침', 'footrest needed')} ${cmi(ft)}`]); } }
   if (S.mode === 'use' && S.place !== 'hand' && hasControls() && !lookOnly()) rows.push(['g-tg', controlWorld().y, `${tgLabel()} ${cmi(controlWorld().y)}`]); // no control line for something only looked at
