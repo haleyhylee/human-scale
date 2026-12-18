@@ -2711,6 +2711,20 @@ function ik2(S0, T, a, b, pole) {
 /* skeleton in the body's own frame: feet on y = 0, facing +Z, right side = -X */
 const FOOT = { on: false, at: null, k: 0 };
 const SQUAT = { d: 0 }; // standing, the hips let down this far (m) on bent knees: for something low on the floor, a crouch rather than a stiff-legged bow
+SQUAT.kn = 0; SQUAT.kz = 0; SQUAT.kf = null; // 0..1: down on one knee (the right, under the reaching hand's side), the left foot planted ahead: for something on the floor (a pet's bowl)
+const KNEEL = { kr: 0.039, ay: 0.8, fa: 55, fx: 1.9, fz: 0.95 }; // the knee's height on the floor (share of the stature), the raised heel's ankle height (share of the foot), the tucked foot's tilt (°), the planted foot out and ahead (share of hip width, of the thigh: its shin about upright)
+function kneelLegs(A, P, k) { // the pelvis lowered from standing to the kneeling knee's height; the legs follow, each knee bent forward
+  const e = k * k * (3 - 2 * k), dz = (SQUAT.kz || 0) * e, pz = P.pelvis.z + (SQUAT.kz || 0), kr = KNEEL.kr * A.H, py1 = kr + A.thigh * Math.cos(deg(6)), dy = (py1 - P.pelvis.y) * e; // kz: shuffled this far nearer on the knees
+  P.pelvis.y += dy; P.pelvis.z += dz;
+  P.legs.forEach((l, i) => {
+    const s = i ? 1 : -1; l.hip.y += dy; l.hip.z += dz;
+    let K1, An1, fa = 0;
+    if (s < 0) { K1 = new V3(l.hip.x, kr, pz + A.thigh * Math.sin(deg(6))); const ay = KNEEL.ay * A.footL, h = ay - kr; An1 = new V3(l.ankle.x, ay, K1.z - Math.sqrt(Math.max(A.shank * A.shank - h * h, 0))); fa = deg(KNEEL.fa); }
+    else { const [fx, fz] = SQUAT.kf || [KNEEL.fx, KNEEL.fz]; An1 = new V3(A.hipX * fx, A.ankleY, pz + A.thigh * fz); }
+    const an = l.ankle.clone().lerp(An1, e), pole = K1 ? new V3(0, -0.15, 1) : new V3(0, 0.35, 1);
+    l.ankle = an; l.knee = ik2(l.hip, an, A.thigh, A.shank, pole).E; l.footA = fa * e;
+  });
+}
 const STANCE = { w: 0 }; // standing with the feet apart (human frame, m out from the middle to each ankle): a skateboard's stance, over its trucks // the right foot onto a pedal (human frame), k: how far
 const LIE_LEG = 0.036, LIE_HEAD = 20; // in bed: how far back the ankles go (a share of the height), how far the head bows forward onto the pillow (°)
 const LIE_BED = () => typeof lyingOnBed === 'function' && S.mode === 'use' && !!S.A && !S.A.seated && lyingOnBed();
@@ -2731,6 +2745,7 @@ function basePose(A, p, flex, nodK = 0) { // nodK: how far into the action (the 
       if (s < 0 && FOOT.on && FOOT.at && FOOT.k > 0) { const e = FOOT.k * FOOT.k * (3 - 2 * FOOT.k), lift = Math.sin(Math.PI * Math.min(1, FOOT.k * 1.2)) * 0.05; ankle = ankle.lerp(new V3(FOOT.at.x, FOOT.at.y + A.ankleY + lift - 0.015 * e, FOOT.at.z - 0.6 * A.footL), e); footA = deg(8) * e; }
       P.legs.push({ hip, knee: ik2(hip, ankle, A.thigh, A.shank, new V3(0, 0, 1)).E, ankle, toe: 0, footA });
     }
+    if (SQUAT.kn > 0) kneelLegs(A, P, SQUAT.kn);
   } else {
     const py = A.seatTop + 0.055 * H;
     P.pelvis = new V3(0, py, 0);
@@ -3642,6 +3657,11 @@ function seatSquash(A, P, part) {
 }
 const XAX = new V3(1, 0, 0), FWD = new V3(0, 0, 1);
 /* hand orientation: x = palm normal, y = toward the fingertips (body space) */
+function kneelHand(A, P, s, sh) {
+  const F = handFrame(new V3(0, -1, 0), new V3(-s * 0.15, 0, 1)), up = A.hd.palmT / 2 + 0.004, lim = (A.upperArm + A.forearm) * 0.97;
+  for (const dz of [0.08, 0.02, -0.04]) { const W = new V3(sh.x + s * 0.05, up, sh.z + dz - 0.5 * A.hd.palmLen); if (W.distanceTo(sh) <= lim) return { W, F }; }
+  const kn = P.legs[s > 0 ? 1 : 0].knee; return { W: kn.clone().add(new V3(0, 0.055 + up, -0.5 * A.hd.palmLen)), F };
+}
 function handFrame(X, Y) {
   const y = Y.clone().normalize();
   let x = X.clone().addScaledVector(y, -X.dot(y));
@@ -3678,7 +3698,7 @@ function poseNow() {
   const A = S.A, p = PP(), E = S.E, plan = S.plan, k = effReach(); // at rest until Play
   const using = S.mode === 'use' && !carried() && E && E.targetLocal && !(typeof restSit === 'function' && restSit()); // sat in a chair that is the product: nothing to reach for, sitting back
   const fl0 = sunLie() ? sunFlex() : tentIn('sit') ? -6 : typeof btIn === 'function' && btIn() ? -14 : typeof fdIn === 'function' && fdIn() ? 3 : S.mode === 'use' && officeLean() ? -Math.min(40, (+dv('backT') || 0) + (+dv('lean') || 0)) * k : using ? E.flex * (['bike', 'carseat', 'lounge'].includes(furn()) ? 1 : k) : 0, kk = S.mode === 'use' && !carried() ? k : 0;
-  SQUAT.d = using && S.squatD ? S.squatD * k : 0; // crouched for something low (the knees bend as the back does)
+  SQUAT.d = using && S.squatD ? S.squatD * k : 0; SQUAT.kn = using && S.kneel ? k : 0; SQUAT.kz = S.kneelZ || 0; SQUAT.kf = S.kneelF || null; // crouched for something low (the knees bend as the back does)
   let P = basePose(A, p, fl0, kk);
   S.duck = 0; if (loftUnder()) { // under a loft bed's deck: bent forward the least that lets the head clear it touching nothing; at its desk the chair pulled back a little if that's what it takes, or, if nothing will do, till the head is out from under the deck
     const desk = loftDeskSit(), ck = [S.persona, S.height, S.bmi, S.pkey, S.h, S.w, S.d, S.scale, JSON.stringify(S.det || {}), Math.round(fl0), S.loftBack || 0].join('|');
@@ -3707,6 +3727,8 @@ function poseNow() {
     let out = { ...rc, q: Fr.q, hp: S.handRest };
     let g = plan && k > 0 && (S.mode === 'use' || carried()) && !(typeof restSit === 'function' && restSit()) && !(typeof lyingFlat === 'function' && lyingFlat()) ? handGoal(plan, s, P, sh) : null; // lying in bed: nothing to press, the arms rest at the sides on the mattress // side by side: the arms hang at rest // where this hand goes, if anywhere
     if (g && !(S.place === 'hand' || carried()) && S.handShort && g.W.distanceTo(sh) > (A.upperArm + A.forearm) * 0.997) g = null; // stood back for the belly, the hand can no longer get there: it stays down (the checks say it is out of reach)
+    if (!g && s > 0 && SQUAT.kn > 0 && !lie && !A.seated) { const fl = kneelHand(A, P, s, sh); // down on one knee: the free hand on the floor beside, propping the body up (or on the raised knee if the floor is too far)
+      const c = armIK(sh, restW.clone().lerp(fl.W, SQUAT.kn), A, new V3(s * 0.4, 0, -1)); out = { ...c, q: Fr.q.clone().slerp(fl.F.q, SQUAT.kn), hp: blendPose(S.handRest, flatPose(), SQUAT.kn) }; }
     if (g) {
       if (S.place === 'hand' || carried()) clearOfTorso(g, A, P); // held: the hand (and what it holds) comes forward; a fixed goal: the person stood back instead (torsoNeed)
       const ch = armIK(sh, restW.clone().lerp(g.W, k), A, g.pole);
@@ -3714,7 +3736,7 @@ function poseNow() {
     }
     arms.push(out);
   }
-  SQUAT.d = 0;
+  SQUAT.d = 0; SQUAT.kn = 0; SQUAT.kz = 0; SQUAT.kf = null;
   return { P, arms };
 }
 
@@ -12083,7 +12105,7 @@ function deskItemChecks(out, add, P) {
 const monitorTxt = (P) => L(`24인치 모니터(54×32cm) 대비 폭 ${Math.round((P.W / 0.54) * 100)}% · 높이 ${Math.round((P.H / 0.32) * 100)}%`, `${Math.round((P.W / 0.54) * 100)}% the width and ${Math.round((P.H / 0.32) * 100)}% the height of a 24-inch monitor (54×32 cm)`);
 /* the hand may not reach what it is going for (a short arm, or stood back for a big belly) even leaning in: say so (it stays down) */
 function bellyReach(E) {
-  const A = S.A, back = (S.torsoBack || 0) + (S.bellyPush || 0); S.handShort = false; S.squatD = 0; SQUAT.d = 0; if (!E || !S.plan || (typeof restSit === 'function' && restSit()) || S.mode !== 'use' || S.place === 'hand' || carried()) return;
+  const A = S.A, back = (S.torsoBack || 0) + (S.bellyPush || 0); S.handShort = false; S.squatD = 0; S.kneel = 0; SQUAT.d = 0; SQUAT.kn = 0; if (!E || !S.plan || (typeof restSit === 'function' && restSit()) || S.mode !== 'use' || S.place === 'hand' || carried()) return;
   const lim = (A.upperArm + A.forearm) * 0.995, f0 = E.flex || 0; let over = 0;
   const p0 = PP(), mf = p0.maxFlex ?? (p0.seated ? 25 : 60), top = Math.max(f0 + 16, Math.min(mf, bodyClearFlex(A, p0, mf))); let seen = false; // lean on, as far as the body clears the product: the point the hand goes to can sit lower than the one the reach was judged by (a lamp's switch under its shade), and a tall person must bow further for it
   for (let f = f0; f <= top; f += 2) { const P = basePose(A, p0, f, 1), g = handGoal(S.plan, -1, P, P.shR); if (!g) { if (S.plan.kind !== 'press') return; continue; } seen = true; over = g.W.distanceTo(P.shR) - lim; if (over <= 0) { E.flex = f; return; } }
@@ -12092,12 +12114,21 @@ function bellyReach(E) {
   if (!A.seated && !p0.seated) { // still short, and it lies low: crouch, bending the knees, with the back no further over than it needs
     const lowF = Math.max(f0, top);
     const dMax = 0.62 * (A.thigh + A.shank); let best = null;
+    const lowGaze = (f) => { const c = E.checks.find((x) => x.k === L('시선', 'Gaze')); if (!c || !E.targetLocal) return; const d = cmi(basePose(A, p0, f, 1).eye.distanceTo(E.targetLocal)); c.v = L(`몸을 낮춰 눈에서 ${d}cm · 고개를 숙여 내려다봐요`, `${d} cm from the eyes once down · looking down, head bowed`); c.level = 'info'; }; // down low, the eyes come down with the body: the standing figure no longer holds
     const pb = new THREE.Box3(); { product.updateMatrixWorld(true); human.updateMatrixWorld(true); const wb = mainBox(); for (let i = 0; i < 8; i++) pb.expandByPoint(human.worldToLocal(new V3(i & 1 ? wb.max.x : wb.min.x, i & 2 ? wb.max.y : wb.min.y, i & 4 ? wb.max.z : wb.min.z))); }
     const kneeIn = (P) => P.legs.some((l) => [l.knee, l.knee.clone().lerp(l.ankle, 0.35), l.knee.clone().lerp(l.hip, 0.35)].some((q) => pb.distanceToPoint(q) < 0.1)); // the bent knees (and the leg either side) kept clear of the product: no crouching into a low cabinet
+    { const P0 = basePose(A, p0, f0, 1), g0 = handGoal(S.plan, -1, P0, P0.shR); // on the floor (a pet's bowl): down on one knee, the back bent no further than it needs
+      if (g0 && g0.W.y < 0.3) { SQUAT.kn = 1; let kf = null;
+        const footIn = (P) => P.legs.some((l) => [l.ankle, l.ankle.clone().add(new V3(0, -0.04, 0.12))].some((q) => pb.distanceToPoint(q) < 0.04)); // the planted foot beside it, not in it
+        for (const ft of [[1.9, 0.95], [2.8, 0.8], [1.9, 0.45], [3.4, 0.3]]) { SQUAT.kf = ft; // the planted foot beside it: ahead, or wider, or nearer, for a broad one
+          for (const kz of [0.24, 0.18, 0.12, 0.06, 0]) { SQUAT.kz = kz; // nearer on the knees if it can be, so the back need not go flat
+            for (let f = 0; f <= 70; f += 3) { const P = basePose(A, p0, f, 1), g = handGoal(S.plan, -1, P, P.shR); if (g && g.W.distanceTo(P.shR) <= lim) { if (!kneeIn(P) && !footIn(P) && (!kf || f < kf.f - 2)) kf = { f, kz, ft }; break; } } } }
+        SQUAT.kn = 0; SQUAT.kz = 0; SQUAT.kf = null;
+        if (kf) { S.kneel = 1; S.kneelZ = kf.kz; S.kneelF = kf.ft; E.flex = kf.f; SQUAT.kn = 1; SQUAT.kz = kf.kz; SQUAT.kf = kf.ft; lowGaze(kf.f); SQUAT.kn = 0; SQUAT.kz = 0; SQUAT.kf = null; E.checks.push({ k: L('자세', 'Posture'), v: L('바닥에 있어 한쪽 무릎을 꿇어야 닿아요', 'On the floor: reached down on one knee'), level: 'warn' }); if (RANK.warn > RANK[E.verdict]) E.verdict = 'warn'; return; } } }
     for (let d = 0.05; d <= dMax + 1e-6; d += 0.05) { SQUAT.d = d;
       for (let f = Math.min(f0, 20); f <= lowF; f += 3) { const P = basePose(A, p0, f, 1), g = handGoal(S.plan, -1, P, P.shR); if (g && g.W.distanceTo(P.shR) <= lim) { if (kneeIn(P)) break; const c = (f / 60) ** 2 + (d / dMax) ** 2; if (!best || c < best.c) best = { d, f, c }; break; } } } // the crouch and the bend shared out: neither a stiff-legged bow nor a frog's squat with the back flat
     SQUAT.d = 0;
-    if (best) { const { d, f } = best; S.squatD = d; E.flex = f; E.checks.push({ k: L('자세', 'Posture'), v: L(`무릎을 ${cmi(d)}cm 굽혀 쪼그려 앉아야 닿아요`, `Reached crouching, the knees bent ${cmi(d)} cm`), level: d > 0.2 ? 'warn' : 'info' }); if (d > 0.2 && RANK.warn > RANK[E.verdict]) E.verdict = 'warn'; return; }
+    if (best) { const { d, f } = best; S.squatD = d; E.flex = f; SQUAT.d = d; lowGaze(f); SQUAT.d = 0; E.checks.push({ k: L('자세', 'Posture'), v: L(`무릎을 ${cmi(d)}cm 굽혀 쪼그려 앉아야 닿아요`, `Reached crouching, the knees bent ${cmi(d)} cm`), level: d > 0.2 ? 'warn' : 'info' }); if (d > 0.2 && RANK.warn > RANK[E.verdict]) E.verdict = 'warn'; return; }
   }
   S.handShort = true; const cm = (over * 100).toFixed(1); E.checks.unshift({ k: L('손', 'Reach'), v: back >= 0.003 ? L(`배 때문에 뒤로 물러나 손이 ${cm}cm 모자라 닿지 않아요`, `Stood back for the belly, the hand falls ${cm} cm short`) : L(`팔을 뻗어도 손이 ${cm}cm 모자라 닿지 않아요`, `Even at full stretch the hand falls ${cm} cm short`), level: 'bad' }); E.verdict = 'bad'; E.summary = E.checks[0].v;
 }

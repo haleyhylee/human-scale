@@ -94,7 +94,7 @@ function deskItemChecks(out, add, P) {
 const monitorTxt = (P) => L(`24인치 모니터(54×32cm) 대비 폭 ${Math.round((P.W / 0.54) * 100)}% · 높이 ${Math.round((P.H / 0.32) * 100)}%`, `${Math.round((P.W / 0.54) * 100)}% the width and ${Math.round((P.H / 0.32) * 100)}% the height of a 24-inch monitor (54×32 cm)`);
 /* the hand may not reach what it is going for (a short arm, or stood back for a big belly) even leaning in: say so (it stays down) */
 function bellyReach(E) {
-  const A = S.A, back = (S.torsoBack || 0) + (S.bellyPush || 0); S.handShort = false; S.squatD = 0; SQUAT.d = 0; if (!E || !S.plan || (typeof restSit === 'function' && restSit()) || S.mode !== 'use' || S.place === 'hand' || carried()) return;
+  const A = S.A, back = (S.torsoBack || 0) + (S.bellyPush || 0); S.handShort = false; S.squatD = 0; S.kneel = 0; SQUAT.d = 0; SQUAT.kn = 0; if (!E || !S.plan || (typeof restSit === 'function' && restSit()) || S.mode !== 'use' || S.place === 'hand' || carried()) return;
   const lim = (A.upperArm + A.forearm) * 0.995, f0 = E.flex || 0; let over = 0;
   const p0 = PP(), mf = p0.maxFlex ?? (p0.seated ? 25 : 60), top = Math.max(f0 + 16, Math.min(mf, bodyClearFlex(A, p0, mf))); let seen = false; // lean on, as far as the body clears the product: the point the hand goes to can sit lower than the one the reach was judged by (a lamp's switch under its shade), and a tall person must bow further for it
   for (let f = f0; f <= top; f += 2) { const P = basePose(A, p0, f, 1), g = handGoal(S.plan, -1, P, P.shR); if (!g) { if (S.plan.kind !== 'press') return; continue; } seen = true; over = g.W.distanceTo(P.shR) - lim; if (over <= 0) { E.flex = f; return; } }
@@ -103,12 +103,21 @@ function bellyReach(E) {
   if (!A.seated && !p0.seated) { // still short, and it lies low: crouch, bending the knees, with the back no further over than it needs
     const lowF = Math.max(f0, top);
     const dMax = 0.62 * (A.thigh + A.shank); let best = null;
+    const lowGaze = (f) => { const c = E.checks.find((x) => x.k === L('시선', 'Gaze')); if (!c || !E.targetLocal) return; const d = cmi(basePose(A, p0, f, 1).eye.distanceTo(E.targetLocal)); c.v = L(`몸을 낮춰 눈에서 ${d}cm · 고개를 숙여 내려다봐요`, `${d} cm from the eyes once down · looking down, head bowed`); c.level = 'info'; }; // down low, the eyes come down with the body: the standing figure no longer holds
     const pb = new THREE.Box3(); { product.updateMatrixWorld(true); human.updateMatrixWorld(true); const wb = mainBox(); for (let i = 0; i < 8; i++) pb.expandByPoint(human.worldToLocal(new V3(i & 1 ? wb.max.x : wb.min.x, i & 2 ? wb.max.y : wb.min.y, i & 4 ? wb.max.z : wb.min.z))); }
     const kneeIn = (P) => P.legs.some((l) => [l.knee, l.knee.clone().lerp(l.ankle, 0.35), l.knee.clone().lerp(l.hip, 0.35)].some((q) => pb.distanceToPoint(q) < 0.1)); // the bent knees (and the leg either side) kept clear of the product: no crouching into a low cabinet
+    { const P0 = basePose(A, p0, f0, 1), g0 = handGoal(S.plan, -1, P0, P0.shR); // on the floor (a pet's bowl): down on one knee, the back bent no further than it needs
+      if (g0 && g0.W.y < 0.3) { SQUAT.kn = 1; let kf = null;
+        const footIn = (P) => P.legs.some((l) => [l.ankle, l.ankle.clone().add(new V3(0, -0.04, 0.12))].some((q) => pb.distanceToPoint(q) < 0.04)); // the planted foot beside it, not in it
+        for (const ft of [[1.9, 0.95], [2.8, 0.8], [1.9, 0.45], [3.4, 0.3]]) { SQUAT.kf = ft; // the planted foot beside it: ahead, or wider, or nearer, for a broad one
+          for (const kz of [0.24, 0.18, 0.12, 0.06, 0]) { SQUAT.kz = kz; // nearer on the knees if it can be, so the back need not go flat
+            for (let f = 0; f <= 70; f += 3) { const P = basePose(A, p0, f, 1), g = handGoal(S.plan, -1, P, P.shR); if (g && g.W.distanceTo(P.shR) <= lim) { if (!kneeIn(P) && !footIn(P) && (!kf || f < kf.f - 2)) kf = { f, kz, ft }; break; } } } }
+        SQUAT.kn = 0; SQUAT.kz = 0; SQUAT.kf = null;
+        if (kf) { S.kneel = 1; S.kneelZ = kf.kz; S.kneelF = kf.ft; E.flex = kf.f; SQUAT.kn = 1; SQUAT.kz = kf.kz; SQUAT.kf = kf.ft; lowGaze(kf.f); SQUAT.kn = 0; SQUAT.kz = 0; SQUAT.kf = null; E.checks.push({ k: L('자세', 'Posture'), v: L('바닥에 있어 한쪽 무릎을 꿇어야 닿아요', 'On the floor: reached down on one knee'), level: 'warn' }); if (RANK.warn > RANK[E.verdict]) E.verdict = 'warn'; return; } } }
     for (let d = 0.05; d <= dMax + 1e-6; d += 0.05) { SQUAT.d = d;
       for (let f = Math.min(f0, 20); f <= lowF; f += 3) { const P = basePose(A, p0, f, 1), g = handGoal(S.plan, -1, P, P.shR); if (g && g.W.distanceTo(P.shR) <= lim) { if (kneeIn(P)) break; const c = (f / 60) ** 2 + (d / dMax) ** 2; if (!best || c < best.c) best = { d, f, c }; break; } } } // the crouch and the bend shared out: neither a stiff-legged bow nor a frog's squat with the back flat
     SQUAT.d = 0;
-    if (best) { const { d, f } = best; S.squatD = d; E.flex = f; E.checks.push({ k: L('자세', 'Posture'), v: L(`무릎을 ${cmi(d)}cm 굽혀 쪼그려 앉아야 닿아요`, `Reached crouching, the knees bent ${cmi(d)} cm`), level: d > 0.2 ? 'warn' : 'info' }); if (d > 0.2 && RANK.warn > RANK[E.verdict]) E.verdict = 'warn'; return; }
+    if (best) { const { d, f } = best; S.squatD = d; E.flex = f; SQUAT.d = d; lowGaze(f); SQUAT.d = 0; E.checks.push({ k: L('자세', 'Posture'), v: L(`무릎을 ${cmi(d)}cm 굽혀 쪼그려 앉아야 닿아요`, `Reached crouching, the knees bent ${cmi(d)} cm`), level: d > 0.2 ? 'warn' : 'info' }); if (d > 0.2 && RANK.warn > RANK[E.verdict]) E.verdict = 'warn'; return; }
   }
   S.handShort = true; const cm = (over * 100).toFixed(1); E.checks.unshift({ k: L('손', 'Reach'), v: back >= 0.003 ? L(`배 때문에 뒤로 물러나 손이 ${cm}cm 모자라 닿지 않아요`, `Stood back for the belly, the hand falls ${cm} cm short`) : L(`팔을 뻗어도 손이 ${cm}cm 모자라 닿지 않아요`, `Even at full stretch the hand falls ${cm} cm short`), level: 'bad' }); E.verdict = 'bad'; E.summary = E.checks[0].v;
 }

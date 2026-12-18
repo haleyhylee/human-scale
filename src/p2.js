@@ -576,6 +576,20 @@ function ik2(S0, T, a, b, pole) {
 /* skeleton in the body's own frame: feet on y = 0, facing +Z, right side = -X */
 const FOOT = { on: false, at: null, k: 0 };
 const SQUAT = { d: 0 }; // standing, the hips let down this far (m) on bent knees: for something low on the floor, a crouch rather than a stiff-legged bow
+SQUAT.kn = 0; SQUAT.kz = 0; SQUAT.kf = null; // 0..1: down on one knee (the right, under the reaching hand's side), the left foot planted ahead: for something on the floor (a pet's bowl)
+const KNEEL = { kr: 0.039, ay: 0.8, fa: 55, fx: 1.9, fz: 0.95 }; // the knee's height on the floor (share of the stature), the raised heel's ankle height (share of the foot), the tucked foot's tilt (°), the planted foot out and ahead (share of hip width, of the thigh: its shin about upright)
+function kneelLegs(A, P, k) { // the pelvis lowered from standing to the kneeling knee's height; the legs follow, each knee bent forward
+  const e = k * k * (3 - 2 * k), dz = (SQUAT.kz || 0) * e, pz = P.pelvis.z + (SQUAT.kz || 0), kr = KNEEL.kr * A.H, py1 = kr + A.thigh * Math.cos(deg(6)), dy = (py1 - P.pelvis.y) * e; // kz: shuffled this far nearer on the knees
+  P.pelvis.y += dy; P.pelvis.z += dz;
+  P.legs.forEach((l, i) => {
+    const s = i ? 1 : -1; l.hip.y += dy; l.hip.z += dz;
+    let K1, An1, fa = 0;
+    if (s < 0) { K1 = new V3(l.hip.x, kr, pz + A.thigh * Math.sin(deg(6))); const ay = KNEEL.ay * A.footL, h = ay - kr; An1 = new V3(l.ankle.x, ay, K1.z - Math.sqrt(Math.max(A.shank * A.shank - h * h, 0))); fa = deg(KNEEL.fa); }
+    else { const [fx, fz] = SQUAT.kf || [KNEEL.fx, KNEEL.fz]; An1 = new V3(A.hipX * fx, A.ankleY, pz + A.thigh * fz); }
+    const an = l.ankle.clone().lerp(An1, e), pole = K1 ? new V3(0, -0.15, 1) : new V3(0, 0.35, 1);
+    l.ankle = an; l.knee = ik2(l.hip, an, A.thigh, A.shank, pole).E; l.footA = fa * e;
+  });
+}
 const STANCE = { w: 0 }; // standing with the feet apart (human frame, m out from the middle to each ankle): a skateboard's stance, over its trucks // the right foot onto a pedal (human frame), k: how far
 const LIE_LEG = 0.036, LIE_HEAD = 20; // in bed: how far back the ankles go (a share of the height), how far the head bows forward onto the pillow (°)
 const LIE_BED = () => typeof lyingOnBed === 'function' && S.mode === 'use' && !!S.A && !S.A.seated && lyingOnBed();
@@ -596,6 +610,7 @@ function basePose(A, p, flex, nodK = 0) { // nodK: how far into the action (the 
       if (s < 0 && FOOT.on && FOOT.at && FOOT.k > 0) { const e = FOOT.k * FOOT.k * (3 - 2 * FOOT.k), lift = Math.sin(Math.PI * Math.min(1, FOOT.k * 1.2)) * 0.05; ankle = ankle.lerp(new V3(FOOT.at.x, FOOT.at.y + A.ankleY + lift - 0.015 * e, FOOT.at.z - 0.6 * A.footL), e); footA = deg(8) * e; }
       P.legs.push({ hip, knee: ik2(hip, ankle, A.thigh, A.shank, new V3(0, 0, 1)).E, ankle, toe: 0, footA });
     }
+    if (SQUAT.kn > 0) kneelLegs(A, P, SQUAT.kn);
   } else {
     const py = A.seatTop + 0.055 * H;
     P.pelvis = new V3(0, py, 0);

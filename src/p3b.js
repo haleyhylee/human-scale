@@ -431,6 +431,11 @@ function seatSquash(A, P, part) {
 }
 const XAX = new V3(1, 0, 0), FWD = new V3(0, 0, 1);
 /* hand orientation: x = palm normal, y = toward the fingertips (body space) */
+function kneelHand(A, P, s, sh) {
+  const F = handFrame(new V3(0, -1, 0), new V3(-s * 0.15, 0, 1)), up = A.hd.palmT / 2 + 0.004, lim = (A.upperArm + A.forearm) * 0.97;
+  for (const dz of [0.08, 0.02, -0.04]) { const W = new V3(sh.x + s * 0.05, up, sh.z + dz - 0.5 * A.hd.palmLen); if (W.distanceTo(sh) <= lim) return { W, F }; }
+  const kn = P.legs[s > 0 ? 1 : 0].knee; return { W: kn.clone().add(new V3(0, 0.055 + up, -0.5 * A.hd.palmLen)), F };
+}
 function handFrame(X, Y) {
   const y = Y.clone().normalize();
   let x = X.clone().addScaledVector(y, -X.dot(y));
@@ -467,7 +472,7 @@ function poseNow() {
   const A = S.A, p = PP(), E = S.E, plan = S.plan, k = effReach(); // at rest until Play
   const using = S.mode === 'use' && !carried() && E && E.targetLocal && !(typeof restSit === 'function' && restSit()); // sat in a chair that is the product: nothing to reach for, sitting back
   const fl0 = sunLie() ? sunFlex() : tentIn('sit') ? -6 : typeof btIn === 'function' && btIn() ? -14 : typeof fdIn === 'function' && fdIn() ? 3 : S.mode === 'use' && officeLean() ? -Math.min(40, (+dv('backT') || 0) + (+dv('lean') || 0)) * k : using ? E.flex * (['bike', 'carseat', 'lounge'].includes(furn()) ? 1 : k) : 0, kk = S.mode === 'use' && !carried() ? k : 0;
-  SQUAT.d = using && S.squatD ? S.squatD * k : 0; // crouched for something low (the knees bend as the back does)
+  SQUAT.d = using && S.squatD ? S.squatD * k : 0; SQUAT.kn = using && S.kneel ? k : 0; SQUAT.kz = S.kneelZ || 0; SQUAT.kf = S.kneelF || null; // crouched for something low (the knees bend as the back does)
   let P = basePose(A, p, fl0, kk);
   S.duck = 0; if (loftUnder()) { // under a loft bed's deck: bent forward the least that lets the head clear it touching nothing; at its desk the chair pulled back a little if that's what it takes, or, if nothing will do, till the head is out from under the deck
     const desk = loftDeskSit(), ck = [S.persona, S.height, S.bmi, S.pkey, S.h, S.w, S.d, S.scale, JSON.stringify(S.det || {}), Math.round(fl0), S.loftBack || 0].join('|');
@@ -496,6 +501,8 @@ function poseNow() {
     let out = { ...rc, q: Fr.q, hp: S.handRest };
     let g = plan && k > 0 && (S.mode === 'use' || carried()) && !(typeof restSit === 'function' && restSit()) && !(typeof lyingFlat === 'function' && lyingFlat()) ? handGoal(plan, s, P, sh) : null; // lying in bed: nothing to press, the arms rest at the sides on the mattress // side by side: the arms hang at rest // where this hand goes, if anywhere
     if (g && !(S.place === 'hand' || carried()) && S.handShort && g.W.distanceTo(sh) > (A.upperArm + A.forearm) * 0.997) g = null; // stood back for the belly, the hand can no longer get there: it stays down (the checks say it is out of reach)
+    if (!g && s > 0 && SQUAT.kn > 0 && !lie && !A.seated) { const fl = kneelHand(A, P, s, sh); // down on one knee: the free hand on the floor beside, propping the body up (or on the raised knee if the floor is too far)
+      const c = armIK(sh, restW.clone().lerp(fl.W, SQUAT.kn), A, new V3(s * 0.4, 0, -1)); out = { ...c, q: Fr.q.clone().slerp(fl.F.q, SQUAT.kn), hp: blendPose(S.handRest, flatPose(), SQUAT.kn) }; }
     if (g) {
       if (S.place === 'hand' || carried()) clearOfTorso(g, A, P); // held: the hand (and what it holds) comes forward; a fixed goal: the person stood back instead (torsoNeed)
       const ch = armIK(sh, restW.clone().lerp(g.W, k), A, g.pole);
@@ -503,7 +510,7 @@ function poseNow() {
     }
     arms.push(out);
   }
-  SQUAT.d = 0;
+  SQUAT.d = 0; SQUAT.kn = 0; SQUAT.kz = 0; SQUAT.kf = null;
   return { P, arms };
 }
 
