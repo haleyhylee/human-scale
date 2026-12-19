@@ -14,6 +14,7 @@ function bodyClearFlex(A, p, maxFlex) {
   product.updateMatrixWorld(true); human.updateMatrixWorld(true);
   const wb = new THREE.Box3().setFromObject(holder); if (wb.isEmpty()) return maxFlex;
   const lb = new THREE.Box3(); for (const x of [wb.min.x, wb.max.x]) for (const y of [wb.min.y, wb.max.y]) for (const z of [wb.min.z, wb.max.z]) lb.expandByPoint(human.worldToLocal(new V3(x, y, z)));
+  if (S.source === 'box' && S.look === 'washer' && S.style === 'top' && dv('wact') === 'load' && typeof washStep === 'function' && washStep() > 0) lb.max.y = Math.min(lb.max.y, human.worldToLocal(product.localToWorld(new V3(0, dims().H - 0.12 * S.scale, 0))).y + 0.01); // a top loader is leant over: only its body up to the deck is in the way (not the open lid's outline above it)
   const rh = 0.5 * A.headD + 0.035, rc = 0.5 * A.chestD + 0.015; // the face stands a little proud of the head's round
   for (let f = 0; f <= maxFlex; f += 2) {
     const P = basePose(A, p, f), chest = P.pelvis.clone().addScaledVector(P.spine, 0.8 * A.torso);

@@ -414,10 +414,11 @@ function syncUI() {
   }
   segSet('liftSeg', 'lift', S.lift);
   const disp = S.action === 'dispense';
-  $('ctrlHRow').hidden = false;
+  const fx = typeof fixedCtrl === 'function' && fixedCtrl(); // buttons fixed where the model has them: no Front / Top, no height
+  $('ctrlHRow').hidden = fx; $('faceSeg').hidden = fx;
   $('cLbl').textContent = disp ? L('출수구 높이 (제품 밑면에서)', 'Outlet height (from the base)') : topCtrl() ? L('조작부 위치 (윗면 앞 모서리에서 안쪽으로)', 'Control position (back from the top front edge)') : L('조작부 높이 (제품 밑면에서)', 'Control height (from the base)');
-  $('ctrlHint').hidden = !disp;
-  $('ctrlHint').textContent = coffeeLook() && S.face === 'front' ? L('컵은 받침에 두고 앞면 버튼을 눌러요. 높이는 버튼 위치예요.', 'The cup sits on the drip tray and you press the buttons on the front, at the height set.') : S.face === 'top' ? L('컵은 받침에 두고 윗면 버튼을 눌러요 (커피머신처럼).', 'The cup sits on the drip tray and you press the top button, like a coffee machine.') : L('컵을 손에 들고 출수구 아래에서 받아요 (정수기처럼).', 'You hold the cup under the outlet, like a water purifier.');
+  $('ctrlHint').hidden = !disp && !fx;
+  $('ctrlHint').textContent = fx ? L('이 제품의 버튼은 실제 제품과 같은 자리에 있어요. 손가락도 그 버튼을 눌러요.', 'This product\'s buttons sit where the real one has them, and the finger presses that button.') : coffeeLook() && S.face === 'front' ? L('컵은 받침에 두고 앞면 버튼을 눌러요. 높이는 버튼 위치예요.', 'The cup sits on the drip tray and you press the buttons on the front, at the height set.') : S.face === 'top' ? L('컵은 받침에 두고 윗면 버튼을 눌러요 (커피머신처럼).', 'The cup sits on the drip tray and you press the top button, like a coffee machine.') : L('컵을 손에 들고 출수구 아래에서 받아요 (정수기처럼).', 'You hold the cup under the outlet, like a water purifier.');
   if (topCtrl()) { const D = dims().D; $('cIn').max = Math.round((D / S.scale) * 1000); $('cIn').value = Math.round((topCtrlZ(D) / S.scale) * 1000); }
   else { $('cIn').max = Math.round(isModel ? S.model.h : S.h); $('cIn').value = S.ctrl; }
   $('cOut').textContent = topCtrl() ? `${Math.round((topCtrlZ(dims().D) / S.scale) * 1000)}mm` : `${mmi(ctrlM())}mm`;

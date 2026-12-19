@@ -680,7 +680,7 @@ function floordeskGeo(group, W, D, H) {
 /* cross-legged on the floor: each thigh out to its side and forward, the knee low; the shin back in under the other leg, the ankle near the middle
    (the left one in front of and a little over the right); the feet turned in along the shins */
 function crossLegs(A, P) {
-  const fl = (dv('fdcush') !== 'off' ? FD_CUSH : 0) * S.scale, T = A.thigh, Sh = A.shank;
+  const fl = crossFloor(), T = A.thigh, Sh = A.shank;
   P.legs.forEach((l, i) => {
     const side = Math.sign(l.hip.x - P.pelvis.x) || (i ? 1 : -1), front = side > 0 ? 1 : 0;
     const kd = new V3(side * 0.56, 0, 0.83); kd.y = (fl + 0.075 * A.H / 1.7 - l.hip.y) / T; kd.normalize(); l.knee = l.hip.clone().addScaledVector(kd, T);
@@ -689,6 +689,13 @@ function crossLegs(A, P) {
     l.toe = 0; l.footA = 0; l.footYaw = -side * 1.2;
   });
 }
+/* a yoga mat: a thin rounded sheet on the floor (its edge a little softer), sat on cross-legged in its middle, facing its front end */
+function yogamatGeo(group, W, D, H) {
+  const own = meshIn(group), t = Math.max(0.002, H);
+  own(new RoundedBoxGeometry(W, t, D, 2, Math.min(t / 2, 0.003)).translate(0, t / 2, -D / 2), mats.foam);
+}
+const matIn = () => S.source === 'box' && S.look === 'yogamat' && S.mode === 'use' && !carried() && S.place === 'floor';
+const crossFloor = () => (fdIn() ? (dv('fdcush') !== 'off' ? FD_CUSH : 0) : matIn() ? S.h / 1000 : 0) * S.scale; // what the crossed legs rest on: the cushion, the mat, or the floor
 const FD_HIP = 0.3, FD_CUSH = 0.06; // a floor desk: the hips' place in front of its front edge, the cushion's thickness
 const fdIn = () => S.source === 'box' && S.look === 'floordesk' && S.mode === 'use' && !carried() && S.place === 'floor';
 function bedtableGeo0(group, W, D, H) {
@@ -1004,7 +1011,7 @@ DETAIL.mbed = [{ k: 'mkind', ko: '종류', en: 'Kind', opts: [['home', '일반�
   DR('mdeck', '매트리스 높이', 'Mattress height', 380, 760, 480, 10, 'mm'), { k: 'mrail', ko: '사이드 레일', en: 'Side rails', opts: [['up', '올림', 'Up'], ['down', '내림', 'Down'], ['off', '없음', 'Off']], def: 'up', show: () => dv('mkind') === 'care' }, { k: 'mtable', ko: '식탁 (오버베드 테이블)', en: 'Overbed table', opts: [['off', '없음', 'Off'], ['on', '있음', 'On']], def: 'off', show: () => dv('mkind') === 'care' }];
 DETAIL.mbed.find((r) => r.k === 'mdeck').show = () => dv('mkind') === 'care';
 DETAIL.toilet = [{ k: 'bidet', ko: '비데', en: 'Bidet seat', opts: [['off', '없음', 'None'], ['on', '있음', 'On']], def: 'off' }];
-const NEWGEO = { overbed: overbedGeo, floordesk: floordeskGeo, mbed: mbedGeo, digicam: faceOut(digicamGeo), camcorder: faceOut(camcorderGeo), dslr: faceOut(dslrGeo), instphoto: instphotoGeo, shaver: shaverGeo, blender: blenderGeo, espresso: espressoGeo, night: nightGeo, bathshelf: bathshelfGeo, wshelf: wshelfGeo, airfryB: airfryBGeo, airfryO: airfryOGeo, oven: ovenGeo, pctower: pctowerGeo, mixer: mixerGeo, hairiron: hairironGeo, tape: tapeGeo, scissors: scissorsGeo, lockbox: lockboxGeo, induct: inductGeo, board: boardGeo, bedtable: bedtableGeo, petcarrier: petcarrierGeo, petbowl: petbowlGeo, campchair: campchairGeo, styler: stylerGeo, projector: faceOut(projectorGeo), aispeaker: aispeakerGeo, showerbooth: showerBoothGeo, showerH: showerHGeo, showerR: showerRGeo, ebrush: ebrushGeo, patio: patioGeo, sunbed: sunbedGeo, charger: chargerGeo, tray: trayGeo, plant: plantGeo, perfume: perfumeGeo, candle: candleGeo, petri: petriGeo, flask: flaskGeo, beaker: beakerGeo, locker: lockerGeo, rack: rackGeo, tent: tentGeo, loft: loftBedGeo };
+const NEWGEO = { overbed: overbedGeo, floordesk: floordeskGeo, mbed: mbedGeo, digicam: faceOut(digicamGeo), camcorder: faceOut(camcorderGeo), dslr: faceOut(dslrGeo), instphoto: instphotoGeo, shaver: shaverGeo, blender: blenderGeo, espresso: espressoGeo, night: nightGeo, bathshelf: bathshelfGeo, wshelf: wshelfGeo, airfryB: airfryBGeo, airfryO: airfryOGeo, oven: ovenGeo, pctower: pctowerGeo, mixer: mixerGeo, hairiron: hairironGeo, tape: tapeGeo, scissors: scissorsGeo, lockbox: lockboxGeo, induct: inductGeo, board: boardGeo, bedtable: bedtableGeo, petcarrier: petcarrierGeo, petbowl: petbowlGeo, campchair: campchairGeo, styler: stylerGeo, projector: faceOut(projectorGeo), aispeaker: aispeakerGeo, showerbooth: showerBoothGeo, showerH: showerHGeo, showerR: showerRGeo, ebrush: ebrushGeo, patio: patioGeo, sunbed: sunbedGeo, charger: chargerGeo, tray: trayGeo, plant: plantGeo, perfume: perfumeGeo, candle: candleGeo, petri: petriGeo, flask: flaskGeo, beaker: beakerGeo, locker: lockerGeo, rack: rackGeo, tent: tentGeo, loft: loftBedGeo, yogamat: yogamatGeo };
 /* lying on the sun lounger (the back as raised, the legs out along it) and sitting on the patio set's front chair */
 const sunLie = () => S.source === 'box' && (S.look === 'sunbed' || S.look === 'mbed') && S.mode === 'use' && !carried() && S.place === 'floor';
 const tentIn = (p) => S.source === 'box' && S.look === 'tent' && S.mode === 'use' && !carried() && S.place === 'floor' && (dv('tpose') ?? 'sit') === p; // inside the tent: sitting up or lying on the pad
@@ -1024,6 +1031,7 @@ function seatSpecial(A) { // set the seat up for these two; true when done
   if (campSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: (S.h / 1000 * 0.45 - 0.035) * k, hipZ: 0, seatEdge: 0.36 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // in the sagging seat
   if (sunLie()) { const sl = sunLay(), kr = sl.kn ?? 0, kn = kr ? Math.asin(Math.min(0.9, (A.thigh - 0.12 * k) * Math.sin(kr) / A.thigh)) : 0, top = (sunLay().top ?? S.h / 1000) * k, py = top + 0.055 * A.H; Object.assign(A, { seated: true, chair: 'product', seatTop: top, hipZ: 0, seatEdge: A.thigh, seatRound: null, lounge: false, parked: false, thighA: kn, headRecline: S.look === 'mbed' ? deg(12) : deg(Math.max(8, 30 - (sunLay().a * 180) / Math.PI * 0.3)), footrest: { y: py - A.ankleY - 0.045 + (kr ? (mbedLay().Lt * Math.sin(kr) - 0.3 * Math.sin(kr * 0.12)) * k : 0), z: A.thigh + A.shank, zMin: -5, zMax: 5 } }); return true; } // the thighs and shins straight out along the cushion, the heels on it
   if (loftBunkSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: 0.45 * k, hipZ: 0, seatEdge: 0.12 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // on the lower mattress's front edge
+  if (matIn()) { const top = Math.max(0.005, S.h / 1000) * k, py = top + 0.055 * A.H; Object.assign(A, { seated: true, chair: 'product', seatTop: top, hipZ: 0, seatEdge: A.thigh, seatRound: null, lounge: false, parked: false, thighA: 0, headRecline: 0, footrest: { y: py - A.ankleY - 0.045, z: A.thigh + A.shank, zMin: -5, zMax: 5 } }); return true; } // on the mat, cross-legged
   if (fdIn()) { const top = (dv('fdcush') !== 'off' ? FD_CUSH : 0.005) * k, py = top + 0.055 * A.H; Object.assign(A, { seated: true, chair: 'product', seatTop: top, hipZ: 0, seatEdge: A.thigh, seatRound: null, lounge: false, parked: false, thighA: 0, headRecline: 0, footrest: { y: py - A.ankleY - 0.045, z: A.thigh + A.shank, zMin: -5, zMax: 5 } }); return true; } // on the floor (on a cushion), the legs straight out under the desk
   if (btIn()) { const top = BT_MT * k, py = top + 0.055 * A.H; Object.assign(A, { seated: true, chair: 'product', seatTop: top, hipZ: 0, seatEdge: A.thigh, seatRound: null, lounge: false, parked: false, thighA: 0, headRecline: 0, footrest: { y: py - A.ankleY - 0.045, z: A.thigh + A.shank, zMin: -5, zMax: 5 } }); return true; } // sitting up in bed, the legs straight out under the table
   if (tentIn('sit')) { const top = TENT_PAD * k, py = top + 0.055 * A.H; Object.assign(A, { seated: true, chair: 'product', seatTop: top, hipZ: 0, seatEdge: A.thigh, seatRound: null, lounge: false, parked: false, thighA: 0, headRecline: 0, footrest: { y: py - A.ankleY - 0.045, z: A.thigh + A.shank, zMin: -5, zMax: 5 } }); return true; } // on the pad, the legs straight out toward the door
@@ -1036,6 +1044,7 @@ function placeSpecial() { // after the usual layout: on the lounger's cushion wi
   if (sunLie()) { const sl = sunLay(); at = new V3(sl.x ?? 0, 0, sl.zb + lieHipOff(S.A, S.look === 'mbed' ? 0.12 : 0.1)); ry = 0; } // facing the foot end: the legs run toward the front, the back lies back on the raised rest
   else if (btIn()) at = new V3(0, 0, BT_HIP);
   else if (fdIn()) at = new V3(0, 0, FD_HIP);
+  else if (matIn()) { at = new V3(0, 0, -S.d / 1000 * S.scale / 2); ry = 0; } // in the middle of the mat, facing its front end
   else if (loftBunkSit()) { at = new V3(0, 0, -0.085 - 0.12); ry = 0; } // under the deck, the hips back on the mattress, facing out // in bed facing the table, its front edge over the lap
   else if (tentIn('sit')) { at = new V3(0, 0, -S.d / 1000 * 0.72); ry = 0; } // back of the middle, facing the door
   else if (vanSit()) at = new V3(0, 0, 0.4 * S.scale); // on the stool, facing the mirror

@@ -32,8 +32,9 @@ function cdryerGeo(group, W, D, H) {
   else { drum(own, 0, cy, R); group.userData.ctrlPt = new V3(W * 0.2, py, 0.026); } // the dial
 }
 /* a top-loading washer (통돌이): a deck with a round opening and a glass lid hinged at its back, the drum below, a console of buttons along the back */
+var TUB_IN = { d: 0.12, b: 0.07 }; // the hand into a top loader's tub: how deep below the deck, how far back of its middle (the forearm comes down steeply, over the front of the opening, not through its wall)
 function topWasherGeo(group, W, D, H) {
-  const own = meshIn(group), M = gMats(), r = Math.min(0.03, W * 0.05), load = dv('wact') === 'load', dk = H - 0.12, cd = 0.13, oz = -(D - cd) / 2 + 0.01, oR = Math.min(W * 0.33, (D - cd) * 0.38);
+  const own = meshIn(group), M = gMats(), r = Math.min(0.03, W * 0.05), load = dv('wact') === 'load', dk = H - 0.12, cd = 0.13, oz = -(D - cd) / 2, oR = Math.min(W * 0.31, (D - cd) * 0.37); // the opening in the middle of the deck, a clear margin of deck all round it (front, sides and the console behind)
   own(new THREE.ExtrudeGeometry(ringPlate(W, D, r, 0, -oz, oR * 0.98), { depth: dk, bevelEnabled: false, curveSegments: 48 }).applyMatrix4(ON_DECK), mats.foam); // the cabinet, open down into the tub
   const deck = new THREE.ExtrudeGeometry(ringPlate(W - 0.01, D - cd, 0.02, 0, -oz, oR), { depth: 0.012, bevelEnabled: false, curveSegments: 48 }).applyMatrix4(ON_DECK).translate(0, dk, 0); own(deck, mats.trim); // the deck, a hole for the drum
   own(new THREE.CylinderGeometry(oR * 0.98, oR * 0.98, 0.5, 48, 1, true).translate(0, dk - 0.25, oz), new THREE.MeshStandardMaterial({ color: 0xbfc3c8, roughness: 0.35, metalness: 0.7, side: THREE.BackSide })); // the steel tub
@@ -50,7 +51,7 @@ function topWasherGeo(group, W, D, H) {
   const pnl = new THREE.Group(); pnl.position.set(0, fy, fz); pnl.quaternion.setFromUnitVectors(new V3(0, 0, 1), nrm); cg.add(pnl); const Pn = meshIn(pnl);
   Pn(new THREE.PlaneGeometry(W * 0.3, ch * 0.4).translate(0, 0, 0.004), darkGloss); // the display
   for (const s of [-1, 1]) for (let i = 0; i < 3; i++) Pn(new THREE.CylinderGeometry(0.009, 0.009, 0.005, 20).rotateX(Math.PI / 2).translate(s * (W * 0.22 + i * 0.03), 0, 0.004), mats.trim); // the buttons
-  if (load) group.userData.ctrlPt = new V3(0, dk - 0.26, oz); // reaching down into the tub, for the laundry in it
+  if (load) group.userData.ctrlPt = new V3(0, dk - TUB_IN.d, oz - TUB_IN.b); // reaching down into the tub, for the laundry in it
   else { cg.updateMatrix(); group.userData.ctrlPt = new V3(W * 0.22, fy, fz).applyMatrix4(cg.matrix).add(nrm.clone().multiplyScalar(0.006)); group.userData.ctrlTilt = Math.PI / 2 - fa; } // a button on the console
 }
 
