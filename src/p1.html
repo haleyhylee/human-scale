@@ -1434,7 +1434,7 @@ body:has(.tippop:not([hidden])) .coach { visibility: hidden; } /* no tip over th
 .pop .pgroup > #variantField #variantSeg button[aria-pressed="true"], .pop .pgroup > #variantField #variantSeg button[aria-pressed="true"]:hover { border-color: var(--ink); background: var(--ink); color: #fff; font-weight: 500; }
 #paneL { padding-top: 26px; } #paneL > .ptitle { margin-bottom: 8px; } /* a little less air above Who, so the BMI line clears the more-below fade */
 /* ---- narrower screens: the columns stack under the 3D view and the page scrolls ---- */
-@media (max-width: 1100px) { :root { --colw: 260px; } .camblk { grid-template-columns: auto 1fr; column-gap: 4px; padding-left: 12px; padding-right: 12px; } .camblk .cubes { gap: 4px 2px; } .camblk .looks { gap: 11px; } .camblk .cammid { gap: 11px; } /* the narrow column: the cubes and the looks drawn in so all of it stays inside */ .who .whofig { left: 120px; } .who .chev.l { left: 98px; } .who .chev.r { left: 196px; } .bc { padding: 0 72px; } }
+@media (max-width: 1100px) { :root { --colw: 260px; } .camblk { grid-template-columns: auto 1fr; column-gap: 4px; padding-left: 12px; padding-right: 12px; } .camblk .cubes { gap: 4px 2px; } .camblk .looks { gap: 11px; } .camblk .cammid { gap: 11px; } /* the narrow column: the cubes and the looks drawn in so all of it stays inside */ .who .whofig { left: 120px; } .who .chev.l { left: 98px; } .who .chev.r { left: 196px; } .bc { padding: 0 72px; } .pane #hTicks { gap: 3px; } .pane #hTicks button { padding: 0 5px; } /* six heights still on one line in the narrow column */ }
 @media (max-width: 860px) {
   body { overflow: auto; height: auto; }
   .hs2 { height: auto; grid-template-columns: 1fr 1fr; grid-template-rows: auto 56px 62vh auto auto auto;

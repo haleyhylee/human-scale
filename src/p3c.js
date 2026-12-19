@@ -612,6 +612,7 @@ function detKind() {
 /* electronics and appliances: what their body is finished in (the product colour stays) */
 const FIN_ROW = { k: 'fin', ko: '재질', en: 'Material', opts: [['solid', '무광', 'Matte'], ['gloss', '유광', 'Gloss'], ['anod', '무광 메탈', 'Anodized'], ['metal', '크롬', 'Chrome'], ['wood', '나무', 'Wood'], ['glass', '유리', 'Glass'], ['leather', '가죽', 'Leather'], ['glaze', '세라믹', 'Ceramic'], ['cloth', '패브릭', 'Fabric'], ['mesh', '메쉬', 'Mesh'], ['img', '내 이미지', 'Your image']], def: 'solid' };
 const GLASS_ROWS = [{ ...DR('glOp', '유리 불투명도 (%)', 'Glass opacity (%)', 5, 100, 40), show: () => [dv('mat'), dv('fin')].includes('glass') }, { ...DR('glFrost', '프로스트 (%) · 높이면 아크릴처럼', 'Frost (%) · up for frosted acrylic', 0, 100, 0), show: () => [dv('mat'), dv('fin')].includes('glass') }]; // the glass clearer or more solid, and frosted (milky, soft reflections)
+const finM = (m) => { const c = m.clone(); c.userData = { ...c.userData, fin: true }; return c; }; // a part of its own colour that still takes the finish picked (wood, metal …)
 const colOn = () => !!S.color || (isElec() && (dv('fin') || 'solid') !== 'solid'); // the product colour (and its finish) on the parts that otherwise keep their own: a colour picked, or a finish other than plain matte
 const isElec = () => S.source === 'box' && !['parcel', 'goal', 'signstand', 'tshirt'].includes(S.look) && !(DETAIL[detKind()] || []).some((r) => r.k === 'mat' || r.k === 'fin' || r.ko === '재질'); // every product with no material row of its own: the finish row (matte, gloss, metal, wood, glass) on its product-colour body
 const FHEX = new WeakMap(); // the frame's own colour, right under a frame row, while 'custom' is picked there
@@ -623,7 +624,7 @@ const MATIMG_ROW = { ...DR('imgT', '이미지 한 장 크기', 'Image tile size'
 const FINISH = { gloss: [0.22, 0], metal: [0.12, 1] };
 function finVals() { const f = isElec() ? dv('fin') || 'solid' : 'solid', k = clamp(+(dv('anodR') ?? 60), 0, 100) / 100; return f === 'solid' ? [Math.min(1, 0.4 + 0.8 * k), 0] : f === 'anod' ? [0.22 + 0.7 * k, 0.75 - 0.25 * k] : FINISH[f] || [0.88, 0]; }
 function applyGlass() { const G = TOP_MAT.glass, on = [dv('mat'), dv('fin')].includes('glass'), op = on ? clamp(+(dv('glOp') ?? 40), 5, 100) / 100 : 0.4, fr = on ? clamp(+(dv('glFrost') ?? 0), 0, 100) / 100 : 0; // the glass as set: how see-through, how frosted
-  G.opacity = op; G.roughness = 0.06 + 0.8 * fr; G.color.set(0xcfe2e4).lerp(new THREE.Color(0xf4f6f6), fr); G.depthWrite = op > 0.97; G.transparent = op < 0.999; G.needsUpdate = true; }
+  G.opacity = op; G.roughness = 0.06 + 0.8 * fr; G.color.set(0xcfe2e4); if (on && S.color) G.color.lerp(new THREE.Color(S.color), 0.65); G.color.lerp(new THREE.Color(0xf4f6f6), fr * 0.6); G.depthWrite = op > 0.97; G.transparent = op < 0.999; G.needsUpdate = true; }
 function applyFinish() { /* the body's product-colour material: matte (as matte as set), gloss, matte metal (as the anodized parts) or polished metal, all in the product's colour */
   const f = isElec() ? dv('fin') || 'solid' : 'solid', k = clamp(+(dv('anodR') ?? 60), 0, 100) / 100;
   applyGlass(); const [r, m] = finVals();
@@ -1374,7 +1375,7 @@ function roundRect(w, h, r) {
   return s;
 }
 /* your own image on an A4 sheet or a screen, filling the face edge to edge (cropped to fit); one material per face shape, kept until the image changes */
-const USER_IMG = { lightstick: null, plate: null, cosm: null, glass: null, photocard: null, paper: null, screen: null, book: null, frame: null, card: null, brochure: null, banner: null, aboard: null, sign: null, mug: null, cap: null, bag: null, pillow: null, tee: null }, IMG_MATS = new Map();
+const USER_IMG = { photo: null, lightstick: null, plate: null, cosm: null, glass: null, photocard: null, paper: null, screen: null, book: null, frame: null, card: null, brochure: null, banner: null, aboard: null, sign: null, mug: null, cap: null, bag: null, pillow: null, tee: null }, IMG_MATS = new Map();
 const paperSlot = () => (S.pkey === 'photocard' ? 'photocard' : S.pkey === 'card' ? 'card' : S.pkey === 'brochure' ? 'brochure' : 'paper');
 const imgSlot = () => (S.source !== 'box' ? null : S.shape === 'cap' ? 'cap' : S.shape === 'cup' && S.style === 'mug' ? 'mug' : S.look === 'paper' ? paperSlot() : S.look === 'banner' || S.look === 'aboard' ? S.look : S.look === 'signstand' ? 'sign' : S.look === 'book' ? 'book' : S.look === 'frame' ? 'frame' : S.look === 'instphoto' ? 'photo' : S.look === 'tote' || S.look === 'shopbag' ? 'bag' : S.look === 'pillow' ? 'pillow' : S.look === 'tshirt' ? 'tee' : S.look === 'lightstick' ? 'lightstick' : S.pkey === 'plate' || S.pkey === 'disc' || S.look === 'bowl' ? 'plate' : ['tube', 'pump', 'cream', 'cushion', 'spray'].includes(S.look) ? 'cosm' : (S.shape === 'cup' && S.style === 'glass') || S.look === 'jar' ? 'glass' : S.screen || S.look === 'watch' || S.shape === 'laptop' || S.look === 'monitor' || S.look === 'tv' || S.look === 'kiosk' ? 'screen' : null);
 function userImgMat(slot, fw, fh) {
@@ -2295,7 +2296,7 @@ function speakerGeo(group, W, D, H) {
   const slab = (w, d, t, b) => (cube ? new RoundedBoxGeometry(w, t, d, 2, Math.max(0.0005, Math.min(b || 0.0015, t / 2.2, w / 6))).translate(0, t / 2, -d / 2) : stadiumPlate(w, d, t, b).applyMatrix4(ON_DECK));
   own(slab(W, D, cap, bv), mats.trim);
   own(slab(W, D, cap, bv).translate(0, H - cap, 0), mats.trim);
-  own(slab(W * 0.985, D * 0.985, H - 2 * cap + 0.004, cube ? 0.004 : 0).translate(0, cap - 0.002, -D * 0.0075), mats.pad);
+  own(slab(W * 0.985, D * 0.985, H - 2 * cap + 0.004, cube ? 0.004 : 0).translate(0, cap - 0.002, -D * 0.0075), finM(mats.pad));
   for (const x of [-0.018, 0, 0.018]) if (Math.abs(x) < W / 2 - 0.012) own(new THREE.CylinderGeometry(0.0065, 0.0065, 0.002, 20).translate(x, H + 0.001, -D / 2), mats.cup);
   own(new THREE.TorusGeometry(0.014, 0.003, 8, 24, Math.PI).rotateY(Math.PI / 2).translate(0, H * 0.82, -D - 0.001), mats.tire);
 }
@@ -2704,8 +2705,9 @@ function buildProduct() {
   }
   matImgTile();
   { const f = isElec() && dv('fin'), fc = mats.foam.color, same = (m) => m && m !== mats.foam && m.color && m.color.equals(fc) && !m.map; // parts made in the product colour as materials of their own
-    if (f && !['solid', 'wood', 'glass', 'leather', 'glaze', 'cloth', 'mesh', 'img'].includes(f)) { const [r, mt] = finVals(); holder.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) if (same(m)) { m.roughness = r; m.metalness = mt; if (mt > 0) { m.envMap = mats.metal.envMap; m.envMapIntensity = 0.9; } m.needsUpdate = true; } }); } // gloss or metal on those too
-    if (['wood', 'glass', 'leather', 'glaze', 'cloth', 'mesh', 'img'].includes(f)) { const M = TOP_MAT[f], isF = (m) => m && (m === mats.foam || m === mats.trim || m.name === 'foam' || same(m)), sw = (m) => (!isF(m) ? m : m.side === THREE.FrontSide ? M : Object.assign(M.clone(), { side: m.side })); holder.traverse((o) => { if (!o.isMesh) return; o.material = Array.isArray(o.material) ? o.material.map(sw) : sw(o.material); }); } } // wood or glass: every product-colour part in it
+    const fm = (m) => m && m.userData && m.userData.fin; // parts marked to take the finish though not in the product colour (a speaker's cloth, a cushion, a pan's coated body)
+    if (f && !['solid', 'wood', 'glass', 'leather', 'glaze', 'cloth', 'mesh', 'img'].includes(f)) { const [r, mt] = finVals(), fin = (m) => { m.roughness = r; m.metalness = mt; if (mt > 0) { m.envMap = mats.metal.envMap; m.envMapIntensity = 0.9; } m.needsUpdate = true; return m; }, sw = (m) => (same(m) || fm(m) ? fin(m.clone()) : m); holder.traverse((o) => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(sw) : sw(o.material); }); } // gloss or metal on those too
+    if (['wood', 'glass', 'leather', 'glaze', 'cloth', 'mesh', 'img'].includes(f)) { const M = TOP_MAT[f], isF = (m) => m && (m === mats.foam || m === mats.trim || m.name === 'foam' || same(m) || fm(m)), sw = (m) => (!isF(m) ? m : m.side === THREE.FrontSide ? M : Object.assign(M.clone(), { side: m.side })); holder.traverse((o) => { if (!o.isMesh) return; o.material = Array.isArray(o.material) ? o.material.map(sw) : sw(o.material); }); } } // wood or glass: every product-colour part in it
   part(); // the names end with the product
   holder.scale.setScalar(S.scale);
   if (typeof deZfightSoon === 'function') deZfightSoon(holder);
@@ -3089,7 +3091,7 @@ function humidifierGeo(group, W, D, H) {
 }
 /* a frying pan: a shallow pan with a flared wall, the handle pointing toward you */
 let PAN_GLOSS = null;
-const panBody = () => { if (dv('pfin') === 'matte') return mats.foam; const m = (PAN_GLOSS ||= new THREE.MeshPhysicalMaterial({ roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.06 })); m.color = mats.foam.color; return m; }; // a pan's or pot's body: gloss (coated) by default, in the product's colour
+const panBody = () => { if (dv('pfin') === 'matte') return mats.foam; const m = (PAN_GLOSS ||= new THREE.MeshPhysicalMaterial({ roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.06 })); m.color = mats.foam.color; m.userData.fin = true; return m; }; // a pan's or pot's body: gloss (coated) by default, in the product's colour
 /* a profile (r, y) turned round a rounded square instead of a circle: r is the half side at that height, the corners rounded at k·r */
 function rsqLathe(pts, k = 0.28, per = 14) {
   const ring = []; for (let q = 0; q < 4; q++) { const a0 = (q * Math.PI) / 2; for (let i = 0; i < per; i++) ring.push([a0 + (i / per) * (Math.PI / 2), q]); } // corners, each a quarter turn
@@ -3384,7 +3386,7 @@ function watchGeo(group, W, D, H) {
 const rodGeo = (a, b, r, seg = 10) => { const d = new V3().subVectors(b, a), g = new THREE.CylinderGeometry(r, r, d.length(), seg); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, d.clone().normalize())); const m = a.clone().add(b).multiplyScalar(0.5); return g.translate(m.x, m.y, m.z); };
 /* a supermarket cart (product frame: the push bar toward the person at +z, the basket ahead): a tapered wire basket, a lower tray, four castors */
 function cartGeo(group, W, D, H) {
-  const own = meshIn(group), wire = new THREE.MeshStandardMaterial({ color: 0xc8cbcf, metalness: 0.7, roughness: 0.35 }), paint = new THREE.MeshStandardMaterial({ color: 0xb4b8bd, metalness: 0.25, roughness: 0.5 }), red = mats.foam, r = 0.0028, hb = luggageHandle() / S.scale;
+  const own = meshIn(group), wire = new THREE.MeshStandardMaterial({ color: 0xc8cbcf, metalness: 0.7, roughness: 0.35 }), paint = colOn() ? mats.foam : new THREE.MeshStandardMaterial({ color: 0xb4b8bd, metalness: 0.25, roughness: 0.5 }), red = mats.foam, r = 0.0028, hb = luggageHandle() / S.scale;
   // the basket: its back (by the person) a gate slanting in toward the bottom so carts nest, the floor shorter and narrower than the top
   const yb = H * 0.5, yt = Math.min(H * 0.88, hb - 0.08), zT0 = -0.07, zT1 = -D + 0.03, zB0 = zT0 - Math.min(0.12, D * 0.13), zB1 = zT1 + 0.05;
   const at = (u, t, side) => { const z0 = zB0 + (zT0 - zB0) * t, z1 = zB1 + (zT1 - zB1) * t, z = z0 + (z1 - z0) * u, hw = (W / 2 - 0.012) * (1 - 0.1 * u) * (0.92 + 0.08 * t); return new V3(side * hw, yb + (yt - yb) * t, z); };
@@ -4503,7 +4505,7 @@ function cushionGeo(group, W, D, H) {
 /* a corrugated parcel box: kraft board, the top flaps meeting along the middle under a strip of tape that runs down the front and back */
 function parcelGeo(group, W, D, H) {
   const own = meshIn(group), tw = Math.min(0.05, W * 0.14), ov = Math.min(0.07, H * 0.3);
-  own(new RoundedBoxGeometry(W, H, D, 2, 0.002).translate(0, H / 2, -D / 2), mats.kraft);
+  own(new RoundedBoxGeometry(W, H, D, 2, 0.002).translate(0, H / 2, -D / 2), S.color ? Object.assign(mats.kraft.clone(), { color: new THREE.Color(S.color) }) : mats.kraft); // kraft, or the colour picked (a printed box)
   own(new THREE.BoxGeometry(W - 0.004, 0.0008, 0.0016).translate(0, H + 0.0002, -D / 2), mats.seam); // where the flaps meet
   own(new THREE.BoxGeometry(tw, 0.0006, D + 0.0012).translate(0, H + 0.0006, -D / 2), mats.tape); // tape over the seam
   for (const z of [0.0006, -D - 0.0006]) own(new THREE.BoxGeometry(tw, ov, 0.0006).translate(0, H - ov / 2, z), mats.tape); // down the front and back
@@ -5335,6 +5337,7 @@ function handKind() {
   if (box && S.shape === 'cup' && S.style !== 'glass') return 'handle';
   if (box && S.look === 'parcel') return 'box';
   if (box && S.look === 'console') return P.W > 0.13 ? 'sheet' : 'face'; // a handheld console: a narrow one in one hand like a phone; past 13 cm wide, in both hands, a thumb on each side's controls
+  if (box && S.look === 'remote') return 'grip'; // a remote, even a crane pendant: one hand round its body, never hugged
   if (box && S.look === 'dryer') return 'grip'; // a hair dryer: by its handle
   if (box && S.look === 'perfume') return 'palm'; // a perfume: stood on the open palm, shown, not hidden in a fist
   if (box && S.look === 'pillow') return 'hug'; // a cushion: hugged to the chest // a parcel box: carried in both hands from underneath

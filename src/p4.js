@@ -93,6 +93,17 @@ function deskItemChecks(out, add, P) {
 /* a product on the desk, measured against the 24-inch monitor beside it (panel 54 x 32 cm) */
 const monitorTxt = (P) => L(`24인치 모니터(54×32cm) 대비 폭 ${Math.round((P.W / 0.54) * 100)}% · 높이 ${Math.round((P.H / 0.32) * 100)}%`, `${Math.round((P.W / 0.54) * 100)}% the width and ${Math.round((P.H / 0.32) * 100)}% the height of a 24-inch monitor (54×32 cm)`);
 /* the hand may not reach what it is going for (a short arm, or stood back for a big belly) even leaning in: say so (it stays down) */
+/* a hand that cannot get there: how far the thing would have to move, up, down or nearer, for it to be in reach */
+function reachHint(E) {
+  if (!E || S.mode !== 'use' || S.place === 'hand' || !S.A || !E.checks.some((x) => (x.k === L('손 닿기', 'Reach') || x.k === L('손', 'Reach')) && x.level === 'bad' && /cm/.test(x.v))) return;
+  const A = S.A, p0 = PP(), lim = (A.upperArm + A.forearm) * 0.995;
+  { const T = E.targetLocal; if (T) { let best = null; // how far the thing would have to move for the hand to get there: up, down or nearer
+      for (const f of [0, E.flex || 0]) { const sh = basePose(A, p0, f, 1).shR, h0 = Math.hypot(T.x - sh.x, T.z - sh.z), near = h0 > lim * 0.92 ? h0 - lim * 0.92 : 0, h = h0 - near; // too far out: nearer first (to 92% of the arm), then up or down
+        const r = Math.sqrt(lim * lim - h * h), lo = sh.y - r - T.y, hi = sh.y + r - T.y, dy = lo > 0 ? lo + 0.01 : hi < 0 ? hi - 0.01 : 0, c = { near: near > 0.02 && h0 > lim ? near : 0, dy };
+        if (!c.near && !c.dy) continue; const cost = (o) => (o.near ? 1 + o.near : 0) + Math.abs(o.dy); if (!best || cost(c) < cost(best)) best = c; }
+      const ud = (d) => (d > 0 ? L(`${cmi(d)}cm 더 높으면`, `${cmi(d)} cm higher`) : L(`${cmi(-d)}cm 더 낮으면`, `${cmi(-d)} cm lower`));
+      if (best) E.checks.push({ k: L('닿게 하려면', 'To reach it'), v: best.near ? (best.dy ? L(`${cmi(best.near)}cm 더 가깝고 ${ud(best.dy)} 닿아요`, `${cmi(best.near)} cm nearer and ${ud(best.dy)} would be in reach`) : L(`${cmi(best.near)}cm 더 가까이 있어야 닿아요`, `It would need to be ${cmi(best.near)} cm nearer`)) : L(`${ud(best.dy)} 닿아요`, `${ud(best.dy)} would be in reach`) + (best.dy > 0 && S.place === 'floor' ? L(' · 받침대로 올려 보세요', ' · try it on a plinth') : ''), level: 'info' }); } }
+}
 function bellyReach(E) {
   const A = S.A, back = (S.torsoBack || 0) + (S.bellyPush || 0); S.handShort = false; S.squatD = 0; S.kneel = 0; SQUAT.d = 0; SQUAT.kn = 0; if (!E || !S.plan || (typeof restSit === 'function' && restSit()) || S.mode !== 'use' || S.place === 'hand' || carried()) return;
   const lim = (A.upperArm + A.forearm) * 0.995, f0 = E.flex || 0; let over = 0;

@@ -71,7 +71,7 @@ function refresh(o = {}) {
   kitChecks(S.E); ovBuild(); // in a kitchen: what is over, beside and behind it; other sizes outlined over it
   planHands();
   for (let i = 0; i < 4; i++) { const need = torsoNeed(); if (need < 0.003) break; S.torsoBack += need + 0.01; layoutHuman(); layoutProduct(); hugLayout(); human.updateMatrixWorld(true); product.updateMatrixWorld(true); S.E = evaluate(); planHands(); } // a big belly: stood back till the hands are clear of it
-  bellyReach(S.E);
+  bellyReach(S.E); reachHint(S.E);
   if (FOOT.on && S.E) S.E.flex = 0; // a pedal: stood up straight, only the foot goes out
   if (S.plan && (S.plan.kind === 'pot2' || (S.plan.kind === 'bar' && S.source === 'box' && S.look === 'kettle')) && S.E && S.mode === 'use' && !carried()) S.E.flex = potFlex(S.E.flex || 0); // the hands out at the handles: lean till the wrists get there
   const pose = poseNow(); S.pose = pose;

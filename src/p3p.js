@@ -85,7 +85,7 @@ function shoecabGeo(group, W, D, H) {
 }
 /* an entry bench (현관 벤치): a padded seat on a low frame, a shelf for shoes beneath; its seat's front at z 0 (the chair frame) */
 function entryBenchGeo(group, W, D, H) {
-  const own = meshIn(group); own.group = group; const sd = Math.min(0.36, D), t = 0.02, wood = dv('bslat') === 'solid' ? mats.foam : TOP_MAT.wood, pad = mats.pad;
+  const own = meshIn(group); own.group = group; const sd = Math.min(0.36, D), t = 0.02, wood = dv('bslat') === 'solid' ? mats.foam : TOP_MAT.wood, pad = finM(mats.pad);
   own(new RoundedBoxGeometry(W, 0.06, sd, 4, 0.025).translate(0, H - 0.03, -sd / 2), pad); // the cushion
   own(new RoundedBoxGeometry(W, t, sd, 2, 0.004).translate(0, H - 0.06 - t / 2, -sd / 2), wood); // the seat board under it
   for (const s of [-1, 1]) own(new RoundedBoxGeometry(t * 1.5, H - 0.06 - t, sd, 2, 0.004).translate(s * (W / 2 - t * 0.75), (H - 0.06 - t) / 2, -sd / 2), wood); // the end panels
@@ -174,7 +174,8 @@ function tissueGeo(group, W, D, H) {
 function trollGeo(group, W, D, H) {
   const own = meshIn(group), wall = (S.style || 'wall') === 'wall', R = wall ? Math.min(0.06, H * 0.42) : Math.min(W, D) / 2, L = wall ? Math.min(0.11, W * 0.75) : H, paper = new THREE.MeshStandardMaterial({ color: 0xfbfaf6, roughness: 0.95 });
   const core = new THREE.MeshStandardMaterial({ color: 0xa9805a, roughness: 0.9 });
-  if (!wall) { own(new THREE.CylinderGeometry(R, R, L, 48, 1, true).translate(0, L / 2, -R), paper); for (const y of [0, L]) own(new THREE.RingGeometry(0.021, R, 48).rotateX(y ? -Math.PI / 2 : Math.PI / 2).translate(0, y, -R), paper); own(new THREE.CylinderGeometry(0.021, 0.021, L, 24, 1, true).translate(0, L / 2, -R), core);
+  if (!wall) { const pf = Object.assign(mats.foam.clone(), { roughness: Math.max(0.9, mats.foam.roughness) }); pf.name = 'foam'; // the roll on its own is the product: white until a colour or finish is picked
+    own(new THREE.CylinderGeometry(R, R, L, 48, 1, true).translate(0, L / 2, -R), pf); for (const y of [0, L]) own(new THREE.RingGeometry(0.021, R, 48).rotateX(y ? -Math.PI / 2 : Math.PI / 2).translate(0, y, -R), pf); own(new THREE.CylinderGeometry(0.021, 0.021, L, 24, 1, true).translate(0, L / 2, -R), core);
     group.userData.ctrlPt = new V3(0, L + 0.004, -R); return; }
   const C = chromeOr(), cy = H * 0.55, cz = -D + 0.016 + R + 0.012;
   own(new RoundedBoxGeometry(W, 0.06, 0.016, 2, 0.006).translate(0, cy + R * 0.2, -D + 0.008), C); // the plate on the wall
@@ -189,7 +190,7 @@ function trollGeo(group, W, D, H) {
 function remoteGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, st = S.style || 'tv', M = gMats(), key = (x, y, r, m, h = 0.003) => own(new THREE.CylinderGeometry(r, r, h, 20).rotateX(Math.PI / 2).translate(x, y, h / 2), m);
   const kd = new THREE.MeshStandardMaterial({ color: 0x3a3c40, roughness: 0.5 }), kl = new THREE.MeshStandardMaterial({ color: 0xe6e6e3, roughness: 0.5 }), red = new THREE.MeshStandardMaterial({ color: 0xd8262c, roughness: 0.4 });
-  if (st === 'pendant') { const yel = new THREE.MeshStandardMaterial({ color: 0xf2c21b, roughness: 0.5 }); // a crane's pendant: yellow, whatever the colour picked
+  if (st === 'pendant') { const yel = mats.foam; // a crane's pendant: yellow (its own colour, NAT_COL) until a colour is picked
     own(new RoundedBoxGeometry(W, H * 0.86, D, 4, 0.015).translate(0, H * 0.43, cz), yel);
     own(new THREE.CylinderGeometry(W * 0.32, W * 0.36, H * 0.08, 24).translate(0, H * 0.86 + H * 0.04, cz), kd); // the cap at the top, the cable out of it
     own(new THREE.CylinderGeometry(0.008, 0.008, 0.12, 12).translate(0, H + 0.06, cz), kd);

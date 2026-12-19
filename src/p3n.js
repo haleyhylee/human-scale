@@ -142,7 +142,7 @@ function patioGeo(group, W, D, H) {
 }
 /* a sun lounger: a slatted frame on legs, a cushion on it, the back raised at the head end (the back, −z) */
 function sunbedGeo(group, W, D, H) {
-  const own = meshIn(group), wood = TOP_MAT.wood, F = mats.foamDS || mats.foam, bl = Math.min(0.72, D * 0.38), a = deg(clamp(+(dv('back') ?? 45), 0, 80)), ft = 0.05, ct = 0.06;
+  const own = meshIn(group), wood = TOP_MAT.wood, F = finM(mats.foamDS || mats.foam), bl = Math.min(0.72, D * 0.38), a = deg(clamp(+(dv('back') ?? 45), 0, 80)), ft = 0.05, ct = 0.06;
   const deckY = H - ct, flat = D - bl, zb = -flat; // the flat part runs from the foot (z 0) to the hinge at zb
   own(new THREE.BoxGeometry(W, ft, flat).translate(0, deckY - ft / 2, -flat / 2), wood); // the frame under the flat part
   for (const s of [-1, 1]) for (const z of [-0.08, -flat + 0.08]) own(new THREE.BoxGeometry(0.05, deckY - ft, 0.05).translate(s * (W / 2 - 0.04), (deckY - ft) / 2, z), wood); // legs
@@ -804,7 +804,7 @@ function dslrGeo(group, W, D, H) {
 /* an instant photo held like a card: a white frame wider at the bottom, the picture in it */
 const instPic = (() => { let m = null; return () => { if (m) return m; const c = document.createElement('canvas'); c.width = 256; c.height = 256; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#cfdbe3'); gr.addColorStop(1, '#e9e4dc'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return (m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.35 })); }; })(); // a blank print, a soft sky tone, until an image is put in (the panel's image field)
 function instphotoGeo(group, W, D, H) {
-  const own = meshIn(group), t = Math.max(0.0008, D), side = W * 0.075, top = H * 0.075, bot = H * 0.2, iw = W - 2 * side, ih = H - top - bot, white = new THREE.MeshStandardMaterial({ color: 0xfbfbf8, roughness: 0.6 });
+  const own = meshIn(group), t = Math.max(0.0008, D), side = W * 0.075, top = H * 0.075, bot = H * 0.2, iw = W - 2 * side, ih = H - top - bot, white = mats.foam; // the card: white (its own colour) until a colour or a finish is picked
   own(new RoundedBoxGeometry(W, H, t, 2, Math.min(t / 2, 0.0004)).translate(0, H / 2, -t / 2), white); // the card
   own(new THREE.PlaneGeometry(iw, ih).translate(0, bot + ih / 2, 0.00005), userImgMat('photo', iw, ih) || instPic()); // the picture: your image, or a blank print
 }
@@ -1262,7 +1262,7 @@ function displayGeo(group, W, D, H) {
     return; }
 }
 function dispwallGeo(group, W, D, H) { // clear acrylic pockets in a grid on the wall, cards standing in them
-  const own = meshIn(group), M = gMats(), P = paperMats(), cols = Math.max(1, Math.round(W / 0.3)), rows = Math.max(1, Math.round(H / 0.15)), cw = W / cols, rh = H / rows, pd = Math.min(D, 0.07), ac = new THREE.MeshPhysicalMaterial({ color: 0xf2f6f8, roughness: 0.05, transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide });
+  const own = meshIn(group), M = gMats(), P = paperMats(), cols = Math.max(1, Math.round(W / 0.3)), rows = Math.max(1, Math.round(H / 0.15)), cw = W / cols, rh = H / rows, pd = Math.min(D, 0.07), ac = finM(new THREE.MeshPhysicalMaterial({ color: S.color ? new THREE.Color(0xf2f6f8).lerp(new THREE.Color(S.color), 0.7) : 0xf2f6f8, roughness: 0.05, transparent: true, opacity: S.color ? 0.45 : 0.3, depthWrite: false, side: THREE.DoubleSide })); // clear acrylic, tinted in the colour picked
   for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) { const x = -W / 2 + cw * (i + 0.5), y = rh * j + 0.004, w = cw - 0.012, ph = rh * 0.62;
     own(new THREE.BoxGeometry(w, ph, 0.003).translate(x, y + ph / 2, -D + 0.0015), ac); own(new THREE.BoxGeometry(w, 0.004, pd).translate(x, y, -D + pd / 2), ac); own(new THREE.BoxGeometry(w, ph * 0.7, 0.003).translate(x, y + ph * 0.35, -D + pd), ac); for (const sx of [-1, 1]) own(new THREE.BoxGeometry(0.003, ph * 0.7, pd).translate(x + sx * w / 2, y + ph * 0.35, -D + pd / 2), ac); // the back, floor, front, ends
     const k = Math.max(1, Math.floor(w / 0.1)); for (let n = 0; n < k; n++) own(new THREE.BoxGeometry(w / k - 0.012, rh * 0.82, 0.003).rotateX(-0.25).translate(x - w / 2 + (n + 0.5) * w / k, y + rh * 0.4, -D + pd * 0.45), P[(n + i * 2 + j * 3) % P.length]); // the cards, leaning back
