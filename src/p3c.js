@@ -3288,9 +3288,9 @@ function trophyGeo(group, W, D, H) {
   if (!noBase) { own(new RoundedBoxGeometry(bw, bh * 0.62, D * 0.95, 3, 0.004).translate(0, bh * 0.31, cz), base); own(new RoundedBoxGeometry(bw * 0.78, bh * 0.38, D * 0.75, 3, 0.004).translate(0, bh * 0.81, cz), base); // the base
   own(new THREE.BoxGeometry(bw * 0.55, bh * 0.3, 0.002).translate(0, bh * 0.3, cz + D * 0.475 + 0.001), gold); } // the plate on its front; or no base: the cup's foot on the table
   own(new THREE.CylinderGeometry(noBase ? R * 0.42 : sr * 2.2, noBase ? R * 0.62 : sr * 3.2, sh * 0.12, 48).translate(0, bh + sh * 0.06, cz), gold); // its foot: wide enough to stand on when there is no base
-  own(new THREE.CylinderGeometry(sr, sr * 1.15, sh, 32).translate(0, bh + sh / 2, cz), gold); own(new THREE.SphereGeometry(sr * 1.9, 24, 16).translate(0, bh + sh * 0.93, cz), gold); // the stem and its knot (under the cup, clear of the hand)
-  const p = [[0, 0], [sr * 1.6, 0], [R * 0.55, (H - cy) * 0.18], [R * 0.86, (H - cy) * 0.45], [R, H - cy], [R * 0.95, H - cy], [R * 0.82, (H - cy) * 0.47], [R * 0.5, (H - cy) * 0.22], [0, (H - cy) * 0.12]].map(([x, y]) => new THREE.Vector2(x, y));
-  const cup = own(new THREE.LatheGeometry(p, 56).translate(0, cy, cz), gold); cup.material = gold;
+  const V = (x, y) => new THREE.Vector2(x, y), outer = new THREE.SplineCurve([V(sr * 1.1, bh + sh * 0.05), V(sr * 1.05, bh + sh * 0.55), V(Math.max(sr * 1.2, R * 0.42), cy), V(R * 0.6, cy + (H - cy) * 0.15), V(R * 0.8, cy + (H - cy) * 0.38), V(R * 0.94, cy + (H - cy) * 0.68), V(R, H)]).getPoints(48); // the stem flaring into the cup, one smooth piece
+  const p = [V(0, bh + sh * 0.05), ...outer, V(R * 0.95, H), V(R * 0.86, cy + (H - cy) * 0.6), V(R * 0.62, cy + (H - cy) * 0.3), V(R * 0.3, cy + (H - cy) * 0.15), V(0, cy + (H - cy) * 0.1)]; // and its inside
+  const cup = own(new THREE.LatheGeometry(p, 56).translate(0, 0, cz), gold); cup.material = gold;
 }
 /* a medal: a ribbon round the neck (made to this person's neck and chest), the disc hanging on the chest. Product frame: the body's, at the foot of the neck */
 const MEDAL_COL = { gold: [0xd9ad45, 0.45], silver: [0xc9cdd3, 0.6], bronze: [0xb3743d, 0.45] };
