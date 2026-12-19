@@ -6458,7 +6458,7 @@ function placeExtras(pose) {
     for (let i = 0; i < 2; i++) { const mc = wd.hinge.clone().add(new V3(0, pz * Math.sin(th), pz * Math.cos(th))), d = e.clone().sub(mc); th = clamp(Math.atan2(d.z, -d.y), deg(95), deg(150)); }
     wd.max = th;
   }
-  if (wd) { const b = wd.lever && S.source === 'box' ? doorBeats() : null, a = (b ? b.swing : S.mode === 'use' ? anim.open : 0) * (b ? wd.max : doorSwing(wd)) * (wd.sign || 1); if (wd.axis === 'x') wd.g.rotation.x = a; else wd.g.rotation.y = a; if (b) wd.lever.rotation.z = deg(35) * b.press * (1 - b.spring); } // a door swings out, a lid or a vane lifts // the lever: pressed down as the hand arrives, back up once it lets go
+  if (wd) { const b = wd.lever && S.source === 'box' ? doorBeats() : null, a = (b ? b.swing : S.mode === 'use' && !(S.source === 'box' && binLike() && dv('op') === 'pedal' && S.A && S.A.seated) ? anim.open : 0) * (b ? wd.max : doorSwing(wd)) * (wd.sign || 1); if (wd.axis === 'x') wd.g.rotation.x = a; else wd.g.rotation.y = a; if (b) wd.lever.rotation.z = deg(35) * b.press * (1 - b.spring); } // a door swings out, a lid or a vane lifts // the lever: pressed down as the hand arrives, back up once it lets go
   const bfd = holder.userData.bookFold; if (bfd) bfd.g.rotation.y = -Math.PI * bookOpenT(); // a book opening: its front half over to the left, flat
   const fd = holder.userData.fold; if (fd) { const t = smooth01(anim.open), a = (1 - t) * Math.PI; if (fd.book) fd.g.rotation.y = a; else fd.g.rotation.x = a; } // a foldable opens as the hands come up
   const sk = holder.userData.sink; // kitchen sink: water from the faucet into the bowl
