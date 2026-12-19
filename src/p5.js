@@ -1128,7 +1128,7 @@ function stepAnim(dt) {
     const t = anim.t, e = (x) => { const k = clamp(x, 0, 1); return k * k * (3 - 2 * k); };
     anim.drink = t < 1.1 ? e(t / 1.1) : t < 2.1 ? 1 : 1 - e((t - 2.1) / 0.9);
     if (t >= 3) { anim.phase = 'idle'; anim.drink = 0; }
-  } else if (anim.phase === 'show') { // a mic to the lips, a trophy up over the head, held a few seconds, then down
+  } else if (anim.phase === 'show') { // a mic to the lips, a trophy shown at the chest, held a few seconds, then down
     const t = anim.t, T = 4.5, e = (x) => { const k = clamp(x, 0, 1); return k * k * (3 - 2 * k); };
     anim.show = t < 1 ? e(t) : t < T - 0.9 ? 1 : 1 - e((t - (T - 0.9)) / 0.9); anim.osc = Math.sin(t * 2 * Math.PI * 0.9) * Math.min(1, Math.max(0, t - 0.8)) * Math.min(1, Math.max(0, T - 0.9 - t));
     if (t >= T) { anim.phase = 'idle'; anim.show = 0; anim.osc = 0; }

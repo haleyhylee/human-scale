@@ -3288,8 +3288,9 @@ function trophyGeo(group, W, D, H) {
   if (!noBase) { own(new RoundedBoxGeometry(bw, bh, D * 0.95, 3, 0.004).translate(0, bh / 2, cz), base); // the base: one block
   own(new THREE.BoxGeometry(bw * 0.55, bh * 0.36, 0.002).translate(0, bh * 0.5, cz + D * 0.475 + 0.001), gold); } // the plate on its front
   else own(new THREE.CylinderGeometry(R * 0.5, R * 0.55, 0.006, 48).translate(0, 0.003, cz), gold); // no base: a thin foot to stand on
-  const r0 = sr * 1.2, y0 = noBase ? 0.006 : bh, rAt = (y) => r0 + ((R - r0) * (y - y0)) / (H - y0), wt = 0.0015, V = (x, y) => new THREE.Vector2(x, y); // one straight taper from the base to the rim
-  const p = [V(0, y0), V(r0, y0), V(R, H), V(R - wt, H), V(rAt(cy) - wt, cy), V(0, cy - 0.002)]; // the outside, then the cup's hollow inside
+  const r0 = sr * 1.2, y0 = noBase ? 0.006 : bh, rAt = (y) => r0 + (R - r0) * ((y - y0) / (H - y0)) ** 2.2, wt = 0.0015, V = (x, y) => new THREE.Vector2(x, y); // one curved taper from the base to the rim: widening ever faster, never in or out
+  const N = 40, out = [...Array(N + 1)].map((_, i) => { const y = y0 + ((H - y0) * i) / N; return V(rAt(y), y); }), yi = Math.max(cy, y0 + (H - y0) * 0.55), inn = [...Array(N + 1)].map((_, i) => { const y = H - ((H - yi) * i) / N; return V(Math.max(0.001, rAt(y) - wt), y); });
+  const p = [V(0, y0), ...out, ...inn, V(0, yi - 0.002)]; // the outside, then the cup's hollow inside
   const cup = own(new THREE.LatheGeometry(p, 64).translate(0, 0, cz), gold); cup.material = gold;
 }
 /* a medal: a ribbon round the neck (made to this person's neck and chest), the disc hanging on the chest. Product frame: the body's, at the foot of the neck */
@@ -6206,8 +6207,8 @@ function dryHold(plan, g, P) {
   const t = dryGoal(plan, P), s = Math.sign(P.shR.x) || -1;
   return { F: { q: g.F.q.clone().slerp(t.q, d) }, W: g.W.clone().lerp(t.W, d), pole: g.pole.clone().lerp(t.pole, d), hp: g.hp };
 }
-/* a mic up to the lips, a trophy raised over the head: Play */
-const heldStem = (P) => (S.look === 'mic' ? { w: P.W * 0.6, hc: (P.H - P.W) * 0.42 } : (() => { const nb = dv('tbase') === 'off', hc = P.H * (nb ? 0.2 : 0.39), R = Math.min(P.W * 0.3, P.D / 2), r0 = 0.0156 * Math.min(1.6, S.scale), y0 = nb ? 0.006 * S.scale : P.H * 0.17; return { w: 2 * (r0 + ((R - r0) * (hc - y0)) / (P.H - y0)), hc }; })()); // the fist round the trophy's taper, as thick as it is there
+/* a mic up to the lips, a trophy shown in front of the chest: Play */
+const heldStem = (P) => (S.look === 'mic' ? { w: P.W * 0.6, hc: (P.H - P.W) * 0.42 } : (() => { const nb = dv('tbase') === 'off', y0b = nb ? 0.006 * S.scale : P.H * 0.17, hc = y0b + 0.047 * (S.A ? S.A.H / 1.7 : 1), R = Math.min(P.W * 0.3, P.D / 2), r0 = 0.0156 * Math.min(1.6, S.scale), y0 = nb ? 0.006 * S.scale : P.H * 0.17; return { w: 2 * (r0 + (R - r0) * ((hc - y0) / (P.H - y0)) ** 2.2), hc }; })()); // the fist round the trophy's taper, as thick as it is there
 const showing = () => S.source === 'box' && (S.look === 'mic' || S.look === 'trophy' || S.look === 'shaver') && S.place === 'hand' && !!S.plan && S.plan.kind === 'grip';
 function holdAt(plan, Xp, Yp, Zp, pp, at) { // the hand that puts product point pp (product frame) at 'at' (body frame), the product turned to Xp Yp Zp
   const O = at.clone().addScaledVector(Xp, -pp.x).addScaledVector(Yp, -pp.y).addScaledVector(Zp, -pp.z);
@@ -6240,9 +6241,9 @@ function showGoal(plan, P) {
     const Yp = n.clone().multiplyScalar(-Math.cos(a)).addScaledVector(w, Math.sin(a)), Zp = n.clone().multiplyScalar(-Math.sin(a)).addScaledVector(w, -Math.cos(a)), X2 = new V3().crossVectors(Yp, Zp);
     return holdAt(plan, X2, Yp, Zp, sv.pt.clone().multiplyScalar(S.scale), J.addScaledVector(n, 0.001));
   }
-  const Yp = UP.clone().addScaledVector(side, 0.12 * o).normalize(), Zp = fwd.clone().addScaledVector(Yp, -fwd.dot(Yp)).normalize(), Xp = new V3().crossVectors(Yp, Zp); // a trophy held high over the head, swayed
-  const at = P.headCenter.clone().addScaledVector(up, S.A.headH * 0.55 + 0.32).addScaledVector(fwd, 0.1).addScaledVector(side, 0.08);
-  return holdAt(plan, Xp, Yp, Zp, new V3(0, D3.H * 0.27, -D3.D / 2), at);
+  const Yp = UP.clone().addScaledVector(side, 0.05 * o).normalize(), Zp = fwd.clone().addScaledVector(Yp, -fwd.dot(Yp)).normalize(), Xp = new V3().crossVectors(Yp, Zp); // a trophy shown in front of the chest, upright, a little swayed
+  const at = P.headCenter.clone().addScaledVector(up, -(S.A.headH * 0.5 + 0.2 * S.A.H / 1.7)).addScaledVector(fwd, 0.3 * S.A.H / 1.7).addScaledVector(side, 0.1);
+  return holdAt(plan, Xp, Yp, Zp, new V3(0, heldStem(D3).hc, -D3.D / 2), at);
 }
 function showHold(plan, g, P) {
   const d = (S.look === 'mic' || S.look === 'shaver') && S.mode === 'use' ? 1 : anim.show; // a mic: always up at the lips, as a singer holds one; a shaver on the jaw
