@@ -187,13 +187,17 @@ function bedChecks(A, add, push) {
 /* lying on a lounger, a motion bed or in a tent: the length against the body; in a tent a tall body is lain corner to corner */
 function lieChecks(A, add) {
   const cm = (m) => Math.round(m * 100);
+  if (S.source === 'box' && S.look === 'tub') { const k = S.scale, rim = (S.h / 1000) * k, kneeH = A.kneeY, kind = PERSONAS[S.persona]?.kind, sp = S.style === 'spa';
+    add(L('욕조 턱', 'Rim height'), kind === 'wheel' ? L(`턱 ${cm(rim)}cm · 휠체어에서 바로 넘어갈 수 없어요 · 옮겨 앉는 판이나 리프트, 손잡이가 필요해요`, `Rim ${cm(rim)} cm · no way over it straight from the chair · a transfer bench or lift and grab bars are needed`) : rim > kneeH * 1.05 || kind === 'child' || kind === 'elder' ? L(`턱 ${cm(rim)}cm · 무릎(${cm(kneeH)}cm) 높이를 넘어 다리를 들어 넘어가야 해요 · 벽 손잡이나 걸터앉는 자리가 있으면 안전해요`, `Rim ${cm(rim)} cm · above the knee (${cm(kneeH)} cm): a leg lifted over it · a grab bar or a seat on the rim makes it safe`) : L(`턱 ${cm(rim)}cm · 무릎 높이(${cm(kneeH)}cm) 안쪽이라 넘어가기 쉬워요`, `Rim ${cm(rim)} cm · under the knee (${cm(kneeH)} cm): easy to step over`), kind === 'wheel' ? 'bad' : rim > kneeH * 1.05 || kind === 'child' || kind === 'elder' ? 'warn' : 'good');
+    add(L('물 깊이', 'Water depth'), L(`앉은 자세 물 높이 약 ${cm((tubLay().wl - TUB_FL) * k)}cm · 기대어 누우면 어깨까지 잠겨요${sp ? ' · 동작 보기를 누르면 벽의 제트에서 버블이 나와요' : ''}`, `Water about ${cm((tubLay().wl - TUB_FL) * k)} cm deep · lain back it comes up to the shoulders${sp ? ' · press Play: bubbles from the jets in the walls' : ''}`), 'info'); return; }
   if (tentIn('lie')) { const f = S._tentFit || { a: 0, ok: true }, len = (S.w / 1000) * S.scale;
     add(L('길이', 'Length'), !f.ok ? L(`텐트 길이 ${cm(len)}cm · 대각선으로 누워도 머리나 발이 벽에 닿아요`, `Tent ${cm(len)} cm long · even corner to corner the head or feet touch the wall`) : f.a > 0 ? L(`텐트 길이 ${cm(len)}cm · 키(${cm(A.H)}cm)보다 짧아 대각선으로 누워요`, `Tent ${cm(len)} cm long · shorter than the body (${cm(A.H)} cm): lain corner to corner`) : L(`텐트 길이 ${cm(len)}cm · 키(${cm(A.H)}cm)대로 곧게 누워요`, `Tent ${cm(len)} cm long · the body (${cm(A.H)} cm) lies straight`), !f.ok ? 'bad' : f.a > 0 ? 'warn' : 'good'); return; }
 }
 /* a lounger or a motion bed: how far the heels lie from its foot end (z 0), measured once the pose is on the body */
 function lieLenCheck(E) {
   if (!E || !(typeof sunLie === 'function' && sunLie())) return;
-  const cm = (m) => Math.round(m * 100); human.updateMatrixWorld(true); holder.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(human), feet = holder.worldToLocal(new V3(0, 0, b.max.z)).z, lv = feet > 0.005 ? 'warn' : 'good';
+  { const drop = [L('쥐기', 'Grasp'), L('시선', 'Gaze'), L('윗면 높이', 'Top height')]; if (S.look === 'tub') drop.push(L('크기', 'Size')); E.checks = E.checks.filter((c) => !drop.includes(c.k)); } // lain back on it: no grip, look or reach to judge
+  const cm = (m) => Math.round(m * 100); human.updateMatrixWorld(true); holder.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(human), feet = holder.worldToLocal(new V3(0, 0, b.max.z)).z + (S.look === 'tub' ? tubLay().r : 0), lv = feet > 0.005 ? 'warn' : 'good';
   E.checks.push({ k: L('길이', 'Length'), v: feet > 0.005 ? L(`누우면 발이 끝에서 ${cm(feet)}cm 나와요`, `Lying back, the feet go ${cm(feet)} cm past the end`) : L(`누우면 발끝에서 끝까지 ${cm(-feet)}cm 남아요`, `Lying back, ${cm(-feet)} cm left past the feet`), level: lv }); if (RANK[lv] > RANK[E.verdict]) E.verdict = lv;
 }
 function evaluate() {
