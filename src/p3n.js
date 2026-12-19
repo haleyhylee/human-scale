@@ -566,13 +566,13 @@ function pctowerGeo(group, W, D, H) {
 /* a stand mixer: a base with the bowl on a plate, a column, a tilting head over it with the beater down into the bowl, a speed lever, a hub on the front */
 function mixerGeo(group, W, D, H) {
   const own = meshIn(group), M = gMats(), cz = -D / 2, bh = H * 0.1, up = dv('mhead') === 'up';
-  own(new RoundedBoxGeometry(W * 0.75, bh, D * 0.95, 4, bh * 0.45).translate(0, bh / 2, cz), mats.foam); // the base
-  const hr = H * 0.32, colZ = -D + D * 0.2, colH = H - hr - bh + 0.02; own(new RoundedBoxGeometry(W * 0.5, colH, D * 0.32, 5, W * 0.18).translate(0, bh + colH / 2 - 0.01, colZ + D * 0.08), mats.foam); // the column at the back
-  const bz = -D * 0.42, br = Math.min(W * 0.42, D * 0.32), bwH = H * 0.42; own(new THREE.CylinderGeometry(br * 0.55, br * 0.5, 0.012, 32).translate(0, bh + 0.006, bz), M.steel); // the bowl plate
+  own(new RoundedBoxGeometry(W * 0.75, bh, D * 0.95, 3, Math.min(0.012, bh * 0.3)).translate(0, bh / 2, cz), mats.foam); // the base
+  const hr = H * 0.32, colZ = -D + D * 0.12, colD = D * 0.28, colH = H - hr - bh + 0.02; own(new RoundedBoxGeometry(W * 0.5, colH, colD, 4, Math.min(0.022, W * 0.1)).translate(0, bh + colH / 2 - 0.01, colZ + D * 0.08), mats.foam); // the column at the back
+  const br = Math.min(W * 0.42, D * 0.32), bz = colZ + D * 0.08 + colD / 2 + br * 1.03 + 0.006, bwH = H * 0.42; // the bowl clear of the column's front own(new THREE.CylinderGeometry(br * 0.55, br * 0.5, 0.012, 32).translate(0, bh + 0.006, bz), M.steel); // the bowl plate
   const bowl = new THREE.LatheGeometry([new THREE.Vector2(0, 0), new THREE.Vector2(br * 0.5, 0), new THREE.Vector2(br * 0.86, bwH * 0.35), new THREE.Vector2(br, bwH * 0.9), new THREE.Vector2(br * 1.02, bwH), new THREE.Vector2(br * 0.99, bwH), new THREE.Vector2(br * 0.97, bwH * 0.9), new THREE.Vector2(br * 0.84, bwH * 0.36), new THREE.Vector2(br * 0.48, 0.004), new THREE.Vector2(0, 0.004)], 56).translate(0, bh + 0.012, bz); own(bowl, M.steel); // the steel bowl
   const hg = kit(group, M.steel); hg.rod(new V3(br * 0.96, bh + 0.012 + bwH * 0.75, bz), new V3(br * 1.3, bh + 0.012 + bwH * 0.7, bz), 0.005); hg.rod(new V3(br * 1.3, bh + 0.012 + bwH * 0.7, bz), new V3(br * 1.18, bh + 0.012 + bwH * 0.25, bz), 0.005); hg.rod(new V3(br * 1.18, bh + 0.012 + bwH * 0.25, bz), new V3(br * 0.85, bh + 0.012 + bwH * 0.3, bz), 0.005); // its handle
   const hy = H - hr, head = new THREE.Group(); head.position.set(0, hy, colZ + D * 0.08); head.rotation.x = up ? -deg(55) : 0; group.add(head); const oh = meshIn(head); // the head, hinged at the column's top
-  const hl = D * 0.74; oh(new RoundedBoxGeometry(W * 0.56, hr * 1.0, hl, 6, hr * 0.46).translate(0, hr * 0.5 - 0.005, hl / 2 - D * 0.1), mats.foam);
+  const hl = D * 0.74; oh(new RoundedBoxGeometry(W * 0.56, hr * 1.0, hl, 5, hr * 0.3).translate(0, hr * 0.5 - 0.005, hl / 2 - D * 0.1), mats.foam);
   oh(new THREE.CylinderGeometry(hr * 0.36, hr * 0.4, 0.016, 32).rotateX(Math.PI / 2).translate(0, hr * 0.5, hl - D * 0.1 + 0.006), M.steel); // the front hub cover
    // a trim band round it
   const sx = bz - (colZ + D * 0.08); oh(new THREE.CylinderGeometry(0.012, 0.016, 0.03, 20).translate(0, -0.012, sx), M.steel); // the beater shaft
