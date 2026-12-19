@@ -191,12 +191,13 @@ function remoteGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, st = S.style || 'tv', M = gMats(), key = (x, y, r, m, h = 0.003) => own(new THREE.CylinderGeometry(r, r, h, 20).rotateX(Math.PI / 2).translate(x, y, h / 2), m);
   const kd = new THREE.MeshStandardMaterial({ color: 0x3a3c40, roughness: 0.5 }), kl = new THREE.MeshStandardMaterial({ color: 0xe6e6e3, roughness: 0.5 }), red = new THREE.MeshStandardMaterial({ color: 0xd8262c, roughness: 0.4 });
   if (st === 'pendant') { const yel = mats.foam; // a crane's pendant: yellow (its own colour, NAT_COL) until a colour is picked
+    const turn = new THREE.Group(); turn.rotation.y = Math.PI; turn.position.z = 2 * cz; group.add(turn); const own = meshIn(turn); // held, its keys face the person holding it (made facing +z, then turned round to face back)
     own(new RoundedBoxGeometry(W, H * 0.86, D, 4, 0.015).translate(0, H * 0.43, cz), yel);
     own(new THREE.CylinderGeometry(W * 0.32, W * 0.36, H * 0.08, 24).translate(0, H * 0.86 + H * 0.04, cz), kd); // the cap at the top, the cable out of it
-    own(new THREE.CylinderGeometry(0.008, 0.008, 0.12, 12).translate(0, H + 0.06, cz), kd);
+    own(new THREE.CylinderGeometry(0.008, 0.008, 0.12, 12).translate(0, H * 0.94 + 0.06, cz), kd); // the cable, out of the cap
     own(new THREE.CylinderGeometry(W * 0.2, W * 0.16, 0.025, 28).rotateX(Math.PI / 2).translate(0, H * 0.74, 0.012), red); // the stop mushroom
     for (let i = 0; i < 3; i++) for (const s of [-1, 1]) { const y = H * (0.56 - i * 0.16); own(new RoundedBoxGeometry(W * 0.3, 0.032, 0.012, 2, 0.005).translate(s * W * 0.2, y, 0.004), kd); own(new THREE.ConeGeometry(0.008, 0.012, 3).rotateZ(s < 0 ? 0 : Math.PI).translate(s * W * 0.2, y, 0.012), kl); } // up/down, east/west, north/south
-    group.userData.ctrlPt = new V3(W * 0.2, H * 0.56, 0.012); return; }
+    group.userData.ctrlPt = new V3(-W * 0.2, H * 0.56, -D - 0.012); group.userData.ctrlTilt = Math.PI; return; }
   own(new RoundedBoxGeometry(W, H, D, 4, Math.min(W, D) * 0.4).translate(0, H / 2, cz), mats.foam);
   if (st === 'ac') { own(new RoundedBoxGeometry(W * 0.78, H * 0.24, 0.002, 2, 0.001).translate(0, H * 0.8, 0.001), new THREE.MeshStandardMaterial({ color: 0xbfcac2, roughness: 0.4 })); // the screen
     own(new THREE.PlaneGeometry(W * 0.62, H * 0.16).translate(0, H * 0.8, 0.0025), lcdTex('24°C', 256, 128, '#cfeadb')); // the display (lcdTex gives the material)

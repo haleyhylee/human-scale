@@ -216,7 +216,8 @@ function frameMatOf(v, body) {
   if (v === 'custom') return customMat();
   return v === 'same' || v == null ? body : v === 'solid' ? mats.foam : v === 'wood' ? TOP_MAT.wood : FMATS[v] || body;
 }
-const frameMat = (body) => (DET_ON ? frameMatOf(dv('fmat'), body) : body); // the product's frame, as chosen (a sitter's own chair keeps its own)
+let BUILD_P = false; // set while buildProduct runs: any product's own frame takes the frame material picked, not only furniture's
+const frameMat = (body) => (DET_ON || BUILD_P ? frameMatOf(dv('fmat'), body) : body); // the product's frame, as chosen (a sitter's own chair keeps its own)
 const MAT_ROW = { k: 'mat', ko: '재질', en: 'Material', opts: [['solid', '솔리드', 'Solid'], ['gloss', '유광', 'Gloss'], ['wood', '나무', 'Wood'], ['glass', '유리', 'Glass'], ['metal', '크롬', 'Chrome'], ['anod', '무광 메탈', 'Anodized'], ['leather', '가죽', 'Leather'], ['glaze', '세라믹', 'Ceramic'], ['cloth', '패브릭', 'Fabric'], ['mesh', '메쉬', 'Mesh'], ['img', '내 이미지', 'Your image']], def: 'solid' };
 { // wood: a faint grain drawn once on a small canvas (a few wavy darker lines on the brown), just enough to tell it from a brown paint
   const W = 256, cv = document.createElement('canvas'); cv.width = cv.height = W; const x = cv.getContext('2d');
@@ -2571,6 +2572,7 @@ function buildProduct() {
   holder.userData = {};
   applyTheme(); // a white-by-default product (a ceramic, a t-shirt) takes its white, or back to orange
   const W = S.w / 1000, D = (roundBase() ? S.w : S.d) / 1000, Hh = S.h / 1000;
+  BUILD_P = true;
   if (S.source === 'model' && modelInner) holder.add(modelInner);
   else if (isFurniture()) {
     DET_ON = true;
@@ -2703,6 +2705,7 @@ function buildProduct() {
     const off = rowOffsets(), m = rowMain();
     const ys = unitYs(); S.row.forEach((u, i) => { if (i === m) return; const g = new THREE.Group(), w = u.w / 1000, d = (roundBase() ? u.w : u.d) / 1000, h = u.h / 1000; g.position.set(off[i] / 1000, ys[i] / 1000, S.place === 'wall' ? (d - D) / 2 : stacked() || u.top ? (d - D) / 2 : 0); g.userData.own = true; g.userData.unit = u.n; holder.add(g); propSolid(g, w, d, h); });
   }
+  BUILD_P = false;
   matImgTile();
   { const f = isElec() && dv('fin'), fc = mats.foam.color, same = (m) => m && m !== mats.foam && m.color && m.color.equals(fc) && !m.map; // parts made in the product colour as materials of their own
     const fm = (m) => m && m.userData && m.userData.fin; // parts marked to take the finish though not in the product colour (a speaker's cloth, a cushion, a pan's coated body)
@@ -4026,7 +4029,7 @@ function lightSwitchGeo(group, W, D, H) {
   const cols = sq && n === 4 ? 2 : n, rows = sq && n === 4 ? 2 : 1, rw = (iw - gap * (cols - 1)) / cols, rh = sq ? (ih - gap * (rows - 1)) / rows : ih * 0.86, z0 = -D + pd; // each rocker
   if (sq) own(new THREE.BoxGeometry(iw + 0.001, ih + 0.001, 0.0008).translate(0, H / 2, z0 + 0.0004), new THREE.MeshStandardMaterial({ color: 0x8c8a84, roughness: 0.8 })); // the dark gap round and between them
   const tilt = sq ? 0.025 : 0.06, rd = sq ? 0.0045 : D * 0.55, led = new THREE.MeshStandardMaterial({ color: 0xffb347, emissive: 0xffb347, emissiveIntensity: 0.6 });
-  const act = cols - 1, actRow = rows - 1; // the hand goes to the right one (the lower right of four)
+  const pick = clamp(Math.round(+(dv('swAct') ?? n)) || n, 1, n) - 1, act = pick % cols, actRow = Math.floor(pick / cols); // the one the hand presses, as picked (reading order: left to right, top to bottom); by default the right one (the lower right of four)
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
     const x = -iw / 2 + rw / 2 + c * (rw + gap), y = H / 2 + (rows > 1 ? (r === 0 ? 1 : -1) * (rh + gap) / 2 : 0), on = (c + r) % 2 === 0;
     const g = new THREE.Group(); g.position.set(x, y, z0); group.add(g); const m = meshIn(g);
@@ -5225,15 +5228,16 @@ function layoutProduct() {
   tray.visible = show && cupOnTray();
   button.visible = show && cupInHand() && S.mode === 'use';
   if (button.visible) { button.position.copy(buttonPoint()); button.rotation.set(frontButton() ? Math.PI / 2 : 0, 0, 0); }
-  if (!show) return;
-  if (isDispense()) spout.position.set(0, ctrlM(), 0);
-  if (cupOnTray()) { setTray(Math.min(P.W * 0.8, 0.17), 0.12); tray.position.set(0, 0, 0.025); }
-  if (isDispense()) setSpoutLook();
+  // the control marker, wherever the thing is: held in the hand too (it was left where the last product had it)
   if (S.face === 'top' && !(holder.userData.ctrlPt && S.source === 'box' && (NEWK.has(S.look) || S.look === 'powerstrip'))) { marker.position.set(0, P.H + 0.003, -topCtrlZ(P.D)); marker.rotation.set(-Math.PI / 2, 0, 0); }
   else if (S.action === 'dispense') { marker.position.set(0, ctrlM() - 0.024, 0.035); marker.rotation.set(-Math.PI / 2, 0, 0); }
   else if (lampCtrl()) { marker.position.copy(lampCtrl()).add(new V3(0, 0, 0.003)); marker.rotation.set(0, 0, 0); }
   else if (holder.userData.ctrlPt) { marker.position.copy(holder.userData.ctrlPt).multiplyScalar(S.scale); marker.rotation.set(-(holder.userData.ctrlTilt || 0), 0, 0); }
   else { const t = holder.userData.ctrlTilt || 0; marker.position.set(0, ctrlM() + 0.003 * Math.sin(t), (holder.userData.ctrlZ || 0) * S.scale + 0.003 * Math.cos(t)); marker.rotation.set(-t, 0, 0); } // on the control's own face (a screen set back and tilted: on the glass)
+  if (!show) return;
+  if (isDispense()) spout.position.set(0, ctrlM(), 0);
+  if (cupOnTray()) { setTray(Math.min(P.W * 0.8, 0.17), 0.12); tray.position.set(0, 0, 0.025); }
+  if (isDispense()) setSpoutLook();
 }
 
 /* the spot that matters on a piece of furniture: where the hand works (hand = true) or the reference shown in tags */
@@ -5276,6 +5280,7 @@ function controlWorld() {
   if (S.face === 'top') return new V3(0, sy + P.H, -topCtrlZ(P.D));
   if (coffeeLook() && S.face === 'front') return new V3(0, sy + ctrlM() + Math.max(0.02, (P.H - ctrlM()) * 0.55), 0.092); // a coffee machine's buttons on the front of the head, above the cup (not under it)
   if (lampCtrl()) return lampCtrl().add(new V3(0, sy, 0));
+  if (S.source === 'box' && S.look === 'lightswitch' && holder.userData.ctrlPt) return holder.userData.ctrlPt.clone().multiplyScalar(S.scale).add(new V3(0, sy, 0)); // a light switch: on the rocker picked, not the gap between two
   if (typeof ctrlOwn === 'function' && ctrlOwn()) return holder.userData.ctrlPt.clone().multiplyScalar(S.scale).add(new V3(0, sy, 0)); // batch I: the point each one sets
   if (S.source === 'box' && S.look === 'dishwasher' && holder.userData.ctrlPt) return holder.userData.ctrlPt.clone().multiplyScalar(S.scale).add(new V3(0, sy, 0)); // a countertop dishwasher's buttons on the cabinet's top rail, at its right end
   return new V3(0, sy + ctrlM(), (holder.userData.ctrlZ || 0) * S.scale); // on the control's own face (a dial stands off the front)
@@ -5338,8 +5343,9 @@ function handKind() {
   if (box && S.shape === 'cup' && S.style !== 'glass') return 'handle';
   if (box && S.look === 'parcel') return 'box';
   if (box && S.look === 'console') return P.W > 0.13 ? 'sheet' : 'face'; // a handheld console: a narrow one in one hand like a phone; past 13 cm wide, in both hands, a thumb on each side's controls
-  if (box && S.look === 'remote') return 'grip'; // a remote, even a crane pendant: one hand round its body, never hugged
+  if (box && S.look === 'remote') return S.style === 'pendant' ? 'grip' : 'face'; // a TV or AC remote lies in the palm like a phone, the thumb on its keys; a crane pendant: one hand round its body
   if (box && S.look === 'dryer') return 'grip'; // a hair dryer: by its handle
+  if (box && S.look === 'powerstrip') return 'grip'; // a power strip: one hand round the middle of the bar
   if (box && S.look === 'perfume') return 'palm'; // a perfume: stood on the open palm, shown, not hidden in a fist
   if (box && S.look === 'pillow') return 'hug'; // a cushion: hugged to the chest // a parcel box: carried in both hands from underneath
   if (box && (S.look === 'tote' || S.look === 'hobo' || S.look === 'shopbag')) return 'hang';
@@ -5360,6 +5366,10 @@ const isPhone = (P) => Math.max(P.W, P.H) <= 0.17;
 function faceFrame(P) {
   const D3 = dims(), sheet = handKind() === 'sheet', phone = !sheet && isPhone(D3);
   const card = cardLike(), [side, drop, dist] = card ? [-0.1, 0.1, 0.42] : S.source === 'box' && S.pkey === 'brochure' ? [0.02, 0.24, 0.3] : S.source === 'box' && S.look === 'console' && sheet ? [0, 0.36, 0.27] /* a handheld console: low and close, elbows bent, looked down at */ : sheet ? [0, 0.27, 0.33] : phone ? [-0.035, 0.21, 0.26] : [-0.03, 0.24, 0.3]; // a business card: held out at eye level to show it
+  if (S.source === 'box' && S.look === 'remote') { // a remote: low in front, its top pointed ahead at the TV and a little up, its keys turned up toward the eyes
+    const k = S.A ? S.A.H / 1.7 : 1, C = new V3(-0.02, P.eye.y - 0.42 * k, P.eye.z + 0.3 * k), n = P.eye.clone().sub(C).normalize().add(new V3(0, 0.9, 0)).normalize();
+    const f = new V3(0, 0.3, 1).normalize(), Yp = f.addScaledVector(n, -f.dot(n)).normalize(), Xp = new V3().crossVectors(Yp, n);
+    return { D3, n, Yp, Xp, origin: C.clone().addScaledVector(Yp, -D3.H * 0.62) }; }
   const C = new V3(side, P.eye.y - drop, P.eye.z + dist), n = P.eye.clone().sub(C).normalize();
   const Yp = UP.clone().addScaledVector(n, -n.dot(UP)).normalize(), Xp = new V3().crossVectors(Yp, n);
   return { D3, n, Yp, Xp, origin: C.clone().addScaledVector(Yp, -D3.H / 2) };
@@ -5468,13 +5478,14 @@ function edgeHand(f, s, g) {
   const W = f.origin.clone().addScaledVector(f.Yp, g.up).addScaledVector(f.Xp, -s * f.D3.W / 2).addScaledVector(inward, g.inset + (g.c1 ? CONS1.out : 0)).addScaledVector(f.n, (g.c1 ? CONS1.fwd : 0) - (f.D3.D + HD.palmT / 2 + 0.002 + (S.look === 'book' && S.source === 'box' && handKind() === 'sheet' ? 0.006 : 0))); // a big book held in both hands sits a little off the palms, so its bottom edge rides clear of the forearms
   return { F, W };
 }
+var REM_A = 30; // a remote: the hand runs along it, the fingers tipped up its length as they come round its far side
 var CONS1 = { out: 0, fwd: 0, up: 0.25, tu: 0.3, ti: 0.95, qn: 0, qu: 0.1, qi: 1 }; // a console in one hand: where the hand sits, and the thumb laid across its face to the D-pad (metacarpal, tip: up and in)
 var CONS_BY = { hybrid: { a: 60, up: -0.05 }, brick: { a: 6, up: -0.25 } }, consG = () => CONS_BY[S.style] || CONS_BY.brick; // a console's grip: how far the fingers tip in across its back, how high up its side the wrist comes (share of H)
 function edgeGrip(kind) {
   const HD = S.A.hd, D3 = dims(), half = D3.W / 2, pl = HD.palmLen, pw = HD.palmW, reach = pl + HD.fingers[1].L.reduce((x, y) => x + y, 0), clear = 0.008 + D3.D;
   const at = (t) => 0.5 * pw * Math.cos(t) - 0.38 * pl * Math.sin(t) - clear;
   if (kind === 'face') { // one hand: a phone's fingers reach straight across its back and wrap the far edge; a tablet's spread up and in
-    const phone = isPhone(D3), c1 = S.source === 'box' && S.look === 'console', a = deg(phone ? 90 : 85), g = { a, inset: at(a), up: c1 ? CONS1.up * D3.H : phone ? 0.2 * D3.H : 0.38 * D3.H - 0.45 * pl * Math.cos(a), phone, c1 }; // a console in one hand: the hand up level with its D-pad // a tablet: the hand wraps the middle of its side, fingers straight across its back
+    const phone = isPhone(D3), c1 = S.source === 'box' && S.look === 'console', rem = S.source === 'box' && S.look === 'remote', a = deg(rem ? REM_A : phone ? 90 : 85), g = { a, inset: at(a), up: c1 ? CONS1.up * D3.H : phone ? 0.2 * D3.H : 0.38 * D3.H - 0.45 * pl * Math.cos(a), phone, c1 }; // a console in one hand: the hand up level with its D-pad // a tablet: the hand wraps the middle of its side, fingers straight across its back
     g.inset -= thumbClear(g); // the hand set out from the edge just enough that the thumb comes round it without cutting into it
     return g;
   }
@@ -5747,6 +5758,7 @@ function planHands() {
     else if (S.look === 'dryer' && S.source === 'box') { const g = dryerLay(P.W, P.D, P.H); S.plan = objectGrip(HD, { W: g.hw, D: g.hd, H: P.H }, true, 0.5 - g.hc / P.H); S.plan.swap = false; } // the fist round the handle, under the barrel
     else if (S.look === 'shaver' && S.source === 'box') { const g = shaverLay(P.W, P.D, P.H); S.plan = objectGrip(HD, { W: g.hw * S.scale, D: g.hd * S.scale, H: P.H }, true, 0.5 - g.hc / P.H); S.plan.swap = false; } // the fist round the handle, the head clear above it
     else if (S.look === 'hairiron' && S.source === 'box') { const gl = P.H * 0.42; S.plan = objectGrip(HD, P, false, 0.5 - (gl * 0.5 + 0.006 * S.scale) / P.H); } // a hair iron: the fist round the handle below the hot plates or barrel, never on them
+    else if (S.look === 'powerstrip' && S.source === 'box') { S.plan = objectGrip(HD, { W: P.D, D: P.H, H: P.W }, false, 0); S.plan.swap = false; S.plan.lay = true; S.plan.dims = { W: P.D / S.scale, D: P.H / S.scale, H: P.W / S.scale }; } // the fist round its middle, the bar through it (its length taken as the grip's height)
     else if (S.look === 'teddy' && S.source === 'box') { S.plan = objectGrip(HD, { W: P.W * 1.05, D: P.D * 1.05, H: P.H }, false, 0.22); S.plan.dims = { W: P.W / S.scale, D: P.D / S.scale, H: P.H / S.scale }; } // the fist round its body (arms and legs in it), the head above the hand
     else S.plan = objectGrip(HD, P, roundGrip(), S.look === 'book' && S.source === 'box' ? 0.42 : 0.1);
     return;
@@ -6256,8 +6268,10 @@ const drinking = () => S.place === 'hand' && drinkware() && !!S.plan && (S.plan.
 const mouthPoint = (P) => P.headCenter.clone().addScaledVector(P.neckDir, -0.32 * S.A.headH).addScaledVector(P.headFwd, 0.6 * S.A.headH); // on the lower lip (body frame)
 function handToProduct(plan) { // where the held thing sits in the hand: hand frame to product frame
   if (plan.kind !== 'grip') return plan.rel.clone();
-  const D3 = plan.dims ? { W: plan.dims.W * S.scale, D: plan.dims.D * S.scale, H: plan.dims.H * S.scale } : dims(), t = drinkware() || (S.source === 'box' && (S.look === 'teddy' || S.look === 'dryer')) ? -1 : 1, Yp = new V3(0, 0, -1), Xp = (plan.swap ? new V3(0, -1, 0) : new V3(1, 0, 0)).multiplyScalar(t), Zp = (plan.swap ? new V3(1, 0, 0) : new V3(0, 1, 0)).multiplyScalar(t);
-  return new THREE.Matrix4().makeBasis(Xp, Yp, Zp).setPosition(plan.off.clone().addScaledVector(Yp, -D3.H / 2).addScaledVector(Zp, D3.D / 2));
+  const D3 = plan.dims ? { W: plan.dims.W * S.scale, D: plan.dims.D * S.scale, H: plan.dims.H * S.scale } : dims(), t = drinkware() || (S.source === 'box' && (S.look === 'teddy' || S.look === 'dryer' || (S.look === 'remote' && S.style === 'pendant'))) ? -1 : 1, Yp = new V3(0, 0, -1), Xp = (plan.swap ? new V3(0, -1, 0) : new V3(1, 0, 0)).multiplyScalar(t), Zp = (plan.swap ? new V3(1, 0, 0) : new V3(0, 1, 0)).multiplyScalar(t);
+  const M = new THREE.Matrix4().makeBasis(Xp, Yp, Zp).setPosition(plan.off.clone().addScaledVector(Yp, -D3.H / 2).addScaledVector(Zp, D3.D / 2));
+  if (plan.lay) M.multiply(new THREE.Matrix4().makeBasis(new V3(0, 1, 0), new V3(0, 0, -1), new V3(-1, 0, 0)).setPosition(-D3.W / 2, D3.H / 2, 0)); // a thing gripped across its length (a power strip): its own frame turned so its length runs up the grip
+  return M;
 }
 /* the cup tipped to the lips: its rim (a tumbler's mouthpiece) on the lower lip, tilted back toward the face; the right hand's frame and
    wrist (body frame) that hold it there */
