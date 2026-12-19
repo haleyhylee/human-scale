@@ -22,7 +22,7 @@ function fwasteGeo(group, W, D, H) {
   const bz = -topCtrlZ(D) - hz, op = dv('op'), ly = lh + 0.0005;
   if (op === 'button') { meshIn(lid)(new THREE.CylinderGeometry(0.018, 0.018, 0.004, 40).translate(0, ly + 0.001, bz), mats.trim); meshIn(lid)(new THREE.TorusGeometry(0.022, 0.0015, 6, 40).rotateX(Math.PI / 2).translate(0, ly, bz), dark); }
   else if (op === 'sensor') { meshIn(lid)(new RoundedBoxGeometry(0.05, 0.004, 0.018, 2, 0.002).translate(0, ly + 0.001, bz), new THREE.MeshPhysicalMaterial({ color: 0x141416, roughness: 0.1, clearcoat: 1 })); meshIn(lid)(new THREE.CircleGeometry(0.0018, 12).rotateX(-Math.PI / 2).translate(0.03, ly + 0.0035, bz), new THREE.MeshBasicMaterial({ color: 0x3ddc84 })); }
-  else { const pw = Math.min(0.16, W * 0.45), pd = new THREE.Group(); pd.position.set(0, 0.03, -0.01); group.add(pd); meshIn(pd)(new RoundedBoxGeometry(pw, 0.016, 0.07, 2, 0.006).translate(0, 0, 0.035), mats.trim); group.userData.pedal = { g: pd, at: new V3(0, 0.045, 0.04) }; }
+  else { const pw = Math.min(0.16, W * 0.45), pd = new THREE.Group(); pd.position.set(0, 0.03, -0.01); group.add(pd); meshIn(pd)(new RoundedBoxGeometry(pw, 0.016, 0.07, 2, 0.006).translate(0, 0, 0.035), mats.trim); group.userData.pedal = { g: pd, at: new V3(0, 0.045, 0.04) };  group.userData.ctrlPt = new V3(0, bh + 0.002, cz);}
   { const dy = bh - Math.min(0.07, H * 0.14), dx = W * 0.28; own(new THREE.TorusGeometry(0.014, 0.0016, 8, 40).translate(dx, dy, 0.0004), dark); for (const k of [-1, 1]) own(new THREE.CircleGeometry(0.002, 12).translate(dx + k * 0.006, dy - 0.026, 0.0004), dark); } // the display on the front: a ring and two dots
   group.userData.door = { g: lid, max: deg(84), axis: 'x', sign: -1, hinge: new V3(0, bh, hz), auto: true };
 }

@@ -229,7 +229,7 @@ const tgLabel = () => {
   if (st) return st === 'sink' ? L('개수대 바닥', 'Bowl bottom') : st === 'drawer' ? (drawerCols() ? L('문 손잡이', 'Door handle') : L('위 서랍', 'Top drawer')) : st === 'wardrobe' ? L('문 손잡이', 'Door handle') : S.shape === 'chair' ? L('좌면', 'Seat') : L('상판', 'Top');
   if (['rollator', 'luggage', 'trolley', 'stroller', 'cart', 'shoptrolley', 'wagon', 'boxcart', 'handtruck', 'umbrellaL', 'cane'].includes(S.look) && S.source === 'box') return L('손잡이', 'Handle');
   if (lookCtrl()) return L('표시부', 'Display');
-  if (S.source === 'box' && !cupInHand()) { const own = { podium: L('상판', 'Top'), locker: L('손잡이', 'Handle'), bin: L('투입구', 'Opening'), servebot: L('선반', 'Tray') }[S.look]; if (own) return own; } // not a button: named for what the hand goes to
+  if (S.source === 'box' && !cupInHand()) { const own = { podium: L('상판', 'Top'), locker: L('손잡이', 'Handle'), bin: L('투입구', 'Opening'), servebot: L('선반', 'Tray'), fwaste: dv('op') === 'pedal' ? L('투입구', 'Opening') : null }[S.look]; if (own) return own; } // not a button: named for what the hand goes to
   return cupInHand() ? L('출수구', 'Outlet') : typedOn() ? L('키보드', 'Keyboard') : S.source === 'box' && holder.userData.handle ? L('손잡이', 'Handle') : L('조작부', 'Control');
 };
 function updateTags() {
@@ -1171,8 +1171,13 @@ function toiletLidStep(dt) {
 }
 /* something carried in the right hand to the product: a plug (pushed into its socket at the end), a phone (tapped on a card terminal) */
 let handThing = null;
+function paperBallMesh() { // a crumpled sheet of paper, about 6cm across
+  const g = new THREE.IcosahedronGeometry(0.028, 1), p = g.attributes.position, v = new V3();
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const k = 1 + 0.16 * Math.sin(v.x * 211 + v.y * 137) * Math.cos(v.z * 173 - v.x * 59); p.setXYZ(i, v.x * k, v.y * k, v.z * k); }
+  g.computeVertexNormals(); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xf2efe8, roughness: 0.95, flatShading: true })); m.castShadow = true; return m;
+}
 function handThingStep() {
-  const plug = holder.userData.plug, tap = S.source === 'box' && S.look === 'cardterm' && S.mode === 'use' && S.plan && S.plan.kind === 'press';
+  const plug = holder.userData.plug, ball = !!(S.plan && S.plan.ball), tap = S.source === 'box' && (S.look === 'cardterm' || ball) && S.mode === 'use' && S.plan && S.plan.kind === 'press';
   const want = anim.played && S.mode === 'use' && S.plan && S.plan.kind === 'press' && (plug || tap);
   if (!want) { if (handThing) { handThing.parent && handThing.parent.remove(handThing); handThing = null; } if (plug) plug.visible = false; return; }
   const home = plug && (anim.phase !== 'reach' || anim.reach >= 0.999);
@@ -1180,9 +1185,11 @@ function handThingStep() {
     if (home) { if (handThing) { handThing.parent && handThing.parent.remove(handThing); handThing = null; } const k = holder.userData.socket; plug.visible = true; plug.position.copy(k.at).addScaledVector(k.n, 0.0005); plug.quaternion.setFromUnitVectors(new V3(0, 1, 0), k.n); return; } // pushed home
     plug.visible = false;
   }
-  if (!handThing) { handThing = plug ? plugMesh() : tapPhoneMesh(); hands[0].g.add(handThing); }
+  if (handThing && handThing.userData.ball !== ball) { handThing.parent && handThing.parent.remove(handThing); handThing = null; }
+  if (!handThing) { handThing = plug ? plugMesh() : ball ? paperBallMesh() : tapPhoneMesh(); handThing.userData.ball = ball; hands[0].g.add(handThing); }
   const tip = S.plan.tip.clone(), sc = hands[0].g.scale.x || 1;
   if (plug) { handThing.position.copy(tip).add(new V3(0, PLUG_L / sc, 0)); handThing.rotation.set(Math.PI, 0, 0); } // ahead of the fingertip, the pins out in front
+  else if (ball) handThing.position.copy(tip).add(new V3(0.026 / sc, 0, 0)); // under the palm, the curled fingers round it
   else handThing.position.copy(tip).add(new V3(0.008 / sc, -0.07 / sc, 0)); // flat in the palm, the screen to the hand
   handThing.scale.setScalar(1 / sc);
 }

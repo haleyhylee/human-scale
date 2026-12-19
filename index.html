@@ -6943,7 +6943,7 @@ function binGeo(group, W, D, H) {
   const bz = -topCtrlZ(D) - hz, op = dv('op'); // the button (or the sensor's window), on the lid's front
   if (op === 'button') meshIn(lid)(new THREE.CylinderGeometry(0.02, 0.02, 0.004, 40).scale(1.5, 1, 1).translate(0, lh + (sq ? 0.008 : 0.002), bz), mats.trim);
   else if (op === 'sensor') { meshIn(lid)(new RoundedBoxGeometry(0.05, 0.004, 0.018, 2, 0.002).translate(0, lh + (sq ? 0.008 : 0.002), bz), new THREE.MeshPhysicalMaterial({ color: 0x141416, roughness: 0.1, clearcoat: 1 })); meshIn(lid)(new THREE.CircleGeometry(0.0018, 12).rotateX(-Math.PI / 2).translate(0.03, lh + (sq ? 0.0085 : 0.0025), bz), new THREE.MeshBasicMaterial({ color: 0x3ddc84 })); }
-  else { const pw = Math.min(0.16, W * 0.45), pd = new THREE.Group(); pd.position.set(0, 0.03, -0.01); group.add(pd); meshIn(pd)(new RoundedBoxGeometry(pw, 0.016, 0.07, 2, 0.006).translate(0, 0, 0.035), mats.trim); group.userData.pedal = { g: pd, at: new V3(0, 0.045, 0.04) }; } // the pedal at its foot
+  else { const pw = Math.min(0.16, W * 0.45), pd = new THREE.Group(); pd.position.set(0, 0.03, -0.01); group.add(pd); meshIn(pd)(new RoundedBoxGeometry(pw, 0.016, 0.07, 2, 0.006).translate(0, 0, 0.035), mats.trim); group.userData.pedal = { g: pd, at: new V3(0, 0.045, 0.04) };  group.userData.ctrlPt = new V3(0, bh + 0.002, cz);} // the pedal at its foot
   group.userData.door = { g: lid, max: deg(78), axis: 'x', sign: -1, hinge: new V3(0, bh, hz), auto: true };
 }
 /* a humidifier: a frosted shade that glows, round or square, on a white base with a button at the front */
@@ -9766,8 +9766,11 @@ function planHands() {
     S.plan = { kind: 'press', hp: flatPose(), tip: new V3(HD.palmT / 2, HD.palmLen * 0.55, 0) };
     S.pressLocal = human.worldToLocal(c.clone().add(new V3(0, 0.1, 0)));
   } else if (binLike() && S.source === 'box' && dv('op') === 'pedal' && holder.userData.pedal) { // the foot on the pedal, the hands down
-    S.plan = { kind: 'look', hp: restPose() }; product.updateMatrixWorld(true); human.updateMatrixWorld(true);
-    S.pressLocal = human.worldToLocal(c.clone()); FOOT.on = true; FOOT.at = human.worldToLocal(holder.localToWorld(holder.userData.pedal.at.clone()));
+    product.updateMatrixWorld(true); human.updateMatrixWorld(true);
+    if (S.A && S.A.seated) { S.plan = { kind: 'look', hp: restPose() }; S.pressLocal = human.worldToLocal(c.clone()); } // no foot to press it with: just looked at
+    else { const hg = holder.userData.door ? holder.userData.door.hinge : new V3(0, 0.5, -0.3), hp = flatPose(); hp.f = [0, 1, 2, 3].map((i) => [deg(34 + 3 * i), deg(46), deg(30)]); hp.t = [deg(18), deg(22)]; // a crumpled paper ball cupped in the hand, held over the opening
+      S.plan = { kind: 'press', hp, tip: new V3(HD.palmT / 2, HD.palmLen * 0.7, 0), ball: true };
+      S.pressLocal = human.worldToLocal(holder.localToWorld(new V3(0, hg.y + 0.16, hg.z * 0.42))); { const q = S.pressLocal; q.y = Math.max(q.y, S.A.shoulderY - 0.3 * S.A.H); const dy = q.y - S.A.shJY, L = (S.A.upperArm + S.A.forearm + S.A.hand * 0.5) * 0.93, d = Math.hypot(dy, q.z); if (d > L) { q.y = S.A.shJY + dy * L / d; q.z *= L / d; } } FOOT.on = true; FOOT.at = human.worldToLocal(holder.localToWorld(holder.userData.pedal.at.clone())); }
   } else if (lookCtrl()) { // only looked at: both hands stay down, the head lifts to the display
     S.plan = { kind: 'look', hp: restPose() };
     S.pressLocal = human.worldToLocal(c.clone());
@@ -10060,7 +10063,7 @@ function handGoal(plan, s, P, sh) {
   return null;
 }
 /* drinking: a cup or a tumbler held in the hand goes to the lips when Play runs */
-const waving = () => S.source === 'box' && (S.look === 'lightstick' || S.look === 'racket') && S.place === 'hand'; // a light stick: waved when Play runs
+const waving = () => S.source === 'box' && S.look === 'lightstick' && S.place === 'hand'; // a light stick: waved when Play runs
 const drying = () => S.source === 'box' && S.look === 'dryer' && S.place === 'hand' && !!S.plan && S.plan.kind === 'grip'; // a hair dryer: up to the hair when Play runs
 /* drying the hair: the dryer raised beside the head on the right, its nozzle about 12 cm from the hair, aimed at it, swept forward and back and up and down */
 function dryGoal(plan, P) { // as one really holds it: the elbow out to the side and below the hand, the forearm rising in toward the head (held like a pistol, the barrel follows the forearm), the wrist straight (tipped toward the thumb or the little finger only as a grip does);
@@ -10350,7 +10353,7 @@ function fwasteGeo(group, W, D, H) {
   const bz = -topCtrlZ(D) - hz, op = dv('op'), ly = lh + 0.0005;
   if (op === 'button') { meshIn(lid)(new THREE.CylinderGeometry(0.018, 0.018, 0.004, 40).translate(0, ly + 0.001, bz), mats.trim); meshIn(lid)(new THREE.TorusGeometry(0.022, 0.0015, 6, 40).rotateX(Math.PI / 2).translate(0, ly, bz), dark); }
   else if (op === 'sensor') { meshIn(lid)(new RoundedBoxGeometry(0.05, 0.004, 0.018, 2, 0.002).translate(0, ly + 0.001, bz), new THREE.MeshPhysicalMaterial({ color: 0x141416, roughness: 0.1, clearcoat: 1 })); meshIn(lid)(new THREE.CircleGeometry(0.0018, 12).rotateX(-Math.PI / 2).translate(0.03, ly + 0.0035, bz), new THREE.MeshBasicMaterial({ color: 0x3ddc84 })); }
-  else { const pw = Math.min(0.16, W * 0.45), pd = new THREE.Group(); pd.position.set(0, 0.03, -0.01); group.add(pd); meshIn(pd)(new RoundedBoxGeometry(pw, 0.016, 0.07, 2, 0.006).translate(0, 0, 0.035), mats.trim); group.userData.pedal = { g: pd, at: new V3(0, 0.045, 0.04) }; }
+  else { const pw = Math.min(0.16, W * 0.45), pd = new THREE.Group(); pd.position.set(0, 0.03, -0.01); group.add(pd); meshIn(pd)(new RoundedBoxGeometry(pw, 0.016, 0.07, 2, 0.006).translate(0, 0, 0.035), mats.trim); group.userData.pedal = { g: pd, at: new V3(0, 0.045, 0.04) };  group.userData.ctrlPt = new V3(0, bh + 0.002, cz);}
   { const dy = bh - Math.min(0.07, H * 0.14), dx = W * 0.28; own(new THREE.TorusGeometry(0.014, 0.0016, 8, 40).translate(dx, dy, 0.0004), dark); for (const k of [-1, 1]) own(new THREE.CircleGeometry(0.002, 12).translate(dx + k * 0.006, dy - 0.026, 0.0004), dark); } // the display on the front: a ring and two dots
   group.userData.door = { g: lid, max: deg(84), axis: 'x', sign: -1, hinge: new V3(0, bh, hz), auto: true };
 }
@@ -12580,6 +12583,7 @@ function evaluate() {
   const b0 = basePose(A, p, 0);
   const eyeY = b0.eye.y, shY = b0.shR.y, elY = shY - A.upperArm;
   out.land = { eyeY, shY, elY };
+  if (S.source === 'box' && binLike() && dv('op') === 'pedal' && S.mode === 'use' && !carried()) { if (A.seated) add(L('발 페달', 'Foot pedal'), L('페달은 발로 밟아야 해요 · 휠체어 사용자는 열 수 없어요, 동작 센서형이 맞아요', 'the pedal needs a foot · a wheelchair user cannot open it, a motion-sensor lid suits'), 'bad'); else add(L('발 페달', 'Foot pedal'), L('오른발로 페달을 밟으면 뚜껑이 열려요 · 두 손이 자유로워요', 'the right foot presses the pedal and the lid opens · both hands stay free'), 'info'); }
   if (typeof washStep === 'function' && !(S.step > 0) && washStep() > 0) add(L('발판', 'Step'), L(`통 안에 손을 넣으려면 ${cmi(washStep())}cm 높이 발판을 딛고 서야 해요 (발판 위에 선 모습으로 보여줘요)`, `Needs a ${cmi(washStep())} cm step to reach into the tub (shown standing on one)`), 'warn');
   if (S.bellyPush > 0.003) { const nm = { table: ['테이블', 'table'], counter: ['조리대', 'counter'], vanity: ['세면대', 'basin'], plinth: ['단상', 'plinth'] }[PL()] || ['상판', 'top']; add(L('배', 'Belly'), L(`배가 ${nm[0]} 모서리에 닿아서 ${(S.bellyPush * 100).toFixed(1)}cm 뒤로 물러나 있어요 — 손이 그만큼 멀어져요`, `The belly meets the ${nm[1]}'s edge, so the person is ${(S.bellyPush * 100).toFixed(1)} cm further back: the hands reach that much further`), S.bellyPush > 0.04 ? 'warn' : 'info'); } // a big belly pressed against the edge
   if (isFurniture() && S.mode === 'use') return furnitureChecks(out, add, push, b0);
@@ -12663,7 +12667,7 @@ function evaluate() {
       for (const c of out.checks) if (RANK[c.level] > RANK[out.verdict]) out.verdict = c.level;
       return out;
     }
-    if (sheetHold() || boxHold()) { // too big for one hand: both hands
+    if ((sheetHold() || boxHold()) && !(S.source === 'box' && S.look === 'racket')) { // too big for one hand: both hands (a racket: flat, but held by its handle)
       const sheet = sheetHold(), shW = 2 * A.shoulderHalf, wide = P.W > shW + 0.25;
       add(L('양손 들기', 'Two hands'), sheet ? L(`양손으로 가장자리를 잡고 눈 앞 40cm쯤에 기울여 봐요`, 'Held at both edges, tilted toward the eyes about 40 cm away') : S.look === 'parcel' ? L(`폭 ${cmi(P.W)}cm · 양손으로 바닥을 받쳐 몸 앞에 들어요`, `${cmi(P.W)} cm wide · carried in front, both hands under it`) : L(`폭 ${cmi(P.W)}cm · 양손으로 옆면을 받쳐 들어요`, `${cmi(P.W)} cm wide · carried with both hands on its sides`), 'info');
       if (!sheet) add(L('품 넓이', 'Arm span'), wide ? L(`어깨너비 ${cmi(shW)}cm보다 ${cmi(P.W - shW)}cm 넓어 팔을 벌려야 해요`, `${cmi(P.W - shW)} cm wider than the shoulders (${cmi(shW)} cm), arms spread wide`) : L(`어깨너비 ${cmi(shW)}cm 안쪽이라 품에 들어와요`, `Within the shoulder width (${cmi(shW)} cm), easy to hug`), wide ? 'warn' : 'good');
@@ -12759,6 +12763,14 @@ function evaluate() {
     add(L('조작', 'Use'), L('손대지 않고 표시부를 보기만 해요 · 켜고 끄는 건 리모컨으로', 'Looked at, not touched · switched on and off from the remote'), 'info');
     add(L('크기 감각', 'Size'), sizeTxt, 'info');
     out.summary = out.checks[0].v;
+    return out;
+  }
+  if (S.source === 'box' && binLike() && dv('op') === 'pedal' && S.plan && S.plan.ball && !carried()) { // a pedal bin: the foot opens it, the hand only lets the rubbish drop in from above
+    const tw = human.localToWorld(S.pressLocal.clone()), top = controlWorld().y;
+    out.target = tw; out.targetLocal = S.pressLocal.clone(); out.flex = 0;
+    add(L('투입구', 'Opening'), L(`높이 ${cmi(top)}cm · 팔꿈치보다 ${cmi(elY - top)}cm 아래 · 허리를 굽히지 않고 위에서 떨어뜨려 넣어요`, `${cmi(top)} cm high · ${cmi(elY - top)} cm below the elbow · dropped in from above, no bending`), 'good');
+    add(L('크기 감각', 'Size'), sizeTxt, 'info');
+    out.summary = out.checks.find((x) => x.k === L('발 페달', 'Foot pedal'))?.v || out.checks[0].v;
     return out;
   }
   // use mode: bend forward until the hand reaches the control
@@ -13374,7 +13386,7 @@ const tgLabel = () => {
   if (st) return st === 'sink' ? L('개수대 바닥', 'Bowl bottom') : st === 'drawer' ? (drawerCols() ? L('문 손잡이', 'Door handle') : L('위 서랍', 'Top drawer')) : st === 'wardrobe' ? L('문 손잡이', 'Door handle') : S.shape === 'chair' ? L('좌면', 'Seat') : L('상판', 'Top');
   if (['rollator', 'luggage', 'trolley', 'stroller', 'cart', 'shoptrolley', 'wagon', 'boxcart', 'handtruck', 'umbrellaL', 'cane'].includes(S.look) && S.source === 'box') return L('손잡이', 'Handle');
   if (lookCtrl()) return L('표시부', 'Display');
-  if (S.source === 'box' && !cupInHand()) { const own = { podium: L('상판', 'Top'), locker: L('손잡이', 'Handle'), bin: L('투입구', 'Opening'), servebot: L('선반', 'Tray') }[S.look]; if (own) return own; } // not a button: named for what the hand goes to
+  if (S.source === 'box' && !cupInHand()) { const own = { podium: L('상판', 'Top'), locker: L('손잡이', 'Handle'), bin: L('투입구', 'Opening'), servebot: L('선반', 'Tray'), fwaste: dv('op') === 'pedal' ? L('투입구', 'Opening') : null }[S.look]; if (own) return own; } // not a button: named for what the hand goes to
   return cupInHand() ? L('출수구', 'Outlet') : typedOn() ? L('키보드', 'Keyboard') : S.source === 'box' && holder.userData.handle ? L('손잡이', 'Handle') : L('조작부', 'Control');
 };
 function updateTags() {
@@ -14316,8 +14328,13 @@ function toiletLidStep(dt) {
 }
 /* something carried in the right hand to the product: a plug (pushed into its socket at the end), a phone (tapped on a card terminal) */
 let handThing = null;
+function paperBallMesh() { // a crumpled sheet of paper, about 6cm across
+  const g = new THREE.IcosahedronGeometry(0.028, 1), p = g.attributes.position, v = new V3();
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const k = 1 + 0.16 * Math.sin(v.x * 211 + v.y * 137) * Math.cos(v.z * 173 - v.x * 59); p.setXYZ(i, v.x * k, v.y * k, v.z * k); }
+  g.computeVertexNormals(); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xf2efe8, roughness: 0.95, flatShading: true })); m.castShadow = true; return m;
+}
 function handThingStep() {
-  const plug = holder.userData.plug, tap = S.source === 'box' && S.look === 'cardterm' && S.mode === 'use' && S.plan && S.plan.kind === 'press';
+  const plug = holder.userData.plug, ball = !!(S.plan && S.plan.ball), tap = S.source === 'box' && (S.look === 'cardterm' || ball) && S.mode === 'use' && S.plan && S.plan.kind === 'press';
   const want = anim.played && S.mode === 'use' && S.plan && S.plan.kind === 'press' && (plug || tap);
   if (!want) { if (handThing) { handThing.parent && handThing.parent.remove(handThing); handThing = null; } if (plug) plug.visible = false; return; }
   const home = plug && (anim.phase !== 'reach' || anim.reach >= 0.999);
@@ -14325,9 +14342,11 @@ function handThingStep() {
     if (home) { if (handThing) { handThing.parent && handThing.parent.remove(handThing); handThing = null; } const k = holder.userData.socket; plug.visible = true; plug.position.copy(k.at).addScaledVector(k.n, 0.0005); plug.quaternion.setFromUnitVectors(new V3(0, 1, 0), k.n); return; } // pushed home
     plug.visible = false;
   }
-  if (!handThing) { handThing = plug ? plugMesh() : tapPhoneMesh(); hands[0].g.add(handThing); }
+  if (handThing && handThing.userData.ball !== ball) { handThing.parent && handThing.parent.remove(handThing); handThing = null; }
+  if (!handThing) { handThing = plug ? plugMesh() : ball ? paperBallMesh() : tapPhoneMesh(); handThing.userData.ball = ball; hands[0].g.add(handThing); }
   const tip = S.plan.tip.clone(), sc = hands[0].g.scale.x || 1;
   if (plug) { handThing.position.copy(tip).add(new V3(0, PLUG_L / sc, 0)); handThing.rotation.set(Math.PI, 0, 0); } // ahead of the fingertip, the pins out in front
+  else if (ball) handThing.position.copy(tip).add(new V3(0.026 / sc, 0, 0)); // under the palm, the curled fingers round it
   else handThing.position.copy(tip).add(new V3(0.008 / sc, -0.07 / sc, 0)); // flat in the palm, the screen to the hand
   handThing.scale.setScalar(1 / sc);
 }

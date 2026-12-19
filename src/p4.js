@@ -205,6 +205,7 @@ function evaluate() {
   const b0 = basePose(A, p, 0);
   const eyeY = b0.eye.y, shY = b0.shR.y, elY = shY - A.upperArm;
   out.land = { eyeY, shY, elY };
+  if (S.source === 'box' && binLike() && dv('op') === 'pedal' && S.mode === 'use' && !carried()) { if (A.seated) add(L('발 페달', 'Foot pedal'), L('페달은 발로 밟아야 해요 · 휠체어 사용자는 열 수 없어요, 동작 센서형이 맞아요', 'the pedal needs a foot · a wheelchair user cannot open it, a motion-sensor lid suits'), 'bad'); else add(L('발 페달', 'Foot pedal'), L('오른발로 페달을 밟으면 뚜껑이 열려요 · 두 손이 자유로워요', 'the right foot presses the pedal and the lid opens · both hands stay free'), 'info'); }
   if (typeof washStep === 'function' && !(S.step > 0) && washStep() > 0) add(L('발판', 'Step'), L(`통 안에 손을 넣으려면 ${cmi(washStep())}cm 높이 발판을 딛고 서야 해요 (발판 위에 선 모습으로 보여줘요)`, `Needs a ${cmi(washStep())} cm step to reach into the tub (shown standing on one)`), 'warn');
   if (S.bellyPush > 0.003) { const nm = { table: ['테이블', 'table'], counter: ['조리대', 'counter'], vanity: ['세면대', 'basin'], plinth: ['단상', 'plinth'] }[PL()] || ['상판', 'top']; add(L('배', 'Belly'), L(`배가 ${nm[0]} 모서리에 닿아서 ${(S.bellyPush * 100).toFixed(1)}cm 뒤로 물러나 있어요 — 손이 그만큼 멀어져요`, `The belly meets the ${nm[1]}'s edge, so the person is ${(S.bellyPush * 100).toFixed(1)} cm further back: the hands reach that much further`), S.bellyPush > 0.04 ? 'warn' : 'info'); } // a big belly pressed against the edge
   if (isFurniture() && S.mode === 'use') return furnitureChecks(out, add, push, b0);
@@ -288,7 +289,7 @@ function evaluate() {
       for (const c of out.checks) if (RANK[c.level] > RANK[out.verdict]) out.verdict = c.level;
       return out;
     }
-    if (sheetHold() || boxHold()) { // too big for one hand: both hands
+    if ((sheetHold() || boxHold()) && !(S.source === 'box' && S.look === 'racket')) { // too big for one hand: both hands (a racket: flat, but held by its handle)
       const sheet = sheetHold(), shW = 2 * A.shoulderHalf, wide = P.W > shW + 0.25;
       add(L('양손 들기', 'Two hands'), sheet ? L(`양손으로 가장자리를 잡고 눈 앞 40cm쯤에 기울여 봐요`, 'Held at both edges, tilted toward the eyes about 40 cm away') : S.look === 'parcel' ? L(`폭 ${cmi(P.W)}cm · 양손으로 바닥을 받쳐 몸 앞에 들어요`, `${cmi(P.W)} cm wide · carried in front, both hands under it`) : L(`폭 ${cmi(P.W)}cm · 양손으로 옆면을 받쳐 들어요`, `${cmi(P.W)} cm wide · carried with both hands on its sides`), 'info');
       if (!sheet) add(L('품 넓이', 'Arm span'), wide ? L(`어깨너비 ${cmi(shW)}cm보다 ${cmi(P.W - shW)}cm 넓어 팔을 벌려야 해요`, `${cmi(P.W - shW)} cm wider than the shoulders (${cmi(shW)} cm), arms spread wide`) : L(`어깨너비 ${cmi(shW)}cm 안쪽이라 품에 들어와요`, `Within the shoulder width (${cmi(shW)} cm), easy to hug`), wide ? 'warn' : 'good');
@@ -384,6 +385,14 @@ function evaluate() {
     add(L('조작', 'Use'), L('손대지 않고 표시부를 보기만 해요 · 켜고 끄는 건 리모컨으로', 'Looked at, not touched · switched on and off from the remote'), 'info');
     add(L('크기 감각', 'Size'), sizeTxt, 'info');
     out.summary = out.checks[0].v;
+    return out;
+  }
+  if (S.source === 'box' && binLike() && dv('op') === 'pedal' && S.plan && S.plan.ball && !carried()) { // a pedal bin: the foot opens it, the hand only lets the rubbish drop in from above
+    const tw = human.localToWorld(S.pressLocal.clone()), top = controlWorld().y;
+    out.target = tw; out.targetLocal = S.pressLocal.clone(); out.flex = 0;
+    add(L('투입구', 'Opening'), L(`높이 ${cmi(top)}cm · 팔꿈치보다 ${cmi(elY - top)}cm 아래 · 허리를 굽히지 않고 위에서 떨어뜨려 넣어요`, `${cmi(top)} cm high · ${cmi(elY - top)} cm below the elbow · dropped in from above, no bending`), 'good');
+    add(L('크기 감각', 'Size'), sizeTxt, 'info');
+    out.summary = out.checks.find((x) => x.k === L('발 페달', 'Foot pedal'))?.v || out.checks[0].v;
     return out;
   }
   // use mode: bend forward until the hand reaches the control

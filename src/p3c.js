@@ -3081,7 +3081,7 @@ function binGeo(group, W, D, H) {
   const bz = -topCtrlZ(D) - hz, op = dv('op'); // the button (or the sensor's window), on the lid's front
   if (op === 'button') meshIn(lid)(new THREE.CylinderGeometry(0.02, 0.02, 0.004, 40).scale(1.5, 1, 1).translate(0, lh + (sq ? 0.008 : 0.002), bz), mats.trim);
   else if (op === 'sensor') { meshIn(lid)(new RoundedBoxGeometry(0.05, 0.004, 0.018, 2, 0.002).translate(0, lh + (sq ? 0.008 : 0.002), bz), new THREE.MeshPhysicalMaterial({ color: 0x141416, roughness: 0.1, clearcoat: 1 })); meshIn(lid)(new THREE.CircleGeometry(0.0018, 12).rotateX(-Math.PI / 2).translate(0.03, lh + (sq ? 0.0085 : 0.0025), bz), new THREE.MeshBasicMaterial({ color: 0x3ddc84 })); }
-  else { const pw = Math.min(0.16, W * 0.45), pd = new THREE.Group(); pd.position.set(0, 0.03, -0.01); group.add(pd); meshIn(pd)(new RoundedBoxGeometry(pw, 0.016, 0.07, 2, 0.006).translate(0, 0, 0.035), mats.trim); group.userData.pedal = { g: pd, at: new V3(0, 0.045, 0.04) }; } // the pedal at its foot
+  else { const pw = Math.min(0.16, W * 0.45), pd = new THREE.Group(); pd.position.set(0, 0.03, -0.01); group.add(pd); meshIn(pd)(new RoundedBoxGeometry(pw, 0.016, 0.07, 2, 0.006).translate(0, 0, 0.035), mats.trim); group.userData.pedal = { g: pd, at: new V3(0, 0.045, 0.04) };  group.userData.ctrlPt = new V3(0, bh + 0.002, cz);} // the pedal at its foot
   group.userData.door = { g: lid, max: deg(78), axis: 'x', sign: -1, hinge: new V3(0, bh, hz), auto: true };
 }
 /* a humidifier: a frosted shade that glows, round or square, on a white base with a button at the front */
@@ -5904,8 +5904,11 @@ function planHands() {
     S.plan = { kind: 'press', hp: flatPose(), tip: new V3(HD.palmT / 2, HD.palmLen * 0.55, 0) };
     S.pressLocal = human.worldToLocal(c.clone().add(new V3(0, 0.1, 0)));
   } else if (binLike() && S.source === 'box' && dv('op') === 'pedal' && holder.userData.pedal) { // the foot on the pedal, the hands down
-    S.plan = { kind: 'look', hp: restPose() }; product.updateMatrixWorld(true); human.updateMatrixWorld(true);
-    S.pressLocal = human.worldToLocal(c.clone()); FOOT.on = true; FOOT.at = human.worldToLocal(holder.localToWorld(holder.userData.pedal.at.clone()));
+    product.updateMatrixWorld(true); human.updateMatrixWorld(true);
+    if (S.A && S.A.seated) { S.plan = { kind: 'look', hp: restPose() }; S.pressLocal = human.worldToLocal(c.clone()); } // no foot to press it with: just looked at
+    else { const hg = holder.userData.door ? holder.userData.door.hinge : new V3(0, 0.5, -0.3), hp = flatPose(); hp.f = [0, 1, 2, 3].map((i) => [deg(34 + 3 * i), deg(46), deg(30)]); hp.t = [deg(18), deg(22)]; // a crumpled paper ball cupped in the hand, held over the opening
+      S.plan = { kind: 'press', hp, tip: new V3(HD.palmT / 2, HD.palmLen * 0.7, 0), ball: true };
+      S.pressLocal = human.worldToLocal(holder.localToWorld(new V3(0, hg.y + 0.16, hg.z * 0.42))); { const q = S.pressLocal; q.y = Math.max(q.y, S.A.shoulderY - 0.3 * S.A.H); const dy = q.y - S.A.shJY, L = (S.A.upperArm + S.A.forearm + S.A.hand * 0.5) * 0.93, d = Math.hypot(dy, q.z); if (d > L) { q.y = S.A.shJY + dy * L / d; q.z *= L / d; } } FOOT.on = true; FOOT.at = human.worldToLocal(holder.localToWorld(holder.userData.pedal.at.clone())); }
   } else if (lookCtrl()) { // only looked at: both hands stay down, the head lifts to the display
     S.plan = { kind: 'look', hp: restPose() };
     S.pressLocal = human.worldToLocal(c.clone());
@@ -6198,7 +6201,7 @@ function handGoal(plan, s, P, sh) {
   return null;
 }
 /* drinking: a cup or a tumbler held in the hand goes to the lips when Play runs */
-const waving = () => S.source === 'box' && (S.look === 'lightstick' || S.look === 'racket') && S.place === 'hand'; // a light stick: waved when Play runs
+const waving = () => S.source === 'box' && S.look === 'lightstick' && S.place === 'hand'; // a light stick: waved when Play runs
 const drying = () => S.source === 'box' && S.look === 'dryer' && S.place === 'hand' && !!S.plan && S.plan.kind === 'grip'; // a hair dryer: up to the hair when Play runs
 /* drying the hair: the dryer raised beside the head on the right, its nozzle about 12 cm from the hair, aimed at it, swept forward and back and up and down */
 function dryGoal(plan, P) { // as one really holds it: the elbow out to the side and below the hand, the forearm rising in toward the head (held like a pistol, the barrel follows the forearm), the wrist straight (tipped toward the thumb or the little finger only as a grip does);
