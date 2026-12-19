@@ -3285,12 +3285,12 @@ function shopbagGeo(group, W, D, H) {
 function trophyGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, gold = propMat(), base = new THREE.MeshStandardMaterial({ color: 0x232326, roughness: 0.35 }); // the cup, stem and plate: the product colour, or the chosen material (wood, glass, chrome, matte metal)
   const noBase = dv('tbase') === 'off', bh = noBase ? 0 : H * 0.17, bw = Math.min(W * 0.62, D * 1.1), sh = H * 0.36, sr = 0.013 * Math.min(1.6, S.scale) / S.scale, R = Math.min(W * 0.3, D / 2), cy = bh + sh;
-  if (!noBase) { own(new RoundedBoxGeometry(bw, bh * 0.62, D * 0.95, 3, 0.004).translate(0, bh * 0.31, cz), base); own(new RoundedBoxGeometry(bw * 0.78, bh * 0.38, D * 0.75, 3, 0.004).translate(0, bh * 0.81, cz), base); // the base
-  own(new THREE.BoxGeometry(bw * 0.55, bh * 0.3, 0.002).translate(0, bh * 0.3, cz + D * 0.475 + 0.001), gold); } // the plate on its front; or no base: the cup's foot on the table
-  own(new THREE.CylinderGeometry(noBase ? R * 0.42 : sr * 2.2, noBase ? R * 0.62 : sr * 3.2, sh * 0.12, 48).translate(0, bh + sh * 0.06, cz), gold); // its foot: wide enough to stand on when there is no base
-  const V = (x, y) => new THREE.Vector2(x, y), outer = new THREE.SplineCurve([V(sr * 1.1, bh + sh * 0.05), V(sr * 1.05, bh + sh * 0.55), V(Math.max(sr * 1.2, R * 0.42), cy), V(R * 0.6, cy + (H - cy) * 0.15), V(R * 0.8, cy + (H - cy) * 0.38), V(R * 0.94, cy + (H - cy) * 0.68), V(R, H)]).getPoints(48); // the stem flaring into the cup, one smooth piece
-  const p = [V(0, bh + sh * 0.05), ...outer, V(R * 0.95, H), V(R * 0.86, cy + (H - cy) * 0.6), V(R * 0.62, cy + (H - cy) * 0.3), V(R * 0.3, cy + (H - cy) * 0.15), V(0, cy + (H - cy) * 0.1)]; // and its inside
-  const cup = own(new THREE.LatheGeometry(p, 56).translate(0, 0, cz), gold); cup.material = gold;
+  if (!noBase) { own(new RoundedBoxGeometry(bw, bh, D * 0.95, 3, 0.004).translate(0, bh / 2, cz), base); // the base: one block
+  own(new THREE.BoxGeometry(bw * 0.55, bh * 0.36, 0.002).translate(0, bh * 0.5, cz + D * 0.475 + 0.001), gold); } // the plate on its front
+  else own(new THREE.CylinderGeometry(R * 0.5, R * 0.55, 0.006, 48).translate(0, 0.003, cz), gold); // no base: a thin foot to stand on
+  const r0 = sr * 1.2, y0 = noBase ? 0.006 : bh, rAt = (y) => r0 + ((R - r0) * (y - y0)) / (H - y0), wt = 0.0015, V = (x, y) => new THREE.Vector2(x, y); // one straight taper from the base to the rim
+  const p = [V(0, y0), V(r0, y0), V(R, H), V(R - wt, H), V(rAt(cy) - wt, cy), V(0, cy - 0.002)]; // the outside, then the cup's hollow inside
+  const cup = own(new THREE.LatheGeometry(p, 64).translate(0, 0, cz), gold); cup.material = gold;
 }
 /* a medal: a ribbon round the neck (made to this person's neck and chest), the disc hanging on the chest. Product frame: the body's, at the foot of the neck */
 const MEDAL_COL = { gold: [0xd9ad45, 0.45], silver: [0xc9cdd3, 0.6], bronze: [0xb3743d, 0.45] };
@@ -6207,7 +6207,7 @@ function dryHold(plan, g, P) {
   return { F: { q: g.F.q.clone().slerp(t.q, d) }, W: g.W.clone().lerp(t.W, d), pole: g.pole.clone().lerp(t.pole, d), hp: g.hp };
 }
 /* a mic up to the lips, a trophy raised over the head: Play */
-const heldStem = (P) => (S.look === 'mic' ? { w: P.W * 0.6, hc: (P.H - P.W) * 0.42 } : { w: 0.03 * Math.min(1.6, S.scale), hc: P.H * (dv('tbase') === 'off' ? 0.17 : 0.39) }); // the fist round the middle of the trophy's stem
+const heldStem = (P) => (S.look === 'mic' ? { w: P.W * 0.6, hc: (P.H - P.W) * 0.42 } : (() => { const nb = dv('tbase') === 'off', hc = P.H * (nb ? 0.2 : 0.39), R = Math.min(P.W * 0.3, P.D / 2), r0 = 0.0156 * Math.min(1.6, S.scale), y0 = nb ? 0.006 * S.scale : P.H * 0.17; return { w: 2 * (r0 + ((R - r0) * (hc - y0)) / (P.H - y0)), hc }; })()); // the fist round the trophy's taper, as thick as it is there
 const showing = () => S.source === 'box' && (S.look === 'mic' || S.look === 'trophy' || S.look === 'shaver') && S.place === 'hand' && !!S.plan && S.plan.kind === 'grip';
 function holdAt(plan, Xp, Yp, Zp, pp, at) { // the hand that puts product point pp (product frame) at 'at' (body frame), the product turned to Xp Yp Zp
   const O = at.clone().addScaledVector(Xp, -pp.x).addScaledVector(Yp, -pp.y).addScaledVector(Zp, -pp.z);
