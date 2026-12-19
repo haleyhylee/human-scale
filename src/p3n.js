@@ -1201,7 +1201,11 @@ function turntableGeo(group, W, D, H) {
   group.userData.ctrlPt = new V3(-W / 2 + 0.05, ph + 0.005, -0.045);
 }
 /* a ring binder: closed, stood on its edge with the spine toward you (a label, a finger hole); open, laid flat with its rings and the paper */
-function binderGeo(group, W, D, H) {
+function binderGeo(group, W, D, H) { // one binder, or a row of them on the shelf: as many more to its left and right as set, spines side by side
+  if (dv('bopen') !== 'open') for (const [k, s] of [['bL', -1], ['bR', 1]]) for (let i = 1; i <= (+dv(k) || 0); i++) { const g = new THREE.Group(); g.position.x = s * i * (W + 0.002); g.userData.own = true; group.add(g); binderOne(g, W, D, H); }
+  binderOne(group, W, D, H);
+}
+function binderOne(group, W, D, H) {
   const own = meshIn(group), M = gMats(), t = 0.003, steel = M.steel, paper = new THREE.MeshStandardMaterial({ color: 0xf6f5f0, roughness: 0.8 });
   if (dv('bopen') === 'open') { const sp = Math.min(0.07, W * 0.1), cw = (W - sp) / 2;
     for (const sx of [-1, 1]) own(new RoundedBoxGeometry(cw, t, D, 2, 0.0012).translate(sx * (sp / 2 + cw / 2), t / 2, -D / 2), mats.foam);
@@ -1219,7 +1223,7 @@ function binderGeo(group, W, D, H) {
   for (const y of [0.46, 0.3]) own(new RoundedBoxGeometry(W * 0.36, 0.011, 0.003, 2, 0.0045).translate(0, H * y, 0.0012), steel); // the steel eyelets
   const fr = Math.min(W * 0.2, 0.013); own(new THREE.TorusGeometry(fr, 0.0028, 10, 32).translate(0, H * 0.12, 0.0012), steel); own(new THREE.CircleGeometry(fr, 32).translate(0, H * 0.12, 0.0004), M.dark); // the finger hole, its steel ring
 }
-DETAIL.binder = [{ k: 'bopen', ko: '상태', en: 'State', opts: [['closed', '세워 둠', 'Stood up'], ['open', '펼침', 'Open']], def: 'closed', apply: true }, { k: 'bspine', ko: '등 폭', en: 'Spine', opts: [['50', '5cm', '5 cm'], ['70', '7cm', '7 cm']], def: '70', apply: true }];
+DETAIL.binder = [{ k: 'bopen', ko: '상태', en: 'State', opts: [['closed', '세워 둠', 'Stood up'], ['open', '펼침', 'Open']], def: 'closed', apply: true }, { k: 'bspine', ko: '등 폭', en: 'Spine', opts: [['50', '5cm', '5 cm'], ['70', '7cm', '7 cm']], def: '70', apply: true }, { k: 'bL', ko: '왼쪽에 더', en: 'More on the left', opts: [['0', '없음', 'None'], ['1', '1', '1'], ['2', '2', '2'], ['3', '3', '3'], ['4', '4', '4'], ['5', '5', '5']], def: '0', show: () => dv('bopen') !== 'open' }, { k: 'bR', ko: '오른쪽에 더', en: 'More on the right', opts: [['0', '없음', 'None'], ['1', '1', '1'], ['2', '2', '2'], ['3', '3', '3'], ['4', '4', '4'], ['5', '5', '5']], def: '0', show: () => dv('bopen') !== 'open' }];
 DETAIL.cdplayer = [];
 DETAIL.turntable = [{ k: 'ttcover', ko: '덮개', en: 'Dust cover', opts: [['off', '없음', 'None'], ['open', '열림', 'Open']], def: 'open' }, { k: 'ttmat', ko: '재질', en: 'Material', opts: [['plain', '제품 색', 'Product colour'], ['wood', '나무', 'Wood']], def: 'plain' }];
 
@@ -1363,8 +1367,9 @@ const menuTex = (() => { let m = null; return () => { if (m) return m; const c =
 function clipboardGeo(group, W, D, H) {
   const own = meshIn(group), bt = 0.003, z0 = -D, steel = new THREE.MeshStandardMaterial({ color: 0xd6d4cf, roughness: 0.25, metalness: 0.9 }), m = dv('cbmat') === 'wood' ? new THREE.MeshStandardMaterial({ color: 0x4a3426, roughness: 0.7 }) : mats.foam;
   own(new RoundedBoxGeometry(W, H, bt, 2, 0.0014).translate(0, H / 2, z0 + bt / 2), m); // the board
-  const pw = W * 0.84, ph = pw * 1.375, py = Math.min(H - 0.03, ph + W * 0.05); own(new THREE.BoxGeometry(pw, ph, 0.0006).translate(0, py - ph / 2, z0 + bt + 0.0003), new THREE.MeshStandardMaterial({ color: 0xfbfbf8, roughness: 0.8 }));
-  own(new THREE.PlaneGeometry(pw, ph).translate(0, py - ph / 2, z0 + bt + 0.0007), menuTex()); // the sheet, the menu printed on it
+  const pw = W * 0.84, ph = pw * 1.375, py = Math.min(H - 0.03, ph + W * 0.05); const sh = dv('cbsheet') || 'blank', ui = sh !== 'none' && userImgMat('clip', pw, ph); // the sheet: blank, the sample menu, your image, or none
+  if (sh !== 'none') { own(new THREE.BoxGeometry(pw, ph, 0.0006).translate(0, py - ph / 2, z0 + bt + 0.0003), new THREE.MeshStandardMaterial({ color: 0xfbfbf8, roughness: 0.8 }));
+    if (ui || sh === 'menu') own(new THREE.PlaneGeometry(pw, ph).translate(0, py - ph / 2, z0 + bt + 0.0007), ui || menuTex()); }
   const cw = Math.min(0.12, W * 0.5), cy = H - 0.035, zc = z0 + bt + 0.001;
   own(new RoundedBoxGeometry(cw, 0.045, 0.004, 2, 0.0018).translate(0, cy, zc + 0.002), steel); // the clip's plate across the top of the sheet
   own(new THREE.CylinderGeometry(0.006, 0.006, cw * 0.9, 20).rotateZ(Math.PI / 2).translate(0, cy + 0.022, zc + 0.008), steel); // its rolled hinge
@@ -1372,7 +1377,7 @@ function clipboardGeo(group, W, D, H) {
   own(new THREE.ExtrudeGeometry(lever, { depth: 0.003, bevelEnabled: true, bevelThickness: 0.001, bevelSize: 0.001, bevelSegments: 1 }).rotateX(-0.5).translate(0, cy + 0.022, zc + 0.008), steel); // the lever with its hanging hole, sprung back
   for (const sx of [-1, 1]) own(new THREE.CylinderGeometry(0.0035, 0.0035, 0.004, 12).rotateX(Math.PI / 2).translate(sx * cw * 0.38, cy - 0.006, zc + 0.004), steel); // the rivets
 }
-DETAIL.clipboard = [{ k: 'cbmat', ko: '보드', en: 'Board', opts: [['plain', '제품 색', 'Product colour'], ['wood', '하드보드 (갈색)', 'Hardboard (brown)']], def: 'plain' }];
+DETAIL.clipboard = [{ k: 'cbsheet', ko: '끼운 종이', en: 'Sheet', opts: [['blank', '빈 종이', 'Blank'], ['menu', '메뉴판 예시', 'Sample menu'], ['none', '없음', 'None']], def: 'blank' }, { k: 'cbmat', ko: '보드', en: 'Board', opts: [['plain', '제품 색', 'Product colour'], ['wood', '하드보드 (갈색)', 'Hardboard (brown)']], def: 'plain' }];
 NEWK.add('clipboard'); NEWGEO.clipboard = clipboardGeo;
 /* storage and display pieces: stood in front of, or set to the person's left or right (they stand beside it) */
 const SIDE_KINDS = ['display', 'dispwall', 'drawer', 'wardrobe', 'rack', 'locker', 'shelf', 'night', 'bathshelf'];

@@ -486,7 +486,7 @@ DETAIL.card = [{ k: 'orient', ko: '방향', en: 'Orientation', opts: [['h', '가
 const cardLike = () => S.source === 'box' && (S.pkey === 'card' || S.pkey === 'photocard'); // pinched up to look at, the way a business card is shown
 DETAIL.photocard = [{ k: 'orient', ko: '방향', en: 'Orientation', opts: [['v', '세로', 'Portrait'], ['h', '가로', 'Landscape']], def: 'v', apply: true }, DR('corner', '귀도리 (모서리 R)', 'Corner radius', 0, 10, 3, 0.5),
   { k: 'coat', ko: '코팅', en: 'Coating', opts: [['matte', '무광', 'Matte'], ['gloss', '유광', 'Gloss'], ['holo', '홀로그램', 'Holographic']], def: 'matte' }];
-DETAIL.trophy = [{ k: 'tbase', ko: '받침', en: 'Base', opts: [['on', '받침 있음', 'With base'], ['off', '받침 없음', 'No base']], def: 'on' }, MAT_ROW, ANOD_ROW];
+DETAIL.trophy = [{ k: 'tbase', ko: '받침', en: 'Base', opts: [['on', '받침 있음', 'With base'], ['off', '받침 없음', 'No base']], def: 'on' }, { ...MAT_ROW, def: 'anod' }, { ...ANOD_ROW, def: 15 }]; // glossy metal by default: anodized, 15% matte
 DETAIL.elevcall = [{ k: 'elev', ko: '엘리베이터', en: 'Elevator', opts: [['on', '보이기', 'Shown'], ['off', '버튼만', 'Button only']], def: 'on' },
   { k: 'elDoor', ko: '문', en: 'Doors', opts: [['closed', '닫힘', 'Shut'], ['open', '열림 (안쪽 크기)', 'Open (car size)']], def: 'closed', show: () => dv('elev') !== 'off' },
   ...[DR('elDW', '문 폭', 'Door width', 700, 1500, 900, 10), DR('elDH', '문 높이', 'Door height', 1800, 2600, 2100, 10), DR('elGap', '문과 버튼 간격', 'Doors to the button', 100, 1500, 300, 10)].map((r) => ({ ...r, show: () => dv('elev') !== 'off' })),
@@ -1375,9 +1375,9 @@ function roundRect(w, h, r) {
   return s;
 }
 /* your own image on an A4 sheet or a screen, filling the face edge to edge (cropped to fit); one material per face shape, kept until the image changes */
-const USER_IMG = { photo: null, lightstick: null, plate: null, cosm: null, glass: null, photocard: null, paper: null, screen: null, book: null, frame: null, card: null, brochure: null, banner: null, aboard: null, sign: null, mug: null, cap: null, bag: null, pillow: null, tee: null }, IMG_MATS = new Map();
+const USER_IMG = { photo: null, clip: null, lightstick: null, plate: null, cosm: null, glass: null, photocard: null, paper: null, screen: null, book: null, frame: null, card: null, brochure: null, banner: null, aboard: null, sign: null, mug: null, cap: null, bag: null, pillow: null, tee: null }, IMG_MATS = new Map();
 const paperSlot = () => (S.pkey === 'photocard' ? 'photocard' : S.pkey === 'card' ? 'card' : S.pkey === 'brochure' ? 'brochure' : 'paper');
-const imgSlot = () => (S.source !== 'box' ? null : S.shape === 'cap' ? 'cap' : S.shape === 'cup' && S.style === 'mug' ? 'mug' : S.look === 'paper' ? paperSlot() : S.look === 'banner' || S.look === 'aboard' ? S.look : S.look === 'signstand' ? 'sign' : S.look === 'book' ? 'book' : S.look === 'frame' ? 'frame' : S.look === 'instphoto' ? 'photo' : S.look === 'tote' || S.look === 'shopbag' ? 'bag' : S.look === 'pillow' ? 'pillow' : S.look === 'tshirt' ? 'tee' : S.look === 'lightstick' ? 'lightstick' : S.pkey === 'plate' || S.pkey === 'disc' || S.look === 'bowl' ? 'plate' : ['tube', 'pump', 'cream', 'cushion', 'spray'].includes(S.look) ? 'cosm' : (S.shape === 'cup' && S.style === 'glass') || S.look === 'jar' ? 'glass' : S.screen || S.look === 'watch' || S.shape === 'laptop' || S.look === 'monitor' || S.look === 'tv' || S.look === 'kiosk' ? 'screen' : null);
+const imgSlot = () => (S.source !== 'box' ? null : S.shape === 'cap' ? 'cap' : S.shape === 'cup' && S.style === 'mug' ? 'mug' : S.look === 'paper' ? paperSlot() : S.look === 'banner' || S.look === 'aboard' ? S.look : S.look === 'signstand' ? 'sign' : S.look === 'book' ? 'book' : S.look === 'frame' ? 'frame' : S.look === 'instphoto' ? 'photo' : S.look === 'clipboard' ? 'clip' : S.look === 'tote' || S.look === 'shopbag' ? 'bag' : S.look === 'pillow' ? 'pillow' : S.look === 'tshirt' ? 'tee' : S.look === 'lightstick' ? 'lightstick' : S.pkey === 'plate' || S.pkey === 'disc' || S.look === 'bowl' ? 'plate' : ['tube', 'pump', 'cream', 'cushion', 'spray'].includes(S.look) ? 'cosm' : (S.shape === 'cup' && S.style === 'glass') || S.look === 'jar' ? 'glass' : S.screen || S.look === 'watch' || S.shape === 'laptop' || S.look === 'monitor' || S.look === 'tv' || S.look === 'kiosk' ? 'screen' : null);
 function userImgMat(slot, fw, fh) {
   const u = USER_IMG[slot]; if (!u) return null;
   const fa = fw / fh, fit = S.imgFit === 'fit', key = `${slot}|${fa.toFixed(3)}|${fit ? 'fit' : 'fill'}`;
@@ -1392,7 +1392,7 @@ function userImgMat(slot, fw, fh) {
     tex = u.tex.clone(); tex.needsUpdate = true;
     if (ia > fa) { tex.repeat.set(fa / ia, 1); tex.offset.set((1 - fa / ia) / 2, 0); } else { tex.repeat.set(1, ia / fa); tex.offset.set(0, (1 - ia / fa) / 2); }
   }
-  const m = slot === 'mug' ? new THREE.MeshPhysicalMaterial({ map: tex, roughness: 0.32, clearcoat: 0.8, clearcoatRoughness: 0.12 }) : ['paper', 'bag', 'book', 'frame', 'card', 'photocard', 'brochure', 'banner', 'aboard', 'sign', 'pillow', 'tee'].includes(slot) ? new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9, ...(slot === 'tee' ? { transparent: true, alphaTest: 0.03 } : {}) }) : new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }); // paper takes the light, a screen gives its own
+  const m = slot === 'mug' ? new THREE.MeshPhysicalMaterial({ map: tex, roughness: 0.32, clearcoat: 0.8, clearcoatRoughness: 0.12 }) : ['paper', 'clip', 'bag', 'book', 'frame', 'card', 'photocard', 'brochure', 'banner', 'aboard', 'sign', 'pillow', 'tee'].includes(slot) ? new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9, ...(slot === 'tee' ? { transparent: true, alphaTest: 0.03 } : {}) }) : new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }); // paper takes the light, a screen gives its own
   IMG_MATS.set(key, m); return m;
 }
 function setUserImg(slot, img) { // one image for everything: put on a sheet, it is on the screen, the sign, the mug and the rest too (slot kept for the callers)
@@ -3278,19 +3278,19 @@ function shopbagGeo(group, W, D, H) {
   for (const sx of [-1, 1]) own(new THREE.BoxGeometry(0.0015, H * 0.9, 0.0015).translate(sx * W / 2, H * 0.47, cz), new THREE.MeshStandardMaterial({ color: 0x000000, transparent: true, opacity: 0.15 })); // the side folds
   const im = userImgMat('bag', W * 0.86, H * 0.7); if (im) own(new THREE.PlaneGeometry(W * 0.86, H * 0.7).translate(0, H * 0.46, 0.0006), im); // the print
   const rope = new THREE.MeshStandardMaterial({ color: 0xf3efe6, roughness: 0.85 });
-  for (const zf of [-0.003, -D + 0.003]) { const z1 = cz + (zf - cz) * 0.15, c = new THREE.CatmullRomCurve3([new V3(-W * 0.2, H - 0.02, zf), new V3(-W * 0.19, H + drop * 0.55, (zf + z1) / 2), new V3(0, H + drop, z1), new V3(W * 0.19, H + drop * 0.55, (zf + z1) / 2), new V3(W * 0.2, H - 0.02, zf)]); own(new THREE.TubeGeometry(c, 40, 0.0032, 8), rope); }
+  // the rope: the two together over the fingers, flat across their width, so the hooked fingers close round them
+  for (const zf of [-0.003, -D + 0.003]) { const z1 = cz + Math.sign(zf - cz) * 0.0035, fw = Math.min(0.046, W * 0.18), x0 = W * 0.2, c = new THREE.CatmullRomCurve3([new V3(-x0, H - 0.02, zf), new V3(-(x0 + fw) / 2 - 0.004, H + drop * 0.62, (zf + z1) / 2), new V3(-fw, H + drop - 0.002, z1), new V3(-fw * 0.4, H + drop, z1), new V3(fw * 0.4, H + drop, z1), new V3(fw, H + drop - 0.002, z1), new V3((x0 + fw) / 2 + 0.004, H + drop * 0.62, (zf + z1) / 2), new V3(x0, H - 0.02, zf)]); own(new THREE.TubeGeometry(c, 60, 0.0032, 8), rope); }
 }
-/* a trophy: a cup with two handles on a stem, on a stepped base */
+/* a trophy: a cup on a stem, on a stepped base */
 function trophyGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, gold = propMat(), base = new THREE.MeshStandardMaterial({ color: 0x232326, roughness: 0.35 }); // the cup, stem and plate: the product colour, or the chosen material (wood, glass, chrome, matte metal)
-  const noBase = dv('tbase') === 'off', bh = noBase ? 0 : H * 0.17, bw = Math.min(W * 0.62, D * 1.1), sh = H * 0.2, sr = 0.013 * Math.min(1.6, S.scale) / S.scale, R = Math.min(W * 0.3, D / 2), cy = bh + sh;
+  const noBase = dv('tbase') === 'off', bh = noBase ? 0 : H * 0.17, bw = Math.min(W * 0.62, D * 1.1), sh = H * 0.36, sr = 0.013 * Math.min(1.6, S.scale) / S.scale, R = Math.min(W * 0.3, D / 2), cy = bh + sh;
   if (!noBase) { own(new RoundedBoxGeometry(bw, bh * 0.62, D * 0.95, 3, 0.004).translate(0, bh * 0.31, cz), base); own(new RoundedBoxGeometry(bw * 0.78, bh * 0.38, D * 0.75, 3, 0.004).translate(0, bh * 0.81, cz), base); // the base
   own(new THREE.BoxGeometry(bw * 0.55, bh * 0.3, 0.002).translate(0, bh * 0.3, cz + D * 0.475 + 0.001), gold); } // the plate on its front; or no base: the cup's foot on the table
   own(new THREE.CylinderGeometry(noBase ? R * 0.42 : sr * 2.2, noBase ? R * 0.62 : sr * 3.2, sh * 0.12, 48).translate(0, bh + sh * 0.06, cz), gold); // its foot: wide enough to stand on when there is no base
-  own(new THREE.CylinderGeometry(sr, sr * 1.15, sh, 32).translate(0, bh + sh / 2, cz), gold); own(new THREE.SphereGeometry(sr * 1.9, 24, 16).translate(0, bh + sh * 0.62, cz), gold); // the stem and its knot
+  own(new THREE.CylinderGeometry(sr, sr * 1.15, sh, 32).translate(0, bh + sh / 2, cz), gold); own(new THREE.SphereGeometry(sr * 1.9, 24, 16).translate(0, bh + sh * 0.93, cz), gold); // the stem and its knot (under the cup, clear of the hand)
   const p = [[0, 0], [sr * 1.6, 0], [R * 0.55, (H - cy) * 0.18], [R * 0.86, (H - cy) * 0.45], [R, H - cy], [R * 0.95, H - cy], [R * 0.82, (H - cy) * 0.47], [R * 0.5, (H - cy) * 0.22], [0, (H - cy) * 0.12]].map(([x, y]) => new THREE.Vector2(x, y));
   const cup = own(new THREE.LatheGeometry(p, 56).translate(0, cy, cz), gold); cup.material = gold;
-  for (const sx of [-1, 1]) own(new THREE.TorusGeometry((H - cy) * 0.2, 0.005 * Math.min(1.6, S.scale) / S.scale, 10, 32, Math.PI).rotateZ(sx > 0 ? -Math.PI / 2 : Math.PI / 2).translate(sx * R * 0.9, cy + (H - cy) * 0.6, cz), gold); // the handles
 }
 /* a medal: a ribbon round the neck (made to this person's neck and chest), the disc hanging on the chest. Product frame: the body's, at the foot of the neck */
 const MEDAL_COL = { gold: [0xd9ad45, 0.45], silver: [0xc9cdd3, 0.6], bronze: [0xb3743d, 0.45] };
@@ -5347,6 +5347,7 @@ function handKind() {
   if (box && S.look === 'paper') return Math.max(P.W, P.H) > 0.32 ? 'sheet' : 'face';
   if (plateHeld()) return Math.max(P.W, P.H) > 0.24 ? 'sheet' : 'face'; // a plate or disc: one hand, both past 24 cm // an A4 sheet in one hand, a poster in two
   if (box && S.look === 'book') return Math.max(P.W, P.H) > 0.24 ? 'sheet' : 'face'; // a book in one hand; a big one (B5, A4) in both
+  if (box && S.look === 'clipboard') return 'face'; // a clipboard: in the right hand, its edge in the palm, like an A4 sheet
   if (box && S.shape === 'box' && isFlat(P)) return S.screen ? (Math.min(P.W, P.H) <= 0.23 ? 'face' : 'sheet') : Math.max(P.W, P.H) > 0.17 ? 'sheet' : 'face';
   if (P.H >= 1.3 * Math.max(P.W, P.D) || (box && S.shape === 'cup')) return gripSize(P) > 0.5 * span ? 'box' : 'grip';
   return Math.max(P.W, P.D) <= 0.6 * span ? 'palm' : 'box';
@@ -6206,7 +6207,7 @@ function dryHold(plan, g, P) {
   return { F: { q: g.F.q.clone().slerp(t.q, d) }, W: g.W.clone().lerp(t.W, d), pole: g.pole.clone().lerp(t.pole, d), hp: g.hp };
 }
 /* a mic up to the lips, a trophy raised over the head: Play */
-const heldStem = (P) => (S.look === 'mic' ? { w: P.W * 0.6, hc: (P.H - P.W) * 0.42 } : { w: 0.03 * Math.min(1.6, S.scale), hc: P.H * 0.27 });
+const heldStem = (P) => (S.look === 'mic' ? { w: P.W * 0.6, hc: (P.H - P.W) * 0.42 } : { w: 0.03 * Math.min(1.6, S.scale), hc: P.H * (dv('tbase') === 'off' ? 0.17 : 0.39) }); // the fist round the middle of the trophy's stem
 const showing = () => S.source === 'box' && (S.look === 'mic' || S.look === 'trophy' || S.look === 'shaver') && S.place === 'hand' && !!S.plan && S.plan.kind === 'grip';
 function holdAt(plan, Xp, Yp, Zp, pp, at) { // the hand that puts product point pp (product frame) at 'at' (body frame), the product turned to Xp Yp Zp
   const O = at.clone().addScaledVector(Xp, -pp.x).addScaledVector(Yp, -pp.y).addScaledVector(Zp, -pp.z);
