@@ -32,12 +32,14 @@ function fwasteGeo(group, W, D, H) {
    fridge, or between the washer and the wall. Sizes after Korean fitted kitchens: the worktop 850 high (set with the counter height) and
    600 deep on a 100 mm plinth, wall cabinets 350 deep from 600 over the worktop. Everything here in metres, the product's front at z 0 ---------- */
 const KIT = { top: 0.03, deep: 0.6, over: 0.02, toe: 0.1, toeIn: 0.05, upD: 0.35, upH: 0.72, sinkW: 0.8, hobW: 0.6, bowl: 0.2, bowlW: 0.62, bowlD: 0.42, door: 0.018, drop: 0.11, hose: 0.09, fr: { w: 0.91, d: 0.72, h: 1.85 }, wa: { w: 0.6, d: 0.66, h: 0.85 } };
-const KIT_SLOTS = [['top', '조리대 위', 'On worktop'], ['under', '싱크대 아래', 'Under sink'], ['end', '하부장 옆', 'End of run'], ['gap', '냉장고 틈새', 'Fridge gap'], ['util', '다용도실', 'Utility room']];
+const KIT_SLOTS = [['top', '조리대 위', 'On worktop'], ['under', '싱크대 아래', 'Under sink'], ['end', '하부장 옆', 'End of run'], ['gap', '냉장고 틈새', 'Fridge gap'], ['util', '다용도실', 'Utility room'], ['built', '빌트인 칸', 'Built-in']];
+const BUILT_IN = new Set(['dishwasher', 'oven']); // made to slot into a base cabinet run, under the worktop
+const builtIn = () => S.source === 'box' && BUILT_IN.has(S.pkey);
 const kitPlace = (k) => (k === 'top' ? 'counter' : 'floor');
 const KIT_NO = ['display', 'dispwall', 'vanity', 'rollator', 'foldchair', 'styler', 'mbed', 'campchair', 'bed', 'tent', 'loft', 'sunbed', 'patio', 'showerbooth', 'phonebooth', 'pingpong', 'tennis', 'hoop', 'goal', 'locker', 'cart', 'shoptrolley', 'stroller', 'wheelchair', 'scooter', 'bike']; // room-sized or rolling things: no kitchen run round them
 const KIT_FIT = new Set(['coffee', 'purifier', 'fridge', 'bin', 'fam:aispeaker', 'pump', 'tray', 'fam:plant']); // beyond the kitchen and tableware (and the plain forms): what belongs in a kitchen run
 const kitFits = () => { if (S.source !== 'box' || !S.pkey || !PRESETS[S.pkey]) return true; const gi = groupOf(S.pkey), gn = gi >= 0 ? PRESET_GROUPS[gi][0][1] : ''; if (gn === 'Kitchen & tableware' || gn === 'Objects') return true; const f = Object.keys(FAMILIES).find((n) => FAMILIES[n].sizes.some((x) => x[0] === S.pkey)); return KIT_FIT.has(S.pkey) || (!!f && KIT_FIT.has(`fam:${f}`)); }; // a phone, a hair dryer or a helmet gets no kitchen round it
-const kitOkFor = (k) => kitFits() && !isFurniture() && !(S.source === 'box' && KIT_NO.includes(S.look)) && !(S.d > 1000 || S.w > 2000 || S.h > 2400) && S.mode !== 'compare' && S.place !== 'head' && S.place !== 'back' && placeOk(kitPlace(k)) && !(k === 'top' && S.source === 'box' && ['pan', 'pot'].includes(S.look));
+const kitOkFor = (k) => (k === 'built' ? builtIn() : !(k === 'under' && builtIn())) && kitFits() && !isFurniture() && !(S.source === 'box' && KIT_NO.includes(S.look)) && !(S.d > 1000 || S.w > 2000 || S.h > 2400) && S.mode !== 'compare' && S.place !== 'head' && S.place !== 'back' && placeOk(kitPlace(k)) && !(k === 'top' && S.source === 'box' && ['pan', 'pot'].includes(S.look));
 const kitSlot = () => { const k = S.surf && S.surf.kit; return k && !S.supOff && S.place === kitPlace(k) && kitOkFor(k) ? k : null; };
 const kitNum = (k, d, lo, hi) => clamp(S.surf && S.surf[k] != null ? +S.surf[k] : d, lo, hi);
 const kitUp = () => kitNum('kitUp', 600, 300, 1000) / 1000; // the worktop up to the wall cabinets
@@ -46,7 +48,7 @@ const kitGapAuto = () => Math.ceil((rowExt().w * 1000 + 40) / 10) * 10; // 20 mm
 const kitGap = () => kitNum('kitGap', kitGapAuto(), 100, 1500) / 1000;
 const kitSide = () => kitNum('kitSide', 20, 0, 600) / 1000;
 const kitStack = () => !(S.surf && S.surf.kitStack === 'off');
-const kitLift = () => (kitSlot() === 'under' ? KIT.toe + KIT.door : 0); // in the sink cabinet the product stands on its floor
+const kitLift = () => { const k = kitSlot(); if (k === 'under') return KIT.toe + KIT.door; if (k === 'built' && S.look === 'oven') { const H = dims().H, y = SURF.counter - KIT.top - 0.005 - H; return y >= KIT.toe ? y : 0; } return 0; }; // in the sink cabinet the product stands on its floor; a built-in oven hangs just under the worktop, a drawer under it
 function kitLay() {
   const k = kitSlot(); if (!k) return null;
   const E = rowExt(), h = SURF.counter, D = E.d, xl = E.c - E.w / 2;
@@ -61,6 +63,12 @@ function kitLay() {
     Object.assign(K, { zF, zW: zF - (KIT.deep - KIT.over) });
     K.sink = { x0: c - KIT.sinkW / 2, x1: c + KIT.sinkW / 2 }; K.open = K.sink; K.hob = { x0: K.sink.x1 + 0.3, x1: K.sink.x1 + 0.3 + KIT.hobW };
     K.runs.push({ x0: K.sink.x0 - 0.9, x1: K.hob.x1 + 0.2 });
+  } else if (k === 'built') { // in its own slot in the run, its front flush with the doors: a 600 module, wider only if it must be
+    const zF = 0, sw = E.w <= 0.598 ? 0.6 : E.w + 0.004, c = E.c, a = c - sw / 2, b = c + sw / 2;
+    Object.assign(K, { zF, zW: zF - (KIT.deep - KIT.over), slot: { x0: a, x1: b } });
+    if (S.look === 'oven') { K.hob = { x0: c - KIT.hobW / 2, x1: c + KIT.hobW / 2 }; K.sink = { x0: a - 1.1, x1: a - 1.1 + KIT.sinkW }; } // the hob over the oven, the sink further along
+    else { K.sink = { x0: a - KIT.sinkW, x1: a }; K.hob = { x0: b + 0.5, x1: b + 0.5 + KIT.hobW }; } // the dishwasher beside the sink
+    K.runs.push({ x0: a - 1.3, x1: b + 1.2 });
   } else {
     const zW = -D - 0.02; Object.assign(K, { zW, zF: zW + KIT.deep - KIT.over }); // pushed back to the wall, 20 mm off it
     if (k === 'end') { const x1 = xl - kitSide(); K.runs.push({ x0: x1 - 2.0, x1 }); K.sink = { x0: x1 - 1.4, x1: x1 - 0.6 }; }
@@ -100,9 +108,12 @@ function kitFronts(g, x0, x1, y0, y1, zF, drawer) {
 }
 function kitRun(g, K, r) {
   const M = kitMats(), cTop = K.h - KIT.top, toe = KIT.toe, zF = K.zF, zW = K.zW, dz = zF - KIT.door - zW;
-  const segs = K.open && K.open.x0 > r.x0 && K.open.x1 < r.x1 ? [[r.x0, K.open.x0], [K.open.x1, r.x1]] : [[r.x0, r.x1]];
+  const hole = K.open || K.slot, segs = hole && hole.x0 > r.x0 && hole.x1 < r.x1 ? [[r.x0, hole.x0], [hole.x1, r.x1]] : [[r.x0, r.x1]];
   for (const [a, b] of segs) { box(g, b - a, cTop - toe, dz - 0.002, (a + b) / 2, (toe + cTop) / 2, zW + (dz - 0.002) / 2, mats.surface); box(g, b - a - 0.004, cTop - toe - 0.002, 0.001, (a + b) / 2, (toe + cTop) / 2, zF - KIT.door - 0.0012, M.dark); kitFronts(g, a, b, toe, cTop, zF, !(K.sink && K.sink.x0 <= a + 0.01 && K.sink.x1 >= b - 0.01)); }
   box(g, r.x1 - r.x0, toe, zF - KIT.toeIn - zW, (r.x0 + r.x1) / 2, toe / 2, (zW + zF - KIT.toeIn) / 2, M.dark); // the plinth, set in
+  if (K.slot && segs.length === 2) { const o = K.slot, t = KIT.door, yb = product.position.y; // the built-in slot: its sides, and under an oven a drawer front down to the plinth
+    for (const x of [o.x0 + t / 2, o.x1 - t / 2]) box(g, t, cTop - toe, dz, x, (toe + cTop) / 2, zW + dz / 2, mats.surface);
+    if (yb - toe > 0.04) { box(g, o.x1 - o.x0 - 0.003, yb - toe - 0.006, KIT.door, (o.x0 + o.x1) / 2, toe + (yb - toe - 0.006) / 2, zF - KIT.door / 2, mats.surface); box(g, 0.2, 0.012, 0.016, (o.x0 + o.x1) / 2, yb - 0.03, zF + 0.008, steel); } }
   if (K.open && segs.length === 2) { // the sink cabinet, its doors open: the sides, floor and back in the cabinets' colour, the space between empty
     const o = K.open, t = KIT.door, iw = o.x1 - o.x0;
     for (const x of [o.x0 + t / 2, o.x1 - t / 2]) box(g, t, cTop - toe, dz, x, (toe + cTop) / 2, zW + dz / 2, mats.surface);
@@ -207,6 +218,11 @@ function kitChecks(out) {
     } else if (K.k === 'top') add(L('상부장', 'Wall cabinet'), L('제품 위에 상부장이 없어요', 'no cabinet over it'), 'info');
   }
   if (K.k === 'top') { const pw = K.prep[1] - K.prep[0], d = pw - E.w; add(L('조리대 폭', 'Worktop space'), d < 0 ? L(`개수대와 가열대 사이 ${mmS(pw)}mm보다 ${mmS(-d)}mm 넓어요`, `${mmS(-d)} mm wider than the ${mmS(pw)} mm between sink and hob`) : L(`${mmS(pw)}mm 중 ${mmS(E.w)}mm · 양옆 ${mmS(d / 2)}mm`, `${mmS(E.w)} of ${mmS(pw)} mm · ${mmS(d / 2)} mm each side`), d < 0 ? 'bad' : d < 0.2 ? 'warn' : 'good'); }
+  if (K.k === 'built') { const o = K.slot, sw = o.x1 - o.x0, dw = sw - E.w, top = K.h - KIT.top, dc = top - yT;
+    add(L('빌트인 칸 폭', 'Slot width'), dw < 0 ? L(`칸 ${mmS(sw)}mm보다 ${mmS(-dw)}mm 넓어요`, `${mmS(-dw)} mm wider than the ${mmS(sw)} mm slot`) : L(`표준 ${mmS(sw)}mm 칸 · 양옆 ${mmS(dw / 2)}mm`, `standard ${mmS(sw)} mm slot · ${mmS(dw / 2)} mm each side`), dw < 0 ? 'bad' : 'good');
+    add(L('상판 밑', 'Under the worktop'), dc < -0.001 ? L(`상판 밑 ${mmS(top)}mm보다 ${mmS(-dc)}mm 높아 안 들어가요`, `${mmS(-dc)} mm taller than the ${mmS(top)} mm under the worktop`) : S.look === 'oven' ? L(`상판 바로 밑에 넣고 아래는 서랍 · 위로 ${mmS(dc)}mm`, `just under the worktop, a drawer below · ${mmS(dc)} mm over it`) : L(`바닥에 서서 상판까지 ${mmS(dc)}mm · ${dc > 0.03 ? '높이 조절 발로 맞춰요' : '딱 맞아요'}`, `on the floor, ${mmS(dc)} mm to the worktop · ${dc > 0.03 ? 'level it up on its feet' : 'a close fit'}`), dc < -0.001 ? 'bad' : 'good');
+    const dd = (zb - K.zW); add(L('깊이', 'Depth'), dd < -0.001 ? L(`벽까지 ${mmS(KIT.deep - KIT.over)}mm보다 ${mmS(-dd)}mm 깊어요`, `${mmS(-dd)} mm deeper than the ${mmS(KIT.deep - KIT.over)} mm to the wall`) : L(`문 면이 하부장 문과 나란해요 · 뒤로 ${mmS(dd)}mm 배관 공간`, `its front flush with the doors · ${mmS(dd)} mm behind for the pipes`), dd < -0.001 ? 'bad' : 'good');
+  }
   if (K.k === 'under') {
     const o = K.open, iw = o.x1 - o.x0 - 2 * KIT.door, dw = iw - E.w, b = kitBowl(K), dr = kitDrain(K);
     add(L('하부장 폭', 'Cabinet width'), dw < 0 ? L(`안쪽 폭 ${mmS(iw)}mm보다 ${mmS(-dw)}mm 넓어요`, `${mmS(-dw)} mm wider than the ${mmS(iw)} mm inside`) : L(`안쪽 ${mmS(iw)}mm · 양옆 ${mmS(dw / 2)}mm`, `${mmS(iw)} mm inside · ${mmS(dw / 2)} mm each side`), lv(dw, 0.02));
@@ -224,7 +240,7 @@ function kitChecks(out) {
     mark(d - 0.5, new V3(x1 + d / 2, y, 0.01), 'h', `양옆 ${mmS(d)}mm`, `${mmS(d)} mm each side`); }
   if (K.k === 'end') add(L('하부장 옆', 'Beside the run'), L(`하부장에서 ${mmS(kitSide())}mm · 윗면이 조리대보다 ${yT > K.h ? `${mmS(yT - K.h)}mm 높아요` : `${mmS(K.h - yT)}mm 낮아요`}`, `${mmS(kitSide())} mm from the cabinets · the top ${mmS(Math.abs(yT - K.h))} mm ${yT > K.h ? 'over' : 'under'} the worktop`), 'info');
   if (['end', 'gap', 'util'].includes(K.k)) { const fz = K.k === 'util' ? K.zW + KIT.wa.d : K.zF + KIT.over, d = fz - product.position.z; add(L('앞면', 'Front'), Math.abs(d) < 0.005 ? L(`${K.k === 'util' ? '세탁기' : '하부장'} 앞면과 나란해요`, `flush with the ${K.k === 'util' ? 'washer' : 'cabinets'}`) : d > 0 ? L(`${K.k === 'util' ? '세탁기' : '하부장'}보다 ${mmS(d)}mm 들어가 있어요`, `${mmS(d)} mm back from the ${K.k === 'util' ? 'washer' : 'cabinets'}`) : L(`${K.k === 'util' ? '세탁기' : '하부장'}보다 ${mmS(-d)}mm 나와 있어요`, `${mmS(-d)} mm proud of the ${K.k === 'util' ? 'washer' : 'cabinets'}`), 'info'); }
-  { const el = out.land ? out.land.elY : null; if (el) { const d = yT - el, nm = inner ? L('투입구', 'Opening') : L('윗면', 'Top'), lvl = d > 0.05 ? 'warn' : d < -0.35 ? 'warn' : 'good'; // put in from above: between about the elbow and a hand's length under it, no bending and no lifting
+  { const el = out.land && K.k !== 'built' ? out.land.elY : null; if (el) { const d = yT - el, nm = inner ? L('투입구', 'Opening') : L('윗면', 'Top'), lvl = d > 0.05 ? 'warn' : d < -0.35 ? 'warn' : 'good'; // put in from above: between about the elbow and a hand's length under it, no bending and no lifting
     add(nm, L(`바닥에서 ${mmS(yT)}mm · 팔꿈치(${mmS(el)}mm)보다 ${d > 0 ? `${mmS(d)}mm 높아 팔을 들어 넣어요` : `${mmS(-d)}mm 낮아${d < -0.35 ? ' 허리를 숙여요' : '요'}`}`, `${mmS(yT)} mm off the floor · ${mmS(Math.abs(d))} mm ${d > 0 ? 'over the elbow: arms raised' : `under the elbow${d < -0.35 ? ': bending down' : ''}`}`), lvl); } }
   if (lid && anim.open < 0.5) kitGhost(lid);
   if (best) { const lvl = best.b === 'h' ? lv(best.d + 0.5, 0.01) : lv(best.d), a = best.a; if (!best.b) { const b = a.clone(); b.y += best.d || 0.001; kitDimLine(a, b, lvl); KIT_TAG = { t: L(best.ko, best.en), lvl, at: a.clone().add(new V3(0, best.d / 2, 0)) }; } else KIT_TAG = { t: L(best.ko, best.en), lvl, at: a }; }

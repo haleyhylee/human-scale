@@ -3985,11 +3985,12 @@ function serveBotGeo(group, W, D, H) {
 /* a built-in dishwasher under a worktop: a door panel with a handle and a control strip along its top edge; Play drops the door open on its foot hinge */
 const DW_DOOR = { a: null };
 function dishwasherGeo(group, W, D, H) {
-  const ct = S.preset === 'dishwasherT' || H < 0.6, own = meshIn(group), inox = new THREE.MeshStandardMaterial({ color: 0xd3d6da, metalness: 0.3, roughness: 0.35 }), top = ct ? 0.02 : 0.04, kick = ct ? 0.022 : 0.1, dh = H - top - kick - 0.005;
+  const ct = S.preset === 'dishwasherT' || H < 0.6, own = meshIn(group), inox = new THREE.MeshStandardMaterial({ color: 0xd3d6da, metalness: 0.3, roughness: 0.35 }), bi = !ct && typeof kitSlot === 'function' && kitSlot() === 'built', top = ct ? 0.02 : bi ? 0.004 : 0.04, kick = ct ? 0.022 : 0.1, dh = H - top - kick - 0.005;
   if (ct) { const sh = 0.015, dark = new THREE.MeshStandardMaterial({ color: 0x2b2c2e, roughness: 0.8 }); // a countertop one: its own cabinet round the tub, on four little feet
     own(new RoundedBoxGeometry(W, top + 0.004, D - 0.02, 2, 0.006).translate(0, H - (top + 0.004) / 2, -D / 2 - 0.01), mats.foam); for (const sx of [-1, 1]) own(new RoundedBoxGeometry(sh, H - kick, D - 0.02, 2, 0.004).translate(sx * (W / 2 - sh / 2), kick + (H - kick) / 2, -D / 2 - 0.01), mats.foam);
     own(new THREE.BoxGeometry(W, H - kick, sh).translate(0, kick + (H - kick) / 2, -D + sh / 2), mats.foam); own(new THREE.BoxGeometry(W - 2 * sh, 0.012, D - 0.03).translate(0, kick + 0.006, -D / 2 - 0.015), mats.foam);
     for (const sx of [-1, 1]) for (const z of [-0.05, -D + 0.05]) own(new THREE.CylinderGeometry(0.012, 0.014, kick, 16).translate(sx * (W / 2 - 0.05), kick / 2, z), dark); }
+  else if (bi) own(new THREE.BoxGeometry(W - 0.01, top, D - 0.02).translate(0, H - top / 2, -D / 2), new THREE.MeshStandardMaterial({ color: 0x2b2c2e, roughness: 0.8 })); // in a kitchen: its own top only, under the kitchen's worktop
   else { own(new THREE.BoxGeometry(W + 0.04, top, D + 0.02).translate(0, H - top / 2, -D / 2 + 0.01), TOP_MAT.ceramic); // the worktop over it
     own(new THREE.BoxGeometry(W, kick - 0.01, 0.02).translate(0, (kick - 0.01) / 2, -0.06), new THREE.MeshStandardMaterial({ color: 0x2b2c2e, roughness: 0.8 })); } // the plinth
   const tz = -0.04, inner = (w, h, d, x, y, z) => own(new THREE.BoxGeometry(w, h, d).translate(x, y, z), inox);
