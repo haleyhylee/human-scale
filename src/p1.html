@@ -1990,6 +1990,11 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
             <input type="range" id="sIn" min="50" max="200" step="5">
             <p class="hint" id="sDims"></p>
           </div>
+          <div class="field">
+            <div class="lrow"><label for="rrIn" data-en="Corner radius">모서리 R</label><button type="button" class="reset" id="rrReset" data-en="Default">기본값</button><output class="big" id="rrOut" for="rrIn"></output></div>
+            <input type="range" id="rrIn" min="0" max="150" step="5">
+            <p class="hint" data-en="Scales every rounded corner of the model at once: 0% sharp, 100% as first modelled (default 60%). The download follows it.">모델의 모든 둥근 모서리를 한 번에 줄이거나 키워요. 0%는 각지게, 100%는 원래 모델링 그대로(기본 60%). 다운로드 파일에도 그대로 반영돼요.</p>
+          </div>
           <div class="field" id="partsField" hidden>
             <div class="label"><span data-en="Parts">부품별 치수</span> <span class="muted" data-en="mm · W D H">mm · 폭 깊이 높이</span></div>
             <div class="prows" id="partRows"></div>

@@ -1987,6 +1987,11 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
             <input type="range" id="sIn" min="50" max="200" step="5">
             <p class="hint" id="sDims"></p>
           </div>
+          <div class="field">
+            <div class="lrow"><label for="rrIn" data-en="Corner radius">모서리 R</label><button type="button" class="reset" id="rrReset" data-en="Default">기본값</button><output class="big" id="rrOut" for="rrIn"></output></div>
+            <input type="range" id="rrIn" min="0" max="150" step="5">
+            <p class="hint" data-en="Scales every rounded corner of the model at once: 0% sharp, 100% as first modelled (default 60%). The download follows it.">모델의 모든 둥근 모서리를 한 번에 줄이거나 키워요. 0%는 각지게, 100%는 원래 모델링 그대로(기본 60%). 다운로드 파일에도 그대로 반영돼요.</p>
+          </div>
           <div class="field" id="partsField" hidden>
             <div class="label"><span data-en="Parts">부품별 치수</span> <span class="muted" data-en="mm · W D H">mm · 폭 깊이 높이</span></div>
             <div class="prows" id="partRows"></div>
@@ -2156,9 +2161,11 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoundedBoxGeometry as RBG0 } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
+/* every rounded box goes through the corner-radius slider (S.rr, % of each model's own radius): 0 sharp, 100 as modelled */
+class RoundedBoxGeometry extends RBG0 { constructor(w = 1, h = 1, d = 1, seg = 2, r = 0.1) { const k = (typeof S === 'object' && S.rr != null ? S.rr : 60) / 100; super(w, h, d, k > 0.02 ? seg : 1, Math.min(r * k, Math.min(w, h, d) / 2 - 1e-6)); } }
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 
 const V3 = THREE.Vector3;
@@ -2701,7 +2708,7 @@ const S = {
   ceil: { on: false, std: 'ko', h: 2300, w: 4000, d: 4000, t: 9.5 }, // t: the slab's thickness (mm), its underside at h // a ceiling over the scene, kept from product to product
   persona: 'adultF', height: PERSONAS.adultF.h, bmi: PERSONAS.adultF.bmi, stoop: null, bow: 0, // bow: the head bowed further, in degrees; stoop: the back's bend in degrees (null: the person's own)
   source: 'box', preset: 'cube', pkey: 'cube', name: '큐브', shape: 'box', style: null, w: 80, d: 80, h: 80, scale: 1, base: { w: 80, d: 80, h: 80 }, screen: false, det: {},
-  seatMode: 'fixed', seatH: 450, lift: 0, look: null, ringSize: 11, noHand: false, noCtrl: true, ghost: true,
+  seatMode: 'fixed', seatH: 450, lift: 0, look: null, ringSize: 11, rr: 60, noHand: false, noCtrl: true, ghost: true,
   place: 'plinth', face: 'front', ctrl: 40, action: 'press',
   model: null, unit: 0.001, zup: false,
   A: null, E: null, plan: null, handRest: null, pressLocal: null, cupLocal: null,
@@ -3986,6 +3993,7 @@ const plateHeld = () => S.source === 'box' && (S.shape === 'plate' || S.pkey ===
 const NO_AIR = ['styler', 'fridge', 'standac', 'wallac', 'kiosk']; // big appliances never float
 const wallOk = () => S.source === 'box' && ((S.look === 'shelf' && dv('mount') === 'wall') || S.look === 'tv' || S.look === 'paper' || S.look === 'window' || S.look === 'frame' || S.look === 'wallac' || (PRESETS[S.pkey] && PRESETS[S.pkey].place === 'wall') || S.shape === 'plate' || !!S.screen); // a sheet, a plate or a screen can hang on a wall
 const POLE_LOOKS = ['stickvac', 'broom', 'mop', 'squeegee'];
+const heldKind = () => S.source === 'box' && kind() === 'luggage' && !ctrlOff() && S.place === 'floor'; // a thing one holds while it stands on the floor (a pole, a cane, a suitcase, a stroller): in the hand in every mode, never left standing beside the person
 const FLOOR_ONLY = ['squeegee', 'stickvac', 'broom', 'mop', 'recycle', 'foodrfid', 'binchute', 'kick', 'robotst', 'tub', 'display', 'vanity', 'rollator', 'foldchair', 'styler', 'mbed', 'night', 'bathshelf', 'campchair', 'pctower', 'fridge', 'standac', 'door', 'atm', 'vending', 'kiosk', 'phonebooth', 'evcharger', 'fuelpump', 'podium', 'pingpong', 'tennis', 'hoop', 'goal', 'bed', 'loft', 'tent', 'patio', 'sunbed', 'showerbooth', 'showerH', 'showerR', 'locker', 'wardrobe', 'ladder', 'cart', 'shoptrolley', 'stroller', 'wheelchair', 'scooter', 'bike', 'servebot', 'pendant', 'banner', 'signstand', 'aboard', 'fmirror', 'rack', 'wagon', 'boxcart', 'handtruck', 'washer', 'dishwasher', 'carseat', 'yogamat']; // room-sized, lived-in or rolling things: they stand on the floor, never up on a plinth or in the air
 const groundOnly = () => S.source === 'box' && (isFurniture() || FLOOR_ONLY.includes(S.look) || S.h * S.scale > 1500 || S.w * S.d * S.scale * S.scale > 1.2e6); // furniture someone sits at or in, and anything too big for a display plinth
 const tooBigFor = (p) => { if ((p === 'plinth' || p === 'air') && groundOnly()) return true; if (S.source !== 'box' || isFurniture()) return false; const W = S.w * S.scale, D = S.d * S.scale, H = S.h * S.scale; // mm: a thing plainly too big for the place
@@ -5268,6 +5276,7 @@ function ringGeo(group, bw, bt, stone, size) {
 /* the ring is drawn on the mannequin's finger: scale it so a ring that fits this person sits exactly on the drawn finger */
 const ringScale = () => (S.A.hd.fingers[2].r[0] * 0.941) / (fingerCirc(S.A, PERSONAS[S.persona]) / 1000 / (2 * Math.PI));
 function roundRect(w, h, r) {
+  r = Math.min(r * (S.rr ?? 60) / 100, w / 2, h / 2);
   const s = new THREE.Shape(), x0 = -w / 2;
   s.moveTo(x0 + r, 0); s.lineTo(x0 + w - r, 0); s.quadraticCurveTo(x0 + w, 0, x0 + w, r);
   s.lineTo(x0 + w, h - r); s.quadraticCurveTo(x0 + w, h, x0 + w - r, h);
@@ -9284,7 +9293,7 @@ function controlWorld() {
   if (S.look === 'cart' && S.source === 'box') return new V3(0, sy + luggageHandle(), 0.05); // the cart's bar
   if (S.look === 'rollator' && S.source === 'box') return new V3(0, sy + luggageHandle(), -0.02); // between its two grips
   if (S.look === 'shoptrolley' && S.source === 'box') return new V3(0, sy + luggageHandle(), 0.0); // the trolley bag's handle
-  if (POLE_LOOKS.includes(S.look) && S.source === 'box' && holder.userData.grip) return holder.userData.grip.p.clone().multiplyScalar(S.scale).add(new V3(0, sy, 0)); // where the hand closes on the pole
+  if (POLE_LOOKS.includes(S.look) && S.source === 'box' && holder.userData.grip) { const g = holder.userData.grip, sat = g.two && S.A && S.A.seated; return g.p.clone().addScaledVector(g.ax, sat ? g.two : 0).multiplyScalar(S.scale).add(new V3(0, sy, 0)); } // seated (a wheelchair): one hand, lower down the pole, where the second hand would be // where the hand closes on the pole
   if ((S.look === 'umbrellaL' || S.look === 'cane') && S.source === 'box') { const P2 = dims(); return new V3(S.look === 'cane' ? P2.W * 0.55 : 0.045 * 1.5 * S.scale, sy + luggageHandle() - 0.012 * S.scale, -P2.D / 2); } // the handle's top
   if (S.look === 'wagon' && S.source === 'box') return new V3(0, sy + luggageHandle() - 0.035 * S.scale, 0.065 * S.scale); // the wagon's D grip
   if ((S.look === 'boxcart' || S.look === 'handtruck') && S.source === 'box') return new V3(0, sy + luggageHandle(), (S.look === 'boxcart' ? 0.008 : -0.025) * S.scale); // the cart's grip bar
@@ -9781,10 +9790,10 @@ function planHands() {
     else S.plan = objectGrip(HD, P, roundGrip(), S.look === 'book' && S.source === 'box' ? 0.42 : 0.1);
     return;
   }
-  if ((A.chair === 'product' && !officeType()) || (S.mode !== 'use' && !atDesk() && !officeType())) return; // in the office chair at its desk: typing
+  if ((A.chair === 'product' && !officeType()) || (S.mode !== 'use' && !atDesk() && !officeType() && !heldKind())) return; // in the office chair at its desk: typing
   const lap = typedOn(), c = controlWorld(), st = furn();
   const kb = S.mode === 'use' && atDesk() && !lap ? null : keyboardPoint(); // at the desk: typing while the product stands by, reaching for it in use
-  if (!kb && S.mode !== 'use') return;
+  if (!kb && S.mode !== 'use' && !heldKind()) return;
   if (!kb && S.source === 'box' && S.look === 'mouse' && holder.userData.hump) { if (holder.userData.mouseBody) S.plan = mouseGrip(HD); else { product.updateMatrixWorld(true); S.pressLocal = human.worldToLocal(holder.localToWorld(holder.userData.hump.clone())); S.plan = { kind: 'flat', hp: flatPose() }; } return; } // a mouse at the desk: the palm over its hump, the fingers on the buttons
   if (kb) { // typing: palms down over the keys, the middle fingertips on the home row
     const hp = typePose(), tip = fingerPts(HD, hp)[1][3].clone().add(new V3(HD.fingers[1].r[2] * 0.9, 0, 0));
@@ -9884,7 +9893,7 @@ function planHands() {
     const sdfP = (x, y, z) => { const q = new V3(x, y, z).sub(c); q.addScaledVector(axh, -q.dot(axh)); return q.length() - rr; };
     const f = HD.fingers.map((g) => solveClear({ sdf3: sdfP }, new V3(0, g.y, g.z), UP, FAX, g.L, g.r, [95, 105, 85]));
     const hp = { f, ...thumbRest(HD, sdfP, f, new V3(0.55, 0.45, -0.7), c.clone().add(new V3(0, -0.01, -0.03))) };
-    if (gp.two) S.plan = { kind: 'bar2', hp, side: (s) => { const Fs = Fr(s); return { F: Fs, W: top.clone().addScaledVector(axH, s < 0 ? 0 : gp.two * k).sub(inHand(Fs, c)) }; } };
+    if (gp.two && !A.seated) S.plan = { kind: 'bar2', hp, side: (s) => { const Fs = Fr(s); return { F: Fs, W: top.clone().addScaledVector(axH, s < 0 ? 0 : gp.two * k).sub(inHand(Fs, c)) }; } };
     else S.plan = { kind: 'bar', hp, F: F0, W: top.clone().sub(inHand(F0, c)), sh: { sdf3: sdfP } };
     S.pressLocal = top;
   } else if (['rollator', 'luggage', 'trolley', 'stroller', 'cart', 'shoptrolley', 'wagon', 'boxcart', 'handtruck', 'umbrellaL', 'cane', 'kick'].includes(S.look) && S.source === 'box') { // the trolley handle's bar in an overhand grip, fingers wrapped round it (a stroller's in both hands)
@@ -13636,6 +13645,7 @@ function refresh(o = {}) {
   if (S.action === 'dispense' && !canDispense()) S.action = 'press';
   if (k === 'dispenser') S.action = 'dispense';
   if (rowUnits()) { const m = rowMain(), u = S.row[m]; if (u && (u.w !== S.w || u.d !== S.d || u.h !== S.h)) S.row = S.row.map((x, i) => (i === m ? { ...x, w: S.w, d: S.d, h: S.h } : x)); } // the product's own size is the main unit's (a chest: the picked one; mockups: A)
+  if (S.mode === 'compare' && heldKind() && !S.itemMode) S.mode = 'use'; // a thing held in the hand is never just stood beside the person
   if (lookOnly() && !lookAtIt() && !carried()) { if (S.mode !== 'compare') { S.itemMode = S.mode; S.mode = 'compare'; } } else if (S.itemMode) { S.mode = S.itemMode; S.itemMode = null; } // only looked at; the mode comes back after (on the plinth it can also be looked down at)
   for (const [k, d] of [['table', 720], ['desk', 740], ['counter', 850], ['vanity', 1000], ['plinth', 900], ['air', 1000]]) SURF[k] = clamp((S.surf && S.surf[k]) || d, ...(SURF_LIM[k] || [0, 3000])) / 1000; // within its limits, a height kept from before included
   SURF.wall = Math.max(0, (wallMid()) / 1000 - dims().H / 2); // on the wall: its middle at the set height // the table, desk or counter it stands on, at its set height
@@ -13969,6 +13979,7 @@ function syncUI() {
     $('pD').disabled = $('rD').disabled = roundBase();
     $('pW').disabled = $('rW').disabled = $('pH').disabled = $('rH').disabled = S.source === 'box' && (S.shape === 'glasses' || S.shape === 'sunglasses'); // eyewear: set the lenses in 세부 치수
     $('ringRow').hidden = !ring;
+    $('rrIn').value = S.rr ?? 60; $('rrOut').textContent = `${S.rr ?? 60}%`; $('rrReset').hidden = (S.rr ?? 60) === 60;
     if (ring) { $('ringIn').value = S.ringSize; $('ringOut').textContent = L(`${S.ringSize}호 · 안지름 ${ringD(S.ringSize).toFixed(1)}mm`, `size ${S.ringSize} · ${ringD(S.ringSize).toFixed(1)} mm inside`); }
     $('dimStep').textContent = ring ? L('반지는 0.1mm 단위 · 보석 0이면 민반지', 'Rings use 0.1 mm steps · stone 0 means a plain band') : L(`슬라이더 ${dimR.min}~${dimR.max}mm · ${dimR.step}mm 단위 · 숫자 칸은 1mm 단위로 입력`, `Slider ${dimR.min}–${dimR.max} mm in ${dimR.step} mm steps · type exact mm in the boxes`);
     { const V = sizeUnit() || S; $('dimReset').disabled = !S.base || (V.w === S.base.w && V.d === S.base.d && V.h === S.base.h); }
@@ -14038,7 +14049,7 @@ function syncUI() {
   if (topCtrl()) { const D = dims().D; $('cIn').max = Math.round((D / S.scale) * 1000); $('cIn').value = Math.round((topCtrlZ(D) / S.scale) * 1000); }
   else { $('cIn').max = Math.round(isModel ? S.model.h : S.h); $('cIn').value = S.ctrl; }
   $('cOut').textContent = topCtrl() ? `${Math.round((topCtrlZ(dims().D) / S.scale) * 1000)}mm` : `${mmi(ctrlM())}mm`;
-  { const cmp = S.mode === 'compare', off = (carried() && !(S.source === 'box' && S.look === 'parcel')) || (lookOnly() && !lookAtIt() && !(S.source === 'box' && S.look === 'parcel')); for (const [id, on, ko, en] of [['btnMode', !cmp, '사용하기', 'In use'], ['btnCmp', cmp, '나란히', 'Compare']]) { const b = $(id); icoBtn(b, id === 'btnMode' ? 'inuse' : 'compare', ko, en); b.setAttribute('aria-pressed', String(on)); b.disabled = off; } } // in use or side by side: two buttons, the one picked dark; a ring, a sheet, a phone laid on the desk or a mug set down is only looked at
+  { const cmp = S.mode === 'compare', off = heldKind() || (carried() && !(S.source === 'box' && S.look === 'parcel')) || (lookOnly() && !lookAtIt() && !(S.source === 'box' && S.look === 'parcel')); for (const [id, on, ko, en] of [['btnMode', !cmp, '사용하기', 'In use'], ['btnCmp', cmp, '나란히', 'Compare']]) { const b = $(id); icoBtn(b, id === 'btnMode' ? 'inuse' : 'compare', ko, en); b.setAttribute('aria-pressed', String(on)); b.disabled = off; } } // in use or side by side: two buttons, the one picked dark; a ring, a sheet, a phone laid on the desk or a mug set down is only looked at
   $('modelOpts').hidden = !isModel; $('backToBox').hidden = !isModel;
   syncPlay();
   $('btnPlay').disabled = !holder.userData.toiletLid && (handKind() === 'clutch' || (S.source === 'box' && (S.look === 'snowman' || S.look === 'teddy')) || (lookAtIt() && !grabbable() && !(holder.userData.door && holder.userData.door.auto) && !(S.plan && (S.plan.kind === 'pot2' || (S.plan.kind === 'bar' && S.source === 'box' && (S.look === 'pan' || S.look === 'kettle'))))) || (S.mode === 'compare' && S.place !== 'hand') || (A.chair === 'product' && !officeDesk()) || S.place === 'head' || S.place === 'back');
@@ -15074,6 +15085,8 @@ for (const [id, key] of [['pW', 'w'], ['pD', 'd'], ['pH', 'h']]) {
 $('sIn').addEventListener('input', (e) => { S.scale = +e.target.value / 100; refresh({ rebuild: true }); });
 $('cIn').addEventListener('input', (e) => { if (topCtrl()) { S.ctrlTop = +e.target.value; refresh({ rebuild: true }); return; } S.ctrl = +e.target.value; S.ctrlWant = null; refresh({ rebuild: S.source === 'box' && ['standac', 'washer'].includes(S.look) }); }); // a display or dial drawn at the control's height moves with it
 $('ringIn').addEventListener('input', (e) => { S.ringSize = +e.target.value; refresh({ rebuild: true }); });
+$('rrIn').addEventListener('input', (e) => { S.rr = +e.target.value; refresh({ rebuild: true }); });
+$('rrReset').addEventListener('click', () => { S.rr = 60; refresh({ rebuild: true }); });
 /* 형태 changes only the form of a plain mockup (box, cylinder, sphere); furniture, cups and rings come from the examples */
 segBind('shapeSeg', 'shape', (v) => {
   const own = S.source === 'box' && PRESETS[S.pkey] && PRESETS[S.pkey].forms; // an example's own forms keep its size: the same cube, solid or as a frame
@@ -15683,7 +15696,7 @@ $('wReset').addEventListener('click', () => { S.bmi = PERSONAS[S.persona].bmi; r
 $('sReset').addEventListener('click', () => { S.scale = 1; refresh({ rebuild: true }); });
 $('cReset').addEventListener('click', () => { if (topCtrl()) { S.ctrlTop = null; refresh({ rebuild: true }); return; } S.ctrl = ctrlDefault(); S.ctrlWant = null; refresh(); });
 
-const HKEYS = ['surf', 'ovText', 'ovAvg', 'ovOff', 'ovBy', 'ovHide', 'det', 'row', 'pick', 'persona', 'height', 'bmi', 'stoop', 'step', 'bow', 'posture', 'source', 'preset', 'pkey', 'name', 'shape', 'style', 'look', 'noHand', 'noCtrl', 'parts', 'pbase', 'cup', 'w', 'd', 'h', 'scale', 'place', 'face', 'ctrl', 'action', 'mode', 'base', 'screen', 'seatMode', 'seatH', 'lift', 'ringSize'];
+const HKEYS = ['surf', 'ovText', 'ovAvg', 'ovOff', 'ovBy', 'ovHide', 'det', 'row', 'pick', 'persona', 'height', 'bmi', 'stoop', 'step', 'bow', 'posture', 'source', 'preset', 'pkey', 'name', 'shape', 'style', 'look', 'noHand', 'noCtrl', 'parts', 'pbase', 'cup', 'w', 'd', 'h', 'scale', 'place', 'face', 'ctrl', 'action', 'mode', 'base', 'screen', 'seatMode', 'seatH', 'lift', 'ringSize', 'rr'];
 const hist = { list: [], i: -1, timer: 0 };
 const snap = () => Object.fromEntries(HKEYS.map((k) => [k, S[k]]));
 function commit() {

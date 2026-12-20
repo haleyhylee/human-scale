@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoundedBoxGeometry as RBG0 } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
+/* every rounded box goes through the corner-radius slider (S.rr, % of each model's own radius): 0 sharp, 100 as modelled */
+class RoundedBoxGeometry extends RBG0 { constructor(w = 1, h = 1, d = 1, seg = 2, r = 0.1) { const k = (typeof S === 'object' && S.rr != null ? S.rr : 60) / 100; super(w, h, d, k > 0.02 ? seg : 1, Math.min(r * k, Math.min(w, h, d) / 2 - 1e-6)); } }
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 
 const V3 = THREE.Vector3;
@@ -545,7 +547,7 @@ const S = {
   ceil: { on: false, std: 'ko', h: 2300, w: 4000, d: 4000, t: 9.5 }, // t: the slab's thickness (mm), its underside at h // a ceiling over the scene, kept from product to product
   persona: 'adultF', height: PERSONAS.adultF.h, bmi: PERSONAS.adultF.bmi, stoop: null, bow: 0, // bow: the head bowed further, in degrees; stoop: the back's bend in degrees (null: the person's own)
   source: 'box', preset: 'cube', pkey: 'cube', name: '큐브', shape: 'box', style: null, w: 80, d: 80, h: 80, scale: 1, base: { w: 80, d: 80, h: 80 }, screen: false, det: {},
-  seatMode: 'fixed', seatH: 450, lift: 0, look: null, ringSize: 11, noHand: false, noCtrl: true, ghost: true,
+  seatMode: 'fixed', seatH: 450, lift: 0, look: null, ringSize: 11, rr: 60, noHand: false, noCtrl: true, ghost: true,
   place: 'plinth', face: 'front', ctrl: 40, action: 'press',
   model: null, unit: 0.001, zup: false,
   A: null, E: null, plan: null, handRest: null, pressLocal: null, cupLocal: null,
