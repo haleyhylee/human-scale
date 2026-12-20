@@ -4369,7 +4369,7 @@ const DETAIL = {
   window: [{ k: 'panes', ko: '창 칸 수', en: 'Panes', opts: [[1, '1칸', '1'], [2, '2칸', '2'], [4, '4칸', '4']], def: 2 },
     { k: 'split', ko: '나누기', en: 'Split', opts: [['v', '좌우로', 'Side by side'], ['h', '위아래로', 'Stacked'], ['grid', '격자 2×2', 'Grid 2×2']], def: 'v' },
     DR('frameT', '창틀 폭', 'Frame width', 20, 150, 60), DR('sashT', '창살 폭', 'Sash width', 10, 120, 40),
-    { k: 'fcol', ko: '창틀 색', en: 'Frame colour', opts: [['same', '제품색', 'Product colour'], ['black', '블랙', 'Black'], ['wood', '나무', 'Wood'], ['metal', '메탈', 'Metal'], ['custom', '직접 고르기', 'Custom']], def: 'same' },
+    { k: 'fcol', ko: '창틀 재질', en: 'Frame material', opts: [['same', '제품색', 'Product colour'], ['white', '화이트', 'White'], ['black', '블랙', 'Black'], ['wood', '나무', 'Wood'], ['metal', '메탈', 'Metal'], ['custom', '직접 고르기', 'Custom']], def: 'same' },
     { k: 'wfull', ko: '높이', en: 'Height', opts: [['off', '창 높이', 'As set'], ['on', '바닥부터 천장까지', 'Floor to ceiling']], def: 'off', apply: true }, // the whole wall's height
     { k: 'blind', ko: '블라인드', en: 'Blind', opts: [['off', '없음', 'None'], ['on', '있음', 'On']], def: 'off' },
     { ...FRAME_ROW('white'), ko: '블라인드 재질', en: 'Blind material', show: () => dv('blind') === 'on' }],
@@ -4411,7 +4411,7 @@ DETAIL.shelf = [{ k: 'mount', ko: '설치', en: 'Mount', opts: [['floor', '바�
   { ...DR('bayW', '한 칸 폭', 'Bay width', 300, 1200, 800, 5), apply: true }, { ...DR('tierH', '단 높이', 'Tier height', 150, 700, 350, 5), def: () => (dv('mount') === 'wall' ? 300 : 350), apply: true }, // on the wall rails, lower tiers
   { k: 'bottom', ko: '맨 아래 모듈', en: 'Bottom module', opts: [['shelf', '선반', 'Shelf'], ['cabinet', '수납장(문)', 'Cabinet (door)'], ['drawer', '서랍', 'Drawer']], def: 'shelf' },
   { ...DR('postT', '기둥 굵기', 'Post thickness', 12, 60, 25), apply: true }, DR('shelfT', '선반 두께', 'Shelf thickness', 3, 40, 10), { ...DR('foot', '바닥~첫 선반', 'Floor to first shelf', 0, 300, 30, 5), apply: true },
-  { k: 'fcol', ko: '프레임 색', en: 'Frame colour', opts: [['same', '제품색', 'Product colour'], ['white', '화이트', 'White'], ['black', '블랙', 'Black'], ['metal', '메탈', 'Metal'], ['custom', '직접 고르기', 'Custom']], def: 'metal' },
+  { k: 'fcol', ko: '프레임 재질', en: 'Frame material', opts: [['same', '제품색', 'Product colour'], ['white', '화이트', 'White'], ['black', '블랙', 'Black'], ['metal', '메탈', 'Metal'], ['custom', '직접 고르기', 'Custom']], def: 'metal' },
   { k: 'mat', ko: '선반 재질', en: 'Shelf material', opts: [['solid', '솔리드', 'Solid'], ['glass', '유리', 'Glass'], ['wood', '나무', 'Wood'], ['metal', '메탈', 'Metal']], def: 'solid' }];
 DETAIL.ladder = [{ k: 'climb', ko: '올라서기', en: 'Stand on it', opts: [['off', '옆에 서기', 'Beside'], ['on', '올라서기', 'On it']], def: 'off' }, FRAME_ROW('solid')]; // the rails, legs and treads in the frame material picked
 const CUSH_ROWS = [{ k: 'cush', ko: '방석', en: 'Seat cushion', opts: [['off', '없음', 'None'], ['on', '올리기', 'On']], def: 'off', apply: true }, { ...DR('cushT', '방석 두께', 'Cushion thickness', 10, 100, 40, 5), show: () => dv('cush') === 'on', apply: true }];
@@ -4419,7 +4419,7 @@ DETAIL.podium = [{ k: 'pmic', ko: '발표용 마이크', en: 'Lectern mic', opts
 DETAIL.chair.push(...CUSH_ROWS); DETAIL.office.push(...CUSH_ROWS); // a cushion on a chair or an office chair
 DETAIL.tocup = [{ k: 'cupm', ko: '컵', en: 'Cup', opts: [['paper', '종이', 'Paper'], ['clear', '투명', 'Clear']], def: 'paper' }, { k: 'lid', ko: '뚜껑', en: 'Lid', opts: [['flat', '플랫 리드', 'Flat lid'], ['hot', '핫 리드', 'Hot sip lid'], ['paper', '종이 리드', 'Paper lid'], ['dome', '돔 리드', 'Dome lid']], def: 'flat', apply: true }, { k: 'straw', ko: '빨대', en: 'Straw', opts: [['black', '검정', 'Black'], ['clear', '투명', 'Clear'], ['off', '없음', 'None']], def: 'black', show: () => dv('lid') === 'dome' }, { k: 'lidc', ko: '뚜껑 색', en: 'Lid colour', opts: [['black', '검정', 'Black'], ['white', '흰색', 'White']], def: 'black', show: () => dv('lid') === 'hot' }, { k: 'sleeve', ko: '슬리브', en: 'Sleeve', opts: [['off', '없음', 'None'], ['on', '끼우기', 'On']], def: 'off' }, { ...DR('slvH', '슬리브 높이', 'Sleeve height', 20, 120, 60), show: () => dv('sleeve') === 'on' }, { ...DR('slvY', '슬리브 위치 (바닥부터)', 'Sleeve from the bottom', 0, 120, 40), show: () => dv('sleeve') === 'on' }];
 DETAIL.basin = [{ k: 'bowl', ko: '보울 모양', en: 'Bowl shape', opts: [['oval', '타원', 'Oval'], ['rect', '사각', 'Rectangular']], def: 'oval' }];
-DETAIL.door = [DR('jamb', '문틀 폭 (0 = 틀 없는 문)', 'Frame width (0 = no frame)', 0, 150, 50)]; // W and H are the whole opening with its frame
+DETAIL.door = [DR('jamb', '문틀 폭 (0 = 틀 없는 문)', 'Frame width (0 = no frame)', 0, 150, 50), { ...FRAME_ROW('white'), ko: '문틀 재질', en: 'Frame material', show: () => +dv('jamb') > 0 }, { k: 'dhandle', ko: '손잡이', en: 'Handle', opts: [['lever', '레버', 'Lever'], ['panic', '패닉바 (밀어서 열기)', 'Panic bar (push)']], def: 'lever' }]; // a panic bar: the push bar across a fire exit, pressed to open // W and H are the whole opening with its frame
 const doorLeaf = () => { const j = (+dv('jamb') || 0) / 1000 * S.scale, W = dims().W, H = dims().H; return { w: W - 2 * j - (j ? 0.006 : 0), h: H - j - (j ? 0.006 : 0.003) }; }; // the leaf itself, inside its frame
 DETAIL.paper = [{ k: 'orient', ko: '방향', en: 'Orientation', opts: [['v', '세로', 'Portrait'], ['h', '가로', 'Landscape']], def: 'v', apply: true }, DR('corner', '귀도리 (모서리 R)', 'Corner radius', 0, 30, 0, 0.5)]; // paper and cards: their corners rounded off
 DETAIL.card = [{ k: 'orient', ko: '방향', en: 'Orientation', opts: [['h', '가로', 'Landscape'], ['v', '세로', 'Portrait']], def: 'h', apply: true }, DR('corner', '귀도리 (모서리 R)', 'Corner radius', 0, 10, 0, 0.5)]; // a business card, either way up
@@ -6766,10 +6766,22 @@ function washerGeo(group, W, D, H) {
 /* a room door: a frame (two jambs and a head), the leaf hung on the left jamb, a lever on the right; press it and the leaf swings toward you */
 function doorGeo(group, W, D, H) {
   const jw = Math.max(0, (+dv('jamb') || 0) / 1000), gap = jw ? 0.006 : 0, own = meshIn(group), lw = W - 2 * jw - gap, lh = H - jw - (jw ? 0.006 : 0.003), lt = 0.04, zf = jw ? -(D - lt) / 2 : 0, m = mats.foam;
-  if (jw) { for (const sx of [-1, 1]) own(new THREE.BoxGeometry(jw, H, D).translate(sx * (W / 2 - jw / 2), H / 2, -D / 2), mats.paper); own(new THREE.BoxGeometry(W, jw, D).translate(0, H - jw / 2, -D / 2), mats.paper); } // the jambs and the head (none: a leaf on its own)
+  const jm = frameMatOf(dv('fmat') || 'white', mats.paper); if (jw) { for (const sx of [-1, 1]) own(new THREE.BoxGeometry(jw, H, D).translate(sx * (W / 2 - jw / 2), H / 2, -D / 2), jm); own(new THREE.BoxGeometry(W, jw, D).translate(0, H - jw / 2, -D / 2), jm); } // the jambs and the head (none: a leaf on its own)
   const hx = -W / 2 + jw + gap / 2, leaf = new THREE.Group(); leaf.position.set(hx, 0, zf); group.add(leaf); const L = meshIn(leaf);
   L(new THREE.BoxGeometry(lw, lh, lt).translate(lw / 2, 0.003 + lh / 2, -lt / 2), m);
-  const ly = S.ctrl / 1000, lx = lw - 0.07, lever = new THREE.Group(); lever.position.set(lx, ly, 0.004); leaf.add(lever); // the lever, on its rose
+  const ly = S.ctrl / 1000;
+  if (dv('dhandle') === 'panic') { // a panic bar across the push side: a channel on the leaf, the mechanism case at the latch end, a cap at the hinge end, and the round push bar in front that the hand presses in
+    const x0 = Math.min(0.07, lw * 0.1), x1 = lw - 0.035, cw = x1 - x0, al = new THREE.MeshStandardMaterial({ color: 0xc3c7cb, roughness: 0.32, metalness: 0.75, envMap: mats.metal.envMap }), bar = new THREE.Group(); bar.position.set(0, ly, 0); leaf.add(bar);
+    L(new RoundedBoxGeometry(cw, 0.055, 0.04, 2, 0.008).translate(x0 + cw / 2, ly, 0.02), al); // the channel
+    L(new RoundedBoxGeometry(0.12, 0.085, 0.07, 3, 0.012).translate(x1 - 0.06, ly, 0.035), al); // the latch case
+    L(new RoundedBoxGeometry(0.035, 0.07, 0.06, 2, 0.01).translate(x0 + 0.0175, ly, 0.03), al); // the end cap
+    const b0 = x0 + 0.04, b1 = x1 - 0.125; meshIn(bar)(new THREE.CylinderGeometry(0.017, 0.017, b1 - b0, 24).rotateZ(Math.PI / 2).translate((b0 + b1) / 2, 0, 0.088), al); // the push bar, far enough off the channel for the fingers behind it
+    for (const bx of [b0 + 0.03, b1 - 0.03]) meshIn(bar)(new THREE.BoxGeometry(0.02, 0.016, 0.05).translate(bx, 0, 0.063), al); // its arms into the channel
+    group.userData.door = { g: leaf, max: deg(55), sign: 1, hinge: new V3(hx, 0, zf), lever: bar, push: true, rose: new V3(hx + b1 - 0.1, ly, zf + 0.088), release: true }; // pushed in, then the leaf pushed open
+    group.userData.handle = new V3(hx + b1 - 0.1, ly, zf + 0.088); group.userData.handleAxis = 'x'; group.userData.handleR = 0.017;
+    return;
+  }
+  const lx = lw - 0.07, lever = new THREE.Group(); lever.position.set(lx, ly, 0.004); leaf.add(lever); // the lever, on its rose
   L(new THREE.CylinderGeometry(0.026, 0.026, 0.008, 32).rotateX(Math.PI / 2).translate(lx, ly, 0.004), steel);
   meshIn(lever)(new THREE.CylinderGeometry(0.0095, 0.0095, 0.12, 20).rotateZ(Math.PI / 2).translate(-0.055, 0, 0.05), steel);
   meshIn(lever)(new THREE.CylinderGeometry(0.009, 0.009, 0.05, 16).rotateX(Math.PI / 2).translate(0, 0, 0.025), steel);
@@ -6913,7 +6925,7 @@ function deskMirrorGeo(group, W, D, H) {
 /* a window set in the wall: its outer frame flush with the wall's face, then 1, 2 or 4 sashes (side by side, stacked or 2×2), each a frame round its glass */
 function windowGeo(group, W, D, H) {
   part('창틀', 'Frame');
-  const own = meshIn(group), fc = dv('fcol'), m = fc === 'custom' ? customMat() : fc === 'black' ? mats.stemBlack : fc === 'wood' ? TOP_MAT.wood : fc === 'metal' ? mats.frame : mats.foam;
+  const own = meshIn(group), fc = dv('fcol'), m = fc === 'custom' ? customMat() : fc === 'black' ? mats.stemBlack : fc === 'wood' ? TOP_MAT.wood : fc === 'metal' ? mats.frame : fc === 'white' ? whiteFrame() : mats.foam;
   const ft = clamp(+dv('frameT') / 1000, 0.01, Math.min(W, H) * 0.3), st = clamp(+dv('sashT') / 1000, 0.008, Math.min(W, H) * 0.2), n = +dv('panes'), sp = dv('split');
   const bar = (w, h, d, x, y, z, mm = m) => own(new THREE.BoxGeometry(w, h, d).translate(x, y, z), mm);
   for (const sx of [-1, 1]) bar(ft, H, D, sx * (W - ft) / 2, H / 2, -D / 2); // the outer frame, through the wall's opening
@@ -6922,12 +6934,18 @@ function windowGeo(group, W, D, H) {
   const cols = n === 1 ? 1 : n === 2 ? (sp === 'h' ? 1 : 2) : sp === 'grid' ? 2 : sp === 'h' ? 1 : 4, rows = n / cols;
   const iw = W - 2 * ft, ih = H - 2 * ft, cw = iw / cols, rh = ih / rows, sd = Math.min(0.05, D * 0.55);
   part('창살', 'Sash');
+  const slideV = n === 2 && cols === 2, slideH = n === 2 && rows === 2, moves = []; // two side by side: they slide; two stacked: the lower one slides up (a sash window); one or four: each tilts open at the bottom, hung from its top
   for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
-    const x = -iw / 2 + cw * (i + 0.5), y = ft + rh * (j + 0.5), z = -D / 2 + (cols > 1 && n === 2 ? (i % 2 ? -1 : 1) * sd * 0.5 : 0); // two sliding sashes sit one behind the other
-    for (const sx of [-1, 1]) bar(st, rh, sd, x + sx * (cw - st) / 2, y, z);
-    for (const sy of [-1, 1]) bar(cw - 2 * st, st, sd, x, y + sy * (rh - st) / 2, z);
-    part('유리', 'Glass'); own(new THREE.BoxGeometry(Math.max(0.01, cw - 2 * st), Math.max(0.01, rh - 2 * st), 0.006).translate(x, y, z), mats.glass); part('창살', 'Sash');
+    const x = -iw / 2 + cw * (i + 0.5), y = ft + rh * (j + 0.5), z = -D / 2 + (slideV ? (i % 2 ? -1 : 1) * sd * 0.5 : slideH ? (j ? -1 : 1) * sd * 0.5 : 0); // two sliding sashes sit one behind the other
+    const sg = new THREE.Group(); group.add(sg); const S2 = meshIn(sg), sb = (w, h, d, bx, by, bz) => S2(new THREE.BoxGeometry(w, h, d).translate(bx, by, bz), m);
+    for (const sx of [-1, 1]) sb(st, rh, sd, x + sx * (cw - st) / 2, y, z);
+    for (const sy of [-1, 1]) sb(cw - 2 * st, st, sd, x, y + sy * (rh - st) / 2, z);
+    part('유리', 'Glass'); S2(new THREE.BoxGeometry(Math.max(0.01, cw - 2 * st), Math.max(0.01, rh - 2 * st), 0.006).translate(x, y, z), mats.glass); part('창살', 'Sash');
+    if (slideV) { if (i === 0) moves.push((e) => { sg.position.x = e * (cw - st) * 0.92; }); } // the front sash slides across over the back one
+    else if (slideH) { if (j === 0) moves.push((e) => { sg.position.y = e * (rh - st) * 0.9; }); } // the lower sash slides up in front of the upper
+    else { const ty = y + rh / 2, tz = z - sd / 2; for (const c of sg.children) c.geometry.translate(0, -ty, -tz); sg.position.set(0, ty, tz); moves.push((e) => { sg.rotation.x = e * deg(28); }); } // hung from its top, the bottom swung out
   }
+  group.userData.canopy = { set: (e) => moves.forEach((f) => f(e)), dur: 1.4 }; // Play opens it, Play again shuts it
   if (dv('blind') === 'on') { // a venetian blind on the room side: a head rail at the top, slats 25 mm deep every 22 mm, tilted half open, down to the sill
     part('블라인드', 'Blind'); const bw = W - 2 * ft + 0.02, zb = 0.035, sm = frameMatOf(dv('fmat'), mats.foam), y1 = H - ft, y0 = ft + 0.01;
     own(new THREE.BoxGeometry(bw + 0.01, 0.045, 0.05).translate(0, y1 - 0.0225, zb), sm); // the head rail
@@ -10241,11 +10259,11 @@ function handGoal(plan, s, P, sh) {
       if (!right) return null;
       const wd = holder.userData.door;
       if (wd && wd.lever) { // a door: the hand presses the lever down (the lever turning only as the hand turns it), swings the leaf open holding it, then lets go and drops back to the side
-        const b = doorBeats(), la = deg(35) * b.press * (1 - b.spring), toH = (v) => v.clone().transformDirection(holder.matrixWorld).transformDirection(human.matrixWorld.clone().invert());
+        const b = doorBeats(), la = wd.push ? 0 : deg(35) * b.press * (1 - b.spring), toH = (v) => v.clone().transformDirection(holder.matrixWorld).transformDirection(human.matrixWorld.clone().invert());
         const R0 = human.worldToLocal(holder.localToWorld(wd.rose.clone())), hg = human.worldToLocal(holder.localToWorld(wd.hinge.clone())), arm = Math.max(0.2, Math.hypot(R0.x - hg.x, R0.z - hg.z));
         const cap = 2 * Math.asin(Math.min(1, 0.12 / (2 * arm))); // the hand goes with the lever about 12 cm, then the leaf swings on alone (a wide leaf turns less for that)
         const qL = new THREE.Quaternion().setFromAxisAngle(toH(new V3(0, 0, 1)).normalize(), la), qD = new THREE.Quaternion().setFromAxisAngle(UP, Math.min(b.swing * wd.max, cap) * (wd.sign || 1));
-        const W = plan.W.clone().sub(R0).applyQuaternion(qL).add(R0).sub(hg).applyQuaternion(qD).add(hg), q = qD.clone().multiply(qL).multiply(plan.F.q);
+        const W = plan.W.clone().addScaledVector(toH(new V3(0, 0, -1)).normalize(), wd.push ? 0.014 * b.press * (1 - b.spring) : 0).sub(R0).applyQuaternion(qL).add(R0).sub(hg).applyQuaternion(qD).add(hg), q = qD.clone().multiply(qL).multiply(plan.F.q);
         const u = b.release, restPole = new V3(s * 0.25, -0.3, -1);
         if (u >= 1) return null;
         if (u > 0) { const rw = restWrist(A, P, s), rc = armIK(sh, rw, A, restPole), Fr = handFrame(new V3(-s, 0, 0), new V3().subVectors(rc.wr, rc.el)); W.lerp(rw, u); q.slerp(Fr.q, u); }
@@ -10592,7 +10610,7 @@ function placeExtras(pose) {
     for (let i = 0; i < 2; i++) { const mc = wd.hinge.clone().add(new V3(0, pz * Math.sin(th), pz * Math.cos(th))), d = e.clone().sub(mc); th = clamp(Math.atan2(d.z, -d.y), deg(95), deg(150)); }
     wd.max = th;
   }
-  if (wd) { const b = wd.lever && S.source === 'box' ? doorBeats() : null, a = (b ? b.swing : S.mode === 'use' && !(S.source === 'box' && binLike() && dv('op') === 'pedal' && S.A && S.A.seated) ? anim.open : 0) * (b ? wd.max : doorSwing(wd)) * (wd.sign || 1); if (wd.axis === 'x') wd.g.rotation.x = a; else wd.g.rotation.y = a; if (b) wd.lever.rotation.z = deg(35) * b.press * (1 - b.spring); } // a door swings out, a lid or a vane lifts // the lever: pressed down as the hand arrives, back up once it lets go
+  if (wd) { const b = wd.lever && S.source === 'box' ? doorBeats() : null, a = (b ? b.swing : S.mode === 'use' && !(S.source === 'box' && binLike() && dv('op') === 'pedal' && S.A && S.A.seated) ? anim.open : 0) * (b ? wd.max : doorSwing(wd)) * (wd.sign || 1); if (wd.axis === 'x') wd.g.rotation.x = a; else wd.g.rotation.y = a; if (b) { if (wd.push) wd.lever.position.z = -0.014 * b.press * (1 - b.spring); else wd.lever.rotation.z = deg(35) * b.press * (1 - b.spring); } } // a door swings out, a lid or a vane lifts // the lever: pressed down as the hand arrives, back up once it lets go
   const bfd = holder.userData.bookFold; if (bfd) bfd.g.rotation.y = -Math.PI * bookOpenT(); // a book opening: its front half over to the left, flat
   const fd = holder.userData.fold; if (fd) { const t = smooth01(anim.open), a = (1 - t) * Math.PI; if (fd.book) fd.g.rotation.y = a; else fd.g.rotation.x = a; } // a foldable opens as the hands come up
   const sk = holder.userData.sink; // kitchen sink: water from the faucet into the bowl
@@ -14416,7 +14434,7 @@ function syncUI() {
   { const cmp = S.mode === 'compare', off = heldKind() || (carried() && !(S.source === 'box' && S.look === 'parcel')) || (lookOnly() && !lookAtIt() && !(S.source === 'box' && S.look === 'parcel')); for (const [id, on, ko, en] of [['btnMode', !cmp, '사용하기', 'In use'], ['btnCmp', cmp, '나란히', 'Compare']]) { const b = $(id); icoBtn(b, id === 'btnMode' ? 'inuse' : 'compare', ko, en); b.setAttribute('aria-pressed', String(on)); b.disabled = off; } } // in use or side by side: two buttons, the one picked dark; a ring, a sheet, a phone laid on the desk or a mug set down is only looked at
   $('modelOpts').hidden = !isModel; $('backToBox').hidden = !isModel;
   syncPlay();
-  $('btnPlay').disabled = !holder.userData.toiletLid && (handKind() === 'clutch' || (S.source === 'box' && (S.look === 'snowman' || S.look === 'teddy')) || (lookAtIt() && !grabbable() && !(holder.userData.door && holder.userData.door.auto) && !(S.plan && (S.plan.kind === 'pot2' || (S.plan.kind === 'bar' && S.source === 'box' && (S.look === 'pan' || S.look === 'kettle'))))) || (S.mode === 'compare' && S.place !== 'hand') || (A.chair === 'product' && !officeDesk()) || S.place === 'head' || S.place === 'back');
+  $('btnPlay').disabled = !holder.userData.toiletLid && !holder.userData.canopy && (handKind() === 'clutch' || (S.source === 'box' && (S.look === 'snowman' || S.look === 'teddy')) || (lookAtIt() && !grabbable() && !(holder.userData.door && holder.userData.door.auto) && !(S.plan && (S.plan.kind === 'pot2' || (S.plan.kind === 'bar' && S.source === 'box' && (S.look === 'pan' || S.look === 'kettle'))))) || (S.mode === 'compare' && S.place !== 'hand') || (A.chair === 'product' && !officeDesk()) || S.place === 'head' || S.place === 'back');
   const fpBtn = $('views').querySelector('[data-view="first"]'); // worn things can't be seen from your own eyes
   fpBtn.disabled = S.place === 'head' || S.place === 'back';
   fpBtn.title = S.place === 'head' ? L('머리에 쓰는 제품은 1인칭으로 볼 수 없어요', "Worn on the head, so there's nothing to see from the eyes") : '';
