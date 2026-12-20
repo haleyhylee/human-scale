@@ -109,7 +109,13 @@ function kitFronts(g, x0, x1, y0, y1, zF, drawer) {
 function kitRun(g, K, r) {
   const M = kitMats(), cTop = K.h - KIT.top, toe = KIT.toe, zF = K.zF, zW = K.zW, dz = zF - KIT.door - zW;
   const hole = K.open || K.slot, segs = hole && hole.x0 > r.x0 && hole.x1 < r.x1 ? [[r.x0, hole.x0], [hole.x1, r.x1]] : [[r.x0, r.x1]];
-  for (const [a, b] of segs) { box(g, b - a, cTop - toe, dz - 0.002, (a + b) / 2, (toe + cTop) / 2, zW + (dz - 0.002) / 2, mats.surface); box(g, b - a - 0.004, cTop - toe - 0.002, 0.001, (a + b) / 2, (toe + cTop) / 2, zF - KIT.door - 0.0012, M.dark); kitFronts(g, a, b, toe, cTop, zF, !(K.sink && K.sink.x0 <= a + 0.01 && K.sink.x1 >= b - 0.01)); }
+  const bwl = K.sink && !K.open && K.sink.x0 >= r.x0 - 0.01 && K.sink.x1 <= r.x1 + 0.01 ? kitBowl(K) : null, dd = dz - 0.002;
+  const carcass = (a, b) => { const parts = bwl && bwl.x1 > a && bwl.x0 < b ? [[a, Math.max(a, bwl.x0), cTop], [Math.max(a, bwl.x0), Math.min(b, bwl.x1), bwl.y - 0.003], [Math.min(b, bwl.x1), b, cTop]] : [[a, b, cTop]];
+    for (const [x0, x1, yt] of parts) if (x1 - x0 > 0.001) box(g, x1 - x0, yt - toe, dd, (x0 + x1) / 2, (toe + yt) / 2, zW + dd / 2, mats.surface);
+    if (bwl && bwl.x1 > a && bwl.x0 < b) { const x0 = Math.max(a, bwl.x0), x1 = Math.min(b, bwl.x1), zf = zW + dd; // round the bowl: strips in front of it and behind it, up to the worktop
+      if (zf - bwl.z1 > 0.002) box(g, x1 - x0, cTop - bwl.y, zf - bwl.z1 - 0.001, (x0 + x1) / 2, (bwl.y + cTop) / 2, (bwl.z1 + 0.001 + zf) / 2, mats.surface);
+      if (bwl.z0 - zW > 0.002) box(g, x1 - x0, cTop - bwl.y, bwl.z0 - zW - 0.001, (x0 + x1) / 2, (bwl.y + cTop) / 2, (zW + bwl.z0 - 0.001) / 2, mats.surface); } };
+  for (const [a, b] of segs) { carcass(a, b); box(g, b - a - 0.004, cTop - toe - 0.002, 0.001, (a + b) / 2, (toe + cTop) / 2, zF - KIT.door - 0.0012, M.dark); kitFronts(g, a, b, toe, cTop, zF, !(K.sink && K.sink.x0 <= a + 0.01 && K.sink.x1 >= b - 0.01)); }
   box(g, r.x1 - r.x0, toe, zF - KIT.toeIn - zW, (r.x0 + r.x1) / 2, toe / 2, (zW + zF - KIT.toeIn) / 2, M.dark); // the plinth, set in
   if (K.slot && segs.length === 2) { const o = K.slot, t = KIT.door, yb = product.position.y; // the built-in slot: its sides, and under an oven a drawer front down to the plinth
     for (const x of [o.x0 + t / 2, o.x1 - t / 2]) box(g, t, cTop - toe, dz, x, (toe + cTop) / 2, zW + dz / 2, mats.surface);

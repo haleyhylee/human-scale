@@ -3049,11 +3049,14 @@ function riceCookerGeo(group, W, D, H) {
   const y0 = bh + 0.045 - bh * 0.75, yT = bh + 0.045, pt = 0.0025, Rp = Math.min(W, D) / 2; // the inner pot: steel outside and rim, dark non-stick inside; always round, whatever the body's shape
   lathe([new V2(0, y0), new V2(Rp * 0.64, y0), new V2(Rp * 0.66, y0 + 0.006), new V2(Rp * 0.7, yT), new V2(Rp * 0.7 - pt, yT)], steel, 0, 1);
   lathe([new V2(Rp * 0.7 - pt, yT), new V2(Rp * 0.66 - pt, y0 + 0.009), new V2(Rp * 0.63, y0 + pt), new V2(0, y0 + pt)], new THREE.MeshStandardMaterial({ color: 0x3a3a3c, roughness: 0.45, metalness: 0.2 }), 0, 1);
-  const lid = new THREE.Group(), hz = cz - (D / 2) * 0.92; lid.position.set(0, bh + 0.045, hz); group.add(lid);
+  const lid = new THREE.Group(), hz = cz - (D / 2) * 0.86, hy = bh + 0.045; lid.position.set(0, hy, hz); group.add(lid);
+  { const hw = W * 0.3; own(new RoundedBoxGeometry(hw + 0.02, 0.026, (D / 2) * 0.13, 2, 0.006).translate(0, hy + 0.004, cz - (D / 2) * 0.9), bm); // the hinge housing on the body's back rim
+    own(new THREE.CylinderGeometry(0.008, 0.008, hw, 20).rotateZ(Math.PI / 2).translate(0, hy + 0.008, hz), steel); // the hinge pin, the lid turns on it
+    meshIn(lid)(new RoundedBoxGeometry(hw * 0.8, 0.014, (D / 2) * 0.12, 2, 0.005).translate(0, 0.007, (D / 2) * 0.06), bm); } // the lid's arm, from its back edge round the pin
   const lt = H - bh - 0.045, lg = new THREE.LatheGeometry([new V2(0, 0), new V2(R * 0.8, 0), new V2(R * 0.78, lt * 0.6), new V2(R * 0.55, lt * 0.95), new V2(0, lt)], 72); /* traced up from the bottom, so its faces point out (traced down they faced in and it looked see-through from above) */ lg.scale(1, 1, kz); lg.translate(0, 0, cz - hz);
   meshIn(lid)(lg, bm);
   meshIn(lid)(new THREE.CylinderGeometry(0.03, 0.034, 0.018, 40).translate(0, lt + 0.009, cz - hz - D * 0.08), bm); // the steam vent; no buttons on the lid: the controls are at the front
-  group.userData.door = { g: lid, max: deg(80), axis: 'x', sign: -1, hinge: new V3(0, bh + 0.045, hz), auto: true };
+  group.userData.door = { g: lid, max: deg(80), axis: 'x', sign: -1, hinge: new V3(0, hy, hz), auto: true };
 }
 /* a trash bin: a slightly tapered drum or a square bin, open inside with a dark bag in it, under a lid hinged at the back that lifts
    when the button at its front is pressed */
@@ -5060,7 +5063,7 @@ function layoutHuman0() {
   if (S.mode === 'use' && !A.seated && !isFurniture() && S.place !== 'hand' && !cupInHand() && hasControls()) { // a control standing out in front of the product (a coffee machine's head): stood back so the hand pressing it is clear of the body
     const c = controlWorld(); if (c.z > 0.02 || (S.source === 'box' && S.look === 'ricecooker')) { let f = 0; for (const fl of [0, 15, 30]) { const P0 = basePose(A, PP(), fl), top = P0.shR.y - 0.02; for (let y = c.y - 0.1; y <= Math.min(top, c.y + 0.1); y += 0.04) for (const u of [-0.1, 0, 0.1]) f = Math.max(f, torsoFrontAt(A, P0, y, u) || 0); } z = Math.max(z, c.z + f + A.hd.palmLen + 0.08); }
   }
-  let x = S.source === 'box' && S.look === 'fridge' ? -dims().W * 0.22 : S.source === 'box' && S.look === 'microwave' ? dims().W * 0.38 : S.source === 'box' && S.look === 'oven' && S.mode === 'use' ? dims().W / 2 + 0.12 : S.source === 'box' && S.look === 'dishwasher' ? (S.place === 'counter' ? dims().W / 2 + S.A.shoulderHalf * 0.85 + 0.02 : dims().W / 2 + 0.12) : S.source === 'box' && (S.look === 'cane' || S.look === 'umbrellaL') && S.mode === 'use' ? -(S.A.shoulderHalf + 0.06) : 0; // at a fridge: in front of the left door, clear of the right one as it swings
+  let x = S.source === 'box' && S.look === 'fridge' ? -dims().W * 0.22 : S.source === 'box' && S.look === 'microwave' ? dims().W * 0.38 : S.source === 'box' && S.look === 'oven' && S.mode === 'use' ? dims().W / 2 + (S.A.seated ? Math.max(0.42, S.A.hipW + 0.07) / 2 + 0.11 : 0.12) : S.source === 'box' && S.look === 'dishwasher' ? (S.place === 'counter' ? dims().W / 2 + S.A.shoulderHalf * 0.85 + 0.02 : dims().W / 2 + (S.A.seated ? Math.max(0.42, S.A.hipW + 0.07) / 2 + 0.11 : 0.12)) : S.source === 'box' && (S.look === 'cane' || S.look === 'umbrellaL') && S.mode === 'use' ? -(S.A.shoulderHalf + 0.06) : 0; // at a fridge: in front of the left door, clear of the right one as it swings
   if (S.source === 'box' && S.look === 'door' && holder.userData.handle) { const h = holder.userData.handle.clone().multiplyScalar(S.scale); x = h.x - (A.shJX + 0.105); z = Math.max(toe + 0.03, z + h.z - 0.004); } // a door of any size or depth: stood where its lever is just outside the right shoulder, as at a standard door
   human.position.set(x, 0, z + (S.torsoBack || 0)); // torsoBack: a heavy build stood (or sat) back till the hands reach their goals clear of the belly
   human.rotation.set(0, Math.PI, 0);
