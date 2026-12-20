@@ -32,9 +32,9 @@ function fwasteGeo(group, W, D, H) {
    (a vent grille on it), the lid a flat panel with a round steel disc; under it a deck with a round black bucket, a blade bar in its floor */
 function fwasteMinixGeo(group, W, D, H) {
   const own = meshIn(group), V2 = THREE.Vector2, lt = Math.min(0.024, H * 0.075), bh = H - lt, t = 0.005, rr = Math.min(W * 0.42, 0.075), cz = -D / 2;
-  const dark = new THREE.MeshStandardMaterial({ color: 0x1f2022, roughness: 0.7, side: THREE.DoubleSide }), grey = new THREE.MeshStandardMaterial({ color: 0x8c8f93, roughness: 0.5 }), steelM = new THREE.MeshStandardMaterial({ color: 0xd4d7da, metalness: 0.9, roughness: 0.18 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x1f2022, roughness: 0.7, side: THREE.DoubleSide }), grey = new THREE.MeshStandardMaterial({ color: 0x8c8f93, roughness: 0.5 }), steelM = new THREE.MeshStandardMaterial({ color: 0xdfe2e5, metalness: 0.45, roughness: 0.3 });
   const shape = (w, d, r) => roundRect(w, d, r), ext = (sh, h, y, m, zoff = 0) => own(new THREE.ExtrudeGeometry(sh, { depth: h, bevelEnabled: false, curveSegments: 16 }).applyMatrix4(ON_DECK).translate(0, y, zoff), m);
-  const hd = Math.min(0.085, D * 0.2), dz = -D + hd; // the back block's depth, its front face
+  const hd = D * 0.5, dz = -D + hd; // the back half: the filter and the heater under a closed top; the bucket in the front half
   { const o = shape(W, D, rr); o.holes.push(new THREE.Path(shape(W - 2 * t, D - 2 * t, rr - t).getPoints(16).map((p) => new V2(p.x, p.y + t)))); ext(o, bh, 0, mats.foam); } // the walls
   ext(shape(W - 0.004, D - 0.004, rr - 0.002), 0.008, 0, mats.foam, -0.002); // the floor
   ext(shape(W - 0.02, D - 0.02, Math.max(rr - 0.012, 0.004)), 0.006, -0.0005, dark, -0.01); // a dark foot under it, set in
@@ -44,7 +44,7 @@ function fwasteMinixGeo(group, W, D, H) {
   own(new THREE.BoxGeometry(br * 1.5, 0.008, 0.016).translate(0, by + 0.012, bz), steelM); own(new THREE.CylinderGeometry(0.012, 0.012, 0.016, 20).translate(0, by + 0.014, bz), steelM); // the blade bar on its spindle
   own(new RoundedBoxGeometry(br * 1.1, 0.03, 0.02, 2, 0.004).translate(0, deck + 0.012, bz - br - 0.002), grey); for (let i = 0; i < 7; i++) own(new THREE.BoxGeometry(0.003, 0.018, 0.022).translate((i - 3) * br * 0.14, deck + 0.012, bz - br - 0.002), dark); // the comb at the bucket's back edge
   const hy = bh + 0.012; ext(shape(W, hd, Math.min(rr, hd * 0.45)), hy, 0, mats.foam, -(D - hd)); // the back block, a little proud of the rim
-  for (let i = 0; i < 6; i++) own(new THREE.BoxGeometry(W * 0.26, 0.002, 0.003).translate(W * 0.24, hy + 0.0005, -D + hd * 0.2 + i * hd * 0.11), dark); // the vent grille on its top, at the side
+  for (let i = 0; i < 9; i++) own(new THREE.BoxGeometry(W * 0.5, 0.002, 0.004).translate(0, hy + 0.0005, -D + hd * 0.18 + i * hd * 0.07), dark); // the filter's vent grille across its top
   { const dy = bh - Math.min(0.06, H * 0.16); own(new THREE.TorusGeometry(0.012, 0.0018, 8, 36).translate(-W * 0.2, dy, 0.0006), new THREE.MeshStandardMaterial({ color: 0xbfc2c6, metalness: 0.6, roughness: 0.3 })); own(new THREE.CircleGeometry(0.01, 28).translate(-W * 0.2, dy, 0.0004), mats.foam); } // the round button on the front
   const lid = new THREE.Group(); lid.position.set(0, hy, dz); group.add(lid); const ml = meshIn(lid), ld = -dz - 0.002; // hinged on the back block's front edge, laid over the open part
   ml(new THREE.ExtrudeGeometry((() => { const s = new THREE.Shape(shape(W - 0.004, ld, Math.max(rr - 0.004, 0.004)).getPoints(16).map((p) => new V2(p.x, p.y))); return s; })(), { depth: lt, bevelEnabled: false, curveSegments: 16 }).applyMatrix4(ON_DECK).translate(0, bh - hy, ld), mats.foam); // the lid panel
