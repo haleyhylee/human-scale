@@ -1,7 +1,7 @@
 
 /* ---------- batch F: bathroom (shower enclosure, hand shower, rain shower, toothbrush), outdoor (parasol set, sun lounger), a 3-in-1 charger,
    home objects (tray, potted plants, perfume, candle, clothes rack) and lab glass (petri dish, flask, beaker) ---------- */
-const NEWK = new Set(['recycle', 'foodrfid', 'binchute', 'robotst', 'tub', 'overbed', 'floordesk', 'mbed', 'digicam', 'camcorder', 'dslr', 'instphoto', 'shaver', 'blender', 'espresso', 'night', 'bathshelf', 'wshelf', 'airfryB', 'airfryO', 'oven', 'pctower', 'mixer', 'hairiron', 'tape', 'scissors', 'lockbox', 'induct', 'board', 'bedtable', 'petcarrier', 'petbowl', 'campchair', 'styler', 'projector', 'lightswitch', 'showerbooth', 'showerR', 'patio', 'sunbed', 'charger', 'tray', 'plant', 'perfume', 'candle', 'petri', 'flask', 'beaker', 'rack', 'locker', 'tent', 'loft']); // looks with rows of their own
+const NEWK = new Set(['stickvac', 'broom', 'mop', 'recycle', 'foodrfid', 'binchute', 'robotst', 'tub', 'overbed', 'floordesk', 'mbed', 'digicam', 'camcorder', 'dslr', 'instphoto', 'shaver', 'blender', 'espresso', 'night', 'bathshelf', 'wshelf', 'airfryB', 'airfryO', 'oven', 'pctower', 'mixer', 'hairiron', 'tape', 'scissors', 'lockbox', 'induct', 'board', 'bedtable', 'petcarrier', 'petbowl', 'campchair', 'styler', 'projector', 'lightswitch', 'showerbooth', 'showerR', 'patio', 'sunbed', 'charger', 'tray', 'plant', 'perfume', 'candle', 'petri', 'flask', 'beaker', 'rack', 'locker', 'tent', 'loft']); // looks with rows of their own
 const labGlass = () => new THREE.MeshPhysicalMaterial({ color: 0xeef6f7, roughness: 0.04, transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide, clearcoat: 1 });
 const chromeOr = () => (colOn() ? mats.foam : mats.metal); // taps and showers: chrome, unless a colour or a finish is picked
 const mergeG = (gs) => { // many small pieces (leaves) as one mesh
@@ -1117,7 +1117,85 @@ function binChuteGeo(group, W, D, H) {
   own(new THREE.PlaneGeometry(0.2, 0.1).translate(0, dy - 0.12, dz + 0.0001 + 0.001), binLabel(L('일반쓰레기', 'General'), '#4a4b4d'));
   const hp = new V3(0, dy + (dh - 0.03) * Math.cos(use ? 0.75 : 0), dz + 0.012 + 0.052 + (dh - 0.03) * Math.sin(use ? 0.75 : 0)); group.userData.ctrlPt = hp; // the handle you pull
 }
-const NEWGEO = { recycle: recycleGeo, foodrfid: foodRfidGeo, binchute: binChuteGeo, overbed: overbedGeo, floordesk: floordeskGeo, mbed: mbedGeo, digicam: faceOut(digicamGeo), camcorder: faceOut(camcorderGeo), dslr: faceOut(dslrGeo), instphoto: instphotoGeo, shaver: shaverGeo, blender: blenderGeo, espresso: espressoGeo, night: nightGeo, bathshelf: bathshelfGeo, wshelf: wshelfGeo, airfryB: airfryBGeo, airfryO: airfryOGeo, oven: ovenGeo, pctower: pctowerGeo, mixer: mixerGeo, hairiron: hairironGeo, tape: tapeGeo, scissors: scissorsGeo, lockbox: lockboxGeo, induct: inductGeo, board: boardGeo, bedtable: bedtableGeo, petcarrier: petcarrierGeo, petbowl: petbowlGeo, campchair: campchairGeo, styler: stylerGeo, projector: faceOut(projectorGeo), aispeaker: aispeakerGeo, showerbooth: showerBoothGeo, showerH: showerHGeo, showerR: showerRGeo, ebrush: ebrushGeo, patio: patioGeo, sunbed: sunbedGeo, charger: chargerGeo, tray: trayGeo, plant: plantGeo, perfume: perfumeGeo, candle: candleGeo, petri: petriGeo, flask: flaskGeo, beaker: beakerGeo, locker: lockerGeo, rack: rackGeo, tent: tentGeo, loft: loftBedGeo, yogamat: yogamatGeo, tub: tubGeo, robotst: robotstGeo };
+/* cleaning tools held by a pole: a cordless stick vacuum (in use, its wand off for handheld, or docked in a floor station), a broom, a mop (string or flat). userData.grip: where the hand closes (p), the grip's axis top to bottom (ax), the rod's radius (r); two: a second hand lower down the pole */
+const cylAt = (p0, p1, r0, r1 = r0, seg = 24) => { const d = p1.clone().sub(p0), L = d.length(); return new THREE.CylinderGeometry(r1, r0, L, seg).translate(0, L / 2, 0).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), d.normalize())).translate(p0.x, p0.y, p0.z); }; // from p0 (radius r0) to p1 (r1)
+const boxAt = (w, h, d, p0, p1, r = 0.01) => { const dir = p1.clone().sub(p0), L = dir.length(); return new RoundedBoxGeometry(w, L, d, 3, Math.min(r, w / 2.1, d / 2.1)).translate(0, L / 2, 0).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), dir.normalize())).translate(p0.x, p0.y, p0.z); }; // a rounded bar from p0 to p1
+const vacMats = () => ({ clear: new THREE.MeshPhysicalMaterial({ color: 0xdfe8ec, roughness: 0.08, transparent: true, opacity: 0.35, depthWrite: false }), dark: new THREE.MeshStandardMaterial({ color: 0x222326, roughness: 0.6 }), grey: new THREE.MeshStandardMaterial({ color: 0x8d9095, roughness: 0.45, metalness: 0.4 }), fuzz: new THREE.MeshStandardMaterial({ color: 0x3a3b3e, roughness: 1 }) });
+/* the vacuum's body, Dyson-like, built round its grip: g the grip's middle, ax its axis (top to bottom), fw forward off it, bAx the way the bin and wand run. The motor sits across the grip's top, the battery under its foot, the cyclones in front of the motor and the clear bin below them; returns the inlet at the bin's foot */
+function vacBody(own, m, g, ax, fw) {
+  const bAx = ax.clone().multiplyScalar(0.93).addScaledVector(fw, 0.35).normalize(); // the bin about parallel to the grip, in front of it
+  const P = (f, d) => g.clone().addScaledVector(fw, f).addScaledVector(ax, d);
+  own(cylAt(P(0, 0.07), P(0, -0.07), 0.017, 0.016), m.dark); // the grip
+  own(new THREE.SphereGeometry(0.008, 12, 8).translate(...P(0.016, -0.045).toArray()), m.grey); // the trigger
+  own(cylAt(P(-0.055, -0.1), P(0.07, -0.1), 0.04, 0.043, 32), mats.foam); own(cylAt(P(-0.057, -0.1), P(-0.053, -0.1), 0.032, 0.032, 24), m.dark); // the motor and its screen at the back
+  own(boxAt(0.056, 0, 0.07, P(0.03, 0.055), P(0.03, 0.15), 0.016), mats.foam); // the battery: the grip's foot, running forward
+  const c0 = P(0.118, -0.115), c1 = c0.clone().addScaledVector(bAx, 0.1); own(cylAt(c0, c1, 0.048, 0.052, 32), mats.trim); // the cyclone pack, against the motor's nose
+  own(cylAt(c0.clone().addScaledVector(bAx, -0.012), c0, 0.04, 0.048, 32), m.grey); // its cap
+  const b1 = c1.clone().addScaledVector(bAx, 0.2); own(cylAt(c1, b1, 0.054, 0.052, 32), m.clear); own(cylAt(c1, b1.clone().addScaledVector(bAx, -0.03), 0.032, 0.024, 24), m.grey); // the clear bin and its shroud
+  own(cylAt(b1, b1.clone().addScaledVector(bAx, 0.012), 0.053, 0.053, 32), m.dark); // the bin's flap
+  const out = new V3().crossVectors(new V3(1, 0, 0), bAx).normalize(); if (out.dot(fw) < 0) out.negate(); // toward the bin's front
+  const inl = b1.clone().addScaledVector(bAx, -0.05).addScaledVector(out, 0.065); own(cylAt(inl.clone().addScaledVector(bAx, -0.08), inl.clone().addScaledVector(bAx, 0.04), 0.021, 0.021), mats.foam); // the inlet down the bin's front
+  return { inl: inl.clone().addScaledVector(bAx, 0.04), bAx };
+}
+function stickvacGeo(group, W, D, H) {
+  const own = meshIn(group), m = vacMats(), st = S.style || 'stick';
+  if (st === 'station') { // a floor tower (Samsung Bespoke Jet / LG CordZero style): it empties the bin; the stick stands in front of it, head on the base
+    const td = Math.min(0.2, D * 0.6), th = H - 0.3, tz = -D + td / 2;
+    own(new RoundedBoxGeometry(W, 0.05, D, 3, 0.015).translate(0, 0.025, -D / 2), mats.foam); // the base
+    own(new RoundedBoxGeometry(W * 0.92, th - 0.05, td, 4, 0.03).translate(0, 0.05 + (th - 0.05) / 2, tz), mats.foam); // the tower
+    own(new RoundedBoxGeometry(W * 0.6, 0.12, 0.004, 2, 0.0015).translate(0, th * 0.62, tz + td / 2 + 0.001), m.dark); own(new THREE.PlaneGeometry(W * 0.5, 0.025).translate(0, th * 0.62 + 0.02, tz + td / 2 + 0.0035), screenLit()); // its status window
+    for (const s of [-1, 1]) own(cylAt(new V3(s * (W * 0.46 + 0.012), th * 0.35, tz), new V3(s * (W * 0.46 + 0.012), th * 0.35 + 0.16, tz), 0.012), m.grey); // spare nozzles on its sides
+    const vz = tz + td / 2 + 0.06; own(new RoundedBoxGeometry(W * 0.95, 0.07, 0.1, 3, 0.02).translate(0, th - 0.035, vz - 0.03), mats.foam); // the cradle the bin drops into
+    own(new RoundedBoxGeometry(0.25, 0.05, 0.11, 3, 0.012).translate(0, 0.05 + 0.025, vz + 0.01), mats.trim); own(new THREE.CylinderGeometry(0.024, 0.024, 0.24, 20).rotateZ(Math.PI / 2).translate(0, 0.075, vz + 0.065), m.fuzz); // the floor head parked on the base
+    const g = new V3(0, H - 0.09, vz - 0.02), ax = new V3(0, -1, 0.35).normalize(), fw = new V3(0, -0.35, -1).normalize(); // standing upright: the grip on top, leaning back a little
+    const { inl } = vacBody(own, m, g, ax, fw);
+    own(cylAt(new V3(0, 0.1, vz + 0.01), inl, 0.017), mats.trim); // the wand down to the head
+    group.userData.grip = { p: g, ax, r: 0.017 }; return;
+  }
+  if (st === 'hand') { // the wand off: the body and a crevice tool, held out at the grip's height
+    const g = new V3(0, H, -0.05), ax = new V3(0, -1, 0.1).normalize(), fw = new V3(0, -0.1, -1).normalize();
+    const { inl, bAx } = vacBody(own, m, g, ax, fw);
+    const tipD = new V3(0, -0.5, -1).normalize(), tip = inl.clone().addScaledVector(tipD, 0.2); own(cylAt(inl, tip, 0.02, 0.009), m.dark); // the crevice tool
+    group.userData.grip = { p: g, ax, r: 0.017 }; return;
+  }
+  const hz = -D + 0.07, head = new V3(0, 0.07, hz), g = new V3(0, H, -0.04); // in use: the floor head out in front, the grip at H
+  own(new RoundedBoxGeometry(W, 0.055, 0.1, 3, 0.02).translate(0, 0.04, hz + 0.005), mats.trim); own(new THREE.CylinderGeometry(0.03, 0.03, W - 0.03, 24).rotateZ(Math.PI / 2).translate(0, 0.03, hz - 0.035), m.fuzz); // the floor head and its soft roller
+  own(new THREE.BoxGeometry(W - 0.04, 0.004, 0.004).translate(0, 0.069, hz + 0.02), new THREE.MeshStandardMaterial({ color: 0x9be36b, emissive: 0x4fbf2a, emissiveIntensity: 0.8 })); // its green light
+  own(new THREE.SphereGeometry(0.032, 20, 12).translate(0, 0.07, hz + 0.03), m.dark); // the swivel neck
+  const up = g.clone().sub(head).normalize(), side = new V3(1, 0, 0), toward = new V3().crossVectors(side, up).normalize(); // toward: off the wand, up-front
+  const ax = new V3(0, -1, 0.25).normalize(), fw = new V3(0, -ax.z, ax.y), u = head.clone().sub(g).normalize(); // the grip near upright, the bin along the wand
+  const { inl } = vacBody(own, m, g, ax, fw);
+  own(cylAt(head.clone().addScaledVector(up, 0.03), inl, 0.017), mats.trim); // the wand
+  group.userData.grip = { p: g, ax, r: 0.017 };
+}
+function broomGeo(group, W, D, H) {
+  const own = meshIn(group), wood = new THREE.MeshStandardMaterial({ color: 0xc89b62, roughness: 0.6 }), bris = new THREE.MeshStandardMaterial({ color: 0xd9c08a, roughness: 1 }), hz = -D + 0.06, top = new V3(0, H + 0.04, -0.02), base = new V3(0, 0.2, hz + 0.02);
+  const dir = base.clone().sub(top).normalize();
+  own(cylAt(base, top, 0.013), mats.foam); own(cylAt(top, top.clone().addScaledVector(dir, -0.012), 0.014, 0.012), mats.trim); // the pole and its cap
+  own(new THREE.CylinderGeometry(0.0035, 0.0035, 0.03, 10).rotateZ(Math.PI / 2).translate(0, top.y + 0.01, top.z), mats.trim); // the hanging loop
+  const hb = new THREE.Group(); hb.position.copy(base); group.add(hb); const ho = meshIn(hb); // the block, upright: the bristles meet the floor square
+  ho(new RoundedBoxGeometry(W, 0.05, 0.04, 3, 0.012).translate(0, -0.01, 0), mats.trim); // the block
+  const sh = new THREE.Shape([new THREE.Vector2(-W / 2, 0), new THREE.Vector2(W / 2, 0), new THREE.Vector2(W / 2 + 0.03, -0.17), new THREE.Vector2(-W / 2 - 0.03, -0.17)]);
+  const bg = new THREE.ExtrudeGeometry(sh, { depth: 0.035, bevelEnabled: false }).translate(0, -0.03, -0.0175); const p = bg.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (y < -0.1) p.setZ(i, p.getZ(i) * 1.6 - (y + 0.1) * 0.6); } bg.computeVertexNormals(); ho(bg, bris); // the bristles, splayed and cut on a slant
+  for (let i = 0; i < 2; i++) ho(new THREE.BoxGeometry(W + 0.01, 0.006, 0.042).translate(0, -0.05 - i * 0.03, 0), mats.foam); // the stitching bands
+  group.userData.grip = { p: top.clone().addScaledVector(dir, 0.07), ax: dir, r: 0.013, two: 0.28 };
+}
+function mopGeo(group, W, D, H) {
+  const own = meshIn(group), m = vacMats(), flat = S.style === 'flat', hz = -D + (flat ? 0.08 : 0.12), top = new V3(0, H + 0.05, -0.02), base = new V3(0, flat ? 0.06 : 0.13, hz), dir = base.clone().sub(top).normalize();
+  own(cylAt(base, top, 0.012), m.grey); own(cylAt(top.clone().addScaledVector(dir, 0.02), top.clone().addScaledVector(dir, 0.2), 0.015), mats.foam); own(cylAt(top, top.clone().addScaledVector(dir, 0.02), 0.016, 0.015), m.dark); // the steel pole, its soft grip and cap
+  if (flat) { // a flat microfibre pad on a swivel plate
+    own(new THREE.SphereGeometry(0.02, 16, 10).translate(0, 0.055, hz), m.dark);
+    own(new RoundedBoxGeometry(W - 0.01, 0.022, 0.12, 3, 0.008).translate(0, 0.036, hz), mats.trim); // the plate
+    own(new RoundedBoxGeometry(W, 0.024, 0.13, 3, 0.01).translate(0, 0.012, hz), new THREE.MeshStandardMaterial({ color: 0xe9eaec, roughness: 1 })); // the pad
+  } else { // a string mop: a clamp with a fan of cords
+    own(new RoundedBoxGeometry(0.11, 0.05, 0.05, 3, 0.012).translate(0, base.y, hz), mats.trim);
+    const cords = [], N = 70; let sd = 3; const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2, rr = 0.06 + rnd() * W * 0.42, e = new V3(Math.cos(a) * rr, 0.012, hz + Math.sin(a) * rr * 0.75); cords.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(Math.cos(a) * 0.03, base.y - 0.01, hz + Math.sin(a) * 0.02), new V3(Math.cos(a) * (0.05 + rr * 0.4), 0.05, hz + Math.sin(a) * rr * 0.4), e]), 6, 0.006, 5, false)); }
+    own(mergeG(cords), new THREE.MeshStandardMaterial({ color: 0xeeeeea, roughness: 1 }));
+  }
+  group.userData.grip = { p: top.clone().addScaledVector(dir, 0.08), ax: dir, r: 0.015, two: 0.28 };
+}
+const NEWGEO = { stickvac: stickvacGeo, broom: broomGeo, mop: mopGeo, recycle: recycleGeo, foodrfid: foodRfidGeo, binchute: binChuteGeo, overbed: overbedGeo, floordesk: floordeskGeo, mbed: mbedGeo, digicam: faceOut(digicamGeo), camcorder: faceOut(camcorderGeo), dslr: faceOut(dslrGeo), instphoto: instphotoGeo, shaver: shaverGeo, blender: blenderGeo, espresso: espressoGeo, night: nightGeo, bathshelf: bathshelfGeo, wshelf: wshelfGeo, airfryB: airfryBGeo, airfryO: airfryOGeo, oven: ovenGeo, pctower: pctowerGeo, mixer: mixerGeo, hairiron: hairironGeo, tape: tapeGeo, scissors: scissorsGeo, lockbox: lockboxGeo, induct: inductGeo, board: boardGeo, bedtable: bedtableGeo, petcarrier: petcarrierGeo, petbowl: petbowlGeo, campchair: campchairGeo, styler: stylerGeo, projector: faceOut(projectorGeo), aispeaker: aispeakerGeo, showerbooth: showerBoothGeo, showerH: showerHGeo, showerR: showerRGeo, ebrush: ebrushGeo, patio: patioGeo, sunbed: sunbedGeo, charger: chargerGeo, tray: trayGeo, plant: plantGeo, perfume: perfumeGeo, candle: candleGeo, petri: petriGeo, flask: flaskGeo, beaker: beakerGeo, locker: lockerGeo, rack: rackGeo, tent: tentGeo, loft: loftBedGeo, yogamat: yogamatGeo, tub: tubGeo, robotst: robotstGeo };
 /* lying on the sun lounger (the back as raised, the legs out along it) and sitting on the patio set's front chair */
 const sunLie = () => S.source === 'box' && (S.look === 'sunbed' || S.look === 'mbed' || S.look === 'tub') && S.mode === 'use' && !carried() && S.place === 'floor';
 const tentIn = (p) => S.source === 'box' && S.look === 'tent' && S.mode === 'use' && !carried() && S.place === 'floor' && (dv('tpose') ?? 'sit') === p; // inside the tent: sitting up or lying on the pad

@@ -74,7 +74,7 @@ function kind() {
   if (S.look === 'tote' || S.look === 'hobo' || S.look === 'shopbag') return 'bag';
   if (S.screen || S.look === 'paper' || S.shape === 'ring') return 'flat';
   if (S.look === 'backpack') return 'pack';
-  if (S.look === 'rollator' || S.look === 'luggage' || S.look === 'trolley' || S.look === 'stroller' || S.look === 'cart' || S.look === 'shoptrolley' || S.look === 'wagon' || S.look === 'boxcart' || S.look === 'handtruck' || S.look === 'umbrellaL' || S.look === 'cane') return 'luggage';
+  if (S.look === 'rollator' || S.look === 'luggage' || S.look === 'trolley' || S.look === 'stroller' || S.look === 'cart' || S.look === 'shoptrolley' || S.look === 'wagon' || S.look === 'boxcart' || S.look === 'handtruck' || S.look === 'umbrellaL' || S.look === 'cane' || POLE_LOOKS.includes(S.look)) return 'luggage';
   if (S.look === 'tablelamp' || S.look === 'mushroom' || S.look === 'tasklamp') return 'lamp';
   if (S.shape === 'laptop' || S.look === 'keyboard') return 'laptop'; // a laptop or a keyboard: typed on, on a table or the desk
   if (S.shape === 'cup' || S.look === 'tumbler' || S.look === 'beer' || S.look === 'pet' || S.look === 'tocup' || S.look === 'case' || S.look === 'pouch') return 'small';
@@ -90,7 +90,8 @@ const plateUp = () => S.source === 'box' && (S.shape === 'plate' || S.pkey === '
 const plateHeld = () => S.source === 'box' && (S.shape === 'plate' || S.pkey === 'disc') && S.place === 'hand'; // held up like a sheet, its top face (the image) toward the eyes // a plate hangs flat on the wall, its thickness out from it
 const NO_AIR = ['styler', 'fridge', 'standac', 'wallac', 'kiosk']; // big appliances never float
 const wallOk = () => S.source === 'box' && ((S.look === 'shelf' && dv('mount') === 'wall') || S.look === 'tv' || S.look === 'paper' || S.look === 'window' || S.look === 'frame' || S.look === 'wallac' || (PRESETS[S.pkey] && PRESETS[S.pkey].place === 'wall') || S.shape === 'plate' || !!S.screen); // a sheet, a plate or a screen can hang on a wall
-const FLOOR_ONLY = ['recycle', 'foodrfid', 'binchute', 'kick', 'robotst', 'tub', 'display', 'vanity', 'rollator', 'foldchair', 'styler', 'mbed', 'night', 'bathshelf', 'campchair', 'pctower', 'fridge', 'standac', 'door', 'atm', 'vending', 'kiosk', 'phonebooth', 'evcharger', 'fuelpump', 'podium', 'pingpong', 'tennis', 'hoop', 'goal', 'bed', 'loft', 'tent', 'patio', 'sunbed', 'showerbooth', 'showerH', 'showerR', 'locker', 'wardrobe', 'ladder', 'cart', 'shoptrolley', 'stroller', 'wheelchair', 'scooter', 'bike', 'servebot', 'pendant', 'banner', 'signstand', 'aboard', 'fmirror', 'rack', 'wagon', 'boxcart', 'handtruck', 'washer', 'dishwasher', 'carseat', 'yogamat']; // room-sized, lived-in or rolling things: they stand on the floor, never up on a plinth or in the air
+const POLE_LOOKS = ['stickvac', 'broom', 'mop'];
+const FLOOR_ONLY = ['stickvac', 'broom', 'mop', 'recycle', 'foodrfid', 'binchute', 'kick', 'robotst', 'tub', 'display', 'vanity', 'rollator', 'foldchair', 'styler', 'mbed', 'night', 'bathshelf', 'campchair', 'pctower', 'fridge', 'standac', 'door', 'atm', 'vending', 'kiosk', 'phonebooth', 'evcharger', 'fuelpump', 'podium', 'pingpong', 'tennis', 'hoop', 'goal', 'bed', 'loft', 'tent', 'patio', 'sunbed', 'showerbooth', 'showerH', 'showerR', 'locker', 'wardrobe', 'ladder', 'cart', 'shoptrolley', 'stroller', 'wheelchair', 'scooter', 'bike', 'servebot', 'pendant', 'banner', 'signstand', 'aboard', 'fmirror', 'rack', 'wagon', 'boxcart', 'handtruck', 'washer', 'dishwasher', 'carseat', 'yogamat']; // room-sized, lived-in or rolling things: they stand on the floor, never up on a plinth or in the air
 const groundOnly = () => S.source === 'box' && (isFurniture() || FLOOR_ONLY.includes(S.look) || S.h * S.scale > 1500 || S.w * S.d * S.scale * S.scale > 1.2e6); // furniture someone sits at or in, and anything too big for a display plinth
 const tooBigFor = (p) => { if ((p === 'plinth' || p === 'air') && groundOnly()) return true; if (S.source !== 'box' || isFurniture()) return false; const W = S.w * S.scale, D = S.d * S.scale, H = S.h * S.scale; // mm: a thing plainly too big for the place
   if (p === 'hand') return Math.max(W, D, H) > 1000;
@@ -5386,6 +5387,7 @@ function controlWorld() {
   if (S.look === 'cart' && S.source === 'box') return new V3(0, sy + luggageHandle(), 0.05); // the cart's bar
   if (S.look === 'rollator' && S.source === 'box') return new V3(0, sy + luggageHandle(), -0.02); // between its two grips
   if (S.look === 'shoptrolley' && S.source === 'box') return new V3(0, sy + luggageHandle(), 0.0); // the trolley bag's handle
+  if (POLE_LOOKS.includes(S.look) && S.source === 'box' && holder.userData.grip) return holder.userData.grip.p.clone().multiplyScalar(S.scale).add(new V3(0, sy, 0)); // where the hand closes on the pole
   if ((S.look === 'umbrellaL' || S.look === 'cane') && S.source === 'box') { const P2 = dims(); return new V3(S.look === 'cane' ? P2.W * 0.55 : 0.045 * 1.5 * S.scale, sy + luggageHandle() - 0.012 * S.scale, -P2.D / 2); } // the handle's top
   if (S.look === 'wagon' && S.source === 'box') return new V3(0, sy + luggageHandle() - 0.035 * S.scale, 0.065 * S.scale); // the wagon's D grip
   if ((S.look === 'boxcart' || S.look === 'handtruck') && S.source === 'box') return new V3(0, sy + luggageHandle(), (S.look === 'boxcart' ? 0.008 : -0.025) * S.scale); // the cart's grip bar
@@ -5978,6 +5980,16 @@ function planHands() {
       S.plan = { kind: 'bar', hp, F, W: bar.clone().sub(inHand(F, c)) };
     }
     S.pressLocal = bar;
+  } else if (POLE_LOOKS.includes(S.look) && S.source === 'box' && holder.userData.grip) { // a pole (a vacuum's grip, a broom's or a mop's handle): the fist round it, its axis across the palm, thumb up; a broom and a mop in both hands, the left lower down
+    const k = S.scale, gp = holder.userData.grip, top = human.worldToLocal(controlWorld()), o = human.worldToLocal(holder.localToWorld(new V3())), axH = human.worldToLocal(holder.localToWorld(gp.ax.clone())).sub(o).normalize(), rr = gp.r * k;
+    const Fr = (s) => { const n = new V3(-s, 0, 0).addScaledVector(axH, s * axH.x).normalize(); return handFrame(n, new V3().crossVectors(axH, n).multiplyScalar(-s)); };
+    const F0 = Fr(-1), Z0 = new V3().crossVectors(F0.x, F0.y).normalize(), to0 = (v) => new V3(v.dot(F0.x), v.dot(F0.y), v.dot(Z0)), axh = to0(axH).normalize(), c = new V3(HD.palmT / 2 + rr + 0.0015, 0.55 * HD.palmLen, 0);
+    const sdfP = (x, y, z) => { const q = new V3(x, y, z).sub(c); q.addScaledVector(axh, -q.dot(axh)); return q.length() - rr; };
+    const f = HD.fingers.map((g) => solveClear({ sdf3: sdfP }, new V3(0, g.y, g.z), UP, FAX, g.L, g.r, [95, 105, 85]));
+    const hp = { f, ...thumbRest(HD, sdfP, f, new V3(0.55, 0.45, -0.7), c.clone().add(new V3(0, -0.01, -0.03))) };
+    if (gp.two) S.plan = { kind: 'bar2', hp, side: (s) => { const Fs = Fr(s); return { F: Fs, W: top.clone().addScaledVector(axH, s < 0 ? 0 : gp.two * k).sub(inHand(Fs, c)) }; } };
+    else S.plan = { kind: 'bar', hp, F: F0, W: top.clone().sub(inHand(F0, c)), sh: { sdf3: sdfP } };
+    S.pressLocal = top;
   } else if (['rollator', 'luggage', 'trolley', 'stroller', 'cart', 'shoptrolley', 'wagon', 'boxcart', 'handtruck', 'umbrellaL', 'cane', 'kick'].includes(S.look) && S.source === 'box') { // the trolley handle's bar in an overhand grip, fingers wrapped round it (a stroller's in both hands)
     const k = S.scale, bar = human.worldToLocal(controlWorld()), F = handFrame(new V3(0, -1, 0), new V3(0.05, -0.25, 1)), Zh = new V3().crossVectors(F.x, F.y).normalize();
     // the grip as made, in hand space: a suitcase's handle a rounded box 24 mm tall, 32 mm deep (corners 10 mm), a trolley's a 28 mm rod; it runs across the body
