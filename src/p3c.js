@@ -3532,15 +3532,59 @@ function posGeo(group, W, D, H) {
 /* a card terminal on the counter: a wedge, its keypad low at the front, the screen high at the back with the contactless mark; a card slot at its front */
 let TAP_TEX = null;
 function tapTex() { if (TAP_TEX) return TAP_TEX; const c = document.createElement('canvas'); c.width = 256; c.height = 320; const g = c.getContext('2d'); g.fillStyle = '#0d1a24'; g.fillRect(0, 0, 256, 320); g.strokeStyle = '#ffffff'; g.lineWidth = 9; g.lineCap = 'round'; for (let i = 0; i < 4; i++) { g.beginPath(); g.arc(80, 140, 24 + i * 22, -0.75, 0.75); g.stroke(); } g.fillStyle = '#ffffff'; g.font = '600 30px Inter, Pretendard, sans-serif'; g.textAlign = 'center'; g.fillText('TAP', 150, 270); TAP_TEX = new THREE.CanvasTexture(c); TAP_TEX.colorSpace = THREE.SRGBColorSpace; return TAP_TEX; }
+function payTex(port) { // a payment screen: the amount at the top, the ways to pay as tiles under it (or, upright, "insert the card" over a card picture)
+  const k = port ? 'p' : 'l'; PAY_TEX[k] = PAY_TEX[k] || (() => { const c = document.createElement('canvas'); c.width = port ? 300 : 400; c.height = port ? 400 : 300; const g = c.getContext('2d'), w = c.width, h = c.height;
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); g.fillStyle = '#16181b'; g.font = '700 26px Pretendard, Inter, sans-serif'; g.fillText('12,500원', 24, 52); g.font = '400 15px Pretendard, Inter, sans-serif'; g.fillStyle = '#7b8088'; g.fillText(port ? '총 결제금액' : '결제할게요', 24, 26);
+    g.fillStyle = '#eef0f3'; g.fillRect(0, 74, w, 2);
+    if (port) { g.fillStyle = '#16181b'; g.font = '600 20px Pretendard, Inter, sans-serif'; g.textAlign = 'center'; g.fillText('카드를 끝까지 넣어주세요', w / 2, 140); g.fillStyle = '#dfe3e8'; g.beginPath(); g.roundRect(w / 2 - 55, 180, 110, 170, 12); g.fill(); g.fillStyle = '#2f7cf6'; g.fillRect(w / 2 - 22, 330, 44, 20); g.beginPath(); g.moveTo(w / 2, 375); g.lineTo(w / 2 - 12, 360); g.lineTo(w / 2 + 12, 360); g.fill(); }
+    else { const cols = ['#2f7cf6', '#f5a623', '#2f7cf6', '#27ae60', '#7b8088', '#7b8088']; for (let i = 0; i < 6; i++) { const x = 24 + (i % 3) * 122, y = 104 + Math.floor(i / 3) * 92; g.fillStyle = '#f3f5f8'; g.beginPath(); g.roundRect(x, y, 108, 78, 10); g.fill(); g.fillStyle = cols[i]; g.fillRect(x + 42, y + 18, 24, 18); g.fillStyle = '#3a3e44'; g.font = '500 13px Pretendard, Inter, sans-serif'; g.textAlign = 'center'; g.fillText(['카드', '현금', '간편결제', '상품권', '모바일', '포인트'][i], x + 54, y + 60); g.textAlign = 'left'; } }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; })();
+  return PAY_TEX[k];
+}
+const PAY_TEX = {};
+/* a card terminal, three kinds (by preset): 'keypad' a small desk unit lying down, a small screen at its back, a 4 x 4 keypad and the red, yellow and green
+   keys in front, the chip slot across its nose (Ingenico Desk style); 'flat' a big touch screen laid back on a wedge base, the card slot under its front edge;
+   'stand' the same screen stood up portrait on a small foot, the slot at the screen's foot. The finger presses the keys or the screen */
+const cardKind = () => (S.pkey === 'cardtermF' ? 'flat' : S.pkey === 'cardtermU' ? 'stand' : 'keypad');
 function cardTermGeo(group, W, D, H) {
-  const own = meshIn(group), dark = new THREE.MeshStandardMaterial({ color: 0x26272a, roughness: 0.5 }), s = new THREE.Shape(), lo = H * 0.42;
-  s.moveTo(0, 0); s.lineTo(0, lo); s.lineTo(-D * 0.5, lo + (H - lo) * 0.25); s.lineTo(-D, H); s.lineTo(-D, 0); s.closePath();
-  own(new THREE.ExtrudeGeometry(s, { depth: W, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 2 }).rotateY(-Math.PI / 2).translate(W / 2, 0, 0), mats.foam); // the wedge (its side profile run across its width)
-  const a1 = Math.atan2((H - lo) * 0.25, D * 0.5), a2 = Math.atan2((H - lo) * 0.75, D * 0.5);
-  keyGrid(own, new THREE.MeshStandardMaterial({ color: 0xe9eaec, roughness: 0.5 }), 3, 4, 0.012, 0.004, 0, 0, 0, (g, x, y) => g.rotateX(-Math.PI / 2 + a1).translate(x, lo + (H - lo) * 0.125 + 0.006, -D * 0.25 - y)); // the keypad
-  const sm = new THREE.Mesh(new THREE.PlaneGeometry(W * 0.72, D * 0.38).rotateX(-Math.PI / 2 + a2).translate(0, lo + (H - lo) * 0.625 + 0.005, -D * 0.75), new THREE.MeshBasicMaterial({ map: tapTex() })); sm.userData.own = true; group.add(sm); // the screen
-  group.userData.ctrlPt = new V3(0, lo + (H - lo) * 0.625 + 0.006, -D * 0.75); group.userData.ctrlTilt = Math.PI / 2 - a2; // the touch marker lies on the screen
-  own(new THREE.BoxGeometry(W * 0.7, 0.004, 0.01).translate(0, lo * 0.55, 0.003), dark); // the card slot
+  const own = meshIn(group), kind = cardKind(), dark = new THREE.MeshStandardMaterial({ color: 0x1e2023, roughness: 0.45 }), glass = new THREE.MeshStandardMaterial({ color: 0x0c0d0f, roughness: 0.15 }), V2 = THREE.Vector2;
+  const prism = (pts, mat, bev = 0.004) => own(new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([z, y]) => new V2(z, y))), { depth: W - 2 * bev, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: 3 }).rotateY(-Math.PI / 2).translate(W / 2 - bev, 0, 0), mat); // a side profile (z back is −, y up) run across the width, its edges rounded
+  if (kind === 'keypad') {
+    const yf = H * 0.5, yb = H * 0.86, zs = -D * 0.8, a = Math.atan2(yb - yf, D * 0.8 - 0.004); // the top slopes up from the nose to the screen; behind it the printer hump
+    prism([[-0.004, 0.004], [-0.004, yf - 0.004], [zs, yb], [-D + 0.012, H - 0.004], [-D + 0.004, H * 0.5], [-D + 0.004, 0.004]], mats.foam);
+    own(new RoundedBoxGeometry(W * 0.9, 0.006, D * 0.1, 2, 0.002).translate(0, 0.003, -0.02), dark); // the nose's rubber lip, under the slot
+    own(new THREE.BoxGeometry(W * 0.7, 0.003, 0.006).translate(0, yf * 0.42, -0.0015), dark); // the chip slot across the nose
+    const T = (u, v) => new V3(0, yf + (yb - yf) * (u / (D * 0.8)) + 0.0045, -u).add(new V3(v, 0, 0)), rot = (g) => g.rotateX(-a); // a point on the sloping deck, u back from the nose, v across
+    const key = (u, v, w, d, m, h = 0.004) => { const p = T(u, v); own(rot(new RoundedBoxGeometry(w, h, d, 2, Math.min(w, d) * 0.28)).translate(p.x, p.y, p.z), m); };
+    { const p = T(0.122, 0); own(rot(new RoundedBoxGeometry(W * 0.86, 0.003, 0.05, 2, 0.004)).translate(p.x, p.y - 0.002, p.z), glass); const sc = new THREE.Mesh(rot(new THREE.PlaneGeometry(W * 0.74, 0.04).rotateX(-Math.PI / 2)).translate(p.x, p.y + 0.0004, p.z), new THREE.MeshBasicMaterial({ map: payTex(false) })); sc.userData.own = true; group.add(sc); } // the small screen near the back, under black glass
+    const kg = new THREE.MeshStandardMaterial({ color: 0x5b5f66, roughness: 0.55 }), kw = W * 0.2, kd = 0.0105, gx = W * 0.25;
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) key(0.032 + r * 0.0148, (c - 1) * gx, kw, kd, kg); // 1–9, *, 0, #
+    for (let c = 0; c < 4; c++) key(0.0925, (c - 1.5) * W * 0.21, W * 0.16, 0.0075, kg); // the menu keys under the screen
+    [[0xd8342b, -1], [0xf2c230, 0], [0x2ea44f, 1]].forEach(([col, c]) => key(0.015, c * gx, kw, 0.0105, new THREE.MeshStandardMaterial({ color: col, roughness: 0.45 }))); // cancel, correct, OK
+    const p = T(0.032 + 0.0148, 0); group.userData.ctrlPt = new V3(0, p.y + 0.003, p.z); group.userData.ctrlTilt = Math.PI / 2 - a; // the finger on the keypad's middle (5)
+  } else if (kind === 'flat') {
+    const yl = H * 0.36, a = Math.atan2(H - yl, D * 0.82); // a wedge base, its top laid back about 30°: the screen on it, overhanging the front a little
+    prism([[-0.012, 0.004], [-0.012, yl], [-D + 0.004, H - 0.01], [-D + 0.004, 0.004]], mats.foam);
+    own(new THREE.BoxGeometry(W * 0.5, 0.004, 0.004).translate(0, yl * 0.45, -0.0105), dark); // the card slot in the base's front
+    own(new RoundedBoxGeometry(W * 0.06, 0.004, 0.002, 1, 0.001).translate(0, 0.012, -0.0105), dark); // the speaker slit
+    const L = Math.hypot(H - yl, D * 0.82) + 0.016, cy = (yl + H) / 2 + 0.004, cz = -0.012 - D * 0.41;
+    const pg = new THREE.Group(); pg.position.set(0, cy, cz); pg.rotation.x = -(Math.PI / 2 - a); group.add(pg); const Pm = meshIn(pg);
+    Pm(new RoundedBoxGeometry(W, L, 0.014, 4, 0.01).translate(0, 0, 0.007), mats.foam); // the screen's case
+    Pm(new RoundedBoxGeometry(W - 0.022, L - 0.022, 0.002, 2, 0.006).translate(0, 0, 0.0142), glass);
+    { const sc = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.03, L - 0.03), new THREE.MeshBasicMaterial({ map: payTex(false) })); sc.position.z = 0.0155; sc.userData.own = true; pg.add(sc); }
+    pg.updateMatrix(); group.userData.ctrlPt = new V3(0, -L * 0.12, 0.016).applyMatrix4(pg.matrix); group.userData.ctrlTilt = Math.PI / 2 - a; // the finger on a tile low on the screen
+  } else {
+    const fh = 0.03, t = deg(16), pw = W, ph = (H - fh) / Math.cos(t), pd = 0.016; // a low foot, the portrait screen leant back 16° on it, a wedge behind holding it
+    own(new RoundedBoxGeometry(W, fh, D, 3, 0.012).translate(0, fh / 2, -D / 2), mats.foam); // the foot
+    const pg = new THREE.Group(); pg.position.set(0, fh - 0.004, -0.03); pg.rotation.x = -t; group.add(pg); const Pm = meshIn(pg);
+    Pm(new RoundedBoxGeometry(pw, ph, pd, 4, 0.012).translate(0, ph / 2, -pd / 2), mats.foam); // the screen's case
+    Pm(new RoundedBoxGeometry(pw - 0.02, ph * 0.78, 0.002, 2, 0.006).translate(0, ph * 0.56, 0.0002), glass);
+    { const sc = new THREE.Mesh(new THREE.PlaneGeometry(pw - 0.03, ph * 0.74), new THREE.MeshBasicMaterial({ map: payTex(true) })); sc.position.set(0, ph * 0.56, 0.0014); sc.userData.own = true; pg.add(sc); }
+    Pm(new THREE.BoxGeometry(pw * 0.55, 0.004, 0.004).translate(0, ph * 0.08, 0.0005), dark); // the card slot along its foot
+    Pm(new THREE.CylinderGeometry(0.0025, 0.0025, 0.002, 16).rotateX(Math.PI / 2).translate(0, ph - 0.008, 0.0004), glass); // the camera
+    { const bz = -0.03 - pd, bh = (H - fh) * 0.62, bd = Math.min(D - 0.05, 0.11); prism([[bz, fh - 0.004], [bz - bh * Math.tan(t) + 0.002, fh + bh], [bz - bd, fh - 0.004]], mats.foam, 0.003); } // the wedge holding it from behind
+    pg.updateMatrix(); group.userData.ctrlPt = new V3(0, ph * 0.5, 0.002).applyMatrix4(pg.matrix); group.userData.ctrlTilt = t; // the finger on the screen's middle
+  }
 }
 /* drinks: a brown beer bottle, a can, a big PET bottle (W x H, round) */
 /* a takeaway cup: a tapered cup (paper, or clear PET with iced coffee in it), a rolled rim, a flat lid with a sip slot or a domed one with a
@@ -5442,7 +5486,6 @@ function controlWorld() {
   if (S.look === 'wagon' && S.source === 'box') return new V3(0, sy + luggageHandle() - 0.035 * S.scale, 0.065 * S.scale); // the wagon's D grip
   if ((S.look === 'boxcart' || S.look === 'handtruck') && S.source === 'box') return new V3(0, sy + luggageHandle(), (S.look === 'boxcart' ? 0.008 : -0.025) * S.scale); // the cart's grip bar
   if (S.look === 'powerstrip' && S.source === 'box' && holder.userData.switchPt) return holder.userData.switchPt.clone().multiplyScalar(S.scale).add(new V3(0, sy, 0)); // the back of the plug, pushed home in a socket
-  if (S.look === 'cardterm' && S.source === 'box') { const P2 = dims(); return new V3(0, sy + P2.H * 0.84, -P2.D * 0.75); } // over its screen
   if (S.look === 'door' && S.source === 'box' && holder.userData.handle) return holder.userData.handle.clone().multiplyScalar(S.scale).add(new V3(0, sy, 0)); // a door: its lever (off to one side, further on a wide door)
   if (S.source === 'box' && S.look === 'dmirror' && holder.userData.handle) return holder.userData.handle.clone().multiplyScalar(S.scale).add(new V3(0, sy, 0)); // a desk mirror: its stand
   if (S.source === 'box' && S.look === 'kettle' && holder.userData.handle) return holder.userData.handle.clone().multiplyScalar(S.scale).add(new V3(0, sy, 0)); // a kettle: its handle
@@ -6086,9 +6129,6 @@ function planHands() {
     S.cupLocal = human.worldToLocal(new V3(0, Math.max(c.y - 0.084, SURF[S.place] + 0.052), 0.058)); // under the outlet (35 mm out), far enough off the front that the fingers round the cup's back miss it
     const hp = pointPose(), pts = fingerPts(HD, hp)[0], dir = new V3().subVectors(pts[3], pts[2]).normalize();
     S.plan.press2 = { hp, tip: pts[3].clone().addScaledVector(dir, HD.fingers[0].r[2] * 0.8), at: human.worldToLocal(frontButton() ? product.localToWorld(buttonPoint().add(new V3(0, 0, 0.006))) : product.localToWorld(buttonPoint()).add(new V3(0, 0.004, 0))) }; // on its face: just off the front, or just over the top
-  } else if (S.look === 'cardterm' && S.source === 'box') { // a phone held flat in the palm, its back laid over the screen
-    S.plan = { kind: 'press', hp: flatPose(), tip: new V3(-(HD.palmT / 2 + 0.012), HD.palmLen * 0.95, 0) };
-    S.pressLocal = human.worldToLocal(c.clone().add(new V3(0, 0.006, 0)));
   } else if (binLike() && S.source === 'box' && dv('op') === 'sensor') { // the open hand held over the sensor, not touching it
     S.plan = { kind: 'press', hp: flatPose(), tip: new V3(HD.palmT / 2, HD.palmLen * 0.55, 0) };
     S.pressLocal = human.worldToLocal(c.clone().add(new V3(0, 0.1, 0)));

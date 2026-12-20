@@ -1212,7 +1212,7 @@ function paperBallMesh() { // a crumpled sheet of paper, about 6cm across
   g.computeVertexNormals(); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xf2efe8, roughness: 0.95, flatShading: true })); m.castShadow = true; return m;
 }
 function handThingStep() {
-  const plug = holder.userData.plug, ball = !!(S.plan && S.plan.ball), tap = S.source === 'box' && (S.look === 'cardterm' || ball) && S.mode === 'use' && S.plan && S.plan.kind === 'press';
+  const plug = holder.userData.plug, ball = !!(S.plan && S.plan.ball), tap = S.source === 'box' && ball && S.mode === 'use' && S.plan && S.plan.kind === 'press';
   const want = anim.played && S.mode === 'use' && S.plan && S.plan.kind === 'press' && (plug || tap);
   if (!want) { if (handThing) { handThing.parent && handThing.parent.remove(handThing); handThing = null; } if (plug) plug.visible = false; return; }
   const home = plug && (anim.phase !== 'reach' || anim.reach >= 0.999);

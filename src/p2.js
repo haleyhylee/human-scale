@@ -247,7 +247,9 @@ const PRESETS = {
   ordertab: { name: '테이블 주문 태블릿', en: 'Table-order tablet', shape: 'box', look: 'ordertab', w: 250, d: 150, h: 335, place: 'table', face: 'front', ctrl: 250, action: 'press', posture: 'sit' }, // a 10-inch tablet on a stand at the table's edge: the diner, seated, taps the menu (ctrl: the screen's middle)
   ordertab8: { name: '테이블 주문 태블릿 (8인치)', en: 'Table-order tablet, 8"', shape: 'box', look: 'ordertab', w: 215, d: 150, h: 310, place: 'table', face: 'front', ctrl: 235, action: 'press', posture: 'sit' },
   pager: { name: '진동벨', en: 'Restaurant pager', shape: 'box', look: 'pager', w: 80, d: 80, h: 22, place: 'table', face: 'top', ctrl: 22, action: 'press', posture: 'sit' }, // the buzzer handed over with the order: Play buzzes it, the hand comes to stop it
-  cardterm: { name: '카드 결제기', en: 'Card terminal', shape: 'box', look: 'cardterm', w: 85, d: 180, h: 75, place: 'counter', face: 'top', ctrl: 75, action: 'press' }, // a wedge: keypad at the front, the screen with the contactless mark at the back; Play taps a phone on it
+  cardterm: { name: '카드 단말기 (버튼형)', en: 'Card terminal, keypad', shape: 'box', look: 'cardterm', w: 85, d: 185, h: 62, place: 'counter', face: 'top', ctrl: 50, action: 'press' }, // lying down: a small screen, a keypad and the coloured keys, the chip slot across its nose (Ingenico Desk style)
+  cardtermF: { name: '카드 단말기 (큰 화면 눕힌형)', en: 'Card terminal, screen laid back', shape: 'box', look: 'cardterm', w: 190, d: 170, h: 115, place: 'counter', face: 'top', ctrl: 85, action: 'press' }, // a big touch screen laid back on a wedge, the card slot in its front
+  cardtermU: { name: '카드 단말기 (큰 화면 세운형)', en: 'Card terminal, upright screen', shape: 'box', look: 'cardterm', w: 150, d: 140, h: 225, place: 'counter', face: 'front', ctrl: 120, action: 'press' }, // the screen stood up portrait on a foot, the card slot at its foot
   servebot: { name: '서빙로봇', en: 'Serving robot', shape: 'box', look: 'servebot', w: 500, d: 520, h: 1300, place: 'floor', face: 'front', ctrl: 1000, action: 'press', noHand: true }, // trays in tiers between two pillars, a screen up top: the dish taken off the top tray
   dishwasher: { name: '식기세척기 빌트인', en: 'Built-in dishwasher', shape: 'box', look: 'dishwasher', w: 598, d: 570, h: 815, place: 'floor', face: 'front', ctrl: 805, action: 'press', noHand: true }, // under the worktop: a door that drops open on Play, two racks inside
   dishwasherT: { name: '식기세척기 탁상형', en: 'Countertop dishwasher', shape: 'box', look: 'dishwasher', w: 550, d: 500, h: 440, place: 'counter', face: 'front', ctrl: 428, action: 'press', noHand: true }, // on the worktop (6 place settings): a cabinet of its own, a glass-windowed door that drops open on Play
@@ -485,6 +487,7 @@ const FAMILIES = {
   changer: { ko: '기저귀 교환대', en: 'Changing table', sizes: [['changer', '서랍장형', 'On a chest'], ['changerW', '벽걸이 (공공 화장실)', 'Wall, fold-down']] },
   shadow: { ko: '아이섀도우', en: 'Eyeshadow', sizes: [['shadow1', '1구 원형', 'Single, round'], ['shadow4', '4구', '4 pans'], ['shadow10', '10구', '10 pans'], ['shadow12', '12구', '12 pans']] },
   swimring: { ko: '튜브', en: 'Swim ring', sizes: [['ringA', '성인', 'Adult'], ['ringK', '어린이', 'Child'], ['buoy', '구명 튜브', 'Lifebuoy']] },
+  cardterm: { ko: '카드 단말기', en: 'Card terminal', sizes: [['cardterm', '버튼형', 'Keypad'], ['cardtermF', '큰 화면 눕힌형', 'Screen, laid back'], ['cardtermU', '큰 화면 세운형', 'Screen, upright']] },
   ordertab: { ko: '테이블 주문 태블릿', en: 'Table-order tablet', sizes: [['ordertab', '10인치', '10"'], ['ordertab8', '8인치', '8"']] },
   carton: { ko: '화장품 단상자', en: 'Cosmetics carton', sizes: [['carton', '기본', 'Standard'], ['cartonW', '넓은형', 'Wide']] },
   salonch: { ko: '미용실 의자', en: 'Salon chair', sizes: [['salon', '높이조절 의자', 'Styling chair'], ['shampoo', '샴푸 의자', 'Shampoo chair']] },
@@ -534,7 +537,7 @@ const PRESET_GROUPS = [
   [['가방·캐리어', 'Bags & luggage'], ['wallet', 'fam:pouch', 'pencase', 'ecobag', 'hobo', 'backpack', 'fam:luggage', 'shoptrolley', 'cart', 'wagon', 'boxcart', 'handtruck', 'fam:parcel']],
   [['욕실', 'Bathroom'], ['toilet', 'bidet', 'basin', 'showerbooth', 'fam:tub', 'fam:shower', 'fam:bathshelf', 'ebrush', 'fam:shaver', 'fam:comb', 'fam:hmirror', 'fam:troll']],
   [['홈·소품', 'Home & objects'], ['tray', 'fam:plant', 'perfume', 'candle', 'patio', 'rail', 'fam:salonch', 'sunbed', 'fam:swimring', 'tent', 'campchair', 'petcarrier', 'fam:petbowl', 'fam:tissue', 'fam:babybath', 'fam:changer', 'tape', 'scissors', 'petri', 'flask', 'beaker']],
-  [['공공 시설', 'Public'], ['atm', 'vending', 'elevcall', 'doorlock', 'kiosk', 'pos', 'cardterm', 'fam:ordertab', 'pager', 'servebot', 'phonebooth', 'evcharger', 'fuelpump', 'podium', 'strap', 'busbell', 'fam:pubbin']], [['스포츠', 'Sports'], ['fam:racket', 'pingpong', 'tennis', 'hoop', 'goal', 'yogamat', 'treadmill']], // buttons and slots at a fixed height: who can reach them
+  [['공공 시설', 'Public'], ['atm', 'vending', 'elevcall', 'doorlock', 'kiosk', 'pos', 'fam:cardterm', 'fam:ordertab', 'pager', 'servebot', 'phonebooth', 'evcharger', 'fuelpump', 'podium', 'strap', 'busbell', 'fam:pubbin']], [['스포츠', 'Sports'], ['fam:racket', 'pingpong', 'tennis', 'hoop', 'goal', 'yogamat', 'treadmill']], // buttons and slots at a fixed height: who can reach them
   [['문·창문·계단', 'Doors, windows & stairs'], ['door', 'window', 'stairs']],
   [['탈것·이동', 'Getting around'], ['fam:bike', 'kick', 'scooter', 'skateboard', 'stroller', 'rollator', 'carseat']],
 ];
