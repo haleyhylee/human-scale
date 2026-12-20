@@ -91,6 +91,8 @@ const plateHeld = () => S.source === 'box' && (S.shape === 'plate' || S.pkey ===
 const NO_AIR = ['styler', 'fridge', 'standac', 'wallac', 'kiosk']; // big appliances never float
 const wallOk = () => S.source === 'box' && ((S.look === 'shelf' && dv('mount') === 'wall') || S.look === 'tv' || S.look === 'paper' || S.look === 'window' || S.look === 'frame' || S.look === 'wallac' || (PRESETS[S.pkey] && PRESETS[S.pkey].place === 'wall') || S.shape === 'plate' || !!S.screen || isProp()); // a sheet, a plate or a screen can hang on a wall; so can a plain mockup solid (a thin cylinder: a wall clock)
 const POLE_LOOKS = ['stickvac', 'broom', 'mop', 'squeegee'];
+const umbOpenL = () => S.look === 'umbrellaL' && S.source === 'box' && anim.played; // a long umbrella opened: held upright by its crook's straight, like a pole
+const poleHeld = () => (POLE_LOOKS.includes(S.look) || umbOpenL()) && S.source === 'box' && !!holder.userData.grip;
 const heldKind = () => S.source === 'box' && kind() === 'luggage' && !ctrlOff() && S.place === 'floor'; // a thing one holds while it stands on the floor (a pole, a cane, a suitcase, a stroller): in the hand in every mode, never left standing beside the person
 const FLOOR_ONLY = ['rail', 'shampoo', 'salon', 'treadmill', 'stairs', 'squeegee', 'stickvac', 'broom', 'mop', 'recycle', 'foodrfid', 'binchute', 'kick', 'robotst', 'tub', 'display', 'vanity', 'rollator', 'foldchair', 'styler', 'mbed', 'night', 'bathshelf', 'campchair', 'pctower', 'fridge', 'standac', 'door', 'atm', 'vending', 'kiosk', 'phonebooth', 'evcharger', 'fuelpump', 'podium', 'pingpong', 'tennis', 'hoop', 'goal', 'bed', 'loft', 'tent', 'patio', 'sunbed', 'showerbooth', 'showerH', 'showerR', 'locker', 'wardrobe', 'ladder', 'cart', 'shoptrolley', 'stroller', 'wheelchair', 'scooter', 'bike', 'servebot', 'pendant', 'banner', 'signstand', 'aboard', 'fmirror', 'rack', 'wagon', 'boxcart', 'handtruck', 'washer', 'dishwasher', 'carseat', 'yogamat']; // room-sized, lived-in or rolling things: they stand on the floor, never up on a plinth or in the air
 const groundOnly = () => S.source === 'box' && (isFurniture() || FLOOR_ONLY.includes(S.look) || S.h * S.scale > 1500 || S.w * S.d * S.scale * S.scale > 1.2e6); // furniture someone sits at or in, and anything too big for a display plinth
@@ -3602,22 +3604,42 @@ function tapPhoneMesh() { const g = new THREE.Group(), o = meshIn(g); o(new Roun
 function umbrellaGeo(group, W, D, H) {
   const own = meshIn(group), R = W / 2, cz = -D / 2, hh = Math.min(0.1, H * 0.32), grip = new THREE.MeshStandardMaterial({ color: 0x222325, roughness: 0.7 }), V2 = THREE.Vector2;
   own(new THREE.CylinderGeometry(R * 0.55, R * 0.62, hh, 28).translate(0, hh / 2, cz), grip); // the handle
+  const fold = new THREE.Group(); group.add(fold); const fo = meshIn(fold); // folded: the canopy wrapped round the shaft, strapped
   const pts = [new V2(0.004, hh), new V2(R * 0.9, hh + 0.01)]; for (let i = 1; i <= 8; i++) { const t = i / 8; pts.push(new V2(R * (0.9 + 0.1 * Math.sin(t * Math.PI * 0.6)) * (1 - 0.55 * t * t), hh + 0.01 + (H - hh - 0.03) * t)); } pts.push(new V2(0.003, H - 0.02));
   const g = new THREE.LatheGeometry(pts, 48), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getZ(i), p.getX(i)), k = 1 + 0.05 * Math.cos(a * 8); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); } g.computeVertexNormals(); // the pleats
-  own(g.translate(0, 0, cz), mats.foam);
-  own(new THREE.CylinderGeometry(R * 0.93, R * 0.93, 0.02, 28).translate(0, hh + (H - hh) * 0.45, cz), mats.foam); // the strap
-  own(new THREE.CylinderGeometry(0.0035, 0.003, 0.03, 10).translate(0, H - 0.015, cz), steel); // the tip
+  fo(g.translate(0, 0, cz), mats.foam);
+  fo(new THREE.CylinderGeometry(R * 0.93, R * 0.93, 0.02, 28).translate(0, hh + (H - hh) * 0.45, cz), mats.foam); // the strap
+  fo(new THREE.CylinderGeometry(0.0035, 0.003, 0.03, 10).translate(0, H - 0.015, cz), steel); // the tip
+  // opened (Play): the shaft pulled out of the handle to about twice the folded length, the canopy spread over it, about 95 cm across
+  const L = Math.max(0.3, H * 1.75), ext = H * 2, cloth = Object.assign(mats.foam.clone(), { side: THREE.DoubleSide }); cloth.color = mats.foam.color;
+  const shaft = own(new THREE.CylinderGeometry(0.0045, 0.0045, 1, 12), steel), cap = own(new THREE.CylinderGeometry(0.0035, 0.003, 0.025, 10), steel);
+  const rig = canopyRig(group, { at: new V3(0, H, cz), L, rise: L * 0.32, h0: 0.008, ribs: 8, u0: 0.012, sag: L * 0.02, cloth, ribMat: steel, ribR: 0.0022, runR: 0.009, runH: 0.03, runY: -L * 0.5, closed: 88 });
+  const set = (s) => { const e = smooth01(s / 0.35), o = smooth01((s - 0.35) / 0.65), top = (H - 0.02) + (hh + ext - (H - 0.02)) * e, k = (H - hh - 0.03) / L + (1 - (H - hh - 0.03) / L) * e;
+    fold.visible = s <= 0.01; rig.g.visible = shaft.visible = cap.visible = s > 0.01;
+    rig.g.position.y = top; rig.g.scale.setScalar(k); rig.set(o); shaft.scale.y = top - hh; shaft.position.set(0, (top + hh) / 2, cz); cap.position.set(0, top + 0.0125, cz); };
+  set(0); group.userData.canopy = { set, dur: 2.2 };
 }
-/* a long umbrella, furled, stood on its tip: the J of its handle at the top, curling to the side (ctrl: the top of the crook) */
+/* a long umbrella, furled, stood on its tip: the J of its handle at the top, curling to the side (ctrl: the top of the crook). On Play it is turned over
+   in the hand by its crook, the tip up, and opened over the hand */
 function umbrellaLGeo(group, W, D, H) {
-  const own = meshIn(group), R = Math.min(W, 0.07) / 2, cz = -D / 2, wood = new THREE.MeshStandardMaterial({ color: 0x5b3a22, roughness: 0.45 }), V2 = THREE.Vector2, top = H - 0.18;
+  const R = Math.min(W, 0.07) / 2, cz = -D / 2, wood = new THREE.MeshStandardMaterial({ color: 0x5b3a22, roughness: 0.45 }), V2 = THREE.Vector2, top = H - 0.18;
+  const A = S.A, head = A ? (A.seated ? A.seatTop + A.H - A.hipY : A.H) / S.scale : 0, gy = H + 0.09, lift = A ? head + 0.2 - (H - 0.155) - gy : 0; // opened, lifted to chest height so the canopy clears the head
+  const lifter = new THREE.Group(); group.add(lifter);
+  const flip = new THREE.Group(); flip.position.set(0, H, cz); lifter.add(flip); const inner = new THREE.Group(); inner.position.set(0, -H, -cz); flip.add(inner); const own = meshIn(inner); // turned over round the crook's top, where the hand holds it
   own(new THREE.CylinderGeometry(0.004, 0.004, 0.06, 10).translate(0, 0.03, cz), steel); // the ferrule
+  const furl = new THREE.Group(); inner.add(furl);
   const pts = [new V2(0.004, 0.05)]; for (let i = 0; i <= 10; i++) { const t = i / 10; pts.push(new V2(R * Math.sin(Math.PI * Math.min(1, t * 1.15)) ** 0.6 * (1 - 0.25 * t), 0.05 + (top - 0.05) * t)); } pts.push(new V2(0.006, top));
   const g = new THREE.LatheGeometry(pts, 40), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getZ(i), p.getX(i)), k = 1 + 0.06 * Math.cos(a * 8); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); } g.computeVertexNormals();
-  own(g.translate(0, 0, cz), mats.foam); // the furled canopy
-  own(new THREE.CylinderGeometry(0.006, 0.006, 0.08, 12).translate(0, top + 0.04, cz), steel); // the shaft up to the handle
+  meshIn(furl)(g.translate(0, 0, cz), mats.foam); // the furled canopy
+  own(new THREE.CylinderGeometry(0.006, 0.006, top + 0.08 - 0.06, 12).translate(0, (top + 0.08 + 0.06) / 2, cz), steel); // the shaft, from the tip up to the handle
   const r = 0.045, c = new THREE.CatmullRomCurve3([new V3(0, top + 0.07, cz), new V3(0, H - r, cz), new V3(r * 0.3, H - r * 0.1, cz), new V3(r, H, cz), new V3(r * 1.7, H - r * 0.1, cz), new V3(2 * r, H - r, cz), new V3(2 * r, H - r * 1.6, cz)]);
   own(new THREE.TubeGeometry(c, 40, 0.012, 12), wood); // the crook
+  const L = (top - 0.07) * 0.97, cloth = Object.assign(mats.foam.clone(), { side: THREE.DoubleSide }); cloth.color = mats.foam.color;
+  const rig = canopyRig(inner, { at: new V3(0, 0.065, cz), L, rise: L * 0.3, h0: 0.01, ribs: 8, u0: 0.012, sag: L * 0.02, cloth, ribMat: steel, ribR: 0.0026, runR: 0.011, runH: 0.05, runY: -L * 0.5, closed: 88 });
+  rig.g.rotation.x = Math.PI; // its canopy toward the tip
+  const set = (s) => { const e = smooth01(s / 0.4), o = smooth01((s - 0.4) / 0.6); flip.rotation.x = Math.PI * e; lifter.position.y = lift * e; furl.visible = s <= 0.4; rig.g.visible = s > 0.4; rig.set(o); };
+  set(0); group.userData.canopy = { set, dur: 2.4 };
+  group.userData.grip = { p: new V3(0, gy + lift, cz), ax: new V3(0, 1, 0), r: 0.012 }; // opened, the fist round the straight of the crook, its hook below the hand
 }
 /* a walking cane: a rubber foot, a shaft, an offset handle along its top (ctrl: the handle) */
 function caneGeo(group, W, D, H) {
@@ -5394,7 +5416,7 @@ function controlWorld() {
   if (S.look === 'cart' && S.source === 'box') return new V3(0, sy + luggageHandle(), 0.05); // the cart's bar
   if (S.look === 'rollator' && S.source === 'box') return new V3(0, sy + luggageHandle(), -0.02); // between its two grips
   if (S.look === 'shoptrolley' && S.source === 'box') return new V3(0, sy + luggageHandle(), 0.0); // the trolley bag's handle
-  if (POLE_LOOKS.includes(S.look) && S.source === 'box' && holder.userData.grip) { const g = holder.userData.grip, sat = g.two && S.A && S.A.seated; return g.p.clone().addScaledVector(g.ax, sat ? g.two : 0).multiplyScalar(S.scale).add(new V3(0, sy, 0)); } // seated (a wheelchair): one hand, lower down the pole, where the second hand would be // where the hand closes on the pole
+  if (poleHeld()) { const g = holder.userData.grip, sat = g.two && S.A && S.A.seated; return g.p.clone().addScaledVector(g.ax, sat ? g.two : 0).multiplyScalar(S.scale).add(new V3(0, sy, 0)); } // seated (a wheelchair): one hand, lower down the pole, where the second hand would be // where the hand closes on the pole
   if ((S.look === 'umbrellaL' || S.look === 'cane') && S.source === 'box') { const P2 = dims(); return new V3(S.look === 'cane' ? P2.W * 0.55 : 0.045 * 1.5 * S.scale, sy + luggageHandle() - 0.012 * S.scale, -P2.D / 2); } // the handle's top
   if (S.look === 'wagon' && S.source === 'box') return new V3(0, sy + luggageHandle() - 0.035 * S.scale, 0.065 * S.scale); // the wagon's D grip
   if ((S.look === 'boxcart' || S.look === 'handtruck') && S.source === 'box') return new V3(0, sy + luggageHandle(), (S.look === 'boxcart' ? 0.008 : -0.025) * S.scale); // the cart's grip bar
@@ -5901,6 +5923,7 @@ function planHands() {
     else if (S.look === 'dryer' && S.source === 'box') { const g = dryerLay(P.W, P.D, P.H); S.plan = objectGrip(HD, { W: g.hw, D: g.hd, H: P.H }, true, 0.5 - g.hc / P.H); S.plan.swap = false; } // the fist round the handle, under the barrel
     else if ((S.look === 'comb' || S.look === 'hmirror') && S.source === 'box') { const g = handLay(S.look, S.style, P.W, P.D, P.H); const gm = (g.hw + g.hd) / 2 * S.scale; S.plan = objectGrip(HD, { W: gm, D: gm, H: P.H }, true, 0.5 - g.hc / P.H); S.plan.dims = { W: g.hw, D: g.hd, H: P.H / S.scale }; S.plan.swap = S.style !== 'tail'; S.plan.palm = S.style !== 'tail'; } // the fist round the handle, the head above it
     else if (S.look === 'shaver' && S.source === 'box') { const g = shaverLay(P.W, P.D, P.H); S.plan = objectGrip(HD, { W: g.hw * S.scale, D: g.hd * S.scale, H: P.H }, true, 0.5 - g.hc / P.H); S.plan.swap = false; } // the fist round the handle, the head clear above it
+    else if (S.look === 'umbrella' && S.source === 'box') { const hh = Math.min(0.1 * S.scale, P.H * 0.32), gw = P.W * 0.6; S.plan = objectGrip(HD, { W: gw, D: gw, H: P.H }, true, 0.5 - (hh * 0.5) / P.H); S.plan.dims = { W: gw / S.scale, D: gw / S.scale, H: P.H / S.scale }; } // a folding umbrella: the fist round its handle, the folded canopy above
     else if (S.look === 'hairiron' && S.source === 'box') { const gl = P.H * 0.42; S.plan = objectGrip(HD, P, false, 0.5 - (gl * 0.5 + 0.006 * S.scale) / P.H); } // a hair iron: the fist round the handle below the hot plates or barrel, never on them
     else if (S.look === 'powerstrip' && S.source === 'box') { S.plan = objectGrip(HD, { W: P.D, D: P.H, H: P.W }, false, 0); S.plan.swap = false; S.plan.lay = true; S.plan.dims = { W: P.D / S.scale, D: P.H / S.scale, H: P.W / S.scale }; } // the fist round its middle, the bar through it (its length taken as the grip's height)
     else if (S.look === 'teddy' && S.source === 'box') { S.plan = objectGrip(HD, { W: P.W * 1.05, D: P.D * 1.05, H: P.H }, false, 0.22); S.plan.dims = { W: P.W / S.scale, D: P.D / S.scale, H: P.H / S.scale }; } // the fist round its body (arms and legs in it), the head above the hand
@@ -6003,7 +6026,7 @@ function planHands() {
       S.plan = { kind: 'bar', hp, F, W: bar.clone().sub(inHand(F, c)) };
     }
     S.pressLocal = bar;
-  } else if (POLE_LOOKS.includes(S.look) && S.source === 'box' && holder.userData.grip) { // a pole (a vacuum's grip, a broom's or a mop's handle): the fist round it, its axis across the palm, thumb up; a broom and a mop in both hands, the left lower down
+  } else if (poleHeld()) { // a pole (a vacuum's grip, a broom's or a mop's handle): the fist round it, its axis across the palm, thumb up; a broom and a mop in both hands, the left lower down
     const k = S.scale, gp = holder.userData.grip, top = human.worldToLocal(controlWorld()), o = human.worldToLocal(holder.localToWorld(new V3())), axH = human.worldToLocal(holder.localToWorld(gp.ax.clone())).sub(o).normalize(), rr = gp.r * k;
     const Fr = (s) => { const n = new V3(-s, 0, 0).addScaledVector(axH, s * axH.x).normalize(); return handFrame(n, new V3().crossVectors(axH, n).multiplyScalar(-s)); };
     const F0 = Fr(-1), Z0 = new V3().crossVectors(F0.x, F0.y).normalize(), to0 = (v) => new V3(v.dot(F0.x), v.dot(F0.y), v.dot(Z0)), axh = to0(axH).normalize(), c = new V3(HD.palmT / 2 + rr + 0.0015, 0.55 * HD.palmLen, 0);

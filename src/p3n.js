@@ -120,29 +120,41 @@ function patioGeo(group, W, D, H) {
     own(new THREE.CylinderGeometry(0.019, 0.019, pH, 16).translate(0, pH / 2, cz), alu); // the pole, through the table
     own(new THREE.CylinderGeometry(0.13, 0.15, 0.08, 24).translate(0, 0.04, cz), alu); // its weighted base
     const cloth = TOP_MAT.cloth.clone(); cloth.side = THREE.DoubleSide; cloth.color = mats.foam.color; // the canopy in a woven fabric, the product's colour
-    const yTop = pH - 0.02, step = (2 * Math.PI) / ribs, sag = pr * 0.022;
-    const canopy = (r0, r1, yAt, nr = 24, nt = ribs * 16, sg = sag) => { // a surface between ribs: straight-edged panels that sag a little between the ribs
-      const pos = [], idx = [];
-      for (let j = 0; j <= nr; j++) { const u = j / nr; for (let i = 0; i <= nt; i++) { const t = (i / nt) * 2 * Math.PI, m = ((t % step) + step) % step - step / 2, f = Math.sin((Math.PI * (m + step / 2)) / step), edge = Math.cos(step / 2) / Math.cos(m); // f: 0 at a rib, 1 mid-panel
-        const r = (r0 + (r1 - r0) * u) * (0.94 + 0.06 * edge) , y = yAt(u) - sg * u * f * f; pos.push(Math.cos(t) * r, y, cz + Math.sin(t) * r); } }
-      for (let j = 0; j < nr; j++) for (let i = 0; i < nt; i++) { const a0 = j * (nt + 1) + i, b0 = a0 + 1, c0 = a0 + nt + 1, d0 = c0 + 1; idx.push(a0, c0, b0, b0, c0, d0); }
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; };
-    const ventR = pr * 0.2;
-    own(canopy(ventR * 0.85, pr, (u) => yTop - 0.06 - rise * Math.pow(u, 1.35)), cloth); // the main canopy, open at the top under the vent
-    own(canopy(0.02, ventR * 1.15, (u) => yTop + 0.06 - 0.07 * Math.pow(u, 1.2), 8, ribs * 8, 0.008), cloth); // the wind vent: a small cap over the gap
-    for (let i = 0; i < ribs; i++) { // the valance: a short flap hanging from each panel's edge, its hem cut in a shallow curve
-      const t0 = i * step, t1 = t0 + step, p0 = new V3(Math.cos(t0) * pr * 0.94, 0, Math.sin(t0) * pr * 0.94), p1 = new V3(Math.cos(t1) * pr * 0.94, 0, Math.sin(t1) * pr * 0.94), y0 = yTop - 0.06 - rise, pos = [], idx = [], n = 16;
-      for (let k = 0; k <= n; k++) { const v = k / n, p = p0.clone().lerp(p1, v), drop = sag * Math.sin(Math.PI * v) ** 2, hem = 0.05 + 0.035 * Math.sin(Math.PI * v); pos.push(p.x, y0 - drop, cz + p.z, p.x, y0 - drop - hem, cz + p.z); }
-      for (let k = 0; k < n; k++) { const q = k * 2; idx.push(q, q + 1, q + 2, q + 2, q + 1, q + 3); }
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); own(g, cloth);
-    }
+    const yTop = pH - 0.02, ventR = pr * 0.2;
     own(new THREE.SphereGeometry(0.028, 16, 12).translate(0, yTop + 0.085, cz), alu); own(new THREE.CylinderGeometry(0.008, 0.008, 0.06, 10).translate(0, yTop + 0.055, cz), alu); // the finial on top
     own(new THREE.CylinderGeometry(0.045, 0.045, 0.05, 20).translate(0, yTop - 0.06, cz), alu); // the top hub the ribs hang from
-    const yRun = yTop - 0.06 - rise - 0.32; own(new THREE.CylinderGeometry(0.034, 0.034, 0.09, 20).translate(0, yRun, cz), alu); // the runner, pushed up the pole to open it
-    for (let i = 0; i < ribs; i++) { const t = i * step, c = Math.cos(t), sn = Math.sin(t), at = (u) => new V3(c * (0.04 + (pr * 0.94 - 0.04) * u), yTop - 0.075 - rise * Math.pow(u, 1.35), cz + sn * (0.04 + (pr * 0.94 - 0.04) * u));
-      own(tubeAlong([0, 0.25, 0.5, 0.75, 1].map(at), 0.007, 16), alu); // a rib under the fabric
-      own(new THREE.SphereGeometry(0.011, 10, 8).translate(...at(1).toArray()), alu); // its tip cap
-      own(tubeAlong([new V3(c * 0.035, yRun + 0.03, cz + sn * 0.035), at(0.45).add(new V3(0, -0.012, 0))], 0.005, 8), alu); } } // a stretcher from the runner to mid-rib
+    const rig = canopyRig(group, { at: new V3(0, yTop - 0.06, cz), L: Math.hypot(pr * 0.94, rise), rise: rise * 0.94, h0: 0.04, ribs, u0: (ventR * 0.85) / pr, sag: pr * 0.022, cloth, ribMat: alu, ribR: 0.007, valance: true, vent: ventR * 1.15, runR: 0.034, runH: 0.09, runY: -rise - 0.32, poleR: 0.019 });
+    group.userData.canopy = { set: rig.set, fold: true }; // Play folds it: the runner slides down the pole, the ribs drop, the cloth hangs in pleats
+  }
+}
+/* an umbrella's working parts (a parasol, a long umbrella, a folding one): ribs from a hub, the cloth stretched over them, a runner on the shaft with a
+   stretcher up to each rib. set(s): s 1 open (the ribs sloping out at the canopy's rise), 0 closed (the ribs down along the shaft, the cloth bunched
+   in pleats between them, the runner slid down to keep the stretchers their length). The hub at o.at, the canopy over it along +y */
+function canopyRig(parent, o) {
+  const g = new THREE.Group(); g.position.copy(o.at); parent.add(g); const m = meshIn(g), n = o.ribs, step = (2 * Math.PI) / n, L = o.L, h0 = o.h0, phO = Math.atan2(o.rise, L), phC = deg(o.closed ?? 86.5);
+  const nr = 22, nt = n * 14, u0 = o.u0 || 0.02, pos = new Float32Array((nr + 1) * (nt + 1) * 3), idx = [];
+  for (let j = 0; j < nr; j++) for (let i = 0; i < nt; i++) { const a0 = j * (nt + 1) + i, b0 = a0 + 1, c0 = a0 + nt + 1, d0 = c0 + 1; idx.push(a0, c0, b0, b0, c0, d0); }
+  const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); cg.setIndex(idx); m(cg, o.cloth);
+  let fg = null, fpos = null; if (o.valance) { fpos = new Float32Array((nt + 1) * 2 * 3); const fi = []; for (let i = 0; i < nt; i++) { const q = i * 2; fi.push(q, q + 1, q + 2, q + 2, q + 1, q + 3); } fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.BufferAttribute(fpos, 3)); fg.setIndex(fi); m(fg, o.cloth); } // the valance: a short flap hanging from the hem
+  const vent = o.vent ? m(new THREE.CylinderGeometry(0.02, 1, 1, n * 4, 1, true), o.cloth) : null; // the wind vent: a little cap over the gap at the top
+  const ribs = [], ribOff = o.ribR * 1.6;
+  for (let i = 0; i < n; i++) { const pv = new THREE.Group(), t = i * step; pv.position.set(Math.cos(t) * h0, 0, Math.sin(t) * h0); pv.rotation.order = 'YZX'; pv.rotation.y = -t; g.add(pv); const pm = meshIn(pv);
+    pm(new THREE.CylinderGeometry(o.ribR, o.ribR, L, 8).rotateZ(-Math.PI / 2).translate(L / 2, -ribOff, 0), o.ribMat); pm(new THREE.SphereGeometry(o.ribR * 1.6, 10, 8).translate(L, -ribOff * 0.5, 0), o.ribMat); ribs.push(pv); } // a rib and its tip cap
+  const run = m(new THREE.CylinderGeometry(o.runR, o.runR, o.runH, 20), o.ribMat), str = []; for (let i = 0; i < n; i++) str.push(m(new THREE.CylinderGeometry(o.ribR * 0.7, o.ribR * 0.7, 1, 8), o.ribMat)); // the runner and the stretchers
+  const ribPt = (ph, u, t) => { const r = h0 + L * u * Math.cos(ph) - ribOff * Math.sin(ph), y = -L * u * Math.sin(ph) - ribOff * Math.cos(ph); return [r * Math.cos(t), y, r * Math.sin(t), r]; };
+  const us = 0.45, p0 = ribPt(phO, us, 0), sLen = Math.hypot(p0[3] - o.runR, p0[1] - o.runY), Y = new V3(0, 1, 0), dv0 = new V3();
+  const set = (s) => { s = clamp(s, 0, 1); const ph = phC + (phO - phC) * s, sg = o.sag * s, B = Math.min(0.045, L * 0.035) * (1 - s);
+    for (let j = 0, k = 0; j <= nr; j++) { const u = u0 + (1 - u0) * (j / nr); for (let i = 0; i <= nt; i++, k += 3) { const t = (i / nt) * 2 * Math.PI, mm = ((t % step) + step) % step - step / 2, f = Math.sin((Math.PI * (mm + step / 2)) / step), edge = Math.cos(step / 2) / Math.cos(mm);
+      const r = (h0 + L * u * Math.cos(ph)) * (0.94 + 0.06 * (s * edge + (1 - s))) + B * Math.pow(u, 0.8) * f, y = -L * u * Math.sin(ph) + s * o.rise * (u - Math.pow(u, 1.35)) - sg * u * f * f;
+      pos[k] = Math.cos(t) * r; pos[k + 1] = y; pos[k + 2] = Math.sin(t) * r;
+      if (fpos && j === nr) { const v = (mm + step / 2) / step, hem = (0.05 + 0.035 * Math.sin(Math.PI * v)) * (0.6 + 0.4 * s), q = i * 6; fpos[q] = pos[k]; fpos[q + 1] = y; fpos[q + 2] = pos[k + 2]; fpos[q + 3] = pos[k] * (1 + 0.02 * (1 - s)); fpos[q + 4] = y - hem; fpos[q + 5] = pos[k + 2] * (1 + 0.02 * (1 - s)); } } }
+    cg.attributes.position.needsUpdate = true; cg.computeVertexNormals(); cg.computeBoundingSphere(); cg.computeBoundingBox(); if (fg) { fg.attributes.position.needsUpdate = true; fg.computeVertexNormals(); fg.computeBoundingSphere(); fg.computeBoundingBox(); }
+    if (vent) { const vr = o.vent * (0.4 + 0.6 * s); vent.scale.set(vr, 0.07 + 0.05 * (1 - s), vr); vent.position.y = 0.12 - 0.035 * (1 - s) - vent.scale.y / 2; }
+    for (const pv of ribs) pv.rotation.z = -ph;
+    const q = ribPt(ph, us, 0), dyR = Math.sqrt(Math.max(0, sLen * sLen - (q[3] - o.runR) ** 2)), ry = q[1] - dyR; run.position.y = ry;
+    for (let i = 0; i < n; i++) { const t = i * step, a = new V3(Math.cos(t) * o.runR, ry, Math.sin(t) * o.runR), qq = ribPt(ph, us, t), b = new V3(qq[0], qq[1], qq[2]); dv0.subVectors(b, a); const l = dv0.length(); str[i].position.copy(a).addScaledVector(dv0, 0.5); str[i].scale.set(1, l, 1); str[i].quaternion.setFromUnitVectors(Y, dv0.normalize()); }
+  };
+  set(1); return { g, set };
 }
 /* a sun lounger: a slatted frame on legs, a cushion on it, the back raised at the head end (the back, −z) */
 function sunbedGeo(group, W, D, H) {

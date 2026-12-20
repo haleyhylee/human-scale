@@ -1119,6 +1119,7 @@ function syncPlay() {
 function play() {
   anim.played = true; syncPlay();
   if (holder.userData.toiletLid) return; // a toilet: Play only lifts the lid
+  if (S.source === 'box' && S.look === 'umbrellaL') refresh(); // a long umbrella: taken up by its crook's straight to open it
   if (foldKind()) { refresh({ rebuild: true }); Object.assign(anim, { phase: 'unfold', t: 0, open: 0, reach: 1 }); return; } // a foldable opens in the hands
   if (reduceMotion) { anim.reach = 1; anim.pour = 0; anim.fill = isDispense() ? 0.85 : 0; anim.open = (S.plan && (S.plan.kind === 'pull' || S.plan.kind === 'bookTurn')) || bookInHand() ? 1 : 0; anim.lift = S.lift; setLift(holder, anim.lift); return; }
   if (furn() === 'coffee' && S.mode === 'use') { // show the lift-up: top goes up, then the hand reaches it
@@ -1195,6 +1196,13 @@ function toiletLidStep(dt) {
   const want = anim.played ? 1 : 0, a = TOILET_LID.a ?? want, n = reduceMotion ? want : a + Math.sign(want - a) * Math.min(Math.abs(want - a), dt / 0.7);
   TOILET_LID.a = n; const e = n * n * (3 - 2 * n); lid.rotation.x = -deg(92) * e;
 }
+/* an umbrella's canopy: Play opens a closed one, folds an open one (a parasol); back to rest undoes it. cp.a is kept on the rig, so a rebuild mid-way starts where Play left it */
+function canopyStep(dt) {
+  const cp = holder.userData.canopy; if (!cp) return;
+  const want = anim.played ? 1 : 0; if (cp.a === undefined) cp.a = want;
+  cp.a = reduceMotion ? want : cp.a + Math.sign(want - cp.a) * Math.min(Math.abs(want - cp.a), dt / (cp.dur || 1.6));
+  if (cp.last === cp.a) return; cp.last = cp.a; const e = cp.a * cp.a * (3 - 2 * cp.a); cp.set(cp.fold ? 1 - e : e);
+}
 /* something carried in the right hand to the product: a plug (pushed into its socket at the end), a phone (tapped on a card terminal) */
 let handThing = null;
 function paperBallMesh() { // a crumpled sheet of paper, about 6cm across
@@ -1235,7 +1243,7 @@ function tick() {
   if (renderer.xr.isPresenting) { if (typeof vrFrame === 'function') vrFrame(); renderer.render(scene, perspCam); return; } // in the headset: plain, the person's own body out of the way
   if (S.view === 'first') firstPerson(pose);
   else (isOrtho() ? controlsO : controlsP).update(dt); // the time since the last frame: the turntable turns as fast on a 120 Hz phone as on a 60 Hz screen
-  toiletLidStep(dt); dwDoorStep(dt); handThingStep(); FOOT.k = FOOT.on ? anim.reach : 0; { const pd = holder.userData.pedal; if (pd) pd.g.rotation.x = deg(10) * (FOOT.on ? anim.reach : 0); }
+  toiletLidStep(dt); canopyStep(dt); dwDoorStep(dt); handThingStep(); FOOT.k = FOOT.on ? anim.reach : 0; { const pd = holder.userData.pedal; if (pd) pd.g.rotation.x = deg(10) * (FOOT.on ? anim.reach : 0); }
   drawScene(true);
   updateOverlay(pose);
   if (ghostWait && anim.phase !== 'reach' && !--ghostWait) S.autoGhost = hiddenByPerson(); // not while the hands are on their way: judged where they end up
