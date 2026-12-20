@@ -1175,15 +1175,18 @@ function stickvacGeo(group, W, D, H) {
   group.userData.grip = { p: g, ax, r: 0.017 };
 }
 function broomGeo(group, W, D, H) {
-  const own = meshIn(group), wood = new THREE.MeshStandardMaterial({ color: 0xc89b62, roughness: 0.6 }), bris = new THREE.MeshStandardMaterial({ color: 0xd9c08a, roughness: 1 }), hz = -D + 0.06, top = new V3(0, H + 0.04, -0.02), base = new V3(0, 0.2, hz + 0.02);
-  const dir = base.clone().sub(top).normalize();
-  own(cylAt(base, top, 0.013), mats.foam); own(cylAt(top, top.clone().addScaledVector(dir, -0.012), 0.014, 0.012), mats.trim); // the pole and its cap
+  const own = meshIn(group), bris = new THREE.MeshStandardMaterial({ color: 0xd9c08a, roughness: 1 }), top = new V3(0, H + 0.04, -0.02), F = new V3(0, 0, -D + 0.08);
+  const dir = F.clone().sub(top).normalize(), base = F.clone().addScaledVector(dir, -0.2); // one straight line: the push runs down the pole, through the block, into the bristles
+  own(cylAt(base.clone().addScaledVector(dir, -0.005), top, 0.013), mats.foam); own(cylAt(top, top.clone().addScaledVector(dir, -0.012), 0.014, 0.012), mats.trim); // the pole (seated in the block) and its cap
   own(new THREE.CylinderGeometry(0.0035, 0.0035, 0.03, 10).rotateZ(Math.PI / 2).translate(0, top.y + 0.01, top.z), mats.trim); // the hanging loop
-  const hb = new THREE.Group(); hb.position.copy(base); group.add(hb); const ho = meshIn(hb); // the block, upright: the bristles meet the floor square
-  ho(new RoundedBoxGeometry(W, 0.05, 0.04, 3, 0.012).translate(0, -0.01, 0), mats.trim); // the block
+  const M = new THREE.Matrix4().compose(base, new THREE.Quaternion().setFromUnitVectors(new V3(0, -1, 0), dir), new V3(1, 1, 1)); // the head's frame: its −y down the pole
+  own(new RoundedBoxGeometry(W, 0.05, 0.04, 3, 0.006).translate(0, -0.01, 0).applyMatrix4(M), mats.trim); // the block
   const sh = new THREE.Shape([new THREE.Vector2(-W / 2, 0), new THREE.Vector2(W / 2, 0), new THREE.Vector2(W / 2 + 0.03, -0.17), new THREE.Vector2(-W / 2 - 0.03, -0.17)]);
-  const bg = new THREE.ExtrudeGeometry(sh, { depth: 0.035, bevelEnabled: false }).translate(0, -0.03, -0.0175); const p = bg.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (y < -0.1) p.setZ(i, p.getZ(i) * 1.6 - (y + 0.1) * 0.6); } bg.computeVertexNormals(); ho(bg, bris); // the bristles, splayed and cut on a slant
-  for (let i = 0; i < 2; i++) ho(new THREE.BoxGeometry(W + 0.01, 0.006, 0.042).translate(0, -0.05 - i * 0.03, 0), mats.foam); // the stitching bands
+  const bg = new THREE.ExtrudeGeometry(sh, { depth: 0.032, bevelEnabled: false }).translate(0, -0.03, -0.016); const p = bg.attributes.position;
+  for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (y < -0.1) p.setZ(i, p.getZ(i) * 1.5); } // splayed a little toward the tips
+  bg.applyMatrix4(M); const q = new V3();
+  for (let i = 0; i < p.count; i++) { q.fromBufferAttribute(p, i); if (q.distanceTo(base) > 0.15) { q.addScaledVector(dir, -q.y / dir.y); p.setXYZ(i, q.x, q.y, q.z); } } // the tips cut on the slant, flat on the floor
+  bg.computeVertexNormals(); own(bg, bris);
   group.userData.grip = { p: top.clone().addScaledVector(dir, 0.07), ax: dir, r: 0.013, two: 0.28 };
 }
 function mopGeo(group, W, D, H) {
