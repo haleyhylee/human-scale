@@ -361,6 +361,13 @@ function evaluate() {
     const tl = human.worldToLocal(controlWorld()), dz = Math.max(0.05, tl.z - b0.eye.z), dy = eyeY - tl.y;
     S.nod = clamp(Math.atan2(dy, dz) - deg(22), 0, deg(40));
   }
+  if (S.mode === 'use' && typeof ladderStand === 'function' && ladderStand() && S.look !== 'kick' && S.look !== 'treadmill') { // stood on it: looking ahead, not down at the feet; no distance or reach to it
+    S.nod = 0; const st = ladderStand().y; human.updateMatrixWorld(true); const ey = human.localToWorld(b0.eye.clone()).y;
+    add(L('서는 높이', 'Standing height'), L(`발판 ${cmi(st)}cm · 눈높이 ${cmi(ey)}cm`, `Tread ${cmi(st)} cm · eyes at ${cmi(ey)} cm`), 'info');
+    add(L('크기 감각', 'Size'), sizeTxt, 'info');
+    out.summary = out.checks[0].v;
+    return out;
+  }
   if (S.mode === 'use' && lookAtIt()) { // standing at the plinth, looking down at what lies on it
     human.updateMatrixWorld(true);
     const b = mainBox(), c = b.getCenter(new V3()); if (S.place !== 'wall') c.y = b.max.y; if (S.source === 'box' && SHELF_LOOKS.includes(S.look)) c.copy(shelfTop()); // on a wall: its middle; a rack or a stand: the rail or shelf the hand goes to

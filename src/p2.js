@@ -530,9 +530,9 @@ const PRESET_GROUPS = [
   [['가방·캐리어', 'Bags & luggage'], ['wallet', 'fam:pouch', 'pencase', 'ecobag', 'hobo', 'backpack', 'fam:luggage', 'shoptrolley', 'cart', 'wagon', 'boxcart', 'handtruck', 'fam:parcel']],
   [['욕실', 'Bathroom'], ['toilet', 'bidet', 'basin', 'showerbooth', 'fam:tub', 'fam:shower', 'fam:bathshelf', 'ebrush', 'fam:shaver', 'fam:comb', 'fam:hmirror', 'fam:troll']],
   [['홈·소품', 'Home & objects'], ['tray', 'fam:plant', 'perfume', 'candle', 'patio', 'rail', 'fam:salonch', 'sunbed', 'fam:swimring', 'tent', 'campchair', 'petcarrier', 'fam:petbowl', 'fam:tissue', 'fam:babybath', 'fam:changer', 'tape', 'scissors', 'petri', 'flask', 'beaker']],
-  [['공공 시설', 'Public'], ['atm', 'vending', 'elevcall', 'doorlock', 'kiosk', 'pos', 'cardterm', 'servebot', 'phonebooth', 'evcharger', 'fuelpump', 'podium', 'strap', 'busbell', 'fam:pubbin']], [['스포츠', 'Sports'], ['fam:racket', 'pingpong', 'tennis', 'hoop', 'goal', 'yogamat']], // buttons and slots at a fixed height: who can reach them
-  [['문·창문', 'Doors & windows'], ['door', 'window']],
-  [['탈것·이동', 'Getting around'], ['fam:bike', 'kick', 'scooter', 'skateboard', 'treadmill', 'stairs', 'stroller', 'rollator', 'carseat']],
+  [['공공 시설', 'Public'], ['atm', 'vending', 'elevcall', 'doorlock', 'kiosk', 'pos', 'cardterm', 'servebot', 'phonebooth', 'evcharger', 'fuelpump', 'podium', 'strap', 'busbell', 'fam:pubbin']], [['스포츠', 'Sports'], ['fam:racket', 'pingpong', 'tennis', 'hoop', 'goal', 'yogamat', 'treadmill']], // buttons and slots at a fixed height: who can reach them
+  [['문·창문·계단', 'Doors, windows & stairs'], ['door', 'window', 'stairs']],
+  [['탈것·이동', 'Getting around'], ['fam:bike', 'kick', 'scooter', 'skateboard', 'stroller', 'rollator', 'carseat']],
 ];
 /* ring sizes (Korean 호 = Japanese 号): inner diameter 13.0 mm at size 1, +1/3 mm per size */
 const ringD = (n) => 13 + (n - 1) / 3;

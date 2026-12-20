@@ -4818,7 +4818,7 @@ function scooterGeo(group, own, tube, b, W, H, M, dark) {
   tube(new V3(-0.14, dk - 0.06, zs + 0.05), new V3(-0.22, 0.012, zs + 0.18), 0.012, alloy); // the side stand, down
   // the headset: a cowl round the bar with the headlight in front and the speedo facing the rider; the bar out to grips, levers and mirrors
   tube(b.crown, top, 0.03, alloy);
-  own(new THREE.SphereGeometry(1, 32, 20).scale(0.17, 0.075, 0.13).translate(0, b.bar.y - 0.005, b.bar.z + 0.11), M); own(new RoundedBoxGeometry(0.17, 0.075, 0.02, 3, 0.03).rotateX(0.25).translate(0, b.bar.y - 0.02, b.bar.z + 0.225), glass); // the cowl and its headlight
+  own(new THREE.SphereGeometry(1, 32, 20).scale(0.17, 0.075, 0.13).translate(0, b.bar.y - 0.005, b.bar.z + 0.11), M); { const hz = b.bar.z + 0.2, hy = b.bar.y - 0.008; own(new THREE.CylinderGeometry(0.058, 0.062, 0.05, 32).rotateX(Math.PI / 2).translate(0, hy, hz + 0.02), chrome); own(new THREE.SphereGeometry(0.052, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.4, 1).rotateX(Math.PI / 2).translate(0, hy, hz + 0.045), glass); } // the cowl and its round headlight: a chrome bezel out of the cowl's nose, the domed lens in it
   own(new RoundedBoxGeometry(0.15, 0.07, 0.01, 2, 0.012).rotateX(-0.6).translate(0, b.bar.y + 0.055, b.bar.z + 0.03), new THREE.MeshStandardMaterial({ color: 0x14161a, emissive: 0x1d3a52, emissiveIntensity: 0.4, roughness: 0.2 })); // the speedo, tipped toward the rider
   const hw = W / 2 - 0.08; tube(new V3(-hw, b.bar.y, b.bar.z), new V3(hw, b.bar.y, b.bar.z), 0.012, chrome);
   for (const s of [-1, 1]) { own(new THREE.CylinderGeometry(0.018, 0.018, 0.13, 20).rotateZ(Math.PI / 2).translate(s * (hw - 0.065), b.bar.y, b.bar.z), mats.tire); tube(new V3(s * (hw - 0.14), b.bar.y + 0.01, b.bar.z + 0.02), new V3(s * (hw - 0.02), b.bar.y + 0.005, b.bar.z + 0.06), 0.006, alloy); // grips, brake levers
@@ -4847,7 +4847,7 @@ function kickGeo(group, W, D, H) {
   for (const s of [-1, 1]) own(new THREE.CylinderGeometry(0.018, 0.018, 0.12, 18).rotateZ(Math.PI / 2).translate(s * (hw - 0.06), H, top.z), mats.tire); // grips
   tube(new V3(-(hw - 0.13), H + 0.01, top.z + 0.01), new V3(-(hw - 0.02), H + 0.004, top.z + 0.06), 0.006, alloy); own(new RoundedBoxGeometry(0.03, 0.04, 0.012, 2, 0.004).translate(hw - 0.135, H - 0.01, top.z + 0.016), dark); // the brake lever (left), the thumb throttle (right) against the bar
   tube(new V3(-0.09, dt - 0.07, dl1 - 0.15), new V3(-0.16, 0.01, dl1 - 0.05), 0.008, alloy); // the side stand
-  group.userData.kickBar = { y: H, z: top.z };
+  group.userData.kickBar = { y: H, z: top.z }; group.userData.ctrlPt = new V3(hw - 0.135, H - 0.01, top.z + 0.024); // the control: the thumb throttle on the right grip
 }
 const KICK = { deck: 0.15 }; // the deck's top off the ground (m)
 function holderBars(b, x) { holder.userData.bikeBars = { x, y: b.bar.y, z: b.bar.z, r: 0.016 }; }
@@ -5114,14 +5114,14 @@ function hobPanelTex() {
 }
 const CUP_STAND = { key: null, z: 0 };
 /* a step stool under the person's feet: lifts them by its height (its height printed on its front) */
-const ladderStand = () => { if (!ladderOn()) return null; const P = dims(); { const so = holder.userData.standOn; if (so && (S.look === 'treadmill' || S.look === 'stairs')) return { y: so.y * S.scale, z: so.z * S.scale, x: (so.x || 0) * S.scale }; } if (S.look === 'kick') return { y: (KICK.deck + 0.002) * S.scale, z: -0.33 * S.scale }; if (S.look !== 'ladder') return { y: P.H + 0.0015 * S.scale, z: -P.D / 2 }; /* the soles just on top: level with the deck they flicker into it */ const L = ladderLay(P.W / S.scale, P.D / S.scale, P.H / S.scale); return { y: L.stand.y * S.scale, z: (L.stand.zf - L.stand.d / 2 - 0.01) * S.scale }; }; // the tread stood on, its middle (product frame)
+const ladderStand = () => { if (!ladderOn()) return null; const P = dims(); { const so = holder.userData.standOn; if (so && (S.look === 'treadmill' || S.look === 'stairs')) return { y: so.y * S.scale, z: so.z * S.scale, x: (so.x || 0) * S.scale }; } if (S.look === 'kick') { const kb = holder.userData.kickBar, A = S.A, arm = A ? A.upperArm + A.forearm : 0.58, z = kb ? clamp(kb.z * S.scale + arm * 0.74, kb.z * S.scale + 0.3, -0.3 * S.scale) : -0.33 * S.scale; return { y: (KICK.deck + 0.002) * S.scale, z }; } /* stood as far back from the bar as the arms like: elbows a little bent */ if (S.look !== 'ladder') return { y: P.H + 0.0015 * S.scale, z: -P.D / 2 }; /* the soles just on top: level with the deck they flicker into it */ const L = ladderLay(P.W / S.scale, P.D / S.scale, P.H / S.scale); return { y: L.stand.y * S.scale, z: (L.stand.zf - L.stand.d / 2 - 0.01) * S.scale }; }; // the tread stood on, its middle (product frame)
 /* a top loader too high to lean into (a child): a step under the feet, high enough that the hips come up over the deck and the body leans over it, in 5 cm steps */
 const washStep = () => { if (!(S.source === 'box' && S.look === 'washer' && S.style === 'top' && S.place === 'floor' && S.mode === 'use' && !carried() && dv('wact') === 'load' && S.A && !S.A.seated && S.posture !== 'sit')) return 0; const dk = dims().H - 0.12 * S.scale; return S.A.shoulderY >= dk + 0.34 ? 0 : Math.max(0.05, Math.ceil((dk + 0.02 - S.A.hipY) / 0.05 - 1e-6) * 0.05); };
 const stepH = () => { const ls = ladderStand(); if (ls) return ls.y; return (S.step || 0) > 0 && S.A && !S.A.seated && S.posture !== 'sit' ? S.step / 1000 : washStep(); };
 const trayLift = () => (S.source === 'box' && S.look === 'showerbooth' && S.mode === 'use' && !carried() && S.place === 'floor' && S.A && !S.A.seated ? 0.045 * S.scale : 0); // the booth's tray, 45 mm
 let stepMesh = null, stepKey = '';
 function layoutHuman() {
-  GAP_NOW = null; layoutHuman0(); placeSpecial();
+  GAP_NOW = null; layoutHuman0(); placeSpecial(); if (ladderStand()) GAP_NOW = null; // stood on the product: no distance to it to show or set
   { const sp = typeof sidePos === 'function' ? sidePos() : null; if (sp && sp !== 'center' && S.A && !carried() && (S.place === 'wall' || S.place === 'floor')) { const left = new V3(1, 0, 0).applyQuaternion(human.quaternion); human.position.addScaledVector(left, (sp === 'left' ? -1 : 1) * ((S.w / 2000) * S.scale + 0.25)); } } // the shelf to the person's left or right: they stand beside it
   const ls = ladderStand(), fr = S.A && S.A.seated && S.A.footrest && S.A.footrest.step ? S.A.footrest : null, h = ls ? 0 : fr ? fr.y : stepH();
   if (ls) human.position.set(ls.x || 0, ls.y, ls.z + 0.3 * S.A.footL); // on the ladder's tread, the balls of the feet on it
@@ -5374,7 +5374,7 @@ function layoutProduct() {
   if (button.visible) { button.position.copy(buttonPoint()); button.rotation.set(frontButton() ? Math.PI / 2 : 0, 0, 0); }
   // the control marker, wherever the thing is: held in the hand too (it was left where the last product had it)
   if (fixedCtrl()) { marker.position.copy(holder.userData.ctrlPt).multiplyScalar(S.scale); marker.rotation.set(-(holder.userData.ctrlTilt || 0), 0, 0); } // its own control, where the model has it
-  else if (S.face === 'top' && !(holder.userData.ctrlPt && S.source === 'box' && (NEWK.has(S.look) || S.look === 'powerstrip'))) { marker.position.set(0, P.H + 0.003, -topCtrlZ(P.D)); marker.rotation.set(-Math.PI / 2, 0, 0); }
+  else if (S.face === 'top' && !(holder.userData.ctrlPt && S.source === 'box' && (NEWK.has(S.look) || S.look === 'powerstrip' || S.look === 'kick'))) { marker.position.set(0, P.H + 0.003, -topCtrlZ(P.D)); marker.rotation.set(-Math.PI / 2, 0, 0); }
   else if (S.action === 'dispense') { marker.position.set(0, ctrlM() - 0.024, 0.035); marker.rotation.set(-Math.PI / 2, 0, 0); }
   else if (lampCtrl()) { marker.position.copy(lampCtrl()).add(new V3(0, 0, 0.003)); marker.rotation.set(0, 0, 0); }
   else if (holder.userData.ctrlPt) { marker.position.copy(holder.userData.ctrlPt).multiplyScalar(S.scale); marker.rotation.set(-(holder.userData.ctrlTilt || 0), 0, 0); }
@@ -5411,7 +5411,7 @@ function controlWorld() {
   if (typedOn() && (holder.userData.laptop || holder.userData.keyboard)) return keyboardPoint(); // you type on it
   if (S.look === 'luggage' && S.source === 'box') return new V3(0, sy + Math.max(luggageHandle(), (S.h / 1000 + 0.08) * S.scale), -P.D * 0.82); // the pulled-out trolley handle (never lower than it goes: 8 cm over the case)
   if (S.look === 'trolley' && S.source === 'box') return new V3(0, sy + luggageHandle(), 0.03); // the push bar
-  if (S.look === 'kick' && S.source === 'box') { const kb = holder.userData.kickBar; return new V3(0, sy + (kb ? kb.y : S.h / 1000) * S.scale, (kb ? kb.z : -P.D * 0.8) * S.scale); } // the middle of the bar
+  if (S.look === 'kick' && S.source === 'box') { const kb = holder.userData.kickBar, cp = holder.userData.ctrlPt; if (cp) return new V3(cp.x * S.scale, sy + cp.y * S.scale, cp.z * S.scale); return new V3(0, sy + (kb ? kb.y : S.h / 1000) * S.scale, (kb ? kb.z : -P.D * 0.8) * S.scale); } // the thumb throttle on the right grip, where the hand is
   if (S.look === 'stroller' && S.source === 'box') return new V3(0, sy + luggageHandle(), 0.06); // the push bar, out past the back wheels
   if (S.look === 'cart' && S.source === 'box') return new V3(0, sy + luggageHandle(), 0.05); // the cart's bar
   if (S.look === 'rollator' && S.source === 'box') return new V3(0, sy + luggageHandle(), -0.02); // between its two grips
