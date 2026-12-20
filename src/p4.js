@@ -349,6 +349,11 @@ function evaluate() {
       add(L('크기 감각', 'Size'), sizeTxt, 'info');
       return done();
     }
+    if (kind === 'hug') { const sw = 2 * A.shoulderHalf, lg = P.W > 1.5 * P.H, ac = lg ? P.H : P.W, pc = Math.round((ac / sw) * 100); // a cushion hugged: no one-hand grip to judge, how it sits in the arms instead
+      add(L('안기', 'Hug'), L(`${lg ? `길게 세워 가슴에 안아요 · 길이 ${mmi(P.W)}mm, 폭 ${mmi(ac)}mm` : `양팔로 아래쪽을 감싸 안아요 · 폭 ${mmi(ac)}mm`} = 어깨 너비의 ${pc}%${pc > 130 ? ' · 팔이 앞에서 다 못 감싸요' : ''}`, `${lg ? `stood up in the arms · ${mmi(P.W)} mm long, ${mmi(ac)} mm across` : `both arms round its lower half · ${mmi(ac)} mm wide`} = ${pc}% of the shoulders${pc > 130 ? ' · too wide for the arms to close round' : ''}`), pc > 130 ? 'warn' : 'ok');
+      add(L('크기 감각', 'Size'), sizeTxt, 'info');
+      return done();
+    }
     const g = gripCheck(P, A);
     add(L('한 손 쥐기', 'One-hand grip'), g.text, g.level);
     if (S.shape === 'cup' && S.source === 'box') cupChecks(add);

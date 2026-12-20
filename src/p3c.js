@@ -5888,8 +5888,8 @@ function hugHold(P) {
   const ox = long && yc + D3.H / 2 > chin + 0.02 ? -(D3.W / 2 + 0.03) : 0; // upright and taller than the chin (sitting): to one side, the face resting against its edge
   const back = () => { let f = 0; for (let i = 0; i <= 10; i++) for (const u of [-0.45, -0.25, 0, 0.25, 0.45]) f = Math.max(f, torsoFrontAt(A, P, yc - D3.H / 2 + (D3.H * i) / 10, ox + u * Math.min(D3.W, 0.36))); return Math.max(A.chestD / 2, f) + 0.006; }; // its back against the chest and belly, not int
   const zc = Math.max(back(), yc + D3.H / 2 > chin ? P.headCenter.z + (ox ? 0.3 : 0.5) * A.headD + 0.012 : 0) + D3.D / 2, thick = (x, y) => (D3.D / 2) * Math.pow(Math.max(0, 1 - (2 * x / D3.W) ** 2) * Math.max(0, 1 - (2 * y / D3.H) ** 2), 0.42);
-  const hx = Math.max(0.06, D3.W / 2 - 0.09), fz = (x) => zc + thick(Math.max(0, x - 0.12), 0.04) + HD.palmT / 2 + 0.014; // clear of its fullest part under the fingers // the arms round its sides, the palms on its front near the edges
-  const hy = long ? Math.min(yc, elY + 0.08) : yc - 0.02; // upright: the arms round it at the chest, below its middle if it is tall
+  const hx = long ? Math.max(0.06, D3.W / 2 - 0.09) : Math.max(0.05, D3.W / 2 - 0.12), fz = (x) => zc + thick(Math.max(0, x - 0.12), 0.04) + HD.palmT / 2 + (long ? 0.014 : 0.046); // clear of its fullest part under the fingers // the arms round its sides, the palms on its front near the edges
+  const hy = long ? Math.min(yc, elY + 0.08) : yc - 0.3 * D3.H; // upright: the arms round it at the chest; a cushion: the forearms wrapped round its lower half, as it is hugged: the arms round it at the chest, below its middle if it is tall
   const hand = (s) => { const F = handFrame(new V3(0, 0, -1), new V3(-s, 0.15, 0).normalize()); return { F, W: new V3(ox + s * hx, hy, fz(hx)).addScaledVector(F.y, -0.5 * HD.palmLen) }; };
   if (long) return { origin: new V3(ox + D3.W / 2, yc, zc + D3.D / 2), basis: [UP.clone(), new V3(-1, 0, 0), new V3(0, 0, 1)], hand }; // its length (W) up, its height (H) across
   return { origin: new V3(0, yc - D3.H / 2, zc + D3.D / 2), basis: [new V3(1, 0, 0), UP.clone(), new V3(0, 0, 1)], hand };
