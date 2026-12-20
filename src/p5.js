@@ -227,7 +227,7 @@ const tgLabel = () => {
   if (st === 'sink' && S.look === 'basin') return L('볼 바닥', 'Bowl bottom');
   if (st === 'toilet') return L('좌면', 'Seat');
   if (st) return st === 'sink' ? L('개수대 바닥', 'Bowl bottom') : st === 'drawer' ? (drawerCols() ? L('문 손잡이', 'Door handle') : L('위 서랍', 'Top drawer')) : st === 'wardrobe' ? L('문 손잡이', 'Door handle') : S.shape === 'chair' ? L('좌면', 'Seat') : L('상판', 'Top');
-  if (['rollator', 'luggage', 'trolley', 'stroller', 'cart', 'shoptrolley', 'wagon', 'boxcart', 'handtruck', 'umbrellaL', 'cane'].includes(S.look) && S.source === 'box') return L('손잡이', 'Handle');
+  if (['rollator', 'luggage', 'trolley', 'stroller', 'cart', 'shoptrolley', 'wagon', 'boxcart', 'handtruck', 'umbrellaL', 'cane', 'kick'].includes(S.look) && S.source === 'box') return L('손잡이', 'Handle');
   if (lookCtrl()) return L('표시부', 'Display');
   if (S.source === 'box' && !cupInHand()) { const own = { podium: L('상판', 'Top'), locker: L('손잡이', 'Handle'), bin: L('투입구', 'Opening'), servebot: L('선반', 'Tray'), fwaste: dv('op') === 'pedal' ? L('투입구', 'Opening') : null }[S.look]; if (own) return own; } // not a button: named for what the hand goes to
   return cupInHand() ? L('출수구', 'Outlet') : typedOn() ? L('키보드', 'Keyboard') : S.source === 'box' && holder.userData.handle ? L('손잡이', 'Handle') : L('조작부', 'Control');

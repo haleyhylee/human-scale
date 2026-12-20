@@ -90,7 +90,7 @@ const plateUp = () => S.source === 'box' && (S.shape === 'plate' || S.pkey === '
 const plateHeld = () => S.source === 'box' && (S.shape === 'plate' || S.pkey === 'disc') && S.place === 'hand'; // held up like a sheet, its top face (the image) toward the eyes // a plate hangs flat on the wall, its thickness out from it
 const NO_AIR = ['styler', 'fridge', 'standac', 'wallac', 'kiosk']; // big appliances never float
 const wallOk = () => S.source === 'box' && ((S.look === 'shelf' && dv('mount') === 'wall') || S.look === 'tv' || S.look === 'paper' || S.look === 'window' || S.look === 'frame' || S.look === 'wallac' || (PRESETS[S.pkey] && PRESETS[S.pkey].place === 'wall') || S.shape === 'plate' || !!S.screen); // a sheet, a plate or a screen can hang on a wall
-const FLOOR_ONLY = ['robotst', 'tub', 'display', 'vanity', 'rollator', 'foldchair', 'styler', 'mbed', 'night', 'bathshelf', 'campchair', 'pctower', 'fridge', 'standac', 'door', 'atm', 'vending', 'kiosk', 'phonebooth', 'evcharger', 'fuelpump', 'podium', 'pingpong', 'tennis', 'hoop', 'goal', 'bed', 'loft', 'tent', 'patio', 'sunbed', 'showerbooth', 'showerH', 'showerR', 'locker', 'wardrobe', 'ladder', 'cart', 'shoptrolley', 'stroller', 'wheelchair', 'scooter', 'bike', 'servebot', 'pendant', 'banner', 'signstand', 'aboard', 'fmirror', 'rack', 'wagon', 'boxcart', 'handtruck', 'washer', 'dishwasher', 'carseat', 'yogamat']; // room-sized, lived-in or rolling things: they stand on the floor, never up on a plinth or in the air
+const FLOOR_ONLY = ['kick', 'robotst', 'tub', 'display', 'vanity', 'rollator', 'foldchair', 'styler', 'mbed', 'night', 'bathshelf', 'campchair', 'pctower', 'fridge', 'standac', 'door', 'atm', 'vending', 'kiosk', 'phonebooth', 'evcharger', 'fuelpump', 'podium', 'pingpong', 'tennis', 'hoop', 'goal', 'bed', 'loft', 'tent', 'patio', 'sunbed', 'showerbooth', 'showerH', 'showerR', 'locker', 'wardrobe', 'ladder', 'cart', 'shoptrolley', 'stroller', 'wheelchair', 'scooter', 'bike', 'servebot', 'pendant', 'banner', 'signstand', 'aboard', 'fmirror', 'rack', 'wagon', 'boxcart', 'handtruck', 'washer', 'dishwasher', 'carseat', 'yogamat']; // room-sized, lived-in or rolling things: they stand on the floor, never up on a plinth or in the air
 const groundOnly = () => S.source === 'box' && (isFurniture() || FLOOR_ONLY.includes(S.look) || S.h * S.scale > 1500 || S.w * S.d * S.scale * S.scale > 1.2e6); // furniture someone sits at or in, and anything too big for a display plinth
 const tooBigFor = (p) => { if ((p === 'plinth' || p === 'air') && groundOnly()) return true; if (S.source !== 'box' || isFurniture()) return false; const W = S.w * S.scale, D = S.d * S.scale, H = S.h * S.scale; // mm: a thing plainly too big for the place
   if (p === 'hand') return Math.max(W, D, H) > 1000;
@@ -411,12 +411,12 @@ const DETAIL = {
     { ...DR('lowA', '아래 팔 기울기 (°)', 'Lower arm tilt (°)', -30, 45, 6, 1), apply: true }, { ...DR('upA', '위 팔 각도 (°)', 'Upper arm angle (°)', -40, 75, 14, 1), apply: true }, { ...DR('headA', '헤드 각도 (°)', 'Head angle (°)', 0, 120, 62, 1), apply: true },
     { ...DR('lowL', '아래 팔 길이', 'Lower arm length', 250, 700, 480, 5), apply: true }, { ...DR('upL', '위 팔 길이', 'Upper arm length', 300, 900, 600, 5), apply: true },
     { ...SHADE_ROW('solid'), show: () => dv('shade') !== 'off' }, FRAME_ROW('solid'), ANOD_ROW],
-  bike: [{ k: 'cycle', ko: '종류', en: 'Kind', opts: [['two', '두발', 'Two-wheel'], ['trike', '세발', 'Tricycle']], def: 'two', apply: true }, { k: 'bwheel', ko: '바퀴 크기', en: 'Wheel size', opts: [['12', '12인치', '12 in'], ['14', '14인치', '14 in'], ['16', '16인치', '16 in'], ['20', '20인치', '20 in'], ['24', '24인치', '24 in'], ['26', '26인치', '26 in'], ['27.5', '27.5인치', '27.5 in'], ['700c', '700C (28인치)', '700C (28 in)']], def: '27.5', apply: true, show: () => dv('cycle') !== 'trike' }, // tyre size: the wheels, and the bike's length with them
+  bike: [{ k: 'cycle', ko: '종류', en: 'Kind', opts: [['two', '두발', 'Two-wheel'], ['trike', '세발', 'Tricycle']], def: 'two', apply: true, show: () => dv('cycle') !== 'scooter' }, { k: 'bwheel', ko: '바퀴 크기', en: 'Wheel size', opts: [['12', '12인치', '12 in'], ['14', '14인치', '14 in'], ['16', '16인치', '16 in'], ['20', '20인치', '20 in'], ['24', '24인치', '24 in'], ['26', '26인치', '26 in'], ['27.5', '27.5인치', '27.5 in'], ['700c', '700C (28인치)', '700C (28 in)']], def: '27.5', apply: true, show: () => dv('cycle') === 'two' }, // tyre size: the wheels, and the bike's length with them
     { ...DR('saddle', '안장 높이', 'Saddle height', 380, 1150, () => S.h, 5), apply: true },
-    { k: 'btrain', ko: '보조바퀴', en: 'Training wheels', opts: [['off', '없음', 'Off'], ['on', '달기', 'On']], def: 'off', show: () => dv('cycle') !== 'trike' && +dv('bwheel') <= 20 },
-    { k: 'blight', ko: '후미등', en: 'Rear light', opts: [['off', '없음', 'None'], ['rear', '후미등', 'Tail light'], ['signal', '방향·브레이크등 + 핸들 버튼', 'Turn & brake light + bar remote']], def: 'off' },
-    { k: 'bfront', ko: '전조등', en: 'Front light', opts: [['off', '없음', 'None'], ['on', '달기', 'On']], def: 'off' },
-    { k: 'bbell', ko: '벨', en: 'Bell', opts: [['off', '없음', 'None'], ['on', '달기', 'On']], def: 'off' }], // the seat post slid up or down
+    { k: 'btrain', ko: '보조바퀴', en: 'Training wheels', opts: [['off', '없음', 'Off'], ['on', '달기', 'On']], def: 'off', show: () => dv('cycle') === 'two' && +dv('bwheel') <= 20 },
+    { k: 'blight', ko: '후미등', en: 'Rear light', opts: [['off', '없음', 'None'], ['rear', '후미등', 'Tail light'], ['signal', '방향·브레이크등 + 핸들 버튼', 'Turn & brake light + bar remote']], def: 'off', show: () => dv('cycle') !== 'scooter' },
+    { k: 'bfront', ko: '전조등', en: 'Front light', opts: [['off', '없음', 'None'], ['on', '달기', 'On']], def: 'off', show: () => dv('cycle') !== 'scooter' },
+    { k: 'bbell', ko: '벨', en: 'Bell', opts: [['off', '없음', 'None'], ['on', '달기', 'On']], def: 'off', show: () => dv('cycle') !== 'scooter' }], // the seat post slid up or down
   stroller: [{ ...DR('bar', '손잡이 높이', 'Handle height', 850, 1150, 1000, 10), apply: true }], // set to the one pushing it
   medal: [{ k: 'mcol', ko: '메달 색', en: 'Medal finish', opts: [['gold', '금', 'Gold'], ['silver', '은', 'Silver'], ['bronze', '동', 'Bronze'], ['solid', '제품색', 'Product colour']], def: 'gold' }],
   aboard: [FRAME_ROW('solid')], banner: [FRAME_ROW('solid')],
@@ -551,7 +551,7 @@ function detApply0() {
   else if (S.look === 'tshirt') { const t = teeLay(); S.w = Math.round(t.W * 1000); S.h = Math.round(t.H * 1000); S.d = Math.round(t.D * 1000); } // the size chart and the fit set the outline
   else if (S.look === 'fmirror') { if (dv('stand') !== 'swing' && (+dv('tilt') || 0) < 3) S.det = { ...S.det, tilt: 3 }; S.d = Math.round(fmirLay(S.w / 1000, S.h / 1000).d * 1000); } // leaned on its leg it can't stand upright or tip forward
   else if (S.look === 'signstand') { const [a, b] = SIGN_SIZES[dv('ssize')], land = dv('sorient') === 'land'; S.w = Math.max((land ? b : a) + 40, 320); S.d = 320; S.h = Math.max(S.h, (land ? a : b) + 600); } // the frame round the poster, over a 32 cm base
-  else if (furn() === 'bike') { S.h = +dv('saddle'); S.ctrl = S.h; const bw = BIKE_WHEEL[dv('bwheel')]; if (dv('cycle') === 'trike') { S.d = 760; S.w = Math.min(S.w, 520); } else if (bw) S.d = bw.len; } // the length follows the wheels
+  else if (furn() === 'bike') { S.h = +dv('saddle'); S.ctrl = S.h; const bw = BIKE_WHEEL[dv('bwheel')]; if (dv('cycle') === 'trike') { S.d = 760; S.w = Math.min(S.w, 520); } else if (dv('cycle') === 'scooter') {} else if (bw) S.d = bw.len; } // the length follows the wheels
   else if (furn() === 'carseat' && dv('wheels') !== ((S.det && S.det._wh) || 'off')) { S.h = dv('wheels') === 'on' ? 520 : 300; S.det = { ...S.det, _wh: dv('wheels') }; } // on wheels the seat sits up on the scooter's deck
   else if (S.look === 'lightswitch' && dv('swform') !== ((S.det && S.det._sf) || 'wide')) { const sq = dv('swform') === 'square'; S.w = sq ? 86 : 70; S.h = sq ? 86 : 120; S.det = { ...S.det, _sf: dv('swform') }; } // the square plate is about 86 mm each way, the wide one 70 × 120
   else if (S.look === 'tocup' && (dv('lid') === 'dome') !== ((S.det && S.det._ld) === 'dome')) { S.h += dv('lid') === 'dome' ? 30 : -30; S.det = { ...S.det, _ld: dv('lid') }; } // a dome stands about 3 cm higher than a flat lid: the cup keeps its own height under it
@@ -2655,6 +2655,7 @@ function buildProduct() {
   else if (S.look === 'hoop' && S.shape === 'box') hoopGeo(holder, W, D, Hh);
   else if (S.look === 'goal' && S.shape === 'box') goalGeo(holder, W, D, Hh);
   else if (S.look === 'skateboard' && S.shape === 'box') skateGeo(holder, W, D, Hh);
+  else if (S.look === 'kick' && S.shape === 'box') kickGeo(holder, W, D, Hh);
   else if (S.look === 'watch' && S.shape === 'box') watchGeo(holder, W, D, Hh);
   else if (S.look === 'vending' && S.shape === 'box') vendingGeo(holder, W, D, Hh);
   else if (S.look === 'elevcall' && S.shape === 'box') elevCallGeo(holder, W, D, Hh);
@@ -3493,7 +3494,7 @@ function ladderGeo(group, W, D, H) {
   L.treads.forEach((t, i) => { const top = i === L.n - 1, w = W - 0.02 - (t.y / H) * 0.06; own(new RoundedBoxGeometry(w, top ? 0.04 : 0.025, t.d, 2, 0.006).translate(0, t.y - (top ? 0.02 : 0.0125), t.zf - t.d / 2 - 0.01), top && al !== mats.foam ? mats.foam : al); if (!top) own(new THREE.BoxGeometry(w - 0.01, 0.003, t.d - 0.02).translate(0, t.y + 0.001, t.zf - t.d / 2 - 0.01), mats.tire); }); // the treads (ribbed tops), the cap in the product colour
   if (!plat) { const g = new THREE.CatmullRomCurve3([new V3(-x + 0.03, H, -L.dz - 0.06), new V3(-x + 0.03, H + 0.32, -L.dz - 0.1), new V3(x - 0.03, H + 0.32, -L.dz - 0.1), new V3(x - 0.03, H, -L.dz - 0.06)], false, 'catmullrom', 0.05); own(new THREE.TubeGeometry(g, 40, 0.012, 10), al); } // the hand rail over the cap
 }
-const ladderOn = () => S.source === 'box' && ((['ladder', 'crate'].includes(S.look) && dv('climb') === 'on') || S.look === 'skateboard') && S.mode === 'use' && !(S.A && S.A.seated); // stood on: a ladder or a crate when asked, a skateboard always
+const ladderOn = () => S.source === 'box' && ((['ladder', 'crate'].includes(S.look) && dv('climb') === 'on') || S.look === 'skateboard' || S.look === 'kick') && S.mode === 'use' && !(S.A && S.A.seated); // stood on: a ladder or a crate when asked, a skateboard always
 /* a restaurant POS: a touch screen on a stand, tilted back, a customer display behind it */
 function posGeo(group, W, D, H) {
   const own = meshIn(group), dark = new THREE.MeshStandardMaterial({ color: 0x232427, roughness: 0.45 }), cz = -D / 2, sw = W, sh = Math.min(H * 0.62, W * 0.75), tilt = 0.32, yc = S.ctrl / 1000, zs = -D * 0.42;
@@ -4700,6 +4701,11 @@ function toiletGeo(group, W, D, H, M) { // a close-coupled toilet: a skirted bow
    from its size. W the handlebar's width, D the length over the wheels, H the saddle's top off the ground */
 const BIKE_WHEEL = { 12: { r: 0.155, len: 880 }, 14: { r: 0.18, len: 970 }, 16: { r: 0.205, len: 1100 }, 20: { r: 0.254, len: 1450 }, 24: { r: 0.305, len: 1600 }, 26: { r: 0.33, len: 1680 }, 27.5: { r: 0.345, len: 1720 }, '700c': { r: 0.35, len: 1740 } }; // the tyre's outside radius (m), the bike's length (mm)
 function bikeFrame(W, D, H) {
+  if (dv('cycle') === 'scooter') { // a step-through scooter: small wheels, the floorboard low between the front apron and the seat, the feet flat on it
+    const r = 0.26, zf = -r - 0.06, zr = -D + r + 0.08, deck = 0.3, ha = deg(64), up = new V3(0, Math.sin(ha), -Math.cos(ha)), crown = new V3(0, r + 0.2, zf - 0.08), headTop = crown.clone().addScaledVector(up, 0.48);
+    const saddle = new V3(0, H, zr + Math.max(0.3, (zf - zr) * 0.27)), bar = new V3(0, headTop.y + 0.07, headTop.z - 0.05), fz = Math.min(saddle.z + 0.5, zf - 0.38);
+    return { scooter: true, r, zf, zr, deck, crown, headTop, saddle, seatTop: saddle.clone(), bar, W, bb: new V3(0, deck, fz), crank: 0, pedR: new V3(-0.11, deck + 0.012, fz), pedL: new V3(0.11, deck + 0.012, fz) };
+  }
   if (dv('cycle') === 'trike') { // a child's tricycle: pedals on the big front wheel's hub, two small wheels at the back, the saddle between
     const r = clamp(D * 0.17, 0.09, 0.16), rr = r * 0.62, zf = -r - 0.01, zr = -D + rr, crank = clamp(r * 0.5, 0.05, 0.075), bb = new V3(0, r, zf);
     const saddle = new V3(0, H, zf - Math.max(0.2, (D - r - rr) * 0.55)), seatTop = new V3(0, H - 0.07, saddle.z), up = new V3(0, Math.sin(deg(78)), -Math.cos(deg(78))), crown = new V3(0, r * 2 + 0.02, zf - 0.02), headTop = crown.clone().addScaledVector(up, clamp(H * 0.25, 0.06, 0.14));
@@ -4718,6 +4724,7 @@ function bikeGeo(group, W, D, H, M) {
   const own = meshIn(group), b = bikeFrame(W, D, H), dark = new THREE.MeshStandardMaterial({ color: 0x232426, roughness: 0.6 }), tr = 0.016;
   const tube = (a, c, rad = tr, mat = M) => { const d = new V3().subVectors(c, a), L = d.length(); if (L < 1e-4) return; own(new THREE.CylinderGeometry(rad, rad, L, 16).translate(0, L / 2, 0).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, d.normalize())).translate(a.x, a.y, a.z), mat); };
   if (b.trike) { trikeGeo(own, tube, b, W, H, M, dark); bikeAcc(group, own, b, W, H, dark); return; }
+  if (b.scooter) { scooterGeo(group, own, tube, b, W, H, M, dark); return; }
   const wheel = (z) => {
     own(new THREE.TorusGeometry(b.r - 0.016, 0.016, 12, 64).rotateY(Math.PI / 2).translate(0, b.r, z), mats.tire); // the tyre
     own(new THREE.TorusGeometry(b.r - 0.036, 0.007, 8, 64).rotateY(Math.PI / 2).translate(0, b.r, z), steel); // the rim
@@ -4761,6 +4768,59 @@ function trikeGeo(own, tube, b, W, H, M, dark) {
   holderBars(b, hw - 0.04);
   for (const [pd, s] of [[b.pedR, -1], [b.pedL, 1]]) { tube(new V3(s * 0.05, b.bb.y, b.bb.z), new V3(s * 0.05, pd.y, pd.z), 0.007, dark); own(new THREE.BoxGeometry(0.06, 0.018, 0.045).translate(pd.x + s * 0.005, pd.y, pd.z), dark); } // cranks on the front hub, pedals
 }
+/* a step-through motor scooter, panel by panel: small cast wheels, a telescopic fork under the front fender, the leg shield curving up from the floorboard to the
+   headset (headlight, speedo, mirrors), the body swelling over the engine under a two-level seat, a grab rail and a tail light, the exhaust on the right */
+function scooterGeo(group, own, tube, b, W, H, M, dark) {
+  const alloy = new THREE.MeshStandardMaterial({ color: 0x3a3c40, metalness: 0.6, roughness: 0.35 }), glass = new THREE.MeshStandardMaterial({ color: 0xeef3f7, emissive: 0xfff6dc, emissiveIntensity: 0.35, roughness: 0.1 }), red = new THREE.MeshStandardMaterial({ color: 0xd8261a, emissive: 0x9a1208, emissiveIntensity: 0.5, roughness: 0.3 }), chrome = steel;
+  const wheel = (z, r) => { own(new THREE.TorusGeometry(r - 0.045, 0.045, 14, 48).rotateY(Math.PI / 2).translate(0, r, z), mats.tire); own(new THREE.CylinderGeometry(r - 0.08, r - 0.08, 0.09, 32).rotateZ(Math.PI / 2).translate(0, r, z), alloy); for (let i = 0; i < 5; i++) own(new THREE.BoxGeometry(0.1, 0.03, r * 1.3).rotateX(i * Math.PI / 5).translate(0, r, z), alloy); own(new THREE.CylinderGeometry(0.04, 0.04, 0.12, 20).rotateZ(Math.PI / 2).translate(0, r, z), chrome); };
+  wheel(b.zf, b.r); wheel(b.zr, b.r);
+  own(new THREE.CylinderGeometry(0.075, 0.075, 0.012, 32).rotateZ(Math.PI / 2).translate(0.055, b.r, b.zf), chrome); // the front disc brake
+  for (const s of [-1, 1]) tube(new V3(s * 0.06, b.r, b.zf), b.crown.clone().add(new V3(s * 0.06, 0, 0)), 0.02, chrome); // the fork legs
+  const shell = (pts, w, bev, mat = M, smooth = true) => { const sh = new THREE.Shape(); if (smooth) { const c = new THREE.SplineCurve([...pts, pts[0]].map((p) => new THREE.Vector2(p[0], p[1]))); sh.setFromPoints(c.getPoints(pts.length * 12)); } else { sh.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) sh.lineTo(pts[i][0], pts[i][1]); } return own(new THREE.ExtrudeGeometry(sh, { depth: w - 2 * bev, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: 4, curveSegments: 10 }).rotateY(-Math.PI / 2).translate(w / 2 - bev, 0, 0), mat); }; // a side profile (z, y), given its width
+  { const fe = []; for (let i = 0; i <= 12; i++) { const a = Math.PI * (0.15 + 0.62 * i / 12); fe.push([b.zf + Math.cos(a) * (b.r + 0.05), b.r + Math.sin(a) * (b.r + 0.05)]); } for (let i = 12; i >= 0; i--) { const a = Math.PI * (0.15 + 0.62 * i / 12); fe.push([b.zf + Math.cos(a) * (b.r + 0.025), b.r + Math.sin(a) * (b.r + 0.025)]); } shell(fe, 0.16, 0.01, M, false); } // the front fender
+  const dk = b.deck, za = b.zf - 0.12, zs = b.saddle.z, top = b.headTop;
+  shell([[za + 0.03, dk - 0.05], [za + 0.01, dk + 0.12], [za + 0.05, dk + 0.32], [top.z + 0.07, top.y - 0.14], [top.z + 0.02, top.y - 0.03], [top.z - 0.05, top.y - 0.07], [top.z - 0.06, top.y - 0.2], [za - 0.05, dk + 0.3], [za - 0.08, dk + 0.1], [za - 0.07, dk - 0.05]], 0.44, 0.04); // the leg shield, the apron up to the headset
+  own(new RoundedBoxGeometry(0.36, 0.05, za - 0.15 - (zs + 0.2), 3, 0.02).translate(0, dk - 0.025, (za - 0.15 + zs + 0.2) / 2), M); own(new RoundedBoxGeometry(0.32, 0.006, za - 0.17 - (zs + 0.22), 2, 0.003).translate(0, dk + 0.002, (za - 0.17 + zs + 0.22) / 2), dark); // the floorboard, a rubber mat on it
+  const yS = H - 0.07, zt = b.zr - 0.2;
+  shell([[zs + 0.24, dk - 0.05], [zs + 0.21, dk + 0.08], [zs + 0.14, yS - 0.06], [zs - 0.05, yS - 0.005], [zt + 0.16, yS + 0.03], [zt + 0.01, yS - 0.01], [zt - 0.04, yS - 0.1], [b.zr - 0.02, b.r + 0.22], [b.zr + 0.15, b.r + 0.1], [zs - 0.05, dk - 0.07]], 0.42, 0.07); // the body over the engine, under the seat
+  own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(-0.18, yS + 0.01, zs - 0.15), new V3(-0.19, yS + 0.05, zt + 0.15), new V3(-0.12, yS + 0.06, zt - 0.02), new V3(0.12, yS + 0.06, zt - 0.02), new V3(0.19, yS + 0.05, zt + 0.15), new V3(0.18, yS + 0.01, zs - 0.15)]), 48, 0.012, 8, false), chrome); // the grab rail
+  { const sp = [[zs + 0.13, yS - 0.01], [zs + 0.12, H - 0.035], [zs - 0.18, H - 0.022], [zs - 0.3, H + 0.025], [zt + 0.06, H + 0.035], [zt + 0.02, yS + 0.02]]; /* drawn 25 mm inside: the bevel rounds it out to the seat height */ const sh = new THREE.Shape(); sh.moveTo(...sp[0]); for (const p of sp.slice(1)) sh.lineTo(...p); own(new THREE.ExtrudeGeometry(sh, { depth: 0.28, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.025, bevelSegments: 4 }).rotateY(-Math.PI / 2).translate(0.14, 0, 0), dark); } // the seat: rider in front, a step up for a passenger
+  own(new RoundedBoxGeometry(0.16, 0.05, 0.03, 2, 0.01).translate(0, yS - 0.04, zt - 0.045), red); // the tail light
+  { const ex = new V3(0.2, b.r + 0.02, b.zr + 0.15); own(new THREE.CylinderGeometry(0.05, 0.045, 0.42, 20).rotateX(Math.PI / 2 - 0.12).translate(ex.x, ex.y + 0.04, ex.z + 0.02), alloy); tube(new V3(0.12, dk - 0.05, zs + 0.15), new V3(ex.x, ex.y + 0.06, ex.z + 0.2), 0.022, alloy); } // the exhaust on the right
+  own(new RoundedBoxGeometry(0.1, 0.14, 0.32, 2, 0.02).translate(-0.17, b.r + 0.05, b.zr + 0.22), alloy); // the engine case on the left, by the rear wheel
+  tube(new V3(-0.14, dk - 0.06, zs + 0.05), new V3(-0.22, 0.012, zs + 0.18), 0.012, alloy); // the side stand, down
+  // the headset: a cowl round the bar with the headlight in front and the speedo facing the rider; the bar out to grips, levers and mirrors
+  tube(b.crown, top, 0.03, alloy);
+  own(new THREE.SphereGeometry(1, 32, 20).scale(0.17, 0.075, 0.13).translate(0, b.bar.y - 0.005, b.bar.z + 0.11), M); own(new RoundedBoxGeometry(0.17, 0.075, 0.02, 3, 0.03).rotateX(0.25).translate(0, b.bar.y - 0.02, b.bar.z + 0.225), glass); // the cowl and its headlight
+  own(new RoundedBoxGeometry(0.15, 0.07, 0.01, 2, 0.012).rotateX(-0.6).translate(0, b.bar.y + 0.055, b.bar.z + 0.03), new THREE.MeshStandardMaterial({ color: 0x14161a, emissive: 0x1d3a52, emissiveIntensity: 0.4, roughness: 0.2 })); // the speedo, tipped toward the rider
+  const hw = W / 2 - 0.08; tube(new V3(-hw, b.bar.y, b.bar.z), new V3(hw, b.bar.y, b.bar.z), 0.012, chrome);
+  for (const s of [-1, 1]) { own(new THREE.CylinderGeometry(0.018, 0.018, 0.13, 20).rotateZ(Math.PI / 2).translate(s * (hw - 0.065), b.bar.y, b.bar.z), mats.tire); tube(new V3(s * (hw - 0.14), b.bar.y + 0.01, b.bar.z + 0.02), new V3(s * (hw - 0.02), b.bar.y + 0.005, b.bar.z + 0.06), 0.006, alloy); // grips, brake levers
+    const mb = new V3(s * (hw - 0.2), b.bar.y + 0.02, b.bar.z + 0.01), mt = new V3(s * (W / 2 - 0.02), b.bar.y + 0.26, b.bar.z + 0.03); tube(mb, mt, 0.006, chrome); own(new THREE.CylinderGeometry(0.055, 0.055, 0.02, 24).scale(1.3, 1, 1).rotateX(Math.PI / 2).translate(mt.x, mt.y + 0.03, mt.z), dark); } // the mirrors on stalks
+  holderBars(b, hw - 0.06);
+}
+/* a shared electric kick scooter, as the rental ones: a wide deck over its battery, a front hub-motor wheel under a raked stem with the headlight and a
+   QR plate, a bar with a display in the middle, the throttle on the right and the brake lever on the left, a rear fender with the tail light, a side stand */
+function kickGeo(group, W, D, H) {
+  const own = meshIn(group), dark = new THREE.MeshStandardMaterial({ color: 0x24262a, roughness: 0.7 }), alloy = new THREE.MeshStandardMaterial({ color: 0x45484d, metalness: 0.55, roughness: 0.35 }), M = mats.foam;
+  const tube = (a, c, rad, mat = M) => { const d = new V3().subVectors(c, a), L = d.length(); if (L < 1e-4) return; own(new THREE.CylinderGeometry(rad, rad, L, 18).translate(0, L / 2, 0).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, d.normalize())).translate(a.x, a.y, a.z), mat); };
+  const rf = 0.13, rr = 0.12, zf = -D + rf + 0.02, zr = -rr - 0.03, dt = KICK.deck, dl0 = zf + 0.2, dl1 = zr - 0.08; // the deck from just behind the front wheel to over the back one
+  const wheel = (z, r, motor) => { own(new THREE.TorusGeometry(r - 0.03, 0.03, 12, 40).rotateY(Math.PI / 2).translate(0, r, z), mats.tire); own(new THREE.CylinderGeometry(r - 0.045, r - 0.045, motor ? 0.07 : 0.04, 28).rotateZ(Math.PI / 2).translate(0, r, z), alloy); };
+  wheel(zf, rf, true); wheel(zr, rr, false);
+  own(new RoundedBoxGeometry(0.2, 0.07, dl1 - dl0, 4, 0.025).translate(0, dt - 0.035, (dl0 + dl1) / 2), M); own(new RoundedBoxGeometry(0.17, 0.004, dl1 - dl0 - 0.04, 2, 0.002).translate(0, dt + 0.001, (dl0 + dl1) / 2), dark); // the deck, its grip mat
+  own(new RoundedBoxGeometry(0.16, 0.05, (dl1 - dl0) * 0.8, 3, 0.02).translate(0, dt - 0.09, (dl0 + dl1) / 2), dark); // the battery under it
+  const neck = new V3(0, dt + 0.02, dl0 - 0.02), crown = new V3(0, rf + 0.12, zf + 0.02); tube(neck, crown, 0.03, M); tube(new V3(0.045, rf, zf), crown.clone().add(new V3(0.045, 0, 0)), 0.014, alloy); tube(new V3(-0.045, rf, zf), crown.clone().add(new V3(-0.045, 0, 0)), 0.014, alloy); // the neck forward from the deck; the fork
+  const top = new V3(0, H - 0.02, zf + 0.17); tube(crown, top, 0.028, M); // the stem, raked back toward the rider
+  own(new THREE.TorusGeometry(rr + 0.012, 0.012, 8, 24, Math.PI * 0.55).rotateY(Math.PI / 2).rotateX(Math.PI * 0.05).translate(0, rr, zr), M); own(new RoundedBoxGeometry(0.06, 0.025, 0.02, 2, 0.006).translate(0, rr + 0.11, zr + 0.13), new THREE.MeshStandardMaterial({ color: 0xff2a1a, emissive: 0xff1a0a, emissiveIntensity: 0.9 })); // the rear fender, its tail light
+  const sd = top.clone().sub(crown).normalize(), at = (t) => crown.clone().lerp(top, t);
+  { const p = at(0.62); own(new RoundedBoxGeometry(0.1, 0.13, 0.012, 2, 0.006).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), sd)).translate(p.x, p.y, p.z - 0.032), new THREE.MeshStandardMaterial({ color: 0xf5f5f2, roughness: 0.5 })); } // the QR plate on the stem's front
+  { const p = at(0.86); own(new THREE.CylinderGeometry(0.024, 0.024, 0.03, 20).rotateX(Math.PI / 2).translate(p.x, p.y, p.z - 0.04), dark); own(new THREE.CircleGeometry(0.02, 20).rotateY(Math.PI).translate(p.x, p.y, p.z - 0.056), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff6d8, emissiveIntensity: 1.1 })); } // the headlight
+  const hw = W / 2; tube(new V3(-hw, H, top.z), new V3(hw, H, top.z), 0.013, alloy); own(new RoundedBoxGeometry(0.13, 0.04, 0.08, 3, 0.015).translate(0, H + 0.01, top.z), M); own(new RoundedBoxGeometry(0.09, 0.004, 0.05, 2, 0.002).rotateX(0.3).translate(0, H + 0.032, top.z + 0.005), new THREE.MeshStandardMaterial({ color: 0x101214, emissive: 0x204060, emissiveIntensity: 0.5 })); // the bar, the display pod in its middle
+  for (const s of [-1, 1]) own(new THREE.CylinderGeometry(0.018, 0.018, 0.12, 18).rotateZ(Math.PI / 2).translate(s * (hw - 0.06), H, top.z), mats.tire); // grips
+  tube(new V3(-(hw - 0.13), H + 0.01, top.z + 0.01), new V3(-(hw - 0.02), H + 0.004, top.z + 0.06), 0.006, alloy); own(new RoundedBoxGeometry(0.03, 0.04, 0.012, 2, 0.004).translate(hw - 0.14, H - 0.01, top.z + 0.03), dark); // the brake lever (left), the thumb throttle (right)
+  tube(new V3(-0.09, dt - 0.07, dl1 - 0.15), new V3(-0.16, 0.01, dl1 - 0.05), 0.008, alloy); // the side stand
+  group.userData.kickBar = { y: H, z: top.z };
+}
+const KICK = { deck: 0.15 }; // the deck's top off the ground (m)
 function holderBars(b, x) { holder.userData.bikeBars = { x, y: b.bar.y, z: b.bar.z, r: 0.016 }; }
 /* the add-ons people fit: a tail light on the seat post, or a turn-and-brake light with a remote on the left grip (arrows blink on Play), a front light, a bell */
 function bikeAcc(group, own, b, W, H, dark) {
@@ -5025,7 +5085,7 @@ function hobPanelTex() {
 }
 const CUP_STAND = { key: null, z: 0 };
 /* a step stool under the person's feet: lifts them by its height (its height printed on its front) */
-const ladderStand = () => { if (!ladderOn()) return null; const P = dims(); if (S.look !== 'ladder') return { y: P.H + 0.0015 * S.scale, z: -P.D / 2 }; /* the soles just on top: level with the deck they flicker into it */ const L = ladderLay(P.W / S.scale, P.D / S.scale, P.H / S.scale); return { y: L.stand.y * S.scale, z: (L.stand.zf - L.stand.d / 2 - 0.01) * S.scale }; }; // the tread stood on, its middle (product frame)
+const ladderStand = () => { if (!ladderOn()) return null; const P = dims(); if (S.look === 'kick') return { y: (KICK.deck + 0.002) * S.scale, z: -0.33 * S.scale }; if (S.look !== 'ladder') return { y: P.H + 0.0015 * S.scale, z: -P.D / 2 }; /* the soles just on top: level with the deck they flicker into it */ const L = ladderLay(P.W / S.scale, P.D / S.scale, P.H / S.scale); return { y: L.stand.y * S.scale, z: (L.stand.zf - L.stand.d / 2 - 0.01) * S.scale }; }; // the tread stood on, its middle (product frame)
 /* a top loader too high to lean into (a child): a step under the feet, high enough that the hips come up over the deck and the body leans over it, in 5 cm steps */
 const washStep = () => { if (!(S.source === 'box' && S.look === 'washer' && S.style === 'top' && S.place === 'floor' && S.mode === 'use' && !carried() && dv('wact') === 'load' && S.A && !S.A.seated && S.posture !== 'sit')) return 0; const dk = dims().H - 0.12 * S.scale; return S.A.shoulderY >= dk + 0.34 ? 0 : Math.max(0.05, Math.ceil((dk + 0.02 - S.A.hipY) / 0.05 - 1e-6) * 0.05); };
 const stepH = () => { const ls = ladderStand(); if (ls) return ls.y; return (S.step || 0) > 0 && S.A && !S.A.seated && S.posture !== 'sit' ? S.step / 1000 : washStep(); };
@@ -5321,6 +5381,7 @@ function controlWorld() {
   if (typedOn() && (holder.userData.laptop || holder.userData.keyboard)) return keyboardPoint(); // you type on it
   if (S.look === 'luggage' && S.source === 'box') return new V3(0, sy + Math.max(luggageHandle(), (S.h / 1000 + 0.08) * S.scale), -P.D * 0.82); // the pulled-out trolley handle (never lower than it goes: 8 cm over the case)
   if (S.look === 'trolley' && S.source === 'box') return new V3(0, sy + luggageHandle(), 0.03); // the push bar
+  if (S.look === 'kick' && S.source === 'box') { const kb = holder.userData.kickBar; return new V3(0, sy + (kb ? kb.y : S.h / 1000) * S.scale, (kb ? kb.z : -P.D * 0.8) * S.scale); } // the middle of the bar
   if (S.look === 'stroller' && S.source === 'box') return new V3(0, sy + luggageHandle(), 0.06); // the push bar, out past the back wheels
   if (S.look === 'cart' && S.source === 'box') return new V3(0, sy + luggageHandle(), 0.05); // the cart's bar
   if (S.look === 'rollator' && S.source === 'box') return new V3(0, sy + luggageHandle(), -0.02); // between its two grips
@@ -5917,7 +5978,7 @@ function planHands() {
       S.plan = { kind: 'bar', hp, F, W: bar.clone().sub(inHand(F, c)) };
     }
     S.pressLocal = bar;
-  } else if (['rollator', 'luggage', 'trolley', 'stroller', 'cart', 'shoptrolley', 'wagon', 'boxcart', 'handtruck', 'umbrellaL', 'cane'].includes(S.look) && S.source === 'box') { // the trolley handle's bar in an overhand grip, fingers wrapped round it (a stroller's in both hands)
+  } else if (['rollator', 'luggage', 'trolley', 'stroller', 'cart', 'shoptrolley', 'wagon', 'boxcart', 'handtruck', 'umbrellaL', 'cane', 'kick'].includes(S.look) && S.source === 'box') { // the trolley handle's bar in an overhand grip, fingers wrapped round it (a stroller's in both hands)
     const k = S.scale, bar = human.worldToLocal(controlWorld()), F = handFrame(new V3(0, -1, 0), new V3(0.05, -0.25, 1)), Zh = new V3().crossVectors(F.x, F.y).normalize();
     // the grip as made, in hand space: a suitcase's handle a rounded box 24 mm tall, 32 mm deep (corners 10 mm), a trolley's a 28 mm rod; it runs across the body
     const lug = S.look === 'luggage', hA = (lug ? 0.016 : 0.014) * k, hB = (lug ? 0.012 : 0.014) * k, hR = (lug ? 0.01 : 0.014) * k, toH = (v) => new V3(v.dot(F.x), v.dot(F.y), v.dot(Zh));
@@ -5927,7 +5988,7 @@ function planHands() {
     const f = HD.fingers.map((g) => solveClear({ sdf3: sdfBar }, new V3(0, g.y, g.z), UP, FAX, g.L, g.r, [95, 105, 85]));
     const hp = { f, ...thumbRest(HD, sdfBar, f, new V3(0.55, 0.45, -0.7), c.clone().add(new V3(0, -0.01, -0.03))) }; // the thumb round the bar's near side, off the end of the fist
     S.plan = { kind: 'bar', hp, F, W: bar.clone().sub(inHand(F, c)), sh: { sdf3: sdfBar } };
-    if (S.look === 'stroller' || S.look === 'cart' || S.look === 'handtruck') { const gx = Math.min(0.2, (S.w / 1000) * 0.32) * k; S.plan = { kind: 'bar2', hp, side: (s) => { const Fs = handFrame(new V3(0, -1, 0), new V3(-s * 0.05, -0.25, 1)); return { F: Fs, W: bar.clone().add(new V3(s * gx, 0, 0)).sub(inHand(Fs, c)) }; } }; } // a hand each side, shoulder-width apart
+    if (S.look === 'stroller' || S.look === 'cart' || S.look === 'handtruck' || S.look === 'kick') { const gx = (S.look === 'kick' ? S.w / 2000 - 0.06 : Math.min(0.2, (S.w / 1000) * 0.32)) * k; S.plan = { kind: 'bar2', hp, side: (s) => { const Fs = handFrame(new V3(0, -1, 0), new V3(-s * 0.05, -0.25, 1)); return { F: Fs, W: bar.clone().add(new V3(s * gx, 0, 0)).sub(inHand(Fs, c)) }; } }; } // a hand each side, shoulder-width apart
     if (S.look === 'rollator') { // its grips run fore and aft: each hand round one, palm down and in, the fingers curled round under it
       const gx = RL_GX * k, Fr = (s) => handFrame(new V3(-s * 0.35, -1, 0.05), new V3(-s * 0.7, -0.45, 0.55)), F0 = Fr(-1), Z0 = new V3().crossVectors(F0.x, F0.y).normalize(), to0 = (v) => new V3(v.dot(F0.x), v.dot(F0.y), v.dot(Z0));
       const ax = to0(new V3(0, 0, 1)).normalize(), rr = 0.016 * k, c2 = new V3(HD.palmT / 2 + rr + 0.0015, 0.55 * HD.palmLen, 0);
