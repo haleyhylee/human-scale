@@ -14,13 +14,16 @@ function fwasteGeo(group, W, D, H) {
   slab(W - 2 * t, D - 2 * t, Math.max(r - t, 0.002), 0.01, mats.foam, foot); // the floor
   const bw = W - 2 * t - 0.03, bd = D - 2 * t - 0.03, by = foot + 0.012, bht = bh - foot - 0.03;
   shell(bw, bd, Math.max(r - 0.02, 0.004), bht, mid, by); slab(bw - 0.01, bd - 0.01, Math.max(r - 0.025, 0.003), 0.004, mid, by); // the bucket inside: lifted out to empty
-  own(new THREE.TorusGeometry(0.035, 0.004, 8, 40, Math.PI).rotateZ(0).translate(0, by + bht - 0.008, cz), dark); // its handle, folded down
+  { const yb = by + bht - 0.022, xi = bw / 2 - t, zf = cz + Math.min(0.06, bd * 0.3); // its bail handle: pivots on the bucket's side walls, the wire folded down flat toward the front
+    for (const k of [-1, 1]) own(new THREE.CylinderGeometry(0.009, 0.009, 0.008, 20).rotateZ(Math.PI / 2).translate(k * (xi - 0.004), yb, cz), dark); // the pivot bosses on the walls
+    own(tubeAlong([new V3(-(xi - 0.006), yb, cz), new V3(-(xi - 0.012), yb, cz + (zf - cz) * 0.7), new V3(-(xi - 0.03), yb, zf), new V3(xi - 0.03, yb, zf), new V3(xi - 0.012, yb, cz + (zf - cz) * 0.7), new V3(xi - 0.006, yb, cz)], 0.0028, 60), dark); // the wire
+    own(new THREE.CylinderGeometry(0.008, 0.008, Math.min(0.1, bw * 0.4), 16).rotateZ(Math.PI / 2).translate(0, yb, zf), dark); } // the grip on it
   shell(W + 0.0015, D + 0.0015, r + 0.001, 0.008, dark, bh - 0.007); // the gasket the lid closes on (1 mm proud of the body's rim: no flicker)
   const hz = -D + 0.01, lid = new THREE.Group(); lid.position.set(0, bh, hz); group.add(lid); const lo = cz - hz;
   const lg = new THREE.ExtrudeGeometry(roundRect(W - 0.008, D - 0.008, Math.max(r - 0.004, 0.003)), { depth: lh - 0.012, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.004, bevelSegments: 4, curveSegments: 12 }).applyMatrix4(ON_DECK).translate(0, 0.012, (D - 0.008) / 2);
   meshIn(lid)(lg.translate(0, 0, lo), mats.foam);
   meshIn(lid)(new THREE.ExtrudeGeometry(roundRect(W - 0.05, D - 0.05, Math.max(r - 0.02, 0.003)), { depth: 0.004, bevelEnabled: false, curveSegments: 12 }).applyMatrix4(ON_DECK).translate(0, -0.002, (D - 0.05) / 2 + lo), dark); // the seal under it
-  const bz = -topCtrlZ(D) - hz, op = dv('op'), ly = lh + 0.0005;
+  const bz = -topCtrlZ(D) - hz, op = dv('op'), ly = lh + 0.012 + 0.0005; // on the lid's top (its bevel adds 12 mm)
   if (op === 'button') { meshIn(lid)(new THREE.CylinderGeometry(0.018, 0.018, 0.004, 40).translate(0, ly + 0.001, bz), mats.trim); meshIn(lid)(new THREE.TorusGeometry(0.022, 0.0015, 6, 40).rotateX(Math.PI / 2).translate(0, ly, bz), dark); }
   else if (op === 'sensor') { meshIn(lid)(new RoundedBoxGeometry(0.05, 0.004, 0.018, 2, 0.002).translate(0, ly + 0.001, bz), new THREE.MeshPhysicalMaterial({ color: 0x141416, roughness: 0.1, clearcoat: 1 })); meshIn(lid)(new THREE.CircleGeometry(0.0018, 12).rotateX(-Math.PI / 2).translate(0.03, ly + 0.0035, bz), new THREE.MeshBasicMaterial({ color: 0x3ddc84 })); }
   else { const pw = Math.min(0.16, W * 0.45), pd = new THREE.Group(); pd.position.set(0, 0.03, -0.01); group.add(pd); meshIn(pd)(new RoundedBoxGeometry(pw, 0.016, 0.07, 2, 0.006).translate(0, 0, 0.035), mats.trim); group.userData.pedal = { g: pd, at: new V3(0, 0.045, 0.04) };  group.userData.ctrlPt = new V3(0, bh + 0.002, cz);}
@@ -43,15 +46,13 @@ function fwasteMinixGeo(group, W, D, H) {
   const by = deck - Math.min(0.2, bh * 0.62); own(lathe([[0, by], [br - 0.006, by], [br, by + 0.008], [br, deck + 0.004], [br - 0.004, deck + 0.004], [br - 0.004, by + 0.012], [0, by + 0.004]], 48).translate(0, 0, bz), dark); // the bucket
   own(new THREE.BoxGeometry(br * 1.5, 0.008, 0.016).translate(0, by + 0.012, bz), steelM); own(new THREE.CylinderGeometry(0.012, 0.012, 0.016, 20).translate(0, by + 0.014, bz), steelM); // the blade bar on its spindle
   own(new RoundedBoxGeometry(br * 1.1, 0.03, 0.02, 2, 0.004).translate(0, deck + 0.012, bz - br - 0.002), grey); for (let i = 0; i < 7; i++) own(new THREE.BoxGeometry(0.003, 0.018, 0.022).translate((i - 3) * br * 0.14, deck + 0.012, bz - br - 0.002), dark); // the comb at the bucket's back edge
-  const hy = bh + 0.012; ext(shape(W, hd, Math.min(rr, hd * 0.45)), hy, 0, mats.foam, -(D - hd)); // the back block, a little proud of the rim
-  for (let i = 0; i < 9; i++) own(new THREE.BoxGeometry(W * 0.5, 0.002, 0.004).translate(0, hy + 0.0005, -D + hd * 0.18 + i * hd * 0.07), dark); // the filter's vent grille across its top
+  const hy = H; { const fb = new THREE.Shape(shape(W - 2 * t, hd - t, Math.max(rr - t, 0.004)).getPoints(16).map((p) => new V2(p.x, p.y + t))); own(new THREE.ExtrudeGeometry(fb, { depth: bh, bevelEnabled: false, curveSegments: 16 }).applyMatrix4(ON_DECK).translate(0, 0, -(D - hd)), mats.foam); } // the filter and heater block, level with the rim
+  for (let i = 0; i < 9; i++) own(new THREE.BoxGeometry(W * 0.5, 0.002, 0.004).translate(0, bh + 0.0005, -D + hd * 0.18 + i * hd * 0.07), dark); // its vent grille, seen with the lid up
   { const dy = bh - Math.min(0.06, H * 0.16); own(new THREE.TorusGeometry(0.012, 0.0018, 8, 36).translate(-W * 0.2, dy, 0.0006), new THREE.MeshStandardMaterial({ color: 0xbfc2c6, metalness: 0.6, roughness: 0.3 })); own(new THREE.CircleGeometry(0.01, 28).translate(-W * 0.2, dy, 0.0004), mats.foam); } // the round button on the front
-  const lid = new THREE.Group(); lid.position.set(0, hy, dz); group.add(lid); const ml = meshIn(lid), ld = -dz - 0.002; // hinged on the back block's front edge, laid over the open part
-  ml(new THREE.ExtrudeGeometry((() => { const s = new THREE.Shape(shape(W - 0.004, ld, Math.max(rr - 0.004, 0.004)).getPoints(16).map((p) => new V2(p.x, p.y))); return s; })(), { depth: lt, bevelEnabled: false, curveSegments: 16 }).applyMatrix4(ON_DECK).translate(0, bh - hy, ld), mats.foam); // the lid panel
-  ml(new THREE.CylinderGeometry(br * 0.95, br * 0.95, 0.004, 48).translate(0, H - hy + 0.001, bz - dz), steelM); // the steel disc on top, over the bucket
-  ml(new THREE.CylinderGeometry(0.014, 0.016, 0.012, 24).translate(0, H - hy + 0.006, bz - dz), dark); // its knob
-  ml(new THREE.CylinderGeometry(0.006, 0.006, W * 0.5, 16).rotateZ(Math.PI / 2).translate(0, -0.004, 0.004), grey); // the hinge pin
-  group.userData.door = { g: lid, max: deg(92), axis: 'x', sign: -1, hinge: new V3(0, hy, dz), auto: true };
+  const hz = -D + 0.006, lid = new THREE.Group(); lid.position.set(0, hy, hz); group.add(lid); const ml = meshIn(lid); // one lid over the whole top, hinged at the back: nothing on it
+  ml(new THREE.ExtrudeGeometry(shape(W, D - 0.002, rr), { depth: lt, bevelEnabled: false, curveSegments: 16 }).applyMatrix4(ON_DECK).translate(0, -lt, D - 0.002 - 0.006 + 0.002), mats.foam);
+  ml(new THREE.CylinderGeometry(0.005, 0.005, W * 0.5, 16).rotateZ(Math.PI / 2).translate(0, -lt - 0.004, 0.006), grey); // the hinge pin, under it
+  group.userData.door = { g: lid, max: deg(95), axis: 'x', sign: -1, hinge: new V3(0, hy, hz), auto: true };
   group.userData.ctrlPt = new V3(0, H + 0.002, bz);
 }
 

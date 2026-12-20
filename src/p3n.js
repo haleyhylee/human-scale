@@ -1135,23 +1135,33 @@ function vacBody(own, m, g, ax, fw, to) {
 }
 function stickvacGeo(group, W, D, H) {
   const own = meshIn(group), m = vacMats(), st = S.style || 'stick';
-  if (st === 'station') { // a floor tower (Samsung Bespoke Jet / LG CordZero style): it empties the bin; the stick stands in front of it, head on the base
-    const td = Math.min(0.2, D * 0.6), th = H - 0.3, tz = -D + td / 2;
-    own(new RoundedBoxGeometry(W, 0.05, D, 3, 0.015).translate(0, 0.025, -D / 2), mats.foam); // the base
-    own(new RoundedBoxGeometry(W * 0.92, th - 0.05, td, 4, 0.03).translate(0, 0.05 + (th - 0.05) / 2, tz), mats.foam); // the tower
-    own(new RoundedBoxGeometry(W * 0.6, 0.12, 0.004, 2, 0.0015).translate(0, th * 0.62, tz + td / 2 + 0.001), m.dark); own(new THREE.PlaneGeometry(W * 0.5, 0.025).translate(0, th * 0.62 + 0.02, tz + td / 2 + 0.0035), screenLit()); // its status window
-    for (const s of [-1, 1]) own(cylAt(new V3(s * (W * 0.46 + 0.012), th * 0.35, tz), new V3(s * (W * 0.46 + 0.012), th * 0.35 + 0.16, tz), 0.012), m.grey); // spare nozzles on its sides
-    const vz = tz + td / 2 + 0.06; own(new RoundedBoxGeometry(W * 0.95, 0.07, 0.1, 3, 0.02).translate(0, th - 0.035, vz - 0.03), mats.foam); // the cradle the bin drops into
-    own(new RoundedBoxGeometry(0.25, 0.05, 0.11, 3, 0.012).translate(0, 0.05 + 0.025, vz + 0.01), mats.trim); own(new THREE.CylinderGeometry(0.024, 0.024, 0.24, 20).rotateZ(Math.PI / 2).translate(0, 0.075, vz + 0.065), m.fuzz); // the floor head parked on the base
-    const g = new V3(0, H - 0.09, vz - 0.02), ax = new V3(0, -1, 0.35).normalize(), fw = new V3(0, -0.35, -1).normalize(); // standing upright: the grip on top, leaning back a little
-    const foot = new V3(0, 0.1, vz + 0.01), { inl } = vacBody(own, m, g, ax, fw, foot);
-    own(cylAt(inl, foot, 0.017), mats.trim); // the wand down to the head
+  if (st === 'station' || st === 'stationR') { // a floor tower (Samsung Bespoke Jet / LG CordZero style, 300×755×300): it empties the bin; the stick stands upright in front of it, its wand in a clip on the tower, the head parked on the base
+    const td = Math.min(0.18, D * 0.6), th = Math.min(0.755, H - 0.25), tz = -D + td / 2, r = 0.014; let tf = -D + td, tfR = null; // r: a moulded appliance's edge, about 14 mm on a 300 mm tower
+    if (st === 'stationR') { // round: a disc base, a column with a soft top edge (LG All-in-One Tower style)
+      const R = Math.min(W, D) / 2, cz = -D / 2, cr = Math.min(td / 2 + 0.03, R * 0.62), ccz = -D + cr + 0.005; tfR = ccz + cr;
+      own(new THREE.LatheGeometry([new THREE.Vector2(0, 0), new THREE.Vector2(R - 0.01, 0), new THREE.Vector2(R, 0.01), new THREE.Vector2(R, 0.04), new THREE.Vector2(R - 0.01, 0.05), new THREE.Vector2(0, 0.05)], 64).translate(0, 0, cz), mats.foam); // the base disc, its edges rounded 10 mm
+      const pr = [new THREE.Vector2(0, 0.05), new THREE.Vector2(cr, 0.05)]; for (let i = 0; i <= 6; i++) { const a = (i / 6) * Math.PI / 2; pr.push(new THREE.Vector2(cr - 0.02 + 0.02 * Math.cos(a), th - 0.02 + 0.02 * Math.sin(a))); } pr.push(new THREE.Vector2(0, th));
+      own(new THREE.LatheGeometry(pr, 64).translate(0, 0, ccz), mats.foam); // the column, its top edge rounded 20 mm
+      own(new THREE.CylinderGeometry(cr * 0.55, cr * 0.55, 0.003, 48).translate(0, th + 0.0015, ccz), m.dark); own(new THREE.CircleGeometry(cr * 0.18, 32).rotateX(-Math.PI / 2).translate(0, th + 0.0035, ccz), screenLit()); // the status ring on top
+    } else {
+    own(new RoundedBoxGeometry(W, 0.05, D, 3, 0.01).translate(0, 0.025, -D / 2), mats.foam); // the base
+    own(new RoundedBoxGeometry(W * 0.92, th - 0.05, td, 4, r).translate(0, 0.05 + (th - 0.05) / 2, tz), mats.foam); // the tower
+    own(new RoundedBoxGeometry(W * 0.5, 0.003, 0.05, 2, 0.0012).translate(0, th + 0.0015, tz + td * 0.2), m.dark); own(new THREE.PlaneGeometry(W * 0.42, 0.022).rotateX(-Math.PI / 2).translate(0, th + 0.0035, tz + td * 0.2), screenLit()); // its status strip on top
+    own(new THREE.BoxGeometry(W * 0.6, 0.004, 0.002).translate(0, 0.05 + (th - 0.05) * 0.3, tf + 0.001), m.dark); } // the dust-bag door's seam
+    if (tfR !== null) tf = tfR; const ax = new V3(0, -1, 0.35).normalize(), fw = new V3(0, -ax.z, ax.y), vz = tf + 0.08, g = new V3(0, H - 0.09, 0); g.z = vz - (fw.z * 0.035 - ax.z * 0.1); // the grip on top; the line below it straight down
+    const foot = new V3(0, 0.1, vz), { inl } = vacBody(own, m, g, ax, fw, foot);
+    own(cylAt(inl, foot, 0.017), mats.trim); // the wand, straight down to the head
+    own(new RoundedBoxGeometry(0.25, 0.05, 0.1, 2, r).translate(0, 0.075, vz + 0.005), mats.trim); own(new THREE.CylinderGeometry(0.022, 0.022, 0.235, 20).rotateZ(Math.PI / 2).translate(0, 0.073, vz + 0.058), m.fuzz); // the floor head on the base, its roller forward
+    const cy = 0.42; own(new RoundedBoxGeometry(0.05, 0.03, vz - tf, 2, 0.004).translate(0, cy, (tf + vz) / 2), m.dark); own(new THREE.TorusGeometry(0.021, 0.005, 8, 24).rotateX(Math.PI / 2).translate(0, cy, vz), m.dark); // the clip from the tower round the wand
     group.userData.grip = { p: g, ax, r: 0.017 }; return;
   }
   if (st === 'hand') { // the wand off: the body and a crevice tool, held out at the grip's height
     const g = new V3(0, H, -0.05), ax = new V3(0, -1, 0.1).normalize(), fw = new V3(0, -0.1, -1).normalize();
-    const { inl, u } = vacBody(own, m, g, ax, fw, g.clone().add(new V3(0, -0.45, -1)));
-    const tip = inl.clone().addScaledVector(u, 0.2); own(cylAt(inl, tip, 0.02, 0.009), m.dark); // the crevice tool
+    const { inl, u } = vacBody(own, m, g, ax, fw, g.clone().add(new V3(0, -0.8, -1)));
+    const nk = inl.clone().addScaledVector(u, 0.07); own(cylAt(inl, nk, 0.021, 0.018), m.dark); // a short neck
+    const side = new V3(1, 0, 0), q = new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), u); const hd = nk.clone().addScaledVector(u, 0.025);
+    own(new RoundedBoxGeometry(0.13, 0.05, 0.055, 3, 0.015).applyQuaternion(q).translate(hd.x, hd.y, hd.z), m.dark); // the mini brush head
+    own(new THREE.CylinderGeometry(0.019, 0.019, 0.115, 20).rotateZ(Math.PI / 2).translate(hd.x, hd.y, hd.z).translate(...u.clone().multiplyScalar(0.02).toArray()), m.fuzz); // its spinning roller, at the mouth
     group.userData.grip = { p: g, ax, r: 0.017 }; return;
   }
   const hz = -D + 0.07, head = new V3(0, 0.07, hz), g = new V3(0, H, -0.04); // in use: the floor head out in front, the grip at H
@@ -1230,13 +1240,13 @@ function toasterGeo(group, W, D, H) {
 /* a squeegee: short (a hand one for shower glass and windows: the blade up at H, the handle back toward the hand, thumb toward the blade) or long (a floor water pusher on a pole, in both hands) */
 function squeegeeGeo(group, W, D, H) {
   const own = meshIn(group), m = vacMats(), rub = new THREE.MeshStandardMaterial({ color: 0x1e1f22, roughness: 0.85 });
-  if (S.style !== 'floor') {
-    const bz = -D + 0.012, by = H - 0.04, g = new V3(0, by - 0.035, -0.05); // the blade's edge on the glass, the grip back from it
-    own(new RoundedBoxGeometry(W, 0.03, 0.014, 3, 0.006).translate(0, by, bz + 0.012), mats.foam); // the blade's holder
-    own(new THREE.BoxGeometry(W - 0.006, 0.026, 0.012).translate(0, by, bz), rub); // the rubber blade
-    const neck = new V3(0, by - 0.01, bz + 0.02), hEnd = new V3(0, g.y - 0.012, 0.01); own(cylAt(neck, g, 0.011, 0.013), mats.foam); own(cylAt(g.clone().lerp(neck, 0.35), hEnd, 0.015, 0.014), m.dark); // the neck and the soft grip
-    own(new THREE.TorusGeometry(0.008, 0.0025, 8, 20).rotateY(Math.PI / 2).translate(0, hEnd.y, hEnd.z + 0.008), m.dark); // the hanging hole
-    group.userData.grip = { p: g.clone().lerp(hEnd, 0.4), ax: neck.clone().sub(hEnd).normalize(), r: 0.015 }; return;
+  if (S.style !== 'floor') { // the blade across the top, flat on the glass in front; the handle hangs down and back from its middle to an upright fist (thumb up): it wipes the pane top to bottom
+    const bz = -D + 0.008, by = H - 0.02, end = new V3(0, by - 0.2, bz + 0.07);
+    own(new RoundedBoxGeometry(W, 0.032, 0.016, 3, 0.007).translate(0, by, bz + 0.014), mats.foam); // the blade's holder
+    own(new THREE.BoxGeometry(W - 0.006, 0.022, 0.008).translate(0, by + 0.004, bz + 0.002), rub); // the rubber edge, against the glass
+    const neck = new V3(0, by - 0.012, bz + 0.02); own(tubeAlong([neck, new V3(0, by - 0.06, bz + 0.03), new V3(0, by - 0.11, bz + 0.05), end], 0.013, 24), mats.foam); // the handle, curving down and back
+    own(new THREE.SphereGeometry(0.0135, 16, 10).translate(end.x, end.y, end.z), mats.foam);
+    const g = new V3(0, by - 0.15, bz + 0.058); group.userData.grip = { p: g, ax: end.clone().sub(new V3(0, by - 0.1, bz + 0.047)).normalize(), r: 0.014 }; return;
   }
   const hz = -D + 0.05, top = new V3(0, H + 0.05, -0.02), base = new V3(0, 0.07, hz), dir = base.clone().sub(top).normalize();
   own(cylAt(base, top, 0.012), m.grey); own(cylAt(top.clone().addScaledVector(dir, 0.02), top.clone().addScaledVector(dir, 0.2), 0.015), mats.foam); own(cylAt(top, top.clone().addScaledVector(dir, 0.02), 0.016, 0.015), m.dark); // the pole, its grip and cap
