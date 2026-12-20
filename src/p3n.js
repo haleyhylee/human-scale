@@ -1,7 +1,7 @@
 
 /* ---------- batch F: bathroom (shower enclosure, hand shower, rain shower, toothbrush), outdoor (parasol set, sun lounger), a 3-in-1 charger,
    home objects (tray, potted plants, perfume, candle, clothes rack) and lab glass (petri dish, flask, beaker) ---------- */
-const NEWK = new Set(['squeegee', 'toaster', 'stickvac', 'broom', 'mop', 'recycle', 'foodrfid', 'binchute', 'robotst', 'tub', 'overbed', 'floordesk', 'mbed', 'digicam', 'camcorder', 'dslr', 'instphoto', 'shaver', 'blender', 'espresso', 'night', 'bathshelf', 'wshelf', 'airfryB', 'airfryO', 'oven', 'pctower', 'mixer', 'hairiron', 'tape', 'scissors', 'lockbox', 'induct', 'board', 'bedtable', 'petcarrier', 'petbowl', 'campchair', 'styler', 'projector', 'lightswitch', 'showerbooth', 'showerR', 'patio', 'sunbed', 'charger', 'tray', 'plant', 'perfume', 'candle', 'petri', 'flask', 'beaker', 'rack', 'locker', 'tent', 'loft']); // looks with rows of their own
+const NEWK = new Set(['treadmill', 'stairs', 'squeegee', 'toaster', 'stickvac', 'broom', 'mop', 'recycle', 'foodrfid', 'binchute', 'robotst', 'tub', 'overbed', 'floordesk', 'mbed', 'digicam', 'camcorder', 'dslr', 'instphoto', 'shaver', 'blender', 'espresso', 'night', 'bathshelf', 'wshelf', 'airfryB', 'airfryO', 'oven', 'pctower', 'mixer', 'hairiron', 'tape', 'scissors', 'lockbox', 'induct', 'board', 'bedtable', 'petcarrier', 'petbowl', 'campchair', 'styler', 'projector', 'lightswitch', 'showerbooth', 'showerR', 'patio', 'sunbed', 'charger', 'tray', 'plant', 'perfume', 'candle', 'petri', 'flask', 'beaker', 'rack', 'locker', 'tent', 'loft']); // looks with rows of their own
 const labGlass = () => new THREE.MeshPhysicalMaterial({ color: 0xeef6f7, roughness: 0.04, transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide, clearcoat: 1 });
 const chromeOr = () => (colOn() ? mats.foam : mats.metal); // taps and showers: chrome, unless a colour or a finish is picked
 const mergeG = (gs) => { // many small pieces (leaves) as one mesh
@@ -1258,7 +1258,49 @@ function squeegeeGeo(group, W, D, H) {
   for (const s of [0, 1]) own(new THREE.BoxGeometry(W - 0.01, 0.03, 0.006).translate(0, 0.015, hz + (s ? 0.01 : -0.01)), rub); // the two rubber blades
   group.userData.grip = { p: top.clone().addScaledVector(dir, 0.08), ax: dir, r: 0.015, two: 0.28 };
 }
-const NEWGEO = { squeegee: squeegeeGeo, toaster: toasterGeo, stickvac: stickvacGeo, broom: broomGeo, mop: mopGeo, recycle: recycleGeo, foodrfid: foodRfidGeo, binchute: binChuteGeo, overbed: overbedGeo, floordesk: floordeskGeo, mbed: mbedGeo, digicam: faceOut(digicamGeo), camcorder: faceOut(camcorderGeo), dslr: faceOut(dslrGeo), instphoto: instphotoGeo, shaver: shaverGeo, blender: blenderGeo, espresso: espressoGeo, night: nightGeo, bathshelf: bathshelfGeo, wshelf: wshelfGeo, airfryB: airfryBGeo, airfryO: airfryOGeo, oven: ovenGeo, pctower: pctowerGeo, mixer: mixerGeo, hairiron: hairironGeo, tape: tapeGeo, scissors: scissorsGeo, lockbox: lockboxGeo, induct: inductGeo, board: boardGeo, bedtable: bedtableGeo, petcarrier: petcarrierGeo, petbowl: petbowlGeo, campchair: campchairGeo, styler: stylerGeo, projector: faceOut(projectorGeo), aispeaker: aispeakerGeo, showerbooth: showerBoothGeo, showerH: showerHGeo, showerR: showerRGeo, ebrush: ebrushGeo, patio: patioGeo, sunbed: sunbedGeo, charger: chargerGeo, tray: trayGeo, plant: plantGeo, perfume: perfumeGeo, candle: candleGeo, petri: petriGeo, flask: flaskGeo, beaker: beakerGeo, locker: lockerGeo, rack: rackGeo, tent: tentGeo, loft: loftBedGeo, yogamat: yogamatGeo, tub: tubGeo, robotst: robotstGeo };
+/* a treadmill: a deck with the belt between two foot rails, the motor hood at the far end, two uprights up to the console (start key in the middle), side handrails; stood on mid-belt in use */
+const TREAD = { deck: 0.2 };
+function treadmillGeo(group, W, D, H) {
+  const own = meshIn(group), m = vacMats(), dk = TREAD.deck, hoodD = 0.32, z0 = -0.02, z1 = -D + 0.02, bw = Math.min(0.52, W - 0.2), rail = (W - bw) / 2 - 0.01;
+  own(new RoundedBoxGeometry(W - 0.02, dk - 0.06, D - hoodD - 0.04, 3, 0.012).translate(0, 0.025 + (dk - 0.06) / 2, (z0 + z1 + hoodD) / 2), m.dark); // the deck's frame
+  own(new THREE.BoxGeometry(bw, 0.012, D - hoodD - 0.08).translate(0, dk - 0.012, (z0 + z1 + hoodD) / 2), new THREE.MeshStandardMaterial({ color: 0x2b2c2f, roughness: 0.95 })); // the belt
+  for (const sx of [-1, 1]) {
+    own(new RoundedBoxGeometry(rail, 0.03, D - hoodD - 0.04, 2, 0.006).translate(sx * (bw / 2 + 0.005 + rail / 2), dk - 0.015, (z0 + z1 + hoodD) / 2), mats.trim); // the foot rails, level with the belt
+    for (const z of [z0 - 0.06, z1 + 0.06]) own(new THREE.CylinderGeometry(0.02, 0.022, 0.025, 16).translate(sx * (W / 2 - 0.06), 0.0125, z), m.dark); // the feet
+  }
+  own(new RoundedBoxGeometry(bw + 0.02, 0.07, 0.07, 3, 0.012).translate(0, dk - 0.03, z0 - 0.035), m.dark); // the rear roller's cap
+  own(new RoundedBoxGeometry(W, dk + 0.06, hoodD, 3, 0.02).translate(0, 0.025 + (dk + 0.06) / 2, z1 + hoodD / 2), mats.foam); // the motor hood
+  const cy = H - 0.12, cz = z1 + hoodD + 0.18, px = W / 2 - 0.05, ph = [];
+  for (const sx of [-1, 1]) { const a = new V3(sx * px, dk + 0.06, z1 + hoodD * 0.5), b = new V3(sx * px, cy - 0.04, cz); own(boxAt(0.05, 0, 0.07, a, b, 0.008), mats.foam); ph.push(b); // the uprights, leaning back toward the runner
+    const h0 = new V3(sx * (px + 0.005), cy - 0.25, cz - 0.02), h1 = new V3(sx * (px + 0.005), cy - 0.3, cz + 0.4); own(cylAt(h0, h1, 0.016), m.dark); own(new THREE.SphereGeometry(0.016, 16, 10).translate(h1.x, h1.y, h1.z), m.dark); } // the handrails, the runner's hands either side
+  const con = new THREE.Group(); con.position.set(0, cy, cz); con.rotation.x = deg(30); group.add(con); const co = meshIn(con); // the console, its face up toward the eyes
+  co(new RoundedBoxGeometry(W - 0.02, 0.06, 0.26, 3, 0.012), mats.foam);
+  co(new THREE.BoxGeometry(0.26, 0.004, 0.13).translate(0, 0.031, -0.02), new THREE.MeshStandardMaterial({ color: 0x0f1012, roughness: 0.3, emissive: 0x16303a, emissiveIntensity: 0.6 })); // the screen
+  co(new THREE.CylinderGeometry(0.018, 0.018, 0.008, 24).translate(0, 0.033, 0.085), new THREE.MeshStandardMaterial({ color: 0x3cb371, roughness: 0.4 })); // start
+  co(new THREE.CylinderGeometry(0.022, 0.022, 0.008, 24).translate(0.2, 0.033, 0.07), new THREE.MeshStandardMaterial({ color: 0xd8382e, roughness: 0.4 })); // stop
+  for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) co(new RoundedBoxGeometry(0.04, 0.008, 0.025, 2, 0.003).translate(-0.24 + j * 0.05, 0.033, 0.03 + i * 0.045), m.grey); // speed and incline keys
+  con.updateMatrix(); group.userData.ctrlPt = new V3(0, 0.035, 0.085).applyMatrix4(con.matrix); group.userData.ctrlTilt = deg(60);
+  group.userData.standOn = { y: dk, z: Math.min(cz + 0.5, -0.35) }; // about half a metre behind the console, the hands reach the rails and keys
+}
+/* stairs up half a storey: equal risers (about 165 mm) and treads (270 mm, 20 mm nosing) to a landing, closed sides, a handrail on the right at 900 mm over the nosings; stood on the third step in use */
+function stairLay(D, H) { const land = 0.9, n = Math.max(2, Math.round(H / 0.165)), rise = H / n, run = (D - land) / (n - 1); return { n, rise, run, land }; }
+function stairsGeo(group, W, D, H) {
+  const own = meshIn(group), m = vacMats(), L = stairLay(D, H), wood = new THREE.MeshStandardMaterial({ color: 0xc9a77c, roughness: 0.7 });
+  const sh = new THREE.Shape(); sh.moveTo(0, 0); for (let i = 0; i < L.n; i++) { const z = i * L.run; sh.lineTo(z, (i + 1) * L.rise); sh.lineTo(i === L.n - 1 ? D : z + L.run, (i + 1) * L.rise); } sh.lineTo(D, 0); sh.lineTo(0, 0); // the side profile (z back from the first riser, y up)
+  const body = new THREE.ExtrudeGeometry(sh, { depth: W - 0.04, bevelEnabled: false, curveSegments: 1 }); body.rotateY(Math.PI / 2); body.translate(-(W - 0.04) / 2, 0, 0); // x across, z back to −z
+  body.computeVertexNormals(); own(body, mats.trim);
+  for (let i = 0; i < L.n; i++) { const d = i === L.n - 1 ? L.land : L.run + 0.02; own(new RoundedBoxGeometry(W - 0.04, 0.025, d, 2, 0.004).translate(0, (i + 1) * L.rise - 0.0125 + 0.0005, -(i * L.run) - d / 2 + 0.02), wood); } // the treads, nosed 20 mm over the riser
+  for (const sx of [-1, 1]) { const st = new THREE.ExtrudeGeometry(sh, { depth: 0.02, bevelEnabled: false, curveSegments: 1 }); st.rotateY(Math.PI / 2); const p = st.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) + (p.getY(i) > 0.001 ? 0.05 : 0)); st.translate(sx > 0 ? W / 2 - 0.02 : -W / 2, 0, 0); st.computeVertexNormals(); own(st, mats.foam); } // the closed side stringers, 50 mm over the treads
+  const rx = W / 2 - 0.035, rh = 0.9, nz = (i) => -(i * L.run) + 0.02, pitch = L.rise / L.run, ny = (z) => L.rise + (nz(0) - z) * pitch; // the pitch line through the nosings
+  const railY = (z) => Math.min(ny(z), L.n * L.rise) + rh, zTop = nz(L.n - 1), zEnd = -D + 0.06, rr = 0.022; // 900 over the nosings, level along the landing
+  const z0 = -L.run / 2 + 0.02, p0 = new V3(rx, railY(z0), z0), p1 = new V3(rx, railY(zTop), zTop), p2 = new V3(rx, railY(zTop), zEnd);
+  own(cylAt(p0, p1, rr), mats.foam); own(cylAt(p1, p2, rr), mats.foam); for (const p of [p0, p1, p2]) own(new THREE.SphereGeometry(rr, 20, 12).translate(p.x, p.y, p.z), mats.foam); // the rail up the flight, along the landing, its joints rounded
+  for (const [z, y0] of [[z0, L.rise], [zEnd, L.n * L.rise]]) own(new RoundedBoxGeometry(0.05, railY(z) - rr - y0, 0.05, 2, 0.006).translate(rx, y0 + (railY(z) - rr - y0) / 2, z), m.grey); // newel posts at the foot and the far end
+  for (let i = 1; i < L.n - 1; i++) { const z = -(i * L.run) - L.run / 2 + 0.02, y0 = (i + 1) * L.rise; own(cylAt(new V3(rx, y0, z), new V3(rx, railY(z) - rr * 0.6, z), 0.008), m.grey); } // a baluster on every tread, tread to the rail's underside
+  for (let z = zTop - 0.3; z > zEnd + 0.15; z -= 0.3) own(cylAt(new V3(rx, L.n * L.rise, z), new V3(rx, railY(z) - rr * 0.6, z), 0.008), m.grey); // and along the landing
+  group.userData.standOn = { y: 3 * L.rise + 0.0015, z: -(2.5 * L.run) + 0.02 };
+}
+const NEWGEO = { treadmill: treadmillGeo, stairs: stairsGeo, squeegee: squeegeeGeo, toaster: toasterGeo, stickvac: stickvacGeo, broom: broomGeo, mop: mopGeo, recycle: recycleGeo, foodrfid: foodRfidGeo, binchute: binChuteGeo, overbed: overbedGeo, floordesk: floordeskGeo, mbed: mbedGeo, digicam: faceOut(digicamGeo), camcorder: faceOut(camcorderGeo), dslr: faceOut(dslrGeo), instphoto: instphotoGeo, shaver: shaverGeo, blender: blenderGeo, espresso: espressoGeo, night: nightGeo, bathshelf: bathshelfGeo, wshelf: wshelfGeo, airfryB: airfryBGeo, airfryO: airfryOGeo, oven: ovenGeo, pctower: pctowerGeo, mixer: mixerGeo, hairiron: hairironGeo, tape: tapeGeo, scissors: scissorsGeo, lockbox: lockboxGeo, induct: inductGeo, board: boardGeo, bedtable: bedtableGeo, petcarrier: petcarrierGeo, petbowl: petbowlGeo, campchair: campchairGeo, styler: stylerGeo, projector: faceOut(projectorGeo), aispeaker: aispeakerGeo, showerbooth: showerBoothGeo, showerH: showerHGeo, showerR: showerRGeo, ebrush: ebrushGeo, patio: patioGeo, sunbed: sunbedGeo, charger: chargerGeo, tray: trayGeo, plant: plantGeo, perfume: perfumeGeo, candle: candleGeo, petri: petriGeo, flask: flaskGeo, beaker: beakerGeo, locker: lockerGeo, rack: rackGeo, tent: tentGeo, loft: loftBedGeo, yogamat: yogamatGeo, tub: tubGeo, robotst: robotstGeo };
 /* lying on the sun lounger (the back as raised, the legs out along it) and sitting on the patio set's front chair */
 const sunLie = () => S.source === 'box' && (S.look === 'sunbed' || S.look === 'mbed' || S.look === 'tub') && S.mode === 'use' && !carried() && S.place === 'floor';
 const tentIn = (p) => S.source === 'box' && S.look === 'tent' && S.mode === 'use' && !carried() && S.place === 'floor' && (dv('tpose') ?? 'sit') === p; // inside the tent: sitting up or lying on the pad
