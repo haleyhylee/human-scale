@@ -364,6 +364,17 @@ function evaluate() {
   if (S.mode === 'use' && typeof ladderStand === 'function' && ladderStand() && S.look !== 'kick' && S.look !== 'treadmill') { // stood on it: looking ahead, not down at the feet; no distance or reach to it
     S.nod = 0; const st = ladderStand().y; human.updateMatrixWorld(true); const ey = human.localToWorld(b0.eye.clone()).y;
     add(L('서는 높이', 'Standing height'), L(`발판 ${cmi(st)}cm · 눈높이 ${cmi(ey)}cm`, `Tread ${cmi(st)} cm · eyes at ${cmi(ey)} cm`), 'info');
+    if (S.look === 'ladder' || S.look === 'crate') { const up = st + shY + A.reach * 0.95; add(L('손 닿는 높이', 'Reach up'), L(`팔을 위로 뻗어 바닥에서 ${cmi(up)}cm까지 · 서서보다 ${cmi(st)}cm 더`, `Arm up, ${cmi(up)} cm off the floor · ${cmi(st)} cm more than from the floor`), 'info'); }
+    if (S.look === 'stairs' && typeof stairLay === 'function') { // the flight itself: riser, going, width, pitch, rail; against Korean building rules (risers ≤ 180 mm, goings ≥ 260 mm, rails ≥ 850 mm) and the 2R + G rule of thumb
+      const k = S.scale, Ly = stairLay(S.d / 1000, S.h / 1000), R = Ly.rise * k * 1000, G = (Ly.run + 0.02) * k * 1000, Wm = (S.w / 1000 - 0.04) * k * 1000, ang = Math.atan2(Ly.rise, Ly.run) * 180 / Math.PI, stride = 2 * R + Ly.run * k * 1000, rail = 900 * k;
+      add(L('단 높이 (챌면)', 'Riser'), L(`${Math.round(R)}mm · ${R <= 180 ? '기준(18cm 이하) 안이에요' : '18cm를 넘어 오르기 힘들어요'}`, `${Math.round(R)} mm · ${R <= 180 ? 'within the 180 mm limit' : 'over 180 mm, a hard climb'}`), R <= 180 ? 'good' : 'warn');
+      add(L('디딤판 깊이', 'Going'), L(`${Math.round(G)}mm (코 20mm 포함) · ${G >= 260 ? '발이 다 올라가요 (26cm 이상)' : '26cm보다 얕아 발끝만 걸쳐요'}`, `${Math.round(G)} mm with the 20 mm nosing · ${G >= 260 ? 'the whole foot fits (260 mm or more)' : 'under 260 mm, only the toes fit'}`), G >= 260 ? 'good' : 'warn');
+      add(L('보폭 (2×단높이+디딤)', 'Stride (2R + G)'), L(`${Math.round(stride)}mm · ${stride >= 600 && stride <= 650 ? '걷기 편한 범위(600~650)' : stride < 600 ? '종종걸음이 돼요' : '보폭이 커서 벅차요'}`, `${Math.round(stride)} mm · ${stride >= 600 && stride <= 650 ? 'the comfortable 600–650 range' : stride < 600 ? 'short, mincing steps' : 'long, tiring steps'}`), stride >= 590 && stride <= 660 ? 'good' : 'warn');
+      add(L('경사', 'Pitch'), L(`${ang.toFixed(1)}° · ${ang <= 35 ? '보통 계단 경사' : '가팔라요 (35° 넘음)'}`, `${ang.toFixed(1)}° · ${ang <= 35 ? 'an ordinary stair' : 'steep, over 35°'}`), ang <= 35 ? 'good' : 'warn');
+      add(L('계단 폭', 'Width'), L(`${Math.round(Wm)}mm · ${Wm >= 1200 ? '두 사람이 비켜 가요 (공용 계단 120cm 이상)' : Wm >= 750 ? '한 사람 폭 · 집 안 계단(75cm 이상)' : '75cm보다 좁아요'}`, `${Math.round(Wm)} mm · ${Wm >= 1200 ? 'two can pass (public stairs, 1200 mm or more)' : Wm >= 750 ? 'one at a time · a stair in a home (750 mm or more)' : 'under 750 mm, narrow'}`), Wm >= 750 ? 'good' : 'warn');
+      add(L('단 수·높이', 'Steps, rise'), L(`${Ly.n}단 · 전체 ${cmi(S.h / 1000 * k)}cm · 참 깊이 ${cmi(Ly.land * k)}cm`, `${Ly.n} steps · ${cmi(S.h / 1000 * k)} cm in all · landing ${cmi(Ly.land * k)} cm deep`), 'info');
+      add(L('난간 높이', 'Handrail'), L(`디딤판 코에서 ${Math.round(rail)}mm · ${rail >= 850 ? '기준(85cm 이상) 안이에요' : '85cm보다 낮아요'} · 이 사람 팔꿈치 ${cmi(elY)}cm`, `${Math.round(rail)} mm over the nosings · ${rail >= 850 ? 'meets the 850 mm minimum' : 'under 850 mm'} · this person's elbow ${cmi(elY)} cm`), rail >= 850 ? 'good' : 'warn');
+    }
     add(L('크기 감각', 'Size'), sizeTxt, 'info');
     out.summary = out.checks[0].v;
     return out;
