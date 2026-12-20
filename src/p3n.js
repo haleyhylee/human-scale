@@ -1,7 +1,7 @@
 
 /* ---------- batch F: bathroom (shower enclosure, hand shower, rain shower, toothbrush), outdoor (parasol set, sun lounger), a 3-in-1 charger,
    home objects (tray, potted plants, perfume, candle, clothes rack) and lab glass (petri dish, flask, beaker) ---------- */
-const NEWK = new Set(['robotst', 'tub', 'overbed', 'floordesk', 'mbed', 'digicam', 'camcorder', 'dslr', 'instphoto', 'shaver', 'blender', 'espresso', 'night', 'bathshelf', 'wshelf', 'airfryB', 'airfryO', 'oven', 'pctower', 'mixer', 'hairiron', 'tape', 'scissors', 'lockbox', 'induct', 'board', 'bedtable', 'petcarrier', 'petbowl', 'campchair', 'styler', 'projector', 'lightswitch', 'showerbooth', 'showerR', 'patio', 'sunbed', 'charger', 'tray', 'plant', 'perfume', 'candle', 'petri', 'flask', 'beaker', 'rack', 'locker', 'tent', 'loft']); // looks with rows of their own
+const NEWK = new Set(['recycle', 'foodrfid', 'binchute', 'robotst', 'tub', 'overbed', 'floordesk', 'mbed', 'digicam', 'camcorder', 'dslr', 'instphoto', 'shaver', 'blender', 'espresso', 'night', 'bathshelf', 'wshelf', 'airfryB', 'airfryO', 'oven', 'pctower', 'mixer', 'hairiron', 'tape', 'scissors', 'lockbox', 'induct', 'board', 'bedtable', 'petcarrier', 'petbowl', 'campchair', 'styler', 'projector', 'lightswitch', 'showerbooth', 'showerR', 'patio', 'sunbed', 'charger', 'tray', 'plant', 'perfume', 'candle', 'petri', 'flask', 'beaker', 'rack', 'locker', 'tent', 'loft']); // looks with rows of their own
 const labGlass = () => new THREE.MeshPhysicalMaterial({ color: 0xeef6f7, roughness: 0.04, transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide, clearcoat: 1 });
 const chromeOr = () => (colOn() ? mats.foam : mats.metal); // taps and showers: chrome, unless a colour or a finish is picked
 const mergeG = (gs) => { // many small pieces (leaves) as one mesh
@@ -1054,7 +1054,70 @@ DETAIL.mbed = [{ k: 'mkind', ko: '종류', en: 'Kind', opts: [['home', '일반�
   DR('mdeck', '매트리스 높이', 'Mattress height', 380, 760, 480, 10, 'mm'), { k: 'mrail', ko: '사이드 레일', en: 'Side rails', opts: [['up', '올림', 'Up'], ['down', '내림', 'Down'], ['off', '없음', 'Off']], def: 'up', show: () => dv('mkind') === 'care' }, { k: 'mtable', ko: '식탁 (오버베드 테이블)', en: 'Overbed table', opts: [['off', '없음', 'Off'], ['on', '있음', 'On']], def: 'off', show: () => dv('mkind') === 'care' }];
 DETAIL.mbed.find((r) => r.k === 'mdeck').show = () => dv('mkind') === 'care';
 DETAIL.toilet = [{ k: 'bidet', ko: '비데', en: 'Bidet seat', opts: [['off', '없음', 'None'], ['on', '있음', 'On']], def: 'off' }];
-const NEWGEO = { overbed: overbedGeo, floordesk: floordeskGeo, mbed: mbedGeo, digicam: faceOut(digicamGeo), camcorder: faceOut(camcorderGeo), dslr: faceOut(dslrGeo), instphoto: instphotoGeo, shaver: shaverGeo, blender: blenderGeo, espresso: espressoGeo, night: nightGeo, bathshelf: bathshelfGeo, wshelf: wshelfGeo, airfryB: airfryBGeo, airfryO: airfryOGeo, oven: ovenGeo, pctower: pctowerGeo, mixer: mixerGeo, hairiron: hairironGeo, tape: tapeGeo, scissors: scissorsGeo, lockbox: lockboxGeo, induct: inductGeo, board: boardGeo, bedtable: bedtableGeo, petcarrier: petcarrierGeo, petbowl: petbowlGeo, campchair: campchairGeo, styler: stylerGeo, projector: faceOut(projectorGeo), aispeaker: aispeakerGeo, showerbooth: showerBoothGeo, showerH: showerHGeo, showerR: showerRGeo, ebrush: ebrushGeo, patio: patioGeo, sunbed: sunbedGeo, charger: chargerGeo, tray: trayGeo, plant: plantGeo, perfume: perfumeGeo, candle: candleGeo, petri: petriGeo, flask: flaskGeo, beaker: beakerGeo, locker: lockerGeo, rack: rackGeo, tent: tentGeo, loft: loftBedGeo, yogamat: yogamatGeo, tub: tubGeo, robotst: robotstGeo };
+/* public waste points: an apartment recycling row (five bins, each a hood with its own mouth: round for bottles and cans, a slot for paper, a square for vinyl), an RFID food-waste bin (tag the card, the lid lifts) and a bin-chute inlet (a pneumatic pipe's hopper door that tips out) */
+const BIN_LBL = {};
+function binLabel(txt, col) { const k = txt + col; if (BIN_LBL[k]) return BIN_LBL[k];
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#f7f7f5'; g.fillRect(0, 0, 256, 128); g.fillStyle = col; g.fillRect(0, 0, 256, 34);
+  g.fillStyle = '#1f2023'; g.font = `bold ${txt.length > 6 ? 30 : 40}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 128, 82);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return (BIN_LBL[k] = new THREE.MeshStandardMaterial({ map: t, roughness: 0.6 })); }
+const binDark = () => new THREE.MeshStandardMaterial({ color: 0x141517, roughness: 0.9 });
+function recycleGeo(group, W, D, H) {
+  const own = meshIn(group), m = pubMats(), hole = binDark(), n = 5, gap = 0.02, bw = (W - gap * (n - 1)) / n, kick = 0.08, bh = H * 0.8, hd = D * 0.55;
+  const kinds = [[L('플라스틱', 'Plastic'), '#2f6fb5', 'o'], [L('캔·고철', 'Cans'), '#c8402e', 'o'], [L('유리병', 'Glass'), '#2f9b57', 'o'], [L('종이', 'Paper'), '#d8b62a', 'slot'], [L('비닐', 'Vinyl'), '#7b4fb0', 'sq']];
+  own(new THREE.BoxGeometry(W, kick, D - 0.04).translate(0, kick / 2, -D / 2 - 0.01), m.black); // the plinth they stand on
+  let oy = 0;
+  kinds.forEach(([t, col, mouth], i) => { const x = -W / 2 + bw / 2 + i * (bw + gap);
+    own(new RoundedBoxGeometry(bw, bh - kick, D, 3, 0.012).translate(x, kick + (bh - kick) / 2, -D / 2), mats.foam); // the bin
+    own(new THREE.BoxGeometry(bw - 0.06, 0.004, 0.002).translate(x, kick + (bh - kick) * 0.88, 0.001), m.black); // the front door's top seam (it opens for the cleaner)
+    own(new RoundedBoxGeometry(0.1, 0.02, 0.02, 2, 0.006).translate(x + bw * 0.32, kick + (bh - kick) * 0.6, 0.008), m.steel); // its handle
+    own(new THREE.PlaneGeometry(bw * 0.62, bw * 0.31).translate(x, kick + (bh - kick) * 0.66, 0.0015), binLabel(t, col)); // the label
+    const hh = H - bh, hz = -(D - hd); // the hood: set back, its front a sloped face with the mouth in it
+    const hg = new THREE.Group(); hg.position.set(x, bh, 0); group.add(hg); const ho = meshIn(hg);
+    ho(new RoundedBoxGeometry(bw, hh, hd, 3, 0.012).translate(0, hh / 2, hz - hd / 2), mats.foam); // the hood's back
+    const sl = Math.hypot(hh, -hz), a = Math.atan2(-hz, hh), fg = new THREE.Group(); fg.position.set(0, 0, 0); fg.rotation.x = -a; hg.add(fg); const fo = meshIn(fg);
+    fo(new THREE.BoxGeometry(bw - 0.002, sl, 0.02).translate(0, sl / 2, -0.01), mats.foam); // the sloped front
+    const my = sl * 0.52; if (!oy) oy = bh + Math.cos(a) * my;
+    if (mouth === 'o') { fo(new THREE.CylinderGeometry(0.065, 0.065, 0.004, 40).rotateX(Math.PI / 2).translate(0, my, 0.001), hole); fo(new THREE.TorusGeometry(0.067, 0.006, 8, 40).translate(0, my, 0.002), m.black); }
+    else if (mouth === 'slot') { fo(new RoundedBoxGeometry(bw * 0.7, 0.05, 0.004, 2, 0.0019).translate(0, my, 0.001), hole); }
+    else fo(new RoundedBoxGeometry(bw * 0.5, bw * 0.34, 0.004, 2, 0.0019).translate(0, my, 0.001), hole);
+    own(new THREE.BoxGeometry(bw * 0.4, 0.012, 0.004).translate(x, bh - 0.015, 0.002), new THREE.MeshStandardMaterial({ color: col, roughness: 0.5 })); }); // a colour strip under each hood
+  const a = Math.atan2(D - hd, H - bh), my = Math.hypot(H - bh, D - hd) * 0.52;
+  group.userData.ctrlPt = new V3(0, bh + Math.cos(a) * my, -Math.sin(a) * my + 0.003); group.userData.ctrlTilt = a; // the glass bin's mouth, in the middle
+}
+function foodRfidGeo(group, W, D, H) {
+  const own = meshIn(group), m = pubMats(), hole = binDark(), td = Math.min(0.16, D * 0.25), bh = Math.min(0.95, H - 0.3), bd = D - td, use = S.mode === 'use', fy = bh - 0.14, fd = 0.15; // fy..bh: the sloped panel at the front, fd deep
+  own(new RoundedBoxGeometry(W, fy, bd, 3, 0.015).translate(0, fy / 2, -bd / 2), mats.foam); // the body with the bucket inside
+  own(new RoundedBoxGeometry(W, bh - fy + 0.02, bd - fd, 3, 0.012).translate(0, fy - 0.02 + (bh - fy + 0.02) / 2, -fd - (bd - fd) / 2), mats.foam); // the upper body behind the panel
+  const a = Math.atan2(fd, bh - fy), sl = Math.hypot(fd, bh - fy), pg = new THREE.Group(); pg.position.set(0, fy, 0); pg.rotation.x = -a; group.add(pg); const po = meshIn(pg);
+  po(new RoundedBoxGeometry(W, sl, 0.03, 3, 0.012).translate(0, sl / 2, -0.015), mats.foam); // the sloped panel
+  po(new RoundedBoxGeometry(W * 0.5, 0.06, 0.008, 2, 0.003).translate(-W * 0.12, sl * 0.55, 0.002), m.black); po(new THREE.PlaneGeometry(W * 0.45, 0.045).translate(-W * 0.12, sl * 0.55, 0.0065), screenLit()); // the display (weight, fee)
+  const rx = W * 0.3, rr = sl * 0.5; po(new RoundedBoxGeometry(0.09, 0.09, 0.01, 2, 0.004).translate(rx, rr, 0.003), m.black); po(new THREE.TorusGeometry(0.018, 0.003, 8, 32).translate(rx, rr, 0.009), m.lit); // the card reader
+  own(new RoundedBoxGeometry(W, H - bh + 0.02, td, 3, 0.015).translate(0, bh - 0.02 + (H - bh + 0.02) / 2, -bd - td / 2), mats.foam); // the back tower
+  own(new THREE.PlaneGeometry(W * 0.62, W * 0.31).translate(0, bh + (H - bh) * 0.55, -bd + 0.001), binLabel(L('음식물', 'Food waste'), '#2f9b57')); // its sign
+  own(new THREE.BoxGeometry(W - 0.08, fy - 0.14, 0.003).translate(0, 0.06 + (fy - 0.14) / 2, 0.0015), new THREE.MeshStandardMaterial({ color: 0xe9e3dc, roughness: 0.7 })); own(new RoundedBoxGeometry(0.16, 0.025, 0.025, 2, 0.008).translate(0, fy - 0.12, 0.012), m.steel); // the service door and its handle
+  const ld = bd - fd - 0.01, iw = W - 0.1; own(new THREE.BoxGeometry(iw, 0.004, ld - 0.08).translate(0, bh + 0.001, -bd + ld / 2), hole); // the mouth under the lid
+  const lid = new THREE.Group(); lid.position.set(0, bh, -bd); lid.rotation.x = use ? -1.3 : 0; group.add(lid); const lo = meshIn(lid);
+  lo(new RoundedBoxGeometry(W - 0.02, 0.03, ld, 3, 0.012).translate(0, 0.015, ld / 2), mats.foam); lo(new RoundedBoxGeometry(0.2, 0.02, 0.03, 2, 0.008).translate(0, 0.02, ld - 0.005), m.black); // the lid and its front lip
+  if (use) own(new THREE.BoxGeometry(iw - 0.02, 0.003, ld - 0.1).translate(0, bh - 0.25, -bd + ld / 2), new THREE.MeshStandardMaterial({ color: 0x5a4a3a, roughness: 1 })); // scraps down in the bucket
+  group.userData.ctrlPt = new V3(rx, fy + Math.cos(a) * rr, -Math.sin(a) * rr + 0.01); group.userData.ctrlTilt = a; // the card reader
+}
+function binChuteGeo(group, W, D, H) {
+  const own = meshIn(group), m = pubMats(), hole = binDark(), use = S.mode === 'use', R = Math.min(W, D) / 2, cz = -D / 2, cap = 0.06;
+  own(new THREE.CylinderGeometry(R * 1.02, R * 1.06, 0.06, 64).scale(1, 1, D / W).translate(0, 0.03, cz), m.black); // the foot
+  own(new THREE.CylinderGeometry(R, R, H - cap - 0.06, 64).scale(1, 1, D / W).translate(0, 0.06 + (H - cap - 0.06) / 2, cz), mats.foam); // the column
+  own(new THREE.CylinderGeometry(R * 1.04, R * 1.04, cap, 64).scale(1, 1, D / W).translate(0, H - cap / 2, cz), m.steel); own(new THREE.SphereGeometry(R * 1.04, 64, 12, 0, Math.PI * 2, 0, 0.35).scale(1, 0.4, D / W).translate(0, H - R * 1.04 * 0.4 * Math.cos(0.35), cz), m.steel); // the domed cap
+  const dw = Math.min(0.42, W * 0.62), dh = 0.32, dy = 0.86, dz = cz + (D / 2) * Math.sqrt(1 - (dw / 2 / R) ** 2) - 0.004; // the hopper door's frame, flat on the front
+  own(new RoundedBoxGeometry(dw + 0.08, dh + 0.1, 0.06, 3, 0.015).translate(0, dy + dh / 2, dz - 0.02), m.steel);
+  own(new THREE.BoxGeometry(dw, dh, 0.004).translate(0, dy + dh / 2, dz + 0.0105), hole); // its dark throat
+  const door = new THREE.Group(); door.position.set(0, dy, dz + 0.012); door.rotation.x = use ? 0.75 : 0; group.add(door); const d = meshIn(door);
+  d(new RoundedBoxGeometry(dw - 0.006, dh - 0.006, 0.02, 3, 0.006).translate(0, dh / 2, 0.01), m.steel); // the door, hinged at its foot, tipping out like a drawer
+  { const th = 0.75, V2 = THREE.Vector2, tri = new THREE.Shape([new V2(0, 0), new V2(0, dh - 0.01), new V2(-(dh - 0.01) * Math.sin(th), (dh - 0.01) * Math.cos(th))]); for (const s of [-1, 1]) d(new THREE.ExtrudeGeometry(tri, { depth: 0.006, bevelEnabled: false }).rotateY(-Math.PI / 2).translate(s * (dw / 2 - 0.012) + 0.003, 0, 0), m.steel); } // the hopper's side wedges, closing the gap when it tips out
+  d(new RoundedBoxGeometry(dw * 0.6, 0.03, 0.035, 2, 0.01).translate(0, dh - 0.03, 0.035), m.black); // the handle along its top
+  const ry = dy + dh + 0.17, fz = cz + D / 2 - 0.02; own(new RoundedBoxGeometry(0.16, 0.12, 0.04, 2, 0.008).translate(0, ry, fz - 0.01), m.black); own(new THREE.PlaneGeometry(0.12, 0.05).translate(0, ry + 0.02, fz + 0.0105), screenLit()); own(new THREE.TorusGeometry(0.014, 0.0025, 8, 32).translate(0, ry - 0.033, fz + 0.011), m.lit); // the card reader and its little screen
+  own(new THREE.PlaneGeometry(0.2, 0.1).translate(0, dy - 0.12, dz + 0.0001 + 0.001), binLabel(L('일반쓰레기', 'General'), '#4a4b4d'));
+  const hp = new V3(0, dy + (dh - 0.03) * Math.cos(use ? 0.75 : 0), dz + 0.012 + 0.052 + (dh - 0.03) * Math.sin(use ? 0.75 : 0)); group.userData.ctrlPt = hp; // the handle you pull
+}
+const NEWGEO = { recycle: recycleGeo, foodrfid: foodRfidGeo, binchute: binChuteGeo, overbed: overbedGeo, floordesk: floordeskGeo, mbed: mbedGeo, digicam: faceOut(digicamGeo), camcorder: faceOut(camcorderGeo), dslr: faceOut(dslrGeo), instphoto: instphotoGeo, shaver: shaverGeo, blender: blenderGeo, espresso: espressoGeo, night: nightGeo, bathshelf: bathshelfGeo, wshelf: wshelfGeo, airfryB: airfryBGeo, airfryO: airfryOGeo, oven: ovenGeo, pctower: pctowerGeo, mixer: mixerGeo, hairiron: hairironGeo, tape: tapeGeo, scissors: scissorsGeo, lockbox: lockboxGeo, induct: inductGeo, board: boardGeo, bedtable: bedtableGeo, petcarrier: petcarrierGeo, petbowl: petbowlGeo, campchair: campchairGeo, styler: stylerGeo, projector: faceOut(projectorGeo), aispeaker: aispeakerGeo, showerbooth: showerBoothGeo, showerH: showerHGeo, showerR: showerRGeo, ebrush: ebrushGeo, patio: patioGeo, sunbed: sunbedGeo, charger: chargerGeo, tray: trayGeo, plant: plantGeo, perfume: perfumeGeo, candle: candleGeo, petri: petriGeo, flask: flaskGeo, beaker: beakerGeo, locker: lockerGeo, rack: rackGeo, tent: tentGeo, loft: loftBedGeo, yogamat: yogamatGeo, tub: tubGeo, robotst: robotstGeo };
 /* lying on the sun lounger (the back as raised, the legs out along it) and sitting on the patio set's front chair */
 const sunLie = () => S.source === 'box' && (S.look === 'sunbed' || S.look === 'mbed' || S.look === 'tub') && S.mode === 'use' && !carried() && S.place === 'floor';
 const tentIn = (p) => S.source === 'box' && S.look === 'tent' && S.mode === 'use' && !carried() && S.place === 'floor' && (dv('tpose') ?? 'sit') === p; // inside the tent: sitting up or lying on the pad
