@@ -5463,6 +5463,7 @@ function objectGrip(HD, P, cyl, up) {
 function handKind() {
   if (S.place !== 'hand' || !S.A) return null;
   const P = dims(), box = S.source === 'box', span = S.A.span;
+  if (box && (S.look === 'comb' || S.look === 'hmirror')) return null; // held by the handle in a fist, however thin the head
   if (camHeld()) return 'cam'; // a camera up to shoot: the right hand round its grip, the index on the shutter
   if (box && S.shape === 'ring') return 'ring';
   if (box && S.shape === 'cup' && S.style !== 'glass') return 'handle';
@@ -5881,6 +5882,7 @@ function planHands() {
     else if (kind === 'watch') S.plan = { kind: 'watch', hp: restPose() };
     else if ((S.look === 'mic' || S.look === 'trophy') && S.source === 'box') { const g = heldStem(P); S.plan = objectGrip(HD, { W: g.w, D: g.w, H: P.H }, true, 0.5 - g.hc / P.H); S.plan.swap = false; } // the fist round the handle or the stem
     else if (S.look === 'dryer' && S.source === 'box') { const g = dryerLay(P.W, P.D, P.H); S.plan = objectGrip(HD, { W: g.hw, D: g.hd, H: P.H }, true, 0.5 - g.hc / P.H); S.plan.swap = false; } // the fist round the handle, under the barrel
+    else if ((S.look === 'comb' || S.look === 'hmirror') && S.source === 'box') { const g = handLay(S.look, S.style, P.W, P.D, P.H); S.plan = objectGrip(HD, { W: g.hw * S.scale, D: g.hd * S.scale, H: P.H }, true, 0.5 - g.hc / P.H); S.plan.swap = false; } // the fist round the handle, the head above it
     else if (S.look === 'shaver' && S.source === 'box') { const g = shaverLay(P.W, P.D, P.H); S.plan = objectGrip(HD, { W: g.hw * S.scale, D: g.hd * S.scale, H: P.H }, true, 0.5 - g.hc / P.H); S.plan.swap = false; } // the fist round the handle, the head clear above it
     else if (S.look === 'hairiron' && S.source === 'box') { const gl = P.H * 0.42; S.plan = objectGrip(HD, P, false, 0.5 - (gl * 0.5 + 0.006 * S.scale) / P.H); } // a hair iron: the fist round the handle below the hot plates or barrel, never on them
     else if (S.look === 'powerstrip' && S.source === 'box') { S.plan = objectGrip(HD, { W: P.D, D: P.H, H: P.W }, false, 0); S.plan.swap = false; S.plan.lay = true; S.plan.dims = { W: P.D / S.scale, D: P.H / S.scale, H: P.W / S.scale }; } // the fist round its middle, the bar through it (its length taken as the grip's height)

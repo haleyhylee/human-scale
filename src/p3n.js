@@ -1,7 +1,7 @@
 
 /* ---------- batch F: bathroom (shower enclosure, hand shower, rain shower, toothbrush), outdoor (parasol set, sun lounger), a 3-in-1 charger,
    home objects (tray, potted plants, perfume, candle, clothes rack) and lab glass (petri dish, flask, beaker) ---------- */
-const NEWK = new Set(['treadmill', 'stairs', 'squeegee', 'toaster', 'stickvac', 'broom', 'mop', 'recycle', 'foodrfid', 'binchute', 'robotst', 'tub', 'overbed', 'floordesk', 'mbed', 'digicam', 'camcorder', 'dslr', 'instphoto', 'shaver', 'blender', 'espresso', 'night', 'bathshelf', 'wshelf', 'airfryB', 'airfryO', 'oven', 'pctower', 'mixer', 'hairiron', 'tape', 'scissors', 'lockbox', 'induct', 'board', 'bedtable', 'petcarrier', 'petbowl', 'campchair', 'styler', 'projector', 'lightswitch', 'showerbooth', 'showerR', 'patio', 'sunbed', 'charger', 'tray', 'plant', 'perfume', 'candle', 'petri', 'flask', 'beaker', 'rack', 'locker', 'tent', 'loft']); // looks with rows of their own
+const NEWK = new Set(['comb', 'hmirror', 'treadmill', 'stairs', 'squeegee', 'toaster', 'stickvac', 'broom', 'mop', 'recycle', 'foodrfid', 'binchute', 'robotst', 'tub', 'overbed', 'floordesk', 'mbed', 'digicam', 'camcorder', 'dslr', 'instphoto', 'shaver', 'blender', 'espresso', 'night', 'bathshelf', 'wshelf', 'airfryB', 'airfryO', 'oven', 'pctower', 'mixer', 'hairiron', 'tape', 'scissors', 'lockbox', 'induct', 'board', 'bedtable', 'petcarrier', 'petbowl', 'campchair', 'styler', 'projector', 'lightswitch', 'showerbooth', 'showerR', 'patio', 'sunbed', 'charger', 'tray', 'plant', 'perfume', 'candle', 'petri', 'flask', 'beaker', 'rack', 'locker', 'tent', 'loft']); // looks with rows of their own
 const labGlass = () => new THREE.MeshPhysicalMaterial({ color: 0xeef6f7, roughness: 0.04, transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide, clearcoat: 1 });
 const chromeOr = () => (colOn() ? mats.foam : mats.metal); // taps and showers: chrome, unless a colour or a finish is picked
 const mergeG = (gs) => { // many small pieces (leaves) as one mesh
@@ -1258,6 +1258,53 @@ function squeegeeGeo(group, W, D, H) {
   for (const s of [0, 1]) own(new THREE.BoxGeometry(W - 0.01, 0.03, 0.006).translate(0, 0.015, hz + (s ? 0.01 : -0.01)), rub); // the two rubber blades
   group.userData.grip = { p: top.clone().addScaledVector(dir, 0.08), ax: dir, r: 0.015, two: 0.28 };
 }
+/* combs and brushes held by the handle, head up (z from 0 toward −D, the pins or glass facing +z): a tail comb, a round brush, a paddle brush (oval or square), an open spiral vent brush (oval or square); and a hand mirror (round or square) */
+const handLay = (look, st, W, D, H) => look === 'hmirror' ? { hw: 0.028, hd: Math.min(D, 0.016), hc: H * 0.2 } : st === 'tail' ? { hw: 0.008, hd: D, hc: H * 0.4 } : st === 'round' ? { hw: 0.027, hd: 0.027, hc: H * 0.22 } : { hw: 0.03, hd: 0.019, hc: H * 0.22 };
+function flatPlate(shape, t, z0, bev = 0.0012) { return new THREE.ExtrudeGeometry(shape, { depth: Math.max(0.0005, t - 2 * bev), bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: 2, curveSegments: 24 }).translate(0, 0, z0 + bev); }
+function handleShape(y0, y1, w0, w1, hole) { // a handle from y0 (the rounded end, w0 across) up to y1 (the neck, w1 across)
+  const s = new THREE.Shape(); s.moveTo(-w1 / 2, y1); s.bezierCurveTo(-w1 / 2, y1 - (y1 - y0) * 0.4, -w0 / 2, y0 + (y1 - y0) * 0.5, -w0 / 2, y0 + w0 / 2); s.absarc(0, y0 + w0 / 2, w0 / 2, Math.PI, 0, false); s.bezierCurveTo(w0 / 2, y0 + (y1 - y0) * 0.5, w1 / 2, y1 - (y1 - y0) * 0.4, w1 / 2, y1); s.lineTo(-w1 / 2, y1);
+  if (hole) { const h = new THREE.Path(); h.absarc(0, y0 + w0 / 2, hole, 0, Math.PI * 2, true); s.holes.push(h); } return s; }
+const supEll = (a, b, n, sg = 64) => { const pts = []; for (let i = 0; i < sg; i++) { const t = (i / sg) * Math.PI * 2, c = Math.cos(t), sn = Math.sin(t); pts.push(new THREE.Vector2(a * Math.sign(c) * Math.abs(c) ** (2 / n), b * Math.sign(sn) * Math.abs(sn) ** (2 / n))); } return pts; }; // n 2 an ellipse, 4+ a soft rectangle
+function pinsAt(pts, z0, L, r = 0.0011, tip = 0.0022) { const g = []; for (const p of pts) { g.push(new THREE.CylinderGeometry(r, r, L, 6).rotateX(Math.PI / 2).translate(p.x, p.y, z0 + L / 2)); g.push(new THREE.SphereGeometry(tip, 8, 6).translate(p.x, p.y, z0 + L)); } return mergeG(g); }
+function combGeo(group, W, D, H) {
+  const own = meshIn(group), st = S.style || 'paddleS', pinM = new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.5 }), pale = new THREE.MeshStandardMaterial({ color: 0xf1ede6, roughness: 0.6 });
+  if (st === 'tail') { // a rat-tail comb: the teeth off a spine along one side, a spike for parting below
+    const hh = H * 0.47, y0 = H - hh, sp = 0.007, s = new THREE.Shape(); s.moveTo(0, 0); s.quadraticCurveTo(-0.002, y0 * 0.6, -0.003, y0 - 0.025); s.quadraticCurveTo(-0.004, y0 - 0.004, -W / 2, y0); s.lineTo(W / 2 - sp, y0); s.lineTo(W / 2 - sp, H - 0.004); s.quadraticCurveTo(W / 2 - sp, H, W / 2 - sp + 0.004, H); s.lineTo(W / 2 - 0.002, H); s.quadraticCurveTo(W / 2, H, W / 2, H - 0.003); s.lineTo(W / 2, y0 - 0.03); s.quadraticCurveTo(0.004, y0 * 0.55, 0, 0);
+    own(flatPlate(s, D * 0.9, -D * 0.95, 0.0008), mats.foam); // the spine, the tail and the root the teeth hang from
+    const teeth = [], tl = W - sp - 0.001; for (let y = y0 + 0.0015; y < H - 0.002; y += 0.0024) teeth.push(new RoundedBoxGeometry(tl, 0.0012, D * 0.7, 1, 0.0004).translate(W / 2 - sp - tl / 2 + 0.0005, y, -D / 2)); own(mergeG(teeth), mats.foam); // fine teeth
+    return; }
+  if (st === 'round') { // a round brush: a lathed handle, a slim barrel, rings of bristles out to W
+    const hl = H * 0.44, R = W / 2, br = Math.min(0.012, R * 0.4), cz = -D / 2;
+    own(lathe([[0, 0], [0.75, 0], [0.95, 0.03], [1, 0.4], [0.86, 0.85], [0.62, 0.94], [0.7, 1], [0, 1]].map(([r, y]) => [r * 0.0135, y * hl]), 32).translate(0, 0, cz), mats.foam); // the handle
+    own(new THREE.CylinderGeometry(br, br, H - hl - 0.004, 24).translate(0, hl + (H - hl - 0.004) / 2, cz), pinM); own(new THREE.SphereGeometry(br, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2).translate(0, H - 0.004, cz), pinM); // the barrel and its cap
+    const g = []; for (let y = hl + 0.012; y < H - 0.008; y += 0.0075) for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2 + (y * 400) % 1, dir = new V3(Math.cos(a), 0, Math.sin(a)), p0 = new V3(0, y, cz).addScaledVector(dir, br * 0.9), p1 = new V3(0, y, cz).addScaledVector(dir, R - 0.002); g.push(cylAt(p0, p1, 0.0008, 0.0008, 5)); g.push(new THREE.SphereGeometry(0.0018, 8, 6).translate(p1.x, p1.y, p1.z)); }
+    own(mergeG(g), pinM); return; }
+  const vent = st === 'ventR' || st === 'ventS', sq = st === 'paddleS' || st === 'ventS', hh = H * 0.52, cy = H - hh / 2, A = W / 2, B = hh / 2, t = vent ? 0.006 : 0.011, n = sq ? 5 : 2;
+  own(flatPlate(handleShape(0, H - hh + 0.014, 0.03, vent ? 0.016 : 0.022, vent ? 0.004 : 0), 0.017, -D - 0.0055 + t / 2, 0.002), mats.foam); // the handle, thicker than the head
+  if (!vent) { // a paddle: a shell with an air cushion, pins through it
+    const ol = supEll(A, B, n).map((p) => p.add(new THREE.Vector2(0, cy))); own(flatPlate(new THREE.Shape(ol), t, -D, 0.002), mats.foam);
+    const cu = supEll(A - 0.006, B - 0.006, n).map((p) => p.add(new THREE.Vector2(0, cy))); own(flatPlate(new THREE.Shape(cu), 0.005, -D + t - 0.002, 0.0015), new THREE.MeshStandardMaterial({ color: 0x1f2023, roughness: 0.8 })); // the rubber cushion
+    const pts = []; for (let y = -B + 0.012; y <= B - 0.012; y += 0.0105) for (let x = -A + 0.011; x <= A - 0.011; x += 0.0105) { const q = Math.abs(x / (A - 0.009)) ** n + Math.abs(y / (B - 0.009)) ** n; if (q < 1) pts.push(new THREE.Vector2(x + ((Math.round(y / 0.0105) % 2) * 0.005), y + cy)); }
+    own(pinsAt(pts, -D + t + 0.003, D - t - 0.006), pale); return; }
+  // a vent brush: one ribbon spiralling in from the neck, open between the turns, pins standing along it
+  const turns = 2.6, rw = 0.0065, inner = 0.16, N = 360, cen = [], P = (th) => { const s0 = 1 - (th / (Math.PI * 2 * turns)) * (1 - inner), c = Math.cos(th - Math.PI / 2), sn = Math.sin(th - Math.PI / 2); return new THREE.Vector2((A - rw / 2) * s0 * Math.sign(c) * Math.abs(c) ** (2 / n), cy + (B - rw / 2) * s0 * Math.sign(sn) * Math.abs(sn) ** (2 / n)); };
+  for (let i = 0; i <= N; i++) cen.push(P((i / N) * Math.PI * 2 * turns));
+  const pos = [], idx = [], z0 = -D, z1 = -D + t, side = []; cen.forEach((p, i) => { const a = cen[Math.max(0, i - 1)], b = cen[Math.min(N, i + 1)], tg = new THREE.Vector2(b.x - a.x, b.y - a.y).normalize(), nr = new THREE.Vector2(tg.y, -tg.x); side.push([p.clone().addScaledVector(nr, rw / 2), p.clone().addScaledVector(nr, -rw / 2)]); });
+  const v = (p, z) => { pos.push(p.x, p.y, z); return pos.length / 3 - 1; };
+  side.forEach(([o, iN]) => { v(o, z0); v(iN, z0); v(o, z1); v(iN, z1); });
+  for (let i = 0; i < N; i++) { const a = i * 4, b = a + 4; idx.push(a + 2, b + 2, b + 3, a + 2, b + 3, a + 3, a, a + 1, b + 1, a, b + 1, b, a, b, b + 2, a, b + 2, a + 2, a + 1, a + 3, b + 3, a + 1, b + 3, b + 1); }
+  { const e = N * 4; idx.push(e, e + 2, e + 3, e, e + 3, e + 1); }
+  const rib = new THREE.BufferGeometry(); rib.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); rib.setIndex(idx); rib.computeVertexNormals(); own(rib, mats.foam);
+  const pts = []; let acc = 0; for (let i = 1; i <= N; i++) { acc += cen[i].distanceTo(cen[i - 1]); if (acc > 0.0075) { acc = 0; pts.push(cen[i]); } }
+  own(pinsAt(pts, z1, D - t - 0.004, 0.001, 0.002), pale);
+}
+function hmirrorGeo(group, W, D, H) {
+  const own = meshIn(group), sq = S.style === 'square', glass = new THREE.MeshStandardMaterial({ color: 0xd9e2e8, roughness: 0.12, metalness: 0.35, emissive: 0x9aa6ae, emissiveIntensity: 0.35 }), hh = sq ? Math.min(H * 0.6, W * 1.3) : W, cy = H - hh / 2;
+  own(flatPlate(handleShape(0, H - hh + 0.02, 0.026, 0.02, 0), Math.min(D, 0.016), -Math.min(D, 0.016) - (D - Math.min(D, 0.016)) / 2, 0.002), mats.foam); // the handle
+  const ol = sq ? supEll(W / 2, hh / 2, 6, 96) : supEll(W / 2, W / 2, 2, 96), gl = sq ? supEll(W / 2 - 0.006, hh / 2 - 0.006, 6, 96) : supEll(W / 2 - 0.006, W / 2 - 0.006, 2, 96);
+  own(flatPlate(new THREE.Shape(ol.map((p) => p.add(new THREE.Vector2(0, cy)))), D, -D, 0.0025), mats.foam); // the frame
+  own(new THREE.ShapeGeometry(new THREE.Shape(gl.map((p) => p.add(new THREE.Vector2(0, cy)))), 48).rotateY(Math.PI).translate(0, 0, -D - 0.0004), glass); // the glass on the back face (−z), toward the holder's face; the plain back shows to the room
+}
 /* a treadmill: a deck with the belt between two foot rails, the motor hood at the far end, two uprights up to the console (start key in the middle), side handrails; stood on mid-belt in use */
 const TREAD = { deck: 0.2 };
 function treadmillGeo(group, W, D, H) {
@@ -1302,7 +1349,7 @@ function stairsGeo(group, W, D, H) {
   group.userData.handle = new V3(rx, railY(hz), hz); group.userData.handleAxis = 'z'; group.userData.handleR = rr; group.userData.handleRise = -pitch; // the right hand on the rail a little ahead, the rail running down toward the climber
   group.userData.ctrlPt = group.userData.handle.clone(); group.userData.ctrlTilt = 0;
 }
-const NEWGEO = { treadmill: treadmillGeo, stairs: stairsGeo, squeegee: squeegeeGeo, toaster: toasterGeo, stickvac: stickvacGeo, broom: broomGeo, mop: mopGeo, recycle: recycleGeo, foodrfid: foodRfidGeo, binchute: binChuteGeo, overbed: overbedGeo, floordesk: floordeskGeo, mbed: mbedGeo, digicam: faceOut(digicamGeo), camcorder: faceOut(camcorderGeo), dslr: faceOut(dslrGeo), instphoto: instphotoGeo, shaver: shaverGeo, blender: blenderGeo, espresso: espressoGeo, night: nightGeo, bathshelf: bathshelfGeo, wshelf: wshelfGeo, airfryB: airfryBGeo, airfryO: airfryOGeo, oven: ovenGeo, pctower: pctowerGeo, mixer: mixerGeo, hairiron: hairironGeo, tape: tapeGeo, scissors: scissorsGeo, lockbox: lockboxGeo, induct: inductGeo, board: boardGeo, bedtable: bedtableGeo, petcarrier: petcarrierGeo, petbowl: petbowlGeo, campchair: campchairGeo, styler: stylerGeo, projector: faceOut(projectorGeo), aispeaker: aispeakerGeo, showerbooth: showerBoothGeo, showerH: showerHGeo, showerR: showerRGeo, ebrush: ebrushGeo, patio: patioGeo, sunbed: sunbedGeo, charger: chargerGeo, tray: trayGeo, plant: plantGeo, perfume: perfumeGeo, candle: candleGeo, petri: petriGeo, flask: flaskGeo, beaker: beakerGeo, locker: lockerGeo, rack: rackGeo, tent: tentGeo, loft: loftBedGeo, yogamat: yogamatGeo, tub: tubGeo, robotst: robotstGeo };
+const NEWGEO = { comb: combGeo, hmirror: hmirrorGeo, treadmill: treadmillGeo, stairs: stairsGeo, squeegee: squeegeeGeo, toaster: toasterGeo, stickvac: stickvacGeo, broom: broomGeo, mop: mopGeo, recycle: recycleGeo, foodrfid: foodRfidGeo, binchute: binChuteGeo, overbed: overbedGeo, floordesk: floordeskGeo, mbed: mbedGeo, digicam: faceOut(digicamGeo), camcorder: faceOut(camcorderGeo), dslr: faceOut(dslrGeo), instphoto: instphotoGeo, shaver: shaverGeo, blender: blenderGeo, espresso: espressoGeo, night: nightGeo, bathshelf: bathshelfGeo, wshelf: wshelfGeo, airfryB: airfryBGeo, airfryO: airfryOGeo, oven: ovenGeo, pctower: pctowerGeo, mixer: mixerGeo, hairiron: hairironGeo, tape: tapeGeo, scissors: scissorsGeo, lockbox: lockboxGeo, induct: inductGeo, board: boardGeo, bedtable: bedtableGeo, petcarrier: petcarrierGeo, petbowl: petbowlGeo, campchair: campchairGeo, styler: stylerGeo, projector: faceOut(projectorGeo), aispeaker: aispeakerGeo, showerbooth: showerBoothGeo, showerH: showerHGeo, showerR: showerRGeo, ebrush: ebrushGeo, patio: patioGeo, sunbed: sunbedGeo, charger: chargerGeo, tray: trayGeo, plant: plantGeo, perfume: perfumeGeo, candle: candleGeo, petri: petriGeo, flask: flaskGeo, beaker: beakerGeo, locker: lockerGeo, rack: rackGeo, tent: tentGeo, loft: loftBedGeo, yogamat: yogamatGeo, tub: tubGeo, robotst: robotstGeo };
 /* lying on the sun lounger (the back as raised, the legs out along it) and sitting on the patio set's front chair */
 const sunLie = () => S.source === 'box' && (S.look === 'sunbed' || S.look === 'mbed' || S.look === 'tub') && S.mode === 'use' && !carried() && S.place === 'floor';
 const tentIn = (p) => S.source === 'box' && S.look === 'tent' && S.mode === 'use' && !carried() && S.place === 'floor' && (dv('tpose') ?? 'sit') === p; // inside the tent: sitting up or lying on the pad
