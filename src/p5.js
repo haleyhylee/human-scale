@@ -775,6 +775,7 @@ function drawScene(live) {
   const gh = personVis() === 'ghost' && human.visible, mkRT = () => new THREE.WebGLRenderTarget(sz.x, sz.y, { depthTexture: new THREE.DepthTexture(sz.x, sz.y, THREE.FloatType) });
   if (gh && (!PEN.rt2 || PEN.rt2.width !== sz.x || PEN.rt2.height !== sz.y)) { if (PEN.rt2) { PEN.rt2.depthTexture.dispose(); PEN.rt2.dispose(); } PEN.rt2 = mkRT(); }
   if (gh) human.visible = false; // the person see-through: drawn apart, so what is behind keeps its lines
+  const n0 = cam.near; if (cam.isPerspectiveCamera) { cam.near = penNear(); cam.updateProjectionMatrix(); } // the near plane up to just short of the nearest thing: phones whose depth is coarse (16 bit) lose thin walls' order otherwise, and draw them speckled
   penIds(true); renderer.setRenderTarget(PEN.rt); renderer.setClearColor(0x8080ff, 1); renderer.clear(); renderer.render(scene, cam); if (!gh) penMarkHead(PEN.rt);
   if (gh) { human.visible = true; const hid = scene.children.filter((o) => o !== human && o.visible); for (const o of hid) o.visible = false; renderer.setRenderTarget(PEN.rt2); renderer.clear(); renderer.render(scene, cam); penMarkHead(PEN.rt2); for (const o of hid) o.visible = true; }
   penIds(false);
@@ -782,8 +783,14 @@ function drawScene(live) {
   renderer.setRenderTarget(null); renderer.setClearColor(0x000000, 0); scene.overrideMaterial = null; scene.background = bg; matMesh.visible = fv; ceiling.visible = cv; ceilLines.visible = true; groundLine.visible = gv; renderer.shadowMap.enabled = sh;
   const u = PEN.mat.uniforms; u.tN.value = PEN.rt.texture; u.tD.value = PEN.rt.depthTexture; u.ghost.value = gh ? 1 : 0; u.tN2.value = gh ? PEN.rt2.texture : PEN.rt.texture; u.tD2.value = gh ? PEN.rt2.depthTexture : PEN.rt.depthTexture; u.res.value.set(sz.x, sz.y); u.near.value = cam.near; u.far.value = cam.far; u.ortho.value = cam.isOrthographicCamera ? 1 : 0; u.px.value = 1; u.clear.value = bg ? 0 : 1; { const w = 0.7 * renderer.getPixelRatio() * ss; u.thick.value = Math.max(w - 1, 0); u.wt.value = Math.min(w, 1); } /* lines 0.7 screen px wide at any density: device pixels past the first spread fainter, under one pixel the line is drawn lighter */ penInk(u); if (bg && bg.isColor) u.bg.value.copy(bg).convertLinearToSRGB(); // the shader writes straight to the screen: the background in screen colour, so it stays as it was // a 1-device-pixel line at any screen density
   renderer.setRenderTarget(out); renderer.render(PEN.scene, PEN.cam); renderer.setRenderTarget(null);
+  if (cam.near !== n0) { cam.near = n0; cam.updateProjectionMatrix(); }
   if (out) { PEN.hqSig = live ? PEN.sig : null; penShow(); }
   penGround(gv);
+}
+function penNear() { // how far the nearest drawn thing is from the eye, less a margin (m)
+  const c = cam.getWorldPosition(new V3()), s = new THREE.Sphere(); let m = Infinity;
+  scene.traverseVisible((o) => { if (!o.isMesh || !o.geometry) return; const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); if (!g.boundingSphere || !isFinite(g.boundingSphere.radius)) return; s.copy(g.boundingSphere).applyMatrix4(o.matrixWorld); m = Math.min(m, c.distanceTo(s.center) - s.radius); });
+  return clamp(isFinite(m) ? m * 0.8 : 0.02, 0.02, 3);
 }
 function penShow() { PEN.blit.material.uniforms.t.value = PEN.hq.texture; const ac = renderer.autoClear; renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(PEN.blitScene, PEN.cam); renderer.autoClear = ac; } // the big drawing, shrunk to the screen: each screen pixel the mean of four
 function penGround(gv) {
