@@ -86,7 +86,7 @@ function salonGeo(group, W, D, H) {
   const own = meshIn(group), cm = propMat(), pad = Object.assign(mats.foam.clone(), { roughness: 0.6 }), ch = new THREE.MeshStandardMaterial({ color: 0xd5d8dc, roughness: 0.15, metalness: 0.95 }), cz = -D * 0.55, st = 0.1;
   own(new THREE.CylinderGeometry(0.29, 0.3, 0.03, 48).translate(0, 0.015, cz), ch); own(new THREE.CylinderGeometry(0.06, 0.07, 0.08, 32).translate(0, 0.07, cz), ch); // the base
   const top = H - st - 0.05; own(new THREE.CylinderGeometry(0.045, 0.045, Math.max(0.02, top - 0.11), 24).translate(0, 0.11 + (top - 0.11) / 2, cz), ch); // the column
-  own(new RoundedBoxGeometry(0.1, 0.012, 0.04, 2, 0.004).rotateZ(0.25).translate(0.13, 0.06, cz + 0.12), ch); own(boxAt(0.012, 0, 0.012, new V3(0.06, 0.06, cz + 0.1), new V3(0.09, 0.07, cz + 0.12), 0.003), ch); // the pump pedal
+  { const dx = 0.735, dz = 0.678, at = (r, y) => new V3(dx * r, y, cz + dz * r); own(boxAt(0.014, 0, 0.014, at(0.05, 0.06), at(0.165, 0.062), 0.003), ch); const p = at(0.205, 0.068); own(new RoundedBoxGeometry(0.09, 0.012, 0.045, 2, 0.004).rotateZ(0.18).rotateY(-Math.atan2(dz, dx)).translate(p.x, p.y, p.z), ch); } // the pump pedal: an arm out of the base's collar to the foot plate
   own(new RoundedBoxGeometry(W - 0.12, 0.05, 0.46, 2, 0.015).translate(0, top + 0.025, cz), cm); // the seat pan
   own(new RoundedBoxGeometry(W - 0.14, st, 0.46, 3, 0.04).translate(0, top + 0.05 + st / 2, cz + 0.01), pad); // the cushion, its top at H
   own(new RoundedBoxGeometry(W - 0.14, 0.42, 0.1, 3, 0.04).rotateX(-0.12).translate(0, H + 0.26, cz - 0.27), pad); own(boxAt(0.06, 0, 0.03, new V3(0, top + 0.03, cz - 0.24), new V3(0, H + 0.1, cz - 0.29), 0.01), cm); // the back on its stem

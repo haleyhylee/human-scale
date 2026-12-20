@@ -1344,7 +1344,7 @@ function treadmillGeo(group, W, D, H) {
   own(new RoundedBoxGeometry(W, dk + 0.06, hoodD, 3, 0.02).translate(0, 0.025 + (dk + 0.06) / 2, z1 + hoodD / 2), mats.foam); // the motor hood
   const cy = H - 0.12, cz = z1 + hoodD + 0.18, px = W / 2 - 0.05, ph = [];
   for (const sx of [-1, 1]) { const a = new V3(sx * px, dk + 0.06, z1 + hoodD * 0.5), b = new V3(sx * px, cy - 0.04, cz); own(boxAt(0.05, 0, 0.07, a, b, 0.008), mats.foam); ph.push(b); // the uprights, leaning back toward the runner
-    const h0 = new V3(sx * (px + 0.005), cy - 0.25, cz - 0.02), h1 = new V3(sx * (px + 0.005), cy - 0.3, cz + 0.4); own(cylAt(h0, h1, 0.016), m.dark); own(new THREE.SphereGeometry(0.016, 16, 10).translate(h1.x, h1.y, h1.z), m.dark); } // the handrails, the runner's hands either side
+    const hy0 = cy - 0.25, ht = (hy0 - a.y) / (b.y - a.y), h0 = new V3(sx * (px + 0.005), hy0, a.z + ht * (b.z - a.z) - 0.03), h1 = new V3(sx * (px + 0.005), cy - 0.3, cz + 0.4); own(cylAt(h0, h1, 0.016), m.dark); own(new THREE.SphereGeometry(0.016, 16, 10).translate(h1.x, h1.y, h1.z), m.dark); } // the handrails, the runner's hands either side
   const con = new THREE.Group(); con.position.set(0, cy, cz); con.rotation.x = deg(30); group.add(con); const co = meshIn(con); // the console, its face up toward the eyes
   co(new RoundedBoxGeometry(W - 0.02, 0.06, 0.26, 3, 0.012), mats.foam);
   co(new THREE.BoxGeometry(0.26, 0.004, 0.13).translate(0, 0.031, -0.02), new THREE.MeshStandardMaterial({ color: 0x0f1012, roughness: 0.3, emissive: 0x16303a, emissiveIntensity: 0.6 })); // the screen
