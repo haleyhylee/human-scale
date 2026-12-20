@@ -269,6 +269,14 @@ function evaluate() {
     out.summary = out.checks[0].v;
     return out;
   }
+  if (S.place === 'hand' && S.source === 'box' && S.look === 'swimring') { // a swim ring: worn round the body if its hole takes the chest, else carried at the side
+    const D3 = dims(), hole = D3.W - 2 * D3.D, body = Math.max(A.chestW, A.hipW), fit = handKind() === 'tube', lv = fit ? (hole - body >= 0.06 ? 'good' : 'warn') : 'bad';
+    add(L('착용', 'Wearing'), fit ? L(`몸을 넣고 양손으로 밑을 받쳐 들어요 · 안쪽 지름 ${cmi(hole)}cm, 몸통 폭 ${cmi(body)}cm`, `Worn round the body, held up from underneath in both hands · hole ${cmi(hole)} cm across, body ${cmi(body)} cm wide`) : L(`안쪽 지름 ${cmi(hole)}cm가 몸통 폭 ${cmi(body)}cm보다 좁아 몸이 들어가지 않아요 · 앞에 들고 있어요`, `The hole, ${cmi(hole)} cm across, is narrower than the body (${cmi(body)} cm): it does not go on, so it is held in front`), lv);
+    add(L('크기 감각', 'Size'), sizeTxt, 'info');
+    for (const c of out.checks) if (RANK[c.level] > RANK[out.verdict]) out.verdict = c.level;
+    out.summary = out.checks[0].v;
+    return out;
+  }
   if (S.place === 'hand' && handKind() === 'hang') { // a bag hanging from the hand by its handles
     const hand = b0.wrR ? b0.wrR.y - 0.6 * A.hd.palmLen : A.H * 0.43, bottom = hand - bagTop(), lv = bottom >= 0.15 ? 'good' : bottom >= 0.05 ? 'warn' : 'bad';
     add(L('들기', 'Carrying'), L(`손잡이를 손에 걸어 들어요 · 바닥에서 가방 밑까지 ${cmi(bottom)}cm${bottom < 0.05 ? ' · 바닥에 끌려요' : bottom < 0.15 ? ' · 걸을 때 다리에 닿아요' : ''}`, `By its handles · ${cmi(bottom)} cm clear of the floor${bottom < 0.05 ? ', it drags' : bottom < 0.15 ? ', it knocks the legs' : ''}`), lv);
@@ -361,7 +369,7 @@ function evaluate() {
     if (typeof sunLie === 'function' && (sunLie() || tentIn('lie'))) lieChecks(A, add);
     if (S.source === 'box' && S.look === 'fmirror') { human.updateMatrixWorld(true); c.y = human.localToWorld(b0.eye.clone()).y; fmirChecks(A, b0, add, push); } // a mirror: the eyes meet their own, level
     const tl = human.worldToLocal(c.clone()), dz = Math.max(0.05, tl.z - b0.eye.z), dy = eyeY - tl.y, dist = Math.hypot(dz, dy), ang = Math.atan2(dy, dz) * 180 / Math.PI;
-    S.nod = lyingFlat() || (typeof matIn === 'function' && matIn()) ? 0 : clamp(deg(ang) - deg(22), 0, deg(40)); // the eyes drop about 22°, the neck bows for the rest (lying in bed: the head stays on the pillow; sat on a mat: the head up, the mat is not looked at)
+    S.nod = lyingFlat() || (typeof matIn === 'function' && matIn()) || (typeof salonSit === 'function' && salonSit()) || (S.A && S.A.chair === 'product') ? 0 : clamp(deg(ang) - deg(22), 0, deg(40)); // the eyes drop about 22°, the neck bows for the rest (lying in bed: the head stays on the pillow; sat on a mat, or in the chair that is the product: the head up, looking ahead, not down at it)
     out.target = c; out.targetLocal = tl;
     if (grabbable()) { const pc = S.look === 'pencase', fist = pc || (!laidFlat() && P.H >= 0.025 && Math.min(P.W, P.D) <= GRAB_MAX && S.look !== 'pump'), tg = fist ? tl : human.worldToLocal(shelfTop()), rch = (f) => basePose(A, p, f).shR.distanceTo(tg) / A.reach; let f = 0, bf = 0; const fMax = S.source === 'box' && SHELF_LOOKS.includes(S.look) && tg.y > basePose(A, p, 0).shR.y - 0.15 ? 12 : 34; /* a rail or shelf up near the shoulder: reached standing up straight, not leaning into the clothes */ while (f < fMax && rch(f) > (pc ? 0.84 : 0.74)) { if (rch(f) < rch(bf)) bf = f; f += 2; } out.flex = rch(f) > (pc ? 0.84 : 0.74) && rch(bf) <= rch(f) ? bf : f; } // (out of reach however far it leans, as something high up: the lean that brings it nearest, which for a high rail is none) // taking hold of it: lean in just enough that the elbow bends, the forearm doing the reaching (a pencil case near the edge: hardly a lean, the other arm left hanging)
     const alv = ang > 60 || ang < -30 ? 'warn' : 'good', onMat = typeof matIn === 'function' && matIn();

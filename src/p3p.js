@@ -178,7 +178,7 @@ function trollGeo(group, W, D, H) {
   if (!wall) { const pf = Object.assign(mats.foam.clone(), { roughness: Math.max(0.9, mats.foam.roughness) }); pf.name = 'foam'; // the roll on its own is the product: white until a colour or finish is picked
     own(new THREE.CylinderGeometry(R, R, L, 48, 1, true).translate(0, L / 2, -R), pf); for (const y of [0, L]) own(new THREE.RingGeometry(0.021, R, 48).rotateX(y ? -Math.PI / 2 : Math.PI / 2).translate(0, y, -R), pf); own(new THREE.CylinderGeometry(0.021, 0.021, L, 24, 1, true).translate(0, L / 2, -R), core);
     group.userData.ctrlPt = new V3(0, L + 0.004, -R); return; }
-  const C = chromeOr(), cy = H * 0.55, cz = -D + 0.016 + R + 0.012;
+  const C = mats.foam, cy = H * 0.55, cz = -D + 0.016 + R + 0.012;
   own(new RoundedBoxGeometry(W, 0.06, 0.016, 2, 0.006).translate(0, cy + R * 0.2, -D + 0.008), C); // the plate on the wall
   own(new THREE.CylinderGeometry(0.019, 0.019, W * 0.92, 20).rotateZ(Math.PI / 2).translate(0, cy, cz), C); // the roller the roll turns on, filling its core
   const hood = new THREE.CylinderGeometry(R + 0.012, R + 0.012, W * 0.96, 40, 1, true, Math.PI / 4, Math.PI * 0.75); own(hood.rotateZ(Math.PI / 2).translate(0, cy, cz), Object.assign(C.clone(), { side: THREE.DoubleSide })); // the hood over its top and back, its back against the plate

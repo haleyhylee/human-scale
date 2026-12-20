@@ -1995,6 +1995,13 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
             <input type="range" id="rrIn" min="0" max="150" step="5">
             <p class="hint" data-en="Scales every rounded corner of the model at once: 0% sharp, 100% as first modelled (default 60%). The download follows it.">모델의 모든 둥근 모서리를 한 번에 줄이거나 키워요. 0%는 각지게, 100%는 원래 모델링 그대로(기본 60%). 다운로드 파일에도 그대로 반영돼요.</p>
           </div>
+          <div class="field" id="glassField" hidden>
+            <div class="lrow"><label for="gOpIn" data-en="Glass opacity">유리 불투명도</label><button type="button" class="reset" id="glassReset" data-en="Default">기본값</button><output class="big" id="gOpOut" for="gOpIn"></output></div>
+            <input type="range" id="gOpIn" min="0" max="100" step="5">
+            <div class="lrow"><label for="gFrIn" data-en="Glass frost">유리 프로스트</label><output class="big" id="gFrOut" for="gFrIn"></output></div>
+            <input type="range" id="gFrIn" min="0" max="100" step="5">
+            <p class="hint" data-en="Every glass part of the model at once: opacity 0% clear as modelled, 100% solid; frost 0% clear, 100% fully frosted. The download follows it.">모델의 유리 부분 전체에 한 번에 적용돼요. 불투명도 0%는 원래처럼 투명, 100%는 완전히 막힘 · 프로스트 0%는 맑게, 100%는 완전히 뿌옇게. 다운로드에도 반영돼요.</p>
+          </div>
           <div class="field" id="partsField" hidden>
             <div class="label"><span data-en="Parts">부품별 치수</span> <span class="muted" data-en="mm · W D H">mm · 폭 깊이 높이</span></div>
             <div class="prows" id="partRows"></div>
@@ -2038,6 +2045,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
             <p class="hint" id="backHint" hidden data-en="mm from the usual place (5 cm in from the edge) · − forward, to flush with the edge · + back">평소 자리(가장자리에서 5cm 안)에서 mm · −는 앞으로(가장자리까지) · +는 뒤로</p>
             <div class="seg full" id="laySeg" hidden style="margin-top:8px"><button type="button" data-v="stand" data-en="Stood up">세워 두기</button><button type="button" data-v="flat" data-en="Laid flat">눕혀 두기</button></div>
             <div class="dimrow surfrow" id="wallRow" hidden><label for="wallD" data-en="From wall">벽과 거리</label><input type="range" id="wallD" min="200" max="3000" step="10"><input type="number" id="wallDn" inputmode="decimal" min="200" max="3000" step="1"></div>
+            <div class="dimrow surfrow" id="wallXRow" hidden><label for="wallX" data-en="Left / right">좌우 위치</label><input type="range" id="wallX" min="-1500" max="1500" step="10"><input type="number" id="wallXn" inputmode="decimal" min="-1500" max="1500" step="1"></div>
             <div id="vanityRows" hidden>
               <div class="dimrow surfrow"><label for="vanD" data-en="Ledge depth">젠다이 깊이</label><input type="range" id="vanD" min="80" max="400" step="5"><input type="number" id="vanDn" inputmode="decimal" min="80" max="400" step="1"></div>
               <div class="dimrow surfrow"><label for="vanGap" data-en="Ledge to cabinet">젠다이~상부장</label><input type="range" id="vanGap" min="100" max="900" step="10"><input type="number" id="vanGapn" inputmode="decimal" min="100" max="900" step="1"></div>

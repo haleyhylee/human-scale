@@ -6,6 +6,21 @@ function fitSegCols(vs) { if (!vs || !vs.clientWidth) return; const cols = () =>
   const bs = [...vs.children], k = n % c; bs.forEach((b) => (b.style.gridColumn = '')); vs.style.gridTemplateColumns = `repeat(${c}, minmax(0, 1fr))`; } // a short last row left as it falls, from the left
 if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { const vs = document.getElementById('variantSeg2'); if (vs && vs.children.length) { refitSeg2(); } }).observe(document.getElementById('variantSeg2'));
 function refitSeg2() { const vs = $('variantSeg2'), n = vs.children.length; [...vs.children].forEach((b) => (b.style.gridColumn = '')); vs.style.gridTemplateColumns = `repeat(${n > 4 ? (n === 9 ? 3 : Math.min(4, Math.ceil(n / 2))) : Math.max(n, 1)}, minmax(0, 1fr))`; fitSegCols(vs); }
+/* the glass of the product, as set: how solid (0: as modelled, 100: opaque) and how frosted; a glass part is a see-through standard material (transmission, or a low opacity) */
+function glassTune() {
+  const o = (S.gOp || 0) / 100, f = (S.gFr || 0) / 100; let has = false;
+  holder.traverse((m) => {
+    if (!m.isMesh || !m.material || Array.isArray(m.material)) return;
+    const a = m.material; if (!(a.isMeshStandardMaterial || a.isMeshPhysicalMaterial) || a.map) return;
+    const tr = a.transmission || 0; if (!(tr > 0.05 || (a.transparent && a.opacity < 0.85 && a.opacity > 0.03))) return;
+    has = true; if (!o && !f) return;
+    const b = a.clone(), op0 = tr > 0.05 ? a.opacity : a.opacity, r0 = a.roughness ?? 0.05;
+    if (tr > 0.05) { b.transmission = tr * (1 - o); b.opacity = op0 + (1 - op0) * o; }
+    else b.opacity = op0 + (1 - op0) * Math.max(o, f * 0.45);
+    b.roughness = r0 + (1 - r0) * f * 0.85; b.transparent = b.opacity < 0.999 || b.transmission > 0; b.depthWrite = !b.transparent || b.opacity > 0.9; b.needsUpdate = true; m.material = b;
+  });
+  S._hasGlass = has;
+}
 function refresh(o = {}) {
   EDGE = 0.05 + (S.place === 'desk' ? 0 : prodBack()); // the table's or counter's front edge: further out from the product when it is set back
   if (typeof PEN !== "undefined") PEN.ver++; // the pen keeps a still drawing until something changes
@@ -34,7 +49,7 @@ function refresh(o = {}) {
   buildBody(S.A, p);
   if (o.rebuild) { anim.fill = 0; anim.open = 0; }
   { const rk = rowProp() && rowUnits() ? JSON.stringify(S.row) : ''; if (rk !== builtRow) { builtRow = rk; o = { ...o, rebuild: true }; } } // mockups beside the main one come and go with the place (none in the hands or at the desk)
-  if (o.rebuild || S.place === 'head' || S.place === 'back' || S.look === 'backpack' || (S.source === 'box' && S.look === 'watch')) buildProduct(); // worn things are fitted to this person
+  if (o.rebuild || S.place === 'head' || S.place === 'back' || S.look === 'backpack' || (S.source === 'box' && S.look === 'watch')) { buildProduct(); glassTune(); } // worn things are fitted to this person
   buildSurface();
   buildChair(S.A);
   S.torsoBack = 0;
@@ -354,6 +369,7 @@ function syncUI() {
     $('pD').disabled = $('rD').disabled = roundBase();
     $('pW').disabled = $('rW').disabled = $('pH').disabled = $('rH').disabled = S.source === 'box' && (S.shape === 'glasses' || S.shape === 'sunglasses'); // eyewear: set the lenses in 세부 치수
     $('ringRow').hidden = !ring;
+    { const g = !!S._hasGlass; $('glassField').hidden = !g; if (g) { $('gOpIn').value = S.gOp || 0; $('gOpOut').textContent = `${S.gOp || 0}%`; $('gFrIn').value = S.gFr || 0; $('gFrOut').textContent = `${S.gFr || 0}%`; $('glassReset').hidden = !S.gOp && !S.gFr; } }
     $('rrIn').value = S.rr ?? 60; $('rrOut').textContent = `${S.rr ?? 60}%`; $('rrReset').hidden = (S.rr ?? 60) === 60;
     if (ring) { $('ringIn').value = S.ringSize; $('ringOut').textContent = L(`${S.ringSize}호 · 안지름 ${ringD(S.ringSize).toFixed(1)}mm`, `size ${S.ringSize} · ${ringD(S.ringSize).toFixed(1)} mm inside`); }
     $('dimStep').textContent = ring ? L('반지는 0.1mm 단위 · 보석 0이면 민반지', 'Rings use 0.1 mm steps · stone 0 means a plain band') : L(`슬라이더 ${dimR.min}~${dimR.max}mm · ${dimR.step}mm 단위 · 숫자 칸은 1mm 단위로 입력`, `Slider ${dimR.min}–${dimR.max} mm in ${dimR.step} mm steps · type exact mm in the boxes`);
@@ -383,13 +399,14 @@ function syncUI() {
     const NM = { table: ['테이블', 'Table'], desk: ['책상', 'Desk'], counter: ['조리대', 'Counter'], vanity: ['젠다이 높이', 'Ledge height'], plinth: ['단상 H', 'Plinth H'], air: ['공중 높이', 'Height'], wall: ['벽 중심 높이', 'Wall centre'] };
     const kp = kitSlot() ? 'counter' : S.place, on = !!NM[kp] && !isFurniture(), mm = kp === 'wall' ? (winLook() ? winSill() : wallMid()) : Math.round(SURF[kp] * 1000), lim = kp === 'wall' && winLook() ? [0, 2000] : SURF_LIM[kp] || [400, 1200];
     $('surfRow').hidden = !on;
-    $('surfReset').hidden = !on && !viewDistOn() && !(GAP_NOW != null && S.place === 'floor'); $('surfReset').disabled = !(S.surf && ((S.place === 'floor' && S.surf.gapD != null) || (kitSlot() && ['counter', 'kitUp', 'kitPrep', 'kitGap', 'kitSide', 'kitStack'].some((k) => S.surf[k] != null)) || (backOk() && S.surf.back) || S.surf[S.place] != null || (viewDistOn() && S.surf.viewD != null) || (S.place === 'wall' && S.surf.sill != null) || (S.place === 'plinth' && (S.surf.plinthW != null || S.surf.plinthD != null || S.surf.plinthR != null || S.surf.plinthForm != null || S.surf.plinthMat != null))));
+    $('surfReset').hidden = !on && !viewDistOn() && !(GAP_NOW != null && S.place === 'floor'); $('surfReset').disabled = !(S.surf && ((S.place === 'floor' && S.surf.gapD != null) || (kitSlot() && ['counter', 'kitUp', 'kitPrep', 'kitGap', 'kitSide', 'kitStack'].some((k) => S.surf[k] != null)) || (backOk() && S.surf.back) || S.surf[S.place] != null || (viewDistOn() && S.surf.viewD != null) || (S.place === 'wall' && (S.surf.sill != null || !!S.surf.wallX)) || (S.place === 'plinth' && (S.surf.plinthW != null || S.surf.plinthD != null || S.surf.plinthR != null || S.surf.plinthForm != null || S.surf.plinthMat != null))));
     if (on && S.place === 'wall' && winLook()) NM.wall = ['창 아래 높이', 'Sill height'];
     if (on) { $('surfLab').textContent = kitSlot() ? L('조리대 높이', 'Worktop height') : L(...NM[S.place]); for (const id of ['surfIn', 'surfNum']) { $(id).min = lim[0]; $(id).max = lim[1]; if (document.activeElement !== $(id)) $(id).value = mm; } }
     { const ok = backOk(); $('backRow').hidden = !ok; $('backHint').hidden = !ok; if (ok) { const [mn, mx] = backLim(), v = clamp((S.surf && S.surf.back) || 0, mn, mx), hug = mx > 1000; for (const id of ['backD', 'backDn']) { $(id).min = mn; $(id).max = mx; if (document.activeElement !== $(id)) $(id).value = v; } $('backHint').textContent = hug ? L('기대는 자리에서 mm · −는 앞으로(제품이 책상 끝까지, 가슴과 책상 사이가 벌어져요) · +는 뒤로(사람도 함께 물러나 몸을 숙이고 팔을 뻗어요)', 'mm from where they lean · − forward (the product to the edge, a gap at the chest) · + back (the person goes back too, leaning and reaching)') : L('평소 자리(가장자리에서 5cm 안)에서 mm · −는 앞으로(가장자리까지) · +는 뒤로', 'mm from the usual place (5 cm in from the edge) · − forward, to flush with the edge · + back'); } } // set further back on the table
     $('vanityRows').hidden = !(S.place === 'vanity' && !isFurniture()); if (S.place === 'vanity') for (const [id, v] of [['vanD', vanD()], ['vanDn', vanD()], ['vanGap', vanGap()], ['vanGapn', vanGap()], ['vanSink', vanSink()], ['vanSinkn', vanSink()], ['vanTap', vanTap()], ['vanTapn', vanTap()]]) if (document.activeElement !== $(id)) $(id).value = Math.round(v * 1000);
     const pl = S.place === 'plinth' && !isFurniture();
     $('plinthRows').hidden = !pl;
+    { const wx = S.place === 'wall' && !isFurniture(); $('wallXRow').hidden = !wx; if (wx) for (const id of ['wallX', 'wallXn']) if (document.activeElement !== $(id)) $(id).value = (S.surf && S.surf.wallX) || 0; }
     { const gp = GAP_NOW != null && S.place === 'floor'; $('wallRow').hidden = S.place !== 'wall' && !viewDistOn() && !gp; $('wallRow').querySelector('label').textContent = viewDistOn() ? (S.look === 'pendant' ? L('펜던트와 거리', 'From the pendant') : L('보는 거리', 'Viewing distance')) : gp ? L('제품과 거리', 'Distance to it') : L('벽과 거리', 'From wall'); for (const id of ['wallD', 'wallDn']) $(id).min = gp ? 0 : 200; if (S.place === 'wall' || viewDistOn() || gp) { const v = Math.round((viewDistOn() ? viewDist() : gp ? GAP_NOW : wallDist()) * 1000); for (const id of ['wallD', 'wallDn']) if (document.activeElement !== $(id)) $(id).value = v; } }
     if (pl) { for (const [id, k, d] of [['plForm', 'plinthForm', 'cube'], ['plMat', 'plinthMat', 'solid']]) for (const b of $(id).children) b.setAttribute('aria-pressed', String(b.dataset.v === ((S.surf && S.surf[k]) || d))); }
     if (pl) { const ps = plinthSize(); for (const [id, v] of [['plW', ps.w], ['plWn', ps.w], ['plD', ps.d], ['plDn', ps.d], ['plR', ((S.surf && S.surf.plinthR) || 0) / 1000], ['plRn', ((S.surf && S.surf.plinthR) || 0) / 1000]]) if (document.activeElement !== $(id)) $(id).value = Math.round(v * 1000); }

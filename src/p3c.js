@@ -86,13 +86,13 @@ function kind() {
   return 'free';
 }
 const PLACE_OK = { wallonly: [], fwaste: ['floor', 'counter', 'table', 'plinth', 'air'], bag: ['back', 'hand', 'floor', 'plinth', 'air'], luggage: ['floor', 'plinth', 'air'], pack: ['back', 'floor', 'plinth', 'air'], lamp: ['desk', 'table', 'counter', 'vanity', 'plinth', 'air'], worn: ['head'], flat: ['hand', 'desk', 'plinth', 'air'], laptop: ['table', 'desk', 'plinth', 'air'], small: ['hand', 'desk', 'table', 'counter', 'vanity', 'plinth', 'air'], dispenser: ['counter', 'vanity', 'table', 'desk', 'plinth', 'air'], floor: ['floor', 'plinth', 'air'], window: [], mouse: ['desk', 'table', 'plinth', 'air'], monitor: ['desk', 'table', 'plinth', 'air'], tv: ['table', 'plinth', 'floor', 'air'] }; // plinth: a plain cube to stand it on; air: floating at a set height
-const plateUp = () => S.source === 'box' && (S.shape === 'plate' || S.pkey === 'disc') && S.place === 'wall';
+const plateUp = () => S.source === 'box' && (S.shape === 'plate' || S.pkey === 'disc' || (isProp() && S.shape === 'cyl')) && S.place === 'wall'; // a cylinder on the wall: its round face out, its height the depth off the wall (a clock)
 const plateHeld = () => S.source === 'box' && (S.shape === 'plate' || S.pkey === 'disc') && S.place === 'hand'; // held up like a sheet, its top face (the image) toward the eyes // a plate hangs flat on the wall, its thickness out from it
 const NO_AIR = ['styler', 'fridge', 'standac', 'wallac', 'kiosk']; // big appliances never float
-const wallOk = () => S.source === 'box' && ((S.look === 'shelf' && dv('mount') === 'wall') || S.look === 'tv' || S.look === 'paper' || S.look === 'window' || S.look === 'frame' || S.look === 'wallac' || (PRESETS[S.pkey] && PRESETS[S.pkey].place === 'wall') || S.shape === 'plate' || !!S.screen); // a sheet, a plate or a screen can hang on a wall
+const wallOk = () => S.source === 'box' && ((S.look === 'shelf' && dv('mount') === 'wall') || S.look === 'tv' || S.look === 'paper' || S.look === 'window' || S.look === 'frame' || S.look === 'wallac' || (PRESETS[S.pkey] && PRESETS[S.pkey].place === 'wall') || S.shape === 'plate' || !!S.screen || isProp()); // a sheet, a plate or a screen can hang on a wall; so can a plain mockup solid (a thin cylinder: a wall clock)
 const POLE_LOOKS = ['stickvac', 'broom', 'mop', 'squeegee'];
 const heldKind = () => S.source === 'box' && kind() === 'luggage' && !ctrlOff() && S.place === 'floor'; // a thing one holds while it stands on the floor (a pole, a cane, a suitcase, a stroller): in the hand in every mode, never left standing beside the person
-const FLOOR_ONLY = ['treadmill', 'stairs', 'squeegee', 'stickvac', 'broom', 'mop', 'recycle', 'foodrfid', 'binchute', 'kick', 'robotst', 'tub', 'display', 'vanity', 'rollator', 'foldchair', 'styler', 'mbed', 'night', 'bathshelf', 'campchair', 'pctower', 'fridge', 'standac', 'door', 'atm', 'vending', 'kiosk', 'phonebooth', 'evcharger', 'fuelpump', 'podium', 'pingpong', 'tennis', 'hoop', 'goal', 'bed', 'loft', 'tent', 'patio', 'sunbed', 'showerbooth', 'showerH', 'showerR', 'locker', 'wardrobe', 'ladder', 'cart', 'shoptrolley', 'stroller', 'wheelchair', 'scooter', 'bike', 'servebot', 'pendant', 'banner', 'signstand', 'aboard', 'fmirror', 'rack', 'wagon', 'boxcart', 'handtruck', 'washer', 'dishwasher', 'carseat', 'yogamat']; // room-sized, lived-in or rolling things: they stand on the floor, never up on a plinth or in the air
+const FLOOR_ONLY = ['rail', 'shampoo', 'salon', 'treadmill', 'stairs', 'squeegee', 'stickvac', 'broom', 'mop', 'recycle', 'foodrfid', 'binchute', 'kick', 'robotst', 'tub', 'display', 'vanity', 'rollator', 'foldchair', 'styler', 'mbed', 'night', 'bathshelf', 'campchair', 'pctower', 'fridge', 'standac', 'door', 'atm', 'vending', 'kiosk', 'phonebooth', 'evcharger', 'fuelpump', 'podium', 'pingpong', 'tennis', 'hoop', 'goal', 'bed', 'loft', 'tent', 'patio', 'sunbed', 'showerbooth', 'showerH', 'showerR', 'locker', 'wardrobe', 'ladder', 'cart', 'shoptrolley', 'stroller', 'wheelchair', 'scooter', 'bike', 'servebot', 'pendant', 'banner', 'signstand', 'aboard', 'fmirror', 'rack', 'wagon', 'boxcart', 'handtruck', 'washer', 'dishwasher', 'carseat', 'yogamat']; // room-sized, lived-in or rolling things: they stand on the floor, never up on a plinth or in the air
 const groundOnly = () => S.source === 'box' && (isFurniture() || FLOOR_ONLY.includes(S.look) || S.h * S.scale > 1500 || S.w * S.d * S.scale * S.scale > 1.2e6); // furniture someone sits at or in, and anything too big for a display plinth
 const tooBigFor = (p) => { if ((p === 'plinth' || p === 'air') && groundOnly()) return true; if (S.source !== 'box' || isFurniture()) return false; const W = S.w * S.scale, D = S.d * S.scale, H = S.h * S.scale; // mm: a thing plainly too big for the place
   if (p === 'hand') return Math.max(W, D, H) > 1000;
@@ -4506,6 +4506,7 @@ function teddyGeo(group, W, D, H) {
   own(new THREE.TorusGeometry(0.0125, 0.0011, 10, 48).translate(0, top + 0.0068 + 3 * 0.0072 + 0.009, cz - 0.004 * sz), met); // the split ring
 }
 function cushionGeo(group, W, D, H) {
+  if (S.style === 'shadow') return shadowGeo(group, W, D, H); // an eyeshadow palette
   const own = meshIn(group), sq = dv('form') === 'cube', bh = H * 0.56, lh = H - bh, rr = Math.max(0, (+dv('rad') || 0) / 1000), cm = propMat();
   const body = (w, d, h) => { const e = Math.min(rr, h / 2 - 0.0003, Math.min(w, d) / 2 - 0.0005); return sq ? (e > 0 ? new RoundedBoxGeometry(w, h, d, 4, e).translate(0, h / 2, -d / 2) : new THREE.BoxGeometry(w, h, d).translate(0, h / 2, -d / 2)) : stadiumPlate(w, d, h, Math.max(0.0001, e)).applyMatrix4(ON_DECK); }; // its edges rounded as set
   own(body(W, D, bh), cm);
@@ -5175,6 +5176,7 @@ function layoutHuman0() {
   }
   let x = S.source === 'box' && S.look === 'fridge' ? -dims().W * 0.22 : S.source === 'box' && S.look === 'microwave' ? dims().W * 0.38 : S.source === 'box' && S.look === 'oven' && S.mode === 'use' ? dims().W / 2 + (S.A.seated ? Math.max(0.42, S.A.hipW + 0.07) / 2 + 0.11 : 0.12) : S.source === 'box' && S.look === 'dishwasher' ? (S.place === 'counter' ? dims().W / 2 + S.A.shoulderHalf * 0.85 + 0.02 : dims().W / 2 + (S.A.seated ? Math.max(0.42, S.A.hipW + 0.07) / 2 + 0.11 : 0.12)) : S.source === 'box' && (S.look === 'cane' || S.look === 'umbrellaL') && S.mode === 'use' ? -(S.A.shoulderHalf + 0.06) : 0; // at a fridge: in front of the left door, clear of the right one as it swings
   if (S.source === 'box' && S.look === 'door' && holder.userData.handle) { const h = holder.userData.handle.clone().multiplyScalar(S.scale); x = h.x - (A.shJX + 0.105); z = Math.max(toe + 0.03, z + h.z - 0.004); } // a door of any size or depth: stood where its lever is just outside the right shoulder, as at a standard door
+  if (PL() === 'wall' && S.surf && S.surf.wallX) x -= S.surf.wallX / 1000; // the product slid along the wall: the person stays where they were, so it sits to their side
   human.position.set(x, 0, z + (S.torsoBack || 0)); // torsoBack: a heavy build stood (or sat) back till the hands reach their goals clear of the belly
   human.rotation.set(0, Math.PI, 0);
   if (lyingOnBed()) { // on a bed: lying on the back on the mattress, the head on the pillow at the headboard, the feet toward the foot end
@@ -5474,6 +5476,7 @@ function handKind() {
   if (box && S.look === 'dryer') return 'grip'; // a hair dryer: by its handle
   if (box && S.look === 'powerstrip') return 'grip'; // a power strip: one hand round the middle of the bar
   if (box && S.look === 'perfume') return 'palm'; // a perfume: stood on the open palm, shown, not hidden in a fist
+  if (box && S.look === 'swimring') return P.W - 2 * P.D >= Math.max(S.A.chestW, S.A.hipW) + 0.01 ? 'tube' : 'box'; // too small to go on: carried in front on both palms // a swim ring or a buoy: worn round the waist, both hands holding it up from underneath
   if (box && S.look === 'pillow') return 'hug'; // a cushion: hugged to the chest // a parcel box: carried in both hands from underneath
   if (box && (S.look === 'tote' || S.look === 'hobo' || S.look === 'shopbag')) return 'hang';
   if (box && S.look === 'watch') return 'watch'; // on the wrist // a bag hanging from the hand by its handles
@@ -5756,7 +5759,7 @@ function handleGrip(HD) {
 function twoHandHold(P) { // a box too big for one hand: upright in front of the chest, both hands on its sides (body frame)
   const A = S.A, D3 = dims(), HD = A.hd;
   const elY = P.shR.y - A.upperArm, yh = elY + 0.03, zc = A.chestD / 2 + 0.07 + D3.D / 2;
-  if (S.look === 'parcel' && S.source === 'box') { // carried like a parcel: the bottom just under the elbows, the palms up under its sides, fingers forward
+  if ((S.look === 'parcel' || S.look === 'swimring') && S.source === 'box') { // carried like a parcel (a swim ring too small to go on, too): the bottom just under the elbows, the palms up under its sides, fingers forward
     const topX = handDepth(HD, carryPose()), pr = limbProfiles(A, PERSONAS[S.persona]); // the highest part of the open hand: the box rests on that, not into it
     const back = (yb) => { let f = 0; for (let i = 0; i <= 8; i++) for (const u of [-0.45, -0.2, 0, 0.2, 0.45]) f = Math.max(f, torsoFrontAt(A, P, yb + (D3.H * i) / 8, u * D3.W)); return Math.max(A.chestD / 2 + 0.015, f + 0.01); }; // its back against the chest and belly, not into them
     let yb = elY - 0.05, zb = back(yb) + D3.D / 2, hz = D3.D * 0.08; // hz: the palms' middle in front of the box's middle
@@ -5780,6 +5783,17 @@ function twoHandHold(P) { // a box too big for one hand: upright in front of the
 }
 /* a cushion hugged: its back against the chest (and belly), the arms round its sides, both palms flat on its front (body frame).
    A long one (a body pillow) stands upright in the arms, its length up and down, its top under the chin */
+/* a swim ring or a buoy worn: lying level round the waist (the person in its hole), held up from underneath by both hands, the arms down outside it (body frame) */
+function tubeHold(P) {
+  const A = S.A, D3 = dims(), HD = A.hd, t = D3.D, rc = Math.max(0.05, (D3.W - t) / 2), Ro = rc + t / 2, ang = deg(80), zc = 0.02, pl = HD.palmLen, pr = Ro + HD.palmT / 2 + 0.017; // the palm on the tube's outer side
+  const rh = new V3(Math.sin(ang), 0, Math.cos(ang)), L = (A.upperArm + A.forearm) * 0.97, h = Math.min(L * 0.95, Math.hypot(rh.x * (pr + 0.01) - Math.abs(P.shR.x), zc + rh.z * (pr + 0.01) - P.shR.z));
+  let yw = P.shR.y - Math.sqrt(L * L - h * h); // the arms down almost straight, a little out from the sides, outside the tube: it rides at the hips
+  if (A.seated) yw = Math.max(yw, (A.seatTop || 0) + 2.3 * A.thighR + 0.06);
+  const yp = yw - 0.5 * pl, yc = yp + Math.min(0.045, 0.45 * t); // the palm's middle a little under the tube's middle, the fingers curled in under it
+  const hand = (s) => { const r = new V3(s * rh.x, 0, rh.z), F = handFrame(r.clone().negate(), new V3(0, -1, 0)); return { F, W: new V3(0, yp, zc).addScaledVector(r, pr).addScaledVector(F.y, -0.5 * pl) }; };
+  return { origin: new V3(0, yc - t / 2, zc - D3.H / 2), basis: [new V3(1, 0, 0), new V3(0, 0, 1), new V3(0, -1, 0)], hand }; // modelled upright (its face in W by H, the tube D thick): laid level, its H forward
+}
+const tubePose = () => ({ f: [0, 1, 2, 3].map((i) => [deg(72 + 3 * i), deg(78), deg(40)]), tm: new V3(0.35, 0.8, -0.48).normalize(), tq: new V3(0.6, 0, 0.8).normalize(), t: [deg(12), deg(16)] }); // the fingers hooked in under the tube, the thumb along its side
 function hugHold(P) {
   const A = S.A, D0 = dims(), HD = A.hd, elY = P.shR.y - A.upperArm, chin = P.headCenter.y - 0.45 * A.headH, long = D0.W > 1.5 * D0.H;
   const D3 = long ? { W: D0.H, H: D0.W, D: D0.D } : D0; // upright: its height across, its length up
@@ -5843,7 +5857,8 @@ function planHands() {
   S.handRest = A.seated ? flatPose() : restPose(); // seated, the hands lie flat on the thighs (or on the beanbag)
   S.plan = null;
   if (typeof sunLie === 'function' && (sunLie() || tentIn('lie'))) return; // lying back on a lounger or a motion bed, or in a tent: the hands rest on the body, nothing to press
-  if (S.source === 'box' && S.look === 'loft' && S.A.seated) return; // under a loft bed (at its desk or on the lower bunk): nothing on it to press, the hands rest on the thighs
+  if (S.source === 'box' && S.look === 'loft' && S.A.seated) return;
+  if (typeof salonSit === 'function' && salonSit()) return; // in the styling chair: the hands rest on the thighs // under a loft bed (at its desk or on the lower bunk): nothing on it to press, the hands rest on the thighs
   if (S.place === 'back' && kind() === 'bag') { S.plan = { kind: 'shoulderbag', hp: restPose() }; return; } // a bag on the shoulder: the arm hangs outside it
   if (S.place === 'head' || S.place === 'back') return; // worn: the hands rest
   if (grabbable()) {
@@ -5879,6 +5894,7 @@ function planHands() {
     else if (kind === 'handle') S.plan = handleGrip(HD);
     else if (kind === 'box') S.plan = { kind: 'box', hp: flatPose() };
     else if (kind === 'hug') S.plan = { kind: 'hug', hp: flatPose() };
+    else if (kind === 'tube') S.plan = { kind: 'tube', hp: tubePose() };
     else if (S.look === 'lightstick' && S.source === 'box') { const hh = P.H - P.W - 0.025 * S.scale; S.plan = objectGrip(HD, { W: P.W * 0.42, D: P.D * 0.42, H: P.H }, true, 0.5 - (hh * 0.45) / P.H); S.plan.lsW = P.W; } // the fist closed round the handle, under the globe
     else if (kind === 'watch') S.plan = { kind: 'watch', hp: restPose() };
     else if ((S.look === 'mic' || S.look === 'trophy') && S.source === 'box') { const g = heldStem(P); S.plan = objectGrip(HD, { W: g.w, D: g.w, H: P.H }, true, 0.5 - g.hc / P.H); S.plan.swap = false; } // the fist round the handle or the stem
@@ -6226,7 +6242,8 @@ function handGoal(plan, s, P, sh) {
       return { F: h.F, W: h.W, pole: new V3(s * 0.6, -1, -0.3), hp: plan.hp };
     }
     case 'cam': return right ? camGoal(plan, P) : null; // the right hand round the camera; the left at rest
-    case 'box': { const h = twoHandHold(P).hand(s); return { F: h.F, W: h.W, pole: new V3(s * 0.6, -1, -0.3), hp: S.look === 'parcel' && S.source === 'box' ? carryPose() : plan.hp }; }
+    case 'box': { const h = twoHandHold(P).hand(s); return { F: h.F, W: h.W, pole: new V3(s * 0.6, -1, -0.3), hp: (S.look === 'parcel' || S.look === 'swimring') && S.source === 'box' ? carryPose() : plan.hp }; }
+    case 'tube': { const h = tubeHold(P).hand(s); return { F: h.F, W: h.W, pole: new V3(s * 1, 0, -0.2), hp: plan.hp }; }
     case 'hug': { const g = hugHold(P), h = g.hand(s); return { F: h.F, W: h.W, pole: g.long ? new V3(s * 1, -0.2, -0.3) : new V3(s * 1, -0.4, 0.15), hp: plan.hp }; }
     case 'type': case 'wash': case 'flat2': { const F = plan.frame(s); return { F, W: plan.at[right ? 0 : 1].clone().sub(inHand(F, plan.tip)), pole: plan.pole(s), hp: plan.hp }; }
     case 'press': {
@@ -6539,8 +6556,8 @@ function placeExtras(pose) {
     product.position.copy(human.localToWorld(pose.P.headCenter.clone()));
     product.quaternion.copy(human.quaternion).multiply(new THREE.Quaternion().setFromUnitVectors(UP, pose.P.neckDir));
   }
-  if (S.place === 'hand' && pose && plan && (plan.kind === 'box' || plan.kind === 'hug')) {
-    const h = (plan.kind === 'hug' ? hugHold : twoHandHold)(pose.P), [Xp, Yp, Zp] = h.basis;
+  if (S.place === 'hand' && pose && plan && (plan.kind === 'box' || plan.kind === 'hug' || plan.kind === 'tube')) {
+    const h = (plan.kind === 'hug' ? hugHold : plan.kind === 'tube' ? tubeHold : twoHandHold)(pose.P), [Xp, Yp, Zp] = h.basis;
     product.quaternion.copy(human.quaternion).multiply(new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(Xp, Yp, Zp)));
     product.position.copy(human.localToWorld(h.origin.clone()));
   }
