@@ -97,3 +97,77 @@ DETAIL.salon = [MAT_ROW];
 
 for (const k of ['swimring', 'rail', 'carton', 'shampoo', 'salon']) NEWK.add(k);
 Object.assign(NEWGEO, { swimring: swimringGeo, rail: railGeo, carton: cartonGeo, shampoo: shampooGeo, salon: salonGeo });
+
+/* ---------- batch R: a table-order tablet (the kind on every Korean BBQ table) and a restaurant pager ---------- */
+/* the menu on the order tablet: a dark screen with the shop's tabs down the left, dishes in a grid with prices, the staff-call button at the top
+   and the order button with the basket at the bottom right */
+let ORDER_TEX = null;
+function orderTex() {
+  if (ORDER_TEX) return ORDER_TEX;
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 640; const g = c.getContext('2d'), F = 'Pretendard, Inter, "Noto Sans KR", sans-serif';
+  const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+  g.fillStyle = '#16181c'; g.fillRect(0, 0, 1024, 640);
+  g.fillStyle = '#1f2227'; g.fillRect(0, 0, 190, 640); // the tabs
+  const tabs = ['고기', '식사', '찌개', '주류', '음료'];
+  tabs.forEach((t, i) => { if (!i) { g.fillStyle = '#e0561a'; rr(14, 96 + i * 92, 162, 72, 14); g.fill(); } g.fillStyle = i ? '#9aa0a8' : '#ffffff'; g.font = `600 34px ${F}`; g.textAlign = 'center'; g.fillText(t, 95, 144 + i * 92); });
+  g.fillStyle = '#ffffff'; g.font = `700 30px ${F}`; g.textAlign = 'center'; g.fillText('MENU', 95, 58);
+  g.textAlign = 'left'; g.font = `700 38px ${F}`; g.fillText('고기', 220, 62);
+  g.strokeStyle = '#e0561a'; g.lineWidth = 3; rr(800, 22, 196, 56, 28); g.stroke(); g.fillStyle = '#e0561a'; g.font = `600 28px ${F}`; g.textAlign = 'center'; g.fillText('직원 호출', 898, 60);
+  const dish = [['삼겹살 200g', '15,000', '#b9513f', '#e8b7a3'], ['목살 200g', '15,000', '#9e4a3b', '#d79a85'], ['항정살 150g', '17,000', '#c46a58', '#f0c9b8'], ['양념갈비 250g', '19,000', '#7a3a26', '#b5643f'], ['차돌박이 150g', '16,000', '#c25a52', '#f3d6cf'], ['모둠 한 판', '42,000', '#8c4632', '#d9a07f']];
+  dish.forEach(([n, p, a, b], i) => { const x = 220 + (i % 3) * 266, y = 96 + Math.floor(i / 3) * 228;
+    g.fillStyle = '#23262c'; rr(x, y, 246, 210, 16); g.fill();
+    const lg = g.createLinearGradient(x, y, x + 246, y + 120); lg.addColorStop(0, a); lg.addColorStop(1, b); g.fillStyle = lg; rr(x + 10, y + 10, 226, 112, 10); g.fill(); // the picture
+    g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 4; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(x + 30 + k * 60, y + 30); g.quadraticCurveTo(x + 60 + k * 60, y + 70, x + 40 + k * 60, y + 110); g.stroke(); } // fat marbling
+    g.textAlign = 'left'; g.fillStyle = '#ffffff'; g.font = `600 27px ${F}`; g.fillText(n, x + 14, y + 160); g.fillStyle = '#c7ccd3'; g.font = `500 25px ${F}`; g.fillText(`${p}원`, x + 14, y + 194); });
+  g.fillStyle = '#1f2227'; g.fillRect(190, 560, 834, 80);
+  g.fillStyle = '#c7ccd3'; g.font = `500 26px ${F}`; g.textAlign = 'left'; g.fillText('장바구니 2개 · 30,000원', 220, 610);
+  g.fillStyle = '#e0561a'; rr(770, 572, 230, 58, 29); g.fill(); g.fillStyle = '#ffffff'; g.font = `700 30px ${F}`; g.textAlign = 'center'; g.fillText('주문하기', 885, 612);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return (ORDER_TEX = new THREE.MeshStandardMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.85, roughness: 0.25 }));
+}
+/* a table-order tablet: a landscape tablet in a rubber case on a short neck with a tilt hinge, the neck in a weighted base; the base
+   plate sits flat at the table's edge and the screen leans back to the seated diner */
+function ordertabGeo(group, W, D, H) {
+  const own = meshIn(group), cm = mats.foam, dark = new THREE.MeshStandardMaterial({ color: 0x1d1f22, roughness: 0.4 }), steelM = new THREE.MeshStandardMaterial({ color: 0xc3c7cb, roughness: 0.3, metalness: 0.8, envMap: mats.metal.envMap });
+  const t = deg(clamp(+(dv('otilt') ?? 22), 0, 60)), sh = W * 0.64, st = 0.012, yc = S.ctrl / 1000, zs = -D * 0.6, bw = Math.min(0.16, W * 0.62), bd = D * 0.92;
+  own(new RoundedBoxGeometry(bw, 0.014, bd, 3, 0.006).translate(0, 0.007, -D / 2), cm); own(new RoundedBoxGeometry(bw - 0.01, 0.002, bd - 0.01, 2, 0.001).translate(0, 0.0012, -D / 2), dark); // the weighted base, its rubber pad under
+  const g = new THREE.Group(); g.position.set(0, yc, zs); g.rotation.x = -t; group.add(g); const G = meshIn(g);
+  G(new RoundedBoxGeometry(W, sh, st, 4, 0.01).translate(0, 0, -st / 2), cm); // the case, in the product colour
+  G(new RoundedBoxGeometry(W - 0.01, sh - 0.01, 0.002, 2, 0.006).translate(0, 0, 0.0002), dark); // the black glass front
+  G(new THREE.PlaneGeometry(W - 0.026, sh - 0.026).translate(0, 0, 0.0014), userImgMat('screen', W - 0.026, sh - 0.026) || orderTex()); // the menu
+  G(new THREE.CylinderGeometry(0.003, 0.003, 0.002, 16).rotateX(Math.PI / 2).translate(0, sh / 2 - 0.009, 0.0014), new THREE.MeshStandardMaterial({ color: 0x0b0c0e, roughness: 0.2 })); // the camera
+  G(new RoundedBoxGeometry(0.075, 0.075, 0.012, 2, 0.004).translate(0, 0, -st - 0.006), dark); // the mount plate on its back
+  const zl = -(st + 0.012), M = new V3(0, yc + zl * Math.sin(t), zs + zl * Math.cos(t)); // the hinge: the mount plate's back, in the product frame
+  own(new THREE.CylinderGeometry(0.016, 0.016, 0.06, 24).rotateZ(Math.PI / 2).translate(M.x, M.y, M.z), dark); // the tilt hinge
+  own(new THREE.CylinderGeometry(0.011, 0.013, Math.max(0.01, M.y - 0.012), 20).translate(0, 0.012 + (M.y - 0.012) / 2, M.z), steelM); // the neck
+  own(new THREE.CylinderGeometry(0.02, 0.022, 0.008, 24).translate(0, 0.016, M.z), dark); // its collar on the base
+  { const cab = new THREE.CatmullRomCurve3([new V3(0.02, 0.015, M.z - 0.005), new V3(0.03, 0.015, -D + 0.01), new V3(0.03, 0.004, -D - 0.03)]); own(new THREE.TubeGeometry(cab, 20, 0.0025, 8), dark); } // the charging cable off the back of the base
+  group.userData.ctrlZ = zs + 0.0016; group.userData.ctrlTilt = t; group.userData.focus = new V3(0, yc, zs); // the touch on the screen's middle, the marker on the glass
+}
+/* a restaurant pager (a vibrating buzzer): a puck in the product colour with a clear top, a ring of LEDs round its edge and the order number
+   in the middle; stacked on its charging base when waiting. Play: it buzzes, the ring flashing, and the hand comes to it */
+function pagerTex(n) { const c = document.createElement('canvas'); c.width = 256; c.height = 160; const g = c.getContext('2d'); g.fillStyle = '#0d0e10'; g.fillRect(0, 0, 256, 160); g.fillStyle = '#ff3b2a'; g.font = '700 120px "DSEG7 Classic", Inter, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n).padStart(2, '0'), 128, 86); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+let PAGER_TEX = null;
+function pagerGeo(group, W, D, H) {
+  const own = meshIn(group), round = dv('pform') === 'round', n = clamp(+(dv('pstack') ?? 1), 1, 10), base = n > 1, bh = base ? 0.03 : 0, cz = -D / 2, dark = new THREE.MeshStandardMaterial({ color: 0x1d1f22, roughness: 0.5 });
+  PAGER_TEX = PAGER_TEX || pagerTex(7);
+  const body = (w, h, d, r, bev = 0.002) => { const b = Math.min(bev, h / 2 - 0.0002), sh = round ? (() => { const c = new THREE.Shape(); c.absarc(0, 0, Math.min(w, d) / 2 - b, 0, Math.PI * 2, false); return c; })() : roundRect(w - 2 * b, d - 2 * b, Math.max(0.001, r - b)); return new THREE.ExtrudeGeometry(sh, { depth: Math.max(0.0002, h - 2 * b), bevelEnabled: b > 0.0001, bevelThickness: b, bevelSize: b, bevelSegments: 3, curveSegments: 32 }).rotateX(-Math.PI / 2).translate(0, b, round ? 0 : (d - 2 * b) / 2); }; // straight sides, the edges just softened
+  if (base) { own(new RoundedBoxGeometry(W + 0.02, bh, D + 0.02, 4, 0.01).translate(0, bh / 2, cz), dark); own(new RoundedBoxGeometry(0.03, 0.006, 0.003, 2, 0.001).translate(0, bh * 0.5, 0.0105), new THREE.MeshStandardMaterial({ color: 0x3ad16b, emissive: 0x2ac15b, emissiveIntensity: 0.8 })); for (const sx of [-1, 1]) own(new THREE.CylinderGeometry(0.003, 0.003, 0.002, 12).translate(sx * 0.012, bh + 0.001, cz), new THREE.MeshStandardMaterial({ color: 0xd9b45a, metalness: 0.9, roughness: 0.3 })); } // the charging base: a dark tray, a green charge light, the pins
+  const ph = H, ledOff = new THREE.MeshStandardMaterial({ color: 0xf2e9e4, roughness: 0.3, transparent: true, opacity: 0.85 }); let top = null, led = null, num = null;
+  for (let i = 0; i < n; i++) {
+    const pg = new THREE.Group(); pg.position.set(0, bh + i * ph, cz); group.add(pg); const P = meshIn(pg), last = i === n - 1;
+    P(body(W, ph * 0.78, D, 0.018, 0.003), mats.foam); // the shell
+    const lm = last ? ledOff.clone() : ledOff; P(body(W - 0.003, ph * 0.12, D - 0.003, 0.017, 0.0008).translate(0, ph * 0.78 - 0.0004, 0), lm); // the LED ring round the top edge, behind the clear band
+    P(body(W - 0.004, ph * 0.1, D - 0.004, 0.016, 0.002).translate(0, ph * 0.9 - 0.0006, 0), new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.05, transmission: 0.6, transparent: true, opacity: 0.55, clearcoat: 1, depthWrite: false })); // the clear top
+    const dw = Math.min(W, D) * 0.46, dm = new THREE.MeshStandardMaterial({ map: PAGER_TEX, emissive: 0xffffff, emissiveMap: PAGER_TEX, emissiveIntensity: 0.25, roughness: 0.2 }); P(new THREE.PlaneGeometry(dw, dw * 0.62).rotateX(-Math.PI / 2).translate(0, ph * 0.9 + 0.0003, 0), dm); // the number, under the clear top
+    P(body(W * 0.86, 0.0015, D * 0.86, 0.012, 0.0004).translate(0, -0.0012, 0), dark); // the rubber foot ring
+    if (last) { top = pg; led = lm; num = dm; }
+  }
+  const lit = new THREE.Color(0xff2a1a), off = new THREE.Color(0xf2e9e4);
+  group.userData.buzz = { set: (s) => { if (!top) return; const on = s >= 0, f = on ? (Math.floor(s * 6) % 2 === 0) : false; top.position.x = on ? Math.sin(s * 170) * 0.0007 : 0; top.position.z = cz + (on ? Math.cos(s * 150) * 0.0007 : 0); led.color.copy(f ? lit : off); led.emissive = led.emissive || new THREE.Color(); led.emissive.copy(f ? lit : new THREE.Color(0)); led.emissiveIntensity = f ? 1.4 : 0; num.emissiveIntensity = on ? 1 : 0.25; } }; // buzzing: shaking on the table, the ring flashing red, the number lit
+  const ty = bh + n * ph; group.userData.ctrlPt = new V3(0, ty + 0.0005, cz); group.userData.ctrlTilt = Math.PI / 2; group.userData.focus = new V3(0, ty, cz); // pressed on its top to stop it
+}
+DETAIL.ordertab = [{ ...DR('otilt', '화면 기울기 (°)', 'Screen tilt (°)', 0, 60, 22, 1), apply: true }];
+DETAIL.pager = [{ k: 'pform', ko: '형태', en: 'Form', opts: [['square', '사각', 'Square'], ['round', '원형', 'Round']], def: 'square', apply: true }, { k: 'pstack', ko: '충전대에 쌓기', en: 'On the charger', opts: [[1, '1개 (테이블 위)', '1 (on the table)'], [5, '5개', '5'], [10, '10개', '10']], def: 1, apply: true }];
+for (const k of ['ordertab', 'pager']) NEWK.add(k);
+Object.assign(NEWGEO, { ordertab: ordertabGeo, pager: pagerGeo });

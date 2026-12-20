@@ -479,6 +479,8 @@ function evaluate() {
     add(L('화면 높이', 'Screen height'), L(`화면 윗선 ${cmi(top)}cm · 눈보다 ${cmi(gap)}cm 아래`, `Top of screen ${cmi(top)} cm · ${cmi(gap)} cm below the eyes`) + (gap > 0.15 ? L(' · 고개를 숙여요, 거치대로 올리면 편해요', ', the head tips down — a stand helps') : L(' · 보기 편해요', ', comfortable')), gap > 0.15 ? 'warn' : 'good');
   }
   if (atDesk()) add(L('모니터와 비교', 'Vs. monitor'), monitorTxt(P), 'info');
+  if (S.source === 'box' && S.look === 'ordertab') { const sw = (S.w / 1000) * S.scale, shh = sw * 0.64, dg = Math.hypot(sw - 0.026, shh - 0.026) / 0.0254; add(L('화면', 'Screen'), L(`대각 ${dg.toFixed(1)}인치 · 뒤로 ${Math.round(+(dv('otilt') ?? 22))}° 기울어 앉은 눈을 향해요`, `${dg.toFixed(1)}" across · leaning back ${Math.round(+(dv('otilt') ?? 22))}° toward the seated eyes`), 'info'); }
+  if (S.source === 'box' && S.look === 'pager') { const pw = Math.min(S.w, S.d) / 1000 * S.scale, palm = A.hd.palmW; add(L('손에 쥐기', 'In the hand'), L(`${mmi(pw)}mm · 손바닥 폭(${mmi(palm)}mm)의 ${Math.round(pw / palm * 100)}% · ${pw <= palm * 1.1 ? '한 손에 쏙 들어와요' : '손바닥보다 넓어 손끝으로 잡아요'}`, `${mmi(pw)} mm · ${Math.round(pw / palm * 100)}% of the palm (${mmi(palm)} mm) · ${pw <= palm * 1.1 ? 'fits in one hand' : 'wider than the palm, held at the fingertips'}`), 'info'); add(L('알림', 'Alert'), L('동작 보기: 진동하며 테두리 LED가 깜빡이고 번호가 켜져요', 'Play: it buzzes, the LED ring flashes and the number lights'), 'info'); }
   add(L('크기 감각', 'Size'), sizeTxt, 'info');
   const first = out.checks.find((c) => RANK[c.level] > 0);
   out.summary = first ? first.v : `${reachTxt} · ${nm} ${cmi(ctl.y)}cm`;
