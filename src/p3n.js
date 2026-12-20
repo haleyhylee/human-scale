@@ -1302,7 +1302,7 @@ function hmirrorGeo(group, W, D, H) {
   own(flatPlate(handleShape(0, H - hh + 0.02, 0.026, 0.02, 0), Math.min(D, 0.016), -Math.min(D, 0.016) - (D - Math.min(D, 0.016)) / 2, 0.002), mats.foam); // the handle
   const ol = sq ? supEll(W / 2, hh / 2, 6, 96) : supEll(W / 2, W / 2, 2, 96), gl = sq ? supEll(W / 2 - 0.006, hh / 2 - 0.006, 6, 96) : supEll(W / 2 - 0.006, W / 2 - 0.006, 2, 96);
   own(flatPlate(new THREE.Shape(ol.map((p) => p.add(new THREE.Vector2(0, cy)))), D, -D, 0.0025), mats.foam); // the frame
-  { const gm = planarMirror(new THREE.ShapeGeometry(new THREE.Shape(gl.map((p) => p.add(new THREE.Vector2(0, cy)))), 48)); gm.rotation.y = Math.PI; gm.position.z = -D - 0.0004; gm.userData.own = true; group.add(gm); const g2 = planarMirror(gm.geometry.clone()); g2.position.z = 0.0004; g2.userData.own = true; group.add(g2); } // glass on both faces, as most hand mirrors are // the glass on the back face (−z), toward the holder's face; the plain back shows to the room
+  { const gm = planarMirror(new THREE.ShapeGeometry(new THREE.Shape(gl.map((p) => p.add(new THREE.Vector2(0, cy)))), 48)); gm.rotation.y = Math.PI; gm.position.z = -D - 0.0015; gm.userData.own = true; group.add(gm); const g2 = planarMirror(gm.geometry.clone()); g2.position.z = 0.0015; g2.userData.own = true; group.add(g2); } // glass on both faces, as most hand mirrors are // the glass on the back face (−z), toward the holder's face; the plain back shows to the room
 }
 /* a treadmill: a deck with the belt between two foot rails, the motor hood at the far end, two uprights up to the console (start key in the middle), side handrails; stood on mid-belt in use */
 const TREAD = { deck: 0.2 };

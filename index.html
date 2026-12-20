@@ -9796,7 +9796,7 @@ function planHands() {
     else if (kind === 'watch') S.plan = { kind: 'watch', hp: restPose() };
     else if ((S.look === 'mic' || S.look === 'trophy') && S.source === 'box') { const g = heldStem(P); S.plan = objectGrip(HD, { W: g.w, D: g.w, H: P.H }, true, 0.5 - g.hc / P.H); S.plan.swap = false; } // the fist round the handle or the stem
     else if (S.look === 'dryer' && S.source === 'box') { const g = dryerLay(P.W, P.D, P.H); S.plan = objectGrip(HD, { W: g.hw, D: g.hd, H: P.H }, true, 0.5 - g.hc / P.H); S.plan.swap = false; } // the fist round the handle, under the barrel
-    else if ((S.look === 'comb' || S.look === 'hmirror') && S.source === 'box') { const g = handLay(S.look, S.style, P.W, P.D, P.H); S.plan = objectGrip(HD, { W: g.hw * S.scale, D: g.hd * S.scale, H: P.H }, true, 0.5 - g.hc / P.H); S.plan.swap = false; } // the fist round the handle, the head above it
+    else if ((S.look === 'comb' || S.look === 'hmirror') && S.source === 'box') { const g = handLay(S.look, S.style, P.W, P.D, P.H); const gm = (g.hw + g.hd) / 2 * S.scale; S.plan = objectGrip(HD, { W: gm, D: gm, H: P.H }, true, 0.5 - g.hc / P.H); S.plan.dims = { W: g.hw, D: g.hd, H: P.H / S.scale }; S.plan.swap = S.style !== 'tail'; S.plan.palm = true; } // the fist round the handle, the head above it
     else if (S.look === 'shaver' && S.source === 'box') { const g = shaverLay(P.W, P.D, P.H); S.plan = objectGrip(HD, { W: g.hw * S.scale, D: g.hd * S.scale, H: P.H }, true, 0.5 - g.hc / P.H); S.plan.swap = false; } // the fist round the handle, the head clear above it
     else if (S.look === 'hairiron' && S.source === 'box') { const gl = P.H * 0.42; S.plan = objectGrip(HD, P, false, 0.5 - (gl * 0.5 + 0.006 * S.scale) / P.H); } // a hair iron: the fist round the handle below the hot plates or barrel, never on them
     else if (S.look === 'powerstrip' && S.source === 'box') { S.plan = objectGrip(HD, { W: P.D, D: P.H, H: P.W }, false, 0); S.plan.swap = false; S.plan.lay = true; S.plan.dims = { W: P.D / S.scale, D: P.H / S.scale, H: P.W / S.scale }; } // the fist round its middle, the bar through it (its length taken as the grip's height)
@@ -10249,10 +10249,33 @@ function dryGoal(plan, P) { // as one really holds it: the elbow out to the side
   // the forearm turned (within its range) so the dryer stands upright and its nozzle points at the hair as nearly as it can
   const D3 = dims(), cmb = S.look === 'comb', mir = S.look === 'hmirror', L = cmb || mir ? { ay: headAy(S.look, S.style, D3.W, D3.H) } : dryerLay(D3.W, D3.D, D3.H), A = S.A, hH = A.headH, up = P.neckDir.clone().normalize(), fwd = P.headFwd.clone().setY(0).normalize(), sx = Math.sign(P.shR.x) || -1, side = new V3(sx, 0, 0);
   const C = mir ? P.headCenter.clone().addScaledVector(fwd, 0.12 * hH) : P.headCenter.clone().addScaledVector(up, 0.1 * hH).addScaledVector(side, (cmb ? 0.45 : 0.32) * hH).addScaledVector(fwd, -0.1 * hH); // the hair on that side of the head (a brush on it, a dryer 12 cm off); a mirror: the face
-  if (mir) { const E = P.headCenter.clone().addScaledVector(fwd, 0.12 * hH).addScaledVector(up, 0.05 * hH), N = E.clone().addScaledVector(fwd, 0.3).addScaledVector(side, 0.03), Zp = fwd.clone().negate().addScaledVector(side, 0.1).normalize(), Yp = up.clone().addScaledVector(Zp, -up.dot(Zp)).normalize(), Xp = new V3().crossVectors(Yp, Zp); const h = holdAt(plan, Xp, Yp, Zp, new V3(0, L.ay, -D3.D), N); return { q: h.q, W: h.W, pole: side.clone().addScaledVector(UP, -1).normalize() }; } // a hand mirror: up in front of the eyes, about 30 cm off, the glass square to the face
-  const dLo = mir ? 0.24 : cmb ? 0 : 0.08, dHi = mir ? 0.36 : cmb ? 0.04 : 0.3, WO = mir ? [-0.2, -0.12, -0.04, 0.04] : [0.04, 0.1, 0.16, 0.22], WF = mir ? [0.12, 0.2, 0.28] : [0, 0.08, 0.16];
-  const key = [S.look, D3.W, D3.D, D3.H, A.H, S.style, P.shR.x.toFixed(3), P.shR.y.toFixed(3), P.shR.z.toFixed(3)].join('|'); if (DRY_CACHE.key === key) return dryWave(DRY_CACHE.v, fwd, up); // the pose is found once; Play only sways it a little
+  const key = [S.look, D3.W, D3.D, D3.H, A.H, S.style, P.shR.x.toFixed(3), P.shR.y.toFixed(3), P.shR.z.toFixed(3), P.headCenter.y.toFixed(2), P.headCenter.z.toFixed(2), fwd.x.toFixed(1), fwd.z.toFixed(1), plan.off.x.toFixed(4), plan.off.y.toFixed(4), plan.off.z.toFixed(4), +!!plan.swap, +!!plan.palm].join('|'); if (DRY_CACHE.key === key) return dryWave(DRY_CACHE.v, fwd, up); // the pose is found once; Play only sways it a little
   const rel = handToProduct(plan); let best = null;
+  if (cmb || mir) { // a brush or a hand mirror: every comfortable arm is tried (the elbow low, the wrist near straight), the best kept that lays the bristles on the hair, or squares the glass to the eyes
+    const st = S.style, tail = st === 'tail', rb = st === 'round', rs = 0.43 * hH, ru = 0.56 * hH, rf = 0.52 * hH, HC = P.headCenter, E = HC.clone().addScaledVector(fwd, 0.45 * hH).addScaledVector(up, 0.05 * hH);
+    const pp = mir ? new V3(0, L.ay, -D3.D / 2) : tail ? new V3(-D3.W / 2, L.ay, -D3.D / 2) : new V3(0, L.ay, rb ? -D3.D / 2 : -D3.D), eT = 1.03 + (rb ? (D3.W / 2 - 0.004) / (0.47 * hH) : 0);
+    const Ws = []; if (mir) { for (const a of [-0.2, -0.14, -0.08, -0.02]) for (const b of [-0.04, 0.02, 0.08, 0.14, 0.2]) for (const c of [0.2, 0.27, 0.34]) Ws.push(P.shR.clone().addScaledVector(side, a).addScaledVector(up, b).addScaledVector(fwd, c)); }
+    else for (const a of [0.09, 0.14, 0.19]) for (const b of [-0.22, -0.15, -0.08, -0.01]) for (const c of [-0.1, -0.04, 0.02, 0.08]) Ws.push(HC.clone().addScaledVector(side, a).addScaledVector(up, b).addScaledVector(fwd, c));
+    const qx = [], qz = []; for (let u = -45; u <= 45; u += 15) qx.push([u, new THREE.Quaternion().setFromAxisAngle(new V3(1, 0, 0), deg(u))]); for (let x = -45; x <= 45; x += 15) qz.push([x, new THREE.Quaternion().setFromAxisAngle(new V3(0, 0, 1), deg(x))]);
+    const M = new THREE.Matrix4(), one = new V3(1, 1, 1), q = new THREE.Quaternion(), Xp = new V3(), Yp = new V3(), Zp = new V3(), N = new V3(), v = new V3(), n = new V3();
+    for (const W of Ws) for (const pf of [-0.3, 0.2, 0.7]) for (const pd of [-0.3, -0.7, -1.2]) {
+      const pole = side.clone().addScaledVector(UP, pd).addScaledVector(fwd, pf), rc = armIK(P.shR, W, A, pole), fa = new V3().subVectors(rc.wr, rc.el).normalize(), ua = rc.el.clone().sub(P.shR).normalize(), m = new V3().crossVectors(fa, ua); m.addScaledVector(fa, -m.dot(fa)).normalize();
+      v.subVectors(rc.wr, HC); const eW = Math.hypot(v.dot(side) / rs, v.dot(up) / ru, v.dot(fwd) / rf);
+      const bad = rc.wr.distanceTo(W) * 20 + Math.max(0, rc.el.y - rc.wr.y + (mir ? 0.15 : 0.1)) * 14 + Math.max(0, 1.45 - eW) * 12 + Math.max(0, (rc.el.x - P.shR.x) * sx - (mir ? 0.1 : 0.2)) * 10 + (mir ? 0 : Math.max(0, rc.el.y - P.shR.y - 0.08) * 60 + Math.max(0, rc.wr.y - HC.y + 0.04) * 150 + Math.max(0, 0.04 - (rc.el.x - P.shR.x) * sx) * 60 + Math.max(0, rc.el.z - P.shR.z - 0.2) * 40); // a brush: the elbow kept below the shoulder, the fist no higher than the ear // out of reach; the elbow up by the hand; the fist in the head
+      if (best && -bad + (mir ? 20 : 8) < best.sc) continue;
+      for (let tw = -120; tw <= 120; tw += 15) { const F0 = handFrame(m.clone().applyAxisAngle(fa, deg(tw)), fa); for (const [u, Qx] of qx) for (const [x, Qz] of qz) {
+        q.copy(F0.q).multiply(Qx).multiply(Qz); const e = M.compose(rc.wr, q, one).multiply(rel).elements; Xp.set(e[0], e[1], e[2]); Yp.set(e[4], e[5], e[6]); Zp.set(e[8], e[9], e[10]);
+        N.set(e[12], e[13], e[14]).addScaledVector(Xp, pp.x).addScaledVector(Yp, pp.y).addScaledVector(Zp, pp.z);
+        let sc = -bad - (tw / 110) ** 2 - (u / 30) ** 2 * 0.5 - (x / 40) ** 2 * 0.6;
+        if (mir) { v.subVectors(N, E); const d = v.length(); v.multiplyScalar(1 / d); sc += 9 * Math.abs(Zp.dot(v)) + 5 * Yp.dot(UP) + 6 * v.dot(fwd) - Math.max(0, 0.26 - d) * 30 - Math.max(0, d - 0.34) * 20 - Math.abs(v.dot(up) + 0.04) * 14 - Math.abs(v.dot(side)) * 25; }
+        else { v.subVectors(N, HC); const a = v.dot(side), b = v.dot(up), c = v.dot(fwd), eN = Math.hypot(a / rs, b / ru, c / rf); n.set(0, 0, 0).addScaledVector(side, a / rs / rs).addScaledVector(up, b / ru / ru).addScaledVector(fwd, c / rf / rf).normalize();
+          sc += (rb ? -4 * Math.abs(Yp.dot(n)) : 8 * (tail ? Xp : Zp).dot(n)) - Math.abs(eN - eT) * 40 - Math.max(0, -0.05 * hH - b) * 120 - Math.max(0, c - 0.05 * hH) * 150 - Math.max(0, -a) * 100 - Math.max(0, rc.wr.y - N.y + 0.01) * 40; } // on the hair above the ear, not over the face; the hand below the brush head, not hanging it down from above
+        if (!best || sc > best.sc) best = { sc, q: q.clone(), W: rc.wr.clone(), pole, u, tw, x, bad, N: N.clone(), Yu: Yp.dot(UP), el: rc.el.clone() };
+      } }
+    }
+    DRY_CACHE.key = key; DRY_CACHE.v = best; return dryWave(best, fwd, up);
+  }
+  const dLo = 0.08, dHi = 0.3, WO = [0.04, 0.1, 0.16, 0.22], WF = [0, 0.08, 0.16];
   for (const wo of WO) for (const wu of [0.12, 0.2, 0.28]) for (const wf of WF) for (const pf of [-0.3, 0.2, 0.7]) for (const pd of [-0.2, -0.6, -1]) {
     const W = P.shR.clone().addScaledVector(side, wo).addScaledVector(up, wu).addScaledVector(fwd, wf), pole = side.clone().addScaledVector(UP, pd).addScaledVector(fwd, pf);
     const rc = armIK(P.shR, W, A, pole), fa = new V3().subVectors(rc.wr, rc.el).normalize(), ua = rc.el.clone().sub(P.shR).normalize(), m = new V3().crossVectors(fa, ua); m.addScaledVector(fa, -m.dot(fa)).normalize();
@@ -10261,7 +10284,7 @@ function dryGoal(plan, P) { // as one really holds it: the elbow out to the side
       const F0 = handFrame(m.clone().applyAxisAngle(fa, deg(tw)), fa), q = F0.q.clone().multiply(new THREE.Quaternion().setFromAxisAngle(new V3(1, 0, 0), deg(u)));
       const e = new THREE.Matrix4().compose(rc.wr, q, new V3(1, 1, 1)).multiply(rel).elements, Yp = new V3(e[4], e[5], e[6]).normalize(), Zp = new V3(e[8], e[9], e[10]).normalize();
       const N = new V3(e[12], e[13], e[14]).addScaledVector(Yp, L.ay).addScaledVector(Zp, -D3.D), toH = C.clone().sub(N), d = toH.length();
-      const sc = 2 * -Zp.dot(toH.normalize()) + 3 * Yp.dot(UP) - bad - Math.max(0, Math.abs(u) - 20) * 0.03 - (tw / 150) ** 2 - Math.max(0, dLo - d) * 20 - Math.max(0, d - dHi) * (cmb ? 30 : 4) - (N.distanceTo(P.headCenter) < 0.62 * hH ? 4 : 0);
+      const sc = 2 * -Zp.dot(toH.normalize()) + 3 * Yp.dot(UP) - bad - Math.max(0, Math.abs(u) - 20) * 0.03 - (tw / 150) ** 2 - Math.max(0, dLo - d) * 20 - Math.max(0, d - dHi) * 4 - (N.distanceTo(P.headCenter) < 0.62 * hH ? 4 : 0);
       if (!best || sc > best.sc) best = { sc, q, W: rc.wr.clone(), pole, u, tw };
     }
   }
@@ -10324,7 +10347,7 @@ const drinking = () => S.place === 'hand' && drinkware() && !!S.plan && (S.plan.
 const mouthPoint = (P) => P.headCenter.clone().addScaledVector(P.neckDir, -0.32 * S.A.headH).addScaledVector(P.headFwd, 0.6 * S.A.headH); // on the lower lip (body frame)
 function handToProduct(plan) { // where the held thing sits in the hand: hand frame to product frame
   if (plan.kind !== 'grip') return plan.rel.clone();
-  const D3 = plan.dims ? { W: plan.dims.W * S.scale, D: plan.dims.D * S.scale, H: plan.dims.H * S.scale } : dims(), t = drinkware() || (S.source === 'box' && (S.look === 'teddy' || S.look === 'dryer' || (S.look === 'remote' && S.style === 'pendant'))) ? -1 : 1, Yp = new V3(0, 0, -1), Xp = (plan.swap ? new V3(0, -1, 0) : new V3(1, 0, 0)).multiplyScalar(t), Zp = (plan.swap ? new V3(1, 0, 0) : new V3(0, 1, 0)).multiplyScalar(t);
+  const D3 = plan.dims ? { W: plan.dims.W * S.scale, D: plan.dims.D * S.scale, H: plan.dims.H * S.scale } : dims(), t = plan.palm || drinkware() || (S.source === 'box' && (S.look === 'teddy' || S.look === 'dryer' || (S.look === 'remote' && S.style === 'pendant'))) ? -1 : 1, Yp = new V3(0, 0, -1), Xp = (plan.swap ? new V3(0, -1, 0) : new V3(1, 0, 0)).multiplyScalar(t), Zp = (plan.swap ? new V3(1, 0, 0) : new V3(0, 1, 0)).multiplyScalar(t);
   const M = new THREE.Matrix4().makeBasis(Xp, Yp, Zp).setPosition(plan.off.clone().addScaledVector(Yp, -D3.H / 2).addScaledVector(Zp, D3.D / 2));
   if (plan.lay) M.multiply(new THREE.Matrix4().makeBasis(new V3(0, 1, 0), new V3(0, 0, -1), new V3(-1, 0, 0)).setPosition(-D3.W / 2, D3.H / 2, 0)); // a thing gripped across its length (a power strip): its own frame turned so its length runs up the grip
   return M;
@@ -12140,7 +12163,7 @@ function hmirrorGeo(group, W, D, H) {
   own(flatPlate(handleShape(0, H - hh + 0.02, 0.026, 0.02, 0), Math.min(D, 0.016), -Math.min(D, 0.016) - (D - Math.min(D, 0.016)) / 2, 0.002), mats.foam); // the handle
   const ol = sq ? supEll(W / 2, hh / 2, 6, 96) : supEll(W / 2, W / 2, 2, 96), gl = sq ? supEll(W / 2 - 0.006, hh / 2 - 0.006, 6, 96) : supEll(W / 2 - 0.006, W / 2 - 0.006, 2, 96);
   own(flatPlate(new THREE.Shape(ol.map((p) => p.add(new THREE.Vector2(0, cy)))), D, -D, 0.0025), mats.foam); // the frame
-  { const gm = planarMirror(new THREE.ShapeGeometry(new THREE.Shape(gl.map((p) => p.add(new THREE.Vector2(0, cy)))), 48)); gm.rotation.y = Math.PI; gm.position.z = -D - 0.0004; gm.userData.own = true; group.add(gm); const g2 = planarMirror(gm.geometry.clone()); g2.position.z = 0.0004; g2.userData.own = true; group.add(g2); } // glass on both faces, as most hand mirrors are // the glass on the back face (−z), toward the holder's face; the plain back shows to the room
+  { const gm = planarMirror(new THREE.ShapeGeometry(new THREE.Shape(gl.map((p) => p.add(new THREE.Vector2(0, cy)))), 48)); gm.rotation.y = Math.PI; gm.position.z = -D - 0.0015; gm.userData.own = true; group.add(gm); const g2 = planarMirror(gm.geometry.clone()); g2.position.z = 0.0015; g2.userData.own = true; group.add(g2); } // glass on both faces, as most hand mirrors are // the glass on the back face (−z), toward the holder's face; the plain back shows to the room
 }
 /* a treadmill: a deck with the belt between two foot rails, the motor hood at the far end, two uprights up to the console (start key in the middle), side handrails; stood on mid-belt in use */
 const TREAD = { deck: 0.2 };
