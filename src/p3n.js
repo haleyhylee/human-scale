@@ -1266,7 +1266,9 @@ function handleShape(y0, y1, w0, w1, hole) { // a handle from y0 (the rounded en
   if (hole) { const h = new THREE.Path(); h.absarc(0, y0 + w0 / 2, hole, 0, Math.PI * 2, true); s.holes.push(h); } return s; }
 const supEll = (a, b, n, sg = 64) => { const pts = []; for (let i = 0; i < sg; i++) { const t = (i / sg) * Math.PI * 2, c = Math.cos(t), sn = Math.sin(t); pts.push(new THREE.Vector2(a * Math.sign(c) * Math.abs(c) ** (2 / n), b * Math.sign(sn) * Math.abs(sn) ** (2 / n))); } return pts; }; // n 2 an ellipse, 4+ a soft rectangle
 function pinsAt(pts, z0, L, r = 0.0011, tip = 0.0022) { const g = []; for (const p of pts) { g.push(new THREE.CylinderGeometry(r, r, L, 6).rotateX(Math.PI / 2).translate(p.x, p.y, z0 + L / 2)); g.push(new THREE.SphereGeometry(tip, 8, 6).translate(p.x, p.y, z0 + L)); } return mergeG(g); }
-function combGeo(group, W, D, H) {
+function combGeo(group, W, D, H) { const n0 = group.children.length; combGeo0(group, W, D, H); group.children.slice(n0).forEach((o) => o.geometry && o.geometry.translate(0, 0, D / 2).rotateY(Math.PI).translate(0, 0, -D / 2)); } // the pins and bristles toward −z, the side put to the hair
+const headAy = (look, st, W, H) => look === 'hmirror' ? H - (st === 'square' ? Math.min(H * 0.6, W * 1.3) : W) / 2 : st === 'tail' ? H * 0.765 : st === 'round' ? H * 0.72 : H * 0.74; // the middle of the brush head or the glass (product frame y)
+function combGeo0(group, W, D, H) {
   const own = meshIn(group), st = S.style || 'paddleS', pinM = new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.5 }), pale = new THREE.MeshStandardMaterial({ color: 0xf1ede6, roughness: 0.6 });
   if (st === 'tail') { // a rat-tail comb: the teeth off a spine along one side, a spike for parting below
     const hh = H * 0.47, y0 = H - hh, sp = 0.007, s = new THREE.Shape(); s.moveTo(0, 0); s.quadraticCurveTo(-0.002, y0 * 0.6, -0.003, y0 - 0.025); s.quadraticCurveTo(-0.004, y0 - 0.004, -W / 2, y0); s.lineTo(W / 2 - sp, y0); s.lineTo(W / 2 - sp, H - 0.004); s.quadraticCurveTo(W / 2 - sp, H, W / 2 - sp + 0.004, H); s.lineTo(W / 2 - 0.002, H); s.quadraticCurveTo(W / 2, H, W / 2, H - 0.003); s.lineTo(W / 2, y0 - 0.03); s.quadraticCurveTo(0.004, y0 * 0.55, 0, 0);
@@ -1289,21 +1291,18 @@ function combGeo(group, W, D, H) {
   // a vent brush: one ribbon spiralling in from the neck, open between the turns, pins standing along it
   const turns = 2.6, rw = 0.0065, inner = 0.16, N = 360, cen = [], P = (th) => { const s0 = 1 - (th / (Math.PI * 2 * turns)) * (1 - inner), c = Math.cos(th - Math.PI / 2), sn = Math.sin(th - Math.PI / 2); return new THREE.Vector2((A - rw / 2) * s0 * Math.sign(c) * Math.abs(c) ** (2 / n), cy + (B - rw / 2) * s0 * Math.sign(sn) * Math.abs(sn) ** (2 / n)); };
   for (let i = 0; i <= N; i++) cen.push(P((i / N) * Math.PI * 2 * turns));
-  const pos = [], idx = [], z0 = -D, z1 = -D + t, side = []; cen.forEach((p, i) => { const a = cen[Math.max(0, i - 1)], b = cen[Math.min(N, i + 1)], tg = new THREE.Vector2(b.x - a.x, b.y - a.y).normalize(), nr = new THREE.Vector2(tg.y, -tg.x); side.push([p.clone().addScaledVector(nr, rw / 2), p.clone().addScaledVector(nr, -rw / 2)]); });
-  const v = (p, z) => { pos.push(p.x, p.y, z); return pos.length / 3 - 1; };
-  side.forEach(([o, iN]) => { v(o, z0); v(iN, z0); v(o, z1); v(iN, z1); });
-  for (let i = 0; i < N; i++) { const a = i * 4, b = a + 4; idx.push(a + 2, b + 2, b + 3, a + 2, b + 3, a + 3, a, a + 1, b + 1, a, b + 1, b, a, b, b + 2, a, b + 2, a + 2, a + 1, a + 3, b + 3, a + 1, b + 3, b + 1); }
-  { const e = N * 4; idx.push(e, e + 2, e + 3, e, e + 3, e + 1); }
-  const rib = new THREE.BufferGeometry(); rib.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); rib.setIndex(idx); rib.computeVertexNormals(); own(rib, mats.foam);
+  const z1 = -D + t, outer = [], innerS = []; cen.forEach((p, i) => { const a = cen[Math.max(0, i - 1)], b = cen[Math.min(N, i + 1)], tg = new THREE.Vector2(b.x - a.x, b.y - a.y).normalize(), nr = new THREE.Vector2(tg.y, -tg.x); outer.push(p.clone().addScaledVector(nr, rw / 2)); innerS.push(p.clone().addScaledVector(nr, -rw / 2)); });
+  { const e = cen[N], a = cen[N - 1], tg = new THREE.Vector2(e.x - a.x, e.y - a.y).normalize(), nr = new THREE.Vector2(tg.y, -tg.x), cap = []; for (let k = 1; k < 8; k++) { const q = (k / 8) * Math.PI; cap.push(e.clone().addScaledVector(nr, (rw / 2) * Math.cos(q)).addScaledVector(tg, (rw / 2) * Math.sin(q))); } // the inner end rounded off
+    const sh = new THREE.Shape([...outer, ...cap, ...innerS.reverse()]); own(new THREE.ExtrudeGeometry(sh, { depth: t - 0.002, bevelEnabled: true, bevelThickness: 0.001, bevelSize: 0.0008, bevelSegments: 2, curveSegments: 4 }).translate(0, 0, -D + 0.001), mats.foam); } // one flat ribbon, its edges softened
   const pts = []; let acc = 0; for (let i = 1; i <= N; i++) { acc += cen[i].distanceTo(cen[i - 1]); if (acc > 0.0075) { acc = 0; pts.push(cen[i]); } }
   own(pinsAt(pts, z1, D - t - 0.004, 0.001, 0.002), pale);
 }
 function hmirrorGeo(group, W, D, H) {
-  const own = meshIn(group), sq = S.style === 'square', glass = new THREE.MeshStandardMaterial({ color: 0xd9e2e8, roughness: 0.12, metalness: 0.35, emissive: 0x9aa6ae, emissiveIntensity: 0.35 }), hh = sq ? Math.min(H * 0.6, W * 1.3) : W, cy = H - hh / 2;
+  const own = meshIn(group), sq = S.style === 'square', hh = sq ? Math.min(H * 0.6, W * 1.3) : W, cy = H - hh / 2;
   own(flatPlate(handleShape(0, H - hh + 0.02, 0.026, 0.02, 0), Math.min(D, 0.016), -Math.min(D, 0.016) - (D - Math.min(D, 0.016)) / 2, 0.002), mats.foam); // the handle
   const ol = sq ? supEll(W / 2, hh / 2, 6, 96) : supEll(W / 2, W / 2, 2, 96), gl = sq ? supEll(W / 2 - 0.006, hh / 2 - 0.006, 6, 96) : supEll(W / 2 - 0.006, W / 2 - 0.006, 2, 96);
   own(flatPlate(new THREE.Shape(ol.map((p) => p.add(new THREE.Vector2(0, cy)))), D, -D, 0.0025), mats.foam); // the frame
-  own(new THREE.ShapeGeometry(new THREE.Shape(gl.map((p) => p.add(new THREE.Vector2(0, cy)))), 48).rotateY(Math.PI).translate(0, 0, -D - 0.0004), glass); // the glass on the back face (−z), toward the holder's face; the plain back shows to the room
+  { const gm = planarMirror(new THREE.ShapeGeometry(new THREE.Shape(gl.map((p) => p.add(new THREE.Vector2(0, cy)))), 48)); gm.rotation.y = Math.PI; gm.position.z = -D - 0.0004; gm.userData.own = true; group.add(gm); const g2 = planarMirror(gm.geometry.clone()); g2.position.z = 0.0004; g2.userData.own = true; group.add(g2); } // glass on both faces, as most hand mirrors are // the glass on the back face (−z), toward the holder's face; the plain back shows to the room
 }
 /* a treadmill: a deck with the belt between two foot rails, the motor hood at the far end, two uprights up to the console (start key in the middle), side handrails; stood on mid-belt in use */
 const TREAD = { deck: 0.2 };

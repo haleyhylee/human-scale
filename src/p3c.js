@@ -6329,15 +6329,17 @@ function handGoal(plan, s, P, sh) {
 }
 /* drinking: a cup or a tumbler held in the hand goes to the lips when Play runs */
 const waving = () => S.source === 'box' && S.look === 'lightstick' && S.place === 'hand'; // a light stick: waved when Play runs
-const drying = () => S.source === 'box' && S.look === 'dryer' && S.place === 'hand' && !!S.plan && S.plan.kind === 'grip'; // a hair dryer: up to the hair when Play runs
+const drying = () => S.source === 'box' && (S.look === 'dryer' || S.look === 'comb' || S.look === 'hmirror') && S.place === 'hand' && !!S.plan && S.plan.kind === 'grip'; // a hair dryer: up to the hair when Play runs
 /* drying the hair: the dryer raised beside the head on the right, its nozzle about 12 cm from the hair, aimed at it, swept forward and back and up and down */
 function dryGoal(plan, P) { // as one really holds it: the elbow out to the side and below the hand, the forearm rising in toward the head (held like a pistol, the barrel follows the forearm), the wrist straight (tipped toward the thumb or the little finger only as a grip does);
   // the forearm turned (within its range) so the dryer stands upright and its nozzle points at the hair as nearly as it can
-  const D3 = dims(), L = dryerLay(D3.W, D3.D, D3.H), A = S.A, hH = A.headH, up = P.neckDir.clone().normalize(), fwd = P.headFwd.clone().setY(0).normalize(), sx = Math.sign(P.shR.x) || -1, side = new V3(sx, 0, 0);
-  const C = P.headCenter.clone().addScaledVector(up, 0.1 * hH).addScaledVector(side, 0.32 * hH).addScaledVector(fwd, -0.1 * hH); // the hair on that side of the head
-  const key = [D3.W, D3.D, D3.H, A.H, S.style, P.shR.x.toFixed(3), P.shR.y.toFixed(3), P.shR.z.toFixed(3)].join('|'); if (DRY_CACHE.key === key) return dryWave(DRY_CACHE.v, fwd, up); // the pose is found once; Play only sways it a little
+  const D3 = dims(), cmb = S.look === 'comb', mir = S.look === 'hmirror', L = cmb || mir ? { ay: headAy(S.look, S.style, D3.W, D3.H) } : dryerLay(D3.W, D3.D, D3.H), A = S.A, hH = A.headH, up = P.neckDir.clone().normalize(), fwd = P.headFwd.clone().setY(0).normalize(), sx = Math.sign(P.shR.x) || -1, side = new V3(sx, 0, 0);
+  const C = mir ? P.headCenter.clone().addScaledVector(fwd, 0.12 * hH) : P.headCenter.clone().addScaledVector(up, 0.1 * hH).addScaledVector(side, (cmb ? 0.45 : 0.32) * hH).addScaledVector(fwd, -0.1 * hH); // the hair on that side of the head (a brush on it, a dryer 12 cm off); a mirror: the face
+  if (mir) { const E = P.headCenter.clone().addScaledVector(fwd, 0.12 * hH).addScaledVector(up, 0.05 * hH), N = E.clone().addScaledVector(fwd, 0.3).addScaledVector(side, 0.03), Zp = fwd.clone().negate().addScaledVector(side, 0.1).normalize(), Yp = up.clone().addScaledVector(Zp, -up.dot(Zp)).normalize(), Xp = new V3().crossVectors(Yp, Zp); const h = holdAt(plan, Xp, Yp, Zp, new V3(0, L.ay, -D3.D), N); return { q: h.q, W: h.W, pole: side.clone().addScaledVector(UP, -1).normalize() }; } // a hand mirror: up in front of the eyes, about 30 cm off, the glass square to the face
+  const dLo = mir ? 0.24 : cmb ? 0 : 0.08, dHi = mir ? 0.36 : cmb ? 0.04 : 0.3, WO = mir ? [-0.2, -0.12, -0.04, 0.04] : [0.04, 0.1, 0.16, 0.22], WF = mir ? [0.12, 0.2, 0.28] : [0, 0.08, 0.16];
+  const key = [S.look, D3.W, D3.D, D3.H, A.H, S.style, P.shR.x.toFixed(3), P.shR.y.toFixed(3), P.shR.z.toFixed(3)].join('|'); if (DRY_CACHE.key === key) return dryWave(DRY_CACHE.v, fwd, up); // the pose is found once; Play only sways it a little
   const rel = handToProduct(plan); let best = null;
-  for (const wo of [0.04, 0.1, 0.16, 0.22]) for (const wu of [0.12, 0.2, 0.28]) for (const wf of [0, 0.08, 0.16]) for (const pf of [-0.3, 0.2, 0.7]) for (const pd of [-0.2, -0.6, -1]) {
+  for (const wo of WO) for (const wu of [0.12, 0.2, 0.28]) for (const wf of WF) for (const pf of [-0.3, 0.2, 0.7]) for (const pd of [-0.2, -0.6, -1]) {
     const W = P.shR.clone().addScaledVector(side, wo).addScaledVector(up, wu).addScaledVector(fwd, wf), pole = side.clone().addScaledVector(UP, pd).addScaledVector(fwd, pf);
     const rc = armIK(P.shR, W, A, pole), fa = new V3().subVectors(rc.wr, rc.el).normalize(), ua = rc.el.clone().sub(P.shR).normalize(), m = new V3().crossVectors(fa, ua); m.addScaledVector(fa, -m.dot(fa)).normalize();
     const bad = rc.wr.distanceTo(W) * 20 + Math.max(0, rc.el.y - rc.wr.y + 0.05) * 8; // out of reach; the elbow up by the hand
@@ -6345,7 +6347,7 @@ function dryGoal(plan, P) { // as one really holds it: the elbow out to the side
       const F0 = handFrame(m.clone().applyAxisAngle(fa, deg(tw)), fa), q = F0.q.clone().multiply(new THREE.Quaternion().setFromAxisAngle(new V3(1, 0, 0), deg(u)));
       const e = new THREE.Matrix4().compose(rc.wr, q, new V3(1, 1, 1)).multiply(rel).elements, Yp = new V3(e[4], e[5], e[6]).normalize(), Zp = new V3(e[8], e[9], e[10]).normalize();
       const N = new V3(e[12], e[13], e[14]).addScaledVector(Yp, L.ay).addScaledVector(Zp, -D3.D), toH = C.clone().sub(N), d = toH.length();
-      const sc = 2 * -Zp.dot(toH.normalize()) + 3 * Yp.dot(UP) - bad - Math.max(0, Math.abs(u) - 20) * 0.03 - (tw / 150) ** 2 - Math.max(0, 0.08 - d) * 20 - Math.max(0, d - 0.3) * 4 - (N.distanceTo(P.headCenter) < 0.62 * hH ? 4 : 0);
+      const sc = 2 * -Zp.dot(toH.normalize()) + 3 * Yp.dot(UP) - bad - Math.max(0, Math.abs(u) - 20) * 0.03 - (tw / 150) ** 2 - Math.max(0, dLo - d) * 20 - Math.max(0, d - dHi) * (cmb ? 30 : 4) - (N.distanceTo(P.headCenter) < 0.62 * hH ? 4 : 0);
       if (!best || sc > best.sc) best = { sc, q, W: rc.wr.clone(), pole, u, tw };
     }
   }
@@ -6354,7 +6356,7 @@ function dryGoal(plan, P) { // as one really holds it: the elbow out to the side
 const dryWave = (b, fwd, up) => ({ ...b, W: b.W.clone().addScaledVector(fwd, 0.03 * anim.sweep).addScaledVector(up, 0.015 * anim.sweepB), q: new THREE.Quaternion().setFromAxisAngle(up, deg(5) * anim.sweep).multiply(b.q) }); // a gentle sway, a few centimetres back and forth, as one waves a light stick
 const DRY_CACHE = { key: null, v: null };
 function dryHold(plan, g, P) {
-  const d = anim.dry;
+  const d = S.source === 'box' && (S.look === 'comb' || S.look === 'hmirror') && S.mode === 'use' ? 1 : anim.dry; // a brush is held at the hair, a hand mirror up to the face, as soon as it is in use
   if (!(d > 0) || !drying()) return g;
   const t = dryGoal(plan, P), s = Math.sign(P.shR.x) || -1;
   return { F: { q: g.F.q.clone().slerp(t.q, d) }, W: g.W.clone().lerp(t.W, d), pole: g.pole.clone().lerp(t.pole, d), hp: g.hp };
