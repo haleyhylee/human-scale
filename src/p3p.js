@@ -102,7 +102,7 @@ function babybathGeo(group, W, D, H) {
   const prof = [[0, 0], [0.82, 0], [0.92, 0.12], [1, 0.97], [1.03, 1], [0.99, 1], [0.95, 0.92], [0.86, 0.1], [0.78, 0.03], [0, 0.03]].map(([r, y]) => new THREE.Vector2(r, y * th));
   own(new THREE.LatheGeometry(prof, 64).scale(W / 2, 1, D / 2).translate(0, y0, cz), mats.foam); // the tub, oval
   own(new THREE.CylinderGeometry(W * 0.2, W * 0.24, th * 0.35, 32, 1, false).scale(1, 1, 0.9).translate(-W * 0.28, y0 + th * 0.18, cz), mats.foam); // the raised rest for the baby's back, at one end
-  own(new THREE.CylinderGeometry(0.012, 0.012, 0.006, 20).translate(W * 0.3, y0 + 0.033, cz), M.dark); // the plug
+  own(new THREE.CylinderGeometry(0.012, 0.012, 0.006, 20).translate(W * 0.3, y0 + th * 0.03 + 0.003, cz), M.dark); // the plug, in the tub's floor
   if (stand) { const X = kit(group, M.steel), hw = W * 0.38, hd = D * 0.36;
     for (const sx of [-1, 1]) { X.rod(new V3(sx * hw, 0.01, cz - hd), new V3(sx * hw, y0 + 0.02, cz + hd), 0.011); X.rod(new V3(sx * hw, 0.01, cz + hd), new V3(sx * hw, y0 + 0.02, cz - hd), 0.011); // the crossed legs
       X.rod(new V3(sx * hw, y0 + 0.02, cz - hd), new V3(sx * hw, y0 + 0.02, cz + hd), 0.01); }
@@ -180,8 +180,9 @@ function trollGeo(group, W, D, H) {
     group.userData.ctrlPt = new V3(0, L + 0.004, -R); return; }
   const C = chromeOr(), cy = H * 0.55, cz = -D + 0.016 + R + 0.012;
   own(new RoundedBoxGeometry(W, 0.06, 0.016, 2, 0.006).translate(0, cy + R * 0.2, -D + 0.008), C); // the plate on the wall
-  own(new THREE.CylinderGeometry(0.008, 0.008, W * 0.92, 16).rotateZ(Math.PI / 2).translate(0, cy, cz), C); // the arm the roll turns on
-  const hood = new THREE.CylinderGeometry(R + 0.012, R + 0.012, W * 0.96, 40, 1, true, -Math.PI / 2, Math.PI * 0.75); own(hood.rotateZ(Math.PI / 2).translate(0, cy, cz), Object.assign(C.clone(), { side: THREE.DoubleSide })); // the hood over its top and back
+  own(new THREE.CylinderGeometry(0.019, 0.019, W * 0.92, 20).rotateZ(Math.PI / 2).translate(0, cy, cz), C); // the roller the roll turns on, filling its core
+  const hood = new THREE.CylinderGeometry(R + 0.012, R + 0.012, W * 0.96, 40, 1, true, Math.PI / 4, Math.PI * 0.75); own(hood.rotateZ(Math.PI / 2).translate(0, cy, cz), Object.assign(C.clone(), { side: THREE.DoubleSide })); // the hood over its top and back, its back against the plate
+  for (const s of [-1, 1]) own(new THREE.BoxGeometry(0.004, R + 0.012, 0.016).translate(s * W * 0.46, cy + (R + 0.012) / 2, cz), C); // the arm's ends hung from the hood
   own(new THREE.CylinderGeometry(R, R, L, 48, 1, true).rotateZ(Math.PI / 2).translate(0, cy, cz), paper);
   for (const s of [-1, 1]) own(new THREE.RingGeometry(0.021, R, 48).rotateY(s * Math.PI / 2).translate(s * L / 2, cy, cz), paper);
   own(new THREE.PlaneGeometry(L * 0.98, 0.09).translate(0, cy - 0.045, cz + R + 0.0005), Object.assign(paper.clone(), { side: THREE.DoubleSide })); // the end, hanging down in front
