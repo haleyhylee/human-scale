@@ -313,6 +313,11 @@ function evaluate() {
     }
     const kind = handKind(), done = () => { for (const c of out.checks) if (RANK[c.level] > RANK[out.verdict]) out.verdict = c.level; out.summary = out.checks[0].v; return out; };
     if (kind === 'face') { // a phone or tablet held up in one hand
+      if (S.source === 'box' && S.look === 'cushion' && S.style === 'shadow') { // a big eyeshadow palette: held up open in one hand like a book or a card, the other hand takes the shade
+        add(L('한 손 들기', 'One hand'), L(`손바닥에 책처럼 받쳐 들고 팔레트 면을 눈 쪽으로 봐요 · 다른 손으로 발라요 · 면 ${mmi(P.W)}×${mmi(P.H)}mm`, `Held up open on one palm like a book, the shades toward the eyes · the other hand takes the colour · ${mmi(P.W)}×${mmi(P.H)} mm`), P.W <= A.hand * 0.9 ? 'good' : 'warn');
+        add(L('크기 감각', 'Size'), sizeTxt, 'info');
+        return done();
+      }
       const T = A.hd.thumb, reachT = 0.9 * (T.L[0] + T.L[1]), share = Math.min(1, reachT / P.W);
       if (isPhone(P)) {
         const g = gripCheck(P, A);

@@ -6,12 +6,12 @@ function fitSegCols(vs) { if (!vs || !vs.clientWidth) return; const cols = () =>
   const bs = [...vs.children], k = n % c; bs.forEach((b) => (b.style.gridColumn = '')); vs.style.gridTemplateColumns = `repeat(${c}, minmax(0, 1fr))`; } // a short last row left as it falls, from the left
 if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { const vs = document.getElementById('variantSeg2'); if (vs && vs.children.length) { refitSeg2(); } }).observe(document.getElementById('variantSeg2'));
 function refitSeg2() { const vs = $('variantSeg2'), n = vs.children.length; [...vs.children].forEach((b) => (b.style.gridColumn = '')); vs.style.gridTemplateColumns = `repeat(${n > 4 ? (n === 9 ? 3 : Math.min(4, Math.ceil(n / 2))) : Math.max(n, 1)}, minmax(0, 1fr))`; fitSegCols(vs); }
-/* the glass of the product, as set: how solid (0: as modelled, 100: opaque) and how frosted; a glass part is a see-through standard material (transmission, or a low opacity) */
+/* the glass of the product, as set: how solid (0: as modelled, 100: opaque) and how frosted; a glass part is a see-through, glossy standard material (transmission, or a low opacity); liquids and tanks are marked off */
 function glassTune() {
   const o = (S.gOp || 0) / 100, f = (S.gFr || 0) / 100; let has = false;
   holder.traverse((m) => {
     if (!m.isMesh || !m.material || Array.isArray(m.material)) return;
-    const a = m.material; if (!(a.isMeshStandardMaterial || a.isMeshPhysicalMaterial) || a.map) return;
+    const a = m.material; if (m.isInstancedMesh || !(a.isMeshStandardMaterial || a.isMeshPhysicalMaterial) || a.map || (a.userData && a.userData.noGlass) || (a.roughness ?? 0) >= 0.35 || a.metalness > 0.3) return; // not glass: a liquid or a water tank (marked), a soft shadow, a net, a cloth, steam, a metal mesh
     const tr = a.transmission || 0; if (!(tr > 0.05 || (a.transparent && a.opacity < 0.85 && a.opacity > 0.03))) return;
     has = true; if (!o && !f) return;
     const b = a.clone(), op0 = tr > 0.05 ? a.opacity : a.opacity, r0 = a.roughness ?? 0.05;

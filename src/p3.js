@@ -66,7 +66,7 @@ const mats = {
   marker: new THREE.MeshBasicMaterial(),
   cup: new THREE.MeshStandardMaterial({ roughness: 0.35, color: 0xf4f4f1 }),
   glaze: new THREE.MeshPhysicalMaterial({ roughness: 0.32, clearcoat: 0.8, clearcoatRoughness: 0.12 }), // a glazed mug: the product colour, glossy
-  water: new THREE.MeshStandardMaterial({ color: 0x9fd0f5, transparent: true, opacity: 0.75, roughness: 0.1 }),
+  water: new THREE.MeshStandardMaterial({ userData: { noGlass: true }, color: 0x9fd0f5, transparent: true, opacity: 0.75, roughness: 0.1 }),
   pour: new THREE.MeshPhysicalMaterial({ color: 0x2f8fe8, transparent: true, opacity: 0.82, roughness: 0.05, clearcoat: 1 }), // water poured into a cup: plainly blue
   cupGlass: new THREE.MeshPhysicalMaterial({ color: 0xf2f7f8, transparent: true, opacity: 0.22, roughness: 0.04, clearcoat: 1, depthWrite: false, side: THREE.DoubleSide }), // a clear glass, so the water filling it shows
   coffee: new THREE.MeshStandardMaterial({ color: 0x3b2314, roughness: 0.22 }),
