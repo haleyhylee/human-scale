@@ -127,22 +127,24 @@ function orderTex() {
 }
 /* a table-order tablet: a landscape tablet in a rubber case on a short neck with a tilt hinge, the neck in a weighted base; the base
    plate sits flat at the table's edge and the screen leans back to the seated diner */
-function ordertabGeo(group, W, D, H) {
-  const own = meshIn(group), cm = mats.foam, dark = new THREE.MeshStandardMaterial({ color: 0x1d1f22, roughness: 0.4 }), steelM = new THREE.MeshStandardMaterial({ color: 0xc3c7cb, roughness: 0.3, metalness: 0.8, envMap: mats.metal.envMap });
-  const t = deg(clamp(+(dv('otilt') ?? 22), 0, 60)), sh = W * 0.64, st = 0.012, yc = S.ctrl / 1000, zs = -D * 0.6, bw = Math.min(0.16, W * 0.62), bd = D * 0.92;
-  own(new RoundedBoxGeometry(bw, 0.014, bd, 3, 0.006).translate(0, 0.007, -D / 2), cm); own(new RoundedBoxGeometry(bw - 0.01, 0.002, bd - 0.01, 2, 0.001).translate(0, 0.0012, -D / 2), dark); // the weighted base, its rubber pad under
-  const g = new THREE.Group(); g.position.set(0, yc, zs); g.rotation.x = -t; group.add(g); const G = meshIn(g);
-  G(new RoundedBoxGeometry(W, sh, st, 4, 0.01).translate(0, 0, -st / 2), cm); // the case, in the product colour
-  G(new RoundedBoxGeometry(W - 0.01, sh - 0.01, 0.002, 2, 0.006).translate(0, 0, 0.0002), dark); // the black glass front
-  G(new THREE.PlaneGeometry(W - 0.026, sh - 0.026).translate(0, 0, 0.0014), userImgMat('screen', W - 0.026, sh - 0.026) || orderTex()); // the menu
-  G(new THREE.CylinderGeometry(0.003, 0.003, 0.002, 16).rotateX(Math.PI / 2).translate(0, sh / 2 - 0.009, 0.0014), new THREE.MeshStandardMaterial({ color: 0x0b0c0e, roughness: 0.2 })); // the camera
-  G(new RoundedBoxGeometry(0.075, 0.075, 0.012, 2, 0.004).translate(0, 0, -st - 0.006), dark); // the mount plate on its back
-  const zl = -(st + 0.012), M = new V3(0, yc + zl * Math.sin(t), zs + zl * Math.cos(t)); // the hinge: the mount plate's back, in the product frame
-  own(new THREE.CylinderGeometry(0.016, 0.016, 0.06, 24).rotateZ(Math.PI / 2).translate(M.x, M.y, M.z), dark); // the tilt hinge
-  own(new THREE.CylinderGeometry(0.011, 0.013, Math.max(0.01, M.y - 0.012), 20).translate(0, 0.012 + (M.y - 0.012) / 2, M.z), steelM); // the neck
-  own(new THREE.CylinderGeometry(0.02, 0.022, 0.008, 24).translate(0, 0.016, M.z), dark); // its collar on the base
-  { const cab = new THREE.CatmullRomCurve3([new V3(0.02, 0.015, M.z - 0.005), new V3(0.03, 0.015, -D + 0.01), new V3(0.03, 0.004, -D - 0.03)]); own(new THREE.TubeGeometry(cab, 20, 0.0025, 8), dark); } // the charging cable off the back of the base
-  group.userData.ctrlZ = zs + 0.0016; group.userData.ctrlTilt = t; group.userData.focus = new V3(0, yc, zs); // the touch on the screen's middle, the marker on the glass
+function ordertabGeo(group, W, D, H) { // after the stands in Korean restaurants (티오더 and the like): a square black post on a foot plate screwed to the table at its side, a VESA arm and tilt hinge at its top, the tablet in a thick case with a card module on its right edge, turned toward the diner beside it
+  const own = meshIn(group), cm = mats.foam, dark = new THREE.MeshStandardMaterial({ color: 0x1d1f22, roughness: 0.45 }), post = new THREE.MeshStandardMaterial({ color: 0x232528, roughness: 0.35, metalness: 0.4 });
+  const t = deg(clamp(+(dv('otilt') ?? 15), 0, 60)), sh = W * 0.64, st = 0.018, yc = S.ctrl / 1000, cz = -D / 2, yaw = (orderSide() ? 1 : 0) * deg(22);
+  const Y = new THREE.Group(); Y.position.set(0, 0, cz); Y.rotation.y = yaw; group.add(Y); const O = meshIn(Y); // turned on the post toward the diner
+  O(new RoundedBoxGeometry(0.11, 0.008, 0.11, 2, 0.003).translate(0, 0.004, 0), post); for (const sx of [-1, 1]) for (const sz of [-1, 1]) O(new THREE.CylinderGeometry(0.004, 0.004, 0.002, 12).translate(sx * 0.04, 0.009, sz * 0.04), mats.metal); // the foot plate and its four screws
+  const g = new THREE.Group(); g.position.set(0, yc, 0.02); g.rotation.x = -t; Y.add(g); const G = meshIn(g);
+  G(new RoundedBoxGeometry(W, sh, st, 4, 0.008).translate(0, 0, -st / 2), cm); // the case
+  G(new RoundedBoxGeometry(W - 0.018, sh - 0.018, 0.002, 2, 0.005).translate(0, 0, 0.0002), dark); // the black glass, a 9 mm bezel round it
+  G(new THREE.PlaneGeometry(W - 0.03, sh - 0.03).translate(0, 0, 0.0014), userImgMat('screen', W - 0.03, sh - 0.03) || orderTex()); // the menu
+  G(new THREE.CylinderGeometry(0.0025, 0.0025, 0.002, 16).rotateX(Math.PI / 2).translate(0, sh / 2 - 0.0055, 0.0004), dark); // the camera
+  G(new RoundedBoxGeometry(0.03, sh * 0.82, st + 0.012, 3, 0.008).translate(W / 2 + 0.012, 0, -st / 2 - 0.004), cm); G(new THREE.BoxGeometry(0.002, sh * 0.42, 0.003).translate(W / 2 + 0.0275, -sh * 0.05, -st / 2), dark); // the card module on its right edge, its slot down the side
+  G(new RoundedBoxGeometry(0.1, 0.1, 0.012, 2, 0.003).translate(0, 0, -st - 0.006), post); // the VESA plate on its back
+  const zl = -(st + 0.016), hy = yc + zl * Math.sin(t), hz = 0.02 + zl * Math.cos(t); // the hinge, behind the plate
+  O(new THREE.CylinderGeometry(0.012, 0.012, 0.07, 24).rotateZ(Math.PI / 2).translate(0, hy, hz), post); O(new RoundedBoxGeometry(0.07, 0.03, 0.03, 2, 0.006).translate(0, hy - 0.012, hz), post); // the tilt hinge and its yoke
+  O(new RoundedBoxGeometry(0.04, Math.max(0.02, hy - 0.022), 0.04, 2, 0.006).translate(0, 0.008 + (hy - 0.022) / 2, hz), post); // the square post, straight up from the plate
+  { const cab = new THREE.CatmullRomCurve3([new V3(0, 0.03, hz - 0.021), new V3(0, 0.012, hz - 0.03), new V3(0, 0.004, -0.07), new V3(0, 0.004, -0.12)]); O(new THREE.TubeGeometry(cab, 16, 0.003, 8), dark); } // the power lead off the back of the post
+  Y.updateMatrix(); g.updateMatrix(); const c = new V3(0, 0, 0.0016).applyMatrix4(g.matrix).applyMatrix4(Y.matrix);
+  group.userData.ctrlPt = c; group.userData.ctrlTilt = t; group.userData.focus = c.clone(); // the touch on the screen's middle
 }
 /* a restaurant pager (a vibrating buzzer): a puck in the product colour with a clear top, a ring of LEDs round its edge and the order number
    in the middle; stacked on its charging base when waiting. Play: it buzzes, the ring flashing, and the hand comes to it */
@@ -167,7 +169,7 @@ function pagerGeo(group, W, D, H) {
   group.userData.buzz = { set: (s) => { if (!top) return; const on = s >= 0, f = on ? (Math.floor(s * 6) % 2 === 0) : false; top.position.x = on ? Math.sin(s * 170) * 0.0007 : 0; top.position.z = cz + (on ? Math.cos(s * 150) * 0.0007 : 0); led.color.copy(f ? lit : off); led.emissive = led.emissive || new THREE.Color(); led.emissive.copy(f ? lit : new THREE.Color(0)); led.emissiveIntensity = f ? 1.4 : 0; num.emissiveIntensity = on ? 1 : 0.25; } }; // buzzing: shaking on the table, the ring flashing red, the number lit
   const ty = bh + n * ph; group.userData.ctrlPt = new V3(0, ty + 0.0005, cz); group.userData.ctrlTilt = Math.PI / 2; group.userData.focus = new V3(0, ty, cz); // pressed on its top to stop it
 }
-DETAIL.ordertab = [{ ...DR('otilt', '화면 기울기 (°)', 'Screen tilt (°)', 0, 60, 22, 1), apply: true }];
+DETAIL.ordertab = [{ ...DR('otilt', '화면 기울기 (°)', 'Screen tilt (°)', 0, 60, 15, 1), apply: true }];
 DETAIL.pager = [{ k: 'pform', ko: '형태', en: 'Form', opts: [['square', '사각', 'Square'], ['round', '원형', 'Round']], def: 'square', apply: true }, { k: 'pstack', ko: '충전대에 쌓기', en: 'On the charger', opts: [[1, '1개 (테이블 위)', '1 (on the table)'], [5, '5개', '5'], [10, '10개', '10']], def: 1, apply: true }];
 for (const k of ['ordertab', 'pager']) NEWK.add(k);
 Object.assign(NEWGEO, { ordertab: ordertabGeo, pager: pagerGeo });

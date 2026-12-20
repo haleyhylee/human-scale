@@ -326,8 +326,11 @@ function evaluate() {
         add(L('엄지 닿기', 'Thumb reach'), share >= 0.98 ? L(`엄지가 ${face} 반대쪽 끝까지 닿아요`, `the thumb reaches right across the ${face}`) : L(`엄지가 ${face} 폭의 ${Math.round(share * 100)}%까지 닿아요`, `the thumb reaches ${Math.round(share * 100)}% of the way across`), share >= 0.85 ? 'good' : share >= 0.65 ? 'info' : 'warn');
         if (g.sug) out.sug.push(g.sug);
       } else {
+        if (!S.screen) add(L('한 손 들기', 'One hand'), L(`한쪽 옆을 잡고 눈 앞 38cm쯤에서 읽어요 · 폭 ${cm1(P.W)}cm × 높이 ${cm1(P.H)}cm`, `Held by one side about 38 cm from the eyes, read · ${cm1(P.W)} × ${cm1(P.H)} cm`), 'info'); // a printed sheet: nothing to tap
+        else {
         add(L('한 손 들기', 'One hand'), L(`한쪽 옆을 잡고 눈 앞 38cm쯤에서 봐요 · 화면은 다른 손으로 써요`, `Held by one side about 38 cm from the eyes · the other hand works the screen`), 'info');
         add(L('엄지 닿기', 'Thumb reach'), L(`잡은 손 엄지는 가장자리에서 ${cm1(0.6 * reachT)}cm 안쪽까지 닿아요 · 화면 폭 ${cm1(P.W)}cm`, `The holding thumb reaches ${cm1(0.6 * reachT)} cm in from the edge · screen ${cm1(P.W)} cm wide`), 'info');
+        }
       }
       add(L('손과 비교', 'Against the hand'), L(`긴 변 ${mmi(Math.max(P.W, P.H))}mm = 손 길이의 ${(Math.max(P.W, P.H) / A.hand).toFixed(1)}배`, `Long side ${mmi(Math.max(P.W, P.H))} mm = ${(Math.max(P.W, P.H) / A.hand).toFixed(1)} hand lengths`), 'info');
       add(L('크기 감각', 'Size'), sizeTxt, 'info');
