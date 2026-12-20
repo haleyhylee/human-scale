@@ -153,6 +153,8 @@ button { cursor: pointer; }
 .det .dimrow.dcolrow input.detcol::-moz-color-swatch { border: 0; border-radius: 0; }
 .det .dimrow.dcolrow input.dethex { width: 100%; box-sizing: border-box; height: 28px; padding: 0 4px; font-size: 12.5px; font-variant-numeric: tabular-nums; text-transform: uppercase; min-width: 0; }
 .det .dimrow.opt { row-gap: 5px; padding: 6px 0 4px; }
+.det .dimrow.noeff { opacity: 0.38; } .det .dimrow.noeff * { cursor: not-allowed; } /* changes nothing on this product */
+.subrow { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line, #e5e5e5); } .subrow input[type=range] { width: 100%; }
 .det .dimrow.opt .seg:not(.wrap) button { height: 28px; font-size: 12.5px; }
 .det .seg.wrap { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
 .det .seg { grid-column: 1 / -1; }
@@ -1990,18 +1992,6 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
             <input type="range" id="sIn" min="50" max="200" step="5">
             <p class="hint" id="sDims"></p>
           </div>
-          <div class="field">
-            <div class="lrow"><label for="rrIn" data-en="Corner radius">모서리 R</label><button type="button" class="reset" id="rrReset" data-en="Default">기본값</button><output class="big" id="rrOut" for="rrIn"></output></div>
-            <input type="range" id="rrIn" min="0" max="150" step="5">
-            <p class="hint" data-en="Scales every rounded corner of the model at once: 0% sharp, 100% as first modelled (default 60%). The download follows it.">모델의 모든 둥근 모서리를 한 번에 줄이거나 키워요. 0%는 각지게, 100%는 원래 모델링 그대로(기본 60%). 다운로드 파일에도 그대로 반영돼요.</p>
-          </div>
-          <div class="field" id="glassField" hidden>
-            <div class="lrow"><label for="gOpIn" data-en="Glass opacity">유리 불투명도</label><button type="button" class="reset" id="glassReset" data-en="Default">기본값</button><output class="big" id="gOpOut" for="gOpIn"></output></div>
-            <input type="range" id="gOpIn" min="0" max="100" step="5">
-            <div class="lrow"><label for="gFrIn" data-en="Glass frost">유리 프로스트</label><output class="big" id="gFrOut" for="gFrIn"></output></div>
-            <input type="range" id="gFrIn" min="0" max="100" step="5">
-            <p class="hint" data-en="Every glass part of the model at once: opacity 0% clear as modelled, 100% solid; frost 0% clear, 100% fully frosted. The download follows it.">모델의 유리 부분 전체에 한 번에 적용돼요. 불투명도 0%는 원래처럼 투명, 100%는 완전히 막힘 · 프로스트 0%는 맑게, 100%는 완전히 뿌옇게. 다운로드에도 반영돼요.</p>
-          </div>
           <div class="field" id="partsField" hidden>
             <div class="label"><span data-en="Parts">부품별 치수</span> <span class="muted" data-en="mm · W D H">mm · 폭 깊이 높이</span></div>
             <div class="prows" id="partRows"></div>
@@ -2010,6 +2000,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
           <div class="field det" id="detField" hidden>
             <div class="label"><span data-en="Detail Sizes">세부 치수</span> <span class="muted" id="detSub"></span><button type="button" class="reset" id="detReset" data-en="Default">기본값</button></div>
             <div class="dimrows" id="detRows"></div>
+            <div class="dimrow num" id="rrRow"><label for="rrIn" id="rrLab" class="cornlab">모서리값 (%)</label><input type="range" id="rrIn" min="0" max="150" step="5" title="0% 각지게 · 100% 원래 모델링 · 기본 60%" data-en-title="0% sharp · 100% as modelled · default 60%"><input type="number" id="rrN" min="0" max="150" step="5" inputmode="decimal"></div>
             <p class="hint" id="detHint"></p>
           </div>
           <div class="field" id="liftField" hidden>
@@ -2101,7 +2092,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
             </div>
             <p class="hint" id="imgHint" data-en="Fill: edge to edge, the overflow cropped. Fit: the whole image, the rest left white. Kept until you close the page.">채우기: 면을 꽉 채우고 넘치는 부분은 잘라요. 맞춤: 이미지 전체가 보이고 남는 곳은 흰색이에요. 페이지를 닫기 전까지 유지돼요.</p>
           </div>
-          <div class="field det" id="matField" hidden><div class="label"><span data-en="Material">재질</span><span class="colnav"><button type="button" class="cnav" id="matPrev" aria-label="이전 재질" data-en-aria="Previous material" title="이전 재질" data-en-title="Previous material">‹</button><button type="button" class="cnav" id="matNext" aria-label="다음 재질" data-en-aria="Next material" title="다음 재질" data-en-title="Next material">›</button></span></div><div class="dimrows" id="matRows"></div><div class="imgpickw matimg" id="matImg" hidden><label class="file imgpick"><input type="file" id="matImgIn" accept="image/*"><i class="imgbox" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><circle cx="9" cy="10" r="1.7"/><path d="M4 17.5l5-4.5 3.5 3 3-2.5 4.5 4"/></svg></i><span data-en="Material image">재질 이미지 넣기</span></label><span class="muted" id="matImgName"></span><button type="button" class="btn" id="matImgDel" hidden data-en="Remove">빼기</button></div></div>
+          <div class="field det" id="matField" hidden><div class="label"><span data-en="Material">재질</span><span class="colnav"><button type="button" class="cnav" id="matPrev" aria-label="이전 재질" data-en-aria="Previous material" title="이전 재질" data-en-title="Previous material">‹</button><button type="button" class="cnav" id="matNext" aria-label="다음 재질" data-en-aria="Next material" title="다음 재질" data-en-title="Next material">›</button></span></div><div class="dimrows" id="matRows"></div><div class="imgpickw matimg" id="matImg" hidden><label class="file imgpick"><input type="file" id="matImgIn" accept="image/*"><i class="imgbox" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><circle cx="9" cy="10" r="1.7"/><path d="M4 17.5l5-4.5 3.5 3 3-2.5 4.5 4"/></svg></i><span data-en="Material image">재질 이미지 넣기</span></label><span class="muted" id="matImgName"></span><button type="button" class="btn" id="matImgDel" hidden data-en="Remove">빼기</button></div><div id="glassField" hidden><div class="dimrow num"><label for="gOpIn" data-en="Glass opacity (%)">유리 불투명도 (%)</label><input type="range" id="gOpIn" min="0" max="100" step="5"><input type="number" id="gOpN" min="0" max="100" step="5" inputmode="decimal"></div><div class="dimrow num"><label for="gFrIn" data-en="Glass frost (%)">유리 프로스트 (%)</label><input type="range" id="gFrIn" min="0" max="100" step="5"><input type="number" id="gFrN" min="0" max="100" step="5" inputmode="decimal"></div></div></div>
           <div class="field" id="colorField">
             <div class="label"><span data-en="Colour">제품 색상</span><span class="colnav"><button type="button" class="cnav" id="colPrev" aria-label="이전 색상" data-en-aria="Previous colour" title="이전 색상" data-en-title="Previous colour">‹</button><button type="button" class="cnav" id="colNext" aria-label="다음 색상" data-en-aria="Next colour" title="다음 색상" data-en-title="Next colour">›</button><button type="button" class="reset" id="colReset" data-en="Default">기본값</button></span></div>
             <div class="swatches" id="colSw"></div>

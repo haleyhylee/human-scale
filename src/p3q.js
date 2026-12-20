@@ -5,9 +5,9 @@
 const SHADES = [0xe9c6b1, 0xd6a088, 0xb87a5f, 0x8b5543, 0x5c3529, 0xcf9e72, 0xe7b9a3, 0xa9675a, 0x7e4c40, 0xf1dccb, 0xb68c79, 0x6c4036];
 const shadowGrid = (n, W, D) => { const g = { 1: [1, 1], 2: [2, 1], 4: [2, 2], 6: [3, 2], 9: [3, 3], 10: [5, 2], 12: [4, 3] }[n] || [2, 2]; return W >= D ? g : [g[1], g[0]]; }; // columns along the longer side
 function shadowGeo(group, W, D, H) {
-  const own = meshIn(group), sq = dv('form') === 'cube', bh = H * 0.6, lh = H - bh, cm = propMat(), clear = dv('slid') === 'clear', n = +(dv('pans') ?? 4);
+  const own = meshIn(group), sq = dv('form') === 'cube', bh = H * 0.6, lh = H - bh, cm = propMat(), clear = dv('slid') === 'clear', n = +(dv('pans') ?? 4), rc = Math.max(0.0003, (+(dv('rad') ?? 3)) / 1000); // rc: the edge radius as set
   const body = (w, d, h, r) => { const e = Math.min(r, h / 2 - 0.0003, Math.min(w, d) / 2 - 0.0005); return sq ? new RoundedBoxGeometry(w, h, d, 4, Math.max(0.0002, e)).translate(0, h / 2, -d / 2) : stadiumPlate(w, d, h, Math.max(0.0001, e)).applyMatrix4(ON_DECK); };
-  own(body(W, D, bh, 0.003), cm);
+  own(body(W, D, bh, rc), cm);
   const [cx, cy] = shadowGrid(n, W, D), m = 0.006, gap = 0.003, cw = (W - 2 * m - gap * (cx - 1)) / cx, cd = (D - 2 * m - gap * (cy - 1)) / cy, tin = new THREE.MeshStandardMaterial({ color: 0xbfc3c8, roughness: 0.35, metalness: 0.8 });
   const round = !sq || n === 1; let i = 0;
   for (let b = 0; b < cy; b++) for (let a = 0; a < cx; a++, i++) {
@@ -16,8 +16,8 @@ function shadowGeo(group, W, D, H) {
     else { own(new RoundedBoxGeometry(cw, 0.0035, cd, 2, 0.0012).translate(x, bh - 0.0012, z), tin); own(new RoundedBoxGeometry(cw - 0.0024, 0.0012, cd - 0.0024, 2, 0.0005).translate(x, bh + 0.0011, z), sh); }
   }
   const lid = new THREE.Group(); lid.position.set(0, bh, -D + 0.004); group.add(lid); const ol = meshIn(lid);
-  if (clear) { const g = new THREE.MeshPhysicalMaterial({ color: 0xf6f8fa, roughness: 0.04, transmission: 0.9, transparent: true, opacity: 0.32, clearcoat: 1, depthWrite: false }); ol(body(W * 1.005, D * 1.005, lh, 0.003).translate(0, 0, D - 0.004 + D * 0.0025), g); } // clear acrylic: the shades show through
-  else { ol(body(W * 1.005, D * 1.005, lh, 0.003).translate(0, 0, D - 0.004 + D * 0.0025), cm); ol(body(W * 0.84, D * 0.84, 0.0012, 0.002).translate(0, -0.0007, D - 0.004 - D * 0.08), mats.metal); topDecal(lid, 'cosm', W * 0.86, D * 0.86, lh, D - 0.004 + D * 0.0025 - D / 2, !sq); } // solid, a mirror inside, your image on top
+  if (clear) { const g = new THREE.MeshPhysicalMaterial({ color: 0xf6f8fa, roughness: 0.04, transmission: 0.9, transparent: true, opacity: 0.32, clearcoat: 1, depthWrite: false }); ol(body(W * 1.005, D * 1.005, lh, rc).translate(0, 0, D - 0.004 + D * 0.0025), g); } // clear acrylic: the shades show through
+  else { ol(body(W * 1.005, D * 1.005, lh, rc).translate(0, 0, D - 0.004 + D * 0.0025), cm); ol(body(W * 0.84, D * 0.84, 0.0012, 0.002).translate(0, -0.0007, D - 0.004 - D * 0.08), mats.metal); topDecal(lid, 'cosm', W * 0.86, D * 0.86, lh, D - 0.004 + D * 0.0025 - D / 2, !sq); } // solid, a mirror inside, your image on top
   group.userData.door = { g: lid, max: deg(100), axis: 'x', sign: -1, hinge: new V3(0, bh, -D + 0.004), auto: true };
 }
 DETAIL.cushion.push({ k: 'pans', ko: '구수', en: 'Pans', opts: [[1, '1구', '1'], [2, '2구', '2'], [4, '4구', '4'], [6, '6구', '6'], [9, '9구', '9'], [10, '10구', '10'], [12, '12구', '12']], def: 4, apply: true, show: () => S.style === 'shadow' },
@@ -54,7 +54,7 @@ function cartonGeo(group, W, D, H) {
   own(new RoundedBoxGeometry(W, H, D, 2, 0.0006).translate(0, H / 2, -D / 2), m);
   for (const y of [H - 0.0008, 0.0008]) own(new THREE.BoxGeometry(W + 0.0004, 0.0005, 0.0005).translate(0, y, -0.0002), seam); // the tuck flaps' folds at the front edge
   own(new THREE.BoxGeometry(0.0005, H * 0.998, 0.0005).translate(W / 2 - 0.0002, H / 2, -D + 0.004), seam); // the glue flap down one back corner
-  frontDecal(group, 'cosm', W * 0.86, H * 0.8, H / 2, 0);
+  frontDecal(group, 'cosm', W - 0.0004, H - 0.0004, H / 2, 0); // edge to edge: an image fills the whole front
 }
 
 /* a shampoo unit (salon): a long padded seat and leg rest, the back laid back at the set angle, the neck on the rest at the bowl's lip, the

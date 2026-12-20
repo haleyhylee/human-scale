@@ -153,10 +153,10 @@ $('sIn').addEventListener('input', (e) => { S.scale = +e.target.value / 100; ref
 $('cIn').addEventListener('input', (e) => { if (topCtrl()) { S.ctrlTop = +e.target.value; refresh({ rebuild: true }); return; } S.ctrl = +e.target.value; S.ctrlWant = null; refresh({ rebuild: S.source === 'box' && ['standac', 'washer'].includes(S.look) }); }); // a display or dial drawn at the control's height moves with it
 $('ringIn').addEventListener('input', (e) => { S.ringSize = +e.target.value; refresh({ rebuild: true }); });
 $('rrIn').addEventListener('input', (e) => { S.rr = +e.target.value; refresh({ rebuild: true }); });
-$('rrReset').addEventListener('click', () => { S.rr = 60; refresh({ rebuild: true }); });
+$('rrN').addEventListener('change', (e) => { if (e.target.value !== '') { S.rr = clamp(Math.round(+e.target.value / 5) * 5, 0, 150); refresh({ rebuild: true }); } });
 $('gOpIn').addEventListener('input', (e) => { S.gOp = +e.target.value; refresh({ rebuild: true }); });
 $('gFrIn').addEventListener('input', (e) => { S.gFr = +e.target.value; refresh({ rebuild: true }); });
-$('glassReset').addEventListener('click', () => { S.gOp = 0; S.gFr = 0; refresh({ rebuild: true }); });
+for (const [n, k] of [['gOpN', 'gOp'], ['gFrN', 'gFr']]) $(n).addEventListener('change', (e) => { if (e.target.value !== '') { S[k] = clamp(Math.round(+e.target.value), 0, 100); refresh({ rebuild: true }); } });
 /* 형태 changes only the form of a plain mockup (box, cylinder, sphere); furniture, cups and rings come from the examples */
 segBind('shapeSeg', 'shape', (v) => {
   const own = S.source === 'box' && PRESETS[S.pkey] && PRESETS[S.pkey].forms; // an example's own forms keep its size: the same cube, solid or as a frame
@@ -317,7 +317,7 @@ $('surfReset').addEventListener('click', () => { if (!S.surf) return; const n = 
 $('surfNum').addEventListener('change', (e) => setSurf(+e.target.value));
 for (const [id, k] of [['backD', 'back'], ['plW', 'plinthW'], ['plD', 'plinthD'], ['plR', 'plinthR'], ['wallD', 'wallD'], ['wallX', 'wallX'], ['vanD', 'vanD'], ['vanGap', 'vanGap'], ['vanSink', 'vanSink'], ['vanTap', 'vanTap']]) { $(id).addEventListener('input', (e) => setSurf(+e.target.value, k)); $(id + 'n').addEventListener('change', (e) => setSurf(+e.target.value, k)); }
 /* detail sizes: a slider or a number sets one part; a button picks a material or armrests on/off */
-$('detReset').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); const lamp = ['lamp', 'lampS'].includes(detKind()); S.det = {}; if (lamp && S.base) S.h = S.base.h; detApply(); S.preset = S.preset || null; refresh({ rebuild: true, refit: true }); }); // every detail back to its default (a cap's brim, a lamp's parts…)
+$('detReset').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); const lamp = ['lamp', 'lampS'].includes(detKind()); S.det = {}; delete S.rr; if (lamp && S.base) S.h = S.base.h; detApply(); S.preset = S.preset || null; refresh({ rebuild: true, refit: true }); }); // every detail back to its default (a cap's brim, a lamp's parts…)
 function setDet(k, v) { const sp = detSpec().find((x) => x.k === k); if (!sp) return; if (sp.col) { v = String(v).trim(); if (!v.startsWith('#')) v = '#' + v; if (!/^#[0-9a-f]{6}$/i.test(v)) return; v = v.toLowerCase(); } else if (!sp.opts) v = clamp(Math.round(+v / sp.step) * sp.step, sp.min, sp.max); else v = sp.opts.find((o) => String(o[0]) === String(v))[0]; if (lampDet(k, v)) { refresh({ rebuild: true, refit: 'soft' }); return; } S.det = { ...(S.det || {}), [k]: v }; if (sp.apply) { detApply(); refresh({ rebuild: true, refit: 'soft' }); } else refresh({ rebuild: true }); }
 for (const id of ['detRows', 'matRows']) $(id).addEventListener('input', (e) => { const el = e.target; if (el.dataset.det && (el.type === 'color' || el.classList.contains('dethex'))) { setDet(el.dataset.det, el.value); return; } if (el.dataset.det && el.value !== '' && (el.type === 'range' || !isNaN(+el.value))) { if (el.type === 'number' && (+el.value < +el.min || +el.value > +el.max)) return; setDet(el.dataset.det, el.value); } });
 for (const id of ['detRows', 'matRows']) $(id).addEventListener('change', (e) => { const el = e.target; if (el.type === 'number' && el.dataset.det) setDet(el.dataset.det, el.value); });

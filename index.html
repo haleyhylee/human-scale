@@ -150,6 +150,8 @@ button { cursor: pointer; }
 .det .dimrow.dcolrow input.detcol::-moz-color-swatch { border: 0; border-radius: 0; }
 .det .dimrow.dcolrow input.dethex { width: 100%; box-sizing: border-box; height: 28px; padding: 0 4px; font-size: 12.5px; font-variant-numeric: tabular-nums; text-transform: uppercase; min-width: 0; }
 .det .dimrow.opt { row-gap: 5px; padding: 6px 0 4px; }
+.det .dimrow.noeff { opacity: 0.38; } .det .dimrow.noeff * { cursor: not-allowed; } /* changes nothing on this product */
+.subrow { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line, #e5e5e5); } .subrow input[type=range] { width: 100%; }
 .det .dimrow.opt .seg:not(.wrap) button { height: 28px; font-size: 12.5px; }
 .det .seg.wrap { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
 .det .seg { grid-column: 1 / -1; }
@@ -1987,18 +1989,6 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
             <input type="range" id="sIn" min="50" max="200" step="5">
             <p class="hint" id="sDims"></p>
           </div>
-          <div class="field">
-            <div class="lrow"><label for="rrIn" data-en="Corner radius">모서리 R</label><button type="button" class="reset" id="rrReset" data-en="Default">기본값</button><output class="big" id="rrOut" for="rrIn"></output></div>
-            <input type="range" id="rrIn" min="0" max="150" step="5">
-            <p class="hint" data-en="Scales every rounded corner of the model at once: 0% sharp, 100% as first modelled (default 60%). The download follows it.">모델의 모든 둥근 모서리를 한 번에 줄이거나 키워요. 0%는 각지게, 100%는 원래 모델링 그대로(기본 60%). 다운로드 파일에도 그대로 반영돼요.</p>
-          </div>
-          <div class="field" id="glassField" hidden>
-            <div class="lrow"><label for="gOpIn" data-en="Glass opacity">유리 불투명도</label><button type="button" class="reset" id="glassReset" data-en="Default">기본값</button><output class="big" id="gOpOut" for="gOpIn"></output></div>
-            <input type="range" id="gOpIn" min="0" max="100" step="5">
-            <div class="lrow"><label for="gFrIn" data-en="Glass frost">유리 프로스트</label><output class="big" id="gFrOut" for="gFrIn"></output></div>
-            <input type="range" id="gFrIn" min="0" max="100" step="5">
-            <p class="hint" data-en="Every glass part of the model at once: opacity 0% clear as modelled, 100% solid; frost 0% clear, 100% fully frosted. The download follows it.">모델의 유리 부분 전체에 한 번에 적용돼요. 불투명도 0%는 원래처럼 투명, 100%는 완전히 막힘 · 프로스트 0%는 맑게, 100%는 완전히 뿌옇게. 다운로드에도 반영돼요.</p>
-          </div>
           <div class="field" id="partsField" hidden>
             <div class="label"><span data-en="Parts">부품별 치수</span> <span class="muted" data-en="mm · W D H">mm · 폭 깊이 높이</span></div>
             <div class="prows" id="partRows"></div>
@@ -2007,6 +1997,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
           <div class="field det" id="detField" hidden>
             <div class="label"><span data-en="Detail Sizes">세부 치수</span> <span class="muted" id="detSub"></span><button type="button" class="reset" id="detReset" data-en="Default">기본값</button></div>
             <div class="dimrows" id="detRows"></div>
+            <div class="dimrow num" id="rrRow"><label for="rrIn" id="rrLab" class="cornlab">모서리값 (%)</label><input type="range" id="rrIn" min="0" max="150" step="5" title="0% 각지게 · 100% 원래 모델링 · 기본 60%" data-en-title="0% sharp · 100% as modelled · default 60%"><input type="number" id="rrN" min="0" max="150" step="5" inputmode="decimal"></div>
             <p class="hint" id="detHint"></p>
           </div>
           <div class="field" id="liftField" hidden>
@@ -2098,7 +2089,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
             </div>
             <p class="hint" id="imgHint" data-en="Fill: edge to edge, the overflow cropped. Fit: the whole image, the rest left white. Kept until you close the page.">채우기: 면을 꽉 채우고 넘치는 부분은 잘라요. 맞춤: 이미지 전체가 보이고 남는 곳은 흰색이에요. 페이지를 닫기 전까지 유지돼요.</p>
           </div>
-          <div class="field det" id="matField" hidden><div class="label"><span data-en="Material">재질</span><span class="colnav"><button type="button" class="cnav" id="matPrev" aria-label="이전 재질" data-en-aria="Previous material" title="이전 재질" data-en-title="Previous material">‹</button><button type="button" class="cnav" id="matNext" aria-label="다음 재질" data-en-aria="Next material" title="다음 재질" data-en-title="Next material">›</button></span></div><div class="dimrows" id="matRows"></div><div class="imgpickw matimg" id="matImg" hidden><label class="file imgpick"><input type="file" id="matImgIn" accept="image/*"><i class="imgbox" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><circle cx="9" cy="10" r="1.7"/><path d="M4 17.5l5-4.5 3.5 3 3-2.5 4.5 4"/></svg></i><span data-en="Material image">재질 이미지 넣기</span></label><span class="muted" id="matImgName"></span><button type="button" class="btn" id="matImgDel" hidden data-en="Remove">빼기</button></div></div>
+          <div class="field det" id="matField" hidden><div class="label"><span data-en="Material">재질</span><span class="colnav"><button type="button" class="cnav" id="matPrev" aria-label="이전 재질" data-en-aria="Previous material" title="이전 재질" data-en-title="Previous material">‹</button><button type="button" class="cnav" id="matNext" aria-label="다음 재질" data-en-aria="Next material" title="다음 재질" data-en-title="Next material">›</button></span></div><div class="dimrows" id="matRows"></div><div class="imgpickw matimg" id="matImg" hidden><label class="file imgpick"><input type="file" id="matImgIn" accept="image/*"><i class="imgbox" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><circle cx="9" cy="10" r="1.7"/><path d="M4 17.5l5-4.5 3.5 3 3-2.5 4.5 4"/></svg></i><span data-en="Material image">재질 이미지 넣기</span></label><span class="muted" id="matImgName"></span><button type="button" class="btn" id="matImgDel" hidden data-en="Remove">빼기</button></div><div id="glassField" hidden><div class="dimrow num"><label for="gOpIn" data-en="Glass opacity (%)">유리 불투명도 (%)</label><input type="range" id="gOpIn" min="0" max="100" step="5"><input type="number" id="gOpN" min="0" max="100" step="5" inputmode="decimal"></div><div class="dimrow num"><label for="gFrIn" data-en="Glass frost (%)">유리 프로스트 (%)</label><input type="range" id="gFrIn" min="0" max="100" step="5"><input type="number" id="gFrN" min="0" max="100" step="5" inputmode="decimal"></div></div></div>
           <div class="field" id="colorField">
             <div class="label"><span data-en="Colour">제품 색상</span><span class="colnav"><button type="button" class="cnav" id="colPrev" aria-label="이전 색상" data-en-aria="Previous colour" title="이전 색상" data-en-title="Previous colour">‹</button><button type="button" class="cnav" id="colNext" aria-label="다음 색상" data-en-aria="Next colour" title="다음 색상" data-en-title="Next colour">›</button><button type="button" class="reset" id="colReset" data-en="Default">기본값</button></span></div>
             <div class="swatches" id="colSw"></div>
@@ -3164,6 +3155,8 @@ const LIMB_PROFILE = {
   upLeg: [[0.000, 0.0962], [0.083, 0.0962], [0.167, 0.0960], [0.250, 0.0922], [0.333, 0.0884], [0.417, 0.0842], [0.500, 0.0796], [0.583, 0.0748], [0.667, 0.0703], [0.750, 0.0665], [0.833, 0.0632], [0.917, 0.0603], [1.000, 0.0590]],
   loLeg: [[0.000, 0.0590], [0.083, 0.0589], [0.167, 0.0593], [0.250, 0.0598], [0.333, 0.0593], [0.417, 0.0566], [0.500, 0.0527], [0.583, 0.0483], [0.667, 0.0438], [0.750, 0.0401], [0.833, 0.0377], [0.917, 0.0386], [1.000, 0.0487]],
 };
+/* controls that change nothing on a product (found by trying each at its ends, the preset's other details as they are): greyed out in the panel */
+const NOEFF = {"umbrella":["rr"],"umbrellaL":["rr"],"cane":["rr"],"beer":["rr"],"tocup":["rr"],"pet":["rr"],"airbuds":["rr"],"airpodsR":["rr"],"budsSq":["rr"],"budsR":["rr"],"airpods":["rr"],"mug":["rr"],"glass":["rr"],"latte":["rr"],"backpack":["rr"],"ecobag":["rr"],"hobo":["rr"],"glasses":["rr"],"sunglasses":["rr"],"helmet":["rr"],"robot":["rr"],"speaker":["rr"],"mushroom":["rr","rad"],"plinthp":["rr"],"floorlamp":["rr"],"pendant":["rr"],"armlamp":["rr"],"tasklamp":["rr"],"tablelamp":["rr"],"cube":["rr"],"cyl":["rr"],"plate":["rr"],"pump":["rr"],"cream":["rr"],"lipstick":["rr"],"disc":["rr"],"trap":["rr"],"dish":["rr"],"bowl":["rr"],"jar":["rr"],"frame":["rr"],"shadow1":["rr"],"ringK":["rr"],"ringA":["rr"],"buoy":["rr"],"cushion":["rr"],"dmirror":["rr"],"pillowSq":["rr"],"pillowL":["rr"],"shelf":["rr"],"window":["rr"],"door":["rr"],"humidifier":["rr"],"panS":["rr"],"panL":["rr"],"pan":["rr"],"kettle":["rr"],"pot":["rr"],"snowman":["rr"],"teddy":["rr"],"spray":["rr"],"shopbag":["rr"],"medal":["rr"],"watchA":["rr"],"watchR":["rr"],"earbud":["rr"],"racket":["rr"],"podium":["rr"],"pingpong":["rr"],"tennis":["rr"],"goal":["rr"],"skateboard":["rr"],"lightstick":["rr"],"aboard":["rr"],"bookShin":["rr"],"book":["rr"],"bookA6":["rr"],"bookB5":["rr"],"bookA4":["rr"],"sphere":["rr"],"cone":["rr"],"tshirt":["rr"],"ring":["rr"],"drawer":["shelves"],"beanbag":["rr"],"pstool":["rr","seatT","legT"],"roundbrush":["rr"],"paddleR":["rr"],"paddleS":["rr"],"ventR":["rr"],"ventS":["rr"],"hmirrorR":["rr"],"hmirrorS":["rr"],"patio":["rr"],"aispeakerM":["rr"],"aispeakerB":["rr"],"plantS":["rr"],"plantM":["rr"],"perfume":["rr"],"candle":["rr"],"petri":["rr"],"flask":["rr"],"beaker":["rr"],"rack2":["rr"],"tape":["rr"],"scissors":["rr"],"inductR":["rr"],"board":["rr"],"petbowl":["rr"],"babybath":["rr"],"babybathS":["rr"],"tissue":["rr"],"tissueC":["rr"],"troll":["rr"],"dispW":["rr"],"dispC":["rr"],"dispE":["rr"],"dispA":["rr"],"wshelf":["rr"],"bike":["rr"],"bikeK":["rr"],"bikeT":["rr"],"stool":["rr"],"office":["armGap"]};
 
 /* ---------- scene ---------- */
 const canvas = $('c'), stage = $('stage');
@@ -4302,7 +4295,7 @@ const DETAIL = {
   wardrobe: [{ k: 'form', ko: '형태', en: 'Form', opts: [['solid', '솔리드', 'Solid'], ['frame', '프레임', 'Frame']], def: 'solid' }, { k: 'wdoor', ko: '문', en: 'Doors', opts: [['shut', '닫힘', 'Shut'], ['open', '열림', 'Open'], ['none', '없음 (오픈형)', 'None (open)']], def: 'shut', show: () => dv('form') !== 'frame' },
     { k: 'wdoors', ko: '문 개수', en: 'Door count', opts: [[0, '자동', 'Auto'], [2, '2짝', '2'], [3, '3짝', '3'], [4, '4짝', '4']], def: 0, show: () => dv('form') !== 'frame' }, { k: 'wlay', ko: '내부', en: 'Inside', opts: [['hang', '옷봉 1단', 'One rail'], ['double', '옷봉 2단', 'Two rails'], ['shelf', '선반', 'Shelves'], ['mix', '옷봉 + 선반', 'Rail + shelves']], def: 'hang', show: () => dv('form') !== 'frame' },
     { k: 'wdrw', ko: '아래 서랍', en: 'Drawers below', opts: [[0, '없음', 'None'], [1, '1단', '1'], [2, '2단', '2'], [3, '3단', '3']], def: 0, show: () => dv('form') !== 'frame' }, { k: 'wmirror', ko: '거울 문', en: 'Mirror door', opts: [['off', '없음', 'Off'], ['on', '있음', 'On']], def: 'off', show: () => dv('form') !== 'frame' }, { k: 'wcloth', ko: '옷', en: 'Clothes', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on', show: () => dv('form') !== 'frame' }, MAT_ROW, ANOD_ROW], // a frame: bars and glass, seen into
-  drawer: [{ k: 'form', ko: '형태', en: 'Form', opts: [['solid', '솔리드', 'Solid'], ['frame', '프레임', 'Frame']], def: 'solid' }, { k: 'tiers', ko: '서랍 수', en: 'Drawers', opts: [[1, '1단', '1'], [2, '2단', '2'], [3, '3단', '3'], [4, '4단', '4'], [5, '5단', '5'], [6, '6단', '6']], def: () => clamp(Math.round((S.h / 1000 - 0.08) / 0.19), 1, 6) }, { k: 'split', ko: '나누기', en: 'Split', opts: [['rows', '가로로 나누기', 'Stacked'], ['cols', '세로로 나누기', 'Side by side']], def: 'rows' }, { k: 'casters', ko: '바퀴', en: 'Casters', opts: [[0, '없음', 'None'], [1, '있음', 'On']], def: 0 }, DR('caster', '바퀴 지름', 'Caster diameter', 30, 100, 50, 5), { k: 'shelves', ko: '문 안 선반 수 (세로 나누기)', en: 'Shelves inside (side by side)', opts: [[0, '없음', 'None'], [1, '1단', '1'], [2, '2단', '2'], [3, '3단', '3']], def: 1 }],
+  drawer: [{ k: 'form', ko: '형태', en: 'Form', opts: [['solid', '솔리드', 'Solid'], ['frame', '프레임', 'Frame']], def: 'solid' }, { k: 'tiers', ko: '서랍 수', en: 'Drawers', opts: [[1, '1단', '1'], [2, '2단', '2'], [3, '3단', '3'], [4, '4단', '4'], [5, '5단', '5'], [6, '6단', '6']], def: () => clamp(Math.round((S.h / 1000 - 0.08) / 0.19), 1, 6) }, { k: 'split', ko: '나누기', en: 'Split', opts: [['rows', '가로로 나누기', 'Stacked'], ['cols', '세로로 나누기', 'Side by side']], def: 'rows' }, { k: 'casters', ko: '바퀴', en: 'Casters', opts: [[0, '없음', 'None'], [1, '있음', 'On']], def: 0 }, { ...DR('caster', '바퀴 지름', 'Caster diameter', 30, 100, 50, 5), show: () => !!dv('casters') }, { k: 'shelves', ko: '문 안 선반 수 (세로 나누기)', en: 'Shelves inside (side by side)', opts: [[0, '없음', 'None'], [1, '1단', '1'], [2, '2단', '2'], [3, '3단', '3']], def: 1 }],
   desk: TABLE_ROWS(25, 22, '옆판 두께', 'Side panel thickness', FRAME_ROW('same', true)), standing: [{ k: 'sdmode', ko: '쓰는 자세', en: 'Used', opts: [['stand', '서서', 'Standing'], ['sit', '앉아서', 'Sitting']], def: 'stand', apply: true }, ...TABLE_ROWS(25, 70, '기둥 굵기', 'Column thickness', FRAME_ROW('same', 'def'))], dining: TABLE_ROWS(30, 55, undefined, undefined, FRAME_ROW('same', true)), bar: TABLE_ROWS(35, 44, undefined, undefined, FRAME_ROW('same', true)), coffee: TABLE_ROWS(30, 50, '발 굵기', 'Foot thickness'),
   frame: [DR('frameT', '프레임 두께', 'Frame thickness', 2, 100, 10), MAT_ROW, ANOD_ROW],
   prop: [MAT_ROW, ANOD_ROW], // the plain mockup solids
@@ -4312,7 +4305,7 @@ const DETAIL = {
   mushroom: [LAMP_FORM_ROW('dome', true),
     { ...DR('headD', '갓 지름(폭)', 'Shade diameter (width)', 60, 400, 150), apply: true }, { ...DR('headH', '갓 높이', 'Shade height', 20, 250, 90), apply: true },
     { ...DR('stemD', '기둥 지름', 'Stem diameter', 15, 300, 72), apply: true }, { ...DR('stemH', '기둥 높이(갓 아래)', 'Stem height (below the shade)', 20, 800, 80), apply: true },
-    { ...DR('baseD', '받침 지름', 'Base diameter', 20, 400, () => Math.round(+dv('stemD') * 1.4)), apply: true }, { ...DR('baseH', '받침 높이(0: 없음)', 'Base height (0: none)', 0, 200, 0), apply: true },
+    { ...DR('baseD', '받침 지름', 'Base diameter', 20, 400, () => Math.round(+dv('stemD') * 1.4)), apply: true, show: () => +dv('baseH') > 0 }, { ...DR('baseH', '받침 높이(0: 없음)', 'Base height (0: none)', 0, 200, 0), apply: true },
     SHADE_ROW('fabric'), PLEAT_ROW, PLEAT_MM, STEM_COL('기둥 색', 'Stem colour', 'same'), ANOD_ROW, LAMP_RAD],
   lamp: [LAMP_FORM_ROW(() => (S.look === 'floorlamp' ? 'cyl' : 'taper')), // a floor or table lamp: its shade, stem and base each sized; H is the whole lamp, so a change in H is the stem's
     DR('shadeH', '갓 높이', 'Shade height', 40, 800, () => (S.look === 'floorlamp' ? 300 : 190)),
@@ -4321,7 +4314,7 @@ const DETAIL = {
     DR('baseD', '받침 지름', 'Base diameter', 40, 600, () => (S.look === 'floorlamp' ? 320 : 170)),
     DR('baseH', '받침 높이', 'Base height', 3, 300, () => (S.look === 'floorlamp' ? 25 : 30)),
     SHADE_ROW('fabric'), PLEAT_ROW, PLEAT_MM, STEM_COL('기둥·받침 색', 'Stem and base colour', 'same'), ANOD_ROW, LAMP_RAD],
-  disc: [{ k: 'hole', ko: '가운데 구멍', en: 'Centre hole', opts: [['off', '없음', 'None'], ['on', '있음', 'Hole']], def: 'off' }, DR('holeD', '구멍 지름', 'Hole diameter', 1, 400, 15, 0.5), DR('rad', '모서리 R', 'Edge radius', 0, 20, 0, 0.5), MAT_ROW, ANOD_ROW], // a disc with a hole through its middle: a CD is 120 x 1.2 with a 15 mm hole
+  disc: [{ k: 'hole', ko: '가운데 구멍', en: 'Centre hole', opts: [['off', '없음', 'None'], ['on', '있음', 'Hole']], def: 'off' }, { ...DR('holeD', '구멍 지름', 'Hole diameter', 1, 400, 15, 0.5), show: () => dv('hole') === 'on' }, DR('rad', '모서리 R', 'Edge radius', 0, 20, 0, 0.5), MAT_ROW, ANOD_ROW], // a disc with a hole through its middle: a CD is 120 x 1.2 with a 15 mm hole
   snowman2: SNOW_ROWS(2), snowman3: SNOW_ROWS(3), snowman4: SNOW_ROWS(4),
   teddy: [{ k: 'tsize', ko: '크기', en: 'Size', opts: [[50, '5cm', '5 cm'], [100, '10cm', '10 cm'], [150, '15cm', '15 cm'], [200, '20cm', '20 cm'], [300, '30cm', '30 cm']], def: 100, apply: true }, { ...DR('tH', '자세한 크기 (높이)', 'Exact size (height)', 30, 800, () => +dv('tsize'), 1), apply: true }],
   pump: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cyl', '원통', 'Round'], ['cube', '큐브', 'Square']], def: 'cyl' }, MAT_ROW, ANOD_ROW], cream: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cyl', '원통', 'Round'], ['cube', '큐브', 'Square']], def: 'cyl', apply: true }, { k: 'ml', ko: '용량', en: 'Volume', opts: [[15, '15ml', '15 ml'], [30, '30ml', '30 ml'], [50, '50ml', '50 ml'], [100, '100ml', '100 ml']], def: 50, apply: true }, DR('rad', '모서리 R', 'Corner radius', 0, 20, 0), { k: 'mat', ko: '뚜껑 재질', en: 'Lid', opts: [['solid', '솔리드', 'Solid'], ['wood', '나무', 'Wood'], ['metal', '메탈', 'Metal']], def: 'solid' }], lipstick: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cyl', '원통', 'Round'], ['cube', '큐브', 'Square']], def: 'cyl' }, MAT_ROW, ANOD_ROW], tube: [MAT_ROW, ANOD_ROW], // cosmetics: the body round or square
@@ -4454,7 +4447,7 @@ DETAIL.fmirror = [{ k: 'stand', ko: '받침', en: 'Stand', opts: [['easel', '뒷
   { ...DR('tilt', '거울 각도 (0° = 수직, +는 위가 뒤로)', 'Mirror angle (0° upright, + leans back)', -15, 25, 8, 1, '°'), apply: true },
   { k: 'form', ko: '거울 모양', en: 'Mirror shape', opts: [['rect', '사각', 'Rectangle'], ['round', '둥근 모서리', 'Rounded'], ['arch', '아치', 'Arch'], ['oval', '타원', 'Oval']], def: 'rect' },
   DR('ft', '프레임 폭', 'Frame width', 4, 80, 22), FRAME_ROW('solid')];
-DETAIL.tv = [{ k: 'stand', ko: '받침', en: 'Stand', opts: [['feet', '양쪽 다리', 'Feet'], ['pedestal', '가운데 받침', 'Pedestal'], ['none', '없음 (벽걸이)', 'None (wall)']], def: () => (S.place === 'wall' ? 'none' : 'feet'), apply: true }, DR('bezel', '베젤 두께', 'Bezel', 2, 40, () => ((PRESETS[S.pkey] && PRESETS[S.pkey].diag) >= 98 ? 10 : 8))];
+DETAIL.tv = [{ k: 'stand', ko: '받침', en: 'Stand', opts: [['feet', '양쪽 다리', 'Feet'], ['pedestal', '가운데 받침', 'Pedestal'], ['none', '없음 (벽걸이)', 'None (wall)']], def: () => (S.place === 'wall' ? 'none' : 'feet'), apply: true, show: () => S.place !== 'wall' }, DR('bezel', '베젤 두께', 'Bezel', 2, 40, () => ((PRESETS[S.pkey] && PRESETS[S.pkey].diag) >= 98 ? 10 : 8))];
 const tvScreen = () => { const d = (PRESETS[S.pkey] && PRESETS[S.pkey].diag) || 65, b = (+dv('bezel') || 8), standH = dv('stand') === 'none' || S.place === 'wall' ? 0 : 70; return { d, sw: Math.round(d * 22.14), sh: Math.round(d * 12.45), b, standH }; }; // a 16:9 screen's own size (mm), its bezel, the stand under it
 DETAIL.mouseV = [DR('vang', '손잡이 면 각도', 'Grip angle', 30, 90, 57, 1, '°')];
 DETAIL.pot = [{ k: 'pfin', ko: '마감', en: 'Finish', opts: [['gloss', '유광', 'Gloss'], ['matte', '무광', 'Matte']], def: 'gloss' }, { k: 'plid', ko: '뚜껑', en: 'Lid', opts: [['off', '없음', 'None'], ['on', '있음', 'On']], def: 'off' }, { ...FRAME_ROW('black'), ko: '손잡이 재질', en: 'Handle material' }]; // the body in the product's colour, the handles as chosen // a glass lid in a steel rim, a knob on top
@@ -4558,7 +4551,7 @@ function detKind() {
 }
 /* electronics and appliances: what their body is finished in (the product colour stays) */
 const FIN_ROW = { k: 'fin', ko: '재질', en: 'Material', opts: [['solid', '무광', 'Matte'], ['gloss', '유광', 'Gloss'], ['anod', '무광 메탈', 'Anodized'], ['metal', '크롬', 'Chrome'], ['wood', '나무', 'Wood'], ['glass', '유리', 'Glass'], ['leather', '가죽', 'Leather'], ['glaze', '세라믹', 'Ceramic'], ['cloth', '패브릭', 'Fabric'], ['mesh', '메쉬', 'Mesh'], ['img', '내 이미지', 'Your image']], def: 'solid' };
-const GLASS_ROWS = [{ ...DR('glOp', '유리 불투명도 (%)', 'Glass opacity (%)', 5, 100, 40), show: () => [dv('mat'), dv('fin')].includes('glass') }, { ...DR('glFrost', '프로스트 (%) · 높이면 아크릴처럼', 'Frost (%) · up for frosted acrylic', 0, 100, 0), show: () => [dv('mat'), dv('fin')].includes('glass') }]; // the glass clearer or more solid, and frosted (milky, soft reflections)
+const GLASS_ROWS = [{ ...DR('glOp', '유리 불투명도 (%)', 'Glass opacity (%)', 5, 100, 30), show: () => [dv('mat'), dv('fin')].includes('glass') }, { ...DR('glFrost', '프로스트 (%) · 높이면 아크릴처럼', 'Frost (%) · up for frosted acrylic', 0, 100, 30), show: () => [dv('mat'), dv('fin')].includes('glass') }]; // the glass clearer or more solid, and frosted (milky, soft reflections)
 const finM = (m) => { const c = m.clone(); c.userData = { ...c.userData, fin: true }; return c; }; // a part of its own colour that still takes the finish picked (wood, metal …)
 const colOn = () => !!S.color || (isElec() && (dv('fin') || 'solid') !== 'solid'); // the product colour (and its finish) on the parts that otherwise keep their own: a colour picked, or a finish other than plain matte
 const isElec = () => S.source === 'box' && !['parcel', 'goal', 'signstand', 'tshirt'].includes(S.look) && !(DETAIL[detKind()] || []).some((r) => r.k === 'mat' || r.k === 'fin' || r.ko === '재질'); // every product with no material row of its own: the finish row (matte, gloss, metal, wood, glass) on its product-colour body
@@ -4570,7 +4563,7 @@ const MESHD_ROW = { ...DR('meshD', '메쉬 칸 크기 (작을수록 촘촘)', 'M
 const MATIMG_ROW = { ...DR('imgT', '이미지 한 장 크기', 'Image tile size', 10, 1000, 150, 5), show: () => dv('mat') === 'img' || dv('fin') === 'img' }; // a picture of a material, repeated at this size
 const FINISH = { gloss: [0.22, 0], metal: [0.12, 1] };
 function finVals() { const f = isElec() ? dv('fin') || 'solid' : 'solid', k = clamp(+(dv('anodR') ?? 60), 0, 100) / 100; return f === 'solid' ? [Math.min(1, 0.4 + 0.8 * k), 0] : f === 'anod' ? [0.22 + 0.7 * k, 0.75 - 0.25 * k] : FINISH[f] || [0.88, 0]; }
-function applyGlass() { const G = TOP_MAT.glass, on = [dv('mat'), dv('fin')].includes('glass'), op = on ? clamp(+(dv('glOp') ?? 40), 5, 100) / 100 : 0.4, fr = on ? clamp(+(dv('glFrost') ?? 0), 0, 100) / 100 : 0; // the glass as set: how see-through, how frosted
+function applyGlass() { const G = TOP_MAT.glass, on = [dv('mat'), dv('fin')].includes('glass'), op = on ? clamp(+(dv('glOp') ?? 30), 5, 100) / 100 : 0.4, fr = on ? clamp(+(dv('glFrost') ?? 30), 0, 100) / 100 : 0; // the glass as set: how see-through, how frosted
   G.opacity = op; G.roughness = 0.06 + 0.8 * fr; G.color.set(0xcfe2e4); if (on && S.color) G.color.lerp(new THREE.Color(S.color), 0.65); G.color.lerp(new THREE.Color(0xf4f6f6), fr * 0.6); G.depthWrite = op > 0.97; G.transparent = op < 0.999; G.needsUpdate = true; }
 function applyFinish() { /* the body's product-colour material: matte (as matte as set), gloss, matte metal (as the anodized parts) or polished metal, all in the product's colour */
   const f = isElec() ? dv('fin') || 'solid' : 'solid', k = clamp(+(dv('anodR') ?? 60), 0, 100) / 100;
@@ -7551,7 +7544,7 @@ function umbrellaGeo(group, W, D, H) {
   // opened (Play): the shaft pulled out of the handle to about twice the folded length, the canopy spread over it, about 95 cm across
   const L = Math.max(0.3, H * 1.75), ext = H * 2, cloth = Object.assign(mats.foam.clone(), { side: THREE.DoubleSide }); cloth.color = mats.foam.color;
   const shaft = own(new THREE.CylinderGeometry(0.0045, 0.0045, 1, 12), steel), cap = own(new THREE.CylinderGeometry(0.0035, 0.003, 0.025, 10), steel);
-  const rig = canopyRig(group, { at: new V3(0, H, cz), L, rise: L * 0.32, h0: 0.008, ribs: 8, u0: 0.012, sag: L * 0.02, cloth, ribMat: steel, ribR: 0.0022, runR: 0.009, runH: 0.03, runY: -L * 0.5, closed: 88 });
+  const rig = canopyRig(group, { at: new V3(0, H, cz), L, rise: L * 0.36, dome: 2.2, h0: 0.008, ribs: 8, u0: 0.012, sag: L * 0.02, cloth, ribMat: steel, ribR: 0.0022, runR: 0.009, runH: 0.03, runY: -L * 0.5, closed: 88 });
   const set = (s) => { const e = smooth01(s / 0.35), o = smooth01((s - 0.35) / 0.65), top = (H - 0.02) + (hh + ext - (H - 0.02)) * e, k = (H - hh - 0.03) / L + (1 - (H - hh - 0.03) / L) * e;
     fold.visible = s <= 0.01; rig.g.visible = shaft.visible = cap.visible = s > 0.01;
     rig.g.position.y = top; rig.g.scale.setScalar(k); rig.set(o); shaft.scale.y = top - hh; shaft.position.set(0, (top + hh) / 2, cz); cap.position.set(0, top + 0.0125, cz); };
@@ -7573,7 +7566,7 @@ function umbrellaLGeo(group, W, D, H) {
   const r = 0.045, c = new THREE.CatmullRomCurve3([new V3(0, top + 0.07, cz), new V3(0, H - r, cz), new V3(r * 0.3, H - r * 0.1, cz), new V3(r, H, cz), new V3(r * 1.7, H - r * 0.1, cz), new V3(2 * r, H - r, cz), new V3(2 * r, H - r * 1.6, cz)]);
   own(new THREE.TubeGeometry(c, 40, 0.012, 12), wood); // the crook
   const L = (top - 0.07) * 0.97, cloth = Object.assign(mats.foam.clone(), { side: THREE.DoubleSide }); cloth.color = mats.foam.color;
-  const rig = canopyRig(inner, { at: new V3(0, 0.065, cz), L, rise: L * 0.3, h0: 0.01, ribs: 8, u0: 0.012, sag: L * 0.02, cloth, ribMat: steel, ribR: 0.0026, runR: 0.011, runH: 0.05, runY: -L * 0.5, closed: 88 });
+  const rig = canopyRig(inner, { at: new V3(0, 0.065, cz), L, rise: L * 0.34, dome: 2.2, h0: 0.01, ribs: 8, u0: 0.012, sag: L * 0.02, cloth, ribMat: steel, ribR: 0.0026, runR: 0.011, runH: 0.05, runY: -L * 0.5, closed: 88 });
   rig.g.rotation.x = Math.PI; // its canopy toward the tip
   const set = (s) => { const e = smooth01(s / 0.4), o = smooth01((s - 0.4) / 0.6); flip.rotation.x = Math.PI * e; lifter.position.y = lift * e; furl.visible = s <= 0.4; rig.g.visible = s > 0.4; rig.set(o); };
   set(0); group.userData.canopy = { set, dur: 2.4 };
@@ -11067,28 +11060,31 @@ function patioGeo(group, W, D, H) {
    stretcher up to each rib. set(s): s 1 open (the ribs sloping out at the canopy's rise), 0 closed (the ribs down along the shaft, the cloth bunched
    in pleats between them, the runner slid down to keep the stretchers their length). The hub at o.at, the canopy over it along +y */
 function canopyRig(parent, o) {
-  const g = new THREE.Group(); g.position.copy(o.at); parent.add(g); const m = meshIn(g), n = o.ribs, step = (2 * Math.PI) / n, L = o.L, h0 = o.h0, phO = Math.atan2(o.rise, L), phC = deg(o.closed ?? 86.5);
+  const g = new THREE.Group(); g.position.copy(o.at); parent.add(g); const m = meshIn(g), pw = o.dome || 1.35, n = o.ribs, step = (2 * Math.PI) / n, L = o.L, h0 = o.h0, phO = Math.atan2(o.rise, L), phC = deg(o.closed ?? 86.5);
   const nr = 22, nt = n * 14, u0 = o.u0 || 0.02, pos = new Float32Array((nr + 1) * (nt + 1) * 3), idx = [];
   for (let j = 0; j < nr; j++) for (let i = 0; i < nt; i++) { const a0 = j * (nt + 1) + i, b0 = a0 + 1, c0 = a0 + nt + 1, d0 = c0 + 1; idx.push(a0, c0, b0, b0, c0, d0); }
   const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); cg.setIndex(idx); m(cg, o.cloth);
   let fg = null, fpos = null; if (o.valance) { fpos = new Float32Array((nt + 1) * 2 * 3); const fi = []; for (let i = 0; i < nt; i++) { const q = i * 2; fi.push(q, q + 1, q + 2, q + 2, q + 1, q + 3); } fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.BufferAttribute(fpos, 3)); fg.setIndex(fi); m(fg, o.cloth); } // the valance: a short flap hanging from the hem
   const vent = o.vent ? m(new THREE.CylinderGeometry(0.02, 1, 1, n * 4, 1, true), o.cloth) : null; // the wind vent: a little cap over the gap at the top
   const ribs = [], ribOff = o.ribR * 1.6;
+  const rg = new THREE.CylinderGeometry(o.ribR, o.ribR, L, 8, 16).rotateZ(-Math.PI / 2).translate(L / 2, -ribOff, 0), rp = rg.attributes.position, ry0 = Float32Array.from(rp.array); // one rib, bent to the canopy's curve as it opens
   for (let i = 0; i < n; i++) { const pv = new THREE.Group(), t = i * step; pv.position.set(Math.cos(t) * h0, 0, Math.sin(t) * h0); pv.rotation.order = 'YZX'; pv.rotation.y = -t; g.add(pv); const pm = meshIn(pv);
-    pm(new THREE.CylinderGeometry(o.ribR, o.ribR, L, 8).rotateZ(-Math.PI / 2).translate(L / 2, -ribOff, 0), o.ribMat); pm(new THREE.SphereGeometry(o.ribR * 1.6, 10, 8).translate(L, -ribOff * 0.5, 0), o.ribMat); ribs.push(pv); } // a rib and its tip cap
+    pm(rg, o.ribMat); pm(new THREE.SphereGeometry(o.ribR * 1.6, 10, 8).translate(L, -ribOff * 0.5, 0), o.ribMat); ribs.push(pv); } // a rib and its tip cap
+  const bend = (u, s, ph) => (s * o.rise * (u - Math.pow(u, pw))) / Math.max(Math.cos(ph), 0.3); // how far the rib bows up off the straight line, across it
   const run = m(new THREE.CylinderGeometry(o.runR, o.runR, o.runH, 20), o.ribMat), str = []; for (let i = 0; i < n; i++) str.push(m(new THREE.CylinderGeometry(o.ribR * 0.7, o.ribR * 0.7, 1, 8), o.ribMat)); // the runner and the stretchers
-  const ribPt = (ph, u, t) => { const r = h0 + L * u * Math.cos(ph) - ribOff * Math.sin(ph), y = -L * u * Math.sin(ph) - ribOff * Math.cos(ph); return [r * Math.cos(t), y, r * Math.sin(t), r]; };
+  const ribPt = (ph, u, t, s = 1) => { const bo = s * o.rise * (u - Math.pow(u, pw)), r = h0 + L * u * Math.cos(ph) - ribOff * Math.sin(ph), y = -L * u * Math.sin(ph) - ribOff * Math.cos(ph) + bo; return [r * Math.cos(t), y, r * Math.sin(t), r]; };
   const us = 0.45, p0 = ribPt(phO, us, 0), sLen = Math.hypot(p0[3] - o.runR, p0[1] - o.runY), Y = new V3(0, 1, 0), dv0 = new V3();
   const set = (s) => { s = clamp(s, 0, 1); const ph = phC + (phO - phC) * s, sg = o.sag * s, B = Math.min(0.045, L * 0.035) * (1 - s);
     for (let j = 0, k = 0; j <= nr; j++) { const u = u0 + (1 - u0) * (j / nr); for (let i = 0; i <= nt; i++, k += 3) { const t = (i / nt) * 2 * Math.PI, mm = ((t % step) + step) % step - step / 2, f = Math.sin((Math.PI * (mm + step / 2)) / step), edge = Math.cos(step / 2) / Math.cos(mm);
-      const r = (h0 + L * u * Math.cos(ph)) * (0.94 + 0.06 * (s * edge + (1 - s))) + B * Math.pow(u, 0.8) * f, y = -L * u * Math.sin(ph) + s * o.rise * (u - Math.pow(u, 1.35)) - sg * u * f * f;
+      const r = (h0 + L * u * Math.cos(ph)) * (0.94 + 0.06 * (s * edge + (1 - s))) + B * Math.pow(u, 0.8) * f, y = -L * u * Math.sin(ph) + s * o.rise * (u - Math.pow(u, pw)) - sg * u * f * f;
       pos[k] = Math.cos(t) * r; pos[k + 1] = y; pos[k + 2] = Math.sin(t) * r;
       if (fpos && j === nr) { const v = (mm + step / 2) / step, hem = (0.05 + 0.035 * Math.sin(Math.PI * v)) * (0.6 + 0.4 * s), q = i * 6; fpos[q] = pos[k]; fpos[q + 1] = y; fpos[q + 2] = pos[k + 2]; fpos[q + 3] = pos[k] * (1 + 0.02 * (1 - s)); fpos[q + 4] = y - hem; fpos[q + 5] = pos[k + 2] * (1 + 0.02 * (1 - s)); } } }
     cg.attributes.position.needsUpdate = true; cg.computeVertexNormals(); cg.computeBoundingSphere(); cg.computeBoundingBox(); if (fg) { fg.attributes.position.needsUpdate = true; fg.computeVertexNormals(); fg.computeBoundingSphere(); fg.computeBoundingBox(); }
     if (vent) { const vr = o.vent * (0.4 + 0.6 * s); vent.scale.set(vr, 0.07 + 0.05 * (1 - s), vr); vent.position.y = 0.12 - 0.035 * (1 - s) - vent.scale.y / 2; }
     for (const pv of ribs) pv.rotation.z = -ph;
-    const q = ribPt(ph, us, 0), dyR = Math.sqrt(Math.max(0, sLen * sLen - (q[3] - o.runR) ** 2)), ry = q[1] - dyR; run.position.y = ry;
-    for (let i = 0; i < n; i++) { const t = i * step, a = new V3(Math.cos(t) * o.runR, ry, Math.sin(t) * o.runR), qq = ribPt(ph, us, t), b = new V3(qq[0], qq[1], qq[2]); dv0.subVectors(b, a); const l = dv0.length(); str[i].position.copy(a).addScaledVector(dv0, 0.5); str[i].scale.set(1, l, 1); str[i].quaternion.setFromUnitVectors(Y, dv0.normalize()); }
+    for (let i = 0; i < rp.count; i++) { const u = clamp(ry0[i * 3] / L, 0, 1); rp.setY(i, ry0[i * 3 + 1] + bend(u, s, ph)); } rp.needsUpdate = true; rg.computeBoundingSphere();
+    const q = ribPt(ph, us, 0, s), dyR = Math.sqrt(Math.max(0, sLen * sLen - (q[3] - o.runR) ** 2)), ry = q[1] - dyR; run.position.y = ry;
+    for (let i = 0; i < n; i++) { const t = i * step, a = new V3(Math.cos(t) * o.runR, ry, Math.sin(t) * o.runR), qq = ribPt(ph, us, t, s), b = new V3(qq[0], qq[1], qq[2]); dv0.subVectors(b, a); const l = dv0.length(); str[i].position.copy(a).addScaledVector(dv0, 0.5); str[i].scale.set(1, l, 1); str[i].quaternion.setFromUnitVectors(Y, dv0.normalize()); }
   };
   set(1); return { g, set };
 }
@@ -13076,9 +13072,9 @@ function reachUI() { // the two person-panel rows: the reach shell, and the pers
 const SHADES = [0xe9c6b1, 0xd6a088, 0xb87a5f, 0x8b5543, 0x5c3529, 0xcf9e72, 0xe7b9a3, 0xa9675a, 0x7e4c40, 0xf1dccb, 0xb68c79, 0x6c4036];
 const shadowGrid = (n, W, D) => { const g = { 1: [1, 1], 2: [2, 1], 4: [2, 2], 6: [3, 2], 9: [3, 3], 10: [5, 2], 12: [4, 3] }[n] || [2, 2]; return W >= D ? g : [g[1], g[0]]; }; // columns along the longer side
 function shadowGeo(group, W, D, H) {
-  const own = meshIn(group), sq = dv('form') === 'cube', bh = H * 0.6, lh = H - bh, cm = propMat(), clear = dv('slid') === 'clear', n = +(dv('pans') ?? 4);
+  const own = meshIn(group), sq = dv('form') === 'cube', bh = H * 0.6, lh = H - bh, cm = propMat(), clear = dv('slid') === 'clear', n = +(dv('pans') ?? 4), rc = Math.max(0.0003, (+(dv('rad') ?? 3)) / 1000); // rc: the edge radius as set
   const body = (w, d, h, r) => { const e = Math.min(r, h / 2 - 0.0003, Math.min(w, d) / 2 - 0.0005); return sq ? new RoundedBoxGeometry(w, h, d, 4, Math.max(0.0002, e)).translate(0, h / 2, -d / 2) : stadiumPlate(w, d, h, Math.max(0.0001, e)).applyMatrix4(ON_DECK); };
-  own(body(W, D, bh, 0.003), cm);
+  own(body(W, D, bh, rc), cm);
   const [cx, cy] = shadowGrid(n, W, D), m = 0.006, gap = 0.003, cw = (W - 2 * m - gap * (cx - 1)) / cx, cd = (D - 2 * m - gap * (cy - 1)) / cy, tin = new THREE.MeshStandardMaterial({ color: 0xbfc3c8, roughness: 0.35, metalness: 0.8 });
   const round = !sq || n === 1; let i = 0;
   for (let b = 0; b < cy; b++) for (let a = 0; a < cx; a++, i++) {
@@ -13087,8 +13083,8 @@ function shadowGeo(group, W, D, H) {
     else { own(new RoundedBoxGeometry(cw, 0.0035, cd, 2, 0.0012).translate(x, bh - 0.0012, z), tin); own(new RoundedBoxGeometry(cw - 0.0024, 0.0012, cd - 0.0024, 2, 0.0005).translate(x, bh + 0.0011, z), sh); }
   }
   const lid = new THREE.Group(); lid.position.set(0, bh, -D + 0.004); group.add(lid); const ol = meshIn(lid);
-  if (clear) { const g = new THREE.MeshPhysicalMaterial({ color: 0xf6f8fa, roughness: 0.04, transmission: 0.9, transparent: true, opacity: 0.32, clearcoat: 1, depthWrite: false }); ol(body(W * 1.005, D * 1.005, lh, 0.003).translate(0, 0, D - 0.004 + D * 0.0025), g); } // clear acrylic: the shades show through
-  else { ol(body(W * 1.005, D * 1.005, lh, 0.003).translate(0, 0, D - 0.004 + D * 0.0025), cm); ol(body(W * 0.84, D * 0.84, 0.0012, 0.002).translate(0, -0.0007, D - 0.004 - D * 0.08), mats.metal); topDecal(lid, 'cosm', W * 0.86, D * 0.86, lh, D - 0.004 + D * 0.0025 - D / 2, !sq); } // solid, a mirror inside, your image on top
+  if (clear) { const g = new THREE.MeshPhysicalMaterial({ color: 0xf6f8fa, roughness: 0.04, transmission: 0.9, transparent: true, opacity: 0.32, clearcoat: 1, depthWrite: false }); ol(body(W * 1.005, D * 1.005, lh, rc).translate(0, 0, D - 0.004 + D * 0.0025), g); } // clear acrylic: the shades show through
+  else { ol(body(W * 1.005, D * 1.005, lh, rc).translate(0, 0, D - 0.004 + D * 0.0025), cm); ol(body(W * 0.84, D * 0.84, 0.0012, 0.002).translate(0, -0.0007, D - 0.004 - D * 0.08), mats.metal); topDecal(lid, 'cosm', W * 0.86, D * 0.86, lh, D - 0.004 + D * 0.0025 - D / 2, !sq); } // solid, a mirror inside, your image on top
   group.userData.door = { g: lid, max: deg(100), axis: 'x', sign: -1, hinge: new V3(0, bh, -D + 0.004), auto: true };
 }
 DETAIL.cushion.push({ k: 'pans', ko: '구수', en: 'Pans', opts: [[1, '1구', '1'], [2, '2구', '2'], [4, '4구', '4'], [6, '6구', '6'], [9, '9구', '9'], [10, '10구', '10'], [12, '12구', '12']], def: 4, apply: true, show: () => S.style === 'shadow' },
@@ -13125,7 +13121,7 @@ function cartonGeo(group, W, D, H) {
   own(new RoundedBoxGeometry(W, H, D, 2, 0.0006).translate(0, H / 2, -D / 2), m);
   for (const y of [H - 0.0008, 0.0008]) own(new THREE.BoxGeometry(W + 0.0004, 0.0005, 0.0005).translate(0, y, -0.0002), seam); // the tuck flaps' folds at the front edge
   own(new THREE.BoxGeometry(0.0005, H * 0.998, 0.0005).translate(W / 2 - 0.0002, H / 2, -D + 0.004), seam); // the glue flap down one back corner
-  frontDecal(group, 'cosm', W * 0.86, H * 0.8, H / 2, 0);
+  frontDecal(group, 'cosm', W - 0.0004, H - 0.0004, H / 2, 0); // edge to edge: an image fills the whole front
 }
 
 /* a shampoo unit (salon): a long padded seat and leg rest, the back laid back at the set angle, the neck on the rest at the bowl's lip, the
@@ -13976,7 +13972,8 @@ if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { const vs =
 function refitSeg2() { const vs = $('variantSeg2'), n = vs.children.length; [...vs.children].forEach((b) => (b.style.gridColumn = '')); vs.style.gridTemplateColumns = `repeat(${n > 4 ? (n === 9 ? 3 : Math.min(4, Math.ceil(n / 2))) : Math.max(n, 1)}, minmax(0, 1fr))`; fitSegCols(vs); }
 /* the glass of the product, as set: how solid (0: as modelled, 100: opaque) and how frosted; a glass part is a see-through, glossy standard material (transmission, or a low opacity); liquids and tanks are marked off */
 function glassTune() {
-  const o = (S.gOp || 0) / 100, f = (S.gFr || 0) / 100; let has = false;
+  if (S.source === 'box' && detSpec().some((x) => x.k === 'glOp' && (!x.show || x.show()))) { S._hasGlass = false; return; } // its own glass rows (a drinking glass) set it already
+  const o = (S.gOp ?? 30) / 100, f = (S.gFr ?? 30) / 100; let has = false;
   holder.traverse((m) => {
     if (!m.isMesh || !m.material || Array.isArray(m.material)) return;
     const a = m.material; if (m.isInstancedMesh || !(a.isMeshStandardMaterial || a.isMeshPhysicalMaterial) || a.map || (a.userData && a.userData.noGlass) || (a.roughness ?? 0) >= 0.35 || a.metalness > 0.3) return; // not glass: a liquid or a water tank (marked), a soft shadow, a net, a cloth, steam, a metal mesh
@@ -14337,8 +14334,8 @@ function syncUI() {
     $('pD').disabled = $('rD').disabled = roundBase();
     $('pW').disabled = $('rW').disabled = $('pH').disabled = $('rH').disabled = S.source === 'box' && (S.shape === 'glasses' || S.shape === 'sunglasses'); // eyewear: set the lenses in 세부 치수
     $('ringRow').hidden = !ring;
-    { const g = !!S._hasGlass; $('glassField').hidden = !g; if (g) { $('gOpIn').value = S.gOp || 0; $('gOpOut').textContent = `${S.gOp || 0}%`; $('gFrIn').value = S.gFr || 0; $('gFrOut').textContent = `${S.gFr || 0}%`; $('glassReset').hidden = !S.gOp && !S.gFr; } }
-    $('rrIn').value = S.rr ?? 60; $('rrOut').textContent = `${S.rr ?? 60}%`; $('rrReset').hidden = (S.rr ?? 60) === 60;
+    { const g = !!S._hasGlass, go = S.gOp ?? 30, gf = S.gFr ?? 30; $('glassField').hidden = !g; if (g) { for (const [a, v] of [['gOpIn', go], ['gOpN', go], ['gFrIn', gf], ['gFrN', gf]]) if (document.activeElement !== $(a)) $(a).value = v; } panelVis(); }
+    for (const a of ['rrIn', 'rrN']) if (document.activeElement !== $(a)) $(a).value = S.rr ?? 60;
     if (ring) { $('ringIn').value = S.ringSize; $('ringOut').textContent = L(`${S.ringSize}호 · 안지름 ${ringD(S.ringSize).toFixed(1)}mm`, `size ${S.ringSize} · ${ringD(S.ringSize).toFixed(1)} mm inside`); }
     $('dimStep').textContent = ring ? L('반지는 0.1mm 단위 · 보석 0이면 민반지', 'Rings use 0.1 mm steps · stone 0 means a plain band') : L(`슬라이더 ${dimR.min}~${dimR.max}mm · ${dimR.step}mm 단위 · 숫자 칸은 1mm 단위로 입력`, `Slider ${dimR.min}–${dimR.max} mm in ${dimR.step} mm steps · type exact mm in the boxes`);
     { const V = sizeUnit() || S; $('dimReset').disabled = !S.base || (V.w === S.base.w && V.d === S.base.d && V.h === S.base.h); }
@@ -15219,14 +15216,25 @@ function tick() {
 
 /* the detail-size rows for the current chair, table or headphones: built when the kind changes, values kept in step on every refresh */
 let detKey = '';
-const MAT_KEYS = ['mat', 'fin', 'smat', 'stemCol', 'fcol', 'partCol', 'anodR', 'fmat', 'meshD', 'imgT']; // material rows: shown as swatches, above the colour
+/* which panels show: the detail sizes when a row in them does something (the corner R among them), the material when it has a row or the model has glass.
+   A row that changes nothing on this product (NOEFF, found by trying each one) is greyed out and can't be moved */
+const noEff = () => { const l = (S.source === 'box' && typeof NOEFF !== 'undefined' && NOEFF[S.pkey]) || []; const d0 = (PRESETS[S.pkey] && PRESETS[S.pkey].det) || {}; return Object.keys(S.det || {}).some((k) => S.det[k] != null && String(S.det[k]) !== String(d0[k]) && !l.includes(k)) ? [] : l; }; // found with the other details at their defaults: once one is changed, every row is live again
+function panelVis() {
+  const ne = noEff(), own = [...$('detRows').children].some((r) => (r.dataset.k === 'rad' || r.dataset.k === 'corner') && !r.hidden), rrOn = S.source !== 'model' && !ne.includes('rr') && !own; // a product with a corner row of its own: that one row is its corner
+  for (const r of [...$('detRows').children, ...$('matRows').children]) { const off = ne.includes(r.dataset.k); r.classList.toggle('noeff', off); r.title = off ? L('이 제품에는 적용되지 않아요', 'Has no effect on this product') : ''; for (const el of r.querySelectorAll('input,button')) el.disabled = off; }
+  $('rrRow').hidden = !rrOn; if ($('rrLab').dataset.lang !== LANG) { $('rrLab').innerHTML = CORNER_IC; $('rrLab').append(L('모서리값 (%)', 'Corner (%)')); $('rrLab').dataset.lang = LANG; } // like a corner row of the details: the same mark, in % of the corners as modelled
+  const live = [...$('detRows').children].some((r) => !r.hidden && !r.classList.contains('noeff'));
+  $('detField').hidden = !live && !rrOn;
+  $('matField').hidden = !$('matRows').children.length && !S._hasGlass;
+}
+const MAT_KEYS = ['mat', 'fin', 'smat', 'stemCol', 'fcol', 'partCol', 'anodR', 'fmat', 'meshD', 'imgT', 'glOp', 'glFrost']; // material rows: shown as swatches, above the colour
 const FORM_KEYS = ['form', 'hform', 'bform', 'sform', 'gtype', 'btype', 'spout']; // a product's form: shown first
 const FORM_IC = { cyl: '<ellipse cx="12" cy="6.5" rx="6.5" ry="2.6"/><path d="M5.5 6.5v11c0 1.45 2.9 2.6 6.5 2.6s6.5-1.15 6.5-2.6v-11"/>', round: '<circle cx="12" cy="12" r="7.5"/>', sphere: '<circle cx="12" cy="12" r="7.5"/>', cube: '<path d="M4 9h11v11H4zM4 9l5-5h11l-5 5M15 20l5-5V4"/>', box: '<rect x="5" y="5" width="14" height="14"/>', square: '<rect x="5" y="5" width="14" height="14"/>', rect: '<rect x="3.5" y="6.5" width="17" height="11"/>', oval: '<ellipse cx="12" cy="12" rx="8.5" ry="6"/>' }; // a form's choice with its outline before the word: round or square at a glance
 const CORNER_IC = '<svg class="ic cornic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4v16H4" class="cornd"/><path d="M4 20v-8a8 8 0 0 1 8-8h8"/></svg>';
 function syncDetail() {
   const k = detKind() || (isElec() ? 'elec' : null), box = $('detField'); // a phone or such with no details of its own still has its material row
   box.hidden = !detKind();
-  if (!k) { detKey = ''; $('formRows').replaceChildren(); $('formField').hidden = true; $('matRows').replaceChildren(); $('matField').hidden = true; return; }
+  if (!k) { detKey = ''; $('detRows').replaceChildren(); $('formRows').replaceChildren(); $('formField').hidden = true; $('matRows').replaceChildren(); panelVis(); return; }
   const spec = detSpec(), key = `${k}|${LANG}`;
   if (key !== detKey) {
     detKey = key;
@@ -15257,8 +15265,8 @@ function syncDetail() {
     { const mr = [...$('matRows').children]; for (const r of mr) { const lb = r.querySelector('label'); if (lb && ['재질', 'Material'].includes(lb.textContent.trim())) { if (mr.length > 1) lb.textContent = L('제품 재질', 'Product material'); else lb.hidden = true; } } } // a row called just 'Material': alone under the 'Material' heading the heading says it; beside a frame's material it is the product's own
   }
   { const on = !!k && (dv('mat') === 'img' || dv('fin') === 'img') && spec.some((x) => x.k === 'imgT'); $('matImg').hidden = !on; $('matImgName').textContent = MAT_IMG.name || L('타일처럼 반복돼요', 'repeated like tiles'); $('matImgDel').hidden = !MAT_IMG.name; } // your own material picture: put in here, repeated over the product
-  $('formField').hidden = !$('formRows').children.length; $('matField').hidden = !$('matRows').children.length; $('matField').style.setProperty('--prodc', '#' + new THREE.Color(prodCol()).getHexString());
-  box.hidden = !$('detRows').children.length; // only a form to pick: nothing left for the detail sizes
+  $('formField').hidden = !$('formRows').children.length; $('matField').style.setProperty('--prodc', '#' + new THREE.Color(prodCol()).getHexString());
+  panelVis(); // only a form to pick: nothing left for the detail sizes
   const rowsIn = (sel) => [...$('detRows').querySelectorAll(sel), ...$('formRows').querySelectorAll(sel), ...$('matRows').querySelectorAll(sel)];
   for (const sp of spec) {
     if (sp.show) for (const r of rowsIn(`.dimrow[data-k="${sp.k}"]`)) r.hidden = !sp.show(); // a row that only applies with another choice
@@ -15454,10 +15462,10 @@ $('sIn').addEventListener('input', (e) => { S.scale = +e.target.value / 100; ref
 $('cIn').addEventListener('input', (e) => { if (topCtrl()) { S.ctrlTop = +e.target.value; refresh({ rebuild: true }); return; } S.ctrl = +e.target.value; S.ctrlWant = null; refresh({ rebuild: S.source === 'box' && ['standac', 'washer'].includes(S.look) }); }); // a display or dial drawn at the control's height moves with it
 $('ringIn').addEventListener('input', (e) => { S.ringSize = +e.target.value; refresh({ rebuild: true }); });
 $('rrIn').addEventListener('input', (e) => { S.rr = +e.target.value; refresh({ rebuild: true }); });
-$('rrReset').addEventListener('click', () => { S.rr = 60; refresh({ rebuild: true }); });
+$('rrN').addEventListener('change', (e) => { if (e.target.value !== '') { S.rr = clamp(Math.round(+e.target.value / 5) * 5, 0, 150); refresh({ rebuild: true }); } });
 $('gOpIn').addEventListener('input', (e) => { S.gOp = +e.target.value; refresh({ rebuild: true }); });
 $('gFrIn').addEventListener('input', (e) => { S.gFr = +e.target.value; refresh({ rebuild: true }); });
-$('glassReset').addEventListener('click', () => { S.gOp = 0; S.gFr = 0; refresh({ rebuild: true }); });
+for (const [n, k] of [['gOpN', 'gOp'], ['gFrN', 'gFr']]) $(n).addEventListener('change', (e) => { if (e.target.value !== '') { S[k] = clamp(Math.round(+e.target.value), 0, 100); refresh({ rebuild: true }); } });
 /* 형태 changes only the form of a plain mockup (box, cylinder, sphere); furniture, cups and rings come from the examples */
 segBind('shapeSeg', 'shape', (v) => {
   const own = S.source === 'box' && PRESETS[S.pkey] && PRESETS[S.pkey].forms; // an example's own forms keep its size: the same cube, solid or as a frame
@@ -15618,7 +15626,7 @@ $('surfReset').addEventListener('click', () => { if (!S.surf) return; const n = 
 $('surfNum').addEventListener('change', (e) => setSurf(+e.target.value));
 for (const [id, k] of [['backD', 'back'], ['plW', 'plinthW'], ['plD', 'plinthD'], ['plR', 'plinthR'], ['wallD', 'wallD'], ['wallX', 'wallX'], ['vanD', 'vanD'], ['vanGap', 'vanGap'], ['vanSink', 'vanSink'], ['vanTap', 'vanTap']]) { $(id).addEventListener('input', (e) => setSurf(+e.target.value, k)); $(id + 'n').addEventListener('change', (e) => setSurf(+e.target.value, k)); }
 /* detail sizes: a slider or a number sets one part; a button picks a material or armrests on/off */
-$('detReset').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); const lamp = ['lamp', 'lampS'].includes(detKind()); S.det = {}; if (lamp && S.base) S.h = S.base.h; detApply(); S.preset = S.preset || null; refresh({ rebuild: true, refit: true }); }); // every detail back to its default (a cap's brim, a lamp's parts…)
+$('detReset').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); const lamp = ['lamp', 'lampS'].includes(detKind()); S.det = {}; delete S.rr; if (lamp && S.base) S.h = S.base.h; detApply(); S.preset = S.preset || null; refresh({ rebuild: true, refit: true }); }); // every detail back to its default (a cap's brim, a lamp's parts…)
 function setDet(k, v) { const sp = detSpec().find((x) => x.k === k); if (!sp) return; if (sp.col) { v = String(v).trim(); if (!v.startsWith('#')) v = '#' + v; if (!/^#[0-9a-f]{6}$/i.test(v)) return; v = v.toLowerCase(); } else if (!sp.opts) v = clamp(Math.round(+v / sp.step) * sp.step, sp.min, sp.max); else v = sp.opts.find((o) => String(o[0]) === String(v))[0]; if (lampDet(k, v)) { refresh({ rebuild: true, refit: 'soft' }); return; } S.det = { ...(S.det || {}), [k]: v }; if (sp.apply) { detApply(); refresh({ rebuild: true, refit: 'soft' }); } else refresh({ rebuild: true }); }
 for (const id of ['detRows', 'matRows']) $(id).addEventListener('input', (e) => { const el = e.target; if (el.dataset.det && (el.type === 'color' || el.classList.contains('dethex'))) { setDet(el.dataset.det, el.value); return; } if (el.dataset.det && el.value !== '' && (el.type === 'range' || !isNaN(+el.value))) { if (el.type === 'number' && (+el.value < +el.min || +el.value > +el.max)) return; setDet(el.dataset.det, el.value); } });
 for (const id of ['detRows', 'matRows']) $(id).addEventListener('change', (e) => { const el = e.target; if (el.type === 'number' && el.dataset.det) setDet(el.dataset.det, el.value); });

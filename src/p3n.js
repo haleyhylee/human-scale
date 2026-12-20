@@ -131,28 +131,31 @@ function patioGeo(group, W, D, H) {
    stretcher up to each rib. set(s): s 1 open (the ribs sloping out at the canopy's rise), 0 closed (the ribs down along the shaft, the cloth bunched
    in pleats between them, the runner slid down to keep the stretchers their length). The hub at o.at, the canopy over it along +y */
 function canopyRig(parent, o) {
-  const g = new THREE.Group(); g.position.copy(o.at); parent.add(g); const m = meshIn(g), n = o.ribs, step = (2 * Math.PI) / n, L = o.L, h0 = o.h0, phO = Math.atan2(o.rise, L), phC = deg(o.closed ?? 86.5);
+  const g = new THREE.Group(); g.position.copy(o.at); parent.add(g); const m = meshIn(g), pw = o.dome || 1.35, n = o.ribs, step = (2 * Math.PI) / n, L = o.L, h0 = o.h0, phO = Math.atan2(o.rise, L), phC = deg(o.closed ?? 86.5);
   const nr = 22, nt = n * 14, u0 = o.u0 || 0.02, pos = new Float32Array((nr + 1) * (nt + 1) * 3), idx = [];
   for (let j = 0; j < nr; j++) for (let i = 0; i < nt; i++) { const a0 = j * (nt + 1) + i, b0 = a0 + 1, c0 = a0 + nt + 1, d0 = c0 + 1; idx.push(a0, c0, b0, b0, c0, d0); }
   const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); cg.setIndex(idx); m(cg, o.cloth);
   let fg = null, fpos = null; if (o.valance) { fpos = new Float32Array((nt + 1) * 2 * 3); const fi = []; for (let i = 0; i < nt; i++) { const q = i * 2; fi.push(q, q + 1, q + 2, q + 2, q + 1, q + 3); } fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.BufferAttribute(fpos, 3)); fg.setIndex(fi); m(fg, o.cloth); } // the valance: a short flap hanging from the hem
   const vent = o.vent ? m(new THREE.CylinderGeometry(0.02, 1, 1, n * 4, 1, true), o.cloth) : null; // the wind vent: a little cap over the gap at the top
   const ribs = [], ribOff = o.ribR * 1.6;
+  const rg = new THREE.CylinderGeometry(o.ribR, o.ribR, L, 8, 16).rotateZ(-Math.PI / 2).translate(L / 2, -ribOff, 0), rp = rg.attributes.position, ry0 = Float32Array.from(rp.array); // one rib, bent to the canopy's curve as it opens
   for (let i = 0; i < n; i++) { const pv = new THREE.Group(), t = i * step; pv.position.set(Math.cos(t) * h0, 0, Math.sin(t) * h0); pv.rotation.order = 'YZX'; pv.rotation.y = -t; g.add(pv); const pm = meshIn(pv);
-    pm(new THREE.CylinderGeometry(o.ribR, o.ribR, L, 8).rotateZ(-Math.PI / 2).translate(L / 2, -ribOff, 0), o.ribMat); pm(new THREE.SphereGeometry(o.ribR * 1.6, 10, 8).translate(L, -ribOff * 0.5, 0), o.ribMat); ribs.push(pv); } // a rib and its tip cap
+    pm(rg, o.ribMat); pm(new THREE.SphereGeometry(o.ribR * 1.6, 10, 8).translate(L, -ribOff * 0.5, 0), o.ribMat); ribs.push(pv); } // a rib and its tip cap
+  const bend = (u, s, ph) => (s * o.rise * (u - Math.pow(u, pw))) / Math.max(Math.cos(ph), 0.3); // how far the rib bows up off the straight line, across it
   const run = m(new THREE.CylinderGeometry(o.runR, o.runR, o.runH, 20), o.ribMat), str = []; for (let i = 0; i < n; i++) str.push(m(new THREE.CylinderGeometry(o.ribR * 0.7, o.ribR * 0.7, 1, 8), o.ribMat)); // the runner and the stretchers
-  const ribPt = (ph, u, t) => { const r = h0 + L * u * Math.cos(ph) - ribOff * Math.sin(ph), y = -L * u * Math.sin(ph) - ribOff * Math.cos(ph); return [r * Math.cos(t), y, r * Math.sin(t), r]; };
+  const ribPt = (ph, u, t, s = 1) => { const bo = s * o.rise * (u - Math.pow(u, pw)), r = h0 + L * u * Math.cos(ph) - ribOff * Math.sin(ph), y = -L * u * Math.sin(ph) - ribOff * Math.cos(ph) + bo; return [r * Math.cos(t), y, r * Math.sin(t), r]; };
   const us = 0.45, p0 = ribPt(phO, us, 0), sLen = Math.hypot(p0[3] - o.runR, p0[1] - o.runY), Y = new V3(0, 1, 0), dv0 = new V3();
   const set = (s) => { s = clamp(s, 0, 1); const ph = phC + (phO - phC) * s, sg = o.sag * s, B = Math.min(0.045, L * 0.035) * (1 - s);
     for (let j = 0, k = 0; j <= nr; j++) { const u = u0 + (1 - u0) * (j / nr); for (let i = 0; i <= nt; i++, k += 3) { const t = (i / nt) * 2 * Math.PI, mm = ((t % step) + step) % step - step / 2, f = Math.sin((Math.PI * (mm + step / 2)) / step), edge = Math.cos(step / 2) / Math.cos(mm);
-      const r = (h0 + L * u * Math.cos(ph)) * (0.94 + 0.06 * (s * edge + (1 - s))) + B * Math.pow(u, 0.8) * f, y = -L * u * Math.sin(ph) + s * o.rise * (u - Math.pow(u, 1.35)) - sg * u * f * f;
+      const r = (h0 + L * u * Math.cos(ph)) * (0.94 + 0.06 * (s * edge + (1 - s))) + B * Math.pow(u, 0.8) * f, y = -L * u * Math.sin(ph) + s * o.rise * (u - Math.pow(u, pw)) - sg * u * f * f;
       pos[k] = Math.cos(t) * r; pos[k + 1] = y; pos[k + 2] = Math.sin(t) * r;
       if (fpos && j === nr) { const v = (mm + step / 2) / step, hem = (0.05 + 0.035 * Math.sin(Math.PI * v)) * (0.6 + 0.4 * s), q = i * 6; fpos[q] = pos[k]; fpos[q + 1] = y; fpos[q + 2] = pos[k + 2]; fpos[q + 3] = pos[k] * (1 + 0.02 * (1 - s)); fpos[q + 4] = y - hem; fpos[q + 5] = pos[k + 2] * (1 + 0.02 * (1 - s)); } } }
     cg.attributes.position.needsUpdate = true; cg.computeVertexNormals(); cg.computeBoundingSphere(); cg.computeBoundingBox(); if (fg) { fg.attributes.position.needsUpdate = true; fg.computeVertexNormals(); fg.computeBoundingSphere(); fg.computeBoundingBox(); }
     if (vent) { const vr = o.vent * (0.4 + 0.6 * s); vent.scale.set(vr, 0.07 + 0.05 * (1 - s), vr); vent.position.y = 0.12 - 0.035 * (1 - s) - vent.scale.y / 2; }
     for (const pv of ribs) pv.rotation.z = -ph;
-    const q = ribPt(ph, us, 0), dyR = Math.sqrt(Math.max(0, sLen * sLen - (q[3] - o.runR) ** 2)), ry = q[1] - dyR; run.position.y = ry;
-    for (let i = 0; i < n; i++) { const t = i * step, a = new V3(Math.cos(t) * o.runR, ry, Math.sin(t) * o.runR), qq = ribPt(ph, us, t), b = new V3(qq[0], qq[1], qq[2]); dv0.subVectors(b, a); const l = dv0.length(); str[i].position.copy(a).addScaledVector(dv0, 0.5); str[i].scale.set(1, l, 1); str[i].quaternion.setFromUnitVectors(Y, dv0.normalize()); }
+    for (let i = 0; i < rp.count; i++) { const u = clamp(ry0[i * 3] / L, 0, 1); rp.setY(i, ry0[i * 3 + 1] + bend(u, s, ph)); } rp.needsUpdate = true; rg.computeBoundingSphere();
+    const q = ribPt(ph, us, 0, s), dyR = Math.sqrt(Math.max(0, sLen * sLen - (q[3] - o.runR) ** 2)), ry = q[1] - dyR; run.position.y = ry;
+    for (let i = 0; i < n; i++) { const t = i * step, a = new V3(Math.cos(t) * o.runR, ry, Math.sin(t) * o.runR), qq = ribPt(ph, us, t, s), b = new V3(qq[0], qq[1], qq[2]); dv0.subVectors(b, a); const l = dv0.length(); str[i].position.copy(a).addScaledVector(dv0, 0.5); str[i].scale.set(1, l, 1); str[i].quaternion.setFromUnitVectors(Y, dv0.normalize()); }
   };
   set(1); return { g, set };
 }

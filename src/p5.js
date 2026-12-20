@@ -8,7 +8,8 @@ if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { const vs =
 function refitSeg2() { const vs = $('variantSeg2'), n = vs.children.length; [...vs.children].forEach((b) => (b.style.gridColumn = '')); vs.style.gridTemplateColumns = `repeat(${n > 4 ? (n === 9 ? 3 : Math.min(4, Math.ceil(n / 2))) : Math.max(n, 1)}, minmax(0, 1fr))`; fitSegCols(vs); }
 /* the glass of the product, as set: how solid (0: as modelled, 100: opaque) and how frosted; a glass part is a see-through, glossy standard material (transmission, or a low opacity); liquids and tanks are marked off */
 function glassTune() {
-  const o = (S.gOp || 0) / 100, f = (S.gFr || 0) / 100; let has = false;
+  if (S.source === 'box' && detSpec().some((x) => x.k === 'glOp' && (!x.show || x.show()))) { S._hasGlass = false; return; } // its own glass rows (a drinking glass) set it already
+  const o = (S.gOp ?? 30) / 100, f = (S.gFr ?? 30) / 100; let has = false;
   holder.traverse((m) => {
     if (!m.isMesh || !m.material || Array.isArray(m.material)) return;
     const a = m.material; if (m.isInstancedMesh || !(a.isMeshStandardMaterial || a.isMeshPhysicalMaterial) || a.map || (a.userData && a.userData.noGlass) || (a.roughness ?? 0) >= 0.35 || a.metalness > 0.3) return; // not glass: a liquid or a water tank (marked), a soft shadow, a net, a cloth, steam, a metal mesh
@@ -369,8 +370,8 @@ function syncUI() {
     $('pD').disabled = $('rD').disabled = roundBase();
     $('pW').disabled = $('rW').disabled = $('pH').disabled = $('rH').disabled = S.source === 'box' && (S.shape === 'glasses' || S.shape === 'sunglasses'); // eyewear: set the lenses in 세부 치수
     $('ringRow').hidden = !ring;
-    { const g = !!S._hasGlass; $('glassField').hidden = !g; if (g) { $('gOpIn').value = S.gOp || 0; $('gOpOut').textContent = `${S.gOp || 0}%`; $('gFrIn').value = S.gFr || 0; $('gFrOut').textContent = `${S.gFr || 0}%`; $('glassReset').hidden = !S.gOp && !S.gFr; } }
-    $('rrIn').value = S.rr ?? 60; $('rrOut').textContent = `${S.rr ?? 60}%`; $('rrReset').hidden = (S.rr ?? 60) === 60;
+    { const g = !!S._hasGlass, go = S.gOp ?? 30, gf = S.gFr ?? 30; $('glassField').hidden = !g; if (g) { for (const [a, v] of [['gOpIn', go], ['gOpN', go], ['gFrIn', gf], ['gFrN', gf]]) if (document.activeElement !== $(a)) $(a).value = v; } panelVis(); }
+    for (const a of ['rrIn', 'rrN']) if (document.activeElement !== $(a)) $(a).value = S.rr ?? 60;
     if (ring) { $('ringIn').value = S.ringSize; $('ringOut').textContent = L(`${S.ringSize}호 · 안지름 ${ringD(S.ringSize).toFixed(1)}mm`, `size ${S.ringSize} · ${ringD(S.ringSize).toFixed(1)} mm inside`); }
     $('dimStep').textContent = ring ? L('반지는 0.1mm 단위 · 보석 0이면 민반지', 'Rings use 0.1 mm steps · stone 0 means a plain band') : L(`슬라이더 ${dimR.min}~${dimR.max}mm · ${dimR.step}mm 단위 · 숫자 칸은 1mm 단위로 입력`, `Slider ${dimR.min}–${dimR.max} mm in ${dimR.step} mm steps · type exact mm in the boxes`);
     { const V = sizeUnit() || S; $('dimReset').disabled = !S.base || (V.w === S.base.w && V.d === S.base.d && V.h === S.base.h); }
@@ -1251,14 +1252,25 @@ function tick() {
 
 /* the detail-size rows for the current chair, table or headphones: built when the kind changes, values kept in step on every refresh */
 let detKey = '';
-const MAT_KEYS = ['mat', 'fin', 'smat', 'stemCol', 'fcol', 'partCol', 'anodR', 'fmat', 'meshD', 'imgT']; // material rows: shown as swatches, above the colour
+/* which panels show: the detail sizes when a row in them does something (the corner R among them), the material when it has a row or the model has glass.
+   A row that changes nothing on this product (NOEFF, found by trying each one) is greyed out and can't be moved */
+const noEff = () => { const l = (S.source === 'box' && typeof NOEFF !== 'undefined' && NOEFF[S.pkey]) || []; const d0 = (PRESETS[S.pkey] && PRESETS[S.pkey].det) || {}; return Object.keys(S.det || {}).some((k) => S.det[k] != null && String(S.det[k]) !== String(d0[k]) && !l.includes(k)) ? [] : l; }; // found with the other details at their defaults: once one is changed, every row is live again
+function panelVis() {
+  const ne = noEff(), own = [...$('detRows').children].some((r) => (r.dataset.k === 'rad' || r.dataset.k === 'corner') && !r.hidden), rrOn = S.source !== 'model' && !ne.includes('rr') && !own; // a product with a corner row of its own: that one row is its corner
+  for (const r of [...$('detRows').children, ...$('matRows').children]) { const off = ne.includes(r.dataset.k); r.classList.toggle('noeff', off); r.title = off ? L('이 제품에는 적용되지 않아요', 'Has no effect on this product') : ''; for (const el of r.querySelectorAll('input,button')) el.disabled = off; }
+  $('rrRow').hidden = !rrOn; if ($('rrLab').dataset.lang !== LANG) { $('rrLab').innerHTML = CORNER_IC; $('rrLab').append(L('모서리값 (%)', 'Corner (%)')); $('rrLab').dataset.lang = LANG; } // like a corner row of the details: the same mark, in % of the corners as modelled
+  const live = [...$('detRows').children].some((r) => !r.hidden && !r.classList.contains('noeff'));
+  $('detField').hidden = !live && !rrOn;
+  $('matField').hidden = !$('matRows').children.length && !S._hasGlass;
+}
+const MAT_KEYS = ['mat', 'fin', 'smat', 'stemCol', 'fcol', 'partCol', 'anodR', 'fmat', 'meshD', 'imgT', 'glOp', 'glFrost']; // material rows: shown as swatches, above the colour
 const FORM_KEYS = ['form', 'hform', 'bform', 'sform', 'gtype', 'btype', 'spout']; // a product's form: shown first
 const FORM_IC = { cyl: '<ellipse cx="12" cy="6.5" rx="6.5" ry="2.6"/><path d="M5.5 6.5v11c0 1.45 2.9 2.6 6.5 2.6s6.5-1.15 6.5-2.6v-11"/>', round: '<circle cx="12" cy="12" r="7.5"/>', sphere: '<circle cx="12" cy="12" r="7.5"/>', cube: '<path d="M4 9h11v11H4zM4 9l5-5h11l-5 5M15 20l5-5V4"/>', box: '<rect x="5" y="5" width="14" height="14"/>', square: '<rect x="5" y="5" width="14" height="14"/>', rect: '<rect x="3.5" y="6.5" width="17" height="11"/>', oval: '<ellipse cx="12" cy="12" rx="8.5" ry="6"/>' }; // a form's choice with its outline before the word: round or square at a glance
 const CORNER_IC = '<svg class="ic cornic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4v16H4" class="cornd"/><path d="M4 20v-8a8 8 0 0 1 8-8h8"/></svg>';
 function syncDetail() {
   const k = detKind() || (isElec() ? 'elec' : null), box = $('detField'); // a phone or such with no details of its own still has its material row
   box.hidden = !detKind();
-  if (!k) { detKey = ''; $('formRows').replaceChildren(); $('formField').hidden = true; $('matRows').replaceChildren(); $('matField').hidden = true; return; }
+  if (!k) { detKey = ''; $('detRows').replaceChildren(); $('formRows').replaceChildren(); $('formField').hidden = true; $('matRows').replaceChildren(); panelVis(); return; }
   const spec = detSpec(), key = `${k}|${LANG}`;
   if (key !== detKey) {
     detKey = key;
@@ -1289,8 +1301,8 @@ function syncDetail() {
     { const mr = [...$('matRows').children]; for (const r of mr) { const lb = r.querySelector('label'); if (lb && ['재질', 'Material'].includes(lb.textContent.trim())) { if (mr.length > 1) lb.textContent = L('제품 재질', 'Product material'); else lb.hidden = true; } } } // a row called just 'Material': alone under the 'Material' heading the heading says it; beside a frame's material it is the product's own
   }
   { const on = !!k && (dv('mat') === 'img' || dv('fin') === 'img') && spec.some((x) => x.k === 'imgT'); $('matImg').hidden = !on; $('matImgName').textContent = MAT_IMG.name || L('타일처럼 반복돼요', 'repeated like tiles'); $('matImgDel').hidden = !MAT_IMG.name; } // your own material picture: put in here, repeated over the product
-  $('formField').hidden = !$('formRows').children.length; $('matField').hidden = !$('matRows').children.length; $('matField').style.setProperty('--prodc', '#' + new THREE.Color(prodCol()).getHexString());
-  box.hidden = !$('detRows').children.length; // only a form to pick: nothing left for the detail sizes
+  $('formField').hidden = !$('formRows').children.length; $('matField').style.setProperty('--prodc', '#' + new THREE.Color(prodCol()).getHexString());
+  panelVis(); // only a form to pick: nothing left for the detail sizes
   const rowsIn = (sel) => [...$('detRows').querySelectorAll(sel), ...$('formRows').querySelectorAll(sel), ...$('matRows').querySelectorAll(sel)];
   for (const sp of spec) {
     if (sp.show) for (const r of rowsIn(`.dimrow[data-k="${sp.k}"]`)) r.hidden = !sp.show(); // a row that only applies with another choice
