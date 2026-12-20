@@ -4564,7 +4564,7 @@ const MATIMG_ROW = { ...DR('imgT', '이미지 한 장 크기', 'Image tile size'
 const FINISH = { gloss: [0.22, 0], metal: [0.12, 1] };
 function finVals() { const f = isElec() ? dv('fin') || 'solid' : 'solid', k = clamp(+(dv('anodR') ?? 60), 0, 100) / 100; return f === 'solid' ? [Math.min(1, 0.4 + 0.8 * k), 0] : f === 'anod' ? [0.22 + 0.7 * k, 0.75 - 0.25 * k] : FINISH[f] || [0.88, 0]; }
 function applyGlass() { const G = TOP_MAT.glass, on = [dv('mat'), dv('fin')].includes('glass'), op = on ? clamp(+(dv('glOp') ?? 30), 5, 100) / 100 : 0.4, fr = on ? clamp(+(dv('glFrost') ?? 30), 0, 100) / 100 : 0; // the glass as set: how see-through, how frosted
-  G.opacity = op; G.roughness = 0.06 + 0.8 * fr; G.color.set(0xcfe2e4); if (on && S.color) G.color.lerp(new THREE.Color(S.color), 0.65); G.color.lerp(new THREE.Color(0xf4f6f6), fr * 0.6); G.depthWrite = op > 0.97; G.transparent = op < 0.999; G.needsUpdate = true; }
+  G.opacity = op; G.roughness = 0.06 + 0.8 * fr; G.color.set(0xcfe2e4); const pc = S.color ? new THREE.Color(S.color) : mats.foam.color.clone(); if (on) G.color.lerp(pc, 0.85); G.color.lerp(new THREE.Color(0xf4f6f6), fr * 0.5); mats.glass.color.set(0xe8f1f4); if (on) mats.glass.color.lerp(pc, 0.85); /* glass chosen as the material: tinted in the picked colour, the swatch and the render agree */ G.depthWrite = op > 0.97; G.transparent = op < 0.999; G.needsUpdate = true; }
 function applyFinish() { /* the body's product-colour material: matte (as matte as set), gloss, matte metal (as the anodized parts) or polished metal, all in the product's colour */
   const f = isElec() ? dv('fin') || 'solid' : 'solid', k = clamp(+(dv('anodR') ?? 60), 0, 100) / 100;
   applyGlass(); const [r, m] = finVals();
