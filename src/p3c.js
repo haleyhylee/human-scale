@@ -5090,7 +5090,7 @@ function hobPanelTex() {
 }
 const CUP_STAND = { key: null, z: 0 };
 /* a step stool under the person's feet: lifts them by its height (its height printed on its front) */
-const ladderStand = () => { if (!ladderOn()) return null; const P = dims(); { const so = holder.userData.standOn; if (so && (S.look === 'treadmill' || S.look === 'stairs')) return { y: so.y * S.scale, z: so.z * S.scale }; } if (S.look === 'kick') return { y: (KICK.deck + 0.002) * S.scale, z: -0.33 * S.scale }; if (S.look !== 'ladder') return { y: P.H + 0.0015 * S.scale, z: -P.D / 2 }; /* the soles just on top: level with the deck they flicker into it */ const L = ladderLay(P.W / S.scale, P.D / S.scale, P.H / S.scale); return { y: L.stand.y * S.scale, z: (L.stand.zf - L.stand.d / 2 - 0.01) * S.scale }; }; // the tread stood on, its middle (product frame)
+const ladderStand = () => { if (!ladderOn()) return null; const P = dims(); { const so = holder.userData.standOn; if (so && (S.look === 'treadmill' || S.look === 'stairs')) return { y: so.y * S.scale, z: so.z * S.scale, x: (so.x || 0) * S.scale }; } if (S.look === 'kick') return { y: (KICK.deck + 0.002) * S.scale, z: -0.33 * S.scale }; if (S.look !== 'ladder') return { y: P.H + 0.0015 * S.scale, z: -P.D / 2 }; /* the soles just on top: level with the deck they flicker into it */ const L = ladderLay(P.W / S.scale, P.D / S.scale, P.H / S.scale); return { y: L.stand.y * S.scale, z: (L.stand.zf - L.stand.d / 2 - 0.01) * S.scale }; }; // the tread stood on, its middle (product frame)
 /* a top loader too high to lean into (a child): a step under the feet, high enough that the hips come up over the deck and the body leans over it, in 5 cm steps */
 const washStep = () => { if (!(S.source === 'box' && S.look === 'washer' && S.style === 'top' && S.place === 'floor' && S.mode === 'use' && !carried() && dv('wact') === 'load' && S.A && !S.A.seated && S.posture !== 'sit')) return 0; const dk = dims().H - 0.12 * S.scale; return S.A.shoulderY >= dk + 0.34 ? 0 : Math.max(0.05, Math.ceil((dk + 0.02 - S.A.hipY) / 0.05 - 1e-6) * 0.05); };
 const stepH = () => { const ls = ladderStand(); if (ls) return ls.y; return (S.step || 0) > 0 && S.A && !S.A.seated && S.posture !== 'sit' ? S.step / 1000 : washStep(); };
@@ -5100,7 +5100,7 @@ function layoutHuman() {
   GAP_NOW = null; layoutHuman0(); placeSpecial();
   { const sp = typeof sidePos === 'function' ? sidePos() : null; if (sp && sp !== 'center' && S.A && !carried() && (S.place === 'wall' || S.place === 'floor')) { const left = new V3(1, 0, 0).applyQuaternion(human.quaternion); human.position.addScaledVector(left, (sp === 'left' ? -1 : 1) * ((S.w / 2000) * S.scale + 0.25)); } } // the shelf to the person's left or right: they stand beside it
   const ls = ladderStand(), fr = S.A && S.A.seated && S.A.footrest && S.A.footrest.step ? S.A.footrest : null, h = ls ? 0 : fr ? fr.y : stepH();
-  if (ls) human.position.set(0, ls.y, ls.z + 0.3 * S.A.footL); // on the ladder's tread, the balls of the feet on it
+  if (ls) human.position.set(ls.x || 0, ls.y, ls.z + 0.3 * S.A.footL); // on the ladder's tread, the balls of the feet on it
   else if (h && !fr) human.position.y += h;
   { const tl = trayLift(); if (tl) human.position.y += tl; } // standing in the shower booth: on its tray, not sunk into it
   const key = h ? `${Math.round(h * 1000)}|${L('발판', 'Step')}|${fr ? 's' : ''}` : '';
