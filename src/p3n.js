@@ -1112,7 +1112,12 @@ function recycleGeo(group, W, D, H) {
 function foodRfidGeo(group, W, D, H) {
   const own = meshIn(group), m = pubMats(), hole = binDark(), td = Math.min(0.16, D * 0.25), bh = Math.min(0.95, H - 0.3), bd = D - td, use = S.mode === 'use', fy = bh - 0.14, fd = 0.15; // fy..bh: the sloped panel at the front, fd deep
   own(new RoundedBoxGeometry(W, fy, bd, 3, 0.015).translate(0, fy / 2, -bd / 2), mats.foam); // the body with the bucket inside
-  own(new RoundedBoxGeometry(W, bh - fy + 0.02, bd - fd, 3, 0.012).translate(0, fy - 0.02 + (bh - fy + 0.02) / 2, -fd - (bd - fd) / 2), mats.foam); // the upper body behind the panel
+  const ld = bd - fd - 0.01, iw = W - 0.1, ml = ld - 0.08, mzc = -bd + ld / 2, wellD = Math.min(0.12, bh - fy - 0.005); // the mouth: iw × ml, centred at mzc, a dark well under it
+  { const rs = (x0, y0, w, h, r, P) => { P.moveTo(x0 + r, y0); P.lineTo(x0 + w - r, y0); P.quadraticCurveTo(x0 + w, y0, x0 + w, y0 + r); P.lineTo(x0 + w, y0 + h - r); P.quadraticCurveTo(x0 + w, y0 + h, x0 + w - r, y0 + h); P.lineTo(x0 + r, y0 + h); P.quadraticCurveTo(x0, y0 + h, x0, y0 + h - r); P.lineTo(x0, y0 + r); P.quadraticCurveTo(x0, y0, x0 + r, y0); return P; }, b = 0.006;
+    const sh = rs(-W / 2 + b, fd + b, W - 2 * b, bd - fd - 2 * b, 0.01, new THREE.Shape()); sh.holes.push(rs(-iw / 2 - b, -mzc - ml / 2 - b, iw + 2 * b, ml + 2 * b, 0.012, new THREE.Path())); // y here is −z
+    own(new THREE.ExtrudeGeometry(sh, { depth: bh - fy + 0.02 - 2 * b, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: 2, curveSegments: 8 }).rotateX(-Math.PI / 2).translate(0, fy - 0.02 + b, 0), mats.foam); } // the upper body behind the panel, open through its top where the mouth is
+  own(new THREE.BoxGeometry(iw, wellD, ml).translate(0, bh - wellD / 2, mzc), new THREE.MeshStandardMaterial({ color: 0x1a1b1d, roughness: 0.8, side: THREE.BackSide })); // the well under the mouth, dark inside
+  own(new THREE.BoxGeometry(iw - 0.01, 0.003, ml - 0.01).translate(0, bh - wellD + 0.003, mzc), new THREE.MeshStandardMaterial({ color: 0x2b2c2f, roughness: 0.6, metalness: 0.4 })); // the grate at its bottom, into the bucket
   const a = Math.atan2(fd, bh - fy), sl = Math.hypot(fd, bh - fy), pg = new THREE.Group(); pg.position.set(0, fy, 0); pg.rotation.x = -a; group.add(pg); const po = meshIn(pg);
   po(new RoundedBoxGeometry(W, sl, 0.03, 3, 0.012).translate(0, sl / 2, -0.015), mats.foam); // the sloped panel
   po(new RoundedBoxGeometry(W * 0.5, 0.06, 0.008, 2, 0.003).translate(-W * 0.12, sl * 0.55, 0.002), m.black); po(new THREE.PlaneGeometry(W * 0.45, 0.045).translate(-W * 0.12, sl * 0.55, 0.0065), screenLit()); // the display (weight, fee)
@@ -1120,10 +1125,10 @@ function foodRfidGeo(group, W, D, H) {
   own(new RoundedBoxGeometry(W, H - bh + 0.02, td, 3, 0.015).translate(0, bh - 0.02 + (H - bh + 0.02) / 2, -bd - td / 2), mats.foam); // the back tower
   own(new THREE.PlaneGeometry(W * 0.62, W * 0.31).translate(0, bh + (H - bh) * 0.55, -bd + 0.001), binLabel(L('음식물', 'Food waste'), '#2f9b57')); // its sign
   own(new THREE.BoxGeometry(W - 0.08, fy - 0.14, 0.003).translate(0, 0.06 + (fy - 0.14) / 2, 0.0015), new THREE.MeshStandardMaterial({ color: 0xe9e3dc, roughness: 0.7 })); own(new RoundedBoxGeometry(0.16, 0.025, 0.025, 2, 0.008).translate(0, fy - 0.12, 0.012), m.steel); // the service door and its handle
-  const ld = bd - fd - 0.01, iw = W - 0.1; own(new THREE.BoxGeometry(iw, 0.004, ld - 0.08).translate(0, bh + 0.001, -bd + ld / 2), hole); // the mouth under the lid
+  void hole;
   const lid = new THREE.Group(); lid.position.set(0, bh, -bd); lid.rotation.x = use ? -1.3 : 0; group.add(lid); const lo = meshIn(lid);
   lo(new RoundedBoxGeometry(W - 0.02, 0.03, ld, 3, 0.012).translate(0, 0.015, ld / 2), mats.foam); lo(new RoundedBoxGeometry(0.2, 0.02, 0.03, 2, 0.008).translate(0, 0.02, ld - 0.005), m.black); // the lid and its front lip
-  if (use) own(new THREE.BoxGeometry(iw - 0.02, 0.003, ld - 0.1).translate(0, bh - 0.25, -bd + ld / 2), new THREE.MeshStandardMaterial({ color: 0x5a4a3a, roughness: 1 })); // scraps down in the bucket
+  if (use) own(new THREE.BoxGeometry(iw * 0.5, 0.004, ml * 0.4).translate(-iw * 0.12, bh - wellD + 0.007, mzc + ml * 0.1), new THREE.MeshStandardMaterial({ color: 0x5a4a3a, roughness: 1 })); // scraps on the grate
   group.userData.ctrlPt = new V3(rx, fy + Math.cos(a) * rr, -Math.sin(a) * rr + 0.01); group.userData.ctrlTilt = a; // the card reader
 }
 function binChuteGeo(group, W, D, H) {
@@ -1134,13 +1139,13 @@ function binChuteGeo(group, W, D, H) {
   const dw = Math.min(0.42, W * 0.62), dh = 0.32, dy = 0.86, dz = cz + D / 2 - 0.006, zb = cz + (D / 2) * Math.sqrt(Math.max(0, 1 - ((dw + 0.08) / 2 / R) ** 2)) - 0.01; // the hopper door's frame, a flat-faced housing standing just proud of the round column, back to where its edges meet it
   own(new RoundedBoxGeometry(dw + 0.08, dh + 0.24, dz + 0.01 - zb, 3, 0.015).translate(0, dy + dh / 2 - 0.07, (dz + 0.01 + zb) / 2), m.steel); // (the label's plate under the door is part of it)
   own(new THREE.BoxGeometry(dw, dh, 0.004).translate(0, dy + dh / 2, dz + 0.0105), hole); // its dark throat
-  const door = new THREE.Group(); door.position.set(0, dy, dz + 0.012); door.rotation.x = use ? 0.75 : 0; group.add(door); const d = meshIn(door);
+  const door = new THREE.Group(); door.position.set(0, dy, dz + 0.012); group.add(door); group.userData.canopy = { set: (e) => { door.rotation.x = 0.75 * e; }, dur: 0.9 }; /* Play pulls it open, Play again lets it fall shut */ const d = meshIn(door);
   d(new RoundedBoxGeometry(dw - 0.006, dh - 0.006, 0.02, 3, 0.006).translate(0, dh / 2, 0.01), m.steel); // the door, hinged at its foot, tipping out like a drawer
   { const th = 0.75, V2 = THREE.Vector2, tri = new THREE.Shape([new V2(0, 0), new V2(0, dh - 0.01), new V2(-(dh - 0.01) * Math.sin(th), (dh - 0.01) * Math.cos(th))]); for (const s of [-1, 1]) d(new THREE.ExtrudeGeometry(tri, { depth: 0.006, bevelEnabled: false }).rotateY(-Math.PI / 2).translate(s * (dw / 2 - 0.012) + 0.003, 0, 0), m.steel); } // the hopper's side wedges, closing the gap when it tips out
   d(new RoundedBoxGeometry(dw * 0.6, 0.03, 0.035, 2, 0.01).translate(0, dh - 0.03, 0.035), m.black); // the handle along its top
   const ry = dy + dh + 0.17, fz = cz + D / 2 + 0.002; own(new RoundedBoxGeometry(0.16, 0.12, 0.04, 2, 0.008).translate(0, ry, fz - 0.01), m.black); own(new THREE.PlaneGeometry(0.12, 0.05).translate(0, ry + 0.02, fz + 0.0105), screenLit()); own(new THREE.TorusGeometry(0.014, 0.0025, 8, 32).translate(0, ry - 0.033, fz + 0.011), m.lit); // the card reader and its little screen
   own(new THREE.PlaneGeometry(0.2, 0.1).translate(0, dy - 0.12, dz + 0.0105), binLabel(L('일반쓰레기', 'General'), '#4a4b4d'));
-  const hp = new V3(0, dy + (dh - 0.03) * Math.cos(use ? 0.75 : 0), dz + 0.012 + 0.052 + (dh - 0.03) * Math.sin(use ? 0.75 : 0)); group.userData.ctrlPt = hp; // the handle you pull
+  const hp = new V3(0, dy + dh - 0.03, dz + 0.012 + 0.052); group.userData.ctrlPt = hp; void use; // the handle you pull, on the shut door
 }
 /* cleaning tools held by a pole: a cordless stick vacuum (in use, its wand off for handheld, or docked in a floor station), a broom, a mop (string or flat). userData.grip: where the hand closes (p), the grip's axis top to bottom (ax), the rod's radius (r); two: a second hand lower down the pole */
 const cylAt = (p0, p1, r0, r1 = r0, seg = 24) => { const d = p1.clone().sub(p0), L = d.length(); return new THREE.CylinderGeometry(r1, r0, L, seg).translate(0, L / 2, 0).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), d.normalize())).translate(p0.x, p0.y, p0.z); }; // from p0 (radius r0) to p1 (r1)
