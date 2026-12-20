@@ -46,7 +46,7 @@ function topWasherGeo(group, W, D, H) {
   L(new RoundedBoxGeometry(0.12, 0.012, 0.025, 2, 0.005).translate(0, 0.016, D - cd - 0.035), M.dark); // its grip at the front
   const cg = new THREE.Group(); cg.position.set(0, dk, -D + cd); group.add(cg); const C = meshIn(cg), ch = H - dk; // the console: higher at the back, its face sloping toward you
   const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(-cd, 0); sh.lineTo(-cd, ch); sh.lineTo(-0.035, ch); sh.lineTo(0, ch * 0.35); sh.lineTo(0, 0);
-  C(new THREE.ExtrudeGeometry(sh, { depth: W, bevelEnabled: false }).rotateY(Math.PI / 2).translate(-W / 2, 0, 0), mats.foam);
+  C(new THREE.ExtrudeGeometry(sh, { depth: W, bevelEnabled: false }).rotateY(-Math.PI / 2).translate(W / 2, 0, 0), mats.foam); // behind the lid's hinge, over the back of the cabinet
   const fa = Math.atan2(ch * 0.65, 0.035), fy = ch * 0.67, fz = -0.018, nrm = new V3(0, Math.cos(fa), Math.sin(fa)).normalize(); // the console's sloping face
   const pnl = new THREE.Group(); pnl.position.set(0, fy, fz); pnl.quaternion.setFromUnitVectors(new V3(0, 0, 1), nrm); cg.add(pnl); const Pn = meshIn(pnl);
   Pn(new THREE.PlaneGeometry(W * 0.3, ch * 0.4).translate(0, 0, 0.004), darkGloss); // the display

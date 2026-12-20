@@ -926,7 +926,7 @@ function tableGeo(group, style, W, D, H, mat, keys = true, mouseX = 0.3) { // ke
     K.box(bw, y1 - y0, back, 0, (y0 + y1) / 2, -(fr + bd) - back / 2);
     T.box(W - 0.01, kick, D - ov - kd, 0, kick / 2, -(ov + kd) - (D - ov - kd) / 2); // toe kick
     for (const sx of [-1, 1]) K.box(W / 2 - 0.004, H - t - kick - 0.008, dr, (sx * W) / 4, kick + (H - t - kick) / 2, -ov - dr / 2, 0, 0.003);
-    for (const sx of [-1, 1]) X.rod(new V3(sx * 0.035, H - t - 0.07, -ov + 0.012), new V3(sx * 0.035, H - t - 0.2, -ov + 0.012), 0.006);
+    for (const sx of [-1, 1]) { X.rod(new V3(sx * 0.035, H - t - 0.07, -ov + 0.012), new V3(sx * 0.035, H - t - 0.2, -ov + 0.012), 0.006); for (const y of [H - t - 0.08, H - t - 0.19]) X.rod(new V3(sx * 0.035, y, -ov - 0.001), new V3(sx * 0.035, y, -ov + 0.012), 0.004); } // the bar pulls on their standoffs
     K.box(W, t, fr, 0, H - t / 2, -fr / 2); // counter around the bowl
     K.box(W, t, back, 0, H - t / 2, -(fr + bd) - back / 2);
     for (const sx of [-1, 1]) K.box((W - bw) / 2, t, bd, sx * (bw / 2 + (W - bw) / 4), H - t / 2, bz);
@@ -937,7 +937,7 @@ function tableGeo(group, style, W, D, H, mat, keys = true, mouseX = 0.3) { // ke
     const zf = -(fr + bd) - back / 2; // gooseneck faucet on the back ledge
     X.cyl(0.024, 0.028, 0.06, 0, H + 0.03, zf, 20);
     X.mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(0, H + 0.05, zf), new V3(0, H + 0.24, zf), new V3(0, H + 0.33, zf + 0.06), new V3(0, H + 0.31, zf + 0.16), new V3(0, H + 0.25, zf + 0.2)]), 40, 0.012, 12), 0, 0, 0);
-    X.box(0.012, 0.012, 0.08, 0.035, H + 0.075, zf + 0.025);
+    X.box(0.012, 0.012, 0.08, 0.03, H + 0.045, zf + 0.025); // the lever, out of the base's side
     group.userData.sink = { tip: new V3(0, H + 0.245, zf + 0.2), bottom: H - depth };
     return;
   }
@@ -2570,7 +2570,7 @@ function lampGeo(group, W, D, H, floor) {
   part('받침', 'Base'); own(filletLathe(br, br * (floor ? 0.92 : 0.9), bh, (+dv('rad') || 0) / 1000, 48).translate(0, 0, cz), stemMat());
   part('기둥', 'Stem'); own(new THREE.CylinderGeometry(pr, pr, top - bh + 0.002, 24).translate(0, bh - 0.001 + (top - bh + 0.002) / 2, cz), stemMat());
   const by = lampShadeParts(own, form, W, D, shH, H - shH, cz, shadeMat(dv('smat') || 'fabric'), dv('pleat') === 'on' && form !== 'cube');
-  if (floor && by != null) { part('살', 'Spokes'); const [rt, rb] = shadeR(form), r = (rb + (rt - rb) * 0.45) * 0.97; for (const a of [0, 2.1, 4.2]) own(new THREE.CylinderGeometry(0.003, 0.003, 1).scale(1, (2 * r) / Math.hypot(Math.cos(a) / W, Math.sin(a) / D), 1).rotateZ(Math.PI / 2).rotateY(a).translate(0, by, cz), stemMat()); } // the spokes from the bulb holder out to the shade, each side
+  if (by != null) { part('살', 'Spokes'); const [rt, rb] = shadeR(form), r = (rb + (rt - rb) * 0.45) * 0.99; for (const a of [0, 2.1, 4.2]) own(new THREE.CylinderGeometry(0.003, 0.003, 1).scale(1, (2 * r) / Math.hypot(Math.cos(a) / W, Math.sin(a) / D), 1).rotateZ(Math.PI / 2).rotateY(a).translate(0, by, cz), stemMat()); } // the spokes from the bulb holder out to the shade, each side
   void R;
 }
 function buildProduct() {
@@ -3936,7 +3936,7 @@ function hoopGeo(group, W, D, H) {
   const own = meshIn(group), white = new THREE.MeshStandardMaterial({ color: 0xcfdbe3, transparent: true, opacity: 0.7, roughness: 0.15 }), dark = new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.5 }), rim = 3.05 * (H / 3.95), rr = 0.2286, bz = -2 * rr - 0.15, pz = -D + 0.45;
   own(new RoundedBoxGeometry(1.0, 0.45, 0.9, 3, 0.05).translate(0, 0.225, -D + 0.45), mats.foam); // the base
   own(new THREE.BoxGeometry(0.12, rim + 0.1, 0.12).translate(0, (rim + 0.1) / 2 + 0.3, pz), dark); // the pole
-  own(rodGeo(new V3(0, rim + 0.3, pz), new V3(0, rim + 0.1, bz - 0.029), 0.04), dark); own(rodGeo(new V3(0, rim - 0.2, pz), new V3(0, rim + 0.05, bz - 0.029), 0.035), dark); own(new THREE.BoxGeometry(0.3, 0.34, 0.012).translate(0, rim + 0.1, bz - 0.0235), dark); // the arm out to the board, bolted to a plate on its back
+  own(rodGeo(new V3(0, rim + 0.3, pz), new V3(0, rim + 0.1, bz - 0.029), 0.04), dark); own(rodGeo(new V3(0, rim - 0.2, pz), new V3(0, rim + 0.05, bz - 0.029), 0.035), dark); own(new THREE.BoxGeometry(0.3, 0.34, 0.02).translate(0, rim + 0.1, bz - 0.02), dark); // the arm out to the board, bolted to a plate on its back
   const bh = H - rim + 0.15, by = (H + rim - 0.15) / 2, edge = new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.5 });
   own(new THREE.BoxGeometry(W - 0.06, bh - 0.06, 0.02).translate(0, by, bz), white); // the board, clear acrylic tinted so it reads on a white page
   for (const sy of [-1, 1]) own(new THREE.BoxGeometry(W, 0.03, 0.035).translate(0, by + sy * (bh / 2 - 0.015), bz), edge); for (const sx of [-1, 1]) own(new THREE.BoxGeometry(0.03, bh, 0.035).translate(sx * (W / 2 - 0.015), by, bz), edge); // its frame
@@ -3998,16 +3998,16 @@ const DW_DOOR = { a: null };
 function dishwasherGeo(group, W, D, H) {
   const ct = S.preset === 'dishwasherT' || H < 0.6, own = meshIn(group), inox = new THREE.MeshStandardMaterial({ color: 0xd3d6da, metalness: 0.3, roughness: 0.35 }), bi = !ct && typeof kitSlot === 'function' && kitSlot() === 'built', top = ct ? 0.02 : bi ? 0.004 : 0.04, kick = ct ? 0.022 : 0.1, dh = H - top - kick - 0.005;
   if (ct) { const sh = 0.015, dark = new THREE.MeshStandardMaterial({ color: 0x2b2c2e, roughness: 0.8 }); // a countertop one: its own cabinet round the tub, on four little feet
-    own(new RoundedBoxGeometry(W, top + 0.004, D - 0.02, 2, 0.006).translate(0, H - (top + 0.004) / 2, -D / 2 - 0.01), mats.foam); for (const sx of [-1, 1]) own(new RoundedBoxGeometry(sh, H - kick, D - 0.02, 2, 0.004).translate(sx * (W / 2 - sh / 2), kick + (H - kick) / 2, -D / 2 - 0.01), mats.foam);
+    own(new RoundedBoxGeometry(W, top + 0.004, D - 0.008, 2, 0.006).translate(0, H - (top + 0.004) / 2, -D / 2 - 0.004), mats.foam); for (const sx of [-1, 1]) own(new RoundedBoxGeometry(sh, H - kick, D - 0.02, 2, 0.004).translate(sx * (W / 2 - sh / 2), kick + (H - kick) / 2, -D / 2 - 0.01), mats.foam);
     own(new THREE.BoxGeometry(W, H - kick, sh).translate(0, kick + (H - kick) / 2, -D + sh / 2), mats.foam); own(new THREE.BoxGeometry(W - 2 * sh, 0.012, D - 0.03).translate(0, kick + 0.006, -D / 2 - 0.015), mats.foam);
     for (const sx of [-1, 1]) for (const z of [-0.05, -D + 0.05]) own(new THREE.CylinderGeometry(0.012, 0.014, kick, 16).translate(sx * (W / 2 - 0.05), kick / 2, z), dark); }
   else if (bi) own(new THREE.BoxGeometry(W - 0.01, top, D - 0.02).translate(0, H - top / 2, -D / 2), new THREE.MeshStandardMaterial({ color: 0x2b2c2e, roughness: 0.8 })); // in a kitchen: its own top only, under the kitchen's worktop
   else { own(new THREE.BoxGeometry(W + 0.04, top, D + 0.02).translate(0, H - top / 2, -D / 2 + 0.01), TOP_MAT.ceramic); // the worktop over it
-    own(new THREE.BoxGeometry(W, kick - 0.01, 0.02).translate(0, (kick - 0.01) / 2, -0.06), new THREE.MeshStandardMaterial({ color: 0x2b2c2e, roughness: 0.8 })); } // the plinth
+    own(new THREE.BoxGeometry(W, kick - 0.004, 0.02).translate(0, (kick - 0.004) / 2, -0.06), new THREE.MeshStandardMaterial({ color: 0x2b2c2e, roughness: 0.8 })); } // the plinth
   const tz = -0.04, inner = (w, h, d, x, y, z) => own(new THREE.BoxGeometry(w, h, d).translate(x, y, z), inox);
   inner(W - 0.02, 0.01, D - 0.06, 0, kick, tz - (D - 0.06) / 2); inner(W - 0.02, 0.01, D - 0.06, 0, kick + dh, tz - (D - 0.06) / 2); inner(W - 0.02, dh, 0.01, 0, kick + dh / 2, -D + 0.02); for (const sx of [-1, 1]) inner(0.01, dh, D - 0.06, sx * (W / 2 - 0.015), kick + dh / 2, tz - (D - 0.06) / 2); // the tub
   const rack = new THREE.MeshStandardMaterial({ color: 0x9aa0a6, metalness: 0.5, roughness: 0.4 });
-  for (const ry of [kick + 0.06, kick + dh * 0.55]) { const rw = W - 0.08, rd = D - 0.14, rz = tz - 0.02 - rd / 2; for (const [a, b] of [[new V3(-rw / 2, ry, rz - rd / 2), new V3(rw / 2, ry, rz - rd / 2)], [new V3(-rw / 2, ry, rz + rd / 2), new V3(rw / 2, ry, rz + rd / 2)], [new V3(-rw / 2, ry, rz - rd / 2), new V3(-rw / 2, ry, rz + rd / 2)], [new V3(rw / 2, ry, rz - rd / 2), new V3(rw / 2, ry, rz + rd / 2)], [new V3(-rw / 2, ry + 0.08, rz + rd / 2), new V3(rw / 2, ry + 0.08, rz + rd / 2)]]) own(rodGeo(a, b, 0.003), rack); for (let i = 1; i < 9; i++) own(rodGeo(new V3(-rw / 2 + rw * i / 9, ry, rz - rd / 2), new V3(-rw / 2 + rw * i / 9, ry, rz + rd / 2), 0.002), rack); } // the racks
+  for (const ry of [kick + 0.06, kick + dh * 0.55]) { const rw = W - 0.08, rd = D - 0.14, rz = tz - 0.02 - rd / 2; for (const [a, b] of [[new V3(-rw / 2, ry, rz - rd / 2), new V3(rw / 2, ry, rz - rd / 2)], [new V3(-rw / 2, ry, rz + rd / 2), new V3(rw / 2, ry, rz + rd / 2)], [new V3(-rw / 2, ry, rz - rd / 2), new V3(-rw / 2, ry, rz + rd / 2)], [new V3(rw / 2, ry, rz - rd / 2), new V3(rw / 2, ry, rz + rd / 2)], [new V3(-rw / 2, ry + 0.08, rz + rd / 2), new V3(rw / 2, ry + 0.08, rz + rd / 2)]]) own(rodGeo(a, b, 0.003), rack); for (const [a, b] of [[new V3(-rw / 2, ry + 0.08, rz - rd / 2), new V3(rw / 2, ry + 0.08, rz - rd / 2)], ...[-1, 1].flatMap((sx) => [[new V3(sx * rw / 2, ry + 0.08, rz - rd / 2), new V3(sx * rw / 2, ry + 0.08, rz + rd / 2)], ...[-1, 1].map((sz) => [new V3(sx * rw / 2, ry, rz + sz * rd / 2), new V3(sx * rw / 2, ry + 0.08, rz + sz * rd / 2)])])]) own(rodGeo(a, b, 0.003), rack); for (const sx of [-1, 1]) own(new THREE.BoxGeometry(0.022, 0.008, rd).translate(sx * (W / 2 - 0.03), ry, rz), inox); for (let i = 1; i < 9; i++) own(rodGeo(new V3(-rw / 2 + rw * i / 9, ry, rz - rd / 2), new V3(-rw / 2 + rw * i / 9, ry, rz + rd / 2), 0.002), rack); } // the racks: a wire basket each (a rim on four corner posts), on a runner along either side of the tub
   const door = new THREE.Group(); door.position.set(0, kick, 0); door.rotation.x = deg(88) * (DW_DOOR.a ?? 0); group.add(door); group.userData.dwDoor = door; const od = meshIn(door);
   od(new RoundedBoxGeometry(W - 0.004, dh, 0.02, 2, 0.003).translate(0, dh / 2, -0.01), mats.foam); // the door panel, in the kitchen's colour
   od(new THREE.BoxGeometry(W - 0.004, 0.003, 0.018).translate(0, dh + 0.0015, -0.01), new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.5 })); // the control strip on its top edge
@@ -4638,13 +4638,14 @@ function loungeGeo(group, W, D, H, M) {
   const bl = f.head.y; b(sw + 0.04, bl - 0.01, 0.025, 0, (bl - 0.01) / 2, -0.06, wood, 0.012); b(sw - 0.04, bl - 0.03, 0.1, 0, (bl - 0.01) / 2, 0, leather, cr); b(sw - 0.08, 0.006, 0.01, 0, (bl - 0.01) / 2, 0.051, new THREE.MeshStandardMaterial({ color: 0x0c0c0c })); // the back shell, its cushion
   const hg = new THREE.Group(); hg.position.copy(f.head); hg.rotation.x = f.ha; bg.add(hg); const h = rbIn(meshIn(hg));
   h(sw - 0.02, 0.3, 0.025, 0, 0.15, -0.06, wood, 0.012); h(sw - 0.08, 0.29, 0.1, 0, 0.15, 0, leather, cr); // the headrest shell and cushion
+  for (const sx of [-1, 1]) { b(0.03, 0.07, 0.008, sx * sw * 0.25, bl - 0.03, -0.076, alu, 0.002); h(0.03, 0.07, 0.008, sx * sw * 0.25, 0.03, -0.076, alu, 0.002); } // the two metal straps behind, joining the headrest to the back
   if (f.arms && group === holder) group.userData.loungeArms = { ax: sw / 2 + 0.035, y: f.arm + 0.015, z: -0.17 }; // where a sitter's hands rest
   if (f.arms) for (const sx of [-1, 1]) { // the arms on the seat's sides, leather pads on plywood
     const ax = sx * (sw / 2 + 0.035), z0 = -0.12, z1 = -0.12 - 0.42; rb(0.09, 0.022, 0.44, ax, f.arm - 0.035, (z0 + z1) / 2, wood, 0.01); rb(0.08, 0.04, 0.42, ax, f.arm - 0.005, (z0 + z1) / 2, leather, 0.018);
     const m = new THREE.Mesh(tubeGeo, new THREE.MeshStandardMaterial({ color: 0x1a1a1a })); seg(m, new V3(ax, f.arm - 0.045, -0.36), new V3(sx * (sw / 2 - 0.02), f.sp.y - 0.15, -0.38), 0.014); m.castShadow = true; m.userData.own = true; group.add(m);
   }
   if (!f.ott) return;
-  const oz = f.oz, ow = Math.min(sw, 0.66); star(4, 0.3, 0.1, 0, oz); own(new THREE.CylinderGeometry(0.035, 0.04, 0.19, 20).translate(0, 0.175, oz), alu); // the ottoman on its own base, the column up into it
+  const oz = f.oz, ow = Math.min(sw, 0.66); star(4, 0.3, 0.1, 0, oz); own(new THREE.CylinderGeometry(0.035, 0.04, 0.21, 20).translate(0, 0.185, oz), alu); // the ottoman on its own base, the column up into it
   const og = new THREE.Group(); og.position.set(0, f.oh, oz); og.rotation.x = deg(-4); group.add(og); const o = rbIn(meshIn(og));
   o(ow, 0.025, 0.53, 0, -0.105, 0, wood, 0.012); o(ow - 0.05, 0.1, 0.5, 0, -0.05, 0, leather, cr); o(ow - 0.09, 0.006, 0.01, 0, 0.0, 0, new THREE.MeshStandardMaterial({ color: 0x0c0c0c }));
 }
@@ -4732,12 +4733,12 @@ function bikeGeo(group, W, D, H, M) {
     own(new THREE.TorusGeometry(b.r - 0.016, 0.016, 12, 64).rotateY(Math.PI / 2).translate(0, b.r, z), mats.tire); // the tyre
     own(new THREE.TorusGeometry(b.r - 0.036, 0.007, 8, 64).rotateY(Math.PI / 2).translate(0, b.r, z), steel); // the rim
     own(new THREE.CylinderGeometry(0.02, 0.02, 0.1, 16).rotateZ(Math.PI / 2).translate(0, b.r, z), steel); // the hub
-    const sp = []; for (let i = 0; i < 24; i++) { const t = (i / 24) * Math.PI * 2, x = i % 2 ? 0.04 : -0.04, L = b.r - 0.04; sp.push([new THREE.CylinderGeometry(0.0012, 0.0012, Math.hypot(L, 0.04), 4).translate(0, Math.hypot(L, 0.04) / 2, 0).rotateZ(Math.atan2(-x, L)).rotateX(t), new THREE.Matrix4().makeTranslation(x, b.r, z)]); }
+    const sp = []; for (let i = 0; i < 24; i++) { const t = (i / 24) * Math.PI * 2, x = i % 2 ? 0.04 : -0.04, L = b.r - 0.04; sp.push([new THREE.CylinderGeometry(0.0012, 0.0012, Math.hypot(L, 0.04), 4).translate(0, Math.hypot(L, 0.04) / 2, 0).rotateZ(Math.atan2(x, L)).rotateX(t), new THREE.Matrix4().makeTranslation(x, b.r, z)]); }
     own(mergeGeo(sp), steel); // the spokes, laced to either side of the hub
   };
   wheel(b.zf); wheel(b.zr);
   const rear = new V3(0, b.r, b.zr), headLo = b.crown.clone().add(new V3(0, 0.02, 0));
-  tube(b.bb, b.seatTop, tr); tube(b.bb, headLo, tr * 1.15); tube(b.seatTop.clone().add(new V3(0, -0.02, 0)), b.headTop.clone().add(new V3(0, -0.03, 0)), tr * 0.95); tube(b.crown, b.headTop, tr * 1.3); // seat tube, down tube, top tube, head tube
+  tube(b.bb, b.seatTop, tr); tube(b.bb, headLo, tr * 1.15); tube(b.seatTop.clone().add(new V3(0, -0.02, 0)), b.headTop.clone().add(new V3(0, -0.03, 0)), tr * 0.95); tube(b.crown, b.headTop, tr * 1.3); tube(b.crown.clone().add(new V3(-0.05, 0, 0)), b.crown.clone().add(new V3(0.05, 0, 0)), tr * 0.8); // seat tube, down tube, top tube, head tube, the fork's crown under it
   for (const s of [-1, 1]) { const ax = rear.clone().add(new V3(s * 0.065, 0, 0)); tube(b.bb.clone().add(new V3(s * 0.04, 0, 0)), ax, tr * 0.6); tube(b.seatTop.clone().add(new V3(s * 0.02, -0.02, 0)), ax, tr * 0.55); tube(b.crown.clone().add(new V3(s * 0.05, 0, 0)), new V3(s * 0.05, b.r, b.zf), tr * 0.7); } // stays and fork blades
   tube(b.seatTop, b.saddle.clone().add(new V3(0, -0.03, 0.02)), 0.0135, steel); // the seat post, out as far as the saddle height takes it
   const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.quadraticCurveTo(0.03, 0.005, 0.035, 0.08); sh.quadraticCurveTo(0.085, 0.2, 0.075, 0.27); sh.quadraticCurveTo(0, 0.29, -0.075, 0.27); sh.quadraticCurveTo(-0.085, 0.2, -0.035, 0.08); sh.quadraticCurveTo(-0.03, 0.005, 0, 0);
@@ -4747,7 +4748,7 @@ function bikeGeo(group, W, D, H, M) {
   for (const s of [-1, 1]) own(new THREE.CylinderGeometry(0.017, 0.017, 0.13, 20).rotateZ(Math.PI / 2).translate(s * (hw - 0.065), b.bar.y, b.bar.z), mats.tire); // the grips
   group.userData.bikeBars = { x: hw - 0.07, y: b.bar.y, z: b.bar.z, r: 0.017 };
   own(new THREE.TorusGeometry(0.095, 0.004, 8, 48).rotateY(Math.PI / 2).translate(-0.055, b.bb.y, b.bb.z), steel); // the chainring, on the right
-  own(new THREE.CylinderGeometry(0.03, 0.03, 0.09, 20).rotateZ(Math.PI / 2).translate(0, b.bb.y, b.bb.z), dark);
+  own(new THREE.CylinderGeometry(0.03, 0.03, 0.09, 20).rotateZ(Math.PI / 2).translate(0, b.bb.y, b.bb.z), dark); own(new THREE.CylinderGeometry(0.009, 0.009, 0.146, 12).rotateZ(Math.PI / 2).translate(0, b.bb.y, b.bb.z), dark); // the bottom bracket, its axle out to the cranks
   for (const [pd, s] of [[b.pedR, -1], [b.pedL, 1]]) { tube(new V3(s * 0.065, b.bb.y, b.bb.z), new V3(s * 0.065, pd.y, pd.z), 0.008, dark); own(new THREE.BoxGeometry(0.09, 0.022, 0.07).translate(pd.x + s * 0.01, pd.y, pd.z), dark); } // cranks and pedals
   if (dv('btrain') === 'on' && b.r <= 0.26) { const tw = 0.06 + b.r * 0.12, tx = Math.max(0.16, b.r * 0.85); for (const s of [-1, 1]) { const ax = new V3(s * 0.06, b.r, b.zr), hub = new V3(s * tx, tw + 0.012, b.zr + 0.03); tube(ax, new V3(s * (tx - 0.02), b.r * 0.55, b.zr + 0.02), 0.009, steel); tube(new V3(s * (tx - 0.02), b.r * 0.55, b.zr + 0.02), hub, 0.009, steel); // the bracket out and down from the rear axle
       own(new THREE.TorusGeometry(tw - 0.012, 0.012, 10, 32).rotateY(Math.PI / 2).translate(hub.x, hub.y, hub.z), mats.tire); own(new THREE.CylinderGeometry(tw - 0.018, tw - 0.018, 0.016, 24).rotateZ(Math.PI / 2).translate(hub.x, hub.y, hub.z), new THREE.MeshStandardMaterial({ color: 0xf2f2f0, roughness: 0.5 })); } } // the training wheels, a centimetre off the ground
@@ -4783,12 +4784,12 @@ function scooterGeo(group, own, tube, b, W, H, M, dark) {
   { const fe = []; for (let i = 0; i <= 12; i++) { const a = Math.PI * (0.15 + 0.62 * i / 12); fe.push([b.zf + Math.cos(a) * (b.r + 0.05), b.r + Math.sin(a) * (b.r + 0.05)]); } for (let i = 12; i >= 0; i--) { const a = Math.PI * (0.15 + 0.62 * i / 12); fe.push([b.zf + Math.cos(a) * (b.r + 0.025), b.r + Math.sin(a) * (b.r + 0.025)]); } shell(fe, 0.16, 0.01, M, false); } // the front fender
   const dk = b.deck, za = b.zf - 0.12, zs = b.saddle.z, top = b.headTop;
   shell([[za + 0.03, dk - 0.05], [za + 0.01, dk + 0.12], [za + 0.05, dk + 0.32], [top.z + 0.07, top.y - 0.14], [top.z + 0.02, top.y - 0.03], [top.z - 0.05, top.y - 0.07], [top.z - 0.06, top.y - 0.2], [za - 0.05, dk + 0.3], [za - 0.08, dk + 0.1], [za - 0.07, dk - 0.05]], 0.44, 0.04); // the leg shield, the apron up to the headset
-  own(new RoundedBoxGeometry(0.36, 0.05, za - 0.15 - (zs + 0.2), 3, 0.02).translate(0, dk - 0.025, (za - 0.15 + zs + 0.2) / 2), M); own(new RoundedBoxGeometry(0.32, 0.006, za - 0.17 - (zs + 0.22), 2, 0.003).translate(0, dk + 0.002, (za - 0.17 + zs + 0.22) / 2), dark); // the floorboard, a rubber mat on it
+  own(new RoundedBoxGeometry(0.36, 0.05, za - 0.06 - (zs + 0.2), 3, 0.02).translate(0, dk - 0.025, (za - 0.06 + zs + 0.2) / 2), M); own(new RoundedBoxGeometry(0.32, 0.006, za - 0.17 - (zs + 0.22), 2, 0.003).translate(0, dk + 0.002, (za - 0.17 + zs + 0.22) / 2), dark); // the floorboard, a rubber mat on it
   const yS = H - 0.07, zt = b.zr - 0.2;
   shell([[zs + 0.24, dk - 0.05], [zs + 0.21, dk + 0.08], [zs + 0.14, yS - 0.06], [zs - 0.05, yS - 0.005], [zt + 0.16, yS + 0.03], [zt + 0.01, yS - 0.01], [zt - 0.04, yS - 0.1], [b.zr - 0.02, b.r + 0.22], [b.zr + 0.15, b.r + 0.1], [zs - 0.05, dk - 0.07]], 0.42, 0.07); // the body over the engine, under the seat
   own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(-0.18, yS + 0.01, zs - 0.15), new V3(-0.19, yS + 0.05, zt + 0.15), new V3(-0.12, yS + 0.06, zt - 0.02), new V3(0.12, yS + 0.06, zt - 0.02), new V3(0.19, yS + 0.05, zt + 0.15), new V3(0.18, yS + 0.01, zs - 0.15)]), 48, 0.012, 8, false), chrome); // the grab rail
   { const sp = [[zs + 0.13, yS - 0.01], [zs + 0.12, H - 0.035], [zs - 0.18, H - 0.022], [zs - 0.3, H + 0.025], [zt + 0.06, H + 0.035], [zt + 0.02, yS + 0.02]]; /* drawn 25 mm inside: the bevel rounds it out to the seat height */ const sh = new THREE.Shape(); sh.moveTo(...sp[0]); for (const p of sp.slice(1)) sh.lineTo(...p); own(new THREE.ExtrudeGeometry(sh, { depth: 0.28, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.025, bevelSegments: 4 }).rotateY(-Math.PI / 2).translate(0.14, 0, 0), dark); } // the seat: rider in front, a step up for a passenger
-  own(new RoundedBoxGeometry(0.16, 0.05, 0.03, 2, 0.01).translate(0, yS - 0.04, zt - 0.045), red); // the tail light
+  own(new RoundedBoxGeometry(0.16, 0.05, 0.03, 2, 0.01).translate(0, yS - 0.04, zt - 0.09), red); // the tail light, standing out of the body's tail
   { const ex = new V3(0.2, b.r + 0.02, b.zr + 0.15); own(new THREE.CylinderGeometry(0.05, 0.045, 0.42, 20).rotateX(Math.PI / 2 - 0.12).translate(ex.x, ex.y + 0.04, ex.z + 0.02), alloy); tube(new V3(0.12, dk - 0.05, zs + 0.15), new V3(ex.x, ex.y + 0.06, ex.z + 0.2), 0.022, alloy); } // the exhaust on the right
   own(new RoundedBoxGeometry(0.1, 0.14, 0.32, 2, 0.02).translate(-0.17, b.r + 0.05, b.zr + 0.22), alloy); // the engine case on the left, by the rear wheel
   tube(new V3(-0.14, dk - 0.06, zs + 0.05), new V3(-0.22, 0.012, zs + 0.18), 0.012, alloy); // the side stand, down
@@ -6341,19 +6342,19 @@ function dryGoal(plan, P) { // as one really holds it: the elbow out to the side
     const st = S.style, tail = st === 'tail', rb = st === 'round', rs = 0.43 * hH, ru = 0.56 * hH, rf = 0.52 * hH, HC = P.headCenter, E = HC.clone().addScaledVector(fwd, 0.45 * hH).addScaledVector(up, 0.05 * hH);
     const pp = mir ? new V3(0, L.ay, -D3.D / 2) : tail ? new V3(-D3.W / 2, L.ay, -D3.D / 2) : new V3(0, L.ay, rb ? -D3.D / 2 : -D3.D), eT = 1.03 + (rb ? (D3.W / 2 - 0.004) / (0.47 * hH) : 0);
     const Ws = []; if (mir) { for (const a of [-0.2, -0.14, -0.08, -0.02]) for (const b of [-0.04, 0.02, 0.08, 0.14, 0.2]) for (const c of [0.2, 0.27, 0.34]) Ws.push(P.shR.clone().addScaledVector(side, a).addScaledVector(up, b).addScaledVector(fwd, c)); }
-    else for (const a of [0.09, 0.14, 0.19]) for (const b of [-0.22, -0.15, -0.08, -0.01]) for (const c of [-0.1, -0.04, 0.02, 0.08]) Ws.push(HC.clone().addScaledVector(side, a).addScaledVector(up, b).addScaledVector(fwd, c));
+    else for (const a of [0.09, 0.14, 0.19]) for (const b of [-0.16, -0.1, -0.04, 0.02]) for (const c of [-0.1, -0.04, 0.02, 0.08]) Ws.push(HC.clone().addScaledVector(side, a).addScaledVector(up, b).addScaledVector(fwd, c));
     const qx = [], qz = []; for (let u = -45; u <= 45; u += 15) qx.push([u, new THREE.Quaternion().setFromAxisAngle(new V3(1, 0, 0), deg(u))]); for (let x = -45; x <= 45; x += 15) qz.push([x, new THREE.Quaternion().setFromAxisAngle(new V3(0, 0, 1), deg(x))]);
     const M = new THREE.Matrix4(), one = new V3(1, 1, 1), q = new THREE.Quaternion(), Xp = new V3(), Yp = new V3(), Zp = new V3(), N = new V3(), v = new V3(), n = new V3();
     for (const W of Ws) for (const pf of [-0.3, 0.2, 0.7]) for (const pd of [-0.3, -0.7, -1.2]) {
       const pole = side.clone().addScaledVector(UP, pd).addScaledVector(fwd, pf), rc = armIK(P.shR, W, A, pole), fa = new V3().subVectors(rc.wr, rc.el).normalize(), ua = rc.el.clone().sub(P.shR).normalize(), m = new V3().crossVectors(fa, ua); m.addScaledVector(fa, -m.dot(fa)).normalize();
       v.subVectors(rc.wr, HC); const eW = Math.hypot(v.dot(side) / rs, v.dot(up) / ru, v.dot(fwd) / rf);
-      const bad = rc.wr.distanceTo(W) * 20 + Math.max(0, rc.el.y - rc.wr.y + (mir ? 0.15 : 0.1)) * 14 + Math.max(0, 1.45 - eW) * 12 + Math.max(0, (rc.el.x - P.shR.x) * sx - (mir ? 0.1 : 0.2)) * 10 + (mir ? 0 : Math.max(0, rc.el.y - P.shR.y - 0.08) * 60 + Math.max(0, rc.wr.y - HC.y + 0.04) * 150 + Math.max(0, 0.04 - (rc.el.x - P.shR.x) * sx) * 60 + Math.max(0, rc.el.z - P.shR.z - 0.2) * 40); // a brush: the elbow kept below the shoulder, the fist no higher than the ear // out of reach; the elbow up by the hand; the fist in the head
+      const bad = rc.wr.distanceTo(W) * 20 + Math.max(0, rc.el.y - rc.wr.y + (mir ? 0.15 : 0.14)) * 30 + Math.max(0, P.shR.z + 0.03 - rc.el.z) * 60 + Math.max(0, 1.45 - eW) * 12 + Math.max(0, (rc.el.x - P.shR.x) * sx - (mir ? 0.1 : 0.2)) * 10 + (mir ? 0 : Math.max(0, rc.el.y - P.shR.y - 0.02) * 60 + Math.max(0, rc.wr.y - HC.y - 0.03) * 150 + Math.max(0, 0.04 - (rc.el.x - P.shR.x) * sx) * 60 + Math.max(0, rc.el.z - P.shR.z - 0.2) * 40); // a brush: the elbow kept below the shoulder, the fist no higher than the ear // out of reach; the elbow up by the hand; the fist in the head
       if (best && -bad + (mir ? 20 : 8) < best.sc) continue;
       for (let tw = -120; tw <= 120; tw += 15) { const F0 = handFrame(m.clone().applyAxisAngle(fa, deg(tw)), fa); for (const [u, Qx] of qx) for (const [x, Qz] of qz) {
         q.copy(F0.q).multiply(Qx).multiply(Qz); const e = M.compose(rc.wr, q, one).multiply(rel).elements; Xp.set(e[0], e[1], e[2]); Yp.set(e[4], e[5], e[6]); Zp.set(e[8], e[9], e[10]);
         N.set(e[12], e[13], e[14]).addScaledVector(Xp, pp.x).addScaledVector(Yp, pp.y).addScaledVector(Zp, pp.z);
         let sc = -bad - (tw / 110) ** 2 - (u / 30) ** 2 * 0.5 - (x / 40) ** 2 * 0.6;
-        if (mir) { v.subVectors(N, E); const d = v.length(); v.multiplyScalar(1 / d); sc += 9 * Math.abs(Zp.dot(v)) + 5 * Yp.dot(UP) + 6 * v.dot(fwd) - Math.max(0, 0.26 - d) * 30 - Math.max(0, d - 0.34) * 20 - Math.abs(v.dot(up) + 0.04) * 14 - Math.abs(v.dot(side)) * 25; }
+        if (mir) { v.subVectors(N, E); const d = v.length(); v.multiplyScalar(1 / d); sc += 9 * Math.abs(Zp.dot(v)) + 5 * Yp.dot(UP) + 6 * v.dot(fwd) - Math.max(0, 0.26 - d) * 30 - Math.max(0, d - 0.34) * 20 - Math.abs(v.dot(up) + 0.04) * 14 - Math.max(0, Math.abs(v.dot(side)) - 0.08) * 25; }
         else { v.subVectors(N, HC); const a = v.dot(side), b = v.dot(up), c = v.dot(fwd), eN = Math.hypot(a / rs, b / ru, c / rf); n.set(0, 0, 0).addScaledVector(side, a / rs / rs).addScaledVector(up, b / ru / ru).addScaledVector(fwd, c / rf / rf).normalize();
           sc += (rb ? -4 * Math.abs(Yp.dot(n)) : 8 * (tail ? Xp : Zp).dot(n)) - Math.abs(eN - eT) * 40 - Math.max(0, -0.05 * hH - b) * 120 - Math.max(0, c - 0.05 * hH) * 150 - Math.max(0, -a) * 100 - Math.max(0, rc.wr.y - N.y + 0.01) * 40; } // on the hair above the ear, not over the face; the hand below the brush head, not hanging it down from above
         if (!best || sc > best.sc) best = { sc, q: q.clone(), W: rc.wr.clone(), pole, u, tw, x, bad, N: N.clone(), Yu: Yp.dot(UP), el: rc.el.clone() };
@@ -6573,7 +6574,7 @@ function placeExtras(pose) {
   if (S.place === 'hand' && grip) {
     const P = dims(), e = hr.matrixWorld.elements;
     const X = new V3(e[0], e[1], e[2]).normalize(), Y = new V3(e[4], e[5], e[6]).normalize(), Z = new V3(e[8], e[9], e[10]).normalize();
-    const Yp = Z.clone().negate(), turn = drinkware() || (S.source === 'box' && S.look === 'dryer') ? -1 : 1;
+    const Yp = Z.clone().negate(), turn = plan.palm || drinkware() || (S.source === 'box' && S.look === 'dryer') ? -1 : 1;
     let Xp = (plan.swap ? Y.clone().negate() : X.clone()).multiplyScalar(turn), Zp = (plan.swap ? X.clone() : Y.clone()).multiplyScalar(turn);
     if (pose && S.look === 'tumbler' && S.source === 'box') { // its mouthpiece turns to the lips
       const d = human.localToWorld(mouthPoint(pose.P)).sub(hr.localToWorld(plan.off.clone()));
