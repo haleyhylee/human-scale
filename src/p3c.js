@@ -5333,7 +5333,7 @@ function buildSurface0() {
   } else if (atDesk()) {
     const dl = deskLayout(), g = new THREE.Group();
     g.position.set(-dl.xc, 0, -dl.zf);
-    tableGeo(g, 'desk', dl.W, dl.D, SURF.desk, mats.surfaceTop, dl.kbd || dl.pdisp ? 'mouse' : dl.mouse ? 'keys' : dl.mon ? 'nomon' : !dl.lap, dl.mouseX); // a shade darker than the floor-standing tables, so a white sheet on it shows
+    tableGeo(g, 'desk', dl.W, dl.D, SURF.desk, mats.surfaceTop, dl.pdisp ? false : dl.kbd ? 'mouse' : dl.mouse ? 'keys' : dl.mon ? 'nomon' : !dl.lap, dl.mouseX); // a shade darker than the floor-standing tables, so a white sheet on it shows
     surface.add(g);
     surface.userData.desk = g;
   } else if (S.place === 'wall') { // a plain wall, 120 mm thick, the product hung on its face
