@@ -5703,6 +5703,8 @@ function handKind() {
   if (box && S.look === 'swimring') return P.W - 2 * P.D >= Math.max(S.A.chestW, S.A.hipW) + 0.01 ? 'tube' : 'box'; // too small to go on: carried in front on both palms // a swim ring or a buoy: worn round the waist, both hands holding it up from underneath
   if (box && S.look === 'pillow') return 'hug'; // a cushion: hugged to the chest // a parcel box: carried in both hands from underneath
   if (box && (S.look === 'tote' || S.look === 'hobo' || S.look === 'shopbag')) return 'hang';
+  if (box && S.look === 'cast' && S.style === 'arm') return 'watch'; // an arm cast sits on the forearm as a watch does
+  if (box && (S.look === 'syringe' || S.look === 'hfan')) return 'grip';
   if (box && S.look === 'watch') return 'watch'; // on the wrist // a bag hanging from the hand by its handles
   if (box && S.look === 'pouch') return 'clutch'; // a pouch carried at the side, the hand over it, its back against the hip
   if (box && S.look === 'paper') return Math.max(P.W, P.H) > 0.32 ? 'sheet' : 'face';
@@ -6131,6 +6133,7 @@ function planHands() {
     else if (S.look === 'lightstick' && S.source === 'box') { const hh = P.H - P.W - 0.025 * S.scale; S.plan = objectGrip(HD, { W: P.W * 0.42, D: P.D * 0.42, H: P.H }, true, 0.5 - (hh * 0.45) / P.H); S.plan.lsW = P.W; } // the fist closed round the handle, under the globe
     else if (kind === 'watch') S.plan = { kind: 'watch', hp: restPose() };
     else if ((S.look === 'mic' || S.look === 'trophy') && S.source === 'box') { const g = heldStem(P); S.plan = objectGrip(HD, { W: g.w, D: g.w, H: P.H }, true, 0.5 - g.hc / P.H); S.plan.swap = false; } // the fist round the handle or the stem
+    else if ((S.look === 'syringe' || S.look === 'hfan') && S.source === 'box') { const g = (S.look === 'hfan' ? hfanLay : syringeLay)(P.W, P.D, P.H); S.plan = objectGrip(HD, { W: g.hw, D: g.hd, H: P.H }, true, 0.5 - g.hc / P.H); S.plan.swap = false; } // the fist round the barrel, round the fan's foot
     else if (S.look === 'tapegun' && S.source === 'box') { const g = tapegunLay(P.W, P.D, P.H); S.plan = objectGrip(HD, { W: g.hw, D: g.hd, H: P.H }, true, 0.5 - g.hc / P.H); S.plan.swap = false; } // the fist round the pistol grip
     else if (S.look === 'dryer' && S.source === 'box') { const g = dryerLay(P.W, P.D, P.H); S.plan = objectGrip(HD, { W: g.hw, D: g.hd, H: P.H }, true, 0.5 - g.hc / P.H); S.plan.swap = false; } // the fist round the handle, under the barrel
     else if ((S.look === 'comb' || S.look === 'hmirror') && S.source === 'box') { const g = handLay(S.look, S.style, P.W, P.D, P.H); const gm = (g.hw + g.hd) / 2 * S.scale; S.plan = objectGrip(HD, { W: gm, D: gm, H: P.H }, true, 0.5 - g.hc / P.H); S.plan.dims = { W: g.hw, D: g.hd, H: P.H / S.scale }; S.plan.swap = S.style !== 'tail'; S.plan.palm = S.style !== 'tail'; } // the fist round the handle, the head above it
@@ -6822,6 +6825,10 @@ function placeExtras(pose) {
     const hh = plan.kind === 'clutch' ? hands[1].g : hr; hh.updateMatrixWorld(true);
     const M = hh.matrixWorld.clone().multiply(rel), sc = new V3();
     M.decompose(product.position, product.quaternion, sc);
+  }
+  if (S.place === 'head' && pose && S.source === 'box' && S.look === 'cast' && S.style === 'leg') { // a leg cast: on the right shin, its foot in the boot
+    const lg = pose.P.legs[0], an = new V3(lg.ankle.x, lg.ankle.y, lg.ankle.z), kn = new V3(lg.knee.x, lg.knee.y, lg.knee.z);
+    product.position.copy(human.localToWorld(an.clone())); product.quaternion.copy(human.quaternion).multiply(new THREE.Quaternion().setFromUnitVectors(UP, kn.sub(an).normalize())); holder.scale.setScalar(1);
   }
   if (S.place === 'head' && pose && S.source === 'box' && (S.look === 'medal' || S.look === 'pinmic')) { // round the neck, on the body's axes (the ribbon is made to this person)
     product.position.copy(human.localToWorld(pose.P.neckBase.clone()));

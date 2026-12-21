@@ -51,7 +51,7 @@ function refresh(o = {}) {
   buildBody(S.A, p);
   if (o.rebuild) { anim.fill = 0; anim.open = 0; }
   { const rk = (rowProp() || cmpOn() || storeRowOn()) && rowUnits() ? JSON.stringify(S.row) + (cmpOn() ? 'c' : '') : ''; if (rk !== builtRow) { builtRow = rk; o = { ...o, rebuild: true }; } } // mockups beside the main one come and go with the place (none in the hands or at the desk)
-  if (o.rebuild || S.place === 'head' || S.place === 'back' || S.look === 'backpack' || (S.source === 'box' && S.look === 'watch')) { buildProduct(); glassTune(); } // worn things are fitted to this person
+  if (o.rebuild || S.place === 'head' || S.place === 'back' || S.look === 'backpack' || (S.source === 'box' && (S.look === 'watch' || S.look === 'cast'))) { buildProduct(); glassTune(); } // worn things are fitted to this person
   buildSurface();
   buildChair(S.A);
   S.torsoBack = 0;

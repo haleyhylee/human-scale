@@ -5,13 +5,14 @@ const effReach = () => (S.mode === 'use' && !carried() && !anim.played && anim.p
 const anim = { played: false, reach: 1, pour: 0, fill: 0, lift: 0, open: 0, drink: 0, wave: 0, dry: 0, sweep: 0, sweepB: 0, show: 0, osc: 0, phase: 'idle', t: 0 };
 
 function isFlat(P) { return S.shape === 'box' && S.source === 'box' && Math.min(P.W, P.D) / Math.max(P.W, P.D) < 0.35; }
-const roundGrip = () => S.source === 'box' && (['cyl', 'cup', 'sphere'].includes(S.shape) || S.look === 'lightstick' || S.look === 'racket' || S.look === 'dryer' || S.look === 'tapegun' || S.look === 'comb' || S.look === 'hmirror' || S.look === 'mic' || S.look === 'trophy' || S.look === 'spray' || (['jar', 'pump', 'cream', 'lipstick'].includes(S.look) && dv('form') !== 'cube'));
+const roundGrip = () => S.source === 'box' && (['cyl', 'cup', 'sphere'].includes(S.shape) || S.look === 'lightstick' || S.look === 'racket' || S.look === 'dryer' || S.look === 'tapegun' || S.look === 'syringe' || S.look === 'hfan' || S.look === 'comb' || S.look === 'hmirror' || S.look === 'mic' || S.look === 'trophy' || S.look === 'spray' || (['jar', 'pump', 'cream', 'lipstick'].includes(S.look) && dv('form') !== 'cube'));
 /* the width the fingers close around */
 function gripSize(P) {
   if (S.shape === 'cup') return P.W * (S.style === 'latte' ? 0.72 : S.style === 'glass' ? 0.92 : 1);
   if (S.source === 'box' && S.look === 'lightstick') return P.W * 0.42; // the handle, not the globe
   if (S.source === 'box' && S.look === 'dryer') return dryerLay(P.W, P.D, P.H).hw;
   if (S.source === 'box' && S.look === 'tapegun') return tapegunLay(P.W, P.D, P.H).hw;
+  if (S.source === 'box' && (S.look === 'syringe' || S.look === 'hfan')) return (S.look === 'hfan' ? hfanLay : syringeLay)(P.W, P.D, P.H).hw;
   if (S.source === 'box' && (S.look === 'comb' || S.look === 'hmirror')) return handLay(S.look, S.style, P.W / S.scale, P.D / S.scale, P.H / S.scale).hw * S.scale; // the handle, not the head
   if (S.source === 'box' && (S.look === 'mic' || S.look === 'trophy')) return heldStem(P).w;
   if (S.source === 'box' && S.look === 'racket') return 0.03 * S.scale;
@@ -21,6 +22,10 @@ function gripSize(P) {
   return isFlat(P) ? Math.max(P.W, P.D) : (P.W + P.D) / 2;
 }
 
+const castInfo = (A, add) => { const pr = limbProfiles(A, PERSONAS[S.persona]), st = S.style;
+  if (st === 'leg') add(L('착용', 'Worn'), L(`오른쪽 정강이~발 · 종아리 둘레 약 ${cm1(2 * Math.PI * profAt(pr.leg[1], 0.3))}cm에 맞춰 감아요 · 발은 보행용 깁스 신발`, `Right shin to foot · wound to a calf about ${cm1(2 * Math.PI * profAt(pr.leg[1], 0.3))} cm round · a walking boot over the foot`), 'info');
+  else if (st === 'head') add(L('착용', 'Worn'), L(`이마 위부터 정수리까지 거즈를 감아요 · 머리둘레 약 ${cm1(2.5 * A.headH)}cm`, `Gauze wound from the brow over the crown · head about ${cm1(2.5 * A.headH)} cm round`), 'info');
+  else add(L('착용', 'Worn'), L(`오른쪽 팔꿈치 아래~손목 · 팔뚝 둘레 약 ${cm1(2 * Math.PI * profAt(pr.arm[1], 0.5))}cm에 맞춰 감아요 · 팔을 몸 앞에 들고 있어요`, `Right forearm, elbow to wrist · wound to a forearm about ${cm1(2 * Math.PI * profAt(pr.arm[1], 0.5))} cm round · the arm held in front`), 'info'); };
 function gripCheck(P, A) {
   const span = A.span, flat = isFlat(P), round = roundGrip(), g = gripSize(P), who = pLabel(PERSONAS[S.persona]);
   const okLim = (flat ? 0.4 : round ? 0.38 : 0.3) * span, maxLim = (flat ? 0.5 : 0.48) * span;
@@ -264,7 +269,8 @@ function evaluate() {
       const hb = 0.8 * A.headH, hl = 0.991 * A.headH, gx = (P.W - hb) / 2, gz = (P.D - hl) / 2, g = Math.min(gx, gz), lv = g >= 0.008 && g <= 0.04 ? 'good' : 'warn';
       add(L('머리와 간격', 'Room round the head'), L(`옆 ${mmi(gx)}mm · 앞뒤 ${mmi(gz)}mm${g < 0.008 ? ' · 꽉 껴요' : g > 0.04 ? ' · 헐거워요' : ' · 패드가 들어갈 만큼'}`, `sides ${mmi(gx)} mm · front/back ${mmi(gz)} mm${g < 0.008 ? ', tight' : g > 0.04 ? ', loose' : ', room for the pads'}`), lv);
       add(L('머리 크기', 'Head'), L(`머리 폭 약 ${mmi(hb)}mm · 길이 약 ${mmi(hl)}mm`, `Head about ${mmi(hb)} × ${mmi(hl)} mm`), 'info');
-    } else if (S.source === 'box' && S.look === 'pinmic') add(L('착용', 'Worn'), S.style === 'clip' ? L(`가슴 위쪽(쇄골 아래)에 클립으로 달아요 · 송신기 ${mmi(P.W)}×${mmi(P.D)}×${mmi(P.H)}mm`, `Clipped high on the chest, under the collarbones · transmitter ${mmi(P.W)}×${mmi(P.D)}×${mmi(P.H)} mm`) : L(`마이크는 옷깃에, 송신기는 허리 뒤 벨트에 · 선은 몸을 따라 돌아가요 · 송신기 ${mmi(P.W)}×${mmi(P.D)}×${mmi(P.H)}mm`, `The mic on the collar, the pack on the belt at the back · the cable runs round the body · pack ${mmi(P.W)}×${mmi(P.D)}×${mmi(P.H)} mm`), 'info');
+    } else if (S.source === 'box' && S.look === 'cast') castInfo(A, add);
+    else if (S.source === 'box' && S.look === 'pinmic') add(L('착용', 'Worn'), S.style === 'clip' ? L(`가슴 위쪽(쇄골 아래)에 클립으로 달아요 · 송신기 ${mmi(P.W)}×${mmi(P.D)}×${mmi(P.H)}mm`, `Clipped high on the chest, under the collarbones · transmitter ${mmi(P.W)}×${mmi(P.D)}×${mmi(P.H)} mm`) : L(`마이크는 옷깃에, 송신기는 허리 뒤 벨트에 · 선은 몸을 따라 돌아가요 · 송신기 ${mmi(P.W)}×${mmi(P.D)}×${mmi(P.H)}mm`, `The mic on the collar, the pack on the belt at the back · the cable runs round the body · pack ${mmi(P.W)}×${mmi(P.D)}×${mmi(P.H)} mm`), 'info');
     else add(L('착용', 'Worn'), L(`귀에 꽂아요 · 본체 ${mmi(P.W)}×${mmi(P.D)}×${mmi(P.H)}mm · 귀 길이(약 ${cm1(earLen)}cm)의 ${Math.round((P.H / earLen) * 100)}%`, `In the ear · ${mmi(P.W)}×${mmi(P.D)}×${mmi(P.H)} mm · ${Math.round((P.H / earLen) * 100)}% of the ear's length (about ${cm1(earLen)} cm)`), 'info');
     add(L('크기 감각', 'Size'), sizeTxt, 'info');
     for (const c of out.checks) if (RANK[c.level] > RANK[out.verdict]) out.verdict = c.level;
@@ -288,6 +294,7 @@ function evaluate() {
   }
   if (S.place === 'hand') {
     if (S.shape === 'ring') return ringChecks(out, add, push);
+    if (S.source === 'box' && S.look === 'cast') { castInfo(A, add); add(L('크기 감각', 'Size'), sizeTxt, 'info'); out.summary = out.checks[0].v; return out; }
     if (S.look === 'paper') { // a sheet is pinched at its edge, so there's no grip to fit; compare it with the hand instead
       add(L('들기', 'Holding'), sheetHold() ? L('양손으로 양옆을 잡아요 · 엄지는 앞, 손가락은 뒤 · 눈 앞 40cm쯤에 눕혀 봐요', 'Both hands at the sides · thumbs in front, fingers behind · tilted toward the eyes about 40 cm away') : (cardLike() ? L('오른쪽 끝을 엄지(앞)와 검지(뒤) 사이에 끼워 눈앞에 들어요', 'Pinched at its right end, thumb in front and index finger behind, held up before the eyes') : L('가장자리를 엄지와 손가락 사이에 끼워 들어요', 'Pinched at the edge between thumb and fingers')), 'info');
       const lg = Math.max(P.W, P.H), sh = Math.min(P.W, P.H); // a business card lies wide, a sheet stands tall
