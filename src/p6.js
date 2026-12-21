@@ -86,8 +86,54 @@ function syncGrpToggle() { // an icon: two chevrons closing in to shut every cat
 }
 $('grpToggle').addEventListener('click', () => { const shut = anyOpen(); for (const g of $('presetChips').querySelectorAll('.pgroup')) { const gi = +g.dataset.pg; g.classList.toggle('collapsed', shut); g.querySelector('.gname').setAttribute('aria-expanded', String(!shut)); if (shut) collapsedGroups.add(gi); else collapsedGroups.delete(gi); } syncGrpToggle(); }); // one button: every category shut, or every one open
 /* product search: by name in either language, the size names too, or a category's name for all of it; the matching chips stay, their groups open while searching */
+/* a sentence in the search ("a wheelchair user at the microwave", "어린이가 세면대에서"): who, what and where read out of it, and set in one go */
+const SC_WHO = [['wheel', ['휠체어', '휠체어사용자', '휠체어탄', '휠체어를탄', 'wheelchair']], ['child', ['어린이', '아이', '아기', '유아', '초등학생', '키즈', 'child', 'kid', 'kids']], ['teen', ['청소년', '중학생', '고등학생', 'teen', 'teenager']], ['elderF', ['할머니', '노인여성', '여성노인', 'olderwoman', 'grandma', 'grandmother']], ['elderM', ['할아버지', '노인남성', '남성노인', 'olderman', 'grandpa', 'grandfather']], ['elderF', ['노인', '어르신', '시니어', 'elder', 'elderly', 'senior']], ['adultF', ['여자', '여성', '엄마', 'woman', 'women', 'female', 'mom']], ['adultM', ['남자', '남성', '아빠', 'man', 'men', 'male', 'dad']]];
+const SC_WHERE = [['counter', ['조리대', '주방', '부엌', '카운터', 'counter', 'kitchen']], ['table', ['테이블', '식탁', 'table']], ['desk', ['책상', 'desk']], ['vanity', ['젠다이', '세면대위', 'vanity']], ['wall', ['벽', '벽에', 'wall']], ['floor', ['바닥', 'floor']], ['hand', ['손에', '들고', '손에들고', 'inhand', 'holding', 'held']], ['plinth', ['받침대', 'plinth', 'stand']]];
+const SC_DROP = ['쓰기', '쓰는', '써보기', '사용', '사용하기', '사용하는', '하기', '하는', '씻기', '손씻기', '누르기', '열기', '앉기', '앉아서', '서서', '보기', '확인', '할때', '때', '키', 'use', 'using', 'uses', 'with', 'a', 'an', 'the', 'at', 'on', 'in', 'of', 'to', 'by', 'user', 'person', '사용자', '사람'];
+const scNorm = (t) => String(t || '').toLowerCase().replace(/\s+/g, '');
+function scenParse(raw) {
+  const txt = String(raw || '').trim(); if (!txt || sceneIsCode(txt)) return null;
+  let who = null, where = null, hcm = null; const left = [];
+  const hm = txt.match(/(?:키\s*)?(\d{2,3}(?:\.\d)?)\s*(?:cm|센티|㎝)/i); if (hm) hcm = +hm[1];
+  const JOSA = ['에서는', '에서', '으로', '에게', '한테', '이랑', '랑', '하고', '께서', '가', '이', '는', '은', '을', '를', '에', '의', '로', '와', '과', '도'], vars = (n) => [n, ...JOSA.filter((j) => n.endsWith(j) && n.length > j.length).map((j) => n.slice(0, -j.length))];
+  for (let w of txt.replace(/(?:키\s*)?\d{2,3}(?:\.\d)?\s*(?:cm|센티|㎝)/ig, ' ').split(/[\s,.·]+/).filter(Boolean)) {
+    const V = vars(scNorm(w)); let hit = false;
+    for (const [k, ws] of SC_WHO) if (!who && ws.some((x) => V.includes(x))) { who = k; hit = true; break; }
+    if (!hit) for (const [k, ws] of SC_WHERE) if (!where && ws.some((x) => V.includes(x))) { where = k; hit = true; break; }
+    if (!hit && V.some((v) => SC_DROP.includes(v))) hit = true;
+    if (!hit) left.push(V);
+  }
+  if (!who && !where && !hcm) return null; // a plain product word: the list's own search
+  let best = null, bs = 0; const cands = [...left.flat(), ...left.slice(1).map((V, i) => left[i][0] + V[0])]; // each word, its forms without a particle, and two words run together ("2층 침대")
+  for (const o of PROD_ORDER) { const F = o.fam && FAMILIES[o.fam], keys = (F ? [F.ko, F.en, ...F.sizes.flatMap(([k, ko, en]) => [PRESETS[k].name, PRESETS[k].en, ...(ALIAS[k] || [])])] : [PRESETS[o.key].name, PRESETS[o.key].en, ...(ALIAS[o.key] || [])]).map(scNorm).filter(Boolean);
+    for (const t of cands) { if (t.length < 2 && !/[가-힣]/.test(t)) continue; for (const k of keys) { const sc = k === t ? 100 + t.length : k.includes(t) ? 50 + t.length - (k.length - t.length) * 0.05 : t.length >= 2 && k.length >= 2 && t.includes(k) ? 40 + k.length : 0; if (sc > bs) { bs = sc; best = o; } } } }
+  const key = best ? (best.fam ? FAMILIES[best.fam].last || FAMILIES[best.fam].sizes[0][0] : best.key) : null;
+  return { who, where, hcm, key, rest: left.map((V) => V[V.length - 1]).join(''), ready: !!(key || who || hcm) };
+}
+function scenShow(sc) {
+  const box = $('scenBox'), ex = $('scenEx'); if (!box) return;
+  ex.hidden = !!$('presetQ').value.trim();
+  box.hidden = !(sc && sc.ready); if (box.hidden) return;
+  const P = sc.who && PERSONAS[sc.who], parts = [];
+  if (P || sc.hcm) parts.push((P ? L(P.label, P.en) : L(PERSONAS[S.persona].label, PERSONAS[S.persona].en)) + (sc.hcm ? ` ${sc.hcm}cm` : ''));
+  if (sc.key) parts.push(presetName(sc.key));
+  if (sc.where) parts.push(L({ counter: '조리대', table: '테이블', desk: '책상', vanity: '젠다이', wall: '벽', floor: '바닥', hand: '손에 들고', plinth: '받침대' }[sc.where], { counter: 'counter', table: 'table', desk: 'desk', vanity: 'vanity', wall: 'wall', floor: 'floor', hand: 'in hand', plinth: 'plinth' }[sc.where]));
+  $('scenTxt').textContent = parts.join(' · ');
+}
+function scenApply(sc) {
+  if (sc.who) { const p = PERSONAS[sc.who]; S.persona = sc.who; S.height = p.h; S.bmi = p.bmi; S.stoop = null; S.bow = 0; }
+  if (sc.hcm) { const p = PERSONAS[S.persona]; S.height = clamp(sc.hcm, p.hr[0], p.hr[1]); }
+  if (sc.key) applyPreset(sc.key); else refresh({ refit: true });
+  if (sc.where && S.source === 'box' && placeOk(sc.where)) { const b = $('placeSeg').querySelector(`[data-place="${sc.where}"]`); if (b && !b.disabled) b.click(); }
+  if (typeof syncPersonaUI === 'function') syncPersonaUI();
+  refresh({ rebuild: true, refit: true }); commit();
+  $('presetQ').value = ''; presetSearch(); $('presetQ').blur(); if (typeof closePop === 'function') closePop();
+}
+const SC_EX = [['휠체어 사용자가 전자레인지', 'Wheelchair user at a microwave'], ['어린이가 세면대에서', 'Child at a washbasin'], ['할머니 지팡이', 'Grandma with a cane'], ['아이 자전거', 'Kid on a bike'], ['남자 185cm 2층 침대', 'Man 185cm, loft bed'], ['노인 변기', 'Older person, toilet'], ['여자 캐리어 기내용', 'Woman with a cabin suitcase'], ['휠체어 엘리베이터 버튼', 'Wheelchair user, lift button']];
+function scenExBuild() { const ex = $('scenEx'); if (!ex) return; const c = ex.querySelector('.scenchips'); c.innerHTML = ''; for (const [ko, en] of SC_EX) { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = L(ko, en); b.addEventListener('click', () => { $('presetQ').value = L(ko, en); presetSearch(); const sc = scenParse($('presetQ').value); if (sc && sc.ready) scenApply(sc); }); c.append(b); } }
 function presetSearch() {
-  const q = $('presetQ').value.trim().toLowerCase().replace(/\s+/g, ''), norm = (t) => String(t || '').toLowerCase().replace(/\s+/g, '');
+  const sc = scenParse($('presetQ').value); scenShow(sc);
+  const q = (sc && sc.rest != null ? sc.rest : $('presetQ').value).trim().toLowerCase().replace(/\s+/g, ''), norm = (t) => String(t || '').toLowerCase().replace(/\s+/g, '');
   let hits = 0;
   for (const g of $('presetChips').querySelectorAll('.pgroup')) {
     let n = 0; const gn = PRESET_GROUPS[+g.dataset.pg][0], inGroup = !!q && gn.some((t) => norm(t).includes(q)); // the category's own name: everything in it
@@ -111,7 +157,9 @@ $('presetChips').addEventListener('pointerover', (e) => { const b = e.target.clo
 $('presetChips').addEventListener('pointerleave', () => { if (S.source === 'box' && PRESETS[S.pkey]) showPrev(S.pkey, undefined, true); });
 $('presetQ').addEventListener('input', () => { if (sceneIsCode($('presetQ').value)) { const v = $('presetQ').value; applyScene(v).then((ok) => { if (ok) { $('presetQ').value = ''; presetSearch(); $('presetQ').blur(); } }); return; } presetSearch(); }); // a scene code pasted in: that scene opens
 $('presetQBtn').addEventListener('click', () => { presetSearch(); $('presetQ').focus(); });
-$('presetQ').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); const b = $('presetChips').querySelector('.pgroup:not(.nohit) .chips > .chip:not(.nohit)'); if (b && $('presetQ').value.trim()) b.click(); } }); // Enter: the first match
+$('scenBox').addEventListener('click', () => { const sc = scenParse($('presetQ').value); if (sc && sc.ready) scenApply(sc); });
+scenExBuild();
+$('presetQ').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); const sc = scenParse($('presetQ').value); if (sc && sc.ready) { scenApply(sc); return; } const b = $('presetChips').querySelector('.pgroup:not(.nohit) .chips > .chip:not(.nohit)'); if (b && $('presetQ').value.trim()) b.click(); } }); // Enter: the first match
 /* the products in the order they are listed (a family as one, at its usual size): the one before or after this one, on into the next category at the end of one */
 const PROD_ORDER = PRESET_GROUPS.flatMap(([, keys]) => keys.map((k) => (k.startsWith('fam:') ? { fam: k.slice(4) } : { key: k })));
 function stepProduct(d) {
@@ -286,7 +334,7 @@ function setLang(v) {
   LANG = v;
   { let picked = null; try { picked = localStorage.getItem('hs.std'); } catch {} if (!STDS[picked]) setStd(v === 'ko' ? 'ko' : 'intl', true); } // not picked yet: it follows the language
   try { localStorage.setItem('hs-lang', v); } catch {}
-  applyLang(); buildChips(); if (typeof syncExpFmt === 'function') syncExpFmt(); syncFold();
+  applyLang(); buildChips(); scenExBuild(); if (typeof syncExpFmt === 'function') syncExpFmt(); syncFold();
   $('hTicks').dataset.p = '';
   refresh();
 }
