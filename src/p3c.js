@@ -2737,11 +2737,11 @@ function squeezeTubeGeo(group, W, D, H) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
   own(g, Object.assign(propMat().clone(), { side: THREE.DoubleSide }));
   own(new RoundedBoxGeometry(W, crimp, 0.003, 2, 0.001).translate(0, H - crimp / 2, -D / 2), propMat()); // the crimped seal
-  const ti = userImgMat('cosm', W * 0.8, bodyH * 0.6); if (ti) { // your image on its front, following the flattening tube
-    const P2 = [], U = [], I2 = [], nu = 16, nv = 16, a0 = deg(62);
-    for (let j = 0; j <= nv; j++) { const t = 0.2 + 0.62 * (j / nv), s2 = t * t * (3 - 2 * t), a = r0 + (W / 2 - r0) * s2 + 0.0004, b = r0 + (0.0012 - r0) * s2 + 0.0004, y = capH + t * bodyH;
+  const ti = userImgMat('cosm', W * 1.05, bodyH * 0.86); if (ti) { // your image on its front, following the flattening tube
+    const P2 = [], U = [], I2 = [], nu = 24, nv = 24, a0 = deg(84);
+    for (let j = 0; j <= nv; j++) { const t = 0.04 + 0.86 * (j / nv), s2 = t * t * (3 - 2 * t), a = r0 + (W / 2 - r0) * s2 + 0.0004, b = r0 + (0.0012 - r0) * s2 + 0.0004, y = capH + t * bodyH;
       for (let i = 0; i <= nu; i++) { const u = -a0 + (2 * a0 * i) / nu; P2.push(a * Math.sin(u), y, -D / 2 + b * Math.cos(u)); U.push(i / nu, j / nv); } }
-    for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const p = j * (nu + 1) + i; I2.push(p, p + nu + 1, p + 1, p + 1, p + nu + 1, p + nu + 2); }
+    for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const p = j * (nu + 1) + i; I2.push(p, p + 1, p + nu + 1, p + 1, p + nu + 2, p + nu + 1); } // wound to face outward (the other way it was culled from the front)
     const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute(P2, 3)); g2.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g2.setIndex(I2); g2.computeVertexNormals();
     const m2 = new THREE.Mesh(g2, ti); m2.userData.own = true; m2.userData.decal = true; group.add(m2);
   }
