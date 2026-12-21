@@ -5054,6 +5054,7 @@ function jetskiGeo(group, own, b, W, H, M, dark) {
   own(new RoundedBoxGeometry(0.22, 0.08, 0.1, 2, 0.02).translate(0, b.bar.y + 0.03, b.bar.z + 0.08), dark); own(new THREE.PlaneGeometry(0.1, 0.045).rotateX(-0.6).translate(0, b.bar.y + 0.075, b.bar.z + 0.1), glowM(0x7fd1ff, 0.6)); // the dash
   own(new THREE.CylinderGeometry(0.07, 0.09, 0.2, 20).rotateX(Math.PI / 2).translate(0, 0.28, -D + 0.05), dark); // the jet nozzle
   for (const s of [-1, 1]) own(new THREE.BoxGeometry(0.02, 0.06, D * 0.4).translate(s * hw * 0.9, 0.42, -D * 0.6), white); // the rub rails
+  group.userData.bikeBars = { x: b.W / 2 - 0.065, y: b.bar.y, z: b.bar.z, r: 0.019 }; // the hands on the grips
 }
 function scooterGeo(group, own, tube, b, W, H, M, dark) {
   const alloy = new THREE.MeshStandardMaterial({ color: 0x3a3c40, metalness: 0.6, roughness: 0.35 }), glass = new THREE.MeshStandardMaterial({ color: 0xeef3f7, emissive: 0xfff6dc, emissiveIntensity: 0.35, roughness: 0.1 }), red = new THREE.MeshStandardMaterial({ color: 0xd8261a, emissive: 0x9a1208, emissiveIntensity: 0.5, roughness: 0.3 }), chrome = steel;
@@ -6358,7 +6359,7 @@ function planHands() {
     S.plan = { kind: 'bar', hp, F, W: bar.clone().sub(inHand(F, c)), sh: { sdf3: sdfBar } };
     if (S.look === 'stroller' || S.look === 'cart' || S.look === 'handtruck' || S.look === 'kick' || S.look === 'rail' || S.look === 'barre') { const gx = (S.look === 'rail' || S.look === 'barre' ? 0.21 : S.look === 'kick' ? S.w / 2000 - 0.06 : Math.min(0.2, (S.w / 1000) * 0.32)) * k; S.plan = { kind: 'bar2', hp, side: (s) => { const Fs = handFrame(new V3(0, -1, 0), new V3(-s * 0.05, -0.25, 1)); return { F: Fs, W: bar.clone().add(new V3(s * gx, 0, 0)).sub(inHand(Fs, c)) }; } }; } // a hand each side, shoulder-width apart
     if (S.look === 'rollator' || S.look === 'crutch') { // its grips run fore and aft: each hand round one, palm down and in, the fingers curled round under it
-      const gx = (S.look === 'crutch' ? S.w / 2000 - 0.025 : RL_GX) * k, Fr = (s) => handFrame(new V3(-s * 0.35, -1, 0.05), new V3(-s * 0.7, -0.45, 0.55)), F0 = Fr(-1), Z0 = new V3().crossVectors(F0.x, F0.y).normalize(), to0 = (v) => new V3(v.dot(F0.x), v.dot(F0.y), v.dot(Z0));
+      const gx = (S.look === 'crutch' ? (S.style === 'under' ? crutchUX(S.w / 1000, S.h / 1000, (S.ctrl || 820) / 1000) : S.w / 2000 - 0.025) : RL_GX) * k, Fr = (s) => handFrame(new V3(-s * 0.35, -1, 0.05), new V3(-s * 0.7, -0.45, 0.55)), F0 = Fr(-1), Z0 = new V3().crossVectors(F0.x, F0.y).normalize(), to0 = (v) => new V3(v.dot(F0.x), v.dot(F0.y), v.dot(Z0));
       const ax = to0(new V3(0, 0, 1)).normalize(), rr = 0.016 * k, c2 = new V3(HD.palmT / 2 + rr + 0.0015, 0.55 * HD.palmLen, 0);
       const sdf2 = (x, y, z) => { const q = new V3(x, y, z).sub(c2); q.addScaledVector(ax, -q.dot(ax)); return q.length() - rr; };
       const f2 = HD.fingers.map((g) => solveClear({ sdf3: sdf2 }, new V3(0, g.y, g.z), UP, FAX, g.L, g.r, [95, 105, 85]));
