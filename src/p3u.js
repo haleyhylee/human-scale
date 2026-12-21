@@ -136,8 +136,8 @@ function hfanGeo(group, W, D, H) {
 }
 DETAIL.hfan = [MAT_ROW];
 
-NEWK.add('cast'); NEWK.add('syringe'); NEWK.add('dental'); NEWK.add('optable'); NEWK.add('arch'); NEWK.add('hfan'); NEWK.add('crutch'); NEWK.add('sauna');
-Object.assign(NEWGEO, { cast: castGeo, syringe: syringeGeo, dental: dentalGeo, optable: optableGeo, arch: archGeo, hfan: hfanGeo, crutch: crutchGeo, sauna: saunaGeo });
+NEWK.add('cast'); NEWK.add('syringe'); NEWK.add('dental'); NEWK.add('optable'); NEWK.add('arch'); NEWK.add('hfan'); NEWK.add('crutch'); NEWK.add('sauna'); NEWK.add('barre'); NEWK.add('vault'); NEWK.add('hjump'); NEWK.add('pullup');
+Object.assign(NEWGEO, { cast: castGeo, syringe: syringeGeo, dental: dentalGeo, optable: optableGeo, arch: archGeo, hfan: hfanGeo, crutch: crutchGeo, sauna: saunaGeo, barre: barreGeo, vault: vaultGeo, hjump: hjumpGeo, pullup: pullupGeo });
 
 /* the arm sling: a fabric pouch cradling the cast, its strap up over the far shoulder, round the back of the neck and down to the elbow end; built each pose in world space (the person moves) */
 function castSling(P, arms) {
@@ -243,3 +243,46 @@ function saunaGeo(group, W, D, H) {
   group.userData.ctrlPt = new V3(fw / 2 - 0.06, 1.05, 0.032);
 }
 DETAIL.sauna = [MAT_ROW];
+
+/* a free-standing ballet barre: two T-footed posts carrying a double rail, the upper at the control height, the lower 20 cm under it */
+function barreGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, top = Math.min(H - 0.02, Math.max(0.6, (S.ctrl || 1000) / 1000)), low = top - 0.2, steel = new THREE.MeshStandardMaterial({ color: 0x2c2e31, roughness: 0.5, metalness: 0.5 }), px = W / 2 - 0.12;
+  for (const s of [-1, 1]) { own(rodGeo(new V3(s * px, 0.03, cz), new V3(s * px, top + 0.03, cz), 0.022, 18), steel); own(new RoundedBoxGeometry(0.06, 0.03, D, 2, 0.01).translate(s * px, 0.015, cz), steel);
+    for (const y of [top, low]) own(new RoundedBoxGeometry(0.05, 0.05, 0.07, 2, 0.012).translate(s * px, y, cz), steel); } // the posts, feet and rail brackets
+  for (const y of [top, low]) own(new THREE.CylinderGeometry(0.0145, 0.0145, W, 24).rotateZ(Math.PI / 2).translate(0, y, cz), mats.foam); // the rails
+  group.userData.ctrlPt = new V3(0, top, cz);
+}
+DETAIL.barre = [MAT_ROW];
+/* a gym vaulting box: stacked wooden tiers narrowing upward, hand holes in their sides, a padded canvas top */
+function vaultGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, top = new THREE.MeshStandardMaterial({ color: 0xf1ede4, roughness: 0.95 }), pad = 0.14, n = Math.max(2, Math.round((H - pad) / 0.11)), th = (H - pad) / n;
+  for (let i = 0; i < n; i++) { const f = 1 - i / n, w = W * (0.86 + 0.14 * f), d = D * (0.62 + 0.38 * f); own(new RoundedBoxGeometry(w, th - 0.004, d, 2, 0.006).translate(0, i * th + th / 2, cz), mats.foam);
+    for (const s of [-1, 1]) own(new RoundedBoxGeometry(0.16, th * 0.36, 0.004, 1, 0.001).translate(0, i * th + th / 2, cz + s * (d / 2 + 0.0005)), darkM()); } // tiers with a hand hole each side
+  const wt = W * 0.86, dt = D * 0.62; own(new RoundedBoxGeometry(wt, pad, dt, 4, 0.05).translate(0, H - pad / 2, cz), top); // the padded top
+  group.userData.ctrlPt = new V3(0, H, cz);
+}
+DETAIL.vault = [MAT_ROW];
+/* high-jump stands: two weighted uprights with pegs, the crossbar at the control height, the landing mat behind */
+function hjumpGeo(group, W, D, H) {
+  const own = meshIn(group), bar = Math.min(H - 0.05, Math.max(0.5, +(dv('hjBar') ?? 1500) / 1000)), steel = new THREE.MeshStandardMaterial({ color: 0xd8dbde, roughness: 0.35, metalness: 0.5 }), mat = new THREE.MeshStandardMaterial({ color: 0x2b4a8c, roughness: 0.9 });
+  const px = W / 2 - 0.1, zb = -0.25;
+  for (const s of [-1, 1]) { own(new RoundedBoxGeometry(0.4, 0.04, 0.4, 2, 0.01).translate(s * px, 0.02, zb), darkM()); own(new THREE.BoxGeometry(0.04, H - 0.04, 0.04).translate(s * px, 0.04 + (H - 0.04) / 2, zb), steel);
+    for (let y = 0.6; y < H - 0.05; y += 0.1) own(new THREE.BoxGeometry(0.004, 0.004, 0.044).translate(s * (px - 0.0205), y, zb), darkM()); // the height marks
+    own(new THREE.BoxGeometry(0.05, 0.012, 0.04).translate(s * (px - 0.045), bar - 0.006, zb), darkM()); } // the pegs
+  own(new THREE.CylinderGeometry(0.015, 0.015, 2 * px - 0.06, 20).rotateZ(Math.PI / 2).translate(0, bar + 0.015, zb), mats.foam); // the crossbar
+  const mw = Math.min(W - 0.3, 5), md = Math.max(0.5, D - 0.65); own(new RoundedBoxGeometry(mw, 0.7, md, 3, 0.06).translate(0, 0.35, -0.6 - md / 2), mat); // the landing mat
+  group.userData.ctrlPt = new V3(0, bar + 0.015, zb);
+}
+DETAIL.hjump = [DR('hjBar', '바 높이 (mm)', 'Bar height (mm)', 800, 2450, 1500), MAT_ROW];
+/* a pull-up station: two posts on splayed feet, a bar across the top with angled end grips, dip handles and a back pad lower down */
+function pullupGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D * 0.6, px = W / 2 - 0.04, steel = new THREE.MeshStandardMaterial({ color: 0x232527, roughness: 0.45, metalness: 0.5 }), grip = new THREE.MeshStandardMaterial({ color: 0x111112, roughness: 0.85 });
+  for (const s of [-1, 1]) { own(new RoundedBoxGeometry(0.06, 0.06, D, 2, 0.01).translate(s * px, 0.03, -D / 2), steel); own(new THREE.BoxGeometry(0.06, H - 0.06, 0.06).translate(s * px, 0.06 + (H - 0.06) / 2, cz), steel);
+    own(rodGeo(new V3(s * px, 0.06, -0.06), new V3(s * px, H * 0.45, cz + 0.03), 0.02), steel); // the brace
+    own(rodGeo(new V3(s * px, 1.15, cz), new V3(s * (px - 0.03), 1.15, cz + 0.32), 0.02), steel); own(new THREE.CylinderGeometry(0.019, 0.019, 0.14, 16).rotateX(Math.PI / 2).translate(s * (px - 0.03), 1.15, cz + 0.26), grip); // the dip handles
+    own(rodGeo(new V3(s * px, H - 0.03, cz), new V3(s * (px + 0.0), H + 0.0, cz + 0.22), 0.016), steel); own(new THREE.CylinderGeometry(0.0175, 0.0175, 0.12, 16).rotateX(Math.PI / 2 - 0.14).translate(s * px, H - 0.005, cz + 0.17), grip); } // angled end grips
+  own(new THREE.CylinderGeometry(0.016, 0.016, 2 * px, 20).rotateZ(Math.PI / 2).translate(0, H - 0.03, cz), steel); own(new THREE.CylinderGeometry(0.0175, 0.0175, 2 * px * 0.6, 16).rotateZ(Math.PI / 2).translate(0, H - 0.03, cz), grip); // the bar, its grip
+  own(new RoundedBoxGeometry(2 * px - 0.06, 0.32, 0.06, 2, 0.02).translate(0, 1.0, cz - 0.04), mats.foam); own(new RoundedBoxGeometry(2 * px - 0.06, 0.22, 0.06, 2, 0.02).translate(0, 1.3, cz - 0.04), mats.foam); // back pads
+  group.userData.ctrlPt = new V3(0, H - 0.03, cz);
+}
+DETAIL.pullup = [MAT_ROW];
