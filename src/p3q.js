@@ -254,26 +254,34 @@ const sisalMat = () => new THREE.MeshStandardMaterial({ color: 0xcdb48a, roughne
 const plushMat = () => new THREE.MeshStandardMaterial({ color: 0xece7de, roughness: 1 });
 /* a sisal post from a to b (straight up), the rope's turns as fine rings */
 function sisalPost(own, x, y0, y1, z, r = 0.042) { const h = y1 - y0; if (h <= 0.01) return; own(new THREE.CylinderGeometry(r, r, h, 24).translate(x, y0 + h / 2, z), sisalMat()); for (let y = y0 + 0.012; y < y1 - 0.006; y += 0.012) own(new THREE.TorusGeometry(r + 0.0006, 0.0014, 4, 24).rotateX(Math.PI / 2).translate(x, y, z), sisalMat()); }
-/* a cat tower: a base board; a covered den on it; sisal posts up to platforms at two or three levels, each held by a post under it; a round bed
-   with a raised rim on top; a toy hanging on a cord. The boards in the product's colour, the bed plush */
+/* a cat tower, laid out so nothing passes through anything: a base board; a den (a box with a round door) in the back left corner; a front post
+   at the front right carrying the first platform, and above it on up to the round bed on top; a second post standing on the den's roof up to
+   a platform over the den (tall ones), the large one a perch higher still. Each post stops under its platform and the next starts on top;
+   every platform and the bed kept inside the base and clear of the other post. The boards in the product's colour, sisal posts, plush pads */
 function catTowerGeo(group, W, D, H) {
-  const own = meshIn(group), cz = -D / 2, t = 0.018, plush = plushMat();
-  own(new RoundedBoxGeometry(W, t, D, 2, 0.006).translate(0, t / 2, cz), mats.foam); // the base
-  const dn = Math.min(0.36, W * 0.58, D * 0.62), dh = Math.min(0.32, H * 0.3), dx = -W / 2 + dn / 2 + 0.01, dz = cz - D / 2 + dn / 2 + 0.01; // the den, back left
+  const own = meshIn(group), t = 0.018, plush = plushMat(), r = 0.042, gap = 0.012, tall = H > 1.05, huge = H > 1.5, V2 = THREE.Vector2;
+  own(new RoundedBoxGeometry(W, t, D, 2, 0.006).translate(0, t / 2, -D / 2), mats.foam); // the base
+  const dn = Math.min(0.34, W * 0.55, D * 0.55), dh = Math.min(0.3, H * 0.28), dx = -W / 2 + 0.02 + dn / 2, dz = -D + 0.02 + dn / 2; // the den, back left
   own(new RoundedBoxGeometry(dn, dh, dn, 3, 0.012).translate(dx, t + dh / 2, dz), mats.foam);
-  own(new THREE.CircleGeometry(dn * 0.3, 32).translate(dx, t + dh * 0.45, dz + dn / 2 + 0.0008), new THREE.MeshStandardMaterial({ color: 0x1a1a1c, roughness: 1 })); // its round door
-  own(new THREE.TorusGeometry(dn * 0.3, 0.006, 8, 40).translate(dx, t + dh * 0.45, dz + dn / 2 + 0.001), plush); // the door's plush rim
-  const pr = 0.042, pw = Math.min(0.36, W * 0.6), pd = Math.min(0.36, D * 0.6), plat = (x, y, z) => { own(new RoundedBoxGeometry(pw, t, pd, 2, 0.008).translate(x, y + t / 2, z), mats.foam); own(new RoundedBoxGeometry(pw - 0.01, 0.008, pd - 0.01, 2, 0.004).translate(x, y + t + 0.004, z), plush); }; // a platform with a plush pad
-  const px = W / 2 - pw / 2 - 0.01, pz = cz + D / 2 - pd / 2 - 0.01, tall = H > 1.05, h1 = tall ? H * 0.42 : H * 0.5, bedR = Math.min(0.2, W * 0.36, D * 0.36), bedH = 0.055;
-  sisalPost(own, px, t, h1, pz, pr); plat(px, h1, pz); // front right: a post to the first platform
-  sisalPost(own, dx + dn * 0.2, t + dh, tall ? H * 0.66 : H - bedH, dz + dn * 0.15, pr); sisalPost(own, px - pw * 0.25, t, t + dh, pz - pd * 0.1, pr * 0.9); // a post up from the den's roof; a short one beside it
-  let topY = H - bedH, bx = dx + dn * 0.2, bz = dz + dn * 0.15;
-  if (tall) { plat(dx + dn * 0.2, H * 0.66, dz + dn * 0.15); sisalPost(own, px, h1 + t + 0.008, H - bedH, pz, pr); bx = px; bz = pz; } // a second platform over the den; the front post on up to the bed
-  const V2 = THREE.Vector2; own(new THREE.LatheGeometry([new V2(0, 0), new V2(bedR, 0), new V2(bedR + 0.01, 0.03), new V2(bedR, bedH), new V2(bedR - 0.022, bedH - 0.004), new V2(bedR - 0.028, 0.025), new V2(0, 0.022)], 40).translate(bx, topY, bz), plush); // the round bed, its rim raised
-  own(new THREE.CylinderGeometry(bedR * 0.9, bedR * 0.92, 0.012, 40).translate(bx, topY - 0.006, bz), mats.foam); // its board
+  const dr = Math.min(dn, dh) * 0.3; own(new THREE.CircleGeometry(dr, 32).translate(dx, t + dh * 0.45, dz + dn / 2 + 0.0008), new THREE.MeshStandardMaterial({ color: 0x1a1a1c, roughness: 1 })); own(new THREE.TorusGeometry(dr, 0.006, 8, 40).translate(dx, t + dh * 0.45, dz + dn / 2 + 0.001), plush); // its door
+  const p1 = { x: W / 2 - 0.08, z: -0.08 }, p2 = { x: dx, z: dz }; // the two posts
+  const plat = (x0, x1, z0, z1, y) => { const w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2; own(new RoundedBoxGeometry(w, t, d, 2, 0.008).translate(cx, y + t / 2, cz), mats.foam); own(new RoundedBoxGeometry(w - 0.02, 0.008, d - 0.02, 2, 0.004).translate(cx, y + t + 0.004, cz), plush); return { x0, x1, z0, z1, top: y + t + 0.008 }; }; // a board with a plush pad
+  // the first platform round the front post: inside the base, short of the den's post
+  const h1 = H * (tall ? 0.38 : 0.45), a = plat(Math.max(p2.x + r + gap, W / 2 - 0.34), W / 2 - 0.005, Math.max(p2.z + r + gap, -0.34), -0.005, h1);
+  sisalPost(own, p1.x, t, h1, p1.z, r);
+  const bedR = Math.min(0.19, W / 2 - 0.01, D / 2 - 0.01), bedH = 0.055, topY = H - bedH; let bx, bz;
+  if (!tall) { sisalPost(own, p2.x, t + dh, topY - 0.012, p2.z, r); bx = clamp(p2.x, -W / 2 + bedR + 0.005, W / 2 - bedR - 0.005); bz = clamp(p2.z, -D + bedR + 0.005, -bedR - 0.005); } // small: the den's post goes up to the bed
+  else {
+    const h2 = H * 0.62, b2 = plat(-W / 2 + 0.005, Math.min(p1.x - r - gap, dx + 0.17), -D + 0.005, Math.min(p1.z - r - gap, dz + 0.17), h2); // the platform over the den
+    sisalPost(own, p2.x, t + dh, h2, p2.z, r); sisalPost(own, p1.x, a.top, topY - 0.012, p1.z, r); // the den's post up to it; the front post on from the first platform to the bed
+    if (huge) { const h3 = H * 0.8; sisalPost(own, p2.x, b2.top, h3, p2.z, r * 0.9); plat(Math.max(-W / 2 + 0.005, p2.x - 0.13), Math.min(p1.x - r - gap, p2.x + 0.13), Math.max(-D + 0.005, p2.z - 0.13), Math.min(p1.z - r - gap, p2.z + 0.13), h3); } // a perch higher still
+    bx = clamp(p1.x, -W / 2 + bedR + 0.005, W / 2 - bedR - 0.005); bz = clamp(p1.z, -D + bedR + 0.005, -bedR - 0.005);
+  }
+  own(new THREE.CylinderGeometry(bedR * 0.92, bedR * 0.92, 0.012, 40).translate(bx, topY - 0.006, bz), mats.foam); // the bed's board, on the post's top
+  own(new THREE.LatheGeometry([new V2(0, 0), new V2(bedR, 0), new V2(bedR + 0.008, 0.025), new V2(bedR, bedH), new V2(bedR - 0.022, bedH - 0.004), new V2(bedR - 0.028, 0.025), new V2(0, 0.022)], 40).translate(bx, topY, bz), plush); // the round bed, its rim raised
   own(new THREE.CylinderGeometry(bedR - 0.03, bedR - 0.03, 0.02, 40).translate(bx, topY + 0.032, bz), plush); // the loose cushion in it
   group.userData.palmPt = new V3(bx, topY + 0.05, bz - 0.01); // where Play rests a palm: on the cushion in the bed
-  const ty = h1 - 0.16; own(new THREE.CylinderGeometry(0.0012, 0.0012, 0.16, 6).translate(px + pw / 2 - 0.03, h1 - 0.08, pz + pd / 2 - 0.03), new THREE.MeshStandardMaterial({ color: 0x777777 })); own(new THREE.SphereGeometry(0.022, 16, 12).translate(px + pw / 2 - 0.03, ty - 0.02, pz + pd / 2 - 0.03), plush); // the toy, hanging from the first platform's corner
+  const tx = a.x1 - 0.016, tz = a.z1 - 0.016, cm = new THREE.MeshStandardMaterial({ color: 0x777777 }); own(new THREE.CylinderGeometry(0.0012, 0.0012, 0.14, 6).translate(tx, h1 - 0.07, tz), cm); own(new THREE.SphereGeometry(0.022, 16, 12).translate(tx, h1 - 0.162, tz), plush); // a toy on a cord from the first platform's outer corner
 }
 /* a cat litter box: a tray, and (hooded) a dome over it with a swing flap at the front, a handle on top and a filter vent at the back */
 function litterGeo(group, W, D, H) {
@@ -306,28 +314,30 @@ function crateWireGeo(group, W, D, H) {
   for (let i = 1; i < nd; i++) { const z = -(i * D) / nd; for (const x of [-W / 2, W / 2]) X.rod(new V3(x, 0.006, z), new V3(x, H, z), r); } // the sides' uprights
   for (let j = 1; j < nh; j++) { const y = (j * H) / nh; X.rod(new V3(-W / 2, y, -D), new V3(W / 2, y, -D), r); for (const x of [-W / 2, W / 2]) X.rod(new V3(x, y, 0), new V3(x, y, -D), r); } // the rails round the back and sides
   for (let i = 1; i < nd; i++) { const z = -(i * D) / nd; X.rod(new V3(-W / 2, H, z), new V3(W / 2, H, z), r); } // the top's wires along
-  const dw = Math.min(W * 0.62, 0.5), dh = H * 0.82, dx0 = -dw / 2, door = new THREE.Group(); door.position.set(dx0, 0.012, 0.002); group.add(door); const DX = kit(door, wm); // the door, hinged on its left side
+  const dw = Math.min(W * 0.5, 0.34), dh = H * 0.82, dx0 = -dw / 2, door = new THREE.Group(); door.position.set(dx0, 0.012, 0.002); group.add(door); const DX = kit(door, wm); // the door, hinged on its left side
   DX.rod(new V3(0, 0, 0), new V3(0, dh, 0), fr); DX.rod(new V3(dw, 0, 0), new V3(dw, dh, 0), fr); DX.rod(new V3(0, 0, 0), new V3(dw, 0, 0), fr); DX.rod(new V3(0, dh, 0), new V3(dw, dh, 0), fr);
   for (let i = 1; i < n(dw); i++) { const x = (i * dw) / n(dw); DX.rod(new V3(x, 0, 0), new V3(x, dh, 0), r); } for (let j = 1; j < Math.round(dh / 0.1); j++) { const y = (j * dh) / Math.round(dh / 0.1); DX.rod(new V3(0, y, 0), new V3(dw, y, 0), r); }
-  meshIn(door)(new RoundedBoxGeometry(0.012, 0.05, 0.016, 2, 0.003).translate(dw + 0.004, dh * 0.5, 0.004), wm); // the slide latch
+  for (const f of [0.3, 0.7]) meshIn(door)(new RoundedBoxGeometry(0.012, 0.05, 0.016, 2, 0.003).translate(dw + 0.004, dh * f, 0.004), wm); // the two slide latches, low and high
   for (const x of [-W / 2, W / 2]) for (let i = 1; i < Math.max(2, Math.round((W / 2 - dw / 2) / sp) + 1); i++) { const xx = x + Math.sign(-x) * (i * (W / 2 - dw / 2)) / Math.max(2, Math.round((W / 2 - dw / 2) / sp) + 1); if (Math.abs(xx) < dw / 2 + 0.005) continue; X.rod(new V3(xx, 0.006, 0), new V3(xx, H, 0), r); } // the front's uprights beside the door
   for (let j = 1; j < nh; j++) { const y = (j * H) / nh; for (const s of [-1, 1]) X.rod(new V3(s * W / 2, y, 0), new V3(s * (dw / 2 + 0.006), y, 0), r); } X.rod(new V3(-W / 2, dh + 0.02, 0), new V3(W / 2, dh + 0.02, 0), r); // its rails, and one over the door
   const hb = kit(group, mats.foam); hb.rod(new V3(-0.06, H, cz), new V3(-0.05, H + 0.03, cz), 0.007); hb.rod(new V3(-0.05, H + 0.03, cz), new V3(0.05, H + 0.03, cz), 0.009); hb.rod(new V3(0.05, H + 0.03, cz), new V3(0.06, H, cz), 0.007); // the carry handle
-  group.userData.ctrlPt = new V3(0, H + 0.004, -0.04); // a palm on the top's front edge, over the door
+  X.rod(new V3(dx0 + dw + 0.014, 0.006, 0), new V3(dx0 + dw + 0.014, H, 0), fr); for (const f of [0.3, 0.7]) own(new RoundedBoxGeometry(0.014, 0.03, 0.014, 2, 0.003).translate(dx0 + dw + 0.016, 0.012 + dh * f, 0.006), wm); // the post the door shuts against, with the latches' keepers
+  group.userData.ctrlPt = new V3(dx0 + dw + 0.03, 0.012 + dh * 0.5, 0.012); // the hand on the post beside the door, halfway up (knelt down to), holding the crate as the door swings open
   group.userData.canopy = { set: (e) => { door.rotation.y = -deg(100) * e; }, dur: 0.9 };
 }
 /* an automatic feeder: a base with the bowl set into its front, a clear hopper of kibble on it, a lid with the feed button and a little screen */
 function feederGeo(group, W, D, H) {
-  const own = meshIn(group), M = gMats(), cz = -D / 2, bh = H * 0.36, glass = new THREE.MeshPhysicalMaterial({ color: 0xe9eef0, roughness: 0.05, transparent: true, opacity: 0.32, depthWrite: false, clearcoat: 1 });
-  own(new RoundedBoxGeometry(W, bh, D, 4, 0.03).translate(0, bh / 2, cz), mats.foam); // the base
-  const br = Math.min(W * 0.36, 0.07), bz = -br - 0.01; own(new THREE.LatheGeometry([new THREE.Vector2(0, 0), new THREE.Vector2(br * 0.7, 0), new THREE.Vector2(br, 0.045), new THREE.Vector2(br * 1.06, 0.045), new THREE.Vector2(br * 1.06, 0.042), new THREE.Vector2(br * 0.97, 0.042), new THREE.Vector2(br * 0.68, 0.003), new THREE.Vector2(0, 0.003)], 40).translate(0, 0.012, bz), M.steel); // the steel bowl in front
-  own(new RoundedBoxGeometry(W * 0.9, 0.012, br * 2 + 0.03, 2, 0.006).translate(0, 0.006, bz), mats.foam); // its tray, the base's foot run forward
-  own(new RoundedBoxGeometry(0.05, 0.03, 0.02, 2, 0.008).translate(0, bh - 0.05, -0.008), M.dark); // the chute over the bowl
-  const hz = cz - 0.01, hw = W * 0.92, hd = D * 0.7, hh = H - bh - 0.045; own(new RoundedBoxGeometry(hw, hh, hd, 4, 0.03).translate(0, bh + hh / 2, hz), glass); // the clear hopper
-  own(new RoundedBoxGeometry(hw - 0.012, hh * 0.55, hd - 0.012, 3, 0.025).translate(0, bh + hh * 0.275 + 0.004, hz), new THREE.MeshStandardMaterial({ color: 0x8a5a32, roughness: 1 })); // the kibble in it
-  own(new RoundedBoxGeometry(hw + 0.008, 0.045, hd + 0.008, 3, 0.02).translate(0, H - 0.0225, hz), mats.foam); // the lid
-  own(new THREE.CylinderGeometry(0.014, 0.014, 0.006, 24).translate(0, H + 0.003, hz + hd * 0.22), M.white); own(new RoundedBoxGeometry(0.034, 0.002, 0.018, 1, 0.0008).translate(0, H + 0.001, hz - hd * 0.15), M.dark); // the feed button; the little screen
-  group.userData.ctrlPt = new V3(0, H + 0.006, hz + hd * 0.22);
+  const own = meshIn(group), M = gMats(), bh = H * 0.36, glass = new THREE.MeshPhysicalMaterial({ color: 0xe9eef0, roughness: 0.05, transparent: true, opacity: 0.32, depthWrite: false, clearcoat: 1 });
+  const br = Math.min(W * 0.32, 0.058), fz = 2 * br + 0.02, Db = D - fz, cz = -fz - Db / 2, bz = -fz / 2; // the bowl stands in front of the body, not in it
+  own(new RoundedBoxGeometry(W * 0.92, 0.012, fz + 0.03, 2, 0.006).translate(0, 0.006, -(fz + 0.03) / 2), mats.foam); // the foot run forward under the bowl
+  own(new THREE.LatheGeometry([new THREE.Vector2(0, 0), new THREE.Vector2(br * 0.7, 0), new THREE.Vector2(br, 0.042), new THREE.Vector2(br * 1.06, 0.042), new THREE.Vector2(br * 1.06, 0.039), new THREE.Vector2(br * 0.97, 0.039), new THREE.Vector2(br * 0.68, 0.003), new THREE.Vector2(0, 0.003)], 40).translate(0, 0.012, bz), M.steel); // the steel bowl
+  own(new RoundedBoxGeometry(W, bh, Db, 4, 0.03).translate(0, bh / 2, cz), mats.foam); // the base
+  own(new RoundedBoxGeometry(0.05, 0.026, 0.03, 2, 0.008).translate(0, bh - 0.05, -fz + 0.014), M.dark); // the chute, out over the bowl
+  const hw = W * 0.92, hd = Db * 0.9, hh = H - bh - 0.045; own(new RoundedBoxGeometry(hw, hh, hd, 4, 0.03).translate(0, bh + hh / 2, cz), glass); // the clear hopper, on the base
+  own(new RoundedBoxGeometry(hw - 0.012, hh * 0.55, hd - 0.012, 3, 0.025).translate(0, bh + hh * 0.275 + 0.004, cz), new THREE.MeshStandardMaterial({ color: 0x8a5a32, roughness: 1 })); // the kibble in it
+  own(new RoundedBoxGeometry(hw + 0.008, 0.045, hd + 0.008, 3, 0.02).translate(0, H - 0.0225, cz), mats.foam); // the lid
+  own(new THREE.CylinderGeometry(0.014, 0.014, 0.006, 24).translate(0, H + 0.003, cz + hd * 0.22), M.white); own(new RoundedBoxGeometry(0.034, 0.002, 0.018, 1, 0.0008).translate(0, H + 0.001, cz - hd * 0.15), M.dark); // the feed button; the little screen
+  group.userData.ctrlPt = new V3(0, H + 0.006, cz + hd * 0.22);
 }
 for (const k of ['cattower', 'litter', 'cratew', 'feeder']) NEWK.add(k);
 Object.assign(NEWGEO, { cattower: catTowerGeo, litter: litterGeo, cratew: crateWireGeo, feeder: feederGeo });

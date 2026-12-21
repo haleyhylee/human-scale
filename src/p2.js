@@ -394,7 +394,7 @@ const PRESETS = {
   cratew30: { name: '철장 켄넬 30"', en: 'Wire dog crate 30"', shape: 'box', look: 'cratew', w: 760, d: 530, h: 560, place: 'floor', face: 'front', ctrl: 250, action: 'press', noHand: true },
   cratew36: { name: '철장 켄넬 36"', en: 'Wire dog crate 36"', shape: 'box', look: 'cratew', w: 910, d: 580, h: 640, place: 'floor', face: 'front', ctrl: 250, action: 'press', noHand: true },
   cratew42: { name: '철장 켄넬 42"', en: 'Wire dog crate 42"', shape: 'box', look: 'cratew', w: 1070, d: 710, h: 790, place: 'floor', face: 'front', ctrl: 250, action: 'press', noHand: true },
-  feeder: { name: '자동 급식기', en: 'Automatic pet feeder', shape: 'box', look: 'feeder', w: 190, d: 240, h: 380, place: 'floor', face: 'top', ctrl: 386, action: 'press', noCtrl: true, noHand: true },
+  feeder: { name: '자동 급식기', en: 'Automatic pet feeder', shape: 'box', look: 'feeder', w: 200, d: 330, h: 380, place: 'floor', face: 'top', ctrl: 386, action: 'press', noCtrl: true, noHand: true },
   petbowl: { name: '반려동물 밥그릇', en: 'Pet bowl', shape: 'box', look: 'petbowl', style: 'one', w: 160, d: 160, h: 60, place: 'floor', face: 'front', ctrl: 60, action: 'press', noCtrl: true, noHand: true },
   petbowl2: { name: '반려동물 밥그릇 (2구 높이형)', en: 'Raised double pet bowl', shape: 'box', look: 'petbowl', style: 'two', w: 300, d: 150, h: 100, place: 'floor', face: 'front', ctrl: 100, action: 'press', noCtrl: true, noHand: true },
   washerT: { name: '통돌이 세탁기', en: 'Top-load washer', shape: 'box', look: 'washer', style: 'top', w: 600, d: 640, h: 1000, place: 'floor', face: 'front', ctrl: 960, action: 'press', noHand: true, det: { wact: 'load' } }, // a glass lid over the tub, the buttons on a console along the back
