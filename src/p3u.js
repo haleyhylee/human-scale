@@ -136,8 +136,8 @@ function hfanGeo(group, W, D, H) {
 }
 DETAIL.hfan = [MAT_ROW];
 
-NEWK.add('cast'); NEWK.add('syringe'); NEWK.add('dental'); NEWK.add('optable'); NEWK.add('arch'); NEWK.add('hfan');
-Object.assign(NEWGEO, { cast: castGeo, syringe: syringeGeo, dental: dentalGeo, optable: optableGeo, arch: archGeo, hfan: hfanGeo });
+NEWK.add('cast'); NEWK.add('syringe'); NEWK.add('dental'); NEWK.add('optable'); NEWK.add('arch'); NEWK.add('hfan'); NEWK.add('crutch');
+Object.assign(NEWGEO, { cast: castGeo, syringe: syringeGeo, dental: dentalGeo, optable: optableGeo, arch: archGeo, hfan: hfanGeo, crutch: crutchGeo });
 
 /* the arm sling: a fabric pouch cradling the cast, its strap up over the far shoulder, round the back of the neck and down to the elbow end; built each pose in world space (the person moves) */
 function castSling(P, arms) {
@@ -198,3 +198,30 @@ function castSling(P, arms) {
     const geo = new THREE.BoxGeometry(0.032, 0.012, 0.005); geo.applyMatrix4(new THREE.Matrix4().makeBasis(w, d, o).setPosition(bp.addScaledVector(o, 0.003))); add(geo, darkM()); }); // the slide buckle half way up the straight run
   product.add(g);
 }
+
+/* crutches, a pair standing either side of the person, tips on the floor a little ahead of the toes: forearm (elbow) crutches with a grip forward of the
+   shaft and an open cuff behind the forearm, or underarm crutches, two bowed rails from one leg up to a pad, the hand grip across between them */
+const CRUTCH = { tipZ: -0.2, gripZ: -0.115 }; // the tips' and the hand grips' depth (product frame)
+function crutchGeo(group, W, D, H) {
+  const own = meshIn(group), al = new THREE.MeshStandardMaterial({ color: 0xb9bec4, roughness: 0.35, metalness: 0.6 }), rub = new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.85 }), body = mats.foam;
+  const under = S.style === 'under', gx = W / 2 - 0.025, hY = Math.min(H - 0.12, Math.max(0.5, (S.ctrl || 800) / 1000)), zT = CRUTCH.tipZ, zG = CRUTCH.gripZ;
+  for (const s of [-1, 1]) { const x = s * gx;
+    own(new THREE.CylinderGeometry(0.017, 0.02, 0.045, 20).translate(x, 0.0225, zT), rub); // the rubber tip
+    if (!under) {
+      const J = new V3(x, hY, zG + 0.06); own(rodGeo(new V3(x, 0.04, zT), J, 0.0115, 16), al); // the shaft, leaning back a little up to the grip
+      own(new THREE.CylinderGeometry(0.0165, 0.0165, 0.12, 20).rotateX(Math.PI / 2).translate(x, hY, zG + 0.002), body); // the moulded grip, forward from the shaft
+      own(new THREE.SphereGeometry(0.0165, 16, 10).translate(x, hY, zG - 0.058), body);
+      const C = new V3(x, hY + 0.2, zG + 0.11); own(rodGeo(J, C, 0.0105, 14), al); // the upper tube up and back to the cuff
+      const cuff = new THREE.TorusGeometry(0.05, 0.007, 8, 28, Math.PI * 1.1).rotateZ(-Math.PI * 0.05).rotateX(Math.PI / 2); // an open hoop round the back of the forearm
+      cuff.translate(0, 0, 0); cuff.applyMatrix4(new THREE.Matrix4().makeRotationY(Math.PI)); cuff.translate(x, hY + 0.2, zG + 0.06); own(cuff, body);
+    } else {
+      const zP = zG + 0.12, S0 = new V3(x, 0.36, zT + 0.04), yP = H - 0.045; own(rodGeo(new V3(x, 0.04, zT), S0, 0.012, 16), al); // the single leg up to where it forks
+      for (const f of [-1, 1]) { const zg = zG + f * 0.085, pts = [S0, new V3(x, (0.36 + hY) / 2, (zT + 0.04 + zg) / 2 + f * 0.012), new V3(x, hY, zg), new V3(x, (hY + yP) / 2, f > 0 ? zG + 0.25 : zG - 0.07), new V3(x, yP, zP + f * 0.06)];
+        own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.011, 12), al); } // the two bowed rails, fore and aft
+      own(new THREE.CylinderGeometry(0.0165, 0.0165, 0.17, 20).rotateX(Math.PI / 2).translate(x, hY, zG), body); // the hand grip across between them
+      own(new RoundedBoxGeometry(0.05, 0.04, 0.2, 3, 0.016).translate(x, yP + 0.02 - 0.005, zP), body); // the underarm pad
+    }
+  }
+  group.userData.ctrlPt = new V3(0, hY, zG);
+}
+DETAIL.crutch = [MAT_ROW];
