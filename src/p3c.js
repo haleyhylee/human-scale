@@ -510,6 +510,8 @@ DETAIL.bed = [{ k: 'bsize', ko: '크기', en: 'Size', opts: [['S', '싱글', 'Si
   { k: 'btype', ko: '형태', en: 'Type', opts: [['head', '헤드 있음', 'Headboard'], ['frame', '헤드 없음', 'No headboard'], ['mat', '매트리스만', 'Mattress only']], def: 'head', apply: true },
   { ...DR('mt', '매트리스 두께', 'Mattress thickness', 100, 400, 250), apply: true }, { ...DR('fh', '프레임 높이', 'Frame height', 50, 500, 200), apply: true, show: () => dv('btype') !== 'mat' },
   { ...DR('hh', '헤드 높이 (바닥에서)', 'Headboard height (from the floor)', 600, 1500, 1000), apply: true, show: () => dv('btype') === 'head' },
+  { k: 'deck', ko: '플랫폼 데크', en: 'Platform deck', opts: [['none', '없음', 'None'], ['L', '왼쪽', 'Left'], ['both', '양쪽', 'Both'], ['R', '오른쪽', 'Right']], def: 'none', apply: true, show: () => dv('btype') !== 'mat' },
+  { ...DR('dkw', '데크 폭', 'Deck width', 200, 900, 450, 10), apply: true, show: () => dv('btype') !== 'mat' && (dv('deck') || 'none') !== 'none' },
   { k: 'bedding', ko: '이불·베개', en: 'Bedding', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on', apply: true }, FRAME_ROW('wood')];
 
 DETAIL.fmirror = [{ k: 'stand', ko: '받침', en: 'Stand', opts: [['easel', '뒷다리', 'Back leg'], ['swing', '양쪽 기둥', 'Side posts']], def: 'easel', apply: true },
@@ -852,6 +854,39 @@ function tableGeo(group, style, W, D, H, mat, keys = true, mouseX = 0.3) { // ke
     if (!keys) return; // a laptop takes the keyboard's place
     if (keys !== 'mouse') X.box(0.44, 0.022, 0.135, -0.02, H + 0.011, -0.14, 0, 0.006);
     if (keys !== 'keys') X.mesh(new THREE.SphereGeometry(1, 16, 10), mouseX, H + 0.012, -0.15).scale.set(0.032, 0.018, 0.056); // a mouse being checked stands in its place
+    return;
+  }
+  if (style === 'dining' && S.pkey === 'sushi') { // a conveyor-belt sushi counter: an eating ledge in front, a raised stadium-shaped belt behind it, plates that travel round on Play
+    const own = meshIn(group), t = q('topT', 0.03), cz = -D / 2, za = -0.36, zb = Math.min(-0.5, -D + 0.25), rr = (za - zb) / 2, zc = (za + zb) / 2, L = Math.max(0.2, W - 0.3 - 2 * rr), bw = 0.15, by = H + 0.06;
+    TP.box(W, t, D, 0, H - t / 2, cz, 0, 0.004); kit(group, mats.foam).box(W, H - t, D - 0.42, 0, (H - t) / 2, cz - 0.21, 0, 0.004); // the top, the cabinet under its back (knee room in front)
+    const steel = new THREE.MeshStandardMaterial({ color: 0xc8ccd0, roughness: 0.3, metalness: 0.7 }), belt = new THREE.MeshStandardMaterial({ color: 0x3a3d42, roughness: 0.7 });
+    const loop = (r0, r1) => { const sh = new THREE.Shape(); sh.moveTo(-L / 2, -r1); sh.lineTo(L / 2, -r1); sh.absarc(L / 2, 0, r1, -Math.PI / 2, Math.PI / 2, false); sh.lineTo(-L / 2, r1); sh.absarc(-L / 2, 0, r1, Math.PI / 2, Math.PI * 1.5, false);
+      if (r0 > 0) { const h = new THREE.Path(); h.moveTo(-L / 2, -r0); h.absarc(-L / 2, 0, r0, Math.PI * 1.5, Math.PI / 2, true); h.lineTo(L / 2, r0); h.absarc(L / 2, 0, r0, Math.PI / 2, -Math.PI / 2, true); h.lineTo(-L / 2, -r0); sh.holes.push(h); } return sh; };
+    own(new THREE.ExtrudeGeometry(loop(rr - bw / 2 - 0.02, rr + bw / 2 + 0.02), { depth: by - H - 0.005, bevelEnabled: false, curveSegments: 24 }).rotateX(Math.PI / 2).translate(0, by - 0.005, zc), steel); // the belt's steel housing
+    own(new THREE.ExtrudeGeometry(loop(rr - bw / 2, rr + bw / 2), { depth: 0.004, bevelEnabled: false, curveSegments: 24 }).rotateX(Math.PI / 2).translate(0, by, zc), belt); // the belt
+    own(new THREE.ExtrudeGeometry(loop(0, Math.max(0.01, rr - bw / 2 - 0.02)), { depth: 0.02, bevelEnabled: false, curveSegments: 24 }).rotateX(Math.PI / 2).translate(0, by + 0.015, zc), steel); // the middle rail
+    const per = 2 * L + 2 * Math.PI * rr, at = (u) => { u = ((u % per) + per) % per; if (u < L) return [L / 2 - u, za]; u -= L; if (u < Math.PI * rr) { const a = u / rr; return [-L / 2 - Math.sin(a) * rr, zc + Math.cos(a) * rr]; } u -= Math.PI * rr; if (u < L) return [-L / 2 + u, zb]; u -= L; const a = u / rr; return [L / 2 + Math.sin(a) * rr, zc - Math.cos(a) * rr]; };
+    const cols = [0xf4f1ea, 0xd94b3d, 0x2f6fb5, 0xe2b13c, 0x3a3a3a], plates = [], n = Math.max(6, Math.floor(per / 0.24));
+    for (let i = 0; i < n; i++) { const g = new THREE.Group(); group.add(g); const o = meshIn(g); o(new THREE.CylinderGeometry(0.075, 0.06, 0.012, 28).translate(0, 0.006, 0), new THREE.MeshStandardMaterial({ color: cols[i % 5], roughness: 0.35 }));
+      for (const dx of [-0.02, 0.02]) { o(new RoundedBoxGeometry(0.03, 0.02, 0.055, 2, 0.008).translate(dx, 0.022, 0), new THREE.MeshStandardMaterial({ color: 0xf5f3ee, roughness: 0.9 })); o(new RoundedBoxGeometry(0.032, 0.008, 0.058, 2, 0.003).translate(dx, 0.035, 0), new THREE.MeshStandardMaterial({ color: [0xf07a4f, 0xd8434a, 0xf3d7a0][i % 3], roughness: 0.5 })); }
+      plates.push(g); }
+    const set = (e) => plates.forEach((g, i) => { const [x, z] = at(i * per / n + e * per); g.position.set(x, by + 0.002, z); });
+    set(0); group.userData.canopy = { dur: 8, set };
+    if (!S.dinLvl) kit(group, mats.cup).cyl(0.1, 0.09, 0.012, 0, H + 0.006, -0.15, 40); // the diner's own plate on the ledge
+    return;
+  }
+  if (style === 'dining' && /^banquet/.test(S.pkey || '')) { // a round banquet table: a pedestal, a round top, a glass lazy susan in the middle that turns on Play
+    const own = meshIn(group), t = q('topT', 0.03), R = Math.min(W, D) / 2, cz = -D / 2, rs = R * 0.55;
+    own(new THREE.CylinderGeometry(R, R, t, 72).translate(0, H - t / 2, cz), topMat(mat));
+    LG.cyl(0.05, 0.05, H - t - 0.03, 0, (H - t) / 2 + 0.015, cz, 24); LG.cyl(R * 0.32, R * 0.36, 0.03, 0, 0.015, cz, 48); LG.cyl(R * 0.2, R * 0.2, 0.02, 0, H - t - 0.01, cz, 40); // pedestal, foot, head
+    const ls = new THREE.Group(); ls.position.set(0, H, cz); group.add(ls);
+    own(new THREE.CylinderGeometry(0.07, 0.07, 0.012, 32).translate(0, H + 0.006, cz), darkM()); // the bearing
+    meshIn(ls)(new THREE.CylinderGeometry(rs, rs, 0.01, 72).translate(0, 0.017, 0), mats.glass);
+    const dish = new THREE.MeshStandardMaterial({ color: 0xf3f1ec, roughness: 0.3 });
+    for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2 + 0.3, rr = rs * 0.62; meshIn(ls)(new THREE.CylinderGeometry(0.11, 0.08, 0.035, 32).translate(Math.sin(a) * rr, 0.04, Math.cos(a) * rr), dish); }
+    meshIn(ls)(new THREE.CylinderGeometry(0.04, 0.05, 0.06, 20).translate(0, 0.052, 0), dish); // a teapot-ish centre piece
+    group.userData.canopy = { dur: 4, set: (e) => { ls.rotation.y = e * Math.PI * 2; } };
+    if (!S.dinLvl) kit(group, mats.cup).cyl(0.13, 0.115, 0.014, 0, H + 0.007, -0.2, 40);
     return;
   }
   if (style === 'dining') {
@@ -4322,7 +4357,8 @@ const BED_SIZES = { S: 1000, SS: 1100, Q: 1500, K: 1600 }; // mattress widths (m
 function bedLay() {
   const mw = (dv('bsize') === 'C' ? +dv('bmw') : BED_SIZES[dv('bsize')]) / 1000 || 1.1, ml = (+dv('bml') || 2000) / 1000, type = dv('btype') || 'head', mat = type === 'mat', head = type === 'head', fr = mat ? 0 : 0.035, fh = mat ? 0 : (+dv('fh') || 200) / 1000, mt = (+dv('mt') || 250) / 1000, ht = head ? 0.07 : 0;
   const top = fh + mt, bed = dv('bedding') !== 'off', hh = head ? Math.max((+dv('hh') || 1000) / 1000, top + 0.15) : 0;
-  return { mw, ml, mat, head, fr, fh, mt, ht, top, bed, hh, W: mw + 2 * fr, D: ml + 2 * fr + ht, H: Math.max(hh, top + (bed ? 0.15 : 0)) };
+  const dk = mat ? 'none' : dv('deck') || 'none', dw = (+dv('dkw') || 450) / 1000, dl = dk === 'L' || dk === 'both' ? dw : 0, dr = dk === 'R' || dk === 'both' ? dw : 0; // a platform's deck beside the mattress, left and/or right seen from the foot
+  return { mw, ml, mat, head, fr, fh, mt, ht, top, bed, hh, dl, dr, mx: (dl - dr) / 2, W: mw + 2 * fr + dl + dr, D: ml + 2 * fr + ht, H: Math.max(hh, top + (bed ? 0.15 : 0)) };
 }
 function bedGeo(group, W, D, H) {
   const b = bedLay(), own = meshIn(group), fm = frameMatOf(dv('fmat'), mats.foam), cloth = new THREE.MeshStandardMaterial({ color: 0xf4f3ef, roughness: 0.95 }), cz = -b.fr - b.ml / 2;
@@ -4331,11 +4367,13 @@ function bedGeo(group, W, D, H) {
     part('프레임', 'Frame');
     own(new THREE.BoxGeometry(b.W - 0.02, Math.max(0.02, b.fh - 0.03), b.ml + 2 * b.fr - 0.02).translate(0, b.fh / 2 + 0.015 - 0.015, cz), fm); // the base
     const rh = Math.min(0.08, b.mt * 0.35), ry = b.fh + rh / 2 - 0.01; // the rails round the mattress, a little up its sides
-    for (const sx of [-1, 1]) own(new RoundedBoxGeometry(b.fr, b.fh + rh, b.ml + 2 * b.fr, 2, 0.008).translate(sx * (b.W - b.fr) / 2, (b.fh + rh) / 2, cz), fm);
-    for (const z of [-b.fr / 2, -b.fr * 1.5 - b.ml]) own(new RoundedBoxGeometry(b.W, b.fh + rh, b.fr, 2, 0.008).translate(0, (b.fh + rh) / 2, z), fm);
+    for (const sx of [-1, 1]) own(new RoundedBoxGeometry(b.fr, b.fh + rh, b.ml + 2 * b.fr, 2, 0.008).translate(b.mx + sx * (b.mw + b.fr) / 2, (b.fh + rh) / 2, cz), fm);
+    for (const z of [-b.fr / 2, -b.fr * 1.5 - b.ml]) own(new RoundedBoxGeometry(b.mw + 2 * b.fr, b.fh + rh, b.fr, 2, 0.008).translate(b.mx, (b.fh + rh) / 2, z), fm);
+    if (b.dl || b.dr) own(new RoundedBoxGeometry(b.W, 0.02, b.ml + 2 * b.fr, 2, 0.006).translate(0, b.fh - 0.01, cz), fm); // the deck's top board, wide enough to sit or set things on
     if (b.head) { part('헤드', 'Headboard'); own(new RoundedBoxGeometry(b.W, b.hh, b.ht, 4, 0.02).translate(0, b.hh / 2, -b.D + b.ht / 2), fm); }
   }
   part('매트리스', 'Mattress');
+  const g0 = group.children.length;
   own(new RoundedBoxGeometry(b.mw, b.mt, b.ml, 4, Math.min(0.05, b.mt * 0.3)).translate(0, b.fh + b.mt / 2, cz), cloth);
   if (b.bed) {
     part('이불', 'Duvet'); const dl = b.ml * 0.7, dz = -b.fr - dl / 2, lie = S.mode === 'use' && S.posture !== 'sit' && !(S.A && S.A.seated); // over the foot and the middle, folded back below the pillows
@@ -4345,6 +4383,7 @@ function bedGeo(group, W, D, H) {
     part('베개', 'Pillows'); const n = b.mw >= 1.4 ? 2 : 1, pw = n === 2 ? Math.min(0.6, b.mw / 2 - 0.08) : Math.min(0.6, b.mw - 0.3);
     for (let i = 0; i < n; i++) own(new RoundedBoxGeometry(pw, 0.12, 0.4, 4, 0.05).translate(n === 2 ? (i ? 1 : -1) * (pw / 2 + 0.04) : 0, b.top + 0.055, -b.fr - b.ml + 0.28), cloth);
   }
+  if (b.mx) for (let i = g0; i < group.children.length; i++) group.children[i].position.x += b.mx; // the mattress and bedding sit beside the deck
   part();
   group.userData.bed = b;
 }
@@ -5391,7 +5430,7 @@ function layoutHuman0() {
     const b = holder.userData.bed, k = S.scale; human.position.set(0, 0, 0); human.quaternion.setFromRotationMatrix(LIE_M); human.updateMatrixWorld(true);
     const bx = lieBox(), zTop = -(b.fr + b.ml - 0.04) * k, zPil = (-b.fr - b.ml + 0.48) * k; // the head end of the mattress; the pillow's front edge
     const zHead = zPil - S.A.headH - 0.01; // the neck at the pillow's edge, the whole head on it; a body longer than the mattress keeps its head there and its feet go over the foot end (the foot rail is below the mattress top), as a tall sleeper lies
-    human.position.set(0, b.top * k - 0.02 - bx.min.y, Math.max(zTop, zHead) - bx.min.z); // sunk a little into the mattress
+    human.position.set((b.mx || 0) * k, b.top * k - 0.02 - bx.min.y, Math.max(zTop, zHead) - bx.min.z); // sunk a little into the mattress
   }
   if (typeof tentIn === 'function' && tentIn('lie')) { // in the tent: on the back on the pad, along the tent's length, the head to the left
     const k = S.scale, lay = (a) => { human.position.set(0, 0, 0); human.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeRotationY(Math.PI / 2 + a).multiply(LIE_M)); human.updateMatrixWorld(true); };
