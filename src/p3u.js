@@ -1,5 +1,5 @@
 /* batch J: medical (casts fitted to the person, a syringe, a dental chair, an operating table), an arched doorway, a folding hand fan */
-const castM = () => new THREE.MeshStandardMaterial({ color: 0xf4f3ee, roughness: 0.95 });
+const castM = () => mats.foam; // the cast takes the product colour (orange until picked)
 const castEdge = () => new THREE.MeshStandardMaterial({ color: 0xdcdad2, roughness: 1 });
 
 /* a cast on the right forearm (watch frame: y along the forearm toward the hand, z out of the back of the wrist, the origin WATCH_UP short of the wrist):
@@ -17,16 +17,21 @@ function castArmGeo(group) {
 
 /* a cast on the right shin and foot (frame: origin at the ankle, y up the shin to the knee, z forward): the leg part made to this person's calf, a boot over the foot with a rocker sole */
 function castLegGeo(group) {
-  const own = meshIn(group), A = S.A, V2 = THREE.Vector2; if (!A) return;
-  const pr = limbProfiles(A, PERSONAS[S.persona]).leg[1], L = A.shank, th = 0.01, y1 = L * 0.82, n = 24, pts = [];
-  const rAt = (y) => profAt(pr, 1 - y / L) + 0.004 + th;
-  for (let i = 0; i <= n; i++) { const y = 0.02 + (y1 - 0.02) * (i / n); pts.push(new V2(rAt(y), y)); } pts.push(new V2(rAt(y1) - th, y1 + 0.004));
-  own(new THREE.LatheGeometry(pts, 40), castM());
-  own(new THREE.TorusGeometry(rAt(y1 - 0.01) - th * 0.5, 0.006, 8, 40).rotateX(Math.PI / 2).translate(0, y1 - 0.01, 0), castEdge());
-  const ay = A.ankleY || 0.066, fw = (A.footW || 0.096) + 0.035, fl = (A.footL || 0.26) + 0.05, hz = -0.08; // the boot: from behind the heel to past the toes
-  own(new RoundedBoxGeometry(fw, ay + 0.045, fl, 4, 0.04).translate(0, (ay + 0.045) / 2 - ay, hz + fl / 2), castM());
-  own(new RoundedBoxGeometry(fw + 0.006, 0.022, fl + 0.004, 2, 0.01).translate(0, -ay + 0.011, hz + fl / 2), darkM()); // the walking sole
-  for (let i = 0; i < 3; i++) own(new THREE.BoxGeometry(fw + 0.004, 0.012, 0.028).translate(0, -ay + 0.045, hz + fl * (0.22 + i * 0.25)), new THREE.MeshStandardMaterial({ color: 0x2b2d31, roughness: 0.8 })); // velcro straps
+  const own = meshIn(group), A = S.A; if (!A) return;
+  const pr = limbProfiles(A, PERSONAS[S.persona]).leg[1], L = A.shank, th = 0.01, y1 = L * 0.82;
+  const rAt = (y) => profAt(pr, 1 - Math.max(0, y) / L) + 0.004 + th;
+  const ay = A.ankleY || 0.066, fw = (A.footW || 0.096) + 0.032, fh = ay + 0.05, fl = A.footL || 0.26, toeZ = -0.065 + fl * 0.76, fc = -ay + fh / 2 + 0.002;
+  // one rigid shell in an L: down the shin, round the heel and ankle, along the foot to the base of the toes, its section blending from round to a flattened box
+  const path = new THREE.CatmullRomCurve3([new V3(0, y1, 0), new V3(0, y1 * 0.5, 0), new V3(0, 0.1, 0), new V3(0, 0.035, -0.008), new V3(0, fc + 0.004, 0.035), new V3(0, fc, 0.08), new V3(0, fc, toeZ)], false, 'centripetal');
+  const nU = 80, nV = 36, pos = [], idx = [], B = new V3(1, 0, 0), foot = (u) => THREE.MathUtils.smoothstep(u, 0.6, 0.78);
+  const len = path.getLength(), uFoot = (len - (toeZ - 0.035)) / len;
+  for (let i = 0; i <= nU; i++) { const u = i / nU, c = path.getPointAt(u), T = path.getTangentAt(u), N = new V3().crossVectors(T, B).normalize(), f = THREE.MathUtils.smoothstep(u, uFoot - 0.12, uFoot + 0.02), r = rAt(c.y);
+    const a = r + (fw / 2 - r) * f, b = r + (fh / 2 - r) * f, pw = 1 - 0.3 * f; // half width, half depth, how boxy
+    for (let j = 0; j <= nV; j++) { const t = (j / nV) * Math.PI * 2, cs = Math.cos(t), sn = Math.sin(t), x = Math.sign(cs) * Math.pow(Math.abs(cs), pw) * a, y = Math.sign(sn) * Math.pow(Math.abs(sn), pw) * b; const p = c.clone().addScaledVector(B, x).addScaledVector(N, y); pos.push(p.x, p.y, p.z); } }
+  for (let i = 0; i < nU; i++) for (let j = 0; j < nV; j++) { const a = i * (nV + 1) + j, b = (i + 1) * (nV + 1) + j; idx.push(a, a + 1, b, a + 1, b + 1, b); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); own(g, castM());
+  own(new THREE.TorusGeometry(rAt(y1) - th * 0.4, 0.006, 8, 40).rotateX(Math.PI / 2).translate(0, y1, 0), castEdge()); // the soft cuff under the knee
+  own(new THREE.TorusGeometry(1, 0.006, 8, 36).scale(fw / 2 - 0.003, fh / 2 - 0.003, 1).translate(0, fc, toeZ), castEdge()); // and where the toes come out
 }
 
 /* a head bandage: gauze wound round the skull a few mm out, from the brow over the crown, in overlapping turns, a pad of gauze on the side (head frame as a cap's) */
@@ -45,7 +50,7 @@ function castHeadGeo(group) {
   own(g, new THREE.MeshStandardMaterial({ color: 0xf6f5f0, roughness: 1, side: THREE.DoubleSide }));
 }
 function castGeo(group) { const st = S.style; if (st === 'leg') castLegGeo(group); else if (st === 'head') castHeadGeo(group); else castArmGeo(group); }
-DETAIL.cast = [];
+DETAIL.cast = [{ k: 'sling', ko: '팔걸이(목에 걸기)', en: 'Arm sling', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on', show: () => S.style === 'arm' }, MAT_ROW];
 
 /* a syringe: a clear barrel with printed graduations, a finger flange, the plunger rod and its thumb pad, a needle hub and a capped needle */
 const syringeLay = (W, D, H) => ({ hw: 0.016, hd: 0.016, hc: H * 0.6 }); // the fist round the barrel above the flange
@@ -130,3 +135,48 @@ DETAIL.hfan = [MAT_ROW];
 
 NEWK.add('cast'); NEWK.add('syringe'); NEWK.add('dental'); NEWK.add('optable'); NEWK.add('arch'); NEWK.add('hfan');
 Object.assign(NEWGEO, { cast: castGeo, syringe: syringeGeo, dental: dentalGeo, optable: optableGeo, arch: archGeo, hfan: hfanGeo });
+
+/* the arm sling: a fabric pouch cradling the cast, its strap up over the far shoulder, round the back of the neck and down to the elbow end; built each pose in world space (the person moves) */
+function castSling(P, arms) {
+  const old = product.getObjectByName('sling'), on = !!(P && S.source === 'box' && S.look === 'cast' && S.style === 'arm' && S.place === 'hand' && dv('sling') !== 'off' && arms && arms[0] && S.A);
+  const drop = () => { if (old) { product.remove(old); old.traverse((o) => o.geometry && o.geometry.dispose()); } };
+  if (!on) { drop(); return; }
+  const key = [arms[0].el, arms[0].wr, product.position, P.neckBase].map((v) => v.toArray().map((x) => x.toFixed(4)).join()).join('|') + product.quaternion.toArray().map((x) => x.toFixed(4)).join() + S.persona;
+  if (old && old.userData.key === key) return; // unchanged since the last frame
+  drop();
+  // two padded half-moon cuffs, one by the elbow and one at the wrist, each hung from a strap that runs straight up to a shoulder and round the back of the neck
+  const A = S.A, nb = P.neckBase, el = arms[0].el.clone(), wr = arms[0].wr.clone(), ax = wr.clone().sub(el), L = ax.length(); ax.normalize(); // human-local
+  const up = new V3(0, 1, 0); up.addScaledVector(ax, -up.dot(ax)).normalize(); const sd = new V3().crossVectors(ax, up).normalize();
+  const pr = limbProfiles(A, PERSONAS[S.persona]).arm[1], g = new THREE.Group(); g.name = 'sling'; g.userData.key = key;
+  const cloth = new THREE.MeshStandardMaterial({ color: 0x33373f, roughness: 0.95, side: THREE.DoubleSide }), trim = new THREE.MeshStandardMaterial({ color: 0x23262c, roughness: 0.9 });
+  human.updateMatrixWorld(true); product.updateMatrixWorld(true); const toP = new THREE.Matrix4().copy(product.matrixWorld).invert().multiply(human.matrixWorld);
+  const add = (geo, m) => { geo.applyMatrix4(toP); const me = new THREE.Mesh(geo, m); me.castShadow = true; g.add(me); };
+  const mesh = (pos, idx) => { const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); gg.setIndex(idx); gg.computeVertexNormals(); return gg; };
+  const cuff = (u0, u1) => {
+    let r = 0; for (let k = 0; k <= 8; k++) r = Math.max(r, profAt(pr, Math.min(1, u0 + (u1 - u0) * k / 8))); r += 0.012; // over the cast
+    const c = el.clone().addScaledVector(ax, L * (u0 + u1) / 2), a = L * (u1 - u0) / 2, hB = r + 0.022, hT = r + 0.048, dd = r + 0.01, N = 48;
+    const rim = []; for (let i = 0; i <= N; i++) { const f = (i / N) * Math.PI * 2, cs = Math.cos(f), t = cs > 0 ? cs * hT : cs * hB, w = a * Math.sin(f) * (1 - 0.62 * Math.pow(Math.max(0, cs), 1.4)); rim.push([w, t]); } // a teardrop: round below, coming to a point on top where the strap is sewn
+    const at = (w, t, d) => c.clone().addScaledVector(ax, w).addScaledVector(up, t).addScaledVector(sd, d);
+    for (const d of [dd, -dd]) { const pos = [], idx = [], o = at(0, -hB * 0.2, d); pos.push(o.x, o.y, o.z); rim.forEach(([w, t]) => { const p = at(w, t, d); pos.push(p.x, p.y, p.z); }); for (let i = 1; i <= N; i++) idx.push(0, i, i + 1); add(mesh(pos, idx), cloth);
+      const pts = rim.map(([w, t]) => at(w, t, d)); add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 64, 0.003, 5, true), trim); } // two side panels with a bound edge
+    const pos = [], idx = []; let q = 0; for (let i = 0; i < N; i++) { const [w0, t0] = rim[i], [w1, t1] = rim[i + 1]; if (Math.min(t0, t1) > -(r + 0.004) && Math.max(t0, t1) < r + 0.004) continue; // open at the two ends, where the arm goes through
+      for (const [w, t] of [[w0, t0], [w1, t1]]) for (const d of [dd, -dd]) { const p = at(w, t, d); pos.push(p.x, p.y, p.z); } idx.push(q, q + 2, q + 1, q + 1, q + 2, q + 3); q += 4; }
+    add(mesh(pos, idx), cloth); // the gusset under the forearm and over the top
+    return at(0, hT - 0.004, 0);
+  };
+  const tips = [cuff(0.1, 0.42), cuff(0.56, 0.9)];
+  // the straps: straight up from each cuff to the shoulder top, over it and round the back of the neck, kept just off the skin
+  const sgn = Math.sign(el.x - nb.x) || 1, C = (x) => new V3(nb.x + x, nb.y - 0.07, nb.z - 0.005);
+  const lift = (q) => { const x = q.x - nb.x, cc = C(x), dir = q.clone().sub(cc); dir.x = 0; if (dir.lengthSq() < 1e-8) return q; dir.normalize(); const h = torsoSkin(cc.clone().sub(nb).addScaledVector(dir, 0.5), cc.clone().sub(nb)); if (!h) return q; const s = h.add(nb).addScaledVector(dir, 0.006); return q.clone().sub(cc).dot(dir) < s.clone().sub(cc).dot(dir) ? new V3(q.x, s.y, s.z) : q; };
+  const sh = (x, y, z) => new V3(nb.x + x, nb.y + y, nb.z + z);
+  const route = (tip, x) => [tip, sh(x, -0.03, 0.12), sh(x, 0.045, 0.045), sh(x, 0.07, 0), sh(x * 0.8, 0.055, -0.05), sh(x * 0.35, 0.04, -0.075), sh(0, 0.038, -0.08)];
+  const half = [route(tips[0], sgn * 0.078), route(tips[1], -sgn * 0.078)];
+  const strap = (ctrl) => { const cv = new THREE.CatmullRomCurve3(ctrl, false, 'centripetal'), n = 60, pts = cv.getSpacedPoints(n).map((q, i) => i < 3 ? q : lift(q)), pos = [], idx = [];
+    for (let i = 0; i <= n; i++) { const p = pts[i], d = pts[Math.min(n, i + 1)].clone().sub(pts[Math.max(0, i - 1)]).normalize(), cc = C(p.x - nb.x), o = p.clone().sub(cc); o.x = 0; o.addScaledVector(d, -o.dot(d)); if (o.lengthSq() < 1e-8) o.set(0, 0, 1); o.normalize(); const w = new V3().crossVectors(d, o).normalize().multiplyScalar(0.0125);
+      for (const [a, b] of [[1, 1], [-1, 1], [-1, -1], [1, -1]]) { const q = p.clone().addScaledVector(w, a).addScaledVector(o, b * 0.0015); pos.push(q.x, q.y, q.z); } }
+    for (let i = 0; i < n; i++) for (let k = 0; k < 4; k++) { const a = i * 4 + k, b = i * 4 + (k + 1) % 4; idx.push(a, a + 4, b, b, a + 4, b + 4); }
+    add(mesh(pos, idx), cloth); return pts; };
+  half.forEach((h) => { const pts = strap(h), b = pts[14].clone(), d = pts[16].clone().sub(pts[12]).normalize(), o = b.clone().sub(C(b.x - nb.x)); o.x = 0; o.normalize(); const w = new V3().crossVectors(d, o).normalize();
+    const geo = new THREE.BoxGeometry(0.032, 0.012, 0.005); geo.applyMatrix4(new THREE.Matrix4().makeBasis(w, d, o).setPosition(b.addScaledVector(o, 0.003))); add(geo, darkM()); }); // the slide buckle
+  product.add(g);
+}

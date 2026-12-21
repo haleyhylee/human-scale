@@ -6506,7 +6506,8 @@ function handGoal(plan, s, P, sh) {
       const at = S.pressLocal.clone().addScaledVector(to, -0.06 * (1 - k)).add(new V3(0, 0.07 * (1 - k), 0));
       return { F, W: at.sub(inHand(F, plan.tip)), pole: new V3(-0.55, -1, -0.35), hp: plan.hp };
     }
-    case 'watch': return right ? { F: handFrame(new V3(0.15, -1, 0.1), new V3(1, 0.05, 0.45)), W: new V3(P.shR.x + 0.06, P.shR.y - 0.2, P.shR.z + 0.3), pole: new V3(-0.6, -1, 0.1), hp: plan.hp } : null; // the forearm across the front, the back of the wrist up to the eyes
+    case 'watch': if (S.look === 'cast') { if (!right) return null; const k = A.upperArm + A.forearm, sh0 = P.shR; return { F: handFrame(new V3(0, -0.3, -1), new V3(1, 0.04, 0.12)), W: new V3(sh0.x + k * 0.5, sh0.y - A.upperArm * 0.92, sh0.z + k * 0.56), pole: new V3(-0.25, -1, -0.15), hp: plan.hp }; } // an arm in a cast rests bent across the front, as in a sling
+      return right ? { F: handFrame(new V3(0.15, -1, 0.1), new V3(1, 0.05, 0.45)), W: new V3(P.shR.x + 0.06, P.shR.y - 0.2, P.shR.z + 0.3), pole: new V3(-0.6, -1, 0.1), hp: plan.hp } : null; // the forearm across the front, the back of the wrist up to the eyes
     case 'ring': return right ? { F: handFrame(new V3(0.1, 0, -1), new V3(0.3, 1, 0.12)), W: new V3(P.shR.x + 0.05, P.shR.y - 0.12, P.shR.z + 0.3), pole: new V3(-0.6, -1, 0.1), hp: plan.hp } : null;
     case 'grab': if (right && sh.distanceTo(plan.grab.W) > A.reach * 0.97) return null; // out of reach (on the floor): the hand hangs open like the other, not a fist in the air
       return right ? { F: { q: plan.grab.q }, W: plan.grab.W, pole: new V3(-0.3, -1, -0.6), hp: plan.hp } : null; // the elbow back and down by the side
@@ -6843,6 +6844,7 @@ function placeExtras(pose) {
     product.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new V3().crossVectors(axis, zp), axis, zp));
     product.position.copy(c); holder.scale.setScalar(1);
   }
+  castSling(pose && pose.P, typeof arms !== 'undefined' ? arms : null); // an arm cast's sling round the neck (taken off for anything else)
   if (S.place === 'hand' && plan && plan.kind === 'ring') { // on the ring finger, 40% up from the knuckle, stone on the back of the hand
     const f = fingerPts(S.A.hd, (arms && arms[0].hp) || plan.hp)[2];
     const a = hr.localToWorld(f[0].clone()), b = hr.localToWorld(f[1].clone()), axis = b.clone().sub(a).normalize();
