@@ -3442,7 +3442,7 @@ function pinMicGeo(group, W, D, H) {
   const my = -0.035 * k; zc = A.chestD * 0.4; { const sk = skinAt(0.02, my, 1); if (sk) zc = sk.z; } const mz = zc + 0.006; // just under the collarbone, by the neck, on the shirt
   own(new RoundedBoxGeometry(0.008, 0.016, 0.004, 2, 0.0015).translate(0.02, my - 0.004, zc + 0.002), blk); // the clip
   own(furBall(0.0065).translate(0.02, my + 0.008, mz + 0.002), new THREE.MeshStandardMaterial({ color: 0x18181a, roughness: 1 })); // the mic in its foam
-  const tor = A.torso || (A.shoulderY - A.hipY) * 1.05, wb = -(1 - 0.38) * tor, wy = wb + H * 0.3, px = -0.05; let pz = -(A.waistD / 2 + D / 2 + 0.012); { const sk = skinAt(px, wy - H / 2 + 0.02, -1); if (sk) pz = sk.z - D / 2 - 0.004; } // the pack clipped on the waistband at the back: its top over the band, its face out from the back
+  const tor = A.torso || (A.shoulderY - A.hipY) * 1.05, wb = -(1 - 0.38) * tor, wy = wb + H * 0.3, px = -0.05; let pz = -(A.waistD / 2 + D / 2 + 0.012); { let zb = null; for (const dy of [-0.5, -0.25, 0, 0.25, 0.5]) for (const dx of [-0.5, 0, 0.5]) { const sk = skinAt(px + dx * W, wy - H / 2 + 0.02 + dy * H, -1); if (sk && (zb === null || sk.z < zb)) zb = sk.z; } if (zb !== null) pz = zb - D / 2 - 0.005; } // the pack clipped on the waistband at the back: its top over the band, its face out from the back
   own(new RoundedBoxGeometry(W, H, D, 3, 0.006).translate(px, wy - H / 2 + 0.02, pz), mats.foam);
   own(new THREE.BoxGeometry(W * 0.5, H * 0.75, 0.003).translate(px, wy - H * 0.3, pz + D / 2 + 0.0015), steel); // its belt clip, between it and the back
   own(new THREE.CylinderGeometry(0.0025, 0.0025, 0.07, 10).translate(px + W * 0.32, wy + 0.02 + 0.035, pz), blk); // its aerial
