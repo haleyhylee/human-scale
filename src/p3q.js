@@ -46,7 +46,7 @@ function railGeo(group, W, D, H) {
   }
   group.userData.ctrlPt = new V3(W * 0.12, H, cz + rw / 2);
 }
-DETAIL.rail = [{ k: 'rstyle', ko: '난간 형태', en: 'Infill', opts: [['glass', '강화유리', 'Glass'], ['bar', '세로 살', 'Upright bars']], def: 'glass', apply: true }, { k: 'rtop', ko: '손잡이', en: 'Top rail', opts: [['plain', '제품 색', 'Product colour'], ['wood', '나무', 'Wood']], def: 'plain', apply: true }, MAT_ROW];
+DETAIL.rail = [{ k: 'rstyle', ko: '난간 형태', en: 'Infill', opts: [['glass', '강화유리', 'Glass'], ['bar', '세로 살', 'Upright bars']], def: 'glass', apply: true }, { k: 'rtop', ko: '손잡이 재질', en: 'Top rail material', opts: [['plain', '제품 색', 'Product colour'], ['wood', '나무', 'Wood']], def: 'plain', apply: true }, MAT_ROW];
 
 /* a cosmetics carton: a small folding box with tuck flaps at the top and the bottom; your image on its front */
 function cartonGeo(group, W, D, H) {

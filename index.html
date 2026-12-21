@@ -4294,7 +4294,7 @@ const DETAIL = {
     { k: 'ofoot', ko: '발받침', en: 'Footrest', opts: [['off', '없음', 'Off'], ['ring', '의자 링', 'Ring on chair'], ['stool', '바닥 발판', 'Floor footrest']], def: 'off' }, { ...DR('ofootH', '발받침 높이', 'Footrest height', 100, 320, 180, 5), show: () => dv('ofoot') !== 'off' },
     FRAME_ROW('same', 'def')], // at a desk with a monitor, keyboard and mouse: typing
   bench: [{ k: 'bkind', ko: '종류', en: 'Kind', opts: [['park', '공원 벤치', 'Park bench'], ['entry', '현관 벤치', 'Entry bench']], def: 'park' }, { k: 'bback', ko: '등받이', en: 'Backrest', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on', show: () => dv('bkind') !== 'entry' }, { k: 'barm', ko: '팔걸이', en: 'Armrests', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on', show: () => dv('bkind') !== 'entry' },
-    { k: 'bslat', ko: '좌판', en: 'Slats', opts: [['wood', '나무', 'Wood'], ['solid', '제품색', 'Product colour']], def: 'wood' }, { ...FRAME_ROW('solid'), show: () => dv('bkind') !== 'entry' }],
+    { k: 'bslat', ko: '좌판 재질', en: 'Slat material', opts: [['wood', '나무', 'Wood'], ['solid', '제품색', 'Product colour']], def: 'wood' }, { ...FRAME_ROW('solid'), show: () => dv('bkind') !== 'entry' }],
   chair: [{ k: 'form', ko: '형태', en: 'Form', opts: [['legs', '다리', 'Legs'], ['solid', '솔리드', 'Solid'], ['frame', '프레임', 'Frame']], def: 'legs' }, DR('backH', '등받이 높이(좌면 위)', 'Backrest above seat', 150, 600, 400, 5), DR('seatT', '좌판 두께', 'Seat thickness', 12, 80, 30), DR('legT', '다리 굵기', 'Leg thickness', 15, 70, 32), MAT_ROW, ANOD_ROW, { ...FRAME_ROW('solid', true), show: () => !['solid', 'cyl', 'cube'].includes(dv('form')) }],
   pstool: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cyl', '원기둥', 'Cylinder'], ['cube', '큐브', 'Cube'], ['frame', '프레임', 'Frame'], ['legs', '다리', 'Legs']], def: 'cyl' }, { ...DR('seatT', '좌판 두께', 'Seat thickness', 15, 90, 40), show: () => ['frame', 'legs'].includes(dv('form')) }, { ...DR('legT', '다리 굵기', 'Leg thickness', 15, 60, 28), show: () => ['frame', 'legs'].includes(dv('form')) }, MAT_ROW, ANOD_ROW, { ...FRAME_ROW('solid', true), show: () => !['solid', 'cyl', 'cube'].includes(dv('form')) }],
   stool: [{ k: 'btable', ko: '바 테이블', en: 'Bar table', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }, DR('btH', '바 테이블 높이', 'Bar table height', 850, 1250, () => clamp(Math.round((S.h + 300) / 5) * 5, 850, 1250), 5), DR('ringH', '발받침 높이 (바닥에서)', 'Footrest height (from floor)', 100, 1000, () => Math.round(Math.max(180, S.h - 310) / 5) * 5, 5), DR('seatT', '좌판 두께', 'Seat thickness', 15, 90, 50), DR('legT', '다리 굵기', 'Leg thickness', 15, 60, 26), MAT_ROW, ANOD_ROW, { ...FRAME_ROW('solid', true), show: () => !['solid', 'cyl', 'cube'].includes(dv('form')) }],
@@ -4432,7 +4432,7 @@ DETAIL.paper = [{ k: 'orient', ko: '방향', en: 'Orientation', opts: [['v', '�
 DETAIL.card = [{ k: 'orient', ko: '방향', en: 'Orientation', opts: [['h', '가로', 'Landscape'], ['v', '세로', 'Portrait']], def: 'h', apply: true }, DR('corner', '귀도리 (모서리 R)', 'Corner radius', 0, 10, 0, 0.5)]; // a business card, either way up
 const cardLike = () => S.source === 'box' && (S.pkey === 'card' || S.pkey === 'photocard'); // pinched up to look at, the way a business card is shown
 DETAIL.photocard = [{ k: 'orient', ko: '방향', en: 'Orientation', opts: [['v', '세로', 'Portrait'], ['h', '가로', 'Landscape']], def: 'v', apply: true }, DR('corner', '귀도리 (모서리 R)', 'Corner radius', 0, 10, 3, 0.5),
-  { k: 'coat', ko: '코팅', en: 'Coating', opts: [['matte', '무광', 'Matte'], ['gloss', '유광', 'Gloss'], ['holo', '홀로그램', 'Holographic']], def: 'matte' }];
+  { k: 'coat', ko: '홀로그램 필름', en: 'Hologram film', opts: [['none', '없음', 'None'], ['holo', '홀로그램', 'Holographic']], def: 'none' }];
 DETAIL.trophy = [{ k: 'tbase', ko: '받침', en: 'Base', opts: [['on', '받침 있음', 'With base'], ['off', '받침 없음', 'No base']], def: 'on' }, { ...MAT_ROW, def: 'anod' }, { ...ANOD_ROW, def: 15 }]; // glossy metal by default: anodized, 15% matte
 DETAIL.elevcall = [{ k: 'elev', ko: '엘리베이터', en: 'Elevator', opts: [['on', '보이기', 'Shown'], ['off', '버튼만', 'Button only']], def: 'on' },
   { k: 'elDoor', ko: '문', en: 'Doors', opts: [['closed', '닫힘', 'Shut'], ['open', '열림 (안쪽 크기)', 'Open (car size)']], def: 'closed', show: () => dv('elev') !== 'off' },
@@ -4457,8 +4457,8 @@ DETAIL.fmirror = [{ k: 'stand', ko: '받침', en: 'Stand', opts: [['easel', '뒷
 DETAIL.tv = [{ k: 'stand', ko: '받침', en: 'Stand', opts: [['feet', '양쪽 다리', 'Feet'], ['pedestal', '가운데 받침', 'Pedestal'], ['none', '없음 (벽걸이)', 'None (wall)']], def: () => (S.place === 'wall' ? 'none' : 'feet'), apply: true, show: () => S.place !== 'wall' }, DR('bezel', '베젤 두께', 'Bezel', 2, 40, () => ((PRESETS[S.pkey] && PRESETS[S.pkey].diag) >= 98 ? 10 : 8))];
 const tvScreen = () => { const d = (PRESETS[S.pkey] && PRESETS[S.pkey].diag) || 65, b = (+dv('bezel') || 8), standH = dv('stand') === 'none' || S.place === 'wall' ? 0 : 70; return { d, sw: Math.round(d * 22.14), sh: Math.round(d * 12.45), b, standH }; }; // a 16:9 screen's own size (mm), its bezel, the stand under it
 DETAIL.mouseV = [DR('vang', '손잡이 면 각도', 'Grip angle', 30, 90, 57, 1, '°')];
-DETAIL.pot = [{ k: 'pfin', ko: '마감', en: 'Finish', opts: [['gloss', '유광', 'Gloss'], ['matte', '무광', 'Matte']], def: 'gloss' }, { k: 'plid', ko: '뚜껑', en: 'Lid', opts: [['off', '없음', 'None'], ['on', '있음', 'On']], def: 'off' }, { ...FRAME_ROW('black'), ko: '손잡이 재질', en: 'Handle material' }]; // the body in the product's colour, the handles as chosen // a glass lid in a steel rim, a knob on top
-DETAIL.pan = [{ k: 'pform', ko: '형태', en: 'Form', opts: [['round', '원형', 'Round'], ['square', '사각', 'Square']], def: 'round' }, { k: 'pfin', ko: '마감', en: 'Finish', opts: [['gloss', '유광', 'Gloss'], ['matte', '무광', 'Matte']], def: 'gloss' }, { ...FRAME_ROW('black'), ko: '손잡이 재질', en: 'Handle material' }]; // as the pot: the pan itself in the product's colour, its handle as chosen (wood too)
+DETAIL.pot = [{ k: 'plid', ko: '뚜껑', en: 'Lid', opts: [['off', '없음', 'None'], ['on', '있음', 'On']], def: 'off' }, { ...FRAME_ROW('black'), ko: '손잡이 재질', en: 'Handle material' }]; // the body in the product's colour, the handles as chosen // a glass lid in a steel rim, a knob on top
+DETAIL.pan = [{ k: 'pform', ko: '형태', en: 'Form', opts: [['round', '원형', 'Round'], ['square', '사각', 'Square']], def: 'round' }, { ...FRAME_ROW('black'), ko: '손잡이 재질', en: 'Handle material' }]; // as the pot: the pan itself in the product's colour, its handle as chosen (wood too)
 DETAIL.monitor = [{ k: 'mcount', ko: '모니터 대수', en: 'Monitors', opts: [['1', '1대', 'Single'], ['2', '2대 (듀얼)', 'Dual'], ['3', '3대 (트리플)', 'Triple'], ['3u', '3대 (2 + 위 1)', 'Two, one above']], def: '1' }, // side by side, the outer ones turned in toward the person
   { ...DR('lift', '화면 아래 높이(받침에서)', 'Screen bottom above base', 20, 250, 90), apply: true }, DR('bezel', '베젤 두께', 'Bezel', 2, 30, 7),
   { k: 'stand', ko: '받침', en: 'Stand', opts: [['plate', '사각 판', 'Plate'], ['round', '원형', 'Round'], ['v', 'V자 다리', 'V legs']], def: 'plate' }];
@@ -4565,7 +4565,7 @@ const isElec = () => S.source === 'box' && !['parcel', 'goal', 'signstand', 'tsh
 const FHEX = new WeakMap(); // the frame's own colour, right under a frame row, while 'custom' is picked there
 const FHEX_KEYS = ['fmat', 'fcol', 'stemCol'];
 const fhexRow = (fr) => { if (!FHEX.has(fr)) FHEX.set(fr, { k: 'fhex', ko: fr.k === 'stemCol' ? '기둥 색' : '프레임 색', en: fr.k === 'stemCol' ? 'Stem colour' : 'Frame colour', col: true, def: '#2b2b2b', show: () => dv(fr.k) === 'custom' && (!fr.show || fr.show()) }); return FHEX.get(fr); };
-const detSpec = () => { let b = DETAIL[detKind()] || []; const i = b.findIndex((x) => FHEX_KEYS.includes(x.k) && x.opts && x.opts.some((o) => o[0] === 'custom')); if (i >= 0) b = [...b.slice(0, i + 1), fhexRow(b[i]), ...b.slice(i + 1)]; const r = isElec() ? [...b, FIN_ROW, ANOD_ROW] : b; const g = r.some((x) => x.opts && x.opts.some((o) => o[0] === 'glass') && (x.k === 'mat' || x.k === 'fin')) ? [...r, ...GLASS_ROWS] : r; const hasO = (v) => g.some((x) => x.opts && x.opts.some((o) => o[0] === v) && (x.k === 'mat' || x.k === 'fin')); return [...g, ...(hasO('mesh') ? [MESHD_ROW] : []), ...(hasO('img') ? [MATIMG_ROW] : [])]; };
+const detSpec = () => { let b = DETAIL[detKind()] || []; const i = b.findIndex((x) => FHEX_KEYS.includes(x.k) && x.opts && x.opts.some((o) => o[0] === 'custom')); if (i >= 0) b = [...b.slice(0, i + 1), fhexRow(b[i]), ...b.slice(i + 1)]; const r = isElec() ? [...b, S.source === 'box' && (S.look === 'pot' || S.look === 'pan') ? { ...FIN_ROW, def: 'gloss' } : FIN_ROW, ANOD_ROW] : b; /* a pot or pan: coated gloss unless the material says otherwise */ const g = r.some((x) => x.opts && x.opts.some((o) => o[0] === 'glass') && (x.k === 'mat' || x.k === 'fin')) ? [...r, ...GLASS_ROWS] : r; const hasO = (v) => g.some((x) => x.opts && x.opts.some((o) => o[0] === v) && (x.k === 'mat' || x.k === 'fin')); return [...g, ...(hasO('mesh') ? [MESHD_ROW] : []), ...(hasO('img') ? [MATIMG_ROW] : [])]; };
 const MESHD_ROW = { ...DR('meshD', '메쉬 칸 크기 (작을수록 촘촘)', 'Mesh cell size (smaller is finer)', 0.5, 8, 2.4, 0.1), show: () => dv('mat') === 'mesh' || dv('fin') === 'mesh' };
 const MATIMG_ROW = { ...DR('imgT', '이미지 한 장 크기', 'Image tile size', 10, 1000, 150, 5), show: () => dv('mat') === 'img' || dv('fin') === 'img' }; // a picture of a material, repeated at this size
 const FINISH = { gloss: [0.22, 0], metal: [0.12, 1] };
@@ -7063,7 +7063,7 @@ function humidifierGeo(group, W, D, H) {
 }
 /* a frying pan: a shallow pan with a flared wall, the handle pointing toward you */
 let PAN_GLOSS = null;
-const panBody = () => { if (dv('pfin') === 'matte') return mats.foam; const m = (PAN_GLOSS ||= new THREE.MeshPhysicalMaterial({ roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.06 })); m.color = mats.foam.color; m.userData.fin = true; return m; }; // a pan's or pot's body: gloss (coated) by default, in the product's colour
+const panBody = () => { if (dv('fin') !== 'gloss') return mats.foam; const m = (PAN_GLOSS ||= new THREE.MeshPhysicalMaterial({ roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.06 })); m.color = mats.foam.color; m.userData.fin = true; return m; }; // a pan's or pot's body: gloss (coated) by default, in the product's colour
 /* a profile (r, y) turned round a rounded square instead of a circle: r is the half side at that height, the corners rounded at k·r */
 function rsqLathe(pts, k = 0.28, per = 14) {
   const ring = []; for (let q = 0; q < 4; q++) { const a0 = (q * Math.PI) / 2; for (let i = 0; i < per; i++) ring.push([a0 + (i / per) * (Math.PI / 2), q]); } // corners, each a quarter turn
@@ -8992,7 +8992,7 @@ function plainSolid(group, W, D, Hh) {
       for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) + W / 2) / W, p.getY(i) / D);
       g.applyMatrix4(ON_DECK).translate(0, Hh + 0.0003, 0); const f = new THREE.Mesh(g, pi); f.userData.own = true; f.userData.decal = true; group.add(f); } }
   const im = S.look === 'paper' && userImgMat(paperSlot(), W, Hh);
-  const cr = S.look === 'paper' ? Math.min((+dv('corner') || 0) / 1000, Math.min(W, Hh) / 2 - 0.0002) : 0, coat = S.look === 'paper' && S.pkey === 'photocard' ? dv('coat') : null;
+  const cr = S.look === 'paper' ? Math.min((+dv('corner') || 0) / 1000, Math.min(W, Hh) / 2 - 0.0002) : 0, coat = S.look === 'paper' && S.pkey === 'photocard' ? (dv('coat') === 'holo' ? 'holo' : dv('fin') === 'gloss' ? 'gloss' : 'matte') : null; // gloss or matte from Material; the hologram film on top of it
   if (cr > 0) { m.geometry.dispose(); m.geometry = new THREE.ExtrudeGeometry(roundRect(W, Hh, cr), { depth: D, bevelEnabled: false, curveSegments: 12 }).translate(0, 0, -D); } // the corners rounded off
   const face = () => { const g = cr > 0 ? new THREE.ShapeGeometry(roundRect(W, Hh, cr), 12) : new THREE.PlaneGeometry(W, Hh).translate(0, Hh / 2, 0); if (cr > 0) { const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) + W / 2) / W, p.getY(i) / Hh); } return g.translate(0, 0, 0.0002); };
   let fm = im; if (coat && coat !== 'matte') { const base = im || mats.paper; fm = new THREE.MeshPhysicalMaterial({ map: base.map || null, color: base.map ? 0xffffff : base.color, roughness: coat === 'gloss' ? 0.12 : 0.22, metalness: coat === 'holo' ? 0.35 : 0, clearcoat: 1, clearcoatRoughness: 0.05, iridescence: coat === 'holo' ? 1 : 0, iridescenceIOR: 1.6, iridescenceThicknessRange: [120, 900] }); } // gloss: a clear shine; holographic: a rainbow sheen that shifts as it turns
@@ -12743,7 +12743,7 @@ const menuTex = (() => { let m = null; return () => { if (m) return m; const c =
   g.textAlign = 'center'; g.font = '10px sans-serif'; g.fillText('one drink per person, please', 256, 640);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 }); return m; }; })();
 function clipboardGeo(group, W, D, H) {
-  const own = meshIn(group), bt = 0.003, z0 = -D, steel = new THREE.MeshStandardMaterial({ color: 0xd6d4cf, roughness: 0.25, metalness: 0.9 }), m = dv('cbmat') === 'wood' ? new THREE.MeshStandardMaterial({ color: 0x4a3426, roughness: 0.7 }) : mats.foam;
+  const own = meshIn(group), bt = 0.003, z0 = -D, steel = new THREE.MeshStandardMaterial({ color: 0xd6d4cf, roughness: 0.25, metalness: 0.9 }), m = mats.foam; // the board in the product's material (wood, chrome… from Material)
   own(new RoundedBoxGeometry(W, H, bt, 2, 0.0014).translate(0, H / 2, z0 + bt / 2), m); // the board
   const pw = W * 0.84, ph = pw * 1.375, py = Math.min(H - 0.03, ph + W * 0.05); const sh = dv('cbsheet') || 'blank', ui = sh !== 'none' && userImgMat('clip', pw, ph); // the sheet: blank, the sample menu, your image, or none
   if (sh !== 'none') { own(new THREE.BoxGeometry(pw, ph, 0.0006).translate(0, py - ph / 2, z0 + bt + 0.0003), new THREE.MeshStandardMaterial({ color: 0xfbfbf8, roughness: 0.8 }));
@@ -12755,7 +12755,7 @@ function clipboardGeo(group, W, D, H) {
   own(new THREE.ExtrudeGeometry(lever, { depth: 0.003, bevelEnabled: true, bevelThickness: 0.001, bevelSize: 0.001, bevelSegments: 1 }).rotateX(-0.5).translate(0, cy + 0.022, zc + 0.008), steel); // the lever with its hanging hole, sprung back
   for (const sx of [-1, 1]) own(new THREE.CylinderGeometry(0.0035, 0.0035, 0.004, 12).rotateX(Math.PI / 2).translate(sx * cw * 0.38, cy - 0.006, zc + 0.004), steel); // the rivets
 }
-DETAIL.clipboard = [{ k: 'cbsheet', ko: '끼운 종이', en: 'Sheet', opts: [['blank', '빈 종이', 'Blank'], ['menu', '메뉴판 예시', 'Sample menu'], ['none', '없음', 'None']], def: 'blank' }, { k: 'cbmat', ko: '보드', en: 'Board', opts: [['plain', '제품 색', 'Product colour'], ['wood', '하드보드 (갈색)', 'Hardboard (brown)']], def: 'plain' }];
+DETAIL.clipboard = [{ k: 'cbsheet', ko: '끼운 종이', en: 'Sheet', opts: [['blank', '빈 종이', 'Blank'], ['menu', '메뉴판 예시', 'Sample menu'], ['none', '없음', 'None']], def: 'blank' }];
 NEWK.add('clipboard'); NEWGEO.clipboard = clipboardGeo;
 /* storage and display pieces: stood in front of, or set to the person's left or right (they stand beside it) */
 const SIDE_KINDS = ['display', 'dispwall', 'drawer', 'wardrobe', 'rack', 'locker', 'shelf', 'night', 'bathshelf'];
@@ -13188,7 +13188,7 @@ function railGeo(group, W, D, H) {
   }
   group.userData.ctrlPt = new V3(W * 0.12, H, cz + rw / 2);
 }
-DETAIL.rail = [{ k: 'rstyle', ko: '난간 형태', en: 'Infill', opts: [['glass', '강화유리', 'Glass'], ['bar', '세로 살', 'Upright bars']], def: 'glass', apply: true }, { k: 'rtop', ko: '손잡이', en: 'Top rail', opts: [['plain', '제품 색', 'Product colour'], ['wood', '나무', 'Wood']], def: 'plain', apply: true }, MAT_ROW];
+DETAIL.rail = [{ k: 'rstyle', ko: '난간 형태', en: 'Infill', opts: [['glass', '강화유리', 'Glass'], ['bar', '세로 살', 'Upright bars']], def: 'glass', apply: true }, { k: 'rtop', ko: '손잡이 재질', en: 'Top rail material', opts: [['plain', '제품 색', 'Product colour'], ['wood', '나무', 'Wood']], def: 'plain', apply: true }, MAT_ROW];
 
 /* a cosmetics carton: a small folding box with tuck flaps at the top and the bottom; your image on its front */
 function cartonGeo(group, W, D, H) {
@@ -15414,7 +15414,7 @@ function panelVis() {
   $('detField').hidden = !live && !rrOn;
   $('matField').hidden = !$('matRows').children.length && !S._hasGlass;
 }
-const MAT_KEYS = ['mat', 'fin', 'smat', 'stemCol', 'fcol', 'partCol', 'anodR', 'fmat', 'meshD', 'imgT', 'glOp', 'glFrost']; // material rows: shown as swatches, above the colour
+const MAT_KEYS = ['mat', 'fin', 'bmat', 'fdmat', 'btmat', 'nmat', 'wsmat', 'ttmat', 'dmat', 'vmat', 'scmat', 'rtop', 'bslat', 'smat', 'stemCol', 'fcol', 'partCol', 'anodR', 'fmat', 'meshD', 'imgT', 'glOp', 'glFrost']; // material rows: shown as swatches, above the colour
 const FORM_KEYS = ['form', 'hform', 'bform', 'sform', 'gtype', 'btype', 'spout']; // a product's form: shown first
 const FORM_IC = { cyl: '<ellipse cx="12" cy="6.5" rx="6.5" ry="2.6"/><path d="M5.5 6.5v11c0 1.45 2.9 2.6 6.5 2.6s6.5-1.15 6.5-2.6v-11"/>', round: '<circle cx="12" cy="12" r="7.5"/>', sphere: '<circle cx="12" cy="12" r="7.5"/>', cube: '<path d="M4 9h11v11H4zM4 9l5-5h11l-5 5M15 20l5-5V4"/>', box: '<rect x="5" y="5" width="14" height="14"/>', square: '<rect x="5" y="5" width="14" height="14"/>', rect: '<rect x="3.5" y="6.5" width="17" height="11"/>', oval: '<ellipse cx="12" cy="12" rx="8.5" ry="6"/>' }; // a form's choice with its outline before the word: round or square at a glance
 const CORNER_IC = '<svg class="ic cornic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4v16H4" class="cornd"/><path d="M4 20v-8a8 8 0 0 1 8-8h8"/></svg>';
@@ -15431,7 +15431,7 @@ function syncDetail() {
       if (sp.k === 'rad' || sp.k === 'corner') { lab.innerHTML = CORNER_IC; lab.append(L('모서리값', 'Corner')); lab.classList.add('cornlab'); } // a rounded corner reads quicker than the words
       if (sp.opts) {
         const sw = MAT_KEYS.includes(sp.k), seg = document.createElement('div'); seg.className = sw ? 'seg matsw' : sp.opts.length > 4 || sp.opts.reduce((n, o) => n + L(o[1], o[2]).length, 0) > 18 ? 'seg wrap' : 'seg'; seg.dataset.det = sp.k; // many or long choices wrap onto a second line as chips; materials as round swatches
-        for (const [v, ko, en] of sp.opts) { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v; const fi = FORM_KEYS.includes(sp.k) && FORM_IC[v]; if (fi) { b.innerHTML = `<svg class="formic" viewBox="0 0 24 24" aria-hidden="true">${FORM_IC[v]}</svg>`; const t = document.createElement('span'); t.textContent = L(ko, en); b.append(t); b.classList.add('hasic'); } else if (sw) { const d = document.createElement('i'); d.className = 'mdot'; d.dataset.m = ['solid', 'same', 'mock'].includes(String(v)) ? 'solid' : String(v); const t = document.createElement('span'); t.textContent = L(ko, en); b.append(d, t); } else b.textContent = L(ko, en); seg.append(b); }
+        for (const [v, ko, en] of sp.opts) { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v; const fi = FORM_KEYS.includes(sp.k) && FORM_IC[v]; if (fi) { b.innerHTML = `<svg class="formic" viewBox="0 0 24 24" aria-hidden="true">${FORM_IC[v]}</svg>`; const t = document.createElement('span'); t.textContent = L(ko, en); b.append(t); b.classList.add('hasic'); } else if (sw) { const d = document.createElement('i'); d.className = 'mdot'; d.dataset.m = ['solid', 'same', 'mock', 'plain', 'plastic', 'matte'].includes(String(v)) ? 'solid' : String(v); const t = document.createElement('span'); t.textContent = L(ko, en); b.append(d, t); } else b.textContent = L(ko, en); seg.append(b); }
         row.append(seg);
       } else if (sp.col) { // a colour of its own: the system picker, its code beside it
         const c = document.createElement('input'); c.type = 'color'; c.className = 'detcol'; c.dataset.det = sp.k; c.setAttribute('aria-label', L(sp.ko, sp.en));
@@ -15447,7 +15447,7 @@ function syncDetail() {
       return row;
     }));
     const fr = [...$('detRows').children].filter((r) => r.dataset.form).slice(0, 1); $('formRows').replaceChildren(...fr); // the form (shape) row goes to the top of the tab
-    $('matRows').replaceChildren(...[...$('detRows').children].filter((r) => MAT_KEYS.includes(r.dataset.k)).sort((a, b) => ['mat', 'fin'].includes(b.dataset.k) - ['mat', 'fin'].includes(a.dataset.k))); // the materials: just above the colour, the product's own first
+    $('matRows').replaceChildren(...[...$('detRows').children].filter((r) => MAT_KEYS.includes(r.dataset.k)).sort((a, b) => !['fmat', 'fcol', 'stemCol', 'partCol', 'rtop', 'bslat', 'anodR', 'meshD', 'imgT', 'glOp', 'glFrost'].includes(b.dataset.k) - !['fmat', 'fcol', 'stemCol', 'partCol', 'rtop', 'bslat', 'anodR', 'meshD', 'imgT', 'glOp', 'glFrost'].includes(a.dataset.k))); // the materials: just above the colour, the product's own first
     { const fx = [...$('detRows').children].find((r) => r.dataset.k === 'fhex'), src = fx && [...$('detRows').children, ...$('matRows').children].find((r) => FHEX_KEYS.includes(r.dataset.k) && r.querySelector('[data-v="custom"]')); if (fx && src) src.after(fx); } // the picked colour right under the row that asked for it
     { const mr = [...$('matRows').children]; for (const r of mr) { const lb = r.querySelector('label'); if (lb && ['재질', 'Material'].includes(lb.textContent.trim())) { if (mr.length > 1) lb.textContent = L('제품 재질', 'Product material'); else lb.hidden = true; } } } // a row called just 'Material': alone under the 'Material' heading the heading says it; beside a frame's material it is the product's own
   }

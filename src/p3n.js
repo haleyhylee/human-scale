@@ -1744,7 +1744,7 @@ const menuTex = (() => { let m = null; return () => { if (m) return m; const c =
   g.textAlign = 'center'; g.font = '10px sans-serif'; g.fillText('one drink per person, please', 256, 640);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 }); return m; }; })();
 function clipboardGeo(group, W, D, H) {
-  const own = meshIn(group), bt = 0.003, z0 = -D, steel = new THREE.MeshStandardMaterial({ color: 0xd6d4cf, roughness: 0.25, metalness: 0.9 }), m = dv('cbmat') === 'wood' ? new THREE.MeshStandardMaterial({ color: 0x4a3426, roughness: 0.7 }) : mats.foam;
+  const own = meshIn(group), bt = 0.003, z0 = -D, steel = new THREE.MeshStandardMaterial({ color: 0xd6d4cf, roughness: 0.25, metalness: 0.9 }), m = mats.foam; // the board in the product's material (wood, chrome… from Material)
   own(new RoundedBoxGeometry(W, H, bt, 2, 0.0014).translate(0, H / 2, z0 + bt / 2), m); // the board
   const pw = W * 0.84, ph = pw * 1.375, py = Math.min(H - 0.03, ph + W * 0.05); const sh = dv('cbsheet') || 'blank', ui = sh !== 'none' && userImgMat('clip', pw, ph); // the sheet: blank, the sample menu, your image, or none
   if (sh !== 'none') { own(new THREE.BoxGeometry(pw, ph, 0.0006).translate(0, py - ph / 2, z0 + bt + 0.0003), new THREE.MeshStandardMaterial({ color: 0xfbfbf8, roughness: 0.8 }));
@@ -1756,7 +1756,7 @@ function clipboardGeo(group, W, D, H) {
   own(new THREE.ExtrudeGeometry(lever, { depth: 0.003, bevelEnabled: true, bevelThickness: 0.001, bevelSize: 0.001, bevelSegments: 1 }).rotateX(-0.5).translate(0, cy + 0.022, zc + 0.008), steel); // the lever with its hanging hole, sprung back
   for (const sx of [-1, 1]) own(new THREE.CylinderGeometry(0.0035, 0.0035, 0.004, 12).rotateX(Math.PI / 2).translate(sx * cw * 0.38, cy - 0.006, zc + 0.004), steel); // the rivets
 }
-DETAIL.clipboard = [{ k: 'cbsheet', ko: '끼운 종이', en: 'Sheet', opts: [['blank', '빈 종이', 'Blank'], ['menu', '메뉴판 예시', 'Sample menu'], ['none', '없음', 'None']], def: 'blank' }, { k: 'cbmat', ko: '보드', en: 'Board', opts: [['plain', '제품 색', 'Product colour'], ['wood', '하드보드 (갈색)', 'Hardboard (brown)']], def: 'plain' }];
+DETAIL.clipboard = [{ k: 'cbsheet', ko: '끼운 종이', en: 'Sheet', opts: [['blank', '빈 종이', 'Blank'], ['menu', '메뉴판 예시', 'Sample menu'], ['none', '없음', 'None']], def: 'blank' }];
 NEWK.add('clipboard'); NEWGEO.clipboard = clipboardGeo;
 /* storage and display pieces: stood in front of, or set to the person's left or right (they stand beside it) */
 const SIDE_KINDS = ['display', 'dispwall', 'drawer', 'wardrobe', 'rack', 'locker', 'shelf', 'night', 'bathshelf'];
