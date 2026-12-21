@@ -35,6 +35,7 @@ function refresh(o = {}) {
   if (['plinth', 'air'].includes(S.place) && !placeOk(S.place)) S.place = 'floor'; // somewhere it can't go (a bed on a plinth): back on the floor
   if (S.action === 'dispense' && !canDispense()) S.action = 'press';
   if (k === 'dispenser') S.action = 'dispense';
+  if (cmpOn()) { S.row = cmpRow(); S.pick = Math.max(0, S.row.findIndex((u) => u.k === S.pkey)); } else if (S.row && S.row[0] && S.row[0].k) { S.row = null; S.pick = 0; } // sizes side by side: the row is the family's, the one in use where it stands
   if (rowUnits()) { const m = rowMain(), u = S.row[m]; if (u && (u.w !== S.w || u.d !== S.d || u.h !== S.h)) S.row = S.row.map((x, i) => (i === m ? { ...x, w: S.w, d: S.d, h: S.h } : x)); } // the product's own size is the main unit's (a chest: the picked one; mockups: A)
   if (S.mode === 'compare' && heldKind() && !S.itemMode) S.mode = 'use'; // a thing held in the hand is never just stood beside the person
   if (lookOnly() && !lookAtIt() && !carried()) { if (S.mode !== 'compare') { S.itemMode = S.mode; S.mode = 'compare'; } } else if (S.itemMode) { S.mode = S.itemMode; S.itemMode = null; } // only looked at; the mode comes back after (on the plinth it can also be looked down at)
@@ -49,7 +50,7 @@ function refresh(o = {}) {
   seatSetup(p);
   buildBody(S.A, p);
   if (o.rebuild) { anim.fill = 0; anim.open = 0; }
-  { const rk = rowProp() && rowUnits() ? JSON.stringify(S.row) : ''; if (rk !== builtRow) { builtRow = rk; o = { ...o, rebuild: true }; } } // mockups beside the main one come and go with the place (none in the hands or at the desk)
+  { const rk = (rowProp() || cmpOn()) && rowUnits() ? JSON.stringify(S.row) + (cmpOn() ? 'c' : '') : ''; if (rk !== builtRow) { builtRow = rk; o = { ...o, rebuild: true }; } } // mockups beside the main one come and go with the place (none in the hands or at the desk)
   if (o.rebuild || S.place === 'head' || S.place === 'back' || S.look === 'backpack' || (S.source === 'box' && S.look === 'watch')) { buildProduct(); glassTune(); } // worn things are fitted to this person
   buildSurface();
   buildChair(S.A);
@@ -334,7 +335,7 @@ function syncUI() {
   const fam = S.source === 'box' ? familyOf(S.pkey) : null; // a product with sizes: its chip lit, and its sizes to pick from
   for (const b of $('presetChips').querySelectorAll('[data-family]')) b.setAttribute('aria-pressed', String(b.dataset.family === fam));
   $('variantField').hidden = $('variantField2').hidden = !fam;
-  if (fam) { const lb = $('variantField2').querySelector('.label'), sized = FAMILIES[fam].sizes.every(([, ko]) => /\d/.test(ko)); lb.dataset.ko = sized ? '사이즈 종류' : '종류'; lb.dataset.en = sized ? 'Sizes' : 'Type'; lb.textContent = L(lb.dataset.ko, lb.dataset.en); } // sizes (13", No.4…) or kinds (salon / ring)
+  if (fam) { $('cmpBtn').setAttribute('aria-pressed', String(!!S.cmp)); $('cmpBtn').textContent = S.cmp ? L('나란히 비교 끄기', 'Side by side: off') : L('나란히 비교', 'Side by side'); const lb = $('variantLbl2'), sized = FAMILIES[fam].sizes.every(([, ko]) => /\d/.test(ko)); lb.dataset.ko = sized ? '사이즈 종류' : '종류'; lb.dataset.en = sized ? 'Sizes' : 'Type'; lb.textContent = L(lb.dataset.ko, lb.dataset.en); } // sizes (13", No.4…) or kinds (salon / ring)
   syncExamples(); syncParts(); syncMine();
   { const slot = imgSlot(); $('imgField').hidden = !slot; if (slot) { $('imgLbl').textContent = slot === 'cap' ? L('내 이미지 · 모든 제품 공통 (자수는 PNG 추천)', 'Your image · on every product (PNG for embroidery)') : L('내 이미지 · 모든 제품 공통', 'Your image · on every product'); $('imgDel').hidden = !USER_IMG[slot]; } }
   $('setName').textContent = prodName(); $('setName').title = prodName(); // cut short in a narrow panel: the whole name on hover
@@ -1064,15 +1065,15 @@ function updateOverlay(pose) {
   };
   const headTop = human.localToWorld(pose.P.headCenter.clone().add(new V3(0, A.headH * 0.62, 0)));
   const ru = rowUnits() && S.row.length > 1 ? S.row : null, ro = ru ? rowOffsets() : null;
-  const prRow = !!ru && rowProp(), stk = prRow && stacked(); // mockups: each one's tag over the row, left to right a level higher each so neighbours never overlap; the overall tag over them all
+  const prRow = !!ru && (rowProp() || cmpOn()), stk = prRow && stacked(); // mockups: each one's tag over the row, left to right a level higher each so neighbours never overlap; the overall tag over them all
   let boxes = null, allTop = 0;
-  if (prRow) { boxes = {}; for (const c of holder.children) if (c.userData.unit) boxes[c.userData.unit] = new THREE.Box3().setFromObject(c); boxes.A = mainBox(); allTop = Math.max(...Object.values(boxes).map((b) => b.max.y)) + 0.012; } // world boxes, so a row hung on a wall is tagged above it too
+  if (prRow) { boxes = {}; for (const c of holder.children) if (c.userData.unit) boxes[c.userData.unit] = new THREE.Box3().setFromObject(c); boxes[cmpOn() ? ru[rowMain()].n : 'A'] = mainBox(); allTop = Math.max(...Object.values(boxes).map((b) => b.max.y)) + 0.012; } // world boxes, so a row hung on a wall is tagged above it too
   const topOf = (b) => new V3((b.min.x + b.max.x) / 2, allTop, (b.min.z + b.max.z) / 2);
   const prodAt = prRow ? topOf(Object.values(boxes).reduce((a, b) => a.union(b), new THREE.Box3())) : ru ? product.localToWorld(new V3((((rowSpan().right - rowSpan().left) / 2) / 1000) * S.scale, (Math.max(...ru.map((u) => u.h)) / 1000) * S.scale, -P.D / 2)) : (() => { const b = visBox(product); return new V3((b.min.x + b.max.x) / 2, b.max.y, (b.min.z + b.max.z) / 2); })(); // the top of what is actually there (laid flat, tilted or turned, its own top may face elsewhere)
   callout($('t-prod'), prodAt, S.guides, ['up', 'right', 'left', 'down'], prodR, [], '', prRow ? ru.length * 24 : 0);
-  for (let i = 0; i < 3; i++) { // each unit's name and size: on a chest's front just under its top; over a mockup
+  for (let i = 0; i < 8; i++) { // each unit's name and size: on a chest's front just under its top; over a mockup
     const el = $(`t-u${i}`), u = ru && ru[i], ud = u ? (roundBase() ? u.w : u.d) : 0, bx = prRow && u && boxes[u.n];
-    if (u) el.textContent = `${u.n} ${mmi((u.w / 1000) * S.scale)}×${mmi((ud / 1000) * S.scale)}×${mmi((u.h / 1000) * S.scale)}`;
+    el.classList.toggle('cur', !!u && cmpOn() && i === rowMain()); if (u) el.textContent = `${u.n} ${mmi((u.w / 1000) * S.scale)}×${mmi((ud / 1000) * S.scale)}×${mmi((u.h / 1000) * S.scale)}`;
     if (stk) { put(el, bx ? new V3(bx.max.x + 0.01, (bx.min.y + bx.max.y) / 2, bx.max.z) : new V3(), !!bx && S.guides && S.view !== 'top', 'translate(6px, -50%)'); continue; } // stacked boxes: each one's tag beside it
     put(el, bx ? topOf(bx) : u ? product.localToWorld(new V3((ro[i] / 1000) * S.scale, (u.h / 1000 - 0.07) * S.scale, 0.01)) : new V3(), !!u && (!prRow || !!bx) && S.guides && S.view !== 'top', prRow ? `translate(-50%, calc(-100% - ${i * 24}px))` : 'translate(-50%, -50%)');
   }

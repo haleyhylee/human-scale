@@ -161,7 +161,7 @@ button { cursor: pointer; }
 .det .seg.wrap button { height: 28px; padding: 0 4px; font-size: 12.5px; white-space: normal; line-height: 1.15; height: auto; min-height: 28px; padding: 4px 6px; word-break: keep-all; border: 1px solid var(--line); border-radius: 6px; background: var(--raise); }
 .det .seg.wrap button + button { border-left: 1px solid var(--line); }
 .det .seg.wrap button[aria-pressed="true"] { background: var(--ink); color: var(--panel); border-color: var(--ink); }
-.tag.unit { font-weight: 600; }
+.tag.unit { font-weight: 600; } .tag.unit.cur { color: #d9531a; } .cmplab { display: flex; align-items: center; justify-content: space-between; gap: 8px; } #cmpBtn[aria-pressed="true"] { color: #d9531a; font-weight: 600; }
 .toast { pointer-events: auto; align-self: center; width: min(480px, 100%); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: start; background: var(--raise); border: 1px solid var(--line); border-radius: 8px; padding: 10px 10px 10px 12px; box-shadow: 0 6px 20px rgb(0 0 0 / 0.12); animation: rise 0.22s ease-out; }
 .toast .kicker { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; color: var(--ink-2); margin-bottom: 4px; }
 .toast p { margin: 0; font-size: 13.5px; line-height: 1.45; }
@@ -1764,6 +1764,11 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
       <div class="tag unit" id="t-u0" hidden></div>
       <div class="tag unit" id="t-u1" hidden></div>
       <div class="tag unit" id="t-u2" hidden></div>
+      <div class="tag unit" id="t-u3" hidden></div>
+      <div class="tag unit" id="t-u4" hidden></div>
+      <div class="tag unit" id="t-u5" hidden></div>
+      <div class="tag unit" id="t-u6" hidden></div>
+      <div class="tag unit" id="t-u7" hidden></div>
       <div class="tag target" id="t-tg" hidden></div>
       <div class="tag kit" id="t-kit" hidden></div>
     </div>
@@ -1957,7 +1962,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
         <h2 class="ptitle" data-en="Dimensions">치수</h2>
         <section id="tab-set">
           <div class="foldbar"><button type="button" class="foldall" data-sec="tab-set" aria-pressed="false"></button></div>
-          <div class="field" id="variantField2" hidden><div class="label" data-en="Sizes">사이즈 종류</div><div class="seg full" id="variantSeg2"></div></div>
+          <div class="field" id="variantField2" hidden><div class="label cmplab"><span id="variantLbl2" data-en="Sizes">사이즈 종류</span><button type="button" class="reset" id="cmpBtn" aria-pressed="false" data-en="Side by side">나란히 비교</button></div><div class="seg full" id="variantSeg2"></div></div>
           <div class="field" id="shapeField">
             <div class="label" data-en="Shape">형태</div>
             <div class="seg" id="shapeSeg">
@@ -5005,8 +5010,14 @@ const drawerDoorY = (H, base) => Math.min(1.05, base + (H - base) * 0.8); // a d
    line (backs, on a wall). Not in the hands or at the desk */
 const rowProp = () => isProp() || (S.source === 'box' && S.look === 'parcel'); // mockups set in a row: the plain solids, and parcel boxes set down
 const propRowOn = () => rowProp() && !carried() && !atDesk();
-const rowOn = () => (isFurniture() && (furn() === 'drawer' || furn() === 'wardrobe') && S.source === 'box') || propRowOn(); // chests and wardrobes side by side
+const rowOn = () => (isFurniture() && (furn() === 'drawer' || furn() === 'wardrobe') && S.source === 'box') || propRowOn() || cmpOn(); // chests and wardrobes side by side
 const rowUnits = () => (rowOn() && S.row && S.row.length ? S.row : null);
+/* the family's sizes side by side: each other size built as the product itself would be, beside the one in use */
+const CMP_GAP = 120; let CMP_IN = false;
+const cmpFam = () => (S.cmp && S.source === 'box' && S.pkey && familyOf(S.pkey) && FAMILIES[familyOf(S.pkey)].sizes.length > 1 ? familyOf(S.pkey) : null);
+const cmpOn = () => !!cmpFam() && !CMP_IN && !carried() && !atDesk() && !(isFurniture() && (furn() === 'drawer' || furn() === 'wardrobe'));
+const cmpPlace = () => { if (!S.cmp || !carried()) return; S.cmpPrev = S.cmpPrev || S.place; S.place = ['table', 'counter', 'plinth', 'floor'].find((p) => placeOk(p)) || S.place; }; // a held thing: set down on a table to stand beside its other sizes
+const cmpRow = () => FAMILIES[cmpFam()].sizes.map(([k, ko, en]) => (k === S.pkey ? { n: L(ko, en), k, w: S.w, d: S.d, h: S.h } : { n: L(ko, en), k, w: PRESETS[k].w, d: PRESETS[k].d, h: PRESETS[k].h }));
 const ROW_GAP = 50; // mm between one mockup and the next, to start with
 const rowMain = () => { const r = rowUnits(); return !r ? 0 : isProp() ? Math.max(0, r.findIndex((u) => u.n === 'A')) : S.pick || 0; }; // the one the person uses, at the product's place
 const sizeUnit = () => (rowProp() && rowUnits() && (S.pick || 0) !== rowMain() && S.row[S.pick]) || null; // a mockup beside the main one whose size the W, D, H fields show
@@ -5015,7 +5026,7 @@ const stackY = () => { const r = rowUnits(), m = rowMain(), ys = new Array(r.len
 function rowOffsets() { // each unit's centre from the main one's, mm, left to right (one stacked on top: over the main one)
   const r = rowUnits(); if (!r) return [0];
   if (stacked()) return r.map(() => 0);
-  const m = rowMain(), xs = new Array(r.length).fill(0), gap = (i) => (isProp() ? r[i].gap ?? ROW_GAP : 1), side = r.map((u, i) => i).filter((i) => i === m || !r[i].top);
+  const m = rowMain(), xs = new Array(r.length).fill(0), gap = (i) => (cmpOn() ? CMP_GAP : isProp() ? r[i].gap ?? ROW_GAP : 1), side = r.map((u, i) => i).filter((i) => i === m || !r[i].top);
   const k = side.indexOf(m);
   for (let j = k + 1; j < side.length; j++) { const i = side[j], p = side[j - 1]; xs[i] = xs[p] + r[p].w / 2 + gap(i) + r[i].w / 2; }
   for (let j = k - 1; j >= 0; j--) { const i = side[j], p = side[j + 1]; xs[i] = xs[p] - r[p].w / 2 - gap(i) - r[i].w / 2; }
@@ -6531,7 +6542,19 @@ function lampGeo(group, W, D, H, floor) {
   if (by != null) { part('살', 'Spokes'); const [rt, rb] = shadeR(form), r = (rb + (rt - rb) * 0.45) * 0.99; for (const a of [0, 2.1, 4.2]) own(new THREE.CylinderGeometry(0.003, 0.003, 1).scale(1, (2 * r) / Math.hypot(Math.cos(a) / W, Math.sin(a) / D), 1).rotateZ(Math.PI / 2).rotateY(a).translate(0, by, cz), stemMat()); } // the spokes from the bulb holder out to the shade, each side
   void R;
 }
+function cmpBuildOthers() { // each other size of the family: the product built at that size (its own preset's details over the ones set), taken out of the holder into a group of its own
+  const r = S.row, m = rowMain(), off = rowOffsets(), out = [], K = ['pkey', 'preset', 'name', 'w', 'd', 'h', 'style', 'look', 'shape', 'det', 'ctrl', 'face', 'noHand', 'noCtrl', 'screen', 'action'], keep = {}; for (const k of K) keep[k] = S[k];
+  const D0 = (roundBase() ? S.w : S.d) / 1000;
+  CMP_IN = true;
+  try { r.forEach((u, i) => { if (i === m) return; const pr = PRESETS[u.k]; if (!pr) return;
+      Object.assign(S, { pkey: u.k, preset: u.k, name: pr.name, w: pr.w, d: pr.d, h: pr.h, style: pr.style || null, look: pr.look || null, shape: pr.shape, ctrl: pr.ctrl, face: pr.face, noHand: !!pr.noHand, noCtrl: !!pr.noCtrl, screen: !!pr.screen, action: pr.action, det: { ...keep.det, ...(pr.det || {}) } });
+      buildProduct(); const g = new THREE.Group(), d = (roundBase() ? pr.w : pr.d) / 1000; g.userData.own = true; g.userData.unit = u.n; for (const c of [...holder.children]) g.add(c);
+      g.position.set(off[i] / 1000, 0, S.place === 'wall' ? d - D0 : 0); out.push(g); }); } // on a wall: its back on the wall too
+  finally { CMP_IN = false; Object.assign(S, keep); }
+  return out;
+}
 function buildProduct() {
+  const cmpG = cmpOn() && S.row && S.row.length > 1 ? cmpBuildOthers() : null; // the other sizes first; the one in use last, so all its marks are its own
   part(); // nothing named yet
   disposeGroup(holder);
   holder.userData = {};
@@ -6671,6 +6694,7 @@ function buildProduct() {
     const off = rowOffsets(), m = rowMain();
     const ys = unitYs(); S.row.forEach((u, i) => { if (i === m) return; const g = new THREE.Group(), w = u.w / 1000, d = (roundBase() ? u.w : u.d) / 1000, h = u.h / 1000; g.position.set(off[i] / 1000, ys[i] / 1000, S.place === 'wall' ? (d - D) / 2 : stacked() || u.top ? (d - D) / 2 : 0); g.userData.own = true; g.userData.unit = u.n; holder.add(g); propSolid(g, w, d, h); });
   }
+  if (cmpG) for (const g of cmpG) holder.add(g);
   BUILD_P = false;
   matImgTile();
   { const f = isElec() && dv('fin'), fc = mats.foam.color, same = (m) => m && m !== mats.foam && m.color && m.color.equals(fc) && !m.map; // parts made in the product colour as materials of their own
@@ -13950,6 +13974,8 @@ function evaluate() {
     const eu = d[0] <= 55 && d[1] <= 40 && d[2] <= 20, us = d[0] <= 56 && d[1] <= 36 && d[2] <= 23, cab = eu || (sum <= 115 && d[0] <= 56 && d[1] <= 40 && d[2] <= 25); // the cabin rule most airlines print (55×40×20, 115 cm; the US 22×14×9 in), bags measured with the wheels and handles
     add(L('기내 반입', 'Cabin bag'), eu ? L(`가능 · ${txt} ≤ 55×40×20 (대한항공·아시아나·저가항공 대부분)`, `fits · ${txtE} ≤ 55 × 40 × 20 (most airlines)`) : cab ? L(`항공사마다 달라요 · ${txt} · 115cm 이하라 대형 항공사는 대개 되지만 55×40×20 기준은 넘어요${us ? ' · 미국 항공사 56×36×23은 통과' : ''}`, `depends on the airline · ${txtE} · within 115 cm, past 55 × 40 × 20${us ? ' · passes the US 56 × 36 × 23' : ''}`) : L(`불가 · ${txt} · 기내는 55×40×20, 합 115cm 이하 · 위탁으로 부쳐요`, `too big · ${txtE} · the cabin takes 55 × 40 × 20, 115 cm · check it in`), eu ? 'ok' : cab ? 'warn' : 'bad');
     add(L('위탁 수하물', 'Checked bag'), sum <= 158 ? L(`가능 · 세 변 합 ${sum}cm ≤ 158cm (일반석 기준, 무게 23kg 이하)`, `fits · ${sum} cm ≤ 158 cm (economy; 23 kg max)`) : L(`초과 · 세 변 합 ${sum}cm > 158cm · 추가 요금이 붙어요`, `oversize · ${sum} cm > 158 cm · an excess fee`), sum <= 158 ? 'ok' : 'bad'); }
+  if (cmpOn() && S.row) { const lug = S.source === 'box' && S.look === 'luggage', bag = (u) => { const d = [u.w, u.d, u.h].map((v) => Math.round((v * S.scale) / 10)).sort((x, y) => y - x), sum = d[0] + d[1] + d[2]; return d[0] <= 55 && d[1] <= 40 && d[2] <= 20 ? L('기내', 'cabin') : sum <= 115 && d[0] <= 56 && d[1] <= 40 && d[2] <= 25 ? L('기내(항공사별)', 'cabin (some airlines)') : sum <= 158 ? L('위탁', 'checked') : L('초과요금', 'oversize'); }; /* each size side by side: with a suitcase, where it can fly */
+    add(L('나란히 비교', 'Side by side'), S.row.map((u, i) => `${i === rowMain() ? '▶' : ''}${u.n} ${lug ? bag(u) : `${mmi((u.h / 1000) * S.scale)}mm`}`).join(' · ') + (lug ? '' : L(' (높이)', ' (height)')), 'info'); }
   if (S.source === 'box' && S.look === 'cardterm') { const k = cardKind(), H = (S.h / 1000) * S.scale, sy = SURF[S.place] || 0, sl = sy + (k === 'keypad' ? H * 0.21 : k === 'flat' ? H * 0.16 : 0.03 * S.scale + (H - 0.03 * S.scale) * 0.08), mm = Math.round(sl * 1000);
     add(L('카드 투입구', 'Card slot'), L(`바닥에서 ${mm}mm · ${k === 'stand' ? '화면 아래' : '앞면'}${mm <= 1220 ? ' · 휠체어 손 닿는 1220mm 이하' : ' · 1220mm보다 높아 휠체어에서 닿기 어려워요'}`, `${mm} mm off the floor · ${k === 'stand' ? 'under the screen' : 'in the front'}${mm <= 1220 ? ' · within the 1220 mm wheelchair reach' : ' · above the 1220 mm wheelchair reach'}`), mm <= 1220 ? 'ok' : 'warn');
     add(L('화면', 'Screen'), k === 'keypad' ? L('작은 화면 + 숫자 키패드 (키 약 17×10mm) · 위를 보고 눌러요', 'a small screen + keypad (keys about 17 × 10 mm) · pressed from above') : k === 'flat' ? L(`큰 터치 화면 · 30°쯤 눕혀 서서 내려다보며 눌러요 · 폭 ${Math.round(S.w * S.scale)}mm`, `a big touch screen laid back about 30° · pressed looking down · ${Math.round(S.w * S.scale)} mm wide`) : L(`큰 세로 화면 · 16° 뒤로 세워 마주 봐요 · 높이 ${Math.round(S.h * S.scale)}mm`, `a big portrait screen stood up, leant back 16° · faced · ${Math.round(S.h * S.scale)} mm tall`), 'info'); }
@@ -14327,6 +14353,7 @@ function refresh(o = {}) {
   if (['plinth', 'air'].includes(S.place) && !placeOk(S.place)) S.place = 'floor'; // somewhere it can't go (a bed on a plinth): back on the floor
   if (S.action === 'dispense' && !canDispense()) S.action = 'press';
   if (k === 'dispenser') S.action = 'dispense';
+  if (cmpOn()) { S.row = cmpRow(); S.pick = Math.max(0, S.row.findIndex((u) => u.k === S.pkey)); } else if (S.row && S.row[0] && S.row[0].k) { S.row = null; S.pick = 0; } // sizes side by side: the row is the family's, the one in use where it stands
   if (rowUnits()) { const m = rowMain(), u = S.row[m]; if (u && (u.w !== S.w || u.d !== S.d || u.h !== S.h)) S.row = S.row.map((x, i) => (i === m ? { ...x, w: S.w, d: S.d, h: S.h } : x)); } // the product's own size is the main unit's (a chest: the picked one; mockups: A)
   if (S.mode === 'compare' && heldKind() && !S.itemMode) S.mode = 'use'; // a thing held in the hand is never just stood beside the person
   if (lookOnly() && !lookAtIt() && !carried()) { if (S.mode !== 'compare') { S.itemMode = S.mode; S.mode = 'compare'; } } else if (S.itemMode) { S.mode = S.itemMode; S.itemMode = null; } // only looked at; the mode comes back after (on the plinth it can also be looked down at)
@@ -14341,7 +14368,7 @@ function refresh(o = {}) {
   seatSetup(p);
   buildBody(S.A, p);
   if (o.rebuild) { anim.fill = 0; anim.open = 0; }
-  { const rk = rowProp() && rowUnits() ? JSON.stringify(S.row) : ''; if (rk !== builtRow) { builtRow = rk; o = { ...o, rebuild: true }; } } // mockups beside the main one come and go with the place (none in the hands or at the desk)
+  { const rk = (rowProp() || cmpOn()) && rowUnits() ? JSON.stringify(S.row) + (cmpOn() ? 'c' : '') : ''; if (rk !== builtRow) { builtRow = rk; o = { ...o, rebuild: true }; } } // mockups beside the main one come and go with the place (none in the hands or at the desk)
   if (o.rebuild || S.place === 'head' || S.place === 'back' || S.look === 'backpack' || (S.source === 'box' && S.look === 'watch')) { buildProduct(); glassTune(); } // worn things are fitted to this person
   buildSurface();
   buildChair(S.A);
@@ -14626,7 +14653,7 @@ function syncUI() {
   const fam = S.source === 'box' ? familyOf(S.pkey) : null; // a product with sizes: its chip lit, and its sizes to pick from
   for (const b of $('presetChips').querySelectorAll('[data-family]')) b.setAttribute('aria-pressed', String(b.dataset.family === fam));
   $('variantField').hidden = $('variantField2').hidden = !fam;
-  if (fam) { const lb = $('variantField2').querySelector('.label'), sized = FAMILIES[fam].sizes.every(([, ko]) => /\d/.test(ko)); lb.dataset.ko = sized ? '사이즈 종류' : '종류'; lb.dataset.en = sized ? 'Sizes' : 'Type'; lb.textContent = L(lb.dataset.ko, lb.dataset.en); } // sizes (13", No.4…) or kinds (salon / ring)
+  if (fam) { $('cmpBtn').setAttribute('aria-pressed', String(!!S.cmp)); $('cmpBtn').textContent = S.cmp ? L('나란히 비교 끄기', 'Side by side: off') : L('나란히 비교', 'Side by side'); const lb = $('variantLbl2'), sized = FAMILIES[fam].sizes.every(([, ko]) => /\d/.test(ko)); lb.dataset.ko = sized ? '사이즈 종류' : '종류'; lb.dataset.en = sized ? 'Sizes' : 'Type'; lb.textContent = L(lb.dataset.ko, lb.dataset.en); } // sizes (13", No.4…) or kinds (salon / ring)
   syncExamples(); syncParts(); syncMine();
   { const slot = imgSlot(); $('imgField').hidden = !slot; if (slot) { $('imgLbl').textContent = slot === 'cap' ? L('내 이미지 · 모든 제품 공통 (자수는 PNG 추천)', 'Your image · on every product (PNG for embroidery)') : L('내 이미지 · 모든 제품 공통', 'Your image · on every product'); $('imgDel').hidden = !USER_IMG[slot]; } }
   $('setName').textContent = prodName(); $('setName').title = prodName(); // cut short in a narrow panel: the whole name on hover
@@ -15356,15 +15383,15 @@ function updateOverlay(pose) {
   };
   const headTop = human.localToWorld(pose.P.headCenter.clone().add(new V3(0, A.headH * 0.62, 0)));
   const ru = rowUnits() && S.row.length > 1 ? S.row : null, ro = ru ? rowOffsets() : null;
-  const prRow = !!ru && rowProp(), stk = prRow && stacked(); // mockups: each one's tag over the row, left to right a level higher each so neighbours never overlap; the overall tag over them all
+  const prRow = !!ru && (rowProp() || cmpOn()), stk = prRow && stacked(); // mockups: each one's tag over the row, left to right a level higher each so neighbours never overlap; the overall tag over them all
   let boxes = null, allTop = 0;
-  if (prRow) { boxes = {}; for (const c of holder.children) if (c.userData.unit) boxes[c.userData.unit] = new THREE.Box3().setFromObject(c); boxes.A = mainBox(); allTop = Math.max(...Object.values(boxes).map((b) => b.max.y)) + 0.012; } // world boxes, so a row hung on a wall is tagged above it too
+  if (prRow) { boxes = {}; for (const c of holder.children) if (c.userData.unit) boxes[c.userData.unit] = new THREE.Box3().setFromObject(c); boxes[cmpOn() ? ru[rowMain()].n : 'A'] = mainBox(); allTop = Math.max(...Object.values(boxes).map((b) => b.max.y)) + 0.012; } // world boxes, so a row hung on a wall is tagged above it too
   const topOf = (b) => new V3((b.min.x + b.max.x) / 2, allTop, (b.min.z + b.max.z) / 2);
   const prodAt = prRow ? topOf(Object.values(boxes).reduce((a, b) => a.union(b), new THREE.Box3())) : ru ? product.localToWorld(new V3((((rowSpan().right - rowSpan().left) / 2) / 1000) * S.scale, (Math.max(...ru.map((u) => u.h)) / 1000) * S.scale, -P.D / 2)) : (() => { const b = visBox(product); return new V3((b.min.x + b.max.x) / 2, b.max.y, (b.min.z + b.max.z) / 2); })(); // the top of what is actually there (laid flat, tilted or turned, its own top may face elsewhere)
   callout($('t-prod'), prodAt, S.guides, ['up', 'right', 'left', 'down'], prodR, [], '', prRow ? ru.length * 24 : 0);
-  for (let i = 0; i < 3; i++) { // each unit's name and size: on a chest's front just under its top; over a mockup
+  for (let i = 0; i < 8; i++) { // each unit's name and size: on a chest's front just under its top; over a mockup
     const el = $(`t-u${i}`), u = ru && ru[i], ud = u ? (roundBase() ? u.w : u.d) : 0, bx = prRow && u && boxes[u.n];
-    if (u) el.textContent = `${u.n} ${mmi((u.w / 1000) * S.scale)}×${mmi((ud / 1000) * S.scale)}×${mmi((u.h / 1000) * S.scale)}`;
+    el.classList.toggle('cur', !!u && cmpOn() && i === rowMain()); if (u) el.textContent = `${u.n} ${mmi((u.w / 1000) * S.scale)}×${mmi((ud / 1000) * S.scale)}×${mmi((u.h / 1000) * S.scale)}`;
     if (stk) { put(el, bx ? new V3(bx.max.x + 0.01, (bx.min.y + bx.max.y) / 2, bx.max.z) : new V3(), !!bx && S.guides && S.view !== 'top', 'translate(6px, -50%)'); continue; } // stacked boxes: each one's tag beside it
     put(el, bx ? topOf(bx) : u ? product.localToWorld(new V3((ro[i] / 1000) * S.scale, (u.h / 1000 - 0.07) * S.scale, 0.01)) : new V3(), !!u && (!prRow || !!bx) && S.guides && S.view !== 'top', prRow ? `translate(-50%, calc(-100% - ${i * 24}px))` : 'translate(-50%, -50%)');
   }
@@ -15646,6 +15673,7 @@ function setPersona(k) { const p = PERSONAS[k]; S.persona = k; S.height = p.h; S
 function applyPreset(k) {
   if (!PRESETS[k]) k = k === 'instcam' ? 'digicam' : Object.keys(PRESETS)[0]; // a product since taken out (an old link or saved scene): the nearest one still here
   ovStash();
+  if (S.cmp && familyOf(k) !== familyOf(S.pkey)) { S.cmp = false; S.cmpPrev = null; } // another family: sizes no longer side by side
   const pr = PRESETS[k], was = S.supOff ? S.supPrev : S.place, sup = !!S.supOff, supAir = S.supAir; // where the last one stood (under a hidden support too)
   Object.assign(S, { source: 'box', preset: k, pkey: k, name: pr.name, shape: pr.shape, style: pr.style || null, look: pr.look || null, noHand: !!pr.noHand, noCtrl: !!pr.noCtrl, w: pr.w, d: pr.d, h: pr.h, place: pr.place, face: pr.face, ctrl: pr.ctrl, action: pr.action, scale: 1, posture: pr.posture || 'stand', base: { w: pr.w, d: pr.d, h: pr.h }, screen: !!pr.screen, lift: 0, ringSize: pr.size || S.ringSize });
   S.mode = 'use'; S.itemMode = null; // every product starts in use
@@ -15661,6 +15689,7 @@ function applyPreset(k) {
   if (S.look === 'armlamp' || S.look === 'shelf' || S.look === 'tv') detApply(); // its size follows from its parts
   S.lay = null; S.deskNoMon = false; S.vanLvl = 0; S.cookOff = false; S.dinLvl = 0; // stood or laid as it usually is; the desk with its monitor
   anim.lift = 0; anim.fill = 0;
+  cmpPlace(); // sizes side by side: a held one stays set down
   refresh({ rebuild: true, refit: true });
 }
 const collapsedGroups = new Set(); // groups folded shut in this visit (none at the start)
@@ -16405,7 +16434,7 @@ $('wReset').addEventListener('click', () => { S.bmi = PERSONAS[S.persona].bmi; r
 $('sReset').addEventListener('click', () => { S.scale = 1; refresh({ rebuild: true }); });
 $('cReset').addEventListener('click', () => { if (topCtrl()) { S.ctrlTop = null; refresh({ rebuild: true }); return; } S.ctrl = ctrlDefault(); S.ctrlWant = null; refresh(); });
 
-const HKEYS = ['surf', 'gOp', 'gFr', 'ovText', 'ovAvg', 'ovOff', 'ovBy', 'ovHide', 'det', 'row', 'pick', 'persona', 'height', 'bmi', 'stoop', 'step', 'bow', 'posture', 'source', 'preset', 'pkey', 'name', 'shape', 'style', 'look', 'noHand', 'noCtrl', 'parts', 'pbase', 'cup', 'w', 'd', 'h', 'scale', 'place', 'face', 'ctrl', 'action', 'mode', 'base', 'screen', 'seatMode', 'seatH', 'lift', 'ringSize', 'rr'];
+const HKEYS = ['surf', 'gOp', 'gFr', 'ovText', 'ovAvg', 'ovOff', 'ovBy', 'ovHide', 'det', 'row', 'pick', 'cmp', 'cmpPrev', 'persona', 'height', 'bmi', 'stoop', 'step', 'bow', 'posture', 'source', 'preset', 'pkey', 'name', 'shape', 'style', 'look', 'noHand', 'noCtrl', 'parts', 'pbase', 'cup', 'w', 'd', 'h', 'scale', 'place', 'face', 'ctrl', 'action', 'mode', 'base', 'screen', 'seatMode', 'seatH', 'lift', 'ringSize', 'rr'];
 const hist = { list: [], i: -1, timer: 0 };
 const snap = () => Object.fromEntries(HKEYS.map((k) => [k, S[k]]));
 function commit() {
@@ -16595,6 +16624,7 @@ for (const k of ['kitUp', 'kitPrep', 'kitGap', 'kitSide']) { const set = (v) => 
 $('kitStack').addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (!b) return; S.surf = { ...(S.surf || {}), kitStack: b.dataset.v }; refresh({ refit: 'soft' }); });
 /* other products' sizes outlined over this one */
 $('ovIn').addEventListener('input', (e) => { S.ovText = e.target.value.slice(0, 3000); refresh(); });
+$('cmpBtn').addEventListener('click', () => { S.cmp = !S.cmp; if (S.cmp) cmpPlace(); else if (S.cmpPrev) { S.place = S.cmpPrev; S.cmpPrev = null; } refresh({ rebuild: true, refit: true }); commit(); }); // the family's sizes side by side, or back to the one
 $('ovHide').addEventListener('click', () => { S.ovHide = !S.ovHide; refresh({ refit: 'soft' }); commit(); }); // the whole thing off (the list kept) or back on
 $('ovEx').addEventListener('click', () => { const ex = ovEx(); if (!ex) return; const cur = (S.ovText || '').trim(), have = new Set(cur.split(/\n/).map((x) => x.trim())), add = L(ex[0], ex[1]).split(/\n/).filter((x) => !have.has(x)); if (!add.length) return; S.ovText = (cur ? cur + '\n' : '') + add.join('\n'); refresh({ refit: 'soft' }); }); // the example once: pressed again it adds nothing
 $('ovClr').addEventListener('click', () => { S.ovText = ''; S.ovOff = []; refresh(); });

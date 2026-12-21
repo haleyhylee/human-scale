@@ -8,6 +8,7 @@ function setPersona(k) { const p = PERSONAS[k]; S.persona = k; S.height = p.h; S
 function applyPreset(k) {
   if (!PRESETS[k]) k = k === 'instcam' ? 'digicam' : Object.keys(PRESETS)[0]; // a product since taken out (an old link or saved scene): the nearest one still here
   ovStash();
+  if (S.cmp && familyOf(k) !== familyOf(S.pkey)) { S.cmp = false; S.cmpPrev = null; } // another family: sizes no longer side by side
   const pr = PRESETS[k], was = S.supOff ? S.supPrev : S.place, sup = !!S.supOff, supAir = S.supAir; // where the last one stood (under a hidden support too)
   Object.assign(S, { source: 'box', preset: k, pkey: k, name: pr.name, shape: pr.shape, style: pr.style || null, look: pr.look || null, noHand: !!pr.noHand, noCtrl: !!pr.noCtrl, w: pr.w, d: pr.d, h: pr.h, place: pr.place, face: pr.face, ctrl: pr.ctrl, action: pr.action, scale: 1, posture: pr.posture || 'stand', base: { w: pr.w, d: pr.d, h: pr.h }, screen: !!pr.screen, lift: 0, ringSize: pr.size || S.ringSize });
   S.mode = 'use'; S.itemMode = null; // every product starts in use
@@ -23,6 +24,7 @@ function applyPreset(k) {
   if (S.look === 'armlamp' || S.look === 'shelf' || S.look === 'tv') detApply(); // its size follows from its parts
   S.lay = null; S.deskNoMon = false; S.vanLvl = 0; S.cookOff = false; S.dinLvl = 0; // stood or laid as it usually is; the desk with its monitor
   anim.lift = 0; anim.fill = 0;
+  cmpPlace(); // sizes side by side: a held one stays set down
   refresh({ rebuild: true, refit: true });
 }
 const collapsedGroups = new Set(); // groups folded shut in this visit (none at the start)
@@ -767,7 +769,7 @@ $('wReset').addEventListener('click', () => { S.bmi = PERSONAS[S.persona].bmi; r
 $('sReset').addEventListener('click', () => { S.scale = 1; refresh({ rebuild: true }); });
 $('cReset').addEventListener('click', () => { if (topCtrl()) { S.ctrlTop = null; refresh({ rebuild: true }); return; } S.ctrl = ctrlDefault(); S.ctrlWant = null; refresh(); });
 
-const HKEYS = ['surf', 'gOp', 'gFr', 'ovText', 'ovAvg', 'ovOff', 'ovBy', 'ovHide', 'det', 'row', 'pick', 'persona', 'height', 'bmi', 'stoop', 'step', 'bow', 'posture', 'source', 'preset', 'pkey', 'name', 'shape', 'style', 'look', 'noHand', 'noCtrl', 'parts', 'pbase', 'cup', 'w', 'd', 'h', 'scale', 'place', 'face', 'ctrl', 'action', 'mode', 'base', 'screen', 'seatMode', 'seatH', 'lift', 'ringSize', 'rr'];
+const HKEYS = ['surf', 'gOp', 'gFr', 'ovText', 'ovAvg', 'ovOff', 'ovBy', 'ovHide', 'det', 'row', 'pick', 'cmp', 'cmpPrev', 'persona', 'height', 'bmi', 'stoop', 'step', 'bow', 'posture', 'source', 'preset', 'pkey', 'name', 'shape', 'style', 'look', 'noHand', 'noCtrl', 'parts', 'pbase', 'cup', 'w', 'd', 'h', 'scale', 'place', 'face', 'ctrl', 'action', 'mode', 'base', 'screen', 'seatMode', 'seatH', 'lift', 'ringSize', 'rr'];
 const hist = { list: [], i: -1, timer: 0 };
 const snap = () => Object.fromEntries(HKEYS.map((k) => [k, S[k]]));
 function commit() {
@@ -957,6 +959,7 @@ for (const k of ['kitUp', 'kitPrep', 'kitGap', 'kitSide']) { const set = (v) => 
 $('kitStack').addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (!b) return; S.surf = { ...(S.surf || {}), kitStack: b.dataset.v }; refresh({ refit: 'soft' }); });
 /* other products' sizes outlined over this one */
 $('ovIn').addEventListener('input', (e) => { S.ovText = e.target.value.slice(0, 3000); refresh(); });
+$('cmpBtn').addEventListener('click', () => { S.cmp = !S.cmp; if (S.cmp) cmpPlace(); else if (S.cmpPrev) { S.place = S.cmpPrev; S.cmpPrev = null; } refresh({ rebuild: true, refit: true }); commit(); }); // the family's sizes side by side, or back to the one
 $('ovHide').addEventListener('click', () => { S.ovHide = !S.ovHide; refresh({ refit: 'soft' }); commit(); }); // the whole thing off (the list kept) or back on
 $('ovEx').addEventListener('click', () => { const ex = ovEx(); if (!ex) return; const cur = (S.ovText || '').trim(), have = new Set(cur.split(/\n/).map((x) => x.trim())), add = L(ex[0], ex[1]).split(/\n/).filter((x) => !have.has(x)); if (!add.length) return; S.ovText = (cur ? cur + '\n' : '') + add.join('\n'); refresh({ refit: 'soft' }); }); // the example once: pressed again it adds nothing
 $('ovClr').addEventListener('click', () => { S.ovText = ''; S.ovOff = []; refresh(); });

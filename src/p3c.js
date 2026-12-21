@@ -1056,8 +1056,14 @@ const drawerDoorY = (H, base) => Math.min(1.05, base + (H - base) * 0.8); // a d
    line (backs, on a wall). Not in the hands or at the desk */
 const rowProp = () => isProp() || (S.source === 'box' && S.look === 'parcel'); // mockups set in a row: the plain solids, and parcel boxes set down
 const propRowOn = () => rowProp() && !carried() && !atDesk();
-const rowOn = () => (isFurniture() && (furn() === 'drawer' || furn() === 'wardrobe') && S.source === 'box') || propRowOn(); // chests and wardrobes side by side
+const rowOn = () => (isFurniture() && (furn() === 'drawer' || furn() === 'wardrobe') && S.source === 'box') || propRowOn() || cmpOn(); // chests and wardrobes side by side
 const rowUnits = () => (rowOn() && S.row && S.row.length ? S.row : null);
+/* the family's sizes side by side: each other size built as the product itself would be, beside the one in use */
+const CMP_GAP = 120; let CMP_IN = false;
+const cmpFam = () => (S.cmp && S.source === 'box' && S.pkey && familyOf(S.pkey) && FAMILIES[familyOf(S.pkey)].sizes.length > 1 ? familyOf(S.pkey) : null);
+const cmpOn = () => !!cmpFam() && !CMP_IN && !carried() && !atDesk() && !(isFurniture() && (furn() === 'drawer' || furn() === 'wardrobe'));
+const cmpPlace = () => { if (!S.cmp || !carried()) return; S.cmpPrev = S.cmpPrev || S.place; S.place = ['table', 'counter', 'plinth', 'floor'].find((p) => placeOk(p)) || S.place; }; // a held thing: set down on a table to stand beside its other sizes
+const cmpRow = () => FAMILIES[cmpFam()].sizes.map(([k, ko, en]) => (k === S.pkey ? { n: L(ko, en), k, w: S.w, d: S.d, h: S.h } : { n: L(ko, en), k, w: PRESETS[k].w, d: PRESETS[k].d, h: PRESETS[k].h }));
 const ROW_GAP = 50; // mm between one mockup and the next, to start with
 const rowMain = () => { const r = rowUnits(); return !r ? 0 : isProp() ? Math.max(0, r.findIndex((u) => u.n === 'A')) : S.pick || 0; }; // the one the person uses, at the product's place
 const sizeUnit = () => (rowProp() && rowUnits() && (S.pick || 0) !== rowMain() && S.row[S.pick]) || null; // a mockup beside the main one whose size the W, D, H fields show
@@ -1066,7 +1072,7 @@ const stackY = () => { const r = rowUnits(), m = rowMain(), ys = new Array(r.len
 function rowOffsets() { // each unit's centre from the main one's, mm, left to right (one stacked on top: over the main one)
   const r = rowUnits(); if (!r) return [0];
   if (stacked()) return r.map(() => 0);
-  const m = rowMain(), xs = new Array(r.length).fill(0), gap = (i) => (isProp() ? r[i].gap ?? ROW_GAP : 1), side = r.map((u, i) => i).filter((i) => i === m || !r[i].top);
+  const m = rowMain(), xs = new Array(r.length).fill(0), gap = (i) => (cmpOn() ? CMP_GAP : isProp() ? r[i].gap ?? ROW_GAP : 1), side = r.map((u, i) => i).filter((i) => i === m || !r[i].top);
   const k = side.indexOf(m);
   for (let j = k + 1; j < side.length; j++) { const i = side[j], p = side[j - 1]; xs[i] = xs[p] + r[p].w / 2 + gap(i) + r[i].w / 2; }
   for (let j = k - 1; j >= 0; j--) { const i = side[j], p = side[j + 1]; xs[i] = xs[p] - r[p].w / 2 - gap(i) - r[i].w / 2; }
@@ -2582,7 +2588,19 @@ function lampGeo(group, W, D, H, floor) {
   if (by != null) { part('살', 'Spokes'); const [rt, rb] = shadeR(form), r = (rb + (rt - rb) * 0.45) * 0.99; for (const a of [0, 2.1, 4.2]) own(new THREE.CylinderGeometry(0.003, 0.003, 1).scale(1, (2 * r) / Math.hypot(Math.cos(a) / W, Math.sin(a) / D), 1).rotateZ(Math.PI / 2).rotateY(a).translate(0, by, cz), stemMat()); } // the spokes from the bulb holder out to the shade, each side
   void R;
 }
+function cmpBuildOthers() { // each other size of the family: the product built at that size (its own preset's details over the ones set), taken out of the holder into a group of its own
+  const r = S.row, m = rowMain(), off = rowOffsets(), out = [], K = ['pkey', 'preset', 'name', 'w', 'd', 'h', 'style', 'look', 'shape', 'det', 'ctrl', 'face', 'noHand', 'noCtrl', 'screen', 'action'], keep = {}; for (const k of K) keep[k] = S[k];
+  const D0 = (roundBase() ? S.w : S.d) / 1000;
+  CMP_IN = true;
+  try { r.forEach((u, i) => { if (i === m) return; const pr = PRESETS[u.k]; if (!pr) return;
+      Object.assign(S, { pkey: u.k, preset: u.k, name: pr.name, w: pr.w, d: pr.d, h: pr.h, style: pr.style || null, look: pr.look || null, shape: pr.shape, ctrl: pr.ctrl, face: pr.face, noHand: !!pr.noHand, noCtrl: !!pr.noCtrl, screen: !!pr.screen, action: pr.action, det: { ...keep.det, ...(pr.det || {}) } });
+      buildProduct(); const g = new THREE.Group(), d = (roundBase() ? pr.w : pr.d) / 1000; g.userData.own = true; g.userData.unit = u.n; for (const c of [...holder.children]) g.add(c);
+      g.position.set(off[i] / 1000, 0, S.place === 'wall' ? d - D0 : 0); out.push(g); }); } // on a wall: its back on the wall too
+  finally { CMP_IN = false; Object.assign(S, keep); }
+  return out;
+}
 function buildProduct() {
+  const cmpG = cmpOn() && S.row && S.row.length > 1 ? cmpBuildOthers() : null; // the other sizes first; the one in use last, so all its marks are its own
   part(); // nothing named yet
   disposeGroup(holder);
   holder.userData = {};
@@ -2722,6 +2740,7 @@ function buildProduct() {
     const off = rowOffsets(), m = rowMain();
     const ys = unitYs(); S.row.forEach((u, i) => { if (i === m) return; const g = new THREE.Group(), w = u.w / 1000, d = (roundBase() ? u.w : u.d) / 1000, h = u.h / 1000; g.position.set(off[i] / 1000, ys[i] / 1000, S.place === 'wall' ? (d - D) / 2 : stacked() || u.top ? (d - D) / 2 : 0); g.userData.own = true; g.userData.unit = u.n; holder.add(g); propSolid(g, w, d, h); });
   }
+  if (cmpG) for (const g of cmpG) holder.add(g);
   BUILD_P = false;
   matImgTile();
   { const f = isElec() && dv('fin'), fc = mats.foam.color, same = (m) => m && m !== mats.foam && m.color && m.color.equals(fc) && !m.map; // parts made in the product colour as materials of their own
