@@ -1,0 +1,198 @@
+/* ---------- batch G: a cooler, a safe, barbecue grills, fish tanks, calendars ---------- */
+const V2r = THREE.Vector2;
+/* a solid of a side profile (points as [z, y], in order round it) run across the product's width */
+function profX(pts, w) {
+  const sh = new THREE.Shape(pts.map(([z, y]) => new V2r(-z, y)));
+  return new THREE.ExtrudeGeometry(sh, { depth: w, bevelEnabled: false, curveSegments: 24 }).rotateY(Math.PI / 2).translate(-w / 2, 0, 0);
+}
+const darkM = () => new THREE.MeshStandardMaterial({ color: 0x1f2022, roughness: 0.55 });
+const steelM = () => new THREE.MeshStandardMaterial({ color: 0xc3c6ca, roughness: 0.3, metalness: 0.85 });
+
+/* a cooler (ice box): a thick-walled insulated body, white inside; a deep lid hinged at the back with two cup holders on its top,
+   two latches at the front, a moulded handle along each end and a drain plug low at the front. The lid lifts on Play */
+function coolerGeo(group, W, D, H) {
+  const own = meshIn(group), lh = clamp(H * 0.18, 0.05, 0.085), bh = H - lh, t = clamp(W * 0.06, 0.03, 0.045), r = 0.02, inner = mats.cup, dk = darkM();
+  own(new RoundedBoxGeometry(W, 0.03, D, 3, 0.012).translate(0, 0.015, -D / 2), mats.foam); // the floor
+  for (const s of [-1, 1]) { own(new RoundedBoxGeometry(W, bh - 0.02, t, 3, Math.min(r, t / 2.1)).translate(0, 0.01 + (bh - 0.02) / 2, -D / 2 + s * (D / 2 - t / 2)), mats.foam); own(new RoundedBoxGeometry(t, bh - 0.02, D - 2 * t + 0.004, 3, Math.min(r, t / 2.1)).translate(s * (W / 2 - t / 2), 0.01 + (bh - 0.02) / 2, -D / 2), mats.foam); } // the walls
+  own(new THREE.BoxGeometry(W - 2 * t, 0.004, D - 2 * t).translate(0, 0.032, -D / 2), inner); // the white liner floor
+  for (const s of [-1, 1]) { own(new THREE.BoxGeometry(W - 2 * t, bh - 0.05, 0.003).translate(0, 0.03 + (bh - 0.05) / 2, -D / 2 + s * (D / 2 - t - 0.0015)), inner); own(new THREE.BoxGeometry(0.003, bh - 0.05, D - 2 * t - 0.006).translate(s * (W / 2 - t - 0.0015), 0.03 + (bh - 0.05) / 2, -D / 2), inner); } // and its walls
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) own(new RoundedBoxGeometry(0.05, 0.008, 0.05, 2, 0.003).translate(sx * (W / 2 - 0.05), 0.004 - 0.004, -D / 2 + sz * (D / 2 - 0.05)), dk); // rubber feet, under the floor
+  const hl = Math.min(0.2, D * 0.5), hy = bh * 0.72, X = kit(group, mats.trim); // a moulded handle along each end: a bar off the wall on two posts
+  for (const s of [-1, 1]) { const x0 = s * (W / 2 + 0.028); X.rod(new V3(x0, hy, -D / 2 - hl / 2), new V3(x0, hy, -D / 2 + hl / 2), 0.011); for (const z of [-D / 2 - hl / 2, -D / 2 + hl / 2]) X.rod(new V3(s * (W / 2 - 0.004), hy, z), new V3(x0, hy, z), 0.012); }
+  own(new THREE.CylinderGeometry(0.014, 0.016, 0.014, 20).rotateX(Math.PI / 2).translate(W / 2 - 0.07, 0.05, 0.006), dk); // the drain plug
+  const lid = new THREE.Group(); lid.position.set(0, bh, -D); group.add(lid); const ld = meshIn(lid);
+  ld(new RoundedBoxGeometry(W + 0.004, lh, D + 0.004, 4, Math.min(0.022, lh / 2.2)).translate(0, lh / 2, D / 2), mats.foam); // the lid
+  ld(new THREE.BoxGeometry(W - 2 * t, 0.003, D - 2 * t).translate(0, -0.0015, D / 2), inner); // its white underside
+  if (W > 0.42) for (const s of [-1, 1]) ld(new THREE.CylinderGeometry(0.038, 0.034, 0.004, 28).translate(s * (W / 2 - 0.08), lh + 0.0005, D - 0.085), dk); // cup holders moulded in its top
+  for (const s of [-1, 1]) { own(new RoundedBoxGeometry(0.05, 0.05, 0.012, 2, 0.004).translate(s * W * 0.3, bh - 0.02, 0.006), dk); ld(new RoundedBoxGeometry(0.05, 0.03, 0.01, 2, 0.004).translate(s * W * 0.3, lh * 0.5, D + 0.007), dk); } // the latches: a catch on the body, its keeper on the lid
+  group.userData.canopy = { set: (e) => { lid.rotation.x = -deg(85) * e; }, dur: 0.9 };
+  group.userData.ctrlPt = new V3(0, bh + lh * 0.5, 0.004);
+}
+DETAIL.cooler = [MAT_ROW];
+
+/* a home safe: a steel box with thick walls and a heavy door hinged at the left: a keypad up on it, a lever handle under that, two hinge
+   barrels, locking bolts in its edge; felt inside, a shelf in a taller one. The hand turns the lever and pulls the door open on Play */
+function safeGeo(group, W, D, H) {
+  const own = meshIn(group), t = 0.035, dt = 0.05, felt = new THREE.MeshStandardMaterial({ color: 0x3a3b3e, roughness: 0.95 }), dk = darkM(), st = steelM();
+  own(new RoundedBoxGeometry(W, H, t, 3, 0.008).translate(0, H / 2, -D + t / 2), mats.foam); // the back
+  for (const s of [-1, 1]) { own(new RoundedBoxGeometry(t, H, D - t - dt, 3, 0.008).translate(s * (W / 2 - t / 2), H / 2, -D + t + (D - t - dt) / 2), mats.foam); own(new RoundedBoxGeometry(W - 2 * t, t, D - t - dt, 3, 0.006).translate(0, s > 0 ? H - t / 2 : t / 2, -D + t + (D - t - dt) / 2), mats.foam); } // the sides, top and bottom
+  own(new THREE.BoxGeometry(W - 2 * t, H - 2 * t, 0.003).translate(0, H / 2, -D + t + 0.0015), felt); own(new THREE.BoxGeometry(W - 2 * t, 0.003, D - t - dt).translate(0, t + 0.0015, -D + t + (D - t - dt) / 2), felt); // felt lining
+  if (H > 0.45) { const sy = H > 0.8 ? [H * 0.36, H * 0.66] : [H * 0.5]; for (const y of sy) own(new THREE.BoxGeometry(W - 2 * t - 0.004, 0.012, D - t - dt - 0.02).translate(0, y, -D + t + (D - t - dt) / 2 - 0.008), mats.foam); } // shelves
+  const hx = -W / 2 + 0.002, door = new THREE.Group(); door.position.set(hx, 0, 0); group.add(door); const dm = meshIn(door), dw = W - 0.006;
+  dm(new RoundedBoxGeometry(dw, H - 0.006, dt, 3, 0.01).translate(dw / 2 + 0.001, H / 2, -dt / 2), mats.foam); // the door
+  dm(new THREE.BoxGeometry(dw - 0.04, H - 0.05, 0.003).translate(dw / 2, H / 2, -dt - 0.0015), dk); // its inner plate
+  const by = H > 0.5 ? [H * 0.25, H * 0.75] : [H * 0.5]; for (const y of by) dm(new THREE.CylinderGeometry(0.011, 0.011, 0.03, 16).rotateZ(Math.PI / 2).translate(dw - 0.015 + 0.012, y, -dt / 2), st); // bolts in its free edge, out into the frame
+  for (const y of [0.06, H - 0.06]) own(new THREE.CylinderGeometry(0.009, 0.009, Math.min(0.08, H * 0.2), 16).translate(-W / 2 - 0.004, y, -0.008), st); // the hinge barrels
+  const kx = dw * 0.68, ky = clamp(H > 0.8 ? H * 0.88 : H > 0.4 ? H * 0.55 : H * 0.62, 0.17, 1.25), kw = 0.075, kh = 0.1; // the keypad
+  dm(new RoundedBoxGeometry(kw, kh, 0.01, 2, 0.004).translate(kx, ky, 0.005), dk);
+  dm(new THREE.BoxGeometry(kw * 0.7, 0.016, 0.002).translate(kx, ky + kh * 0.32, 0.011), new THREE.MeshStandardMaterial({ color: 0x9fe0c8, emissive: 0x3aa58a, emissiveIntensity: 0.5 })); // its display
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) dm(new RoundedBoxGeometry(0.015, 0.011, 0.004, 1, 0.0015).translate(kx + (c - 1) * 0.02, ky + 0.012 - r * 0.016, 0.011), st);
+  const ly = Math.max(0.07, ky - (H > 0.4 ? 0.13 : 0.1)), lx0 = kx - 0.035, lL = 0.1, lz = 0.044, lr = 0.009; // the lever handle under it: a hub, the lever off it toward the free edge, out from the door
+  dm(new THREE.CylinderGeometry(0.024, 0.026, 0.016, 28).rotateX(Math.PI / 2).translate(lx0, ly, 0.008), st);
+  dm(new THREE.CylinderGeometry(0.012, 0.012, lz, 18).rotateX(Math.PI / 2).translate(lx0, ly, lz / 2), st);
+  dm(new THREE.CapsuleGeometry(lr, lL, 4, 14).rotateZ(Math.PI / 2).translate(lx0 + lL / 2, ly, lz), st);
+  if (H > 0.8) group.userData.door = { g: door, max: deg(95), sign: -1, hinge: new V3(hx, 0, 0), hold: true, edge: new V3(hx + dw, H / 2, 0) };
+  group.userData.handle = new V3(hx + lx0 + lL * 0.62, ly, lz); group.userData.handleAxis = 'x'; group.userData.handleR = lr;
+  group.userData.ctrlPt = group.userData.handle.clone();
+}
+DETAIL.safe = [MAT_ROW];
+
+/* barbecue grills. A kettle grill: a round enamelled bowl on three legs (wheels on two), an ash pan under it, a triangle shelf, a domed lid
+   with a vent and a handle up its front, a grate inside. A gas grill: a cart (a cabinet, side shelves), the firebox, a round-topped hood
+   hinged at the back with a long bar handle at its front, knobs on the control panel. The hand takes the lid's handle and lifts it on Play */
+function bbqGeo(group, W, D, H) {
+  const own = meshIn(group), st = steelM(), dk = darkM(), X = kit(group, st), Xd = kit(group, dk), gas = (S.style || 'kettle') === 'gas';
+  if (!gas) {
+    const R = Math.min(W, D) / 2 - 0.02, cz = -D / 2, lh = R * 0.75, by = H - lh - 0.04, bd = R * 0.82; // the bowl's rim at by, its depth bd
+    const prof = []; for (let i = 0; i <= 16; i++) { const a = (i / 16) * Math.PI / 2; prof.push(new V2r(R * Math.sin(a) + 0.0001, by - bd * Math.cos(a))); }
+    own(new THREE.LatheGeometry(prof, 56).translate(0, 0, cz), mats.foam); own(new THREE.LatheGeometry(prof.map((p) => new V2r(Math.max(0.0001, p.x - 0.004), p.y + 0.002)).reverse(), 56).translate(0, 0, cz), dk); // the bowl, black inside
+    own(new THREE.TorusGeometry(R, 0.006, 8, 56).rotateX(Math.PI / 2).translate(0, by, cz), mats.foam); // its rolled rim
+    const G = kit(group, st); for (let i = -6; i <= 6; i++) { const x = (i / 7) * R * 0.92, hw = Math.sqrt(Math.max(0, (R * 0.92) ** 2 - x * x)); if (hw > 0.02) G.rod(new V3(x, by - 0.08, cz - hw), new V3(x, by - 0.08, cz + hw), 0.003); } own(new THREE.TorusGeometry(R * 0.92, 0.004, 6, 48).rotateX(Math.PI / 2).translate(0, by - 0.08, cz), st); // the cooking grate
+    for (const s of [-1, 1]) { const x = s * (R + 0.035); X.rod(new V3(x, by - 0.045, cz - 0.07), new V3(x, by - 0.045, cz + 0.07), 0.008); for (const z of [cz - 0.07, cz + 0.07]) X.rod(new V3(s * (R - 0.01), by - 0.045, z), new V3(x, by - 0.045, z), 0.006); } // side handles on the bowl
+    const legs = [[0, 1], [deg(120), 0], [deg(240), 0]].map(([a, wheel]) => ({ a: a + Math.PI, wheel })); // one leg at the front, two at the back with wheels
+    const ly = by - bd * 0.72, lr = R * 0.66, ty = 0.24;
+    for (const L of legs) { const top = new V3(Math.sin(L.a) * lr, ly, cz - Math.cos(L.a) * lr), foot = new V3(Math.sin(L.a) * (lr + 0.1), L.wheel ? 0.075 : 0.02, cz - Math.cos(L.a) * (lr + 0.1)); Xd.rod(top, foot, 0.011); if (L.wheel) { own(new THREE.CylinderGeometry(0.075, 0.075, 0.03, 24).rotateZ(Math.PI / 2).translate(foot.x + Math.sign(foot.x) * 0.03, 0.075, foot.z), dk); X.rod(new V3(foot.x, 0.075, foot.z), new V3(foot.x + Math.sign(foot.x) * 0.045, 0.075, foot.z), 0.006); } else own(new THREE.SphereGeometry(0.018, 14, 10).scale(1, 0.6, 1).translate(foot.x, 0.011, foot.z), dk); }
+    const at = (L, y) => { const t = (ly - y) / (ly - (L.wheel ? 0.075 : 0.02)), r = lr + 0.1 * t; return new V3(Math.sin(L.a) * r, y, cz - Math.cos(L.a) * r); };
+    const tri = legs.map((L) => at(L, ty)); for (let i = 0; i < 3; i++) Xd.rod(tri[i], tri[(i + 1) % 3], 0.007); // the triangle shelf between the legs
+    const ap = R * 0.42; own(new THREE.LatheGeometry([new V2r(0.0001, ly - 0.1), new V2r(ap, ly - 0.09), new V2r(ap + 0.01, ly - 0.03)], 32).translate(0, 0, cz), st); Xd.rod(new V3(0, ly - 0.03, cz), new V3(0, prof[2].y, cz), 0.006); // the ash pan, hung from the bowl's bottom
+    const lid = new THREE.Group(); lid.position.set(0, by, cz - R); group.add(lid); const ld = meshIn(lid); // hinged at the back of the rim
+    const lp = []; for (let i = 0; i <= 16; i++) { const a = (i / 16) * Math.PI / 2; lp.push(new V2r(R * Math.cos(a) + 0.0001, lh * Math.sin(a))); }
+    ld(new THREE.LatheGeometry(lp.slice().reverse(), 56).translate(0, 0, R), mats.foam); ld(new THREE.LatheGeometry(lp.map((p) => new V2r(Math.max(0.0001, p.x - 0.004), p.y - 0.003)), 56).translate(0, 0, R), dk); // the dome, black inside
+    ld(new THREE.CylinderGeometry(0.045, 0.05, 0.012, 24).translate(0, lh + 0.004, R), st); // the vent on its top
+    const ha = deg(52), hzp = R + R * Math.cos(ha), hyp = lh * Math.sin(ha), hl = 0.13, ho = 0.045, nx = Math.cos(ha) * lh, ny = Math.sin(ha) * R, nn = Math.hypot(nx, ny), n = new V3(0, nx / nn, ny / nn); // the handle: a bar across the dome's front, out from it on two posts
+    const hb = new V3(0, hyp, hzp).addScaledVector(n, ho), Xl = kit(lid, dk); Xl.rod(hb.clone().add(new V3(-hl / 2, 0, 0)), hb.clone().add(new V3(hl / 2, 0, 0)), 0.013); for (const s of [-1, 1]) kit(lid, st).rod(new V3(s * hl * 0.42, hyp, hzp).addScaledVector(n, -0.004), new V3(s * hl * 0.42, hb.y, hb.z), 0.006);
+    group.userData.door = { g: lid, max: deg(80), axis: 'x', sign: -1, hinge: new V3(0, by, cz - R), hold: true };
+    group.userData.handle = hb.clone().add(lid.position); group.userData.handleAxis = 'x'; group.userData.handleR = 0.013;
+    group.userData.ctrlPt = group.userData.handle.clone();
+    return;
+  }
+  const sw = Math.min(0.28, W * 0.2), fw = W - 2 * sw, ch = clamp(H * 0.68, 0.6, 0.85), fd = D - 0.07, fz = -0.05, zb = fz - fd; // the cart up to ch, the firebox over it, front at fz
+  Xd.box(fw - 0.02, ch - 0.12, fd - 0.04, 0, 0.12 + (ch - 0.12) / 2, fz - fd / 2 - 0.01, 0, 0.01); // the cabinet
+  for (const s of [-1, 1]) { kit(group, mats.foam).box(fw / 2 - 0.016, ch - 0.16, 0.014, s * (fw / 4 - 0.002), 0.13 + (ch - 0.16) / 2, fz + 0.006, 0, 0.004); X.rod(new V3(s * 0.04, ch - 0.12, fz + 0.04), new V3(s * 0.04, 0.24, fz + 0.04), 0.007); for (const y of [ch - 0.12, 0.24]) X.rod(new V3(s * 0.04, y, fz + 0.013), new V3(s * 0.04, y, fz + 0.04), 0.005); } // its two doors, an upright pull each
+  for (const sx of [-1, 1]) for (const sz of [0, 1]) { const x = sx * (fw / 2 - 0.04), z = sz ? zb + 0.06 : fz - 0.04; Xd.box(0.04, 0.07, 0.04, x, 0.085, z, 0, 0.006); own(new THREE.CylinderGeometry(0.045, 0.045, 0.03, 20).rotateZ(Math.PI / 2).translate(x, 0.045, z), dk); } // casters
+  const fb = 0.16; kit(group, mats.foam).box(fw, fb, fd, 0, ch + fb / 2, fz - fd / 2, 0, 0.012); // the firebox
+  kit(group, dk).box(fw - 0.04, 0.003, fd - 0.04, 0, ch + fb + 0.0015, fz - fd / 2); // dark inside, seen with the hood up
+  const G = kit(group, st); for (let i = 0; i < 9; i++) { const x = -fw / 2 + 0.05 + i * (fw - 0.1) / 8; G.rod(new V3(x, ch + fb - 0.02, fz - 0.04), new V3(x, ch + fb - 0.02, zb + 0.04), 0.004); } // the grates
+  for (const s of [-1, 1]) { const x = s * (fw / 2 + sw / 2); kit(group, st).box(sw, 0.025, fd - 0.04, x, ch + fb - 0.0125, fz - fd / 2, 0, 0.006); Xd.box(0.03, ch + fb - 0.03, 0.03, s * (fw / 2 + 0.015), (ch + fb - 0.03) / 2, zb + 0.08, 0, 0.004); } // the side shelves (a bracket under each)
+  const pz = fz + 0.035; kit(group, st).box(fw, 0.09, 0.035, 0, ch + 0.045, fz + 0.0175 - 0.001, 0, 0.006); // the control panel
+  for (let i = 0; i < 4; i++) { const x = -fw * 0.36 + i * fw * 0.24; own(new THREE.CylinderGeometry(0.022, 0.024, 0.03, 24).rotateX(Math.PI / 2).translate(x, ch + 0.045, pz + 0.015), dk); }
+  const hood = new THREE.Group(); hood.position.set(0, ch + fb, zb); group.add(hood); const hm = meshIn(hood), hr = Math.min(0.24, (H - ch - fb) - 0.01); // hinged at the back of the firebox
+  const pts = [[0, 0]]; for (let i = 0; i <= 18; i++) { const a = (i / 18) * Math.PI; pts.push([fd / 2 - Math.cos(a) * fd / 2, Math.sin(a) * hr]); } pts.push([fd, 0]);
+  hm(profX(pts.map(([z, y]) => [z, y]), fw), mats.foam); // the hood
+  hm(new THREE.CylinderGeometry(0.028, 0.028, 0.012, 24).rotateX(Math.PI / 2 - deg(30)).translate(0, hr * 0.78, fd * 0.5 + fd * 0.34), st); // the thermometer
+  const hzh = fd - 0.012, hyh = hr * 0.42, ho = 0.055, Xh = kit(hood, st); Xh.rod(new V3(-fw * 0.38, hyh, hzh + ho), new V3(fw * 0.38, hyh, hzh + ho), 0.013); for (const s of [-1, 1]) Xh.rod(new V3(s * fw * 0.36, hyh, hzh - 0.01), new V3(s * fw * 0.36, hyh, hzh + ho), 0.009); // the bar handle along its front
+  group.userData.door = { g: hood, max: deg(80), axis: 'x', sign: -1, hinge: new V3(0, ch + fb, zb), hold: true };
+  group.userData.handle = new V3(0.06, ch + fb + hyh, zb + hzh + ho); group.userData.handleAxis = 'x'; group.userData.handleR = 0.013;
+  group.userData.ctrlPt = group.userData.handle.clone();
+}
+DETAIL.bbq = [MAT_ROW];
+
+/* fish tanks: a round glass bowl (coloured gravel in it), a small glass tank with a black rim and a lid light, a big tank on its cabinet
+   with a hood. Water, gravel, a few plants and fish in each */
+function fishM() { return { water: new THREE.MeshPhysicalMaterial({ color: 0x8fd0ee, roughness: 0.05, transparent: true, opacity: 0.26, depthWrite: false }), gravel: new THREE.MeshStandardMaterial({ color: 0xcdbd9c, roughness: 0.95 }), leaf: new THREE.MeshStandardMaterial({ color: 0x3f8f4a, roughness: 0.7, side: THREE.DoubleSide }), fish: new THREE.MeshStandardMaterial({ color: 0xff8a2a, roughness: 0.4 }), fish2: new THREE.MeshStandardMaterial({ color: 0x3a7bd5, roughness: 0.4 }) }; }
+function fishIn(own, F, x, y, z, s, m) { own(new THREE.SphereGeometry(s, 14, 10).scale(1, 0.55, 0.34).translate(x, y, z), m); own(new THREE.ConeGeometry(s * 0.45, s * 0.6, 8).rotateZ(Math.PI / 2).scale(1, 1, 0.3).translate(x - s * 1.2, y, z), m); }
+function weedIn(own, F, x, y, z, h, n = 4) { for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, w = h * 0.12; own(new THREE.PlaneGeometry(w, h).translate(0, h / 2, 0).rotateY(a).rotateZ(Math.sin(a * 3) * 0.12).translate(x, y, z), F.leaf); } }
+function fishtankGeo(group, W, D, H) {
+  const own = meshIn(group), F = fishM(), st = S.style || 'rect', dk = darkM();
+  if (st === 'bowl') {
+    const R = W / 2, cz = -D / 2, cy = H * 0.5, ry = H * 0.5 / 0.92, mo = R * 0.62; // a sphere cut flat at the base and open at the top
+    const pts = []; for (let i = 0; i <= 28; i++) { const y = i / 28 * H, dy = (y - cy) / ry, r = Math.max(R * Math.sqrt(Math.max(0, 1 - dy * dy)), 0); pts.push(new V2r(y >= H - 0.001 ? mo : Math.max(r, i === 0 ? R * 0.5 : 0.001), y)); }
+    pts[0] = new V2r(0.0001, 0); pts.splice(1, 0, new V2r(R * 0.5, 0)); const top = pts[pts.length - 1]; top.x = mo; pts.push(new V2r(mo + 0.006, H)); // a lip at the mouth
+    own(new THREE.LatheGeometry(pts, 64).translate(0, 0, cz), mats.glass);
+    const wl = H * 0.78, wp = pts.filter((p) => p.y <= wl).map((p) => new V2r(Math.max(0.0001, p.x - 0.004), Math.max(0.003, p.y))); wp.push(new V2r(0.0001, wl));
+    own(new THREE.LatheGeometry(wp, 64).translate(0, 0, cz), F.water);
+    own(new THREE.CylinderGeometry(R * 0.6, R * 0.5, H * 0.1, 40).translate(0, 0.004 + H * 0.05, cz), mats.foam); // coloured gravel
+    weedIn(own, F, -R * 0.25, H * 0.1, cz - R * 0.1, H * 0.42); fishIn(own, F, R * 0.15, H * 0.45, cz + R * 0.05, Math.max(0.012, R * 0.13), F.fish);
+    return;
+  }
+  const big = st === 'big', sh = big ? clamp(H - 0.55, 0.55, 0.9) : 0, th = H - sh - (big ? 0.06 : 0.025), y0 = sh, cz = -D / 2, g = 0.006; // a stand under the big one; the glass box th tall; a hood or a lid light over it
+  if (big) { // the cabinet stand
+    kit(group, mats.foam).box(W, sh - 0.02, D, 0, (sh - 0.02) / 2 + 0.02, cz, 0, 0.006); kit(group, dk).box(W - 0.02, 0.02, D - 0.04, 0, 0.01, cz);
+    for (const s of [-1, 1]) { kit(group, mats.trim).box(W / 2 - 0.012, sh - 0.07, 0.006, s * (W / 4 - 0.002), sh / 2 + 0.005, 0.003, 0, 0.002); kit(group, steelM()).rod(new V3(s * 0.04, sh * 0.55, 0.004), new V3(s * 0.04, sh * 0.55 + 0.1, 0.004), 0.005); }
+  }
+  const rim = big ? mats.foam : dk, rt = 0.016; // the black (or coloured) rim round its top and bottom
+  kit(group, rim).box(W, rt, D, 0, y0 + rt / 2, cz, 0, 0.003); kit(group, rim).box(W, rt, D, 0, y0 + th - rt / 2, cz, 0, 0.003);
+  for (const s of [-1, 1]) { own(new THREE.BoxGeometry(W - 0.004, th - 2 * rt, g).translate(0, y0 + th / 2, cz + s * (D / 2 - g / 2 - 0.002)), mats.glass); own(new THREE.BoxGeometry(g, th - 2 * rt, D - 0.004 - 2 * g).translate(s * (W / 2 - g / 2 - 0.002), y0 + th / 2, cz), mats.glass); } // the glass
+  own(new THREE.BoxGeometry(W - 0.03, th * 0.84 - rt, D - 0.03).translate(0, y0 + rt + (th * 0.84 - rt) / 2, cz), F.water);
+  own(new THREE.BoxGeometry(W - 0.03, th * 0.1, D - 0.03).translate(0, y0 + rt + th * 0.05, cz), F.gravel);
+  const n = Math.max(2, Math.round(W / 0.25)); for (let i = 0; i < n; i++) weedIn(own, F, -W / 2 + (W * (i + 0.5)) / n + (i % 2 ? 0.02 : -0.02), y0 + rt + th * 0.1, cz - D * 0.22 + (i % 2) * D * 0.12, th * (0.4 + 0.25 * ((i * 7) % 3) / 2));
+  const nf = big ? 5 : 2, fs = big ? 0.03 : 0.016; for (let i = 0; i < nf; i++) fishIn(own, F, -W * 0.3 + (W * 0.6 * i) / Math.max(1, nf - 1), y0 + th * (0.35 + 0.3 * ((i * 5) % 3) / 2), cz + D * (0.15 - 0.1 * (i % 2)), fs, i % 2 ? F.fish2 : F.fish);
+  if (big) kit(group, mats.foam).box(W, 0.06 - 0.004, D, 0, H - 0.03, cz, 0, 0.006); // the hood
+
+  else { kit(group, dk).box(W * 0.9, 0.012, D * 0.55, 0, y0 + th + 0.006, cz, 0, 0.003); for (const s of [-1, 1]) kit(group, dk).box(0.012, 0.012, D * 0.55, s * W * 0.43, y0 + th + 0.018, cz, 0, 0.003); own(new THREE.BoxGeometry(W * 0.86, 0.003, D * 0.3).translate(0, y0 + th + 0.0135, cz), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.6 })); } // the lid light on a low frame
+}
+DETAIL.fishtank = [];
+
+/* calendars: a desk calendar (a card tent, the pages on its front on a spiral along the top) and a wall calendar (a picture page over the
+   month, the spiral in the middle, hung by a loop at the top). Your picture shows on the picture part; Play turns a page */
+let CAL_TEX = null;
+function calTex() {
+  if (CAL_TEX) return CAL_TEX;
+  const c = document.createElement('canvas'); c.width = 560; c.height = 400; const x = c.getContext('2d');
+  x.fillStyle = '#fbfbf8'; x.fillRect(0, 0, 560, 400); x.fillStyle = '#2a2b2e'; x.font = '600 26px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  'SMTWTFS'.split('').forEach((d, i) => { x.fillStyle = i === 0 ? '#d8342c' : '#55575c'; x.fillText(d, 40 + i * 80, 34); });
+  x.font = '500 30px sans-serif'; for (let d = 1, i = 2; d <= 31; d++, i++) { const col = i % 7, row = Math.floor(i / 7); x.fillStyle = col === 0 ? '#d8342c' : '#2a2b2e'; x.fillText(String(d), 40 + col * 80, 92 + row * 60); }
+  x.strokeStyle = '#d9d9d4'; x.lineWidth = 2; for (let r = 0; r <= 5; r++) { x.beginPath(); x.moveTo(8, 62 + r * 60); x.lineTo(552, 62 + r * 60); x.stroke(); }
+  CAL_TEX = new THREE.CanvasTexture(c); CAL_TEX.colorSpace = THREE.SRGBColorSpace; CAL_TEX.anisotropy = 4; return CAL_TEX;
+}
+let CAL_PIC = null;
+function calPic() { // the month's picture till you put your own: a plain landscape (sky, sun, hills, a lake)
+  if (CAL_PIC) return CAL_PIC;
+  const c = document.createElement('canvas'); c.width = 512; c.height = 340; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 340); g.addColorStop(0, '#9cc9ea'); g.addColorStop(0.6, '#e8f1f6'); x.fillStyle = g; x.fillRect(0, 0, 512, 340);
+  x.fillStyle = '#ffd27a'; x.beginPath(); x.arc(380, 90, 34, 0, Math.PI * 2); x.fill();
+  const hill = (col, y0, a, f) => { x.fillStyle = col; x.beginPath(); x.moveTo(0, 340); for (let i = 0; i <= 512; i += 8) x.lineTo(i, y0 - a * Math.sin(i / f) - a * 0.5 * Math.sin(i / (f * 0.37))); x.lineTo(512, 340); x.fill(); };
+  hill('#8fb39a', 210, 34, 70); hill('#5f8f6e', 250, 24, 52); x.fillStyle = '#7fb2cf'; x.fillRect(0, 285, 512, 55);
+  CAL_PIC = new THREE.CanvasTexture(c); CAL_PIC.colorSpace = THREE.SRGBColorSpace; return CAL_PIC;
+}
+function calPicMat(w, h) { return (typeof userImgMat === 'function' && userImgMat('frame', w, h)) || new THREE.MeshStandardMaterial({ map: calPic(), roughness: 0.9 }); }
+function calPage(g, w, h, picH, mat, z0 = 0) { // a page in the xy plane, its top edge at y = 0, hanging down: a picture over the month grid, a coloured band between
+  const own = meshIn(g), pm = mats.paper, gm = new THREE.MeshStandardMaterial({ map: calTex(), roughness: 0.9 }), bh = Math.min(0.02, h * 0.07), gh = h - picH - bh;
+  own(new THREE.BoxGeometry(w, h, 0.0012).translate(0, -h / 2, z0), pm);
+  if (picH > 0) own(new THREE.PlaneGeometry(w - 0.01, picH - 0.008).translate(0, -0.004 - (picH - 0.008) / 2, z0 + 0.0007), mat);
+  own(new THREE.BoxGeometry(w - 0.01, bh, 0.0008).translate(0, -picH - bh / 2, z0 + 0.0008), mats.foam); // the month's band, in the product colour
+  own(new THREE.PlaneGeometry(w - 0.012, gh - 0.008).translate(0, -picH - bh - (gh - 0.008) / 2, z0 + 0.0007), gm);
+}
+function spiralIn(own, w, y, z, r = 0.004) { const n = Math.max(6, Math.round(w / 0.009)), m = mats.frame; for (let i = 0; i < n; i++) own(new THREE.TorusGeometry(r, 0.0008, 5, 12).rotateY(Math.PI / 2).translate(-w / 2 + (w * (i + 0.5)) / n, y, z), m); }
+function calendarGeo(group, W, D, H) {
+  const own = meshIn(group), wall = (S.style || 'desk') === 'wall';
+  if (wall) {
+    const ph = H * 0.5, cz = -D + 0.002; // the picture page above the spiral, the month below it
+    const up = new THREE.Group(); up.position.set(0, H, 0); group.add(up); calPage(up, W, ph, ph - 0.004, calPicMat(W - 0.01, ph - 0.012), cz);
+    const low = new THREE.Group(); low.position.set(0, ph, 0); group.add(low); calPage(low, W, ph, 0, null, cz + 0.002);
+    spiralIn(own, W * 0.92, ph, cz + 0.002); own(new THREE.TorusGeometry(0.012, 0.0012, 6, 20).translate(0, H + 0.01, cz), mats.frame); own(new THREE.CylinderGeometry(0.0025, 0.0025, 0.02, 10).rotateX(Math.PI / 2).translate(0, H + 0.02, cz - 0.004), mats.frame); // the loop and the nail
+    group.userData.canopy = { set: (e) => { low.rotation.x = -Math.PI * 0.96 * e; low.position.z = 0.004 * e; }, dur: 0.9 };
+    return;
+  }
+  const h = H - 0.006, s = D / 2 - 0.004, a = Math.atan2(s, h), L = Math.hypot(s, h), bw = W, cz = -D / 2; // the tent: two boards from the ridge to the table
+  const ridge = new THREE.Group(); ridge.position.set(0, H - 0.004, cz); group.add(ridge);
+  for (const sd of [1, -1]) { const b = new THREE.Group(); b.rotation.x = -sd * a; ridge.add(b); meshIn(b)(new RoundedBoxGeometry(bw, L, 0.003, 2, 0.001).translate(0, -L / 2, sd * 0.0015), mats.foam); }
+  const front = new THREE.Group(); front.rotation.x = -a; ridge.add(front); const pw = bw - 0.012, pl = L - 0.012;
+  calPage(front, pw, pl, pl * 0.4, calPicMat(pw - 0.01, pl * 0.4 - 0.008), 0.0045); // the top page
+  const turn = new THREE.Group(); turn.rotation.x = -a; ridge.add(turn); calPage(turn, pw, pl, pl * 0.4, calPicMat(pw - 0.01, pl * 0.4 - 0.008), 0.0062); // the page turned on Play
+  spiralIn(meshIn(ridge), bw * 0.9, 0, 0, 0.005);
+  group.userData.canopy = { set: (e) => { turn.rotation.x = -a - (2 * Math.PI - 2 * a) * e * 0.985; }, dur: 1 };
+}
+DETAIL.calendar = [];
+
+NEWK.add('cooler'); NEWK.add('safe'); NEWK.add('bbq'); NEWK.add('fishtank'); NEWK.add('calendar');
+Object.assign(NEWGEO, { cooler: coolerGeo, safe: safeGeo, bbq: bbqGeo, fishtank: fishtankGeo, calendar: calendarGeo });
