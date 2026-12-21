@@ -1415,9 +1415,11 @@ const lieHipOff = (A, def) => { const sl = sunLay(), a = sl.a, t = sl.t || 0, d1
 const lieHeadS = (A, off) => { const sl = sunLay(), a = sl.a; return ((sl.t || 0) + 0.055 * A.H) * Math.sin(a) - off * Math.cos(a) + 0.43 * A.H; }; // how far up the rest from its hinge the head lies
 const sunFlex = () => -(90 - (sunLay().a * 180) / Math.PI); // the trunk laid back along the back rest: 90° back when it is flat
 const patioChairZ = () => -S.d / 2000 + Math.max(S.w, S.d) / 2000 + 0.28; // the front chair's middle (product's own frame)
+const saunaSit = () => S.source === 'box' && (S.look === 'hsauna' || S.look === 'sauna') && S.mode === 'use' && !carried() && S.place === 'floor';
 const campSit = () => S.source === 'box' && S.look === 'campchair' && S.mode === 'use' && S.place === 'floor';
 function seatSpecial(A) { // set the seat up for these two; true when done
   const k = S.scale;
+  if (saunaSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: (S.look === 'sauna' ? SAUNA.seat : HSAUNA.seat) * k, hipZ: 0, seatEdge: 0.22 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // on the stool or the bench inside
   if (vanSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: VAN_STOOL * k, hipZ: 0, seatEdge: 0.15 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // on the stool at the vanity
   if (foldSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: (S.h / 1000 * 0.56 + 0.005) * k, hipZ: 0, seatEdge: 0.24 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // on the padded seat
   if (campSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: (S.h / 1000 * 0.45 - 0.035) * k, hipZ: 0, seatEdge: 0.36 * k, seatRound: null, footrest: null, lounge: false, parked: false, headRecline: deg(5) }); return true; } // in the sagging seat, the head back with the body (not bowed)
@@ -1446,6 +1448,7 @@ function placeSpecial() { // after the usual layout: on the lounger's cushion wi
   else if (campSit()) { at = new V3(0, 0, -S.d / 1000 + CAMP.zs + 0.02 + 0.074 * S.A.H / S.scale); ry = 0; } // the back against the sling's back (the hips as far ahead of it as this body is deep behind them), facing out
   else if (patioSit()) at = new V3(0, 0, patioChairZ() + 0.09); // the hips a little back on the seat
   else if (loftDeskSit()) { holder.updateMatrixWorld(true); const lk = [S.persona, S.height, S.bmi, S.pkey, S.h, S.w, S.d, S.scale, JSON.stringify(S.det || {})].join('|'); if (lk !== S._loftKey) { S._loftKey = lk; S.loftBack = 0; } const w = holder.localToWorld(new V3(0, 0, loftDeskFront() + 0.2 * S.scale + (S.loftBack || 0))); /* sat back when too tall to bend under the deck at the desk */ if (human.parent) human.parent.worldToLocal(w); human.position.z = w.z; GAP_NOW = null; return; } // at the desk under the deck, as far from its edge as at any desk, the chair with them
+  if (saunaSit()) { at = new V3(0, 0, -S.d / 1000 * S.scale + (S.look === 'sauna' ? 0.04 + SAUNA.back : 0.022 + HSAUNA.back) * S.scale); ry = 0; } // back on the seat, facing the door
   if (!at) return;
   holder.updateMatrixWorld(true); const w = holder.localToWorld(at); if (human.parent) human.parent.worldToLocal(w);
   human.position.set(w.x, 0, w.z); human.rotation.set(0, ry, 0); GAP_NOW = null;

@@ -306,14 +306,23 @@ function fspaGeo(group, W, D, H) {
 }
 DETAIL.fspa = [];
 
-/* a half-body dry sauna: a box you sit in with your head out of the top, a padded neck opening, a front door, a timer panel */
+/* a half-body dry sauna: a wooden box you sit in on a stool, a backrest inside; the top behind is open round the chest, the top in front closes over the legs as a little table */
+const HSAUNA = { seat: 0.4, back: 0.16 }; // the stool's height, how far the hips sit in front of the back wall (m)
 function hsaunaGeo(group, W, D, H) {
-  const own = meshIn(group), cz = -D / 2;
-  kit(group, mats.foam).box(W, H, D, 0, H / 2, cz, 0, 0.03);
-  own(new THREE.TorusGeometry(0.11, 0.035, 12, 32).rotateX(Math.PI / 2).translate(0, H + 0.01, cz + 0.08), new THREE.MeshStandardMaterial({ color: 0xf3efe6, roughness: 0.95 })); own(new THREE.CircleGeometry(0.08, 32).rotateX(-Math.PI / 2).translate(0, H + 0.002, cz + 0.08), darkM()); // the padded neck opening
-  own(new THREE.BoxGeometry(W * 0.7, H * 0.75, 0.003).translate(0, H * 0.45, 0.0015), mats.trim); for (const s of [-1, 1]) own(new THREE.BoxGeometry(0.003, H * 0.75, 0.003).translate(s * W * 0.35, H * 0.45, 0.003), darkM()); // the front door
-  own(new RoundedBoxGeometry(0.16, 0.08, 0.02, 2, 0.006).translate(W * 0.28, H * 0.86, 0.01), darkM()); own(new THREE.PlaneGeometry(0.06, 0.03).translate(W * 0.28 - 0.03, H * 0.86, 0.0205), glowM(0xff7a3c, 0.9));
-  group.userData.ctrlPt = new V3(W * 0.28 + 0.04, H * 0.86, 0.021);
+  const own = meshIn(group), t = 0.022, kb = kit(group, mats.foam), op = Math.min(0.42, D * 0.48), zf = -D + t + op; // the open part of the top runs back from zf
+  kb.box(W, H, t, 0, H / 2, -D + t / 2, 0, 0.004); for (const s of [-1, 1]) kb.box(t, H, D, s * (W / 2 - t / 2), H / 2, -D / 2, 0, 0.004); kb.box(W, 0.03, D, 0, 0.015, -D / 2, 0, 0.004); // back, sides, floor
+  kb.box(W, H * 0.62, t, 0, H * 0.31, -t / 2, 0, 0.004); kb.box(W, H * 0.38, t, 0, H * 0.81, -t / 2, 0, 0.004); // the front in two: a door below, a panel above
+  kb.box(W, t, -zf, 0, H - t / 2, zf / 2, 0, 0.006); // the table top over the legs
+  const pad = new THREE.MeshStandardMaterial({ color: 0xf3efe6, roughness: 0.95 });
+  own(new RoundedBoxGeometry(W - 2 * t, 0.03, 0.05, 2, 0.012).translate(0, H + 0.003, zf - 0.025), pad); // a padded edge where the chest leans
+  for (const s of [-1, 1]) own(new RoundedBoxGeometry(0.03, 0.03, op, 2, 0.012).translate(s * (W / 2 - t - 0.015), H + 0.003, -D + t + op / 2), pad);
+  own(new RoundedBoxGeometry(W - 2 * t, 0.03, 0.04, 2, 0.012).translate(0, H + 0.003, -D + t + 0.02), pad);
+  kb.box(0.36, 0.03, 0.32, 0, HSAUNA.seat - 0.015, -D + t + HSAUNA.back, 0, 0.01); for (const sx of [-1, 1]) for (const sz of [-1, 1]) kb.box(0.03, HSAUNA.seat - 0.06, 0.03, sx * 0.15, (HSAUNA.seat - 0.03) / 2 + 0.03, -D + t + HSAUNA.back + sz * 0.13); // the stool
+  own(new RoundedBoxGeometry(0.34, 0.3, 0.025, 2, 0.01).translate(0, HSAUNA.seat + 0.28, -D + t + 0.03), pad); // the backrest cushion on the back wall
+  for (const s of [-1, 1]) own(new THREE.BoxGeometry(0.004, H * 0.5, 0.18).translate(s * (W / 2 - t - 0.002), H * 0.35, -D * 0.55), darkM()); // heater panels inside the sides
+  own(new RoundedBoxGeometry(0.12, 0.06, 0.015, 2, 0.005).translate(W * 0.26, H - 0.06, 0.008), darkM()); own(new THREE.PlaneGeometry(0.05, 0.022).translate(W * 0.26 - 0.02, H - 0.06, 0.0158), glowM(0xff7a3c, 0.9));
+  own(new THREE.CylinderGeometry(0.008, 0.008, 0.1, 10).rotateZ(Math.PI / 2).translate(-W * 0.3, H * 0.45, 0.02), mats.metal || darkM()); // the door's pull
+  group.userData.ctrlPt = new V3(W * 0.26 + 0.02, H - 0.06, 0.016);
 }
 DETAIL.hsauna = [];
 

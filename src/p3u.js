@@ -136,8 +136,8 @@ function hfanGeo(group, W, D, H) {
 }
 DETAIL.hfan = [MAT_ROW];
 
-NEWK.add('cast'); NEWK.add('syringe'); NEWK.add('dental'); NEWK.add('optable'); NEWK.add('arch'); NEWK.add('hfan'); NEWK.add('crutch');
-Object.assign(NEWGEO, { cast: castGeo, syringe: syringeGeo, dental: dentalGeo, optable: optableGeo, arch: archGeo, hfan: hfanGeo, crutch: crutchGeo });
+NEWK.add('cast'); NEWK.add('syringe'); NEWK.add('dental'); NEWK.add('optable'); NEWK.add('arch'); NEWK.add('hfan'); NEWK.add('crutch'); NEWK.add('sauna');
+Object.assign(NEWGEO, { cast: castGeo, syringe: syringeGeo, dental: dentalGeo, optable: optableGeo, arch: archGeo, hfan: hfanGeo, crutch: crutchGeo, sauna: saunaGeo });
 
 /* the arm sling: a fabric pouch cradling the cast, its strap up over the far shoulder, round the back of the neck and down to the elbow end; built each pose in world space (the person moves) */
 function castSling(P, arms) {
@@ -225,3 +225,21 @@ function crutchGeo(group, W, D, H) {
   group.userData.ctrlPt = new V3(0, hY, zG);
 }
 DETAIL.crutch = [MAT_ROW];
+
+/* an infrared sauna cabin: wooden walls, roof and floor, a tinted glass front with its door, a bench along the back with a backrest, dark heater panels on the walls, a panel by the door */
+const SAUNA = { seat: 0.45, back: 0.24 }; // the bench's height, the hips in front of the back wall (m)
+function saunaGeo(group, W, D, H) {
+  const own = meshIn(group), t = 0.04, kb = kit(group, mats.foam), wood = mats.foam;
+  kb.box(W, H, t, 0, H / 2, -D + t / 2, 0, 0.006); for (const s of [-1, 1]) kb.box(t, H, D, s * (W / 2 - t / 2), H / 2, -D / 2, 0, 0.006); kb.box(W, t, D, 0, H - t / 2, -D / 2, 0, 0.006); kb.box(W, 0.05, D, 0, 0.025, -D / 2, 0, 0.006); // back, sides, roof, floor
+  const fw = Math.min(0.6, W - 2 * t - 0.1); // the door's width
+  for (const s of [-1, 1]) { const pw = (W - 2 * t - fw) / 2; if (pw > 0.03) own(new THREE.BoxGeometry(pw, H - t - 0.05, 0.008).translate(s * (fw / 2 + pw / 2), 0.05 + (H - t - 0.05) / 2, -t / 2), glassM()); }
+  own(new THREE.BoxGeometry(fw, H - t - 0.08, 0.01).translate(0, 0.05 + (H - t - 0.08) / 2, -t / 2 + 0.006), glassM()); kb.box(fw + 0.02, 0.04, t, 0, H - t - 0.02, -t / 2); // the glass door and the head over it
+  own(new THREE.CylinderGeometry(0.012, 0.012, 0.32, 12).translate(fw / 2 - 0.06, 1.05, 0.02), wood); for (const dy of [-0.15, 0.15]) own(new THREE.BoxGeometry(0.012, 0.012, 0.04).translate(fw / 2 - 0.06, 1.05 + dy, 0.0), darkM()); // the wooden pull
+  kb.box(W - 2 * t, 0.04, 0.42, 0, SAUNA.seat - 0.02, -D + t + 0.21, 0, 0.01); kb.box(W - 2 * t, SAUNA.seat - 0.09, 0.03, 0, (SAUNA.seat - 0.09) / 2 + 0.05, -D + t + 0.4); // the bench, its front apron
+  for (let i = 0; i < 3; i++) kb.box(W - 2 * t - 0.02, 0.07, 0.02, 0, SAUNA.seat + 0.18 + i * 0.13, -D + t + 0.015, 0, 0.008); // backrest slats
+  for (const s of [-1, 1]) own(new THREE.BoxGeometry(0.004, 0.75, Math.min(0.5, D * 0.45)).translate(s * (W / 2 - t - 0.002), 0.95, -D * 0.5), darkM()); own(new THREE.BoxGeometry(Math.min(0.6, W * 0.5), 0.3, 0.004).translate(0, SAUNA.seat + 0.2, -D + t + 0.032), darkM()); // heater panels
+  own(new THREE.BoxGeometry(Math.min(0.6, W * 0.5), 0.02, 0.15).translate(0, H - t - 0.02, -D * 0.5), glowM(0xfff1d6, 0.8)); // the ceiling light
+  own(new RoundedBoxGeometry(0.1, 0.16, 0.012, 2, 0.004).translate(-(W / 2 - t - 0.002), 1.25, -0.2).rotateY(0), darkM());
+  group.userData.ctrlPt = new V3(fw / 2 - 0.06, 1.05, 0.032);
+}
+DETAIL.sauna = [MAT_ROW];
