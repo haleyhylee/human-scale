@@ -2744,13 +2744,17 @@ function squeezeTubeGeo(group, W, D, H) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
   own(g, Object.assign(propMat().clone(), { side: THREE.DoubleSide }));
   own(new RoundedBoxGeometry(W, crimp, 0.003, 2, 0.001).translate(0, H - crimp / 2, -D / 2), propMat()); // the crimped seal
-  const ti = userImgMat('cosm', W * 1.05, bodyH * 0.86); if (ti) { // your image on its front, following the flattening tube
-    const P2 = [], U = [], I2 = [], nu = 24, nv = 24, a0 = deg(84);
-    for (let j = 0; j <= nv; j++) { const t = 0.04 + 0.86 * (j / nv), s2 = t * t * (3 - 2 * t), a = r0 + (W / 2 - r0) * s2 + 0.0004, b = r0 + (0.0012 - r0) * s2 + 0.0004, y = capH + t * bodyH;
-      for (let i = 0; i <= nu; i++) { const u = -a0 + (2 * a0 * i) / nu; P2.push(a * Math.sin(u), y, -D / 2 + b * Math.cos(u)); U.push(i / nu, j / nv); } }
-    for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const p = j * (nu + 1) + i; I2.push(p, p + 1, p + nu + 1, p + 1, p + nu + 2, p + nu + 1); } // wound to face outward (the other way it was culled from the front)
-    const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute(P2, 3)); g2.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g2.setIndex(I2); g2.computeVertexNormals();
-    const m2 = new THREE.Mesh(g2, ti); m2.userData.own = true; m2.userData.decal = true; group.add(m2);
+  const Ht = bodyH + crimp, ti = userImgMat('cosm', W, Ht); if (ti) { // your image over the whole tube below the cap: its front and its back, each the whole picture, up through the crimped seal
+    const vb = bodyH / Ht, nu = 32, nv = 32;
+    for (const side of [0, 1]) { const P2 = [], U = [], I2 = [], u0 = side ? Math.PI / 2 : -Math.PI / 2;
+      for (let j = 0; j <= nv; j++) { const t = j / nv, s2 = t * t * (3 - 2 * t), a = r0 + (W / 2 - r0) * s2 + 0.0004, b = r0 + (0.0012 - r0) * s2 + 0.0004, y = capH + t * bodyH;
+        for (let i = 0; i <= nu; i++) { const u = u0 + (Math.PI * i) / nu; P2.push(a * Math.sin(u), y, -D / 2 + b * Math.cos(u)); U.push(i / nu, t * vb); } }
+      for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const p = j * (nu + 1) + i; I2.push(p, p + 1, p + nu + 1, p + 1, p + nu + 2, p + nu + 1); } // wound to face outward
+      const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute(P2, 3)); g2.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g2.setIndex(I2); g2.computeVertexNormals();
+      const m2 = new THREE.Mesh(g2, ti); m2.userData.own = true; m2.userData.decal = true; group.add(m2);
+      const cg = new THREE.PlaneGeometry(W, crimp), uv = cg.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setY(k, vb + uv.getY(k) * (1 - vb)); // the seal: the picture's top strip
+      if (side) cg.rotateY(Math.PI); cg.translate(0, H - crimp / 2, -D / 2 + (side ? -1 : 1) * 0.0019);
+      const m3 = new THREE.Mesh(cg, ti); m3.userData.own = true; m3.userData.decal = true; group.add(m3); }
   }
 }
 /* your image printed on a product: wrapped round a round body's front, flat on a square one's, or on a top */
