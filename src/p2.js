@@ -490,7 +490,7 @@ const FAMILIES = {
   airfry: { ko: '에어프라이어', en: 'Air fryer', sizes: [['airfryB', '바스켓형', 'Basket'], ['airfryO', '오븐형', 'Oven']] },
   hairiron: { ko: '고데기', en: 'Hair iron', sizes: [['hairironF', '판형', 'Straightener'], ['hairironC', '봉형', 'Curling']] },
   lockbox: { ko: '밀폐용기', en: 'Food container', last: 'lockboxM', sizes: [['lockboxS', '소', 'Small'], ['lockboxM', '중', 'Medium'], ['lockboxL', '대', 'Large']] },
-  induct: { ko: '휴대용 인덕션', en: 'Portable induction', sizes: [['induct1', '1구', '1 zone'], ['induct2', '2구', '2 zones'], ['inductR', '원형', 'Round']] },
+  induct: { ko: '휴대용 인덕션', en: 'Portable induction', sizes: [['induct1', '1구', '1 zone'], ['induct2', '2구', '2 zones']] },
   petbowl: { ko: '반려동물 밥그릇', en: 'Pet bowl', sizes: [['petbowl', '1구', 'Single'], ['petbowl2', '2구 높이형', 'Raised double']] },
   washer: { ko: '드럼 세탁기·건조기', en: 'Front-load washer & dryer', sizes: [['washer', '드럼 세탁기', 'Front-load'], ['cdryer', '건조기', 'Dryer']] }, // the top loader is its own product
   tub: { ko: '욕조', en: 'Bathtub', sizes: [['bathtub', '사각', 'Rectangular'], ['bathtubJ', '호텔식 월풀', 'Hotel whirlpool']] },
@@ -531,7 +531,7 @@ const FORMS = { box: [80, 80, 80], frame: [200, 200, 200], cyl: [80, 80, 150], s
 const roundSeat = () => S.source === 'box' && S.shape === 'chair' && (S.style === 'stool' || (S.style === 'pstool' && ['legs', 'cyl'].includes((S.det && S.det.form) || 'legs'))); // a round stool: its seat is W across, so D follows W
 const SURF_LIM = { air: [0, 2000], wall: [300, 2200], plinth: [50, 1500], table: [400, 1100], desk: [600, 1250], counter: [750, 1100], vanity: [700, 1400] }; // how low and high a place's height goes (mm)
 const FURN_H = { desk: [400, 2000], standing: [400, 2000], dining: [650, 800], bar: [850, 1150], coffee: [250, 550] }; // a desk or table's own height: sitting desks 600-900, standing ones up to 1250
-const roundBase = (sh = S.shape) => sh === 'cup' || sh === 'cone' || (sh === S.shape && (S.look === 'tumbler' || S.look === 'pot' || roundSeat())); // W = D (a cylinder can be deeper: its middle stretches)
+const roundBase = (sh = S.shape) => sh === 'cup' || sh === 'cone' || (sh === S.shape && (S.look === 'tumbler' || S.look === 'pot' || roundSeat() || (S.look === 'induct' && S.w <= 450 && (S.det || {}).pform === 'round'))); // W = D (a cylinder can be deeper: its middle stretches)
 /* other words people type for a product, searched like its name */
 /* a rule inside a category after this item: electronics with a screen (a picture can go on it) above, the rest below */
 const GROUP_BREAK = new Set(['kiosk', 'banner', 'fam:tv', 'fam:case']); // within a category: the ones that take an image above the line, the rest below

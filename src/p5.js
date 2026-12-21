@@ -1256,13 +1256,13 @@ function tick() {
 let detKey = '';
 /* which panels show: the detail sizes when a row in them does something (the corner R among them), the material when it has a row or the model has glass.
    A row that changes nothing on this product (NOEFF, found by trying each one) is greyed out and can't be moved */
-const noEff = () => { const l = (S.source === 'box' && typeof NOEFF !== 'undefined' && NOEFF[S.pkey]) || []; const d0 = (PRESETS[S.pkey] && PRESETS[S.pkey].det) || {}; return Object.keys(S.det || {}).some((k) => S.det[k] != null && String(S.det[k]) !== String(d0[k]) && !l.includes(k)) ? [] : l; }; // found with the other details at their defaults: once one is changed, every row is live again
+const noEff = () => { if (S.source === 'box' && S.look === 'induct' && roundBase()) return ['rr']; /* a round hob has no corners */ const l = (S.source === 'box' && typeof NOEFF !== 'undefined' && NOEFF[S.pkey]) || []; const d0 = (PRESETS[S.pkey] && PRESETS[S.pkey].det) || {}; return Object.keys(S.det || {}).some((k) => S.det[k] != null && String(S.det[k]) !== String(d0[k]) && !l.includes(k)) ? [] : l; }; // found with the other details at their defaults: once one is changed, every row is live again
 function panelVis() {
-  const ne = noEff(), own = [...$('detRows').children].some((r) => (r.dataset.k === 'rad' || r.dataset.k === 'corner') && !r.hidden), rrOn = S.source !== 'model' && !ne.includes('rr') && !own; // a product with a corner row of its own: that one row is its corner
+  const ne = noEff(), own = [...$('detRows').children].some((r) => (r.dataset.k === 'rad' || r.dataset.k === 'corner') && !r.hidden), rrOn = S.source !== 'model' && !own, rrOff = ne.includes('rr'); /* no effect: shown faded and locked, like the rows below */ // a product with a corner row of its own: that one row is its corner
   for (const r of [...$('detRows').children, ...$('matRows').children]) { const off = ne.includes(r.dataset.k); r.classList.toggle('noeff', off); r.title = off ? L('이 제품에는 적용되지 않아요', 'Has no effect on this product') : ''; for (const el of r.querySelectorAll('input,button')) el.disabled = off; }
-  $('rrRow').hidden = !rrOn; if ($('rrLab').dataset.lang !== LANG) { $('rrLab').innerHTML = CORNER_IC; $('rrLab').append(L('모서리값 (%)', 'Corner (%)')); $('rrLab').dataset.lang = LANG; } // like a corner row of the details: the same mark, in % of the corners as modelled
+  $('rrRow').hidden = !rrOn; $('rrRow').classList.toggle('noeff', rrOff); $('rrRow').title = rrOff ? L('이 제품에는 적용되지 않아요', 'Has no effect on this product') : ''; for (const el of $('rrRow').querySelectorAll('input,button')) el.disabled = rrOff; if ($('rrLab').dataset.lang !== LANG) { $('rrLab').innerHTML = CORNER_IC; $('rrLab').append(L('모서리값 (%)', 'Corner (%)')); $('rrLab').dataset.lang = LANG; } // like a corner row of the details: the same mark, in % of the corners as modelled
   const live = [...$('detRows').children].some((r) => !r.hidden && !r.classList.contains('noeff'));
-  $('detField').hidden = !live && !rrOn;
+  $('detField').hidden = !live && (!rrOn || rrOff);
   $('matField').hidden = !$('matRows').children.length && !S._hasGlass;
 }
 const MAT_KEYS = ['mat', 'fin', 'bmat', 'fdmat', 'btmat', 'nmat', 'wsmat', 'ttmat', 'dmat', 'vmat', 'scmat', 'rtop', 'bslat', 'smat', 'stemCol', 'fcol', 'partCol', 'anodR', 'fmat', 'meshD', 'imgT', 'glOp', 'glFrost']; // material rows: shown as swatches, above the colour
