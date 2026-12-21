@@ -1,0 +1,346 @@
+/* ---------- batch I: printers, tea and coffee, radio, lights and signals, signs, cups, boxes, tablets, baths, booth ---------- */
+const greyM = (c = 0xd9dadc, r = 0.55) => new THREE.MeshStandardMaterial({ color: c, roughness: r });
+const glassM = () => new THREE.MeshPhysicalMaterial({ color: 0xeef5f7, roughness: 0.05, transmission: 0.85, transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide });
+const glowM = (c, i = 1.2) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: i, roughness: 0.4 });
+const labelTex = (key, w, h, draw) => texOnce(key, w, h, draw);
+const sheetM = () => new THREE.MeshStandardMaterial({ color: 0xfbfbf8, roughness: 0.9 });
+const keyRow = (own, n, x0, dx, y, z, m, w = 0.009, d = 0.009) => { for (let i = 0; i < n; i++) own(new RoundedBoxGeometry(w, 0.003, d, 2, 0.0012).translate(x0 + i * dx, y, z), m); };
+
+/* a printer: an inkjet (low, a feed tray standing up at the back), a laser (a taller block, the output bin sunk in its top, a paper cassette at the foot),
+   a desktop multifunction (a printer with a flatbed scanner on top: its lid lifts on Play), an office copier (a cabinet of paper drawers, the engine, a
+   document feeder on top that lifts on Play, a touch panel on an arm at the front) */
+function printerGeo(group, W, D, H) {
+  const own = meshIn(group), st = S.style || 'laser', cz = -D / 2, dk = darkM(), lg = greyM(0xc9cacc), scr = glowM(0x7fd0ff, 0.6);
+  const panel = (x, y, z, w, tilt) => { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.x = -tilt; group.add(g); const o = meshIn(g); o(new RoundedBoxGeometry(w, 0.012, 0.06, 2, 0.004), dk); o(new THREE.PlaneGeometry(w * 0.42, 0.034).rotateX(-Math.PI / 2).translate(-w * 0.22, 0.0062, 0), scr); keyRow(o, 3, w * 0.08, 0.016, 0.0072, 0.0, lg); o(new THREE.CircleGeometry(0.006, 20).rotateX(-Math.PI / 2).translate(w * 0.4, 0.0064, 0), glowM(0x58d68d, 0.8)); return g.localToWorld(new V3(w * 0.08, 0.009, 0)); };
+  const paperOut = (y, z, w, d, tilt = 0) => own(new THREE.BoxGeometry(w, 0.0015, d).rotateX(tilt).translate(0, y, z), sheetM());
+  if (st === 'inkjet') {
+    const bh = H * 0.62; kit(group, mats.foam).box(W, bh, D * 0.86, 0, bh / 2, -D * 0.43 - D * 0.07, 0, 0.012);
+    own(new RoundedBoxGeometry(W * 0.62, 0.012, 0.004, 2, 0.002).translate(0, bh * 0.4, -D * 0.07 + 0.001), dk); // the output slot
+    kit(group, lg).box(W * 0.56, 0.006, D * 0.2, 0, bh * 0.28, -D * 0.07 + D * 0.08, 0, 0.002); paperOut(bh * 0.28 + 0.004, -D * 0.07 + D * 0.05, W * 0.48, D * 0.22); // the pulled-out tray, a page on it
+    const fy = bh - 0.01, g = new THREE.Group(); g.position.set(0, fy, -D + 0.02); g.rotation.x = -0.5; group.add(g); const o = meshIn(g); o(new RoundedBoxGeometry(W * 0.62, H * 0.62, 0.006, 2, 0.002).translate(0, H * 0.3, 0), lg); o(new THREE.BoxGeometry(W * 0.52, H * 0.5, 0.0015).translate(0, H * 0.27, 0.004), sheetM()); // the feed tray at the back, paper in it
+    group.userData.ctrlPt = panel(W * 0.28, bh + 0.002, -D * 0.2, W * 0.36, 0);
+    return;
+  }
+  if (st === 'laser') {
+    kit(group, mats.foam).box(W, H, D, 0, H / 2, cz, 0, 0.014);
+    own(new RoundedBoxGeometry(W * 0.62, 0.02, D * 0.5, 2, 0.004).rotateX(0.12).translate(-W * 0.08, H - 0.008, cz + D * 0.05), dk); paperOut(H - 0.006, cz + D * 0.08, W * 0.5, D * 0.34, 0.12); // the output bin sunk in the top, a page in it
+    own(new RoundedBoxGeometry(W - 0.02, H * 0.22, 0.006, 2, 0.002).translate(0, H * 0.13, 0.001), mats.trim); own(new RoundedBoxGeometry(W * 0.3, 0.012, 0.01, 2, 0.004).translate(0, H * 0.2, 0.006), dk); // the paper cassette, its grip
+    own(new THREE.BoxGeometry(W - 0.03, 0.002, 0.002).translate(0, H * 0.62, 0.0005), dk); // the front door's seam
+    group.userData.ctrlPt = panel(W * 0.33, H + 0.003, cz + D * 0.3, W * 0.26, 0.15);
+    return;
+  }
+  if (st === 'mfp') {
+    const bh = H * 0.66, sh = H - bh - 0.035; kit(group, mats.foam).box(W, bh, D, 0, bh / 2, cz, 0, 0.014);
+    own(new RoundedBoxGeometry(W * 0.12, 0.035, D * 0.9, 2, 0.006).translate(W / 2 - W * 0.06, bh + 0.0175, cz), mats.foam); // the pillar the scanner sits on, the output gap beside it
+    paperOut(bh + 0.004, cz + D * 0.06, W * 0.6, D * 0.6); own(new RoundedBoxGeometry(W - 0.02, H * 0.2, 0.006, 2, 0.002).translate(0, H * 0.12, 0.001), mats.trim);
+    kit(group, mats.foam).box(W, sh * 0.6, D, 0, bh + 0.035 + sh * 0.3, cz, 0, 0.01); // the scanner bed
+    own(new THREE.PlaneGeometry(W * 0.8, D * 0.72).rotateX(-Math.PI / 2).translate(0, bh + 0.035 + sh * 0.6 + 0.0006, cz), new THREE.MeshPhysicalMaterial({ color: 0x9fb4bb, roughness: 0.05, metalness: 0.3 })); // its glass
+    const lid = new THREE.Group(); lid.position.set(0, bh + 0.035 + sh * 0.6, -D); group.add(lid); meshIn(lid)(new RoundedBoxGeometry(W, sh * 0.4, D, 2, 0.008).translate(0, sh * 0.2, D / 2), mats.foam);
+    group.userData.canopy = { set: (e) => { lid.rotation.x = -e * 1.1; }, dur: 1.2 }; // Play lifts the lid
+    group.userData.ctrlPt = panel(-W * 0.08, bh + 0.004, -0.02, W * 0.56, 0.55);
+    return;
+  }
+  // the office copier
+  const cab = H * 0.42, eng = H * 0.36, top = cab + eng, cm = mats.foam;
+  kit(group, cm).box(W, cab, D, 0, cab / 2, cz, 0, 0.01);
+  for (let i = 0; i < 3; i++) { const y = cab * (0.18 + i * 0.3); own(new THREE.BoxGeometry(W - 0.02, 0.003, 0.003).translate(0, y + cab * 0.14, 0.0005), dk); own(new RoundedBoxGeometry(W * 0.3, 0.018, 0.012, 2, 0.005).translate(0, y + cab * 0.07, 0.006), dk); } // the paper drawers, their grips
+  kit(group, cm).box(W, eng, D, 0, cab + eng / 2, cz, 0, 0.01);
+  own(new THREE.BoxGeometry(W * 0.5, eng * 0.18, 0.003).translate(-W * 0.1, cab + eng * 0.72, 0.0012), dk); // the front door's dark band
+  kit(group, lg).box(W * 0.3, 0.008, D * 0.55, -W / 2 - W * 0.13, cab + eng * 0.5, cz, 0, 0.003); paperOut(cab + eng * 0.5 + 0.006, cz, W * 0.26, D * 0.4); // the side output tray, copies on it
+  own(new THREE.BoxGeometry(W * 0.03, eng * 0.4, D * 0.4).translate(-W / 2 - W * 0.01, cab + eng * 0.5, cz), lg);
+  const sb = H - top, bed = sb * 0.45; kit(group, cm).box(W, bed, D, 0, top + bed / 2, cz, 0, 0.008);
+  const adf = new THREE.Group(); adf.position.set(0, top + bed, -D); group.add(adf); const ao = meshIn(adf);
+  ao(new RoundedBoxGeometry(W * 0.92, sb - bed, D * 0.92, 2, 0.01).translate(0, (sb - bed) / 2, D / 2), cm); ao(new THREE.BoxGeometry(W * 0.6, 0.002, D * 0.5).translate(-W * 0.08, sb - bed + 0.001, D * 0.45), sheetM()); // the document feeder, originals on it
+  group.userData.canopy = { set: (e) => { adf.rotation.x = -e * 1.0; }, dur: 1.4 };
+  const arm = new THREE.Group(); arm.position.set(W * 0.3, top + bed * 0.5, 0.02); group.add(arm); meshIn(arm)(new RoundedBoxGeometry(0.06, 0.03, 0.08, 2, 0.008).translate(0, 0, -0.03), dk);
+  const tp = new THREE.Group(); tp.position.set(W * 0.3, top + bed * 0.6, 0.08); tp.rotation.x = -0.7; group.add(tp); const to = meshIn(tp); to(new RoundedBoxGeometry(0.26, 0.016, 0.17, 2, 0.006), dk); to(new THREE.PlaneGeometry(0.2, 0.12).rotateX(-Math.PI / 2).translate(0, 0.0082, 0), scr);
+  group.userData.ctrlPt = tp.localToWorld(new V3(0, 0.01, 0));
+}
+DETAIL.printer = [];
+
+/* a teapot: round-bellied (for an English breakfast pot of black tea), or a small side-handled pot for green tea; a lid with a knob, a spout, the handle */
+function teapotGeo(group, W, D, H) {
+  const own = meshIn(group), side = S.style === 'side', V2 = THREE.Vector2, cz = -D / 2, gl = mats.foam;
+  const R = Math.min(D / 2, side ? W * 0.32 : W * 0.3), bh = H * (side ? 0.78 : 0.8);
+  const pts = []; for (let i = 0; i <= 20; i++) { const t = i / 20, a = -Math.PI / 2 + t * Math.PI * 0.86; pts.push(new V2(Math.max(0.001, R * Math.cos(a) * (side ? 1 : 1.0)), bh * 0.5 + (bh * 0.5) * Math.sin(a))); }
+  pts[0] = new V2(R * 0.55, 0); pts.splice(1, 0, new V2(R * 0.6, 0.004)); // the foot ring
+  const lr = pts[pts.length - 1].x; own(new THREE.LatheGeometry(pts, 48).translate(0, 0, cz), gl); // the belly up to the lid's seat
+  own(new THREE.LatheGeometry([new V2(lr * 1.02, bh - 0.004), new V2(lr * 1.04, bh), new V2(lr * 0.8, bh + (H - bh) * 0.35), new V2(lr * 0.25, bh + (H - bh) * 0.5), new V2(0.001, bh + (H - bh) * 0.5)], 40).translate(0, 0, cz), gl); // the lid
+  own(new THREE.SphereGeometry(Math.min(0.012, (H - bh) * 0.35), 20, 12).scale(1, 0.9, 1).translate(0, H - Math.min(0.012, (H - bh) * 0.35), cz), gl); own(new THREE.CylinderGeometry(0.004, 0.006, (H - bh) * 0.25, 12).translate(0, bh + (H - bh) * 0.55, cz), gl); // the knob
+  const sp = new THREE.CatmullRomCurve3([new V3(R * 0.8, bh * 0.35, cz), new V3(R * 1.1, bh * 0.45, cz), new V3(W / 2 - 0.012, bh * 0.75, cz), new V3(W / 2, bh * 0.85, cz)]);
+  own(new THREE.TubeGeometry(sp, 24, side ? 0.007 : 0.009, 14).scale(1, 1, 1), gl); own(new THREE.CylinderGeometry(side ? 0.009 : 0.012, side ? 0.0085 : 0.011, 0.004, 16).rotateZ(-0.6).translate(W / 2 - 0.001, bh * 0.86, cz), gl); // the spout tapering up, its lip
+  if (side) { // a straight hollow handle out to the side, at right angles to the spout
+    own(new THREE.CylinderGeometry(0.011, 0.014, D / 2 - R * 0.6, 20).rotateX(Math.PI / 2).translate(0, bh * 0.5, cz + R * 0.3 + (D / 2 - R * 0.6) / 2 + R * 0.2), gl);
+    group.userData.handle = new V3(0, bh * 0.5, cz + D / 2 - 0.02);
+  } else {
+    const hc = new THREE.CatmullRomCurve3([new V3(-R * 0.82, bh * 0.78, cz), new V3(-W / 2 + 0.012, bh * 0.82, cz), new V3(-W / 2, bh * 0.55, cz), new V3(-W / 2 + 0.018, bh * 0.25, cz), new V3(-R * 0.88, bh * 0.22, cz)]);
+    own(new THREE.TubeGeometry(hc, 32, 0.0075, 12).scale(1, 1, 1.4), gl); // the loop handle, flat-sided
+  }
+}
+DETAIL.teapot = [];
+
+/* a drip coffee maker: a base with the warming plate and switch, a glass carafe on it, the water tank up the back, the filter head over the carafe */
+function dripmakerGeo(group, W, D, H) {
+  const own = meshIn(group), dk = darkM(), cz = -D / 2, bm = mats.foam, bh = 0.045, tk = D * 0.34;
+  kit(group, bm).box(W, bh, D, 0, bh / 2, cz, 0, 0.012); // the base
+  kit(group, bm).box(W, H - bh, tk, 0, bh + (H - bh) / 2, -D + tk / 2, 0, 0.012); // the column with the tank
+  own(new THREE.BoxGeometry(0.012, (H - bh) * 0.55, 0.002).translate(-W / 2 + 0.02, bh + (H - bh) * 0.4, -D + tk + 0.001), new THREE.MeshPhysicalMaterial({ color: 0x9fd5ef, roughness: 0.1, transparent: true, opacity: 0.6 })); // the water window
+  const hh = H * 0.2; kit(group, bm).box(W, hh, D - tk + 0.01, 0, H - hh / 2, -(D - tk) / 2 + 0.005 - 0.005, 0, 0.012); // the head with the filter basket in it
+  own(new THREE.CylinderGeometry(W * 0.26, W * 0.26, 0.004, 40).translate(0, bh + 0.002, -(D - tk) / 2), dk); // the warming plate
+  const cr = Math.min(W * 0.3, (D - tk) * 0.42), ch = H - hh - bh - 0.012, V2 = THREE.Vector2;
+  own(new THREE.LatheGeometry([new V2(cr * 0.8, 0), new V2(cr, 0.01), new V2(cr, ch * 0.45), new V2(cr * 0.7, ch * 0.75), new V2(cr * 0.72, ch)], 40).translate(0, bh + 0.004, -(D - tk) / 2), glassM()); // the carafe
+  own(new THREE.CylinderGeometry(cr * 0.97, cr * 0.8, ch * 0.3, 40).translate(0, bh + 0.004 + ch * 0.16, -(D - tk) / 2), new THREE.MeshStandardMaterial({ color: 0x3b2314, roughness: 0.3, transparent: true, opacity: 0.85 })); // coffee in it
+  own(new THREE.CylinderGeometry(cr * 0.76, cr * 0.74, 0.012, 40).translate(0, bh + 0.004 + ch - 0.004, -(D - tk) / 2), dk); // its lid
+  own(new THREE.TorusGeometry(ch * 0.22, 0.007, 10, 24, Math.PI).rotateZ(Math.PI / 2).translate(-cr - 0.002, bh + ch * 0.5, -(D - tk) / 2), dk); // its handle
+  own(new RoundedBoxGeometry(0.03, 0.016, 0.008, 2, 0.003).translate(W * 0.3, bh * 0.5, 0.002), dk); own(new THREE.CircleGeometry(0.003, 12).translate(W * 0.3 - 0.022, bh * 0.5, 0.0005), glowM(0xff5a3c, 1));
+  group.userData.ctrlPt = new V3(W * 0.3, bh * 0.5, 0.007);
+}
+DETAIL.dripmaker = [];
+
+/* a stovetop moka pot: an eight-sided waist, the water boiler below, the jug above with its spout, a hinged lid with a knob, a black handle */
+function mokaGeo(group, W, D, H) {
+  const own = meshIn(group), al = new THREE.MeshStandardMaterial({ color: 0xd3d6d9, roughness: 0.38, metalness: 0.45 }), dk = darkM(), V2 = THREE.Vector2, cz = -D / 2;
+  const R = Math.min(D / 2, W * 0.36), wy = H * 0.42, bot = [new V2(R * 0.92, 0), new V2(R, 0.004), new V2(R * 0.72, wy - 0.004), new V2(R * 0.74, wy)], top = [new V2(R * 0.74, wy + 0.006), new V2(R * 0.68, wy + 0.012), new V2(R * 0.98, H * 0.92), new V2(R * 0.9, H * 0.93)];
+  own(new THREE.LatheGeometry(bot, 8).translate(0, 0, cz), al); own(new THREE.LatheGeometry(top, 8).translate(0, 0, cz), al); // eight flat faces each
+  own(new THREE.CylinderGeometry(R * 0.76, R * 0.76, 0.008, 8).translate(0, wy + 0.003, cz), al); // the screw joint
+  own(new THREE.CylinderGeometry(R * 0.9, R * 0.92, 0.008, 8).translate(0, H * 0.935, cz), al); own(new THREE.SphereGeometry(0.009, 16, 10).translate(0, H * 0.96, cz), dk); // the lid, its knob
+  own(new THREE.ConeGeometry(0.014, 0.03, 4).rotateZ(-Math.PI / 2 - 0.3).translate(R * 0.98, H * 0.86, cz), al); // the spout
+  own(new RoundedBoxGeometry(W / 2 - R * 0.6, 0.016, 0.012, 2, 0.005).rotateZ(-0.45).translate(-R * 0.5 - (W / 2 - R * 0.6) / 2, H * 0.62, cz), dk); // the handle, out and down from the jug
+  own(new THREE.CylinderGeometry(0.004, 0.004, 0.006, 10).rotateZ(Math.PI / 2).translate(R * 0.74, wy * 0.6, cz), al); // the safety valve
+}
+DETAIL.moka = [];
+
+/* a box of drip bags: a printed carton, one bag leaning against it */
+function dripbagGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2;
+  const tx = labelTex('dripbag', 256, 320, (x, w, h) => { x.fillStyle = '#f3ede2'; x.fillRect(0, 0, w, h); x.fillStyle = '#6b4226'; x.fillRect(0, h * 0.62, w, h * 0.38); x.fillStyle = '#2a1a10'; x.font = '700 34px system-ui, sans-serif'; x.textAlign = 'center'; x.fillText('DRIP BAG', w / 2, h * 0.22); x.font = '500 22px system-ui, sans-serif'; x.fillText('COFFEE', w / 2, h * 0.32); x.fillStyle = '#f3ede2'; x.font = '600 26px system-ui, sans-serif'; x.fillText('10 bags · 10 g', w / 2, h * 0.8); x.strokeStyle = '#6b4226'; x.lineWidth = 6; x.beginPath(); x.arc(w / 2, h * 0.47, 26, 0, Math.PI * 2); x.stroke(); });
+  const face = new THREE.MeshStandardMaterial({ map: tx, roughness: 0.75 }), side = new THREE.MeshStandardMaterial({ color: 0xf3ede2, roughness: 0.75 });
+  own(new THREE.BoxGeometry(W, H, D).translate(0, H / 2, cz), [side, side, side, side, face, side]);
+}
+DETAIL.dripbag = [];
+
+/* a portable radio: a body with a round speaker grille, a tuning window, two knobs on top, a carry handle, a telescopic aerial */
+function radioGeo(group, W, D, H) {
+  const own = meshIn(group), dk = darkM(), cz = -D / 2, bh = H * 0.82;
+  kit(group, mats.foam).box(W, bh, D, 0, bh / 2, cz, 0, 0.012);
+  const gr = Math.min(bh * 0.36, W * 0.22); own(new THREE.CylinderGeometry(gr, gr, 0.004, 48).rotateX(Math.PI / 2).translate(-W * 0.2, bh * 0.48, 0.001), new THREE.MeshStandardMaterial({ color: 0x8a8d90, roughness: 0.4, metalness: 0.6 }));
+  for (let i = -4; i <= 4; i++) own(new THREE.BoxGeometry(gr * 1.7 * Math.sqrt(1 - (i / 5) ** 2), 0.0015, 0.001).translate(-W * 0.2, bh * 0.48 + i * gr * 0.2, 0.0035), dk); // the grille's slots
+  own(new RoundedBoxGeometry(W * 0.36, bh * 0.22, 0.004, 2, 0.002).translate(W * 0.22, bh * 0.62, 0.001), new THREE.MeshStandardMaterial({ color: 0xf2e7c8, roughness: 0.4, emissive: 0x403010, emissiveIntensity: 0.3 })); // the tuning window
+  own(new THREE.BoxGeometry(0.0012, bh * 0.18, 0.001).translate(W * 0.18, bh * 0.62, 0.0035), new THREE.MeshStandardMaterial({ color: 0xd0342c }));
+  for (const x of [W * 0.12, W * 0.32]) own(new THREE.CylinderGeometry(0.012, 0.013, 0.014, 24).rotateX(Math.PI / 2).translate(x, bh * 0.3, 0.007), dk); // the knobs
+  const hc = new THREE.CatmullRomCurve3([new V3(-W * 0.38, bh, cz), new V3(-W * 0.3, H, cz), new V3(W * 0.3, H, cz), new V3(W * 0.38, bh, cz)]); own(new THREE.TubeGeometry(hc, 30, 0.007, 10).scale(1, 1, 1.8).translate(0, 0, cz * -0.8), dk); // the handle
+  own(new THREE.CylinderGeometry(0.0025, 0.0035, H * 1.1, 10).rotateZ(0.35).translate(W / 2 - 0.02 - H * 0.18, bh + H * 0.52, -D + 0.012), mats.metal); // the aerial, pulled out and leaning
+  group.userData.ctrlPt = new V3(W * 0.12, bh * 0.3, 0.014);
+}
+DETAIL.radio = [];
+
+/* a paper-cup dispenser: a clear-fronted tube on the wall, a stack of cups in it, the bottom cup pulled from the ring at its foot */
+function cupdispGeo(group, W, D, H) {
+  const own = meshIn(group), R = Math.min(W, D) / 2, cz = -D / 2, V2 = THREE.Vector2;
+  own(new RoundedBoxGeometry(W * 0.7, H * 0.95, 0.008, 2, 0.003).translate(0, H / 2, -D + 0.004), mats.foam); // the back plate
+  own(new THREE.CylinderGeometry(R, R, H * 0.86, 40, 1, true).translate(0, H * 0.5, cz), glassM()); // the clear tube
+  for (const y of [H * 0.07, H * 0.93]) own(new THREE.TorusGeometry(R, 0.006, 10, 40).rotateX(Math.PI / 2).translate(0, y, cz), mats.foam); // its rings
+  const cr = R - 0.006, n = Math.floor(H * 0.8 / 0.012); for (let i = 0; i < n; i++) own(new THREE.TorusGeometry(cr * 0.98, 0.0016, 6, 32).rotateX(Math.PI / 2).translate(0, H * 0.08 + i * 0.012, cz), new THREE.MeshStandardMaterial({ color: 0xf6f6f2, roughness: 0.8 })); // the stacked rims
+  own(new THREE.CylinderGeometry(cr * 0.97, cr * 0.7, H * 0.8, 32, 1, true).translate(0, H * 0.45, cz), new THREE.MeshStandardMaterial({ color: 0xf6f6f2, roughness: 0.8, side: THREE.DoubleSide })); // the nested cups
+  own(new THREE.LatheGeometry([new V2(0, -0.075), new V2(cr * 0.68, -0.075), new V2(cr * 0.97, 0.0)], 32).translate(0, H * 0.07, cz), new THREE.MeshStandardMaterial({ color: 0xf6f6f2, roughness: 0.8, side: THREE.DoubleSide })); // the bottom cup, half out
+  group.userData.ctrlPt = new V3(0, H * 0.07 - 0.06, cz + cr * 0.8);
+}
+DETAIL.cupdisp = [];
+
+/* an umbrella stand: a round or square bin, umbrellas leaning in it, a drip tray inside */
+function ustandGeo(group, W, D, H) {
+  const own = meshIn(group), sq = S.style === 'square', cz = -D / 2, R = Math.min(W, D) / 2, V2 = THREE.Vector2, dk = darkM();
+  if (sq) { for (const s of [-1, 1]) { own(new RoundedBoxGeometry(W, H, 0.006, 2, 0.002).translate(0, H / 2, cz + s * (D / 2 - 0.003)), mats.foam); own(new RoundedBoxGeometry(0.006, H, D - 0.012, 2, 0.002).translate(s * (W / 2 - 0.003), H / 2, cz), mats.foam); } own(new THREE.BoxGeometry(W - 0.012, 0.01, D - 0.012).translate(0, 0.005, cz), mats.foam); }
+  else { own(new THREE.LatheGeometry([new V2(0, 0), new V2(R - 0.006, 0), new V2(R, 0.006), new V2(R, H), new V2(R - 0.004, H), new V2(R - 0.004, 0.01), new V2(0, 0.01)], 48).translate(0, 0, cz), mats.foam); }
+  const ucol = [0x1f2a44, 0x8a1c1c, 0x2f6b3a, 0x262626, 0x6a4b8a];
+  for (let i = 0; i < 5; i++) { const a = i * 1.26 + 0.3, r = R * 0.33, L = H * 2.1, tilt = Math.min(0.07, Math.asin(Math.max(0, R - 0.008 - 0.024 - r) / H)), g = new THREE.Group(); g.position.set(Math.cos(a) * r, 0.012, cz + Math.sin(a) * r); g.rotation.set(Math.sin(a) * tilt, 0, -Math.cos(a) * tilt); group.add(g); const gi = new THREE.Group(); gi.rotation.y = -a; g.add(gi); const o = meshIn(gi); // each leans a little outward, kept inside the wall at the rim
+    o(new THREE.CylinderGeometry(0.026, 0.007, L * 0.72, 14).translate(0, L * 0.38, 0), new THREE.MeshStandardMaterial({ color: ucol[i], roughness: 0.7 })); o(new THREE.CylinderGeometry(0.004, 0.004, L * 0.2, 8).translate(0, L * 0.82, 0), dk); // the furled canopy, the shaft
+    o(new THREE.TorusGeometry(0.03, 0.008, 8, 20, Math.PI * 1.25).rotateZ(-Math.PI * 0.25).translate(0.03, L * 0.92, 0), dk); } // the crook handle, turned outward
+}
+DETAIL.ustand = [MAT_ROW];
+
+NEWK.add('printer'); NEWK.add('teapot'); NEWK.add('dripmaker'); NEWK.add('moka'); NEWK.add('dripbag'); NEWK.add('radio'); NEWK.add('cupdisp'); NEWK.add('ustand');
+Object.assign(NEWGEO, { printer: printerGeo, teapot: teapotGeo, dripmaker: dripmakerGeo, moka: mokaGeo, dripbag: dripbagGeo, radio: radioGeo, cupdisp: cupdispGeo, ustand: ustandGeo });
+
+/* a streetlight: a footing, a tapered pole, an arm reaching out over the road, a flat LED head lit underneath */
+function streetlightGeo(group, W, D, H) {
+  const own = meshIn(group), pm = mats.foam, pz = -D + 0.15, top = H - 0.08, V2 = THREE.Vector2;
+  own(new THREE.CylinderGeometry(0.13, 0.15, 0.08, 24).translate(0, 0.04, pz), new THREE.MeshStandardMaterial({ color: 0x9a9a96, roughness: 0.9 })); // the concrete footing
+  own(new THREE.CylinderGeometry(0.1, 0.11, 0.5, 24).translate(0, 0.33, pz), pm); own(new THREE.CylinderGeometry(0.045, 0.075, top - 0.58, 24).translate(0, 0.58 + (top - 0.58) / 2, pz), pm); // the base, the pole
+  own(new RoundedBoxGeometry(0.06, 0.12, 0.01, 2, 0.003).translate(0, 0.42, pz + 0.105), darkM()); // the access hatch
+  const arm = new THREE.CatmullRomCurve3([new V3(0, top - 0.25, pz), new V3(0, top - 0.05, pz + 0.08), new V3(0, top + 0.02, pz + 0.35), new V3(0, top, -0.35)]); own(new THREE.TubeGeometry(arm, 30, 0.035, 14), pm);
+  own(new RoundedBoxGeometry(0.26, 0.06, 0.6, 3, 0.02).rotateX(0.08).translate(0, top - 0.01, -0.3), pm); own(new THREE.PlaneGeometry(0.2, 0.48).rotateX(Math.PI / 2 + 0.08).translate(0, top - 0.042, -0.3), glowM(0xfff4d6, 1.5)); // the head, lit underneath
+}
+DETAIL.streetlight = [];
+
+/* an LED strip: an aluminium channel on the wall, its diffuser lit along the length, a feed cable at one end */
+function ledstripGeo(group, W, D, H) {
+  const own = meshIn(group), al = new THREE.MeshStandardMaterial({ color: 0xc9ccd0, roughness: 0.35, metalness: 0.6 }), col = { warm: 0xffd9a0, white: 0xf4f8ff, rgb: 0xff5fd2 }[dv('glow')] || 0xffd9a0;
+  own(new THREE.BoxGeometry(W, H, D * 0.85).translate(0, H / 2, -D * 0.575), al); // the channel
+  own(new THREE.BoxGeometry(W - 0.004, H * 0.7, 0.002).translate(0, H / 2, -0.002), glowM(col, 1.6)); // the lit diffuser
+  for (const s of [-1, 1]) own(new THREE.BoxGeometry(0.004, H + 0.002, D).translate(s * (W / 2 + 0.002), H / 2, -D / 2), new THREE.MeshStandardMaterial({ color: 0xe8e8e8, roughness: 0.6 })); // the end caps
+  own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(-W / 2 - 0.004, H / 2, -D / 2), new V3(-W / 2 - 0.05, H / 2 - 0.02, -D * 0.6), new V3(-W / 2 - 0.08, -0.15, -D * 0.6)]), 16, 0.002, 6), darkM()); // the feed
+}
+DETAIL.ledstrip = [{ k: 'glow', ko: '빛 색', en: 'Light colour', opts: [['warm', '전구색', 'Warm'], ['white', '주광색', 'Daylight'], ['rgb', 'RGB', 'RGB']], def: 'warm' }];
+
+/* a stage light: a tripod stand with a T-bar, two par cans on yokes tilted forward, their beams shown faintly */
+function stagelightGeo(group, W, D, H) {
+  const own = meshIn(group), dk = darkM(), cz = -D / 2, ty = H - 0.16, col = { warm: 0xffc070, blue: 0x5aa0ff, red: 0xff4a4a }[dv('glow')] || 0xffc070;
+  for (let i = 0; i < 3; i++) { const a = i * Math.PI * 2 / 3 + Math.PI / 2, f = new V3(Math.cos(a) * W * 0.32, 0, cz + Math.sin(a) * D * 0.42); own(new THREE.TubeGeometry(new THREE.LineCurve3(f, new V3(0, 0.55, cz)), 1, 0.012, 8), dk); } // the legs
+  own(new THREE.CylinderGeometry(0.022, 0.022, ty - 0.45, 12).translate(0, 0.45 + (ty - 0.45) / 2, cz), dk); own(new THREE.CylinderGeometry(0.018, 0.018, W, 12).rotateZ(Math.PI / 2).translate(0, ty, cz), dk); // the mast, the T-bar
+  for (const s of [-1, 1]) { const g = new THREE.Group(); g.position.set(s * W * 0.32, ty + 0.03, cz); g.rotation.x = 0.45; group.add(g); const o = meshIn(g);
+    o(new THREE.TorusGeometry(0.11, 0.008, 6, 20, Math.PI).translate(0, 0.0, 0), dk); // the yoke
+    o(new THREE.CylinderGeometry(0.1, 0.085, 0.26, 28).rotateX(Math.PI / 2).translate(0, 0.0, 0.0), mats.foam); o(new THREE.CircleGeometry(0.088, 28).translate(0, 0, 0.131), glowM(col, 2)); // the can, its lens
+    o(new THREE.ConeGeometry(0.5, 1.8, 28, 1, true).rotateX(-Math.PI / 2).translate(0, 0, 1.03), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.08, depthWrite: false, side: THREE.DoubleSide })); } // the beam
+}
+DETAIL.stagelight = [{ k: 'glow', ko: '빛 색', en: 'Light colour', opts: [['warm', '웜', 'Warm'], ['blue', '블루', 'Blue'], ['red', '레드', 'Red']], def: 'warm' }];
+
+/* a traffic light: a pole, a three-lamp head with visors up top (red lit), a pedestrian push button on the pole */
+function trafficGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, pm = mats.foam, dk = new THREE.MeshStandardMaterial({ color: 0x1a1b1d, roughness: 0.6 }), hh = 0.95, hw = 0.32, hy = H - hh;
+  own(new THREE.CylinderGeometry(0.06, 0.075, H - 0.1, 20).translate(0, (H - 0.1) / 2, cz), pm); own(new THREE.CylinderGeometry(0.11, 0.12, 0.08, 20).translate(0, 0.04, cz), pm);
+  own(new RoundedBoxGeometry(hw, hh, 0.2, 3, 0.03).translate(0, hy + hh / 2, cz + 0.08), dk); // the head
+  [0xff3b30, 0xffcc00, 0x34c759].forEach((c, i) => { const y = hy + hh * (0.8 - i * 0.3); own(new THREE.CircleGeometry(0.1, 28).translate(0, y, cz + 0.181), i === (dv('lamp') === 'green' ? 2 : 0) ? glowM(c, 2) : new THREE.MeshStandardMaterial({ color: new THREE.Color(c).multiplyScalar(0.25), roughness: 0.3 }));
+    own(new THREE.CylinderGeometry(0.115, 0.115, 0.16, 24, 1, true, -Math.PI / 2 - 1.2, 2.4).rotateX(Math.PI / 2).translate(0, y, cz + 0.26), new THREE.MeshStandardMaterial({ color: 0x1a1b1d, roughness: 0.6, side: THREE.DoubleSide })); }); // the lamps, their visors
+  const by = 1.1; own(new RoundedBoxGeometry(0.12, 0.2, 0.08, 2, 0.012).translate(0, by, cz + 0.1), new THREE.MeshStandardMaterial({ color: 0xf2c200, roughness: 0.5 })); own(new THREE.CylinderGeometry(0.025, 0.025, 0.012, 24).rotateX(Math.PI / 2).translate(0, by - 0.03, cz + 0.146), dk); // the push-button box
+  group.userData.ctrlPt = new V3(0, by - 0.03, cz + 0.153);
+}
+DETAIL.traffic = [{ k: 'lamp', ko: '신호', en: 'Signal', opts: [['red', '빨간불', 'Red'], ['green', '초록불', 'Green']], def: 'red' }];
+
+const signTex = (key, w, h, txt, sub, bg, fg) => labelTex(key, w, h, (x, cw, ch) => { x.fillStyle = bg; x.fillRect(0, 0, cw, ch); x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle'; let fs = Math.round(ch * (sub ? 0.42 : 0.55)); x.font = `800 ${fs}px system-ui, sans-serif`; const tw = x.measureText(txt).width; if (tw > cw * 0.86) { fs = Math.floor(fs * cw * 0.86 / tw); x.font = `800 ${fs}px system-ui, sans-serif`; } x.fillText(txt, cw / 2, ch * (sub ? 0.4 : 0.52)); if (sub) { x.font = `500 ${Math.round(ch * 0.16)}px system-ui, sans-serif`; x.fillText(sub, cw / 2, ch * 0.76); } });
+/* a shop sign: a lightbox fascia on the wall, or a round blade sign standing out from it on a bracket */
+function signbGeo(group, W, D, H) {
+  const own = meshIn(group);
+  if (S.style === 'blade') { const R = Math.min(H, D) / 2 - 0.02, t = 0.06; own(new THREE.CylinderGeometry(0.012, 0.012, D, 10).rotateX(Math.PI / 2).translate(0, H - 0.015, -D / 2), darkM()); own(new RoundedBoxGeometry(0.06, 0.1, 0.02, 2, 0.005).translate(0, H - 0.04, -D + 0.01), darkM()); // the bracket off the wall
+    own(new THREE.CylinderGeometry(R, R, t, 48).rotateZ(Math.PI / 2).translate(0, H / 2 - 0.02, -D / 2), mats.foam); const face = new THREE.MeshStandardMaterial({ map: signTex('signP', 256, 256, 'CAFE', 'OPEN', '#fbf7ee', '#1d1d1f'), emissive: 0xffffff, emissiveIntensity: 0.25, emissiveMap: signTex('signP', 256, 256, 'CAFE', 'OPEN', '#fbf7ee', '#1d1d1f') });
+    for (const s of [-1, 1]) own(new THREE.CircleGeometry(R * 0.86, 48).rotateY(s * Math.PI / 2).translate(s * (t / 2 + 0.001), H / 2 - 0.02, -D / 2), face);
+    return; }
+  kit(group, mats.foam).box(W, H, D, 0, H / 2, -D / 2, 0, 0.01); const tx = signTex('signB', 1024, 256, 'SHOP NAME', '', '#ffffff', '#1d1d1f');
+  own(new THREE.PlaneGeometry(W - 0.06, H - 0.06).translate(0, H / 2, 0.001), new THREE.MeshStandardMaterial({ map: tx, emissive: 0xffffff, emissiveIntensity: 0.35, emissiveMap: tx }));
+}
+DETAIL.signb = [];
+
+/* a banner: printed cloth stretched flat on the wall, eyelets at its corners and along the top tied with cord to hooks */
+function wbannerGeo(group, W, D, H) {
+  const own = meshIn(group), tx = signTex('banner' + Math.round(W * 10) + Math.round(H * 10), Math.round(1024 * Math.min(1, W / H)), Math.round(1024 * Math.min(1, H / W)), '현수막 BANNER', 'your message here', '#ffffff', '#c2410c');
+  own(new THREE.PlaneGeometry(W, H, 1, 1).translate(0, H / 2, -D / 2), new THREE.MeshStandardMaterial({ map: tx, roughness: 0.85, side: THREE.DoubleSide }));
+  own(new THREE.BoxGeometry(W, 0.004, 0.003).translate(0, H - 0.002, -D / 2), mats.foam); own(new THREE.BoxGeometry(W, 0.004, 0.003).translate(0, 0.002, -D / 2), mats.foam); // the hemmed edges
+  const n = Math.max(2, Math.round(W / 0.6)); for (let i = 0; i <= n; i++) for (const y of i === 0 || i === n ? [0.03, H - 0.03] : [H - 0.03]) { const x = -W / 2 + 0.03 + (i / n) * (W - 0.06); own(new THREE.TorusGeometry(0.008, 0.0025, 6, 16).translate(x, y, -D / 2 + 0.001), new THREE.MeshStandardMaterial({ color: 0xbfc3c7, metalness: 0.7, roughness: 0.3 })); own(new THREE.CylinderGeometry(0.003, 0.003, D * 0.6, 6).rotateX(Math.PI / 2).translate(x, y, -D * 0.7), darkM()); } // eyelets and their ties back to the wall
+}
+DETAIL.wbanner = [];
+
+/* a gift box: a box and a deeper-fitting lid, a ribbon round both ways and a bow on top */
+function giftboxGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, lh = Math.min(H * 0.3, 0.06), rb = new THREE.MeshStandardMaterial({ color: dv('rib') === 'gold' ? 0xd4af37 : dv('rib') === 'white' ? 0xf5f5f2 : 0xc0262d, roughness: 0.35, metalness: dv('rib') === 'gold' ? 0.6 : 0.05 }), rw = Math.min(W, D) * 0.12;
+  kit(group, mats.foam).box(W - 0.004, H - 0.004, D - 0.004, 0, (H - 0.004) / 2, cz, 0, 0.002); kit(group, mats.foam).box(W + 0.004, lh, D + 0.004, 0, H - lh / 2 + 0.002, cz, 0, 0.003); // the box, the lid over its top
+  own(new THREE.BoxGeometry(rw, H + 0.004, D + 0.01).translate(0, H / 2 + 0.001, cz), rb); own(new THREE.BoxGeometry(W + 0.01, H + 0.004, rw).translate(0, H / 2 + 0.001, cz), rb); // the ribbon both ways
+  const bs = Math.min(W, D) * 0.22; for (const s of [-1, 1]) own(new THREE.TorusGeometry(bs * 0.5, rw * 0.22, 8, 24).scale(1, 0.55, 0.35).rotateZ(s * 0.35).translate(s * bs * 0.45, H + bs * 0.22, cz), rb); // the loops of the bow
+  own(new THREE.SphereGeometry(rw * 0.45, 14, 10).scale(1, 0.7, 1).translate(0, H + rw * 0.25, cz), rb); for (const s of [-1, 1]) own(new THREE.BoxGeometry(rw * 0.7, 0.002, bs * 0.9).rotateY(s * 0.5).translate(s * bs * 0.2, H + 0.004, cz + bs * 0.4), rb); // the knot, two tails
+}
+DETAIL.giftbox = [{ k: 'rib', ko: '리본', en: 'Ribbon', opts: [['red', '빨강', 'Red'], ['gold', '골드', 'Gold'], ['white', '흰색', 'White']], def: 'red' }, MAT_ROW];
+
+/* a retail product box: a sealed, printed carton, a product picture on its front, the name, a barcode on the side */
+function rboxGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2;
+  const fr = labelTex('rbox', 384, 512, (x, w, h) => { x.fillStyle = '#f4f4f2'; x.fillRect(0, 0, w, h); x.fillStyle = '#e65a2a'; x.fillRect(0, h * 0.82, w, h * 0.18); x.fillStyle = '#d9d9d6'; x.beginPath(); x.roundRect(w * 0.18, h * 0.2, w * 0.64, h * 0.5, 24); x.fill(); x.fillStyle = '#9b9b98'; x.beginPath(); x.arc(w / 2, h * 0.45, w * 0.16, 0, Math.PI * 2); x.fill(); x.fillStyle = '#1d1d1f'; x.font = '800 40px system-ui, sans-serif'; x.textAlign = 'center'; x.fillText('PRODUCT', w / 2, h * 0.12); x.fillStyle = '#fff'; x.font = '600 26px system-ui, sans-serif'; x.fillText('Model 01', w / 2, h * 0.92); });
+  const sd = labelTex('rboxS', 128, 512, (x, w, h) => { x.fillStyle = '#f4f4f2'; x.fillRect(0, 0, w, h); x.fillStyle = '#e65a2a'; x.fillRect(0, h * 0.82, w, h * 0.18); x.fillStyle = '#111'; for (let i = 0; i < 26; i++) x.fillRect(20 + i * 3.4, h * 0.6, (i % 3) + 1, 60); });
+  const F = new THREE.MeshStandardMaterial({ map: fr, roughness: 0.55 }), Sd = new THREE.MeshStandardMaterial({ map: sd, roughness: 0.55 }), P = new THREE.MeshStandardMaterial({ color: 0xf4f4f2, roughness: 0.55 });
+  own(new THREE.BoxGeometry(W, H, D).translate(0, H / 2, cz), [Sd, Sd, P, P, F, P]);
+  own(new THREE.BoxGeometry(0.04, 0.0006, D * 0.3).translate(0, H + 0.0003, cz + D * 0.35), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, roughness: 0.1 })); // the seal sticker
+}
+DETAIL.rbox = [];
+
+/* a sim-racing wheel on the desk: a clamp base with the motor, a quick-release hub, a round rim with grips and a centre with buttons */
+function swheelGeo(group, W, D, H) {
+  const own = meshIn(group), dk = darkM(), R = Math.min(W, H * 1.2) / 2 - 0.01, bz = -D + 0.11, cy = H - R - 0.005;
+  kit(group, new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.5 })).box(0.16, 0.13, 0.2, 0, 0.065, bz, 0, 0.012); // the motor base
+  own(new THREE.BoxGeometry(0.12, 0.03, 0.06).translate(0, -0.015, bz - 0.05), dk); // the desk clamp under the edge
+  own(new THREE.CylinderGeometry(0.03, 0.035, 0.1, 20).rotateX(Math.PI / 2).rotateX(-0.25).translate(0, cy - 0.01, bz + 0.13), dk); // the shaft and hub
+  const g = new THREE.Group(); g.position.set(0, cy, bz + 0.19); g.rotation.x = -0.25; group.add(g); const o = meshIn(g);
+  o(new THREE.TorusGeometry(R, 0.016, 14, 64), mats.foam); for (const a of [0.3, Math.PI - 0.3]) o(new THREE.TorusGeometry(R, 0.019, 14, 18, 0.7).rotateZ(a - 0.35), new THREE.MeshStandardMaterial({ color: 0x1e1f21, roughness: 0.95 })); // the rim, its grips at nine and three
+  for (const a of [0, Math.PI, -Math.PI / 2]) o(new RoundedBoxGeometry(R * 0.9, 0.03, 0.012, 2, 0.006).translate(R * 0.45, 0, 0).rotateZ(a), dk); // three spokes
+  o(new THREE.CylinderGeometry(0.06, 0.06, 0.03, 32).rotateX(Math.PI / 2), dk); for (const x of [-0.035, 0.035]) o(new THREE.CylinderGeometry(0.007, 0.007, 0.006, 14).rotateX(Math.PI / 2).translate(x, 0.02, 0.018), new THREE.MeshStandardMaterial({ color: x < 0 ? 0xe0402e : 0x3ddc84 }));
+  group.userData.ctrlPt = g.localToWorld(new V3(0, 0, 0.02));
+}
+DETAIL.swheel = [];
+
+/* a drawing tablet: a flat pad (small or medium) with an active area and side keys, or a pen display on a tilting stand; its pen beside it */
+function pentabGeo(group, W, D, H) {
+  const own = meshIn(group), dk = new THREE.MeshStandardMaterial({ color: 0x1f2023, roughness: 0.6 }), cz = -D / 2, disp = S.style === 'display';
+  const pen = (x, y, z, ry) => { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.set(0, ry, Math.PI / 2); group.add(g); const o = meshIn(g); o(new THREE.CylinderGeometry(0.0055, 0.006, 0.15, 16), dk); o(new THREE.ConeGeometry(0.0055, 0.016, 16).translate(0, -0.083, 0), dk); o(new RoundedBoxGeometry(0.004, 0.018, 0.003, 2, 0.001).translate(0, -0.02, 0.0062), mats.foam); };
+  if (!disp) {
+    kit(group, dk).box(W, H, D, 0, H / 2, cz, 0, 0.006); const aw = W * 0.72, ad = D * 0.8;
+    own(new THREE.PlaneGeometry(aw, ad).rotateX(-Math.PI / 2).translate(W * 0.1, H + 0.0004, cz), new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.75 })); // the active area, a little smoother
+    for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) own(new THREE.BoxGeometry(0.008, 0.0005, 0.0012).translate(W * 0.1 + sx * aw / 2, H + 0.0006, cz + sy * ad / 2), mats.foam); // its corner marks
+    for (let i = 0; i < 4; i++) own(new RoundedBoxGeometry(0.018, 0.002, 0.014, 2, 0.003).translate(-W / 2 + 0.022, H + 0.001, cz - D * 0.3 + i * 0.022), new THREE.MeshStandardMaterial({ color: 0x3a3c40, roughness: 0.5 })); // the express keys
+    pen(W * 0.15, H + 0.007, cz + D * 0.32, 0.2); group.userData.ctrlPt = new V3(W * 0.1, H + 0.001, cz);
+    return;
+  }
+  const sw = W, sd = D * 0.92, t = 0.02, ang = 0.35, g = new THREE.Group(); g.position.set(0, 0.05, -D + 0.04); g.rotation.x = -(Math.PI / 2 - ang); group.add(g); const o = meshIn(g); // the screen leaning back on its stand
+  o(new RoundedBoxGeometry(sw, sd, t, 3, 0.008).translate(0, sd / 2, -t / 2), dk); o(new THREE.PlaneGeometry(sw - 0.05, sd - 0.05).translate(0, sd / 2, 0.0006), new THREE.MeshStandardMaterial({ color: 0xe9edf1, emissive: 0xb8c4d0, emissiveIntensity: 0.45, roughness: 0.4 })); // the drawing surface lit
+  own(new RoundedBoxGeometry(sw * 0.7, 0.05, 0.12, 2, 0.01).translate(0, 0.025, -D + 0.08), mats.foam); // the stand
+  pen(sw * 0.35, 0.007, -0.02, 0.1); group.userData.ctrlPt = g.localToWorld(new V3(0, sd * 0.5, 0.002));
+}
+DETAIL.pentab = [];
+
+/* a round whirlpool tub: a wide round shell with a broad rim, water in it, jets round the wall, a grab rail and a step at the front */
+function rtubGeo(group, W, D, H) {
+  const own = meshIn(group), R = Math.min(W, D) / 2, cz = -D / 2, V2 = THREE.Vector2, sm = mats.foam;
+  own(new THREE.LatheGeometry([new V2(0, 0), new V2(R, 0), new V2(R, H - 0.01), new V2(R - 0.01, H), new V2(R - 0.14, H), new V2(R - 0.16, H - 0.02), new V2(R - 0.22, 0.08), new V2(0, 0.08)], 64).translate(0, 0, cz), sm); // the shell, its rim and well
+  own(new THREE.CylinderGeometry(R - 0.17, R - 0.21, 0.004, 64).translate(0, H - 0.12, cz), new THREE.MeshPhysicalMaterial({ color: 0x9fd8e8, roughness: 0.05, transmission: 0.6, transparent: true, opacity: 0.55 })); // the water
+  for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, r = R - 0.19; own(new THREE.CylinderGeometry(0.018, 0.018, 0.012, 16).rotateZ(Math.PI / 2).rotateY(-a).translate(Math.cos(a) * r, H * 0.45, cz + Math.sin(a) * r), mats.metal); } // the jets
+  own(new THREE.TorusGeometry(0.12, 0.012, 8, 20, Math.PI).translate(R * 0.55, H + 0.0, cz - R * 0.55), mats.metal); // a grab rail on the rim
+  kit(group, sm).box(0.6, 0.18, 0.28, 0, 0.09, 0.14 - 0.02, 0, 0.02); // the step
+}
+DETAIL.rtub = [];
+
+/* a foot spa: a basin with water and massage rollers, a splash rim, a control panel on its front edge */
+function fspaGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, w = new THREE.MeshPhysicalMaterial({ color: 0x9fd8e8, roughness: 0.05, transmission: 0.6, transparent: true, opacity: 0.55 });
+  for (const s of [-1, 1]) { own(new RoundedBoxGeometry(W, H, 0.03, 3, 0.012).translate(0, H / 2, cz + s * (D / 2 - 0.015)), mats.foam); own(new RoundedBoxGeometry(0.03, H, D - 0.03, 3, 0.012).translate(s * (W / 2 - 0.015), H / 2, cz), mats.foam); }
+  own(new RoundedBoxGeometry(W - 0.03, 0.04, D - 0.03, 2, 0.01).translate(0, 0.02, cz), mats.foam);
+  own(new THREE.BoxGeometry(W - 0.06, 0.004, D - 0.06).translate(0, H * 0.6, cz), w); // the water
+  for (const s of [-1, 1]) for (let i = 0; i < 2; i++) own(new THREE.CylinderGeometry(0.018, 0.018, W * 0.18, 16).rotateZ(Math.PI / 2).translate(s * W * 0.18, 0.055, cz - D * 0.12 + i * D * 0.24), new THREE.MeshStandardMaterial({ color: 0xe8e8e4, roughness: 0.6 })); // the rollers under each foot
+  own(new RoundedBoxGeometry(W * 0.4, 0.012, 0.05, 2, 0.005).translate(0, H + 0.004, -0.03), darkM()); own(new THREE.PlaneGeometry(0.04, 0.016).rotateX(-Math.PI / 2).translate(-W * 0.08, H + 0.0105, -0.03), glowM(0x7fd0ff, 0.8));
+  group.userData.ctrlPt = new V3(W * 0.08, H + 0.011, -0.03);
+}
+DETAIL.fspa = [];
+
+/* a half-body dry sauna: a box you sit in with your head out of the top, a padded neck opening, a front door, a timer panel */
+function hsaunaGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2;
+  kit(group, mats.foam).box(W, H, D, 0, H / 2, cz, 0, 0.03);
+  own(new THREE.TorusGeometry(0.11, 0.035, 12, 32).rotateX(Math.PI / 2).translate(0, H + 0.01, cz + 0.08), new THREE.MeshStandardMaterial({ color: 0xf3efe6, roughness: 0.95 })); own(new THREE.CircleGeometry(0.08, 32).rotateX(-Math.PI / 2).translate(0, H + 0.002, cz + 0.08), darkM()); // the padded neck opening
+  own(new THREE.BoxGeometry(W * 0.7, H * 0.75, 0.003).translate(0, H * 0.45, 0.0015), mats.trim); for (const s of [-1, 1]) own(new THREE.BoxGeometry(0.003, H * 0.75, 0.003).translate(s * W * 0.35, H * 0.45, 0.003), darkM()); // the front door
+  own(new RoundedBoxGeometry(0.16, 0.08, 0.02, 2, 0.006).translate(W * 0.28, H * 0.86, 0.01), darkM()); own(new THREE.PlaneGeometry(0.06, 0.03).translate(W * 0.28 - 0.03, H * 0.86, 0.0205), glowM(0xff7a3c, 0.9));
+  group.userData.ctrlPt = new V3(W * 0.28 + 0.04, H * 0.86, 0.021);
+}
+DETAIL.hsauna = [];
+
+/* a steamer pot: a pot of water, two stacked steamer baskets with holes, a glass lid with a knob, loop handles */
+function steamerGeo(group, W, D, H) {
+  const own = meshIn(group), st = new THREE.MeshStandardMaterial({ color: 0xd3d6d9, roughness: 0.3, metalness: 0.5 }), R = Math.min(W - 0.07, D) / 2, cz = -D / 2, V2 = THREE.Vector2, lv = [H * 0.42, H * 0.27, H * 0.21];
+  let y = 0; lv.forEach((h, i) => { own(new THREE.LatheGeometry([new V2(R * (i ? 0.97 : 1), y), new V2(R * (i ? 0.97 : 1), y + h - 0.006), new V2(R + 0.004, y + h)], 48).translate(0, 0, cz), i ? st : mats.foam); if (i) for (let k = 0; k < 18; k++) { const a = k * Math.PI / 9; own(new THREE.CircleGeometry(0.003, 8).rotateY(-a + Math.PI / 2).translate(Math.cos(a) * (R * 0.97 + 0.0004), y + h * 0.3, cz + Math.sin(a) * (R * 0.97 + 0.0004)), darkM()); } // the pot, the baskets' vent holes
+    if (!i) for (const s of [-1, 1]) own(new RoundedBoxGeometry(0.03, 0.014, 0.05, 2, 0.006).translate(s * (R + 0.012), y + h * 0.82, cz), darkM()); y += h - 0.004; }); // the pot's side grips
+  own(new THREE.SphereGeometry(R * 1.02, 40, 12, 0, Math.PI * 2, 0, 0.5).scale(1, 0.45, 1).translate(0, y - R * 0.46, cz), glassM()); own(new THREE.TorusGeometry(R + 0.002, 0.003, 8, 48).rotateX(Math.PI / 2).translate(0, y + 0.002, cz), st); own(new THREE.CylinderGeometry(0.012, 0.016, 0.02, 16).translate(0, y + R * 0.06 + 0.01, cz), darkM()); // the glass lid, its rim and knob
+}
+DETAIL.steamer = [];
+
+/* a phone and study booth: a one-person pod, a glass door that opens on Play, a desk shelf, a stool, a fan and light in the roof */
+function boothGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, t = 0.05, fm = mats.foam, felt = new THREE.MeshStandardMaterial({ color: 0x6f747a, roughness: 1 });
+  kit(group, fm).box(W, 0.06, D, 0, 0.03, cz, 0, 0.01); kit(group, fm).box(W, 0.12, D, 0, H - 0.06, cz, 0, 0.01); // floor and roof
+  for (const s of [-1, 1]) kit(group, fm).box(t, H - 0.18, D, s * (W / 2 - t / 2), H / 2, cz, 0, 0.006); kit(group, fm).box(W - 2 * t, H - 0.18, t, 0, H / 2, -D + t / 2, 0, 0.006); // the side walls, the back
+  for (const s of [-1, 1]) own(new THREE.PlaneGeometry(D - t, H - 0.2).rotateY(-s * Math.PI / 2).translate(s * (W / 2 - t - 0.001), H / 2, cz), felt); own(new THREE.PlaneGeometry(W - 2 * t, H - 0.2).translate(0, H / 2, -D + t + 0.001), felt); // acoustic felt inside
+  kit(group, new THREE.MeshStandardMaterial({ color: 0xc8a57a, roughness: 0.6 })).box(W - 2 * t, 0.03, 0.42, 0, 0.74, -D + t + 0.21, 0, 0.005); // the desk shelf
+  own(new THREE.CylinderGeometry(0.17, 0.17, 0.05, 28).translate(0, 0.62, cz + 0.08), felt); own(new THREE.CylinderGeometry(0.02, 0.02, 0.56, 12).translate(0, 0.3, cz + 0.08), mats.metal); own(new THREE.CylinderGeometry(0.2, 0.2, 0.02, 28).translate(0, 0.07, cz + 0.08), mats.metal); // the stool
+  own(new THREE.PlaneGeometry(W * 0.5, 0.05).rotateX(Math.PI / 2).translate(0, H - 0.121, cz), glowM(0xfff3dd, 1.2)); // the roof light
+  const door = new THREE.Group(); door.position.set(-W / 2 + t, 0, 0); group.add(door); const o = meshIn(door);
+  o(new THREE.BoxGeometry(W - 2 * t, H - 0.2, 0.012).translate((W - 2 * t) / 2, H / 2, -0.006), glassM()); o(new THREE.BoxGeometry(0.02, H - 0.2, 0.02).translate(0.01, H / 2, -0.01), darkM()); o(new THREE.CylinderGeometry(0.012, 0.012, 0.35, 12).translate(W - 2 * t - 0.05, 1.05, 0.02), mats.metal); // the glass door, its hinge post and handle
+  group.userData.canopy = { set: (e) => { door.rotation.y = -e * 1.4; }, dur: 1.4 };
+  group.userData.ctrlPt = new V3(W / 2 - t - 0.05, 1.05, 0.032);
+}
+DETAIL.booth = [];
+
+NEWK.add('streetlight'); NEWK.add('ledstrip'); NEWK.add('stagelight'); NEWK.add('traffic'); NEWK.add('signb'); NEWK.add('wbanner'); NEWK.add('giftbox'); NEWK.add('rbox'); NEWK.add('swheel'); NEWK.add('pentab'); NEWK.add('rtub'); NEWK.add('fspa'); NEWK.add('hsauna'); NEWK.add('steamer'); NEWK.add('booth');
+Object.assign(NEWGEO, { streetlight: streetlightGeo, ledstrip: ledstripGeo, stagelight: stagelightGeo, traffic: trafficGeo, signb: signbGeo, wbanner: wbannerGeo, giftbox: giftboxGeo, rbox: rboxGeo, swheel: swheelGeo, pentab: pentabGeo, rtub: rtubGeo, fspa: fspaGeo, hsauna: hsaunaGeo, steamer: steamerGeo, booth: boothGeo });

@@ -44,7 +44,7 @@ function railGeo(group, W, D, H) {
     if (st === 'glass') { own(new THREE.BoxGeometry(w - 0.01, y1 - y0 - 0.01, 0.012).translate((x0 + x1) / 2, (y0 + y1) / 2, cz), new THREE.MeshPhysicalMaterial({ color: 0xdfeef0, roughness: 0.05, transparent: true, opacity: 0.3, clearcoat: 1, depthWrite: false })); for (const x of [x0 + 0.012, x1 - 0.012]) for (const y of [y0 + 0.12, y1 - 0.12]) own(new THREE.CylinderGeometry(0.01, 0.01, 0.03, 12).rotateX(Math.PI / 2).translate(x, y, cz), mats.metal); } // a toughened glass panel on clamps
     else { const m = Math.max(1, Math.ceil(w / 0.11)); for (let j = 1; j < m; j++) own(new THREE.CylinderGeometry(0.009, 0.009, y1 - y0, 10).translate(x0 + (w * j) / m, (y0 + y1) / 2, cz), pm); } // upright bars, gaps under 100 mm
   }
-  group.userData.ctrlPt = new V3(W * 0.12, H, cz + rw / 2);
+  group.userData.ctrlPt = new V3(0, H - 0.0225, cz); // the top rail, where the hands rest
 }
 DETAIL.rail = [{ k: 'rstyle', ko: '난간 형태', en: 'Infill', opts: [['glass', '강화유리', 'Glass'], ['bar', '세로 살', 'Upright bars']], def: 'glass', apply: true }, { k: 'rtop', ko: '손잡이 재질', en: 'Top rail material', opts: [['plain', '제품 색', 'Product colour'], ['wood', '나무', 'Wood']], def: 'plain', apply: true }, MAT_ROW];
 

@@ -115,7 +115,7 @@ function ceilShape(W, D, T, a) {
 }
 
 /* things that are white unless you pick a colour: glazed ceramics (cups, bowls, plates, sanitaryware) and a t-shirt. The orange swatch then means orange */
-const whiteDef = () => typeof S !== 'undefined' && S.source !== 'model' && ((S.shape === 'cup' && (dv('mat') || { mug: 'solid', glass: 'glass' }[S.style] || 'ceramic') === 'ceramic') || (S.look === 'bowl' && (dv('mat') || 'ceramic') === 'ceramic') || S.look === 'tshirt' || (S.look === 'tocup' && dv('cupm') !== 'clear') || S.style === 'toilet' || S.look === 'basin' || S.look === 'kiosk' || S.look === 'fwaste');
+const whiteDef = () => typeof S !== 'undefined' && S.source !== 'model' && ((S.shape === 'cup' && (dv('mat') || { mug: 'solid', glass: 'glass' }[S.style] || 'ceramic') === 'ceramic') || (S.look === 'bowl' && (dv('mat') || 'ceramic') === 'ceramic') || S.look === 'tshirt' || (S.look === 'tocup' && dv('cupm') !== 'clear') || S.style === 'toilet' || S.look === 'basin' || S.look === 'kiosk' || S.look === 'fwaste' || S.look === 'teapot');
 const WHITE_GLAZE = '#f3f1ec';
 /* products whose own body colour is not the site orange until a colour is picked (a black cane, a gold trophy): the swatch shows that colour */
 const NAT_COL = { parcel: '#c9a26e', paper: '#f7f7f4', showerH: '#d9dadc', showerR: '#d9dadc', instphoto: '#fbfbf8', remote: () => (S.style === 'pendant' ? '#f2c21b' : null), troll: () => ((S.style || 'wall') === 'wall' ? null : '#fbfaf6') }; // a sheet of paper and the chrome showers keep a colour of their own (the default swatch shows it): everything else starts in the product colour
