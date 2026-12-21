@@ -6506,7 +6506,7 @@ function handGoal(plan, s, P, sh) {
       const at = S.pressLocal.clone().addScaledVector(to, -0.06 * (1 - k)).add(new V3(0, 0.07 * (1 - k), 0));
       return { F, W: at.sub(inHand(F, plan.tip)), pole: new V3(-0.55, -1, -0.35), hp: plan.hp };
     }
-    case 'watch': if (S.look === 'cast') { if (!right) return null; const k = A.upperArm + A.forearm, sh0 = P.shR; return { F: handFrame(new V3(0, -0.3, -1), new V3(1, 0.04, 0.12)), W: new V3(sh0.x + k * 0.5, sh0.y - A.upperArm * 0.92, sh0.z + k * 0.56), pole: new V3(-0.25, -1, -0.15), hp: plan.hp }; } // an arm in a cast rests bent across the front, as in a sling
+    case 'watch': if (S.look === 'cast') { if (!right) return null; const sh0 = P.shR, e = new V3(0.06, -0.8, 0.6).normalize(), E = sh0.clone().addScaledVector(e, A.upperArm); return { F: handFrame(new V3(0, -0.2, -1), new V3(1, 0, 0)), W: E.clone().add(new V3(A.forearm, 0, 0.01)), pole: new V3(-0.3, -0.8, 0.6), hp: plan.hp }; } // an arm in a cast rests bent across the front, the forearm level and square to the body, as in a sling
       return right ? { F: handFrame(new V3(0.15, -1, 0.1), new V3(1, 0.05, 0.45)), W: new V3(P.shR.x + 0.06, P.shR.y - 0.2, P.shR.z + 0.3), pole: new V3(-0.6, -1, 0.1), hp: plan.hp } : null; // the forearm across the front, the back of the wrist up to the eyes
     case 'ring': return right ? { F: handFrame(new V3(0.1, 0, -1), new V3(0.3, 1, 0.12)), W: new V3(P.shR.x + 0.05, P.shR.y - 0.12, P.shR.z + 0.3), pole: new V3(-0.6, -1, 0.1), hp: plan.hp } : null;
     case 'grab': if (right && sh.distanceTo(plan.grab.W) > A.reach * 0.97) return null; // out of reach (on the floor): the hand hangs open like the other, not a fist in the air
