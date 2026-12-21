@@ -507,6 +507,15 @@ function poseNow() {
       const up = A.hd.palmT / 2 + 0.004; product.updateMatrixWorld(true); human.updateMatrixWorld(true); const e = human.worldToLocal(product.localToWorld(new V3(0, dims().H - 0.12 + 0.012, 0)));
       const W = new V3(sh.x + s * 0.04, e.y + up + 0.012, e.z + 0.09 - 0.5 * A.hd.palmLen);
       if (W.distanceTo(sh) <= (A.upperArm + A.forearm) * 0.97) { const F = handFrame(new V3(0, -1, 0), new V3(-s * 0.15, 0, 1)), c = armIK(sh, restW.clone().lerp(W, k), A, new V3(s * 0.4, 0, -1)); out = { ...c, q: Fr.q.clone().slerp(F.q, k), hp: blendPose(S.handRest, flatPose(), k) }; } }
+    if (!g && s > 0 && k > 0 && !lie && !A.seated && !(SQUAT.kn > 0) && S.mode === 'use' && S.source === 'box' && S.place === 'floor' && !(S.look === 'washer') && typeof mainBox === 'function') { // bowed over something low and broad (a litter box): the free hand would hang down into it, so it braces flat on its top instead
+      product.updateMatrixWorld(true); human.updateMatrixWorld(true); const b = mainBox().expandByScalar(0.005), d = new V3().subVectors(out.wr, out.el).normalize(), tip = out.wr.clone().addScaledVector(d, A.hd.palmLen + 0.07);
+      if ([out.wr, tip, out.wr.clone().lerp(tip, 0.5)].some((q) => b.containsPoint(human.localToWorld(q.clone()))) || hangingHand(A, out.wr, Fr, s).some(([p, r]) => b.clone().expandByScalar(r).containsPoint(human.localToWorld(p.clone())))) {
+        const wq = human.localToWorld(out.wr.clone()), x = clamp(wq.x, b.min.x + 0.05, b.max.x - 0.05), z = clamp(wq.z, b.min.z + 0.05, b.max.z - 0.05), ms = []; product.traverse((o) => { if (o.isMesh && o.visible) ms.push(o); });
+        const loW = Math.min(...hangingHand(A, out.wr, Fr, s).map(([p, r]) => human.localToWorld(p.clone()).y - r)), hit = new THREE.Raycaster(new V3(x, wq.y + 0.15, z), new V3(0, -1, 0)).intersectObjects(ms, false)[0]; // the surface just over where the hand hangs: only if the hand has sunk below it
+        if (hit && hit.point.y > loW) { const up = A.hd.palmT / 2 + 0.004, e = human.worldToLocal(hit.point.clone()), W = new V3(e.x, e.y + up, e.z + 0.5 * A.hd.palmLen);
+          if (W.distanceTo(sh) <= (A.upperArm + A.forearm) * 0.99) { const F = handFrame(new V3(0, -1, 0), new V3(-s * 0.15, 0, 1)), c = armIK(sh, restW.clone().lerp(W, k), A, new V3(s * 0.4, 0, -1)); out = { ...c, q: Fr.q.clone().slerp(F.q, k), hp: blendPose(S.handRest, flatPose(), k) }; }
+          else { const lo = Math.min(...hangingHand(A, out.wr, Fr, s).map(([p, r]) => p.y - r)), lift = e.y + 0.004 - lo; // too far down for the palm: the arm bends a little and the fingertips rest on it
+            if (lift > 0) { const c = armIK(sh, restW.clone().add(new V3(0, lift * k, 0)), A, new V3(s * 0.25, -0.3, -1)); out = { ...out, ...c }; } } } } }
     if (g) {
       if (S.place === 'hand' || carried()) clearOfTorso(g, A, P); // held: the hand (and what it holds) comes forward; a fixed goal: the person stood back instead (torsoNeed)
       const ch = armIK(sh, restW.clone().lerp(g.W, k), A, g.pole);

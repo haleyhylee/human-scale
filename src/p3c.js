@@ -5039,6 +5039,19 @@ function strollerGeo(group, W, D, H) { // side on, as the photos: one straight t
   // the handlebar: the two tubes bent in and joined across, leather-wrapped
   const hT = at(hb - 0.03), path = [new V3(-xw, hT.y, hT.z), new V3(-xw + 0.01, hb - 0.004, zbar - 0.005), new V3(-xw + 0.07, hb, zbar), new V3(0, hb + 0.004, zbar + 0.004), new V3(xw - 0.07, hb, zbar), new V3(xw - 0.01, hb - 0.004, zbar - 0.005), new V3(xw, hT.y, hT.z)];
   own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(path), 64, 0.016, 12, false), lea);
+  if (S.style === 'pet') { // a pet stroller: a cabin on the hubs instead of the seat: a padded fabric tub, a mesh dome zipped over it (its front panel rolled up), a short lead clip inside
+    const cw = 2 * xw - 0.08, cb = hub0.z + 0.17, cl = Math.min(0.58, D * 0.68), cz0 = cb - cl / 2, y0 = hubY + 0.03, th = 0.2, dh = Math.min(0.24, hb - y0 - 0.32), mesh = new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.9, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false });
+    own(new RoundedBoxGeometry(cw, th, cl, 4, 0.04).translate(0, y0 + th / 2, cz0), m); // the tub
+    own(new RoundedBoxGeometry(cw - 0.04, 0.03, cl - 0.04, 2, 0.012).translate(0, y0 + 0.035, cz0), new THREE.MeshStandardMaterial({ color: 0xece7de, roughness: 1 })); // the cushion in it
+    own(new RoundedBoxGeometry(cw, dh + 0.04, cl, 6, Math.min(0.1, dh * 0.45)).translate(0, y0 + th - 0.02 + (dh + 0.04) / 2, cz0), mesh); // the mesh dome
+    const ry = y0 + th, pipe = (pts, r = 0.008) => own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, r, 8, false), m);
+    pipe([new V3(-cw / 2, ry, cb), new V3(-cw / 2, ry, cb - cl), new V3(cw / 2, ry, cb - cl), new V3(cw / 2, ry, cb)].map((v, i, a) => v), 0.009); // the zip seam round the tub's rim
+    for (const f of [0.2, 0.55, 0.9]) { const z = cb - cl * f, R = Math.min(0.1, dh * 0.45); pipe([new V3(-cw / 2, ry, z), new V3(-cw / 2, ry + dh - R, z), new V3(-cw / 2 + R * 0.3, ry + dh - R * 0.3, z), new V3(0, ry + dh + 0.02, z), new V3(cw / 2 - R * 0.3, ry + dh - R * 0.3, z), new V3(cw / 2, ry + dh - R, z), new V3(cw / 2, ry, z)], 0.007); } // the dome's ribs
+    own(new THREE.CylinderGeometry(0.03, 0.03, cw * 0.8, 16).rotateZ(Math.PI / 2).translate(0, ry + dh + 0.0, cb - cl - 0.005), m); // the front panel rolled up under its straps
+    for (const s of [-1, 1]) tube(new V3(s * xw, hubY, hub0.z), new V3(s * (cw / 2 + 0.004), y0 + 0.06, cb - cl * 0.75), tr * 0.8); // arms from the hubs holding the tub's front
+    const bk = new THREE.MeshStandardMaterial({ color: 0x2f3032, roughness: 0.95 }); own(new RoundedBoxGeometry(2 * xw, 0.1, Math.min(0.42, D * 0.45), 2, 0.02).translate(0, rB + 0.08, (zB + hub0.z) / 2 - 0.08), bk); // the basket underneath
+    return;
+  }
   // the seat on the hubs: a pan, the back reclined toward the one pushing (the child faces forward), a footrest, padded sides
   const sw = 2 * xw - 0.1, pz = hub0.z - 0.1, py = hubY + 0.07, back = deg(22);
   own(new RoundedBoxGeometry(sw, 0.06, 0.3, 3, 0.025).rotateX(-0.08).translate(0, py, pz), m);
@@ -6058,7 +6071,7 @@ function planHands() {
     else if (S.look === 'book' && !laidFlat()) { const g = objectGrip(HD, P, false, 0); S.plan = { ...g, kind: 'grab', grab: grabGoal(g, null, [0, 4]) }; } // stood up: the right hand round its side, halfway up, thumb on the front cover, fingers round the back
     else if (!laidFlat() && P.H >= 0.025 && Math.min(P.W, P.D) <= GRAB_MAX && S.look !== 'pump' && S.look !== 'pencase') { const { g, gg } = supportGrip(HD, P, ['cyl', 'sphere', 'cone', 'parts'].includes(S.shape)); S.plan = { ...g, kind: 'grab', grab: gg }; } // a fist round its middle, raised till the hand clears what it stands on
     else if (S.look === 'book' && laidFlat() && holder.userData.bookFold) S.plan = bookTurn(HD); // lying shut on the table: the hand opens it
-    else { const t = shelfTop();
+    else { const pp = S.source === 'box' && holder.userData.palmPt, t = pp ? (product.updateMatrixWorld(true), holder.localToWorld(pp.clone())) : shelfTop(); // (a cat tree: the palm down in its top bed)
       S.pressLocal = human.worldToLocal(t); S.plan = { kind: 'flat', hp: flatPose() }; } // too big or too flat for a fist (a sheet, a plate, a ring): the palm rests on it
     return;
   }
