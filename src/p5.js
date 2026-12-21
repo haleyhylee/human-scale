@@ -1223,8 +1223,19 @@ function stylusStep() { // a drawing tablet in use: its pen in the right hand, t
     stylusMesh = g; hands[0].g.add(g); }
   const sc = hands[0].g.scale.x || 1; stylusMesh.scale.setScalar(1 / sc); stylusMesh.position.copy(st.nib); stylusMesh.quaternion.setFromUnitVectors(new V3(0, 1, 0), st.d.clone().negate()); // from the nib back up through the fingers
 }
+let sportProp = null;
+function sportBallMesh(kind) { const r = kind === 'basket' ? 0.12 : 0.11, m = new THREE.MeshPhysicalMaterial({ color: kind === 'basket' ? 0xd9622b : 0xf4f4f2, map: ballTex(kind), roughness: kind === 'basket' ? 0.85 : 0.45 }), x = new THREE.Mesh(new THREE.SphereGeometry(r, 48, 32), m); x.castShadow = true; x.userData.r = r; x.userData.kind = kind; return x; }
+function sportPropStep() { // supporting props (hidden with the support): a football on the ground at the feet before a goal; a basketball in the hand at a hoop
+  const goal = S.source === 'box' && S.look === 'goal', hoop = S.source === 'box' && S.look === 'hoop', want = !S.supOff && human.visible && (goal || (hoop && S.mode === 'use')) ? (goal ? 'soccer' : 'basket') : null;
+  if (sportProp && (!want || sportProp.userData.kind !== want)) { sportProp.parent && sportProp.parent.remove(sportProp); sportProp.geometry.dispose(); sportProp = null; }
+  if (!want) return;
+  if (!sportProp) { sportProp = sportBallMesh(want); human.add(sportProp); }
+  const r = sportProp.userData.r;
+  if (goal) { const k = 1 / (human.scale.x || 1); sportProp.scale.setScalar(k); sportProp.position.set(-0.1 * k, r * k, 0.32 * k); } // just ahead of the right foot
+  else if (S._ballC) { const k = 1 / (human.scale.x || 1); sportProp.scale.setScalar(k); sportProp.position.copy(S._ballC).multiplyScalar(k); } // in both hands in front of the chest
+}
 function handThingStep() {
-  stylusStep();
+  stylusStep(); sportPropStep();
   const plug = holder.userData.plug, ball = !!(S.plan && S.plan.ball), tap = S.source === 'box' && ball && S.mode === 'use' && S.plan && S.plan.kind === 'press';
   const want = anim.played && S.mode === 'use' && S.plan && S.plan.kind === 'press' && (plug || tap);
   if (!want) { if (handThing) { handThing.parent && handThing.parent.remove(handThing); handThing = null; } if (plug) plug.visible = false; return; }

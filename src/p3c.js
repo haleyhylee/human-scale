@@ -6077,6 +6077,7 @@ function handleGrip(HD) {
   const rod = g.rod;
   return { kind: 'handle', sh: g.sh, hp: { f: g.f, tm: hp.tm, tq: hp.tq, t: hp.t }, rel: new THREE.Matrix4().makeBasis(new V3(-1, 0, 0), new V3(0, 0, -1), new V3(0, -1, 0)).setPosition(rod.x + Q.x, rod.y + Q.z, rod.z + Q.y) };
 }
+const hoopBall = () => S.source === 'box' && S.look === 'hoop' && S.mode === 'use' && !S.supOff && S.place === 'floor';
 const ballWrapPose = (HD, r) => { const R = r + HD.palmT / 2, phi = Math.max(0, (0.5 * HD.palmLen - 0.15 * r) / R); // each joint bent by its share of the ball's curve, so the fingers lie round it
   return { f: HD.fingers.map((f) => { const L = f.L; return [phi + L[0] / (2 * R) + 0.05, (L[0] + L[1]) / (2 * R), (L[1] + L[2]) / (2 * R)]; }), tm: new V3(0.1, 0.8, -0.6).normalize(), tq: new V3(0.5, 0, 0.86).normalize(), t: [deg(10), deg(14)] }; };
 function twoHandHold(P) { // a box too big for one hand: upright in front of the chest, both hands on its sides (body frame)
@@ -6098,8 +6099,8 @@ function twoHandHold(P) { // a box too big for one hand: upright in front of the
     }
     return { origin: new V3(0, yb, zb + D3.D / 2), basis: [new V3(1, 0, 0), UP.clone(), new V3(0, 0, 1)], hand: (s) => at(s, yb) };
   }
-  if (S.look === 'ball' && S.source === 'box') { // a big ball: both hands round its sides at the middle, the palms a little behind it, the fingers curled round its front
-    const r = D3.W / 2, zb = Math.max(A.chestD / 2 + 0.1 + r, zc), yb = yh, back = 0.15 * r, pad = HD.palmT / 2 + 0.003;
+  if ((S.look === 'ball' || hoopBall()) && S.source === 'box') { // a big ball: both hands round its sides at the middle, the palms a little behind it, the fingers curled round its front
+    const r = hoopBall() ? 0.12 : D3.W / 2, zb = Math.max(A.chestD / 2 + 0.1 + r, hoopBall() ? 0 : zc), yb = yh, back = 0.15 * r, pad = HD.palmT / 2 + 0.003; S._ballC = new V3(0, yb, zb);
     const hand = (s) => { const F = handFrame(new V3(-s, 0, 0), new V3(0, 0.2, 1)); return { F, W: new V3(s * (r + pad), yb, zb - back).addScaledVector(F.y, -0.5 * HD.palmLen) }; };
     return { origin: new V3(0, yb - r, zb + r), basis: [new V3(1, 0, 0), UP.clone(), new V3(0, 0, 1)], hand };
   }
@@ -6198,6 +6199,7 @@ function planHands() {
   if (typeof salonSit === 'function' && salonSit()) return; // in the styling chair: the hands rest on the thighs // under a loft bed (at its desk or on the lower bunk): nothing on it to press, the hands rest on the thighs
   if (S.place === 'back' && kind() === 'bag') { S.plan = { kind: 'shoulderbag', hp: restPose() }; return; } // a bag on the shoulder: the arm hangs outside it
   if (S.place === 'head' || S.place === 'back') return; // worn: the hands rest
+  if (hoopBall()) { S.plan = { kind: 'box', hp: flatPose(), hoopBall: true }; return; } // at a basketball hoop: a basketball held in both hands (a support prop)
   if (grabbable()) {
     const P = dims();
     if (false) { const g = objectGrip(HD, { W: P.H, D: P.D, H: P.W }, true, 0.5); g.dims = { W: P.H / S.scale, D: P.D / S.scale, H: P.W / S.scale }; S.plan = { ...g, kind: 'grab', grab: grabGoal(g, new THREE.Matrix4().makeTranslation(0, P.H / 2, 0).multiply(new THREE.Matrix4().makeRotationZ(-Math.PI / 2))) }; } // lying down: the fist round its middle, across it
@@ -6594,7 +6596,7 @@ function handGoal(plan, s, P, sh) {
       return { F: h.F, W: h.W, pole: new V3(s * 0.6, -1, -0.3), hp: plan.hp };
     }
     case 'cam': return right ? camGoal(plan, P) : null; // the right hand round the camera; the left at rest
-    case 'box': { const h = twoHandHold(P).hand(s); return { F: h.F, W: h.W, pole: new V3(s * 0.6, -1, -0.3), hp: (S.look === 'parcel' || S.look === 'swimring') && S.source === 'box' ? carryPose() : S.look === 'ball' && S.source === 'box' ? ballWrapPose(A.hd, dims().W / 2) : plan.hp }; }
+    case 'box': { const h = twoHandHold(P).hand(s); return { F: h.F, W: h.W, pole: new V3(s * 0.6, -1, -0.3), hp: (S.look === 'parcel' || S.look === 'swimring') && S.source === 'box' ? carryPose() : S.look === 'ball' && S.source === 'box' ? ballWrapPose(A.hd, dims().W / 2) : plan.hoopBall ? ballWrapPose(A.hd, 0.12) : plan.hp }; }
     case 'tube': { const h = tubeHold(P).hand(s); return { F: h.F, W: h.W, pole: new V3(s * 1, 0, -0.2), hp: plan.hp }; }
     case 'hug': { const g = hugHold(P), h = g.hand(s); return { F: h.F, W: h.W, pole: g.long ? new V3(s * 1, -0.2, -0.3) : new V3(s * 1, -0.4, 0.15), hp: plan.hp }; }
     case 'type': case 'wash': case 'flat2': { const F = plan.frame(s); return { F, W: plan.at[right ? 0 : 1].clone().sub(inHand(F, plan.tip)), pole: plan.pole(s), hp: plan.hp }; }
@@ -6921,7 +6923,7 @@ function placeExtras(pose) {
     product.position.copy(human.localToWorld(pose.P.headCenter.clone()));
     product.quaternion.copy(human.quaternion).multiply(new THREE.Quaternion().setFromUnitVectors(UP, pose.P.neckDir));
   }
-  if (S.place === 'hand' && pose && plan && (plan.kind === 'box' || plan.kind === 'hug' || plan.kind === 'tube')) {
+  if (S.place === 'hand' && pose && plan && !plan.hoopBall && (plan.kind === 'box' || plan.kind === 'hug' || plan.kind === 'tube')) {
     const h = (plan.kind === 'hug' ? hugHold : plan.kind === 'tube' ? tubeHold : twoHandHold)(pose.P), [Xp, Yp, Zp] = h.basis;
     product.quaternion.copy(human.quaternion).multiply(new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(Xp, Yp, Zp)));
     product.position.copy(human.localToWorld(h.origin.clone()));
