@@ -136,8 +136,8 @@ function hfanGeo(group, W, D, H) {
 }
 DETAIL.hfan = [MAT_ROW];
 
-NEWK.add('cast'); NEWK.add('syringe'); NEWK.add('dental'); NEWK.add('optable'); NEWK.add('arch'); NEWK.add('hfan'); NEWK.add('crutch'); NEWK.add('sauna'); NEWK.add('barre'); NEWK.add('vault'); NEWK.add('hjump'); NEWK.add('pullup');
-Object.assign(NEWGEO, { cast: castGeo, syringe: syringeGeo, dental: dentalGeo, optable: optableGeo, arch: archGeo, hfan: hfanGeo, crutch: crutchGeo, sauna: saunaGeo, barre: barreGeo, vault: vaultGeo, hjump: hjumpGeo, pullup: pullupGeo });
+NEWK.add('cast'); NEWK.add('syringe'); NEWK.add('dental'); NEWK.add('optable'); NEWK.add('arch'); NEWK.add('hfan'); NEWK.add('crutch'); NEWK.add('sauna'); NEWK.add('barre'); NEWK.add('vault'); NEWK.add('hjump'); NEWK.add('pullup'); NEWK.add('yacht'); NEWK.add('pslide');
+Object.assign(NEWGEO, { cast: castGeo, syringe: syringeGeo, dental: dentalGeo, optable: optableGeo, arch: archGeo, hfan: hfanGeo, crutch: crutchGeo, sauna: saunaGeo, barre: barreGeo, vault: vaultGeo, hjump: hjumpGeo, pullup: pullupGeo, yacht: yachtGeo, pslide: pslideGeo });
 
 /* the arm sling: a fabric pouch cradling the cast, its strap up over the far shoulder, round the back of the neck and down to the elbow end; built each pose in world space (the person moves) */
 function castSling(P, arms) {
@@ -286,3 +286,47 @@ function pullupGeo(group, W, D, H) {
   group.userData.ctrlPt = new V3(0, H - 0.03, cz);
 }
 DETAIL.pullup = [MAT_ROW];
+
+/* a motor yacht: a white hull with a pointed bow, a swim platform at the stern, a cockpit sunk behind the cabin with the helm at its front, the cabin with a raked windscreen and a dark window band, rails along the foredeck. The person stands at the wheel in the cockpit */
+const YACHT = { sole: 1.0, gun: 1.6, plat: 0.6, cock: 3.4 }; // the cockpit floor and the gunwale off the waterline floor, the swim platform's depth and where the cockpit ends (m from the stern)
+function yachtGeo(group, W, D, H) {
+  const own = meshIn(group), hw = W / 2, white = new THREE.MeshStandardMaterial({ color: 0xf6f6f4, roughness: 0.3 }), teak = new THREE.MeshStandardMaterial({ color: 0xb58a5a, roughness: 0.7 }), glass = new THREE.MeshStandardMaterial({ color: 0x1e2a33, roughness: 0.1, metalness: 0.3 }), steel = mats.metal || darkM();
+  const half = (u) => u >= D * 0.5 ? null : hw * (0.92 + 0.08 * u / (D * 0.5));
+  const plan = (u0, k = 1) => { const w0 = hw * k * (0.92 + 0.08 * Math.min(1, u0 / (D * 0.5))), sh = new THREE.Shape(); sh.moveTo(-w0, u0); sh.lineTo(w0, u0); if (u0 < D * 0.5) sh.lineTo(hw * k, D * 0.5); sh.quadraticCurveTo(hw * k * 0.92, D * 0.9, 0, D); sh.quadraticCurveTo(-hw * k * 0.92, D * 0.9, -hw * k, D * 0.5); if (u0 < D * 0.5) sh.lineTo(-w0, u0); return sh; };
+  const slab = (sh, y0, d, m, bev = 0.06) => own(new THREE.ExtrudeGeometry(sh, { depth: d, bevelEnabled: bev > 0, bevelThickness: bev, bevelSize: bev, bevelSegments: 3, curveSegments: 28 }).rotateX(-Math.PI / 2).translate(0, y0, 0), m);
+  slab(plan(YACHT.plat), 0.2, YACHT.sole - 0.2 - 0.06, white); // the lower hull, under the cockpit floor
+  own(new THREE.BoxGeometry(W * 0.86, 0.06, YACHT.plat).translate(0, 0.5, -YACHT.plat / 2), teak); own(new THREE.BoxGeometry(W * 0.86, 0.3, 0.06).translate(0, 0.35, -0.03), white); // the swim platform
+  slab(plan(YACHT.cock), YACHT.sole, YACHT.gun - YACHT.sole - 0.04, white, 0.04); // the foredeck's hull sides above the cockpit floor
+  own(new THREE.BoxGeometry(W * 0.84, 0.02, YACHT.cock - YACHT.plat).translate(0, YACHT.sole + 0.01, -(YACHT.plat + YACHT.cock) / 2), teak); // the cockpit floor
+  const cw = half(YACHT.plat); for (const s of [-1, 1]) own(new THREE.BoxGeometry(0.1, YACHT.gun - YACHT.sole, YACHT.cock - YACHT.plat).translate(s * (cw - 0.05), (YACHT.sole + YACHT.gun) / 2, -(YACHT.plat + YACHT.cock) / 2), white); // the cockpit's sides
+  for (const s of [-1, 1]) own(new THREE.BoxGeometry(cw - 0.45, YACHT.gun - YACHT.sole, 0.1).translate(s * (cw + 0.45) / 2, (YACHT.sole + YACHT.gun) / 2, -YACHT.plat - 0.05), white); // the transom, a gate in its middle
+  for (let i = 0; i < 2; i++) own(new THREE.BoxGeometry(0.8, 0.04, 0.3).translate(0, 0.5 + 0.22 * (i + 1), -YACHT.plat + 0.2 - i * 0.12), teak); // steps up from the platform
+  const c0 = YACHT.cock, c1 = Math.min(D * 0.68, c0 + 4.2), ch = Math.min(H - YACHT.gun - 0.1, 1.25), cwid = W * 0.68; // the cabin
+  own(new RoundedBoxGeometry(cwid, ch, c1 - c0, 3, 0.08).translate(0, YACHT.gun + ch / 2, -(c0 + c1) / 2), white);
+  for (const s of [-1, 1]) own(new THREE.BoxGeometry(0.01, ch * 0.4, (c1 - c0) * 0.75).translate(s * (cwid / 2 + 0.003), YACHT.gun + ch * 0.62, -(c0 + c1) / 2 - 0.1), glass); // the window band
+  own(new THREE.BoxGeometry(cwid * 0.86, ch * 0.5, 0.02).rotateX(-0.6).translate(0, YACHT.gun + ch * 0.6, -c1 + 0.18), glass); // the raked windscreen
+  own(new RoundedBoxGeometry(cwid * 1.04, 0.08, (c1 - c0) + 0.6, 2, 0.03).translate(0, YACHT.gun + ch + 0.04, -(c0 + c1) / 2 + 0.3), white); // the hard top, over the helm
+  for (const s of [-1, 1]) own(rodGeo(new V3(s * cwid * 0.5, YACHT.sole, -c0 + 0.35), new V3(s * cwid * 0.5, YACHT.gun + ch, -c0 + 0.35), 0.03), white); // its posts
+  const hx = 0, hz = -c0 + 0.6, hy = YACHT.sole; own(new RoundedBoxGeometry(0.9, 1.0, 0.5, 3, 0.05).translate(hx, hy + 0.5, hz - 0.25), white); own(new THREE.BoxGeometry(0.6, 0.02, 0.3).rotateX(-0.5).translate(hx, hy + 1.02, hz - 0.12), glass); // the helm console and its screens
+  const wc = new V3(hx, hy + 1.05, hz + 0.08); own(new THREE.TorusGeometry(0.22, 0.014, 10, 40).rotateX(-0.5).translate(wc.x, wc.y, wc.z), steel); own(new THREE.CylinderGeometry(0.03, 0.03, 0.12, 12).rotateX(Math.PI / 2 - 0.5).translate(wc.x, wc.y - 0.02, wc.z - 0.05), steel); // the wheel on its hub
+  for (const s of [-1, 1]) { for (let u = c1 + 0.2; u < D - 0.6; u += 0.9) { const w = (half(u) ?? hw * Math.max(0.15, 1 - (u - D * 0.5) / (D * 0.5)) * 0.95) - 0.1; own(rodGeo(new V3(s * w, YACHT.gun, -u), new V3(s * w, YACHT.gun + 0.6, -u), 0.012), steel); } } // stanchions
+  group.userData.ctrlPt = new V3(wc.x, wc.y + 0.19, wc.z + 0.1);
+  group.userData.standOn = { y: YACHT.sole + 0.02, z: hz + 0.62, x: 0 };
+}
+DETAIL.yacht = [MAT_ROW];
+/* a playground slide: a ladder up the back to a platform with side guards, the chute sweeping down to a flat run-out at the front */
+function pslideGeo(group, W, D, H) {
+  const own = meshIn(group), ph = Math.min(H - 0.6, Math.max(0.8, H - 0.65)), cw = Math.min(0.5, W - 0.1), steel = new THREE.MeshStandardMaterial({ color: 0x2f6fb5, roughness: 0.4, metalness: 0.3 }), lz = -D + 0.15, pz = lz + 0.55;
+  for (const s of [-1, 1]) { own(rodGeo(new V3(s * (cw / 2 + 0.06), 0, lz - 0.1), new V3(s * (cw / 2 + 0.06), ph + 0.6, lz + 0.05), 0.022), steel); own(rodGeo(new V3(s * (cw / 2 + 0.06), 0, pz), new V3(s * (cw / 2 + 0.06), ph + 0.6, pz), 0.022), steel); } // ladder rails and the platform's front posts
+  for (let y = 0.25; y < ph; y += 0.25) { const z = lz - 0.1 + 0.15 * (y / (ph + 0.6)); own(new RoundedBoxGeometry(cw + 0.12, 0.03, 0.08, 2, 0.01).translate(0, y, z), mats.foam); } // the rungs
+  own(new RoundedBoxGeometry(cw + 0.16, 0.05, pz - lz + 0.1, 2, 0.015).translate(0, ph, (lz + pz) / 2), mats.foam); // the platform
+  for (const s of [-1, 1]) own(new RoundedBoxGeometry(0.03, 0.5, pz - lz + 0.1, 2, 0.01).translate(s * (cw / 2 + 0.08), ph + 0.3, (lz + pz) / 2), mats.foam); // its side guards
+  const P = [new V3(0, ph + 0.02, pz), new V3(0, ph - 0.1, pz + 0.3), new V3(0, 0.45, -0.75), new V3(0, 0.3, -0.35), new V3(0, 0.28, -0.02)], cur = new THREE.CatmullRomCurve3(P), n = 48, pos = [], idx = []; // the chute's bed, a U section
+  const sec = [[-cw / 2 - 0.02, 0.16], [-cw / 2, 0.0], [-cw / 2 + 0.06, -0.04], [cw / 2 - 0.06, -0.04], [cw / 2, 0.0], [cw / 2 + 0.02, 0.16]];
+  for (let i = 0; i <= n; i++) { const p = cur.getPoint(i / n); for (const [x, y] of sec) pos.push(x, p.y + y + 0.04, p.z); }
+  const m = sec.length; for (let i = 0; i < n; i++) for (let j = 0; j < m - 1; j++) { const a = i * m + j, b = a + m; idx.push(a, b, a + 1, a + 1, b, b + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); own(g, new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.4, side: THREE.DoubleSide }));
+  for (const z of [-0.35, -0.02]) for (const s of [-1, 1]) own(rodGeo(new V3(s * (cw / 2 - 0.05), 0, z), new V3(s * (cw / 2 - 0.05), cur.getPoint(z > -0.1 ? 1 : 0.85).y, z), 0.02), steel); // the run-out's legs
+  const mid = cur.getPoint(0.55); for (const s of [-1, 1]) own(rodGeo(new V3(s * (cw / 2 - 0.05), 0, mid.z), new V3(s * (cw / 2 - 0.05), mid.y, mid.z), 0.022), steel);
+}
+DETAIL.pslide = [MAT_ROW];
