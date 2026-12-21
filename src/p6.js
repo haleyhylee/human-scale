@@ -119,6 +119,13 @@ function stepProduct(d) {
   const o = PROD_ORDER[((i < 0 ? (d > 0 ? -1 : 0) : i) + d + n) % n], F = o.fam && FAMILIES[o.fam];
   applyPreset(F ? F.last || F.sizes[0][0] : o.key);
 }
+/* the dice: any other product, a family at one of its sizes picked at random */
+function randomProduct() {
+  const f = S.source === 'box' ? familyOf(S.pkey) : null, pool = PROD_ORDER.filter((o) => (o.fam ? o.fam !== f : o.key !== S.pkey) && (o.fam ? FAMILIES[o.fam] : PRESETS[o.key]));
+  const o = pool[Math.floor(Math.random() * pool.length)], F = o.fam && FAMILIES[o.fam];
+  applyPreset(F ? F.sizes[Math.floor(Math.random() * F.sizes.length)][0] : o.key);
+}
+$('btnRandom').addEventListener('click', randomProduct);
 $('prodPrev').addEventListener('click', () => stepProduct(-1));
 $('prodNext').addEventListener('click', () => stepProduct(1));
 /* the support (table, counter, plinth…) hidden: it floats where it stood, and comes back as it was */

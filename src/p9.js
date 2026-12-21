@@ -41,6 +41,7 @@ const IC = {
   reset: '<path d="M4.2 13a8 8 0 1 0 1.9-6.4L3.5 9.2"/><path d="M3.5 4v5.2h5.2"/>',
   insta: '<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="0.5"/>',
   menu: '<path d="M3.5 6.5h17M3.5 12h17M3.5 17.5h17"/>',
+  dice: '<rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><circle cx="8.2" cy="8.2" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.8" cy="8.2" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="8.2" cy="15.8" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.8" cy="15.8" r="1.2" fill="currentColor" stroke="none"/>',
   upfile: '<path d="M14.5 20.5H4.5v-17h9l6 6v4" stroke-linejoin="miter" stroke-linecap="square"/><path d="M13.5 3.5v6h6" stroke-linejoin="miter"/><path d="M18.5 21.5v-7M16 17l2.5-2.5L21 17"/>', // square corners, like the rest of the sheet
   ruler: '<path d="M3.5 3.5h17v5.5H9v11.5H3.5z"/><path d="M7.5 3.5V6M11.5 3.5V6M15.5 3.5V6M3.5 12.5H6M3.5 16.5H6"/>',
   gear: '<path d="M9.25 22L8.85 18.8C8.63 18.72 8.43 18.62 8.24 18.5C8.05 18.38 7.86 18.26 7.68 18.13L4.7 19.38L1.95 14.63L4.53 12.68C4.51 12.56 4.5 12.45 4.5 12.34V11.66C4.5 11.55 4.51 11.44 4.53 11.33L1.95 9.38L4.7 4.63L7.68 5.88C7.86 5.74 8.05 5.62 8.25 5.5C8.45 5.38 8.65 5.28 8.85 5.2L9.25 2H14.75L15.15 5.2C15.37 5.28 15.57 5.38 15.76 5.5C15.95 5.62 16.14 5.74 16.33 5.88L19.3 4.63L22.05 9.38L19.48 11.33C19.49 11.44 19.5 11.55 19.5 11.66V12.34C19.5 12.45 19.48 12.56 19.45 12.68L22.03 14.63L19.28 19.38L16.33 18.13C16.14 18.26 15.95 18.38 15.75 18.5C15.55 18.62 15.35 18.72 15.15 18.8L14.75 22H9.25Z"/><circle cx="12" cy="12" r="3.5"/>',
@@ -152,7 +153,6 @@ $('variantSeg').addEventListener('click', (e) => { if (e.target.closest('[data-s
   $('variantSeg').addEventListener('click', (e) => { if (e.target.closest('[data-size]')) inUse(); });
 }
 $('mineChips').addEventListener('click', (e) => { const c = e.target.closest('.chip'); if (c && !e.target.closest('.chip-x')) setTimeout(closePop, 0); });
-$('btnUpModel').addEventListener('click', () => { openPop('product'); $('fileIn').click(); });
 
 /* a model file dropped anywhere on the page; an image onto a product that takes one */
 {
