@@ -136,8 +136,8 @@ function hfanGeo(group, W, D, H) {
 }
 DETAIL.hfan = [MAT_ROW];
 
-NEWK.add('cast'); NEWK.add('syringe'); NEWK.add('dental'); NEWK.add('optable'); NEWK.add('arch'); NEWK.add('hfan'); NEWK.add('crutch'); NEWK.add('sauna'); NEWK.add('barre'); NEWK.add('vault'); NEWK.add('hjump'); NEWK.add('pullup'); NEWK.add('yacht'); NEWK.add('pslide'); NEWK.add('conveyor'); NEWK.add('bow'); NEWK.add('atarget'); NEWK.add('pistol'); NEWK.add('rifle'); NEWK.add('magnif');
-Object.assign(NEWGEO, { cast: castGeo, syringe: syringeGeo, dental: dentalGeo, optable: optableGeo, arch: archGeo, hfan: hfanGeo, crutch: crutchGeo, sauna: saunaGeo, barre: barreGeo, vault: vaultGeo, hjump: hjumpGeo, pullup: pullupGeo, yacht: yachtGeo, pslide: pslideGeo, conveyor: conveyorGeo, bow: bowGeo, atarget: atargetGeo, pistol: pistolGeo, rifle: rifleGeo, magnif: magnifGeo });
+NEWK.add('cast'); NEWK.add('syringe'); NEWK.add('dental'); NEWK.add('optable'); NEWK.add('arch'); NEWK.add('hfan'); NEWK.add('crutch'); NEWK.add('sauna'); NEWK.add('barre'); NEWK.add('vault'); NEWK.add('hjump'); NEWK.add('pullup'); NEWK.add('yacht'); NEWK.add('pslide'); NEWK.add('conveyor'); NEWK.add('bow'); NEWK.add('atarget'); NEWK.add('pistol'); NEWK.add('rifle'); NEWK.add('magnif'); NEWK.add('cutter'); NEWK.add('troll2'); NEWK.add('glue'); NEWK.add('ruler'); NEWK.add('tmeas');
+Object.assign(NEWGEO, { cast: castGeo, syringe: syringeGeo, dental: dentalGeo, optable: optableGeo, arch: archGeo, hfan: hfanGeo, crutch: crutchGeo, sauna: saunaGeo, barre: barreGeo, vault: vaultGeo, hjump: hjumpGeo, pullup: pullupGeo, yacht: yachtGeo, pslide: pslideGeo, conveyor: conveyorGeo, bow: bowGeo, atarget: atargetGeo, pistol: pistolGeo, rifle: rifleGeo, magnif: magnifGeo, cutter: cutterGeo, troll2: troll2Geo, glue: glueGeo, ruler: rulerGeo, tmeas: tmeasGeo });
 
 /* the arm sling: a fabric pouch cradling the cast, its strap up over the far shoulder, round the back of the neck and down to the elbow end; built each pose in world space (the person moves) */
 function castSling(P, arms) {
@@ -355,7 +355,7 @@ function conveyorGeo(group, W, D, H) {
 DETAIL.conveyor = [MAT_ROW];
 
 /* things held by a grip: the fist's width across, its depth, the grip's middle off the bottom (m) */
-const GRIP_LAYS = { bow: (W, D, H) => ({ hw: 0.03, hd: 0.05, hc: H / 2 }), pistol: (W, D, H) => ({ hw: 0.03, hd: 0.045, hc: H * 0.36 }), magnif: (W, D, H) => ({ hw: 0.022, hd: 0.018, hc: H * 0.27 }) };
+const GRIP_LAYS = { bow: (W, D, H) => ({ hw: 0.03, hd: 0.05, hc: H / 2 }), pistol: (W, D, H) => ({ hw: 0.03, hd: 0.045, hc: H * 0.36 }), magnif: (W, D, H) => ({ hw: 0.022, hd: 0.018, hc: H * 0.27 }), cutter: (W, D, H) => ({ hw: W, hd: D, hc: H * 0.4 }), glue: (W, D, H) => ({ hw: W, hd: D, hc: H * 0.45 }), tmeas: (W, D, H) => ({ hw: D, hd: W, hc: H * 0.45 }) };
 /* a recurve bow, upright: the riser with its grip in the hand, limbs curving back toward the archer and recurving at the tips, the string, a short stabiliser forward and a sight */
 function bowGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, gy = H / 2, riser = new THREE.MeshStandardMaterial({ color: 0x2b2f36, roughness: 0.4, metalness: 0.5 }), limb = new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.35 }), sz = cz + Math.min(0.2, D * 0.5);
@@ -415,3 +415,52 @@ function magnifGeo(group, W, D, H) {
   own(new THREE.CylinderGeometry(0.011, 0.013, cy - R + 0.004, 20).translate(0, (cy - R + 0.004) / 2, cz), mats.foam); // the handle
 }
 DETAIL.magnif = [MAT_ROW];
+
+/* a utility knife, upright in the fist: a ridged body, a snap-off blade out of its nose, the slider on the back (9 mm or 18 mm), or a metal-bodied premium one with a rubber grip */
+function cutterGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, pre = S.style === 'pro', bl = Math.min(0.03, H * 0.18), bh = H - bl, blade = new THREE.MeshStandardMaterial({ color: 0xd9dde1, roughness: 0.2, metalness: 0.9 }), dark = new THREE.MeshStandardMaterial({ color: 0x232426, roughness: 0.7 });
+  if (pre) { own(new RoundedBoxGeometry(W, bh, D, 3, Math.min(W, D) * 0.3).translate(0, bh / 2, cz), new THREE.MeshStandardMaterial({ color: 0xb8bcc0, roughness: 0.3, metalness: 0.8 })); own(new RoundedBoxGeometry(W + 0.002, bh * 0.5, D + 0.002, 3, Math.min(W, D) * 0.3).translate(0, bh * 0.32, cz), mats.foam); } // aluminium body, rubber grip in the product colour
+  else { own(new RoundedBoxGeometry(W, bh, D, 2, Math.min(W, D) * 0.25).translate(0, bh / 2, cz), mats.foam); for (let i = 0; i < 6; i++) own(new THREE.BoxGeometry(W + 0.001, 0.002, D * 0.6).translate(0, bh * 0.15 + i * 0.008, cz - D * 0.2), dark); } // plastic body with grip ridges
+  own(new THREE.BoxGeometry(W * 0.62, bh * 0.65, 0.001).translate(0, bh * 0.6, cz + D / 2 + 0.0005), dark); own(new RoundedBoxGeometry(W * 0.8, 0.012, 0.005, 2, 0.002).translate(0, bh * 0.75, cz + D / 2 + 0.003), dark); // the slot and the slider
+  const bw = W * 0.72, sh = new THREE.Shape(); sh.moveTo(-bw / 2, 0); sh.lineTo(bw / 2, 0); sh.lineTo(bw / 2, bl * 0.55); sh.lineTo(-bw / 2, bl); sh.closePath(); own(new THREE.ExtrudeGeometry(sh, { depth: 0.0006, bevelEnabled: false }).translate(0, bh, cz - 0.0003), blade); // the blade, cut at an angle
+  for (let i = 1; i < 3; i++) own(new THREE.BoxGeometry(0.0004, bl * 0.3, 0.0008).rotateZ(-0.6).translate(-bw / 2 + i * bw / 3, bh + bl * 0.2, cz), dark); // snap lines
+}
+DETAIL.cutter = [MAT_ROW];
+/* a roll of tape on the desk: a paper core, the tape wound round it (clear, coloured washi, or brown packing), its free end lifted a little */
+function troll2Geo(group, W, D, H) {
+  const own = meshIn(group), R = W / 2, w = H, ri = Math.min(R * 0.66, R - 0.006), kind = S.style, cz = -D / 2;
+  const tape = kind === 'pack' ? new THREE.MeshStandardMaterial({ color: 0xb98a4e, roughness: 0.35, transparent: true, opacity: 0.92 }) : kind === 'washi' ? new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.8 }) : new THREE.MeshStandardMaterial({ color: 0xe9eef0, roughness: 0.15, transparent: true, opacity: 0.6 });
+  const ring = (r0, r1, m) => own(new THREE.LatheGeometry([new THREE.Vector2(r0, 0), new THREE.Vector2(r1, 0), new THREE.Vector2(r1, w), new THREE.Vector2(r0, w), new THREE.Vector2(r0, 0)], 48).translate(0, 0, cz), m);
+  ring(ri - 0.003, ri, new THREE.MeshStandardMaterial({ color: 0xc9b38d, roughness: 0.9 })); ring(ri, R, tape); // the core, the tape
+  if (kind === 'washi') for (let i = 0; i < 3; i++) own(new THREE.LatheGeometry([new THREE.Vector2(R + 0.0003, w * (0.2 + i * 0.3)), new THREE.Vector2(R + 0.0003, w * (0.3 + i * 0.3))], 48).translate(0, 0, cz), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8, side: THREE.DoubleSide })); // its printed stripes
+  own(new THREE.BoxGeometry(w, 0.0006, 0.02).translate(0, 0.003, cz + R + 0.008).rotateY(0), tape).position.set(0, 0, 0); // the free end, laid out toward the front
+}
+DETAIL.troll2 = [MAT_ROW];
+/* glue: a liquid-glue bottle with a sponge tip, a glue stick with its twist base and cap, or a wood-glue bottle with a nozzle */
+function glueGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, R = W / 2, k = S.style, white = new THREE.MeshStandardMaterial({ color: 0xf3f2ee, roughness: 0.5 });
+  if (k === 'stick') { own(new THREE.CylinderGeometry(R, R, H * 0.72, 32).translate(0, H * 0.36, cz), white); own(new THREE.CylinderGeometry(R * 1.02, R * 1.02, H * 0.28, 32).translate(0, H * 0.86, cz), mats.foam); own(new THREE.CylinderGeometry(R * 0.96, R * 0.96, H * 0.06, 32).translate(0, H * 0.03, cz), mats.foam); own(new THREE.BoxGeometry(R * 1.2, H * 0.3, 0.001).translate(0, H * 0.4, cz + R + 0.0003), new THREE.MeshStandardMaterial({ color: 0x2d6fb5, roughness: 0.5 })); } // tube, cap, twist base, label
+  else if (k === 'wood') { const bh = H * 0.72; own(new RoundedBoxGeometry(W, bh, D, 3, Math.min(W, D) * 0.3).translate(0, bh / 2, cz), white); own(new THREE.CylinderGeometry(R * 0.4, R * 0.5, H * 0.1, 20).translate(0, bh + H * 0.05, cz), mats.foam); own(new THREE.CylinderGeometry(0.003, R * 0.25, H * 0.18, 16).translate(0, bh + H * 0.19, cz), mats.foam); own(new THREE.BoxGeometry(W * 0.8, bh * 0.45, 0.001).translate(0, bh * 0.45, cz + D / 2 + 0.0003), new THREE.MeshStandardMaterial({ color: 0xc8a050, roughness: 0.6 })); } // squeeze bottle, cap, nozzle, label
+  else { const bh = H * 0.7; own(new THREE.CylinderGeometry(R * 0.92, R, bh, 32).translate(0, bh / 2, cz), new THREE.MeshStandardMaterial({ color: 0xeef3f6, roughness: 0.15, transparent: true, opacity: 0.85 })); own(new THREE.CylinderGeometry(R * 0.6, R * 0.92, H * 0.12, 32).translate(0, bh + H * 0.06, cz), mats.foam); own(new THREE.CylinderGeometry(R * 0.5, R * 0.6, H * 0.18, 24).translate(0, bh + H * 0.21, cz), new THREE.MeshStandardMaterial({ color: 0xe8d9a8, roughness: 0.95 })); } // bottle, collar, sponge tip
+}
+DETAIL.glue = [MAT_ROW];
+/* a ruler flat on the desk: clear acrylic with printed millimetre marks, or a square (grid) ruler */
+function rulerGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, acr = new THREE.MeshStandardMaterial({ color: 0xeaf3f5, roughness: 0.08, transparent: true, opacity: 0.4 }), ink = new THREE.MeshBasicMaterial({ color: 0x1e1e1e }), sq = S.style === 'sq';
+  own(new RoundedBoxGeometry(W, H, D, 2, Math.min(H / 2, 0.003)).translate(0, H / 2, cz), acr);
+  const L = W - 0.01, n = Math.round(L * 1000); const geos = [];
+  for (let i = 0; i <= n; i++) { const l = i % 10 === 0 ? 0.008 : i % 5 === 0 ? 0.006 : 0.004; geos.push(new THREE.PlaneGeometry(0.0003, l).rotateX(-Math.PI / 2).translate(-L / 2 + i / 1000, H + 0.0002, -l / 2 - 0.001)); }
+  own(new THREE.BoxGeometry(W, H * 1.02, 0.003).translate(0, H / 2, -D + 0.0015), mats.foam); // a coloured edge strip
+  if (sq) for (let j = 1; j * 0.01 < D - 0.005; j++) { geos.push(new THREE.PlaneGeometry(L, 0.0003).rotateX(-Math.PI / 2).translate(0, H + 0.0002, -j * 0.01)); } // the grid
+  if (sq) for (let i = 0; i * 0.01 <= L; i++) geos.push(new THREE.PlaneGeometry(0.0003, D - 0.004).rotateX(-Math.PI / 2).translate(-L / 2 + i * 0.01, H + 0.0002, cz));
+  own(mergeGeos(geos.map((g) => g.toNonIndexed())), ink);
+}
+DETAIL.ruler = [MAT_ROW];
+/* a tape measure: a rounded case with the belt clip, the yellow blade out a little with its hook, the lock button on top */
+function tmeasGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, dark = new THREE.MeshStandardMaterial({ color: 0x26282b, roughness: 0.7 });
+  own(new RoundedBoxGeometry(W, H, D, 4, Math.min(W, H) * 0.3).translate(0, H / 2, cz), mats.foam); own(new THREE.CylinderGeometry(H * 0.32, H * 0.32, W + 0.002, 32).rotateZ(Math.PI / 2).translate(0, H * 0.5, cz), dark); // the case, its round side caps
+  own(new THREE.BoxGeometry(0.019, 0.0015, 0.03).translate(0, 0.008, cz - D / 2 - 0.015), new THREE.MeshStandardMaterial({ color: 0xf2c81f, roughness: 0.4 })); own(new THREE.BoxGeometry(0.02, 0.008, 0.0015).translate(0, 0.011, cz - D / 2 - 0.03), mats.metal || dark); // the blade out the front, its hook
+  own(new RoundedBoxGeometry(0.014, 0.008, 0.02, 2, 0.003).translate(0, H + 0.002, cz - D * 0.25), dark); own(new THREE.BoxGeometry(0.02, H * 0.6, 0.002).translate(0, H * 0.5, cz + D / 2 + 0.002), mats.metal || dark); // lock, belt clip
+}
+DETAIL.tmeas = [MAT_ROW];
