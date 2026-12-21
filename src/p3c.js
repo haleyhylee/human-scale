@@ -5693,7 +5693,7 @@ function handKind() {
   if (box && S.look === 'parcel') return 'box';
   if (box && S.look === 'console') return P.W > 0.13 ? 'sheet' : 'face'; // a handheld console: a narrow one in one hand like a phone; past 13 cm wide, in both hands, a thumb on each side's controls
   if (box && S.look === 'remote') return S.style === 'pendant' ? 'grip' : 'face'; // a TV or AC remote lies in the palm like a phone, the thumb on its keys; a crane pendant: one hand round its body
-  if (box && S.look === 'dryer') return 'grip';
+  if (box && (S.look === 'dryer' || S.look === 'tapegun')) return 'grip';
   if (box && S.look === 'rose') return S.style === 'b100' ? 'box' : 'grip'; // one rose or a bouquet: one hand round the stems; a hundred: carried in both hands // a hair dryer: by its handle
   if (box && S.look === 'powerstrip') return 'grip'; // a power strip: one hand round the middle of the bar
   if (box && S.look === 'perfume') return 'palm'; // a perfume: stood on the open palm, shown, not hidden in a fist
@@ -6128,6 +6128,7 @@ function planHands() {
     else if (S.look === 'lightstick' && S.source === 'box') { const hh = P.H - P.W - 0.025 * S.scale; S.plan = objectGrip(HD, { W: P.W * 0.42, D: P.D * 0.42, H: P.H }, true, 0.5 - (hh * 0.45) / P.H); S.plan.lsW = P.W; } // the fist closed round the handle, under the globe
     else if (kind === 'watch') S.plan = { kind: 'watch', hp: restPose() };
     else if ((S.look === 'mic' || S.look === 'trophy') && S.source === 'box') { const g = heldStem(P); S.plan = objectGrip(HD, { W: g.w, D: g.w, H: P.H }, true, 0.5 - g.hc / P.H); S.plan.swap = false; } // the fist round the handle or the stem
+    else if (S.look === 'tapegun' && S.source === 'box') { const g = tapegunLay(P.W, P.D, P.H); S.plan = objectGrip(HD, { W: g.hw, D: g.hd, H: P.H }, true, 0.5 - g.hc / P.H); S.plan.swap = false; } // the fist round the pistol grip
     else if (S.look === 'dryer' && S.source === 'box') { const g = dryerLay(P.W, P.D, P.H); S.plan = objectGrip(HD, { W: g.hw, D: g.hd, H: P.H }, true, 0.5 - g.hc / P.H); S.plan.swap = false; } // the fist round the handle, under the barrel
     else if ((S.look === 'comb' || S.look === 'hmirror') && S.source === 'box') { const g = handLay(S.look, S.style, P.W, P.D, P.H); const gm = (g.hw + g.hd) / 2 * S.scale; S.plan = objectGrip(HD, { W: gm, D: gm, H: P.H }, true, 0.5 - g.hc / P.H); S.plan.dims = { W: g.hw, D: g.hd, H: P.H / S.scale }; S.plan.swap = S.style !== 'tail'; S.plan.palm = S.style !== 'tail'; } // the fist round the handle, the head above it
     else if (S.look === 'shaver' && S.source === 'box') { const g = shaverLay(P.W, P.D, P.H); S.plan = objectGrip(HD, { W: g.hw * S.scale, D: g.hd * S.scale, H: P.H }, true, 0.5 - g.hc / P.H); S.plan.swap = false; } // the fist round the handle, the head clear above it

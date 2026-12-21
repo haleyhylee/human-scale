@@ -112,12 +112,13 @@ function deskphoneGeo(group, W, D, H) {
     group.userData.ctrlPt = c0; }
   // the cradle: two horns on the top, a plunger between
   const hl = Math.min(W * 1.06, 0.25), hx = hl * 0.27, hz = -D * 0.74, barY = hy + bv + 0.02 + hr; for (const s of [-1, 1]) own(new RoundedBoxGeometry(0.032, 0.026, 0.056, 3, 0.011).translate(s * hx, hy + bv + 0.007, hz), mats.foam);
-  // the handset: a bar bent at both ends, the cups turned down over the top behind the horns
+  // the handset: two cups (flat faces with grilles turned down, straight sides, a rounded shoulder narrowing into the neck), joined by an oval bar that arches between them
   const hs = new THREE.Group(); hs.position.set(0, barY, hz); group.add(hs); const hm = meshIn(hs), ex = hl / 2 - 0.034, cy = hy + bv + 0.018 - barY; // cup centre x, its centre y (relative)
-  hm(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(-ex, cy + 0.006, 0), new V3(-ex + 0.03, 0, 0), new V3(0, 0.004, 0), new V3(ex - 0.03, 0, 0), new V3(ex, cy + 0.006, 0)]), 40, hr, 14), mats.foam);
-  for (const s of [-1, 1]) { const r0 = 0.031; hm(new THREE.SphereGeometry(r0, 28, 14).scale(1, 0.62, 1).translate(s * ex, cy, 0), mats.foam); hm(new THREE.CylinderGeometry(r0 * 0.66, r0 * 0.66, 0.002, 24).translate(s * ex, cy - r0 * 0.62 + 0.0006, 0), dk); } // the ear and mouth cups, their grilles facing down
+  const cb = cy - 0.019, CR = 0.03, cupP = [[0, 0], [CR - 0.004, 0], [CR - 0.001, 0.0012], [CR, 0.004], [CR, 0.013], [CR - 0.0012, 0.019], [CR - 0.004, 0.025], [CR - 0.009, 0.0305], [CR - 0.0145, 0.0345], [0.0135, 0.037], [0.0125, 0.039]].map(([x, y]) => new THREE.Vector2(x, y)), ct = cb + 0.039; // the cup's outline from the middle of its face up to its neck
+  for (const s of [-1, 1]) { hm(new THREE.LatheGeometry(cupP, 40).scale(1, 1, 0.92).translate(s * ex, cb, 0), mats.foam); hm(new THREE.CylinderGeometry(CR * 0.62, CR * 0.62, 0.0012, 32).translate(s * ex, cb - 0.0003, 0), dk); for (let i = 0; i < (s < 0 ? 7 : 1); i++) { const a = (i / 6) * Math.PI * 2, rr = i ? 0.008 : 0; hm(new THREE.CylinderGeometry(0.0017, 0.0017, 0.0016, 10).translate(s * ex + rr * Math.cos(a), cb - 0.0006, rr * Math.sin(a)), mats.foam); } } // the grille discs: holes round the mouthpiece, one in the earpiece
+  hm(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(-ex, ct - 0.006, 0), new V3(-ex + 0.004, ct + 0.006, 0), new V3(-ex + 0.03, ct + 0.016, 0), new V3(0, ct + 0.02, 0), new V3(ex - 0.03, ct + 0.016, 0), new V3(ex - 0.004, ct + 0.006, 0), new V3(ex, ct - 0.006, 0)]), 60, 0.0128, 18).scale(1, 1, 1.25), mats.foam); // the grip: wider than it is deep, flowing into each neck
   // the cord: coils from the mouth end down to the body's left side
-  const a0 = new V3(-ex - 0.02, barY + cy - 0.004, hz), a1 = new V3(-bw / 2 - 0.004, hy * 0.35, -D * 0.82), pts = []; for (let i = 0; i <= 300; i++) { const u = i / 300, c = a0.clone().lerp(a1, u).add(new V3(-0.02 * Math.sin(u * Math.PI), 0, 0)), a = u * Math.PI * 2 * 18; pts.push(c.add(new V3(Math.cos(a) * 0.006, Math.sin(a) * 0.006, 0))); }
+  const a0 = new V3(-ex - CR + 0.001, barY + cb + 0.008, hz), a1 = new V3(-bw / 2 - 0.004, hy * 0.35, -D * 0.82), pts = []; for (let i = 0; i <= 300; i++) { const u = i / 300, c = a0.clone().lerp(a1, u).add(new V3(-0.02 * Math.sin(u * Math.PI), 0, 0)), a = u * Math.PI * 2 * 18; pts.push(c.add(new V3(Math.cos(a) * 0.006, Math.sin(a) * 0.006, 0))); }
   own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 700, 0.0016, 5), mats.foam);
 }
 DETAIL.deskphone = [MAT_ROW];
@@ -408,6 +409,32 @@ function roseGeo(group, W, D, H) {
 }
 DETAIL.rose = [];
 
-NEWK.add('penhold'); NEWK.add('cardhold'); NEWK.add('nameplate'); NEWK.add('calc'); NEWK.add('pbank'); NEWK.add('spice'); NEWK.add('deskphone'); NEWK.add('wboard'); NEWK.add('pscreen'); NEWK.add('vitrine'); NEWK.add('doorhook'); NEWK.add('winac'); NEWK.add('sbar'); NEWK.add('hifi'); NEWK.add('bookcase'); NEWK.add('magrack'); NEWK.add('wclock'); NEWK.add('extg'); NEWK.add('cctv'); NEWK.add('chime'); NEWK.add('rose');
-Object.assign(NEWGEO, { penhold: penholdGeo, cardhold: cardholdGeo, nameplate: nameplateGeo, calc: calcGeo, pbank: pbankGeo, spice: spiceGeo, deskphone: deskphoneGeo, wboard: wboardGeo, pscreen: pscreenGeo, vitrine: vitrineGeo, doorhook: doorhookGeo, winac: winacGeo, sbar: sbarGeo, hifi: hifiGeo, bookcase: bookcaseGeo, magrack: magrackGeo, wclock: wclockGeo, extg: extgGeo, cctv: cctvGeo, chime: chimeGeo, rose: roseGeo });
+/* a packing tape gun: a pistol grip under a body, the roll of wide tape on a hub above it with a tension knob, the tape running down to a rubber roller and a toothed steel blade at the front */
+function tapegunLay(W, D, H) { return { hw: 0.032, hd: 0.036, hh: Math.min(0.105, H * 0.42), hc: Math.min(0.105, H * 0.42) * 0.5, hz: -D / 2 }; }
+function tapegunGeo(group, W, D, H) {
+  const own = meshIn(group), L = tapegunLay(W, D, H), dk = new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.6 }), rub = new THREE.MeshStandardMaterial({ color: 0x1c1c1e, roughness: 0.85 });
+  const tw = Math.min(0.05, W - 0.026), R = Math.min(0.062, (H - L.hh - 0.018) / 2, D * 0.33), yc = H - R, zc = L.hz + 0.006, px = -tw / 2 - 0.006; // the roll: its axis along x, its centre; the side plate's x
+  const tape = new THREE.MeshStandardMaterial({ color: 0xc29452, roughness: 0.3, metalness: 0.05 }), card = new THREE.MeshStandardMaterial({ color: 0xb08a5a, roughness: 0.95 });
+  const ax = (g) => g.rotateZ(Math.PI / 2); // a cylinder laid along x
+  own(ax(new THREE.CylinderGeometry(R, R, tw, 64)).translate(0, yc, zc), tape); // the tape
+  own(ax(new THREE.CylinderGeometry(R * 0.66, R * 0.66, tw + 0.001, 48)).translate(0, yc, zc), card); // the card core's ends
+  own(ax(new THREE.CylinderGeometry(R * 0.6, R * 0.6, tw - 0.002, 40)).translate(0, yc, zc), dk); // the hub inside the core
+  own(ax(new THREE.CylinderGeometry(R * 0.52, R * 0.52, 0.004, 40)).translate(px, yc, zc), mats.foam); // the hub's plate
+  own(ax(new THREE.CylinderGeometry(0.011, 0.013, 0.008, 24)).translate(px - 0.006, yc, zc), dk); own(new RoundedBoxGeometry(0.006, 0.032, 0.01, 2, 0.0025).translate(px - 0.008, yc, zc), dk); // the tension knob with its wing
+  const bar = (y0, z0, y1, z1, w) => { const l = Math.hypot(y1 - y0, z1 - z0); own(new RoundedBoxGeometry(0.005, l + w, w, 2, 0.002).rotateX(Math.atan2(z1 - z0, y1 - y0)).translate(px, (y0 + y1) / 2, (z0 + z1) / 2), mats.foam); }; // a flat arm of the side plate
+  const ry = L.hh + 0.01, rz = -0.018; // the roller's centre
+  bar(yc, zc, L.hh + 0.005, zc, 0.024); bar(yc, zc, ry, rz, 0.02); // the side plate: down from the hub to the body, and forward to the roller
+  own(new RoundedBoxGeometry(tw + 0.016, 0.018, Math.abs(L.hz) + 0.02 + rz, 3, 0.006).translate(0, L.hh - 0.004, (L.hz - 0.02 + rz) / 2 - 0.004), mats.foam); // the body over the grip, out to the front
+  own(new RoundedBoxGeometry(L.hw, L.hh, L.hd, 4, 0.012).rotateX(0.12).translate(0, L.hh / 2, L.hz - 0.004), mats.foam); // the pistol grip
+  for (let i = 0; i < 4; i++) own(new RoundedBoxGeometry(L.hw + 0.001, 0.004, L.hd * 0.55, 2, 0.0015).rotateX(0.12).translate(0, 0.022 + i * 0.016, L.hz - 0.002 + L.hd * 0.2 - i * 0.002), rub); // finger ridges on its front
+  for (const s of [-1, 1]) own(new RoundedBoxGeometry(0.004, 0.03, 0.03, 2, 0.0015).translate(s * (tw / 2 + 0.004), ry - 0.004, rz + 0.002), mats.foam); // the roller's brackets
+  own(ax(new THREE.CylinderGeometry(0.011, 0.011, tw + 0.002, 32)).translate(0, ry, rz), rub); // the pressure roller
+  const bl = new THREE.Shape(), bw = tw + 0.008; bl.moveTo(-bw / 2, 0.012); bl.lineTo(bw / 2, 0.012); bl.lineTo(bw / 2, 0); const nT = 16; for (let i = nT; i >= 0; i--) bl.lineTo(-bw / 2 + (i / nT) * bw, i % 2 ? -0.003 : 0); bl.lineTo(-bw / 2, 0.012);
+  own(new THREE.ExtrudeGeometry(bl, { depth: 0.0008, bevelEnabled: false }).rotateX(-0.5).translate(0, ry - 0.022, -0.006), steel); // the toothed blade, under the roller at the front
+  // the tape running from the roll's front to the roller, and its end hanging over the blade
+  const strip = (y0, z0, y1, z1) => { const l = Math.hypot(y1 - y0, z1 - z0), g = new THREE.PlaneGeometry(tw, l).rotateX(Math.atan2(z1 - z0, y1 - y0)); own(g.translate(0, (y0 + y1) / 2, (z0 + z1) / 2), new THREE.MeshStandardMaterial({ color: 0xc89a56, roughness: 0.35, transparent: true, opacity: 0.8, side: THREE.DoubleSide })); };
+  strip(yc - R * 0.2, zc + R * 0.98, ry + 0.004, rz + 0.0115); strip(ry, rz + 0.0112, ry - 0.026, -0.002);
+}
+NEWK.add('tapegun'); NEWK.add('penhold'); NEWK.add('cardhold'); NEWK.add('nameplate'); NEWK.add('calc'); NEWK.add('pbank'); NEWK.add('spice'); NEWK.add('deskphone'); NEWK.add('wboard'); NEWK.add('pscreen'); NEWK.add('vitrine'); NEWK.add('doorhook'); NEWK.add('winac'); NEWK.add('sbar'); NEWK.add('hifi'); NEWK.add('bookcase'); NEWK.add('magrack'); NEWK.add('wclock'); NEWK.add('extg'); NEWK.add('cctv'); NEWK.add('chime'); NEWK.add('rose');
+Object.assign(NEWGEO, { tapegun: tapegunGeo, penhold: penholdGeo, cardhold: cardholdGeo, nameplate: nameplateGeo, calc: calcGeo, pbank: pbankGeo, spice: spiceGeo, deskphone: deskphoneGeo, wboard: wboardGeo, pscreen: pscreenGeo, vitrine: vitrineGeo, doorhook: doorhookGeo, winac: winacGeo, sbar: sbarGeo, hifi: hifiGeo, bookcase: bookcaseGeo, magrack: magrackGeo, wclock: wclockGeo, extg: extgGeo, cctv: cctvGeo, chime: chimeGeo, rose: roseGeo });
 NAT_COL.extg = NAT_EXTG;
