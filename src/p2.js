@@ -551,7 +551,7 @@ const PRESETS = {
   sauna2: { name: '적외선 사우나 (2~3인)', en: 'Infrared sauna, 2–3 people', shape: 'box', look: 'sauna', w: 1500, d: 1100, h: 1900, place: 'floor', face: 'front', ctrl: 1050, action: 'press', noHand: true, noCtrl: true },
   hsauna: { name: '반신욕 사우나', en: 'Half-body sauna', shape: 'box', look: 'hsauna', w: 760, d: 900, h: 860, place: 'floor', face: 'front', ctrl: 800, action: 'press', noHand: true, noCtrl: true }, // you sit inside with your head out the top
   steamer: { name: '찜기', en: 'Steamer pot', shape: 'box', look: 'steamer', w: 300, d: 260, h: 260, place: 'counter', face: 'front', ctrl: 200, action: 'press', noCtrl: true, noHand: true },
-  booth: { name: '1인 부스', en: 'Phone & study booth', shape: 'box', look: 'booth', w: 1100, d: 1000, h: 2250, place: 'floor', face: 'front', ctrl: 1050, action: 'press' }, // the glass door opens on Play
+  booth: { name: '1인 부스', en: 'Phone & study booth', shape: 'box', look: 'booth', w: 1100, d: 1300, h: 2250, place: 'floor', face: 'front', ctrl: 760, action: 'press' }, // the glass door opens on Play
   lboxS: { name: '리빙박스 소 (15L)', en: 'Lidded storage box S, 15 L', shape: 'box', look: 'livingbox', w: 380, d: 280, h: 200, place: 'floor', face: 'front', ctrl: 188, action: 'press', noCtrl: true, noHand: true },
   lboxM: { name: '리빙박스 중 (35L)', en: 'Lidded storage box M, 35 L', shape: 'box', look: 'livingbox', w: 480, d: 360, h: 280, place: 'floor', face: 'front', ctrl: 268, action: 'press', noCtrl: true, noHand: true },
   lboxL: { name: '리빙박스 대 (60L)', en: 'Lidded storage box L, 60 L', shape: 'box', look: 'livingbox', w: 580, d: 420, h: 330, place: 'floor', face: 'front', ctrl: 318, action: 'press', noCtrl: true, noHand: true },
