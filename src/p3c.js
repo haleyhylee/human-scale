@@ -520,7 +520,7 @@ DETAIL.tv = [{ k: 'stand', ko: '받침', en: 'Stand', opts: [['feet', '양쪽 �
 const tvScreen = () => { const d = (PRESETS[S.pkey] && PRESETS[S.pkey].diag) || 65, b = (+dv('bezel') || 8), standH = dv('stand') === 'none' || S.place === 'wall' ? 0 : 70; return { d, sw: Math.round(d * 22.14), sh: Math.round(d * 12.45), b, standH }; }; // a 16:9 screen's own size (mm), its bezel, the stand under it
 DETAIL.mouseV = [DR('vang', '손잡이 면 각도', 'Grip angle', 30, 90, 57, 1, '°')];
 DETAIL.pot = [{ k: 'plid', ko: '뚜껑', en: 'Lid', opts: [['off', '없음', 'None'], ['on', '있음', 'On']], def: 'off' }, { ...FRAME_ROW('black'), ko: '손잡이 재질', en: 'Handle material' }]; // the body in the product's colour, the handles as chosen // a glass lid in a steel rim, a knob on top
-DETAIL.pan = [{ k: 'pform', ko: '형태', en: 'Form', opts: [['round', '원형', 'Round'], ['square', '사각', 'Square']], def: 'round' }, { ...FRAME_ROW('black'), ko: '손잡이 재질', en: 'Handle material' }]; // as the pot: the pan itself in the product's colour, its handle as chosen (wood too)
+DETAIL.pan = [{ k: 'pform', ko: '형태', en: 'Form', opts: [['round', '원형', 'Round'], ['square', '사각', 'Square']], def: 'round', show: () => S.style !== 'sauce' }, { k: 'plid', ko: '뚜껑', en: 'Lid', opts: [['off', '없음', 'None'], ['on', '유리 뚜껑', 'Glass lid']], def: 'off', apply: true, show: () => S.style === 'sauce' }, { ...FRAME_ROW('black'), ko: '손잡이 재질', en: 'Handle material' }]; // as the pot: the pan itself in the product's colour, its handle as chosen (wood too)
 DETAIL.monitor = [{ k: 'mcount', ko: '모니터 대수', en: 'Monitors', opts: [['1', '1대', 'Single'], ['2', '2대 (듀얼)', 'Dual'], ['3', '3대 (트리플)', 'Triple'], ['3u', '3대 (2 + 위 1)', 'Two, one above']], def: '1' }, // side by side, the outer ones turned in toward the person
   { ...DR('lift', '화면 아래 높이(받침에서)', 'Screen bottom above base', 20, 250, 90), apply: true }, DR('bezel', '베젤 두께', 'Bezel', 2, 30, 7),
   { k: 'stand', ko: '받침', en: 'Stand', opts: [['plate', '사각 판', 'Plate'], ['round', '원형', 'Round'], ['v', 'V자 다리', 'V legs']], def: 'plate' }];
@@ -3143,6 +3143,7 @@ function rsqLathe(pts, k = 0.28, per = 14) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
 }
 function panGeo(group, W, D, H) {
+  if (S.style === 'sauce') return saucepanGeo(group, W, D, H);
   const own = meshIn(group), R = W / 2, h = Math.min(H, 0.055), cz = -D + R, pts = [new THREE.Vector2(0, 0.003), new THREE.Vector2(R * 0.78, 0.003), new THREE.Vector2(R * 0.86, 0.006), new THREE.Vector2(R, h), new THREE.Vector2(R - 0.003, h), new THREE.Vector2(R * 0.84, 0.008), new THREE.Vector2(0, 0.008)];
   const body = panBody();
   const sq = dv('pform') === 'square';
@@ -3152,6 +3153,33 @@ function panGeo(group, W, D, H) {
   own(sweepGeo([new V3(0, hy, cz + R - 0.01), new V3(0, hy + 0.01, cz + R + hl * 0.5), new V3(0, hy + 0.025, 0)].map((p) => new V3(p.z, p.y, 0)), rrectProfile(0.011, 0.016, 0.006)).rotateY(-Math.PI / 2), frameMat(mats.pad)); // the handle, in its own material
   group.userData.handle = new V3(0, hy + 0.02, -0.05); group.userData.handleAxis = 'z'; group.userData.handleR = 0.012; group.userData.handleRise = 0.015 / Math.max(hl * 0.5, 0.01); // rising toward its end
 }
+/* a saucepan: a pot's straight walls with a pour lip on each side, one long handle toward you (as a frying pan's, rising a little). The handle's
+   shape follows its material: steel, a round tube riveted to the wall with a hanging ring at its end; anything else, a thick bakelite grip on a
+   steel collar and bracket. A glass lid if set. D: the diameter plus the handle */
+function saucepanGeo(group, W, D, H) {
+  const own = meshIn(group), R = W / 2, cz = -D + R, t = 0.0025, V2 = THREE.Vector2, body = panBody(), steelH = ['chrome', 'alu'].includes(dv('fmat') || 'chrome');
+  const lip = (g, y0) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), u = clamp((y - y0) / Math.max(H - y0, 0.001), 0, 1); if (u <= 0) continue; const a = Math.atan2(z, x), f = Math.pow(Math.max(0, Math.abs(Math.cos(a))), 24) * u * u, r = Math.hypot(x, z) || 1, k = 1 + (0.007 * f) / r; p.setXYZ(i, x * k, y - 0.003 * f, z * k); } g.computeVertexNormals(); return g; }; // the lips: the rim flared out and dipped a little at the left and right
+  const ro = (y) => R * 0.98 + (R * 0.02 * (y - 0.004)) / (H - 0.004), ys = [H - 0.022, H - 0.015, H - 0.009, H - 0.004]; /* rings near the top, so only the rim flares into the lips, not the whole wall */
+  const wall = [new V2(0, 0), new V2(R * 0.96, 0), new V2(R * 0.98, 0.004), ...ys.map((y) => new V2(ro(y), y)), new V2(R, H), new V2(R - t, H), ...ys.slice().reverse().map((y) => new V2(ro(y) - t, y)), new V2(R * 0.98 - t, 0.0065), new V2(R * 0.96 - t, 0.005), new V2(0, 0.005)];
+  own(lip(new THREE.LatheGeometry(wall, 96), H - 0.022).translate(0, 0, cz), body);
+  own(lip(new THREE.TorusGeometry(R - t / 2, 0.0028, 8, 96).rotateX(Math.PI / 2).translate(0, H, 0), H - 0.022).translate(0, 0, cz), body);
+  own(new THREE.CylinderGeometry(R * 0.9, R * 0.9, 0.003, 48).translate(0, 0.0015, cz), steel); // the base
+  const hl = D - W, y0 = H * 0.72, z0 = cz + R - 0.002, rise = Math.tan(deg(14)), end = new V3(0, y0 + hl * rise, 0), hm = frameMat(mats.pad);
+  if (steelH) { // a steel tube, flattened where it meets the wall on a riveted plate, a ring at the end to hang it by
+    own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(0, y0 - 0.004, z0 + 0.004), new V3(0, y0 + 0.004, z0 + 0.03), new V3(0, y0 + 0.5 * hl * rise + 0.003, z0 + 0.5 * hl), new V3(0, end.y - 0.006, -0.026)]), 40, 0.0085, 14, false), hm);
+    own(new THREE.SphereGeometry(0.0085, 14, 10).translate(0, end.y - 0.006, -0.026), hm);
+    own(new RoundedBoxGeometry(0.024, 0.02, 0.003, 2, 0.0014).translate(0, y0 + 0.001, z0 + 0.001), hm);
+    for (const sx of [-1, 1]) own(new THREE.CylinderGeometry(0.0032, 0.0032, 0.003, 12).rotateX(Math.PI / 2).translate(sx * 0.009, y0 + 0.004, z0 - 0.0012), hm); // rivets, their heads inside the pot
+    own(new THREE.TorusGeometry(0.0075, 0.0026, 8, 24).rotateX(Math.PI / 2 - deg(14)).translate(0, end.y - 0.004, -0.0105), hm); /* the hanging ring, out past the tube's end */
+  } else { // bakelite: a thick rounded grip, a steel collar where it meets a short steel bracket on the wall
+    const g0 = z0 + 0.04;
+    own(new RoundedBoxGeometry(0.022, 0.012, 0.05, 2, 0.004).rotateX(-deg(14)).translate(0, y0 + 0.006, z0 + 0.02), steel);
+    own(new THREE.CylinderGeometry(0.0105, 0.0105, 0.014, 20).rotateX(Math.PI / 2 - deg(14)).translate(0, y0 + 0.012, g0), steel);
+    own(sweepGeo([new V3(g0 + 0.005, y0 + 0.013, 0), new V3(g0 + 0.5 * (-g0), y0 + 0.013 + 0.5 * (-g0) * rise, 0), new V3(-0.004, end.y - 0.002, 0)].map((p) => new V3(p.x, p.y, 0)), rrectProfile(0.013, 0.022, 0.007)).rotateY(-Math.PI / 2), hm);
+  }
+  group.userData.handle = new V3(0, end.y - 0.006, -0.06); group.userData.handleAxis = 'z'; group.userData.handleR = 0.011; group.userData.handleRise = rise;
+  if (dv('plid') === 'on') potLid(own, R, H, cz);
+}
 /* a pot: straight sides, a rolled rim, a loop handle on each side, no lid */
 const POT_LOOP = 0.036, POT_LOOP_W = 0.05; // a side handle: a squared loop, its bar this far out from the pot's wall and straight across the fingers (±POT_LOOP_W), room inside for them hooked round it
 /* the side handle's path, out from the wall (x 0) to its bar (x POT_LOOP) and back, round-cornered; z across */
@@ -3160,6 +3188,14 @@ function potLoopGeo(R = 1) {
   const arc = (cx, cz, a0, a1) => { for (let i = 0; i <= 6; i++) { const a = a0 + ((a1 - a0) * i) / 6; P.push(new V3(cx + rc * Math.cos(a), 0, cz + rc * Math.sin(a))); } };
   P.push(new V3(e, 0, -w)); P.push(new V3(e / 2, 0, -w)); arc(L - rc, -w + rc, -Math.PI / 2, 0); arc(L - rc, w - rc, 0, Math.PI / 2); P.push(new V3(e / 2, 0, w)); P.push(new V3(e, 0, w));
   return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P, false, 'catmullrom', 0.05), 48, 0.006, 10, false);
+}
+/* a pot's lid: a low glass dome sitting in the rim, a steel band round it, a black knob */
+function potLid(own, R, H, cz) {
+    const dome = Math.min(0.025, R * 0.22), gl = new THREE.MeshPhysicalMaterial({ color: 0xd9e4e8, roughness: 0.05, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide });
+    const a = Math.atan2(R, (R * R - dome * dome) / (2 * dome)), rs = R / Math.sin(a); // a spherical cap R wide and dome high
+    own(new THREE.SphereGeometry(rs, 64, 12, 0, Math.PI * 2, 0, a).translate(0, H + 0.004 + dome - rs, cz), gl);
+    own(new THREE.TorusGeometry(R + 0.001, 0.004, 10, 72).rotateX(Math.PI / 2).translate(0, H + 0.004, cz), steel);
+    own(new THREE.CylinderGeometry(0.017, 0.011, 0.022, 24).translate(0, H + 0.004 + dome + 0.011, cz), new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.5 }));
 }
 function potGeo(group, W, D, H) {
   const own = meshIn(group), R = W / 2, cz = -W / 2, t = 0.0025, V2 = THREE.Vector2; // round: W is the diameter (D follows it)
@@ -3173,13 +3209,7 @@ function potGeo(group, W, D, H) {
       own(new THREE.CylinderGeometry(0.011, 0.011, 0.004, 20).rotateZ(Math.PI / 2).rotateY(-sx * sz * a).translate(sx * (x + 0.0012 * Math.cos(a)), H * 0.82, cz + z + sz * 0.0012 * Math.sin(a)), frameMat(mats.pad)); }
   }
   group.userData.potHandles = [-1, 1].map((sx) => new V3(sx * (R + 0.002 + POT_LOOP), H * 0.82, cz));
-  if (dv('plid') === 'on') { // the lid: a low glass dome sitting in the rim, a steel band round it, a black knob
-    const dome = Math.min(0.025, R * 0.22), gl = new THREE.MeshPhysicalMaterial({ color: 0xd9e4e8, roughness: 0.05, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide });
-    const a = Math.atan2(R, (R * R - dome * dome) / (2 * dome)), rs = R / Math.sin(a); // a spherical cap R wide and dome high
-    own(new THREE.SphereGeometry(rs, 64, 12, 0, Math.PI * 2, 0, a).translate(0, H + 0.004 + dome - rs, cz), gl);
-    own(new THREE.TorusGeometry(R + 0.001, 0.004, 10, 72).rotateX(Math.PI / 2).translate(0, H + 0.004, cz), steel);
-    own(new THREE.CylinderGeometry(0.017, 0.011, 0.022, 24).translate(0, H + 0.004 + dome + 0.011, cz), new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.5 }));
-  }
+  if (dv('plid') === 'on') potLid(own, R, H, cz);
 }
 /* a kettle: a tapered body (narrower at the top) on a power base, a flat lid with a knob, a squared loop handle on the right; on the left a
    long gooseneck spout from low on the body (drip) or a short V spout at the top (standard), the one thing that changes. Sizes in m from the
