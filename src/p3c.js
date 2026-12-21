@@ -6601,7 +6601,9 @@ function handGoal(plan, s, P, sh) {
     }
     case 'stylus': { // a pen on a drawing tablet: the palm down and a little inward, the fingers forward, the wrist low so the forearm lies on the desk
       if (!right) return null;
-      const F = handFrame(new V3(0.35, -0.94, 0).normalize(), new V3(0.2, -0.28, 1).normalize());
+      const E = sh.clone().add(new V3(0.02, -A.upperArm * 0.92, 0.06)), Y = S.pressLocal.clone().sub(E); Y.y = Math.min(Y.y, 0) * 0.5; Y.normalize(); // the hand straight on from the forearm (elbow by the side, low): no bend at the wrist
+      const N = new V3().crossVectors(UP, Y).normalize().multiplyScalar(-1).multiplyScalar(0.8).add(new V3(0, -0.6, 0)).normalize(); // the palm turned in toward the body, a little down: the hand on its little-finger side
+      const F = handFrame(N, Y);
       return { F, W: S.pressLocal.clone().sub(inHand(F, plan.tip)), pole: new V3(-0.25, -1, -0.45), hp: plan.hp };
     }
     case 'dab': { // over the compact while its lid lifts, then down onto the puff
