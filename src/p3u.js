@@ -136,8 +136,8 @@ function hfanGeo(group, W, D, H) {
 }
 DETAIL.hfan = [MAT_ROW];
 
-NEWK.add('cast'); NEWK.add('syringe'); NEWK.add('dental'); NEWK.add('optable'); NEWK.add('arch'); NEWK.add('hfan'); NEWK.add('crutch'); NEWK.add('sauna'); NEWK.add('barre'); NEWK.add('vault'); NEWK.add('hjump'); NEWK.add('pullup'); NEWK.add('yacht'); NEWK.add('pslide'); NEWK.add('conveyor');
-Object.assign(NEWGEO, { cast: castGeo, syringe: syringeGeo, dental: dentalGeo, optable: optableGeo, arch: archGeo, hfan: hfanGeo, crutch: crutchGeo, sauna: saunaGeo, barre: barreGeo, vault: vaultGeo, hjump: hjumpGeo, pullup: pullupGeo, yacht: yachtGeo, pslide: pslideGeo, conveyor: conveyorGeo });
+NEWK.add('cast'); NEWK.add('syringe'); NEWK.add('dental'); NEWK.add('optable'); NEWK.add('arch'); NEWK.add('hfan'); NEWK.add('crutch'); NEWK.add('sauna'); NEWK.add('barre'); NEWK.add('vault'); NEWK.add('hjump'); NEWK.add('pullup'); NEWK.add('yacht'); NEWK.add('pslide'); NEWK.add('conveyor'); NEWK.add('bow'); NEWK.add('atarget'); NEWK.add('pistol'); NEWK.add('rifle'); NEWK.add('magnif');
+Object.assign(NEWGEO, { cast: castGeo, syringe: syringeGeo, dental: dentalGeo, optable: optableGeo, arch: archGeo, hfan: hfanGeo, crutch: crutchGeo, sauna: saunaGeo, barre: barreGeo, vault: vaultGeo, hjump: hjumpGeo, pullup: pullupGeo, yacht: yachtGeo, pslide: pslideGeo, conveyor: conveyorGeo, bow: bowGeo, atarget: atargetGeo, pistol: pistolGeo, rifle: rifleGeo, magnif: magnifGeo });
 
 /* the arm sling: a fabric pouch cradling the cast, its strap up over the far shoulder, round the back of the neck and down to the elbow end; built each pose in world space (the person moves) */
 function castSling(P, arms) {
@@ -344,12 +344,74 @@ function conveyorGeo(group, W, D, H) {
   for (let x = -W / 2 + 0.15; x <= W / 2 - 0.1; x += Math.max(0.6, (W - 0.3) / Math.max(1, Math.round((W - 0.3) / 1.2)))) { for (const s of [-1, 1]) { own(new THREE.BoxGeometry(0.045, ty - r - 0.05, 0.045).translate(x, (ty - r - 0.05) / 2, cz + s * (bw / 2 - 0.02)), al); own(new THREE.CylinderGeometry(0.035, 0.035, 0.02, 16).translate(x, 0.01, cz + s * (bw / 2 - 0.02)), darkM()); }
     own(new THREE.BoxGeometry(0.03, 0.03, bw - 0.04).translate(x, 0.18, cz), al); } // legs on levelling feet, tied across
   own(new RoundedBoxGeometry(0.22, 0.16, 0.16, 2, 0.02).translate(W / 2 - 0.15, ty - r - 0.14, cz - bw / 2 - 0.1), new THREE.MeshStandardMaterial({ color: 0x4a5560, roughness: 0.5 })); // the drive motor
-  const bx = -Math.min(0.35, W / 2 - 0.15), by = H + 0.16; own(new RoundedBoxGeometry(0.14, 0.18, 0.1, 2, 0.01).translate(bx, by, 0.05), new THREE.MeshStandardMaterial({ color: 0xe8c42a, roughness: 0.5 })); own(new THREE.CylinderGeometry(0.024, 0.024, 0.03, 20).rotateX(Math.PI / 2).translate(bx, by + 0.03, 0.115), new THREE.MeshStandardMaterial({ color: 0xd2261c, roughness: 0.4 })); own(new THREE.CylinderGeometry(0.012, 0.012, 0.012, 16).rotateX(Math.PI / 2).translate(bx, by - 0.045, 0.106), new THREE.MeshStandardMaterial({ color: 0x2ea84a, roughness: 0.4 })); // the control box: the red stop, the green start
+  const bx = -(W / 2 - 0.2), by = H + 0.16; own(new RoundedBoxGeometry(0.14, 0.18, 0.1, 2, 0.01).translate(bx, by, 0.05), new THREE.MeshStandardMaterial({ color: 0xe8c42a, roughness: 0.5 })); own(new THREE.CylinderGeometry(0.024, 0.024, 0.03, 20).rotateX(Math.PI / 2).translate(bx, by + 0.03, 0.115), new THREE.MeshStandardMaterial({ color: 0xd2261c, roughness: 0.4 })); own(new THREE.CylinderGeometry(0.012, 0.012, 0.012, 16).rotateX(Math.PI / 2).translate(bx, by - 0.045, 0.106), new THREE.MeshStandardMaterial({ color: 0x2ea84a, roughness: 0.4 })); // the control box: the red stop, the green start
   own(new THREE.BoxGeometry(0.03, by - 0.09 - (H - 0.08), 0.03).translate(bx, (by - 0.09 + H - 0.08) / 2, 0.05), al); own(new THREE.BoxGeometry(0.03, 0.03, 0.08).translate(bx, H - 0.08, 0.0), al); // its post, bolted to the frame
   const box = new THREE.MeshStandardMaterial({ color: 0xc89b62, roughness: 0.9 }), n = Math.max(2, Math.floor(L / 0.7)), cart = [];
   for (let i = 0; i < n; i++) { const g = new THREE.Group(), w = 0.3 + (i % 3) * 0.06, d = Math.min(bw - 0.1, 0.28 + (i % 2) * 0.08), h = 0.2 + (i % 3) * 0.05; meshIn(g)(new THREE.BoxGeometry(w, h, d).translate(0, h / 2, 0), box); meshIn(g)(new THREE.BoxGeometry(w + 0.002, 0.004, 0.05).translate(0, h, 0), new THREE.MeshStandardMaterial({ color: 0xe9e2cf, roughness: 0.6 })); group.add(g); cart.push([g, w]); }
   const set = (e) => cart.forEach(([g, w], i) => { const u = ((i / n + e) % 1 + 1) % 1; g.position.set(-L / 2 + w / 2 + 0.02 + u * (L - w - 0.04), ty + 0.004, cz); });
   set(0); group.userData.canopy = { dur: 6, set };
-  group.userData.ctrlPt = new V3(bx, by + 0.03, 0.13);
+  group.userData.ctrlPt = new V3(0, ty + 0.065, cz + bw / 2 + 0.03); // both hands resting on the front guide rail, over the belt
 }
 DETAIL.conveyor = [MAT_ROW];
+
+/* things held by a grip: the fist's width across, its depth, the grip's middle off the bottom (m) */
+const GRIP_LAYS = { bow: (W, D, H) => ({ hw: 0.03, hd: 0.05, hc: H / 2 }), pistol: (W, D, H) => ({ hw: 0.03, hd: 0.045, hc: H * 0.36 }), magnif: (W, D, H) => ({ hw: 0.022, hd: 0.018, hc: H * 0.27 }) };
+/* a recurve bow, upright: the riser with its grip in the hand, limbs curving back toward the archer and recurving at the tips, the string, a short stabiliser forward and a sight */
+function bowGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, gy = H / 2, riser = new THREE.MeshStandardMaterial({ color: 0x2b2f36, roughness: 0.4, metalness: 0.5 }), limb = new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.35 }), sz = cz + Math.min(0.2, D * 0.5);
+  own(new RoundedBoxGeometry(0.03, 0.62, 0.05, 3, 0.012).translate(0, gy, cz), riser); own(new RoundedBoxGeometry(0.034, 0.1, 0.06, 3, 0.016).translate(0, gy, cz + 0.008), new THREE.MeshStandardMaterial({ color: 0x1c1c1e, roughness: 0.8 })); // the riser, the grip
+  for (const s of [-1, 1]) { const y0 = gy + s * 0.3, tip = new V3(0, gy + s * (H / 2 - 0.01), sz - 0.03); const c = new THREE.CatmullRomCurve3([new V3(0, y0, cz), new V3(0, gy + s * (H * 0.36), cz + 0.05), new V3(0, gy + s * (H / 2 - 0.06), sz - 0.005), tip]);
+    own(new THREE.TubeGeometry(c, 30, 0.009, 8), limb); own(new THREE.SphereGeometry(0.008, 10, 8).translate(tip.x, tip.y, tip.z), riser); }
+  own(new THREE.CylinderGeometry(0.0015, 0.0015, H - 0.12, 6).translate(0, gy, sz), new THREE.MeshStandardMaterial({ color: 0xf2efe6, roughness: 0.6 })); // the string
+  own(new THREE.CylinderGeometry(0.008, 0.008, Math.max(0.1, -D - cz + 0.0 + D / 2), 12).rotateX(Math.PI / 2).translate(0, gy - 0.08, (cz + -D) / 2), riser); // the stabiliser, forward
+  own(new THREE.BoxGeometry(0.006, 0.006, 0.12).translate(0.02, gy + 0.12, cz - 0.06), riser); own(new THREE.BoxGeometry(0.01, 0.01, 0.01).translate(0.02, gy + 0.12, cz - 0.12), new THREE.MeshStandardMaterial({ color: 0xd8261a })); // the sight
+}
+DETAIL.bow = [MAT_ROW];
+/* an archery target at 70 m: a 122 cm face of ten rings (white, black, blue, red, gold) on a square straw boss, tipped back on a wooden easel */
+function atargetGeo(group, W, D, H) {
+  const own = meshIn(group), bs = Math.min(W, H - 0.5), ty = H - bs / 2 - 0.05, tilt = 0.17, wood = new THREE.MeshStandardMaterial({ color: 0x9c7348, roughness: 0.8 }), cz = -0.2;
+  const g = new THREE.Group(); g.position.set(0, ty, cz); g.rotation.x = -tilt; group.add(g); const o = meshIn(g);
+  o(new THREE.BoxGeometry(bs, bs, 0.25).translate(0, 0, -0.125), new THREE.MeshStandardMaterial({ color: 0xd9c38a, roughness: 1 })); // the boss
+  const R = Math.min(0.61, bs * 0.47), cols = [0xf6f6f2, 0xf6f6f2, 0x1e1e1e, 0x1e1e1e, 0x2d8fd5, 0x2d8fd5, 0xe0352b, 0xe0352b, 0xf5d32a, 0xf5d32a];
+  o(new THREE.BoxGeometry(R * 2 + 0.04, R * 2 + 0.04, 0.003).translate(0, 0, 0.0015), new THREE.MeshStandardMaterial({ color: 0xf6f6f2, roughness: 0.9 }));
+  for (let i = 0; i < 10; i++) { const r1 = R * (10 - i) / 10, r0 = R * (9 - i) / 10; o(new THREE.RingGeometry(Math.max(0.0005, r0), r1, 64).translate(0, 0, 0.004 + i * 0.0002), new THREE.MeshStandardMaterial({ color: cols[i], roughness: 0.8 })); }
+  o(new THREE.RingGeometry(0.004, 0.006, 24).translate(0, 0, 0.0065), new THREE.MeshBasicMaterial({ color: 0x111111 })); // the X at the middle
+  const top = new V3(0, ty + bs / 2 * Math.cos(tilt), cz - bs / 2 * Math.sin(tilt));
+  for (const s of [-1, 1]) own(rodGeo(new V3(s * bs * 0.42, 0, cz + 0.25), new V3(s * bs * 0.4, top.y + 0.02, top.z - 0.05), 0.025), wood); own(rodGeo(new V3(0, 0, -D + 0.05), new V3(0, top.y - 0.1, top.z - 0.2), 0.025), wood); // the easel's three legs
+  own(new THREE.BoxGeometry(bs * 0.9, 0.05, 0.05).translate(0, ty - bs / 2 * Math.cos(tilt) - 0.03, cz + bs / 2 * Math.sin(tilt) + 0.05), wood); // the ledge the boss stands on
+}
+DETAIL.atarget = [MAT_ROW];
+/* a 10 m air pistol: an anatomical wooden grip with a palm shelf, the barrel and gas cylinder forward over it, open sights, a trigger guard */
+function pistolGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, wood = new THREE.MeshStandardMaterial({ color: 0x8a5a34, roughness: 0.6 }), steel = new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.35, metalness: 0.6 }), gt = H * 0.68;
+  const gr = own(new RoundedBoxGeometry(0.03, gt, 0.05, 3, 0.012), wood); gr.position.set(0, gt / 2, cz); gr.rotation.x = 0.18; // the grip, raked back
+  own(new RoundedBoxGeometry(0.05, 0.012, 0.06, 2, 0.005).translate(-0.006, 0.012, cz + 0.008), wood); // the palm shelf
+  const by = gt + 0.012, b0 = cz + 0.05, b1 = -D; own(new RoundedBoxGeometry(0.026, 0.035, b0 - b1, 2, 0.006).translate(0, by + 0.012, (b0 + b1) / 2), mats.foam); // the action and barrel shroud, in the product colour
+  own(new THREE.CylinderGeometry(0.008, 0.008, b0 - b1 + 0.01, 14).rotateX(Math.PI / 2).translate(0, by + 0.04, (b0 + b1) / 2), steel); own(new THREE.CylinderGeometry(0.012, 0.012, (b0 - b1) * 0.65, 16).rotateX(Math.PI / 2).translate(0, by - 0.012, b1 + (b0 - b1) * 0.33), steel); // barrel, gas cylinder
+  own(new THREE.BoxGeometry(0.02, 0.016, 0.01).translate(0, by + 0.055, b0 - 0.005), steel); own(new THREE.BoxGeometry(0.004, 0.014, 0.008).translate(0, by + 0.054, b1 + 0.01), steel); // rear and front sights
+  own(new THREE.TorusGeometry(0.018, 0.003, 6, 20, Math.PI).rotateY(Math.PI / 2).rotateX(Math.PI).translate(0, by - 0.002, cz - 0.03), steel); own(new THREE.BoxGeometry(0.004, 0.02, 0.006).translate(0, by - 0.012, cz - 0.03), steel); // trigger guard, trigger
+}
+DETAIL.pistol = [MAT_ROW];
+/* a target rifle on the bench: 50 m smallbore (aperture sights) or a 300 m long-range rifle (scope, bipod), resting on a sandbag on a shooting table */
+function rifleGeo(group, W, D, H) {
+  const own = meshIn(group), far = S.style === '300', ty = H - 0.22, cz = -D / 2, wood = new THREE.MeshStandardMaterial({ color: 0x6f4a2c, roughness: 0.55 }), steel = new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.35, metalness: 0.6 }), tbl = new THREE.MeshStandardMaterial({ color: 0x8c8f93, roughness: 0.6 });
+  own(new RoundedBoxGeometry(W, 0.05, D, 2, 0.01).translate(0, ty - 0.025, cz), tbl); for (const sx of [-1, 1]) for (const sz of [0, 1]) own(new THREE.BoxGeometry(0.05, ty - 0.05, 0.05).translate(sx * (W / 2 - 0.06), (ty - 0.05) / 2, -0.06 - sz * (D - 0.12)), tbl); // the bench
+  const L = Math.min(D - 0.05, far ? 1.25 : 1.1), z0 = -0.02, z1 = z0 - L, ry = ty + 0.11; // the rifle along the bench, its butt toward the shooter
+  own(new RoundedBoxGeometry(0.045, 0.14, 0.32, 3, 0.02).translate(0, ry - 0.02, z0 - 0.16), mats.foam); // the butt stock, in the product colour
+  own(new RoundedBoxGeometry(0.045, 0.06, L * 0.45, 3, 0.015).translate(0, ry, z0 - 0.32 - L * 0.225), mats.foam); // the fore-end
+  own(new RoundedBoxGeometry(0.035, 0.09, 0.05, 3, 0.012).rotateX(0.2).translate(0, ry - 0.06, z0 - 0.34), wood); // the pistol grip, where the hand goes
+  own(new THREE.CylinderGeometry(0.016, 0.016, 0.22, 16).rotateX(Math.PI / 2).translate(0, ry + 0.045, z0 - 0.43), steel); own(new THREE.CylinderGeometry(0.009, 0.011, L * 0.62, 16).rotateX(Math.PI / 2).translate(0, ry + 0.045, z1 + L * 0.31), steel); // the action, the barrel
+  if (far) { own(new THREE.CylinderGeometry(0.02, 0.02, 0.36, 20).rotateX(Math.PI / 2).translate(0, ry + 0.1, z0 - 0.44), steel); for (const e of [-1, 1]) own(new THREE.CylinderGeometry(0.026, 0.02, 0.06, 20).rotateX(Math.PI / 2 * e).translate(0, ry + 0.1, z0 - 0.44 + e * 0.2), steel); // the scope
+    for (const s of [-1, 1]) own(rodGeo(new V3(0, ry - 0.03, z0 - 0.32 - L * 0.42), new V3(s * 0.12, ty, z0 - 0.32 - L * 0.42 - 0.08), 0.007), steel); } // the bipod
+  else { own(new THREE.CylinderGeometry(0.014, 0.014, 0.05, 16).rotateX(Math.PI / 2).translate(0, ry + 0.085, z0 - 0.36), steel); own(new THREE.CylinderGeometry(0.012, 0.012, 0.04, 16).rotateX(Math.PI / 2).translate(0, ry + 0.085, z1 + 0.03), steel); // aperture rear sight, front tunnel
+    own(new RoundedBoxGeometry(0.16, 0.08, 0.18, 3, 0.03).translate(0, ty + 0.04, z0 - 0.32 - L * 0.35), new THREE.MeshStandardMaterial({ color: 0x6b6a4c, roughness: 1 })); } // the sandbag rest
+  group.userData.ctrlPt = new V3(0, ry - 0.03, z0 - 0.33);
+}
+DETAIL.rifle = [MAT_ROW];
+/* a hand magnifier: a round glass lens in a rim on a handle */
+function magnifGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, R = W / 2 - 0.006, cy = H - R - 0.006, rim = new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.4, metalness: 0.4 });
+  own(new THREE.TorusGeometry(R, 0.005, 10, 48).translate(0, cy, cz), rim); own(new THREE.CylinderGeometry(R, R, 0.006, 48).rotateX(Math.PI / 2).translate(0, cy, cz), mats.glass);
+  own(new THREE.CylinderGeometry(0.011, 0.013, cy - R + 0.004, 20).translate(0, (cy - R + 0.004) / 2, cz), mats.foam); // the handle
+}
+DETAIL.magnif = [MAT_ROW];
