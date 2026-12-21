@@ -50,7 +50,7 @@ function refresh(o = {}) {
   seatSetup(p);
   buildBody(S.A, p);
   if (o.rebuild) { anim.fill = 0; anim.open = 0; }
-  { const rk = (rowProp() || cmpOn()) && rowUnits() ? JSON.stringify(S.row) + (cmpOn() ? 'c' : '') : ''; if (rk !== builtRow) { builtRow = rk; o = { ...o, rebuild: true }; } } // mockups beside the main one come and go with the place (none in the hands or at the desk)
+  { const rk = (rowProp() || cmpOn() || storeRowOn()) && rowUnits() ? JSON.stringify(S.row) + (cmpOn() ? 'c' : '') : ''; if (rk !== builtRow) { builtRow = rk; o = { ...o, rebuild: true }; } } // mockups beside the main one come and go with the place (none in the hands or at the desk)
   if (o.rebuild || S.place === 'head' || S.place === 'back' || S.look === 'backpack' || (S.source === 'box' && S.look === 'watch')) { buildProduct(); glassTune(); } // worn things are fitted to this person
   buildSurface();
   buildChair(S.A);
@@ -419,18 +419,19 @@ function syncUI() {
   if (rowOn()) {
     const r = S.row || [{ n: 'A', w: S.w, d: S.d, h: S.h }], seg = $('unitSeg');
     seg.replaceChildren(...r.map((u, i) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.unit = i; b.textContent = `${u.n}${u.top ? '↑' : ''} ${u.w}`; if (u.n === 'A') { const s = document.createElement('span'); s.className = 'fixmark'; s.textContent = '*'; s.setAttribute('aria-hidden', 'true'); b.append(s); b.title = L('A는 뺄 수 없어요', 'A cannot be removed'); } b.setAttribute('aria-pressed', String(i === (S.pick || 0))); return b; }));
-    $('unitAddL').disabled = $('unitAddR').disabled = $('unitAddT').disabled = r.length >= 3;
+    $('unitAddL').disabled = $('unitAddR').disabled = $('unitAddT').disabled = r.length >= unitMax();
     $('unitDel').disabled = r.length < 2 || r[S.pick || 0].n === 'A';
     const prop = rowProp(), pk = r[S.pick || 0], su = sizeUnit();
     $('unitLbl').textContent = prop ? L('여러 개 놓기', 'Several together') : L('유닛 이어 붙이기', 'Units side by side');
-    $('unitSub').textContent = prop ? L('최대 3개 · A가 메인', 'up to 3 · A is main') : L('최대 3개 · 1mm 간격 · 크기는 고른 유닛 것', "up to 3, 1 mm apart · the size is the picked unit's");
+    $('unitSub').textContent = prop ? L('최대 3개 · A가 메인', 'up to 3 · A is main') : L(`최대 ${unitMax()}개 · 1mm 간격 · 크기는 고른 유닛 것`, `up to ${unitMax()}, 1 mm apart · the size is the picked unit's`);
     { const s = document.createElement('span'); s.className = 'fixnote'; s.innerHTML = `<b>*</b>${L('A는 뺄 수 없어요', 'A stays')}`; $('unitSub').append(' · ', s); } // the orange star on A, said once
     $('unitDel').textContent = prop ? L('고른 것 빼기', 'Remove picked') : L('고른 유닛 빼기', 'Remove picked');
     $('gapRow').hidden = !su || stacked() || !!su.top; // stacked boxes (or one set on top) have no gap
-    $('unitAddT').hidden = !isProp();
+    $('unitAddT').hidden = !isProp() && !(storeRowOn() && S.look === 'livingbox');
     if (su && !su.top && !stacked()) { const m = rowMain(), side = r.filter((u, i) => i === m || !u.top), j = side.indexOf(su), mj = side.indexOf(r[m]), nb = side[j < mj ? j + 1 : j - 1]; $('gapLbl').textContent = L(`${su.n}↔${nb.n} 간격`, `${su.n}–${nb.n} gap`); for (const id of ['gapIn', 'gapNum']) if (document.activeElement !== $(id)) $(id).value = su.gap ?? ROW_GAP; }
     $('unitHint').textContent = stacked() ? L(`쌓은 높이 ${stackY().total}mm · A가 맨 아래, 추가한 박스는 위로 쌓여요. ${su ? `지금 W·D·H는 ${su.n} 것이에요.` : 'B나 C를 누르면 W·D·H로 그 크기를 바꿔요.'}`, `${stackY().total} mm stacked · A at the bottom, the others piled on top. ${su ? `W·D·H now show ${su.n}.` : 'Pick B or C to size it.'}`) : prop
       ? L(`전체 폭 ${rowSpan().total}mm · A는 제자리에 있고 사람도 A를 써요. ${su ? `지금 W·D·H와 간격은 ${su.n} 것이에요.` : 'B나 C를 누르면 W·D·H로 그 크기를, 간격으로 옆과의 사이를 바꿔요.'} 앞면은 나란히 맞춰요.`, `Overall width ${rowSpan().total} mm · A stays put and the person uses it. ${su ? `W, D, H and the gap now set ${su.n}.` : 'Tap B or C to set its size with W, D, H and its gap to the next one.'} Fronts line up.`)
+      : r.some((u) => u.top) ? L(`전체 폭 ${rowSpan().total}mm · 쌓은 높이 ${unitTop()}mm · 위에 쌓은 것(↑)은 눌러서 뺄 수 있어요. 사람은 ${r[rowMain()].n}를 써요.`, `Overall ${rowSpan().total} mm wide · ${unitTop()} mm stacked · tap one on top (↑) to remove it. The person uses ${r[rowMain()].n}.`)
       : L(`전체 폭 ${rowSpan().total}mm · 사람은 ${pk.n} 유닛을 써요. 유닛을 누르면 그 앞으로 가고, W·D·H로 그 유닛 크기를 바꿔요. 앞면은 나란히 맞춰요.`, `Overall width ${rowSpan().total} mm · the person uses unit ${pk.n}. Tap a unit to go to it; W, D and H change its size. Fronts line up.`);
   }
   segSet('liftSeg', 'lift', S.lift);

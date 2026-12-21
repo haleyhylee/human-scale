@@ -360,8 +360,8 @@ $('btnPlay').addEventListener('click', () => (anim.played ? rest() : play()));
 function addUnit(left, top) {
   const prop = isProp(), r0 = S.row || [{ n: 'A', w: S.w, d: S.d, h: S.h }], m = prop ? Math.max(0, r0.findIndex((u) => u.n === 'A')) : S.pick || 0;
   const r = r0.map((u, i) => (i === m ? { ...u, w: S.w, d: S.d, h: S.h } : u)); // the main one is the product's own size
-  if (r.length >= 3) return;
-  const from = r[S.pick || 0] || r[m], u = { n: ['A', 'B', 'C'].find((n) => !r.some((x) => x.n === n)), w: from.w, d: from.d, h: from.h, ...(prop ? { gap: ROW_GAP } : {}), ...(top ? { top: true } : {}) }; // a copy of the picked one (on top: stacked on the main one)
+  if (r.length >= unitMax()) return;
+  const from = r[S.pick || 0] || r[m], u = { n: ['A', 'B', 'C', 'D', 'E'].find((n) => !r.some((x) => x.n === n)), w: from.w, d: from.d, h: from.h, ...(prop ? { gap: ROW_GAP } : {}), ...(top ? { top: true } : {}) }; // a copy of the picked one (on top: stacked on the main one)
   S.row = left && !top ? [u, ...r] : [...r, u];
   S.pick = prop ? (left ? 0 : S.row.length - 1) : (S.pick || 0) + (left ? 1 : 0); // a mockup: the new one is picked, to size and space it; a chest: the person stays at theirs
   refresh({ rebuild: true, refit: true });
@@ -392,7 +392,7 @@ $('unitDel').addEventListener('click', () => {
 $('unitSeg').addEventListener('click', (e) => {
   const b = e.target.closest('[data-unit]'); if (!b || !S.row) return;
   const i = +b.dataset.unit; if (i === S.pick) return;
-  if (isProp()) { S.pick = i; syncUI(); return; } // mockups: only which one W, D, H and the gap set; A stays the main one
+  if (isProp() || S.row[i].top) { S.pick = i; syncUI(); return; } // mockups: only which one W, D, H and the gap set; A stays the main one
   S.row = S.row.map((u, j) => (j === S.pick ? { ...u, w: S.w, d: S.d, h: S.h } : u)); S.pick = i; Object.assign(S, { w: S.row[i].w, d: S.row[i].d, h: S.row[i].h });
   refresh({ rebuild: true, refit: true });
 });

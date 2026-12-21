@@ -423,7 +423,7 @@ Object.assign(NEWGEO, { hamster: hamsterGeo, birdcage: birdcageGeo, dogstep: dog
 /* a massage chair: a padded seat between two big arm shells (the arm airbag channels on top), a reclining back with shoulder wings and a head
    pillow, and a calf-and-foot rest hinged at the knees that rises as the back goes down (zero-gravity); the rest's length follows the legs,
    as real chairs measure them. D is the upright footprint: reclined, the leg rest reaches past the front */
-const massageLay = () => { const D = S.d / 1000, H = S.h / 1000, a = deg(clamp(+(dv('mrec') ?? 60), 30, 75)), ad = (a * 180) / Math.PI, lb = deg(clamp(12 + ((ad - 30) * 58) / 45, 12, 70)), top = 0.47, Lb = clamp((H - top - 0.03) / Math.sin(deg(60)), 0.6, 1.05), zb = -D + Lb * Math.cos(a) + 0.2 * Math.sin(a) + 0.03; return { zb, a, t: 0, top, kn: 0, lb, Lb }; };
+const massageLay = () => { const D = S.d / 1000, H = S.h / 1000, a = deg(clamp(+(dv('mrec') ?? 50), 35, 62)), ad = (a * 180) / Math.PI, lb = deg(clamp(12 + ((ad - 30) * 58) / 45, 12, 70)), top = 0.47, Lb = clamp((H - top - 0.03) / Math.sin(deg(60)), 0.6, 1.05), zb = -D + Lb * Math.cos(a) + 0.2 * Math.sin(a) + 0.03; return { zb, a, t: 0, top, kn: 0, lb, Lb }; };
 const massageKnee = (A) => { const L = massageLay(), k = S.scale || 1; if (!A || !A.H) return { kz: L.zb + 0.1 + 0.44, ky: L.top + 0.09, sh: 0.4, cr: 0.05 }; return { kz: L.zb + lieHipOff(A, 0.1) + A.thigh / k, ky: L.top + (0.055 * A.H) / k, sh: A.shank / k, cr: (0.05 * A.H) / 1.75 / k }; };
 function massageGeo(group, W, D, H) {
   const L = massageLay(), A = S.A && S.A.H ? S.A : null, K = massageKnee(A), own = meshIn(group), cm = propMat(), M = gMats(), pad = Object.assign(mats.foam.clone(), { roughness: 0.65 });
@@ -433,18 +433,41 @@ function massageGeo(group, W, D, H) {
   for (const s of [-1, 1]) { const x = s * (W / 2 - aw / 2), az0 = L.zb - 0.16, az1 = L.zb + 0.56; own(new RoundedBoxGeometry(aw, L.top + 0.12, az1 - az0, 3, 0.05).translate(x, (L.top + 0.12) / 2 + 0.004, (az0 + az1) / 2), cm); own(new RoundedBoxGeometry(aw - 0.03, 0.03, az1 - az0 - 0.08, 2, 0.012).translate(x, L.top + 0.124 + 0.012, (az0 + az1) / 2 + 0.01), pad); } // the arm shells, a pad on each (the arm airbag channel)
   own(new RoundedBoxGeometry(0.05, 0.11, 0.018, 2, 0.008).translate(W / 2 - aw / 2, L.top - 0.02, L.zb + 0.56 + 0.009), M.dark); // the remote docked on the right arm's front
   const b0 = P0.clone().addScaledVector(nrm, -0.07).addScaledVector(r, -0.02), b1 = P0.clone().addScaledVector(nrm, -0.07).addScaledVector(r, L.Lb); own(boxAt(sw, 0, 0.14, b0, b1, 0.05), pad); // the back pad, its face on the line from the hinge
-  const c0 = P0.clone().addScaledVector(nrm, -0.2).addScaledVector(r, -0.06), c1 = P0.clone().addScaledVector(nrm, -0.2).addScaledVector(r, L.Lb + 0.06); own(boxAt(W - 0.04, 0, 0.12, c0, c1, 0.05), cm); // the shell behind it
+  const c0 = P0.clone().addScaledVector(nrm, -0.2).addScaledVector(r, -0.06), c1 = P0.clone().addScaledVector(nrm, -0.2).addScaledVector(r, L.Lb + 0.06); own(boxAt(sw + 0.03, 0, 0.12, c0, c1, 0.05), cm); // the shell behind it, between the arms
   for (const s of [-1, 1]) { const o = new V3(s * (sw / 2 + 0.04), 0, 0), w0 = P0.clone().add(o).addScaledVector(nrm, -0.05).addScaledVector(r, L.Lb * 0.5), w1 = P0.clone().add(o).addScaledVector(nrm, -0.05).addScaledVector(r, L.Lb + 0.05); own(boxAt(0.08, 0, 0.26, w0, w1, 0.035), cm); } // the shoulder wings
   const hs = A ? clamp(lieHeadS(A, lieHipOff(A, 0.1)) / (S.scale || 1), 0.4, L.Lb - 0.12) : L.Lb - 0.16, hc = P0.clone().addScaledVector(r, hs - 0.04).addScaledVector(nrm, -0.012); own(boxAt(Math.min(0.3, sw - 0.06), 0, 0.05, hc.clone().addScaledVector(r, -0.11), hc.clone().addScaledVector(r, 0.11), 0.024), pad); // the head pillow, its face just proud of the back
   const u = new V3(0, -Math.sin(L.lb), Math.cos(L.lb)), n2 = new V3(0, Math.cos(L.lb), Math.sin(L.lb)), Kp = new V3(0, K.ky, K.kz), len = K.sh - 0.08, off = -K.cr - 0.07; // the leg rest: hinged under the knees, its trough face under the calves
-  const p0 = Kp.clone().addScaledVector(n2, off), p1 = p0.clone().addScaledVector(u, len); own(boxAt(sw - 0.02, 0, 0.06, p0.clone().addScaledVector(u, 0.02), p1, 0.025), pad); // the calf trough's floor
+  const p0 = Kp.clone().addScaledVector(n2, off), p1 = p0.clone().addScaledVector(u, len); own(boxAt(sw - 0.02, 0, 0.06, p0.clone().addScaledVector(n2, -0.012).addScaledVector(u, 0.02), p1.clone().addScaledVector(n2, -0.012), 0.025), pad); // the calf trough's floor
   for (const s of [-1, 1]) { const o = new V3(s * (sw / 2 - 0.035), 0, 0); own(boxAt(0.06, 0, 0.2, p0.clone().add(o).addScaledVector(n2, 0.07).addScaledVector(u, 0.06), p1.clone().add(o).addScaledVector(n2, 0.07), 0.025), cm); } // its side walls
-  { const k = S.scale || 1, ay = A ? A.ankleY / k : 0.065, fl = A ? A.footL / k : 0.24, dy = 0.045 + K.sh * Math.sin(L.lb), ay0 = K.ky - dy, az = K.kz + Math.sqrt(Math.max(0, K.sh * K.sh - dy * dy)), fy = ay0 - 0.075, zw = az + ay + 0.015, fz0 = az - 0.1; // the feet stand up in it (toes up): the heels on its floor, the soles against its front plate
+  { const k = S.scale || 1, ay = A ? A.ankleY / k : 0.065, fl = A ? A.footL / k : 0.24, dy = 0.045 + K.sh * Math.sin(L.lb), ay0 = K.ky - dy, az = K.kz + Math.sqrt(Math.max(0, K.sh * K.sh - dy * dy)), fy = ay0 - 0.075, zw = az + ay + 0.032, fz0 = az - 0.1; // the feet stand up in it (toes up): the heels on its floor, the soles against its front plate
     own(new RoundedBoxGeometry(sw - 0.02, 0.05, zw - fz0, 3, 0.02).translate(0, fy - 0.025, (fz0 + zw) / 2), pad); own(new RoundedBoxGeometry(sw - 0.02, fl * 0.95 + 0.05, 0.05, 3, 0.02).translate(0, fy - 0.05 + (fl * 0.95 + 0.05) / 2, zw + 0.025), pad);
     const ph = fl * 0.95 + 0.1, pz0 = fz0 - 0.02, pz1 = zw + 0.1; own(new RoundedBoxGeometry(sw + 0.04, 0.07, pz1 - pz0, 3, 0.03).translate(0, fy - 0.085, (pz0 + pz1) / 2), cm); own(new RoundedBoxGeometry(sw + 0.04, ph, 0.06, 3, 0.03).translate(0, fy - 0.05 + ph / 2, zw + 0.08), cm); for (const s of [-1, 1]) own(new RoundedBoxGeometry(0.05, ph, pz1 - pz0, 3, 0.02).translate(s * (sw / 2 - 0.005), fy - 0.05 + ph / 2, (pz0 + pz1) / 2), cm); } // the foot pocket
   const s0 = p0.clone().addScaledVector(n2, -0.07), s1 = p1.clone().addScaledVector(n2, -0.07); own(boxAt(sw + 0.02, 0, 0.09, s0, s1, 0.035), cm); // the shell under it
   own(boxAt(0.05, 0, 0.05, new V3(0, L.top - 0.12, z1 - 0.02), s0.clone().addScaledVector(u, 0.12), 0.015), cm); // the hinge arm from the base
   group.userData.massage = { u, n2, p1 };
+  group.userData.loungeArms = { ax: sw / 2 + 0.04, y: L.top + 0.124 + 0.036 + 0.014 * clamp((deg(50) - L.a) / deg(15), 0, 1), z: L.zb + 0.32 }; // the forearms along the arm channels, the hands toward their front
 }
-DETAIL.massage = [{ ...DR('mrec', '등받이 기울기 (바닥 기준)', 'Back recline (° from level)', 30, 75, 60, 1, '°'), apply: true }, MAT_ROW];
+DETAIL.massage = [{ ...DR('mrec', '등받이 기울기 (바닥 기준)', 'Back recline (° from level)', 35, 62, 50, 1, '°'), apply: true }, MAT_ROW];
 NEWK.add('massage'); Object.assign(NEWGEO, { massage: massageGeo });
+
+/* a living box (lidded storage box): a thin-walled body with stiffening ribs, a flange round its mouth with a finger ledge under it at each end,
+   and a lid that sits over the flange, its top recessed with a raised stacking panel, two latches at the front. The lid lifts at the front
+   on Play (hinged at the back, as the person lifts it). Stack them or set more beside it with the units row */
+function livingboxGeo(group, W, D, H) {
+  const own = meshIn(group), t = 0.005, lh = clamp(H * 0.11, 0.022, 0.04), bh = H - lh, ins = 0.01, bw = W - 2 * ins, bd = D - 2 * ins, M = gMats(), inner = M.dark || mats.trim;
+  own(new RoundedBoxGeometry(bw - 0.01, 0.008, bd - 0.01, 2, 0.004).translate(0, 0.004, -D / 2), mats.foam); // the floor
+  for (const s of [-1, 1]) { own(new RoundedBoxGeometry(bw, bh - 0.012, t, 2, 0.002).translate(0, (bh - 0.012) / 2, -D / 2 + s * (bd / 2 - t / 2)), mats.foam); own(new RoundedBoxGeometry(t, bh - 0.012, bd - 2 * t, 2, 0.002).translate(s * (bw / 2 - t / 2), (bh - 0.012) / 2, -D / 2), mats.foam); } // the walls
+  own(new THREE.PlaneGeometry(bw - 2 * t, bd - 2 * t).rotateX(-Math.PI / 2).translate(0, 0.0085, -D / 2), inner); // the inside floor, darker, seen with the lid up
+  const fw = W - 0.012, fd = D - 0.012, fz = -D / 2; for (const s of [-1, 1]) { own(new RoundedBoxGeometry(fw, 0.012, (fd - bd) / 2 + t, 2, 0.003).translate(0, bh - 0.006, fz + s * (fd / 2 - ((fd - bd) / 2 + t) / 2)), mats.foam); own(new RoundedBoxGeometry((fw - bw) / 2 + t, 0.012, bd - 2 * t, 2, 0.003).translate(s * (fw / 2 - ((fw - bw) / 2 + t) / 2), bh - 0.006, fz), mats.foam); } // the flange round the mouth
+  const nr = Math.max(2, Math.round(bw / 0.12)); for (let i = 1; i < nr; i++) { const x = -bw / 2 + (bw * i) / nr; for (const s of [-1, 1]) own(new RoundedBoxGeometry(0.008, bh - 0.04, 0.003, 1, 0.001).translate(x, (bh - 0.04) / 2 + 0.015, fz + s * (bd / 2 + 0.0015)), mats.foam); } // stiffening ribs on the long walls
+  for (const s of [-1, 1]) own(new RoundedBoxGeometry(0.014, 0.01, Math.min(0.16, bd * 0.45), 2, 0.004).translate(s * (bw / 2 + 0.007), bh - 0.03, fz), mats.foam); // the finger ledge under the flange at each end
+  const lid = new THREE.Group(); lid.position.set(0, bh, -D); group.add(lid); const ld = meshIn(lid), sk = 0.005; // hinged at the back
+  ld(new RoundedBoxGeometry(W, 0.008, D, 3, 0.006).translate(0, lh - 0.012, D / 2), mats.foam); // the lid's top sheet
+  for (const s of [-1, 1]) { ld(new RoundedBoxGeometry(W, lh - 0.008, sk, 2, 0.002).translate(0, (lh - 0.008) / 2, D / 2 + s * (D / 2 - sk / 2)), mats.foam); ld(new RoundedBoxGeometry(sk, lh - 0.008, D - 2 * sk, 2, 0.002).translate(s * (W / 2 - sk / 2), (lh - 0.008) / 2, D / 2), mats.foam); } // its skirt over the flange
+  ld(new RoundedBoxGeometry(W * 0.78, 0.006, D * 0.72, 2, 0.003).translate(0, lh - 0.005, D / 2), mats.foam); // the raised stacking panel
+  for (const s of [-1, 1]) ld(new RoundedBoxGeometry(Math.min(0.05, W * 0.12), 0.034, 0.006, 2, 0.002).translate(s * W * 0.3, lh - 0.02 - 0.012, D + 0.003), mats.foam); // the latches down the front
+  group.userData.canopy = { set: (e) => { lid.rotation.x = -deg(80) * e; }, dur: 0.8 };
+  group.userData.ctrlPt = new V3(0, H - 0.012, 0.006);
+}
+DETAIL.livingbox = [MAT_ROW];
+NEWK.add('livingbox'); Object.assign(NEWGEO, { livingbox: livingboxGeo });

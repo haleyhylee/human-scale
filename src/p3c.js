@@ -1057,16 +1057,19 @@ const drawerDoorY = (H, base) => Math.min(1.05, base + (H - base) * 0.8); // a d
    line (backs, on a wall). Not in the hands or at the desk */
 const rowProp = () => isProp() || (S.source === 'box' && S.look === 'parcel'); // mockups set in a row: the plain solids, and parcel boxes set down
 const propRowOn = () => rowProp() && !carried() && !atDesk();
-const rowOn = () => (isFurniture() && (furn() === 'drawer' || furn() === 'wardrobe') && S.source === 'box') || propRowOn() || cmpOn(); // chests and wardrobes side by side
+const STORE_ROW = ['shelf', 'locker', 'rack', 'shoecab', 'night', 'wshelf', 'bathshelf', 'display', 'dispwall', 'livingbox']; // shelving and storage: more units beside it (a living box: on top too)
+const storeRowOn = () => S.source === 'box' && STORE_ROW.includes(S.look) && !carried() && !atDesk();
+const unitMax = () => (storeRowOn() ? 5 : 3);
+const rowOn = () => (isFurniture() && (furn() === 'drawer' || furn() === 'wardrobe') && S.source === 'box') || propRowOn() || storeRowOn() || cmpOn(); // chests and wardrobes side by side
 const rowUnits = () => (rowOn() && S.row && S.row.length ? S.row : null);
 /* the family's sizes side by side: each other size built as the product itself would be, beside the one in use */
 const CMP_GAP = 120; let CMP_IN = false;
 const cmpFam = () => (S.cmp && S.source === 'box' && S.pkey && familyOf(S.pkey) && FAMILIES[familyOf(S.pkey)].sizes.length > 1 ? familyOf(S.pkey) : null);
-const cmpOn = () => !!cmpFam() && !CMP_IN && !carried() && !atDesk() && !(isFurniture() && (furn() === 'drawer' || furn() === 'wardrobe'));
+const cmpOn = () => !!cmpFam() && !CMP_IN && !carried() && !atDesk() && !(isFurniture() && (furn() === 'drawer' || furn() === 'wardrobe')) && !storeRowOn();
 const cmpPlace = () => { if (!S.cmp || !carried()) return; S.cmpPrev = S.cmpPrev || S.place; S.place = ['table', 'counter', 'plinth', 'floor'].find((p) => placeOk(p)) || S.place; }; // a held thing: set down on a table to stand beside its other sizes
 const cmpRow = () => FAMILIES[cmpFam()].sizes.map(([k, ko, en]) => (k === S.pkey ? { n: L(ko, en), k, w: S.w, d: S.d, h: S.h } : { n: L(ko, en), k, w: PRESETS[k].w, d: PRESETS[k].d, h: PRESETS[k].h }));
 const ROW_GAP = 50; // mm between one mockup and the next, to start with
-const rowMain = () => { const r = rowUnits(); return !r ? 0 : isProp() ? Math.max(0, r.findIndex((u) => u.n === 'A')) : S.pick || 0; }; // the one the person uses, at the product's place
+const rowMain = () => { const r = rowUnits(); return !r ? 0 : isProp() ? Math.max(0, r.findIndex((u) => u.n === 'A')) : r[S.pick || 0] && r[S.pick || 0].top ? Math.max(0, r.findIndex((u) => !u.top)) : S.pick || 0; }; // one stacked on top is picked only to remove it: the one under it stays in use // the one the person uses, at the product's place
 const sizeUnit = () => (rowProp() && rowUnits() && (S.pick || 0) !== rowMain() && S.row[S.pick]) || null; // a mockup beside the main one whose size the W, D, H fields show
 const stacked = () => S.source === 'box' && S.look === 'parcel' && !!rowUnits(); // parcel boxes pile up, the main one at the bottom
 const stackY = () => { const r = rowUnits(), m = rowMain(), ys = new Array(r.length).fill(0); let y = r[m].h; r.forEach((u, i) => { if (i !== m) { ys[i] = y; y += u.h; } }); return { ys, total: y }; }; // each box's bottom (mm), and the pile's height
@@ -2737,6 +2740,10 @@ function buildProduct() {
   else if (S.shape === 'parts' && S.parts && S.pbase) partsGeo(holder, W, D, Hh);
   else if (S.shape === 'frame' || isProp()) propSolid(holder, W, D, Hh);
   else plainSolid(holder, W, D, Hh);
+  if (storeRowOn() && rowUnits() && S.row.length > 1) { // the other storage units beside it (or on top), each built as the product itself
+    const off = rowOffsets(), ys = unitYs(), m = rowMain(), f = S.look === 'shelf' ? shelfGeo : NEWGEO[S.look];
+    if (f) S.row.forEach((u, i) => { if (i === m) return; const g = new THREE.Group(); g.position.set(off[i] / 1000, ys[i] / 1000, 0); holder.add(g); f(g, u.w / 1000, u.d / 1000, u.h / 1000); g.userData = { own: true, unit: u.n }; });
+  }
   if (rowProp() && rowUnits() && S.row.length > 1) { // the other mockups beside the main one, each its own size
     const off = rowOffsets(), m = rowMain();
     const ys = unitYs(); S.row.forEach((u, i) => { if (i === m) return; const g = new THREE.Group(), w = u.w / 1000, d = (roundBase() ? u.w : u.d) / 1000, h = u.h / 1000; g.position.set(off[i] / 1000, ys[i] / 1000, S.place === 'wall' ? (d - D) / 2 : stacked() || u.top ? (d - D) / 2 : 0); g.userData.own = true; g.userData.unit = u.n; holder.add(g); propSolid(g, w, d, h); });
@@ -5343,7 +5350,8 @@ function layoutHuman0() {
     const front = A.thigh + 0.14 + (A.chair === 'wheel' ? 0.07 : 0); // knees (a wheelchair's footrests further on)
     z = PL() === 'table' ? EDGE + 0.22 : PL() === 'counter' ? EDGE + front + 0.02 : PL() === 'plinth' ? Math.max(0, plinthSize().d / 2 - dims().D / 2) + front + 0.03 : PL() === 'wall' ? wallDist() + front : viewDistOn() ? viewDist() + front /* the set viewing distance, to the footrests or knees, as it is to a standing person's toes */ : gapUse(0.08) + front; // a plinth's face, or the set distance from the wall, before the knees and footrests
   } else z = PL() === 'wall' ? wallDist() + toe /* stood back far enough to take it all in, or as set */ : PL() === 'plinth' ? Math.max(0, plinthSize().d / 2 - dims().D / 2) + 0.06 + toe : PL() === 'vanity' ? EDGE + ((S.vanLvl || 0) < 2 ? VAN_SINK_D : 0) + 0.02 + toe /* in front of the basin, reaching over it to the ledge */ : PL() === 'counter' ? EDGE - 0.02 + toe + (S.source === 'box' && S.look === 'microwave' ? 0.08 : S.source === 'box' && S.look === 'blender' ? 0.12 : 0) /* a tall jar at the edge: a step back, the face clear of its top */ + Math.max(0, cookDz() - 0.02) /* a pan's handle out over the edge: a step back */ : PL() === 'table' ? EDGE + 0.03 + toe : (viewDistOn() ? viewDist() : gapUse((S.source === 'box' && S.style === 'drawer' && !drawerCols() ? dims().D * 0.62 + 0.06 : null) ?? APPLIANCE_GAP[S.source === 'box' && S.look] ?? (dims().H > 0.6 && S.look !== 'floorlamp' ? 0.03 : 0.1))) + toe; // up to a tall thing on the floor (a plinth): toes close
-  if (!A.seated && !st && kitSlot()) z = kitStand(z, A); // in a kitchen: clear of the worktop and the fridge or washer
+  if (!A.seated && !st && kitSlot()) z = kitStand(z, A);
+  if (!A.seated && !st && PL() === 'floor' && S.source === 'box' && S.mode === 'use' && !carried() && (APPLIANCE_GAP[S.look] ?? 0) >= 0 && !viewDistOn()) { const P0 = basePose(A, PP(), 20), hr = 0.5 * (A.headD || A.headH * 0.95), hy = P0.headCenter.y - A.headH * 0.5; if (dims().H > hy) { const need = P0.headCenter.z + hr + 0.015; if (z < need) z = need; } } // up to a tall thing on the floor: a stooped head clear of its front // in a kitchen: clear of the worktop and the fridge or washer
   S.bellyPush = 0;
   if (!A.seated && !st && ['table', 'counter', 'vanity', 'plinth'].includes(PL())) { // the belly never through the edge of what it stands at: stood back if it would be
     const pl = PL(), van = pl === 'vanity' && (S.vanLvl || 0) < 2, ez = pl === 'plinth' ? Math.max(0, plinthSize().d / 2 - dims().D / 2) : EDGE + (van ? VAN_SINK_D : 0), eh = pl === 'plinth' ? plinthSize().h : van ? vanSink() : SURF[pl];
@@ -6044,7 +6052,7 @@ function shelfTop() {
 }
 /* how far the toes stay from big things on the floor (m): room to stand back, and for a door to swing past */
 const ORDER_SIDE = 0.38; const orderSide = () => S.source === 'box' && S.look === 'ordertab' && S.place === 'table' && !carried(); // the diner sits 40 cm to the tablet's side, their place in front of them clear for the food
-const APPLIANCE_GAP = { busbell: 0.3, binchute: 0.22, foodrfid: 0.18, display: 0.25, rollator: 0.02, foldchair: 0.35, styler: 0.32, tent: 0.35, loft: 0.3, plant: 0.3, phonebooth: -0.42, showerbooth: -0.65, patio: 0.45, sunbed: 0.3, rack: 0.25, evcharger: 0.42, fuelpump: 0.4, podium: 0.06, pingpong: 0.3, tennis: 0.5, hoop: 0.4, goal: 0.6, crate: 0.15, cane: -0.06, umbrellaL: -0.06, piano: 0.12, wagon: 0.08, boxcart: 0.06, handtruck: 0.06, ladder: 0.25, cart: 0.14, shoptrolley: 0.08, servebot: 0.25, dishwasher: 0.04, locker: 0.32, shelf: 0.12, bathshelf: 0.1, atm: 0.25, vending: 0.3, kiosk: 0.45, pendant: 0.5, banner: 1.1, aboard: 0.85, signstand: 0.85, fmirror: 1.0, bed: 0.35, fridge: 0.32, washer: 0.16, standac: 0.38, airpurifier: 0.1, bin: 0.12, fwaste: 0.12, purifier: 0.25, door: 0.16, luggage: 0.03, wardrobe: 0.3, trolley: 0.18, stroller: 0.12, floorlamp: 0.12 };
+const APPLIANCE_GAP = { shoecab: 0.12, busbell: 0.3, binchute: 0.22, foodrfid: 0.18, display: 0.25, rollator: 0.02, foldchair: 0.35, styler: 0.32, tent: 0.35, loft: 0.3, plant: 0.3, phonebooth: -0.42, showerbooth: -0.65, patio: 0.45, sunbed: 0.3, rack: 0.25, evcharger: 0.42, fuelpump: 0.4, podium: 0.06, pingpong: 0.3, tennis: 0.5, hoop: 0.4, goal: 0.6, crate: 0.15, cane: -0.06, umbrellaL: -0.06, piano: 0.12, wagon: 0.08, boxcart: 0.06, handtruck: 0.06, ladder: 0.25, cart: 0.14, shoptrolley: 0.08, servebot: 0.25, dishwasher: 0.04, locker: 0.32, shelf: 0.12, bathshelf: 0.1, atm: 0.25, vending: 0.3, kiosk: 0.45, pendant: 0.5, banner: 1.1, aboard: 0.85, signstand: 0.85, fmirror: 1.0, bed: 0.35, fridge: 0.32, washer: 0.16, standac: 0.38, airpurifier: 0.1, bin: 0.12, fwaste: 0.12, purifier: 0.25, door: 0.16, luggage: 0.03, wardrobe: 0.3, trolley: 0.18, stroller: 0.12, floorlamp: 0.12 };
 function planHands() {
   const A = S.A, HD = A.hd; FOOT.on = false; STANCE.w = S.look === 'skateboard' && ladderOn() ? clamp((S.w / 1000 / 2 - 0.17) * S.scale - 0.065, 0.1, 0.26) : 0; // on a skateboard: a foot over each truck, the whole foot on the flat of the deck (not up on the kicktails)
   S.handRest = A.seated ? flatPose() : restPose(); // seated, the hands lie flat on the thighs (or on the beanbag)
@@ -6205,7 +6213,8 @@ function planHands() {
     const sdfP = (x, y, z) => { const q = new V3(x, y, z).sub(c); q.addScaledVector(axh, -q.dot(axh)); return q.length() - rr; };
     const f = HD.fingers.map((g) => solveClear({ sdf3: sdfP }, new V3(0, g.y, g.z), UP, FAX, g.L, g.r, [95, 105, 85]));
     const hp = { f, ...thumbRest(HD, sdfP, f, new V3(0.55, 0.45, -0.7), c.clone().add(new V3(0, -0.01, -0.03))) };
-    if (gp.two && !A.seated) S.plan = { kind: 'bar2', hp, side: (s) => { const Fs = Fr(s); return { F: Fs, W: top.clone().addScaledVector(axH, s < 0 ? 0 : gp.two * k).sub(inHand(Fs, c)) }; } };
+    if (gp.two && !A.seated) { const F1 = Fr(1), shL = new V3(A.shJX || 0.17, 0.79 * A.H, 0), reach = (A.upperArm + A.forearm) * 0.95; let t2 = gp.two * k; while (t2 > 0.1 * k && top.clone().addScaledVector(axH, t2).sub(inHand(F1, c)).distanceTo(shL) > reach) t2 -= 0.005; // the lower hand as far down the pole as the arm reaches standing, so it closes round the pole
+      S.plan = { kind: 'bar2', hp, side: (s) => { const Fs = Fr(s); return { F: Fs, W: top.clone().addScaledVector(axH, s < 0 ? 0 : t2).sub(inHand(Fs, c)) }; } }; }
     else S.plan = { kind: 'bar', hp, F: F0, W: top.clone().sub(inHand(F0, c)), sh: { sdf3: sdfP } };
     S.pressLocal = top;
   } else if (['rollator', 'luggage', 'trolley', 'stroller', 'cart', 'shoptrolley', 'wagon', 'boxcart', 'handtruck', 'umbrellaL', 'cane', 'kick'].includes(S.look) && S.source === 'box') { // the trolley handle's bar in an overhand grip, fingers wrapped round it (a stroller's in both hands)
