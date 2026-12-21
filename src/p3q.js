@@ -341,3 +341,81 @@ function feederGeo(group, W, D, H) {
 }
 for (const k of ['cattower', 'litter', 'cratew', 'feeder']) NEWK.add(k);
 Object.assign(NEWGEO, { cattower: catTowerGeo, litter: litterGeo, cratew: crateWireGeo, feeder: feederGeo });
+/* ---------- small pets: a hamster cage, a bird cage; a dog's stairs and ramp ---------- */
+const wireMat = () => new THREE.MeshStandardMaterial({ color: 0xe8e8e6, roughness: 0.35, metalness: 0.6 });
+/* bars round a box from y0 to y1 (each face's uprights at the spacing, rails at the top and bottom), skipping where a door sits: skip(x, face) */
+function barsBox(K, W, D, y0, y1, sp, r, skip = () => false) {
+  const n = (L) => Math.max(2, Math.round(L / sp));
+  for (const z of [0, -D]) for (let i = 0; i <= n(W); i++) { const x = -W / 2 + (i * W) / n(W); if (!skip(x, z === 0 ? 'f' : 'b')) K.rod(new V3(x, y0, z), new V3(x, y1, z), r); }
+  for (const x of [-W / 2, W / 2]) for (let i = 1; i < n(D); i++) { const z = -(i * D) / n(D); K.rod(new V3(x, y0, z), new V3(x, y1, z), r); }
+  for (const y of [y0, y1]) { K.rod(new V3(-W / 2, y, 0), new V3(W / 2, y, 0), r * 1.6); K.rod(new V3(-W / 2, y, -D), new V3(W / 2, y, -D), r * 1.6); K.rod(new V3(-W / 2, y, 0), new V3(-W / 2, y, -D), r * 1.6); K.rod(new V3(W / 2, y, 0), new V3(W / 2, y, -D), r * 1.6); }
+}
+/* a hamster cage: a deep plastic tray (bedding in it) under a wire top; a hatch in the top, hinged at its back, lifts on Play; a wheel, a little
+   house, a bowl and a drinking bottle hung on the side bars inside */
+function hamsterGeo(group, W, D, H) {
+  const own = meshIn(group), M = gMats(), cz = -D / 2, bh = Math.min(0.17, H * 0.42), t = 0.008, wm = wireMat(), K = kit(group, wm), r = 0.0018;
+  own(new RoundedBoxGeometry(W, 0.012, D, 2, 0.006).translate(0, 0.006, cz), mats.foam); // the tray: floor, walls, rim
+  for (const sx of [-1, 1]) own(new RoundedBoxGeometry(t, bh, D, 2, 0.003).translate(sx * (W / 2 - t / 2), bh / 2, cz), mats.foam);
+  for (const z of [-t / 2, -D + t / 2]) own(new RoundedBoxGeometry(W - 2 * t + 0.002, bh, t, 2, 0.003).translate(0, bh / 2, z), mats.foam);
+  own(new RoundedBoxGeometry(W - 2 * t, bh * 0.45, D - 2 * t, 2, 0.004).translate(0, 0.012 + bh * 0.225, cz), new THREE.MeshStandardMaterial({ color: 0xe7d9b8, roughness: 1 })); // the bedding
+  const fy = 0.012 + bh * 0.45; // the bedding's top: what stands inside stands on it
+  const Wi = W - 0.01, Di = D - 0.01; const top = new THREE.Group(); top.position.set(0, 0, -0.005); group.add(top);
+  const KT = kit(top, wm); barsBox(KT, Wi, Di, bh - 0.004, H, 0.025, r); // the wire top, standing on the tray's rim
+  const hw = Math.min(0.24, Wi * 0.45), hd = Math.min(0.2, Di * 0.5), hz0 = -Di / 2 + hd / 2, hx = -Math.min(0.08, Wi / 2 - hw / 2 - 0.03); // the hatch: a hole in the top grid, its own lid
+  for (let i = 1; i < Math.round(Wi / 0.025); i++) { const x = -Wi / 2 + (i * Wi) / Math.round(Wi / 0.025); if (Math.abs(x - hx) < hw / 2) { KT.rod(new V3(x, H, 0), new V3(x, H, hz0 + 0.004), r); KT.rod(new V3(x, H, hz0 - hd - 0.004), new V3(x, H, -Di), r); } else KT.rod(new V3(x, H, 0), new V3(x, H, -Di), r); } // the top's wires, cut round the hatch
+  KT.rod(new V3(hx - hw / 2 - 0.004, H, hz0 + 0.004), new V3(hx + hw / 2 + 0.004, H, hz0 + 0.004), r * 1.6); KT.rod(new V3(hx - hw / 2 - 0.004, H, hz0 - hd - 0.004), new V3(hx + hw / 2 + 0.004, H, hz0 - hd - 0.004), r * 1.6);
+  const hatch = new THREE.Group(); hatch.position.set(hx, H + 0.004, hz0 - hd); top.add(hatch); const KH = kit(hatch, wm); // hinged on its back edge
+  for (const x of [-hw / 2, hw / 2]) KH.rod(new V3(x, 0, 0), new V3(x, 0, hd), r * 1.6); for (const z of [0, hd]) KH.rod(new V3(-hw / 2, 0, z), new V3(hw / 2, 0, z), r * 1.6);
+  for (let i = 1; i < Math.round(hw / 0.025); i++) { const x = -hw / 2 + (i * hw) / Math.round(hw / 0.025); KH.rod(new V3(x, 0, 0), new V3(x, 0, hd), r); }
+  meshIn(hatch)(new RoundedBoxGeometry(0.04, 0.008, 0.012, 2, 0.003).translate(0, 0.004, hd + 0.004), mats.foam); // its tab
+  group.userData.canopy = { set: (e) => { hatch.rotation.x = -deg(105) * e; }, dur: 0.8 };
+  group.userData.ctrlPt = new V3(hx + hw / 2 + 0.04, H + 0.004, -0.03); // the hand on the top's front edge, beside the hatch
+  // inside: a wheel on its stand (left), a house (right, back), a bowl, a bottle on the right bars
+  const wr = Math.min(0.1, (H - fy) * 0.42, D * 0.3), wx = -W / 2 + 0.05 + 0.03, wy = fy + wr + 0.03, wz = cz;
+  own(new THREE.TorusGeometry(wr, 0.006, 8, 40).rotateY(Math.PI / 2).translate(wx + 0.025, wy, wz), mats.foam); own(new THREE.CylinderGeometry(wr, wr, 0.004, 40).rotateZ(Math.PI / 2).translate(wx, wy, wz), mats.foam); // the wheel: its back and rim
+  own(new THREE.CylinderGeometry(wr * 0.98, wr * 0.98, 0.05, 40, 1, true).rotateZ(Math.PI / 2).translate(wx + 0.025, wy, wz), Object.assign(mats.foam.clone(), { side: THREE.DoubleSide }));
+  own(new RoundedBoxGeometry(0.012, wy - fy, 0.03, 2, 0.004).translate(wx - 0.008, fy + (wy - fy) / 2, wz), M.dark); own(new RoundedBoxGeometry(0.03, 0.006, 0.12, 2, 0.002).translate(wx - 0.008, fy + 0.003, wz), M.dark); // its stand and foot
+  const hs = Math.min(0.13, (W - 0.2) * 0.4, (H - fy) * 0.6); own(new RoundedBoxGeometry(hs, hs * 0.8, hs, 3, 0.012).translate(W / 2 - 0.02 - hs / 2, fy + hs * 0.4, -D + 0.02 + hs / 2), new THREE.MeshStandardMaterial({ color: 0xc8a272, roughness: 0.9 })); // the wooden house
+  own(new THREE.CircleGeometry(hs * 0.22, 24).translate(W / 2 - 0.02 - hs / 2, fy + hs * 0.32, -D + 0.02 + hs + 0.0008), new THREE.MeshStandardMaterial({ color: 0x1a1a1c, roughness: 1 }));
+  own(new THREE.CylinderGeometry(0.035, 0.03, 0.022, 24).translate(0.02, fy + 0.011, -0.07), M.white); // the bowl
+  const bx = W / 2 - 0.016, by = H - 0.1; own(new THREE.CylinderGeometry(0.018, 0.018, 0.1, 20).translate(bx, by, cz + 0.06), new THREE.MeshPhysicalMaterial({ color: 0xd6eef7, roughness: 0.1, transparent: true, opacity: 0.5 })); own(new THREE.CylinderGeometry(0.004, 0.004, 0.05, 8).rotateZ(-0.6).translate(bx - 0.014, by - 0.07, cz + 0.06), M.steel); // the bottle and its spout
+}
+/* a bird cage: a tray base, bars round it with rails part way, a flat top with a ring to lift it by; a door in the front swings open on Play;
+   perches across inside and two cups. The tall one stands on a stand with casters and a shelf */
+function birdcageGeo(group, W, D, H) {
+  const M = gMats(), stand = H > 1.0, wm = wireMat(), r = 0.0022, dark = new THREE.MeshStandardMaterial({ color: 0x2c2d30, roughness: 0.5, metalness: 0.4 });
+  const ch = stand ? Math.min(0.85, H * 0.58) : H - 0.04, y0 = stand ? H - ch - 0.04 : 0, bh = 0.09;
+  if (stand) { const own = meshIn(group), KD = kit(group, dark), lx = W / 2 - 0.014, lz = 0.014; for (const x of [-lx, lx]) for (const z of [-lz, -D + lz]) { KD.rod(new V3(x, 0.045, z), new V3(x, y0, z), 0.012); own(new THREE.SphereGeometry(0.022, 14, 10).translate(x, 0.024, z), mats.tire); } own(new RoundedBoxGeometry(W - 0.03, 0.012, D - 0.03, 2, 0.004).translate(0, 0.2, -D / 2), dark); own(new RoundedBoxGeometry(W, 0.016, D, 2, 0.004).translate(0, y0 - 0.008, -D / 2), dark); } // legs on casters at the corners, a shelf, the table the cage sits on
+  const off = stand ? 0.15 : 0, cg = new THREE.Group(); cg.position.z = -off; group.add(cg); const Dc = D - off, own = meshIn(cg), K = kit(cg, wm), cz = -Dc / 2; // on its stand the cage sits back, the table's front edge before it
+  own(new RoundedBoxGeometry(W, bh, Dc, 3, 0.012).translate(0, y0 + bh / 2, cz), mats.foam); // the tray base
+  own(new RoundedBoxGeometry(W * 0.86, 0.004, 0.003, 1, 0.001).translate(0, y0 + bh * 0.4, 0.0015), M.dark); // the drawer's seam
+  const yb = y0 + bh, yt = y0 + ch, dw = Math.min(0.17, W * 0.42), dh = Math.min(0.2, (yt - yb) * 0.4), dyb = yb + Math.max(0.03, (yt - yb) * 0.28);
+  barsBox(K, W - 0.01, Dc - 0.01, yb, yt, 0.025, r, (x, f) => f === 'f' && Math.abs(x) < dw / 2 - 0.004);
+  for (const f of [0.35, 0.7]) { const y = yb + (yt - yb) * f; K.rod(new V3(-W / 2 + 0.005, y, -0.005), new V3(W / 2 - 0.005, y, -0.005), r * 1.3); K.rod(new V3(-W / 2 + 0.005, y, -Dc + 0.005), new V3(W / 2 - 0.005, y, -Dc + 0.005), r * 1.3); } // rails part way up
+  for (let x = -dw / 2; x <= dw / 2 + 0.001; x += dw / Math.round(dw / 0.025)) { K.rod(new V3(x, dyb + dh + 0.004, -0.005), new V3(x, yt, -0.005), r); K.rod(new V3(x, yb, -0.005), new V3(x, dyb - 0.004, -0.005), r); } // bars over and under the door's opening
+  for (const y of [dyb - 0.004, dyb + dh + 0.004]) K.rod(new V3(-dw / 2 - 0.004, y, -0.005), new V3(dw / 2 + 0.004, y, -0.005), r * 1.6);
+  for (const x of [-dw / 2 - 0.006, dw / 2 + 0.006]) K.rod(new V3(x, dyb - 0.004, -0.0005), new V3(x, Math.min(yt, dyb + 2 * dh + 0.01), -0.0005), r * 1.2); // the guides the door slides up in
+  own(new RoundedBoxGeometry(W - 0.004, 0.012, Dc - 0.004, 2, 0.004).translate(0, yt + 0.006, cz), dark); own(new THREE.TorusGeometry(0.03, 0.004, 8, 28).translate(0, yt + 0.042, cz), dark); own(new THREE.CylinderGeometry(0.006, 0.006, 0.014, 10).translate(0, yt + 0.012, cz), dark); // the flat top and its ring
+  const door = new THREE.Group(); door.position.set(-dw / 2, dyb, 0.004); cg.add(door); const KR = kit(door, wm); KR.rod(new V3(0, 0, 0), new V3(dw, 0, 0), r * 1.6); KR.rod(new V3(0, dh, 0), new V3(dw, dh, 0), r * 1.6); for (let x = 0; x <= dw + 0.001; x += dw / Math.round(dw / 0.025)) KR.rod(new V3(x, 0, 0), new V3(x, dh, 0), r); // the door: it slides up in front of the bars over it
+  meshIn(door)(new RoundedBoxGeometry(0.03, 0.008, 0.01, 2, 0.003).translate(dw / 2, 0.002, 0.006), dark); // its lift tab
+  const dmax = Math.min(dh * 0.9, yt - dyb - dh - 0.01); group.userData.canopy = { set: (e) => { door.position.y = dyb + dmax * e; }, dur: 0.8 };
+  group.userData.ctrlPt = new V3(dw / 2 + 0.03, dyb + dh * 0.5, 0.01 - off); // the hand on the bars beside the door as it slides up
+  const wood = new THREE.MeshStandardMaterial({ color: 0xb08a5a, roughness: 0.8 }), WK = kit(cg, wood); // perches across, at two heights and depths
+  WK.rod(new V3(-W / 2 + 0.006, yb + (yt - yb) * 0.42, cz - Dc * 0.12), new V3(W / 2 - 0.006, yb + (yt - yb) * 0.42, cz - Dc * 0.12), 0.007); WK.rod(new V3(-W / 2 + 0.006, yb + (yt - yb) * 0.64, cz + Dc * 0.15), new V3(W / 2 - 0.006, yb + (yt - yb) * 0.64, cz + Dc * 0.15), 0.007);
+  for (const sx of [-1, 1]) own(new RoundedBoxGeometry(0.05, 0.035, 0.04, 2, 0.006).translate(sx * (W / 2 - 0.04), yb + 0.05, -0.03), mats.foam); // the two cups, hooked on the front bars
+}
+/* a dog's way up onto a sofa or bed: foam stairs (three or four steps rising to the back) or a ramp, in a fabric cover with a grippy top */
+function dogstepGeo(group, W, D, H) {
+  const own = meshIn(group), pad = new THREE.MeshStandardMaterial({ color: 0x8c8a86, roughness: 1 }), ramp = (S.style || 'stairs') === 'ramp';
+  if (!ramp) { const n = H > 0.45 ? 4 : 3, dz = D / n, h = H / n;
+    for (let i = 0; i < n; i++) { const y = (i + 1) * h, z0 = -i * dz; own(new RoundedBoxGeometry(W, y, dz + (i < n - 1 ? 0.002 : 0), 3, 0.012).translate(0, y / 2, z0 - dz / 2), mats.foam); own(new RoundedBoxGeometry(W - 0.03, 0.004, dz - 0.03, 2, 0.002).translate(0, y + 0.002, z0 - dz / 2), pad); } // each step a block from the floor, a grippy pad on its tread
+    group.userData.palmPt = new V3(0, H + 0.004, -D + dz / 2 + 0.02); return; }
+  const top = Math.min(0.28, D * 0.28), sl = D - top, sh = new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(sl, H), new THREE.Vector2(D, H), new THREE.Vector2(D, 0)]); // the side profile: a slope up to a landing
+  const g = new THREE.ExtrudeGeometry(sh, { depth: W, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006, bevelSegments: 2 }); g.rotateY(Math.PI / 2); g.translate(-W / 2, 0, 0); g.computeVertexNormals(); // laid along -z: low at the front
+  own(g, mats.foam);
+  const a = Math.atan2(H, sl), L = Math.hypot(sl, H); for (let i = 1; i < 9; i++) { const f = i / 9; own(new RoundedBoxGeometry(W - 0.04, 0.006, 0.02, 2, 0.002).rotateX(a).translate(0, H * f + 0.004 * Math.cos(a), -sl * f - 0.004 * Math.sin(a) * 0), pad); } // grip strips across the slope
+  own(new RoundedBoxGeometry(W - 0.03, 0.004, top - 0.03, 2, 0.002).translate(0, H + 0.008, -sl - top / 2), pad); // the landing's pad
+  group.userData.palmPt = new V3(0, H + 0.012, -sl - top / 2);
+}
+for (const k of ['hamster', 'birdcage', 'dogstep']) NEWK.add(k);
+Object.assign(NEWGEO, { hamster: hamsterGeo, birdcage: birdcageGeo, dogstep: dogstepGeo });
