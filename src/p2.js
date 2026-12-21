@@ -523,6 +523,11 @@ const PRESETS = {
   ballGolf: { name: '골프공', en: 'Golf ball', shape: 'box', look: 'ball', style: 'golf', w: 43, d: 43, h: 43, place: 'hand', face: 'front', ctrl: 21, action: 'press', noCtrl: true },
   ballPing: { name: '탁구공', en: 'Ping-pong ball', shape: 'box', look: 'ball', style: 'ping', w: 40, d: 40, h: 40, place: 'hand', face: 'front', ctrl: 20, action: 'press', noCtrl: true },
   ballBowl: { name: '볼링공', en: 'Bowling ball', shape: 'box', look: 'ball', style: 'bowl', w: 218, d: 218, h: 218, place: 'hand', face: 'front', ctrl: 109, action: 'press', noCtrl: true },
+  pitch: { name: '축구장', en: 'Football pitch', shape: 'box', look: 'pitch', w: 105000, d: 68000, h: 2440, place: 'floor', face: 'top', ctrl: 0, action: 'press', noCtrl: true, noHand: true }, // 105 x 68 m, a goal at each end
+  bcourt: { name: '농구 코트', en: 'Basketball court', shape: 'box', look: 'bcourt', w: 28000, d: 15000, h: 3950, place: 'floor', face: 'top', ctrl: 0, action: 'press', noCtrl: true, noHand: true },
+  bdcourt: { name: '배드민턴 코트', en: 'Badminton court', shape: 'box', look: 'bdcourt', w: 6100, d: 13400, h: 1550, place: 'floor', face: 'top', ctrl: 0, action: 'press', noCtrl: true, noHand: true },
+  racketB: { name: '배드민턴 라켓', en: 'Badminton racket', shape: 'box', look: 'racket', style: 'bad', w: 230, d: 20, h: 665, place: 'hand', face: 'front', ctrl: 100, action: 'press', noCtrl: true },
+  pbat: { name: '탁구채', en: 'Table-tennis bat', shape: 'box', look: 'racket', style: 'ping', w: 152, d: 25, h: 258, place: 'hand', face: 'front', ctrl: 100, action: 'press', noCtrl: true },
   bowlane: { name: '볼링 레인', en: 'Bowling lane', shape: 'box', look: 'bowlane', w: 1700, d: 25000, h: 2000, place: 'floor', face: 'front', ctrl: 400, action: 'press', noCtrl: true, noHand: true }, // the approach, the 18.29 m lane, ten pins at the end
   atarget: { name: '양궁 과녁 (70m·122cm)', en: 'Archery target (70 m, 122 cm face)', shape: 'box', look: 'atarget', w: 1300, d: 900, h: 2000, place: 'floor', face: 'front', ctrl: 1300, action: 'press', noCtrl: true, noHand: true },
   pistol: { name: '사격 권총 (10m 공기권총)', en: 'Air pistol (10 m)', shape: 'box', look: 'pistol', w: 50, d: 300, h: 160, place: 'hand', face: 'front', ctrl: 60, action: 'press', noCtrl: true }, // sport shooting, held by the grip
@@ -740,7 +745,13 @@ const FAMILIES = {
   tapeR: { ko: '테이프', en: 'Tape roll', sizes: [['tapeRD', '다꾸용', 'Washi'], ['tapeRS', '기본', 'Standard'], ['tapeRL', '대', 'Wide'], ['tapeRP', '택배용', 'Packing']] },
   glue: { ko: '풀', en: 'Glue', sizes: [['glueL', '물풀', 'Liquid'], ['glueS', '딱풀', 'Stick'], ['glueW', '목공풀', 'Wood']] },
   ruler: { ko: '자', en: 'Ruler', sizes: [['ruler10', '10cm', '10 cm'], ['ruler15', '15cm', '15 cm'], ['ruler30', '30cm', '30 cm'], ['rulerSq', '사각', 'Square']] },
-  ball: { ko: '공', en: 'Ball', sizes: [['ballSoc', '축구공', 'Football'], ['ballBas', '농구공', 'Basketball'], ['ballTen', '테니스공', 'Tennis ball'], ['ballShu', '셔틀콕', 'Shuttlecock'], ['ballGolf', '골프공', 'Golf ball'], ['ballPing', '탁구공', 'Ping-pong ball'], ['ballBowl', '볼링공', 'Bowling ball']] },
+  sSoccer: { ko: '축구', en: 'Football', sizes: [['ballSoc', '축구공', 'Ball'], ['goal', '축구 골대', 'Goal'], ['pitch', '축구장', 'Pitch']] },
+  sBasket: { ko: '농구', en: 'Basketball', sizes: [['ballBas', '농구공', 'Ball'], ['hoop', '농구 골대', 'Hoop'], ['bcourt', '농구 코트', 'Court']] },
+  sTennis: { ko: '테니스', en: 'Tennis', sizes: [['ballTen', '테니스공', 'Ball'], ['racket', '테니스 라켓', 'Racket'], ['tennis', '테니스 코트', 'Court']] },
+  sBadm: { ko: '배드민턴', en: 'Badminton', sizes: [['ballShu', '셔틀콕', 'Shuttlecock'], ['racketB', '배드민턴 라켓', 'Racket'], ['bdcourt', '배드민턴 코트', 'Court']] },
+  sPing: { ko: '탁구', en: 'Table tennis', sizes: [['ballPing', '탁구공', 'Ball'], ['pbat', '탁구채', 'Bat'], ['pingpong', '탁구대', 'Table']] },
+  sGolf: { ko: '골프', en: 'Golf', sizes: [['ballGolf', '골프공', 'Ball']] },
+  sBowl: { ko: '볼링', en: 'Bowling', sizes: [['ballBowl', '볼링공', 'Ball'], ['bowlane', '볼링 레인', 'Lane']] },
   archery: { ko: '양궁', en: 'Archery', sizes: [['bow', '활', 'Bow'], ['atarget', '과녁 70m', 'Target 70 m']] },
   shoot: { ko: '사격', en: 'Sport shooting', sizes: [['pistol', '권총 10m', 'Pistol 10 m'], ['rifle50', '소총 50m', 'Rifle 50 m'], ['rifle300', '장거리 300m', 'Long range 300 m']] },
   sauna: { ko: '사우나', en: 'Sauna', sizes: [['hsauna', '반신욕', 'Half-body'], ['sauna1', '1인', '1 person'], ['sauna2', '2~3인', '2–3 people']] },
@@ -760,7 +771,6 @@ const FAMILIES = {
   watch: { ko: '시계', en: 'Watch', sizes: [['watchA', '손목시계', 'Wristwatch'], ['watchSq', '스마트워치 사각', 'Smartwatch, square'], ['watchR', '스마트워치 원형', 'Smartwatch, round']] },
   charger: { ko: '3in1 충전기', en: '3-in-1 charger', sizes: [['chargerF', '패드형', 'Pad'], ['chargerS', '스탠드형', 'Stand']] },
   plant: { ko: '화분', en: 'Potted plant', last: 'plantM', sizes: [['plantS', '소', 'Small'], ['plantM', '중', 'Medium'], ['plantL', '대', 'Large']] },
-  racket: { ko: '라켓', en: 'Racket', sizes: [['racket', '테니스 라켓', 'Tennis racket'], ['bugzap', '전기 모기채', 'Electric fly swatter']] },
   shower: { ko: '샤워기', en: 'Shower', sizes: [['showerH', '슬라이드바', 'Hand shower on rail'], ['showerR', '해바라기', 'Rain shower column']] },
 };
 const groupOf = (k) => { const f = Object.keys(FAMILIES).find((n) => FAMILIES[n].sizes.some((x) => x[0] === k)); return PRESET_GROUPS.findIndex(([, keys]) => keys.includes(k) || (f && keys.includes(`fam:${f}`))); }; // the category a product sits in
@@ -788,11 +798,11 @@ const PRESET_GROUPS = [
   [['웨어러블', 'Wearables'], ['glasses', 'sunglasses', 'cap', 'helmet', 'airbuds', 'airmax', 'ring', 'fam:watch', 'pinmic', 'clipmic', 'headset', 'boneph', 'earhook', 'earbud', 'tshirt']],
   [['가방·수납', 'Bags & storage'], ['wallet', 'fam:pouch', 'pencase', 'ecobag', 'hobo', 'backpack', 'fam:luggage', 'shoptrolley', 'cart', 'wagon', 'boxcart', 'handtruck', 'fam:parcel', 'trolley', 'crate']],
   [['욕실', 'Bathroom'], ['toilet', 'bidet', 'basin', 'showerbooth', 'fam:tub', 'fspa', 'fam:sauna', 'fam:shower', 'fam:bathshelf', 'ebrush', 'fam:shaver', 'fam:comb', 'fam:hmirror', 'fam:troll']],
-  [['홈·소품', 'Home & objects'], ['tray', 'fam:livingbox', 'fam:cooler', 'fam:safe', 'fam:plant', 'fam:rose', 'fam:wclock', 'chime', 'fam:doorhook', 'fam:ustand', 'spice', 'perfume', 'candle', 'fam:bbq', 'fam:swimring', 'hfan', 'tent', 'fam:tissue', 'fam:babybath', 'fam:changer']],
+  [['홈·소품', 'Home & objects'], ['tray', 'fam:livingbox', 'fam:cooler', 'fam:safe', 'fam:plant', 'fam:rose', 'fam:wclock', 'chime', 'fam:doorhook', 'fam:ustand', 'spice', 'bugzap', 'perfume', 'candle', 'fam:bbq', 'fam:swimring', 'hfan', 'tent', 'fam:tissue', 'fam:babybath', 'fam:changer']],
   [['펫', 'Pets'], ['petcarrier', 'fam:petbowl', 'fam:cattower', 'fam:litter', 'fam:cratew', 'feeder', 'fam:hamster', 'fam:birdcage', 'fam:dogstep', 'fam:fishtank']],
   [['문구·사무', 'Stationery & office'], ['fam:penhold', 'cardhold', 'nameplate', 'calc', 'magnif', 'fam:cutter', 'fam:tapeR', 'fam:glue', 'fam:ruler', 'tmeas', 'fam:tapeF', 'scissors', 'fam:calendar', 'fam:printer', 'fam:deskphone', 'fam:wboard', 'fam:pscreen', 'fam:remote', 'cupdisp']],
   [['공공 시설', 'Public'], ['atm', 'vending', 'elevcall', 'doorlock', 'fam:cctv', 'extg', 'traffic', 'fam:sign', 'fam:wbanner', 'kiosk', 'pos', 'fam:cardterm', 'fam:ordertab', 'pager', 'servebot', 'conveyor', 'phonebooth', 'evcharger', 'fuelpump', 'podium', 'fam:vitrine', 'strap', 'busbell', 'fam:pubbin', 'ausbin', 'fam:wheelie', 'hoodbin']],
-  [['스포츠', 'Sports'], ['fam:ball', 'bowlane', 'fam:racket', 'pingpong', 'tennis', 'hoop', 'goal', 'yogamat', 'treadmill', 'pullup', 'barre', 'vault', 'hjump', 'pslide', 'fam:archery', 'fam:shoot']],
+  [['스포츠', 'Sports'], ['fam:sSoccer', 'fam:sBasket', 'fam:sTennis', 'fam:sBadm', 'fam:sPing', 'fam:sGolf', 'fam:sBowl', 'yogamat', 'treadmill', 'pullup', 'barre', 'vault', 'hjump', 'pslide', 'fam:archery', 'fam:shoot']],
   [['의료·건강', 'Medical & care'], ['massage', 'fam:mbed', 'overbed', 'cane', 'fam:crutch', 'rollator', 'fam:cast', 'syringe', 'dental', 'optable', 'petri', 'flask', 'beaker']],
   [['건축', 'Architecture'], ['door', 'fam:arch', 'window', 'stairs', 'rail']],
   [['탈것·이동', 'Getting around'], ['fam:bike', 'kick', 'scooter', 'jetski', 'yacht', 'skateboard', 'fam:stroller', 'carseat', 'swheel']],

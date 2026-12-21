@@ -275,7 +275,7 @@ function setNum(id, v) { const el = $(id); if (document.activeElement !== el) el
 let dimR = null;
 const NO_CTRL = new Set(['tocup', 'racket', 'crate', 'skateboard', 'pingpong', 'tennis', 'hoop', 'goal', 'boneph', 'earhook', 'earbud', 'umbrella', 'console', 'ladder', 'cardterm', 'beer', 'pet', 'servebot', 'dishwasher', 'lightswitch', 'atm', 'vending', 'elevcall', 'doorlock', 'kiosk', 'book', 'frame', 'banner', 'aboard', 'signstand', 'snowman', 'teddy', 'pan', 'pot', 'kettle', 'cushion', 'pencase', 'lipstick', 'tube', 'cream', 'plate', 'dish', 'bowl', 'jar', 'plinthp', 'wallac', 'window', 'pendant', 'armlamp', 'monitor', 'pillow', 'shelf', 'dmirror', 'tv', 'ledmask']); // nothing on them to press: no controls section at all
 /* slider range and step that suit the product's size: 1 mm for hand-held things, 5 mm for appliances, 10 mm for furniture */
-const dimScale = (big) => (big <= 1000 && rowProp() ? { min: 1, max: 1000, step: 1 } /* mockup solids: up to a metre on the slider */ : big <= 300 ? { min: 1, max: 300, step: 1 } : big <= 1000 ? { min: 10, max: 1500, step: 5 } : big <= 3000 ? { min: 10, max: 3000, step: 10 } : { min: 100, max: 30000, step: 50 });
+const dimScale = (big) => (big <= 1000 && rowProp() ? { min: 1, max: 1000, step: 1 } /* mockup solids: up to a metre on the slider */ : big <= 300 ? { min: 1, max: 300, step: 1 } : big <= 1000 ? { min: 10, max: 1500, step: 5 } : big <= 3000 ? { min: 10, max: 3000, step: 10 } : big <= 30000 ? { min: 100, max: 30000, step: 50 } : { min: 1000, max: 150000, step: 100 });
 const RING_DIMS = { w: { min: 1, max: 12, step: 0.5 }, d: { min: 0.8, max: 4, step: 0.1 }, h: { min: 0, max: 12, step: 0.5 } };
 const furnHintText = () => ({
   toilet: L('H는 변기 시트 윗면 높이예요(보통 40~43cm). D는 벽에서 앞끝까지예요.', 'H is the top of the seat (usually 40–43 cm). D runs from the wall to the front.'),
@@ -1223,16 +1223,49 @@ function stylusStep() { // a drawing tablet in use: its pen in the right hand, t
     stylusMesh = g; hands[0].g.add(g); }
   const sc = hands[0].g.scale.x || 1; stylusMesh.scale.setScalar(1 / sc); stylusMesh.position.copy(st.nib); stylusMesh.quaternion.setFromUnitVectors(new V3(0, 1, 0), st.d.clone().negate()); // from the nib back up through the fingers
 }
-let sportProp = null;
-function sportBallMesh(kind) { const r = kind === 'basket' ? 0.12 : 0.11, m = new THREE.MeshPhysicalMaterial({ color: kind === 'basket' ? 0xd9622b : 0xf4f4f2, map: ballTex(kind), roughness: kind === 'basket' ? 0.85 : 0.45 }), x = new THREE.Mesh(new THREE.SphereGeometry(r, 48, 32), m); x.castShadow = true; x.userData.r = r; x.userData.kind = kind; return x; }
-function sportPropStep() { // supporting props (hidden with the support): a football on the ground at the feet before a goal; a basketball in the hand at a hoop
-  const goal = S.source === 'box' && S.look === 'goal', hoop = S.source === 'box' && S.look === 'hoop', want = !S.supOff && human.visible && (goal || (hoop && S.mode === 'use')) ? (goal ? 'soccer' : 'basket') : null;
-  if (sportProp && (!want || sportProp.userData.kind !== want)) { sportProp.parent && sportProp.parent.remove(sportProp); sportProp.geometry.dispose(); sportProp = null; }
-  if (!want) return;
-  if (!sportProp) { sportProp = sportBallMesh(want); human.add(sportProp); }
-  const r = sportProp.userData.r;
-  if (goal) { const k = 1 / (human.scale.x || 1); sportProp.scale.setScalar(k); sportProp.position.set(-0.1 * k, r * k, 0.32 * k); } // just ahead of the right foot
-  else if (S._ballC) { const k = 1 / (human.scale.x || 1); sportProp.scale.setScalar(k); sportProp.position.copy(S._ballC).multiplyScalar(k); } // in both hands in front of the chest
+/* sport supports (hidden with the support): what goes with the picked thing of a sport, in the person's frame. A ball in the hands: its goal or
+   hoop behind them. At a goal: the ball at the kicker's feet, and a goalkeeper on the line holding a ball. At a hoop: a basketball in both
+   hands. With a racket or a bat: its ball (or shuttle) in the other hand. The big field itself stays out unless it is the thing picked */
+const SPORTG = new THREE.Group(); scene.add(SPORTG);
+const SPORT = { key: '', keeper: null, kKey: '', hand: null };
+function sportBallMesh(kind) { const r = { basket: 0.12, soccer: 0.11, tennis: 0.0335, ping: 0.02, shuttle: 0.03 }[kind] || 0.11;
+  if (kind === 'shuttle') { const g = new THREE.Group(), w = new THREE.MeshStandardMaterial({ color: 0xf6f6f2, roughness: 0.6 }); g.add(new THREE.Mesh(new THREE.SphereGeometry(0.0125, 16, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), w)); g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.033, 0.013, 0.06, 20, 1, true).translate(0, 0.03, 0), Object.assign(w.clone(), { side: THREE.DoubleSide, transparent: true, opacity: 0.92 }))); g.userData.r = r; return g; } // cork down, the skirt up
+  const m = new THREE.MeshPhysicalMaterial({ color: kind === 'basket' ? 0xd9622b : kind === 'tennis' ? 0xd5e33b : 0xf4f4f2, map: kind === 'basket' || kind === 'soccer' ? ballTex(kind) : null, roughness: kind === 'basket' || kind === 'tennis' ? 0.85 : 0.45 }), x = new THREE.Mesh(new THREE.SphereGeometry(r, 48, 32), m); x.castShadow = true; x.userData.r = r; return x; }
+function sportWant() { if (S.source !== 'box' || S.supOff || !human.visible) return '';
+  if (S.look === 'ball') return S.style === 'soccer' ? 'goalBack' : S.style === 'basket' ? 'hoopBack' : '';
+  if (S.look === 'goal') return 'kick'; if (S.look === 'hoop') return S.mode === 'use' ? 'hoopBall' : 'hoopFeet';
+  if (S.look === 'racket') return S.style === 'tennis' ? 'hand:tennis' : S.style === 'bad' ? 'hand:shuttle' : S.style === 'ping' ? 'hand:ping' : '';
+  return ''; }
+function sportClear() { for (const c of [...SPORTG.children]) { SPORTG.remove(c); c.traverse((m) => m.geometry && m.geometry.dispose()); } if (SPORT.hand) { SPORT.hand.parent && SPORT.hand.parent.remove(SPORT.hand); SPORT.hand = null; } }
+function keeperBuild() { // the person again, turned round on the goal line, the arms round a ball held at the chest
+  const pose = S.pose; if (!pose || !pose.P || !pose.arms || pose.arms.length < 2) return null;
+  const A = S.A, HD = A.hd, r = 0.11, pad = HD.palmT / 2 + 0.003, a0 = pose.arms[0].sh, a1 = pose.arms[1].sh, cx = (a0.x + a1.x) / 2;
+  const C = new V3(cx, (a0.y + a1.y) / 2 - 0.32, Math.max(a0.z, a1.z) + 0.1 + r + 0.08);
+  const arms = pose.arms.map((a) => { const s = Math.sign(a.sh.x - cx) || 1, F = handFrame(new V3(-s, 0, 0), new V3(0, 0.2, 1)), W = C.clone().add(new V3(s * (r + pad), 0, -0.15 * r)).addScaledVector(F.y, -0.5 * HD.palmLen), ik = armIK(a.sh, W, A, new V3(s * 0.6, -1, -0.3)); return { ...a, el: ik.el, wr: ik.wr, q: F.q, hp: ballWrapPose(HD, r) }; });
+  if (SPORT.hand) SPORT.hand.visible = false;
+  applyPose({ P: pose.P, arms }); human.updateMatrixWorld(true); const g = human.clone(true);
+  g.traverse((m) => { if (m.isLine || m.isSprite || m.isPoints) { m.visible = false; return; } if (m.isMesh) { m.geometry = m.geometry.clone(); m.geometry.computeBoundingSphere(); m.geometry.computeBoundingBox(); m.frustumCulled = false; } });
+  applyPose(pose); human.updateMatrixWorld(true);
+  if (SPORT.hand) SPORT.hand.visible = true;
+  const b = sportBallMesh('soccer'); b.position.copy(C); b.scale.setScalar(1 / (human.scale.x || 1)); g.add(b); g.userData.keeper = true; return g; }
+function sportPropStep() {
+  if (typeof CMP !== 'undefined' && CMP.busy) return;
+  const want = sportWant();
+  if (want !== SPORT.key) { sportClear(); SPORT.key = want; SPORT.kKey = '';
+    if (want === 'goalBack') { const g = new THREE.Group(); withWhite(() => goalGeo(g, 7.32, 2.0, 2.44)); g.position.set(0, 0, -4); SPORTG.add(g); } // the goal 4 m behind
+    if (want === 'hoopBack') { const g = new THREE.Group(); hoopGeo(g, 1.8, 2.3, 3.95); g.position.set(0, 0, -2.6); SPORTG.add(g); }
+    if (want === 'kick') { const b = sportBallMesh('soccer'); b.position.set(-0.1, b.userData.r, 0.3); SPORTG.add(b); }
+    if (want === 'hoopFeet') { const b = sportBallMesh('basket'); b.position.set(-0.12, b.userData.r, 0.3); SPORTG.add(b); }
+    if (want === 'hoopBall') { const b = sportBallMesh('basket'); b.userData.hold = true; SPORTG.add(b); }
+    if (want.startsWith('hand:')) { SPORT.hand = sportBallMesh(want.slice(5)); hands[1].g.add(SPORT.hand); } }
+  SPORTG.visible = !!want; if (SPORT.keeper && want !== 'kick') SPORT.keeper.visible = false; if (!want) return;
+  SPORTG.position.copy(human.position); SPORTG.quaternion.copy(human.quaternion);
+  for (const c of SPORTG.children) if (c.userData.hold && S._ballC) c.position.copy(S._ballC).multiplyScalar(human.scale.x || 1);
+  if (SPORT.hand) { const HD = S.A.hd, sc = hands[1].g.scale.x || 1, r = SPORT.hand.userData.r; SPORT.hand.scale.setScalar(1 / sc); SPORT.hand.position.set(-(HD.palmT / 2 + r * 0.8), 0.55 * HD.palmLen, 0.01); } // in the left palm
+  if (want === 'kick') { const k = [S.persona, S.height, S.bmi, S.scale, S.w, S.d, S.h, S.mode].join('|');
+    if (k !== SPORT.kKey) { SPORT.kKey = k; if (SPORT.keeper) { scene.remove(SPORT.keeper); SPORT.keeper.traverse((m) => m.geometry && m.geometry.dispose()); } SPORT.keeper = keeperBuild(); if (SPORT.keeper) scene.add(SPORT.keeper); }
+    if (SPORT.keeper) { product.updateMatrixWorld(true); SPORT.keeper.position.copy(holder.localToWorld(new V3(0, 0, -0.7))); holder.getWorldQuaternion(SPORT.keeper.quaternion); SPORT.keeper.scale.copy(human.scale); SPORT.keeper.visible = true; } }
+  else if (SPORT.keeper) SPORT.keeper.visible = false;
 }
 function handThingStep() {
   stylusStep(); sportPropStep();

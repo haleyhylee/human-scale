@@ -4029,6 +4029,7 @@ function wiredBudGeo(group, W, D, H) {
 }
 /* rackets, held at the grip (H the whole length; the head at the top) */
 function racketGeo(group, W, D, H) {
+  if (S.style === 'bad' || S.style === 'ping') return racket2Geo(group, W, D, H);
   const own = meshIn(group), cz = -D / 2, bug = S.style === 'bug', hl = bug ? H * 0.42 : H * 0.3, hdL = bug ? H - hl : H * 0.49, ry = H - hdL / 2, rw = W / 2, rh = hdL / 2; // a tennis racket: the head about half its length (34 of 68.5 cm), an open throat between it and the grip
   const frame = bug ? mats.foam : Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.35, metalness: 0.2 }), { color: mats.foam.color }), grip = new THREE.MeshStandardMaterial({ color: bug ? 0x2a2b2e : 0x1d1e20, roughness: 0.8 }); // a black wrapped grip
   own(new THREE.CylinderGeometry(0.014, 0.016, hl - 0.004, 12).translate(0, (hl + 0.012) / 2 - 0.004, cz), grip); own(new THREE.CylinderGeometry(0.018, 0.018, 0.012, 8).translate(0, 0.006, cz), grip); // the grip and its butt
@@ -4052,6 +4053,23 @@ function racketGeo(group, W, D, H) {
   const str = new THREE.MeshStandardMaterial({ color: bug ? 0xb9bcc0 : 0xf4f1e6, metalness: bug ? 0.7 : 0, roughness: 0.4 }), n = bug ? 22 : 16;
   for (let i = 1; i < n; i++) { const x = -rw + t + (2 * (rw - t) * i) / n, hy = bug ? rh - t : (rh - t) * Math.sqrt(Math.max(0, 1 - (x / (rw - t)) ** 2)); if (hy > 0.004) own(rodGeo(new V3(x, ry - hy, cz), new V3(x, ry + hy, cz), bug ? 0.0006 : 0.0008), str); }
   const m = bug ? 28 : 20; for (let i = 1; i < m; i++) { const y = -rh + t + (2 * (rh - t) * i) / m, hx = bug ? rw - t : (rw - t) * Math.sqrt(Math.max(0, 1 - (y / (rh - t)) ** 2)); if (hx > 0.004) own(rodGeo(new V3(-hx, ry + y, cz), new V3(hx, ry + y, cz), bug ? 0.0006 : 0.0008), str); } // the strings (a fly swatter: a fine wire grid)
+}
+/* a badminton racket (a long thin shaft, a small oval head strung tight, a towel grip) or a table-tennis bat (a round wooden blade, red rubber one side
+   and black the other, a flared wooden handle) */
+function racket2Geo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, ping = S.style === 'ping', grip = new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.85 });
+  if (ping) { const hl = Math.min(0.1, H * 0.38), br = Math.min(W / 2, (H - hl) / 2 + 0.01), by = H - br, wood = new THREE.MeshStandardMaterial({ color: 0xd8b07a, roughness: 0.55 });
+    own(new THREE.CylinderGeometry(br, br, 0.0058, 48).rotateX(Math.PI / 2).translate(0, by, cz), wood); // the blade
+    own(new THREE.CylinderGeometry(br - 0.002, br - 0.002, 0.002, 48).rotateX(Math.PI / 2).translate(0, by, cz + 0.004), mats.foam); own(new THREE.CylinderGeometry(br - 0.002, br - 0.002, 0.002, 48).rotateX(Math.PI / 2).translate(0, by, cz - 0.004), new THREE.MeshStandardMaterial({ color: 0x1b1b1d, roughness: 0.7 })); // the rubbers: the product colour (red by tradition) one side, black the other
+    own(new RoundedBoxGeometry(0.026, hl + 0.02, 0.022, 3, 0.008).translate(0, (hl + 0.02) / 2, cz), wood); own(new THREE.BoxGeometry(0.03, 0.012, 0.024).translate(0, hl + 0.008, cz), wood); // the handle, flared under the blade
+    return; }
+  const hl = H * 0.3, hdL = Math.min(0.23, H * 0.34), hw = Math.min(W, 0.2), ry = H - hdL / 2, frame = Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.35, metalness: 0.2 }), { color: mats.foam.color });
+  own(new THREE.CylinderGeometry(0.012, 0.0135, hl, 12).translate(0, hl / 2, cz), grip); // the towel grip
+  own(new THREE.CylinderGeometry(0.0035, 0.0035, H - hdL - hl + 0.01, 8).translate(0, (hl + H - hdL) / 2, cz), new THREE.MeshStandardMaterial({ color: 0x2b2d31, roughness: 0.4, metalness: 0.5 })); // the shaft
+  const pts = []; for (let i = 0; i <= 64; i++) { const a = (i / 64) * Math.PI * 2; pts.push(new V3(Math.sin(a) * hw / 2, ry + Math.cos(a) * hdL / 2, cz)); } own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 96, 0.0035, 8, true), frame); // the oval head
+  const str = new THREE.MeshStandardMaterial({ color: 0xf4f1e6, roughness: 0.4 }), a2 = hw / 2 - 0.003, b2 = hdL / 2 - 0.003;
+  for (let i = 1; i < 14; i++) { const x = -a2 + (2 * a2 * i) / 14, hy = b2 * Math.sqrt(Math.max(0, 1 - (x / a2) ** 2)); if (hy > 0.004) own(rodGeo(new V3(x, ry - hy, cz), new V3(x, ry + hy, cz), 0.0005), str); }
+  for (let i = 1; i < 18; i++) { const y = -b2 + (2 * b2 * i) / 18, hx = a2 * Math.sqrt(Math.max(0, 1 - (y / b2) ** 2)); if (hx > 0.004) own(rodGeo(new V3(-hx, ry + y, cz), new V3(hx, ry + y, cz), 0.0005), str); } // the strings
 }
 /* a milk crate: walls of a diagonal lattice between a solid ribbed top band (a hand hole in each side) and a solid bottom band, a lip round the top,
    ribbed corner posts, a grid floor; all one mesh in the product colour */
@@ -6077,7 +6095,7 @@ function handleGrip(HD) {
   const rod = g.rod;
   return { kind: 'handle', sh: g.sh, hp: { f: g.f, tm: hp.tm, tq: hp.tq, t: hp.t }, rel: new THREE.Matrix4().makeBasis(new V3(-1, 0, 0), new V3(0, 0, -1), new V3(0, -1, 0)).setPosition(rod.x + Q.x, rod.y + Q.z, rod.z + Q.y) };
 }
-const hoopBall = () => S.source === 'box' && S.look === 'hoop' && S.mode === 'use' && !S.supOff && S.place === 'floor';
+const hoopBall = () => S.source === 'box' && S.look === 'hoop' && !S.supOff && S.place === 'floor';
 const ballWrapPose = (HD, r) => { const R = r + HD.palmT / 2, phi = Math.max(0, (0.5 * HD.palmLen - 0.15 * r) / R); // each joint bent by its share of the ball's curve, so the fingers lie round it
   return { f: HD.fingers.map((f) => { const L = f.L; return [phi + L[0] / (2 * R) + 0.05, (L[0] + L[1]) / (2 * R), (L[1] + L[2]) / (2 * R)]; }), tm: new V3(0.1, 0.8, -0.6).normalize(), tq: new V3(0.5, 0, 0.86).normalize(), t: [deg(10), deg(14)] }; };
 function twoHandHold(P) { // a box too big for one hand: upright in front of the chest, both hands on its sides (body frame)
@@ -6189,7 +6207,7 @@ function shelfTop() {
 }
 /* how far the toes stay from big things on the floor (m): room to stand back, and for a door to swing past */
 const ORDER_SIDE = 0.38; const orderSide = () => S.source === 'box' && S.look === 'ordertab' && S.place === 'table' && !carried(); // the diner sits 40 cm to the tablet's side, their place in front of them clear for the food
-const APPLIANCE_GAP = { atarget: 1.6, conveyor: 0.12, crutch: -0.19, barre: 0.26, hjump: 0.6, vault: 0.5, pullup: 0.35, rail: 0.22, shoecab: 0.12, safe: 0.14, fishtank: 0.1, busbell: 0.3, binchute: 0.28, foodrfid: 0.18, display: 0.25, rollator: 0.02, foldchair: 0.35, styler: 0.32, tent: 0.35, loft: 0.3, plant: 0.3, phonebooth: -0.42, showerbooth: -0.65, patio: 0.45, sunbed: 0.3, rack: 0.25, evcharger: 0.42, fuelpump: 0.4, podium: 0.06, pingpong: 0.3, tennis: 0.5, hoop: 0.4, goal: 0.6, crate: 0.15, cane: -0.06, umbrellaL: -0.06, piano: 0.12, wagon: 0.08, boxcart: 0.06, handtruck: 0.06, ladder: 0.25, cart: 0.14, shoptrolley: 0.08, servebot: 0.25, dishwasher: 0.04, locker: 0.32, shelf: 0.12, bathshelf: 0.1, atm: 0.25, vending: 0.3, kiosk: 0.45, pendant: 0.5, banner: 1.1, aboard: 0.85, signstand: 0.85, fmirror: 1.0, bed: 0.35, fridge: 0.32, washer: 0.16, standac: 0.38, airpurifier: 0.1, bin: 0.12, fwaste: 0.12, purifier: 0.25, door: 0.16, luggage: 0.03, wardrobe: 0.3, trolley: 0.18, stroller: 0.12, floorlamp: 0.12 };
+const APPLIANCE_GAP = { atarget: 1.6, conveyor: 0.12, crutch: -0.19, barre: 0.26, hjump: 0.6, vault: 0.5, pullup: 0.35, rail: 0.22, shoecab: 0.12, safe: 0.14, fishtank: 0.1, busbell: 0.3, binchute: 0.28, foodrfid: 0.18, display: 0.25, rollator: 0.02, foldchair: 0.35, styler: 0.32, tent: 0.35, loft: 0.3, plant: 0.3, phonebooth: -0.42, showerbooth: -0.65, patio: 0.45, sunbed: 0.3, rack: 0.25, evcharger: 0.42, fuelpump: 0.4, podium: 0.06, pingpong: 0.3, tennis: 0.5, hoop: 0.4, goal: 5, crate: 0.15, cane: -0.06, umbrellaL: -0.06, piano: 0.12, wagon: 0.08, boxcart: 0.06, handtruck: 0.06, ladder: 0.25, cart: 0.14, shoptrolley: 0.08, servebot: 0.25, dishwasher: 0.04, locker: 0.32, shelf: 0.12, bathshelf: 0.1, atm: 0.25, vending: 0.3, kiosk: 0.45, pendant: 0.5, banner: 1.1, aboard: 0.85, signstand: 0.85, fmirror: 1.0, bed: 0.35, fridge: 0.32, washer: 0.16, standac: 0.38, airpurifier: 0.1, bin: 0.12, fwaste: 0.12, purifier: 0.25, door: 0.16, luggage: 0.03, wardrobe: 0.3, trolley: 0.18, stroller: 0.12, floorlamp: 0.12 };
 function planHands() {
   const A = S.A, HD = A.hd; FOOT.on = false; STANCE.w = S.look === 'skateboard' && ladderOn() ? clamp((S.w / 1000 / 2 - 0.17) * S.scale - 0.065, 0.1, 0.26) : 0; // on a skateboard: a foot over each truck, the whole foot on the flat of the deck (not up on the kicktails)
   S.handRest = A.seated ? flatPose() : restPose(); // seated, the hands lie flat on the thighs (or on the beanbag)
@@ -6223,7 +6241,7 @@ function planHands() {
   }
   if (S.place === 'hand') {
     const kind = handKind(), P = dims();
-    if (S.look === 'racket' && S.source === 'box') { const hl = P.H * (S.style === 'bug' ? 0.38 : 0.3); S.plan = objectGrip(HD, { W: 0.03 * S.scale, D: 0.03 * S.scale, H: P.H }, true, 0.5 - (hl * 0.5) / P.H); S.plan.swap = false; } // the fist round the grip
+    if (S.look === 'racket' && S.source === 'box') { const hl = P.H * (S.style === 'bug' || S.style === 'ping' ? 0.38 : 0.3); S.plan = objectGrip(HD, { W: 0.03 * S.scale, D: 0.03 * S.scale, H: P.H }, true, 0.5 - (hl * 0.5) / P.H); S.plan.swap = false; } // the fist round the grip
     else if (kind === 'cam') { const h = camHold(P); S.plan = { kind: 'cam', hp: h.hp, Hm: h.Hm, rel: h.rel }; }
     else if (kind === 'ring') S.plan = { kind: 'ring', hp: showPose() };
     else if (kind === 'clutch') S.plan = clutchHold(HD, P);

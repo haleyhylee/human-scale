@@ -531,3 +531,50 @@ function bowlaneGeo(group, W, D, H) {
 }
 DETAIL.bowlane = [];
 Object.assign(NEWGEO, { ball: sportBallGeo, bowlane: bowlaneGeo });
+/* sport fields: flat painted planes (offset so their lines never flicker into the grass), the real markings to scale */
+const fieldMat = (c, off) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: off, polygonOffsetUnits: off });
+const withWhite = (f) => { const keep = mats.foam; mats.foam = new THREE.MeshStandardMaterial({ color: 0xf4f4f2, roughness: 0.45 }); try { f(); } finally { mats.foam = keep; } }; // goals and posts drawn white whatever the product colour
+function fieldLines(own, y, off) { const white = new THREE.MeshBasicMaterial({ color: 0xffffff, polygonOffset: true, polygonOffsetFactor: off, polygonOffsetUnits: off }), w = 0.1;
+  return { L: (x0, z0, x1, z1) => { const l = Math.hypot(x1 - x0, z1 - z0); own(new THREE.PlaneGeometry(w, l).rotateX(-Math.PI / 2).rotateY(Math.atan2(x1 - x0, z1 - z0)).translate((x0 + x1) / 2, y, (z0 + z1) / 2), white); },
+    arc: (x, z, r, a0, a1) => own(new THREE.RingGeometry(r - w / 2, r + w / 2, 72, 1, a0, a1 - a0).rotateX(-Math.PI / 2).translate(x, y, z), white),
+    dot: (x, z, r) => own(new THREE.CircleGeometry(r, 24).rotateX(-Math.PI / 2).translate(x, y, z), white) }; }
+function pitchGeo(group, W, D, H) { // a football pitch (105 x 68 m): mown stripes, the markings, a goal at each end, the ball on the centre spot
+  const own = meshIn(group), cz = -D / 2, k = Math.min(W / 105, D / 68), run = 4;
+  own(new THREE.PlaneGeometry(W + 2 * run, D + 2 * run).rotateX(-Math.PI / 2).translate(0, 0.004, cz), fieldMat(0x3f8a4a, -1));
+  const n = 18, sw = W / n; for (let i = 0; i < n; i++) own(new THREE.PlaneGeometry(sw, D).rotateX(-Math.PI / 2).translate(-W / 2 + sw * (i + 0.5), 0.006, cz), fieldMat(i % 2 ? 0x4c9a55 : 0x438f4d, -2)); // mowing stripes
+  const { L, arc, dot } = fieldLines(own, 0.008, -4), x0 = -W / 2, x1 = W / 2, z0 = 0, z1 = -D;
+  L(x0, z0, x1, z0); L(x0, z1, x1, z1); L(x0, z0, x0, z1); L(x1, z0, x1, z1); L(0, z0, 0, z1); arc(0, cz, 9.15 * k, 0, Math.PI * 2); dot(0, cz, 0.15);
+  for (const s of [-1, 1]) { const gx = s * W / 2, pa = 16.5 * k, pw = 40.32 * k / 2, ga = 5.5 * k, gw = 18.32 * k / 2, ps = gx - s * 11 * k;
+    L(gx, cz - pw, gx - s * pa, cz - pw); L(gx, cz + pw, gx - s * pa, cz + pw); L(gx - s * pa, cz - pw, gx - s * pa, cz + pw); // the penalty area
+    L(gx, cz - gw, gx - s * ga, cz - gw); L(gx, cz + gw, gx - s * ga, cz + gw); L(gx - s * ga, cz - gw, gx - s * ga, cz + gw); dot(ps, cz, 0.12); // the goal area, the penalty spot
+    const t = Math.acos(Math.min(1, (pa - 11 * k) / (9.15 * k))); arc(ps, cz, 9.15 * k, s > 0 ? Math.PI - t : -t, s > 0 ? Math.PI + t : t); // the arc outside the box
+    for (const zc of [z0, z1]) { const a = s > 0 ? (zc === z0 ? Math.PI / 2 : Math.PI) : (zc === z0 ? 0 : -Math.PI / 2); arc(gx, zc, 1, a, a + Math.PI / 2); } // the corner arcs
+    const g = new THREE.Group(); withWhite(() => goalGeo(g, 7.32, 2.0, 2.44)); g.rotation.y = s * -Math.PI / 2; g.position.set(gx, 0, cz); group.add(g); } // a goal on each goal line, the net behind it
+  const ball = own(new THREE.SphereGeometry(0.11, 32, 20).translate(0, 0.11, cz), new THREE.MeshStandardMaterial({ map: ballTex('soccer'), roughness: 0.45 }));
+}
+function bcourtGeo(group, W, D, H) { // a basketball court (28 x 15 m): wood, the keys painted in the product colour, three-point lines, a hoop at each end
+  const own = meshIn(group), cz = -D / 2, k = Math.min(W / 28, D / 15), run = 2;
+  own(new THREE.PlaneGeometry(W + 2 * run, D + 2 * run).rotateX(-Math.PI / 2).translate(0, 0.004, cz), fieldMat(0x6b7280, -1));
+  own(new THREE.PlaneGeometry(W, D).rotateX(-Math.PI / 2).translate(0, 0.006, cz), fieldMat(0xd9b07c, -2));
+  const key = mats.foam.clone(); key.color = mats.foam.color; key.polygonOffset = true; key.polygonOffsetFactor = -3; key.polygonOffsetUnits = -3;
+  const { L, arc } = fieldLines(own, 0.008, -5), x0 = -W / 2, x1 = W / 2;
+  L(x0, 0, x1, 0); L(x0, -D, x1, -D); L(x0, 0, x0, -D); L(x1, 0, x1, -D); L(0, 0, 0, -D); arc(0, cz, 1.8 * k, 0, Math.PI * 2);
+  for (const s of [-1, 1]) { const bx = s * W / 2, hc = bx - s * 1.575 * k, kl = 5.8 * k, kw = 4.9 * k / 2;
+    own(new THREE.PlaneGeometry(kl, 2 * kw).rotateX(-Math.PI / 2).translate(bx - s * kl / 2, 0.007, cz), key); // the key
+    L(bx, cz - kw, bx - s * kl, cz - kw); L(bx, cz + kw, bx - s * kl, cz + kw); L(bx - s * kl, cz - kw, bx - s * kl, cz + kw); arc(bx - s * kl, cz, 1.8 * k, 0, Math.PI * 2); // its lines, the free-throw circle
+    const r3 = 6.75 * k, sz = D / 2 - 0.9 * k, t = Math.asin(Math.min(1, sz / r3)), xs = hc - s * r3 * Math.cos(t);
+    L(bx, cz - sz, xs, cz - sz); L(bx, cz + sz, xs, cz + sz); arc(hc, cz, r3, s > 0 ? Math.PI - t : -t, s > 0 ? Math.PI + t : t); // the three-point line
+    const g = new THREE.Group(); hoopGeo(g, 1.8, 2.3, 3.95); g.rotation.y = s * -Math.PI / 2; g.position.set(bx - s * (1.2 * k - 0.61), 0, cz); group.add(g); } // the board 1.2 m in from the baseline
+}
+function bdcourtGeo(group, W, D, H) { // a badminton court (6.1 x 13.4 m, doubles): the lines, posts and a net 1.55 m at the posts
+  const own = meshIn(group), cz = -D / 2, run = 2;
+  own(new THREE.PlaneGeometry(W + 2 * run, D + 2 * run).rotateX(-Math.PI / 2).translate(0, 0.004, cz), fieldMat(0x6b7280, -1));
+  const court = mats.foam.clone(); court.color = mats.foam.color; court.polygonOffset = true; court.polygonOffsetFactor = -2; court.polygonOffsetUnits = -2;
+  own(new THREE.PlaneGeometry(W, D).rotateX(-Math.PI / 2).translate(0, 0.006, cz), court);
+  const { L } = fieldLines(own, 0.008, -4), x0 = -W / 2, x1 = W / 2, si = W / 2 - 0.46 * (W / 6.1), sv = 1.98 * (D / 13.4), lb = 0.76 * (D / 13.4);
+  L(x0, 0, x1, 0); L(x0, -D, x1, -D); L(x0, 0, x0, -D); L(x1, 0, x1, -D); L(-si, 0, -si, -D); L(si, 0, si, -D); L(x0, cz - sv, x1, cz - sv); L(x0, cz + sv, x1, cz + sv); L(x0, -lb, x1, -lb); L(x0, -D + lb, x1, -D + lb); L(0, 0, 0, cz + sv); L(0, -D, 0, cz - sv);
+  for (const sx of [-1, 1]) own(new THREE.CylinderGeometry(0.02, 0.02, H, 10).translate(sx * (W / 2 + 0.05), H / 2, cz), new THREE.MeshStandardMaterial({ color: 0x2a2b2e }));
+  own(new THREE.PlaneGeometry(W + 0.1, 0.76).translate(0, H - 0.38, cz), new THREE.MeshStandardMaterial({ color: 0x1b1c1f, transparent: true, opacity: 0.45, side: THREE.DoubleSide })); own(new THREE.BoxGeometry(W + 0.1, 0.04, 0.01).translate(0, H - 0.02, cz), new THREE.MeshBasicMaterial({ color: 0xffffff })); // the net and its white tape
+}
+DETAIL.pitch = []; DETAIL.bcourt = []; DETAIL.bdcourt = [];
+Object.assign(NEWGEO, { pitch: pitchGeo, bcourt: bcourtGeo, bdcourt: bdcourtGeo });
