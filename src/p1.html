@@ -1570,6 +1570,11 @@ body:has(.tippop:not([hidden])) .coach { visibility: hidden; } /* no tip over th
 @media (max-width: 860px) { /* a phone: the folded + a little smaller, its title not moved */
   .pane .field.fold > .label::before { font-size: 8px; margin-right: calc(9px + 5px); }
   .pane .field.fold > .lab::before, .pane .field.fold > .lrow > label:first-child::before { font-size: 8px; margin-right: calc(17px + 5px); } }
+  .cmpchips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .cmpchip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid var(--line, #d6d6d6); border-radius: 999px; background: transparent; font: inherit; font-size: 12px; color: inherit; cursor: pointer; }
+  .cmpchip i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; opacity: 0.45; }
+  .cmpchip[aria-pressed="true"] { border-color: currentColor; font-weight: 600; }
+  .cmpchip[aria-pressed="true"] i { opacity: 1; box-shadow: 0 0 0 2px rgba(0,0,0,0.08); }
 </style>
 
 <div class="coffee" id="coffee" role="status" hidden>
@@ -1707,9 +1712,9 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
             <p class="hint" id="reachHint" data-en="An orange shell: as far as the hand gets without bending (from the right shoulder)">주황 반투명 막: 허리를 숙이지 않고 손이 닿는 끝 (오른쪽 어깨 기준)</p>
           </div>
           <div class="field" id="cmpField">
-            <div class="lrow"><label for="cmpSel" data-en="Compare with">함께 비교할 사람</label></div>
-            <select id="cmpSel" class="cmpsel"></select>
-            <p class="hint" data-en="Shown see-through in blue, in the same place: at rest, and after Play in use">같은 자리에 파란 반투명으로 겹쳐 보여요 · ▶ 누르면 그 사람이 쓰는 자세로 바뀌어요</p>
+            <div class="lrow"><span class="label" data-en="Compare with (several at once)">함께 비교할 사람 (여러 명)</span></div>
+            <div class="cmpchips" id="cmpChips" role="group" aria-label="Compare with"></div>
+            <p class="hint" id="cmpHint"></p>
           </div>
           <div class="field" id="stepField">
             <div class="lrow"><label for="stepIn" data-en="Step stool">발판</label><button type="button" class="reset" id="stepReset" data-en="None">없음</button><output class="mono" id="stepOut" for="stepIn"></output></div>

@@ -216,31 +216,64 @@ DETAIL.shoecab = [{ k: 'scstyle', ko: '형태', en: 'Kind', opts: [['tall', '키
 DETAIL.remote = [];
 
 /* ---------- a second person to compare with: the same scene worked out for them (at rest and in use), drawn see-through over the first ---------- */
-const CMP = { busy: false, inB: false, g: [null, null], info: null };
-const cmpMat = new THREE.MeshBasicMaterial({ color: 0x2f6fd0, transparent: true, opacity: 0.3, depthWrite: false, depthTest: false }); // drawn over everything, so the other person shows through the first and the product
-const cmpWant = () => !!(S.cmp && PERSONAS[S.cmp] && S.cmp !== S.persona && S.view !== 'first');
-function cmpClear() { for (const g of CMP.g) if (g) { scene.remove(g); g.traverse((m) => m.isMesh && m.geometry && m.geometry.dispose()); } CMP.g = [null, null]; CMP.info = null; }
-function cmpSnap() { // a frozen copy of the person as now posed, in one see-through blue
-  human.updateMatrixWorld(true); const g = human.clone(true); g.traverse((m) => { if (m.isMesh || m.isLine) { m.geometry = m.geometry.clone(); m.material = cmpMat; m.castShadow = false; m.receiveShadow = false; m.renderOrder = 20; } if (m.isSprite) m.visible = false; });
+const CMP = { busy: false, inB: false, ppl: [], infos: [] };
+const CMP_COL = { me: 0x3a3d42, wheel: 0x2f6fd0, child: 0x2e9e5b, elderF: 0xe8832a, elderM: 0xc0392b, teen: 0x8e5cc8, adultF: 0xd04f8c, adultM: 0x1f9aa0 }; // each person their own colour; me (the base person) charcoal
+const CMP_CNAME = { wheel: ['파랑', 'blue'], child: ['초록', 'green'], elderF: ['주황', 'orange'], elderM: ['빨강', 'red'], teen: ['보라', 'purple'], adultF: ['분홍', 'pink'], adultM: ['청록', 'teal'] };
+const cmpHex = (k) => '#' + (CMP_COL[k] ?? 0x2f6fd0).toString(16).padStart(6, '0');
+const cmpList = () => (S.view === 'first' ? [] : (S.cmps || []).filter((k, i, a) => PERSONAS[k] && k !== S.persona && a.indexOf(k) === i).slice(0, 4));
+const cmpWant = () => cmpList().length > 0;
+const cmpMats = {}; // per person: a pale see-through fill that marks the stencil, and an outline drawn only round it (where the fill is not)
+function cmpMatsFor(k, n) {
+  const key = k + n; if (cmpMats[key]) return cmpMats[key]; const color = CMP_COL[k] ?? 0x2f6fd0, ref = n + 1;
+  const fill = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.16, depthWrite: false, depthTest: false, stencilWrite: true, stencilRef: ref, stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.ReplaceStencilOp, stencilZFail: THREE.ReplaceStencilOp, stencilFail: THREE.ReplaceStencilOp });
+  const line = new THREE.ShaderMaterial({ uniforms: { c: { value: new THREE.Color(color) } }, transparent: true, depthWrite: false, depthTest: false, stencilWrite: true, stencilRef: ref, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.KeepStencilOp, stencilZFail: THREE.KeepStencilOp, stencilFail: THREE.KeepStencilOp,
+    vertexShader: 'void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vec3 n = normalize(normalMatrix * normal); mv.xyz += n * 0.0045 * max(1.0, -mv.z * 0.35); gl_Position = projectionMatrix * mv; }', // pushed out along the normal, a little more far off so the line keeps its width on screen
+    fragmentShader: 'uniform vec3 c; void main(){ gl_FragColor = vec4(c, 0.95); }' });
+  return (cmpMats[key] = { fill, line });
+}
+function cmpClear() { for (const q of CMP.ppl) for (const g of q.g) if (g) { scene.remove(g); g.traverse((m) => m.isMesh && m.geometry && m.geometry.dispose()); } CMP.ppl = []; CMP.infos = []; eyeLinesClear(); }
+function cmpSnap(k, n) { // a frozen copy of the person as now posed: a coloured see-through fill with a coloured outline round it
+  human.updateMatrixWorld(true); const g = human.clone(true), M = cmpMatsFor(k, n), add = [];
+  g.traverse((m) => { if (m.isLine || m.isSprite || m.isPoints) { m.visible = false; return; } if (!m.isMesh) return; m.geometry = m.geometry.clone(); m.material = M.fill; m.castShadow = false; m.receiveShadow = false; m.renderOrder = 20 + n * 2; if (m.geometry.attributes.normal) add.push(m); });
+  for (const m of add) { const o = new THREE.Mesh(m.geometry, M.line); o.renderOrder = 21 + n * 2; o.castShadow = false; m.add(o); }
   g.position.copy(human.position); g.quaternion.copy(human.quaternion); g.scale.copy(human.scale); g.visible = false; scene.add(g); return g;
 }
-function cmpBuild() { // run the scene for the other person twice (standing back, then in use), keep the two poses, then put everything back
-  cmpClear(); if (!cmpWant()) return false;
-  const sv = { ...S }, av = { ...anim }, p = PERSONAS[S.cmp]; let E = null;
+const eyeWorld = () => (S.E && S.E.land && S.E.land.eye ? human.localToWorld(S.E.land.eye.clone()) : null); // the eyes at rest (standing, or sat in the chair)
+function cmpBuild() { // run the scene for each other person twice (standing back, then in use), keep the poses and where their eyes are, then put everything back
+  cmpClear(); const list = cmpList(); if (!list.length) return false;
+  const sv = { ...S }, av = { ...anim };
   CMP.busy = true; CMP.inB = true; human.remove(REACH);
   try {
-    Object.assign(S, { persona: S.cmp, height: p.h, bmi: p.bmi, stoop: null, bow: 0, pv: null });
-    for (const k of [0, 1]) {
-      anim.key = [S.pkey, S.place, S.mode, S.persona, S.posture, S.source].join('|'); Object.assign(anim, k ? { played: true, phase: 'hold', reach: 1 } : { played: false, phase: 'idle', reach: 0 });
-      refresh({}); CMP.g[k] = cmpSnap(); if (k) E = S.E;
-    }
+    list.forEach((key, n) => { const p = PERSONAS[key], q = { k: key, g: [null, null], eye: null, E: null };
+      Object.assign(S, { persona: key, height: p.h, bmi: p.bmi, stoop: null, bow: 0, pv: null });
+      for (const k of [0, 1]) {
+        anim.key = [S.pkey, S.place, S.mode, S.persona, S.posture, S.source].join('|'); Object.assign(anim, k ? { played: true, phase: 'hold', reach: 1 } : { played: false, phase: 'idle', reach: 0 });
+        refresh({}); human.updateMatrixWorld(true); q.g[k] = cmpSnap(key, n); if (!k) q.eye = eyeWorld(); else q.E = S.E;
+      }
+      CMP.ppl.push(q); });
   } catch (e) { console.warn(e); cmpClear(); }
   finally { for (const k of Object.keys(S)) if (!(k in sv)) delete S[k]; Object.assign(S, sv); Object.assign(anim, av); CMP.inB = false; CMP.busy = false; human.add(REACH); }
-  if (E) { const bad = E.checks.filter((c) => c.level === 'bad' || c.level === 'warn').slice(0, 2).map((c) => c.v).join(' · '), lv = E.verdict === 'bad' ? 'bad' : E.verdict === 'warn' ? 'warn' : 'good';
-    CMP.info = { k: L(`비교: ${pLabel(p)}`, `Compared: ${pLabel(p)}`), v: (lv === 'good' ? L('이 사람도 무리 없이 써요', 'This person manages it too') : bad) + L(' (파란 반투명)', ' (see-through blue)'), level: lv }; }
+  for (const q of CMP.ppl) { const E = q.E, p = PERSONAS[q.k]; if (!E) continue; const bad = E.checks.filter((c) => c.level === 'bad' || c.level === 'warn').slice(0, 2).map((c) => c.v).join(' · '), lv = E.verdict === 'bad' ? 'bad' : E.verdict === 'warn' ? 'warn' : 'good', cn = CMP_CNAME[q.k] || ['파랑', 'blue'];
+    CMP.infos.push({ k: L(`비교: ${pLabel(p)}`, `Compared: ${pLabel(p)}`), v: (lv === 'good' ? L('이 사람도 무리 없이 써요', 'This person manages it too') : bad) + L(` (${cn[0]} 반투명)`, ` (see-through ${cn[1]})`), level: lv }); }
   return true;
 }
-function cmpTick() { const on = cmpWant() && human.visible, k = effReach() >= 0.5 ? 1 : 0; CMP.g.forEach((g, i) => g && (g.visible = on && i === k)); }
+/* eye-height lines: for me and each person compared, a thin dashed line in their colour at their eye height, from the eyes out to the product and a little past, with their name and the height at its end */
+const EYEL = new THREE.Group(); scene.add(EYEL);
+function eyeLinesClear() { disposeGroup(EYEL); EYEL.children.slice().forEach((c) => { EYEL.remove(c); if (c.material) { if (c.material.map) c.material.map.dispose(); c.material.dispose(); } }); }
+function eyeLabel(txt, hex) { const c = document.createElement('canvas'), g = c.getContext('2d'), f = 'bold 34px system-ui, sans-serif'; g.font = f; const w = Math.ceil(g.measureText(txt).width) + 28; c.width = w; c.height = 52; g.font = f; g.fillStyle = 'rgba(255,255,255,0.92)'; g.fillRect(0, 0, w, 52); g.fillStyle = hex; g.fillRect(0, 0, 6, 52); g.fillText(txt, 16, 38);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, depthWrite: false, transparent: true })); sp.scale.set(0.034 * w / 52, 0.034, 1); sp.center.set(0, 0.5); sp.renderOrder = 40; return sp; }
+function eyeLinesBuild() {
+  eyeLinesClear(); if (!cmpWant() || !S.E || !human.visible) return; holder.updateMatrixWorld(true);
+  const T = (typeof controlWorld === 'function' ? controlWorld() : null) || new THREE.Box3().setFromObject(holder).getCenter(new V3());
+  const rows = [{ k: 'me', name: L('나', 'Me'), eye: eyeWorld() }, ...CMP.ppl.map((q) => ({ k: q.k, name: pLabel(PERSONAS[q.k]), eye: q.eye }))];
+  rows.forEach((r, i) => { if (!r.eye) return; const d = new V3(T.x - r.eye.x, 0, T.z - r.eye.z); let len = d.length(); if (len < 0.12) { d.set(0, 0, 1).applyQuaternion(human.quaternion); len = 0.12; } d.normalize();
+    const a = r.eye.clone().addScaledVector(d, 0.06), b = r.eye.clone().addScaledVector(d, len + 0.18), hex = cmpHex(r.k);
+    const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b]), new THREE.LineDashedMaterial({ color: CMP_COL[r.k], dashSize: 0.03, gapSize: 0.02, depthTest: false, depthWrite: false, transparent: true })); l.computeLineDistances(); l.renderOrder = 39; EYEL.add(l);
+    const sp = eyeLabel(`${r.name} ${L('눈', 'eyes')} ${cmi(r.eye.y)}cm`, hex); sp.position.copy(b).addScaledVector(d, 0.02 + i * 0.0); sp.position.y += 0.0; EYEL.add(sp); });
+  // labels at close heights would sit on each other: step them apart up the screen
+  const sps = EYEL.children.filter((c) => c.isSprite).sort((p, q) => p.position.y - q.position.y); for (let i = 1; i < sps.length; i++) if (sps[i].position.y - sps[i - 1].position.y < 0.04) sps[i].position.y = sps[i - 1].position.y + 0.04;
+}
+function cmpTick() { const on = cmpWant() && human.visible, k = effReach() >= 0.5 ? 1 : 0; CMP.ppl.forEach((q) => q.g.forEach((g, i) => g && (g.visible = on && i === k))); EYEL.visible = on; }
 
 /* ---------- the reach the person has: a see-through shell round the reaching shoulder (the hand's grip at full stretch), its outline bands, and its top and forward limits ---------- */
 const REACH = new THREE.Group(); human.add(REACH); REACH.visible = false;
@@ -259,7 +292,8 @@ function reachBuild() {
 function reachUI() { // the two person-panel rows: the reach shell, and the person to compare with
   if (!$('reachSeg')) return; segSet('reachSeg', 'reach', S.reachOn ? 'on' : 'off');
   const r = S.reachInfo, h = $('reachHint'); if (h) h.textContent = S.reachOn && r && S.A ? L(`주황 반투명 막 · 손 닿는 높이 최고 ${cmi(r.top)}cm · 어깨 높이(${cmi(r.sh)}cm)에서 앞으로 ${cmi(r.fwd)}cm`, `Orange shell · hand reaches up to ${cmi(r.top)} cm · ${cmi(r.fwd)} cm forward at shoulder height (${cmi(r.sh)} cm)`) : L('주황 반투명 막: 허리를 숙이지 않고 손이 닿는 끝 (오른쪽 어깨 기준)', 'An orange shell: as far as the hand gets without bending (from the right shoulder)');
-  const sel = $('cmpSel'), want = [['', L('없음', 'None')], ...ORDER.filter((k) => k !== S.persona).map((k) => [k, pLabel(PERSONAS[k])])], sig = want.map((x) => x.join(':')).join('|');
-  if (sel.dataset.sig !== sig) { sel.dataset.sig = sig; sel.replaceChildren(...want.map(([v, t]) => Object.assign(document.createElement('option'), { value: v, textContent: t }))); }
-  sel.value = S.cmp && S.cmp !== S.persona ? S.cmp : '';
+  const box = $('cmpChips'); if (!box) return; const list = cmpList(), keys = ORDER.filter((k) => k !== S.persona), sig = keys.join('|') + (S.lang || '');
+  if (box.dataset.sig !== sig) { box.dataset.sig = sig; box.replaceChildren(...keys.map((k) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.cmp = k; b.className = 'cmpchip'; const dot = document.createElement('i'); dot.style.background = cmpHex(k); b.append(dot, document.createTextNode(pLabel(PERSONAS[k]))); return b; })); }
+  for (const b of box.children) b.setAttribute('aria-pressed', String(list.includes(b.dataset.cmp)));
+  const ch = $('cmpHint'); if (ch) ch.textContent = list.length ? L('나(차콜 눈높이선)와 고른 사람이 같은 자리에 겹쳐 보여요 · 점선은 각자의 눈높이 · ▶ 누르면 쓰는 자세로 바뀌어요', 'You (charcoal eye line) and the people picked, in the same place · dashed lines at each one\'s eye height · ▶ shows them in use') : L('여러 명을 켜서 나와 동시에 겹쳐 비교해요 (최대 4명)', 'Turn on several to compare with you at once (up to 4)');
 }

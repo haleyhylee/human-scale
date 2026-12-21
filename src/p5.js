@@ -99,9 +99,10 @@ function refresh(o = {}) {
   if (S._relayout && !S._relBusy) { S._relBusy = true; try { for (let i = 0; i < 4 && S._relayout; i++) { S._relayout = false; refresh(o); } } finally { S._relBusy = false; S._relayout = false; } return; } // laid out again: sat back from a loft's desk
   if (typeof lyingFlat === 'function' && lyingFlat() && !S._lieBusy) { const key = [S.persona, S.height, S.bmi, S.pkey, S.scale].join('|'); if (key !== S._lieKey) { S._lieKey = key; S._lieBusy = true; try { refresh(o); } finally { S._lieBusy = false; } return; } } // lying in bed or in a tent: laid out again once this body's pose is on it (the first pass measured the last one)
   if (S.source === 'box' && ['pinmic', 'medal', 'earbud', 'headset'].includes(S.look) && S.place === 'head') { human.updateMatrixWorld(true); buildProduct(); placeExtras(pose); } // a pin mic is laid on this body's skin: built again on the pose just set
+  if (typeof S.cmp === 'string') { S.cmps = PERSONAS[S.cmp] ? [S.cmp] : []; S.cmp = false; } // an older code: one person to compare with, now one of several
   if (!CMP.busy && cmpWant()) { cmpBuild(); CMP.busy = true; try { return refresh(o); } finally { CMP.busy = false; } } // a person to compare with: their poses worked out first, then this one's again
   if (!CMP.busy && !cmpWant()) cmpClear();
-  if (!CMP.inB) { reachBuild(); if (CMP.info && cmpWant() && S.E) S.E.checks.push(CMP.info); }
+  if (!CMP.inB) { reachBuild(); if (cmpWant() && S.E) S.E.checks.push(...CMP.infos); eyeLinesBuild(); }
   scene.updateMatrixWorld(true);
   renderChecks(); renderDims(); updateTags(); syncUI(); updateToast();
   if (o.refit === 'soft' ? softFit() : o.refit) fitView();
