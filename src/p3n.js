@@ -548,6 +548,22 @@ function aispeakerGeo(group, W, D, H) {
     own(new RoundedBoxGeometry(w * 0.8, 0.006, d * 0.7, 3, 0.002).translate(0, 0.003, cz), dark); // its foot
     for (let i = 0; i < 4; i++) own(new THREE.SphereGeometry(0.0022, 10, 8).translate(-0.012 + i * 0.008, bh * 0.62, 0.0006), dot); // the four lights through the fabric
     group.userData.ctrlPt = new V3(0, bh - 0.002, cz);
+  } else if (st === 'cylT' || st === 'cyl') { // a fabric cylinder, tall or short: a light ring round its top, keys on the top face
+    const R = Math.min(W, D) / 2, top = H - 0.012; own(new THREE.CylinderGeometry(R, R, top, 64).translate(0, top / 2, cz), fab);
+    own(new THREE.CylinderGeometry(R, R, 0.012, 64).translate(0, top + 0.006, cz), st === 'cylT' ? dark : mats.trim);
+    own(new THREE.TorusGeometry(R * 0.93, 0.0022, 6, 64).rotateX(Math.PI / 2).translate(0, H + 0.0003, cz), new THREE.MeshStandardMaterial({ color: 0x4fc3f7, emissive: 0x4fc3f7, emissiveIntensity: 0.9 })); // the light ring
+    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; own(new THREE.CircleGeometry(0.0045, 16).rotateX(-Math.PI / 2).translate(Math.cos(a) * R * 0.45, H + 0.0004, cz + Math.sin(a) * R * 0.45), dark); }
+    group.userData.ctrlPt = new V3(0, H, cz);
+  } else if (st === 'dome') { // a rounded drum in mesh fabric, a touch surface on its top
+    const R = Math.min(W, D) / 2, pts = []; for (let i = 0; i <= 12; i++) { const a = (i / 12) * Math.PI / 2; pts.push(new THREE.Vector2(R - R * 0.28 * (1 - Math.cos(a)), H * 0.72 + H * 0.28 * Math.sin(a) * 0.999)); } pts.unshift(new THREE.Vector2(R * 0.9, 0), new THREE.Vector2(R, H * 0.08)); pts.push(new THREE.Vector2(0, H));
+    own(new THREE.LatheGeometry(pts, 64).translate(0, 0, cz), fab);
+    own(new THREE.CircleGeometry(R * 0.4, 40).rotateX(-Math.PI / 2).translate(0, H - 0.0015, cz), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.25, roughness: 0.3 })); // the touch top, lit
+    group.userData.ctrlPt = new V3(0, H, cz);
+  } else if (st === 'slant') { // a short cylinder, its top cut on a slant: hard plastic over a fabric base
+    const R = Math.min(W, D) / 2, fh = H * 0.45, n = 64, g = new THREE.CylinderGeometry(R, R, 1, n, 1).translate(0, 0.5, 0), pa = g.attributes.position;
+    for (let i = 0; i < pa.count; i++) { if (pa.getY(i) > 0.5) pa.setY(i, (H - fh) * (1 - 0.5 * (1 + pa.getZ(i) / R) / 2)); else pa.setY(i, 0); } g.computeVertexNormals(); own(g.translate(0, fh, cz), mats.trim);
+    own(new THREE.CylinderGeometry(R * 1.002, R * 0.98, fh, n).translate(0, fh / 2, cz), fab);
+    group.userData.ctrlPt = new V3(0, H - (H - fh) * 0.14, cz);
   } else {
     const R = Math.min(W, H) / 2, cy = R; own(new THREE.SphereGeometry(R, 48, 32, 0, Math.PI * 2, 0, Math.PI * 0.82).translate(0, cy, cz), fab); // the ball, fabric over the top
     own(new THREE.SphereGeometry(R * 0.99, 48, 12, 0, Math.PI * 2, Math.PI * 0.82, Math.PI * 0.18).translate(0, cy, cz), dark); // its flat foot
@@ -662,10 +678,12 @@ function hairironGeo(group, W, D, H) {
 }
 /* a tape dispenser: a heavy rounded base, a roll on its hub, the toothed blade at the front */
 function tapeGeo(group, W, D, H) {
-  const own = meshIn(group), M = gMats(), cz = -D / 2, s = new THREE.Shape(), L = D, hh = H * 0.62;
+  const own = meshIn(group), M = gMats(), cz = -D / 2, s = new THREE.Shape(), L = D, hh = H - Math.min(H * 0.38, D * 0.28) * 0.72; // the cheeks rise past the roll's axle, so it sits held between them
   s.moveTo(-L / 2, 0); s.lineTo(L / 2, 0); s.lineTo(L / 2, hh * 0.45); s.quadraticCurveTo(L / 2 - 0.01, hh * 0.62, L / 2 - 0.035, hh * 0.6); s.lineTo(-L / 2 + 0.06, hh); s.quadraticCurveTo(-L / 2, hh, -L / 2, hh * 0.7); s.closePath(); // the side profile: low at the front, up at the back for the roll
-  own(new THREE.ExtrudeGeometry(s, { depth: W, bevelEnabled: true, bevelSize: 0.006, bevelThickness: 0.006, bevelSegments: 3, curveSegments: 12 }).translate(0, 0, -W / 2).rotateY(-Math.PI / 2).translate(0, 0, cz), mats.foam);
-  const tr = Math.min(H * 0.38, D * 0.28), ty = H - tr, tz = cz - L * 0.12, tw = Math.min(0.019, W * 0.4);
+  const bv = Math.min(0.004, W * 0.08), ex = (d) => new THREE.ExtrudeGeometry(s, { depth: d - 2 * bv, bevelEnabled: true, bevelSize: bv, bevelThickness: bv, bevelSegments: 3, curveSegments: 12 }).translate(0, 0, -(d - 2 * bv) / 2).rotateY(-Math.PI / 2);
+  { const twq = Math.min(+dv('tw') / 1000, W - 0.012), cw = (W - twq) / 2; for (const sx of [-1, 1]) own(ex(cw).translate(sx * (W / 2 - cw / 2), 0, cz), mats.foam); // the two cheeks either side of the roll
+    const b = new THREE.Shape(); b.moveTo(-L / 2, 0); b.lineTo(L / 2, 0); b.lineTo(L / 2, hh * 0.45); b.quadraticCurveTo(L / 2 - 0.01, hh * 0.62, L / 2 - 0.035, hh * 0.6); b.lineTo(-L / 2 + 0.02, hh * 0.32); b.lineTo(-L / 2, hh * 0.3); b.closePath(); own(new THREE.ExtrudeGeometry(b, { depth: twq + 0.001, bevelEnabled: false }).translate(0, 0, -(twq + 0.001) / 2).rotateY(-Math.PI / 2).translate(0, 0, cz), mats.foam); } // the low floor between them, up to the blade
+  const tr = Math.min(H * 0.38, D * 0.28), ty = H - tr, tz = cz - L * 0.12, tw = Math.min(+dv('tw') / 1000, W - 0.012);
   own(new THREE.CylinderGeometry(tr, tr, tw, 48).rotateZ(Math.PI / 2).translate(0, ty, tz), new THREE.MeshPhysicalMaterial({ userData: { noGlass: true }, color: 0xf0e6c8, roughness: 0.2, transmission: 0.4, transparent: true, opacity: 0.85 })); own(new THREE.CylinderGeometry(tr * 0.55, tr * 0.55, tw + 0.001, 40).rotateZ(Math.PI / 2).translate(0, ty, tz), new THREE.MeshStandardMaterial({ color: 0xc9a06a, roughness: 0.9 })); // the tape, its card core
   for (const sx of [-1, 1]) own(new THREE.CylinderGeometry(tr * 0.3, tr * 0.3, 0.004, 24).rotateZ(Math.PI / 2).translate(sx * (tw / 2 + 0.003), ty, tz), mats.foam); // the hub's cheeks
   const bz = cz + L / 2 - 0.02, by = hh * 0.58; own(new THREE.BoxGeometry(tw + 0.012, 0.012, 0.002).translate(0, by, bz + 0.006), M.steel); for (let i = 0; i < 9; i++) own(new THREE.ConeGeometry(0.0012, 0.003, 4).translate(-(tw + 0.012) / 2 + (i + 0.5) * (tw + 0.012) / 9, by + 0.0075, bz + 0.006), M.steel); // the blade, toothed
@@ -1051,6 +1069,7 @@ DETAIL.patio = [{ k: 'ptop', ko: '테이블', en: 'Table', opts: [['round', '원
 DETAIL.sunbed = [{ ...DR('back', '등받이 각도', 'Back angle', 0, 80, 45, 1, '°') }];
 DETAIL.charger = [{ k: 'phone', ko: '폰 올리기', en: 'Phone on it', opts: [['on', '보이기', 'Show'], ['off', '숨기기', 'Hide']], def: 'on' }];
 DETAIL.tray = [{ k: 'tform', ko: '형태', en: 'Form', opts: [['round', '원형', 'Round'], ['rect', '사각', 'Square'], ['rrect', '라운드 사각', 'Rounded square']], def: 'rrect' }, { k: 'incense', ko: '향 (인센스)', en: 'Incense', opts: [['off', '없음', 'None'], ['on', '올리기', 'On it']], def: 'off' }];
+DETAIL.tape = [{ k: 'tw', ko: '테이프 폭', en: 'Tape width', opts: [[12, '12mm', '12 mm'], [18, '18mm', '18 mm'], [24, '24mm', '24 mm'], [48, '48mm', '48 mm']], def: () => [12, 18, 24, 48].reduce((a, b) => (Math.abs(b - (S.w - 22)) < Math.abs(a - (S.w - 22)) ? b : a)), onPick: (v) => { S.w = +v + 22; } }, MAT_ROW];
 DETAIL.plant = [{ k: 'pk', ko: '식물', en: 'Plant', opts: PLANTS, def: 'monstera' }, { k: 'pform', ko: '화분 형태', en: 'Pot form', opts: [['cyl', '원통', 'Cylinder'], ['taper', '위가 넓은 원통', 'Flared'], ['square', '사각', 'Square']], def: 'taper' }, DR('potH', '화분 높이', 'Pot height', 40, 800, 260, 5)];
 DETAIL.perfume = [{ k: 'bform', ko: '병', en: 'Bottle', opts: [['cyl', '원통', 'Round'], ['square', '사각', 'Square']], def: 'cyl' }, { k: 'cap', ko: '뚜껑', en: 'Cap', opts: [['cyl', '원통', 'Cylinder'], ['ball', '구', 'Ball']], def: 'cyl' }];
 DETAIL.candle = [{ k: 'cform', ko: '형태', en: 'Form', opts: [['jar', '유리 용기', 'In a glass jar'], ['pillar', '원통 초', 'Pillar']], def: 'jar' }, { k: 'lit', ko: '불', en: 'Flame', opts: [['off', '끄기', 'Out'], ['on', '켜기', 'Lit']], def: 'off' }];
