@@ -510,6 +510,9 @@ DETAIL.bed = [{ k: 'bsize', ko: '크기', en: 'Size', opts: [['S', '싱글', 'Si
   { k: 'btype', ko: '형태', en: 'Type', opts: [['head', '헤드 있음', 'Headboard'], ['frame', '헤드 없음', 'No headboard'], ['mat', '매트리스만', 'Mattress only']], def: 'head', apply: true },
   { ...DR('mt', '매트리스 두께', 'Mattress thickness', 100, 400, 250), apply: true }, { ...DR('fh', '프레임 높이', 'Frame height', 50, 500, 200), apply: true, show: () => dv('btype') !== 'mat' },
   { ...DR('hh', '헤드 높이 (바닥에서)', 'Headboard height (from the floor)', 600, 1500, 1000), apply: true, show: () => dv('btype') === 'head' },
+  { k: 'bstore', ko: '수납', en: 'Storage', opts: [['none', '없음', 'None'], ['drawer', '서랍', 'Drawers'], ['high', '높은 수납장+계단', 'High cabinet + step']], def: 'none', apply: true, show: () => dv('btype') !== 'mat' },
+  { k: 'hshelf', ko: '선반 헤드', en: 'Shelf headboard', opts: [['off', '없음', 'Off'], ['on', '있음', 'On']], def: 'off', apply: true, show: () => dv('btype') === 'head' },
+  { k: 'bside', ko: '옆 책장', en: 'Side bookshelf', opts: [['none', '없음', 'None'], ['L', '왼쪽', 'Left'], ['R', '오른쪽', 'Right']], def: 'none', apply: true, show: () => dv('btype') !== 'mat' },
   { k: 'deck', ko: '플랫폼 데크', en: 'Platform deck', opts: [['none', '없음', 'None'], ['L', '왼쪽', 'Left'], ['both', '양쪽', 'Both'], ['R', '오른쪽', 'Right']], def: 'none', apply: true, show: () => dv('btype') !== 'mat' },
   { ...DR('dkw', '데크 폭', 'Deck width', 200, 900, 450, 10), apply: true, show: () => dv('btype') !== 'mat' && (dv('deck') || 'none') !== 'none' },
   { k: 'bedding', ko: '이불·베개', en: 'Bedding', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on', apply: true }, FRAME_ROW('wood')];
@@ -4355,10 +4358,34 @@ const SIGN_SIZES = { A4: [210, 297], A3: [297, 420], A2: [420, 594] }; // the po
 /* a bed: a mattress (single to king, 2 m long) on a frame, with a headboard or without, or the mattress alone on the floor; bedding over it */
 const BED_SIZES = { S: 1000, SS: 1100, Q: 1500, K: 1600 }; // mattress widths (mm), Korean sizes
 function bedLay() {
-  const mw = (dv('bsize') === 'C' ? +dv('bmw') : BED_SIZES[dv('bsize')]) / 1000 || 1.1, ml = (+dv('bml') || 2000) / 1000, type = dv('btype') || 'head', mat = type === 'mat', head = type === 'head', fr = mat ? 0 : 0.035, fh = mat ? 0 : (+dv('fh') || 200) / 1000, mt = (+dv('mt') || 250) / 1000, ht = head ? 0.07 : 0;
+  const mw = (dv('bsize') === 'C' ? +dv('bmw') : BED_SIZES[dv('bsize')]) / 1000 || 1.1, ml = (+dv('bml') || 2000) / 1000, type = dv('btype') || 'head', mat = type === 'mat', head = type === 'head', fr = mat ? 0 : 0.035, st = mat ? 'none' : dv('bstore') || 'none', fh = mat ? 0 : Math.max(st === 'high' ? 0.45 : st === 'drawer' ? 0.25 : 0, (+dv('fh') || 200) / 1000), mt = (+dv('mt') || 250) / 1000, hs = head && dv('hshelf') === 'on', ht = head ? (hs ? 0.24 : 0.07) : 0;
   const top = fh + mt, bed = dv('bedding') !== 'off', hh = head ? Math.max((+dv('hh') || 1000) / 1000, top + 0.15) : 0;
-  const dk = mat ? 'none' : dv('deck') || 'none', dw = (+dv('dkw') || 450) / 1000, dl = dk === 'L' || dk === 'both' ? dw : 0, dr = dk === 'R' || dk === 'both' ? dw : 0; // a platform's deck beside the mattress, left and/or right seen from the foot
-  return { mw, ml, mat, head, fr, fh, mt, ht, top, bed, hh, dl, dr, mx: (dl - dr) / 2, W: mw + 2 * fr + dl + dr, D: ml + 2 * fr + ht, H: Math.max(hh, top + (bed ? 0.15 : 0)) };
+  const dk = mat ? 'none' : dv('deck') || 'none', dw = (+dv('dkw') || 450) / 1000, bs = mat ? 'none' : dv('bside') || 'none', BS = 0.3, step = st === 'high' ? 0.36 : 0;
+  const dl = (dk === 'L' || dk === 'both' ? dw : 0) + (bs === 'L' ? BS : 0) + step, dr = (dk === 'R' || dk === 'both' ? dw : 0) + (bs === 'R' ? BS : 0); // a platform's deck beside the mattress, left and/or right seen from the foot
+  return { mw, ml, mat, head, fr, fh, mt, ht, top, bed, hh, dl, dr, st, hs, bs, BS, step, deck: dk !== 'none' ? dw : 0, dk, mx: (dl - dr) / 2, W: mw + 2 * fr + dl + dr, D: ml + 2 * fr + ht, H: Math.max(hh, top + (bed ? 0.15 : 0)) };
+}
+/* storage on a bed: drawers in the frame's sides, a high cabinet base with a step beside it, a bookshelf along one side */
+const BOOK_COLS = [0x3c5a7a, 0xb04a3a, 0xe0c27a, 0x5d7d5a, 0x2f2f33, 0xd8d2c4];
+function bookRow(group, x0, x1, y, z, hMax) { const own = meshIn(group); let x = x0, i = 0; while (x < x1 - 0.03) { const w = 0.025 + ((i * 7) % 4) * 0.006, h = hMax * (0.72 + ((i * 5) % 4) * 0.08); own(new THREE.BoxGeometry(w - 0.002, h, 0.17).translate(x + w / 2, y + h / 2, z), new THREE.MeshStandardMaterial({ color: BOOK_COLS[i % 6], roughness: 0.8 })); x += w; i++; } }
+function bedStore(group, b, fm, cz) {
+  const own = meshIn(group), pull = mats.metal || darkM(), L = b.ml + 2 * b.fr, xe = (sx) => b.mx + sx * (b.mw / 2 + b.fr);
+  if (b.st === 'drawer' || b.st === 'high') { part('수납', 'Storage');
+    const sides = b.deck ? [] : b.st === 'high' ? [1] : [-1, 1], n = b.st === 'high' ? 3 : 2, hgt = b.fh - 0.05; // drawers on the open sides (a deck covers them)
+    for (const sx of sides) for (let i = 0; i < n; i++) { const dl = (L - 0.06) / n, z = -0.03 - dl * (i + 0.5);
+      if (b.st === 'high' && sx === 1 && b.bs === 'R') continue;
+      own(new RoundedBoxGeometry(0.02, hgt, dl - 0.012, 2, 0.004).translate(xe(sx) + sx * 0.008, 0.03 + hgt / 2, z), fm);
+      own(new THREE.BoxGeometry(0.012, 0.014, Math.min(0.18, dl * 0.4)).translate(xe(sx) + sx * 0.024, 0.03 + hgt * (b.st === 'high' ? 0.85 : 0.6), z), pull); }
+    if (b.st === 'high') { own(new RoundedBoxGeometry(b.mw + 2 * b.fr - 0.04, b.fh - 0.05, 0.02, 2, 0.004).translate(b.mx, 0.03 + (b.fh - 0.05) / 2, 0.008), fm); // a cabinet door across the foot end
+      own(new THREE.BoxGeometry(0.2, 0.014, 0.012).translate(b.mx, b.fh - 0.08, 0.024), pull);
+      const sx0 = -b.W / 2 + (b.bs === 'L' ? b.BS : 0), sw = b.step, h1 = b.fh / 2 + 0.01; // the step box beside the bed: two treads, a drawer in the low one
+      own(new RoundedBoxGeometry(sw - 0.01, h1, 0.5, 2, 0.008).translate(sx0 + sw / 2, h1 / 2, -0.25), fm); own(new RoundedBoxGeometry(sw - 0.01, b.fh, 0.32, 2, 0.008).translate(sx0 + sw / 2, b.fh / 2, -0.5 - 0.16), fm);
+      own(new THREE.BoxGeometry(0.16, 0.014, 0.012).translate(sx0 + sw / 2, h1 * 0.6, 0.006), pull); } }
+  if (b.bs !== 'none') { part('책장', 'Bookshelf'); const sx = b.bs === 'L' ? -1 : 1, x0 = sx < 0 ? -b.W / 2 : b.W / 2 - b.BS, h = Math.min(1.2, b.top + 0.35), t = 0.018, n = Math.max(2, Math.round(h / 0.33)); // a bookshelf the bed's length along one side, its open face outward
+    const xc = x0 + b.BS / 2; own(new THREE.BoxGeometry(t, h, L).translate(sx < 0 ? x0 + b.BS - t / 2 : x0 + t / 2, h / 2, cz), fm);
+    for (const z of [-t / 2, -L + t / 2]) own(new THREE.BoxGeometry(b.BS, h, t).translate(xc, h / 2, z), fm);
+    for (let i = 0; i <= n; i++) { const y = i === n ? h - t / 2 : 0.04 + i * ((h - 0.04) / n); own(new THREE.BoxGeometry(b.BS, t, L).translate(xc, y, cz), fm); }
+    for (let i = 0; i < n; i++) { const y = 0.04 + i * ((h - 0.04) / n) + t / 2, gh = (h - 0.04) / n - t - 0.03; const g = new THREE.Group(); g.rotation.y = sx * Math.PI / 2; g.position.set(xc + sx * 0.02, 0, cz); group.add(g); bookRow(g, -L / 2 + 0.05 + i * 0.1, L / 2 - 0.3 - i * 0.2, y, 0, gh); } }
+  part();
 }
 function bedGeo(group, W, D, H) {
   const b = bedLay(), own = meshIn(group), fm = frameMatOf(dv('fmat'), mats.foam), cloth = new THREE.MeshStandardMaterial({ color: 0xf4f3ef, roughness: 0.95 }), cz = -b.fr - b.ml / 2;
@@ -4369,8 +4396,14 @@ function bedGeo(group, W, D, H) {
     const rh = Math.min(0.08, b.mt * 0.35), ry = b.fh + rh / 2 - 0.01; // the rails round the mattress, a little up its sides
     for (const sx of [-1, 1]) own(new RoundedBoxGeometry(b.fr, b.fh + rh, b.ml + 2 * b.fr, 2, 0.008).translate(b.mx + sx * (b.mw + b.fr) / 2, (b.fh + rh) / 2, cz), fm);
     for (const z of [-b.fr / 2, -b.fr * 1.5 - b.ml]) own(new RoundedBoxGeometry(b.mw + 2 * b.fr, b.fh + rh, b.fr, 2, 0.008).translate(b.mx, (b.fh + rh) / 2, z), fm);
-    if (b.dl || b.dr) own(new RoundedBoxGeometry(b.W, 0.02, b.ml + 2 * b.fr, 2, 0.006).translate(0, b.fh - 0.01, cz), fm); // the deck's top board, wide enough to sit or set things on
-    if (b.head) { part('헤드', 'Headboard'); own(new RoundedBoxGeometry(b.W, b.hh, b.ht, 4, 0.02).translate(0, b.hh / 2, -b.D + b.ht / 2), fm); }
+    if (b.deck) { const x0 = -b.W / 2 + (b.bs === 'L' ? b.BS : 0) + b.step, x1 = b.W / 2 - (b.bs === 'R' ? b.BS : 0); own(new RoundedBoxGeometry(x1 - x0, 0.02, b.ml + 2 * b.fr, 2, 0.006).translate((x0 + x1) / 2, b.fh - 0.01, cz), fm); }
+    bedStore(group, b, fm, cz); // the deck's top board, wide enough to sit or set things on
+    if (b.head && !b.hs) { part('헤드', 'Headboard'); own(new RoundedBoxGeometry(b.W, b.hh, b.ht, 4, 0.02).translate(0, b.hh / 2, -b.D + b.ht / 2), fm); }
+    if (b.head && b.hs) { part('헤드', 'Headboard'); const z0 = -b.D, t = 0.018, sy = b.top + 0.04, hw = b.mw + 2 * b.fr, hx = b.mx; // a headboard with an open shelf along its top: the back panel, the cubby's floor and lid, dividers
+      own(new THREE.BoxGeometry(hw, b.hh, t).translate(hx, b.hh / 2, z0 + t / 2), fm); own(new THREE.BoxGeometry(hw, sy, b.ht).translate(hx, sy / 2, z0 + b.ht / 2), fm);
+      own(new THREE.BoxGeometry(hw, t, b.ht).translate(hx, b.hh - t / 2, z0 + b.ht / 2), fm); for (const sx of [-1, 1]) own(new THREE.BoxGeometry(t, b.hh - sy, b.ht).translate(hx + sx * (hw / 2 - t / 2), sy + (b.hh - sy) / 2, z0 + b.ht / 2), fm);
+      for (const f of [-1 / 6, 1 / 6]) own(new THREE.BoxGeometry(t, b.hh - sy, b.ht).translate(hx + f * hw, sy + (b.hh - sy) / 2, z0 + b.ht / 2), fm);
+      bookRow(group, hx - hw / 2 + 0.06, hx - hw / 6 - 0.03, sy, z0 + 0.12, Math.min(0.24, b.hh - sy - 0.04)); }
   }
   part('매트리스', 'Mattress');
   const g0 = group.children.length;
