@@ -542,9 +542,9 @@ const PRESETS = {
   rboxM: { name: '제품 박스 M', en: 'Retail box M', shape: 'box', look: 'rbox', w: 200, d: 100, h: 280, place: 'hand', face: 'front', ctrl: 140, action: 'press', noCtrl: true },
   rboxL: { name: '제품 박스 L', en: 'Retail box L', shape: 'box', look: 'rbox', w: 400, d: 200, h: 520, place: 'hand', face: 'front', ctrl: 260, action: 'press', noCtrl: true },
   swheel: { name: '레이싱 휠', en: 'Racing wheel', shape: 'box', look: 'swheel', w: 300, d: 320, h: 300, place: 'desk', face: 'front', ctrl: 150, action: 'press', posture: 'sit', noHand: true }, // clamped to the desk edge
-  pentabS: { name: '펜 태블릿 S', en: 'Pen tablet S', shape: 'box', look: 'pentab', style: 'pad', w: 200, d: 160, h: 9, place: 'desk', face: 'top', ctrl: 9, action: 'press', posture: 'sit', noHand: true },
-  pentabM: { name: '펜 태블릿 M', en: 'Pen tablet M', shape: 'box', look: 'pentab', style: 'pad', w: 280, d: 190, h: 9, place: 'desk', face: 'top', ctrl: 9, action: 'press', posture: 'sit', noHand: true },
-  pentabD: { name: '액정 타블렛', en: 'Pen display', shape: 'box', look: 'pentab', style: 'display', w: 420, d: 300, h: 160, place: 'desk', face: 'top', ctrl: 80, action: 'press', posture: 'sit', noHand: true }, // leaning back on its stand
+  pentabS: { name: '펜 태블릿 S', en: 'Pen tablet S', shape: 'box', look: 'pentab', style: 'pad', w: 200, d: 160, h: 9, place: 'desk', face: 'top', ctrl: 9, action: 'press', posture: 'sit' },
+  pentabM: { name: '펜 태블릿 M', en: 'Pen tablet M', shape: 'box', look: 'pentab', style: 'pad', w: 280, d: 190, h: 9, place: 'desk', face: 'top', ctrl: 9, action: 'press', posture: 'sit' },
+  pentabD: { name: '액정 타블렛', en: 'Pen display', shape: 'box', look: 'pentab', style: 'display', w: 420, d: 300, h: 160, place: 'desk', face: 'top', ctrl: 80, action: 'press', posture: 'sit' }, // leaning back on its stand
   rtub: { name: '원형 월풀 욕조', en: 'Round whirlpool tub', shape: 'box', look: 'rtub', w: 1800, d: 1800, h: 650, place: 'floor', face: 'top', ctrl: 650, action: 'press', noCtrl: true, noHand: true },
   fspa: { name: '족욕기', en: 'Foot spa', shape: 'box', look: 'fspa', w: 420, d: 380, h: 260, place: 'floor', face: 'top', ctrl: 260, action: 'press', noHand: true }, // the panel on its front rim
   sauna1: { name: '적외선 사우나 (1인)', en: 'Infrared sauna, 1 person', shape: 'box', look: 'sauna', w: 950, d: 950, h: 1900, place: 'floor', face: 'front', ctrl: 1050, action: 'press', noHand: true, noCtrl: true },
@@ -770,7 +770,8 @@ ALIAS.mug = [...(ALIAS.mug || []), '컵', 'cup', '머그']; // a plain 'cup' mea
 const PRESET_GROUPS = [
   [['오브젝트', 'Objects'], ['cube', 'cyl', 'sphere', 'snowman', 'cone', 'trap', 'plate', 'disc', 'plinthp']],
   [['목업', 'Mockups'], ['fam:paper', 'card', 'photocard', 'fam:instphoto', 'brochure', 'clipboard', 'fam:book', 'binder', 'fam:pillow', 'frame', 'aboard', 'signstand', 'banner', 'tube', 'pump', 'cream', 'cushion', 'fam:shadow', 'fam:carton', 'fam:giftbox', 'fam:rbox', 'lipstick', 'spray', 'shopbag', 'trophy', 'medal', 'dmirror', 'fmirror', 'teddy']],
-  [['전자제품', 'Electronics'], ['fam:phone', 'fam:fold', 'flip', 'fam:tablet', 'fam:laptop', 'fam:monitor', 'fam:pentab', 'fam:tv', 'pctower', 'fam:printer3d', 'fam:keyboard', 'fam:mouse', 'fam:speaker', 'fam:hifi', 'fam:sbar', 'radio', 'fam:pbank', 'fam:aispeaker', 'fam:cdplayer', 'turntable', 'fam:projector', 'fam:camera', 'lightstick', 'mic', 'epiano', 'djctrl', 'padctrl', 'swheel', 'fam:charger', 'fam:case', 'retropc', 'gameboy', 'gameswitch', 'fam:remote']],
+  [['전자제품', 'Electronics'], ['fam:phone', 'fam:fold', 'flip', 'fam:tablet', 'fam:laptop', 'fam:monitor', 'fam:pentab', 'fam:tv', 'fam:keyboard', 'fam:mouse', 'pctower', 'fam:printer3d', 'fam:speaker', 'fam:hifi', 'fam:sbar', 'fam:pbank', 'fam:aispeaker', 'fam:projector', 'fam:camera', 'fam:charger', 'fam:case']],
+  [['게임·음악', 'Games & music'], ['retropc', 'gameboy', 'gameswitch', 'epiano', 'djctrl', 'padctrl', 'mic', 'lightstick', 'turntable', 'fam:cdplayer', 'radio']],
   [['생활 제품', 'Appliances'], ['air', 'humidifier', 'purifier', 'coffee', 'fam:robot', 'fam:stickvac', 'broom', 'fam:mop', 'fam:squeegee', 'fam:washer', 'washerT', 'fridge', 'fam:styler', 'standac', 'wallac', 'winac', 'bin', 'swingbin', 'fam:dryer', 'fam:hairiron', 'fam:strip', 'lightswitch', 'fam:ladder', 'crate']],
   [['주방·식기', 'Kitchen & tableware'], ['tumbler', 'tocup', 'beer', 'fam:beercan', 'pet', 'mug', 'glass', 'latte', 'dish', 'bowl', 'jar', 'fam:pan', 'pot', 'steamer', 'fam:sauce', 'board', 'fam:lockbox', 'fam:kettleF', 'dripM', 'moka', 'dripbag', 'pcup', 'fam:induct', 'mixer', 'blender', 'fam:espresso', 'fam:airfry', 'microwave', 'fam:toaster', 'oven', 'ricecooker', 'fam:dishwash', 'sink', 'fam:fwaste']],
   [['조명', 'Lighting'], ['floorlamp', 'armlamp', 'tablelamp', 'tasklamp', 'mushroom', 'pendant', 'streetlight', 'ledstrip', 'stagelight']],
@@ -780,12 +781,12 @@ const PRESET_GROUPS = [
   [['욕실', 'Bathroom'], ['toilet', 'bidet', 'basin', 'showerbooth', 'fam:tub', 'fspa', 'fam:sauna', 'fam:shower', 'fam:bathshelf', 'ebrush', 'fam:shaver', 'fam:comb', 'fam:hmirror', 'fam:troll']],
   [['홈·소품', 'Home & objects'], ['tray', 'fam:livingbox', 'fam:cooler', 'fam:safe', 'fam:plant', 'fam:rose', 'fam:wclock', 'chime', 'fam:doorhook', 'fam:ustand', 'spice', 'perfume', 'candle', 'fam:bbq', 'fam:swimring', 'hfan', 'tent', 'fam:tissue', 'fam:babybath', 'fam:changer']],
   [['펫', 'Pets'], ['petcarrier', 'fam:petbowl', 'fam:cattower', 'fam:litter', 'fam:cratew', 'feeder', 'fam:hamster', 'fam:birdcage', 'fam:dogstep', 'fam:fishtank']],
-  [['문구·사무', 'Stationery & office'], ['fam:penhold', 'cardhold', 'nameplate', 'calc', 'magnif', 'fam:cutter', 'fam:tapeR', 'fam:glue', 'fam:ruler', 'tmeas', 'fam:tapeF', 'scissors', 'fam:calendar', 'fam:printer', 'fam:deskphone', 'fam:wboard', 'fam:pscreen', 'cupdisp']],
+  [['문구·사무', 'Stationery & office'], ['fam:penhold', 'cardhold', 'nameplate', 'calc', 'magnif', 'fam:cutter', 'fam:tapeR', 'fam:glue', 'fam:ruler', 'tmeas', 'fam:tapeF', 'scissors', 'fam:calendar', 'fam:printer', 'fam:deskphone', 'fam:wboard', 'fam:pscreen', 'fam:remote', 'cupdisp']],
   [['공공 시설', 'Public'], ['atm', 'vending', 'elevcall', 'doorlock', 'fam:cctv', 'extg', 'traffic', 'fam:sign', 'fam:wbanner', 'kiosk', 'pos', 'fam:cardterm', 'fam:ordertab', 'pager', 'servebot', 'conveyor', 'phonebooth', 'evcharger', 'fuelpump', 'podium', 'fam:vitrine', 'strap', 'busbell', 'fam:pubbin', 'ausbin', 'fam:wheelie', 'hoodbin']],
   [['스포츠', 'Sports'], ['fam:racket', 'pingpong', 'tennis', 'hoop', 'goal', 'yogamat', 'treadmill', 'pullup', 'barre', 'vault', 'hjump', 'pslide', 'fam:archery', 'fam:shoot']],
   [['의료·건강', 'Medical & care'], ['massage', 'fam:mbed', 'overbed', 'cane', 'fam:crutch', 'rollator', 'fam:cast', 'syringe', 'dental', 'optable', 'petri', 'flask', 'beaker']],
   [['건축', 'Architecture'], ['door', 'fam:arch', 'window', 'stairs', 'rail']],
-  [['탈것·이동', 'Getting around'], ['fam:bike', 'kick', 'scooter', 'jetski', 'yacht', 'skateboard', 'fam:stroller', 'carseat']],
+  [['탈것·이동', 'Getting around'], ['fam:bike', 'kick', 'scooter', 'jetski', 'yacht', 'skateboard', 'fam:stroller', 'carseat', 'swheel']],
 ];
 /* ring sizes (Korean 호 = Japanese 号): inner diameter 13.0 mm at size 1, +1/3 mm per size */
 const ringD = (n) => 13 + (n - 1) / 3;

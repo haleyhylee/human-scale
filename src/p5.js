@@ -1213,7 +1213,17 @@ function paperBallMesh() { // a crumpled sheet of paper, about 6cm across
   for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const k = 1 + 0.16 * Math.sin(v.x * 211 + v.y * 137) * Math.cos(v.z * 173 - v.x * 59); p.setXYZ(i, v.x * k, v.y * k, v.z * k); }
   g.computeVertexNormals(); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xf2efe8, roughness: 0.95, flatShading: true })); m.castShadow = true; return m;
 }
+let stylusMesh = null;
+function stylusStep() { // a drawing tablet in use: its pen in the right hand, the nib on the surface
+  const st = S.plan && S.plan.stylus && S.mode === 'use' ? S.plan.stylus : null;
+  if (!st) { if (stylusMesh) { stylusMesh.parent && stylusMesh.parent.remove(stylusMesh); stylusMesh = null; } return; }
+  if (!stylusMesh) { const g = new THREE.Group(), dk = new THREE.MeshStandardMaterial({ color: 0x1f2023, roughness: 0.6 }); const add = (geo, m) => { const x = new THREE.Mesh(geo, m); x.castShadow = true; g.add(x); };
+    add(new THREE.CylinderGeometry(0.0055, 0.0062, 0.13, 16).translate(0, 0.08, 0), dk); add(new THREE.ConeGeometry(0.0055, 0.015, 16).rotateX(Math.PI).translate(0, 0.0075, 0), dk); add(new THREE.CylinderGeometry(0.0064, 0.0064, 0.03, 16).translate(0, 0.035, 0), new THREE.MeshStandardMaterial({ color: 0x3a3c40, roughness: 0.9 })); // body, nib, rubber grip
+    stylusMesh = g; hands[0].g.add(g); }
+  const sc = hands[0].g.scale.x || 1; stylusMesh.scale.setScalar(1 / sc); stylusMesh.position.copy(st.nib); stylusMesh.quaternion.setFromUnitVectors(new V3(0, 1, 0), st.d.clone().negate()); // from the nib back up through the fingers
+}
 function handThingStep() {
+  stylusStep();
   const plug = holder.userData.plug, ball = !!(S.plan && S.plan.ball), tap = S.source === 'box' && ball && S.mode === 'use' && S.plan && S.plan.kind === 'press';
   const want = anim.played && S.mode === 'use' && S.plan && S.plan.kind === 'press' && (plug || tap);
   if (!want) { if (handThing) { handThing.parent && handThing.parent.remove(handThing); handThing = null; } if (plug) plug.visible = false; return; }

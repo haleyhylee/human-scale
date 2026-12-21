@@ -273,13 +273,13 @@ function pentabGeo(group, W, D, H) {
     own(new THREE.PlaneGeometry(aw, ad).rotateX(-Math.PI / 2).translate(W * 0.1, H + 0.0004, cz), new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.75 })); // the active area, a little smoother
     for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) own(new THREE.BoxGeometry(0.008, 0.0005, 0.0012).translate(W * 0.1 + sx * aw / 2, H + 0.0006, cz + sy * ad / 2), mats.foam); // its corner marks
     for (let i = 0; i < 4; i++) own(new RoundedBoxGeometry(0.018, 0.002, 0.014, 2, 0.003).translate(-W / 2 + 0.022, H + 0.001, cz - D * 0.3 + i * 0.022), new THREE.MeshStandardMaterial({ color: 0x3a3c40, roughness: 0.5 })); // the express keys
-    pen(W * 0.15, H + 0.007, cz + D * 0.32, 0.2); group.userData.ctrlPt = new V3(W * 0.1, H + 0.001, cz);
+    if (S.mode !== 'use') pen(W * 0.15, H + 0.007, cz + D * 0.32, 0.2); group.userData.ctrlPt = new V3(-W * 0.05, H + 0.001, cz + D * 0.2); // the near part of the drawing area: the forearm can rest on the desk
     return;
   }
-  const sw = W, sd = D * 0.92, t = 0.02, ang = 0.35, g = new THREE.Group(); g.position.set(0, 0.05, -D + 0.04); g.rotation.x = -(Math.PI / 2 - ang); group.add(g); const o = meshIn(g); // the screen leaning back on its stand
+  const sw = W, sd = D * 0.92, t = 0.02, ang = 0.35, g = new THREE.Group(); g.position.set(0, 0.014, -0.03); g.rotation.x = -(Math.PI / 2 - ang); group.add(g); const o = meshIn(g); // the screen hinged at its front edge, leaning back on its stand
   o(new RoundedBoxGeometry(sw, sd, t, 3, 0.008).translate(0, sd / 2, -t / 2), dk); o(new THREE.PlaneGeometry(sw - 0.05, sd - 0.05).translate(0, sd / 2, 0.0006), new THREE.MeshStandardMaterial({ color: 0xe9edf1, emissive: 0xb8c4d0, emissiveIntensity: 0.45, roughness: 0.4 })); // the drawing surface lit
-  own(new RoundedBoxGeometry(sw * 0.7, 0.05, 0.12, 2, 0.01).translate(0, 0.025, -D + 0.08), mats.foam); // the stand
-  pen(sw * 0.35, 0.007, -0.02, 0.1); group.userData.ctrlPt = g.localToWorld(new V3(0, sd * 0.5, 0.002));
+  { const zs = -0.03 - sd * 0.7 * Math.cos(ang), hs = 0.014 + sd * 0.7 * Math.sin(ang) - t / Math.cos(ang) + 0.004; own(new RoundedBoxGeometry(sw * 0.7, hs, 0.05, 2, 0.008).translate(0, hs / 2, zs), mats.foam); own(new RoundedBoxGeometry(sw * 0.9, 0.014, 0.025, 2, 0.005).translate(0, 0.007, -0.03), dk); } // the stand under its back, the feet at the front lip
+  if (S.mode !== 'use') pen(sw * 0.35, 0.007, -0.02, 0.1); g.updateMatrix(); group.userData.ctrlPt = new V3(sw * 0.1, sd * 0.25, 0.002).applyMatrix4(g.matrix);
 }
 DETAIL.pentab = [];
 
