@@ -3886,12 +3886,42 @@ function headsetGeo(group, W, D, H) { // a singer's ear-set mic: a thin hook ove
   own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([hb.clone().add(new V3(0, -0.006, 0.004)), P3(-0.081, -0.066, 0.055), P3(-0.074, -0.072, 0.09), P3(-0.055, -0.071, 0.112), mic.clone().add(new V3(-0.009, -0.002, -0.002))]), 48, r, 8), blk); // the boom, along the jaw and just off the cheek
   const cap = new THREE.Group(); cap.position.copy(mic); cap.lookAt(mic.clone().add(new V3(0.6, 0.2, -0.75))); group.add(cap); const cm = meshIn(cap); // the mic's face toward the mouth
   cm(new THREE.CylinderGeometry(0.0072, 0.0072, 0.008, 24).rotateX(Math.PI / 2), blk); cm(new THREE.CircleGeometry(0.0062, 24).translate(0, 0, 0.0041), mesh); cm(new THREE.CircleGeometry(0.0062, 24).rotateY(Math.PI).translate(0, 0, -0.0041), mesh); // its round mesh head
+  const iem = [];
   for (const sd of [-1, 1]) { // the in-ear monitors: a moulded shell in the bowl of each ear, a clear cord over the ear and down behind it
     const c = E.canal(sd), sh = c.clone().add(new V3(sd * 0.007, 0.002, 0.004));
     own(new THREE.SphereGeometry(1, 20, 14).scale(0.0075, 0.0105, 0.009).translate(sh.x, sh.y, sh.z), mats.foam);
     own(new THREE.TubeGeometry(earHookFront(E, sd, [sh.clone().add(new V3(sd * 0.003, 0.002, 0.004)), new V3(sd * (E.root + 0.007), sh.y + 0.003, E.zf + 0.003)]), 48, 0.0012, 6), new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.4 }));
-    own(new THREE.TubeGeometry(cordOff(group, new THREE.CatmullRomCurve3([new V3(sd * (E.root - 0.001), E.bot + 0.012, E.zb * 0.45), new V3(sd * E.hw * 0.75, -0.6 * E.hh, -0.35 * E.hd), new V3(sd * E.hw * 0.25, -1.05 * E.hh, -0.5 * E.hd)]), 30), 30, 0.0011, 6), new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.4 })); }
-  own(new THREE.TubeGeometry(cordOff(group, new THREE.CatmullRomCurve3([hb.clone().add(new V3(0, -0.01, -0.003)), new V3(-E.hw * 0.85, -0.6 * E.hh, -0.25 * E.hd), new V3(-E.hw * 0.2, -1.05 * E.hh, -0.5 * E.hd)]), 30), 30, 0.0012, 6), blk); // the mic cord, down behind the neck to its pack
+    iem.push([new V3(sd * (E.root - 0.001), E.bot + 0.012, E.zb * 0.45), new V3(sd * E.hw * 0.75, -0.6 * E.hh, -0.35 * E.hd), new V3(sd * E.hw * 0.25, -1.05 * E.hh, -0.5 * E.hd)]); }
+  const icol = new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.4 }), micPts = [hb.clone().add(new V3(0, -0.01, -0.003)), new V3(-E.hw * 0.85, -0.6 * E.hh, -0.25 * E.hd), new V3(-E.hw * 0.2, -1.05 * E.hh, -0.5 * E.hd)];
+  const back = beltPacks(group, own); // the body's frame here, and the two packs on the waistband at the back: the mic's transmitter (left), the monitors' receiver (right)
+  if (back) { // each cord on down the back, on the shirt, to its pack
+    const join = iem[0][2].clone().lerp(iem[1][2], 0.5).add(new V3(0, -0.012, 0)); // the monitors' two cords meet under the nape
+    for (const c of iem) own(new THREE.TubeGeometry(cordOff(group, new THREE.CatmullRomCurve3([...c, join]), 30), 30, 0.0011, 6), icol);
+    own(new THREE.TubeGeometry(cordOff(group, new THREE.CatmullRomCurve3([join, ...back.down(join, back.R)]), 60), 80, 0.0012, 6), icol);
+    own(new THREE.TubeGeometry(cordOff(group, new THREE.CatmullRomCurve3([...micPts, ...back.down(micPts[2], back.L)]), 70), 90, 0.0012, 6), blk);
+  } else { for (const c of iem) own(new THREE.TubeGeometry(cordOff(group, new THREE.CatmullRomCurve3(c), 30), 30, 0.0011, 6), icol); own(new THREE.TubeGeometry(cordOff(group, new THREE.CatmullRomCurve3(micPts), 30), 30, 0.0012, 6), blk); } // no body to measure: the cords stop behind the neck
+}
+/* bodypacks on the waistband at the back, for a mic worn on the head: built in the body's frame (the neck's base) and carried into the head's,
+   with down(p, pack): a cord's way from p (head frame) down the back of the shirt to that pack's top. null when there is no pose to measure */
+function beltPacks(group, own) {
+  const A = S.A; if (!A || !S.pose || !R.torso) return null;
+  human.updateMatrixWorld(true); group.updateMatrixWorld(true);
+  const M = group.matrixWorld.clone().invert().multiply(human.matrixWorld).multiply(new THREE.Matrix4().makeTranslation(S.pose.P.neckBase.x, S.pose.P.neckBase.y, S.pose.P.neckBase.z)), Mi = M.clone().invert(); // body (neck base) -> head
+  const pw = 0.062, ph = 0.085, pd = 0.022, tor = A.torso || (A.shoulderY - A.hipY) * 1.05, wb = -(1 - 0.38) * tor, wy = wb + ph * 0.3, cy = wy - ph / 2 + 0.02, steel = gMats().steel, blk = colOn() ? mats.foam : micBlack();
+  const packs = {};
+  for (const [key, px] of [['L', -0.065], ['R', 0.065]]) {
+    let pz = -(A.waistD / 2 + pd / 2 + 0.012); { const sk = skinAt(px, cy, -1); if (sk) pz = sk.z - pd / 2 - 0.004; }
+    const put = (g) => own(g.applyMatrix4(M), key === 'L' ? mats.foam : blk);
+    put(new RoundedBoxGeometry(pw, ph, pd, 3, 0.006).translate(px, cy, pz)); // the pack, its top over the band
+    own(new THREE.BoxGeometry(pw * 0.5, ph * 0.75, 0.003).translate(px, wy - ph * 0.3, pz + pd / 2 + 0.0015).applyMatrix4(M), steel); // its belt clip, between it and the back
+    own(new THREE.CylinderGeometry(0.0025, 0.0025, 0.07, 10).translate(px - Math.sign(px) * pw * 0.32, cy + ph / 2 + 0.035, pz).applyMatrix4(M), blk); // its aerial, on the outer corner
+    for (let i = 0; i < 2; i++) own(new THREE.CircleGeometry(0.0016, 10).rotateY(Math.PI).translate(px - pw * 0.3 + i * 0.006, cy + ph * 0.36, pz - pd / 2 - 0.0004).applyMatrix4(M), new THREE.MeshBasicMaterial({ color: i ? 0xe0402e : 0x3ddc84 })); // its lights, on the outer face
+    packs[key] = new V3(px + Math.sign(px) * pw * 0.18, cy + ph / 2, pz); // where its cord goes in, on its top
+  }
+  const down = (p, to) => { const s = p.clone().applyMatrix4(Mi), pts = [], y0 = Math.min(s.y - 0.03, -0.05), y1 = to.y + 0.03; // in the body's frame: from under the cord's end, straight down the back
+    for (let i = 0; i <= 8; i++) { const t = i / 8, x = s.x + (to.x - s.x) * t * t, y = y0 + (y1 - y0) * t, q = skinAt(x, y, -1, 0.004); if (q) pts.push(q); }
+    pts.push(to.clone().add(new V3(0, 0.008, 0)), to.clone()); return pts.map((q) => q.applyMatrix4(M)); };
+  return { L: packs.L, R: packs.R, down };
 }
 /* bone-conduction headphones: a pad on the cheekbone in front of each ear, a hook over it, the titanium band round the back of the head */
 function bonePhGeo(group, W, D, H) {
