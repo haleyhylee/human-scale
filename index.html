@@ -2288,6 +2288,12 @@ const PRESETS = {
   cap: { name: '캡모자', en: 'Baseball cap', shape: 'cap', w: 185, d: 275, h: 125, place: 'head', face: 'front', ctrl: 0, action: 'press' }, // six panels and a curved brim, fitted to the head; no logo
   recycle: { name: '분리수거함 (아파트)', en: 'Recycling bins (apartment)', shape: 'box', look: 'recycle', w: 2900, d: 650, h: 1100, place: 'floor', face: 'front', ctrl: 1010, action: 'press', noHand: true }, // five bins in a row (about 560 wide each), the mouths in sloped hoods at about 1 m: round for bottles and cans, a slot for paper, a square for vinyl
   foodrfid: { name: '음식물 종량기 (RFID)', en: 'RFID food-waste bin', shape: 'box', look: 'foodrfid', w: 580, d: 700, h: 1300, place: 'floor', face: 'front', ctrl: 880, action: 'press', noHand: true }, // tag the card on the sloped front panel (about 88 cm), the lid over the bucket lifts (its mouth at 95 cm); the fee by weight on the display
+  ausbin: { name: '거리 쓰레기통 (발판, 2구)', en: 'Street bins, pedal (pair)', shape: 'box', look: 'bin', style: 'ausbin', w: 1200, d: 560, h: 1150, place: 'floor', face: 'front', ctrl: 970, action: 'press', noHand: true, det: { op: 'pedal' } }, // a Sydney street pair: the foot on the pedal tips the slot's flap in
+  wheelie120: { name: '바퀴 쓰레기통 120L', en: 'Wheelie bin 120 L', shape: 'box', look: 'bin', style: 'wheelie', w: 480, d: 555, h: 930, place: 'floor', face: 'front', ctrl: 900, action: 'press', noHand: true },
+  wheelie: { name: '바퀴 쓰레기통 240L', en: 'Wheelie bin 240 L', shape: 'box', look: 'bin', style: 'wheelie', w: 580, d: 740, h: 1070, place: 'floor', face: 'front', ctrl: 1040, action: 'press', noHand: true }, // the common kerbside size (EN 840)
+  wheelie360: { name: '바퀴 쓰레기통 360L', en: 'Wheelie bin 360 L', shape: 'box', look: 'bin', style: 'wheelie', w: 600, d: 880, h: 1100, place: 'floor', face: 'front', ctrl: 1070, action: 'press', noHand: true },
+  hoodbin: { name: '공원 쓰레기통 (후드형)', en: 'Park bin with hood', shape: 'box', look: 'bin', style: 'hoodbin', w: 620, d: 620, h: 1150, place: 'floor', face: 'front', ctrl: 1015, action: 'press', noHand: true },
+  swingbin: { name: '스윙 뚜껑 쓰레기통 (원통)', en: 'Swing-top bin (round)', shape: 'box', look: 'bin', style: 'swingbin', w: 300, d: 300, h: 720, place: 'floor', face: 'front', ctrl: 715, action: 'press', noHand: true },
   binchute: { name: '쓰레기 투입구 (빈슈트)', en: 'Bin chute inlet', shape: 'box', look: 'binchute', w: 650, d: 650, h: 1450, place: 'floor', face: 'front', ctrl: 1150, action: 'press', noHand: true }, // the outdoor inlet of a pneumatic waste pipe: a card reader, and a hopper door that tips out (its handle at about 115 cm)
   stickvac: { name: '무선 청소기 (스틱)', en: 'Stick vacuum', shape: 'box', look: 'stickvac', style: 'stick', w: 250, d: 800, h: 900, place: 'floor', face: 'front', ctrl: 900, action: 'press', noHand: true }, // a cordless stick (Dyson V15: 1260 long, a 250 head): pushed out in front, the grip at h (ctrl)
   stickvacH: { name: '무선 청소기 (핸디)', en: 'Stick vacuum, handheld', shape: 'box', look: 'stickvac', style: 'hand', w: 140, d: 400, h: 1000, place: 'floor', face: 'front', ctrl: 1000, action: 'press', noHand: true }, // the wand off: the body with a short mini-brush tool, held out, the grip at h
@@ -2608,6 +2614,7 @@ const PRESETS = {
 const FAMILIES = {
   bike: { ko: '자전거', en: 'Bicycle', sizes: [['bike', '성인', 'Adult'], ['bikeK', '어린이 두발', 'Kids'], ['bikeT', '보조바퀴', 'Training wheels'], ['trike', '세발', 'Tricycle']] },
   fwaste: { ko: '음식물처리기', en: 'Food waste processor', sizes: [['fwaste', '바닥형', 'Floor'], ['fwasteM', '미닉스형', 'Minix-style'], ['fwasteMini', '미닉스 미니형', 'Minix mini-style']] },
+  wheelie: { ko: '바퀴 쓰레기통', en: 'Wheelie bin', last: 'wheelie', sizes: [['wheelie120', '120L', '120 L'], ['wheelie', '240L', '240 L'], ['wheelie360', '360L', '360 L']] },
   pubbin: { ko: '쓰레기 배출', en: 'Waste points', sizes: [['recycle', '분리수거함', 'Recycling bins'], ['foodrfid', '음식물 종량기', 'Food-waste RFID'], ['binchute', '빈슈트 투입구', 'Bin chute']] },
   stickvac: { ko: '무선 청소기', en: 'Stick vacuum', sizes: [['stickvac', '스틱', 'Stick'], ['stickvacH', '핸디 (봉 분리)', 'Handheld'], ['stickvacS', '청정스테이션', 'With station'], ['stickvacR', '원형 스테이션', 'Round station']] },
   mop: { ko: '대걸레', en: 'Mop', sizes: [['mop', '실 대걸레', 'String'], ['mopF', '밀대', 'Flat']] },
@@ -2693,7 +2700,7 @@ const PRESET_GROUPS = [
   [['오브젝트', 'Objects'], ['cube', 'cyl', 'sphere', 'snowman', 'cone', 'trap', 'plate', 'disc', 'plinthp']], // the plain forms
   [['목업', 'Mockups'], ['fam:paper', 'card', 'photocard', 'fam:instphoto', 'brochure', 'clipboard', 'fam:book', 'binder', 'fam:pillow', 'frame', 'aboard', 'signstand', 'banner', 'tube', 'pump', 'cream', 'cushion', 'fam:shadow', 'fam:carton', 'lipstick', 'spray', 'shopbag', 'trophy', 'medal', 'dmirror', 'fmirror', 'teddy']], // the things designers mock up: print, packaging, small goods
   [['전자제품', 'Electronics'], ['fam:phone', 'fam:fold', 'flip', 'fam:tablet', 'fam:laptop', 'fam:monitor', 'fam:tv', 'pctower', 'fam:printer3d', 'fam:keyboard', 'fam:mouse', 'fam:speaker', 'fam:aispeaker', 'fam:cdplayer', 'turntable', 'fam:projector', 'fam:camera', 'lightstick', 'mic', 'epiano', 'djctrl', 'padctrl', 'fam:charger', 'fam:case', 'retropc', 'gameboy', 'gameswitch', 'fam:remote']], // with a screen | without | the game consoles, split by lines
-  [['생활 제품', 'Appliances'], ['air', 'humidifier', 'purifier', 'coffee', 'fam:robot', 'fam:stickvac', 'broom', 'fam:mop', 'fam:squeegee', 'fam:washer', 'washerT', 'fridge', 'fam:styler', 'standac', 'wallac', 'bin', 'fam:dryer', 'fam:hairiron', 'fam:strip', 'lightswitch', 'fam:ladder', 'crate']],
+  [['생활 제품', 'Appliances'], ['air', 'humidifier', 'purifier', 'coffee', 'fam:robot', 'fam:stickvac', 'broom', 'fam:mop', 'fam:squeegee', 'fam:washer', 'washerT', 'fridge', 'fam:styler', 'standac', 'wallac', 'bin', 'swingbin', 'fam:dryer', 'fam:hairiron', 'fam:strip', 'lightswitch', 'fam:ladder', 'crate']],
   [['주방·식기', 'Kitchen & tableware'], ['tumbler', 'tocup', 'beer', 'fam:beercan', 'pet', 'mug', 'glass', 'latte', 'dish', 'bowl', 'jar', 'fam:pan', 'pot', 'fam:sauce', 'board', 'fam:lockbox', 'kettle', 'fam:induct', 'mixer', 'blender', 'fam:espresso', 'fam:airfry', 'microwave', 'fam:toaster', 'oven', 'ricecooker', 'fam:dishwash', 'sink', 'fam:fwaste']],
   [['조명', 'Lighting'], ['floorlamp', 'armlamp', 'tablelamp', 'tasklamp', 'mushroom', 'pendant']],
   [['가구', 'Furniture'], ['desk', 'standing', 'dining', 'living', 'bar', 'stool', 'drawer', 'vanity', 'wardrobe', 'rackS', 'fam:rack', 'locker', 'shoecab', 'shelf', 'fam:display', 'trolley', 'chair', 'foldchair', 'pstool', 'bench', 'ebench', 'office', 'fam:sofa', 'lounge', 'beanbag', 'bed', 'fam:mbed', 'loft', 'night', 'bedtable', 'overbed', 'floordesk', 'wshelf']],
@@ -2701,7 +2708,7 @@ const PRESET_GROUPS = [
   [['가방·캐리어', 'Bags & luggage'], ['wallet', 'fam:pouch', 'pencase', 'ecobag', 'hobo', 'backpack', 'fam:luggage', 'shoptrolley', 'cart', 'wagon', 'boxcart', 'handtruck', 'fam:parcel']],
   [['욕실', 'Bathroom'], ['toilet', 'bidet', 'basin', 'showerbooth', 'fam:tub', 'fam:shower', 'fam:bathshelf', 'ebrush', 'fam:shaver', 'fam:comb', 'fam:hmirror', 'fam:troll']],
   [['홈·소품', 'Home & objects'], ['tray', 'fam:plant', 'perfume', 'candle', 'patio', 'rail', 'fam:salonch', 'sunbed', 'fam:swimring', 'tent', 'campchair', 'petcarrier', 'fam:petbowl', 'fam:tissue', 'fam:babybath', 'fam:changer', 'tape', 'scissors', 'petri', 'flask', 'beaker']],
-  [['공공 시설', 'Public'], ['atm', 'vending', 'elevcall', 'doorlock', 'kiosk', 'pos', 'fam:cardterm', 'fam:ordertab', 'pager', 'servebot', 'phonebooth', 'evcharger', 'fuelpump', 'podium', 'strap', 'busbell', 'fam:pubbin']], [['스포츠', 'Sports'], ['fam:racket', 'pingpong', 'tennis', 'hoop', 'goal', 'yogamat', 'treadmill']], // buttons and slots at a fixed height: who can reach them
+  [['공공 시설', 'Public'], ['atm', 'vending', 'elevcall', 'doorlock', 'kiosk', 'pos', 'fam:cardterm', 'fam:ordertab', 'pager', 'servebot', 'phonebooth', 'evcharger', 'fuelpump', 'podium', 'strap', 'busbell', 'fam:pubbin', 'ausbin', 'fam:wheelie', 'hoodbin']], [['스포츠', 'Sports'], ['fam:racket', 'pingpong', 'tennis', 'hoop', 'goal', 'yogamat', 'treadmill']], // buttons and slots at a fixed height: who can reach them
   [['문·창문·계단', 'Doors, windows & stairs'], ['door', 'window', 'stairs']],
   [['탈것·이동', 'Getting around'], ['fam:bike', 'kick', 'scooter', 'skateboard', 'stroller', 'rollator', 'carseat']],
 ];
@@ -3167,7 +3174,7 @@ const LIMB_PROFILE = {
   loLeg: [[0.000, 0.0590], [0.083, 0.0589], [0.167, 0.0593], [0.250, 0.0598], [0.333, 0.0593], [0.417, 0.0566], [0.500, 0.0527], [0.583, 0.0483], [0.667, 0.0438], [0.750, 0.0401], [0.833, 0.0377], [0.917, 0.0386], [1.000, 0.0487]],
 };
 /* controls that change nothing on a product (found by trying each at its ends, the preset's other details as they are): greyed out in the panel */
-const NOEFF = {"umbrella":["rr"],"umbrellaL":["rr"],"cane":["rr"],"beer":["rr"],"tocup":["rr"],"pet":["rr"],"airbuds":["rr"],"airpodsR":["rr"],"budsSq":["rr"],"budsR":["rr"],"airpods":["rr"],"mug":["rr"],"glass":["rr"],"latte":["rr"],"backpack":["rr"],"ecobag":["rr"],"hobo":["rr"],"glasses":["rr"],"sunglasses":["rr"],"helmet":["rr"],"robot":["rr"],"speaker":["rr"],"mushroom":["rr"],"plinthp":["rr"],"floorlamp":["rr"],"pendant":["rr"],"armlamp":["rr"],"tasklamp":["rr"],"tablelamp":["rr"],"cube":["rr"],"cyl":["rr"],"plate":["rr"],"pump":["rr"],"cream":["rr"],"lipstick":["rr"],"disc":["rr"],"trap":["rr"],"dish":["rr"],"bowl":["rr"],"jar":["rr"],"frame":["rr"],"shadow1":["rr"],"ringK":["rr"],"ringA":["rr"],"buoy":["rr"],"cushion":["rr"],"dmirror":["rr"],"pillowSq":["rr"],"pillowL":["rr"],"shelf":["rr"],"window":["rr"],"door":["rr"],"humidifier":["rr"],"panS":["rr"],"panL":["rr"],"pan":["rr"],"kettle":["rr"],"pot":["rr"],"sauce":["rr"],"sauce16":["rr"],"sauce20":["rr"],"snowman":["rr"],"teddy":["rr"],"spray":["rr"],"shopbag":["rr"],"medal":["rr"],"watchA":["rr"],"watchR":["rr"],"earbud":["rr"],"racket":["rr"],"podium":["rr"],"pingpong":["rr"],"tennis":["rr"],"goal":["rr"],"skateboard":["rr"],"lightstick":["rr"],"aboard":["rr"],"bookShin":["rr"],"book":["rr"],"bookA6":["rr"],"bookB5":["rr"],"bookA4":["rr"],"sphere":["rr"],"cone":["rr"],"tshirt":["rr"],"ring":["rr"],"beanbag":["rr"],"pstool":["rr"],"roundbrush":["rr"],"paddleR":["rr"],"paddleS":["rr"],"ventR":["rr"],"ventS":["rr"],"hmirrorR":["rr"],"hmirrorS":["rr"],"patio":["rr"],"aispeakerM":["rr"],"aispeakerB":["rr"],"plantS":["rr"],"plantM":["rr"],"perfume":["rr"],"candle":["rr"],"petri":["rr"],"flask":["rr"],"beaker":["rr"],"rack2":["rr"],"tape":["rr"],"scissors":["rr"],"inductR":["rr"],"board":["rr"],"petbowl":["rr"],"babybath":["rr"],"babybathS":["rr"],"tissue":["rr"],"tissueC":["rr"],"troll":["rr"],"dispW":["rr"],"dispC":["rr"],"dispE":["rr"],"dispA":["rr"],"wshelf":["rr"],"bike":["rr"],"bikeK":["rr"],"bikeT":["rr"],"stool":["rr"]};
+const NOEFF = {"umbrella":["rr"],"umbrellaL":["rr"],"cane":["rr"],"beer":["rr"],"tocup":["rr"],"pet":["rr"],"airbuds":["rr"],"airpodsR":["rr"],"budsSq":["rr"],"budsR":["rr"],"airpods":["rr"],"mug":["rr"],"glass":["rr"],"latte":["rr"],"backpack":["rr"],"ecobag":["rr"],"hobo":["rr"],"glasses":["rr"],"sunglasses":["rr"],"helmet":["rr"],"robot":["rr"],"speaker":["rr"],"mushroom":["rr"],"plinthp":["rr"],"floorlamp":["rr"],"pendant":["rr"],"armlamp":["rr"],"tasklamp":["rr"],"tablelamp":["rr"],"cube":["rr"],"cyl":["rr"],"plate":["rr"],"pump":["rr"],"cream":["rr"],"lipstick":["rr"],"disc":["rr"],"trap":["rr"],"dish":["rr"],"bowl":["rr"],"jar":["rr"],"frame":["rr"],"shadow1":["rr"],"ringK":["rr"],"ringA":["rr"],"buoy":["rr"],"cushion":["rr"],"dmirror":["rr"],"pillowSq":["rr"],"pillowL":["rr"],"shelf":["rr"],"window":["rr"],"door":["rr"],"humidifier":["rr"],"panS":["rr"],"panL":["rr"],"pan":["rr"],"kettle":["rr"],"pot":["rr"],"ausbin":["rr"],"wheelie120":["rr"],"wheelie":["rr"],"wheelie360":["rr"],"hoodbin":["rr"],"swingbin":["rr"],"sauce":["rr"],"sauce16":["rr"],"sauce20":["rr"],"snowman":["rr"],"teddy":["rr"],"spray":["rr"],"shopbag":["rr"],"medal":["rr"],"watchA":["rr"],"watchR":["rr"],"earbud":["rr"],"racket":["rr"],"podium":["rr"],"pingpong":["rr"],"tennis":["rr"],"goal":["rr"],"skateboard":["rr"],"lightstick":["rr"],"aboard":["rr"],"bookShin":["rr"],"book":["rr"],"bookA6":["rr"],"bookB5":["rr"],"bookA4":["rr"],"sphere":["rr"],"cone":["rr"],"tshirt":["rr"],"ring":["rr"],"beanbag":["rr"],"pstool":["rr"],"roundbrush":["rr"],"paddleR":["rr"],"paddleS":["rr"],"ventR":["rr"],"ventS":["rr"],"hmirrorR":["rr"],"hmirrorS":["rr"],"patio":["rr"],"aispeakerM":["rr"],"aispeakerB":["rr"],"plantS":["rr"],"plantM":["rr"],"perfume":["rr"],"candle":["rr"],"petri":["rr"],"flask":["rr"],"beaker":["rr"],"rack2":["rr"],"tape":["rr"],"scissors":["rr"],"inductR":["rr"],"board":["rr"],"petbowl":["rr"],"babybath":["rr"],"babybathS":["rr"],"tissue":["rr"],"tissueC":["rr"],"troll":["rr"],"dispW":["rr"],"dispC":["rr"],"dispE":["rr"],"dispA":["rr"],"wshelf":["rr"],"bike":["rr"],"bikeK":["rr"],"bikeT":["rr"],"stool":["rr"]};
 
 /* ---------- scene ---------- */
 const canvas = $('c'), stage = $('stage');
@@ -4368,7 +4375,7 @@ const DETAIL = {
   aboard: [FRAME_ROW('solid')], banner: [FRAME_ROW('solid')],
   signstand: [{ k: 'ssize', ko: '크기', en: 'Size', opts: [['A4', 'A4', 'A4'], ['A3', 'A3', 'A3'], ['A2', 'A2', 'A2']], def: 'A3', apply: true }, { k: 'sorient', ko: '방향', en: 'Orientation', opts: [['port', '세로', 'Portrait'], ['land', '가로', 'Landscape']], def: 'port', apply: true }, FRAME_ROW('solid')],
   fwaste: [{ k: 'op', ko: '여는 방식', en: 'Opens by', opts: [['button', '버튼', 'Button'], ['sensor', '동작 센서', 'Motion sensor'], ['pedal', '발 페달', 'Foot pedal']], def: 'button', apply: true, show: () => S.style !== 'minix' }],
-  bin: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cyl', '원통', 'Round'], ['cube', '사각', 'Square']], def: 'cyl' }, { k: 'op', ko: '여는 방식', en: 'Opens by', opts: [['sensor', '동작 센서', 'Motion sensor'], ['pedal', '발 페달', 'Foot pedal'], ['button', '버튼', 'Button']], def: 'sensor', apply: true }],
+  bin: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cyl', '원통', 'Round'], ['cube', '사각', 'Square']], def: 'cyl', show: () => !S.style }, { k: 'op', ko: '여는 방식', en: 'Opens by', opts: [['sensor', '동작 센서', 'Motion sensor'], ['pedal', '발 페달', 'Foot pedal'], ['button', '버튼', 'Button']], def: 'sensor', apply: true, show: () => !S.style }, { k: 'lidc', ko: '뚜껑 색 (분리 배출)', en: 'Lid colour (stream)', opts: [['yellow', '노랑 · 재활용', 'Yellow · recycling'], ['red', '빨강 · 일반', 'Red · general'], ['green', '초록 · 정원', 'Green · garden'], ['blue', '파랑 · 종이', 'Blue · paper'], ['same', '본체와 같게', 'Same as body']], def: 'yellow', apply: true, show: () => S.style === 'wheelie' }],
   standac: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cube', '사각 슬림', 'Slim square'], ['cyl', '원통', 'Round']], def: 'cube' }],
   wallac: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cube', '사각', 'Square'], ['cyl', '원통', 'Round']], def: 'cube' }],
   pframe: [{ k: 'fsize', ko: '크기', en: 'Size', opts: [['S', '소', 'S'], ['M', '중', 'M'], ['L', '대', 'L'], ['art', '아트월', 'Art wall']], def: 'M', apply: true },
@@ -7038,6 +7045,7 @@ function riceCookerGeo(group, W, D, H) {
 /* a trash bin: a slightly tapered drum or a square bin, open inside with a dark bag in it, under a lid hinged at the back that lifts
    when the button at its front is pressed */
 function binGeo(group, W, D, H) {
+  if (S.style && typeof BIN_STYLE !== 'undefined' && BIN_STYLE[S.style]) return BIN_STYLE[S.style](group, W, D, H); // a street, wheelie, park or swing-top bin
   const own = meshIn(group), sq = dv('form') === 'cube', lh = Math.min(0.045, H * 0.1), bh = H - lh, t = 0.004, cz = -D / 2, V2 = THREE.Vector2, kz = D / W;
   const bag = new THREE.MeshStandardMaterial({ color: 0x2a2b2d, roughness: 0.85, side: THREE.DoubleSide });
   const r = Math.min(0.045, W * 0.15, D * 0.15);
@@ -9241,7 +9249,7 @@ function layoutHuman0() {
   if (S.mode === 'use' && !A.seated && !isFurniture() && S.place !== 'hand' && !cupInHand() && hasControls()) { // a control standing out in front of the product (a coffee machine's head): stood back so the hand pressing it is clear of the body
     const c = controlWorld(); if (c.z > 0.02 || (S.source === 'box' && S.look === 'ricecooker')) { let f = 0; for (const fl of [0, 15, 30]) { const P0 = basePose(A, PP(), fl), top = P0.shR.y - 0.02; for (let y = c.y - 0.1; y <= Math.min(top, c.y + 0.1); y += 0.04) for (const u of [-0.1, 0, 0.1]) f = Math.max(f, torsoFrontAt(A, P0, y, u) || 0); } z = Math.max(z, c.z + f + A.hd.palmLen + 0.08); }
   }
-  let x = S.source === 'box' && S.look === 'fridge' ? -dims().W * 0.22 : S.source === 'box' && S.look === 'microwave' ? dims().W * 0.38 : S.source === 'box' && S.look === 'oven' && S.mode === 'use' ? dims().W / 2 + (S.A.seated ? Math.max(0.42, S.A.hipW + 0.07) / 2 + 0.11 : 0.12) : S.source === 'box' && S.look === 'dishwasher' ? (S.place === 'counter' ? dims().W / 2 + S.A.shoulderHalf * 0.85 + 0.02 : dims().W / 2 + (S.A.seated ? Math.max(0.42, S.A.hipW + 0.07) / 2 + 0.11 : 0.12)) : S.source === 'box' && (S.look === 'cane' || S.look === 'umbrellaL') && S.mode === 'use' ? -(S.A.shoulderHalf + 0.06) : orderSide() ? ORDER_SIDE * S.scale : 0; // at a fridge: in front of the left door, clear of the right one as it swings
+  let x = S.source === 'box' && S.look === 'bin' && S.style === 'ausbin' ? -dims().W / 4 : S.source === 'box' && S.look === 'fridge' ? -dims().W * 0.22 : S.source === 'box' && S.look === 'microwave' ? dims().W * 0.38 : S.source === 'box' && S.look === 'oven' && S.mode === 'use' ? dims().W / 2 + (S.A.seated ? Math.max(0.42, S.A.hipW + 0.07) / 2 + 0.11 : 0.12) : S.source === 'box' && S.look === 'dishwasher' ? (S.place === 'counter' ? dims().W / 2 + S.A.shoulderHalf * 0.85 + 0.02 : dims().W / 2 + (S.A.seated ? Math.max(0.42, S.A.hipW + 0.07) / 2 + 0.11 : 0.12)) : S.source === 'box' && (S.look === 'cane' || S.look === 'umbrellaL') && S.mode === 'use' ? -(S.A.shoulderHalf + 0.06) : orderSide() ? ORDER_SIDE * S.scale : 0; // at a fridge: in front of the left door, clear of the right one as it swings
   if (S.source === 'box' && S.look === 'door' && holder.userData.handle) { const h = holder.userData.handle.clone().multiplyScalar(S.scale); x = h.x - (A.shJX + 0.105); z = Math.max(toe + 0.03, z + h.z - 0.004); } // a door of any size or depth: stood where its lever is just outside the right shoulder, as at a standard door
   if (PL() === 'wall' && S.surf && S.surf.wallX) x -= S.surf.wallX / 1000; // the product slid along the wall: the person stays where they were, so it sits to their side
   human.position.set(x, 0, z + (S.torsoBack || 0)); // torsoBack: a heavy build stood (or sat) back till the hands reach their goals clear of the belly
@@ -10110,7 +10118,7 @@ function planHands() {
     S.cupLocal = human.worldToLocal(new V3(0, Math.max(c.y - 0.084, SURF[S.place] + 0.052), 0.058)); // under the outlet (35 mm out), far enough off the front that the fingers round the cup's back miss it
     const hp = pointPose(), pts = fingerPts(HD, hp)[0], dir = new V3().subVectors(pts[3], pts[2]).normalize();
     S.plan.press2 = { hp, tip: pts[3].clone().addScaledVector(dir, HD.fingers[0].r[2] * 0.8), at: human.worldToLocal(frontButton() ? product.localToWorld(buttonPoint().add(new V3(0, 0, 0.006))) : product.localToWorld(buttonPoint()).add(new V3(0, 0.004, 0))) }; // on its face: just off the front, or just over the top
-  } else if (binLike() && S.source === 'box' && dv('op') === 'sensor') { // the open hand held over the sensor, not touching it
+  } else if (binLike() && S.source === 'box' && dv('op') === 'sensor' && !S.style) { // the open hand held over the sensor, not touching it
     S.plan = { kind: 'press', hp: flatPose(), tip: new V3(HD.palmT / 2, HD.palmLen * 0.55, 0) };
     S.pressLocal = human.worldToLocal(c.clone().add(new V3(0, 0.1, 0)));
   } else if (binLike() && S.source === 'box' && dv('op') === 'pedal' && holder.userData.pedal) { // the foot on the pedal, the hands down
@@ -10118,7 +10126,11 @@ function planHands() {
     if (S.A && S.A.seated) { S.plan = { kind: 'look', hp: restPose() }; S.pressLocal = human.worldToLocal(c.clone()); } // no foot to press it with: just looked at
     else { const hg = holder.userData.door ? holder.userData.door.hinge : new V3(0, 0.5, -0.3), hp = flatPose(); hp.f = [0, 1, 2, 3].map((i) => [deg(34 + 3 * i), deg(46), deg(30)]); hp.t = [deg(18), deg(22)]; // a crumpled paper ball cupped in the hand, held over the opening
       S.plan = { kind: 'press', hp, tip: new V3(HD.palmT / 2, HD.palmLen * 0.7, 0), ball: true };
-      S.pressLocal = human.worldToLocal(holder.localToWorld(new V3(0, hg.y + 0.16, hg.z * 0.42))); { const q = S.pressLocal; q.y = Math.max(q.y, S.A.shoulderY - 0.3 * S.A.H); const dy = q.y - S.A.shJY, L = (S.A.upperArm + S.A.forearm + S.A.hand * 0.5) * 0.93, d = Math.hypot(dy, q.z); if (d > L) { q.y = S.A.shJY + dy * L / d; q.z *= L / d; } } FOOT.on = true; FOOT.at = human.worldToLocal(holder.localToWorld(holder.userData.pedal.at.clone())); }
+      S.pressLocal = human.worldToLocal(holder.localToWorld(new V3(hg.x, hg.y + 0.16, hg.z * 0.42))); { const q = S.pressLocal; q.y = Math.max(q.y, S.A.shoulderY - 0.3 * S.A.H); const dy = q.y - S.A.shJY, L = (S.A.upperArm + S.A.forearm + S.A.hand * 0.5) * 0.93, d = Math.hypot(dy, q.z); if (d > L) { q.y = S.A.shJY + dy * L / d; q.z *= L / d; } } FOOT.on = true; FOOT.at = human.worldToLocal(holder.localToWorld(holder.userData.pedal.at.clone())); }
+  } else if (S.source === 'box' && holder.userData.drop) { // a mouth in a face: the rubbish, a paper ball cupped in the hand, held to it and pushed in
+    const hp = flatPose(); hp.f = [0, 1, 2, 3].map((i) => [deg(34 + 3 * i), deg(46), deg(30)]); hp.t = [deg(18), deg(22)];
+    S.plan = { kind: 'press', hp, tip: new V3(HD.palmT / 2, HD.palmLen * 0.7, 0), ball: true };
+    product.updateMatrixWorld(true); human.updateMatrixWorld(true); S.pressLocal = human.worldToLocal(holder.localToWorld(holder.userData.drop.clone().add(new V3(0, 0.01, 0.06))));
   } else if (lookCtrl()) { // only looked at: both hands stay down, the head lifts to the display
     S.plan = { kind: 'look', hp: restPose() };
     S.pressLocal = human.worldToLocal(c.clone());
@@ -13358,6 +13370,82 @@ DETAIL.ordertab = [{ ...DR('otilt', '화면 기울기 (°)', 'Screen tilt (°)',
 DETAIL.pager = [{ k: 'pform', ko: '형태', en: 'Form', opts: [['square', '사각', 'Square'], ['round', '원형', 'Round']], def: 'square', apply: true }, { k: 'pstack', ko: '충전대에 쌓기', en: 'On the charger', opts: [[1, '1개 (테이블 위)', '1 (on the table)'], [5, '5개', '5'], [10, '10개', '10']], def: 1, apply: true }];
 for (const k of ['ordertab', 'pager']) NEWK.add(k);
 Object.assign(NEWGEO, { ordertab: ordertabGeo, pager: pagerGeo });
+/* ---------- bins, as styles of the trash bin: a Sydney street pair opened by a foot pedal, a wheelie bin, a park bin under a hood, a
+   stainless swing-top. The bodies in the product's colour; waste-stream colours (doors, lids) as the streets use them ---------- */
+const binCol = (hex, r = 0.5) => new THREE.MeshStandardMaterial({ color: hex, roughness: r, metalness: 0.1 });
+const sideExtrude = (pts, w, x0 = 0) => { const s = new THREE.Shape(pts.map(([d, y]) => new THREE.Vector2(d, y))); return new THREE.ExtrudeGeometry(s, { depth: w, bevelEnabled: false }).rotateY(-Math.PI / 2).translate(x0 + w / 2, 0, 0); }; // a side profile ([back from the front, height]) run across the width, centred on x0
+/* the street pair (about 1200 x 560 x 1150): two cabinets side by side, each with its stream's door, a sloped top with a steel flap over the
+   slot, a pedal plate at the foot. The left one is used: its pedal pressed, its flap tipping in */
+function ausBinGeo(group, W, D, H) {
+  const own = meshIn(group), m = pubMats(), hole = binDark(), cw = W / 2, kick = 0.07, top = H - 0.2, sl = 0.17, streams = [[L('재활용', 'Recycling'), 0xe2b322, '#e2b322'], [L('일반', 'General'), 0xc63d2f, '#c63d2f']];
+  own(new THREE.BoxGeometry(W - 0.04, kick, D - 0.06).translate(0, kick / 2, -D / 2), m.black); // the plinth, set back
+  streams.forEach(([t, col, css], i) => { const x = -W / 2 + cw / 2 + i * cw, used = i === 0;
+    own(sideExtrude([[0, kick], [0, top], [-sl, H], [-D, H], [-D, kick]], cw - 0.012, x), mats.foam); // the cabinet: straight front, a top sloping back
+    own(new RoundedBoxGeometry(cw - 0.08, top - kick - 0.1, 0.012, 2, 0.004).translate(x, kick + 0.04 + (top - kick - 0.1) / 2, 0.006), binCol(col)); // the door in its stream's colour
+    own(new THREE.PlaneGeometry(cw * 0.42, cw * 0.21).translate(x, top - 0.2, 0.0125), binLabel(t, css));
+    own(new THREE.CylinderGeometry(0.009, 0.009, 0.006, 16).rotateX(Math.PI / 2).translate(x + cw * 0.36, top - 0.36, 0.014), m.steel); // the cleaner's lock
+    const a = Math.atan2(sl, H - top), b = Math.PI / 2 - a, Ls = Math.hypot(sl, H - top), fw = cw * 0.56, fl = 0.12, fh = 0.82, hy = top + (H - top) * fh, hz = -sl * fh, fc = fh - fl / 2 / Ls, nY = Math.sin(a), nZ = Math.cos(a); // the slot along the slope (a: the slope's normal from upright, b: the slope below level), its flap hinged at the slot's top edge
+    own(new THREE.PlaneGeometry(fw, fl).rotateX(-a).translate(x, top + (H - top) * fc + nY * 0.0015, -sl * fc + nZ * 0.0015), hole); // the slot's dark throat, on the slope
+    const fg = new THREE.Group(); fg.position.set(x, hy + nY * 0.004, hz + nZ * 0.004); group.add(fg);
+    meshIn(fg)(new RoundedBoxGeometry(fw - 0.006, 0.006, fl, 2, 0.002).translate(0, 0, fl / 2).rotateX(b), m.steel); // the flap, down the slope from its hinge; it tips in as the pedal goes down
+    const pg = new THREE.Group(); pg.position.set(x, kick + 0.012, 0.004); group.add(pg); meshIn(pg)(new RoundedBoxGeometry(0.17, 0.014, 0.085, 2, 0.005).translate(0, 0, 0.0425), m.steel); // the pedal plate, out from the door's foot
+    if (used) { group.userData.door = { g: fg, max: deg(62), axis: 'x', sign: 1, hinge: new V3(x, hy, hz), auto: true }; group.userData.pedal = { g: pg, at: new V3(x, kick + 0.02, 0.06) }; group.userData.ctrlPt = new V3(x, top + 0.02, -0.02); } });
+  own(new THREE.BoxGeometry(0.012, H - kick, D - 0.01).translate(0, kick + (H - kick) / 2, -D / 2), m.black); // the seam between them
+}
+/* a wheelie bin (120 / 240 / 360 L): a tapered moulded body, two wheels and an axle at the back foot, a handle bar across the back, a lid
+   hinged on it with a lip at the front to lift it by; the lid in its stream's colour */
+const WHEELIE_LID = { yellow: 0xe5bd1f, red: 0xc63d2f, green: 0x2f8a46, blue: 0x2f62b0, purple: 0x7a4bb0 };
+function wheelieGeo(group, W, D, H) {
+  const own = meshIn(group), m = pubMats(), lidM = dv('lidc') === 'same' ? mats.foam : binCol(WHEELIE_LID[dv('lidc')] || WHEELIE_LID.yellow, 0.45), wr = Math.min(0.1, H * 0.1), lt = 0.035, bh = H - lt - 0.005;
+  const bw = W * 0.94, bd = D - 0.07, bz = -0.035 - bd / 2 + 0.035; // the body's top footprint (the lid overhangs it), its foot narrower
+  const g = new RoundedBoxGeometry(bw, bh - 0.02, bd, 4, 0.03), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const k = 0.84 + (0.16 * (p.getY(i) + (bh - 0.02) / 2)) / (bh - 0.02); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); } g.computeVertexNormals();
+  own(g.translate(0, 0.02 + (bh - 0.02) / 2, bz), mats.foam); // tapering in toward the foot
+  own(new THREE.PlaneGeometry(bw - 0.05, bd - 0.05).rotateX(-Math.PI / 2).translate(0, bh + 0.001, bz), binDark()); // its open mouth, seen once the lid is up
+  own(new RoundedBoxGeometry(bw + 0.012, 0.03, bd + 0.012, 2, 0.01).translate(0, bh - 0.015, bz), mats.foam); // the thick rim the lid closes on
+  own(new RoundedBoxGeometry(bw * 0.5, 0.03, 0.06, 2, 0.01).translate(0, 0.015, bz + bd * 0.84 / 2 - 0.04), mats.foam); // the moulded foot at the front
+  const ay = wr, az = -D + wr + 0.005; // the axle, at the back foot
+  for (const sx of [-1, 1]) { own(new THREE.CylinderGeometry(wr, wr, 0.05, 32).rotateZ(Math.PI / 2).translate(sx * (bw * 0.42), ay, az), m.black); own(new THREE.CylinderGeometry(wr * 0.45, wr * 0.45, 0.052, 24).rotateZ(Math.PI / 2).translate(sx * (bw * 0.42), ay, az), m.steel); }
+  own(new THREE.CylinderGeometry(0.01, 0.01, bw * 0.84 + 0.05, 12).rotateZ(Math.PI / 2).translate(0, ay, az), m.steel);
+  own(new RoundedBoxGeometry(bw * 0.72, 0.09, 0.06, 2, 0.015).translate(0, ay + 0.03, az + 0.035), mats.foam); // the wheel housing moulded into the back
+  const hy = bh - 0.05, hz = -D + 0.02; own(new THREE.CylinderGeometry(0.016, 0.016, bw * 0.72, 16).rotateZ(Math.PI / 2).translate(0, hy, hz), mats.foam); // the handle bar across the back
+  for (const sx of [-1, 1]) own(new RoundedBoxGeometry(0.04, 0.08, 0.06, 2, 0.01).translate(sx * bw * 0.38, hy + 0.01, hz + 0.03), mats.foam);
+  const lid = new THREE.Group(), lz = -D + 0.03; lid.position.set(0, bh, lz); group.add(lid); const ld = meshIn(lid), ll = -lz + 0.005; // hinged just in front of the bar
+  ld(new RoundedBoxGeometry(W, lt, ll, 3, 0.012).translate(0, lt / 2, ll / 2), lidM);
+  ld(new RoundedBoxGeometry(W * 0.6, 0.045, 0.012, 2, 0.004).translate(0, lt - 0.03, ll - 0.002), lidM); // the lip at the front, to lift it by
+  group.userData.canopy = { set: (e) => { lid.rotation.x = -deg(108) * e; }, dur: 1 };
+  group.userData.ctrlPt = new V3(0, bh + lt - 0.05, 0.004);
+}
+/* a park bin under a hood (about 620 x 620 x 1150): a ribbed steel cabinet with a door at the front, and on it a hood with a round mouth in
+   its face and a roof curving back over it; rubbish is pushed in through the mouth */
+function hoodBinGeo(group, W, D, H) {
+  const own = meshIn(group), m = pubMats(), hood = binCol(0xe2b322, 0.45), bh = H - 0.22, hh = 0.17, cz = -D / 2;
+  own(new RoundedBoxGeometry(W, bh - 0.03, D, 2, 0.006).translate(0, 0.03 + (bh - 0.03) / 2, cz), mats.foam); // the cabinet
+  own(new THREE.BoxGeometry(W - 0.03, 0.03, D - 0.03).translate(0, 0.015, cz), m.black); // its foot
+  for (let i = 0; i < 9; i++) { const u = -W / 2 + 0.05 + (i * (W - 0.1)) / 8; own(new THREE.BoxGeometry(0.014, bh - 0.12, 0.006).translate(u, 0.07 + (bh - 0.12) / 2, 0.003), mats.foam); for (const sx of [-1, 1]) own(new THREE.BoxGeometry(0.006, bh - 0.12, 0.014).translate(sx * (W / 2 + 0.003), 0.07 + (bh - 0.12) / 2, cz - D / 2 + 0.05 + (i * (D - 0.1)) / 8), mats.foam); } // the ribs of the steel skin
+  own(new THREE.BoxGeometry(W - 0.03, 0.004, 0.002).translate(0, bh - 0.04, 0.008), m.black); own(new THREE.BoxGeometry(0.004, bh - 0.1, 0.002).translate(W / 2 - 0.016, (bh + 0.02) / 2, 0.008), m.black); // the door's seams
+  own(new THREE.CylinderGeometry(0.012, 0.012, 0.008, 20).rotateX(Math.PI / 2).translate(W / 2 - 0.05, bh * 0.62, 0.01), m.steel); // its lock
+  const prof = [[0, bh], [0, bh + hh]]; for (let i = 1; i <= 10; i++) { const t = i / 10; prof.push([-D * t, bh + hh - (hh - 0.05) * t * t]); } prof.push([-D, bh]); // the hood's side: its face up front, the roof curving down to the back
+  own(sideExtrude(prof, W, 0), hood);
+  const mr = Math.min(0.09, hh * 0.42, W * 0.2), my = bh + hh * 0.5; own(new THREE.CircleGeometry(mr, 40).translate(0, my, 0.0015), binDark()); own(new THREE.TorusGeometry(mr, 0.005, 8, 48).translate(0, my, 0.003), m.black); // the round mouth in its face, a black ring round it
+  const roof = []; for (let i = 0; i <= 12; i++) { const t = i / 12; roof.push([0.05 - (D + 0.07) * t, bh + hh + 0.012 - (hh - 0.05) * Math.max(0, t) * t]); } // the roof sheet, out past the face and the sides
+  { const s = new THREE.Shape(); roof.forEach(([d, y], i) => (i ? s.lineTo(d, y) : s.moveTo(d, y))); for (let i = roof.length - 1; i >= 0; i--) s.lineTo(roof[i][0], roof[i][1] - 0.008); own(new THREE.ExtrudeGeometry(s, { depth: W + 0.06, bevelEnabled: false }).rotateY(-Math.PI / 2).translate((W + 0.06) / 2, 0, 0), m.black); }
+  group.userData.ctrlPt = new V3(0, my, 0.002); group.userData.drop = new V3(0, my, 0.002); // pushed in through the mouth
+}
+/* a stainless swing-top (about 300 across, 720 tall): a drum, a cap ring on it, a flap across the opening on a pin through its middle;
+   pushed at its front edge it tips in and swings back */
+function swingBinGeo(group, W, D, H) {
+  const own = meshIn(group), m = pubMats(), R = Math.min(W, D) / 2, cz = -D / 2, ch = Math.min(0.08, H * 0.12), bh = H - ch, V2 = THREE.Vector2, ro = R * 0.74;
+  own(new THREE.LatheGeometry([new V2(0, 0), new V2(R - 0.006, 0), new V2(R, 0.006), new V2(R, bh), new V2(0, bh)], 72).translate(0, 0, cz), mats.foam); // the drum
+  own(new THREE.LatheGeometry([new V2(ro, H - 0.004), new V2(R * 0.9, H), new V2(R + 0.002, H - 0.008), new V2(R + 0.003, bh - 0.004), new V2(R - 0.002, bh - 0.006)], 72).translate(0, 0, cz), mats.foam); // the cap, sloping down from the opening to its edge
+  own(new THREE.CylinderGeometry(ro, ro, 0.004, 48).translate(0, H - ch + 0.01, cz), binDark()); // the dark inside under the flap
+  own(new THREE.CylinderGeometry(ro + 0.001, ro + 0.001, ch - 0.014, 48, 1, true).translate(0, H - ch / 2 + 0.003, cz), binDark()); // the throat's wall
+  const fy = H - 0.006, fl = new THREE.Group(); fl.position.set(0, fy, cz); group.add(fl);
+  meshIn(fl)(new THREE.CylinderGeometry(ro - 0.004, ro - 0.004, 0.006, 48), mats.foam); // the flap
+  for (const sx of [-1, 1]) own(new THREE.CylinderGeometry(0.005, 0.005, 0.012, 12).rotateZ(Math.PI / 2).translate(sx * (ro + 0.002), fy, cz), m.steel); // its pins
+  group.userData.canopy = { set: (e) => { fl.rotation.x = deg(38) * e; }, dur: 0.6 };
+  group.userData.ctrlPt = new V3(0, fy + 0.004, cz + ro * 0.6);
+}
+const BIN_STYLE = { ausbin: ausBinGeo, wheelie: wheelieGeo, hoodbin: hoodBinGeo, swingbin: swingBinGeo };
 
 /* ---------- pose and ergonomic checks ---------- */
 /* the person stands (or sits) at rest until Play: then reaches, presses, types or pulls, and stays there */
@@ -13570,7 +13658,7 @@ function evaluate() {
   const b0 = basePose(A, p, 0);
   const eyeY = b0.eye.y, shY = b0.shR.y, elY = shY - A.upperArm;
   out.land = { eyeY, shY, elY };
-  if (S.source === 'box' && binLike() && dv('op') === 'pedal' && S.mode === 'use' && !carried()) { if (A.seated) add(L('발 페달', 'Foot pedal'), L('페달은 발로 밟아야 해요 · 휠체어 사용자는 열 수 없어요, 동작 센서형이 맞아요', 'the pedal needs a foot · a wheelchair user cannot open it, a motion-sensor lid suits'), 'bad'); else add(L('발 페달', 'Foot pedal'), L('오른발로 페달을 밟으면 뚜껑이 열려요 · 두 손이 자유로워요', 'the right foot presses the pedal and the lid opens · both hands stay free'), 'info'); }
+  if (S.source === 'box' && binLike() && dv('op') === 'pedal' && S.mode === 'use' && !carried()) { if (A.seated) add(L('발 페달', 'Foot pedal'), L('페달은 발로 밟아야 해요 · 휠체어 사용자는 열 수 없어요, 동작 센서형이 맞아요', 'the pedal needs a foot · a wheelchair user cannot open it, a motion-sensor lid suits'), 'bad'); else add(L('발 페달', 'Foot pedal'), S.style === 'ausbin' ? L('발판을 밟으면 투입구 덮개가 안으로 열려요 · 손은 쓰레기만 넣어요', 'the foot presses the plate and the slot\'s flap tips in · the hand only drops the rubbish') : L('오른발로 페달을 밟으면 뚜껑이 열려요 · 두 손이 자유로워요', 'the right foot presses the pedal and the lid opens · both hands stay free'), 'info'); }
   if (typeof washStep === 'function' && !(S.step > 0) && washStep() > 0) add(L('발판', 'Step'), L(`통 안에 손을 넣으려면 ${cmi(washStep())}cm 높이 발판을 딛고 서야 해요 (발판 위에 선 모습으로 보여줘요)`, `Needs a ${cmi(washStep())} cm step to reach into the tub (shown standing on one)`), 'warn');
   if (S.bellyPush > 0.003) { const nm = { table: ['테이블', 'table'], counter: ['조리대', 'counter'], vanity: ['세면대', 'basin'], plinth: ['단상', 'plinth'] }[PL()] || ['상판', 'top']; add(L('배', 'Belly'), L(`배가 ${nm[0]} 모서리에 닿아서 ${(S.bellyPush * 100).toFixed(1)}cm 뒤로 물러나 있어요 — 손이 그만큼 멀어져요`, `The belly meets the ${nm[1]}'s edge, so the person is ${(S.bellyPush * 100).toFixed(1)} cm further back: the hands reach that much further`), S.bellyPush > 0.04 ? 'warn' : 'info'); } // a big belly pressed against the edge
   if (isFurniture() && S.mode === 'use') return furnitureChecks(out, add, push, b0);
@@ -13790,6 +13878,13 @@ function evaluate() {
     add(L('크기 감각', 'Size'), sizeTxt, 'info');
     out.summary = out.checks[0].v;
     return out;
+  }
+  if (S.source === 'box' && binLike() && holder.userData.drop && S.plan && S.plan.ball && !carried()) { // a mouth in the face (a park bin's hood): pushed in from in front
+    const tw = human.localToWorld(S.pressLocal.clone()), top = controlWorld().y;
+    out.target = tw; out.targetLocal = S.pressLocal.clone(); out.flex = 0;
+    const d = elY - top; add(L('투입구', 'Opening'), L(`높이 ${cmi(top)}cm · 팔꿈치보다 ${d >= 0 ? cmi(d) + 'cm 아래' : cmi(-d) + 'cm 위'} · 앞 구멍으로 밀어 넣어요`, `${cmi(top)} cm high · ${cmi(Math.abs(d))} cm ${d >= 0 ? 'below' : 'above'} the elbow · pushed in through the front`), top > 1.22 ? 'warn' : top < 0.6 ? 'warn' : 'good');
+    add(L('크기 감각', 'Size'), sizeTxt, 'info');
+    out.summary = out.checks[0].v; return out;
   }
   if (S.source === 'box' && binLike() && dv('op') === 'pedal' && S.plan && S.plan.ball && !carried()) { // a pedal bin: the foot opens it, the hand only lets the rubbish drop in from above
     const tw = human.localToWorld(S.pressLocal.clone()), top = controlWorld().y;

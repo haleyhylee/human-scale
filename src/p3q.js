@@ -173,3 +173,79 @@ DETAIL.ordertab = [{ ...DR('otilt', '화면 기울기 (°)', 'Screen tilt (°)',
 DETAIL.pager = [{ k: 'pform', ko: '형태', en: 'Form', opts: [['square', '사각', 'Square'], ['round', '원형', 'Round']], def: 'square', apply: true }, { k: 'pstack', ko: '충전대에 쌓기', en: 'On the charger', opts: [[1, '1개 (테이블 위)', '1 (on the table)'], [5, '5개', '5'], [10, '10개', '10']], def: 1, apply: true }];
 for (const k of ['ordertab', 'pager']) NEWK.add(k);
 Object.assign(NEWGEO, { ordertab: ordertabGeo, pager: pagerGeo });
+/* ---------- bins, as styles of the trash bin: a Sydney street pair opened by a foot pedal, a wheelie bin, a park bin under a hood, a
+   stainless swing-top. The bodies in the product's colour; waste-stream colours (doors, lids) as the streets use them ---------- */
+const binCol = (hex, r = 0.5) => new THREE.MeshStandardMaterial({ color: hex, roughness: r, metalness: 0.1 });
+const sideExtrude = (pts, w, x0 = 0) => { const s = new THREE.Shape(pts.map(([d, y]) => new THREE.Vector2(d, y))); return new THREE.ExtrudeGeometry(s, { depth: w, bevelEnabled: false }).rotateY(-Math.PI / 2).translate(x0 + w / 2, 0, 0); }; // a side profile ([back from the front, height]) run across the width, centred on x0
+/* the street pair (about 1200 x 560 x 1150): two cabinets side by side, each with its stream's door, a sloped top with a steel flap over the
+   slot, a pedal plate at the foot. The left one is used: its pedal pressed, its flap tipping in */
+function ausBinGeo(group, W, D, H) {
+  const own = meshIn(group), m = pubMats(), hole = binDark(), cw = W / 2, kick = 0.07, top = H - 0.2, sl = 0.17, streams = [[L('재활용', 'Recycling'), 0xe2b322, '#e2b322'], [L('일반', 'General'), 0xc63d2f, '#c63d2f']];
+  own(new THREE.BoxGeometry(W - 0.04, kick, D - 0.06).translate(0, kick / 2, -D / 2), m.black); // the plinth, set back
+  streams.forEach(([t, col, css], i) => { const x = -W / 2 + cw / 2 + i * cw, used = i === 0;
+    own(sideExtrude([[0, kick], [0, top], [-sl, H], [-D, H], [-D, kick]], cw - 0.012, x), mats.foam); // the cabinet: straight front, a top sloping back
+    own(new RoundedBoxGeometry(cw - 0.08, top - kick - 0.1, 0.012, 2, 0.004).translate(x, kick + 0.04 + (top - kick - 0.1) / 2, 0.006), binCol(col)); // the door in its stream's colour
+    own(new THREE.PlaneGeometry(cw * 0.42, cw * 0.21).translate(x, top - 0.2, 0.0125), binLabel(t, css));
+    own(new THREE.CylinderGeometry(0.009, 0.009, 0.006, 16).rotateX(Math.PI / 2).translate(x + cw * 0.36, top - 0.36, 0.014), m.steel); // the cleaner's lock
+    const a = Math.atan2(sl, H - top), b = Math.PI / 2 - a, Ls = Math.hypot(sl, H - top), fw = cw * 0.56, fl = 0.12, fh = 0.82, hy = top + (H - top) * fh, hz = -sl * fh, fc = fh - fl / 2 / Ls, nY = Math.sin(a), nZ = Math.cos(a); // the slot along the slope (a: the slope's normal from upright, b: the slope below level), its flap hinged at the slot's top edge
+    own(new THREE.PlaneGeometry(fw, fl).rotateX(-a).translate(x, top + (H - top) * fc + nY * 0.0015, -sl * fc + nZ * 0.0015), hole); // the slot's dark throat, on the slope
+    const fg = new THREE.Group(); fg.position.set(x, hy + nY * 0.004, hz + nZ * 0.004); group.add(fg);
+    meshIn(fg)(new RoundedBoxGeometry(fw - 0.006, 0.006, fl, 2, 0.002).translate(0, 0, fl / 2).rotateX(b), m.steel); // the flap, down the slope from its hinge; it tips in as the pedal goes down
+    const pg = new THREE.Group(); pg.position.set(x, kick + 0.012, 0.004); group.add(pg); meshIn(pg)(new RoundedBoxGeometry(0.17, 0.014, 0.085, 2, 0.005).translate(0, 0, 0.0425), m.steel); // the pedal plate, out from the door's foot
+    if (used) { group.userData.door = { g: fg, max: deg(62), axis: 'x', sign: 1, hinge: new V3(x, hy, hz), auto: true }; group.userData.pedal = { g: pg, at: new V3(x, kick + 0.02, 0.06) }; group.userData.ctrlPt = new V3(x, top + 0.02, -0.02); } });
+  own(new THREE.BoxGeometry(0.012, H - kick, D - 0.01).translate(0, kick + (H - kick) / 2, -D / 2), m.black); // the seam between them
+}
+/* a wheelie bin (120 / 240 / 360 L): a tapered moulded body, two wheels and an axle at the back foot, a handle bar across the back, a lid
+   hinged on it with a lip at the front to lift it by; the lid in its stream's colour */
+const WHEELIE_LID = { yellow: 0xe5bd1f, red: 0xc63d2f, green: 0x2f8a46, blue: 0x2f62b0, purple: 0x7a4bb0 };
+function wheelieGeo(group, W, D, H) {
+  const own = meshIn(group), m = pubMats(), lidM = dv('lidc') === 'same' ? mats.foam : binCol(WHEELIE_LID[dv('lidc')] || WHEELIE_LID.yellow, 0.45), wr = Math.min(0.1, H * 0.1), lt = 0.035, bh = H - lt - 0.005;
+  const bw = W * 0.94, bd = D - 0.07, bz = -0.035 - bd / 2 + 0.035; // the body's top footprint (the lid overhangs it), its foot narrower
+  const g = new RoundedBoxGeometry(bw, bh - 0.02, bd, 4, 0.03), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const k = 0.84 + (0.16 * (p.getY(i) + (bh - 0.02) / 2)) / (bh - 0.02); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); } g.computeVertexNormals();
+  own(g.translate(0, 0.02 + (bh - 0.02) / 2, bz), mats.foam); // tapering in toward the foot
+  own(new THREE.PlaneGeometry(bw - 0.05, bd - 0.05).rotateX(-Math.PI / 2).translate(0, bh + 0.001, bz), binDark()); // its open mouth, seen once the lid is up
+  own(new RoundedBoxGeometry(bw + 0.012, 0.03, bd + 0.012, 2, 0.01).translate(0, bh - 0.015, bz), mats.foam); // the thick rim the lid closes on
+  own(new RoundedBoxGeometry(bw * 0.5, 0.03, 0.06, 2, 0.01).translate(0, 0.015, bz + bd * 0.84 / 2 - 0.04), mats.foam); // the moulded foot at the front
+  const ay = wr, az = -D + wr + 0.005; // the axle, at the back foot
+  for (const sx of [-1, 1]) { own(new THREE.CylinderGeometry(wr, wr, 0.05, 32).rotateZ(Math.PI / 2).translate(sx * (bw * 0.42), ay, az), m.black); own(new THREE.CylinderGeometry(wr * 0.45, wr * 0.45, 0.052, 24).rotateZ(Math.PI / 2).translate(sx * (bw * 0.42), ay, az), m.steel); }
+  own(new THREE.CylinderGeometry(0.01, 0.01, bw * 0.84 + 0.05, 12).rotateZ(Math.PI / 2).translate(0, ay, az), m.steel);
+  own(new RoundedBoxGeometry(bw * 0.72, 0.09, 0.06, 2, 0.015).translate(0, ay + 0.03, az + 0.035), mats.foam); // the wheel housing moulded into the back
+  const hy = bh - 0.05, hz = -D + 0.02; own(new THREE.CylinderGeometry(0.016, 0.016, bw * 0.72, 16).rotateZ(Math.PI / 2).translate(0, hy, hz), mats.foam); // the handle bar across the back
+  for (const sx of [-1, 1]) own(new RoundedBoxGeometry(0.04, 0.08, 0.06, 2, 0.01).translate(sx * bw * 0.38, hy + 0.01, hz + 0.03), mats.foam);
+  const lid = new THREE.Group(), lz = -D + 0.03; lid.position.set(0, bh, lz); group.add(lid); const ld = meshIn(lid), ll = -lz + 0.005; // hinged just in front of the bar
+  ld(new RoundedBoxGeometry(W, lt, ll, 3, 0.012).translate(0, lt / 2, ll / 2), lidM);
+  ld(new RoundedBoxGeometry(W * 0.6, 0.045, 0.012, 2, 0.004).translate(0, lt - 0.03, ll - 0.002), lidM); // the lip at the front, to lift it by
+  group.userData.canopy = { set: (e) => { lid.rotation.x = -deg(108) * e; }, dur: 1 };
+  group.userData.ctrlPt = new V3(0, bh + lt - 0.05, 0.004);
+}
+/* a park bin under a hood (about 620 x 620 x 1150): a ribbed steel cabinet with a door at the front, and on it a hood with a round mouth in
+   its face and a roof curving back over it; rubbish is pushed in through the mouth */
+function hoodBinGeo(group, W, D, H) {
+  const own = meshIn(group), m = pubMats(), hood = binCol(0xe2b322, 0.45), bh = H - 0.22, hh = 0.17, cz = -D / 2;
+  own(new RoundedBoxGeometry(W, bh - 0.03, D, 2, 0.006).translate(0, 0.03 + (bh - 0.03) / 2, cz), mats.foam); // the cabinet
+  own(new THREE.BoxGeometry(W - 0.03, 0.03, D - 0.03).translate(0, 0.015, cz), m.black); // its foot
+  for (let i = 0; i < 9; i++) { const u = -W / 2 + 0.05 + (i * (W - 0.1)) / 8; own(new THREE.BoxGeometry(0.014, bh - 0.12, 0.006).translate(u, 0.07 + (bh - 0.12) / 2, 0.003), mats.foam); for (const sx of [-1, 1]) own(new THREE.BoxGeometry(0.006, bh - 0.12, 0.014).translate(sx * (W / 2 + 0.003), 0.07 + (bh - 0.12) / 2, cz - D / 2 + 0.05 + (i * (D - 0.1)) / 8), mats.foam); } // the ribs of the steel skin
+  own(new THREE.BoxGeometry(W - 0.03, 0.004, 0.002).translate(0, bh - 0.04, 0.008), m.black); own(new THREE.BoxGeometry(0.004, bh - 0.1, 0.002).translate(W / 2 - 0.016, (bh + 0.02) / 2, 0.008), m.black); // the door's seams
+  own(new THREE.CylinderGeometry(0.012, 0.012, 0.008, 20).rotateX(Math.PI / 2).translate(W / 2 - 0.05, bh * 0.62, 0.01), m.steel); // its lock
+  const prof = [[0, bh], [0, bh + hh]]; for (let i = 1; i <= 10; i++) { const t = i / 10; prof.push([-D * t, bh + hh - (hh - 0.05) * t * t]); } prof.push([-D, bh]); // the hood's side: its face up front, the roof curving down to the back
+  own(sideExtrude(prof, W, 0), hood);
+  const mr = Math.min(0.09, hh * 0.42, W * 0.2), my = bh + hh * 0.5; own(new THREE.CircleGeometry(mr, 40).translate(0, my, 0.0015), binDark()); own(new THREE.TorusGeometry(mr, 0.005, 8, 48).translate(0, my, 0.003), m.black); // the round mouth in its face, a black ring round it
+  const roof = []; for (let i = 0; i <= 12; i++) { const t = i / 12; roof.push([0.05 - (D + 0.07) * t, bh + hh + 0.012 - (hh - 0.05) * Math.max(0, t) * t]); } // the roof sheet, out past the face and the sides
+  { const s = new THREE.Shape(); roof.forEach(([d, y], i) => (i ? s.lineTo(d, y) : s.moveTo(d, y))); for (let i = roof.length - 1; i >= 0; i--) s.lineTo(roof[i][0], roof[i][1] - 0.008); own(new THREE.ExtrudeGeometry(s, { depth: W + 0.06, bevelEnabled: false }).rotateY(-Math.PI / 2).translate((W + 0.06) / 2, 0, 0), m.black); }
+  group.userData.ctrlPt = new V3(0, my, 0.002); group.userData.drop = new V3(0, my, 0.002); // pushed in through the mouth
+}
+/* a stainless swing-top (about 300 across, 720 tall): a drum, a cap ring on it, a flap across the opening on a pin through its middle;
+   pushed at its front edge it tips in and swings back */
+function swingBinGeo(group, W, D, H) {
+  const own = meshIn(group), m = pubMats(), R = Math.min(W, D) / 2, cz = -D / 2, ch = Math.min(0.08, H * 0.12), bh = H - ch, V2 = THREE.Vector2, ro = R * 0.74;
+  own(new THREE.LatheGeometry([new V2(0, 0), new V2(R - 0.006, 0), new V2(R, 0.006), new V2(R, bh), new V2(0, bh)], 72).translate(0, 0, cz), mats.foam); // the drum
+  own(new THREE.LatheGeometry([new V2(ro, H - 0.004), new V2(R * 0.9, H), new V2(R + 0.002, H - 0.008), new V2(R + 0.003, bh - 0.004), new V2(R - 0.002, bh - 0.006)], 72).translate(0, 0, cz), mats.foam); // the cap, sloping down from the opening to its edge
+  own(new THREE.CylinderGeometry(ro, ro, 0.004, 48).translate(0, H - ch + 0.01, cz), binDark()); // the dark inside under the flap
+  own(new THREE.CylinderGeometry(ro + 0.001, ro + 0.001, ch - 0.014, 48, 1, true).translate(0, H - ch / 2 + 0.003, cz), binDark()); // the throat's wall
+  const fy = H - 0.006, fl = new THREE.Group(); fl.position.set(0, fy, cz); group.add(fl);
+  meshIn(fl)(new THREE.CylinderGeometry(ro - 0.004, ro - 0.004, 0.006, 48), mats.foam); // the flap
+  for (const sx of [-1, 1]) own(new THREE.CylinderGeometry(0.005, 0.005, 0.012, 12).rotateZ(Math.PI / 2).translate(sx * (ro + 0.002), fy, cz), m.steel); // its pins
+  group.userData.canopy = { set: (e) => { fl.rotation.x = deg(38) * e; }, dur: 0.6 };
+  group.userData.ctrlPt = new V3(0, fy + 0.004, cz + ro * 0.6);
+}
+const BIN_STYLE = { ausbin: ausBinGeo, wheelie: wheelieGeo, hoodbin: hoodBinGeo, swingbin: swingBinGeo };
