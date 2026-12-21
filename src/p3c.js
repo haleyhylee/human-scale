@@ -6601,7 +6601,7 @@ function dryGoal(plan, P) { // as one really holds it: the elbow out to the side
   const rel = handToProduct(plan); let best = null;
   if (mir) { // a hand mirror: upright, its glass square to the eyes about 30 cm off; the elbow goes where the wrist stays straightest (out to the side), never above the hand
     const E = P.headCenter.clone().addScaledVector(fwd, 0.45 * hH).addScaledVector(up, 0.05 * hH);
-    for (const d of [0.3, 0.26, 0.22]) { const T = E.clone().addScaledVector(fwd, d).addScaledVector(side, 0.12).addScaledVector(UP, -0.05), Yp = UP.clone(), Zp = T.clone().sub(E).setY(0).normalize(), Xp = new V3().crossVectors(Yp, Zp); // off to the hand's side, turned to the eyes
+    for (const d of [0.3, 0.26, 0.22]) { const T = E.clone().addScaledVector(fwd, d).addScaledVector(UP, -0.05), Yp = UP.clone(), Zp = T.clone().sub(E).setY(0).normalize(), Xp = new V3().crossVectors(Yp, Zp); // straight in front of the eyes, on the face's centre line, turned to them
       const h = holdAt(plan, Xp, Yp, Zp, new V3(0, L.ay, -D3.D), T), yh = new V3(0, 1, 0).applyQuaternion(h.q);
       for (const pf of [-0.6, -0.2, 0.2, 0.6]) for (const pd of [0.2, -0.1, -0.4, -0.8, -1.4, -2.5]) { const pole = side.clone().addScaledVector(UP, pd).addScaledVector(fwd, pf), rc = armIK(P.shR, h.W, A, pole), fa = new V3().subVectors(rc.wr, rc.el).normalize();
         const sc = -fa.angleTo(yh) - rc.wr.distanceTo(h.W) * 40 - Math.max(0, rc.el.y - rc.wr.y + 0.12) * 8 - Math.max(0, rc.el.y - P.shR.y + 0.1) * 6;
