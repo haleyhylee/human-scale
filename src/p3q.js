@@ -74,7 +74,7 @@ function shampooGeo(group, W, D, H) {
   const fz = bc.z - bw - 0.02; own(new THREE.CylinderGeometry(0.012, 0.014, 0.18, 16).translate(0.04, ry + 0.09, fz), mats.metal); own(new THREE.CylinderGeometry(0.01, 0.01, 0.14, 12).rotateX(Math.PI / 2).translate(0.04, ry + 0.17, fz + 0.07), mats.metal); // the spout
   own(new THREE.CylinderGeometry(0.016, 0.013, 0.12, 16).translate(-0.08, ry + 0.06, fz), mats.metal); own(new RoundedBoxGeometry(0.04, 0.012, 0.025, 2, 0.004).translate(0.04, ry + 0.2, fz - 0.01), mats.metal); // the hand spray in its holder; the lever
 }
-DETAIL.shampoo = [{ ...DR('srec', '등받이 기울기 (°, 바닥 기준)', 'Back recline (° from level)', 25, 60, 42, 1), apply: true }, MAT_ROW];
+DETAIL.shampoo = [{ ...DR('srec', '등받이 기울기 (바닥 기준)', 'Back recline (° from level)', 25, 60, 42, 1, '°'), apply: true }, MAT_ROW];
 
 /* a salon styling chair: a round chrome base, a hydraulic column with its pump pedal, a padded seat with arms and a low back, a footrest bar
    in front; H is the seat's top, raised and lowered by the pump (the feet on the footrest once the seat is up) */
@@ -419,3 +419,32 @@ function dogstepGeo(group, W, D, H) {
 }
 for (const k of ['hamster', 'birdcage', 'dogstep']) NEWK.add(k);
 Object.assign(NEWGEO, { hamster: hamsterGeo, birdcage: birdcageGeo, dogstep: dogstepGeo });
+
+/* a massage chair: a padded seat between two big arm shells (the arm airbag channels on top), a reclining back with shoulder wings and a head
+   pillow, and a calf-and-foot rest hinged at the knees that rises as the back goes down (zero-gravity); the rest's length follows the legs,
+   as real chairs measure them. D is the upright footprint: reclined, the leg rest reaches past the front */
+const massageLay = () => { const D = S.d / 1000, H = S.h / 1000, a = deg(clamp(+(dv('mrec') ?? 60), 30, 75)), ad = (a * 180) / Math.PI, lb = deg(clamp(12 + ((ad - 30) * 58) / 45, 12, 70)), top = 0.47, Lb = clamp((H - top - 0.03) / Math.sin(deg(60)), 0.6, 1.05), zb = -D + Lb * Math.cos(a) + 0.2 * Math.sin(a) + 0.03; return { zb, a, t: 0, top, kn: 0, lb, Lb }; };
+const massageKnee = (A) => { const L = massageLay(), k = S.scale || 1; if (!A || !A.H) return { kz: L.zb + 0.1 + 0.44, ky: L.top + 0.09, sh: 0.4, cr: 0.05 }; return { kz: L.zb + lieHipOff(A, 0.1) + A.thigh / k, ky: L.top + (0.055 * A.H) / k, sh: A.shank / k, cr: (0.05 * A.H) / 1.75 / k }; };
+function massageGeo(group, W, D, H) {
+  const L = massageLay(), A = S.A && S.A.H ? S.A : null, K = massageKnee(A), own = meshIn(group), cm = propMat(), M = gMats(), pad = Object.assign(mats.foam.clone(), { roughness: 0.65 });
+  const aw = clamp(W * 0.17, 0.11, 0.15), sw = W - 2 * aw - 0.006, r = new V3(0, Math.sin(L.a), -Math.cos(L.a)), nrm = new V3(0, Math.cos(L.a), Math.sin(L.a)), P0 = new V3(0, L.top, L.zb), z0 = L.zb - 0.06, z1 = K.kz - 0.06;
+  own(new RoundedBoxGeometry(W - 0.05, L.top - 0.1, z1 - z0 + 0.1, 3, 0.04).translate(0, (L.top - 0.1) / 2 + 0.004, (z0 + z1) / 2 - 0.05), cm); // the base under the seat
+  own(new RoundedBoxGeometry(sw, 0.1, z1 - z0 + 0.04, 3, 0.04).translate(0, L.top - 0.05, (z0 + z1) / 2 + 0.02), pad); // the seat cushion, its top at the seat line
+  for (const s of [-1, 1]) { const x = s * (W / 2 - aw / 2), az0 = L.zb - 0.16, az1 = L.zb + 0.56; own(new RoundedBoxGeometry(aw, L.top + 0.12, az1 - az0, 3, 0.05).translate(x, (L.top + 0.12) / 2 + 0.004, (az0 + az1) / 2), cm); own(new RoundedBoxGeometry(aw - 0.03, 0.03, az1 - az0 - 0.08, 2, 0.012).translate(x, L.top + 0.124 + 0.012, (az0 + az1) / 2 + 0.01), pad); } // the arm shells, a pad on each (the arm airbag channel)
+  own(new RoundedBoxGeometry(0.05, 0.11, 0.018, 2, 0.008).translate(W / 2 - aw / 2, L.top - 0.02, L.zb + 0.56 + 0.009), M.dark); // the remote docked on the right arm's front
+  const b0 = P0.clone().addScaledVector(nrm, -0.07).addScaledVector(r, -0.02), b1 = P0.clone().addScaledVector(nrm, -0.07).addScaledVector(r, L.Lb); own(boxAt(sw, 0, 0.14, b0, b1, 0.05), pad); // the back pad, its face on the line from the hinge
+  const c0 = P0.clone().addScaledVector(nrm, -0.2).addScaledVector(r, -0.06), c1 = P0.clone().addScaledVector(nrm, -0.2).addScaledVector(r, L.Lb + 0.06); own(boxAt(W - 0.04, 0, 0.12, c0, c1, 0.05), cm); // the shell behind it
+  for (const s of [-1, 1]) { const o = new V3(s * (sw / 2 + 0.04), 0, 0), w0 = P0.clone().add(o).addScaledVector(nrm, -0.05).addScaledVector(r, L.Lb * 0.5), w1 = P0.clone().add(o).addScaledVector(nrm, -0.05).addScaledVector(r, L.Lb + 0.05); own(boxAt(0.08, 0, 0.26, w0, w1, 0.035), cm); } // the shoulder wings
+  const hs = A ? clamp(lieHeadS(A, lieHipOff(A, 0.1)) / (S.scale || 1), 0.4, L.Lb - 0.12) : L.Lb - 0.16, hc = P0.clone().addScaledVector(r, hs - 0.04).addScaledVector(nrm, -0.012); own(boxAt(Math.min(0.3, sw - 0.06), 0, 0.05, hc.clone().addScaledVector(r, -0.11), hc.clone().addScaledVector(r, 0.11), 0.024), pad); // the head pillow, its face just proud of the back
+  const u = new V3(0, -Math.sin(L.lb), Math.cos(L.lb)), n2 = new V3(0, Math.cos(L.lb), Math.sin(L.lb)), Kp = new V3(0, K.ky, K.kz), len = K.sh - 0.08, off = -K.cr - 0.07; // the leg rest: hinged under the knees, its trough face under the calves
+  const p0 = Kp.clone().addScaledVector(n2, off), p1 = p0.clone().addScaledVector(u, len); own(boxAt(sw - 0.02, 0, 0.06, p0.clone().addScaledVector(u, 0.02), p1, 0.025), pad); // the calf trough's floor
+  for (const s of [-1, 1]) { const o = new V3(s * (sw / 2 - 0.035), 0, 0); own(boxAt(0.06, 0, 0.2, p0.clone().add(o).addScaledVector(n2, 0.07).addScaledVector(u, 0.06), p1.clone().add(o).addScaledVector(n2, 0.07), 0.025), cm); } // its side walls
+  { const k = S.scale || 1, ay = A ? A.ankleY / k : 0.065, fl = A ? A.footL / k : 0.24, dy = 0.045 + K.sh * Math.sin(L.lb), ay0 = K.ky - dy, az = K.kz + Math.sqrt(Math.max(0, K.sh * K.sh - dy * dy)), fy = ay0 - 0.075, zw = az + ay + 0.015, fz0 = az - 0.1; // the feet stand up in it (toes up): the heels on its floor, the soles against its front plate
+    own(new RoundedBoxGeometry(sw - 0.02, 0.05, zw - fz0, 3, 0.02).translate(0, fy - 0.025, (fz0 + zw) / 2), pad); own(new RoundedBoxGeometry(sw - 0.02, fl * 0.95 + 0.05, 0.05, 3, 0.02).translate(0, fy - 0.05 + (fl * 0.95 + 0.05) / 2, zw + 0.025), pad);
+    const ph = fl * 0.95 + 0.1, pz0 = fz0 - 0.02, pz1 = zw + 0.1; own(new RoundedBoxGeometry(sw + 0.04, 0.07, pz1 - pz0, 3, 0.03).translate(0, fy - 0.085, (pz0 + pz1) / 2), cm); own(new RoundedBoxGeometry(sw + 0.04, ph, 0.06, 3, 0.03).translate(0, fy - 0.05 + ph / 2, zw + 0.08), cm); for (const s of [-1, 1]) own(new RoundedBoxGeometry(0.05, ph, pz1 - pz0, 3, 0.02).translate(s * (sw / 2 - 0.005), fy - 0.05 + ph / 2, (pz0 + pz1) / 2), cm); } // the foot pocket
+  const s0 = p0.clone().addScaledVector(n2, -0.07), s1 = p1.clone().addScaledVector(n2, -0.07); own(boxAt(sw + 0.02, 0, 0.09, s0, s1, 0.035), cm); // the shell under it
+  own(boxAt(0.05, 0, 0.05, new V3(0, L.top - 0.12, z1 - 0.02), s0.clone().addScaledVector(u, 0.12), 0.015), cm); // the hinge arm from the base
+  group.userData.massage = { u, n2, p1 };
+}
+DETAIL.massage = [{ ...DR('mrec', '등받이 기울기 (바닥 기준)', 'Back recline (° from level)', 30, 75, 60, 1, '°'), apply: true }, MAT_ROW];
+NEWK.add('massage'); Object.assign(NEWGEO, { massage: massageGeo });
