@@ -136,8 +136,8 @@ function hfanGeo(group, W, D, H) {
 }
 DETAIL.hfan = [MAT_ROW];
 
-NEWK.add('cast'); NEWK.add('syringe'); NEWK.add('dental'); NEWK.add('optable'); NEWK.add('arch'); NEWK.add('hfan'); NEWK.add('crutch'); NEWK.add('sauna'); NEWK.add('barre'); NEWK.add('vault'); NEWK.add('hjump'); NEWK.add('pullup'); NEWK.add('yacht'); NEWK.add('pslide');
-Object.assign(NEWGEO, { cast: castGeo, syringe: syringeGeo, dental: dentalGeo, optable: optableGeo, arch: archGeo, hfan: hfanGeo, crutch: crutchGeo, sauna: saunaGeo, barre: barreGeo, vault: vaultGeo, hjump: hjumpGeo, pullup: pullupGeo, yacht: yachtGeo, pslide: pslideGeo });
+NEWK.add('cast'); NEWK.add('syringe'); NEWK.add('dental'); NEWK.add('optable'); NEWK.add('arch'); NEWK.add('hfan'); NEWK.add('crutch'); NEWK.add('sauna'); NEWK.add('barre'); NEWK.add('vault'); NEWK.add('hjump'); NEWK.add('pullup'); NEWK.add('yacht'); NEWK.add('pslide'); NEWK.add('conveyor');
+Object.assign(NEWGEO, { cast: castGeo, syringe: syringeGeo, dental: dentalGeo, optable: optableGeo, arch: archGeo, hfan: hfanGeo, crutch: crutchGeo, sauna: saunaGeo, barre: barreGeo, vault: vaultGeo, hjump: hjumpGeo, pullup: pullupGeo, yacht: yachtGeo, pslide: pslideGeo, conveyor: conveyorGeo });
 
 /* the arm sling: a fabric pouch cradling the cast, its strap up over the far shoulder, round the back of the neck and down to the elbow end; built each pose in world space (the person moves) */
 function castSling(P, arms) {
@@ -333,3 +333,23 @@ function pslideGeo(group, W, D, H) {
   const mid = cur.getPoint(0.55); for (const s of [-1, 1]) own(rodGeo(new V3(s * (cw / 2 - 0.05), 0, mid.z), new V3(s * (cw / 2 - 0.05), mid.y, mid.z), 0.022), steel);
 }
 DETAIL.pslide = [MAT_ROW];
+
+/* a factory belt conveyor: an aluminium frame on adjustable legs, a dark belt over end drums, side guide rails, a motor at one end, a control box with an emergency stop on the front; cartons ride along on Play */
+function conveyorGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, bw = D - 0.1, al = new THREE.MeshStandardMaterial({ color: 0xc4c9ce, roughness: 0.35, metalness: 0.6 }), belt = new THREE.MeshStandardMaterial({ color: 0x2b2d30, roughness: 0.85 }), r = 0.045, L = W - 2 * r - 0.02, ty = H - 0.004;
+  own(new THREE.BoxGeometry(L, 0.008, bw).translate(0, ty, cz), belt); own(new THREE.BoxGeometry(L, 0.008, bw).translate(0, ty - 2 * r + 0.008, cz), belt); // the belt's top and return runs
+  for (const s of [-1, 1]) { own(new THREE.CylinderGeometry(r, r, bw, 24).rotateX(Math.PI / 2).translate(s * L / 2, ty - r, cz), belt); // the end drums wrapped by the belt
+    own(new THREE.BoxGeometry(W, 0.1, 0.03).translate(0, ty - r, cz + s * (bw / 2 + 0.02)), mats.foam); // the side frame members, in the product colour
+    own(new THREE.BoxGeometry(W - 0.1, 0.03, 0.02).translate(0, ty + 0.05, cz + s * (bw / 2 + 0.03)), al); for (let x = -W / 2 + 0.2; x <= W / 2 - 0.2; x += 0.6) own(new THREE.BoxGeometry(0.02, 0.06, 0.02).translate(x, ty + 0.02, cz + s * (bw / 2 + 0.03)), al); } // guide rails on posts
+  for (let x = -W / 2 + 0.15; x <= W / 2 - 0.1; x += Math.max(0.6, (W - 0.3) / Math.max(1, Math.round((W - 0.3) / 1.2)))) { for (const s of [-1, 1]) { own(new THREE.BoxGeometry(0.045, ty - r - 0.05, 0.045).translate(x, (ty - r - 0.05) / 2, cz + s * (bw / 2 - 0.02)), al); own(new THREE.CylinderGeometry(0.035, 0.035, 0.02, 16).translate(x, 0.01, cz + s * (bw / 2 - 0.02)), darkM()); }
+    own(new THREE.BoxGeometry(0.03, 0.03, bw - 0.04).translate(x, 0.18, cz), al); } // legs on levelling feet, tied across
+  own(new RoundedBoxGeometry(0.22, 0.16, 0.16, 2, 0.02).translate(W / 2 - 0.15, ty - r - 0.14, cz - bw / 2 - 0.1), new THREE.MeshStandardMaterial({ color: 0x4a5560, roughness: 0.5 })); // the drive motor
+  const bx = -Math.min(0.35, W / 2 - 0.15), by = H + 0.16; own(new RoundedBoxGeometry(0.14, 0.18, 0.1, 2, 0.01).translate(bx, by, 0.05), new THREE.MeshStandardMaterial({ color: 0xe8c42a, roughness: 0.5 })); own(new THREE.CylinderGeometry(0.024, 0.024, 0.03, 20).rotateX(Math.PI / 2).translate(bx, by + 0.03, 0.115), new THREE.MeshStandardMaterial({ color: 0xd2261c, roughness: 0.4 })); own(new THREE.CylinderGeometry(0.012, 0.012, 0.012, 16).rotateX(Math.PI / 2).translate(bx, by - 0.045, 0.106), new THREE.MeshStandardMaterial({ color: 0x2ea84a, roughness: 0.4 })); // the control box: the red stop, the green start
+  own(new THREE.BoxGeometry(0.03, by - 0.09 - (H - 0.08), 0.03).translate(bx, (by - 0.09 + H - 0.08) / 2, 0.05), al); own(new THREE.BoxGeometry(0.03, 0.03, 0.08).translate(bx, H - 0.08, 0.0), al); // its post, bolted to the frame
+  const box = new THREE.MeshStandardMaterial({ color: 0xc89b62, roughness: 0.9 }), n = Math.max(2, Math.floor(L / 0.7)), cart = [];
+  for (let i = 0; i < n; i++) { const g = new THREE.Group(), w = 0.3 + (i % 3) * 0.06, d = Math.min(bw - 0.1, 0.28 + (i % 2) * 0.08), h = 0.2 + (i % 3) * 0.05; meshIn(g)(new THREE.BoxGeometry(w, h, d).translate(0, h / 2, 0), box); meshIn(g)(new THREE.BoxGeometry(w + 0.002, 0.004, 0.05).translate(0, h, 0), new THREE.MeshStandardMaterial({ color: 0xe9e2cf, roughness: 0.6 })); group.add(g); cart.push([g, w]); }
+  const set = (e) => cart.forEach(([g, w], i) => { const u = ((i / n + e) % 1 + 1) % 1; g.position.set(-L / 2 + w / 2 + 0.02 + u * (L - w - 0.04), ty + 0.004, cz); });
+  set(0); group.userData.canopy = { dur: 6, set };
+  group.userData.ctrlPt = new V3(bx, by + 0.03, 0.13);
+}
+DETAIL.conveyor = [MAT_ROW];
