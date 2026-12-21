@@ -464,3 +464,70 @@ function tmeasGeo(group, W, D, H) {
   own(new RoundedBoxGeometry(0.014, 0.008, 0.02, 2, 0.003).translate(0, H + 0.002, cz - D * 0.25), dark); own(new THREE.BoxGeometry(0.02, H * 0.6, 0.002).translate(0, H * 0.5, cz + D / 2 + 0.002), mats.metal || dark); // lock, belt clip
 }
 DETAIL.tmeas = [MAT_ROW];
+/* balls, one family: a football (black pentagons), a basketball (black seams), a tennis ball (felt, its white seam), a shuttlecock (cork and a
+   feather skirt), a golf ball (dimples), a ping-pong ball, a bowling ball (three finger holes). Patterns are painted once onto a sphere map:
+   the white of the map takes the product colour, so a picked colour shows */
+const BALL_TEX = {};
+function ballTex(kind) {
+  if (BALL_TEX[kind]) return BALL_TEX[kind];
+  const w = kind === 'golf' ? 512 : 1024, h = w / 2, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), im = g.createImageData(w, h), px = im.data;
+  const ico = [], t = (1 + Math.sqrt(5)) / 2; for (const [a, b] of [[1, t], [-1, t], [1, -t], [-1, -t]]) ico.push(new V3(0, a, b), new V3(a, b, 0), new V3(b, 0, a)); ico.forEach((v) => v.normalize());
+  const fib = []; if (kind === 'golf') { const n = 360; for (let i = 0; i < n; i++) { const y = 1 - (2 * (i + 0.5)) / n, r = Math.sqrt(1 - y * y), a = i * Math.PI * (3 - Math.sqrt(5)); fib.push(new V3(Math.cos(a) * r, y, Math.sin(a) * r)); } }
+  const d = new V3(), up = new V3(0, 1, 0), e1 = new V3(), e2 = new V3();
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const lon = (i / w) * Math.PI * 2, lat = Math.PI / 2 - (j / h) * Math.PI; d.set(-Math.cos(lat) * Math.cos(lon), Math.sin(lat), Math.cos(lat) * Math.sin(lon)); // as three.js wraps a sphere's uv
+    let v = 255;
+    if (kind === 'soccer') { let best = -2, bi = 0; for (let k = 0; k < 12; k++) { const q = ico[k].dot(d); if (q > best) { best = q; bi = k; } } const ang = Math.acos(Math.min(1, best)), c0 = ico[bi];
+      e1.crossVectors(Math.abs(c0.y) > 0.9 ? new V3(1, 0, 0) : up, c0).normalize(); e2.crossVectors(c0, e1); const th = Math.atan2(d.dot(e2), d.dot(e1)) + 10, sec = (2 * Math.PI) / 5, a = ((th % sec) + sec) % sec - sec / 2, R = 0.37 * Math.cos(Math.PI / 5) / Math.cos(a);
+      if (ang < R) v = 30; } // the black pentagons
+    else if (kind === 'basket') { const lw = 0.012; if (Math.abs(d.y) < lw || Math.abs(d.x) < lw || Math.abs(Math.abs(d.z) - 0.72) < lw) v = 25; else v = 225 + ((i * 7 + j * 13) % 5) * 6; } // the seams: two great circles and the two curved ones; a pebbled grain
+    else if (kind === 'golf') { let best = -2; for (const f of fib) { const q = f.dot(d); if (q > best) best = q; } const ang = Math.acos(Math.min(1, best)); v = ang < 0.085 ? 200 + ang * 500 : 250; } // the dimples, a shade darker
+    const o = (j * w + i) * 4; px[o] = px[o + 1] = px[o + 2] = v; px[o + 3] = 255; }
+  g.putImageData(im, 0, 0); const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4; return (BALL_TEX[kind] = tx);
+}
+function sportBallGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, st = S.style || 'soccer', dark = new THREE.MeshStandardMaterial({ color: 0x15161a, roughness: 0.5 });
+  const body = (o) => new THREE.MeshPhysicalMaterial({ color: mats.foam.color, roughness: 0.6, ...o });
+  if (st === 'shuttle') { // a cork base, a band, sixteen feathers flaring up into a skirt
+    const cr = Math.min(W, D) * 0.2, cork = new THREE.MeshStandardMaterial({ color: 0xd9c7a4, roughness: 0.9 }), fm = new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.7, side: THREE.DoubleSide });
+    own(new THREE.SphereGeometry(cr, 32, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).translate(0, cr, cz), cork); own(new THREE.CylinderGeometry(cr, cr, cr * 0.7, 32).translate(0, cr + cr * 0.35, cz), cork);
+    own(new THREE.CylinderGeometry(cr * 1.03, cr * 1.03, cr * 0.4, 32, 1, true).translate(0, cr * 1.5, cz), new THREE.MeshStandardMaterial({ color: 0x1d5fbf, roughness: 0.6, side: THREE.DoubleSide }));
+    const y0 = cr * 1.7, y1 = H, r1 = W / 2; own(new THREE.CylinderGeometry(r1, cr * 0.95, y1 - y0, 32, 1, true).translate(0, (y0 + y1) / 2, cz), fm); // the skirt
+    for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; own(rodGeo(new V3(Math.cos(a) * cr * 0.95, y0, cz + Math.sin(a) * cr * 0.95), new V3(Math.cos(a) * r1, y1, cz + Math.sin(a) * r1), 0.0008), fm); } // the quills
+    for (const f of [0.35, 0.62]) { const y = y0 + (y1 - y0) * f, r = cr * 0.95 + (r1 - cr * 0.95) * f; own(new THREE.TorusGeometry(r, 0.0006, 4, 40).rotateX(Math.PI / 2).translate(0, y, cz), dark); } // the two threads round the skirt
+    return; }
+  const r = Math.min(W, D, H) / 2, cy = H / 2, sph = new THREE.SphereGeometry(r, 64, 40).translate(0, cy, cz);
+  if (st === 'soccer') own(sph, body({ map: ballTex('soccer'), roughness: 0.45, clearcoat: 0.4 }));
+  else if (st === 'basket') own(sph, body({ map: ballTex('basket'), roughness: 0.85 }));
+  else if (st === 'golf') own(sph, body({ map: ballTex('golf'), roughness: 0.35, clearcoat: 0.6 }));
+  else if (st === 'tennis') { own(sph, body({ roughness: 1, sheen: 1, sheenRoughness: 0.8, sheenColor: new THREE.Color(0xffffff) })); // felt, and its seam: a white band running round the ball like a baseball's
+    const pts = []; for (let i = 0; i <= 160; i++) { const t2 = (i / 160) * Math.PI * 2, p = new V3(Math.cos(t2) + 0.38 * Math.cos(3 * t2), Math.sin(t2) - 0.38 * Math.sin(3 * t2), 0.95 * Math.sin(2 * t2)).normalize().multiplyScalar(r * 1.002); pts.push(p.add(new V3(0, cy, cz))); }
+    own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 200, r * 0.035, 6, true), new THREE.MeshStandardMaterial({ color: 0xf4f3ee, roughness: 0.8 })); }
+  else if (st === 'bowl') { own(sph, body({ roughness: 0.15, clearcoat: 1, clearcoatRoughness: 0.05 })); // a polished ball, three finger holes on top toward the hand
+    for (const [x, z, hr] of [[-0.012, -0.03, 0.0105], [0.012, -0.03, 0.0105], [0, 0.035, 0.0125]]) { const n = new V3(x, 1, z).normalize(), p = n.clone().multiplyScalar(r - 0.02).add(new V3(0, cy, cz)), m = own(new THREE.CylinderGeometry(hr, hr, 0.04, 20), dark); m.position.copy(p); m.quaternion.setFromUnitVectors(new V3(0, 1, 0), n); } }
+  else own(sph, body({ roughness: 0.3, clearcoat: 0.3 })); // a ping-pong ball
+}
+DETAIL.ball = [];
+const ballCol = () => ({ soccer: '#f4f4f2', tennis: '#d6e53c', shuttle: '#fbfbf8', golf: '#f7f7f5', ping: '#fbfbf8' }[S.style || 'soccer'] || null); // its own colour until one is picked; a basketball and a bowling ball start in the product orange
+/* a ten-pin bowling lane: the approach with its dots, the foul line, the wooden lane with its target arrows, gutters on both sides, the pin deck
+   with ten pins in their triangle, the pit and the masking unit behind; the person stands on the approach */
+function bowlaneGeo(group, W, D, H) {
+  const own = meshIn(group), lw = 1.054, gw = 0.24, ap = 4.6, LL = Math.min(18.29, D - ap - 1.2), z0 = -ap, zp = z0 - LL, wood = new THREE.MeshStandardMaterial({ color: 0xdcb784, roughness: 0.25, metalness: 0.0 }), wood2 = new THREE.MeshStandardMaterial({ color: 0xcfa775, roughness: 0.3 }), gut = new THREE.MeshStandardMaterial({ color: 0x9aa0a6, roughness: 0.35, metalness: 0.4 }), blk = new THREE.MeshStandardMaterial({ color: 0x1b1c1f, roughness: 0.6 });
+  own(new THREE.BoxGeometry(W, 0.02, ap).translate(0, 0.01, -ap / 2), wood2); // the approach
+  for (const [dz, n] of [[-0.3, 7], [-1.8, 7]]) for (let i = 0; i < n; i++) own(new THREE.CylinderGeometry(0.008, 0.008, 0.002, 12).translate((i - (n - 1) / 2) * 0.127, 0.021, dz), blk); // its dots
+  own(new THREE.BoxGeometry(lw + 2 * gw, 0.003, 0.012).translate(0, 0.021, z0), new THREE.MeshStandardMaterial({ color: 0xc62828 })); // the foul line
+  own(new THREE.BoxGeometry(lw, 0.02, LL).translate(0, 0.01, z0 - LL / 2), wood); // the lane
+  for (let i = 0; i < 39; i++) own(new THREE.BoxGeometry(0.001, 0.0005, LL).translate(-lw / 2 + (i + 0.5) * lw / 39, 0.0203, z0 - LL / 2), wood2); // its boards
+  for (let i = 0; i < 7; i++) { const x = (i - 3) * 0.135, z = z0 - 4.3 - Math.abs(i - 3) * 0.15, s = new THREE.Shape(); s.moveTo(0, 0.08); s.lineTo(0.022, -0.04); s.lineTo(-0.022, -0.04); s.closePath(); own(new THREE.ShapeGeometry(s).rotateX(-Math.PI / 2).translate(x, 0.0206, z), blk); } // the target arrows
+  for (const sx of [-1, 1]) { const x = sx * (lw / 2 + gw / 2); const gs = new THREE.CylinderGeometry(gw / 2, gw / 2, LL, 24, 1, true, Math.PI / 2, Math.PI).rotateX(Math.PI / 2).rotateZ(Math.PI).translate(x, gw / 2 - 0.03, z0 - LL / 2); own(gs, new THREE.MeshStandardMaterial({ color: 0x9aa0a6, roughness: 0.35, metalness: 0.4, side: THREE.DoubleSide })); // the gutters, a half pipe each
+    own(new THREE.BoxGeometry(0.08, 0.06, LL + 1.0).translate(sx * (lw / 2 + gw + 0.04), 0.03, z0 - (LL + 1.0) / 2), mats.foam); } // the cappings either side, in the product colour
+  own(new THREE.BoxGeometry(lw, 0.02, 0.9).translate(0, 0.01, zp - 0.45), wood); // the pin deck
+  const pinG = (() => { const p = []; const prof = [[0, 0], [0.026, 0], [0.042, 0.03], [0.0605, 0.114], [0.054, 0.18], [0.03, 0.25], [0.0225, 0.27], [0.027, 0.31], [0.032, 0.34], [0.026, 0.37], [0.012, 0.381], [0, 0.381]]; for (const [x, y] of prof) p.push(new THREE.Vector2(x, y)); return new THREE.LatheGeometry(p, 28); })();
+  const pinM = new THREE.MeshStandardMaterial({ color: 0xf8f7f3, roughness: 0.25 }), red = new THREE.MeshStandardMaterial({ color: 0xc62828, roughness: 0.4 });
+  const row = [[0], [-0.5, 0.5], [-1, 0, 1], [-1.5, -0.5, 0.5, 1.5]]; row.forEach((xs, k) => xs.forEach((u) => { const x = u * 0.3048, z = zp - 0.12 - k * 0.264; own(pinG.clone().translate(x, 0.02, z), pinM); for (const y of [0.262, 0.285]) own(new THREE.CylinderGeometry(0.0236, 0.0236, 0.008, 20).translate(x, 0.02 + y, z), red); })); // ten pins, 12 in apart, two red stripes round each neck
+  own(new THREE.BoxGeometry(lw + 2 * gw, 0.3, 0.5).translate(0, -0.13, zp - 1.15), blk); // the pit
+  own(new THREE.BoxGeometry(lw + 2 * gw + 0.2, Math.max(0.4, H - 0.9), 0.08).translate(0, 0.9 + Math.max(0.4, H - 0.9) / 2, zp - 0.6), mats.foam); // the masking unit hanging over the deck
+  own(new THREE.BoxGeometry(lw + 2 * gw + 0.2, H, 0.1).translate(0, H / 2, zp - 1.45), blk); // the back wall
+}
+DETAIL.bowlane = [];
+Object.assign(NEWGEO, { ball: sportBallGeo, bowlane: bowlaneGeo });
