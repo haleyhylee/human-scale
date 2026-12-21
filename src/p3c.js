@@ -3910,7 +3910,7 @@ function beltPacks(group, own) {
   const pw = 0.062, ph = 0.085, pd = 0.022, tor = A.torso || (A.shoulderY - A.hipY) * 1.05, wb = -(1 - 0.38) * tor, wy = wb + ph * 0.3, cy = wy - ph / 2 + 0.02, steel = gMats().steel, blk = colOn() ? mats.foam : micBlack();
   const packs = {};
   for (const [key, px] of [['L', -0.065], ['R', 0.065]]) {
-    let pz = -(A.waistD / 2 + pd / 2 + 0.012); { const sk = skinAt(px, cy, -1); if (sk) pz = sk.z - pd / 2 - 0.004; }
+    let pz = -(A.waistD / 2 + pd / 2 + 0.012); { let zb = null; for (const dy of [-0.5, -0.25, 0, 0.25, 0.5]) for (const dx of [-0.5, 0, 0.5]) { const sk = skinAt(px + dx * pw, cy + dy * ph, -1); if (sk && (zb === null || sk.z < zb)) zb = sk.z; } if (zb !== null) pz = zb - pd / 2 - 0.005; } // clear of the back over its whole face (the hips swell out under the band)
     const put = (g) => own(g.applyMatrix4(M), key === 'L' ? mats.foam : blk);
     put(new RoundedBoxGeometry(pw, ph, pd, 3, 0.006).translate(px, cy, pz)); // the pack, its top over the band
     own(new THREE.BoxGeometry(pw * 0.5, ph * 0.75, 0.003).translate(px, wy - ph * 0.3, pz + pd / 2 + 0.0015).applyMatrix4(M), steel); // its belt clip, between it and the back
