@@ -5977,6 +5977,13 @@ function planarMirror(geo) {
   mesh.userData.dispose = () => { rt.dispose(); mat.dispose(); };
   return mesh;
 }
+/* a small mirror pane inside a compact's lid (flat in the lid's plane, its face down toward the pans): reflects for real, round or a rounded square */
+function mirrorPane(w, d, round, r = 0.004) {
+  const s = new THREE.Shape();
+  if (round) s.absarc(0, 0, Math.min(w, d) / 2, 0, Math.PI * 2, false);
+  else { const x = w / 2, y = d / 2, k = Math.min(r, x, y); s.moveTo(-x + k, -y); s.lineTo(x - k, -y); s.quadraticCurveTo(x, -y, x, -y + k); s.lineTo(x, y - k); s.quadraticCurveTo(x, y, x - k, y); s.lineTo(-x + k, y); s.quadraticCurveTo(-x, y, -x, y - k); s.lineTo(-x, -y + k); s.quadraticCurveTo(-x, -y, -x + k, -y); }
+  const m = planarMirror(new THREE.ShapeGeometry(s, 48)); m.userData.own = true; m.rotation.x = Math.PI / 2; return m; // its face down toward the pans (the lid's inside); the mesh turned, not the geometry: the mirror reads its facing from the mesh
+}
 let MIRROR_MAT = null;
 function mirrorMat() { // a silver mirror lens: a painted sky-to-ground reflection, so it reads as a mirror without a reflection map
   if (MIRROR_MAT) return MIRROR_MAT;
@@ -8538,6 +8545,7 @@ function cushionGeo(group, W, D, H) {
   const lid = new THREE.Group(); lid.position.set(0, bh, (-D + 0.004)); group.add(lid); // hinged at the edge away from the face, so the mirror opens toward it
   meshIn(lid)(body(W * 1.005, D * 1.005, lh).translate(0, 0, (D - 0.004) + D * 0.0025), cm);
   meshIn(lid)(body(W * 0.8, D * 0.8, 0.0012).translate(0, -0.0007, (D - 0.004) - D * 0.1), mats.metal); // the mirror inside
+  { const mp = mirrorPane(W * 0.8 - 0.002, D * 0.8 - 0.002, !sq); mp.position.set(0, -0.0009, 0.5 * D - 0.004); lid.add(mp); } // its glass, reflecting the face over it
   topDecal(lid, 'cosm', W * 0.86, D * 0.86, lh, (D - 0.004) + D * 0.0025 - D / 2, !sq); // your image on the lid
   group.userData.door = { g: lid, max: deg(100), axis: 'x', sign: -1, hinge: new V3(0, bh, (-D + 0.004)), auto: true };
 }
@@ -10658,9 +10666,10 @@ function placeExtras(pose) {
   const wd = holder.userData.door;
   if (wd && pose && S.source === 'box' && S.look === 'cushion' && S.place === 'hand') { // the lid opens just so far that the mirror faces the eyes
     holder.updateMatrixWorld(true);
-    const e = holder.worldToLocal(human.localToWorld(pose.P.eye.clone())), Dm = dims().D / S.scale, pz = 0.9 * Dm - 0.004; let th = deg(115);
-    for (let i = 0; i < 2; i++) { const mc = wd.hinge.clone().add(new V3(0, pz * Math.sin(th), pz * Math.cos(th))), d = e.clone().sub(mc); th = clamp(Math.atan2(d.z, -d.y), deg(95), deg(150)); }
-    wd.max = th;
+    let mp = null; wd.g.traverse((o) => { if (o.userData.mirror) mp = o; });
+    if (mp) { const E = human.localToWorld(pose.P.eye.clone()), P = new V3(), N = new V3(), q = new THREE.Quaternion(), r0 = wd.g.rotation.x; let best = wd.max, bv = -2; /* the real mirror's face turned straight at the eyes: tried a degree at a time, the lid at the angle where it faces them best */
+      for (let a = deg(60); a <= deg(178); a += deg(1)) { wd.g.rotation.x = a * (wd.sign || 1); wd.g.updateMatrixWorld(true); mp.getWorldPosition(P); N.set(0, 0, 1).applyQuaternion(mp.getWorldQuaternion(q)); const v = N.dot(E.clone().sub(P).normalize()); if (v > bv) { bv = v; best = a; } }
+      wd.g.rotation.x = r0; wd.max = best; }
   }
   if (wd) { const b = wd.lever && S.source === 'box' ? doorBeats() : null, a = (b ? b.swing : S.mode === 'use' && !(S.source === 'box' && binLike() && dv('op') === 'pedal' && S.A && S.A.seated) ? anim.open : 0) * (b ? wd.max : doorSwing(wd)) * (wd.sign || 1); if (wd.axis === 'x') wd.g.rotation.x = a; else wd.g.rotation.y = a; if (b) { if (wd.push) wd.lever.position.z = -0.014 * b.press * (1 - b.spring); else wd.lever.rotation.z = deg(35) * b.press * (1 - b.spring); } } // a door swings out, a lid or a vane lifts // the lever: pressed down as the hand arrives, back up once it lets go
   const bfd = holder.userData.bookFold; if (bfd) bfd.g.rotation.y = -Math.PI * bookOpenT(); // a book opening: its front half over to the left, flat
@@ -13159,7 +13168,7 @@ function shadowGeo(group, W, D, H) {
   }
   const lid = new THREE.Group(); lid.position.set(0, bh, -D + 0.004); group.add(lid); const ol = meshIn(lid);
   if (clear) { const g = new THREE.MeshPhysicalMaterial({ color: 0xf6f8fa, roughness: 0.04, transmission: 0.9, transparent: true, opacity: 0.32, clearcoat: 1, depthWrite: false }); ol(body(W * 1.005, D * 1.005, lh, rc).translate(0, 0, D - 0.004 + D * 0.0025), g); } // clear acrylic: the shades show through
-  else { ol(body(W * 1.005, D * 1.005, lh, rc).translate(0, 0, D - 0.004 + D * 0.0025), cm); ol(body(W * 0.84, D * 0.84, 0.0012, 0.002).translate(0, -0.0007, D - 0.004 - D * 0.08), mats.metal); topDecal(lid, 'cosm', W * 0.86, D * 0.86, lh, D - 0.004 + D * 0.0025 - D / 2, !sq); } // solid, a mirror inside, your image on top
+  else { ol(body(W * 1.005, D * 1.005, lh, rc).translate(0, 0, D - 0.004 + D * 0.0025), cm); ol(body(W * 0.84, D * 0.84, 0.0012, 0.002).translate(0, -0.0007, D - 0.004 - D * 0.08), mats.metal); { const mp = mirrorPane(W * 0.84 - 0.002, D * 0.84 - 0.002, !sq, 0.002); mp.position.set(0, -0.0009, 0.5 * D - 0.004); lid.add(mp); } /* the mirror's glass: the face shows in it */ topDecal(lid, 'cosm', W * 0.86, D * 0.86, lh, D - 0.004 + D * 0.0025 - D / 2, !sq); } // solid, a mirror inside, your image on top
   group.userData.door = { g: lid, max: deg(100), axis: 'x', sign: -1, hinge: new V3(0, bh, -D + 0.004), auto: true };
 }
 DETAIL.cushion.push({ k: 'pans', ko: '구수', en: 'Pans', opts: [[1, '1구', '1'], [2, '2구', '2'], [4, '4구', '4'], [6, '6구', '6'], [9, '9구', '9'], [10, '10구', '10'], [12, '12구', '12']], def: 4, apply: true, show: () => S.style === 'shadow' },
