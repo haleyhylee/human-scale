@@ -3439,14 +3439,14 @@ const skinRound = (a, y, gap = 0) => { const dir = new V3(Math.sin(a), 0, Math.c
 function pinMicGeo(group, W, D, H) {
   const own = meshIn(group), A = S.A || { H: 1.7, chestD: 0.2, waistD: 0.18, waistW: 0.26, hipY: 0.9, shoulderY: 1.4 }, k = A.H / 1.7, blk = colOn() ? mats.foam : micBlack(); let zc = A.chestD * 0.56 + 0.006;
   if (S.style === 'clip') {
-    const y = -0.065 * k - H / 2, sk = skinAt(0, y, 1); if (sk) zc = sk.z + 0.002; const z = zc + D / 2; // clipped high on the chest, a hand under the collarbones: its back on the shirt
+    const y = -0.065 * k - H / 2; { let zm = null; for (const dy of [-0.5, -0.25, 0, 0.25, 0.5]) for (const dx of [-0.4, 0, 0.4]) { const sk = skinAt(dx * W, y + dy * H, 1); if (sk && (zm === null || sk.z > zm)) zm = sk.z; } if (zm !== null) zc = zm + 0.003; } const z = zc + D / 2; // clipped high on the chest, a hand under the collarbones: its back on the shirt
     own(new RoundedBoxGeometry(W, H, D, 3, Math.min(W, D) * 0.25).translate(0, y, z), mats.foam); // the transmitter
     own(new THREE.BoxGeometry(W * 0.6, H * 0.7, 0.002).translate(0, y, zc - 0.0005), steel); // its clip behind
     own(furBall(W * 0.55).scale(1.05, 0.8, 0.9).translate(-W * 0.12, y + H / 2 + W * 0.28, z), new THREE.MeshStandardMaterial({ color: 0x18181a, roughness: 1 })); // the windshield over its mic
     for (let i = 0; i < 3; i++) own(new THREE.CircleGeometry(0.0012, 10).translate(-W / 2 + 0.004, y + H * 0.25 - i * 0.004, z + D / 2 + 0.0003), new THREE.MeshStandardMaterial({ color: [0x3ddc84, 0x3ddc84, 0xe0402e][i], emissive: [0x3ddc84, 0x3ddc84, 0xe0402e][i], emissiveIntensity: 0.8 })); // its lights
     return;
   }
-  const my = -0.035 * k; zc = A.chestD * 0.4; { const sk = skinAt(0.02, my, 1); if (sk) zc = sk.z; } const mz = zc + 0.006; // just under the collarbone, by the neck, on the shirt
+  const my = -0.035 * k; zc = A.chestD * 0.4; { let zm = null; for (const dy of [-0.014, -0.008, 0, 0.008, 0.016]) for (const dx of [-0.006, 0, 0.006]) { const sk = skinAt(0.02 + dx, my + dy, 1); if (sk && (zm === null || sk.z > zm)) zm = sk.z; } if (zm !== null) zc = zm + 0.002; } const mz = zc + 0.007; // the highest point of the chest under the clip and the mic, so neither sinks into it // just under the collarbone, by the neck, on the shirt
   own(new RoundedBoxGeometry(0.008, 0.016, 0.004, 2, 0.0015).translate(0.02, my - 0.004, zc + 0.002), blk); // the clip
   own(furBall(0.0065).translate(0.02, my + 0.008, mz + 0.002), new THREE.MeshStandardMaterial({ color: 0x18181a, roughness: 1 })); // the mic in its foam
   const tor = A.torso || (A.shoulderY - A.hipY) * 1.05, wb = -0.84 * tor, wy = wb + H * 0.3, px = -0.05; let pz = -(A.waistD / 2 + D / 2 + 0.012); { let zb = null; for (const dy of [-0.5, -0.25, 0, 0.25, 0.5]) for (const dx of [-0.5, 0, 0.5]) { const sk = skinAt(px + dx * W, wy - H / 2 + 0.02 + dy * H, -1); if (sk && (zb === null || sk.z < zb)) zb = sk.z; } if (zb !== null) pz = zb - D / 2 - 0.005; } // the pack clipped on the waistband at the back: its top over the band, its face out from the back
@@ -6601,7 +6601,7 @@ function dryGoal(plan, P) { // as one really holds it: the elbow out to the side
   const rel = handToProduct(plan); let best = null;
   if (mir) { // a hand mirror: upright, its glass square to the eyes about 30 cm off; the elbow goes where the wrist stays straightest (out to the side), never above the hand
     const E = P.headCenter.clone().addScaledVector(fwd, 0.45 * hH).addScaledVector(up, 0.05 * hH);
-    for (const d of [0.3, 0.26, 0.22]) { const T = E.clone().addScaledVector(fwd, d).addScaledVector(UP, -0.05), Yp = UP.clone(), Zp = T.clone().sub(E).setY(0).normalize(), Xp = new V3().crossVectors(Yp, Zp); // straight in front of the eyes, on the face's centre line, turned to them
+    for (const d of [0.3, 0.26, 0.22]) { const T = E.clone().addScaledVector(fwd, d).addScaledVector(UP, -0.025), Yp = UP.clone(), Zp = T.clone().sub(E).setY(0).normalize(), Xp = new V3().crossVectors(Yp, Zp); // straight in front of the eyes, on the face's centre line, turned to them
       const h = holdAt(plan, Xp, Yp, Zp, new V3(0, L.ay, -D3.D), T), yh = new V3(0, 1, 0).applyQuaternion(h.q);
       for (const pf of [-0.6, -0.2, 0.2, 0.6]) for (const pd of [0.2, -0.1, -0.4, -0.8, -1.4, -2.5]) { const pole = side.clone().addScaledVector(UP, pd).addScaledVector(fwd, pf), rc = armIK(P.shR, h.W, A, pole), fa = new V3().subVectors(rc.wr, rc.el).normalize();
         const sc = -fa.angleTo(yh) - rc.wr.distanceTo(h.W) * 40 - Math.max(0, rc.el.y - rc.wr.y + 0.12) * 8 - Math.max(0, rc.el.y - P.shR.y + 0.1) * 6;
