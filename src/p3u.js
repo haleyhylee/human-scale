@@ -1026,13 +1026,23 @@ function golfclubGeo(group, W, D, H) {
 }
 /* an ice-hockey stick leant forward, its blade flat on the ice in front, a puck by the blade; the hand on the shaft's top */
 function hstickGeo(group, W, D, H) { // held low in both hands like a player ready for the pass: the top end by the left hip, the stick down across the body to the blade flat on the ice, out front to one side
-  const own = meshIn(group), top = new V3(-0.14, H, -0.2), heel = new V3(0.22, 0.03, -D + 0.28), shaft = Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.5 }), { color: mats.foam.color }), tape = new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.9 }), cap = new THREE.MeshStandardMaterial({ color: 0xf2f2ee, roughness: 0.9 });
+  const own = meshIn(group), top = new V3(-0.14, H, -0.2), heel = new V3(0.22, 0.03, -D + 0.28), shaft = Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.5 }), { color: mats.foam.color }), tape = new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.9 }), cap0 = new THREE.MeshStandardMaterial({ color: 0xf2f2ee, roughness: 0.9 });
   const u = heel.clone().sub(top), L = u.length(); u.normalize(); const q = new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), u);
-  const box = (w, l, d, at, m) => { const g = new RoundedBoxGeometry(w, l, d, 2, 0.005); g.applyQuaternion(q); g.translate(at.x, at.y, at.z); return own(g, m); };
-  box(0.03, L, 0.022, top.clone().addScaledVector(u, L / 2), shaft); box(0.034, 0.12, 0.026, top.clone().addScaledVector(u, 0.06), cap); // the shaft, the white taped knob at its top
-  const bl = Math.min(W, 0.32), bg = new THREE.Group(); bg.position.copy(heel); bg.rotation.y = Math.atan2(-u.z, u.x); group.add(bg); /* the blade in the shaft's own plane, its toe running on away from the player like a golf club's, flat on the ice */
-  meshIn(bg)(new RoundedBoxGeometry(bl, 0.075, 0.014, 2, 0.006).translate(bl / 2 - 0.01, 0.0075, 0), tape); // the toe out to the right
-  const pk = new V3(bl * 0.55, 0, -0.07).applyEuler(bg.rotation).add(heel); own(new THREE.CylinderGeometry(0.038, 0.038, 0.025, 28).translate(pk.x, 0.0125, pk.z), new THREE.MeshStandardMaterial({ color: 0x111214, roughness: 0.6 })); // the puck in front of the blade
+  /* one piece, as composite sticks are: the shaft sweeps down, bends at the heel and runs on as the flat blade along the same line, its toe hooked a little to the forehand */
+  const uh = new V3(u.x, 0, u.z).normalize(), n = new V3(uh.z, 0, -uh.x), bl = Math.min(W, 0.32), hb = 0.036, tK = (hb - top.y) / u.y, K = top.clone().addScaledVector(u, tK); // K: where the shaft line meets the blade's mid-height
+  const B = K.clone().addScaledVector(u, -0.09), C = K.clone().addScaledVector(uh, 0.07), toe = K.clone().addScaledVector(uh, bl), hook = (f) => n.clone().multiplyScalar(0.022 * f * f);
+  const path = new THREE.CurvePath(); path.add(new THREE.LineCurve3(top, B)); path.add(new THREE.QuadraticBezierCurve3(B, K, C)); path.add(new THREE.CatmullRomCurve3([C, C.clone().lerp(toe, 0.5).add(hook(0.5)), toe.clone().add(hook(1))]));
+  const lens = path.getCurveLengths(), Lt = lens[lens.length - 1], sB = lens[0], sC = lens[1], N = 120, R = 12, pos = [], idx = [];
+  for (let i = 0; i <= N; i++) { const t = i / N, sAt = t * Lt, P = path.getPointAt(t), T = path.getTangentAt(t).normalize(), b = new V3().crossVectors(T, n).normalize(), f = clamp((sAt - sB) / (sC - sB), 0, 1), e = f * f * (3 - 2 * f);
+    const tw = (0.022 + (0.012 - 0.022) * e) / 2, th = (0.03 + (0.075 - 0.03) * e) / 2, tip = sAt > Lt - 0.03 ? Math.sqrt(Math.max(0.25, 1 - ((sAt - (Lt - 0.03)) / 0.03) ** 2)) : 1; // the section: shaft 30 x 22 mm, easing to the blade's 75 x 12 mm, the toe rounded
+    for (let r = 0; r < R; r++) { const a = (r / R) * Math.PI * 2, c = Math.cos(a), sn = Math.sin(a), sx = Math.sign(c) * Math.abs(c) ** 0.4, sy = Math.sign(sn) * Math.abs(sn) ** 0.4; pos.push(...P.clone().addScaledVector(n, sx * tw).addScaledVector(b, sy * th * (sy < 0 ? 1 : tip)).toArray()); } }
+  for (let i = 0; i < N; i++) for (let r = 0; r < R; r++) { const a = i * R + r, b2 = i * R + ((r + 1) % R), c2 = a + R, d2 = b2 + R; idx.push(a, c2, b2, b2, c2, d2); }
+  const cap = (i0, flip) => { const c0 = pos.length / 3; let cx = 0, cy = 0, cz2 = 0; for (let r = 0; r < R; r++) { cx += pos[(i0 + r) * 3]; cy += pos[(i0 + r) * 3 + 1]; cz2 += pos[(i0 + r) * 3 + 2]; } pos.push(cx / R, cy / R, cz2 / R); for (let r = 0; r < R; r++) { const a = i0 + r, b2 = i0 + ((r + 1) % R); flip ? idx.push(c0, b2, a) : idx.push(c0, a, b2); } };
+  cap(0, false); cap(N * R, true);
+  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); sg.setIndex(idx); sg.computeVertexNormals(); own(sg, shaft); // the stick
+  const capG = new RoundedBoxGeometry(0.034, 0.12, 0.026, 2, 0.006); capG.applyQuaternion(q); const cp = top.clone().addScaledVector(u, 0.06); capG.translate(cp.x, cp.y, cp.z); own(capG, cap0); // the white taped knob at its top
+  const bt = K.clone().addScaledVector(uh, bl * 0.45).add(hook(0.45)); { const tg = new THREE.BoxGeometry(bl * 0.5, 0.05, 0.0135); tg.rotateY(Math.atan2(-uh.z, uh.x)); tg.translate(bt.x, hb, bt.z); own(tg, tape); } // black tape round the blade's middle
+  const pk = K.clone().addScaledVector(uh, bl * 0.55).addScaledVector(n, 0.07); own(new THREE.CylinderGeometry(0.038, 0.038, 0.025, 28).translate(pk.x, 0.0125, pk.z), new THREE.MeshStandardMaterial({ color: 0x111214, roughness: 0.6 })); // the puck on the forehand
   group.userData.grip = { p: top.clone().addScaledVector(u, 0.05), ax: u, r: 0.014, two: 0.55 * L, topL: true }; // a right shot: the left hand on the knob by the left hip, the right hand 40% down the shaft
 }
 function puckGeo(group, W, D, H) { meshIn(group)(new THREE.CylinderGeometry(W / 2, W / 2, H, 32).translate(0, H / 2, -D / 2), new THREE.MeshStandardMaterial({ color: 0x111214, roughness: 0.6 })); }
