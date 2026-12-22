@@ -491,6 +491,31 @@ function dglassGeo(group, W, D, H) {
   if (S.style === 'soju' || S.style === 'beer') { const y = S.style === 'soju' ? H * 0.55 : H * 0.62, r = (y - y0) / bh; const rr = R * (r > 0.45 && S.style === 'beer' ? 0.86 + (r - 0.45) / 0.55 * 0.14 : (S.style === 'soju' ? 0.78 + 0.22 * r : 0.8 + r / 0.45 * 0.06)); own(new THREE.CylinderGeometry(rr + 0.0015, rr + 0.0015, S.style === 'soju' ? 0.012 : 0.03, 48, 1, true).translate(0, y, cz), new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.5, side: THREE.DoubleSide })); } // a printed band (a soju glass's brand ring, a beer glass's logo)
 }
 DETAIL.dglass = [];
+/* lighters and e-cigarettes, held upright in the fist: a disposable lighter (a translucent body, the metal hood with its striker wheel and the press
+   lever), a flip-top lighter (a brushed metal case, its lid hinged at the side over the chimney), a pod vape (a flat body, a mouthpiece pod), a stick vape */
+const smokeLay = (W, D, H) => ({ hw: W, hd: D, hc: H * (S.style === 'flip' ? 0.38 : 0.42) });
+GRIP_LAYS.smoke = smokeLay;
+function smokeGeo(group, W, D, H) {
+  const own = meshIn(group), st = S.style || 'lighter', cz = -D / 2, col = Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.35 }), { color: mats.foam.color }), steel = new THREE.MeshStandardMaterial({ color: 0xc9cdd1, roughness: 0.3, metalness: 0.6 }), dark = new THREE.MeshStandardMaterial({ color: 0x232528, roughness: 0.5 });
+  if (st === 'lighter') { const bh = H * 0.8; own(new RoundedBoxGeometry(W, bh, D, 4, Math.min(W, D) * 0.45).translate(0, bh / 2, cz), Object.assign(new THREE.MeshPhysicalMaterial({ roughness: 0.25, transmission: 0.35, thickness: 0.004 }), { color: mats.foam.color })); // the fuel body
+    own(new RoundedBoxGeometry(W * 0.98, H * 0.2, D * 0.98, 2, 0.002).translate(0, bh + H * 0.1 - 0.001, cz), steel); // the metal hood
+    own(new THREE.CylinderGeometry(D * 0.32, D * 0.32, D * 0.7, 18).rotateX(Math.PI / 2).translate(W * 0.18, bh + H * 0.16, cz), dark); // the striker wheel
+    own(new RoundedBoxGeometry(W * 0.42, H * 0.06, D * 0.8, 2, 0.002).translate(-W * 0.2, bh + 0.003, cz), dark); // the gas lever
+    group.userData.ctrlPt = new V3(W * 0.18, bh + H * 0.2, cz); return; }
+  if (st === 'flip') { const bh = H * 0.66; own(new RoundedBoxGeometry(W, bh, D, 4, 0.004).translate(0, bh / 2, cz), steel); // the case
+    own(new RoundedBoxGeometry(W, H - bh - 0.001, D, 4, 0.004).translate(0, bh + (H - bh) / 2 + 0.001, cz), steel); // the lid, shut
+    own(new THREE.CylinderGeometry(0.0022, 0.0022, H * 0.14, 10).translate(W / 2 + 0.0012, bh, cz), steel); // the hinge on the side
+    own(new THREE.BoxGeometry(W * 0.7, bh * 0.45, 0.0006).translate(0, bh * 0.5, 0.0003), col); return; } // an inlaid panel in the product colour
+  if (st === 'pod') { const bh = H * 0.74; own(new RoundedBoxGeometry(W, bh, D, 5, D * 0.45).translate(0, bh / 2, cz), col); // the battery body
+    own(new RoundedBoxGeometry(W * 0.86, H - bh, D * 0.8, 4, D * 0.38).translate(0, bh + (H - bh) / 2 - 0.002, cz), Object.assign(new THREE.MeshPhysicalMaterial({ roughness: 0.2, transmission: 0.4, thickness: 0.003 }), { color: 0x3a3d42 })); // the pod and its mouthpiece
+    own(new THREE.CylinderGeometry(0.0022, 0.0022, 0.001, 16).rotateX(Math.PI / 2).translate(0, bh * 0.55, 0.0003), glowM(0x9fd8ff, 0.8)); return; } // the status light
+  const r = W / 2; own(new THREE.CylinderGeometry(r, r, H * 0.78, 28).translate(0, H * 0.39, cz), col); // a stick: the battery tube
+  own(new THREE.CylinderGeometry(r * 0.96, r, H * 0.14, 28).translate(0, H * 0.78 + H * 0.07, cz), steel); own(new THREE.CylinderGeometry(r * 0.5, r * 0.8, H * 0.08, 20).translate(0, H * 0.96, cz), dark); // the tank, the drip tip
+  own(new THREE.CylinderGeometry(0.0028, 0.0028, 0.0015, 16).rotateX(Math.PI / 2).translate(0, H * 0.6, cz + r), steel); // the fire button
+}
+DETAIL.smoke = [];
+NEWK.add('smoke'); NEWGEO.smoke = smokeGeo;
+
 NEWK.add('dglass'); NEWGEO.dglass = dglassGeo;
 
 NEWK.add('ktool'); NEWGEO.ktool = ktoolGeo;
