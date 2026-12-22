@@ -181,6 +181,7 @@ const SIL = {
   child: { heads: 5.6, leg: 0.43, sw: 12.4, aw: 3.8, wx: 8, hw: 8.2 },
   elderF: { heads: 7.1, leg: 0.455, sw: 12.2, aw: 3.3, wx: 7.4, hw: 8.8, hair: 'short', skirt: true, cane: true },
   elderM: { heads: 7.1, leg: 0.455, sw: 12.2, aw: 3.6, wx: 8, hw: 8.2, cane: true },
+  short: { heads: 5.2, leg: 0.37, sw: 13.4, aw: 3.9, wx: 8.2, hw: 8.6 },
   wheel: { heads: 7.25, leg: 0.455, seat: true },
 };
 const fx = (n) => +n.toFixed(2);

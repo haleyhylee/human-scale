@@ -217,8 +217,8 @@ DETAIL.remote = [];
 
 /* ---------- a second person to compare with: the same scene worked out for them (at rest and in use), drawn see-through over the first ---------- */
 const CMP = { busy: false, inB: false, ppl: [], infos: [] };
-const CMP_COL = { me: 0x3a3d42, wheel: 0x2f6fd0, child: 0x2e9e5b, elderF: 0xe8832a, elderM: 0xc0392b, teen: 0x8e5cc8, adultF: 0xd04f8c, adultM: 0x1f9aa0 }; // each person their own colour; me (the base person) charcoal
-const CMP_CNAME = { wheel: ['파랑', 'blue'], child: ['초록', 'green'], elderF: ['주황', 'orange'], elderM: ['빨강', 'red'], teen: ['보라', 'purple'], adultF: ['분홍', 'pink'], adultM: ['청록', 'teal'] };
+const CMP_COL = { me: 0x3a3d42, wheel: 0x2f6fd0, child: 0x2e9e5b, elderF: 0xe8832a, elderM: 0xc0392b, teen: 0x8e5cc8, adultF: 0xd04f8c, adultM: 0x1f9aa0, short: 0xb8860b }; // each person their own colour; me (the base person) charcoal
+const CMP_CNAME = { wheel: ['파랑', 'blue'], child: ['초록', 'green'], elderF: ['주황', 'orange'], elderM: ['빨강', 'red'], teen: ['보라', 'purple'], adultF: ['분홍', 'pink'], adultM: ['청록', 'teal'], short: ['황토', 'ochre'] };
 const cmpHex = (k) => '#' + (CMP_COL[k] ?? 0x2f6fd0).toString(16).padStart(6, '0');
 const cmpList = () => (S.view === 'first' ? [] : (S.cmps || []).filter((k, i, a) => PERSONAS[k] && k !== S.persona && a.indexOf(k) === i).slice(0, 4));
 const cmpWant = () => cmpList().length > 0;

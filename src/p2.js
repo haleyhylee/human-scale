@@ -35,18 +35,19 @@ const PERSONAS = {
   child: { label: '어린이', en: 'Child', h: 122, bmi: 16, hr: [90, 165], br: [12, 30], sex: 'N', heads: 6.3, leg: 0.43, kind: 'child', ticks: [100, 110, 120, 130, 140] },
   elderF: { label: '노인 여성', en: 'Older woman', h: 152, bmi: 23.5, hr: [130, 190], br: [16, 40], sex: 'F', heads: 7.1, leg: 0.45, stoop: 10, maxFlex: 40, kind: 'elder', ticks: [145, 150, 155, 160] },
   elderM: { label: '노인 남성', en: 'Older man', h: 165, bmi: 23.5, hr: [140, 205], br: [16, 40], sex: 'M', heads: 7.1, leg: 0.448, stoop: 8, maxFlex: 40, kind: 'elder', ticks: [155, 160, 165, 170] },
+  short: { label: '저신장 성인', en: 'Short-stature adult', h: 125, bmi: 26, hr: [100, 150], br: [16, 40], sex: 'N', heads: 5.9, leg: 0.37, arm: 0.84, hnd: 0.92, kind: 'short', ticks: [110, 120, 130, 140] }, // achondroplasia: an adult trunk, short arms and legs, a larger head
   wheel: { label: '휠체어 사용자', en: 'Wheelchair user', h: 165, bmi: 23, hr: [130, 215], br: [16, 40], sex: 'N', heads: 7.25, leg: 0.455, seated: true, maxFlex: 25, kind: 'wheel', ticks: [150, 160, 170, 180] },
 };
 const bmiHi = (p, hcm) => 200 / (hcm / 100) ** 2, bmiLo = (p, hcm) => 15 / (hcm / 100) ** 2; // anyone: 15 to 200 kg
 /* body data: each person's average height (cm) and BMI by where the data comes from. Korean: Size Korea (8th, 2021); US: CDC NHANES 2015–2018;
    Europe and the international average: NCD-RisC. The Korean set is the one written above; the others swap in */
 const STDS = {
-  ko: { adultF: [159.6, 22.6], adultM: [172.5, 24.5], teen: [162, 20.5], child: [122, 16], elderF: [152, 23.5], elderM: [165, 23.5], wheel: [165, 23] },
-  intl: { adultF: [159.5, 25], adultM: [171, 24.5], teen: [161, 20.5], child: [121, 16.2], elderF: [154, 25.5], elderM: [166, 25], wheel: [165, 24.5] },
-  us: { adultF: [161.7, 29.6], adultM: [175.4, 29.1], teen: [166, 23], child: [124, 17], elderF: [158.5, 29.5], elderM: [173, 29.5], wheel: [168, 29] },
-  cn: { adultF: [158.0, 23.6], adultM: [169.7, 24.2], teen: [161, 20.5], child: [121, 16.2], elderF: [151, 24], elderM: [164, 24], wheel: [164, 24] }, // adults: China's 2020 nutrition report (18-44 height, 18+ weight); the rest estimated as for the others
-  jp: { adultF: [157.9, 21.7], adultM: [171.5, 23.8], teen: [158, 19.5], child: [124, 16], elderF: [149.4, 22.9], elderM: [163.1, 23.5], wheel: [168, 23.5] }, // MHLW National Health and Nutrition Survey 2019: adults 20-49, the elderly 70+, child 7-8, teen 13-14
-  eu: { adultF: [165, 25.4], adultM: [178, 26.6], teen: [167, 21], child: [126, 16.5], elderF: [160, 27], elderM: [173, 27.5], wheel: [170, 26.5] },
+  ko: { adultF: [159.6, 22.6], adultM: [172.5, 24.5], teen: [162, 20.5], child: [122, 16], elderF: [152, 23.5], elderM: [165, 23.5], wheel: [165, 23], short: [125, 26] },
+  intl: { adultF: [159.5, 25], adultM: [171, 24.5], teen: [161, 20.5], child: [121, 16.2], elderF: [154, 25.5], elderM: [166, 25], wheel: [165, 24.5], short: [125, 26] },
+  us: { adultF: [161.7, 29.6], adultM: [175.4, 29.1], teen: [166, 23], child: [124, 17], elderF: [158.5, 29.5], elderM: [173, 29.5], wheel: [168, 29], short: [125, 26] },
+  cn: { adultF: [158.0, 23.6], adultM: [169.7, 24.2], teen: [161, 20.5], child: [121, 16.2], elderF: [151, 24], elderM: [164, 24], wheel: [164, 24], short: [125, 26] }, // adults: China's 2020 nutrition report (18-44 height, 18+ weight); the rest estimated as for the others
+  jp: { adultF: [157.9, 21.7], adultM: [171.5, 23.8], teen: [158, 19.5], child: [124, 16], elderF: [149.4, 22.9], elderM: [163.1, 23.5], wheel: [168, 23.5], short: [125, 26] }, // MHLW National Health and Nutrition Survey 2019: adults 20-49, the elderly 70+, child 7-8, teen 13-14
+  eu: { adultF: [165, 25.4], adultM: [178, 26.6], teen: [167, 21], child: [126, 16.5], elderF: [160, 27], elderM: [173, 27.5], wheel: [170, 26.5], short: [125, 26] },
 };
 const STD_SRC = { ko: ['Size Korea 8차(2021) 평균', 'Size Korea 8th survey (2021) averages'], intl: ['NCD-RisC 세계 평균', 'NCD-RisC world averages'], us: ['CDC NHANES 2015–2018 평균', 'CDC NHANES 2015–2018 averages'], eu: ['NCD-RisC 유럽 평균', 'NCD-RisC European averages'], jp: ['일본 후생노동성 국민건강·영양조사(2019) 평균', 'MHLW National Health and Nutrition Survey (2019) averages'], cn: ['중국 국가위생건강위원회 《중국 주민 영양·만성질환 보고서(2020)》 성인 평균', 'China NHC Report on Nutrition and Chronic Diseases (2020), adult averages'] };
 let STD = (() => { try { const v = localStorage.getItem('hs.std'); if (STDS[v]) return v; } catch {} return LANG === 'ko' ? 'ko' : 'intl'; })(); // Korean in Korean, the international average otherwise, until one is picked
@@ -54,7 +55,7 @@ const applyStd = () => { for (const [k, [h, bmi]] of Object.entries(STDS[STD])) 
 applyStd();
 /* ceiling heights by the kind of home (mm): finished floor to finished ceiling */
 const CEIL_STDS = { ko: [2300, '한국 아파트', 'Korean apt'], koNew: [2400, '한국 신축', 'Korean new'], us: [2440, '미국 주택 (8ft)', 'US house 8 ft'], usNew: [2740, '미국 신축 (9ft)', 'US new 9 ft'], eu: [2500, '유럽 아파트', 'European apt'], office: [2700, '사무실', 'Office'], gallery: [3800, '갤러리 (소)', 'Gallery, small'], galleryL: [5300, '갤러리 (대)', 'Gallery, large'] }; // galleries: a small one about 3.8 m, a big one about 5.3 m, as hire specs list them
-const ORDER = ['adultF', 'adultM', 'teen', 'child', 'elderF', 'elderM', 'wheel'];
+const ORDER = ['adultF', 'adultM', 'teen', 'child', 'elderF', 'elderM', 'short', 'wheel'];
 const pLabel = (p) => L(p.label, p.en);
 /* furniture: shape 'desk' = anything with a top (H = top height), 'chair' = anything you sit on (H = seat height) */
 const FURN = (o) => ({ place: 'floor', face: 'top', ctrl: o.h, action: 'press', ...o });
@@ -889,7 +890,7 @@ function anthro(p, hcm, bmi) {
   const hipY = p.leg * H + 0.05 * H;
   const kneeY = 0.564 * hipY;
   const ankleY = 0.077 * hipY;
-  const upperArm = 0.186 * H, forearm = 0.146 * H, hand = 0.108 * H;
+  const upperArm = 0.186 * H * (p.arm || 1), forearm = 0.146 * H * (p.arm || 1), hand = 0.108 * H * (p.hnd || 1); // short limbs (short stature): the arms shorter for the height
   const bi = p.sex === 'M' ? 0.229 : p.sex === 'F' ? 0.219 : 0.222;
   const reachK = 0.7;
   const thigh = hipY - kneeY, shank = kneeY - ankleY;
