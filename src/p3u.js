@@ -128,10 +128,11 @@ function archGeo(group, W, D, H) {
 DETAIL.arch = [{ ...DR('archF', '아치 두께 (mm)', 'Arch band width (mm)', 30, 250, 70), show: () => S.style !== 'wall' }, MAT_ROW];
 
 /* a folding hand fan: bamboo ribs on a rivet at the foot, a pleated paper leaf over their upper part; Play spreads it open in a sweep */
-const hfanLay = (W, D, H) => ({ hw: 0.02, hd: 0.012, hc: H * 0.16 });
+const hfanLay = (W, D, H) => ({ hw: 0.014, hd: Math.max(0.012, D), hc: 0.026 }); // the hand round the stacked stick ends below the rivet: the leaf fans out above the fist, never through it
 function hfanGeo(group, W, D, H) {
-  const N = 15, py = 0.012, cz = -D / 2, rL = H - py, rib = new THREE.MeshStandardMaterial({ color: 0xb48a5a, roughness: 0.6 }), paper = new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.85, side: THREE.DoubleSide }), own = meshIn(group);
+  const N = 15, py = 0.056, cz = -D / 2, rL = H - py, rib = new THREE.MeshStandardMaterial({ color: 0xb48a5a, roughness: 0.6 }), paper = new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.85, side: THREE.DoubleSide }), own = meshIn(group);
   own(new THREE.CylinderGeometry(0.0045, 0.0045, D + 0.003, 16).rotateX(Math.PI / 2).translate(0, py, cz), mats.metal); // the rivet
+  own(new RoundedBoxGeometry(0.013, py + 0.004, D, 2, 0.003).translate(0, (py + 0.004) / 2, cz), rib); // the stick ends stacked below the rivet: the part the hand holds
   const ribs = []; for (let i = 0; i < N; i++) { const g = new THREE.Group(); g.position.set(0, py, cz + (i - (N - 1) / 2) * (D / N)); group.add(g); const guard = i === 0 || i === N - 1; meshIn(g)(new THREE.BoxGeometry(guard ? 0.012 : 0.007, rL, guard ? 0.0022 : 0.0012).translate(0, rL / 2 - 0.006, 0), rib); ribs.push(g); }
   const leaf = new THREE.Mesh(new THREE.BufferGeometry(), paper); leaf.castShadow = true; leaf.position.set(0, py, cz); group.add(leaf);
   const r0 = rL * 0.4, r1 = rL - 0.004;
