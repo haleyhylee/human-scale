@@ -2758,6 +2758,7 @@ function buildProduct() {
   else if (S.shape === 'headphone') { DET_ON = true; try { headphoneGeo(holder, W, D, Hh); } finally { DET_ON = false; } }
   else if (S.shape === 'earbud') earbudGeo(holder, S.w, S.d, S.h);
   else if (unfolded()) foldGeo(holder);
+  else if (S.look === 'slidephone' && S.shape === 'box') slidephoneGeo(holder, W, D, Hh); // held as a phone (screen: true), drawn as itself
   else if (S.screen && S.shape === 'box') phoneGeo(holder, W, D, Hh);
   else if (S.look === 'case' && S.shape === 'box') caseGeo(holder, W, D, Hh);
   else if (S.look === 'purifier' && S.shape === 'box') purifierGeo(holder, W, D, Hh);

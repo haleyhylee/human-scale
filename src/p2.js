@@ -80,7 +80,7 @@ const PRESETS = {
   phone: { name: '스마트폰 6.3인치', en: 'Smartphone 6.3"', shape: 'box', w: 72, d: 8, h: 150, place: 'hand', face: 'front', ctrl: 75, action: 'press', screen: true },
   fold: { name: '폴더블폰 8인치', en: 'Foldable 8"', shape: 'box', w: 73, d: 9, h: 158, place: 'hand', face: 'front', ctrl: 75, action: 'press', screen: true, fold: 'book' }, // folded size; open about 143 x 158 x 4 mm, the inner screen near square (a tall fold)
   foldxl: { name: '폴더블폰 와이드 7.6인치', en: 'Foldable wide 7.6"', shape: 'box', w: 82, d: 10, h: 124, place: 'hand', face: 'front', ctrl: 62, action: 'press', screen: true, fold: 'book' }, // a wide, passport-shaped fold: 10:16 cover screen, open about 161 x 124 x 4.5 mm with a 4:3 inner screen
-  slidephone: { name: '슬라이드폰', en: 'Slide phone', shape: 'box', look: 'slidephone', w: 50, d: 16, h: 135, place: 'hand', face: 'front', ctrl: 60, action: 'press', noCtrl: true }, // slid open; closed about 50 x 16 x 98 mm
+  slidephone: { name: '슬라이드폰', en: 'Slide phone', shape: 'box', look: 'slidephone', w: 50, d: 16, h: 98, place: 'hand', face: 'front', ctrl: 60, action: 'press', noCtrl: true, screen: true }, // closed; Play slides it open to about 147 mm
   flip: { name: '플립폰', en: 'Flip phone', shape: 'box', w: 75, d: 14, h: 86, place: 'hand', face: 'front', ctrl: 40, action: 'press', screen: true, fold: 'flip' }, // folded size; open about 75 x 167 mm
   galaxy: { name: '대화면 스마트폰 6.9인치', en: 'Large smartphone 6.9"', shape: 'box', w: 78, d: 8, h: 163, place: 'hand', face: 'front', ctrl: 75, action: 'press', screen: true },
   ipadmini: { name: '태블릿 8.3인치', en: 'Tablet 8.3"', shape: 'box', w: 135, d: 6, h: 195, place: 'hand', face: 'front', ctrl: 100, action: 'press', screen: true },

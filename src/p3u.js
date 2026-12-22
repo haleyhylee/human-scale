@@ -689,17 +689,21 @@ function gadgetGeo(group, W, D, H) {
 }
 DETAIL.gadget = [];
 NEWK.add('gadget'); NEWGEO.gadget = gadgetGeo;
-GRIP_LAYS.slidephone = (W, D, H) => ({ hw: W * 0.95, hd: D, hc: H * 0.3 });
-function slidephoneGeo(group, W, D, H) {
-  const own = meshIn(group), cz = -D / 2, bh = H * 0.72, th = H * 0.7, ty = H - th, sf = SLIDE_FACE, dark = new THREE.MeshStandardMaterial({ color: 0x1e1f22, roughness: 0.35 }), key = new THREE.MeshStandardMaterial({ color: 0xe9e9e6, roughness: 0.5 });
-  own(new RoundedBoxGeometry(W, bh, D * 0.5, 4, 0.006).translate(0, bh / 2, cz - sf * D * 0.25), mats.foam); // the keypad half, behind
-  own(new RoundedBoxGeometry(W, th, D * 0.5, 4, 0.006).translate(0, ty + th / 2, cz + sf * D * 0.25), mats.foam); // the screen half, slid up in front
-  const scr = texOnce('slideScr', 128, 160, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#1d3b66'); g.addColorStop(1, '#4f8fc9'); x.fillStyle = g; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.font = '600 30px sans-serif'; x.textAlign = 'center'; x.fillText('12:30', w / 2, 60); x.font = '400 14px sans-serif'; x.fillText('MON 22 DEC', w / 2, 84); x.fillRect(0, 0, w, 12); x.fillStyle = '#1d3b66'; x.fillRect(4, 3, 40, 6); });
-  const fz = cz + sf * D * 0.5 + sf * 0.0005; own(new THREE.PlaneGeometry(W * 0.84, th * 0.6).rotateY(sf < 0 ? Math.PI : 0).translate(0, ty + th * 0.58, fz), new THREE.MeshBasicMaterial({ map: scr })); // the screen
-  own(new THREE.BoxGeometry(W * 0.22, 0.0015, 0.001).translate(0, ty + th * 0.93, fz), dark); // the earpiece slot
-  const kz = cz + sf * 0.0004 + sf * 0.0006; // the keys on the keypad half's face, which the slide uncovers below the screen half
-  for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) own(new RoundedBoxGeometry(W * 0.24, Math.min(ty * 0.17, 0.008), 0.0016, 2, 0.0007).translate((c - 1) * W * 0.28, ty * 0.12 + r * ty * 0.2, kz), key);
-  own(new THREE.CylinderGeometry(Math.min(W * 0.12, ty * 0.1), Math.min(W * 0.12, ty * 0.1), 0.0016, 20).rotateX(Math.PI / 2).translate(0, ty * 0.12 + 4 * ty * 0.2 - ty * 0.04, kz), dark); // the d-pad, just under the screen half
+GRIP_LAYS.slidephone = (W, D, H) => ({ hw: W * 0.95, hd: D, hc: H * 0.17 }); // low on the keypad half, the keys bared above the fingers once slid open
+function slidephoneGeo(group, W, D, H) { // closed in the hand: the screen half over the keypad half; Play slides the screen half up, uncovering the keys
+  const own = meshIn(group), cz = -D / 2, sl = H * 0.5, sf = SLIDE_FACE, dark = new THREE.MeshStandardMaterial({ color: 0x1e1f22, roughness: 0.35 }), key = new THREE.MeshStandardMaterial({ color: 0xe9e9e6, roughness: 0.5 });
+  own(new RoundedBoxGeometry(W, H, D * 0.5, 4, 0.006).translate(0, H / 2, cz - sf * D * 0.25), mats.foam); // the keypad half, behind
+  const kz = cz + sf * 0.0004 + sf * 0.0006, kh = sl * 0.6, ky0 = sl * 0.28; // the keys low on the keypad half's face: under the screen half until it slides up and bares them
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) own(new RoundedBoxGeometry(W * 0.24, Math.min(kh * 0.17, 0.008), 0.0016, 2, 0.0007).translate((c - 1) * W * 0.28, ky0 + r * kh * 0.19, kz), key);
+  own(new THREE.CylinderGeometry(Math.min(W * 0.12, kh * 0.1), Math.min(W * 0.12, kh * 0.1), 0.0016, 20).rotateX(Math.PI / 2).translate(0, ky0 + 4 * kh * 0.19 + kh * 0.04, kz), dark); // the d-pad, over the keys
+  const top = new THREE.Group(); group.add(top); const ot = meshIn(top); // the screen half: it slides
+  ot(new RoundedBoxGeometry(W, H, D * 0.5, 4, 0.006).translate(0, H / 2, cz + sf * D * 0.25), mats.foam);
+  const sw = W * 0.84, sh = H * 0.56, fz = cz + sf * D * 0.5 + sf * 0.0005;
+  const scr = userImgMat('screen', sw, sh) || new THREE.MeshBasicMaterial({ map: texOnce('slideScr', 128, 160, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#1d3b66'); g.addColorStop(1, '#4f8fc9'); x.fillStyle = g; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.font = '600 30px sans-serif'; x.textAlign = 'center'; x.fillText('12:30', w / 2, 60); x.font = '400 14px sans-serif'; x.fillText('MON 22 DEC', w / 2, 84); x.fillRect(0, 0, w, 12); x.fillStyle = '#1d3b66'; x.fillRect(4, 3, 40, 6); }) });
+  ot(fitUV(new THREE.PlaneGeometry(sw, sh)).rotateY(sf < 0 ? Math.PI : 0).translate(0, H * 0.58, fz), scr); // the screen (your image, if you gave one)
+  ot(new THREE.BoxGeometry(W * 0.22, 0.0015, 0.001).translate(0, H * 0.93, fz), dark); // the earpiece slot
+  for (const sx of [-1, 1]) ot(new RoundedBoxGeometry(W * 0.2, 0.006, 0.0014, 2, 0.0006).translate(sx * W * 0.26, H * 0.17, fz), dark); // call / end keys under the screen
+  const set = (e) => { top.position.y = sl * e; }; group.userData.canopy = { set, dur: 0.6 }; set(typeof anim !== 'undefined' && anim.played ? 1 : 0); // Play: the screen half slides up
 }
 const SLIDE_FACE = 1;
 DETAIL.slidephone = [MAT_ROW];
