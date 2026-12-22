@@ -465,6 +465,34 @@ function ktoolGeo(group, W, D, H) {
     own(new THREE.ExtrudeGeometry(sh, { depth: 0.0015, bevelEnabled: false }).translate(0, 0, cz - 0.00075), steelB); }
 }
 DETAIL.ktool = [MAT_ROW];
+/* drinking glasses (술잔): stemmed ones held by the stem (wine, martini, coupe), the rest round the body (whisky rocks, soju, beer). Clear glass, lathe-turned, the
+   walls thin, a heavy base on the tumblers */
+const DGLASS = { // stem: the stem's length (0: no stem); foot: the foot's radius; base: the solid base's thickness; bowl: the bowl's outline, r and y from the bowl's bottom (fractions of W/2 and of the bowl's height)
+  wine: { stem: 0.085, foot: 0.04, bowl: [[0, 0], [0.55, 0.06], [0.92, 0.3], [1, 0.52], [0.9, 0.82], [0.78, 1]] },
+  martini: { stem: 0.095, foot: 0.04, bowl: [[0, 0], [0.12, 0.05], [1, 1]] },
+  coupe: { stem: 0.09, foot: 0.04, bowl: [[0, 0], [0.62, 0.12], [0.93, 0.5], [1, 1]] },
+  rocks: { stem: 0, base: 0.016, bowl: [[0.96, 0], [1, 1]] },
+  soju: { stem: 0, base: 0.008, bowl: [[0.78, 0], [1, 1]] },
+  beer: { stem: 0, base: 0.012, bowl: [[0.8, 0], [0.86, 0.45], [1, 1]] },
+};
+const dglassLay = (W, D, H) => { const g = DGLASS[S.style] || DGLASS.wine; return g.stem ? { hw: 0.024, hd: 0.02, hc: 0.006 + Math.min(g.stem, H * 0.5) * 0.5 } : { hw: W * 0.92, hd: D * 0.92, hc: H * 0.42 }; }; // by the stem's middle; else round the lower body
+GRIP_LAYS.dglass = dglassLay;
+function dglassGeo(group, W, D, H) {
+  const own = meshIn(group), g = DGLASS[S.style] || DGLASS.wine, R = W / 2, cz = -D / 2, V2 = THREE.Vector2, wall = 0.0018, gl = mats.glass;
+  const stem = Math.min(g.stem || 0, H * 0.5), y0 = stem ? 0.006 + stem : 0, bh = H - y0, outer = g.bowl.map(([r, y]) => new V2(Math.max(0.0008, r * R), y0 + y * bh));
+  const pts = [];
+  if (stem) { const fr = Math.min(g.foot, R * 1.05); pts.push(new V2(0, 0), new V2(fr, 0), new V2(fr, 0.003), new V2(0.006, 0.006), new V2(0.0035, 0.012), new V2(0.0035, y0 - 0.006), new V2(0.008, y0)); } // the foot, the stem flaring into the bowl
+  else pts.push(new V2(0, 0)); // a flat bottom
+  for (const q of outer) if (!stem || q.y > y0 + 0.001 || q.x > 0.009) pts.push(q);
+  const inner = outer.slice().reverse().map((q) => new V2(Math.max(0.0005, q.x - wall), q.y)), floor = stem ? y0 + 0.004 : (g.base || 0.006);
+  for (const q of inner) if (q.y >= floor) pts.push(q);
+  pts.push(new V2(Math.max(0.0005, (stem ? 0.004 : outer[0].x - wall)), floor), new V2(0, floor));
+  own(new THREE.LatheGeometry(pts, 48).translate(0, 0, cz), gl);
+  if (S.style === 'soju' || S.style === 'beer') { const y = S.style === 'soju' ? H * 0.55 : H * 0.62, r = (y - y0) / bh; const rr = R * (r > 0.45 && S.style === 'beer' ? 0.86 + (r - 0.45) / 0.55 * 0.14 : (S.style === 'soju' ? 0.78 + 0.22 * r : 0.8 + r / 0.45 * 0.06)); own(new THREE.CylinderGeometry(rr + 0.0015, rr + 0.0015, S.style === 'soju' ? 0.012 : 0.03, 48, 1, true).translate(0, y, cz), new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.5, side: THREE.DoubleSide })); } // a printed band (a soju glass's brand ring, a beer glass's logo)
+}
+DETAIL.dglass = [];
+NEWK.add('dglass'); NEWGEO.dglass = dglassGeo;
+
 NEWK.add('ktool'); NEWGEO.ktool = ktoolGeo;
 /* a roll of tape on the desk: a paper core, the tape wound round it (clear, coloured washi, or brown packing), its free end lifted a little */
 function troll2Geo(group, W, D, H) {
