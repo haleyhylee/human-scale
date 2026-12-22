@@ -677,6 +677,18 @@ function thermoGeo(group, W, D, H) {
 }
 DETAIL.thermo = [];
 NEWK.add('thermo'); NEWGEO.thermo = thermoGeo;
+/* small gadgets held between the fingers: a car key fob (a rounded body with lock, unlock and boot buttons, a key ring), a USB flash drive (a body with its metal plug and a lanyard hole) and a tracker tag (a round puck with a key-ring tab) */
+GRIP_LAYS.gadget = (W, D, H) => ({ hw: W, hd: D, hc: H * 0.4 });
+function gadgetGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, st = S.style || 'fob', body = Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.35 }), { color: mats.foam.color }), dark = new THREE.MeshStandardMaterial({ color: 0x232427, roughness: 0.5 }), steel = steelM();
+  if (st === 'usb') { const bh = H * 0.7; own(new RoundedBoxGeometry(W, bh, D, 3, Math.min(W, D) * 0.4).translate(0, bh / 2, cz), body); own(new THREE.BoxGeometry(W * 0.75, H - bh + 0.001, D * 0.5).translate(0, bh + (H - bh) / 2 - 0.0005, cz), steel); own(new THREE.TorusGeometry(0.0025, 0.0008, 6, 14).translate(0, 0.002, cz), dark); return; } // the body, the plug, the lanyard hole
+  if (st === 'tag') { const r = W / 2; own(new THREE.CylinderGeometry(r, r, D, 40).rotateX(Math.PI / 2).translate(0, r, cz), body); own(new THREE.CylinderGeometry(r * 0.75, r * 0.75, 0.001, 40).rotateX(Math.PI / 2).translate(0, r, 0.0004), new THREE.MeshStandardMaterial({ color: 0xf4f4f2, roughness: 0.3 })); own(new THREE.TorusGeometry(0.004, 0.0012, 8, 16).translate(0, 2 * r + 0.002, cz), steel); return; } // the puck, its face, the ring tab
+  const bh = H * 0.8; own(new RoundedBoxGeometry(W, bh, D, 4, Math.min(W, D) * 0.45).translate(0, bh / 2, cz), body); // the fob
+  for (let i = 0; i < 3; i++) own(new THREE.CylinderGeometry(W * 0.16, W * 0.16, 0.002, 20).rotateX(Math.PI / 2).translate(0, bh * (0.28 + i * 0.22), 0.0006), dark); // lock, unlock, boot
+  own(new THREE.TorusGeometry(0.007, 0.0012, 8, 20).translate(0, bh + 0.006, cz), steel); // the key ring
+}
+DETAIL.gadget = [];
+NEWK.add('gadget'); NEWGEO.gadget = gadgetGeo;
 GRIP_LAYS.slidephone = (W, D, H) => ({ hw: W * 0.95, hd: D, hc: H * 0.3 });
 function slidephoneGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, bh = H * 0.72, th = H * 0.7, ty = H - th, sf = SLIDE_FACE, dark = new THREE.MeshStandardMaterial({ color: 0x1e1f22, roughness: 0.35 }), key = new THREE.MeshStandardMaterial({ color: 0xe9e9e6, roughness: 0.5 });
