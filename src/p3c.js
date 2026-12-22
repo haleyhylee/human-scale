@@ -6191,7 +6191,7 @@ function twoGoal(kind, hp, pts, frame, tip, pole) {
 }
 /* where the palm rests on top of something too big or flat to grip (world): near the front edge, in front of the right shoulder as far as the top allows */
 function flatTop() {
-  const A = S.A, b = mainBox(), t = new V3((b.min.x + b.max.x) / 2, b.max.y, b.max.z - Math.min(0.08, (b.max.z - b.min.z) * 0.3));
+  const A = S.A, b = mainBox(), hi = human.worldToLocal(new V3(b.max.x, b.max.y, b.max.z)).y > basePose(A, PP(), 0).shR.y - A.upperArm * 0.9, t = new V3((b.min.x + b.max.x) / 2, b.max.y, b.max.z - Math.min(hi ? A.hd.palmLen * 0.45 : 0.08, (b.max.z - b.min.z) * 0.3)); // a top about the elbow's height or higher: the palm just over its front edge, so the wrist and forearm stay out in front of it, not through it
   const off = A.shoulderHalf * 0.7, lx = (x) => human.worldToLocal(new V3(x, t.y, t.z)).x, x0 = t.x;
   t.x = lx(x0 + off) < lx(x0 - off) ? x0 + off : x0 - off; t.x = clamp(t.x, Math.min(x0, b.min.x + 0.04), Math.max(x0, b.max.x - 0.04));
   return t;

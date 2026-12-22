@@ -79,7 +79,7 @@ DETAIL.shampoo = [{ ...DR('srec', '등받이 기울기 (바닥 기준)', 'Back r
 /* a salon styling chair: a round chrome base, a hydraulic column with its pump pedal, a padded seat with arms and a low back, a footrest bar
    in front; H is the seat's top, raised and lowered by the pump (the feet on the footrest once the seat is up) */
 const SALON = { foot: 0.38 }; // how far under the seat the footrest sits
-const salonHipZ = () => (-S.d / 1000 * 0.55 - 0.06) * S.scale; // where the hips sit (holder z): back in the seat
+const salonHipZ = () => Math.max(-S.d / 1000 * 0.55 - 0.06, -S.d / 1000 * 0.55 + 0.36 - (S.A ? S.A.thigh / S.scale : 1)) * S.scale; // where the hips sit (holder z): back in the seat, or (short thighs) far enough forward that the knees clear the cushion's front
 const salonFront = () => (-S.d / 1000 * 0.55 + 0.24) * S.scale; // the cushion's front edge (holder z)
 const salonSit = () => S.source === 'box' && S.look === 'salon' && S.mode === 'use' && !carried() && S.place === 'floor';
 function salonGeo(group, W, D, H) {
