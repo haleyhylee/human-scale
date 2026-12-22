@@ -170,7 +170,7 @@ function furnitureChecks(out, add, push, b0) {
     } else elbowCheck(top);
     if (st !== 'sink' && st !== 'coffee' && st !== 'drawer' && st !== 'wardrobe') add(L('손 닿기', 'Reach'), rt, rl === 'good' ? 'good' : 'info');
   } else {
-    out.flex = { beanbag: -36, armchair: -6, sofa: -6 }[st] || 0; // lean back into a beanbag or an armchair
+    out.flex = (st === 'sofa' || st === 'armchair') && dv('srecl') === 'on' ? -SOFA_REC : { beanbag: -36, armchair: -6, sofa: -6 }[st] || 0; // lean back into a beanbag or an armchair
     const seat = P.H, pop = A.popliteal, d = seat - pop;
     if (st === 'bike') { // the saddle against the legs (pedal to saddle about 109% of the inseam), the feet on the ground when stopped, the reach to the bar
       const k = S.scale, b = bikeFrame(S.w / 1000, S.d / 1000, S.h / 1000), inseam = A.hipY - 0.07 * A.H, low = (b.bb.y - b.crank) * k, ideal = b.trike ? low + Math.sqrt(Math.max(0, (0.95 * inseam) ** 2 - ((b.saddle.z - b.bb.z) * k) ** 2)) : low + 1.09 * inseam * Math.sin(deg(73)) + 0.01, dv2 = seat - ideal;
