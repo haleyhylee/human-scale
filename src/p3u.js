@@ -588,6 +588,27 @@ function aclockGeo(group, W, D, H) {
   own(new THREE.TorusGeometry(R * 0.35, 0.0025, 8, 24, Math.PI).translate(0, cy + R + 0.004, cz - 0.002), steel); // the loop
 }
 DETAIL.aclock = [MAT_ROW];
+/* makeup brushes held by the handle (a powder brush, a flat-top kabuki, a thin eyeshadow brush) and a silicone facial cleansing brush (an oval pad with
+   soft nubs, held round its body) */
+const mbrushLay = (W, D, H) => S.style === 'cleanse' ? { hw: W * 0.9, hd: D * 0.9, hc: H * 0.3 } : S.style === 'kabuki' ? { hw: 0.03, hd: 0.03, hc: H * 0.25 } : { hw: 0.014, hd: 0.014, hc: H * 0.3 };
+GRIP_LAYS.mbrush = mbrushLay;
+function mbrushGeo(group, W, D, H) {
+  const own = meshIn(group), st = S.style || 'powder', cz = -D / 2, hair = new THREE.MeshStandardMaterial({ color: 0x3a2f2a, roughness: 0.9 }), ferr = new THREE.MeshStandardMaterial({ color: 0xd4cfc6, roughness: 0.3, metalness: 0.7 });
+  if (st === 'cleanse') { const sil = new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.6 });
+    own(new THREE.SphereGeometry(1, 40, 24).scale(W / 2, H / 2, D / 2).translate(0, H / 2, cz), sil); // a smooth silicone pebble
+    const nub = new THREE.CylinderGeometry(0.0009, 0.0011, 0.003, 6); for (let i = 0; i < 70; i++) { const a = i * 2.399, r = Math.sqrt(i / 70) * 0.82, x = Math.cos(a) * r * W / 2, y = H * 0.62 + Math.sin(a) * r * H * 0.3; const zz = (D / 2) * Math.sqrt(Math.max(0, 1 - (x / (W / 2)) ** 2 - ((y - H / 2) / (H / 2)) ** 2)); own(nub.clone().rotateX(Math.PI / 2).translate(x, y, cz - zz + 0.0005), sil); } // the bristle nubs on the face away from you
+    own(new THREE.CylinderGeometry(0.004, 0.004, 0.001, 16).rotateX(Math.PI / 2).translate(0, H * 0.32, cz + D / 2 - 0.0002), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 })); return; } // the button
+  const hl = st === 'kabuki' ? H * 0.5 : H * 0.62, hr = st === 'kabuki' ? 0.014 : st === 'eye' ? 0.0045 : 0.006;
+  own(new THREE.CylinderGeometry(hr, hr * 0.7, hl, 20).translate(0, hl / 2, cz), mats.foam); // the handle
+  const fl = st === 'kabuki' ? H * 0.16 : H * 0.12; own(new THREE.CylinderGeometry(st === 'eye' ? 0.0035 : hr * 1.05, hr, fl, 20).translate(0, hl + fl / 2, cz), ferr); // the ferrule
+  const y0 = hl + fl, bh = H - y0, br = W / 2;
+  if (st === 'kabuki') own(new THREE.CylinderGeometry(br, hr * 1.05, bh, 28).translate(0, y0 + bh / 2, cz), hair); // a dense flat top
+  else if (st === 'eye') own(new THREE.SphereGeometry(1, 16, 12).scale(br, bh / 2, br * 0.55).translate(0, y0 + bh / 2, cz), hair);
+  else { const V2 = THREE.Vector2, pts = [new V2(0, 0), new V2(hr * 1.05, 0), new V2(br * 0.78, bh * 0.35), new V2(br, bh * 0.62)]; for (let i = 1; i <= 8; i++) { const t = (i / 8) * Math.PI / 2; pts.push(new V2(br * Math.cos(t), bh * 0.62 + bh * 0.38 * Math.sin(t))); } own(new THREE.LatheGeometry(pts, 32).translate(0, y0, cz), hair); } // flaring from the ferrule into a full dome
+}
+DETAIL.mbrush = [MAT_ROW];
+NEWK.add('mbrush'); NEWGEO.mbrush = mbrushGeo;
+
 NEWK.add('aclock'); NEWGEO.aclock = aclockGeo;
 
 NEWK.add('tool'); NEWGEO.tool = toolGeo;
