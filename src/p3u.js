@@ -706,6 +706,30 @@ function slidephoneGeo(group, W, D, H) { // closed in the hand: the screen half 
   const set = (e) => { top.position.y = sl * e; }; group.userData.canopy = { set, dur: 0.6 }; set(typeof anim !== 'undefined' && anim.played ? 1 : 0); // Play: the screen half slides up
 }
 const SLIDE_FACE = 1;
+/* an old folder (clamshell) phone: closed in the hand with a small square screen on its lid; Play swings the lid up on its hinge, baring the keypad and the big inner screen */
+GRIP_LAYS.folderph = (W, D, H) => ({ hw: W * 0.95, hd: D, hc: H * 0.2 });
+function folderphGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, t = D * 0.5, dark = new THREE.MeshStandardMaterial({ color: 0x1e1f22, roughness: 0.3 }), key = new THREE.MeshStandardMaterial({ color: 0xe9e9e6, roughness: 0.5 }), steel = gMats().steel;
+  own(new RoundedBoxGeometry(W, H, t, 4, 0.006).translate(0, H / 2, -D + t / 2), mats.foam); // the keypad half, behind
+  const kz = cz + 0.0008, kh = H * 0.5, ky0 = H * 0.1; // its face: twelve keys, the call / end keys and the round d-pad above them
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) own(new RoundedBoxGeometry(W * 0.24, Math.min(kh * 0.17, 0.008), 0.0016, 2, 0.0007).translate((c - 1) * W * 0.28, ky0 + r * kh * 0.19, kz), key);
+  for (const sx of [-1, 1]) own(new RoundedBoxGeometry(W * 0.2, 0.006, 0.0016, 2, 0.0007).translate(sx * W * 0.3, ky0 + 4 * kh * 0.19 + 0.002, kz), dark);
+  own(new THREE.CylinderGeometry(W * 0.13, W * 0.13, 0.0016, 24).rotateX(Math.PI / 2).translate(0, ky0 + 4 * kh * 0.19 + 0.006, kz), steel);
+  own(new THREE.CylinderGeometry(t * 0.42, t * 0.42, W * 0.5, 20).rotateZ(Math.PI / 2).translate(0, H - t * 0.1, cz), mats.foam); // the hinge barrel, across the top
+  const lid = new THREE.Group(); lid.position.set(0, H - t * 0.1, cz); group.add(lid); const ol = meshIn(lid), lh = H - t * 0.1; // the lid, hung from the hinge
+  ol(new RoundedBoxGeometry(W, lh, t, 4, 0.006).translate(0, -lh / 2, t / 2), mats.foam);
+  const os = Math.min(W * 0.5, lh * 0.32); // outside: the little square screen, and the camera over it
+  ol(new RoundedBoxGeometry(os + 0.004, os + 0.004, 0.0012, 2, 0.001).translate(0, -lh * 0.4, t + 0.0003), dark);
+  ol(new THREE.PlaneGeometry(os * 0.86, os * 0.86).translate(0, -lh * 0.4, t + 0.001), new THREE.MeshBasicMaterial({ map: texOnce('folderOut', 64, 64, (x, w, h) => { x.fillStyle = '#101418'; x.fillRect(0, 0, w, h); x.fillStyle = '#9fd4ff'; x.font = '600 17px sans-serif'; x.textAlign = 'center'; x.fillText('12:30', w / 2, 34); x.font = '400 9px sans-serif'; x.fillText('MON 22', w / 2, 48); }) }));
+  ol(new THREE.CylinderGeometry(0.0035, 0.0035, 0.002, 20).rotateX(Math.PI / 2).translate(0, -lh * 0.14, t + 0.0008), dark);
+  const sw = W * 0.82, sh = Math.min(lh * 0.62, sw * 1.3), iz = -0.0005; // inside: the big screen (your image, if you gave one) and the earpiece over it
+  const scr = userImgMat('screen', sw, sh) || new THREE.MeshBasicMaterial({ map: texOnce('folderScr', 128, 160, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#24406b'); g.addColorStop(1, '#6fa8d8'); x.fillStyle = g; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.font = '600 30px sans-serif'; x.textAlign = 'center'; x.fillText('12:30', w / 2, 64); x.font = '400 14px sans-serif'; x.fillText('MON 22 DEC', w / 2, 88); x.fillRect(0, 0, w, 12); x.fillStyle = '#24406b'; x.fillRect(4, 3, 40, 6); }) });
+  ol(fitUV(new THREE.PlaneGeometry(sw, sh)).rotateX(Math.PI).translate(0, -lh * 0.5, iz), scr); // turned over: it reads upright once the lid is swung open
+  ol(new THREE.BoxGeometry(W * 0.24, 0.0015, 0.001).translate(0, -lh * 0.9, iz), dark); // at the lid's far end: the top, once open
+  const set = (e) => { lid.rotation.x = -deg(162) * e; }; group.userData.canopy = { set, dur: 0.7 }; set(typeof anim !== 'undefined' && anim.played ? 1 : 0); // Play: the lid swings up and back
+}
+DETAIL.folderph = [MAT_ROW];
+NEWK.add('folderph'); NEWGEO.folderph = folderphGeo;
 DETAIL.slidephone = [MAT_ROW];
 NEWK.add('slidephone'); NEWGEO.slidephone = slidephoneGeo;
 
