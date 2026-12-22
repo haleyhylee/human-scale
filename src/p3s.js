@@ -415,6 +415,29 @@ function notebookGeo(group, W, D, H) {
 DETAIL.notebook = [{ k: 'pen', ko: '펜', en: 'Pen', opts: [['ball', '볼펜', 'Ballpoint'], ['pencil', '연필', 'Pencil'], ['fountain', '만년필', 'Fountain']], def: 'ball' }];
 NEWK.add('notebook'); NEWGEO.notebook = notebookGeo;
 DETAIL.vr = (DETAIL.vr || []).concat([{ k: 'vrctl', ko: '컨트롤러', en: 'Controllers', opts: [['on', '손에 들기', 'In hands'], ['off', '없음', 'None']], def: 'on' }]);
+/* a golf stand bag: a padded tube leaning back on its two fold-out legs, the club heads out of the top under their head covers, a side pocket, a shoulder strap; or a cart bag standing upright on a flat base */
+function golfbagGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, stand = S.style !== 'cart', r = Math.min(W, D) * (stand ? 0.4 : 0.44), dark = new THREE.MeshStandardMaterial({ color: 0x232427, roughness: 0.6 }), steel = steelM(), tilt = stand ? 0.22 : 0.04;
+  const bag = new THREE.Group(); bag.position.set(0, 0, cz + (stand ? r * 0.6 : 0)); bag.rotation.x = -tilt; group.add(bag); const ob = meshIn(bag), bh = (H - 0.18) / Math.cos(tilt);
+  ob(new THREE.CylinderGeometry(r, r * 0.92, bh, 28).translate(0, bh / 2, 0), mats.foam); ob(new THREE.CylinderGeometry(r * 0.95, r * 0.95, 0.04, 28).translate(0, 0.02, 0), dark); ob(new THREE.CylinderGeometry(r * 1.02, r * 1.02, 0.05, 28).translate(0, bh - 0.025, 0), dark); // the tube, its base and top cuff
+  ob(new RoundedBoxGeometry(r * 1.1, bh * 0.4, r * 0.5, 3, 0.03).translate(0, bh * 0.4, r * 0.85), mats.foam); // the side pocket, on the front
+  const heads = [[-0.4, 0.3, 0.16, 0x232427], [0.35, 0.32, 0.17, 0x2d5fbf], [0, -0.35, 0.18, 0x232427], [-0.1, 0.05, 0.12, 0xd9d9d9], [0.38, -0.2, 0.1, 0xd9d9d9], [-0.4, -0.18, 0.11, 0xd9d9d9]];
+  for (const [x, z, h, c] of heads) { const m = new THREE.MeshStandardMaterial({ color: c, roughness: 0.5 }); ob(new THREE.CylinderGeometry(0.007, 0.007, h, 8).translate(x * r, bh + h / 2, z * r), steel); if (h > 0.14) ob(new THREE.SphereGeometry(0.05, 16, 12).scale(1, 0.85, 1.1).translate(x * r, bh + h + 0.03, z * r), m); else ob(new RoundedBoxGeometry(0.07, 0.03, 0.025, 2, 0.008).translate(x * r + 0.02, bh + h + 0.01, z * r), m); } // woods under covers, irons
+  ob(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(-r, bh * 0.85, 0), new V3(-r - 0.06, bh * 0.55, 0.02), new V3(-r, bh * 0.25, 0)]), 20, 0.012, 6), dark); // the strap down the back side
+  if (stand) for (const s of [-1, 1]) { const top = new V3(s * r * 0.6, H * 0.6, cz - r * 0.2), foot = new V3(s * (r + 0.1), 0, cz - 0.35); own(cylAt(top, foot, 0.006), steel); own(new THREE.SphereGeometry(0.012, 10, 8).translate(foot.x, 0.01, foot.z), dark); } // the stand's legs, out behind
+}
+DETAIL.golfbag = [];
+/* a mini golf hole: a carpet lane with low timber edges, a ramp, a windmill-free bank and a cup with its flag at the far end, a ball on the tee mat */
+function minigolfGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, turf = new THREE.MeshStandardMaterial({ color: 0x3f9a4a, roughness: 0.95 }), wood = new THREE.MeshStandardMaterial({ color: 0xc8a06a, roughness: 0.7 }), lw = W - 0.16;
+  own(new THREE.BoxGeometry(lw, 0.03, D - 0.16).translate(0, 0.015, cz), turf); // the felt
+  for (const s of [-1, 1]) own(new THREE.BoxGeometry(0.08, 0.12, D).translate(s * (W / 2 - 0.04), 0.06, cz), wood); for (const z of [-0.04, -D + 0.04]) own(new THREE.BoxGeometry(W, 0.12, 0.08).translate(0, 0.06, z), wood); // the timber edges
+  const rz = cz + 0.2, rl = 0.6; const ramp = new THREE.BoxGeometry(lw * 0.6, 0.02, rl); ramp.rotateX(0.18); own(ramp.translate(0, 0.08, rz), turf); own(new THREE.BoxGeometry(lw * 0.6, 0.11, 0.3).translate(0, 0.055, rz - rl / 2 - 0.15), turf); const ramp2 = new THREE.BoxGeometry(lw * 0.6, 0.02, rl); ramp2.rotateX(-0.18); own(ramp2.translate(0, 0.08, rz - rl - 0.3), turf); // the ramp up over a hump
+  const hz = -D + 0.5; own(new THREE.CylinderGeometry(0.054, 0.054, 0.002, 24).translate(0.1, 0.031, hz), new THREE.MeshStandardMaterial({ color: 0x111111 })); own(new THREE.CylinderGeometry(0.004, 0.004, 0.6, 8).translate(0.1, 0.33, hz), steelM()); own(new THREE.BufferGeometry().setFromPoints([new V3(0.1, 0.63, hz), new V3(0.26, 0.58, hz), new V3(0.1, 0.53, hz)]).setIndex([0, 1, 2]).toNonIndexed(), new THREE.MeshStandardMaterial({ color: 0xd8302c, side: THREE.DoubleSide })); // the cup, its pin and flag
+  own(new THREE.BoxGeometry(0.4, 0.006, 0.3).translate(0, 0.033, -0.35), new THREE.MeshStandardMaterial({ color: 0x2d6b38, roughness: 1 })); own(new THREE.SphereGeometry(0.0214, 24, 16).translate(0, 0.057, -0.35), new THREE.MeshStandardMaterial({ map: ballTex('golf'), roughness: 0.4 })); // the tee mat, the ball
+}
+DETAIL.minigolf = [];
+NEWK.add('golfbag'); NEWK.add('minigolf'); Object.assign(NEWGEO, { golfbag: golfbagGeo, minigolf: minigolfGeo });
 NEWK.add('ballfield'); NEWK.add('reformer'); Object.assign(NEWGEO, { ballfield: ballfieldGeo, reformer: reformerGeo });
 NEWK.add('checkout'); NEWK.add('delivbot'); NEWK.add('easel'); Object.assign(NEWGEO, { checkout: checkoutGeo, delivbot: delivbotGeo, easel: easelGeo });
 NEWK.add('softbox'); NEWK.add('cakedome'); NEWK.add('showcase'); NEWK.add('bookstand');

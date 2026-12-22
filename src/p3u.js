@@ -683,12 +683,18 @@ DETAIL.flosser = [MAT_ROW];
    structured leather briefcase (soft corners, a zip along the top, a front pocket). The handle's grip bar sits where the fingers hook */
 function briefGeo(group, W, D, H) {
   const own = meshIn(group), hard = S.style !== 'soft', cz = -D / 2, gold = new THREE.MeshStandardMaterial({ color: 0xc9cdd1, roughness: 0.25, metalness: 0.85 }), dark = new THREE.MeshStandardMaterial({ color: 0x232427, roughness: 0.5 }), body = hard ? mats.foam : (dv('mat') === 'leather' ? mats.leather : mats.foam);
-  if (hard) { own(new RoundedBoxGeometry(W, H, D, 3, 0.008).translate(0, H / 2, cz), body);
+  if (S.style === 'box') own(new RoundedBoxGeometry(W, H, D, 5, Math.min(0.025, D * 0.3)).translate(0, H / 2, cz), mats.foam);
+  else if (hard) { own(new RoundedBoxGeometry(W, H, D, 3, 0.008).translate(0, H / 2, cz), body);
     own(new THREE.BoxGeometry(W + 0.002, H + 0.002, 0.004).translate(0, H / 2, cz), dark); // the seam where the two shells meet, round the middle of its depth
     for (const s of [-1, 1]) own(new RoundedBoxGeometry(0.03, 0.02, 0.01, 2, 0.003).translate(s * W * 0.32, H - 0.006, cz + D / 2 + 0.002), gold); } // the two latches on the front at the top
   else { own(new RoundedBoxGeometry(W, H, D, 5, Math.min(0.03, D * 0.35)).translate(0, H / 2, cz), body);
     own(new RoundedBoxGeometry(W * 0.8, H * 0.55, 0.01, 3, 0.004).translate(0, H * 0.4, cz + D / 2 + 0.002), body); // the front pocket
     own(new THREE.BoxGeometry(W * 0.86, 0.003, 0.006).translate(0, H - 0.0005, cz), gold); } // the zip
+  if (S.style === 'box') { // a top-handle box bag: a rigid rounded box, a flap over the front with a turn-lock, one arched handle
+    const dropB = bagDrop() * (S.scale || 1), gyB = H + dropB, a = W * 0.3, gl = Math.min(0.1, W * 0.32);
+    own(new THREE.BoxGeometry(W * 0.98, H * 0.42, 0.006).translate(0, H * 0.79, cz + D / 2 + 0.002), body); own(new THREE.CylinderGeometry(0.011, 0.011, 0.006, 20).rotateX(Math.PI / 2).translate(0, H * 0.58, cz + D / 2 + 0.006), gold); // the flap, its turn-lock
+    const pts = [new V3(-a, H - 0.004, cz), new V3(-a * 0.92, H + dropB * 0.75, cz), new V3(-gl / 2, gyB, cz), new V3(gl / 2, gyB, cz), new V3(a * 0.92, H + dropB * 0.75, cz), new V3(a, H - 0.004, cz)];
+    own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.008, 10), body); for (const s of [-1, 1]) own(new THREE.TorusGeometry(0.008, 0.0025, 6, 14).translate(s * a, H + 0.004, cz), gold); return; } // the handle, its rings
   const drop = BAG_DROP.brief * (S.scale || 1), gy = H + drop, gl = Math.min(0.12, W * 0.3), r = 0.011, post = gl / 2 + 0.012;
   own(new THREE.CapsuleGeometry(r, gl, 6, 14).rotateZ(Math.PI / 2).translate(0, gy, cz), body); // the grip bar
   for (const s of [-1, 1]) { own(new THREE.CylinderGeometry(0.007, 0.007, drop, 12).translate(s * post, H + drop / 2, cz), body); own(new THREE.CylinderGeometry(0.0085, 0.0085, 0.008, 14).translate(s * post, H + 0.003, cz), gold); } // its posts and their fittings
