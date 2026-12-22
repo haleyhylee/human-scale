@@ -1042,8 +1042,14 @@ function seatedLeg(A, hip, s) {
     const r = ik2(hip, new V3(fr.x ?? x, fr.y + A.ankleY + 0.002, fr.z + 0.03), A.thigh, A.shank, new V3(0, 1, 1)); // the heel flat on the front of the ring, on it (not through it) and clear of the legs behind
     return { hip, knee: r.E, ankle: r.W, toe: 0 };
   }
+  if (A.seatEdge != null && !A.seatRound && !A.lounge && A.seatEdge > A.thigh - 0.03 && !['plane', 'planeF', 'theatre', 'carseat', 'booth', 'bike'].includes(S.look)) { // the seat deeper than the thigh (a child on a bench): the thighs along it, the knees on it, the shins out over the front edge, dropping only as far as they clear it
+    const knee = new V3(s * A.hipX * 1.05, hip.y - A.thigh * Math.sin(deg(2)), A.thigh), e = Math.max(0.02, A.seatEdge - A.thigh), cr = 0.05 * A.H / 1.725;
+    const b = clamp(Math.atan2(knee.y - A.seatTop - cr, e), deg(4), deg(80)), ankle = new V3(x, knee.y - A.shank * Math.sin(b), knee.z + A.shank * Math.cos(b));
+    if (ankle.y < A.ankleY) { ankle.y = A.ankleY; ankle.z = knee.z + Math.sqrt(Math.max(0, A.shank ** 2 - (knee.y - A.ankleY) ** 2)); }
+    return { hip, knee, ankle, toe: 0 };
+  }
   const zf = clamp(A.seatEdge ?? A.thigh * 0.75, 0.04, A.thigh * 0.96);
-  const under = A.thighR * thighProfile(zf / A.thigh) - 0.02; // the thigh's underside at the edge, soft tissue pressed in
+  const under = A.thighR * thighProfile(zf / A.thigh) + 0.002; // the thigh's underside at the edge, soft tissue pressed in
   const aMax = Math.max(deg(3), Math.atan2(hip.y - A.seatTop - under, zf));
   const r = ik2(hip, new V3(x * (A.lounge ? 1.25 : 1), A.ankleY, A.lounge ? A.thigh + 0.5 * A.shank : A.thigh * 0.92 + 0.02), A.thigh, A.shank, new V3(0, 1, 1)); // a lounger stretches the legs out
   const td = new V3().subVectors(r.E, hip), down = Math.atan2(-td.y, Math.hypot(td.x, td.z));

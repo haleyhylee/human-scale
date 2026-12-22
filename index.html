@@ -3221,8 +3221,14 @@ function seatedLeg(A, hip, s) {
     const r = ik2(hip, new V3(fr.x ?? x, fr.y + A.ankleY + 0.002, fr.z + 0.03), A.thigh, A.shank, new V3(0, 1, 1)); // the heel flat on the front of the ring, on it (not through it) and clear of the legs behind
     return { hip, knee: r.E, ankle: r.W, toe: 0 };
   }
+  if (A.seatEdge != null && !A.seatRound && !A.lounge && A.seatEdge > A.thigh - 0.03 && !['plane', 'planeF', 'theatre', 'carseat', 'booth', 'bike'].includes(S.look)) { // the seat deeper than the thigh (a child on a bench): the thighs along it, the knees on it, the shins out over the front edge, dropping only as far as they clear it
+    const knee = new V3(s * A.hipX * 1.05, hip.y - A.thigh * Math.sin(deg(2)), A.thigh), e = Math.max(0.02, A.seatEdge - A.thigh), cr = 0.05 * A.H / 1.725;
+    const b = clamp(Math.atan2(knee.y - A.seatTop - cr, e), deg(4), deg(80)), ankle = new V3(x, knee.y - A.shank * Math.sin(b), knee.z + A.shank * Math.cos(b));
+    if (ankle.y < A.ankleY) { ankle.y = A.ankleY; ankle.z = knee.z + Math.sqrt(Math.max(0, A.shank ** 2 - (knee.y - A.ankleY) ** 2)); }
+    return { hip, knee, ankle, toe: 0 };
+  }
   const zf = clamp(A.seatEdge ?? A.thigh * 0.75, 0.04, A.thigh * 0.96);
-  const under = A.thighR * thighProfile(zf / A.thigh) - 0.02; // the thigh's underside at the edge, soft tissue pressed in
+  const under = A.thighR * thighProfile(zf / A.thigh) + 0.002; // the thigh's underside at the edge, soft tissue pressed in
   const aMax = Math.max(deg(3), Math.atan2(hip.y - A.seatTop - under, zf));
   const r = ik2(hip, new V3(x * (A.lounge ? 1.25 : 1), A.ankleY, A.lounge ? A.thigh + 0.5 * A.shank : A.thigh * 0.92 + 0.02), A.thigh, A.shank, new V3(0, 1, 1)); // a lounger stretches the legs out
   const td = new V3().subVectors(r.E, hip), down = Math.atan2(-td.y, Math.hypot(td.x, td.z));
@@ -17193,7 +17199,7 @@ function seatSetup0(p) {
     if ((st === 'sofa' || st === 'armchair') && dv('srecl') === 'on') { const k = S.scale, rc = deg(SOFA_REC), sn = Math.sin(rc), cs = Math.cos(rc), qy = S.h / 1000 - 0.02 + 0.085 * sn, qz = -S.d / 1000 - 0.1 + 0.085 * cs, hz = (qz + ((0.0756 * A.H - 0.01) / k - ((P.H + 0.055 * A.H) / k - qy) * sn) / cs + 0.045) * k; A.hipZ = hz; A.seatEdge = -hz; } // reclined: the hips out from the laid-back cushion's face as far as this body is deep behind them, the back against it
     if ((st === 'sofa' || st === 'armchair') && dv('srecl') === 'on') { const k = S.scale, fy = (S.h / 1000 - SOFA_FOOT.drop) * k + 0.02, ky = A.seatTop + 0.055 * A.H, dy = fy + A.ankleY - ky, horiz = A.thigh + Math.sqrt(Math.max(0, A.shank ** 2 - dy * dy)), near = 0.06 * k - A.hipZ, far = (SOFA_FOOT.l - 0.02) * k - A.hipZ; A.footrest = { y: fy, z: clamp(horiz, near, far) - 0.03, zMin: near - 0.04, zMax: far }; A.headRecline = 0.25; A.recliner = true; } // a reclining sofa: the back laid back, the heels on the raised footrest where the shins reach
     if (st === 'toilet') { const hz = -0.27 * S.scale; A.hipZ = hz; A.seatEdge = -hz; }
-    if (st === 'bench') { const hz = (-BENCH_SD + 0.14) * S.scale; A.hipZ = hz; A.seatEdge = -hz; } // the back against the backrest // the hips over the opening, the back near the tank
+    if (st === 'bench') { const hz = dv('bkind') === 'entry' ? -clamp(A.thigh - 0.07, 0.12, P.D - 0.1) : (-BENCH_SD + 0.155) * S.scale; A.hipZ = hz; A.seatEdge = -hz; } // an entry bench has no back: sat forward, the knees past its front edge // the back against the backrest // the hips over the opening, the back near the tank
     if (st === 'bike') { const b = bikeFrame(S.w / 1000, S.d / 1000, S.h / 1000), k = S.scale, hz = (b.saddle.z + 0.03) * k; A.hipZ = hz; A.seatEdge = 0.08; A.seatRound = null; A.parked = false; A.footrest = { side: (s) => { const pd = s < 0 ? b.pedR : b.pedL; return { x: s * (b.jet ? Math.abs(pd.x) : 0.1) * k, y: pd.y * k + 0.012, z: pd.z * k - hz - 0.1 }; } }; } // the hips over the saddle, a foot on each pedal (the ball of the foot on it)
     if (st === 'stool') { const ring = stoolRing(S.h / 1000, S.w / 1000, clamp(+dv('ringH') / 1000, 0.05, S.h / 1000 - 0.06)); A.footrest = { y: ring.y * S.scale + 0.009, z: -P.D / 2 + ring.r * S.scale + 0.015 - hipZ }; }
     return;
