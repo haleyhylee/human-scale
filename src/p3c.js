@@ -6830,6 +6830,7 @@ function handGoal(plan, s, P, sh) {
     case 'type': case 'wash': case 'flat2': { const F = plan.frame(s); return { F, W: plan.at[right ? 0 : 1].clone().sub(inHand(F, plan.tip)), pole: plan.pole(s), hp: plan.hp }; }
     case 'press': {
       if (!right) return null;
+      if (sh.distanceTo(S.pressLocal) > A.reach * 1.02 && S.look === 'locker' && S.source === 'box') { const Y = new V3().subVectors(S.pressLocal, sh).normalize(), F = handFrame(new V3(0, 0, 1), Y); return { F, W: sh.clone().addScaledVector(Y, (A.upperArm + A.forearm) * 0.985), pole: new V3(-0.55, -1, -0.35), hp: plan.hp }; } // a locker handle too high: the arm stretched up toward it, falling short
       if (sh.distanceTo(S.pressLocal) > A.reach * 1.02) return null; // out of reach (a robot vacuum on the floor): the hand hangs like the other
       const n = S.face === 'top' ? UP.clone() : new V3(0, 0, 1).transformDirection(product.matrixWorld).transformDirection(human.matrixWorld.clone().invert()).normalize(), Y0 = new V3().subVectors(S.pressLocal, sh).normalize();
       const into = n.clone().negate(), lim = deg(48), ang = Y0.angleTo(into), Y = ang > lim ? into.clone().lerp(Y0, 1).applyAxisAngle(new V3().crossVectors(Y0, into).normalize(), ang - lim) : Y0; // the finger meets the face at a fair angle, the pad on the button, not its side along the face
