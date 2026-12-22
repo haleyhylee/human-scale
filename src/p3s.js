@@ -385,7 +385,9 @@ function bgloveGeom(W, D, H, mirror) {
     return sdSmin(f, t - pad * 0.15, pad * 0.35); }; // the thumb, padded and sewn on, a crease where it joins
   const base = new THREE.Color(mats.foam.color), white = new THREE.Color(0xf4f4f2), dark = base.clone().multiplyScalar(0.72), oc = new THREE.Color();
   const col = (x, y, z) => { oc.copy(base); if (y < c0.y * 0.25 && y > c0.y * 0.75) oc.copy(white); /* the strap round the cuff */ else if (x > HD.palmT * 0.9 && y > L * 0.3 && y < L * 0.95 && Math.abs(z) < HD.palmW * 0.35) oc.copy(dark); /* the grip bar inside the curled fingers */ return oc.getHex(); };
-  const lo = new V(-HD.palmT - pad * 2, c0.y - cr - 0.01, -HD.palmW - pad * 2), hi = new V(HD.palmT * 3 + pad * 2, L * 1.35 + pad * 2, HD.palmW + pad * 2);
+  const lo = new V(-HD.palmT / 2 - pad, c0.y - cr, -HD.palmW / 2 - pad), hi = new V(HD.palmT / 2 + pad, L + pad, HD.palmW / 2 + pad); // the box round every finger joint, the palm and the cuff, with room for the padding: nothing of the fist cut open at its edge
+  for (const [a, b, r] of segs) for (const q of [a, b]) { lo.min(q.clone().addScalar(-(r + pad))); hi.max(q.clone().addScalar(r + pad)); }
+  lo.min(new V(-cr, c0.y - cr, -cr)); hi.max(new V(cr, c1.y, cr)); lo.addScalar(-pad * 1.5 - 0.01); hi.addScalar(pad * 1.5 + 0.01);
   return sdfMesh(sdf, col, lo, hi, 0.0045);
 }
 function bgloveGeo(group, W, D, H) { const own = meshIn(group); BGL_PUNCH = 0; group.userData.canopy = { a: 0, dur: 0.8, afterReach: true, set(e) { BGL_PUNCH = e >= (this.le ?? 0) ? Math.sin(Math.PI * e) ** 1.5 : 0; this.le = e; } }; /* Play: the straight right goes out and comes back (only on the way in, not again when Play is undone) */ own(bgloveGeom(W, D, H, false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, side: THREE.DoubleSide })); } // the right glove; the left is put on the left fist each frame
