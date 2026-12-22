@@ -7490,7 +7490,7 @@ const darkGloss = new THREE.MeshPhysicalMaterial({ color: 0x0e0f10, roughness: 0
 function drum(own, cx, cy, R) { // a front-loader's door: a dark ring and the glass porthole in it, a steel drum behind
   own(new THREE.CylinderGeometry(R, R, 0.03, 64).rotateX(Math.PI / 2).translate(cx, cy, 0.015), darkGloss);
   own(new THREE.CylinderGeometry(R * 0.74, R * 0.7, 0.006, 64).rotateX(Math.PI / 2).translate(cx, cy, 0.032), mats.glass);
-  own(new THREE.CylinderGeometry(R * 0.68, R * 0.68, 0.004, 48).rotateX(Math.PI / 2).translate(cx, cy, -0.02), steel);
+  own(new THREE.CylinderGeometry(R * 0.68, R * 0.68, 0.004, 48).rotateX(Math.PI / 2).translate(cx, cy, -0.002), steel);
 }
 function washerGeo(group, W, D, H) {
   if (S.style === 'top') return topWasherGeo(group, W, D, H); if (S.style === 'dryer') return cdryerGeo(group, W, D, H);
