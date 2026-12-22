@@ -205,12 +205,12 @@ const CRUTCH = { tipZ: -0.2, gripZ: -0.115 };
 /* an underarm crutch leans in from its tip out by the foot to its pad tucked under the armpit, against the side of the chest: x at height y */
 const crutchPad = (H) => { const A = S.A, k = S.scale || 1, cw = A ? A.chestW / k : 0.34, ay = A ? (A.shoulderY - 0.085 * A.H / 1.725) / k : 1.32; return { x: cw / 2 + 0.024, y: Math.min(H, ay - 0.05) }; }; // 4 cm under the armpit, as fitted
 const crutchGripY = (H) => { const A = S.A, k = S.scale || 1, p = crutchPad(H); if (!A) return Math.min(H - 0.12, Math.max(0.5, (S.ctrl || 820) / 1000)); return clamp((A.shoulderY - 0.86 * (A.upperArm + A.forearm) - 0.03) / k, 0.45, p.y - 0.2); }; // fitted like the pad: the grip a little under the wrist crease, the elbow bent about 25 degrees
-const ropeGripY = (H) => { const A = S.A, k = S.scale || 1; return A ? clamp((A.shoulderY - 0.7 * (A.upperArm + A.forearm)) / k, 0.35, H) : 0.85; }; // the fists by the hips, the elbows a little bent
+const ropeGripY = (H) => { const A = S.A, k = S.scale || 1; return A ? clamp((A.shoulderY - 0.84 * (A.upperArm + A.forearm)) / k, 0.35, H) : 0.8; }; // the fists by the hips, the elbows a little bent
 const crutchUX = (W, H, y) => { const p = crutchPad(H), x0 = W / 2 - 0.025; return x0 + (p.x - x0) * clamp(y / p.y, 0, 1); }; // the tips' and the hand grips' depth (product frame)
 function crutchGeo(group, W, D, H) {
   const own = meshIn(group), al = new THREE.MeshStandardMaterial({ color: 0xb9bec4, roughness: 0.35, metalness: 0.6 }), rub = new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.85 }), body = mats.foam;
   if (S.style === 'rope') { // a skipping rope: a handle in each fist at the hips, the rope out of their bottoms in a loop that lies on the floor behind the heels, ready for the first turn
-    const hY = ropeGripY(H), gx = W / 2 - 0.025, z = 0.03, cord = new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.6 }); group.userData.ctrlPt = new V3(0, hY, z);
+    const hY = ropeGripY(H), gx = W / 2 - 0.025, z = 0.11, cord = new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.6 }); group.userData.ctrlPt = new V3(0, hY, z);
     const pts = [];
     for (const s of [-1, 1]) { const x = s * gx; own(new THREE.CylinderGeometry(0.016, 0.0135, 0.14, 20).translate(x, hY, z), body); own(new THREE.CylinderGeometry(0.0085, 0.0085, 0.012, 14).translate(x, hY - 0.076, z), rub); }
     const L = [new V3(-gx, hY - 0.08, z), new V3(-gx * 1.12, hY * 0.62, z - 0.05), new V3(-gx * 1.05, hY * 0.22, z - 0.15), new V3(-gx * 0.7, 0.006, z - 0.25), new V3(0, 0.006, z - 0.29)];
@@ -712,7 +712,7 @@ DETAIL.qtumb = [MAT_ROW];
 const ironArms = (H) => [H * 0.2, H * 0.72];
 GRIP_LAYS.iron = (W, D, H) => { const [b, t] = ironArms(H); return { hw: 0.026, hd: 0.024, hc: (b + t) / 2 }; };
 function ironGeo(group, W, D, H) {
-  const own = meshIn(group), cz = -D / 2, s = QSIDE, steam = S.style !== 'dry', plateM = new THREE.MeshStandardMaterial({ color: 0xd4d8dc, roughness: 0.22, metalness: 0.8, envMap: mats.metal.envMap }), dark = new THREE.MeshStandardMaterial({ color: 0x26272a, roughness: 0.6 });
+  const n0 = group.children.length, own = meshIn(group), cz = -D / 2, s = QSIDE, steam = S.style !== 'dry', plateM = new THREE.MeshStandardMaterial({ color: 0xd4d8dc, roughness: 0.22, metalness: 0.8, envMap: mats.metal.envMap }), dark = new THREE.MeshStandardMaterial({ color: 0x26272a, roughness: 0.6 });
   const prof = (w, h, y0 = 0) => { const sh = new THREE.Shape(); sh.moveTo(-w / 2, y0); sh.lineTo(w / 2, y0); sh.bezierCurveTo(w / 2, y0 + h * 0.55, w * 0.18, y0 + h * 0.9, 0, y0 + h); sh.bezierCurveTo(-w * 0.18, y0 + h * 0.9, -w / 2, y0 + h * 0.55, -w / 2, y0); return sh; }; // the soleplate outline: square heel at the bottom, pointed nose up
   const pt = 0.01, bt = 0.012, xi = 0.058, d = Math.max(0.02, W - pt - xi - 2 * bt); // the soleplate on the far face; the shell from it in to 58 mm off the handle, room for the fingers
   own(new THREE.ExtrudeGeometry(prof(D, H), { depth: pt, bevelEnabled: false, curveSegments: 16 }).rotateY(Math.PI / 2).translate(s > 0 ? W - pt : -W, 0, cz), plateM);
@@ -724,6 +724,7 @@ function ironGeo(group, W, D, H) {
   own(new RoundedBoxGeometry(0.022, top - bot + 0.02, 0.026, 3, 0.009).translate(hx, (top + bot) / 2, cz), mats.foam); // the handle in the fist
   for (const y of [top, bot]) own(new RoundedBoxGeometry(reach + 0.02, 0.024, 0.026, 3, 0.009).translate(s * (reach / 2), y, cz), mats.foam); // its posts into the shell
   own(new THREE.CylinderGeometry(0.009, 0.009, 0.006, 16).rotateZ(Math.PI / 2).translate(s * 0.012, top + 0.022, cz), dark); // the steam button over the thumb
+  for (const m of group.children.slice(n0)) if (m.geometry) m.geometry.translate(0, 0, -cz).rotateY(-Math.PI / 2).translate(0, 0, cz); /* swung a quarter turn about the handle: the body out in front of the fist, its soleplate facing forward */
 }
 DETAIL.iron = [MAT_ROW];
 /* a slide phone, slid open: the screen half pushed up off the keypad half, a d-pad and number keys showing, held round the keypad half */
@@ -782,7 +783,7 @@ function slidephoneGeo(group, W, D, H) { // closed in the hand: the screen half 
   for (const sx of [-1, 1]) ot(new RoundedBoxGeometry(W * 0.2, 0.006, 0.0014, 2, 0.0006).translate(sx * W * 0.26, H * 0.17, fz), dark); // call / end keys under the screen
   const set = (e) => { top.position.y = sl * e; }; group.userData.canopy = { set, dur: 0.6 }; set(typeof anim !== 'undefined' && anim.played ? 1 : 0); // Play: the screen half slides up
 }
-const SLIDE_FACE = 1;
+const SLIDE_FACE = -1; /* the screen half toward the holder, so they read it */
 /* an old folder (clamshell) phone: closed in the hand with a small square screen on its lid; Play swings the lid up on its hinge, baring the keypad and the big inner screen */
 GRIP_LAYS.folderph = (W, D, H) => ({ hw: W * 0.95, hd: D, hc: H * 0.2 });
 function folderphGeo(group, W, D, H) {
