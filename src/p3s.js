@@ -427,13 +427,15 @@ function reformerGeo(group, W, D, H) {
 DETAIL.reformer = [];
 /* a desk-clamp arm rest: a C-clamp on the desk's front edge, a two-link swing arm under the desk top's level, a padded forearm cradle on a swivel, set level with the desk */
 function armrestGeo(group, W, D, H) {
-  const own = meshIn(group), al = steelM(), dark = new THREE.MeshStandardMaterial({ color: 0x232427, roughness: 0.6 }), pad = mats.foam, ty = H - 0.03;
-  own(new THREE.BoxGeometry(0.06, 0.012, 0.07).translate(0, 0.006, -0.035), dark); own(new THREE.BoxGeometry(0.06, 0.09, 0.012).translate(0, -0.039, 0.006), dark); own(new THREE.BoxGeometry(0.06, 0.012, 0.07).translate(0, -0.08, -0.035), dark); own(new THREE.CylinderGeometry(0.006, 0.006, 0.06, 10).translate(0, -0.05, -0.04), al); // the C-clamp round the desk edge: top jaw, back, bottom jaw and its screw
-  const p0 = new V3(0, -0.02, 0.03), p1 = new V3(-W * 0.18, -0.02, D * 0.45), p2 = new V3(W * 0.05, ty - 0.03, D * 0.75);
-  own(cylAt(new V3(0, -0.02, 0.006), p0, 0.012), al); own(cylAt(p0, p1, 0.011), al); own(new THREE.CylinderGeometry(0.016, 0.016, 0.03, 14).translate(p1.x, p1.y, p1.z), dark); own(cylAt(p1, new V3(p1.x, ty - 0.03, p1.z), 0.011), al); own(cylAt(new V3(p1.x, ty - 0.03, p1.z), p2, 0.011), al); // the swing arm, its joints
-  own(new THREE.CylinderGeometry(0.02, 0.02, 0.025, 14).translate(p2.x, ty - 0.02, p2.z), dark); // the swivel
-  const cw = Math.min(0.1, W * 0.4), cl = Math.min(0.26, D * 0.8), sh = new THREE.Shape(); sh.absarc(0, 0, cw / 2, Math.PI, 2 * Math.PI, false); sh.lineTo(cw / 2 - 0.008, 0); sh.absarc(0, 0, cw / 2 - 0.008, 0, -Math.PI, true); // a U trough
-  own(new THREE.ExtrudeGeometry(sh, { depth: cl, bevelEnabled: false, curveSegments: 16 }).translate(0, cw / 2, -cl / 2).translate(p2.x, ty - cw / 2 + 0.012, p2.z), pad); // the forearm cradle, its length toward the person
+  const own = meshIn(group), al = steelM(), dark = new THREE.MeshStandardMaterial({ color: 0x232427, roughness: 0.6 }), pad = mats.foam, ty = H - 0.06; // the cradle rim about level with the desk top, so the forearm lies in it as the hand rests on the desk
+  const dt = 0.03; // the desk top's thickness the clamp takes: the top jaw on it, the bottom jaw under it, the spine in front of the edge
+  own(new THREE.BoxGeometry(0.06, 0.01, 0.07).translate(0, 0.005, -0.035), dark); own(new THREE.BoxGeometry(0.06, dt + 0.04, 0.014).translate(0, 0.01 - (dt + 0.04) / 2, 0.007), dark); own(new THREE.BoxGeometry(0.06, 0.012, 0.07).translate(0, -dt - 0.006, -0.035), dark); own(new THREE.CylinderGeometry(0.006, 0.006, 0.05, 10).translate(0, -dt - 0.03, -0.04), al); // the C-clamp round the desk edge: top jaw, spine, bottom jaw and its screw
+  const cw = Math.min(0.1, W * 0.4), cl = Math.min(0.26, D * 0.8), cz = Math.max(D * 0.68, cl / 2 + 0.03), cb = ty - cw / 2 + 0.012; // the cradle: its width, length, centre (wholly in front of the desk edge) and the underside of its trough
+  const p0 = new V3(0, -0.004, 0.014), p1 = new V3(-W * 0.12, -0.004, Math.max(0.06, D * 0.32)), p2 = new V3(W * 0.05, cb - 0.016, cz); // the arm kept up tight under the cradle, clear of the sitter's thighs
+  own(cylAt(p0, p1, 0.011), al); own(new THREE.CylinderGeometry(0.016, 0.016, 0.018, 14).translate(p1.x, p1.y + 0.004, p1.z), dark); own(cylAt(p1, new V3(p1.x, p2.y, p1.z), 0.011), al); own(cylAt(new V3(p1.x, p2.y, p1.z), p2, 0.011), al); // the swing arm out from the clamp, past the edge, its joints
+  own(new THREE.CylinderGeometry(0.02, 0.02, 0.016, 14).translate(p2.x, cb - 0.008, cz), dark); // the swivel post up under the cradle, its top at the trough's underside
+  const sh = new THREE.Shape(); sh.absarc(0, 0, cw / 2, Math.PI, 2 * Math.PI, false); sh.lineTo(cw / 2 - 0.008, 0); sh.absarc(0, 0, cw / 2 - 0.008, 0, -Math.PI, true); // a U trough
+  own(new THREE.ExtrudeGeometry(sh, { depth: cl, bevelEnabled: false, curveSegments: 16 }).translate(0, cw / 2, -cl / 2).translate(p2.x, cb, cz), pad); // the forearm cradle, its length toward the person
 }
 DETAIL.armrest = [];
 NEWK.add('armrest'); NEWGEO.armrest = armrestGeo;

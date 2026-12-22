@@ -181,6 +181,7 @@ function deskLayout() {
   const D = Math.max(0.6, P.D + (lap || kbd ? 0.4 : 0.2)), zm = -Math.max(0.26, D - 0.15);
   if (lap) return { W: 1.2, D, xc: 0, zf: -0.06, zm, lap };
   if (S.source === 'box' && S.look === 'monitor') { const Dm = Math.max(0.65, P.D + 0.45), zmm = -Math.max(0.26, Dm - 0.15); return { W: Math.max(1.2, P.W * (monCount() === 3 && dv('mcount') !== '3u' ? 2.8 : monCount() >= 2 ? 1.9 : 1) + 0.5), D: Dm, xc: 0, zf: zmm + P.D / 2, zm: zmm, mon: true }; } // a monitor takes the desk monitor's place
+  if (S.source === 'box' && S.look === 'armrest') return { W: 1.2, D, xc: 0.27, zf: 0, zm }; // a desk-clamp arm rest: its clamp on the front edge, off to the right where the mouse arm lies; the cradle out over the edge toward the person
   if (S.source === 'box' && S.look === 'notebook') return { W: 1.2, D: Math.max(0.6, P.D + 0.3), xc: 0.06, zf: -0.07, zm, nb: true, pdisp: true }; // a notebook open in front, a little to the writing hand's side
   if (S.source === 'box' && S.look === 'pentab') { if (S.style === 'display') { const Dd = Math.max(0.7, P.D + 0.45), zmd = -Math.max(0.26, Dd - 0.15); return { W: 1.2, D: Dd, xc: 0, zf: -0.06, zm: zmd, pdisp: true }; } return { W: 1.2, D, xc: 0.27 + P.W / 2, zf: -0.02, zm, mouse: true }; } // a pen display takes the keyboard's place, under the monitor; a pen tablet the mouse's, out to the right of the keyboard
   if (S.source === 'box' && S.look === 'mouse') return { W: 1.2, D, xc: S.style === 'vertical' ? 0.36 : 0.3, zf: -0.15 + P.D / 2, zm, mouse: true }; /* a vertical mouse a little further out, in line with the forearm, so the wrist stays straight */ // a mouse takes the desk mouse's place
@@ -5822,7 +5823,7 @@ function layoutProduct() {
     else if (plateUp()) { product.rotation.x = Math.PI / 2; product.position.z -= dims().D; } // stood up flat against the wall
   }
   const show = !carried() && !isFurniture() && !typedOn() && !laidFlat();
-  marker.visible = (show || (S.place === 'hand' && !isFurniture())) && hasControls() && !lookOnly() && !(S.source === 'box' && S.look === 'door'); // held in the hand, the button still shows where it is
+  marker.visible = (show || (S.place === 'hand' && !isFurniture())) && hasControls() && !lookOnly() && !(S.source === 'box' && (S.look === 'door' || S.look === 'armrest')); // a desk-clamp arm rest: nothing to press, the forearm just lies in it // held in the hand, the button still shows where it is
   spout.visible = show && isDispense();
   tray.visible = show && cupOnTray();
   button.visible = show && cupInHand() && S.mode === 'use';
@@ -6381,6 +6382,8 @@ function planHands() {
   S.plan = null;
   if (typeof sunLie === 'function' && (sunLie() || tentIn('lie'))) return; // lying back on a lounger or a motion bed, or in a tent: the hands rest on the body, nothing to press
   if (S.source === 'box' && S.look === 'loft' && S.A.seated) return;
+  if (S.source === 'box' && S.look === 'armrest' && S.A.seated) { // the forearm laid in the cradle, the hand flat on the desk just past the edge, where a narrow desk runs out
+    product.updateMatrixWorld(true); S.plan = { kind: 'flat', hp: flatPose() }; S.pressLocal = human.worldToLocal(holder.localToWorld(new V3(S.w / 1000 * 0.05, 0, -0.085))); return; }
   if (S.source === 'box' && S.look === 'easel') { if (S.mode !== 'use' || S.place !== 'floor') return; const HD = S.A.hd; // painting at the easel
     const hp = pointPose(); hp.f = [[deg(28), deg(38), deg(24)], [deg(48), deg(56), deg(36)], [deg(70), deg(80), deg(50)], [deg(76), deg(84), deg(52)]]; hp.t = [deg(24), deg(26)];
     const pts = fingerPts(HD, hp)[0], dI = new V3().subVectors(pts[3], pts[2]).normalize(), d = dI.clone().add(new V3(0.55, 0, 0)).normalize(), nib = pts[3].clone().addScaledVector(d, 0.2).add(new V3(0.006, 0, 0));
@@ -6564,7 +6567,7 @@ function planHands() {
     S.plan = { kind: 'bar', hp, F, W: bar.clone().sub(inHand(F, c)), sh: { sdf3: sdfBar } };
     if (S.look === 'stroller' || S.look === 'cart' || S.look === 'handtruck' || S.look === 'kick' || S.look === 'rail' || S.look === 'barre' || S.look === 'conveyor') { const gx = (S.look === 'rail' || S.look === 'barre' || S.look === 'conveyor' ? 0.21 : S.look === 'kick' ? S.w / 2000 - 0.06 : Math.min(0.2, (S.w / 1000) * 0.32)) * k; S.plan = { kind: 'bar2', hp, side: (s) => { const Fs = handFrame(new V3(0, -1, 0), new V3(-s * 0.05, -0.25, 1)); return { F: Fs, W: bar.clone().add(new V3(s * gx, 0, 0)).sub(inHand(Fs, c)) }; } }; } // a hand each side, shoulder-width apart
     if (S.look === 'rollator' || S.look === 'crutch') { // its grips run fore and aft: each hand round one, palm down and in, the fingers curled round under it
-      const gx = (S.look === 'crutch' ? (S.style === 'under' ? crutchUX(S.w / 1000, S.h / 1000, crutchGripY(S.h / 1000)) : S.w / 2000 - 0.025) : RL_GX) * k, trek = S.look === 'crutch' && (S.style === 'trek' || S.style === 'rope'), Fr = (s) => trek ? (S.style === 'rope' ? handFrame(new V3(-s * 0.3, 0, 1), new V3(-s, -0.25, 0.1)) /* a skipping rope: palms forward, the fingers curling in toward the body, the knuckles behind */ : handFrame(new V3(-s, 0, 0.1), new V3(s * 0.15, -0.25, 1))) : S.look === 'crutch' ? handFrame(new V3(s * 0.25, -1, 0), new V3(s, -0.25, -0.02)) : handFrame(new V3(-s * 0.35, -1, 0.05), new V3(-s * 0.7, -0.45, 0.55)), F0 = Fr(-1), Z0 = new V3().crossVectors(F0.x, F0.y).normalize(), to0 = (v) => new V3(v.dot(F0.x), v.dot(F0.y), v.dot(Z0));
+      const gx = (S.look === 'crutch' ? (S.style === 'under' ? crutchUX(S.w / 1000, S.h / 1000, crutchGripY(S.h / 1000)) : S.w / 2000 - 0.025) : S.w / 2000 - 0.035) * k, trek = S.look === 'crutch' && (S.style === 'trek' || S.style === 'rope'), Fr = (s) => trek ? (S.style === 'rope' ? handFrame(new V3(-s * 0.3, 0, 1), new V3(-s, -0.25, 0.1)) /* a skipping rope: palms forward, the fingers curling in toward the body, the knuckles behind */ : handFrame(new V3(-s, 0, 0.1), new V3(s * 0.15, -0.25, 1))) : S.look === 'crutch' ? handFrame(new V3(s * 0.25, -1, 0), new V3(s, -0.25, -0.02)) : handFrame(new V3(-s * 0.35, -1, 0.05), new V3(-s * 0.7, -0.45, 0.55)), F0 = Fr(-1), Z0 = new V3().crossVectors(F0.x, F0.y).normalize(), to0 = (v) => new V3(v.dot(F0.x), v.dot(F0.y), v.dot(Z0));
       const ax = to0(trek ? UP.clone() : new V3(0, 0, 1)).normalize(), rr = (trek ? 0.017 : 0.016) * k, c2 = new V3(HD.palmT / 2 + rr + 0.0015, 0.55 * HD.palmLen, 0);
       const sdf2 = (x, y, z) => { const q = new V3(x, y, z).sub(c2); q.addScaledVector(ax, -q.dot(ax)); return q.length() - rr; };
       const f2 = HD.fingers.map((g) => solveClear({ sdf3: sdf2 }, new V3(0, g.y, g.z), UP, FAX, g.L, g.r, [95, 105, 85]));
