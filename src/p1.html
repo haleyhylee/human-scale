@@ -1715,6 +1715,10 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
             <div class="lrow"><span class="label" data-en="Compare with (several at once)">함께 비교할 사람 (여러 명)</span></div>
             <div class="cmpchips" id="cmpChips" role="group" aria-label="Compare with"></div>
             <p class="hint" id="cmpHint"></p>
+            <div id="cmpSpreadRow" hidden>
+              <div class="lrow"><label for="cmpSpread" data-en="Overlap ↔ Side by side">겹쳐 보기 ↔ 나란히</label><output class="mono" id="cmpSpreadOut" for="cmpSpread"></output></div>
+              <input type="range" id="cmpSpread" min="0" max="100" step="1" value="0">
+            </div>
           </div>
           <div class="field" id="stepField">
             <div class="lrow"><label for="stepIn" data-en="Step stool">발판</label><button type="button" class="reset" id="stepReset" data-en="None">없음</button><output class="mono" id="stepOut" for="stepIn"></output></div>

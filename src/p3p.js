@@ -265,7 +265,7 @@ function eyeLabel(txt, hex) { const c = document.createElement('canvas'), g = c.
 function eyeLinesBuild() {
   eyeLinesClear(); if (!cmpWant() || !S.E || !human.visible) return; holder.updateMatrixWorld(true);
   const T = (typeof controlWorld === 'function' ? controlWorld() : null) || new THREE.Box3().setFromObject(holder).getCenter(new V3());
-  const rows = [{ k: 'me', name: L('나', 'Me'), eye: eyeWorld() }, ...CMP.ppl.map((q) => ({ k: q.k, name: pLabel(PERSONAS[q.k]), eye: q.eye }))];
+  const rows = [{ k: 'me', name: L('나', 'Me'), eye: eyeWorld() }, ...CMP.ppl.map((q, n) => ({ k: q.k, name: pLabel(PERSONAS[q.k]), eye: q.eye && q.eye.clone().add(cmpOff(n)) }))];
   rows.forEach((r, i) => { if (!r.eye) return; const d = new V3(T.x - r.eye.x, 0, T.z - r.eye.z); let len = d.length(); if (len < 0.12) { d.set(0, 0, 1).applyQuaternion(human.quaternion); len = 0.12; } d.normalize();
     const a = r.eye.clone().addScaledVector(d, 0.06), b = r.eye.clone().addScaledVector(d, len + 0.18), hex = cmpHex(r.k);
     const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b]), new THREE.LineDashedMaterial({ color: CMP_COL[r.k], dashSize: 0.03, gapSize: 0.02, depthTest: false, depthWrite: false, transparent: true })); l.computeLineDistances(); l.renderOrder = 39; EYEL.add(l);
@@ -273,7 +273,8 @@ function eyeLinesBuild() {
   // labels at close heights would sit on each other: step them apart up the screen
   const sps = EYEL.children.filter((c) => c.isSprite).sort((p, q) => p.position.y - q.position.y); for (let i = 1; i < sps.length; i++) if (sps[i].position.y - sps[i - 1].position.y < 0.04) sps[i].position.y = sps[i - 1].position.y + 0.04;
 }
-function cmpTick() { const on = cmpWant() && human.visible, k = effReach() >= 0.5 ? 1 : 0; CMP.ppl.forEach((q) => q.g.forEach((g, i) => g && (g.visible = on && i === k))); EYEL.visible = on; }
+const cmpOff = (n) => { const sp = (S.cmpSpread || 0) / 100; return new V3(-1, 0, 0).applyQuaternion(human.quaternion).multiplyScalar(sp * (n + 1) * 0.72); }; // side by side: each person compared one step further to my right (0 = all on my spot)
+function cmpTick() { const on = cmpWant() && human.visible, k = effReach() >= 0.5 ? 1 : 0; CMP.ppl.forEach((q, n) => { const o = cmpOff(n); q.g.forEach((g, i) => { if (!g) return; g.visible = on && i === k; g.position.copy(human.position).add(o); }); }); EYEL.visible = on; }
 
 /* ---------- the reach the person has: a see-through shell round the reaching shoulder (the hand's grip at full stretch), its outline bands, and its top and forward limits ---------- */
 const REACH = new THREE.Group(); human.add(REACH); REACH.visible = false;
@@ -295,5 +296,6 @@ function reachUI() { // the two person-panel rows: the reach shell, and the pers
   const box = $('cmpChips'); if (!box) return; const list = cmpList(), keys = ORDER.filter((k) => k !== S.persona), sig = keys.join('|') + (S.lang || '');
   if (box.dataset.sig !== sig) { box.dataset.sig = sig; box.replaceChildren(...keys.map((k) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.cmp = k; b.className = 'cmpchip'; const dot = document.createElement('i'); dot.style.background = cmpHex(k); b.append(dot, document.createTextNode(pLabel(PERSONAS[k]))); return b; })); }
   for (const b of box.children) b.setAttribute('aria-pressed', String(list.includes(b.dataset.cmp)));
-  const ch = $('cmpHint'); if (ch) ch.textContent = list.length ? L('나(차콜 눈높이선)와 고른 사람이 같은 자리에 겹쳐 보여요 · 점선은 각자의 눈높이 · ▶ 누르면 쓰는 자세로 바뀌어요', 'You (charcoal eye line) and the people picked, in the same place · dashed lines at each one\'s eye height · ▶ shows them in use') : L('여러 명을 켜서 나와 동시에 겹쳐 비교해요 (최대 4명)', 'Turn on several to compare with you at once (up to 4)');
+  { const row = $('cmpSpreadRow'); if (row) { row.hidden = !list.length; $('cmpSpread').value = S.cmpSpread || 0; $('cmpSpreadOut').textContent = `${S.cmpSpread || 0}%`; } }
+  const ch = $('cmpHint'); if (ch) ch.textContent = list.length ? (S.cmpSpread || 0) > 0 ? L('고른 사람이 내 오른쪽에 나란히 서요 · 점선은 각자의 눈높이 · 슬라이더를 0으로 하면 겹쳐 봐요', 'The people picked stand side by side on my right · dashed lines at each one\'s eye height · slide to 0 to overlap them') : L('나(차콜 눈높이선)와 고른 사람이 같은 자리에 겹쳐 보여요 · 점선은 각자의 눈높이 · 아래 슬라이더로 나란히 세워요 · ▶ 누르면 쓰는 자세로 바뀌어요', 'You (charcoal eye line) and the people picked, in the same place · dashed lines at each one\'s eye height · the slider below sets them side by side · ▶ shows them in use') : L('여러 명을 켜서 나와 동시에 겹쳐 비교해요 (최대 4명)', 'Turn on several to compare with you at once (up to 4)');
 }
