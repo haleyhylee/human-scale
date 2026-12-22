@@ -4968,7 +4968,7 @@ function loungeGeo(group, W, D, H, M) {
   const hg = new THREE.Group(); hg.position.copy(f.head); hg.rotation.x = f.ha; bg.add(hg); const h = rbIn(meshIn(hg));
   h(sw - 0.02, 0.3, 0.025, 0, 0.15, -0.06, wood, 0.012); h(sw - 0.08, 0.29, 0.1, 0, 0.15, 0, leather, cr); // the headrest shell and cushion
   for (const sx of [-1, 1]) { b(0.03, 0.07, 0.008, sx * sw * 0.25, bl - 0.03, -0.076, alu, 0.002); h(0.03, 0.07, 0.008, sx * sw * 0.25, 0.03, -0.076, alu, 0.002); } // the two metal straps behind, joining the headrest to the back
-  if (f.arms && group === holder) group.userData.loungeArms = { ax: sw / 2 + 0.035, y: f.arm + 0.015, z: -0.17 }; // where a sitter's hands rest
+  if (f.arms && group === holder) group.userData.loungeArms = { ax: sw / 2 + 0.035, y: f.arm + 0.035, z: -0.17 }; // where a sitter's hands rest
   if (f.arms) for (const sx of [-1, 1]) { // the arms on the seat's sides, leather pads on plywood
     const ax = sx * (sw / 2 + 0.035), z0 = -0.12, z1 = -0.12 - 0.42; rb(0.09, 0.022, 0.44, ax, f.arm - 0.035, (z0 + z1) / 2, wood, 0.01); rb(0.08, 0.04, 0.42, ax, f.arm - 0.005, (z0 + z1) / 2, leather, 0.018);
     const m = new THREE.Mesh(tubeGeo, new THREE.MeshStandardMaterial({ color: 0x1a1a1a })); seg(m, new V3(ax, f.arm - 0.045, -0.36), new V3(sx * (sw / 2 - 0.02), f.sp.y - 0.15, -0.38), 0.014); m.castShadow = true; m.userData.own = true; group.add(m);
