@@ -6709,26 +6709,29 @@ function crossGeo(group, W, D, H) {
 }
 function vrGeo(group, W, D, H) {
   const hh = S.A ? S.A.headH : 0.23, own = meshIn(group), ey = HEAD_MESH.eye[0] * hh, yc = ey + 0.004, fz = (x, y) => faceZ(x / hh, y / hh) * hh;
-  const w = W / 2, h = H / 2, bend = () => 0; // a flat-faced goggle
+  const w = W / 2, h = H / 2, bend = (x) => 4.2 * x * x; // the goggle curved round the face, its sides swept back
   let zb = -9; for (let x = -w + 0.01; x <= w - 0.01; x += 0.004) for (let y = yc - h + 0.006; y <= yc + h - 0.006; y += 0.004) { if (Math.abs(x) < 0.026 && y < yc - H * 0.05) continue; const z = fz(x, y); if (z > zb + bend(x)) zb = z + bend(x); } // the skin under the gasket, the nose left to its notch
   if (zb < -1) zb = HEAD_MESH.eye[1] * hh + 0.02;
   const gz = zb + 0.003, gd = 0.014, sh = new THREE.Shape(), r = h * 0.62, nw = 0.03, nh = H * 0.46; // a goggle: rounded right off at the corners, a deep arch for the nose
   sh.moveTo(-w + r, -h); sh.lineTo(-nw * 1.1, -h); sh.bezierCurveTo(-nw * 0.8, -h + nh * 0.9, nw * -0.3, -h + nh, 0, -h + nh); sh.bezierCurveTo(nw * 0.3, -h + nh, nw * 0.8, -h + nh * 0.9, nw * 1.1, -h); sh.lineTo(w - r, -h); sh.quadraticCurveTo(w, -h, w, -h + r); sh.lineTo(w, h - r * 0.7); sh.quadraticCurveTo(w, h, w - r * 0.7, h); sh.lineTo(-w + r * 0.7, h); sh.quadraticCurveTo(-w, h, -w, h - r * 0.7); sh.lineTo(-w, -h + r); sh.quadraticCurveTo(-w, -h, -w + r, -h);
-  const wrap = (g) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) - bend(p.getX(i))); p.needsUpdate = true; g.computeVertexNormals(); return g; };
+  const tess = (g0, mx) => { let g = g0.index ? g0.toNonIndexed() : g0, P = Array.from(g.attributes.position.array); for (let it = 0; it < 6; it++) { const out = []; let split = false; for (let i = 0; i < P.length; i += 9) { const a = P.slice(i, i + 3), b = P.slice(i + 3, i + 6), c = P.slice(i + 6, i + 9), d = (u, v) => Math.hypot(u[0] - v[0], u[1] - v[1], u[2] - v[2]), m = (u, v) => [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2, (u[2] + v[2]) / 2]; if (Math.max(d(a, b), d(b, c), d(c, a)) > mx) { split = true; const ab = m(a, b), bc = m(b, c), ca = m(c, a); out.push(...a, ...ab, ...ca, ...ab, ...b, ...bc, ...ca, ...bc, ...c, ...ab, ...bc, ...ca); } else out.push(...a, ...b, ...c); } P = out; if (!split) break; } const r = new THREE.BufferGeometry(); r.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); return r; }; // the flat faces cut fine, so the wrap can curve them
+  const wrap = (g0) => { const g = tess(g0, 0.012), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) - bend(p.getX(i))); p.needsUpdate = true; g.computeVertexNormals(); return g; };
   const ex = (dep, bev) => new THREE.ExtrudeGeometry(sh, { depth: dep, bevelEnabled: true, bevelSize: bev, bevelThickness: bev, bevelSegments: 4, curveSegments: 20, steps: 1 });
   const dark = mats.stemBlack, shell = new THREE.MeshPhysicalMaterial({ color: mats.foam.color, roughness: 0.35, clearcoat: 0.4 });
   part('가스켓', 'Face gasket'); own(wrap(ex(gd, 0.002).scale(0.96, 0.96, 1).translate(0, yc, gz)), new THREE.MeshStandardMaterial({ color: 0x2d2f33, roughness: 0.95 }));
-  part('본체', 'Visor'); const vd = D - gd - 0.014; own(wrap(ex(vd - 0.02, 0.02).scale(1, 1, 1).translate(0, yc, gz + gd + 0.022)), shell); // the visor, its front edges well rounded
-  own(wrap(ex(0.002, 0.001).scale(0.84, 0.78, 1).translate(0, yc + h * 0.06, gz + gd + vd + 0.0225)), new THREE.MeshPhysicalMaterial({ color: 0x15171a, roughness: 0.08, clearcoat: 1 })); // the dark glossy face plate on its front
-  const zf = gz + gd + vd + 0.026; for (const sx of [-1, 1]) for (const sy of [-1, 1]) own(new THREE.CylinderGeometry(0.004, 0.004, 0.002, 16).rotateX(Math.PI / 2).translate(sx * w * 0.6, yc + sy * h * 0.3, zf - bend(sx * w * 0.6)), dark); // the tracking cameras
+  part('본체', 'Visor'); const vd = D - gd - 0.014; own(wrap(ex(vd - 0.012, 0.009).scale(1, 1, 1).translate(0, yc, gz + gd + 0.011)), shell); // the visor, slim, its edges softly rounded
+  own(wrap(ex(0.002, 0.003).scale(0.95, 0.9, 1).translate(0, yc, gz + gd + vd + 0.0085)), new THREE.MeshPhysicalMaterial({ color: 0x15171a, roughness: 0.08, clearcoat: 1 })); // the dark glossy face plate on its front
+  const zf = gz + gd + vd + 0.011; for (const sx of [-1, 1]) for (const sy of [-1, 1]) own(new THREE.CylinderGeometry(0.004, 0.004, 0.002, 16).rotateX(Math.PI / 2).translate(sx * w * 0.6, yc + sy * h * 0.3, zf - bend(sx * w * 0.6)), dark); // the tracking cameras
   part('스트랩', 'Straps'); const c0 = new V3(0, HEAD_EGG.cy * hh, HEAD_EGG.cz * hh), on = (d, gap) => c0.clone().addScaledVector(d.normalize(), eggRay(d.x, d.y, d.z) * hh + gap);
   const ys = yc + 0.012, ring = []; // the back strap: level round the head at the visor's height, from one side of the visor to the other
   for (let k = 0; k <= 36; k++) { const ph = Math.PI / 2 + (k / 36) * Math.PI; let lo = -1.5, hi = 1.5, p; for (let it = 0; it < 22; it++) { const m = (lo + hi) / 2; p = on(new V3(Math.sin(ph), m, Math.cos(ph)), 0.006); if (p.y > ys) hi = m; else lo = m; } ring.push(p); }
-  for (const sx of [-1, 1]) { const b = ring[sx > 0 ? 0 : ring.length - 1], a = new V3(sx * (w - 0.006), ys, gz + 0.012 - bend(w)); own(tubeAlong([a, new V3(sx * Math.max(Math.abs(b.x) + 0.004, w - 0.008), ys, (a.z + b.z) / 2), b], 0.009, 12), dark); } // the arms off the visor's sides into the strap
-  own(tubeAlong(ring, 0.009, 60), dark);
+  const band = (pts, wd, th, mat) => { const crv = new THREE.CatmullRomCurve3(pts), n = 64, pos = [], idx = []; for (let i = 0; i <= n; i++) { const t = i / n, p = crv.getPoint(t), tg = crv.getTangent(t), o = new V3(p.x - c0.x, 0, p.z - c0.z).normalize(), b = new V3().crossVectors(tg, o).normalize(); for (const [u, v] of [[-1, 0], [1, 0], [1, -1], [-1, -1]]) { const q = p.clone().addScaledVector(b, u * wd / 2).addScaledVector(o, v * th); pos.push(q.x, q.y, q.z); } } for (let i = 0; i < n; i++) for (let k = 0; k < 4; k++) { const a0 = i * 4 + k, a1 = i * 4 + (k + 1) % 4, b0 = a0 + 4, b1 = a1 + 4; idx.push(a0, b0, a1, a1, b0, b1); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); own(g, Object.assign(mat.clone(), { side: THREE.DoubleSide })); }; // a flat strap lying on the head, its width upright
+  const strapM = new THREE.MeshStandardMaterial({ color: 0x1d1e21, roughness: 0.9 });
+  for (const sx of [-1, 1]) { const b = ring[sx > 0 ? 0 : ring.length - 1], a = new V3(sx * (w - 0.004), ys, gz + 0.006 - bend(w)); band([a, new V3(sx * Math.max(Math.abs(b.x) + 0.003, w - 0.006), ys, (a.z + b.z) / 2), b], 0.026, 0.004, shell); } // the side arms off the visor, in the shell's colour
+  band(ring, 0.03, 0.003, strapM); // the woven strap round the back of the head
+  { const pb = ring[18]; own(new RoundedBoxGeometry(0.075, 0.06, 0.016, 3, 0.007).translate(pb.x, pb.y, pb.z - 0.005), dark); } // the padded battery cradle at the back
   const top = []; for (let k = 0; k <= 30; k++) { const t = -1.15 + (k / 30) * 2.55; top.push(on(new V3(0, Math.cos(t), Math.sin(t)), 0.006)); } // over the crown, from the back strap to the visor's top
   top[top.length - 1] = new V3(0, yc + h, gz + 0.02); top.unshift(ring[18].clone());
-  own(tubeAlong(top, 0.008, 50), dark);
   part();
 }
 function helmetGeo(group, W, D, H) { // a shell that follows the skull a set gap out: low over the brow, down to the ears at the sides, lowest at the back
