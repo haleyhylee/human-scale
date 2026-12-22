@@ -6634,7 +6634,7 @@ function planHands() {
       const P0 = basePose(A, PP(), 0), el = P0.shR.clone().add(new V3(-0.03, -0.92 * A.upperArm, 0.1)), fd = bar.clone().sub(el).normalize();
       const wrR = jointSizes(limbProfiles(A, PERSONAS[S.persona])).wr, cx0 = HD.palmT / 2 + 0.011 * k, psMax = Math.min(deg(55), Math.acos(Math.min(1, Math.sqrt(Math.max(0, (wrR + 0.016 * k) ** 2 - cx0 * cx0)) / (0.58 * HD.palmLen)))); // no steeper across the palm than keeps its free end clear of the wrist
       const ps = Math.asin(clamp(-a.dot(fd), Math.sin(deg(15)), Math.sin(Math.max(deg(15), psMax)))), wv = fd.clone().addScaledVector(a, -fd.dot(a)).normalize();
-      const hz = new V3().crossVectors(UP, a).normalize(); if (hz.x * bar.x > 0) hz.negate(); // level across the handle, toward the body's middle
+      const hz = new V3().crossVectors(UP, a).normalize(); if (hz.x < 0) hz.negate(); // level across the handle, pointing in toward the body's middle (+x): the right hand sits on the handle's outer side
       const X = hz.multiplyScalar(0.95).add(new V3(0, -0.3, 0)); X.addScaledVector(a, -X.dot(a)).normalize(); /* a hammer grip: the palm against the handle's outer side facing in (the back of the hand out), the fingers down round under it, the thumb along its top toward the pan; never palm up */
       const wv2 = new V3().crossVectors(a, X).normalize(); if (wv2.y > 0) wv2.negate(); // the palm's length runs down across the handle
       const Y = a.clone().multiplyScalar(-Math.sin(ps)).addScaledVector(wv2, Math.cos(ps));
@@ -7044,7 +7044,7 @@ function handGoal(plan, s, P, sh) {
       const { W, pole, rc } = shoulderBagArm(A, P);
       return { F: handFrame(new V3(-s, 0, 0), new V3().subVectors(rc.wr, rc.el)), W, pole, hp: plan.hp };
     }
-    case 'hang': { if (!right) return null; const W = restWrist(A, P, s).add(new V3(s * Math.max(0, dims().D - 0.05) * 0.7, 0, 0)), rc = armIK(sh, W, A, new V3(s * 0.25, -0.3, -1)); return { F: handFrame(new V3(-s, 0, 0), new V3().subVectors(rc.wr, rc.el)), W, pole: new V3(s * 0.25, -0.3, -1), hp: plan.hp }; } // the right arm hangs, the bag in its hand
+    case 'hang': { if (!right) return null; const W = restWrist(A, P, s).add(A.seated ? new V3(s * 0.01, dims().H + 0.035, 0.06) /* seated (a wheelchair): held up over the thigh, its base clear of the lap */ : new V3(s * Math.max(0, dims().D - 0.05) * 0.7, 0, 0)), rc = armIK(sh, W, A, new V3(s * 0.25, -0.3, -1)); return { F: handFrame(new V3(-s, 0, 0), A.seated ? new V3(0, -1, 0.15) : new V3().subVectors(rc.wr, rc.el)), W, pole: new V3(s * 0.25, -0.3, -1), hp: plan.hp }; } // the right arm hangs, the bag in its hand (seated: the hand turned down, so the iron stays level over the lap)
     case 'clutch': { if (right) return null; /* the left hand, the pouch between it and the hip */ const W = restWrist(A, P, s).add(new V3(s * (dims().D + 0.004), 0, 0)), rc = armIK(sh, W, A, new V3(s * 0.25, -0.3, -1)); return { F: handFrame(new V3(-s, 0, 0), new V3().subVectors(rc.wr, rc.el)), W, pole: new V3(s * 0.25, -0.3, -1), hp: plan.hp }; }
     case 'palm': if (S.source === 'box' && S.look === 'cushion') { // a cushion compact: held up open on one palm at chin height, the mirror toward the face; the other hand dabs the puff on the cheek
         if (right) { // held up open on the palm just below the eyes and turned square to the face: its base tipped toward the face, its mirror side facing it
