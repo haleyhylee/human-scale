@@ -383,6 +383,18 @@ function reformerGeo(group, W, D, H) {
   for (const s of [-1, 1]) { const px = -W / 2 + 0.04, pz = cz + s * (D / 2 - 0.03); own(new THREE.CylinderGeometry(0.02, 0.02, 0.4, 12).translate(px, fh + 0.2, pz), al); own(new THREE.TorusGeometry(0.035, 0.008, 8, 16).translate(px + 0.03, fh + 0.4, pz), dark); own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(px + 0.03, fh + 0.37, pz), new V3(cx, ct + 0.12, pz - s * 0.05), new V3(cx + cw / 2 - 0.1, ct + 0.1, pz - s * 0.08)]), 20, 0.004, 6), dark); } // the pulley posts and straps
 }
 DETAIL.reformer = [];
+/* a desk-clamp arm rest: a C-clamp on the desk's front edge, a two-link swing arm under the desk top's level, a padded forearm cradle on a swivel, set level with the desk */
+function armrestGeo(group, W, D, H) {
+  const own = meshIn(group), al = steelM(), dark = new THREE.MeshStandardMaterial({ color: 0x232427, roughness: 0.6 }), pad = mats.foam, ty = H - 0.03;
+  own(new THREE.BoxGeometry(0.06, 0.012, 0.07).translate(0, 0.006, -0.035), dark); own(new THREE.BoxGeometry(0.06, 0.09, 0.012).translate(0, -0.039, 0.006), dark); own(new THREE.BoxGeometry(0.06, 0.012, 0.07).translate(0, -0.08, -0.035), dark); own(new THREE.CylinderGeometry(0.006, 0.006, 0.06, 10).translate(0, -0.05, -0.04), al); // the C-clamp round the desk edge: top jaw, back, bottom jaw and its screw
+  const p0 = new V3(0, -0.02, 0.03), p1 = new V3(-W * 0.18, -0.02, D * 0.45), p2 = new V3(W * 0.05, ty - 0.03, D * 0.75);
+  own(cylAt(new V3(0, -0.02, 0.006), p0, 0.012), al); own(cylAt(p0, p1, 0.011), al); own(new THREE.CylinderGeometry(0.016, 0.016, 0.03, 14).translate(p1.x, p1.y, p1.z), dark); own(cylAt(p1, new V3(p1.x, ty - 0.03, p1.z), 0.011), al); own(cylAt(new V3(p1.x, ty - 0.03, p1.z), p2, 0.011), al); // the swing arm, its joints
+  own(new THREE.CylinderGeometry(0.02, 0.02, 0.025, 14).translate(p2.x, ty - 0.02, p2.z), dark); // the swivel
+  const cw = Math.min(0.1, W * 0.4), cl = Math.min(0.26, D * 0.8), sh = new THREE.Shape(); sh.absarc(0, 0, cw / 2, Math.PI, 2 * Math.PI, false); sh.lineTo(cw / 2 - 0.008, 0); sh.absarc(0, 0, cw / 2 - 0.008, 0, -Math.PI, true); // a U trough
+  own(new THREE.ExtrudeGeometry(sh, { depth: cl, bevelEnabled: false, curveSegments: 16 }).translate(0, cw / 2, -cl / 2).translate(p2.x, ty - cw / 2 + 0.012, p2.z), pad); // the forearm cradle, its length toward the person
+}
+DETAIL.armrest = [];
+NEWK.add('armrest'); NEWGEO.armrest = armrestGeo;
 NEWK.add('ballfield'); NEWK.add('reformer'); Object.assign(NEWGEO, { ballfield: ballfieldGeo, reformer: reformerGeo });
 NEWK.add('checkout'); NEWK.add('delivbot'); NEWK.add('easel'); Object.assign(NEWGEO, { checkout: checkoutGeo, delivbot: delivbotGeo, easel: easelGeo });
 NEWK.add('softbox'); NEWK.add('cakedome'); NEWK.add('showcase'); NEWK.add('bookstand');
