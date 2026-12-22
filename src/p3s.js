@@ -280,6 +280,20 @@ function easelGeo(group, W, D, H) {
   own(new THREE.BoxGeometry(0.12, 0.03, 0.06).translate(0, ly + 0.01 + ch * Math.cos(lean) + 0.012, mz(ly) + 0.045 - ch * Math.sin(lean) + 0.0), wood); // the top clamp
 }
 DETAIL.easel = [];
+/* a swimming pool lane (or a whole pool of lanes) seen from the start end: the water level with the deck, the lane ropes of floats, the black lane line and T on the floor, a starting block at the head of each lane, the backstroke flags 5 m out */
+function poolGeo(group, W, D, H) {
+  const own = meshIn(group), n = S.style === 'six' ? 6 : 1, lw = 2.5, cz = -D / 2, water = new THREE.MeshPhysicalMaterial({ color: 0x5fb8de, roughness: 0.08, transparent: true, opacity: 0.85, clearcoat: 1 }), deck = new THREE.MeshStandardMaterial({ color: 0xe7e5df, roughness: 0.85 }), dark = new THREE.MeshStandardMaterial({ color: 0x1d2a44, roughness: 0.7 });
+  const pw = n * lw, L = D - 0.6; own(new THREE.BoxGeometry(W, 0.004, D).translate(0, 0.002, cz), deck); own(new THREE.BoxGeometry(pw, 0.004, L).translate(0, 0.005, -0.6 - L / 2), water); // the deck and the water
+  for (const e of [-1, 1]) own(new THREE.BoxGeometry(0.3, 0.03, L + 0.3).translate(e * (pw / 2 + 0.15), 0.015, -0.6 - L / 2), deck); own(new THREE.BoxGeometry(pw + 0.6, 0.03, 0.3).translate(0, 0.015, -0.45), deck); // the coping
+  const ropeM = [new THREE.MeshStandardMaterial({ color: 0xd8302c, roughness: 0.5 }), new THREE.MeshStandardMaterial({ color: 0xf2f2ee, roughness: 0.5 }), new THREE.MeshStandardMaterial({ color: 0x2d5fbf, roughness: 0.5 })];
+  for (let i = 1; i < n; i++) { const x = -pw / 2 + i * lw, k = Math.round(L / 0.12); for (let j = 0; j < k; j++) { const z = -0.6 - (j + 0.5) * (L / k), m = j * (L / k) < 5 || j * (L / k) > L - 5 ? 0 : (j % 2 ? 1 : 2); own(new THREE.CylinderGeometry(0.05, 0.05, 0.1, 10).rotateX(Math.PI / 2).translate(x, 0.03, z), ropeM[m]); } } // the lane ropes: red for the last 5 m at each end
+  for (let i = 0; i < n; i++) { const x = -pw / 2 + (i + 0.5) * lw; own(new THREE.BoxGeometry(0.25, 0.002, L - 4).translate(x, 0.008, -0.6 - L / 2), dark); own(new THREE.BoxGeometry(1, 0.002, 0.25).translate(x, 0.008, -0.6 - 2), dark); own(new THREE.BoxGeometry(1, 0.002, 0.25).translate(x, 0.008, -0.6 - L + 2), dark); // the lane line and its Ts
+    const bz = -0.6 + 0.0; own(new RoundedBoxGeometry(0.5, 0.06, 0.6, 2, 0.01).rotateX(0.17).translate(x, 0.72, bz - 0.05), mats.foam); own(new THREE.BoxGeometry(0.4, 0.68, 0.06).translate(x, 0.34, -0.35), new THREE.MeshStandardMaterial({ color: 0xbfc4c8, roughness: 0.4, metalness: 0.6 })); // the starting block: a tilted platform on its post
+    own(new THREE.BoxGeometry(0.3, 0.02, 0.2).translate(x, 0.7, bz - 0.33), dark); } // its lane number plate
+  for (const z of [-0.6 - 5, -0.6 - L + 5]) { for (const e of [-1, 1]) own(new THREE.CylinderGeometry(0.02, 0.02, 1.8, 8).translate(e * (pw / 2 + 0.25), 0.9, z), dark); own(new THREE.CylinderGeometry(0.004, 0.004, pw + 0.5, 6).rotateZ(Math.PI / 2).translate(0, 1.8, z), dark); for (let q = 0; q < Math.round(pw / 0.3); q++) { const fg = new THREE.BufferGeometry().setFromPoints([new V3(-0.1, 0, 0), new V3(0.1, 0, 0), new V3(0, -0.2, 0)]); fg.computeVertexNormals(); own(fg.translate(-pw / 2 + 0.15 + q * 0.3, 1.8, z), new THREE.MeshStandardMaterial({ color: q % 2 ? 0xffffff : 0xd8302c, side: THREE.DoubleSide })); } } // backstroke flags
+}
+DETAIL.pool = [];
+NEWK.add('pool'); NEWGEO.pool = poolGeo;
 NEWK.add('checkout'); NEWK.add('delivbot'); NEWK.add('easel'); Object.assign(NEWGEO, { checkout: checkoutGeo, delivbot: delivbotGeo, easel: easelGeo });
 NEWK.add('softbox'); NEWK.add('cakedome'); NEWK.add('showcase'); NEWK.add('bookstand');
 Object.assign(NEWGEO, { softbox: softboxGeo, cakedome: cakedomeGeo, showcase: showcaseGeo, bookstand: bookstandGeo });

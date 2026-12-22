@@ -6350,6 +6350,7 @@ function planHands() {
   S.plan = null;
   if (typeof sunLie === 'function' && (sunLie() || tentIn('lie'))) return; // lying back on a lounger or a motion bed, or in a tent: the hands rest on the body, nothing to press
   if (S.source === 'box' && S.look === 'loft' && S.A.seated) return;
+  if (S.source === 'box' && ['pool', 'softbox', 'delivbot', 'showcase', 'easel', 'checkout'].includes(S.look)) return; // standing by it, looking: nothing on it to press, the arms hang
   if (typeof salonSit === 'function' && salonSit()) return; // in the styling chair: the hands rest on the thighs // under a loft bed (at its desk or on the lower bunk): nothing on it to press, the hands rest on the thighs
   if (S.place === 'back' && kind() === 'bag') { S.plan = { kind: 'shoulderbag', hp: restPose() }; return; } // a bag on the shoulder: the arm hangs outside it
   if (S.place === 'head' || S.place === 'back') return; // worn: the hands rest
