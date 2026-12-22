@@ -1302,7 +1302,7 @@ function tick() {
   if (S.view === 'first') firstPerson(pose);
   else (isOrtho() ? controlsO : controlsP).update(dt); // the time since the last frame: the turntable turns as fast on a 120 Hz phone as on a 60 Hz screen
   { const bz = holder.userData.buzz; if (bz) bz.set(anim.played && S.mode === 'use' ? performance.now() / 1000 : -1); } // a pager buzzing while it plays
-  toiletLidStep(dt); canopyStep(dt); dwDoorStep(dt); handThingStep(); FOOT.k = FOOT.on ? anim.reach : 0; { const pd = holder.userData.pedal; if (pd) pd.g.rotation.x = deg(10) * (FOOT.on ? anim.reach : 0); }
+  toiletLidStep(dt); canopyStep(dt); dwDoorStep(dt); trayStep(dt); handThingStep(); FOOT.k = FOOT.on ? anim.reach : 0; { const pd = holder.userData.pedal; if (pd) pd.g.rotation.x = deg(10) * (FOOT.on ? anim.reach : 0); }
   drawScene(true);
   updateOverlay(pose);
   if (ghostWait && anim.phase !== 'reach' && !--ghostWait) S.autoGhost = hiddenByPerson(); // not while the hands are on their way: judged where they end up

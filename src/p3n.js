@@ -1417,9 +1417,11 @@ const sunFlex = () => -(90 - (sunLay().a * 180) / Math.PI); // the trunk laid ba
 const patioChairZ = () => -S.d / 2000 + Math.max(S.w, S.d) / 2000 + 0.28; // the front chair's middle (product's own frame)
 const saunaSit = () => S.source === 'box' && (S.look === 'hsauna' || S.look === 'sauna') && S.mode === 'use' && !carried() && S.place === 'floor';
 const boothSit = () => S.source === 'box' && S.look === 'booth' && S.mode === 'use' && !carried() && S.place === 'floor';
+const planeSit = () => S.source === 'box' && S.look === 'plane' && S.mode === 'use' && !carried() && S.place === 'floor';
 const campSit = () => S.source === 'box' && S.look === 'campchair' && S.mode === 'use' && S.place === 'floor';
 function seatSpecial(A) { // set the seat up for these two; true when done
   const k = S.scale;
+  if (planeSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: (PLANE.seat - 0.01) * k, hipZ: 0, seatEdge: 0.34 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // in my seat
   if (boothSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: BOOTH_SEAT * k, hipZ: 0, seatEdge: 0.3 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // on the study chair at the desk
   if (saunaSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: (S.look === 'sauna' ? SAUNA.seat : HSAUNA.seat) * k, hipZ: 0, seatEdge: 0.22 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // on the stool or the bench inside
   if (vanSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: VAN_STOOL * k, hipZ: 0, seatEdge: 0.15 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // on the stool at the vanity
@@ -1450,6 +1452,7 @@ function placeSpecial() { // after the usual layout: on the lounger's cushion wi
   else if (campSit()) { at = new V3(0, 0, -S.d / 1000 + CAMP.zs + 0.02 + 0.074 * S.A.H / S.scale); ry = 0; } // the back against the sling's back (the hips as far ahead of it as this body is deep behind them), facing out
   else if (patioSit()) at = new V3(0, 0, patioChairZ() + 0.09); // the hips a little back on the seat
   else if (loftDeskSit()) { holder.updateMatrixWorld(true); const lk = [S.persona, S.height, S.bmi, S.pkey, S.h, S.w, S.d, S.scale, JSON.stringify(S.det || {})].join('|'); if (lk !== S._loftKey) { S._loftKey = lk; S.loftBack = 0; } const w = holder.localToWorld(new V3(0, 0, loftDeskFront() + 0.2 * S.scale + (S.loftBack || 0))); /* sat back when too tall to bend under the deck at the desk */ if (human.parent) human.parent.worldToLocal(w); human.position.z = w.z; GAP_NOW = null; return; } // at the desk under the deck, as far from its edge as at any desk, the chair with them
+  if (planeSit()) { const me = planeMine(S.w / 1000, S.d / 1000); at = new V3(me.x * S.scale, 0, (me.zb + 0.13) * S.scale); ry = 0; } // back in my seat, facing the seat in front
   if (boothSit()) { at = new V3(0, 0, (boothSeatZ(S.d / 1000) + 0.1) * S.scale); ry = Math.PI; } // back on the chair, facing the desk
   if (saunaSit()) { at = new V3(0, 0, -S.d / 1000 * S.scale + (S.look === 'sauna' ? 0.04 + SAUNA.back : 0.022 + HSAUNA.back) * S.scale); ry = 0; } // back on the seat, facing the door
   if (!at) return;
@@ -1559,7 +1562,7 @@ function foldchairGeo(group, W, D, H) {
 DETAIL.foldchair = [{ k: 'fold', ko: '상태', en: 'State', opts: [['open', '펼침', 'Open'], ['fold', '접힘', 'Folded']], def: 'open', apply: true }];
 const foldSit = () => S.source === 'box' && S.look === 'foldchair' && S.mode === 'use' && S.place === 'floor' && dv('fold') !== 'fold';
 NEWK.add('rollator'); NEWK.add('foldchair'); NEWGEO.rollator = rollatorGeo; NEWGEO.foldchair = foldchairGeo;
-const restSit = () => campSit() || foldSit() || vanSit() || (S.source === 'box' && ['display', 'dispwall'].includes(S.look) && S.mode === 'use'); // also: stood looking at a display, nothing to reach for // sat in the product chair itself: the hands rest on the thighs, the back upright
+const restSit = () => planeSit() || campSit() || foldSit() || vanSit() || (S.source === 'box' && ['display', 'dispwall'].includes(S.look) && S.mode === 'use'); // also: stood looking at a display, nothing to reach for // sat in the product chair itself: the hands rest on the thighs, the back upright
 
 /* ---------- batch I: CD players, a turntable, a ring binder, display stands, a vanity ---------- */
 const PAPER_COLS = [0xf2d7c9, 0xcfe0e8, 0xe9e3c8, 0xd9d0e6, 0xf4f1ea, 0xc9dccb, 0xe8c4c4, 0x2f3a4a];

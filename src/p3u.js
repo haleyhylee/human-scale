@@ -637,3 +637,35 @@ function coatstandGeo(group, W, D, H) {
 }
 DETAIL.coatstand = [];
 Object.assign(NEWGEO, { coatstand: coatstandGeo });
+/* economy airline seats: my seat, the one on my right, and the one in front of mine (31-32" pitch). Seats face +z; I sit in mine with the
+   armrests either side; the tray on the seat in front folds down on Play (holder.userData.tray). The middle armrest can be raised */
+const PLANE = { sw: 0.44, aw: 0.05, pitch: 0.81, seat: 0.45, cd: 0.47, rec: 0.26 };
+const planeMine = (W, D) => ({ x: (PLANE.sw + PLANE.aw) / 2, zb: -D + 0.2 }); // my seat: on the left of the row as seen from behind = +x (my right hand is -x)
+function planeGeo(group, W, D, H) {
+  const own = meshIn(group), P = PLANE, me = planeMine(W, D), cush = Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.85 }), { color: mats.foam.color }), shell = new THREE.MeshStandardMaterial({ color: 0x9aa0a6, roughness: 0.5 }), dark = new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.6 }), steel = new THREE.MeshStandardMaterial({ color: 0xb6bbc1, metalness: 0.7, roughness: 0.35 });
+  const seat = (xc, zb, front) => {
+    own(new RoundedBoxGeometry(P.sw, 0.11, P.cd, 3, 0.03).translate(xc, P.seat - 0.055, zb + P.cd / 2), cush); // the cushion
+    own(new RoundedBoxGeometry(P.sw, 0.04, P.cd - 0.04, 2, 0.01).translate(xc, P.seat - 0.13, zb + P.cd / 2), shell); // the pan under it
+    const bk = new THREE.Group(); bk.position.set(xc, P.seat - 0.02, zb); bk.rotation.x = -P.rec; group.add(bk); const ob = meshIn(bk); // the back, reclined
+    ob(new RoundedBoxGeometry(P.sw, 0.62, 0.09, 3, 0.03).translate(0, 0.33, -0.03), cush); ob(new RoundedBoxGeometry(P.sw * 0.86, 0.2, 0.1, 3, 0.04).translate(0, 0.72, -0.015), cush); // the back and its headrest
+    ob(new RoundedBoxGeometry(P.sw + 0.006, 0.66, 0.03, 2, 0.01).translate(0, 0.34, -0.085), shell); // its rear shell
+    if (front) { ob(new RoundedBoxGeometry(0.22, 0.13, 0.012, 2, 0.004).translate(0, 0.62, -0.104), dark); // the seat-back screen
+      ob(new RoundedBoxGeometry(P.sw * 0.8, 0.1, 0.012, 2, 0.004).translate(0, 0.08, -0.104), dark); // the seat pocket
+      const tp = new THREE.Group(), ty = 0.27; tp.position.set(xc, P.seat - 0.02 + ty * Math.cos(P.rec), zb - 0.105 - ty * Math.sin(P.rec)); tp.rotation.x = -P.rec; group.add(tp); const ot = meshIn(tp); // the tray: hinged on two arms from the seat's sides
+      ot(new RoundedBoxGeometry(0.4, 0.27, 0.016, 2, 0.006).translate(0, 0.15, -0.012), shell); ot(new THREE.BoxGeometry(0.06, 0.012, 0.01).translate(0, 0.27, -0.022), dark); // the tray, its latch
+      for (const sx of [-1, 1]) ot(new THREE.BoxGeometry(0.012, 0.16, 0.012).translate(sx * (P.sw / 2 - 0.008), 0.06, -0.01), steel); // its arms
+      group.userData.tray = { g: tp, up: -P.rec, down: -Math.PI / 2 }; }
+    for (const sx of [-1, 1]) own(rodGeo(new V3(xc + sx * 0.15, 0, zb + 0.05), new V3(xc + sx * 0.15, P.seat - 0.15, zb + 0.15), 0.016), steel); // the legs to the track
+    for (const sx of [-1, 1]) own(rodGeo(new V3(xc + sx * 0.15, 0, zb + P.cd - 0.03), new V3(xc + sx * 0.15, P.seat - 0.15, zb + P.cd - 0.1), 0.016), steel);
+  };
+  const arm = (x, zb, up) => { const g = new THREE.Group(); g.position.set(x, P.seat + 0.02, zb + 0.02); group.add(g); if (up) g.rotation.x = -Math.PI / 2 + P.rec; const o = meshIn(g); // an armrest on its pivot at the back
+    o(new RoundedBoxGeometry(P.aw, 0.05, 0.42, 2, 0.015).translate(0, 0.2, 0.2), shell); o(new RoundedBoxGeometry(P.aw * 0.8, 0.2, 0.05, 2, 0.01).translate(0, 0.08, 0.0), shell); };
+  const mid = DET_ON && dv('midarm') === 'up';
+  for (const zb of [me.zb]) { seat(me.x, zb, false); seat(-me.x, zb, false); arm(me.x + (P.sw + P.aw) / 2, zb, false); arm(0, zb, mid); arm(-me.x - (P.sw + P.aw) / 2, zb, false); } // my row: me and my neighbour
+  const zf = me.zb + P.pitch; seat(me.x, zf, true); arm(me.x + (P.sw + P.aw) / 2, zf, false); arm(me.x - (P.sw + P.aw) / 2, zf, false); // the seat in front of mine
+  own(new THREE.BoxGeometry(W + 0.2, 0.012, D + 0.2).translate(0, 0.006, -D / 2), new THREE.MeshStandardMaterial({ color: 0x5d636b, roughness: 0.95 })); // the cabin carpet
+}
+DETAIL.plane = [{ k: 'midarm', ko: '가운데 팔걸이', en: 'Middle armrest', opts: [['down', '내림', 'Down'], ['up', '올림', 'Up']], def: 'down' }];
+Object.assign(NEWGEO, { plane: planeGeo });
+const TRAY = { a: null };
+function trayStep(dt) { const t = holder.userData.tray; if (!t) return; const want = anim.played ? 1 : 0, a = TRAY.a ?? want, n = reduceMotion ? want : a + Math.sign(want - a) * Math.min(Math.abs(want - a), dt / 0.8); TRAY.a = n; const e = n * n * (3 - 2 * n); t.g.rotation.x = t.up + (t.down - t.up) * e; }
