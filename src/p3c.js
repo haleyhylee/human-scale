@@ -90,6 +90,7 @@ const plateUp = () => S.source === 'box' && (S.shape === 'plate' || S.pkey === '
 const plateHeld = () => S.source === 'box' && (S.shape === 'plate' || S.pkey === 'disc' || (S.look === 'cushion' && S.style === 'shadow' && +(dv('pans') ?? 4) >= 6)) && S.place === 'hand'; // (a big eyeshadow palette, too: held up like a book or a card, its shades toward the eyes) // held up like a sheet, its top face (the image) toward the eyes // a plate hangs flat on the wall, its thickness out from it
 const NO_AIR = ['styler', 'fridge', 'standac', 'wallac', 'kiosk']; // big appliances never float
 const wallOk = () => S.source === 'box' && ((S.look === 'shelf' && dv('mount') === 'wall') || S.look === 'tv' || S.look === 'paper' || S.look === 'window' || S.look === 'frame' || S.look === 'wallac' || (PRESETS[S.pkey] && PRESETS[S.pkey].place === 'wall') || S.shape === 'plate' || !!S.screen || isProp()); // a sheet, a plate or a screen can hang on a wall; so can a plain mockup solid (a thin cylinder: a wall clock)
+const HOCKEY = { flex: 42, squat: 0.12 }; // the ready stance: the hips hinged about 40 deg, knees bent
 const POLE_LOOKS = ['stickvac', 'broom', 'mop', 'squeegee', 'hstick'];
 const umbOpenL = () => S.look === 'umbrellaL' && S.source === 'box' && anim.played; // a long umbrella opened: held upright by its crook's straight, like a pole
 const poleHeld = () => (POLE_LOOKS.includes(S.look) || umbOpenL()) && S.source === 'box' && !!holder.userData.grip;
@@ -6435,8 +6436,9 @@ function planHands() {
     const sdfP = (x, y, z) => { const q = new V3(x, y, z).sub(c); q.addScaledVector(axh, -q.dot(axh)); return q.length() - rr; };
     const f = HD.fingers.map((g) => solveClear({ sdf3: sdfP }, new V3(0, g.y, g.z), UP, FAX, g.L, g.r, [95, 105, 85]));
     const hp = { f, ...thumbRest(HD, sdfP, f, new V3(0.55, 0.45, -0.7), c.clone().add(new V3(0, -0.01, -0.03))) };
-    if (gp.two && !A.seated) { const F1 = Fr(1), shL = new V3(A.shJX || 0.17, 0.79 * A.H, 0), reach = (A.upperArm + A.forearm) * 0.95; let t2 = gp.two * k; while (S.look !== 'hstick' && t2 > 0.1 * k && top.clone().addScaledVector(axH, t2).sub(inHand(F1, c)).distanceTo(shL) > reach) t2 -= 0.005; // the lower hand as far down the pole as the arm reaches standing, so it closes round the pole
-      S.plan = { kind: 'bar2', hp, side: (s) => { const Fs = Fr(s); return { F: Fs, W: top.clone().addScaledVector(axH, s < 0 ? 0 : t2).sub(inHand(Fs, c)) }; } }; }
+    if (gp.two && !A.seated) { const F1 = Fr(1), shL = new V3(A.shJX || 0.17, 0.79 * A.H, 0), reach = (A.upperArm + A.forearm) * 0.95; let t2 = gp.two * k; while (S.look !== 'hstick' && t2 > 0.1 * k && top.clone().addScaledVector(axH, t2).sub(inHand(F1, c)).distanceTo(shL) > reach) t2 -= 0.005;
+      if (S.look === 'hstick') { const fl = deg(HOCKEY.flex), shR = new V3(-(A.shJX || 0.17), A.hipY - HOCKEY.squat * A.H / 1.72 + A.torso * 0.94 * Math.cos(fl), A.torso * 0.94 * Math.sin(fl)), FR = Fr(-1); while (t2 > 0.15 * k && top.clone().addScaledVector(axH, t2).sub(inHand(FR, c)).distanceTo(shR) > reach * 0.97) t2 -= 0.005; } // the lower (right) hand as far down as the hinged body lets it, up to 40% // the lower hand as far down the pole as the arm reaches standing, so it closes round the pole
+      S.plan = { kind: 'bar2', hp, side: (s) => { const Fs = Fr(s); return { F: Fs, W: top.clone().addScaledVector(axH, (gp.topL ? s > 0 : s < 0) ? 0 : t2).sub(inHand(Fs, c)) }; } }; }
     else S.plan = { kind: 'bar', hp, F: F0, W: top.clone().sub(inHand(F0, c)), sh: { sdf3: sdfP } };
     S.pressLocal = top;
   } else if (['rollator', 'luggage', 'trolley', 'stroller', 'cart', 'shoptrolley', 'wagon', 'boxcart', 'handtruck', 'umbrellaL', 'cane', 'golfclub', 'kick', 'rail', 'crutch', 'barre', 'conveyor'].includes(S.look) && S.source === 'box') { // the trolley handle's bar in an overhand grip, fingers wrapped round it (a stroller's in both hands)
