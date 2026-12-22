@@ -115,16 +115,19 @@ function deskphoneGeo(group, W, D, H) {
   // the handset: two cups (flat faces with grilles turned down, straight sides, a rounded shoulder narrowing into the neck), joined by an oval bar that arches between them
   const hs = new THREE.Group(); hs.position.set(0, barY, hz); group.add(hs); const hm = meshIn(hs), ex = hl / 2 - 0.034, cy = hy + bv + 0.018 - barY; // cup centre x, its centre y (relative)
   const cb = cy - 0.019, CR = 0.03, cupP = [[0, 0], [CR - 0.004, 0], [CR - 0.001, 0.0012], [CR, 0.004], [CR, 0.013], [CR - 0.0012, 0.019], [CR - 0.004, 0.025], [CR - 0.009, 0.0305], [CR - 0.0145, 0.0345], [0.0135, 0.037], [0.0125, 0.039]].map(([x, y]) => new THREE.Vector2(x, y)), ct = cb + 0.039; // the cup's outline from the middle of its face up to its neck
-  { // the handset as one piece: a section swept along a C from the ear cup's face, up its neck, over the grip and down into the mouth cup, its radius swelling into each cup
-    const curve = new THREE.CatmullRomCurve3([new V3(-ex, cb, 0), new V3(-ex, cb + 0.018, 0), new V3(-ex + 0.004, ct, 0), new V3(-ex + 0.03, ct + 0.015, 0), new V3(0, ct + 0.019, 0), new V3(ex - 0.03, ct + 0.015, 0), new V3(ex - 0.004, ct, 0), new V3(ex, cb + 0.018, 0), new V3(ex, cb, 0)], false, 'centripetal');
-    const L = curve.getLength(), NS = 120, NR = 32, rG = 0.0125, rad = (d) => { const e = Math.min(d, L - d), u = clamp((e - 0.024) / 0.026, 0, 1), k = 0.5 - 0.5 * Math.cos(Math.PI * u); const rc = e < 0.004 ? CR - 0.004 + e : CR; return rc + (rG - rc) * k; }; // d: distance along; the cup full for 24 mm, then easing into the grip over 26 mm
-    const pos = [], idx = [], B = new V3(0, 0, 1);
-    for (let i = 0; i <= NS; i++) { const u = i / NS, c = curve.getPointAt(u), T = curve.getTangentAt(u), N = new V3().crossVectors(B, T).normalize(), r = rad(u * L), zs = 0.92 + 0.33 * (1 - (r - rG) / (CR - rG)); // the grip a little deeper than wide (1.25), the cups 0.92
-      for (let j = 0; j < NR; j++) { const a = (j / NR) * Math.PI * 2; pos.push(c.x + N.x * r * Math.cos(a), c.y + N.y * r * Math.cos(a), c.z + r * zs * Math.sin(a)); } }
-    for (let i = 0; i < NS; i++) for (let j = 0; j < NR; j++) { const a = i * NR + j, b2 = i * NR + (j + 1) % NR, c2 = a + NR, d2 = b2 + NR; idx.push(a, c2, b2, b2, c2, d2); }
-    for (const [i0, flip] of [[0, true], [NS, false]]) { const ci = pos.length / 3, c = curve.getPointAt(i0 / NS); pos.push(c.x, c.y, c.z); for (let j = 0; j < NR; j++) { const a = i0 * NR + j, b2 = i0 * NR + (j + 1) % NR; if (flip) idx.push(ci, a, b2); else idx.push(ci, b2, a); } } // the flat cup faces
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); hm(g, mats.foam);
-    for (const s of [-1, 1]) { hm(new THREE.CylinderGeometry(CR * 0.62, CR * 0.62, 0.0012, 32).translate(s * ex, cb - 0.0005, 0), dk); for (let i = 0; i < (s < 0 ? 7 : 1); i++) { const a = (i / 6) * Math.PI * 2, rr = i ? 0.008 : 0; hm(new THREE.CylinderGeometry(0.0017, 0.0017, 0.0016, 10).translate(s * ex + rr * Math.cos(a), cb - 0.0009, rr * Math.sin(a)), mats.foam); } } } // the grille discs on the faces
+  { // the handset as one smooth piece, like the classic one: a straight bar whose ends bend down (radius rr) into the two cups; a rounded-square
+    // section swept along that path, small through the bar, swelling down each end into the wide cup with its flat face (and grille) underneath
+    const ctp = cb + 0.05, rr = 0.022, v = ctp - rr - cb, aL = Math.PI / 2 * rr, sL = 2 * (ex - rr), L = 2 * (v + aL) + sL;
+    const half = (d) => { if (d < v) return [new V3(-ex, cb + d, 0), new V3(0, 1, 0)]; if (d < v + aL) { const th = (d - v) / rr; return [new V3(-ex + rr - rr * Math.cos(th), ctp - rr + rr * Math.sin(th), 0), new V3(Math.sin(th), Math.cos(th), 0)]; } return [new V3(-ex + rr + (d - v - aL), ctp, 0), new V3(1, 0, 0)]; };
+    const at = (d) => { if (d <= L / 2) return half(d); const [p, t] = half(L - d); return [new V3(-p.x, p.y, 0), new V3(t.x, -t.y, 0)]; };
+    const sm = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, aG = 0.012, bG = 0.0155, aC = CR, bC = 0.028;
+    const size = (d) => { const e = Math.min(d, L - d), k = sm((e - 0.012) / 0.034), ch = 0.9 + 0.1 * sm(e / 0.005), mid = 1 + 0.004 * Math.sin(Math.PI * clamp((d - v - aL) / sL, 0, 1)) / aG; return [(aC + (aG - aC) * k) * ch, (bC + (bG - bC) * k) * ch, mid]; }; // the face edge eased round (ch); the bar a touch fuller in the middle
+    const NS = 160, NR = 40, nE = 3.2, pos = [], idx = [], ring = (d, out) => { const [c, T] = at(d), N = new V3(-T.y, T.x, 0), [ah, bh, m] = size(d); for (let j = 0; j < NR; j++) { const q = (j / NR) * Math.PI * 2, cq = Math.cos(q), sq = Math.sin(q), u = Math.sign(cq) * Math.pow(Math.abs(cq), 2 / nE) * ah * m, w = Math.sign(sq) * Math.pow(Math.abs(sq), 2 / nE) * bh * m; out.push(c.x + N.x * u, c.y + N.y * u, w); } return c; };
+    for (let i = 0; i <= NS; i++) ring((i / NS) * L, pos);
+    for (let i = 0; i < NS; i++) for (let j = 0; j < NR; j++) { const a2 = i * NR + j, b2 = i * NR + (j + 1) % NR; idx.push(a2, b2, a2 + NR, b2, b2 + NR, a2 + NR); }
+    for (const d of [0, L]) { const base = pos.length / 3, c = ring(d, pos); pos.push(c.x, c.y, 0); for (let j = 0; j < NR; j++) idx.push(base + NR, base + j, base + (j + 1) % NR); } // the flat faces (own vertices, so their edges stay crisp)
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); hm(g, Object.assign(mats.foam.clone(), { side: THREE.DoubleSide }));
+    for (const s of [-1, 1]) { hm(new THREE.CylinderGeometry(CR * 0.55, CR * 0.55, 0.0012, 32).translate(s * ex, cb - 0.0005, 0), dk); for (let i = 0; i < (s < 0 ? 7 : 1); i++) { const a = (i / 6) * Math.PI * 2, rr2 = i ? 0.008 : 0; hm(new THREE.CylinderGeometry(0.0017, 0.0017, 0.0016, 10).translate(s * ex + rr2 * Math.cos(a), cb - 0.0009, rr2 * Math.sin(a)), mats.foam); } } } // the grille discs on the faces
   // the cord: coils from the mouth end down to the body's left side
   const a0 = new V3(-ex - CR + 0.001, barY + cb + 0.008, hz), a1 = new V3(-bw / 2 - 0.004, hy * 0.35, -D * 0.82), pts = []; for (let i = 0; i <= 300; i++) { const u = i / 300, c = a0.clone().lerp(a1, u).add(new V3(-0.02 * Math.sin(u * Math.PI), 0, 0)), a = u * Math.PI * 2 * 18; pts.push(c.add(new V3(Math.cos(a) * 0.006, Math.sin(a) * 0.006, 0))); }
   own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 700, 0.0016, 5), mats.foam);
@@ -443,6 +446,23 @@ function tapegunGeo(group, W, D, H) {
   const strip = (y0, z0, y1, z1) => { const l = Math.hypot(y1 - y0, z1 - z0), g = new THREE.PlaneGeometry(tw, l).rotateX(Math.atan2(z1 - z0, y1 - y0)); own(g.translate(0, (y0 + y1) / 2, (z0 + z1) / 2), new THREE.MeshStandardMaterial({ color: 0xc89a56, roughness: 0.35, transparent: true, opacity: 0.8, side: THREE.DoubleSide })); };
   strip(yc - R * 0.2, zc + R * 0.98, ry + 0.004, rz + 0.0115); strip(ry, rz + 0.0112, ry - 0.026, -0.002);
 }
+/* an instant-noodle cup: a tapered paper cup with a rolled rim, white inside, a printed band near the top; a foil-paper lid sealed on the rim with
+   its pull tab at the front */
+function cupnoodleGeo(group, W, D, H) {
+  const own = meshIn(group), R = Math.min(W, D) / 2, rb = R * 0.74, t = 0.0012, cz = -D / 2, V2 = THREE.Vector2, white = new THREE.MeshStandardMaterial({ color: 0xf6f4ef, roughness: 0.8, side: THREE.DoubleSide });
+  const body = Object.assign(mats.foam.clone(), { side: THREE.DoubleSide }), rr = (y) => rb + (R - rb) * (y / H);
+  own(new THREE.LatheGeometry([new V2(rb - 0.003, 0), new V2(rb, 0.003), new V2(rr(H - 0.004), H - 0.004)], 64).translate(0, 0, cz), body); // the printed outside
+  own(new THREE.LatheGeometry([new V2(rr(H - 0.004) - t, H - 0.004), new V2(rb - t, 0.004), new V2(0, 0.004)], 64).translate(0, 0, cz), white); // white inside
+  own(new THREE.CylinderGeometry(rb - 0.003, rb - 0.003, 0.001, 48).translate(0, 0.0005, cz), white); // the foot
+  own(new THREE.CylinderGeometry(rr(H * 0.86) + 0.0004, rr(H * 0.66) + 0.0004, H * 0.2, 64, 1, true).translate(0, H * 0.76, cz), white); // a band round the top of the print
+  own(new THREE.TorusGeometry(R - 0.001, 0.0022, 8, 64).rotateX(Math.PI / 2).translate(0, H - 0.002, cz), white); // the rolled rim
+  const lid = new THREE.MeshStandardMaterial({ color: 0xe9e6df, roughness: 0.45, metalness: 0.25 }), sh = new THREE.Shape(); sh.absarc(0, 0, R + 0.0015, 0, Math.PI * 2);
+  own(new THREE.ExtrudeGeometry(sh, { depth: 0.0008, bevelEnabled: false, curveSegments: 48 }).rotateX(-Math.PI / 2).translate(0, H + 0.0002, cz), lid); // the sealed lid
+  { const tb = new THREE.Shape(), tw = R * 0.32; tb.moveTo(-tw / 2, 0); tb.lineTo(tw / 2, 0); tb.lineTo(tw * 0.32, 0.016); tb.quadraticCurveTo(0, 0.02, -tw * 0.32, 0.016); tb.closePath(); own(new THREE.ExtrudeGeometry(tb, { depth: 0.0008, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(0, H + 0.0002, cz + R - 0.002), lid); } // the pull tab, out past the rim toward you
+  group.userData.ctrlPt = new V3(0, H + 0.002, cz + R + 0.01);
+}
+DETAIL.cupnoodle = [MAT_ROW];
+NEWK.add('cupnoodle'); NEWGEO.cupnoodle = cupnoodleGeo;
 NEWK.add('tapegun'); NEWK.add('penhold'); NEWK.add('cardhold'); NEWK.add('nameplate'); NEWK.add('calc'); NEWK.add('pbank'); NEWK.add('spice'); NEWK.add('deskphone'); NEWK.add('wboard'); NEWK.add('pscreen'); NEWK.add('vitrine'); NEWK.add('doorhook'); NEWK.add('winac'); NEWK.add('sbar'); NEWK.add('hifi'); NEWK.add('bookcase'); NEWK.add('magrack'); NEWK.add('wclock'); NEWK.add('extg'); NEWK.add('cctv'); NEWK.add('chime'); NEWK.add('rose');
 Object.assign(NEWGEO, { tapegun: tapegunGeo, penhold: penholdGeo, cardhold: cardholdGeo, nameplate: nameplateGeo, calc: calcGeo, pbank: pbankGeo, spice: spiceGeo, deskphone: deskphoneGeo, wboard: wboardGeo, pscreen: pscreenGeo, vitrine: vitrineGeo, doorhook: doorhookGeo, winac: winacGeo, sbar: sbarGeo, hifi: hifiGeo, bookcase: bookcaseGeo, magrack: magrackGeo, wclock: wclockGeo, extg: extgGeo, cctv: cctvGeo, chime: chimeGeo, rose: roseGeo });
 NAT_COL.extg = NAT_EXTG;
