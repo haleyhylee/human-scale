@@ -338,10 +338,10 @@ DETAIL.steamer = [];
 /* a phone and study booth: a one-person pod, a glass door that opens on Play, a desk shelf, a stool, a fan and light in the roof */
 function boothGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, t = 0.05, fm = mats.foam, felt = new THREE.MeshStandardMaterial({ color: 0x6f747a, roughness: 1 });
-  kit(group, fm).box(W, 0.06, D, 0, 0.03, cz, 0, 0.01); kit(group, fm).box(W, 0.12, D, 0, H - 0.06, cz, 0, 0.01); // floor and roof
+  kit(group, fm).box(W, 0.012, D, 0, 0.006, cz, 0, 0.004); kit(group, fm).box(W, 0.12, D, 0, H - 0.06, cz, 0, 0.01); // a thin floor (the feet stand on it, not in it) and the roof
   for (const s of [-1, 1]) kit(group, fm).box(t, H - 0.18, D, s * (W / 2 - t / 2), H / 2, cz, 0, 0.006); kit(group, fm).box(W - 2 * t, H - 0.18, t, 0, H / 2, -D + t / 2, 0, 0.006); // the side walls, the back
   for (const s of [-1, 1]) own(new THREE.PlaneGeometry(D - t, H - 0.2).rotateY(-s * Math.PI / 2).translate(s * (W / 2 - t - 0.001), H / 2, cz), felt); own(new THREE.PlaneGeometry(W - 2 * t, H - 0.2).translate(0, H / 2, -D + t + 0.001), felt); // acoustic felt inside
-  kit(group, new THREE.MeshStandardMaterial({ color: 0xc8a57a, roughness: 0.6 })).box(W - 2 * t, 0.03, 0.42, 0, 0.74, -D + t + 0.21, 0, 0.005); // the desk shelf
+  kit(group, new THREE.MeshStandardMaterial({ color: 0xc8a57a, roughness: 0.6 })).box(W - 2 * t, 0.03, BOOTH_DESK, 0, 0.74, -D + t + BOOTH_DESK / 2, 0, 0.005); // the desk shelf
   { const sz = boothSeatZ(D), sy = BOOTH_SEAT, pad = new THREE.MeshStandardMaterial({ color: 0x3d4247, roughness: 0.9 }); // a padded study chair: seat, backrest on a spine, gas column, five-star base on castors
     own(new RoundedBoxGeometry(0.46, 0.07, 0.44, 3, 0.03).translate(0, sy - 0.035, sz), pad); own(new THREE.CylinderGeometry(0.025, 0.025, sy - 0.13, 14).translate(0, (sy - 0.07 + 0.06) / 2, sz), mats.metal);
     const bz = sz + 0.25; own(new RoundedBoxGeometry(0.44, 0.42, 0.07, 3, 0.03).rotateX(-0.12).translate(0, sy + 0.33, bz), pad); own(new THREE.BoxGeometry(0.05, 0.3, 0.03).rotateX(-0.06).translate(0, sy + 0.08, sz + 0.235), mats.metal); own(new THREE.BoxGeometry(0.05, 0.03, 0.2).translate(0, sy - 0.085, sz + 0.13), mats.metal); // backrest, spine, its arm under the seat
@@ -350,10 +350,10 @@ function boothGeo(group, W, D, H) {
   const door = new THREE.Group(); door.position.set(-W / 2 + t, 0, 0); group.add(door); const o = meshIn(door);
   o(new THREE.BoxGeometry(W - 2 * t, H - 0.2, 0.012).translate((W - 2 * t) / 2, H / 2, -0.006), glassM()); o(new THREE.BoxGeometry(0.02, H - 0.2, 0.02).translate(0.01, H / 2, -0.01), darkM()); o(new THREE.CylinderGeometry(0.012, 0.012, 0.35, 12).translate(W - 2 * t - 0.05, 1.05, 0.02), mats.metal); // the glass door, its hinge post and handle
   group.userData.canopy = { set: (e) => { door.rotation.y = -e * 1.4; }, dur: 1.4 };
-  group.userData.ctrlPt = new V3(0.12, 0.756, -D + t + 0.3); // the hand on the desk shelf
+  group.userData.ctrlPt = new V3(0.12, 0.756, -D + t + BOOTH_DESK - 0.06); // the hand on the desk shelf
 }
 DETAIL.booth = [];
-const BOOTH_SEAT = 0.46, boothSeatZ = (D) => -D + 0.05 + 0.42 + 0.36; // the chair's middle: the desk's front edge plus room for the knees
+const BOOTH_SEAT = 0.46, BOOTH_DESK = 0.32, boothSeatZ = (D) => Math.min(-D + 0.05 + BOOTH_DESK + 0.3, -0.36); // the chair's middle: room for the knees under the desk, and the whole chair (back, base) inside the door
 
 NEWK.add('streetlight'); NEWK.add('ledstrip'); NEWK.add('stagelight'); NEWK.add('traffic'); NEWK.add('signb'); NEWK.add('wbanner'); NEWK.add('giftbox'); NEWK.add('rbox'); NEWK.add('swheel'); NEWK.add('pentab'); NEWK.add('rtub'); NEWK.add('fspa'); NEWK.add('hsauna'); NEWK.add('steamer'); NEWK.add('booth');
 Object.assign(NEWGEO, { streetlight: streetlightGeo, ledstrip: ledstripGeo, stagelight: stagelightGeo, traffic: trafficGeo, signb: signbGeo, wbanner: wbannerGeo, giftbox: giftboxGeo, rbox: rboxGeo, swheel: swheelGeo, pentab: pentabGeo, rtub: rtubGeo, fspa: fspaGeo, hsauna: hsaunaGeo, steamer: steamerGeo, booth: boothGeo });

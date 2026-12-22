@@ -194,6 +194,14 @@ function bedChecks(A, add, push) {
   add(L('폭', 'Width'), w < 1.3 ? L(`폭 ${cm(w)}cm · 1인용 · 어깨너비(${cm(sh)}cm)의 ${(w / sh).toFixed(1)}배라 ${w / sh >= 2.5 ? '뒤척여도 여유 있어요' : '돌아눕기엔 빠듯해요'}`, `${cm(w)} cm across · for one · ${(w / sh).toFixed(1)}× the shoulders: ${w / sh >= 2.5 ? 'room to turn over' : 'tight to turn over'}`) : L(`폭 ${cm(w)}cm · 2인이면 한 사람에 ${cm(w / 2)}cm (어깨너비 ${cm(sh)}cm)`, `${cm(w)} cm across · for two, ${cm(w / 2)} cm each (shoulders ${cm(sh)} cm)`), w >= 1.3 && w / 2 < sh * 1.7 ? 'info' : w < 1.3 && w / sh < 2.5 ? 'info' : 'good');
 }
 /* lying on a lounger, a motion bed or in a tent: the length against the body; in a tent a tall body is lain corner to corner */
+function planeChecks(A, add) { // economy: the room left to the knees and the screen in front, upright or with the seat in front reclined
+  const P = PLANE, me = planeMine(S.w / 1000, S.d / 1000), r = rowSeat(), k = S.scale, B = basePose(A, PP(), r.lean), at = new V3(me.x, 0, me.zb + r.z).multiplyScalar(k);
+  const knee = B.legs.reduce((m, l) => (l.knee.z > m.z ? l.knee : m), B.legs[0].knee).clone().add(at), eye = B.eye.clone().add(at);
+  const rec = P.rec + (dv('frrec') === 'rec' ? PLANE_REC : 0), zf = (me.zb + P.pitch) * k, py = (P.seat - 0.02) * k, back = (y) => zf - (y - py) * Math.tan(rec) - 0.1 * k / Math.cos(rec); // the seat-in-front's rear face at a height
+  const gap = back(knee.y) - knee.z - 0.055 * A.H / 1.72, scr = new V3(me.x * k, py + 0.64 * k * Math.cos(rec), zf - 0.64 * k * Math.sin(rec) - 0.11 * k), sd = eye.distanceTo(scr);
+  add(L('무릎 여유', 'Knee room'), gap < 0 ? L(`앞좌석 등받이에 무릎이 ${cmi(-gap)}cm 닿아요`, `The knees press ${cmi(-gap)} cm into the seat back in front`) : L(`앞좌석 등받이까지 ${cmi(gap)}cm`, `${cmi(gap)} cm to the seat back in front`), gap < 0 ? 'bad' : gap < 0.05 ? 'warn' : 'good');
+  add(L('화면 거리', 'Screen'), L(`눈에서 앞좌석 화면까지 ${cmi(sd)}cm${dv('frrec') === 'rec' ? ' · 앞좌석이 젖혀져 가까워졌어요' : ''}`, `${cmi(sd)} cm from the eyes to the seat-back screen${dv('frrec') === 'rec' ? ' · nearer with the seat in front reclined' : ''}`), sd < 0.45 ? 'warn' : 'info');
+}
 function lieChecks(A, add) {
   const cm = (m) => Math.round(m * 100);
   if (S.source === 'box' && S.look === 'tub') { const k = S.scale, rim = (S.h / 1000) * k, kneeH = A.kneeY, kind = PERSONAS[S.persona]?.kind, sp = S.style === 'spa';
@@ -408,6 +416,7 @@ function evaluate() {
     if (S.source === 'box' && S.look === 'tshirt') teeChecks(A, add, push);
     if (S.source === 'box' && S.look === 'bed') bedChecks(A, add, push);
     if (typeof sunLie === 'function' && (sunLie() || tentIn('lie'))) lieChecks(A, add);
+    if (S.source === 'box' && S.look === 'plane' && planeSit()) planeChecks(A, add);
     if (S.source === 'box' && S.look === 'fmirror') { human.updateMatrixWorld(true); c.y = human.localToWorld(b0.eye.clone()).y; fmirChecks(A, b0, add, push); } // a mirror: the eyes meet their own, level
     const tl = human.worldToLocal(c.clone()), dz = Math.max(0.05, tl.z - b0.eye.z), dy = eyeY - tl.y, dist = Math.hypot(dz, dy), ang = Math.atan2(dy, dz) * 180 / Math.PI;
     S.nod = lyingFlat() || (typeof matIn === 'function' && matIn()) || (typeof salonSit === 'function' && salonSit()) || (S.A && S.A.chair === 'product') ? 0 : clamp(deg(ang) - deg(22), 0, deg(40)); // the eyes drop about 22°, the neck bows for the rest (lying in bed: the head stays on the pillow; sat on a mat, or in the chair that is the product: the head up, looking ahead, not down at it)

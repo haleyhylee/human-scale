@@ -641,33 +641,35 @@ DETAIL.coatstand = [];
 Object.assign(NEWGEO, { coatstand: coatstandGeo });
 /* economy airline seats: my seat, the one on my right, and the one in front of mine (31-32" pitch). Seats face +z; I sit in mine with the
    armrests either side; the tray on the seat in front folds down on Play (holder.userData.tray). The middle armrest can be raised */
+const PLANE_REC = 0.18;
 const PLANE = { sw: 0.44, aw: 0.05, pitch: 0.81, seat: 0.45, cd: 0.47, rec: 0.26 };
 const planeMine = (W, D) => ({ x: (PLANE.sw + PLANE.aw) / 2, zb: -D + 0.2 }); // my seat: on the left of the row as seen from behind = +x (my right hand is -x)
 function planeGeo(group, W, D, H) {
   const own = meshIn(group), P = PLANE, me = planeMine(W, D), cush = Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.85 }), { color: mats.foam.color }), shell = new THREE.MeshStandardMaterial({ color: 0x9aa0a6, roughness: 0.5 }), dark = new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.6 }), steel = new THREE.MeshStandardMaterial({ color: 0xb6bbc1, metalness: 0.7, roughness: 0.35 });
-  const seat = (xc, zb, front) => {
+  const myRec = dv('myrec') === 'rec' ? PLANE_REC : 0, frRec = dv('frrec') === 'rec' ? PLANE_REC : 0; // reclined: about 10° further back (15 cm at the head)
+  const seat = (xc, zb, front, mine) => { const rec = P.rec + (front ? frRec : mine ? myRec : 0);
     own(new RoundedBoxGeometry(P.sw, 0.11, P.cd, 3, 0.03).translate(xc, P.seat - 0.055, zb + P.cd / 2), cush); // the cushion
     own(new RoundedBoxGeometry(P.sw, 0.04, P.cd - 0.04, 2, 0.01).translate(xc, P.seat - 0.13, zb + P.cd / 2), shell); // the pan under it
-    const bk = new THREE.Group(); bk.position.set(xc, P.seat - 0.02, zb); bk.rotation.x = -P.rec; group.add(bk); const ob = meshIn(bk); // the back, reclined
-    ob(new RoundedBoxGeometry(P.sw, 0.62, 0.09, 3, 0.03).translate(0, 0.33, -0.03), cush); ob(new RoundedBoxGeometry(P.sw * 0.86, 0.2, 0.1, 3, 0.04).translate(0, 0.72, -0.015), cush); // the back and its headrest
-    ob(new RoundedBoxGeometry(P.sw + 0.006, 0.66, 0.03, 2, 0.01).translate(0, 0.34, -0.085), shell); // its rear shell
-    if (front) { ob(new RoundedBoxGeometry(0.22, 0.13, 0.012, 2, 0.004).translate(0, 0.62, -0.104), dark); // the seat-back screen
+    const bk = new THREE.Group(); bk.position.set(xc, P.seat - 0.02, zb); bk.rotation.x = -rec; group.add(bk); const ob = meshIn(bk); // the back, reclined
+    ob(new RoundedBoxGeometry(P.sw, 0.7, 0.09, 3, 0.03).translate(0, 0.37, -0.03), cush); ob(new RoundedBoxGeometry(P.sw * 0.86, 0.2, 0.1, 3, 0.04).translate(0, 0.79, -0.015), cush); for (const sx of [-1, 1]) ob(new RoundedBoxGeometry(0.05, 0.18, 0.1, 2, 0.02).translate(sx * P.sw * 0.4, 0.79, 0.0).rotateY(0), cush); // the back, its headrest (neck at about 66 cm above the seat) with side wings
+    ob(new RoundedBoxGeometry(P.sw + 0.006, 0.86, 0.03, 2, 0.01).translate(0, 0.44, -0.085), shell); // its rear shell
+    if (front) { ob(new RoundedBoxGeometry(0.24, 0.14, 0.012, 2, 0.004).translate(0, 0.64, -0.104), dark); // the seat-back screen
       ob(new RoundedBoxGeometry(P.sw * 0.8, 0.1, 0.012, 2, 0.004).translate(0, 0.08, -0.104), dark); // the seat pocket
-      const tp = new THREE.Group(), ty = 0.27; tp.position.set(xc, P.seat - 0.02 + ty * Math.cos(P.rec), zb - 0.105 - ty * Math.sin(P.rec)); tp.rotation.x = -P.rec; group.add(tp); const ot = meshIn(tp); // the tray: hinged on two arms from the seat's sides
+      const tp = new THREE.Group(), ty = 0.27; tp.position.set(xc, P.seat - 0.02 + ty * Math.cos(rec), zb - 0.105 - ty * Math.sin(rec)); tp.rotation.x = -rec; group.add(tp); const ot = meshIn(tp); // the tray: hinged on two arms from the seat's sides
       ot(new RoundedBoxGeometry(0.4, 0.27, 0.016, 2, 0.006).translate(0, 0.15, -0.012), shell); ot(new THREE.BoxGeometry(0.06, 0.012, 0.01).translate(0, 0.27, -0.022), dark); // the tray, its latch
       for (const sx of [-1, 1]) ot(new THREE.BoxGeometry(0.012, 0.16, 0.012).translate(sx * (P.sw / 2 - 0.008), 0.06, -0.01), steel); // its arms
-      group.userData.tray = { g: tp, up: -P.rec, down: -Math.PI / 2 }; }
+      group.userData.tray = { g: tp, up: -rec, down: -Math.PI / 2 }; }
     for (const sx of [-1, 1]) own(rodGeo(new V3(xc + sx * 0.15, 0, zb + 0.05), new V3(xc + sx * 0.15, P.seat - 0.15, zb + 0.15), 0.016), steel); // the legs to the track
     for (const sx of [-1, 1]) own(rodGeo(new V3(xc + sx * 0.15, 0, zb + P.cd - 0.03), new V3(xc + sx * 0.15, P.seat - 0.15, zb + P.cd - 0.1), 0.016), steel);
   };
   const arm = (x, zb, up) => { const g = new THREE.Group(); g.position.set(x, P.seat + 0.02, zb + 0.02); group.add(g); if (up) g.rotation.x = -Math.PI / 2 + P.rec; const o = meshIn(g); // an armrest on its pivot at the back
     o(new RoundedBoxGeometry(P.aw, 0.05, 0.42, 2, 0.015).translate(0, 0.2, 0.2), shell); o(new RoundedBoxGeometry(P.aw * 0.8, 0.2, 0.05, 2, 0.01).translate(0, 0.08, 0.0), shell); };
   const mid = DET_ON && dv('midarm') === 'up';
-  for (const zb of [me.zb]) { seat(me.x, zb, false); seat(-me.x, zb, false); arm(me.x + (P.sw + P.aw) / 2, zb, false); arm(0, zb, mid); arm(-me.x - (P.sw + P.aw) / 2, zb, false); } // my row: me and my neighbour
+  for (const zb of [me.zb]) { seat(me.x, zb, false, true); seat(-me.x, zb, false); arm(me.x + (P.sw + P.aw) / 2, zb, false); arm(0, zb, mid); arm(-me.x - (P.sw + P.aw) / 2, zb, false); } // my row: me and my neighbour
   const zf = me.zb + P.pitch; seat(me.x, zf, true); arm(me.x + (P.sw + P.aw) / 2, zf, false); arm(me.x - (P.sw + P.aw) / 2, zf, false); // the seat in front of mine
   own(new THREE.BoxGeometry(W + 0.2, 0.012, D + 0.2).translate(0, 0.006, -D / 2), new THREE.MeshStandardMaterial({ color: 0x5d636b, roughness: 0.95 })); // the cabin carpet
 }
-DETAIL.plane = [{ k: 'midarm', ko: '가운데 팔걸이', en: 'Middle armrest', opts: [['down', '내림', 'Down'], ['up', '올림', 'Up']], def: 'down' }];
+DETAIL.plane = [{ k: 'myrec', ko: '내 등받이', en: 'My seat back', opts: [['up', '세움', 'Upright'], ['rec', '젖힘', 'Reclined']], def: 'up' }, { k: 'frrec', ko: '앞좌석 등받이', en: 'Seat in front', opts: [['up', '세움', 'Upright'], ['rec', '젖힘', 'Reclined']], def: 'up' }, { k: 'midarm', ko: '가운데 팔걸이', en: 'Middle armrest', opts: [['down', '내림', 'Down'], ['up', '올림', 'Up']], def: 'down' }];
 Object.assign(NEWGEO, { plane: planeGeo });
 const TRAY = { a: null };
 function trayStep(dt) { const t = holder.userData.tray; if (!t) return; const want = anim.played ? 1 : 0, a = TRAY.a ?? want, n = reduceMotion ? want : a + Math.sign(want - a) * Math.min(Math.abs(want - a), dt / 0.8); TRAY.a = n; const e = n * n * (3 - 2 * n); t.g.rotation.x = t.up + (t.down - t.up) * e; }
@@ -699,27 +701,30 @@ DETAIL.crib = [{ k: 'mlevel', ko: '매트 높이', en: 'Mattress', opts: [['high
 Object.assign(NEWGEO, { crib: cribGeo });
 /* first class: one wide seat in its own suite. A high shell round it, a side console with a lamp on my right, an ottoman in front
    (it doubles as the foot of the bed), a big screen on the suite's front wall; on Play the seat goes into a flat bed is too much: the back reclines further */
-const PLANEF = { sw: 0.58, seat: 0.45, cd: 0.56, rec: 0.36 };
-const planeFMine = (W, D) => ({ x: 0.08, zb: -D + 0.32 });
+const PLANEF = { sw: 0.58, seat: 0.45, cd: 0.5, rec: 0.3, back: 0.88, leg: 0.45 }; // the back 88 cm (its top about 1.27 m up, the head pillow at the head)
+const planeFMine = (W, D) => ({ x: 0.08, zb: -D + 0.8 }); // room behind for the back to go flat
+const planeFPos = () => (S.look === 'planeF' && dv('fpos')) || 'seat';
+const planeFA = () => ({ seat: Math.PI / 2 - PLANEF.rec, relax: deg(42), bed: deg(1) })[planeFPos()]; // the back from the floor
 function planeFGeo(group, W, D, H) {
   const own = meshIn(group), P = PLANEF, me = planeFMine(W, D), cush = Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.8 }), { color: mats.foam.color }), shell = new THREE.MeshStandardMaterial({ color: 0xe7e2da, roughness: 0.45 }), wood = new THREE.MeshStandardMaterial({ color: 0x6b4b34, roughness: 0.5 }), dark = new THREE.MeshStandardMaterial({ color: 0x24262a, roughness: 0.5 });
-  const xc = me.x, zb = me.zb;
+  const xc = me.x, zb = me.zb, pos = planeFPos(), lift = { seat: 0, relax: 0.55, bed: 1 }[pos];
   own(new RoundedBoxGeometry(P.sw, 0.14, P.cd, 3, 0.04).translate(xc, P.seat - 0.07, zb + P.cd / 2), cush); // the seat
   own(new RoundedBoxGeometry(P.sw + 0.04, P.seat - 0.14, P.cd - 0.08, 2, 0.02).translate(xc, (P.seat - 0.14) / 2, zb + P.cd / 2 - 0.02), shell); // the plinth under it
-  const bk = new THREE.Group(); bk.position.set(xc, P.seat - 0.03, zb + 0.02); bk.rotation.x = -P.rec; group.add(bk); const ob = meshIn(bk);
-  ob(new RoundedBoxGeometry(P.sw, 0.72, 0.13, 3, 0.04).translate(0, 0.37, -0.05), cush); ob(new RoundedBoxGeometry(P.sw * 0.7, 0.18, 0.08, 3, 0.04).translate(0, 0.8, 0.01), cush); // the back, the headrest cushion
-  for (const sx of [-1, 1]) own(new RoundedBoxGeometry(0.1, 0.16, P.cd + 0.04, 2, 0.03).translate(xc + sx * (P.sw / 2 + 0.05), P.seat + 0.12, zb + P.cd / 2 - 0.02), shell); // the armrests
-  own(new RoundedBoxGeometry(0.42, 0.62, P.cd + 0.5, 2, 0.02).translate(xc - P.sw / 2 - 0.1 - 0.21, 0.31, zb + 0.3), shell); // the side console on my right (-x)
-  own(new RoundedBoxGeometry(0.4, 0.02, P.cd + 0.48, 2, 0.008).translate(xc - P.sw / 2 - 0.1 - 0.21, 0.63, zb + 0.3), wood); // its wood top
-  own(new THREE.CylinderGeometry(0.012, 0.016, 0.3, 12).translate(xc - P.sw / 2 - 0.3, 0.79, zb - 0.0), dark); own(new THREE.ConeGeometry(0.07, 0.08, 20, 1, true).translate(xc - P.sw / 2 - 0.3, 0.96, zb), shell); // a reading lamp
-  const ex = xc - P.sw / 2 - 0.52, wx = W / 2 - 0.02; // the suite's walls: left (my right side, beyond the console) and the right one with an opening at the aisle
-  own(new RoundedBoxGeometry(0.05, H, D - 0.1, 2, 0.015).translate(Math.max(-W / 2 + 0.025, ex), H / 2, -D / 2), shell);
-  own(new RoundedBoxGeometry(0.05, H, 0.5, 2, 0.015).translate(wx, H / 2, -D + 0.3), shell); own(new RoundedBoxGeometry(0.05, H, 0.4, 2, 0.015).translate(wx, H / 2, -0.25), shell);
-  own(new RoundedBoxGeometry(W - 0.04, H, 0.05, 2, 0.015).translate(0, H / 2, -0.03), shell); // the front wall
-  own(new RoundedBoxGeometry(0.62, 0.36, 0.03, 2, 0.008).translate(xc, 1.05, -0.07), dark); // the screen on it
-  own(new RoundedBoxGeometry(P.sw - 0.04, 0.4, 0.4, 3, 0.03).translate(xc, 0.2, -0.27), shell); own(new RoundedBoxGeometry(P.sw - 0.06, 0.06, 0.38, 3, 0.025).translate(xc, 0.43, -0.27), cush); // the ottoman under the screen
+  const bk = new THREE.Group(); bk.position.set(xc, P.seat - 0.03, zb + 0.02); bk.rotation.x = -(Math.PI / 2 - planeFA()); group.add(bk); const ob = meshIn(bk); // the back: upright, eased back, or flat
+  ob(new RoundedBoxGeometry(P.sw, P.back, 0.13, 3, 0.04).translate(0, P.back / 2 + 0.01, -0.05), cush); ob(new RoundedBoxGeometry(P.sw * 0.7, 0.16, 0.05, 3, 0.025).translate(0, 0.8, 0.02), cush); // the back, the head pillow (head about 80 cm up the back)
+  const lg = new THREE.Group(); lg.position.set(xc, P.seat - 0.06, zb + P.cd - (lift ? 0.01 : 0.16)); lg.rotation.x = -Math.PI / 2 * lift; group.add(lg); meshIn(lg)(new RoundedBoxGeometry(P.sw - 0.02, lift ? P.leg : 0.32, 0.08, 3, 0.03).translate(0, lift ? -P.leg / 2 : -0.16, 0.0), cush); // the leg rest: stowed under the seat (clear of the calves), raised, or level with the seat
+  for (const sx of [-1, 1]) own(new RoundedBoxGeometry(0.1, 0.16, P.cd + 0.04, 2, 0.03).translate(xc + sx * (P.sw / 2 + 0.05), P.seat + (pos === 'bed' ? -0.02 : 0.12), zb + P.cd / 2 - 0.02), shell); // the armrests (down flush in bed)
+  const cx = xc - P.sw / 2 - 0.1 - 0.21;
+  own(new RoundedBoxGeometry(0.42, 0.62, 1.4, 2, 0.02).translate(cx, 0.31, zb + 0.2), shell); own(new RoundedBoxGeometry(0.4, 0.02, 1.38, 2, 0.008).translate(cx, 0.63, zb + 0.2), wood); // the side console on my right (-x), its wood top
+  own(new THREE.CylinderGeometry(0.012, 0.016, 0.3, 12).translate(cx + 0.1, 0.79, zb - 0.1), dark); own(new THREE.ConeGeometry(0.07, 0.08, 20, 1, true).translate(cx + 0.1, 0.96, zb - 0.1), shell); // a reading lamp
+  own(new RoundedBoxGeometry(0.05, H, D - 0.1, 2, 0.015).translate(Math.max(-W / 2 + 0.025, cx - 0.24), H / 2, -D / 2), shell); // the suite's walls: beyond the console, the aisle side open in the middle, the front
+  const wx = W / 2 - 0.02; own(new RoundedBoxGeometry(0.05, H, 0.7, 2, 0.015).translate(wx, H / 2, -D + 0.4), shell); own(new RoundedBoxGeometry(0.05, H, 0.4, 2, 0.015).translate(wx, H / 2, -0.25), shell);
+  own(new RoundedBoxGeometry(W - 0.04, H, 0.05, 2, 0.015).translate(0, H / 2, -0.03), shell); own(new RoundedBoxGeometry(W - 0.04, H, 0.05, 2, 0.015).translate(0, H / 2, -D + 0.03), shell);
+  own(new RoundedBoxGeometry(0.62, 0.36, 0.03, 2, 0.008).translate(xc, 1.05, -0.07), dark); // the screen on the front wall
+  const oz = zb + P.cd + P.leg + 0.02, od = Math.max(0.3, -0.07 - oz); own(new RoundedBoxGeometry(P.sw - 0.04, 0.36, od, 3, 0.03).translate(xc, 0.18, oz + od / 2), shell); own(new RoundedBoxGeometry(P.sw - 0.06, 0.05, od - 0.02, 3, 0.02).translate(xc, 0.385, oz + od / 2), cush); // the ottoman: the foot of the bed
   own(new THREE.BoxGeometry(W + 0.2, 0.012, D + 0.2).translate(0, 0.006, -D / 2), new THREE.MeshStandardMaterial({ color: 0x4f5560, roughness: 0.95 })); // the carpet
 }
+DETAIL.planeF = [{ k: 'fpos', ko: '좌석 모드', en: 'Seat mode', opts: [['seat', '앉기', 'Upright'], ['relax', '휴식', 'Relax'], ['bed', '침대 (눕기)', 'Flat bed']], def: 'seat' }];
 /* theatre / cinema seats: a row of three on a riser, each seat folds up on its own spring when nobody is on it; the person sits in the middle one
    (it folds down for them). Armrests with cup holders between; the backs of the row in front at 95 cm */
 const THEAT = { sw: 0.52, aw: 0.07, seat: 0.44, cd: 0.46, rec: 0.2, pitch: 0.95 };
@@ -743,3 +748,4 @@ function theatreGeo(group, W, D, H) {
   own(new THREE.BoxGeometry(W + 0.2, 0.012, D + 0.2).translate(0, 0.006, -D / 2), new THREE.MeshStandardMaterial({ color: 0x3b2a2a, roughness: 0.95 })); // the carpet
 }
 Object.assign(NEWGEO, { planeF: planeFGeo, theatre: theatreGeo });
+for (const k of ['crib', 'plane', 'planeF', 'theatre']) NEWK.add(k); // their own option rows
