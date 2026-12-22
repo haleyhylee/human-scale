@@ -1265,7 +1265,35 @@ function trackGeo(group, W, D, H) {
   for (let i = 0; i < n; i++) { const g = new THREE.Group(), o = meshIn(g); g.position.set(-L / 2 + 10, 0, cz + r0 + (i + 0.5) * lw); group.add(g); // the starting blocks on the home straight
     o(new THREE.BoxGeometry(0.75, 0.025, 0.06).translate(0, 0.0125, 0), mats.metal); for (const [dx, dz] of [[-0.1, -0.1], [0.2, 0.1]]) { o(new THREE.BoxGeometry(0.08, 0.14, 0.13).rotateZ(0.8).translate(dx, 0.07, dz), hb); } }
 }
+/* a weight bench, lain on: 'wbenchF' a flat bench, one long pad; 'wbenchA' an adjustable bench, a short seat and a back pad hinged behind it, raised on a
+   ladder rack (0 to 85 degrees). W: the feet's spread, D: the length, H: the pad's top. The head end at the back (-z), the foot end at the front (z 0) */
+const WB = { pad: 0.3, pt: 0.065, seat: 0.4 };
+const wbenchA = () => (S.look === 'wbenchA' ? deg(clamp(+(dv('back') ?? 30), 0, 85)) : 0);
+function wbenchGeo(group, W, D, H) {
+  const own = meshIn(group), steel = new THREE.MeshStandardMaterial({ color: 0x2b2d31, roughness: 0.45, metalness: 0.6 }), rub = darkM(), F = finM(mats.foamDS || mats.foam), board = new THREE.MeshStandardMaterial({ color: 0x1c1c1e, roughness: 0.8 });
+  const adj = S.look === 'wbenchA', pw = WB.pad, pt = WB.pt, by = H - pt - 0.018, bh = 0.06, beamY = by - 0.02 - bh / 2; // the pad's board, the main beam under it
+  const zf = -0.13, zr = -D + 0.13; // the front and rear legs
+  own(new RoundedBoxGeometry(0.08, bh, -zr + zf + 0.16, 2, 0.006).translate(0, beamY, (zf + zr) / 2), steel); // the main beam, a 80 x 60 steel tube
+  for (const [z, w, wheel] of [[zf, W, false], [zr, W * 0.92, adj]]) { // a T-foot at each end: a post down from the beam to a cross tube on the floor, rubber caps (wheels at the back of the adjustable one)
+    own(new RoundedBoxGeometry(0.07, beamY - 0.05, 0.06, 2, 0.006).translate(0, (beamY - 0.05) / 2 + 0.03, z), steel);
+    own(new RoundedBoxGeometry(w - 0.06, 0.06, 0.08, 2, 0.008).translate(0, 0.03, z), steel);
+    for (const s of [-1, 1]) { if (wheel) own(new THREE.CylinderGeometry(0.035, 0.035, 0.03, 20).rotateZ(Math.PI / 2).translate(s * (w / 2 - 0.01), 0.035, z - 0.05), rub); own(new RoundedBoxGeometry(0.05, 0.02, 0.09, 2, 0.008).translate(s * (w / 2 - 0.035), 0.01, z), rub); }
+  }
+  const pad = (len, z1, g) => { const m = meshIn(g || group); m(new THREE.BoxGeometry(pw - 0.02, 0.018, len - 0.01).translate(0, -0.009, -len / 2 + z1), board); m(new RoundedBoxGeometry(pw, pt, len, 4, 0.022).translate(0, pt / 2 - 0.001, -len / 2 + z1), F); }; // a padded top on its board
+  if (!adj) { const g = new THREE.Group(); g.position.y = by + 0.018; group.add(g); pad(D, 0, g); for (const z of [zf - 0.02, zr + 0.02]) own(new THREE.BoxGeometry(0.1, by - beamY - bh / 2 + 0.002, 0.1).translate(0, (by + beamY + bh / 2) / 2, z), steel); return; } // flat: one long pad on two brackets
+  const zb = -WB.seat, a = wbenchA(), bl = D - WB.seat - 0.03;
+  { const g = new THREE.Group(); g.position.y = by + 0.018; group.add(g); pad(WB.seat - 0.02, 0, g); } own(new THREE.BoxGeometry(0.1, by - beamY - bh / 2 + 0.002, 0.12).translate(0, (by + beamY + bh / 2) / 2, -WB.seat / 2), steel); // the seat on its bracket
+  own(new THREE.BoxGeometry(0.12, 0.05, 0.05).translate(0, by - 0.006, zb), steel); // the hinge block
+  const g = new THREE.Group(); g.position.set(0, by + 0.018, zb - 0.01); g.rotation.x = a; group.add(g); pad(bl, 0, g); // the back pad, hinged at its foot
+  const m = meshIn(g); m(new THREE.BoxGeometry(0.06, 0.03, bl * 0.5).translate(0, -0.03, -bl * 0.45), steel); // its rail underneath
+  const ra = zb - 0.12, rz = zr + 0.2; own(new THREE.BoxGeometry(0.1, 0.022, ra - rz).translate(0, beamY + bh / 2 + 0.011, (ra + rz) / 2), steel); // the ladder rack on the beam
+  for (let z = ra - 0.03; z > rz + 0.01; z -= 0.055) own(new THREE.BoxGeometry(0.11, 0.016, 0.012).translate(0, beamY + bh / 2 + 0.03, z), steel); // its notches
+  const sp = new V3(0, by + 0.018 - 0.045 * Math.cos(a) + 0.5 * bl * Math.sin(a) * 0.98, zb - 0.01 - 0.5 * bl * Math.cos(a) - 0.045 * Math.sin(a)), L0 = sp.y - (beamY + bh / 2 + 0.03), foot = new V3(0, beamY + bh / 2 + 0.03, clamp(sp.z + (a > 0.05 ? L0 * 0.25 : 0), rz + 0.02, ra - 0.02)); // the prop from under the back pad down into a notch
+  if (a > 0.05) { for (const s of [-1, 1]) own(rodGeo(new V3(s * 0.035, sp.y, sp.z), new V3(s * 0.035, foot.y, foot.z), 0.011), steel); own(new THREE.CylinderGeometry(0.008, 0.008, 0.09, 10).rotateZ(Math.PI / 2).translate(0, foot.y, foot.z), steel); }
+  own(rodGeo(new V3(0, beamY, zf + 0.02), new V3(0, beamY - 0.02, zf + 0.16), 0.016), steel); // the front of the beam turned down to a handle for wheeling it
+}
 NEWK.add('track'); NEWGEO.track = trackGeo; DETAIL.track = [];
+NEWK.add('wbenchF'); NEWK.add('wbenchA'); NEWGEO.wbenchF = wbenchGeo; NEWGEO.wbenchA = wbenchGeo; DETAIL.wbenchF = []; DETAIL.wbenchA = [{ ...DR('back', '등받이 각도', 'Back angle', 0, 85, 30, 5, '°') }];
 DETAIL.golfclub = []; DETAIL.hstick = []; DETAIL.puck = []; DETAIL.rink = []; DETAIL.green = [];
 Object.assign(NEWGEO, { golfclub: golfclubGeo, hstick: hstickGeo, puck: puckGeo, rink: rinkGeo, green: greenGeo });
 /* a coat stand: a single pole on a cross base, hooks in staggered pairs round its upper part curving up at their tips, a cap on top.
