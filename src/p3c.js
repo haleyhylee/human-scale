@@ -5314,9 +5314,9 @@ function jetskiGeo(group, own, b, W, H, M, dark) {
   { const cl = 0.7, c0 = sz0 + sl * 0.32 + 0.02, ch = H - b.deck - 0.04; const cw = new THREE.Shape(); cw.moveTo(0, 0); cw.lineTo(cl, 0); cw.lineTo(cl, ch * 0.35); cw.quadraticCurveTo(cl * 0.55, ch * 1.05, 0.04, ch); cw.lineTo(0, ch * 0.9); own(new THREE.ExtrudeGeometry(cw, { depth: 0.42, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.03, bevelSegments: 3, curveSegments: 16 }).rotateY(-Math.PI / 2).translate(0.21, b.deck, c0), M); } // the sloping cowl before the seat, under the bar // the cowl before the seat, under the bar
   own(rodGeo(new V3(0, H - 0.02, b.bar.z - 0.12), new V3(0, b.bar.y - 0.02, b.bar.z), 0.03), dark); // the column
   own(new THREE.CylinderGeometry(0.014, 0.014, b.W, 16).rotateZ(Math.PI / 2).translate(0, b.bar.y, b.bar.z), dark); for (const s of [-1, 1]) own(new THREE.CylinderGeometry(0.019, 0.019, 0.13, 16).rotateZ(Math.PI / 2).translate(s * (b.W / 2 - 0.065), b.bar.y, b.bar.z), seatM); // the bar and grips
-  own(new RoundedBoxGeometry(0.22, 0.08, 0.1, 2, 0.02).translate(0, b.bar.y + 0.03, b.bar.z + 0.08), dark); own(new THREE.PlaneGeometry(0.1, 0.045).rotateX(-0.6).translate(0, b.bar.y + 0.075, b.bar.z + 0.1), glowM(0x7fd1ff, 0.6)); // the dash
+  own(new RoundedBoxGeometry(0.22, 0.08, 0.1, 2, 0.02).translate(0, b.bar.y + 0.03, b.bar.z + 0.06), dark); own(new THREE.PlaneGeometry(0.1, 0.045).rotateX(-0.6).translate(0, b.bar.y + 0.075, b.bar.z + 0.08), glowM(0x7fd1ff, 0.6)); // the dash
   own(new THREE.CylinderGeometry(0.07, 0.09, 0.2, 20).rotateX(Math.PI / 2).translate(0, 0.28, -D + 0.05), dark); // the jet nozzle
-  for (const s of [-1, 1]) own(new THREE.BoxGeometry(0.02, 0.06, D * 0.4).translate(s * hw * 0.9, 0.42, -D * 0.6), white); // the rub rails
+  for (const s of [-1, 1]) own(new RoundedBoxGeometry(0.045, 0.06, D * 0.4, 2, 0.015).translate(s * hw * 0.97, 0.42, -D * 0.6), white); // the rub rails, on the deck edge
   group.userData.bikeBars = { x: b.W / 2 - 0.065, y: b.bar.y, z: b.bar.z, r: 0.019 }; // the hands on the grips
 }
 function scooterGeo(group, own, tube, b, W, H, M, dark) {

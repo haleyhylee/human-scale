@@ -338,7 +338,7 @@ function yachtGeo(group, W, D, H) {
   own(new RoundedBoxGeometry(cwid * 1.04, 0.08, (c1 - c0) + 0.6, 2, 0.03).translate(0, YACHT.gun + ch + 0.04, -(c0 + c1) / 2 + 0.3), white); // the hard top, over the helm
   for (const s of [-1, 1]) own(rodGeo(new V3(s * cwid * 0.5, YACHT.sole, -c0 + 0.35), new V3(s * cwid * 0.5, YACHT.gun + ch, -c0 + 0.35), 0.03), white); // its posts
   const hx = 0, hz = -c0 + 0.6, hy = YACHT.sole; own(new RoundedBoxGeometry(0.9, 1.0, 0.5, 3, 0.05).translate(hx, hy + 0.5, hz - 0.25), white); own(new THREE.BoxGeometry(0.6, 0.02, 0.3).rotateX(-0.5).translate(hx, hy + 1.02, hz - 0.12), glass); // the helm console and its screens
-  const wc = new V3(hx, hy + 1.05, hz + 0.08); own(new THREE.TorusGeometry(0.22, 0.014, 10, 40).rotateX(-0.5).translate(wc.x, wc.y, wc.z), steel); own(new THREE.CylinderGeometry(0.03, 0.03, 0.12, 12).rotateX(Math.PI / 2 - 0.5).translate(wc.x, wc.y - 0.02, wc.z - 0.05), steel); // the wheel on its hub
+  const wc = new V3(hx, hy + 1.05, hz + 0.08); own(new THREE.TorusGeometry(0.22, 0.014, 10, 40).rotateX(-0.5).translate(wc.x, wc.y, wc.z), steel); own(new THREE.CylinderGeometry(0.03, 0.03, 0.12, 12).rotateX(Math.PI / 2 - 0.5).translate(wc.x, wc.y - 0.02, wc.z - 0.05), steel); [Math.PI / 2, Math.PI * 7 / 6, Math.PI * 11 / 6].forEach(a => own(new THREE.CylinderGeometry(0.009, 0.009, 0.22, 8).translate(0, 0.11, 0).rotateZ(a - Math.PI / 2).rotateX(-0.5).translate(wc.x, wc.y, wc.z), steel)); own(new THREE.SphereGeometry(0.035, 16, 10).translate(wc.x, wc.y, wc.z), steel); // the wheel on its hub
   for (const s of [-1, 1]) { for (let u = c1 + 0.2; u < D - 0.6; u += 0.9) { const w = (half(u) ?? hw * Math.max(0.15, 1 - (u - D * 0.5) / (D * 0.5)) * 0.95) - 0.1; own(rodGeo(new V3(s * w, YACHT.gun, -u), new V3(s * w, YACHT.gun + 0.6, -u), 0.012), steel); } } // stanchions
   group.userData.ctrlPt = new V3(wc.x, wc.y + 0.19, wc.z + 0.1);
   group.userData.standOn = { y: YACHT.sole + 0.02, z: hz + 0.62, x: 0 };
@@ -1124,6 +1124,7 @@ function bowlaneGeo(group, W, D, H) {
   own(new THREE.BoxGeometry(lw + 2 * gw, 0.3, 0.5).translate(0, -0.13, zp - 1.15), blk); // the pit
   own(new THREE.BoxGeometry(lw + 2 * gw + 0.2, Math.max(0.4, H - 0.9), 0.08).translate(0, 0.9 + Math.max(0.4, H - 0.9) / 2, zp - 0.6), mats.foam); // the masking unit hanging over the deck
   own(new THREE.BoxGeometry(lw + 2 * gw + 0.2, H, 0.1).translate(0, H / 2, zp - 1.45), blk); // the back wall
+  for (const sx of [-1, 1]) own(new THREE.BoxGeometry(0.06, Math.max(0.4, H - 0.9), 0.9).translate(sx * ((lw + 2 * gw + 0.2) / 2 - 0.03), 0.9 + Math.max(0.4, H - 0.9) / 2, zp - 1.0), blk); // the housing cheeks: the masking unit hangs between them, tied back to the wall
 }
 DETAIL.bowlane = [];
 Object.assign(NEWGEO, { ball: sportBallGeo, bowlane: bowlaneGeo });
