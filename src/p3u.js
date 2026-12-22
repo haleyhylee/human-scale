@@ -230,7 +230,7 @@ function crutchGeo(group, W, D, H) {
       const J = new V3(x, hY, zG + 0.06); own(rodGeo(new V3(x, 0.04, zT), J, 0.0115, 16), al); // the shaft, leaning back a little up to the grip
       own(new THREE.CylinderGeometry(0.0165, 0.0165, 0.12, 20).rotateX(Math.PI / 2).translate(x, hY, zG + 0.002), body); // the moulded grip, forward from the shaft
       own(new THREE.SphereGeometry(0.0165, 16, 10).translate(x, hY, zG - 0.058), body);
-      const Lf = S.A ? S.A.forearm / (S.scale || 1) : 0.26, cx = x + s * 0.01, cy = hY - 0.03 + 0.98 * 0.6 * Lf, cz = zG + 0.09 + 0.2 * 0.6 * Lf, C = new V3(cx, cy, cz + 0.062); // the cuff 60% up the forearm (it rises from the wrist nearly upright, a little back) own(rodGeo(J, C, 0.0105, 14), al); // the upper tube up and back to the cuff
+      const Lf = S.A ? S.A.forearm / (S.scale || 1) : 0.26, cx = x + s * 0.01, cy = hY - 0.03 + 0.98 * 0.6 * Lf, cz = zG + 0.09 + 0.2 * 0.6 * Lf, C = new V3(cx, cy, cz + 0.062); /* the cuff 60% up the forearm (it rises from the wrist nearly upright, a little back) */ own(rodGeo(J, C, 0.0105, 14), al); // the upper tube up and back to the cuff
       const cuff = new THREE.TorusGeometry(0.056, 0.007, 8, 28, Math.PI * 1.1).rotateZ(-Math.PI * 0.05).rotateX(Math.PI / 2); // an open hoop round the back of the forearm
       cuff.translate(0, 0, 0); cuff.applyMatrix4(new THREE.Matrix4().makeRotationY(Math.PI)); cuff.translate(cx, cy, cz); own(cuff, body); // centred on the forearm, two thirds of the way up it
     } else {
