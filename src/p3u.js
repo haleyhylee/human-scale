@@ -669,3 +669,29 @@ DETAIL.plane = [{ k: 'midarm', ko: '가운데 팔걸이', en: 'Middle armrest', 
 Object.assign(NEWGEO, { plane: planeGeo });
 const TRAY = { a: null };
 function trayStep(dt) { const t = holder.userData.tray; if (!t) return; const want = anim.played ? 1 : 0, a = TRAY.a ?? want, n = reduceMotion ? want : a + Math.sign(want - a) * Math.min(Math.abs(want - a), dt / 0.8); TRAY.a = n; const e = n * n * (3 - 2 * n); t.g.rotation.x = t.up + (t.down - t.up) * e; }
+/* a baby crib (cot): corner posts, slatted sides (gaps under 6 cm), solid head and foot boards, the mattress high (newborn) or low.
+   A baby lies asleep on its back on the mattress as a support (hidden with the support): a soft dummy, eyes shut */
+function cribGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, wood = Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.6 }), { color: mats.foam.color }), post = 0.045, rail = 0.035, mh = dv('mlevel') === 'low' ? 0.25 : 0.5;
+  for (const sx of [-1, 1]) for (const sz of [0, -1]) own(new RoundedBoxGeometry(post, H, post, 2, 0.008).translate(sx * (W / 2 - post / 2), H / 2, sz ? -D + post / 2 : -post / 2), wood); // the corner posts
+  for (const zz of [-rail / 2 - 0.005, -D + rail / 2 + 0.005]) { for (const y of [H - 0.05, mh - 0.06]) own(new RoundedBoxGeometry(W - 2 * post, rail, rail, 2, 0.006).translate(0, y, zz), wood); // the long rails, top and bottom
+    const n = Math.floor((W - 2 * post) / 0.075); for (let i = 1; i < n; i++) own(new THREE.CylinderGeometry(0.011, 0.011, H - 0.05 - mh + 0.06 - rail, 10).translate(-W / 2 + post + (i * (W - 2 * post)) / n, (H - 0.05 + mh - 0.06) / 2, zz), wood); } // the slats
+  for (const sx of [-1, 1]) own(new RoundedBoxGeometry(0.02, H - 0.15 - (mh - 0.08), D - 2 * post, 2, 0.006).translate(sx * (W / 2 - post / 2), (H - 0.15 + mh - 0.08) / 2, cz), wood); // the head and foot boards
+  own(new RoundedBoxGeometry(W - 2 * post - 0.01, 0.1, D - 2 * post - 0.01, 3, 0.03).translate(0, mh + 0.05, cz), new THREE.MeshStandardMaterial({ color: 0xf2f1ec, roughness: 0.9 })); // the mattress
+  own(new RoundedBoxGeometry(W - 2 * post - 0.02, 0.02, D - 2 * post - 0.02, 2, 0.008).translate(0, mh - 0.01, cz), wood); // the base it sits on
+  group.userData.ctrlPt = new V3(0, H - 0.05 + rail / 2, -rail / 2 - 0.005); // the hand on the front rail
+  if (!S.propOff) babyDummy(group, new V3(-0.05, mh + 0.1, cz));
+}
+function babyDummy(group, at) { // about 55 cm, lying on its back, head toward -x: a big round head, a soft body in a sleepsuit, little arms and legs; eyes shut (two curved lines)
+  const own = meshIn(group), skin = new THREE.MeshStandardMaterial({ color: 0xf1d3bf, roughness: 0.75 }), suit = new THREE.MeshStandardMaterial({ color: 0xcfe0ee, roughness: 0.9 }), ink = new THREE.MeshBasicMaterial({ color: 0x5a4a44 });
+  const P = (x, y, z) => new V3(at.x + x, at.y + y, at.z + z), hr = 0.068, hc = P(-0.2, hr * 0.92, 0);
+  own(new THREE.SphereGeometry(hr, 32, 20).scale(1.05, 0.95, 1).translate(hc.x, hc.y, hc.z), skin); // the head
+  for (const s of [-1, 1]) { own(new THREE.TorusGeometry(0.011, 0.0017, 6, 14, Math.PI).rotateX(-Math.PI / 2).rotateY(-Math.PI / 2).translate(hc.x + 0.018, hc.y + hr * 0.9, hc.z + s * 0.024), ink); // the shut eyes: little downward arcs on the face (it looks up)
+    own(new THREE.SphereGeometry(0.016, 12, 8).scale(0.6, 1, 1).translate(hc.x - 0.005, hc.y, hc.z + s * hr * 0.98), skin); } // the ears
+  own(new THREE.SphereGeometry(0.009, 10, 8).translate(hc.x + 0.042, hc.y + hr * 0.8, hc.z), skin); // the nose
+  own(new THREE.CapsuleGeometry(0.075, 0.13, 8, 16).rotateZ(Math.PI / 2).scale(1, 0.72, 1).translate(P(-0.03, 0.055, 0).x, at.y + 0.055, at.z), suit); // the body
+  for (const s of [-1, 1]) { own(new THREE.CapsuleGeometry(0.023, 0.1, 6, 10).rotateZ(Math.PI / 2 - 0.5).translate(P(-0.08, 0.06, 0).x, at.y + 0.06, at.z + s * 0.1), suit); own(new THREE.SphereGeometry(0.02, 12, 8).translate(P(-0.13, 0.085, 0).x, at.y + 0.085, at.z + s * 0.11), skin); // the arms bent up by the head, the hands
+    own(new THREE.CapsuleGeometry(0.03, 0.14, 6, 10).rotateZ(Math.PI / 2).translate(P(0.15, 0.04, 0).x, at.y + 0.04, at.z + s * 0.045), suit); own(new THREE.SphereGeometry(0.03, 12, 8).scale(1.2, 0.9, 0.9).translate(P(0.25, 0.04, 0).x, at.y + 0.04, at.z + s * 0.045), suit); } // the legs, the feet in the suit
+}
+DETAIL.crib = [{ k: 'mlevel', ko: '매트 높이', en: 'Mattress', opts: [['high', '높게 (신생아)', 'High (newborn)'], ['low', '낮게', 'Low']], def: 'high' }];
+Object.assign(NEWGEO, { crib: cribGeo });

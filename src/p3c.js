@@ -106,7 +106,8 @@ const PL = () => (S.supOff && S.supPrev) || S.place; // where it stands for the 
 const OFOOT = { r0: 0.2, r1: 0.275 }; // the office chair's footrest ring: inner and outer radius (m), round the gas column
 const chairTable = () => S.source === 'box' && isFurniture() && (furn() === 'office' ? 'desk' : furn() === 'stool' ? 'btable' : null); // a chair or stool set at its own desk or bar table: the support button takes that away
 const dinTable = () => isFurniture() && S.style === 'dining' && S.source === 'box'; // a dining table: its support is the plate and the chair
-const supportable = () => ['table', 'desk', 'counter', 'vanity', 'plinth', 'wall'].includes(S.place) && !atDesk() && !isFurniture() && !(S.source === 'box' && NO_AIR.includes(S.look)); // stood on (or hung on) something that can be hidden
+const propSup = () => S.source === 'box' && (['goal', 'hoop', 'crib'].includes(S.look) || (S.look === 'ball' && ['soccer', 'basket'].includes(S.style)) || (S.look === 'racket' && ['tennis', 'bad', 'ping'].includes(S.style))); // props with it (a ball, a goalkeeper, a baby): the support button hides them
+const supportable = () => propSup() || ['table', 'desk', 'counter', 'vanity', 'plinth', 'wall'].includes(S.place) && !atDesk() && !isFurniture() && !(S.source === 'box' && NO_AIR.includes(S.look)); // stood on (or hung on) something that can be hidden
 const isProp = () => S.source === 'box' && !!(PRESETS[S.pkey] && PRESETS[S.pkey].prop); // a plain mockup solid: cube, cylinder, sphere, cone, plate
 const SPHERE_CUT_DEF = () => Math.round(0.067 * Math.min(S.w, S.h)); // by default a ball is cut flat underneath to about half its width across, so it stands
 const sphereCut = () => (S.source === 'box' && S.shape === 'sphere' && S.pkey === 'sphere' ? clamp(S.det && S.det.cut != null ? +S.det.cut : SPHERE_CUT_DEF(), 0, 0.45 * S.h) : 0); // mm cut off the bottom of the sphere (its H stays the ball's own height)
@@ -6105,7 +6106,7 @@ function handleGrip(HD) {
   const rod = g.rod;
   return { kind: 'handle', sh: g.sh, hp: { f: g.f, tm: hp.tm, tq: hp.tq, t: hp.t }, rel: new THREE.Matrix4().makeBasis(new V3(-1, 0, 0), new V3(0, 0, -1), new V3(0, -1, 0)).setPosition(rod.x + Q.x, rod.y + Q.z, rod.z + Q.y) };
 }
-const hoopBall = () => S.source === 'box' && S.look === 'hoop' && !S.supOff && S.place === 'floor';
+const hoopBall = () => S.source === 'box' && S.look === 'hoop' && !S.propOff && S.place === 'floor';
 const ballWrapPose = (HD, r) => { const R = r + HD.palmT / 2, phi = Math.max(0, (0.5 * HD.palmLen - 0.15 * r) / R); // each joint bent by its share of the ball's curve, so the fingers lie round it
   return { f: HD.fingers.map((f) => { const L = f.L; return [phi + L[0] / (2 * R) + 0.05, (L[0] + L[1]) / (2 * R), (L[1] + L[2]) / (2 * R)]; }), tm: new V3(0.1, 0.8, -0.6).normalize(), tq: new V3(0.5, 0, 0.86).normalize(), t: [deg(10), deg(14)] }; };
 function twoHandHold(P) { // a box too big for one hand: upright in front of the chest, both hands on its sides (body frame)

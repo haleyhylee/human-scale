@@ -179,6 +179,7 @@ $('prodNext').addEventListener('click', () => stepProduct(1));
 /* the support (table, counter, plinth…) hidden: it floats where it stood, and comes back as it was */
 $('btnPen').addEventListener('click', () => { penNext(); syncPenBtn(); });
 $('btnSupport').addEventListener('click', () => {
+  if (propSup()) { S.propOff = !S.propOff; refresh({ rebuild: true }); return; } // the props with it (a ball, a goalkeeper, a baby)
   if (chairTable()) { const k = chairTable(); setDet(k, dv(k) === 'off' ? 'on' : 'off'); return; } // an office chair or bar stool: its desk or bar table goes, then comes back
   if (dinTable()) { S.dinLvl = ((S.dinLvl || 0) + 1) % 3; refresh({ rebuild: true }); return; } // a dining table: first the plate goes, then the chair too, then both come back
   if (!S.supOff && S.place === 'vanity' && (S.vanLvl || 0) < 2) { S.vanLvl = (S.vanLvl || 0) + 1; refresh({ rebuild: true, refit: true }); return; } // the bathroom: first the mirror cabinet goes, then the basin, then the ledge too
@@ -824,7 +825,7 @@ $('wReset').addEventListener('click', () => { S.bmi = PERSONAS[S.persona].bmi; r
 $('sReset').addEventListener('click', () => { S.scale = 1; refresh({ rebuild: true }); });
 $('cReset').addEventListener('click', () => { if (topCtrl()) { S.ctrlTop = null; refresh({ rebuild: true }); return; } S.ctrl = ctrlDefault(); S.ctrlWant = null; refresh(); });
 
-const HKEYS = ['surf', 'gOp', 'gFr', 'ovText', 'ovAvg', 'ovOff', 'ovBy', 'ovHide', 'det', 'row', 'pick', 'cmp', 'cmps', 'cmpPrev', 'persona', 'height', 'bmi', 'stoop', 'step', 'bow', 'posture', 'source', 'preset', 'pkey', 'name', 'shape', 'style', 'look', 'noHand', 'noCtrl', 'parts', 'pbase', 'cup', 'w', 'd', 'h', 'scale', 'place', 'face', 'ctrl', 'action', 'mode', 'base', 'screen', 'seatMode', 'seatH', 'lift', 'ringSize', 'rr'];
+const HKEYS = ['surf', 'gOp', 'gFr', 'ovText', 'ovAvg', 'ovOff', 'ovBy', 'ovHide', 'det', 'row', 'pick', 'cmp', 'cmps', 'propOff', 'cmpPrev', 'persona', 'height', 'bmi', 'stoop', 'step', 'bow', 'posture', 'source', 'preset', 'pkey', 'name', 'shape', 'style', 'look', 'noHand', 'noCtrl', 'parts', 'pbase', 'cup', 'w', 'd', 'h', 'scale', 'place', 'face', 'ctrl', 'action', 'mode', 'base', 'screen', 'seatMode', 'seatH', 'lift', 'ringSize', 'rr'];
 const hist = { list: [], i: -1, timer: 0 };
 const snap = () => Object.fromEntries(HKEYS.map((k) => [k, S[k]]));
 function commit() {
