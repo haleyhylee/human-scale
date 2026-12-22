@@ -178,6 +178,73 @@ function vitrineGeo(group, W, D, H) {
   own(new THREE.BoxGeometry(W - 0.03, 0.002, 0.02).translate(0, H - 0.01, cz), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff3dc, emissiveIntensity: 0.9 })); // the light strip under its top
 }
 DETAIL.vitrine = [];
+/* studio softbox lights: 1, 2 or 4 units across W. Each a square diffuser box (white face, black shell tapering back to the head) on a light stand: three splayed legs, a telescoping column */
+function softboxGeo(group, W, D, H) {
+  const own = meshIn(group), n = S.style === 'four' ? 4 : S.style === 'two' ? 2 : 1, cz = -D / 2, blk = new THREE.MeshStandardMaterial({ color: 0x1e1f22, roughness: 0.7 }), wh = new THREE.MeshStandardMaterial({ color: 0xe9e6dc, emissive: 0xfff3dc, emissiveIntensity: 0.25, roughness: 0.9 }), steel = steelM();
+  const step = W / n, bs = Math.min(0.6, step * 0.86, H * 0.35), by = H - bs / 2;
+  for (let i = 0; i < n; i++) { const x = -W / 2 + step * (i + 0.5), sw = n > 1 ? (i < n / 2 ? 1 : -1) * 0.18 : 0, g = new THREE.Group(); // turned in a little toward the middle
+    const box = new THREE.CylinderGeometry(bs * 0.7071, 0.06, bs * 0.55, 4, 1, true).rotateY(Math.PI / 4).rotateX(Math.PI / 2).translate(0, 0, -bs * 0.275 - 0.01); g.add(new THREE.Mesh(box, blk)); // the shell, square, tapering back
+    g.add(new THREE.Mesh(new THREE.BoxGeometry(bs * 0.94, bs * 0.94, 0.006), wh)); for (const e of [-1, 1]) { g.add(new THREE.Mesh(new THREE.BoxGeometry(bs, bs * 0.035, 0.012).translate(0, e * bs * 0.4825, 0), blk)); g.add(new THREE.Mesh(new THREE.BoxGeometry(bs * 0.035, bs, 0.012).translate(e * bs * 0.4825, 0, 0), blk)); } // the diffuser face in its black rim
+    g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.09, 16).rotateX(Math.PI / 2).translate(0, 0, -bs * 0.55 - 0.05), blk)); // the speed ring / head
+    g.rotation.set(-0.12, sw, 0); g.position.set(x, by, cz + 0.05); g.updateMatrix(); g.children.forEach((m) => own(m.geometry.applyMatrix4(g.matrix), m.material));
+    const hy = by - 0.03, top = new V3(x, hy, cz - bs * 0.3); own(new THREE.CylinderGeometry(0.014, 0.014, hy - 0.58, 12).translate(x, (hy + 0.58) / 2, cz - bs * 0.3), steel); own(new THREE.CylinderGeometry(0.019, 0.019, 0.5, 12).translate(x, 0.33, cz - bs * 0.3), blk); // the column, two sections
+    own(cylAt(top, new V3(x, hy + 0.02, cz - bs * 0.55 - 0.05), 0.012), blk); // the yoke up to the head
+    for (let k = 0; k < 3; k++) { const a = (k * Math.PI * 2) / 3 + Math.PI / 2, r = Math.min(0.42, step * 0.45); own(cylAt(new V3(x, 0.15, cz - bs * 0.3), new V3(x + Math.cos(a) * r, 0.012, cz - bs * 0.3 + Math.sin(a) * r), 0.01), blk); own(new THREE.SphereGeometry(0.014, 10, 8).translate(x + Math.cos(a) * r, 0.012, cz - bs * 0.3 + Math.sin(a) * r), blk); } // three legs
+  }
+}
+DETAIL.softbox = [];
+
+/* a cake dome: a round cake board (a stand with a short foot, as an option) under a clear glass bell with a knob on top, a cake inside */
+function cakedomeGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, R = W / 2, stand = S.style === 'stand', fh = stand ? Math.min(0.1, H * 0.3) : 0, gl = new THREE.MeshPhysicalMaterial({ color: 0xf4f8f9, roughness: 0.02, transparent: true, opacity: 0.18, clearcoat: 1, depthWrite: false, side: THREE.DoubleSide });
+  const plate = new THREE.MeshStandardMaterial({ color: 0xf6f4ef, roughness: 0.35 });
+  if (stand) own(new THREE.LatheGeometry([[0.0001, 0], [R * 0.45, 0], [R * 0.42, 0.012], [R * 0.12, fh * 0.35], [R * 0.1, fh - 0.012], [R * 0.2, fh - 0.004], [0.0001, fh]].map(([r, y]) => new THREE.Vector2(r, y)), 40).translate(0, 0, cz), plate); // the foot
+  own(new THREE.CylinderGeometry(R, R * 0.97, 0.014, 56).translate(0, fh + 0.007, cz), plate); // the plate
+  const gh = H - fh - 0.014, Rg = R - 0.012, prof = []; for (let i = 0; i <= 16; i++) { const t = i / 16, y = t * gh * 0.9; prof.push(new THREE.Vector2(Rg * Math.cos(Math.pow(t, 1.6) * Math.PI / 2) + 0.0001, y)); }
+  own(new THREE.LatheGeometry(prof, 56).translate(0, fh + 0.014, cz), gl); own(new THREE.SphereGeometry(0.018, 16, 10).translate(0, H - 0.018, cz), gl); own(new THREE.CylinderGeometry(0.008, 0.012, gh * 0.1 - 0.02, 12).translate(0, fh + 0.014 + gh * 0.9 + (gh * 0.1 - 0.02) / 2, cz), gl); // the bell, its knob
+  const cr = Rg * 0.62, ch = Math.min(gh * 0.42, cr * 0.8), y0 = fh + 0.014; own(new THREE.CylinderGeometry(cr, cr, ch, 48).translate(0, y0 + ch / 2, cz), new THREE.MeshStandardMaterial({ color: 0xf3e6d0, roughness: 0.7 })); // the cake
+  own(new THREE.CylinderGeometry(cr + 0.002, cr + 0.002, ch * 0.18, 48).translate(0, y0 + ch * 0.5, cz), new THREE.MeshStandardMaterial({ color: 0xe9a7a4, roughness: 0.6 })); // a layer of jam showing
+  for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; own(new THREE.SphereGeometry(cr * 0.11, 10, 8).translate(Math.cos(a) * cr * 0.72, y0 + ch + cr * 0.06, cz + Math.sin(a) * cr * 0.72), new THREE.MeshStandardMaterial({ color: 0xc8243a, roughness: 0.4 })); } // berries round the top
+}
+DETAIL.cakedome = [];
+
+/* a bakery / deli showcase: a counter-height base, a curved glass front over two or three shelves of trays, lit, a sliding service door at the back. Meat style: one cold deck, no shelves, a steel trim */
+function showcaseGeo(group, W, D, H) {
+  const own = meshIn(group), meat = S.style === 'meat', cz = -D / 2, bh = Math.min(0.85, H * 0.6), gh = H - bh, steel = steelM(), gl = new THREE.MeshPhysicalMaterial({ color: 0xf2f7f8, roughness: 0.02, transparent: true, opacity: 0.16, clearcoat: 1, depthWrite: false, side: THREE.DoubleSide });
+  kit(group, mats.foam).box(W, bh - 0.1, D, 0, 0.1 + (bh - 0.1) / 2, cz, 0, 0.004); own(new THREE.BoxGeometry(W - 0.04, 0.1, D - 0.06).translate(0, 0.05, cz + 0.01), new THREE.MeshStandardMaterial({ color: 0x222326, roughness: 0.8 })); // the base, its kick plinth
+  own(new THREE.BoxGeometry(W, 0.02, D).translate(0, bh + 0.01, cz), steel); // the deck
+  for (const s of [-1, 1]) own(new THREE.BoxGeometry(0.03, gh, D).translate(s * (W / 2 - 0.015), bh + gh / 2, cz), mats.foam); // the end panels
+  const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.quadraticCurveTo(0.04, gh * 0.85, D * 0.45, gh); // the glass curve in side view, from the front edge up and back
+  const curve = new THREE.QuadraticBezierCurve(new THREE.Vector2(0, 0), new THREE.Vector2(0.03, gh * 0.85), new THREE.Vector2(D * 0.42, gh)), pts = curve.getPoints(14), pos = [], idx = [];
+  pts.forEach((p, i) => { for (const sx of [-1, 1]) pos.push(sx * (W / 2 - 0.03), bh + 0.02 + p.y * (gh - 0.04) / gh, -p.x); if (i) { const b = (i - 1) * 2; idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); } });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); own(g, gl); // the curved front glass
+  own(new THREE.BoxGeometry(W - 0.06, 0.012, D * 0.58).translate(0, H - 0.006, cz - D * 0.21 + 0.0), gl); // the top glass
+  own(new THREE.BoxGeometry(W - 0.06, gh - 0.04, 0.008).translate(0, bh + gh / 2, -D + 0.006), gl); // the sliding doors at the back
+  const lit = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff3dc, emissiveIntensity: 0.9 }); own(new THREE.BoxGeometry(W - 0.08, 0.008, 0.02).translate(0, H - 0.02, cz - D * 0.2), lit);
+  const tray = new THREE.MeshStandardMaterial({ color: meat ? 0xb0b6bb : 0xc49a62, roughness: 0.6, metalness: meat ? 0.5 : 0 }), food = new THREE.MeshStandardMaterial({ color: meat ? 0xb3383b : 0xcf9a4d, roughness: 0.75 });
+  const levels = meat ? [bh + 0.03] : [bh + 0.03, bh + gh * 0.42], nt = Math.max(2, Math.round(W / 0.45));
+  levels.forEach((y, li) => { const depth = li ? D * 0.42 : D * 0.8, zc = li ? -D * 0.6 : -D * 0.5; if (li) own(new THREE.BoxGeometry(W - 0.08, 0.008, depth).translate(0, y - 0.004, zc), gl);
+    for (let i = 0; i < nt; i++) { const x = -W / 2 + 0.05 + (i + 0.5) * (W - 0.1) / nt, tw = (W - 0.1) / nt - 0.025; own(new THREE.BoxGeometry(tw, 0.012, depth * 0.85).translate(x, y + 0.006, zc), tray);
+      for (let j = 0; j < 3; j++) for (let q = 0; q < 2; q++) own(meat ? new THREE.BoxGeometry(tw * 0.42, 0.025, depth * 0.85 / 3 - 0.02).translate(x + (q - 0.5) * tw * 0.48, y + 0.025, zc + (j - 1) * depth * 0.85 / 3) : new THREE.SphereGeometry(Math.min(tw, depth) * 0.12, 12, 8).scale(1, 0.6, 1).translate(x + (q - 0.5) * tw * 0.48, y + 0.025, zc + (j - 1) * depth * 0.85 / 3), food); } });
+}
+DETAIL.showcase = [];
+
+/* a book stand on the desk: a slotted easel back, a ledge for the book, a prop behind. With the support toggle on, an open book sits on it */
+function bookstandGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, ang = 0.42, bw = 0.012, L = H / Math.cos(ang), wood = mats.foam;
+  const M = new THREE.Matrix4().makeRotationX(-ang).setPosition(0, 0, -D * 0.25);
+  own(new RoundedBoxGeometry(W, L, bw, 2, 0.004).translate(0, L / 2, -bw / 2).applyMatrix4(M), wood); // the back board, leaning back
+  own(new RoundedBoxGeometry(W, 0.012, 0.035, 2, 0.004).translate(0, 0.02, 0.012).applyMatrix4(M), wood); own(new THREE.BoxGeometry(W, 0.03, 0.006).translate(0, 0.035, 0.03).applyMatrix4(M), wood); // the ledge and its lip
+  for (const s of [-1, 1]) own(new THREE.BoxGeometry(0.012, 0.008, D * 0.8).translate(s * (W / 2 - 0.03), 0.004, cz), wood); // the base runners
+  own(cylAt(new V3(0, 0.006, -D + 0.02), new V3(0, L * 0.55 * Math.cos(ang), -D * 0.25 - L * 0.55 * Math.sin(ang) - 0.006), 0.005), steelM()); // the prop
+  if (dv('book') !== 'off') { const pw = W * 0.47, ph = Math.min(L * 0.85, pw * 1.35), pg = new THREE.MeshStandardMaterial({ color: 0xf8f6f0, roughness: 0.9, side: THREE.DoubleSide }), cv = new THREE.MeshStandardMaterial({ color: 0x3c5a78, roughness: 0.6 });
+    for (const s of [-1, 1]) { const g = new THREE.PlaneGeometry(pw, ph, 8, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), u = (x + pw / 2) / pw; p.setZ(i, 0.012 * Math.sin(Math.PI * u) + 0.005); } g.translate(s * pw / 2, ph / 2 + 0.03, 0.012); g.computeVertexNormals(); own(g.applyMatrix4(M), pg); // the pages, curling up off the spine
+      own(new THREE.BoxGeometry(pw, ph + 0.006, 0.004).translate(s * pw / 2, ph / 2 + 0.03, 0.004).applyMatrix4(M), cv); } } // the covers behind
+}
+DETAIL.bookstand = [{ k: 'book', ko: '펼친 책', en: 'Open book', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }];
+NEWK.add('softbox'); NEWK.add('cakedome'); NEWK.add('showcase'); NEWK.add('bookstand');
+Object.assign(NEWGEO, { softbox: softboxGeo, cakedome: cakedomeGeo, showcase: showcaseGeo, bookstand: bookstandGeo });
+
 
 /* an over-door hook rack: two clips over the door's top, a bar with double hooks; or a wire frame with ball-tipped hooks in two rows */
 function doorhookGeo(group, W, D, H) {
