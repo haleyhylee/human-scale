@@ -63,8 +63,8 @@ const PRESETS = {
   purifier: { name: '정수기', en: 'Water purifier', shape: 'box', look: 'purifier', w: 180, d: 420, h: 380, place: 'plinth', face: 'front', ctrl: 230, action: 'dispense', noHand: true },
   coffee: { name: '커피머신', en: 'Coffee machine', shape: 'box', look: 'coffee', w: 240, d: 400, h: 330, place: 'plinth', face: 'top', ctrl: 160, action: 'dispense', noHand: true }, // button on top, cup on the drip tray
   fwaste: { name: '음식물처리기', en: 'Food waste processor', shape: 'box', look: 'fwaste', w: 303, d: 418, h: 483, place: 'floor', face: 'top', ctrl: 483, action: 'press', noHand: true }, // the average of 17 fermenting and grind-and-dry models; a lid hinged at the back over a bucket
-  fwasteM: { name: '음식물처리기 미닉스형', en: 'Food waste processor, Minix-style', shape: 'box', look: 'fwaste', style: 'minix', w: 195, d: 422, h: 341, place: 'counter', face: 'top', ctrl: 341, action: 'press', noHand: true }, // a slim grind-and-dry one on the worktop (Minix The Plender PRO/MAX 195×422×341): a round bucket under a lid that flips up off a raised back
-  fwasteMini: { name: '음식물처리기 미닉스 미니형', en: 'Food waste processor, Minix mini-style', shape: 'box', look: 'fwaste', style: 'minix', w: 170, d: 365, h: 290, place: 'counter', face: 'top', ctrl: 290, action: 'press', noHand: true }, // Minix The Plender mini MNFD-300G 170×365×290
+  fwasteM: { name: '음식물처리기 슬림형', en: 'Food waste processor, slim', shape: 'box', look: 'fwaste', style: 'minix', w: 195, d: 422, h: 341, place: 'counter', face: 'top', ctrl: 341, action: 'press', noHand: true }, // a slim grind-and-dry one on the worktop (Minix The Plender PRO/MAX 195×422×341): a round bucket under a lid that flips up off a raised back
+  fwasteMini: { name: '음식물처리기 미니형', en: 'Food waste processor, mini', shape: 'box', look: 'fwaste', style: 'minix', w: 170, d: 365, h: 290, place: 'counter', face: 'top', ctrl: 290, action: 'press', noHand: true }, // Minix The Plender mini MNFD-300G 170×365×290
   bin: { name: '쓰레기통', en: 'Trash bin', shape: 'box', look: 'bin', w: 300, d: 300, h: 460, place: 'floor', face: 'top', ctrl: 460, action: 'press', noHand: true }, // round or square, the lid lifting when its button at the front is pressed
   air: { name: '공기청정기', en: 'Air purifier', shape: 'box', look: 'airpurifier', w: 300, d: 300, h: 720, place: 'floor', face: 'top', ctrl: 720, action: 'press', noHand: true },
   umbrella: { name: '접이식 우산', en: 'Folding umbrella', shape: 'cyl', look: 'umbrella', w: 60, d: 60, h: 280, place: 'hand', face: 'front', ctrl: 50, action: 'press', noCtrl: true }, // folded and strapped, the handle at the bottom
@@ -287,7 +287,7 @@ const PRESETS = {
   window: { name: '창문', en: 'Window', shape: 'box', look: 'window', w: 1200, d: 100, h: 1200, place: 'wall', face: 'front', ctrl: 600, action: 'press', noCtrl: true, noHand: true }, // set in the wall: its frame, sashes and glass; the sill height from the floor
   door: { name: '문', en: 'Door', shape: 'box', look: 'door', w: 900, d: 140, h: 2100, place: 'floor', face: 'front', ctrl: 1000, action: 'press', noHand: true }, // a door in its frame: press the lever, pull it open
   toaster: { name: '토스터 (팝업)', en: 'Pop-up toaster', shape: 'box', look: 'toaster', style: 'pop', w: 310, d: 195, h: 198, place: 'counter', face: 'front', ctrl: 140, action: 'press', noHand: true }, // two slots (a retro two-slice, Smeg TSF01 310×195×198): the lever and browning dial on the right side; the bread pops up when done
-  toasterO: { name: '오븐 토스터 (발뮤다형)', en: 'Oven toaster (Balmuda-style)', shape: 'box', look: 'toaster', style: 'oven', w: 357, d: 321, h: 209, place: 'counter', face: 'front', ctrl: 75, action: 'press', noHand: true }, // after BALMUDA The Toaster (357×321×209): a glass door, the mode knob over the timer on the right, a water cup on top for steam
+  toasterO: { name: '오븐 토스터 (스팀형)', en: 'Oven toaster, steam', shape: 'box', look: 'toaster', style: 'oven', w: 357, d: 321, h: 209, place: 'counter', face: 'front', ctrl: 75, action: 'press', noHand: true }, // after BALMUDA The Toaster (357×321×209): a glass door, the mode knob over the timer on the right, a water cup on top for steam
   microwave: { name: '전자레인지', en: 'Microwave', shape: 'box', look: 'microwave', w: 480, d: 370, h: 280, place: 'counter', face: 'front', ctrl: 70, action: 'press', noHand: true }, // the door with its window swings open on the left
   ricecooker: { name: '전기밥솥', en: 'Rice cooker', shape: 'box', look: 'ricecooker', w: 270, d: 320, h: 290, place: 'counter', face: 'front', ctrl: 205, action: 'press', noHand: true }, // press the control panel on the front: the lid lifts on the pot
   humidifier: { name: '가습기', en: 'Humidifier', shape: 'box', look: 'humidifier', w: 180, d: 180, h: 280, place: 'plinth', face: 'front', ctrl: 30, action: 'press', noHand: true }, // a glowing frosted column on a white base
@@ -727,9 +727,9 @@ const PRESETS = {
   digicam: { name: '디지털카메라 (컴팩트)', en: 'Compact digital camera', shape: 'box', look: 'digicam', w: 98, d: 32, h: 58, place: 'hand', face: 'front', ctrl: 58, action: 'press', noCtrl: true }, // the lens away from the person, the screen toward them
   camcorder: { name: '캠코더', en: 'Camcorder', shape: 'box', look: 'camcorder', w: 60, d: 125, h: 68, place: 'hand', face: 'front', ctrl: 42, action: 'press', noCtrl: true }, // a long body, the lens in front, the screen swung out on the left, the right hand under the strap
   dslr: { name: 'DSLR 카메라', en: 'DSLR camera', shape: 'box', look: 'dslr', w: 130, d: 150, h: 100, place: 'hand', face: 'front', ctrl: 75, action: 'press', noCtrl: true }, // D includes the kit zoom lens
-  instphoto: { name: '폴라로이드 사진 (미니)', en: 'Instant photo, mini', shape: 'box', look: 'instphoto', w: 54, d: 1, h: 86, place: 'hand', face: 'front', ctrl: 40, action: 'press', noCtrl: true },
-  instphotoW: { name: '폴라로이드 사진 (와이드)', en: 'Instant photo, wide', shape: 'box', look: 'instphoto', w: 108, d: 1, h: 86, place: 'hand', face: 'front', ctrl: 40, action: 'press', noCtrl: true },
-  instphotoSq: { name: '폴라로이드 사진 (정사각)', en: 'Instant photo, square', shape: 'box', look: 'instphoto', w: 88, d: 1, h: 107, place: 'hand', face: 'front', ctrl: 50, action: 'press', noCtrl: true },
+  instphoto: { name: '즉석 사진 (미니)', en: 'Instant photo, mini', shape: 'box', look: 'instphoto', w: 54, d: 1, h: 86, place: 'hand', face: 'front', ctrl: 40, action: 'press', noCtrl: true },
+  instphotoW: { name: '즉석 사진 (와이드)', en: 'Instant photo, wide', shape: 'box', look: 'instphoto', w: 108, d: 1, h: 86, place: 'hand', face: 'front', ctrl: 40, action: 'press', noCtrl: true },
+  instphotoSq: { name: '즉석 사진 (정사각)', en: 'Instant photo, square', shape: 'box', look: 'instphoto', w: 88, d: 1, h: 107, place: 'hand', face: 'front', ctrl: 50, action: 'press', noCtrl: true },
   blender: { name: '블렌더 (믹서기)', en: 'Blender', shape: 'box', look: 'blender', w: 200, d: 200, h: 430, place: 'counter', face: 'front', ctrl: 60, action: 'press', noHand: true }, // a motor base, a tall jar of fruit
   espresso3: { name: '에스프레소 머신 3구 (카페용)', en: 'Espresso machine, 3 groups', shape: 'box', look: 'espresso', w: 1100, d: 580, h: 530, place: 'counter', face: 'front', ctrl: 310, action: 'press', noHand: true, det: { groups: 3 } },
   espresso: { name: '에스프레소 머신 2구 (카페용)', en: 'Espresso machine, café', shape: 'box', look: 'espresso', w: 800, d: 580, h: 530, place: 'counter', face: 'front', ctrl: 310, action: 'press', noHand: true }, // a two-group café machine: portafilters, steam wands, gauges, a cup warmer on top
@@ -757,13 +757,13 @@ const PRESETS = {
 /* one product, several sizes: the product is picked first, then its size */
 const FAMILIES = {
   bike: { ko: '자전거', en: 'Bicycle', sizes: [['bike', '성인', 'Adult'], ['bikeK', '어린이 두발', 'Kids'], ['bikeT', '보조바퀴', 'Training wheels'], ['trike', '세발', 'Tricycle']] },
-  fwaste: { ko: '음식물처리기', en: 'Food waste processor', sizes: [['fwaste', '바닥형', 'Floor'], ['fwasteM', '미닉스형', 'Minix-style'], ['fwasteMini', '미닉스 미니형', 'Minix mini-style']] },
+  fwaste: { ko: '음식물처리기', en: 'Food waste processor', sizes: [['fwaste', '바닥형', 'Floor'], ['fwasteM', '슬림형', 'Slim'], ['fwasteMini', '미니형', 'Mini']] },
   wheelie: { ko: '바퀴 쓰레기통', en: 'Wheelie bin', last: 'wheelie', sizes: [['wheelie120', '120L', '120 L'], ['wheelie', '240L', '240 L'], ['wheelie360', '360L', '360 L']] },
   pubbin: { ko: '쓰레기 배출', en: 'Waste points', sizes: [['recycle', '분리수거함', 'Recycling bins'], ['foodrfid', '음식물 종량기', 'Food-waste RFID'], ['binchute', '빈슈트 투입구', 'Bin chute']] },
   stickvac: { ko: '무선 청소기', en: 'Stick vacuum', sizes: [['stickvac', '스틱', 'Stick'], ['stickvacH', '핸디 (봉 분리)', 'Handheld'], ['stickvacS', '청정스테이션', 'With station'], ['stickvacR', '원형 스테이션', 'Round station']] },
   shovel: { ko: '삽', en: 'Shovel', sizes: [['shovel', '삽', 'Digging'], ['shovelS', '눈삽', 'Snow']] },
   mop: { ko: '대걸레', en: 'Mop', sizes: [['mop', '실 대걸레', 'String'], ['mopF', '밀대', 'Flat']] },
-  toaster: { ko: '토스터', en: 'Toaster', sizes: [['toaster', '팝업', 'Pop-up'], ['toasterO', '오븐형 (발뮤다)', 'Oven (Balmuda)']] },
+  toaster: { ko: '토스터', en: 'Toaster', sizes: [['toaster', '팝업', 'Pop-up'], ['toasterO', '오븐형 (스팀)', 'Oven (steam)']] },
   squeegee: { ko: '스퀴지 (물기 제거)', en: 'Squeegee', sizes: [['squeegee', '짧은 (유리·욕실)', 'Short (glass)'], ['squeegeeL', '긴 (바닥 물밀대)', 'Long (floor)']] },
   robot: { ko: '로봇청소기', en: 'Robot vacuum', sizes: [['robot', '로봇만', 'Robot only'], ['robotS', '스테이션 포함', 'With station']] },
   dishwash: { ko: '식기세척기', en: 'Dishwasher', sizes: [['dishwasher', '빌트인', 'Built-in'], ['dishwasherT', '탁상형', 'Countertop']] },
@@ -846,7 +846,7 @@ const FAMILIES = {
   hmirror: { ko: '손거울', en: 'Hand mirror', sizes: [['hmirrorR', '원형', 'Round'], ['hmirrorS', '사각', 'Square']] },
   shaver: { ko: '면도기', en: 'Shaver', sizes: [['eshaver', '전기면도기', 'Electric'], ['razor', '수동 면도기', 'Razor']] },
   camera: { ko: '카메라', en: 'Camera', sizes: [['digicam', '컴팩트 디카', 'Compact'], ['dslr', 'DSLR', 'DSLR'], ['camcorder', '캠코더', 'Camcorder']] },
-  instphoto: { ko: '폴라로이드 사진', en: 'Instant photo', sizes: [['instphoto', '미니', 'Mini'], ['instphotoSq', '정사각', 'Square'], ['instphotoW', '와이드', 'Wide']] },
+  instphoto: { ko: '즉석 사진', en: 'Instant photo', sizes: [['instphoto', '미니', 'Mini'], ['instphotoSq', '정사각', 'Square'], ['instphotoW', '와이드', 'Wide']] },
   bathshelf: { ko: '욕실 선반', en: 'Bathroom shelf', sizes: [['bathshelf', '네모형', 'Rectangular'], ['bathshelfC', '세모형 (코너)', 'Corner']] },
   mbed: { ko: '모션베드', en: 'Motion bed', sizes: [['mbed', '1인', 'Single'], ['mbedQ', '2인 일체형', 'Double, one deck'], ['mbed2', '2인 분리형', 'Split twin'], ['mbedC', '환자용', 'Care bed']] },
   espresso: { ko: '에스프레소 머신 (카페용)', en: 'Espresso machine, café', sizes: [['espresso', '2구', '2 groups'], ['espresso3', '3구', '3 groups']] },
