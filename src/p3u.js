@@ -355,7 +355,7 @@ function conveyorGeo(group, W, D, H) {
 DETAIL.conveyor = [MAT_ROW];
 
 /* things held by a grip: the fist's width across, its depth, the grip's middle off the bottom (m) */
-const GRIP_LAYS = { bow: (W, D, H) => ({ hw: 0.03, hd: 0.05, hc: H / 2 }), pistol: (W, D, H) => ({ hw: 0.03, hd: 0.045, hc: H * 0.36 }), magnif: (W, D, H) => ({ hw: 0.022, hd: 0.018, hc: H * 0.27 }), cutter: (W, D, H) => ({ hw: W, hd: D, hc: H * 0.4 }), glue: (W, D, H) => ({ hw: W, hd: D, hc: H * 0.45 }), tmeas: (W, D, H) => ({ hw: D, hd: W, hc: H * 0.45 }) };
+const GRIP_LAYS = { bow: (W, D, H) => ({ hw: 0.03, hd: 0.05, hc: H / 2 }), pistol: (W, D, H) => ({ hw: 0.03, hd: 0.045, hc: H * 0.36 }), magnif: (W, D, H) => ({ hw: 0.022, hd: 0.018, hc: Math.max(0.03, (H - W) * 0.5) }), cutter: (W, D, H) => ({ hw: W, hd: D, hc: H * 0.4 }), glue: (W, D, H) => ({ hw: W, hd: D, hc: H * 0.45 }), tmeas: (W, D, H) => ({ hw: D, hd: W, hc: H * 0.45 }) };
 /* a recurve bow, upright: the riser with its grip in the hand, limbs curving back toward the archer and recurving at the tips, the string, a short stabiliser forward and a sight */
 function bowGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, gy = H / 2, riser = new THREE.MeshStandardMaterial({ color: 0x2b2f36, roughness: 0.4, metalness: 0.5 }), limb = new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.35 }), sz = cz + Math.min(0.2, D * 0.5);
@@ -412,7 +412,7 @@ DETAIL.rifle = [MAT_ROW];
 function magnifGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, R = W / 2 - 0.006, cy = H - R - 0.006, rim = new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.4, metalness: 0.4 });
   own(new THREE.TorusGeometry(R, 0.005, 10, 48).translate(0, cy, cz), rim); own(new THREE.CylinderGeometry(R, R, 0.006, 48).rotateX(Math.PI / 2).translate(0, cy, cz), mats.glass);
-  own(new THREE.CylinderGeometry(0.011, 0.013, cy - R + 0.004, 20).translate(0, (cy - R + 0.004) / 2, cz), mats.foam); // the handle
+  const hl = cy - R - 0.016; own(new THREE.CylinderGeometry(0.011, 0.013, hl, 20).translate(0, hl / 2, cz), mats.foam); own(new THREE.CylinderGeometry(0.0085, 0.011, 0.02, 16).translate(0, hl + 0.008, cz), rim); // the handle, and a ferrule joining it to the rim
 }
 DETAIL.magnif = [MAT_ROW];
 

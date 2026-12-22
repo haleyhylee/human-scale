@@ -6810,7 +6810,7 @@ function dryHold(plan, g, P) {
 }
 /* a mic up to the lips, a trophy shown in front of the chest: Play */
 const heldStem = (P) => (S.look === 'mic' ? { w: P.W * 0.6, hc: (P.H - P.W) * 0.42 } : (() => { const nb = dv('tbase') === 'off', y0b = nb ? 0.006 * S.scale : P.H * 0.17, hc = y0b + 0.047 * (S.A ? S.A.H / 1.7 : 1), R = Math.min(P.W * 0.3, P.D / 2), r0 = 0.0156 * Math.min(1.6, S.scale), y0 = nb ? 0.006 * S.scale : P.H * 0.17; return { w: 2 * (r0 + (R - r0) * ((hc - y0) / (P.H - y0)) ** 2.2), hc }; })()); // the fist round the trophy's taper, as thick as it is there
-const showing = () => S.source === 'box' && (S.look === 'mic' || S.look === 'trophy' || S.look === 'shaver') && S.place === 'hand' && !!S.plan && S.plan.kind === 'grip';
+const showing = () => S.source === 'box' && (S.look === 'mic' || S.look === 'trophy' || S.look === 'shaver' || S.look === 'magnif') && S.place === 'hand' && !!S.plan && S.plan.kind === 'grip';
 function holdAt(plan, Xp, Yp, Zp, pp, at) { // the hand that puts product point pp (product frame) at 'at' (body frame), the product turned to Xp Yp Zp
   const O = at.clone().addScaledVector(Xp, -pp.x).addScaledVector(Yp, -pp.y).addScaledVector(Zp, -pp.z);
   const Mh = new THREE.Matrix4().makeBasis(Xp, Yp, Zp).setPosition(O).multiply(handToProduct(plan).invert()), W = new V3(), q = new THREE.Quaternion();
@@ -6842,15 +6842,19 @@ function showGoal(plan, P) {
     const Yp = n.clone().multiplyScalar(-Math.cos(a)).addScaledVector(w, Math.sin(a)), Zp = n.clone().multiplyScalar(-Math.sin(a)).addScaledVector(w, -Math.cos(a)), X2 = new V3().crossVectors(Yp, Zp);
     return holdAt(plan, X2, Yp, Zp, sv.pt.clone().multiplyScalar(S.scale), J.addScaledVector(n, 0.001));
   }
+  if (S.look === 'magnif' && S.source === 'box') { // a magnifier held out at 45°, the lens up and in toward the middle, as one looks through it
+    const Yp = UP.clone().addScaledVector(side, -1).addScaledVector(side, 0.04 * o).normalize(), Zp = fwd.clone().addScaledVector(Yp, -fwd.dot(Yp)).normalize(), Xp = new V3().crossVectors(Yp, Zp);
+    const at = P.headCenter.clone().addScaledVector(up, -(S.A.headH * 0.5 + 0.2 * S.A.H / 1.7)).addScaledVector(up, -0.06 * S.A.H / 1.7).addScaledVector(fwd, 0.4 * S.A.H / 1.7).addScaledVector(side, 0.17 * S.A.H / 1.7);
+    return holdAt(plan, Xp, Yp, Zp, new V3(0, GRIP_LAYS.magnif(D3.W, D3.D, D3.H).hc, -D3.D / 2), at); }
   const Yp = UP.clone().addScaledVector(side, 0.05 * o).normalize(), Zp = fwd.clone().addScaledVector(Yp, -fwd.dot(Yp)).normalize(), Xp = new V3().crossVectors(Yp, Zp); // a trophy shown in front of the chest, upright, a little swayed
   const at = P.headCenter.clone().addScaledVector(up, -(S.A.headH * 0.5 + 0.2 * S.A.H / 1.7)).addScaledVector(fwd, 0.3 * S.A.H / 1.7).addScaledVector(side, 0.1);
   return holdAt(plan, Xp, Yp, Zp, new V3(0, heldStem(D3).hc, -D3.D / 2), at);
 }
 function showHold(plan, g, P) {
-  const d = (S.look === 'mic' || S.look === 'shaver') && S.mode === 'use' ? 1 : anim.show; // a mic: always up at the lips, as a singer holds one; a shaver on the jaw
+  const d = ((S.look === 'mic' || S.look === 'shaver') && S.mode === 'use') || S.look === 'magnif' ? 1 : anim.show; // a magnifier: always held up at its 45° // a mic: always up at the lips, as a singer holds one; a shaver on the jaw
   if (!(d > 0) || !showing()) return g;
   const t = showGoal(plan, P), s = Math.sign(P.shR.x) || -1;
-  return { F: { q: g.F.q.clone().slerp(t.q, d) }, W: g.W.clone().lerp(t.W, d), pole: g.pole.clone().lerp(S.look === 'mic' ? new V3(s * 0.3, -1, 0.2) : new V3(s * 0.8, -0.3, 0.1), d), hp: g.hp };
+  return { F: { q: g.F.q.clone().slerp(t.q, d) }, W: g.W.clone().lerp(t.W, d), pole: g.pole.clone().lerp(S.look === 'mic' ? new V3(s * 0.3, -1, 0.2) : S.look === 'magnif' ? new V3(s * 0.5, -1, -0.1) : new V3(s * 0.8, -0.3, 0.1), d), hp: g.hp };
 }
 const drinkware = () => S.source === 'box' && (S.look === 'tumbler' || S.look === 'beer' || S.look === 'pet' || S.look === 'tocup' || S.shape === 'cup');
 const drinking = () => S.place === 'hand' && drinkware() && !!S.plan && (S.plan.kind === 'grip' || S.plan.kind === 'handle');
