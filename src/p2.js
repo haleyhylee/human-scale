@@ -606,7 +606,7 @@ const PRESETS = {
   teapotK: { name: '다관 (옆손잡이)', en: 'Side-handle teapot', shape: 'box', look: 'teapot', style: 'side', w: 150, d: 150, h: 95, place: 'counter', face: 'front', ctrl: 50, action: 'press', noCtrl: true, noHand: true }, // a small pot for green tea, the handle at right angles to the spout
   dripM: { name: '드립 커피메이커', en: 'Drip coffee maker', shape: 'box', look: 'dripmaker', w: 240, d: 260, h: 360, place: 'counter', face: 'front', ctrl: 22, action: 'press' }, // its switch on the base
   moka: { name: '모카포트', en: 'Moka pot', shape: 'box', look: 'moka', w: 170, d: 100, h: 200, place: 'counter', face: 'front', ctrl: 100, action: 'press', noCtrl: true, noHand: true },
-  dripbag: { name: '드립백 커피 (박스)', en: 'Drip-bag coffee box', shape: 'box', look: 'dripbag', w: 130, d: 70, h: 160, place: 'hand', face: 'front', ctrl: 80, action: 'press', noCtrl: true },
+  dripbag: { name: '드립백 커피 (파우치)', en: 'Drip-bag coffee pouch', shape: 'box', look: 'dripbag', w: 140, d: 70, h: 210, place: 'hand', face: 'front', ctrl: 80, action: 'press', noCtrl: true },
   radio: { name: '라디오', en: 'Portable radio', shape: 'box', look: 'radio', w: 260, d: 90, h: 170, place: 'table', face: 'front', ctrl: 42, action: 'press' },
   pcup: { name: '종이컵', en: 'Paper cup', shape: 'cyl', look: 'tocup', w: 70, d: 70, h: 80, place: 'hand', face: 'front', ctrl: 40, action: 'press', noCtrl: true, det: { lid: 'none', _ld: 'none' } }, // a 6.5 oz cup, no lid
   cupdisp: { name: '종이컵 디스펜서', en: 'Paper-cup dispenser', shape: 'box', look: 'cupdisp', w: 100, d: 100, h: 450, place: 'wall', face: 'front', ctrl: 0, action: 'press', mid: 1350, noHand: true }, // the bottom cup pulled down at ctrl
@@ -906,7 +906,7 @@ const FAMILIES = {
   kettleF: { ko: '주전자·티팟', en: 'Kettle & teapot', sizes: [['kettle', '전기주전자', 'Electric kettle'], ['teapotE', '티팟', 'Teapot'], ['teapotK', '다관', 'Side-handle']] },
   bscale: { ko: '체중계', en: 'Bathroom scale', sizes: [['bscale', '기본', 'Basic'], ['bscaleS', '체지방', 'Body fat']] },
   thermo: { ko: '체온계', en: 'Thermometer', sizes: [['thermoIR', '비접촉', 'Infrared'], ['thermoS', '디지털', 'Digital stick']] },
-  gadget: { ko: '소형 기기', en: 'Small gadgets', sizes: [['keyfob', '스마트키', 'Key fob'], ['usbstick', 'USB 메모리', 'USB drive'], ['trackertag', '분실방지 태그', 'Tracker tag']] },
+  gadget: { ko: '소형 기기', en: 'Small gadgets', sizes: [['usbstick', 'USB 메모리', 'USB drive'], ['keyfob', '스마트키', 'Key fob'], ['trackertag', '분실방지 태그', 'Tracker tag']] },
   umb: { ko: '우산', en: 'Umbrella', sizes: [['umbrella', '접이식', 'Folding'], ['umbrellaL', '장우산', 'Long']] },
   ustand: { ko: '우산꽂이', en: 'Umbrella stand', sizes: [['ustandR', '원형', 'Round'], ['ustandS', '사각', 'Square']] },
   crutch: { ko: '목발', en: 'Crutches', sizes: [['crutchF', '팔꿈치형', 'Forearm'], ['crutchU', '겨드랑이형', 'Underarm']] },

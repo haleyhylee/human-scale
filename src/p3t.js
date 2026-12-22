@@ -114,8 +114,22 @@ DETAIL.moka = [];
 function dripbagGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2;
   const tx = labelTex('dripbag', 256, 320, (x, w, h) => { x.fillStyle = '#f3ede2'; x.fillRect(0, 0, w, h); x.fillStyle = '#6b4226'; x.fillRect(0, h * 0.62, w, h * 0.38); x.fillStyle = '#2a1a10'; x.font = '700 34px system-ui, sans-serif'; x.textAlign = 'center'; x.fillText('DRIP BAG', w / 2, h * 0.22); x.font = '500 22px system-ui, sans-serif'; x.fillText('COFFEE', w / 2, h * 0.32); x.fillStyle = '#f3ede2'; x.font = '600 26px system-ui, sans-serif'; x.fillText('10 bags · 10 g', w / 2, h * 0.8); x.strokeStyle = '#6b4226'; x.lineWidth = 6; x.beginPath(); x.arc(w / 2, h * 0.47, 26, 0, Math.PI * 2); x.stroke(); });
-  const face = new THREE.MeshStandardMaterial({ map: tx, roughness: 0.75 }), side = new THREE.MeshStandardMaterial({ color: 0xf3ede2, roughness: 0.75 });
-  const pr = dv('print') !== 'none', pl = pr ? face : mats.foam; own(new THREE.BoxGeometry(W, H, D).translate(0, H / 2, cz), pr ? [side, side, side, side, face, side] : pl); // printed, or a plain carton in the product colour
+  /* a stand-up pouch: kraft paper, full and round at the gusseted bottom, pressed flat to the heat-sealed top with its zip and tear notches; the printed label on its front */
+  const kraft = new THREE.MeshStandardMaterial({ color: dv('print') === 'none' ? mats.foam.color : 0xb68b5b, roughness: 0.92, side: THREE.DoubleSide }), seal = H * 0.14, nu = 48, nv = 40;
+  const dep = (t) => (D / 2) * Math.pow(Math.max(0, 1 - t), 0.55) * (t < 0.06 ? 0.75 + 0.25 * (t / 0.06) : 1), wid = (t) => (W / 2) * (t < 0.06 ? 0.92 + 0.08 * (t / 0.06) : 1); // depth of the bulge from the gusset (t = 0) to the seal (t = 1)
+  const bodyH = H - seal, pos = [], idx = [], uv = [];
+  for (let j = 0; j <= nv; j++) { const t = j / nv, y = t * bodyH, rx = wid(t), rz = Math.max(0.0012, dep(t)); for (let i = 0; i <= nu; i++) { const a = (i / nu) * Math.PI * 2, cx = Math.cos(a), sz = Math.sin(a), sq = Math.sign(cx) * Math.pow(Math.abs(cx), 0.35); pos.push(sq * rx, y, sz * rz + cz); uv.push(i / nu, t); } }
+  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + nu + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); own(g, kraft); // the pouch
+  own(new THREE.CircleGeometry(1, 40).scale(W / 2 * 0.92, D / 2 * 0.75, 1).rotateX(Math.PI / 2).translate(0, 0.0005, cz), kraft); // the gusset underneath
+  own(new THREE.BoxGeometry(W, seal, 0.0024).translate(0, bodyH + seal / 2, cz), kraft); // the flat sealed top
+  const dk = new THREE.MeshStandardMaterial({ color: 0x8a6440, roughness: 0.9 });
+  for (const z of [1, -1]) { own(new THREE.BoxGeometry(W * 0.98, 0.003, 0.0006).translate(0, bodyH + seal * 0.35, cz + z * 0.0015), dk); for (let k = 0; k < 18; k++) own(new THREE.BoxGeometry(W / 40, seal * 0.32, 0.0005).translate(-W / 2 + (k + 0.5) * (W / 18), bodyH + seal * 0.78, cz + z * 0.0015), dk); } // the zip line and the crimped seal ridges
+  for (const sx of [-1, 1]) own(new THREE.BoxGeometry(0.004, 0.0025, 0.003).translate(sx * (W / 2 - 0.001), bodyH + seal * 0.55, cz), new THREE.MeshBasicMaterial({ color: 0xffffff })); // the tear notches
+  if (dv('print') !== 'none') { const lw = W * 0.72, lh = bodyH * 0.5, y0 = bodyH * 0.28, lp = [], li = [], lu = [], nx = 16, ny = 12; // the label, laid on the front of the bulge
+    for (let j = 0; j <= ny; j++) { const y = y0 + (j / ny) * lh, t = y / bodyH, rx = wid(t), rz = dep(t); for (let i = 0; i <= nx; i++) { const x = -lw / 2 + (i / nx) * lw, cx = clamp(Math.abs(x) / rx, 0, 1), a = Math.acos(Math.pow(cx, 1 / 0.35)); lp.push(x, y, cz + Math.sin(a) * rz + 0.0007); lu.push(i / nx, j / ny); } }
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + nx + 1; li.push(a, a + 1, b, a + 1, b + 1, b); }
+    const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3)); lg.setAttribute('uv', new THREE.Float32BufferAttribute(lu, 2)); lg.setIndex(li); lg.computeVertexNormals(); own(lg, new THREE.MeshStandardMaterial({ map: tx, roughness: 0.7 })); }
 }
 DETAIL.dripbag = [{ k: 'print', ko: '인쇄', en: 'Print', opts: [['print', '있음', 'On'], ['none', '없음', 'Off']], def: 'print' }];
 
@@ -207,7 +221,7 @@ function trafficGeo(group, W, D, H) {
 }
 DETAIL.traffic = [{ k: 'lamp', ko: '신호', en: 'Signal', opts: [['red', '빨간불', 'Red'], ['green', '초록불', 'Green']], def: 'red' }];
 
-const signTex = (key, w, h, txt, sub, bg, fg) => labelTex(key, w, h, (x, cw, ch) => { x.fillStyle = bg; x.fillRect(0, 0, cw, ch); x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle'; let fs = Math.round(ch * (sub ? 0.42 : 0.55)); x.font = `800 ${fs}px system-ui, sans-serif`; const tw = x.measureText(txt).width; if (tw > cw * 0.86) { fs = Math.floor(fs * cw * 0.86 / tw); x.font = `800 ${fs}px system-ui, sans-serif`; } x.fillText(txt, cw / 2, ch * (sub ? 0.4 : 0.52)); if (sub) { x.font = `500 ${Math.round(ch * 0.16)}px system-ui, sans-serif`; x.fillText(sub, cw / 2, ch * 0.76); } });
+const signTex = (key, w, h, txt, sub, bg, fg) => labelTex(key, w, h, (x, cw, ch) => { x.fillStyle = bg; x.fillRect(0, 0, cw, ch); x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle'; let fs = Math.round(ch * (sub ? 0.42 : 0.55)); x.font = `800 ${fs}px system-ui, sans-serif`; const tw = x.measureText(txt).width; if (tw > cw * 0.86) { fs = Math.floor(fs * cw * 0.86 / tw); x.font = `800 ${fs}px system-ui, sans-serif`; } x.fillText(txt, cw / 2, ch * (sub ? 0.4 : 0.52)); if (sub) { let ss = Math.round(Math.min(ch * 0.16, fs * 0.42)); x.font = `500 ${ss}px system-ui, sans-serif`; const sw = x.measureText(sub).width; if (sw > cw * 0.86) { ss = Math.floor(ss * cw * 0.86 / sw); x.font = `500 ${ss}px system-ui, sans-serif`; } x.fillText(sub, cw / 2, ch * (ch > cw * 1.5 ? 0.47 : 0.76)); } }); // the line under it never wider than the sign, nor bigger than the title
 /* a shop sign: a lightbox fascia on the wall, or a round blade sign standing out from it on a bracket */
 function signbGeo(group, W, D, H) {
   const own = meshIn(group);
@@ -222,12 +236,19 @@ DETAIL.signb = [];
 
 /* a banner: printed cloth stretched flat on the wall, eyelets at its corners and along the top tied with cord to hooks */
 function wbannerGeo(group, W, D, H) {
-  const own = meshIn(group), tx = signTex('banner' + Math.round(W * 10) + Math.round(H * 10), Math.round(1024 * Math.min(1, W / H)), Math.round(1024 * Math.min(1, H / W)), '현수막 BANNER', 'your message here', '#ffffff', '#c2410c');
-  own(fitUV(new THREE.PlaneGeometry(W, H, 1, 1)).translate(0, H / 2, -D / 2), (typeof userImgMat === 'function' && userImgMat('sign', W, H)) || new THREE.MeshStandardMaterial({ map: tx, roughness: 0.85, side: THREE.DoubleSide })); // your own print, if you gave one
-  own(new THREE.BoxGeometry(W, 0.004, 0.003).translate(0, H - 0.002, -D / 2), mats.foam); own(new THREE.BoxGeometry(W, 0.004, 0.003).translate(0, 0.002, -D / 2), mats.foam); // the hemmed edges
-  const n = Math.max(2, Math.round(W / 0.6)); for (let i = 0; i <= n; i++) for (const y of i === 0 || i === n ? [0.03, H - 0.03] : [H - 0.03]) { const x = -W / 2 + 0.03 + (i / n) * (W - 0.06); own(new THREE.TorusGeometry(0.008, 0.0025, 6, 16).translate(x, y, -D / 2 + 0.001), new THREE.MeshStandardMaterial({ color: 0xbfc3c7, metalness: 0.7, roughness: 0.3 })); own(new THREE.CylinderGeometry(0.003, 0.003, D * 0.6, 6).rotateX(Math.PI / 2).translate(x, y, -D * 0.7), darkM()); } // eyelets and their ties back to the wall
+  const N = +(dv('bcount') || 1), col = dv('barr') === 'col', gap = 0.2, rope = new THREE.MeshStandardMaterial({ color: 0xf0ede4, roughness: 0.9 }), ring = new THREE.MeshStandardMaterial({ color: 0xbfc3c7, metalness: 0.7, roughness: 0.3 }), hookM = steelM();
+  for (let b = 0; b < N; b++) { const g = new THREE.Group(); g.position.set(col ? 0 : (b - (N - 1) / 2) * (W + gap), col ? (N - 1 - b) * (H + gap) - ((N - 1) * (H + gap)) / 2 : 0, 0); if (col) g.position.y = Math.max(g.position.y, -9) ; group.add(g); const own = meshIn(g);
+    const tx = signTex('banner' + Math.round(W * 10) + Math.round(H * 10), Math.round(1024 * Math.min(1, W / H)), Math.round(1024 * Math.min(1, H / W)), '현수막 BANNER', 'your message here', '#ffffff', '#c2410c');
+    own(fitUV(new THREE.PlaneGeometry(W, H, 1, 1)).translate(0, H / 2, -D / 2), (typeof userImgMat === 'function' && userImgMat('sign', W, H)) || new THREE.MeshStandardMaterial({ map: tx, roughness: 0.85, side: THREE.DoubleSide })); // your own print, if you gave one
+    own(new THREE.BoxGeometry(W, 0.004, 0.003).translate(0, H - 0.002, -D / 2), mats.foam); own(new THREE.BoxGeometry(W, 0.004, 0.003).translate(0, 0.002, -D / 2), mats.foam); // the hemmed edges
+    const n = Math.max(2, Math.round(W / 0.6)); for (let i = 0; i <= n; i++) for (const y of i === 0 || i === n ? [0.03, H - 0.03] : [H - 0.03]) { const x = -W / 2 + 0.03 + (i / n) * (W - 0.06); own(new THREE.TorusGeometry(0.008, 0.0025, 6, 16).translate(x, y, -D / 2 + 0.001), ring); } // the eyelets
+    for (const sx of [-1, 1]) for (const y of [0.03, H - 0.03]) { const e = new V3(sx * (W / 2 - 0.03), y, -D / 2 + 0.002), hk = new V3(sx * (W / 2 + 0.16), y + (y > H / 2 ? 0.08 : -0.08), -D + 0.004); // a cord from each corner eyelet out to its hook on the wall, knotted through the eyelet
+      const mid = e.clone().lerp(hk, 0.5).add(new V3(0, -0.01, 0.004)); own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([e, mid, hk]), 10, 0.0028, 6), rope); own(new THREE.SphereGeometry(0.006, 8, 6).translate(e.x, e.y, e.z + 0.002), rope);
+      own(new THREE.CylinderGeometry(0.006, 0.006, 0.03, 10).rotateX(Math.PI / 2).translate(hk.x, hk.y, -D + 0.015), hookM); own(new THREE.TorusGeometry(0.01, 0.0025, 6, 14, Math.PI).rotateZ(Math.PI).translate(hk.x, hk.y + 0.004, -D + 0.028), hookM); } // the wall hooks
+    for (let i = 1; i < n; i++) { const x = -W / 2 + 0.03 + (i / n) * (W - 0.06); own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(x, H - 0.03, -D / 2 + 0.002), new V3(x, H + 0.03, -D * 0.75), new V3(x, H + 0.05, -D + 0.004)]), 6, 0.0025, 6), rope); own(new THREE.CylinderGeometry(0.005, 0.005, 0.02, 8).rotateX(Math.PI / 2).translate(x, H + 0.05, -D + 0.01), hookM); } } // ties along the top edge to their hooks
 }
-DETAIL.wbanner = [];
+DETAIL.wbanner = [{ k: 'bcount', ko: '개수', en: 'How many', opts: [['1', '1장', '1'], ['2', '2장', '2'], ['3', '3장', '3'], ['4', '4장', '4']], def: '1' }, { k: 'barr', ko: '배치', en: 'Layout', opts: [['row', '좌우로', 'Side by side'], ['col', '위아래로', 'Stacked']], def: 'row', show: () => +(dv('bcount') || 1) > 1 }];
+
 
 /* a gift box: a box and a deeper-fitting lid, a ribbon round both ways and a bow on top */
 function giftboxGeo(group, W, D, H) {
