@@ -67,7 +67,7 @@ function kind() {
   if (['headphone', 'earbud', 'glasses', 'sunglasses', 'helmet', 'cap'].includes(S.shape)) return 'worn';
   if (S.look === 'window') return 'window';
   if (WALL_ONLY.includes(S.look)) return 'wallonly'; // fixed to a wall: nowhere else
-  if (S.look === 'ledmask' || (['medal', 'pinmic', 'headset', 'boneph', 'earhook', 'earbud'].includes(S.look) && S.source === 'box')) return 'worn';
+  if (S.look === 'ledmask' || S.look === 'vr' || (['medal', 'pinmic', 'headset', 'boneph', 'earhook', 'earbud'].includes(S.look) && S.source === 'box')) return 'worn';
   if (S.look === 'mouse') return 'mouse';
   if (S.look === 'monitor') return 'monitor';
   if (S.look === 'tv') return 'tv';
@@ -2253,6 +2253,29 @@ function ledMaskGeo(group) {
   own(new THREE.TorusGeometry(0.46 * hh, 0.006, 10, 50, Math.PI).rotateY(Math.PI / 2).scale(1, 1, 0.85).translate(0, 0.07 * hh, -0.06 * hh), dark); // over the top
   part();
 }
+/* a standalone VR headset on the eyes: the visor (W × H, D deep) with a nose notch under it, its foam gasket against the face just clear of the skin, the side
+   straps round the back of the head and one over the top (head units: y up, the face toward +z) */
+function vrGeo(group, W, D, H) {
+  const hh = S.A ? S.A.headH : 0.23, own = meshIn(group), ey = HEAD_MESH.eye[0] * hh, yc = ey + 0.004, fz = (x, y) => faceZ(x / hh, y / hh) * hh;
+  let zb = -9; for (let x = -W / 2 + 0.01; x <= W / 2 - 0.01; x += 0.004) for (let y = yc - H / 2 + 0.006; y <= yc + H / 2 - 0.006; y += 0.004) { if (Math.abs(x) < 0.022 && y < yc - H * 0.08) continue; const z = fz(x, y); if (z > zb) zb = z; } // the skin under the gasket, the nose left to its notch
+  if (zb < -1) zb = HEAD_MESH.eye[1] * hh + 0.02;
+  const gz = zb + 0.003, gd = 0.016, sh = new THREE.Shape(), w = W / 2, h = H / 2, r = Math.min(0.03, h * 0.6), nw = 0.024, nh = H * 0.42;
+  sh.moveTo(-w + r, -h); sh.lineTo(-nw, -h); sh.quadraticCurveTo(-nw * 0.6, -h + nh, 0, -h + nh); sh.quadraticCurveTo(nw * 0.6, -h + nh, nw, -h); sh.lineTo(w - r, -h); sh.quadraticCurveTo(w, -h, w, -h + r); sh.lineTo(w, h - r); sh.quadraticCurveTo(w, h, w - r, h); sh.lineTo(-w + r, h); sh.quadraticCurveTo(-w, h, -w, h - r); sh.lineTo(-w, -h + r); sh.quadraticCurveTo(-w, -h, -w + r, -h);
+  const ex = (dep, bev) => new THREE.ExtrudeGeometry(sh, { depth: dep, bevelEnabled: true, bevelSize: bev, bevelThickness: bev, bevelSegments: 3, curveSegments: 16 });
+  const dark = mats.stemBlack, shell = new THREE.MeshPhysicalMaterial({ color: mats.foam.color, roughness: 0.35, clearcoat: 0.4 });
+  part('가스켓', 'Face gasket'); own(ex(gd, 0.002).scale(0.97, 0.97, 1).translate(0, yc, gz), new THREE.MeshStandardMaterial({ color: 0x2d2f33, roughness: 0.95 }));
+  part('본체', 'Visor'); own(ex(D - gd - 0.01, 0.008).translate(0, yc, gz + gd + 0.004), shell);
+  const zf = gz + D; for (const sx of [-1, 1]) for (const sy of [-1, 1]) own(new THREE.CylinderGeometry(0.0045, 0.0045, 0.003, 16).rotateX(Math.PI / 2).translate(sx * w * 0.62, yc + sy * h * 0.35, zf), dark); // the tracking cameras
+  part('스트랩', 'Straps'); const c0 = new V3(0, HEAD_EGG.cy * hh, HEAD_EGG.cz * hh), on = (d, gap) => c0.clone().addScaledVector(d.normalize(), eggRay(d.x, d.y, d.z) * hh + gap);
+  const ys = yc + 0.012, ring = []; // the back strap: level round the head at the visor's height, from one side of the visor to the other
+  for (let k = 0; k <= 36; k++) { const ph = Math.PI / 2 + (k / 36) * Math.PI; let lo = -1.5, hi = 1.5, p; for (let it = 0; it < 22; it++) { const m = (lo + hi) / 2; p = on(new V3(Math.sin(ph), m, Math.cos(ph)), 0.006); if (p.y > ys) hi = m; else lo = m; } ring.push(p); }
+  for (const sx of [-1, 1]) { const b = ring[sx > 0 ? 0 : ring.length - 1], a = new V3(sx * (w - 0.006), ys, gz + 0.012); own(tubeAlong([a, new V3(sx * Math.max(Math.abs(b.x) + 0.004, w - 0.008), ys, (a.z + b.z) / 2), b], 0.009, 12), dark); } // the arms off the visor's sides into the strap
+  own(tubeAlong(ring, 0.009, 60), dark);
+  const top = []; for (let k = 0; k <= 30; k++) { const t = -1.15 + (k / 30) * 2.55; top.push(on(new V3(0, Math.cos(t), Math.sin(t)), 0.006)); } // over the crown, from the back strap to the visor's top
+  top[top.length - 1] = new V3(0, yc + h, gz + 0.02); top.unshift(ring[18].clone());
+  own(tubeAlong(top, 0.008, 50), dark);
+  part();
+}
 function helmetGeo(group, W, D, H) { // a shell that follows the skull a set gap out: low over the brow, down to the ears at the sides, lowest at the back
   const A = S.A, hh = A.headH, own = meshIn(group), c0 = new V3(0, HEAD_EGG.cy * hh, HEAD_EGG.cz * hh), side = eggRay(1, 0, 0) * hh;
   const gap = clamp((W / 2 - side) * 0.7, 0.008, 0.05), th = Math.min(0.018, gap * 0.9); // the shell's offset from the head (W sets it) and its thickness
@@ -2793,6 +2816,7 @@ function buildProduct() {
   else if (S.shape === 'glasses' || S.shape === 'sunglasses') { DET_ON = true; try { eyewearGeo(holder); } finally { DET_ON = false; } }
   else if (S.shape === 'helmet') helmetGeo(holder, W, D, Hh);
   else if (S.look === 'ledmask' && S.shape === 'box') ledMaskGeo(holder);
+  else if (S.look === 'vr' && S.shape === 'box') vrGeo(holder, W, D, Hh);
   else if (S.shape === 'cap') capGeo(holder);
   else if (S.look === 'floorlamp' && S.shape === 'box') lampGeo(holder, W, D, Hh, true);
   else if (S.look === 'tablelamp' && S.shape === 'box') lampGeo(holder, W, D, Hh, false);
