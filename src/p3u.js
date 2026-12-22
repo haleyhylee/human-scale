@@ -1341,3 +1341,53 @@ function theatreGeo(group, W, D, H) {
 }
 Object.assign(NEWGEO, { planeF: planeFGeo, theatre: theatreGeo });
 for (const k of ['crib', 'plane', 'planeF', 'theatre']) NEWK.add(k); // their own option rows
+/* pet beds and houses: a round donut cushion, a square bolster bed (low at the front to step in), a soft dome house with a round door for a cat, a wooden dog house with a gable roof and an arched door. The door and the open side face the front (+z) */
+function pethouseGeo(group, W, D, H) {
+  const own = meshIn(group), V = V3, cz = -D / 2, st = S.style || 'round', main = mats.foam.color.getHex(), cream = 0xeee6d8;
+  const soft = (sdf, col, lo, hi) => { const g = sdfMesh(sdf, col, lo, hi, Math.max(W, D, H) / (st === "dome" ? 140 : 100)); g.translate(0, 0, cz); own(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 })); };
+  if (st === 'round') {
+    const R = Math.min(W, D) / 2, rb = Math.min(H * 0.5, R * 0.3), Rm = R - rb, ph = Math.min(0.06, H * 0.35);
+    const sdf = (x, y, z) => { const rr = Math.hypot(x, z), bol = Math.hypot(rr - Rm, (y - rb) * 1.08) - rb, pad = Math.max(rr - Rm, Math.abs(y - ph / 2) - ph / 2) - 0.012; return sdSmin(bol, pad, 0.03); };
+    soft(sdf, (x, y, z) => (Math.hypot(x, z) < Rm - rb * 0.25 && y < ph + 0.02 ? cream : main), new V(-R - 0.02, -0.004, -R - 0.02), new V(R + 0.02, H + 0.02, R + 0.02));
+    group.userData.petSpot = new V(0, ph, cz); return;
+  }
+  if (st === 'rect') {
+    const hw = W / 2, hd = D / 2, rb = Math.min(H * 0.5, hw * 0.24, hd * 0.3), rf = rb * 0.5, ph = Math.min(0.07, H * 0.35);
+    const cap = (x, y, z, a, b, r) => sdCone(x, y, z, a, b, r, r);
+    const sdf = (x, y, z) => {
+      const back = cap(x, y, z, new V(-hw + rb, rb, -hd + rb), new V(hw - rb, rb, -hd + rb), rb), l = cap(x, y, z, new V(-hw + rb, rb, -hd + rb), new V(-hw + rb, rb * 0.9, hd - rb), rb), r = cap(x, y, z, new V(hw - rb, rb, -hd + rb), new V(hw - rb, rb * 0.9, hd - rb), rb);
+      const front = cap(x, y, z, new V(-hw + rb, rf, hd - rf), new V(hw - rb, rf, hd - rf), rf);
+      const bx = Math.max(Math.abs(x) - (hw - 0.015), Math.abs(y - ph / 2) - ph / 2, Math.abs(z) - (hd - 0.015)) - 0.012;
+      return sdSmin(sdSmin(Math.min(back, l, r, front), bx, 0.03), Infinity, 1);
+    };
+    soft(sdf, (x, y, z) => (Math.abs(x) < hw - rb * 1.6 && z > -hd + rb * 1.6 && z < hd - rf * 1.8 && y < ph + 0.02 ? cream : main), new V(-hw - 0.03, -0.004, -hd - 0.03), new V(hw + 0.03, H + 0.03, hd + 0.03));
+    group.userData.petSpot = new V(0, ph, cz); return;
+  }
+  if (st === 'dome') {
+    const R = Math.min(W, D) / 2, t = Math.max(0.025, R * 0.12), Hd = H, rd = Math.min(R * 0.42, H * 0.3), yd = rd + 0.05;
+    const sdf = (x, y, z) => {
+      const out = Math.hypot(x / R, (y) / Hd, z / R) - 1, inn = Math.hypot(x / (R - t), y / (Hd - t), z / (R - t)) - 1;
+      let d = Math.max(out * Math.min(R, Hd), -inn * Math.min(R - t, Hd - t)); d = Math.max(d, -y);
+      const door = Math.max(Math.hypot(x, y - yd) - rd, -z); d = Math.max(d, -door + 0.004); // the round door, through the front only
+      const pad = Math.max(Math.hypot(x, z) - (R - t * 0.6), Math.abs(y - 0.025) - 0.025) - 0.006; return Math.min(d, pad);
+    };
+    soft(sdf, (x, y, z) => (y < 0.05 && Math.hypot(x, z) < R - t * 0.9 ? cream : main), new V(-R - 0.02, -0.004, -R - 0.02), new V(R + 0.02, H + 0.02, R + 0.02));
+    group.userData.petSpot = new V(0, 0.05, cz); return;
+  }
+  /* the wooden dog house */
+  const wood = new THREE.MeshStandardMaterial({ color: 0xc89b68, roughness: 0.8 }), dark = new THREE.MeshStandardMaterial({ color: 0x8b6440, roughness: 0.8 }), t = 0.018, fh = 0.06, hw = W / 2;
+  const ov = Math.min(0.08, W * 0.1), ya = H - 0.03, hwall = fh + (H - fh) * 0.58, slope = (ya - hwall) / hw;
+  own(new THREE.BoxGeometry(W + 0.02, fh, D + 0.02).translate(0, fh / 2, cz), dark); // the raised floor, off the ground
+  const gable = (hole) => { const s = new THREE.Shape(); s.moveTo(-hw, fh); s.lineTo(hw, fh); s.lineTo(hw, hwall); s.lineTo(0, ya); s.lineTo(-hw, hwall); s.closePath(); if (hole) { const dw = W * 0.21, dh = (hwall - fh) * 0.82, h = new THREE.Path(); h.moveTo(-dw, fh + 0.004); h.lineTo(dw, fh + 0.004); h.lineTo(dw, fh + dh - dw); h.absarc(0, fh + dh - dw, dw, 0, Math.PI, false); h.lineTo(-dw, fh + 0.004); s.holes.push(h); } return new THREE.ExtrudeGeometry(s, { depth: t, bevelEnabled: false, curveSegments: 24 }); };
+  own(gable(true).translate(0, 0, -t), wood); own(gable(false).translate(0, 0, -D), wood); // the front with its arched door, the back
+  for (const sx of [-1, 1]) own(new THREE.BoxGeometry(t, hwall - fh, D - 2 * t).translate(sx * (hw - t / 2), (fh + hwall) / 2, cz), wood); // the side walls
+  for (let i = 1; i < 6; i++) for (const sx of [-1, 1]) own(new THREE.BoxGeometry(0.002, 0.004, D - 2 * t).translate(sx * (hw + 0.0005), fh + (i * (hwall - fh)) / 6, cz), dark); // the siding lines
+  { const dw = W * 0.21, dh = (hwall - fh) * 0.82, trim = new THREE.Shape(); trim.moveTo(-dw - 0.025, fh); trim.lineTo(dw + 0.025, fh); trim.lineTo(dw + 0.025, fh + dh - dw); trim.absarc(0, fh + dh - dw, dw + 0.025, 0, Math.PI, false); trim.closePath();
+    const h = new THREE.Path(); h.moveTo(-dw, fh); h.lineTo(dw, fh); h.lineTo(dw, fh + dh - dw); h.absarc(0, fh + dh - dw, dw, 0, Math.PI, false); h.closePath(); trim.holes.push(h); own(new THREE.ExtrudeGeometry(trim, { depth: 0.008, bevelEnabled: false, curveSegments: 24 }), dark); } // the door's trim
+  const dx = hw + ov, dy = slope * dx, L = Math.hypot(dx, dy), a = Math.atan2(dy, dx), rt = 0.024;
+  for (const sx of [-1, 1]) { const g = new RoundedBoxGeometry(L + 0.01, rt, D + ov * 2, 2, 0.006); g.translate(sx * L / 2, rt / 2, 0); g.rotateZ(-sx * a); g.translate(0, ya + 0.004, cz); own(g, mats.foam); } // the roof's two slopes, overhanging
+  own(new THREE.CylinderGeometry(0.018, 0.018, D + ov * 2 + 0.01, 16).rotateX(Math.PI / 2).translate(0, ya + rt + 0.004, cz), dark); // the ridge cap
+  { const pad = new RoundedBoxGeometry(W - 2 * t - 0.02, 0.03, D - 2 * t - 0.02, 2, 0.012); pad.translate(0, fh + 0.015, cz); own(pad, new THREE.MeshStandardMaterial({ color: cream, roughness: 0.95 })); } // a cushion inside
+  group.userData.petSpot = new V(0, fh + 0.03, cz);
+}
+NEWK.add('pethouse'); NEWGEO.pethouse = pethouseGeo; DETAIL.pethouse = [];
