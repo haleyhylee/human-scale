@@ -1023,12 +1023,16 @@ function babyDummy(group, at) { // a newborn display mannequin (about 52 cm), in
   const ball = (c, r, m = jnt) => own(new THREE.SphereGeometry(r, 18, 12).translate(c.x, c.y, c.z), m);
   const hr = 0.058, hc = P(-0.215, hr * 0.98, 0); // the head: big, a quarter of the length
   own(new THREE.SphereGeometry(hr, 32, 22).scale(1.12, 1, 0.94).translate(hc.x, hc.y, hc.z), body); // a smooth egg, longer front to back
-  own(new THREE.SphereGeometry(0.03, 18, 12).scale(1.1, 0.8, 1).translate(hc.x + 0.03, hc.y + hr * 0.62, hc.z), body); // the soft rise of the cheeks and face, featureless like the people's
+  const fy = (dx, dz) => hc.y + hr * Math.sqrt(Math.max(0, 1 - (dx / (1.12 * hr)) ** 2 - (dz / (0.94 * hr)) ** 2)); // the face's surface height over a point of the head
+  const ink = new THREE.MeshStandardMaterial({ color: 0x3a3c40, roughness: 0.7 }); // the face drawn in, as sleeping
+  for (const s of [-1, 1]) { const ex = hc.x + 0.006, ez = hc.z + s * 0.02, ey = fy(0.006, s * 0.02); own(new THREE.TorusGeometry(0.008, 0.0017, 6, 16, Math.PI).rotateX(-Math.PI / 2).rotateY(-Math.PI / 2).scale(0.6, 1, 1).translate(ex, ey + 0.0006, ez), ink); } // the closed eyes: little arcs, lids down
+  for (const s of [-1, 1]) own(new THREE.SphereGeometry(0.016, 16, 10).scale(1, 0.45, 1).translate(hc.x + 0.026, fy(0.026, s * 0.03) - 0.003, hc.z + s * 0.03), body); // the round cheeks, either side of the nose
+  own(new THREE.SphereGeometry(0.0065, 12, 8).scale(1, 0.7, 1.1).translate(hc.x + 0.024, fy(0.024, 0) + 0.002, hc.z), body); // the button nose
+  own(new THREE.SphereGeometry(1, 14, 8).scale(0.0024, 0.0016, 0.0065).translate(hc.x + 0.039, fy(0.039, 0) + 0.0004, hc.z), ink); // the small mouth, closed
   for (const s of [-1, 1]) own(new THREE.SphereGeometry(0.012, 12, 8).scale(0.6, 1, 0.5).translate(hc.x - 0.008, hc.y, hc.z + s * hr * 0.93), body); // the ears
-  ball(P(-0.152, 0.042, 0), 0.026); // the short neck joint
+  own(new THREE.CylinderGeometry(0.03, 0.034, 0.05, 20).rotateZ(Math.PI / 2).scale(1, 0.85, 1).translate(at.x - 0.158, at.y + 0.05, at.z), body); // the short, thick neck, tucked between head and chest
   own(new THREE.SphereGeometry(1, 28, 18).scale(0.085, 0.048, 0.068).translate(at.x - 0.085, at.y + 0.05, at.z), body); // the chest
   own(new THREE.SphereGeometry(1, 28, 18).scale(0.07, 0.05, 0.072).translate(at.x + 0.0, at.y + 0.052, at.z), body); // the round tummy
-  own(new THREE.TorusGeometry(0.066, 0.006, 8, 32).scale(1, 0.72, 1).rotateY(Math.PI / 2).translate(at.x - 0.035, at.y + 0.052, at.z), mats.band); // the waist band, as the people have
   own(new THREE.SphereGeometry(1, 24, 16).scale(0.055, 0.044, 0.066).translate(at.x + 0.06, at.y + 0.044, at.z), body); // the hips
   for (const s of [-1, 1]) {
     const sh = P(-0.128, 0.06, s * 0.068), el = P(-0.135, 0.105, s * 0.105), wr = P(-0.19, 0.08, s * 0.1); // the arms bent up beside the head, the hands loosely by the ears
