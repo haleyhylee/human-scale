@@ -631,6 +631,26 @@ function qtumbGeo(group, W, D, H) {
   for (const y of [top, bot]) own(new RoundedBoxGeometry(arm + 0.012, 0.022, 0.024, 3, 0.008).translate(gx + s * (arm / 2), y, cz), mats.foam);
 }
 DETAIL.qtumb = [MAT_ROW];
+/* a clothes iron held up on its heel, as for steaming a hanging shirt: the handle upright in the fist, the body beside it on the thumb's side, its soleplate facing out. Steam: a bigger body with a water window, a cord off the heel; dry: slim */
+const ironArms = (H) => [H * 0.2, H * 0.72];
+GRIP_LAYS.iron = (W, D, H) => { const [b, t] = ironArms(H); return { hw: 0.026, hd: 0.024, hc: (b + t) / 2 }; };
+function ironGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, s = QSIDE, steam = S.style !== 'dry', plateM = new THREE.MeshStandardMaterial({ color: 0xd4d8dc, roughness: 0.22, metalness: 0.8, envMap: mats.metal.envMap }), dark = new THREE.MeshStandardMaterial({ color: 0x26272a, roughness: 0.6 });
+  const prof = (w, h, y0 = 0) => { const sh = new THREE.Shape(); sh.moveTo(-w / 2, y0); sh.lineTo(w / 2, y0); sh.bezierCurveTo(w / 2, y0 + h * 0.55, w * 0.18, y0 + h * 0.9, 0, y0 + h); sh.bezierCurveTo(-w * 0.18, y0 + h * 0.9, -w / 2, y0 + h * 0.55, -w / 2, y0); return sh; }; // the soleplate outline: square heel at the bottom, pointed nose up
+  const pt = 0.01, bt = 0.012, xi = 0.058, d = Math.max(0.02, W - pt - xi - 2 * bt); // the soleplate on the far face; the shell from it in to 58 mm off the handle, room for the fingers
+  own(new THREE.ExtrudeGeometry(prof(D, H), { depth: pt, bevelEnabled: false, curveSegments: 16 }).rotateY(Math.PI / 2).translate(s > 0 ? W - pt : -W, 0, cz), plateM);
+  const shell = new THREE.ExtrudeGeometry(prof(D * 0.84, H * 0.93, 0.006), { depth: d, bevelEnabled: true, bevelThickness: bt, bevelSize: 0.01, bevelSegments: 4, curveSegments: 16 }).rotateY(Math.PI / 2);
+  shell.translate(s > 0 ? xi + bt : -W + pt + bt, 0, cz); own(shell, mats.foam);
+  if (steam) { own(new RoundedBoxGeometry(0.03, H * 0.22, 0.006, 2, 0.002).translate(s * (xi + bt + d * 0.5), H * 0.3, cz + D * 0.42 + 0.004), new THREE.MeshPhysicalMaterial({ color: 0xbfe4f2, roughness: 0.1, transparent: true, opacity: 0.75 })); // the water window on its side
+    own(new THREE.CylinderGeometry(0.008, 0.011, 0.05, 12).translate(s * (xi + 0.025), -0.015, cz), dark); } // the cord boot off the heel
+  const [bot, top] = ironArms(H), hx = 0, reach = xi + 0.006;
+  own(new RoundedBoxGeometry(0.022, top - bot + 0.02, 0.026, 3, 0.009).translate(hx, (top + bot) / 2, cz), mats.foam); // the handle in the fist
+  for (const y of [top, bot]) own(new RoundedBoxGeometry(reach + 0.02, 0.024, 0.026, 3, 0.009).translate(s * (reach / 2), y, cz), mats.foam); // its posts into the shell
+  own(new THREE.CylinderGeometry(0.009, 0.009, 0.006, 16).rotateZ(Math.PI / 2).translate(s * 0.012, top + 0.022, cz), dark); // the steam button over the thumb
+}
+DETAIL.iron = [MAT_ROW];
+NEWK.add('iron'); NEWGEO.iron = ironGeo;
+
 /* a cordless water flosser, held round its body: the clear water tank at the foot, the body with its button, the nozzle angled at the top */
 GRIP_LAYS.flosser = (W, D, H) => ({ hw: W * 0.8, hd: D * 0.8, hc: H * 0.5 });
 function flosserGeo(group, W, D, H) {
