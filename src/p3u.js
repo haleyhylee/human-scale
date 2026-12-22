@@ -812,7 +812,6 @@ function gadgetGeo(group, W, D, H) {
 }
 DETAIL.gadget = [];
 NEWK.add('gadget'); NEWGEO.gadget = gadgetGeo;
-GRIP_LAYS.slidephone = (W, D, H) => ({ hw: W * 0.95, hd: D, hc: H * 0.17 }); // low on the keypad half, the keys bared above the fingers once slid open
 function slidephoneGeo(group, W, D, H) { // closed in the hand: the screen half over the keypad half; Play slides the screen half up, uncovering the keys
   const own = meshIn(group), cz = -D / 2, sl = H * 0.5, sf = SLIDE_FACE, dark = new THREE.MeshStandardMaterial({ color: 0x1e1f22, roughness: 0.35 }), key = new THREE.MeshStandardMaterial({ color: 0xe9e9e6, roughness: 0.5 });
   own(new RoundedBoxGeometry(W, H, D * 0.5, 4, 0.006).translate(0, H / 2, cz - sf * D * 0.25), mats.foam); // the keypad half, behind
@@ -828,9 +827,8 @@ function slidephoneGeo(group, W, D, H) { // closed in the hand: the screen half 
   for (const sx of [-1, 1]) ot(new RoundedBoxGeometry(W * 0.2, 0.006, 0.0014, 2, 0.0006).translate(sx * W * 0.26, H * 0.17, fz), dark); // call / end keys under the screen
   const set = (e) => { top.position.y = sl * e; }; group.userData.canopy = { set, dur: 0.6 }; set(typeof anim !== 'undefined' && anim.played ? 1 : 0); // Play: the screen half slides up
 }
-const SLIDE_FACE = -1; /* the screen half toward the holder, so they read it */
+const SLIDE_FACE = 1; /* the screen half on the front (+z), which the phone hold turns to the eyes, as with the flip and folder phones */
 /* an old folder (clamshell) phone: closed in the hand with a small square screen on its lid; Play swings the lid up on its hinge, baring the keypad and the big inner screen */
-GRIP_LAYS.folderph = (W, D, H) => ({ hw: W * 0.95, hd: D, hc: H * 0.2 });
 function folderphGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, t = D * 0.5, dark = new THREE.MeshStandardMaterial({ color: 0x1e1f22, roughness: 0.3 }), key = new THREE.MeshStandardMaterial({ color: 0xe9e9e6, roughness: 0.5 }), steel = gMats().steel;
   own(new RoundedBoxGeometry(W, H, t, 4, 0.006).translate(0, H / 2, -D + t / 2), mats.foam); // the keypad half, behind

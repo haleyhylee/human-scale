@@ -5970,6 +5970,7 @@ function handKind() {
   if (box && S.look === 'remote') return S.style === 'pendant' ? 'grip' : 'face'; // a TV or AC remote lies in the palm like a phone, the thumb on its keys; a crane pendant: one hand round its body
   if (box && (S.look === 'dryer' || S.look === 'tapegun')) return 'grip';
   if (box && S.look === 'rose') return S.style === 'b100' ? 'box' : 'grip'; // one rose or a bouquet: one hand round the stems; a hundred: carried in both hands // a hair dryer: by its handle
+  if (box && (S.look === 'folderph' || S.look === 'slidephone')) return 'face'; // a clamshell held as the flip phone is: in the palm, its face to the eyes, the thumb on the keys
   if (box && S.look === 'dripbag') return 'grip';
   if (box && S.look === 'pbank' && S.style === 'plug') return 'grip'; /* the plug-in stub in the fist, the phone standing up out of it */ /* a drip-bag box: one hand round it, like a tall block */
   if (box && S.look === 'powerstrip') return 'grip'; // a power strip: one hand round the middle of the bar
