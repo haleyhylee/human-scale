@@ -58,7 +58,7 @@ function refresh(o = {}) {
   layoutHuman();
   layoutProduct();
   hugLayout(); // hugging the desk mirror: leant in and sat so the chin rests on it
-  { const on = S.guides && S.view !== 'first' && S.mode === 'use' && !isFurniture() && (S.place === 'wall' || viewDistOn() || GAP_NOW != null); distLine.visible = on; // the viewing distance, drawn on the floor beside the person
+  { const on = S.guides && S.view !== 'first' && S.mode === 'use' && !isFurniture() && !(typeof petOn === 'function' && petOn()) && (S.place === 'wall' || viewDistOn() || GAP_NOW != null); distLine.visible = on; // the viewing distance, drawn on the floor beside the person
     if (on) { const z0 = S.place === 'wall' ? wallFace() : !viewDistOn() && GAP_NOW != null ? floorFront() : 0, d = S.place === 'wall' ? wallDist() : viewDistOn() ? viewDist() : GAP_NOW, hw = (() => { const b = new THREE.Box3().setFromObject(human); if (chair.visible) b.union(new THREE.Box3().setFromObject(chair)); return b.isEmpty() ? 0.26 : b.max.x - human.position.x; })(), x = human.position.x + (S.A && S.A.seated ? Math.max(0.32, hw + 0.08) : 0.1), y = 0.002, t = 0.06; // standing: from the toes of the near foot straight to the product; seated: beside the person, clear of a wheelchair's wheels
       distLine.geometry.setFromPoints([new V3(x, y, z0), new V3(x, y, z0 + d), new V3(x - t, y, z0), new V3(x + t, y, z0), new V3(x - t, y, z0 + d), new V3(x + t, y, z0 + d)]); distLine.userData = { at: new V3(x, y, z0 + d / 2), d }; } }
   { const c = S.ceil; ceiling.visible = !!c.on; if (c.on) { const key = [c.w, c.d, c.t || 9.5, ceilPitch()].join(); if (ceiling.userData.key !== key) { ceiling.userData.key = key; ceilShape(c.w / 1000, c.d / 1000, (c.t || 9.5) / 1000, ceilPitch()); } ceiling.position.set(human.position.x / 2, c.h / 1000, human.position.z / 2); } } // the ceiling, centred between the person and the product; pitched, a gable: the height is at the eaves, the middle rises
@@ -685,7 +685,7 @@ function syncBodyVis() {
 }
 const frontUse = () => S.view === 'front' && S.mode === 'use' && !carried();
 /* the person: shown, see-through or hidden — the viewer's pick, else hidden for a product floating in midair, see-through in the front view in use */
-const personVis = () => S.pv || (S.place === 'air' && !S.supOff ? 'off' : (frontUse() && S.ghost) || S.autoGhost ? 'ghost' : 'on');
+const personVis = () => (typeof petOn === 'function' && petOn() ? 'off' : null) || S.pv || (S.place === 'air' && !S.supOff ? 'off' : (frontUse() && S.ghost) || S.autoGhost ? 'ghost' : 'on');
 /* the stage buttons are icons: their names show on hover and are read out */
 const COL_SW = ['', '#ffffff', '#bdbdbd', '#555555', '#111111', '#c62828', '#fdd835', '#2e7d32', '#1e88e5', '#7e57c2']; // nine: the orange default, white, grey, dark grey, black, then red, yellow, green, blue
 const COL_HIST = { list: [null], i: 0 }; // the colours picked, to step back and forth through
@@ -981,6 +981,7 @@ function zoomView(f) {
 function resetView() { fpLook.yaw = 0; fpLook.pitch = 0; fitView(); }
 const fpState = { eye: null, yaw: 0, pitch: 0 }; // the first-person gaze as last drawn
 function firstPerson(pose) {
+  const pe = petEye(); if (pe) { const tg = visBox(product).getCenter(new V3()), d0 = tg.sub(pe).normalize(), yaw = Math.atan2(d0.x, d0.z) + fpLook.yaw, pitch = clamp(Math.asin(clamp(d0.y, -1, 1)) + fpLook.pitch, -1.45, 1.45); fpState.eye = pe.clone(); fpState.yaw = yaw; fpState.pitch = pitch; perspCam.position.copy(pe); perspCam.up.set(0, 1, 0); perspCam.lookAt(pe.clone().add(new V3(Math.cos(pitch) * Math.sin(yaw), Math.sin(pitch), Math.cos(pitch) * Math.cos(yaw)))); return; } // a dog's or cat's eyes, low at the product
   const eye = human.localToWorld(pose.P.eye.clone()), P = dims();
   let look;
   const kind = S.plan && S.plan.kind, u = holder.userData;
@@ -1219,6 +1220,28 @@ function paperBallMesh() { // a crumpled sheet of paper, about 6cm across
   for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const k = 1 + 0.16 * Math.sin(v.x * 211 + v.y * 137) * Math.cos(v.z * 173 - v.x * 59); p.setXYZ(i, v.x * k, v.y * k, v.z * k); }
   g.computeVertexNormals(); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xf2efe8, roughness: 0.95, flatShading: true })); m.castShadow = true; return m;
 }
+let petG = null; // the dog or cat at a pet product, and where its eyes are
+const PET_OF = { dogS: 'dogM', dogM: 'dogJ', cat: 'catT' };
+function petStep() {
+  const on = typeof petOn === 'function' && petOn();
+  if (!on) { if (petG) { scene.remove(petG); petG = null; } return; }
+  const pk = PET_OF[S.det.petv] || 'dogJ', P0 = PRESETS[pk], key = [pk, S.pkey, S.w, S.d, S.h, S.scale].join();
+  if (!petG || petG.userData.key !== key) {
+    if (petG) scene.remove(petG);
+    const inner = new THREE.Group(), sv = S.style, sl = S.look; S.style = P0.style; S.look = 'animal'; try { animalGeo(inner, P0.w / 1000, P0.d / 1000, P0.h / 1000); } finally { S.style = sv; S.look = sl; }
+    inner.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    const bb = new THREE.Box3().setFromObject(inner), len = bb.max.x - bb.min.x;
+    inner.position.set(-bb.max.x, -bb.min.y, -(bb.min.z + bb.max.z) / 2); // its nose at the origin, its paws on the floor
+    petG = new THREE.Group(); petG.add(inner); petG.userData.key = key; petG.userData.eye = new V3(-0.06 * len, (bb.max.y - bb.min.y) * (S.det.petv === 'cat' ? 0.8 : 0.84), 0); scene.add(petG);
+  }
+  product.updateMatrixWorld(true); const pb = visBox(product), c = pb.getCenter(new V3()), sz = pb.getSize(new V3());
+  const f = new V3(0, 0, 1).applyQuaternion(holder.getWorldQuaternion(new THREE.Quaternion())); f.y = 0; f.normalize(); // the product's front: the side it is used from
+  const e = 0.5 * (Math.abs(f.x) * sz.x + Math.abs(f.z) * sz.z) + 0.03;
+  petG.position.set(c.x + f.x * e, pb.min.y > 0.05 && S.place !== 'floor' ? 0 : Math.max(0, pb.min.y - 0.001), c.z + f.z * e); // just in front of it, on the floor
+  petG.rotation.y = Math.atan2(f.z, -f.x); // facing it
+  petG.visible = S.view !== 'first'; // seen from its own eyes: not drawn round the camera
+}
+const petEye = () => (petG && petG.parent ? petG.localToWorld(petG.userData.eye.clone()) : null);
 let gloveL = null; // the left boxing glove, on the left fist
 function gloveStep() {
   const th = S.look === 'thunder', on = S.source === 'box' && (S.look === 'bglove' || th) && S.plan && (S.plan.kind === 'guard' || S.plan.kind === 'bang') && human.visible;
@@ -1321,7 +1344,7 @@ function sportPropStep() {
   else if (SPORT.keeper) SPORT.keeper.visible = false;
 }
 function handThingStep() {
-  stylusStep(); sportPropStep(); vrCtlStep(); gloveStep();
+  stylusStep(); sportPropStep(); vrCtlStep(); gloveStep(); petStep();
   const plug = holder.userData.plug, ball = !!(S.plan && S.plan.ball), tap = S.source === 'box' && ball && S.mode === 'use' && S.plan && S.plan.kind === 'press';
   const want = anim.played && S.mode === 'use' && S.plan && S.plan.kind === 'press' && (plug || tap);
   if (!want) { if (handThing) { handThing.parent && handThing.parent.remove(handThing); handThing = null; } if (plug) plug.visible = false; return; }

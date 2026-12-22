@@ -642,7 +642,11 @@ const isElec = () => S.source === 'box' && !['parcel', 'goal', 'signstand', 'tsh
 const FHEX = new WeakMap(); // the frame's own colour, right under a frame row, while 'custom' is picked there
 const FHEX_KEYS = ['fmat', 'fcol', 'stemCol'];
 const fhexRow = (fr) => { if (!FHEX.has(fr)) FHEX.set(fr, { k: 'fhex', ko: fr.k === 'stemCol' ? '기둥 색' : '프레임 색', en: fr.k === 'stemCol' ? 'Stem colour' : 'Frame colour', col: true, def: '#2b2b2b', show: () => dv(fr.k) === 'custom' && (!fr.show || fr.show()) }); return FHEX.get(fr); };
-const detSpec = () => { let b = DETAIL[detKind()] || []; const i = b.findIndex((x) => FHEX_KEYS.includes(x.k) && x.opts && x.opts.some((o) => o[0] === 'custom')); if (i >= 0) b = [...b.slice(0, i + 1), fhexRow(b[i]), ...b.slice(i + 1)]; const r = isElec() ? [...b, S.source === 'box' && (S.look === 'pot' || S.look === 'pan') ? { ...FIN_ROW, def: 'gloss' } : FIN_ROW, ANOD_ROW] : b; /* a pot or pan: coated gloss unless the material says otherwise */ const g = r.some((x) => x.opts && x.opts.some((o) => o[0] === 'glass') && (x.k === 'mat' || x.k === 'fin')) ? [...r, ...GLASS_ROWS] : r; const hasO = (v) => g.some((x) => x.opts && x.opts.some((o) => o[0] === v) && (x.k === 'mat' || x.k === 'fin')); return [...g, ...(hasO('mesh') ? [MESHD_ROW] : []), ...(hasO('img') ? [MATIMG_ROW] : [])]; };
+const PETV_ROW = { k: 'petv', ko: '누가 써요', en: 'Used by', opts: [['person', '사람', 'Person'], ['dogS', '소형견', 'Small dog'], ['dogM', '중형견', 'Medium dog'], ['cat', '고양이', 'Cat']], def: 'person' }; // a pet product seen with the animal that uses it, and from its eyes
+let PET_LOOKS = null;
+const petUse = () => { if (!PET_LOOKS) { PET_LOOKS = new Set(); const g = PRESET_GROUPS.find((x) => x[0][1] === 'Pets'); if (g) for (const k of g[1]) { if (/hamster|birdcage|fishtank/.test(k)) continue; const ks = k.startsWith('fam:') ? (FAMILIES[k.slice(4)] ? FAMILIES[k.slice(4)].sizes.map((x) => x[0]) : []) : [k]; ks.forEach((q) => PRESETS[q] && PET_LOOKS.add(PRESETS[q].look || q)); } PET_LOOKS.add('pethouse'); } return S.source === 'box' && PET_LOOKS.has(S.look); };
+const petOn = () => petUse() && (S.det && S.det.petv && S.det.petv !== 'person');
+const detSpec = () => { let b = DETAIL[detKind()] || []; const i = b.findIndex((x) => FHEX_KEYS.includes(x.k) && x.opts && x.opts.some((o) => o[0] === 'custom')); if (i >= 0) b = [...b.slice(0, i + 1), fhexRow(b[i]), ...b.slice(i + 1)]; const r = isElec() ? [...b, S.source === 'box' && (S.look === 'pot' || S.look === 'pan') ? { ...FIN_ROW, def: 'gloss' } : FIN_ROW, ANOD_ROW] : b; /* a pot or pan: coated gloss unless the material says otherwise */ const g = r.some((x) => x.opts && x.opts.some((o) => o[0] === 'glass') && (x.k === 'mat' || x.k === 'fin')) ? [...r, ...GLASS_ROWS] : r; const hasO = (v) => g.some((x) => x.opts && x.opts.some((o) => o[0] === v) && (x.k === 'mat' || x.k === 'fin')); return [...g, ...(hasO('mesh') ? [MESHD_ROW] : []), ...(hasO('img') ? [MATIMG_ROW] : []), ...(petUse() ? [PETV_ROW] : [])]; };
 const MESHD_ROW = { ...DR('meshD', '메쉬 칸 크기 (작을수록 촘촘)', 'Mesh cell size (smaller is finer)', 0.5, 8, 2.4, 0.1), show: () => dv('mat') === 'mesh' || dv('fin') === 'mesh' };
 const MATIMG_ROW = { ...DR('imgT', '이미지 한 장 크기', 'Image tile size', 10, 1000, 150, 5), show: () => dv('mat') === 'img' || dv('fin') === 'img' }; // a picture of a material, repeated at this size
 const FINISH = { gloss: [0.22, 0], metal: [0.12, 1] };
@@ -3569,7 +3573,7 @@ function trophyGeo(group, W, D, H) {
 /* a medal: a ribbon round the neck (made to this person's neck and chest), the disc hanging on the chest. Product frame: the body's, at the foot of the neck */
 const MEDAL_COL = { gold: [0xd9ad45, 0.45], silver: [0xc9cdd3, 0.6], bronze: [0xb3743d, 0.45] };
 function medalGeo(group, W, D, H) { // laid on this body: the ribbon over the tops of the shoulders round the back of the neck and down the chest, the disc resting on the chest
-  const own = meshIn(group), A = S.A || { neckR: 0.055, chestD: 0.2, H: 1.7 }, k = A.H / 1.7, r = W / 2, mc = MEDAL_COL[dv('mcol') || 'gold'], gold = mc ? new THREE.MeshStandardMaterial({ color: mc[0], metalness: mc[1], roughness: 0.3 }) : mats.foam, gap = 0.003;
+  const WH = S.look === 'whistle', own = meshIn(group), A = S.A || { neckR: 0.055, chestD: 0.2, H: 1.7 }, k = A.H / 1.7, r = W / 2, mc = MEDAL_COL[dv('mcol') || 'gold'], gold = mc ? new THREE.MeshStandardMaterial({ color: mc[0], metalness: mc[1], roughness: 0.3 }) : mats.foam, gap = 0.003;
   const topAt = (x, z) => { const p = torsoSkin(new V3(x, 0.3, z), new V3(x, -0.2, z)); return p ? p.y : null; }; // the skin's height under (x, z), from above
   const frontAt = (x, y) => { const p = skinAt(x, y, 1); return p ? p.z : null; };
   const drop = 0.15 * k, cy = -drop - 0.01 - r; let zc = A.chestD * 0.62 + 0.012; // the disc's middle; its back on the chest
@@ -3578,10 +3582,11 @@ function medalGeo(group, W, D, H) { // laid on this body: the ribbon over the to
   for (let i = 0; i <= 16; i++) { const a = Math.PI * (0.42 + (1.16 * i) / 16), x = rx * Math.sin(a), z = rz * Math.cos(a), ty = topAt(x, z); loop.push(new V3(x, (ty ?? 0) + gap + 0.003, z)); } // round the back of the neck, left to right, on the tops of the shoulders
   const down = (P) => { const out = []; for (let i = 1; i < 24; i++) { const t = i / 24, p = P.clone().lerp(M, t), fz = frontAt(p.x, p.y), ty = topAt(p.x, p.z); if (fz != null && (p.z < fz + gap || p.y < P.y - 0.03)) p.z = fz + gap; /* hanging, it lies on the chest all the way down, not across the air in front of it */ if (ty != null && p.y < ty + gap) p.y = ty + gap; out.push(p); } return out; }; // straight down to the ring, lifted off the skin
   const L0 = loop[0], R0 = loop[loop.length - 1], pts = [M, ...down(L0).reverse(), ...loop, ...down(R0), M.clone()];
-  const c = new THREE.CatmullRomCurve3(pts, false, 'centripetal'), n = 120, pos = [], idx = [], wd = 0.011;
+  const c = new THREE.CatmullRomCurve3(pts, false, 'centripetal'), n = 120, pos = [], idx = [], wd = WH ? 0.004 : 0.011;
   for (let i = 0; i <= n; i++) { const p = c.getPoint(i / n), t = c.getTangent(i / n), ly = Math.min(...loop.map((q) => q.y)), up = clamp((p.y - (ly - 0.05)) / 0.05, 0, 1), out = new V3(p.x, 0, p.z - A.chestD * 0.1).normalize().lerp(new V3(0, 1, 0), up).normalize(), w = new V3().crossVectors(t, out).normalize().multiplyScalar(wd); /* lying flat: on the shoulders' tops its face up, on the chest its face forward */ const onSkin = (e) => { const dv2 = e.clone().sub(new V3(0, ly - 0.14, -A.chestD * 0.2)).normalize(), h = torsoSkin(e.clone().addScaledVector(dv2, 0.08), e.clone().addScaledVector(dv2, -0.08)); return h ? h.addScaledVector(dv2, gap) : e; }; /* pushed in or out along the line from a point deep in the chest under the neck: a smooth direction all the way over the shoulder, so the edges do not jump */ /* each edge laid down on the skin itself (not just the middle line), so neither edge stands off where the shoulder slopes or the neck rises */ const e1 = onSkin(p.clone().add(w)), e2 = onSkin(p.clone().sub(w)); pos.push(e1.x, e1.y, e1.z, e2.x, e2.y, e2.z); if (i < n) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
-  const rib = mats.foam.clone(); rib.side = THREE.DoubleSide; own(g, rib); // the ribbon, in the product colour
+  const rib = (WH ? new THREE.MeshStandardMaterial({ color: 0x1c1d20, roughness: 0.7 }) : mats.foam).clone(); rib.side = THREE.DoubleSide; own(g, rib); // the ribbon, in the product colour (a whistle's lanyard black)
+  if (WH) { const wg = new THREE.Group(); whistleGeo(wg, W, D, H); wg.rotation.set(-Math.PI / 2, Math.PI, 0, 'YXZ'); wg.position.set(0, -drop - 0.004, zc - 0.004); group.add(wg); return; } // a whistle on its lanyard: the ring at the top, the mouthpiece hanging down, lying on the chest
   own(new THREE.TorusGeometry(0.006, 0.0015, 8, 20).translate(0, -drop - 0.004, zc + D / 2), gold); // the ring the ribbon goes through
   own(new THREE.CylinderGeometry(r, r, D, 56).rotateX(Math.PI / 2).translate(0, cy, zc + D / 2), gold); // the disc
   own(new THREE.TorusGeometry(r * 0.86, 0.0012, 8, 56).translate(0, cy, zc + D + 0.0002), gold); // its rim line
@@ -7102,7 +7107,7 @@ function dryHold(plan, g, P) {
 }
 /* a mic up to the lips, a trophy shown in front of the chest: Play */
 const heldStem = (P) => (S.look === 'mic' ? { w: P.W * 0.6, hc: (P.H - P.W) * 0.42 } : (() => { const nb = dv('tbase') === 'off', y0b = nb ? 0.006 * S.scale : P.H * 0.17, hc = y0b + 0.047 * (S.A ? S.A.H / 1.7 : 1), R = Math.min(P.W * 0.3, P.D / 2), r0 = 0.0156 * Math.min(1.6, S.scale), y0 = nb ? 0.006 * S.scale : P.H * 0.17; return { w: 2 * (r0 + (R - r0) * ((hc - y0) / (P.H - y0)) ** 2.2), hc }; })()); // the fist round the trophy's taper, as thick as it is there
-const showing = () => S.source === 'box' && (S.look === 'whistle' || S.look === 'megaph' || S.look === 'mic' || S.look === 'trophy' || S.look === 'shaver' || S.look === 'magnif') && S.place === 'hand' && !!S.plan && S.plan.kind === 'grip';
+const showing = () => S.source === 'box' && (S.look === 'megaph' || S.look === 'mic' || S.look === 'trophy' || S.look === 'shaver' || S.look === 'magnif') && S.place === 'hand' && !!S.plan && S.plan.kind === 'grip';
 function holdAt(plan, Xp, Yp, Zp, pp, at) { // the hand that puts product point pp (product frame) at 'at' (body frame), the product turned to Xp Yp Zp
   const O = at.clone().addScaledVector(Xp, -pp.x).addScaledVector(Yp, -pp.y).addScaledVector(Zp, -pp.z);
   const Mh = new THREE.Matrix4().makeBasis(Xp, Yp, Zp).setPosition(O).multiply(handToProduct(plan).invert()), W = new V3(), q = new THREE.Quaternion();
@@ -7278,7 +7283,7 @@ function placeExtras(pose) {
     const lg = pose.P.legs[0], an = new V3(lg.ankle.x, lg.ankle.y, lg.ankle.z), kn = new V3(lg.knee.x, lg.knee.y, lg.knee.z);
     product.position.copy(human.localToWorld(an.clone())); product.quaternion.copy(human.quaternion).multiply(new THREE.Quaternion().setFromUnitVectors(UP, kn.sub(an).normalize())); holder.scale.setScalar(1);
   }
-  if (S.place === 'head' && pose && S.source === 'box' && (S.look === 'medal' || S.look === 'pinmic')) { // round the neck, on the body's axes (the ribbon is made to this person)
+  if (S.place === 'head' && pose && S.source === 'box' && (S.look === 'medal' || S.look === 'pinmic' || S.look === 'whistle')) { // round the neck, on the body's axes (the ribbon is made to this person)
     product.position.copy(human.localToWorld(pose.P.neckBase.clone()));
     product.quaternion.copy(human.quaternion); holder.scale.setScalar(1);
   }

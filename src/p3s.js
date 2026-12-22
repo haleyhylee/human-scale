@@ -433,7 +433,7 @@ function thunderGeom(W, D, H, mirror) {
 let THB = 0; // how far the two thundersticks have swung together (0 apart to 1 touching)
 function thunderGeo(group, W, D, H) { const own = meshIn(group); THB = 0; group.userData.canopy = { a: 0, dur: 1.8, afterReach: true, set(e) { THB = e >= (this.le ?? 0) ? Math.sin(3 * Math.PI * e) ** 2 : 0; this.le = e; } }; /* Play: bang, bang, bang */ own(thunderGeom(W, D, H, false), new THREE.MeshPhysicalMaterial({ color: mats.foam.color, roughness: 0.25, clearcoat: 0.6 })); } // the right one; the left is put in the left fist each frame
 DETAIL.thunder = [];
-NEWK.add('whistle'); NEWK.add('megaph'); NEWK.add('thunder'); Object.assign(NEWGEO, { whistle: whistleGeo, megaph: megaphGeo, thunder: thunderGeo });
+NEWK.add('whistle'); NEWK.add('megaph'); NEWK.add('thunder'); Object.assign(NEWGEO, { whistle: (g, W, D, H) => (S.place === 'head' ? medalGeo(g, W, D, H) : whistleGeo(g, W, D, H)), megaph: megaphGeo, thunder: thunderGeo });
 NEWK.add('bglove'); NEWGEO.bglove = bgloveGeo;
 /* a heavy punching bag hung from its stand: an L frame (base on the floor with weight plates, the upright at the back, the boom out over the bag), four chains to a swivel, the leather bag (the product colour) with its seams and bottom ring; Play: it swings back from a punch */
 function heavybagGeo(group, W, D, H) {
