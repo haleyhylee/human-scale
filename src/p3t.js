@@ -59,39 +59,86 @@ function printerGeo(group, W, D, H) {
 DETAIL.printer = [];
 
 /* a teapot: round-bellied (for an English breakfast pot of black tea), or a small side-handled pot for green tea; a lid with a knob, a spout, the handle */
+/* a tube along a curve whose radius changes along it (a spout tapering to its tip, a handle thicker at its roots), optionally oval in section (ex: the width across the curve's binormal) */
+function taperTube(curve, n, rf, ex = 1, radial = 16) {
+  const fr = curve.computeFrenetFrames(n, false), pos = [], idx = [];
+  for (let i = 0; i <= n; i++) { const t = i / n, p = curve.getPointAt(t), N = fr.normals[i], B = fr.binormals[i], r = rf(t); for (let j = 0; j <= radial; j++) { const a = (j / radial) * Math.PI * 2, c = Math.cos(a) * r, s = Math.sin(a) * r * ex; pos.push(p.x + N.x * c + B.x * s, p.y + N.y * c + B.y * s, p.z + N.z * c + B.z * s); } }
+  for (let i = 0; i < n; i++) for (let j = 0; j < radial; j++) { const a = i * (radial + 1) + j, b = a + radial + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+/* a smooth lathe profile through control points (r, y), sampled along a centripetal spline */
+const smoothProfile = (pts, n = 48) => { const c = new THREE.CatmullRomCurve3(pts.map(([r, y]) => new V3(r, y, 0)), false, 'centripetal'); return c.getSpacedPoints(n).map((p) => new THREE.Vector2(Math.max(0.0005, p.x), p.y)); };
+
+/* a teacup on its saucer: a flared cup with a foot ring and a loop handle, the tea in it; the saucer with its well */
+function teacupOn(own, x, z, col, tea, s = 1) {
+  const V2 = THREE.Vector2, cm = Object.assign(col.clone(), { side: THREE.DoubleSide }), y0 = 0.0006;
+  own(new THREE.LatheGeometry(smoothProfile([[0.001, 0], [0.034 * s, 0], [0.036 * s, 0.002], [0.03 * s, 0.004], [0.042 * s, 0.007], [0.066 * s, 0.013], [0.07 * s, 0.016], [0.068 * s, 0.0165]], 28), 56).translate(x, y0, z), cm); // the saucer, its foot and well
+  const cy = y0 + 0.006, ch = 0.056 * s, prof = smoothProfile([[0.001, 0], [0.022 * s, 0], [0.024 * s, 0.003], [0.022 * s, 0.006], [0.028 * s, 0.012], [0.036 * s, ch * 0.45], [0.042 * s, ch * 0.85], [0.045 * s, ch], [0.0435 * s, ch], [0.04 * s, ch * 0.84], [0.034 * s, ch * 0.44], [0.026 * s, 0.014], [0.001, 0.012]], 40);
+  own(new THREE.LatheGeometry(prof, 56).translate(x, cy, z), cm); // the cup, thin-walled, flaring to its rim
+  own(new THREE.CircleGeometry(0.0395 * s, 48).rotateX(-Math.PI / 2).translate(x, cy + ch * 0.78, z), tea); // the tea
+  const hc = new THREE.CatmullRomCurve3([new V3(0.033 * s, ch * 0.78, 0), new V3(0.052 * s, ch * 0.82, 0), new V3(0.06 * s, ch * 0.58, 0), new V3(0.05 * s, ch * 0.34, 0), new V3(0.031 * s, ch * 0.3, 0)]);
+  own(taperTube(hc, 24, (t) => 0.0042 * s * (1 + 0.35 * Math.abs(t - 0.5) * 2), 1.5, 12).translate(x, cy, z), col); // its handle, out to the right
+}
+
 function teapotGeo(group, W, D, H) {
-  if (S.style === 'set') { const own = meshIn(group), cz = -D / 2, wood = new THREE.MeshStandardMaterial({ color: 0x8a5a36, roughness: 0.7 }), cm = mats.foam, V2 = THREE.Vector2; // a green tea set (다기): the side-handled pot, the cooling bowl (숙우) and two small cups on a wooden tray
-    own(new RoundedBoxGeometry(W, 0.016, D, 3, 0.006).translate(0, 0.008, cz), wood); const pot = new THREE.Group(); pot.position.set(-W * 0.24, 0.016, 0); group.add(pot); S.style = 'side'; teapotGeo(pot, 0.15, 0.15, H - 0.016); S.style = 'set'; pot.position.z = cz + 0.075 - 0.01;
-    { const bw = 0.095, bh2 = 0.06, b = new THREE.LatheGeometry([new V2(0.001, 0), new V2(bw * 0.32, 0), new V2(bw * 0.36, 0.004), new V2(bw * 0.5, bh2 * 0.7), new V2(bw * 0.52, bh2), new V2(bw * 0.49, bh2)], 40); b.translate(W * 0.1, 0.016, cz); own(b, Object.assign(cm.clone(), { side: THREE.DoubleSide })); own(new THREE.ConeGeometry(0.008, 0.016, 12).rotateZ(-Math.PI / 2).translate(W * 0.1 + bw * 0.52 + 0.004, 0.016 + bh2 - 0.004, cz), cm); } // the cooling bowl with its lip
-    for (const [x, z] of [[W * 0.33, cz - D * 0.18], [W * 0.33, cz + D * 0.2]]) { own(new THREE.LatheGeometry([new V2(0.001, 0), new V2(0.017, 0), new V2(0.019, 0.004), new V2(0.03, 0.04), new V2(0.029, 0.04)], 32).translate(x, 0.016, z), Object.assign(cm.clone(), { side: THREE.DoubleSide })); own(new THREE.CircleGeometry(0.026, 28).rotateX(-Math.PI / 2).translate(x, 0.016 + 0.03, z), new THREE.MeshStandardMaterial({ color: 0xb9b24a, roughness: 0.2 })); } // the cups, the green tea in them
+  const V2 = THREE.Vector2;
+  if (S.style === 'set') { const own = meshIn(group), cz = -D / 2, wood = new THREE.MeshStandardMaterial({ color: 0x7a4e2e, roughness: 0.65 }), cm = mats.foam, th = 0.018, top = th + 0.0008; // a green tea set (다기): the side-handled pot, the cooling bowl (숙우) and two small cups on a wooden tray (다반), each resting just on its top
+    own(new RoundedBoxGeometry(W, th - 0.004, D, 3, 0.005).translate(0, (th - 0.004) / 2, cz), wood); // the tray
+    for (const s of [-1, 1]) { own(new RoundedBoxGeometry(W, 0.008, 0.012, 2, 0.004).translate(0, th - 0.004 + 0.004, cz + s * (D / 2 - 0.006)), wood); own(new RoundedBoxGeometry(0.012, 0.008, D - 0.024, 2, 0.004).translate(s * (W / 2 - 0.006), th - 0.004 + 0.004, cz), wood); } // its raised rim
+    for (let i = 1; i < 9; i++) own(new THREE.BoxGeometry(0.0015, 0.0008, D - 0.03).translate(-W / 2 + 0.012 + i * (W - 0.024) / 9, th - 0.004 + 0.0004, cz), new THREE.MeshStandardMaterial({ color: 0x5e3a20, roughness: 0.8 })); // the drain grooves across it
+    const pot = new THREE.Group(); pot.position.set(-W * 0.24, top - 0.004 + 0.0008, cz + 0.065); group.add(pot); S.style = 'side'; teapotGeo(pot, 0.15, 0.15, H - top); S.style = 'set';
+    { const bw = 0.1, bh2 = 0.062, b = new THREE.LatheGeometry(smoothProfile([[0.001, 0], [bw * 0.3, 0], [bw * 0.32, 0.004], [bw * 0.3, 0.006], [bw * 0.4, 0.012], [bw * 0.48, bh2 * 0.55], [bw * 0.5, bh2], [bw * 0.48, bh2], [bw * 0.46, bh2 * 0.55], [bw * 0.38, 0.014], [0.001, 0.01]], 40), 56); b.translate(W * 0.1, top - 0.004 + 0.0008, cz); own(b, Object.assign(cm.clone(), { side: THREE.DoubleSide }));
+      own(new THREE.CircleGeometry(bw * 0.465, 40).rotateX(-Math.PI / 2).translate(W * 0.1, top - 0.004 + bh2 * 0.6, cz), new THREE.MeshStandardMaterial({ color: 0xb4b048, roughness: 0.15 })); // the tea cooling in it
+      const lp = new THREE.CatmullRomCurve3([new V3(bw * 0.46, bh2 * 0.8, 0), new V3(bw * 0.56, bh2 * 0.98, 0), new V3(bw * 0.6, bh2 * 1.04, 0)]); own(taperTube(lp, 10, (t) => 0.009 * (1 - 0.6 * t), 1.6, 12).translate(W * 0.1, top - 0.004, cz), cm); } // its pouring lip
+    for (const [x, z] of [[W * 0.33, cz - D * 0.18], [W * 0.33, cz + D * 0.2]]) { const y = top - 0.004 + 0.0008, ch = 0.042;
+      own(new THREE.LatheGeometry(smoothProfile([[0.001, 0], [0.014, 0], [0.015, 0.004], [0.013, 0.006], [0.02, 0.012], [0.028, ch * 0.7], [0.031, ch], [0.029, ch], [0.026, ch * 0.7], [0.018, 0.013], [0.001, 0.011]], 36), 48).translate(x, y, z), Object.assign(cm.clone(), { side: THREE.DoubleSide }));
+      own(new THREE.CircleGeometry(0.0255, 32).rotateX(-Math.PI / 2).translate(x, y + ch * 0.68, z), new THREE.MeshStandardMaterial({ color: 0xb4b048, roughness: 0.15 })); } // the cups, the green tea in them
     return; }
-  if (S.style === 'inf') { // a glass teapot with a steel mesh infuser down its middle, the tea steeping amber
-    const own = meshIn(group), cz = -D / 2, V2 = THREE.Vector2, R = Math.min(D / 2, W * 0.3), bh = H * 0.78, gm = glassM(); const pts = []; for (let i = 0; i <= 18; i++) { const a = -Math.PI / 2 + (i / 18) * Math.PI * 0.84; pts.push(new V2(Math.max(0.001, R * Math.cos(a)), bh * 0.5 + bh * 0.5 * Math.sin(a))); } pts[0] = new V2(R * 0.6, 0);
-    own(new THREE.LatheGeometry(pts, 48).translate(0, 0, cz), gm); const lr = pts[pts.length - 1].x;
-    own(new THREE.LatheGeometry(pts.filter((p) => p.y < bh * 0.62).map((p) => new V2(Math.max(0.001, p.x - 0.003), p.y + 0.002)), 40).translate(0, 0, cz), new THREE.MeshStandardMaterial({ color: 0xa8521c, roughness: 0.1, transparent: true, opacity: 0.6, depthWrite: false })); own(new THREE.CircleGeometry(R * 0.92, 40).rotateX(-Math.PI / 2).translate(0, bh * 0.62, cz), new THREE.MeshStandardMaterial({ color: 0xa8521c, roughness: 0.1, transparent: true, opacity: 0.7 })); // the tea
+  if (S.style === 'inf') { // a glass teapot with a steel mesh infuser down its middle, the tea steeping amber: a straight-sided cylinder rounded at the bottom, not a globe
+    const own = meshIn(group), cz = -D / 2, R = Math.min(D / 2, W * 0.3), bh = H * 0.78, gm = glassM();
+    const pts = smoothProfile([[R * 0.78, 0], [R * 0.9, 0.003], [R * 0.98, 0.016], [R, bh * 0.16], [R, bh * 0.82], [R * 0.97, bh * 0.94], [R * 0.9, bh]], 40);
+    own(new THREE.LatheGeometry(pts, 56).translate(0, 0, cz), gm); const lr = R * 0.9;
+    own(new THREE.CircleGeometry(R * 0.78, 40).rotateX(-Math.PI / 2).translate(0, 0.0006, cz), gm); // its flat bottom
+    const tea = new THREE.MeshStandardMaterial({ color: 0xa8521c, roughness: 0.1, transparent: true, opacity: 0.6, depthWrite: false });
+    own(new THREE.CylinderGeometry(R - 0.003, R * 0.86, bh * 0.6, 48, 1, true).translate(0, 0.004 + bh * 0.3, cz), tea); own(new THREE.CircleGeometry(R - 0.003, 48).rotateX(-Math.PI / 2).translate(0, 0.004 + bh * 0.6, cz), new THREE.MeshStandardMaterial({ color: 0xa8521c, roughness: 0.1, transparent: true, opacity: 0.7 })); // the tea
     const mr = lr * 0.62, mesh = new THREE.MeshStandardMaterial({ color: 0xb8bdc2, metalness: 0.7, roughness: 0.4, transparent: true, opacity: 0.55, side: THREE.DoubleSide }); own(new THREE.CylinderGeometry(mr, mr * 0.9, bh * 0.7, 32, 1, true).translate(0, bh - bh * 0.35, cz), mesh); own(new THREE.CircleGeometry(mr * 0.9, 32).rotateX(-Math.PI / 2).translate(0, bh * 0.3, cz), mesh); // the mesh infuser
-    own(new THREE.TorusGeometry(lr * 1.0, 0.003, 8, 40).rotateX(Math.PI / 2).translate(0, bh, cz), new THREE.MeshStandardMaterial({ color: 0xc4c9ce, metalness: 0.8, roughness: 0.3 })); // its rim on the pot's mouth
-    for (let i = 0; i < 40; i++) { const a = Math.random() * 6.28, r = Math.random() * mr * 0.8; own(new THREE.BoxGeometry(0.006, 0.002, 0.003).rotateY(a).translate(Math.cos(a) * r, bh * 0.31 + Math.random() * 0.02, cz + Math.sin(a) * r), new THREE.MeshStandardMaterial({ color: 0x3a2a12, roughness: 0.9 })); } // the leaves in it
-    own(new THREE.LatheGeometry([new V2(lr * 1.04, bh), new V2(lr * 0.8, bh + (H - bh) * 0.4), new V2(0.001, bh + (H - bh) * 0.5)], 40).translate(0, 0, cz), mats.foam); own(new THREE.SphereGeometry(0.011, 16, 10).translate(0, H - 0.011, cz), mats.foam); // the lid and knob in the product colour
-    const sp = new THREE.CatmullRomCurve3([new V3(R * 0.8, bh * 0.3, cz), new V3(R * 1.1, bh * 0.45, cz), new V3(W / 2 - 0.01, bh * 0.78, cz), new V3(W / 2, bh * 0.86, cz)]); own(new THREE.TubeGeometry(sp, 24, 0.008, 12), gm); // the glass spout
-    const hc = new THREE.CatmullRomCurve3([new V3(-R * 0.82, bh * 0.78, cz), new V3(-W / 2 + 0.012, bh * 0.82, cz), new V3(-W / 2, bh * 0.55, cz), new V3(-W / 2 + 0.018, bh * 0.25, cz), new V3(-R * 0.88, bh * 0.22, cz)]); own(new THREE.TubeGeometry(hc, 32, 0.008, 12), gm); return; } // the glass handle
-  const own = meshIn(group), side = S.style === 'side', V2 = THREE.Vector2, cz = -D / 2, gl = mats.foam;
-  const R = Math.min(D / 2, side ? W * 0.32 : W * 0.3), bh = H * (side ? 0.78 : 0.8);
-  const pts = []; for (let i = 0; i <= 20; i++) { const t = i / 20, a = -Math.PI / 2 + t * Math.PI * 0.86; pts.push(new V2(Math.max(0.001, R * Math.cos(a) * (side ? 1 : 1.0)), bh * 0.5 + (bh * 0.5) * Math.sin(a))); }
-  pts[0] = new V2(R * 0.55, 0); pts.splice(1, 0, new V2(R * 0.6, 0.004)); // the foot ring
-  const lr = pts[pts.length - 1].x; own(new THREE.LatheGeometry(pts, 48).translate(0, 0, cz), gl); // the belly up to the lid's seat
-  own(new THREE.LatheGeometry([new V2(lr * 1.02, bh - 0.004), new V2(lr * 1.04, bh), new V2(lr * 0.8, bh + (H - bh) * 0.35), new V2(lr * 0.25, bh + (H - bh) * 0.5), new V2(0.001, bh + (H - bh) * 0.5)], 40).translate(0, 0, cz), gl); // the lid
-  own(new THREE.SphereGeometry(Math.min(0.012, (H - bh) * 0.35), 20, 12).scale(1, 0.9, 1).translate(0, H - Math.min(0.012, (H - bh) * 0.35), cz), gl); own(new THREE.CylinderGeometry(0.004, 0.006, (H - bh) * 0.25, 12).translate(0, bh + (H - bh) * 0.55, cz), gl); // the knob
-  const sx = side ? 1 : -1; /* the round pot: spout to the left, handle to the right, as a right hand pours */
-  const sp = new THREE.CatmullRomCurve3([new V3(sx * R * 0.8, bh * 0.35, cz), new V3(sx * R * 1.1, bh * 0.45, cz), new V3(sx * (W / 2 - 0.012), bh * 0.75, cz), new V3(sx * W / 2, bh * 0.85, cz)]);
-  own(new THREE.TubeGeometry(sp, 24, side ? 0.007 : 0.009, 14).scale(1, 1, 1), gl); own(new THREE.CylinderGeometry(side ? 0.009 : 0.012, side ? 0.0085 : 0.011, 0.004, 16).rotateZ(-0.6 * sx).translate(sx * (W / 2 - 0.001), bh * 0.86, cz), gl); // the spout tapering up, its lip
-  if (side) { // a straight hollow handle out to the side, at right angles to the spout
-    own(new THREE.CylinderGeometry(0.011, 0.014, D / 2 - R * 0.6, 20).rotateX(Math.PI / 2).translate(0, bh * 0.5, cz + R * 0.3 + (D / 2 - R * 0.6) / 2 + R * 0.2), gl);
-    group.userData.handle = new V3(0, bh * 0.5, cz + D / 2 - 0.02);
-  } else {
-    const hc = new THREE.CatmullRomCurve3([new V3(R * 0.82, bh * 0.78, cz), new V3(W / 2 - 0.012, bh * 0.82, cz), new V3(W / 2, bh * 0.55, cz), new V3(W / 2 - 0.018, bh * 0.25, cz), new V3(R * 0.88, bh * 0.22, cz)]);
-    own(new THREE.TubeGeometry(hc, 32, 0.0075, 12).scale(1, 1, 1.4), gl); // the loop handle, flat-sided
-    group.userData.handle = new V3(W / 2 - 0.002, bh * 0.52, cz); group.userData.handleAxis = 'y'; group.userData.handleR = 0.0085; group.userData.handleGap = Math.max(0.02, W / 2 - 0.0075 - R); // its upright back, in the fist
+    own(new THREE.TorusGeometry(lr, 0.003, 8, 40).rotateX(Math.PI / 2).translate(0, bh, cz), new THREE.MeshStandardMaterial({ color: 0xc4c9ce, metalness: 0.8, roughness: 0.3 })); // its rim on the pot's mouth
+    for (let i = 0; i < 40; i++) { const a = (i * 2.399) % 6.28, r = ((i * 37) % 10) / 10 * mr * 0.8; own(new THREE.BoxGeometry(0.006, 0.002, 0.003).rotateY(a).translate(Math.cos(a) * r, bh * 0.31 + ((i * 13) % 10) / 10 * 0.02, cz + Math.sin(a) * r), new THREE.MeshStandardMaterial({ color: 0x3a2a12, roughness: 0.9 })); } // the leaves in it
+    own(new THREE.LatheGeometry(smoothProfile([[lr * 1.04, bh], [lr * 1.04, bh + 0.004], [lr * 0.8, bh + (H - bh) * 0.35], [0.001, bh + (H - bh) * 0.45]], 20), 48).translate(0, 0, cz), mats.foam); own(new THREE.SphereGeometry(0.011, 16, 10).scale(1, 0.8, 1).translate(0, H - 0.009, cz), mats.foam); own(new THREE.CylinderGeometry(0.004, 0.006, (H - bh) * 0.2, 12).translate(0, bh + (H - bh) * 0.52, cz), mats.foam); // the lid and knob in the product colour
+    const sp = new THREE.CatmullRomCurve3([new V3(R * 0.85, bh * 0.22, cz), new V3(R * 1.12, bh * 0.36, cz), new V3(W / 2 - 0.014, bh * 0.72, cz), new V3(W / 2, bh * 0.9, cz)]); own(taperTube(sp, 30, (t) => 0.014 - 0.0075 * t), gm); // the glass spout tapering
+    const hc = new THREE.CatmullRomCurve3([new V3(-R * 0.95, bh * 0.82, cz), new V3(-W / 2 + 0.014, bh * 0.84, cz), new V3(-W / 2, bh * 0.55, cz), new V3(-W / 2 + 0.016, bh * 0.24, cz), new V3(-R * 0.98, bh * 0.2, cz)]); own(taperTube(hc, 36, (t) => 0.0075 * (1 + 0.4 * Math.abs(t - 0.5) * 2), 1.4), gm); return; } // the glass handle
+  const own = meshIn(group), side = S.style === 'side', D0 = D, gl = mats.foam;
+  let ox = 0, cz = -D / 2;
+  if (!side && W > 0.33) { ox = W / 2 - 0.135; teacupOn(own, -W / 2 + 0.072, cz + 0.02, gl, new THREE.MeshStandardMaterial({ color: 0x8a3a12, roughness: 0.1 })); W = 0.27; } // the round teapot with a cup and saucer by its spout
+  const R = side ? Math.min(D0 / 2, W * 0.34) * 0.92 : Math.min(D0 / 2, W * 0.31), bh = H * (side ? 0.72 : 0.66);
+  /* the body: a flat foot ring, the widest girth low down (side) or a third of the way up, a long shoulder to a gallery the lid sits in: a pot, not a globe */
+  const prof = side ? [[R * 0.7, 0], [R * 0.74, 0.003], [R * 0.72, 0.006], [R * 0.84, 0.02], [R * 0.97, bh * 0.22], [R, bh * 0.38], [R * 0.96, bh * 0.58], [R * 0.84, bh * 0.8], [R * 0.72, bh * 0.94], [R * 0.68, bh]]
+    : [[R * 0.6, 0], [R * 0.64, 0.003], [R * 0.62, 0.007], [R * 0.76, bh * 0.08], [R * 0.93, bh * 0.2], [R, bh * 0.36], [R * 0.97, bh * 0.52], [R * 0.86, bh * 0.7], [R * 0.7, bh * 0.86], [R * 0.6, bh * 0.96], [R * 0.58, bh]];
+  const g = new THREE.Group(); g.position.x = ox; group.add(g); const o = meshIn(g), lr = prof[prof.length - 1][0];
+  o(new THREE.LatheGeometry(smoothProfile(prof, 56), 64).translate(0, 0, cz), gl); o(new THREE.CircleGeometry(prof[0][0], 48).rotateX(-Math.PI / 2).translate(0, 0.0006, cz), gl); // the belly and its base
+  o(new THREE.LatheGeometry([new V2(lr, bh), new V2(lr + 0.003, bh + 0.001), new V2(lr + 0.003, bh + 0.006), new V2(lr - 0.001, bh + 0.007), new V2(lr - 0.002, bh - 0.006)], 64).translate(0, 0, cz), Object.assign(gl.clone(), { side: THREE.DoubleSide })); // the gallery rim round the mouth
+  const lt = H - bh, lid = side ? [[lr - 0.003, bh + 0.002], [lr + 0.001, bh + 0.008], [lr * 0.82, bh + lt * 0.42], [lr * 0.45, bh + lt * 0.56], [0.001, bh + lt * 0.6]] : [[lr - 0.003, bh + 0.002], [lr + 0.001, bh + 0.008], [lr * 0.9, bh + lt * 0.3], [lr * 0.62, bh + lt * 0.46], [lr * 0.3, bh + lt * 0.54], [0.001, bh + lt * 0.56]];
+  o(new THREE.LatheGeometry(smoothProfile(lid, 28), 56).translate(0, 0, cz), gl); // the domed lid
+  const ky = lid[lid.length - 1][1], kr = side ? 0.008 : Math.min(0.012, lt * 0.2);
+  o(new THREE.LatheGeometry(smoothProfile([[kr * 0.45, ky - 0.002], [kr * 0.4, ky + kr * 0.5], [kr * 0.9, ky + kr * 1.1], [kr, ky + kr * 1.6], [kr * 0.6, ky + kr * 2.1], [0.001, ky + kr * 2.2]], 20), 32).translate(0, 0, cz), gl); // the knob, a turned finial
+  o(new THREE.CircleGeometry(0.0018, 12).rotateX(-0.5 * Math.PI + 0.5).translate(lr * 0.55, bh + lt * 0.46 + 0.0012, cz + 0.002), darkM()); // the steam hole in the lid
+  const sx = side ? 1 : -1; /* the spout: rooted low on the belly where it is widest, swelling into it, rising in an S to a tip level with the lid so the full pot does not spill */
+  const tipY = bh * 1.02, tipX = sx * (W / 2 - 0.004), rootX = sx * R * 0.86;
+  const sp = new THREE.CatmullRomCurve3(side ? [new V3(rootX, bh * 0.36, cz), new V3(sx * (R + 0.012), bh * 0.5, cz), new V3(sx * (W / 2 - 0.016), bh * 0.8, cz), new V3(tipX, tipY, cz)]
+    : [new V3(rootX, bh * 0.26, cz), new V3(sx * (R + 0.014), bh * 0.36, cz), new V3(sx * (R + (W / 2 - R) * 0.55), bh * 0.6, cz), new V3(sx * (W / 2 - 0.018), bh * 0.86, cz), new V3(tipX, tipY, cz)]);
+  const r0 = side ? 0.016 : 0.022, r1 = side ? 0.0055 : 0.0068;
+  o(taperTube(sp, 40, (t) => r1 + (r0 - r1) * Math.pow(1 - t, 1.8), 1, 18), gl); // tapering from a broad root to a fine tip
+  o(new THREE.TorusGeometry(r1 + 0.0004, 0.0012, 8, 20).rotateX(Math.PI / 2).rotateZ(-sx * 0.55).translate(tipX, tipY, cz), gl); // its rolled lip
+  if (side) { // a straight hollow handle out to the side, at right angles to the spout, angled up a little, flaring at its end
+    const L = Math.max(0.05, D0 / 2 - R * 0.55), hy = bh * 0.46, hz = cz + R * 0.75, a = 0.22;
+    const hcv = new THREE.LineCurve3(new V3(0, hy, hz), new V3(0, hy + Math.sin(a) * L, hz + Math.cos(a) * L)); o(taperTube(hcv, 12, (t) => 0.0125 + 0.003 * t - 0.004 * Math.sin(t * Math.PI), 1, 20), gl);
+    o(new THREE.CircleGeometry(0.0155, 20).rotateX(-a).translate(0, hy + Math.sin(a) * L, hz + Math.cos(a) * L), Object.assign(gl.clone(), { side: THREE.DoubleSide })); // its open end, capped
+    group.userData.handle = new V3(ox, hy + Math.sin(a) * L * 0.7, hz + Math.cos(a) * L * 0.7);
+  } else { // the loop handle: off the shoulder, round and down to the lower belly, oval in section, a thumb rest on its top
+    const x2 = W / 2 - 0.006, hc = new THREE.CatmullRomCurve3([new V3(R * 0.74, bh * 0.8, cz), new V3(R + 0.02, bh * 0.88, cz), new V3(x2 - 0.006, bh * 0.78, cz), new V3(x2, bh * 0.52, cz), new V3(x2 - 0.012, bh * 0.28, cz), new V3(R * 0.9, bh * 0.2, cz)]);
+    o(taperTube(hc, 48, (t) => 0.0068 * (1 + 0.5 * Math.pow(Math.abs(t - 0.5) * 2, 2)), 1.55, 14), gl);
+    o(new THREE.SphereGeometry(0.0065, 14, 10).scale(1.4, 0.7, 1.2).translate(R + 0.022, bh * 0.89 + 0.005, cz), gl); // the thumb rest
+    group.userData.handle = new V3(ox + x2, bh * 0.52, cz); group.userData.handleAxis = 'y'; group.userData.handleR = 0.0085; group.userData.handleGap = Math.max(0.02, x2 - 0.0068 - R);
   }
 }
 DETAIL.teapot = [];
