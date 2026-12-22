@@ -927,7 +927,6 @@ const FAMILIES = {
   sGolf: { ko: '골프', en: 'Golf', sizes: [['ballGolf', '골프공', 'Ball'], ['golfclub', '골프채', 'Club'], ['golfbagS', '골프백 스탠드', 'Stand bag'], ['golfbagC', '골프백 카트', 'Cart bag'], ['green', '골프 그린', 'Green'], ['minigolf', '미니골프', 'Mini golf']] },
   sHockey: { ko: '아이스하키', en: 'Ice hockey', sizes: [['puck', '퍽', 'Puck'], ['hstick', '하키 스틱', 'Stick'], ['rink', '아이스링크', 'Rink']] },
   sBowl: { ko: '볼링', en: 'Bowling', sizes: [['ballBowl', '볼링공', 'Ball'], ['bowlane', '볼링 레인', 'Lane']] },
-  sBase: { ko: '야구', en: 'Baseball', sizes: [['ballfield', '야구장', 'Field']] },
   archery: { ko: '양궁', en: 'Archery', sizes: [['bow', '활', 'Bow'], ['atarget', '과녁 70m', 'Target 70 m']] },
   shoot: { ko: '사격', en: 'Sport shooting', sizes: [['pistol', '권총 10m', 'Pistol 10 m'], ['rifle50', '소총 50m', 'Rifle 50 m'], ['rifle300', '장거리 300m', 'Long range 300 m']] },
   sauna: { ko: '사우나', en: 'Sauna', sizes: [['hsauna', '반신욕', 'Half-body'], ['sauna1', '1인', '1 person'], ['sauna2', '2~3인', '2–3 people']] },
