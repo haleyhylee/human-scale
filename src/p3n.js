@@ -1102,7 +1102,7 @@ DETAIL.mbed = [{ k: 'mkind', ko: '종류', en: 'Kind', opts: [['home', '일반�
   { k: 'mside', ko: '움직이는 쪽', en: 'Raised side', opts: [['both', '양쪽', 'Both'], ['one', '왼쪽만', 'Left only']], def: 'one', show: () => dv('mtwin') === 'split' }, { k: 'mhb', ko: '헤드보드', en: 'Headboard', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on', show: () => dv('mkind') !== 'care' },
   DR('mdeck', '매트리스 높이', 'Mattress height', 380, 760, 480, 10, 'mm'), { k: 'mrail', ko: '사이드 레일', en: 'Side rails', opts: [['up', '올림', 'Up'], ['down', '내림', 'Down'], ['off', '없음', 'Off']], def: 'up', show: () => dv('mkind') === 'care' }, { k: 'mtable', ko: '식탁 (오버베드 테이블)', en: 'Overbed table', opts: [['off', '없음', 'Off'], ['on', '있음', 'On']], def: 'off', show: () => dv('mkind') === 'care' }];
 DETAIL.mbed.find((r) => r.k === 'mdeck').show = () => dv('mkind') === 'care';
-DETAIL.toilet = [{ k: 'bidet', ko: '비데', en: 'Bidet seat', opts: [['off', '없음', 'None'], ['on', '있음', 'On']], def: 'off' }];
+DETAIL.toilet = [{ k: 'bidet', ko: '비데', en: 'Bidet seat', opts: [['off', '없음', 'None'], ['on', '있음', 'On']], def: 'off' }, { k: 'grab', ko: '안전손잡이', en: 'Grab bars', opts: [['off', '없음', 'None'], ['one', '한쪽', 'One side'], ['both', '양쪽', 'Both sides']], def: 'off' }];
 /* public waste points: an apartment recycling row (five bins, each a hood with its own mouth: round for bottles and cans, a slot for paper, a square for vinyl), an RFID food-waste bin (tag the card, the lid lifts) and a bin-chute inlet (a pneumatic pipe's hopper door that tips out) */
 const BIN_LBL = {};
 function binLabel(txt, col) { const k = txt + col; if (BIN_LBL[k]) return BIN_LBL[k];

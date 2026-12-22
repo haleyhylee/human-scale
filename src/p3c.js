@@ -488,7 +488,7 @@ const CUSH_ROWS = [{ k: 'cush', ko: '방석', en: 'Seat cushion', opts: [['off',
 DETAIL.podium = [{ k: 'pmic', ko: '발표용 마이크', en: 'Lectern mic', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }];
 DETAIL.chair.push(...CUSH_ROWS); DETAIL.office.push(...CUSH_ROWS); // a cushion on a chair or an office chair
 DETAIL.tocup = [{ k: 'cupm', ko: '컵', en: 'Cup', opts: [['paper', '종이', 'Paper'], ['clear', '투명', 'Clear']], def: 'paper' }, { k: 'lid', ko: '뚜껑', en: 'Lid', opts: [['flat', '플랫 리드', 'Flat lid'], ['hot', '핫 리드', 'Hot sip lid'], ['paper', '종이 리드', 'Paper lid'], ['dome', '돔 리드', 'Dome lid'], ['none', '없음', 'None']], def: 'flat', apply: true }, { k: 'straw', ko: '빨대', en: 'Straw', opts: [['black', '검정', 'Black'], ['clear', '투명', 'Clear'], ['off', '없음', 'None']], def: 'black', show: () => dv('lid') === 'dome' }, { k: 'lidc', ko: '뚜껑 색', en: 'Lid colour', opts: [['black', '검정', 'Black'], ['white', '흰색', 'White']], def: 'black', show: () => dv('lid') === 'hot' }, { k: 'sleeve', ko: '슬리브', en: 'Sleeve', opts: [['off', '없음', 'None'], ['on', '끼우기', 'On']], def: 'off' }, { ...DR('slvH', '슬리브 높이', 'Sleeve height', 20, 120, 60), show: () => dv('sleeve') === 'on' }, { ...DR('slvY', '슬리브 위치 (바닥부터)', 'Sleeve from the bottom', 0, 120, 40), show: () => dv('sleeve') === 'on' }];
-DETAIL.basin = [{ k: 'bowl', ko: '보울 모양', en: 'Bowl shape', opts: [['oval', '타원', 'Oval'], ['rect', '사각', 'Rectangular']], def: 'oval' }];
+DETAIL.basin = [{ k: 'bowl', ko: '보울 모양', en: 'Bowl shape', opts: [['oval', '타원', 'Oval'], ['rect', '사각', 'Rectangular']], def: 'oval' }, { k: 'grab', ko: '안전손잡이', en: 'Grab bars', opts: [['off', '없음', 'None'], ['on', '양쪽', 'Both sides']], def: 'off' }];
 DETAIL.door = [DR('jamb', '문틀 폭 (0 = 틀 없는 문)', 'Frame width (0 = no frame)', 0, 150, 50), { ...FRAME_ROW('white'), ko: '문틀 재질', en: 'Frame material', show: () => +dv('jamb') > 0 }, { k: 'dhandle', ko: '손잡이', en: 'Handle', opts: [['lever', '레버', 'Lever'], ['panic', '패닉바 (밀어서 열기)', 'Panic bar (push)']], def: 'lever' }]; // a panic bar: the push bar across a fire exit, pressed to open // W and H are the whole opening with its frame
 const doorLeaf = () => { const j = (+dv('jamb') || 0) / 1000 * S.scale, W = dims().W, H = dims().H; return { w: W - 2 * j - (j ? 0.006 : 0), h: H - j - (j ? 0.006 : 0.003) }; }; // the leaf itself, inside its frame
 DETAIL.paper = [{ k: 'orient', ko: '방향', en: 'Orientation', opts: [['v', '세로', 'Portrait'], ['h', '가로', 'Landscape']], def: 'v', apply: true }, DR('corner', '귀도리 (모서리 R)', 'Corner radius', 0, 30, 0, 0.5)]; // paper and cards: their corners rounded off
@@ -959,6 +959,7 @@ function tableGeo(group, style, W, D, H, mat, keys = true, mouseX = 0.3) { // ke
     own(new THREE.BoxGeometry(0.012, 0.009, 0.075).translate(0, 0, 0.0375).rotateX(-0.22).translate(0, H + 0.142, zf), steel); // the lever, reaching forward to the hand
     own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(0, H - depth, bz), new V3(0, H - depth - 0.12, bz), new V3(0, H - depth - 0.2, bz + 0.02), new V3(0, H - depth - 0.14, bz + 0.03), new V3(0, H - depth - 0.12, -D + 0.04), new V3(0, H - depth - 0.12, -D)]), 40, 0.016, 12), steel); // the trap to the wall
     group.userData.sink = { tip: new V3(0, H + 0.085, zf + 0.115), bottom: H - depth };
+    if (DET_ON && dv('grab') === 'on') for (const sx of [-1, 1]) grabBar(group, sx * (W / 2 + 0.09), H + 0.02, -D, D + 0.12); // a grab bar each side, out past the basin's front
     return;
   }
   if (style === 'sink') {
@@ -4933,6 +4934,13 @@ function loungeGeo(group, W, D, H, M) {
 /* a toilet against the wall (−D): a tapering pedestal, the bowl's rim, the seat ring on it at H, the lid up against the tank, a dual
    flush button on the tank's lid */
 const TOILET_LID = { a: null }; // how far the lid is up (0 shut, 1 up against the tank), kept across rebuilds
+/* a grab bar off the wall: a loop of 34 mm satin steel tube, upper and lower rails joined round the front, on a flange at the wall */
+function grabBar(group, x, y, zw, len) {
+  const own = meshIn(group), m = new THREE.MeshStandardMaterial({ color: 0xc9cdd2, metalness: 0.75, roughness: 0.3 }), r = 0.017, gap = 0.1, zf = zw + len, pts = [];
+  pts.push(new V3(x, y - gap, zw + 0.02)); for (let i = 0; i <= 12; i++) { const a = -Math.PI / 2 + (i / 12) * Math.PI; pts.push(new V3(x, y - gap / 2 + Math.sin(a) * gap / 2, zf - gap / 2 + Math.cos(a) * gap / 2)); } pts.push(new V3(x, y, zw + 0.02));
+  const path = new THREE.CurvePath(); for (let i = 0; i < pts.length - 1; i++) path.add(new THREE.LineCurve3(pts[i], pts[i + 1])); own(new THREE.TubeGeometry(path, 80, r, 12, false), m);
+  own(new RoundedBoxGeometry(0.08, gap + 0.1, 0.02, 2, 0.006).translate(x, y - gap / 2, zw + 0.01), m); // the flange on the wall
+}
 function toiletGeo(group, W, D, H, M) { // a close-coupled toilet: a skirted bowl to the wall, a flat seat, its lid up against the tank, the tank on the back deck
   const own = meshIn(group), white = new THREE.MeshStandardMaterial({ color: 0xf7f7f5, roughness: 0.28 }), rw = W / 2, td = 0.19, rimY = H - 0.024, N = 72;
   const tankF = -D + td, hingeZ = tankF + 0.036, riw = rw * 0.6, ril = Math.max(0.11, Math.min(0.15, (-hingeZ - 0.1) / 2)), zcb = -(0.055 + ril); // the opening: an egg under the seat's hole
@@ -4981,6 +4989,7 @@ function toiletGeo(group, W, D, H, M) { // a close-coupled toilet: a skirted bow
     const px = rw + 0.035, pz = zcb + 0.02, pl = 0.2; own(new RoundedBoxGeometry(0.05, 0.03, pl, 3, 0.01).translate(px, rimY + 0.03, pz), M); own(new RoundedBoxGeometry(0.03, 0.02, 0.05, 2, 0.006).translate(px - 0.02, rimY + 0.012, pz - pl / 2 + 0.03), M); // the side panel on its arm
     const bm = new THREE.MeshStandardMaterial({ color: 0x8f949a, roughness: 0.4 }); for (let i = 0; i < 4; i++) own(new THREE.CylinderGeometry(0.007, 0.007, 0.004, 16).translate(px, rimY + 0.046, pz - pl / 2 + 0.03 + i * 0.04), i === 0 ? new THREE.MeshStandardMaterial({ color: 0xd9534f, roughness: 0.4 }) : bm); // its buttons, stop in red
   }
+  if (DET_ON && dv('grab') && dv('grab') !== 'off') for (const sx of dv('grab') === 'both' ? [-1, 1] : [1]) grabBar(group, sx * 0.35, 0.7, -D, 0.72); // fold-down grab bars on the wall behind, 70 cm apart, 70 cm up
 }
 /* a bicycle, in the seat's frame (the rider faces +z, the front wheel's front at z 0, the back wheel's back at −D): the key points
    from its size. W the handlebar's width, D the length over the wheels, H the saddle's top off the ground */
