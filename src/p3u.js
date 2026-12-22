@@ -634,6 +634,24 @@ function flosserGeo(group, W, D, H) {
   own(new THREE.CylinderGeometry(0.0022, 0.0035, nh, 12).rotateX(-0.35).translate(0, th + bh + nh / 2 + 0.008, cz - Math.sin(0.35) * nh / 2), wh); // the nozzle, bent toward the mouth
 }
 DETAIL.flosser = [MAT_ROW];
+/* briefcases carried by the top handle, hanging from the hand: a hard attaché case (a boxy shell, the lid seam round it, metal edge trim, two latches) and a
+   structured leather briefcase (soft corners, a zip along the top, a front pocket). The handle's grip bar sits where the fingers hook */
+function briefGeo(group, W, D, H) {
+  const own = meshIn(group), hard = S.style !== 'soft', cz = -D / 2, gold = new THREE.MeshStandardMaterial({ color: 0xc9cdd1, roughness: 0.25, metalness: 0.85 }), dark = new THREE.MeshStandardMaterial({ color: 0x232427, roughness: 0.5 }), body = hard ? mats.foam : (dv('mat') === 'leather' ? mats.leather : mats.foam);
+  if (hard) { own(new RoundedBoxGeometry(W, H, D, 3, 0.008).translate(0, H / 2, cz), body);
+    own(new THREE.BoxGeometry(W + 0.002, H + 0.002, 0.004).translate(0, H / 2, cz), dark); // the seam where the two shells meet, round the middle of its depth
+    for (const s of [-1, 1]) own(new RoundedBoxGeometry(0.03, 0.02, 0.01, 2, 0.003).translate(s * W * 0.32, H - 0.006, cz + D / 2 + 0.002), gold); } // the two latches on the front at the top
+  else { own(new RoundedBoxGeometry(W, H, D, 5, Math.min(0.03, D * 0.35)).translate(0, H / 2, cz), body);
+    own(new RoundedBoxGeometry(W * 0.8, H * 0.55, 0.01, 3, 0.004).translate(0, H * 0.4, cz + D / 2 + 0.002), body); // the front pocket
+    own(new THREE.BoxGeometry(W * 0.86, 0.003, 0.006).translate(0, H - 0.0005, cz), gold); } // the zip
+  const drop = BAG_DROP.brief * (S.scale || 1), gy = H + drop, gl = Math.min(0.12, W * 0.3), r = 0.011, post = gl / 2 + 0.012;
+  own(new THREE.CapsuleGeometry(r, gl, 6, 14).rotateZ(Math.PI / 2).translate(0, gy, cz), body); // the grip bar
+  for (const s of [-1, 1]) { own(new THREE.CylinderGeometry(0.007, 0.007, drop, 12).translate(s * post, H + drop / 2, cz), body); own(new THREE.CylinderGeometry(0.0085, 0.0085, 0.008, 14).translate(s * post, H + 0.003, cz), gold); } // its posts and their fittings
+  own(new THREE.CapsuleGeometry(0.0075, 2 * post, 4, 10).rotateZ(Math.PI / 2).translate(0, gy, cz), body); // the bar carried out over the posts
+}
+DETAIL.brief = [MAT_ROW];
+NEWK.add('brief'); NEWGEO.brief = briefGeo;
+
 NEWK.add('flosser'); NEWGEO.flosser = flosserGeo;
 
 NEWK.add('qtumb'); NEWGEO.qtumb = qtumbGeo;
