@@ -226,15 +226,15 @@ function crutchGeo(group, W, D, H) {
     const L = [new V3(-gx, hY - 0.08, z), new V3(-gx * 1.12, hY * 0.62, z - 0.05), new V3(-gx * 1.05, hY * 0.22, z - 0.15), new V3(-gx * 0.7, 0.006, z - 0.25), new V3(0, 0.006, z - 0.29)];
     const R = L.slice(0, 4).reverse().map((v) => new V3(-v.x, v.y, v.z));
     own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([...L, ...R]), 120, 0.0035, 8), cord); return; }
-  const under = S.style === 'under', gx = W / 2 - 0.025, hY = under || S.style === 'fore' ? crutchGripY(H) : Math.min(H - 0.12, Math.max(0.5, (S.ctrl || 800) / 1000)), zT = CRUTCH.tipZ, zG = CRUTCH.gripZ; if ((under || S.style === 'fore') && S.A) group.userData.ctrlPt = new V3(0, hY, 0); // the hand at the fitted grip
+  const under = S.style === 'under', gx = W / 2 - 0.025, hY = under || S.style === 'fore' ? crutchGripY(H) : Math.min(H - 0.12, Math.max(0.5, (S.ctrl || 800) / 1000)), zG = CRUTCH.gripZ, zT = S.style === 'trek' ? zG : CRUTCH.tipZ; // a trekking pole held upright: the tip straight under the grip, one straight line seen from the side if ((under || S.style === 'fore') && S.A) group.userData.ctrlPt = new V3(0, hY, 0); // the hand at the fitted grip
   for (const s of [-1, 1]) { const x = s * gx;
     own(new THREE.CylinderGeometry(0.017, 0.02, 0.045, 20).translate(x, 0.0225, zT), rub); // the rubber tip
     if (S.style === 'trek') { // a trekking pole: the shaft (two telescoping sections) straight up to a vertical foam grip, a wrist strap off its top, a small basket over the tip
       own(new THREE.CylinderGeometry(0.004, 0.006, 0.05, 12).translate(x, 0.025, zT), rub); own(new THREE.CylinderGeometry(0.03, 0.03, 0.006, 20).translate(x, 0.07, zT), rub);
-      const G = new V3(x, hY - 0.075, zG); own(rodGeo(new V3(x, 0.05, zT), new V3(x, 0.05 + (hY - 0.125) * 0.55, zT + (zG - zT) * 0.55), 0.007, 14), al); own(rodGeo(new V3(x, 0.05 + (hY - 0.125) * 0.55, zT + (zG - zT) * 0.55), G, 0.009, 14), al);
+      const G = new V3(x, hY - 0.075, zG); own(rodGeo(new V3(x, 0.05, zT), new V3(x, 0.05 + (hY - 0.125) * 0.55, zT + (zG - zT) * 0.55), 0.007, 14), al); own(rodGeo(new V3(x, 0.05 + (hY - 0.125) * 0.55 - 0.03, zT + (zG - zT) * 0.55), new V3(x, hY - 0.06, zG), 0.009, 14), al); // the upper section, the lower one telescoped up inside it, running on up into the grip
       own(new THREE.CylinderGeometry(0.0105, 0.0105, 0.015, 16).translate(x, 0.05 + (hY - 0.125) * 0.55, zT + (zG - zT) * 0.55), rub); // the lock collar
       own(new THREE.CylinderGeometry(0.017, 0.015, 0.13, 20).translate(x, hY, zG), body); own(new THREE.SphereGeometry(0.019, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2).translate(x, hY + 0.065, zG), rub); // the grip, its cap
-      own(new THREE.TorusGeometry(0.05, 0.004, 6, 24, Math.PI).rotateY(Math.PI / 2).rotateX(Math.PI).translate(x - s * 0.02, hY + 0.065, zG + 0.0), rub); // the wrist strap hanging off the cap
+      { const sp = [new V3(x, hY + 0.055, zG - 0.012), new V3(x - s * 0.006, hY + 0.02, zG - 0.03), new V3(x - s * 0.012, hY - 0.06, zG - 0.035), new V3(x - s * 0.01, hY - 0.1, zG - 0.015), new V3(x - s * 0.006, hY - 0.06, zG + 0.006), new V3(x, hY + 0.02, zG - 0.004), new V3(x, hY + 0.055, zG - 0.008)]; own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(sp), 40, 0.0035, 6), rub); } // the wrist strap: a flat loop out of the cap, hanging down beside the grip
       continue; }
     if (!under) {
       const J = new V3(x, hY, zG + 0.06); own(rodGeo(new V3(x, 0.04, zT), J, 0.0115, 16), al); // the shaft, leaning back a little up to the grip
