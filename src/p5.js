@@ -58,7 +58,7 @@ function refresh(o = {}) {
   layoutHuman();
   layoutProduct();
   hugLayout(); // hugging the desk mirror: leant in and sat so the chin rests on it
-  { const on = S.guides && S.view !== 'first' && S.mode === 'use' && !isFurniture() && !(typeof petOn === 'function' && petOn()) && !(S.source === 'box' && ['ballfield', 'pitch', 'rink', 'tennis', 'bcourt', 'bdcourt', 'green', 'pool', 'bowlane', 'bring', 'minigolf'].includes(S.look)) /* standing on a field or court: no distance to it */ && (S.place === 'wall' || viewDistOn() || GAP_NOW != null); distLine.visible = on; // the viewing distance, drawn on the floor beside the person
+  { const on = S.guides && S.view !== 'first' && S.mode === 'use' && !isFurniture() && !(typeof petOn === 'function' && petOn()) && !(S.source === 'box' && ['ballfield', 'pitch', 'track', 'rink', 'tennis', 'bcourt', 'bdcourt', 'green', 'pool', 'bowlane', 'bring', 'minigolf'].includes(S.look)) /* standing on a field or court: no distance to it */ && (S.place === 'wall' || viewDistOn() || GAP_NOW != null); distLine.visible = on; // the viewing distance, drawn on the floor beside the person
     if (on) { const z0 = S.place === 'wall' ? wallFace() : !viewDistOn() && GAP_NOW != null ? floorFront() : 0, d = S.place === 'wall' ? wallDist() : viewDistOn() ? viewDist() : GAP_NOW, hw = (() => { const b = new THREE.Box3().setFromObject(human); if (chair.visible) b.union(new THREE.Box3().setFromObject(chair)); return b.isEmpty() ? 0.26 : b.max.x - human.position.x; })(), x = human.position.x + (S.A && S.A.seated ? Math.max(0.32, hw + 0.08) : 0.1), y = 0.002, t = 0.06; // standing: from the toes of the near foot straight to the product; seated: beside the person, clear of a wheelchair's wheels
       distLine.geometry.setFromPoints([new V3(x, y, z0), new V3(x, y, z0 + d), new V3(x - t, y, z0), new V3(x + t, y, z0), new V3(x - t, y, z0 + d), new V3(x + t, y, z0 + d)]); distLine.userData = { at: new V3(x, y, z0 + d / 2), d }; } }
   { const c = S.ceil; ceiling.visible = !!c.on; if (c.on) { const key = [c.w, c.d, c.t || 9.5, ceilPitch()].join(); if (ceiling.userData.key !== key) { ceiling.userData.key = key; ceilShape(c.w / 1000, c.d / 1000, (c.t || 9.5) / 1000, ceilPitch()); } ceiling.position.set(human.position.x / 2, c.h / 1000, human.position.z / 2); } } // the ceiling, centred between the person and the product; pitched, a gable: the height is at the eaves, the middle rises
@@ -1425,7 +1425,7 @@ const CORNER_IC = '<svg class="ic cornic" viewBox="0 0 24 24" aria-hidden="true"
 function syncDetail() {
   const k = detKind() || (isElec() ? 'elec' : null), box = $('detField'); // a phone or such with no details of its own still has its material row
   box.hidden = !detKind();
-  if (!k) { detKey = ''; $('detRows').replaceChildren(); $('formRows').replaceChildren(); $('formField').hidden = true; $('matRows').replaceChildren(); panelVis(); return; }
+  if (!k) { detKey = ''; $('petRows').replaceChildren(); $('petRows').hidden = true; $('detRows').replaceChildren(); $('formRows').replaceChildren(); $('formField').hidden = true; $('matRows').replaceChildren(); panelVis(); return; }
   const spec = detSpec(), key = `${k}|${LANG}`;
   if (key !== detKey) {
     detKey = key;
@@ -1450,7 +1450,7 @@ function syncDetail() {
       row.dataset.k = sp.k;
       return row;
     }));
-    const fr = [...$('detRows').children].filter((r) => r.dataset.form).slice(0, 1); $('formRows').replaceChildren(...fr); // the form (shape) row goes to the top of the tab
+    const fr = [...$('detRows').children].filter((r) => r.dataset.form).slice(0, 1); $('formRows').replaceChildren(...fr); { const pr = [...$('detRows').children].filter((r) => r.dataset.k === 'petv'); $('petRows').replaceChildren(...pr); $('petRows').hidden = !pr.length; } /* who uses a pet product: with the person, in the person tab */ // the form (shape) row goes to the top of the tab
     $('matRows').replaceChildren(...[...$('detRows').children].filter((r) => MAT_KEYS.includes(r.dataset.k)).sort((a, b) => !['fmat', 'fcol', 'stemCol', 'partCol', 'rtop', 'bslat', 'anodR', 'meshD', 'imgT', 'glOp', 'glFrost'].includes(b.dataset.k) - !['fmat', 'fcol', 'stemCol', 'partCol', 'rtop', 'bslat', 'anodR', 'meshD', 'imgT', 'glOp', 'glFrost'].includes(a.dataset.k))); // the materials: just above the colour, the product's own first
     { const fx = [...$('detRows').children].find((r) => r.dataset.k === 'fhex'), src = fx && [...$('detRows').children, ...$('matRows').children].find((r) => FHEX_KEYS.includes(r.dataset.k) && r.querySelector('[data-v="custom"]')); if (fx && src) src.after(fx); } // the picked colour right under the row that asked for it
     { const mr = [...$('matRows').children]; for (const r of mr) { const lb = r.querySelector('label'); if (lb && ['재질', 'Material'].includes(lb.textContent.trim())) { if (mr.length > 1) lb.textContent = L('제품 재질', 'Product material'); else lb.hidden = true; } } } // a row called just 'Material': alone under the 'Material' heading the heading says it; beside a frame's material it is the product's own
@@ -1458,7 +1458,7 @@ function syncDetail() {
   { const on = !!k && (dv('mat') === 'img' || dv('fin') === 'img') && spec.some((x) => x.k === 'imgT'); $('matImg').hidden = !on; $('matImgName').textContent = MAT_IMG.name || L('타일처럼 반복돼요', 'repeated like tiles'); $('matImgDel').hidden = !MAT_IMG.name; } // your own material picture: put in here, repeated over the product
   $('formField').hidden = !$('formRows').children.length; $('matField').style.setProperty('--prodc', '#' + new THREE.Color(prodCol()).getHexString());
   panelVis(); // only a form to pick: nothing left for the detail sizes
-  const rowsIn = (sel) => [...$('detRows').querySelectorAll(sel), ...$('formRows').querySelectorAll(sel), ...$('matRows').querySelectorAll(sel)];
+  const rowsIn = (sel) => [...$('detRows').querySelectorAll(sel), ...$('formRows').querySelectorAll(sel), ...$('matRows').querySelectorAll(sel), ...$('petRows').querySelectorAll(sel)];
   for (const sp of spec) {
     if (sp.show) for (const r of rowsIn(`.dimrow[data-k="${sp.k}"]`)) r.hidden = !sp.show(); // a row that only applies with another choice
     const v = dv(sp.k);

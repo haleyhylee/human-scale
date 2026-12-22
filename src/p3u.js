@@ -1228,6 +1228,28 @@ function greenGeo(group, W, D, H) { // a putting green: the fringe, the green, a
   const fl = new THREE.BufferGeometry().setFromPoints([new V3(0, 0, 0), new V3(0.5, -0.17, 0), new V3(0, -0.34, 0)]); fl.computeVertexNormals(); own(fl.translate(hx + 0.006, H - 0.02, hz), Object.assign(mats.foam.clone(), { side: THREE.DoubleSide })); // the flag
   own(new THREE.SphereGeometry(0.0214, 24, 16).translate(hx - 1.2, 0.0254, hz + 0.9), new THREE.MeshStandardMaterial({ map: ballTex('golf'), roughness: 0.4 }));
 }
+/* an athletics track: the IAAF 400 m standard oval, 84.39 m straights and 36.5 m inner radius, eight 1.22 m lanes in red polyurethane round a grass infield,
+   the white lane lines, the raised inner kerb, the finish line at the end of the home straight with the lane numbers, a row of hurdles on the back straight */
+function trackGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, L = 84.39, r0 = 36.5, lw = 1.22, n = 8, rO = r0 + n * lw;
+  const stad = (r) => { const s = new THREE.Shape(); s.moveTo(-L / 2, -r); s.lineTo(L / 2, -r); s.absarc(L / 2, 0, r, -Math.PI / 2, Math.PI / 2, false); s.lineTo(-L / 2, r); s.absarc(-L / 2, 0, r, Math.PI / 2, Math.PI * 1.5, false); return s; };
+  const band = (ra, rb, y, m) => { const s = stad(rb); s.holes.push(new THREE.Path(stad(ra).getPoints(96).reverse())); own(new THREE.ShapeGeometry(s, 96).rotateX(-Math.PI / 2).translate(0, y, cz), m); };
+  own(new THREE.PlaneGeometry(W, D).rotateX(-Math.PI / 2).translate(0, 0.002, cz), fieldMat(0x9a4a36, -1)); // the apron round it, the same red
+  own(new THREE.ShapeGeometry(stad(r0 - 0.3), 96).rotateX(-Math.PI / 2).translate(0, 0.004, cz), fieldMat(0x5f9e4c, -2)); // the infield grass
+  band(r0 - 0.3, rO + 0.5, 0.004, fieldMat(0xb5482f, -2)); // the lanes
+  const wl = fieldMat(0xffffff, -4); for (let i = 1; i <= n; i++) band(r0 + i * lw - 0.025, r0 + i * lw + 0.025, 0.006, wl); // the lane lines, 50 mm
+  { const s = stad(r0 + 0.05); s.holes.push(new THREE.Path(stad(r0 - 0.0).getPoints(96).reverse())); own(new THREE.ExtrudeGeometry(s, { depth: 0.05, bevelEnabled: false, curveSegments: 96 }).rotateX(-Math.PI / 2).translate(0, 0, cz), new THREE.MeshStandardMaterial({ color: 0xf2f2f0, roughness: 0.4, metalness: 0.3 })); } // the raised inner kerb, 50 mm
+  const fx = L / 2 - 0.5; own(new THREE.PlaneGeometry(0.05, rO - r0).rotateX(-Math.PI / 2).translate(fx, 0.007, cz + (r0 + rO) / 2), wl); // the finish line across the home straight
+  for (let i = 1; i <= n; i++) { const c = document.createElement('canvas'); c.width = 128; c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.font = '700 110px Inter, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(i), 64, 70); const t = new THREE.CanvasTexture(c);
+    own(new THREE.PlaneGeometry(0.8, 0.8).rotateX(-Math.PI / 2).rotateY(Math.PI / 2).translate(fx - 1.5, 0.007, cz + r0 + (i - 0.5) * lw), new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 })); } // the lane numbers before the line
+  const hw = new THREE.MeshStandardMaterial({ color: 0xf4f4f2, roughness: 0.5 }), hb = new THREE.MeshStandardMaterial({ color: 0x1d1f22, roughness: 0.5 }), hh = 1.067;
+  for (let i = 0; i < n; i++) { const z = cz - r0 - (i + 0.5) * lw, x = 0, g = new THREE.Group(), o = meshIn(g); g.position.set(x, 0, z); group.add(g); // a hurdle in each lane of the back straight, the 110 m height
+    for (const sz of [-0.55, 0.55]) { o(new THREE.BoxGeometry(0.03, hh - 0.07, 0.03).translate(-0.02, (hh - 0.07) / 2, sz), hw); o(new THREE.BoxGeometry(0.7, 0.03, 0.04).translate(-0.33, 0.015, sz), hw); }
+    o(new THREE.BoxGeometry(0.02, 0.07, 1.18).translate(0, hh - 0.035, 0), hb); o(new THREE.BoxGeometry(0.021, 0.07 / 3, 1.18).translate(0, hh - 0.035, 0), hw); }
+  for (let i = 0; i < n; i++) { const g = new THREE.Group(), o = meshIn(g); g.position.set(-L / 2 + 10, 0, cz + r0 + (i + 0.5) * lw); group.add(g); // the starting blocks on the home straight
+    o(new THREE.BoxGeometry(0.75, 0.025, 0.06).translate(0, 0.0125, 0), mats.metal); for (const [dx, dz] of [[-0.1, -0.1], [0.2, 0.1]]) { o(new THREE.BoxGeometry(0.08, 0.14, 0.13).rotateZ(0.8).translate(dx, 0.07, dz), hb); } }
+}
+NEWK.add('track'); NEWGEO.track = trackGeo; DETAIL.track = [];
 DETAIL.golfclub = []; DETAIL.hstick = []; DETAIL.puck = []; DETAIL.rink = []; DETAIL.green = [];
 Object.assign(NEWGEO, { golfclub: golfclubGeo, hstick: hstickGeo, puck: puckGeo, rink: rinkGeo, green: greenGeo });
 /* a coat stand: a single pole on a cross base, hooks in staggered pairs round its upper part curving up at their tips, a cap on top.
