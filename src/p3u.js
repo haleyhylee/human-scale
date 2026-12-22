@@ -617,17 +617,22 @@ function mbrushGeo(group, W, D, H) {
 DETAIL.mbrush = [MAT_ROW];
 /* a big handled travel tumbler (a generic quencher type): a tapered steel body narrowing to fit a cup holder, a side D-handle held in the fist, a press-on lid
    with a straw. The product's origin is the handle's grip bar, the cup to one side of it */
-const QSIDE = -1; // the cup on the person's −x side of the fist
+const QSIDE = 1; // the cup on the torso side of the fist, the handle out
 const qtumbArms = (H) => { const ch = H * 0.86; return [ch * 0.38 - 0.008, ch - 0.02]; }; // the handle's lower and upper arms
 GRIP_LAYS.qtumb = (W, D, H) => { const [b, t] = qtumbArms(H); return { hw: 0.026, hd: 0.022, hc: (b + t) / 2 }; };
 function qtumbGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, R = D / 2, ch = H * 0.86, cx = QSIDE * (W - R - 0.012), V2 = THREE.Vector2, steel = new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.45, metalness: 0.25 }), dark = new THREE.MeshStandardMaterial({ color: 0x2a2c2f, roughness: 0.4 });
   const rb = R * 0.74, yk = ch * 0.38; // the narrow foot up to the knee where it widens
-  own(new THREE.LatheGeometry([[0, 0], [rb - 0.004, 0], [rb, 0.004], [rb, yk - 0.01], [R * 0.97, yk + 0.02], [R, ch - 0.03], [R, ch - 0.004]].map(([x, y]) => new V2(x, y)), 56).translate(cx, 0, cz), steel);
-  own(new THREE.CylinderGeometry(R * 1.01, R * 1.01, 0.03, 56).translate(cx, ch + 0.011, cz), dark); // the lid
-  own(new THREE.CylinderGeometry(0.004, 0.004, H - ch + 0.01, 12).translate(cx + QSIDE * R * 0.2, ch + (H - ch) / 2, cz), dark); // the straw
+  const steelM = new THREE.MeshStandardMaterial({ color: 0xc9ccd0, roughness: 0.28, metalness: 0.9 }); steel.roughness = 0.62; steel.metalness = 0.1; // a powder-coated body, a bare steel rim
+  own(new THREE.LatheGeometry([[0, 0.006], [rb - 0.004, 0.006], [rb, 0.01], [rb, yk - 0.01], [R * 0.97, yk + 0.02], [R, ch - 0.03], [R, ch - 0.016]].map(([x, y]) => new V2(x, y)), 64).translate(cx, 0, cz), steel);
+  own(new THREE.LatheGeometry([[0, 0], [rb - 0.006, 0], [rb - 0.002, 0.002], [rb - 0.0015, 0.0075], [0, 0.0075]].map(([x, y]) => new V2(x, y)), 56).translate(cx, 0, cz), dark); // the rubber foot
+  own(new THREE.LatheGeometry([[R - 0.0005, ch - 0.017], [R + 0.0005, ch - 0.016], [R + 0.0005, ch - 0.002], [R - 0.0015, ch]].map(([x, y]) => new V2(x, y)), 64).translate(cx, 0, cz), steelM); // the steel lip at the top
+  own(new THREE.LatheGeometry([[0, ch + 0.024], [R * 0.9, ch + 0.024], [R * 0.98, ch + 0.02], [R * 1.005, ch + 0.012], [R * 1.005, ch + 0.002], [R * 0.96, ch - 0.004]].map(([x, y]) => new V2(x, y)), 64).translate(cx, 0, cz), dark); // the press-on lid
+  own(new THREE.CylinderGeometry(R * 0.62, R * 0.64, 0.004, 48).translate(cx - QSIDE * R * 0.08, ch + 0.026, cz), new THREE.MeshPhysicalMaterial({ color: 0x8a9096, roughness: 0.2, transmission: 0.4, transparent: true, opacity: 0.85 })); // the turning cover over the straw and drink openings
+  own(new THREE.CylinderGeometry(0.0065, 0.0065, 0.006, 20).translate(cx + QSIDE * R * 0.2, ch + 0.029, cz), dark); // the straw's grommet
+  own(new THREE.CylinderGeometry(0.0042, 0.0042, H - ch, 14).translate(cx + QSIDE * R * 0.2, ch + (H - ch) / 2, cz), new THREE.MeshPhysicalMaterial({ color: 0xd8dde2, roughness: 0.15, transmission: 0.6, transparent: true, opacity: 0.7 })); // the clear straw
   const gx = 0, top = qtumbArms(H)[1], bot = qtumbArms(H)[0], arm = Math.abs(cx) - R * 0.98, s = Math.sign(cx); // the handle: a grip bar on the origin, arms back to the body
-  own(new RoundedBoxGeometry(0.02, top - bot, 0.024, 3, 0.008).translate(gx, (top + bot) / 2, cz), mats.foam);
+  own(new RoundedBoxGeometry(0.024, top - bot, 0.026, 4, 0.0105).translate(gx, (top + bot) / 2, cz), mats.foam); // a thick rounded grip that fills the fist
   for (const y of [top, bot]) own(new RoundedBoxGeometry(arm + 0.012, 0.022, 0.024, 3, 0.008).translate(gx + s * (arm / 2), y, cz), mats.foam);
 }
 DETAIL.qtumb = [MAT_ROW];
