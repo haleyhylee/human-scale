@@ -589,12 +589,12 @@ function golfclubGeo(group, W, D, H) {
 }
 /* an ice-hockey stick leant forward, its blade flat on the ice in front, a puck by the blade; the hand on the shaft's top */
 function hstickGeo(group, W, D, H) {
-  const own = meshIn(group), cz = -D / 2, top = new V3(0, H, cz), heel = new V3(0, 0.03, cz + Math.min(0.6, D * 0.9)), shaft = Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.5 }), { color: mats.foam.color }), tape = new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.9 });
+  const own = meshIn(group), cz = -D / 2, top = new V3(0, H, cz), heel = new V3(-0.15, 0.03, cz - Math.min(0.6, D * 0.9)), shaft = Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.5 }), { color: mats.foam.color }), tape = new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.9 });
   const u = heel.clone().sub(top), L = u.length(); u.normalize(); const q = new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), u);
   const box = (w, l, d, at, m) => { const g = new RoundedBoxGeometry(w, l, d, 2, 0.006); g.applyQuaternion(q); g.translate(at.x, at.y, at.z); return own(g, m); };
   box(0.03, L, 0.022, top.clone().addScaledVector(u, L / 2), shaft); box(0.034, 0.22, 0.026, top.clone().addScaledVector(u, 0.11), tape); // the shaft, the taped grip at its top
-  own(new RoundedBoxGeometry(Math.min(W, 0.32), 0.075, 0.014, 2, 0.006).translate(Math.min(W, 0.32) / 2 - 0.01, 0.0375, heel.z + 0.01), tape); // the blade, taped black
-  own(new THREE.CylinderGeometry(0.038, 0.038, 0.025, 28).translate(Math.min(W, 0.32) / 2, 0.0125, heel.z + 0.1), new THREE.MeshStandardMaterial({ color: 0x111214, roughness: 0.6 })); // the puck
+  own(new RoundedBoxGeometry(Math.min(W, 0.32), 0.075, 0.014, 2, 0.006).translate(heel.x - Math.min(W, 0.32) / 2 + 0.01, 0.0375, heel.z - 0.01), tape); // the blade, taped black
+  own(new THREE.CylinderGeometry(0.038, 0.038, 0.025, 28).translate(heel.x - Math.min(W, 0.32) / 2, 0.0125, heel.z - 0.1), new THREE.MeshStandardMaterial({ color: 0x111214, roughness: 0.6 })); // the puck
 }
 function puckGeo(group, W, D, H) { meshIn(group)(new THREE.CylinderGeometry(W / 2, W / 2, H, 32).translate(0, H / 2, -D / 2), new THREE.MeshStandardMaterial({ color: 0x111214, roughness: 0.6 })); }
 /* an ice rink (60 x 30 m, corners 8.5 m): the ice, its boards, red centre and goal lines, blue lines, face-off circles and a goal at each end */
