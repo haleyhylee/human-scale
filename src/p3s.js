@@ -372,6 +372,64 @@ function sdfMesh(sdf, col, lo, hi, cs) {
 const sdSmin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; };
 const sdEll = (x, y, z, c, r) => { const px = (x - c.x) / r.x, py = (y - c.y) / r.y, pz = (z - c.z) / r.z, k0 = Math.hypot(px, py, pz), k1 = Math.hypot(px / r.x, py / r.y, pz / r.z); return k1 > 1e-9 ? (k0 * (k0 - 1)) / k1 : -Math.min(r.x, r.y, r.z); };
 const sdCone = (x, y, z, a, b, ra, rb) => { const bx = b.x - a.x, by = b.y - a.y, bz = b.z - a.z, px = x - a.x, py = y - a.y, pz = z - a.z, t = Math.max(0, Math.min(1, (px * bx + py * by + pz * bz) / (bx * bx + by * by + bz * bz))); return Math.hypot(px - bx * t, py - by * t, pz - bz * t) - (ra + (rb - ra) * t); };
+/* a boxing glove made to this person's fist, in the hand's own frame (origin at the wrist, y to the knuckles, x out of the palm, z across): the padded mitt round the closed fingers, the thumb sewn to its side, the cuff up the wrist with its strap; mirror for the left hand */
+function bgloveGeom(W, D, H, mirror) {
+  const HD = S.A ? S.A.hd : null, V = V3, tz = mirror ? -1 : 1;
+  if (!HD || !S.plan || !S.plan.hp || typeof fingerPts !== 'function') { const g = new THREE.SphereGeometry(1, 24, 16).scale(D / 2, H * 0.35, W / 2).translate(0, H * 0.15, 0); return g; }
+  const L = HD.palmLen, pad = clamp((W - HD.palmW) / 2, 0.012, 0.045), segs = []; // the glove is the fist itself padded out: each finger bone, the palm and the thumb, swelled and blended into one mitt
+  fingerPts(HD, S.plan.hp).forEach((d, i) => { const r = i < 4 ? HD.fingers[i].r : HD.thumb.r; for (let k = 0; k + 1 < d.length; k++) segs.push([new V(d[k].x, d[k].y, d[k].z * tz), new V(d[k + 1].x, d[k + 1].y, d[k + 1].z * tz), (r[Math.min(k, r.length - 1)] || 0.008), i === 4]); });
+  const palm = [new V(0, L * 0.5, 0), new V(HD.palmT / 2, L / 2, HD.palmW / 2)], c0 = new V(0, -Math.min(0.09, (H - L) * 0.45), 0), c1 = new V(0, L * 0.25, 0), cr = Math.max(HD.palmW * 0.42, HD.palmT * 0.9) + pad * 0.55;
+  const sdf = (x, y, z) => { let f = 1e9, t = 1e9; for (const [a, b, r, th] of segs) { const d = sdCone(x, y, z, a, b, r + pad, r + pad); if (th) t = Math.min(t, d); else f = sdSmin(f, d, pad * 2.6); }
+    f = sdSmin(f, sdEll(x, y, z, palm[0], new V(palm[1].x + pad, palm[1].y + pad * 0.6, palm[1].z + pad)), pad * 2.2); // the mitt round the fingers and palm
+    f = sdSmin(f, sdCone(x, y, z, c0, c1, cr, cr * 1.05), pad * 1.5); // the cuff up the wrist
+    return sdSmin(f, t - pad * 0.15, pad * 0.35); }; // the thumb, padded and sewn on, a crease where it joins
+  const base = new THREE.Color(mats.foam.color), white = new THREE.Color(0xf4f4f2), dark = base.clone().multiplyScalar(0.72), oc = new THREE.Color();
+  const col = (x, y, z) => { oc.copy(base); if (y < c0.y * 0.25 && y > c0.y * 0.75) oc.copy(white); /* the strap round the cuff */ else if (x > HD.palmT * 0.9 && y > L * 0.3 && y < L * 0.95 && Math.abs(z) < HD.palmW * 0.35) oc.copy(dark); /* the grip bar inside the curled fingers */ return oc.getHex(); };
+  const lo = new V(-HD.palmT - pad * 2, c0.y - cr - 0.01, -HD.palmW - pad * 2), hi = new V(HD.palmT * 3 + pad * 2, L * 1.35 + pad * 2, HD.palmW + pad * 2);
+  return sdfMesh(sdf, col, lo, hi, 0.0045);
+}
+function bgloveGeo(group, W, D, H) { const own = meshIn(group); BGL_PUNCH = 0; group.userData.canopy = { a: 0, dur: 0.8, afterReach: true, set(e) { BGL_PUNCH = e >= (this.le ?? 0) ? Math.sin(Math.PI * e) ** 1.5 : 0; this.le = e; } }; /* Play: the straight right goes out and comes back (only on the way in, not again when Play is undone) */ own(bgloveGeom(W, D, H, false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, side: THREE.DoubleSide })); } // the right glove; the left is put on the left fist each frame
+DETAIL.bglove = [];
+NEWK.add('bglove'); NEWGEO.bglove = bgloveGeo;
+/* a heavy punching bag hung from its stand: an L frame (base on the floor with weight plates, the upright at the back, the boom out over the bag), four chains to a swivel, the leather bag (the product colour) with its seams and bottom ring; Play: it swings back from a punch */
+function heavybagGeo(group, W, D, H) {
+  const own = meshIn(group), fm = frameMatOf(dv('fmat') || 'black', mats.foam), bagR = Math.min(0.2, W * 0.16), bagL = Math.min(1.2, H * 0.52), bz = -Math.max(bagR + 0.12, D * 0.32), pz = -D + 0.06, armY = H - 0.06, sq = 0.06;
+  own(new THREE.BoxGeometry(sq, H, sq).translate(0, H / 2, pz), fm); // the upright
+  own(new THREE.BoxGeometry(sq, sq, pz - bz < 0 ? bz - pz + 0.12 : 0.12).translate(0, armY, (bz + pz) / 2 + 0.03), fm); // the boom
+  own(cylAt(new V3(0, armY - 0.45, pz + 0.03), new V3(0, armY - 0.03, pz + 0.45), 0.018), fm); // its brace
+  own(new THREE.BoxGeometry(W * 0.9, sq, sq).translate(0, sq / 2, pz), fm); for (const sx of [-1, 1]) own(new THREE.BoxGeometry(sq, sq, D * 0.9).translate(sx * W * 0.42, sq / 2, -D / 2 - 0.02), fm); own(new THREE.BoxGeometry(sq, sq, -pz).translate(0, sq / 2, pz / 2), fm); // the base: a cross bar and two feet out under the bag
+  for (const sx of [-1, 1]) for (const k of [0, 1]) own(new THREE.CylinderGeometry(0.2, 0.2, 0.035, 28).rotateZ(Math.PI / 2).translate(sx * (0.12 + k * 0.04), 0.2 + sq, pz + 0.045), new THREE.MeshStandardMaterial({ color: 0x232426, roughness: 0.6 })); // weight plates on the base pegs
+  for (const sx of [-1, 1]) own(new THREE.CylinderGeometry(0.02, 0.02, 0.34, 10).rotateZ(Math.PI / 2).translate(sx * 0.15, 0.2 + sq, pz + 0.045), fm);
+  const sw = new THREE.Group(); sw.position.set(0, armY - sq / 2, bz); group.add(sw); const sown = meshIn(sw), steel = steelM(), chainL = armY - sq / 2 - 0.08 - (0.5 + bagL) - 0.02; // the bag swings from the boom
+  sown(new THREE.CylinderGeometry(0.02, 0.02, 0.06, 12).translate(0, -0.03, 0), steel); sown(new THREE.TorusGeometry(0.02, 0.005, 6, 16).translate(0, -0.07, 0), steel); // the swivel and ring
+  const top = -0.08 - Math.max(0.2, chainL);
+  for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2 + Math.PI / 4, e = new V3(Math.cos(a) * bagR * 0.75, top, Math.sin(a) * bagR * 0.75); const n = Math.ceil(e.distanceTo(new V3(0, -0.075, 0)) / 0.013); for (let j = 0; j < n; j++) { const p = new V3(0, -0.075, 0).lerp(e, (j + 0.5) / n), dir = e.clone().sub(new V3(0, -0.075, 0)).normalize(); const lk = new THREE.TorusGeometry(0.008, 0.0022, 5, 10); lk.rotateY(j % 2 ? Math.PI / 2 : 0); lk.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, dir)); sown(lk.translate(p.x, p.y, p.z), steel); } } // four chains to the swivel
+  const lea = mats.foam, prof = [new THREE.Vector2(0, 0), new THREE.Vector2(bagR * 0.9, 0), new THREE.Vector2(bagR, 0.03), new THREE.Vector2(bagR, bagL - 0.03), new THREE.Vector2(bagR * 0.9, bagL), new THREE.Vector2(0, bagL)];
+  sown(new THREE.LatheGeometry(prof, 40).translate(0, top - bagL, 0), lea); // the bag
+  const dark = new THREE.MeshStandardMaterial({ color: 0x1d1d1f, roughness: 0.6 });
+  for (const y of [0.04, bagL - 0.04]) sown(new THREE.TorusGeometry(bagR * 0.995, 0.004, 6, 48).rotateX(Math.PI / 2).translate(0, top - bagL + y, 0), dark); // the stitched rims
+  for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2; sown(new THREE.BoxGeometry(0.004, bagL - 0.08, 0.004).translate(Math.cos(a) * bagR, top - bagL / 2, Math.sin(a) * bagR), dark); } // the side seams
+  sown(new THREE.TorusGeometry(0.03, 0.006, 6, 16).translate(0, top - bagL - 0.03, 0), steel); // the D-ring underneath
+  group.userData.canopy = { a: 0, dur: 1.6, set(e) { sw.rotation.x = -0.22 * Math.sin(e * Math.PI * 3) * (1 - e); } }; // Play: knocked back, it swings and settles
+}
+DETAIL.heavybag = [FRAME_ROW('black')];
+NEWK.add('heavybag'); NEWGEO.heavybag = heavybagGeo;
+/* a boxing ring: the platform (its skirt in the product colour) with the canvas on top, four corner posts with their pads (red, blue and two white), four ropes on each side joined by spacers, steps up at one corner */
+function bringGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, ph = Math.min(1.0, H * 0.4), ins = Math.min(W, D) - 1.2, half = ins / 2, ap = (W - ins) / 2;
+  const skirt = mats.foam, canvas = new THREE.MeshStandardMaterial({ color: 0xe9e4d8, roughness: 0.95 }), rope = new THREE.MeshStandardMaterial({ color: 0xc8202a, roughness: 0.55 }), post = steelM(), dark = new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.6 });
+  own(new THREE.BoxGeometry(W, ph - 0.06, D).translate(0, (ph - 0.06) / 2, cz), skirt); // the platform's skirt
+  own(new RoundedBoxGeometry(W + 0.02, 0.07, D + 0.02, 3, 0.025).translate(0, ph - 0.03, cz), canvas); // the padded canvas
+  own(new THREE.BoxGeometry(ins * 0.25, 0.002, ins * 0.25).translate(0, ph + 0.006, cz), new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -2 })); // the centre logo square
+  const padC = [0xc8202a, 0xf1f1ee, 0x2547a8, 0xf1f1ee], ys = [0.46, 0.76, 1.07, 1.37], cs = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+  cs.forEach(([sx, sz], i) => { const x = sx * half, z = cz + sz * half; own(new THREE.CylinderGeometry(0.04, 0.04, 1.5, 14).translate(x, ph + 0.75, z), post); own(new RoundedBoxGeometry(0.16, 1.15, 0.16, 3, 0.04).translate(x * 0.985, ph + 0.82, z + (z - cz) * -0.015), new THREE.MeshStandardMaterial({ color: padC[i], roughness: 0.55 })); }); // posts and corner pads
+  for (let i = 0; i < 4; i++) { const [ax, az] = cs[i], [bx, bz] = cs[(i + 1) % 4]; for (const y of ys) own(cylAt(new V3(ax * half, ph + y, cz + az * half), new V3(bx * half, ph + y, cz + bz * half), 0.017), rope); // the ropes
+    for (const t of [1 / 3, 2 / 3]) { const x = (ax + (bx - ax) * t) * half, z = cz + (az + (bz - az) * t) * half; own(new THREE.BoxGeometry(0.05, ys[3] - ys[0] + 0.06, 0.05).translate(x, ph + (ys[0] + ys[3]) / 2, z), new THREE.MeshStandardMaterial({ color: 0xf1f1ee, roughness: 0.6 })); } } // the spacer straps
+  const st = 4, sd = 0.28; for (let k = 0; k < st; k++) { const h = ((k + 1) * ph) / (st + 1); own(new THREE.BoxGeometry(0.7, h, sd).translate(-W / 2 + ap + 0.6, h / 2, (st - k) * sd - sd / 2 + 0.0), dark); } // the steps up at the front left corner
+  void ap;
+}
+DETAIL.bring = [];
+NEWK.add('bring'); NEWGEO.bring = bringGeo;
 /* a bird standing side-on, head to +x: body, neck and head one smooth skin with its wings folded on its sides and its tail; beak, eyes, comb and wattles (a hen) or a flat bill (a duck), two legs on spread toes (webbed for a duck) */
 function birdGeo(group, W, D, H, A) {
   const own = meshIn(group), cz = -D / 2 - 0.18, V = V3, duck = A.bird === 'duck', legH = H * (duck ? 0.1 : 0.3), bL = W * 0.66, bH = H * (duck ? 0.5 : 0.45), bz = D / 2 * 0.9, bx = -W * 0.05, by = legH + bH * 0.5;
@@ -417,7 +475,7 @@ function animalGeo(group, W, D, H) {
     d = sdSmin(d, sdCone(x, y, z, N0, N1, nr * 1.35, nr * 0.95), nr * 0.8);
     let hd = sdEll(x, y, z, skull[0], skull[1]); hd = sdSmin(hd, sdCone(x, y, z, M0, M1, mz, mz * (pig ? 0.95 : 0.72)), hr * 0.35); d = sdSmin(d, hd - infl * 0.5, nr * 0.6);
     for (const L of legs) { let ld = 1e9; for (const [a, b, ra, rb] of L) ld = sdSmin(ld, sdCone(x, y, z, a, b, ra, rb), lr * 0.7); if (!hoof) ld = sdSmin(ld, sdEll(x, y, z, new V(L[2][1].x + lr * 0.3, lr * 0.75, L[2][1].z), new V(lr * 1.3, lr * 0.75, lr * 1.05)), lr * 0.5); d = sdSmin(d, ld, lr * 1.6); }
-    if (A.wool) { const bd = sdSmin(sdSmin(sdEll(x, y, z, chest[0], chest[1]), sdEll(x, y, z, waist[0], waist[1]), bH * 0.3), sdEll(x, y, z, rump[0], rump[1]), bH * 0.3), f = 9 / bH; if (bd < bH * 0.3 && y > legH * 0.85) d = Math.min(d, bd - bH * 0.1 - bH * 0.025 * (Math.sin(x * f) * Math.sin(y * f * 1.1) + Math.sin(z * f * 1.2 + x * f * 0.5))); } // a sheep's fleece: a lumpy coat over the body, the legs and face bare
+    if (A.wool) { const bd = sdSmin(sdSmin(sdEll(x, y, z, chest[0], chest[1]), sdEll(x, y, z, waist[0], waist[1]), bH * 0.3), sdEll(x, y, z, rump[0], rump[1]), bH * 0.3), f = 9 / bH; if (bd < bH * 0.35 && y > legH * 0.8) { const c = bH * 0.24, gx = x / c, gy = y / c, gz = z / c, ix = Math.floor(gx), iy = Math.floor(gy), iz = Math.floor(gz); let m = 9; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let e = -1; e <= 1; e++) { const X = ix + a, Y = iy + b, Z = iz + e, h = Math.sin(X * 127.1 + Y * 311.7 + Z * 74.7) * 43758.5453, j = h - Math.floor(h), k2 = Math.sin(X * 269.5 + Y * 183.3 + Z * 246.1) * 43758.5453, j2 = k2 - Math.floor(k2); const dx = gx - (X + 0.25 + 0.5 * j), dy = gy - (Y + 0.25 + 0.5 * j2), dz = gz - (Z + 0.5); m = Math.min(m, dx * dx + dy * dy + dz * dz); } const q = 1 - Math.min(1, Math.sqrt(m) / 0.9), puff = q * q * (3 - 2 * q); d = Math.min(d, bd - bH * 0.13 - bH * 0.06 * puff); } } // a sheep's fleece: a coat of soft round puffs over the body, the legs and face bare // a sheep's fleece: a lumpy coat over the body, the legs and face bare
     return d; };
   const c1 = new THREE.Color(A.c), c2 = new THREE.Color(A.c2 || A.c), cs3 = A.stripes ? new THREE.Color(A.stripes) : null, out = new THREE.Color();
   const patch = [[-0.22, 0.12, 1, 0.17], [0.18, 0.02, 1, 0.13], [0.05, 0.2, -1, 0.16], [-0.3, -0.05, -1, 0.12], [0.3, 0.3, 1, 0.1]];
@@ -425,11 +483,13 @@ function animalGeo(group, W, D, H) {
     if (A.patches) { for (const [px, py, pz, r] of patch) { const dx = (x - (bx + px * bL)) / (bL * r * 1.2), dy = (y - (by + py * bH)) / (bH * r * 2), dz = z * pz > 0 ? 0 : 1; if (dx * dx + dy * dy + dz < 1) out.copy(c2); } if (x > hx - hr * 0.2 && y > hy - hr * 0.2 && z > 0) out.copy(c2); }
     else if (A.wool) { const bd = sdSmin(sdSmin(sdEll(x, y, z, chest[0], chest[1]), sdEll(x, y, z, waist[0], waist[1]), bH * 0.3), sdEll(x, y, z, rump[0], rump[1]), bH * 0.3); if (y < legH * 0.8 || bd > bH * 0.24) out.copy(c2); } // bare dark legs, neck and face: whatever lies off the fleece // bare dark legs and face
     else if (horse) { if (y < legH * 0.4) out.copy(c2); }
-    else if (A.c2) { const belly = y < by - bH * 0.12 && x > rx - bL * 0.1 && x < fx + bL * 0.15, face = x > hx + hr * 0.2 && y < hy + hr * 0.05, chestP = x > fx && y < by + bH * 0.1 && y > legH * 0.5, sock = y < legH * 0.3; if (belly || face || chestP || (sock && A.ear === 'prick')) out.copy(c2); }
-    if (cs3 && y > by - bH * 0.05 && x < fx + bL * 0.05 && Math.sin((x / bL) * 38) > 0.35) out.copy(cs3);
+    else if (A.c2) { const ss = (e0, e1, v) => { const t = clamp((v - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); }; /* soft-edged markings, blended, never cut in blocks */
+      const belly = ss(by - bH * 0.02, by - bH * 0.28, y) * ss(rx - bL * 0.25, rx, x), face = ss(hx + hr * 0.05, hx + hr * 0.45, x) * ss(hy + hr * 0.25, hy - hr * 0.1, y), chestP = ss(fx - bL * 0.05, fx + bL * 0.12, x) * ss(by + bH * 0.2, by - bH * 0.05, y), sock = A.ear === 'prick' ? ss(legH * 0.45, legH * 0.2, y) : 0;
+      out.lerp(c2, Math.max(belly, face, chestP, sock)); }
+    if (cs3 && y > by - bH * 0.15) { const st = clamp((Math.sin((x / bL) * 34 + Math.sin(y * 40) * 0.6) - 0.15) / 0.5, 0, 1) * clamp((y - (by - bH * 0.15)) / (bH * 0.2), 0, 1) * clamp((fx + bL * 0.1 - x) / (bL * 0.1), 0, 1); out.lerp(cs3, st * 0.85); } // tabby stripes, soft at their edges, fading down the flanks
     if (cs3 && x > hx - hr * 0.3 && y > hy + hr * 0.3 && Math.sin(z * 260) > 0.6) out.copy(cs3);
     return out.getHex(); };
-  const pad = Math.max(lr, hr) * 1.2 + infl, lo = new V(-W / 2 - pad, -0.002, -bz - pad - lr), hi = new V(W / 2 + pad, H + pad, bz + pad + lr), cs = Math.max(W, H) / 110;
+  const pad = Math.max(lr, hr) * 1.2 + infl + (A.wool ? bH * 0.2 : 0), lo = new V(-W / 2 - pad, -0.002, -bz - pad - lr), hi = new V(W / 2 + pad, H + pad, bz + pad + lr), cs = Math.max(W, H) / (A.wool ? 150 : 110);
   const g = sdfMesh(sdf, col, lo, hi, cs); g.translate(0, 0, cz); own(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: fl > 1 ? 1 : 0.82, side: THREE.DoubleSide })); // the skin (both sides: a quad folded where the surface turns sharply is still drawn)
   const proj = (p) => { const q = p.clone(), e = cs * 0.5; for (let it = 0; it < 12; it++) { const d = sdf(q.x, q.y, q.z), gx = sdf(q.x + e, q.y, q.z) - sdf(q.x - e, q.y, q.z), gy = sdf(q.x, q.y + e, q.z) - sdf(q.x, q.y - e, q.z), gz = sdf(q.x, q.y, q.z + e) - sdf(q.x, q.y, q.z - e), n = new V(gx, gy, gz).normalize(); q.addScaledVector(n, -d); } return q; }; // onto the skin
   const nrm = (p) => { const e = cs * 0.5; return new V(sdf(p.x + e, p.y, p.z) - sdf(p.x - e, p.y, p.z), sdf(p.x, p.y + e, p.z) - sdf(p.x, p.y - e, p.z), sdf(p.x, p.y, p.z + e) - sdf(p.x, p.y, p.z - e)).normalize(); };
