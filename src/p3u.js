@@ -708,24 +708,58 @@ function qtumbGeo(group, W, D, H) {
   for (const y of [top, bot]) own(new RoundedBoxGeometry(arm + 0.012, 0.022, 0.024, 3, 0.008).translate(gx + s * (arm / 2), y, cz), mats.foam);
 }
 DETAIL.qtumb = [MAT_ROW];
-/* a clothes iron held up on its heel, as for steaming a hanging shirt: the handle upright in the fist, the body beside it on the thumb's side, its soleplate facing out. Steam: a bigger body with a water window, a cord off the heel; dry: slim */
-const ironArms = (H) => [H * 0.2, H * 0.72];
-GRIP_LAYS.iron = (W, D, H) => { const [b, t] = ironArms(H); return { hw: 0.026, hd: 0.024, hc: (b + t) / 2 }; };
+/* a clothes iron carried by its handle as you carry one to the board: the soleplate down, its nose pointing ahead, the way the person looks. W: heel to nose, D: across, H: soleplate to the top of the handle */
 function ironGeo(group, W, D, H) {
-  const n0 = group.children.length, own = meshIn(group), cz = -D / 2, s = QSIDE, steam = S.style !== 'dry', plateM = new THREE.MeshStandardMaterial({ color: 0xd4d8dc, roughness: 0.22, metalness: 0.8, envMap: mats.metal.envMap }), dark = new THREE.MeshStandardMaterial({ color: 0x26272a, roughness: 0.6 });
-  const prof = (w, h, y0 = 0) => { const sh = new THREE.Shape(); sh.moveTo(-w / 2, y0); sh.lineTo(w / 2, y0); sh.bezierCurveTo(w / 2, y0 + h * 0.55, w * 0.18, y0 + h * 0.9, 0, y0 + h); sh.bezierCurveTo(-w * 0.18, y0 + h * 0.9, -w / 2, y0 + h * 0.55, -w / 2, y0); return sh; }; // the soleplate outline: square heel at the bottom, pointed nose up
-  const pt = 0.01, bt = 0.012, xi = 0.058, d = Math.max(0.02, W - pt - xi - 2 * bt); // the soleplate on the far face; the shell from it in to 58 mm off the handle, room for the fingers
-  own(new THREE.ExtrudeGeometry(prof(D, H), { depth: pt, bevelEnabled: false, curveSegments: 16 }).rotateY(Math.PI / 2).translate(s > 0 ? W - pt : -W, 0, cz), plateM);
-  const shell = new THREE.ExtrudeGeometry(prof(D * 0.84, H * 0.93, 0.006), { depth: d, bevelEnabled: true, bevelThickness: bt, bevelSize: 0.01, bevelSegments: 4, curveSegments: 16 }).rotateY(Math.PI / 2);
-  shell.translate(s > 0 ? xi + bt : -W + pt + bt, 0, cz); own(shell, mats.foam);
-  if (steam) { own(new RoundedBoxGeometry(0.03, H * 0.22, 0.006, 2, 0.002).translate(s * (xi + bt + d * 0.5), H * 0.3, cz + D * 0.42 + 0.004), new THREE.MeshPhysicalMaterial({ color: 0xbfe4f2, roughness: 0.1, transparent: true, opacity: 0.75 })); // the water window on its side
-    own(new THREE.CylinderGeometry(0.008, 0.011, 0.05, 12).translate(s * (xi + 0.025), -0.015, cz), dark); } // the cord boot off the heel
-  const [bot, top] = ironArms(H), hx = 0, reach = xi + 0.006;
-  own(new RoundedBoxGeometry(0.022, top - bot + 0.02, 0.026, 3, 0.009).translate(hx, (top + bot) / 2, cz), mats.foam); // the handle in the fist
-  for (const y of [top, bot]) own(new RoundedBoxGeometry(reach + 0.02, 0.024, 0.026, 3, 0.009).translate(s * (reach / 2), y, cz), mats.foam); // its posts into the shell
-  own(new THREE.CylinderGeometry(0.009, 0.009, 0.006, 16).rotateZ(Math.PI / 2).translate(s * 0.012, top + 0.022, cz), dark); // the steam button over the thumb
-  for (const m of group.children.slice(n0)) if (m.geometry) m.geometry.translate(0, 0, -cz).rotateY(-Math.PI / 2).translate(0, 0, cz); /* swung a quarter turn about the handle: the body out in front of the fist, its soleplate facing forward */
+  const own = meshIn(group), cz = -D / 2, plateM = new THREE.MeshStandardMaterial({ color: 0xd4d8dc, roughness: 0.22, metalness: 0.8, envMap: mats.metal.envMap }), dark = new THREE.MeshStandardMaterial({ color: 0x26272a, roughness: 0.6 }), N = -1; /* the nose toward -x: ahead when carried at the side */
+  const prof = (l, w) => { const sh = new THREE.Shape(); sh.moveTo(-w / 2, 0); sh.lineTo(w / 2, 0); sh.bezierCurveTo(w / 2, l * 0.55, w * 0.18, l * 0.9, 0, l); sh.bezierCurveTo(-w * 0.18, l * 0.9, -w / 2, l * 0.55, -w / 2, 0); return sh; }; // the soleplate outline: a square heel, a pointed nose
+  const flat = (g, y) => { g.rotateX(-Math.PI / 2); g.rotateY(-N * Math.PI / 2); g.translate(-N * W / 2, y, cz); return g; }; // the outline drawn heel at 0, nose up its y, laid flat with the nose to N
+  own(flat(new THREE.ExtrudeGeometry(prof(W, D), { depth: 0.009, bevelEnabled: false, curveSegments: 20 }), 0), plateM); // the soleplate
+  const sh = Math.min(0.055, H * 0.4), bt = 0.012; // the shell on it, rounded over
+  own(flat(new THREE.ExtrudeGeometry(prof(W * 0.9, D * 0.86), { depth: Math.max(0.005, sh - 2 * bt), bevelEnabled: true, bevelThickness: bt, bevelSize: 0.008, bevelSegments: 5, curveSegments: 20 }), 0.009 + bt).translate(N * W * 0.03, 0, 0), mats.foam);
+  const top = sh + 0.009, hy = H - 0.013, hx0 = -N * W * 0.4, hx1 = N * W * 0.24; // the handle: a bar along the top from over the heel to forward of the middle
+  own(new RoundedBoxGeometry(Math.abs(hx1 - hx0) + 0.02, 0.026, 0.026, 3, 0.011).translate((hx0 + hx1) / 2, hy, cz), mats.foam);
+  own(new RoundedBoxGeometry(0.026, hy - top + 0.01, 0.03, 3, 0.01).translate(hx0, (hy + top) / 2, cz), mats.foam); // its rear post
+  { const a = new V3(hx1, hy, cz), b = new V3(N * W * 0.38, top - 0.004, cz), m = a.clone().add(b).multiplyScalar(0.5), L = a.distanceTo(b); const g = new RoundedBoxGeometry(0.028, L + 0.02, 0.03, 3, 0.011); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), b.clone().sub(a).normalize())); g.translate(m.x, m.y, m.z); own(g, mats.foam); } // the front post sloping down to the nose
+  own(new THREE.CylinderGeometry(0.016, 0.016, 0.008, 24).translate(-N * W * 0.05, top + 0.002, cz), dark); // the heat dial
+  own(new THREE.CylinderGeometry(0.0065, 0.0065, 0.008, 16).translate(hx1 - N * 0.012, hy + 0.014, cz), dark); // the button under the thumb
+  own(new THREE.CylinderGeometry(0.008, 0.011, 0.05, 12).rotateZ(Math.PI / 2).translate(hx0 - N * 0.035, top * 0.6, cz), dark); // the cord boot off the heel
 }
+/* a handheld garment steamer: the upright handle in the fist, a head across its top with the steam plate facing ahead, a water tank under the head, the cord out of the foot */
+GRIP_LAYS.gsteam = (W, D, H) => ({ hw: 0.036, hd: 0.034, hc: (H - 0.09) * 0.5 });
+function gsteamGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, M = gMats(), dark = new THREE.MeshStandardMaterial({ color: 0x8c9096, roughness: 0.5 }), plateM = new THREE.MeshStandardMaterial({ color: 0xd8dbe0, roughness: 0.25, metalness: 0.75, envMap: mats.metal.envMap });
+  const r = Math.min(W * 0.5, 0.045), ht = H - r * 2, hz0 = cz + 0.025, hz1 = -D; // the head, an oval drum along z, from just behind the handle to the front
+  own(new RoundedBoxGeometry(0.036, ht - 0.004, 0.034, 4, 0.014).translate(0, ht / 2, cz), mats.foam); // the handle
+  own(new THREE.CylinderGeometry(0.008, 0.01, 0.03, 12).translate(0, -0.012, cz), M.white); // the cord boot
+  { const g = new THREE.CylinderGeometry(r, r, hz0 - hz1, 40, 1); g.rotateX(Math.PI / 2); g.scale(1.15, 1, 1); g.translate(0, ht + r, (hz0 + hz1) / 2); own(g, mats.foam); }
+  { const g = new THREE.SphereGeometry(r, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2); g.rotateX(Math.PI / 2); g.scale(1.15, 1, 0.25); g.translate(0, ht + r, hz0); own(g, mats.foam); } // its rounded back
+  { const g = new THREE.CylinderGeometry(r * 0.86, r * 0.86, 0.004, 40); g.rotateX(Math.PI / 2); g.scale(1.15, 1, 1); g.translate(0, ht + r, hz1 - 0.002); own(g, plateM); } // the steam plate on the front
+  for (const [x, y, rr] of [[0, 0, 0.004], [-0.014, 0, 0.0024], [0.014, 0, 0.0024], [-0.026, 0, 0.0018], [0.026, 0, 0.0018]]) own(new THREE.CircleGeometry(rr, 14).rotateY(Math.PI).translate(x, ht + r + y, hz1 - 0.0045), new THREE.MeshBasicMaterial({ color: 0x2a2b2e })); // the steam holes
+  own(new RoundedBoxGeometry(0.013, 0.026, 0.006, 2, 0.003).translate(0, ht * 0.72, cz - 0.017), dark); // the steam button under the forefinger
+  own(new RoundedBoxGeometry(0.03, 0.05, 0.004, 2, 0.002).translate(0, ht + r * 0.5, cz + 0.016), new THREE.MeshPhysicalMaterial({ color: 0xbfe4f2, roughness: 0.1, transparent: true, opacity: 0.6 })); // the water window on its back
+}
+DETAIL.gsteam = [MAT_ROW];
+/* a standing garment steamer: the water tank on the floor, a telescopic pole up from it with a hanger on top, the hose from the tank looping up to the steam head on its hook */
+function gsteamSGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, M = gMats(), steel = steelM(), hoseM = new THREE.MeshStandardMaterial({ color: 0xe8e9ea, roughness: 0.6 });
+  const bw = Math.min(W, 0.3), bd = Math.min(D, 0.26), bh = 0.3;
+  own(new RoundedBoxGeometry(bw, bh, bd, 5, 0.05).translate(0, bh / 2, cz), mats.foam); // the tank
+  own(new RoundedBoxGeometry(bw * 0.5, 0.012, bd * 0.4, 2, 0.005).translate(0, bh * 0.75, cz - bd / 2 - 0.004).rotateX(0), M.white); // the front panel
+  const px = 0, pz = cz + bd * 0.15, ptop = H - 0.12; // the pole: two telescopic tubes
+  own(new THREE.CylinderGeometry(0.012, 0.012, ptop * 0.55, 16).translate(px, bh + ptop * 0.275 - bh * 0.5, pz), steel);
+  own(new THREE.CylinderGeometry(0.009, 0.009, ptop * 0.5, 16).translate(px, ptop * 0.75, pz), steel);
+  own(new THREE.CylinderGeometry(0.016, 0.016, 0.02, 16).translate(px, bh + ptop * 0.55 - bh * 0.5, pz), M.white); // the lock collar
+  { const hw = Math.min(W * 0.5, 0.22); const c = new THREE.QuadraticBezierCurve3(new V3(-hw, H - 0.06, pz), new V3(0, H + 0.03, pz), new V3(hw, H - 0.06, pz)); own(new THREE.TubeGeometry(c, 24, 0.01, 10), M.white); own(new THREE.CylinderGeometry(0.004, 0.004, hw * 1.7, 10).rotateZ(Math.PI / 2).translate(0, H - 0.09, pz), M.white); own(new THREE.CylinderGeometry(0.01, 0.012, 0.05, 14).translate(px, ptop + 0.02, pz), M.white); } // the hanger
+  const hy = H * 0.55, hz = pz - 0.05; // the steam head on its hook partway up the pole
+  own(new RoundedBoxGeometry(0.03, 0.03, 0.06, 2, 0.01).translate(px, hy + 0.05, pz - 0.025), M.white);
+  own(new RoundedBoxGeometry(0.12, 0.16, 0.05, 4, 0.02).translate(px, hy + 0.02, hz - 0.02), mats.foam);
+  own(new RoundedBoxGeometry(0.1, 0.12, 0.004, 3, 0.002).translate(px, hy + 0.03, hz - 0.046), new THREE.MeshStandardMaterial({ color: 0xd8dbe0, roughness: 0.25, metalness: 0.7 })); // its plate
+  own(new THREE.CylinderGeometry(0.014, 0.014, 0.08, 14).translate(px, hy - 0.09, hz - 0.02), mats.foam); // its handle
+  { const c = new THREE.CatmullRomCurve3([new V3(bw * 0.3, bh - 0.02, cz - bd * 0.3), new V3(bw * 0.55, bh + 0.15, cz - bd * 0.4), new V3(bw * 0.45, hy * 0.8, hz - 0.03), new V3(bw * 0.15, hy - 0.2, hz - 0.03), new V3(px, hy - 0.135, hz - 0.02)]); own(new THREE.TubeGeometry(c, 60, 0.011, 10), hoseM); } // the hose
+  group.userData.ctrlPt = new V3(0, bh * 0.75, cz - bd / 2 - 0.01);
+}
+DETAIL.gsteamS = [MAT_ROW];
+NEWK.add('gsteam'); NEWK.add('gsteamS'); Object.assign(NEWGEO, { gsteam: gsteamGeo, gsteamS: gsteamSGeo });
 DETAIL.iron = [MAT_ROW];
 /* a slide phone, slid open: the screen half pushed up off the keypad half, a d-pad and number keys showing, held round the keypad half */
 /* a spinning rod carried upright: the butt cap, the reel seat with the spinning reel out in front below the hand, the cork grip in the fist, the blank tapering up with its guide rings to the tip */

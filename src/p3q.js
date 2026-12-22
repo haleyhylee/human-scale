@@ -364,16 +364,17 @@ function feederGeo(group, W, D, H) {
 }
 /* a pet water fountain: a squarish body holding the water, a clear window on its front showing the level, a dished top with the water standing in it and a little dome of it welling up out of the spout in the middle */
 function petfountGeo(group, W, D, H) {
-  const own = meshIn(group), M = gMats(), cz = -D / 2, r = Math.min(W, D) * 0.25, water = new THREE.MeshPhysicalMaterial({ color: 0x9cc9e4, roughness: 0.05, transmission: 0.6, transparent: true, opacity: 0.75, thickness: 0.01 });
-  { const bv = 0.008, hw = W / 2 - bv, hd = D / 2 - bv, rr = Math.min(r, hw, hd) - 0.001, sh = new THREE.Shape(); sh.moveTo(-hw + rr, -hd); sh.lineTo(hw - rr, -hd); sh.absarc(hw - rr, -hd + rr, rr, -Math.PI / 2, 0); sh.lineTo(hw, hd - rr); sh.absarc(hw - rr, hd - rr, rr, 0, Math.PI / 2); sh.lineTo(-hw + rr, hd); sh.absarc(-hw + rr, hd - rr, rr, Math.PI / 2, Math.PI); sh.lineTo(-hw, -hd + rr); sh.absarc(-hw + rr, -hd + rr, rr, Math.PI, Math.PI * 1.5);
-    const g = new THREE.ExtrudeGeometry(sh, { depth: H - 0.01 - 2 * bv, bevelEnabled: true, bevelThickness: bv, bevelSize: bv, bevelSegments: 3, curveSegments: 12 }); g.rotateX(-Math.PI / 2); g.translate(0, bv, cz); own(g, mats.foam); } // the body: upright, its corners rounded in plan
-  const dw = W - 0.03, dd = D - 0.03; // the dish set into its top: a rim, the water in it
-  own(new RoundedBoxGeometry(dw, 0.012, dd, 4, r * 0.85).translate(0, H - 0.006, cz), M.white);
-  own(new RoundedBoxGeometry(dw - 0.012, 0.004, dd - 0.012, 4, r * 0.8).translate(0, H - 0.0005, cz), water);
+  const own = meshIn(group), M = gMats(), cz = -D / 2, k = Math.max(0, Math.min(1, (S.rr ?? 60) / 100)), water = new THREE.MeshPhysicalMaterial({ color: 0x9cc9e4, roughness: 0.05, transmission: 0.6, transparent: true, opacity: 0.75, thickness: 0.01 });
+  const rrs = (hw, hd, rr) => { rr = Math.max(0.0005, Math.min(rr, hw - 0.0002, hd - 0.0002)); const sh = new THREE.Shape(); sh.moveTo(-hw + rr, -hd); sh.lineTo(hw - rr, -hd); sh.absarc(hw - rr, -hd + rr, rr, -Math.PI / 2, 0); sh.lineTo(hw, hd - rr); sh.absarc(hw - rr, hd - rr, rr, 0, Math.PI / 2); sh.lineTo(-hw + rr, hd); sh.absarc(-hw + rr, hd - rr, rr, Math.PI / 2, Math.PI); sh.lineTo(-hw, -hd + rr); sh.absarc(-hw + rr, -hd + rr, rr, Math.PI, Math.PI * 1.5); return sh; };
+  const slab = (hw, hd, rr, y0, h, m, bv = 0) => { const g = new THREE.ExtrudeGeometry(rrs(hw - bv, hd - bv, rr - bv), { depth: Math.max(0.0005, h - 2 * bv), bevelEnabled: bv > 0, bevelThickness: bv, bevelSize: bv, bevelSegments: 3, curveSegments: 24 }); g.rotateX(-Math.PI / 2); g.translate(0, y0 + bv, cz); return own(g, m); };
+  const R = Math.min(W, D) / 2 * k; // one corner radius from the R slider for the body, the dish and the water in it: square at 0, round at 100 when W = D
+  slab(W / 2, D / 2, R, 0, H - 0.01, mats.foam, 0.008); // the body
+  slab(W / 2 - 0.015, D / 2 - 0.015, R - 0.015, H - 0.012, 0.012, M.white); // the dish set into its top
+  slab(W / 2 - 0.021, D / 2 - 0.021, R - 0.021, H - 0.0025, 0.002, water); // the water standing in it, the same shape
   own(new THREE.CylinderGeometry(0.016, 0.022, 0.012, 24).translate(0, H + 0.006, cz), M.white); // the spout
   own(new THREE.SphereGeometry(0.018, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.55, 1).translate(0, H + 0.012, cz), water); // the water welling out of it
-  own(new RoundedBoxGeometry(0.024, (H - 0.01) * 0.55, 0.004, 2, 0.002).translate(W * 0.28, (H - 0.01) * 0.42, 0.001), water); // the level window
-  own(new THREE.CircleGeometry(0.003, 12).translate(-W * 0.3, H * 0.18, 0.0012), M.lit); // the pump's light
+  own(new RoundedBoxGeometry(0.024, (H - 0.01) * 0.55, 0.004, 2, 0.002).translate(0, (H - 0.01) * 0.45, 0.001), water); // the level window, at the middle of the front where it is flat at any R
+  own(new THREE.CircleGeometry(0.003, 12).translate(0, H * 0.09, 0.0012), M.lit); // the pump's light
 }
 for (const k of ['scratch', 'cattower', 'litter', 'cratew', 'feeder', 'petfount']) NEWK.add(k);
 Object.assign(NEWGEO, { scratch: scratchGeo, cattower: catTowerGeo, litter: litterGeo, cratew: crateWireGeo, feeder: feederGeo, petfount: petfountGeo });

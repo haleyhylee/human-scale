@@ -1937,7 +1937,7 @@ const tubeAlong = (pts, r, seg = 40) => new THREE.TubeGeometry(new THREE.Catmull
 const bagMat = () => (dv('mat') === 'leather' ? mats.leather : mats.foam);
 const BAG_DROP = { tote: 0.15, hobo: 0.22, shopbag: 0.12, brief: 0.045, kbell: -0.006 }; // how far the handle rises over the bag (m, at 100%)
 const kbTube = () => Math.max(0.012, (S.w / 1000) * (S.scale || 1) * 0.085); // a kettlebell's handle radius (scaled)
-const bagDrop = () => (S.look === 'brief' && S.style === 'box' && S.place !== 'back' ? 0.085 : S.look === 'kbell' && S.place !== 'back' ? -kbTube() / (S.scale || 1) : (S.place === 'back' ? { tote: 0.27, hobo: 0.25 } : BAG_DROP)[S.look] || 0); // the strap rises higher to go over a shoulder
+const bagDrop = () => S.look === 'iron' ? -0.015 : (S.look === 'brief' && S.style === 'box' && S.place !== 'back' ? 0.085 : S.look === 'kbell' && S.place !== 'back' ? -kbTube() / (S.scale || 1) : (S.place === 'back' ? { tote: 0.27, hobo: 0.25 } : BAG_DROP)[S.look] || 0); // the strap rises higher to go over a shoulder
 const bagTop = () => (S.h / 1000 + bagDrop()) * S.scale; // from its bottom up to where the hand (or the shoulder) holds the handles
 /* a soft sewn body: a grid over its face, front and back pushed apart by half(u, v) (u -1..1 across, v 0..1 up), stitched round the rim */
 function pillowGeo(W, H, zc, half, nx = 28, ny = 28) {
@@ -5969,11 +5969,12 @@ function handKind() {
   if (box && S.look === 'remote') return S.style === 'pendant' ? 'grip' : 'face'; // a TV or AC remote lies in the palm like a phone, the thumb on its keys; a crane pendant: one hand round its body
   if (box && (S.look === 'dryer' || S.look === 'tapegun')) return 'grip';
   if (box && S.look === 'rose') return S.style === 'b100' ? 'box' : 'grip'; // one rose or a bouquet: one hand round the stems; a hundred: carried in both hands // a hair dryer: by its handle
+  if (box && S.look === 'dripbag') return 'grip'; /* a drip-bag box: one hand round it, like a tall block */
   if (box && S.look === 'powerstrip') return 'grip'; // a power strip: one hand round the middle of the bar
   if (box && S.look === 'perfume') return 'palm'; // a perfume: stood on the open palm, shown, not hidden in a fist
   if (box && S.look === 'swimring') return P.W - 2 * P.D >= Math.max(S.A.chestW, S.A.hipW) + 0.01 ? 'tube' : 'box'; // too small to go on: carried in front on both palms // a swim ring or a buoy: worn round the waist, both hands holding it up from underneath
   if (box && S.look === 'pillow') return 'hug'; // a cushion: hugged to the chest // a parcel box: carried in both hands from underneath
-  if (box && (S.look === 'tote' || S.look === 'hobo' || S.look === 'shopbag' || S.look === 'brief' || S.look === 'kbell')) return 'hang';
+  if (box && (S.look === 'tote' || S.look === 'hobo' || S.look === 'shopbag' || S.look === 'brief' || S.look === 'kbell' || S.look === 'iron')) return 'hang';
   if (box && S.look === 'cast' && S.style === 'arm') return 'watch'; // an arm cast sits on the forearm as a watch does
   if (box && (S.look === 'syringe' || S.look === 'hfan' || GRIP_LAYS[S.look])) return 'grip';
   if (box && S.look === 'watch') return 'watch'; // on the wrist // a bag hanging from the hand by its handles

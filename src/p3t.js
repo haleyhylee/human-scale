@@ -115,9 +115,9 @@ function dripbagGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2;
   const tx = labelTex('dripbag', 256, 320, (x, w, h) => { x.fillStyle = '#f3ede2'; x.fillRect(0, 0, w, h); x.fillStyle = '#6b4226'; x.fillRect(0, h * 0.62, w, h * 0.38); x.fillStyle = '#2a1a10'; x.font = '700 34px system-ui, sans-serif'; x.textAlign = 'center'; x.fillText('DRIP BAG', w / 2, h * 0.22); x.font = '500 22px system-ui, sans-serif'; x.fillText('COFFEE', w / 2, h * 0.32); x.fillStyle = '#f3ede2'; x.font = '600 26px system-ui, sans-serif'; x.fillText('10 bags · 10 g', w / 2, h * 0.8); x.strokeStyle = '#6b4226'; x.lineWidth = 6; x.beginPath(); x.arc(w / 2, h * 0.47, 26, 0, Math.PI * 2); x.stroke(); });
   const face = new THREE.MeshStandardMaterial({ map: tx, roughness: 0.75 }), side = new THREE.MeshStandardMaterial({ color: 0xf3ede2, roughness: 0.75 });
-  own(new THREE.BoxGeometry(W, H, D).translate(0, H / 2, cz), [side, side, side, side, face, side]);
+  const pr = dv('print') !== 'none', pl = pr ? face : mats.foam; own(new THREE.BoxGeometry(W, H, D).translate(0, H / 2, cz), pr ? [side, side, side, side, face, side] : pl); // printed, or a plain carton in the product colour
 }
-DETAIL.dripbag = [];
+DETAIL.dripbag = [{ k: 'print', ko: '인쇄', en: 'Print', opts: [['print', '있음', 'On'], ['none', '없음', 'Off']], def: 'print' }];
 
 /* a portable radio: a body with a round speaker grille, a tuning window, two knobs on top, a carry handle, a telescopic aerial */
 function radioGeo(group, W, D, H) {
