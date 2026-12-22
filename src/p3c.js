@@ -151,7 +151,7 @@ const VAN_SINK_D = 0.48;
 const cookOn = () => S.source === 'box' && ['pan', 'pot'].includes(S.look) && S.place === 'counter'; // a pan or pot on the counter: on an induction hob
 const HOB = { w: 0.59, d: 0.52, inset: 0.03, zone: 0.21 }; // one hob for both: 60 x 52 cm glass, 3 cm in from the counter's edge, a 21 cm zone at its middle
 const hobZ = () => EDGE - HOB.inset - HOB.d / 2; // the zone's centre
-const cookDz = () => { if (!cookOn() || S.cookOff) return 0; const P = dims(), bz = S.look === 'pan' ? -P.D + P.W / 2 : -P.D / 2; return hobZ() - bz; }; // the product moved so its body sits on the zone (a pan forward, its handle over the edge; a pot back)
+const cookDz = () => { if (!cookOn() || S.cookOff) return 0; const P = dims(), bz = S.look === 'pan' ? -P.D + P.W / 2 + (S.style === 'wok' ? WOK_HELP : 0) : -P.D / 2; return hobZ() - bz; }; // the product moved so its body sits on the zone (a pan forward, its handle over the edge; a pot back)
 const viewDistOn = () => S.source === 'box' && ['aboard', 'signstand', 'fmirror', 'bed', 'banner', 'pendant'].includes(S.look) && S.place === 'floor' && !S.supOff; // a pendant: how far the person stands from under it // a sign stood on the floor: looked at from a set distance
 let GAP_NOW = null; // on the floor: how far the person stands from the product's front (m), as last placed; null where it is not theirs to set
 const PUSHED = ['rollator', 'luggage', 'trolley', 'stroller', 'cart', 'shoptrolley', 'wagon', 'boxcart', 'handtruck'];
@@ -527,7 +527,7 @@ DETAIL.tv = [{ k: 'stand', ko: '받침', en: 'Stand', opts: [['feet', '양쪽 �
 const tvScreen = () => { const d = (PRESETS[S.pkey] && PRESETS[S.pkey].diag) || 65, b = (+dv('bezel') || 8), standH = dv('stand') === 'none' || S.place === 'wall' ? 0 : 70; return { d, sw: Math.round(d * 22.14), sh: Math.round(d * 12.45), b, standH }; }; // a 16:9 screen's own size (mm), its bezel, the stand under it
 DETAIL.mouseV = [DR('vang', '손잡이 면 각도', 'Grip angle', 30, 90, 57, 1, '°')];
 DETAIL.pot = [{ k: 'plid', ko: '뚜껑', en: 'Lid', opts: [['off', '없음', 'None'], ['on', '있음', 'On']], def: 'off' }, { ...FRAME_ROW('black'), ko: '손잡이 재질', en: 'Handle material' }]; // the body in the product's colour, the handles as chosen // a glass lid in a steel rim, a knob on top
-DETAIL.pan = [{ k: 'pform', ko: '형태', en: 'Form', opts: [['round', '원형', 'Round'], ['square', '사각', 'Square']], def: 'round', show: () => S.style !== 'sauce' }, { k: 'plid', ko: '뚜껑', en: 'Lid', opts: [['off', '없음', 'None'], ['on', '유리 뚜껑', 'Glass lid']], def: 'off', apply: true, show: () => S.style === 'sauce' }, { ...FRAME_ROW('black'), ko: '손잡이 재질', en: 'Handle material' }]; // as the pot: the pan itself in the product's colour, its handle as chosen (wood too)
+DETAIL.pan = [{ k: 'pform', ko: '형태', en: 'Form', opts: [['round', '원형', 'Round'], ['square', '사각', 'Square']], def: 'round', show: () => !['sauce', 'wok'].includes(S.style) }, { k: 'plid', ko: '뚜껑', en: 'Lid', opts: [['off', '없음', 'None'], ['on', '유리 뚜껑', 'Glass lid']], def: 'off', apply: true, show: () => S.style === 'sauce' }, { ...FRAME_ROW('black'), ko: '손잡이 재질', en: 'Handle material' }]; // as the pot: the pan itself in the product's colour, its handle as chosen (wood too)
 DETAIL.monitor = [{ k: 'mcount', ko: '모니터 대수', en: 'Monitors', opts: [['1', '1대', 'Single'], ['2', '2대 (듀얼)', 'Dual'], ['3', '3대 (트리플)', 'Triple'], ['3u', '3대 (2 + 위 1)', 'Two, one above']], def: '1' }, // side by side, the outer ones turned in toward the person
   { ...DR('lift', '화면 아래 높이(받침에서)', 'Screen bottom above base', 20, 250, 90), apply: true }, DR('bezel', '베젤 두께', 'Bezel', 2, 30, 7),
   { k: 'stand', ko: '받침', en: 'Stand', opts: [['plate', '사각 판', 'Plate'], ['round', '원형', 'Round'], ['v', 'V자 다리', 'V legs']], def: 'plate' }];
@@ -3219,6 +3219,7 @@ function rsqLathe(pts, k = 0.28, per = 14) {
 }
 function panGeo(group, W, D, H) {
   if (S.style === 'sauce') return saucepanGeo(group, W, D, H);
+  if (S.style === 'wok') return wokGeo(group, W, D, H);
   const own = meshIn(group), R = W / 2, h = Math.min(H, 0.055), cz = -D + R, pts = [new THREE.Vector2(0, 0.003), new THREE.Vector2(R * 0.78, 0.003), new THREE.Vector2(R * 0.86, 0.006), new THREE.Vector2(R, h), new THREE.Vector2(R - 0.003, h), new THREE.Vector2(R * 0.84, 0.008), new THREE.Vector2(0, 0.008)];
   const body = panBody();
   const sq = dv('pform') === 'square';
@@ -3227,6 +3228,22 @@ function panGeo(group, W, D, H) {
   const hl = D - W, hy = h * 0.75; // the handle: out from the rim, rising a little
   own(sweepGeo([new V3(0, hy, cz + R - 0.01), new V3(0, hy + 0.01, cz + R + hl * 0.5), new V3(0, hy + 0.025, 0)].map((p) => new V3(p.z, p.y, 0)), rrectProfile(0.011, 0.016, 0.006)).rotateY(-Math.PI / 2), frameMat(mats.pad)); // the handle, in its own material
   group.userData.handle = new V3(0, hy + 0.02, -0.05); group.userData.handleAxis = 'z'; group.userData.handleR = 0.012; group.userData.handleRise = 0.015 / Math.max(hl * 0.5, 0.01); // rising toward its end
+}
+/* a wok: a deep bowl curving up from a small flat base to a rolled rim; a long wooden handle on a steel socket toward you, rising a little; a
+   steel loop helper handle on the far side (inside D). D: the diameter plus both handles */
+const WOK_HELP = 0.045;
+function wokGeo(group, W, D, H) {
+  const own = meshIn(group), R = W / 2, h = Math.min(H, R * 0.62), cz = -D + WOK_HELP + R, t = 0.0022, V2 = THREE.Vector2, body = panBody(), N = 24, out = [], inn = [];
+  for (let i = 0; i <= N; i++) { const u = i / N, x = R * (0.26 + 0.74 * u), y = 0.004 + (h - 0.004) * Math.pow(u, 1.75); out.push(new V2(x, y)); inn.push(new V2(x - t, y + t * 1.2)); } // the bowl, curving up ever steeper
+  own(new THREE.LatheGeometry([new V2(0, 0), new V2(R * 0.24, 0.0005), ...out, ...inn.reverse(), new V2(0, 0.004 + t)], 96).translate(0, 0, cz), body);
+  own(new THREE.TorusGeometry(R - t / 2, 0.0026, 8, 96).rotateX(Math.PI / 2).translate(0, h + 0.001, cz), body); // the rolled rim
+  const hm = new THREE.MeshStandardMaterial({ color: 0x9a6a3e, roughness: 0.55 }), rise = Math.tan(deg(12)), y0 = h * 0.72, z0 = cz + R * 0.97 - 0.004, hl = -z0; // the wood
+  const at = (dz) => new V3(0, y0 + dz * rise, z0 + dz); // along the handle, dz from the wall
+  own(new THREE.CylinderGeometry(0.011, 0.013, 0.07, 18).rotateX(Math.PI / 2 - deg(12)).translate(...at(0.035).toArray()), steel); // the steel socket
+  own(new RoundedBoxGeometry(0.032, 0.03, 0.012, 2, 0.004).translate(0, y0 - 0.002, z0 - 0.002), steel); // its riveted plate on the wall
+  { const a = at(0.07), b = at(hl - 0.012), L = a.distanceTo(b); own(new THREE.CapsuleGeometry(0.0145, L - 0.029, 6, 18).rotateX(Math.PI / 2 - deg(12)).translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2), hm); } // the wooden grip
+  { const hy = h * 0.8, hz = cz - R + 0.006; own(new THREE.TorusGeometry(0.024, 0.0042, 10, 32, Math.PI).rotateX(-Math.PI / 2 - deg(8)).translate(0, hy, hz), steel); } // the loop helper handle, over the far rim
+  group.userData.handle = new V3(0, at(hl * 0.6 + 0.03).y, -0.06); group.userData.handleAxis = 'z'; group.userData.handleR = 0.0145; group.userData.handleRise = rise;
 }
 /* a saucepan: a pot's straight walls with a pour lip on each side, one long handle toward you (as a frying pan's, rising a little). The handle's
    shape follows its material: steel, a round tube riveted to the wall with a hanging ring at its end; anything else, a thick bakelite grip on a

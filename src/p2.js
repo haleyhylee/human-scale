@@ -216,6 +216,7 @@ const PRESETS = {
   humidifier: { name: '가습기', en: 'Humidifier', shape: 'box', look: 'humidifier', w: 180, d: 180, h: 280, place: 'plinth', face: 'front', ctrl: 30, action: 'press', noHand: true }, // a glowing frosted column on a white base
   panS: { name: '프라이팬 20cm', en: 'Frying pan 20 cm', shape: 'box', look: 'pan', w: 200, d: 370, h: 50, place: 'counter', face: 'front', ctrl: 40, action: 'press', noCtrl: true, noHand: true },
   panL: { name: '프라이팬 32cm', en: 'Frying pan 32 cm', shape: 'box', look: 'pan', w: 320, d: 540, h: 60, place: 'counter', face: 'front', ctrl: 40, action: 'press', noCtrl: true, noHand: true },
+  wok: { name: '웍 33cm', en: 'Wok 33 cm', shape: 'box', look: 'pan', style: 'wok', w: 330, d: 610, h: 100, place: 'counter', face: 'front', ctrl: 40, action: 'press', noCtrl: true, noHand: true }, // a round-bottomed Chinese wok: a long wooden handle toward you, a loop helper handle opposite
   pan: { name: '프라이팬 28cm', en: 'Frying pan 28 cm', shape: 'box', look: 'pan', w: 280, d: 480, h: 55, place: 'counter', face: 'front', ctrl: 40, action: 'press', noCtrl: true, noHand: true }, // the handle toward you
   kettle: { name: '주전자', en: 'Kettle', shape: 'box', look: 'kettle', w: 285, d: 148, h: 205, place: 'counter', face: 'front', ctrl: 100, action: 'press', noCtrl: true, noHand: true }, // a tapered body (narrower at the top) on a power base; the spout a long gooseneck for drip coffee or a short one, chosen in the details
   sauce16: { name: '편수냄비 16cm', en: 'Saucepan 16 cm', shape: 'box', look: 'pan', style: 'sauce', w: 160, d: 330, h: 85, place: 'counter', face: 'front', ctrl: 40, action: 'press', noCtrl: true, noHand: true, det: { fmat: 'chrome', plid: 'off' } },
@@ -692,7 +693,7 @@ const FAMILIES = {
   projector: { ko: '빔프로젝터', en: 'Projector', sizes: [['projectorR', '원통', 'Drum'], ['projectorB', '큐브', 'Cube']] },
   aispeaker: { ko: 'AI 스피커', en: 'Smart speaker', sizes: [['aispeakerM', '미니', 'Mini'], ['aispeakerT', '세로형', 'Tall'], ['aispeakerB', '구형', 'Ball'], ['aispeakerC', '원통 롱', 'Tall cylinder'], ['aispeakerD', '돔형', 'Dome'], ['aispeakerS', '사선 원통', 'Slanted']] },
   sauce: { ko: '편수냄비', en: 'Saucepan', last: 'sauce', sizes: [['sauce16', '16cm', '16 cm'], ['sauce', '18cm', '18 cm'], ['sauce20', '20cm', '20 cm']] },
-  pan: { ko: '프라이팬', en: 'Frying pan', last: 'pan', sizes: [['panS', '20cm (소)', '20 cm'], ['pan', '28cm (중)', '28 cm'], ['panL', '32cm (대)', '32 cm']] },
+  pan: { ko: '프라이팬', en: 'Frying pan', last: 'pan', sizes: [['panS', '20cm (소)', '20 cm'], ['pan', '28cm (중)', '28 cm'], ['panL', '32cm (대)', '32 cm'], ['wok', '웍 (중식)', 'Wok']] },
   airfry: { ko: '에어프라이어', en: 'Air fryer', sizes: [['airfryB', '바스켓형', 'Basket'], ['airfryO', '오븐형', 'Oven']] },
   hairiron: { ko: '고데기', en: 'Hair iron', sizes: [['hairironF', '판형', 'Straightener'], ['hairironC', '봉형', 'Curling']] },
   lockbox: { ko: '밀폐용기', en: 'Food container', last: 'lockboxM', sizes: [['lockboxS', '소', 'Small'], ['lockboxM', '중', 'Medium'], ['lockboxL', '대', 'Large']] },
