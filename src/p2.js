@@ -682,7 +682,7 @@ const PRESETS = {
   pbat: { name: '탁구채', en: 'Table-tennis bat', shape: 'box', look: 'racket', style: 'ping', w: 152, d: 25, h: 258, place: 'hand', face: 'front', ctrl: 100, action: 'press', noCtrl: true },
   bowlane: { name: '볼링 레인', en: 'Bowling lane', shape: 'box', look: 'bowlane', w: 1700, d: 25000, h: 2000, place: 'floor', face: 'front', ctrl: 400, action: 'press', noCtrl: true, noHand: true }, // the approach, the 18.29 m lane, ten pins at the end
   atarget: { name: '양궁 과녁 (70m·122cm)', en: 'Archery target (70 m, 122 cm face)', shape: 'box', look: 'atarget', w: 1300, d: 900, h: 2000, place: 'floor', face: 'front', ctrl: 1300, action: 'press', noCtrl: true, noHand: true },
-  pistol: { name: '사격 권총 (10m 공기권총)', en: 'Air pistol (10 m)', shape: 'box', look: 'pistol', w: 50, d: 300, h: 160, place: 'hand', face: 'front', ctrl: 60, action: 'press', noCtrl: true }, // sport shooting, held by the grip
+  pistol: { name: '사격 권총 (10m 공기권총)', en: 'Air pistol (10 m)', shape: 'box', look: 'pistol', w: 50, d: 400, h: 150, place: 'hand', face: 'front', ctrl: 60, action: 'press', noCtrl: true }, // sport shooting, held by the grip
   rifle50: { name: '사격 소총 (50m)', en: 'Target rifle (50 m)', shape: 'box', look: 'rifle', style: '50', w: 700, d: 1300, h: 1000, place: 'floor', face: 'front', ctrl: 860, action: 'press' }, // on the bench, the grip at the control
   rifle300: { name: '장거리 소총 (300m)', en: 'Long-range rifle (300 m)', shape: 'box', look: 'rifle', style: '300', w: 700, d: 1400, h: 1000, place: 'floor', face: 'front', ctrl: 860, action: 'press' },
   magnif: { name: '돋보기', en: 'Magnifier', shape: 'box', look: 'magnif', w: 100, d: 16, h: 195, place: 'hand', face: 'front', ctrl: 60, action: 'press', noCtrl: true },
