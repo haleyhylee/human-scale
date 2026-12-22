@@ -1130,6 +1130,7 @@ function play() {
   if (S.source === 'box' && S.look === 'umbrellaL') refresh(); // a long umbrella: taken up by its crook's straight to open it
   if (foldKind()) { refresh({ rebuild: true }); Object.assign(anim, { phase: 'unfold', t: 0, open: 0, reach: 1 }); return; } // a foldable opens in the hands
   if (reduceMotion) { anim.reach = 1; anim.pour = 0; anim.fill = isDispense() ? 0.85 : 0; anim.open = (S.plan && (S.plan.kind === 'pull' || S.plan.kind === 'bookTurn')) || bookInHand() ? 1 : 0; anim.lift = S.lift; setLift(holder, anim.lift); return; }
+  if (S.source === 'box' && S.look === 'washer' && S.style === 'top' && dv('wact') === 'load' && S.mode === 'use' && holder.userData.canopy) { refresh(); Object.assign(anim, { phase: 'wait', t: 0, reach: 0, pour: 0 }); return; } // a top loader: the lid lifts first, then the arms go in
   if (furn() === 'coffee' && S.mode === 'use') { // show the lift-up: top goes up, then the hand reaches it
     if (!S.lift) { S.lift = 1; refresh(); }
     anim.lift = 0; setLift(holder, 0);
@@ -1146,7 +1147,7 @@ function stepAnim(dt) {
   }
   if (anim.phase === 'idle') return;
   anim.t += dt;
-  if (anim.phase === 'wait') { if (Math.abs(S.lift - anim.lift) < 1e-3) { anim.phase = 'reach'; anim.t = 0; } return; }
+  if (anim.phase === 'wait') { if (Math.abs(S.lift - anim.lift) < 1e-3 && !(holder.userData.canopy && S.look === 'washer' && holder.userData.canopy.a < 1)) { anim.phase = 'reach'; anim.t = 0; } return; }
   if (anim.phase === 'unfold') { anim.open = reduceMotion ? 1 : Math.min(1, anim.t / (bookInHand() ? 2.6 : 1.3)); if (anim.open >= 1) anim.phase = 'idle'; return; }
   if (anim.phase === 'reach') {
     const k = clamp(anim.t / 0.9, 0, 1);
@@ -1207,7 +1208,7 @@ function toiletLidStep(dt) {
 /* an umbrella's canopy: Play opens a closed one, folds an open one (a parasol); back to rest undoes it. cp.a is kept on the rig, so a rebuild mid-way starts where Play left it */
 function canopyStep(dt) {
   const cp = holder.userData.canopy; if (!cp) return;
-  const want = anim.played ? 1 : 0; if (cp.a === undefined) cp.a = want;
+  const want = anim.played && !(cp.afterReach && (anim.phase === 'reach' || anim.reach < 1)) ? 1 : 0; if (cp.a === undefined) cp.a = anim.played ? 1 : 0; // afterReach: a phone slid or swung open only once it is up in the hand
   cp.a = reduceMotion ? want : cp.a + Math.sign(want - cp.a) * Math.min(Math.abs(want - cp.a), dt / (cp.dur || 1.6));
   if (cp.last === cp.a) return; cp.last = cp.a; const e = cp.a * cp.a * (3 - 2 * cp.a); cp.set(cp.fold ? 1 - e : e);
 }

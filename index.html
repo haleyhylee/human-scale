@@ -10791,6 +10791,7 @@ function shelfTop() {
 const ORDER_SIDE = 0.38; const orderSide = () => S.source === 'box' && S.look === 'ordertab' && S.place === 'table' && !carried(); // the diner sits 40 cm to the tablet's side, their place in front of them clear for the food
 const APPLIANCE_GAP = { heater: 0.3 /* a hot heater: not right up against it */, scratch: 0.14 /* crouched to it, the toes come forward */, easel: 0.08, atarget: 1.6, conveyor: 0.12, crutch: -0.19, barre: 0.26, hjump: 0.6, vault: 0.5, pullup: 0.35, rail: 0.22, shoecab: 0.12, safe: 0.14, fishtank: 0.1, busbell: 0.3, binchute: 0.28, foodrfid: 0.18, display: 0.25, rollator: 0.02, foldchair: 0.35, styler: 0.32, tent: 0.35, loft: 0.3, plant: 0.3, phonebooth: -0.42, showerbooth: -0.65, patio: 0.45, sunbed: 0.3, rack: 0.25, evcharger: 0.42, fuelpump: 0.4, podium: 0.06, pingpong: 0.3, tennis: 0.5, hoop: 0.4, goal: 5, crate: 0.15, cane: -0.06, umbrellaL: -0.06, piano: 0.12, wagon: 0.08, boxcart: 0.06, handtruck: 0.06, ladder: 0.25, cart: 0.14, shoptrolley: 0.08, servebot: 0.25, dishwasher: 0.04, locker: 0.32, shelf: 0.12, bathshelf: 0.1, atm: 0.25, vending: 0.3, kiosk: 0.45, pendant: 0.5, banner: 1.1, aboard: 0.85, signstand: 0.85, fmirror: 1.0, bed: 0.35, fridge: 0.32, washer: 0.16, standac: 0.38, airpurifier: 0.1, bin: 0.12, fwaste: 0.12, purifier: 0.25, door: 0.16, luggage: 0.03, wardrobe: 0.3, trolley: 0.18, stroller: 0.12, floorlamp: 0.12 };
 function planHands() {
+  if (typeof washStep === 'function' && S.source === 'box' && S.look === 'washer' && S.style === 'top' && dv('wact') === 'load' && S.mode === 'use' && !anim.played) { S.plan = null; return; } // the lid shut: nothing reached for till Play lifts it
   const A = S.A, HD = A.hd; FOOT.on = false; STANCE.w = S.source === 'box' && S.look === 'hstick' && S.mode === 'use' && !A.seated ? 0.3 * A.H / 1.72 : S.look === 'skateboard' && ladderOn() ? clamp((S.w / 1000 / 2 - 0.17) * S.scale - 0.065, 0.1, 0.26) : 0; // on a skateboard: a foot over each truck, the whole foot on the flat of the deck (not up on the kicktails)
   S.handRest = vrCtl() ? { f: [0, 1, 2, 3].map((i) => [deg(62 + 4 * i), deg(84 + 3 * i), deg(52)]), tm: new V3(0.2, 0.7, -0.7).normalize(), tq: new V3(0.6, 0, 0.8).normalize(), t: [deg(14), deg(18)] } : A.seated ? flatPose() : restPose(); // VR controllers in both fists;
   if (false) S.handRest = A.seated ? flatPose() : restPose(); // seated, the hands lie flat on the thighs (or on the beanbag)
@@ -14003,7 +14004,8 @@ function topWasherGeo(group, W, D, H) {
   own(new THREE.CircleGeometry(oR * 0.98, 48).rotateX(-Math.PI / 2).translate(0, dk - 0.5, oz), new THREE.MeshStandardMaterial({ color: 0x6d7176, roughness: 0.5, metalness: 0.4 })); // the pulsator at its bottom
   own(new THREE.CylinderGeometry(oR * 0.5, oR * 0.6, 0.03, 32).translate(0, dk - 0.485, oz), M.dark);
   own(new THREE.TorusGeometry(oR, 0.012, 10, 64).rotateX(Math.PI / 2).translate(0, dk + 0.012, oz), new THREE.MeshStandardMaterial({ color: 0xe6e8ea, roughness: 0.4 })); // the rim
-  const lid = new THREE.Group(); lid.position.set(0, dk + 0.014, -D + cd); lid.rotation.x = load ? -deg(80) : 0; group.add(lid); const L = meshIn(lid); // the lid, hinged at the console
+  const lid = new THREE.Group(); lid.position.set(0, dk + 0.014, -D + cd); group.add(lid); const L = meshIn(lid); // the lid, hinged at the console
+  if (load) { const set = (e) => { lid.rotation.x = -deg(80) * e; }; group.userData.canopy = { set, dur: 0.8 }; set(typeof anim !== 'undefined' && anim.played ? 1 : 0); } // shut at rest; Play lifts it first, then the arms go in
   L(new RoundedBoxGeometry(W - 0.04, 0.014, D - cd - 0.02, 2, 0.006).translate(0, 0.007, (D - cd - 0.02) / 2), M.glass);
   L(new RoundedBoxGeometry(0.12, 0.012, 0.025, 2, 0.005).translate(0, 0.016, D - cd - 0.035), M.dark); // its grip at the front
   const cg = new THREE.Group(); cg.position.set(0, dk, -D + cd); group.add(cg); const C = meshIn(cg), ch = H - dk; // the console: higher at the back, its face sloping toward you
@@ -16992,7 +16994,7 @@ function slidephoneGeo(group, W, D, H) { // closed in the hand: the screen half 
   ot(fitUV(new THREE.PlaneGeometry(sw, sh)).rotateY(sf < 0 ? Math.PI : 0).translate(0, H * 0.58, fz), scr); // the screen (your image, if you gave one)
   ot(new THREE.BoxGeometry(W * 0.22, 0.0015, 0.001).translate(0, H * 0.93, fz), dark); // the earpiece slot
   for (const sx of [-1, 1]) ot(new RoundedBoxGeometry(W * 0.2, 0.006, 0.0014, 2, 0.0006).translate(sx * W * 0.26, H * 0.17, fz), dark); // call / end keys under the screen
-  const set = (e) => { top.position.y = sl * e; }; group.userData.canopy = { set, dur: 0.6 }; set(typeof anim !== 'undefined' && anim.played ? 1 : 0); // Play: the screen half slides up
+  const set = (e) => { top.position.y = sl * e; }; group.userData.canopy = { set, dur: 0.6, afterReach: true }; set(typeof anim !== 'undefined' && anim.played ? 1 : 0); // Play: the screen half slides up
 }
 const SLIDE_FACE = 1; /* the screen half on the front (+z), which the phone hold turns to the eyes, as with the flip and folder phones */
 /* an old folder (clamshell) phone: closed in the hand with a small square screen on its lid; Play swings the lid up on its hinge, baring the keypad and the big inner screen */
@@ -17014,7 +17016,7 @@ function folderphGeo(group, W, D, H) {
   const scr = userImgMat('screen', sw, sh) || new THREE.MeshBasicMaterial({ map: texOnce('folderScr', 128, 160, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#24406b'); g.addColorStop(1, '#6fa8d8'); x.fillStyle = g; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.font = '600 30px sans-serif'; x.textAlign = 'center'; x.fillText('12:30', w / 2, 64); x.font = '400 14px sans-serif'; x.fillText('MON 22 DEC', w / 2, 88); x.fillRect(0, 0, w, 12); x.fillStyle = '#24406b'; x.fillRect(4, 3, 40, 6); }) });
   ol(fitUV(new THREE.PlaneGeometry(sw, sh)).rotateX(Math.PI).translate(0, -lh * 0.5, iz), scr); // turned over: it reads upright once the lid is swung open
   ol(new THREE.BoxGeometry(W * 0.24, 0.0015, 0.001).translate(0, -lh * 0.9, iz), dark); // at the lid's far end: the top, once open
-  const set = (e) => { lid.rotation.x = -deg(162) * e; }; group.userData.canopy = { set, dur: 0.7 }; set(typeof anim !== 'undefined' && anim.played ? 1 : 0); // Play: the lid swings up and back
+  const set = (e) => { lid.rotation.x = -deg(162) * e; }; group.userData.canopy = { set, dur: 0.7, afterReach: true }; set(typeof anim !== 'undefined' && anim.played ? 1 : 0); // Play: the lid swings up and back
 }
 DETAIL.folderph = [MAT_ROW];
 NEWK.add('folderph'); NEWGEO.folderph = folderphGeo;
@@ -19437,6 +19439,7 @@ function play() {
   if (S.source === 'box' && S.look === 'umbrellaL') refresh(); // a long umbrella: taken up by its crook's straight to open it
   if (foldKind()) { refresh({ rebuild: true }); Object.assign(anim, { phase: 'unfold', t: 0, open: 0, reach: 1 }); return; } // a foldable opens in the hands
   if (reduceMotion) { anim.reach = 1; anim.pour = 0; anim.fill = isDispense() ? 0.85 : 0; anim.open = (S.plan && (S.plan.kind === 'pull' || S.plan.kind === 'bookTurn')) || bookInHand() ? 1 : 0; anim.lift = S.lift; setLift(holder, anim.lift); return; }
+  if (S.source === 'box' && S.look === 'washer' && S.style === 'top' && dv('wact') === 'load' && S.mode === 'use' && holder.userData.canopy) { refresh(); Object.assign(anim, { phase: 'wait', t: 0, reach: 0, pour: 0 }); return; } // a top loader: the lid lifts first, then the arms go in
   if (furn() === 'coffee' && S.mode === 'use') { // show the lift-up: top goes up, then the hand reaches it
     if (!S.lift) { S.lift = 1; refresh(); }
     anim.lift = 0; setLift(holder, 0);
@@ -19453,7 +19456,7 @@ function stepAnim(dt) {
   }
   if (anim.phase === 'idle') return;
   anim.t += dt;
-  if (anim.phase === 'wait') { if (Math.abs(S.lift - anim.lift) < 1e-3) { anim.phase = 'reach'; anim.t = 0; } return; }
+  if (anim.phase === 'wait') { if (Math.abs(S.lift - anim.lift) < 1e-3 && !(holder.userData.canopy && S.look === 'washer' && holder.userData.canopy.a < 1)) { anim.phase = 'reach'; anim.t = 0; } return; }
   if (anim.phase === 'unfold') { anim.open = reduceMotion ? 1 : Math.min(1, anim.t / (bookInHand() ? 2.6 : 1.3)); if (anim.open >= 1) anim.phase = 'idle'; return; }
   if (anim.phase === 'reach') {
     const k = clamp(anim.t / 0.9, 0, 1);
@@ -19514,7 +19517,7 @@ function toiletLidStep(dt) {
 /* an umbrella's canopy: Play opens a closed one, folds an open one (a parasol); back to rest undoes it. cp.a is kept on the rig, so a rebuild mid-way starts where Play left it */
 function canopyStep(dt) {
   const cp = holder.userData.canopy; if (!cp) return;
-  const want = anim.played ? 1 : 0; if (cp.a === undefined) cp.a = want;
+  const want = anim.played && !(cp.afterReach && (anim.phase === 'reach' || anim.reach < 1)) ? 1 : 0; if (cp.a === undefined) cp.a = anim.played ? 1 : 0; // afterReach: a phone slid or swung open only once it is up in the hand
   cp.a = reduceMotion ? want : cp.a + Math.sign(want - cp.a) * Math.min(Math.abs(want - cp.a), dt / (cp.dur || 1.6));
   if (cp.last === cp.a) return; cp.last = cp.a; const e = cp.a * cp.a * (3 - 2 * cp.a); cp.set(cp.fold ? 1 - e : e);
 }

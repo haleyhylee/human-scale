@@ -825,7 +825,7 @@ function slidephoneGeo(group, W, D, H) { // closed in the hand: the screen half 
   ot(fitUV(new THREE.PlaneGeometry(sw, sh)).rotateY(sf < 0 ? Math.PI : 0).translate(0, H * 0.58, fz), scr); // the screen (your image, if you gave one)
   ot(new THREE.BoxGeometry(W * 0.22, 0.0015, 0.001).translate(0, H * 0.93, fz), dark); // the earpiece slot
   for (const sx of [-1, 1]) ot(new RoundedBoxGeometry(W * 0.2, 0.006, 0.0014, 2, 0.0006).translate(sx * W * 0.26, H * 0.17, fz), dark); // call / end keys under the screen
-  const set = (e) => { top.position.y = sl * e; }; group.userData.canopy = { set, dur: 0.6 }; set(typeof anim !== 'undefined' && anim.played ? 1 : 0); // Play: the screen half slides up
+  const set = (e) => { top.position.y = sl * e; }; group.userData.canopy = { set, dur: 0.6, afterReach: true }; set(typeof anim !== 'undefined' && anim.played ? 1 : 0); // Play: the screen half slides up
 }
 const SLIDE_FACE = 1; /* the screen half on the front (+z), which the phone hold turns to the eyes, as with the flip and folder phones */
 /* an old folder (clamshell) phone: closed in the hand with a small square screen on its lid; Play swings the lid up on its hinge, baring the keypad and the big inner screen */
@@ -847,7 +847,7 @@ function folderphGeo(group, W, D, H) {
   const scr = userImgMat('screen', sw, sh) || new THREE.MeshBasicMaterial({ map: texOnce('folderScr', 128, 160, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#24406b'); g.addColorStop(1, '#6fa8d8'); x.fillStyle = g; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.font = '600 30px sans-serif'; x.textAlign = 'center'; x.fillText('12:30', w / 2, 64); x.font = '400 14px sans-serif'; x.fillText('MON 22 DEC', w / 2, 88); x.fillRect(0, 0, w, 12); x.fillStyle = '#24406b'; x.fillRect(4, 3, 40, 6); }) });
   ol(fitUV(new THREE.PlaneGeometry(sw, sh)).rotateX(Math.PI).translate(0, -lh * 0.5, iz), scr); // turned over: it reads upright once the lid is swung open
   ol(new THREE.BoxGeometry(W * 0.24, 0.0015, 0.001).translate(0, -lh * 0.9, iz), dark); // at the lid's far end: the top, once open
-  const set = (e) => { lid.rotation.x = -deg(162) * e; }; group.userData.canopy = { set, dur: 0.7 }; set(typeof anim !== 'undefined' && anim.played ? 1 : 0); // Play: the lid swings up and back
+  const set = (e) => { lid.rotation.x = -deg(162) * e; }; group.userData.canopy = { set, dur: 0.7, afterReach: true }; set(typeof anim !== 'undefined' && anim.played ? 1 : 0); // Play: the lid swings up and back
 }
 DETAIL.folderph = [MAT_ROW];
 NEWK.add('folderph'); NEWGEO.folderph = folderphGeo;
