@@ -561,9 +561,9 @@ DETAIL.dumbbell = [];
 NEWK.add('dumbbell'); NEWGEO.dumbbell = dumbbellGeo;
 /* a cast kettlebell on the floor: the ball with a flat base, the handle's horns rising into the arch */
 function kbellGeo(group, W, D, H) {
-  const own = meshIn(group), cz = -D / 2, R = W / 2, cy = R * 0.92, m = new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.5, metalness: 0.15 });
+  const own0 = meshIn(group), KX = 0.02, own = (g, m) => own0(g.translate(KX, 0, 0), m), cz = -D / 2, R = W / 2, cy = R * 0.92, m = new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.5, metalness: 0.15 });
   own(new THREE.SphereGeometry(R, 40, 24, 0, Math.PI * 2, 0, Math.PI * 0.86).translate(0, cy, cz), m); own(new THREE.CircleGeometry(R * Math.sin(Math.PI * 0.86), 40).rotateX(-Math.PI / 2).translate(0, 0.001, cz), m); // the bell, its flat foot
-  const tr = Math.max(0.012, W * 0.085), hw = R * 0.78, top = H - tr, base = cy + R * 0.55, c = new THREE.CatmullRomCurve3([new V3(-hw, base, 0), new V3(-hw * 1.02, (base + top) / 2 + 0.01, 0), new V3(-hw * 0.7, top - 0.004, 0), new V3(0, top, 0), new V3(hw * 0.7, top - 0.004, 0), new V3(hw * 1.02, (base + top) / 2 + 0.01, 0), new V3(hw, base, 0)]);
+  const tr = kbTube(), hw = R * 0.95, top = H - tr, base = cy + R * 0.45, c = new THREE.CatmullRomCurve3([new V3(-hw * 0.92, base, 0), new V3(-hw, (base + top) / 2, 0), new V3(-hw * 0.9, top - 0.012, 0), new V3(-hw * 0.6, top, 0), new V3(0, top, 0), new V3(hw * 0.6, top, 0), new V3(hw * 0.9, top - 0.012, 0), new V3(hw, (base + top) / 2, 0), new V3(hw * 0.92, base, 0)]); // a wide window: the whole hand fits in it
   own(new THREE.TubeGeometry(c, 48, tr, 14).translate(0, 0, cz), m); // the handle
   const lab = new THREE.MeshStandardMaterial({ color: 0xf2f2f2, roughness: 0.6 }); own(new THREE.CircleGeometry(R * 0.22, 32).translate(0, cy, 0.0006 + cz + R - 0.0006).translate(0, 0, 0), lab); // the weight disc on its face
 }
