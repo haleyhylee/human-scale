@@ -423,6 +423,11 @@ function fspaGeo(group, W, D, H) {
   for (const s of [-1, 1]) for (let i = 0; i < 2; i++) own(new THREE.CylinderGeometry(0.018, 0.018, W * 0.18, 16).rotateZ(Math.PI / 2).translate(s * W * 0.18, 0.055, cz - D * 0.12 + i * D * 0.24), new THREE.MeshStandardMaterial({ color: 0xe8e8e4, roughness: 0.6 })); // the rollers under each foot
   own(new RoundedBoxGeometry(W * 0.4, 0.012, 0.05, 2, 0.005).translate(0, H + 0.004, -0.03), darkM()); own(new THREE.PlaneGeometry(0.04, 0.016).rotateX(-Math.PI / 2).translate(-W * 0.08, H + 0.0105, -0.03), glowM(0x7fd0ff, 0.8));
   group.userData.ctrlPt = new V3(W * 0.08, H + 0.011, -0.03);
+  if (typeof fspaSit === 'function' && fspaSit()) { const wood = new THREE.MeshStandardMaterial({ color: 0xa8774a, roughness: 0.6 }), ff = fspaFit(S.A), z = ff.hip - 0.03, h = ff.seat; // the low wooden stool it is used from, a towel by it
+    own(new THREE.CylinderGeometry(0.15, 0.145, 0.032, 40).translate(0, h - 0.016, z), wood); own(new THREE.TorusGeometry(0.148, 0.006, 8, 40).rotateX(Math.PI / 2).translate(0, h - 0.004, z), wood);
+    for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + i * Math.PI / 2; own(rodGeo(new V3(Math.cos(a) * 0.1, h - 0.03, z + Math.sin(a) * 0.1), new V3(Math.cos(a) * 0.14, 0, z + Math.sin(a) * 0.14), 0.014), wood); }
+    own(new THREE.TorusGeometry(0.115, 0.008, 8, 40).rotateX(Math.PI / 2).translate(0, h * 0.35, z), wood); // its rung ring
+    own(new RoundedBoxGeometry(0.26, 0.04, 0.17, 3, 0.015).translate(W / 2 + 0.17, 0.02, cz + 0.02), new THREE.MeshStandardMaterial({ color: 0xf2efe8, roughness: 1 })); } // a folded towel on the floor beside the spa
 }
 DETAIL.fspa = [];
 

@@ -1473,6 +1473,10 @@ const lieHipOff = (A, def) => { const sl = sunLay(), a = sl.a, t = sl.t || 0, d1
 const lieHeadS = (A, off) => { const sl = sunLay(), a = sl.a; return ((sl.t || 0) + 0.055 * A.H) * Math.sin(a) - off * Math.cos(a) + 0.43 * A.H; }; // how far up the rest from its hinge the head lies
 const sunFlex = () => -(90 - (sunLay().a * 180) / Math.PI); // the trunk laid back along the back rest: 90° back when it is flat
 const patioChairZ = () => -S.d / 2000 + Math.max(S.w, S.d) / 2000 + 0.28; // the front chair's middle (product's own frame)
+const FSPA_HIP = 0.3, FSPA_STOOL = 0.42; // a foot spa is used sitting on a low stool in front of it (m, product frame)
+/* fitted to the body: the stool no higher than the knee hollow over the rollers, the hips back so the shins drop into the basin, the feet in its middle (a child's nearer its front) */
+const fspaFit = (A) => { const k = S.scale || 1, D = S.d / 1000; if (!A || !A.thigh) return { seat: FSPA_STOOL, hip: FSPA_HIP, feet: -D / 2 }; const seat = clamp((A.shank + A.ankleY) / k + 0.055, 0.25, FSPA_STOOL), fz = A.thigh / k + 0.06, hip = Math.max(0.2, -D / 2 + fz), feet = clamp(hip - fz, -D / 2, -0.08); return { seat, hip, feet }; };
+const fspaSit = () => S.source === 'box' && S.look === 'fspa' && S.mode === 'use' && !carried() && S.place === 'floor';
 const saunaSit = () => S.source === 'box' && (S.look === 'hsauna' || S.look === 'sauna') && S.mode === 'use' && !carried() && S.place === 'floor';
 const boothSit = () => S.source === 'box' && S.look === 'booth' && S.mode === 'use' && !carried() && S.place === 'floor';
 const planeSit = () => S.source === 'box' && ['plane', 'planeF', 'theatre'].includes(S.look) && !(S.look === 'planeF' && planeFPos() !== 'seat') && S.mode === 'use' && !carried() && S.place === 'floor';
@@ -1486,6 +1490,7 @@ function seatSpecial(A) { // set the seat up for these two; true when done
   if (saunaSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: (S.look === 'sauna' ? SAUNA.seat : HSAUNA.seat) * k, hipZ: 0, seatEdge: 0.22 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // on the stool or the bench inside
   if (rifleSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: rifleSeat(A), hipZ: 0, seatEdge: 0.15 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // on the stool behind the bench
   if (easelSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: EASEL_STOOL * k, hipZ: 0, seatEdge: 0.15 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // on the tall stool at the easel
+  if (fspaSit()) { const f = fspaFit(A); Object.assign(A, { seated: true, chair: 'product', seatTop: f.seat * k, hipZ: 0, seatEdge: 0.15 * k, seatRound: null, footrest: { y: 0.075 * k, z: (f.hip - f.feet) * k }, lounge: false, parked: false }); return true; } // on the stool, both feet down in the basin on its rollers (nobody stands in a foot spa)
   if (vanSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: VAN_STOOL * k, hipZ: 0, seatEdge: 0.15 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // on the stool at the vanity
   if (foldSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: (S.h / 1000 * 0.56 + 0.005) * k, hipZ: 0, seatEdge: 0.2 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // on the padded seat
   if (campSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: (S.h / 1000 * 0.45 - 0.035) * k, hipZ: 0, seatEdge: 0.36 * k, seatRound: null, footrest: null, lounge: false, parked: false, headRecline: deg(5) }); return true; } // in the sagging seat, the head back with the body (not bowed)
@@ -1512,7 +1517,8 @@ function placeSpecial() { // after the usual layout: on the lounger's cushion wi
   else if (rifleSit()) at = new V3(rifleHipX(), 0, rifleHipZ()); // on the stool, the shoulder to the butt
   else if (easelSit()) at = new V3(0, 0, 0.36 * S.scale); // on the stool, facing the canvas
   else if (S.source === 'box' && S.look === 'easel' && S.mode === 'use' && S.place === 'floor') at = new V3(0, 0, 0.3 * S.scale); // standing back from the canvas, an arm's length to paint
-  else if (vanSit()) at = new V3(0, 0, 0.4 * S.scale); // on the stool, facing the mirror
+  else if (vanSit()) at = new V3(0, 0, 0.4 * S.scale);
+  else if (fspaSit()) at = new V3(0, 0, fspaFit(S.A).hip * S.scale); // on the stool, facing the spa // on the stool, facing the mirror
   else if (foldSit()) { at = new V3(0, 0, -0.21 * S.scale); ry = 0; } // the hips at the back of the seat, facing out
   else if (campSit()) { at = new V3(0, 0, -S.d / 1000 + CAMP.zs + 0.02 + 0.074 * S.A.H / S.scale); ry = 0; } // the back against the sling's back (the hips as far ahead of it as this body is deep behind them), facing out
   else if (patioSit()) at = new V3(0, 0, patioChairZ() + 0.09); // the hips a little back on the seat
@@ -1627,7 +1633,7 @@ function foldchairGeo(group, W, D, H) {
 DETAIL.foldchair = [{ k: 'fold', ko: '상태', en: 'State', opts: [['open', '펼침', 'Open'], ['fold', '접힘', 'Folded']], def: 'open', apply: true }];
 const foldSit = () => S.source === 'box' && S.look === 'foldchair' && S.mode === 'use' && S.place === 'floor' && dv('fold') !== 'fold';
 NEWK.add('rollator'); NEWK.add('foldchair'); NEWGEO.rollator = rollatorGeo; NEWGEO.foldchair = foldchairGeo;
-const restSit = () => planeSit() || campSit() || foldSit() || vanSit() || (S.source === 'box' && ['display', 'dispwall'].includes(S.look) && S.mode === 'use'); // also: stood looking at a display, nothing to reach for // sat in the product chair itself: the hands rest on the thighs, the back upright
+const restSit = () => planeSit() || campSit() || foldSit() || vanSit() || (S.source === 'box' && S.look === 'fspa' && S.mode === 'use' && !carried()) || (S.source === 'box' && ['display', 'dispwall'].includes(S.look) && S.mode === 'use'); // also: stood looking at a display, nothing to reach for // sat in the product chair itself: the hands rest on the thighs, the back upright
 
 /* ---------- batch I: CD players, a turntable, a ring binder, display stands, a vanity ---------- */
 const PAPER_COLS = [0xf2d7c9, 0xcfe0e8, 0xe9e3c8, 0xd9d0e6, 0xf4f1ea, 0xc9dccb, 0xe8c4c4, 0x2f3a4a];
