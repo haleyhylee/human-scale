@@ -679,7 +679,7 @@ const PRESETS = {
   rboxS: { name: '제품 박스 S', en: 'Retail box S', shape: 'box', look: 'rbox', w: 90, d: 60, h: 160, place: 'hand', face: 'front', ctrl: 80, action: 'press', noCtrl: true },
   rboxM: { name: '제품 박스 M', en: 'Retail box M', shape: 'box', look: 'rbox', w: 200, d: 100, h: 280, place: 'hand', face: 'front', ctrl: 140, action: 'press', noCtrl: true },
   rboxL: { name: '제품 박스 L', en: 'Retail box L', shape: 'box', look: 'rbox', w: 400, d: 200, h: 520, place: 'hand', face: 'front', ctrl: 260, action: 'press', noCtrl: true },
-  swheel: { name: '레이싱 휠', en: 'Racing wheel', shape: 'box', look: 'swheel', w: 300, d: 320, h: 300, place: 'desk', face: 'front', ctrl: 150, action: 'press', posture: 'sit', noHand: true }, // clamped to the desk edge
+  swheel: { name: '레이싱 휠', en: 'Racing wheel', shape: 'box', look: 'swheel', w: 300, d: 320, h: 300, place: 'table', face: 'front', ctrl: 150, action: 'press', posture: 'sit', noHand: true }, // clamped to the desk edge
   pentabS: { name: '펜 태블릿 S', en: 'Pen tablet S', shape: 'box', look: 'pentab', style: 'pad', w: 200, d: 160, h: 9, place: 'desk', face: 'top', ctrl: 9, action: 'press', posture: 'sit' },
   pentabM: { name: '펜 태블릿 M', en: 'Pen tablet M', shape: 'box', look: 'pentab', style: 'pad', w: 280, d: 190, h: 9, place: 'desk', face: 'top', ctrl: 9, action: 'press', posture: 'sit' },
   pentabD: { name: '액정 타블렛', en: 'Pen display', shape: 'box', look: 'pentab', style: 'display', w: 420, d: 300, h: 160, place: 'desk', face: 'top', ctrl: 80, action: 'press', posture: 'sit' }, // leaning back on its stand

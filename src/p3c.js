@@ -102,7 +102,7 @@ const tooBigFor = (p) => { if ((p === 'plinth' || p === 'air') && groundOnly()) 
   if (['table', 'desk', 'counter', 'vanity'].includes(p)) return H > 1200 || W > 2000 || (p === 'vanity' && (D > vanD() * 1000 + 60 || H > 700)); // a ledge: nothing much deeper than it
   return false; };
 const placeOk = (p) => !tooBigFor(p) && placeOk0(p);
-const placeOk0 = (p) => (p === 'air' && S.source === 'box' && NO_AIR.includes(S.look) ? false : null) ?? ((p === 'air' && S.supOff) || (p === 'wall' ? wallOk() : (kind() === 'free' ? !(p === 'hand' && S.noHand) && p !== 'back' : PLACE_OK[kind()].includes(p)))); // with its support hidden, anything floats where it stood
+const placeOk0 = (p) => (p === 'desk' && S.source === 'box' && S.look === 'swheel' ? false : null) ?? (p === 'air' && S.source === 'box' && NO_AIR.includes(S.look) ? false : null) ?? ((p === 'air' && S.supOff) || (p === 'wall' ? wallOk() : (kind() === 'free' ? !(p === 'hand' && S.noHand) && p !== 'back' : PLACE_OK[kind()].includes(p)))); // with its support hidden, anything floats where it stood
 const PL = () => (S.supOff && S.supPrev) || S.place; // where it stands for the person's sake: under a hidden support, where it stood
 const OFOOT = { r0: 0.2, r1: 0.275 }; // the office chair's footrest ring: inner and outer radius (m), round the gas column
 const chairTable = () => S.source === 'box' && isFurniture() && (furn() === 'office' ? 'desk' : furn() === 'stool' ? 'btable' : null); // a chair or stool set at its own desk or bar table: the support button takes that away
@@ -6555,7 +6555,7 @@ function planHands() {
       S.plan = { kind: 'bar2', hp, side: (s) => { const Fs = Fr(s); return { F: Fs, W: top.clone().addScaledVector(axH, (gp.topL ? s > 0 : s < 0) ? 0 : t2).sub(inHand(Fs, c)) }; } }; }
     else S.plan = { kind: 'bar', hp, F: F0, W: top.clone().sub(inHand(F0, c)), sh: { sdf3: sdfP } };
     S.pressLocal = top;
-  } else if (['rollator', 'luggage', 'trolley', 'stroller', 'cart', 'shoptrolley', 'wagon', 'boxcart', 'handtruck', 'umbrellaL', 'cane', 'golfclub', 'kick', 'rail', 'crutch', 'barre', 'conveyor'].includes(S.look) && S.source === 'box') { // the trolley handle's bar in an overhand grip, fingers wrapped round it (a stroller's in both hands)
+  } else if (['rollator', 'luggage', 'trolley', 'stroller', 'cart', 'shoptrolley', 'wagon', 'boxcart', 'handtruck', 'umbrellaL', 'cane', 'golfclub', 'kick', 'rail', 'crutch', 'barre', 'conveyor', 'swheel'].includes(S.look) && S.source === 'box') { // the trolley handle's bar in an overhand grip, fingers wrapped round it (a stroller's in both hands)
     const k = S.scale, bar = human.worldToLocal(controlWorld()), F = handFrame(new V3(0, -1, 0), new V3(0.05, -0.25, 1)), Zh = new V3().crossVectors(F.x, F.y).normalize();
     // the grip as made, in hand space: a suitcase's handle a rounded box 24 mm tall, 32 mm deep (corners 10 mm), a trolley's a 28 mm rod; it runs across the body
     const lug = S.look === 'luggage', rl = S.look === 'rail', hA = (rl ? Math.min(S.d / 1000, 0.07) / 2 : lug ? 0.016 : 0.014) * k, hB = (rl ? 0.0225 : lug ? 0.012 : 0.014) * k, hR = (rl ? 0.012 : lug ? 0.01 : 0.014) * k, toH = (v) => new V3(v.dot(F.x), v.dot(F.y), v.dot(Zh));
@@ -6566,6 +6566,17 @@ function planHands() {
     const hp = { f, ...thumbRest(HD, sdfBar, f, new V3(0.55, 0.45, -0.7), c.clone().add(new V3(0, -0.01, -0.03))) }; // the thumb round the bar's near side, off the end of the fist
     S.plan = { kind: 'bar', hp, F, W: bar.clone().sub(inHand(F, c)), sh: { sdf3: sdfBar } };
     if (S.look === 'stroller' || S.look === 'cart' || S.look === 'handtruck' || S.look === 'kick' || S.look === 'rail' || S.look === 'barre' || S.look === 'conveyor') { const gx = (S.look === 'rail' || S.look === 'barre' || S.look === 'conveyor' ? 0.21 : S.look === 'kick' ? S.w / 2000 - 0.06 : Math.min(0.2, (S.w / 1000) * 0.32)) * k; S.plan = { kind: 'bar2', hp, side: (s) => { const Fs = handFrame(new V3(0, -1, 0), new V3(-s * 0.05, -0.25, 1)); return { F: Fs, W: bar.clone().add(new V3(s * gx, 0, 0)).sub(inHand(Fs, c)) }; } }; } // a hand each side, shoulder-width apart
+    if (S.look === 'swheel' && holder.userData.swGrip) { // a racing wheel: a hand round the rim at nine and at three, palms in toward the hub, the fingers wrapped round the rim
+      product.updateMatrixWorld(true); const sg = holder.userData.swGrip, toHL = (v) => human.worldToLocal(holder.localToWorld(v.clone())), o0 = toHL(new V3()), tanH = toHL(sg.tan).sub(o0).normalize();
+      const gp = [toHL(sg.c.clone().add(new V3(sg.R, 0, 0))), toHL(sg.c.clone().add(new V3(-sg.R, 0, 0)))], hub = toHL(sg.c);
+      const Fr = (s) => { const g = gp.find((p) => Math.sign(p.x - hub.x) === s) || gp[0], inw = hub.clone().sub(g).setY(0).normalize(); return handFrame(inw.clone().multiplyScalar(0.85).add(new V3(0, 0, 0.25)).normalize(), new V3(0, -0.25, -1).addScaledVector(inw, 0.25).normalize()); };
+      const F0 = Fr(-1), Z0 = new V3().crossVectors(F0.x, F0.y).normalize(), to0 = (v) => new V3(v.dot(F0.x), v.dot(F0.y), v.dot(Z0));
+      const ax = to0(tanH).normalize(), rr = 0.019 * k, c2 = new V3(HD.palmT / 2 + rr + 0.0015, 0.55 * HD.palmLen, 0);
+      const sdf2 = (x, y, z) => { const q = new V3(x, y, z).sub(c2); q.addScaledVector(ax, -q.dot(ax)); return q.length() - rr; };
+      const f2 = HD.fingers.map((g) => solveClear({ sdf3: sdf2 }, new V3(0, g.y, g.z), UP, FAX, g.L, g.r, [95, 105, 85]));
+      const hp2 = { f: f2, ...thumbRest(HD, sdf2, f2, new V3(0.55, 0.45, -0.7), c2.clone().add(new V3(0, -0.01, -0.03))) };
+      S.plan = { kind: 'bar2', hp: hp2, side: (s) => { const Fs = Fr(s), g = gp.find((p) => Math.sign(p.x - hub.x) === s) || gp[0]; return { F: Fs, W: g.clone().sub(inHand(Fs, c2)) }; } };
+    }
     if (S.look === 'rollator' || S.look === 'crutch') { // its grips run fore and aft: each hand round one, palm down and in, the fingers curled round under it
       const gx = (S.look === 'crutch' ? (S.style === 'under' ? crutchUX(S.w / 1000, S.h / 1000, crutchGripY(S.h / 1000)) : S.w / 2000 - 0.025) : S.w / 2000 - 0.035) * k, trek = S.look === 'crutch' && (S.style === 'trek' || S.style === 'rope'), Fr = (s) => trek ? (S.style === 'rope' ? handFrame(new V3(-s * 0.3, 0, 1), new V3(-s, -0.25, 0.1)) /* a skipping rope: palms forward, the fingers curling in toward the body, the knuckles behind */ : handFrame(new V3(-s, 0, 0.1), new V3(s * 0.15, -0.25, 1))) : S.look === 'crutch' ? handFrame(new V3(s * 0.25, -1, 0), new V3(s, -0.25, -0.02)) : handFrame(new V3(-s * 0.35, -1, 0.05), new V3(-s * 0.7, -0.45, 0.55)), F0 = Fr(-1), Z0 = new V3().crossVectors(F0.x, F0.y).normalize(), to0 = (v) => new V3(v.dot(F0.x), v.dot(F0.y), v.dot(Z0));
       const ax = to0(trek ? UP.clone() : new V3(0, 0, 1)).normalize(), rr = (trek ? 0.017 : 0.016) * k, c2 = new V3(HD.palmT / 2 + rr + 0.0015, 0.55 * HD.palmLen, 0);

@@ -261,6 +261,7 @@ function swheelGeo(group, W, D, H) {
   for (const a of [0, Math.PI, -Math.PI / 2]) o(new RoundedBoxGeometry(R * 0.9, 0.03, 0.012, 2, 0.006).translate(R * 0.45, 0, 0).rotateZ(a), dk); // three spokes
   o(new THREE.CylinderGeometry(0.06, 0.06, 0.03, 32).rotateX(Math.PI / 2), dk); for (const x of [-0.035, 0.035]) o(new THREE.CylinderGeometry(0.007, 0.007, 0.006, 14).rotateX(Math.PI / 2).translate(x, 0.02, 0.018), new THREE.MeshStandardMaterial({ color: x < 0 ? 0xe0402e : 0x3ddc84 }));
   group.userData.ctrlPt = g.localToWorld(new V3(0, 0, 0.02));
+  group.userData.swGrip = { c: new V3(0, cy, bz + 0.19), R, tan: new V3(0, Math.cos(-0.25), Math.sin(-0.25)) }; // the rim's grips at nine and three, and the rim's run there (the wheel tilted back)
 }
 DETAIL.swheel = [];
 
