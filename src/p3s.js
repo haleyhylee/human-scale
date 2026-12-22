@@ -99,11 +99,11 @@ function pbankGeo(group, W, D, H) {
     for (let i = 0; i < 4; i++) own(new THREE.CircleGeometry(0.0012, 10).translate(-0.006 + i * 0.004, H * 0.9, 0.0002), led);
     return;
   }
-  const bh = Math.min(0.08, H * 0.36), bw = Math.min(0.04, W * 0.55), ph = H - bh - 0.006, pd = Math.min(0.0085, D * 0.45), pz = cz + (D - pd) / 2 - 0.001; // the stub, the phone above it (its back flush with the stub's back)
-  own(new RoundedBoxGeometry(bw, bh, D, 4, Math.min(0.009, D / 2.1)).translate(0, bh / 2, cz), mats.foam);
+  const bh = H, bw = W, PW = 0.075, ph = 0.16, pd = 0.0085, pz = cz + D / 2 - pd / 2 - 0.002; // the stub is the product (W x D x H); the phone plugged in above it stays a phone's size whatever the stub's
+  own(new RoundedBoxGeometry(bw, bh, D, 4, Math.min(0.009, D / 2.1, bw / 2.1)).translate(0, bh / 2, cz), mats.foam);
   own(new RoundedBoxGeometry(0.009, 0.007, 0.0034, 1, 0.0012).translate(0, bh + 0.0035, pz), mats.frame); // the plug, into the phone's port
-  own(new RoundedBoxGeometry(W, ph, pd, 4, Math.min(0.009, pd / 2.1)).translate(0, bh + 0.006 + ph / 2, pz), dk); // the phone
-  own(new THREE.PlaneGeometry(W - 0.006, ph - 0.008).translate(0, bh + 0.006 + ph / 2, pz + pd / 2 + 0.0002), new THREE.MeshPhysicalMaterial({ color: 0x0c0d0f, roughness: 0.08, clearcoat: 1 }));
+  own(new RoundedBoxGeometry(PW, ph, pd, 4, 0.0042).translate(0, bh + 0.006 + ph / 2, pz), dk); // the phone
+  own(new THREE.PlaneGeometry(PW - 0.006, ph - 0.008).translate(0, bh + 0.006 + ph / 2, pz + pd / 2 + 0.0002), new THREE.MeshPhysicalMaterial({ color: 0x0c0d0f, roughness: 0.08, clearcoat: 1 }));
   for (let i = 0; i < 4; i++) own(new THREE.CircleGeometry(0.0011, 10).translate(-0.006 + i * 0.004, bh * 0.35, 0.0002), led);
 }
 DETAIL.pbank = [];

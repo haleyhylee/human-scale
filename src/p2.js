@@ -540,7 +540,7 @@ const PRESETS = {
   tmeas: { name: '줄자', en: 'Tape measure', shape: 'box', look: 'tmeas', w: 32, d: 70, h: 70, place: 'hand', face: 'front', ctrl: 35, action: 'press', noCtrl: true },
   calc: { name: '계산기', en: 'Desk calculator', shape: 'box', look: 'calc', w: 150, d: 190, h: 32, place: 'desk', face: 'front', ctrl: 16, action: 'press', posture: 'sit' },
   pbankF: { name: '보조배터리 (일반형)', en: 'Power bank', shape: 'box', look: 'pbank', style: 'flat', w: 70, d: 15, h: 140, place: 'hand', face: 'front', ctrl: 70, action: 'press', noCtrl: true },
-  pbankP: { name: '보조배터리 (폰 하단 직결형)', en: 'Power bank, plug-in stub', shape: 'box', look: 'pbank', style: 'plug', w: 75, d: 20, h: 215, place: 'hand', face: 'front', ctrl: 107, action: 'press', noCtrl: true },
+  pbankP: { name: '보조배터리 (폰 하단 직결형)', en: 'Power bank, plug-in stub', shape: 'box', look: 'pbank', style: 'plug', w: 56, d: 22, h: 38, place: 'hand', face: 'front', ctrl: 19, action: 'press', noCtrl: true },
   spice: { name: '회전 양념통', en: 'Revolving spice rack', shape: 'box', look: 'spice', w: 220, d: 220, h: 280, place: 'table', face: 'front', ctrl: 140, action: 'press', posture: 'sit', noCtrl: true, noHand: true },
   phoneRot: { name: '다이얼 전화기', en: 'Rotary telephone', shape: 'box', look: 'deskphone', style: 'rotary', w: 220, d: 230, h: 130, place: 'table', face: 'front', ctrl: 65, action: 'press', posture: 'sit' },
   phonePush: { name: '버튼식 전화기', en: 'Push-button telephone', shape: 'box', look: 'deskphone', style: 'push', w: 220, d: 230, h: 130, place: 'table', face: 'front', ctrl: 65, action: 'press', posture: 'sit' },

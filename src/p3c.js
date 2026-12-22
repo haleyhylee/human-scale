@@ -5969,7 +5969,8 @@ function handKind() {
   if (box && S.look === 'remote') return S.style === 'pendant' ? 'grip' : 'face'; // a TV or AC remote lies in the palm like a phone, the thumb on its keys; a crane pendant: one hand round its body
   if (box && (S.look === 'dryer' || S.look === 'tapegun')) return 'grip';
   if (box && S.look === 'rose') return S.style === 'b100' ? 'box' : 'grip'; // one rose or a bouquet: one hand round the stems; a hundred: carried in both hands // a hair dryer: by its handle
-  if (box && S.look === 'dripbag') return 'grip'; /* a drip-bag box: one hand round it, like a tall block */
+  if (box && S.look === 'dripbag') return 'grip';
+  if (box && S.look === 'pbank' && S.style === 'plug') return 'grip'; /* the plug-in stub in the fist, the phone standing up out of it */ /* a drip-bag box: one hand round it, like a tall block */
   if (box && S.look === 'powerstrip') return 'grip'; // a power strip: one hand round the middle of the bar
   if (box && S.look === 'perfume') return 'palm'; // a perfume: stood on the open palm, shown, not hidden in a fist
   if (box && S.look === 'swimring') return P.W - 2 * P.D >= Math.max(S.A.chestW, S.A.hipW) + 0.01 ? 'tube' : 'box'; // too small to go on: carried in front on both palms // a swim ring or a buoy: worn round the waist, both hands holding it up from underneath
@@ -6907,6 +6908,7 @@ function handGoal(plan, s, P, sh) {
         const F = handFrame(new V3(0, -1, 0), d2);
         return { F, W: p2.at.clone().sub(inHand(F, p2.tip.clone().setZ(-p2.tip.z))), pole: new V3(0.55, -1, -0.35), hp: p2.hp }; // the left hand is the right one mirrored across its width
       }
+      if (S.look === 'pistol' && S.place === 'hand') { const F = handFrame(new V3(1, 0, 0), new V3(0.02, 0, 1)); return { F, W: new V3(sh.x + 0.04, sh.y + 0.01, sh.z + (A.upperArm + A.forearm) * 0.96), pole: new V3(-0.4, -1, 0), hp: plan.hp }; } // a target pistol: the shooting arm out straight at shoulder height, the muzzle toward the target ahead
       let F = handFrame(new V3(1, 0, 0), new V3(0.25, 0, 1)), W = S.place === 'hand' ? holdWrist(A, P) : null;
       if (W && waving() && anim.wave) { const a = deg(24) * anim.wave, c = Math.cos(a), sn = Math.sin(a), y = F.y.clone().multiplyScalar(c).addScaledVector(F.z, sn), z = F.z.clone().multiplyScalar(c).addScaledVector(F.y, -sn); F = { x: F.x, y, z, q: new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(F.x, y, z)) }; W = W.clone().add(new V3(0, 0.012 * Math.abs(anim.wave), 0.035 * anim.wave)); } // swung forward and back: the wrist flicks, the forearm goes with it a little
       return S.place === 'hand' ? showHold(plan, dryHold(plan, sip(plan, { F, W, pole: new V3(-0.35, -1, -0.6), hp: plan.hp }, P), P), P) : { F, W: S.cupLocal.clone().sub(inHand(F, plan.off)), pole: new V3(-0.55, -1, -0.35), hp: plan.hp };

@@ -399,13 +399,14 @@ function atargetGeo(group, W, D, H) {
 DETAIL.atarget = [MAT_ROW];
 /* a 10 m air pistol: an anatomical wooden grip with a palm shelf, the barrel and gas cylinder forward over it, open sights, a trigger guard */
 function pistolGeo(group, W, D, H) {
-  const own = meshIn(group), cz = -D / 2, wood = new THREE.MeshStandardMaterial({ color: 0x8a5a34, roughness: 0.6 }), steel = new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.35, metalness: 0.6 }), gt = H * 0.68;
+  const n0 = group.children.length, own = meshIn(group), cz = -D / 2, wood = new THREE.MeshStandardMaterial({ color: 0x8a5a34, roughness: 0.6 }), steel = new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.35, metalness: 0.6 }), gt = H * 0.68;
   const gr = own(new RoundedBoxGeometry(0.03, gt, 0.05, 3, 0.012), wood); gr.position.set(0, gt / 2, cz); gr.rotation.x = 0.18; // the grip, raked back
   own(new RoundedBoxGeometry(0.05, 0.012, 0.06, 2, 0.005).translate(-0.006, 0.012, cz + 0.008), wood); // the palm shelf
   const by = gt + 0.012, b0 = cz + 0.05, b1 = -D; own(new RoundedBoxGeometry(0.026, 0.035, b0 - b1, 2, 0.006).translate(0, by + 0.012, (b0 + b1) / 2), mats.foam); // the action and barrel shroud, in the product colour
   own(new THREE.CylinderGeometry(0.008, 0.008, b0 - b1 + 0.01, 14).rotateX(Math.PI / 2).translate(0, by + 0.04, (b0 + b1) / 2), steel); own(new THREE.CylinderGeometry(0.012, 0.012, (b0 - b1) * 0.65, 16).rotateX(Math.PI / 2).translate(0, by - 0.012, b1 + (b0 - b1) * 0.33), steel); // barrel, gas cylinder
   own(new THREE.BoxGeometry(0.02, 0.016, 0.01).translate(0, by + 0.055, b0 - 0.005), steel); own(new THREE.BoxGeometry(0.004, 0.014, 0.008).translate(0, by + 0.054, b1 + 0.01), steel); // rear and front sights
   own(new THREE.TorusGeometry(0.018, 0.003, 6, 20, Math.PI).rotateY(Math.PI / 2).rotateX(Math.PI).translate(0, by - 0.002, cz - 0.03), steel); own(new THREE.BoxGeometry(0.004, 0.02, 0.006).translate(0, by - 0.012, cz - 0.03), steel); // trigger guard, trigger
+  for (const m of group.children.slice(n0)) { m.updateMatrix(); m.geometry.applyMatrix4(m.matrix); m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.scale.set(1, 1, 1); m.geometry.translate(0, 0, -cz).rotateY(-Math.PI / 2).translate(0, 0, cz); } /* turned a quarter about the grip: in the fist the muzzle points ahead, the way the person faces, never back at them */
 }
 DETAIL.pistol = [MAT_ROW];
 /* a target rifle on the bench: 50 m smallbore (aperture sights) or a 300 m long-range rifle (scope, bipod), resting on a sandbag on a shooting table */
