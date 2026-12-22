@@ -3748,8 +3748,17 @@ function wagonGeo(group, W, D, H) {
 /* a folding box cart: a ribbed crate on four casters, the telescopic handle out of its back */
 function boxCartGeo(group, W, D, H) {
   const own = meshIn(group), al = new THREE.MeshStandardMaterial({ color: 0xc9ccd0, metalness: 0.7, roughness: 0.3 }), hb = luggageHandle() / S.scale, cr = 0.03, y0 = cr * 2 + 0.02, cz = -D / 2;
-  own(new RoundedBoxGeometry(W, H - y0, D, 3, 0.012).translate(0, (y0 + H) / 2, cz), mats.foam); // the crate
-  own(new THREE.BoxGeometry(W - 0.03, 0.004, D - 0.03).translate(0, H + 0.001, cz), new THREE.MeshStandardMaterial({ color: 0x3a3936, roughness: 1 })); // its open top, the inside in shadow
+  { const t = 0.008, ch = H - y0, yc = y0 + ch / 2, inner = Object.assign(mats.foam.clone(), { color: mats.foam.color.clone().multiplyScalar(0.72) }); // the crate, open at the top: four ribbed walls and a floor, the inside a shade darker
+    for (const sx of [-1, 1]) own(new RoundedBoxGeometry(t, ch, D, 2, 0.003).translate(sx * (W / 2 - t / 2), yc, cz), mats.foam);
+    for (const sz of [-1, 1]) own(new RoundedBoxGeometry(W - 2 * t, ch, t, 2, 0.003).translate(0, yc, cz + sz * (D / 2 - t / 2)), mats.foam);
+    own(new RoundedBoxGeometry(W - 2 * t, t, D - 2 * t, 2, 0.003).translate(0, y0 + t / 2, cz), mats.foam);
+    for (const sx of [-1, 1]) own(new THREE.PlaneGeometry(D - 2 * t, ch - t).rotateY(-sx * Math.PI / 2).translate(sx * (W / 2 - t - 0.0006), yc + t / 2, cz), inner);
+    for (const sz of [-1, 1]) own(new THREE.PlaneGeometry(W - 2 * t, ch - t).rotateY(sz > 0 ? Math.PI : 0).translate(0, yc + t / 2, cz + sz * (D / 2 - t - 0.0006)), inner);
+    own(new THREE.PlaneGeometry(W - 2 * t, D - 2 * t).rotateX(-Math.PI / 2).translate(0, y0 + t + 0.0006, cz), inner);
+    for (let i = 0; i < 5; i++) own(new THREE.BoxGeometry(W - 2 * t - 0.02, 0.003, 0.006).translate(0, y0 + t + 0.0015, cz - (D - 0.08) / 2 + i * (D - 0.08) / 4), mats.trim); // the floor ribs
+    for (const sx of [-1, 1]) own(new THREE.BoxGeometry(0.003, 0.004, D - 0.04).translate(sx * (W / 2 - t - 0.0015), y0 + ch * 0.5, cz), mats.trim); // the fold hinges along the inside of the long walls
+    for (const sx of [-1, 1]) own(new RoundedBoxGeometry(0.014, 0.012, D + 0.006, 2, 0.004).translate(sx * (W / 2 - 0.004), H - 0.006, cz), mats.foam);
+    for (const sz of [-1, 1]) own(new RoundedBoxGeometry(W + 0.006, 0.012, 0.014, 2, 0.004).translate(0, H - 0.006, cz + sz * (D / 2 - 0.004)), mats.foam); } // the stiff top rim round the opening
   for (let i = 0; i < 9; i++) for (const sx of [-1, 1]) own(new THREE.BoxGeometry(0.004, (H - y0) * 0.55, 0.012).translate(sx * (W / 2 + 0.001), y0 + (H - y0) * 0.4, -0.04 - i * (D - 0.08) / 8), mats.trim); // the ribs on its sides
   own(new RoundedBoxGeometry(W * 0.34, 0.03, 0.006, 2, 0.002).translate(0, H - 0.06, -D - 0.002), mats.trim); // the hand slot
   for (const sx of [-1, 1]) for (const z of [-0.04, -D + 0.04]) { own(new THREE.CylinderGeometry(cr, cr, 0.022, 20).rotateZ(Math.PI / 2).translate(sx * (W / 2 - 0.05), cr, z), mats.tire); own(new THREE.BoxGeometry(0.03, 0.03, 0.03).translate(sx * (W / 2 - 0.05), cr * 2 + 0.005, z), mats.trim); }
