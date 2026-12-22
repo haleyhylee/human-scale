@@ -6637,6 +6637,14 @@ function planHands() {
 const frontButton = () => S.look === 'purifier' && S.source === 'box' && S.shape === 'box'; // a water purifier's button sits on its front, just above the faucet
 const buttonPoint = () => (frontButton() ? new V3(0, ctrlM() + 0.048, 0.0025) : new V3(0, dims().H + 0.0015, -Math.min(0.03, dims().D * 0.3))); // the dispense button (product frame)
 /* where each hand goes for the current plan (body frame), or null to leave it resting */
+/* sunk in a beanbag: how far back (°, as a negative lean) the body lies until its back meets the bag's raised rear, from the bag's own surface */
+function beanLean() {
+  const A = S.A, k = S.scale, P = dims(), W = P.W / k, D = P.D / k, H = P.H / k, top = Math.max(H + 0.55, 0.72), lip = H + 0.12, hEq = Math.min(0.2, 0.45 * lip);
+  const surf = (zw) => { const zn = (zw + D / 2) / (D / 2); if (zn <= -1 || zn >= 1) return 0; const back = smooth01((0.15 - zn) / 1.1), ht = lip + (top - lip) * back * back - (lip - H) * Math.exp(-(((zn - 0.15) / 0.42) ** 2)); return hEq + (ht - hEq) * Math.sqrt(Math.sqrt(1 - zn * zn)); };
+  const py = (A.seatTop + 0.055 * A.H) / k, hz = A.hipZ / k, db = 0.06 * A.H / k;
+  for (let a = 0; a <= 50; a += 2) { const r = deg(a); for (let t = 0.12 * A.H / k; t <= A.torso / k; t += 0.02) { const zb = hz - t * Math.sin(r) - db * Math.cos(r), yb = py + t * Math.cos(r) - db * Math.sin(r); if (surf(zb) >= yb) return -a; } }
+  return -50;
+}
 /* sunk in a beanbag: the top of its surface beside the hips (body frame), for the hands to lie on */
 function loungeTop(x, z) {
   if (!product.children.length) return null;
