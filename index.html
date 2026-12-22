@@ -14959,13 +14959,20 @@ function birdcageGeo(group, W, D, H) {
   const off = stand ? 0.15 : 0, cg = new THREE.Group(); cg.position.z = -off; group.add(cg); const Dc = D - off, own = meshIn(cg), K = kit(cg, wm), cz = -Dc / 2; // on its stand the cage sits back, the table's front edge before it
   own(new RoundedBoxGeometry(W, bh, Dc, 3, 0.012).translate(0, y0 + bh / 2, cz), mats.foam); // the tray base
   own(new RoundedBoxGeometry(W * 0.86, 0.004, 0.003, 1, 0.001).translate(0, y0 + bh * 0.4, 0.0015), M.dark); // the drawer's seam
-  const yb = y0 + bh, yt = y0 + ch, dw = Math.min(0.17, W * 0.42), dh = Math.min(0.2, (yt - yb) * 0.4), dyb = yb + Math.max(0.03, (yt - yb) * 0.28);
+  const dome = dv('ctop') === 'dome', dH = dome ? Math.min((W - 0.01) * 0.34, ch * 0.32) : 0; // a dome top: the walls stop lower and a vault of arched bars rises over them to the same overall height
+  const yb = y0 + bh, yt = y0 + ch - dH, dw = Math.min(0.17, W * 0.42), dh = Math.min(0.2, (yt - yb) * 0.4), dyb = yb + Math.max(0.03, (yt - yb) * 0.28);
   barsBox(K, W - 0.01, Dc - 0.01, yb, yt, 0.025, r, (x, f) => f === 'f' && Math.abs(x) < dw / 2 - 0.004);
   for (const f of [0.35, 0.7]) { const y = yb + (yt - yb) * f; K.rod(new V3(-W / 2 + 0.005, y, -0.005), new V3(W / 2 - 0.005, y, -0.005), r * 1.3); K.rod(new V3(-W / 2 + 0.005, y, -Dc + 0.005), new V3(W / 2 - 0.005, y, -Dc + 0.005), r * 1.3); } // rails part way up
   for (let x = -dw / 2; x <= dw / 2 + 0.001; x += dw / Math.round(dw / 0.025)) { K.rod(new V3(x, dyb + dh + 0.004, -0.005), new V3(x, yt, -0.005), r); K.rod(new V3(x, yb, -0.005), new V3(x, dyb - 0.004, -0.005), r); } // bars over and under the door's opening
   for (const y of [dyb - 0.004, dyb + dh + 0.004]) K.rod(new V3(-dw / 2 - 0.004, y, -0.005), new V3(dw / 2 + 0.004, y, -0.005), r * 1.6);
   for (const x of [-dw / 2 - 0.006, dw / 2 + 0.006]) K.rod(new V3(x, dyb - 0.004, -0.0005), new V3(x, Math.min(yt, dyb + 2 * dh + 0.01), -0.0005), r * 1.2); // the guides the door slides up in
-  own(new RoundedBoxGeometry(W - 0.004, 0.012, Dc - 0.004, 2, 0.004).translate(0, yt + 0.006, cz), dark); own(new THREE.TorusGeometry(0.03, 0.004, 8, 28).translate(0, yt + 0.042, cz), dark); own(new THREE.CylinderGeometry(0.006, 0.006, 0.014, 10).translate(0, yt + 0.012, cz), dark); // the flat top and its ring
+  if (!dome) { own(new RoundedBoxGeometry(W - 0.004, 0.012, Dc - 0.004, 2, 0.004).translate(0, yt + 0.006, cz), dark); own(new THREE.TorusGeometry(0.03, 0.004, 8, 28).translate(0, yt + 0.042, cz), dark); own(new THREE.CylinderGeometry(0.006, 0.006, 0.014, 10).translate(0, yt + 0.012, cz), dark); } // the flat top and its ring
+  else { const w2 = (W - 0.01) / 2, z1 = -(Dc - 0.01), arcY = (x) => yt + dH * Math.sqrt(Math.max(0, 1 - (x / w2) ** 2)), nW = Math.max(2, Math.round((W - 0.01) / 0.025)), nD = Math.max(2, Math.round((Dc - 0.01) / 0.025)); // the dome: a barrel vault over the cage
+    const arch = (z, rr) => { const pts = []; for (let i = 0; i <= 32; i++) { const t = Math.PI * i / 32; pts.push(new V3(-w2 * Math.cos(t), yt + dH * Math.sin(t), z)); } own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, rr, 6), wm); };
+    for (let i = 0; i <= nD; i += 2) arch((i / nD) * z1, i === 0 || i === nD ? r * 1.6 : r); if (nD % 2) arch(z1, r * 1.6); // arched ribs across it, heavier at the ends
+    for (const z of [0, z1]) for (let i = 1; i < nW; i++) { const x = -w2 + (i * 2 * w2) / nW; if (z === 0 && Math.abs(x) < dw / 2 - 0.004 && dyb + 2 * dh + 0.01 > yt) continue; K.rod(new V3(x, yt, z), new V3(x, arcY(x) - 0.001, z), r); } // the end walls' bars up into the arch
+    for (const th of [0.3, 0.6, 0.9, 1.2, Math.PI / 2, Math.PI - 1.2, Math.PI - 0.9, Math.PI - 0.6, Math.PI - 0.3]) K.rod(new V3(-w2 * Math.cos(th), yt + dH * Math.sin(th), 0), new V3(-w2 * Math.cos(th), yt + dH * Math.sin(th), z1), th === Math.PI / 2 ? r * 1.6 : r); // the rails along the vault
+    own(new THREE.CylinderGeometry(0.006, 0.006, 0.016, 10).translate(0, yt + dH + 0.007, cz), dark); own(new THREE.TorusGeometry(0.03, 0.004, 8, 28).translate(0, yt + dH + 0.046, cz), dark); } // the hanging ring on its crown
   const door = new THREE.Group(); door.position.set(-dw / 2, dyb, 0.004); cg.add(door); const KR = kit(door, wm); KR.rod(new V3(0, 0, 0), new V3(dw, 0, 0), r * 1.6); KR.rod(new V3(0, dh, 0), new V3(dw, dh, 0), r * 1.6); for (let x = 0; x <= dw + 0.001; x += dw / Math.round(dw / 0.025)) KR.rod(new V3(x, 0, 0), new V3(x, dh, 0), r); // the door: it slides up in front of the bars over it
   meshIn(door)(new RoundedBoxGeometry(0.03, 0.008, 0.01, 2, 0.003).translate(dw / 2, 0.002, 0.006), dark); // its lift tab
   const dmax = Math.min(dh * 0.9, yt - dyb - dh - 0.01); group.userData.canopy = { set: (e) => { door.position.y = dyb + dmax * e; }, dur: 0.8 };
@@ -14988,6 +14995,7 @@ function dogstepGeo(group, W, D, H) {
   own(new RoundedBoxGeometry(W - 0.03, 0.004, top - 0.03, 2, 0.002).translate(0, H + 0.008, -sl - top / 2), pad); // the landing's pad
   group.userData.palmPt = new V3(0, H + 0.012, -sl - top / 2);
 }
+DETAIL.birdcage = [{ k: 'ctop', ko: '윗면', en: 'Top', opts: [['flat', '평평', 'Flat'], ['dome', '돔', 'Dome']], def: 'flat' }];
 for (const k of ['hamster', 'birdcage', 'dogstep']) NEWK.add(k);
 Object.assign(NEWGEO, { hamster: hamsterGeo, birdcage: birdcageGeo, dogstep: dogstepGeo });
 
