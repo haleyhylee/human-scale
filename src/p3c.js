@@ -3334,7 +3334,7 @@ function wokGeo(group, W, D, H) {
   own(new THREE.CylinderGeometry(0.011, 0.013, 0.07, 18).rotateX(Math.PI / 2 - deg(12)).translate(...at(0.035).toArray()), steel); // the steel socket
   own(new RoundedBoxGeometry(0.032, 0.03, 0.012, 2, 0.004).translate(0, y0 - 0.002, z0 - 0.002), steel); // its riveted plate on the wall
   { const a = at(0.07), b = at(hl - 0.012), L = a.distanceTo(b); own(new THREE.CapsuleGeometry(0.0145, L - 0.029, 6, 18).rotateX(Math.PI / 2 - deg(12)).translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2), hm); } // the wooden grip
-  { const hy = h * 0.8, hz = cz - R + 0.006; own(new THREE.TorusGeometry(0.024, 0.0042, 10, 32, Math.PI).rotateX(-Math.PI / 2 - deg(8)).translate(0, hy, hz), steel); } // the loop helper handle, over the far rim
+  { const hy = h * 0.8, uw = Math.pow((hy - 0.004) / (h - 0.004), 1 / 1.75), hz = cz - R * (0.26 + 0.74 * uw) + 0.002; /* its ends on the curving wall */ own(new THREE.TorusGeometry(0.024, 0.0042, 10, 32, Math.PI).rotateX(-Math.PI / 2 - deg(8)).translate(0, hy, hz), steel); } // the loop helper handle, over the far rim
   group.userData.handle = new V3(0, at(hl * 0.6 + 0.03).y, -0.06); group.userData.handleAxis = 'z'; group.userData.handleR = 0.0145; group.userData.handleRise = rise;
 }
 /* a saucepan: a pot's straight walls with a pour lip on each side, one long handle toward you (as a frying pan's, rising a little). The handle's
