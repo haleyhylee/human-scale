@@ -17324,34 +17324,34 @@ function cribGeo(group, W, D, H) {
    small in its lower half: a high forehead, closed eyelids bulging under a soft crease, full cheeks out wider than the jaw, a tiny upturned nose,
    a small mouth between two soft lips, a receding little chin. The sphere's poles sit under the ears and its seam over the crown, out of sight */
 function babyHeadGeo(hr) {
-  const g = new THREE.SphereGeometry(1, 256, 192).rotateX(Math.PI / 2), a = g.attributes.position, v = new V3(), G = (d2, s) => Math.exp(-d2 / (2 * s * s));
+  const g = new THREE.SphereGeometry(1, 256, 192).rotateX(Math.PI / 2), a = g.attributes.position, col = new Float32Array(a.count * 3), v = new V3(), G = (d2, s) => Math.exp(-d2 / (2 * s * s));
   for (let i = 0; i < a.count; i++) {
     v.fromBufferAttribute(a, i).normalize(); const u = v.x, f = v.y, w = v.z; // u: crown -1 .. chin +1; f: back -1 .. face +1; w: across
     let rx = 1.06, ry = 0.95, rz = 0.93; // the skull: longer crown to chin than it is wide
     const jaw = THREE.MathUtils.smoothstep(u, 0.25, 0.95); rz *= 1 - 0.24 * jaw; ry *= 1 - 0.1 * jaw * (1 - Math.max(0, f)); // the lower face narrows to the chin
     const occ = THREE.MathUtils.smoothstep(-u, 0.2, 0.9) * THREE.MathUtils.smoothstep(-f, -0.3, 0.6); rx *= 1 + 0.05 * occ; // the full back of the skull
-    let d = 0; const F = Math.max(0, f), fw = THREE.MathUtils.smoothstep(f, 0.2, 0.75); // only the front carries the face
+    let d = 0, dark = 0; const F = Math.max(0, f), fw = THREE.MathUtils.smoothstep(f, 0.2, 0.75); // only the front carries the face
     for (const s of [-1, 1]) {
-      d += 0.2 * G((u - 0.4) ** 2 + (w - s * 0.46) ** 2, 0.18) * THREE.MathUtils.smoothstep(f, 0.0, 0.6); // the full cheeks
-      const eu = u - 0.12, ew = w - s * 0.37; d -= 0.07 * G(eu * eu + ew * ew, 0.12) * fw; // the eye's soft hollow
-      d += 0.05 * G(eu * eu * 1.8 + ew * ew, 0.08) * fw; // the closed lid bulging in it
-      const cr = eu - 0.03 - 0.9 * ew * ew; d -= 0.04 * G(cr * cr, 0.02) * G(ew * ew, 0.12) * fw; // the lid's crease, a gentle downward curve, as asleep
-      d -= 0.01 * G((u - 0.3) ** 2 * 3 + (w - s * 0.2) ** 2, 0.09) * fw; // the soft fold from the nose down past the cheek
+      d += 0.16 * G((u - 0.4) ** 2 + (w - s * 0.44) ** 2, 0.19) * THREE.MathUtils.smoothstep(f, 0.0, 0.6); // the full cheeks, under and outside the eyes
+      const eu = u - 0.13, ew = w - s * 0.32;
+      d -= 0.05 * G(eu * eu + ew * ew, 0.13) * fw; // the eye's soft socket
+      d += 0.045 * G(eu * eu / 0.36 + ew * ew, 0.1) * fw; // the closed lid, an almond swelling in it
+      const sl = eu - 0.035 + 1.6 * ew * ew; d -= 0.032 * G(sl * sl, 0.017) * Math.exp(-((ew / 0.12) ** 6)) * fw; // the shut lids' seam along the lower edge, its middle sagging toward the cheek, fading at the corners
+      d += 0.012 * G((u + 0.03) ** 2 * 5 + (w - s * 0.32) ** 2, 0.1) * fw; // the faint brows
     }
-    d += 0.022 * G(u * u + w * w * 0.6, 0.18) * fw; // the forehead's gentle dome over the eyes
-    for (const s of [-1, 1]) d += 0.018 * G((u + 0.02) ** 2 * 4 + (w - s * 0.36) ** 2, 0.1) * fw; // the soft brows over them
-    const nu = u - 0.35; d += 0.1 * G(nu * nu * 2.2 + w * w * 1.1, 0.07) * fw; // the button nose
-    d += 0.012 * G((u - 0.25) ** 2 * 2 + w * w * 6, 0.06) * fw; // its low, flat bridge
-    for (const s of [-1, 1]) d -= 0.025 * G((u - 0.4) ** 2 + (w - s * 0.065) ** 2, 0.028) * fw; // the nostrils
-    d -= 0.03 * G((u - 0.47) ** 2 + w * w * 0.35, 0.03) * fw; // the groove under the nose
-    d += 0.04 * G((u - 0.54) ** 2 * 3 + w * w * 2.2, 0.06) * fw; // the upper lip, a little full
-    d -= 0.05 * G((u - 0.575) ** 2, 0.02) * G(w * w, 0.1) * fw; // the closed mouth's line
-    d += 0.04 * G((u - 0.62) ** 2 * 3 + w * w * 2.6, 0.055) * fw; // the lower lip
-    d -= 0.03 * G((u - 0.68) ** 2, 0.03) * G(w * w, 0.15) * fw; // the dip under it
-    d += 0.06 * G((u - 0.76) ** 2 * 2 + w * w * 1.6, 0.08) * F; // the small round chin
+    d += 0.02 * G(u * u + w * w * 0.6, 0.18) * fw; // the forehead's gentle dome
+    d += 0.008 * G((u - 0.24) ** 2 * 2 + w * w * 8, 0.06) * fw; // the nose's low, flat bridge
+    d += 0.075 * G((u - 0.355) ** 2 / 0.6 + w * w / 1.4, 0.06) * fw; // the small, broad button tip
+    for (const s of [-1, 1]) d -= 0.035 * G((u - 0.395) ** 2 + (w - s * 0.055) ** 2, 0.02) * fw; // the nostrils
+    d -= 0.018 * G((u - 0.455) ** 2 + w * w * 3, 0.025) * fw; // the groove under the nose
+    const mu = (u - 0.56) / 0.032, mw = w / 0.055, mr = Math.hypot(mu, mw); // the mouth, a little open: a soft ring of lips round a small dark opening
+    d += 0.03 * G((mr - 1.35) ** 2, 0.4) * fw; // the lips
+    const hole = THREE.MathUtils.smoothstep(1.1 - mr, 0, 0.5); d -= 0.09 * hole * fw; dark = hole * fw; // the opening, sunk in and dark inside
+    d += 0.05 * G((u - 0.73) ** 2 * 2 + w * w * 1.6, 0.08) * F; // the small round chin
+    col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = 1 - 0.78 * dark;
     a.setXYZ(i, v.x * rx * (1 + d), v.y * ry * (1 + d), v.z * rz * (1 + d));
   }
-  g.scale(hr, hr, hr); g.computeVertexNormals();
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.scale(hr, hr, hr); g.computeVertexNormals();
   const n = g.attributes.normal, key = (j) => `${a.getX(j).toFixed(6)},${a.getY(j).toFixed(6)},${a.getZ(j).toFixed(6)}`, m = new Map(); // smooth across the seam and the poles
   for (let j = 0; j < a.count; j++) { const k = key(j), s = m.get(k) || [0, 0, 0, []]; s[0] += n.getX(j); s[1] += n.getY(j); s[2] += n.getZ(j); s[3].push(j); m.set(k, s); }
   for (const s of m.values()) if (s[3].length > 1) { const l = Math.hypot(s[0], s[1], s[2]) || 1; for (const j of s[3]) n.setXYZ(j, s[0] / l, s[1] / l, s[2] / l); }
@@ -17362,7 +17362,7 @@ function babyDummy(group, at) { // a newborn display mannequin (about 52 cm), in
   const seg = (a, b, r0, r1) => { const d = new V3().subVectors(b, a), L = d.length(), g = new THREE.CylinderGeometry(r1, r0, L, 18, 1); g.translate(0, L / 2, 0); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), d.normalize())); g.translate(a.x, a.y, a.z); own(g, body); }; // a limb piece, tapering
   const ball = (c, r, m = jnt) => own(new THREE.SphereGeometry(r, 18, 12).translate(c.x, c.y, c.z), m);
   const hr = 0.058, hc = P(-0.215, hr * 0.98, 0); // the head: big, a quarter of the length
-  own(babyHeadGeo(hr).translate(hc.x, hc.y, hc.z), body); // one sculpted head: the face modelled into it, nothing drawn on
+  const hm = body.clone(); hm.vertexColors = true; own(babyHeadGeo(hr).translate(hc.x, hc.y, hc.z), hm); // one sculpted head: the face modelled into it, nothing drawn on
   for (const s of [-1, 1]) { // the ears: a soft rim curled round a hollow, flat to the side of the head, level with the eyes and nose
     const ec = new V3(hc.x + 0.006, hc.y - 0.004, hc.z + s * hr * 0.95), g = new THREE.Group(); g.position.copy(ec); g.rotation.y = s * 0.12; group.add(g); const o = meshIn(g);
     o(new THREE.SphereGeometry(1, 20, 14).scale(0.017, 0.0125, 0.0045), body); // the ear's flap
