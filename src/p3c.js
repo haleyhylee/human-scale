@@ -2275,10 +2275,10 @@ function crossSkinZ(pts) { // the frontmost skin z (body frame) over these (x, y
 }
 const CROSS_YAW = deg(25); // the bag turned a little round the left side of the waist, its back on the hip
 function crossFrame() {
-  const A = S.A, D3 = dims(), P0 = crossBody(), k = A.H / 1.7, top = P0.pelvis.y + 0.14 * k, y0 = top - D3.H, c = Math.cos(CROSS_YAW), sn = Math.sin(CROSS_YAW), q = new THREE.Quaternion().setFromAxisAngle(new V3(0, 1, 0), CROSS_YAW), qi = q.clone().invert();
+  const A = S.A, D3 = dims(), P0 = crossBody(), k = A.H / 1.7, top = P0.pelvis.y + 0.2 * k, y0 = top - D3.H, c = Math.cos(CROSS_YAW), sn = Math.sin(CROSS_YAW), q = new THREE.Quaternion().setFromAxisAngle(new V3(0, 1, 0), CROSS_YAW), qi = q.clone().invert();
   const wl = restWrist(A, P0, 1), hand = [], m = 0.03 * k; for (const dy of [0.15, 0.1, 0.05, 0, -0.05, -0.1]) for (const dz of [0, 0.05]) hand.push(wl.clone().add(new V3(0, dy * k, dz * k))); // the hanging left hand: the bag must not take it in
   const place = (xc) => { let z0 = -9; for (let u = -0.5; u <= 0.5; u += 0.125) for (let v = 0.1; v <= 1; v += 0.15) { const zs = crossSkinZ([[xc + u * D3.W * c - D3.D * sn, y0 + v * D3.H]]); if (zs > -1) z0 = Math.max(z0, zs + u * D3.W * sn); }
-    if (z0 < -1) z0 = A.chestD / 2; return new V3(xc, y0, z0 + D3.D * c + 0.01); };
+    if (z0 < -1) z0 = A.chestD / 2; return new V3(xc, y0, z0 + D3.D * c + 0.004); };
   const hits = (o) => hand.some((h) => { const l = h.clone().sub(o).applyQuaternion(qi); return Math.abs(l.x) < D3.W / 2 + m && l.y > -m && l.y < D3.H + m && l.z > -D3.D - m && l.z < m; });
   let xc = (A.hipW || 0.34 * k) / 2 - 0.02 * k, o = place(xc); // over the left hip, at the waist: the strap's diagonal across the chest makes a triangle with the side
   while (hits(o) && xc > 0.02 * k) { xc -= 0.01; o = place(xc); } // in toward the middle until the hand hangs clear of its end
@@ -2292,7 +2292,7 @@ function crossGeo(group, W, D, H) {
     own(new RoundedBoxGeometry(0.03, 0.014, 0.006, 2, 0.002).translate(0, H - H * 0.62 + 0.012, 0.007), new THREE.MeshStandardMaterial({ color: 0xc9b37a, roughness: 0.3, metalness: 0.8 })); } // the clasp
   else { const s = new THREE.Shape(), w = W / 2 - bev, h = H - 2 * bev; s.moveTo(-w, h); s.quadraticCurveTo(-w, 0, 0, 0); s.quadraticCurveTo(w, 0, w, h); s.closePath(); // a half moon, flat along the top
     own(new THREE.ExtrudeGeometry(s, { depth: Math.max(D - 2 * bev, 0.002), bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: 6, curveSegments: 28 }).translate(0, bev, -(D - bev)), m);
-    own(new THREE.TorusGeometry(W * 0.36, 0.0012, 6, 40, Math.PI).rotateZ(Math.PI).translate(0, H - bev, 0.0005), new THREE.MeshStandardMaterial({ color: 0xc9b37a, roughness: 0.3, metalness: 0.8 })); } // the zip along the top
+    }
   const ends = [new V3(-W / 2 + 0.01, H - 0.01, -D / 2), new V3(W / 2 - 0.01, H - 0.01, -D / 2)];
   for (const e of ends) own(new THREE.TorusGeometry(0.008, 0.0018, 6, 16).translate(e.x, e.y + 0.006, e.z), new THREE.MeshStandardMaterial({ color: 0xc9b37a, roughness: 0.3, metalness: 0.8 })); // the strap rings
   if (!S.A || !human) { own(tubeAlong([ends[0], new V3(-W * 0.4, H + 0.3, -D / 2), new V3(W * 0.4, H + 0.3, -D / 2), ends[1]], 0.006), m); return; }
@@ -2300,8 +2300,11 @@ function crossGeo(group, W, D, H) {
   const a = toBody(ends[0]), b = toBody(ends[1]), sh = P0.shR, hipL = new V3(0.09 * A.H / 1.7, P0.pelvis.y + 0.06, 0), chestZ = A.chestD / 2, backZ = -A.chestD / 2;
   const guide = [a, new V3(a.x * 0.5 + sh.x * 0.5, (a.y + sh.y) / 2, chestZ + 0.02), new V3(sh.x * 0.75, sh.y + 0.04, 0.03), new V3(sh.x * 0.75, sh.y + 0.05, -0.02), new V3(sh.x * 0.2, (sh.y + hipL.y) / 2, backZ - 0.02), new V3(hipL.x + 0.04, hipL.y + 0.02, backZ * 0.6), new V3(hipL.x + 0.07, hipL.y + 0.03, 0.02), b];
   const C = (p) => new V3(0, Math.min(p.y, sh.y - 0.06), 0), gn = guide.map((p) => p.clone().sub(C(p)).normalize());
-  const dr = drapeOnSkin(guide, gn, 0.025, 0.009, [R.torso, R.neck, R.band, R.arms[0].sh, R.arms[0].up], 80, { fixEnds: true, caps: [{ a: sh.clone(), b: sh.clone().add(new V3(-0.02, -0.25, 0)), prof: limbProfiles(A, PERSONAS[S.persona]).arm[0] }] });
-  own(tubeAlong(dr.P.map(toBag), 0.0035 / kk, 120), m); // a thin strap
+  const dr = drapeOnSkin(guide, gn, 0.034, 0.006, [R.torso, R.neck, R.band, R.arms[0].sh, R.arms[0].up], 80, { fixEnds: true, caps: [{ a: sh.clone(), b: sh.clone().add(new V3(-0.02, -0.25, 0)), prof: limbProfiles(A, PERSONAS[S.persona]).arm[0] }] });
+  { const P = dr.P.map(toBag), N = dr.N.map((v) => v.clone().applyQuaternion(qi).normalize()), wd = 0.034 / kk / 2, th = 0.0022 / kk, pos = [], idx = [], n = P.length; // a flat cotton webbing strap, lying on the body
+    for (let i = 0; i < n; i++) { const t = P[Math.min(n - 1, i + 1)].clone().sub(P[Math.max(0, i - 1)]).normalize(), nn = N[i], b = new V3().crossVectors(t, nn).normalize(); for (const [u, v] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { const q = P[i].clone().addScaledVector(b, u * wd).addScaledVector(nn, v * th); pos.push(q.x, q.y, q.z); } }
+    for (let i = 0; i < n - 1; i++) for (let j = 0; j < 4; j++) { const a0 = i * 4 + j, a1 = i * 4 + (j + 1) % 4; idx.push(a0, a0 + 4, a1, a1, a0 + 4, a1 + 4); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); const cot = m.clone(); cot.roughness = 1; cot.metalness = 0; cot.side = THREE.DoubleSide; own(g, cot); }
 }
 function vrGeo(group, W, D, H) {
   const hh = S.A ? S.A.headH : 0.23, own = meshIn(group), ey = HEAD_MESH.eye[0] * hh, yc = ey + 0.004, fz = (x, y) => faceZ(x / hh, y / hh) * hh;
