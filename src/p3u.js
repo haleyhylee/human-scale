@@ -426,6 +426,38 @@ function cutterGeo(group, W, D, H) {
   for (let i = 1; i < 3; i++) own(new THREE.BoxGeometry(0.0004, bl * 0.3, 0.0008).rotateZ(-0.6).translate(-bw / 2 + i * bw / 3, bh + bl * 0.2, cz), dark); // snap lines
 }
 DETAIL.cutter = [MAT_ROW];
+/* kitchen tools, held upright by the handle (the fist round its middle): knives (chef's, cleaver, paring), a ladle, a turner. The handle in the
+   product colour, the working end steel */
+const KTOOL_HL = { chef: 0.125, cleaver: 0.12, paring: 0.095, ladle: 0.13, turner: 0.13 }; // handle lengths
+const ktoolLay = (W, D, H) => { const st = S.style || 'chef', hl = Math.min(KTOOL_HL[st] || 0.12, H * 0.5); return { hw: st === 'ladle' || st === 'turner' ? 0.026 : 0.024, hd: st === 'paring' ? 0.016 : 0.02, hc: hl * 0.5, hl }; };
+GRIP_LAYS.ktool = ktoolLay;
+function ktoolGeo(group, W, D, H) {
+  const own = meshIn(group), st = S.style || 'chef', cz = -D / 2, L = ktoolLay(W, D, H), hl = L.hl, steelB = new THREE.MeshStandardMaterial({ color: 0xcfd4d8, roughness: 0.32, metalness: 0.45, side: THREE.DoubleSide });
+  const rivet = new THREE.MeshStandardMaterial({ color: 0xc8ccd0, roughness: 0.3, metalness: 0.8 });
+  if (st === 'chef' || st === 'cleaver' || st === 'paring') {
+    const hw = L.hd, hx = 0; // the handle on the fist's axis
+    own(new RoundedBoxGeometry(hw * 1.05, hl, L.hw * 0.9, 3, Math.min(hw, L.hw) * 0.4).translate(hx, hl / 2, cz), mats.foam); // the handle (its width across the fist = hw)
+    for (const y of [hl * 0.3, hl * 0.7]) own(new THREE.CylinderGeometry(0.003, 0.003, L.hw * 0.92, 10).rotateX(Math.PI / 2).translate(hx, y, cz), rivet); // rivets through it
+    own(new RoundedBoxGeometry(hw * 1.15, 0.01, L.hw * 0.7, 2, 0.003).translate(hx, hl + 0.004, cz), rivet); // the bolster
+    const sh = new THREE.Shape(), y0 = hl + 0.008, bw = W;
+    if (st === 'cleaver') { const x0 = -W / 2, x1 = W / 2; sh.moveTo(x0, y0); sh.lineTo(x1, y0); sh.lineTo(x1, H - 0.012); sh.quadraticCurveTo(x1, H, x1 - 0.012, H); sh.lineTo(x0 + 0.006, H); sh.quadraticCurveTo(x0, H, x0, H - 0.006); sh.closePath(); const h = new THREE.Path(); h.absarc(x1 - 0.018, H - 0.018, 0.007, 0, Math.PI * 2, true); sh.holes.push(h); }
+    else { const xs = -bw * 0.18, xe = bw * 0.5; sh.moveTo(xs - bw * 0.25, y0); sh.lineTo(xe, y0); sh.quadraticCurveTo(xe, H - (H - y0) * 0.25, xs - bw * 0.25 + 0.004, H); sh.lineTo(xs - bw * 0.25, H - 0.004); sh.closePath(); } // the spine straight up on −x, the edge curving in to the tip
+    own(new THREE.ExtrudeGeometry(sh, { depth: 0.0016, bevelEnabled: true, bevelSize: 0.0008, bevelThickness: 0.0006, bevelSegments: 1 }).translate(st === 'cleaver' ? 0 : 0, 0, cz - 0.0008), steelB); // the blade
+    return;
+  }
+  own(new RoundedBoxGeometry(L.hw * 0.85, hl, L.hd * 0.7, 3, 0.006).translate(0, hl / 2, cz), mats.foam); // the grip
+  if (st === 'ladle') { const R = W / 2, top = H - 2 * R; // a long steel stem up to the bowl's rim, the bowl opening toward you
+    own(new RoundedBoxGeometry(0.012, top - hl + 0.006, 0.004, 2, 0.0018).translate(0, hl + (top - hl) / 2, cz), steelB);
+    own(new THREE.SphereGeometry(R, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(-Math.PI / 2).translate(0, H - R, cz + 0.002), steelB); // the hemisphere, its open face toward +z
+    own(new THREE.TorusGeometry(R, 0.0018, 8, 48).translate(0, H - R, cz + 0.002), steelB); return; }
+  { const bl = Math.min(0.12, (H - hl) * 0.55), y1 = H - bl; // a turner: a steel neck, a slotted blade
+    own(new RoundedBoxGeometry(0.012, y1 - hl + 0.004, 0.004, 2, 0.0018).translate(0, hl + (y1 - hl) / 2, cz), steelB);
+    const sh = new THREE.Shape(), w0 = 0.03; sh.moveTo(-w0 / 2, y1); sh.lineTo(w0 / 2, y1); sh.lineTo(W / 2, y1 + bl * 0.3); sh.lineTo(W / 2, H - 0.008); sh.quadraticCurveTo(W / 2, H, W / 2 - 0.008, H); sh.lineTo(-W / 2 + 0.008, H); sh.quadraticCurveTo(-W / 2, H, -W / 2, H - 0.008); sh.lineTo(-W / 2, y1 + bl * 0.3); sh.closePath();
+    for (let i = 0; i < 4; i++) { const x = (i - 1.5) * W * 0.18, h = new THREE.Path(); h.moveTo(x - 0.003, y1 + bl * 0.35); h.lineTo(x - 0.003, H - 0.02); h.lineTo(x + 0.003, H - 0.02); h.lineTo(x + 0.003, y1 + bl * 0.35); h.closePath(); sh.holes.push(h); } // the slots
+    own(new THREE.ExtrudeGeometry(sh, { depth: 0.0015, bevelEnabled: false }).translate(0, 0, cz - 0.00075), steelB); }
+}
+DETAIL.ktool = [MAT_ROW];
+NEWK.add('ktool'); NEWGEO.ktool = ktoolGeo;
 /* a roll of tape on the desk: a paper core, the tape wound round it (clear, coloured washi, or brown packing), its free end lifted a little */
 function troll2Geo(group, W, D, H) {
   const own = meshIn(group), R = W / 2, w = H, ri = Math.min(R * 0.66, R - 0.006), kind = S.style, cz = -D / 2;
