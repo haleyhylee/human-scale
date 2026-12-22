@@ -4160,6 +4160,13 @@ function wiredBudGeo(group, W, D, H) {
 /* rackets, held at the grip (H the whole length; the head at the top) */
 function racketGeo(group, W, D, H) {
   if (S.style === 'bad' || S.style === 'ping') return racket2Geo(group, W, D, H);
+  if (S.style === 'bat') { /* a baseball bat: knob, a thin handle wrapped in tape, a long taper out to the barrel, a cupped end (a 33-inch wood or aluminium bat) */
+    const own = meshIn(group), cz = -D / 2, R = Math.min(W, D) / 2, rh = R * 0.37, prof = [[0, 0], [0.012, R * 0.62], [0.016, R * 0.64], [0.022, rh * 1.05], [0.03, rh], [0.27, rh * 1.06], [0.4, R * 0.55], [0.55, R * 0.88], [0.62, R * 0.98], [H - 0.012, R], [H - 0.004, R * 0.96], [H, R * 0.86]];
+    const pts = prof.map(([y, r]) => new THREE.Vector2(r, y)); pts.push(new THREE.Vector2(R * 0.6, H - 0.006), new THREE.Vector2(0.001, H - 0.016)); // the cupped end
+    own(new THREE.LatheGeometry(pts, 48).translate(0, 0, cz), Object.assign(new THREE.MeshPhysicalMaterial({ roughness: 0.32, clearcoat: 0.7 }), { color: mats.foam.color }));
+    own(new THREE.CylinderGeometry(rh * 1.12, rh * 1.12, 0.24, 24).translate(0, 0.03 + 0.12, cz), new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.85 })); // the grip tape
+    own(new THREE.CylinderGeometry(R * 0.66, R * 0.66, 0.004, 32).translate(0, 0.014, cz), new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.6 })); // the knob's rim
+    return; }
   const own = meshIn(group), cz = -D / 2, bug = S.style === 'bug', hl = bug ? H * 0.42 : H * 0.3, hdL = bug ? H - hl : H * 0.49, ry = H - hdL / 2, rw = W / 2, rh = hdL / 2; // a tennis racket: the head about half its length (34 of 68.5 cm), an open throat between it and the grip
   const frame = bug ? mats.foam : Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.35, metalness: 0.2 }), { color: mats.foam.color }), grip = new THREE.MeshStandardMaterial({ color: bug ? 0x2a2b2e : 0x1d1e20, roughness: 0.8 }); // a black wrapped grip
   own(new THREE.CylinderGeometry(0.014, 0.016, hl - 0.004, 12).translate(0, (hl + 0.012) / 2 - 0.004, cz), grip); own(new THREE.CylinderGeometry(0.018, 0.018, 0.012, 8).translate(0, 0.006, cz), grip); // the grip and its butt

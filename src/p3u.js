@@ -1034,6 +1034,11 @@ function sportBallGeo(group, W, D, H) {
   if (st === 'soccer') own(sph, body({ map: ballTex('soccer'), roughness: 0.45, clearcoat: 0.4 }));
   else if (st === 'basket') own(sph, body({ map: ballTex('basket'), roughness: 0.85 }));
   else if (st === 'golf') own(sph, body({ map: ballTex('golf'), roughness: 0.35, clearcoat: 0.6 }));
+  else if (st === 'baseball') { own(sph, new THREE.MeshStandardMaterial({ color: 0xf6f3ea, roughness: 0.75 })); /* white leather, the red double-stitched seam round it (the same figure-eight path as a tennis ball's) */
+    const path = (u) => new V3(Math.cos(u) + 0.38 * Math.cos(3 * u), Math.sin(u) - 0.38 * Math.sin(3 * u), 0.95 * Math.sin(2 * u)).normalize(), red = new THREE.MeshStandardMaterial({ color: 0xc8202a, roughness: 0.7 }), n = 108;
+    own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: 160 }, (_, i) => path((i / 160) * Math.PI * 2).multiplyScalar(r * 0.998).add(new V3(0, cy, cz))), true), 200, r * 0.012, 4, true), new THREE.MeshStandardMaterial({ color: 0xd9d4c6, roughness: 0.8 })); // the seam groove
+    for (let i = 0; i < n; i++) { const u = (i / n) * Math.PI * 2, p = path(u), t = path(u + 0.01).sub(p).normalize(), b = new V3().crossVectors(p, t).normalize();
+      for (const sd of [-1, 1]) { const a0 = p.clone().addScaledVector(b, sd * 0.03).normalize().multiplyScalar(r * 1.001), a1 = p.clone().addScaledVector(b, sd * 0.11).addScaledVector(t, 0.035).normalize().multiplyScalar(r * 1.004); own(rodGeo(a0.add(new V3(0, cy, cz)), a1.add(new V3(0, cy, cz)), r * 0.016, 4), red); } } } // the stitches, slanting off either side of it
   else if (st === 'tennis') { own(sph, body({ roughness: 1, sheen: 1, sheenRoughness: 0.8, sheenColor: new THREE.Color(0xffffff) })); // felt, and its seam: a white band running round the ball like a baseball's
     const pts = []; for (let i = 0; i <= 160; i++) { const t2 = (i / 160) * Math.PI * 2, p = new V3(Math.cos(t2) + 0.38 * Math.cos(3 * t2), Math.sin(t2) - 0.38 * Math.sin(3 * t2), 0.95 * Math.sin(2 * t2)).normalize().multiplyScalar(r * 1.002); pts.push(p.add(new V3(0, cy, cz))); }
     own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 200, r * 0.035, 6, true), new THREE.MeshStandardMaterial({ color: 0xf4f3ee, roughness: 0.8 })); }
