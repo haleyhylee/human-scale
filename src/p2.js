@@ -197,7 +197,7 @@ const PRESETS = {
   glasses: { name: '안경', en: 'Glasses', shape: 'glasses', w: 125, d: 145, h: 39, place: 'head', face: 'front', ctrl: 0, action: 'press' }, // the front's size follows the lenses and rims (세부 치수); D is the temple
   smartgl: { name: '스마트 글라스', en: 'Smart glasses', shape: 'glasses', look: 'smart', det: { gtype: 'horn' }, w: 140, d: 145, h: 45, place: 'head', face: 'front', ctrl: 0, action: 'press' }, // a fashion frame with a display in the right lens and a camera at the corner
   sunglasses: { name: '선글라스', en: 'Sunglasses', shape: 'sunglasses', w: 146, d: 145, h: 54, place: 'head', face: 'front', ctrl: 0, action: 'press' }, // the front's size follows the lenses and rims (세부 치수)
-  vr: { name: 'VR 헤드셋', en: 'VR headset', shape: 'box', look: 'vr', w: 185, d: 95, h: 105, place: 'head', face: 'front', ctrl: 0, action: 'press', noCtrl: true }, // a standalone headset: visor, gasket, straps
+  vr: { name: 'VR 헤드셋', en: 'VR headset', shape: 'box', look: 'vr', w: 165, d: 75, h: 85, place: 'head', face: 'front', ctrl: 0, action: 'press', noCtrl: true }, // a standalone headset: visor, gasket, straps
   crossHS: { name: '크로스백 하프문 S', en: 'Crossbody half-moon S', shape: 'box', look: 'cross', style: 'moon', w: 200, d: 60, h: 120, place: 'head', face: 'front', ctrl: 0, action: 'press', noCtrl: true },
   crossHM: { name: '크로스백 하프문 M', en: 'Crossbody half-moon M', shape: 'box', look: 'cross', style: 'moon', w: 260, d: 80, h: 160, place: 'head', face: 'front', ctrl: 0, action: 'press', noCtrl: true },
   crossHL: { name: '크로스백 하프문 L', en: 'Crossbody half-moon L', shape: 'box', look: 'cross', style: 'moon', w: 320, d: 100, h: 200, place: 'head', face: 'front', ctrl: 0, action: 'press', noCtrl: true },
