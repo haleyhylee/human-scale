@@ -513,7 +513,7 @@ function animalGeo(group, W, D, H) {
   const M0 = new V(hx + hr * 0.35, hy - hr * 0.28, 0), M1 = new V(tipX - mz * 0.5, tipY, 0);
   const legs = []; for (const z of [-lz, lz]) {
     legs.push([[new V(fx - bL * 0.03, by + bH * 0.12, z), new V(fx - bL * 0.07, legH * 1.02, z), lr * 2.0, lr * 1.25], [new V(fx - bL * 0.07, legH * 1.02, z), new V(fx - bL * 0.01, legH * 0.27, z), lr * 1.2, lr * 0.82], [new V(fx - bL * 0.01, legH * 0.27, z), new V(fx + lr * 0.25, pawY, z), lr * 0.8, lr * 0.85]]); // the front leg: shoulder to elbow, forearm, pastern
-    legs.push([[new V(rx, by + bH * 0.12, z), new V(rx + bL * 0.1, legH * 0.98, z), lr * 2.5, lr * 1.35], [new V(rx + bL * 0.1, legH * 0.98, z), new V(rx - bL * 0.08, legH * 0.36, z), lr * 1.25, lr * 0.75], [new V(rx - bL * 0.08, legH * 0.36, z), new V(rx - bL * 0.04 + lr * 0.25, pawY, z), lr * 0.75, lr * 0.85]]); } // the hind leg: thigh to stifle, gaskin to the hock, cannon
+    { const kn = new V(rx + bL * 0.04, legH + bH * 0.1, z); /* the stifle kept up inside the rump: no knob shows under the belly */ legs.push([[new V(rx, by + bH * 0.12, z), kn, lr * 2.3, lr * 1.6], [kn, new V(rx - bL * 0.08, legH * 0.36, z), lr * 1.45, lr * 0.75], [new V(rx - bL * 0.08, legH * 0.36, z), new V(rx - bL * 0.04 + lr * 0.25, pawY, z), lr * 0.75, lr * 0.85]]); } } // the hind leg: thigh to stifle, gaskin to the hock, cannon
   const sdf = (x, y, z) => {
     let d = sdEll(x, y, z, chest[0], chest[1]); d = sdSmin(d, sdEll(x, y, z, waist[0], waist[1]), bH * 0.3); d = sdSmin(d, sdEll(x, y, z, rump[0], rump[1]), bH * 0.3); d -= infl;
     d = sdSmin(d, sdCone(x, y, z, N0, N1, nr * 1.35, nr * 0.95), nr * 0.8);
