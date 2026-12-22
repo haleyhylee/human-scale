@@ -294,6 +294,64 @@ function poolGeo(group, W, D, H) {
 }
 DETAIL.pool = [];
 NEWK.add('pool'); NEWGEO.pool = poolGeo;
+/* animals, generic, standing side-on in front of the person, head to the +x side: one parametric quadruped (body, neck, head and muzzle, ears, legs, tail) set per kind */
+const ANIMALS = {
+  maltese: { c: 0xf4f1ea, legH: 0.26, bodyH: 0.4, bodyL: 0.62, hr: 0.2, sl: 0.5, ear: 'flop', tail: 'curl', legR: 0.05, fluff: 1.25 },
+  jindo: { c: 0xd9a066, c2: 0xf3e6d2, legH: 0.42, bodyH: 0.3, bodyL: 0.62, hr: 0.15, sl: 0.9, ear: 'prick', tail: 'curl', legR: 0.035 },
+  retriever: { c: 0xd8a85e, legH: 0.42, bodyH: 0.3, bodyL: 0.62, hr: 0.14, sl: 1.0, ear: 'flop', tail: 'plume', legR: 0.035, fluff: 1.08 },
+  dachshund: { c: 0x7a4426, legH: 0.18, bodyH: 0.42, bodyL: 0.72, hr: 0.22, sl: 1.0, ear: 'flop', tail: 'straight', legR: 0.045 },
+  husky: { c: 0x7e8288, c2: 0xf2f2ee, legH: 0.42, bodyH: 0.3, bodyL: 0.62, hr: 0.15, sl: 0.9, ear: 'prick', tail: 'plume', legR: 0.035, fluff: 1.08 },
+  catT: { c: 0xb08a5c, c2: 0xefe6d6, legH: 0.38, bodyH: 0.33, bodyL: 0.62, hr: 0.17, sl: 0.3, ear: 'cat', tail: 'up', legR: 0.03, stripes: 0x6e5236 },
+  catB: { c: 0x1f1f22, legH: 0.38, bodyH: 0.33, bodyL: 0.62, hr: 0.17, sl: 0.3, ear: 'cat', tail: 'up', legR: 0.03, eye: 0xd9c23a },
+  catL: { c: 0xf2ede4, c2: 0xd8cdbd, legH: 0.32, bodyH: 0.38, bodyL: 0.62, hr: 0.18, sl: 0.25, ear: 'cat', tail: 'plume', legR: 0.035, fluff: 1.3 },
+  horse: { c: 0x6b3f22, c2: 0x1e1612, legH: 0.42, bodyH: 0.26, bodyL: 0.6, hr: 0.075, sl: 2.6, ear: 'horse', tail: 'hair', legR: 0.027, neck: 0.45, hoof: 0x1e1a17 },
+  cow: { c: 0xf4f2ee, c2: 0x1e1e20, legH: 0.38, bodyH: 0.38, bodyL: 0.64, hr: 0.12, sl: 1.5, ear: 'cow', tail: 'hair', legR: 0.032, neck: 0.12, hoof: 0x2a2624, patches: true },
+  pig: { c: 0xf0b8ae, legH: 0.25, bodyH: 0.55, bodyL: 0.7, hr: 0.2, sl: 0.7, ear: 'pig', tail: 'curl', legR: 0.05, snout: 0xe59a8f },
+};
+function animalGeo(group, W, D, H) {
+  const own = meshIn(group), A = ANIMALS[S.style] || ANIMALS.jindo, cz = -D / 2 - 0.18, fl = A.fluff || 1, V = V3;
+  const fur = new THREE.MeshStandardMaterial({ color: A.c, roughness: fl > 1 ? 1 : 0.85 }), fur2 = new THREE.MeshStandardMaterial({ color: A.c2 || A.c, roughness: 0.9 }), black = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.35 });
+  const legH = A.legH * H, bH = A.bodyH * H, bL = A.bodyL * W, hr = A.hr * H, bx = -W * 0.06, by = legH + bH / 2, bz = D / 2 * 0.86;
+  const ell = (rx, ry, rz, x, y, z, m, seg = 24) => own(new THREE.SphereGeometry(1, seg, Math.round(seg * 0.7)).scale(rx, ry, rz).translate(x, y, cz + z), m);
+  ell(bL / 2, bH / 2, bz, bx, by, 0, fur); // the body
+  if (A.c2 && !A.patches && A.ear !== 'horse') ell(bL * 0.42, bH * 0.3, bz * 0.85, bx, by - bH * 0.24, 0, fur2); // a pale belly
+  if (A.patches) for (const [px, py, pz, r] of [[-0.22, 0.12, 1, 0.16], [0.18, 0.02, 1, 0.12], [0.05, 0.18, -1, 0.15], [-0.3, -0.05, -1, 0.11]]) ell(bL * r, bH * r * 1.6, bz * 0.32, bx + px * bL, by + py * bH, pz * bz * 0.78, fur2, 16); // black patches on the flanks
+  if (A.stripes) ell(bL * 0.47, bH * 0.3, bz * 0.75, bx, by + bH * 0.24, 0, new THREE.MeshStandardMaterial({ color: A.stripes, roughness: 0.9 })); // a darker saddle over the back
+  // the legs, each a tapering capsule to a paw (a hoof for horse and cow)
+  const lx = bL / 2 * 0.72, lz = bz * 0.55, top = by - bH * 0.05;
+  for (const sx of [-1, 1]) for (const s of [-1, 1]) { const x = bx + sx * lx, z = s * lz, lr = A.legR * H;
+    own(new THREE.CylinderGeometry(lr * 1.25, lr * 0.85, top - lr, 14).translate(x, (top + lr) / 2, cz + z), fur);
+    if (A.hoof) own(new THREE.CylinderGeometry(lr * 0.95, lr * 1.1, lr * 1.4, 14).translate(x, lr * 0.7, cz + z), new THREE.MeshStandardMaterial({ color: A.hoof, roughness: 0.5 }));
+    else ell(lr * 1.35, lr * 0.85, lr * 1.1, x + lr * 0.3, lr * 0.85, z, A.c2 && A.ear === 'prick' ? fur2 : fur, 12); }
+  // the neck up and forward to the head
+  const hx = W / 2 - hr * (A.sl + 1) * 0.95, hy = H - hr * (A.ear === 'prick' || A.ear === 'cat' || A.ear === 'horse' ? 1.6 : 1.1), sh = new V(bx + bL * 0.38, by + bH * 0.25, cz);
+  const nr = Math.max(hr * 0.75, (A.neck || 0.1) * H * 0.16); own(cylAt(sh, new V(hx - hr * 0.2, hy - hr * 0.2, cz), nr), fur);
+  if (A.ear === 'horse') { const mane = new THREE.MeshStandardMaterial({ color: A.c2, roughness: 1 }); own(cylAt(sh.clone().add(new V(-nr * 0.2, nr * 0.85, 0)), new V(hx - hr * 0.6, hy + hr * 0.8, cz), nr * 0.28), mane); } // the mane along the crest
+  ell(hr * 1.05, hr, hr * 0.92, hx, hy, 0, fur); // the head
+  const sl = A.sl * hr, mz = hr * (A.ear === 'horse' ? 0.62 : 0.55); own(new THREE.CapsuleGeometry(mz, sl, 6, 14).rotateZ(Math.PI / 2).scale(1, A.ear === 'pig' ? 1 : 0.78, 1).translate(hx + hr * 0.4 + sl / 2, hy - hr * (A.ear === 'horse' ? 0.35 : 0.3) - (A.ear === 'horse' ? sl * 0.12 : 0), cz), A.c2 && (A.ear === 'prick') ? fur2 : fur); // the muzzle
+  const tipX = hx + hr * 0.4 + sl + mz * 0.9, tipY = hy - hr * 0.3 - (A.ear === 'horse' ? sl * 0.12 : 0);
+  if (A.snout) own(new THREE.CylinderGeometry(mz * 0.9, mz * 0.9, mz * 0.3, 20).rotateZ(Math.PI / 2).translate(tipX - mz * 0.1, tipY, cz), new THREE.MeshStandardMaterial({ color: A.snout, roughness: 0.6 })); // a pig's snout disc
+  else ell(mz * 0.38, mz * 0.28, mz * 0.45, tipX - mz * 0.2, tipY + mz * 0.25, 0, A.ear === 'cow' ? new THREE.MeshStandardMaterial({ color: 0xd9a6a0, roughness: 0.5 }) : black, 12); // the nose
+  const eyeM = A.eye ? new THREE.MeshStandardMaterial({ color: A.eye, roughness: 0.2, emissive: A.eye, emissiveIntensity: 0.2 }) : black;
+  for (const s of [-1, 1]) ell(hr * 0.13, hr * 0.13, hr * 0.08, hx + hr * 0.62, hy + hr * 0.25, s * hr * 0.55, eyeM, 10); // the eyes
+  for (const s of [-1, 1]) { const ez = s * hr * 0.5; // the ears
+    if (A.ear === 'prick' || A.ear === 'cat' || A.ear === 'horse') { const eh = hr * (A.ear === 'cat' ? 0.7 : A.ear === 'horse' ? 0.9 : 0.85); own(new THREE.ConeGeometry(hr * (A.ear === 'horse' ? 0.22 : 0.38), eh, 4).scale(1, 1, 0.45).translate(hx - hr * 0.15, hy + hr * 0.75 + eh / 2, cz + ez), fur); }
+    else if (A.ear === 'flop') ell(hr * 0.32, hr * 0.62 * fl, hr * 0.1, hx - hr * 0.2, hy - hr * 0.15, s * hr * 0.95, fur, 14);
+    else if (A.ear === 'cow') { ell(hr * 0.3, hr * 0.14, hr * 0.5, hx - hr * 0.2, hy + hr * 0.3, s * hr * 1.25, fur, 12); own(new THREE.ConeGeometry(hr * 0.12, hr * 0.5, 10).rotateX(-s * 0.9).translate(hx - hr * 0.05, hy + hr * 0.95, cz + s * hr * 0.55), new THREE.MeshStandardMaterial({ color: 0xe6dccb, roughness: 0.5 })); } // ears out to the sides and two short horns
+    else if (A.ear === 'pig') own(new THREE.ConeGeometry(hr * 0.42, hr * 0.7, 3).scale(1, 1, 0.35).rotateZ(-0.9).translate(hx + hr * 0.2, hy + hr * 0.85, cz + s * hr * 0.55), fur); }
+  if (A.ear === 'cow') ell(bL * 0.09, bH * 0.14, bz * 0.3, bx - bL * 0.22, legH + bH * 0.02, 0, new THREE.MeshStandardMaterial({ color: 0xe8b2ab, roughness: 0.6 }), 14); // the udder
+  // the tail, off the rump
+  const rx = bx - bL / 2 * 0.95, ry = by + bH * 0.25, tr = Math.max(0.006, A.legR * H * (A.tail === 'plume' ? 0.9 : 0.55));
+  const path = { curl: [[0, 0], [-0.4, 0.8], [0.2, 1.4], [0.8, 1.1]], up: [[0, 0], [-0.6, 0.5], [-0.7, 1.6], [-0.4, 2.6]], plume: [[0, 0], [-0.8, 0.2], [-1.6, -0.1], [-2.2, -0.6]], straight: [[0, 0], [-1, -0.2], [-2, -0.5]], hair: [[0, 0], [-0.4, -0.6], [-0.5, -1.8], [-0.45, -3.2]] }[A.tail];
+  const ts = A.tail === 'hair' ? bH * 0.5 : A.tail === 'curl' ? bH * 0.3 : bH * 0.33, pts = path.map(([u, v]) => new V(rx + u * ts, ry + v * ts, cz));
+  own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, tr * (A.tail === 'hair' ? 1.4 : 1), 10), A.tail === 'hair' ? new THREE.MeshStandardMaterial({ color: A.c2 || A.c, roughness: 1 }) : fur);
+  if (S.look === 'animal' && A.ear !== 'cat' && !A.hoof && A.ear !== 'pig' && dv('harness') === 'on') { const hm = mats.foam; // a dog's harness: a band round the chest behind the front legs, one round the neck, a strap along the back with the leash ring
+    own(new THREE.TorusGeometry(1, 0.06, 8, 32).scale(bH / 2 * 1.06, bH / 2 * 1.06, bz * 1.06).rotateY(Math.PI / 2).translate(bx + bL * 0.18, by, cz), hm);
+    own(new THREE.TorusGeometry(nr * 1.15, nr * 0.16, 8, 24).rotateY(Math.PI / 2).rotateZ(-0.6).translate(sh.x + (hx - sh.x) * 0.25, sh.y + (hy - sh.y) * 0.25, cz), hm);
+    own(new THREE.TorusGeometry(Math.max(0.008, H * 0.025), 0.0025, 6, 16).translate(bx + bL * 0.18, by + bH / 2 * 1.08 + H * 0.02, cz), steelM()); }
+}
+DETAIL.animal = [{ k: 'harness', ko: '하네스', en: 'Harness', opts: [['off', '없음', 'Off'], ['on', '있음', 'On']], def: 'off', show: () => ['maltese', 'jindo', 'retriever', 'dachshund', 'husky'].includes(S.style) }];
+NEWK.add('animal'); NEWGEO.animal = animalGeo;
 NEWK.add('checkout'); NEWK.add('delivbot'); NEWK.add('easel'); Object.assign(NEWGEO, { checkout: checkoutGeo, delivbot: delivbotGeo, easel: easelGeo });
 NEWK.add('softbox'); NEWK.add('cakedome'); NEWK.add('showcase'); NEWK.add('bookstand');
 Object.assign(NEWGEO, { softbox: softboxGeo, cakedome: cakedomeGeo, showcase: showcaseGeo, bookstand: bookstandGeo });
