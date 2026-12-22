@@ -281,7 +281,8 @@ function catTowerGeo(group, W, D, H) {
   own(new THREE.CylinderGeometry(bedR * 0.92, bedR * 0.92, 0.012, 40).translate(bx, topY - 0.006, bz), mats.foam); // the bed's board, on the post's top
   own(new THREE.LatheGeometry([new V2(0, 0), new V2(bedR, 0), new V2(bedR + 0.008, 0.025), new V2(bedR, bedH), new V2(bedR - 0.022, bedH - 0.004), new V2(bedR - 0.028, 0.025), new V2(0, 0.022)], 40).translate(bx, topY, bz), plush); // the round bed, its rim raised
   own(new THREE.CylinderGeometry(bedR - 0.03, bedR - 0.03, 0.02, 40).translate(bx, topY + 0.032, bz), plush); // the loose cushion in it
-  group.userData.palmPt = new V3(bx, topY + 0.05, bz - 0.01); // where Play rests a palm: on the cushion in the bed
+  const shY = S.A ? S.A.shoulderY / (S.scale || 1) : 1.4; // where Play rests a palm: on the cushion in the bed, its near side, when the bed is well under the shoulder; else down on the first platform, the arm clear of the rim and the posts
+  group.userData.palmPt = topY + 0.05 < shY - 0.2 ? new V3(bx, topY + 0.05, bz + bedR * 0.35) : new V3(Math.min(a.x0 + 0.09, p1.x - r - 0.1), a.top + 0.012, a.z1 - 0.07);
   const tx = a.x1 - 0.016, tz = a.z1 - 0.016, cm = new THREE.MeshStandardMaterial({ color: 0x777777 }); own(new THREE.CylinderGeometry(0.0012, 0.0012, 0.14, 6).translate(tx, h1 - 0.07, tz), cm); own(new THREE.SphereGeometry(0.022, 16, 12).translate(tx, h1 - 0.162, tz), plush); // a toy on a cord from the first platform's outer corner
 }
 /* a cat litter box: a tray, and (hooded) a dome over it with a swing flap at the front, a handle on top and a filter vent at the back */
