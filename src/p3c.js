@@ -421,12 +421,12 @@ const DETAIL = {
     { ...DR('lowA', '아래 팔 기울기 (°)', 'Lower arm tilt (°)', -30, 45, 6, 1), apply: true }, { ...DR('upA', '위 팔 각도 (°)', 'Upper arm angle (°)', -40, 75, 14, 1), apply: true }, { ...DR('headA', '헤드 각도 (°)', 'Head angle (°)', 0, 120, 62, 1), apply: true },
     { ...DR('lowL', '아래 팔 길이', 'Lower arm length', 250, 700, 480, 5), apply: true }, { ...DR('upL', '위 팔 길이', 'Upper arm length', 300, 900, 600, 5), apply: true },
     { ...SHADE_ROW('solid'), show: () => dv('shade') !== 'off' }, FRAME_ROW('solid'), ANOD_ROW],
-  bike: [{ k: 'cycle', ko: '종류', en: 'Kind', opts: [['two', '두발', 'Two-wheel'], ['trike', '세발', 'Tricycle']], def: 'two', apply: true, show: () => !['scooter', 'jetski'].includes(dv('cycle')) }, { k: 'bwheel', ko: '바퀴 크기', en: 'Wheel size', opts: [['12', '12인치', '12 in'], ['14', '14인치', '14 in'], ['16', '16인치', '16 in'], ['20', '20인치', '20 in'], ['24', '24인치', '24 in'], ['26', '26인치', '26 in'], ['27.5', '27.5인치', '27.5 in'], ['700c', '700C (28인치)', '700C (28 in)']], def: '27.5', apply: true, show: () => dv('cycle') === 'two' }, // tyre size: the wheels, and the bike's length with them
+  bike: [{ k: 'cycle', ko: '종류', en: 'Kind', opts: [['two', '두발', 'Two-wheel'], ['trike', '세발', 'Tricycle']], def: 'two', apply: true, show: () => !['scooter', 'jetski', 'spin'].includes(dv('cycle')) }, { k: 'bwheel', ko: '바퀴 크기', en: 'Wheel size', opts: [['12', '12인치', '12 in'], ['14', '14인치', '14 in'], ['16', '16인치', '16 in'], ['20', '20인치', '20 in'], ['24', '24인치', '24 in'], ['26', '26인치', '26 in'], ['27.5', '27.5인치', '27.5 in'], ['700c', '700C (28인치)', '700C (28 in)']], def: '27.5', apply: true, show: () => dv('cycle') === 'two' }, // tyre size: the wheels, and the bike's length with them
     { ...DR('saddle', '안장 높이', 'Saddle height', 380, 1150, () => S.h, 5), apply: true },
     { k: 'btrain', ko: '보조바퀴', en: 'Training wheels', opts: [['off', '없음', 'Off'], ['on', '달기', 'On']], def: 'off', show: () => dv('cycle') === 'two' && +dv('bwheel') <= 20 },
-    { k: 'blight', ko: '후미등', en: 'Rear light', opts: [['off', '없음', 'None'], ['rear', '후미등', 'Tail light'], ['signal', '방향·브레이크등 + 핸들 버튼', 'Turn & brake light + bar remote']], def: 'off', show: () => !['scooter', 'jetski'].includes(dv('cycle')) },
-    { k: 'bfront', ko: '전조등', en: 'Front light', opts: [['off', '없음', 'None'], ['on', '달기', 'On']], def: 'off', show: () => !['scooter', 'jetski'].includes(dv('cycle')) },
-    { k: 'bbell', ko: '벨', en: 'Bell', opts: [['off', '없음', 'None'], ['on', '달기', 'On']], def: 'off', show: () => !['scooter', 'jetski'].includes(dv('cycle')) }], // the seat post slid up or down
+    { k: 'blight', ko: '후미등', en: 'Rear light', opts: [['off', '없음', 'None'], ['rear', '후미등', 'Tail light'], ['signal', '방향·브레이크등 + 핸들 버튼', 'Turn & brake light + bar remote']], def: 'off', show: () => !['scooter', 'jetski', 'spin'].includes(dv('cycle')) },
+    { k: 'bfront', ko: '전조등', en: 'Front light', opts: [['off', '없음', 'None'], ['on', '달기', 'On']], def: 'off', show: () => !['scooter', 'jetski', 'spin'].includes(dv('cycle')) },
+    { k: 'bbell', ko: '벨', en: 'Bell', opts: [['off', '없음', 'None'], ['on', '달기', 'On']], def: 'off', show: () => !['scooter', 'jetski', 'spin'].includes(dv('cycle')) }], // the seat post slid up or down
   stroller: [{ ...DR('bar', '손잡이 높이', 'Handle height', 850, 1150, 1000, 10), apply: true }], // set to the one pushing it
   medal: [{ k: 'mcol', ko: '메달 색', en: 'Medal finish', opts: [['gold', '금', 'Gold'], ['silver', '은', 'Silver'], ['bronze', '동', 'Bronze'], ['solid', '제품색', 'Product colour']], def: 'gold' }],
   aboard: [FRAME_ROW('solid')], banner: [FRAME_ROW('solid')],
@@ -567,7 +567,7 @@ function detApply0() {
   else if (S.look === 'tshirt') { const t = teeLay(); S.w = Math.round(t.W * 1000); S.h = Math.round(t.H * 1000); S.d = Math.round(t.D * 1000); } // the size chart and the fit set the outline
   else if (S.look === 'fmirror') { if (dv('stand') !== 'swing' && (+dv('tilt') || 0) < 3) S.det = { ...S.det, tilt: 3 }; S.d = Math.round(fmirLay(S.w / 1000, S.h / 1000).d * 1000); } // leaned on its leg it can't stand upright or tip forward
   else if (S.look === 'signstand') { const [a, b] = SIGN_SIZES[dv('ssize')], land = dv('sorient') === 'land'; S.w = Math.max((land ? b : a) + 40, 320); S.d = 320; S.h = Math.max(S.h, (land ? a : b) + 600); } // the frame round the poster, over a 32 cm base
-  else if (furn() === 'bike') { S.h = +dv('saddle'); S.ctrl = S.h; const bw = BIKE_WHEEL[dv('bwheel')]; if (dv('cycle') === 'trike') { S.d = 760; S.w = Math.min(S.w, 520); } else if (dv('cycle') === 'scooter' || dv('cycle') === 'jetski') {} else if (bw) S.d = bw.len; } // the length follows the wheels
+  else if (furn() === 'bike') { S.h = +dv('saddle'); S.ctrl = S.h; const bw = BIKE_WHEEL[dv('bwheel')]; if (dv('cycle') === 'trike') { S.d = 760; S.w = Math.min(S.w, 520); } else if (dv('cycle') === 'scooter' || dv('cycle') === 'jetski' || dv('cycle') === 'spin') {} else if (bw) S.d = bw.len; } // the length follows the wheels
   else if (furn() === 'carseat' && dv('wheels') !== ((S.det && S.det._wh) || 'off')) { S.h = dv('wheels') === 'on' ? 520 : 300; S.det = { ...S.det, _wh: dv('wheels') }; } // on wheels the seat sits up on the scooter's deck
   else if (S.look === 'lightswitch' && dv('swform') !== ((S.det && S.det._sf) || 'wide')) { const sq = dv('swform') === 'square'; S.w = sq ? 86 : 70; S.h = sq ? 86 : 120; S.det = { ...S.det, _sf: dv('swform') }; } // the square plate is about 86 mm each way, the wide one 70 × 120
   else if (S.look === 'tocup' && (dv('lid') === 'dome') !== ((S.det && S.det._ld) === 'dome')) { S.h += dv('lid') === 'dome' ? 30 : -30; S.det = { ...S.det, _ld: dv('lid') }; } // a dome stands about 3 cm higher than a flat lid: the cup keeps its own height under it
@@ -5139,11 +5139,11 @@ function bikeFrame(W, D, H) {
     const bar = new V3(0, Math.max(headTop.y + 0.05, H + 0.14), headTop.z - 0.08), a = deg(-25);
     return { trike: true, r, rr, zf, zr, bb, crank, saddle, seatTop, crown, headTop, bar, W, pedR: new V3(-0.075, bb.y + crank * Math.sin(a), bb.z + crank * Math.cos(a)), pedL: new V3(0.075, bb.y - crank * Math.sin(a), bb.z - crank * Math.cos(a)) };
   }
-  const bw = BIKE_WHEEL[dv('bwheel')], r = bw ? Math.min(bw.r, D * 0.24) : clamp(D * 0.2, 0.2, 0.345), zf = -r, zr = -D + r, wb = zf - zr, bb = new V3(0, r - 0.07, zr + Math.min(0.43, wb * 0.42)), sa = deg(73), crank = clamp(r * 0.5, 0.12, 0.172);
+  const spin = dv('cycle') === 'spin', bw = spin ? null : BIKE_WHEEL[dv('bwheel')], r = spin ? 0.3 : bw ? Math.min(bw.r, D * 0.24) : clamp(D * 0.2, 0.2, 0.345), zf = -r, zr = -D + r, wb = zf - zr, bb = new V3(0, r - 0.07, zr + Math.min(0.43, wb * 0.42)), sa = deg(73), crank = clamp(r * 0.5, 0.12, 0.172);
   const sy = H - 0.035, saddle = new V3(0, H, bb.z - (sy - bb.y) / Math.tan(sa) - 0.02), seatTop = new V3(0, sy - 0.06, bb.z - (sy - 0.06 - bb.y) / Math.tan(sa));
   const ha = deg(71), up = new V3(0, Math.sin(ha), -Math.cos(ha)), crown = new V3(0, r + 0.06, zf - 0.045), headTop = crown.clone().addScaledVector(up, clamp(0.1 + (H - 0.7) * 0.35, 0.09, 0.2));
   const bar = new V3(0, Math.max(headTop.y + 0.08, H + 0.03), headTop.z - 0.1), a = deg(-25);
-  return { r, zf, zr, bb, crank, saddle, seatTop, crown, headTop, bar, W, pedR: new V3(-0.1, bb.y + crank * Math.sin(a), bb.z + crank * Math.cos(a)), pedL: new V3(0.1, bb.y - crank * Math.sin(a), bb.z - crank * Math.cos(a)) }; // the right pedal forward and a little down, the left back and up
+  return { spin, r, zf, zr, bb, crank, saddle, seatTop, crown, headTop, bar, W, pedR: new V3(-0.1, bb.y + crank * Math.sin(a), bb.z + crank * Math.cos(a)), pedL: new V3(0.1, bb.y - crank * Math.sin(a), bb.z - crank * Math.cos(a)) }; // the right pedal forward and a little down, the left back and up
 }
 /* a bicycle: two spoked wheels, a diamond frame in the product's colour, the fork, a saddle on its post at the set height, a flat bar with
    black grips, the cranks and the chainring on the right */
@@ -5160,10 +5160,17 @@ function bikeGeo(group, W, D, H, M) {
     const sp = []; for (let i = 0; i < 24; i++) { const t = (i / 24) * Math.PI * 2, x = i % 2 ? 0.04 : -0.04, L = b.r - 0.04; sp.push([new THREE.CylinderGeometry(0.0012, 0.0012, Math.hypot(L, 0.04), 4).translate(0, Math.hypot(L, 0.04) / 2, 0).rotateZ(Math.atan2(x, L)).rotateX(t), new THREE.Matrix4().makeTranslation(x, b.r, z)]); }
     own(mergeGeo(sp), steel); // the spokes, laced to either side of the hub
   };
-  wheel(b.zf); wheel(b.zr);
   const rear = new V3(0, b.r, b.zr), headLo = b.crown.clone().add(new V3(0, 0.02, 0));
+  if (b.spin) { // an indoor exercise bike: the frame on two floor feet, a weighted flywheel under a guard ahead of the cranks, a resistance knob on the top tube
+    for (const z of [b.zf + 0.04, b.zr + 0.05]) { own(new RoundedBoxGeometry(0.5, 0.05, 0.08, 3, 0.015).translate(0, 0.025, z), dark); for (const sx of [-1, 1]) own(new THREE.CylinderGeometry(0.025, 0.025, 0.012, 16).translate(sx * 0.23, 0.006, z), mats.tire); } // the feet, levelling pads under them
+    tube(new V3(0, 0.05, b.zr + 0.05), b.bb, tr * 1.3); tube(new V3(0, 0.05, b.zf + 0.04), headLo, tr * 1.4); // the rear leg up to the bracket, the front leg up to the head
+    const fr = 0.2, fz = b.zf + 0.1, fy = fr + 0.08; own(new THREE.CylinderGeometry(fr, fr, 0.035, 48).rotateZ(Math.PI / 2).translate(0, fy, fz), steel); own(new THREE.CylinderGeometry(0.04, 0.04, 0.05, 20).rotateZ(Math.PI / 2).translate(0, fy, fz), dark); for (const sx of [-1, 1]) own(new THREE.CylinderGeometry(fr + 0.02, fr + 0.02, 0.006, 48, 1, false, Math.PI * 0.15, Math.PI * 1.1).rotateZ(Math.PI / 2).translate(sx * 0.03, fy, fz), M); tube(new V3(0, 0.05, b.zf + 0.04), new V3(0, fy, fz), 0.012, dark); // the flywheel and its guard
+    tube(new V3(0.04, b.bb.y, b.bb.z), new V3(0.04, fy, fz), 0.006, dark); // the belt
+    const mid = b.seatTop.clone().lerp(b.headTop, 0.55); own(new THREE.CylinderGeometry(0.025, 0.025, 0.03, 20).translate(mid.x, mid.y + 0.03, mid.z), new THREE.MeshStandardMaterial({ color: 0xd8382e, roughness: 0.4 })); // the resistance knob
+  } else {
+  wheel(b.zf); wheel(b.zr);
   tube(b.bb, b.seatTop, tr); tube(b.bb, headLo, tr * 1.15); tube(b.seatTop.clone().add(new V3(0, -0.02, 0)), b.headTop.clone().add(new V3(0, -0.03, 0)), tr * 0.95); tube(b.crown, b.headTop, tr * 1.3); tube(b.crown.clone().add(new V3(-0.05, 0, 0)), b.crown.clone().add(new V3(0.05, 0, 0)), tr * 0.8); // seat tube, down tube, top tube, head tube, the fork's crown under it
-  for (const s of [-1, 1]) { const ax = rear.clone().add(new V3(s * 0.065, 0, 0)); tube(b.bb.clone().add(new V3(s * 0.04, 0, 0)), ax, tr * 0.6); tube(b.seatTop.clone().add(new V3(s * 0.02, -0.02, 0)), ax, tr * 0.55); tube(b.crown.clone().add(new V3(s * 0.05, 0, 0)), new V3(s * 0.05, b.r, b.zf), tr * 0.7); } // stays and fork blades
+  for (const s of [-1, 1]) { const ax = rear.clone().add(new V3(s * 0.065, 0, 0)); tube(b.bb.clone().add(new V3(s * 0.04, 0, 0)), ax, tr * 0.6); tube(b.seatTop.clone().add(new V3(s * 0.02, -0.02, 0)), ax, tr * 0.55); tube(b.crown.clone().add(new V3(s * 0.05, 0, 0)), new V3(s * 0.05, b.r, b.zf), tr * 0.7); } } // stays and fork blades
   tube(b.seatTop, b.saddle.clone().add(new V3(0, -0.03, 0.02)), 0.0135, steel); // the seat post, out as far as the saddle height takes it
   const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.quadraticCurveTo(0.03, 0.005, 0.035, 0.08); sh.quadraticCurveTo(0.085, 0.2, 0.075, 0.27); sh.quadraticCurveTo(0, 0.29, -0.075, 0.27); sh.quadraticCurveTo(-0.085, 0.2, -0.035, 0.08); sh.quadraticCurveTo(-0.03, 0.005, 0, 0);
   own(new THREE.ExtrudeGeometry(sh, { depth: 0.03, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 3, curveSegments: 12 }).applyMatrix4(ON_DECK).translate(0, H - 0.038, b.saddle.z + 0.13), dark); // the saddle, its nose forward
@@ -5174,6 +5181,7 @@ function bikeGeo(group, W, D, H, M) {
   own(new THREE.TorusGeometry(0.095, 0.004, 8, 48).rotateY(Math.PI / 2).translate(-0.055, b.bb.y, b.bb.z), steel); // the chainring, on the right
   own(new THREE.CylinderGeometry(0.03, 0.03, 0.09, 20).rotateZ(Math.PI / 2).translate(0, b.bb.y, b.bb.z), dark); own(new THREE.CylinderGeometry(0.009, 0.009, 0.146, 12).rotateZ(Math.PI / 2).translate(0, b.bb.y, b.bb.z), dark); // the bottom bracket, its axle out to the cranks
   for (const [pd, s] of [[b.pedR, -1], [b.pedL, 1]]) { tube(new V3(s * 0.065, b.bb.y, b.bb.z), new V3(s * 0.065, pd.y, pd.z), 0.008, dark); own(new THREE.BoxGeometry(0.09, 0.022, 0.07).translate(pd.x + s * 0.01, pd.y, pd.z), dark); } // cranks and pedals
+  if (b.spin) return;
   if (dv('btrain') === 'on' && b.r <= 0.26) { const tw = 0.06 + b.r * 0.12, tx = Math.max(0.16, b.r * 0.85); for (const s of [-1, 1]) { const ax = new V3(s * 0.06, b.r, b.zr), hub = new V3(s * tx, tw + 0.012, b.zr + 0.03); tube(ax, new V3(s * (tx - 0.02), b.r * 0.55, b.zr + 0.02), 0.009, steel); tube(new V3(s * (tx - 0.02), b.r * 0.55, b.zr + 0.02), hub, 0.009, steel); // the bracket out and down from the rear axle
       own(new THREE.TorusGeometry(tw - 0.012, 0.012, 10, 32).rotateY(Math.PI / 2).translate(hub.x, hub.y, hub.z), mats.tire); own(new THREE.CylinderGeometry(tw - 0.018, tw - 0.018, 0.016, 24).rotateZ(Math.PI / 2).translate(hub.x, hub.y, hub.z), new THREE.MeshStandardMaterial({ color: 0xf2f2f0, roughness: 0.5 })); } } // the training wheels, a centimetre off the ground
   bikeAcc(group, own, b, W, H, dark);
