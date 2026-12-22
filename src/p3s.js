@@ -19,6 +19,16 @@ function penholdGeo(group, W, D, H) {
 DETAIL.penhold = [MAT_ROW];
 
 /* a business-card holder: a low block with a slot cut on a slant, a stack of cards leaning back in it */
+/* a seven-day pill organizer: a clear-lidded tray of seven compartments in a row, each lid tinted and lettered by its day, a few tablets inside */
+function pillboxGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, n = 7, cw = W / n, base = Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.4 }), { color: mats.foam.color }), wall = 0.0015;
+  own(new RoundedBoxGeometry(W, H * 0.7, D, 2, 0.003).translate(0, H * 0.35, cz), base); // the tray
+  const cols = [0xe85d5d, 0xf2a03d, 0xf2d43d, 0x6cc070, 0x4fa3e0, 0x6c6fd8, 0xb46cd8];
+  for (let i = 0; i < n; i++) { const x = -W / 2 + cw * (i + 0.5); own(new RoundedBoxGeometry(cw - wall * 2, H * 0.3, D - 0.004, 2, 0.002).translate(x, H * 0.85 - 0.0005, cz), new THREE.MeshPhysicalMaterial({ color: cols[i], roughness: 0.2, transmission: 0.5, thickness: 0.002, transparent: true, opacity: 0.8 })); // the day's lid
+    own(new THREE.SphereGeometry(0.0035, 10, 8).scale(1, 0.5, 1).translate(x - 0.003, H * 0.7 + 0.001, cz + 0.004), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 })); } // a tablet in it
+}
+DETAIL.pillbox = [];
+NEWK.add('pillbox'); NEWGEO.pillbox = pillboxGeo;
 function cardholdGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, bh = Math.min(0.02, H * 0.4), lean = deg(16), cw = Math.min(0.09, W - 0.008), ch = 0.05;
   own(new RoundedBoxGeometry(W, bh, D, 3, 0.004).translate(0, bh / 2, cz), mats.foam);

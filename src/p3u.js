@@ -664,6 +664,19 @@ function fishrodGeo(group, W, D, H) {
 }
 DETAIL.fishrod = [];
 NEWK.add('fishrod'); NEWGEO.fishrod = fishrodGeo;
+/* thermometers held in the fist: an infrared forehead thermometer (a pistol grip under a head with the sensor ahead and a backlit screen toward the user, the trigger under the thumb's reach) and a digital stick thermometer (a slim body, a steel tip, a small screen) */
+GRIP_LAYS.thermo = (W, D, H) => S.style === 'stick' ? { hw: W, hd: D, hc: H * 0.35 } : { hw: 0.034, hd: 0.026, hc: H * 0.33 };
+function thermoGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, white = Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.4 }), { color: mats.foam.color }), scr = new THREE.MeshStandardMaterial({ color: 0x0f1a14, roughness: 0.2, emissive: 0x3a8f5c, emissiveIntensity: 0.6 }), dark = new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.5 });
+  if (S.style === 'stick') { own(new RoundedBoxGeometry(W, H * 0.82, D, 3, Math.min(W, D) * 0.45).translate(0, H * 0.41, cz), white); own(new THREE.CylinderGeometry(0.0022, 0.0028, H * 0.2, 12).translate(0, H * 0.9, cz), steelM()); own(new THREE.SphereGeometry(0.0022, 10, 8).translate(0, H, cz), steelM()); own(new THREE.BoxGeometry(W * 0.7, H * 0.14, 0.001).translate(0, H * 0.6, -D - 0.0004), scr); own(new THREE.CylinderGeometry(W * 0.18, W * 0.18, 0.002, 16).rotateX(Math.PI / 2).translate(0, H * 0.18, -D - 0.0008), dark); return; } // the body, the probe tip, the screen and the button
+  const gh = H * 0.62, hd = 0.05; own(new RoundedBoxGeometry(0.03, gh, 0.026, 3, 0.011).translate(0, gh / 2, cz), white); // the grip
+  const hz = cz - 0.016; own(new RoundedBoxGeometry(W, H - gh + 0.01, -hz, 4, 0.016).translate(0, gh + (H - gh) / 2 - 0.005, hz / 2), white); // the head over it, out ahead of the grip, clear of the hand behind
+  own(new THREE.CylinderGeometry(0.009, 0.012, 0.012, 20).rotateX(Math.PI / 2).translate(0, gh + (H - gh) / 2, 0.004), dark); // the sensor ahead, away from the user
+  own(new THREE.BoxGeometry(W * 0.6, (H - gh) * 0.55, 0.002).translate(0, gh + (H - gh) / 2, hz - 0.0006), scr); // the screen toward the user
+  own(new RoundedBoxGeometry(0.012, 0.022, 0.01, 2, 0.004).translate(0, gh - 0.02, cz + 0.016), dark); // the trigger, on the grip's front
+}
+DETAIL.thermo = [];
+NEWK.add('thermo'); NEWGEO.thermo = thermoGeo;
 GRIP_LAYS.slidephone = (W, D, H) => ({ hw: W * 0.95, hd: D, hc: H * 0.3 });
 function slidephoneGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, bh = H * 0.72, th = H * 0.7, ty = H - th, sf = SLIDE_FACE, dark = new THREE.MeshStandardMaterial({ color: 0x1e1f22, roughness: 0.35 }), key = new THREE.MeshStandardMaterial({ color: 0xe9e9e6, roughness: 0.5 });
