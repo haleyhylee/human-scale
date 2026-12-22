@@ -13355,11 +13355,11 @@ function bscaleGeo(group, W, D, H) {
   const gt = H - ft - base, glass = new THREE.MeshPhysicalMaterial({ color: smart ? 0x2a2c30 : 0xf4f6f7, roughness: 0.08, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.05 });
   own(new RoundedBoxGeometry(W, gt, D, 3, Math.min(0.018, gt / 2 - 0.0005)).translate(0, ft + base + gt / 2, cz), glass); // the plate
   const top = H, lcd = new THREE.MeshStandardMaterial({ color: 0x0c0d0e, emissive: smart ? 0x6fd3ff : 0xd8f0ff, emissiveIntensity: 0.25, roughness: 0.3 });
-  own(new THREE.BoxGeometry(0.08, 0.0008, 0.034).translate(0, top + 0.0004, -D + 0.03), lcd); // the readout window, at the edge in front of the toes
+  own(new THREE.BoxGeometry(0.07, 0.0008, 0.024).translate(0, top + 0.0004, -D + 0.017), lcd); // the readout window, at the edge in front of the toes
   { const cv = document.createElement('canvas'); cv.width = 160; cv.height = 68; const x = cv.getContext('2d'); x.fillStyle = smart ? '#6fd3ff' : '#e9f6ff'; x.font = 'bold 50px monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('65.4', 74, 36); x.font = 'bold 18px sans-serif'; x.fillText('kg', 142, 50);
-    const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; own(new THREE.PlaneGeometry(0.072, 0.03).rotateX(-Math.PI / 2).translate(0, top + 0.0009, -D + 0.03), new THREE.MeshBasicMaterial({ map: tx, transparent: true })); } // the weight, read the right way up by the person standing on it
+    const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; own(new THREE.PlaneGeometry(0.062, 0.022).rotateX(-Math.PI / 2).translate(0, top + 0.0009, -D + 0.017), new THREE.MeshBasicMaterial({ map: tx, transparent: true })); } // the weight, read the right way up by the person standing on it
   if (smart) { const steel = new THREE.MeshStandardMaterial({ color: 0xc8ccd0, roughness: 0.25, metalness: 0.9 }); for (const sx of [-1, 1]) for (const [zz, len] of [[cz - D * 0.13, 0.085], [cz + D * 0.3, 0.06]]) own(new RoundedBoxGeometry(0.07, 0.0016, len, 2, 0.0007).translate(sx * 0.075, top + 0.0008, zz), steel); } // the electrode pads: balls of the feet forward, heels back
-  group.userData.standOn = { y: top + 0.0015, z: cz + 0.045 }; // the feet a little back, the toes short of the readout
+  const fL = S.A ? S.A.footL / (S.scale || 1) : 0.26; group.userData.standOn = { y: top + 0.0015, z: Math.max(-0.008 - 0.55 * fL, -D + 0.45 * fL + 0.03) }; // the whole foot on the plate: the heel just in from the back edge, the toes short of the readout
 }
 /* stairs up half a storey: equal risers (about 165 mm) and treads (270 mm, 20 mm nosing) to a landing, closed sides, a handrail on the right at 900 mm over the nosings; stood on the third step in use */
 function stairLay(D, H) { const land = 0.9, n = Math.max(2, Math.round(H / 0.165)), rise = H / n, run = (D - land) / (n - 1); return { n, rise, run, land }; }
