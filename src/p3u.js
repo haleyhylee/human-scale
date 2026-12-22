@@ -820,9 +820,12 @@ function phoneKeyMat(key, r, c) { // a keypad key with its digit printed on it: 
 }
 function phoneNav(add, mat, W, y, z, kh, t) { // a d-pad (ring with up/down/left/right keys round a centre key) and two keys either side, each as tall as a keypad key
   const R = W * 0.17, gap = kh * 0.18;
-  add(new THREE.CylinderGeometry(R, R, t, 36).rotateX(Math.PI / 2).translate(0, y, z), mat);
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d'); g.fillStyle = '#' + mat.color.getHexString(); g.fillRect(0, 0, 128, 128); // the ring's face, with < > and up / down marks printed on it
+  g.strokeStyle = '#' + mat.color.clone().multiplyScalar(0.45).getHexString(); g.lineWidth = 7; g.lineCap = g.lineJoin = 'round';
+  for (let k = 0; k < 4; k++) { g.save(); g.translate(64, 64); g.rotate(k * Math.PI / 2); g.beginPath(); g.moveTo(-9, -40); g.lineTo(0, -49); g.lineTo(9, -40); g.stroke(); g.restore(); }
+  const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+  add(new THREE.CylinderGeometry(R, R, t, 36).rotateX(Math.PI / 2).translate(0, y, z), new THREE.MeshStandardMaterial({ map: tx, roughness: 0.5 }));
   add(new THREE.CylinderGeometry(R * 0.4, R * 0.4, t * 1.8, 28).rotateX(Math.PI / 2).translate(0, y, z + t * 0.4), mat);
-  for (const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) add(new RoundedBoxGeometry(dx ? R * 0.3 : R * 0.42, dx ? R * 0.42 : R * 0.3, t * 1.6, 2, Math.min(R * 0.1, t * 0.7)).translate(dx * R * 0.7, y + dy * R * 0.7, z + t * 0.3), mat);
   for (const sx of [-1, 1]) for (const sy of [-1, 1]) add(new RoundedBoxGeometry(W * 0.2, kh, t, 2, Math.min(0.0008, kh * 0.2)).translate(sx * W * 0.31, y + sy * (kh + gap) / 2, z), mat);
 }
 function slidephoneGeo(group, W, D, H) { // closed in the hand: the screen half over the keypad half; Play slides the screen half up, uncovering the keys
