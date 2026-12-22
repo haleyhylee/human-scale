@@ -67,7 +67,7 @@ function kind() {
   if (['headphone', 'earbud', 'glasses', 'sunglasses', 'helmet', 'cap'].includes(S.shape)) return 'worn';
   if (S.look === 'window') return 'window';
   if (WALL_ONLY.includes(S.look)) return 'wallonly'; // fixed to a wall: nowhere else
-  if (S.look === 'ledmask' || S.look === 'vr' || (['medal', 'pinmic', 'headset', 'boneph', 'earhook', 'earbud'].includes(S.look) && S.source === 'box')) return 'worn';
+  if (S.look === 'ledmask' || S.look === 'vr' || S.look === 'cross' || (['medal', 'pinmic', 'headset', 'boneph', 'earhook', 'earbud'].includes(S.look) && S.source === 'box')) return 'worn';
   if (S.look === 'mouse') return 'mouse';
   if (S.look === 'monitor') return 'monitor';
   if (S.look === 'tv') return 'tv';
@@ -2255,6 +2255,45 @@ function ledMaskGeo(group) {
 }
 /* a standalone VR headset on the eyes: the visor (W × H, D deep) with a nose notch under it, its foam gasket against the face just clear of the skin, the side
    straps round the back of the head and one over the top (head units: y up, the face toward +z) */
+/* a crossbody bag: on the front of the left hip, its back against the body, the strap up across the chest, over the right shoulder and down the back to
+   the bag again (body frame: +x the person's left, +z forward). The frame and the strap are worked out on the body as it stands */
+let CROSS_POSED = false;
+function crossBody() { // the torso and legs posed as they stand, for the rays
+  const A = S.A, P0 = basePose(A, PP(), 0);
+  if (!CROSS_POSED) { torso.position.copy(P0.pelvis); torso.quaternion.setFromUnitVectors(UP, P0.spine); updateNeck(P0, A); human.updateMatrixWorld(true); }
+  return P0;
+}
+function crossSkinZ(pts) { // the frontmost skin z (body frame) over these (x, y) points, rays from the front
+  const rc = new THREE.Raycaster(), skin = [R.torso, R.legs[0].up, R.legs[1].up, R.band]; let z = -9;
+  for (const [x, y] of pts) { const from = human.localToWorld(new V3(x, y, 0.6)), to = human.localToWorld(new V3(x, y, -0.6)); rc.set(from, to.sub(from).normalize()); rc.far = 1.2; const h = rc.intersectObjects(skin, false)[0]; if (h) z = Math.max(z, human.worldToLocal(h.point.clone()).z); }
+  return z;
+}
+function crossFrame() {
+  const A = S.A, D3 = dims(), P0 = crossBody(), k = A.H / 1.7, top = P0.pelvis.y + 0.07 * k, wl = restWrist(A, P0, 1), x = Math.min(0.055 * k, Math.abs(wl.x) - 0.045 * k - D3.W / 2), y0 = top - D3.H, pts = []; // on the left hip, its outer end kept inside the hanging hand
+  for (let u = -0.5; u <= 0.5; u += 0.125) for (let v = 0.1; v <= 1; v += 0.15) pts.push([x + u * D3.W, y0 + v * D3.H]);
+  let z = crossSkinZ(pts); if (z < -1) z = A.chestD / 2;
+  const room = Math.abs(wl.x) - 0.045 * k, tight = Math.max(x + D3.W / 2 - room, D3.W / 2 - x - room) > 0 ? 0.04 : 0; // wider than the room between the hands: out in front of them
+  return { origin: new V3(x, y0, z + D3.D + 0.006 + tight), P0 };
+}
+function crossGeo(group, W, D, H) {
+  const own = meshIn(group), m = bagMat(), rect = S.style === 'rect', bev = Math.min(0.02, D * 0.3), V2 = THREE.Vector2;
+  if (rect) { own(new RoundedBoxGeometry(W, H, D, 4, bev).translate(0, H / 2, -D / 2), m); // the box
+    const fl = new THREE.Shape(), fw = W / 2 + 0.002, fh = H * 0.62; fl.moveTo(-fw, 0); fl.lineTo(fw, 0); fl.lineTo(fw, -fh + 0.02); fl.quadraticCurveTo(fw, -fh, fw - 0.02, -fh); fl.lineTo(-fw + 0.02, -fh); fl.quadraticCurveTo(-fw, -fh, -fw, -fh + 0.02); fl.closePath();
+    own(new THREE.ExtrudeGeometry(fl, { depth: 0.003, bevelEnabled: true, bevelSize: 0.0015, bevelThickness: 0.0015, bevelSegments: 2 }).translate(0, H + 0.001, 0.001), m); // the flap over the front
+    own(new RoundedBoxGeometry(0.03, 0.014, 0.006, 2, 0.002).translate(0, H - H * 0.62 + 0.012, 0.007), new THREE.MeshStandardMaterial({ color: 0xc9b37a, roughness: 0.3, metalness: 0.8 })); } // the clasp
+  else { const s = new THREE.Shape(), w = W / 2 - bev, h = H - 2 * bev; s.moveTo(-w, h); s.quadraticCurveTo(-w, 0, 0, 0); s.quadraticCurveTo(w, 0, w, h); s.closePath(); // a half moon, flat along the top
+    own(new THREE.ExtrudeGeometry(s, { depth: Math.max(D - 2 * bev, 0.002), bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: 6, curveSegments: 28 }).translate(0, bev, -(D - bev)), m);
+    own(new THREE.TorusGeometry(W * 0.36, 0.0012, 6, 40, Math.PI).rotateZ(Math.PI).translate(0, H - bev, 0.0005), new THREE.MeshStandardMaterial({ color: 0xc9b37a, roughness: 0.3, metalness: 0.8 })); } // the zip along the top
+  const ends = [new V3(-W / 2 + 0.01, H - 0.01, -D / 2), new V3(W / 2 - 0.01, H - 0.01, -D / 2)];
+  for (const e of ends) own(new THREE.TorusGeometry(0.008, 0.0018, 6, 16).translate(e.x, e.y + 0.006, e.z), new THREE.MeshStandardMaterial({ color: 0xc9b37a, roughness: 0.3, metalness: 0.8 })); // the strap rings
+  if (!S.A || !human) { own(tubeAlong([ends[0], new V3(-W * 0.4, H + 0.3, -D / 2), new V3(W * 0.4, H + 0.3, -D / 2), ends[1]], 0.006), m); return; }
+  const A = S.A, kk = S.scale, f = crossFrame(), P0 = f.P0, toBody = (v) => v.clone().multiplyScalar(kk).add(f.origin), toBag = (v) => v.clone().sub(f.origin).multiplyScalar(1 / kk);
+  const a = toBody(ends[0]), b = toBody(ends[1]), sh = P0.shR, hipL = new V3(0.09 * A.H / 1.7, P0.pelvis.y + 0.06, 0), chestZ = A.chestD / 2, backZ = -A.chestD / 2;
+  const guide = [a, new V3(a.x * 0.5 + sh.x * 0.5, (a.y + sh.y) / 2, chestZ + 0.02), new V3(sh.x * 0.75, sh.y + 0.04, 0.03), new V3(sh.x * 0.75, sh.y + 0.05, -0.02), new V3(sh.x * 0.2, (sh.y + hipL.y) / 2, backZ - 0.02), new V3(hipL.x + 0.04, hipL.y + 0.02, backZ * 0.6), new V3(hipL.x + 0.07, hipL.y + 0.03, 0.02), b];
+  const C = (p) => new V3(0, Math.min(p.y, sh.y - 0.06), 0), gn = guide.map((p) => p.clone().sub(C(p)).normalize());
+  const dr = drapeOnSkin(guide, gn, 0.025, 0.009, [R.torso, R.neck, R.band, R.arms[0].sh, R.arms[0].up], 80, { fixEnds: true, caps: [{ a: sh.clone(), b: sh.clone().add(new V3(-0.02, -0.25, 0)), prof: limbProfiles(A, PERSONAS[S.persona]).arm[0] }] });
+  own(tubeAlong(dr.P.map(toBag), 0.006, 120).scale(1, 1, 1), m);
+}
 function vrGeo(group, W, D, H) {
   const hh = S.A ? S.A.headH : 0.23, own = meshIn(group), ey = HEAD_MESH.eye[0] * hh, yc = ey + 0.004, fz = (x, y) => faceZ(x / hh, y / hh) * hh;
   let zb = -9; for (let x = -W / 2 + 0.01; x <= W / 2 - 0.01; x += 0.004) for (let y = yc - H / 2 + 0.006; y <= yc + H / 2 - 0.006; y += 0.004) { if (Math.abs(x) < 0.022 && y < yc - H * 0.08) continue; const z = fz(x, y); if (z > zb) zb = z; } // the skin under the gasket, the nose left to its notch
@@ -2817,6 +2856,7 @@ function buildProduct() {
   else if (S.shape === 'helmet') helmetGeo(holder, W, D, Hh);
   else if (S.look === 'ledmask' && S.shape === 'box') ledMaskGeo(holder);
   else if (S.look === 'vr' && S.shape === 'box') vrGeo(holder, W, D, Hh);
+  else if (S.look === 'cross' && S.shape === 'box') crossGeo(holder, W, D, Hh);
   else if (S.shape === 'cap') capGeo(holder);
   else if (S.look === 'floorlamp' && S.shape === 'box') lampGeo(holder, W, D, Hh, true);
   else if (S.look === 'tablelamp' && S.shape === 'box') lampGeo(holder, W, D, Hh, false);
@@ -7037,7 +7077,8 @@ function placeExtras(pose) {
     product.position.copy(human.localToWorld(f.origin.clone()));
     product.quaternion.copy(human.quaternion).multiply(new THREE.Quaternion().setFromAxisAngle(UP, Math.PI));
   }
-  if (S.place === 'head' && pose) { // worn: follows the head
+  if (S.look === 'cross' && pose && S.source === 'box') { const f = crossFrame(); product.position.copy(human.localToWorld(f.origin.clone())); product.quaternion.copy(human.quaternion); }
+  else if (S.place === 'head' && pose) { // worn: follows the head
     product.position.copy(human.localToWorld(pose.P.headCenter.clone()));
     product.quaternion.copy(human.quaternion).multiply(new THREE.Quaternion().setFromUnitVectors(UP, pose.P.neckDir));
   }
