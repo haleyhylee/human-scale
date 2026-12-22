@@ -550,6 +550,46 @@ function toolGeo(group, W, D, H) {
     own(new THREE.CylinderGeometry(0.011, 0.013, 0.09, 16).rotateZ(Math.PI / 2).translate(-r - 0.05, gy, cz), dark); } // the side handle
 }
 DETAIL.tool = [MAT_ROW];
+/* a hex dumbbell held upright in the fist (neutral grip): rubber hex heads above and below the knurled steel handle */
+GRIP_LAYS.dumbbell = (W, D, H) => ({ hw: 0.033, hd: 0.033, hc: H / 2 });
+function dumbbellGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, hh = Math.max(0.02, (H - 0.13) / 2), r = W / 2, rub = new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.7 }), steel = new THREE.MeshStandardMaterial({ color: 0xc4c9ce, roughness: 0.35, metalness: 0.65 });
+  for (const y of [hh / 2, H - hh / 2]) { own(new THREE.CylinderGeometry(r, r, hh, 6).translate(0, y, cz), rub); own(new THREE.CylinderGeometry(r * 0.5, r * 0.5, hh + 0.002, 20).translate(0, y, cz), steel); } // the hex heads, steel end caps
+  own(new THREE.CylinderGeometry(0.0155, 0.0155, H - 2 * hh + 0.004, 20).translate(0, H / 2, cz), steel); // the handle
+}
+DETAIL.dumbbell = [];
+NEWK.add('dumbbell'); NEWGEO.dumbbell = dumbbellGeo;
+/* a cast kettlebell on the floor: the ball with a flat base, the handle's horns rising into the arch */
+function kbellGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, R = W / 2, cy = R * 0.92, m = new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.5, metalness: 0.15 });
+  own(new THREE.SphereGeometry(R, 40, 24, 0, Math.PI * 2, 0, Math.PI * 0.86).translate(0, cy, cz), m); own(new THREE.CircleGeometry(R * Math.sin(Math.PI * 0.86), 40).rotateX(-Math.PI / 2).translate(0, 0.001, cz), m); // the bell, its flat foot
+  const tr = Math.max(0.012, W * 0.085), hw = R * 0.78, top = H - tr, base = cy + R * 0.55, c = new THREE.CatmullRomCurve3([new V3(-hw, base, 0), new V3(-hw * 1.02, (base + top) / 2 + 0.01, 0), new V3(-hw * 0.7, top - 0.004, 0), new V3(0, top, 0), new V3(hw * 0.7, top - 0.004, 0), new V3(hw * 1.02, (base + top) / 2 + 0.01, 0), new V3(hw, base, 0)]);
+  own(new THREE.TubeGeometry(c, 48, tr, 14).translate(0, 0, cz), m); // the handle
+  const lab = new THREE.MeshStandardMaterial({ color: 0xf2f2f2, roughness: 0.6 }); own(new THREE.CircleGeometry(R * 0.22, 32).translate(0, cy, 0.0006 + cz + R - 0.0006).translate(0, 0, 0), lab); // the weight disc on its face
+}
+DETAIL.kbell = [MAT_ROW];
+NEWK.add('kbell'); NEWGEO.kbell = kbellGeo;
+/* alarm clocks on the desk: a twin-bell clock (a round body on two feet, the bells and the hammer on top, a carrying loop) and a square digital clock with its
+   lit digits */
+function aclockGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, body = mats.foam, steel = new THREE.MeshStandardMaterial({ color: 0xc9cdd1, roughness: 0.3, metalness: 0.6 });
+  if ((S.style || 'bell') === 'digital') { own(new RoundedBoxGeometry(W, H, D, 4, Math.min(W, H, D) * 0.2).translate(0, H / 2, cz), body);
+    const t = texOnce('aclockLED', 256, 96, (x, w, h) => { x.fillStyle = '#0d0f12'; x.fillRect(0, 0, w, h); x.fillStyle = '#ff7a3a'; x.font = '700 70px monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('07:30', w / 2, h / 2 + 4); });
+    own(new THREE.PlaneGeometry(W * 0.8, H * 0.55).translate(0, H * 0.52, 0.0006), new THREE.MeshStandardMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.7, roughness: 0.3 })); return; }
+  const R = Math.min(W * 0.4, (H - 0.02) * 0.36), cy = 0.012 + R + 0.004;
+  own(new THREE.CylinderGeometry(R, R, D * 0.7, 48).rotateX(Math.PI / 2).translate(0, cy, cz), body); // the case
+  const dial = texOnce('clockDial', 512, 512, (x, w) => { x.fillStyle = '#fbfbf8'; x.fillRect(0, 0, w, w); x.fillStyle = '#26272a'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '600 52px sans-serif'; for (let i = 1; i <= 12; i++) { const a = (i / 12) * Math.PI * 2; x.fillText(String(i), w / 2 + Math.sin(a) * w * 0.38, w / 2 - Math.cos(a) * w * 0.38); } for (let i = 0; i < 60; i++) { const a = (i / 60) * Math.PI * 2, r0 = i % 5 ? 0.465 : 0.445; x.lineWidth = i % 5 ? 2 : 5; x.beginPath(); x.moveTo(w / 2 + Math.sin(a) * w * r0, w / 2 - Math.cos(a) * w * r0); x.lineTo(w / 2 + Math.sin(a) * w * 0.485, w / 2 - Math.cos(a) * w * 0.485); x.stroke(); } });
+  const zf = cz + D * 0.35 + 0.0006; own(new THREE.CircleGeometry(R * 0.86, 48).translate(0, cy, zf), new THREE.MeshStandardMaterial({ map: dial, roughness: 0.6 }));
+  own(new THREE.TorusGeometry(R, 0.004, 8, 48).translate(0, cy, zf - 0.001), steel); // the bezel
+  const blk = new THREE.MeshStandardMaterial({ color: 0x1f2022 }); for (const [l, a] of [[0.5, deg(300)], [0.75, deg(60)]]) own(new THREE.BoxGeometry(0.004, R * l, 0.0012).translate(0, R * l / 2, 0).rotateZ(-a).translate(0, cy, zf + 0.001), blk);
+  for (const s of [-1, 1]) { const a = s * deg(38), bx = Math.sin(a) * (R + 0.012), by = cy + Math.cos(a) * (R + 0.012); own(new THREE.SphereGeometry(R * 0.42, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2).rotateZ(-a).translate(bx, by, cz), steel); // the bells
+    own(new THREE.CylinderGeometry(0.003, 0.003, 0.024, 8).rotateZ(-a).translate(Math.sin(a) * (R + 0.002), cy + Math.cos(a) * (R + 0.002), cz), steel); // their posts
+    own(new THREE.CylinderGeometry(0.004, 0.006, 0.02, 10).rotateZ(s * 0.5).translate(s * R * 0.62, 0.01, cz), steel); } // the feet
+  own(new THREE.TorusGeometry(R * 0.35, 0.0025, 8, 24, Math.PI).translate(0, cy + R + 0.004, cz - 0.002), steel); // the loop
+}
+DETAIL.aclock = [MAT_ROW];
+NEWK.add('aclock'); NEWGEO.aclock = aclockGeo;
+
 NEWK.add('tool'); NEWGEO.tool = toolGeo;
 
 NEWK.add('smoke'); NEWGEO.smoke = smokeGeo;
