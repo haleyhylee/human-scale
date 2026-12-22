@@ -395,6 +395,24 @@ function armrestGeo(group, W, D, H) {
 }
 DETAIL.armrest = [];
 NEWK.add('armrest'); NEWGEO.armrest = armrestGeo;
+/* a notebook open on the desk: two page blocks either side of the binding (a spiral of wire rings, or a stitched gutter), ruled or plain pages; a sketchbook bound along its top edge, opened up and over */
+function notebookGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, st = S.style || 'spiral', page = new THREE.MeshStandardMaterial({ color: 0xfbfaf5, roughness: 0.95 }), cover = mats.foam, wire = steelM();
+  const ruled = st !== 'sketch' ? texOnce('nbRuled', 256, 256, (x, w, h) => { x.fillStyle = '#fbfaf5'; x.fillRect(0, 0, w, h); x.strokeStyle = '#a9c3df'; x.lineWidth = 2; for (let y = 24; y < h; y += 16) { x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke(); } x.strokeStyle = '#e59a9a'; x.beginPath(); x.moveTo(30, 0); x.lineTo(30, h); x.stroke(); }) : null;
+  const pm = ruled ? new THREE.MeshStandardMaterial({ map: ruled, roughness: 0.95 }) : page;
+  if (st === 'sketch') { const ph = D / 2; // bound along the top: the cover flipped up behind, the drawing page in front
+    own(new THREE.BoxGeometry(W, 0.003, ph).translate(0, 0.0015, cz + ph / 2), cover); own(new THREE.BoxGeometry(W - 0.004, H - 0.003, ph - 0.004).translate(0, 0.003 + (H - 0.003) / 2, cz + ph / 2), page);
+    own(new THREE.BoxGeometry(W, 0.003, ph).translate(0, 0.0015, cz - ph / 2), cover); own(new THREE.BoxGeometry(W - 0.004, 0.004, ph - 0.004).translate(0, 0.005, cz - ph / 2), page);
+    const n = Math.round(W / 0.012); for (let i = 0; i < n; i++) own(new THREE.TorusGeometry(0.006, 0.0008, 6, 14).rotateY(Math.PI / 2).translate(-W / 2 + 0.008 + i * (W - 0.016) / (n - 1), 0.006, cz), wire); return; }
+  const pw = W / 2 - (st === 'spiral' ? 0.008 : 0.002);
+  for (const s of [-1, 1]) { const x = s * (W / 2 - pw / 2); own(new THREE.BoxGeometry(pw + 0.003, 0.002, D).translate(x, 0.001, cz), cover);
+    const g = new THREE.BoxGeometry(pw, H - 0.002, D - 0.004, 8, 1, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const u = (p.getX(i) + pw / 2) / pw, k = s < 0 ? 1 - u : u; if (p.getY(i) > 0) p.setY(i, p.getY(i) + 0.003 * Math.sin(Math.PI * Math.min(1, k * 1.2))); } g.computeVertexNormals(); own(g.translate(x, 0.002 + (H - 0.002) / 2, cz), page); // the page block, curving up a little off the binding
+    own(new THREE.PlaneGeometry(pw - 0.004, D - 0.008).rotateX(-Math.PI / 2).translate(x, H + 0.0035, cz), pm); } // the top page
+  if (st === 'spiral') { const n = Math.round(D / 0.009); for (let i = 0; i < n; i++) own(new THREE.TorusGeometry(0.006, 0.0008, 6, 14).translate(0, H * 0.6, cz - D / 2 + 0.006 + i * (D - 0.012) / (n - 1)), wire); } // the spiral rings
+  else own(new THREE.BoxGeometry(0.0015, 0.0005, D - 0.01).translate(0, H + 0.0012, cz), new THREE.MeshStandardMaterial({ color: 0xd8d6cf })); // the stitched gutter
+}
+DETAIL.notebook = [{ k: 'pen', ko: '펜', en: 'Pen', opts: [['ball', '볼펜', 'Ballpoint'], ['pencil', '연필', 'Pencil'], ['fountain', '만년필', 'Fountain']], def: 'ball' }];
+NEWK.add('notebook'); NEWGEO.notebook = notebookGeo;
 NEWK.add('ballfield'); NEWK.add('reformer'); Object.assign(NEWGEO, { ballfield: ballfieldGeo, reformer: reformerGeo });
 NEWK.add('checkout'); NEWK.add('delivbot'); NEWK.add('easel'); Object.assign(NEWGEO, { checkout: checkoutGeo, delivbot: delivbotGeo, easel: easelGeo });
 NEWK.add('softbox'); NEWK.add('cakedome'); NEWK.add('showcase'); NEWK.add('bookstand');

@@ -179,6 +179,7 @@ function deskLayout() {
   const D = Math.max(0.6, P.D + (lap || kbd ? 0.4 : 0.2)), zm = -Math.max(0.26, D - 0.15);
   if (lap) return { W: 1.2, D, xc: 0, zf: -0.06, zm, lap };
   if (S.source === 'box' && S.look === 'monitor') { const Dm = Math.max(0.65, P.D + 0.45), zmm = -Math.max(0.26, Dm - 0.15); return { W: Math.max(1.2, P.W * (monCount() === 3 && dv('mcount') !== '3u' ? 2.8 : monCount() >= 2 ? 1.9 : 1) + 0.5), D: Dm, xc: 0, zf: zmm + P.D / 2, zm: zmm, mon: true }; } // a monitor takes the desk monitor's place
+  if (S.source === 'box' && S.look === 'notebook') return { W: 1.2, D: Math.max(0.6, P.D + 0.3), xc: 0.06, zf: -0.07, zm, nb: true, pdisp: true }; // a notebook open in front, a little to the writing hand's side
   if (S.source === 'box' && S.look === 'pentab') { if (S.style === 'display') { const Dd = Math.max(0.7, P.D + 0.45), zmd = -Math.max(0.26, Dd - 0.15); return { W: 1.2, D: Dd, xc: 0, zf: -0.06, zm: zmd, pdisp: true }; } return { W: 1.2, D, xc: 0.12 + P.W / 2, zf: -0.02, zm, mouse: true }; } // a pen display takes the keyboard's place, under the monitor; a pen tablet the mouse's, out to the right of the keyboard
   if (S.source === 'box' && S.look === 'mouse') return { W: 1.2, D, xc: S.style === 'vertical' ? 0.36 : 0.3, zf: -0.15 + P.D / 2, zm, mouse: true }; /* a vertical mouse a little further out, in line with the forearm, so the wrist stays straight */ // a mouse takes the desk mouse's place
   if (kbd) { const xc = -keyboardLayout(P.W, P.D).home.x, mouseX = Math.max(0.3, xc + P.W / 2 + 0.075); return { W: Math.max(1.2, 2 * (mouseX + 0.12)), D, xc, zf: -0.07, zm, kbd, mouseX }; } // a keyboard takes the desk keyboard's place, the person in front of its letters (not the number pad), the mouse moved out past it
@@ -6555,7 +6556,7 @@ function planHands() {
     const hp = flatPose(); hp.f = [0, 1, 2, 3].map((i) => [deg(34 + 3 * i), deg(46), deg(30)]); hp.t = [deg(18), deg(22)];
     S.plan = { kind: 'press', hp, tip: new V3(HD.palmT / 2, HD.palmLen * 0.7, 0), ball: true };
     product.updateMatrixWorld(true); human.updateMatrixWorld(true); S.pressLocal = human.worldToLocal(holder.localToWorld(holder.userData.drop.clone().add(new V3(0, 0.01, 0.06))));
-  } else if (S.source === 'box' && S.look === 'pentab') { // a drawing tablet: a pen held in a tripod grip, its nib on the drawing surface
+  } else if (S.source === 'box' && (S.look === 'pentab' || S.look === 'notebook')) { // a drawing tablet (or a notebook): a pen held in a tripod grip, its nib on the drawing surface
     const hp = pointPose(); hp.f = [[deg(28), deg(38), deg(24)], [deg(48), deg(56), deg(36)], [deg(70), deg(80), deg(50)], [deg(76), deg(84), deg(52)]]; hp.t = [deg(24), deg(26)];
     const pts = fingerPts(HD, hp)[0], dI = new V3().subVectors(pts[3], pts[2]).normalize(), d = dI.clone().add(new V3(0.55, 0, 0)).normalize(), nib = pts[3].clone().addScaledVector(d, 0.03).add(new V3(0.006, 0, 0));
     S.plan = { kind: 'stylus', hp, tip: nib, stylus: { nib, d } };
