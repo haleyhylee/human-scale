@@ -3727,8 +3727,13 @@ function shopTrolleyGeo(group, W, D, H) {
 const blackFrame = () => new THREE.MeshStandardMaterial({ color: 0x1f2022, metalness: 0.45, roughness: 0.45 });
 function wagonGeo(group, W, D, H) {
   const own = meshIn(group), fr = blackFrame(), hb = luggageHandle() / S.scale, wr = Math.min(0.1, H * 0.16), y0 = wr + 0.06, z0 = -0.05, z1 = -D + 0.03, cx = W / 2 - 0.02;
-  own(new RoundedBoxGeometry(W - 0.05, H - y0 - 0.02, z0 - z1 - 0.02, 3, 0.03).translate(0, (y0 + H - 0.02) / 2, (z0 + z1) / 2), mats.foam); // the fabric tub
-  own(new THREE.BoxGeometry(W - 0.08, 0.004, z0 - z1 - 0.06).translate(0, H - 0.03, (z0 + z1) / 2), new THREE.MeshStandardMaterial({ color: 0x111112, roughness: 1 })); // its dark inside, seen from above
+  { const tw = W - 0.05, td = z0 - z1 - 0.02, th = H - y0 - 0.02, t = 0.012, zc = (z0 + z1) / 2, yc = y0 + th / 2, inner = new THREE.MeshStandardMaterial({ color: 0x2a2a2c, roughness: 1 }), seam = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 1 }); // the fabric tub, open and empty: four walls and a floor, the darker lining inside
+    for (const sx of [-1, 1]) { own(new RoundedBoxGeometry(t, th, td, 2, 0.005).translate(sx * (tw / 2 - t / 2), yc, zc), mats.foam); own(new THREE.PlaneGeometry(td - 2 * t, th - t).rotateY(-sx * Math.PI / 2).translate(sx * (tw / 2 - t - 0.0006), yc + t / 2, zc), inner); }
+    for (const sz of [-1, 1]) { own(new RoundedBoxGeometry(tw, th, t, 2, 0.005).translate(0, yc, zc + sz * (td / 2 - t / 2)), mats.foam); own(new THREE.PlaneGeometry(tw - 2 * t, th - t).rotateY(sz > 0 ? Math.PI : 0).translate(0, yc + t / 2, zc + sz * (td / 2 - t - 0.0006)), inner); }
+    own(new RoundedBoxGeometry(tw, t, td, 2, 0.005).translate(0, y0 + t / 2, zc), mats.foam); own(new THREE.PlaneGeometry(tw - 2 * t, td - 2 * t).rotateX(-Math.PI / 2).translate(0, y0 + t + 0.0006, zc), inner); // the floor
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) own(new THREE.BoxGeometry(0.003, th - 0.01, 0.003).translate(sx * (tw / 2 + 0.0005), yc, zc + sz * (td / 2 + 0.0005)), seam); // the piped corner seams
+    own(new THREE.TorusGeometry(1, 0.006, 6, 4).rotateX(Math.PI / 2).rotateY(Math.PI / 4).scale(tw / Math.SQRT2, 1, td / Math.SQRT2).translate(0, y0 + th, zc), seam); // the binding round its top edge
+    own(new RoundedBoxGeometry(0.16, 0.06, 0.003, 2, 0.002).translate(0, y0 + th * 0.55, z0 - 0.01 + 0.0015 - 0.0005), new THREE.MeshStandardMaterial({ color: 0x3a3a3c, roughness: 0.95 })); } // a mesh pocket on its front
   for (const sx of [-1, 1]) {
     const x = sx * cx;
     for (const z of [z0, z1]) own(rodGeo(new V3(x, wr, z), new V3(x, H, z), 0.009), fr); // the corner posts
