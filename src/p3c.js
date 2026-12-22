@@ -4341,7 +4341,7 @@ function skiGeo(group, W, D, H) {
     idx.push(0, 1, 2, 0, 2, 3); const e = N * 4; idx.push(e, e + 2, e + 1, e, e + 3, e + 2);
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); own(g, mats.foam); // the ski
     own(new RoundedBoxGeometry(0.07, H - t, 0.36, 2, 0.008).translate(x, t + (H - t) / 2, cz + 0.03), dark); // the binding plate under the sole
-    own(new RoundedBoxGeometry(0.075, 0.05, 0.06, 2, 0.012).translate(x, H + 0.02, cz + 0.03 + 0.18 + 0.025), al); own(new RoundedBoxGeometry(0.075, 0.06, 0.08, 2, 0.012).translate(x, H + 0.025, cz + 0.03 - 0.18 - 0.035), al); // toe and heel pieces
+    own(new RoundedBoxGeometry(0.075, H + 0.045 - t, 0.06, 2, 0.012).translate(x, t + (H + 0.045 - t) / 2, cz + 0.03 + 0.18 + 0.025), al); own(new RoundedBoxGeometry(0.075, H + 0.055 - t, 0.08, 2, 0.012).translate(x, t + (H + 0.055 - t) / 2, cz + 0.03 - 0.18 - 0.035), al); // toe and heel pieces, standing on the ski past the plate's ends
     own(new THREE.BoxGeometry(0.004, 0.035, 0.05).translate(x + 0.042, t + 0.01, cz - 0.17), dark); own(new THREE.BoxGeometry(0.004, 0.035, 0.05).translate(x - 0.042, t + 0.01, cz - 0.17), dark); } // the brakes
 }
 /* a skateboard: a deck with kicked-up ends, the trucks, four wheels (W its length, across the person's feet) */
