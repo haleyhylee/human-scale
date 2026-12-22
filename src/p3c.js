@@ -3879,6 +3879,10 @@ function toCupGeo(group, W, H) {
     if (dv('straw') !== 'off') { const sm = new THREE.MeshStandardMaterial({ color: dv('straw') === 'clear' ? 0xe9eef0 : 0x1f2022, roughness: 0.35, transparent: dv('straw') === 'clear', opacity: 0.7 }), sb = 0.012, st = H + Math.min(0.1, H * 0.55);
       own(new THREE.CylinderGeometry(0.0035, 0.0035, st - sb, 20, 1, true).translate(0, (st + sb) / 2, cz), Object.assign(sm, { side: THREE.DoubleSide })); } // the straw, down to the bottom and up out of the hole
   }
+  if (S.pkey === 'pcupT') { const tea = new THREE.MeshStandardMaterial({ color: 0x8a4a1c, roughness: 0.2, transparent: true, opacity: 0.88 }); own(new THREE.CircleGeometry(rr(ch * 0.8) - 0.001, 40).rotateX(-Math.PI / 2).translate(0, ch * 0.8, cz), tea); // a tea bag steeping in hot water: the tea at 80 %
+    own(new RoundedBoxGeometry(0.038, 0.05, 0.006, 2, 0.003).rotateX(0.25).rotateY(0.4).translate(-R * 0.15, ch * 0.4, cz + R * 0.1), new THREE.MeshStandardMaterial({ color: 0x6b3a1a, roughness: 0.95 })); // the bag down in it
+    const rx = R - 0.002, sc = new THREE.CatmullRomCurve3([new V3(-R * 0.15, ch * 0.42 + 0.025, cz + R * 0.1), new V3(rx * 0.6, ch * 0.9, cz + R * 0.3), new V3(rx * 0.97, ch + 0.002, cz + R * 0.2), new V3(rx + 0.003, ch - 0.01, cz + R * 0.2), new V3(rx + 0.004, ch - 0.035, cz + R * 0.2)]); own(new THREE.TubeGeometry(sc, 30, 0.0005, 5), new THREE.MeshStandardMaterial({ color: 0xf2efe8, roughness: 0.9 })); // its string over the rim
+    own(new THREE.BoxGeometry(0.022, 0.028, 0.0008).rotateY(Math.atan2(R * 0.2, rx) ).translate(rx + 0.0045, ch - 0.05, cz + R * 0.2), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8 })); } // the paper tag hanging outside
 }
 function drinkGeo(group, W, H) {
   const R = W / 2, V2 = THREE.Vector2, own = meshIn(group), cz = -R, lathe = (pts, m) => own(new THREE.LatheGeometry(pts, 56).translate(0, 0, cz), m);
