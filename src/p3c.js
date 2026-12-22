@@ -792,7 +792,7 @@ function seatGeo(group, kind, W, D, H, mat, ringY, frame = mats.frame) {
       const x = -sw / 2 + cw * (i + 0.5);
       K.box(cw - 0.006, 0.12, D, x, H - 0.06, cz, 0, 0.04); // seat cushion
       if (rcl) { const bh2 = sbh + 0.1, py = H - 0.02, pz = -D - 0.02; K.box(cw - 0.006, bh2, 0.17, x, py + Math.cos(bt) * bh2 / 2, pz - 0.04 + Math.sin(bt) * bh2 / 2, bt, 0.05); // the back laid back from its foot, taller (a head cushion at its top)
-        const fl = SOFA_FOOT.l, fy = H - SOFA_FOOT.drop; K.box(cw - 0.03, 0.07, fl, x, fy - 0.035, 0.012 + fl / 2, deg(4), 0.03); // the footrest raised out of the seat's front
+        const fl = SOFA_FOOT.l, fy = H - SOFA_FOOT.drop; K.box(cw - 0.03, 0.07, fl, x, fy - 0.035, 0.012 + fl / 2, deg(-3), 0.03); // the footrest raised out of the seat's front
         for (const sx of [-1, 1]) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.012, Math.hypot(fl * 0.55, H - 0.2)), dkM); m.position.set(x + sx * (cw / 2 - 0.06), (fy - 0.07 + H - 0.2) / 2 - 0.02, 0.012 + fl * 0.27); m.rotation.x = Math.atan2(H - 0.2 - (fy - 0.07), fl * 0.55); group.add(m); } } // its scissor links
       else K.box(cw - 0.006, sbh + 0.02, 0.17, x, H - 0.02 + (sbh + 0.02) / 2, -D - 0.06, bt, 0.05); // back cushion, its top the back's height over the seat
     }
@@ -829,7 +829,7 @@ function seatGeo(group, kind, W, D, H, mat, ringY, frame = mats.frame) {
   K.box(W, Math.min(0.2, bh * 0.5), 0.022, 0, H + bh - Math.min(0.1, bh * 0.25), -D + 0.012, deg(-6));
 }
 /* tables: H is the top (the counter for a sink, the lowered top for a lift-up table) */
-const SOFA_REC = 32, SOFA_FOOT = { l: 0.46, drop: 0.07 }; // a reclining sofa: the back's lean (°), the footrest's length and how far its top sits under the seat's
+const SOFA_REC = 32, SOFA_FOOT = { l: 0.54, drop: 0.035 }; // a reclining sofa: the back's lean (°), the footrest's length and how far its top sits under the seat's
 const SINK = (W, D) => { if (S.look === 'basin') { const bw = Math.min(0.46, W - 0.12), bd = Math.min(0.32, D - 0.14); return { bw, bd, fr: 0.06, depth: 0.15, bz: -(0.06 + bd / 2) }; } const bw = Math.min(0.76, W - 0.2), bd = Math.min(0.44, D - 0.15); return { bw, bd, fr: 0.07, depth: 0.2, bz: -(0.07 + bd / 2) }; };
 function tableGeo(group, style, W, D, H, mat, keys = true, mouseX = 0.3) { // keys: the desk's keyboard and mouse; 'mouse': the mouse alone (a keyboard being checked is on the desk)
   const K = kit(group, topMat(mat)), X = kit(group, mats.frame), T = kit(group, mats.tire); // the chosen material is the whole table
