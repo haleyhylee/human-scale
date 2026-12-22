@@ -3931,7 +3931,7 @@ function umbrellaGeo(group, W, D, H) {
    in the hand by its crook, the tip up, and opened over the hand */
 function umbrellaLGeo(group, W, D, H) {
   const R = Math.min(W, 0.07) / 2, cz = -D / 2, wood = new THREE.MeshStandardMaterial({ color: 0x5b3a22, roughness: 0.45 }), V2 = THREE.Vector2, top = H - 0.18;
-  const A = S.A, head = A ? (A.seated ? A.seatTop + A.H - A.hipY : A.H) / S.scale : 0, gy = H + 0.09, lift = A ? head + 0.2 - (H - 0.155) - gy : 0; // opened, lifted to chest height so the canopy clears the head
+  const A = S.A, head = A ? (A.seated ? A.seatTop + A.H - A.hipY : A.H) / S.scale : 0, gy = H + 0.1, lift = A ? head + 0.2 - (H - 0.155) - gy : 0; // opened, lifted to chest height so the canopy clears the head
   const lifter = new THREE.Group(); group.add(lifter);
   const flip = new THREE.Group(); flip.position.set(0, H, cz); lifter.add(flip); const inner = new THREE.Group(); inner.position.set(0, -H, -cz); flip.add(inner); const own = meshIn(inner); // turned over round the crook's top, where the hand holds it
   own(new THREE.CylinderGeometry(0.004, 0.004, 0.06, 10).translate(0, 0.03, cz), steel); // the ferrule
@@ -3939,15 +3939,15 @@ function umbrellaLGeo(group, W, D, H) {
   const pts = [new V2(0.004, 0.05)]; for (let i = 0; i <= 10; i++) { const t = i / 10; pts.push(new V2(R * Math.sin(Math.PI * Math.min(1, t * 1.15)) ** 0.6 * (1 - 0.25 * t), 0.05 + (top - 0.05) * t)); } pts.push(new V2(0.006, top));
   const g = new THREE.LatheGeometry(pts, 40), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getZ(i), p.getX(i)), k = 1 + 0.06 * Math.cos(a * 8); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); } g.computeVertexNormals();
   meshIn(furl)(g.translate(0, 0, cz), mats.foam); // the furled canopy
-  own(new THREE.CylinderGeometry(0.006, 0.006, top + 0.08 - 0.06, 12).translate(0, (top + 0.08 + 0.06) / 2, cz), steel); // the shaft, from the tip up to the handle
-  const r = 0.045, c = new THREE.CatmullRomCurve3([new V3(0, top + 0.07, cz), new V3(0, H - r, cz), new V3(r * 0.3, H - r * 0.1, cz), new V3(r, H, cz), new V3(r * 1.7, H - r * 0.1, cz), new V3(2 * r, H - r, cz), new V3(2 * r, H - r * 1.6, cz)]);
-  own(new THREE.TubeGeometry(c, 40, 0.012, 12), wood); // the crook
+  own(new THREE.CylinderGeometry(0.006, 0.006, top + 0.03 - 0.06, 12).translate(0, (top + 0.03 + 0.06) / 2, cz), steel); // the shaft, from the tip up to the handle
+  const r = 0.045, c = new THREE.CatmullRomCurve3([new V3(0, top + 0.02, cz), new V3(0, (top + 0.02 + H - r) / 2, cz), new V3(0, H - r, cz), new V3(r * 0.3, H - r * 0.1, cz), new V3(r, H, cz), new V3(r * 1.7, H - r * 0.1, cz), new V3(2 * r, H - r, cz), new V3(2 * r, H - r * 1.6, cz)]);
+  own(new THREE.TubeGeometry(c, 48, 0.013, 14), wood); own(new THREE.CylinderGeometry(0.0085, 0.0085, 0.012, 14).translate(0, top + 0.022, cz), steel); // the crook (its straight about 11 cm, room for the fist), a metal collar where it meets the shaft
   const L = (top - 0.07) * 0.97, cloth = Object.assign(mats.foam.clone(), { side: THREE.DoubleSide }); cloth.color = mats.foam.color;
   const rig = canopyRig(inner, { at: new V3(0, 0.065, cz), L, rise: L * 0.34, dome: 2.2, h0: 0.01, ribs: 8, u0: 0.012, sag: L * 0.02, cloth, ribMat: steel, ribR: 0.0026, runR: 0.011, runH: 0.05, runY: -L * 0.5, closed: 88 });
   rig.g.rotation.x = Math.PI; // its canopy toward the tip
   const set = (s) => { const e = smooth01(s / 0.4), o = smooth01((s - 0.4) / 0.6); flip.rotation.x = Math.PI * e; lifter.position.y = lift * e; furl.visible = s <= 0.4; rig.g.visible = s > 0.4; rig.set(o); };
   set(0); group.userData.canopy = { set, dur: 2.4 };
-  group.userData.grip = { p: new V3(0, gy + lift, cz), ax: new V3(0, 1, 0), r: 0.012 }; // opened, the fist round the straight of the crook, its hook below the hand
+  group.userData.grip = { p: new V3(0, gy + lift, cz), ax: new V3(0, 1, 0), r: 0.013 }; // opened, the fist round the straight of the crook, its hook below the hand
 }
 /* a walking cane: a rubber foot, a shaft, an offset handle along its top (ctrl: the handle) */
 function caneGeo(group, W, D, H) {
@@ -5960,7 +5960,7 @@ function controlWorld() {
   if (S.look === 'shoptrolley' && S.source === 'box') return new V3(0, sy + luggageHandle(), 0.0); // the trolley bag's handle
   if (poleHeld()) { const g = holder.userData.grip, sat = g.two && S.A && S.A.seated; return g.p.clone().addScaledVector(g.ax, sat ? g.two : 0).multiplyScalar(S.scale).add(new V3(0, sy, 0)); } // seated (a wheelchair): one hand, lower down the pole, where the second hand would be // where the hand closes on the pole
   if (S.look === 'golfclub' && S.source === 'box') return new V3(0, sy + luggageHandle() - 0.012 * S.scale, -dims().D / 2); // the top of the grip
-  if ((S.look === 'umbrellaL' || S.look === 'cane') && S.source === 'box') { const P2 = dims(); return new V3(S.look === 'cane' ? P2.W * 0.55 : 0.045 * 1.5 * S.scale, sy + luggageHandle() - 0.012 * S.scale, -P2.D / 2); } // the handle's top
+  if ((S.look === 'umbrellaL' || S.look === 'cane') && S.source === 'box') { const P2 = dims(); return new V3(S.look === 'cane' ? P2.W * 0.55 : 0.045 * 1.5 * S.scale, S.look === 'cane' ? sy + luggageHandle() - 0.012 * S.scale : sy + P2.H - 0.006 * S.scale, -P2.D / 2); } /* a long umbrella: the crook's own top, by its built height */ // the handle's top
   if (S.look === 'wagon' && S.source === 'box') return new V3(0, sy + luggageHandle() - 0.035 * S.scale, 0.065 * S.scale); // the wagon's D grip
   if ((S.look === 'boxcart' || S.look === 'handtruck') && S.source === 'box') return new V3(0, sy + luggageHandle(), (S.look === 'boxcart' ? 0.008 : -0.025) * S.scale); // the cart's grip bar
   if (S.look === 'powerstrip' && S.source === 'box' && holder.userData.switchPt) return holder.userData.switchPt.clone().multiplyScalar(S.scale).add(new V3(0, sy, 0)); // the back of the plug, pushed home in a socket
