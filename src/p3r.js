@@ -78,6 +78,40 @@ function dehumGeo(group, W, D, H) {
   group.userData.ctrlPt = new V3(0.05 * (W / 0.36), H + 0.004, -0.03);
 }
 DETAIL.dehum = [MAT_ROW];
+/* room heaters (style): an oil-filled radiator on casters, a column radiator stood by the wall, a round kerosene stove */
+function heaterGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, dk = darkM(), st = steelM(), M = gMats(), sty = S.style || 'oil', wh = new THREE.MeshStandardMaterial({ color: 0xf2f2f0, roughness: 0.4 });
+  if (sty === 'oil') { // fins hung between two manifolds, the control box at the right end, a T-foot with casters under each end
+    const cw = 0.11, fw = W - cw, N = Math.max(5, Math.round(fw / 0.052)), p = fw / N, y0 = 0.1, fh = H - y0 - 0.01, x0 = -W / 2;
+    for (let i = 0; i < N; i++) own(new RoundedBoxGeometry(p * 0.62, fh, D * 0.62, 3, Math.min(p * 0.3, 0.012)).translate(x0 + p * (i + 0.5), y0 + fh / 2, cz), mats.foam);
+    for (const y of [y0 + 0.05, y0 + fh - 0.05]) own(new THREE.CylinderGeometry(0.018, 0.018, fw, 16).rotateZ(Math.PI / 2).translate(x0 + fw / 2, y, cz), mats.foam); // the manifolds through them
+    const bx = x0 + fw + cw / 2; own(new RoundedBoxGeometry(cw, fh * 0.42, D * 0.55, 3, 0.012).translate(bx, y0 + fh - fh * 0.21, cz), mats.foam); // the control box
+    own(new THREE.CylinderGeometry(0.016, 0.016, 0.012, 20).translate(bx, H + 0.006 - 0.01, cz + D * 0.1), dk); own(new THREE.CylinderGeometry(0.013, 0.013, 0.012, 20).translate(bx, H + 0.006 - 0.01, cz - D * 0.12), dk); // its dials, on top
+    own(new THREE.CircleGeometry(0.004, 12).translate(bx, y0 + fh * 0.7, cz + D * 0.275 + 0.001), M.lit); // the on light
+    for (const fx of [x0 + p * 1.5, x0 + fw - p * 1.5]) { own(new RoundedBoxGeometry(0.03, 0.03, D, 2, 0.01).translate(fx, y0 - 0.015, cz), dk); for (const z of [-0.025, -D + 0.025]) { own(new THREE.CylinderGeometry(0.006, 0.006, 0.04, 10).translate(fx, y0 - 0.05, z), dk); own(new THREE.CylinderGeometry(0.02, 0.02, 0.016, 16).rotateZ(Math.PI / 2).translate(fx, 0.02, z), dk); } } // feet and casters
+    group.userData.ctrlPt = new V3(bx, H + 0.002, cz + D * 0.1);
+  } else if (sty === 'column') { // twin tubes in sections between a top and a bottom header, a foot at each end, the thermostat valve at the left
+    const y0 = 0.12, ch = H - y0 - 0.01, N = Math.max(3, Math.round((W - 0.02) / 0.05)), p = (W - 0.02) / N, x0 = -W / 2 + 0.01;
+    for (let i = 0; i < N; i++) for (const dz of [-1, 1]) own(new THREE.CylinderGeometry(0.013, 0.013, ch - 0.06, 12).translate(x0 + p * (i + 0.5), y0 + ch / 2, cz + dz * D * 0.22), mats.foam);
+    for (let i = 0; i < N; i++) for (const y of [y0 + 0.025, y0 + ch - 0.025]) own(new RoundedBoxGeometry(p * 0.86, 0.05, D * 0.85, 3, 0.012).translate(x0 + p * (i + 0.5), y, cz), mats.foam); // the knuckles joining them
+    for (const y of [y0 + 0.025, y0 + ch - 0.025]) own(new THREE.CylinderGeometry(0.014, 0.014, W - 0.02, 12).rotateZ(Math.PI / 2).translate(0, y, cz), mats.foam);
+    for (const sx of [-1, 1]) { const fx = sx * (W / 2 - p * 1.2); own(new RoundedBoxGeometry(0.03, y0 + 0.02, 0.03, 2, 0.008).translate(fx, (y0 + 0.02) / 2, cz), mats.foam); own(new RoundedBoxGeometry(0.05, 0.01, D * 0.9, 2, 0.004).translate(fx, 0.005, cz), mats.foam); } // the feet
+    const vx = -W / 2 - 0.035, vy = y0 + 0.025; own(new THREE.CylinderGeometry(0.008, 0.008, 0.04, 12).rotateZ(Math.PI / 2).translate(-W / 2 - 0.012, vy, cz), st); own(new THREE.CylinderGeometry(0.009, 0.009, vy, 12).translate(vx, vy / 2, cz), st); // the pipe in and down to the floor
+    own(new THREE.CylinderGeometry(0.014, 0.014, 0.03, 16).translate(vx, vy + 0.02, cz), st); own(new THREE.CylinderGeometry(0.022, 0.024, 0.055, 24).translate(vx, vy + 0.06, cz), wh); // the valve, its thermostat head
+  } else { // the round kerosene stove: a base with the tank, the wire guard round the glowing burner, a lid with a grille, a carry handle
+    const R = Math.min(W, D) / 2, bh = H * 0.22, gh = H * 0.56, lid = H - bh - gh;
+    own(new THREE.CylinderGeometry(R, R * 1.02, bh, 48).translate(0, bh / 2, cz), mats.foam); // the base (the tank in it)
+    own(new THREE.CylinderGeometry(R * 0.55, R * 0.55, gh, 32).translate(0, bh + gh / 2, cz), new THREE.MeshStandardMaterial({ color: 0xffc070, emissive: 0xff6a10, emissiveIntensity: 1.6, roughness: 0.6 })); // the burner, glowing
+    own(new THREE.CylinderGeometry(R * 0.85, R * 0.85, gh, 48, 1, true).translate(0, bh + gh / 2, cz), new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.5, metalness: 0.4, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false })); // the guard
+    for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; own(new THREE.CylinderGeometry(0.003, 0.003, gh, 6).translate(Math.cos(a) * R * 0.85, bh + gh / 2, cz + Math.sin(a) * R * 0.85), st); } // the guard's wires
+    own(new THREE.CylinderGeometry(R * 0.9, R * 0.9, lid, 48).translate(0, bh + gh + lid / 2, cz), mats.foam); // the lid
+    for (const rr of [0.25, 0.45, 0.65]) own(new THREE.TorusGeometry(R * rr, 0.004, 6, 40).rotateX(Math.PI / 2).translate(0, H + 0.001, cz), dk); // its grille
+    const hk = kit(group, st); hk.rod(new V3(-R * 0.5, H, cz), new V3(-R * 0.4, H + 0.06, cz), 0.005); hk.rod(new V3(-R * 0.4, H + 0.06, cz), new V3(R * 0.4, H + 0.06, cz), 0.005); hk.rod(new V3(R * 0.4, H + 0.06, cz), new V3(R * 0.5, H, cz), 0.005); // the carry handle
+    own(new THREE.CylinderGeometry(0.022, 0.022, 0.02, 20).rotateX(Math.PI / 2).translate(R * 0.45, bh * 0.55, cz + R * 0.88), dk); // the wick knob, on the base's front
+    own(new RoundedBoxGeometry(0.04, 0.02, 0.006, 2, 0.002).translate(-R * 0.4, bh * 0.55, cz + R * 0.92), dk); // the fuel gauge
+  }
+}
+DETAIL.heater = [MAT_ROW];
 
 /* barbecue grills. A kettle grill: a round enamelled bowl on three legs (wheels on two), an ash pan under it, a triangle shelf, a domed lid
    with a vent and a handle up its front, a grate inside. A gas grill: a cart (a cabinet, side shelves), the firebox, a round-topped hood
@@ -216,5 +250,5 @@ function calendarGeo(group, W, D, H) {
 }
 DETAIL.calendar = [];
 
-NEWK.add('cooler'); NEWK.add('safe'); NEWK.add('dehum'); NEWK.add('bbq'); NEWK.add('fishtank'); NEWK.add('calendar');
-Object.assign(NEWGEO, { cooler: coolerGeo, safe: safeGeo, dehum: dehumGeo, bbq: bbqGeo, fishtank: fishtankGeo, calendar: calendarGeo });
+NEWK.add('cooler'); NEWK.add('safe'); NEWK.add('dehum'); NEWK.add('heater'); NEWK.add('bbq'); NEWK.add('fishtank'); NEWK.add('calendar');
+Object.assign(NEWGEO, { cooler: coolerGeo, safe: safeGeo, dehum: dehumGeo, heater: heaterGeo, bbq: bbqGeo, fishtank: fishtankGeo, calendar: calendarGeo });

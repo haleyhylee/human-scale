@@ -357,8 +357,22 @@ function feederGeo(group, W, D, H) {
   own(new THREE.CylinderGeometry(0.014, 0.014, 0.006, 24).translate(0, H + 0.003, cz + hd * 0.22), M.white); own(new RoundedBoxGeometry(0.034, 0.002, 0.018, 1, 0.0008).translate(0, H + 0.001, cz - hd * 0.15), M.dark); // the feed button; the little screen
   group.userData.ctrlPt = new V3(0, H + 0.006, cz + hd * 0.22);
 }
-for (const k of ['scratch', 'cattower', 'litter', 'cratew', 'feeder']) NEWK.add(k);
-Object.assign(NEWGEO, { scratch: scratchGeo, cattower: catTowerGeo, litter: litterGeo, cratew: crateWireGeo, feeder: feederGeo });
+/* a pet water fountain: a squarish body holding the water, a clear window on its front showing the level, a dished top with the water standing in it and a little dome of it welling up out of the spout in the middle */
+function petfountGeo(group, W, D, H) {
+  const own = meshIn(group), M = gMats(), cz = -D / 2, r = Math.min(W, D) * 0.25, water = new THREE.MeshPhysicalMaterial({ color: 0x9cc9e4, roughness: 0.05, transmission: 0.6, transparent: true, opacity: 0.75, thickness: 0.01 });
+  { const bv = 0.008, hw = W / 2 - bv, hd = D / 2 - bv, rr = Math.min(r, hw, hd) - 0.001, sh = new THREE.Shape(); sh.moveTo(-hw + rr, -hd); sh.lineTo(hw - rr, -hd); sh.absarc(hw - rr, -hd + rr, rr, -Math.PI / 2, 0); sh.lineTo(hw, hd - rr); sh.absarc(hw - rr, hd - rr, rr, 0, Math.PI / 2); sh.lineTo(-hw + rr, hd); sh.absarc(-hw + rr, hd - rr, rr, Math.PI / 2, Math.PI); sh.lineTo(-hw, -hd + rr); sh.absarc(-hw + rr, -hd + rr, rr, Math.PI, Math.PI * 1.5);
+    const g = new THREE.ExtrudeGeometry(sh, { depth: H - 0.01 - 2 * bv, bevelEnabled: true, bevelThickness: bv, bevelSize: bv, bevelSegments: 3, curveSegments: 12 }); g.rotateX(-Math.PI / 2); g.translate(0, bv, cz); own(g, mats.foam); } // the body: upright, its corners rounded in plan
+  const dw = W - 0.03, dd = D - 0.03; // the dish set into its top: a rim, the water in it
+  own(new RoundedBoxGeometry(dw, 0.012, dd, 4, r * 0.85).translate(0, H - 0.006, cz), M.white);
+  own(new RoundedBoxGeometry(dw - 0.012, 0.004, dd - 0.012, 4, r * 0.8).translate(0, H - 0.0005, cz), water);
+  own(new THREE.CylinderGeometry(0.016, 0.022, 0.012, 24).translate(0, H + 0.006, cz), M.white); // the spout
+  own(new THREE.SphereGeometry(0.018, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.55, 1).translate(0, H + 0.012, cz), water); // the water welling out of it
+  own(new RoundedBoxGeometry(0.024, (H - 0.01) * 0.55, 0.004, 2, 0.002).translate(W * 0.28, (H - 0.01) * 0.42, 0.001), water); // the level window
+  own(new THREE.CircleGeometry(0.003, 12).translate(-W * 0.3, H * 0.18, 0.0012), M.lit); // the pump's light
+}
+for (const k of ['scratch', 'cattower', 'litter', 'cratew', 'feeder', 'petfount']) NEWK.add(k);
+Object.assign(NEWGEO, { scratch: scratchGeo, cattower: catTowerGeo, litter: litterGeo, cratew: crateWireGeo, feeder: feederGeo, petfount: petfountGeo });
+DETAIL.petfount = [MAT_ROW];
 /* ---------- small pets: a hamster cage, a bird cage; a dog's stairs and ramp ---------- */
 const wireMat = () => new THREE.MeshStandardMaterial({ color: 0xe8e8e6, roughness: 0.35, metalness: 0.6 });
 /* bars round a box from y0 to y1 (each face's uprights at the spacing, rails at the top and bottom), skipping where a door sits: skip(x, face) */
