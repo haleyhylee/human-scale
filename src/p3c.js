@@ -6451,7 +6451,7 @@ function planHands() {
     S.plan = { kind: 'bar', hp, F, W: bar.clone().sub(inHand(F, c)), sh: { sdf3: sdfBar } };
     if (S.look === 'stroller' || S.look === 'cart' || S.look === 'handtruck' || S.look === 'kick' || S.look === 'rail' || S.look === 'barre' || S.look === 'conveyor') { const gx = (S.look === 'rail' || S.look === 'barre' || S.look === 'conveyor' ? 0.21 : S.look === 'kick' ? S.w / 2000 - 0.06 : Math.min(0.2, (S.w / 1000) * 0.32)) * k; S.plan = { kind: 'bar2', hp, side: (s) => { const Fs = handFrame(new V3(0, -1, 0), new V3(-s * 0.05, -0.25, 1)); return { F: Fs, W: bar.clone().add(new V3(s * gx, 0, 0)).sub(inHand(Fs, c)) }; } }; } // a hand each side, shoulder-width apart
     if (S.look === 'rollator' || S.look === 'crutch') { // its grips run fore and aft: each hand round one, palm down and in, the fingers curled round under it
-      const gx = (S.look === 'crutch' ? (S.style === 'under' ? crutchUX(S.w / 1000, S.h / 1000, (S.ctrl || 820) / 1000) : S.w / 2000 - 0.025) : RL_GX) * k, trek = S.look === 'crutch' && S.style === 'trek', Fr = (s) => trek ? handFrame(new V3(-s, 0, 0.1), new V3(s * 0.15, -0.25, 1)) : handFrame(new V3(-s * 0.35, -1, 0.05), new V3(-s * 0.7, -0.45, 0.55)), F0 = Fr(-1), Z0 = new V3().crossVectors(F0.x, F0.y).normalize(), to0 = (v) => new V3(v.dot(F0.x), v.dot(F0.y), v.dot(Z0));
+      const gx = (S.look === 'crutch' ? (S.style === 'under' ? crutchUX(S.w / 1000, S.h / 1000, crutchGripY(S.h / 1000)) : S.w / 2000 - 0.025) : RL_GX) * k, trek = S.look === 'crutch' && S.style === 'trek', Fr = (s) => trek ? handFrame(new V3(-s, 0, 0.1), new V3(s * 0.15, -0.25, 1)) : S.look === 'crutch' ? handFrame(new V3(-s * 0.25, -1, 0), new V3(-s, -0.25, 0.02)) : handFrame(new V3(-s * 0.35, -1, 0.05), new V3(-s * 0.7, -0.45, 0.55)), F0 = Fr(-1), Z0 = new V3().crossVectors(F0.x, F0.y).normalize(), to0 = (v) => new V3(v.dot(F0.x), v.dot(F0.y), v.dot(Z0));
       const ax = to0(trek ? UP.clone() : new V3(0, 0, 1)).normalize(), rr = (trek ? 0.017 : 0.016) * k, c2 = new V3(HD.palmT / 2 + rr + 0.0015, 0.55 * HD.palmLen, 0);
       const sdf2 = (x, y, z) => { const q = new V3(x, y, z).sub(c2); q.addScaledVector(ax, -q.dot(ax)); return q.length() - rr; };
       const f2 = HD.fingers.map((g) => solveClear({ sdf3: sdf2 }, new V3(0, g.y, g.z), UP, FAX, g.L, g.r, [95, 105, 85]));
@@ -6725,7 +6725,7 @@ function handGoal(plan, s, P, sh) {
     case 'mouse': return right ? { F: plan.F, W: plan.W, pole: plan.vert ? new V3(-1, -0.5, -0.3) : new V3(-0.55, -1, -0.35), hp: plan.hp } : null;
     case 'pull': { if (!right) return null; const dr = holder.userData.drawers, dz = dr ? anim.open * dr.pull * S.scale : 0; return { F: plan.F, W: plan.W.clone().add(new V3(0, 0, -dz)), pole: new V3(-0.5, -1, -0.4), hp: plan.hp }; }
     case 'pot2': { const h = plan.side(s); return { F: h.F, W: h.W, pole: new V3(s * 0.7, -1, -0.2), hp: plan.hp }; }
-    case 'bar2': { const h = plan.side(s); return { F: h.F, W: h.W, pole: new V3(s * 0.5, -1, -0.4), hp: plan.hp }; }
+    case 'bar2': { const h = plan.side(s); return { F: h.F, W: h.W, pole: S.look === 'crutch' && S.style === 'under' ? new V3(s * 1.4, -1, -0.15) : new V3(s * 0.5, -1, -0.4), hp: plan.hp }; }
     case 'bar': {
       if (!right) return null;
       const wd = holder.userData.door;
