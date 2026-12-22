@@ -456,7 +456,7 @@ function ktoolGeo(group, W, D, H) {
     for (const y of [hl * 0.3, hl * 0.7]) own(new THREE.CylinderGeometry(0.003, 0.003, L.hw * 0.92, 10).rotateX(Math.PI / 2).translate(hx, y, cz), rivet); // rivets through it
     own(new RoundedBoxGeometry(hw * 1.15, 0.01, L.hw * 0.7, 2, 0.003).translate(hx, hl + 0.004, cz), rivet); // the bolster
     const sh = new THREE.Shape(), y0 = hl + 0.008, bw = W;
-    if (st === 'cleaver') { const x0 = -W / 2, x1 = W / 2; sh.moveTo(x0, y0); sh.lineTo(x1, y0); sh.lineTo(x1, H - 0.012); sh.quadraticCurveTo(x1, H, x1 - 0.012, H); sh.lineTo(x0 + 0.006, H); sh.quadraticCurveTo(x0, H, x0, H - 0.006); sh.closePath(); const h = new THREE.Path(); h.absarc(x1 - 0.018, H - 0.018, 0.007, 0, Math.PI * 2, true); sh.holes.push(h); }
+    if (st === 'cleaver') { const x0 = -hw * 0.6, x1 = x0 + W; /* the handle runs straight off the spine edge, the broad blade out to one side */ sh.moveTo(x0, y0); sh.lineTo(x1, y0); sh.lineTo(x1, H - 0.012); sh.quadraticCurveTo(x1, H, x1 - 0.012, H); sh.lineTo(x0 + 0.006, H); sh.quadraticCurveTo(x0, H, x0, H - 0.006); sh.closePath(); const h = new THREE.Path(); h.absarc(x0 + 0.02, H - 0.02, 0.007, 0, Math.PI * 2, true); sh.holes.push(h); }
     else { const xs = -bw * 0.18, xe = bw * 0.5; sh.moveTo(xs - bw * 0.25, y0); sh.lineTo(xe, y0); sh.quadraticCurveTo(xe, H - (H - y0) * 0.25, xs - bw * 0.25 + 0.004, H); sh.lineTo(xs - bw * 0.25, H - 0.004); sh.closePath(); } // the spine straight up on −x, the edge curving in to the tip
     own(new THREE.ExtrudeGeometry(sh, { depth: 0.0016, bevelEnabled: true, bevelSize: 0.0008, bevelThickness: 0.0006, bevelSegments: 1 }).translate(st === 'cleaver' ? 0 : 0, 0, cz - 0.0008), steelB); // the blade
     return;
