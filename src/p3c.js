@@ -6301,7 +6301,10 @@ function tubeHold(P) {
   const rh = new V3(Math.sin(ang), 0, Math.cos(ang)), L = (A.upperArm + A.forearm) * 0.97, h = Math.min(L * 0.95, Math.hypot(rh.x * (pr + 0.01) - Math.abs(P.shR.x), zc + rh.z * (pr + 0.01) - P.shR.z));
   let yw = P.shR.y - Math.sqrt(L * L - h * h); // the arms down almost straight, a little out from the sides, outside the tube: it rides at the hips
   if (A.seated) yw = Math.max(yw, (A.seatTop || 0) + 2.3 * A.thighR + 0.06);
-  const yp = yw - 0.5 * pl, yc = yp + Math.min(0.5 * t, 0.36 * pl + 0.02) - (S.style === 'buoy' ? 0.01 : 0); // the palm's middle a little under the tube's middle, the fingers curled in under it
+  let yp = yw - 0.5 * pl, yc = yp + Math.min(0.5 * t, 0.36 * pl + 0.02) - (S.style === 'buoy' ? 0.01 : 0);
+  if (S.style === 'hula') { /* a hula hoop: gripped overhand, the palm down on the pipe and the fingers curled out round it */
+    const yt = yw - t / 2 - HD.palmT / 2, rp = rc - 0.006, hand = (s) => { const r = new V3(s * rh.x, 0, rh.z), F = handFrame(new V3(0, -1, 0), r.clone()); return { F, W: new V3(0, yw, zc).addScaledVector(r, rp).addScaledVector(F.y, -0.5 * pl) }; };
+    return { origin: new V3(0, yt - t / 2, zc - D3.H / 2), basis: [new V3(1, 0, 0), new V3(0, 0, 1), new V3(0, -1, 0)], hand }; } // the palm's middle a little under the tube's middle, the fingers curled in under it
   const hand = (s) => { const r = new V3(s * rh.x, 0, rh.z), F = handFrame(hula ? r.clone() : r.clone().negate(), new V3(0, -1, 0)); return { F, W: new V3(0, yp, zc).addScaledVector(r, pr).addScaledVector(F.y, -0.5 * pl) }; };
   return { origin: new V3(0, yc - t / 2, zc - D3.H / 2), basis: [new V3(1, 0, 0), new V3(0, 0, 1), new V3(0, -1, 0)], hand }; // modelled upright (its face in W by H, the tube D thick): laid level, its H forward
 }
