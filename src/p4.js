@@ -114,6 +114,7 @@ function reachHint(E) {
 }
 function bellyReach(E) {
   const A = S.A, back = (S.torsoBack || 0) + (S.bellyPush || 0); S.handShort = false; S.squatD = 0; S.kneel = 0; SQUAT.d = 0; SQUAT.kn = 0; if (!E || !S.plan || (typeof restSit === 'function' && restSit()) || S.mode !== 'use' || S.place === 'hand' || carried()) return;
+  if (S.source === 'box' && S.look === 'hstick' && !A.seated) { S.squatD = 0.11 * S.A.H / 1.72; E.flex = 32; return; } // a hockey stick: the ready stance, knees bent and the body over the stick
   const lim = (A.upperArm + A.forearm) * 0.995, f0 = E.flex || 0; let over = 0;
   const p0 = PP(), mf = p0.maxFlex ?? (p0.seated ? 25 : 60), top = Math.max(f0 + 16, Math.min(mf, bodyClearFlex(A, p0, mf))); let seen = false; // lean on, as far as the body clears the product: the point the hand goes to can sit lower than the one the reach was judged by (a lamp's switch under its shade), and a tall person must bow further for it
   const lowDoor = S.look === 'washer' && S.style !== 'top' && dv('wact') === 'load'; // a front loader's door, low on the front: knelt down to, not bowed into

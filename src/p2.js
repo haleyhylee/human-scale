@@ -528,7 +528,7 @@ const PRESETS = {
   golfclub: { name: '골프채', en: 'Golf club', shape: 'box', look: 'golfclub', w: 80, d: 60, h: 900, place: 'floor', face: 'top', ctrl: 900, action: 'press' }, // an iron on its sole, the hand on the grip's top; the ball in front of it
   green: { name: '골프 그린', en: 'Putting green', shape: 'box', look: 'green', w: 20000, d: 16000, h: 2130, place: 'floor', face: 'top', ctrl: 0, action: 'press', noCtrl: true, noHand: true },
   puck: { name: '하키 퍽', en: 'Hockey puck', shape: 'box', look: 'puck', w: 76, d: 76, h: 25, place: 'hand', face: 'front', ctrl: 12, action: 'press', noCtrl: true },
-  hstick: { name: '하키 스틱', en: 'Hockey stick', shape: 'box', look: 'hstick', w: 320, d: 600, h: 1000, place: 'floor', face: 'top', ctrl: 1000, action: 'press' }, // leant forward, the blade flat on the ice; the puck by it
+  hstick: { name: '하키 스틱', en: 'Hockey stick', shape: 'box', look: 'hstick', w: 320, d: 800, h: 950, place: 'floor', face: 'front', ctrl: 950, action: 'press', noHand: true }, // leant forward, the blade flat on the ice; the puck by it
   rink: { name: '아이스링크', en: 'Ice rink', shape: 'box', look: 'rink', w: 60000, d: 30000, h: 1220, place: 'floor', face: 'top', ctrl: 0, action: 'press', noCtrl: true, noHand: true },
   pitch: { name: '축구장', en: 'Football pitch', shape: 'box', look: 'pitch', w: 105000, d: 68000, h: 2440, place: 'floor', face: 'top', ctrl: 0, action: 'press', noCtrl: true, noHand: true }, // 105 x 68 m, a goal at each end
   planeF: { name: '비행기 일등석', en: 'First-class airline suite', shape: 'box', look: 'planeF', w: 1500, d: 2100, h: 1300, place: 'floor', face: 'top', ctrl: 700, action: 'press', noCtrl: true, noHand: true }, // one wide seat in its suite: side console, ottoman, screen
