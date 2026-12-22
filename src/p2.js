@@ -608,7 +608,7 @@ const PRESETS = {
   teaset: { name: '녹차 다기 세트', en: 'Green tea set', shape: 'box', look: 'teapot', style: 'set', w: 360, d: 220, h: 111, place: 'counter', face: 'front', ctrl: 50, action: 'press', noCtrl: true, noHand: true }, // the side-handled pot, the cooling bowl and two cups on a tray
   teainf: { name: '거름망 티팟', en: 'Infuser teapot', shape: 'box', look: 'teapot', style: 'inf', w: 210, d: 130, h: 160, place: 'counter', face: 'front', ctrl: 80, action: 'press', noCtrl: true, noHand: true }, // a glass pot with a steel mesh infuser
   dripM: { name: '드립 커피메이커', en: 'Drip coffee maker', shape: 'box', look: 'dripmaker', w: 240, d: 260, h: 360, place: 'counter', face: 'front', ctrl: 22, action: 'press' }, // its switch on the base
-  moka: { name: '모카포트', en: 'Moka pot', shape: 'box', look: 'moka', w: 170, d: 100, h: 200, place: 'counter', face: 'front', ctrl: 100, action: 'press', noCtrl: true, noHand: true },
+  moka: { name: '모카포트', en: 'Moka pot', shape: 'box', look: 'moka', w: 190, d: 100, h: 200, place: 'counter', face: 'front', ctrl: 100, action: 'press', noCtrl: true, noHand: true },
   dripbag: { name: '드립백 커피 (파우치)', en: 'Drip-bag coffee pouch', shape: 'box', look: 'dripbag', w: 140, d: 70, h: 210, place: 'hand', face: 'front', ctrl: 80, action: 'press', noCtrl: true },
   radio: { name: '라디오', en: 'Portable radio', shape: 'box', look: 'radio', w: 260, d: 90, h: 170, place: 'table', face: 'front', ctrl: 42, action: 'press' },
   pcupT: { name: '종이컵 (티백)', en: 'Paper cup with tea bag', shape: 'cyl', look: 'tocup', w: 70, d: 70, h: 80, place: 'hand', face: 'front', ctrl: 40, action: 'press', noCtrl: true, det: { lid: 'none', _ld: 'none' } },

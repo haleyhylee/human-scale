@@ -82,14 +82,16 @@ function teapotGeo(group, W, D, H) {
   const lr = pts[pts.length - 1].x; own(new THREE.LatheGeometry(pts, 48).translate(0, 0, cz), gl); // the belly up to the lid's seat
   own(new THREE.LatheGeometry([new V2(lr * 1.02, bh - 0.004), new V2(lr * 1.04, bh), new V2(lr * 0.8, bh + (H - bh) * 0.35), new V2(lr * 0.25, bh + (H - bh) * 0.5), new V2(0.001, bh + (H - bh) * 0.5)], 40).translate(0, 0, cz), gl); // the lid
   own(new THREE.SphereGeometry(Math.min(0.012, (H - bh) * 0.35), 20, 12).scale(1, 0.9, 1).translate(0, H - Math.min(0.012, (H - bh) * 0.35), cz), gl); own(new THREE.CylinderGeometry(0.004, 0.006, (H - bh) * 0.25, 12).translate(0, bh + (H - bh) * 0.55, cz), gl); // the knob
-  const sp = new THREE.CatmullRomCurve3([new V3(R * 0.8, bh * 0.35, cz), new V3(R * 1.1, bh * 0.45, cz), new V3(W / 2 - 0.012, bh * 0.75, cz), new V3(W / 2, bh * 0.85, cz)]);
-  own(new THREE.TubeGeometry(sp, 24, side ? 0.007 : 0.009, 14).scale(1, 1, 1), gl); own(new THREE.CylinderGeometry(side ? 0.009 : 0.012, side ? 0.0085 : 0.011, 0.004, 16).rotateZ(-0.6).translate(W / 2 - 0.001, bh * 0.86, cz), gl); // the spout tapering up, its lip
+  const sx = side ? 1 : -1; /* the round pot: spout to the left, handle to the right, as a right hand pours */
+  const sp = new THREE.CatmullRomCurve3([new V3(sx * R * 0.8, bh * 0.35, cz), new V3(sx * R * 1.1, bh * 0.45, cz), new V3(sx * (W / 2 - 0.012), bh * 0.75, cz), new V3(sx * W / 2, bh * 0.85, cz)]);
+  own(new THREE.TubeGeometry(sp, 24, side ? 0.007 : 0.009, 14).scale(1, 1, 1), gl); own(new THREE.CylinderGeometry(side ? 0.009 : 0.012, side ? 0.0085 : 0.011, 0.004, 16).rotateZ(-0.6 * sx).translate(sx * (W / 2 - 0.001), bh * 0.86, cz), gl); // the spout tapering up, its lip
   if (side) { // a straight hollow handle out to the side, at right angles to the spout
     own(new THREE.CylinderGeometry(0.011, 0.014, D / 2 - R * 0.6, 20).rotateX(Math.PI / 2).translate(0, bh * 0.5, cz + R * 0.3 + (D / 2 - R * 0.6) / 2 + R * 0.2), gl);
     group.userData.handle = new V3(0, bh * 0.5, cz + D / 2 - 0.02);
   } else {
-    const hc = new THREE.CatmullRomCurve3([new V3(-R * 0.82, bh * 0.78, cz), new V3(-W / 2 + 0.012, bh * 0.82, cz), new V3(-W / 2, bh * 0.55, cz), new V3(-W / 2 + 0.018, bh * 0.25, cz), new V3(-R * 0.88, bh * 0.22, cz)]);
+    const hc = new THREE.CatmullRomCurve3([new V3(R * 0.82, bh * 0.78, cz), new V3(W / 2 - 0.012, bh * 0.82, cz), new V3(W / 2, bh * 0.55, cz), new V3(W / 2 - 0.018, bh * 0.25, cz), new V3(R * 0.88, bh * 0.22, cz)]);
     own(new THREE.TubeGeometry(hc, 32, 0.0075, 12).scale(1, 1, 1.4), gl); // the loop handle, flat-sided
+    group.userData.handle = new V3(W / 2 - 0.002, bh * 0.52, cz); group.userData.handleAxis = 'y'; group.userData.handleR = 0.0085; group.userData.handleGap = Math.max(0.02, W / 2 - 0.0075 - R); // its upright back, in the fist
   }
 }
 DETAIL.teapot = [];
@@ -127,9 +129,12 @@ function mokaGeo(group, W, D, H) {
   own(new THREE.LatheGeometry(bot, 8).translate(0, 0, cz), al); own(new THREE.LatheGeometry(top, 8).translate(0, 0, cz), al); // eight flat faces each
   own(new THREE.CylinderGeometry(R * 0.76, R * 0.76, 0.008, 8).translate(0, wy + 0.003, cz), al); // the screw joint
   own(new THREE.CylinderGeometry(R * 0.9, R * 0.92, 0.008, 8).translate(0, H * 0.935, cz), al); own(new THREE.SphereGeometry(0.009, 16, 10).translate(0, H * 0.96, cz), dk); // the lid, its knob
-  own(new THREE.ConeGeometry(0.014, 0.03, 4).rotateZ(-Math.PI / 2 - 0.3).translate(R * 0.98, H * 0.86, cz), al); // the spout
-  own(new RoundedBoxGeometry(W / 2 - R * 0.6, 0.016, 0.012, 2, 0.005).rotateZ(-0.45).translate(-R * 0.5 - (W / 2 - R * 0.6) / 2, H * 0.62, cz), dk); // the handle, out and down from the jug
-  own(new THREE.CylinderGeometry(0.004, 0.004, 0.006, 10).rotateZ(Math.PI / 2).translate(R * 0.74, wy * 0.6, cz), al); // the safety valve
+  own(new THREE.ConeGeometry(0.014, 0.03, 4).rotateZ(Math.PI / 2 + 0.3).translate(-R * 0.98, H * 0.86, cz), al); // the spout, to the left
+  { const L = 0.062, dx = 0.26, dy = -0.966, mx = W / 2 - 0.02, tx = mx - dx * L / 2, ty = H * 0.72 - dy * L / 2 * 0, my = ty + dy * L / 2; // the handle on the right: a short bracket off the top chamber, then the grip angled out and down
+    own(new RoundedBoxGeometry(tx - R * 0.6 + 0.008, 0.012, 0.012, 2, 0.004).translate((tx + R * 0.6) / 2, ty, cz), dk);
+    own(new RoundedBoxGeometry(L, 0.017, 0.013, 2, 0.006).rotateZ(Math.atan2(dy, dx)).translate(mx, my, cz), dk);
+    group.userData.handle = new V3(mx, my, cz); group.userData.handleAxis = 'y'; group.userData.handleR = 0.0085; group.userData.handleGap = Math.max(0.015, mx - 0.0085 - R * 0.8); }
+  own(new THREE.CylinderGeometry(0.004, 0.004, 0.006, 10).rotateZ(Math.PI / 2).translate(-R * 0.74, wy * 0.6, cz), al); // the safety valve
 }
 DETAIL.moka = [];
 
