@@ -6352,6 +6352,9 @@ function tubeHold(P) {
   if (S.style === 'hula') { /* a hula hoop: gripped overhand, the palm down on the pipe and the fingers curled out round it */
     const yt = yw - t / 2 - HD.palmT / 2 - 0.003, rp = rc - 0.006 - Math.max(0, t - 0.022) * 1.2, hand = (s) => { const r = new V3(s * rh.x, 0, rh.z), F = handFrame(new V3(0, -1, 0), r.clone()); return { F, W: new V3(0, yw, zc).addScaledVector(r, rp).addScaledVector(F.y, -0.5 * pl) }; };
     return { origin: new V3(0, yt - t / 2, zc - D3.H / 2), basis: [new V3(1, 0, 0), new V3(0, 0, 1), new V3(0, -1, 0)], hand }; } // the palm's middle a little under the tube's middle, the fingers curled in under it
+  if (!hula) { /* a swim ring or buoy: the hand round the side of the tube from outside, the palm on it, the fingers closed round under it (as round a bar) */
+    const yt = yp + 0.05 * pl, hand = (s) => { const r = new V3(s * rh.x, 0, rh.z), F = handFrame(r.clone().negate(), new V3(0, -1, 0)), bg = barGripHp(HD, t / 2, F, new V3(r.z, 0, -r.x)); return { F, W: new V3(0, yt, zc).addScaledVector(r, rc).sub(inHand(F, bg.c)), hp: bg.hp }; };
+    return { origin: new V3(0, yt - t / 2, zc - D3.H / 2), basis: [new V3(1, 0, 0), new V3(0, 0, 1), new V3(0, -1, 0)], hand }; }
   const hand = (s) => { const r = new V3(s * rh.x, 0, rh.z), F = handFrame(hula ? r.clone() : r.clone().negate(), new V3(0, -1, 0)); return { F, W: new V3(0, yp, zc).addScaledVector(r, pr).addScaledVector(F.y, -0.5 * pl) }; };
   return { origin: new V3(0, yc - t / 2, zc - D3.H / 2), basis: [new V3(1, 0, 0), new V3(0, 0, 1), new V3(0, -1, 0)], hand }; // modelled upright (its face in W by H, the tube D thick): laid level, its H forward
 }
@@ -6858,7 +6861,7 @@ function handGoal(plan, s, P, sh) {
     }
     case 'cam': return right ? camGoal(plan, P) : null; // the right hand round the camera; the left at rest
     case 'box': { const h = twoHandHold(P).hand(s); return { F: h.F, W: h.W, pole: new V3(s * 0.6, -1, -0.3), hp: (S.look === 'parcel' || S.look === 'swimring') && S.source === 'box' ? carryPose() : S.look === 'ball' && S.source === 'box' ? ballWrapPose(A.hd, dims().W / 2) : plan.hoopBall ? ballWrapPose(A.hd, 0.12) : plan.hp }; }
-    case 'tube': { const h = tubeHold(P).hand(s); return { F: h.F, W: h.W, pole: new V3(s * 1, 0, -0.2), hp: plan.hp }; }
+    case 'tube': { const h = tubeHold(P).hand(s); return { F: h.F, W: h.W, pole: new V3(s * 1, 0, -0.2), hp: h.hp || plan.hp }; }
     case 'hug': { const g = hugHold(P), h = g.hand(s); return { F: h.F, W: h.W, pole: g.long ? new V3(s * 1, -0.2, -0.3) : new V3(s * 1, -0.4, 0.15), hp: plan.hp }; }
     case 'type': case 'wash': case 'flat2': { const F = plan.frame(s); return { F, W: plan.at[right ? 0 : 1].clone().sub(inHand(F, plan.tip)), pole: plan.pole(s), hp: plan.hp }; }
     case 'press': {

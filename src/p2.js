@@ -1237,9 +1237,9 @@ function bodySideAt(A, P, s, y, pr, z) {
 /* seated, the hand at rest: on top of the thigh halfway to the knee, the palm down on it and the fingers along it (so they follow it down
    toward the knee, under a table's edge), turned in a little. Returns the wrist and the hand's frame */
 /* an overhand grip round a bar of radius r running across the body, in hand frame F: the fingers closed round it, the thumb round its near side.
-   Returns the finger pose and the bar's middle in hand space (as the trolley bars do) */
-function barGripHp(HD, r, F) {
-  const Zh = new V3().crossVectors(F.x, F.y).normalize(), toH = (v) => new V3(v.dot(F.x), v.dot(F.y), v.dot(Zh)), ah = toH(new V3(1, 0, 0)).normalize(), vv = toH(UP.clone()), vh = vv.addScaledVector(ah, -vv.dot(ah)).normalize(), uh = new V3().crossVectors(ah, vh);
+   Returns the finger pose and the bar's middle in hand space (as the trolley bars do); axis: the bar's direction, across the body by default */
+function barGripHp(HD, r, F, axis = new V3(1, 0, 0)) {
+  const Zh = new V3().crossVectors(F.x, F.y).normalize(), toH = (v) => new V3(v.dot(F.x), v.dot(F.y), v.dot(Zh)), ah = toH(axis).normalize(), vv = toH(UP.clone()), vh = vv.addScaledVector(ah, -vv.dot(ah)).normalize(), uh = new V3().crossVectors(ah, vh);
   const c = new V3(HD.palmT / 2 + r + 0.0015, 0.55 * HD.palmLen, 0), sdf = (x, y, z) => { const q = new V3(x, y, z).sub(c); q.addScaledVector(ah, -q.dot(ah)); return Math.hypot(q.dot(uh), q.dot(vh)) - r; };
   const f = HD.fingers.map((g) => solveClear({ sdf3: sdf }, new V3(0, g.y, g.z), UP, FAX, g.L, g.r, [95, 105, 85]));
   return { hp: { f, ...thumbRest(HD, sdf, f, new V3(0.55, 0.45, -0.7), c.clone().add(new V3(0, -0.01, -0.03))) }, c };
