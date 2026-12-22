@@ -2031,7 +2031,7 @@ const EYE_FORMS = {
   thin: { n: 2.6, metal: true, taper: 0.1 }, half: { n: 2.6, metal: true, taper: 0.1 }, horn: { n: 2.9, bt: 0.3, bar: 1, taper: 0.1 },
   square: { n: 4.4, taper: 0.16, bt: 0, bar: 1.3 }, round: { n: 2.12, bt: 0.62, bar: 0.9, under: true }, aviator: { nTop: 3, nBot: 2, droop: 0.26, metal: true, dbl: true },
 };
-const eyeForm = () => (S.shape === 'sunglasses' ? dv('sform') || 'square' : dv('gtype') || 'thin');
+const eyeForm = () => (S.shape === 'sunglasses' ? dv('sform') || 'square' : dv('gtype') || (S.look === 'smart' ? 'horn' : 'thin'));
 function glassesSize() { // m: lenses, rims, the bridge between the lenses, the lens centres (cx from the middle), the whole front
   const sun = S.shape === 'sunglasses', f = eyeForm(), F = EYE_FORMS[f] || EYE_FORMS.thin;
   const lw = (dv('lensW') || (sun ? 52 : 46)) / 1000, lh = (dv('lensH') || (sun ? 44 : 36)) / 1000, t = (dv('rimT') || 1.5) / 1000;
@@ -2190,6 +2190,13 @@ function eyewearGeo(group) {
     const xm = Math.max(...rim.map((p) => p.x)), xe = xm + g.end, ye = Math.max(lh * 0.1, Math.max(...rim.filter((p) => p.x > xm - 0.004).map((p) => p.y)) - Math.max(0.0035, g.tt * 0.9)); // the temples hinge up at the brow, level with the top of the front
     for (const s of [-1, 1]) parts.push([new THREE.BoxGeometry(0.004, Math.max(0.006, t * 1.3), 0.006).translate(s * (xe - 0.003), ye, -0.003), frameM]); // the hinge blocks behind the front
     hinge = (s) => new V3(s * (xe - 0.003), ye, -0.004);
+  }
+  if (S.look === 'smart') { // smart glasses: a green read-out floating in the right lens, a pin-hole camera at the front's left corner
+    const hud = texOnce('smartHUD', 256, 128, (x, w, h) => { x.clearRect(0, 0, w, h); x.fillStyle = '#5dff7a'; x.font = '600 30px sans-serif'; x.textBaseline = 'top'; x.fillText('10:42  ▲ 12°', 14, 14); x.font = '500 24px sans-serif'; x.fillText('→ 120 m  Cafe', 14, 58); x.fillRect(14, 98, 120, 4); });
+    parts.push([new THREE.PlaneGeometry(lw * 0.7, lw * 0.35).translate(-cx, lh * 0.08, dep / 2 + 0.0012), new THREE.MeshBasicMaterial({ map: hud, transparent: true, depthWrite: false, toneMapped: false })]);
+    const xc = cx + lw / 2 + (metal ? t : g.ts) * 0.5, cam = new THREE.MeshStandardMaterial({ color: 0x0c0d0f, roughness: 0.15, metalness: 0.4 });
+    parts.push([new THREE.CylinderGeometry(0.0019, 0.0019, 0.0012, 20).rotateX(Math.PI / 2).translate(xc, lh * 0.34, dep + 0.0004), cam]); // the camera lens
+    parts.push([new THREE.CylinderGeometry(0.0007, 0.0007, 0.0012, 12).rotateX(Math.PI / 2).translate(-xc, lh * 0.34, dep + 0.0004), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.4 })]); // the privacy light on the other corner
   }
   // ---- set it on the face: as far back as it goes without touching the skin, which is on the bridge of the nose
   const sa = Math.sin(tilt), ca = Math.cos(tilt), fz = (x, y) => faceZ(x / hh, y / hh) * hh;
