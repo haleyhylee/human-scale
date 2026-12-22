@@ -286,6 +286,22 @@ function catTowerGeo(group, W, D, H) {
   const tx = a.x1 - 0.016, tz = a.z1 - 0.016, cm = new THREE.MeshStandardMaterial({ color: 0x777777 }); own(new THREE.CylinderGeometry(0.0012, 0.0012, 0.14, 6).translate(tx, h1 - 0.07, tz), cm); own(new THREE.SphereGeometry(0.022, 16, 12).translate(tx, h1 - 0.162, tz), plush); // a toy on a cord from the first platform's outer corner
 }
 /* a cat litter box: a tray, and (hooded) a dome over it with a swing flap at the front, a handle on top and a filter vent at the back */
+/* a cardboard cat scratcher: the corrugated core packed on edge (its flutes showing as fine lines on top), in a card tray;
+   flat, a plain board in a low tray; the lounge, a long wave that dips in the middle for lying in, its sides solid card */
+function scratchTex() { if (scratchTex.t) return scratchTex.t; const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64; const x = cv.getContext('2d'); x.fillStyle = '#b98a5a'; x.fillRect(0, 0, 64, 64); x.fillStyle = '#8e6439'; for (let i = 0; i < 64; i += 4) x.fillRect(0, i, 64, 1.4); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return (scratchTex.t = t); }
+function scratchGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, t = 0.006, core = (rx, rz) => { const tx = scratchTex().clone(); tx.needsUpdate = true; tx.repeat.set(rx, rz); return new THREE.MeshStandardMaterial({ map: tx, roughness: 1 }); };
+  if (S.style !== 'wave') {
+    own(new RoundedBoxGeometry(W, H * 0.7, D, 2, 0.004).translate(0, H * 0.35, cz), mats.foam); // the card tray
+    own(new THREE.BoxGeometry(W - 2 * t, H - H * 0.7 + 0.001, D - 2 * t).translate(0, H * 0.7 + (H * 0.3) / 2 - 0.0005, cz), core(1, (D - 2 * t) / 0.016)); // the corrugated core, filling it to just over the rim
+    group.userData.palmPt = new V3(0, H + 0.002, cz); return; }
+  const N = 40, dip = H * 0.55, prof = (u) => H - dip * Math.sin(Math.PI * u) ** 1.6, sh = new THREE.Shape(); // the side profile (z along the length, y up)
+  sh.moveTo(0, 0); for (let i = 0; i <= N; i++) { const u = i / N; sh.lineTo(-u * D, prof(u)); } sh.lineTo(-D, 0); sh.closePath();
+  for (const sx of [-1, 1]) { const g = new THREE.ExtrudeGeometry(sh, { depth: t, bevelEnabled: false, curveSegments: 1 }); g.rotateY(-Math.PI / 2); g.translate(sx > 0 ? W / 2 : -W / 2 + t, 0, 0); g.computeVertexNormals(); own(g, mats.foam); } // the two side panels
+  const cg = new THREE.ExtrudeGeometry(sh, { depth: W - 2 * t, bevelEnabled: false, curveSegments: 1 }); cg.rotateY(-Math.PI / 2); cg.translate(W / 2 - t, 0, 0); cg.computeVertexNormals();
+  { const uv = cg.attributes.uv, p = cg.attributes.position; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 0.06, -p.getZ(i) / 0.016); } own(cg, core(1, 1)); // the core between them, its flutes across the length
+  group.userData.palmPt = new V3(0, prof(0.5) + 0.002, -D / 2);
+}
 function litterGeo(group, W, D, H) {
   const own = meshIn(group), M = gMats(), cz = -D / 2, hood = (S.style || 'hood') === 'hood', th = hood ? Math.min(0.16, H * 0.38) : H, pale = new THREE.MeshStandardMaterial({ color: 0xeeebe4, roughness: 0.6 });
   if (!hood) { // an open tray: a floor and four walls, a rolled rim round the top, the litter showing inside
@@ -341,8 +357,8 @@ function feederGeo(group, W, D, H) {
   own(new THREE.CylinderGeometry(0.014, 0.014, 0.006, 24).translate(0, H + 0.003, cz + hd * 0.22), M.white); own(new RoundedBoxGeometry(0.034, 0.002, 0.018, 1, 0.0008).translate(0, H + 0.001, cz - hd * 0.15), M.dark); // the feed button; the little screen
   group.userData.ctrlPt = new V3(0, H + 0.006, cz + hd * 0.22);
 }
-for (const k of ['cattower', 'litter', 'cratew', 'feeder']) NEWK.add(k);
-Object.assign(NEWGEO, { cattower: catTowerGeo, litter: litterGeo, cratew: crateWireGeo, feeder: feederGeo });
+for (const k of ['scratch', 'cattower', 'litter', 'cratew', 'feeder']) NEWK.add(k);
+Object.assign(NEWGEO, { scratch: scratchGeo, cattower: catTowerGeo, litter: litterGeo, cratew: crateWireGeo, feeder: feederGeo });
 /* ---------- small pets: a hamster cage, a bird cage; a dog's stairs and ramp ---------- */
 const wireMat = () => new THREE.MeshStandardMaterial({ color: 0xe8e8e6, roughness: 0.35, metalness: 0.6 });
 /* bars round a box from y0 to y1 (each face's uprights at the spacing, rails at the top and bottom), skipping where a door sits: skip(x, face) */
