@@ -346,49 +346,123 @@ const ANIMALS = {
   catL: { c: 0xf2ede4, c2: 0xd8cdbd, legH: 0.32, bodyH: 0.38, bodyL: 0.62, hr: 0.18, sl: 0.25, ear: 'cat', tail: 'plume', legR: 0.035, fluff: 1.3 },
   horse: { c: 0x6b3f22, c2: 0x1e1612, legH: 0.42, bodyH: 0.26, bodyL: 0.6, hr: 0.075, sl: 2.6, ear: 'horse', tail: 'hair', legR: 0.027, neck: 0.45, hoof: 0x1e1a17 },
   cow: { c: 0xf4f2ee, c2: 0x1e1e20, legH: 0.38, bodyH: 0.38, bodyL: 0.64, hr: 0.12, sl: 1.5, ear: 'cow', tail: 'hair', legR: 0.032, neck: 0.12, hoof: 0x2a2624, patches: true },
+  sheep: { c: 0xf1ece0, c2: 0x2b2522, legH: 0.36, bodyH: 0.42, bodyL: 0.66, hr: 0.14, sl: 0.75, ear: 'sheep', tail: 'straight', legR: 0.03, neck: 0.1, hoof: 0x1e1a17, wool: true },
+  chicken: { bird: 'chicken', c: 0xb5582c, c2: 0xe8d9b8 },
+  duck: { bird: 'duck', c: 0xf7f5ee, c2: 0xf0f0ea },
   pig: { c: 0xf0b8ae, legH: 0.25, bodyH: 0.55, bodyL: 0.7, hr: 0.2, sl: 0.7, ear: 'pig', tail: 'curl', legR: 0.05, snout: 0xe59a8f },
 };
+/* an implicit surface made into a mesh (surface nets): sdf(x, y, z) < 0 inside; col(x, y, z) gives each vertex its colour. One smooth skin, with no seams between the parts blended into it */
+function sdfMesh(sdf, col, lo, hi, cs) {
+  const nx = Math.ceil((hi.x - lo.x) / cs) + 1, ny = Math.ceil((hi.y - lo.y) / cs) + 1, nz = Math.ceil((hi.z - lo.z) / cs) + 1, val = new Float32Array(nx * ny * nz), I = (i, j, k) => i + nx * (j + ny * k);
+  for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) val[I(i, j, k)] = sdf(lo.x + i * cs, lo.y + j * cs, lo.z + k * cs);
+  const cx = nx - 1, cy = ny - 1, C = (i, j, k) => i + cx * (j + cy * k), vid = new Int32Array(cx * cy * (nz - 1)).fill(-1), pos = [], cols = [], idx = [];
+  const E = []; for (let a = 0; a < 8; a++) for (let b = a + 1; b < 8; b++) { const d = a ^ b; if (d === 1 || d === 2 || d === 4) E.push([a, b]); }
+  const cv = new Float32Array(8), c3 = new THREE.Color();
+  for (let k = 0; k < nz - 1; k++) for (let j = 0; j < cy; j++) for (let i = 0; i < cx; i++) {
+    let neg = 0; for (let c = 0; c < 8; c++) { cv[c] = val[I(i + (c & 1), j + ((c >> 1) & 1), k + ((c >> 2) & 1))]; if (cv[c] < 0) neg++; }
+    if (neg === 0 || neg === 8) continue;
+    let sx = 0, sy = 0, sz = 0, n = 0; for (const [a, b] of E) { const va = cv[a], vb = cv[b]; if ((va < 0) === (vb < 0)) continue; const t = va / (va - vb); sx += (a & 1) + t * ((b & 1) - (a & 1)); sy += ((a >> 1) & 1) + t * (((b >> 1) & 1) - ((a >> 1) & 1)); sz += ((a >> 2) & 1) + t * (((b >> 2) & 1) - ((a >> 2) & 1)); n++; }
+    const x = lo.x + (i + sx / n) * cs, y = lo.y + (j + sy / n) * cs, z = lo.z + (k + sz / n) * cs; vid[C(i, j, k)] = pos.length / 3; pos.push(x, y, z); c3.set(col(x, y, z)); cols.push(c3.r, c3.g, c3.b); }
+  const quad = (a, b, c, d, out) => { if (a < 0 || b < 0 || c < 0 || d < 0) return; const P = (q) => new V3(pos[q * 3], pos[q * 3 + 1], pos[q * 3 + 2]); if (P(a).distanceToSquared(P(c)) > P(b).distanceToSquared(P(d))) { const t = a; a = b; b = c; c = d; d = t; } /* split along the shorter diagonal */ const n = new V3().crossVectors(P(b).sub(P(a)), P(c).sub(P(a))); if (n.dot(out) < 0) idx.push(a, c, b, a, d, c); else idx.push(a, b, c, a, c, d); };
+  for (let k = 1; k < nz - 1; k++) for (let j = 1; j < cy; j++) for (let i = 0; i < cx; i++) { const v0 = val[I(i, j, k)], v1 = val[I(i + 1, j, k)]; if ((v0 < 0) !== (v1 < 0)) quad(vid[C(i, j - 1, k - 1)], vid[C(i, j, k - 1)], vid[C(i, j, k)], vid[C(i, j - 1, k)], new V3(v0 < 0 ? 1 : -1, 0, 0)); }
+  for (let k = 1; k < nz - 1; k++) for (let j = 0; j < cy; j++) for (let i = 1; i < cx; i++) { const v0 = val[I(i, j, k)], v1 = val[I(i, j + 1, k)]; if ((v0 < 0) !== (v1 < 0)) quad(vid[C(i - 1, j, k - 1)], vid[C(i, j, k - 1)], vid[C(i, j, k)], vid[C(i - 1, j, k)], new V3(0, v0 < 0 ? 1 : -1, 0)); }
+  for (let k = 0; k < nz - 1; k++) for (let j = 1; j < cy; j++) for (let i = 1; i < cx; i++) { const v0 = val[I(i, j, k)], v1 = val[I(i, j, k + 1)]; if ((v0 < 0) !== (v1 < 0)) quad(vid[C(i - 1, j - 1, k)], vid[C(i, j - 1, k)], vid[C(i, j, k)], vid[C(i - 1, j, k)], new V3(0, 0, v0 < 0 ? 1 : -1)); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3)); g.setIndex(idx); const nm = [], e = cs * 0.5; for (let q = 0; q < pos.length; q += 3) { const x = pos[q], y = pos[q + 1], z = pos[q + 2], n = new V3(sdf(x + e, y, z) - sdf(x - e, y, z), sdf(x, y + e, z) - sdf(x, y - e, z), sdf(x, y, z + e) - sdf(x, y, z - e)).normalize(); nm.push(n.x, n.y, n.z); } g.setAttribute('normal', new THREE.Float32BufferAttribute(nm, 3)); return g; // normals from the surface itself, smooth across folded quads
+}
+const sdSmin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; };
+const sdEll = (x, y, z, c, r) => { const px = (x - c.x) / r.x, py = (y - c.y) / r.y, pz = (z - c.z) / r.z, k0 = Math.hypot(px, py, pz), k1 = Math.hypot(px / r.x, py / r.y, pz / r.z); return k1 > 1e-9 ? (k0 * (k0 - 1)) / k1 : -Math.min(r.x, r.y, r.z); };
+const sdCone = (x, y, z, a, b, ra, rb) => { const bx = b.x - a.x, by = b.y - a.y, bz = b.z - a.z, px = x - a.x, py = y - a.y, pz = z - a.z, t = Math.max(0, Math.min(1, (px * bx + py * by + pz * bz) / (bx * bx + by * by + bz * bz))); return Math.hypot(px - bx * t, py - by * t, pz - bz * t) - (ra + (rb - ra) * t); };
+/* a bird standing side-on, head to +x: body, neck and head one smooth skin with its wings folded on its sides and its tail; beak, eyes, comb and wattles (a hen) or a flat bill (a duck), two legs on spread toes (webbed for a duck) */
+function birdGeo(group, W, D, H, A) {
+  const own = meshIn(group), cz = -D / 2 - 0.18, V = V3, duck = A.bird === 'duck', legH = H * (duck ? 0.1 : 0.3), bL = W * 0.66, bH = H * (duck ? 0.5 : 0.45), bz = D / 2 * 0.9, bx = -W * 0.05, by = legH + bH * 0.5;
+  const hr = H * (duck ? 0.085 : 0.08), hx = bx + bL * (duck ? 0.5 : 0.42), hy = H - hr * (duck ? 1.05 : 1.6) - (duck ? H * 0.12 : 0), nr = hr * 0.7;
+  const body = [new V(bx, by, 0), new V(bL / 2, bH / 2, bz)], breast = [new V(bx + bL * 0.18, by - bH * 0.05, 0), new V(bL * 0.3, bH * 0.45, bz * 0.95)], N0 = new V(bx + bL * 0.3, by + bH * 0.15, 0), N1 = new V(hx - hr * 0.2, hy - hr * 0.3, 0);
+  const tail0 = new V(bx - bL * 0.42, by + bH * (duck ? 0.12 : 0.2), 0), tail1 = new V(bx - bL * (duck ? 0.58 : 0.55), by + bH * (duck ? 0.32 : 0.75), 0);
+  const sdf = (x, y, z) => { let d = sdEll(x, y, z, body[0], body[1]); d = sdSmin(d, sdEll(x, y, z, breast[0], breast[1]), bH * 0.3); d = sdSmin(d, sdCone(x, y, z, N0, N1, nr * 1.35, nr * 0.85), nr * 0.6); d = sdSmin(d, sdEll(x, y, z, new V(hx, hy, 0), new V(hr * 1.1, hr, hr * 0.85)), nr * 0.35); d = sdSmin(d, sdCone(x, y, z, tail0, tail1, bH * 0.22, bH * (duck ? 0.05 : 0.08)), bH * 0.2); return d; };
+  const c1 = new THREE.Color(A.c), c2 = new THREE.Color(A.c2), dark = new THREE.Color(duck ? 0xe9e6dc : 0x3a2418), gold = new THREE.Color(0xd99a4a), oc = new THREE.Color();
+  const col = (x, y, z) => { oc.copy(c1); if (!duck) { if (y < by - bH * 0.1) oc.copy(c2); if (x > hx - hr * 2.5 && y > by + bH * 0.2) oc.copy(gold); if (x < tail0.x + bL * 0.05 && y > by + bH * 0.1) oc.copy(dark); } return oc.getHex(); };
+  const pad = hr * 1.5, cs = Math.max(W, H) / 100, g = sdfMesh(sdf, col, new V(-W / 2 - pad, legH * 0.5, -bz - pad), new V(W / 2 + pad, H + pad, bz + pad), cs); g.translate(0, 0, cz);
+  own(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide })); // the bird
+  const at = (p) => p.clone().add(new V(0, 0, cz)), feather = new THREE.MeshStandardMaterial({ color: duck ? 0xeae7de : 0x8e3f1f, roughness: 0.9, side: THREE.DoubleSide });
+  for (const s of [-1, 1]) { const wsh = new THREE.Shape(); wsh.moveTo(0, 0); wsh.bezierCurveTo(-bL * 0.2, bH * 0.16, -bL * 0.45, bH * 0.1, -bL * 0.58, -bH * 0.06); wsh.bezierCurveTo(-bL * 0.38, -bH * 0.16, -bL * 0.12, -bH * 0.18, 0, 0);
+    const wg = new THREE.ExtrudeGeometry(wsh, { depth: bz * 0.06, bevelEnabled: true, bevelThickness: bz * 0.04, bevelSize: bz * 0.03, bevelSegments: 2, curveSegments: 10 }); const p = wg.attributes.position; const ox = bx + bL * 0.22, oy = by + bH * 0.08; for (let i = 0; i < p.count; i++) { const X = p.getX(i) + ox, Y = p.getY(i) + oy; let zs = 0; for (const [c, r] of [body, breast]) { const q = 1 - ((X - c.x) / r.x) ** 2 - ((Y - c.y) / r.y) ** 2; if (q > 0) zs = Math.max(zs, r.z * Math.sqrt(q)); } p.setZ(i, p.getZ(i) + zs + bz * 0.01); } wg.computeVertexNormals(); if (s < 0) wg.scale(1, 1, -1); /* each point laid on the body's side where it sits */
+    own(wg.translate(ox, oy, cz), feather); } // the folded wings, close on the sides
+  const eye = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.3 }), orange = new THREE.MeshStandardMaterial({ color: duck ? 0xf0a020 : 0xe2b13c, roughness: 0.5 }), red = new THREE.MeshStandardMaterial({ color: 0xd62a20, roughness: 0.55 });
+  for (const s of [-1, 1]) own(new THREE.SphereGeometry(hr * 0.15, 12, 8).translate(...at(new V(hx + hr * 0.35, hy + hr * 0.2, s * hr * 0.78)).toArray()), eye); // the eyes
+  if (duck) { own(new THREE.SphereGeometry(1, 18, 10).scale(hr * 0.75, hr * 0.16, hr * 0.42).translate(...at(new V(hx + hr * 1.35, hy - hr * 0.3, 0)).toArray()), orange); } // the flat bill
+  else { own(new THREE.ConeGeometry(hr * 0.28, hr * 0.7, 10).rotateZ(-Math.PI / 2 - 0.25).translate(...at(new V(hx + hr * 1.25, hy - hr * 0.1, 0)).toArray()), orange); // the beak
+    for (let i = 0; i < 5; i++) { const u = i / 4; own(new THREE.SphereGeometry(hr * (0.24 - Math.abs(u - 0.4) * 0.12), 10, 8).scale(0.8, 1.3, 0.35).translate(...at(new V(hx - hr * 0.6 + u * hr * 1.4, hy + hr * (0.95 + 0.25 * Math.sin(Math.PI * u)), 0)).toArray()), red); } // the comb along the crown
+    for (const s of [-1, 1]) own(new THREE.SphereGeometry(hr * 0.2, 10, 8).scale(0.7, 1.4, 0.4).translate(...at(new V(hx + hr * 0.75, hy - hr * 0.9, s * hr * 0.12)).toArray()), red); } // the wattles under the beak
+  for (const s of [-1, 1]) { const z = s * bz * 0.35, hip = new V(bx + bL * 0.05, by - bH * 0.25, z), ank = new V(bx + bL * 0.03, H * 0.012, z); own(cylAt(at(hip), at(new V(bx + bL * 0.06, legH * 0.85, z)), hr * 0.3), feather); own(cylAt(at(new V(bx + bL * 0.06, legH * 0.9, z)), at(ank), hr * (duck ? 0.12 : 0.09)), orange); // a feathered thigh, the bare shank
+    for (const a of [-0.5, 0, 0.5]) { const tl = hr * (duck ? 1.0 : 1.1), e = new V(ank.x + Math.cos(a) * tl, 0.006, z + Math.sin(a) * tl); own(cylAt(at(new V(ank.x, 0.008, z)), at(e), hr * 0.06), orange); } own(cylAt(at(new V(ank.x, 0.008, z)), at(new V(ank.x - hr * 0.45, 0.006, z)), hr * 0.05), orange); // three toes forward, one back
+    if (duck) { const sh = new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(Math.cos(-0.5) * hr, Math.sin(-0.5) * hr), new THREE.Vector2(hr * 1.05, 0), new THREE.Vector2(Math.cos(0.5) * hr, Math.sin(0.5) * hr)]); own(new THREE.ShapeGeometry(sh).rotateX(-Math.PI / 2).translate(ank.x, 0.007, cz + z), new THREE.MeshStandardMaterial({ color: 0xf0a020, roughness: 0.5, side: THREE.DoubleSide })); } } // the web between a duck's toes
+}
+/* an animal standing side-on, head to +x: its body (chest, waist, rump), neck, skull and muzzle and its four legs (upper arm, forearm, pastern and paw in front; thigh, gaskin down to the hock, cannon and paw behind) all one smooth skin; ears, eyes, nose, hooves, tail and mane on it */
 function animalGeo(group, W, D, H) {
   const own = meshIn(group), A = ANIMALS[S.style] || ANIMALS.jindo, cz = -D / 2 - 0.18, fl = A.fluff || 1, V = V3;
-  const fur = new THREE.MeshStandardMaterial({ color: A.c, roughness: fl > 1 ? 1 : 0.85 }), fur2 = new THREE.MeshStandardMaterial({ color: A.c2 || A.c, roughness: 0.9 }), black = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.35 });
-  const legH = A.legH * H, bH = A.bodyH * H, bL = A.bodyL * W, hr = A.hr * H, bx = -W * 0.06, by = legH + bH / 2, bz = D / 2 * 0.86;
-  const ell = (rx, ry, rz, x, y, z, m, seg = 24) => own(new THREE.SphereGeometry(1, seg, Math.round(seg * 0.7)).scale(rx, ry, rz).translate(x, y, cz + z), m);
-  ell(bL / 2, bH / 2, bz, bx, by, 0, fur); // the body
-  if (A.c2 && !A.patches && A.ear !== 'horse') ell(bL * 0.42, bH * 0.3, bz * 0.85, bx, by - bH * 0.24, 0, fur2); // a pale belly
-  if (A.patches) for (const [px, py, pz, r] of [[-0.22, 0.12, 1, 0.16], [0.18, 0.02, 1, 0.12], [0.05, 0.18, -1, 0.15], [-0.3, -0.05, -1, 0.11]]) ell(bL * r, bH * r * 1.6, bz * 0.32, bx + px * bL, by + py * bH, pz * bz * 0.78, fur2, 16); // black patches on the flanks
-  if (A.stripes) ell(bL * 0.47, bH * 0.3, bz * 0.75, bx, by + bH * 0.24, 0, new THREE.MeshStandardMaterial({ color: A.stripes, roughness: 0.9 })); // a darker saddle over the back
-  // the legs, each a tapering capsule to a paw (a hoof for horse and cow)
-  const lx = bL / 2 * 0.72, lz = bz * 0.55, top = by - bH * 0.05;
-  for (const sx of [-1, 1]) for (const s of [-1, 1]) { const x = bx + sx * lx, z = s * lz, lr = A.legR * H;
-    own(new THREE.CylinderGeometry(lr * 1.25, lr * 0.85, top - lr, 14).translate(x, (top + lr) / 2, cz + z), fur);
-    if (A.hoof) own(new THREE.CylinderGeometry(lr * 0.95, lr * 1.1, lr * 1.4, 14).translate(x, lr * 0.7, cz + z), new THREE.MeshStandardMaterial({ color: A.hoof, roughness: 0.5 }));
-    else ell(lr * 1.35, lr * 0.85, lr * 1.1, x + lr * 0.3, lr * 0.85, z, A.c2 && A.ear === 'prick' ? fur2 : fur, 12); }
-  // the neck up and forward to the head
-  const hx = W / 2 - hr * (A.sl + 1) * 0.95, hy = H - hr * (A.ear === 'prick' || A.ear === 'cat' || A.ear === 'horse' ? 1.6 : 1.1), sh = new V(bx + bL * 0.38, by + bH * 0.25, cz);
-  const nr = Math.max(hr * 0.75, (A.neck || 0.1) * H * 0.16); own(cylAt(sh, new V(hx - hr * 0.2, hy - hr * 0.2, cz), nr), fur);
-  if (A.ear === 'horse') { const mane = new THREE.MeshStandardMaterial({ color: A.c2, roughness: 1 }); own(cylAt(sh.clone().add(new V(-nr * 0.2, nr * 0.85, 0)), new V(hx - hr * 0.6, hy + hr * 0.8, cz), nr * 0.28), mane); } // the mane along the crest
-  ell(hr * 1.05, hr, hr * 0.92, hx, hy, 0, fur); // the head
-  const sl = A.sl * hr, mz = hr * (A.ear === 'horse' ? 0.62 : 0.55); own(new THREE.CapsuleGeometry(mz, sl, 6, 14).rotateZ(Math.PI / 2).scale(1, A.ear === 'pig' ? 1 : 0.78, 1).translate(hx + hr * 0.4 + sl / 2, hy - hr * (A.ear === 'horse' ? 0.35 : 0.3) - (A.ear === 'horse' ? sl * 0.12 : 0), cz), A.c2 && (A.ear === 'prick') ? fur2 : fur); // the muzzle
-  const tipX = hx + hr * 0.4 + sl + mz * 0.9, tipY = hy - hr * 0.3 - (A.ear === 'horse' ? sl * 0.12 : 0);
-  if (A.snout) own(new THREE.CylinderGeometry(mz * 0.9, mz * 0.9, mz * 0.3, 20).rotateZ(Math.PI / 2).translate(tipX - mz * 0.1, tipY, cz), new THREE.MeshStandardMaterial({ color: A.snout, roughness: 0.6 })); // a pig's snout disc
-  else ell(mz * 0.38, mz * 0.28, mz * 0.45, tipX - mz * 0.2, tipY + mz * 0.25, 0, A.ear === 'cow' ? new THREE.MeshStandardMaterial({ color: 0xd9a6a0, roughness: 0.5 }) : black, 12); // the nose
+  if (A.bird) return birdGeo(group, W, D, H, A);
+  const black = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.35 }), fur = new THREE.MeshStandardMaterial({ color: A.c, roughness: 0.85 });
+  const legH = A.legH * H, bH = A.bodyH * H, bL = A.bodyL * W, hr = A.hr * H, bx = -W * 0.06, by = legH + bH / 2, bz = D / 2 * 0.86, lr = A.legR * H, hoof = !!A.hoof, cat = A.ear === 'cat', horse = A.ear === 'horse', pig = A.ear === 'pig';
+  const hx = W / 2 - hr * (A.sl + 1) * 0.95, hy = H - hr * (A.ear === 'prick' || cat || horse ? 1.6 : 1.1), sl = A.sl * hr, mz = hr * (horse ? 0.55 : pig ? 0.6 : 0.5);
+  const tipX = hx + hr * 0.4 + sl + mz * 0.6, tipY = hy - hr * (horse ? 0.4 : 0.3) - (horse ? sl * 0.15 : 0), nr = Math.max(hr * 0.62, (A.neck || 0.1) * H * 0.16);
+  const fx = bx + bL * 0.3, rx = bx - bL * 0.3, lz = bz * 0.52, pawY = hoof ? lr * 1.4 : lr * 0.7, infl = (fl - 1) * bH * 0.12;
+  const chest = [new V(bx + bL * 0.22, by + bH * 0.02, 0), new V(bL * 0.3, bH * 0.5, bz * 0.95)], waist = [new V(bx - bL * 0.02, by + bH * (pig ? 0 : 0.08), 0), new V(bL * 0.3, bH * (pig ? 0.5 : 0.4), bz * (pig ? 0.98 : 0.82))], rump = [new V(bx - bL * 0.3, by + bH * 0.04, 0), new V(bL * 0.22, bH * 0.47, bz * 0.92)];
+  const N0 = new V(bx + bL * 0.36, by + bH * 0.18, 0), N1 = new V(hx - hr * 0.45, hy - hr * 0.25, 0), skull = [new V(hx, hy, 0), new V(hr * 1.02, hr * 0.95, hr * 0.88)];
+  const M0 = new V(hx + hr * 0.35, hy - hr * 0.28, 0), M1 = new V(tipX - mz * 0.5, tipY, 0);
+  const legs = []; for (const z of [-lz, lz]) {
+    legs.push([[new V(fx - bL * 0.03, by + bH * 0.12, z), new V(fx - bL * 0.07, legH * 1.02, z), lr * 2.0, lr * 1.25], [new V(fx - bL * 0.07, legH * 1.02, z), new V(fx - bL * 0.01, legH * 0.27, z), lr * 1.2, lr * 0.82], [new V(fx - bL * 0.01, legH * 0.27, z), new V(fx + lr * 0.25, pawY, z), lr * 0.8, lr * 0.85]]); // the front leg: shoulder to elbow, forearm, pastern
+    legs.push([[new V(rx, by + bH * 0.12, z), new V(rx + bL * 0.1, legH * 0.98, z), lr * 2.5, lr * 1.35], [new V(rx + bL * 0.1, legH * 0.98, z), new V(rx - bL * 0.08, legH * 0.36, z), lr * 1.25, lr * 0.75], [new V(rx - bL * 0.08, legH * 0.36, z), new V(rx - bL * 0.04 + lr * 0.25, pawY, z), lr * 0.75, lr * 0.85]]); } // the hind leg: thigh to stifle, gaskin to the hock, cannon
+  const sdf = (x, y, z) => {
+    let d = sdEll(x, y, z, chest[0], chest[1]); d = sdSmin(d, sdEll(x, y, z, waist[0], waist[1]), bH * 0.3); d = sdSmin(d, sdEll(x, y, z, rump[0], rump[1]), bH * 0.3); d -= infl;
+    d = sdSmin(d, sdCone(x, y, z, N0, N1, nr * 1.35, nr * 0.95), nr * 0.8);
+    let hd = sdEll(x, y, z, skull[0], skull[1]); hd = sdSmin(hd, sdCone(x, y, z, M0, M1, mz, mz * (pig ? 0.95 : 0.72)), hr * 0.35); d = sdSmin(d, hd - infl * 0.5, nr * 0.6);
+    for (const L of legs) { let ld = 1e9; for (const [a, b, ra, rb] of L) ld = sdSmin(ld, sdCone(x, y, z, a, b, ra, rb), lr * 0.7); if (!hoof) ld = sdSmin(ld, sdEll(x, y, z, new V(L[2][1].x + lr * 0.3, lr * 0.75, L[2][1].z), new V(lr * 1.3, lr * 0.75, lr * 1.05)), lr * 0.5); d = sdSmin(d, ld, lr * 1.6); }
+    if (A.wool) { const bd = sdSmin(sdSmin(sdEll(x, y, z, chest[0], chest[1]), sdEll(x, y, z, waist[0], waist[1]), bH * 0.3), sdEll(x, y, z, rump[0], rump[1]), bH * 0.3), f = 9 / bH; if (bd < bH * 0.3 && y > legH * 0.85) d = Math.min(d, bd - bH * 0.1 - bH * 0.025 * (Math.sin(x * f) * Math.sin(y * f * 1.1) + Math.sin(z * f * 1.2 + x * f * 0.5))); } // a sheep's fleece: a lumpy coat over the body, the legs and face bare
+    return d; };
+  const c1 = new THREE.Color(A.c), c2 = new THREE.Color(A.c2 || A.c), cs3 = A.stripes ? new THREE.Color(A.stripes) : null, out = new THREE.Color();
+  const patch = [[-0.22, 0.12, 1, 0.17], [0.18, 0.02, 1, 0.13], [0.05, 0.2, -1, 0.16], [-0.3, -0.05, -1, 0.12], [0.3, 0.3, 1, 0.1]];
+  const col = (x, y, z) => { out.copy(c1);
+    if (A.patches) { for (const [px, py, pz, r] of patch) { const dx = (x - (bx + px * bL)) / (bL * r * 1.2), dy = (y - (by + py * bH)) / (bH * r * 2), dz = z * pz > 0 ? 0 : 1; if (dx * dx + dy * dy + dz < 1) out.copy(c2); } if (x > hx - hr * 0.2 && y > hy - hr * 0.2 && z > 0) out.copy(c2); }
+    else if (A.wool) { const bd = sdSmin(sdSmin(sdEll(x, y, z, chest[0], chest[1]), sdEll(x, y, z, waist[0], waist[1]), bH * 0.3), sdEll(x, y, z, rump[0], rump[1]), bH * 0.3); if (y < legH * 0.8 || bd > bH * 0.24) out.copy(c2); } // bare dark legs, neck and face: whatever lies off the fleece // bare dark legs and face
+    else if (horse) { if (y < legH * 0.4) out.copy(c2); }
+    else if (A.c2) { const belly = y < by - bH * 0.12 && x > rx - bL * 0.1 && x < fx + bL * 0.15, face = x > hx + hr * 0.2 && y < hy + hr * 0.05, chestP = x > fx && y < by + bH * 0.1 && y > legH * 0.5, sock = y < legH * 0.3; if (belly || face || chestP || (sock && A.ear === 'prick')) out.copy(c2); }
+    if (cs3 && y > by - bH * 0.05 && x < fx + bL * 0.05 && Math.sin((x / bL) * 38) > 0.35) out.copy(cs3);
+    if (cs3 && x > hx - hr * 0.3 && y > hy + hr * 0.3 && Math.sin(z * 260) > 0.6) out.copy(cs3);
+    return out.getHex(); };
+  const pad = Math.max(lr, hr) * 1.2 + infl, lo = new V(-W / 2 - pad, -0.002, -bz - pad - lr), hi = new V(W / 2 + pad, H + pad, bz + pad + lr), cs = Math.max(W, H) / 110;
+  const g = sdfMesh(sdf, col, lo, hi, cs); g.translate(0, 0, cz); own(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: fl > 1 ? 1 : 0.82, side: THREE.DoubleSide })); // the skin (both sides: a quad folded where the surface turns sharply is still drawn)
+  const proj = (p) => { const q = p.clone(), e = cs * 0.5; for (let it = 0; it < 12; it++) { const d = sdf(q.x, q.y, q.z), gx = sdf(q.x + e, q.y, q.z) - sdf(q.x - e, q.y, q.z), gy = sdf(q.x, q.y + e, q.z) - sdf(q.x, q.y - e, q.z), gz = sdf(q.x, q.y, q.z + e) - sdf(q.x, q.y, q.z - e), n = new V(gx, gy, gz).normalize(); q.addScaledVector(n, -d); } return q; }; // onto the skin
+  const nrm = (p) => { const e = cs * 0.5; return new V(sdf(p.x + e, p.y, p.z) - sdf(p.x - e, p.y, p.z), sdf(p.x, p.y + e, p.z) - sdf(p.x, p.y - e, p.z), sdf(p.x, p.y, p.z + e) - sdf(p.x, p.y, p.z - e)).normalize(); };
+  const at = (p) => p.clone().add(new V(0, 0, cz));
   const eyeM = A.eye ? new THREE.MeshStandardMaterial({ color: A.eye, roughness: 0.2, emissive: A.eye, emissiveIntensity: 0.2 }) : black;
-  for (const s of [-1, 1]) ell(hr * 0.13, hr * 0.13, hr * 0.08, hx + hr * 0.62, hy + hr * 0.25, s * hr * 0.55, eyeM, 10); // the eyes
-  for (const s of [-1, 1]) { const ez = s * hr * 0.5; // the ears
-    if (A.ear === 'prick' || A.ear === 'cat' || A.ear === 'horse') { const eh = hr * (A.ear === 'cat' ? 0.7 : A.ear === 'horse' ? 0.9 : 0.85); own(new THREE.ConeGeometry(hr * (A.ear === 'horse' ? 0.22 : 0.38), eh, 4).scale(1, 1, 0.45).translate(hx - hr * 0.15, hy + hr * 0.75 + eh / 2, cz + ez), fur); }
-    else if (A.ear === 'flop') ell(hr * 0.32, hr * 0.62 * fl, hr * 0.1, hx - hr * 0.2, hy - hr * 0.15, s * hr * 0.95, fur, 14);
-    else if (A.ear === 'cow') { ell(hr * 0.3, hr * 0.14, hr * 0.5, hx - hr * 0.2, hy + hr * 0.3, s * hr * 1.25, fur, 12); own(new THREE.ConeGeometry(hr * 0.12, hr * 0.5, 10).rotateX(-s * 0.9).translate(hx - hr * 0.05, hy + hr * 0.95, cz + s * hr * 0.55), new THREE.MeshStandardMaterial({ color: 0xe6dccb, roughness: 0.5 })); } // ears out to the sides and two short horns
-    else if (A.ear === 'pig') own(new THREE.ConeGeometry(hr * 0.42, hr * 0.7, 3).scale(1, 1, 0.35).rotateZ(-0.9).translate(hx + hr * 0.2, hy + hr * 0.85, cz + s * hr * 0.55), fur); }
-  if (A.ear === 'cow') ell(bL * 0.09, bH * 0.14, bz * 0.3, bx - bL * 0.22, legH + bH * 0.02, 0, new THREE.MeshStandardMaterial({ color: 0xe8b2ab, roughness: 0.6 }), 14); // the udder
-  // the tail, off the rump
-  const rx = bx - bL / 2 * 0.8, ry = by + bH * 0.25, tr = Math.max(0.006, A.legR * H * (A.tail === 'plume' ? 0.9 : 0.55));
+  for (const s of [-1, 1]) { const e = proj(new V(hx + hr * 0.55, hy + hr * 0.22, s * hr * 0.6)), n = nrm(e); own(new THREE.SphereGeometry(hr * (cat ? 0.15 : 0.11), 14, 10).scale(1, cat ? 0.9 : 1, 0.7).lookAt(n).translate(...at(e.addScaledVector(n, -hr * 0.03)).toArray()), eyeM); } // the eyes, set into the skull
+  { const t = proj(new V(tipX + mz, tipY + mz * 0.15, 0)), n = nrm(t);
+    if (A.snout) own(new THREE.CylinderGeometry(mz * 0.85, mz * 0.85, mz * 0.25, 22).rotateZ(Math.PI / 2).translate(...at(t).toArray()), new THREE.MeshStandardMaterial({ color: A.snout, roughness: 0.6 })); // a pig's snout disc
+    else own(new THREE.SphereGeometry(mz * (horse || A.ear === 'cow' ? 0.5 : 0.36), 14, 10).scale(0.7, 0.75, 1).translate(...at(t.addScaledVector(n, -mz * 0.1)).toArray()), A.ear === 'cow' || horse ? new THREE.MeshStandardMaterial({ color: horse ? 0x2a1d16 : 0xd9a6a0, roughness: 0.5 }) : black); } // the nose
+  const furOf = (y) => new THREE.MeshStandardMaterial({ color: A.c, roughness: 0.9, side: THREE.DoubleSide });
+  for (const s of [-1, 1]) { // the ears, rooted on the skull
+    const root = proj(new V(hx - hr * 0.2, hy + hr * 0.9, s * hr * 0.5)).add(new V(0, -hr * 0.05, 0));
+    if (A.ear === 'prick' || cat || horse) { const eh = hr * (cat ? 0.75 : horse ? 0.85 : 0.85), ew = hr * (horse ? 0.24 : cat ? 0.42 : 0.38), sh = new THREE.Shape([new THREE.Vector2(-ew, 0), new THREE.Vector2(ew, 0), new THREE.Vector2(ew * 0.15, eh), new THREE.Vector2(-ew * 0.15, eh)]); const ge = new THREE.ExtrudeGeometry(sh, { depth: hr * 0.08, bevelEnabled: true, bevelThickness: hr * 0.04, bevelSize: hr * 0.04, bevelSegments: 2, curveSegments: 4 }).translate(0, 0, -hr * 0.04).rotateY(Math.PI / 2 + s * 0.35).rotateX(s * 0.18); own(ge.translate(...at(root).toArray()), fur);
+      own(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(-ew * 0.6, eh * 0.08), new THREE.Vector2(ew * 0.6, eh * 0.08), new THREE.Vector2(0, eh * 0.8)])).rotateY(Math.PI / 2 + s * 0.35).rotateX(s * 0.18).translate(...at(root.clone().add(new V(hr * 0.09, 0, 0))).toArray()), new THREE.MeshStandardMaterial({ color: 0xd9a7a0, roughness: 0.8, side: THREE.DoubleSide })); } // the pink inside
+    else if (A.ear === 'flop') { const ep = proj(new V(hx - hr * 0.25, hy - hr * 0.1, s * hr * 0.95)); own(new THREE.SphereGeometry(1, 16, 12).scale(hr * 0.34, hr * 0.62 * fl, hr * 0.11).rotateX(s * 0.15).translate(...at(ep.add(new V(0, -hr * 0.1, s * hr * 0.06))).toArray()), fur); }
+    else if (A.ear === 'cow') { own(new THREE.SphereGeometry(1, 14, 10).scale(hr * 0.3, hr * 0.13, hr * 0.48).translate(...at(proj(new V(hx - hr * 0.25, hy + hr * 0.3, s * hr * 1.0)).add(new V(0, 0, s * hr * 0.35))).toArray()), fur); own(new THREE.ConeGeometry(hr * 0.12, hr * 0.5, 10).rotateX(-s * 0.9).translate(...at(proj(new V(hx - hr * 0.05, hy + hr * 0.9, s * hr * 0.45)).add(new V(0, hr * 0.15, s * hr * 0.15))).toArray()), new THREE.MeshStandardMaterial({ color: 0xe6dccb, roughness: 0.5 })); } // ears out to the sides and two short horns
+    else if (A.ear === 'sheep') own(new THREE.SphereGeometry(1, 14, 10).scale(hr * 0.32, hr * 0.12, hr * 0.5).rotateX(s * 0.3).translate(...at(proj(new V(hx - hr * 0.2, hy + hr * 0.2, s * hr * 0.9)).add(new V(0, 0, s * hr * 0.3))).toArray()), new THREE.MeshStandardMaterial({ color: A.c2, roughness: 0.9 })); // ears out flat to the sides
+    else if (pig) own(new THREE.ConeGeometry(hr * 0.42, hr * 0.75, 3).scale(1, 1, 0.3).rotateZ(-1.0).translate(...at(root.add(new V(hr * 0.25, hr * 0.15, 0))).toArray()), fur); }
+  if (hoof) for (const L of legs) { const p = L[2][1]; own(new THREE.CylinderGeometry(lr * 0.82, lr * 1.0, pawY, 16).translate(p.x, pawY / 2, cz + p.z), new THREE.MeshStandardMaterial({ color: A.hoof, roughness: 0.5 })); } // the hooves under the cannons
+  if (A.ear === 'cow') own(new THREE.SphereGeometry(1, 16, 12).scale(bL * 0.1, bH * 0.15, bz * 0.32).translate(bx - bL * 0.2, legH + bH * 0.02, cz), new THREE.MeshStandardMaterial({ color: 0xe8b2ab, roughness: 0.6 })); // the udder
+  if (horse) { const mane = new THREE.MeshStandardMaterial({ color: A.c2, roughness: 1 }), pts = []; for (let i = 0; i <= 10; i++) { const t = i / 10, p = N0.clone().lerp(N1, t); pts.push(proj(p.clone().add(new V(-nr * 0.3, nr * 2, 0))).add(new V(0, nr * 0.05, 0))); } own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 30, nr * 0.22, 8).scale(1, 1, 0.6).translate(0, -nr * 0.1, cz), mane); } // the mane along the crest
+  // the tail, off the top of the rump
+  const r0 = proj(new V(rx - bL * 0.2, by + bH * 0.3, 0)), tr = Math.max(0.006, lr * (A.tail === 'plume' ? 0.9 : 0.55));
   const path = { curl: [[0, 0], [-0.4, 0.8], [0.2, 1.4], [0.8, 1.1]], up: [[0, 0], [-0.6, 0.5], [-0.7, 1.6], [-0.4, 2.6]], plume: [[0, 0], [-0.8, 0.2], [-1.6, -0.1], [-2.2, -0.6]], straight: [[0, 0], [-1, -0.2], [-2, -0.5]], hair: [[0, 0], [-0.4, -0.6], [-0.5, -1.8], [-0.45, -3.2]] }[A.tail];
-  const ts = A.tail === 'hair' ? bH * 0.5 : A.tail === 'curl' ? bH * 0.3 : bH * 0.33, pts = path.map(([u, v]) => new V(rx + u * ts, ry + v * ts, cz));
-  own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, tr * (A.tail === 'hair' ? 1.4 : 1), 10), A.tail === 'hair' ? new THREE.MeshStandardMaterial({ color: A.c2 || A.c, roughness: 1 }) : fur);
-  if (S.look === 'animal' && A.ear !== 'cat' && !A.hoof && A.ear !== 'pig' && dv('harness') === 'on') { const hm = mats.foam; // a dog's harness: a band round the chest behind the front legs, one round the neck, a strap along the back with the leash ring
-    own(new THREE.TorusGeometry(1, 0.06, 8, 32).scale(bH / 2 * 1.06, bH / 2 * 1.06, bz * 1.06).rotateY(Math.PI / 2).translate(bx + bL * 0.18, by, cz), hm);
-    own(new THREE.TorusGeometry(nr * 1.15, nr * 0.16, 8, 24).rotateY(Math.PI / 2).rotateZ(-0.6).translate(sh.x + (hx - sh.x) * 0.25, sh.y + (hy - sh.y) * 0.25, cz), hm);
-    own(new THREE.TorusGeometry(Math.max(0.008, H * 0.025), 0.0025, 6, 16).translate(bx + bL * 0.18, by + bH / 2 * 1.08 + H * 0.02, cz), steelM()); }
+  const ts = A.tail === 'hair' ? bH * 0.5 : A.tail === 'curl' ? bH * 0.3 : bH * 0.33, tp = path.map(([u, v]) => new V(r0.x + u * ts, r0.y + v * ts, cz));
+  const tg = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(tp), 30, tr * (A.tail === 'hair' ? 1.4 : 1), 10); { const pa = tg.attributes.position, n = 31, m = 11; for (let i = 0; i < n; i++) { const u = i / (n - 1), c = new THREE.CatmullRomCurve3(tp).getPoint(u), k = A.tail === 'plume' ? 0.7 + 0.8 * Math.sin(Math.PI * Math.min(1, u * 1.1)) : A.tail === 'hair' ? 0.6 + u * 1.2 : 1 - 0.55 * u; for (let j = 0; j < m; j++) { const q = i * m + j, v = new V().fromBufferAttribute(pa, q).sub(c).multiplyScalar(k).add(c); pa.setXYZ(q, v.x, v.y, v.z); } } tg.computeVertexNormals(); } // tapered (a plume full in the middle, a horse's tail spreading)
+  own(tg, A.tail === 'hair' ? new THREE.MeshStandardMaterial({ color: A.c2 || A.c, roughness: 1 }) : fur);
+  if (S.look === 'animal' && !cat && !hoof && !pig && dv('harness') === 'on') { const hm = mats.foam; // a dog's harness: a band round the chest behind the front legs, one round the neck, the leash ring on the back
+    const hb = (x) => { const top = proj(new V(x, by + bH, 0)).y + 0.004, bot = proj(new V(x, by - bH, 0)).y - 0.004, sd = proj(new V(x, (top + bot) / 2, bz * 1.5)).z + 0.004; return { y: (top + bot) / 2, ry: (top - bot) / 2, rz: sd }; };
+    const b1 = hb(fx - bL * 0.06); own(new THREE.TorusGeometry(1, 0.05, 8, 40).scale(b1.ry, b1.ry, b1.rz).rotateY(Math.PI / 2).translate(fx - bL * 0.06, b1.y, cz), hm);
+    const nc = N0.clone().lerp(N1, 0.3); own(new THREE.TorusGeometry(nr * 1.3, nr * 0.14, 8, 24).rotateY(Math.PI / 2).rotateZ(-0.7).translate(nc.x, nc.y, cz), hm);
+    own(new THREE.TorusGeometry(Math.max(0.008, H * 0.025), 0.0025, 6, 16).translate(fx - bL * 0.06, b1.y + b1.ry + H * 0.02, cz), steelM()); }
+  void furOf;
 }
 DETAIL.animal = [{ k: 'harness', ko: '하네스', en: 'Harness', opts: [['off', '없음', 'Off'], ['on', '있음', 'On']], def: 'off', show: () => ['maltese', 'jindo', 'retriever', 'dachshund', 'husky'].includes(S.style) }];
 NEWK.add('animal'); NEWGEO.animal = animalGeo;
