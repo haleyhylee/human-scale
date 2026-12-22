@@ -1916,6 +1916,8 @@ function backpackGeo(group, W, D, H) {
     const pts = [new V3(sx * 0.05, f.top - 0.09, f.z + 0.005), new V3(sx * 0.052, f.top - 0.045, f.z + 0.005), ...G.map((q) => q.p), new V3(sx * (dims().W / 2 - 0.035), f.origin.y + 0.05, f.z + 0.004)];
     const ns = [new V3(0, 0, -1), new V3(0, 0.1, -1), ...G.map((q) => q.n), new V3(sx, 0, -0.4)].map((v) => v.normalize());
     const dr = drapeOnSkin(pts, ns, 0.048, 0.004, skin); // on the skin all the way, its whole width, down to the bag's bottom corner
+    { const a0 = new V3(sx * 0.05, f.top - 0.11, f.z - 0.004), a1 = new V3(sx * (dims().W / 2 - 0.04), f.origin.y + 0.035, f.z - 0.004); // both ends sewn into the back panel: the band runs on from the skin across the small air gap into the bag
+      if (dr.P[0].z > a0.z + 0.003) { dr.P.unshift(a0); dr.N.unshift(new V3(0, 0, -1)); } if (dr.P[dr.P.length - 1].z > a1.z + 0.003) { dr.P.push(a1); dr.N.push(new V3(0, 0, -1)); } }
     WORN_STRAPS.push({ s, t: 0.005, P: dr.P.flatMap((v, i, A) => { const T = (i < A.length - 1 ? A[i + 1].clone().sub(v) : v.clone().sub(A[i - 1])).normalize(), bb = new V3().crossVectors(dr.N[i], T).normalize(); return [v.clone().addScaledVector(bb, 0.024), v.clone().addScaledVector(bb, -0.024)]; }) }); // both edges of the band
     own(bandAlong(dr.P, dr.N, 0.048, 0.005, toBag), mats.pad);
   }
