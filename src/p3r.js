@@ -56,6 +56,28 @@ function safeGeo(group, W, D, H) {
   group.userData.ctrlPt = group.userData.handle.clone();
 }
 DETAIL.safe = [MAT_ROW];
+/* a home dehumidifier: an upright box on four casters, the water tank drawn out of its lower front (a clear strip shows the level), the air out through a louvred grille on top, the controls at the top's front edge, a grip sunk in the top at the back, the intake grille behind */
+function dehumGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, wy = 0.032, bh = H - wy, dk = darkM(), st = steelM(), cl = Object.assign(new THREE.MeshPhysicalMaterial({ roughness: 0.1, transmission: 0.7, thickness: 0.01 }), { color: 0x9fc6dd });
+  own(new RoundedBoxGeometry(W, bh, D, 4, 0.03).translate(0, wy + bh / 2, cz), mats.foam); // the body
+  const th = bh * 0.42; // the tank, its front face proud of the body by a seam's width
+  own(new RoundedBoxGeometry(W - 0.03, th, 0.012, 3, 0.005).translate(0, wy + 0.02 + th / 2, 0.004), mats.foam);
+  own(new THREE.BoxGeometry(W - 0.05, 0.004, 0.003).translate(0, wy + 0.02 + th + 0.004, 0.0015), dk); // the seam over it
+  own(new RoundedBoxGeometry(0.03, th * 0.62, 0.003, 2, 0.001).translate(W * 0.33, wy + 0.02 + th * 0.48, 0.0115), cl); // the level window
+  own(new RoundedBoxGeometry(W * 0.36, 0.022, 0.006, 2, 0.003).translate(0, wy + 0.02 + th - 0.03, 0.011), dk); // the finger pull
+  const gw = W - 0.08, gd = D * 0.42, gz = cz - D * 0.02; // top: the louvres
+  own(new RoundedBoxGeometry(gw, 0.004, gd, 2, 0.002).translate(0, H + 0.001, gz), dk);
+  for (let i = 0; i < 9; i++) own(new THREE.BoxGeometry(gw - 0.01, 0.003, 0.004).translate(0, H + 0.004, gz - gd / 2 + 0.01 + (i * (gd - 0.02)) / 8), st);
+  own(new RoundedBoxGeometry(W * 0.5, 0.004, D * 0.14, 2, 0.002).translate(0, H + 0.001, -0.022 - D * 0.07 + 0.012), dk); // the control strip at the front edge
+  own(new THREE.PlaneGeometry(0.05, 0.02).rotateX(-Math.PI / 2).translate(-W * 0.12, H + 0.0035, -0.03), lcdTex('50%'));
+  for (const x of [0.02, 0.05, 0.08]) own(new THREE.CylinderGeometry(0.006, 0.006, 0.003, 16).translate(x * (W / 0.36), H + 0.004, -0.03), st);
+  own(new RoundedBoxGeometry(W * 0.4, 0.004, 0.035, 2, 0.002).translate(0, H + 0.001, -D + 0.04), dk); // the grip, sunk in the top at the back
+  own(new RoundedBoxGeometry(W - 0.08, bh * 0.5, 0.003, 2, 0.001).translate(0, wy + bh * 0.55, -D - 0.0012), dk); // the intake grille, behind
+  for (let i = 0; i < 14; i++) own(new THREE.BoxGeometry(W - 0.09, 0.004, 0.003).translate(0, wy + bh * 0.3 + 0.008 + (i * (bh * 0.5 - 0.016)) / 13, -D - 0.0027), st); // its bars
+  for (const sx of [-1, 1]) for (const z of [-0.03, -D + 0.03]) { own(new THREE.CylinderGeometry(0.008, 0.008, 0.012, 12).translate(sx * (W / 2 - 0.035), wy - 0.004, z), dk); own(new THREE.CylinderGeometry(0.014, 0.014, 0.012, 16).rotateZ(Math.PI / 2).translate(sx * (W / 2 - 0.035), 0.014, z), dk); } // the casters
+  group.userData.ctrlPt = new V3(0.05 * (W / 0.36), H + 0.004, -0.03);
+}
+DETAIL.dehum = [MAT_ROW];
 
 /* barbecue grills. A kettle grill: a round enamelled bowl on three legs (wheels on two), an ash pan under it, a triangle shelf, a domed lid
    with a vent and a handle up its front, a grate inside. A gas grill: a cart (a cabinet, side shelves), the firebox, a round-topped hood
@@ -194,5 +216,5 @@ function calendarGeo(group, W, D, H) {
 }
 DETAIL.calendar = [];
 
-NEWK.add('cooler'); NEWK.add('safe'); NEWK.add('bbq'); NEWK.add('fishtank'); NEWK.add('calendar');
-Object.assign(NEWGEO, { cooler: coolerGeo, safe: safeGeo, bbq: bbqGeo, fishtank: fishtankGeo, calendar: calendarGeo });
+NEWK.add('cooler'); NEWK.add('safe'); NEWK.add('dehum'); NEWK.add('bbq'); NEWK.add('fishtank'); NEWK.add('calendar');
+Object.assign(NEWGEO, { cooler: coolerGeo, safe: safeGeo, dehum: dehumGeo, bbq: bbqGeo, fishtank: fishtankGeo, calendar: calendarGeo });
