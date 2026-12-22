@@ -691,7 +691,7 @@ const PRESETS = {
   sauna2: { name: '적외선 사우나 (2~3인)', en: 'Infrared sauna, 2–3 people', shape: 'box', look: 'sauna', w: 1500, d: 1100, h: 1900, place: 'floor', face: 'front', ctrl: 1050, action: 'press', noHand: true, noCtrl: true },
   hsauna: { name: '반신욕 사우나', en: 'Half-body sauna', shape: 'box', look: 'hsauna', w: 760, d: 900, h: 860, place: 'floor', face: 'front', ctrl: 800, action: 'press', noHand: true, noCtrl: true }, // you sit inside with your head out the top
   steamer: { name: '찜기', en: 'Steamer pot', shape: 'box', look: 'steamer', w: 300, d: 260, h: 260, place: 'counter', face: 'front', ctrl: 200, action: 'press', noCtrl: true, noHand: true },
-  booth: { name: '1인 부스', en: 'Phone & study booth', shape: 'box', look: 'booth', w: 1100, d: 1300, h: 2250, place: 'floor', face: 'front', ctrl: 760, action: 'press' }, // the glass door opens on Play
+  booth: { name: '1인 부스', en: 'Phone & study booth', shape: 'box', look: 'booth', w: 1100, d: 1300, h: 2250, place: 'floor', face: 'front', ctrl: 0, action: 'press', noCtrl: true }, // the glass door opens on Play; nothing to operate: the hands rest on the desk
   lboxS: { name: '리빙박스 소 (15L)', en: 'Lidded storage box S, 15 L', shape: 'box', look: 'livingbox', w: 380, d: 280, h: 200, place: 'floor', face: 'front', ctrl: 188, action: 'press', noCtrl: true, noHand: true },
   lboxM: { name: '리빙박스 중 (35L)', en: 'Lidded storage box M, 35 L', shape: 'box', look: 'livingbox', w: 480, d: 360, h: 280, place: 'floor', face: 'front', ctrl: 268, action: 'press', noCtrl: true, noHand: true },
   lboxL: { name: '리빙박스 대 (60L)', en: 'Lidded storage box L, 60 L', shape: 'box', look: 'livingbox', w: 580, d: 420, h: 330, place: 'floor', face: 'front', ctrl: 318, action: 'press', noCtrl: true, noHand: true },
@@ -1248,6 +1248,8 @@ function barGripHp(HD, r, F, axis = new V3(1, 0, 0)) {
 function seatedRest(A, P, s) {
   const bb = A.chair === 'product' && typeof holder !== 'undefined' && holder.userData.bikeBars; // on a bicycle: the hands on the grips, palms down, fingers over the bar
   if (bb) { const g = human.worldToLocal(holder.localToWorld(new V3(s * bb.x, bb.y, bb.z))), F = handFrame(new V3(0, -1, 0), new V3(-s * 0.05, -0.25, 1)), bg = barGripHp(A.hd, bb.r * (S.scale || 1), F); return { W: g.sub(inHand(F, bg.c)), F, hp: bg.hp }; } // the fingers wrapped round the grip, the thumb under it
+  const dh = A.chair === 'product' && typeof holder !== 'undefined' && holder.userData.deskHands; // at a desk: both forearms forward, the hands flat on its top just in from the edge
+  if (dh) { const W = human.worldToLocal(holder.localToWorld(new V3(-s * dh.x, dh.y, dh.z))).add(new V3(0, A.hd.palmT / 2 + 0.003, 0)); return { W, F: handFrame(new V3(0, -1, 0), new V3(-s * 0.25, 0, 1)) }; }
   const la = A.chair === 'product' && typeof holder !== 'undefined' && holder.userData.loungeArms; // a lounge chair: the hands on its armrests' front, if the arms reach
   if (la) for (let z = la.z; z >= la.z - 0.26; z -= 0.02) { const W = human.worldToLocal(holder.localToWorld(new V3(s * la.ax, la.y, z))).add(new V3(0, A.hd.palmT / 2 + 0.004, 0)); if (W.distanceTo(s < 0 ? P.shR : P.shL) < (A.upperArm + A.forearm) * 0.9) return { W, F: handFrame(new V3(0, -1, 0), new V3(-s * 0.1, 0, 1)) }; } // as far forward on the pad as the arm reaches, the elbow a little bent
   const l = P.legs[s < 0 ? 0 : 1], d = l.knee.clone().sub(l.hip).normalize(), up = new V3(0, 1, 0).addScaledVector(d, -d.y).normalize(), pr = limbProfiles(A, PERSONAS[S.persona]).leg[0];

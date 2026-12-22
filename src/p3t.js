@@ -352,9 +352,10 @@ function boothGeo(group, W, D, H) {
   o(new THREE.BoxGeometry(W - 2 * t, H - 0.2, 0.012).translate((W - 2 * t) / 2, H / 2, -0.006), glassM()); o(new THREE.BoxGeometry(0.02, H - 0.2, 0.02).translate(0.01, H / 2, -0.01), darkM()); o(new THREE.CylinderGeometry(0.012, 0.012, 0.35, 12).translate(W - 2 * t - 0.05, 1.05, 0.02), mats.metal); // the glass door, its hinge post and handle
   group.userData.canopy = { set: (e) => { door.rotation.y = -e * 1.4; }, dur: 1.4 };
   group.userData.ctrlPt = new V3(0.12, 0.756, -D + t + BOOTH_DESK - 0.06); // the hand on the desk shelf
+  group.userData.deskHands = { x: 0.15, y: 0.755, z: -D + t + BOOTH_DESK - 0.1 };
 }
 DETAIL.booth = [];
-const BOOTH_SEAT = 0.46, BOOTH_DESK = 0.32, boothSeatZ = (D) => Math.min(-D + 0.05 + BOOTH_DESK + 0.3, -0.36); // the chair's middle: room for the knees under the desk, and the whole chair (back, base) inside the door
+const BOOTH_SEAT = 0.46, BOOTH_DESK = 0.32, boothSeatZ = (D) => Math.min(-D + 0.05 + BOOTH_DESK + 0.22, -0.36); // the chair's middle: room for the knees under the desk, and the whole chair (back, base) inside the door
 
 NEWK.add('streetlight'); NEWK.add('ledstrip'); NEWK.add('stagelight'); NEWK.add('traffic'); NEWK.add('signb'); NEWK.add('wbanner'); NEWK.add('giftbox'); NEWK.add('rbox'); NEWK.add('swheel'); NEWK.add('pentab'); NEWK.add('rtub'); NEWK.add('fspa'); NEWK.add('hsauna'); NEWK.add('steamer'); NEWK.add('booth');
 Object.assign(NEWGEO, { streetlight: streetlightGeo, ledstrip: ledstripGeo, stagelight: stagelightGeo, traffic: trafficGeo, signb: signbGeo, wbanner: wbannerGeo, giftbox: giftboxGeo, rbox: rboxGeo, swheel: swheelGeo, pentab: pentabGeo, rtub: rtubGeo, fspa: fspaGeo, hsauna: hsaunaGeo, steamer: steamerGeo, booth: boothGeo });
