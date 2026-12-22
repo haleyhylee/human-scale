@@ -448,7 +448,8 @@ function birdcageGeo(group, W, D, H) {
   group.userData.ctrlPt = new V3(dw / 2 + 0.03, dyb + dh * 0.5, 0.01 - off); // the hand on the bars beside the door as it slides up
   const wood = new THREE.MeshStandardMaterial({ color: 0xb08a5a, roughness: 0.8 }), WK = kit(cg, wood); // perches across, at two heights and depths
   WK.rod(new V3(-W / 2 + 0.006, yb + (yt - yb) * 0.42, cz - Dc * 0.12), new V3(W / 2 - 0.006, yb + (yt - yb) * 0.42, cz - Dc * 0.12), 0.007); WK.rod(new V3(-W / 2 + 0.006, yb + (yt - yb) * 0.64, cz + Dc * 0.15), new V3(W / 2 - 0.006, yb + (yt - yb) * 0.64, cz + Dc * 0.15), 0.007);
-  for (const sx of [-1, 1]) own(new RoundedBoxGeometry(0.05, 0.035, 0.04, 2, 0.006).translate(sx * (W / 2 - 0.04), yb + 0.05, -0.03), mats.foam); // the two cups, hooked on the front bars
+  for (const sx of [-1, 1]) { const x = sx * (W / 2 - 0.04), y = yb + 0.05; own(new RoundedBoxGeometry(0.05, 0.035, 0.04, 2, 0.006).translate(x, y, -0.0275), mats.foam); // the two cups, hung on the front bars
+    for (const hx of [-0.016, 0.016]) { K.rod(new V3(x + hx, y + 0.012, -0.0078), new V3(x + hx, y + 0.034, -0.0078), r * 1.2); K.rod(new V3(x + hx, y + 0.034, -0.0078), new V3(x + hx, y + 0.034, -0.0015), r * 1.2); K.rod(new V3(x + hx, y + 0.034, -0.0015), new V3(x + hx, y + 0.024, -0.0015), r * 1.2); } } // each on two wire hooks over the bars
 }
 /* a dog's way up onto a sofa or bed: foam stairs (three or four steps rising to the back) or a ramp, in a fabric cover with a grippy top */
 function dogstepGeo(group, W, D, H) {

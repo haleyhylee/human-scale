@@ -14972,7 +14972,8 @@ function birdcageGeo(group, W, D, H) {
   group.userData.ctrlPt = new V3(dw / 2 + 0.03, dyb + dh * 0.5, 0.01 - off); // the hand on the bars beside the door as it slides up
   const wood = new THREE.MeshStandardMaterial({ color: 0xb08a5a, roughness: 0.8 }), WK = kit(cg, wood); // perches across, at two heights and depths
   WK.rod(new V3(-W / 2 + 0.006, yb + (yt - yb) * 0.42, cz - Dc * 0.12), new V3(W / 2 - 0.006, yb + (yt - yb) * 0.42, cz - Dc * 0.12), 0.007); WK.rod(new V3(-W / 2 + 0.006, yb + (yt - yb) * 0.64, cz + Dc * 0.15), new V3(W / 2 - 0.006, yb + (yt - yb) * 0.64, cz + Dc * 0.15), 0.007);
-  for (const sx of [-1, 1]) own(new RoundedBoxGeometry(0.05, 0.035, 0.04, 2, 0.006).translate(sx * (W / 2 - 0.04), yb + 0.05, -0.03), mats.foam); // the two cups, hooked on the front bars
+  for (const sx of [-1, 1]) { const x = sx * (W / 2 - 0.04), y = yb + 0.05; own(new RoundedBoxGeometry(0.05, 0.035, 0.04, 2, 0.006).translate(x, y, -0.0275), mats.foam); // the two cups, hung on the front bars
+    for (const hx of [-0.016, 0.016]) { K.rod(new V3(x + hx, y + 0.012, -0.0078), new V3(x + hx, y + 0.034, -0.0078), r * 1.2); K.rod(new V3(x + hx, y + 0.034, -0.0078), new V3(x + hx, y + 0.034, -0.0015), r * 1.2); K.rod(new V3(x + hx, y + 0.034, -0.0015), new V3(x + hx, y + 0.024, -0.0015), r * 1.2); } } // each on two wire hooks over the bars
 }
 /* a dog's way up onto a sofa or bed: foam stairs (three or four steps rising to the back) or a ramp, in a fabric cover with a grippy top */
 function dogstepGeo(group, W, D, H) {
@@ -15187,11 +15188,11 @@ function bbqGeo(group, W, D, H) {
   }
   const sw = Math.min(0.28, W * 0.2), fw = W - 2 * sw, ch = clamp(H * 0.68, 0.6, 0.85), fd = D - 0.07, fz = -0.05, zb = fz - fd; // the cart up to ch, the firebox over it, front at fz
   Xd.box(fw - 0.02, ch - 0.12, fd - 0.04, 0, 0.12 + (ch - 0.12) / 2, fz - fd / 2 - 0.01, 0, 0.01); // the cabinet
-  for (const s of [-1, 1]) { kit(group, mats.foam).box(fw / 2 - 0.016, ch - 0.16, 0.014, s * (fw / 4 - 0.002), 0.13 + (ch - 0.16) / 2, fz + 0.006, 0, 0.004); X.rod(new V3(s * 0.04, ch - 0.12, fz + 0.04), new V3(s * 0.04, 0.24, fz + 0.04), 0.007); for (const y of [ch - 0.12, 0.24]) X.rod(new V3(s * 0.04, y, fz + 0.013), new V3(s * 0.04, y, fz + 0.04), 0.005); } // its two doors, an upright pull each
+  for (const s of [-1, 1]) { kit(group, mats.foam).box(fw / 2 - 0.016, ch - 0.16, 0.014, s * (fw / 4 - 0.002), 0.13 + (ch - 0.16) / 2, fz - 0.0225, 0, 0.004); X.rod(new V3(s * 0.04, ch - 0.12, fz + 0.012), new V3(s * 0.04, 0.24, fz + 0.012), 0.007); for (const y of [ch - 0.12, 0.24]) X.rod(new V3(s * 0.04, y, fz - 0.016), new V3(s * 0.04, y, fz + 0.012), 0.005); } // its two doors flush on the cabinet's front, an upright pull each
   for (const sx of [-1, 1]) for (const sz of [0, 1]) { const x = sx * (fw / 2 - 0.04), z = sz ? zb + 0.06 : fz - 0.04; Xd.box(0.04, 0.07, 0.04, x, 0.085, z, 0, 0.006); own(new THREE.CylinderGeometry(0.045, 0.045, 0.03, 20).rotateZ(Math.PI / 2).translate(x, 0.045, z), dk); } // casters
   const fb = 0.16; kit(group, mats.foam).box(fw, fb, fd, 0, ch + fb / 2, fz - fd / 2, 0, 0.012); // the firebox
   kit(group, dk).box(fw - 0.04, 0.003, fd - 0.04, 0, ch + fb + 0.0015, fz - fd / 2); // dark inside, seen with the hood up
-  const G = kit(group, st); for (let i = 0; i < 9; i++) { const x = -fw / 2 + 0.05 + i * (fw - 0.1) / 8; G.rod(new V3(x, ch + fb - 0.02, fz - 0.04), new V3(x, ch + fb - 0.02, zb + 0.04), 0.004); } // the grates
+  const G = kit(group, st); for (let i = 0; i < 9; i++) { const x = -fw / 2 + 0.05 + i * (fw - 0.1) / 8; G.rod(new V3(x, ch + fb + 0.007, fz - 0.04), new V3(x, ch + fb + 0.007, zb + 0.04), 0.004); } // the grates, resting on the firebox floor
   for (const s of [-1, 1]) { const x = s * (fw / 2 + sw / 2); kit(group, st).box(sw, 0.025, fd - 0.04, x, ch + fb - 0.0125, fz - fd / 2, 0, 0.006); Xd.box(0.03, ch + fb - 0.03, 0.03, s * (fw / 2 + 0.015), (ch + fb - 0.03) / 2, zb + 0.08, 0, 0.004); } // the side shelves (a bracket under each)
   const pz = fz + 0.035; kit(group, st).box(fw, 0.09, 0.035, 0, ch + 0.045, fz + 0.0175 - 0.001, 0, 0.006); // the control panel
   for (let i = 0; i < 4; i++) { const x = -fw * 0.36 + i * fw * 0.24; own(new THREE.CylinderGeometry(0.022, 0.024, 0.03, 24).rotateX(Math.PI / 2).translate(x, ch + 0.045, pz + 0.015), dk); }

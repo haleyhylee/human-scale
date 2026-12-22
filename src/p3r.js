@@ -144,11 +144,11 @@ function bbqGeo(group, W, D, H) {
   }
   const sw = Math.min(0.28, W * 0.2), fw = W - 2 * sw, ch = clamp(H * 0.68, 0.6, 0.85), fd = D - 0.07, fz = -0.05, zb = fz - fd; // the cart up to ch, the firebox over it, front at fz
   Xd.box(fw - 0.02, ch - 0.12, fd - 0.04, 0, 0.12 + (ch - 0.12) / 2, fz - fd / 2 - 0.01, 0, 0.01); // the cabinet
-  for (const s of [-1, 1]) { kit(group, mats.foam).box(fw / 2 - 0.016, ch - 0.16, 0.014, s * (fw / 4 - 0.002), 0.13 + (ch - 0.16) / 2, fz + 0.006, 0, 0.004); X.rod(new V3(s * 0.04, ch - 0.12, fz + 0.04), new V3(s * 0.04, 0.24, fz + 0.04), 0.007); for (const y of [ch - 0.12, 0.24]) X.rod(new V3(s * 0.04, y, fz + 0.013), new V3(s * 0.04, y, fz + 0.04), 0.005); } // its two doors, an upright pull each
+  for (const s of [-1, 1]) { kit(group, mats.foam).box(fw / 2 - 0.016, ch - 0.16, 0.014, s * (fw / 4 - 0.002), 0.13 + (ch - 0.16) / 2, fz - 0.0225, 0, 0.004); X.rod(new V3(s * 0.04, ch - 0.12, fz + 0.012), new V3(s * 0.04, 0.24, fz + 0.012), 0.007); for (const y of [ch - 0.12, 0.24]) X.rod(new V3(s * 0.04, y, fz - 0.016), new V3(s * 0.04, y, fz + 0.012), 0.005); } // its two doors flush on the cabinet's front, an upright pull each
   for (const sx of [-1, 1]) for (const sz of [0, 1]) { const x = sx * (fw / 2 - 0.04), z = sz ? zb + 0.06 : fz - 0.04; Xd.box(0.04, 0.07, 0.04, x, 0.085, z, 0, 0.006); own(new THREE.CylinderGeometry(0.045, 0.045, 0.03, 20).rotateZ(Math.PI / 2).translate(x, 0.045, z), dk); } // casters
   const fb = 0.16; kit(group, mats.foam).box(fw, fb, fd, 0, ch + fb / 2, fz - fd / 2, 0, 0.012); // the firebox
   kit(group, dk).box(fw - 0.04, 0.003, fd - 0.04, 0, ch + fb + 0.0015, fz - fd / 2); // dark inside, seen with the hood up
-  const G = kit(group, st); for (let i = 0; i < 9; i++) { const x = -fw / 2 + 0.05 + i * (fw - 0.1) / 8; G.rod(new V3(x, ch + fb - 0.02, fz - 0.04), new V3(x, ch + fb - 0.02, zb + 0.04), 0.004); } // the grates
+  const G = kit(group, st); for (let i = 0; i < 9; i++) { const x = -fw / 2 + 0.05 + i * (fw - 0.1) / 8; G.rod(new V3(x, ch + fb + 0.007, fz - 0.04), new V3(x, ch + fb + 0.007, zb + 0.04), 0.004); } // the grates, resting on the firebox floor
   for (const s of [-1, 1]) { const x = s * (fw / 2 + sw / 2); kit(group, st).box(sw, 0.025, fd - 0.04, x, ch + fb - 0.0125, fz - fd / 2, 0, 0.006); Xd.box(0.03, ch + fb - 0.03, 0.03, s * (fw / 2 + 0.015), (ch + fb - 0.03) / 2, zb + 0.08, 0, 0.004); } // the side shelves (a bracket under each)
   const pz = fz + 0.035; kit(group, st).box(fw, 0.09, 0.035, 0, ch + 0.045, fz + 0.0175 - 0.001, 0, 0.006); // the control panel
   for (let i = 0; i < 4; i++) { const x = -fw * 0.36 + i * fw * 0.24; own(new THREE.CylinderGeometry(0.022, 0.024, 0.03, 24).rotateX(Math.PI / 2).translate(x, ch + 0.045, pz + 0.015), dk); }
