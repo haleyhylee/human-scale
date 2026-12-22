@@ -263,11 +263,13 @@ DETAIL.giftbox = [{ k: 'rib', ko: '리본', en: 'Ribbon', opts: [['red', '빨강
 /* a retail product box: a sealed, printed carton, a product picture on its front, the name, a barcode on the side */
 function rboxGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2;
-  const fr = labelTex('rbox', 384, 512, (x, w, h) => { x.fillStyle = '#f4f4f2'; x.fillRect(0, 0, w, h); x.fillStyle = '#e65a2a'; x.fillRect(0, h * 0.82, w, h * 0.18); x.fillStyle = '#d9d9d6'; x.beginPath(); x.roundRect(w * 0.18, h * 0.2, w * 0.64, h * 0.5, 24); x.fill(); x.fillStyle = '#9b9b98'; x.beginPath(); x.arc(w / 2, h * 0.45, w * 0.16, 0, Math.PI * 2); x.fill(); x.fillStyle = '#1d1d1f'; x.font = '800 40px system-ui, sans-serif'; x.textAlign = 'center'; x.fillText('PRODUCT', w / 2, h * 0.12); x.fillStyle = '#fff'; x.font = '600 26px system-ui, sans-serif'; x.fillText('Model 01', w / 2, h * 0.92); });
+  const fr = labelTex('rbox', 384, 512, (x, w, h) => { x.fillStyle = '#f4f4f2'; x.fillRect(0, 0, w, h); x.fillStyle = '#e65a2a'; x.fillRect(0, h * 0.82, w, h * 0.18); x.strokeStyle = '#e65a2a'; x.lineWidth = 3; x.beginPath(); x.moveTo(w * 0.3, h * 0.17); x.lineTo(w * 0.7, h * 0.17); x.stroke(); x.fillStyle = '#1d1d1f'; x.font = '800 40px system-ui, sans-serif'; x.textAlign = 'center'; x.fillText('PRODUCT', w / 2, h * 0.12); x.fillStyle = '#fff'; x.font = '600 26px system-ui, sans-serif'; x.fillText('Model 01', w / 2, h * 0.92); });
   const sd = labelTex('rboxS', 128, 512, (x, w, h) => { x.fillStyle = '#f4f4f2'; x.fillRect(0, 0, w, h); x.fillStyle = '#e65a2a'; x.fillRect(0, h * 0.82, w, h * 0.18); x.fillStyle = '#111'; for (let i = 0; i < 26; i++) x.fillRect(20 + i * 3.4, h * 0.6, (i % 3) + 1, 60); });
   const F = new THREE.MeshStandardMaterial({ map: fr, roughness: 0.55 }), Sd = new THREE.MeshStandardMaterial({ map: sd, roughness: 0.55 }), P = new THREE.MeshStandardMaterial({ color: 0xf4f4f2, roughness: 0.55 });
   own(new THREE.BoxGeometry(W, H, D).translate(0, H / 2, cz), [Sd, Sd, P, P, F, P]);
   own(new THREE.BoxGeometry(0.04, 0.0006, D * 0.3).translate(0, H + 0.0003, cz + D * 0.35), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, roughness: 0.1 })); // the seal sticker
+  frontDecal(group, 'cosm', W - 0.0004, H - 0.0004, H / 2, 0); // your image: the whole front, edge to edge
+  const bk = userImgMat('cosm', W, H); if (bk) { const d = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.0004, H - 0.0004).rotateY(Math.PI).translate(0, H / 2, -D - 0.0004), bk); d.userData.own = true; d.userData.decal = true; group.add(d); } // and the back
 }
 DETAIL.rbox = [];
 
