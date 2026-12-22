@@ -2645,6 +2645,7 @@ function taskLampGeo(group, W, D, H) {
   rod(A.P2, A.H0, 0.007);
   if (A.shade) { const sm = shadeMat(dv('smat') || 'solid'), sh = new THREE.Mesh(new THREE.CylinderGeometry(0.03, A.hr, A.hl, 48, 1, true), sm); sh.quaternion.copy(q); sh.position.copy(mid); sh.castShadow = true; sh.userData.own = true; g.add(sh);
     const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.004, 32), sm); cap.quaternion.copy(q); cap.position.copy(V(A.H0)); cap.userData.own = true; g.add(cap);
+    { const e = V(A.H0).addScaledVector(ax, A.hl * 0.45 - 0.02); rod(A.H0, [e.x, e.y, e.z], 0.009); } // the socket down to the bulb
     part('전구', 'Bulb'); const b = new THREE.Mesh(new THREE.SphereGeometry(0.022, 20, 14), bulbMat); b.position.copy(V(A.H0).addScaledVector(ax, A.hl * 0.45)); b.userData.own = true; g.add(b); }
   else { const hd = new THREE.Mesh(new THREE.CylinderGeometry(A.hr, A.hr, A.hl, 32), fm); hd.quaternion.copy(q); hd.position.copy(mid); hd.castShadow = true; hd.userData.own = true; g.add(hd); // a bare LED head
     part('전구', 'Bulb'); const led = new THREE.Mesh(new THREE.CircleGeometry(A.hr * 0.82, 32), bulbMat); led.quaternion.setFromUnitVectors(new V3(0, 0, 1), ax); led.position.copy(V(A.H1).addScaledVector(ax, 0.001)); led.userData.own = true; g.add(led); }
@@ -2670,6 +2671,7 @@ function armLampGeo(group, W, D, H) {
   G(new THREE.CylinderGeometry(at * 0.6, at * 0.6, 0.03, 12).translate(tx, ty - 0.015, 0), pm); // the neck the shade hangs from
   G((sq ? new THREE.CylinderGeometry(tr * 1.414, hr * 1.414, A.hh, 4, 1, true).rotateY(Math.PI / 4) : new THREE.CylinderGeometry(tr, hr, A.hh, 48, 1, true)).translate(tx, ty - 0.03 - A.hh / 2, 0), sm);
   G((sq ? new THREE.BoxGeometry(tr * 2, 0.004, tr * 2) : new THREE.CylinderGeometry(tr, tr, 0.004, 32)).translate(tx, ty - 0.03, 0), sm); // its closed top
+  { const br = Math.min(0.03, hr * 0.4), sl = A.hh * 0.45 - br * 0.6; G(new THREE.CylinderGeometry(0.01, 0.01, sl, 16).translate(tx, ty - 0.03 - sl / 2, 0), pm); } // the socket down to the bulb
   part('전구', 'Bulb'); G(new THREE.SphereGeometry(Math.min(0.03, hr * 0.4), 20, 14).translate(tx, ty - 0.03 - A.hh * 0.45, 0), bulbMat);
   group.userData.focus = new V3(A.x0 * kx + tx * kx, (ty - A.hh / 2) * ky, cz);
   part();
@@ -6548,7 +6550,7 @@ function planHands() {
     S.plan = { kind: 'bar', hp, F, W: bar.clone().sub(inHand(F, c)), sh: { sdf3: sdfBar } };
     if (S.look === 'stroller' || S.look === 'cart' || S.look === 'handtruck' || S.look === 'kick' || S.look === 'rail' || S.look === 'barre' || S.look === 'conveyor') { const gx = (S.look === 'rail' || S.look === 'barre' || S.look === 'conveyor' ? 0.21 : S.look === 'kick' ? S.w / 2000 - 0.06 : Math.min(0.2, (S.w / 1000) * 0.32)) * k; S.plan = { kind: 'bar2', hp, side: (s) => { const Fs = handFrame(new V3(0, -1, 0), new V3(-s * 0.05, -0.25, 1)); return { F: Fs, W: bar.clone().add(new V3(s * gx, 0, 0)).sub(inHand(Fs, c)) }; } }; } // a hand each side, shoulder-width apart
     if (S.look === 'rollator' || S.look === 'crutch') { // its grips run fore and aft: each hand round one, palm down and in, the fingers curled round under it
-      const gx = (S.look === 'crutch' ? (S.style === 'under' ? crutchUX(S.w / 1000, S.h / 1000, crutchGripY(S.h / 1000)) : S.w / 2000 - 0.025) : RL_GX) * k, trek = S.look === 'crutch' && (S.style === 'trek' || S.style === 'rope'), Fr = (s) => trek ? handFrame(new V3(-s, 0, 0.1), new V3(s * 0.15, -0.25, 1)) : S.look === 'crutch' ? handFrame(new V3(-s * 0.25, -1, 0), new V3(-s, -0.25, 0.02)) : handFrame(new V3(-s * 0.35, -1, 0.05), new V3(-s * 0.7, -0.45, 0.55)), F0 = Fr(-1), Z0 = new V3().crossVectors(F0.x, F0.y).normalize(), to0 = (v) => new V3(v.dot(F0.x), v.dot(F0.y), v.dot(Z0));
+      const gx = (S.look === 'crutch' ? (S.style === 'under' ? crutchUX(S.w / 1000, S.h / 1000, crutchGripY(S.h / 1000)) : S.w / 2000 - 0.025) : RL_GX) * k, trek = S.look === 'crutch' && (S.style === 'trek' || S.style === 'rope'), Fr = (s) => trek ? handFrame(new V3(-s, 0, 0.1), new V3(s * 0.15, -0.25, 1)) : S.look === 'crutch' ? handFrame(new V3(s * 0.25, -1, 0), new V3(s, -0.25, -0.02)) : handFrame(new V3(-s * 0.35, -1, 0.05), new V3(-s * 0.7, -0.45, 0.55)), F0 = Fr(-1), Z0 = new V3().crossVectors(F0.x, F0.y).normalize(), to0 = (v) => new V3(v.dot(F0.x), v.dot(F0.y), v.dot(Z0));
       const ax = to0(trek ? UP.clone() : new V3(0, 0, 1)).normalize(), rr = (trek ? 0.017 : 0.016) * k, c2 = new V3(HD.palmT / 2 + rr + 0.0015, 0.55 * HD.palmLen, 0);
       const sdf2 = (x, y, z) => { const q = new V3(x, y, z).sub(c2); q.addScaledVector(ax, -q.dot(ax)); return q.length() - rr; };
       const f2 = HD.fingers.map((g) => solveClear({ sdf3: sdf2 }, new V3(0, g.y, g.z), UP, FAX, g.L, g.r, [95, 105, 85]));
