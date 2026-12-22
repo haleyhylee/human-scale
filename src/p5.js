@@ -1234,6 +1234,7 @@ function sportBallMesh(kind) { const r = { basket: 0.12, soccer: 0.11, tennis: 0
   const m = new THREE.MeshPhysicalMaterial({ color: kind === 'basket' ? 0xd9622b : kind === 'tennis' ? 0xd5e33b : 0xf4f4f2, map: kind === 'basket' || kind === 'soccer' ? ballTex(kind) : null, roughness: kind === 'basket' || kind === 'tennis' ? 0.85 : 0.45 }), x = new THREE.Mesh(new THREE.SphereGeometry(r, 48, 32), m); x.castShadow = true; x.userData.r = r; return x; }
 function sportWant() { if (S.source !== 'box' || S.propOff || !human.visible) return '';
   if (S.look === 'ball') return S.style === 'soccer' ? 'goalBack' : S.style === 'basket' ? 'hoopBack' : '';
+  if (S.look === 'theatre') return S.mode === 'use' && !carried() ? 'popcorn' : '';
   if (S.look === 'goal') return 'kick'; if (S.look === 'hoop') return S.mode === 'use' ? 'hoopBall' : 'hoopFeet';
   if (S.look === 'racket') return S.style === 'tennis' ? 'hand:tennis' : S.style === 'bad' ? 'hand:shuttle' : S.style === 'ping' ? 'hand:ping' : '';
   return ''; }
@@ -1257,10 +1258,18 @@ function sportPropStep() {
     if (want === 'hoopBack') { const g = new THREE.Group(); hoopGeo(g, 1.8, 2.3, 3.95); g.position.set(0, 0, -2.6); SPORTG.add(g); }
     if (want === 'kick') { const b = sportBallMesh('soccer'); b.position.set(-0.1, b.userData.r, 0.3); SPORTG.add(b); }
     if (want === 'hoopFeet') { const b = sportBallMesh('basket'); b.position.set(-0.12, b.userData.r, 0.3); SPORTG.add(b); }
+    if (want === 'popcorn') { const g = new THREE.Group(), pap = new THREE.MeshStandardMaterial({ color: 0xf3efe6, roughness: 0.8 }), red = new THREE.MeshStandardMaterial({ color: 0xc8312b, roughness: 0.8 }), corn = new THREE.MeshStandardMaterial({ color: 0xf5e2a8, roughness: 1 });
+      for (let i = 0; i < 12; i++) { const a0 = i * Math.PI / 6; g.add(new THREE.Mesh(new THREE.CylinderGeometry(1, 0.78, 1, 6, 1, true, a0, Math.PI / 6), i % 2 ? red : pap)); } // a striped paper bucket, unit size (scaled to fit between the hands)
+      const top = new THREE.Mesh(new THREE.SphereGeometry(0.98, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.35, 1).translate(0, 0.5, 0), corn); g.add(top); // the popcorn heaped over the rim
+      for (let i = 0; i < 14; i++) { const a = i * 2.4, r = 0.25 + (i % 4) * 0.17; g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.16, 0).translate(Math.cos(a) * r, 0.6 + 0.12 * Math.sin(1 - r * r), Math.sin(a) * r), corn)); } // a few kernels
+      g.userData.pop = true; SPORTG.add(g); }
     if (want === 'hoopBall') { const b = sportBallMesh('basket'); b.userData.hold = true; SPORTG.add(b); }
     if (want.startsWith('hand:')) { SPORT.hand = sportBallMesh(want.slice(5)); hands[1].g.add(SPORT.hand); } }
   SPORTG.visible = !!want; if (SPORT.keeper && want !== 'kick') SPORT.keeper.visible = false; if (!want) return;
   SPORTG.position.copy(human.position); SPORTG.quaternion.copy(human.quaternion);
+  for (const c of SPORTG.children) if (c.userData.pop && hands[0] && hands[1]) { // the popcorn bucket on the lap, between the two hands, its sides against the palms
+    const a = hands[0].g.getWorldPosition(new V3()), b = hands[1].g.getWorldPosition(new V3()), inv = SPORTG.matrixWorld.clone(), sc = human.scale.x || 1, HD = S.A.hd; SPORTG.updateMatrixWorld(true); inv.copy(SPORTG.matrixWorld).invert(); a.applyMatrix4(inv); b.applyMatrix4(inv);
+    const r = Math.max(0.06, a.distanceTo(b) / 2 - HD.palmT * sc * 0.6), h = r * 1.5; c.scale.set(r, h, r); c.position.set((a.x + b.x) / 2, Math.min(a.y, b.y) - HD.palmLen * sc * 0.25 + h / 2, (a.z + b.z) / 2 + HD.palmLen * sc * 0.15); }
   for (const c of SPORTG.children) if (c.userData.hold && S._ballC) c.position.copy(S._ballC).multiplyScalar(human.scale.x || 1);
   if (SPORT.hand) { const HD = S.A.hd, sc = hands[1].g.scale.x || 1, r = SPORT.hand.userData.r; SPORT.hand.scale.setScalar(1 / sc); SPORT.hand.position.set(-(HD.palmT / 2 + r * 0.8), 0.55 * HD.palmLen, 0.01); } // in the left palm
   if (want === 'kick') { const k = [S.persona, S.height, S.bmi, S.scale, S.w, S.d, S.h, S.mode].join('|');

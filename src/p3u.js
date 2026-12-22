@@ -740,10 +740,14 @@ function theatreGeo(group, W, D, H) {
     op(new RoundedBoxGeometry(P.sw - 0.03, 0.1, P.cd - 0.04, 3, 0.03).translate(0, 0.05, (P.cd - 0.04) / 2), cush); op(new RoundedBoxGeometry(P.sw - 0.04, 0.02, P.cd - 0.06, 2, 0.006).translate(0, -0.005, (P.cd - 0.06) / 2), side);
   };
   const arm = (x, zb) => { own(new RoundedBoxGeometry(P.aw, P.seat + 0.18, 0.5, 2, 0.015).translate(x, (P.seat + 0.18) / 2, zb + 0.18), side); own(new RoundedBoxGeometry(P.aw + 0.01, 0.025, 0.46, 2, 0.01).translate(x, P.seat + 0.19, zb + 0.18), cush); // the standard with the armrest on top
-    own(new THREE.CylinderGeometry(0.04, 0.035, 0.08, 20, 1, true).translate(x, P.seat + 0.17, zb + 0.42), cup); }; // a cup holder at its front
+    const cy = P.seat + 0.15, cz = zb + 0.43; own(new THREE.CylinderGeometry(0.045, 0.04, 0.1, 24, 1, true).translate(x, cy, cz), cup); own(new THREE.TorusGeometry(0.045, 0.008, 8, 24).rotateX(Math.PI / 2).translate(x, cy + 0.05, cz), cup); own(new THREE.CircleGeometry(0.04, 20).rotateX(-Math.PI / 2).translate(x, cy - 0.049, cz), cup); own(new RoundedBoxGeometry(0.04, 0.03, 0.06, 2, 0.01).translate(x, cy + 0.03, cz - 0.05), side); }; // a cup holder ring at its front: the cup, its rim, its floor, the arm into the standard
+  const drink = (x, zb) => { const cy = P.seat + 0.1, cz = zb + 0.43, paper = new THREE.MeshStandardMaterial({ color: 0xe23b2f, roughness: 0.7 }), lid = new THREE.MeshStandardMaterial({ color: 0xf2f2f0, roughness: 0.4 }); // a big soft-drink cup in my right holder: tapered paper cup, white lid, a straw
+    own(new THREE.CylinderGeometry(0.047, 0.035, 0.17, 24).translate(x, cy + 0.085, cz), paper); own(new THREE.CylinderGeometry(0.05, 0.05, 0.012, 24).translate(x, cy + 0.176, cz), lid); own(new THREE.CylinderGeometry(0.044, 0.044, 0.008, 24).translate(x, cy + 0.185, cz), lid);
+    own(new THREE.CylinderGeometry(0.0035, 0.0035, 0.1, 8).rotateZ(0.12).translate(x - 0.005, cy + 0.23, cz), new THREE.MeshStandardMaterial({ color: 0xf2f2f0, roughness: 0.4 })); };
   const step = P.sw + P.aw;
   for (const i of [-1, 0, 1]) seatAt(me.x + i * step, me.zb, i === 0 && sat, false);
   for (const i of [-1.5, -0.5, 0.5, 1.5]) arm(me.x + i * step, me.zb);
+  if (!S.propOff) drink(me.x - 0.5 * step, me.zb); // my drink in the holder on my right
   const zf = me.zb + P.pitch; for (const i of [-1, 0, 1]) seatAt(me.x + i * step, zf, false, true); for (const i of [-1.5, -0.5, 0.5, 1.5]) arm(me.x + i * step, zf); // the row in front (backs and standards)
   own(new THREE.BoxGeometry(W + 0.2, 0.012, D + 0.2).translate(0, 0.006, -D / 2), new THREE.MeshStandardMaterial({ color: 0x3b2a2a, roughness: 0.95 })); // the carpet
 }

@@ -225,7 +225,7 @@ function hifiGeo(group, W, D, H) {
   own(new THREE.CylinderGeometry(R * 0.6, R * 0.66, fy, 48).translate(0, fy / 2, cz), dk);
   own(new THREE.CylinderGeometry(R * 0.42, R, bh, 64).translate(0, fy + bh / 2, cz), mats.foam);
   if (st === 'lensS') own(new THREE.CylinderGeometry(R * 0.42, R * 0.42, 0.003, 48).translate(0, fy + bh + 0.0015, cz), dk);
-  const sy = fy + bh, sh = H - sy; own(new THREE.CylinderGeometry(R * 0.12, R * 0.15, sh * 0.5, 24).translate(0, sy + sh * 0.25, cz), glossDark());
+  const sy = fy + bh, sh = H - sy, stTop = lens > 1 ? sy + sh * 0.62 - 0.012 : H - sh * 0.32 + 0.002; own(new THREE.CylinderGeometry(R * 0.12, R * 0.15, stTop - sy + 0.004, 24).translate(0, (sy - 0.004 + stTop) / 2, cz), glossDark()); // the stem: from the cone's top right up into the disc (or the cap), no gap
   const disc = (y, r) => { own(new THREE.LatheGeometry([new THREE.Vector2(r * 0.12, y - 0.02), new THREE.Vector2(r * 0.4, y - 0.006), new THREE.Vector2(r, y), new THREE.Vector2(r, y + 0.006), new THREE.Vector2(0.0001, y + 0.008)], 48).translate(0, 0, cz), steelM()); };
   if (lens > 1) { const ty = sy + sh * 0.62, lr = R * 0.78; disc(ty, R * 0.5); own(new THREE.SphereGeometry(R * 0.11, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2).translate(0, ty + 0.008, cz), glossDark()); // the tweeter, facing up
     own(new THREE.LatheGeometry([new THREE.Vector2(0.0001, ty + 0.03), new THREE.Vector2(lr * 0.35, ty + 0.045), new THREE.Vector2(lr, H - 0.012), new THREE.Vector2(lr, H - 0.004), new THREE.Vector2(0.0001, H)], 64).translate(0, 0, cz), steelM()); // the acoustic lens over it: a shallow reflector, its point down

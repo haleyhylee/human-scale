@@ -106,7 +106,7 @@ const PL = () => (S.supOff && S.supPrev) || S.place; // where it stands for the 
 const OFOOT = { r0: 0.2, r1: 0.275 }; // the office chair's footrest ring: inner and outer radius (m), round the gas column
 const chairTable = () => S.source === 'box' && isFurniture() && (furn() === 'office' ? 'desk' : furn() === 'stool' ? 'btable' : null); // a chair or stool set at its own desk or bar table: the support button takes that away
 const dinTable = () => isFurniture() && S.style === 'dining' && S.source === 'box'; // a dining table: its support is the plate and the chair
-const propSup = () => S.source === 'box' && (['goal', 'hoop', 'crib'].includes(S.look) || (S.look === 'ball' && ['soccer', 'basket'].includes(S.style)) || (S.look === 'racket' && ['tennis', 'bad', 'ping'].includes(S.style))); // props with it (a ball, a goalkeeper, a baby): the support button hides them
+const propSup = () => S.source === 'box' && (['goal', 'hoop', 'crib', 'theatre'].includes(S.look) || (S.look === 'ball' && ['soccer', 'basket'].includes(S.style)) || (S.look === 'racket' && ['tennis', 'bad', 'ping'].includes(S.style))); // props with it (a ball, a goalkeeper, a baby): the support button hides them
 const supportable = () => propSup() || ['table', 'desk', 'counter', 'vanity', 'plinth', 'wall'].includes(S.place) && !atDesk() && !isFurniture() && !(S.source === 'box' && NO_AIR.includes(S.look)); // stood on (or hung on) something that can be hidden
 const isProp = () => S.source === 'box' && !!(PRESETS[S.pkey] && PRESETS[S.pkey].prop); // a plain mockup solid: cube, cylinder, sphere, cone, plate
 const SPHERE_CUT_DEF = () => Math.round(0.067 * Math.min(S.w, S.h)); // by default a ball is cut flat underneath to about half its width across, so it stands
