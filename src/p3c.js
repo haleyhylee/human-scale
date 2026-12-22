@@ -2348,7 +2348,7 @@ function helmetGeo(group, W, D, H) { // a shell that follows the skull a set gap
   const yBrow = HEAD_MESH.eye[0] * hh + 0.03, nU = 96, nV = 36, pos = [], idx = [], rim = [], d = new V3();
   const out = (ph, t) => { d.set(Math.sin(t) * Math.sin(ph), Math.cos(t), Math.sin(t) * Math.cos(ph)).normalize(); return c0.clone().addScaledVector(d, eggRay(d.x, d.y, d.z) * hh + gap); };
   const tFront = (() => { let t = 0.3; while (t < 1.6 && out(0, t).y > yBrow) t += 0.01; return t; })(); // the rim's front just over the brow
-  const tMax = (ph) => { const f = (1 - Math.cos(ph)) / 2; return tFront + (deg(112) - tFront) * f ** 2.2; }; // level with the brow round the sides, down to its lowest at the back
+  const hard = S.style === 'hard', tMax = (ph) => { const f = (1 - Math.cos(ph)) / 2; return hard ? tFront + 0.12 * f : tFront + (deg(112) - tFront) * f ** 2.2; }; // a hard hat: its rim level all round, a touch lower behind // level with the brow round the sides, down to its lowest at the back
   const E = earOf(A), tMax0 = tMax, tEar = (ph) => { let t = tMax0(ph), p = out(ph, t); while (t > 0.4 && Math.abs(p.x) > E.root * 0.8 && p.z > E.zb - 0.014 && p.z < E.zf + 0.014 && p.y < E.top + 0.01) { t -= 0.01; p = out(ph, t); } return t; }; // the rim kept up over the tops of the ears
   const tRaw = Array.from({ length: nU + 1 }, (_, j) => tEar((j / nU) * Math.PI * 2)), at = (j) => tRaw[((j % nU) + nU) % nU], tMin = tRaw.map((_, j) => Math.min(...Array.from({ length: 11 }, (_, k) => at(j + k - 5)))), tS = tMin.map((_, j) => Array.from({ length: 11 }, (_, k) => tMin[((j + k - 5) % nU + nU) % nU]).reduce((a, b) => a + b) / 11); // the notch over each ear eased in, never lower than it must be
   for (const layer of [0, 1]) for (let j = 0; j <= nU; j++) { const ph = (j / nU) * Math.PI * 2, tm = tS[j]; for (let i = 0; i <= nV; i++) { const p = out(ph, (i / nV) * tm); if (layer) p.sub(c0).setLength(p.distanceTo(c0) - th).add(c0); pos.push(p.x, p.y, p.z); } if (!layer) rim.push(out(ph, tm)); }
@@ -2357,6 +2357,12 @@ function helmetGeo(group, W, D, H) { // a shell that follows the skull a set gap
   for (let j = 0; j < nU; j++) { const a0 = j * (nV + 1) + nV, a1 = (j + 1) * (nV + 1) + nV; idx.push(a0, a1, L + a0, L + a0, a1, L + a1); } // the edge between them
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
   own(g, Object.assign(mats.foam.clone(), { side: THREE.DoubleSide }));
+  if (hard) { const hm = Object.assign(mats.foam.clone(), { side: THREE.DoubleSide }), bp = [], bi = []; // a hard hat: the brim all round, a peak out over the eyes, the ridge over the crown, the suspension inside
+    for (let j = 0; j <= nU; j++) { const ph = (j / nU) * Math.PI * 2, r = rim[Math.min(j, rim.length - 1)], o = new V3(r.x - c0.x, 0, r.z - c0.z).normalize(), w = 0.012 + 0.04 * Math.max(0, Math.cos(ph)) ** 2; for (const [k, dy] of [[0, 0], [w, -0.008 - w * 0.25]]) { const q = r.clone().addScaledVector(o, k); q.y += dy; bp.push(q.x, q.y, q.z); } }
+    for (let j = 0; j < nU; j++) { const a0 = j * 2; bi.push(a0, a0 + 2, a0 + 1, a0 + 1, a0 + 2, a0 + 3); } const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(bp, 3)); bg.setIndex(bi); bg.computeVertexNormals(); own(bg, hm);
+    const rp = []; for (let i = 0; i <= 24; i++) { const t = -tFront * 0.85 + (i / 24) * (tFront * 0.85 + (tFront + 0.12) * 0.85), ph = t < 0 ? 0 : Math.PI, tt = Math.abs(t); rp.push(out(ph, tt).sub(c0).multiplyScalar(1.0).add(c0)); } own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rp), 48, 0.009, 10).scale(0.6, 1, 1), hm); // the ridge
+    own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rim.slice(0, -1).map((p) => p.clone().sub(c0).multiplyScalar(0.9).add(c0)), true), 120, 0.006, 8, true).translate(0, 0.012, 0), new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.8 })); // the headband of the suspension
+    return; }
   own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rim.slice(0, -1), true), 120, 0.003, 8, true), mats.tire); // the rim trim
   const a = side + gap;
   const ear = EAR_CANAL.clone().multiplyScalar(hh);
