@@ -101,7 +101,9 @@ function babybathGeo(group, W, D, H) {
   const own = meshIn(group); own.group = group; const stand = (S.style || 'floor') === 'stand', th = stand ? 0.24 : H, y0 = stand ? H - th : 0, cz = -D / 2, M = gMats();
   const prof = [[0, 0], [0.82, 0], [0.92, 0.12], [1, 0.97], [1.03, 1], [0.99, 1], [0.95, 0.92], [0.86, 0.1], [0.78, 0.03], [0, 0.03]].map(([r, y]) => new THREE.Vector2(r, y * th));
   own(new THREE.LatheGeometry(prof, 64).scale(W / 2, 1, D / 2).translate(0, y0, cz), mats.foam); // the tub, oval
-  own(new THREE.CylinderGeometry(W * 0.2, W * 0.24, th * 0.35, 32, 1, false).scale(1, 1, 0.9).translate(-W * 0.28, y0 + th * 0.18, cz), mats.foam); // the raised rest for the baby's back, at one end
+  { const x0 = -W * 0.06, x1 = -W * 0.43, y1 = th * 0.62, fl = th * 0.03, sh = new THREE.Shape(); // the moulded back rest: a smooth slope up from the floor to the end wall, for the baby to lie back on
+    sh.moveTo(x0, fl); sh.quadraticCurveTo((x0 + x1) / 2, fl + y1 * 0.18, x1 + W * 0.05, y1); sh.lineTo(x1 - W * 0.02, y1); sh.lineTo(x1 - W * 0.02, fl); sh.closePath();
+    const wz = D * 0.42, g = new THREE.ExtrudeGeometry(sh, { depth: wz, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.012, bevelSegments: 4, curveSegments: 16 }); g.translate(0, y0, cz - wz / 2); own(g, mats.foam); }
   own(new THREE.CylinderGeometry(0.012, 0.012, 0.006, 20).translate(W * 0.3, y0 + th * 0.03 + 0.003, cz), M.dark); // the plug, in the tub's floor
   if (stand) { const X = kit(group, M.steel), hw = W * 0.38, hd = D * 0.36;
     for (const sx of [-1, 1]) { X.rod(new V3(sx * hw, 0.01, cz - hd), new V3(sx * hw, y0 + 0.02, cz + hd), 0.011); X.rod(new V3(sx * hw, 0.01, cz + hd), new V3(sx * hw, y0 + 0.02, cz - hd), 0.011); // the crossed legs
