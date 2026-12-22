@@ -590,7 +590,7 @@ function aclockGeo(group, W, D, H) {
   const zf = cz + D * 0.35 + 0.0006; own(new THREE.CircleGeometry(R * 0.86, 48).translate(0, cy, zf), new THREE.MeshStandardMaterial({ map: dial, roughness: 0.6 }));
   own(new THREE.TorusGeometry(R, 0.004, 8, 48).translate(0, cy, zf - 0.001), steel); // the bezel
   const blk = new THREE.MeshStandardMaterial({ color: 0x1f2022 }); for (const [l, a] of [[0.5, deg(300)], [0.75, deg(60)]]) own(new THREE.BoxGeometry(0.004, R * l, 0.0012).translate(0, R * l / 2, 0).rotateZ(-a).translate(0, cy, zf + 0.001), blk);
-  for (const s of [-1, 1]) { const a = s * deg(38), bx = Math.sin(a) * (R + 0.012), by = cy + Math.cos(a) * (R + 0.012); own(new THREE.SphereGeometry(R * 0.42, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2).rotateZ(-a).translate(bx, by, cz), steel); // the bells
+  for (const s of [-1, 1]) { const a = s * deg(38), bx = Math.sin(a) * (R + 0.004), by = cy + Math.cos(a) * (R + 0.004); own(new THREE.SphereGeometry(R * 0.42, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2).rotateZ(-a).translate(bx, by, cz), steel); // the bells
     own(new THREE.CylinderGeometry(0.003, 0.003, 0.024, 8).rotateZ(-a).translate(Math.sin(a) * (R + 0.002), cy + Math.cos(a) * (R + 0.002), cz), steel); // their posts
     own(new THREE.CylinderGeometry(0.004, 0.006, 0.02, 10).rotateZ(s * 0.5).translate(s * R * 0.62, 0.01, cz), steel); } // the feet
   own(new THREE.TorusGeometry(R * 0.35, 0.0025, 8, 24, Math.PI).translate(0, cy + R + 0.004, cz - 0.002), steel); // the loop

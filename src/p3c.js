@@ -2584,7 +2584,7 @@ function monitorOne(group, W, D, H) {
   else if (st === 'v') for (const s of [-1, 1]) own(new RoundedBoxGeometry(0.03, 0.012, bd, 2, 0.004).rotateY(s * 0.55).translate(s * bw * 0.25, 0.006, -D / 2 - 0.01), pm);
   else own(new RoundedBoxGeometry(bw, 0.012, bd, 2, 0.004).translate(0, 0.006, -D / 2), pm);
   const nz = zp - 0.04; if (!MON_BARE) own(new RoundedBoxGeometry(0.05, yc - 0.012, 0.024, 2, 0.006).translate(0, 0.012 + (yc - 0.012) / 2, nz), pm); // the neck, up to the panel's middle
-  own(new RoundedBoxGeometry(0.11, 0.11, 0.02, 2, 0.005).translate(0, yc, zp - 0.026), pm); // the mount on the panel's back that the neck (or the arm) holds
+  own(new RoundedBoxGeometry(0.11, 0.11, 0.02, 2, 0.005).translate(0, yc, zp - (curved ? 0.024 : 0.026)), pm); // the mount on the panel's back that the neck (or the arm) holds
   part('패널', 'Panel');
   if (!curved) {
     own(new RoundedBoxGeometry(W, pH, 0.022, 2, 0.004).translate(0, yc, zp - 0.011), pm);
