@@ -621,3 +621,19 @@ function greenGeo(group, W, D, H) { // a putting green: the fringe, the green, a
 }
 DETAIL.golfclub = []; DETAIL.hstick = []; DETAIL.puck = []; DETAIL.rink = []; DETAIL.green = [];
 Object.assign(NEWGEO, { golfclub: golfclubGeo, hstick: hstickGeo, puck: puckGeo, rink: rinkGeo, green: greenGeo });
+/* a coat stand: a single pole on a cross base, hooks in staggered pairs round its upper part curving up at their tips, a cap on top.
+   The hand reaches for the front hook */
+function coatstandGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, m = Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.45 }), { color: mats.foam.color }), pr = 0.019, foot = Math.min(W, D) / 2;
+  own(new THREE.CylinderGeometry(pr, pr, H - 0.06, 20).translate(0, 0.03 + (H - 0.06) / 2, cz), m); own(new THREE.CylinderGeometry(pr + 0.004, pr + 0.004, 0.04, 20).translate(0, H - 0.02, cz), m); // the pole, its cap
+  own(new THREE.CylinderGeometry(0.045, 0.05, 0.05, 20).translate(0, 0.045, cz), m); // the hub
+  for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + (i * Math.PI) / 2, g = new RoundedBoxGeometry(foot, 0.03, 0.045, 2, 0.01); g.translate(foot / 2, 0.02, 0); g.rotateY(a); g.translate(0, 0, cz); own(g, m);
+    own(new THREE.CylinderGeometry(0.02, 0.022, 0.012, 14).translate(Math.cos(a) * (foot - 0.02), 0.006, cz - Math.sin(a) * (foot - 0.02)), new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.8 })); } // the cross feet and their pads
+  const hook = (a, y) => { const d = new V3(Math.sin(a), 0, Math.cos(a)), p = (s, h) => new V3(d.x * s, y + h, cz + d.z * s); own(new THREE.CylinderGeometry(0.03, 0.03, 0.06, 16).translate(0, y, cz), m); // its collar on the pole
+    own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([p(0.02, 0), p(0.1, 0.0), p(0.13, 0.02), p(0.135, 0.06)]), 20, 0.009, 10), m); own(new THREE.SphereGeometry(0.011, 12, 8).translate(...p(0.135, 0.06).toArray()), m); return p(0.135, 0.06); }; // out, then curving up
+  const top = H - 0.12; let front = null;
+  [[Math.PI / 2, top], [-Math.PI / 2, top], [0, top - 0.17], [Math.PI, top - 0.17], [Math.PI / 4, top - 0.34], [-3 * Math.PI / 4, top - 0.34]].forEach(([a, y]) => { const t = hook(a, y); if (a === 0) front = t; });
+  group.userData.ctrlPt = front;
+}
+DETAIL.coatstand = [];
+Object.assign(NEWGEO, { coatstand: coatstandGeo });
