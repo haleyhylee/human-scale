@@ -823,8 +823,8 @@ function slidephoneGeo(group, W, D, H) { // closed in the hand: the screen half 
   const scr = userImgMat('screen', sw, sh) || new THREE.MeshBasicMaterial({ map: texOnce('slideScr', 128, 160, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#1d3b66'); g.addColorStop(1, '#4f8fc9'); x.fillStyle = g; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.font = '600 30px sans-serif'; x.textAlign = 'center'; x.fillText('12:30', w / 2, 60); x.font = '400 14px sans-serif'; x.fillText('MON 22 DEC', w / 2, 84); x.fillRect(0, 0, w, 12); x.fillStyle = '#1d3b66'; x.fillRect(4, 3, 40, 6); }) });
   ot(fitUV(new THREE.PlaneGeometry(sw, sh)).rotateY(sf < 0 ? Math.PI : 0).translate(0, H * 0.58, fz), scr); // the screen (your image, if you gave one)
   ot(new THREE.BoxGeometry(W * 0.22, 0.0015, 0.001).translate(0, H * 0.93, fz), dark); // the earpiece slot
-  ot(new THREE.CylinderGeometry(W * 0.13, W * 0.13, 0.0016, 28).rotateX(Math.PI / 2).translate(0, H * 0.17, fz), dark); // under the screen: the round centre key, and two keys either side of it
-  for (const sx of [-1, 1]) for (const sy of [-1, 1]) ot(new RoundedBoxGeometry(W * 0.2, Math.min(0.0055, H * 0.05), 0.0014, 2, 0.0007).translate(sx * W * 0.31, H * 0.17 + sy * Math.min(0.0055, H * 0.06), fz), dark);
+  ot(new THREE.CylinderGeometry(W * 0.13, W * 0.13, 0.0016, 28).rotateX(Math.PI / 2).translate(0, H * 0.17, fz), key); // under the screen: the round centre key, and two keys either side of it
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) ot(new RoundedBoxGeometry(W * 0.2, Math.min(0.0055, H * 0.05), 0.0014, 2, 0.0007).translate(sx * W * 0.31, H * 0.17 + sy * Math.min(0.0055, H * 0.06), fz), key);
   const set = (e) => { top.position.y = sl * e; }; group.userData.canopy = { set, dur: 0.6, afterReach: true }; set(typeof anim !== 'undefined' && anim.played ? 1 : 0); // Play: the screen half slides up
 }
 const SLIDE_FACE = 1; /* the screen half on the front (+z), which the phone hold turns to the eyes, as with the flip and folder phones */
@@ -834,8 +834,8 @@ function folderphGeo(group, W, D, H) {
   own(new RoundedBoxGeometry(W, H, t, 4, 0.006).translate(0, H / 2, -D + t / 2), mats.foam); // the keypad half, behind
   const kz = cz + 0.0008, ky0 = H * 0.08, kst = (H * 0.54) / 4, ny = H * 0.78; // its face: the twelve keys filling the lower part, and above them the round centre key with two keys either side, as on the slide phone
   for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) own(new RoundedBoxGeometry(W * 0.24, kst * 0.7, 0.0016, 2, 0.0008).translate((c - 1) * W * 0.28, ky0 + (r + 0.5) * kst, kz), key);
-  own(new THREE.CylinderGeometry(W * 0.13, W * 0.13, 0.0016, 28).rotateX(Math.PI / 2).translate(0, ny, kz), steel);
-  for (const sx of [-1, 1]) for (const sy of [-1, 1]) own(new RoundedBoxGeometry(W * 0.2, Math.min(0.0055, H * 0.05), 0.0016, 2, 0.0007).translate(sx * W * 0.31, ny + sy * Math.min(0.0055, H * 0.06), kz), dark);
+  own(new THREE.CylinderGeometry(W * 0.13, W * 0.13, 0.0016, 28).rotateX(Math.PI / 2).translate(0, ny, kz), key);
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) own(new RoundedBoxGeometry(W * 0.2, Math.min(0.0055, H * 0.05), 0.0016, 2, 0.0007).translate(sx * W * 0.31, ny + sy * Math.min(0.0055, H * 0.06), kz), key);
   own(new THREE.CylinderGeometry(t * 0.42, t * 0.42, W * 0.5, 20).rotateZ(Math.PI / 2).translate(0, H - t * 0.1, cz), mats.foam); // the hinge barrel, across the top
   const lid = new THREE.Group(); lid.position.set(0, H - t * 0.1, cz); group.add(lid); const ol = meshIn(lid), lh = H - t * 0.1; // the lid, hung from the hinge
   ol(new RoundedBoxGeometry(W, lh, t, 4, 0.006).translate(0, -lh / 2, t / 2), mats.foam);
