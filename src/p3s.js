@@ -352,6 +352,38 @@ function animalGeo(group, W, D, H) {
 }
 DETAIL.animal = [{ k: 'harness', ko: '하네스', en: 'Harness', opts: [['off', '없음', 'Off'], ['on', '있음', 'On']], def: 'off', show: () => ['maltese', 'jindo', 'retriever', 'dachshund', 'husky'].includes(S.style) }];
 NEWK.add('animal'); NEWGEO.animal = animalGeo;
+/* a baseball field from home plate: the grass fan out to the fence, the dirt infield arc, the base paths and bases on the 27.43 m diamond, the pitcher's mound 18.44 m out, chalk foul lines, the batter's boxes */
+function ballfieldGeo(group, W, D, H) {
+  const own = meshIn(group), grass = new THREE.MeshStandardMaterial({ color: 0x5f9c4a, roughness: 0.95 }), dirt = new THREE.MeshStandardMaterial({ color: 0xc08a5a, roughness: 1 }), chalk = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8 }), fence = new THREE.MeshStandardMaterial({ color: 0x24533a, roughness: 0.8 });
+  const hz = -1.5, R = Math.min(D - 3, W / 2 / Math.sin(Math.PI / 4) - 2), b = 27.43, d2 = b / Math.SQRT2;
+  const fan = (r, y, m, a0 = -Math.PI / 4, a1 = Math.PI / 4) => { const g = new THREE.CircleGeometry(r, 48, Math.PI / 2 + a0, a1 - a0).rotateX(-Math.PI / 2); g.translate(0, y, hz); own(g, m); }; // a fan from home, toward −z
+  fan(R + 1.5, 0.01, grass, -Math.PI / 4 - 0.12, Math.PI / 4 + 0.12); fan(29, 0.04, dirt, -Math.PI / 4 - 0.05, Math.PI / 4 + 0.05); // the outfield grass, the infield dirt
+  const ig = new THREE.PlaneGeometry(b - 3.5, b - 3.5).rotateX(-Math.PI / 2).rotateY(Math.PI / 4).translate(0, 0.07, hz - d2); own(ig, grass); // the infield grass inside the base paths
+  own(new THREE.CircleGeometry(2.74, 28).rotateX(-Math.PI / 2).translate(0, 0.1, hz - 18.44), dirt); own(new THREE.CylinderGeometry(1.2, 2.7, 0.25, 28).translate(0, 0.125, hz - 18.44), dirt); own(new THREE.BoxGeometry(0.61, 0.02, 0.15).translate(0, 0.26, hz - 18.44), chalk); // the mound and its rubber
+  own(new THREE.CircleGeometry(4, 28).rotateX(-Math.PI / 2).translate(0, 0.1, hz), dirt); const hp = new THREE.Shape([[-0.216, 0], [0.216, 0], [0.216, -0.216], [0, -0.432], [-0.216, -0.216]].map(([x, y]) => new THREE.Vector2(x, y))); own(new THREE.ShapeGeometry(hp).rotateX(-Math.PI / 2).rotateY(Math.PI).translate(0, 0.13, hz), chalk); // home plate
+  for (const [x, z] of [[d2, -d2], [0, -2 * d2], [-d2, -d2]]) own(new THREE.BoxGeometry(0.38, 0.08, 0.38).rotateY(Math.PI / 4).translate(x, 0.04, hz + z), chalk); // the bases
+  for (const s of [-1, 1]) { const L = R; own(new THREE.BoxGeometry(0.08, 0.004, L).translate(0, 0.13, -L / 2).applyMatrix4(new THREE.Matrix4().makeRotationY(-s * Math.PI / 4)).translate(0, 0, hz), chalk); // the foul lines
+    own(new THREE.BoxGeometry(1.22, 0.004, 1.83).translate(s * 0.9, 0.12, hz + 0.1), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8, transparent: true, opacity: 0.35 })); // the batter's boxes
+    const pz = hz - R * Math.cos(Math.PI / 4), px = s * R * Math.sin(Math.PI / 4); own(new THREE.CylinderGeometry(0.15, 0.15, 10, 10).translate(px, 5, pz), new THREE.MeshStandardMaterial({ color: 0xf2d33a, roughness: 0.5 })); } // the foul poles
+  const fg = new THREE.CylinderGeometry(R + 1.5, R + 1.5, 2.4, 64, 1, true, Math.PI - Math.PI / 4 - 0.12, Math.PI / 2 + 0.24); fg.translate(0, 1.2, hz); own(fg, new THREE.MeshStandardMaterial({ color: 0x24533a, roughness: 0.8, side: THREE.DoubleSide })); // the outfield fence
+}
+DETAIL.ballfield = [];
+
+/* a pilates reformer: a long frame on low feet, the padded carriage on rails with shoulder blocks and a headrest, the springs to the foot end, a padded footbar, two pulley posts at the head with the straps */
+function reformerGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, wood = new THREE.MeshStandardMaterial({ color: 0xcaa274, roughness: 0.6 }), al = steelM(), pad = mats.foam, dark = new THREE.MeshStandardMaterial({ color: 0x232427, roughness: 0.6 });
+  const fh = H * 0.55, rail = 0.05; // the frame top
+  for (const s of [-1, 1]) { own(new THREE.BoxGeometry(W, rail, 0.06).translate(0, fh - rail / 2, cz + s * (D / 2 - 0.03)), wood); for (const x of [-1, 1]) own(new THREE.BoxGeometry(0.06, fh - rail, 0.06).translate(x * (W / 2 - 0.04), (fh - rail) / 2, cz + s * (D / 2 - 0.03)), wood); }
+  for (const x of [-1, 1]) own(new THREE.BoxGeometry(0.06, rail, D).translate(x * (W / 2 - 0.03), fh - rail / 2, cz), wood); // the end rails
+  const cw = Math.min(0.8, W * 0.34), cx = -W / 2 + 0.25 + cw / 2, ct = fh + 0.02; own(new RoundedBoxGeometry(cw, 0.08, D - 0.16, 3, 0.02).translate(cx, ct + 0.04, cz), pad); // the carriage
+  for (const s of [-1, 1]) own(new RoundedBoxGeometry(0.08, 0.14, 0.1, 3, 0.03).translate(cx + cw / 2 - 0.1, ct + 0.15, cz + s * 0.12), pad); // the shoulder blocks
+  own(new RoundedBoxGeometry(0.16, 0.06, 0.28, 3, 0.02).rotateZ(0.25).translate(cx - cw / 2 + 0.05, ct + 0.1, cz), pad); // the headrest
+  for (let i = 0; i < 5; i++) own(new THREE.CylinderGeometry(0.012, 0.012, W * 0.32, 10).rotateZ(Math.PI / 2).translate(cx + cw / 2 + W * 0.16, fh - 0.06, cz - 0.16 + i * 0.08), new THREE.MeshStandardMaterial({ color: [0xd8302c, 0x2d5fbf, 0x3bb54a, 0xf2c33a, 0xd8302c][i], roughness: 0.4, metalness: 0.4 })); // the springs
+  const fx = W / 2 - 0.2, fy = fh + 0.35; for (const s of [-1, 1]) own(cylAt(new V3(fx + 0.1, fh, cz + s * (D / 2 - 0.08)), new V3(fx, fy, cz + s * (D / 2 - 0.08)), 0.015), al); own(new THREE.CylinderGeometry(0.03, 0.03, D - 0.12, 16).rotateX(Math.PI / 2).translate(fx, fy, cz), pad); // the footbar
+  for (const s of [-1, 1]) { const px = -W / 2 + 0.04, pz = cz + s * (D / 2 - 0.03); own(new THREE.CylinderGeometry(0.02, 0.02, 0.4, 12).translate(px, fh + 0.2, pz), al); own(new THREE.TorusGeometry(0.035, 0.008, 8, 16).translate(px + 0.03, fh + 0.4, pz), dark); own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(px + 0.03, fh + 0.37, pz), new V3(cx, ct + 0.12, pz - s * 0.05), new V3(cx + cw / 2 - 0.1, ct + 0.1, pz - s * 0.08)]), 20, 0.004, 6), dark); } // the pulley posts and straps
+}
+DETAIL.reformer = [];
+NEWK.add('ballfield'); NEWK.add('reformer'); Object.assign(NEWGEO, { ballfield: ballfieldGeo, reformer: reformerGeo });
 NEWK.add('checkout'); NEWK.add('delivbot'); NEWK.add('easel'); Object.assign(NEWGEO, { checkout: checkoutGeo, delivbot: delivbotGeo, easel: easelGeo });
 NEWK.add('softbox'); NEWK.add('cakedome'); NEWK.add('showcase'); NEWK.add('bookstand');
 Object.assign(NEWGEO, { softbox: softboxGeo, cakedome: cakedomeGeo, showcase: showcaseGeo, bookstand: bookstandGeo });
