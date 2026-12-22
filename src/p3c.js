@@ -793,7 +793,7 @@ function seatGeo(group, kind, W, D, H, mat, ringY, frame = mats.frame) {
       K.box(cw - 0.006, 0.12, D, x, H - 0.06, cz, 0, 0.04); // seat cushion
       if (rcl) { const bh2 = sbh + 0.1, py = H - 0.02, pz = -D - 0.02; K.box(cw - 0.006, bh2, 0.17, x, py + Math.cos(bt) * bh2 / 2, pz - 0.04 + Math.sin(bt) * bh2 / 2, bt, 0.05); // the back laid back from its foot, taller (a head cushion at its top)
         const fl = SOFA_FOOT.l, fy = H - SOFA_FOOT.drop; K.box(cw - 0.03, 0.07, fl, x, fy - 0.035, 0.012 + fl / 2, deg(-3), 0.03); // the footrest raised out of the seat's front
-        for (const sx of [-1, 1]) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.012, Math.hypot(fl * 0.55, H - 0.2)), dkM); m.position.set(x + sx * (cw / 2 - 0.06), (fy - 0.07 + H - 0.2) / 2 - 0.02, 0.012 + fl * 0.27); m.rotation.x = Math.atan2(H - 0.2 - (fy - 0.07), fl * 0.55); group.add(m); } } // its scissor links
+        { const DK = kit(group, dkM); for (const sx of [-1, 1]) { const xx = x + sx * (cw / 2 - 0.06); DK.rod(new V3(xx, H - 0.2, -0.02), new V3(xx, fy - 0.068, 0.012 + fl * 0.55), 0.007); DK.rod(new V3(xx, H - 0.13, -0.02), new V3(xx, fy - 0.068, 0.012 + fl * 0.18), 0.007); } } } // its scissor links
       else K.box(cw - 0.006, sbh + 0.02, 0.17, x, H - 0.02 + (sbh + 0.02) / 2, -D - 0.06, bt, 0.05); // back cushion, its top the back's height over the seat
     }
     { const md = DET_ON ? dv('smod') : 'none'; // a module put in front, to try a layout: a chaise from one end, an ottoman, or a single seat across the room
@@ -808,7 +808,7 @@ function seatGeo(group, kind, W, D, H, mat, ringY, frame = mats.frame) {
       K.box(armW, 0.6 - legH, D + bk, sx * (W / 2 - armW / 2), legH + (0.6 - legH) / 2, -(D + bk) / 2, 0, 0.05);
       for (const sz of [0, 1]) F.cyl(0.02, 0.016, legH, sx * (W / 2 - 0.06), legH / 2, -0.06 - sz * (D + bk - 0.12), 12);
     }
-    K.box(W, sbh + 0.1, 0.12, 0, H - 0.12 + (sbh + 0.1) / 2, -D - bk + 0.06, 0, 0.03);
+    { const fh = sbh + 0.1, a = rcl ? bt : 0; K.box(W - (rcl ? 2 * armW + 0.004 : 0), fh, 0.12, 0, H - 0.12 + Math.cos(a) * fh / 2, -D - bk + 0.06 + Math.sin(a) * fh / 2, a, 0.03); } // the back frame: laid back with the cushions when reclined (between the arms)
     return;
   }
   const t = q('seatT', 0.03), lg = q('legT', 0.032), ins = Math.max(0.03, lg / 2 + 0.012), bh = q('backH', 0.4); // plain chair

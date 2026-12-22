@@ -97,7 +97,7 @@ function deskphoneGeo(group, W, D, H) {
     for (let i = 0; i < NY; i++) for (let j = 0; j < NR; j++) { const a2 = i * NR + j, b2 = i * NR + (j + 1) % NR; idx.push(a2, a2 + NR, b2, b2, a2 + NR, b2 + NR); }
     for (const [i, up] of [[0, false], [NY, true]]) { const base = pos.length / 3; for (let j = 0; j < NR; j++) pos.push(pos[(i * NR + j) * 3], pos[(i * NR + j) * 3 + 1], pos[(i * NR + j) * 3 + 2]); let cx = 0, cz2 = 0; for (let j = 0; j < NR; j++) { cz2 += pos[(base + j) * 3 + 2] / NR; } pos.push(cx, i ? yT : 0, cz2); for (let j = 0; j < NR; j++) up ? idx.push(base + NR, base + (j + 1) % NR, base + j) : idx.push(base + NR, base + j, base + (j + 1) % NR); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); own(g, Object.assign(mats.foam.clone(), { side: THREE.DoubleSide })); } // the body
-  own(new RoundedBoxGeometry(bw - 0.012, 0.006, D - 0.018, 2, 0.002).translate(0, 0.003, cz), dk); // its dark rubber foot
+
   const sl = Math.atan2(hy - fy, -sz), q = new THREE.Quaternion().setFromAxisAngle(new V3(1, 0, 0), sl), t = 0.5, fc = new V3(0, fy + (hy - fy) * t + 0.001, sz * t).add(new V3(0, Math.cos(sl), Math.sin(sl)).multiplyScalar(bv)); // on the slope's face (the body's rounding stands it off by bv) // the slope's angle, the face's centre on it
   if (rot) { const R = Math.min(hw(fc.y) * 0.86, -sz * 0.95 / 2, 0.05); // the dial: number ring, clear wheel with ten holes, the hub card, the finger stop
     own(new THREE.CylinderGeometry(R * 1.04, R * 1.08, 0.004, 48).applyQuaternion(q).translate(fc.x, fc.y + 0.002 * Math.cos(sl), fc.z - 0.002 * Math.sin(sl)), ivory);
