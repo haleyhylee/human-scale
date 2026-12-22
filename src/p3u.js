@@ -649,6 +649,23 @@ function ironGeo(group, W, D, H) {
   own(new THREE.CylinderGeometry(0.009, 0.009, 0.006, 16).rotateZ(Math.PI / 2).translate(s * 0.012, top + 0.022, cz), dark); // the steam button over the thumb
 }
 DETAIL.iron = [MAT_ROW];
+/* a slide phone, slid open: the screen half pushed up off the keypad half, a d-pad and number keys showing, held round the keypad half */
+GRIP_LAYS.slidephone = (W, D, H) => ({ hw: W * 0.95, hd: D, hc: H * 0.3 });
+function slidephoneGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, bh = H * 0.72, th = H * 0.7, ty = H - th, sf = SLIDE_FACE, dark = new THREE.MeshStandardMaterial({ color: 0x1e1f22, roughness: 0.35 }), key = new THREE.MeshStandardMaterial({ color: 0xe9e9e6, roughness: 0.5 });
+  own(new RoundedBoxGeometry(W, bh, D * 0.5, 4, 0.006).translate(0, bh / 2, cz - sf * D * 0.25), mats.foam); // the keypad half, behind
+  own(new RoundedBoxGeometry(W, th, D * 0.5, 4, 0.006).translate(0, ty + th / 2, cz + sf * D * 0.25), mats.foam); // the screen half, slid up in front
+  const scr = texOnce('slideScr', 128, 160, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#1d3b66'); g.addColorStop(1, '#4f8fc9'); x.fillStyle = g; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.font = '600 30px sans-serif'; x.textAlign = 'center'; x.fillText('12:30', w / 2, 60); x.font = '400 14px sans-serif'; x.fillText('MON 22 DEC', w / 2, 84); x.fillRect(0, 0, w, 12); x.fillStyle = '#1d3b66'; x.fillRect(4, 3, 40, 6); });
+  const fz = cz + sf * D * 0.5 + sf * 0.0005; own(new THREE.PlaneGeometry(W * 0.84, th * 0.6).rotateY(sf < 0 ? Math.PI : 0).translate(0, ty + th * 0.58, fz), new THREE.MeshBasicMaterial({ map: scr })); // the screen
+  own(new THREE.BoxGeometry(W * 0.22, 0.0015, 0.001).translate(0, ty + th * 0.93, fz), dark); // the earpiece slot
+  const kz = cz + sf * 0.0004 + sf * 0.0006; // the keys on the keypad half's face, which the slide uncovers below the screen half
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) own(new RoundedBoxGeometry(W * 0.24, Math.min(ty * 0.17, 0.008), 0.0016, 2, 0.0007).translate((c - 1) * W * 0.28, ty * 0.12 + r * ty * 0.2, kz), key);
+  own(new THREE.CylinderGeometry(Math.min(W * 0.12, ty * 0.1), Math.min(W * 0.12, ty * 0.1), 0.0016, 20).rotateX(Math.PI / 2).translate(0, ty * 0.12 + 4 * ty * 0.2 - ty * 0.04, kz), dark); // the d-pad, just under the screen half
+}
+const SLIDE_FACE = 1;
+DETAIL.slidephone = [MAT_ROW];
+NEWK.add('slidephone'); NEWGEO.slidephone = slidephoneGeo;
+
 NEWK.add('iron'); NEWGEO.iron = ironGeo;
 
 /* a cordless water flosser, held round its body: the clear water tank at the foot, the body with its button, the nozzle angled at the top */
