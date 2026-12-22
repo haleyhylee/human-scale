@@ -4205,13 +4205,25 @@ function racket2Geo(group, W, D, H) {
     own(new THREE.CylinderGeometry(br - 0.002, br - 0.002, 0.002, 48).rotateX(Math.PI / 2).translate(0, by, cz + 0.004), mats.foam); own(new THREE.CylinderGeometry(br - 0.002, br - 0.002, 0.002, 48).rotateX(Math.PI / 2).translate(0, by, cz - 0.004), new THREE.MeshStandardMaterial({ color: 0x1b1b1d, roughness: 0.7 })); // the rubbers: the product colour (red by tradition) one side, black the other
     own(new RoundedBoxGeometry(0.026, hl + 0.02, 0.022, 3, 0.008).translate(0, (hl + 0.02) / 2, cz), wood); own(new THREE.BoxGeometry(0.03, 0.012, 0.024).translate(0, hl + 0.008, cz), wood); // the handle, flared under the blade
     return; }
-  const hl = H * 0.3, hdL = Math.min(0.23, H * 0.34), hw = Math.min(W, 0.2), ry = H - hdL / 2, frame = Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.35, metalness: 0.2 }), { color: mats.foam.color });
-  own(new THREE.CylinderGeometry(0.012, 0.0135, hl, 12).translate(0, hl / 2, cz), grip); // the towel grip
-  own(new THREE.CylinderGeometry(0.0035, 0.0035, H - hdL - hl + 0.01, 8).translate(0, (hl + H - hdL) / 2, cz), new THREE.MeshStandardMaterial({ color: 0x2b2d31, roughness: 0.4, metalness: 0.5 })); // the shaft
-  const pts = []; for (let i = 0; i <= 64; i++) { const a = (i / 64) * Math.PI * 2; pts.push(new V3(Math.sin(a) * hw / 2, ry + Math.cos(a) * hdL / 2, cz)); } own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 96, 0.0035, 8, true), frame); // the oval head
-  const str = new THREE.MeshStandardMaterial({ color: 0xf4f1e6, roughness: 0.4 }), a2 = hw / 2 - 0.003, b2 = hdL / 2 - 0.003;
-  for (let i = 1; i < 14; i++) { const x = -a2 + (2 * a2 * i) / 14, hy = b2 * Math.sqrt(Math.max(0, 1 - (x / a2) ** 2)); if (hy > 0.004) own(rodGeo(new V3(x, ry - hy, cz), new V3(x, ry + hy, cz), 0.0005), str); }
-  for (let i = 1; i < 18; i++) { const y = -b2 + (2 * b2 * i) / 18, hx = a2 * Math.sqrt(Math.max(0, 1 - (y / b2) ** 2)); if (hx > 0.004) own(rodGeo(new V3(-hx, ry + y, cz), new V3(hx, ry + y, cz), 0.0005), str); } // the strings
+  /* a badminton racket: an isometric head (squared shoulders) of flat graphite with a bumper guard over its top and grommets round it, a T-joint into
+     a thin tapered shaft with stripes in the product colour, a ferrule, an octagonal handle under a towel grip wound round it, a butt cap */
+  const hl = Math.min(0.205, H * 0.31), hdL = Math.min(0.245, H * 0.37), hw = Math.min(W, 0.2), ry = H - hdL / 2, N = 2.6, carbon = new THREE.MeshPhysicalMaterial({ color: 0x1f2124, roughness: 0.3, metalness: 0.3, clearcoat: 0.8 }), frame = Object.assign(new THREE.MeshPhysicalMaterial({ roughness: 0.3, metalness: 0.15, clearcoat: 0.8 }), { color: mats.foam.color });
+  const se = (a, b, t) => { const c = Math.cos(t), sn = Math.sin(t); return [a * Math.sign(c) * Math.abs(c) ** (2 / N), b * Math.sign(sn) * Math.abs(sn) ** (2 / N)]; }; // the head's outline: a superellipse
+  const ft = 0.0075, fd = 0.0085, a0 = hw / 2, b0 = hdL / 2;
+  { const sh = new THREE.Shape(), ho = new THREE.Path(); for (let i = 0; i <= 96; i++) { const [x, y] = se(a0, b0, (i / 96) * Math.PI * 2); i ? sh.lineTo(x, y) : sh.moveTo(x, y); } for (let i = 0; i <= 96; i++) { const [x, y] = se(a0 - ft, b0 - ft, -(i / 96) * Math.PI * 2); i ? ho.lineTo(x, y) : ho.moveTo(x, y); } sh.holes.push(ho);
+    own(new THREE.ExtrudeGeometry(sh, { depth: fd, bevelEnabled: true, bevelThickness: 0.0015, bevelSize: 0.0012, bevelSegments: 2, curveSegments: 4 }).translate(0, ry, cz - fd / 2), frame); } // the frame, flat in section
+  { const pts = []; for (let i = 0; i <= 24; i++) { const [x, y] = se(a0 + 0.0012, b0 + 0.0012, Math.PI * (0.18 + (0.64 * i) / 24)); pts.push(new V3(x, ry + y, cz)); } own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.0042, 6), new THREE.MeshStandardMaterial({ color: 0x18191b, roughness: 0.7 })); } // the bumper guard over the top
+  { const gm = new THREE.MeshStandardMaterial({ color: 0xe9e6dc, roughness: 0.5 }); for (let i = 0; i < 44; i++) { const t = (i / 44) * Math.PI * 2, [x, y] = se(a0 + 0.0008, b0 + 0.0008, t); if (Math.sin(t) > 0.55) continue; own(new THREE.SphereGeometry(0.0016, 6, 4).translate(x, ry + y, cz), gm); } } // grommets round the sides and bottom
+  const tj = H - hdL + 0.004, tl = 0.034; own(new THREE.CylinderGeometry(0.0045, 0.006, tl, 12).translate(0, tj - tl / 2 + 0.006, cz), carbon); // the T-joint up into the frame
+  const s0 = hl + 0.018, s1 = tj - tl + 0.006; own(new THREE.CylinderGeometry(0.0034, 0.0042, s1 - s0, 12).translate(0, (s0 + s1) / 2, cz), carbon); // the shaft, tapering toward the head
+  for (const f of [0.35, 0.42]) own(new THREE.CylinderGeometry(0.0039, 0.0039, (s1 - s0) * 0.05, 12).translate(0, s0 + (s1 - s0) * f, cz), frame); // stripes on it
+  own(new THREE.CylinderGeometry(0.0045, 0.0125, 0.02, 16).translate(0, hl + 0.008, cz), frame); // the ferrule (the cone from handle to shaft)
+  own(new THREE.CylinderGeometry(0.0125, 0.0135, hl - 0.008, 8).translate(0, (hl - 0.008) / 2 + 0.006, cz), grip); // the octagonal handle under its towel grip
+  { const pts = []; for (let i = 0; i <= 120; i++) { const t = i / 120, a = t * Math.PI * 2 * 9; pts.push(new V3(Math.cos(a) * 0.0127, 0.012 + t * (hl - 0.03), cz + Math.sin(a) * 0.0127)); } own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 240, 0.0009, 4), new THREE.MeshStandardMaterial({ color: 0x2c2e31, roughness: 0.95 })); } // the wrap's spiral ridge
+  own(new THREE.CylinderGeometry(0.0145, 0.014, 0.008, 16).translate(0, 0.004, cz), carbon); own(new THREE.CylinderGeometry(0.0095, 0.0095, 0.001, 16).translate(0, 0.0003, cz), frame); // the butt cap and its end disc
+  const str = new THREE.MeshStandardMaterial({ color: 0xf4f1e6, roughness: 0.4 }), a2 = a0 - ft - 0.0015, b2 = b0 - ft - 0.0015, ext = (u, A, B) => B * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u) / A, N)), 1 / N);
+  for (let i = 1; i < 22; i++) { const x = -a2 + (2 * a2 * i) / 22, hy = ext(x, a2, b2); if (hy > 0.004) own(rodGeo(new V3(x, ry - hy, cz), new V3(x, ry + hy, cz), 0.00045, 4), str); }
+  for (let i = 1; i < 26; i++) { const y = -b2 + (2 * b2 * i) / 26, hx = ext(y, b2, a2); if (hx > 0.004) own(rodGeo(new V3(-hx, ry + y, cz + 0.0006), new V3(hx, ry + y, cz + 0.0006), 0.00045, 4), str); } // the strings, mains and crosses
 }
 /* a milk crate: walls of a diagonal lattice between a solid ribbed top band (a hand hole in each side) and a solid bottom band, a lip round the top,
    ribbed corner posts, a grid floor; all one mesh in the product colour */
