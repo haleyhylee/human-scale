@@ -623,6 +623,19 @@ function qtumbGeo(group, W, D, H) {
   for (const y of [top, bot]) own(new RoundedBoxGeometry(arm + 0.012, 0.022, 0.024, 3, 0.008).translate(gx + s * (arm / 2), y, cz), mats.foam);
 }
 DETAIL.qtumb = [MAT_ROW];
+/* a cordless water flosser, held round its body: the clear water tank at the foot, the body with its button, the nozzle angled at the top */
+GRIP_LAYS.flosser = (W, D, H) => ({ hw: W * 0.8, hd: D * 0.8, hc: H * 0.5 });
+function flosserGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, th = H * 0.3, nh = H * 0.16, bh = H - th - nh, wh = new THREE.MeshStandardMaterial({ color: 0xf4f4f2, roughness: 0.35 });
+  own(new RoundedBoxGeometry(W, th, D, 4, Math.min(W, D) * 0.3).translate(0, th / 2, cz), Object.assign(new THREE.MeshPhysicalMaterial({ roughness: 0.15, transmission: 0.6, thickness: 0.01 }), { color: 0xcfe4ee })); // the tank
+  own(new RoundedBoxGeometry(W * 0.86, bh, D * 0.86, 4, Math.min(W, D) * 0.3).translate(0, th + bh / 2 - 0.002, cz), mats.foam); // the body
+  own(new THREE.CylinderGeometry(0.006, 0.006, 0.002, 20).rotateX(Math.PI / 2).translate(0, th + bh * 0.62, cz + D * 0.43), wh); // the button
+  own(new THREE.CylinderGeometry(W * 0.18, W * 0.3, 0.014, 20).translate(0, th + bh + 0.005, cz), wh); // the nozzle collar
+  own(new THREE.CylinderGeometry(0.0022, 0.0035, nh, 12).rotateX(-0.35).translate(0, th + bh + nh / 2 + 0.008, cz - Math.sin(0.35) * nh / 2), wh); // the nozzle, bent toward the mouth
+}
+DETAIL.flosser = [MAT_ROW];
+NEWK.add('flosser'); NEWGEO.flosser = flosserGeo;
+
 NEWK.add('qtumb'); NEWGEO.qtumb = qtumbGeo;
 
 NEWK.add('mbrush'); NEWGEO.mbrush = mbrushGeo;
