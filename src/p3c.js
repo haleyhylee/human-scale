@@ -4464,6 +4464,9 @@ function atmGeo(group, W, D, H) {
 /* a car-park pay station: a slim cabinet on a plinth, its upper front tilted back with the touch screen at eye level; the card reader, cash, ticket
    and receipt slots and the help-call button on the face under it; a hood over the screen and a lit P sign on top (generic, the universal parking mark) */
 /* a street post box: a steel box on a pedestal, its top rounded over, the letter slot under a rain hood at the front, the collection door below with its lock, a plate with the collection times */
+/* nothing to operate on these (a rail or strap only held, a notebook written in, a cage looked into): no control point shown, though the hands still go where they go */
+const NO_MARK = new Set(['rail', 'barre', 'strap', 'coatstand', 'crib', 'hamster', 'birdcage', 'rifle', 'recycle', 'notebook']);
+const noMark = () => S.source === 'box' && (NO_MARK.has(S.look) || S.style === 'hoodbin');
 function mailboxGeo(group, W, D, H) {
   const own = meshIn(group), body = mats.foam, dark = darkM(), steel = steelM(), cz = -D / 2;
   const ph = Math.min(0.32, H * 0.26), bh = H - ph, bw = W, bd = D * 0.92, r = bw / 2; // the pedestal, then the box with a half-round top
@@ -5882,7 +5885,7 @@ function layoutProduct() {
     else if (plateUp()) { product.rotation.x = Math.PI / 2; product.position.z -= dims().D; } // stood up flat against the wall
   }
   const show = !carried() && !isFurniture() && !typedOn() && !laidFlat();
-  marker.visible = (show || (S.place === 'hand' && !isFurniture())) && hasControls() && !lookOnly() && !(S.source === 'box' && (S.look === 'door' || S.look === 'armrest')); // a desk-clamp arm rest: nothing to press, the forearm just lies in it // held in the hand, the button still shows where it is
+  marker.visible = (show || (S.place === 'hand' && !isFurniture())) && hasControls() && !lookOnly() && !(S.source === 'box' && (S.look === 'door' || S.look === 'armrest' || noMark())); // a desk-clamp arm rest: nothing to press, the forearm just lies in it // held in the hand, the button still shows where it is
   spout.visible = show && isDispense();
   tray.visible = show && cupOnTray();
   button.visible = show && cupInHand() && S.mode === 'use';
