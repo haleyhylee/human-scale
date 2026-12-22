@@ -15083,8 +15083,8 @@ function showcaseGeo(group, W, D, H) {
   own(new THREE.BoxGeometry(W - 0.06, gh - 0.04, 0.008).translate(0, bh + gh / 2, -D + 0.006), gl); // the sliding doors at the back
   const lit = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff3dc, emissiveIntensity: 0.9 }); own(new THREE.BoxGeometry(W - 0.08, 0.008, 0.02).translate(0, H - 0.02, cz - D * 0.2), lit);
   const tray = new THREE.MeshStandardMaterial({ color: meat ? 0xb0b6bb : 0xc49a62, roughness: 0.6, metalness: meat ? 0.5 : 0 }), food = new THREE.MeshStandardMaterial({ color: meat ? 0xb3383b : 0xcf9a4d, roughness: 0.75 });
-  const levels = meat ? [bh + 0.03] : [bh + 0.03, bh + gh * 0.42], nt = Math.max(2, Math.round(W / 0.45));
-  levels.forEach((y, li) => { const depth = li ? D * 0.42 : D * 0.8, zc = li ? -D * 0.6 : -D * 0.5; if (li) own(new THREE.BoxGeometry(W - 0.08, 0.008, depth).translate(0, y - 0.004, zc), gl);
+  const levels = meat ? [bh + 0.02] : [bh + 0.02, bh + gh * 0.42], nt = Math.max(2, Math.round(W / 0.45));
+  levels.forEach((y, li) => { const depth = li ? D * 0.42 : D * 0.8, zc = li ? -D * 0.6 : -D * 0.5; if (li) own(new THREE.BoxGeometry(W - 0.06, 0.008, depth).translate(0, y - 0.004, zc), gl); // the glass shelf, its ends in the end panels
     for (let i = 0; i < nt; i++) { const x = -W / 2 + 0.05 + (i + 0.5) * (W - 0.1) / nt, tw = (W - 0.1) / nt - 0.025; own(new THREE.BoxGeometry(tw, 0.012, depth * 0.85).translate(x, y + 0.006, zc), tray);
       for (let j = 0; j < 3; j++) for (let q = 0; q < 2; q++) own(meat ? new THREE.BoxGeometry(tw * 0.42, 0.025, depth * 0.85 / 3 - 0.02).translate(x + (q - 0.5) * tw * 0.48, y + 0.025, zc + (j - 1) * depth * 0.85 / 3) : new THREE.SphereGeometry(Math.min(tw, depth) * 0.12, 12, 8).scale(1, 0.6, 1).translate(x + (q - 0.5) * tw * 0.48, y + 0.025, zc + (j - 1) * depth * 0.85 / 3), food); } });
 }
@@ -15109,9 +15109,9 @@ function checkoutGeo(group, W, D, H) {
   kit(group, mats.foam).box(W, H - 0.03, D, 0, (H - 0.03) / 2, cz, 0, 0.004); own(new THREE.BoxGeometry(W, 0.03, D).translate(0, H - 0.015, cz), steel); // the counter and its top
   const bl = W * 0.55, bx = W / 2 - bl / 2 - 0.04; own(new THREE.BoxGeometry(bl, 0.012, D * 0.62).translate(bx, H + 0.006, cz - 0.04), dark); for (const e of [-1, 1]) own(new THREE.BoxGeometry(bl, 0.04, 0.02).translate(bx, H + 0.02, cz - 0.04 + e * (D * 0.31 + 0.01)), steel); // the belt between its rails
   const sx = W / 2 - bl - 0.2; own(new THREE.BoxGeometry(0.3, 0.004, 0.3).translate(sx, H + 0.002, cz), new THREE.MeshStandardMaterial({ color: 0x2c3a40, roughness: 0.1, metalness: 0.2 })); own(new THREE.BoxGeometry(0.3, 0.16, 0.06).translate(sx, H + 0.08, cz - 0.18), dark); own(new THREE.BoxGeometry(0.26, 0.1, 0.004).translate(sx, H + 0.085, cz - 0.148), new THREE.MeshStandardMaterial({ color: 0x3a1010, emissive: 0x801010, emissiveIntensity: 0.5 })); // the scanner bed and its tower window
-  const px = sx - 0.42; own(cylAt(new V3(px, H, cz + 0.15), new V3(px, H + 0.25, cz + 0.15), 0.02), dark); own(new RoundedBoxGeometry(0.36, 0.25, 0.04, 2, 0.008).rotateX(-0.25).translate(px, H + 0.37, cz + 0.17), dark); own(new THREE.PlaneGeometry(0.33, 0.21).rotateX(-0.25).translate(px, H + 0.372, cz + 0.192), new THREE.MeshStandardMaterial({ color: 0x9ec6e8, emissive: 0x335577, emissiveIntensity: 0.5 })); // the POS screen facing the cashier
+  const px = sx - 0.42; own(cylAt(new V3(px, H, cz + 0.15), new V3(px, H + 0.3, cz + 0.15), 0.02), dark); own(new RoundedBoxGeometry(0.36, 0.25, 0.04, 2, 0.008).rotateX(-0.25).translate(px, H + 0.37, cz + 0.17), dark); own(new THREE.PlaneGeometry(0.33, 0.21).rotateX(-0.25).translate(px, H + 0.372, cz + 0.192), new THREE.MeshStandardMaterial({ color: 0x9ec6e8, emissive: 0x335577, emissiveIntensity: 0.5 })); // the POS screen facing the cashier
   own(new RoundedBoxGeometry(0.08, 0.03, 0.16, 2, 0.008).rotateX(0.5).translate(sx + 0.05, H + 0.05, cz - D / 2 + 0.12), dark); // the card terminal, toward the customer
-  own(new THREE.BoxGeometry(0.4, 0.1, 0.32).translate(px - 0.05, H - 0.2, -0.17), dark); // the cash drawer under the top, on the cashier side
+  own(new THREE.BoxGeometry(0.4, 0.1, 0.32).translate(px - 0.05, H - 0.2, -0.155), dark); // the cash drawer under the top, its front proud of the cashier side
   const gx = -W / 2 + 0.3; own(new THREE.BoxGeometry(0.5, 0.01, D * 0.8).translate(gx, H - 0.08, cz), steel); for (const e of [-1, 1]) own(new THREE.BoxGeometry(0.01, 0.12, D * 0.8).translate(gx + e * 0.25, H - 0.02, cz), steel); // the bagging well
 }
 DETAIL.checkout = [];
@@ -15133,8 +15133,8 @@ function easelGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, wood = new THREE.MeshStandardMaterial({ color: 0xc8a06a, roughness: 0.7 }), cv = new THREE.MeshStandardMaterial({ color: 0xf6f3ec, roughness: 0.95 }), lean = 0.12;
   const top = new V3(0, H, cz + 0.04), fz = cz + D * 0.22;
   for (const s of [-1, 1]) own(cylAt(new V3(s * W * 0.42, 0, fz), top.clone().add(new V3(s * 0.02, -0.02, 0)), 0.016), wood); // the front legs
-  own(cylAt(new V3(0, 0, -D + 0.04), new V3(0, H * 0.78, cz + 0.02), 0.014), wood); // the back leg
   const mz = (y) => fz + (top.z - fz) * (y / H) + 0.025; own(cylAt(new V3(0, 0.3, mz(0.3)), new V3(0, H + 0.08, mz(H) ), 0.018), wood); // the mast
+  own(cylAt(new V3(0, 0, -D + 0.04), new V3(0, H * 0.78, mz(H * 0.78) - 0.02), 0.014), wood); // the back leg, hinged on the mast's back
   const ly = Math.min(0.85, H * 0.48), cw = Math.min(W * 0.95, 0.6), ch = Math.min(H - ly - 0.12, cw * 1.25);
   own(new THREE.BoxGeometry(W * 0.9, 0.02, 0.07).translate(0, ly, mz(ly) + 0.03), wood); // the ledge
   const g = new THREE.BoxGeometry(cw, ch, 0.025).translate(0, ch / 2, 0); g.applyMatrix4(new THREE.Matrix4().makeRotationX(-lean)); g.translate(0, ly + 0.01, mz(ly) + 0.045); own(g, cv); // the canvas, leaning back with the mast
@@ -15203,7 +15203,7 @@ function animalGeo(group, W, D, H) {
     else if (A.ear === 'pig') own(new THREE.ConeGeometry(hr * 0.42, hr * 0.7, 3).scale(1, 1, 0.35).rotateZ(-0.9).translate(hx + hr * 0.2, hy + hr * 0.85, cz + s * hr * 0.55), fur); }
   if (A.ear === 'cow') ell(bL * 0.09, bH * 0.14, bz * 0.3, bx - bL * 0.22, legH + bH * 0.02, 0, new THREE.MeshStandardMaterial({ color: 0xe8b2ab, roughness: 0.6 }), 14); // the udder
   // the tail, off the rump
-  const rx = bx - bL / 2 * 0.95, ry = by + bH * 0.25, tr = Math.max(0.006, A.legR * H * (A.tail === 'plume' ? 0.9 : 0.55));
+  const rx = bx - bL / 2 * 0.8, ry = by + bH * 0.25, tr = Math.max(0.006, A.legR * H * (A.tail === 'plume' ? 0.9 : 0.55));
   const path = { curl: [[0, 0], [-0.4, 0.8], [0.2, 1.4], [0.8, 1.1]], up: [[0, 0], [-0.6, 0.5], [-0.7, 1.6], [-0.4, 2.6]], plume: [[0, 0], [-0.8, 0.2], [-1.6, -0.1], [-2.2, -0.6]], straight: [[0, 0], [-1, -0.2], [-2, -0.5]], hair: [[0, 0], [-0.4, -0.6], [-0.5, -1.8], [-0.45, -3.2]] }[A.tail];
   const ts = A.tail === 'hair' ? bH * 0.5 : A.tail === 'curl' ? bH * 0.3 : bH * 0.33, pts = path.map(([u, v]) => new V(rx + u * ts, ry + v * ts, cz));
   own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, tr * (A.tail === 'hair' ? 1.4 : 1), 10), A.tail === 'hair' ? new THREE.MeshStandardMaterial({ color: A.c2 || A.c, roughness: 1 }) : fur);
