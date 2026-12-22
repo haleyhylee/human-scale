@@ -300,7 +300,7 @@ function scratchGeo(group, W, D, H) {
   for (const sx of [-1, 1]) { const g = new THREE.ExtrudeGeometry(sh, { depth: t, bevelEnabled: false, curveSegments: 1 }); g.rotateY(-Math.PI / 2); g.translate(sx > 0 ? W / 2 : -W / 2 + t, 0, 0); g.computeVertexNormals(); own(g, mats.foam); } // the two side panels
   const cg = new THREE.ExtrudeGeometry(sh, { depth: W - 2 * t, bevelEnabled: false, curveSegments: 1 }); cg.rotateY(-Math.PI / 2); cg.translate(W / 2 - t, 0, 0); cg.computeVertexNormals();
   { const uv = cg.attributes.uv, p = cg.attributes.position; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 0.06, -p.getZ(i) / 0.016); } own(cg, core(1, 1)); // the core between them, its flutes across the length
-  group.userData.palmPt = new V3(0, prof(0.5) + 0.002, -D / 2);
+  group.userData.palmPt = new V3(0, H + 0.003, -0.05); // on the near crest: a flat palm in the dip would put its fingers into the rising slope
 }
 function litterGeo(group, W, D, H) {
   const own = meshIn(group), M = gMats(), cz = -D / 2, hood = (S.style || 'hood') === 'hood', th = hood ? Math.min(0.16, H * 0.38) : H, pale = new THREE.MeshStandardMaterial({ color: 0xeeebe4, roughness: 0.6 });
