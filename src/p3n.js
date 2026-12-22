@@ -1408,6 +1408,10 @@ function stepmillGeo(group, W, D, H) {
     const a = new V3(xs, 0.08 + 3 * rise + 0.1, -0.35), b = new V3(xs, 1.25, -0.45), c = new V3(xs, 1.25, -0.05); own(cylAt(a, b, 0.016), m.dark); own(cylAt(b, c, 0.016), m.dark); own(new THREE.SphereGeometry(0.016, 14, 10).translate(b.x, b.y, b.z), m.dark); own(new THREE.SphereGeometry(0.016, 14, 10).translate(c.x, c.y, c.z), m.dark); } // the handrails, forward to the climber's hands
   const con = new THREE.Group(); con.position.set(0, H - 0.3, -0.78); con.rotation.x = deg(35); own(cylAt(new V3(0, H - 0.22, -D + 0.12), new V3(0, H - 0.31, -0.79), 0.03), mats.foam); group.add(con); const co = meshIn(con); co(new RoundedBoxGeometry(sw, 0.05, 0.24, 3, 0.012), mats.foam); co(new THREE.BoxGeometry(0.24, 0.004, 0.12).translate(0, 0.026, -0.02), new THREE.MeshStandardMaterial({ color: 0x0f1012, roughness: 0.3, emissive: 0x16303a, emissiveIntensity: 0.6 })); co(new THREE.CylinderGeometry(0.018, 0.018, 0.008, 24).translate(0, 0.028, 0.1), new THREE.MeshStandardMaterial({ color: 0x3cb371, roughness: 0.4 }));
   own(new RoundedBoxGeometry(0.12, H - 0.2, 0.1, 3, 0.02).translate(0, (H - 0.2) / 2, -D + 0.12), mats.foam); // the column up to the console
+  { const zb = z0 - 3 * run, ht = 0.08 + 3 * rise + 0.1, L = zb - (-D + 0.02); // behind the top step: the housing over the turning stair and its drive, closed up between the sides
+    own(new RoundedBoxGeometry(sw + 0.02, ht - 0.08, L, 3, 0.02).translate(0, 0.08 + (ht - 0.08) / 2, zb - L / 2), mats.foam);
+    own(new RoundedBoxGeometry(sw + 0.04, 0.05, 0.14, 2, 0.015).translate(0, ht - 0.025, zb + 0.03), m.dark); // its hood lip over the top step, where the stair turns in
+    own(new RoundedBoxGeometry(sw - 0.04, 0.012, L - 0.06, 2, 0.004).translate(0, ht + 0.006, zb - 0.03 - (L - 0.06) / 2), m.dark); } // a dark tread mat on its top
   con.updateMatrix(); group.userData.ctrlPt = new V3(0, 0.03, 0.1).applyMatrix4(con.matrix); group.userData.ctrlTilt = deg(55);
   group.userData.standOn = { y: 0.08 + 2 * rise, z: z0 - run - run / 2 }; // on the second step
 }
