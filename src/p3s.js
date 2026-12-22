@@ -413,6 +413,7 @@ function notebookGeo(group, W, D, H) {
 }
 DETAIL.notebook = [{ k: 'pen', ko: '펜', en: 'Pen', opts: [['ball', '볼펜', 'Ballpoint'], ['pencil', '연필', 'Pencil'], ['fountain', '만년필', 'Fountain']], def: 'ball' }];
 NEWK.add('notebook'); NEWGEO.notebook = notebookGeo;
+DETAIL.vr = (DETAIL.vr || []).concat([{ k: 'vrctl', ko: '컨트롤러', en: 'Controllers', opts: [['on', '손에 들기', 'In hands'], ['off', '없음', 'None']], def: 'on' }]);
 NEWK.add('ballfield'); NEWK.add('reformer'); Object.assign(NEWGEO, { ballfield: ballfieldGeo, reformer: reformerGeo });
 NEWK.add('checkout'); NEWK.add('delivbot'); NEWK.add('easel'); Object.assign(NEWGEO, { checkout: checkoutGeo, delivbot: delivbotGeo, easel: easelGeo });
 NEWK.add('softbox'); NEWK.add('cakedome'); NEWK.add('showcase'); NEWK.add('bookstand');

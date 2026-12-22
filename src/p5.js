@@ -1217,6 +1217,19 @@ function paperBallMesh() { // a crumpled sheet of paper, about 6cm across
   for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const k = 1 + 0.16 * Math.sin(v.x * 211 + v.y * 137) * Math.cos(v.z * 173 - v.x * 59); p.setXYZ(i, v.x * k, v.y * k, v.z * k); }
   g.computeVertexNormals(); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xf2efe8, roughness: 0.95, flatShading: true })); m.castShadow = true; return m;
 }
+let vrCtlMesh = null; // a VR controller in each fist: the grip through the hand, the tracking ring arched over the knuckles, a thumbstick on its face
+function vrCtlStep() {
+  const on = typeof vrCtl === 'function' && vrCtl() && human.visible;
+  if (!on) { if (vrCtlMesh) { vrCtlMesh.forEach((m) => m.parent && m.parent.remove(m)); vrCtlMesh = null; } return; }
+  if (!vrCtlMesh) { const dk = new THREE.MeshStandardMaterial({ color: 0x2a2b2f, roughness: 0.55 }), lt = new THREE.MeshStandardMaterial({ color: 0xe9e9ea, roughness: 0.45 });
+    vrCtlMesh = [0, 1].map((i) => { const g = new THREE.Group(), add = (geo, m) => { const x = new THREE.Mesh(geo, m); x.castShadow = true; g.add(x); return x; }; const sd = i === 0 ? 1 : -1;
+      add(new THREE.CylinderGeometry(0.016, 0.014, 0.11, 18).rotateX(Math.PI / 2), lt); // the grip, across the fist (along z)
+      add(new THREE.CylinderGeometry(0.02, 0.02, 0.016, 20).rotateX(Math.PI / 2).translate(0, 0, 0.062), dk); // the face with the stick, out past the thumb
+      add(new THREE.CylinderGeometry(0.003, 0.003, 0.01, 8).rotateX(Math.PI / 2).translate(0, 0, 0.074), dk); add(new THREE.SphereGeometry(0.0055, 10, 8).translate(0, 0, 0.08), dk);
+      const ring = new THREE.TorusGeometry(0.045, 0.006, 8, 32, Math.PI * 1.25); ring.rotateY(Math.PI / 2); ring.rotateX(-0.3); ring.translate(0, 0.012, 0.075); add(ring, dk); // the tracking ring, out beyond the thumb side
+      g.userData.sd = sd; hands[i].g.add(g); return g; }); }
+  const HD = S.A.hd; vrCtlMesh.forEach((g, i) => { const sc = hands[i].g.scale.x || 1; g.scale.setScalar(1 / sc); g.position.set(g.userData.sd * (HD.palmT / 2 + 0.012), 0.92 * HD.palmLen, 0); g.rotation.y = Math.PI; });
+}
 let stylusMesh = null;
 function stylusStep() { // a drawing tablet in use: its pen in the right hand, the nib on the surface
   const st = S.plan && S.plan.stylus && S.mode === 'use' ? S.plan.stylus : null;
@@ -1290,7 +1303,7 @@ function sportPropStep() {
   else if (SPORT.keeper) SPORT.keeper.visible = false;
 }
 function handThingStep() {
-  stylusStep(); sportPropStep();
+  stylusStep(); sportPropStep(); vrCtlStep();
   const plug = holder.userData.plug, ball = !!(S.plan && S.plan.ball), tap = S.source === 'box' && ball && S.mode === 'use' && S.plan && S.plan.kind === 'press';
   const want = anim.played && S.mode === 'use' && S.plan && S.plan.kind === 'press' && (plug || tap);
   if (!want) { if (handThing) { handThing.parent && handThing.parent.remove(handThing); handThing = null; } if (plug) plug.visible = false; return; }
