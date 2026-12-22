@@ -499,6 +499,9 @@ DETAIL.cutter = [MAT_ROW];
 const KTOOL_HL = { chef: 0.125, cleaver: 0.12, paring: 0.095, ladle: 0.13, turner: 0.13 }; // handle lengths
 const ktoolLay = (W, D, H) => { const st = S.style || 'chef', hl = Math.min(KTOOL_HL[st] || 0.12, H * 0.5); return { hw: st === 'ladle' || st === 'turner' ? 0.026 : 0.024, hd: st === 'paring' ? 0.016 : 0.02, hc: hl * 0.5, hl }; };
 GRIP_LAYS.ktool = ktoolLay;
+GRIP_LAYS.whistle = (W, D, H) => ({ hw: W, hd: H, hc: H / 2 });
+GRIP_LAYS.megaph = (W, D, H) => ({ hw: 0.03, hd: 0.036, hc: (H - W / 2 - (W / 2) * 0.42 * 0.6) * 0.5 });
+
 function ktoolGeo(group, W, D, H) {
   const own = meshIn(group), st = S.style || 'chef', cz = -D / 2, L = ktoolLay(W, D, H), hl = L.hl, steelB = new THREE.MeshStandardMaterial({ color: 0xcfd4d8, roughness: 0.32, metalness: 0.45, side: THREE.DoubleSide });
   const rivet = new THREE.MeshStandardMaterial({ color: 0xc8ccd0, roughness: 0.3, metalness: 0.8 });

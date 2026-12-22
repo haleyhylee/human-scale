@@ -392,6 +392,48 @@ function bgloveGeom(W, D, H, mirror) {
 }
 function bgloveGeo(group, W, D, H) { const own = meshIn(group); BGL_PUNCH = 0; group.userData.canopy = { a: 0, dur: 0.8, afterReach: true, set(e) { BGL_PUNCH = e >= (this.le ?? 0) ? Math.sin(Math.PI * e) ** 1.5 : 0; this.le = e; } }; /* Play: the straight right goes out and comes back (only on the way in, not again when Play is undone) */ own(bgloveGeom(W, D, H, false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, side: THREE.DoubleSide })); } // the right glove; the left is put on the left fist each frame
 DETAIL.bglove = [];
+/* a pea whistle: the round drum at the far end, the mouthpiece running back to the lips along its top, the sound window cut in its top, a ring for the lanyard */
+function whistleGeo(group, W, D, H) {
+  const own = meshIn(group), r = H / 2, dk = new THREE.MeshStandardMaterial({ color: 0x1c1d20, roughness: 0.6 });
+  own(new THREE.CylinderGeometry(r, r, W, 32).rotateZ(Math.PI / 2).translate(0, r, -r), mats.foam); // the drum
+  own(new RoundedBoxGeometry(W * 0.86, H * 0.42, D - r, 3, 0.003).translate(0, H - H * 0.21, -r - (D - r) / 2), mats.foam); // the mouthpiece along the top
+  own(new THREE.BoxGeometry(W * 0.6, 0.0015, H * 0.3).translate(0, H + 0.0002, -r * 1.25), dk); // the sound window
+  own(new THREE.BoxGeometry(W * 0.5, H * 0.14, 0.001).translate(0, H - H * 0.21, -D - 0.0002), dk); // the slot at the lips
+  own(new THREE.TorusGeometry(0.0055, 0.0014, 8, 20).rotateY(Math.PI / 2).translate(0, r * 0.9, 0.004), mats.metal); // the lanyard ring
+}
+DETAIL.whistle = [MAT_ROW];
+/* a hand megaphone: the flared horn at the front, the body with the speaker behind it, the mouthpiece with its rubber rim at the back toward the lips, a pistol grip under its middle with the talk trigger, a siren button on top */
+function megaphGeo(group, W, D, H) {
+  const own = meshIn(group), R = W / 2, ay = H - R, cz = -D / 2, white = new THREE.MeshStandardMaterial({ color: 0xf2f2ef, roughness: 0.5 }), dk = new THREE.MeshStandardMaterial({ color: 0x1c1d20, roughness: 0.55 });
+  const zb = -D * 0.46, zm = -D * 0.8, rb = R * 0.42, rm = R * 0.3;
+  const pts = []; for (let k = 0; k <= 24; k++) { const t = k / 24, z = t * zb, rr = rb + (R - rb) * Math.pow(1 - t, 2.2); pts.push(new THREE.Vector2(rr, z)); } // the horn flaring out to its mouth
+  { const g = new THREE.LatheGeometry(pts, 48); g.rotateX(Math.PI / 2); g.translate(0, ay, 0); g.applyMatrix4(new THREE.Matrix4().makeScale(1, 1, 1)); own(g, new THREE.MeshStandardMaterial({ color: white.color, roughness: 0.5, side: THREE.DoubleSide })); }
+  { const pz = pts.map((v) => new THREE.Vector2(v.x, -v.y)); } // (the horn is open: its inside shows)
+  own(new THREE.TorusGeometry(R, 0.004, 8, 48).translate(0, ay, -0.002), mats.foam); // the rim round its mouth
+  own(new THREE.CircleGeometry(rb * 0.98, 32).translate(0, ay, zb + 0.002), dk); // the speaker deep in the horn
+  own(new THREE.CylinderGeometry(rb, rb, zb - zm, 40).rotateX(Math.PI / 2).translate(0, ay, (zb + zm) / 2), mats.foam); // the body
+  own(new THREE.CylinderGeometry(rm * 0.75, rb * 0.95, D + zm, 32).rotateX(Math.PI / 2).translate(0, ay, (zm - D) / 2), mats.foam); // tapering to the mouthpiece
+  own(new THREE.TorusGeometry(rm * 0.78, 0.007, 10, 32).translate(0, ay, -D + 0.006), dk); own(new THREE.CircleGeometry(rm * 0.7, 28).rotateY(Math.PI).translate(0, ay, -D + 0.004), new THREE.MeshStandardMaterial({ color: 0x3a3c40, roughness: 0.9 })); // the rubber rim and the mic grille at the lips
+  const hy0 = 0.004, hy1 = ay - rb * 0.6; own(new RoundedBoxGeometry(0.03, hy1 - hy0, 0.036, 3, 0.012).translate(0, (hy0 + hy1) / 2, cz), dk); // the pistol grip under its middle
+  own(new RoundedBoxGeometry(0.012, 0.03, 0.012, 2, 0.004).translate(0, hy1 - 0.03, cz + 0.022), mats.foam); // the talk trigger under the forefinger
+  own(new RoundedBoxGeometry(0.03, 0.01, 0.05, 2, 0.004).translate(0, ay + rb + 0.003, (zb + zm) / 2), dk); own(new THREE.CylinderGeometry(0.006, 0.006, 0.004, 16).translate(0, ay + rb + 0.009, (zb + zm) / 2 - 0.01), new THREE.MeshStandardMaterial({ color: 0xd33b2c, roughness: 0.4 })); // the switch panel, its siren button
+  own(new THREE.TorusGeometry(0.012, 0.003, 6, 16, Math.PI).rotateY(Math.PI / 2).translate(0, hy1 - 0.035, cz + 0.026), dk); // the trigger guard
+}
+DETAIL.megaph = [MAT_ROW];
+/* thundersticks: an inflatable tube through the fist, most of it up past the thumb, rounded at both ends, a heat-sealed seam down its length */
+function thunderGeom(W, D, H, mirror) {
+  const HD = S.A ? S.A.hd : null, V = V3, tz = mirror ? -1 : 1, r = Math.min(W, D) / 2;
+  let c = new V(0, 0, 0), dir = new V(0, 1, 0);
+  if (HD && S.plan && S.plan.hp && typeof fingerPts === 'function') { const F = fingerPts(HD, S.plan.hp), ring = []; F.slice(0, 4).forEach((d) => d.forEach((p) => ring.push(new V(p.x, p.y, p.z * tz)))); const m = ring.reduce((a, p) => a.add(p), new V()).multiplyScalar(1 / ring.length); c = m.lerp(new V(HD.palmT / 2, HD.palmLen * 0.5, 0), 0.4); const th = F[4].reduce((a, p) => a + p.z * tz, 0) / F[4].length; dir = new V(0, 0, (Math.sign(th) || 1) * tz); } // the bore of the fist and which way the thumb is
+  const sq = 0.82, rr = r * sq; // squeezed a little where the fingers close on it
+  const pts = [], L0 = -0.045, L1 = H + L0, nb = 10; for (let k = 0; k <= nb; k++) { const a = (k / nb) * Math.PI / 2; pts.push(new THREE.Vector2(r * Math.sin(a), L0 + r - r * Math.cos(a))); } for (let k = 1; k <= 40; k++) { const y = L0 + r + (k / 40) * (L1 - L0 - 2 * r), w = 1 - 0.55 * Math.exp(-(((y - 0.01) / 0.045) ** 2)); pts.push(new THREE.Vector2(r * w, y)); } for (let k = 1; k <= nb; k++) { const a = Math.PI / 2 - (k / nb) * Math.PI / 2; pts.push(new THREE.Vector2(r * Math.sin(a), L1 - r + r * Math.cos(a))); }
+  const g = new THREE.LatheGeometry(pts, 32); const seam = new THREE.CylinderGeometry(0.0015, 0.0015, L1 - L0 - 2 * r, 6).translate(r * 0.99, (L0 + L1) / 2, 0); const I4 = new THREE.Matrix4(), gs = mergeGeo([[g, I4], [seam, I4]]);
+  const q = new THREE.Quaternion().setFromUnitVectors(new V(0, 1, 0), dir); gs.applyQuaternion(q); gs.translate(c.x + r * 0.15, c.y, c.z); return gs;
+}
+let THB = 0; // how far the two thundersticks have swung together (0 apart to 1 touching)
+function thunderGeo(group, W, D, H) { const own = meshIn(group); THB = 0; group.userData.canopy = { a: 0, dur: 1.8, afterReach: true, set(e) { THB = e >= (this.le ?? 0) ? Math.sin(3 * Math.PI * e) ** 2 : 0; this.le = e; } }; /* Play: bang, bang, bang */ own(thunderGeom(W, D, H, false), new THREE.MeshPhysicalMaterial({ color: mats.foam.color, roughness: 0.25, clearcoat: 0.6 })); } // the right one; the left is put in the left fist each frame
+DETAIL.thunder = [];
+NEWK.add('whistle'); NEWK.add('megaph'); NEWK.add('thunder'); Object.assign(NEWGEO, { whistle: whistleGeo, megaph: megaphGeo, thunder: thunderGeo });
 NEWK.add('bglove'); NEWGEO.bglove = bgloveGeo;
 /* a heavy punching bag hung from its stand: an L frame (base on the floor with weight plates, the upright at the back, the boom out over the bag), four chains to a swivel, the leather bag (the product colour) with its seams and bottom ring; Play: it swings back from a punch */
 function heavybagGeo(group, W, D, H) {

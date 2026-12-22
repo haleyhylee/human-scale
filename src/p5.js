@@ -276,7 +276,7 @@ function segSet(id, key, val) { for (const b of $(id).children) b.setAttribute('
 function setNum(id, v) { const el = $(id); if (document.activeElement !== el) el.value = v; }
 
 let dimR = null;
-const NO_CTRL = new Set(['mailbox', 'bglove', 'heavybag', 'bring', 'booth', 'tocup', 'racket', 'crate', 'skateboard', 'ski', 'pingpong', 'tennis', 'hoop', 'goal', 'boneph', 'earhook', 'earbud', 'umbrella', 'console', 'ladder', 'cardterm', 'beer', 'pet', 'servebot', 'dishwasher', 'lightswitch', 'atm', 'parkpay', 'vending', 'elevcall', 'doorlock', 'kiosk', 'book', 'frame', 'banner', 'aboard', 'signstand', 'snowman', 'teddy', 'pan', 'pot', 'kettle', 'cushion', 'pencase', 'lipstick', 'tube', 'cream', 'plate', 'dish', 'bowl', 'jar', 'plinthp', 'wallac', 'window', 'pendant', 'armlamp', 'monitor', 'pillow', 'shelf', 'dmirror', 'tv', 'ledmask']); // nothing on them to press: no controls section at all
+const NO_CTRL = new Set(['whistle', 'megaph', 'thunder', 'mailbox', 'bglove', 'heavybag', 'bring', 'booth', 'tocup', 'racket', 'crate', 'skateboard', 'ski', 'pingpong', 'tennis', 'hoop', 'goal', 'boneph', 'earhook', 'earbud', 'umbrella', 'console', 'ladder', 'cardterm', 'beer', 'pet', 'servebot', 'dishwasher', 'lightswitch', 'atm', 'parkpay', 'vending', 'elevcall', 'doorlock', 'kiosk', 'book', 'frame', 'banner', 'aboard', 'signstand', 'snowman', 'teddy', 'pan', 'pot', 'kettle', 'cushion', 'pencase', 'lipstick', 'tube', 'cream', 'plate', 'dish', 'bowl', 'jar', 'plinthp', 'wallac', 'window', 'pendant', 'armlamp', 'monitor', 'pillow', 'shelf', 'dmirror', 'tv', 'ledmask']); // nothing on them to press: no controls section at all
 /* slider range and step that suit the product's size: 1 mm for hand-held things, 5 mm for appliances, 10 mm for furniture */
 const dimScale = (big) => (big <= 1000 && rowProp() ? { min: 1, max: 1000, step: 1 } /* mockup solids: up to a metre on the slider */ : big <= 300 ? { min: 1, max: 300, step: 1 } : big <= 1000 ? { min: 10, max: 1500, step: 5 } : big <= 3000 ? { min: 10, max: 3000, step: 10 } : big <= 30000 ? { min: 100, max: 30000, step: 50 } : { min: 1000, max: 150000, step: 100 });
 const RING_DIMS = { w: { min: 1, max: 12, step: 0.5 }, d: { min: 0.8, max: 4, step: 0.1 }, h: { min: 0, max: 12, step: 0.5 } };
@@ -1221,10 +1221,10 @@ function paperBallMesh() { // a crumpled sheet of paper, about 6cm across
 }
 let gloveL = null; // the left boxing glove, on the left fist
 function gloveStep() {
-  const on = S.source === 'box' && S.look === 'bglove' && S.plan && S.plan.kind === 'guard' && human.visible;
+  const th = S.look === 'thunder', on = S.source === 'box' && (S.look === 'bglove' || th) && S.plan && (S.plan.kind === 'guard' || S.plan.kind === 'bang') && human.visible;
   if (!on) { if (gloveL) { gloveL.parent && gloveL.parent.remove(gloveL); gloveL = null; } return; }
-  const key = [S.w, S.d, S.h, S.persona, mats.foam.color.getHex()].join();
-  if (!gloveL || gloveL.userData.key !== key) { if (gloveL) gloveL.parent && gloveL.parent.remove(gloveL); gloveL = new THREE.Mesh(bgloveGeom(S.w / 1000, S.d / 1000, S.h / 1000, true), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, side: THREE.DoubleSide })); gloveL.castShadow = true; gloveL.userData.key = key; hands[1].g.add(gloveL); }
+  const key = [S.look, S.w, S.d, S.h, S.persona, mats.foam.color.getHex()].join();
+  if (!gloveL || gloveL.userData.key !== key) { if (gloveL) gloveL.parent && gloveL.parent.remove(gloveL); gloveL = th ? new THREE.Mesh(thunderGeom(S.w / 1000 * S.scale, S.d / 1000 * S.scale, S.h / 1000 * S.scale, true), new THREE.MeshPhysicalMaterial({ color: mats.foam.color, roughness: 0.25, clearcoat: 0.6 })) : new THREE.Mesh(bgloveGeom(S.w / 1000, S.d / 1000, S.h / 1000, true), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, side: THREE.DoubleSide })); gloveL.castShadow = true; gloveL.userData.key = key; hands[1].g.add(gloveL); }
   const sc = hands[1].g.scale.x || 1; gloveL.scale.setScalar(1 / sc);
 }
 let vrCtlMesh = null; // a VR controller in each fist: the grip through the hand, the tracking ring arched over the knuckles, a thumbstick on its face

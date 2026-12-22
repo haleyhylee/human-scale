@@ -164,7 +164,7 @@ const floorFront = () => { if (S.source !== 'box' || !PUSHED.includes(S.look)) r
 const gapUse = (d) => { if (S.place !== 'floor' || viewDistOn() || isFurniture() || d < 0) return d; const ff = floorFront(), v = S.surf && S.surf.gapD != null ? S.surf.gapD / 1000 : Math.max(0, d - ff); GAP_NOW = v; return v + ff; }; // the distance shown and set is from the toes to what stands on the floor // a set distance, or the usual one
 const viewDist = () => (S.surf && S.surf.viewD ? S.surf.viewD / 1000 : APPLIANCE_GAP[S.look] || 1);
 const wallDist = () => (S.surf && S.surf.wallD ? S.surf.wallD / 1000 : S.source === 'box' && ['elevcall', 'doorlock', 'lightswitch'].includes(S.look) ? 0.3 : S.source === 'box' && ['showerH', 'showerR'].includes(S.look) ? 0.5 : S.source === 'box' && S.look === 'changer' ? dims().D + 0.05 : S.source === 'box' && S.look === 'troll' ? 0.3 : S.source === 'box' && S.look === 'shelf' ? dims().D + 0.35 : S.source === 'box' && S.look === 'frame' ? 1 : S.source === 'box' && S.look === 'tv' ? Math.max(1.2, ((PRESETS[S.pkey] && PRESETS[S.pkey].diag) || 65) * 0.0254 * 1.2) : Math.max(0.45, 1.1 * Math.max(rowExt().w, dims().H))); // from the wall to the person's toes (m)
-let VRX = -1, PALX = -1, BGL_PUNCH = 0; // BGL_PUNCH: how far out a boxing glove's straight right is (0 to 1 and back on Play)
+let VRX = -1, PALX = -1, BGL_PUNCH = 0, TBX = -1; // BGL_PUNCH: how far out a boxing glove's straight right is (0 to 1 and back on Play)
 const vrCtl = () => S.source === 'box' && S.look === 'vr' && S.place === 'head' && dv('vrctl') !== 'off'; // a VR headset worn, its two controllers held
 const carried = () => S.place === 'hand' || S.place === 'head' || S.place === 'back'; // held in the hands, or worn on the head or the back
 const setDown = () => S.source === 'box' && (S.shape === 'ring' || S.look === 'paper' || S.screen); // things that are held, or laid flat on the desk: a ring, a sheet, a phone, a tablet
@@ -6049,6 +6049,7 @@ function handKind() {
   if (box && (S.look === 'tote' || S.look === 'hobo' || S.look === 'shopbag' || S.look === 'brief' || S.look === 'kbell' || S.look === 'iron')) return 'hang';
   if (box && S.look === 'cast' && S.style === 'arm') return 'watch'; // an arm cast sits on the forearm as a watch does
   if (box && (S.look === 'syringe' || S.look === 'hfan' || GRIP_LAYS[S.look])) return 'grip';
+  if (box && S.look === 'thunder') return 'bang'; // thundersticks: one in each fist
   if (box && S.look === 'bglove') return 'guard'; // boxing gloves: on both fists, held up in guard
   if (box && S.look === 'watch') return 'watch'; // on the wrist // a bag hanging from the hand by its handles
   if (box && S.look === 'pouch') return 'clutch'; // a pouch carried at the side, the hand over it, its back against the hip
@@ -6517,6 +6518,7 @@ function planHands() {
     else if (kind === 'tube') S.plan = { kind: 'tube', hp: S.style === 'hula' ? { ...tubePose(), f: [0, 1, 2, 3].map((i) => [deg(40 + 3 * i), deg(70), deg(45)]), tm: new V3(0.2, 0.9, 0.1).normalize(), t: [deg(4), deg(6)] } : tubePose() }; /* a hula hoop's thin pipe: the fingers closed round it, not hooked through */
     else if (S.look === 'lightstick' && S.source === 'box') { const hh = P.H - P.W - 0.025 * S.scale; S.plan = objectGrip(HD, { W: P.W * 0.42, D: P.D * 0.42, H: P.H }, true, 0.5 - (hh * 0.45) / P.H); S.plan.lsW = P.W; } // the fist closed round the handle, under the globe
     else if (kind === 'watch') S.plan = { kind: 'watch', hp: restPose() };
+    else if (kind === 'bang') S.plan = { kind: 'bang', hp: objectGrip(HD, { W: 0.05, D: 0.05, H: 0.1 }, true, 0.5).hp }; // a fist round each inflated stick
     else if (kind === 'guard') S.plan = { kind: 'guard', hp: objectGrip(HD, { W: 0.018, D: 0.018, H: 0.1 }, true, 0.5).hp }; // a fist closed tight inside each glove
     else if ((S.look === 'mic' || S.look === 'trophy') && S.source === 'box') { const g = heldStem(P); S.plan = objectGrip(HD, { W: g.w, D: g.w, H: P.H }, true, 0.5 - g.hc / P.H); S.plan.swap = false; } // the fist round the handle or the stem
     else if ((S.look === 'syringe' || S.look === 'hfan' || GRIP_LAYS[S.look]) && S.source === 'box') { const g = (GRIP_LAYS[S.look] || (S.look === 'hfan' ? hfanLay : syringeLay))(P.W, P.D, P.H); S.plan = objectGrip(HD, { W: g.hw, D: g.hd, H: P.H }, true, 0.5 - g.hc / P.H); S.plan.swap = false; } // the fist round the barrel, round the fan's foot
@@ -6938,6 +6940,9 @@ function handGoal(plan, s, P, sh) {
     case 'guard': { const pk = S.mode === 'use' ? BGL_PUNCH : 0, sx = (right ? P.shR : P.shL || P.shR).x, lead = !right; /* the left fist forward, the right by the chin; on Play the right throws a straight punch and comes back */
       const W = new V3(sx * 0.42 + (right ? pk * -sx * 0.4 : 0), P.shR.y + 0.08 + (right ? -pk * 0.06 : 0), P.shR.z + (lead ? 0.26 : 0.13) + (right ? pk * (A.upperArm + A.forearm) * 0.62 : 0));
       return { F: handFrame(new V3(-s * 0.55, -0.1, -0.85), new V3(s * 0.12, 0.72 - (right ? pk * 0.6 : 0), 0.6 + (right ? pk * 0.5 : 0))), W, pole: new V3(s * 0.45, -1, -0.15), hp: plan.hp }; }
+    case 'bang': { const b = S.mode === 'use' ? THB : 0, sx = (right ? P.shR : P.shL || P.shR).x; /* both fists up in front of the face, the sticks in a V; on Play they swing in and the sticks clap together */
+      const W = new V3(sx * (0.76 - b * 0.56), P.shR.y + 0.1 - b * 0.03, P.shR.z + 0.2 * A.H / 1.7 + 0.16);
+      return { F: handFrame(new V3(TBX * s, 0.22 - b * 0.55, 0), new V3(-s * 0.15, 0.25, 1)), W, pole: new V3(s * 0.6, -1, -0.2), hp: plan.hp }; }
     case 'vrctl': return { F: handFrame(new V3(s * VRX, 0, 0), new V3(s * 0.12, -0.25, 1)), W: new V3((right ? P.shR : P.shL || P.shR).x + s * 0.03, P.shR.y - 0.36, P.shR.z + 0.3), pole: new V3(s * 0.8, -1, -0.2), hp: plan.hp };
     case 'ring': return right ? { F: handFrame(new V3(0.1, 0, -1), new V3(0.3, 1, 0.12)), W: new V3(P.shR.x + 0.05, P.shR.y - 0.12, P.shR.z + 0.3), pole: new V3(-0.6, -1, 0.1), hp: plan.hp } : null;
     case 'grab': if (right && sh.distanceTo(plan.grab.W) > A.reach * 0.97) return null; // out of reach (on the floor): the hand hangs open like the other, not a fist in the air
@@ -7097,7 +7102,7 @@ function dryHold(plan, g, P) {
 }
 /* a mic up to the lips, a trophy shown in front of the chest: Play */
 const heldStem = (P) => (S.look === 'mic' ? { w: P.W * 0.6, hc: (P.H - P.W) * 0.42 } : (() => { const nb = dv('tbase') === 'off', y0b = nb ? 0.006 * S.scale : P.H * 0.17, hc = y0b + 0.047 * (S.A ? S.A.H / 1.7 : 1), R = Math.min(P.W * 0.3, P.D / 2), r0 = 0.0156 * Math.min(1.6, S.scale), y0 = nb ? 0.006 * S.scale : P.H * 0.17; return { w: 2 * (r0 + (R - r0) * ((hc - y0) / (P.H - y0)) ** 2.2), hc }; })()); // the fist round the trophy's taper, as thick as it is there
-const showing = () => S.source === 'box' && (S.look === 'mic' || S.look === 'trophy' || S.look === 'shaver' || S.look === 'magnif') && S.place === 'hand' && !!S.plan && S.plan.kind === 'grip';
+const showing = () => S.source === 'box' && (S.look === 'whistle' || S.look === 'megaph' || S.look === 'mic' || S.look === 'trophy' || S.look === 'shaver' || S.look === 'magnif') && S.place === 'hand' && !!S.plan && S.plan.kind === 'grip';
 function holdAt(plan, Xp, Yp, Zp, pp, at) { // the hand that puts product point pp (product frame) at 'at' (body frame), the product turned to Xp Yp Zp
   const O = at.clone().addScaledVector(Xp, -pp.x).addScaledVector(Yp, -pp.y).addScaledVector(Zp, -pp.z);
   const Mh = new THREE.Matrix4().makeBasis(Xp, Yp, Zp).setPosition(O).multiply(handToProduct(plan).invert()), W = new V3(), q = new THREE.Quaternion();
@@ -7117,6 +7122,11 @@ function jawSkin(P, up, fwd, side, d) {
 } // the jaw point (fractions of the head height: down, forward, to the side), the skin's outward normal there, how far the shaver's head leans onto it
 function showGoal(plan, P) {
   const D3 = dims(), up = P.neckDir.clone().normalize(), fwd = P.headFwd.clone().setY(0).normalize(), side = new V3(Math.sign(P.shR.x) || -1, 0, 0), o = anim.osc || 0;
+  if (S.look === 'whistle' || S.look === 'megaph') { // its mouthpiece to the lips, pointing straight out ahead: a whistle level, a megaphone a touch up
+    const Yp = UP.clone().addScaledVector(fwd, S.look === 'megaph' ? -0.12 : 0).normalize(), Zp = fwd.clone().addScaledVector(Yp, -fwd.dot(Yp)).normalize(), Xp = new V3().crossVectors(Yp, Zp);
+    const my = S.look === 'whistle' ? D3.H * 0.79 : D3.H - D3.W / 2;
+    return holdAt(plan, Xp, Yp, Zp, new V3(0, my, -D3.D), mouthPoint(P).addScaledVector(fwd, S.look === 'megaph' ? 0.012 : 0.004));
+  }
   if (S.look === 'mic') { // the grille just off the lips, the mic tipped up toward them, nodding a little as one sings
     const Yp = UP.clone().multiplyScalar(MICT.u).addScaledVector(fwd, -MICT.f).addScaledVector(side, -0.1).normalize(), Xp = new V3().crossVectors(Yp, fwd).normalize(), Zp = new V3().crossVectors(Xp, Yp);
     const at = mouthPoint(P).addScaledVector(fwd, 0.035 + D3.W / 2).addScaledVector(up, -0.012 + 0.006 * o);
@@ -7138,7 +7148,7 @@ function showGoal(plan, P) {
   return holdAt(plan, Xp, Yp, Zp, new V3(0, heldStem(D3).hc, -D3.D / 2), at);
 }
 function showHold(plan, g, P) {
-  const d = ((S.look === 'mic' || S.look === 'shaver') && S.mode === 'use') || S.look === 'magnif' ? 1 : anim.show; // a magnifier: always held up at its 45° // a mic: always up at the lips, as a singer holds one; a shaver on the jaw
+  const d = ((S.look === 'mic' || S.look === 'shaver' || S.look === 'megaph') && S.mode === 'use') || S.look === 'magnif' ? 1 : anim.show; // a magnifier: always held up at its 45° // a mic: always up at the lips, as a singer holds one; a shaver on the jaw
   if (!(d > 0) || !showing()) return g;
   const t = showGoal(plan, P), s = Math.sign(P.shR.x) || -1;
   return { F: { q: g.F.q.clone().slerp(t.q, d) }, W: g.W.clone().lerp(t.W, d), pole: g.pole.clone().lerp(S.look === 'mic' ? new V3(s * 0.3, -1, 0.2) : S.look === 'magnif' ? new V3(s * 0.5, -1, -0.1) : new V3(s * 0.8, -0.3, 0.1), d), hp: g.hp };
@@ -7272,7 +7282,7 @@ function placeExtras(pose) {
     product.position.copy(human.localToWorld(pose.P.neckBase.clone()));
     product.quaternion.copy(human.quaternion); holder.scale.setScalar(1);
   }
-  if (S.place === 'hand' && plan && plan.kind === 'guard') { hr.updateMatrixWorld(true); const q = new THREE.Quaternion(), pv = new V3(), sc = new V3(); hr.matrixWorld.decompose(pv, q, sc); product.position.copy(pv); product.quaternion.copy(q); holder.scale.setScalar(1); } // the right glove on the right fist (the left one is put on the left fist each frame)
+  if (S.place === 'hand' && plan && (plan.kind === 'guard' || plan.kind === 'bang')) { hr.updateMatrixWorld(true); const q = new THREE.Quaternion(), pv = new V3(), sc = new V3(); hr.matrixWorld.decompose(pv, q, sc); product.position.copy(pv); product.quaternion.copy(q); holder.scale.setScalar(1); } // the right glove on the right fist (the left one is put on the left fist each frame)
   if (S.place === 'hand' && plan && plan.kind === 'watch') { // on the wrist, a little up the forearm, the case on its back
     const e = hr.matrixWorld.elements, ar = arms && arms[0], el = ar ? human.localToWorld(ar.el.clone()) : null, wr = ar ? human.localToWorld(ar.wr.clone()) : hr.localToWorld(new V3());
     const axis = el ? wr.clone().sub(el).normalize() : new V3(e[4], e[5], e[6]).normalize(), zp = new V3(-e[0], -e[1], -e[2]); // the band goes round the forearm, not the hand
