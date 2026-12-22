@@ -56,7 +56,7 @@ function castGeo(group) { const st = S.style; if (st === 'leg') castLegGeo(group
 DETAIL.cast = [{ k: 'sling', ko: '팔걸이(목에 걸기)', en: 'Arm sling', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on', show: () => S.style === 'arm' }, { k: 'slingC', ko: '슬링 색상', en: 'Sling colour', opts: [['sky', '하늘', 'Sky blue'], ['char', '차콜', 'Charcoal'], ['navy', '네이비', 'Navy'], ['beige', '베이지', 'Beige']], def: 'sky', show: () => S.style === 'arm' && dv('sling') !== 'off' }, MAT_ROW];
 
 /* a syringe: a clear barrel with printed graduations, a finger flange, the plunger rod and its thumb pad, a needle hub and a capped needle */
-const syringeLay = (W, D, H) => ({ hw: 0.016, hd: 0.016, hc: H * 0.6 }); // the fist round the barrel above the flange
+const syringeLay = (W, D, H) => { const b = Math.max(0.008, Math.min(W, D) * 0.64 + 0.002); return { hw: b, hd: b, hc: H * 0.6 }; }; // the fist round the barrel above the flange, as thick as the barrel // the fist round the barrel above the flange
 function syringeGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, r = Math.min(W, D) * 0.32, bL = H * 0.5, b0 = H * 0.28; // the barrel from b0 up
   own(new THREE.CylinderGeometry(r, r, bL, 24, 1, true).translate(0, b0 + bL / 2, cz), new THREE.MeshPhysicalMaterial({ color: 0xf2f7fa, roughness: 0.05, transmission: 0.8, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false }));

@@ -622,7 +622,12 @@ const PRESETS = {
   bpm: { name: '혈압계', en: 'Blood pressure monitor', shape: 'box', look: 'bpm', w: 260, d: 150, h: 70, place: 'table', face: 'front', ctrl: 40, action: 'press', posture: 'sit' }, // an upper-arm type, its cuff laid beside it
   gluco: { name: '혈당 측정기', en: 'Blood glucose meter', shape: 'box', look: 'gluco', w: 52, d: 18, h: 92, place: 'hand', face: 'front', ctrl: 22, action: 'press', noCtrl: true },
   pillbox: { name: '요일 약통', en: '7-day pill organizer', shape: 'box', look: 'pillbox', w: 170, d: 40, h: 22, place: 'table', face: 'front', ctrl: 22, action: 'press', posture: 'sit', noCtrl: true, noHand: true },
-  syringe: { name: '주사기', en: 'Syringe', shape: 'box', look: 'syringe', w: 25, d: 25, h: 130, place: 'hand', face: 'front', ctrl: 0, action: 'press', noCtrl: true },
+  syringe1: { name: '주사기 1 mL', en: 'Syringe 1 mL', shape: 'box', look: 'syringe', w: 10, d: 10, h: 105, place: 'hand', face: 'front', ctrl: 0, action: 'press', noCtrl: true },
+  syringe3: { name: '주사기 3 mL', en: 'Syringe 3 mL', shape: 'box', look: 'syringe', w: 15, d: 15, h: 120, place: 'hand', face: 'front', ctrl: 0, action: 'press', noCtrl: true },
+  syringe5: { name: '주사기 5 mL', en: 'Syringe 5 mL', shape: 'box', look: 'syringe', w: 20, d: 20, h: 132, place: 'hand', face: 'front', ctrl: 0, action: 'press', noCtrl: true },
+  syringe: { name: '주사기 10 mL', en: 'Syringe 10 mL', shape: 'box', look: 'syringe', w: 25, d: 25, h: 145, place: 'hand', face: 'front', ctrl: 0, action: 'press', noCtrl: true },
+  syringe20: { name: '주사기 20 mL', en: 'Syringe 20 mL', shape: 'box', look: 'syringe', w: 31, d: 31, h: 160, place: 'hand', face: 'front', ctrl: 0, action: 'press', noCtrl: true },
+  syringe50: { name: '주사기 50 mL', en: 'Syringe 50 mL', shape: 'box', look: 'syringe', w: 45, d: 45, h: 205, place: 'hand', face: 'front', ctrl: 0, action: 'press', noCtrl: true },
   dental: { name: '치과 의자', en: 'Dental chair', shape: 'box', look: 'dental', w: 700, d: 1800, h: 1900, place: 'floor', face: 'front', ctrl: 900, action: 'press', noCtrl: true, noHand: true }, // reclined, the light over the head, the tray and cuspidor at its sides
   optable: { name: '수술대', en: 'Operating table', shape: 'box', look: 'optable', w: 1200, d: 2000, h: 2100, place: 'floor', face: 'front', ctrl: 900, action: 'press', noCtrl: true, noHand: true }, // the top at 900 mm, a surgical light on its stand
   jumprope: { name: '줄넘기', en: 'Skipping rope', shape: 'box', look: 'crutch', style: 'rope', w: 440, d: 350, h: 1000, place: 'floor', face: 'top', ctrl: 850, action: 'press' }, // a 2.7 m rope, the handles at the hips, the loop on the floor behind the heels
@@ -866,6 +871,7 @@ const FAMILIES = {
   hamster: { ko: '햄스터 케이지', en: 'Hamster cage', sizes: [['hamsterS', '소형', 'Small'], ['hamsterL', '대형', 'Large']] },
   birdcage: { ko: '새장', en: 'Bird cage', sizes: [['birdS', '탁상형', 'Tabletop'], ['birdL', '스탠드형', 'On a stand']] },
   dogstep: { ko: '강아지 계단·슬로프', en: 'Dog stairs & ramp', sizes: [['dogstairs', '계단', 'Stairs'], ['dogramp', '슬로프', 'Ramp']] },
+  syringe: { ko: '주사기', en: 'Syringe', sizes: [['syringe1', '1 mL', '1 mL'], ['syringe3', '3 mL', '3 mL'], ['syringe5', '5 mL', '5 mL'], ['syringe', '10 mL', '10 mL'], ['syringe20', '20 mL', '20 mL'], ['syringe50', '50 mL', '50 mL']] },
   lab: { ko: '실험도구', en: 'Lab glassware', sizes: [['beaker', '비커', 'Beaker'], ['flask', '삼각 플라스크', 'Conical flask'], ['petri', '샬레', 'Petri dish']] },
   pethouse: { ko: '펫 하우스·방석', en: 'Pet beds & houses', sizes: [['petbedR', '원형 방석', 'Round bed'], ['petbedS', '사각 방석', 'Bolster bed'], ['pethouseD', '고양이 돔', 'Cat dome'], ['pethouseW', '강아지 집', 'Dog house']] },
   petbowl: { ko: '반려동물 밥그릇', en: 'Pet bowl', sizes: [['petbowl', '1구', 'Single'], ['petbowl2', '2구 높이형', 'Raised double']] },
@@ -990,7 +996,7 @@ const PRESET_GROUPS = [
   [['문구·사무', 'Stationery & office'], ['fam:notebook', 'fam:penhold', 'cardhold', 'nameplate', 'calc', 'bookstand', 'magnif', 'fam:cutter', 'fam:tapeR', 'fam:glue', 'fam:ruler', 'tmeas', 'fam:tapeF', 'scissors', 'fam:calendar', 'fam:printer', 'fam:deskphone', 'easel', 'fam:wboard', 'fam:pscreen', 'fam:remote', 'cupdisp', 'fam:tool', 'fam:shovel']],
   [['공공 시설', 'Public'], ['kiosk', 'pos', 'fam:cardterm', 'fam:ordertab', 'pager', 'atm', 'vending', 'parkpay', 'evcharger', 'fuelpump', 'checkout', 'booth', 'mailbox', 'fam:cctv', 'extg', 'servebot', 'delivbot', 'conveyor', 'podium', 'strap', 'busbell', 'streetlight', 'traffic']],
   [['스포츠', 'Sports'], ['fam:sSoccer', 'fam:sBasket', 'fam:sTennis', 'fam:sBadm', 'fam:sPing', 'fam:sGolf', 'fam:sHockey', 'fam:sBowl', 'fam:sBase', 'fam:sBox', 'yogamat', 'reformer', 'jumprope', 'fam:hula', 'fam:dbell', 'fam:kbell', 'trekpole', 'ski', 'fishrod', 'treadmill', 'stepmill', 'spinbike', 'pullup', 'barre', 'vault', 'hjump', 'pslide', 'fam:archery', 'fam:shoot', 'fam:swimring', 'fam:cheer', 'fam:pool']],
-  [['의료·건강', 'Medical & care'], ['massage', 'fam:mbed', 'theatre', 'overbed', 'cane', 'fam:crutch', 'armrest', 'rollator', 'fam:cast', 'syringe', 'fam:thermo', 'bpm', 'gluco', 'pillbox', 'fam:bscale', 'dental', 'optable', 'fam:lab']],
+  [['의료·건강', 'Medical & care'], ['massage', 'fam:mbed', 'theatre', 'overbed', 'cane', 'fam:crutch', 'armrest', 'rollator', 'fam:cast', 'fam:syringe', 'fam:thermo', 'bpm', 'gluco', 'pillbox', 'fam:bscale', 'dental', 'optable', 'fam:lab']],
   [['건축', 'Architecture'], ['door', 'fam:arch', 'window', 'stairs', 'rail', 'doorlock', 'elevcall', 'thermoW']],
   [['탈것·이동', 'Getting around'], ['fam:plane', 'fam:bike', 'kick', 'scooter', 'jetski', 'yacht', 'skateboard', 'hoverboard', 'fam:stroller', 'carseat', 'swheel']],
 ];
