@@ -495,7 +495,7 @@ function evaluate() {
   if (cupInHand()) { const by = sy + P.H; add(L('출수 버튼', 'Dispense button'), L(`윗면 ${cmi(by)}cm · 컵을 든 채 다른 손으로 눌러요`, `On top at ${cmi(by)} cm · pressed with the free hand`) + (by > shY + 0.015 ? L(' · 어깨보다 높아요', ', above the shoulder') : ''), by > shY + 0.015 ? 'warn' : 'good'); }
 
   const ctl = controlWorld(), laptop = typedOn();
-  if (laptop) { /* a laptop's screen height is checked below; a keyboard's keys face up at the hands */ } else if (S.face === 'top') {
+  if (laptop || (S.look === 'crutch' && S.source === 'box')) { /* a laptop's screen height is checked below; a keyboard's keys face up at the hands; a crutch or a pole has no buttons to see */ } else if (S.face === 'top') {
     const gap = eyeY - (sy + P.H);
     if (gap < 0.03) add(L('시야', 'View'), gap < 0 ? L(`윗면이 눈보다 ${cmi(-gap)}cm 높아 버튼이 안 보여요`, `The top is ${cmi(-gap)} cm above the eyes, buttons out of sight`) : L('윗면이 눈높이와 같아 버튼이 안 보여요', 'The top is at eye level, buttons out of sight'), 'bad');
     else if (gap < 0.15) add(L('시야', 'View'), L(`윗면이 눈보다 ${cmi(gap)}cm 아래라 버튼이 잘 안 보여요`, `The top is only ${cmi(gap)} cm below the eyes, buttons hard to see`), 'warn');

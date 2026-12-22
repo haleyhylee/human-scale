@@ -205,9 +205,17 @@ const CRUTCH = { tipZ: -0.2, gripZ: -0.115 };
 /* an underarm crutch leans in from its tip out by the foot to its pad tucked under the armpit, against the side of the chest: x at height y */
 const crutchPad = (H) => { const A = S.A, k = S.scale || 1, cw = A ? A.chestW / k : 0.34, ay = A ? (A.shoulderY - 0.085 * A.H / 1.725) / k : 1.32; return { x: cw / 2 + 0.024, y: Math.min(H, ay - 0.05) }; }; // 4 cm under the armpit, as fitted
 const crutchGripY = (H) => { const A = S.A, k = S.scale || 1, p = crutchPad(H); if (!A) return Math.min(H - 0.12, Math.max(0.5, (S.ctrl || 820) / 1000)); return clamp((A.shoulderY - 0.86 * (A.upperArm + A.forearm) - 0.03) / k, 0.45, p.y - 0.2); }; // fitted like the pad: the grip a little under the wrist crease, the elbow bent about 25 degrees
+const ropeGripY = (H) => { const A = S.A, k = S.scale || 1; return A ? clamp((A.shoulderY - 0.7 * (A.upperArm + A.forearm)) / k, 0.35, H) : 0.85; }; // the fists by the hips, the elbows a little bent
 const crutchUX = (W, H, y) => { const p = crutchPad(H), x0 = W / 2 - 0.025; return x0 + (p.x - x0) * clamp(y / p.y, 0, 1); }; // the tips' and the hand grips' depth (product frame)
 function crutchGeo(group, W, D, H) {
   const own = meshIn(group), al = new THREE.MeshStandardMaterial({ color: 0xb9bec4, roughness: 0.35, metalness: 0.6 }), rub = new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.85 }), body = mats.foam;
+  if (S.style === 'rope') { // a skipping rope: a handle in each fist at the hips, the rope out of their bottoms in a loop that lies on the floor behind the heels, ready for the first turn
+    const hY = ropeGripY(H), gx = W / 2 - 0.025, z = 0.03, cord = new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.6 }); group.userData.ctrlPt = new V3(0, hY, z);
+    const pts = [];
+    for (const s of [-1, 1]) { const x = s * gx; own(new THREE.CylinderGeometry(0.016, 0.0135, 0.14, 20).translate(x, hY, z), body); own(new THREE.CylinderGeometry(0.0085, 0.0085, 0.012, 14).translate(x, hY - 0.076, z), rub); }
+    const L = [new V3(-gx, hY - 0.08, z), new V3(-gx * 1.12, hY * 0.62, z - 0.05), new V3(-gx * 1.05, hY * 0.22, z - 0.15), new V3(-gx * 0.7, 0.006, z - 0.25), new V3(0, 0.006, z - 0.29)];
+    const R = L.slice(0, 4).reverse().map((v) => new V3(-v.x, v.y, v.z));
+    own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([...L, ...R]), 120, 0.0035, 8), cord); return; }
   const under = S.style === 'under', gx = W / 2 - 0.025, hY = under || S.style === 'fore' ? crutchGripY(H) : Math.min(H - 0.12, Math.max(0.5, (S.ctrl || 800) / 1000)), zT = CRUTCH.tipZ, zG = CRUTCH.gripZ; if ((under || S.style === 'fore') && S.A) group.userData.ctrlPt = new V3(0, hY, 0); // the hand at the fitted grip
   for (const s of [-1, 1]) { const x = s * gx;
     own(new THREE.CylinderGeometry(0.017, 0.02, 0.045, 20).translate(x, 0.0225, zT), rub); // the rubber tip
