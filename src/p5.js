@@ -58,7 +58,7 @@ function refresh(o = {}) {
   layoutHuman();
   layoutProduct();
   hugLayout(); // hugging the desk mirror: leant in and sat so the chin rests on it
-  { const on = S.guides && S.view !== 'first' && S.mode === 'use' && !isFurniture() && !(typeof petOn === 'function' && petOn()) && (S.place === 'wall' || viewDistOn() || GAP_NOW != null); distLine.visible = on; // the viewing distance, drawn on the floor beside the person
+  { const on = S.guides && S.view !== 'first' && S.mode === 'use' && !isFurniture() && !(typeof petOn === 'function' && petOn()) && !(S.source === 'box' && ['ballfield', 'pitch', 'rink', 'tennis', 'bcourt', 'bdcourt', 'green', 'pool', 'bowlane', 'bring', 'minigolf'].includes(S.look)) /* standing on a field or court: no distance to it */ && (S.place === 'wall' || viewDistOn() || GAP_NOW != null); distLine.visible = on; // the viewing distance, drawn on the floor beside the person
     if (on) { const z0 = S.place === 'wall' ? wallFace() : !viewDistOn() && GAP_NOW != null ? floorFront() : 0, d = S.place === 'wall' ? wallDist() : viewDistOn() ? viewDist() : GAP_NOW, hw = (() => { const b = new THREE.Box3().setFromObject(human); if (chair.visible) b.union(new THREE.Box3().setFromObject(chair)); return b.isEmpty() ? 0.26 : b.max.x - human.position.x; })(), x = human.position.x + (S.A && S.A.seated ? Math.max(0.32, hw + 0.08) : 0.1), y = 0.002, t = 0.06; // standing: from the toes of the near foot straight to the product; seated: beside the person, clear of a wheelchair's wheels
       distLine.geometry.setFromPoints([new V3(x, y, z0), new V3(x, y, z0 + d), new V3(x - t, y, z0), new V3(x + t, y, z0), new V3(x - t, y, z0 + d), new V3(x + t, y, z0 + d)]); distLine.userData = { at: new V3(x, y, z0 + d / 2), d }; } }
   { const c = S.ceil; ceiling.visible = !!c.on; if (c.on) { const key = [c.w, c.d, c.t || 9.5, ceilPitch()].join(); if (ceiling.userData.key !== key) { ceiling.userData.key = key; ceilShape(c.w / 1000, c.d / 1000, (c.t || 9.5) / 1000, ceilPitch()); } ceiling.position.set(human.position.x / 2, c.h / 1000, human.position.z / 2); } } // the ceiling, centred between the person and the product; pitched, a gable: the height is at the eaves, the middle rises
@@ -907,6 +907,7 @@ function zoomFocus() {
     return u.focusPts.map((p) => holder.localToWorld(p.clone())).sort((a, c) => depth(a) - depth(c) || a.x - c.x)[0];
   }
   if (u.focus) return holder.localToWorld(u.focus.clone()); // a lamp: its shade
+  if (S.view !== 'first' && S.pv !== 'off' && human.visible) { const sz = b.getSize(new V3()); if (Math.max(sz.x, sz.z) > 6) return visBox(human).getCenter(new V3()); } // a field, a court, a rink: zooming in closes on the person standing in it, not on the empty middle of the ground
   if (S.view === 'first' && S.A.chair === 'product') return new V3(0, 0.3 * dims().H, 0); // sitting on it: its front, between the shins
   if (S.view === 'first' && isFurniture()) return controlWorld();
   if (isFurniture() && S.shape === 'desk' && !['drawer', 'wardrobe'].includes(furn()) && S.view !== 'top') { const c = b.getCenter(new V3()); c.y = Math.min(b.max.y, dims().H) - 0.03; return c; } // a table: its top (not a monitor or tap on it, not the empty space between the legs); a cabinet: its middle
