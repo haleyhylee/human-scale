@@ -726,16 +726,27 @@ function cribGeo(group, W, D, H) {
   group.userData.ctrlPt = new V3(0, H - 0.05 + rail / 2, -rail / 2 - 0.005); // the hand on the front rail
   if (!S.propOff) babyDummy(group, new V3(-0.05, mh + 0.1, cz));
 }
-function babyDummy(group, at) { // about 55 cm, lying on its back, head toward -x: a big round head, a soft body in a sleepsuit, little arms and legs; eyes shut (two curved lines)
-  const own = meshIn(group), skin = new THREE.MeshStandardMaterial({ color: 0xf1d3bf, roughness: 0.75 }), suit = new THREE.MeshStandardMaterial({ color: 0xcfe0ee, roughness: 0.9 }), ink = new THREE.MeshBasicMaterial({ color: 0x5a4a44 });
-  const P = (x, y, z) => new V3(at.x + x, at.y + y, at.z + z), hr = 0.068, hc = P(-0.2, hr * 0.92, 0);
-  own(new THREE.SphereGeometry(hr, 32, 20).scale(1.05, 0.95, 1).translate(hc.x, hc.y, hc.z), skin); // the head
-  for (const s of [-1, 1]) { own(new THREE.TorusGeometry(0.011, 0.0017, 6, 14, Math.PI).rotateX(-Math.PI / 2).rotateY(-Math.PI / 2).translate(hc.x + 0.018, hc.y + hr * 0.9, hc.z + s * 0.024), ink); // the shut eyes: little downward arcs on the face (it looks up)
-    own(new THREE.SphereGeometry(0.016, 12, 8).scale(0.6, 1, 1).translate(hc.x - 0.005, hc.y, hc.z + s * hr * 0.98), skin); } // the ears
-  own(new THREE.SphereGeometry(0.009, 10, 8).translate(hc.x + 0.042, hc.y + hr * 0.8, hc.z), skin); // the nose
-  own(new THREE.CapsuleGeometry(0.075, 0.13, 8, 16).rotateZ(Math.PI / 2).scale(1, 0.72, 1).translate(P(-0.03, 0.055, 0).x, at.y + 0.055, at.z), suit); // the body
-  for (const s of [-1, 1]) { own(new THREE.CapsuleGeometry(0.023, 0.1, 6, 10).rotateZ(Math.PI / 2 - 0.5).translate(P(-0.08, 0.06, 0).x, at.y + 0.06, at.z + s * 0.1), suit); own(new THREE.SphereGeometry(0.02, 12, 8).translate(P(-0.13, 0.085, 0).x, at.y + 0.085, at.z + s * 0.11), skin); // the arms bent up by the head, the hands
-    own(new THREE.CapsuleGeometry(0.03, 0.14, 6, 10).rotateZ(Math.PI / 2).translate(P(0.15, 0.04, 0).x, at.y + 0.04, at.z + s * 0.045), suit); own(new THREE.SphereGeometry(0.03, 12, 8).scale(1.2, 0.9, 0.9).translate(P(0.25, 0.04, 0).x, at.y + 0.04, at.z + s * 0.045), suit); } // the legs, the feet in the suit
+function babyDummy(group, at) { // a newborn display mannequin (about 52 cm), in the same finish and build as the people: lying on its back, head toward -x, arms up by the head, legs drawn up a little
+  const own = meshIn(group), body = mats.body, jnt = mats.joint, P = (x, y, z) => new V3(at.x + x, at.y + y, at.z + z);
+  const seg = (a, b, r0, r1) => { const d = new V3().subVectors(b, a), L = d.length(), g = new THREE.CylinderGeometry(r1, r0, L, 18, 1); g.translate(0, L / 2, 0); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), d.normalize())); g.translate(a.x, a.y, a.z); own(g, body); }; // a limb piece, tapering
+  const ball = (c, r, m = jnt) => own(new THREE.SphereGeometry(r, 18, 12).translate(c.x, c.y, c.z), m);
+  const hr = 0.058, hc = P(-0.215, hr * 0.98, 0); // the head: big, a quarter of the length
+  own(new THREE.SphereGeometry(hr, 32, 22).scale(1.12, 1, 0.94).translate(hc.x, hc.y, hc.z), body); // a smooth egg, longer front to back
+  own(new THREE.SphereGeometry(0.03, 18, 12).scale(1.1, 0.8, 1).translate(hc.x + 0.03, hc.y + hr * 0.62, hc.z), body); // the soft rise of the cheeks and face, featureless like the people's
+  for (const s of [-1, 1]) own(new THREE.SphereGeometry(0.012, 12, 8).scale(0.6, 1, 0.5).translate(hc.x - 0.008, hc.y, hc.z + s * hr * 0.93), body); // the ears
+  ball(P(-0.152, 0.042, 0), 0.026); // the short neck joint
+  own(new THREE.SphereGeometry(1, 28, 18).scale(0.085, 0.048, 0.068).translate(at.x - 0.085, at.y + 0.05, at.z), body); // the chest
+  own(new THREE.SphereGeometry(1, 28, 18).scale(0.07, 0.05, 0.072).translate(at.x + 0.0, at.y + 0.052, at.z), body); // the round tummy
+  own(new THREE.TorusGeometry(0.066, 0.006, 8, 32).scale(1, 0.72, 1).rotateY(Math.PI / 2).translate(at.x - 0.035, at.y + 0.052, at.z), mats.band); // the waist band, as the people have
+  own(new THREE.SphereGeometry(1, 24, 16).scale(0.055, 0.044, 0.066).translate(at.x + 0.06, at.y + 0.044, at.z), body); // the hips
+  for (const s of [-1, 1]) {
+    const sh = P(-0.128, 0.06, s * 0.068), el = P(-0.135, 0.105, s * 0.105), wr = P(-0.19, 0.08, s * 0.1); // the arms bent up beside the head, the hands loosely by the ears
+    ball(sh, 0.021); seg(sh, el, 0.017, 0.015); ball(el, 0.015); seg(el, wr, 0.014, 0.012); ball(wr, 0.011);
+    own(new THREE.SphereGeometry(1, 14, 10).scale(0.022, 0.012, 0.017).translate(wr.x - 0.018, wr.y - 0.002, wr.z), body); // a little fist, open
+    const hp = P(0.075, 0.042, s * 0.04), kn = P(0.135, 0.08, s * 0.07), an = P(0.2, 0.035, s * 0.06); // the legs: knees up and out, feet down near the mattress
+    ball(hp, 0.027); seg(hp, kn, 0.026, 0.021); ball(kn, 0.02); seg(kn, an, 0.018, 0.014); ball(an, 0.013);
+    own(new RoundedBoxGeometry(0.05, 0.022, 0.028, 3, 0.01).translate(an.x + 0.018, an.y - 0.006, an.z), body); // the feet
+  }
 }
 DETAIL.crib = [{ k: 'mlevel', ko: '매트 높이', en: 'Mattress', opts: [['high', '높게 (신생아)', 'High (newborn)'], ['low', '낮게', 'Low']], def: 'high' }];
 Object.assign(NEWGEO, { crib: cribGeo });
