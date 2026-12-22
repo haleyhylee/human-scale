@@ -182,7 +182,7 @@ function deskLayout() {
   if (lap) return { W: 1.2, D, xc: 0, zf: -0.06, zm, lap };
   if (S.source === 'box' && S.look === 'monitor') { const Dm = Math.max(0.65, P.D + 0.45), zmm = -Math.max(0.26, Dm - 0.15); return { W: Math.max(1.2, P.W * (monCount() === 3 && dv('mcount') !== '3u' ? 2.8 : monCount() >= 2 ? 1.9 : 1) + 0.5), D: Dm, xc: 0, zf: zmm + P.D / 2, zm: zmm, mon: true }; } // a monitor takes the desk monitor's place
   if (S.source === 'box' && S.look === 'notebook') return { W: 1.2, D: Math.max(0.6, P.D + 0.3), xc: 0.06, zf: -0.07, zm, nb: true, pdisp: true }; // a notebook open in front, a little to the writing hand's side
-  if (S.source === 'box' && S.look === 'pentab') { if (S.style === 'display') { const Dd = Math.max(0.7, P.D + 0.45), zmd = -Math.max(0.26, Dd - 0.15); return { W: 1.2, D: Dd, xc: 0, zf: -0.06, zm: zmd, pdisp: true }; } return { W: 1.2, D, xc: 0.12 + P.W / 2, zf: -0.02, zm, mouse: true }; } // a pen display takes the keyboard's place, under the monitor; a pen tablet the mouse's, out to the right of the keyboard
+  if (S.source === 'box' && S.look === 'pentab') { if (S.style === 'display') { const Dd = Math.max(0.7, P.D + 0.45), zmd = -Math.max(0.26, Dd - 0.15); return { W: 1.2, D: Dd, xc: 0, zf: -0.06, zm: zmd, pdisp: true }; } return { W: 1.2, D, xc: 0.27 + P.W / 2, zf: -0.02, zm, mouse: true }; } // a pen display takes the keyboard's place, under the monitor; a pen tablet the mouse's, out to the right of the keyboard
   if (S.source === 'box' && S.look === 'mouse') return { W: 1.2, D, xc: S.style === 'vertical' ? 0.36 : 0.3, zf: -0.15 + P.D / 2, zm, mouse: true }; /* a vertical mouse a little further out, in line with the forearm, so the wrist stays straight */ // a mouse takes the desk mouse's place
   if (kbd) { const xc = -keyboardLayout(P.W, P.D).home.x, mouseX = Math.max(0.3, xc + P.W / 2 + 0.075); return { W: Math.max(1.2, 2 * (mouseX + 0.12)), D, xc, zf: -0.07, zm, kbd, mouseX }; } // a keyboard takes the desk keyboard's place, the person in front of its letters (not the number pad), the mouse moved out past it
   const xc = Math.max(0.42, 0.36 + P.W / 2), W = Math.max(1.2, 2 * (xc + P.W / 2 + 0.06)), bk = prodBack(); // clear of the monitor (to 0.27) and the mouse (to 0.33); bk: set further back, as asked
@@ -6593,7 +6593,7 @@ function planHands() {
     S.plan = { kind: 'press', hp, tip: new V3(HD.palmT / 2, HD.palmLen * 0.7, 0), ball: true };
     product.updateMatrixWorld(true); human.updateMatrixWorld(true); S.pressLocal = human.worldToLocal(holder.localToWorld(holder.userData.drop.clone().add(new V3(0, 0.01, 0.06))));
   } else if (S.source === 'box' && (S.look === 'pentab' || S.look === 'notebook')) { // a drawing tablet (or a notebook): a pen held in a tripod grip, its nib on the drawing surface
-    const hp = pointPose(); hp.f = [[deg(28), deg(38), deg(24)], [deg(48), deg(56), deg(36)], [deg(70), deg(80), deg(50)], [deg(76), deg(84), deg(52)]]; hp.t = [deg(24), deg(26)];
+    const hp = pointPose(); hp.f = [[deg(34), deg(36), deg(18)], [deg(48), deg(58), deg(34)], [deg(74), deg(86), deg(55)], [deg(80), deg(90), deg(58)]]; hp.t = [deg(18), deg(22)]; // the forefinger and thumb pinching, the middle finger under the pen, the last two curled in
     const pts = fingerPts(HD, hp)[0], dI = new V3().subVectors(pts[3], pts[2]).normalize(), d = dI.clone().add(new V3(0.55, 0, 0)).normalize(), nib = pts[3].clone().addScaledVector(d, 0.03).add(new V3(0.006, 0, 0));
     S.plan = { kind: 'stylus', hp, tip: nib, stylus: { nib, d } };
     S.pressLocal = human.worldToLocal(c.add(new V3(0, 0.002, 0)));
@@ -6803,6 +6803,14 @@ function handGoal(plan, s, P, sh) {
     }
     case 'stylus': { // a pen on a drawing tablet: the palm down and a little inward, the fingers forward, the wrist low so the forearm lies on the desk
       if (!right) return plan.paint ? { F: handFrame(new V3(0, PALX, 0), new V3(-s * 0.35, 0.05, 1)), W: new V3(sh.x - s * 0.02, sh.y - A.upperArm * 1.05, sh.z + A.forearm * 0.75), pole: new V3(s * 0.7, -1, -0.3), hp: restPose() } : null; // the palette on the left palm, the forearm forward and level
+      if (!plan.paint) { // a tripod grip on a flat tablet: the forearm low along the desk, the hand rolled out about 45 degrees onto its little-finger edge, the pen laid back toward the shoulder
+        const E = sh.clone().add(new V3(-0.02, -A.upperArm * 0.97, 0.1)), Y = S.pressLocal.clone().sub(E); Y.y = 0; Y.normalize(); Y.y = -0.18; Y.normalize(); // the hand straight on from the forearm: no bend to either side at the wrist
+        const L = new V3().crossVectors(UP, Y).normalize(), N = L.multiplyScalar(0.85).add(new V3(0, -0.55, 0)).normalize(); // the palm toward the body's middle and down: the outer edge of the hand on the tablet
+        const F = handFrame(N, Y), qi = F.q.clone().invert(), up = new V3(-0.3, 0.64, -0.7).normalize(), d = up.clone().negate().applyQuaternion(qi); // the pen about 50 degrees off the surface, its top back toward the shoulder in the web of the thumb
+        const fp = fingerPts(A.hd, plan.hp), it = fp[0][fp[0].length - 1], tt = fp[4][fp[4].length - 1], pin = it.clone().add(tt).multiplyScalar(0.5), nib = pin.clone().addScaledVector(d, 0.026); // pinched by the thumb and forefinger 2-3 cm above the nib
+        plan.stylus.nib = nib; plan.stylus.d = d; plan.tip = nib;
+        return { F, W: S.pressLocal.clone().sub(inHand(F, nib)), pole: new V3(-0.15, -1, -0.25), hp: plan.hp };
+      }
       const E = sh.clone().add(new V3(0.02, -A.upperArm * 0.92, 0.06)), Y = S.pressLocal.clone().sub(E); Y.y = Math.min(Y.y, 0) * 0.5; Y.normalize(); // the hand straight on from the forearm (elbow by the side, low): no bend at the wrist
       const N = new V3().crossVectors(UP, Y).normalize().multiplyScalar(-1).multiplyScalar(0.8).add(new V3(0, -0.6, 0)).normalize(); // the palm turned in toward the body, a little down: the hand on its little-finger side
       const F = handFrame(N, Y);
