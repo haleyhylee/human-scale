@@ -242,6 +242,45 @@ function bookstandGeo(group, W, D, H) {
       own(new THREE.BoxGeometry(pw, ph + 0.006, 0.004).translate(s * pw / 2, ph / 2 + 0.03, 0.004).applyMatrix4(M), cv); } } // the covers behind
 }
 DETAIL.bookstand = [{ k: 'book', ko: '펼친 책', en: 'Open book', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }];
+/* a supermarket checkout: the cashier's side faces the person. A long counter with a belt running toward the scanner, a flatbed scanner window in the top, a POS screen and a card terminal on the cashier side, a bagging shelf at the far end */
+function checkoutGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, dark = new THREE.MeshStandardMaterial({ color: 0x232427, roughness: 0.6 }), steel = steelM();
+  kit(group, mats.foam).box(W, H - 0.03, D, 0, (H - 0.03) / 2, cz, 0, 0.004); own(new THREE.BoxGeometry(W, 0.03, D).translate(0, H - 0.015, cz), steel); // the counter and its top
+  const bl = W * 0.55, bx = W / 2 - bl / 2 - 0.04; own(new THREE.BoxGeometry(bl, 0.012, D * 0.62).translate(bx, H + 0.006, cz - 0.04), dark); for (const e of [-1, 1]) own(new THREE.BoxGeometry(bl, 0.04, 0.02).translate(bx, H + 0.02, cz - 0.04 + e * (D * 0.31 + 0.01)), steel); // the belt between its rails
+  const sx = W / 2 - bl - 0.2; own(new THREE.BoxGeometry(0.3, 0.004, 0.3).translate(sx, H + 0.002, cz), new THREE.MeshStandardMaterial({ color: 0x2c3a40, roughness: 0.1, metalness: 0.2 })); own(new THREE.BoxGeometry(0.3, 0.16, 0.06).translate(sx, H + 0.08, cz - 0.18), dark); own(new THREE.BoxGeometry(0.26, 0.1, 0.004).translate(sx, H + 0.085, cz - 0.148), new THREE.MeshStandardMaterial({ color: 0x3a1010, emissive: 0x801010, emissiveIntensity: 0.5 })); // the scanner bed and its tower window
+  const px = sx - 0.42; own(cylAt(new V3(px, H, cz + 0.15), new V3(px, H + 0.25, cz + 0.15), 0.02), dark); own(new RoundedBoxGeometry(0.36, 0.25, 0.04, 2, 0.008).rotateX(-0.25).translate(px, H + 0.37, cz + 0.17), dark); own(new THREE.PlaneGeometry(0.33, 0.21).rotateX(-0.25).translate(px, H + 0.372, cz + 0.192), new THREE.MeshStandardMaterial({ color: 0x9ec6e8, emissive: 0x335577, emissiveIntensity: 0.5 })); // the POS screen facing the cashier
+  own(new RoundedBoxGeometry(0.08, 0.03, 0.16, 2, 0.008).rotateX(0.5).translate(sx + 0.05, H + 0.05, cz - D / 2 + 0.12), dark); // the card terminal, toward the customer
+  own(new THREE.BoxGeometry(0.4, 0.1, 0.32).translate(px - 0.05, H - 0.2, -0.17), dark); // the cash drawer under the top, on the cashier side
+  const gx = -W / 2 + 0.3; own(new THREE.BoxGeometry(0.5, 0.01, D * 0.8).translate(gx, H - 0.08, cz), steel); for (const e of [-1, 1]) own(new THREE.BoxGeometry(0.01, 0.12, D * 0.8).translate(gx + e * 0.25, H - 0.02, cz), steel); // the bagging well
+}
+DETAIL.checkout = [];
+
+/* a sidewalk delivery robot: a rounded cargo box on six wheels, a lid on top, a light bar round its front, a tall flag on a whip */
+function delivbotGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, dark = new THREE.MeshStandardMaterial({ color: 0x232427, roughness: 0.7 }), wr = Math.min(0.1, H * 0.15), bh = H * 0.62 - wr;
+  own(new RoundedBoxGeometry(W - 0.04, bh, D, 4, 0.06).translate(0, wr * 1.2 + bh / 2, cz), mats.foam); // the body
+  own(new RoundedBoxGeometry(W - 0.08, 0.04, D - 0.06, 3, 0.015).translate(0, wr * 1.2 + bh + 0.01, cz), mats.foam); own(new THREE.BoxGeometry(W - 0.1, 0.004, 0.004).translate(0, wr * 1.2 + bh - 0.005, -0.04), dark); // the lid, its seam
+  own(new RoundedBoxGeometry(W * 0.7, 0.05, 0.02, 2, 0.008).translate(0, wr * 1.2 + bh * 0.72, 0.001), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xe8f4ff, emissiveIntensity: 0.8 })); // the light bar
+  for (const e of [-1, 1]) own(new THREE.SphereGeometry(0.018, 12, 8).translate(e * W * 0.22, wr * 1.2 + bh * 0.55, 0.001), dark); // camera eyes
+  for (const sx of [-1, 1]) for (const z of [-0.12, -D / 2, -D + 0.12]) own(new THREE.CylinderGeometry(wr, wr, 0.06, 20).rotateZ(Math.PI / 2).translate(sx * (W / 2 - 0.03), wr, z), dark); // six wheels
+  const fx = W / 2 - 0.08, fz = -D + 0.08, top = H; own(new THREE.CylinderGeometry(0.004, 0.006, top - wr * 1.2 - bh, 8).translate(fx, (top + wr * 1.2 + bh) / 2, fz), dark); own(new THREE.PlaneGeometry(0.14, 0.1).translate(fx + 0.07, top - 0.06, fz), new THREE.MeshStandardMaterial({ color: 0xff6a1a, side: THREE.DoubleSide, roughness: 0.8 })); // the flag on its whip
+}
+DETAIL.delivbot = [];
+
+/* a studio easel: an A-frame of three wooden legs (two front, one raked back), a ledge on the front legs holding the canvas, a top clamp sliding on the mast */
+function easelGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, wood = new THREE.MeshStandardMaterial({ color: 0xc8a06a, roughness: 0.7 }), cv = new THREE.MeshStandardMaterial({ color: 0xf6f3ec, roughness: 0.95 }), lean = 0.12;
+  const top = new V3(0, H, cz + 0.04), fz = cz + D * 0.22;
+  for (const s of [-1, 1]) own(cylAt(new V3(s * W * 0.42, 0, fz), top.clone().add(new V3(s * 0.02, -0.02, 0)), 0.016), wood); // the front legs
+  own(cylAt(new V3(0, 0, -D + 0.04), new V3(0, H * 0.78, cz + 0.02), 0.014), wood); // the back leg
+  const mz = (y) => fz + (top.z - fz) * (y / H) + 0.025; own(cylAt(new V3(0, 0.3, mz(0.3)), new V3(0, H + 0.08, mz(H) ), 0.018), wood); // the mast
+  const ly = Math.min(0.85, H * 0.48), cw = Math.min(W * 0.95, 0.6), ch = Math.min(H - ly - 0.12, cw * 1.25);
+  own(new THREE.BoxGeometry(W * 0.9, 0.02, 0.07).translate(0, ly, mz(ly) + 0.03), wood); // the ledge
+  const g = new THREE.BoxGeometry(cw, ch, 0.025).translate(0, ch / 2, 0); g.applyMatrix4(new THREE.Matrix4().makeRotationX(-lean)); g.translate(0, ly + 0.01, mz(ly) + 0.045); own(g, cv); // the canvas, leaning back with the mast
+  own(new THREE.BoxGeometry(0.12, 0.03, 0.06).translate(0, ly + 0.01 + ch * Math.cos(lean) + 0.012, mz(ly) + 0.045 - ch * Math.sin(lean) + 0.0), wood); // the top clamp
+}
+DETAIL.easel = [];
+NEWK.add('checkout'); NEWK.add('delivbot'); NEWK.add('easel'); Object.assign(NEWGEO, { checkout: checkoutGeo, delivbot: delivbotGeo, easel: easelGeo });
 NEWK.add('softbox'); NEWK.add('cakedome'); NEWK.add('showcase'); NEWK.add('bookstand');
 Object.assign(NEWGEO, { softbox: softboxGeo, cakedome: cakedomeGeo, showcase: showcaseGeo, bookstand: bookstandGeo });
 
