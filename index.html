@@ -4051,7 +4051,7 @@ function applyPose({ P, arms }) {
     seatSquash(A, P, i);
     segLimb(r.lo, l.knee, l.ankle, pr.leg[1], XAX, J.kn, J.an);
     ball(r.hip, l.hip, J.hip); ball(r.kn, l.knee, J.kn); ball(r.an, l.ankle, J.an);
-    const th = l.footA ?? (l.toe || 0) * deg(38); // toes point down when the feet hang or rest on a footrest
+    const th = l.footA ?? (A.recliner && A.seated ? -deg(62) : (l.toe || 0) * deg(38)); // on a recliner's footrest the feet rest on the heels, toes up and falling a little forward // toes point down when the feet hang or rest on a footrest
     const yw = l.footYaw || 0; r.foot.position.copy(l.ankle).sub(new V3(0, A.ankleY, 0.25 * A.footL).applyAxisAngle(XAX, th).applyAxisAngle(new V3(0, 1, 0), yw));
     r.foot.rotation.set(th, yw, 0, 'YXZ'); // turned too, when the legs are crossed
     r.foot.scale.setScalar(A.footL);
@@ -17107,7 +17107,7 @@ function seatSetup(p) { const ld = typeof loftDesk === 'function' && loftDesk(),
   if (A.seated && (S.step || 0) > 0 && A.chair !== 'wheel' && !A.footrest && A.thighA == null && !A.lounge) A.footrest = { y: S.step / 1000, z: A.thigh * 0.92 - 0.01, step: true }; } // a step stool under the feet: they rest on it
 function seatSetup0(p) {
   const A = S.A, st = furn(), onSeat = S.shape === 'chair' && isFurniture() && S.mode === 'use';
-  Object.assign(A, { thighA: null, headRecline: null, seatFrontRel: null, seatSlope: 0 }); // a lounge chair's own leg and head posture, off for every other seat
+  Object.assign(A, { thighA: null, headRecline: null, seatFrontRel: null, seatSlope: 0, recliner: false }); // a lounge chair's own leg and head posture, off for every other seat
   if (seatSpecial(A)) return; // lying on a sun lounger, sitting on a patio chair
   if (p.seated && !onSeat) { A.seatEdge = A.thigh; return; } // stays in the wheelchair at tables and counters
   if (onSeat) { // sits on the chair being checked; a wheelchair user moves across and parks the wheelchair beside it
@@ -17121,7 +17121,7 @@ function seatSetup0(p) {
       if (clear > 0 && (!f.ott || reach(hz) < (f.oz - 0.265) * k)) { hz += clear; A.hipZ = hz; A.seatEdge = -hz; A.seatTop = (f.sp.y + (hz / k - f.sp.z) * tn - 0.02) * k; } // the feet down on the floor: the hips slide forward till the knees are over the edge, not in the cushion
       A.seatFrontRel = { z: f.sp.z * k - hz, y: f.sp.y * k };
       if (f.ott) { const ky = A.seatTop + 0.055 * A.H + A.thigh * Math.sin(f.tilt), dy = f.oh * k + 0.01 + A.ankleY - ky, horiz = A.thigh * Math.cos(f.tilt) + Math.sqrt(Math.max(0, A.shank ** 2 - dy * dy)), near = (f.oz - 0.265) * k + 0.04 - hz, far = (f.oz + 0.265) * k - 0.02 - hz; A.otReach = { horiz, near, far }; A.footrest = { y: f.oh * k + 0.01, z: clamp(horiz, near, far) - 0.03, zMin: near - 0.04, zMax: far }; } } // sunk into the seat, back against the back, the thighs along it, the head back on the headrest; the heels on the ottoman where the shins reach
-    if ((st === 'sofa' || st === 'armchair') && dv('srecl') === 'on') { const k = S.scale, fy = (S.h / 1000 - SOFA_FOOT.drop) * k + 0.01, ky = A.seatTop + 0.055 * A.H, dy = fy + A.ankleY - ky, horiz = A.thigh + Math.sqrt(Math.max(0, A.shank ** 2 - dy * dy)), near = 0.06 * k - A.hipZ, far = (SOFA_FOOT.l - 0.02) * k - A.hipZ; A.footrest = { y: fy, z: clamp(horiz, near, far) - 0.03, zMin: near - 0.04, zMax: far }; A.headRecline = 0.25; } // a reclining sofa: the back laid back, the heels on the raised footrest where the shins reach
+    if ((st === 'sofa' || st === 'armchair') && dv('srecl') === 'on') { const k = S.scale, fy = (S.h / 1000 - SOFA_FOOT.drop) * k + 0.01, ky = A.seatTop + 0.055 * A.H, dy = fy + A.ankleY - ky, horiz = A.thigh + Math.sqrt(Math.max(0, A.shank ** 2 - dy * dy)), near = 0.06 * k - A.hipZ, far = (SOFA_FOOT.l - 0.02) * k - A.hipZ; A.footrest = { y: fy, z: clamp(horiz, near, far) - 0.03, zMin: near - 0.04, zMax: far }; A.headRecline = 0.25; A.recliner = true; } // a reclining sofa: the back laid back, the heels on the raised footrest where the shins reach
     if (st === 'toilet') { const hz = -0.27 * S.scale; A.hipZ = hz; A.seatEdge = -hz; }
     if (st === 'bench') { const hz = (-BENCH_SD + 0.14) * S.scale; A.hipZ = hz; A.seatEdge = -hz; } // the back against the backrest // the hips over the opening, the back near the tank
     if (st === 'bike') { const b = bikeFrame(S.w / 1000, S.d / 1000, S.h / 1000), k = S.scale, hz = (b.saddle.z + 0.03) * k; A.hipZ = hz; A.seatEdge = 0.08; A.seatRound = null; A.parked = false; A.footrest = { side: (s) => { const pd = s < 0 ? b.pedR : b.pedL; return { x: s * (b.jet ? Math.abs(pd.x) : 0.1) * k, y: pd.y * k + 0.012, z: pd.z * k - hz - 0.1 }; } }; } // the hips over the saddle, a foot on each pedal (the ball of the foot on it)

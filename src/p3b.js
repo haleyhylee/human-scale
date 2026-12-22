@@ -402,7 +402,7 @@ function applyPose({ P, arms }) {
     seatSquash(A, P, i);
     segLimb(r.lo, l.knee, l.ankle, pr.leg[1], XAX, J.kn, J.an);
     ball(r.hip, l.hip, J.hip); ball(r.kn, l.knee, J.kn); ball(r.an, l.ankle, J.an);
-    const th = l.footA ?? (l.toe || 0) * deg(38); // toes point down when the feet hang or rest on a footrest
+    const th = l.footA ?? (A.recliner && A.seated ? -deg(62) : (l.toe || 0) * deg(38)); // on a recliner's footrest the feet rest on the heels, toes up and falling a little forward // toes point down when the feet hang or rest on a footrest
     const yw = l.footYaw || 0; r.foot.position.copy(l.ankle).sub(new V3(0, A.ankleY, 0.25 * A.footL).applyAxisAngle(XAX, th).applyAxisAngle(new V3(0, 1, 0), yw));
     r.foot.rotation.set(th, yw, 0, 'YXZ'); // turned too, when the legs are crossed
     r.foot.scale.setScalar(A.footL);
