@@ -650,6 +650,20 @@ function ironGeo(group, W, D, H) {
 }
 DETAIL.iron = [MAT_ROW];
 /* a slide phone, slid open: the screen half pushed up off the keypad half, a d-pad and number keys showing, held round the keypad half */
+/* a spinning rod carried upright: the butt cap, the reel seat with the spinning reel out in front below the hand, the cork grip in the fist, the blank tapering up with its guide rings to the tip */
+GRIP_LAYS.fishrod = (W, D, H) => ({ hw: 0.024, hd: 0.024, hc: 0.36 });
+function fishrodGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, cork = new THREE.MeshStandardMaterial({ color: 0xc9a77c, roughness: 0.9 }), dark = new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.5 }), steel = steelM();
+  own(new THREE.CylinderGeometry(0.014, 0.014, 0.03, 16).translate(0, 0.015, cz), dark); own(new THREE.CylinderGeometry(0.0115, 0.0115, 0.18, 16).translate(0, 0.12, cz), cork); // the butt cap, the rear grip
+  own(new THREE.CylinderGeometry(0.0105, 0.0105, 0.06, 16).translate(0, 0.24, cz), dark); // the reel seat
+  own(new THREE.CylinderGeometry(0.004, 0.004, 0.04, 8).rotateX(Math.PI / 2).translate(0, 0.24, cz + 0.026), dark); const rz = cz + 0.06; own(new THREE.CylinderGeometry(0.026, 0.024, 0.045, 24).rotateX(Math.PI / 2).translate(0, 0.24 - 0.02, rz).rotateZ(0), mats.foam); own(new THREE.CylinderGeometry(0.02, 0.02, 0.016, 20).rotateX(Math.PI / 2).translate(0, 0.22, rz + 0.03), steel); own(new THREE.TorusGeometry(0.022, 0.0025, 6, 20).translate(0, 0.22, rz + 0.04), steel); // the reel foot, its body, spool and bail
+  own(new THREE.CylinderGeometry(0.0115, 0.0105, 0.15, 16).translate(0, 0.345, cz), cork); // the fore grip, in the fist
+  own(new THREE.CylinderGeometry(0.0012, 0.0075, H - 0.42, 10).translate(0, 0.42 + (H - 0.42) / 2, cz), mats.foam); // the blank, tapering to the tip
+  for (let i = 0; i < 7; i++) { const t = 0.1 + i * 0.14, y = 0.42 + (H - 0.42) * t * t * 0.9 + 0.08, r = Math.max(0.003, 0.016 * (1 - t)); own(new THREE.TorusGeometry(r, 0.0011, 5, 14).rotateY(Math.PI / 2).translate(0, y, cz + r + 0.006), steel); } // the guide rings, smaller toward the tip, out on the reel's side
+  own(new THREE.SphereGeometry(0.0022, 8, 6).translate(0, H, cz), steel); // the tip top
+}
+DETAIL.fishrod = [];
+NEWK.add('fishrod'); NEWGEO.fishrod = fishrodGeo;
 GRIP_LAYS.slidephone = (W, D, H) => ({ hw: W * 0.95, hd: D, hc: H * 0.3 });
 function slidephoneGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, bh = H * 0.72, th = H * 0.7, ty = H - th, sf = SLIDE_FACE, dark = new THREE.MeshStandardMaterial({ color: 0x1e1f22, roughness: 0.35 }), key = new THREE.MeshStandardMaterial({ color: 0xe9e9e6, roughness: 0.5 });
