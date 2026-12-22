@@ -1312,23 +1312,26 @@ function babyHeadGeo(hr, hc) {
   g.computeBoundingBox(); b = g.boundingBox; g.translate(hc.x - (b.min.x + b.max.x) / 2, hc.y - 0.95 * hr - b.min.y, hc.z - (b.min.z + b.max.z) / 2);
   g.computeVertexNormals(); return g;
 }
-function babyDummy(group, at) { // a newborn display mannequin (about 52 cm), in the same finish and build as the people: lying on its back, head toward -x, arms up by the head, legs drawn up a little
+function babyDummy(group, at) { // a newborn display mannequin (about 52 cm), in the same finish and build as the people: lying on its back, head toward -x, the arms down by its sides, the legs drawn up and out a little (a newborn's frog legs)
   const own = meshIn(group), body = mats.body, jnt = mats.joint, P = (x, y, z) => new V3(at.x + x, at.y + y, at.z + z);
-  const seg = (a, b, r0, r1) => { const d = new V3().subVectors(b, a), L = d.length(), g = new THREE.CylinderGeometry(r1, r0, L, 18, 1); g.translate(0, L / 2, 0); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), d.normalize())); g.translate(a.x, a.y, a.z); own(g, body); }; // a limb piece, tapering
-  const ball = (c, r, m = jnt) => own(new THREE.SphereGeometry(r, 18, 12).translate(c.x, c.y, c.z), m);
+  const seg = (a, b, r0, r1) => { const d = new V3().subVectors(b, a), L = d.length(), g = new THREE.CylinderGeometry(r1, r0, L, 20, 1, true); g.translate(0, L / 2, 0); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), d.normalize())); g.translate(a.x, a.y, a.z); own(g, body); }; // a limb piece, tapering, its ends hidden in the joint balls
+  const ball = (c, r, m = jnt) => own(new THREE.SphereGeometry(r, 20, 14).translate(c.x, c.y, c.z), m);
   const hr = 0.058, hc = P(-0.215, hr * 0.98, 0); // the head: big, a quarter of the length
   own(babyHeadGeo(hr, hc), body); // the people's own sculpted head, reshaped to a newborn's proportions
-  own(new THREE.CylinderGeometry(0.03, 0.034, 0.05, 20).rotateZ(Math.PI / 2).scale(1, 0.85, 1).translate(at.x - 0.158, at.y + 0.05, at.z), body); // the short, thick neck, tucked between head and chest
-  own(new THREE.SphereGeometry(1, 28, 18).scale(0.085, 0.048, 0.068).translate(at.x - 0.085, at.y + 0.05, at.z), body); // the chest
-  own(new THREE.SphereGeometry(1, 28, 18).scale(0.07, 0.05, 0.072).translate(at.x + 0.0, at.y + 0.052, at.z), body); // the round tummy
-  own(new THREE.SphereGeometry(1, 24, 16).scale(0.055, 0.044, 0.066).translate(at.x + 0.06, at.y + 0.044, at.z), body); // the hips
+  own(new THREE.CylinderGeometry(0.029, 0.032, 0.04, 20).rotateZ(Math.PI / 2).scale(1, 0.85, 1).translate(at.x - 0.16, at.y + 0.05, at.z), body); // the short, thick neck, tucked between head and chest
+  { // the trunk in one smooth piece, turned on a profile down the body: the neck, round shoulders, the chest, a full tummy, the hips, the nappy-round bottom; flatter front to back than across
+    const pr = [[0.001, -0.172], [0.027, -0.168], [0.036, -0.152], [0.054, -0.14], [0.068, -0.126], [0.072, -0.108], [0.07, -0.085], [0.064, -0.045], [0.07, -0.008], [0.066, 0.025], [0.061, 0.052], [0.05, 0.075], [0.03, 0.09], [0.001, 0.097]];
+    const cv = new THREE.SplineCurve(pr.map(([r, x]) => new THREE.Vector2(r, x))), g = new THREE.LatheGeometry(cv.getPoints(48), 40);
+    g.rotateZ(-Math.PI / 2); g.scale(1, 0.76, 1); g.translate(at.x, at.y + 0.05, at.z); g.computeVertexNormals(); own(g, body); }
   for (const s of [-1, 1]) {
-    const sh = P(-0.128, 0.06, s * 0.068), el = P(-0.135, 0.105, s * 0.105), wr = P(-0.19, 0.08, s * 0.1); // the arms bent up beside the head, the hands loosely by the ears
-    ball(sh, 0.021); seg(sh, el, 0.017, 0.015); ball(el, 0.015); seg(el, wr, 0.014, 0.012); ball(wr, 0.011);
-    own(new THREE.SphereGeometry(1, 14, 10).scale(0.022, 0.012, 0.017).translate(wr.x - 0.018, wr.y - 0.002, wr.z), body); // a little fist, open
-    const hp = P(0.075, 0.042, s * 0.04), kn = P(0.135, 0.08, s * 0.07), an = P(0.2, 0.035, s * 0.06); // the legs: knees up and out, feet down near the mattress
-    ball(hp, 0.027); seg(hp, kn, 0.026, 0.021); ball(kn, 0.02); seg(kn, an, 0.018, 0.014); ball(an, 0.013);
-    own(new RoundedBoxGeometry(0.05, 0.022, 0.028, 3, 0.01).translate(an.x + 0.018, an.y - 0.006, an.z), body); // the feet
+    const sh = P(-0.12, 0.052, s * 0.07), el = P(-0.062, 0.02, s * 0.097), wr = P(-0.008, 0.017, s * 0.092); // the arms down by the sides, the elbows a little out and resting on the mattress, the hands by the hips
+    ball(sh, 0.0225); seg(sh, el, 0.021, 0.0175); ball(el, 0.0178); seg(el, wr, 0.0172, 0.0138); ball(wr, 0.0138); /* chubby, as a newborn's arms are */
+    const hd = new V3().subVectors(wr, el).normalize(), hcn = wr.clone().addScaledVector(hd, 0.017); hcn.y = at.y + 0.013;
+    own(new THREE.SphereGeometry(1, 16, 12).scale(0.022, 0.0125, 0.0165).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(1, 0, 0), hd)).translate(hcn.x, hcn.y, hcn.z), body); // the hand: a soft, loosely curled mitten, palm down
+    own(new THREE.SphereGeometry(1, 12, 8).scale(0.009, 0.006, 0.006).translate(hcn.x - 0.004, hcn.y + 0.003, hcn.z - s * 0.012), body); // the thumb, tucked in along the inside
+    const hp = P(0.068, 0.036, s * 0.036), kn = P(0.13, 0.058, s * 0.078), an = P(0.19, 0.022, s * 0.07); // the legs: knees up and out, feet down near the mattress
+    ball(hp, 0.03); seg(hp, kn, 0.03, 0.023); ball(kn, 0.023); seg(kn, an, 0.022, 0.0158); ball(an, 0.0155);
+    own(new RoundedBoxGeometry(0.048, 0.024, 0.028, 3, 0.011).translate(an.x + 0.016, an.y - 0.004, an.z), body); // the feet
   }
 }
 DETAIL.crib = [{ k: 'mlevel', ko: '매트 높이', en: 'Mattress', opts: [['high', '높게 (신생아)', 'High (newborn)'], ['low', '낮게', 'Low']], def: 'high' }];
