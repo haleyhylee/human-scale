@@ -14633,12 +14633,19 @@ DETAIL.spice = [MAT_ROW];
    its ear and mouth cups turned down at the ends; a rotary dial (number ring, clear finger wheel, metal finger stop) or a 4 × 3 key pad on the slope; a coiled cord to the body's side */
 function deskphoneGeo(group, W, D, H) {
   const own = meshIn(group), rot = (S.style || 'rotary') === 'rotary', cz = -D / 2, dk = new THREE.MeshStandardMaterial({ color: 0x2c2e31, roughness: 0.45 }), ivory = new THREE.MeshStandardMaterial({ color: 0xf3efe6, roughness: 0.5 });
-  const bw = W * 0.8, hr = 0.0165, hy = H - 0.05, fy = Math.min(0.045, hy * 0.5), sz = -D * 0.52; // body width, the handset's half-thickness, the body's top, its front height, where the slope meets the top
+  const bw = W - 0.004, hr = 0.0165, hy = H - 0.05, fy = Math.min(0.045, hy * 0.5), sz = -D * 0.52; // body width, the handset's half-thickness, the body's top, its front height, where the slope meets the top
   const sh = new THREE.Shape(); sh.moveTo(-0.004, 0); sh.lineTo(-0.004, fy); sh.lineTo(sz, hy - 0.004); sh.quadraticCurveTo(sz - 0.01, hy, sz - 0.02, hy); sh.lineTo(-D + 0.045, hy); sh.quadraticCurveTo(-D + 0.004, hy, -D + 0.004, hy - 0.04); sh.lineTo(-D + 0.004, 0); sh.closePath(); // the side profile (z as x, y up)
-  const bv = 0.01; own(new THREE.ExtrudeGeometry(sh, { depth: bw - 2 * bv, bevelEnabled: true, bevelSize: bv, bevelThickness: bv, bevelSegments: 4, curveSegments: 10 }).translate(0, 0, -(bw - 2 * bv) / 2).rotateY(-Math.PI / 2), mats.foam); // the body
+  const bv = 0.01, CR = 0.03, ex = W / 2 - CR * 0.85, tw = ex - CR - 0.002, yT = hy + bv, y0 = hy * 0.3, yS = hy - 0.016; // the handset spans the body: its cups (radius CR) at ±ex; the body's top as wide as the gap between them (±tw), its sides stepping out below to the full base
+  const sm3 = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, hw = (y) => bw / 2 - (bw / 2 - tw) * sm3((y - y0) / (yS - y0)); // the half-width at height y: full below y0, narrowing in a soft shoulder to the top's width at yS, where the cups rest
+  { const zf = (y) => (y <= fy ? 0 : sz * Math.min(1, (y - fy) / (hy - fy))), NY = 48, NR = 64, rT = 0.012, pos = [], idx = []; // the body lofted in slices: each a rounded rectangle, the front following the slope, the top edge rounded
+    for (let i = 0; i <= NY; i++) { const y = (i / NY) * yT, e = y > yT - rT ? rT - Math.sqrt(Math.max(0, rT * rT - (y - (yT - rT)) ** 2)) : 0, a = hw(y) - e, zb = -D + 0.002 + e, zfr = zf(y) - 0.002 - e, b = (zfr - zb) / 2, zc = (zfr + zb) / 2;
+      for (let j = 0; j < NR; j++) { const q = (j / NR) * Math.PI * 2, c = Math.cos(q), sn = Math.sin(q); pos.push(Math.sign(c) * Math.pow(Math.abs(c), 2 / 7) * a, y, zc + Math.sign(sn) * Math.pow(Math.abs(sn), 2 / 7) * b); } }
+    for (let i = 0; i < NY; i++) for (let j = 0; j < NR; j++) { const a2 = i * NR + j, b2 = i * NR + (j + 1) % NR; idx.push(a2, a2 + NR, b2, b2, a2 + NR, b2 + NR); }
+    for (const [i, up] of [[0, false], [NY, true]]) { const base = pos.length / 3; for (let j = 0; j < NR; j++) pos.push(pos[(i * NR + j) * 3], pos[(i * NR + j) * 3 + 1], pos[(i * NR + j) * 3 + 2]); let cx = 0, cz2 = 0; for (let j = 0; j < NR; j++) { cz2 += pos[(base + j) * 3 + 2] / NR; } pos.push(cx, i ? yT : 0, cz2); for (let j = 0; j < NR; j++) up ? idx.push(base + NR, base + (j + 1) % NR, base + j) : idx.push(base + NR, base + j, base + (j + 1) % NR); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); own(g, Object.assign(mats.foam.clone(), { side: THREE.DoubleSide })); } // the body
   own(new RoundedBoxGeometry(bw + 0.006, 0.008, D - 0.004, 2, 0.003).translate(0, 0.004, cz), dk); // its dark rubber foot
   const sl = Math.atan2(hy - fy, -sz), q = new THREE.Quaternion().setFromAxisAngle(new V3(1, 0, 0), sl), t = 0.5, fc = new V3(0, fy + (hy - fy) * t + 0.001, sz * t).add(new V3(0, Math.cos(sl), Math.sin(sl)).multiplyScalar(bv)); // on the slope's face (the body's rounding stands it off by bv) // the slope's angle, the face's centre on it
-  if (rot) { const R = Math.min(bw * 0.3, -sz * 0.95 / 2, 0.048); // the dial: number ring, clear wheel with ten holes, the hub card, the finger stop
+  if (rot) { const R = Math.min(hw(fc.y) * 0.86, -sz * 0.95 / 2, 0.05); // the dial: number ring, clear wheel with ten holes, the hub card, the finger stop
     own(new THREE.CylinderGeometry(R * 1.04, R * 1.08, 0.004, 48).applyQuaternion(q).translate(fc.x, fc.y + 0.002 * Math.cos(sl), fc.z - 0.002 * Math.sin(sl)), ivory);
     const ws = new THREE.Shape(); ws.absarc(0, 0, R, 0, Math.PI * 2); for (let i = 0; i < 10; i++) { const a = deg(60) + i * deg(28), h = new THREE.Path(); h.absarc(Math.cos(a) * R * 0.72, Math.sin(a) * R * 0.72, R * 0.17, 0, Math.PI * 2, true); ws.holes.push(h); }
     const wg = new THREE.ExtrudeGeometry(ws, { depth: 0.0035, bevelEnabled: false, curveSegments: 24 }).rotateX(-Math.PI / 2).translate(0, 0.006, 0).applyQuaternion(q).translate(fc.x, fc.y, fc.z); own(wg, new THREE.MeshPhysicalMaterial({ color: 0xf8fafb, roughness: 0.08, transparent: true, opacity: 0.45, clearcoat: 1, depthWrite: false }));
@@ -14656,14 +14663,11 @@ function deskphoneGeo(group, W, D, H) {
     ['R', 'HOLD', 'FLASH', 'MEM'].forEach((t, r) => key(x0 + 2 * gx, z0 + (r - 1.5) * gz, kw, kh, grey, t, '', true)); // the function keys
     for (let i = 0; i < 5; i++) key((i - 2) * gx * 0.8, z0 - 2.55 * gz, kw * 0.72, kh * 0.6, grey, 'M' + (i + 1), '', true); // the memory keys
     group.userData.ctrlPt = c0; }
-  // the cradle: two horns on the top, a plunger between
-  const hl = Math.min(W * 1.06, 0.25), hx = hl * 0.27, hz = -D * 0.74, barY = hy + bv + 0.02 + hr; for (const s of [-1, 1]) own(new RoundedBoxGeometry(0.032, 0.026, 0.056, 3, 0.011).translate(s * hx, hy + bv + 0.007, hz), mats.foam);
-  // the handset: two cups (flat faces with grilles turned down, straight sides, a rounded shoulder narrowing into the neck), joined by an oval bar that arches between them
-  const hs = new THREE.Group(); hs.position.set(0, barY, hz); group.add(hs); const hm = meshIn(hs), ex = hl / 2 - 0.034, cy = hy + bv + 0.018 - barY; // cup centre x, its centre y (relative)
-  const cb = cy - 0.019, CR = 0.03, cupP = [[0, 0], [CR - 0.004, 0], [CR - 0.001, 0.0012], [CR, 0.004], [CR, 0.013], [CR - 0.0012, 0.019], [CR - 0.004, 0.025], [CR - 0.009, 0.0305], [CR - 0.0145, 0.0345], [0.0135, 0.037], [0.0125, 0.039]].map(([x, y]) => new THREE.Vector2(x, y)), ct = cb + 0.039; // the cup's outline from the middle of its face up to its neck
+  // the handset lies across the top: the bar on the top's flat, the cups down either side over the shoulders (no separate cradle), as on the classic desk phone
+  const hz = (sz - 0.02 + (-D + 0.045)) / 2, barY = 0, cb = yS + 0.002; const hs = new THREE.Group(); hs.position.set(0, 0, hz); group.add(hs); const hm = meshIn(hs);
   { // the handset as one smooth piece, like the classic one: a straight bar whose ends bend down (radius rr) into the two cups; a rounded-square
     // section swept along that path, small through the bar, swelling down each end into the wide cup with its flat face (and grille) underneath
-    const ctp = cb + 0.05, rr = 0.022, v = ctp - rr - cb, aL = Math.PI / 2 * rr, sL = 2 * (ex - rr), L = 2 * (v + aL) + sL;
+    const ctp = yT + 0.0005 + 0.012, rr = Math.min(0.022, (yT + 0.0125 - cb) * 0.7), v = ctp - rr - cb, aL = Math.PI / 2 * rr, sL = 2 * (ex - rr), L = 2 * (v + aL) + sL;
     const half = (d) => { if (d < v) return [new V3(-ex, cb + d, 0), new V3(0, 1, 0)]; if (d < v + aL) { const th = (d - v) / rr; return [new V3(-ex + rr - rr * Math.cos(th), ctp - rr + rr * Math.sin(th), 0), new V3(Math.sin(th), Math.cos(th), 0)]; } return [new V3(-ex + rr + (d - v - aL), ctp, 0), new V3(1, 0, 0)]; };
     const at = (d) => { if (d <= L / 2) return half(d); const [p, t] = half(L - d); return [new V3(-p.x, p.y, 0), new V3(t.x, -t.y, 0)]; };
     const sm = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, aG = 0.012, bG = 0.0155, aC = CR, bC = 0.028;
