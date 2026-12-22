@@ -1288,7 +1288,7 @@ function cribGeo(group, W, D, H) {
     const n = Math.floor((W - 2 * post) / 0.075); for (let i = 1; i < n; i++) own(new THREE.CylinderGeometry(0.011, 0.011, H - 0.05 - mh + 0.06 - rail, 10).translate(-W / 2 + post + (i * (W - 2 * post)) / n, (H - 0.05 + mh - 0.06) / 2, zz), wood); } // the slats
   for (const sx of [-1, 1]) own(new RoundedBoxGeometry(0.02, H - 0.15 - (mh - 0.08), D - 2 * post, 2, 0.006).translate(sx * (W / 2 - post / 2), (H - 0.15 + mh - 0.08) / 2, cz), wood); // the head and foot boards
   own(new RoundedBoxGeometry(W - 2 * post - 0.01, 0.1, D - 2 * post - 0.01, 3, 0.03).translate(0, mh + 0.05, cz), new THREE.MeshStandardMaterial({ color: 0xf2f1ec, roughness: 0.9 })); // the mattress
-  own(new RoundedBoxGeometry(W - 2 * post - 0.02, 0.02, D - 2 * post - 0.02, 2, 0.008).translate(0, mh - 0.01, cz), wood); // the base it sits on
+  own(new RoundedBoxGeometry(W - post - 0.018, 0.02, D - 2 * post - 0.02, 2, 0.006).translate(0, mh - 0.01, cz), wood); // the base it sits on, fixed into the head and foot boards at either end (it stopped short of them, floating)
   group.userData.ctrlPt = new V3(0, H - 0.05 + rail / 2, -rail / 2 - 0.005); // the hand on the front rail
   if (!S.propOff) babyDummy(group, new V3(-0.05, mh + 0.1, cz));
 }
