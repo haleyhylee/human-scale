@@ -1759,7 +1759,7 @@ const VAN_DH = 0.75, VAN_STOOL = 0.45;
 const EASEL_STOOL = 0.6; // a tall studio stool
 const easelSit = () => S.source === 'box' && S.look === 'easel' && S.mode === 'use' && S.place === 'floor' && dv('epose') === 'sit';
 /* the painting point on the easel's canvas (product frame, unscaled): a little below the middle, on its face */
-function easelPt() { const W = S.w / 1000, D = S.d / 1000, H = S.h / 1000, cz = -D / 2, lean = 0.12, top = cz + 0.04, fz = cz + D * 0.22, mz = (y) => fz + (top - fz) * (y / H) + 0.025, ly = Math.min(0.85, H * 0.48), cw = Math.min(W * 0.95, 0.6), ch = Math.min(H - ly - 0.12, cw * 1.25), u = ch * (easelSit() ? 0.32 : 0.45);
+function easelPt() { const W = S.w / 1000, D = S.d / 1000, H = S.h / 1000, cz = -D / 2, lean = 0.12, top = cz + 0.04, fz = cz + D * 0.22, mz = (y) => fz + (top - fz) * (y / H) + 0.025, ly = Math.min(0.85, H * 0.48), cw = Math.min(W * 0.95, 0.6), ch = Math.min(H - ly - 0.12, cw * 1.25), u0 = ch * (easelSit() ? 0.32 : 0.45), yc = S.A && S.A.H ? (easelSit() ? null : 0.7 * S.A.H) : null, u = yc == null ? u0 : clamp((yc - ly - 0.01) / Math.cos(lean), ch * 0.12, ch * 0.88); /* standing: the brush at the painter's own chest height, wherever that falls on the canvas */
   return new V3(-cw * 0.12, ly + 0.01 + u * Math.cos(lean), mz(ly) + 0.045 - u * Math.sin(lean) + 0.0125 * Math.cos(lean) + 0.002); }
 
 const vanSit = () => S.source === 'box' && S.look === 'vanity' && S.mode === 'use' && S.place === 'floor';
