@@ -2037,7 +2037,7 @@ const EYE_FORMS = {
 };
 const eyeForm = () => (S.shape === 'sunglasses' ? dv('sform') || 'square' : dv('gtype') || (S.look === 'smart' ? 'horn' : 'thin'));
 function glassesSize() { // m: lenses, rims, the bridge between the lenses, the lens centres (cx from the middle), the whole front
-  const sun = S.shape === 'sunglasses', f = eyeForm(), F = EYE_FORMS[f] || EYE_FORMS.thin;
+  const sun = S.shape === 'sunglasses', f = eyeForm(), F0 = EYE_FORMS[f] || EYE_FORMS.thin, F = S.look === 'smart' && f === 'horn' ? { ...F0, n: 4.6, taper: 0.05, bt: 0 } : F0; // the smart frame's acetate front squared off
   const lw = (dv('lensW') || (sun ? 52 : 46)) / 1000, lh = (dv('lensH') || (sun ? 44 : 36)) / 1000, t = (dv('rimT') || 1.5) / 1000;
   const bw = { thin: 0.018, half: 0.017, horn: 0.02, square: 0.019, round: 0.02, aviator: 0.015 }[f] || 0.018;
   if (F.metal) { const end = 0.006; return { f, F, lw, lh, t, bw, cx: bw / 2 + t + lw / 2, ts: t, tt: t, tb: t, end, W: bw + 2 * lw + 4 * t + 2 * end, H: lh + 2 * t }; }
@@ -2232,7 +2232,7 @@ function eyewearGeo(group) {
   const ear = EAR_CANAL.clone().multiplyScalar(hh), side = eggRay(1, 0, 0) * hh;
   const tL = clamp((S.d || 145) / 1000, 0.06, 0.25); let tInfo = null; // the temple's own length (D), hinge to tip
   for (const s of [-1, 1]) {
-    const h = at(hinge(s)), fit = [h, new V3(s * (side + 0.0035), h.y - 0.0015, ear.z + 0.046), new V3(s * (side + 0.003), ear.y + 0.023, ear.z + 0.008), new V3(s * (side + 0.0015), ear.y + 0.014, ear.z - 0.017), new V3(s * (side - 0.003), ear.y - 0.011, ear.z - 0.035)];
+    const h = at(hinge(s)), fit = [h, new V3(s * (side + 0.0055), h.y - 0.0015, ear.z + 0.046), new V3(s * (side + 0.003), ear.y + 0.023, ear.z + 0.008), new V3(s * (side + 0.0045), ear.y + 0.012, ear.z - 0.017), new V3(s * (side + 0.0035), ear.y - 0.01, ear.z - 0.032)]; // behind the ear the tip stays clear of the skull
     /* the line it takes on this head, cut to its length, or run on down behind the ear past the fitted tip if longer */
     const cv = new THREE.CatmullRomCurve3(fit), Lf = cv.getLength(), sp = cv.getSpacedPoints(80); let Lb = 0; { let best = 1e9, acc = 0; for (let i = 1; i < sp.length; i++) { acc += sp[i].distanceTo(sp[i - 1]); const d = sp[i].distanceTo(fit[2]); if (d < best) { best = d; Lb = acc; } } }
     let path; if (tL <= Lf) path = Array.from({ length: 13 }, (_, i) => cv.getPointAt((tL / Lf) * i / 12));
