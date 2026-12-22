@@ -2233,7 +2233,7 @@ function eyewearGeo(group) {
   const ear = EAR_CANAL.clone().multiplyScalar(hh), side = eggRay(1, 0, 0) * hh;
   const tL = clamp((S.d || 145) / 1000, 0.06, 0.25); let tInfo = null; // the temple's own length (D), hinge to tip
   for (const s of [-1, 1]) {
-    const h = at(hinge(s)), fit = [h, new V3(s * (side + 0.0055), h.y - 0.0015, ear.z + 0.046), new V3(s * (side + 0.003), ear.y + 0.023, ear.z + 0.008), new V3(s * (side + 0.0045), ear.y + 0.012, ear.z - 0.017), new V3(s * (side + 0.0035), ear.y - 0.01, ear.z - 0.032)]; // behind the ear the tip stays clear of the skull
+    const E = earOf(headA()), h = at(hinge(s)), ez = (E.zf + E.zb) / 2, fit = [h, new V3(s * (side + 0.0055), h.y - 0.0015, E.zf + 0.03), new V3(s * (E.root + 0.0025), E.top + 0.0025, ez + 0.004), new V3(s * (E.root + 0.001), E.top - 0.008, E.zb - 0.0035), new V3(s * (E.root - 0.001), E.top - 0.028, E.zb - 0.002)]; // on this head's own ear: over its root at the top, then down hugging the back of it // behind the ear the tip stays clear of the skull
     /* the line it takes on this head, cut to its length, or run on down behind the ear past the fitted tip if longer */
     const cv = new THREE.CatmullRomCurve3(fit), Lf = cv.getLength(), sp = cv.getSpacedPoints(80); let Lb = 0; { let best = 1e9, acc = 0; for (let i = 1; i < sp.length; i++) { acc += sp[i].distanceTo(sp[i - 1]); const d = sp[i].distanceTo(fit[2]); if (d < best) { best = d; Lb = acc; } } }
     let path; if (tL <= Lf) path = Array.from({ length: 13 }, (_, i) => cv.getPointAt((tL / Lf) * i / 12));
