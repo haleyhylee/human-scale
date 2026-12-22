@@ -18182,10 +18182,15 @@ function sportPropStep() {
     if (want === 'hoopBack') { const g = new THREE.Group(); hoopGeo(g, 1.8, 2.3, 3.95); g.position.set(0, 0, -2.6); SPORTG.add(g); }
     if (want === 'kick') { const b = sportBallMesh('soccer'); b.position.set(-0.1, b.userData.r, 0.3); SPORTG.add(b); }
     if (want === 'hoopFeet') { const b = sportBallMesh('basket'); b.position.set(-0.12, b.userData.r, 0.3); SPORTG.add(b); }
-    if (want === 'popcorn') { const g = new THREE.Group(), pap = new THREE.MeshStandardMaterial({ color: 0xf3efe6, roughness: 0.8 }), red = new THREE.MeshStandardMaterial({ color: 0xc8312b, roughness: 0.8 }), corn = new THREE.MeshStandardMaterial({ color: 0xf5e2a8, roughness: 1 });
-      for (let i = 0; i < 12; i++) { const a0 = i * Math.PI / 6; g.add(new THREE.Mesh(new THREE.CylinderGeometry(1, 0.78, 1, 6, 1, true, a0, Math.PI / 6), i % 2 ? red : pap)); } // a striped paper bucket, unit size (scaled to fit between the hands)
-      const top = new THREE.Mesh(new THREE.SphereGeometry(0.98, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.35, 1).translate(0, 0.5, 0), corn); g.add(top); // the popcorn heaped over the rim
-      for (let i = 0; i < 14; i++) { const a = i * 2.4, r = 0.25 + (i % 4) * 0.17; g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.16, 0).translate(Math.cos(a) * r, 0.6 + 0.12 * Math.sin(1 - r * r), Math.sin(a) * r), corn)); } // a few kernels
+    if (want === 'popcorn') { const g = new THREE.Group(), pap = new THREE.MeshStandardMaterial({ color: 0xf3efe6, roughness: 0.8 }), red = new THREE.MeshStandardMaterial({ color: 0xc8312b, roughness: 0.8 });
+      for (let i = 0; i < 12; i++) { const a0 = i * Math.PI / 6; g.add(new THREE.Mesh(new THREE.CylinderGeometry(1, 0.78, 1.5, 6, 1, true, a0, Math.PI / 6), i % 2 ? red : pap)); } // a striped paper bucket (unit radius, scaled to fit between the hands)
+      g.add(new THREE.Mesh(new THREE.CircleGeometry(0.97, 24).rotateX(-Math.PI / 2).translate(0, 0.6, 0), new THREE.MeshStandardMaterial({ color: 0xe9d49a, roughness: 1 }))); // the popcorn below the heap, filling the rim
+      let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+      const kern = new THREE.IcosahedronGeometry(0.15, 1), pos = kern.attributes.position; for (let i = 0; i < pos.count; i++) { const v = new V3().fromBufferAttribute(pos, i), k = 0.7 + 0.5 * Math.abs(Math.sin(v.x * 31 + v.y * 17) * Math.cos(v.z * 23)); v.multiplyScalar(k); pos.setXYZ(i, v.x, v.y, v.z); } kern.computeVertexNormals(); // a puffed kernel: lumpy, not a ball
+      const cols = [0xfbf3dc, 0xf3e3b0, 0xfffaf0], N = 150, ims = cols.map((c) => new THREE.InstancedMesh(kern, new THREE.MeshStandardMaterial({ color: c, roughness: 0.95 }), N)), cnt = [0, 0, 0], M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler();
+      for (let i = 0; i < N * 3; i++) { const rr = Math.sqrt(rnd()) * 1.02, a = rnd() * Math.PI * 2, dome = 0.42 * (1 - rr * rr / 1.1), y = 0.66 + dome * rnd() * 1.1 + 0.05 * rnd(), j = i % 3, sc = 0.8 + 0.5 * rnd(); // heaped over the rim, higher in the middle
+        E.set(rnd() * 6.3, rnd() * 6.3, rnd() * 6.3); Q.setFromEuler(E); M.compose(new V3(Math.cos(a) * rr, y, Math.sin(a) * rr), Q, new V3(sc, sc * (0.8 + 0.3 * rnd()), sc)); ims[j].setMatrixAt(cnt[j]++, M); }
+      ims.forEach((m) => g.add(m));
       g.userData.pop = true; SPORTG.add(g); }
     if (want === 'hoopBall') { const b = sportBallMesh('basket'); b.userData.hold = true; SPORTG.add(b); }
     if (want.startsWith('hand:')) { SPORT.hand = sportBallMesh(want.slice(5)); hands[1].g.add(SPORT.hand); } }
@@ -18193,7 +18198,7 @@ function sportPropStep() {
   SPORTG.position.copy(human.position); SPORTG.quaternion.copy(human.quaternion);
   for (const c of SPORTG.children) if (c.userData.pop && hands[0] && hands[1]) { // the popcorn bucket on the lap, between the two hands, its sides against the palms
     const a = hands[0].g.getWorldPosition(new V3()), b = hands[1].g.getWorldPosition(new V3()), inv = SPORTG.matrixWorld.clone(), sc = human.scale.x || 1, HD = S.A.hd; SPORTG.updateMatrixWorld(true); inv.copy(SPORTG.matrixWorld).invert(); a.applyMatrix4(inv); b.applyMatrix4(inv);
-    const r = Math.max(0.06, a.distanceTo(b) / 2 - HD.palmT * sc * 0.6), h = r * 1.5; c.scale.set(r, h, r); c.position.set((a.x + b.x) / 2, Math.min(a.y, b.y) - HD.palmLen * sc * 0.25 + h / 2, (a.z + b.z) / 2 + HD.palmLen * sc * 0.15); }
+    const r = Math.max(0.06, a.distanceTo(b) / 2 - HD.palmT * sc * 0.6), h = r * 1.5; c.scale.setScalar(r); c.position.set((a.x + b.x) / 2, Math.min(a.y, b.y) - HD.palmLen * sc * 0.25 + h / 2, (a.z + b.z) / 2 + HD.palmLen * sc * 0.15); }
   for (const c of SPORTG.children) if (c.userData.hold && S._ballC) c.position.copy(S._ballC).multiplyScalar(human.scale.x || 1);
   if (SPORT.hand) { const HD = S.A.hd, sc = hands[1].g.scale.x || 1, r = SPORT.hand.userData.r; SPORT.hand.scale.setScalar(1 / sc); SPORT.hand.position.set(-(HD.palmT / 2 + r * 0.8), 0.55 * HD.palmLen, 0.01); } // in the left palm
   if (want === 'kick') { const k = [S.persona, S.height, S.bmi, S.scale, S.w, S.d, S.h, S.mode].join('|');
