@@ -7096,7 +7096,7 @@ function monitorOne(group, W, D, H) {
     const cz = zp + R, back = new THREE.MeshStandardMaterial({ color: pm.color, roughness: 0.88, side: THREE.DoubleSide }), sc = new THREE.MeshStandardMaterial({ color: 0x0b0c0e, roughness: 0.2, metalness: 0.1, side: THREE.BackSide });
     back.color = pm.color;
     for (const r of [R, R + 0.018]) own(new THREE.CylinderGeometry(r, r, pH, 64, 1, true, Math.PI - th / 2, th).translate(0, yc, cz), back); // the shell, front and back
-    for (const s of [-1, 1]) own(new THREE.BoxGeometry(0.018, pH, 0.006).rotateY(-s * th / 2).translate(s * R * Math.sin(th / 2) * 1.004, yc, cz - (R + 0.009) * Math.cos(th / 2)), pm); // its ends
+    for (const s of [-1, 1]) own(new THREE.BoxGeometry(0.006, pH, 0.0185).rotateY(-s * th / 2).translate(s * (R + 0.009) * Math.sin(th / 2), yc, cz - (R + 0.009) * Math.cos(th / 2)), pm); // its ends, closing the gap between the two skins
     part('화면', 'Screen'); const ts = th * (W - 2 * bz) / W, sg = new THREE.CylinderGeometry(R - 0.0008, R - 0.0008, pH - 2 * bz, 64, 1, true, Math.PI - ts / 2, ts).translate(0, yc, cz), uv = sg.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, 1 - uv.getX(i)); // seen from inside: the image the right way round
     const im = userImgMat('screen', W - 2 * bz, pH - 2 * bz); if (im) { const c = im.clone(); c.side = THREE.BackSide; own(sg, c); } else own(sg, sc);
   }
