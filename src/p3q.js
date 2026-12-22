@@ -93,6 +93,11 @@ function salonGeo(group, W, D, H) {
   own(new RoundedBoxGeometry(W - 0.14, 0.42, 0.1, 3, 0.04).rotateX(-0.12).translate(0, H + 0.26, cz - 0.27), pad); own(boxAt(0.06, 0, 0.03, new V3(0, top + 0.03, cz - 0.24), new V3(0, H + 0.1, cz - 0.29), 0.01), cm); // the back on its stem
   for (const s of [-1, 1]) { const x = s * (W / 2 - 0.04); own(new RoundedBoxGeometry(0.07, 0.06, 0.42, 2, 0.025).translate(x, H + 0.2, cz + 0.02), pad); own(boxAt(0.06, 0, 0.3, new V3(x, top + 0.02, cz + 0.02), new V3(x, H + 0.17, cz + 0.02), 0.02), cm); } // the arms
   const fy = Math.max(0.12, H - SALON.foot), fz = cz + 0.42; own(boxAt(0.03, 0, 0.03, new V3(0, top, cz + 0.16), new V3(0, fy, fz - 0.04), 0.01), ch); own(new RoundedBoxGeometry(Math.min(0.44, W - 0.12), 0.02, 0.1, 2, 0.006).translate(0, fy, fz), ch); // the footrest on its arm
+  { const mz = cz + 1.25, mw = 0.7, mg = new THREE.Group(); mg.position.set(0, 0, mz); mg.rotation.y = Math.PI; group.add(mg); const M = meshIn(mg), dk = new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.5 }); /* the station's full-length mirror on the floor in front of the chair, facing the seat, a shelf under the glass for the tools */
+    M(new RoundedBoxGeometry(mw + 0.06, 1.95, 0.04, 2, 0.008).translate(0, 0.975, -0.02), dk); // its backing panel
+    const gl = planarMirror(new THREE.PlaneGeometry(mw - 0.04, 1.35).translate(0, 1.3, 0.0015)); gl.userData.own = true; mg.add(gl); // you, in it
+    M(new RoundedBoxGeometry(mw + 0.06, 0.03, 0.2, 2, 0.008).translate(0, 0.58, 0.1), dk); // the shelf
+    M(new RoundedBoxGeometry(mw + 0.14, 0.04, 0.3, 2, 0.01).translate(0, 0.02, 0.1), dk); } // its foot
 }
 DETAIL.salon = [MAT_ROW];
 
