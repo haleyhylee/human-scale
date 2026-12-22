@@ -598,21 +598,41 @@ function aclockGeo(group, W, D, H) {
 DETAIL.aclock = [MAT_ROW];
 /* makeup brushes held by the handle (a powder brush, a flat-top kabuki, a thin eyeshadow brush) and a silicone facial cleansing brush (an oval pad with
    soft nubs, held round its body) */
-const mbrushLay = (W, D, H) => S.style === 'cleanse' ? { hw: W * 0.9, hd: D * 0.9, hc: H * 0.3 } : S.style === 'kabuki' ? { hw: 0.03, hd: 0.03, hc: H * 0.25 } : { hw: 0.014, hd: 0.014, hc: H * 0.3 };
+const mbrushLay = (W, D, H) => S.style === 'cleanse' ? { hw: 0.03, hd: D * 0.75, hc: H * 0.22 } : S.style === 'kabuki' ? { hw: 0.03, hd: 0.03, hc: H * 0.25 } : { hw: 0.014, hd: 0.014, hc: H * 0.3 };
 GRIP_LAYS.mbrush = mbrushLay;
+let BRISTLE_TEX = null; // fine streaks running along the hairs, darker at the root
+function bristleTex() {
+  if (BRISTLE_TEX) return BRISTLE_TEX;
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 128, 0, 0); gr.addColorStop(0, '#2c221d'); gr.addColorStop(0.55, '#4a3a31'); gr.addColorStop(1, '#a88a72'); g.fillStyle = gr; g.fillRect(0, 0, 256, 128); // dark at the ferrule, pale tips
+  for (let i = 0; i < 900; i++) { const x = Math.random() * 256, l = 40 + Math.random() * 88; g.strokeStyle = `rgba(${Math.random() < 0.5 ? '0,0,0' : '255,240,225'},${0.08 + Math.random() * 0.12})`; g.lineWidth = 0.6 + Math.random(); g.beginPath(); g.moveTo(x, 128); g.lineTo(x + (Math.random() - 0.5) * 3, 128 - l); g.stroke(); }
+  BRISTLE_TEX = new THREE.CanvasTexture(c); BRISTLE_TEX.colorSpace = THREE.SRGBColorSpace; BRISTLE_TEX.wrapS = THREE.RepeatWrapping; BRISTLE_TEX.repeat.set(3, 1); return BRISTLE_TEX;
+}
 function mbrushGeo(group, W, D, H) {
-  const own = meshIn(group), st = S.style || 'powder', cz = -D / 2, hair = new THREE.MeshStandardMaterial({ color: 0x3a2f2a, roughness: 0.9 }), ferr = new THREE.MeshStandardMaterial({ color: 0xd4cfc6, roughness: 0.3, metalness: 0.7 });
-  if (st === 'cleanse') { const sil = new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.6 });
-    own(new THREE.SphereGeometry(1, 40, 24).scale(W / 2, H / 2, D / 2).translate(0, H / 2, cz), sil); // a smooth silicone pebble
-    const nub = new THREE.CylinderGeometry(0.0009, 0.0011, 0.003, 6); for (let i = 0; i < 70; i++) { const a = i * 2.399, r = Math.sqrt(i / 70) * 0.82, x = Math.cos(a) * r * W / 2, y = H * 0.62 + Math.sin(a) * r * H * 0.3; const zz = (D / 2) * Math.sqrt(Math.max(0, 1 - (x / (W / 2)) ** 2 - ((y - H / 2) / (H / 2)) ** 2)); own(nub.clone().rotateX(Math.PI / 2).translate(x, y, cz - zz + 0.0005), sil); } // the bristle nubs on the face away from you
-    own(new THREE.CylinderGeometry(0.004, 0.004, 0.001, 16).rotateX(Math.PI / 2).translate(0, H * 0.32, cz + D / 2 - 0.0002), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 })); return; } // the button
-  const hl = st === 'kabuki' ? H * 0.5 : H * 0.62, hr = st === 'kabuki' ? 0.014 : st === 'eye' ? 0.0045 : 0.006;
+  const own = meshIn(group), st = S.style || 'powder', cz = -D / 2, V2 = THREE.Vector2, tex = bristleTex(), hair = new THREE.MeshStandardMaterial({ map: tex, bumpMap: tex, bumpScale: 0.6, roughness: 0.85 }), ferr = new THREE.MeshStandardMaterial({ color: 0xd4cfc6, roughness: 0.25, metalness: 0.8 });
+  if (st === 'cleanse') { // a silicone cleansing brush: an oval pad head with soft nubs on its face, a neck into a short rounded handle held in the fist
+    const sil = new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.55 }), hh = H * 0.56, hy = H - hh / 2, dz = D / 2;
+    own(new THREE.SphereGeometry(1, 48, 28).scale(W / 2, hh / 2, dz).translate(0, hy, cz), sil); // the head
+    const prof = [[0, 0], [0.012, 0], [0.0155, 0.004], [0.0165, H * 0.14], [0.0145, H * 0.3], [0.0125, H * 0.42], [0.016, H * 0.5], [0.0001, H * 0.5]].map(([x, y]) => new V2(x, y));
+    own(new THREE.LatheGeometry(prof, 40).scale(1, 1, 0.72).translate(0, 0, cz), sil); // the handle and its neck
+    own(new THREE.TorusGeometry(0.0158, 0.0012, 8, 40).rotateX(Math.PI / 2).scale(1, 1, 0.72).translate(0, H * 0.14, cz), new THREE.MeshStandardMaterial({ color: 0xf2f2f2, roughness: 0.3, metalness: 0.5 })); // a bright ring band
+    const nub = new THREE.CylinderGeometry(0.0008, 0.0012, 0.0032, 8); for (let k = 0; k < 110; k++) { const a = k * 2.399, r = Math.sqrt(k / 110) * 0.84, x = Math.cos(a) * r * W / 2, y = hy + Math.sin(a) * r * hh / 2; const zz = dz * Math.sqrt(Math.max(0, 1 - (x / (W / 2)) ** 2 - ((y - hy) / (hh / 2)) ** 2)); own(nub.clone().rotateX(Math.PI / 2).translate(x, y, cz - zz + 0.0006), sil); } // nubs on the face, out from the palm
+    own(new THREE.CylinderGeometry(0.0045, 0.0045, 0.0012, 20).rotateX(Math.PI / 2).translate(0, H * 0.3, cz + 0.0145 * 0.72 + 0.0003), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 })); // the button, under the thumb
+    return; }
+  if (st === 'eye') { // a flat shader: a long slim handle, a ferrule pinched flat, a short paddle of hair with a rounded tip
+    const bl = 0.014, fl = 0.024, hl = H - bl - fl, hr = 0.0042;
+    own(new THREE.CylinderGeometry(hr, hr * 0.6, hl, 20).translate(0, hl / 2, cz), mats.foam);
+    const fg = new THREE.CylinderGeometry(1, 1, fl, 24), fp = fg.attributes.position; for (let k = 0; k < fp.count; k++) { const t = fp.getY(k) / fl + 0.5, rx = hr + (W / 2 - hr) * t, rz = hr + (W * 0.17 - hr) * t; fp.setX(k, fp.getX(k) * rx); fp.setZ(k, fp.getZ(k) * rz); } fg.computeVertexNormals(); own(fg.translate(0, hl + fl / 2, cz), ferr); // round at the handle, flat at the hair
+    const sh = new THREE.Shape(), w = W / 2 - 0.0003; sh.moveTo(-w, 0); sh.lineTo(-w * 0.98, bl * 0.45); sh.quadraticCurveTo(-w * 0.95, bl, 0, bl); sh.quadraticCurveTo(w * 0.95, bl, w * 0.98, bl * 0.45); sh.lineTo(w, 0); sh.lineTo(-w, 0);
+    const th = W * 0.32, bg = new THREE.ExtrudeGeometry(sh, { depth: th, bevelEnabled: true, bevelSize: 0.0006, bevelThickness: 0.0008, bevelSegments: 3, curveSegments: 16, steps: 1 }).translate(0, 0, -th / 2), bp = bg.attributes.position;
+    for (let k = 0; k < bp.count; k++) { const t = Math.max(0, bp.getY(k)) / bl; bp.setZ(k, bp.getZ(k) * (1 - 0.7 * t * t)); } bg.computeVertexNormals(); // thinning to a fine edge at the tip
+    own(bg.translate(0, hl + fl - 0.001, cz), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 })); return; }
+  const hl = st === 'kabuki' ? H * 0.5 : H * 0.6, hr = st === 'kabuki' ? 0.014 : 0.006;
   own(new THREE.CylinderGeometry(hr, hr * 0.7, hl, 20).translate(0, hl / 2, cz), mats.foam); // the handle
-  const fl = st === 'kabuki' ? H * 0.16 : H * 0.12; own(new THREE.CylinderGeometry(st === 'eye' ? 0.0035 : hr * 1.05, hr, fl, 20).translate(0, hl + fl / 2, cz), ferr); // the ferrule
+  const fl = st === 'kabuki' ? H * 0.16 : H * 0.11; own(new THREE.CylinderGeometry(hr * 1.05, hr, fl, 20).translate(0, hl + fl / 2, cz), ferr); // the ferrule
   const y0 = hl + fl, bh = H - y0, br = W / 2;
-  if (st === 'kabuki') own(new THREE.CylinderGeometry(br, hr * 1.05, bh, 28).translate(0, y0 + bh / 2, cz), hair); // a dense flat top
-  else if (st === 'eye') own(new THREE.SphereGeometry(1, 16, 12).scale(br, bh / 2, br * 0.55).translate(0, y0 + bh / 2, cz), hair);
-  else { const V2 = THREE.Vector2, pts = [new V2(0, 0), new V2(hr * 1.05, 0), new V2(br * 0.78, bh * 0.35), new V2(br, bh * 0.62)]; for (let i = 1; i <= 8; i++) { const t = (i / 8) * Math.PI / 2; pts.push(new V2(br * Math.cos(t), bh * 0.62 + bh * 0.38 * Math.sin(t))); } own(new THREE.LatheGeometry(pts, 32).translate(0, y0, cz), hair); } // flaring from the ferrule into a full dome
+  if (st === 'kabuki') { const pts = [new V2(hr * 1.02, 0), new V2(br * 0.92, bh * 0.55), new V2(br, bh * 0.85)]; for (let k = 1; k <= 6; k++) { const t = (k / 6) * Math.PI / 2; pts.push(new V2(br * Math.cos(t) * (k === 6 ? 0 : 1) + (k === 6 ? 0 : 0), bh * 0.85 + bh * 0.15 * Math.sin(t))); } own(new THREE.LatheGeometry(pts, 40).translate(0, y0, cz), hair); } // a dense flat top, its edge rounded
+  else { const pts = [new V2(hr * 1.02, 0), new V2(br * 0.55, bh * 0.12), new V2(br * 0.86, bh * 0.3), new V2(br, bh * 0.5)]; for (let k = 1; k <= 12; k++) { const t = (k / 12) * Math.PI / 2; pts.push(new V2(br * Math.cos(t), bh * 0.5 + bh * 0.5 * Math.sin(t) ** 0.9)); } own(new THREE.LatheGeometry(pts, 48).translate(0, y0, cz), hair); } // a full round head, swelling out of the ferrule to a soft dome
 }
 DETAIL.mbrush = [MAT_ROW];
 /* a big handled travel tumbler (a generic quencher type): a tapered steel body narrowing to fit a cup holder, a side D-handle held in the fist, a press-on lid

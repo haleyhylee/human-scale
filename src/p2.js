@@ -147,10 +147,10 @@ const PRESETS = {
   kbell24: { name: '케틀벨 24kg', en: 'Kettlebell 24 kg', shape: 'box', look: 'kbell', w: 230, d: 230, h: 305, place: 'hand', face: 'front', ctrl: 295, action: 'press', noCtrl: true },
   aclockB: { name: '자명종 (벨 시계)', en: 'Twin-bell alarm clock', shape: 'box', look: 'aclock', style: 'bell', w: 120, d: 55, h: 150, place: 'desk', face: 'front', ctrl: 140, action: 'press', posture: 'sit', noCtrl: true, noHand: true },
   aclockD: { name: '디지털 알람시계', en: 'Digital alarm clock', shape: 'box', look: 'aclock', style: 'digital', w: 130, d: 60, h: 75, place: 'desk', face: 'front', ctrl: 70, action: 'press', posture: 'sit', noCtrl: true, noHand: true },
-  mbrushP: { name: '파우더 브러시', en: 'Powder brush', shape: 'box', look: 'mbrush', style: 'powder', w: 45, d: 45, h: 180, place: 'hand', face: 'front', ctrl: 60, action: 'press', noCtrl: true },
+  mbrushP: { name: '파우더 브러시', en: 'Powder brush', shape: 'box', look: 'mbrush', style: 'powder', w: 46, d: 46, h: 185, place: 'hand', face: 'front', ctrl: 60, action: 'press', noCtrl: true },
   mbrushK: { name: '카부키 브러시', en: 'Kabuki brush', shape: 'box', look: 'mbrush', style: 'kabuki', w: 36, d: 36, h: 100, place: 'hand', face: 'front', ctrl: 30, action: 'press', noCtrl: true },
   mbrushE: { name: '아이섀도 브러시', en: 'Eyeshadow brush', shape: 'box', look: 'mbrush', style: 'eye', w: 10, d: 10, h: 160, place: 'hand', face: 'front', ctrl: 50, action: 'press', noCtrl: true },
-  cleanser: { name: '실리콘 클렌징 브러시', en: 'Silicone cleansing brush', shape: 'box', look: 'mbrush', style: 'cleanse', w: 75, d: 35, h: 95, place: 'hand', face: 'front', ctrl: 30, action: 'press', noCtrl: true }, // an electric sonic cleanser
+  cleanser: { name: '실리콘 클렌징 브러시', en: 'Silicone cleansing brush', shape: 'box', look: 'mbrush', style: 'cleanse', w: 68, d: 30, h: 150, place: 'hand', face: 'front', ctrl: 30, action: 'press', noCtrl: true }, // an electric sonic cleanser
   qtumbL: { name: '손잡이 텀블러 1.2L', en: 'Handled travel tumbler 40 oz', shape: 'box', look: 'qtumb', w: 150, d: 100, h: 310, place: 'hand', face: 'front', ctrl: 140, action: 'press', noCtrl: true }, // a quencher-type: fits a car cup holder
   qtumbM: { name: '손잡이 텀블러 890ml', en: 'Handled travel tumbler 30 oz', shape: 'box', look: 'qtumb', w: 140, d: 95, h: 265, place: 'hand', face: 'front', ctrl: 120, action: 'press', noCtrl: true },
   flosser: { name: '구강세정기 (무선)', en: 'Cordless water flosser', shape: 'box', look: 'flosser', w: 62, d: 58, h: 260, place: 'hand', face: 'front', ctrl: 150, action: 'press', noCtrl: true },
