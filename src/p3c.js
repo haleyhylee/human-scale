@@ -6275,12 +6275,12 @@ function twoHandHold(P) { // a box too big for one hand: upright in front of the
    A long one (a body pillow) stands upright in the arms, its length up and down, its top under the chin */
 /* a swim ring or a buoy worn: lying level round the waist (the person in its hole), held up from underneath by both hands, the arms down outside it (body frame) */
 function tubeHold(P) {
-  const A = S.A, D3 = dims(), HD = A.hd, t = D3.D, rc = Math.max(0.05, (D3.W - t) / 2), Ro = rc + t / 2, ang = deg(80), zc = 0.02, pl = HD.palmLen, pr = Ro + HD.palmT / 2 + 0.017; // the palm on the tube's outer side
+  const A = S.A, D3 = dims(), HD = A.hd, t = D3.D, rc = Math.max(0.05, (D3.W - t) / 2), Ro = rc + t / 2, ang = deg(80), zc = 0.02, pl = HD.palmLen, hula = S.style === 'hula', pr = hula ? rc - t / 2 - HD.palmT / 2 - 0.012 : Ro + HD.palmT / 2 + 0.017; // the palm on the tube's outer side (a hula hoop: on its inner side, pressing out, as it is held before a spin)
   const rh = new V3(Math.sin(ang), 0, Math.cos(ang)), L = (A.upperArm + A.forearm) * 0.97, h = Math.min(L * 0.95, Math.hypot(rh.x * (pr + 0.01) - Math.abs(P.shR.x), zc + rh.z * (pr + 0.01) - P.shR.z));
   let yw = P.shR.y - Math.sqrt(L * L - h * h); // the arms down almost straight, a little out from the sides, outside the tube: it rides at the hips
   if (A.seated) yw = Math.max(yw, (A.seatTop || 0) + 2.3 * A.thighR + 0.06);
   const yp = yw - 0.5 * pl, yc = yp + Math.min(0.045, 0.45 * t); // the palm's middle a little under the tube's middle, the fingers curled in under it
-  const hand = (s) => { const r = new V3(s * rh.x, 0, rh.z), F = handFrame(r.clone().negate(), new V3(0, -1, 0)); return { F, W: new V3(0, yp, zc).addScaledVector(r, pr).addScaledVector(F.y, -0.5 * pl) }; };
+  const hand = (s) => { const r = new V3(s * rh.x, 0, rh.z), F = handFrame(hula ? r.clone() : r.clone().negate(), new V3(0, -1, 0)); return { F, W: new V3(0, yp, zc).addScaledVector(r, pr).addScaledVector(F.y, -0.5 * pl) }; };
   return { origin: new V3(0, yc - t / 2, zc - D3.H / 2), basis: [new V3(1, 0, 0), new V3(0, 0, 1), new V3(0, -1, 0)], hand }; // modelled upright (its face in W by H, the tube D thick): laid level, its H forward
 }
 const tubePose = () => ({ f: [0, 1, 2, 3].map((i) => [deg(72 + 3 * i), deg(78), deg(40)]), tm: new V3(0.35, 0.8, -0.48).normalize(), tq: new V3(0.6, 0, 0.8).normalize(), t: [deg(12), deg(16)] }); // the fingers hooked in under the tube, the thumb along its side

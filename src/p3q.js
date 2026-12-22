@@ -25,6 +25,7 @@ DETAIL.cushion.push({ k: 'pans', ko: '구수', en: 'Pans', opts: [[1, '1구', '1
 
 /* a swim ring or a lifebuoy, stood up in front of the body in both hands: the tube in coloured and white bands; the buoy with a grab line round it */
 function swimringGeo(group, W, D, H) {
+  if (S.style === 'hula') { const own = meshIn(group), r = D / 2, R = W / 2 - r, wh = new THREE.MeshStandardMaterial({ color: 0xf6f6f2, roughness: 0.3 }), n = 12; for (let i = 0; i < n; i++) own(new THREE.TorusGeometry(R, r, 12, 16, (Math.PI * 2) / n + 0.002).rotateZ((i * Math.PI * 2) / n).translate(0, H / 2, -D / 2), i % 3 === 2 ? wh : mats.foam); return; } // a hula hoop: a thin tube, taped in bands
   const own = meshIn(group), r = D / 2, R = W / 2 - r, buoy = S.style === 'buoy', k = buoy ? 4 : 8, wh = new THREE.MeshStandardMaterial({ color: 0xf6f6f2, roughness: buoy ? 0.7 : 0.25 }), cm = buoy ? mats.foam : Object.assign(mats.foam.clone(), { roughness: 0.25 });
   for (let i = 0; i < k; i++) own(new THREE.TorusGeometry(R, r, 20, 24, (Math.PI * 2) / k + 0.002).rotateZ((i * Math.PI * 2) / k).translate(0, H / 2, -D / 2), i % 2 ? wh : cm); // the bands
   if (buoy) { const line = new THREE.MeshStandardMaterial({ color: 0xf2efe6, roughness: 0.85 }), Rl = R + r + 0.008; own(new THREE.TorusGeometry(Rl, 0.006, 8, 96).translate(0, H / 2, -D / 2), line); // the grab line, held off the tube by four straps
