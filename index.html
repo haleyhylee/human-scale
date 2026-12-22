@@ -8508,7 +8508,8 @@ function beltPacks(group, own) {
 function bonePhGeo(group, W, D, H) {
   const own = meshIn(group), E = earOf(headA()), m = mats.foam, r = 0.0024, side = [];
   for (const s of [-1, 1]) {
-    const pc = new V3(s * (E.root + 0.007), -0.06 * E.hh, E.zf + 0.014);
+    let pc = new V3(s * (E.root + 0.007), -0.06 * E.hh, E.zf + 0.014);
+    { const hh = E.hh, c0 = new V3(0, HEAD_EGG.cy * hh, HEAD_EGG.cz * hh), d = pc.clone().sub(c0); d.x = s * Math.abs(d.x); d.normalize(); const sk = c0.clone().addScaledVector(d, eggRay(d.x, d.y, d.z) * hh); pc = sk.addScaledVector(new V3(s, 0, 0), 0.0068); } // pressed on the skin in front of the ear, over the cheekbone: that is how it is heard
     own(new THREE.SphereGeometry(1, 24, 16).scale(0.0075, 0.016, 0.012).translate(pc.x, pc.y, pc.z), m); // the transducer, on the bone
     const h = earHook(E, s, pc.clone().add(new V3(0, 0.012, -0.004))).points.slice(0, 3); // up and over the ear
     side.push([...h, new V3(s * (E.root + 0.002), (E.top + E.bot) / 2 - 0.008, E.zb - 0.006)]); // and on down behind it, already turning back toward the nape
