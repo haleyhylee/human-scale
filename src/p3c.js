@@ -6259,6 +6259,16 @@ function handleGrip(HD) {
 const hoopBall = () => S.source === 'box' && S.look === 'hoop' && !S.propOff && S.place === 'floor';
 const ballWrapPose = (HD, r) => { const R = r + HD.palmT / 2, phi = Math.max(0, (0.5 * HD.palmLen - 0.15 * r) / R); // each joint bent by its share of the ball's curve, so the fingers lie round it
   return { f: HD.fingers.map((f) => { const L = f.L; return [phi + L[0] / (2 * R) + 0.05, (L[0] + L[1]) / (2 * R), (L[1] + L[2]) / (2 * R)]; }), tm: new V3(0.1, 0.8, -0.6).normalize(), tq: new V3(0.5, 0, 0.86).normalize(), t: [deg(10), deg(14)] }; };
+/* a box held in both hands by its sides: the palms flat on the sides, the fingers past its front edge curled round onto the front face (in hand space: x out of the palm toward the box, y along the fingers) */
+const boxGripShift = () => { const HD = S.A.hd, D3 = dims(), yF = 0.5 * HD.palmLen + (D3.D / 2) / Math.cos(Math.atan(0.2)); return Math.max(0, yF + 0.01 - Math.min(...HD.fingers.map((g) => g.y + g.L[0]))); }; // how far forward the hands go so the middle knuckles are past the front edge and the fingers can curl round it
+function boxWrapPose() {
+  const HD = S.A.hd, D3 = dims(), x0 = HD.palmT / 2 + 0.003, yF = 0.5 * HD.palmLen + (D3.D / 2) / Math.cos(Math.atan(0.2)) - boxGripShift();
+  const sdf = (x, y) => Math.max(x0 - x, y - yF); // the box: beyond the palm's face and behind its front face
+  const sh = { sdf3: (x, y, z) => sdf(x, y, z) }, hp = flatPose();
+  hp.f = HD.fingers.map((g) => { const base = new V3(0, g.y, g.z), inside = (a) => { const p = digitPts(base, UP, FAX, g.L, a); return p.slice(0, -1).some((q, j) => hits(sh, q, p[j + 1].clone().sub(q).normalize(), g.L[j], g.r[j])); };
+    let best = [deg(2), deg(3), deg(2)]; for (let t = 3; t <= 90; t += 3) { const a = [0.2 * t, 1.2 * t, t].map((v) => deg(Math.min(v, 95))); if (inside(a)) break; best = a; } return best; }); // each finger curls, all three joints together, until it meets the box's front face
+  return hp;
+}
 function twoHandHold(P) { // a box too big for one hand: upright in front of the chest, both hands on its sides (body frame)
   const A = S.A, D3 = dims(), HD = A.hd;
   const elY = P.shR.y - A.upperArm, yh = elY + 0.03, zc = A.chestD / 2 + 0.07 + D3.D / 2;
@@ -6292,7 +6302,7 @@ function twoHandHold(P) { // a box too big for one hand: upright in front of the
   }
   const hand = (s) => {
     const F = handFrame(new V3(-s, 0, 0), new V3(0, 0.2, 1)), pad = fingerPts(HD, flatPose())[4].reduce((m, p, i) => (i ? Math.max(m, p.x + HD.thumb.r[Math.min(i - 1, 1)]) : m), HD.palmT / 2); // the palm off the side by whichever stands out more toward it, the palm or the thumb (a small hand's thumb does)
-    return { F, W: new V3(s * (D3.W / 2 + pad + 0.003), yh, zc).addScaledVector(F.y, -0.5 * HD.palmLen) };
+    return { F, W: new V3(s * (D3.W / 2 + pad + 0.003), yh, zc).addScaledVector(F.y, -0.5 * HD.palmLen + boxGripShift()) };
   };
   return { origin: new V3(0, yh - Math.min(0.4 * D3.H, 0.1), zc + D3.D / 2), basis: [new V3(1, 0, 0), UP.clone(), new V3(0, 0, 1)], hand };
 }
@@ -6427,8 +6437,8 @@ function planHands() {
     else if (kind === 'sheet' || kind === 'face') { const g = edgeGrip(kind); S.plan = { kind, hp: edgePose(g), g }; }
     else if (kind === 'palm') S.plan = palmGrip(HD, P);
     else if (kind === 'handle') S.plan = handleGrip(HD);
-    else if (kind === 'box') S.plan = { kind: 'box', hp: flatPose() };
-    else if (kind === 'hug') S.plan = { kind: 'hug', hp: flatPose() };
+    else if (kind === 'box') S.plan = { kind: 'box', hp: boxWrapPose() };
+    else if (kind === 'hug') { const hp = flatPose(); hp.f = hp.f.map(() => [deg(18), deg(22), deg(12)]); S.plan = { kind: 'hug', hp }; } // the fingers a little curled, sunk into the soft front
     else if (kind === 'tube') S.plan = { kind: 'tube', hp: S.style === 'hula' ? { ...tubePose(), f: [0, 1, 2, 3].map((i) => [deg(40 + 3 * i), deg(70), deg(45)]), tm: new V3(0.2, 0.9, 0.1).normalize(), t: [deg(4), deg(6)] } : tubePose() }; /* a hula hoop's thin pipe: the fingers closed round it, not hooked through */
     else if (S.look === 'lightstick' && S.source === 'box') { const hh = P.H - P.W - 0.025 * S.scale; S.plan = objectGrip(HD, { W: P.W * 0.42, D: P.D * 0.42, H: P.H }, true, 0.5 - (hh * 0.45) / P.H); S.plan.lsW = P.W; } // the fist closed round the handle, under the globe
     else if (kind === 'watch') S.plan = { kind: 'watch', hp: restPose() };
@@ -6569,7 +6579,7 @@ function planHands() {
     if (S.look === 'swheel' && holder.userData.swGrip) { // a racing wheel: a hand round the rim at nine and at three, palms in toward the hub, the fingers wrapped round the rim
       product.updateMatrixWorld(true); const sg = holder.userData.swGrip, toHL = (v) => human.worldToLocal(holder.localToWorld(v.clone())), o0 = toHL(new V3()), tanH = toHL(sg.tan).sub(o0).normalize();
       const gp = [toHL(sg.c.clone().add(new V3(sg.R, 0, 0))), toHL(sg.c.clone().add(new V3(-sg.R, 0, 0)))], hub = toHL(sg.c);
-      const Fr = (s) => { const g = gp.find((p) => Math.sign(p.x - hub.x) === s) || gp[0], inw = hub.clone().sub(g).setY(0).normalize(); return handFrame(inw.clone().multiplyScalar(0.85).add(new V3(0, 0, 0.25)).normalize(), new V3(0, -0.25, -1).addScaledVector(inw, 0.25).normalize()); };
+      const Fr = (s) => { const g = gp.find((p) => Math.sign(p.x - hub.x) === s) || gp[0], inw = hub.clone().sub(g).setY(0).normalize(); return handFrame(inw.clone(), new V3(0, 0.1, 1).addScaledVector(inw, 0.1).normalize()); };
       const F0 = Fr(-1), Z0 = new V3().crossVectors(F0.x, F0.y).normalize(), to0 = (v) => new V3(v.dot(F0.x), v.dot(F0.y), v.dot(Z0));
       const ax = to0(tanH).normalize(), rr = 0.019 * k, c2 = new V3(HD.palmT / 2 + rr + 0.0015, 0.55 * HD.palmLen, 0);
       const sdf2 = (x, y, z) => { const q = new V3(x, y, z).sub(c2); q.addScaledVector(ax, -q.dot(ax)); return q.length() - rr; };
