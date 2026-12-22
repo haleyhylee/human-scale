@@ -5020,7 +5020,13 @@ function toiletGeo(group, W, D, H, M) { // a close-coupled toilet: a skirted bow
     const px = rw + 0.035, pz = zcb + 0.02, pl = 0.2; own(new RoundedBoxGeometry(0.05, 0.03, pl, 3, 0.01).translate(px, rimY + 0.03, pz), M); own(new RoundedBoxGeometry(0.03, 0.02, 0.05, 2, 0.006).translate(px - 0.02, rimY + 0.012, pz - pl / 2 + 0.03), M); // the side panel on its arm
     const bm = new THREE.MeshStandardMaterial({ color: 0x8f949a, roughness: 0.4 }); for (let i = 0; i < 4; i++) own(new THREE.CylinderGeometry(0.007, 0.007, 0.004, 16).translate(px, rimY + 0.046, pz - pl / 2 + 0.03 + i * 0.04), i === 0 ? new THREE.MeshStandardMaterial({ color: 0xd9534f, roughness: 0.4 }) : bm); // its buttons, stop in red
   }
-  if (DET_ON && dv('grab') && dv('grab') !== 'off') for (const sx of dv('grab') === 'both' ? [-1, 1] : [1]) grabBar(group, sx * 0.35, 0.7, -D, 0.72); // fold-down grab bars on the wall behind, 70 cm apart, 70 cm up
+  if (DET_ON && dv('grab') === 'lwall') { const own = meshIn(group), m = new THREE.MeshStandardMaterial({ color: 0xd2d6da, metalness: 0.4, roughness: 0.3 }), r = 0.016, wx = 0.42, bx = wx - 0.065, y0 = 0.7, zb = -D + 0.15, zf = -D + 0.75, yt = 1.3; // an L-shaped bar on the side wall, 42 cm from the toilet's centre: 70 cm up along the side, rising at the front to 130 cm
+    own(new THREE.BoxGeometry(0.012, 1.6, 1.2).translate(wx + 0.006, 0.8, -D + 0.6), new THREE.MeshStandardMaterial({ color: 0xe4e2dd, roughness: 0.9 })); // the side wall it is fixed to
+    const path = new THREE.CurvePath(), c = 0.06; path.add(new THREE.LineCurve3(new V3(bx, y0, zb), new V3(bx, y0, zf - c))); path.add(new THREE.QuadraticBezierCurve3(new V3(bx, y0, zf - c), new V3(bx, y0, zf), new V3(bx, y0 + c, zf))); path.add(new THREE.LineCurve3(new V3(bx, y0 + c, zf), new V3(bx, yt, zf)));
+    own(new THREE.TubeGeometry(path, 60, r, 12, false), m);
+    for (const [y, z] of [[y0, zb], [y0, zf - 0.12], [yt, zf]]) { own(new THREE.CylinderGeometry(0.012, 0.012, wx - bx, 12).rotateZ(Math.PI / 2).translate((wx + bx) / 2, y, z), m); own(new THREE.CylinderGeometry(0.035, 0.035, 0.01, 24).rotateZ(Math.PI / 2).translate(wx - 0.005, y, z), m); } // posts out from the wall, round flanges
+    for (const [y, z] of [[y0, zb], [yt, zf]]) own(new THREE.SphereGeometry(r, 12, 8).translate(bx, y, z), m); } // capped ends
+  else   if (DET_ON && dv('grab') && dv('grab') !== 'off') for (const sx of dv('grab') === 'both' ? [-1, 1] : [1]) grabBar(group, sx * 0.35, 0.7, -D, 0.72); // fold-down grab bars on the wall behind, 70 cm apart, 70 cm up
 }
 /* a bicycle, in the seat's frame (the rider faces +z, the front wheel's front at z 0, the back wheel's back at −D): the key points
    from its size. W the handlebar's width, D the length over the wheels, H the saddle's top off the ground */
