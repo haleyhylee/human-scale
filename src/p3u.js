@@ -813,10 +813,10 @@ function gadgetGeo(group, W, D, H) {
 DETAIL.gadget = [];
 NEWK.add('gadget'); NEWGEO.gadget = gadgetGeo;
 function slidephoneGeo(group, W, D, H) { // closed in the hand: the screen half over the keypad half; Play slides the screen half up, uncovering the keys
-  const own = meshIn(group), cz = -D / 2, sl = H * 0.5, sf = SLIDE_FACE, dark = new THREE.MeshStandardMaterial({ color: 0x1e1f22, roughness: 0.35 }), key = new THREE.MeshStandardMaterial({ color: 0xe9e9e6, roughness: 0.5 });
+  const own = meshIn(group), cz = -D / 2, sl = H * 0.5, sf = SLIDE_FACE, dark = new THREE.MeshStandardMaterial({ color: 0x1e1f22, roughness: 0.35 }), key = new THREE.MeshStandardMaterial({ color: mats.foam.color.clone().lerp(new THREE.Color(0xffffff), 0.28), roughness: 0.5 });
   own(new RoundedBoxGeometry(W, H, D * 0.5, 4, 0.006).translate(0, H / 2, cz - sf * D * 0.25), mats.foam); // the keypad half, behind
-  const kz = cz + sf * 0.0004 + sf * 0.0006, ky0 = sl * 0.07, kst = (sl * 0.86) / 4; // the keypad alone fills the keypad half's face that the slide bares: four rows of three, edge to edge
-  for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) own(new RoundedBoxGeometry(W * 0.27, kst * 0.78, 0.0016, 2, 0.0008).translate((c - 1) * W * 0.3, ky0 + (r + 0.5) * kst, kz), key);
+  const kz = cz + sf * 0.0004 + sf * 0.0006, ky0 = sl * 0.1, kst = (sl * 0.8) / 4; // the keypad alone fills the keypad half's face that the slide bares: four rows of three, edge to edge
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) own(new RoundedBoxGeometry(W * 0.24, kst * 0.7, 0.0016, 2, 0.0008).translate((c - 1) * W * 0.28, ky0 + (r + 0.5) * kst, kz), key);
   const top = new THREE.Group(); group.add(top); const ot = meshIn(top); // the screen half: it slides
   ot(new RoundedBoxGeometry(W, H, D * 0.5, 4, 0.006).translate(0, H / 2, cz + sf * D * 0.25), mats.foam);
   const sw = W * 0.84, sh = H * 0.56, fz = cz + sf * D * 0.5 + sf * 0.0005;
@@ -830,12 +830,12 @@ function slidephoneGeo(group, W, D, H) { // closed in the hand: the screen half 
 const SLIDE_FACE = 1; /* the screen half on the front (+z), which the phone hold turns to the eyes, as with the flip and folder phones */
 /* an old folder (clamshell) phone: closed in the hand with a small square screen on its lid; Play swings the lid up on its hinge, baring the keypad and the big inner screen */
 function folderphGeo(group, W, D, H) {
-  const own = meshIn(group), cz = -D / 2, t = D * 0.5, dark = new THREE.MeshStandardMaterial({ color: 0x1e1f22, roughness: 0.3 }), key = new THREE.MeshStandardMaterial({ color: 0xe9e9e6, roughness: 0.5 }), steel = gMats().steel;
+  const own = meshIn(group), cz = -D / 2, t = D * 0.5, dark = new THREE.MeshStandardMaterial({ color: 0x1e1f22, roughness: 0.3 }), key = new THREE.MeshStandardMaterial({ color: mats.foam.color.clone().lerp(new THREE.Color(0xffffff), 0.28), roughness: 0.5 }), steel = gMats().steel;
   own(new RoundedBoxGeometry(W, H, t, 4, 0.006).translate(0, H / 2, -D + t / 2), mats.foam); // the keypad half, behind
-  const kz = cz + 0.0008, kh = H * 0.5, ky0 = H * 0.1; // its face: twelve keys, the call / end keys and the round d-pad above them
-  for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) own(new RoundedBoxGeometry(W * 0.24, Math.min(kh * 0.17, 0.008), 0.0016, 2, 0.0007).translate((c - 1) * W * 0.28, ky0 + r * kh * 0.19, kz), key);
-  for (const sx of [-1, 1]) own(new RoundedBoxGeometry(W * 0.2, 0.006, 0.0016, 2, 0.0007).translate(sx * W * 0.3, ky0 + 4 * kh * 0.19 + 0.002, kz), dark);
-  own(new THREE.CylinderGeometry(W * 0.13, W * 0.13, 0.0016, 24).rotateX(Math.PI / 2).translate(0, ky0 + 4 * kh * 0.19 + 0.006, kz), steel);
+  const kz = cz + 0.0008, ky0 = H * 0.08, kst = (H * 0.54) / 4, ny = H * 0.78; // its face: the twelve keys filling the lower part, and above them the round centre key with two keys either side, as on the slide phone
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) own(new RoundedBoxGeometry(W * 0.24, kst * 0.7, 0.0016, 2, 0.0008).translate((c - 1) * W * 0.28, ky0 + (r + 0.5) * kst, kz), key);
+  own(new THREE.CylinderGeometry(W * 0.13, W * 0.13, 0.0016, 28).rotateX(Math.PI / 2).translate(0, ny, kz), steel);
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) own(new RoundedBoxGeometry(W * 0.2, Math.min(0.0055, H * 0.05), 0.0016, 2, 0.0007).translate(sx * W * 0.31, ny + sy * Math.min(0.0055, H * 0.06), kz), dark);
   own(new THREE.CylinderGeometry(t * 0.42, t * 0.42, W * 0.5, 20).rotateZ(Math.PI / 2).translate(0, H - t * 0.1, cz), mats.foam); // the hinge barrel, across the top
   const lid = new THREE.Group(); lid.position.set(0, H - t * 0.1, cz); group.add(lid); const ol = meshIn(lid), lh = H - t * 0.1; // the lid, hung from the hinge
   ol(new RoundedBoxGeometry(W, lh, t, 4, 0.006).translate(0, -lh / 2, t / 2), mats.foam);
