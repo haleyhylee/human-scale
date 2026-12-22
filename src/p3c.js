@@ -6084,6 +6084,7 @@ function handKind() {
   if (box && S.look === 'pillow') return 'hug'; // a cushion: hugged to the chest // a parcel box: carried in both hands from underneath
   if (box && (S.look === 'tote' || S.look === 'hobo' || S.look === 'shopbag' || S.look === 'brief' || S.look === 'kbell' || S.look === 'iron')) return 'hang';
   if (box && S.look === 'cast' && S.style === 'arm') return 'watch'; // an arm cast sits on the forearm as a watch does
+  if (box && S.look === 'cutl') return 'utensil'; // a spoon, fork, knife or chopsticks: held as in eating
   if (box && (S.look === 'syringe' || S.look === 'hfan' || GRIP_LAYS[S.look])) return 'grip';
   if (box && S.look === 'thunder') return 'bang'; // thundersticks: one in each fist
   if (box && S.look === 'bglove') return 'guard'; // boxing gloves: on both fists, held up in guard
@@ -6544,6 +6545,7 @@ function planHands() {
   if (S.place === 'hand') {
     const kind = handKind(), P = dims();
     if (S.look === 'racket' && S.source === 'box') { const hl = P.H * (S.style === 'bug' || S.style === 'ping' ? 0.38 : 0.3); S.plan = objectGrip(HD, { W: 0.03 * S.scale, D: 0.03 * S.scale, H: P.H }, true, 0.5 - (hl * 0.5) / P.H); S.plan.swap = false; } // the fist round the grip
+    else if (kind === 'utensil') S.plan = utensilHold(HD, P);
     else if (kind === 'cam') { const h = camHold(P); S.plan = { kind: 'cam', hp: h.hp, Hm: h.Hm, rel: h.rel }; }
     else if (kind === 'ring') S.plan = { kind: 'ring', hp: showPose() };
     else if (kind === 'clutch') S.plan = clutchHold(HD, P);
@@ -7059,6 +7061,7 @@ function handGoal(plan, s, P, sh) {
         return { F, W: clearOfHead(F, W0, S.handRest, s, P, A, ck.clone().sub(P.headCenter).setY(0)), pole: new V3(0.7, -1, -0.1), hp: S.handRest }; // the fingertips on the cheek, not in it
       }
       return right ? { F: handFrame(UP.clone(), new V3(0.25, 0, 1)), W: new V3(P.shR.x + 0.3 * A.forearm, P.shR.y - A.upperArm + 0.2 * A.forearm, P.shR.z + 0.93 * A.forearm), pole: new V3(-0.4, -1, -0.5), hp: plan.hp } : null;
+    case 'utensil': return right ? { F: plan.F, W: holdWrist(A, P).add(new V3(0.03, -0.05, -0.02)), pole: new V3(-0.5, -1, -0.3), hp: plan.hp } : null; // eating: the hand in front of the chest
     case 'handle': return right ? sip(plan, { F: handFrame(new V3(1, 0, 0), new V3(0.25, 0, 1)), W: holdWrist(A, P), pole: new V3(-0.35, -1, -0.6), hp: plan.hp }, P) : null;
     case 'grip': {
       if (!right) { // the other hand presses the dispense button
@@ -7315,11 +7318,13 @@ function placeExtras(pose) {
     if (cardLike()) rel = cardHold(pose.P).rel.clone(); // the card where the pinch holds it
     else rel = new THREE.Matrix4().makeBasis(h.F.x, h.F.y, h.F.z).setPosition(h.W).invert().multiply(new THREE.Matrix4().makeBasis(f.Xp, f.Yp, f.n).setPosition(f.origin));
     if (S.look === 'paper' && S.source === 'box' && S.pkey !== 'card') rel.multiply(new THREE.Matrix4().makeTranslation(S.pkey === 'brochure' ? -0.016 : 0, 0, 0.002)); // a sheet held like a tablet, its edge in the palm; a brochure slid over toward the fingertips, so the hand holds it nearer its edge
+  } else if (S.place === 'hand' && plan && plan.kind === 'utensil' && plan.ub) { const sc = hr.scale.x || 1, [X, Y, Z] = plan.ub; rel = new THREE.Matrix4().makeBasis(X.clone().divideScalar(sc), Y.clone().divideScalar(sc), Z.clone().divideScalar(sc)).setPosition(plan.uo);
   } else if (S.place === 'hand' && plan && (plan.kind === 'palm' || plan.kind === 'handle' || plan.kind === 'clutch' || plan.kind === 'hang' || plan.kind === 'cam')) rel = plan.rel;
   if (rel) {
     const hh = plan.kind === 'clutch' ? hands[1].g : hr; hh.updateMatrixWorld(true);
     const M = hh.matrixWorld.clone().multiply(rel), sc = new V3();
     M.decompose(product.position, product.quaternion, sc);
+    if (plan.kind === 'utensil' && plan.lower) { product.updateMatrixWorld(true); const ls = product.getObjectByName('lowerStick'); if (ls && ls.parent) { const t = ls.parent.worldToLocal(hh.localToWorld(plan.lower.tip.clone())), b = ls.parent.worldToLocal(hh.localToWorld(plan.lower.back.clone())); ls.position.copy(b); ls.quaternion.setFromUnitVectors(new V3(0, 1, 0), t.sub(b).normalize()); } } // the lower chopstick: in the thumb's web and on the ring finger, its tip at the upper one's
   }
   if (S.place === 'head' && pose && S.source === 'box' && S.look === 'cast' && S.style === 'leg') { // a leg cast: on the right shin, its foot in the boot
     const lg = pose.P.legs[0], an = new V3(lg.ankle.x, lg.ankle.y, lg.ankle.z), kn = new V3(lg.knee.x, lg.knee.y, lg.knee.z);
