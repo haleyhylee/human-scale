@@ -92,17 +92,27 @@ function dentalGeo(group, W, D, H) {
 DETAIL.dental = [];
 
 /* an operating table: a narrow padded top in sections on a column, a cross-shaped base on castors, arm boards out at the sides, a surgical light on a stand beside it */
+const OPT_TOP = 0.88; // the operating table's padded top (m)
+const OPT_ARMZ = (D) => -D + 0.07 + 0.2 * (S.A ? S.A.H / S.scale : 1.7); // the arm boards at the patient's shoulders
 function optableGeo(group, W, D, H) {
-  const own = meshIn(group), cz = -D / 2, st = new THREE.MeshStandardMaterial({ color: 0xc9ccd0, roughness: 0.3, metalness: 0.6 }), pad = mats.foam, tw = Math.min(W, 0.56), th = 0.9;
+  const own = meshIn(group), cz = -D / 2, st = new THREE.MeshStandardMaterial({ color: 0xc9ccd0, roughness: 0.3, metalness: 0.6 }), pad = mats.foam, tw = Math.min(W, 0.56), th = OPT_TOP + 0.02;
   kit(group, st).box(0.4, 0.08, 0.9, 0, 0.06, cz, 0, 0.02); for (const z of [-0.4, 0.4]) for (const x of [-0.17, 0.17]) own(new THREE.CylinderGeometry(0.03, 0.03, 0.03, 14).rotateZ(Math.PI / 2).translate(x, 0.025, cz + z), darkM()); // the base, its castors
-  own(new THREE.BoxGeometry(0.22, th - 0.2, 0.3).translate(0, 0.1 + (th - 0.2) / 2, cz), st); kit(group, st).box(tw, 0.04, D - 0.02, 0, th - 0.1, cz, 0, 0.008); // the column, the top's frame
-  const secs = [0.36, 0.7, 0.55, 0.3]; let z = -D + 0.01 + 0.0; secs.forEach((L, i) => { const l = L * (D - 0.02) / 1.91; kit(group, pad).box(tw - 0.01, 0.06, l - 0.006, 0, th - 0.05, z + l / 2, 0, 0.02); z += l; }); // the padded sections, head to foot
-  kit(group, pad).box(0.16, 0.05, 0.06, 0, th + 0.005, -D + 0.06, 0, 0.02); // a head ring pad
-  for (const s of [-1, 1]) { kit(group, st).box(0.6, 0.02, 0.1, s * (tw / 2 + 0.3), th - 0.07, cz - D * 0.12, 0, 0.005); kit(group, pad).box(0.6, 0.04, 0.12, s * (tw / 2 + 0.3), th - 0.04, cz - D * 0.12, 0, 0.015); } // arm boards
-  for (const s of [-1, 1]) own(new THREE.BoxGeometry(0.01, 0.03, D - 0.1).translate(s * (tw / 2 + 0.006), th - 0.1, cz), st); // the side rails
-  const lx = W / 2 - 0.15, lz = -D + 0.25; own(new THREE.CylinderGeometry(0.25, 0.25, 0.03, 24).translate(lx, 0.02, lz), st); own(new THREE.CylinderGeometry(0.025, 0.025, H - 0.25, 12).translate(lx, (H - 0.25) / 2, lz), st); // the light's stand
-  own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(lx, H - 0.26, lz), new V3(lx * 0.4, H - 0.12, lz + 0.2), new V3(0, H - 0.18, cz - 0.1)]), 20, 0.02, 10), st);
-  own(new THREE.CylinderGeometry(0.28, 0.32, 0.1, 32).translate(0, H - 0.27, cz - 0.1), new THREE.MeshStandardMaterial({ color: 0xeef0f2, roughness: 0.4 })); own(new THREE.CircleGeometry(0.27, 32).rotateX(Math.PI / 2).translate(0, H - 0.321, cz - 0.1), glowM(0xffffff, 1.6)); // the light head, lit underneath
+  own(new THREE.BoxGeometry(0.22, th - 0.2, 0.3).translate(0, 0.1 + (th - 0.2) / 2, cz), st); kit(group, st).box(tw, 0.04, D - 0.02, 0, th - 0.1, cz, 0, 0.008); // the column up to the top's frame
+  const secs = [0.36, 0.7, 0.55, 0.3]; let z = -D + 0.01; secs.forEach((L) => { const l = L * (D - 0.02) / 1.91; kit(group, pad).box(tw - 0.01, 0.06, l - 0.006, 0, th - 0.05, z + l / 2, 0, 0.02); z += l; }); // the padded sections on the frame, head to foot
+  for (const s of [-1, 1]) own(new THREE.BoxGeometry(0.01, 0.03, D - 0.1).translate(s * (tw / 2 + 0.005), th - 0.1, cz), st); // the side rails on the frame's edges
+  const az = OPT_ARMZ(D), al = Math.min(0.6, W / 2 - tw / 2 + 0.05);
+  for (const s of [-1, 1]) { // an arm board each side at the shoulders: a clamp on the side rail, a hinge, a steel plate out from it with its pad on top, a strut back under it
+    const x0 = s * (tw / 2 + 0.01);
+    own(new THREE.BoxGeometry(0.03, 0.06, 0.09).translate(x0 + s * 0.015, th - 0.1, az), st); // the rail clamp
+    own(new THREE.CylinderGeometry(0.014, 0.014, 0.1, 14).rotateX(Math.PI / 2).translate(x0 + s * 0.03, th - 0.065, az), st); // its hinge
+    own(new THREE.BoxGeometry(al, 0.016, 0.12).translate(x0 + s * (0.03 + al / 2), th - 0.057, az), st); // the plate, resting on the hinge
+    kit(group, pad).box(al, 0.04, 0.14, x0 + s * (0.03 + al / 2), th - 0.029, az, 0, 0.015); // the pad on it
+    own(cylAt(new V3(x0 + s * 0.03, th - 0.125, az), new V3(x0 + s * (0.03 + al * 0.55), th - 0.065, az), 0.008), st); // the strut from the clamp up under the plate
+  }
+  const lx = W / 2 - 0.15, lz = -D + 0.25, hz = OPT_ARMZ(D) + 0.25, hy = H - 0.27; own(new THREE.CylinderGeometry(0.25, 0.25, 0.03, 24).translate(lx, 0.02, lz), st); own(new THREE.CylinderGeometry(0.025, 0.025, H - 0.25, 12).translate(lx, (H - 0.25) / 2, lz), st); // the light's stand
+  own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(lx, H - 0.26, lz), new V3(lx * 0.45, H - 0.1, (lz + hz) / 2), new V3(0, H - 0.14, hz), new V3(0, hy + 0.04, hz)]), 24, 0.02, 10), st); // its arm, curving over and down into the light head's top
+  own(new THREE.CylinderGeometry(0.03, 0.03, 0.03, 16).translate(0, hy + 0.06, hz), st); // the swivel where they meet
+  own(new THREE.CylinderGeometry(0.28, 0.32, 0.1, 32).translate(0, hy, hz), new THREE.MeshStandardMaterial({ color: 0xeef0f2, roughness: 0.4 })); own(new THREE.CircleGeometry(0.27, 32).rotateX(Math.PI / 2).translate(0, hy - 0.051, hz), glowM(0xffffff, 1.6)); // the light head over the chest, lit underneath
 }
 DETAIL.optable = [];
 
@@ -406,7 +416,7 @@ function pistolGeo(group, W, D, H) {
   own(new THREE.CylinderGeometry(0.008, 0.008, b0 - b1 + 0.01, 14).rotateX(Math.PI / 2).translate(0, by + 0.04, (b0 + b1) / 2), steel); own(new THREE.CylinderGeometry(0.012, 0.012, (b0 - b1) * 0.65, 16).rotateX(Math.PI / 2).translate(0, by - 0.012, b1 + (b0 - b1) * 0.33), steel); // barrel, gas cylinder
   own(new THREE.BoxGeometry(0.02, 0.016, 0.01).translate(0, by + 0.055, b0 - 0.005), steel); own(new THREE.BoxGeometry(0.004, 0.014, 0.008).translate(0, by + 0.054, b1 + 0.01), steel); // rear and front sights
   own(new THREE.TorusGeometry(0.018, 0.003, 6, 20, Math.PI).rotateY(Math.PI / 2).rotateX(Math.PI).translate(0, by - 0.002, cz - 0.03), steel); own(new THREE.BoxGeometry(0.004, 0.02, 0.006).translate(0, by - 0.012, cz - 0.03), steel); // trigger guard, trigger
-  for (const m of group.children.slice(n0)) { m.updateMatrix(); m.geometry.applyMatrix4(m.matrix); m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.scale.set(1, 1, 1); m.geometry.translate(0, 0, -cz).rotateY(-Math.PI / 2).translate(0, 0, cz); } /* turned a quarter about the grip: in the fist the muzzle points ahead, the way the person faces, never back at them */
+  for (const m of group.children.slice(n0)) { m.updateMatrix(); m.geometry.applyMatrix4(m.matrix); m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.scale.set(1, 1, 1); m.geometry.translate(0, 0, -cz).rotateY(Math.PI).translate(0, 0, cz); } /* turned half round about the grip: in the fist the muzzle points ahead, the way the person faces, never back at them */
 }
 DETAIL.pistol = [MAT_ROW];
 /* a target rifle on the bench: 50 m smallbore (aperture sights) or a 300 m long-range rifle (scope, bipod), resting on a sandbag on a shooting table */
