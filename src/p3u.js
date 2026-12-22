@@ -210,6 +210,13 @@ function crutchGeo(group, W, D, H) {
   const under = S.style === 'under', gx = W / 2 - 0.025, hY = Math.min(H - 0.12, Math.max(0.5, (S.ctrl || 800) / 1000)), zT = CRUTCH.tipZ, zG = CRUTCH.gripZ;
   for (const s of [-1, 1]) { const x = s * gx;
     own(new THREE.CylinderGeometry(0.017, 0.02, 0.045, 20).translate(x, 0.0225, zT), rub); // the rubber tip
+    if (S.style === 'trek') { // a trekking pole: the shaft (two telescoping sections) straight up to a vertical foam grip, a wrist strap off its top, a small basket over the tip
+      own(new THREE.CylinderGeometry(0.004, 0.006, 0.05, 12).translate(x, 0.025, zT), rub); own(new THREE.CylinderGeometry(0.03, 0.03, 0.006, 20).translate(x, 0.07, zT), rub);
+      const G = new V3(x, hY - 0.075, zG); own(rodGeo(new V3(x, 0.05, zT), new V3(x, 0.05 + (hY - 0.125) * 0.55, zT + (zG - zT) * 0.55), 0.007, 14), al); own(rodGeo(new V3(x, 0.05 + (hY - 0.125) * 0.55, zT + (zG - zT) * 0.55), G, 0.009, 14), al);
+      own(new THREE.CylinderGeometry(0.0105, 0.0105, 0.015, 16).translate(x, 0.05 + (hY - 0.125) * 0.55, zT + (zG - zT) * 0.55), rub); // the lock collar
+      own(new THREE.CylinderGeometry(0.017, 0.015, 0.13, 20).translate(x, hY, zG), body); own(new THREE.SphereGeometry(0.019, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2).translate(x, hY + 0.065, zG), rub); // the grip, its cap
+      own(new THREE.TorusGeometry(0.05, 0.004, 6, 24, Math.PI).rotateY(Math.PI / 2).rotateX(Math.PI).translate(x - s * 0.02, hY + 0.065, zG + 0.0), rub); // the wrist strap hanging off the cap
+      continue; }
     if (!under) {
       const J = new V3(x, hY, zG + 0.06); own(rodGeo(new V3(x, 0.04, zT), J, 0.0115, 16), al); // the shaft, leaning back a little up to the grip
       own(new THREE.CylinderGeometry(0.0165, 0.0165, 0.12, 20).rotateX(Math.PI / 2).translate(x, hY, zG + 0.002), body); // the moulded grip, forward from the shaft
