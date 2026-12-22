@@ -234,7 +234,7 @@ function hoodBinGeo(group, W, D, H) {
   own(new RoundedBoxGeometry(W, bh - 0.03, D, 2, 0.006).translate(0, 0.03 + (bh - 0.03) / 2, cz), mats.foam); // the cabinet
   own(new THREE.BoxGeometry(W - 0.03, 0.03, D - 0.03).translate(0, 0.015, cz), m.black); // its foot
   for (let i = 0; i < 9; i++) { const u = -W / 2 + 0.05 + (i * (W - 0.1)) / 8; own(new THREE.BoxGeometry(0.014, bh - 0.12, 0.006).translate(u, 0.07 + (bh - 0.12) / 2, 0.003), mats.foam); for (const sx of [-1, 1]) own(new THREE.BoxGeometry(0.006, bh - 0.12, 0.014).translate(sx * (W / 2 + 0.003), 0.07 + (bh - 0.12) / 2, cz - D / 2 + 0.05 + (i * (D - 0.1)) / 8), mats.foam); } // the ribs of the steel skin
-  own(new THREE.BoxGeometry(W - 0.03, 0.004, 0.002).translate(0, bh - 0.04, 0.008), m.black); own(new THREE.BoxGeometry(0.004, bh - 0.1, 0.002).translate(W / 2 - 0.016, (bh + 0.02) / 2, 0.008), m.black); // the door's seams
+  own(new THREE.BoxGeometry(W - 0.03, 0.004, 0.008).translate(0, bh - 0.04, 0.004), m.black); own(new THREE.BoxGeometry(0.004, bh - 0.1, 0.008).translate(W / 2 - 0.016, (bh + 0.02) / 2, 0.004), m.black); // the door's seams, cut into the skin from its face out past the ribs
   own(new THREE.CylinderGeometry(0.012, 0.012, 0.008, 20).rotateX(Math.PI / 2).translate(W / 2 - 0.05, bh * 0.62, 0.01), m.steel); // its lock
   const prof = [[0, bh], [0, bh + hh]]; for (let i = 1; i <= 10; i++) { const t = i / 10; prof.push([-D * t, bh + hh - (hh - 0.05) * t * t]); } prof.push([-D, bh]); // the hood's side: its face up front, the roof curving down to the back
   own(sideExtrude(prof, W, 0), hood);

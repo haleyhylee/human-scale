@@ -1241,7 +1241,7 @@ function shovelGeo(group, W, D, H) {
   const g = new THREE.ShapeGeometry(sh, 16), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, (snow ? 0.03 : 0.022) * (x / w) ** 2 - (snow ? 0.012 : 0.008)); } // dished: the sides curl up toward you
   g.computeVertexNormals(); own(g.applyMatrix4(B), steel);
   if (snow) own(new THREE.BoxGeometry(W, 0.006, 0.03).translate(0, -bl, 0.012).applyMatrix4(B), mats.trim); // the wear strip
-  else own(new THREE.BoxGeometry(W * 0.9, 0.006, 0.012).translate(0, -0.03, -0.006).applyMatrix4(B), steel); // the tread for the foot
+  else { const tp = []; for (let i = 0; i <= 12; i++) { const x = -w * 0.9 + (i / 12) * w * 1.8; tp.push(new V3(x, -0.03, 0.022 * (x / w) ** 2 - 0.008 - 0.004)); } own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(tp), 24, 0.006, 8).scale(1, 0.55, 1).translate(0, -0.03 * 0.45, 0).applyMatrix4(B), steel); } // the tread for the foot: a rolled fold along the blade's top edge, following its dish
   group.userData.grip = { p: top.clone().addScaledVector(dir, 0.02), ax: dir, r: 0.015, two: 0.38 };
 }
 function broomGeo(group, W, D, H) {
