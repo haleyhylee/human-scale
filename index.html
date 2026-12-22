@@ -11092,7 +11092,7 @@ function planHands() {
       const P0 = basePose(A, PP(), 0), el = P0.shR.clone().add(new V3(-0.03, -0.92 * A.upperArm, 0.1)), fd = bar.clone().sub(el).normalize();
       const wrR = jointSizes(limbProfiles(A, PERSONAS[S.persona])).wr, cx0 = HD.palmT / 2 + 0.011 * k, psMax = Math.min(deg(55), Math.acos(Math.min(1, Math.sqrt(Math.max(0, (wrR + 0.016 * k) ** 2 - cx0 * cx0)) / (0.58 * HD.palmLen)))); // no steeper across the palm than keeps its free end clear of the wrist
       const ps = Math.asin(clamp(-a.dot(fd), Math.sin(deg(15)), Math.sin(Math.max(deg(15), psMax)))), wv = fd.clone().addScaledVector(a, -fd.dot(a)).normalize();
-      const Y = a.clone().multiplyScalar(-Math.sin(ps)).addScaledVector(wv, Math.cos(ps)), X = new V3().crossVectors(wv, a).normalize();
+      const Y = a.clone().multiplyScalar(-Math.sin(ps)).addScaledVector(wv, Math.cos(ps)), X = new V3().crossVectors(wv, a).normalize(); if (X.y > -0.2) X.negate(); /* the palm comes onto the handle from above (knuckles up, fingers round under it), never under it palm up */
       const F = handFrame(X, Y), ah = new V3(0, -Math.sin(ps), Math.cos(ps)), Zh = new V3().crossVectors(X, Y);
       // the handle's real section: a flat rounded bar 32 mm across, 22 mm deep, corners 6 mm (as panGeo sweeps it)
       const hA = 0.016 * k, hB = 0.011 * k, hR = 0.006 * k, up = new V3(UP.dot(X), UP.dot(Y), UP.dot(Zh)), vh = up.addScaledVector(ah, -up.dot(ah)).normalize(), uh = new V3().crossVectors(ah, vh);
