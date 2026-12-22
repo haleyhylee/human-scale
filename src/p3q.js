@@ -135,9 +135,12 @@ function orderTex() {
    plate sits flat at the table's edge and the screen leans back to the seated diner */
 function ordertabGeo(group, W, D, H) { // after the stands in Korean restaurants (티오더 and the like): a square black post on a foot plate screwed to the table at its side, a VESA arm and tilt hinge at its top, the tablet in a thick case with a card module on its right edge, turned toward the diner beside it
   const own = meshIn(group), cm = mats.foam, dark = new THREE.MeshStandardMaterial({ color: 0x1d1f22, roughness: 0.45 }), post = new THREE.MeshStandardMaterial({ color: 0x232528, roughness: 0.35, metalness: 0.4 });
-  const t = deg(clamp(+(dv('otilt') ?? 15), 0, 60)), sh = W * 0.64, st = 0.018, yc = S.ctrl / 1000, cz = -D / 2, yaw = (orderSide() ? 1 : 0) * deg(22);
+  const t = deg(clamp(+(dv('otilt') ?? 15), 0, 60)), sh = W * 0.64, st = 0.018, yc = S.ctrl / 1000, cz = -D / 2, yaw = (orderSide() ? 1 : 0) * deg(32);
   const Y = new THREE.Group(); Y.position.set(0, 0, cz); Y.rotation.y = yaw; group.add(Y); const O = meshIn(Y); // turned on the post toward the diner
-  O(new RoundedBoxGeometry(0.11, 0.008, 0.11, 2, 0.003).translate(0, 0.004, 0), post); for (const sx of [-1, 1]) for (const sz of [-1, 1]) O(new THREE.CylinderGeometry(0.004, 0.004, 0.002, 12).translate(sx * 0.04, 0.009, sz * 0.04), mats.metal); // the foot plate and its four screws
+  const side = orderSide(), py0 = side ? -0.07 : 0.008; // at the table's side: a C-clamp gripping the tabletop's edge (30 mm thick), the post rising outside the edge
+  if (side) { const C = meshIn(group), jz = cz; C(new RoundedBoxGeometry(0.1, 0.012, 0.07, 2, 0.003).translate(0.03, 0.006, jz), post); C(new RoundedBoxGeometry(0.1, 0.012, 0.07, 2, 0.003).translate(0.03, -0.036, jz), post); C(new RoundedBoxGeometry(0.016, 0.06, 0.07, 2, 0.003).translate(-0.012, -0.015, jz), post); /* the top jaw on the board, the bottom jaw under it, the spine outside the edge */
+    C(new THREE.CylinderGeometry(0.005, 0.005, 0.05, 12).translate(0.055, -0.06, jz), mats.metal); C(new THREE.CylinderGeometry(0.012, 0.012, 0.008, 20).translate(0.055, -0.088, jz), post); C(new THREE.CylinderGeometry(0.013, 0.013, 0.004, 20).translate(0.055, -0.033, jz), dark); } /* the clamp screw, its knob and pressure pad */
+  else { O(new RoundedBoxGeometry(0.11, 0.008, 0.11, 2, 0.003).translate(0, 0.004, 0), post); for (const sx of [-1, 1]) for (const sz of [-1, 1]) O(new THREE.CylinderGeometry(0.004, 0.004, 0.002, 12).translate(sx * 0.04, 0.009, sz * 0.04), mats.metal); } // or the foot plate and its four screws
   const g = new THREE.Group(); g.position.set(0, yc, 0.02); g.rotation.x = -t; Y.add(g); const G = meshIn(g);
   G(new RoundedBoxGeometry(W, sh, st, 4, 0.008).translate(0, 0, -st / 2), cm); // the case
   G(new RoundedBoxGeometry(W - 0.018, sh - 0.018, 0.002, 2, 0.005).translate(0, 0, 0.0002), dark); // the black glass, a 9 mm bezel round it
@@ -147,8 +150,8 @@ function ordertabGeo(group, W, D, H) { // after the stands in Korean restaurants
   G(new RoundedBoxGeometry(0.1, 0.1, 0.012, 2, 0.003).translate(0, 0, -st - 0.006), post); // the VESA plate on its back
   const zl = -(st + 0.016), hy = yc + zl * Math.sin(t), hz = 0.02 + zl * Math.cos(t); // the hinge, behind the plate
   O(new THREE.CylinderGeometry(0.012, 0.012, 0.07, 24).rotateZ(Math.PI / 2).translate(0, hy, hz), post); O(new RoundedBoxGeometry(0.07, 0.03, 0.03, 2, 0.006).translate(0, hy - 0.012, hz), post); // the tilt hinge and its yoke
-  O(new RoundedBoxGeometry(0.04, Math.max(0.02, hy - 0.022), 0.04, 2, 0.006).translate(0, 0.008 + (hy - 0.022) / 2, hz), post); // the square post, straight up from the plate
-  { const cab = new THREE.CatmullRomCurve3([new V3(0, 0.03, hz - 0.021), new V3(0, 0.012, hz - 0.03), new V3(0, 0.004, -0.07), new V3(0, 0.004, -0.12)]); O(new THREE.TubeGeometry(cab, 16, 0.003, 8), dark); } // the power lead off the back of the post
+  O(new RoundedBoxGeometry(0.04, Math.max(0.02, hy - 0.014 - py0), 0.04, 2, 0.006).translate(0, py0 + (hy - 0.014 - py0) / 2, side ? 0 : hz), post); if (side) O(new RoundedBoxGeometry(0.04, 0.03, Math.abs(hz) + 0.04, 2, 0.006).translate(0, hy - 0.012, hz / 2), post); // the square post, straight up from the plate
+  { const cab = new THREE.CatmullRomCurve3(side ? [new V3(0, py0 + 0.01, -0.021), new V3(0, py0 - 0.02, -0.03), new V3(0, py0 - 0.1, -0.05), new V3(0, py0 - 0.25, -0.06)] : [new V3(0, 0.03, hz - 0.021), new V3(0, 0.012, hz - 0.03), new V3(0, 0.004, -0.07), new V3(0, 0.004, -0.12)]); O(new THREE.TubeGeometry(cab, 16, 0.003, 8), dark); } // the power lead off the back of the post
   Y.updateMatrix(); g.updateMatrix(); const c = new V3(0, 0, 0.0016).applyMatrix4(g.matrix).applyMatrix4(Y.matrix);
   group.userData.ctrlPt = c; group.userData.ctrlTilt = t; group.userData.focus = c.clone(); // the touch on the screen's middle
 }

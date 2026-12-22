@@ -3108,6 +3108,7 @@ const FAMILIES = {
   sbed: { ko: '수납 침대', en: 'Storage bed', sizes: [['sbedD', '서랍', 'Drawers'], ['sbedH', '높은 수납장', 'High cabinet'], ['sbedB', '옆 책장', 'Bookshelf side']] },
   banquet: { ko: '회전 원탁', en: 'Lazy-susan table', sizes: [['banquet', '6인', '6 seats'], ['banquetL', '10인', '10 seats']] },
   cutter: { ko: '커터칼', en: 'Utility knife', sizes: [['cutter9', '9mm', '9 mm'], ['cutter18', '18mm', '18 mm'], ['cutterP', '고급형', 'Premium']] },
+  mugs: { ko: '머그컵', en: 'Mug', sizes: [['mug', '머그컵', 'Mug'], ['latte', '라떼잔', 'Latte cup']] },
   tapeR: { ko: '테이프', en: 'Tape roll', sizes: [['tapeRD', '다꾸용', 'Washi'], ['tapeRS', '기본', 'Standard'], ['tapeRL', '대', 'Wide'], ['tapeRP', '택배용', 'Packing']] },
   glue: { ko: '풀', en: 'Glue', sizes: [['glueL', '물풀', 'Liquid'], ['glueS', '딱풀', 'Stick'], ['glueW', '목공풀', 'Wood']] },
   ruler: { ko: '자', en: 'Ruler', sizes: [['ruler10', '10cm', '10 cm'], ['ruler15', '15cm', '15 cm'], ['ruler30', '30cm', '30 cm'], ['rulerSq', '사각', 'Square']] },
@@ -3162,7 +3163,7 @@ const PRESET_GROUPS = [
   [['전자제품', 'Electronics'], ['fam:phone', 'fam:fold', 'flip', 'folderph', 'slidephone', 'fam:tablet', 'fam:laptop', 'fam:monitor', 'fam:tv', 'fam:keyboard', 'fam:mouse', 'fam:pentab', 'pctower', 'fam:printer3d', 'fam:charger', 'fam:pbank', 'fam:gadget', 'fam:aispeaker', 'fam:projector', 'fam:camera']],
   [['게임·음악', 'Games & music'], ['retropc', 'gameboy', 'gameswitch', 'epiano', 'mic', 'djctrl', 'padctrl', 'turntable', 'fam:cdplayer', 'fam:speaker', 'fam:hifi', 'fam:sbar', 'radio', 'lightstick']],
   [['생활 제품', 'Appliances'], ['air', 'humidifier', 'dehum', 'fam:heater', 'purifier', 'coffee', 'fam:robot', 'fam:stickvac', 'fam:washer', 'washerT', 'fridge', 'fam:styler', 'standac', 'wallac', 'winac', 'bin', 'swingbin', 'fam:dryer', 'fam:hairiron', 'fam:strip']],
-  [['주방·식기', 'Kitchen & tableware'], ['tumbler', 'fam:qtumb', 'tocup', 'beer', 'fam:beercan', 'pet', 'mug', 'glass', 'fam:dglass', 'fam:cakedome', 'latte', 'dish', 'bowl', 'fam:cupn', 'jar', 'fam:pan', 'pot', 'steamer', 'fam:sauce', 'spice', 'board', 'fam:knife', 'ladle', 'turner', 'fam:lockbox', 'fam:kettleF', 'dripM', 'moka', 'pcup', 'fam:induct', 'mixer', 'blender', 'fam:espresso', 'fam:airfry', 'microwave', 'fam:toaster', 'oven', 'ricecooker', 'fam:dishwash', 'sink', 'fam:fwaste']],
+  [['주방·식기', 'Kitchen & tableware'], ['tumbler', 'fam:qtumb', 'tocup', 'beer', 'fam:beercan', 'pet', 'fam:mugs', 'glass', 'fam:dglass', 'fam:cakedome', 'dish', 'bowl', 'fam:cupn', 'jar', 'fam:pan', 'pot', 'steamer', 'fam:sauce', 'spice', 'board', 'fam:knife', 'ladle', 'turner', 'fam:lockbox', 'fam:kettleF', 'dripM', 'moka', 'pcup', 'fam:induct', 'mixer', 'blender', 'fam:espresso', 'fam:airfry', 'microwave', 'fam:toaster', 'oven', 'ricecooker', 'fam:dishwash', 'sink', 'fam:fwaste']],
   [['조명', 'Lighting'], ['floorlamp', 'armlamp', 'tablelamp', 'tasklamp', 'mushroom', 'pendant', 'ledstrip', 'stagelight', 'fam:softbox', 'lightswitch']],
   [['가구', 'Furniture'], ['dining', 'fam:banquet', 'sushi', 'living', 'floordesk', 'bar', 'stool', 'chair', 'foldchair', 'pstool', 'fam:sofa', 'lounge', 'beanbag', 'bed', 'pbed', 'fam:sbed', 'bedtable', 'loft', 'crib', 'night', 'drawer', 'vanity', 'wardrobe', 'fam:changer', 'rackS', 'fam:rack', 'shoecab', 'ebench', 'shelf', 'wshelf', 'desk', 'standing', 'office', 'fam:bookcase', 'locker', 'fam:magrack', 'fam:display', 'fam:salonch', 'fmirror']],
   [['웨어러블', 'Wearables'], ['glasses', 'sunglasses', 'smartgl', 'vr', 'cap', 'helmet', 'fam:case', 'airmax', 'ring', 'fam:watch', 'pinmic', 'clipmic', 'headset', 'boneph', 'earhook', 'earbud', 'tshirt', 'medal']],
@@ -3172,7 +3173,7 @@ const PRESET_GROUPS = [
   [['아웃도어', 'Outdoor'], ['patio', 'sunbed', 'campchair', 'tent', 'fam:bbq', 'bench', 'fam:pubbin', 'ausbin', 'fam:wheelie', 'hoodbin', 'phonebooth', 'fam:ladder']],
   [['동물', 'Animals'], ['fam:dogs', 'fam:cats', 'fam:farm']],
   [['펫', 'Pets'], ['petcarrier', 'fam:pethouse', 'fam:petbowl', 'fam:cattower', 'fam:scratch', 'fam:litter', 'fam:cratew', 'feeder', 'petfount', 'fam:hamster', 'fam:birdcage', 'fam:dogstep', 'fam:fishtank']],
-  [['문구·사무', 'Stationery & office'], ['fam:notebook', 'fam:penhold', 'cardhold', 'nameplate', 'calc', 'bookstand', 'magnif', 'fam:cutter', 'fam:tapeR', 'fam:glue', 'fam:ruler', 'tmeas', 'fam:tapeF', 'scissors', 'fam:calendar', 'fam:printer', 'fam:deskphone', 'easel', 'fam:wboard', 'fam:pscreen', 'fam:remote', 'cupdisp', 'fam:tool', 'fam:shovel']],
+  [['문구·사무', 'Stationery & office'], ['fam:notebook', 'fam:penhold', 'cardhold', 'nameplate', 'calc', 'bookstand', 'magnif', 'fam:cutter', 'fam:tapeR', 'fam:tapeF', 'fam:glue', 'fam:ruler', 'tmeas', 'scissors', 'fam:calendar', 'fam:printer', 'fam:deskphone', 'easel', 'fam:wboard', 'fam:pscreen', 'fam:remote', 'cupdisp', 'fam:tool', 'fam:shovel']],
   [['공공 시설', 'Public'], ['kiosk', 'pos', 'fam:cardterm', 'fam:ordertab', 'pager', 'atm', 'vending', 'parkpay', 'evcharger', 'fuelpump', 'checkout', 'booth', 'mailbox', 'fam:cctv', 'extg', 'servebot', 'delivbot', 'conveyor', 'podium', 'strap', 'busbell', 'streetlight', 'traffic']],
   [['스포츠', 'Sports'], ['fam:sSoccer', 'fam:sBasket', 'fam:sTennis', 'fam:sBadm', 'fam:sPing', 'fam:sGolf', 'fam:sHockey', 'fam:sBowl', 'fam:sBase', 'fam:sBox', 'yogamat', 'reformer', 'jumprope', 'fam:hula', 'fam:dbell', 'fam:kbell', 'trekpole', 'ski', 'fishrod', 'treadmill', 'stepmill', 'spinbike', 'pullup', 'barre', 'vault', 'hjump', 'pslide', 'fam:archery', 'fam:shoot', 'fam:swimring', 'fam:cheer', 'fam:pool']],
   [['의료·건강', 'Medical & care'], ['massage', 'fam:mbed', 'theatre', 'overbed', 'cane', 'fam:crutch', 'armrest', 'rollator', 'fam:cast', 'fam:syringe', 'fam:thermo', 'bpm', 'gluco', 'pillbox', 'fam:bscale', 'dental', 'optable', 'fam:lab']],
@@ -10066,7 +10067,7 @@ function buildSurface0() {
     else if (pr > 0 || glass) put(pr > 0 ? new RoundedBoxGeometry(pl.w, pl.h, pl.d, 6, pr) : new THREE.BoxGeometry(pl.w, pl.h, pl.d)); // rounded edges, as set
     else box(surface, pl.w, pl.h, pl.d, E.c, pl.h / 2, -E.d / 2, mats.surface); // centred under the product (or the row of mockups, fronts in line)
   } else if (S.place === 'table') {
-    const os = orderSide(), w = os ? 1.3 : Math.max(1.0, E.w + 0.6), d = Math.max(0.7, E.d + 0.2 + EDGE), h = SURF.table, cx = os ? E.c + ORDER_SIDE * S.scale - 0.2 : E.c; // a table-order tablet: the table runs on past the diner, the tablet out at its side
+    const os = orderSide(), w = os ? 1.3 : Math.max(1.0, E.w + 0.6), d = Math.max(0.7, E.d + 0.2 + EDGE), h = SURF.table, cx = os ? E.c + w / 2 + 0.02 : E.c; /* its left edge just right of the tablet's post, clamped there */ // a table-order tablet: the table runs on past the diner, the tablet out at its side
     box(surface, w, 0.03, d, cx, h - 0.015, EDGE - d / 2, mats.surfaceTop);
     for (const sx of [-1, 1]) for (const sz of [0, 1]) box(surface, 0.04, h - 0.03, 0.04, cx + sx * (w / 2 - 0.05), (h - 0.03) / 2, EDGE - 0.05 - sz * (d - 0.1), mats.surface);
     if (os) { const px = ORDER_SIDE * S.scale, pz = EDGE - 0.2, wm = new THREE.MeshStandardMaterial({ color: 0xf4f2ee, roughness: 0.35 }); // the diner's place: a plate, a rice bowl and a soup bowl in front of them, the space the tablet keeps clear of
@@ -14573,9 +14574,12 @@ function orderTex() {
    plate sits flat at the table's edge and the screen leans back to the seated diner */
 function ordertabGeo(group, W, D, H) { // after the stands in Korean restaurants (티오더 and the like): a square black post on a foot plate screwed to the table at its side, a VESA arm and tilt hinge at its top, the tablet in a thick case with a card module on its right edge, turned toward the diner beside it
   const own = meshIn(group), cm = mats.foam, dark = new THREE.MeshStandardMaterial({ color: 0x1d1f22, roughness: 0.45 }), post = new THREE.MeshStandardMaterial({ color: 0x232528, roughness: 0.35, metalness: 0.4 });
-  const t = deg(clamp(+(dv('otilt') ?? 15), 0, 60)), sh = W * 0.64, st = 0.018, yc = S.ctrl / 1000, cz = -D / 2, yaw = (orderSide() ? 1 : 0) * deg(22);
+  const t = deg(clamp(+(dv('otilt') ?? 15), 0, 60)), sh = W * 0.64, st = 0.018, yc = S.ctrl / 1000, cz = -D / 2, yaw = (orderSide() ? 1 : 0) * deg(32);
   const Y = new THREE.Group(); Y.position.set(0, 0, cz); Y.rotation.y = yaw; group.add(Y); const O = meshIn(Y); // turned on the post toward the diner
-  O(new RoundedBoxGeometry(0.11, 0.008, 0.11, 2, 0.003).translate(0, 0.004, 0), post); for (const sx of [-1, 1]) for (const sz of [-1, 1]) O(new THREE.CylinderGeometry(0.004, 0.004, 0.002, 12).translate(sx * 0.04, 0.009, sz * 0.04), mats.metal); // the foot plate and its four screws
+  const side = orderSide(), py0 = side ? -0.07 : 0.008; // at the table's side: a C-clamp gripping the tabletop's edge (30 mm thick), the post rising outside the edge
+  if (side) { const C = meshIn(group), jz = cz; C(new RoundedBoxGeometry(0.1, 0.012, 0.07, 2, 0.003).translate(0.03, 0.006, jz), post); C(new RoundedBoxGeometry(0.1, 0.012, 0.07, 2, 0.003).translate(0.03, -0.036, jz), post); C(new RoundedBoxGeometry(0.016, 0.06, 0.07, 2, 0.003).translate(-0.012, -0.015, jz), post); /* the top jaw on the board, the bottom jaw under it, the spine outside the edge */
+    C(new THREE.CylinderGeometry(0.005, 0.005, 0.05, 12).translate(0.055, -0.06, jz), mats.metal); C(new THREE.CylinderGeometry(0.012, 0.012, 0.008, 20).translate(0.055, -0.088, jz), post); C(new THREE.CylinderGeometry(0.013, 0.013, 0.004, 20).translate(0.055, -0.033, jz), dark); } /* the clamp screw, its knob and pressure pad */
+  else { O(new RoundedBoxGeometry(0.11, 0.008, 0.11, 2, 0.003).translate(0, 0.004, 0), post); for (const sx of [-1, 1]) for (const sz of [-1, 1]) O(new THREE.CylinderGeometry(0.004, 0.004, 0.002, 12).translate(sx * 0.04, 0.009, sz * 0.04), mats.metal); } // or the foot plate and its four screws
   const g = new THREE.Group(); g.position.set(0, yc, 0.02); g.rotation.x = -t; Y.add(g); const G = meshIn(g);
   G(new RoundedBoxGeometry(W, sh, st, 4, 0.008).translate(0, 0, -st / 2), cm); // the case
   G(new RoundedBoxGeometry(W - 0.018, sh - 0.018, 0.002, 2, 0.005).translate(0, 0, 0.0002), dark); // the black glass, a 9 mm bezel round it
@@ -14585,8 +14589,8 @@ function ordertabGeo(group, W, D, H) { // after the stands in Korean restaurants
   G(new RoundedBoxGeometry(0.1, 0.1, 0.012, 2, 0.003).translate(0, 0, -st - 0.006), post); // the VESA plate on its back
   const zl = -(st + 0.016), hy = yc + zl * Math.sin(t), hz = 0.02 + zl * Math.cos(t); // the hinge, behind the plate
   O(new THREE.CylinderGeometry(0.012, 0.012, 0.07, 24).rotateZ(Math.PI / 2).translate(0, hy, hz), post); O(new RoundedBoxGeometry(0.07, 0.03, 0.03, 2, 0.006).translate(0, hy - 0.012, hz), post); // the tilt hinge and its yoke
-  O(new RoundedBoxGeometry(0.04, Math.max(0.02, hy - 0.022), 0.04, 2, 0.006).translate(0, 0.008 + (hy - 0.022) / 2, hz), post); // the square post, straight up from the plate
-  { const cab = new THREE.CatmullRomCurve3([new V3(0, 0.03, hz - 0.021), new V3(0, 0.012, hz - 0.03), new V3(0, 0.004, -0.07), new V3(0, 0.004, -0.12)]); O(new THREE.TubeGeometry(cab, 16, 0.003, 8), dark); } // the power lead off the back of the post
+  O(new RoundedBoxGeometry(0.04, Math.max(0.02, hy - 0.014 - py0), 0.04, 2, 0.006).translate(0, py0 + (hy - 0.014 - py0) / 2, side ? 0 : hz), post); if (side) O(new RoundedBoxGeometry(0.04, 0.03, Math.abs(hz) + 0.04, 2, 0.006).translate(0, hy - 0.012, hz / 2), post); // the square post, straight up from the plate
+  { const cab = new THREE.CatmullRomCurve3(side ? [new V3(0, py0 + 0.01, -0.021), new V3(0, py0 - 0.02, -0.03), new V3(0, py0 - 0.1, -0.05), new V3(0, py0 - 0.25, -0.06)] : [new V3(0, 0.03, hz - 0.021), new V3(0, 0.012, hz - 0.03), new V3(0, 0.004, -0.07), new V3(0, 0.004, -0.12)]); O(new THREE.TubeGeometry(cab, 16, 0.003, 8), dark); } // the power lead off the back of the post
   Y.updateMatrix(); g.updateMatrix(); const c = new V3(0, 0, 0.0016).applyMatrix4(g.matrix).applyMatrix4(Y.matrix);
   group.userData.ctrlPt = c; group.userData.ctrlTilt = t; group.userData.focus = c.clone(); // the touch on the screen's middle
 }

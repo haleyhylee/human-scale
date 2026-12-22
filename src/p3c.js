@@ -5620,7 +5620,7 @@ function buildSurface0() {
     else if (pr > 0 || glass) put(pr > 0 ? new RoundedBoxGeometry(pl.w, pl.h, pl.d, 6, pr) : new THREE.BoxGeometry(pl.w, pl.h, pl.d)); // rounded edges, as set
     else box(surface, pl.w, pl.h, pl.d, E.c, pl.h / 2, -E.d / 2, mats.surface); // centred under the product (or the row of mockups, fronts in line)
   } else if (S.place === 'table') {
-    const os = orderSide(), w = os ? 1.3 : Math.max(1.0, E.w + 0.6), d = Math.max(0.7, E.d + 0.2 + EDGE), h = SURF.table, cx = os ? E.c + ORDER_SIDE * S.scale - 0.2 : E.c; // a table-order tablet: the table runs on past the diner, the tablet out at its side
+    const os = orderSide(), w = os ? 1.3 : Math.max(1.0, E.w + 0.6), d = Math.max(0.7, E.d + 0.2 + EDGE), h = SURF.table, cx = os ? E.c + w / 2 + 0.02 : E.c; /* its left edge just right of the tablet's post, clamped there */ // a table-order tablet: the table runs on past the diner, the tablet out at its side
     box(surface, w, 0.03, d, cx, h - 0.015, EDGE - d / 2, mats.surfaceTop);
     for (const sx of [-1, 1]) for (const sz of [0, 1]) box(surface, 0.04, h - 0.03, 0.04, cx + sx * (w / 2 - 0.05), (h - 0.03) / 2, EDGE - 0.05 - sz * (d - 0.1), mats.surface);
     if (os) { const px = ORDER_SIDE * S.scale, pz = EDGE - 0.2, wm = new THREE.MeshStandardMaterial({ color: 0xf4f2ee, roughness: 0.35 }); // the diner's place: a plate, a rice bowl and a soup bowl in front of them, the space the tablet keeps clear of
