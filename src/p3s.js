@@ -572,17 +572,25 @@ DETAIL.bookcase = [{ k: 'bshelf', ko: '단 수', en: 'Tiers', opts: [[3, '3단',
    an arched board with two ledges, a cabinet of slanted cubbies over drawers. Magazines in each */
 function magrackGeo(group, W, D, H) {
   const own = meshIn(group), st = S.style || 'sling', cz = -D / 2, ch = frameMat(steelM()), X = kit(group, st === 'wire' ? frameMat(mats.foam) : ch);
-  if (st === 'xframe' || st === 'sling') {
-    const a = Math.atan2(H, D * 0.5), L = Math.hypot(H, D * 0.5); // two rectangular loops crossing in an X (seen from the side)
-    for (const s of [-1, 1]) { const b0 = new V3(0, 0.006, cz + s * D / 2), t0 = new V3(0, H, cz - s * D * 0.08); for (const x of [-W / 2, W / 2]) X.rod(new V3(x, b0.y, b0.z), new V3(x, t0.y, t0.z), 0.006); X.rod(new V3(-W / 2, b0.y, b0.z), new V3(W / 2, b0.y, b0.z), 0.006); X.rod(new V3(-W / 2, t0.y, t0.z), new V3(W / 2, t0.y, t0.z), 0.006); }
-    void a; void L;
-    if (st === 'sling') { const pts = []; for (let i = 0; i <= 20; i++) { const u = i / 20, z = cz + D * 0.08 - u * D * 0.16, y = H - Math.sin(u * Math.PI) * H * 0.62; pts.push(new THREE.Vector2(-(z), y)); } // the leather hung between the two top bars
-      const sh = new THREE.Shape(); pts.forEach((p, i) => (i ? sh.lineTo(p.x, p.y) : sh.moveTo(p.x, p.y))); for (let i = 20; i >= 0; i--) sh.lineTo(pts[i].x + (i > 0 && i < 20 ? 0.004 : 0.004), pts[i].y + 0.004);
-      own(new THREE.ExtrudeGeometry(sh, { depth: W - 0.02, bevelEnabled: false }).rotateY(Math.PI / 2).translate(-(W - 0.02) / 2, 0, 0), mats.leather);
-      for (let i = 0; i < 3; i++) { const g = magazine(own, W * 0.7, H * 0.55, 0.006, i); g.position.set(-W * 0.05 + i * 0.02, H * 0.36 + H * 0.27, cz - 0.02 + i * 0.012); g.rotation.x = -0.12 + i * 0.1; } }
-    else { const sheet = new THREE.MeshPhysicalMaterial({ color: 0xf2f7f8, roughness: 0.03, transparent: true, opacity: 0.25, clearcoat: 1, depthWrite: false, side: THREE.DoubleSide }); // a clear sheet on a slant across the frame
-      own(new THREE.PlaneGeometry(W - 0.02, Math.hypot(H * 0.92, D * 0.5)).rotateX(-Math.atan2(D * 0.5, H * 0.92)).translate(0, H * 0.48, cz), sheet);
-      for (let i = 0; i < 2; i++) { const g = magazine(own, W * 0.38, H * 0.5, 0.005, i + 3); g.position.set(-W * 0.2 + i * W * 0.4, H * 0.42, cz + 0.02); g.rotation.x = -Math.atan2(D * 0.5, H * 0.92) - 0.02; } }
+  if (st === 'xframe' || st === 'sling') { /* two bent chrome tube loops crossing in an X seen from the side: each from a floor bar at one end up to a top bar
+       spread out over the other end, crossing a little above the middle; below the crossing the legs, above it the V that holds the magazines */
+    const rt = 0.0075, sp = D * 0.36, foot = 0.012, yc = foot + (H - foot) * (0.5 / (0.5 + 0.36 * D / D)), loops = [];
+    for (const s of [-1, 1]) { const b = cz + s * D / 2, t = cz - s * sp, rr = 0.025, pts = [];
+      for (const x of [-W / 2 + rt, W / 2 - rt]) X.rod(new V3(x, foot + rr, b), new V3(x, H - rr, t), rt); // the side rails
+      X.rod(new V3(-W / 2 + rt + rr, foot, b), new V3(W / 2 - rt - rr, foot, b), rt); X.rod(new V3(-W / 2 + rt + rr, H, t), new V3(W / 2 - rt - rr, H, t), rt); // the floor bar and the top bar
+      for (const [x, y, z, sx] of [[-W / 2 + rt, foot, b, 1], [W / 2 - rt, foot, b, -1], [-W / 2 + rt, H, t, 1], [W / 2 - rt, H, t, -1]]) { const up = y < H / 2 ? 1 : -1, d = new V3(0, H - foot, t - b).normalize().multiplyScalar(up), c0 = new V3(x, y, z), p0 = c0.clone().add(new V3(sx * rr, 0, 0)), p1 = c0.clone().addScaledVector(d, rr), cv = new THREE.QuadraticBezierCurve3(p0, c0, p1); own(new THREE.TubeGeometry(cv, 8, rt, 10), ch); } // the bends
+      for (const x of [-W / 2 + 0.03, W / 2 - 0.03]) own(new THREE.CylinderGeometry(0.009, 0.009, foot, 12).translate(x, foot / 2, b), darkM()); // rubber feet under the floor bar
+      loops.push({ b, t }); }
+    const fy = (s, z) => foot + (H - foot) * ((z - (cz + s * D / 2)) / ((cz - s * sp) - (cz + s * D / 2))); // the height of loop s's rail at z
+    X.rod(new V3(-W / 2 + rt, yc, cz), new V3(W / 2 - rt, yc, cz), rt * 0.8); // the pin through the crossing
+    if (st === 'sling') { const pts = []; for (let i = 0; i <= 24; i++) { const u = i / 24, z = cz + sp - u * 2 * sp, y = H - Math.sin(u * Math.PI) * (H - yc - 0.02); pts.push(new THREE.Vector2(-z, y)); } // the leather hung between the two top bars, down into the V
+      const sh = new THREE.Shape(); pts.forEach((p, i) => (i ? sh.lineTo(p.x, p.y) : sh.moveTo(p.x, p.y))); for (let i = 24; i >= 0; i--) sh.lineTo(pts[i].x, pts[i].y - 0.004);
+      own(new THREE.ExtrudeGeometry(sh, { depth: W - 4 * rt, bevelEnabled: false }).rotateY(Math.PI / 2).translate(-(W - 4 * rt) / 2, 0, 0), mats.leather);
+      const yb = yc + 0.022; for (let i = 0; i < 3; i++) { const mh = Math.min(0.28, H * 0.62), g = magazine(own, W * 0.7, mh, 0.006, i); g.rotation.x = (i - 1) * 0.07; g.position.set(-W * 0.04 + i * 0.02, yb + 0.004 + (mh / 2) * Math.cos(g.rotation.x), cz + (mh / 2) * Math.sin(g.rotation.x) + (i - 1) * 0.004); } } // standing in the sling's bottom
+    else { for (const s of [-1, 1]) for (const f of [0.35, 0.7]) { const z = cz - s * sp * f, y = fy(s, z); X.rod(new V3(-W / 2 + rt, y, z), new V3(W / 2 - rt, y, z), rt * 0.6); } // rods across each upper arm, the V's grille
+      X.rod(new V3(-W / 2 + rt, yc + 0.012, cz - 0.012), new V3(W / 2 - rt, yc + 0.012, cz - 0.012), rt * 0.6); X.rod(new V3(-W / 2 + rt, yc + 0.012, cz + 0.012), new V3(W / 2 - rt, yc + 0.012, cz + 0.012), rt * 0.6); // the bottom of the V
+      const d = new V3(0, H - foot, (cz - sp) - (cz + D / 2)).normalize(), n = new V3(0, -d.z, d.y), mh = Math.min(0.28, (H - yc) / d.y * 0.95); // leaning on loop +1's upper arm
+      for (let i = 0; i < 3; i++) { const g = magazine(own, W * 0.72, mh, 0.006, i + 3); g.rotation.x = Math.atan2(d.z, d.y); g.position.copy(new V3(-W * 0.03 + i * W * 0.03, yc + 0.012, cz - 0.012).addScaledVector(d, mh / 2 + 0.003).addScaledVector(n, rt * 0.6 + 0.0035 + i * 0.0065)); } }
     return;
   }
   if (st === 'ladder') { // leaning back on the wall: two rails, ledges with a rail across each, a magazine on each ledge
