@@ -815,16 +815,16 @@ NEWK.add('gadget'); NEWGEO.gadget = gadgetGeo;
 function slidephoneGeo(group, W, D, H) { // closed in the hand: the screen half over the keypad half; Play slides the screen half up, uncovering the keys
   const own = meshIn(group), cz = -D / 2, sl = H * 0.5, sf = SLIDE_FACE, dark = new THREE.MeshStandardMaterial({ color: 0x1e1f22, roughness: 0.35 }), key = new THREE.MeshStandardMaterial({ color: 0xe9e9e6, roughness: 0.5 });
   own(new RoundedBoxGeometry(W, H, D * 0.5, 4, 0.006).translate(0, H / 2, cz - sf * D * 0.25), mats.foam); // the keypad half, behind
-  const kz = cz + sf * 0.0004 + sf * 0.0006, kh = sl * 0.6, ky0 = sl * 0.28; // the keys low on the keypad half's face: under the screen half until it slides up and bares them
-  for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) own(new RoundedBoxGeometry(W * 0.24, Math.min(kh * 0.17, 0.008), 0.0016, 2, 0.0007).translate((c - 1) * W * 0.28, ky0 + r * kh * 0.19, kz), key);
-  own(new THREE.CylinderGeometry(Math.min(W * 0.12, kh * 0.1), Math.min(W * 0.12, kh * 0.1), 0.0016, 20).rotateX(Math.PI / 2).translate(0, ky0 + 4 * kh * 0.19 + kh * 0.04, kz), dark); // the d-pad, over the keys
+  const kz = cz + sf * 0.0004 + sf * 0.0006, ky0 = sl * 0.07, kst = (sl * 0.86) / 4; // the keypad alone fills the keypad half's face that the slide bares: four rows of three, edge to edge
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) own(new RoundedBoxGeometry(W * 0.27, kst * 0.78, 0.0016, 2, 0.0008).translate((c - 1) * W * 0.3, ky0 + (r + 0.5) * kst, kz), key);
   const top = new THREE.Group(); group.add(top); const ot = meshIn(top); // the screen half: it slides
   ot(new RoundedBoxGeometry(W, H, D * 0.5, 4, 0.006).translate(0, H / 2, cz + sf * D * 0.25), mats.foam);
   const sw = W * 0.84, sh = H * 0.56, fz = cz + sf * D * 0.5 + sf * 0.0005;
   const scr = userImgMat('screen', sw, sh) || new THREE.MeshBasicMaterial({ map: texOnce('slideScr', 128, 160, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#1d3b66'); g.addColorStop(1, '#4f8fc9'); x.fillStyle = g; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.font = '600 30px sans-serif'; x.textAlign = 'center'; x.fillText('12:30', w / 2, 60); x.font = '400 14px sans-serif'; x.fillText('MON 22 DEC', w / 2, 84); x.fillRect(0, 0, w, 12); x.fillStyle = '#1d3b66'; x.fillRect(4, 3, 40, 6); }) });
   ot(fitUV(new THREE.PlaneGeometry(sw, sh)).rotateY(sf < 0 ? Math.PI : 0).translate(0, H * 0.58, fz), scr); // the screen (your image, if you gave one)
   ot(new THREE.BoxGeometry(W * 0.22, 0.0015, 0.001).translate(0, H * 0.93, fz), dark); // the earpiece slot
-  for (const sx of [-1, 1]) ot(new RoundedBoxGeometry(W * 0.2, 0.006, 0.0014, 2, 0.0006).translate(sx * W * 0.26, H * 0.17, fz), dark); // call / end keys under the screen
+  ot(new THREE.CylinderGeometry(W * 0.13, W * 0.13, 0.0016, 28).rotateX(Math.PI / 2).translate(0, H * 0.17, fz), dark); // under the screen: the round centre key, and two keys either side of it
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) ot(new RoundedBoxGeometry(W * 0.2, Math.min(0.0055, H * 0.05), 0.0014, 2, 0.0007).translate(sx * W * 0.31, H * 0.17 + sy * Math.min(0.0055, H * 0.06), fz), dark);
   const set = (e) => { top.position.y = sl * e; }; group.userData.canopy = { set, dur: 0.6, afterReach: true }; set(typeof anim !== 'undefined' && anim.played ? 1 : 0); // Play: the screen half slides up
 }
 const SLIDE_FACE = 1; /* the screen half on the front (+z), which the phone hold turns to the eyes, as with the flip and folder phones */
