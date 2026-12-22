@@ -607,6 +607,24 @@ function mbrushGeo(group, W, D, H) {
   else { const V2 = THREE.Vector2, pts = [new V2(0, 0), new V2(hr * 1.05, 0), new V2(br * 0.78, bh * 0.35), new V2(br, bh * 0.62)]; for (let i = 1; i <= 8; i++) { const t = (i / 8) * Math.PI / 2; pts.push(new V2(br * Math.cos(t), bh * 0.62 + bh * 0.38 * Math.sin(t))); } own(new THREE.LatheGeometry(pts, 32).translate(0, y0, cz), hair); } // flaring from the ferrule into a full dome
 }
 DETAIL.mbrush = [MAT_ROW];
+/* a big handled travel tumbler (a generic quencher type): a tapered steel body narrowing to fit a cup holder, a side D-handle held in the fist, a press-on lid
+   with a straw. The product's origin is the handle's grip bar, the cup to one side of it */
+const QSIDE = -1; // the cup on the person's −x side of the fist
+const qtumbArms = (H) => { const ch = H * 0.86; return [ch * 0.38 - 0.008, ch - 0.02]; }; // the handle's lower and upper arms
+GRIP_LAYS.qtumb = (W, D, H) => { const [b, t] = qtumbArms(H); return { hw: 0.026, hd: 0.022, hc: (b + t) / 2 }; };
+function qtumbGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, R = D / 2, ch = H * 0.86, cx = QSIDE * (W - R - 0.012), V2 = THREE.Vector2, steel = new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.45, metalness: 0.25 }), dark = new THREE.MeshStandardMaterial({ color: 0x2a2c2f, roughness: 0.4 });
+  const rb = R * 0.74, yk = ch * 0.38; // the narrow foot up to the knee where it widens
+  own(new THREE.LatheGeometry([[0, 0], [rb - 0.004, 0], [rb, 0.004], [rb, yk - 0.01], [R * 0.97, yk + 0.02], [R, ch - 0.03], [R, ch - 0.004]].map(([x, y]) => new V2(x, y)), 56).translate(cx, 0, cz), steel);
+  own(new THREE.CylinderGeometry(R * 1.01, R * 1.01, 0.03, 56).translate(cx, ch + 0.011, cz), dark); // the lid
+  own(new THREE.CylinderGeometry(0.004, 0.004, H - ch + 0.01, 12).translate(cx + QSIDE * R * 0.2, ch + (H - ch) / 2, cz), dark); // the straw
+  const gx = 0, top = qtumbArms(H)[1], bot = qtumbArms(H)[0], arm = Math.abs(cx) - R * 0.98, s = Math.sign(cx); // the handle: a grip bar on the origin, arms back to the body
+  own(new RoundedBoxGeometry(0.02, top - bot, 0.024, 3, 0.008).translate(gx, (top + bot) / 2, cz), mats.foam);
+  for (const y of [top, bot]) own(new RoundedBoxGeometry(arm + 0.012, 0.022, 0.024, 3, 0.008).translate(gx + s * (arm / 2), y, cz), mats.foam);
+}
+DETAIL.qtumb = [MAT_ROW];
+NEWK.add('qtumb'); NEWGEO.qtumb = qtumbGeo;
+
 NEWK.add('mbrush'); NEWGEO.mbrush = mbrushGeo;
 
 NEWK.add('aclock'); NEWGEO.aclock = aclockGeo;
