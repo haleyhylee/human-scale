@@ -278,8 +278,9 @@ function easelGeo(group, W, D, H) {
   own(new THREE.BoxGeometry(W * 0.9, 0.02, 0.07).translate(0, ly, mz(ly) + 0.03), wood); // the ledge
   const g = new THREE.BoxGeometry(cw, ch, 0.025).translate(0, ch / 2, 0); g.applyMatrix4(new THREE.Matrix4().makeRotationX(-lean)); g.translate(0, ly + 0.01, mz(ly) + 0.045); own(g, cv); // the canvas, leaning back with the mast
   own(new THREE.BoxGeometry(0.12, 0.03, 0.06).translate(0, ly + 0.01 + ch * Math.cos(lean) + 0.012, mz(ly) + 0.045 - ch * Math.sin(lean) + 0.0), wood); // the top clamp
+  if (easelSit()) { const z = 0.32, st = EASEL_STOOL, X = kit(group, steelM()); own(new THREE.CylinderGeometry(0.16, 0.16, 0.04, 32).translate(0, st - 0.02, z), wood); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) X.rod(new V3(a * 0.09, st - 0.04, z + b * 0.09), new V3(a * 0.17, 0, z + b * 0.17), 0.011); X.rod(new V3(-0.15, 0.25, z + 0.15), new V3(0.15, 0.25, z + 0.15), 0.008); X.rod(new V3(-0.15, 0.25, z - 0.15), new V3(0.15, 0.25, z - 0.15), 0.008); } // the tall stool, its foot ring
 }
-DETAIL.easel = [];
+DETAIL.easel = [{ k: 'epose', ko: '자세', en: 'Pose', opts: [['stand', '서서', 'Standing'], ['sit', '의자에 앉아', 'On a stool']], def: 'stand' }];
 /* a swimming pool lane (or a whole pool of lanes) seen from the start end: the water level with the deck, the lane ropes of floats, the black lane line and T on the floor, a starting block at the head of each lane, the backstroke flags 5 m out */
 function poolGeo(group, W, D, H) {
   const own = meshIn(group), n = S.style === 'six' ? 6 : 1, lw = 2.5, cz = -D / 2, water = new THREE.MeshPhysicalMaterial({ color: 0x5fb8de, roughness: 0.08, transparent: true, opacity: 0.85, clearcoat: 1 }), deck = new THREE.MeshStandardMaterial({ color: 0xe7e5df, roughness: 0.85 }), dark = new THREE.MeshStandardMaterial({ color: 0x1d2a44, roughness: 0.7 });

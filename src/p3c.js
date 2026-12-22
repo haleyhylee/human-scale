@@ -164,7 +164,7 @@ const floorFront = () => { if (S.source !== 'box' || !PUSHED.includes(S.look)) r
 const gapUse = (d) => { if (S.place !== 'floor' || viewDistOn() || isFurniture() || d < 0) return d; const ff = floorFront(), v = S.surf && S.surf.gapD != null ? S.surf.gapD / 1000 : Math.max(0, d - ff); GAP_NOW = v; return v + ff; }; // the distance shown and set is from the toes to what stands on the floor // a set distance, or the usual one
 const viewDist = () => (S.surf && S.surf.viewD ? S.surf.viewD / 1000 : APPLIANCE_GAP[S.look] || 1);
 const wallDist = () => (S.surf && S.surf.wallD ? S.surf.wallD / 1000 : S.source === 'box' && ['elevcall', 'doorlock', 'lightswitch'].includes(S.look) ? 0.3 : S.source === 'box' && ['showerH', 'showerR'].includes(S.look) ? 0.5 : S.source === 'box' && S.look === 'changer' ? dims().D + 0.05 : S.source === 'box' && S.look === 'troll' ? 0.3 : S.source === 'box' && S.look === 'shelf' ? dims().D + 0.35 : S.source === 'box' && S.look === 'frame' ? 1 : S.source === 'box' && S.look === 'tv' ? Math.max(1.2, ((PRESETS[S.pkey] && PRESETS[S.pkey].diag) || 65) * 0.0254 * 1.2) : Math.max(0.45, 1.1 * Math.max(rowExt().w, dims().H))); // from the wall to the person's toes (m)
-let VRX = -1;
+let VRX = -1, PALX = -1;
 const vrCtl = () => S.source === 'box' && S.look === 'vr' && S.place === 'head' && dv('vrctl') !== 'off'; // a VR headset worn, its two controllers held
 const carried = () => S.place === 'hand' || S.place === 'head' || S.place === 'back'; // held in the hands, or worn on the head or the back
 const setDown = () => S.source === 'box' && (S.shape === 'ring' || S.look === 'paper' || S.screen); // things that are held, or laid flat on the desk: a ring, a sheet, a phone, a tablet
@@ -5873,6 +5873,7 @@ function controlWorld() {
   return new V3(0, sy + ctrlM(), (holder.userData.ctrlZ || 0) * S.scale); // on the control's own face (a dial stands off the front)
 }
 function targetWorld() {
+  if (S.plan && S.plan.paint && S.pressLocal) return human.localToWorld(S.pressLocal.clone().add(new V3(0, 0, -0.18))); // painting: the hand, a brush's length back from the canvas
   const c = controlWorld(), sy = SURF[S.place] + kitLift();
   if (isFurniture()) return furnPoint(true);
   if (S.face === 'top') return c.add(new V3(0, 0.012, 0));
@@ -6346,7 +6347,7 @@ function shelfTop() {
 }
 /* how far the toes stay from big things on the floor (m): room to stand back, and for a door to swing past */
 const ORDER_SIDE = 0.38; const orderSide = () => S.source === 'box' && S.look === 'ordertab' && S.place === 'table' && !carried(); // the diner sits 40 cm to the tablet's side, their place in front of them clear for the food
-const APPLIANCE_GAP = { atarget: 1.6, conveyor: 0.12, crutch: -0.19, barre: 0.26, hjump: 0.6, vault: 0.5, pullup: 0.35, rail: 0.22, shoecab: 0.12, safe: 0.14, fishtank: 0.1, busbell: 0.3, binchute: 0.28, foodrfid: 0.18, display: 0.25, rollator: 0.02, foldchair: 0.35, styler: 0.32, tent: 0.35, loft: 0.3, plant: 0.3, phonebooth: -0.42, showerbooth: -0.65, patio: 0.45, sunbed: 0.3, rack: 0.25, evcharger: 0.42, fuelpump: 0.4, podium: 0.06, pingpong: 0.3, tennis: 0.5, hoop: 0.4, goal: 5, crate: 0.15, cane: -0.06, umbrellaL: -0.06, piano: 0.12, wagon: 0.08, boxcart: 0.06, handtruck: 0.06, ladder: 0.25, cart: 0.14, shoptrolley: 0.08, servebot: 0.25, dishwasher: 0.04, locker: 0.32, shelf: 0.12, bathshelf: 0.1, atm: 0.25, vending: 0.3, kiosk: 0.45, pendant: 0.5, banner: 1.1, aboard: 0.85, signstand: 0.85, fmirror: 1.0, bed: 0.35, fridge: 0.32, washer: 0.16, standac: 0.38, airpurifier: 0.1, bin: 0.12, fwaste: 0.12, purifier: 0.25, door: 0.16, luggage: 0.03, wardrobe: 0.3, trolley: 0.18, stroller: 0.12, floorlamp: 0.12 };
+const APPLIANCE_GAP = { easel: 0.08, atarget: 1.6, conveyor: 0.12, crutch: -0.19, barre: 0.26, hjump: 0.6, vault: 0.5, pullup: 0.35, rail: 0.22, shoecab: 0.12, safe: 0.14, fishtank: 0.1, busbell: 0.3, binchute: 0.28, foodrfid: 0.18, display: 0.25, rollator: 0.02, foldchair: 0.35, styler: 0.32, tent: 0.35, loft: 0.3, plant: 0.3, phonebooth: -0.42, showerbooth: -0.65, patio: 0.45, sunbed: 0.3, rack: 0.25, evcharger: 0.42, fuelpump: 0.4, podium: 0.06, pingpong: 0.3, tennis: 0.5, hoop: 0.4, goal: 5, crate: 0.15, cane: -0.06, umbrellaL: -0.06, piano: 0.12, wagon: 0.08, boxcart: 0.06, handtruck: 0.06, ladder: 0.25, cart: 0.14, shoptrolley: 0.08, servebot: 0.25, dishwasher: 0.04, locker: 0.32, shelf: 0.12, bathshelf: 0.1, atm: 0.25, vending: 0.3, kiosk: 0.45, pendant: 0.5, banner: 1.1, aboard: 0.85, signstand: 0.85, fmirror: 1.0, bed: 0.35, fridge: 0.32, washer: 0.16, standac: 0.38, airpurifier: 0.1, bin: 0.12, fwaste: 0.12, purifier: 0.25, door: 0.16, luggage: 0.03, wardrobe: 0.3, trolley: 0.18, stroller: 0.12, floorlamp: 0.12 };
 function planHands() {
   const A = S.A, HD = A.hd; FOOT.on = false; STANCE.w = S.source === 'box' && S.look === 'hstick' && S.mode === 'use' && !A.seated ? 0.3 * A.H / 1.72 : S.look === 'skateboard' && ladderOn() ? clamp((S.w / 1000 / 2 - 0.17) * S.scale - 0.065, 0.1, 0.26) : 0; // on a skateboard: a foot over each truck, the whole foot on the flat of the deck (not up on the kicktails)
   S.handRest = vrCtl() ? { f: [0, 1, 2, 3].map((i) => [deg(62 + 4 * i), deg(84 + 3 * i), deg(52)]), tm: new V3(0.2, 0.7, -0.7).normalize(), tq: new V3(0.6, 0, 0.8).normalize(), t: [deg(14), deg(18)] } : A.seated ? flatPose() : restPose(); // VR controllers in both fists;
@@ -6354,7 +6355,13 @@ function planHands() {
   S.plan = null;
   if (typeof sunLie === 'function' && (sunLie() || tentIn('lie'))) return; // lying back on a lounger or a motion bed, or in a tent: the hands rest on the body, nothing to press
   if (S.source === 'box' && S.look === 'loft' && S.A.seated) return;
-  if (S.source === 'box' && ['pool', 'softbox', 'delivbot', 'showcase', 'easel', 'checkout', 'animal', 'ballfield', 'reformer'].includes(S.look)) return; // standing by it, looking: nothing on it to press, the arms hang
+  if (S.source === 'box' && S.look === 'easel') { if (S.mode !== 'use' || S.place !== 'floor') return; const HD = S.A.hd; // painting at the easel
+    const hp = pointPose(); hp.f = [[deg(28), deg(38), deg(24)], [deg(48), deg(56), deg(36)], [deg(70), deg(80), deg(50)], [deg(76), deg(84), deg(52)]]; hp.t = [deg(24), deg(26)];
+    const pts = fingerPts(HD, hp)[0], dI = new V3().subVectors(pts[3], pts[2]).normalize(), d = dI.clone().add(new V3(0.55, 0, 0)).normalize(), nib = pts[3].clone().addScaledVector(d, 0.2).add(new V3(0.006, 0, 0));
+    S.plan = { kind: 'stylus', hp, tip: nib, stylus: { nib, d, back: 0.2 }, paint: true };
+    product.updateMatrixWorld(true); S.pressLocal = human.worldToLocal(holder.localToWorld(easelPt()));
+    return; }
+  if (S.source === 'box' && ['pool', 'softbox', 'delivbot', 'showcase', 'checkout', 'animal', 'ballfield', 'reformer'].includes(S.look)) return; // standing by it, looking: nothing on it to press, the arms hang
   if (typeof salonSit === 'function' && salonSit()) return; // in the styling chair: the hands rest on the thighs // under a loft bed (at its desk or on the lower bunk): nothing on it to press, the hands rest on the thighs
   if (S.place === 'back' && kind() === 'bag') { S.plan = { kind: 'shoulderbag', hp: restPose() }; return; } // a bag on the shoulder: the arm hangs outside it
   if (vrCtl() && !S.A.seated) { S.plan = { kind: 'vrctl', hp: S.handRest }; return; } // a VR headset with its controllers: both forearms raised forward, a controller in each fist
@@ -6770,7 +6777,7 @@ function handGoal(plan, s, P, sh) {
       return { F, W, pole: S.pressLocal.y < S.A.hipY ? new V3(-0.15, 0.1, -1) : new V3(-0.55, -1, -0.35), hp: plan.hp }; // reaching down low: the elbow back, like the other arm hanging
     }
     case 'stylus': { // a pen on a drawing tablet: the palm down and a little inward, the fingers forward, the wrist low so the forearm lies on the desk
-      if (!right) return null;
+      if (!right) return plan.paint ? { F: handFrame(new V3(0, PALX, 0), new V3(-s * 0.35, 0.05, 1)), W: new V3(sh.x - s * 0.02, sh.y - A.upperArm * 1.05, sh.z + A.forearm * 0.75), pole: new V3(s * 0.7, -1, -0.3), hp: restPose() } : null; // the palette on the left palm, the forearm forward and level
       const E = sh.clone().add(new V3(0.02, -A.upperArm * 0.92, 0.06)), Y = S.pressLocal.clone().sub(E); Y.y = Math.min(Y.y, 0) * 0.5; Y.normalize(); // the hand straight on from the forearm (elbow by the side, low): no bend at the wrist
       const N = new V3().crossVectors(UP, Y).normalize().multiplyScalar(-1).multiplyScalar(0.8).add(new V3(0, -0.6, 0)).normalize(); // the palm turned in toward the body, a little down: the hand on its little-finger side
       const F = handFrame(N, Y);

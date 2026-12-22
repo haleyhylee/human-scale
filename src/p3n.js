@@ -1442,6 +1442,7 @@ function seatSpecial(A) { // set the seat up for these two; true when done
   if (planeSit()) { const r = rowSeat(); Object.assign(A, { seated: true, chair: 'product', seatTop: (r.seat - 0.01) * k, hipZ: 0, seatEdge: r.edge * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // in my seat
   if (boothSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: BOOTH_SEAT * k, hipZ: 0, seatEdge: 0.3 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // on the study chair at the desk
   if (saunaSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: (S.look === 'sauna' ? SAUNA.seat : HSAUNA.seat) * k, hipZ: 0, seatEdge: 0.22 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // on the stool or the bench inside
+  if (easelSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: EASEL_STOOL * k, hipZ: 0, seatEdge: 0.15 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // on the tall stool at the easel
   if (vanSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: VAN_STOOL * k, hipZ: 0, seatEdge: 0.15 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // on the stool at the vanity
   if (foldSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: (S.h / 1000 * 0.56 + 0.005) * k, hipZ: 0, seatEdge: 0.2 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // on the padded seat
   if (campSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: (S.h / 1000 * 0.45 - 0.035) * k, hipZ: 0, seatEdge: 0.36 * k, seatRound: null, footrest: null, lounge: false, parked: false, headRecline: deg(5) }); return true; } // in the sagging seat, the head back with the body (not bowed)
@@ -1465,6 +1466,8 @@ function placeSpecial() { // after the usual layout: on the lounger's cushion wi
   else if (loftBunkSit()) { at = new V3(0, 0, -0.085 - 0.12); ry = 0; } // under the deck, the hips back on the mattress, facing out // in bed facing the table, its front edge over the lap
   else if (tentIn('sit')) { at = new V3(0, 0, -S.d / 1000 * 0.72); ry = 0; } // back of the middle, facing the door
   else if (salonSit()) { at = new V3(0, 0, salonHipZ()); ry = 0; } // back in the seat, facing out
+  else if (easelSit()) at = new V3(0, 0, 0.36 * S.scale); // on the stool, facing the canvas
+  else if (S.source === 'box' && S.look === 'easel' && S.mode === 'use' && S.place === 'floor') at = new V3(0, 0, 0.3 * S.scale); // standing back from the canvas, an arm's length to paint
   else if (vanSit()) at = new V3(0, 0, 0.4 * S.scale); // on the stool, facing the mirror
   else if (foldSit()) { at = new V3(0, 0, -0.21 * S.scale); ry = 0; } // the hips at the back of the seat, facing out
   else if (campSit()) { at = new V3(0, 0, -S.d / 1000 + CAMP.zs + 0.02 + 0.074 * S.A.H / S.scale); ry = 0; } // the back against the sling's back (the hips as far ahead of it as this body is deep behind them), facing out
@@ -1708,6 +1711,12 @@ DETAIL.dispwall = [];
 /* a vanity: a desk with a drawer under its top, a mirror on its back (square, round, arched, or ringed with bulbs, or none), open shelves
    beside the mirror and drawer pedestals under the top, left, right or both; a stool in front when sat at */
 const VAN_DH = 0.75, VAN_STOOL = 0.45;
+const EASEL_STOOL = 0.6; // a tall studio stool
+const easelSit = () => S.source === 'box' && S.look === 'easel' && S.mode === 'use' && S.place === 'floor' && dv('epose') === 'sit';
+/* the painting point on the easel's canvas (product frame, unscaled): a little below the middle, on its face */
+function easelPt() { const W = S.w / 1000, D = S.d / 1000, H = S.h / 1000, cz = -D / 2, lean = 0.12, top = cz + 0.04, fz = cz + D * 0.22, mz = (y) => fz + (top - fz) * (y / H) + 0.025, ly = Math.min(0.85, H * 0.48), cw = Math.min(W * 0.95, 0.6), ch = Math.min(H - ly - 0.12, cw * 1.25), u = ch * (easelSit() ? 0.32 : 0.45);
+  return new V3(-cw * 0.12, ly + 0.01 + u * Math.cos(lean), mz(ly) + 0.045 - u * Math.sin(lean) + 0.0125 * Math.cos(lean) + 0.002); }
+
 const vanSit = () => S.source === 'box' && S.look === 'vanity' && S.mode === 'use' && S.place === 'floor';
 const sides = (v) => (v === 'both' ? [-1, 1] : v === 'left' ? [-1] : v === 'right' ? [1] : []); // as seen by the person facing it
 function vanityGeo(group, W, D, H) {

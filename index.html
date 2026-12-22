@@ -4532,7 +4532,7 @@ const floorFront = () => { if (S.source !== 'box' || !PUSHED.includes(S.look)) r
 const gapUse = (d) => { if (S.place !== 'floor' || viewDistOn() || isFurniture() || d < 0) return d; const ff = floorFront(), v = S.surf && S.surf.gapD != null ? S.surf.gapD / 1000 : Math.max(0, d - ff); GAP_NOW = v; return v + ff; }; // the distance shown and set is from the toes to what stands on the floor // a set distance, or the usual one
 const viewDist = () => (S.surf && S.surf.viewD ? S.surf.viewD / 1000 : APPLIANCE_GAP[S.look] || 1);
 const wallDist = () => (S.surf && S.surf.wallD ? S.surf.wallD / 1000 : S.source === 'box' && ['elevcall', 'doorlock', 'lightswitch'].includes(S.look) ? 0.3 : S.source === 'box' && ['showerH', 'showerR'].includes(S.look) ? 0.5 : S.source === 'box' && S.look === 'changer' ? dims().D + 0.05 : S.source === 'box' && S.look === 'troll' ? 0.3 : S.source === 'box' && S.look === 'shelf' ? dims().D + 0.35 : S.source === 'box' && S.look === 'frame' ? 1 : S.source === 'box' && S.look === 'tv' ? Math.max(1.2, ((PRESETS[S.pkey] && PRESETS[S.pkey].diag) || 65) * 0.0254 * 1.2) : Math.max(0.45, 1.1 * Math.max(rowExt().w, dims().H))); // from the wall to the person's toes (m)
-let VRX = -1;
+let VRX = -1, PALX = -1;
 const vrCtl = () => S.source === 'box' && S.look === 'vr' && S.place === 'head' && dv('vrctl') !== 'off'; // a VR headset worn, its two controllers held
 const carried = () => S.place === 'hand' || S.place === 'head' || S.place === 'back'; // held in the hands, or worn on the head or the back
 const setDown = () => S.source === 'box' && (S.shape === 'ring' || S.look === 'paper' || S.screen); // things that are held, or laid flat on the desk: a ring, a sheet, a phone, a tablet
@@ -10241,6 +10241,7 @@ function controlWorld() {
   return new V3(0, sy + ctrlM(), (holder.userData.ctrlZ || 0) * S.scale); // on the control's own face (a dial stands off the front)
 }
 function targetWorld() {
+  if (S.plan && S.plan.paint && S.pressLocal) return human.localToWorld(S.pressLocal.clone().add(new V3(0, 0, -0.18))); // painting: the hand, a brush's length back from the canvas
   const c = controlWorld(), sy = SURF[S.place] + kitLift();
   if (isFurniture()) return furnPoint(true);
   if (S.face === 'top') return c.add(new V3(0, 0.012, 0));
@@ -10714,7 +10715,7 @@ function shelfTop() {
 }
 /* how far the toes stay from big things on the floor (m): room to stand back, and for a door to swing past */
 const ORDER_SIDE = 0.38; const orderSide = () => S.source === 'box' && S.look === 'ordertab' && S.place === 'table' && !carried(); // the diner sits 40 cm to the tablet's side, their place in front of them clear for the food
-const APPLIANCE_GAP = { atarget: 1.6, conveyor: 0.12, crutch: -0.19, barre: 0.26, hjump: 0.6, vault: 0.5, pullup: 0.35, rail: 0.22, shoecab: 0.12, safe: 0.14, fishtank: 0.1, busbell: 0.3, binchute: 0.28, foodrfid: 0.18, display: 0.25, rollator: 0.02, foldchair: 0.35, styler: 0.32, tent: 0.35, loft: 0.3, plant: 0.3, phonebooth: -0.42, showerbooth: -0.65, patio: 0.45, sunbed: 0.3, rack: 0.25, evcharger: 0.42, fuelpump: 0.4, podium: 0.06, pingpong: 0.3, tennis: 0.5, hoop: 0.4, goal: 5, crate: 0.15, cane: -0.06, umbrellaL: -0.06, piano: 0.12, wagon: 0.08, boxcart: 0.06, handtruck: 0.06, ladder: 0.25, cart: 0.14, shoptrolley: 0.08, servebot: 0.25, dishwasher: 0.04, locker: 0.32, shelf: 0.12, bathshelf: 0.1, atm: 0.25, vending: 0.3, kiosk: 0.45, pendant: 0.5, banner: 1.1, aboard: 0.85, signstand: 0.85, fmirror: 1.0, bed: 0.35, fridge: 0.32, washer: 0.16, standac: 0.38, airpurifier: 0.1, bin: 0.12, fwaste: 0.12, purifier: 0.25, door: 0.16, luggage: 0.03, wardrobe: 0.3, trolley: 0.18, stroller: 0.12, floorlamp: 0.12 };
+const APPLIANCE_GAP = { easel: 0.08, atarget: 1.6, conveyor: 0.12, crutch: -0.19, barre: 0.26, hjump: 0.6, vault: 0.5, pullup: 0.35, rail: 0.22, shoecab: 0.12, safe: 0.14, fishtank: 0.1, busbell: 0.3, binchute: 0.28, foodrfid: 0.18, display: 0.25, rollator: 0.02, foldchair: 0.35, styler: 0.32, tent: 0.35, loft: 0.3, plant: 0.3, phonebooth: -0.42, showerbooth: -0.65, patio: 0.45, sunbed: 0.3, rack: 0.25, evcharger: 0.42, fuelpump: 0.4, podium: 0.06, pingpong: 0.3, tennis: 0.5, hoop: 0.4, goal: 5, crate: 0.15, cane: -0.06, umbrellaL: -0.06, piano: 0.12, wagon: 0.08, boxcart: 0.06, handtruck: 0.06, ladder: 0.25, cart: 0.14, shoptrolley: 0.08, servebot: 0.25, dishwasher: 0.04, locker: 0.32, shelf: 0.12, bathshelf: 0.1, atm: 0.25, vending: 0.3, kiosk: 0.45, pendant: 0.5, banner: 1.1, aboard: 0.85, signstand: 0.85, fmirror: 1.0, bed: 0.35, fridge: 0.32, washer: 0.16, standac: 0.38, airpurifier: 0.1, bin: 0.12, fwaste: 0.12, purifier: 0.25, door: 0.16, luggage: 0.03, wardrobe: 0.3, trolley: 0.18, stroller: 0.12, floorlamp: 0.12 };
 function planHands() {
   const A = S.A, HD = A.hd; FOOT.on = false; STANCE.w = S.source === 'box' && S.look === 'hstick' && S.mode === 'use' && !A.seated ? 0.3 * A.H / 1.72 : S.look === 'skateboard' && ladderOn() ? clamp((S.w / 1000 / 2 - 0.17) * S.scale - 0.065, 0.1, 0.26) : 0; // on a skateboard: a foot over each truck, the whole foot on the flat of the deck (not up on the kicktails)
   S.handRest = vrCtl() ? { f: [0, 1, 2, 3].map((i) => [deg(62 + 4 * i), deg(84 + 3 * i), deg(52)]), tm: new V3(0.2, 0.7, -0.7).normalize(), tq: new V3(0.6, 0, 0.8).normalize(), t: [deg(14), deg(18)] } : A.seated ? flatPose() : restPose(); // VR controllers in both fists;
@@ -10722,7 +10723,13 @@ function planHands() {
   S.plan = null;
   if (typeof sunLie === 'function' && (sunLie() || tentIn('lie'))) return; // lying back on a lounger or a motion bed, or in a tent: the hands rest on the body, nothing to press
   if (S.source === 'box' && S.look === 'loft' && S.A.seated) return;
-  if (S.source === 'box' && ['pool', 'softbox', 'delivbot', 'showcase', 'easel', 'checkout', 'animal', 'ballfield', 'reformer'].includes(S.look)) return; // standing by it, looking: nothing on it to press, the arms hang
+  if (S.source === 'box' && S.look === 'easel') { if (S.mode !== 'use' || S.place !== 'floor') return; const HD = S.A.hd; // painting at the easel
+    const hp = pointPose(); hp.f = [[deg(28), deg(38), deg(24)], [deg(48), deg(56), deg(36)], [deg(70), deg(80), deg(50)], [deg(76), deg(84), deg(52)]]; hp.t = [deg(24), deg(26)];
+    const pts = fingerPts(HD, hp)[0], dI = new V3().subVectors(pts[3], pts[2]).normalize(), d = dI.clone().add(new V3(0.55, 0, 0)).normalize(), nib = pts[3].clone().addScaledVector(d, 0.2).add(new V3(0.006, 0, 0));
+    S.plan = { kind: 'stylus', hp, tip: nib, stylus: { nib, d, back: 0.2 }, paint: true };
+    product.updateMatrixWorld(true); S.pressLocal = human.worldToLocal(holder.localToWorld(easelPt()));
+    return; }
+  if (S.source === 'box' && ['pool', 'softbox', 'delivbot', 'showcase', 'checkout', 'animal', 'ballfield', 'reformer'].includes(S.look)) return; // standing by it, looking: nothing on it to press, the arms hang
   if (typeof salonSit === 'function' && salonSit()) return; // in the styling chair: the hands rest on the thighs // under a loft bed (at its desk or on the lower bunk): nothing on it to press, the hands rest on the thighs
   if (S.place === 'back' && kind() === 'bag') { S.plan = { kind: 'shoulderbag', hp: restPose() }; return; } // a bag on the shoulder: the arm hangs outside it
   if (vrCtl() && !S.A.seated) { S.plan = { kind: 'vrctl', hp: S.handRest }; return; } // a VR headset with its controllers: both forearms raised forward, a controller in each fist
@@ -11138,7 +11145,7 @@ function handGoal(plan, s, P, sh) {
       return { F, W, pole: S.pressLocal.y < S.A.hipY ? new V3(-0.15, 0.1, -1) : new V3(-0.55, -1, -0.35), hp: plan.hp }; // reaching down low: the elbow back, like the other arm hanging
     }
     case 'stylus': { // a pen on a drawing tablet: the palm down and a little inward, the fingers forward, the wrist low so the forearm lies on the desk
-      if (!right) return null;
+      if (!right) return plan.paint ? { F: handFrame(new V3(0, PALX, 0), new V3(-s * 0.35, 0.05, 1)), W: new V3(sh.x - s * 0.02, sh.y - A.upperArm * 1.05, sh.z + A.forearm * 0.75), pole: new V3(s * 0.7, -1, -0.3), hp: restPose() } : null; // the palette on the left palm, the forearm forward and level
       const E = sh.clone().add(new V3(0.02, -A.upperArm * 0.92, 0.06)), Y = S.pressLocal.clone().sub(E); Y.y = Math.min(Y.y, 0) * 0.5; Y.normalize(); // the hand straight on from the forearm (elbow by the side, low): no bend at the wrist
       const N = new V3().crossVectors(UP, Y).normalize().multiplyScalar(-1).multiplyScalar(0.8).add(new V3(0, -0.6, 0)).normalize(); // the palm turned in toward the body, a little down: the hand on its little-finger side
       const F = handFrame(N, Y);
@@ -13325,6 +13332,7 @@ function seatSpecial(A) { // set the seat up for these two; true when done
   if (planeSit()) { const r = rowSeat(); Object.assign(A, { seated: true, chair: 'product', seatTop: (r.seat - 0.01) * k, hipZ: 0, seatEdge: r.edge * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // in my seat
   if (boothSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: BOOTH_SEAT * k, hipZ: 0, seatEdge: 0.3 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // on the study chair at the desk
   if (saunaSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: (S.look === 'sauna' ? SAUNA.seat : HSAUNA.seat) * k, hipZ: 0, seatEdge: 0.22 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // on the stool or the bench inside
+  if (easelSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: EASEL_STOOL * k, hipZ: 0, seatEdge: 0.15 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // on the tall stool at the easel
   if (vanSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: VAN_STOOL * k, hipZ: 0, seatEdge: 0.15 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // on the stool at the vanity
   if (foldSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: (S.h / 1000 * 0.56 + 0.005) * k, hipZ: 0, seatEdge: 0.2 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // on the padded seat
   if (campSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: (S.h / 1000 * 0.45 - 0.035) * k, hipZ: 0, seatEdge: 0.36 * k, seatRound: null, footrest: null, lounge: false, parked: false, headRecline: deg(5) }); return true; } // in the sagging seat, the head back with the body (not bowed)
@@ -13348,6 +13356,8 @@ function placeSpecial() { // after the usual layout: on the lounger's cushion wi
   else if (loftBunkSit()) { at = new V3(0, 0, -0.085 - 0.12); ry = 0; } // under the deck, the hips back on the mattress, facing out // in bed facing the table, its front edge over the lap
   else if (tentIn('sit')) { at = new V3(0, 0, -S.d / 1000 * 0.72); ry = 0; } // back of the middle, facing the door
   else if (salonSit()) { at = new V3(0, 0, salonHipZ()); ry = 0; } // back in the seat, facing out
+  else if (easelSit()) at = new V3(0, 0, 0.36 * S.scale); // on the stool, facing the canvas
+  else if (S.source === 'box' && S.look === 'easel' && S.mode === 'use' && S.place === 'floor') at = new V3(0, 0, 0.3 * S.scale); // standing back from the canvas, an arm's length to paint
   else if (vanSit()) at = new V3(0, 0, 0.4 * S.scale); // on the stool, facing the mirror
   else if (foldSit()) { at = new V3(0, 0, -0.21 * S.scale); ry = 0; } // the hips at the back of the seat, facing out
   else if (campSit()) { at = new V3(0, 0, -S.d / 1000 + CAMP.zs + 0.02 + 0.074 * S.A.H / S.scale); ry = 0; } // the back against the sling's back (the hips as far ahead of it as this body is deep behind them), facing out
@@ -13591,6 +13601,12 @@ DETAIL.dispwall = [];
 /* a vanity: a desk with a drawer under its top, a mirror on its back (square, round, arched, or ringed with bulbs, or none), open shelves
    beside the mirror and drawer pedestals under the top, left, right or both; a stool in front when sat at */
 const VAN_DH = 0.75, VAN_STOOL = 0.45;
+const EASEL_STOOL = 0.6; // a tall studio stool
+const easelSit = () => S.source === 'box' && S.look === 'easel' && S.mode === 'use' && S.place === 'floor' && dv('epose') === 'sit';
+/* the painting point on the easel's canvas (product frame, unscaled): a little below the middle, on its face */
+function easelPt() { const W = S.w / 1000, D = S.d / 1000, H = S.h / 1000, cz = -D / 2, lean = 0.12, top = cz + 0.04, fz = cz + D * 0.22, mz = (y) => fz + (top - fz) * (y / H) + 0.025, ly = Math.min(0.85, H * 0.48), cw = Math.min(W * 0.95, 0.6), ch = Math.min(H - ly - 0.12, cw * 1.25), u = ch * (easelSit() ? 0.32 : 0.45);
+  return new V3(-cw * 0.12, ly + 0.01 + u * Math.cos(lean), mz(ly) + 0.045 - u * Math.sin(lean) + 0.0125 * Math.cos(lean) + 0.002); }
+
 const vanSit = () => S.source === 'box' && S.look === 'vanity' && S.mode === 'use' && S.place === 'floor';
 const sides = (v) => (v === 'both' ? [-1, 1] : v === 'left' ? [-1] : v === 'right' ? [1] : []); // as seen by the person facing it
 function vanityGeo(group, W, D, H) {
@@ -15064,8 +15080,9 @@ function easelGeo(group, W, D, H) {
   own(new THREE.BoxGeometry(W * 0.9, 0.02, 0.07).translate(0, ly, mz(ly) + 0.03), wood); // the ledge
   const g = new THREE.BoxGeometry(cw, ch, 0.025).translate(0, ch / 2, 0); g.applyMatrix4(new THREE.Matrix4().makeRotationX(-lean)); g.translate(0, ly + 0.01, mz(ly) + 0.045); own(g, cv); // the canvas, leaning back with the mast
   own(new THREE.BoxGeometry(0.12, 0.03, 0.06).translate(0, ly + 0.01 + ch * Math.cos(lean) + 0.012, mz(ly) + 0.045 - ch * Math.sin(lean) + 0.0), wood); // the top clamp
+  if (easelSit()) { const z = 0.32, st = EASEL_STOOL, X = kit(group, steelM()); own(new THREE.CylinderGeometry(0.16, 0.16, 0.04, 32).translate(0, st - 0.02, z), wood); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) X.rod(new V3(a * 0.09, st - 0.04, z + b * 0.09), new V3(a * 0.17, 0, z + b * 0.17), 0.011); X.rod(new V3(-0.15, 0.25, z + 0.15), new V3(0.15, 0.25, z + 0.15), 0.008); X.rod(new V3(-0.15, 0.25, z - 0.15), new V3(0.15, 0.25, z - 0.15), 0.008); } // the tall stool, its foot ring
 }
-DETAIL.easel = [];
+DETAIL.easel = [{ k: 'epose', ko: '자세', en: 'Pose', opts: [['stand', '서서', 'Standing'], ['sit', '의자에 앉아', 'On a stool']], def: 'stand' }];
 /* a swimming pool lane (or a whole pool of lanes) seen from the start end: the water level with the deck, the lane ropes of floats, the black lane line and T on the floor, a starting block at the head of each lane, the backstroke flags 5 m out */
 function poolGeo(group, W, D, H) {
   const own = meshIn(group), n = S.style === 'six' ? 6 : 1, lw = 2.5, cz = -D / 2, water = new THREE.MeshPhysicalMaterial({ color: 0x5fb8de, roughness: 0.08, transparent: true, opacity: 0.85, clearcoat: 1 }), deck = new THREE.MeshStandardMaterial({ color: 0xe7e5df, roughness: 0.85 }), dark = new THREE.MeshStandardMaterial({ color: 0x1d2a44, roughness: 0.7 });
@@ -17867,6 +17884,7 @@ function refresh(o = {}) {
   planHands();
   for (let i = 0; i < 4; i++) { const need = torsoNeed(); if (need < 0.003) break; S.torsoBack += need + 0.01; layoutHuman(); layoutProduct(); hugLayout(); human.updateMatrixWorld(true); product.updateMatrixWorld(true); S.E = evaluate(); planHands(); } // a big belly: stood back till the hands are clear of it
   bellyReach(S.E); reachHint(S.E);
+  if (S.plan && S.plan.paint && S.E) S.E.flex = 0; // painting at an easel: stood up, the arm out to the canvas
   if (FOOT.on && S.E) S.E.flex = 0; // a pedal: stood up straight, only the foot goes out
   if (S.plan && (S.plan.kind === 'pot2' || (S.plan.kind === 'bar' && S.source === 'box' && S.look === 'kettle')) && S.E && S.mode === 'use' && !carried()) S.E.flex = potFlex(S.E.flex || 0); // the hands out at the handles: lean till the wrists get there
   const pose = poseNow(); S.pose = pose;
@@ -19010,16 +19028,22 @@ function vrCtlStep() {
 let stylusMesh = null;
 function stylusStep() { // a drawing tablet in use: its pen in the right hand, the nib on the surface
   const st = S.plan && S.plan.stylus && S.mode === 'use' ? S.plan.stylus : null;
-  if (!st) { if (stylusMesh) { stylusMesh.parent && stylusMesh.parent.remove(stylusMesh); stylusMesh = null; } return; }
-  const pk = S.look === 'notebook' ? dv('pen') || 'ball' : 'stylus';
-  if (stylusMesh && stylusMesh.userData.pk !== pk) { stylusMesh.parent && stylusMesh.parent.remove(stylusMesh); stylusMesh = null; }
+  const dropS = () => { if (stylusMesh) { stylusMesh.parent && stylusMesh.parent.remove(stylusMesh); const p = stylusMesh.userData.pal; if (p && p.parent) p.parent.remove(p); stylusMesh = null; } };
+  if (!st) { dropS(); return; }
+  const pk = S.look === 'notebook' ? dv('pen') || 'ball' : S.look === 'easel' ? 'brush' : 'stylus';
+  if (stylusMesh && stylusMesh.userData.pk !== pk) dropS();
   if (!stylusMesh) { const g = new THREE.Group(), dk = new THREE.MeshStandardMaterial({ color: 0x1f2023, roughness: 0.6 }); const add = (geo, m) => { const x = new THREE.Mesh(geo, m); x.castShadow = true; g.add(x); }; g.userData.pk = pk;
-    if (pk === 'pencil') { const y = new THREE.MeshStandardMaterial({ color: 0xf2c230, roughness: 0.6 }), wd = new THREE.MeshStandardMaterial({ color: 0xe8c99a, roughness: 0.8 }); add(new THREE.CylinderGeometry(0.0036, 0.0036, 0.15, 6).translate(0, 0.093, 0), y); add(new THREE.ConeGeometry(0.0036, 0.016, 6).rotateX(Math.PI).translate(0, 0.008, 0), wd); add(new THREE.ConeGeometry(0.0011, 0.004, 8).rotateX(Math.PI).translate(0, 0.002, 0), dk); add(new THREE.CylinderGeometry(0.0038, 0.0038, 0.008, 12).translate(0, 0.17, 0), new THREE.MeshStandardMaterial({ color: 0xc9cdd1, metalness: 0.7, roughness: 0.3 })); add(new THREE.CylinderGeometry(0.0036, 0.0036, 0.008, 12).translate(0, 0.178, 0), new THREE.MeshStandardMaterial({ color: 0xe98a9a, roughness: 0.8 })); } // a yellow hex pencil, sharpened, its eraser
+    if (pk === 'brush') { const wd = new THREE.MeshStandardMaterial({ color: 0xb5402e, roughness: 0.5 }), fe = new THREE.MeshStandardMaterial({ color: 0xc9cdd1, metalness: 0.8, roughness: 0.3 }), br = new THREE.MeshStandardMaterial({ color: 0x3a2a1c, roughness: 0.9 }); add(new THREE.CylinderGeometry(0.0035, 0.0055, 0.2, 14).translate(0, 0.14, 0), wd); add(new THREE.CylinderGeometry(0.0045, 0.0042, 0.03, 14).translate(0, 0.031, 0), fe); add(new THREE.ConeGeometry(0.0042, 0.018, 14).rotateX(Math.PI).translate(0, 0.009, 0), br); // a long-handled brush: the handle, the ferrule, the bristles
+      const pal = new THREE.Group(), sh = new THREE.Shape(); sh.absellipse(0, 0, 0.17, 0.12, 0, Math.PI * 2, false); const hole = new THREE.Path(); hole.absellipse(-0.11, -0.035, 0.016, 0.022, 0, Math.PI * 2, true); sh.holes.push(hole);
+      const pm = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.005, bevelEnabled: false, curveSegments: 32 }).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xd6b07c, roughness: 0.6 })); pm.castShadow = true; pal.add(pm);
+      [0xd8302c, 0x2d5fbf, 0xf2c33a, 0x3bb54a, 0xffffff, 0x1d1d1d].forEach((c, i) => { const b = new THREE.Mesh(new THREE.SphereGeometry(0.014, 12, 8).scale(1, 0.35, 1), new THREE.MeshStandardMaterial({ color: c, roughness: 0.4 })); const a = -0.6 + i * 0.42; b.position.set(0.11 * Math.cos(a) + 0.01, 0.006, -0.075 * Math.sin(a) - 0.01); pal.add(b); }); // the paint blobs round the rim
+      g.userData.pal = pal; hands[1].g.add(pal); }
+    else if (pk === 'pencil') { const y = new THREE.MeshStandardMaterial({ color: 0xf2c230, roughness: 0.6 }), wd = new THREE.MeshStandardMaterial({ color: 0xe8c99a, roughness: 0.8 }); add(new THREE.CylinderGeometry(0.0036, 0.0036, 0.15, 6).translate(0, 0.093, 0), y); add(new THREE.ConeGeometry(0.0036, 0.016, 6).rotateX(Math.PI).translate(0, 0.008, 0), wd); add(new THREE.ConeGeometry(0.0011, 0.004, 8).rotateX(Math.PI).translate(0, 0.002, 0), dk); add(new THREE.CylinderGeometry(0.0038, 0.0038, 0.008, 12).translate(0, 0.17, 0), new THREE.MeshStandardMaterial({ color: 0xc9cdd1, metalness: 0.7, roughness: 0.3 })); add(new THREE.CylinderGeometry(0.0036, 0.0036, 0.008, 12).translate(0, 0.178, 0), new THREE.MeshStandardMaterial({ color: 0xe98a9a, roughness: 0.8 })); } // a yellow hex pencil, sharpened, its eraser
     else if (pk === 'fountain') { const gold = new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.85, roughness: 0.25 }); add(new THREE.CylinderGeometry(0.0055, 0.0045, 0.12, 20).translate(0, 0.085, 0), dk); add(new THREE.CylinderGeometry(0.0057, 0.0057, 0.004, 20).translate(0, 0.1, 0), gold); add(new THREE.ConeGeometry(0.0042, 0.022, 20).scale(1, 1, 0.4).rotateX(Math.PI).translate(0, 0.011, 0), gold); } // a black fountain pen, gold nib and band
     else if (pk === 'ball') { const wh = new THREE.MeshStandardMaterial({ color: 0xf4f4f0, roughness: 0.4 }); add(new THREE.CylinderGeometry(0.0045, 0.0045, 0.13, 16).translate(0, 0.08, 0), wh); add(new THREE.ConeGeometry(0.0045, 0.014, 16).rotateX(Math.PI).translate(0, 0.007, 0), wh); add(new THREE.CylinderGeometry(0.0025, 0.0025, 0.012, 10).translate(0, 0.15, 0), dk); add(new THREE.BoxGeometry(0.002, 0.04, 0.003).translate(0.005, 0.12, 0), dk); } // a white click ballpoint, its clip and plunger
     else add(new THREE.CylinderGeometry(0.0055, 0.0062, 0.13, 16).translate(0, 0.08, 0), dk); add(new THREE.ConeGeometry(0.0055, 0.015, 16).rotateX(Math.PI).translate(0, 0.0075, 0), dk); add(new THREE.CylinderGeometry(0.0064, 0.0064, 0.03, 16).translate(0, 0.035, 0), new THREE.MeshStandardMaterial({ color: 0x3a3c40, roughness: 0.9 })); // body, nib, rubber grip
     stylusMesh = g; hands[0].g.add(g); }
-  const sc = hands[0].g.scale.x || 1; stylusMesh.scale.setScalar(1 / sc); stylusMesh.position.copy(st.nib); stylusMesh.quaternion.setFromUnitVectors(new V3(0, 1, 0), st.d.clone().negate()); // from the nib back up through the fingers
+  const sc = hands[0].g.scale.x || 1; stylusMesh.scale.setScalar(1 / sc); stylusMesh.position.copy(st.nib); stylusMesh.quaternion.setFromUnitVectors(new V3(0, 1, 0), st.d.clone().negate()); if (stylusMesh.userData.pal) { const p = stylusMesh.userData.pal, hs = hands[1].g.scale.x || 1, HD = S.A.hd; p.scale.setScalar(1 / hs); p.position.set(PALX * (HD.palmT / 2 + 0.004) * 0, HD.palmLen * 0.55, 0); p.rotation.set(0, 0, PALX * Math.PI / 2); } // from the nib back up through the fingers
 }
 /* sport supports (hidden with the support): what goes with the picked thing of a sport, in the person's frame. A ball in the hands: its goal or
    hoop behind them. At a goal: the ball at the kicker's feet, and a goalkeeper on the line holding a ball. At a hoop: a basketball in both
