@@ -1263,6 +1263,7 @@ function sportBallMesh(kind) { const r = { basket: 0.12, soccer: 0.11, tennis: 0
 function sportWant() { if (S.source !== 'box' || S.propOff || !human.visible) return '';
   if (S.look === 'ball') return S.style === 'soccer' ? 'goalBack' : S.style === 'basket' ? 'hoopBack' : '';
   if (S.look === 'theatre') return S.mode === 'use' && !carried() ? 'popcorn' : '';
+  if (S.look === 'bow') return 'arrowTarget';
   if (S.look === 'goal') return 'kick'; if (S.look === 'hoop') return S.mode === 'use' ? 'hoopBall' : 'hoopFeet';
   if (S.look === 'racket') return S.style === 'tennis' ? 'hand:tennis' : S.style === 'bad' ? 'hand:shuttle' : S.style === 'ping' ? 'hand:ping' : '';
   return ''; }
@@ -1283,6 +1284,7 @@ function sportPropStep() {
   const want = sportWant();
   if (want !== SPORT.key) { sportClear(); SPORT.key = want; SPORT.kKey = '';
     if (want === 'goalBack') { const g = new THREE.Group(); withWhite(() => goalGeo(g, 7.32, 2.0, 2.44)); g.position.set(0, 0, -4); SPORTG.add(g); } // the goal 4 m behind
+    if (want === 'arrowTarget') { const g = new THREE.Group(); atargetGeo(g, 1.3, 1.6, 2.0); g.rotation.y = Math.PI; g.position.set(0, 0, 12); SPORTG.add(g); } // the target downrange, 12 m ahead (70 m in a match), its face to the archer
     if (want === 'hoopBack') { const g = new THREE.Group(); hoopGeo(g, 1.8, 2.3, 3.95); g.position.set(0, 0, -2.6); SPORTG.add(g); }
     if (want === 'kick') { const b = sportBallMesh('soccer'); b.position.set(-0.1, b.userData.r, 0.3); SPORTG.add(b); }
     if (want === 'hoopFeet') { const b = sportBallMesh('basket'); b.position.set(-0.12, b.userData.r, 0.3); SPORTG.add(b); }

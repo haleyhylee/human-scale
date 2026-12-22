@@ -629,7 +629,7 @@ const PRESETS = {
   hjump: { name: '높이뛰기대', en: 'High-jump stands', shape: 'box', look: 'hjump', w: 4200, d: 3500, h: 2500, place: 'floor', face: 'front', ctrl: 1500, action: 'press', noHand: true, noCtrl: true }, // the crossbar's height is the control
   pullup: { name: '턱걸이대', en: 'Pull-up station', shape: 'box', look: 'pullup', w: 1050, d: 1200, h: 2200, place: 'floor', face: 'front', ctrl: 2170, action: 'press', noCtrl: true, noHand: true },
   conveyor: { name: '컨베이어 벨트', en: 'Belt conveyor', shape: 'box', look: 'conveyor', w: 3000, d: 600, h: 850, place: 'floor', face: 'front', ctrl: 910, action: 'press' }, // a work-height line: the stop button on the front, cartons move on Play
-  bow: { name: '양궁 활 (리커브)', en: 'Recurve bow', shape: 'box', look: 'bow', w: 40, d: 400, h: 1700, place: 'hand', face: 'front', ctrl: 850, action: 'press', noCtrl: true }, // 68 in, held at the grip
+  bow: { name: '양궁 활 (리커브)', en: 'Recurve bow', shape: 'box', look: 'bow', w: 1000, d: 40, h: 1700, place: 'hand', face: 'front', ctrl: 850, action: 'press', noCtrl: true }, // 68 in, held at the grip
   ballSoc: { name: '축구공 5호', en: 'Football (size 5)', shape: 'box', look: 'ball', style: 'soccer', w: 220, d: 220, h: 220, place: 'hand', face: 'front', ctrl: 110, action: 'press', noCtrl: true },
   ballBas: { name: '농구공 7호', en: 'Basketball (size 7)', shape: 'box', look: 'ball', style: 'basket', w: 240, d: 240, h: 240, place: 'hand', face: 'front', ctrl: 120, action: 'press', noCtrl: true },
   ballTen: { name: '테니스공', en: 'Tennis ball', shape: 'box', look: 'ball', style: 'tennis', w: 67, d: 67, h: 67, place: 'hand', face: 'front', ctrl: 33, action: 'press', noCtrl: true },

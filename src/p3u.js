@@ -382,29 +382,69 @@ DETAIL.conveyor = [MAT_ROW];
 
 /* things held by a grip: the fist's width across, its depth, the grip's middle off the bottom (m) */
 const GRIP_LAYS = { bow: (W, D, H) => ({ hw: 0.03, hd: 0.05, hc: H / 2 }), pistol: (W, D, H) => ({ hw: 0.03, hd: 0.045, hc: H * 0.36 }), magnif: (W, D, H) => ({ hw: 0.022, hd: 0.018, hc: Math.max(0.03, (H - W) * 0.5) }), cutter: (W, D, H) => ({ hw: W, hd: D, hc: H * 0.4 }), glue: (W, D, H) => ({ hw: W, hd: D, hc: H * 0.45 }), tmeas: (W, D, H) => ({ hw: D, hd: W, hc: H * 0.45 }) };
-/* a recurve bow, upright: the riser with its grip in the hand, limbs curving back toward the archer and recurving at the tips, the string, a short stabiliser forward and a sight */
+/* an Olympic recurve bow, upright, the archer on its -z side: a machined riser (sight window, shelf, grip, lightening cuts) in the product colour,
+   carbon limbs from its limb pockets sweeping back toward the archer and recurving forward at the tips, the string across the tips with its serving
+   and nocking point, the arrow rest and plunger at the shelf, a sight on its extension bar forward, the long rod and the V-bar side rods with weights */
 function bowGeo(group, W, D, H) {
-  const own = meshIn(group), cz = -D / 2, gy = H / 2, riser = new THREE.MeshStandardMaterial({ color: 0x2b2f36, roughness: 0.4, metalness: 0.5 }), limb = new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.35 }), sz = cz + Math.min(0.2, D * 0.5);
-  own(new RoundedBoxGeometry(0.03, 0.62, 0.05, 3, 0.012).translate(0, gy, cz), riser); own(new RoundedBoxGeometry(0.034, 0.1, 0.06, 3, 0.016).translate(0, gy, cz + 0.008), new THREE.MeshStandardMaterial({ color: 0x1c1c1e, roughness: 0.8 })); // the riser, the grip
-  for (const s of [-1, 1]) { const y0 = gy + s * 0.3, tip = new V3(0, gy + s * (H / 2 - 0.01), sz - 0.03); const c = new THREE.CatmullRomCurve3([new V3(0, y0, cz), new V3(0, gy + s * (H * 0.36), cz + 0.05), new V3(0, gy + s * (H / 2 - 0.06), sz - 0.005), tip]);
-    own(new THREE.TubeGeometry(c, 30, 0.009, 8), limb); own(new THREE.SphereGeometry(0.008, 10, 8).translate(tip.x, tip.y, tip.z), riser); }
-  own(new THREE.CylinderGeometry(0.0015, 0.0015, H - 0.12, 6).translate(0, gy, sz), new THREE.MeshStandardMaterial({ color: 0xf2efe6, roughness: 0.6 })); // the string
-  own(new THREE.CylinderGeometry(0.008, 0.008, Math.max(0.1, -D - cz + 0.0 + D / 2), 12).rotateX(Math.PI / 2).translate(0, gy - 0.08, (cz + -D) / 2), riser); // the stabiliser, forward
-  own(new THREE.BoxGeometry(0.006, 0.006, 0.12).translate(0.02, gy + 0.12, cz - 0.06), riser); own(new THREE.BoxGeometry(0.01, 0.01, 0.01).translate(0.02, gy + 0.12, cz - 0.12), new THREE.MeshStandardMaterial({ color: 0xd8261a })); // the sight
+  const n0 = group.children.length, own = meshIn(group), cz = -D / 2, gy = H / 2, k = (H / 2) / 0.86, M = mats.foam.clone(); M.metalness = 0.55; M.roughness = 0.3;
+  const carbon = new THREE.MeshStandardMaterial({ color: 0x1b1c1f, roughness: 0.35, metalness: 0.2 }), alu = new THREE.MeshStandardMaterial({ color: 0x2b2e33, roughness: 0.35, metalness: 0.7 }), str = new THREE.MeshStandardMaterial({ color: 0xf2efe6, roughness: 0.6 }), dark = new THREE.MeshStandardMaterial({ color: 0x141416, roughness: 0.8 });
+  const P = (u, v) => new V3(0, gy + v * k, cz + u); // u forward (toward the target), v up from the grip
+  { const sh = new THREE.Shape(), F = [[0.03, -0.32], [0.05, -0.2], [0.066, -0.09], [0.052, 0], [0.066, 0.09], [0.06, 0.2], [0.03, 0.32]], B = [[-0.012, 0.32], [-0.006, 0.2], [0.008, 0.11], [0.008, 0.045], [-0.03, 0.035], [-0.05, 0], [-0.046, -0.05], [-0.022, -0.1], [-0.012, -0.2], [-0.012, -0.32]];
+    [...F, ...B].forEach(([u, v], i) => i ? sh.lineTo(u, v * k) : sh.moveTo(u, v * k));
+    for (const sv of [-1, 1]) { const h = new THREE.Path(); h.absellipse(0.026, sv * 0.235 * k, 0.011, 0.05 * k, 0, Math.PI * 2, false, 0); sh.holes.push(h); } // the lightening cuts
+    const t = 0.034; own(new THREE.ExtrudeGeometry(sh, { depth: t, bevelEnabled: true, bevelThickness: 0.003, bevelSize: 0.003, bevelSegments: 2, curveSegments: 16 }).translate(0, 0, -t / 2).rotateY(-Math.PI / 2).translate(0, gy, cz), M); } // the riser
+  own(new RoundedBoxGeometry(0.04, 0.11 * k, 0.05, 3, 0.016).translate(0, gy - 0.01 * k, cz - 0.026), dark); // the grip
+  const tips = [];
+  for (const s of [-1, 1]) {
+    own(new RoundedBoxGeometry(0.046, 0.05, 0.05, 2, 0.008).translate(0, gy + s * 0.3 * k, cz + 0.01), alu); // the limb pocket
+    const c = new THREE.CatmullRomCurve3([[0.012, 0.29], [-0.004, 0.43], [-0.06, 0.58], [-0.14, 0.71], [-0.198, 0.79], [-0.206, 0.822], [-0.185, 0.86]].map(([u, v]) => P(u, s * v)));
+    const n = 40, pos = [], idx = [];
+    for (let i = 0; i <= n; i++) { const f = i / n, p = c.getPoint(f), tg = c.getTangent(f), nr = new V3(0, -tg.z, tg.y).normalize(), w = (0.044 - 0.028 * f) / 2, th = (0.011 - 0.006 * f) / 2;
+      for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const q = p.clone().add(new V3(a * w, 0, 0)).addScaledVector(nr, b * th); pos.push(q.x, q.y, q.z); } }
+    for (let i = 0; i < n; i++) for (let j = 0; j < 4; j++) { const a0 = i * 4 + j, a1 = i * 4 + (j + 1) % 4; idx.push(a0, a1, a0 + 4, a1, a1 + 4, a0 + 4); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); const lm = carbon.clone(); lm.side = THREE.DoubleSide; own(g, lm); // the limb, flat and tapering
+    const tip = c.getPoint(1); own(new THREE.CylinderGeometry(0.006, 0.006, 0.02, 10).rotateZ(Math.PI / 2).translate(tip.x, tip.y, tip.z), dark); // the tip nock
+    const lay = [c.getPoint(1), c.getPoint(0.93), P(-0.2085, s * 0.8)]; tips.push(lay);
+  }
+  for (const lay of tips) own(tubeAlong(lay, 0.0012, 8), str); // the string's loops lying on the recurves
+  const sU = -0.2085, s0 = P(sU, -0.8), s1 = P(sU, 0.8); own(new THREE.CylinderGeometry(0.0012, 0.0012, s1.y - s0.y, 6).translate(0, (s0.y + s1.y) / 2, s0.z), str); // the string, 22 cm brace
+  own(new THREE.CylinderGeometry(0.0019, 0.0019, 0.2 * k, 8).translate(0, gy + 0.02 * k, s0.z), dark); // its centre serving
+  own(new THREE.CylinderGeometry(0.003, 0.003, 0.008, 10).translate(0, gy + 0.05 * k, s0.z), new THREE.MeshStandardMaterial({ color: 0xc9a43a, roughness: 0.3, metalness: 0.8 })); // the nocking point
+  own(new RoundedBoxGeometry(0.02, 0.008, 0.03, 2, 0.002).translate(0.024, gy + 0.05 * k, cz - 0.004), alu); // the arrow rest, off the side at the shelf
+  own(new THREE.CylinderGeometry(0.005, 0.005, 0.03, 12).rotateZ(Math.PI / 2).translate(0.03, gy + 0.055 * k, cz + 0.01), alu); // the plunger through the riser
+  own(new THREE.BoxGeometry(0.003, 0.05, 0.004).translate(0.022, gy + 0.075 * k, cz + 0.05), alu); // the clicker blade
+  { const my = gy + 0.17 * k, mz = cz + 0.04; own(new RoundedBoxGeometry(0.022, 0.05, 0.03, 2, 0.004).translate(0.026, my, mz), alu); // the sight mount on the riser's side
+    own(new RoundedBoxGeometry(0.012, 0.02, 0.3, 2, 0.003).translate(0.03, my, mz + 0.15), alu); // its extension bar forward
+    own(new RoundedBoxGeometry(0.014, 0.14, 0.022, 2, 0.003).translate(0.03, my - 0.02, mz + 0.3), alu); // the elevation block
+    own(new THREE.BoxGeometry(0.03, 0.008, 0.008).translate(0.017, my - 0.03, mz + 0.3), alu); own(new THREE.TorusGeometry(0.009, 0.0018, 8, 20).translate(-0.003, my - 0.03, mz + 0.3), alu); own(new THREE.SphereGeometry(0.0022, 8, 6).translate(-0.003, my - 0.03, mz + 0.3), new THREE.MeshBasicMaterial({ color: 0xff3a1c })); } // the aperture and its pin
+  { const by = gy - 0.075 * k, bz = cz + 0.055; own(new RoundedBoxGeometry(0.03, 0.035, 0.04, 2, 0.006).translate(0, by, bz + 0.012), alu); // the V-bar block on the bushing
+    const rod = (a, dir, L, r) => { const b = a.clone().addScaledVector(dir, L); own(rodGeo(a, b, r), carbon); own(rodGeo(b.clone().addScaledVector(dir, -0.005), b.clone().addScaledVector(dir, 0.05), r * 1.6), alu); };
+    rod(new V3(0, by, bz + 0.02), new V3(0, -0.04, 1).normalize(), 0.72, 0.011); // the long rod forward
+    for (const sx of [-1, 1]) rod(new V3(sx * 0.012, by, bz + 0.012), (sx > 0 ? new V3(0.45, -0.45, -0.77) : new V3(-0.25, -0.75, -0.6)).normalize(), 0.22, 0.008); } // the side rods back and out
+  for (const m of group.children.slice(n0)) { m.updateMatrix(); m.geometry.applyMatrix4(m.matrix); m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.scale.set(1, 1, 1); m.geometry.translate(0, 0, -cz).rotateY(-Math.PI / 2).translate(0, 0, cz); } /* held at rest the bow's plane runs across the body: the rod points out to the side away from it, the string inside it, in front of the body, never through it (W is then its depth front to back, D its thickness) */
 }
 DETAIL.bow = [MAT_ROW];
-/* an archery target at 70 m: a 122 cm face of ten rings (white, black, blue, red, gold) on a square straw boss, tipped back on a wooden easel */
+/* an archery target at 70 m: a 122 cm ten-ring face (white, black, blue, red, gold, a thin line round each ring, the X in the middle) pinned on a
+   square foam boss, its middle at 130 cm, leaning back about 10 deg on a wooden A-frame: two posts close behind the boss on a bottom ledge it stands
+   on, a crossbar at the top, a rear leg propping it; the lane number on top */
 function atargetGeo(group, W, D, H) {
-  const own = meshIn(group), bs = Math.min(W, H - 0.5), ty = H - bs / 2 - 0.05, tilt = 0.17, wood = new THREE.MeshStandardMaterial({ color: 0x9c7348, roughness: 0.8 }), cz = -0.2;
+  const own = meshIn(group), bs = Math.min(W, 1.3), bd = 0.3, tilt = 0.17, ty = 1.3, cz = -0.25, wood = new THREE.MeshStandardMaterial({ color: 0x9c7348, roughness: 0.8 }), c = Math.cos(tilt), sn = Math.sin(tilt);
   const g = new THREE.Group(); g.position.set(0, ty, cz); g.rotation.x = -tilt; group.add(g); const o = meshIn(g);
-  o(new THREE.BoxGeometry(bs, bs, 0.25).translate(0, 0, -0.125), new THREE.MeshStandardMaterial({ color: 0xd9c38a, roughness: 1 })); // the boss
-  const R = Math.min(0.61, bs * 0.47), cols = [0xf6f6f2, 0xf6f6f2, 0x1e1e1e, 0x1e1e1e, 0x2d8fd5, 0x2d8fd5, 0xe0352b, 0xe0352b, 0xf5d32a, 0xf5d32a];
-  o(new THREE.BoxGeometry(R * 2 + 0.04, R * 2 + 0.04, 0.003).translate(0, 0, 0.0015), new THREE.MeshStandardMaterial({ color: 0xf6f6f2, roughness: 0.9 }));
-  for (let i = 0; i < 10; i++) { const r1 = R * (10 - i) / 10, r0 = R * (9 - i) / 10; o(new THREE.RingGeometry(Math.max(0.0005, r0), r1, 64).translate(0, 0, 0.004 + i * 0.0002), new THREE.MeshStandardMaterial({ color: cols[i], roughness: 0.8 })); }
-  o(new THREE.RingGeometry(0.004, 0.006, 24).translate(0, 0, 0.0065), new THREE.MeshBasicMaterial({ color: 0x111111 })); // the X at the middle
-  const top = new V3(0, ty + bs / 2 * Math.cos(tilt), cz - bs / 2 * Math.sin(tilt));
-  for (const s of [-1, 1]) own(rodGeo(new V3(s * bs * 0.42, 0, cz + 0.25), new V3(s * bs * 0.4, top.y + 0.02, top.z - 0.05), 0.025), wood); own(rodGeo(new V3(0, 0, -D + 0.05), new V3(0, top.y - 0.1, top.z - 0.2), 0.025), wood); // the easel's three legs
-  own(new THREE.BoxGeometry(bs * 0.9, 0.05, 0.05).translate(0, ty - bs / 2 * Math.cos(tilt) - 0.03, cz + bs / 2 * Math.sin(tilt) + 0.05), wood); // the ledge the boss stands on
+  o(new RoundedBoxGeometry(bs, bs, bd, 3, 0.02).translate(0, 0, -bd / 2), new THREE.MeshStandardMaterial({ color: 0x9aa0a6, roughness: 1 })); // the foam boss
+  const R = 0.61, cols = [0xf6f6f2, 0xf6f6f2, 0x1e1e1e, 0x1e1e1e, 0x2d8fd5, 0x2d8fd5, 0xe0352b, 0xe0352b, 0xf5d32a, 0xf5d32a];
+  o(new THREE.CircleGeometry(R + 0.01, 96).translate(0, 0, 0.002), new THREE.MeshStandardMaterial({ color: 0xf6f6f2, roughness: 0.9 })); // the paper face
+  for (let i = 0; i < 10; i++) { const r1 = R * (10 - i) / 10, r0 = R * (9 - i) / 10; o(new THREE.RingGeometry(Math.max(0.0005, r0), r1, 96).translate(0, 0, 0.003 + i * 0.0002), new THREE.MeshStandardMaterial({ color: cols[i], roughness: 0.8 }));
+    o(new THREE.RingGeometry(r1 - 0.0015, r1, 96).translate(0, 0, 0.0055), new THREE.MeshBasicMaterial({ color: i === 2 || i === 3 ? 0xf6f6f2 : 0x1a1a1a })); } // the dividing lines
+  o(new THREE.RingGeometry(R * 0.05 - 0.001, R * 0.05, 32).translate(0, 0, 0.0058), new THREE.MeshBasicMaterial({ color: 0x1a1a1a })); // the X ring
+  for (const [x, y] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) o(new THREE.CylinderGeometry(0.008, 0.008, 0.01, 10).rotateX(Math.PI / 2).translate(x * R * 0.82, y * R * 0.82, 0.005), new THREE.MeshStandardMaterial({ color: 0xe9e9e9, roughness: 0.4 })); // the face pins
+  const pz = -bd - 0.03, yF = (pz * sn * -1 - ty) / c; // the posts close behind the boss, from the floor (local y where world y is 0) to over its top
+  for (const x of [-bs * 0.38, bs * 0.38]) o(new THREE.BoxGeometry(0.05, bs / 2 + 0.08 - yF, 0.05).translate(x, (bs / 2 + 0.08 + yF) / 2, pz), wood);
+  o(new THREE.BoxGeometry(bs * 0.9, 0.06, 0.05).translate(0, bs / 2 + 0.04, pz), wood); // the top crossbar
+  o(new THREE.BoxGeometry(bs * 0.96, 0.05, bd + 0.1).translate(0, -bs / 2 - 0.025, -bd / 2 + 0.02), wood); // the ledge the boss stands on, across the posts
+  const tb = g.localToWorld.bind(g); g.updateMatrix(); const top = new V3(0, bs / 2 + 0.04, pz - 0.03).applyMatrix4(g.matrix);
+  own(rodGeo(top, new V3(0, 0, Math.min(top.z - 0.9, -D + 0.05)), 0.025), wood); // the rear leg
+  const lt = new THREE.CanvasTexture((() => { const cv = document.createElement('canvas'); cv.width = 128; cv.height = 96; const x = cv.getContext('2d'); x.fillStyle = '#f6f6f2'; x.fillRect(0, 0, 128, 96); x.fillStyle = '#1a1a1a'; x.font = 'bold 72px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('7', 64, 52); return cv; })());
+  o(new THREE.BoxGeometry(0.2, 0.15, 0.02).translate(0, bs / 2 + 0.145, pz), wood); o(new THREE.PlaneGeometry(0.18, 0.13).translate(0, bs / 2 + 0.145, pz + 0.011), new THREE.MeshBasicMaterial({ map: lt })); // the lane number board
 }
 DETAIL.atarget = [MAT_ROW];
 /* a 10 m air pistol: an anatomical wooden grip with a palm shelf, the barrel and gas cylinder forward over it, open sights, a trigger guard */
