@@ -9317,7 +9317,7 @@ function bikeFrame(W, D, H) {
     return { scooter: true, r, zf, zr, deck, crown, headTop, saddle, seatTop: saddle.clone(), bar, W, bb: new V3(0, deck, fz), crank: 0, pedR: new V3(-0.11, deck + 0.012, fz), pedL: new V3(0.11, deck + 0.012, fz) };
   }
   if (dv('cycle') === 'jetski') { // a sit-down jet ski: the rider astride the long seat, the feet on the footwells either side, the bar on its column ahead
-    const deck = 0.44, sz = -D * 0.56, saddle = new V3(0, H, sz), headTop = new V3(0, H + 0.12, sz + 0.62), bar = new V3(0, H + 0.2, sz + 0.6), fz = sz + 0.34;
+    const deck = 0.44, sz = -D * 0.56, saddle = new V3(0, H, sz), headTop = new V3(0, H + 0.12, sz + 0.62), bar = new V3(0, H + 0.2, sz + 0.6), fz = sz + 0.2;
     return { jet: true, r: 0.3, zf: 0, zr: -D, deck, crown: new V3(0, deck, sz + 0.75), headTop, saddle, seatTop: saddle.clone(), bar, W: 0.74, bb: new V3(0, deck, fz), crank: 0, pedR: new V3(-0.25, deck + 0.012, fz), pedL: new V3(0.25, deck + 0.012, fz) };
   }
   if (dv('cycle') === 'trike') { // a child's tricycle: pedals on the big front wheel's hub, two small wheels at the back, the saddle between
@@ -9392,7 +9392,7 @@ function jetskiGeo(group, own, b, W, H, M, dark) {
   const lay = (g, y0) => g.rotateX(Math.PI / 2).scale(1, 1, 1).translate(0, y0, 0); // the shape's y becomes -z (back from the bow), its depth goes down
   const hull = new THREE.ExtrudeGeometry(plan(0.92, 1), { depth: 0.22, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.05, bevelSegments: 4, curveSegments: 24 }); lay(hull, 0.3); hull.scale(1, 1, -1); own(hull, white);
   const top = new THREE.ExtrudeGeometry(plan(1, 1), { depth: 0.14, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.025, bevelSegments: 3, curveSegments: 24 }); lay(top, b.deck); top.scale(1, 1, -1); own(top, M);
-  const sl = Math.min(1.25, D * 0.42), sz0 = b.saddle.z; own(new RoundedBoxGeometry(0.3, H - b.deck, sl, 4, 0.1).translate(0, b.deck + (H - b.deck) / 2 - 0.02, sz0 - sl * 0.18), seatM); // the seat
+  const sl = Math.min(1.25, D * 0.42), sz0 = b.saddle.z; own(new RoundedBoxGeometry(0.25, H - b.deck, sl, 4, 0.1).translate(0, b.deck + (H - b.deck) / 2 - 0.02, sz0 - sl * 0.18), seatM); // the seat
   { const cl = 0.7, c0 = sz0 + sl * 0.32 + 0.02, ch = H - b.deck - 0.04; const cw = new THREE.Shape(); cw.moveTo(0, 0); cw.lineTo(cl, 0); cw.lineTo(cl, ch * 0.35); cw.quadraticCurveTo(cl * 0.55, ch * 1.05, 0.04, ch); cw.lineTo(0, ch * 0.9); own(new THREE.ExtrudeGeometry(cw, { depth: 0.42, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.03, bevelSegments: 3, curveSegments: 16 }).rotateY(-Math.PI / 2).translate(0.21, b.deck, c0), M); } // the sloping cowl before the seat, under the bar // the cowl before the seat, under the bar
   own(rodGeo(new V3(0, H - 0.02, b.bar.z - 0.12), new V3(0, b.bar.y - 0.02, b.bar.z), 0.03), dark); // the column
   own(new THREE.CylinderGeometry(0.014, 0.014, b.W, 16).rotateZ(Math.PI / 2).translate(0, b.bar.y, b.bar.z), dark); for (const s of [-1, 1]) own(new THREE.CylinderGeometry(0.019, 0.019, 0.13, 16).rotateZ(Math.PI / 2).translate(s * (b.W / 2 - 0.065), b.bar.y, b.bar.z), seatM); // the bar and grips
