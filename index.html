@@ -12615,7 +12615,7 @@ function wshelfGeo(group, W, D, H) {
 }
 
 /* ---------- a motion bed: a home bed or a care bed, one person or two (two beds side by side, or one wide bed), the back and the knees raised ---------- */
-const mbedLay = () => { const care = (dv('mkind') || 'home') === 'care', W = S.w / 1000, D = S.d / 1000, fr = care ? 0.06 : 0.06, ml = D - 2 * fr - (care ? 0.06 : 0.04), mt = care ? 0.11 : 0.2, dk = care ? clamp(+(dv('mdeck') ?? 480), 380, 760) / 1000 - mt : 0.3, twin = dv('mtwin') || 'single', a = deg(clamp(+(dv('mback') ?? 40), 0, 75)), kn = deg(clamp(+(dv('mknee') ?? 15), 0, 35)), Lb = ml * 0.4, Ls = ml * 0.12, Lt = ml * 0.2;
+const mbedLay = () => { const care = (dv('mkind') || 'home') === 'care', W = S.w / 1000, D = S.d / 1000, fr = care ? 0.06 : 0.06, ml = D - 2 * fr - (care ? 0.06 : 0.04), mt = care ? 0.11 : 0.2, dk = care ? clamp(+(dv('mdeck') ?? 480), 380, 760) / 1000 - mt : 0.3, twin = dv('mtwin') || 'single', a = deg(clamp(+(dv('mback') ?? 40), 0, 75)), kn = deg(clamp(+(dv('mknee') ?? 15), 0, 35)), Lb = ml * 0.48, Ls = ml * 0.12, Lt = ml * 0.2;
   const hz = -fr - ml + Lb, n = twin === 'split' ? 2 : 1, dw = n === 2 ? (W - (care ? 0.12 : 0.1) - 0.012) / 2 : W - (care ? 0.12 : 0.1); return { care, W, D, fr, ml, mt, dk, top: dk + mt, twin, n, dw, a, kn, Lb, Ls, Lt, hz, zf: -fr }; };
 const mbedLie = () => S.source === 'box' && S.look === 'mbed' && S.mode === 'use' && !carried() && S.place === 'floor';
 function mbedGeo(group, W, D, H) {
@@ -12626,7 +12626,7 @@ function mbedGeo(group, W, D, H) {
     const sec = (g, len, dir) => { const o = meshIn(g), z0 = dir * len / 2; o(new THREE.BoxGeometry(w, 0.012, len - 0.004).translate(0, 0.006, z0), M.dark); o(new RoundedBoxGeometry(w, L.mt, len + 0.01, 3, Math.min(0.03, L.mt * 0.3)).translate(0, 0.012 + L.mt / 2, z0), mat); if (!L.care) o(new THREE.BoxGeometry(w + 0.002, L.mt * 0.45, len + 0.012).translate(0, 0.012 + L.mt * 0.32, z0), band); }; // the board, the mattress (a band round a home mattress's sides)
     const root = new THREE.Group(); root.position.set(x, L.dk, L.hz); group.add(root);
     const back = new THREE.Group(); back.rotation.x = a; root.add(back); sec(back, L.Lb, -1);
-    const pl = meshIn(back); const ps = mbedLie() && S.A && !S.A.lyingOff ? clamp(lieHeadS(S.A, lieHipOff(S.A, 0.12)) - 0.03, 0.3, L.Lb - 0.17) : L.Lb - 0.24; pl(new RoundedBoxGeometry(Math.min(w * 0.75, 0.62), 0.12, 0.38, 4, 0.05).translate(0, 0.012 + L.mt + 0.05, -ps), cloth); // the pillow, under the head of the person lying there
+    const pl = meshIn(back); const ps = mbedLie() && S.A && !S.A.lyingOff ? clamp(lieHeadS(S.A, lieHipOff(S.A, 0.12)) + 0.06, 0.3, L.Lb - 0.13) : L.Lb - 0.2; pl(new RoundedBoxGeometry(Math.min(w * 0.75, 0.62), 0.12, 0.26, 4, 0.05).translate(0, 0.012 + L.mt + 0.05, -ps), cloth); // the pillow, under the head of the person lying there
     const seat = new THREE.Group(); root.add(seat); sec(seat, L.Ls, 1);
     const th = new THREE.Group(); th.position.z = L.Ls; th.rotation.x = -kn; root.add(th); sec(th, L.Lt, 1);
     const calf = new THREE.Group(); calf.position.z = L.Lt; calf.rotation.x = kn * 1.12; th.add(calf); sec(calf, L.ml - L.Lb - L.Ls - L.Lt, 1);
