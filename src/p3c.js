@@ -181,7 +181,7 @@ function deskLayout() {
   const D = Math.max(0.6, P.D + (lap || kbd ? 0.4 : 0.2)), zm = -Math.max(0.26, D - 0.15);
   if (lap) return { W: 1.2, D, xc: 0, zf: -0.06, zm, lap };
   if (S.source === 'box' && S.look === 'monitor') { const Dm = Math.max(0.65, P.D + 0.45), zmm = -Math.max(0.26, Dm - 0.15); return { W: Math.max(1.2, P.W * (monCount() === 3 && dv('mcount') !== '3u' ? 2.8 : monCount() >= 2 ? 1.9 : 1) + 0.5), D: Dm, xc: 0, zf: zmm + P.D / 2, zm: zmm, mon: true }; } // a monitor takes the desk monitor's place
-  if (S.source === 'box' && S.look === 'armrest') return { W: 1.2, D, xc: 0.27, zf: 0, zm }; // a desk-clamp arm rest: its clamp on the front edge, off to the right where the mouse arm lies; the cradle out over the edge toward the person
+  if (S.source === 'box' && S.look === 'armrest') return { W: 1.2, D, xc: 0.27, zf: 0, zm, mouse: true }; // a desk-clamp arm rest: its clamp on the front edge, off to the right where the mouse arm lies; the cradle out over the edge toward the person
   if (S.source === 'box' && S.look === 'notebook') return { W: 1.2, D: Math.max(0.6, P.D + 0.3), xc: 0.06, zf: -0.07, zm, nb: true, pdisp: true }; // a notebook open in front, a little to the writing hand's side
   if (S.source === 'box' && S.look === 'pentab') { if (S.style === 'display') { const Dd = Math.max(0.7, P.D + 0.45), zmd = -Math.max(0.26, Dd - 0.15); return { W: 1.2, D: Dd, xc: 0, zf: -0.06, zm: zmd, pdisp: true }; } return { W: 1.2, D, xc: 0.27 + P.W / 2, zf: -0.02, zm, mouse: true }; } // a pen display takes the keyboard's place, under the monitor; a pen tablet the mouse's, out to the right of the keyboard
   if (S.source === 'box' && S.look === 'mouse') return { W: 1.2, D, xc: S.style === 'vertical' ? 0.36 : 0.3, zf: -0.15 + P.D / 2, zm, mouse: true }; /* a vertical mouse a little further out, in line with the forearm, so the wrist stays straight */ // a mouse takes the desk mouse's place
@@ -6431,7 +6431,7 @@ function planHands() {
   if (typeof sunLie === 'function' && (sunLie() || tentIn('lie'))) return; // lying back on a lounger or a motion bed, or in a tent: the hands rest on the body, nothing to press
   if (S.source === 'box' && S.look === 'loft' && S.A.seated) return;
   if (S.source === 'box' && S.look === 'armrest' && S.A.seated) { // the forearm laid in the cradle, the hand flat on the desk just past the edge, where a narrow desk runs out
-    product.updateMatrixWorld(true); S.plan = { kind: 'flat', hp: flatPose() }; S.pressLocal = human.worldToLocal(holder.localToWorld(new V3(S.w / 1000 * 0.05, 0, -0.085))); return; }
+    if (holder.userData.mouseBody) { S.plan = mouseGrip(S.A.hd); return; } /* the hand on the mouse just past the desk's edge */ product.updateMatrixWorld(true); S.plan = { kind: 'flat', hp: flatPose() }; S.pressLocal = human.worldToLocal(holder.localToWorld(new V3(S.w / 1000 * 0.05, 0, -0.085))); return; }
   if (S.source === 'box' && S.look === 'easel') { if (S.mode !== 'use' || S.place !== 'floor') return; const HD = S.A.hd; // painting at the easel
     const hp = pointPose(); hp.f = [[deg(28), deg(38), deg(24)], [deg(48), deg(56), deg(36)], [deg(70), deg(80), deg(50)], [deg(76), deg(84), deg(52)]]; hp.t = [deg(24), deg(26)];
     const pts = fingerPts(HD, hp)[0], dI = new V3().subVectors(pts[3], pts[2]).normalize(), d = dI.clone().add(new V3(0.55, 0, 0)).normalize(), nib = pts[3].clone().addScaledVector(d, 0.2).add(new V3(0.006, 0, 0));
