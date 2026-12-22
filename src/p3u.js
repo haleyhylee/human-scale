@@ -1178,56 +1178,32 @@ function cribGeo(group, W, D, H) {
   group.userData.ctrlPt = new V3(0, H - 0.05 + rail / 2, -rail / 2 - 0.005); // the hand on the front rail
   if (!S.propOff) babyDummy(group, new V3(-0.05, mh + 0.1, cz));
 }
-/* a newborn's head as one sculpted surface: lying face up (+y), the crown toward -x, the chin toward +x, z across. A big round skull, the face
-   small in its lower half: a high forehead, closed eyelids bulging under a soft crease, full cheeks out wider than the jaw, a tiny upturned nose,
-   a small mouth between two soft lips, a receding little chin. The sphere's poles sit under the ears and its seam over the crown, out of sight */
-function babyHeadGeo(hr) {
-  const g = new THREE.SphereGeometry(1, 256, 192).rotateX(Math.PI / 2), a = g.attributes.position, col = new Float32Array(a.count * 3), v = new V3(), G = (d2, s) => Math.exp(-d2 / (2 * s * s));
-  for (let i = 0; i < a.count; i++) {
-    v.fromBufferAttribute(a, i).normalize(); const u = v.x, f = v.y, w = v.z; // u: crown -1 .. chin +1; f: back -1 .. face +1; w: across
-    let rx = 1.06, ry = 0.95, rz = 0.93; // the skull: longer crown to chin than it is wide
-    const jaw = THREE.MathUtils.smoothstep(u, 0.25, 0.95); rz *= 1 - 0.24 * jaw; ry *= 1 - 0.1 * jaw * (1 - Math.max(0, f)); // the lower face narrows to the chin
-    const occ = THREE.MathUtils.smoothstep(-u, 0.2, 0.9) * THREE.MathUtils.smoothstep(-f, -0.3, 0.6); rx *= 1 + 0.05 * occ; // the full back of the skull
-    let d = 0, dark = 0; const F = Math.max(0, f), fw = THREE.MathUtils.smoothstep(f, 0.2, 0.75); // only the front carries the face
-    for (const s of [-1, 1]) {
-      d += 0.16 * G((u - 0.4) ** 2 + (w - s * 0.44) ** 2, 0.19) * THREE.MathUtils.smoothstep(f, 0.0, 0.6); // the full cheeks, under and outside the eyes
-      const eu = u - 0.13, ew = w - s * 0.32;
-      d -= 0.05 * G(eu * eu + ew * ew, 0.13) * fw; // the eye's soft socket
-      d += 0.045 * G(eu * eu / 0.36 + ew * ew, 0.1) * fw; // the closed lid, an almond swelling in it
-      const sl = eu - 0.035 + 1.6 * ew * ew; d -= 0.032 * G(sl * sl, 0.017) * Math.exp(-((ew / 0.12) ** 6)) * fw; // the shut lids' seam along the lower edge, its middle sagging toward the cheek, fading at the corners
-      d += 0.012 * G((u + 0.03) ** 2 * 5 + (w - s * 0.32) ** 2, 0.1) * fw; // the faint brows
-    }
-    d += 0.02 * G(u * u + w * w * 0.6, 0.18) * fw; // the forehead's gentle dome
-    d += 0.008 * G((u - 0.24) ** 2 * 2 + w * w * 8, 0.06) * fw; // the nose's low, flat bridge
-    d += 0.075 * G((u - 0.355) ** 2 / 0.6 + w * w / 1.4, 0.06) * fw; // the small, broad button tip
-    for (const s of [-1, 1]) d -= 0.035 * G((u - 0.395) ** 2 + (w - s * 0.055) ** 2, 0.02) * fw; // the nostrils
-    d -= 0.018 * G((u - 0.455) ** 2 + w * w * 3, 0.025) * fw; // the groove under the nose
-    const mu = (u - 0.56) / 0.032, mw = w / 0.055, mr = Math.hypot(mu, mw); // the mouth, a little open: a soft ring of lips round a small dark opening
-    d += 0.03 * G((mr - 1.35) ** 2, 0.4) * fw; // the lips
-    const hole = THREE.MathUtils.smoothstep(1.1 - mr, 0, 0.5); d -= 0.09 * hole * fw; dark = hole * fw; // the opening, sunk in and dark inside
-    d += 0.05 * G((u - 0.73) ** 2 * 2 + w * w * 1.6, 0.08) * F; // the small round chin
-    col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = 1 - 0.78 * dark;
-    a.setXYZ(i, v.x * rx * (1 + d), v.y * ry * (1 + d), v.z * rz * (1 + d));
+/* a newborn's head: the people's own mannequin head (GEO.head), reshaped to a newborn's proportions - a bigger, rounder skull, the face
+   shorter and lower, a short low nose, full cheeks, a small receding chin, no neck - then laid face up (+y) with the crown toward -x.
+   Its back rests on the mattress at hc.y - 0.95 hr; hr sets the size (crown to chin about 2.1 hr) */
+function babyHeadGeo(hr, hc) {
+  const g = GEO.head.clone(), p = g.attributes.position, sm = THREE.MathUtils.smoothstep, cz = 0.1;
+  for (let i = 0; i < p.count; i++) {
+    let x = p.getX(i), y = Math.max(p.getY(i), -0.56), z = p.getZ(i); // the neck drawn up under the jaw
+    const up = sm(y, -0.15, 0.35); // 0 at the face, 1 over the crown
+    const k = 1 + 0.12 * up; x *= k * 1.04; z = cz + (z - cz) * k; // the skull bigger and rounder than the face
+    y = y > 0 ? y * 1.18 : y * 0.82; // the crown taller, the face shorter
+    const face = sm(z, 0.3, 0.5) * sm(y, -0.36, -0.22) * (1 - sm(y, 0.02, 0.1)); if (face > 0) z = z - face * Math.max(0, z - 0.42) * 0.3; // the nose short and low
+    const ch = sm(-y, 0.08, 0.16) * (1 - sm(-y, 0.3, 0.38)) * sm(Math.abs(x), 0.1, 0.24) * sm(z, 0.05, 0.3); z += 0.012 * ch; // the cheeks a little full, soft, not pushed out sideways
+    const cn = sm(-y, 0.26, 0.38) * sm(z, 0.2, 0.45); z -= 0.025 * cn; // the small chin, a little set back
+    p.setXYZ(i, x, y, z);
   }
-  g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.scale(hr, hr, hr); g.computeVertexNormals();
-  const n = g.attributes.normal, key = (j) => `${a.getX(j).toFixed(6)},${a.getY(j).toFixed(6)},${a.getZ(j).toFixed(6)}`, m = new Map(); // smooth across the seam and the poles
-  for (let j = 0; j < a.count; j++) { const k = key(j), s = m.get(k) || [0, 0, 0, []]; s[0] += n.getX(j); s[1] += n.getY(j); s[2] += n.getZ(j); s[3].push(j); m.set(k, s); }
-  for (const s of m.values()) if (s[3].length > 1) { const l = Math.hypot(s[0], s[1], s[2]) || 1; for (const j of s[3]) n.setXYZ(j, s[0] / l, s[1] / l, s[2] / l); }
-  return g;
+  g.applyMatrix4(new THREE.Matrix4().makeBasis(new V3(0, 0, -1), new V3(-1, 0, 0), new V3(0, 1, 0))); // up to -x, forward to +y, across to -z
+  g.computeBoundingBox(); let b = g.boundingBox; const sc = 2.1 * hr / (b.max.x - b.min.x); g.scale(sc, sc, sc);
+  g.computeBoundingBox(); b = g.boundingBox; g.translate(hc.x - (b.min.x + b.max.x) / 2, hc.y - 0.95 * hr - b.min.y, hc.z - (b.min.z + b.max.z) / 2);
+  g.computeVertexNormals(); return g;
 }
 function babyDummy(group, at) { // a newborn display mannequin (about 52 cm), in the same finish and build as the people: lying on its back, head toward -x, arms up by the head, legs drawn up a little
   const own = meshIn(group), body = mats.body, jnt = mats.joint, P = (x, y, z) => new V3(at.x + x, at.y + y, at.z + z);
   const seg = (a, b, r0, r1) => { const d = new V3().subVectors(b, a), L = d.length(), g = new THREE.CylinderGeometry(r1, r0, L, 18, 1); g.translate(0, L / 2, 0); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), d.normalize())); g.translate(a.x, a.y, a.z); own(g, body); }; // a limb piece, tapering
   const ball = (c, r, m = jnt) => own(new THREE.SphereGeometry(r, 18, 12).translate(c.x, c.y, c.z), m);
   const hr = 0.058, hc = P(-0.215, hr * 0.98, 0); // the head: big, a quarter of the length
-  const hm = body.clone(); hm.vertexColors = true; own(babyHeadGeo(hr).translate(hc.x, hc.y, hc.z), hm); // one sculpted head: the face modelled into it, nothing drawn on
-  for (const s of [-1, 1]) { // the ears: a soft rim curled round a hollow, flat to the side of the head, level with the eyes and nose
-    const ec = new V3(hc.x + 0.006, hc.y - 0.004, hc.z + s * hr * 0.95), g = new THREE.Group(); g.position.copy(ec); g.rotation.y = s * 0.12; group.add(g); const o = meshIn(g);
-    o(new THREE.SphereGeometry(1, 20, 14).scale(0.017, 0.0125, 0.0045), body); // the ear's flap
-    o(new THREE.TorusGeometry(0.0135, 0.0032, 10, 28, Math.PI * 1.45).rotateZ(Math.PI * 0.62).scale(1.15, 0.92, 1).translate(0, 0, s * 0.0022), body); // its rolled rim (the helix), open toward the face
-    o(new THREE.SphereGeometry(1, 12, 8).scale(0.0055, 0.0045, 0.003).translate(0.009, -0.003, s * 0.0028), body); // the little bump in front of the hollow
-    o(new THREE.SphereGeometry(1, 12, 8).scale(0.0055, 0.0055, 0.0035).translate(0.0125, 0.005, s * 0.0008), body); // the soft lobe at the bottom, toward the jaw
-  }
+  own(babyHeadGeo(hr, hc), body); // the people's own sculpted head, reshaped to a newborn's proportions
   own(new THREE.CylinderGeometry(0.03, 0.034, 0.05, 20).rotateZ(Math.PI / 2).scale(1, 0.85, 1).translate(at.x - 0.158, at.y + 0.05, at.z), body); // the short, thick neck, tucked between head and chest
   own(new THREE.SphereGeometry(1, 28, 18).scale(0.085, 0.048, 0.068).translate(at.x - 0.085, at.y + 0.05, at.z), body); // the chest
   own(new THREE.SphereGeometry(1, 28, 18).scale(0.07, 0.05, 0.072).translate(at.x + 0.0, at.y + 0.052, at.z), body); // the round tummy
