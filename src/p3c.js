@@ -90,7 +90,7 @@ const plateUp = () => S.source === 'box' && (S.shape === 'plate' || S.pkey === '
 const plateHeld = () => S.source === 'box' && (S.shape === 'plate' || S.pkey === 'disc' || (S.look === 'cushion' && S.style === 'shadow' && +(dv('pans') ?? 4) >= 6)) && S.place === 'hand'; // (a big eyeshadow palette, too: held up like a book or a card, its shades toward the eyes) // held up like a sheet, its top face (the image) toward the eyes // a plate hangs flat on the wall, its thickness out from it
 const NO_AIR = ['styler', 'fridge', 'standac', 'wallac', 'kiosk']; // big appliances never float
 const wallOk = () => S.source === 'box' && ((S.look === 'shelf' && dv('mount') === 'wall') || S.look === 'tv' || S.look === 'paper' || S.look === 'window' || S.look === 'frame' || S.look === 'wallac' || (PRESETS[S.pkey] && PRESETS[S.pkey].place === 'wall') || S.shape === 'plate' || !!S.screen || isProp()); // a sheet, a plate or a screen can hang on a wall; so can a plain mockup solid (a thin cylinder: a wall clock)
-const HOCKEY = { flex: 42, squat: 0.12 }; // the ready stance: the hips hinged about 40 deg, knees bent
+const HOCKEY = { flex: 48, squat: 0.17 }; // the ready stance: the hips hinged about 40 deg, knees bent
 const POLE_LOOKS = ['stickvac', 'broom', 'shovel', 'mop', 'squeegee', 'hstick'];
 const umbOpenL = () => S.look === 'umbrellaL' && S.source === 'box' && anim.played; // a long umbrella opened: held upright by its crook's straight, like a pole
 const poleHeld = () => (POLE_LOOKS.includes(S.look) || umbOpenL()) && S.source === 'box' && !!holder.userData.grip;
