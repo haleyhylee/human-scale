@@ -6378,12 +6378,28 @@ function boxWrapPose() {
     let best = [deg(2), deg(3), deg(2)]; for (let t = 3; t <= 90; t += 3) { const a = [0.2 * t, 1.2 * t, t].map((v) => deg(Math.min(v, 95))); if (inside(a)) break; best = a; } return best; }); // each finger curls, all three joints together, until it meets the box's front face
   return hp;
 }
+/* a parcel held by its sides: each finger curls (all three joints) until it meets the box, so they run down its side and in under its bottom; the thumb rests on the side */
+let parcelHpMemo = {};
+function parcelSidePose(h, s) {
+  const HD = S.A.hd, D3 = dims(), key = [s, D3.W, D3.D, D3.H, HD.palmLen, h.W.x, h.W.y, h.W.z].map((v) => (+v).toFixed(4)).join();
+  if (parcelHpMemo[s] && parcelHpMemo[s].key === key) return parcelHpMemo[s].hp;
+  const F = h.F, W = h.W, B = h.Bc, hx = D3.W / 2, hy = D3.H / 2, hz = D3.D / 2;
+  const sdf3 = (x, y, z) => { const q = W.clone().addScaledVector(F.x, x).addScaledVector(F.y, y).addScaledVector(F.z, z).sub(B), dx = Math.abs(q.x) - hx, dy = Math.abs(q.y) - hy, dz = Math.abs(q.z) - hz; return Math.hypot(Math.max(dx, 0), Math.max(dy, 0), Math.max(dz, 0)) + Math.min(Math.max(dx, dy, dz), 0); };
+  const f = HD.fingers.map((g) => solveClear({ sdf3 }, new V3(0, g.y, g.z), UP, FAX, g.L, g.r, [95, 105, 85]));
+  const hp = { f, ...thumbRest(HD, sdf3, f, new V3(-0.6, 0.3, -0.75), new V3(HD.palmT / 2 + 0.004, 0.5 * HD.palmLen, -0.045)) };
+  parcelHpMemo[s] = { key, hp }; return hp;
+}
 function twoHandHold(P) { // a box too big for one hand: upright in front of the chest, both hands on its sides (body frame)
   const A = S.A, D3 = dims(), HD = A.hd;
   const elY = P.shR.y - A.upperArm, yh = elY + 0.03, zc = A.chestD / 2 + 0.07 + D3.D / 2;
   if ((S.look === 'parcel' || S.look === 'swimring') && S.source === 'box') { // carried like a parcel (a swim ring too small to go on, too): the bottom just under the elbows, the palms up under its sides, fingers forward
     const topX = handDepth(HD, carryPose()), pr = limbProfiles(A, PERSONAS[S.persona]); // the highest part of the open hand: the box rests on that, not into it
     const back = (yb) => { let f = 0; for (let i = 0; i <= 8; i++) for (const u of [-0.45, -0.2, 0, 0.2, 0.45]) f = Math.max(f, torsoFrontAt(A, P, yb + (D3.H * i) / 8, u * D3.W)); return Math.max(A.chestD / 2 + 0.015, f + 0.01); }; // its back against the chest and belly, not into them
+    if (S.look === 'parcel') { // a parcel: the palms flat on its two sides low down, the fingers down round its bottom edge and curled in under it, the thumbs along the sides
+      const yb2 = elY - 0.08, zb2 = back(yb2) + 0.045 + D3.D / 2, chin = P.headCenter.y - 0.45 * A.headH, zb3 = yb2 + D3.H > chin ? Math.max(zb2, P.headCenter.z + 0.5 * A.headD + 0.012 + D3.D / 2) : zb2;
+      const side = (s) => { const X = new V3(-s, 0.12, 0).normalize(), F = handFrame(X, new V3(s * 0.06, -1, 0.3)), Pc = new V3(s * D3.W / 2, yb2 + Math.min(0.035, D3.H * 0.3), zb3 + D3.D * 0.05); return { F, W: Pc.addScaledVector(F.x, -(HD.palmT / 2 + 0.014)).addScaledVector(F.y, -0.5 * HD.palmLen), Bc: new V3(0, yb2 + D3.H / 2, zb3) }; }; // (the palm's fleshy thumb pad stands proud of its flat)
+      if (side(-1).W.distanceTo(P.shR) < (A.upperArm + A.forearm) * 0.96) return { origin: new V3(0, yb2, zb3 + D3.D / 2), basis: [new V3(1, 0, 0), UP.clone(), new V3(0, 0, 1)], hand: side, side: true }; // (too wide for the arms to reach round its sides: carried on the forearms instead, below)
+    }
     let yb = elY - 0.05, zb = back(yb) + D3.D / 2, hz = D3.D * 0.08; // hz: the palms' middle in front of the box's middle
     const at = (s, yb) => { const F = handFrame(UP.clone(), new V3(-s * 0.35, 0, 1)), c = new V3(s * Math.max(0.05, D3.W / 2 - 0.05), yb - topX - 0.0015, zb + hz); return { F, W: c.addScaledVector(F.y, -0.5 * HD.palmLen) }; };
     for (let it = 0; it < 14; it++) { // the forearms run in under it from the elbows: it rests on them, never sunk into them; the upper arms stay behind it
@@ -6943,7 +6959,7 @@ function handGoal(plan, s, P, sh) {
       return { F: h.F, W: h.W, pole: new V3(s * 0.6, -1, -0.3), hp: plan.hp };
     }
     case 'cam': return right ? camGoal(plan, P) : null; // the right hand round the camera; the left at rest
-    case 'box': { const h = twoHandHold(P).hand(s); return { F: h.F, W: h.W, pole: new V3(s * 0.6, -1, -0.3), hp: (S.look === 'parcel' || S.look === 'swimring') && S.source === 'box' ? carryPose() : S.look === 'ball' && S.source === 'box' ? ballWrapPose(A.hd, dims().W / 2) : plan.hoopBall ? ballWrapPose(A.hd, 0.12) : plan.hp }; }
+    case 'box': { const t2 = twoHandHold(P), h = t2.hand(s); return { F: h.F, W: h.W, pole: new V3(s * 0.6, -1, -0.3), hp: t2.side ? parcelSidePose(h, s) : S.look === 'swimring' && S.source === 'box' ? carryPose() : S.look === 'ball' && S.source === 'box' ? ballWrapPose(A.hd, dims().W / 2) : plan.hoopBall ? ballWrapPose(A.hd, 0.12) : plan.hp }; }
     case 'tube': { const h = tubeHold(P).hand(s); return { F: h.F, W: h.W, pole: new V3(s * 1, 0, -0.2), hp: h.hp || plan.hp }; }
     case 'hug': { const g = hugHold(P), h = g.hand(s); return { F: h.F, W: h.W, pole: g.long ? new V3(s * 1, -0.2, -0.3) : new V3(s * 1, -0.4, 0.15), hp: plan.hp }; }
     case 'type': case 'wash': case 'flat2': { const F = plan.frame(s); return { F, W: plan.at[right ? 0 : 1].clone().sub(inHand(F, plan.tip)), pole: plan.pole(s), hp: plan.hp }; }
