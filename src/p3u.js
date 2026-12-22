@@ -93,7 +93,7 @@ DETAIL.dental = [];
 
 /* an operating table: a narrow padded top in sections on a column, a cross-shaped base on castors, arm boards out at the sides, a surgical light on a stand beside it */
 const OPT_TOP = 0.88; // the operating table's padded top (m)
-const OPT_ARMZ = (D) => -D + 0.07 + 0.2 * (S.A ? S.A.H / S.scale : 1.7); // the arm boards at the patient's shoulders
+const OPT_ARMZ = (D) => -D + 0.07 + 0.255 * (S.A ? S.A.H / S.scale : 1.7); // the arm boards at the patient's shoulders
 function optableGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, st = new THREE.MeshStandardMaterial({ color: 0xc9ccd0, roughness: 0.3, metalness: 0.6 }), pad = mats.foam, tw = Math.min(W, 0.56), th = OPT_TOP + 0.02;
   kit(group, st).box(0.4, 0.08, 0.9, 0, 0.06, cz, 0, 0.02); for (const z of [-0.4, 0.4]) for (const x of [-0.17, 0.17]) own(new THREE.CylinderGeometry(0.03, 0.03, 0.03, 14).rotateZ(Math.PI / 2).translate(x, 0.025, cz + z), darkM()); // the base, its castors

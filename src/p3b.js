@@ -495,9 +495,11 @@ function poseNow() {
   for (const s of [-1, 1]) {
     const sh = s < 0 ? P.shR : P.shL;
     const lie = typeof lyingFlat === 'function' && lyingFlat(), sd = Math.sign(sh.x - P.pelvis.x) || -s; // lying in bed: the arms straight down the sides, a little out, the hands palm-down on the mattress
-    const restW = lie ? sh.clone().add(new V3(sd * 0.1, -(A.upperArm + A.forearm) * 0.96, -0.035)) : restWrist(A, P, s);
-    const rc = armIK(sh, restW, A, new V3(s * 0.25, -0.3, -1));
-    const Fr = lie ? handFrame(new V3(0, 0, -1), new V3().subVectors(rc.wr, rc.el)) : A.seated ? (A.lounge && !loungeWide(A) ? handFrame(new V3(0, -1, 0), new V3(-s * 0.15, 0, 1)) : seatedRest(A, P, s).F) : handFrame(new V3(-s, 0, 0), new V3().subVectors(rc.wr, rc.el)); // seated: along the thigh
+    const opt = S.source === 'box' && S.look === 'optable' && typeof sunLie === 'function' && sunLie(); // on the operating table: each arm out on its arm board, a little toward the feet, palm up
+    const optW = opt ? new V3(sh.x + sd * (A.upperArm + A.forearm) * 0.93, OPT_TOP * S.scale + 0.034 * A.H / 1.7, sh.z + 0.05 * (A.upperArm + A.forearm)) : null;
+    const restW = opt ? optW : lie ? sh.clone().add(new V3(sd * 0.1, -(A.upperArm + A.forearm) * 0.96, -0.035)) : restWrist(A, P, s);
+    const rc = armIK(sh, restW, A, opt ? new V3(0, -1, 0) : new V3(s * 0.25, -0.3, -1));
+    const Fr = opt ? handFrame(new V3(0, 1, 0), new V3().subVectors(rc.wr, rc.el)) : lie ? handFrame(new V3(0, 0, -1), new V3().subVectors(rc.wr, rc.el)) : A.seated ? (A.lounge && !loungeWide(A) ? handFrame(new V3(0, -1, 0), new V3(-s * 0.15, 0, 1)) : seatedRest(A, P, s).F) : handFrame(new V3(-s, 0, 0), new V3().subVectors(rc.wr, rc.el)); // seated: along the thigh
     let out = { ...rc, q: Fr.q, hp: S.handRest };
     let g = plan && k > 0 && (S.mode === 'use' || carried()) && !(typeof restSit === 'function' && restSit()) && !(typeof lyingFlat === 'function' && lyingFlat()) ? handGoal(plan, s, P, sh) : null; // lying in bed: nothing to press, the arms rest at the sides on the mattress // side by side: the arms hang at rest // where this hand goes, if anywhere
     if (g && !(S.place === 'hand' || carried()) && S.handShort && g.W.distanceTo(sh) > (A.upperArm + A.forearm) * 0.997) g = null; // stood back for the belly, the hand can no longer get there: it stays down (the checks say it is out of reach)
