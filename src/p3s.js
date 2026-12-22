@@ -60,6 +60,35 @@ function calcGeo(group, W, D, H) {
   group.userData.ctrlPt = ctr;
 }
 DETAIL.calc = [];
+/* an upper-arm blood pressure monitor on the table: a sloped unit with a big LCD (systolic, diastolic, pulse) and a start button, its cuff lying beside it on a tube */
+function bpmGeo(group, W, D, H) {
+  const own = meshIn(group), uw = W * 0.6, h0 = H * 0.5, ux = -W / 2 + uw / 2, dk = new THREE.MeshStandardMaterial({ color: 0x2b2d30, roughness: 0.5 });
+  own(profX([[0, 0], [0, h0], [-D * 0.85, H], [-D * 0.85, 0]], uw).translate(ux, 0, 0), new THREE.MeshStandardMaterial({ color: 0xf3f3f1, roughness: 0.45 })); // the white unit
+  const sl = Math.atan2(H - h0, D * 0.85), n = new V3(0, Math.cos(sl), Math.sin(sl)), q = new THREE.Quaternion().setFromAxisAngle(new V3(1, 0, 0), -sl), at = (u, x, up = 0) => new V3(ux + x, h0 + (H - h0) * u, -D * 0.85 * u).addScaledVector(n, up);
+  const lcd = texOnce('bpmLcd', 256, 256, (x, w, h) => { x.fillStyle = '#c9d3c2'; x.fillRect(0, 0, w, h); x.fillStyle = '#23271f'; x.textAlign = 'right'; x.font = '700 92px sans-serif'; x.fillText('120', w - 22, 92); x.fillText('80', w - 22, 182); x.font = '600 44px sans-serif'; x.fillText('72', w - 22, 244); x.textAlign = 'left'; x.font = '600 22px sans-serif'; x.fillText('SYS', 14, 40); x.fillText('mmHg', 14, 66); x.fillText('DIA', 14, 130); x.fillText('PULSE', 14, 222); x.fillStyle = '#c0392b'; x.beginPath(); x.arc(40, 172, 9, 0, Math.PI * 2); x.fill(); });
+  const dp = at(0.62, 0, 0.0008); own(new THREE.PlaneGeometry(uw * 0.72, D * 0.85 * 0.5).rotateX(-Math.PI / 2).applyQuaternion(q).translate(dp.x, dp.y, dp.z), new THREE.MeshStandardMaterial({ map: lcd, roughness: 0.35 })); // the display
+  own(new RoundedBoxGeometry(uw * 0.84, 0.002, D * 0.85 * 0.62, 2, 0.001).applyQuaternion(q).translate(dp.x, dp.y - 0.0006, dp.z), dk); // its dark frame
+  const bp = at(0.16, 0, 0.002); own(new THREE.CylinderGeometry(0.011, 0.011, 0.005, 28).applyQuaternion(q).translate(bp.x, bp.y, bp.z), mats.foam); group.userData.ctrlPt = at(0.16, 0, 0.0045); // the start button
+  for (const sx of [-1, 1]) { const p = at(0.16, sx * uw * 0.3, 0.0015); own(new RoundedBoxGeometry(0.012, 0.004, 0.007, 2, 0.0015).applyQuaternion(q).translate(p.x, p.y, p.z), dk); } // memory and set buttons
+  const cw = W - uw - 0.01, cx = W / 2 - cw / 2, cl = D * 0.9; // the cuff, rolled flat beside it
+  own(new RoundedBoxGeometry(cw, 0.018, cl, 4, 0.008).translate(cx, 0.009, -D / 2), new THREE.MeshStandardMaterial({ color: 0x3c4a5a, roughness: 0.9 }));
+  own(new THREE.PlaneGeometry(cw * 0.7, cl * 0.25).rotateX(-Math.PI / 2).translate(cx, 0.0185, -D / 2 + cl * 0.25), new THREE.MeshStandardMaterial({ color: 0xd8dde3, roughness: 0.8 })); // the artery marker strip
+  const tube = new THREE.CatmullRomCurve3([new V3(cx - cw * 0.2, 0.012, -D / 2 - cl * 0.35), new V3(cx - cw * 0.6, 0.006, -D * 0.92), new V3(ux + uw / 2 - 0.004, H * 0.35, -D * 0.6)]); own(new THREE.TubeGeometry(tube, 30, 0.0028, 8), new THREE.MeshStandardMaterial({ color: 0x2b2d30, roughness: 0.6 })); // the air tube into the unit's side
+}
+DETAIL.bpm = [];
+NEWK.add('bpm'); NEWGEO.bpm = bpmGeo;
+/* a blood glucose meter held in the hand: a rounded body, a screen with the reading, a button, a test strip in the port at its top */
+function glucoGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2;
+  own(new RoundedBoxGeometry(W, H, D, 6, Math.min(W, D) * 0.45).translate(0, H / 2, cz), mats.foam); // the body
+  const t = texOnce('glucoLcd', 128, 160, (x, w, h) => { x.fillStyle = '#10161a'; x.fillRect(0, 0, w, h); x.fillStyle = '#e9f2f2'; x.textAlign = 'center'; x.font = '700 64px sans-serif'; x.fillText('105', w / 2, 92); x.font = '500 20px sans-serif'; x.fillText('mg/dL', w / 2, 122); x.fillStyle = '#7fd1b9'; x.font = '500 16px sans-serif'; x.fillText('08:30', w / 2, 30); });
+  own(new RoundedBoxGeometry(W * 0.76, H * 0.4, 0.002, 3, 0.004).translate(0, H * 0.72, 0.0004), new THREE.MeshPhysicalMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.4, roughness: 0.1, clearcoat: 1 })); // the screen
+  own(new THREE.CylinderGeometry(W * 0.17, W * 0.17, 0.003, 28).rotateX(Math.PI / 2).translate(0, H * 0.43, 0.0005), new THREE.MeshStandardMaterial({ color: 0xf2f2f0, roughness: 0.4 })); group.userData.ctrlPt = new V3(0, H * 0.43, 0.002); // the button
+  own(new THREE.BoxGeometry(W * 0.3, 0.004, D * 0.25).translate(0, H + 0.0005, cz), new THREE.MeshStandardMaterial({ color: 0x1f2022 })); // the strip port
+  own(new THREE.BoxGeometry(W * 0.22, 0.032, 0.0008).translate(0, H + 0.016, cz), new THREE.MeshStandardMaterial({ color: 0xf6f3e8, roughness: 0.6 })); own(new THREE.BoxGeometry(W * 0.22, 0.008, 0.0009).translate(0, H + 0.026, cz), new THREE.MeshStandardMaterial({ color: 0xe6a23c })); // the test strip, its sample tip
+}
+DETAIL.gluco = [MAT_ROW];
+NEWK.add('gluco'); NEWGEO.gluco = glucoGeo;
 
 /* a power bank: a plain slab (ports along its top, four charge lights), or a stub plugged into the bottom of a phone */
 function pbankGeo(group, W, D, H) {

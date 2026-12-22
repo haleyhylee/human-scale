@@ -651,6 +651,7 @@ DETAIL.aclock = [MAT_ROW];
    soft nubs, held round its body) */
 const mbrushLay = (W, D, H) => S.style === 'cleanse' ? { hw: 0.03, hd: D * 0.75, hc: H * 0.22 } : S.style === 'kabuki' ? { hw: 0.03, hd: 0.03, hc: H * 0.25 } : { hw: 0.014, hd: 0.014, hc: H * 0.3 };
 GRIP_LAYS.mbrush = mbrushLay;
+GRIP_LAYS.gluco = (W, D, H) => ({ hw: W * 0.95, hd: D * 0.95, hc: H * 0.1 }); // the glucose meter (p3s), held round its lower body
 let BRISTLE_TEX = null; // fine streaks running along the hairs, darker at the root
 function bristleTex() {
   if (BRISTLE_TEX) return BRISTLE_TEX;
