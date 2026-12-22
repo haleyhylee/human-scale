@@ -1141,7 +1141,8 @@ const LIE_LEG = 0.036, LIE_HEAD = 20; // in bed: how far back the ankles go (a s
 const LIE_BED = () => typeof lyingOnBed === 'function' && S.mode === 'use' && !!S.A && !S.A.seated && lyingOnBed();
 function basePose(A, p, flex, nodK = 0) { // nodK: how far into the action (the head bows only then)
   const H = A.H;
-  const stp = typeof HUG !== 'undefined' && HUG ? HUG.th : A.seated ? S.stoop || 0 : p.stoop || 0; // seated: only a bend that is set (an older person sits up); hugging the desk mirror: the lean that puts the chin on it
+  const RL = A.seated && typeof rifleSit === 'function' && rifleSit() ? RIFLE : null; // at the shooting bench: leant into the stock, the cheek down on it
+  const stp = typeof HUG !== 'undefined' && HUG ? HUG.th : RL ? RL.th : A.seated ? S.stoop || 0 : p.stoop || 0; // seated: only a bend that is set (an older person sits up); hugging the desk mirror: the lean that puts the chin on it
   const th = deg(flex + stp);
   const P = { legs: [] };
   if (!A.seated) {
@@ -1170,7 +1171,7 @@ function basePose(A, p, flex, nodK = 0) { // nodK: how far into the action (the 
   }
   P.spine = new V3(0, Math.cos(th), Math.sin(th));
   P.neckBase = P.pelvis.clone().addScaledVector(P.spine, A.torso);
-  const nth = LIE_BED() ? deg(LIE_HEAD) : A.headRecline != null && th < 0 ? th + A.headRecline : (th < 0 ? th * 0.3 : th * 0.55) + (stp ? deg(8) * Math.min(1, stp / 10) : 0) + (S.nod || 0) * nodK + deg(typeof HUG !== 'undefined' && HUG ? HUG.bow : S.bow || 0); // S.bow: the head bowed as set // leaning back, the head stays more upright; S.nod: bowed to look down at something, while acting
+  const nth = LIE_BED() ? deg(LIE_HEAD) : A.headRecline != null && th < 0 ? th + A.headRecline : (th < 0 ? th * 0.3 : th * 0.55) + (stp ? deg(8) * Math.min(1, stp / 10) : 0) + (S.nod || 0) * nodK + deg(typeof HUG !== 'undefined' && HUG ? HUG.bow : RL ? RL.bow + (S.bow || 0) : S.bow || 0); // S.bow: the head bowed as set // leaning back, the head stays more upright; S.nod: bowed to look down at something, while acting
   P.neckDir = new V3(0, Math.cos(nth), Math.sin(nth));
   P.headFwd = new V3(0, -Math.sin(nth), Math.cos(nth));
   P.neckTop = P.neckBase.clone().addScaledVector(P.neckDir, A.neckLen);

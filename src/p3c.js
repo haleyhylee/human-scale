@@ -6481,6 +6481,7 @@ function planHands() {
     S.plan = { kind: 'stylus', hp, tip: nib, stylus: { nib, d, back: 0.2 }, paint: true };
     product.updateMatrixWorld(true); S.pressLocal = human.worldToLocal(holder.localToWorld(easelPt()));
     return; }
+  if (rifleSit()) { const g = objectGrip(HD, { W: 0.036, D: 0.05, H: 0.09 }, true, 0.5), gb = objectGrip(HD, { W: 0.05, D: 0.05, H: 0.08 }, true, 0.5); S.plan = { kind: 'rifle', hp: g.hp, off: g.off, offB: gb.off }; product.updateMatrixWorld(true); S.gripLocal = human.worldToLocal(holder.localToWorld(holder.userData.rGrip.clone())); S.bagLocal = human.worldToLocal(holder.localToWorld(holder.userData.rBag.clone())); return; } // at the bench: the right fist round the pistol grip, the left squeezing the rear bag
   if (S.source === 'box' && ['pool', 'softbox', 'delivbot', 'showcase', 'checkout', 'animal', 'ballfield', 'reformer', 'golfbag', 'minigolf', 'hover', 'bscale'].includes(S.look)) return; // standing by it, looking: nothing on it to press, the arms hang
   if (typeof salonSit === 'function' && salonSit()) return; // in the styling chair: the hands rest on the thighs // under a loft bed (at its desk or on the lower bunk): nothing on it to press, the hands rest on the thighs
   if (S.place === 'back' && kind() === 'bag') { S.plan = { kind: 'shoulderbag', hp: restPose() }; return; } // a bag on the shoulder: the arm hangs outside it
@@ -6945,6 +6946,8 @@ function handGoal(plan, s, P, sh) {
     case 'guard': { const pk = S.mode === 'use' ? BGL_PUNCH : 0, sx = (right ? P.shR : P.shL || P.shR).x, lead = !right; /* the left fist forward, the right by the chin; on Play the right throws a straight punch and comes back */
       const W = new V3(sx * 0.42 + (right ? pk * -sx * 0.4 : 0), P.shR.y + 0.08 + (right ? -pk * 0.06 : 0), P.shR.z + (lead ? 0.26 : 0.13) + (right ? pk * (A.upperArm + A.forearm) * 0.62 : 0));
       return { F: handFrame(new V3(-s * 0.55, -0.1, -0.85), new V3(s * 0.12, 0.72 - (right ? pk * 0.6 : 0), 0.6 + (right ? pk * 0.5 : 0))), W, pole: new V3(s * 0.45, -1, -0.15), hp: plan.hp }; }
+    case 'rifle': { if (right) { const F = handFrame(new V3(1, 0, 0), new V3(0.02, -0.32, 1)); return { F, W: S.gripLocal.clone().sub(inHand(F, plan.off)), pole: new V3(-0.7, -1, -0.2), hp: plan.hp }; }
+      const F = handFrame(new V3(0, -1, 0.15), new V3(0.15, 0, 1)); return { F, W: S.bagLocal.clone().sub(inHand(F, plan.offB)), pole: new V3(0.7, -1, -0.3), hp: plan.hp }; }
     case 'bang': { const b = S.mode === 'use' ? THB : 0, sx = (right ? P.shR : P.shL || P.shR).x; /* both fists up in front of the face, the sticks in a V; on Play they swing in and the sticks clap together */
       const W = new V3(sx * (0.76 - b * 0.56), P.shR.y + 0.1 - b * 0.03, P.shR.z + 0.2 * A.H / 1.7 + 0.16);
       return { F: handFrame(new V3(TBX * s, 0.22 - b * 0.55, 0), new V3(-s * 0.15, 0.25, 1)), W, pole: new V3(s * 0.6, -1, -0.2), hp: plan.hp }; }

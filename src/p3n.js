@@ -1483,6 +1483,7 @@ function seatSpecial(A) { // set the seat up for these two; true when done
   if (planeSit()) { const r = rowSeat(); Object.assign(A, { seated: true, chair: 'product', seatTop: (r.seat - 0.01) * k, hipZ: 0, seatEdge: r.edge * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // in my seat
   if (boothSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: BOOTH_SEAT * k, hipZ: 0, seatEdge: 0.3 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // on the study chair at the desk
   if (saunaSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: (S.look === 'sauna' ? SAUNA.seat : HSAUNA.seat) * k, hipZ: 0, seatEdge: 0.22 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // on the stool or the bench inside
+  if (rifleSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: rifleSeat(A), hipZ: 0, seatEdge: 0.15 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // on the stool behind the bench
   if (easelSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: EASEL_STOOL * k, hipZ: 0, seatEdge: 0.15 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // on the tall stool at the easel
   if (vanSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: VAN_STOOL * k, hipZ: 0, seatEdge: 0.15 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // on the stool at the vanity
   if (foldSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: (S.h / 1000 * 0.56 + 0.005) * k, hipZ: 0, seatEdge: 0.2 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // on the padded seat
@@ -1507,6 +1508,7 @@ function placeSpecial() { // after the usual layout: on the lounger's cushion wi
   else if (loftBunkSit()) { at = new V3(0, 0, -0.085 - 0.12); ry = 0; } // under the deck, the hips back on the mattress, facing out // in bed facing the table, its front edge over the lap
   else if (tentIn('sit')) { at = new V3(0, 0, -S.d / 1000 * 0.72); ry = 0; } // back of the middle, facing the door
   else if (salonSit()) { at = new V3(0, 0, salonHipZ()); ry = 0; } // back in the seat, facing out
+  else if (rifleSit()) at = new V3(rifleHipX(), 0, rifleHipZ()); // on the stool, the shoulder to the butt
   else if (easelSit()) at = new V3(0, 0, 0.36 * S.scale); // on the stool, facing the canvas
   else if (S.source === 'box' && S.look === 'easel' && S.mode === 'use' && S.place === 'floor') at = new V3(0, 0, 0.3 * S.scale); // standing back from the canvas, an arm's length to paint
   else if (vanSit()) at = new V3(0, 0, 0.4 * S.scale); // on the stool, facing the mirror

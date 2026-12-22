@@ -448,33 +448,72 @@ function atargetGeo(group, W, D, H) {
   o(new THREE.BoxGeometry(0.2, 0.15, 0.02).translate(0, bs / 2 + 0.145, pz), wood); o(new THREE.PlaneGeometry(0.18, 0.13).translate(0, bs / 2 + 0.145, pz + 0.011), new THREE.MeshBasicMaterial({ map: lt })); // the lane number board
 }
 DETAIL.atarget = [MAT_ROW];
-/* a 10 m air pistol: an anatomical wooden grip with a palm shelf, the barrel and gas cylinder forward over it, open sights, a trigger guard */
+/* a 10 m air pistol: an anatomical wooden grip (finger grooves down its front, a palm shelf under the hand, raked back), the action over it
+   in the product colour, the barrel jacket with a compensator at the muzzle, the gas cylinder under it, an adjustable rear sight with its
+   click knobs, a front sight post, the trigger in its guard */
 function pistolGeo(group, W, D, H) {
-  const n0 = group.children.length, own = meshIn(group), cz = -D / 2, wood = new THREE.MeshStandardMaterial({ color: 0x8a5a34, roughness: 0.6 }), steel = new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.35, metalness: 0.6 }), gt = H * 0.68;
-  const gr = own(new RoundedBoxGeometry(0.03, gt, 0.05, 3, 0.012), wood); gr.position.set(0, gt / 2, cz); gr.rotation.x = 0.18; // the grip, raked back
-  own(new RoundedBoxGeometry(0.05, 0.012, 0.06, 2, 0.005).translate(-0.006, 0.012, cz + 0.008), wood); // the palm shelf
-  const by = gt + 0.012, b0 = cz + 0.05, b1 = -D; own(new RoundedBoxGeometry(0.026, 0.035, b0 - b1, 2, 0.006).translate(0, by + 0.012, (b0 + b1) / 2), mats.foam); // the action and barrel shroud, in the product colour
-  own(new THREE.CylinderGeometry(0.008, 0.008, b0 - b1 + 0.01, 14).rotateX(Math.PI / 2).translate(0, by + 0.04, (b0 + b1) / 2), steel); own(new THREE.CylinderGeometry(0.012, 0.012, (b0 - b1) * 0.65, 16).rotateX(Math.PI / 2).translate(0, by - 0.012, b1 + (b0 - b1) * 0.33), steel); // barrel, gas cylinder
-  own(new THREE.BoxGeometry(0.02, 0.016, 0.01).translate(0, by + 0.055, b0 - 0.005), steel); own(new THREE.BoxGeometry(0.004, 0.014, 0.008).translate(0, by + 0.054, b1 + 0.01), steel); // rear and front sights
-  own(new THREE.TorusGeometry(0.018, 0.003, 6, 20, Math.PI).rotateY(Math.PI / 2).rotateX(Math.PI).translate(0, by - 0.002, cz - 0.03), steel); own(new THREE.BoxGeometry(0.004, 0.02, 0.006).translate(0, by - 0.012, cz - 0.03), steel); // trigger guard, trigger
+  const n0 = group.children.length, own = meshIn(group), cz = -D / 2, wood = new THREE.MeshStandardMaterial({ color: 0x8a5a34, roughness: 0.55 }), steel = new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.35, metalness: 0.6 }), blk = new THREE.MeshStandardMaterial({ color: 0x151618, roughness: 0.6 }), gt = H * 0.68, by = gt + 0.012;
+  { const sh = new THREE.Shape(), z = (v) => -(v - cz); /* the grip's side profile: (forward, up) */
+    const pts = [[-0.036, 0], [-0.017, gt], [0.03, gt], [0.024, gt * 0.82], [0.031, gt * 0.68], [0.023, gt * 0.53], [0.031, gt * 0.39], [0.023, gt * 0.24], [0.028, gt * 0.08], [0.022, 0]];
+    pts.forEach(([u, v], i) => (i ? sh.lineTo(-u, v) : sh.moveTo(-u, v))); sh.closePath();
+    const g = new THREE.ExtrudeGeometry(sh, { depth: 0.026, bevelEnabled: true, bevelThickness: 0.005, bevelSize: 0.005, bevelSegments: 3, curveSegments: 6 }); g.translate(0, 0, -0.013); g.rotateY(-Math.PI / 2); g.translate(0, 0, cz); own(g, wood); void z; } // the grip
+  own(new RoundedBoxGeometry(0.052, 0.012, 0.07, 2, 0.005).translate(-0.006, 0.01, cz + 0.004), wood); // the palm shelf
+  own(new RoundedBoxGeometry(0.028, 0.04, 0.17, 2, 0.006).translate(0, by + 0.012, cz - 0.03), mats.foam); // the action, in the product colour
+  const bL = D - 0.17 + 0.03, bz = cz - 0.115 - bL / 2 + 0.03; own(new THREE.CylinderGeometry(0.011, 0.011, bL, 20).rotateX(Math.PI / 2).translate(0, by + 0.036, bz), steel); // the barrel jacket
+  own(new RoundedBoxGeometry(0.026, 0.036, 0.032, 2, 0.006).translate(0, by + 0.032, -D + 0.016), blk); for (let i = 0; i < 3; i++) own(new THREE.BoxGeometry(0.02, 0.0025, 0.005).translate(0, by + 0.0505, -D + 0.008 + i * 0.008), steel); // the compensator, its ports
+  own(new THREE.CylinderGeometry(0.012, 0.012, D * 0.55, 20).rotateX(Math.PI / 2).translate(0, by + 0.004, -D + 0.04 + D * 0.275), steel); own(new THREE.CylinderGeometry(0.0125, 0.0125, 0.012, 20).rotateX(Math.PI / 2).translate(0, by + 0.004, -D + 0.04), mats.foam); // the gas cylinder and its cap
+  own(new RoundedBoxGeometry(0.024, 0.018, 0.03, 2, 0.003).translate(0, by + 0.04, cz + 0.04), steel); for (const s of [-1, 1]) own(new THREE.BoxGeometry(0.008, 0.012, 0.004).translate(s * 0.007, by + 0.055, cz + 0.05), blk); // the rear sight and its notch
+  own(new THREE.CylinderGeometry(0.004, 0.004, 0.006, 12).rotateZ(Math.PI / 2).translate(0.015, by + 0.04, cz + 0.04), steel); own(new THREE.CylinderGeometry(0.004, 0.004, 0.006, 12).translate(0, by + 0.052, cz + 0.032), steel); // its windage and elevation knobs
+  own(new THREE.BoxGeometry(0.004, 0.018, 0.01).translate(0, by + 0.057, -D + 0.04), blk); // the front sight post
+  own(new THREE.TorusGeometry(0.019, 0.0028, 6, 20, Math.PI).rotateY(Math.PI / 2).rotateX(Math.PI).translate(0, by - 0.008, cz - 0.034), steel); { const t = new THREE.BoxGeometry(0.004, 0.02, 0.006); t.rotateX(0.2); t.translate(0, by - 0.016, cz - 0.03); own(t, steel); } // the trigger guard, the trigger blade
+  for (const s of [-1, 1]) own(new THREE.CylinderGeometry(0.0035, 0.0035, 0.002, 12).rotateZ(Math.PI / 2).translate(s * 0.0185, gt * 0.55, cz - 0.004), steel); // the grip screws
   for (const m of group.children.slice(n0)) { m.updateMatrix(); m.geometry.applyMatrix4(m.matrix); m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.scale.set(1, 1, 1); m.geometry.translate(0, 0, -cz).rotateY(Math.PI).translate(0, 0, cz); } /* turned half round about the grip: in the fist the muzzle points ahead, the way the person faces, never back at them */
 }
 DETAIL.pistol = [MAT_ROW];
-/* a target rifle on the bench: 50 m smallbore (aperture sights) or a 300 m long-range rifle (scope, bipod), resting on a sandbag on a shooting table */
+/* a target rifle on a shooting bench, set up for shooting from a stool (bench rest): 50 m smallbore (diopter rear sight with its eyecup, front
+   tunnel, hook butt plate, palm shelf) or a 300 m long-range rifle (scope with its turrets, bipod, muzzle brake). The butt hangs a little past
+   the bench's front edge so it can come into the shoulder; it rests on a rear bag, the fore-end on a front rest. A stool behind the bench */
+const RIFLE = { zb: 0.1, lift: 0.2, th: 24, bow: 6 }; // the butt's end past the bench's front edge (m), the bore above the table (m), the lean into the stock and the head bow (°)
+const rifleSit = () => S.source === 'box' && S.look === 'rifle' && S.mode === 'use' && S.place === 'floor' && !carried();
+const rifleSeat = (A) => { const k = S.scale, ry = (S.h / 1000 - 0.22 + RIFLE.lift) * k, a = deg(RIFLE.th); return clamp(ry - 0.03 - 0.03 * A.H - A.torso * Math.cos(a), 0.36 * k, 0.8 * k); }; // the seat where the shoulder comes up level with the butt
 function rifleGeo(group, W, D, H) {
-  const own = meshIn(group), far = S.style === '300', ty = H - 0.22, cz = -D / 2, wood = new THREE.MeshStandardMaterial({ color: 0x6f4a2c, roughness: 0.55 }), steel = new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.35, metalness: 0.6 }), tbl = new THREE.MeshStandardMaterial({ color: 0x8c8f93, roughness: 0.6 });
+  const own = meshIn(group), far = S.style === '300', ty = H - 0.22, cz = -D / 2, steel = new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.35, metalness: 0.6 }), blk = new THREE.MeshStandardMaterial({ color: 0x18191b, roughness: 0.7 }), tbl = new THREE.MeshStandardMaterial({ color: 0x8c8f93, roughness: 0.6 }), bag = new THREE.MeshStandardMaterial({ color: 0x6b6a4c, roughness: 1 });
   own(new RoundedBoxGeometry(W, 0.05, D, 2, 0.01).translate(0, ty - 0.025, cz), tbl); for (const sx of [-1, 1]) for (const sz of [0, 1]) own(new THREE.BoxGeometry(0.05, ty - 0.05, 0.05).translate(sx * (W / 2 - 0.06), (ty - 0.05) / 2, -0.06 - sz * (D - 0.12)), tbl); // the bench
-  const L = Math.min(D - 0.05, far ? 1.25 : 1.1), z0 = -0.02, z1 = z0 - L, ry = ty + 0.11; // the rifle along the bench, its butt toward the shooter
-  own(new RoundedBoxGeometry(0.045, 0.14, 0.32, 3, 0.02).translate(0, ry - 0.02, z0 - 0.16), mats.foam); // the butt stock, in the product colour
-  own(new RoundedBoxGeometry(0.045, 0.06, L * 0.45, 3, 0.015).translate(0, ry, z0 - 0.32 - L * 0.225), mats.foam); // the fore-end
-  own(new RoundedBoxGeometry(0.035, 0.09, 0.05, 3, 0.012).rotateX(0.2).translate(0, ry - 0.06, z0 - 0.34), wood); // the pistol grip, where the hand goes
-  own(new THREE.CylinderGeometry(0.016, 0.016, 0.22, 16).rotateX(Math.PI / 2).translate(0, ry + 0.045, z0 - 0.43), steel); own(new THREE.CylinderGeometry(0.009, 0.011, L * 0.62, 16).rotateX(Math.PI / 2).translate(0, ry + 0.045, z1 + L * 0.31), steel); // the action, the barrel
-  if (far) { own(new THREE.CylinderGeometry(0.02, 0.02, 0.36, 20).rotateX(Math.PI / 2).translate(0, ry + 0.1, z0 - 0.44), steel); for (const e of [-1, 1]) own(new THREE.CylinderGeometry(0.026, 0.02, 0.06, 20).rotateX(Math.PI / 2 * e).translate(0, ry + 0.1, z0 - 0.44 + e * 0.2), steel); // the scope
-    for (const s of [-1, 1]) own(rodGeo(new V3(0, ry - 0.03, z0 - 0.32 - L * 0.42), new V3(s * 0.12, ty, z0 - 0.32 - L * 0.42 - 0.08), 0.007), steel); } // the bipod
-  else { own(new THREE.CylinderGeometry(0.014, 0.014, 0.05, 16).rotateX(Math.PI / 2).translate(0, ry + 0.085, z0 - 0.36), steel); own(new THREE.CylinderGeometry(0.012, 0.012, 0.04, 16).rotateX(Math.PI / 2).translate(0, ry + 0.085, z1 + 0.03), steel); // aperture rear sight, front tunnel
-    own(new RoundedBoxGeometry(0.16, 0.08, 0.18, 3, 0.03).translate(0, ty + 0.04, z0 - 0.32 - L * 0.35), new THREE.MeshStandardMaterial({ color: 0x6b6a4c, roughness: 1 })); } // the sandbag rest
-  group.userData.ctrlPt = new V3(0, ry - 0.03, z0 - 0.33);
+  const L = Math.min(D + RIFLE.zb - 0.06, far ? 1.25 : 1.12), zb = RIFLE.zb, ry = ty + RIFLE.lift, Z = (u) => zb - u, F = L * 0.42; // u: along the rifle from the butt's end
+  const side = (pts, w, m) => { const sh = new THREE.Shape(); pts.forEach(([u, v], i) => (i ? sh.lineTo(u, v) : sh.moveTo(u, v))); sh.closePath(); const g = new THREE.ExtrudeGeometry(sh, { depth: w, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 2, curveSegments: 8 }); g.translate(0, 0, -w / 2); g.rotateY(Math.PI / 2); g.translate(0, ry, zb); return own(g, m); }; // a side profile (u along, v up from the bore), made into a solid this wide
+  side([[0.02, -0.012], [0.2, -0.018], [0.28, -0.036], [0.42, -0.032], [0.42 + F, -0.03], [0.44 + F, -0.05], [0.42 + F, -0.072], [0.47, -0.074], [0.44, -0.06], [0.31, -0.07], [0.28, -0.092], [0.02, -0.138]], 0.038, mats.foam); // the stock in one piece: butt, wrist, fore-end, in the product colour
+  side([[0.05, -0.002], [0.22, -0.008], [0.24, -0.02], [0.05, -0.022]], 0.03, mats.foam); // the raised cheek piece
+  own(new RoundedBoxGeometry(0.044, 0.15, 0.02, 2, 0.006).translate(0, ry - 0.075, zb - 0.01), blk); // the rubber butt plate
+  if (!far) { const hk = new THREE.TorusGeometry(0.03, 0.007, 8, 16, Math.PI * 0.9); hk.rotateY(Math.PI / 2); hk.translate(0, ry - 0.15, zb - 0.03); own(hk, steel); } // the hook under it
+  { const g = new RoundedBoxGeometry(0.036, 0.1, 0.05, 3, 0.014); g.translate(0, -0.05, 0); g.rotateX(0.32); g.translate(0, ry - 0.05, Z(0.335)); own(g, mats.foam); } // the pistol grip, raked back
+  if (!far) own(new RoundedBoxGeometry(0.056, 0.012, 0.07, 2, 0.005).translate(-0.006, ry - 0.148, Z(0.31)), mats.foam); // the palm shelf under it
+  own(new THREE.CylinderGeometry(0.017, 0.017, 0.26, 20).rotateX(Math.PI / 2).translate(0, ry, Z(0.43)), steel); // the receiver
+  own(new RoundedBoxGeometry(0.03, 0.03, 0.26, 2, 0.006).translate(0, ry - 0.022, Z(0.43)), steel); // its bedding block down into the stock
+  { const b = new V3(0.006, ry, Z(0.36)), t = new V3(0.058, ry - 0.022, Z(0.35)), d = t.clone().sub(b); own(new THREE.CylinderGeometry(0.005, 0.005, d.length(), 10).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), d.clone().normalize())).translate((b.x + t.x) / 2, (b.y + t.y) / 2, (b.z + t.z) / 2), steel); own(new THREE.SphereGeometry(0.01, 12, 10).translate(t.x, t.y, t.z), blk); } // the bolt handle and its knob, on the right
+  own(new THREE.TorusGeometry(0.022, 0.003, 6, 20, Math.PI).rotateY(Math.PI / 2).rotateX(Math.PI).translate(0, ry - 0.05, Z(0.4)), steel); { const tg = new THREE.BoxGeometry(0.005, 0.024, 0.007); tg.rotateX(0.25); tg.translate(0, ry - 0.06, Z(0.395)); own(tg, steel); } // the trigger guard, the trigger
+  own(new THREE.CylinderGeometry(far ? 0.011 : 0.01, 0.013, L - 0.55, 20).rotateX(Math.PI / 2).translate(0, ry, Z(0.55 + (L - 0.55) / 2)), steel); // the barrel
+  own(new RoundedBoxGeometry(0.03, 0.012, F * 0.8, 2, 0.004).translate(0, ry - 0.078, Z(0.5 + F * 0.4)), blk); // the accessory rail under the fore-end
+  if (far) {
+    own(new THREE.CylinderGeometry(0.017, 0.017, 0.07, 16).rotateX(Math.PI / 2).translate(0, ry, Z(L - 0.035)), blk); for (let i = 0; i < 3; i++) own(new THREE.BoxGeometry(0.036, 0.003, 0.008).translate(0, ry + 0.012, Z(L - 0.015 - i * 0.02)), steel); // the muzzle brake and its ports
+    const sy = ry + 0.058; own(new THREE.CylinderGeometry(0.015, 0.015, 0.3, 20).rotateX(Math.PI / 2).translate(0, sy, Z(0.42)), blk);
+    own(new THREE.CylinderGeometry(0.028, 0.017, 0.1, 24).rotateX(-Math.PI / 2).translate(0, sy, Z(0.62)), blk); own(new THREE.CylinderGeometry(0.021, 0.015, 0.07, 24).rotateX(Math.PI / 2).translate(0, sy, Z(0.24)), blk); // the scope: tube, objective bell, eyepiece
+    own(new THREE.CylinderGeometry(0.012, 0.012, 0.03, 16).translate(0, sy + 0.028, Z(0.43)), steel); own(new THREE.CylinderGeometry(0.012, 0.012, 0.03, 16).rotateZ(Math.PI / 2).translate(0.028, sy, Z(0.43)), steel); // its turrets, elevation and windage
+    for (const u of [0.35, 0.5]) { own(new THREE.TorusGeometry(0.017, 0.004, 6, 20).translate(0, sy, Z(u)), steel); own(new THREE.BoxGeometry(0.016, sy - ry - 0.02, 0.014).translate(0, (sy + ry) / 2 - 0.004, Z(u)), steel); } // the rings and their bases
+    const bp = new V3(0, ry - 0.08, Z(0.4 + F)); own(new THREE.BoxGeometry(0.04, 0.02, 0.03).translate(bp.x, bp.y, bp.z), blk); for (const s of [-1, 1]) own(rodGeo(bp, new V3(s * 0.09, ty + 0.01, bp.z - 0.06), 0.007), steel); for (const s of [-1, 1]) own(new THREE.SphereGeometry(0.012, 10, 8).translate(s * 0.09, ty + 0.012, bp.z - 0.06), blk); // the bipod
+  } else {
+    own(new RoundedBoxGeometry(0.03, 0.04, 0.05, 2, 0.006).translate(0, ry + 0.035, Z(0.33)), steel); own(new THREE.CylinderGeometry(0.016, 0.016, 0.02, 20).rotateX(Math.PI / 2).translate(0, ry + 0.045, Z(0.295)), blk); for (const s of [-1, 1]) own(new THREE.CylinderGeometry(0.004, 0.004, 0.008, 10).rotateZ(Math.PI / 2).translate(s * 0.018, ry + 0.045, Z(0.33)), steel); // the diopter sight, its rubber eyecup and adjusting knobs
+    own(new THREE.CylinderGeometry(0.013, 0.013, 0.06, 20, 1, true).rotateX(Math.PI / 2).translate(0, ry + 0.042, Z(L - 0.04)), steel); own(new THREE.BoxGeometry(0.012, 0.03, 0.02).translate(0, ry + 0.02, Z(L - 0.04)), steel); // the front tunnel on its block
+    own(new THREE.CylinderGeometry(0.011, 0.011, 0.002, 20).rotateX(Math.PI / 2).translate(0, ry + 0.042, Z(L - 0.07)), mats.glass);
+  }
+  const rb = ry - 0.122 - ty; own(new RoundedBoxGeometry(0.1, Math.max(0.03, rb), 0.12, 3, 0.02).translate(0, ty + Math.max(0.03, rb) / 2, Z(0.17)), bag); for (const s of [-1, 1]) own(new THREE.SphereGeometry(0.03, 12, 8).scale(1, 0.8, 1.6).translate(s * 0.04, ty + rb + 0.006, Z(0.17)), bag); // the rear bag, its two ears either side of the butt's toe
+  if (!far) { const fy = ry - 0.072 - ty, ph = Math.max(0.02, fy - 0.05); own(new THREE.CylinderGeometry(0.05, 0.07, ph, 20).translate(0, ty + ph / 2, Z(0.4 + F * 0.8)), steel); own(new RoundedBoxGeometry(0.12, 0.05, 0.1, 3, 0.02).translate(0, ty + ph + 0.025, Z(0.4 + F * 0.8)), bag); } // the front rest: a pedestal with its sandbag
+  if (rifleSit() && S.A) { const st = rifleSeat(S.A) / S.scale, z = rifleHipZ() / S.scale, x = rifleHipX() / S.scale, wood = new THREE.MeshStandardMaterial({ color: 0x3a3b3e, roughness: 0.6 }), X = kit(group, steel);
+    own(new THREE.CylinderGeometry(0.17, 0.17, 0.04, 32).translate(x, st - 0.02, z), wood); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) X.rod(new V3(x + a * 0.13, 0.01, z + b * 0.13), new V3(x + a * 0.09, st - 0.04, z + b * 0.09), 0.012); // the stool
+    X.rod(new V3(x - 0.1, st * 0.35, z + 0.1), new V3(x + 0.1, st * 0.35, z + 0.1), 0.008); }
+  group.userData.ctrlPt = new V3(0, ry - 0.09, Z(0.35)); group.userData.rGrip = new V3(0, ry - 0.095, Z(0.345)); group.userData.rBag = new V3(-0.095, ty + rb * 0.7 + 0.03, Z(0.17));
 }
+const rifleHipZ = () => (RIFLE.zb + 0.056) * S.scale + (S.A ? S.A.torso * Math.sin(deg(RIFLE.th)) : 0.13); // the hips back from the butt as far as the lean puts the shoulder over it
+const rifleHipX = () => -(S.A ? 0.088 * S.A.H : 0.15); // the right shoulder behind the butt
 DETAIL.rifle = [MAT_ROW];
 /* a hand magnifier: a round glass lens in a rim on a handle */
 function magnifGeo(group, W, D, H) {
