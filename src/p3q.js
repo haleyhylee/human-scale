@@ -373,6 +373,11 @@ function petfountGeo(group, W, D, H) {
   slab(W / 2 - 0.021, D / 2 - 0.021, R - 0.021, H - 0.0025, 0.002, water); // the water standing in it, the same shape
   own(new THREE.CylinderGeometry(0.016, 0.022, 0.012, 24).translate(0, H + 0.006, cz), M.white); // the spout
   own(new THREE.SphereGeometry(0.018, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.55, 1).translate(0, H + 0.012, cz), water); // the water welling out of it
+  { const jet = water.clone(); jet.color.set(0x6fb4e0); jet.transmission = 0.3; jet.opacity = 0.7; own(new THREE.CylinderGeometry(0.005, 0.007, 0.03, 16).translate(0, H + 0.027, cz), jet); // the jet up out of the spout
+    const bell = new THREE.LatheGeometry([0, 0.25, 0.5, 0.75, 1].map((u) => new THREE.Vector2(0.006 + u * 0.03, H + 0.042 - 0.034 * u * u)), 32).translate(0, 0, cz); own(bell, Object.assign(jet.clone(), { side: THREE.DoubleSide })); // falling back over it in a bell onto the dish
+    const rings = [0, 1, 2].map(() => { const r = new THREE.Mesh(new THREE.RingGeometry(0.98, 1, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, depthWrite: false })); group.add(r); return r; });
+    const set = (e) => rings.forEach((r, i) => { const u = ((e * 3 + i / 3) % 1 + 1) % 1, rad = 0.04 + u * (Math.min(W, D) / 2 - 0.05); r.scale.setScalar(rad); r.position.set(0, H - 0.0003, cz); r.material.opacity = 0.45 * (1 - u); }); // ripples running out from where it falls
+    set(0); group.userData.canopy = { dur: 3, set }; }
   own(new RoundedBoxGeometry(0.024, (H - 0.01) * 0.55, 0.004, 2, 0.002).translate(0, (H - 0.01) * 0.45, 0.001), water); // the level window, at the middle of the front where it is flat at any R
   own(new THREE.CircleGeometry(0.003, 12).translate(0, H * 0.09, 0.0012), M.lit); // the pump's light
 }
