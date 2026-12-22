@@ -788,8 +788,15 @@ function gsteamGeo(group, W, D, H) {
   for (const [x, y, rr] of [[0, 0, 0.004], [-0.014, 0, 0.0024], [0.014, 0, 0.0024], [-0.026, 0, 0.0018], [0.026, 0, 0.0018]]) own(new THREE.CircleGeometry(rr, 14).rotateY(Math.PI).translate(x, ht + r + y, hz1 - 0.0045), new THREE.MeshBasicMaterial({ color: 0x2a2b2e })); // the steam holes
   own(new RoundedBoxGeometry(0.013, 0.026, 0.006, 2, 0.003).translate(0, ht * 0.72, cz - 0.017), dark); // the steam button under the forefinger
   own(new RoundedBoxGeometry(0.03, 0.05, 0.004, 2, 0.002).translate(0, ht + r * 0.5, cz + 0.016), new THREE.MeshPhysicalMaterial({ color: 0xbfe4f2, roughness: 0.1, transparent: true, opacity: 0.6 })); // the water window on its back
+  { const g = new THREE.TorusGeometry(r * 0.93, 0.0025, 8, 48); g.scale(1.15, 1, 1); g.translate(0, ht + r, hz1 + 0.002); own(g, M.white); } // the bezel round the steam plate
+  { const g = new THREE.TorusGeometry(r * 1.005, 0.0012, 6, 48); g.scale(1.15, 1, 1); g.translate(0, ht + r, (hz0 + hz1) / 2 + 0.01); own(g, dark); } // the seam where the tank meets the head
+  own(new RoundedBoxGeometry(0.016, 0.006, 0.026, 2, 0.0025).translate(0, ht + r * 2 + 0.002, cz - 0.004), dark); own(new THREE.SphereGeometry(0.0022, 10, 8).translate(0, ht + r * 2 + 0.003, cz - 0.022), new THREE.MeshBasicMaterial({ color: 0x46d27a })); // the power switch on top, its ready light
+  own(new THREE.TorusGeometry(0.009, 0.003, 8, 16, Math.PI).rotateY(Math.PI / 2).translate(0, ht * 0.9, cz - 0.02), mats.foam); // the trigger guard round the steam button
+  for (let k = 0; k < 5; k++) own(new THREE.BoxGeometry(0.038, 0.0018, 0.0015).translate(0, ht * 0.15 + k * 0.012, cz + 0.0172), dark); // grip ribs on the back of the handle
+  if (dv('brush') === 'on') { const bm = new THREE.MeshStandardMaterial({ color: 0x3a3c40, roughness: 0.9 }); { const g = new THREE.CylinderGeometry(r * 0.9, r * 0.9, 0.012, 40); g.rotateX(Math.PI / 2); g.scale(1.15, 1, 1); g.translate(0, ht + r, hz1 - 0.008); own(g, M.white); } for (let i = -3; i <= 3; i++) for (let j = -2; j <= 2; j++) { if (i * i / 12 + j * j / 5 > 1) continue; own(new THREE.CylinderGeometry(0.0016, 0.0016, 0.012, 5).rotateX(Math.PI / 2).translate(i * 0.011, ht + r + j * 0.011, hz1 - 0.02), bm); } } // the fabric-brush cap, bristles out
+  const flip = new THREE.Matrix4().makeTranslation(0, 0, cz).multiply(new THREE.Matrix4().makeRotationY(Math.PI)).multiply(new THREE.Matrix4().makeTranslation(0, 0, -cz)); group.traverse((o) => { if (o.isMesh && !o.userData.gsFlip) { o.geometry.applyMatrix4(flip); o.userData.gsFlip = 1; } }); // the steam plate faces away from the person, out at the clothes: never at the one holding it
 }
-DETAIL.gsteam = [MAT_ROW];
+DETAIL.gsteam = [{ k: 'brush', ko: '브러시 캡', en: 'Brush cap', opts: [['off', '없음', 'Off'], ['on', '있음', 'On']], def: 'off' }, MAT_ROW];
 /* a standing garment steamer: the water tank on the floor, a telescopic pole up from it with a hanger on top, the hose from the tank looping up to the steam head on its hook */
 function gsteamSGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, M = gMats(), steel = steelM(), hoseM = new THREE.MeshStandardMaterial({ color: 0xe8e9ea, roughness: 0.6 });
