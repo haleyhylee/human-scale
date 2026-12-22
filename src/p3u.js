@@ -695,3 +695,49 @@ function babyDummy(group, at) { // about 55 cm, lying on its back, head toward -
 }
 DETAIL.crib = [{ k: 'mlevel', ko: '매트 높이', en: 'Mattress', opts: [['high', '높게 (신생아)', 'High (newborn)'], ['low', '낮게', 'Low']], def: 'high' }];
 Object.assign(NEWGEO, { crib: cribGeo });
+/* first class: one wide seat in its own suite. A high shell round it, a side console with a lamp on my right, an ottoman in front
+   (it doubles as the foot of the bed), a big screen on the suite's front wall; on Play the seat goes into a flat bed is too much: the back reclines further */
+const PLANEF = { sw: 0.58, seat: 0.45, cd: 0.56, rec: 0.36 };
+const planeFMine = (W, D) => ({ x: 0.08, zb: -D + 0.32 });
+function planeFGeo(group, W, D, H) {
+  const own = meshIn(group), P = PLANEF, me = planeFMine(W, D), cush = Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.8 }), { color: mats.foam.color }), shell = new THREE.MeshStandardMaterial({ color: 0xe7e2da, roughness: 0.45 }), wood = new THREE.MeshStandardMaterial({ color: 0x6b4b34, roughness: 0.5 }), dark = new THREE.MeshStandardMaterial({ color: 0x24262a, roughness: 0.5 });
+  const xc = me.x, zb = me.zb;
+  own(new RoundedBoxGeometry(P.sw, 0.14, P.cd, 3, 0.04).translate(xc, P.seat - 0.07, zb + P.cd / 2), cush); // the seat
+  own(new RoundedBoxGeometry(P.sw + 0.04, P.seat - 0.14, P.cd - 0.08, 2, 0.02).translate(xc, (P.seat - 0.14) / 2, zb + P.cd / 2 - 0.02), shell); // the plinth under it
+  const bk = new THREE.Group(); bk.position.set(xc, P.seat - 0.03, zb + 0.02); bk.rotation.x = -P.rec; group.add(bk); const ob = meshIn(bk);
+  ob(new RoundedBoxGeometry(P.sw, 0.72, 0.13, 3, 0.04).translate(0, 0.37, -0.05), cush); ob(new RoundedBoxGeometry(P.sw * 0.7, 0.18, 0.08, 3, 0.04).translate(0, 0.8, 0.01), cush); // the back, the headrest cushion
+  for (const sx of [-1, 1]) own(new RoundedBoxGeometry(0.1, 0.16, P.cd + 0.04, 2, 0.03).translate(xc + sx * (P.sw / 2 + 0.05), P.seat + 0.12, zb + P.cd / 2 - 0.02), shell); // the armrests
+  own(new RoundedBoxGeometry(0.42, 0.62, P.cd + 0.5, 2, 0.02).translate(xc - P.sw / 2 - 0.1 - 0.21, 0.31, zb + 0.3), shell); // the side console on my right (-x)
+  own(new RoundedBoxGeometry(0.4, 0.02, P.cd + 0.48, 2, 0.008).translate(xc - P.sw / 2 - 0.1 - 0.21, 0.63, zb + 0.3), wood); // its wood top
+  own(new THREE.CylinderGeometry(0.012, 0.016, 0.3, 12).translate(xc - P.sw / 2 - 0.3, 0.79, zb - 0.0), dark); own(new THREE.ConeGeometry(0.07, 0.08, 20, 1, true).translate(xc - P.sw / 2 - 0.3, 0.96, zb), shell); // a reading lamp
+  const ex = xc - P.sw / 2 - 0.52, wx = W / 2 - 0.02; // the suite's walls: left (my right side, beyond the console) and the right one with an opening at the aisle
+  own(new RoundedBoxGeometry(0.05, H, D - 0.1, 2, 0.015).translate(Math.max(-W / 2 + 0.025, ex), H / 2, -D / 2), shell);
+  own(new RoundedBoxGeometry(0.05, H, 0.5, 2, 0.015).translate(wx, H / 2, -D + 0.3), shell); own(new RoundedBoxGeometry(0.05, H, 0.4, 2, 0.015).translate(wx, H / 2, -0.25), shell);
+  own(new RoundedBoxGeometry(W - 0.04, H, 0.05, 2, 0.015).translate(0, H / 2, -0.03), shell); // the front wall
+  own(new RoundedBoxGeometry(0.62, 0.36, 0.03, 2, 0.008).translate(xc, 1.05, -0.07), dark); // the screen on it
+  own(new RoundedBoxGeometry(P.sw - 0.04, 0.4, 0.4, 3, 0.03).translate(xc, 0.2, -0.27), shell); own(new RoundedBoxGeometry(P.sw - 0.06, 0.06, 0.38, 3, 0.025).translate(xc, 0.43, -0.27), cush); // the ottoman under the screen
+  own(new THREE.BoxGeometry(W + 0.2, 0.012, D + 0.2).translate(0, 0.006, -D / 2), new THREE.MeshStandardMaterial({ color: 0x4f5560, roughness: 0.95 })); // the carpet
+}
+/* theatre / cinema seats: a row of three on a riser, each seat folds up on its own spring when nobody is on it; the person sits in the middle one
+   (it folds down for them). Armrests with cup holders between; the backs of the row in front at 95 cm */
+const THEAT = { sw: 0.52, aw: 0.07, seat: 0.44, cd: 0.46, rec: 0.2, pitch: 0.95 };
+const theatMine = (W, D) => ({ x: 0, zb: -D + 0.24 });
+function theatreGeo(group, W, D, H) {
+  const own = meshIn(group), P = THEAT, me = theatMine(W, D), cush = Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.9 }), { color: mats.foam.color }), side = new THREE.MeshStandardMaterial({ color: 0x2e3034, roughness: 0.6 }), cup = new THREE.MeshStandardMaterial({ color: 0x141518, roughness: 0.5 });
+  const sat = S.mode === 'use' && human.visible && !carried();
+  const seatAt = (xc, zb, down, backOnly) => {
+    const bk = new THREE.Group(); bk.position.set(xc, P.seat, zb); bk.rotation.x = -P.rec; group.add(bk); const ob = meshIn(bk); // the back, a little reclined
+    ob(new RoundedBoxGeometry(P.sw - 0.02, 0.62, 0.12, 3, 0.04).translate(0, 0.33, -0.05), cush); ob(new RoundedBoxGeometry(P.sw, 0.66, 0.03, 2, 0.01).translate(0, 0.33, -0.12), side);
+    if (backOnly) return;
+    const pv = new THREE.Group(); pv.position.set(xc, P.seat - 0.1, zb + 0.06); pv.rotation.x = down ? 0 : -Math.PI / 2 + 0.12; group.add(pv); const op = meshIn(pv); // the flip seat on its pivot at the back
+    op(new RoundedBoxGeometry(P.sw - 0.03, 0.1, P.cd - 0.04, 3, 0.03).translate(0, 0.05, (P.cd - 0.04) / 2), cush); op(new RoundedBoxGeometry(P.sw - 0.04, 0.02, P.cd - 0.06, 2, 0.006).translate(0, -0.005, (P.cd - 0.06) / 2), side);
+  };
+  const arm = (x, zb) => { own(new RoundedBoxGeometry(P.aw, P.seat + 0.18, 0.5, 2, 0.015).translate(x, (P.seat + 0.18) / 2, zb + 0.18), side); own(new RoundedBoxGeometry(P.aw + 0.01, 0.025, 0.46, 2, 0.01).translate(x, P.seat + 0.19, zb + 0.18), cush); // the standard with the armrest on top
+    own(new THREE.CylinderGeometry(0.04, 0.035, 0.08, 20, 1, true).translate(x, P.seat + 0.17, zb + 0.42), cup); }; // a cup holder at its front
+  const step = P.sw + P.aw;
+  for (const i of [-1, 0, 1]) seatAt(me.x + i * step, me.zb, i === 0 && sat, false);
+  for (const i of [-1.5, -0.5, 0.5, 1.5]) arm(me.x + i * step, me.zb);
+  const zf = me.zb + P.pitch; for (const i of [-1, 0, 1]) seatAt(me.x + i * step, zf, false, true); for (const i of [-1.5, -0.5, 0.5, 1.5]) arm(me.x + i * step, zf); // the row in front (backs and standards)
+  own(new THREE.BoxGeometry(W + 0.2, 0.012, D + 0.2).translate(0, 0.006, -D / 2), new THREE.MeshStandardMaterial({ color: 0x3b2a2a, roughness: 0.95 })); // the carpet
+}
+Object.assign(NEWGEO, { planeF: planeFGeo, theatre: theatreGeo });
