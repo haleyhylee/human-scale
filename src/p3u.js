@@ -578,3 +578,46 @@ function bdcourtGeo(group, W, D, H) { // a badminton court (6.1 x 13.4 m, double
 }
 DETAIL.pitch = []; DETAIL.bcourt = []; DETAIL.bdcourt = [];
 Object.assign(NEWGEO, { pitch: pitchGeo, bcourt: bcourtGeo, bdcourt: bdcourtGeo });
+/* a golf club (an iron) stood on its sole, the hand on the grip's top like a cane; a golf ball on the ground in front of its face */
+function golfclubGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, steel = new THREE.MeshStandardMaterial({ color: 0xc9ccd0, metalness: 0.85, roughness: 0.25 }), grip = new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.85 });
+  own(new THREE.CylinderGeometry(0.0065, 0.0045, H - 0.3, 12).translate(0, 0.06 + (H - 0.3) / 2, cz), steel); // the shaft
+  own(new THREE.CylinderGeometry(0.0125, 0.0085, 0.27, 14).translate(0, H - 0.135 - 0.0, cz), grip); own(new THREE.SphereGeometry(0.0125, 14, 8).translate(0, H, cz), grip); // the grip and its cap
+  own(new THREE.CylinderGeometry(0.0075, 0.0065, 0.06, 12).translate(0, 0.045, cz), steel); // the hosel
+  const head = own(new RoundedBoxGeometry(Math.min(W, 0.08), 0.045, 0.018, 3, 0.006).translate(Math.min(W, 0.08) / 2 - 0.006, 0.0225, cz), steel); // the blade, its face to the front
+  own(new THREE.SphereGeometry(0.0214, 32, 20).translate(Math.min(W, 0.08) / 2, 0.0214, cz + 0.05), new THREE.MeshStandardMaterial({ map: ballTex('golf'), roughness: 0.4 })); // the ball, teed up in front of the face
+}
+/* an ice-hockey stick leant forward, its blade flat on the ice in front, a puck by the blade; the hand on the shaft's top */
+function hstickGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, top = new V3(0, H, cz), heel = new V3(0, 0.03, cz + Math.min(0.6, D * 0.9)), shaft = Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.5 }), { color: mats.foam.color }), tape = new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.9 });
+  const u = heel.clone().sub(top), L = u.length(); u.normalize(); const q = new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), u);
+  const box = (w, l, d, at, m) => { const g = new RoundedBoxGeometry(w, l, d, 2, 0.006); g.applyQuaternion(q); g.translate(at.x, at.y, at.z); return own(g, m); };
+  box(0.03, L, 0.022, top.clone().addScaledVector(u, L / 2), shaft); box(0.034, 0.22, 0.026, top.clone().addScaledVector(u, 0.11), tape); // the shaft, the taped grip at its top
+  own(new RoundedBoxGeometry(Math.min(W, 0.32), 0.075, 0.014, 2, 0.006).translate(Math.min(W, 0.32) / 2 - 0.01, 0.0375, heel.z + 0.01), tape); // the blade, taped black
+  own(new THREE.CylinderGeometry(0.038, 0.038, 0.025, 28).translate(Math.min(W, 0.32) / 2, 0.0125, heel.z + 0.1), new THREE.MeshStandardMaterial({ color: 0x111214, roughness: 0.6 })); // the puck
+}
+function puckGeo(group, W, D, H) { meshIn(group)(new THREE.CylinderGeometry(W / 2, W / 2, H, 32).translate(0, H / 2, -D / 2), new THREE.MeshStandardMaterial({ color: 0x111214, roughness: 0.6 })); }
+/* an ice rink (60 x 30 m, corners 8.5 m): the ice, its boards, red centre and goal lines, blue lines, face-off circles and a goal at each end */
+function rinkGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, R = Math.min(8.5, W / 4, D / 3), sh = (inset) => { const s = new THREE.Shape(), a = W / 2 - inset, b = D / 2 - inset, r = R - inset; s.moveTo(-a + r, -b); s.lineTo(a - r, -b); s.absarc(a - r, -b + r, r, -Math.PI / 2, 0); s.lineTo(a, b - r); s.absarc(a - r, b - r, r, 0, Math.PI / 2); s.lineTo(-a + r, b); s.absarc(-a + r, b - r, r, Math.PI / 2, Math.PI); s.lineTo(-a, -b + r); s.absarc(-a + r, -b + r, r, Math.PI, Math.PI * 1.5); return s; };
+  own(new THREE.ShapeGeometry(sh(0), 24).rotateX(-Math.PI / 2).translate(0, 0.005, cz), fieldMat(0xeef4f8, -2)); // the ice
+  const ring = sh(-0.12); ring.holes.push(new THREE.Path(sh(0).getPoints(48).reverse()));
+  own(new THREE.ExtrudeGeometry(ring, { depth: 1.07, bevelEnabled: false, curveSegments: 24 }).rotateX(-Math.PI / 2).translate(0, 0, cz), new THREE.MeshStandardMaterial({ color: 0xf6f6f4, roughness: 0.5 })); // the boards
+  const kick = sh(-0.13); kick.holes.push(new THREE.Path(sh(-0.005).getPoints(48).reverse())); own(new THREE.ExtrudeGeometry(kick, { depth: 0.2, bevelEnabled: false, curveSegments: 24 }).rotateX(-Math.PI / 2).translate(0, 0, cz), new THREE.MeshStandardMaterial({ color: 0xe8c22a, roughness: 0.6 })); // the yellow kick plate
+  const red = fieldMat(0xd12a2a, -4), blue = fieldMat(0x2a55c4, -4), band = (x, w, m) => own(new THREE.PlaneGeometry(w, D - 0.4).rotateX(-Math.PI / 2).translate(x, 0.007, cz), m), circ = (x, z, r, m, t = 0.05) => own(new THREE.RingGeometry(r - t, r + t, 64).rotateX(-Math.PI / 2).translate(x, 0.008, z), m);
+  band(0, 0.3, red); for (const s of [-1, 1]) { band(s * 7.62 * (W / 60), 0.3, blue); const gx = s * (W / 2 - 4); own(new THREE.PlaneGeometry(0.05, D - 2 * Math.max(0, R - Math.sqrt(Math.max(0, R * R - (R - 4) ** 2)))).rotateX(-Math.PI / 2).translate(gx, 0.007, cz), red); // the goal line, its ends cut by the rounded corners
+    for (const dz of [-1, 1]) circ(s * (W / 2 - 10), cz + dz * 6.7, 4.5, red); own(new THREE.CircleGeometry(1.8, 32, -Math.PI / 2, Math.PI).rotateX(-Math.PI / 2).translate(gx, 0.008, cz), fieldMat(0x8fb4e8, -5)); // the face-off circles, the crease
+    const gm = new THREE.MeshStandardMaterial({ color: 0xd12a2a, roughness: 0.4 }), g = new THREE.Group(), o = meshIn(g); for (const dz of [-0.915, 0.915]) o(new THREE.CylinderGeometry(0.03, 0.03, 1.22, 12).translate(0, 0.61, dz), gm); o(new THREE.CylinderGeometry(0.03, 0.03, 1.83, 12).rotateX(Math.PI / 2).translate(0, 1.22, 0), gm);
+    o(new THREE.BoxGeometry(1.0, 1.22, 1.83).translate(s * 0.5, 0.61, 0), new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.35, side: THREE.DoubleSide })); g.position.set(gx, 0, cz); group.add(g); } // the goal and its net
+  circ(0, cz, 4.5, blue); own(new THREE.CircleGeometry(0.3, 20).rotateX(-Math.PI / 2).translate(0, 0.009, cz), blue);
+}
+function greenGeo(group, W, D, H) { // a putting green: the fringe, the green, a hole with its flagstick, a ball rolling up to it
+  const own = meshIn(group), cz = -D / 2, e = (sx, sz, y, c, o) => own(new THREE.CircleGeometry(0.5, 64).scale(sx, sz, 1).rotateX(-Math.PI / 2).translate(0, y, cz), fieldMat(c, o));
+  e(W, D, 0.004, 0x5f9a4f, -1); e(W * 0.86, D * 0.86, 0.006, 0x77b55e, -2);
+  const hx = W * 0.12, hz = cz - D * 0.1; own(new THREE.CircleGeometry(0.054, 32).rotateX(-Math.PI / 2).translate(hx, 0.008, hz), fieldMat(0x1b1c1a, -4)); // the hole, 108 mm
+  own(new THREE.CylinderGeometry(0.0065, 0.0065, H, 10).translate(hx, H / 2, hz), new THREE.MeshStandardMaterial({ color: 0xf2f2ee, roughness: 0.5 })); // the flagstick
+  const fl = new THREE.BufferGeometry().setFromPoints([new V3(0, 0, 0), new V3(0.5, -0.17, 0), new V3(0, -0.34, 0)]); fl.computeVertexNormals(); own(fl.translate(hx + 0.006, H - 0.02, hz), Object.assign(mats.foam.clone(), { side: THREE.DoubleSide })); // the flag
+  own(new THREE.SphereGeometry(0.0214, 24, 16).translate(hx - 1.2, 0.0254, hz + 0.9), new THREE.MeshStandardMaterial({ map: ballTex('golf'), roughness: 0.4 }));
+}
+DETAIL.golfclub = []; DETAIL.hstick = []; DETAIL.puck = []; DETAIL.rink = []; DETAIL.green = [];
+Object.assign(NEWGEO, { golfclub: golfclubGeo, hstick: hstickGeo, puck: puckGeo, rink: rinkGeo, green: greenGeo });
