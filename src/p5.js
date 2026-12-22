@@ -1220,6 +1220,26 @@ function paperBallMesh() { // a crumpled sheet of paper, about 6cm across
   for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const k = 1 + 0.16 * Math.sin(v.x * 211 + v.y * 137) * Math.cos(v.z * 173 - v.x * 59); p.setXYZ(i, v.x * k, v.y * k, v.z * k); }
   g.computeVertexNormals(); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xf2efe8, roughness: 0.95, flatShading: true })); m.castShadow = true; return m;
 }
+/* a fishing rod's line: hanging from the tip with its lure till the cast lets go, then the lure flies out on a high arc to land ~25 m ahead
+   (a ring where it hits), the line trailing from the tip in a long belly */
+let fishG = null;
+function fishStep() {
+  const on = S.source === 'box' && S.look === 'fishrod' && S.place === 'hand' && S.mode === 'use' && !!holder.userData.tip && personVis() !== 'off';
+  if (!fishG) { const N = 64, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3)); fishG = new THREE.Group(); fishG.userData.N = N;
+    fishG.add(new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0x4a4f55 })), Object.assign(new THREE.Mesh(new THREE.SphereGeometry(0.016, 12, 10), mats.foam), { castShadow: true }), new THREE.Mesh(new THREE.RingGeometry(0.3, 0.42, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x7f9bb0, transparent: true, opacity: 0.8, side: THREE.DoubleSide })));
+    fishG.renderOrder = 2; scene.add(fishG); }
+  fishG.visible = on; if (!on) return;
+  holder.updateMatrixWorld(true); human.updateMatrixWorld(true);
+  const tip = holder.localToWorld(holder.userData.tip.clone()), e = FISHC, u = clamp((e - FISH_REL) / (1 - FISH_REL), 0, 1), [line, lure, ring] = fishG.children;
+  const land = human.localToWorld(new V3(0, 0, FISH_FAR)); land.y = 0.01;
+  let L, ctl;
+  if (u <= 0) { L = tip.clone().add(new V3(0, -0.32, 0)); ctl = tip.clone().lerp(L, 0.5); } // hanging from the tip
+  else { const f = u * (2 - u) /* quick off the rod, slowing */, P0 = fishG.userData.rel || tip; L = P0.clone().lerp(land, f); L.y += 4 * FISH_HI * f * (1 - f); if (f >= 1) L.copy(land);
+    ctl = tip.clone().lerp(L, 0.45); ctl.y = Math.max(tip.y, L.y) + 2.2 * Math.sin(Math.PI * Math.min(1, f * 1.1)) - (f > 0.98 ? 1.2 : 0); }
+  if (u <= 0) fishG.userData.rel = tip.clone();
+  const p = line.geometry.attributes.position, N = fishG.userData.N; for (let i = 0; i < N; i++) { const t = i / (N - 1), a = (1 - t) * (1 - t), b = 2 * (1 - t) * t, c = t * t; p.setXYZ(i, a * tip.x + b * ctl.x + c * L.x, Math.max(0.005, a * tip.y + b * ctl.y + c * L.y), a * tip.z + b * ctl.z + c * L.z); }
+  p.needsUpdate = true; line.geometry.computeBoundingSphere(); lure.position.copy(L); ring.visible = u >= 1; ring.position.copy(land);
+}
 let petG = null; // the dog or cat at a pet product, and where its eyes are
 const PET_OF = { dogS: 'dogM', dogM: 'dogJ', cat: 'catT' };
 function petStep() {
@@ -1344,7 +1364,7 @@ function sportPropStep() {
   else if (SPORT.keeper) SPORT.keeper.visible = false;
 }
 function handThingStep() {
-  stylusStep(); sportPropStep(); vrCtlStep(); gloveStep(); petStep();
+  stylusStep(); sportPropStep(); vrCtlStep(); gloveStep(); petStep(); fishStep();
   const plug = holder.userData.plug, ball = !!(S.plan && S.plan.ball), tap = S.source === 'box' && ball && S.mode === 'use' && S.plan && S.plan.kind === 'press';
   const want = anim.played && S.mode === 'use' && S.plan && S.plan.kind === 'press' && (plug || tap);
   if (!want) { if (handThing) { handThing.parent && handThing.parent.remove(handThing); handThing = null; } if (plug) plug.visible = false; return; }

@@ -7122,7 +7122,7 @@ function dryHold(plan, g, P) {
 }
 /* a mic up to the lips, a trophy shown in front of the chest: Play */
 const heldStem = (P) => (S.look === 'mic' ? { w: P.W * 0.6, hc: (P.H - P.W) * 0.42 } : (() => { const nb = dv('tbase') === 'off', y0b = nb ? 0.006 * S.scale : P.H * 0.17, hc = y0b + 0.047 * (S.A ? S.A.H / 1.7 : 1), R = Math.min(P.W * 0.3, P.D / 2), r0 = 0.0156 * Math.min(1.6, S.scale), y0 = nb ? 0.006 * S.scale : P.H * 0.17; return { w: 2 * (r0 + (R - r0) * ((hc - y0) / (P.H - y0)) ** 2.2), hc }; })()); // the fist round the trophy's taper, as thick as it is there
-const showing = () => S.source === 'box' && (S.look === 'megaph' || S.look === 'mic' || S.look === 'trophy' || S.look === 'shaver' || S.look === 'magnif') && S.place === 'hand' && !!S.plan && S.plan.kind === 'grip';
+const showing = () => S.source === 'box' && (S.look === 'megaph' || S.look === 'mic' || S.look === 'trophy' || S.look === 'shaver' || S.look === 'magnif' || (S.look === 'fishrod' && S.mode === 'use')) && S.place === 'hand' && !!S.plan && S.plan.kind === 'grip';
 function holdAt(plan, Xp, Yp, Zp, pp, at) { // the hand that puts product point pp (product frame) at 'at' (body frame), the product turned to Xp Yp Zp
   const O = at.clone().addScaledVector(Xp, -pp.x).addScaledVector(Yp, -pp.y).addScaledVector(Zp, -pp.z);
   const Mh = new THREE.Matrix4().makeBasis(Xp, Yp, Zp).setPosition(O).multiply(handToProduct(plan).invert()), W = new V3(), q = new THREE.Quaternion();
@@ -7147,6 +7147,10 @@ function showGoal(plan, P) {
     const my = S.look === 'whistle' ? D3.H * 0.79 : D3.H - D3.W / 2;
     return holdAt(plan, Xp, Yp, Zp, new V3(0, my, -D3.D), mouthPoint(P).addScaledVector(fwd, S.look === 'megaph' ? 0.012 : 0.004));
   }
+  if (S.look === 'fishrod' && S.source === 'box') { // the rod in the sagittal plane by the right shoulder at the cast's elevation, the reel hanging under it
+    const f = fishPose(FISHC), el = deg(f.el), k = S.A.H / 1.7, Yp = UP.clone().multiplyScalar(Math.sin(el)).addScaledVector(fwd, Math.cos(el)), Zp = UP.clone().multiplyScalar(-Math.cos(el)).addScaledVector(fwd, Math.sin(el)), Xp = new V3().crossVectors(Yp, Zp);
+    const sh = Math.sign(P.shR.x) === Math.sign(side.x) ? P.shR : P.shL, at = new V3(sh.x * 0.8, sh.y, sh.z).addScaledVector(UP, f.up * k).addScaledVector(fwd, f.fw * k);
+    return holdAt(plan, Xp, Yp, Zp, new V3(0, 0.36 * S.scale, -D3.D / 2), at); }
   if (S.look === 'mic') { // the grille just off the lips, the mic tipped up toward them, nodding a little as one sings
     const Yp = UP.clone().multiplyScalar(MICT.u).addScaledVector(fwd, -MICT.f).addScaledVector(side, -0.1).normalize(), Xp = new V3().crossVectors(Yp, fwd).normalize(), Zp = new V3().crossVectors(Xp, Yp);
     const at = mouthPoint(P).addScaledVector(fwd, 0.035 + D3.W / 2).addScaledVector(up, -0.012 + 0.006 * o);
@@ -7168,7 +7172,7 @@ function showGoal(plan, P) {
   return holdAt(plan, Xp, Yp, Zp, new V3(0, heldStem(D3).hc, -D3.D / 2), at);
 }
 function showHold(plan, g, P) {
-  const d = ((S.look === 'mic' || S.look === 'shaver' || S.look === 'megaph') && S.mode === 'use') || S.look === 'magnif' ? 1 : anim.show; // a magnifier: always held up at its 45° // a mic: always up at the lips, as a singer holds one; a shaver on the jaw
+  const d = ((S.look === 'mic' || S.look === 'shaver' || S.look === 'megaph' || S.look === 'fishrod') && S.mode === 'use') || S.look === 'magnif' ? 1 : anim.show; // a fishing rod: held up ready, and cast on Play // a magnifier: always held up at its 45° // a mic: always up at the lips, as a singer holds one; a shaver on the jaw
   if (!(d > 0) || !showing()) return g;
   const t = showGoal(plan, P), s = Math.sign(P.shR.x) || -1;
   return { F: { q: g.F.q.clone().slerp(t.q, d) }, W: g.W.clone().lerp(t.W, d), pole: g.pole.clone().lerp(S.look === 'mic' ? new V3(s * 0.3, -1, 0.2) : S.look === 'magnif' ? new V3(s * 0.5, -1, -0.1) : new V3(s * 0.8, -0.3, 0.1), d), hp: g.hp };
