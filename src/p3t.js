@@ -212,18 +212,18 @@ const signTex = (key, w, h, txt, sub, bg, fg) => labelTex(key, w, h, (x, cw, ch)
 function signbGeo(group, W, D, H) {
   const own = meshIn(group);
   if (S.style === 'blade') { const R = Math.min(H, D) / 2 - 0.02, t = 0.06; own(new THREE.CylinderGeometry(0.012, 0.012, D, 10).rotateX(Math.PI / 2).translate(0, H - 0.015, -D / 2), darkM()); own(new RoundedBoxGeometry(0.06, 0.1, 0.02, 2, 0.005).translate(0, H - 0.04, -D + 0.01), darkM()); // the bracket off the wall
-    own(new THREE.CylinderGeometry(R, R, t, 48).rotateZ(Math.PI / 2).translate(0, H / 2 - 0.02, -D / 2), mats.foam); const face = new THREE.MeshStandardMaterial({ map: signTex('signP', 256, 256, 'CAFE', 'OPEN', '#fbf7ee', '#1d1d1f'), emissive: 0xffffff, emissiveIntensity: 0.25, emissiveMap: signTex('signP', 256, 256, 'CAFE', 'OPEN', '#fbf7ee', '#1d1d1f') });
+    own(new THREE.CylinderGeometry(R, R, t, 48).rotateZ(Math.PI / 2).translate(0, H / 2 - 0.02, -D / 2), mats.foam); const um = typeof userImgMat === 'function' && userImgMat('sign', 1, 1), face = um ? Object.assign(um.clone(), { emissive: new THREE.Color(0xffffff), emissiveIntensity: 0.25, emissiveMap: um.map }) : new THREE.MeshStandardMaterial({ map: signTex('signP', 256, 256, 'CAFE', 'OPEN', '#fbf7ee', '#1d1d1f'), emissive: 0xffffff, emissiveIntensity: 0.25, emissiveMap: signTex('signP', 256, 256, 'CAFE', 'OPEN', '#fbf7ee', '#1d1d1f') });
     for (const s of [-1, 1]) own(new THREE.CircleGeometry(R * 0.86, 48).rotateY(s * Math.PI / 2).translate(s * (t / 2 + 0.001), H / 2 - 0.02, -D / 2), face);
     return; }
   kit(group, mats.foam).box(W, H, D, 0, H / 2, -D / 2, 0, 0.01); const tx = signTex('signB', 1024, 256, 'SHOP NAME', '', '#ffffff', '#1d1d1f');
-  own(new THREE.PlaneGeometry(W - 0.06, H - 0.06).translate(0, H / 2, 0.001), new THREE.MeshStandardMaterial({ map: tx, emissive: 0xffffff, emissiveIntensity: 0.35, emissiveMap: tx }));
+  { const um = typeof userImgMat === 'function' && userImgMat('sign', W - 0.06, H - 0.06); own(fitUV(new THREE.PlaneGeometry(W - 0.06, H - 0.06)).translate(0, H / 2, 0.001), um ? Object.assign(um.clone(), { emissive: new THREE.Color(0xffffff), emissiveIntensity: 0.35, emissiveMap: um.map }) : new THREE.MeshStandardMaterial({ map: tx, emissive: 0xffffff, emissiveIntensity: 0.35, emissiveMap: tx })); } // the lit face: your own artwork, if you gave one
 }
 DETAIL.signb = [];
 
 /* a banner: printed cloth stretched flat on the wall, eyelets at its corners and along the top tied with cord to hooks */
 function wbannerGeo(group, W, D, H) {
   const own = meshIn(group), tx = signTex('banner' + Math.round(W * 10) + Math.round(H * 10), Math.round(1024 * Math.min(1, W / H)), Math.round(1024 * Math.min(1, H / W)), '현수막 BANNER', 'your message here', '#ffffff', '#c2410c');
-  own(new THREE.PlaneGeometry(W, H, 1, 1).translate(0, H / 2, -D / 2), new THREE.MeshStandardMaterial({ map: tx, roughness: 0.85, side: THREE.DoubleSide }));
+  own(fitUV(new THREE.PlaneGeometry(W, H, 1, 1)).translate(0, H / 2, -D / 2), (typeof userImgMat === 'function' && userImgMat('sign', W, H)) || new THREE.MeshStandardMaterial({ map: tx, roughness: 0.85, side: THREE.DoubleSide })); // your own print, if you gave one
   own(new THREE.BoxGeometry(W, 0.004, 0.003).translate(0, H - 0.002, -D / 2), mats.foam); own(new THREE.BoxGeometry(W, 0.004, 0.003).translate(0, 0.002, -D / 2), mats.foam); // the hemmed edges
   const n = Math.max(2, Math.round(W / 0.6)); for (let i = 0; i <= n; i++) for (const y of i === 0 || i === n ? [0.03, H - 0.03] : [H - 0.03]) { const x = -W / 2 + 0.03 + (i / n) * (W - 0.06); own(new THREE.TorusGeometry(0.008, 0.0025, 6, 16).translate(x, y, -D / 2 + 0.001), new THREE.MeshStandardMaterial({ color: 0xbfc3c7, metalness: 0.7, roughness: 0.3 })); own(new THREE.CylinderGeometry(0.003, 0.003, D * 0.6, 6).rotateX(Math.PI / 2).translate(x, y, -D * 0.7), darkM()); } // eyelets and their ties back to the wall
 }
