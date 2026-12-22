@@ -117,7 +117,7 @@ const ctrlKind = () => ['free', 'dispenser', 'floor', 'lamp', 'monitor', 'tv'].i
 const ctrlOff = () => ctrlKind() && !!S.noCtrl; // controls switched off: it is only looked at
 const lookCtrl = () => S.source === 'box' && S.look === 'standac' && !ctrlOff(); // a display up top that is looked at, not touched (run from the remote)
 const lookAtIt = () => lookOnly() && !carried() && !atDesk();
-const grabbable = () => lookAtIt() && S.source === 'box' && !(S.look === 'fishtank' && S.style === 'big') && !['banner', 'aboard', 'signstand', 'fmirror', 'bed', 'pot', 'pan', 'kettle', 'snowman', 'teddy', 'ladder', 'crate', 'skateboard', 'treadmill', 'stairs', 'pingpong', 'tennis', 'hoop', 'goal', 'tent', 'loft', 'yogamat', 'pslide', 'vault', 'hjump', 'pullup', 'yacht', 'sauna', 'hsauna'].includes(S.look) && (kind() === 'free' || kind() === 'mouse' || S.look === 'paper' || S.shape === 'ring') && S.place !== 'wall'; // a mockup with no controls on: Play takes hold of it where it lies
+const grabbable = () => lookAtIt() && S.source === 'box' && !(S.look === 'fishtank' && S.style === 'big') && !['banner', 'aboard', 'signstand', 'fmirror', 'bed', 'pot', 'pan', 'kettle', 'snowman', 'teddy', 'ladder', 'crate', 'skateboard', 'ski', 'treadmill', 'stairs', 'pingpong', 'tennis', 'hoop', 'goal', 'tent', 'loft', 'yogamat', 'pslide', 'vault', 'hjump', 'pullup', 'yacht', 'sauna', 'hsauna'].includes(S.look) && (kind() === 'free' || kind() === 'mouse' || S.look === 'paper' || S.shape === 'ring') && S.place !== 'wall'; // a mockup with no controls on: Play takes hold of it where it lies
 const GRAB_MAX = 0.11; // narrower than this (in its narrow direction) goes in one fist // set down only to be looked at (a sheet, a mug, controls off): in use, the person stands at it and looks at it
 const hasControls = () => ctrlKind() && !ctrlOff(); // the others are simply held, worn, typed on or looked at
 const TYPED_LOOKS = ['piano', 'djctrl', 'padctrl', 'retropc'];
@@ -2745,6 +2745,7 @@ function buildProduct() {
   else if (S.look === 'hoop' && S.shape === 'box') hoopGeo(holder, W, D, Hh);
   else if (S.look === 'goal' && S.shape === 'box') goalGeo(holder, W, D, Hh);
   else if (S.look === 'skateboard' && S.shape === 'box') skateGeo(holder, W, D, Hh);
+  else if (S.look === 'ski' && S.shape === 'box') skiGeo(holder, W, D, Hh);
   else if (S.look === 'kick' && S.shape === 'box') kickGeo(holder, W, D, Hh);
   else if (S.look === 'watch' && S.shape === 'box') watchGeo(holder, W, D, Hh);
   else if (S.look === 'vending' && S.shape === 'box') vendingGeo(holder, W, D, Hh);
@@ -3659,7 +3660,7 @@ function ladderGeo(group, W, D, H) {
   L.treads.forEach((t, i) => { const top = i === L.n - 1, w = W - 0.02 - (t.y / H) * 0.06; own(new RoundedBoxGeometry(w, top ? 0.04 : 0.025, t.d, 2, 0.006).translate(0, t.y - (top ? 0.02 : 0.0125), t.zf - t.d / 2 - 0.01), top && al !== mats.foam ? mats.foam : al); if (!top) own(new THREE.BoxGeometry(w - 0.01, 0.003, t.d - 0.02).translate(0, t.y + 0.001, t.zf - t.d / 2 - 0.01), mats.tire); }); // the treads (ribbed tops), the cap in the product colour
   if (!plat) { const g = new THREE.CatmullRomCurve3([new V3(-x + 0.03, H, -L.dz - 0.06), new V3(-x + 0.03, H + 0.32, -L.dz - 0.1), new V3(x - 0.03, H + 0.32, -L.dz - 0.1), new V3(x - 0.03, H, -L.dz - 0.06)], false, 'catmullrom', 0.05); own(new THREE.TubeGeometry(g, 40, 0.012, 10), al); } // the hand rail over the cap
 }
-const ladderOn = () => S.source === 'box' && ((['ladder', 'crate'].includes(S.look) && dv('climb') === 'on') || S.look === 'skateboard' || S.look === 'kick' || S.look === 'treadmill' || S.look === 'stairs' || S.look === 'yacht') && S.mode === 'use' && !(S.A && S.A.seated); // stood on: a ladder or a crate when asked, a skateboard always
+const ladderOn = () => S.source === 'box' && ((['ladder', 'crate'].includes(S.look) && dv('climb') === 'on') || S.look === 'skateboard' || S.look === 'ski' || S.look === 'kick' || S.look === 'treadmill' || S.look === 'stairs' || S.look === 'yacht') && S.mode === 'use' && !(S.A && S.A.seated); // stood on: a ladder or a crate when asked, a skateboard always
 /* a restaurant POS: a touch screen on a stand, tilted back, a customer display behind it */
 function posGeo(group, W, D, H) {
   const own = meshIn(group), dark = new THREE.MeshStandardMaterial({ color: 0x232427, roughness: 0.45 }), cz = -D / 2, sw = W, sh = Math.min(H * 0.62, W * 0.75), tilt = 0.32, yc = S.ctrl / 1000, zs = -D * 0.42;
@@ -4247,6 +4248,21 @@ function goalGeo(group, W, D, H) { // posts and crossbar (12 cm round) in the pr
     for (let y = gy + cell; y < top; y += cell) { const zEnd = -dR - ((top - y) / (top - gy)) * (D - dR); L(new V3(x, y, -r), new V3(x, y, zEnd)); } }
   const ng = new THREE.BufferGeometry().setFromPoints(pts), nl = new THREE.LineSegments(ng, netM); nl.userData.own = true; group.add(nl); // the net
   own(new THREE.PlaneGeometry(W, 0.12).rotateX(-Math.PI / 2).translate(0, 0.002, -r), new THREE.MeshBasicMaterial({ color: 0xe6e8e9 })); // the goal line between the posts
+}
+/* a pair of skis, stood on: each under a foot (the person's own stance), the shovel curving up at the front, a slight tail kick, the sidecut narrow
+   under the boot; a binding plate, toe and heel pieces round the sole (D the skis' length, H the top of the plate) */
+function skiGeo(group, W, D, H) {
+  const own = meshIn(group), A = S.A, k = S.scale || 1, gx = A ? A.hipX * 1.06 / k : W / 2 - 0.055, cz = -D / 2, t = 0.014, dark = new THREE.MeshStandardMaterial({ color: 0x1f2023, roughness: 0.5 }), al = new THREE.MeshStandardMaterial({ color: 0xc3c7cc, roughness: 0.3, metalness: 0.5 });
+  const wAt = (u) => { const a = Math.abs(u); return 0.075 + (u > 0 ? 0.045 : 0.03) * Math.pow(Math.min(1, a / 0.82), 2); }; // u: -1 tail .. 1 tip; the half widths from the sidecut
+  for (const sx of [-1, 1]) { const x = sx * gx, N = 60, pos = [], idx = [];
+    for (let i = 0; i <= N; i++) { const u = -1 + (2 * i) / N, z = cz + (u * D) / 2, rise = u > 0.78 ? Math.pow((u - 0.78) / 0.22, 2) * 0.06 : u < -0.9 ? Math.pow((-0.9 - u) / 0.1, 2) * 0.02 : 0, hw = (u > 0.93 ? wAt(0.93) * Math.sqrt(Math.max(0, 1 - Math.pow((u - 0.93) / 0.07, 2))) + 0.004 : wAt(u)) / 2;
+      for (const [dx, dy] of [[-hw, 0], [hw, 0], [hw, t], [-hw, t]]) pos.push(x + dx, rise + dy, z); }
+    for (let i = 0; i < N; i++) for (let j = 0; j < 4; j++) { const a = i * 4 + j, b = i * 4 + ((j + 1) % 4), c = a + 4, d = b + 4; idx.push(a, c, b, b, c, d); }
+    idx.push(0, 1, 2, 0, 2, 3); const e = N * 4; idx.push(e, e + 2, e + 1, e, e + 3, e + 2);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); own(g, mats.foam); // the ski
+    own(new RoundedBoxGeometry(0.07, H - t, 0.36, 2, 0.008).translate(x, t + (H - t) / 2, cz + 0.03), dark); // the binding plate under the sole
+    own(new RoundedBoxGeometry(0.075, 0.05, 0.06, 2, 0.012).translate(x, H + 0.02, cz + 0.03 + 0.18 + 0.025), al); own(new RoundedBoxGeometry(0.075, 0.06, 0.08, 2, 0.012).translate(x, H + 0.025, cz + 0.03 - 0.18 - 0.035), al); // toe and heel pieces
+    own(new THREE.BoxGeometry(0.004, 0.035, 0.05).translate(x + 0.042, t + 0.01, cz - 0.17), dark); own(new THREE.BoxGeometry(0.004, 0.035, 0.05).translate(x - 0.042, t + 0.01, cz - 0.17), dark); } // the brakes
 }
 /* a skateboard: a deck with kicked-up ends, the trucks, four wheels (W its length, across the person's feet) */
 function skateGeo(group, W, D, H) {
