@@ -6514,7 +6514,7 @@ function planHands() {
     product.updateMatrixWorld(true); S.pressLocal = human.worldToLocal(holder.localToWorld(easelPt()));
     return; }
   if (rifleSit()) { const g = objectGrip(HD, { W: 0.036, D: 0.05, H: 0.09 }, true, 0.5), gb = objectGrip(HD, { W: 0.05, D: 0.05, H: 0.08 }, true, 0.5); S.plan = { kind: 'rifle', hp: g.hp, off: g.off, offB: gb.off }; product.updateMatrixWorld(true); S.gripLocal = human.worldToLocal(holder.localToWorld(holder.userData.rGrip.clone())); S.bagLocal = human.worldToLocal(holder.localToWorld(holder.userData.rBag.clone())); return; } // at the bench: the right fist round the pistol grip, the left squeezing the rear bag
-  if (S.source === 'box' && ['pool', 'softbox', 'delivbot', 'showcase', 'checkout', 'animal', 'ballfield', 'track', 'reformer', 'golfbag', 'minigolf', 'hover', 'bscale'].includes(S.look)) return; // standing by it, looking: nothing on it to press, the arms hang
+  if (S.source === 'box' && ['pool', 'softbox', 'delivbot', 'showcase', 'checkout', 'animal', 'ballfield', 'track', 'climb', 'reformer', 'golfbag', 'minigolf', 'hover', 'bscale'].includes(S.look)) return; // standing by it, looking: nothing on it to press, the arms hang
   if (typeof salonSit === 'function' && salonSit()) return; // in the styling chair: the hands rest on the thighs // under a loft bed (at its desk or on the lower bunk): nothing on it to press, the hands rest on the thighs
   if (S.place === 'back' && kind() === 'bag') { S.plan = { kind: 'shoulderbag', hp: restPose() }; return; } // a bag on the shoulder: the arm hangs outside it
   if (vrCtl() && !S.A.seated) { S.plan = { kind: 'vrctl', hp: S.handRest }; return; } // a VR headset with its controllers: both forearms raised forward, a controller in each fist

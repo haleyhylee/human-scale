@@ -1293,6 +1293,43 @@ function wbenchGeo(group, W, D, H) {
   own(rodGeo(new V3(0, beamY, zf + 0.02), new V3(0, beamY - 0.02, zf + 0.16), 0.016), steel); // the front of the beam turned down to a handle for wheeling it
 }
 NEWK.add('track'); NEWGEO.track = trackGeo; DETAIL.track = [];
+/* a bouldering wall: plywood panels on a timber frame, a 200 mm grid of T-nut holes, holds bolted on (jugs, crimps, slopers, pinches, a few big
+   volumes) in several colours, one problem in the product's colour; a 300 mm crash mat on the floor in front. The wall can lean out over the mat
+   (0 to 30 degrees). W x D x H: the wall's width, the depth to the mat's front, the height */
+function climbGeo(group, W, D, H) {
+  const own = meshIn(group), ang = deg(clamp(+(dv('lean') ?? 15), 0, 30)), mt = 0.3, base = -D + 0.25, kick = 0.6; // a kicker panel upright at the bottom, the rest leaning out
+  const tex = new THREE.CanvasTexture((() => { const c = document.createElement('canvas'); c.width = 512; c.height = 512; const g = c.getContext('2d'); g.fillStyle = '#d9c39a'; g.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(150,110,60,${Math.random() * 0.12})`; g.fillRect(Math.random() * 512, Math.random() * 512, 30 + Math.random() * 90, 1 + Math.random() * 2); } // the ply's grain
+    g.fillStyle = '#3a3026'; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { g.beginPath(); g.arc(32 + x * 64 + (y % 2) * 0, 32 + y * 64, 4, 0, 6.3); g.fill(); } // the T-nuts, 200 mm apart (a tile is 1.6 m)
+    g.strokeStyle = 'rgba(60,45,30,0.6)'; g.lineWidth = 2; g.strokeRect(1, 1, 510, 510); return c; })());
+  tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  const ply = (w, h) => { const t = tex.clone(); t.needsUpdate = true; t.repeat.set(w / 1.6, h / 1.6); return new THREE.MeshStandardMaterial({ map: t, roughness: 0.85 }); };
+  const timber = new THREE.MeshStandardMaterial({ color: 0xb08a5a, roughness: 0.8 }), Lw = (H - kick) / Math.cos(ang);
+  own(new THREE.BoxGeometry(W, kick, 0.018).translate(0, kick / 2, base), ply(W, kick)); // the kicker
+  const wall = new THREE.Group(); wall.position.set(0, kick, base); wall.rotation.x = ang; group.add(wall); const wm = meshIn(wall);
+  wm(new THREE.BoxGeometry(W, Lw, 0.018).translate(0, Lw / 2, 0), ply(W, Lw)); // the leaning face
+  for (const s of [-1, 1]) wm(new THREE.BoxGeometry(0.045, Lw, 0.14).translate(s * (W / 2 - 0.0225), Lw / 2, -0.08), timber); // its side frames
+  for (let i = 0; i <= 3; i++) wm(new THREE.BoxGeometry(W - 0.09, 0.045, 0.14).translate(0, (Lw * i) / 3 - (i === 3 ? 0.03 : 0), -0.08), timber);
+  const top = new V3(0, kick + Lw * Math.cos(ang), base + Lw * Math.sin(ang)); // the top edge, out over the mat
+  for (const s of [-1, 1]) { // the posts behind holding it up: a rake from the top back down to the floor
+    own(rodGeo(new V3(s * (W / 2 - 0.05), top.y - 0.12 * Math.cos(ang), top.z - 0.12 * Math.sin(ang) - 0.16), new V3(s * (W / 2 - 0.05), 0.09, base - 0.35), 0.04), timber); own(new THREE.BoxGeometry(0.09, 0.09, 0.5).translate(s * (W / 2 - 0.05), 0.045, base - 0.25), timber); }
+  const cols = [0xffc21a, 0x2e7dd7, 0x2fb35a, 0xe23b3b, 0x8a4fd1, 0x111111, 0xf2f2f2], hm = cols.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.7 })), mine = finM(mats.foam);
+  let seed = 11; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const hold = (m, u, v, kind, sz, rot) => { // a hold on the face at (u along the width, v up the face): a jug, a crimp, a sloper or a pinch
+    let g; if (kind === 0) g = new THREE.SphereGeometry(1, 14, 10, 0, 6.3, 0, 1.9).scale(sz * 1.1, sz * 0.75, sz * 0.7); // a jug: a deep round lip
+    else if (kind === 1) g = new RoundedBoxGeometry(sz * 1.6, sz * 0.35, sz * 0.45, 2, sz * 0.12); // a crimp: a thin edge
+    else if (kind === 2) g = new THREE.SphereGeometry(1, 16, 10, 0, 6.3, 0, Math.PI / 2 + 0.15).scale(sz * 1.3, sz * 0.45, sz * 1.3); // a sloper: a wide low dome, its rim into the face
+    else g = new RoundedBoxGeometry(sz * 0.6, sz * 1.4, sz * 0.6, 2, sz * 0.2); // a pinch
+    if (kind === 0 || kind === 2) g.rotateX(Math.PI / 2); g.rotateZ(rot); g.translate(u, v, 0.009 + (kind === 1 ? sz * 0.22 : 0));
+    wm(g, m); };
+  const nx = Math.max(2, Math.floor(W / 0.2) - 1), ny = Math.max(2, Math.floor(Lw / 0.2) - 1), used = new Set();
+  for (let i = 0; i < Math.round(W * Lw * 3.2); i++) { const ix = Math.floor(rnd() * nx), iy = Math.floor(rnd() * ny), key = ix + ',' + iy; if (used.has(key)) continue; used.add(key); hold(hm[Math.floor(rnd() * cols.length)], -W / 2 + 0.2 + ix * 0.2, 0.15 + iy * 0.2, Math.floor(rnd() * 4), 0.05 + rnd() * 0.06, rnd() * 6.3); } // the set: holds all over in seven colours
+  for (let j = 0, u = -W * 0.25; j < Math.round(Lw / 0.42); j++) { u = clamp(u + (rnd() - 0.45) * 0.5, -W / 2 + 0.25, W / 2 - 0.25); hold(mine, u, 0.25 + j * 0.42, j % 4 === 3 ? 2 : j % 2, 0.07 + rnd() * 0.03, rnd() * 6.3); } // one problem in my colour, start to top
+  for (let k = 0; k < Math.max(1, Math.round(W / 1.6)); k++) { const vu = -W / 2 + 0.6 + rnd() * (W - 1.2), vv = Lw * (0.3 + rnd() * 0.45), s = 0.28 + rnd() * 0.18, g = new THREE.TetrahedronGeometry(s, 0); g.scale(1.2, 1, 0.55); g.rotateZ(rnd() * 6.3); g.translate(vu, vv, 0.009 + s * 0.28); wm(g, hm[(k + 3) % cols.length]); } // a big volume or two
+  { const mz = base + 0.03, md = -mz; own(new RoundedBoxGeometry(W + 0.2, mt, md, 3, 0.04).translate(0, mt / 2, mz / 2), new THREE.MeshStandardMaterial({ color: 0x2a3b55, roughness: 0.9 })); // the crash mat
+    for (const z of [mz * 0.66, mz * 0.33]) own(new THREE.BoxGeometry(W + 0.21, 0.006, 0.01).translate(0, mt - 0.004, z), new THREE.MeshStandardMaterial({ color: 0x1b2638, roughness: 0.9 })); } // its section seams
+}
+NEWK.add('climb'); NEWGEO.climb = climbGeo; DETAIL.climb = [{ ...DR('lean', '오버행 각도', 'Overhang', 0, 30, 15, 5, '°') }];
 NEWK.add('wbenchF'); NEWK.add('wbenchA'); NEWGEO.wbenchF = wbenchGeo; NEWGEO.wbenchA = wbenchGeo; DETAIL.wbenchF = []; DETAIL.wbenchA = [{ ...DR('back', '등받이 각도', 'Back angle', 0, 85, 30, 5, '°') }];
 DETAIL.golfclub = []; DETAIL.hstick = []; DETAIL.puck = []; DETAIL.rink = []; DETAIL.green = [];
 Object.assign(NEWGEO, { golfclub: golfclubGeo, hstick: hstickGeo, puck: puckGeo, rink: rinkGeo, green: greenGeo });
