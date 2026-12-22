@@ -359,3 +359,23 @@ const BOOTH_SEAT = 0.46, BOOTH_DESK = 0.32, boothSeatZ = (D) => Math.min(-D + 0.
 
 NEWK.add('streetlight'); NEWK.add('ledstrip'); NEWK.add('stagelight'); NEWK.add('traffic'); NEWK.add('signb'); NEWK.add('wbanner'); NEWK.add('giftbox'); NEWK.add('rbox'); NEWK.add('swheel'); NEWK.add('pentab'); NEWK.add('rtub'); NEWK.add('fspa'); NEWK.add('hsauna'); NEWK.add('steamer'); NEWK.add('booth');
 Object.assign(NEWGEO, { streetlight: streetlightGeo, ledstrip: ledstripGeo, stagelight: stagelightGeo, traffic: trafficGeo, signb: signbGeo, wbanner: wbannerGeo, giftbox: giftboxGeo, rbox: rboxGeo, swheel: swheelGeo, pentab: pentabGeo, rtub: rtubGeo, fspa: fspaGeo, hsauna: hsaunaGeo, steamer: steamerGeo, booth: boothGeo });
+
+/* a room thermostat for the floor heating boiler: a square wall panel, a lit display with the room and set temperatures across its top, a big turning dial below, a column of buttons either side */
+function thermoWGeo(group, W, D, H) {
+  const own = meshIn(group), body = mats.foam, key = new THREE.MeshStandardMaterial({ color: 0xf4f4f2, roughness: 0.45 }), ink = new THREE.MeshStandardMaterial({ color: 0x55585c, roughness: 0.6 });
+  own(new RoundedBoxGeometry(W, H, D * 0.7, 3, 0.006).translate(0, H / 2, -D * 0.35 - D * 0.3), body); // the back plate on the wall
+  own(new RoundedBoxGeometry(W - 0.004, H - 0.004, D * 0.4, 3, 0.005).translate(0, H / 2, -D * 0.2), body); // the front shell
+  const lw = W * 0.8, lh = H * 0.27, ly = H * 0.74;
+  own(new RoundedBoxGeometry(lw + 0.006, lh + 0.006, 0.002, 2, 0.002).translate(0, ly, 0.0005), new THREE.MeshStandardMaterial({ color: 0x1b1d20, roughness: 0.3 })); // the display's bezel
+  const tx = texOnce('thermoLCD', 512, 200, (x, w, h) => { x.fillStyle = '#e9eef0'; x.fillRect(0, 0, w, h); x.fillStyle = '#16191c'; x.font = 'bold 96px sans-serif'; x.textAlign = 'right'; x.fillText('20.0', 230, 120); x.fillText('25.0', 470, 120); x.font = '30px sans-serif'; x.textAlign = 'left'; x.fillText('°C', 232, 70); x.fillText('°C', 472, 70); x.font = '26px sans-serif'; x.textAlign = 'center'; x.fillText('현재온도  난방', 140, 172); x.fillText('설정온도  난방', 380, 172); x.fillStyle = '#e8641b'; x.beginPath(); x.arc(30, 34, 14, 0, Math.PI * 2); x.fill(); x.strokeStyle = '#16191c'; x.lineWidth = 2; x.beginPath(); x.moveTo(256, 20); x.lineTo(256, 150); x.stroke(); });
+  own(new THREE.PlaneGeometry(lw, lh).translate(0, ly, 0.0016), new THREE.MeshStandardMaterial({ map: tx, emissive: 0xffffff, emissiveIntensity: 0.25, emissiveMap: tx, roughness: 0.3 })); // the display, backlit
+  const dy = H * 0.33, R = W * 0.17;
+  own(new THREE.CylinderGeometry(R * 1.12, R * 1.12, 0.002, 48).rotateX(Math.PI / 2).translate(0, dy, 0.001), ink); // the ring round the dial
+  own(new THREE.CylinderGeometry(R, R * 1.02, 0.012, 48).rotateX(Math.PI / 2).translate(0, dy, 0.006), key); // the turning dial
+  own(new THREE.CylinderGeometry(R * 0.55, R * 0.55, 0.001, 40).rotateX(Math.PI / 2).translate(0, dy, 0.0125), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 })); // its press-to-confirm centre
+  for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) own(new RoundedBoxGeometry(W * 0.22, H * 0.075, 0.004, 2, 0.0015).translate(sx * W * 0.34, H * 0.48 - i * H * 0.14, 0.002), key); // the buttons, three a side
+  own(new THREE.BoxGeometry(0.008, 0.0012, 0.001).translate(-R * 1.5, dy + R * 1.05, 0.0012), ink); own(new THREE.BoxGeometry(0.008, 0.0012, 0.001).translate(R * 1.5, dy + R * 1.05, 0.0012), ink); own(new THREE.BoxGeometry(0.0012, 0.008, 0.001).translate(R * 1.5, dy + R * 1.05, 0.0012), ink); // the − and + either side of the dial
+  group.userData.ctrlPt = new V3(0, dy, 0.012); // the finger on the dial
+}
+DETAIL.thermoW = [];
+NEWK.add('thermoW'); NEWGEO.thermoW = thermoWGeo;
