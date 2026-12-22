@@ -1731,6 +1731,8 @@ function displayGeo(group, W, D, H) {
     const lh = 0.3, t = 0.02, X = kit(group, TOP_MAT.wood), lean = 0.12;
     for (const sx of [-1, 1]) X.rod(new V3(sx * (W / 2 - 0.04), 0, -0.02), new V3(sx * (W / 2 - 0.06), lh + 0.02, -0.06), 0.017);
     const g = new THREE.Group(); g.position.set(0, lh, -0.06); g.rotation.x = -lean; group.add(g); const og = meshIn(g), ph = H - lh;
+    for (const sx of [-1, 1]) { const tp = new V3(sx * (W / 2 - 0.05), ph * 0.72, -0.13).applyEuler(g.rotation).add(g.position); X.rod(tp, new V3(sx * (W / 2 - 0.05), 0, Math.min(tp.z - 0.3, -D + 0.02)), 0.015); } // the back legs: from behind the panel down to the floor, so it stands as an A-frame
+    { const y = 0.25, zb = -0.06 - lh * 0 ; const tpz = new V3(0, ph * 0.72, -0.13).applyEuler(g.rotation).add(g.position).z, fz = Math.min(tpz - 0.3, -D + 0.02), z = tpz + (fz - tpz) * (1 - y / (lh + ph * 0.72 * Math.cos(lean))); X.rod(new V3(-(W / 2 - 0.05), y, z), new V3(W / 2 - 0.05, y, z), 0.01); } // a stretcher between them
     og(new THREE.BoxGeometry(W - 0.04, ph, 0.012).translate(0, ph / 2, -0.12), m); for (const sx of [-1, 1]) og(new THREE.BoxGeometry(t, ph, 0.13).translate(sx * (W / 2 - t / 2), ph / 2, -0.065), m);
     for (let i = 0; i < 3; i++) { const y = 0.02 + ph * i / 3; og(new THREE.BoxGeometry(W - 0.04, 0.02, 0.12).translate(0, y, -0.06), m); og(new THREE.BoxGeometry(W - 0.04, 0.035, 0.012).translate(0, y + 0.02, -0.002), m); mags(og, -W / 2 + 0.04, W / 2 - 0.04, y + 0.01, -0.1, Math.min(0.26, ph / 3 - 0.06), 0.08, P, 3); } // the ledges, their lips, magazines
     return; }

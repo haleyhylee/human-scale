@@ -788,7 +788,7 @@ const FAMILIES = {
   dishwash: { ko: '식기세척기', en: 'Dishwasher', sizes: [['dishwasher', '빌트인', 'Built-in'], ['dishwasherT', '탁상형', 'Countertop']] },
   printer3d: { ko: '3D 프린터', en: '3D printer', sizes: [['p3dO', '오픈형', 'Open frame'], ['p3dC', '케이스형', 'Enclosed']] },
   cdplayer: { ko: 'CD 플레이어', en: 'CD player', sizes: [['cdP', '휴대용', 'Portable'], ['cdD', '오디오 데크', 'Hi-fi deck'], ['cdW', '벽걸이', 'Wall']] },
-  display: { ko: '진열대', en: 'Display stand', sizes: [['dispM', '메탈 메쉬', 'Steel mesh'], ['dispW', '벽면 조명', 'Lit wall'], ['dispC', '잡지 칸', 'Cubbies'], ['dispE', '잡지꽂이', 'Magazine stand'], ['dispA', '아크릴 벽걸이', 'Clear pockets']] },
+  display: { ko: '진열대', en: 'Display stand', sizes: [['dispW', '벽면 조명', 'Lit wall'], ['dispM', '메탈 메쉬', 'Steel mesh'], ['dispC', '잡지 칸', 'Cubbies'], ['dispE', '잡지꽂이', 'Magazine stand'], ['dispA', '아크릴 벽걸이', 'Clear pockets']] },
   parcel: { ko: '택배박스', en: 'Parcel box', last: 'parcel4', sizes: [['parcel1', '1호', 'No.1'], ['parcel2', '2호', 'No.2'], ['parcel3', '3호', 'No.3'], ['parcel4', '4호', 'No.4'], ['parcel5', '5호', 'No.5'], ['parcel6', '6호', 'No.6'], ['parcel7', '7호', 'No.7']] },
   laptop: { ko: '노트북', en: 'Laptop', sizes: [['macbook', '13인치', '13"'], ['macbook15', '15인치', '15"'], ['macbook17', '17인치', '17"']] },
   keyboard: { ko: '키보드', en: 'Keyboard', sizes: [['keyboard', '풀배열', 'Full size'], ['keyboardTkl', '텐키리스', 'Tenkeyless']] },
