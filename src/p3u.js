@@ -275,13 +275,13 @@ DETAIL.sauna = [MAT_ROW];
 
 /* a free-standing ballet barre: two T-footed posts carrying a double rail, the upper at the control height, the lower 20 cm under it */
 function barreGeo(group, W, D, H) {
-  const own = meshIn(group), cz = -D / 2, top = Math.min(H - 0.02, Math.max(0.6, (S.ctrl || 1000) / 1000)), low = top - 0.2, steel = new THREE.MeshStandardMaterial({ color: 0x2c2e31, roughness: 0.5, metalness: 0.5 }), px = W / 2 - 0.12;
+  const own = meshIn(group), cz = -D / 2, top = Math.min(H - 0.02, Math.max(0.6, (S.ctrl || 1000) / 1000)), low = top - 0.2, steel = frameMat(new THREE.MeshStandardMaterial({ color: 0x2c2e31, roughness: 0.5, metalness: 0.5 })), px = W / 2 - 0.12;
   for (const s of [-1, 1]) { own(rodGeo(new V3(s * px, 0.03, cz), new V3(s * px, top + 0.03, cz), 0.022, 18), steel); own(new RoundedBoxGeometry(0.06, 0.03, D, 2, 0.01).translate(s * px, 0.015, cz), steel);
     for (const y of [top, low]) own(new RoundedBoxGeometry(0.05, 0.05, 0.07, 2, 0.012).translate(s * px, y, cz), steel); } // the posts, feet and rail brackets
   for (const y of [top, low]) own(new THREE.CylinderGeometry(0.0145, 0.0145, W, 24).rotateZ(Math.PI / 2).translate(0, y, cz), mats.foam); // the rails
   group.userData.ctrlPt = new V3(0, top, cz);
 }
-DETAIL.barre = [MAT_ROW];
+DETAIL.barre = [MAT_ROW, FRAME_ROW('same', 'def')];
 /* a gym vaulting box: stacked wooden tiers narrowing upward, hand holes in their sides, a padded canvas top */
 function vaultGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, top = new THREE.MeshStandardMaterial({ color: 0xf1ede4, roughness: 0.95 }), pad = 0.14, n = Math.max(2, Math.round((H - pad) / 0.11)), th = (H - pad) / n;
@@ -293,7 +293,7 @@ function vaultGeo(group, W, D, H) {
 DETAIL.vault = [MAT_ROW];
 /* high-jump stands: two weighted uprights with pegs, the crossbar at the control height, the landing mat behind */
 function hjumpGeo(group, W, D, H) {
-  const own = meshIn(group), bar = Math.min(H - 0.05, Math.max(0.5, +(dv('hjBar') ?? 1500) / 1000)), steel = new THREE.MeshStandardMaterial({ color: 0xd8dbde, roughness: 0.35, metalness: 0.5 }), mat = new THREE.MeshStandardMaterial({ color: 0x2b4a8c, roughness: 0.9 });
+  const own = meshIn(group), bar = Math.min(H - 0.05, Math.max(0.5, +(dv('hjBar') ?? 1500) / 1000)), steel = frameMat(new THREE.MeshStandardMaterial({ color: 0xd8dbde, roughness: 0.35, metalness: 0.5 })), mat = new THREE.MeshStandardMaterial({ color: 0x2b4a8c, roughness: 0.9 });
   const px = W / 2 - 0.1, zb = -0.25;
   for (const s of [-1, 1]) { own(new RoundedBoxGeometry(0.4, 0.04, 0.4, 2, 0.01).translate(s * px, 0.02, zb), darkM()); own(new THREE.BoxGeometry(0.04, H - 0.04, 0.04).translate(s * px, 0.04 + (H - 0.04) / 2, zb), steel);
     for (let y = 0.6; y < H - 0.05; y += 0.1) own(new THREE.BoxGeometry(0.004, 0.004, 0.044).translate(s * (px - 0.0205), y, zb), darkM()); // the height marks
@@ -302,10 +302,10 @@ function hjumpGeo(group, W, D, H) {
   const mw = Math.min(W - 0.3, 5), md = Math.max(0.5, D - 0.65); own(new RoundedBoxGeometry(mw, 0.7, md, 3, 0.06).translate(0, 0.35, -0.6 - md / 2), mat); // the landing mat
   group.userData.ctrlPt = new V3(0, bar + 0.015, zb);
 }
-DETAIL.hjump = [DR('hjBar', '바 높이 (mm)', 'Bar height (mm)', 800, 2450, 1500), MAT_ROW];
+DETAIL.hjump = [DR('hjBar', '바 높이 (mm)', 'Bar height (mm)', 800, 2450, 1500), MAT_ROW, FRAME_ROW('same', 'def')];
 /* a pull-up station: two posts on splayed feet, a bar across the top with angled end grips, dip handles and a back pad lower down */
 function pullupGeo(group, W, D, H) {
-  const own = meshIn(group), cz = -D * 0.6, px = W / 2 - 0.04, steel = new THREE.MeshStandardMaterial({ color: 0x232527, roughness: 0.45, metalness: 0.5 }), grip = new THREE.MeshStandardMaterial({ color: 0x111112, roughness: 0.85 });
+  const own = meshIn(group), cz = -D * 0.6, px = W / 2 - 0.04, steel = frameMat(new THREE.MeshStandardMaterial({ color: 0x232527, roughness: 0.45, metalness: 0.5 })), grip = new THREE.MeshStandardMaterial({ color: 0x111112, roughness: 0.85 });
   for (const s of [-1, 1]) { own(new RoundedBoxGeometry(0.06, 0.06, D, 2, 0.01).translate(s * px, 0.03, -D / 2), steel); own(new THREE.BoxGeometry(0.06, H - 0.06, 0.06).translate(s * px, 0.06 + (H - 0.06) / 2, cz), steel);
     own(rodGeo(new V3(s * px, 0.06, -0.06), new V3(s * px, H * 0.45, cz + 0.03), 0.02), steel); // the brace
     own(rodGeo(new V3(s * px, 1.15, cz), new V3(s * (px - 0.03), 1.15, cz + 0.32), 0.02), steel); own(new THREE.CylinderGeometry(0.019, 0.019, 0.14, 16).rotateX(Math.PI / 2).translate(s * (px - 0.03), 1.15, cz + 0.26), grip); // the dip handles
@@ -314,7 +314,7 @@ function pullupGeo(group, W, D, H) {
   own(new RoundedBoxGeometry(2 * px - 0.06, 0.32, 0.06, 2, 0.02).translate(0, 1.0, cz - 0.04), mats.foam); own(new RoundedBoxGeometry(2 * px - 0.06, 0.22, 0.06, 2, 0.02).translate(0, 1.3, cz - 0.04), mats.foam); // back pads
   group.userData.ctrlPt = new V3(0, H - 0.03, cz);
 }
-DETAIL.pullup = [MAT_ROW];
+DETAIL.pullup = [MAT_ROW, FRAME_ROW('same', 'def')];
 
 /* a motor yacht: a white hull with a pointed bow, a swim platform at the stern, a cockpit sunk behind the cabin with the helm at its front, the cabin with a raked windscreen and a dark window band, rails along the foredeck. The person stands at the wheel in the cockpit */
 const YACHT = { sole: 1.0, gun: 1.6, plat: 0.6, cock: 3.4 }; // the cockpit floor and the gunwale off the waterline floor, the swim platform's depth and where the cockpit ends (m from the stern)

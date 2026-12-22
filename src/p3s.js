@@ -571,7 +571,7 @@ DETAIL.bookcase = [{ k: 'bshelf', ko: '단 수', en: 'Tiers', opts: [[3, '3단',
 /* magazine racks: a chrome X frame holding a clear sheet, a leather sling on crossed legs, a ladder rack leaning on the wall, a tiered wire stand,
    an arched board with two ledges, a cabinet of slanted cubbies over drawers. Magazines in each */
 function magrackGeo(group, W, D, H) {
-  const own = meshIn(group), st = S.style || 'sling', cz = -D / 2, ch = steelM(), X = kit(group, st === 'wire' ? mats.foam : ch);
+  const own = meshIn(group), st = S.style || 'sling', cz = -D / 2, ch = frameMat(steelM()), X = kit(group, st === 'wire' ? frameMat(mats.foam) : ch);
   if (st === 'xframe' || st === 'sling') {
     const a = Math.atan2(H, D * 0.5), L = Math.hypot(H, D * 0.5); // two rectangular loops crossing in an X (seen from the side)
     for (const s of [-1, 1]) { const b0 = new V3(0, 0.006, cz + s * D / 2), t0 = new V3(0, H, cz - s * D * 0.08); for (const x of [-W / 2, W / 2]) X.rod(new V3(x, b0.y, b0.z), new V3(x, t0.y, t0.z), 0.006); X.rod(new V3(-W / 2, b0.y, b0.z), new V3(W / 2, b0.y, b0.z), 0.006); X.rod(new V3(-W / 2, t0.y, t0.z), new V3(W / 2, t0.y, t0.z), 0.006); }
@@ -613,7 +613,7 @@ function magrackGeo(group, W, D, H) {
   for (let r = 0; r < rows; r++) { const y0 = dh + t + r * rh; K.box(W - 2 * t, t, D, 0, y0 - t / 2, cz, 0, 0.001); for (let c = 1; c < cols; c++) K.box(t, rh, D - 0.006, -W / 2 + t + c * cw, y0 + rh / 2, cz, 0, 0.001);
     for (let c = 0; c < cols; c++) { const x = -W / 2 + t + (c + 0.5) * cw, ph = rh - 0.03; const g = new THREE.Group(); g.position.set(x, y0 + 0.004, -0.03); g.rotation.x = -fa; group.add(g); meshIn(g)(new THREE.BoxGeometry(cw - 0.02, ph, 0.01).translate(0, ph / 2, -0.005), panel); const m = magazine(meshIn(g), cw * 0.62, ph * 0.78, 0.005, r * cols + c); m.position.set(0, ph * 0.5, 0.003); } }
 }
-DETAIL.magrack = [MAT_ROW];
+DETAIL.magrack = [MAT_ROW, FRAME_ROW('same', 'def')];
 
 /* a wall clock: a round or square case, a printed dial, hour and minute hands and a red seconds hand */
 function wclockGeo(group, W, D, H) {
