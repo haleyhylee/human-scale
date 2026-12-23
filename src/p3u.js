@@ -983,7 +983,7 @@ GRIP_LAYS.fishrod = (W, D, H) => ({ hw: 0.024, hd: 0.024, hc: 0.3 }); // the fis
 /* a cast: from ready (rod up at 55° ahead) the rod goes back past upright over the shoulder (the hand up by the ear), loads, then is driven
    forward and stopped at about 30°, the lure let go at 0.44; it flies out on a high arc, ~25 m, and the rod comes down to 20° as the line runs out */
 let FISHC = 0;
-const FISH_K = [[0, 40, -0.34, 0.3], [0.22, 112, 0.2, 0.12], [0.32, 108, 0.2, 0.12], [0.44, 32, -0.12, 0.4], [0.58, 24, -0.28, 0.34], [1, 22, -0.33, 0.3]]; // ready: the hand low in front of the belly, the elbow bent, the rod up at 40° // e, rod elevation (deg), hand up and forward of the shoulder (m, for 1.7 m)
+const FISH_K = [[0, 36, -0.43, 0.25], [0.22, 112, 0.2, 0.12], [0.32, 108, 0.2, 0.12], [0.44, 32, -0.12, 0.4], [0.58, 24, -0.32, 0.32], [1, 22, -0.4, 0.27]]; // ready: the hand low in front of the belly, the elbow bent, the rod up at 40° // e, rod elevation (deg), hand up and forward of the shoulder (m, for 1.7 m)
 const FISH_REL = 0.44, FISH_FAR = 25, FISH_HI = 6;
 function fishPose(e) { let i = 0; while (i < FISH_K.length - 2 && e > FISH_K[i + 1][0]) i++; const a = FISH_K[i], b = FISH_K[i + 1], t = clamp((e - a[0]) / (b[0] - a[0]), 0, 1), u = t * t * (3 - 2 * t); return { el: a[1] + (b[1] - a[1]) * u, up: a[2] + (b[2] - a[2]) * u, fw: a[3] + (b[3] - a[3]) * u }; }
 function fishrodGeo(group, W, D, H) {
