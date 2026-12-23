@@ -842,7 +842,7 @@ const FAMILIES = {
   helmetF: { ko: '헬멧', en: 'Helmet', sizes: [['helmet', '헬멧', 'Helmet'], ['hardhat', '안전모', 'Hard hat']] },
   earF: { ko: '이어폰', en: 'Earphones', sizes: [['airbuds', '무선 이어버드', 'Wireless earbuds'], ['boneph', '골전도', 'Bone-conduction'], ['earhook', '귀걸이형', 'Ear-hook'], ['earbud', '줄이어폰', 'Wired']] },
   micF: { ko: '착용 마이크', en: 'Wearable mic', sizes: [['pinmic', '핀마이크', 'Lavalier'], ['clipmic', '무선 클립', 'Clip-on'], ['headset', '이어마이크', 'Ear-set']] },
-  case: { ko: '무선 이어버드 케이스', en: 'Wireless earbuds', sizes: [['airbuds', '착용', 'Worn'], ['airpods', '세움형 사각', 'Upright square'], ['airpodsR', '세움형 원형', 'Upright round'], ['budsSq', '눕힘형 사각', 'Flat square'], ['budsR', '눕힘형 원형', 'Flat round']] },
+  case: { ko: '무선 이어버드 (케이스)', en: 'Wireless earbuds (case)', sizes: [['airbuds', '착용', 'Worn'], ['airpods', '세움형 사각', 'Upright square'], ['airpodsR', '세움형 원형', 'Upright round'], ['budsSq', '눕힘형 사각', 'Flat square'], ['budsR', '눕힘형 원형', 'Flat round']] },
   pillow: { ko: '쿠션', en: 'Cushion', sizes: [['pillowSq', '정사각 45×45', 'Square 45×45'], ['pillowL', '롱 35×90', 'Long 35×90']] },
   mouse: { ko: '마우스', en: 'Mouse', sizes: [['mouseG', '게이밍', 'Gaming'], ['mouseV', '버티컬', 'Vertical']] },
   tv: { ko: 'TV', en: 'TV', last: 'tv65', sizes: [['tv32', '32인치', '32"'], ['tv43', '43인치', '43"'], ['tv50', '50인치', '50"'], ['tv55', '55인치', '55"'], ['tv65', '65인치', '65"'], ['tv75', '75인치', '75"'], ['tv85', '85인치', '85"'], ['tv98', '98인치', '98"'], ['tv115', '115인치', '115"']] },
