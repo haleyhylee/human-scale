@@ -2030,3 +2030,51 @@ function spongeGeo(group, W, D, H) {
 DETAIL.sponge = [];
 Object.assign(NEWGEO, { sponge: spongeGeo }); NEWK.add('sponge');
 GRIP_LAYS.sponge = (W, D, H) => ({ hw: W * 0.9, hd: D * 0.94, hc: H / 2 });
+
+/* a hospital blood pressure monitor of the arm-in kind: a tabletop housing with a padded tunnel tipped up toward the back that the bare upper arm
+   slides into, an elbow rest in front of it, a tilted panel on top with the readout (SYS, DIA, pulse), a big start key and a stop key, and a printer slot */
+function bpmHGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, body = mats.foam, white = new THREE.MeshStandardMaterial({ color: 0xf2f2f0, roughness: 0.45 }), dark = new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.55 }), cuff = new THREE.MeshStandardMaterial({ color: 0x3a4250, roughness: 0.95, side: THREE.DoubleSide });
+  const f0 = -0.1, fH = H - 0.09, dd = 0.22, f1 = f0 - dd, ty = 0.13, rh = 0.085, ro = 0.1, rr = 0.03; // the front block's face, its height and depth, the arm hole
+  { const sh = new THREE.Shape(), w2 = W / 2; sh.moveTo(-w2, 0); sh.lineTo(w2, 0); sh.lineTo(w2, fH - rr); sh.quadraticCurveTo(w2, fH, w2 - rr, fH); sh.lineTo(-w2 + rr, fH); sh.quadraticCurveTo(-w2, fH, -w2, fH - rr); sh.closePath();
+    const hole = new THREE.Path(); hole.absarc(0, ty, rh, 0, Math.PI * 2, true); sh.holes.push(hole);
+    own(new THREE.ExtrudeGeometry(sh, { depth: dd, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006, bevelSegments: 3, curveSegments: 40 }).translate(0, 0, f1), body); } // the front block, an arm hole right through it
+  own(trProf([[f1 + 0.002, 0], [f1 + 0.002, fH], [-D + 0.07, H], [-D, H], [-D, 0]], W, 0.02, false), body); // behind it the housing, its top sloping up to the back
+  own(new THREE.CylinderGeometry(rh - 0.009, rh - 0.009, dd + 0.004, 48, 1, true).rotateX(Math.PI / 2).translate(0, ty, f1 + dd / 2), new THREE.MeshStandardMaterial({ color: 0x3a4250, roughness: 0.95, side: THREE.DoubleSide })); // the cuff lining the hole
+  own(new THREE.CircleGeometry(rh, 40).translate(0, ty, f1 + 0.004), new THREE.MeshStandardMaterial({ color: 0x23272e, roughness: 1 })); // its dark far end
+  own(new THREE.TorusGeometry(rh + 0.008, 0.01, 12, 48).translate(0, ty, f0 + 0.004), white); own(new THREE.RingGeometry(rh + 0.016, ro + 0.02, 48).translate(0, ty, f0 + 0.0065), white); // the soft white mouth and its trim
+  own(new RoundedBoxGeometry(W * 0.5, 0.025, 0.1, 3, 0.01).translate(0, 0.0125, f0 + 0.05), new THREE.MeshStandardMaterial({ color: 0x4a4d52, roughness: 0.9 })); // the elbow rest before it
+  const sx0 = f1, sy0 = fH, sx1 = -D + 0.07, sl = Math.atan2(H - fH, sx0 - sx1), pan = new THREE.Group(); pan.position.set(0, (sy0 + H) / 2, (sx0 + sx1) / 2).addScaledVector(new V3(0, Math.cos(sl), Math.sin(sl)), 0.021); pan.rotation.x = sl; group.add(pan); const op = meshIn(pan), pl = Math.hypot(H - fH, sx0 - sx1);
+  op(new RoundedBoxGeometry(W * 0.86, 0.004, pl * 0.86, 2, 0.002), dark); // the panel
+  const lcd = texOnce('bpmHLcd', 256, 128, (x, w, h) => { x.fillStyle = '#c7d6c9'; x.fillRect(0, 0, w, h); x.fillStyle = '#1f2a22'; x.font = '700 54px sans-serif'; x.textAlign = 'right'; x.fillText('118', 92, 70); x.fillText('76', 172, 70); x.fillText('68', 244, 70); x.font = '600 20px sans-serif'; x.fillText('SYS', 92, 104); x.fillText('DIA', 172, 104); x.fillText('PUL', 244, 104); });
+  op(new THREE.PlaneGeometry(W * 0.5, pl * 0.5).rotateX(-Math.PI / 2).translate(-W * 0.12, 0.0025, -pl * 0.1), new THREE.MeshStandardMaterial({ map: lcd, roughness: 0.3 })); // the readout
+  op(new THREE.CylinderGeometry(0.017, 0.017, 0.008, 32).translate(W * 0.28, 0.004, -pl * 0.12), new THREE.MeshStandardMaterial({ color: 0x2f9a57, roughness: 0.4 })); op(new THREE.CylinderGeometry(0.011, 0.011, 0.007, 28).translate(W * 0.28, 0.004, pl * 0.22), new THREE.MeshStandardMaterial({ color: 0xc8402f, roughness: 0.4 })); // start (green) and stop (red)
+  op(new RoundedBoxGeometry(W * 0.4, 0.003, 0.008, 2, 0.001).translate(-W * 0.12, 0.002, pl * 0.33), dark); // the printer slot
+  const sp = new V3(W * 0.28, 0.009, -pl * 0.12).applyEuler(pan.rotation).add(pan.position); group.userData.ctrlPt = sp; // the start key
+}
+DETAIL.bpmH = [];
+/* an AED in its wall cabinet: a box with a clear door hinged at the left, a green sign above with a heart and a lightning bolt, the defibrillator inside
+   on a shelf (a carry handle on top, its lid with the pads drawn on it, a round shock key). On Play the door is pulled open by its handle */
+function aedGeo(group, W, D, H) {
+  const own = meshIn(group), body = mats.foam, dark = new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.5 }), green = new THREE.MeshStandardMaterial({ color: 0x14955a, roughness: 0.45 }), wht = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
+  const sH = 0.09, bH = H - sH, t = 0.012; // the sign's height, the box below it
+  own(new RoundedBoxGeometry(W, t, D, 2, 0.004).translate(0, t / 2, -D / 2), body); own(new RoundedBoxGeometry(W, t, D, 2, 0.004).translate(0, bH - t / 2, -D / 2), body); for (const sx of [-1, 1]) own(new RoundedBoxGeometry(t, bH, D, 2, 0.004).translate(sx * (W / 2 - t / 2), bH / 2, -D / 2), body); own(new THREE.BoxGeometry(W - 2 * t, bH - 2 * t, 0.006).translate(0, bH / 2, -D + 0.003), body); // the box, open at the front
+  own(new RoundedBoxGeometry(W, sH, D * 0.6, 3, 0.01).translate(0, bH + sH / 2, -D * 0.3), green); // the sign
+  { const hs = new THREE.Shape(), s = sH * 0.36; hs.moveTo(0, -s); hs.bezierCurveTo(-s * 1.6, -s * 0.1, -s * 1.1, s * 1.2, 0, s * 0.45); hs.bezierCurveTo(s * 1.1, s * 1.2, s * 1.6, -s * 0.1, 0, -s); own(new THREE.ShapeGeometry(hs, 16).translate(-W * 0.22, bH + sH / 2, 0.0015), wht);
+    const bs = new THREE.Shape(); bs.moveTo(s * 0.15, s * 0.6); bs.lineTo(-s * 0.35, -s * 0.05); bs.lineTo(-s * 0.02, -s * 0.05); bs.lineTo(-s * 0.2, -s * 0.65); bs.lineTo(s * 0.35, s * 0.08); bs.lineTo(s * 0.02, s * 0.08); bs.closePath(); own(new THREE.ShapeGeometry(bs).translate(-W * 0.22, bH + sH / 2, 0.002), green);
+    const lab = texOnce('aedLab', 256, 64, (x, w, h) => { x.fillStyle = '#14955a'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.font = '700 40px sans-serif'; x.textAlign = 'center'; x.fillText('AED', w / 2, 46); }); own(new THREE.PlaneGeometry(W * 0.45, sH * 0.6).translate(W * 0.15, bH + sH / 2, 0.0012), new THREE.MeshBasicMaterial({ map: lab })); } // a white heart with a bolt, and the letters
+  own(new THREE.BoxGeometry(W - 2 * t - 0.01, 0.01, D - 0.03).translate(0, 0.04, -D / 2 - 0.01), dark); // the shelf
+  const aw = Math.min(0.27, W - 0.07), ah = Math.min(0.24, bH - 0.12), ad = Math.min(0.09, D - 0.06), ay = 0.045, az = -D + 0.01 + ad / 2, unit = new THREE.MeshStandardMaterial({ color: 0xe8eae6, roughness: 0.5 });
+  own(new RoundedBoxGeometry(aw, ah, ad, 4, 0.02).translate(0, ay + ah / 2, az), unit); own(new RoundedBoxGeometry(aw * 0.96, ah * 0.7, 0.006, 3, 0.004).translate(0, ay + ah * 0.42, az + ad / 2), green); // the defibrillator, its green lid
+  own(new THREE.TorusGeometry(0.035, 0.008, 10, 24, Math.PI).translate(0, ay + ah + 0.002, az), dark); // its carry handle
+  own(new THREE.CylinderGeometry(0.014, 0.014, 0.006, 28).rotateX(Math.PI / 2).translate(aw * 0.3, ay + ah * 0.85, az + ad / 2 + 0.002), new THREE.MeshStandardMaterial({ color: 0xd9352b, roughness: 0.4 })); // the shock key
+  for (const [x, y, a] of [[-aw * 0.14, ay + ah * 0.52, 0.3], [aw * 0.16, ay + ah * 0.3, -0.2]]) own(new RoundedBoxGeometry(0.06, 0.04, 0.002, 2, 0.006).rotateZ(a).translate(x, y, az + ad / 2 + 0.0045), wht); // the pads drawn on its lid
+  const door = new THREE.Group(); door.position.set(-W / 2 + 0.004, 0, 0.002); group.add(door); const od = meshIn(door);
+  od(new THREE.BoxGeometry(W - 0.008, bH - 0.008, 0.004).translate(W / 2 - 0.004, bH / 2, 0), new THREE.MeshPhysicalMaterial({ color: 0xeef6f8, roughness: 0.05, transmission: 0.9, transparent: true, opacity: 0.25, depthWrite: false })); // the clear door
+  od(new RoundedBoxGeometry(0.018, 0.09, 0.022, 2, 0.006).translate(W - 0.03, bH * 0.5, 0.012), dark); // its pull
+  for (const y of [0.05, bH - 0.05]) own(new THREE.CylinderGeometry(0.005, 0.005, 0.03, 12).translate(-W / 2 + 0.006, y, 0.004), dark); // the hinges
+  group.userData.canopy = { set: (e) => { door.rotation.y = -1.6 * e; }, dur: 1 };
+  group.userData.ctrlPt = new V3(W / 2 - 0.03, bH * 0.5, 0.024); // the door's pull
+}
+DETAIL.aed = [];
+Object.assign(NEWGEO, { bpmH: bpmHGeo, aed: aedGeo }); for (const k of ['bpmH', 'aed']) NEWK.add(k);
