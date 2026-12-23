@@ -67,7 +67,7 @@ function kind() {
   if (['headphone', 'earbud', 'glasses', 'sunglasses', 'helmet', 'cap'].includes(S.shape)) return 'worn';
   if (S.look === 'window') return 'window';
   if (WALL_ONLY.includes(S.look)) return 'wallonly'; // fixed to a wall: nowhere else
-  if (S.look === 'ledmask' || S.look === 'vr' || S.look === 'cross' || (['medal', 'pinmic', 'headset', 'boneph', 'earhook', 'earbud'].includes(S.look) && S.source === 'box')) return 'worn';
+  if (S.look === 'ledmask' || S.look === 'vr' || S.look === 'cross' || (['medal', 'pinmic', 'headset', 'boneph', 'earhook', 'earbud', 'earpiece'].includes(S.look) && S.source === 'box')) return 'worn';
   if (S.look === 'mouse') return 'mouse';
   if (S.look === 'monitor') return 'monitor';
   if (S.look === 'tv') return 'tv';
@@ -2853,6 +2853,7 @@ function buildProduct() {
   else if (S.look === 'boneph' && S.shape === 'box') bonePhGeo(holder, W, D, Hh);
   else if (S.look === 'earhook' && S.shape === 'box') earHookGeo(holder, W, D, Hh);
   else if (S.look === 'earbud' && S.shape === 'box') wiredBudGeo(holder, W, D, Hh);
+  else if (S.look === 'earpiece' && S.shape === 'box') earpieceGeo(holder, W, D, Hh);
   else if (S.look === 'racket' && S.shape === 'box') racketGeo(holder, W, D, Hh);
   else if (S.look === 'crate' && S.shape === 'box') crateGeo(holder, W, D, Hh);
   else if (S.look === 'phonebooth' && S.shape === 'box') phoneBoothGeo(holder, W, D, Hh);
@@ -4222,6 +4223,22 @@ function clearOfBody(group, pts, gap = 0.003) {
   ms.forEach((m, i) => { m.material.side = sides[i]; }); return out;
 }
 const cordOff = (group, curve, n = 48, gap = 0.003) => new THREE.CatmullRomCurve3(clearOfBody(group, curve.getPoints(n), gap)); // a cord's curve, kept off the body
+/* a receive-only earpiece (the kind security staff wear with a radio): a clear ear-mould in the right ear, a clear tube from it down behind the ear,
+   a coiled section down the side of the neck, then a thin cable from the little speaker at its end down inside the collar to the radio */
+function earpieceGeo(group, W, D, H) {
+  const own = meshIn(group), E = earOf(headA()), hh = E.hh, s = -1, c = E.canal(s);
+  const clear = new THREE.MeshPhysicalMaterial({ color: 0xe8f0f2, roughness: 0.08, transmission: 0.6, transparent: true, opacity: 0.55, thickness: 0.002 });
+  const mould = c.clone().add(new V3(s * 0.004, 0, 0.002)); own(new THREE.SphereGeometry(0.0075, 20, 14).scale(0.75, 1, 0.9).translate(mould.x, mould.y, mould.z), clear); // the ear-mould in the bowl of the ear
+  own(new THREE.CylinderGeometry(0.003, 0.0035, 0.008, 12).rotateZ(Math.PI / 2).translate(c.x - s * 0.001, c.y, c.z), clear); // its nozzle into the canal
+  const top = new V3(s * E.hw * 1.12, 0.02 * hh, -0.04 * hh), behind = new V3(s * E.hw * 1.05, -0.2 * hh, -0.12 * hh), c0 = new V3(s * E.hw * 0.92, -0.42 * hh, -0.12 * hh);
+  own(new THREE.TubeGeometry(cordOff(group, new THREE.CatmullRomCurve3([mould.clone().add(new V3(s * 0.004, 0.004, -0.004)), top, behind, c0]), 40, 0.003), 40, 0.0017, 8), clear); // the clear tube up over the front of the ear and down behind it
+  const c1 = new V3(s * E.hw * 0.78, -1.02 * hh, -0.06 * hh), turns = 14, R = 0.0045, ax = c1.clone().sub(c0), len = ax.length(); ax.normalize();
+  const u = new V3(1, 0, 0).cross(ax).normalize(), v = ax.clone().cross(u).normalize(), coil = [];
+  for (let i = 0; i <= turns * 16; i++) { const t = i / (turns * 16), a = t * turns * Math.PI * 2; coil.push(c0.clone().addScaledVector(ax, t * len).addScaledVector(u, Math.cos(a) * R).addScaledVector(v, Math.sin(a) * R)); }
+  own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(clearOfBody(group, coil, 0.006)), turns * 32, 0.0013, 6), clear); // the coil down the side of the neck
+  const sp = c1.clone().addScaledVector(ax, 0.012); own(new THREE.CylinderGeometry(0.0045, 0.0045, 0.022, 14).translate(0, 0, 0).applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, ax))).translate(sp.x, sp.y, sp.z), mats.foam); // the little speaker the tube plugs into
+  const end = sp.clone().addScaledVector(ax, 0.012), cab = cordOff(group, new THREE.CatmullRomCurve3([end, new V3(s * E.hw * 0.62, -1.25 * hh, -0.1 * hh), new V3(s * E.hw * 0.5, -1.42 * hh, -0.14 * hh)]), 30, 0.003); own(new THREE.TubeGeometry(cab, 30, 0.0012, 6), mats.foam); // its cable on down inside the collar
+}
 function wiredBudGeo(group, W, D, H) {
   const own = meshIn(group), E = earOf(headA()), wm = mats.foam, hh = E.hh, r = 0.0011;
   const split = new V3(0, -1.4 * hh, 0.12);
@@ -6676,7 +6693,7 @@ function planHands() {
     else if (kind === 'bang') S.plan = { kind: 'bang', hp: objectGrip(HD, { W: 0.05, D: 0.05, H: 0.1 }, true, 0.5).hp }; // a fist round each inflated stick
     else if (kind === 'mitt') S.plan = { kind: 'mitt', hp: MITT_HP() };
     else if (kind === 'guard') S.plan = { kind: 'guard', hp: objectGrip(HD, { W: 0.018, D: 0.018, H: 0.1 }, true, 0.5).hp }; // a fist closed tight inside each glove
-    else if ((S.look === 'mic' || S.look === 'trophy') && S.source === 'box') { const g = heldStem(P); S.plan = objectGrip(HD, { W: g.w, D: g.w, H: P.H }, true, 0.5 - g.hc / P.H); S.plan.swap = false; } // the fist round the handle or the stem
+    else if ((S.look === 'mic' || S.look === 'trophy' || S.look === 'walkie') && S.source === 'box') { const g = heldStem(P); S.plan = objectGrip(HD, { W: g.w, D: g.w, H: P.H }, true, 0.5 - g.hc / P.H); S.plan.swap = false; } // the fist round the handle or the stem
     else if ((S.look === 'syringe' || S.look === 'hfan' || GRIP_LAYS[S.look]) && S.source === 'box') { const g = (GRIP_LAYS[S.look] || (S.look === 'hfan' ? hfanLay : syringeLay))(P.W, P.D, P.H); S.plan = objectGrip(HD, { W: g.hw, D: g.hd, H: P.H }, true, 0.5 - g.hc / P.H); S.plan.swap = false; if (S.look === 'smoke' && S.style === 'candle') S.plan.candle = true; } // the fist round the barrel, round the fan's foot; a candle lighter's index finger crooked on the trigger
     else if (S.look === 'remote' && S.style !== 'pendant' && S.source === 'box') { S.plan = objectGrip(HD, P, false, 0.5 - 0.47); S.plan.swap = false; S.plan.flash = true; S.plan.palm = true; if (S.plan.hp.t) S.plan.hp.t = [deg(6), deg(10)]; } // a TV or AC remote: the fist low on it, the keys clear above the thumb
     else if (S.look === 'tapegun' && S.source === 'box') { const g = tapegunLay(P.W, P.D, P.H); S.plan = objectGrip(HD, { W: g.hw, D: g.hd, H: P.H }, true, 0.5 - g.hc / P.H); S.plan.swap = false; } // the fist round the pistol grip
@@ -7297,8 +7314,8 @@ function dryHold(plan, g, P) {
   return { F: { q: g.F.q.clone().slerp(t.q, d) }, W: g.W.clone().lerp(t.W, d), pole: g.pole.clone().lerp(t.pole, d), hp: g.hp };
 }
 /* a mic up to the lips, a trophy shown in front of the chest: Play */
-const heldStem = (P) => (S.look === 'mic' ? { w: P.W * 0.6, hc: (P.H - P.W) * 0.42 } : (() => { const nb = dv('tbase') === 'off', y0b = nb ? 0.006 * S.scale : P.H * 0.17, hc = y0b + 0.047 * (S.A ? S.A.H / 1.7 : 1), R = Math.min(P.W * 0.3, P.D / 2), r0 = 0.0156 * Math.min(1.6, S.scale), y0 = nb ? 0.006 * S.scale : P.H * 0.17; return { w: 2 * (r0 + (R - r0) * ((hc - y0) / (P.H - y0)) ** 2.2), hc }; })()); // the fist round the trophy's taper, as thick as it is there
-const showing = () => S.source === 'box' && (S.look === 'megaph' || S.look === 'mic' || S.look === 'trophy' || S.look === 'shaver' || S.look === 'magnif' || (S.look === 'fishrod' && S.mode === 'use') || batHeld()) && S.place === 'hand' && !!S.plan && S.plan.kind === 'grip';
+const heldStem = (P) => (S.look === 'walkie' ? { w: (P.W + P.D) / 2, hc: P.H * 0.62 * 0.2 } : S.look === 'mic' ? { w: P.W * 0.6, hc: (P.H - P.W) * 0.42 } : (() => { const nb = dv('tbase') === 'off', y0b = nb ? 0.006 * S.scale : P.H * 0.17, hc = y0b + 0.047 * (S.A ? S.A.H / 1.7 : 1), R = Math.min(P.W * 0.3, P.D / 2), r0 = 0.0156 * Math.min(1.6, S.scale), y0 = nb ? 0.006 * S.scale : P.H * 0.17; return { w: 2 * (r0 + (R - r0) * ((hc - y0) / (P.H - y0)) ** 2.2), hc }; })()); // the fist round the trophy's taper, as thick as it is there
+const showing = () => S.source === 'box' && (S.look === 'megaph' || S.look === 'mic' || S.look === 'walkie' || S.look === 'trophy' || S.look === 'shaver' || S.look === 'magnif' || (S.look === 'fishrod' && S.mode === 'use') || batHeld()) && S.place === 'hand' && !!S.plan && S.plan.kind === 'grip';
 function holdAt(plan, Xp, Yp, Zp, pp, at) { // the hand that puts product point pp (product frame) at 'at' (body frame), the product turned to Xp Yp Zp
   const O = at.clone().addScaledVector(Xp, -pp.x).addScaledVector(Yp, -pp.y).addScaledVector(Zp, -pp.z);
   const Mh = new THREE.Matrix4().makeBasis(Xp, Yp, Zp).setPosition(O).multiply(handToProduct(plan).invert()), W = new V3(), q = new THREE.Quaternion();
@@ -7335,6 +7352,11 @@ function showGoal(plan, P) {
     const g0 = new V3(S.A.hd.palmT / 2 + 0.015 * S.scale, 0.6 * S.A.hd.palmLen, 0).applyMatrix4(Mi), sh = Math.sign(P.shR.x) === Math.sign(side.x) ? P.shR : P.shL;
     const at = new V3(sh.x * b.x, sh.y, sh.z).addScaledVector(UP, b.up * k).addScaledVector(fwd, b.fw * k);
     return holdAt(plan, Xp, Yp, Zp, new V3(0, g0.y, -D3.D / 2), at); }
+  if (S.look === 'walkie') { // a radio held by its lower end up in front of the mouth: upright, its front (speaker and mic) turned to the face, a hand's width off it, to listen and talk
+    const Yp = UP.clone().addScaledVector(fwd, -0.12).normalize(), Zp = fwd.clone().negate().addScaledVector(Yp, fwd.dot(Yp)).normalize().addScaledVector(side, 0.25).normalize(), Xp = new V3().crossVectors(Yp, Zp).normalize(), Z2 = new V3().crossVectors(Xp, Yp);
+    const at = mouthPoint(P).addScaledVector(fwd, 0.06).addScaledVector(side, 0.025).addScaledVector(up, 0.004 * o);
+    return holdAt(plan, Xp, Yp, Z2, new V3(0, D3.H * 0.62 * 0.68, 0), at);
+  }
   if (S.look === 'mic') { // the grille just off the lips, the mic tipped up toward them, nodding a little as one sings
     const Yp = UP.clone().multiplyScalar(MICT.u).addScaledVector(fwd, -MICT.f).addScaledVector(side, -0.1).normalize(), Xp = new V3().crossVectors(Yp, fwd).normalize(), Zp = new V3().crossVectors(Xp, Yp);
     const at = mouthPoint(P).addScaledVector(fwd, 0.035 + D3.W / 2).addScaledVector(up, -0.012 + 0.006 * o);
@@ -7356,10 +7378,10 @@ function showGoal(plan, P) {
   return holdAt(plan, Xp, Yp, Zp, new V3(0, heldStem(D3).hc, -D3.D / 2), at);
 }
 function showHold(plan, g, P) {
-  const d = ((S.look === 'mic' || S.look === 'shaver' || S.look === 'megaph' || S.look === 'fishrod') && S.mode === 'use') || S.look === 'magnif' || batHeld() ? 1 : anim.show; // a fishing rod: held up ready, and cast on Play // a magnifier: always held up at its 45° // a mic: always up at the lips, as a singer holds one; a shaver on the jaw
+  const d = S.look === 'walkie' ? 1 : ((S.look === 'mic' || S.look === 'shaver' || S.look === 'megaph' || S.look === 'fishrod') && S.mode === 'use') || S.look === 'magnif' || batHeld() ? 1 : anim.show; // a fishing rod: held up ready, and cast on Play // a magnifier: always held up at its 45° // a mic: always up at the lips, as a singer holds one; a shaver on the jaw
   if (!(d > 0) || !showing()) return g;
   const t = showGoal(plan, P), s = Math.sign(P.shR.x) || -1;
-  return { F: { q: g.F.q.clone().slerp(t.q, d) }, W: g.W.clone().lerp(t.W, d), pole: g.pole.clone().lerp(batHeld() ? new V3(s * 0.4, -1, 0.1) : S.look === 'mic' ? new V3(s * 0.3, -1, 0.2) : S.look === 'magnif' ? new V3(s * 0.5, -1, -0.1) : new V3(s * 0.8, -0.3, 0.1), d), hp: g.hp };
+  return { F: { q: g.F.q.clone().slerp(t.q, d) }, W: g.W.clone().lerp(t.W, d), pole: g.pole.clone().lerp(batHeld() ? new V3(s * 0.4, -1, 0.1) : S.look === 'mic' || S.look === 'walkie' ? new V3(s * 0.3, -1, 0.2) : S.look === 'magnif' ? new V3(s * 0.5, -1, -0.1) : new V3(s * 0.8, -0.3, 0.1), d), hp: g.hp };
 }
 const inspecting = () => S.place === 'hand' && S.mode === 'use' && !!S.plan && (!holder.userData.canopy || (S.source === 'box' && S.look === 'hbell')) && !drinking() && !showing() && !drying() && !waving() && !(S.source === 'box' && ['umbrellaL', 'fishrod', 'gun', 'bow'].includes(S.look)); // held, with nothing else to show on Play: looked over in the hand
 function inspectHold(g, P) { // both hands turned together about a point between the shoulders, so a two-handed hold stays whole; lifted a little toward the eyes
