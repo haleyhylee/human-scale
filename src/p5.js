@@ -1229,10 +1229,19 @@ function paperBallMesh() { // a crumpled sheet of paper, about 6cm across
 /* a fishing rod's line: hanging from the tip with its lure till the cast lets go, then the lure flies out on a high arc to land ~25 m ahead
    (a ring where it hits), the line trailing from the tip in a long belly */
 let fishG = null;
+function fishHook() { /* the end of the line: a small float-shaped lure body with a J hook hanging under it, the line tied to its top */
+  const g = new THREE.Group(), steel = new THREE.MeshStandardMaterial({ color: 0xb8bcc2, roughness: 0.3, metalness: 0.85 });
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.009, 14, 10).scale(1, 1.7, 1).translate(0, -0.016, 0), mats.foam); body.castShadow = true; g.add(body);
+  g.add(new THREE.Mesh(new THREE.TorusGeometry(0.0025, 0.0007, 6, 12).translate(0, 0, 0), steel)); /* the eye the line is tied to */
+  g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.0007, 0.0007, 0.022, 6).translate(0, -0.042, 0), steel)); /* the shank */
+  const bend = new THREE.Mesh(new THREE.TorusGeometry(0.0055, 0.0007, 6, 16, Math.PI * 1.15).rotateZ(Math.PI * 0.95).translate(0.0055, -0.053, 0), steel); g.add(bend); /* the bend up to the point */
+  g.add(new THREE.Mesh(new THREE.ConeGeometry(0.0013, 0.004, 6).translate(0.011, -0.05, 0), steel)); /* the barb */
+  return g;
+}
 function fishStep() {
   const on = S.source === 'box' && S.look === 'fishrod' && S.place === 'hand' && S.mode === 'use' && !!holder.userData.tip && personVis() !== 'off';
   if (!fishG) { const N = 64, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3)); fishG = new THREE.Group(); fishG.userData.N = N;
-    fishG.add(new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0x4a4f55 })), Object.assign(new THREE.Mesh(new THREE.SphereGeometry(0.016, 12, 10), mats.foam), { castShadow: true }), new THREE.Mesh(new THREE.RingGeometry(0.3, 0.42, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x7f9bb0, transparent: true, opacity: 0.8, side: THREE.DoubleSide })));
+    fishG.add(new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0x4a4f55 })), fishHook(), new THREE.Mesh(new THREE.RingGeometry(0.3, 0.42, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x7f9bb0, transparent: true, opacity: 0.8, side: THREE.DoubleSide })));
     fishG.renderOrder = 2; scene.add(fishG); }
   fishG.visible = on; if (!on) return;
   holder.updateMatrixWorld(true); human.updateMatrixWorld(true);
@@ -1241,7 +1250,7 @@ function fishStep() {
   let L, ctl;
   if (u <= 0) { L = tip.clone().add(new V3(0, -0.32, 0)); ctl = tip.clone().lerp(L, 0.5); } // hanging from the tip
   else { const f = u * (2 - u) /* quick off the rod, slowing */, P0 = fishG.userData.rel || tip; L = P0.clone().lerp(land, f); L.y += 4 * FISH_HI * f * (1 - f); if (f >= 1) L.copy(land);
-    ctl = tip.clone().lerp(L, 0.45); ctl.y = Math.max(tip.y, L.y) + 2.2 * Math.sin(Math.PI * Math.min(1, f * 1.1)) - (f > 0.98 ? 1.2 : 0); }
+    ctl = tip.clone().lerp(L, 0.45); ctl.y = Math.max(tip.y, L.y) + 0.9 * Math.sin(Math.PI * Math.min(1, f * 1.1)) - (f > 0.98 ? 1.2 : 0); }
   if (u <= 0) fishG.userData.rel = tip.clone();
   const p = line.geometry.attributes.position, N = fishG.userData.N; for (let i = 0; i < N; i++) { const t = i / (N - 1), a = (1 - t) * (1 - t), b = 2 * (1 - t) * t, c = t * t; p.setXYZ(i, a * tip.x + b * ctl.x + c * L.x, Math.max(0.005, a * tip.y + b * ctl.y + c * L.y), a * tip.z + b * ctl.z + c * L.z); }
   p.needsUpdate = true; line.geometry.computeBoundingSphere(); lure.position.copy(L); ring.visible = u >= 1; ring.position.copy(land);

@@ -989,13 +989,33 @@ GRIP_LAYS.fishrod = (W, D, H) => ({ hw: 0.024, hd: 0.024, hc: 0.3 }); // the fis
    forward and stopped at about 30°, the lure let go at 0.44; it flies out on a high arc, ~25 m, and the rod comes down to 20° as the line runs out */
 let FISHC = 0;
 const FISH_K = [[0, 36, -0.43, 0.25], [0.22, 112, 0.2, 0.12], [0.32, 108, 0.2, 0.12], [0.44, 32, -0.12, 0.4], [0.58, 24, -0.32, 0.32], [1, 22, -0.4, 0.27]]; // ready: the hand low in front of the belly, the elbow bent, the rod up at 40° // e, rod elevation (deg), hand up and forward of the shoulder (m, for 1.7 m)
-const FISH_REL = 0.44, FISH_FAR = 25, FISH_HI = 6;
+const FISH_REL = 0.44, FISH_FAR = 9, FISH_HI = 2.2;
 function fishPose(e) { let i = 0; while (i < FISH_K.length - 2 && e > FISH_K[i + 1][0]) i++; const a = FISH_K[i], b = FISH_K[i + 1], t = clamp((e - a[0]) / (b[0] - a[0]), 0, 1), u = t * t * (3 - 2 * t); return { el: a[1] + (b[1] - a[1]) * u, up: a[2] + (b[2] - a[2]) * u, fw: a[3] + (b[3] - a[3]) * u }; }
 function fishrodGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, cork = new THREE.MeshStandardMaterial({ color: 0xc9a77c, roughness: 0.9 }), dark = new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.5 }), steel = steelM();
   own(new THREE.CylinderGeometry(0.014, 0.014, 0.03, 16).translate(0, 0.015, cz), dark); own(new THREE.CylinderGeometry(0.0115, 0.0115, 0.18, 16).translate(0, 0.12, cz), cork); // the butt cap, the rear grip
   own(new THREE.CylinderGeometry(0.0105, 0.0105, 0.06, 16).translate(0, 0.24, cz), dark); // the reel seat
-  own(new THREE.CylinderGeometry(0.004, 0.004, 0.04, 8).rotateX(Math.PI / 2).translate(0, 0.24, cz + 0.026), dark); const rz = cz + 0.06; own(new THREE.CylinderGeometry(0.026, 0.024, 0.045, 24).rotateX(Math.PI / 2).translate(0, 0.24 - 0.02, rz).rotateZ(0), mats.foam); own(new THREE.CylinderGeometry(0.02, 0.02, 0.016, 20).rotateX(Math.PI / 2).translate(0, 0.22, rz + 0.03), steel); own(new THREE.TorusGeometry(0.022, 0.0025, 6, 20).translate(0, 0.22, rz + 0.04), steel); // the reel foot, its body, spool and bail
+  { /* the spinning reel, hanging under the rod as on a real one: its stem down from the reel foot, the gearbox body, the rotor and spool out ahead
+       along the rod's line with the bail wire round the spool's front, the crank through the body and its handle on the LEFT side (+x here, the
+       person's left), its arm turned forward along the rod so the left hand pinches the knob from the side */
+    const n0 = group.children.length, piv = new V3(0, 0.27, cz), RK = 1.3; /* built at 1:1.3 then grown about the reel seat: a real 2500-size reel */
+    const ry = 0.235, rz = cz + 0.062, line = new THREE.MeshStandardMaterial({ color: 0xdfe6ea, roughness: 0.7 });
+    own(new RoundedBoxGeometry(0.008, 0.024, 0.04, 2, 0.003).translate(0, 0.242, cz + 0.03), dark); /* the stem */
+    own(new RoundedBoxGeometry(0.004, 0.05, 0.012, 2, 0.002).translate(0, 0.242, cz + 0.011), dark); /* its foot in the seat */
+    own(new RoundedBoxGeometry(0.036, 0.05, 0.042, 4, 0.012).translate(0, ry, rz), mats.foam); /* the gearbox body */
+    own(new THREE.CylinderGeometry(0.023, 0.019, 0.026, 28).translate(0, ry + 0.037, rz), mats.foam); /* the rotor cup */
+    own(new THREE.CylinderGeometry(0.018, 0.018, 0.022, 28).translate(0, ry + 0.061, rz), line); /* line on the spool */
+    own(new THREE.CylinderGeometry(0.021, 0.019, 0.004, 28).translate(0, ry + 0.073, rz), steel); /* the spool lip */
+    own(new THREE.CylinderGeometry(0.006, 0.006, 0.006, 14).translate(0, ry + 0.078, rz), dark); /* the drag knob */
+    own(new THREE.TorusGeometry(0.025, 0.0014, 6, 24, Math.PI).rotateX(Math.PI / 2).translate(0, ry + 0.066, rz), steel); /* the bail wire */
+    own(new THREE.CylinderGeometry(0.0045, 0.0045, 0.02, 12).rotateZ(Math.PI / 2).translate(0.026, ry - 0.004, rz), dark); /* the crank shaft out of the left side */
+    const a = 1.2, Lc = 0.052, sx = 0.037, d = new V3(0, Math.sin(a), -Math.cos(a)), y0 = ry - 0.004;
+    own(new RoundedBoxGeometry(0.005, Lc + 0.008, 0.009, 2, 0.002).rotateX(a - Math.PI / 2).translate(sx, y0 + d.y * Lc / 2, rz + d.z * Lc / 2), dark); /* the crank arm */
+    const kc = new V3(sx + 0.012, y0 + d.y * Lc, rz + d.z * Lc);
+    own(new THREE.CylinderGeometry(0.0022, 0.0022, 0.008, 8).rotateZ(Math.PI / 2).translate(sx + 0.003, kc.y, kc.z), steel); /* the knob's pin */
+    own(new THREE.CapsuleGeometry(0.0072, 0.012, 6, 14).rotateZ(Math.PI / 2).translate(kc.x, kc.y, kc.z), mats.foam); /* the knob the left hand turns */
+    for (let i = n0; i < group.children.length; i++) { const m = group.children[i]; if (m.geometry) m.geometry.translate(-piv.x, -piv.y, -piv.z).scale(RK, RK, RK).translate(piv.x, piv.y, piv.z); }
+    group.userData.knob = { c: kc.clone().sub(piv).multiplyScalar(RK).add(piv), ax: new V3(1, 0, 0), r: 0.0072 * RK }; }
   own(new THREE.CylinderGeometry(0.0115, 0.0105, 0.15, 16).translate(0, 0.345, cz), cork); // the fore grip, in the fist
   const L = H - 0.42, sag = Math.min(0.16, L * 0.075), bend = (y) => { const t = Math.max(0, (y - 0.42) / L); return sag * t * t; }; // the blank bows under its own weight toward the reel side (down, as held)
   const bg = new THREE.CylinderGeometry(0.0012, 0.0075, L, 10, 40).translate(0, 0.42 + L / 2, cz), bp = bg.attributes.position; for (let i = 0; i < bp.count; i++) bp.setZ(i, bp.getZ(i) + bend(bp.getY(i))); bg.computeVertexNormals(); own(bg, mats.foam); // the blank, tapering to the tip

@@ -7158,6 +7158,22 @@ function handGoal(plan, s, P, sh) {
     case 'utensil': return right ? { F: plan.F, W: holdWrist(A, P).add(new V3(0.03, -0.05, -0.02)), pole: new V3(-0.5, -1, -0.3), hp: plan.hp } : null; // eating: the hand in front of the chest
     case 'handle': return right ? sip(plan, { F: handFrame(new V3(1, 0, 0), new V3(0.25, 0, 1)), W: holdWrist(A, P), pole: new V3(-0.35, -1, -0.6), hp: plan.hp }, P) : null;
     case 'grip': {
+      if (!right && S.look === 'fishrod' && S.source === 'box' && S.place === 'hand' && S.mode === 'use' && holder.userData.knob) { /* a spinning rod: the left hand on the reel's crank knob, as one holds it ready to reel; it lets go through the cast and takes the knob again as the line runs out */
+        const e = FISHC, wk = e <= 0 ? 1 : e < 0.6 ? 0 : Math.min(1, (e - 0.6) / 0.3), kn = holder.userData.knob, HD = A.hd;
+        const restPole = new V3(s * 0.25, -0.3, -1), rest = () => { const rw = restWrist(A, P, s), rc = armIK(sh, rw, A, restPole); return { F: handFrame(new V3(-s, 0, 0), new V3().subVectors(rc.wr, rc.el)), W: rw, pole: restPole, hp: S.handRest }; };
+        if (wk <= 0) return null;
+        holder.updateMatrixWorld(true); human.updateMatrixWorld(true);
+        const toL = (v) => human.worldToLocal(holder.localToWorld(v.clone())), o = toL(new V3()), dirL = (v) => toL(v).sub(o).normalize();
+        const kc = toL(kn.c.clone().multiplyScalar(1)), palmN = dirL(new V3(0, -0.3, 1)), tipD = dirL(new V3(0, 1, 0.3)); /* an overhand hold: the palm down onto the knob (which the crank arm carries forward and below the rod), the fingers forward round it, the index and middle fingers on it nearest the reel, the knob's axis across the fingers */
+        const F = handFrame(palmN, tipD), r = kn.r * S.scale, half = 0.013 * S.scale, zc = (HD.fingers[0].z + HD.fingers[1].z) / 2, c = new V3(HD.palmT / 2 + r + 0.0015, 0.6 * HD.palmLen, zc);
+        if (!plan.knobHp || plan.knobHp.k !== HD.palmLen + r) { const sdf3 = (x, y, z) => { const dz = Math.max(0, Math.abs(z - zc) - half); return Math.hypot(x - c.x, y - c.y, dz) - r; };
+          const f = HD.fingers.map((g) => solveClear({ sdf3 }, new V3(0, g.y, g.z), UP, FAX, g.L, g.r, [95, 105, 85]));
+          plan.knobHp = { k: HD.palmLen + r, hp: { f, ...thumbRest(HD, sdf3, f, new V3(0.5, 0.4, -0.75), c.clone().add(new V3(0, -0.004, -0.02))) } }; }
+        const g = { F, W: kc.clone().sub(inHand(F, c.clone().setZ(-c.z))), pole: new V3(0.6, -1, -0.2), hp: plan.knobHp.hp }; /* the left hand is the right one mirrored across its width */
+        if (wk >= 1) return g;
+        const rs = rest(); F.q.slerp(rs.F.q, 1 - wk); const ax = (v) => v.applyQuaternion(F.q);
+        return { F: { q: F.q, x: ax(new V3(1, 0, 0)), y: ax(new V3(0, 1, 0)), z: ax(new V3(0, 0, 1)) }, W: g.W.lerp(rs.W, 1 - wk), pole: g.pole.lerp(restPole, 1 - wk), hp: blendPose(g.hp, S.handRest, 1 - wk) };
+      }
       if (!right) { // the other hand presses the dispense button
         const p2 = plan.press2;
         if (!p2) return null;
