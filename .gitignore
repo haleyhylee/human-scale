@@ -8,3 +8,4 @@
 *.p12
 secrets.*
 credentials*.json
+node_modules/

@@ -564,6 +564,21 @@ function buildBoard(force) {
     send.disabled = false;
   });
 }
+const ASK_API = /\.vercel\.app$/.test(location.hostname) ? '/api/ask' : 'https://human-scale.vercel.app/api/ask'; // the key stays on the server; GitHub Pages asks the Vercel one
+$('ckAsk').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const q = $('askQ').value.trim(), out = $('askA'); if (q.length < 2 || $('askGo').disabled) return;
+  const rows = [...$('checkSum').querySelectorAll('.row')].map((r) => r.children[0].textContent + ': ' + r.children[1].textContent);
+  const checks = [...$('checks').querySelectorAll('li')].map((li) => [...li.children].map((c) => c.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean).join(': ')).filter(Boolean);
+  const scene = [...rows, L('결과', 'Result') + ': ' + $('checkLead').textContent, ...checks.map((c) => '- ' + c)].join('\n');
+  $('askGo').disabled = true; out.hidden = false; out.classList.add('wait'); out.textContent = L('생각하는 중…', 'Thinking…');
+  try {
+    const r = await fetch(ASK_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q, scene, lang: LANG }) });
+    const j = await r.json().catch(() => ({}));
+    out.textContent = r.ok && j.a ? j.a : r.status === 429 ? L('질문이 많아요. 잠시 뒤에 다시 물어봐 주세요.', 'Too many questions. Please try again shortly.') : r.status === 503 && j.error === 'not-configured' ? L('AI 답변이 아직 준비되지 않았어요.', 'AI answers are not set up yet.') : j.refused ? L('이 질문에는 답하기 어려워요. 다르게 물어봐 주세요.', 'That one can\'t be answered. Try asking another way.') : L('답을 받지 못했어요. 다시 시도해 주세요.', 'No answer came back. Please try again.');
+  } catch { out.textContent = L('연결이 안 돼요. 다시 시도해 주세요.', 'Could not connect. Please try again.'); }
+  out.classList.remove('wait'); $('askGo').disabled = false;
+});
 const BOARD_API = /\.vercel\.app$/.test(location.hostname) ? '/api/guestbook' : 'https://human-scale.vercel.app/api/guestbook'; // GitHub Pages has no server: it asks the Vercel one
 
 /* ---------- the product card, the checks and everything that follows the state ---------- */

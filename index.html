@@ -396,6 +396,14 @@ input:disabled { opacity: 0.55; }
 .csum { border: 1px solid var(--line); border-radius: 6px; background: var(--raise); padding: 10px 12px; margin-bottom: 10px; display: grid; gap: 5px; font-size: 13px; }
 .csum .row { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 8px; }
 .csum .row b { font-weight: 500; color: var(--ink-2); }
+.ckask { border: 1px solid var(--line); border-radius: 6px; background: var(--raise); padding: 10px 12px; margin-bottom: 10px; display: grid; gap: 7px; font-size: 13px; }
+.ckask label { font-weight: 500; color: var(--ink-2); }
+.ckask .askrow { display: flex; gap: 6px; }
+.ckask input { flex: 1; min-width: 0; font: inherit; padding: 7px 9px; border: 1px solid var(--line); border-radius: 5px; background: var(--panel); color: inherit; }
+.ckask button { font: inherit; padding: 7px 12px; border: 0; border-radius: 5px; background: var(--accent); color: var(--on-accent); cursor: pointer; }
+.ckask button:disabled { opacity: .5; cursor: default; }
+.ckask .askA { margin: 0; line-height: 1.5; white-space: pre-wrap; }
+.ckask .askA.wait { color: var(--ink-2); }
 .csum .all { display: flex; gap: 8px; align-items: flex-start; padding-top: 7px; margin-top: 3px; border-top: 1px solid var(--line); line-height: 1.4; }
 .checklist { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--raise); }
 .checklist li { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--line); align-items: start; }
@@ -1904,6 +1912,11 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
           <section id="tab-check">
             <div class="cverdict"><span class="lv info" id="tabPill">-</span><p id="checkLead"></p></div>
             <div class="csum" id="checkSum"></div>
+            <form class="ckask" id="ckAsk" autocomplete="off">
+              <label for="askQ" data-en="Ask AI about this scene">AI에게 사용성 물어보기</label>
+              <div class="askrow"><input id="askQ" type="text" maxlength="400" placeholder="예: 아이가 쓸 땐 발판이 필요할까?" data-en-ph="e.g. Does a child need a step stool?"><button type="submit" id="askGo" data-en="Ask">묻기</button></div>
+              <p class="askA" id="askA" aria-live="polite" hidden></p>
+            </form>
             <div class="ckslot" id="ckSlot"></div>
             <ul class="checklist" id="checks"></ul>
             <p class="foot" data-en="A comfortable control height is between elbow and shoulder. The lean angle is how far the body bends until the hand reaches. These are simple rules, so use them to set direction.">편한 조작 높이는 팔꿈치~어깨 사이로 봐요. 허리 숙임은 손이 닿을 때까지 몸을 굽힌 각도예요. 단순한 규칙이라 방향을 잡는 용도로 쓰세요.</p>
@@ -23583,6 +23596,21 @@ function buildBoard(force) {
     send.disabled = false;
   });
 }
+const ASK_API = /\.vercel\.app$/.test(location.hostname) ? '/api/ask' : 'https://human-scale.vercel.app/api/ask'; // the key stays on the server; GitHub Pages asks the Vercel one
+$('ckAsk').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const q = $('askQ').value.trim(), out = $('askA'); if (q.length < 2 || $('askGo').disabled) return;
+  const rows = [...$('checkSum').querySelectorAll('.row')].map((r) => r.children[0].textContent + ': ' + r.children[1].textContent);
+  const checks = [...$('checks').querySelectorAll('li')].map((li) => [...li.children].map((c) => c.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean).join(': ')).filter(Boolean);
+  const scene = [...rows, L('결과', 'Result') + ': ' + $('checkLead').textContent, ...checks.map((c) => '- ' + c)].join('\n');
+  $('askGo').disabled = true; out.hidden = false; out.classList.add('wait'); out.textContent = L('생각하는 중…', 'Thinking…');
+  try {
+    const r = await fetch(ASK_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q, scene, lang: LANG }) });
+    const j = await r.json().catch(() => ({}));
+    out.textContent = r.ok && j.a ? j.a : r.status === 429 ? L('질문이 많아요. 잠시 뒤에 다시 물어봐 주세요.', 'Too many questions. Please try again shortly.') : r.status === 503 && j.error === 'not-configured' ? L('AI 답변이 아직 준비되지 않았어요.', 'AI answers are not set up yet.') : j.refused ? L('이 질문에는 답하기 어려워요. 다르게 물어봐 주세요.', 'That one can\'t be answered. Try asking another way.') : L('답을 받지 못했어요. 다시 시도해 주세요.', 'No answer came back. Please try again.');
+  } catch { out.textContent = L('연결이 안 돼요. 다시 시도해 주세요.', 'Could not connect. Please try again.'); }
+  out.classList.remove('wait'); $('askGo').disabled = false;
+});
 const BOARD_API = /\.vercel\.app$/.test(location.hostname) ? '/api/guestbook' : 'https://human-scale.vercel.app/api/guestbook'; // GitHub Pages has no server: it asks the Vercel one
 
 /* ---------- the product card, the checks and everything that follows the state ---------- */

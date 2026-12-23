@@ -1,0 +1,8 @@
+{
+  "name": "human-scale",
+  "private": true,
+  "description": "Static site; the api/ folder holds the Vercel functions.",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0"
+  }
+}

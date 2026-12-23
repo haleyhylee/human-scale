@@ -399,6 +399,14 @@ input:disabled { opacity: 0.55; }
 .csum { border: 1px solid var(--line); border-radius: 6px; background: var(--raise); padding: 10px 12px; margin-bottom: 10px; display: grid; gap: 5px; font-size: 13px; }
 .csum .row { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 8px; }
 .csum .row b { font-weight: 500; color: var(--ink-2); }
+.ckask { border: 1px solid var(--line); border-radius: 6px; background: var(--raise); padding: 10px 12px; margin-bottom: 10px; display: grid; gap: 7px; font-size: 13px; }
+.ckask label { font-weight: 500; color: var(--ink-2); }
+.ckask .askrow { display: flex; gap: 6px; }
+.ckask input { flex: 1; min-width: 0; font: inherit; padding: 7px 9px; border: 1px solid var(--line); border-radius: 5px; background: var(--panel); color: inherit; }
+.ckask button { font: inherit; padding: 7px 12px; border: 0; border-radius: 5px; background: var(--accent); color: var(--on-accent); cursor: pointer; }
+.ckask button:disabled { opacity: .5; cursor: default; }
+.ckask .askA { margin: 0; line-height: 1.5; white-space: pre-wrap; }
+.ckask .askA.wait { color: var(--ink-2); }
 .csum .all { display: flex; gap: 8px; align-items: flex-start; padding-top: 7px; margin-top: 3px; border-top: 1px solid var(--line); line-height: 1.4; }
 .checklist { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--raise); }
 .checklist li { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--line); align-items: start; }
@@ -1907,6 +1915,11 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
           <section id="tab-check">
             <div class="cverdict"><span class="lv info" id="tabPill">-</span><p id="checkLead"></p></div>
             <div class="csum" id="checkSum"></div>
+            <form class="ckask" id="ckAsk" autocomplete="off">
+              <label for="askQ" data-en="Ask AI about this scene">AI에게 사용성 물어보기</label>
+              <div class="askrow"><input id="askQ" type="text" maxlength="400" placeholder="예: 아이가 쓸 땐 발판이 필요할까?" data-en-ph="e.g. Does a child need a step stool?"><button type="submit" id="askGo" data-en="Ask">묻기</button></div>
+              <p class="askA" id="askA" aria-live="polite" hidden></p>
+            </form>
             <div class="ckslot" id="ckSlot"></div>
             <ul class="checklist" id="checks"></ul>
             <p class="foot" data-en="A comfortable control height is between elbow and shoulder. The lean angle is how far the body bends until the hand reaches. These are simple rules, so use them to set direction.">편한 조작 높이는 팔꿈치~어깨 사이로 봐요. 허리 숙임은 손이 닿을 때까지 몸을 굽힌 각도예요. 단순한 규칙이라 방향을 잡는 용도로 쓰세요.</p>
