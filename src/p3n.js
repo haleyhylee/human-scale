@@ -1400,7 +1400,9 @@ function hmirrorGeo(group, W, D, H) {
 }
 /* a treadmill: a deck with the belt between two foot rails, the motor hood at the far end, two uprights up to the console (start key in the middle), side handrails; stood on mid-belt in use */
 const TREAD = { deck: 0.2 };
+DETAIL.treadmill = [{ k: 'tinc', ko: '경사', en: 'Incline', opts: [['0', '0%', '0%'], ['5', '5%', '5%'], ['10', '10%', '10%'], ['15', '15%', '15%']], def: '0', apply: true }];
 function treadmillGeo(group, W, D, H) {
+  const inc = Math.atan(+(dv('tinc') || 0) / 100), zp = -0.08, outer = group, piv = new THREE.Group(); piv.position.set(0, 0, zp); piv.rotation.x = inc; const inner = new THREE.Group(); inner.position.set(0, 0, -zp); piv.add(inner); outer.add(piv); group = inner; // the incline: the whole machine tilts up at the front about its rear feet
   const own = meshIn(group), m = vacMats(), dk = TREAD.deck, hoodD = 0.32, z0 = -0.02, z1 = -D + 0.02, bw = Math.min(0.52, W - 0.2), rail = (W - bw) / 2 - 0.01;
   own(new RoundedBoxGeometry(W - 0.02, dk - 0.06, D - hoodD - 0.04, 3, 0.012).translate(0, 0.025 + (dk - 0.06) / 2, (z0 + z1 + hoodD) / 2), m.dark); // the deck's frame
   own(new THREE.BoxGeometry(bw, 0.012, D - hoodD - 0.08).translate(0, dk - 0.012, (z0 + z1 + hoodD) / 2), new THREE.MeshStandardMaterial({ color: 0x2b2c2f, roughness: 0.95 })); // the belt
@@ -1412,15 +1414,26 @@ function treadmillGeo(group, W, D, H) {
   own(new RoundedBoxGeometry(W, dk + 0.06, hoodD, 3, 0.02).translate(0, 0.025 + (dk + 0.06) / 2, z1 + hoodD / 2), mats.foam); // the motor hood
   const cy = H - 0.12, cz = z1 + hoodD + 0.18, px = W / 2 - 0.05, ph = [];
   for (const sx of [-1, 1]) { const a = new V3(sx * px, dk + 0.06, z1 + hoodD * 0.5), b = new V3(sx * px, cy - 0.04, cz); own(boxAt(0.05, 0, 0.07, a, b, 0.008), mats.foam); ph.push(b); // the uprights, leaning back toward the runner
-    const hy0 = cy - 0.25, ht = (hy0 - a.y) / (b.y - a.y), h0 = new V3(sx * (px + 0.005), hy0, a.z + ht * (b.z - a.z) - 0.03), h1 = new V3(sx * (px + 0.005), cy - 0.3, cz + 0.4); own(cylAt(h0, h1, 0.016), m.dark); own(new THREE.SphereGeometry(0.016, 16, 10).translate(h1.x, h1.y, h1.z), m.dark); } // the handrails, the runner's hands either side
+    own(new RoundedBoxGeometry(0.085, 0.07, 0.15, 3, 0.02).translate(a.x, a.y + 0.02, a.z), m.dark); // the pivot shroud where the upright goes into the hood
+    own(new THREE.CylinderGeometry(0.022, 0.022, 0.1, 20).rotateZ(Math.PI / 2).translate(a.x, a.y + 0.025, a.z), m.grey); // its hinge bolt boss
+    own(new RoundedBoxGeometry(0.075, 0.1, 0.11, 3, 0.02).translate(b.x, b.y - 0.02, b.z), m.dark); // the collar where the upright meets the console
+    const hy0 = cy - 0.25, ht = (hy0 - a.y) / (b.y - a.y), h0 = new V3(sx * (px + 0.005), hy0, a.z + ht * (b.z - a.z) - 0.03), h1 = new V3(sx * (px + 0.005), cy - 0.3, cz + 0.4); own(cylAt(h0, h1, 0.016), m.dark); own(new RoundedBoxGeometry(0.06, 0.06, 0.07, 2, 0.015).translate(h0.x - sx * 0.005, h0.y, h0.z + 0.015), m.dark); // the handrail's clamp on the upright
+    own(new THREE.SphereGeometry(0.016, 16, 10).translate(h1.x, h1.y, h1.z), m.dark); } // the handrails, the runner's hands either side
   const con = new THREE.Group(); con.position.set(0, cy, cz); con.rotation.x = deg(30); group.add(con); const co = meshIn(con); // the console, its face up toward the eyes
   co(new RoundedBoxGeometry(W - 0.02, 0.06, 0.26, 3, 0.012), mats.foam);
   co(new THREE.BoxGeometry(0.26, 0.004, 0.13).translate(0, 0.031, -0.02), new THREE.MeshStandardMaterial({ color: 0x0f1012, roughness: 0.3, emissive: 0x16303a, emissiveIntensity: 0.6 })); // the screen
   co(new THREE.CylinderGeometry(0.018, 0.018, 0.008, 24).translate(0, 0.033, 0.085), new THREE.MeshStandardMaterial({ color: 0x3cb371, roughness: 0.4 })); // start
   co(new THREE.CylinderGeometry(0.022, 0.022, 0.008, 24).translate(0.2, 0.033, 0.07), new THREE.MeshStandardMaterial({ color: 0xd8382e, roughness: 0.4 })); // stop
   for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) co(new RoundedBoxGeometry(0.04, 0.008, 0.025, 2, 0.003).translate(-0.24 + j * 0.05, 0.033, 0.03 + i * 0.045), m.grey); // speed and incline keys
-  con.updateMatrix(); group.userData.ctrlPt = new V3(0, 0.035, 0.085).applyMatrix4(con.matrix); group.userData.ctrlTilt = deg(60);
-  group.userData.standOn = { y: dk, z: Math.min(cz + 0.5, -0.35) }; // about half a metre behind the console, the hands reach the rails and keys
+  for (const sx of [-1, 1]) { const x = sx * (W / 2 - 0.1), y = cy - 0.07, z = cz + 0.1; // a cup holder at each end of the console, level
+    own(new THREE.CylinderGeometry(0.048, 0.042, 0.075, 28, 1, true).translate(x, y, z), m.dark); own(new THREE.CylinderGeometry(0.042, 0.042, 0.004, 28).translate(x, y - 0.036, z), m.dark); own(new THREE.TorusGeometry(0.048, 0.006, 8, 28).rotateX(Math.PI / 2).translate(x, y + 0.037, z), m.dark);
+    own(new RoundedBoxGeometry(0.03, 0.06, 0.12, 2, 0.01).translate(x, y + 0.02, z - 0.09), m.dark); } // its arm back into the console
+  { const bx = W / 2 - 0.1, by = cy - 0.07 - 0.034, bz = cz + 0.1, bt = new THREE.MeshStandardMaterial({ color: 0xbfd8e6, roughness: 0.15, transparent: true, opacity: 0.55 }); own(new THREE.CylinderGeometry(0.034, 0.034, 0.17, 24).translate(bx, by + 0.085, bz), bt); own(new THREE.CylinderGeometry(0.018, 0.026, 0.03, 20).translate(bx, by + 0.185, bz), bt); own(new THREE.CylinderGeometry(0.015, 0.015, 0.022, 16).translate(bx, by + 0.21, bz), m.dark); } // a water bottle in the right one
+  if (inc > 0) { const lift = (D - 0.08 + zp) * Math.sin(inc); for (const sx of [-1, 1]) own(new RoundedBoxGeometry(0.06, 0.03, 0.08, 2, 0.008).translate(sx * (W / 2 - 0.06), -0.004, z1 + 0.06), m.dark); outer.add(new THREE.Mesh(new RoundedBoxGeometry(W * 0.5, Math.max(0.01, lift), 0.06, 2, 0.008).translate(0, Math.max(0.01, lift) / 2, z1 + 0.08 + zp - zp), m.dark)); } // the lift motor's foot under the front
+  piv.updateMatrix(); inner.updateMatrix(); con.updateMatrix(); const M = piv.matrix.clone().multiply(inner.matrix).multiply(con.matrix);
+  outer.userData.ctrlPt = new V3(0, 0.035, 0.085).applyMatrix4(M); outer.userData.ctrlTilt = deg(60) - inc;
+  const sz = Math.min(cz + 0.5, -0.35), fL = S.A ? S.A.footL / (S.scale || 1) : 0.26, deckY = (z) => dk * Math.cos(inc) - (z - zp) * Math.sin(inc);
+  outer.userData.standOn = { y: deckY(sz - fL * 0.62) + 0.002, z: sz }; // about half a metre behind the console; on a slope the soles sit on the belt at the toes (they stay level)
 }
 /* a stair climber (step mill): a revolving staircase of three steps in a frame, the side rails up to the console, the climber on the second step holding the rails */
 function stepmillGeo(group, W, D, H) {
