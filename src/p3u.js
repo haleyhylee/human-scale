@@ -942,11 +942,11 @@ NEWK.add('gsteam'); NEWK.add('gsteamS'); Object.assign(NEWGEO, { gsteam: gsteamG
 DETAIL.iron = [MAT_ROW];
 /* a slide phone, slid open: the screen half pushed up off the keypad half, a d-pad and number keys showing, held round the keypad half */
 /* a spinning rod carried upright: the butt cap, the reel seat with the spinning reel out in front below the hand, the cork grip in the fist, the blank tapering up with its guide rings to the tip */
-GRIP_LAYS.fishrod = (W, D, H) => ({ hw: 0.024, hd: 0.024, hc: 0.36 });
+GRIP_LAYS.fishrod = (W, D, H) => ({ hw: 0.024, hd: 0.024, hc: 0.3 }); // the fist just above the reel foot, as a spinning rod is held
 /* a cast: from ready (rod up at 55° ahead) the rod goes back past upright over the shoulder (the hand up by the ear), loads, then is driven
    forward and stopped at about 30°, the lure let go at 0.44; it flies out on a high arc, ~25 m, and the rod comes down to 20° as the line runs out */
 let FISHC = 0;
-const FISH_K = [[0, 55, 0.02, 0.36], [0.22, 112, 0.24, 0.1], [0.32, 108, 0.24, 0.1], [0.44, 32, 0.07, 0.44], [0.58, 22, 0.01, 0.42], [1, 20, -0.01, 0.38]]; // e, rod elevation (deg), hand up and forward of the shoulder (m, for 1.7 m)
+const FISH_K = [[0, 40, -0.34, 0.3], [0.22, 112, 0.2, 0.12], [0.32, 108, 0.2, 0.12], [0.44, 32, -0.12, 0.4], [0.58, 24, -0.28, 0.34], [1, 22, -0.33, 0.3]]; // ready: the hand low in front of the belly, the elbow bent, the rod up at 40° // e, rod elevation (deg), hand up and forward of the shoulder (m, for 1.7 m)
 const FISH_REL = 0.44, FISH_FAR = 25, FISH_HI = 6;
 function fishPose(e) { let i = 0; while (i < FISH_K.length - 2 && e > FISH_K[i + 1][0]) i++; const a = FISH_K[i], b = FISH_K[i + 1], t = clamp((e - a[0]) / (b[0] - a[0]), 0, 1), u = t * t * (3 - 2 * t); return { el: a[1] + (b[1] - a[1]) * u, up: a[2] + (b[2] - a[2]) * u, fw: a[3] + (b[3] - a[3]) * u }; }
 function fishrodGeo(group, W, D, H) {
@@ -955,10 +955,11 @@ function fishrodGeo(group, W, D, H) {
   own(new THREE.CylinderGeometry(0.0105, 0.0105, 0.06, 16).translate(0, 0.24, cz), dark); // the reel seat
   own(new THREE.CylinderGeometry(0.004, 0.004, 0.04, 8).rotateX(Math.PI / 2).translate(0, 0.24, cz + 0.026), dark); const rz = cz + 0.06; own(new THREE.CylinderGeometry(0.026, 0.024, 0.045, 24).rotateX(Math.PI / 2).translate(0, 0.24 - 0.02, rz).rotateZ(0), mats.foam); own(new THREE.CylinderGeometry(0.02, 0.02, 0.016, 20).rotateX(Math.PI / 2).translate(0, 0.22, rz + 0.03), steel); own(new THREE.TorusGeometry(0.022, 0.0025, 6, 20).translate(0, 0.22, rz + 0.04), steel); // the reel foot, its body, spool and bail
   own(new THREE.CylinderGeometry(0.0115, 0.0105, 0.15, 16).translate(0, 0.345, cz), cork); // the fore grip, in the fist
-  own(new THREE.CylinderGeometry(0.0012, 0.0075, H - 0.42, 10).translate(0, 0.42 + (H - 0.42) / 2, cz), mats.foam); // the blank, tapering to the tip
-  for (let i = 0; i < 7; i++) { const t = 0.1 + i * 0.14, y = 0.42 + (H - 0.42) * t * t * 0.9 + 0.08, r = Math.max(0.003, 0.016 * (1 - t)); own(new THREE.TorusGeometry(r, 0.0011, 5, 14).rotateY(Math.PI / 2).translate(0, y, cz + r + 0.006), steel); } // the guide rings, smaller toward the tip, out on the reel's side
-  own(new THREE.SphereGeometry(0.0022, 8, 6).translate(0, H, cz), steel); // the tip top
-  FISHC = 0; group.userData.tip = new V3(0, H, cz); group.userData.canopy = { a: 0, dur: 3.4, afterReach: true, set(e) { FISHC = anim.played ? e : 0; } }; // Play: one cast (back over the shoulder, forward, the line out)
+  const L = H - 0.42, sag = Math.min(0.16, L * 0.075), bend = (y) => { const t = Math.max(0, (y - 0.42) / L); return sag * t * t; }; // the blank bows under its own weight toward the reel side (down, as held)
+  const bg = new THREE.CylinderGeometry(0.0012, 0.0075, L, 10, 40).translate(0, 0.42 + L / 2, cz), bp = bg.attributes.position; for (let i = 0; i < bp.count; i++) bp.setZ(i, bp.getZ(i) + bend(bp.getY(i))); bg.computeVertexNormals(); own(bg, mats.foam); // the blank, tapering to the tip
+  for (let i = 0; i < 7; i++) { const t = 0.1 + i * 0.14, y = 0.42 + (H - 0.42) * t * t * 0.9 + 0.08, r = Math.max(0.003, 0.016 * (1 - t)); own(new THREE.TorusGeometry(r, 0.0011, 5, 14).rotateY(Math.PI / 2).translate(0, y, cz + r + 0.006 + bend(y)), steel); } // the guide rings, smaller toward the tip, out on the reel's side
+  own(new THREE.SphereGeometry(0.0022, 8, 6).translate(0, H, cz + sag), steel); // the tip top
+  FISHC = 0; group.userData.tip = new V3(0, H, cz + sag); group.userData.canopy = { a: 0, dur: 3.4, afterReach: true, set(e) { FISHC = anim.played ? e : 0; } }; // Play: one cast (back over the shoulder, forward, the line out)
 }
 DETAIL.fishrod = [];
 NEWK.add('fishrod'); NEWGEO.fishrod = fishrodGeo;

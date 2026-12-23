@@ -7232,7 +7232,7 @@ function showGoal(plan, P) {
   if (S.look === 'fishrod' && S.source === 'box') { // the rod in the sagittal plane by the right shoulder at the cast's elevation, the reel hanging under it
     const f = fishPose(FISHC), el = deg(f.el), k = S.A.H / 1.7, Yp = UP.clone().multiplyScalar(Math.sin(el)).addScaledVector(fwd, Math.cos(el)), Zp = UP.clone().multiplyScalar(-Math.cos(el)).addScaledVector(fwd, Math.sin(el)), Xp = new V3().crossVectors(Yp, Zp);
     const sh = Math.sign(P.shR.x) === Math.sign(side.x) ? P.shR : P.shL, at = new V3(sh.x * 0.8, sh.y, sh.z).addScaledVector(UP, f.up * k).addScaledVector(fwd, f.fw * k);
-    return holdAt(plan, Xp, Yp, Zp, new V3(0, 0.36 * S.scale, -D3.D / 2), at); }
+    return holdAt(plan, Xp, Yp, Zp, new V3(0, GRIP_LAYS.fishrod(0, 0, 0).hc * S.scale, -D3.D / 2), at); }
   if (S.look === 'mic') { // the grille just off the lips, the mic tipped up toward them, nodding a little as one sings
     const Yp = UP.clone().multiplyScalar(MICT.u).addScaledVector(fwd, -MICT.f).addScaledVector(side, -0.1).normalize(), Xp = new V3().crossVectors(Yp, fwd).normalize(), Zp = new V3().crossVectors(Xp, Yp);
     const at = mouthPoint(P).addScaledVector(fwd, 0.035 + D3.W / 2).addScaledVector(up, -0.012 + 0.006 * o);
