@@ -1,7 +1,7 @@
 
 /* ---------- pose and ergonomic checks ---------- */
 /* the person stands (or sits) at rest until Play: then reaches, presses, types or pulls, and stays there */
-const effReach = () => (S.mode === 'use' && !carried() && !anim.played && anim.phase === 'idle' ? 0 : anim.reach);
+const effReach = () => (S.source === 'box' && holder.userData.inst && S.mode === 'use' ? 1 : S.mode === 'use' && !carried() && !anim.played && anim.phase === 'idle' ? 0 : anim.reach);
 const anim = { played: false, reach: 1, pour: 0, fill: 0, lift: 0, open: 0, drink: 0, wave: 0, dry: 0, sweep: 0, sweepB: 0, show: 0, osc: 0, phase: 'idle', t: 0 };
 
 function isFlat(P) { return S.shape === 'box' && S.source === 'box' && Math.min(P.W, P.D) / Math.max(P.W, P.D) < 0.35; }
@@ -114,6 +114,7 @@ function reachHint(E) {
 }
 function bellyReach(E) {
   const A = S.A, back = (S.torsoBack || 0) + (S.bellyPush || 0); S.handShort = false; S.squatD = 0; S.kneel = 0; SQUAT.d = 0; SQUAT.kn = 0; if (!E || !S.plan || (typeof restSit === 'function' && restSit()) || S.mode !== 'use' || S.place === 'hand' || carried()) return;
+  if (S.source === 'box' && holder.userData.inst) { E.flex = 0; return; } // an instrument hung on its strap: stand up straight, it comes to the hands
   if (S.source === 'box' && S.look === 'hstick' && !A.seated) { S.squatD = HOCKEY.squat * S.A.H / 1.72; E.flex = HOCKEY.flex; return; }
   if (S.source === 'box' && S.look === 'golfclub' && !A.seated) { S.squatD = GOLF.squat * S.A.H / 1.72; E.flex = GOLF.flex; return; } // a golf club: at address, hinged over the ball // a hockey stick: the ready stance, knees bent and the body over the stick
   const lim = (A.upperArm + A.forearm) * 0.995, f0 = E.flex || 0; let over = 0;
@@ -426,6 +427,7 @@ function evaluate() {
     if (S.source === 'box' && S.look === 'fmirror') { human.updateMatrixWorld(true); c.y = human.localToWorld(b0.eye.clone()).y; fmirChecks(A, b0, add, push); } // a mirror: the eyes meet their own, level
     const tl = human.worldToLocal(c.clone()), dz = Math.max(0.05, tl.z - b0.eye.z), dy = eyeY - tl.y, dist = Math.hypot(dz, dy), ang = Math.atan2(dy, dz) * 180 / Math.PI;
     S.nod = lyingFlat() || (typeof matIn === 'function' && matIn()) || (typeof salonSit === 'function' && salonSit()) || (S.A && S.A.chair === 'product') ? 0 : clamp(deg(ang) - deg(22), 0, deg(40)); // the eyes drop about 22°, the neck bows for the rest (lying in bed: the head stays on the pillow; sat on a mat, or in the chair that is the product: the head up, looking ahead, not down at it)
+    if (S.source === 'box' && holder.userData.inst) S.nod = Math.min(S.nod, deg(14)); // a player glances down at the strings, the head stays up
     if (S.source === 'box' && S.look === 'hstick' && !S.A.seated) S.nod = -deg(26); // a hockey player keeps the head up, eyes on the play, the body hinged over the stick
     out.target = c; out.targetLocal = tl;
     if (grabbable()) { const pc = S.look === 'pencase', fist = pc || (!laidFlat() && P.H >= 0.025 && Math.min(P.W, P.D) <= GRAB_MAX && S.look !== 'pump'), tg = fist ? tl : human.worldToLocal(shelfTop()), rch = (f) => basePose(A, p, f).shR.distanceTo(tg) / A.reach; let f = 0, bf = 0; const fMax = S.source === 'box' && SHELF_LOOKS.includes(S.look) && tg.y > basePose(A, p, 0).shR.y - 0.15 ? 12 : 34; /* a rail or shelf up near the shoulder: reached standing up straight, not leaning into the clothes */ while (f < fMax && rch(f) > (pc ? 0.84 : 0.74)) { if (rch(f) < rch(bf)) bf = f; f += 2; } out.flex = rch(f) > (pc ? 0.84 : 0.74) && rch(bf) <= rch(f) ? bf : f; } // (out of reach however far it leans, as something high up: the lean that brings it nearest, which for a high rail is none) // taking hold of it: lean in just enough that the elbow bends, the forearm doing the reaching (a pencil case near the edge: hardly a lean, the other arm left hanging)

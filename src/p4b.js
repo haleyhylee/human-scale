@@ -25,7 +25,7 @@ function bodyClearFlex(A, p, maxFlex) {
 /* a pot lifted by its side handles: lean on until each wrist is within the arm's reach of its own handle (the reach to the pot's middle
    isn't enough: the hands are out at the sides) */
 function potFlex(f0) {
-  const A = S.A, p = PP(), arm = (A.upperArm + A.forearm) * 0.985, two = S.plan.kind === 'pot2' || S.plan.kind === 'bar2', wr = two ? S.plan.side(-1).W : S.plan.W, wl = two ? S.plan.side(1).W : null, mf = p.maxFlex ?? 60, top = Math.min(mf, bodyClearFlex(A, p, mf));
+  const A = S.A, p = PP(), arm = (A.upperArm + A.forearm) * 0.985, two = S.plan.kind === 'pot2' || S.plan.kind === 'bar2' || S.plan.kind === 'inst', wr = two ? S.plan.side(-1).W : S.plan.W, wl = two ? S.plan.side(1).W : null, mf = p.maxFlex ?? 60, top = Math.min(mf, bodyClearFlex(A, p, mf));
   let f = f0;
   while (f < top) { const P = basePose(A, p, f); if (P.shR.distanceTo(wr) <= arm && (!wl || P.shL.distanceTo(wl) <= arm)) break; f += 2; }
   return f;

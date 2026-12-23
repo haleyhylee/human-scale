@@ -659,7 +659,7 @@ function applyGlass() { const G = TOP_MAT.glass, on = [dv('mat'), dv('fin')].inc
   G.opacity = op; G.roughness = 0.06 + 0.8 * fr; G.color.set(0xcfe2e4); const pc = S.color ? new THREE.Color(S.color) : mats.foam.color.clone(); if (on) G.color.lerp(pc, 0.85); G.color.lerp(new THREE.Color(0xf4f6f6), fr * 0.5); mats.glass.color.set(0xe8f1f4); if (on) mats.glass.color.lerp(pc, 0.85); /* glass chosen as the material: tinted in the picked colour, the swatch and the render agree */ G.depthWrite = op > 0.97; G.transparent = op < 0.999; G.needsUpdate = true; }
 function applyFinish() { /* the body's product-colour material: matte (as matte as set), gloss, matte metal (as the anodized parts) or polished metal, all in the product's colour */
   const f = isElec() ? dv('fin') || 'solid' : 'solid', k = clamp(+(dv('anodR') ?? 60), 0, 100) / 100;
-  applyGlass(); const [r, m] = finVals();
+  applyGlass(); const [r0, m] = finVals(), r = S.source === 'box' && S.look === 'piano' && S.style === 'grand' && m === 0 ? Math.min(r0, 0.26) : r0; // a grand's case: a soft sheen by default, short of high gloss
   mats.foam.roughness = r; mats.foam.metalness = m; const env = m > 0 ? mats.metal.envMap : null; if (mats.foam.envMap !== env) { mats.foam.envMap = env; mats.foam.envMapIntensity = 0.9; mats.foam.needsUpdate = true; } }
 function dv(k) { const sp = detSpec().find((x) => x.k === k); if (!sp) return undefined; const v = S.det && S.det[k] != null ? S.det[k] : sp.def; return typeof v === 'function' ? v() : v; }
 let DET_ON = false; // set while the product itself is being built
@@ -6705,6 +6705,7 @@ function planHands() {
   if (rifleSit()) { const g = objectGrip(HD, { W: 0.036, D: 0.05, H: 0.09 }, true, 0.5), gb = objectGrip(HD, { W: 0.05, D: 0.05, H: 0.08 }, true, 0.5); S.plan = { kind: 'rifle', hp: g.hp, off: g.off, offB: gb.off }; product.updateMatrixWorld(true); S.gripLocal = human.worldToLocal(holder.localToWorld(holder.userData.rGrip.clone())); S.bagLocal = human.worldToLocal(holder.localToWorld(holder.userData.rBag.clone())); return; } // at the bench: the right fist round the pistol grip, the left squeezing the rear bag
   if (S.source === 'box' && ['pool', 'softbox', 'delivbot', 'showcase', 'checkout', 'animal', 'ballfield', 'track', 'climb', 'reformer', 'golfbag', 'minigolf', 'hover', 'bscale'].includes(S.look)) return; // standing by it, looking: nothing on it to press, the arms hang
   if (typeof salonSit === 'function' && salonSit()) return; // in the styling chair: the hands rest on the thighs // under a loft bed (at its desk or on the lower bunk): nothing on it to press, the hands rest on the thighs
+  if (S.source === 'box' && holder.userData.inst && typeof instHold === 'function') { instHold(HD); return; } // an instrument played: a hand each where it plays
   if (S.place === 'back' && kind() === 'bag') { S.plan = { kind: 'shoulderbag', hp: restPose() }; return; } // a bag on the shoulder: the arm hangs outside it
   if (vrCtl() && !S.A.seated) { S.plan = { kind: 'vrctl', hp: S.handRest }; return; } // a VR headset with its controllers: both forearms raised forward, a controller in each fist
   if (S.place === 'head' || S.place === 'back') return; // worn: the hands rest
@@ -7205,6 +7206,7 @@ function handGoal(plan, s, P, sh) {
     case 'mouse': return right ? { F: plan.F, W: plan.W, pole: plan.vert ? new V3(-1, -0.5, -0.3) : new V3(-0.55, -1, -0.35), hp: plan.hp } : null;
     case 'pull': { if (!right) return null; const dr = holder.userData.drawers, dz = dr ? anim.open * dr.pull * S.scale : 0; return { F: plan.F, W: plan.W.clone().add(new V3(0, 0, -dz)), pole: new V3(-0.5, -1, -0.4), hp: plan.hp }; }
     case 'pot2': { const h = plan.side(s); return { F: h.F, W: h.W, pole: new V3(s * 0.7, -1, -0.2), hp: plan.hp }; }
+    case 'inst': { const h = plan.side(s); return { F: h.F, W: h.W, pole: h.pole, hp: h.hp }; }
     case 'bar2': { const h = plan.side(s); return { F: h.F, W: h.W, pole: S.look === 'crutch' && S.style === 'under' ? new V3(s * 1.4, -1, -0.15) : S.look === 'crutch' && S.style === 'rope' ? new V3(s * 0.3, -1, -0.15) /* a skipping rope: the elbows tucked in at the sides, back, the forearms reaching forward */ : new V3(s * 0.5, -1, -0.4), hp: plan.hp }; }
     case 'bar': {
       if (!right) return null;
