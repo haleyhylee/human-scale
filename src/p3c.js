@@ -5930,7 +5930,8 @@ function layoutHuman0() {
   if (S.source === 'box' && S.look === 'safe' && holder.userData.handle && S.mode === 'use' && !A.seated && S.h >= 800) x = holder.userData.handle.x * S.scale - A.shJX + 0.06; // a safe: stood a little right of its handle, clear of the door's swing as far as can be
   if (S.source === 'box' && S.look === 'door' && holder.userData.handle) { const h = holder.userData.handle.clone().multiplyScalar(S.scale); x = h.x - (A.shJX + 0.105); z = Math.max(toe + 0.03, z + h.z - 0.004); } // a door of any size or depth: stood where its lever is just outside the right shoulder, as at a standard door
   if (PL() === 'wall' && S.surf && S.surf.wallX) x -= S.surf.wallX / 1000; // the product slid along the wall: the person stays where they were, so it sits to their side
-  if (S.source === 'box' && S.look === 'guitar' && S.mode === 'use' && !A.seated && typeof guitarHZ === 'function') { x = 0; z = guitarHZ(); S.torsoBack = 0; } // a guitar on its strap: stood right behind it
+  if (S.source === 'box' && S.look === 'guitar' && S.mode === 'use' && !A.seated && typeof guitarHZ === 'function') { x = 0; z = guitarHZ(); S.torsoBack = 0; }
+  if (S.source === 'box' && S.look === 'violin' && S.mode === 'use' && !A.seated && typeof VIOL !== 'undefined') { x = 0; z = VIOL.hz * S.scale; S.torsoBack = 0; } // a violin on the shoulder: stood where it was set on the body // a guitar on its strap: stood right behind it
   human.position.set(x, 0, z + (S.torsoBack || 0)); // torsoBack: a heavy build stood (or sat) back till the hands reach their goals clear of the belly
   human.rotation.set(0, Math.PI, 0);
   if (lyingOnBed()) { // on a bed: lying on the back on the mattress, the head on the pillow at the headboard, the feet toward the foot end
