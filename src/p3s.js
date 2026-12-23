@@ -218,8 +218,13 @@ function vitrineGeo(group, W, D, H) {
 }
 DETAIL.vitrine = [];
 /* studio softbox lights: 1, 2 or 4 units across W. Each a square diffuser box (white face, black shell tapering back to the head) on a light stand: three splayed legs, a telescoping column */
+function aroundPerson(group, D, build, n, r) { // copies stood round the person (who is at the origin, facing -z) on the diagonals — front-left and front-right, and for four the back-left and back-right too — each turned to face them
+  const g0 = new THREE.Group(); build(g0); g0.position.z = D / 2;
+  for (const a of (n === 2 ? [-40, 40] : [-45, 45, -135, 135])) { const t = deg(a), c = new THREE.Group(), x = Math.sin(t) * r, z = -Math.cos(t) * r; c.add(g0.clone(true)); c.position.set(x, 0, z); c.rotation.y = Math.atan2(-x, -z); group.add(c); }
+}
 function softboxGeo(group, W, D, H) {
-  const own = meshIn(group), n = S.style === 'four' ? 4 : S.style === 'two' ? 2 : 1, cz = -D / 2, blk = new THREE.MeshStandardMaterial({ color: 0x1e1f22, roughness: 0.7 }), wh = new THREE.MeshStandardMaterial({ color: 0xe9e6dc, emissive: 0xfff3dc, emissiveIntensity: 0.25, roughness: 0.9 }), steel = steelM();
+  if (S.style === 'four' && !softboxGeo.one) { softboxGeo.one = true; try { aroundPerson(group, D, (g) => softboxGeo(g, 0.8, D, H), 4, 1.5); } finally { softboxGeo.one = false; } return; } // four: round the person on the diagonals, each lighting them
+  const own = meshIn(group), n = softboxGeo.one ? 1 : S.style === 'four' ? 4 : S.style === 'two' ? 2 : 1, cz = -D / 2, blk = new THREE.MeshStandardMaterial({ color: 0x1e1f22, roughness: 0.7 }), wh = new THREE.MeshStandardMaterial({ color: 0xe9e6dc, emissive: 0xfff3dc, emissiveIntensity: 0.25, roughness: 0.9 }), steel = steelM();
   const step = W / n, bs = Math.min(0.6, step * 0.86, H * 0.35), by = H - bs / 2;
   for (let i = 0; i < n; i++) { const x = -W / 2 + step * (i + 0.5), sw = n > 1 ? (i < n / 2 ? 1 : -1) * 0.18 : 0, g = new THREE.Group(); // turned in a little toward the middle
     const box = new THREE.CylinderGeometry(bs * 0.7071, 0.06, bs * 0.55, 4, 1, true).rotateY(Math.PI / 4).rotateX(Math.PI / 2).translate(0, 0, -bs * 0.275 - 0.01); g.add(new THREE.Mesh(box, blk)); // the shell, square, tapering back
@@ -784,6 +789,7 @@ function driver(own, x, y, z, r, cone = true) {
   for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + i * Math.PI / 2; own(new THREE.CylinderGeometry(0.0035, 0.0035, 0.004, 10).rotateX(Math.PI / 2).translate(x + Math.cos(a) * r * 1.04, y + Math.sin(a) * r * 1.04, z + 0.006), brass()); }
 }
 function hifiGeo(group, W, D, H) {
+  const hn = +dv('hnum') || 1; if (hn > 1 && !hifiGeo.one) { hifiGeo.one = true; try { if (S.place === 'floor') aroundPerson(group, D, (g) => hifiGeo(g, W, D, H), hn, 1.8); else { const xs = hn === 2 ? [-0.38, 0.38] : [-0.62, -0.3, 0.3, 0.62]; for (const x of xs) { const c = new THREE.Group(), g0 = new THREE.Group(); hifiGeo(g0, W, D, H); g0.position.z = D / 2; c.add(g0); c.position.set(x, 0, -D / 2); c.rotation.y = Math.atan2(-x, 0.55 + D / 2); group.add(c); } } } finally { hifiGeo.one = false; } return; } // a stereo pair or four for surround, round the listener on the diagonals
   const own = meshIn(group), st = S.style || 'book', cz = -D / 2, dk = darkM();
   if (st === 'book' || st === 'tower') {
     const pl = st === 'tower' ? 0.045 : 0, bw = W - 0.002;
@@ -808,7 +814,7 @@ function hifiGeo(group, W, D, H) {
     for (let i = 0; i < 3; i++) { const a = i * Math.PI * 2 / 3 + 0.5; own(new THREE.CylinderGeometry(0.003, 0.003, H - 0.012 - ty, 8).translate(Math.cos(a) * R * 0.42, (ty + H - 0.012) / 2, cz + Math.sin(a) * R * 0.42), glossDark()); } } // three slim posts hold it
   else { own(new THREE.CylinderGeometry(R * 0.5, R * 0.5, sh * 0.32, 32).translate(0, H - sh * 0.16, cz), glossDark()); }
 }
-DETAIL.hifi = [];
+DETAIL.hifi = [{ k: 'hnum', ko: '개수', en: 'Count', opts: [['1', '1개', '1'], ['2', '2개 (스테레오)', '2 (stereo)'], ['4', '4개 (서라운드)', '4 (surround)']], def: '1', apply: true }];
 
 /* a bookcase: a carcass with a back, its shelves as many as set, books on them (or left empty). More of them beside it with the units row */
 function bookcaseGeo(group, W, D, H) {
