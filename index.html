@@ -3980,7 +3980,7 @@ function limbProfiles(A, p) {
 }
 /* an articulated mannequin's limb piece: straight between two joint centres, thickness from the measured profile,
    its ends stopping short of the centres so the joint balls show between the pieces */
-function segLimb(mesh, A0, B0, prof, ref, ra, rb) {
+function segLimb(mesh, A0, B0, prof, ref, ra, rb, dome) {
   const n = LIMB_N, m = LIMB_M, g = mesh.geometry, pa = g.attributes.position;
   const u = B0.clone().sub(A0), L = Math.max(u.length(), 1e-4); u.multiplyScalar(1 / L);
   const s0 = Math.min(0.62 * ra, 0.3 * L), s1 = L - Math.min(0.62 * rb, 0.3 * L);
@@ -3989,7 +3989,8 @@ function segLimb(mesh, A0, B0, prof, ref, ra, rb) {
   N.normalize();
   const Bv = new V3().crossVectors(u, N);
   for (let k = 0; k < m; k++) {
-    const s = s0 + ((s1 - s0) * k) / (m - 1), r = profAt(prof, s / L), p = A0.clone().addScaledVector(u, s);
+    const s = s0 + ((s1 - s0) * k) / (m - 1), p = A0.clone().addScaledVector(u, s); let r = profAt(prof, s / L);
+    if (dome) { const r0 = profAt(prof, s0 / L), dl = 0.75 * r0, t = (s - s0) / dl; if (t < 1) r *= 0.35 + 0.65 * Math.sqrt(1 - (1 - t) * (1 - t)); } // the thigh's top end rounds off like the flesh over the hip joint, not cut flat: seen when the knee comes up high (a bike, a step)
     for (let i = 0; i < n; i++) { const th = (i / n) * Math.PI * 2, c = Math.cos(th) * r, sn = Math.sin(th) * r; pa.setXYZ(k * n + i, p.x + N.x * c + Bv.x * sn, p.y + N.y * c + Bv.y * sn, p.z + N.z * c + Bv.z * sn); }
   }
   const e0 = A0.clone().addScaledVector(u, s0 - 0.25 * profAt(prof, s0 / L)), e1 = A0.clone().addScaledVector(u, s1 + 0.25 * profAt(prof, s1 / L)); // softly domed ends
@@ -4284,7 +4285,7 @@ function applyPose({ P, arms }) {
   seatSquash(A, P, -1);
   P.legs.forEach((l, i) => {
     const r = R.legs[i];
-    segLimb(r.up, l.hip, l.knee, pr.leg[0], XAX, J.hip, J.kn);
+    segLimb(r.up, l.hip, l.knee, pr.leg[0], XAX, J.hip, J.kn, true);
     seatSquash(A, P, i);
     segLimb(r.lo, l.knee, l.ankle, pr.leg[1], XAX, J.kn, J.an);
     ball(r.hip, l.hip, J.hip); ball(r.kn, l.knee, J.kn); ball(r.an, l.ankle, J.an);
@@ -4298,7 +4299,8 @@ function applyPose({ P, arms }) {
 /* seated (not lounging): the buttocks (part -1, the torso) and the backs of the thighs (part 0 or 1) flatten on the seat's top instead of
    sinking into it; a thigh only over the seat, its front edge rounded off. Standing, the torso gets its own shape back */
 function seatSquash(A, P, part) {
-  const on = A.seated && !A.lounge && A.seatTop != null, y0 = (A.seatTop || 0) + 0.003, v = new V3(), sl = A.seatSlope || 0, yAt = (z) => y0 + sl * (z - P.pelvis.z); // a seat tilted back (a lounge chair's) rises toward its front
+  const on = A.seated && !A.lounge && A.seatTop != null && !(S.shape === 'chair' && S.style === 'bike') && S.look !== 'bicycle', // a saddle is narrow: the body rides on it, nothing pressed flat across it
+    y0 = (A.seatTop || 0) + 0.003, v = new V3(), sl = A.seatSlope || 0, yAt = (z) => y0 + sl * (z - P.pelvis.z); // a seat tilted back (a lounge chair's) rises toward its front
   if (part < 0) {
     const g = R.torso.geometry, pa = g.attributes.position; if (!pa) return;
     if (!g.userData.base) g.userData.base = pa.array.slice();
