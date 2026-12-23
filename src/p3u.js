@@ -1114,13 +1114,13 @@ function swivelPhoneGeo(group, W, D, H) {
   const kz = zf + 0.0008, ky0 = H * 0.07, kst = (H * 0.5) / 4; // the twelve keys, the d-pad and its side keys above them
   for (let rr = 0; rr < 4; rr++) for (let cc = 0; cc < 3; cc++) own(new RoundedBoxGeometry(W * 0.24, kst * 0.68, 0.0016, 2, 0.0008).translate((cc - 1) * W * 0.28, ky0 + (rr + 0.5) * kst, kz), phoneKeyMat(key, rr, cc));
   phoneNav(own, key, W, H * 0.72, kz, kst * 0.68, 0.0016);
-  const lz = zf + 0.002 + r, aw = W * 0.6, kw = (W - aw) / 2 - 0.001; // the hinge axis, across the top of the body's face
+  const lz = zf + 0.002 + r, aw = W * 0.74, kw = (W - aw) / 2 - 0.001; // the hinge axis, across the top of the body's face
   for (const sx of [-1, 1]) { own(new THREE.CylinderGeometry(r, r, kw, 24).rotateZ(Math.PI / 2).translate(sx * (W / 2 - kw / 2), ax, lz), mats.foam); own(new THREE.BoxGeometry(kw, r * 1.4, 0.0024).translate(sx * (W / 2 - kw / 2), ax, zf + 0.0012), mats.foam); } // the two knuckles on the corners, on their feet
   const lid = new THREE.Group(); lid.position.set(0, ax, lz); group.add(lid); const ol = meshIn(lid);
   ol(new THREE.CylinderGeometry(r, r, aw, 24).rotateZ(Math.PI / 2), mats.foam); // the arm's barrel, between the knuckles
   const za = r - ta / 2; ol(new RoundedBoxGeometry(aw, lh + hz, ta, 3, Math.min(0.004, ta * 0.45)).translate(0, -(lh + hz) / 2, za), mats.foam); // the outer layer: the arm, the lid's full length
   ol(new THREE.TorusGeometry(0.0042, 0.0009, 8, 24).translate(0, -hz - 0.006, r + 0.0002), steelM()); ol(new THREE.CylinderGeometry(0.0034, 0.0034, 0.0006, 20).rotateX(Math.PI / 2).translate(0, -hz - 0.006, r + 0.0002), glass); // its camera at the top
-  const oh = lh * 0.5, oy = -hz - 0.014 - oh / 2; ol(new RoundedBoxGeometry(aw * 0.84, oh, 0.0006, 2, 0.002).translate(0, oy, r + 0.0001), glass); ol(new THREE.PlaneGeometry(aw * 0.68, oh * 0.6).translate(0, oy + oh * 0.06, r + 0.0005), screenLit()); // the outer screen
+  const oh = lh * 0.5, oy = -hz - 0.014 - oh / 2; ol(new RoundedBoxGeometry(aw * 0.78, oh, 0.0006, 2, 0.002).translate(0, oy, r + 0.0001), glass); ol(new THREE.PlaneGeometry(aw * 0.68, oh * 0.6).translate(0, oy + oh * 0.06, r + 0.0005), screenLit()); // the outer screen
   const zp = -r + tp / 2, swv = new THREE.Group(); swv.position.set(0, -hz - lh + W / 2, zp); lid.add(swv); const os = meshIn(swv); // the inner layer, on its pivot half its width from the arm's far end: turned landscape, its edge meets the arm's end
   const dy = lh / 2 - W / 2;
   os(new RoundedBoxGeometry(W, lh, tp, 4, 0.006).translate(0, dy, 0), mats.foam);
