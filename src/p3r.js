@@ -170,20 +170,45 @@ DETAIL.bbq = [MAT_ROW];
 
 /* fish tanks: a round glass bowl (coloured gravel in it), a small glass tank with a black rim and a lid light, a big tank on its cabinet
    with a hood. Water, gravel, a few plants and fish in each */
-function fishM() { return { water: new THREE.MeshPhysicalMaterial({ color: 0x8fd0ee, roughness: 0.05, transparent: true, opacity: 0.26, depthWrite: false }), gravel: new THREE.MeshStandardMaterial({ color: 0xcdbd9c, roughness: 0.95 }), leaf: new THREE.MeshStandardMaterial({ color: 0x3f8f4a, roughness: 0.7, side: THREE.DoubleSide }), fish: new THREE.MeshStandardMaterial({ color: 0xff8a2a, roughness: 0.4 }), fish2: new THREE.MeshStandardMaterial({ color: 0x3a7bd5, roughness: 0.4 }) }; }
-function fishIn(own, F, x, y, z, s, m) { own(new THREE.SphereGeometry(s, 14, 10).scale(1, 0.55, 0.34).translate(x, y, z), m); own(new THREE.ConeGeometry(s * 0.45, s * 0.6, 8).rotateZ(Math.PI / 2).scale(1, 1, 0.3).translate(x - s * 1.2, y, z), m); }
-function weedIn(own, F, x, y, z, h, n = 4) { for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, w = h * 0.12; own(new THREE.PlaneGeometry(w, h).translate(0, h / 2, 0).rotateY(a).rotateZ(Math.sin(a * 3) * 0.12).translate(x, y, z), F.leaf); } }
+function fishM() { return { water: new THREE.MeshPhysicalMaterial({ color: 0xcfeef2, roughness: 0.02, transparent: true, opacity: 0.1, depthWrite: false }), surf: new THREE.MeshPhysicalMaterial({ color: 0xe6fbff, roughness: 0.05, transparent: true, opacity: 0.32, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false }), glass: new THREE.MeshPhysicalMaterial({ color: 0xf4fbfb, roughness: 0.02, transparent: true, opacity: 0.12, clearcoat: 1, clearcoatRoughness: 0.02, side: THREE.DoubleSide, depthWrite: false }), edge: new THREE.MeshPhysicalMaterial({ color: 0x9fd8cc, roughness: 0.05, transparent: true, opacity: 0.55, clearcoat: 1, depthWrite: false }), stone: new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.85 }), rock: new THREE.MeshStandardMaterial({ color: 0x77736c, roughness: 0.9, flatShading: true }), wood: new THREE.MeshStandardMaterial({ color: 0x5e4630, roughness: 0.9 }), leaf: new THREE.MeshStandardMaterial({ color: 0x3f8f4a, roughness: 0.6, side: THREE.DoubleSide }), leaf2: new THREE.MeshStandardMaterial({ color: 0x6fae3e, roughness: 0.6, side: THREE.DoubleSide }), leaf3: new THREE.MeshStandardMaterial({ color: 0x8c3b2e, roughness: 0.6, side: THREE.DoubleSide }), bub: new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0, transparent: true, opacity: 0.5, clearcoat: 1, depthWrite: false }), eye: new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.2 }), fish: new THREE.MeshStandardMaterial({ color: 0xff7a1a, roughness: 0.35 }), fish2: new THREE.MeshStandardMaterial({ color: 0x2f6fd0, roughness: 0.35 }), fin: new THREE.MeshStandardMaterial({ color: 0xffb36b, roughness: 0.4, transparent: true, opacity: 0.8, side: THREE.DoubleSide }), fin2: new THREE.MeshStandardMaterial({ color: 0xff4a4a, roughness: 0.4, transparent: true, opacity: 0.8, side: THREE.DoubleSide }) }; }
+function fishIn(own, F, x, y, z, s, m, dir = 1, gold = true) { // a fish: a tapered body, a forked tail, a dorsal fin, eyes; dir: which way it swims along x
+  const g = new THREE.SphereGeometry(s, 20, 14), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getX(i) / s, k = u < 0 ? 1 + u * 0.55 : 1 - u * u * 0.15; p.setY(i, p.getY(i) * 0.6 * k + (u > 0.7 ? -s * 0.04 : 0)); p.setZ(i, p.getZ(i) * 0.36 * k); } g.computeVertexNormals();
+  const T = new THREE.Matrix4().makeScale(dir, 1, 1).setPosition(x, y, z), put = (geo, mat) => own(geo.applyMatrix4(T), mat);
+  put(g, m);
+  const tl = new THREE.Shape(); tl.moveTo(0, 0); tl.quadraticCurveTo(-s * 0.4, s * 0.3, -s * 0.85, s * (gold ? 0.75 : 0.45)); tl.quadraticCurveTo(-s * 0.55, 0, -s * 0.85, -s * (gold ? 0.75 : 0.45)); tl.quadraticCurveTo(-s * 0.4, -s * 0.3, 0, 0);
+  put(new THREE.ShapeGeometry(tl, 8).translate(-s * 0.88, 0, 0), gold ? F.fin : m);
+  const df = new THREE.Shape(); df.moveTo(-s * 0.35, 0); df.quadraticCurveTo(-s * 0.05, s * 0.45, s * 0.25, s * 0.02); df.lineTo(-s * 0.35, 0);
+  put(new THREE.ShapeGeometry(df, 6).translate(0, s * 0.52, 0), gold ? F.fin : m);
+  for (const sz of [-1, 1]) { put(new THREE.SphereGeometry(s * 0.09, 8, 6).translate(s * 0.62, s * 0.1, sz * s * 0.22), F.eye); put(new THREE.ShapeGeometry(df, 4).scale(0.6, 0.5, 1).rotateX(sz * 1.2).translate(s * 0.1, -s * 0.38, sz * s * 0.15), gold ? F.fin : m); }
+  if (!gold) put(new THREE.SphereGeometry(s * 0.5, 12, 6).scale(1.2, 0.16, 0.76).translate(-s * 0.2, -s * 0.05, 0), F.fin2); // a tetra's stripe
+}
+function weedIn(own, F, x, y, z, h, n = 5, m) { // a plant: curved strap leaves from one crown, each bending its own way
+  const gs = []; for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + i * 0.7, hl = h * (0.6 + 0.4 * ((i * 37) % 10) / 10), w = Math.max(0.004, h * 0.07), bend = 0.25 + 0.35 * ((i * 13) % 7) / 7, pts = [];
+    for (let k = 0; k <= 10; k++) { const t = k / 10, yy = hl * t, xx = Math.sin(t * Math.PI * 0.5) * hl * bend * 0.4, ww = w * Math.sin(Math.min(1, t * 1.1 + 0.08) * Math.PI) * (1 - t * 0.3); pts.push([xx, yy, ww]); }
+    const pos = []; for (let k = 0; k < 10; k++) { const [x0, y0, w0] = pts[k], [x1, y1, w1] = pts[k + 1]; pos.push(x0, y0, -w0 / 2, x1, y1, -w1 / 2, x0, y0, w0 / 2, x0, y0, w0 / 2, x1, y1, -w1 / 2, x1, y1, w1 / 2); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); gs.push(g.rotateY(a).translate(x, y, z)); }
+  own(mergeG(gs), m || F.leaf);
+}
+function pebblesIn(own, F, inside, y, n, r0) { // a gravel bed: many small rounded stones in mixed natural tones
+  const gs = [], cols = [[0.82, 0.78, 0.7], [0.62, 0.58, 0.52], [0.9, 0.88, 0.84], [0.45, 0.42, 0.4], [0.74, 0.66, 0.55]];
+  for (let i = 0; i < n; i++) { const p = inside(i); if (!p) continue; const r = r0 * (0.6 + 0.8 * ((i * 53) % 11) / 11), g = new THREE.IcosahedronGeometry(r, 1).scale(1, 0.6, 0.85).rotateY(i).translate(p[0], y + r * 0.4 + ((i * 7) % 3) * r * 0.3, p[1]).toNonIndexed(); const c = cols[(i * 17) % cols.length], cc = new Float32Array(g.attributes.position.count * 3); for (let k = 0; k < cc.length; k += 3) cc.set(c, k); g.computeVertexNormals(); g.setAttribute('color', new THREE.BufferAttribute(cc, 3)); gs.push(g); }
+  let n3 = 0; gs.forEach((g) => (n3 += g.attributes.position.count)); const P = new Float32Array(n3 * 3), N = new Float32Array(n3 * 3), C = new Float32Array(n3 * 3); let o = 0; for (const g of gs) { P.set(g.attributes.position.array, o * 3); N.set(g.attributes.normal.array, o * 3); C.set(g.attributes.color.array, o * 3); o += g.attributes.position.count; }
+  const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.BufferAttribute(P, 3)); out.setAttribute('normal', new THREE.BufferAttribute(N, 3)); out.setAttribute('color', new THREE.BufferAttribute(C, 3)); own(out, F.stone);
+}
+function bubblesIn(own, F, x, y0, y1, z, r) { const gs = []; for (let i = 0, y = y0; y < y1; i++, y += r * (2.6 + (i % 3))) gs.push(new THREE.SphereGeometry(r * (0.6 + 0.5 * (i % 4) / 3), 8, 6).translate(x + Math.sin(i * 1.7) * r * 1.5, y, z + Math.cos(i * 1.3) * r)); own(mergeG(gs), F.bub); }
 function fishtankGeo(group, W, D, H) {
   const own = meshIn(group), F = fishM(), st = S.style || 'rect', dk = darkM();
   if (st === 'bowl') {
     const R = W / 2, cz = -D / 2, cy = H * 0.5, ry = H * 0.5 / 0.92, mo = R * 0.62; // a sphere cut flat at the base and open at the top
     const pts = []; for (let i = 0; i <= 28; i++) { const y = i / 28 * H, dy = (y - cy) / ry, r = Math.max(R * Math.sqrt(Math.max(0, 1 - dy * dy)), 0); pts.push(new V2r(y >= H - 0.001 ? mo : Math.max(r, i === 0 ? R * 0.5 : 0.001), y)); }
     pts[0] = new V2r(0.0001, 0); pts.splice(1, 0, new V2r(R * 0.5, 0)); const top = pts[pts.length - 1]; top.x = mo; pts.push(new V2r(mo + 0.006, H)); // a lip at the mouth
-    own(new THREE.LatheGeometry(pts, 64).translate(0, 0, cz), mats.glass);
-    const wl = H * 0.78, wp = pts.filter((p) => p.y <= wl).map((p) => new V2r(Math.max(0.0001, p.x - 0.004), Math.max(0.003, p.y))); wp.push(new V2r(0.0001, wl));
-    own(new THREE.LatheGeometry(wp, 64).translate(0, 0, cz), F.water);
-    own(new THREE.CylinderGeometry(R * 0.6, R * 0.5, H * 0.1, 40).translate(0, 0.004 + H * 0.05, cz), mats.foam); // coloured gravel
-    weedIn(own, F, -R * 0.25, H * 0.1, cz - R * 0.1, H * 0.42); fishIn(own, F, R * 0.15, H * 0.45, cz + R * 0.05, Math.max(0.012, R * 0.13), F.fish);
+    own(new THREE.LatheGeometry(pts, 64).translate(0, 0, cz), F.glass); own(new THREE.TorusGeometry(mo + 0.004, 0.0025, 8, 64).rotateX(Math.PI / 2).translate(0, H, cz), F.edge); // clear glass, its rolled lip a touch greener
+    const wl = H * 0.78, wp = pts.filter((p) => p.y <= wl).map((p) => new V2r(Math.max(0.0001, p.x - 0.004), Math.max(0.003, p.y))); const rw = R * Math.sqrt(Math.max(0, 1 - ((wl - cy) / ry) ** 2)) - 0.004; wp.push(new V2r(rw, wl), new V2r(0.0001, wl));
+    own(new THREE.LatheGeometry(wp, 64).translate(0, 0, cz), F.water); own(new THREE.CircleGeometry(rw, 48).rotateX(-Math.PI / 2).translate(0, wl, cz), F.surf); // the water and its bright surface
+    const rb = R * 0.5; pebblesIn(own, F, (i) => { const a = i * 2.39996, r = rb * 0.92 * Math.sqrt((i + 0.5) / 90); return [Math.cos(a) * r, cz + Math.sin(a) * r]; }, 0.004, 90, Math.max(0.004, R * 0.045));
+    weedIn(own, F, -R * 0.3, 0.01, cz - R * 0.15, H * 0.42, 6); weedIn(own, F, R * 0.32, 0.01, cz - R * 0.25, H * 0.3, 5, F.leaf2);
+    own(new THREE.DodecahedronGeometry(R * 0.14, 0).scale(1.3, 0.7, 1).translate(R * 0.05, 0.012, cz - R * 0.3), F.rock);
+    fishIn(own, F, R * 0.1, H * 0.48, cz + R * 0.1, Math.max(0.014, R * 0.16), F.fish, -1);
     return;
   }
   const big = st === 'big', sh = big ? clamp(H - 0.55, 0.55, 0.9) : 0, th = H - sh - (big ? 0.06 : 0.025), y0 = sh, cz = -D / 2, g = 0.006; // a stand under the big one; the glass box th tall; a hood or a lid light over it
@@ -193,11 +218,16 @@ function fishtankGeo(group, W, D, H) {
   }
   const rim = big ? mats.foam : dk, rt = 0.016; // the black (or coloured) rim round its top and bottom
   kit(group, rim).box(W, rt, D, 0, y0 + rt / 2, cz, 0, 0.003); kit(group, rim).box(W, rt, D, 0, y0 + th - rt / 2, cz, 0, 0.003);
-  for (const s of [-1, 1]) { own(new THREE.BoxGeometry(W - 0.004, th - 2 * rt, g).translate(0, y0 + th / 2, cz + s * (D / 2 - g / 2 - 0.002)), mats.glass); own(new THREE.BoxGeometry(g, th - 2 * rt, D - 0.004 - 2 * g).translate(s * (W / 2 - g / 2 - 0.002), y0 + th / 2, cz), mats.glass); } // the glass
-  own(new THREE.BoxGeometry(W - 0.03, th * 0.84 - rt, D - 0.03).translate(0, y0 + rt + (th * 0.84 - rt) / 2, cz), F.water);
-  own(new THREE.BoxGeometry(W - 0.03, th * 0.1, D - 0.03).translate(0, y0 + rt + th * 0.05, cz), F.gravel);
-  const n = Math.max(2, Math.round(W / 0.25)); for (let i = 0; i < n; i++) weedIn(own, F, -W / 2 + (W * (i + 0.5)) / n + (i % 2 ? 0.02 : -0.02), y0 + rt + th * 0.1, cz - D * 0.22 + (i % 2) * D * 0.12, th * (0.4 + 0.25 * ((i * 7) % 3) / 2));
-  const nf = big ? 5 : 2, fs = big ? 0.03 : 0.016; for (let i = 0; i < nf; i++) fishIn(own, F, -W * 0.3 + (W * 0.6 * i) / Math.max(1, nf - 1), y0 + th * (0.35 + 0.3 * ((i * 5) % 3) / 2), cz + D * (0.15 - 0.1 * (i % 2)), fs, i % 2 ? F.fish2 : F.fish);
+  for (const s of [-1, 1]) { own(new THREE.BoxGeometry(W - 0.004, th - 2 * rt, g).translate(0, y0 + th / 2, cz + s * (D / 2 - g / 2 - 0.002)), F.glass); own(new THREE.BoxGeometry(g, th - 2 * rt, D - 0.004 - 2 * g).translate(s * (W / 2 - g / 2 - 0.002), y0 + th / 2, cz), F.glass); } // the glass
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) own(new THREE.BoxGeometry(0.004, th - 2 * rt, 0.004).translate(sx * (W / 2 - 0.004), y0 + th / 2, cz + sz * (D / 2 - 0.004)), F.edge); // the silicone-sealed corners, a faint green line
+  const wh = th * 0.86 - rt, iw = W - 0.03, id = D - 0.03, yb = y0 + rt; own(new THREE.BoxGeometry(iw, wh, id).translate(0, yb + wh / 2, cz), F.water); own(new THREE.PlaneGeometry(iw, id).rotateX(-Math.PI / 2).translate(0, yb + wh, cz), F.surf); // the water, a bright line at its surface
+  own(new THREE.BoxGeometry(iw, th * 0.04, id).translate(0, yb + th * 0.02, cz), F.rock); const ns = Math.round(clamp(iw * id * 9000, 120, 900)), pr = big ? 0.007 : 0.0045;
+  pebblesIn(own, F, (i) => [(((i * 0.618034) % 1) - 0.5) * (iw - 0.01), cz + ((((i * 0.7548777) % 1) - 0.5) * (id - 0.01))], yb + th * 0.03, ns, pr); // the gravel, sloped up toward the back in a real aquascape
+  const n = Math.max(3, Math.round(W / 0.16)); for (let i = 0; i < n; i++) weedIn(own, F, -iw / 2 + (iw * (i + 0.5)) / n + (i % 2 ? 0.015 : -0.015), yb + th * 0.04, cz - id * 0.3 + (i % 3) * id * 0.08, th * (0.45 + 0.3 * ((i * 7) % 3) / 2), 6 + (i % 3), [F.leaf, F.leaf2, F.leaf, F.leaf3][i % 4]);
+  own(new THREE.DodecahedronGeometry(Math.min(iw, id) * 0.16, 0).scale(1.4, 0.8, 1).translate(-iw * 0.18, yb + th * 0.06, cz + id * 0.05), F.rock); own(new THREE.DodecahedronGeometry(Math.min(iw, id) * 0.1, 0).scale(1.2, 0.9, 1).translate(-iw * 0.05, yb + th * 0.05, cz + id * 0.18), F.rock);
+  if (big) { const dw = new THREE.CatmullRomCurve3([new V3(iw * 0.08, yb + th * 0.05, cz + id * 0.1), new V3(iw * 0.2, yb + th * 0.2, cz - id * 0.05), new V3(iw * 0.3, yb + th * 0.42, cz - id * 0.2)]); own(new THREE.TubeGeometry(dw, 16, Math.min(iw, id) * 0.035, 8), F.wood); own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(iw * 0.2, yb + th * 0.2, cz - id * 0.05), new V3(iw * 0.12, yb + th * 0.36, cz - id * 0.15), new V3(iw * 0.06, yb + th * 0.45, cz - id * 0.22)]), 10, Math.min(iw, id) * 0.02, 6), F.wood); } // a piece of driftwood
+  bubblesIn(own, F, iw * 0.38, yb + th * 0.06, yb + wh - 0.01, cz - id * 0.32, big ? 0.004 : 0.0025); own(new THREE.CylinderGeometry(0.008, 0.008, 0.01, 12).translate(iw * 0.38, yb + th * 0.05, cz - id * 0.32), F.rock); // an air stone and its bubbles
+  const nf = big ? 9 : 3, fs = big ? 0.026 : 0.016; for (let i = 0; i < nf; i++) { const gold = !big || i % 3 === 0; fishIn(own, F, -iw * 0.32 + (iw * 0.64 * i) / Math.max(1, nf - 1), yb + wh * (0.35 + 0.4 * ((i * 5) % 4) / 3), cz + id * (0.2 - 0.12 * (i % 3)), gold ? fs : fs * 0.55, gold ? F.fish : F.fish2, i % 2 ? 1 : -1, gold); }
   if (big) kit(group, mats.foam).box(W, 0.06 - 0.004, D, 0, H - 0.03, cz, 0, 0.006); // the hood
 
   else { kit(group, dk).box(W * 0.9, 0.012, D * 0.55, 0, y0 + th + 0.006, cz, 0, 0.003); for (const s of [-1, 1]) kit(group, dk).box(0.012, 0.012, D * 0.55, s * W * 0.43, y0 + th + 0.018, cz, 0, 0.003); own(new THREE.BoxGeometry(W * 0.86, 0.003, D * 0.3).translate(0, y0 + th + 0.0135, cz), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.6 })); } // the lid light on a low frame
