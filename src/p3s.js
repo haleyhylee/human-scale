@@ -856,6 +856,10 @@ function winacGeo(group, W, D, H) {
   for (let i = 0; i < 12; i++) own(new RoundedBoxGeometry(W * 0.74, 0.006, 0.006, 1, 0.002).translate(0, uh * 0.12 + i * uh * 0.035, 0.002), dk); // the outlet grille
   own(new RoundedBoxGeometry(W * 0.5, 0.05, 0.006, 2, 0.003).translate(0, uh * 0.86, 0.002), glossDark()); own(new THREE.PlaneGeometry(0.03, 0.014).translate(-W * 0.12, uh * 0.86, 0.0052), new THREE.MeshStandardMaterial({ color: 0x9fe8ff, emissive: 0x4fc3f7, emissiveIntensity: 0.9 }));
   for (let i = 0; i < 3; i++) own(new THREE.CircleGeometry(0.005, 16).translate(W * 0.04 + i * 0.022, uh * 0.86, 0.0052), new THREE.MeshStandardMaterial({ color: 0xd8d9db }));
+  { const al = new THREE.MeshStandardMaterial({ color: 0xc9ccd1, roughness: 0.45, metalness: 0.5 }), gl = new THREE.MeshPhysicalMaterial({ color: 0xdfeef5, roughness: 0.08, transmission: 0.6, transparent: true, opacity: 0.32 }), fw = 0.035, zW = -D + 0.035, x0 = -W / 2 - fw, x1 = W / 2 + 0.6 + fw, fx = (x0 + x1) / 2, fwid = x1 - x0; /* the window it stands in: an aluminium frame round the unit and a sliding glass sash beside it, a sill under both */
+    kit(group, al).box(fwid, fw, 0.07, fx, H + fw / 2, zW, 0, 0.004); kit(group, al).box(fw, H + 2 * fw, 0.07, x0 + fw / 2, H / 2, zW, 0, 0.004); kit(group, al).box(fw, H + 2 * fw, 0.07, x1 - fw / 2, H / 2, zW, 0, 0.004); kit(group, al).box(fw * 0.8, H, 0.05, W / 2 + fw * 0.4, H / 2, zW + 0.01, 0, 0.003);
+    own(new THREE.BoxGeometry(0.6, H, 0.008).translate(W / 2 + 0.3 + fw * 0.4, H / 2, zW - 0.012), gl); kit(group, al).box(0.6, 0.03, 0.03, W / 2 + 0.3 + fw * 0.4, H * 0.5, zW - 0.012, 0, 0.003);
+    kit(group, new THREE.MeshStandardMaterial({ color: 0xe9e6e0, roughness: 0.7 })).box(fwid + 0.06, 0.03, 0.16, fx, -0.015, -D + 0.08, 0, 0.004); }
   group.userData.ctrlPt = new V3(W * 0.06, uh * 0.86, 0.006);
 }
 DETAIL.winac = [];

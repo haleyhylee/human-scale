@@ -125,7 +125,7 @@ const hasControls = () => ctrlKind() && !ctrlOff(); // the others are simply hel
 const TYPED_LOOKS = ['piano', 'djctrl', 'padctrl', 'retropc'];
 const typedOn = () => S.source === 'box' && (S.shape === 'laptop' || S.look === 'keyboard' || TYPED_LOOKS.includes(S.look)); // typed on: a laptop or a computer keyboard
 const lidClosed = () => S.source === 'box' && S.shape === 'laptop' && dv('lid') === 'closed';
-const lookOnly = () => laidFlat() || ctrlOff() || lidClosed() || (S.place === 'wall' && !(S.source === 'box' && ['elevcall', 'doorlock', 'lightswitch'].includes(S.look))) || (kind() === 'small' && S.place !== 'hand') || (kind() === 'pack' && S.place !== 'back'); // set down just to be looked at: no reaching or pressing
+const lookOnly = () => laidFlat() || ctrlOff() || lidClosed() || (S.source === 'box' && ['vitrine', 'hifi', 'sbar'].includes(S.look)) /* a museum case, a passive speaker, a soundbar: looked at or listened to, not handled */ || (S.place === 'wall' && !(S.source === 'box' && ['elevcall', 'doorlock', 'lightswitch'].includes(S.look))) || (kind() === 'small' && S.place !== 'hand') || (kind() === 'pack' && S.place !== 'back'); // set down just to be looked at: no reaching or pressing
 const isDispense = () => S.action === 'dispense' && !isFurniture() && S.place !== 'hand' && canDispense();
 const coffeeLook = () => S.source === 'box' && S.look === 'coffee'; // a coffee machine: the cup always on its tray, its buttons on the top or the front
 const cupInHand = () => isDispense() && S.face === 'front' && !coffeeLook();
