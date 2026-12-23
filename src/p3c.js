@@ -6164,6 +6164,7 @@ function handKind() {
   if (box && S.look === 'dripbag') return 'grip';
   if (box && S.look === 'pbank' && S.style === 'plug') return 'grip'; /* the plug-in stub in the fist, the phone standing up out of it */ /* a drip-bag box: one hand round it, like a tall block */
   if (box && S.look === 'powerstrip') return 'grip'; // a power strip: one hand round the middle of the bar
+  if (box && (S.look === 'gadget' || S.look === 'case')) return 'palm'; // tiny things (a USB stick, a tracker tag, a key fob, an earbud case): laid on the open palm to be seen, not hidden in a fist
   if (box && S.look === 'perfume') return 'palm'; // a perfume: stood on the open palm, shown, not hidden in a fist
   if (box && S.look === 'swimring') return P.W - 2 * P.D >= Math.max(S.A.chestW, S.A.hipW) + 0.01 ? 'tube' : 'box'; // too small to go on: carried in front on both palms // a swim ring or a buoy: worn round the waist, both hands holding it up from underneath
   if (box && S.look === 'pillow') return 'hug'; // a cushion: hugged to the chest // a parcel box: carried in both hands from underneath
