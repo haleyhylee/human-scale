@@ -239,7 +239,16 @@ function crutchGeo(group, W, D, H) {
       const G = new V3(x, hY - 0.075, zG); own(rodGeo(new V3(x, 0.05, zT), new V3(x, 0.05 + (hY - 0.125) * 0.55, zT + (zG - zT) * 0.55), 0.007, 14), al); own(rodGeo(new V3(x, 0.05 + (hY - 0.125) * 0.55 - 0.03, zT + (zG - zT) * 0.55), new V3(x, hY - 0.06, zG), 0.009, 14), al); // the upper section, the lower one telescoped up inside it, running on up into the grip
       own(new THREE.CylinderGeometry(0.0105, 0.0105, 0.015, 16).translate(x, 0.05 + (hY - 0.125) * 0.55, zT + (zG - zT) * 0.55), rub); // the lock collar
       own(new THREE.CylinderGeometry(0.017, 0.015, 0.13, 20).translate(x, hY, zG), body); own(new THREE.SphereGeometry(0.019, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2).translate(x, hY + 0.065, zG), rub); // the grip, its cap
-      { const sp = [new V3(x, hY + 0.055, zG - 0.012), new V3(x - s * 0.006, hY + 0.02, zG - 0.03), new V3(x - s * 0.012, hY - 0.06, zG - 0.035), new V3(x - s * 0.01, hY - 0.1, zG - 0.015), new V3(x - s * 0.006, hY - 0.06, zG + 0.006), new V3(x, hY + 0.02, zG - 0.004), new V3(x, hY + 0.055, zG - 0.008)]; own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(sp), 40, 0.0035, 6), rub); } // the wrist strap: a flat loop out of the cap, hanging down beside the grip
+      { const sg = Math.sign(x), wc = new V3(x + sg * 0.028, hY + 0.009, zG + 0.072), rx = 0.032, ry = 0.037, web = (pts, w) => { // the wrist strap, flat webbing: out of the cap, over the top of the fist, round the wrist behind the hand
+          const c = new THREE.CatmullRomCurve3(pts, pts[0].distanceTo(pts[pts.length - 1]) < 1e-6), n = 64, pos = [], idx = [];
+          for (let i = 0; i <= n; i++) { const f = i / n, p = c.getPoint(f % 1), t = c.getTangent(f % 1), nr = p.clone().sub(wc); nr.z = 0; if (nr.lengthSq() < 1e-8) nr.set(0, 1, 0); nr.normalize(); const b = new V3().crossVectors(t, nr).normalize();
+            for (const [a, d] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const q = p.clone().addScaledVector(b, a * w / 2).addScaledVector(nr, d * 0.0011); pos.push(q.x, q.y, q.z); } }
+          for (let i = 0; i < n; i++) for (let k = 0; k < 4; k++) { const a0 = i * 4 + k, a1 = i * 4 + (k + 1) % 4; idx.push(a0, a1, a0 + 4, a1, a1 + 4, a0 + 4); }
+          const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); own(g, rub); };
+        const ring = []; for (let k = 0; k < 24; k++) { const a = (k / 24) * Math.PI * 2; ring.push(new V3(wc.x + sg * Math.sin(a) * rx, wc.y + Math.cos(a) * ry, wc.z)); }
+        web(ring.concat([ring[0].clone()]), 0.02); // the padded band round the wrist
+        for (const dz of [-0.006, 0.006]) web([new V3(x, hY + 0.06, zG - 0.004 + dz * 0.5), new V3(x + sg * 0.006, hY + 0.066, zG + 0.02), new V3(x + sg * 0.016, hY + 0.058, zG + 0.048), new V3(wc.x + sg * 0.004, wc.y + ry + 0.001, wc.z + dz)], 0.012); // its two tails from the cap down to the band
+        own(new RoundedBoxGeometry(0.014, 0.008, 0.018, 2, 0.003).translate(wc.x + sg * 0.004, wc.y + ry + 0.004, wc.z), al); } // the buckle where they meet the band
       continue; }
     if (!under) {
       const J = new V3(x, hY, zG + 0.06); own(rodGeo(new V3(x, 0.04, zT), J, 0.0115, 16), al); // the shaft, leaning back a little up to the grip
