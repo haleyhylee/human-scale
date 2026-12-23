@@ -96,6 +96,15 @@ function showerBoothGeo(group, W, D, H) {
 /* an electric toothbrush standing on its end: a round-ish handle with its button, a thin neck, the brush head facing forward */
 function ebrushGeo(group, W, D, H) {
   const own = meshIn(group), r = W / 2, cz = -D / 2, white = new THREE.MeshStandardMaterial({ color: 0xf5f5f3, roughness: 0.35 }), hH = H * 0.7;
+  if (S.style === 'manual') { // a plain toothbrush: an oval handle with a soft grip, a thin neck curving up, a small head with its tufts facing you
+    const ov = (pts, sz = 0.72) => lathe(pts, 32).scale(1, 1, sz).translate(0, 0, cz), hl = H * 0.58;
+    own(ov([[0, 0], [r * 0.75, 0], [r * 0.95, 0.006], [r, hl * 0.35], [r * 0.82, hl * 0.75], [r * 0.55, hl], [r * 0.36, H * 0.72], [r * 0.3, H * 0.84], [r * 0.34, H * 0.9], [0, H * 0.9]]), mats.foam); // the handle and neck, one moulding
+    own(lathe([[0, hl * 0.3], [r * 1.03, hl * 0.32], [r * 1.04, hl * 0.62], [r * 0.9, hl * 0.78], [0, hl * 0.8]], 32).scale(1, 1, 0.74).translate(0, 0, cz), mats.trim); // the rubber grip round its middle
+    own(new THREE.CylinderGeometry(r * 0.5, r * 0.5, 0.002, 20).rotateX(Math.PI / 2).translate(0, hl * 0.5, cz + r * 0.77), white); // the thumb pad
+    const hd = H * 0.1, hy = H - hd / 2 - 0.002; own(new RoundedBoxGeometry(r * 0.78, hd + 0.004, r * 0.42, 3, r * 0.2).translate(0, hy, cz - r * 0.05), mats.foam); // the head, flat
+    const br = new THREE.MeshStandardMaterial({ color: 0xf2f4f6, roughness: 0.85 }), br2 = new THREE.MeshStandardMaterial({ color: 0x4aa3df, roughness: 0.85 });
+    for (let i = 0; i < 7; i++) for (const sx of [-1, 0, 1]) own(new THREE.CylinderGeometry(0.0011, 0.0011, 0.011, 6).rotateX(Math.PI / 2).translate(sx * r * 0.22, hy - hd / 2 + 0.002 + i * (hd - 0.004) / 6, cz + r * 0.16 + 0.0055), (i + sx) % 3 ? br : br2); // the tufts, in rows
+    return; }
   own(lathe([[0, 0], [r * 0.9, 0], [r, 0.004], [r, hH * 0.3], [r * 0.92, hH * 0.7], [r * 0.72, hH * 0.96], [r * 0.6, hH], [0, hH]], 40).translate(0, 0, cz), mats.foam); // the handle
   own(new RoundedBoxGeometry(r * 0.7, 0.018, 0.004, 2, 0.0015).translate(0, hH * 0.55, cz + r - 0.0005), mats.trim); // the button
   for (let i = 0; i < 3; i++) own(new THREE.CircleGeometry(0.0012, 10).translate(0, hH * 0.38 - i * 0.006, cz + r * 0.995), new THREE.MeshBasicMaterial({ color: 0x9fd5ff })); // its charge lights
@@ -934,6 +943,7 @@ function blenderGeo(group, W, D, H) {
   if (dv('bfruit') !== 'off') { const cols = [0xf2c94c, 0xe2483f, 0x7fbf4d, 0xf08a3c, 0xb03a5b]; let sd = 3; const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647); for (let i = 0; i < 16; i++) { const yy = 0.04 + rnd() * jh * 0.45, rr = jw * (0.34 + yy / jh * 0.12) - 0.03, a = rnd() * Math.PI * 2, d = rnd() * rr * 0.8; own(new THREE.DodecahedronGeometry(0.014 + rnd() * 0.012, 1).translate(Math.cos(a) * d, y0 + yy, cz + Math.sin(a) * d), new THREE.MeshStandardMaterial({ color: cols[i % cols.length], roughness: 0.55 })); } } // cut fruit
   own(rsqLathe([new THREE.Vector2(jw / 2 + 0.003, 0), new THREE.Vector2(jw / 2 + 0.003, 0.022), new THREE.Vector2(0, 0.024)], 0.4, 12).translate(0, y0 + jh - 0.012, cz), M.dark); own(new THREE.CylinderGeometry(0.022, 0.024, 0.02, 24).translate(0, y0 + jh + 0.02, cz), M.clear); // the lid, its cap
   group.userData.ctrlPt = new V3(0, bh * 0.5, fz + 0.012);
+  { const hy = y0 + jh * 0.52, rj = jw * (0.34 + (0.5 - 0.34) * 0.52) * 0.9; group.userData.handle = new V3(jw * 0.79, hy, cz); group.userData.handleAxis = 'y'; group.userData.handleR = 0.011; group.userData.handleGap = Math.max(0.02, jw * 0.79 - 0.011 - rj); } // the jar's handle: a fist round its upright, steadying the jar while it runs
 }
 /* an espresso machine for a café: a long body on steel legs, two (or three) group heads with portafilters, steam wands at each end, a hot-water tap, gauges, a cup-warmer tray with rails on top, a drip tray with grates */
 function espressoGeo(group, W, D, H) {

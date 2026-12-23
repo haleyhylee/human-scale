@@ -470,6 +470,7 @@ const PRESETS = {
   hmirrorR: { name: '손거울 (원형)', en: 'Hand mirror, round', shape: 'box', look: 'hmirror', style: 'round', w: 120, d: 14, h: 235, place: 'hand', face: 'front', ctrl: 60, action: 'press', noCtrl: true },
   hmirrorS: { name: '손거울 (사각)', en: 'Hand mirror, square', shape: 'box', look: 'hmirror', style: 'square', w: 105, d: 14, h: 245, place: 'hand', face: 'front', ctrl: 60, action: 'press', noCtrl: true },
   razor: { name: '면도기 (수동)', en: 'Razor', shape: 'box', look: 'shaver', style: 'razor', w: 44, d: 20, h: 145, place: 'hand', face: 'front', ctrl: 80, action: 'press', noCtrl: true }, // a cartridge razor
+  tbrush: { name: '칫솔', en: 'Toothbrush', shape: 'box', look: 'ebrush', style: 'manual', w: 16, d: 12, h: 190, place: 'hand', face: 'front', ctrl: 95, action: 'press', noCtrl: true }, // a plain manual brush: 190 mm long, an oval handle about 16 x 12 mm
   ebrush: { name: '전동칫솔', en: 'Electric toothbrush', shape: 'box', look: 'ebrush', w: 28, d: 30, h: 245, place: 'hand', face: 'front', ctrl: 110, action: 'press', noCtrl: true },
   patio: { name: '파라솔 테이블 세트', en: 'Patio set with parasol', shape: 'box', look: 'patio', w: 900, d: 900, h: 720, place: 'floor', face: 'top', ctrl: 720, action: 'press', noCtrl: true, noHand: true }, // W, D, H: the table; the chairs and the parasol in its rows
   stylerS: { name: '의류관리기 (3벌)', en: 'Clothing care cabinet, 3 hangers', shape: 'box', look: 'styler', w: 445, d: 585, h: 1850, place: 'floor', face: 'front', ctrl: 1150, action: 'press', noHand: true, det: { hangers: 3 } }, // a steam closet: one tall door, clothes hung side-on on a moving rail
@@ -990,7 +991,7 @@ const FAMILIES = {
   bookcase: { ko: '책장', en: 'Bookcase', sizes: [['bookcase', '기본', 'Tall'], ['bookcaseL', '낮은형', 'Low']] },
   magrack: { ko: '매거진랙·책 진열', en: 'Magazine rack', sizes: [['magX', 'X 프레임', 'X frame'], ['magS', '가죽 슬링', 'Sling'], ['magL', '벽기댐 사다리', 'Leaning'], ['magW', '철제 계단식', 'Wire tiers'], ['magA', '아치 보드', 'Arched'], ['magC', '경사 칸 진열장', 'Cubbies']] },
   wclock: { ko: '벽시계', en: 'Wall clock', sizes: [['wclockR', '원형', 'Round'], ['wclockS', '사각', 'Square']] },
-  ebrush: { ko: '전동칫솔', en: 'Electric toothbrush', sizes: [['ebrush', '전동칫솔', 'Toothbrush'], ['flosser', '구강세정기', 'Water flosser']] },
+  ebrush: { ko: '칫솔·전동칫솔', en: 'Toothbrushes', sizes: [['ebrush', '전동칫솔', 'Electric'], ['tbrush', '칫솔', 'Manual'], ['flosser', '구강세정기', 'Water flosser']] },
   broom: { ko: '빗자루', en: 'Broom', sizes: [['broom', '빗자루', 'Broom'], ['dustpan', '쓰레받기', 'Dustpan'], ['broomset', '빗자루 + 쓰레받기', 'Broom + dustpan']] },
   potF: { ko: '냄비', en: 'Pot', sizes: [['pot', '냄비', 'Pot'], ['potL', '업소용 대형', 'Commercial stockpot']] },
   postit: { ko: '포스트잇', en: 'Sticky notes', sizes: [['postit', '네모 패드', 'Pad'], ['postitW', '벽에 붙인', 'On a wall']] },

@@ -6167,7 +6167,7 @@ function controlWorld() {
   if (S.look === 'powerstrip' && S.source === 'box' && holder.userData.switchPt) return holder.userData.switchPt.clone().multiplyScalar(S.scale).add(new V3(0, sy, 0)); // the back of the plug, pushed home in a socket
   if (S.look === 'door' && S.source === 'box' && holder.userData.handle) return holder.userData.handle.clone().multiplyScalar(S.scale).add(new V3(0, sy, 0)); // a door: its lever (off to one side, further on a wide door)
   if (S.source === 'box' && S.look === 'dmirror' && holder.userData.handle) return holder.userData.handle.clone().multiplyScalar(S.scale).add(new V3(0, sy, 0)); // a desk mirror: its stand
-  if (S.source === 'box' && (S.look === 'kettle' || ((S.look === 'teapot' || S.look === 'moka') && holder.userData.handleAxis === 'y')) && holder.userData.handle) return holder.userData.handle.clone().multiplyScalar(S.scale).add(new V3(0, sy, 0)); // a kettle: its handle
+  if (S.source === 'box' && (S.look === 'kettle' || S.look === 'blender' || ((S.look === 'teapot' || S.look === 'moka') && holder.userData.handleAxis === 'y')) && holder.userData.handle) return holder.userData.handle.clone().multiplyScalar(S.scale).add(new V3(0, sy, 0)); // a kettle: its handle
   if (S.source === 'box' && holder.userData.potHandles) return holder.userData.potHandles[1].clone().multiplyScalar(S.scale).add(new V3(0, sy, 0)); // a pot: the side handle by the right hand (facing it, +x), so the lean is enough for both hands
   if (fixedCtrl()) return holder.userData.ctrlPt.clone().multiplyScalar(S.scale).add(new V3(0, sy, 0)); // a control made where the real thing has it: the hand goes there, whatever Front / Top says
   if (S.face === 'top') return new V3(0, sy + P.H, -topCtrlZ(P.D));
@@ -6207,7 +6207,7 @@ function supportGrip(HD, P, cyl) {
 }
 function objectGrip(HD, P, cyl, up) {
   const sx = Math.max(P.W, P.D), sy = Math.min(P.W, P.D), flat = !cyl && sy / sx < 0.35, by = sy / 2;
-  const yc = flat ? HD.palmLen - HD.fingers[1].r[0] - by : Math.max(0.62 * HD.palmLen, by + 0.2 * HD.palmLen + HD.thumb.r[0]);
+  const yc = flat ? HD.palmLen - HD.fingers[1].r[0] - by : sx < 0.022 ? 0.86 * HD.palmLen : Math.max(0.62 * HD.palmLen, by + 0.2 * HD.palmLen + HD.thumb.r[0]); // a thin handle (a plain toothbrush) lies in the crease at the finger roots, where the fingers close right round it
   const off = new V3(HD.palmT / 2 + sx / 2 + 0.001, yc, -up * P.H);
   // the section's corners as the thing is made: a squeeze tube near oval, a square cosmetic bottle 6 mm, a mockup solid its set radius
   const box = S.source === 'box', cosm = box && ['pump', 'cream', 'lipstick', 'jar'].includes(S.look);
@@ -6859,10 +6859,11 @@ function planHands() {
     } else {
       // a door lever (along x): an overhand grip, the palm on top and the back of the hand up, fingers forward over it and round under, the wrist in line with the forearm
       const F = ax === 'yr' ? handFrame(new V3(-1, 0, 0), new V3(0, 0, 1)) : ax === 'x' ? handFrame(new V3(0, -1, -0.12), new V3(0.22, -0.12, 1)) : handFrame(new V3(1, 0, 0), new V3(0, 0, 1));
-      if (ax === 'y' && (S.look === 'kettle' || S.look === 'teapot' || S.look === 'moka')) { // the kettle's handle: a fist round its bar, the fingers into the loop, the body beyond them
+      if (ax === 'y' && (S.look === 'kettle' || S.look === 'blender' || S.look === 'teapot' || S.look === 'moka')) { // the kettle's handle: a fist round its bar, the fingers into the loop, the body beyond them
         const wall = c.x + rr + (holder.userData.handleGap || 0.03) * k, sh3 = { sdf3: (x, y) => Math.min(Math.hypot(x - c.x, y - c.y) - rr, wall - x), curlPast: true };
         const f = HD.fingers.map((g) => solveClear(sh3, new V3(0, g.y, g.z), UP, FAX, g.L, g.r, [95, 105, 85]));
-        S.plan = { kind: 'bar', hp: { f, ...thumbRest(HD, sh3.sdf3, f, new V3(0.4, 0.1, -0.9), c.clone().add(new V3(rr, -0.004, -0.02))) }, F, W: bar.clone().sub(inHand(F, c)) };
+        const bl = S.look === 'blender'; // an upright jar handle: the thumb wraps round the front of the bar over the fingers, not stood up along it
+        S.plan = { kind: 'bar', hp: { f, ...thumbRest(HD, sh3.sdf3, f, bl ? new V3(0.75, 0.55, -0.15) : new V3(0.4, 0.1, -0.9), bl ? c.clone().add(new V3(rr + 0.006, -0.012, -0.01)) : c.clone().add(new V3(rr, -0.004, -0.02))) }, F, W: bar.clone().sub(inHand(F, c)) };
         S.pressLocal = bar; return;
       }
       if (ax === 'y' && S.look === 'fridge') { // an upright bar off the door: held as the wardrobe's, the bar near the finger roots, the fingers round behind it, the door's face in their way
