@@ -595,6 +595,30 @@ function magnifGeo(group, W, D, H) {
   const hl = cy - R - 0.016; own(new THREE.CylinderGeometry(0.011, 0.013, hl, 20).translate(0, hl / 2, cz), mats.foam); own(new THREE.CylinderGeometry(0.0085, 0.011, 0.02, 16).translate(0, hl + 0.008, cz), rim); // the handle, and a ferrule joining it to the rim
 }
 DETAIL.magnif = [MAT_ROW];
+/* a pocket gimbal camera: a slim stick body (rounded, soft-touch), a 3-axis head on top - the pan motor, an L arm, the tilt and roll motors - holding
+   a small camera block with its lens facing forward (+z); on the back, toward the holder, a small screen, a joystick and a record button in a
+   coloured ring; an optional mini tripod screwed into its foot. Held upright in the fist round the lower body, the screen turned to the face */
+const GIMBAL_HC = (H) => H * 0.22;
+function gimbalGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, body = mats.foam, dark = new THREE.MeshStandardMaterial({ color: 0x232428, roughness: 0.45, metalness: 0.2 }), glass = new THREE.MeshPhysicalMaterial({ color: 0x0b0d12, roughness: 0.05, clearcoat: 1, metalness: 0.3 });
+  const hH = H - 0.042, bw = W * 0.86, bd = D; own(new RoundedBoxGeometry(bw, hH, bd, 4, Math.min(bw, bd) * 0.42).translate(0, hH / 2, cz), body); // the body
+  own(new RoundedBoxGeometry(bw * 0.96, 0.012, bd * 0.96, 2, 0.005).translate(0, 0.006, cz), dark); // its foot
+  const sy = hH - 0.024; own(new RoundedBoxGeometry(bw * 0.8, 0.036, 0.003, 2, 0.0015).translate(0, sy, cz - bd / 2 - 0.0005), glass); // the screen on the back
+  const scr = new THREE.MeshBasicMaterial({ color: 0x6aa5d8 }); own(new THREE.PlaneGeometry(bw * 0.7, 0.03).rotateY(Math.PI).translate(0, sy, cz - bd / 2 - 0.0022), scr); // the live view
+  own(new THREE.CylinderGeometry(0.0055, 0.006, 0.004, 20).rotateX(Math.PI / 2).translate(0, sy - 0.03, cz - bd / 2 - 0.001), dark); own(new THREE.SphereGeometry(0.0038, 14, 10).scale(1, 1, 0.6).translate(0, sy - 0.03, cz - bd / 2 - 0.004), dark); // the joystick
+  own(new THREE.TorusGeometry(0.0062, 0.0013, 8, 24).translate(0, sy - 0.046, cz - bd / 2 - 0.001), new THREE.MeshStandardMaterial({ color: 0xe8533a, roughness: 0.4 })); own(new THREE.CylinderGeometry(0.0052, 0.0052, 0.003, 20).rotateX(Math.PI / 2).translate(0, sy - 0.046, cz - bd / 2 - 0.0005), dark); // the record button in its red ring
+  own(new THREE.CylinderGeometry(0.0035, 0.0035, 0.003, 16).rotateX(Math.PI / 2).translate(0, sy - 0.06, cz - bd / 2 - 0.0005), dark); own(new RoundedBoxGeometry(0.004, 0.016, 0.004, 2, 0.0015).translate(bw / 2 + 0.0005, sy - 0.03, cz), dark); // the function button, the power key on the side
+  const ty = hH; own(new THREE.CylinderGeometry(bd * 0.36, bd * 0.4, 0.012, 32).translate(0, ty + 0.006, cz), dark); // the pan motor on top
+  own(new RoundedBoxGeometry(0.009, 0.036, bd * 0.5, 2, 0.003).translate(bw * 0.36, ty + 0.03, cz), dark); own(new RoundedBoxGeometry(bw * 0.4, 0.009, bd * 0.5, 2, 0.003).translate(bw * 0.18, ty + 0.0145, cz), dark); // the L arm up the right side
+  own(new THREE.CylinderGeometry(0.01, 0.01, 0.01, 24).rotateZ(Math.PI / 2).translate(bw * 0.3, ty + 0.035, cz), dark); // the tilt motor
+  const cam = new THREE.Group(); cam.position.set(0, ty + 0.035, cz); group.add(cam); const oc = meshIn(cam); oc(new RoundedBoxGeometry(bw * 0.5, 0.028, 0.026, 3, 0.008), dark); // the camera block
+  oc(new THREE.CylinderGeometry(0.009, 0.0095, 0.004, 28).rotateX(Math.PI / 2).translate(0, 0, 0.014), steel); oc(new THREE.CylinderGeometry(0.0075, 0.0075, 0.002, 28).rotateX(Math.PI / 2).translate(0, 0, 0.0165), glass); // the lens, forward
+  if (dv('gtri') === 'on') { const leg = (a) => own(rodGeo(new V3(0, -0.002, cz), new V3(Math.sin(a) * 0.06, -0.085, cz + Math.cos(a) * 0.06), 0.0035), dark); own(new THREE.CylinderGeometry(0.009, 0.007, 0.016, 20).translate(0, -0.006, cz), dark); [0, 2.09, 4.19].forEach(leg); } // the mini tripod, its legs splayed
+  group.userData.tick = (on) => { cam.rotation.y = on ? Math.sin(performance.now() / 900) * 0.35 : 0; }; // on Play the head pans, tracking
+}
+DETAIL.gimbal = [{ k: 'gtri', ko: '미니 삼각대', en: 'Mini tripod', opts: [['off', '없음', 'Off'], ['on', '장착', 'On']], def: 'off' }];
+Object.assign(NEWGEO, { gimbal: gimbalGeo });
+
 
 /* a utility knife, upright in the fist: a ridged body, a snap-off blade out of its nose, the slider on the back (9 mm or 18 mm), or a metal-bodied premium one with a rubber grip */
 function cutterGeo(group, W, D, H) {
@@ -1596,9 +1620,15 @@ function trainBack(bk, ob, cush, shell, dark, steel, front) {
   for (const sx of [-1, 1]) ob(trProf([[-0.07, -0.02], [0.03, 0.02], [0.07, 0.16], [0.06, 0.34], [0.04, 0.52], [0.025, 0.64], [-0.07, 0.64]], w * 0.16, 0.016).translate(sx * w * 0.42, 0, 0), cush); // its side bolsters
   for (let i = 1; i <= 2; i++) ob(new THREE.BoxGeometry(w * 0.7, 0.004, 0.004).translate(0, 0.17 + i * 0.15, 0.048 - i * 0.012), darker(cush, 0.7)); // stitched seams across it
   const hy = 0.65, hh = 0.27, zc = 0.11; // the headrest's foot, height and the head's centre ahead of it
-  ob(new RoundedBoxGeometry(w * 0.56, hh, 0.09, 4, 0.035).translate(0, hy + hh / 2, -0.03), cush); // the headrest's pad
-  const cover = new THREE.MeshStandardMaterial({ color: 0xf3f1ec, roughness: 0.9 }); ob(new RoundedBoxGeometry(w * 0.4, hh * 0.5, 0.005, 2, 0.003).translate(0, hy + hh * 0.66, 0.016), cover); ob(new RoundedBoxGeometry(w * 0.4, 0.005, 0.05, 2, 0.003).translate(0, hy + hh + 0.002, -0.01), cover); // the white cloth cover over its top
-  for (const sx of [-1, 1]) { const a0 = sx > 0 ? 0.62 : -1.62, a1 = sx > 0 ? 1.62 : -0.62, sh0 = sx > 0 ? 0.55 : -1.15, sh1 = sx > 0 ? 1.15 : -0.55; ob(ringSector(0, zc, 0.15, 0.218, a0, a1, hh + 0.02, 0.02).translate(0, hy - 0.01, 0), cush); ob(ringSector(0, zc, 0.212, 0.226, sh0, sh1, hh + 0.03, 0.005).translate(0, hy - 0.015, 0), shell); } // the wings: padded on both faces, curving forward round the head, the shell only round their roots // the wings, curving forward round the head, the shell round their backs
+  { const hw = w - 0.04, x0 = 0.11, Rb = 0.08, pr = [[-0.07, 0.0], [0.0, 0.012], [0.024, 0.07], [0.026, 0.15], [0.016, 0.225], [-0.01, hh], [-0.07, hh]];
+    const bend = (g) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), ax = Math.abs(x); if (ax <= x0) continue; const th = (ax - x0) / Rb, r = Rb - z; p.setX(i, Math.sign(x) * (x0 + r * Math.sin(th))); p.setZ(i, Rb - r * Math.cos(th)); } g.computeVertexNormals(); return g; }; // the sides past x0 bent forward round a vertical axis
+    const sh = new THREE.Shape(); sh.moveTo(pr[0][0], pr[0][1]); sh.splineThru(pr.slice(1).map(([u, v]) => new THREE.Vector2(u, v))); sh.closePath();
+    const hg = new THREE.ExtrudeGeometry(sh, { depth: hw - 0.04, steps: 36, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 5, curveSegments: 24 }); hg.rotateY(-Math.PI / 2); hg.translate((hw - 0.04) / 2, 0, 0);
+    ob(bend(hg).translate(0, hy, -0.02), cush); // the headrest: one soft cushion, its two wings folded forward round the head
+    const seam = darker(cush, 0.72); for (const sx of [-1, 1]) { const pts = pr.slice(1, 6).map(([u, v]) => new V3(sx * (x0 + 0.004), hy + v, -0.02 + u + 0.019)); ob(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.0025, 6), seam); } // the stitched folds where the wings turn
+    ob(bend(new RoundedBoxGeometry(hw + 0.006, hh + 0.02, 0.016, 2, 0.006).translate(0, 0, -0.008)).translate(0, hy + hh / 2, -0.088), shell); // the shell's band behind it, bent round with it
+  }
+  const cover = new THREE.MeshStandardMaterial({ color: 0xf3f1ec, roughness: 0.9 }); ob(new RoundedBoxGeometry(0.17, 0.12, 0.004, 2, 0.002).translate(0, hy + 0.14, 0.03), cover); // the white cloth over its middle // the wings, curving forward round the head, the shell round their backs
   ob(trProf([[-0.065, -0.04], [-0.07, hy], [-0.075, hy + hh - 0.01], [-0.065, hy + hh + 0.025], [-0.09, hy + hh + 0.035], [-0.12, hy + hh - 0.02], [-0.13, hy - 0.05], [-0.14, 0.4], [-0.125, 0.12], [-0.11, -0.04]], w + 0.016, 0.014).translate(0, 0, 0), shell); // the moulded shell, bellied out behind and rising round the headrest's back to a rounded top
   if (!front) return;
   const gh = new THREE.CatmullRomCurve3([new V3(-w * 0.5 + 0.02, hy + hh - 0.02, -0.1), new V3(-w * 0.5 + 0.03, hy + hh + 0.01, -0.13), new V3(-w * 0.5 + 0.12, hy + hh + 0.01, -0.13), new V3(-w * 0.5 + 0.13, hy + hh - 0.02, -0.1)]); ob(new THREE.TubeGeometry(gh, 20, 0.011, 10), dark); // the grab handle on the aisle corner
@@ -1985,3 +2015,4 @@ function utensilHold(HD, P) {
   return plan;
 }
 GRIP_LAYS.hbell = (W, D, H) => ({ hw: 0.03, hd: 0.03, hc: H - (H - Math.min(W, D) * 0.58) * 0.45 });
+for (const k of ['gimbal', 'bevdisp', 'wpitch', 'wdisp']) NEWK.add(k);
