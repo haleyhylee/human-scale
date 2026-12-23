@@ -405,6 +405,8 @@ input:disabled { opacity: 0.55; }
 .ckask input { flex: 1; min-width: 0; font: inherit; padding: 7px 9px; border: 1px solid var(--line); border-radius: 5px; background: var(--panel); color: inherit; }
 .ckask button { font: inherit; padding: 7px 12px; border: 0; border-radius: 5px; background: var(--accent); color: var(--on-accent); cursor: pointer; }
 .ckask button:disabled { opacity: .5; cursor: default; }
+.ckask .askvia { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--ink-2); font-size: 12px; }
+.ckask .askvia .via { padding: 4px 10px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); font-size: 12px; }
 .ckask .askA { margin: 0; line-height: 1.5; white-space: pre-wrap; }
 .ckask .askA.wait { color: var(--ink-2); }
 .csum .all { display: flex; gap: 8px; align-items: flex-start; padding-top: 7px; margin-top: 3px; border-top: 1px solid var(--line); line-height: 1.4; }
@@ -1918,6 +1920,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
             <form class="ckask" id="ckAsk" autocomplete="off">
               <label for="askQ" data-en="Ask AI about this scene">AI에게 사용성 물어보기</label>
               <div class="askrow"><input id="askQ" type="text" maxlength="400" placeholder="예: 아이가 쓸 땐 발판이 필요할까?" data-en-ph="e.g. Does a child need a step stool?"><button type="submit" id="askGo" data-en="Ask">묻기</button></div>
+              <div class="askvia"><span data-en="Ask in your own AI:">내 AI로 묻기:</span><button type="button" class="via" data-via="claude">Claude</button><button type="button" class="via" data-via="gpt">ChatGPT</button><button type="button" class="via" data-via="copy" data-en="Copy">복사</button></div>
               <p class="askA" id="askA" aria-live="polite" hidden></p>
             </form>
             <div class="ckslot" id="ckSlot"></div>

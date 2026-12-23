@@ -565,17 +565,26 @@ function buildBoard(force) {
   });
 }
 const ASK_API = /\.vercel\.app$/.test(location.hostname) ? '/api/ask' : 'https://human-scale.vercel.app/api/ask'; // the key stays on the server; GitHub Pages asks the Vercel one
+function askScene() { const rows = [...$('checkSum').querySelectorAll('.row')].map((r) => r.children[0].textContent + ': ' + r.children[1].textContent);
+  const checks = [...$('checks').querySelectorAll('li')].map((li) => [...li.children].map((c) => c.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean).join(': ')).filter(Boolean);
+  return [...rows, L('결과', 'Result') + ': ' + $('checkLead').textContent, ...checks.map((c) => '- ' + c)].join('\n'); }
+/* asked in the visitor's own AI: the question and the scene go into a new chat there (nothing passes through this site, no key needed) */
+document.querySelectorAll('#ckAsk .via').forEach((b) => b.addEventListener('click', async () => {
+  const q = $('askQ').value.trim(), out = $('askA'); if (q.length < 2) { $('askQ').focus(); out.hidden = false; out.textContent = L('먼저 질문을 적어 주세요.', 'Type a question first.'); return; }
+  const p = L('나는 제품 디자이너야. 아래는 인체 치수 비교 도구(Human Scale)에서 본 장면이야. 이 장면을 바탕으로 사용성 질문에 짧고 구체적으로 답해 줘. 치수는 mm, 확실하지 않으면 그렇다고 말해 줘.', 'I am a product designer. Below is a scene from a human-scale comparison tool (Human Scale). Answer the usability question briefly and concretely from it. Sizes in mm; say so when unsure.') + '\n\n[' + L('장면', 'Scene') + ']\n' + askScene().slice(0, 1800) + '\n\n[' + L('질문', 'Question') + ']\n' + q;
+  const via = b.dataset.via;
+  if (via === 'copy') { try { await navigator.clipboard.writeText(p); out.hidden = false; out.textContent = L('복사했어요. 쓰는 AI에 붙여넣어 물어보세요.', 'Copied. Paste it into the AI you use.'); } catch { out.hidden = false; out.textContent = p; } return; }
+  window.open((via === 'claude' ? 'https://claude.ai/new?q=' : 'https://chatgpt.com/?q=') + encodeURIComponent(p), '_blank', 'noopener');
+}));
 $('ckAsk').addEventListener('submit', async (e) => {
   e.preventDefault();
   const q = $('askQ').value.trim(), out = $('askA'); if (q.length < 2 || $('askGo').disabled) return;
-  const rows = [...$('checkSum').querySelectorAll('.row')].map((r) => r.children[0].textContent + ': ' + r.children[1].textContent);
-  const checks = [...$('checks').querySelectorAll('li')].map((li) => [...li.children].map((c) => c.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean).join(': ')).filter(Boolean);
-  const scene = [...rows, L('결과', 'Result') + ': ' + $('checkLead').textContent, ...checks.map((c) => '- ' + c)].join('\n');
+  const scene = askScene();
   $('askGo').disabled = true; out.hidden = false; out.classList.add('wait'); out.textContent = L('생각하는 중…', 'Thinking…');
   try {
     const r = await fetch(ASK_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q, scene, lang: LANG }) });
     const j = await r.json().catch(() => ({}));
-    out.textContent = r.ok && j.a ? j.a : r.status === 429 ? L('질문이 많아요. 잠시 뒤에 다시 물어봐 주세요.', 'Too many questions. Please try again shortly.') : r.status === 503 && j.error === 'not-configured' ? L('AI 답변이 아직 준비되지 않았어요.', 'AI answers are not set up yet.') : j.refused ? L('이 질문에는 답하기 어려워요. 다르게 물어봐 주세요.', 'That one can\'t be answered. Try asking another way.') : L('답을 받지 못했어요. 다시 시도해 주세요.', 'No answer came back. Please try again.');
+    out.textContent = r.ok && j.a ? j.a : r.status === 429 ? L('질문이 많아요. 잠시 뒤에 다시 물어봐 주세요.', 'Too many questions. Please try again shortly.') : r.status === 503 && j.error === 'not-configured' ? L('이 사이트에서 바로 답하는 기능은 아직 꺼져 있어요. 위 "내 AI로 묻기"의 Claude나 ChatGPT를 눌러 주세요.', 'Answers on this site are off for now. Use "Ask in your own AI" above (Claude or ChatGPT).') : j.refused ? L('이 질문에는 답하기 어려워요. 다르게 물어봐 주세요.', 'That one can\'t be answered. Try asking another way.') : L('답을 받지 못했어요. 다시 시도해 주세요.', 'No answer came back. Please try again.');
   } catch { out.textContent = L('연결이 안 돼요. 다시 시도해 주세요.', 'Could not connect. Please try again.'); }
   out.classList.remove('wait'); $('askGo').disabled = false;
 });
