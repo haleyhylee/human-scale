@@ -2078,3 +2078,24 @@ function aedGeo(group, W, D, H) {
 }
 DETAIL.aed = [];
 Object.assign(NEWGEO, { bpmH: bpmHGeo, aed: aedGeo }); for (const k of ['bpmH', 'aed']) NEWK.add(k);
+
+/* a massage table: a padded top with rounded corners and a face hole (an oval cut through near the head end, so a person lying face down breathes freely),
+   piped seams round its edge, on four legs joined by side and end rails, with a shelf for towels between them. The therapist stands at its long side */
+function mtableGeo(group, W, D, H) {
+  const own = meshIn(group), pad = mats.foam, leg = frameMat(TOP_MAT.wood), tT = 0.065, bT = 0.018, top = H - tT, cz = -D / 2, r = 0.09, w2 = W / 2, d2 = D / 2;
+  const sh = new THREE.Shape(); sh.moveTo(-w2 + r, -d2); sh.lineTo(w2 - r, -d2); sh.quadraticCurveTo(w2, -d2, w2, -d2 + r); sh.lineTo(w2, d2 - r); sh.quadraticCurveTo(w2, d2, w2 - r, d2); sh.lineTo(-w2 + r, d2); sh.quadraticCurveTo(-w2, d2, -w2, d2 - r); sh.lineTo(-w2, -d2 + r); sh.quadraticCurveTo(-w2, -d2, -w2 + r, -d2);
+  const hx = w2 - 0.2, hole = new THREE.Path(); hole.absellipse(hx, 0, 0.1, 0.065, 0, Math.PI * 2, true); sh.holes.push(hole); // the face hole near the head end
+  own(new THREE.ExtrudeGeometry(sh, { depth: tT - 0.03, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.014, bevelSegments: 5, curveSegments: 32 }).rotateX(-Math.PI / 2).translate(0, top + 0.015, cz), pad); // the padded top
+  const sh2 = new THREE.Shape(sh.getPoints(16)); { const h2 = new THREE.Path(); h2.absellipse(hx, 0, 0.1, 0.065, 0, Math.PI * 2, true); sh2.holes.push(h2); } own(new THREE.ExtrudeGeometry(sh2, { depth: bT, bevelEnabled: false, curveSegments: 16 }).rotateX(-Math.PI / 2).translate(0, top - bT, cz), leg); // the board under it
+  own(new THREE.CylinderGeometry(0.098, 0.098, tT + bT, 32, 1, true).scale(1, 1, 0.65).translate(hx, top + (tT - bT) / 2 - 0.004, cz), new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.9, side: THREE.DoubleSide })); // the hole's dark lining through the board
+  { const seam = new THREE.MeshStandardMaterial({ color: 0x000000, transparent: true, opacity: 0.22, depthWrite: false }), pts = sh.getPoints(24).map((p) => new V3(p.x, top + 0.012, cz - p.y)); own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 160, 0.0025, 6, true), seam); } // the piping along the lower edge
+  const lx = w2 - 0.12, lz = d2 - 0.07, lh = top - bT, ls = 0.045;
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) { own(new RoundedBoxGeometry(ls, lh, ls, 2, 0.008).translate(sx * lx, lh / 2, cz + sz * lz), leg); own(new THREE.CylinderGeometry(0.024, 0.026, 0.012, 20).translate(sx * lx, 0.006, cz + sz * lz), new THREE.MeshStandardMaterial({ color: 0x222326, roughness: 0.8 })); } // the legs, rubber feet
+  for (const sz of [-1, 1]) { own(new RoundedBoxGeometry(2 * lx, 0.07, 0.022, 2, 0.006).translate(0, lh - 0.045, cz + sz * lz), leg); own(new RoundedBoxGeometry(2 * lx, 0.035, 0.022, 2, 0.006).translate(0, 0.16, cz + sz * lz), leg); } // the side aprons and low rails
+  for (const sx of [-1, 1]) { own(new RoundedBoxGeometry(0.022, 0.07, 2 * lz, 2, 0.006).translate(sx * lx, lh - 0.045, cz), leg); own(new RoundedBoxGeometry(0.022, 0.035, 2 * lz, 2, 0.006).translate(sx * lx, 0.16, cz), leg); } // the end aprons and rails
+  own(new RoundedBoxGeometry(2 * lx - 0.03, 0.015, 2 * lz - 0.03, 2, 0.004).translate(0, 0.185, cz), leg); // the shelf on the rails
+  const tw = new THREE.MeshStandardMaterial({ color: 0xf2f0ea, roughness: 0.95 }); for (let i = 0; i < 3; i++) own(new RoundedBoxGeometry(0.32, 0.035, 0.24, 3, 0.014).translate(-lx * 0.45, 0.193 + 0.0175 + i * 0.036, cz), tw); // folded towels on it
+  group.userData.ctrlPt = new V3(-0.15, H, -0.12); // where the therapist's hands rest
+}
+DETAIL.mtable = [FRAME_ROW('wood')];
+Object.assign(NEWGEO, { mtable: mtableGeo }); NEWK.add('mtable');
