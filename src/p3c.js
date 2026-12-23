@@ -3988,7 +3988,16 @@ function drinkGeo(group, W, H) {
     return;
   }
   const pet = S.look === 'pet', glass = pet ? new THREE.MeshPhysicalMaterial({ color: 0xdbeef5, roughness: 0.08, transmission: 0.85, thickness: 0.01, transparent: true, opacity: 0.55 }) : new THREE.MeshPhysicalMaterial({ color: 0x5a2c0c, roughness: 0.12, clearcoat: 1, transparent: true, opacity: 0.94 });
-  const nr = pet ? 0.0145 : 0.0135, sh = pet ? H * 0.62 : H * 0.55, nk = pet ? H * 0.9 : H * 0.8;
+  if (pet && S.style === 'rest') { // a restaurant water bottle: a straight clear cylinder (a thick polycarbonate wall, faintly blue), water most of the way up, a wide screw cap with a flip spout
+    const ch = 0.034, bh = H - ch, pc = new THREE.MeshPhysicalMaterial({ color: 0xd6ecf4, roughness: 0.05, transmission: 0.9, thickness: 0.02, transparent: true, opacity: 0.45 });
+    lathe([new V2(0, 0), new V2(R * 0.92, 0), new V2(R, 0.006), new V2(R, bh - 0.012), new V2(R * 0.9, bh - 0.002), new V2(R * 0.86, bh), new V2(0, bh)], pc); // the body, its shoulder stepping in to the cap
+    for (let i = 0; i < 2; i++) own(new THREE.TorusGeometry(R + 0.0004, 0.0012, 6, 56).rotateX(Math.PI / 2).translate(0, 0.03 + i * (bh - 0.07), cz), pc); // moulded rings near the foot and the top
+    own(new THREE.CylinderGeometry(R - 0.003, R - 0.003, bh * 0.82, 48).translate(0, 0.004 + bh * 0.41, cz), new THREE.MeshPhysicalMaterial({ userData: { noGlass: true }, color: 0xcfe8f2, roughness: 0.05, transparent: true, opacity: 0.32 })); // the water
+    own(new THREE.CylinderGeometry(R * 0.88, R * 0.9, ch * 0.62, 48).translate(0, bh + ch * 0.31, cz), mats.foam); for (let i = 0; i < 24; i++) own(new THREE.BoxGeometry(0.0016, ch * 0.5, 0.001).translate(0, bh + ch * 0.31, R * 0.9).applyMatrix4(new THREE.Matrix4().makeRotationY((i / 24) * Math.PI * 2)).translate(0, 0, cz), mats.foam); // the screw cap, its knurled skirt
+    own(new THREE.CylinderGeometry(R * 0.55, R * 0.62, ch * 0.38, 40).translate(0, bh + ch * 0.81, cz), mats.foam); own(new THREE.CylinderGeometry(0.007, 0.0085, 0.012, 20).rotateZ(-0.5).translate(-R * 0.42, bh + ch * 0.95, cz), mats.foam); // the flip top, its spout tipped out
+    return;
+  }
+
   const pts = [new V2(0, 0), new V2(R * 0.9, 0), new V2(R, H * 0.03), new V2(R, sh)]; for (let i = 1; i <= 8; i++) { const t = i / 8; pts.push(new V2(R + (nr - R) * (0.5 - 0.5 * Math.cos(Math.PI * t)), sh + (nk - sh) * t)); } pts.push(new V2(nr, H - 0.012), new V2(0, H - 0.012));
   lathe(pts, glass);
   if (pet) { for (let i = 0; i < 3; i++) own(new THREE.TorusGeometry(R + 0.0005, 0.0015, 6, 48).rotateX(Math.PI / 2).translate(0, H * (0.12 + i * 0.12), cz), glass); own(new THREE.CylinderGeometry(R - 0.002, R - 0.002, H * 0.6 * 0.97, 48).translate(0, H * 0.3, cz), new THREE.MeshPhysicalMaterial({ userData: { noGlass: true }, color: 0xcfe8f2, transparent: true, opacity: 0.25, roughness: 0.1 })); } // the waisted ribs; the water in it
@@ -6167,7 +6176,7 @@ function controlWorld() {
   if (S.look === 'powerstrip' && S.source === 'box' && holder.userData.switchPt) return holder.userData.switchPt.clone().multiplyScalar(S.scale).add(new V3(0, sy, 0)); // the back of the plug, pushed home in a socket
   if (S.look === 'door' && S.source === 'box' && holder.userData.handle) return holder.userData.handle.clone().multiplyScalar(S.scale).add(new V3(0, sy, 0)); // a door: its lever (off to one side, further on a wide door)
   if (S.source === 'box' && S.look === 'dmirror' && holder.userData.handle) return holder.userData.handle.clone().multiplyScalar(S.scale).add(new V3(0, sy, 0)); // a desk mirror: its stand
-  if (S.source === 'box' && (S.look === 'kettle' || S.look === 'blender' || ((S.look === 'teapot' || S.look === 'moka') && holder.userData.handleAxis === 'y')) && holder.userData.handle) return holder.userData.handle.clone().multiplyScalar(S.scale).add(new V3(0, sy, 0)); // a kettle: its handle
+  if (S.source === 'box' && (S.look === 'kettle' || S.look === 'blender' || S.look === 'wpitch' || ((S.look === 'teapot' || S.look === 'moka') && holder.userData.handleAxis === 'y')) && holder.userData.handle) return holder.userData.handle.clone().multiplyScalar(S.scale).add(new V3(0, sy, 0)); // a kettle: its handle
   if (S.source === 'box' && holder.userData.potHandles) return holder.userData.potHandles[1].clone().multiplyScalar(S.scale).add(new V3(0, sy, 0)); // a pot: the side handle by the right hand (facing it, +x), so the lean is enough for both hands
   if (fixedCtrl()) return holder.userData.ctrlPt.clone().multiplyScalar(S.scale).add(new V3(0, sy, 0)); // a control made where the real thing has it: the hand goes there, whatever Front / Top says
   if (S.face === 'top') return new V3(0, sy + P.H, -topCtrlZ(P.D));
@@ -6859,10 +6868,10 @@ function planHands() {
     } else {
       // a door lever (along x): an overhand grip, the palm on top and the back of the hand up, fingers forward over it and round under, the wrist in line with the forearm
       const F = ax === 'yr' ? handFrame(new V3(-1, 0, 0), new V3(0, 0, 1)) : ax === 'x' ? handFrame(new V3(0, -1, -0.12), new V3(0.22, -0.12, 1)) : handFrame(new V3(1, 0, 0), new V3(0, 0, 1));
-      if (ax === 'y' && (S.look === 'kettle' || S.look === 'blender' || S.look === 'teapot' || S.look === 'moka')) { // the kettle's handle: a fist round its bar, the fingers into the loop, the body beyond them
+      if (ax === 'y' && (S.look === 'kettle' || S.look === 'blender' || S.look === 'wpitch' || S.look === 'teapot' || S.look === 'moka')) { // the kettle's handle: a fist round its bar, the fingers into the loop, the body beyond them
         const wall = c.x + rr + (holder.userData.handleGap || 0.03) * k, sh3 = { sdf3: (x, y) => Math.min(Math.hypot(x - c.x, y - c.y) - rr, wall - x), curlPast: true };
         const f = HD.fingers.map((g) => solveClear(sh3, new V3(0, g.y, g.z), UP, FAX, g.L, g.r, [95, 105, 85]));
-        const bl = S.look === 'blender'; // an upright jar handle: the thumb wraps round the front of the bar over the fingers, not stood up along it
+        const bl = S.look === 'blender' || S.look === 'wpitch'; // an upright jar handle: the thumb wraps round the front of the bar over the fingers, not stood up along it
         S.plan = { kind: 'bar', hp: { f, ...thumbRest(HD, sh3.sdf3, f, bl ? new V3(0.75, 0.55, -0.15) : new V3(0.4, 0.1, -0.9), bl ? c.clone().add(new V3(rr + 0.006, -0.012, -0.01)) : c.clone().add(new V3(rr, -0.004, -0.02))) }, F, W: bar.clone().sub(inHand(F, c)) };
         S.pressLocal = bar; return;
       }
