@@ -357,8 +357,9 @@ function pslideGeo(group, W, D, H) {
   for (let i = 0; i <= n; i++) { const p = cur.getPoint(i / n); for (const [x, y] of sec) pos.push(x, p.y + y + 0.04, p.z); }
   const m = sec.length; for (let i = 0; i < n; i++) for (let j = 0; j < m - 1; j++) { const a = i * m + j, b = a + m; idx.push(a, b, a + 1, a + 1, b, b + 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); own(g, new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.4, side: THREE.DoubleSide }));
-  for (const z of [-0.35, -0.02]) for (const s of [-1, 1]) own(rodGeo(new V3(s * (cw / 2 - 0.05), 0, z), new V3(s * (cw / 2 - 0.05), cur.getPoint(z > -0.1 ? 1 : 0.85).y, z), 0.02), steel); // the run-out's legs
-  const mid = cur.getPoint(0.55); for (const s of [-1, 1]) own(rodGeo(new V3(s * (cw / 2 - 0.05), 0, mid.z), new V3(s * (cw / 2 - 0.05), mid.y, mid.z), 0.022), steel);
+  const under = (t, r) => { const tg = cur.getTangent(t); return cur.getPoint(t).y - r * Math.abs(tg.y / (Math.abs(tg.z) || 1e-3)) - 0.004; }; // a leg's top just under the chute's floor, its cap clear of the slope
+  for (const z of [-0.35, -0.02]) for (const s of [-1, 1]) own(rodGeo(new V3(s * (cw / 2 - 0.1), 0, z), new V3(s * (cw / 2 - 0.1), under(z > -0.1 ? 1 : 0.75, 0.02), z), 0.02), steel); // the run-out's legs, up to the chute's bed right above them
+  const mid = cur.getPoint(0.5); for (const s of [-1, 1]) own(rodGeo(new V3(s * (cw / 2 - 0.1), 0, mid.z), new V3(s * (cw / 2 - 0.1), under(0.5, 0.022), mid.z), 0.022), steel); // under the chute's flat floor, stopping just beneath it
 }
 DETAIL.pslide = [MAT_ROW];
 
@@ -1410,8 +1411,8 @@ function planeGeo(group, W, D, H) {
     own(new RoundedBoxGeometry(P.sw, 0.11, P.cd, 3, 0.03).translate(xc, P.seat - 0.055, zb + P.cd / 2), cush); // the cushion
     own(new RoundedBoxGeometry(P.sw, 0.04, P.cd - 0.04, 2, 0.01).translate(xc, P.seat - 0.13, zb + P.cd / 2), shell); // the pan under it
     const bk = new THREE.Group(); bk.position.set(xc, P.seat - 0.02, zb); bk.rotation.x = -rec; group.add(bk); const ob = meshIn(bk); // the back, reclined
-    ob(new RoundedBoxGeometry(P.sw, 0.7, 0.09, 3, 0.03).translate(0, 0.37, -0.03), cush); ob(new RoundedBoxGeometry(P.sw * 0.86, 0.2, 0.1, 3, 0.04).translate(0, 0.79, -0.015), cush); for (const sx of [-1, 1]) ob(new RoundedBoxGeometry(0.05, 0.18, 0.1, 2, 0.02).translate(sx * P.sw * 0.4, 0.79, 0.0).rotateY(0), cush); // the back, its headrest (neck at about 66 cm above the seat) with side wings
-    ob(new RoundedBoxGeometry(P.sw + 0.006, 0.86, 0.03, 2, 0.01).translate(0, 0.44, -0.085), shell); // its rear shell
+    ob(new RoundedBoxGeometry(P.sw, 0.74, 0.09, 3, 0.03).translate(0, 0.35, -0.03), cush); /* down into the seat's back edge */ ob(new RoundedBoxGeometry(P.sw * 0.86, 0.2, 0.1, 3, 0.04).translate(0, 0.79, -0.015), cush); for (const sx of [-1, 1]) ob(new RoundedBoxGeometry(0.05, 0.18, 0.1, 2, 0.02).translate(sx * P.sw * 0.4, 0.79, 0.0).rotateY(0), cush); // the back, its headrest (neck at about 66 cm above the seat) with side wings
+    ob(new RoundedBoxGeometry(P.sw + 0.006, 0.9, 0.03, 2, 0.01).translate(0, 0.42, -0.085), shell); // its rear shell
     if (front) { ob(new RoundedBoxGeometry(0.24, 0.14, 0.012, 2, 0.004).translate(0, 0.64, -0.104), dark); // the seat-back screen
       ob(new RoundedBoxGeometry(P.sw * 0.8, 0.1, 0.012, 2, 0.004).translate(0, 0.08, -0.104), dark); // the seat pocket
       const tp = new THREE.Group(), ty = 0.27; tp.position.set(xc, P.seat - 0.02 + ty * Math.cos(rec), zb - 0.105 - ty * Math.sin(rec)); tp.rotation.x = -rec; group.add(tp); const ot = meshIn(tp); // the tray: hinged on two arms from the seat's sides
@@ -1421,7 +1422,7 @@ function planeGeo(group, W, D, H) {
     for (const sx of [-1, 1]) own(rodGeo(new V3(xc + sx * 0.15, 0, zb + 0.05), new V3(xc + sx * 0.15, P.seat - 0.15, zb + 0.15), 0.016), steel); // the legs to the track
     for (const sx of [-1, 1]) own(rodGeo(new V3(xc + sx * 0.15, 0, zb + P.cd - 0.03), new V3(xc + sx * 0.15, P.seat - 0.15, zb + P.cd - 0.1), 0.016), steel);
   };
-  const arm = (x, zb, up) => { const g = new THREE.Group(); g.position.set(x, P.seat + 0.02, zb + 0.02); group.add(g); if (up) g.rotation.x = -Math.PI / 2 + P.rec; const o = meshIn(g); // an armrest on its pivot at the back
+  const arm = (x, zb, up) => { own(new RoundedBoxGeometry(P.aw, 0.19, 0.06, 2, 0.01).translate(x, P.seat - 0.055, zb + 0.02), shell); /* the fixed post between the seats, down to the pans */ const g = new THREE.Group(); g.position.set(x, P.seat + 0.02, zb + 0.02); group.add(g); if (up) g.rotation.x = -Math.PI / 2 + P.rec; const o = meshIn(g); // an armrest on its pivot at the back
     o(new RoundedBoxGeometry(P.aw, 0.05, 0.42, 2, 0.015).translate(0, 0.2, 0.2), shell); o(new RoundedBoxGeometry(P.aw * 0.8, 0.2, 0.05, 2, 0.01).translate(0, 0.08, 0.0), shell); };
   const mid = DET_ON && dv('midarm') === 'up';
   for (const zb of [me.zb]) { seat(me.x, zb, false, true); seat(-me.x, zb, false); arm(me.x + (P.sw + P.aw) / 2, zb, false); arm(0, zb, mid); arm(-me.x - (P.sw + P.aw) / 2, zb, false); } // my row: me and my neighbour
