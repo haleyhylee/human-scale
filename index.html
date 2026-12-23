@@ -1517,8 +1517,8 @@ body:has(.tippop:not([hidden])) .coach { visibility: hidden; } /* no tip over th
   .bhint > span { display: block; }
   /* the top bar: the same edge and step on both sides, so the title sits in the middle */
   .hs2 > .tl { padding: 0 0 0 6px; gap: 0; } .hs2 > .tr { padding: 0 6px 0 0; gap: 0; }
-  .hs2 > .tl .ibtn, .hs2 > .tr .ibtn, .hs2 > .tl .checksbtn { width: 36px; height: 40px; } /* narrower than the bar is tall, so the title has room either side */
-  .hs2 > .tl .ibtn svg { width: 25px; height: 25px; } .hs2 > .tr #presetQBtn svg { width: 24px; height: 24px; } /* every glyph drawn about the same size: undo, redo and the magnifier are small in their boxes */  /* the tip: a slim strip, so the 3D view stays in sight */
+  .hs2 > .tl .ibtn, .hs2 > .tr .ibtn, .hs2 > .tl .checksbtn { width: 34px; height: 40px; } /* narrower than the bar is tall, so the title has room either side */
+  .hs2 > .tl .ibtn svg { width: 23px; height: 23px; } .hs2 > .tl .checksbtn .thumb { margin-left: -2px; } .hs2 > .tr #presetQBtn svg { width: 24px; height: 24px; } /* every glyph drawn about the same size: undo, redo and the magnifier are small in their boxes */  /* the tip: a slim strip, so the 3D view stays in sight */
   .hs2 .tipdock { bottom: 6px; padding-inline: 6px; }
   .hs2 .toast { width: 100%; gap: 6px; padding: 5px 6px 5px 9px; background: rgba(255, 255, 255, 0.88); }
   .hs2 .toast .kicker { font-size: 9.5px; margin-bottom: 1px; }
@@ -1537,6 +1537,7 @@ body:has(.tippop:not([hidden])) .coach { visibility: hidden; } /* no tip over th
   .prodblk .tsearch input, #popProduct .tsearch input { display: block; flex: 1 1 auto; min-width: 0; border: 0; background: none; padding: 6px 0; font: 400 14px var(--font-body); color: var(--ink); outline: none; }
   .prodblk .tsearch .ibtn, #popProduct .tsearch .ibtn { width: 32px; height: 26px; }
   .prodblk .tsearch, #popProduct .tsearch { padding-bottom: 2px; } .prodblk .tsearch input, #popProduct .tsearch input { height: 18px; padding: 0; line-height: 18px; } .prodblk .tsearch .ibtn, #popProduct .tsearch .ibtn { height: 22px; } /* the line right under the text and the glass */
+  #popProduct .tsearch { height: 46px; margin: 2px 0 10px; padding: 0 6px 0 16px; border: 0; background: rgba(0, 0, 0, 0.045); } #popProduct .tsearch input { height: 46px; line-height: 46px; font-size: 15px; } #popProduct .tsearch .ibtn { width: 36px; height: 36px; } /* a filled field: the words start in from its edge, a clear gap under the title and above the list */
   .hs2 > .br { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 0; } #btnSnap { justify-self: start; } #btnExpOpen { justify-self: center; } #btnLang { justify-self: end; margin-right: 2px; } /* image under the ruler, the language under the gear, 3D in the middle */
   #paneL { padding-top: 6px; } /* the person tab starts close under the tabs; the figure brings its own air */
   /* the buttons over the 3D view, closer to its edges */
@@ -22636,28 +22637,33 @@ function syncGrpToggle() { // an icon: two chevrons closing in to shut every cat
 $('grpToggle').addEventListener('click', () => { const shut = anyOpen(); for (const g of $('presetChips').querySelectorAll('.pgroup')) { const gi = +g.dataset.pg; g.classList.toggle('collapsed', shut); g.querySelector('.gname').setAttribute('aria-expanded', String(!shut)); if (shut) collapsedGroups.add(gi); else collapsedGroups.delete(gi); } syncGrpToggle(); }); // one button: every category shut, or every one open
 /* product search: by name in either language, the size names too, or a category's name for all of it; the matching chips stay, their groups open while searching */
 /* a sentence in the search ("a wheelchair user at the microwave", "어린이가 세면대에서"): who, what and where read out of it, and set in one go */
-const SC_WHO = [['short', ['저신장', '왜소증', '연골무형성증', '키작은', '작은사람', 'shortstature', 'dwarfism', 'littleperson']], ['wheel', ['휠체어', '휠체어사용자', '휠체어탄', '휠체어를탄', 'wheelchair']], ['child', ['어린이', '아이', '아기', '유아', '초등학생', '키즈', 'child', 'kid', 'kids']], ['teen', ['청소년', '중학생', '고등학생', 'teen', 'teenager']], ['elderF', ['할머니', '노인여성', '여성노인', 'olderwoman', 'grandma', 'grandmother']], ['elderM', ['할아버지', '노인남성', '남성노인', 'olderman', 'grandpa', 'grandfather']], ['elderF', ['노인', '어르신', '시니어', 'elder', 'elderly', 'senior']], ['adultF', ['여자', '여성', '엄마', 'woman', 'women', 'female', 'mom']], ['adultM', ['남자', '남성', '아빠', 'man', 'men', 'male', 'dad']]];
+const SC_WHO = [['short', ['저신장', '왜소증', '연골무형성증', '작은사람', 'shortstature', 'dwarfism', 'littleperson']], ['wheel', ['휠체어', '휠체어사용자', '휠체어탄', '휠체어를탄', 'wheelchair']], ['child', ['어린이', '아이', '아기', '유아', '초등학생', '키즈', 'child', 'kid', 'kids']], ['teen', ['청소년', '중학생', '고등학생', 'teen', 'teenager']], ['elderF', ['할머니', '노인여성', '여성노인', 'olderwoman', 'grandma', 'grandmother']], ['elderM', ['할아버지', '노인남성', '남성노인', 'olderman', 'grandpa', 'grandfather']], ['elderF', ['노인', '어르신', '시니어', 'elder', 'elderly', 'senior']], ['adultF', ['여자', '여성', '엄마', 'woman', 'women', 'female', 'mom']], ['adultM', ['남자', '남성', '아빠', 'man', 'men', 'male', 'dad']]];
 const SC_WHERE = [['counter', ['조리대', '주방', '부엌', '카운터', 'counter', 'kitchen']], ['table', ['테이블', '식탁', 'table']], ['desk', ['책상', 'desk']], ['vanity', ['젠다이', '세면대위', 'vanity']], ['wall', ['벽', '벽에', 'wall']], ['floor', ['바닥', 'floor']], ['hand', ['손에', '들고', '손에들고', 'inhand', 'holding', 'held']], ['plinth', ['받침대', 'plinth', 'stand']]];
 const SC_DROP = ['쓰기', '쓰는', '써보기', '사용', '사용하기', '사용하는', '하기', '하는', '씻기', '손씻기', '누르기', '열기', '앉기', '앉아서', '서서', '보기', '확인', '할때', '때', '키', 'use', 'using', 'uses', 'with', 'a', 'an', 'the', 'at', 'on', 'in', 'of', 'to', 'by', 'user', 'person', '사용자', '사람'];
 const scNorm = (t) => String(t || '').toLowerCase().replace(/\s+/g, '');
 function scenParse(raw) {
   const txt = String(raw || '').trim(); if (!txt || sceneIsCode(txt)) return null;
   let who = null, where = null, hcm = null; const left = [];
+  const tall = /키\s*(?:가\s*)?(?:큰|크고|크다)|\btall\b/i.test(txt) ? 1 : /키\s*(?:가\s*)?(?:작은|작고|작다)|\bshort\b/i.test(txt) ? -1 : 0; // "a tall man", "키 작은 여자": the person's height up or down a little, not a product
+  const act = /(올라가|올라서|올라타|타|앉|밀|누르|눌러|눌|쓰|써|사용|열|여|들|잡|걷|뛰|씻|눕|기대)[가-힣]*\s*$/.test(txt); // a verb at the end: the action is played once it is set
+  const done = /[가-힣](면|때|며|고|서|요|다|기|니|면서)\s*$/.test(txt); // a finished sentence ("…올라가면"): set it without waiting for Enter
+  raw = txt.replace(/키\s*(?:가\s*)?(?:큰|크고|크다|작은|작고|작다)|\b(?:tall|short)\b/ig, ' ');
   const hm = txt.match(/(?:키\s*)?(\d{2,3}(?:\.\d)?)\s*(?:cm|센티|㎝)/i); if (hm) hcm = +hm[1];
   const JOSA = ['에서는', '에서', '으로', '에게', '한테', '이랑', '랑', '하고', '께서', '가', '이', '는', '은', '을', '를', '에', '의', '로', '와', '과', '도'], vars = (n) => [n, ...JOSA.filter((j) => n.endsWith(j) && n.length > j.length).map((j) => n.slice(0, -j.length))];
-  for (let w of txt.replace(/(?:키\s*)?\d{2,3}(?:\.\d)?\s*(?:cm|센티|㎝)/ig, ' ').split(/[\s,.·]+/).filter(Boolean)) {
+  for (let w of raw.replace(/(?:키\s*)?\d{2,3}(?:\.\d)?\s*(?:cm|센티|㎝)/ig, ' ').split(/[\s,.·]+/).filter(Boolean)) {
     const V = vars(scNorm(w)); let hit = false;
     for (const [k, ws] of SC_WHO) if (!who && ws.some((x) => V.includes(x))) { who = k; hit = true; break; }
     if (!hit) for (const [k, ws] of SC_WHERE) if (!where && ws.some((x) => V.includes(x))) { where = k; hit = true; break; }
     if (!hit && V.some((v) => SC_DROP.includes(v))) hit = true;
     if (!hit) left.push(V);
   }
+  if (tall && !hcm) { const p = PERSONAS[who || S.persona]; hcm = Math.round(clamp(p.h + tall * 12, p.hr[0], p.hr[1])); }
   if (!who && !where && !hcm) return null; // a plain product word: the list's own search
   let best = null, bs = 0; const cands = [...left.flat(), ...left.slice(1).map((V, i) => left[i][0] + V[0])]; // each word, its forms without a particle, and two words run together ("2층 침대")
   for (const o of PROD_ORDER) { const F = o.fam && FAMILIES[o.fam], keys = (F ? [F.ko, F.en, ...F.sizes.flatMap(([k, ko, en]) => [PRESETS[k].name, PRESETS[k].en, ...(ALIAS[k] || [])])] : [PRESETS[o.key].name, PRESETS[o.key].en, ...(ALIAS[o.key] || [])]).map(scNorm).filter(Boolean);
     for (const t of cands) { if (t.length < 2 && !/[가-힣]/.test(t)) continue; for (const k of keys) { const sc = k === t ? 100 + t.length : k.includes(t) ? 50 + t.length - (k.length - t.length) * 0.05 : t.length >= 2 && k.length >= 2 && t.includes(k) ? 40 + k.length : 0; if (sc > bs) { bs = sc; best = o; } } } }
-  const key = best ? (best.fam ? FAMILIES[best.fam].last || FAMILIES[best.fam].sizes[0][0] : best.key) : null;
-  return { who, where, hcm, key, rest: left.map((V) => V[V.length - 1]).join(''), ready: !!(key || who || hcm) };
+  const key = best ? (best.fam ? FAMILIES[best.fam].last || FAMILIES[best.fam].sizes[0][0] : best.key) : where === 'desk' && PRESETS.office ? 'office' : null; // "책상에서 일하면": no product named, the desk is the scene (an office chair at its desk)
+  return { who, where, hcm, key, act, done, rest: left.map((V) => V[V.length - 1]).join(''), ready: !!(key || who || hcm) };
 }
 function scenShow(sc) {
   const box = $('scenBox'), ex = $('scenEx'); if (!box) return;
@@ -22706,6 +22712,11 @@ $('presetChips').addEventListener('pointerover', (e) => { const b = e.target.clo
 $('presetChips').addEventListener('pointerleave', () => { if (S.source === 'box' && PRESETS[S.pkey]) showPrev(S.pkey, undefined, true); });
 $('presetQ').addEventListener('input', () => { if (sceneIsCode($('presetQ').value)) { const v = $('presetQ').value; applyScene(v).then((ok) => { if (ok) { $('presetQ').value = ''; presetSearch(); $('presetQ').blur(); } }); return; } presetSearch(); }); // a scene code pasted in: that scene opens
 $('presetQBtn').addEventListener('click', () => { presetSearch(); $('presetQ').focus(); });
+/* a finished sentence ("어린이가 런닝머신에 올라가면") sets itself a moment after typing stops: the person, the product, and the action played if it names one */
+{ let t = 0, ime = false; const q = $('presetQ');
+  q.addEventListener('compositionstart', () => { ime = true; }); q.addEventListener('compositionend', () => { ime = false; q.dispatchEvent(new Event('input')); });
+  q.addEventListener('input', () => { clearTimeout(t); const v = q.value; t = setTimeout(() => { if (ime || q.value !== v) return; const sc = scenParse(v); if (!(sc && sc.done && sc.key && (sc.who || sc.hcm))) return; scenApply(sc); if (sc.act) setTimeout(() => { const b = $('btnPlay'); if (b && !b.disabled && anim.phase === 'idle') b.click(); }, 900); }, 900); });
+}
 $('scenBox').addEventListener('click', () => { const sc = scenParse($('presetQ').value); if (sc && sc.ready) scenApply(sc); });
 scenExBuild();
 $('presetQ').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); const sc = scenParse($('presetQ').value); if (sc && sc.ready) { scenApply(sc); return; } const b = $('presetChips').querySelector('.pgroup:not(.nohit) .chips > .chip:not(.nohit)'); if (b && $('presetQ').value.trim()) b.click(); } }); // Enter: the first match
