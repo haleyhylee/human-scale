@@ -657,17 +657,36 @@ function dglassGeo(group, W, D, H) {
 DETAIL.dglass = [];
 /* lighters and e-cigarettes, held upright in the fist: a disposable lighter (a translucent body, the metal hood with its striker wheel and the press
    lever), a flip-top lighter (a brushed metal case, its lid hinged at the side over the chimney), a pod vape (a flat body, a mouthpiece pod), a stick vape */
-const smokeLay = (W, D, H) => ({ hw: W, hd: D, hc: H * (S.style === 'flip' ? 0.38 : 0.42) });
+const smokeLay = (W, D, H) => (S.style === 'candle' ? { hw: W * 0.85, hd: W * 1.1, hc: H * 0.36 } : { hw: W, hd: D, hc: H * (S.style === 'flip' ? 0.1 : 0.3) });
 GRIP_LAYS.smoke = smokeLay;
 function smokeGeo(group, W, D, H) {
   const own = meshIn(group), st = S.style || 'lighter', cz = -D / 2, col = Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.35 }), { color: mats.foam.color }), steel = new THREE.MeshStandardMaterial({ color: 0xc9cdd1, roughness: 0.3, metalness: 0.6 }), dark = new THREE.MeshStandardMaterial({ color: 0x232528, roughness: 0.5 });
+  const flame = () => { const f = new THREE.Group(); const m = Object.assign(glowM(0xffa23a, 1.4), { transparent: true, opacity: 0.85 }), c = Object.assign(glowM(0x7fb4ff, 1.2), { transparent: true, opacity: 0.7 }); const tp = []; for (let k = 0; k <= 16; k++) { const t = k / 16; tp.push(new THREE.Vector2(0.0065 * Math.sin(Math.PI * Math.pow(t, 0.7)) * (1 - 0.4 * t), t * 0.03)); } f.add(new THREE.Mesh(new THREE.LatheGeometry(tp, 16), m), new THREE.Mesh(new THREE.SphereGeometry(0.0035, 10, 8).scale(1, 1.4, 1).translate(0, 0.005, 0), c)); f.visible = false; return f; }; // a small flame: the yellow tongue over a blue root
+  if (st === 'candle') { // (the hand's frame has the product's +z away from the body, so the wand runs toward +z) a candle lighter: a pistol grip with the trigger under the index finger, the fuel body over it, a long steel wand forward, the flame at its tip
+    const gw = W * 0.85, gd = W * 1.1, gh = H * 0.72, hy = gh, bodyL = 0.085, wandL = Math.max(0.08, D * 0.5 - 0.05);
+    own(new RoundedBoxGeometry(gw, gh, gd, 4, gw * 0.42).translate(0, gh / 2, cz), col); // the grip
+    for (let i = 0; i < 4; i++) own(new THREE.BoxGeometry(gw * 1.01, 0.0015, 0.004).translate(0, gh * (0.2 + i * 0.12), cz - gd / 2 + 0.002), dark); // finger ribs on its back
+    own(new RoundedBoxGeometry(gw * 1.02, H - hy, bodyL, 4, (H - hy) * 0.45).translate(0, hy + (H - hy) / 2 - 0.003, cz + bodyL / 2 - gd * 0.55), col); // the head over the grip, running forward
+    own(new RoundedBoxGeometry(gw * 0.7, 0.024, 0.012, 3, 0.004).translate(0, gh - 0.016, cz + gd / 2 + 0.006), dark); // the trigger, under the index finger
+    own(new RoundedBoxGeometry(gw * 0.5, 0.006, 0.014, 2, 0.002).translate(0, H - 0.001, cz - gd * 0.2), dark); // the child-lock slider on top
+    const wz0 = cz + bodyL - gd * 0.55, wy = hy + (H - hy) * 0.45;
+    own(new THREE.CylinderGeometry(0.0062, 0.0075, 0.02, 20).rotateX(Math.PI / 2).translate(0, wy, wz0 + 0.008), dark); // the wand's collar
+    own(new THREE.CylinderGeometry(0.0048, 0.0048, wandL, 20).rotateX(Math.PI / 2).translate(0, wy, wz0 + 0.018 + wandL / 2), steel); // the steel wand
+    own(new THREE.CylinderGeometry(0.0042, 0.0048, 0.012, 20).rotateX(Math.PI / 2).translate(0, wy, wz0 + 0.024 + wandL), steel); // the nozzle
+    const fl = flame(); fl.position.set(0, wy, wz0 + 0.03 + wandL); fl.rotation.x = Math.PI / 2 - 0.35; group.add(fl);
+    group.userData.canopy = { a: 0, dur: 1.4, afterReach: true, set(e) { fl.visible = e > 0.12 && e < 0.92; const k = 0.8 + 0.2 * Math.sin(e * 40); fl.scale.set(1, k, 1); } }; // Play: the trigger pulled, the flame at the tip
+    return; }
   if (st === 'lighter') { const bh = H * 0.8; own(new RoundedBoxGeometry(W, bh, D, 4, Math.min(W, D) * 0.45).translate(0, bh / 2, cz), Object.assign(new THREE.MeshPhysicalMaterial({ roughness: 0.25, transmission: 0.35, thickness: 0.004 }), { color: mats.foam.color })); // the fuel body
     own(new RoundedBoxGeometry(W * 0.98, H * 0.2, D * 0.98, 2, 0.002).translate(0, bh + H * 0.1 - 0.001, cz), steel); // the metal hood
     own(new THREE.CylinderGeometry(D * 0.32, D * 0.32, D * 0.7, 18).rotateX(Math.PI / 2).translate(W * 0.18, bh + H * 0.16, cz), dark); // the striker wheel
     own(new RoundedBoxGeometry(W * 0.42, H * 0.06, D * 0.8, 2, 0.002).translate(-W * 0.2, bh + 0.003, cz), dark); // the gas lever
-    group.userData.ctrlPt = new V3(W * 0.18, bh + H * 0.2, cz); return; }
+    group.userData.ctrlPt = new V3(W * 0.18, bh + H * 0.2, cz); { const fl = flame(); fl.position.set(-W * 0.12, H + 0.001, cz); group.add(fl); group.userData.canopy = { a: 0, dur: 1.4, afterReach: true, set(e) { fl.visible = e > 0.15 && e < 0.9; } }; } return; }
   if (st === 'flip') { const bh = H * 0.66; own(new RoundedBoxGeometry(W, bh, D, 4, 0.004).translate(0, bh / 2, cz), steel); // the case
-    own(new RoundedBoxGeometry(W, H - bh - 0.001, D, 4, 0.004).translate(0, bh + (H - bh) / 2 + 0.001, cz), steel); // the lid, shut
+    const lid = new THREE.Group(); lid.position.set(W / 2 + 0.0012, bh, cz); group.add(lid); meshIn(lid)(new RoundedBoxGeometry(W, H - bh - 0.001, D, 4, 0.004).translate(-W / 2 - 0.0012, (H - bh) / 2 + 0.001, 0), steel); // the lid, on its side hinge
+    const ch = Math.min(H - bh - 0.006, 0.016); own(new THREE.BoxGeometry(W * 0.5, ch, D * 0.62).translate(-W * 0.12, bh + ch / 2, cz), steel); for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) for (const sz of [-1, 1]) own(new THREE.CylinderGeometry(0.0011, 0.0011, 0.0006, 8).rotateX(Math.PI / 2).translate(-W * 0.12 - W * 0.18 + c * W * 0.12, bh + ch * (0.35 + r * 0.35), cz + sz * D * 0.311), dark); // the chimney with its vent holes
+    own(new THREE.CylinderGeometry(0.0045, 0.0045, D * 0.4, 16).rotateX(Math.PI / 2).translate(W * 0.25, bh + 0.005, cz), dark); // the striker wheel
+    const fl = flame(); fl.position.set(-W * 0.12, bh + ch, cz); group.add(fl);
+    group.userData.canopy = { a: 0, dur: 1.8, afterReach: true, set(e) { const o = Math.min(1, e / 0.25) * (e > 0.85 ? Math.max(0, (1 - e) / 0.15) : 1); lid.rotation.z = -2.7 * o; fl.visible = e > 0.3 && e < 0.82; } }; // Play: the lid flipped open, the wheel struck, the flame
     own(new THREE.CylinderGeometry(0.0022, 0.0022, H * 0.14, 10).translate(W / 2 + 0.0012, bh, cz), steel); // the hinge on the side
     own(new THREE.BoxGeometry(W * 0.7, bh * 0.45, 0.0006).translate(0, bh * 0.5, 0.0003), col); return; } // an inlaid panel in the product colour
   const glass = (c, o = 0.45) => Object.assign(new THREE.MeshPhysicalMaterial({ roughness: 0.1, clearcoat: 1, transparent: true, opacity: o, depthWrite: false }), { color: c }), liq = new THREE.MeshStandardMaterial({ color: 0xc98a3a, roughness: 0.2, transparent: true, opacity: 0.85 });

@@ -129,6 +129,7 @@ const PRESETS = {
   keyfob: { name: '자동차 스마트키', en: 'Car key fob', shape: 'box', look: 'gadget', style: 'fob', w: 38, d: 14, h: 80, place: 'hand', face: 'front', ctrl: 40, action: 'press', noCtrl: true },
   usbstick: { name: 'USB 메모리', en: 'USB flash drive', shape: 'box', look: 'gadget', style: 'usb', w: 18, d: 8, h: 55, place: 'hand', face: 'front', ctrl: 20, action: 'press', noCtrl: true },
   trackertag: { name: '분실방지 태그', en: 'Tracker tag', shape: 'box', look: 'gadget', style: 'tag', w: 32, d: 8, h: 40, place: 'hand', face: 'front', ctrl: 16, action: 'press', noCtrl: true },
+  lighterC: { name: '점화기 (롱라이터)', en: 'Candle lighter', shape: 'box', look: 'smoke', style: 'candle', w: 30, d: 260, h: 115, place: 'hand', face: 'front', ctrl: 60, action: 'press', noCtrl: true }, // a long-reach lighter: a pistol grip, the index finger on its trigger, a steel wand
   lighter: { name: '일회용 라이터', en: 'Disposable lighter', shape: 'box', look: 'smoke', style: 'lighter', w: 25, d: 12, h: 80, place: 'hand', face: 'front', ctrl: 75, action: 'press', noCtrl: true },
   lighterF: { name: '플립형 라이터', en: 'Flip-top lighter', shape: 'box', look: 'smoke', style: 'flip', w: 38, d: 13, h: 57, place: 'hand', face: 'front', ctrl: 50, action: 'press', noCtrl: true }, // a windproof metal case
   vapePod: { name: '전자담배 (팟형)', en: 'Pod vape', shape: 'box', look: 'smoke', style: 'pod', w: 22, d: 12, h: 95, place: 'hand', face: 'front', ctrl: 60, action: 'press', noCtrl: true },
@@ -864,7 +865,7 @@ const FAMILIES = {
   sauce: { ko: '편수냄비', en: 'Saucepan', last: 'sauce', sizes: [['sauce16', '16cm', '16 cm'], ['sauce', '18cm', '18 cm'], ['sauce20', '20cm', '20 cm']] },
   cupn: { ko: '컵라면 용기', en: 'Cup noodles', sizes: [['cupnS', '작은컵', 'Small'], ['cupnL', '큰컵', 'Large']] },
   dglass: { ko: '술잔', en: 'Drinking glasses', sizes: [['wineG', '와인잔', 'Wine'], ['martiniG', '마티니', 'Martini'], ['coupeG', '쿠페', 'Coupe'], ['rocksG', '위스키', 'Rocks'], ['sojuG', '소주잔', 'Soju'], ['beerG', '맥주잔', 'Beer']] },
-  lighter: { ko: '라이터', en: 'Lighter', sizes: [['lighter', '일회용', 'Disposable'], ['lighterF', '플립형', 'Flip-top']] },
+  lighter: { ko: '라이터', en: 'Lighter', sizes: [['lighterC', '점화기', 'Candle'], ['lighter', '일회용', 'Disposable'], ['lighterF', '플립형', 'Flip-top']] },
   vape: { ko: '전자담배', en: 'E-cigarette', sizes: [['vapePod', '팟형', 'Pod'], ['vapeStick', '스틱형', 'Stick']] },
   tool: { ko: '공구', en: 'Hand tools', sizes: [['toolDriver', '드라이버', 'Screwdriver'], ['toolHammer', '망치', 'Hammer'], ['toolSaw', '톱', 'Saw'], ['toolNipper', '니퍼', 'Nippers'], ['toolSand', '사포', 'Sanding'], ['toolGrinder', '그라인더', 'Grinder']] },
   dbell: { ko: '덤벨', en: 'Dumbbell', sizes: [['dbell2', '2kg', '2 kg'], ['dbell5', '5kg', '5 kg'], ['dbell10', '10kg', '10 kg']] },
