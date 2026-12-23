@@ -5729,6 +5729,7 @@ function buildSurface0() {
       const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.1, 0.018, 48), wm); pl.position.set(px, h + 0.009, pz); surface.add(pl);
       for (const [dx, r, hh] of [[-0.2, 0.06, 0.055], [0.2, 0.075, 0.06]]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.6, hh, 40, 1, true), wm); b.material.side = THREE.DoubleSide; b.position.set(px + dx, h + hh / 2, pz + 0.12); surface.add(b); } }
   }
+  if (S.source === 'box' && S.look === 'basin' && S.place !== 'wall') { const wh = S.ceil.on ? S.ceil.h / 1000 : 2.6, w = Math.max(2.4, E.w + 1.2); box(surface, w, wh, 0.12, E.c, wh / 2, product.position.z - P.D - 0.06, mats.surfaceTop); } // a wall-hung basin: the wall it hangs on, behind it
 }
 
 /* an induction hob's touch strip, printed on the glass: power and lock on the left, minus, a 0–9 slider and plus in the middle, a timer and
