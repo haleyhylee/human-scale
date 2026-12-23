@@ -7292,7 +7292,7 @@ function showHold(plan, g, P) {
   const t = showGoal(plan, P), s = Math.sign(P.shR.x) || -1;
   return { F: { q: g.F.q.clone().slerp(t.q, d) }, W: g.W.clone().lerp(t.W, d), pole: g.pole.clone().lerp(S.look === 'mic' ? new V3(s * 0.3, -1, 0.2) : S.look === 'magnif' ? new V3(s * 0.5, -1, -0.1) : new V3(s * 0.8, -0.3, 0.1), d), hp: g.hp };
 }
-const inspecting = () => S.place === 'hand' && S.mode === 'use' && !!S.plan && !holder.userData.canopy && !drinking() && !showing() && !drying() && !waving() && !(S.source === 'box' && ['umbrellaL', 'fishrod', 'gun', 'bow'].includes(S.look)); // held, with nothing else to show on Play: looked over in the hand
+const inspecting = () => S.place === 'hand' && S.mode === 'use' && !!S.plan && (!holder.userData.canopy || (S.source === 'box' && S.look === 'hbell')) && !drinking() && !showing() && !drying() && !waving() && !(S.source === 'box' && ['umbrellaL', 'fishrod', 'gun', 'bow'].includes(S.look)); // held, with nothing else to show on Play: looked over in the hand
 function inspectHold(g, P) { // both hands turned together about a point between the shoulders, so a two-handed hold stays whole; lifted a little toward the eyes
   if (S.source === 'box' && S.look === 'tool' && ['hammer', 'driver', 'saw', 'sand'].includes(S.style)) { // a tool: worked — a hammer tapped, a saw or sanding block pushed and drawn, a screwdriver turned — rather than lifted to the face
     const k = (anim.insp || 0), a = anim.inspS || 0, st = S.style;
@@ -7300,6 +7300,8 @@ function inspectHold(g, P) { // both hands turned together about a point between
     if (st === 'saw' || st === 'sand') return { ...g, W: g.W.clone().addScaledVector(new V3(0, 0, 1), 0.06 * a * k) };
     const piv = g.W.clone().add(new V3(0, -0.06, -0.22)), q = new THREE.Quaternion().setFromAxisAngle(new V3(1, 0, 0), -0.3 * a * k); const F = { ...g.F, q: q.clone().multiply(g.F.q) }; for (const c of ['x', 'y', 'z']) if (g.F[c]) F[c] = g.F[c].clone().applyQuaternion(q);
     return { ...g, F, W: g.W.clone().sub(piv).applyQuaternion(q).add(piv) }; }
+  if (S.source === 'box' && S.look === 'hbell') { // a hand bell: shaken by the wrist, tipping side to side so the clapper strikes
+    const k = anim.insp || 0, q = new THREE.Quaternion().setFromAxisAngle(new V3(0, 0, 1), 0.35 * Math.sin((anim.t || 0) * Math.PI * 5) * k); const F = { ...g.F, q: q.clone().multiply(g.F.q) }; for (const c of ['x', 'y', 'z']) if (g.F[c]) F[c] = g.F[c].clone().applyQuaternion(q); return { ...g, F, W: g.W.clone().addScaledVector(UP, 0.05 * k) }; }
   const k = anim.insp || 0, piv = P.shR.clone().add(P.shL).multiplyScalar(0.5).addScaledVector(UP, -0.25), q = new THREE.Quaternion().setFromAxisAngle(UP, 0.2 * (anim.inspT || 0) * k).multiply(new THREE.Quaternion().setFromAxisAngle(new V3(1, 0, 0), -0.12 * k));
   const W = g.W.clone().sub(piv).applyQuaternion(q).add(piv).addScaledVector(UP, 0.04 * k);
   const F = { ...g.F, q: q.clone().multiply(g.F.q) }; for (const a of ['x', 'y', 'z']) if (g.F[a]) F[a] = g.F[a].clone().applyQuaternion(q); return { ...g, F, W };

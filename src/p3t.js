@@ -633,7 +633,7 @@ function hbellGeo(group, W, D, H) {
   const hy = bH + 0.004, hL = H - hy, hp = [new V2(0.012, 0), new V2(0.016, 0.012), new V2(0.011, 0.03), new V2(0.013, hL * 0.45), new V2(0.015, hL * 0.75), new V2(0.013, hL - 0.018), new V2(0.017, hL - 0.008), new V2(0.001, hL)]; // the turned handle: a collar, a waist, the grip, a knob on top
   own(new THREE.LatheGeometry(hp, 32).translate(0, hy, cz), wood); own(new THREE.CylinderGeometry(0.014, 0.014, 0.006, 24).translate(0, hy, cz), brass); // the handle and the brass ferrule
   const cl = new THREE.Group(); cl.position.set(0, bH * 0.92, cz); group.add(cl); const co = meshIn(cl); co(new THREE.CylinderGeometry(0.002, 0.002, bH * 0.7, 8).translate(0, -bH * 0.35, 0), brass); co(new THREE.SphereGeometry(0.011, 14, 10).translate(0, -bH * 0.78, 0), brass); // the clapper on its wire
-  group.userData.canopy = { dur: 1.2, set: (e) => { cl.rotation.z = Math.sin(e * Math.PI * 6) * 0.45 * (1 - e * 0.4); } }; // Play: shaken, the clapper striking side to side
+  group.userData.canopy = { dur: 3.6, set: (e) => { cl.rotation.z = Math.sin(e * Math.PI * 18) * 0.45 * (1 - e * 0.4); } }; // Play: shaken, the clapper striking side to side
 }
 DETAIL.dbell = [MAT_ROW]; DETAIL.hbell = [MAT_ROW];
 NEWK.add('dbell'); NEWK.add('hbell'); NEWGEO.dbell = dbellGeo; NEWGEO.hbell = hbellGeo;

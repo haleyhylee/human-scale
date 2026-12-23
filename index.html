@@ -11785,7 +11785,7 @@ function showHold(plan, g, P) {
   const t = showGoal(plan, P), s = Math.sign(P.shR.x) || -1;
   return { F: { q: g.F.q.clone().slerp(t.q, d) }, W: g.W.clone().lerp(t.W, d), pole: g.pole.clone().lerp(S.look === 'mic' ? new V3(s * 0.3, -1, 0.2) : S.look === 'magnif' ? new V3(s * 0.5, -1, -0.1) : new V3(s * 0.8, -0.3, 0.1), d), hp: g.hp };
 }
-const inspecting = () => S.place === 'hand' && S.mode === 'use' && !!S.plan && !holder.userData.canopy && !drinking() && !showing() && !drying() && !waving() && !(S.source === 'box' && ['umbrellaL', 'fishrod', 'gun', 'bow'].includes(S.look)); // held, with nothing else to show on Play: looked over in the hand
+const inspecting = () => S.place === 'hand' && S.mode === 'use' && !!S.plan && (!holder.userData.canopy || (S.source === 'box' && S.look === 'hbell')) && !drinking() && !showing() && !drying() && !waving() && !(S.source === 'box' && ['umbrellaL', 'fishrod', 'gun', 'bow'].includes(S.look)); // held, with nothing else to show on Play: looked over in the hand
 function inspectHold(g, P) { // both hands turned together about a point between the shoulders, so a two-handed hold stays whole; lifted a little toward the eyes
   if (S.source === 'box' && S.look === 'tool' && ['hammer', 'driver', 'saw', 'sand'].includes(S.style)) { // a tool: worked — a hammer tapped, a saw or sanding block pushed and drawn, a screwdriver turned — rather than lifted to the face
     const k = (anim.insp || 0), a = anim.inspS || 0, st = S.style;
@@ -11793,6 +11793,8 @@ function inspectHold(g, P) { // both hands turned together about a point between
     if (st === 'saw' || st === 'sand') return { ...g, W: g.W.clone().addScaledVector(new V3(0, 0, 1), 0.06 * a * k) };
     const piv = g.W.clone().add(new V3(0, -0.06, -0.22)), q = new THREE.Quaternion().setFromAxisAngle(new V3(1, 0, 0), -0.3 * a * k); const F = { ...g.F, q: q.clone().multiply(g.F.q) }; for (const c of ['x', 'y', 'z']) if (g.F[c]) F[c] = g.F[c].clone().applyQuaternion(q);
     return { ...g, F, W: g.W.clone().sub(piv).applyQuaternion(q).add(piv) }; }
+  if (S.source === 'box' && S.look === 'hbell') { // a hand bell: shaken by the wrist, tipping side to side so the clapper strikes
+    const k = anim.insp || 0, q = new THREE.Quaternion().setFromAxisAngle(new V3(0, 0, 1), 0.35 * Math.sin((anim.t || 0) * Math.PI * 5) * k); const F = { ...g.F, q: q.clone().multiply(g.F.q) }; for (const c of ['x', 'y', 'z']) if (g.F[c]) F[c] = g.F[c].clone().applyQuaternion(q); return { ...g, F, W: g.W.clone().addScaledVector(UP, 0.05 * k) }; }
   const k = anim.insp || 0, piv = P.shR.clone().add(P.shL).multiplyScalar(0.5).addScaledVector(UP, -0.25), q = new THREE.Quaternion().setFromAxisAngle(UP, 0.2 * (anim.inspT || 0) * k).multiply(new THREE.Quaternion().setFromAxisAngle(new V3(1, 0, 0), -0.12 * k));
   const W = g.W.clone().sub(piv).applyQuaternion(q).add(piv).addScaledVector(UP, 0.04 * k);
   const F = { ...g.F, q: q.clone().multiply(g.F.q) }; for (const a of ['x', 'y', 'z']) if (g.F[a]) F[a] = g.F[a].clone().applyQuaternion(q); return { ...g, F, W };
@@ -17203,7 +17205,7 @@ function hbellGeo(group, W, D, H) {
   const hy = bH + 0.004, hL = H - hy, hp = [new V2(0.012, 0), new V2(0.016, 0.012), new V2(0.011, 0.03), new V2(0.013, hL * 0.45), new V2(0.015, hL * 0.75), new V2(0.013, hL - 0.018), new V2(0.017, hL - 0.008), new V2(0.001, hL)]; // the turned handle: a collar, a waist, the grip, a knob on top
   own(new THREE.LatheGeometry(hp, 32).translate(0, hy, cz), wood); own(new THREE.CylinderGeometry(0.014, 0.014, 0.006, 24).translate(0, hy, cz), brass); // the handle and the brass ferrule
   const cl = new THREE.Group(); cl.position.set(0, bH * 0.92, cz); group.add(cl); const co = meshIn(cl); co(new THREE.CylinderGeometry(0.002, 0.002, bH * 0.7, 8).translate(0, -bH * 0.35, 0), brass); co(new THREE.SphereGeometry(0.011, 14, 10).translate(0, -bH * 0.78, 0), brass); // the clapper on its wire
-  group.userData.canopy = { dur: 1.2, set: (e) => { cl.rotation.z = Math.sin(e * Math.PI * 6) * 0.45 * (1 - e * 0.4); } }; // Play: shaken, the clapper striking side to side
+  group.userData.canopy = { dur: 3.6, set: (e) => { cl.rotation.z = Math.sin(e * Math.PI * 18) * 0.45 * (1 - e * 0.4); } }; // Play: shaken, the clapper striking side to side
 }
 DETAIL.dbell = [MAT_ROW]; DETAIL.hbell = [MAT_ROW];
 NEWK.add('dbell'); NEWK.add('hbell'); NEWGEO.dbell = dbellGeo; NEWGEO.hbell = hbellGeo;
