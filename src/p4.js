@@ -114,7 +114,8 @@ function reachHint(E) {
 }
 function bellyReach(E) {
   const A = S.A, back = (S.torsoBack || 0) + (S.bellyPush || 0); S.handShort = false; S.squatD = 0; S.kneel = 0; SQUAT.d = 0; SQUAT.kn = 0; if (!E || !S.plan || (typeof restSit === 'function' && restSit()) || S.mode !== 'use' || S.place === 'hand' || carried()) return;
-  if (S.source === 'box' && S.look === 'hstick' && !A.seated) { S.squatD = HOCKEY.squat * S.A.H / 1.72; E.flex = HOCKEY.flex; return; } // a hockey stick: the ready stance, knees bent and the body over the stick
+  if (S.source === 'box' && S.look === 'hstick' && !A.seated) { S.squatD = HOCKEY.squat * S.A.H / 1.72; E.flex = HOCKEY.flex; return; }
+  if (S.source === 'box' && S.look === 'golfclub' && !A.seated) { S.squatD = GOLF.squat * S.A.H / 1.72; E.flex = GOLF.flex; return; } // a golf club: at address, hinged over the ball // a hockey stick: the ready stance, knees bent and the body over the stick
   const lim = (A.upperArm + A.forearm) * 0.995, f0 = E.flex || 0; let over = 0;
   const p0 = PP(), mf = p0.maxFlex ?? (p0.seated ? 25 : 60), top = Math.max(f0 + 16, Math.min(mf, bodyClearFlex(A, p0, mf))); let seen = false; // lean on, as far as the body clears the product: the point the hand goes to can sit lower than the one the reach was judged by (a lamp's switch under its shade), and a tall person must bow further for it
   if (S.look === 'locker' && E.targetLocal && !A.seated && !p0.seated && E.targetLocal.y > basePose(A, p0, 0, 1).shR.y) { E.flex = 0; return; } // a locker handle above the shoulder: stand straight and stretch up to it, never bow

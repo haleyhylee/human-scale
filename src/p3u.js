@@ -1317,13 +1317,17 @@ function bdcourtGeo(group, W, D, H) { // a badminton court (6.1 x 13.4 m, double
 DETAIL.pitch = []; DETAIL.bcourt = []; DETAIL.bdcourt = [];
 Object.assign(NEWGEO, { pitch: pitchGeo, bcourt: bcourtGeo, bdcourt: bdcourtGeo });
 /* a golf club (an iron) stood on its sole, the hand on the grip's top like a cane; a golf ball on the ground in front of its face */
-function golfclubGeo(group, W, D, H) {
-  const own = meshIn(group), cz = -D / 2, steel = new THREE.MeshStandardMaterial({ color: 0xc9ccd0, metalness: 0.85, roughness: 0.25 }), grip = new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.85 });
-  own(new THREE.CylinderGeometry(0.0065, 0.0045, H - 0.3, 12).translate(0, 0.06 + (H - 0.3) / 2, cz), steel); // the shaft
-  own(new THREE.CylinderGeometry(0.0125, 0.0085, 0.27, 14).translate(0, H - 0.135 - 0.0, cz), grip); own(new THREE.SphereGeometry(0.0125, 14, 8).translate(0, H, cz), grip); // the grip and its cap
-  own(new THREE.CylinderGeometry(0.0075, 0.0065, 0.06, 12).translate(0, 0.045, cz), steel); // the hosel
-  const head = own(new RoundedBoxGeometry(Math.min(W, 0.08), 0.045, 0.018, 3, 0.006).translate(Math.min(W, 0.08) / 2 - 0.006, 0.0225, cz), steel); // the blade, its face to the front
-  own(new THREE.SphereGeometry(0.0214, 32, 20).translate(Math.min(W, 0.08) / 2, 0.0214, cz + 0.05), new THREE.MeshStandardMaterial({ map: ballTex('golf'), roughness: 0.4 })); // the ball, teed up in front of the face
+function golfclubGeo(group, W, D, H) { /* an iron at address: the sole flat on the turf out in front, the shaft leaning up toward the hands in front of the left
+     thigh at its 62° lie, the face square to the ball, which sits just ahead of it toward the target (the player's left, -x here); a 37-inch 7-iron */
+  const own = meshIn(group), steel = new THREE.MeshStandardMaterial({ color: 0xc9ccd0, metalness: 0.85, roughness: 0.25 }), grip = new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.85 });
+  const top = new V3(-0.04, H - 0.014, -0.05), heel = new V3(0, 0.032, -D + 0.09), u = heel.clone().sub(top).normalize(), q = new THREE.Quaternion().setFromUnitVectors(new V3(0, -1, 0), u);
+  const seg = (a, len, r0, r1, m, segs = 14) => { const g = new THREE.CylinderGeometry(r0, r1, len, segs); g.applyQuaternion(q); const c = a.clone().addScaledVector(u, len / 2); g.translate(c.x, c.y, c.z); return own(g, m); }; /* r0 at the top end, r1 down the shaft */
+  const L = top.distanceTo(heel);
+  seg(top, L - 0.05, 0.0062, 0.0045, steel); seg(top, 0.27, 0.0125, 0.0088, grip); own(new THREE.SphereGeometry(0.0125, 14, 8).translate(top.x, top.y, top.z), grip); /* the shaft, the grip and its cap */
+  seg(heel.clone().addScaledVector(u, -0.07), 0.075, 0.0062, 0.0085, steel); /* the hosel */
+  const bl = Math.min(W, 0.08), head = new RoundedBoxGeometry(0.02, 0.046, bl, 3, 0.006); head.translate(0, 0.023, -bl / 2 + 0.006); head.rotateZ(-0.3); head.translate(heel.x + 0.004, 0, heel.z); own(head, steel); /* the blade along the line out from the player, its face lofted toward the target */
+  own(new THREE.SphereGeometry(0.0214, 32, 20).translate(heel.x - 0.032, 0.0214, heel.z - bl / 2 + 0.004), new THREE.MeshStandardMaterial({ map: ballTex('golf'), roughness: 0.4 })); /* the ball, just ahead of the face */
+  group.userData.grip = { p: top.clone().addScaledVector(u, 0.045), ax: u, r: 0.0115, two: 0.115, topL: true }; /* the left hand at the top of the grip, the right under it */
 }
 /* an ice-hockey stick leant forward, its blade flat on the ice in front, a puck by the blade; the hand on the shaft's top */
 function hstickGeo(group, W, D, H) { // held low in both hands like a player ready for the pass: the top end by the left hip, the stick down across the body to the blade flat on the ice, out front to one side

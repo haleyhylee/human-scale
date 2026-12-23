@@ -91,7 +91,8 @@ const plateHeld = () => S.source === 'box' && (S.shape === 'plate' || S.pkey ===
 const NO_AIR = ['styler', 'fridge', 'standac', 'wallac', 'kiosk']; // big appliances never float
 const wallOk = () => S.source === 'box' && ((S.look === 'shelf' && dv('mount') === 'wall') || S.look === 'tv' || S.look === 'paper' || S.look === 'window' || S.look === 'frame' || S.look === 'wallac' || (PRESETS[S.pkey] && PRESETS[S.pkey].place === 'wall') || S.shape === 'plate' || !!S.screen || isProp()); // a sheet, a plate or a screen can hang on a wall; so can a plain mockup solid (a thin cylinder: a wall clock)
 const HOCKEY = { flex: 48, squat: 0.17 }; // the ready stance: the hips hinged about 40 deg, knees bent
-const POLE_LOOKS = ['stickvac', 'broom', 'shovel', 'mop', 'squeegee', 'hstick'];
+const POLE_LOOKS = ['stickvac', 'broom', 'shovel', 'mop', 'squeegee', 'hstick', 'golfclub'];
+const GOLF = { flex: 30, squat: 0.022, dia: deg(38) }; /* address: the hips hinged about 34°, the knees just soft; the grip across the palm on a diagonal */
 const umbOpenL = () => S.look === 'umbrellaL' && S.source === 'box' && anim.played; // a long umbrella opened: held upright by its crook's straight, like a pole
 const poleHeld = () => (POLE_LOOKS.includes(S.look) || umbOpenL()) && S.source === 'box' && !!holder.userData.grip;
 const heldKind = () => S.source === 'box' && kind() === 'luggage' && !ctrlOff() && S.place === 'floor'; // a thing one holds while it stands on the floor (a pole, a cane, a suitcase, a stroller): in the hand in every mode, never left standing beside the person
@@ -164,7 +165,8 @@ const floorFront = () => { if (S.source !== 'box' || !PUSHED.includes(S.look)) r
 const gapUse = (d) => { if (S.place !== 'floor' || viewDistOn() || isFurniture() || d < 0) return d; const ff = floorFront(), v = S.surf && S.surf.gapD != null ? S.surf.gapD / 1000 : Math.max(0, d - ff); GAP_NOW = v; return v + ff; }; // the distance shown and set is from the toes to what stands on the floor // a set distance, or the usual one
 const viewDist = () => (S.surf && S.surf.viewD ? S.surf.viewD / 1000 : APPLIANCE_GAP[S.look] || 1);
 const wallDist = () => (S.surf && S.surf.wallD ? S.surf.wallD / 1000 : S.source === 'box' && ['elevcall', 'doorlock', 'lightswitch'].includes(S.look) ? 0.3 : S.source === 'box' && ['showerH', 'showerR'].includes(S.look) ? 0.5 : S.source === 'box' && S.look === 'changer' ? dims().D + 0.05 : S.source === 'box' && S.look === 'troll' ? 0.3 : S.source === 'box' && S.look === 'shelf' ? dims().D + 0.35 : S.source === 'box' && S.look === 'frame' ? 1 : S.source === 'box' && S.look === 'tv' ? Math.max(1.2, ((PRESETS[S.pkey] && PRESETS[S.pkey].diag) || 65) * 0.0254 * 1.2) : Math.max(0.45, 1.1 * Math.max(rowExt().w, dims().H))); // from the wall to the person's toes (m)
-let VRX = -1, PALX = -1, BGL_PUNCH = 0, TBX = -1; // BGL_PUNCH: how far out a boxing glove's straight right is (0 to 1 and back on Play)
+let MITT_FLIP = -1, VRX = -1, PALX = -1, BGL_PUNCH = 0, TBX = -1, MITT_E = 0; /* MITT_E: how far a baseball glove reaches out for the catch (0 to 1 and back on Play) */
+const MITT_HP = () => ({ f: [0, 1, 2, 3].map((i) => [deg(16 + 2 * i), deg(14 + 2 * i), deg(8)]), tm: new V3(0.3, 0.45, -0.84).normalize(), tq: new V3(0.6, 0, 0.8).normalize(), t: [deg(10), deg(8)] }); /* the hand inside a fielder's glove: fingers long and nearly straight in their stalls, the thumb out to the side */ // BGL_PUNCH: how far out a boxing glove's straight right is (0 to 1 and back on Play)
 const vrCtl = () => S.source === 'box' && S.look === 'vr' && S.place === 'head' && dv('vrctl') !== 'off'; // a VR headset worn, its two controllers held
 const carried = () => S.place === 'hand' || S.place === 'head' || S.place === 'back'; // held in the hands, or worn on the head or the back
 const setDown = () => S.source === 'box' && (S.shape === 'ring' || S.look === 'paper' || S.screen); // things that are held, or laid flat on the desk: a ring, a sheet, a phone, a tablet
@@ -4233,6 +4235,14 @@ function wiredBudGeo(group, W, D, H) {
   const jc = cordOff(group, new THREE.CatmullRomCurve3([split, new V3(0.01, -1.9 * hh, 0.14), new V3(0.03, -2.4 * hh, 0.15), new V3(0.03, -2.7 * hh, 0.15)]), 40, 0.004), jack = jc.points[jc.points.length - 1]; own(new THREE.TubeGeometry(jc, 40, r * 1.2, 6), wm);
   own(new THREE.CylinderGeometry(0.0035, 0.0035, 0.018, 12).translate(jack.x, jack.y - 0.009, jack.z), wm); own(new THREE.CylinderGeometry(0.0018, 0.0018, 0.014, 10).translate(jack.x, jack.y - 0.025, jack.z), steel); // the plug
 }
+/* a batting stance and one swing: e, the bat's elevation (deg), its heading (deg: 0 ahead, 90 to the person's left, 180 behind), the hands' place
+   (x a fraction of the right shoulder's, -1 the left one; up and forward of it, m for 1.7 m). Ready: the hands by the back (right) shoulder, the bat
+   up over it at 50°; the swing sweeps it level through the front and round to the finish over the left shoulder, then back up to the stance */
+let BATC = 0;
+let BAT_N = 1;
+const BAT_K = [[0, 50, 185, 0.75, -0.06, 0.13], [0.16, 48, 200, 0.9, -0.03, 0.06], [0.32, 22, 285, 0.45, -0.22, 0.28], [0.44, 3, 360, 0, -0.3, 0.4], [0.56, 12, 440, -0.45, -0.22, 0.3], [0.7, 38, 535, -0.8, -0.04, 0.1], [0.82, 38, 535, -0.8, -0.04, 0.1], [0.92, 80, 540, 0, -0.05, 0.17], [1, 50, 545, 0.75, -0.06, 0.13]];
+function batPose(e) { let i = 0; while (i < BAT_K.length - 2 && e > BAT_K[i + 1][0]) i++; const a = BAT_K[i], b = BAT_K[i + 1], t = clamp((e - a[0]) / (b[0] - a[0]), 0, 1), u = t * t * (3 - 2 * t), m = (j) => a[j] + (b[j] - a[j]) * u; return { el: m(1), ph: m(2), x: m(3), up: m(4), fw: m(5) }; }
+const batHeld = () => S.source === 'box' && S.look === 'racket' && S.style === 'bat' && S.mode === 'use';
 /* rackets, held at the grip (H the whole length; the head at the top) */
 function racketGeo(group, W, D, H) {
   if (S.style === 'bad' || S.style === 'ping') return racket2Geo(group, W, D, H);
@@ -4242,6 +4252,7 @@ function racketGeo(group, W, D, H) {
     own(new THREE.LatheGeometry(pts, 48).translate(0, 0, cz), Object.assign(new THREE.MeshPhysicalMaterial({ roughness: 0.32, clearcoat: 0.7 }), { color: mats.foam.color }));
     own(new THREE.CylinderGeometry(rh * 1.12, rh * 1.12, 0.24, 24).translate(0, 0.03 + 0.12, cz), new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.85 })); // the grip tape
     own(new THREE.CylinderGeometry(R * 0.66, R * 0.66, 0.004, 32).translate(0, 0.014, cz), new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.6 })); // the knob's rim
+    BATC = 0; group.userData.canopy = { a: 0, dur: 2.6, afterReach: true, set(e) { BATC = anim.played ? e : 0; } }; /* Play: one swing from the stance, through the ball in front, to the finish over the left shoulder, and back */
     return; }
   const own = meshIn(group), cz = -D / 2, bug = S.style === 'bug', hl = bug ? H * 0.42 : H * 0.3, hdL = bug ? H - hl : H * 0.49, ry = H - hdL / 2, rw = W / 2, rh = hdL / 2; // a tennis racket: the head about half its length (34 of 68.5 cm), an open throat between it and the grip
   const frame = bug ? mats.foam : Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.35, metalness: 0.2 }), { color: mats.foam.color }), grip = new THREE.MeshStandardMaterial({ color: bug ? 0x2a2b2e : 0x1d1e20, roughness: 0.8 }); // a black wrapped grip
@@ -5830,7 +5841,7 @@ function layoutHuman0() {
   if (S.mode === 'use' && !A.seated && !isFurniture() && S.place !== 'hand' && !cupInHand() && hasControls()) { // a control standing out in front of the product (a coffee machine's head): stood back so the hand pressing it is clear of the body
     const c = controlWorld(); if (c.z > 0.02 || (S.source === 'box' && S.look === 'ricecooker')) { let f = 0; for (const fl of [0, 15, 30]) { const P0 = basePose(A, PP(), fl), top = P0.shR.y - 0.02; for (let y = c.y - 0.1; y <= Math.min(top, c.y + 0.1); y += 0.04) for (const u of [-0.1, 0, 0.1]) f = Math.max(f, torsoFrontAt(A, P0, y, u) || 0); } z = Math.max(z, c.z + f + A.hd.palmLen + 0.08); }
   }
-  let x = S.source === 'box' && S.look === 'bin' && S.style === 'ausbin' ? -dims().W / 4 : S.source === 'box' && S.look === 'fridge' ? -dims().W * 0.22 : S.source === 'box' && S.look === 'microwave' ? dims().W * 0.38 : S.source === 'box' && S.look === 'oven' && S.mode === 'use' ? dims().W / 2 + (S.A.seated ? Math.max(0.42, S.A.hipW + 0.07) / 2 + 0.11 : 0.12) : S.source === 'box' && S.look === 'dishwasher' ? (S.place === 'counter' ? dims().W / 2 + S.A.shoulderHalf * 0.85 + 0.02 : dims().W / 2 + (S.A.seated ? Math.max(0.42, S.A.hipW + 0.07) / 2 + 0.11 : 0.12)) : S.source === 'box' && (S.look === 'golfclub' || S.look === 'hstick') && S.mode === 'use' ? -(S.A.shoulderHalf * 0.6) : S.source === 'box' && (S.look === 'cane' || S.look === 'umbrellaL') && S.mode === 'use' ? -(S.A.shoulderHalf + 0.06) : orderSide() ? ORDER_SIDE * S.scale : 0; // at a fridge: in front of the left door, clear of the right one as it swings
+  let x = S.source === 'box' && S.look === 'bin' && S.style === 'ausbin' ? -dims().W / 4 : S.source === 'box' && S.look === 'fridge' ? -dims().W * 0.22 : S.source === 'box' && S.look === 'microwave' ? dims().W * 0.38 : S.source === 'box' && S.look === 'oven' && S.mode === 'use' ? dims().W / 2 + (S.A.seated ? Math.max(0.42, S.A.hipW + 0.07) / 2 + 0.11 : 0.12) : S.source === 'box' && S.look === 'dishwasher' ? (S.place === 'counter' ? dims().W / 2 + S.A.shoulderHalf * 0.85 + 0.02 : dims().W / 2 + (S.A.seated ? Math.max(0.42, S.A.hipW + 0.07) / 2 + 0.11 : 0.12)) : S.source === 'box' && S.look === 'golfclub' && S.mode === 'use' ? 0 : S.source === 'box' && S.look === 'hstick' && S.mode === 'use' ? -(S.A.shoulderHalf * 0.6) : S.source === 'box' && (S.look === 'cane' || S.look === 'umbrellaL') && S.mode === 'use' ? -(S.A.shoulderHalf + 0.06) : orderSide() ? ORDER_SIDE * S.scale : 0; // at a fridge: in front of the left door, clear of the right one as it swings
   if (S.source === 'box' && S.look === 'safe' && holder.userData.handle && S.mode === 'use' && !A.seated && S.h >= 800) x = holder.userData.handle.x * S.scale - A.shJX + 0.06; // a safe: stood a little right of its handle, clear of the door's swing as far as can be
   if (S.source === 'box' && S.look === 'door' && holder.userData.handle) { const h = holder.userData.handle.clone().multiplyScalar(S.scale); x = h.x - (A.shJX + 0.105); z = Math.max(toe + 0.03, z + h.z - 0.004); } // a door of any size or depth: stood where its lever is just outside the right shoulder, as at a standard door
   if (PL() === 'wall' && S.surf && S.surf.wallX) x -= S.surf.wallX / 1000; // the product slid along the wall: the person stays where they were, so it sits to their side
@@ -6161,6 +6172,7 @@ function handKind() {
   if (box && S.look === 'cutl') return 'utensil'; // a spoon, fork, knife or chopsticks: held as in eating
   if (box && (S.look === 'syringe' || S.look === 'hfan' || GRIP_LAYS[S.look])) return 'grip';
   if (box && S.look === 'thunder') return 'bang'; // thundersticks: one in each fist
+  if (box && S.look === 'mitt') return 'mitt'; // a baseball glove: on the left hand, held up ready
   if (box && S.look === 'bglove') return 'guard'; // boxing gloves: on both fists, held up in guard
   if (box && S.look === 'watch') return 'watch'; // on the wrist // a bag hanging from the hand by its handles
   if (box && S.look === 'pouch') return 'clutch'; // a pouch carried at the side, the hand over it, its back against the hip
@@ -6590,7 +6602,7 @@ const APPLIANCE_GAP = { barre: -0.14 /* a ballet barre: stood upright between it
 Object.defineProperty(APPLIANCE_GAP, 'easel', { enumerable: true, get: () => 0.2 * clamp((((S.A && S.A.H) || 1.72) / 1.72) ** 2, 0.4, 1.3) }); // back far enough that the arm reaches out to the canvas, the elbow low, not folded up at the chest; nearer for a shorter arm
 function planHands() {
   if (typeof washStep === 'function' && S.source === 'box' && S.look === 'washer' && S.style === 'top' && dv('wact') === 'load' && S.mode === 'use' && !anim.played) { S.plan = null; return; } // the lid shut: nothing reached for till Play lifts it
-  const A = S.A, HD = A.hd; FOOT.on = false; STANCE.w = S.source === 'box' && S.look === 'hstick' && S.mode === 'use' && !A.seated ? 0.3 * A.H / 1.72 : S.look === 'skateboard' && ladderOn() ? clamp((S.w / 1000 / 2 - 0.17) * S.scale - 0.065, 0.1, 0.26) : 0; // on a skateboard: a foot over each truck, the whole foot on the flat of the deck (not up on the kicktails)
+  const A = S.A, HD = A.hd; FOOT.on = false; STANCE.w = S.source === 'box' && S.look === 'hstick' && S.mode === 'use' && !A.seated ? 0.3 * A.H / 1.72 : S.source === 'box' && S.look === 'golfclub' && S.mode === 'use' && !A.seated ? 0.24 * A.H / 1.72 : S.look === 'skateboard' && ladderOn() ? clamp((S.w / 1000 / 2 - 0.17) * S.scale - 0.065, 0.1, 0.26) : 0; // on a skateboard: a foot over each truck, the whole foot on the flat of the deck (not up on the kicktails)
   S.handRest = vrCtl() ? { f: [0, 1, 2, 3].map((i) => [deg(62 + 4 * i), deg(84 + 3 * i), deg(52)]), tm: new V3(0.2, 0.7, -0.7).normalize(), tq: new V3(0.6, 0, 0.8).normalize(), t: [deg(14), deg(18)] } : A.seated ? flatPose() : restPose(); // VR controllers in both fists;
   if (false) S.handRest = A.seated ? flatPose() : restPose(); // seated, the hands lie flat on the thighs (or on the beanbag)
   S.plan = null;
@@ -6634,7 +6646,7 @@ function planHands() {
   }
   if (S.place === 'hand') {
     const kind = handKind(), P = dims();
-    if (S.look === 'racket' && S.source === 'box') { const hl = P.H * (S.style === 'bug' || S.style === 'ping' ? 0.38 : 0.3); S.plan = objectGrip(HD, { W: 0.03 * S.scale, D: 0.03 * S.scale, H: P.H }, true, 0.5 - (hl * 0.5) / P.H); S.plan.swap = false; } // the fist round the grip
+    if (S.look === 'racket' && S.source === 'box') { const hl = P.H * (S.style === 'bug' || S.style === 'ping' ? 0.38 : 0.3); S.plan = objectGrip(HD, { W: 0.03 * S.scale, D: 0.03 * S.scale, H: P.H }, true, S.style === 'bat' ? 0.5 - (0.145 * S.scale) / P.H : 0.5 - (hl * 0.5) / P.H); /* a bat: the right (top) fist 14.5 cm up the handle, the left under it against the knob */ S.plan.swap = false; } // the fist round the grip
     else if (kind === 'utensil') S.plan = utensilHold(HD, P);
     else if (kind === 'cam') { const h = camHold(P); S.plan = { kind: 'cam', hp: h.hp, Hm: h.Hm, rel: h.rel }; }
     else if (kind === 'ring') S.plan = { kind: 'ring', hp: showPose() };
@@ -6649,6 +6661,7 @@ function planHands() {
     else if (S.look === 'lightstick' && S.source === 'box') { const hh = P.H - P.W - 0.025 * S.scale; S.plan = objectGrip(HD, { W: P.W * 0.42, D: P.D * 0.42, H: P.H }, true, 0.5 - (hh * 0.45) / P.H); S.plan.lsW = P.W; } // the fist closed round the handle, under the globe
     else if (kind === 'watch') S.plan = { kind: 'watch', hp: restPose() };
     else if (kind === 'bang') S.plan = { kind: 'bang', hp: objectGrip(HD, { W: 0.05, D: 0.05, H: 0.1 }, true, 0.5).hp }; // a fist round each inflated stick
+    else if (kind === 'mitt') S.plan = { kind: 'mitt', hp: MITT_HP() };
     else if (kind === 'guard') S.plan = { kind: 'guard', hp: objectGrip(HD, { W: 0.018, D: 0.018, H: 0.1 }, true, 0.5).hp }; // a fist closed tight inside each glove
     else if ((S.look === 'mic' || S.look === 'trophy') && S.source === 'box') { const g = heldStem(P); S.plan = objectGrip(HD, { W: g.w, D: g.w, H: P.H }, true, 0.5 - g.hc / P.H); S.plan.swap = false; } // the fist round the handle or the stem
     else if ((S.look === 'syringe' || S.look === 'hfan' || GRIP_LAYS[S.look]) && S.source === 'box') { const g = (GRIP_LAYS[S.look] || (S.look === 'hfan' ? hfanLay : syringeLay))(P.W, P.D, P.H); S.plan = objectGrip(HD, { W: g.hw, D: g.hd, H: P.H }, true, 0.5 - g.hc / P.H); S.plan.swap = false; if (S.look === 'smoke' && S.style === 'candle') S.plan.candle = true; } // the fist round the barrel, round the fan's foot; a candle lighter's index finger crooked on the trigger
@@ -6767,7 +6780,7 @@ function planHands() {
     S.pressLocal = bar; if (holder.userData.door && holder.userData.door.hold) doorHoldMax();
   } else if (poleHeld()) { // a pole (a vacuum's grip, a broom's or a mop's handle): the fist round it, its axis across the palm, thumb up; a broom and a mop in both hands, the left lower down
     const k = S.scale, gp = holder.userData.grip, top = human.worldToLocal(controlWorld()), o = human.worldToLocal(holder.localToWorld(new V3())), axH = human.worldToLocal(holder.localToWorld(gp.ax.clone())).sub(o).normalize(), rr = gp.r * k;
-    const Fr = (s) => { const n = new V3(-s, 0, 0).addScaledVector(axH, s * axH.x).normalize(); return handFrame(n, new V3().crossVectors(axH, n).multiplyScalar(-s)); };
+    const Fr = (s) => { const n = new V3(-s, 0, 0).addScaledVector(axH, s * axH.x).normalize(), y = new V3().crossVectors(axH, n).multiplyScalar(-s); if (S.look === 'golfclub') y.multiplyScalar(Math.cos(GOLF.dia)).addScaledVector(axH, Math.sin(GOLF.dia)).normalize(); return handFrame(n, y); }; /* a golf grip: the shaft across the palm on a diagonal, the forearms near its line */
     const F0 = Fr(-1), Z0 = new V3().crossVectors(F0.x, F0.y).normalize(), to0 = (v) => new V3(v.dot(F0.x), v.dot(F0.y), v.dot(Z0)), axh = to0(axH).normalize(), c = new V3(HD.palmT / 2 + rr + 0.0015, 0.55 * HD.palmLen, 0);
     const sdfP = (x, y, z) => { const q = new V3(x, y, z).sub(c); q.addScaledVector(axh, -q.dot(axh)); return q.length() - rr; };
     const f = HD.fingers.map((g) => solveClear({ sdf3: sdfP }, new V3(0, g.y, g.z), UP, FAX, g.L, g.r, [95, 105, 85]));
@@ -7074,6 +7087,9 @@ function handGoal(plan, s, P, sh) {
     }
     case 'watch': if (S.look === 'cast') { if (!right) return null; const sh0 = P.shR, e = new V3(0.06, -0.8, 0.6).normalize(), E = sh0.clone().addScaledVector(e, A.upperArm); return { F: handFrame(new V3(0, -0.2, -1), new V3(1, 0, 0)), W: E.clone().add(new V3(A.forearm, 0, 0.01)), pole: new V3(-0.3, -0.8, 0.6), hp: plan.hp }; } // an arm in a cast rests bent across the front, the forearm level and square to the body, as in a sling
       return right ? { F: handFrame(new V3(0.15, -1, 0.1), new V3(1, 0.05, 0.45)), W: new V3(P.shR.x + 0.06, P.shR.y - 0.2, P.shR.z + 0.3), pole: new V3(-0.6, -1, 0.1), hp: plan.hp } : null; // the forearm across the front, the back of the wrist up to the eyes
+    case 'mitt': { if (right) return null; const m = S.mode === 'use' ? MITT_E : 0, sh = P.shL || P.shR, k = A.H / 1.7; /* the glove up in front of the left shoulder, its pocket to the front and the fingers up, ready for the catch; on Play it reaches out and up for the ball and comes back */
+      const W = new V3(sh.x * 0.75 - m * sh.x * 0.3, sh.y - 0.3 * k + m * 0.22 * k, sh.z + 0.3 * k + m * 0.16 * k);
+      return { F: handFrame(new V3(-0.2, 0.1 + m * 0.1, 1), new V3(-0.2, 1, -0.15 - m * 0.2)), W, pole: new V3(0.7, -1, -0.2), hp: plan.hp }; }
     case 'guard': { const pk = S.mode === 'use' ? BGL_PUNCH : 0, sx = (right ? P.shR : P.shL || P.shR).x, lead = !right; /* the left fist forward, the right by the chin; on Play the right throws a straight punch and comes back */
       const W = new V3(sx * 0.42 + (right ? pk * -sx * 0.4 : 0), P.shR.y + 0.08 + (right ? -pk * 0.06 : 0), P.shR.z + (lead ? 0.26 : 0.13) + (right ? pk * (A.upperArm + A.forearm) * 0.62 : 0));
       return { F: handFrame(new V3(-s * 0.55, -0.1, -0.85), new V3(s * 0.12, 0.72 - (right ? pk * 0.6 : 0), 0.6 + (right ? pk * 0.5 : 0))), W, pole: new V3(s * 0.45, -1, -0.15), hp: plan.hp }; }
@@ -7158,6 +7174,15 @@ function handGoal(plan, s, P, sh) {
     case 'utensil': return right ? { F: plan.F, W: holdWrist(A, P).add(new V3(0.03, -0.05, -0.02)), pole: new V3(-0.5, -1, -0.3), hp: plan.hp } : null; // eating: the hand in front of the chest
     case 'handle': return right ? sip(plan, { F: handFrame(new V3(1, 0, 0), new V3(0.25, 0, 1)), W: holdWrist(A, P), pole: new V3(-0.35, -1, -0.6), hp: plan.hp }, P) : null;
     case 'grip': {
+      if (!right && batHeld() && S.place === 'hand' && plan.kind === 'grip') { /* the bat's bottom (left) hand: round the handle just under the right fist, down against the knob, its palm the other way, the fingers wrapped the same way round */
+        const HD = A.hd, k = S.scale, D3 = dims(); holder.updateMatrixWorld(true); human.updateMatrixWorld(true);
+        const toL = (v) => human.worldToLocal(holder.localToWorld(v.clone())), o = toL(new V3()), dirL = (v) => toL(v).sub(o).normalize();
+        const Mi = handToProduct(plan).invert(), hx = new V3(1, 0, 0).transformDirection(Mi), hy = new V3(0, 1, 0).transformDirection(Mi), g0 = new V3(HD.palmT / 2 + 0.015 * k, 0.6 * HD.palmLen, 0).applyMatrix4(Mi);
+        const span = Math.abs(HD.fingers[3].z - HD.fingers[0].z) + HD.fingers[0].r[0] + HD.fingers[3].r[0] + 0.003, rr = Math.min(D3.W, D3.D) / 2 * 0.37 * 1.12;
+        const gp = toL(new V3(0, g0.y - span, -D3.D / 2)), F = handFrame(dirL(hx.negate()), dirL(hy)), c = new V3(HD.palmT / 2 + rr + 0.0015, 0.55 * HD.palmLen, 0);
+        if (!plan.batHp || plan.batHp.k !== rr + HD.palmLen) { const sdf3 = (x, y) => Math.hypot(x - c.x, y - c.y) - rr, f = HD.fingers.map((g) => solveClear({ sdf3 }, new V3(0, g.y, g.z), UP, FAX, g.L, g.r, [95, 105, 85]));
+          plan.batHp = { k: rr + HD.palmLen, hp: { f, ...thumbRest(HD, sdf3, f, new V3(0.55, 0.45, -0.7), c.clone().add(new V3(0, -0.01, -0.03))) } }; }
+        return { F, W: gp.sub(inHand(F, c)), pole: new V3(0.5, -1, 0), hp: plan.batHp.hp }; }
       if (!right && S.look === 'fishrod' && S.source === 'box' && S.place === 'hand' && S.mode === 'use' && holder.userData.knob) { /* a spinning rod: the left hand on the reel's crank knob, as one holds it ready to reel; it lets go through the cast and takes the knob again as the line runs out */
         const e = FISHC, wk = e <= 0 ? 1 : e < 0.6 ? 0 : Math.min(1, (e - 0.6) / 0.3), kn = holder.userData.knob, HD = A.hd;
         const restPole = new V3(s * 0.25, -0.3, -1), rest = () => { const rw = restWrist(A, P, s), rc = armIK(sh, rw, A, restPole); return { F: handFrame(new V3(-s, 0, 0), new V3().subVectors(rc.wr, rc.el)), W: rw, pole: restPole, hp: S.handRest }; };
@@ -7260,7 +7285,7 @@ function dryHold(plan, g, P) {
 }
 /* a mic up to the lips, a trophy shown in front of the chest: Play */
 const heldStem = (P) => (S.look === 'mic' ? { w: P.W * 0.6, hc: (P.H - P.W) * 0.42 } : (() => { const nb = dv('tbase') === 'off', y0b = nb ? 0.006 * S.scale : P.H * 0.17, hc = y0b + 0.047 * (S.A ? S.A.H / 1.7 : 1), R = Math.min(P.W * 0.3, P.D / 2), r0 = 0.0156 * Math.min(1.6, S.scale), y0 = nb ? 0.006 * S.scale : P.H * 0.17; return { w: 2 * (r0 + (R - r0) * ((hc - y0) / (P.H - y0)) ** 2.2), hc }; })()); // the fist round the trophy's taper, as thick as it is there
-const showing = () => S.source === 'box' && (S.look === 'megaph' || S.look === 'mic' || S.look === 'trophy' || S.look === 'shaver' || S.look === 'magnif' || (S.look === 'fishrod' && S.mode === 'use')) && S.place === 'hand' && !!S.plan && S.plan.kind === 'grip';
+const showing = () => S.source === 'box' && (S.look === 'megaph' || S.look === 'mic' || S.look === 'trophy' || S.look === 'shaver' || S.look === 'magnif' || (S.look === 'fishrod' && S.mode === 'use') || batHeld()) && S.place === 'hand' && !!S.plan && S.plan.kind === 'grip';
 function holdAt(plan, Xp, Yp, Zp, pp, at) { // the hand that puts product point pp (product frame) at 'at' (body frame), the product turned to Xp Yp Zp
   const O = at.clone().addScaledVector(Xp, -pp.x).addScaledVector(Yp, -pp.y).addScaledVector(Zp, -pp.z);
   const Mh = new THREE.Matrix4().makeBasis(Xp, Yp, Zp).setPosition(O).multiply(handToProduct(plan).invert()), W = new V3(), q = new THREE.Quaternion();
@@ -7289,6 +7314,14 @@ function showGoal(plan, P) {
     const f = fishPose(FISHC), el = deg(f.el), k = S.A.H / 1.7, Yp = UP.clone().multiplyScalar(Math.sin(el)).addScaledVector(fwd, Math.cos(el)), Zp = UP.clone().multiplyScalar(-Math.cos(el)).addScaledVector(fwd, Math.sin(el)), Xp = new V3().crossVectors(Yp, Zp);
     const sh = Math.sign(P.shR.x) === Math.sign(side.x) ? P.shR : P.shL, at = new V3(sh.x * 0.8, sh.y, sh.z).addScaledVector(UP, f.up * k).addScaledVector(fwd, f.fw * k);
     return holdAt(plan, Xp, Yp, Zp, new V3(0, GRIP_LAYS.fishrod(0, 0, 0).hc * S.scale, -D3.D / 2), at); }
+  if (batHeld()) { /* the bat at its heading and elevation, turned about its length so the top (right) hand's palm faces the way it sweeps; the right fist where the pose puts the hands */
+    const b = batPose(BATC), k = S.A.H / 1.7, el = deg(b.el), ph = deg(b.ph), L = side.clone().negate(), h = fwd.clone().multiplyScalar(Math.cos(ph)).addScaledVector(L, Math.sin(ph)), tg = fwd.clone().multiplyScalar(-Math.sin(ph)).addScaledVector(L, Math.cos(ph));
+    const Yp = h.multiplyScalar(Math.cos(el)).addScaledVector(UP, Math.sin(el)).normalize(), n = tg.multiplyScalar(BAT_N).addScaledVector(Yp, -tg.dot(Yp) * BAT_N).normalize();
+    const Mi = handToProduct(plan).invert(), u1 = new V3(1, 0, 0).transformDirection(Mi).setY(0).normalize(), u2 = new V3(0, 1, 0), u3 = new V3().crossVectors(u1, u2);
+    const Rm = new THREE.Matrix4().makeBasis(n, Yp, new V3().crossVectors(n, Yp)).multiply(new THREE.Matrix4().makeBasis(u1, u2, u3).transpose()), Xp = new V3(1, 0, 0).transformDirection(Rm), Zp = new V3(0, 0, 1).transformDirection(Rm);
+    const g0 = new V3(S.A.hd.palmT / 2 + 0.015 * S.scale, 0.6 * S.A.hd.palmLen, 0).applyMatrix4(Mi), sh = Math.sign(P.shR.x) === Math.sign(side.x) ? P.shR : P.shL;
+    const at = new V3(sh.x * b.x, sh.y, sh.z).addScaledVector(UP, b.up * k).addScaledVector(fwd, b.fw * k);
+    return holdAt(plan, Xp, Yp, Zp, new V3(0, g0.y, -D3.D / 2), at); }
   if (S.look === 'mic') { // the grille just off the lips, the mic tipped up toward them, nodding a little as one sings
     const Yp = UP.clone().multiplyScalar(MICT.u).addScaledVector(fwd, -MICT.f).addScaledVector(side, -0.1).normalize(), Xp = new V3().crossVectors(Yp, fwd).normalize(), Zp = new V3().crossVectors(Xp, Yp);
     const at = mouthPoint(P).addScaledVector(fwd, 0.035 + D3.W / 2).addScaledVector(up, -0.012 + 0.006 * o);
@@ -7310,10 +7343,10 @@ function showGoal(plan, P) {
   return holdAt(plan, Xp, Yp, Zp, new V3(0, heldStem(D3).hc, -D3.D / 2), at);
 }
 function showHold(plan, g, P) {
-  const d = ((S.look === 'mic' || S.look === 'shaver' || S.look === 'megaph' || S.look === 'fishrod') && S.mode === 'use') || S.look === 'magnif' ? 1 : anim.show; // a fishing rod: held up ready, and cast on Play // a magnifier: always held up at its 45° // a mic: always up at the lips, as a singer holds one; a shaver on the jaw
+  const d = ((S.look === 'mic' || S.look === 'shaver' || S.look === 'megaph' || S.look === 'fishrod') && S.mode === 'use') || S.look === 'magnif' || batHeld() ? 1 : anim.show; // a fishing rod: held up ready, and cast on Play // a magnifier: always held up at its 45° // a mic: always up at the lips, as a singer holds one; a shaver on the jaw
   if (!(d > 0) || !showing()) return g;
   const t = showGoal(plan, P), s = Math.sign(P.shR.x) || -1;
-  return { F: { q: g.F.q.clone().slerp(t.q, d) }, W: g.W.clone().lerp(t.W, d), pole: g.pole.clone().lerp(S.look === 'mic' ? new V3(s * 0.3, -1, 0.2) : S.look === 'magnif' ? new V3(s * 0.5, -1, -0.1) : new V3(s * 0.8, -0.3, 0.1), d), hp: g.hp };
+  return { F: { q: g.F.q.clone().slerp(t.q, d) }, W: g.W.clone().lerp(t.W, d), pole: g.pole.clone().lerp(batHeld() ? new V3(s * 0.4, -1, 0.1) : S.look === 'mic' ? new V3(s * 0.3, -1, 0.2) : S.look === 'magnif' ? new V3(s * 0.5, -1, -0.1) : new V3(s * 0.8, -0.3, 0.1), d), hp: g.hp };
 }
 const inspecting = () => S.place === 'hand' && S.mode === 'use' && !!S.plan && (!holder.userData.canopy || (S.source === 'box' && S.look === 'hbell')) && !drinking() && !showing() && !drying() && !waving() && !(S.source === 'box' && ['umbrellaL', 'fishrod', 'gun', 'bow'].includes(S.look)); // held, with nothing else to show on Play: looked over in the hand
 function inspectHold(g, P) { // both hands turned together about a point between the shoulders, so a two-handed hold stays whole; lifted a little toward the eyes
@@ -7461,6 +7494,7 @@ function placeExtras(pose) {
     product.position.copy(human.localToWorld(pose.P.neckBase.clone()));
     product.quaternion.copy(human.quaternion); holder.scale.setScalar(1);
   }
+  if (S.place === 'hand' && plan && plan.kind === 'mitt') { const hl = hands[1].g; hl.updateMatrixWorld(true); const M = hl.matrixWorld.clone().multiply(new THREE.Matrix4().makeScale(1, 1, MITT_FLIP)), q = new THREE.Quaternion(), pv = new V3(), sc = new V3(); M.decompose(pv, q, sc); product.position.copy(pv); product.quaternion.copy(q); holder.scale.setScalar(1); } /* the glove on the left hand, made in the right hand's frame and turned over to fit the mirrored hand */
   if (S.place === 'hand' && plan && (plan.kind === 'guard' || plan.kind === 'bang')) { hr.updateMatrixWorld(true); const q = new THREE.Quaternion(), pv = new V3(), sc = new V3(); hr.matrixWorld.decompose(pv, q, sc); product.position.copy(pv); product.quaternion.copy(q); holder.scale.setScalar(1); } // the right glove on the right fist (the left one is put on the left fist each frame)
   if (S.place === 'hand' && plan && plan.kind === 'watch') { // on the wrist, a little up the forearm, the case on its back
     const e = hr.matrixWorld.elements, ar = arms && arms[0], el = ar ? human.localToWorld(ar.el.clone()) : null, wr = ar ? human.localToWorld(ar.wr.clone()) : hr.localToWorld(new V3());

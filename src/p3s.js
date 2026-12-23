@@ -468,6 +468,40 @@ let THB = 0; // how far the two thundersticks have swung together (0 apart to 1 
 function thunderGeo(group, W, D, H) { const own = meshIn(group); THB = 0; group.userData.canopy = { a: 0, dur: 1.8, afterReach: true, set(e) { THB = e >= (this.le ?? 0) ? Math.sin(3 * Math.PI * e) ** 2 : 0; this.le = e; } }; /* Play: bang, bang, bang */ own(thunderGeom(W, D, H, false), new THREE.MeshPhysicalMaterial({ color: mats.foam.color, roughness: 0.25, clearcoat: 0.6 })); } // the right one; the left is put in the left fist each frame
 DETAIL.thunder = [];
 NEWK.add('whistle'); NEWK.add('megaph'); NEWK.add('thunder'); Object.assign(NEWGEO, { whistle: (g, W, D, H) => (S.place === 'head' ? medalGeo(g, W, D, H) : whistleGeo(g, W, D, H)), megaph: megaphGeo, thunder: thunderGeo });
+/* a fielder's glove, made round the open hand inside it (the right hand's frame: x out of the palm, y to the fingertips, the thumb to -z): a stall
+   over each finger running on past its tip, the thumb's stall apart with a crease, a laced web between thumb and first finger, a padded heel
+   and palm, the pocket hollowed on the palm side, a cuff open at the wrist with a strap over the back; leather in the product colour, laces darker */
+function mittGeom(W, D, H) {
+  const HD = S.A ? S.A.hd : null, V = V3;
+  if (!HD || typeof fingerPts !== 'function') return new THREE.SphereGeometry(1, 24, 16).scale(D / 2, H * 0.45, W / 2).translate(0, H * 0.3, 0);
+  const L = HD.palmLen, pad = 0.015, hp = MITT_HP(), pts = fingerPts(HD, hp), lenF = Math.max(...pts.slice(0, 4).map((d) => d[d.length - 1].y)), ext = clamp(H - 0.035 - lenF, 0.025, 0.09), fs = [], th = [];
+  pts.forEach((d, i) => { const r = i < 4 ? HD.fingers[i].r : HD.thumb.r, rr = (k) => r[Math.min(k, r.length - 1)] || 0.008, out = i < 4 ? fs : th;
+    for (let k = 0; k + 1 < d.length; k++) out.push([d[k], d[k + 1], rr(k) + pad, rr(k + 1) + pad]);
+    const a = d[d.length - 2], b = d[d.length - 1], t = b.clone().sub(a).normalize(), e = b.clone().addScaledVector(t, i < 4 ? ext * (1 - 0.18 * Math.abs(i - 1.2) / 1.8) : ext * 0.55).add(new V(0.012, 0, 0)); out.push([b, e, rr(d.length - 2) + pad, rr(d.length - 2) + pad * 0.85]); });
+  const tipI = fs[3 - 0] && pts[0], iE = fs.filter((_, n) => n < 4), thE = th[th.length - 1][1], idxM = pts[0][2].clone(), webC = thE.clone().lerp(idxM, 0.5).add(new V(0.012, 0, 0)), webR = new V(0.009, Math.max(0.035, thE.distanceTo(idxM) * 0.5), 0.034);
+  const palmC = new V(0, L * 0.48, 0), palmR = new V(HD.palmT / 2 + pad, L * 0.6 + pad, HD.palmW / 2 + pad * 1.5), c0 = new V(0, -0.035, 0), c1 = new V(0, L * 0.2, 0), cr = Math.max(HD.palmW * 0.46, HD.palmT * 0.95) + pad * 0.7;
+  const pk = new V(HD.palmT / 2 + pad + 0.055, L * 1.05, -0.01), pkr = 0.062;
+  const parts = (x, y, z) => { let f = 1e9, t = 1e9; for (const [a, b, ra, rb] of fs) f = sdSmin(f, sdCone(x, y, z, a, b, ra, rb), pad * 1.5); /* the four stalls run together into one broad paddle, a shallow groove between */ for (const [a, b, ra, rb] of th) t = sdSmin(t, sdCone(x, y, z, a, b, ra, rb), pad * 0.7);
+    const hand = sdSmin(sdSmin(f, sdEll(x, y, z, palmC, palmR), pad * 2), Math.max(sdCone(x, y, z, c0, c1, cr, cr * 1.04), c0.y - y), pad * 1.5), w = sdEll(x, y, z, webC, webR);
+    return { body: sdSmin(hand, t, pad * 0.35), web: w, pocket: pkr - Math.hypot(x - pk.x, y - pk.y, z - pk.z), f, t }; };
+  const sdf = (x, y, z) => { const q = parts(x, y, z); return Math.max(Math.min(q.body, q.web), q.pocket); };
+  const base = new THREE.Color(mats.foam.color), lace = base.clone().multiplyScalar(0.42), webc = base.clone().multiplyScalar(0.8), oc = new THREE.Color();
+  const col = (x, y, z) => { const q = parts(x, y, z); oc.copy(base);
+    if (q.web < q.body - 0.001) { oc.copy((Math.floor((y + z) / 0.012) & 1) ? webc : lace); return oc.getHex(); } // the web: laced strips
+    if (Math.abs(q.f - q.t) < 0.0025) oc.copy(lace); // the lacing where the thumb's stall meets the fingers'
+    else if (y > lenF + ext * 0.55 && x < 0) oc.copy(lace); // the laces over the stall tips at the back
+    else if (y < c0.y + 0.008) oc.copy(lace); // the binding round the cuff
+    else if (x < -HD.palmT / 2 - pad * 0.4 && y > c0.y + 0.012 && y < c0.y + 0.04) oc.copy(base.clone().multiplyScalar(0.7)); // the strap across the back of the wrist
+    return oc.getHex(); };
+  const lo = new V(-HD.palmT / 2 - pad, c0.y - cr, -HD.palmW / 2 - pad), hi = new V(HD.palmT / 2 + pad, L + pad, HD.palmW / 2 + pad);
+  for (const [a, b, ra, rb] of [...fs, ...th]) for (const [q, r] of [[a, ra], [b, rb]]) { lo.min(q.clone().addScalar(-r)); hi.max(q.clone().addScalar(r)); }
+  lo.min(webC.clone().sub(webR)); hi.max(webC.clone().add(webR)); lo.min(new V(-cr, c0.y, -cr)); hi.max(new V(cr, c1.y, cr)); lo.addScalar(-0.01); hi.addScalar(0.01);
+  const g = sdfMesh(sdf, col, lo, hi, 0.0042); return g.scale(1, 1, -1); /* made for the right hand, turned over for the left one it is worn on */
+}
+function mittGeo(group, W, D, H) { const own = meshIn(group); MITT_E = 0; group.userData.canopy = { a: 0, dur: 1.4, afterReach: true, set(e) { MITT_E = Math.sin(Math.PI * clamp(e, 0, 1)) ** 1.2; } }; /* Play: out and up for the catch, and back */
+  own(mittGeom(W, D, H), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, side: THREE.DoubleSide })); }
+DETAIL.mitt = [MAT_ROW];
+NEWK.add('mitt'); NEWGEO.mitt = mittGeo;
 NEWK.add('bglove'); NEWGEO.bglove = bgloveGeo;
 /* a heavy punching bag hung from its stand: an L frame (base on the floor with weight plates, the upright at the back, the boom out over the bag), four chains to a swivel, the leather bag (the product colour) with its seams and bottom ring; Play: it swings back from a punch */
 function heavybagGeo(group, W, D, H) {
