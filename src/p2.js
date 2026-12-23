@@ -833,7 +833,7 @@ const PRESETS = {
   toilet: FURN({ name: '변기', en: 'Toilet', shape: 'chair', style: 'toilet', w: 380, d: 700, h: 410 }), // H is the seat's top
   infseat: { name: '아기 카시트', en: 'Infant car seat', shape: 'box', look: 'infseat', w: 660, d: 440, h: 570, place: 'floor', face: 'front', ctrl: 1000, action: 'press' }, // a rear-facing infant carrier on its base, installed on a car's rear bench, a baby strapped in (hidden with the support)
   carseat: FURN({ name: '카시트', en: 'Car seat', shape: 'chair', style: 'carseat', w: 540, d: 600, h: 300 }), // H is the cushion's top: low as in a car, or on a wheeled base (a mobility scooter's seat)
-  carseatK: FURN({ name: '어린이 카시트', en: "Child's car seat", shape: 'chair', style: 'carseat', det: { kid: 'on' }, persona: 'child', w: 540, d: 600, h: 410 }), // a child's seat on the car's seat: its own seat about 110 mm up on the cushion, wings round the head, a harness
+  carseatK: FURN({ name: '어린이 카시트', en: "Child's car seat", shape: 'chair', style: 'carseat', det: { kid: 'on' }, persona: 'child', ph: 100, w: 540, d: 600, h: 410 }), // a child's seat on the car's seat: its own seat about 110 mm up on the cushion, wings round the head, a harness
   ecart: FURN({ name: '전동카트 (스쿠터)', en: 'Mobility scooter', shape: 'chair', style: 'carseat', det: { wheels: 'on', _wh: 'on' }, w: 540, d: 600, h: 520 }), // the same seat up on a wheeled scooter deck with a tiller
   lounge: FURN({ name: '라운지 체어', en: 'Lounge chair', shape: 'chair', style: 'lounge', w: 840, d: 840, h: 390 }), // plywood shells, leather cushions, a swivel base, an ottoman; H is the seat's front
   bike: FURN({ name: '자전거', en: 'Bicycle', shape: 'chair', style: 'bike', w: 600, d: 1720, h: 820 }),
