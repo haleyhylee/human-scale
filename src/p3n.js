@@ -1245,11 +1245,31 @@ function shovelGeo(group, W, D, H) {
   else { const tp = []; for (let i = 0; i <= 12; i++) { const x = -w * 0.9 + (i / 12) * w * 1.8; tp.push(new V3(x, -0.03, 0.022 * (x / w) ** 2 - 0.008 - 0.004)); } own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(tp), 24, 0.006, 8).scale(1, 0.55, 1).translate(0, -0.03 * 0.45, 0).applyMatrix4(B), steel); } // the tread for the foot: a rolled fold along the blade's top edge, following its dish
   group.userData.grip = { p: top.clone().addScaledVector(dir, 0.02), ax: dir, r: 0.015, two: 0.38 };
 }
+/* a lobby dustpan: a pan 30 cm wide and 24 deep, its mouth a thin rubber lip flat on the floor, the sides rising to a 12 cm back wall with a cover over the rear half (so the dirt stays in when it is lifted),
+   the long handle rising from the back. o: the middle of the mouth on the floor, facing +z (toward the broom); top: where the handle ends */
+function dustpanGeo(own, o, top) {
+  const pm = mats.foam, dk = new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.7 }), w = 0.3, d = 0.24, hb = 0.12, t = 0.004, P = (x, y, z) => new V3(o.x + x, o.y + y, o.z + z);
+  own(new THREE.BoxGeometry(w, t, d).translate(o.x, t / 2 + 0.001, o.z - d / 2), pm); // the floor of the pan
+  own(new THREE.BoxGeometry(w, 0.003, 0.025).translate(o.x, 0.0015, o.z + 0.01), dk); // the rubber lip
+  const sh = new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(0, 0.025), new THREE.Vector2(d, hb), new THREE.Vector2(d, 0)]);
+  for (const sx of [-1, 1]) own(new THREE.ExtrudeGeometry(sh, { depth: t, bevelEnabled: false }).rotateY(Math.PI / 2).translate(o.x + sx * (w / 2) - (sx > 0 ? t : 0), o.y, o.z), pm); // the sides, rising to the back
+  own(new THREE.BoxGeometry(w, hb, t).translate(o.x, hb / 2, o.z - d + t / 2), pm); // the back wall
+  own(boxAt(w, 0.003, t * 1.5, P(0, hb - 0.002, -d + 0.003), P(0, hb * 0.62, -d * 0.5), 0.001), pm); // the cover over the rear half
+  const hb0 = P(0, hb - 0.01, -d - 0.012); own(new RoundedBoxGeometry(0.05, 0.05, 0.03, 2, 0.008).translate(hb0.x, hb0.y, hb0.z), dk); // the socket on the back
+  own(cylAt(hb0, top, 0.012), pm); own(cylAt(top, top.clone().add(top.clone().sub(hb0).normalize().multiplyScalar(0.012)), 0.013, 0.011), mats.trim); // the handle and its cap
+  return top.clone().sub(hb0).normalize().negate(); // the handle's axis, top to bottom
+}
+function dustpanOnly(group, W, D, H) { // the dustpan alone, its handle in the right hand
+  const own = meshIn(group), top = new V3(0, H, -0.02), ax = dustpanGeo(own, new V3(0, 0, -D + 0.24 + 0.02), top);
+  group.userData.grip = { p: top.clone().addScaledVector(ax, 0.06), ax, r: 0.012 };
+}
 function broomGeo(group, W, D, H) {
-  const own = meshIn(group), bris = new THREE.MeshStandardMaterial({ color: 0xd9c08a, roughness: 1 }), top = new V3(0, H + 0.04, -0.02), F = new V3(0, 0, -D + 0.08);
+  if (S.style === 'pan') { dustpanOnly(group, W, D, H); return; }
+  const set = S.style === 'set', bx = set ? 0.07 : 0; if (set) { W = 0.28; } // the set: the broom in the right hand, the dustpan to the left in front, its handle in the left
+  const own = meshIn(group), bris = new THREE.MeshStandardMaterial({ color: 0xd9c08a, roughness: 1 }), top = new V3(bx, H + 0.04, -0.02), F = new V3(bx, 0, set ? -D + 0.36 : -D + 0.08);
   const dir = F.clone().sub(top).normalize(), base = F.clone().addScaledVector(dir, -0.2); // one straight line: the push runs down the pole, through the block, into the bristles
   own(cylAt(base.clone().addScaledVector(dir, -0.005), top, 0.013), mats.foam); own(cylAt(top, top.clone().addScaledVector(dir, -0.012), 0.014, 0.012), mats.trim); // the pole (seated in the block) and its cap
-  own(new THREE.CylinderGeometry(0.0035, 0.0035, 0.03, 10).rotateZ(Math.PI / 2).translate(0, top.y + 0.01, top.z), mats.trim); // the hanging loop
+  own(new THREE.CylinderGeometry(0.0035, 0.0035, 0.03, 10).rotateZ(Math.PI / 2).translate(bx, top.y + 0.01, top.z), mats.trim); // the hanging loop
   const M = new THREE.Matrix4().compose(base, new THREE.Quaternion().setFromUnitVectors(new V3(0, -1, 0), dir), new V3(1, 1, 1)); // the head's frame: its −y down the pole
   own(new RoundedBoxGeometry(W, 0.05, 0.04, 3, 0.006).translate(0, -0.01, 0).applyMatrix4(M), mats.trim); // the block
   const sh = new THREE.Shape([new THREE.Vector2(-W / 2, 0), new THREE.Vector2(W / 2, 0), new THREE.Vector2(W / 2 + 0.03, -0.17), new THREE.Vector2(-W / 2 - 0.03, -0.17)]);
@@ -1259,6 +1279,8 @@ function broomGeo(group, W, D, H) {
   for (let i = 0; i < p.count; i++) { q.fromBufferAttribute(p, i); if (q.distanceTo(base) > 0.15) { q.addScaledVector(dir, -q.y / dir.y); p.setXYZ(i, q.x, q.y, q.z); } } // the tips cut on the slant, flat on the floor
   bg.computeVertexNormals(); own(bg, bris);
   group.userData.grip = { p: top.clone().addScaledVector(dir, 0.07), ax: dir, r: 0.013, two: 0.28 };
+  if (set) { const pt = new V3(-0.2, 0.9, -0.15), pax = dustpanGeo(own, new V3(-0.1, 0, -D + 0.3), pt); // the pan in front of the bristles, its mouth to them
+    group.userData.grip.pan = { p: pt.clone().addScaledVector(pax, 0.06), ax: pax }; group.userData.ctrlPt = top.clone().addScaledVector(dir, 0.07); }
 }
 function mopGeo(group, W, D, H) {
   const own = meshIn(group), m = vacMats(), flat = S.style === 'flat', hz = -D + (flat ? 0.08 : 0.12), top = new V3(0, H + 0.05, -0.02), base = new V3(0, flat ? 0.06 : 0.13, hz), dir = base.clone().sub(top).normalize();

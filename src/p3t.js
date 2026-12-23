@@ -375,13 +375,22 @@ DETAIL.traffic = [MAT_ROW, { k: 'lamp', ko: '신호', en: 'Signal', opts: [['red
 
 const signTex = (key, w, h, txt, sub, bg, fg) => labelTex(key, w, h, (x, cw, ch) => { x.fillStyle = bg; x.fillRect(0, 0, cw, ch); x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle'; let fs = Math.round(ch * (sub ? 0.42 : 0.55)); x.font = `800 ${fs}px system-ui, sans-serif`; const tw = x.measureText(txt).width; if (tw > cw * 0.86) { fs = Math.floor(fs * cw * 0.86 / tw); x.font = `800 ${fs}px system-ui, sans-serif`; } x.fillText(txt, cw / 2, ch * (sub ? 0.4 : 0.52)); if (sub) { let ss = Math.round(Math.min(ch * 0.16, fs * 0.42)); x.font = `500 ${ss}px system-ui, sans-serif`; const sw = x.measureText(sub).width; if (sw > cw * 0.86) { ss = Math.floor(ss * cw * 0.86 / sw); x.font = `500 ${ss}px system-ui, sans-serif`; } x.fillText(sub, cw / 2, ch * (ch > cw * 1.5 ? 0.47 : 0.76)); } }); // the line under it never wider than the sign, nor bigger than the title
 /* a shop sign: a lightbox fascia on the wall, or a round blade sign standing out from it on a bracket */
+/* the Human Scale wordmark, as at the top of the page: "Human", the small orange square, "Scale", in the condensed heavy face; a line under it when there is room */
+const logoTex = (key, w, h, bg, fg, sub) => labelTex(key, w, h, (x, cw, ch) => { x.fillStyle = bg; x.fillRect(0, 0, cw, ch);
+  let fs = Math.round(ch * (sub ? 0.36 : 0.46)); const fam = '"Archivo", "Arial Narrow", "Helvetica Neue", Arial, sans-serif', set = () => { x.font = `800 ${fs}px ${fam}`; try { x.fontStretch = 'condensed'; } catch (e) {} };
+  set(); const sq = () => fs * 0.27, gap = () => fs * 0.16, wid = () => x.measureText('Human').width + x.measureText('Scale').width + sq() + gap() * 2;
+  if (wid() > cw * 0.84) { fs = Math.floor(fs * cw * 0.84 / wid()); set(); }
+  const y = ch * (sub ? 0.42 : 0.52), x0 = (cw - wid()) / 2; x.textBaseline = 'middle'; x.textAlign = 'left'; x.fillStyle = fg; x.fillText('Human', x0, y);
+  const xs = x0 + x.measureText('Human').width + gap(); x.fillStyle = '#e0561a'; x.fillRect(xs, y - sq() / 2 + fs * 0.02, sq(), sq());
+  x.fillStyle = fg; x.fillText('Scale', xs + sq() + gap(), y);
+  if (sub) { x.textAlign = 'center'; x.font = `600 ${Math.round(fs * 0.34)}px system-ui, sans-serif`; x.globalAlpha = 0.75; x.fillText(sub, cw / 2, Math.min(ch * 0.72, y + fs * 0.9)); x.globalAlpha = 1; } });
 function signbGeo(group, W, D, H) {
   const own = meshIn(group);
   if (S.style === 'blade') { const R = Math.min(H, D) / 2 - 0.02, t = 0.06; own(new THREE.CylinderGeometry(0.012, 0.012, D, 10).rotateX(Math.PI / 2).translate(0, H - 0.015, -D / 2), darkM()); own(new RoundedBoxGeometry(0.06, 0.1, 0.02, 2, 0.005).translate(0, H - 0.04, -D + 0.01), darkM()); { const yb = H / 2 - 0.02 + R * 0.866 - 0.005, yt = H - 0.015; for (const k of [-1, 1]) own(new THREE.CylinderGeometry(0.004, 0.004, yt - yb, 8).translate(0, (yt + yb) / 2, -D / 2 + k * R * 0.5), darkM()); } // the bracket off the wall, two hangers down to the disc
-    own(new THREE.CylinderGeometry(R, R, t, 48).rotateZ(Math.PI / 2).translate(0, H / 2 - 0.02, -D / 2), mats.foam); const um = typeof userImgMat === 'function' && userImgMat('sign', 1, 1), face = um ? Object.assign(um.clone(), { emissive: new THREE.Color(0xffffff), emissiveIntensity: 0.25, emissiveMap: um.map }) : new THREE.MeshStandardMaterial({ map: signTex('signP', 256, 256, 'CAFE', 'OPEN', '#fbf7ee', '#1d1d1f'), emissive: 0xffffff, emissiveIntensity: 0.25, emissiveMap: signTex('signP', 256, 256, 'CAFE', 'OPEN', '#fbf7ee', '#1d1d1f') });
+    own(new THREE.CylinderGeometry(R, R, t, 48).rotateZ(Math.PI / 2).translate(0, H / 2 - 0.02, -D / 2), mats.foam); const um = typeof userImgMat === 'function' && userImgMat('sign', 1, 1), face = um ? Object.assign(um.clone(), { emissive: new THREE.Color(0xffffff), emissiveIntensity: 0.25, emissiveMap: um.map }) : new THREE.MeshStandardMaterial({ map: logoTex('signP2', 512, 512, '#fbf7ee', '#1d1d1f'), emissive: 0xffffff, emissiveIntensity: 0.25, emissiveMap: logoTex('signP2', 512, 512, '#fbf7ee', '#1d1d1f') });
     for (const s of [-1, 1]) own(new THREE.CircleGeometry(R * 0.86, 48).rotateY(s * Math.PI / 2).translate(s * (t / 2 + 0.001), H / 2 - 0.02, -D / 2), face);
     return; }
-  kit(group, mats.foam).box(W, H, D, 0, H / 2, -D / 2, 0, 0.01); const tx = signTex('signB', 1024, 256, 'SHOP NAME', '', '#ffffff', '#1d1d1f');
+  kit(group, mats.foam).box(W, H, D, 0, H / 2, -D / 2, 0, 0.01); const tx = logoTex('signB2', 1024, 256, '#ffffff', '#1d1d1f');
   { const um = typeof userImgMat === 'function' && userImgMat('sign', W - 0.06, H - 0.06); own(fitUV(new THREE.PlaneGeometry(W - 0.06, H - 0.06)).translate(0, H / 2, 0.001), um ? Object.assign(um.clone(), { emissive: new THREE.Color(0xffffff), emissiveIntensity: 0.35, emissiveMap: um.map }) : new THREE.MeshStandardMaterial({ map: tx, emissive: 0xffffff, emissiveIntensity: 0.35, emissiveMap: tx })); } // the lit face: your own artwork, if you gave one
 }
 DETAIL.signb = [];
@@ -390,7 +399,7 @@ DETAIL.signb = [];
 function wbannerGeo(group, W, D, H) {
   const N = +(dv('bcount') || 1), col = dv('barr') === 'col', gap = 0.2, rope = new THREE.MeshStandardMaterial({ color: 0xf0ede4, roughness: 0.9 }), ring = new THREE.MeshStandardMaterial({ color: 0xbfc3c7, metalness: 0.7, roughness: 0.3 }), hookM = steelM();
   for (let b = 0; b < N; b++) { const g = new THREE.Group(); g.position.set(col ? 0 : (b - (N - 1) / 2) * (W + gap), col ? (N - 1 - b) * (H + gap) - ((N - 1) * (H + gap)) / 2 : 0, 0); if (col) g.position.y = Math.max(g.position.y, -9) ; group.add(g); const own = meshIn(g);
-    const tx = signTex('banner' + Math.round(W * 10) + Math.round(H * 10), Math.round(1024 * Math.min(1, W / H)), Math.round(1024 * Math.min(1, H / W)), '현수막 BANNER', 'your message here', '#ffffff', '#c2410c');
+    const tx = logoTex('bannerL' + Math.round(W * 10) + Math.round(H * 10), Math.round(1024 * Math.min(1, W / H)), Math.round(1024 * Math.min(1, H / W)), '#ffffff', '#1d1d1f', 'Check product size against people');
     own(fitUV(new THREE.PlaneGeometry(W, H, 1, 1)).translate(0, H / 2, -D / 2), (typeof userImgMat === 'function' && userImgMat('sign', W, H)) || new THREE.MeshStandardMaterial({ map: tx, roughness: 0.85, side: THREE.DoubleSide })); // your own print, if you gave one
     own(new THREE.BoxGeometry(W, 0.004, 0.003).translate(0, H - 0.002, -D / 2), mats.foam); own(new THREE.BoxGeometry(W, 0.004, 0.003).translate(0, 0.002, -D / 2), mats.foam); // the hemmed edges
     const n = Math.max(2, Math.round(W / 0.6)); for (let i = 0; i <= n; i++) for (const y of i === 0 || i === n ? [0.03, H - 0.03] : [H - 0.03]) { const x = -W / 2 + 0.03 + (i / n) * (W - 0.06); own(new THREE.TorusGeometry(0.008, 0.0025, 6, 16).translate(x, y, -D / 2 + 0.001), ring); } // the eyelets
@@ -584,3 +593,23 @@ function thermoWGeo(group, W, D, H) {
 }
 DETAIL.thermoW = [];
 NEWK.add('thermoW'); NEWGEO.thermoW = thermoWGeo;
+/* sticky notes: a square pad (76 mm, 100 sheets, the top sheet lifting a little at its free edge), or notes stuck on the wall in a loose grid,
+   each glued along its top edge and curling off the wall toward the bottom, in mixed colours (the product's colour among them) */
+function postitGeo(group, W, D, H) {
+  const own = meshIn(group), pm = propMat(), paper = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, side: THREE.DoubleSide });
+  const sheet = (s, curl) => { const g = new THREE.PlaneGeometry(s, s, 1, 10), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const v = (s / 2 - p.getY(i)) / s; p.setZ(i, curl * v * v); } g.computeVertexNormals(); return g; }; // glued along the top (+y), the free edge lifting by curl
+  if (S.style === 'wall') {
+    const cols = [pm, paper(0xfff176), paper(0xf8bbd0), paper(0xb3e5fc), paper(0xc5e1a5), paper(0xffcc80)], s = 0.076, nx = Math.max(1, Math.floor((W + 0.012) / 0.092)), ny = Math.max(1, Math.floor((H + 0.012) / 0.092));
+    let k = 0; for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++, k++) { if ((i * 7 + j * 3) % 11 === 5) continue; // a gap here and there, as on a real board
+      const x = -W / 2 + s / 2 + i * ((W - s) / Math.max(1, nx - 1)) + Math.sin(k * 2.3) * 0.006, y = H - s / 2 - j * ((H - s) / Math.max(1, ny - 1)) + Math.cos(k * 1.7) * 0.005;
+      const m = own(sheet(s, 0.006 + 0.008 * ((k * 5) % 3) / 2).rotateZ(Math.sin(k * 3.1) * 0.06).translate(x, y, 0.0012 + (k % 3) * 0.0002), cols[(k * 5 + j) % cols.length]); m.castShadow = false; }
+    return; }
+  const s = Math.min(W, D), n = Math.max(2, Math.round(H / 0.00015)); // the pad: a block of sheets with fine layer lines, glued at the back edge
+  own(new THREE.BoxGeometry(s, H - 0.0006, s).translate(0, (H - 0.0006) / 2, -s / 2), pm);
+  const line = new THREE.MeshStandardMaterial({ color: new THREE.Color(pm.color || 0xff8a3d).multiplyScalar(0.82), roughness: 0.9 });
+  for (let i = 1; i < Math.min(n, 12); i++) for (const sx of [-1, 1]) own(new THREE.PlaneGeometry(s * 0.999, 0.00035).translate(0, (H * i) / 12, 0).rotateY(sx > 0 ? Math.PI / 2 : -Math.PI / 2).translate(sx * (s / 2 + 0.0002), 0, -s / 2), line); // the sheet edges down the sides
+  own(new THREE.BoxGeometry(s, 0.0012, 0.012).translate(0, H - 0.0006, -s + 0.006), new THREE.MeshStandardMaterial({ color: new THREE.Color(pm.color || 0xff8a3d).multiplyScalar(0.9), roughness: 0.6 })); // the glued strip at the back
+  own(sheet(s, 0.012).rotateX(-Math.PI / 2).translate(0, H, -s / 2), pm); // the top sheet, its front edge lifting
+}
+DETAIL.postit = [MAT_ROW];
+NEWK.add('postit'); NEWGEO.postit = postitGeo;

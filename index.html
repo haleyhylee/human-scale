@@ -2405,6 +2405,8 @@ const PRESETS = {
   stickvacS: { name: '무선 청소기 + 청정스테이션', en: 'Stick vacuum with station', shape: 'box', look: 'stickvac', style: 'station', w: 300, d: 300, h: 1050, place: 'floor', face: 'front', ctrl: 960, action: 'press', noHand: true }, // a Samsung Bespoke Jet-style station (300×755×300) emptying the bin; the stick (930 tall) parked upright in front, its grip on top
   stickvacR: { name: '무선 청소기 + 원형 스테이션', en: 'Stick vacuum with round station', shape: 'box', look: 'stickvac', style: 'stationR', w: 300, d: 300, h: 1050, place: 'floor', face: 'front', ctrl: 960, action: 'press', noHand: true }, // a round tower (LG All-in-One Tower style) on a disc base; the stick upright in front of it
   broom: { name: '빗자루', en: 'Broom', shape: 'box', look: 'broom', w: 280, d: 450, h: 1050, place: 'floor', face: 'front', ctrl: 1050, action: 'press', noHand: true }, // a long-handled broom in both hands: the right at the top, the left 28 cm down the pole
+  dustpan: { name: '쓰레받기', en: 'Dustpan', shape: 'box', look: 'broom', style: 'pan', w: 300, d: 420, h: 920, place: 'floor', face: 'front', ctrl: 920, action: 'press', noHand: true }, // a lobby dustpan on a long handle, in one hand
+  broomset: { name: '빗자루 + 쓰레받기', en: 'Broom and dustpan', shape: 'box', look: 'broom', style: 'set', w: 520, d: 700, h: 1050, place: 'floor', face: 'front', ctrl: 1050, action: 'press', noHand: true }, // the broom in the right hand, the dustpan in the left
   shovel: { name: '삽', en: 'Digging shovel', shape: 'box', look: 'shovel', style: 'dig', w: 220, d: 500, h: 1050, place: 'floor', face: 'front', ctrl: 1050, action: 'press', noHand: true }, // a round-point shovel with a D-grip, about 1.1 m
   shovelS: { name: '눈삽', en: 'Snow shovel', shape: 'box', look: 'shovel', style: 'snow', w: 460, d: 550, h: 1050, place: 'floor', face: 'front', ctrl: 1050, action: 'press', noHand: true },
   mop: { name: '대걸레', en: 'String mop', shape: 'box', look: 'mop', style: 'strip', w: 380, d: 450, h: 1050, place: 'floor', face: 'front', ctrl: 1050, action: 'press', noHand: true }, // a string mop on a steel pole, in both hands
@@ -2493,10 +2495,13 @@ const PRESETS = {
   sauce: { name: '편수냄비 18cm', en: 'Saucepan 18 cm', shape: 'box', look: 'pan', style: 'sauce', w: 180, d: 370, h: 95, place: 'counter', face: 'front', ctrl: 40, action: 'press', noCtrl: true, noHand: true, det: { fmat: 'chrome', plid: 'off' } }, // one long handle toward you (a 18 cm pan's is about 19 cm), a pour lip each side
   sauce20: { name: '편수냄비 20cm', en: 'Saucepan 20 cm', shape: 'box', look: 'pan', style: 'sauce', w: 200, d: 400, h: 105, place: 'counter', face: 'front', ctrl: 40, action: 'press', noCtrl: true, noHand: true, det: { fmat: 'chrome', plid: 'off' } },
   pot: { name: '냄비', en: 'Pot', shape: 'box', look: 'pot', w: 220, d: 220, h: 130, place: 'counter', face: 'front', ctrl: 100, action: 'press', noCtrl: true, noHand: true }, // W: the pot's diameter (D follows); two side handles loop out past it; no lid
+  potL: { name: '업소용 대형 냄비 (곰솥)', en: 'Commercial stockpot', shape: 'box', look: 'pot', style: 'big', w: 450, d: 450, h: 900, place: 'floor', face: 'front', ctrl: 860, action: 'press', noCtrl: true, noHand: true, det: { plid: 'on' } }, // a 45 cm, about 70 L stockpot on a low gas range 45 cm high, as in restaurant and canteen kitchens
   card: { name: '명함', en: 'Business card', shape: 'box', look: 'paper', w: 90, d: 1, h: 50, place: 'hand', face: 'front', ctrl: 25, action: 'press' }, // held up by its edge to be read
   photocard: { name: '포토카드', en: 'Photo card', shape: 'box', look: 'paper', w: 55, d: 1, h: 85, place: 'hand', face: 'front', ctrl: 40, action: 'press' }, // 55 x 85, its corners rounded 3 mm, matte, gloss or holographic
   brochure: { name: '브로셔', en: 'Brochure', shape: 'box', look: 'paper', w: 100, d: 3, h: 210, place: 'hand', face: 'front', ctrl: 100, action: 'press' }, // a folded leaflet
   pencase: { name: '필통', en: 'Pencil case', shape: 'box', look: 'pencase', w: 200, d: 55, h: 55, place: 'table', face: 'front', ctrl: 27, action: 'press', prop: true, noCtrl: true }, // a soft zipped case
+  postit: { name: '포스트잇', en: 'Sticky notes', shape: 'box', look: 'postit', style: 'pad', w: 76, d: 76, h: 15, place: 'table', face: 'top', ctrl: 15, action: 'press', noCtrl: true, noHand: true }, // a 76 mm pad of 100 sheets
+  postitW: { name: '포스트잇 (벽)', en: 'Sticky notes on a wall', shape: 'box', look: 'postit', style: 'wall', w: 640, d: 8, h: 460, place: 'wall', face: 'front', ctrl: 230, action: 'press', noCtrl: true, noHand: true }, // notes stuck on the wall in a loose grid
   snowman: { name: '눈사람', en: 'Snowman', shape: 'box', look: 'snowman', w: 120, d: 120, h: 180, place: 'plinth', face: 'front', ctrl: 100, action: 'press', noCtrl: true }, // balls stacked, each a little into the one below
   teddy: { name: '키링', en: 'Keyring', shape: 'box', look: 'teddy', w: 62, d: 55, h: 100, place: 'hand', face: 'front', ctrl: 50, action: 'press', noCtrl: true }, // a sitting bear; up to 20 cm a keyring on its head (not in its height)
   dryerS: { name: '드라이기 살롱형', en: 'Hair dryer, salon', shape: 'box', look: 'dryer', style: 'salon', w: 95, d: 250, h: 240, place: 'hand', face: 'front', ctrl: 120, action: 'press', noCtrl: true }, // a long barrel with a vented back, a narrow nozzle, a pistol grip with its cord: dries the hair on Play
@@ -3118,6 +3123,9 @@ const FAMILIES = {
   magrack: { ko: '매거진랙·책 진열', en: 'Magazine rack', sizes: [['magX', 'X 프레임', 'X frame'], ['magS', '가죽 슬링', 'Sling'], ['magL', '벽기댐 사다리', 'Leaning'], ['magW', '철제 계단식', 'Wire tiers'], ['magA', '아치 보드', 'Arched'], ['magC', '경사 칸 진열장', 'Cubbies']] },
   wclock: { ko: '벽시계', en: 'Wall clock', sizes: [['wclockR', '원형', 'Round'], ['wclockS', '사각', 'Square']] },
   ebrush: { ko: '전동칫솔', en: 'Electric toothbrush', sizes: [['ebrush', '전동칫솔', 'Toothbrush'], ['flosser', '구강세정기', 'Water flosser']] },
+  broom: { ko: '빗자루', en: 'Broom', sizes: [['broom', '빗자루', 'Broom'], ['dustpan', '쓰레받기', 'Dustpan'], ['broomset', '빗자루 + 쓰레받기', 'Broom + dustpan']] },
+  potF: { ko: '냄비', en: 'Pot', sizes: [['pot', '냄비', 'Pot'], ['potL', '업소용 대형', 'Commercial stockpot']] },
+  postit: { ko: '포스트잇', en: 'Sticky notes', sizes: [['postit', '네모 패드', 'Pad'], ['postitW', '벽에 붙인', 'On a wall']] },
   traffic: { ko: '신호등', en: 'Traffic lights', sizes: [['traffic', '보행자', 'Pedestrian'], ['trafficC', '보행자 잔여시간', 'Pedestrian + countdown'], ['trafficV', '차량용', 'Vehicles'], ['trafficD', '디지털 LED 바', 'Digital LED bar']] },
   cctv: { ko: 'CCTV', en: 'CCTV camera', sizes: [['cctvB', '불릿형', 'Bullet'], ['cctvD', '돔형', 'Dome']] },
   rose: { ko: '장미', en: 'Roses', sizes: [['rose1', '한 송이', 'One'], ['rose5', '5송이', '5'], ['rose10', '10송이', '10'], ['rose100', '100송이', '100']] },
@@ -3126,7 +3134,7 @@ const FAMILIES = {
   coffeeF: { ko: '스페셜 커피', en: 'Specialty coffee', sizes: [['dripM', '드립 커피메이커', 'Drip maker'], ['moka', '모카포트', 'Moka pot']] },
   blendF: { ko: '블렌더·믹서', en: 'Blender & mixer', sizes: [['blender', '블렌더 (믹서기)', 'Blender'], ['mixer', '스탠드 믹서', 'Stand mixer']] },
   teaF: { ko: '티 메이커', en: 'Tea maker', sizes: [['teapotE', '티팟', 'Teapot'], ['teaset', '녹차 다기 세트', 'Green tea set'], ['teainf', '거름망 티팟', 'Infuser teapot']] },
-  pcupF: { ko: '종이컵', en: 'Paper cup', sizes: [['pcup', '기본', 'Plain'], ['pcupT', '티백', 'Tea bag']] },
+  pcupF: { ko: '종이컵', en: 'Paper cup', sizes: [['pcup', '기본', 'Plain'], ['pcupT', '티백', 'Tea bag'], ['cupdisp', '디스펜서', 'Dispenser']] },
   bscale: { ko: '체중계', en: 'Bathroom scale', sizes: [['bscale', '기본', 'Basic'], ['bscaleS', '체지방', 'Body fat']] },
   thermo: { ko: '체온계', en: 'Thermometer', sizes: [['thermoIR', '비접촉', 'Infrared'], ['thermoS', '디지털', 'Digital stick']] },
   gadget: { ko: '소형 기기', en: 'Small gadgets', sizes: [['usbstick', 'USB 메모리', 'USB drive'], ['keyfob', '스마트키', 'Key fob'], ['trackertag', '분실방지 태그', 'Tracker tag']] },
@@ -3191,18 +3199,18 @@ const PRESET_GROUPS = [
   [['목업', 'Mockups'], ['fam:paper', 'card', 'photocard', 'fam:instphoto', 'brochure', 'clipboard', 'fam:book', 'binder', 'fam:pillow', 'frame', 'aboard', 'signstand', 'banner', 'fam:sign', 'fam:wbanner', 'tube', 'pump', 'cream', 'cushion', 'fam:shadow', 'fam:carton', 'fam:giftbox', 'fam:rbox', 'dripbag', 'lipstick', 'spray', 'shopbag', 'dmirror', 'fam:vitrine', 'fam:showcase']],
   [['전자제품', 'Electronics'], ['fam:phone', 'fam:fold', 'flip', 'folderph', 'slidephone', 'fam:tablet', 'fam:laptop', 'fam:monitor', 'fam:tv', 'fam:keyboard', 'fam:mouse', 'fam:pentab', 'pctower', 'fam:printer3d', 'fam:charger', 'fam:pbank', 'fam:gadget', 'fam:aispeaker', 'fam:projector', 'fam:camera', 'dslr']],
   [['게임·음악', 'Games & music'], ['retropc', 'gameboy', 'gameswitch', 'epiano', 'mic', 'djctrl', 'padctrl', 'turntable', 'fam:cdplayer', 'fam:speaker', 'fam:hifi', 'fam:sbar', 'radio', 'lightstick']],
-  [['생활 제품', 'Appliances'], ['air', 'humidifier', 'dehum', 'fam:heater', 'purifier', 'coffee', 'fam:robot', 'fam:stickvac', 'fam:washer', 'washerT', 'fridge', 'fam:styler', 'standac', 'wallac', 'winac', 'bin', 'swingbin', 'fam:dryer', 'fam:hairiron', 'fam:strip']],
-  [['주방·식기', 'Kitchen & tableware'], ['tumbler', 'fam:qtumb', 'tocup', 'beer', 'fam:beercan', 'pet', 'fam:mugs', 'glass', 'fam:dglass', 'fam:cakedome', 'dish', 'bowl', 'fam:cupn', 'jar', 'fam:pan', 'pot', 'steamer', 'fam:sauce', 'spice', 'board', 'fam:knife', 'fam:ktools', 'fam:cutl', 'fam:lockbox', 'kettle', 'fam:coffeeF', 'fam:teaF', 'fam:pcupF', 'fam:induct', 'fam:blendF', 'fam:espresso', 'fam:airfry', 'microwave', 'fam:toaster', 'oven', 'ricecooker', 'fam:dishwash', 'sink', 'fam:fwaste']],
+  [['생활 제품', 'Appliances'], ['air', 'humidifier', 'dehum', 'fam:heater', 'purifier', 'coffee', 'fam:robot', 'fam:stickvac', 'fam:washer', 'washerT', 'fridge', 'fam:styler', 'standac', 'wallac', 'winac', 'bin', 'fam:dryer', 'fam:hairiron', 'fam:strip']],
+  [['주방·식기', 'Kitchen & tableware'], ['tumbler', 'fam:qtumb', 'tocup', 'beer', 'fam:beercan', 'pet', 'fam:mugs', 'glass', 'fam:dglass', 'fam:cakedome', 'dish', 'bowl', 'fam:cupn', 'fam:pcupF', 'jar', 'fam:induct', 'fam:pan', 'fam:potF', 'fam:sauce', 'steamer', 'spice', 'board', 'fam:knife', 'fam:ktools', 'fam:cutl', 'fam:lockbox', 'kettle', 'fam:coffeeF', 'fam:teaF', 'fam:blendF', 'fam:espresso', 'fam:airfry', 'microwave', 'fam:toaster', 'oven', 'ricecooker', 'fam:dishwash', 'sink', 'fam:fwaste']],
   [['조명', 'Lighting'], ['floorlamp', 'armlamp', 'tablelamp', 'tasklamp', 'mushroom', 'pendant', 'ledstrip', 'stagelight', 'fam:softbox']],
   [['가구', 'Furniture'], ['dining', 'fam:banquet', 'sushi', 'living', 'floordesk', 'bar', 'stool', 'chair', 'foldchair', 'pstool', 'fam:sofa', 'lounge', 'beanbag', 'bed', 'pbed', 'fam:sbed', 'fam:mbed', 'overbed', 'bedtable', 'loft', 'crib', 'night', 'drawer', 'vanity', 'wardrobe', 'fam:changer', 'rackS', 'fam:rack', 'shoecab', 'ebench', 'shelf', 'wshelf', 'desk', 'standing', 'office', 'fam:bookcase', 'locker', 'fam:magrack', 'fam:display', 'fam:salonch', 'fmirror']],
   [['웨어러블', 'Wearables'], ['glasses', 'sunglasses', 'smartgl', 'vr', 'cap', 'fam:helmetF', 'fam:earF', 'fam:case', 'airmax', 'fam:micF', 'ring', 'fam:watch', 'tshirt', 'medal']],
-  [['가방·수납', 'Bags & storage'], ['wallet', 'fam:pouch', 'pencase', 'ecobag', 'hobo', 'fam:crossH', 'fam:crossR', 'fam:brief', 'backpack', 'fam:luggage', 'shoptrolley', 'cart', 'wagon', 'boxcart', 'handtruck', 'fam:parcel', 'trolley', 'crate']],
-  [['욕실', 'Bathroom'], ['fam:wc', 'basin', 'showerbooth', 'fam:tub', 'fspa', 'fam:sauna', 'fam:shower', 'fam:bathshelf', 'fam:ebrush', 'fam:shaver', 'fam:comb', 'fam:mbrush', 'fam:hmirror', 'fam:troll', 'broom', 'fam:mop', 'fam:squeegee', 'fam:babybath']],
+  [['가방·수납', 'Bags & storage'], ['wallet', 'fam:pouch', 'ecobag', 'hobo', 'fam:crossH', 'fam:crossR', 'fam:brief', 'backpack', 'fam:luggage', 'shoptrolley', 'cart', 'wagon', 'boxcart', 'handtruck', 'trolley', 'crate', 'fam:parcel']],
+  [['욕실', 'Bathroom'], ['fam:wc', 'basin', 'fam:shower', 'showerbooth', 'fam:tub', 'fspa', 'fam:sauna', 'fam:bathshelf', 'fam:ebrush', 'fam:shaver', 'fam:comb', 'fam:mbrush', 'fam:hmirror', 'fam:troll', 'fam:broom', 'fam:mop', 'fam:squeegee', 'fam:babybath']],
   [['홈·소품', 'Home & objects'], ['tray', 'fam:livingbox', 'fam:cooler', 'fam:safe', 'fam:plant', 'fam:rose', 'fam:wclock', 'fam:aclock', 'chime', 'fam:doorhook', 'fam:umb', 'fam:ustand', 'bugzap', 'perfume', 'fam:lighter', 'fam:vape', 'fam:iron', 'candle', 'hfan', 'fam:tissue', 'trophy', 'teddy']],
   [['아웃도어', 'Outdoor'], ['patio', 'sunbed', 'campchair', 'tent', 'fam:bbq', 'bench', 'fam:pubbin', 'ausbin', 'fam:wheelie', 'hoodbin', 'phonebooth', 'fam:ladder']],
   [['동물', 'Animals'], ['fam:dogs', 'fam:cats', 'fam:farm']],
   [['펫', 'Pets'], ['petcarrier', 'fam:pethouse', 'fam:petbowl', 'fam:cattower', 'fam:scratch', 'fam:litter', 'fam:cratew', 'feeder', 'petfount', 'fam:hamster', 'fam:birdcage', 'fam:dogstep', 'fam:fishtank']],
-  [['문구·사무', 'Stationery & office'], ['fam:notebook', 'fam:penhold', 'cardhold', 'nameplate', 'calc', 'bookstand', 'magnif', 'fam:cutter', 'fam:tapeR', 'fam:tapeF', 'fam:glue', 'fam:ruler', 'tmeas', 'scissors', 'fam:calendar', 'fam:printer', 'fam:deskphone', 'easel', 'fam:wboard', 'fam:pscreen', 'fam:remote', 'cupdisp', 'fam:tool', 'fam:shovel']],
+  [['문구·사무', 'Stationery & office'], ['fam:notebook', 'pencase', 'fam:postit', 'fam:penhold', 'cardhold', 'nameplate', 'calc', 'bookstand', 'magnif', 'fam:cutter', 'fam:tapeR', 'fam:tapeF', 'fam:glue', 'fam:ruler', 'tmeas', 'scissors', 'fam:calendar', 'fam:printer', 'fam:deskphone', 'easel', 'fam:wboard', 'fam:pscreen', 'fam:remote', 'fam:tool', 'fam:shovel']],
   [['공공 시설', 'Public'], ['kiosk', 'pos', 'fam:cardterm', 'fam:ordertab', 'pager', 'atm', 'vending', 'parkpay', 'evcharger', 'fuelpump', 'checkout', 'booth', 'mailbox', 'fam:cctv', 'extg', 'servebot', 'delivbot', 'conveyor', 'podium', 'strap', 'busbell', 'streetlight', 'fam:traffic']],
   [['스포츠', 'Sports'], ['fam:sSoccer', 'track', 'fam:sBasket', 'fam:sTennis', 'fam:sBadm', 'fam:sPing', 'fam:sGolf', 'fam:sHockey', 'fam:sBowl', 'fam:sBase', 'fam:sBox', 'yogamat', 'fam:wbench', 'reformer', 'climb', 'jumprope', 'fam:hula', 'fam:dbell', 'fam:kbell', 'trekpole', 'fishrod', 'treadmill', 'stepmill', 'spinbike', 'pullup', 'barre', 'vault', 'hjump', 'pslide', 'fam:archery', 'fam:shoot', 'fam:swimring', 'fam:cheer', 'fam:pool']],
   [['의료·건강', 'Medical & care'], ['massage', 'mbedC', 'cane', 'fam:crutch', 'armrest', 'rollator', 'fam:cast', 'fam:syringe', 'fam:thermo', 'bpm', 'gluco', 'pillbox', 'fam:bscale', 'dental', 'optable', 'fam:lab']],
@@ -4909,7 +4917,7 @@ const DETAIL = {
   aboard: [FRAME_ROW('solid')], banner: [FRAME_ROW('solid')],
   signstand: [{ k: 'ssize', ko: '크기', en: 'Size', opts: [['A4', 'A4', 'A4'], ['A3', 'A3', 'A3'], ['A2', 'A2', 'A2']], def: 'A3', apply: true }, { k: 'sorient', ko: '방향', en: 'Orientation', opts: [['port', '세로', 'Portrait'], ['land', '가로', 'Landscape']], def: 'port', apply: true }, FRAME_ROW('solid')],
   fwaste: [{ k: 'op', ko: '여는 방식', en: 'Opens by', opts: [['button', '버튼', 'Button'], ['sensor', '동작 센서', 'Motion sensor'], ['pedal', '발 페달', 'Foot pedal']], def: 'button', apply: true, show: () => S.style !== 'minix' }],
-  bin: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cyl', '원통', 'Round'], ['cube', '사각', 'Square']], def: 'cyl', show: () => !S.style }, { k: 'op', ko: '여는 방식', en: 'Opens by', opts: [['sensor', '동작 센서', 'Motion sensor'], ['pedal', '발 페달', 'Foot pedal'], ['button', '버튼', 'Button']], def: 'sensor', apply: true, show: () => !S.style }, { k: 'lidc', ko: '뚜껑 색 (분리 배출)', en: 'Lid colour (stream)', opts: [['yellow', '노랑 · 재활용', 'Yellow · recycling'], ['red', '빨강 · 일반', 'Red · general'], ['green', '초록 · 정원', 'Green · garden'], ['blue', '파랑 · 종이', 'Blue · paper'], ['same', '본체와 같게', 'Same as body']], def: 'yellow', apply: true, show: () => S.style === 'wheelie' }],
+  bin: [{ k: 'lidt', ko: '뚜껑', en: 'Lid', opts: [['auto', '여닫는 뚜껑', 'Opening lid'], ['swing', '스윙 뚜껑', 'Swing top']], def: () => (S.style === 'swingbin' ? 'swing' : 'auto'), apply: true, show: () => !S.style || S.style === 'swingbin' }, { k: 'form', ko: '형태', en: 'Form', opts: [['cyl', '원통', 'Round'], ['cube', '사각', 'Square']], def: 'cyl', show: () => !S.style }, { k: 'op', ko: '여는 방식', en: 'Opens by', opts: [['sensor', '동작 센서', 'Motion sensor'], ['pedal', '발 페달', 'Foot pedal'], ['button', '버튼', 'Button']], def: 'sensor', apply: true, show: () => !S.style }, { k: 'lidc', ko: '뚜껑 색 (분리 배출)', en: 'Lid colour (stream)', opts: [['yellow', '노랑 · 재활용', 'Yellow · recycling'], ['red', '빨강 · 일반', 'Red · general'], ['green', '초록 · 정원', 'Green · garden'], ['blue', '파랑 · 종이', 'Blue · paper'], ['same', '본체와 같게', 'Same as body']], def: 'yellow', apply: true, show: () => S.style === 'wheelie' }],
   standac: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cube', '사각 슬림', 'Slim square'], ['cyl', '원통', 'Round']], def: 'cube' }],
   wallac: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cube', '사각', 'Square'], ['cyl', '원통', 'Round']], def: 'cube' }],
   pframe: [{ k: 'fsize', ko: '크기', en: 'Size', opts: [['S', '소', 'S'], ['M', '중', 'M'], ['L', '대', 'L'], ['art', '아트월', 'Art wall']], def: 'M', apply: true },
@@ -5045,6 +5053,7 @@ function detApply0() {
   else if (S.look === 'fmirror') { if (dv('stand') !== 'swing' && (+dv('tilt') || 0) < 3) S.det = { ...S.det, tilt: 3 }; S.d = Math.round(fmirLay(S.w / 1000, S.h / 1000).d * 1000); } // leaned on its leg it can't stand upright or tip forward
   else if (S.look === 'signstand') { const [a, b] = SIGN_SIZES[dv('ssize')], land = dv('sorient') === 'land'; S.w = Math.max((land ? b : a) + 40, 320); S.d = 320; S.h = Math.max(S.h, (land ? a : b) + 600); } // the frame round the poster, over a 32 cm base
   else if (furn() === 'bike') { S.h = +dv('saddle'); S.ctrl = S.h; const bw = BIKE_WHEEL[dv('bwheel')]; if (dv('cycle') === 'trike') { S.d = 760; S.w = Math.min(S.w, 520); } else if (dv('cycle') === 'scooter' || dv('cycle') === 'jetski' || dv('cycle') === 'spin') {} else if (bw) S.d = bw.len; } // the length follows the wheels
+  else if (S.source === 'box' && S.look === 'bin' && (!S.style || S.style === 'swingbin') && (dv('lidt') === 'swing') !== (S.style === 'swingbin')) { const sw = dv('lidt') === 'swing'; S.style = sw ? 'swingbin' : null; S.h = sw ? 720 : 460; S.ctrl = sw ? 715 : 460; S.w = S.d = 300; } // the swing top: a taller round bin whose flap swings
   else if (furn() === 'carseat' && dv('wheels') !== ((S.det && S.det._wh) || 'off')) { S.h = dv('wheels') === 'on' ? 520 : 300; S.det = { ...S.det, _wh: dv('wheels') }; } // on wheels the seat sits up on the scooter's deck
   else if (S.look === 'lightswitch' && dv('swform') !== ((S.det && S.det._sf) || 'wide')) { const sq = dv('swform') === 'square'; S.w = sq ? 86 : 70; S.h = sq ? 86 : 120; S.det = { ...S.det, _sf: dv('swform') }; } // the square plate is about 86 mm each way, the wide one 70 × 120
   else if (S.look === 'tocup' && (dv('lid') === 'dome') !== ((S.det && S.det._ld) === 'dome')) { S.h += dv('lid') === 'dome' ? 30 : -30; S.det = { ...S.det, _ld: dv('lid') }; } // a dome stands about 3 cm higher than a flat lid: the cup keeps its own height under it
@@ -7903,6 +7912,17 @@ function potLid(own, R, H, cz) {
     own(new THREE.CylinderGeometry(0.017, 0.011, 0.022, 24).translate(0, H + 0.004 + dome + 0.011, cz), new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.5 }));
 }
 function potGeo(group, W, D, H) {
+  if (S.style === 'big') { // a commercial stockpot (about 70 L) on its own low gas stockpot range: a steel frame 45 cm high, a ring burner and a cast-iron trivet; the pot sits on the trivet
+    const own0 = meshIn(group), st = new THREE.MeshStandardMaterial({ color: 0xb9bcc0, roughness: 0.35, metalness: 0.7 }), ci = new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.8 }), sh = 0.45, fw = Math.max(W + 0.08, 0.5), cz0 = -W / 2;
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) own0(new THREE.BoxGeometry(0.035, sh - 0.02, 0.035).translate(sx * (fw / 2 - 0.02), (sh - 0.02) / 2, cz0 + sz * (fw / 2 - 0.02)), st); // the legs
+    for (const y of [0.1, sh - 0.04]) { own0(new THREE.BoxGeometry(fw, 0.03, 0.03).translate(0, y, cz0 + fw / 2 - 0.02), st); own0(new THREE.BoxGeometry(fw, 0.03, 0.03).translate(0, y, cz0 - fw / 2 + 0.02), st); own0(new THREE.BoxGeometry(0.03, 0.03, fw).translate(fw / 2 - 0.02, y, cz0), st); own0(new THREE.BoxGeometry(0.03, 0.03, fw).translate(-fw / 2 + 0.02, y, cz0), st); } // the rails
+    own0(new THREE.BoxGeometry(fw - 0.04, 0.008, fw - 0.04).translate(0, 0.1, cz0), st); // the drip tray shelf
+    own0(new THREE.TorusGeometry(0.11, 0.018, 10, 40).rotateX(Math.PI / 2).translate(0, sh - 0.05, cz0), ci); own0(new THREE.CylinderGeometry(0.05, 0.05, 0.03, 24).translate(0, sh - 0.05, cz0), ci); // the ring burner
+    for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + Math.PI / 4; own0(new THREE.BoxGeometry(0.03, 0.025, fw * 0.62).rotateY(a).translate(0, sh - 0.0125, cz0), ci); } // the trivet's arms
+    own0(new THREE.TorusGeometry(fw * 0.31, 0.012, 8, 48).rotateX(Math.PI / 2).translate(0, sh - 0.0125, cz0), ci);
+    own0(new RoundedBoxGeometry(0.06, 0.06, 0.04, 2, 0.01).translate(fw / 2 - 0.08, sh - 0.12, cz0 + fw / 2 + 0.005), st); own0(new THREE.CylinderGeometry(0.018, 0.018, 0.03, 16).rotateX(Math.PI / 2).translate(fw / 2 - 0.08, sh - 0.12, cz0 + fw / 2 + 0.035), ci); // the gas tap
+    const pg = new THREE.Group(); pg.position.y = sh; group.add(pg); const sv = S.style; S.style = null; try { potGeo(pg, W, D, H - sh); } finally { S.style = sv; }
+    if (group.userData.potHandles) group.userData.potHandles.forEach((p) => (p.y += sh)); return; }
   const own = meshIn(group), R = W / 2, cz = -W / 2, t = 0.0025, V2 = THREE.Vector2; // round: W is the diameter (D follows it)
   const wall = [new V2(0, 0), new V2(R * 0.96, 0), new V2(R * 0.98, 0.004), new V2(R, H), new V2(R - t, H), new V2(R * 0.98 - t, 0.0065), new V2(R * 0.96 - t, 0.005), new V2(0, 0.005)]; // a wall with a thickness: outside up, inside down, so the inside shows when you look in
   const body = panBody(); // gloss by default, as the pan
@@ -11196,7 +11216,10 @@ function planHands() {
     const sdfP = (x, y, z) => { const q = new V3(x, y, z).sub(c); q.addScaledVector(axh, -q.dot(axh)); return q.length() - rr; };
     const f = HD.fingers.map((g) => solveClear({ sdf3: sdfP }, new V3(0, g.y, g.z), UP, FAX, g.L, g.r, [95, 105, 85]));
     const hp = { f, ...thumbRest(HD, sdfP, f, new V3(0.55, 0.45, -0.7), c.clone().add(new V3(0, -0.01, -0.03))) };
-    if (gp.two && !A.seated) { const F1 = Fr(1), shL = new V3(A.shJX || 0.17, 0.79 * A.H, 0), reach = (A.upperArm + A.forearm) * 0.95; let t2 = gp.two * k; while (S.look !== 'hstick' && t2 > 0.1 * k && top.clone().addScaledVector(axH, t2).sub(inHand(F1, c)).distanceTo(shL) > reach) t2 -= 0.005;
+    if (gp.pan && !A.seated) { const pAx = human.worldToLocal(holder.localToWorld(gp.pan.ax.clone())).sub(o).normalize(), pP = human.worldToLocal(holder.localToWorld(gp.pan.p.clone()));
+      const FrA = (s, a) => { const n = new V3(-s, 0, 0).addScaledVector(a, s * a.x).normalize(); return handFrame(n, new V3().crossVectors(a, n).multiplyScalar(-s)); }; // the broom in the right hand at its top, the dustpan's handle in the left
+      S.plan = { kind: 'bar2', hp, side: (s) => { const Fs = s < 0 ? Fr(s) : FrA(s, pAx); return { F: Fs, W: (s < 0 ? human.worldToLocal(holder.localToWorld(gp.p.clone())) : pP).clone().sub(inHand(Fs, c)) }; } }; }
+    else if (gp.two && !A.seated) { const F1 = Fr(1), shL = new V3(A.shJX || 0.17, 0.79 * A.H, 0), reach = (A.upperArm + A.forearm) * 0.95; let t2 = gp.two * k; while (S.look !== 'hstick' && t2 > 0.1 * k && top.clone().addScaledVector(axH, t2).sub(inHand(F1, c)).distanceTo(shL) > reach) t2 -= 0.005;
       if (S.look === 'hstick') { const fl = deg(HOCKEY.flex), shR = new V3(-(A.shJX || 0.17), A.hipY - HOCKEY.squat * A.H / 1.72 + A.torso * 0.94 * Math.cos(fl), A.torso * 0.94 * Math.sin(fl)), FR = Fr(-1); while (t2 > 0.15 * k && top.clone().addScaledVector(axH, t2).sub(inHand(FR, c)).distanceTo(shR) > reach * 0.97) t2 -= 0.005; } // the lower (right) hand as far down as the hinged body lets it, up to 40% // the lower hand as far down the pole as the arm reaches standing, so it closes round the pole
       S.plan = { kind: 'bar2', hp, side: (s) => { const Fs = Fr(s); return { F: Fs, W: top.clone().addScaledVector(axH, (gp.topL ? s > 0 : s < 0) ? 0 : t2).sub(inHand(Fs, c)) }; } }; }
     else S.plan = { kind: 'bar', hp, F: F0, W: top.clone().sub(inHand(F0, c)), sh: { sdf3: sdfP } };
@@ -13492,11 +13515,31 @@ function shovelGeo(group, W, D, H) {
   else { const tp = []; for (let i = 0; i <= 12; i++) { const x = -w * 0.9 + (i / 12) * w * 1.8; tp.push(new V3(x, -0.03, 0.022 * (x / w) ** 2 - 0.008 - 0.004)); } own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(tp), 24, 0.006, 8).scale(1, 0.55, 1).translate(0, -0.03 * 0.45, 0).applyMatrix4(B), steel); } // the tread for the foot: a rolled fold along the blade's top edge, following its dish
   group.userData.grip = { p: top.clone().addScaledVector(dir, 0.02), ax: dir, r: 0.015, two: 0.38 };
 }
+/* a lobby dustpan: a pan 30 cm wide and 24 deep, its mouth a thin rubber lip flat on the floor, the sides rising to a 12 cm back wall with a cover over the rear half (so the dirt stays in when it is lifted),
+   the long handle rising from the back. o: the middle of the mouth on the floor, facing +z (toward the broom); top: where the handle ends */
+function dustpanGeo(own, o, top) {
+  const pm = mats.foam, dk = new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.7 }), w = 0.3, d = 0.24, hb = 0.12, t = 0.004, P = (x, y, z) => new V3(o.x + x, o.y + y, o.z + z);
+  own(new THREE.BoxGeometry(w, t, d).translate(o.x, t / 2 + 0.001, o.z - d / 2), pm); // the floor of the pan
+  own(new THREE.BoxGeometry(w, 0.003, 0.025).translate(o.x, 0.0015, o.z + 0.01), dk); // the rubber lip
+  const sh = new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(0, 0.025), new THREE.Vector2(d, hb), new THREE.Vector2(d, 0)]);
+  for (const sx of [-1, 1]) own(new THREE.ExtrudeGeometry(sh, { depth: t, bevelEnabled: false }).rotateY(Math.PI / 2).translate(o.x + sx * (w / 2) - (sx > 0 ? t : 0), o.y, o.z), pm); // the sides, rising to the back
+  own(new THREE.BoxGeometry(w, hb, t).translate(o.x, hb / 2, o.z - d + t / 2), pm); // the back wall
+  own(boxAt(w, 0.003, t * 1.5, P(0, hb - 0.002, -d + 0.003), P(0, hb * 0.62, -d * 0.5), 0.001), pm); // the cover over the rear half
+  const hb0 = P(0, hb - 0.01, -d - 0.012); own(new RoundedBoxGeometry(0.05, 0.05, 0.03, 2, 0.008).translate(hb0.x, hb0.y, hb0.z), dk); // the socket on the back
+  own(cylAt(hb0, top, 0.012), pm); own(cylAt(top, top.clone().add(top.clone().sub(hb0).normalize().multiplyScalar(0.012)), 0.013, 0.011), mats.trim); // the handle and its cap
+  return top.clone().sub(hb0).normalize().negate(); // the handle's axis, top to bottom
+}
+function dustpanOnly(group, W, D, H) { // the dustpan alone, its handle in the right hand
+  const own = meshIn(group), top = new V3(0, H, -0.02), ax = dustpanGeo(own, new V3(0, 0, -D + 0.24 + 0.02), top);
+  group.userData.grip = { p: top.clone().addScaledVector(ax, 0.06), ax, r: 0.012 };
+}
 function broomGeo(group, W, D, H) {
-  const own = meshIn(group), bris = new THREE.MeshStandardMaterial({ color: 0xd9c08a, roughness: 1 }), top = new V3(0, H + 0.04, -0.02), F = new V3(0, 0, -D + 0.08);
+  if (S.style === 'pan') { dustpanOnly(group, W, D, H); return; }
+  const set = S.style === 'set', bx = set ? 0.07 : 0; if (set) { W = 0.28; } // the set: the broom in the right hand, the dustpan to the left in front, its handle in the left
+  const own = meshIn(group), bris = new THREE.MeshStandardMaterial({ color: 0xd9c08a, roughness: 1 }), top = new V3(bx, H + 0.04, -0.02), F = new V3(bx, 0, set ? -D + 0.36 : -D + 0.08);
   const dir = F.clone().sub(top).normalize(), base = F.clone().addScaledVector(dir, -0.2); // one straight line: the push runs down the pole, through the block, into the bristles
   own(cylAt(base.clone().addScaledVector(dir, -0.005), top, 0.013), mats.foam); own(cylAt(top, top.clone().addScaledVector(dir, -0.012), 0.014, 0.012), mats.trim); // the pole (seated in the block) and its cap
-  own(new THREE.CylinderGeometry(0.0035, 0.0035, 0.03, 10).rotateZ(Math.PI / 2).translate(0, top.y + 0.01, top.z), mats.trim); // the hanging loop
+  own(new THREE.CylinderGeometry(0.0035, 0.0035, 0.03, 10).rotateZ(Math.PI / 2).translate(bx, top.y + 0.01, top.z), mats.trim); // the hanging loop
   const M = new THREE.Matrix4().compose(base, new THREE.Quaternion().setFromUnitVectors(new V3(0, -1, 0), dir), new V3(1, 1, 1)); // the head's frame: its −y down the pole
   own(new RoundedBoxGeometry(W, 0.05, 0.04, 3, 0.006).translate(0, -0.01, 0).applyMatrix4(M), mats.trim); // the block
   const sh = new THREE.Shape([new THREE.Vector2(-W / 2, 0), new THREE.Vector2(W / 2, 0), new THREE.Vector2(W / 2 + 0.03, -0.17), new THREE.Vector2(-W / 2 - 0.03, -0.17)]);
@@ -13506,6 +13549,8 @@ function broomGeo(group, W, D, H) {
   for (let i = 0; i < p.count; i++) { q.fromBufferAttribute(p, i); if (q.distanceTo(base) > 0.15) { q.addScaledVector(dir, -q.y / dir.y); p.setXYZ(i, q.x, q.y, q.z); } } // the tips cut on the slant, flat on the floor
   bg.computeVertexNormals(); own(bg, bris);
   group.userData.grip = { p: top.clone().addScaledVector(dir, 0.07), ax: dir, r: 0.013, two: 0.28 };
+  if (set) { const pt = new V3(-0.2, 0.9, -0.15), pax = dustpanGeo(own, new V3(-0.1, 0, -D + 0.3), pt); // the pan in front of the bristles, its mouth to them
+    group.userData.grip.pan = { p: pt.clone().addScaledVector(pax, 0.06), ax: pax }; group.userData.ctrlPt = top.clone().addScaledVector(dir, 0.07); }
 }
 function mopGeo(group, W, D, H) {
   const own = meshIn(group), m = vacMats(), flat = S.style === 'flat', hz = -D + (flat ? 0.08 : 0.12), top = new V3(0, H + 0.05, -0.02), base = new V3(0, flat ? 0.06 : 0.13, hz), dir = base.clone().sub(top).normalize();
@@ -16729,13 +16774,22 @@ DETAIL.traffic = [MAT_ROW, { k: 'lamp', ko: '신호', en: 'Signal', opts: [['red
 
 const signTex = (key, w, h, txt, sub, bg, fg) => labelTex(key, w, h, (x, cw, ch) => { x.fillStyle = bg; x.fillRect(0, 0, cw, ch); x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle'; let fs = Math.round(ch * (sub ? 0.42 : 0.55)); x.font = `800 ${fs}px system-ui, sans-serif`; const tw = x.measureText(txt).width; if (tw > cw * 0.86) { fs = Math.floor(fs * cw * 0.86 / tw); x.font = `800 ${fs}px system-ui, sans-serif`; } x.fillText(txt, cw / 2, ch * (sub ? 0.4 : 0.52)); if (sub) { let ss = Math.round(Math.min(ch * 0.16, fs * 0.42)); x.font = `500 ${ss}px system-ui, sans-serif`; const sw = x.measureText(sub).width; if (sw > cw * 0.86) { ss = Math.floor(ss * cw * 0.86 / sw); x.font = `500 ${ss}px system-ui, sans-serif`; } x.fillText(sub, cw / 2, ch * (ch > cw * 1.5 ? 0.47 : 0.76)); } }); // the line under it never wider than the sign, nor bigger than the title
 /* a shop sign: a lightbox fascia on the wall, or a round blade sign standing out from it on a bracket */
+/* the Human Scale wordmark, as at the top of the page: "Human", the small orange square, "Scale", in the condensed heavy face; a line under it when there is room */
+const logoTex = (key, w, h, bg, fg, sub) => labelTex(key, w, h, (x, cw, ch) => { x.fillStyle = bg; x.fillRect(0, 0, cw, ch);
+  let fs = Math.round(ch * (sub ? 0.36 : 0.46)); const fam = '"Archivo", "Arial Narrow", "Helvetica Neue", Arial, sans-serif', set = () => { x.font = `800 ${fs}px ${fam}`; try { x.fontStretch = 'condensed'; } catch (e) {} };
+  set(); const sq = () => fs * 0.27, gap = () => fs * 0.16, wid = () => x.measureText('Human').width + x.measureText('Scale').width + sq() + gap() * 2;
+  if (wid() > cw * 0.84) { fs = Math.floor(fs * cw * 0.84 / wid()); set(); }
+  const y = ch * (sub ? 0.42 : 0.52), x0 = (cw - wid()) / 2; x.textBaseline = 'middle'; x.textAlign = 'left'; x.fillStyle = fg; x.fillText('Human', x0, y);
+  const xs = x0 + x.measureText('Human').width + gap(); x.fillStyle = '#e0561a'; x.fillRect(xs, y - sq() / 2 + fs * 0.02, sq(), sq());
+  x.fillStyle = fg; x.fillText('Scale', xs + sq() + gap(), y);
+  if (sub) { x.textAlign = 'center'; x.font = `600 ${Math.round(fs * 0.34)}px system-ui, sans-serif`; x.globalAlpha = 0.75; x.fillText(sub, cw / 2, Math.min(ch * 0.72, y + fs * 0.9)); x.globalAlpha = 1; } });
 function signbGeo(group, W, D, H) {
   const own = meshIn(group);
   if (S.style === 'blade') { const R = Math.min(H, D) / 2 - 0.02, t = 0.06; own(new THREE.CylinderGeometry(0.012, 0.012, D, 10).rotateX(Math.PI / 2).translate(0, H - 0.015, -D / 2), darkM()); own(new RoundedBoxGeometry(0.06, 0.1, 0.02, 2, 0.005).translate(0, H - 0.04, -D + 0.01), darkM()); { const yb = H / 2 - 0.02 + R * 0.866 - 0.005, yt = H - 0.015; for (const k of [-1, 1]) own(new THREE.CylinderGeometry(0.004, 0.004, yt - yb, 8).translate(0, (yt + yb) / 2, -D / 2 + k * R * 0.5), darkM()); } // the bracket off the wall, two hangers down to the disc
-    own(new THREE.CylinderGeometry(R, R, t, 48).rotateZ(Math.PI / 2).translate(0, H / 2 - 0.02, -D / 2), mats.foam); const um = typeof userImgMat === 'function' && userImgMat('sign', 1, 1), face = um ? Object.assign(um.clone(), { emissive: new THREE.Color(0xffffff), emissiveIntensity: 0.25, emissiveMap: um.map }) : new THREE.MeshStandardMaterial({ map: signTex('signP', 256, 256, 'CAFE', 'OPEN', '#fbf7ee', '#1d1d1f'), emissive: 0xffffff, emissiveIntensity: 0.25, emissiveMap: signTex('signP', 256, 256, 'CAFE', 'OPEN', '#fbf7ee', '#1d1d1f') });
+    own(new THREE.CylinderGeometry(R, R, t, 48).rotateZ(Math.PI / 2).translate(0, H / 2 - 0.02, -D / 2), mats.foam); const um = typeof userImgMat === 'function' && userImgMat('sign', 1, 1), face = um ? Object.assign(um.clone(), { emissive: new THREE.Color(0xffffff), emissiveIntensity: 0.25, emissiveMap: um.map }) : new THREE.MeshStandardMaterial({ map: logoTex('signP2', 512, 512, '#fbf7ee', '#1d1d1f'), emissive: 0xffffff, emissiveIntensity: 0.25, emissiveMap: logoTex('signP2', 512, 512, '#fbf7ee', '#1d1d1f') });
     for (const s of [-1, 1]) own(new THREE.CircleGeometry(R * 0.86, 48).rotateY(s * Math.PI / 2).translate(s * (t / 2 + 0.001), H / 2 - 0.02, -D / 2), face);
     return; }
-  kit(group, mats.foam).box(W, H, D, 0, H / 2, -D / 2, 0, 0.01); const tx = signTex('signB', 1024, 256, 'SHOP NAME', '', '#ffffff', '#1d1d1f');
+  kit(group, mats.foam).box(W, H, D, 0, H / 2, -D / 2, 0, 0.01); const tx = logoTex('signB2', 1024, 256, '#ffffff', '#1d1d1f');
   { const um = typeof userImgMat === 'function' && userImgMat('sign', W - 0.06, H - 0.06); own(fitUV(new THREE.PlaneGeometry(W - 0.06, H - 0.06)).translate(0, H / 2, 0.001), um ? Object.assign(um.clone(), { emissive: new THREE.Color(0xffffff), emissiveIntensity: 0.35, emissiveMap: um.map }) : new THREE.MeshStandardMaterial({ map: tx, emissive: 0xffffff, emissiveIntensity: 0.35, emissiveMap: tx })); } // the lit face: your own artwork, if you gave one
 }
 DETAIL.signb = [];
@@ -16744,7 +16798,7 @@ DETAIL.signb = [];
 function wbannerGeo(group, W, D, H) {
   const N = +(dv('bcount') || 1), col = dv('barr') === 'col', gap = 0.2, rope = new THREE.MeshStandardMaterial({ color: 0xf0ede4, roughness: 0.9 }), ring = new THREE.MeshStandardMaterial({ color: 0xbfc3c7, metalness: 0.7, roughness: 0.3 }), hookM = steelM();
   for (let b = 0; b < N; b++) { const g = new THREE.Group(); g.position.set(col ? 0 : (b - (N - 1) / 2) * (W + gap), col ? (N - 1 - b) * (H + gap) - ((N - 1) * (H + gap)) / 2 : 0, 0); if (col) g.position.y = Math.max(g.position.y, -9) ; group.add(g); const own = meshIn(g);
-    const tx = signTex('banner' + Math.round(W * 10) + Math.round(H * 10), Math.round(1024 * Math.min(1, W / H)), Math.round(1024 * Math.min(1, H / W)), '현수막 BANNER', 'your message here', '#ffffff', '#c2410c');
+    const tx = logoTex('bannerL' + Math.round(W * 10) + Math.round(H * 10), Math.round(1024 * Math.min(1, W / H)), Math.round(1024 * Math.min(1, H / W)), '#ffffff', '#1d1d1f', 'Check product size against people');
     own(fitUV(new THREE.PlaneGeometry(W, H, 1, 1)).translate(0, H / 2, -D / 2), (typeof userImgMat === 'function' && userImgMat('sign', W, H)) || new THREE.MeshStandardMaterial({ map: tx, roughness: 0.85, side: THREE.DoubleSide })); // your own print, if you gave one
     own(new THREE.BoxGeometry(W, 0.004, 0.003).translate(0, H - 0.002, -D / 2), mats.foam); own(new THREE.BoxGeometry(W, 0.004, 0.003).translate(0, 0.002, -D / 2), mats.foam); // the hemmed edges
     const n = Math.max(2, Math.round(W / 0.6)); for (let i = 0; i <= n; i++) for (const y of i === 0 || i === n ? [0.03, H - 0.03] : [H - 0.03]) { const x = -W / 2 + 0.03 + (i / n) * (W - 0.06); own(new THREE.TorusGeometry(0.008, 0.0025, 6, 16).translate(x, y, -D / 2 + 0.001), ring); } // the eyelets
@@ -16938,6 +16992,26 @@ function thermoWGeo(group, W, D, H) {
 }
 DETAIL.thermoW = [];
 NEWK.add('thermoW'); NEWGEO.thermoW = thermoWGeo;
+/* sticky notes: a square pad (76 mm, 100 sheets, the top sheet lifting a little at its free edge), or notes stuck on the wall in a loose grid,
+   each glued along its top edge and curling off the wall toward the bottom, in mixed colours (the product's colour among them) */
+function postitGeo(group, W, D, H) {
+  const own = meshIn(group), pm = propMat(), paper = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, side: THREE.DoubleSide });
+  const sheet = (s, curl) => { const g = new THREE.PlaneGeometry(s, s, 1, 10), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const v = (s / 2 - p.getY(i)) / s; p.setZ(i, curl * v * v); } g.computeVertexNormals(); return g; }; // glued along the top (+y), the free edge lifting by curl
+  if (S.style === 'wall') {
+    const cols = [pm, paper(0xfff176), paper(0xf8bbd0), paper(0xb3e5fc), paper(0xc5e1a5), paper(0xffcc80)], s = 0.076, nx = Math.max(1, Math.floor((W + 0.012) / 0.092)), ny = Math.max(1, Math.floor((H + 0.012) / 0.092));
+    let k = 0; for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++, k++) { if ((i * 7 + j * 3) % 11 === 5) continue; // a gap here and there, as on a real board
+      const x = -W / 2 + s / 2 + i * ((W - s) / Math.max(1, nx - 1)) + Math.sin(k * 2.3) * 0.006, y = H - s / 2 - j * ((H - s) / Math.max(1, ny - 1)) + Math.cos(k * 1.7) * 0.005;
+      const m = own(sheet(s, 0.006 + 0.008 * ((k * 5) % 3) / 2).rotateZ(Math.sin(k * 3.1) * 0.06).translate(x, y, 0.0012 + (k % 3) * 0.0002), cols[(k * 5 + j) % cols.length]); m.castShadow = false; }
+    return; }
+  const s = Math.min(W, D), n = Math.max(2, Math.round(H / 0.00015)); // the pad: a block of sheets with fine layer lines, glued at the back edge
+  own(new THREE.BoxGeometry(s, H - 0.0006, s).translate(0, (H - 0.0006) / 2, -s / 2), pm);
+  const line = new THREE.MeshStandardMaterial({ color: new THREE.Color(pm.color || 0xff8a3d).multiplyScalar(0.82), roughness: 0.9 });
+  for (let i = 1; i < Math.min(n, 12); i++) for (const sx of [-1, 1]) own(new THREE.PlaneGeometry(s * 0.999, 0.00035).translate(0, (H * i) / 12, 0).rotateY(sx > 0 ? Math.PI / 2 : -Math.PI / 2).translate(sx * (s / 2 + 0.0002), 0, -s / 2), line); // the sheet edges down the sides
+  own(new THREE.BoxGeometry(s, 0.0012, 0.012).translate(0, H - 0.0006, -s + 0.006), new THREE.MeshStandardMaterial({ color: new THREE.Color(pm.color || 0xff8a3d).multiplyScalar(0.9), roughness: 0.6 })); // the glued strip at the back
+  own(sheet(s, 0.012).rotateX(-Math.PI / 2).translate(0, H, -s / 2), pm); // the top sheet, its front edge lifting
+}
+DETAIL.postit = [MAT_ROW];
+NEWK.add('postit'); NEWGEO.postit = postitGeo;
 /* batch J: medical (casts fitted to the person, a syringe, a dental chair, an operating table), an arched doorway, a folding hand fan */
 const castM = () => mats.foam; // the cast takes the product colour (orange until picked)
 const castEdge = () => new THREE.MeshStandardMaterial({ color: 0xdcdad2, roughness: 1 });
