@@ -814,6 +814,7 @@ const PRESETS = {
   gbed: { name: '보호자 간이침대', en: "Caregiver's cot", shape: 'box', look: 'gbed', w: 680, d: 1900, h: 420, place: 'floor', face: 'front', ctrl: 420, action: 'press', noCtrl: true, noHand: true }, // beside a hospital bed: a folding steel cot, or the storage-bench kind
   ivpole: { name: '수액걸이 (수액대)', en: 'IV pole', shape: 'box', look: 'ivpole', w: 600, d: 600, h: 2000, place: 'floor', face: 'front', ctrl: 900, action: 'press' }, // five castors, four hooks, height set from about 1.3 to 2.2 m; a bag hung on it
   toilet: FURN({ name: '변기', en: 'Toilet', shape: 'chair', style: 'toilet', w: 380, d: 700, h: 410 }), // H is the seat's top
+  infseat: { name: '아기 카시트', en: 'Infant car seat', shape: 'box', look: 'infseat', w: 660, d: 440, h: 570, place: 'floor', face: 'front', ctrl: 1000, action: 'press' }, // a rear-facing infant carrier on its base, installed on a car's rear bench, a baby strapped in (hidden with the support)
   carseat: FURN({ name: '카시트', en: 'Car seat', shape: 'chair', style: 'carseat', w: 540, d: 600, h: 300 }), // H is the cushion's top: low as in a car, or on a wheeled base (a mobility scooter's seat)
   ecart: FURN({ name: '전동카트 (스쿠터)', en: 'Mobility scooter', shape: 'chair', style: 'carseat', det: { wheels: 'on', _wh: 'on' }, w: 540, d: 600, h: 520 }), // the same seat up on a wheeled scooter deck with a tiller
   lounge: FURN({ name: '라운지 체어', en: 'Lounge chair', shape: 'chair', style: 'lounge', w: 840, d: 840, h: 390 }), // plywood shells, leather cushions, a swivel base, an ottoman; H is the seat's front
@@ -898,6 +899,7 @@ const FAMILIES = {
   hairiron: { ko: '고데기', en: 'Hair iron', sizes: [['hairironF', '판형', 'Straightener'], ['hairironC', '봉형', 'Curling']] },
   lockbox: { ko: '밀폐용기', en: 'Food container', last: 'lockboxM', sizes: [['lockboxS', '소', 'Small'], ['lockboxM', '중', 'Medium'], ['lockboxL', '대', 'Large']] },
   induct: { ko: '휴대용 인덕션', en: 'Portable induction', sizes: [['induct1', '1구', '1 zone'], ['induct2', '2구', '2 zones'], ['inductR', '원형', 'Round']] },
+  carseat: { ko: '카시트', en: 'Car seat', sizes: [['carseat', '자동차 좌석', 'Car seat'], ['infseat', '아기 카시트', 'Infant seat']] },
   stroller: { ko: '유모차', en: 'Stroller', sizes: [['stroller', '유모차', 'Baby'], ['petstroller', '개모차', 'Pet']] },
   cattower: { ko: '캣타워', en: 'Cat tree', sizes: [['cattowerS', '소형', 'Small'], ['cattowerM', '중형', 'Medium'], ['cattowerL', '대형', 'Large']] },
   heater: { ko: '난로·라디에이터', en: 'Heaters', sizes: [['heaterO', '오일 라디에이터', 'Oil radiator'], ['heaterC', '라디에이터', 'Column radiator'], ['heaterS', '석유 난로', 'Kerosene stove']] },
@@ -1046,7 +1048,7 @@ const PRESET_GROUPS = [
   [['스포츠', 'Sports'], ['fam:sSoccer', 'track', 'fam:sBasket', 'fam:sTennis', 'fam:sBadm', 'fam:sPing', 'fam:sGolf', 'fam:sHockey', 'fam:sBowl', 'fam:sBase', 'fam:sBox', 'yogamat', 'fam:wbench', 'reformer', 'climb', 'jumprope', 'fam:hula', 'fam:dbell', 'fam:kbell', 'trekpole', 'fishrod', 'treadmill', 'stepmill', 'spinbike', 'pullup', 'barre', 'vault', 'hjump', 'pslide', 'fam:archery', 'fam:shoot', 'fam:swimring', 'fam:cheer', 'fam:pool']],
   [['의료·건강', 'Medical & care'], ['massage', 'mbedC', 'ivpole', 'fam:cast', 'fam:crutch', 'rollator', 'cane', 'gbed', 'fam:syringe', 'fam:thermo', 'bpm', 'gluco', 'pillbox', 'fam:bscale', 'dental', 'optable', 'fam:lab']],
   [['건축', 'Architecture'], ['door', 'fam:arch', 'window', 'stairs', 'rail', 'doorlock', 'elevcall', 'thermoW', 'lightswitch']],
-  [['탈것·이동', 'Getting around'], ['fam:bike', 'kick', 'scooter', 'jetski', 'yacht', 'skateboard', 'hoverboard', 'ski', 'fam:stroller', 'carseat', 'ecart', 'swheel', 'fam:plane', 'theatre']],
+  [['탈것·이동', 'Getting around'], ['fam:bike', 'kick', 'scooter', 'jetski', 'yacht', 'skateboard', 'hoverboard', 'ski', 'fam:stroller', 'fam:carseat', 'ecart', 'swheel', 'fam:plane', 'theatre']],
 ];
 /* ring sizes (Korean 호 = Japanese 号): inner diameter 13.0 mm at size 1, +1/3 mm per size */
 const ringD = (n) => 13 + (n - 1) / 3;

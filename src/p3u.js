@@ -1608,6 +1608,36 @@ function babyDummy(group, at) { // a newborn display mannequin (about 52 cm), in
 }
 DETAIL.crib = [{ k: 'mlevel', ko: '매트 높이', en: 'Mattress', opts: [['high', '높게 (신생아)', 'High (newborn)'], ['low', '낮게', 'Low']], def: 'high' }];
 Object.assign(NEWGEO, { crib: cribGeo });
+/* an infant car seat (a rear-facing carrier, group 0+), as installed: on a car's rear bench, clicked into its base (belt or ISOFIX), a load leg from the base's front down to the floor,
+   the carrier facing the bench's back, the baby reclined about 40 degrees in it, head toward the front of the car, a five-point harness, the carry handle up. The bench is the car's, drawn grey */
+const INF_SEAT = { cush: 0.33, tilt: 35 };
+function infseatGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, y0 = INF_SEAT.cush, uph = new THREE.MeshStandardMaterial({ color: 0x5c6067, roughness: 0.92 }), dark = new THREE.MeshStandardMaterial({ color: 0x2b2d31, roughness: 0.7 }), pad = new THREE.MeshStandardMaterial({ color: 0x45484e, roughness: 0.95 }), shell = mats.foam;
+  const bx0 = -W / 2 - 0.1, bx1 = W / 2 + 0.12, bz0 = 0.06, bz1 = -D - 0.4; // the bench: its back toward -x, its front edge toward +x
+  own(new RoundedBoxGeometry(bx1 - bx0, y0 - 0.06, bz0 - bz1, 3, 0.03).translate((bx0 + bx1) / 2, (y0 - 0.06) / 2, (bz0 + bz1) / 2), uph); own(new RoundedBoxGeometry(bx1 - bx0 - 0.02, 0.1, bz0 - bz1 - 0.02, 4, 0.045).translate((bx0 + bx1) / 2 + 0.01, y0 - 0.05, (bz0 + bz1) / 2), uph); // the seat base and its cushion
+  { const bk = new RoundedBoxGeometry(0.12, 0.66, bz0 - bz1, 4, 0.05); bk.translate(0, 0.33, 0); bk.rotateZ(INF_SEAT.tilt * 0 + 0.33); bk.translate(bx0 + 0.02, y0 - 0.04, (bz0 + bz1) / 2); own(bk, uph); } // the backrest, raked back
+  const bL = W * 0.9, bH = 0.1, bxC = 0.02; own(new RoundedBoxGeometry(bL, bH, D * 0.88, 3, 0.03).translate(bxC, y0 + bH / 2, cz), dark); // the base, flat on the cushion
+  const lx = bxC + bL / 2 - 0.03; own(new RoundedBoxGeometry(0.05, 0.05, 0.12, 2, 0.015).translate(lx, y0 + 0.03, cz), dark); own(rodGeo(new V3(lx + 0.02, y0 + 0.02, cz), new V3(bx1 + 0.06, 0.03, cz), 0.016, 14), dark); own(new RoundedBoxGeometry(0.08, 0.025, 0.07, 2, 0.01).translate(bx1 + 0.065, 0.0125, cz), dark); // the load leg, down past the bench's front to the floor, its foot
+  for (const sz of [-1, 1]) own(rodGeo(new V3(bx0 + 0.08, y0 + 0.02, cz + sz * D * 0.3), new V3(bx0 + 0.02, y0 + 0.01, cz + sz * D * 0.3), 0.007, 8), dark); // the ISOFIX arms into the seat bight
+  const sub = new THREE.Group(), o = meshIn(sub), hw = D / 2 - 0.02; group.add(sub); // the carrier, laid out flat (head toward -x), then turned and tilted into place
+  o(new RoundedBoxGeometry(0.62, 0.035, 2 * hw, 3, 0.015).translate(0.0, -0.0175, 0), shell); o(new RoundedBoxGeometry(0.6, 0.012, 2 * hw - 0.06, 2, 0.005).translate(0.0, 0.004, 0), pad); // the shell's bed, its padded insert
+  for (const sz of [-1, 1]) o(new RoundedBoxGeometry(0.2, 0.09, 0.04, 3, 0.018).translate(-0.2, 0.06, sz * (hw - 0.05)), pad); // the padded head wings either side of the head
+  o(new RoundedBoxGeometry(0.035, 0.2, 2 * hw, 3, 0.014).translate(-0.31, 0.08, 0), shell); // the head end
+  if (!S.propOff) { babyDummy(sub, new V3(0.02, 0.012, 0)); // the baby, strapped in: the five-point harness over the shoulders and hips to the buckle between the legs
+    const strap = (a, b) => { const d = new V3().subVectors(b, a); o(new THREE.BoxGeometry(0.022, 0.003, d.length()).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0, 0, 1), d.clone().normalize())).translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2), dark); };
+    const bk = new V3(0.07, 0.07, 0); for (const sz of [-1, 1]) { strap(new V3(-0.19, 0.05, sz * 0.05), new V3(-0.145, 0.085, sz * 0.045)); strap(new V3(-0.145, 0.085, sz * 0.045), bk); strap(new V3(0.05, 0.035, sz * 0.085), bk); }
+    o(new RoundedBoxGeometry(0.035, 0.012, 0.045, 2, 0.004).translate(bk.x, bk.y + 0.004, 0), dark); o(new RoundedBoxGeometry(0.03, 0.01, 0.06, 2, 0.004).translate(-0.12, 0.09, 0), dark); } // the buckle, the chest clip
+  { const hr = 0.235, hc = new V3(0.02, 0.07, 0), arc = new THREE.TorusGeometry(hr, 0.014, 10, 40, Math.PI); arc.rotateY(Math.PI / 2); arc.translate(hc.x, hc.y, 0); o(arc, shell); /* the carry handle, raised: an arch over the baby, pivoting on the side walls */ arc.computeBoundingBox(); for (const sz of [-1, 1]) o(new THREE.CylinderGeometry(0.03, 0.03, 0.02, 20).rotateX(Math.PI / 2).translate(hc.x, hc.y, sz * (hw + 0.002)), dark); }
+  sub.rotation.order = 'ZYX'; sub.rotation.set(0, Math.PI, deg(INF_SEAT.tilt)); sub.position.set(bxC, 0, cz); sub.updateMatrix(); // turned head toward the car's front (+x), that end up
+  { const bb = new THREE.Box3(); for (const m of sub.children) if (m.geometry) { m.geometry.computeBoundingBox(); bb.union(m.geometry.boundingBox.clone().applyMatrix4(sub.matrix)); } sub.position.y = y0 + bH + 0.07 - bb.min.y; } // its underside seated down into the base
+  sub.updateMatrix(); { const P = (x, y) => new V3(x, y, 0).applyMatrix4(sub.matrix), F = P(0.31, -0.035), Hd = P(-0.33, -0.035), yb = y0 + bH + 0.005, x0 = Math.min(F.x, Hd.x) - 0.015, x1 = Math.max(F.x, Hd.x) + 0.015, sg = Hd.x > F.x ? 1 : -1, xh = sg > 0 ? x1 : x0, xf = sg > 0 ? x0 : x1, V = (x, y) => new THREE.Vector2(x, y);
+    const tub = new THREE.Shape([V(xf, yb + 0.03), V(xh, yb + 0.03), V(Hd.x, Hd.y), V(F.x, F.y)]); // below the bed, down to the base: the tub
+    const tg = new THREE.ExtrudeGeometry(tub, { depth: 2 * hw - 0.07, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 3 }); tg.translate(0, 0, cz - hw + 0.035); own(tg, shell);
+    const ht = Hd.y + 0.15, ft = F.y + 0.1, sw = new THREE.Shape(); sw.moveTo(xf, yb + 0.05); sw.quadraticCurveTo((xf + xh) / 2, yb - 0.01, xh, yb + 0.05); sw.lineTo(xh, ht - 0.06); sw.quadraticCurveTo(xh, ht, xh - sg * 0.08, ht); sw.quadraticCurveTo((xf + xh) / 2 + sg * 0.02, (ht + ft) / 2 + 0.035, xf + sg * 0.03, ft); sw.quadraticCurveTo(xf, ft, xf, ft - 0.04); sw.lineTo(xf, yb + 0.05); // a side wall, side on: a rocker bottom, the tall rounded head end, the top edge falling in a curve to the low foot end
+    for (const sz of [-1, 1]) { const g = new THREE.ExtrudeGeometry(sw, { depth: 0.022, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 3, curveSegments: 16 }); g.translate(0, 0, cz + sz * (hw - 0.015) - 0.011); own(g, shell); } } // the two side walls
+  const hTop = new V3(0.02, 0.07 + 0.235, 0).applyMatrix4(sub.matrix); group.userData.ctrlPt = hTop; // the hand at the handle's top, to lift it out
+}
+NEWK.add('infseat'); Object.assign(NEWGEO, { infseat: infseatGeo }); DETAIL.infseat = [MAT_ROW];
 /* first class: one wide seat in its own suite. A high shell round it, a side console with a lamp on my right, an ottoman in front
    (it doubles as the foot of the bed), a big screen on the suite's front wall; on Play the seat goes into a flat bed is too much: the back reclines further */
 const PLANEF = { sw: 0.58, seat: 0.45, cd: 0.5, rec: 0.3, back: 0.88, leg: 0.45 }; // the back 88 cm (its top about 1.27 m up, the head pillow at the head)
