@@ -154,7 +154,7 @@ button { cursor: pointer; }
 .det .dimrow.dcolrow input.detcol::-moz-color-swatch { border: 0; border-radius: 0; }
 .det .dimrow.dcolrow input.dethex { width: 100%; box-sizing: border-box; height: 28px; padding: 0 4px; font-size: 12.5px; font-variant-numeric: tabular-nums; text-transform: uppercase; min-width: 0; }
 .det .dimrow.opt { row-gap: 5px; padding: 6px 0 4px; }
-.scenex { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; margin: 8px 0 0; padding-bottom: 8px; font-size: 12px; min-width: 0; } .scenex[hidden] { display: none; } .scenex .scenchips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; } .scenex .scenchips::-webkit-scrollbar { display: none; } .scenex .chip { font-size: 12px; padding: 5px 9px; white-space: nowrap; flex: none; }
+.scenex { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 6px; margin: 6px 0 0; padding-bottom: 6px; font-size: 12px; line-height: 1.5; min-width: 0; color: var(--muted, #8a8a8a); } .scenex .scenchips .chip { all: unset; cursor: pointer; font-size: 12px; color: inherit; white-space: nowrap; } .scenex .scenchips .chip:hover { color: var(--ink); text-decoration: underline; } .scenex .scenchips .chip + .chip::before { content: '·'; margin: 0 6px; color: #c4c4c4; } #popProduct .popbd > .scenex { margin: -2px 2px 2px; } /* examples: small grey sentences under the field, tap one to try it */ .scenex[hidden] { display: none; } .scenex .scenchips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; } .scenex .scenchips::-webkit-scrollbar { display: none; } .scenex .chip { font-size: 12px; padding: 5px 9px; white-space: nowrap; flex: none; }
 .scenbox { display: flex; align-items: center; gap: 8px; width: 100%; margin: 0 0 10px; padding: 10px 12px; border: 1px solid #d9531a; background: #fff6f1; color: var(--ink); font: inherit; font-size: 13px; text-align: left; cursor: pointer; } .scenbox b { flex: 1; font-weight: 600; } .scenbox .scenk { color: #d9531a; } .scenbox:hover { background: #ffeee4; }
 .det .dimrow.noeff { opacity: 0.38; } .det .dimrow.noeff * { cursor: not-allowed; } /* changes nothing on this product */
 .subrow { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line, #e5e5e5); } .subrow input[type=range] { width: 100%; }
@@ -542,7 +542,7 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 .tsearch input { flex: 1 1 auto; min-width: 0; height: 26px; padding: 0 0 2px; border: 0; border-bottom: 1px solid var(--mute); border-radius: 0; background: none; font: 400 13px var(--font-body); color: var(--ink); }
 .tsearch input::placeholder { color: var(--mute); }
 .tsearch input:focus { outline: none; border-bottom-color: var(--ink); }
-.tsearch input::-webkit-search-cancel-button { opacity: 0.5; }
+.tsearch input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; width: 14px; height: 14px; margin: 0 4px 0 6px; cursor: pointer; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 3l8 8M11 3l-8 8' stroke='%23888' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center / 14px no-repeat; } /* a plain grey cross, never the browser's blue one */
 
 /* ---- side columns ---- */
 .col-l, .col-r { display: flex; flex-direction: column; }
@@ -1892,7 +1892,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
               <div class="pstick">
                 <div class="label exrow"><span class="exl"><span id="presetCount"></span> <span class="muted">· <span data-en="point at one to preview it">마우스를 올리면 미리 보여요</span></span></span><span class="exacts"><button type="button" class="reset" id="chipView"></button><button type="button" class="reset" id="grpToggle"></button><span class="pstep"><button type="button" class="reset" id="pprevPrev" aria-label="이전 제품" data-en-aria="Previous product" title="이전 제품" data-en-title="Previous product">‹</button><button type="button" class="reset" id="pprevNext" aria-label="다음 제품" data-en-aria="Next product" title="다음 제품" data-en-title="Next product">›</button></span></span></div>
                 <div class="pprev empty" id="pprev"><img id="pprevImg" alt="" aria-hidden="true"><div class="pprev-t"><b id="pprevName"></b><span id="pprevSize"></span><span class="muted" id="pprevHint" data-en="Point at a product to preview it">제품에 마우스를 올리면 미리 보여요</span><span class="muted" id="pprevHintT" data-en="Tap a product to choose it">제품을 누르면 여기 보여요</span></div></div>
-                <div class="scenex" id="scenEx"><span class="muted" data-en="Try:">예:</span><div class="scenchips"></div></div>
+                <div class="scenex" id="scenEx"><span class="muted" data-en="e.g.">예)</span><div class="scenchips"></div></div>
               </div>
               
               <button type="button" class="scenbox" id="scenBox" hidden><span class="muted" data-en="Set it all up">한 번에 맞추기</span> <b id="scenTxt"></b> <span class="scenk" aria-hidden="true">↵</span></button>
@@ -22684,7 +22684,7 @@ function scenApply(sc) {
   refresh({ rebuild: true, refit: true }); commit();
   $('presetQ').value = ''; presetSearch(); $('presetQ').blur(); if (typeof closePop === 'function') closePop();
 }
-const SC_EX = [['휠체어 사용자가 전자레인지', 'Wheelchair user at a microwave'], ['어린이가 세면대에서', 'Child at a washbasin'], ['할머니 지팡이', 'Grandma with a cane'], ['아이 자전거', 'Kid on a bike'], ['남자 185cm 2층 침대', 'Man 185cm, loft bed'], ['노인 변기', 'Older person, toilet'], ['여자 캐리어 기내용', 'Woman with a cabin suitcase'], ['휠체어 엘리베이터 버튼', 'Wheelchair user, lift button']];
+const SC_EX = [['어린이가 런닝머신에 올라가면', 'A child steps on a treadmill'], ['휠체어 사용자가 전자레인지 쓰면', 'A wheelchair user at a microwave'], ['할머니가 지팡이 짚으면', 'Grandma with a cane'], ['키 큰 남자가 책상에서 일하면', 'A tall man working at a desk'], ['아이가 세면대에서 손 씻으면', 'A child washing hands at a basin'], ['여자가 기내용 캐리어 끌면', 'A woman pulling a cabin suitcase']];
 function scenExBuild() { const ex = $('scenEx'); if (!ex) return; const c = ex.querySelector('.scenchips'); c.innerHTML = ''; for (const [ko, en] of SC_EX) { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = L(ko, en); b.addEventListener('click', () => { $('presetQ').value = L(ko, en); presetSearch(); const sc = scenParse($('presetQ').value); if (sc && sc.ready) scenApply(sc); }); c.append(b); } }
 function presetSearch() {
   const sc = scenParse($('presetQ').value); scenShow(sc);
@@ -24240,7 +24240,7 @@ APP.dataset.mtab = 'prod';
   };
   window.matchMedia('(max-width: 860px)').addEventListener('change', place); place();
   /* the product list covers the whole phone screen, so while it is open the search box goes with it, at its top */
-  const inList = () => { if (!window.matchMedia('(max-width: 860px)').matches || $('popProduct').hidden) return; const bd = $('popProduct').querySelector('.popbd'); if (srch.parentNode !== bd) { bd.prepend(srch); $('presetQ').focus({ preventScroll: true }); } };
+  const inList = () => { if (!window.matchMedia('(max-width: 860px)').matches || $('popProduct').hidden) return; const bd = $('popProduct').querySelector('.popbd'); if (srch.parentNode !== bd) { bd.prepend(srch); if ($('scenEx')) srch.after($('scenEx')); $('presetQ').focus({ preventScroll: true }); } };
   $('presetQ').addEventListener('focus', () => requestAnimationFrame(inList));
   $('presetQBtn').addEventListener('click', () => requestAnimationFrame(inList));
   new MutationObserver(() => { if ($('pops').hidden) place(); }).observe($('pops'), { attributes: true, attributeFilter: ['hidden'] });

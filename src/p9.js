@@ -76,7 +76,7 @@ APP.dataset.mtab = 'prod';
   };
   window.matchMedia('(max-width: 860px)').addEventListener('change', place); place();
   /* the product list covers the whole phone screen, so while it is open the search box goes with it, at its top */
-  const inList = () => { if (!window.matchMedia('(max-width: 860px)').matches || $('popProduct').hidden) return; const bd = $('popProduct').querySelector('.popbd'); if (srch.parentNode !== bd) { bd.prepend(srch); $('presetQ').focus({ preventScroll: true }); } };
+  const inList = () => { if (!window.matchMedia('(max-width: 860px)').matches || $('popProduct').hidden) return; const bd = $('popProduct').querySelector('.popbd'); if (srch.parentNode !== bd) { bd.prepend(srch); if ($('scenEx')) srch.after($('scenEx')); $('presetQ').focus({ preventScroll: true }); } };
   $('presetQ').addEventListener('focus', () => requestAnimationFrame(inList));
   $('presetQBtn').addEventListener('click', () => requestAnimationFrame(inList));
   new MutationObserver(() => { if ($('pops').hidden) place(); }).observe($('pops'), { attributes: true, attributeFilter: ['hidden'] });

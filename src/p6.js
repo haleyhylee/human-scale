@@ -138,7 +138,7 @@ function scenApply(sc) {
   refresh({ rebuild: true, refit: true }); commit();
   $('presetQ').value = ''; presetSearch(); $('presetQ').blur(); if (typeof closePop === 'function') closePop();
 }
-const SC_EX = [['휠체어 사용자가 전자레인지', 'Wheelchair user at a microwave'], ['어린이가 세면대에서', 'Child at a washbasin'], ['할머니 지팡이', 'Grandma with a cane'], ['아이 자전거', 'Kid on a bike'], ['남자 185cm 2층 침대', 'Man 185cm, loft bed'], ['노인 변기', 'Older person, toilet'], ['여자 캐리어 기내용', 'Woman with a cabin suitcase'], ['휠체어 엘리베이터 버튼', 'Wheelchair user, lift button']];
+const SC_EX = [['어린이가 런닝머신에 올라가면', 'A child steps on a treadmill'], ['휠체어 사용자가 전자레인지 쓰면', 'A wheelchair user at a microwave'], ['할머니가 지팡이 짚으면', 'Grandma with a cane'], ['키 큰 남자가 책상에서 일하면', 'A tall man working at a desk'], ['아이가 세면대에서 손 씻으면', 'A child washing hands at a basin'], ['여자가 기내용 캐리어 끌면', 'A woman pulling a cabin suitcase']];
 function scenExBuild() { const ex = $('scenEx'); if (!ex) return; const c = ex.querySelector('.scenchips'); c.innerHTML = ''; for (const [ko, en] of SC_EX) { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = L(ko, en); b.addEventListener('click', () => { $('presetQ').value = L(ko, en); presetSearch(); const sc = scenParse($('presetQ').value); if (sc && sc.ready) scenApply(sc); }); c.append(b); } }
 function presetSearch() {
   const sc = scenParse($('presetQ').value); scenShow(sc);
