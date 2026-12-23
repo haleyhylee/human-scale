@@ -78,17 +78,17 @@ module.exports = async (req, res) => {
       const [code, prod] = await redis([['EXISTS', `sc:code:${id}`], ['GET', `sc:ogt:${id}`]]);
       const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
       const site = 'https://human-scale.vercel.app', to = code ? `/?scene=${id}` : '/';
-      const title = esc(prod ? `${prod} · Human — Scale` : 'Human — Scale'), desc = esc(code ? '사람을 기준으로 본 이 장면을 그대로 열어요 · Open this scene as it was set up' : '사람을 기준으로 제품 크기를 확인하기');
+      const title = esc(prod ? `${prod} · Human Scale` : 'Human Scale'), desc = esc(code ? '사람을 기준으로 본 이 장면을 그대로 열어요 · Open this scene as it was set up' : '사람을 기준으로 제품 크기를 확인하기');
       const img = code ? `${site}/api/scenes?og=${id}` : `${site}/og-image.png?v=3`;
       res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.setHeader('Cache-Control', 'public, s-maxage=300');
       return res.status(200).send(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${title}</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${desc}">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Human — Scale"><meta property="og:url" content="${site}/s/${id}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Human Scale"><meta property="og:url" content="${site}/s/${id}">
 <meta property="og:title" content="${title}"><meta property="og:description" content="${desc}">
 <meta property="og:image" content="${img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${title}"><meta name="twitter:image" content="${img}">
 <meta http-equiv="refresh" content="0;url=${to}"><link rel="canonical" href="${site}${to}"></head>
-<body><script>location.replace(${JSON.stringify(to)})</script><a href="${to}">Human — Scale</a></body></html>`);
+<body><script>location.replace(${JSON.stringify(to)})</script><a href="${to}">Human Scale</a></body></html>`);
     }
     if (req.method === 'GET') { res.setHeader('Cache-Control', 'public, s-maxage=20, stale-while-revalidate=60'); return res.status(200).json({ items: await list(String(req.query?.sort || '')) }); } // the list served from the edge for 20 s: fewer calls
 

@@ -1,7 +1,8 @@
-<title>Human Scale</title>
+<title>Human Scale — 3D 인체 치수·유니버설 디자인 비교 도구</title>
 
-<meta property="og:title" content="Human Scale · Check product size against people">
-<meta property="og:description" content="A 3D online mock-up for checking a product's size against real people · 사람을 기준으로 제품 크기를 확인하기">
+<meta property="og:title" content="Human Scale — 3D 인체 치수·유니버설 디자인 비교 도구">
+<meta property="og:site_name" content="Human Scale">
+<meta property="og:description" content="성인·어린이·고령자·휠체어 사용자 옆에 제품을 실제 크기로 놓고 잡기·누르기·열기·앉기와 도달 범위를 확인해요 · Check grip, reach, opening and seating against real people, in the browser.">
 <meta property="og:type" content="website">
 <link rel="canonical" href="https://human-scale.vercel.app/">
 <script>/* visitor counts (Vercel Web Analytics): only on the Vercel site, not on GitHub Pages or a local copy */
@@ -10,6 +11,8 @@ if (!/github\.io$|^localhost$|^127\.|^$/.test(location.hostname)) { window.va = 
 <meta property="og:image" content="https://human-scale.vercel.app/og-image.png?v=3">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Human Scale — 3D 인체 치수·유니버설 디자인 비교 도구">
+<meta name="twitter:description" content="성인·어린이·고령자·휠체어 사용자 옆에 제품을 실제 크기로 놓고 잡기·누르기·열기·앉기와 도달 범위를 확인해요 · Check grip, reach, opening and seating against real people, in the browser.">
 <meta name="twitter:image" content="https://human-scale.vercel.app/og-image.png?v=3">
 
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1585,6 +1588,7 @@ body:has(.tippop:not([hidden])) .coach { visibility: hidden; } /* no tip over th
   .cmpchip i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; opacity: 0.45; }
   .cmpchip[aria-pressed="true"] { border-color: currentColor; font-weight: 600; }
   .cmpchip[aria-pressed="true"] i { opacity: 1; box-shadow: 0 0 0 2px rgba(0,0,0,0.08); }
+.seo-intro { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; } /* the page in words, for screen readers and search engines */
 </style>
 
 <div class="coffee" id="coffee" role="status" hidden>
@@ -1637,6 +1641,16 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
     </div>
   </div>
 </div>
+<section class="seo-intro" aria-labelledby="seoIntroH">
+  <h2 id="seoIntroH">3D 인체 치수·유니버설 디자인 비교 도구</h2>
+  <p>Human Scale은 제품을 실제 크기로 사람 옆에 놓아 보는 웹 도구예요. 성인 여성·남성, 청소년, 어린이, 고령자, 휠체어 사용자, 저신장 성인 3D 모델로 키와 손 크기를 바꿔 가며 확인할 수 있어요.</p>
+  <ul>
+    <li>잡기·누르기·열기·앉기 동작을 재생하고 도달 범위와 사용성 확인 결과를 봐요.</li>
+    <li>가구·가전·주방·공공시설 등 400여 개 제품 예시와 실제 제품 크기를 겹쳐 비교해요.</li>
+    <li>장면을 짧은 코드나 링크로 공유하고, Rhino(.3dm)·OBJ·STL로 내보내요.</li>
+  </ul>
+  <p lang="en">Human Scale is a free browser tool for checking a product at real size against 3D people — adults, children, older people and wheelchair users — with grip, press, open and sit motions, reach checks, short share codes and Rhino export.</p>
+</section>
 <div class="app hs2" id="app">
   <!-- ===== top bar ===== -->
   <header class="cell tl">
