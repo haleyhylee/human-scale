@@ -7322,6 +7322,7 @@ function holdAt(plan, Xp, Yp, Zp, pp, at) { // the hand that puts product point 
   Mh.decompose(W, q, new V3()); return { q, W };
 }
 const MICT = { u: 0.8, f: 0.6 };
+const WALKT = { u: 0.8, f: 0.45, s: 0.3, d: 0.08 }; // a radio at the mouth: its lean (up, forward, out) and how far in front of the lips
 const SHAVE = { d: 0.4, f: 0.44 }; // the jaw point (fractions of the head height: down from its centre, forward), how far the shaver's head leans onto the skin
 /* the skin on the jaw (body frame), found on the head itself: a ray in from the side at that height and depth; its outward normal */
 function jawSkin(P, up, fwd, side, d) {
@@ -7353,8 +7354,8 @@ function showGoal(plan, P) {
     const at = new V3(sh.x * b.x, sh.y, sh.z).addScaledVector(UP, b.up * k).addScaledVector(fwd, b.fw * k);
     return holdAt(plan, Xp, Yp, Zp, new V3(0, g0.y, -D3.D / 2), at); }
   if (S.look === 'walkie') { // a radio held by its lower end up in front of the mouth: upright, its front (speaker and mic) turned to the face, a hand's width off it, to listen and talk
-    const Yp = UP.clone().addScaledVector(fwd, -0.12).normalize(), Zp = fwd.clone().negate().addScaledVector(Yp, fwd.dot(Yp)).normalize().addScaledVector(side, 0.25).normalize(), Xp = new V3().crossVectors(Yp, Zp).normalize(), Z2 = new V3().crossVectors(Xp, Yp);
-    const at = mouthPoint(P).addScaledVector(fwd, 0.06).addScaledVector(side, 0.025).addScaledVector(up, 0.004 * o);
+    const Yp = UP.clone().multiplyScalar(WALKT.u).addScaledVector(fwd, WALKT.f).addScaledVector(side, WALKT.s).normalize(), Zp = fwd.clone().negate().addScaledVector(Yp, fwd.dot(Yp)).normalize().addScaledVector(side, 0.2).normalize(), Xp = new V3().crossVectors(Yp, Zp).normalize(), Z2 = new V3().crossVectors(Xp, Yp); // tipped forward and out, square to a forearm rising to the mouth, so the wrist stays straight
+    const at = mouthPoint(P).addScaledVector(fwd, WALKT.d).addScaledVector(side, 0.03).addScaledVector(up, -0.01 + 0.004 * o);
     return holdAt(plan, Xp, Yp, Z2, new V3(0, D3.H * 0.62 * 0.68, 0), at);
   }
   if (S.look === 'mic') { // the grille just off the lips, the mic tipped up toward them, nodding a little as one sings
