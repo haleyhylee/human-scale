@@ -729,21 +729,25 @@ PEN.nmH = new THREE.MeshNormalMaterial({ side: THREE.DoubleSide }); PEN.nmH.dept
 PEN.nmH.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace(/}\s*$/, '\tgl_FragColor.a = 0.5;\n}'); };
 function penMarkHead(rt) { const h = R.head; if (!h || !h.visible || !human.visible) return; const m = h.material, ac = renderer.autoClear; h.material = PEN.nmH; renderer.autoClear = false; renderer.setRenderTarget(rt); renderer.render(h, cam); renderer.autoClear = ac; h.material = m; }
 PEN.mat = new THREE.ShaderMaterial({
-  uniforms: { tN: { value: null }, tD: { value: null }, tN2: { value: null }, tD2: { value: null }, ghost: { value: 0 }, res: { value: new THREE.Vector2(1, 1) }, near: { value: 0.1 }, far: { value: 100 }, ortho: { value: 0 }, px: { value: 1 }, thick: { value: 1 }, wt: { value: 1 }, clear: { value: 0 }, paper: { value: new THREE.Color(0xffffff) }, bg: { value: new THREE.Color(0xf3f3f1) }, ink: { value: new THREE.Color(0x7c7f85) } },
+  uniforms: { tN: { value: null }, tD: { value: null }, tN2: { value: null }, tD2: { value: null }, ghost: { value: 0 }, res: { value: new THREE.Vector2(1, 1) }, near: { value: 0.1 }, far: { value: 100 }, ortho: { value: 0 }, px: { value: 1 }, thick: { value: 1 }, wt: { value: 1 }, clear: { value: 0 }, paper: { value: new THREE.Color(0xffffff) }, bg: { value: new THREE.Color(0xf3f3f1) }, ink: { value: new THREE.Color(0x55585e) } },
   vertexShader: 'void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }',
   fragmentShader: `
     precision highp float; precision highp sampler2D; // phones sample textures at low precision unless told: the depth came back in coarse steps, drawn as contour lines
     uniform sampler2D tN; uniform sampler2D tD; uniform sampler2D tN2; uniform sampler2D tD2; uniform float ghost; uniform vec2 res; uniform float near, far, ortho, px, thick, wt, clear; uniform vec3 paper, bg, ink;
     float lin(float d) { if (ortho > 0.5) return near + d * (far - near); float z = d * 2.0 - 1.0; return 2.0 * near * far / (far + near - z * (far - near)); }
+    bool isMan(float a) { return a > 0.999 || a < 0.55; } // the person: its body (one) or its head pass (one half)
     float edgeAt(sampler2D TN, sampler2D TD, vec2 uv, vec2 o, float d0, float l0, vec3 n0, float crease) {
       float da = texture2D(TD, uv + o).x, db = texture2D(TD, uv - o).x;
       if (!(da < 1.0)) return 1.0; // the outline sits on the object's own edge pixel
       float la = lin(da), st = la - l0, slope = db < 1.0 ? l0 - lin(db) : 0.0;
-      float soft = texture2D(TN, uv).a < 0.75 ? 1.0 : 0.0; // the head: a finer step in depth counts
-      float e = (st - max(slope, 0.0) > mix(0.025, 0.012, soft) * l0 + 1.5 * abs(slope)) ? 1.0 : 0.0; // the near side of a real jump in depth: further than the surface's own slope carries it
       float id0 = texture2D(TN, uv).a, ida = texture2D(TN, uv + o).a;
-      if (id0 > 0.76 && ida > 0.76 && max(id0, ida) < 0.999 && abs(ida - id0) > 0.002 && (st > 0.002 * l0 || (crease > 0.5 && st > -0.002 * l0))) e = 1.0; // where one product part meets another: on the nearer one (flush: on one side only); not against the person, where worn things lie in the skin
-      if (crease > 0.5 && abs(st - slope) < 0.006 * l0) { vec3 na = texture2D(TN, uv + o).xyz * 2.0 - 1.0; e = max(e, mix(smoothstep(0.3, 0.4, 1.0 - dot(n0, na)), smoothstep(0.3, 0.42, 1.0 - dot(n0, na)), soft)); } // a sharp turn of the surface, drawn on one side only
+      float soft = id0 < 0.55 ? 1.0 : 0.0; // the head: a finer step in depth counts
+      float thr = mix(0.025, 0.012, soft) * l0 + 1.5 * abs(slope);
+      float e = smoothstep(0.8, 1.2, (st - max(slope, 0.0)) / thr); // the near side of a real jump in depth: further than the surface's own slope carries it; eased across the threshold so a line near it does not break into dashes
+      float fz = abs(n0.z), past = st - 3.0 * max(slope, 0.0); if (past > 0.003 * l0) e = max(e, smoothstep(0.36, 0.18, fz) * smoothstep(0.003, 0.008, past / l0)); // a silhouette with something close behind it: the near surface turned edge-on
+      if (abs(ida - id0) > 0.002 && st > 0.0015 * l0) { bool m0 = isMan(id0), ma = isMan(ida); if (m0 != ma) e = max(e, smoothstep(0.0015, 0.004, st / l0)); } // the person against the product (a hand round a handle, a cup at the lips): on the nearer one; flush (a strap lying in the skin) draws nothing
+      if (id0 > 0.76 && ida > 0.76 && max(id0, ida) < 0.999 && abs(ida - id0) > 0.002 && (st > 0.002 * l0 || (crease > 0.5 && st > -0.002 * l0))) e = 1.0; // where one product part meets another: on the nearer one (flush: on one side only)
+      if (crease > 0.5 && abs(st - slope) < 0.006 * l0) { vec3 na = texture2D(TN, uv + o).xyz * 2.0 - 1.0; e = max(e, mix(smoothstep(0.28, 0.42, 1.0 - dot(n0, na)), smoothstep(0.28, 0.44, 1.0 - dot(n0, na)), soft)); } // a sharp turn of the surface, drawn on one side only
       return e;
     }
     float edges(sampler2D TN, sampler2D TD, vec2 uv, vec2 s, out float d0) {
@@ -808,7 +812,7 @@ function drawScene(live) {
   penIds(false);
   if (hpen) { hg.setAttribute('normal', hg.userData.baseN); hg.setAttribute('position', hg.userData.baseP); }
   renderer.setRenderTarget(null); renderer.setClearColor(0x000000, 0); scene.overrideMaterial = null; scene.background = bg; matMesh.visible = fv; ceiling.visible = cv; ceilLines.visible = true; groundLine.visible = gv; renderer.shadowMap.enabled = sh;
-  const u = PEN.mat.uniforms; u.tN.value = PEN.rt.texture; u.tD.value = PEN.rt.depthTexture; u.ghost.value = gh ? 1 : 0; u.tN2.value = gh ? PEN.rt2.texture : PEN.rt.texture; u.tD2.value = gh ? PEN.rt2.depthTexture : PEN.rt.depthTexture; u.res.value.set(sz.x, sz.y); u.near.value = cam.near; u.far.value = cam.far; u.ortho.value = cam.isOrthographicCamera ? 1 : 0; u.px.value = 1; u.clear.value = bg ? 0 : 1; { const w = 0.7 * renderer.getPixelRatio() * ss; u.thick.value = Math.max(w - 1, 0); u.wt.value = Math.min(w, 1); } /* lines 0.7 screen px wide at any density: device pixels past the first spread fainter, under one pixel the line is drawn lighter */ penInk(u); if (bg && bg.isColor) u.bg.value.copy(bg).convertLinearToSRGB(); // the shader writes straight to the screen: the background in screen colour, so it stays as it was // a 1-device-pixel line at any screen density
+  const u = PEN.mat.uniforms; u.tN.value = PEN.rt.texture; u.tD.value = PEN.rt.depthTexture; u.ghost.value = gh ? 1 : 0; u.tN2.value = gh ? PEN.rt2.texture : PEN.rt.texture; u.tD2.value = gh ? PEN.rt2.depthTexture : PEN.rt.depthTexture; u.res.value.set(sz.x, sz.y); u.near.value = cam.near; u.far.value = cam.far; u.ortho.value = cam.isOrthographicCamera ? 1 : 0; u.px.value = 1; u.clear.value = bg ? 0 : 1; { const w = 1.0 * renderer.getPixelRatio() * ss; u.thick.value = Math.max(w - 1, 0); u.wt.value = Math.min(w, 1); } /* lines 0.7 screen px wide at any density: device pixels past the first spread fainter, under one pixel the line is drawn lighter */ penInk(u); if (bg && bg.isColor) u.bg.value.copy(bg).convertLinearToSRGB(); // the shader writes straight to the screen: the background in screen colour, so it stays as it was // a 1-device-pixel line at any screen density
   renderer.setRenderTarget(out); renderer.render(PEN.scene, PEN.cam); renderer.setRenderTarget(null);
   if (cam.near !== n0) { cam.near = n0; cam.updateProjectionMatrix(); }
   if (out) { PEN.hqSig = live ? PEN.sig : null; penShow(); }
