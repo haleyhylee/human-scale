@@ -1970,7 +1970,7 @@ function stadiumShape(w, d) { // drawn as points with no repeated corner: a repe
 const stadiumPlate = (w, d, t, bev = 0, seg = 3) => new THREE.ExtrudeGeometry(stadiumShape(Math.max(w - 2 * bev, 0.0004), Math.max(d - 2 * bev, 0.0004)), { depth: Math.max(t - 2 * bev, 0.0001), bevelEnabled: bev > 0, bevelThickness: bev, bevelSize: bev, bevelSegments: seg, curveSegments: 48 }).translate(0, bev, bev);
 const tubeAlong = (pts, r, seg = 40) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), seg, r, 10, false);
 const bagMat = () => (dv('mat') === 'leather' ? mats.leather : mats.foam);
-const BAG_DROP = { tote: 0.15, hobo: 0.22, shopbag: 0.12, brief: 0.045, kbell: -0.006 }; // how far the handle rises over the bag (m, at 100%)
+const BAG_DROP = { tote: 0.15, hobo: 0.22, shopbag: 0.12, brief: 0.045, kbell: -0.006, trashbag: -0.03 }; // how far the handle rises over the bag (m, at 100%)
 const kbTube = () => Math.max(0.012, (S.w / 1000) * (S.scale || 1) * 0.085); // a kettlebell's handle radius (scaled)
 const bagDrop = () => S.look === 'iron' ? -0.015 : (S.look === 'brief' && S.style === 'kelly' && S.place !== 'back' ? 0.07 : S.look === 'brief' && S.style === 'box' && S.place !== 'back' ? 0.085 : S.look === 'kbell' && S.place !== 'back' ? -kbTube() / (S.scale || 1) : (S.place === 'back' ? { tote: 0.27, hobo: 0.25 } : BAG_DROP)[S.look] || 0); // the strap rises higher to go over a shoulder
 const bagTop = () => (S.h / 1000 + bagDrop()) * S.scale; // from its bottom up to where the hand (or the shoulder) holds the handles
@@ -5241,19 +5241,31 @@ function loungeFrame(W, D, H) {
 function carseatGeo(group, W, D, H, M) {
   if (dv('kid') === 'on' && !carseatGeo.in) { // a child's car seat set on the car's seat: the car seat built lower and a little back in grey, the child seat on its cushion in the product colour, its seat at H
     const KH = 0.11, sub = new THREE.Group(); sub.position.set(0, -KH, -0.07); group.add(sub); carseatGeo.in = true; try { carseatGeo(sub, W, D, H, new THREE.MeshStandardMaterial({ color: 0x4a4d52, roughness: 0.9 })); } finally { carseatGeo.in = false; }
-    const own = meshIn(group), f = carseatFrame(W, D, H), dark = new THREE.MeshStandardMaterial({ color: 0x222326, roughness: 0.7 }), pad = new THREE.MeshStandardMaterial({ color: 0x3c3f45, roughness: 0.95 }), sd = D - 0.16, sz = -0.06 - sd / 2, sw = Math.min(0.44, W - 0.08);
-    const rb = (g, w, h, d, x, y, z, m, r = 0.02) => g(new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2, h / 2, d / 2) * 0.98).translate(x, y, z), m);
-    rb(own, sw * 0.9, KH - 0.03, sd, 0, H - KH + (KH - 0.03) / 2, sz, dark, 0.03); // the base on the car cushion
-    rb(own, sw, 0.04, sd, 0, H - 0.02, sz, M); rb(own, sw - 0.06, 0.012, sd - 0.04, 0, H + 0.004, sz + 0.01, pad, 0.006); // the seat shell and its padded insert
-    for (const s of [-1, 1]) rb(own, 0.035, 0.14, sd, s * (sw / 2 + 0.012), H + 0.05, sz, M); // its low side walls
-    own(new THREE.CylinderGeometry(0.008, 0.008, 0.12, 10).rotateZ(Math.PI / 2).translate(0, H - KH + 0.03, -D + 0.08), steel); // the ISOFIX bar back into the seat bight
-    const bk = new THREE.Group(); bk.position.copy(f.piv).add(new V3(0, 0.02, 0)); bk.rotation.x = -f.rec; group.add(bk); const bo = meshIn(bk); // the back, at the angle the child leans at
-    rb(bo, sw, 0.72, 0.04, 0, 0.36, 0.02, M); rb(bo, sw - 0.08, 0.6, 0.014, 0, 0.34, 0.045, pad, 0.008); // the back shell and its pad
-    for (const s of [-1, 1]) { rb(bo, 0.04, 0.42, 0.16, s * (sw / 2 - 0.005), 0.25, 0.09, M, 0.018); rb(bo, 0.03, 0.2, 0.15, s * (sw / 2 - 0.02), 0.6, 0.08, M, 0.014); } // the side wings, the head wings
-    for (const s of [-1, 1]) own(cylAt(new V3(s * 0.06, 0, 0).applyEuler(bk.rotation).add(bk.position).add(new V3(0, 0.42 * Math.cos(bk.rotation.x), 0.42 * Math.sin(-bk.rotation.x) + 0.06)), new V3(0, H + 0.02, sz + sd / 2 - 0.12), 0.006), dark); // the harness straps, shoulders to the buckle
-    rb(own, 0.04, 0.02, 0.05, 0, H + 0.02, sz + sd / 2 - 0.12, dark, 0.005); // the buckle
+    const own = meshIn(group), f = carseatFrame(W, D, H), dark = new THREE.MeshStandardMaterial({ color: 0x1f2023, roughness: 0.75 }), fab = new THREE.MeshStandardMaterial({ color: 0x34373d, roughness: 0.97 }), web = new THREE.MeshStandardMaterial({ color: 0x18191b, roughness: 0.8 });
+    const rec = f.rec, u = new V3(0, Math.cos(rec), -Math.sin(rec)), n = new V3(0, Math.sin(rec), Math.cos(rec)), b0 = f.piv.clone().add(new V3(0, 0.02, 0)).addScaledVector(n, 0.15), BL = 0.8; // the back line: up the child's back from the hips; n points forward off it
+    const at = (t, o) => b0.clone().addScaledVector(u, t * BL).addScaledVector(n, o), zf = -0.1, sw = 0.34, wt = 0.045, base = H - KH;
+    const rb = (g, w, h, d, x, y, z, m, r = 0.02) => g(new RoundedBoxGeometry(w, h, d, 4, Math.min(r, w / 2, h / 2, d / 2) * 0.98).translate(x, y, z), m);
+    const prof = (k) => { const P = (t, o) => { const q = at(t, o > 0 ? o - k : o + k); return new THREE.Vector2(q.z, q.y); }, sh = new THREE.Shape(); sh.moveTo(zf + 0.01 - k, base + 0.02 + k); sh.lineTo(zf + 0.01 - k, H + 0.035 - k); // one side of the moulded shell, seen from the side: a low front, the side wing round the hips, in at the shoulders, out again round the head, over the top and down the back (k: inset all round, for the fabric lining)
+      sh.splineThru([new THREE.Vector2(zf - 0.06 - k, H + 0.115 - k), P(0.12, 0.26), P(0.4, 0.24), P(0.58, 0.2), P(0.7, 0.28), P(0.95, 0.27), P(1.02 - k, 0.1), P(1.0 - k, -0.07), P(0.5, -0.085), P(0.08, -0.08)]); const e = at(0, -0.08 + k); sh.lineTo(e.z, base + 0.02 + k); sh.lineTo(zf + 0.01 - k, base + 0.02 + k); return sh; };
+    for (const sx of [-1, 1]) { const g = new THREE.ExtrudeGeometry(prof(0), { depth: wt - 0.024, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 4, curveSegments: 10 }); g.rotateY(-Math.PI / 2).translate(sx * (sw / 2 + wt / 2) + (wt - 0.024) / 2, 0, 0); own(g, M); // the shell's side
+      const l = new THREE.ExtrudeGeometry(prof(0.025), { depth: 0.008, bevelEnabled: true, bevelThickness: 0.005, bevelSize: 0.008, bevelSegments: 3, curveSegments: 10 }); l.rotateY(-Math.PI / 2).translate(sx * (sw / 2 - 0.006) + 0.004, 0, 0); own(l, fab); // the padded fabric lining its inner face
+      const v = new THREE.Group(); v.position.copy(at(0.3, 0.06)).add(new V3(sx * (sw / 2 + wt + 0.001), 0, 0)); v.rotation.set(-rec, sx * Math.PI / 2, 0, 'YXZ'); group.add(v); const vo = meshIn(v); for (let k = 0; k < 4; k++) vo(new RoundedBoxGeometry(0.1, 0.012, 0.004, 2, 0.002).translate(0, 0.03 * k - 0.045, 0), dark); // the side-impact vents moulded into the outer face
+      rb(own, 0.006, 0.05, 0.11, sx * (sw / 2 + wt + 0.002), H + 0.06, zf - 0.12, dark, 0.002); } // the belt guide on each side
+    { const g = new THREE.Group(); g.position.copy(b0).addScaledVector(n, -0.06); g.rotation.x = -rec; group.add(g); const go = meshIn(g); rb(go, sw + 0.02, BL * 0.95, 0.04, 0, BL * 0.475, 0, M, 0.018); // the shell's back, joining the two sides
+      rb(go, sw - 0.02, 0.5, 0.06, 0, 0.27, 0.05, fab, 0.028); rb(go, sw - 0.04, 0.24, 0.07, 0, BL * 0.82, 0.05, fab, 0.03); // the padded back and the head cushion
+      for (const sx of [-1, 1]) { rb(go, 0.05, 0.26, 0.17, sx * (sw / 2 - 0.03), BL * 0.82, 0.14, fab, 0.024); rb(go, 0.04, 0.26, 0.16, sx * (sw / 2 - 0.025), 0.2, 0.13, fab, 0.02); } // the padded head wings, the side cushions at the hips
+      } // the harness slots at the shoulders
+    rb(own, sw + 2 * wt - 0.01, KH - 0.02, D - 0.2, 0, base + (KH - 0.02) / 2 + 0.01, zf - (D - 0.2) / 2, M, 0.03); // the moulded base sat on the car cushion
+    rb(own, sw + 2 * wt + 0.01, 0.025, D - 0.17, 0, base + 0.0125, zf - (D - 0.17) / 2, dark, 0.012); // its non-slip foot
+    rb(own, sw - 0.01, 0.05, 0.34, 0, H - 0.01, zf - 0.17, fab, 0.024); // the seat cushion
+    own(new THREE.CylinderGeometry(0.007, 0.007, 0.16, 10).rotateZ(Math.PI / 2).translate(0, base + 0.03, -D + 0.09), steel); for (const sx of [-1, 1]) rb(own, 0.03, 0.03, 0.09, sx * 0.1, base + 0.03, -D + 0.12, steel, 0.006); // the ISOFIX connectors back into the seat bight
+    { const g = new THREE.Group(); g.position.set(sw / 2 + wt + 0.035, H + 0.04, zf - 0.12); group.add(g); const go = meshIn(g); go(new THREE.CylinderGeometry(0.038, 0.032, 0.09, 24, 1, true).translate(0, 0, 0), dark); go(new THREE.CylinderGeometry(0.032, 0.032, 0.006, 24).translate(0, -0.042, 0), dark); } // a cup holder clipped to the side
+    const pz = f.piv.z, shL = (sx) => new V3(sx * 0.07, H + 0.45, pz + 0.075), over = (sx) => new V3(sx * 0.072, H + 0.442, pz + 0.14), chest = (sx) => new V3(sx * 0.056, H + 0.27, pz + 0.276), buckle = new V3(0, H + 0.09, pz + 0.345), hip = (sx) => new V3(sx * (sw / 2 - 0.02), H + 0.075, pz + 0.2); // where the harness lies on a seated child of about 122 cm: over the shoulders, down the chest, round the hips
+    for (const sx of [-1, 1]) { const q = shL(sx); rb(own, 0.034, 0.014, 0.03, q.x, q.y, q.z - 0.01, web, 0.004); } // the harness slots behind the shoulders
+    for (const sx of [-1, 1]) { own(cylAt(shL(sx), over(sx), 0.007), web); own(cylAt(over(sx), chest(sx), 0.007), web); own(cylAt(chest(sx), buckle, 0.007), web); own(cylAt(hip(sx), buckle, 0.007), web); } // the five-point harness: over the shoulders, down the chest, round the hips to the buckle
+    { const c = chest(0).add(new V3(0, 0, 0.005)); rb(own, 0.12, 0.022, 0.016, c.x, c.y, c.z, M, 0.006); } rb(own, 0.05, 0.06, 0.025, buckle.x, buckle.y, buckle.z + 0.005, dark, 0.008); own(cylAt(buckle, new V3(0, H, buckle.z - 0.04), 0.009), web); // the chest clip, the buckle, the crotch strap
     return; }
-  const own = meshIn(group), f = carseatFrame(W, D, H), dark = new THREE.MeshStandardMaterial({ color: 0x2a2b2d, roughness: 0.6 }), fm = frameMat(dark), sd = D - 0.1, sz = -0.02 - sd / 2, iw = W * 0.6, bw = (W - iw) / 2;
+  const own = meshIn(group), f = carseatFrame(W, D, H), dark = new THREE.MeshStandardMaterial({ color: 0x2a2b2d, roughness: 0.6 }), fm = carseatGeo.in ? dark : frameMat(dark), sd = D - 0.1, sz = -0.02 - sd / 2, iw = W * 0.6, bw = (W - iw) / 2;
   const rb = (w, h, d, x, y, z, m, r = 0.025) => own(new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2, h / 2, d / 2) * 0.98).translate(x, y, z), m);
   rb(iw, 0.09, sd, 0, H - 0.045, sz, M); // the seat cushion
   for (const s of [-1, 1]) rb(bw, 0.13, sd * 0.92, s * (iw + bw) / 2, H - 0.02, sz - 0.02, M, 0.04); // its side bolsters
@@ -6236,7 +6248,7 @@ function handKind() {
   if (box && S.look === 'perfume') return 'palm'; // a perfume: stood on the open palm, shown, not hidden in a fist
   if (box && S.look === 'swimring') return P.W - 2 * P.D >= Math.max(S.A.chestW, S.A.hipW) + 0.01 ? 'tube' : 'box'; // too small to go on: carried in front on both palms // a swim ring or a buoy: worn round the waist, both hands holding it up from underneath
   if (box && S.look === 'pillow') return 'hug'; // a cushion: hugged to the chest // a parcel box: carried in both hands from underneath
-  if (box && (S.look === 'tote' || S.look === 'hobo' || S.look === 'shopbag' || S.look === 'brief' || S.look === 'kbell' || S.look === 'iron')) return 'hang';
+  if (box && (S.look === 'tote' || S.look === 'hobo' || S.look === 'shopbag' || S.look === 'brief' || S.look === 'kbell' || S.look === 'iron' || S.look === 'trashbag')) return 'hang';
   if (box && S.look === 'cast' && S.style === 'arm') return 'watch'; // an arm cast sits on the forearm as a watch does
   if (box && S.look === 'cutl') return 'utensil'; // a spoon, fork, knife or chopsticks: held as in eating
   if (box && (S.look === 'syringe' || S.look === 'hfan' || GRIP_LAYS[S.look])) return 'grip';

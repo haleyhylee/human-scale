@@ -453,14 +453,7 @@ DETAIL.swheel = [];
 /* a drawing tablet: a flat pad (small or medium) with an active area and side keys, or a pen display on a tilting stand; its pen beside it */
 function pentabGeo(group, W, D, H) {
   const own = meshIn(group), dk = new THREE.MeshStandardMaterial({ color: 0x1f2023, roughness: 0.6 }), cz = -D / 2, disp = S.style === 'display';
-  if (dv('remote') === 'on') { // the express-key remote on the desk to the left, under the free hand: a rounded puck with a turning dial ring and keys round it
-    const rx = -W / 2 - 0.075, rz = cz + D * 0.12, bw = 0.062, bd = 0.11, bh = 0.016, key = new THREE.MeshStandardMaterial({ color: 0x34363a, roughness: 0.5 });
-    own(new RoundedBoxGeometry(bw, bh, bd, 4, 0.012).translate(rx, bh / 2, rz), dk);
-    own(new THREE.TorusGeometry(0.017, 0.0045, 12, 40).rotateX(Math.PI / 2).translate(rx, bh + 0.002, rz - 0.022), new THREE.MeshStandardMaterial({ color: 0x55585e, roughness: 0.35, metalness: 0.5 })); // the dial ring
-    own(new THREE.CylinderGeometry(0.0095, 0.0095, 0.003, 24).translate(rx, bh + 0.0015, rz - 0.022), key); // its centre button
-    for (let i = 0; i < 6; i++) own(new RoundedBoxGeometry(0.022, 0.003, 0.012, 2, 0.002).translate(rx + (i % 2 ? 0.012 : -0.012), bh + 0.0015, rz + 0.012 + Math.floor(i / 2) * 0.015), key); // six keys in pairs
-    own(new THREE.BoxGeometry(0.008, 0.0012, 0.004).translate(rx, bh + 0.0025, rz - 0.022 - 0.017), mats.foam); // a mark on the ring
-  }
+  if (dv('remote') === 'on') ctlboxDraw(own, -W / 2 - 0.09, cz + D * 0.2, 1, dk); // the one-hand controller on the desk to the left, under the free hand
   const pen = (x, y, z, ry) => { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.set(0, ry, Math.PI / 2); group.add(g); const o = meshIn(g); o(new THREE.CylinderGeometry(0.0055, 0.006, 0.15, 16), dk); o(new THREE.ConeGeometry(0.0055, 0.016, 16).translate(0, -0.083, 0), dk); o(new RoundedBoxGeometry(0.004, 0.018, 0.003, 2, 0.001).translate(0, -0.02, 0.0062), mats.foam); };
   if (!disp) {
     kit(group, dk).box(W, H, D, 0, H / 2, cz, 0, 0.006); const aw = W * 0.72, ad = D * 0.8;
@@ -475,7 +468,7 @@ function pentabGeo(group, W, D, H) {
   { const zs = -0.03 - sd * 0.7 * Math.cos(ang), hs = 0.014 + sd * 0.7 * Math.sin(ang) - t / Math.cos(ang) + 0.004; own(new RoundedBoxGeometry(sw * 0.7, hs, 0.05, 2, 0.008).translate(0, hs / 2, zs), mats.foam); own(new RoundedBoxGeometry(sw * 0.9, 0.014, 0.025, 2, 0.005).translate(0, 0.007, -0.03), dk); } // the stand under its back, the feet at the front lip
   if (S.mode !== 'use') pen(sw * 0.35, 0.007, -0.02, 0.1); g.updateMatrix(); group.userData.ctrlPt = new V3(sw * 0.1, sd * 0.25, 0.002).applyMatrix4(g.matrix);
 }
-DETAIL.pentab = [{ k: 'remote', ko: '보조 리모컨 (다이얼)', en: 'Dial remote', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: () => (S.style === 'display' ? 'on' : 'off') }];
+DETAIL.pentab = [{ k: 'remote', ko: '보조 컨트롤러 (노브·다이얼)', en: 'Knob & dial controller', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: () => (S.style === 'display' ? 'on' : 'off') }];
 
 /* a round whirlpool tub: a wide round shell with a broad rounded rim over a recessed plinth; inside, a bench seat all round above a deeper foot well, jets in the wall and the bench riser,
    the water bubbling over them; a deck-mounted chrome arc spout running into it at the back with its two cross handles and a hand shower in its cradle; two headrest pillows, the air buttons, a grab rail and a curved two-tread step at the front */
