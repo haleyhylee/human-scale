@@ -1267,7 +1267,7 @@ let gloveL = null; // the left boxing glove, on the left fist
 function gloveStep() {
   const th = S.look === 'thunder', on = S.source === 'box' && (S.look === 'bglove' || th) && S.plan && (S.plan.kind === 'guard' || S.plan.kind === 'bang') && human.visible;
   if (!on) { if (gloveL) { gloveL.parent && gloveL.parent.remove(gloveL); gloveL = null; } return; }
-  const key = [S.look, S.w, S.d, S.h, S.persona, mats.foam.color.getHex()].join();
+  const key = [S.look, S.w, S.d, S.h, S.persona, mats.foam.color.getHex(), dv('bclose')].join();
   if (!gloveL || gloveL.userData.key !== key) { if (gloveL) gloveL.parent && gloveL.parent.remove(gloveL); gloveL = th ? new THREE.Mesh(thunderGeom(S.w / 1000 * S.scale, S.d / 1000 * S.scale, S.h / 1000 * S.scale, true), new THREE.MeshPhysicalMaterial({ color: mats.foam.color, roughness: 0.25, clearcoat: 0.6 })) : new THREE.Mesh(bgloveGeom(S.w / 1000, S.d / 1000, S.h / 1000, true), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, side: THREE.DoubleSide })); gloveL.castShadow = true; gloveL.userData.key = key; hands[1].g.add(gloveL); }
   const sc = hands[1].g.scale.x || 1; gloveL.scale.setScalar(1 / sc);
 }

@@ -385,19 +385,36 @@ function bgloveGeom(W, D, H, mirror) {
   const L = HD.palmLen, pad = clamp((W - HD.palmW) / 2, 0.012, 0.045), segs = []; // the glove is the fist itself padded out: each finger bone, the palm and the thumb, swelled and blended into one mitt
   fingerPts(HD, S.plan.hp).forEach((d, i) => { const r = i < 4 ? HD.fingers[i].r : HD.thumb.r; for (let k = 0; k + 1 < d.length; k++) segs.push([new V(d[k].x, d[k].y, d[k].z * tz), new V(d[k + 1].x, d[k + 1].y, d[k + 1].z * tz), (r[Math.min(k, r.length - 1)] || 0.008), i === 4]); });
   const palm = [new V(0, L * 0.5, 0), new V(HD.palmT / 2, L / 2, HD.palmW / 2)], c0 = new V(0, -Math.min(0.09, (H - L) * 0.45), 0), c1 = new V(0, L * 0.25, 0), cr = Math.max(HD.palmW * 0.42, HD.palmT * 0.9) + pad * 0.55;
-  const sdf = (x, y, z) => { let f = 1e9, t = 1e9; for (const [a, b, r, th] of segs) { const d = sdCone(x, y, z, a, b, r + pad, r + pad); if (th) t = Math.min(t, d); else f = sdSmin(f, d, pad * 2.6); }
+  const lace = dv('bclose') === 'lace', bk = new V(-HD.palmT * 0.3, L * 0.64, 0), bkr = new V(HD.palmT * 0.42 + pad * 1.15, L * 0.42 + pad * 0.55, HD.palmW * 0.48 + pad * 0.7), sy0 = c0.y * 0.82, sy1 = c0.y * 0.12, sc0 = new V(0, sy0, 0), sc1 = new V(0, sy1, 0);
+  const parts = (x, y, z) => { let f = 1e9, t = 1e9; for (const [a, b, r, th] of segs) { const d = sdCone(x, y, z, a, b, r + pad, r + pad); if (th) t = Math.min(t, d); else f = sdSmin(f, d, pad * 2.6); }
     f = sdSmin(f, sdEll(x, y, z, palm[0], new V(palm[1].x + pad, palm[1].y + pad * 0.6, palm[1].z + pad)), pad * 2.2); // the mitt round the fingers and palm
-    f = sdSmin(f, sdCone(x, y, z, c0, c1, cr, cr * 1.05), pad * 1.5); // the cuff up the wrist
-    return sdSmin(f, t - pad * 0.15, pad * 0.35); }; // the thumb, padded and sewn on, a crease where it joins
-  const base = new THREE.Color(mats.foam.color), white = new THREE.Color(0xf4f4f2), dark = base.clone().multiplyScalar(0.72), oc = new THREE.Color();
-  const col = (x, y, z) => { oc.copy(base); if (y < c0.y * 0.25 && y > c0.y * 0.75) oc.copy(white); /* the strap round the cuff */ else if (x > HD.palmT * 0.9 && y > L * 0.3 && y < L * 0.95 && Math.abs(z) < HD.palmW * 0.35) oc.copy(dark); /* the grip bar inside the curled fingers */ return oc.getHex(); };
+    f = sdSmin(f, sdEll(x, y, z, bk, bkr), pad * 2); // the thick striking pad over the knuckles and the back of the hand
+    f = sdSmin(f, Math.max(sdCone(x, y, z, c0, c1, cr, cr * 1.05), c0.y - y), pad * 1.5); // the cuff up the wrist, open at its end
+    const st = 1e9;
+    return { f, t: t - pad * 0.3, st }; };
+  const sdf = (x, y, z) => { const q = parts(x, y, z); return Math.min(sdSmin(q.f, q.t, pad * 0.18), q.st); }; // the thumb padded and sewn on with a deep crease; the strap a layer over the cuff
+  const base = new THREE.Color(mats.foam.color), white = new THREE.Color(0xf4f4f2), dark = base.clone().multiplyScalar(0.62), seam = base.clone().multiplyScalar(0.45), oc = new THREE.Color();
+  const col = (x, y, z) => { const q = parts(x, y, z); oc.copy(base);
+    if (Math.abs(q.f - q.t) < 0.003) oc.copy(seam); // the seam round the thumb
+    else if (x > HD.palmT * 0.9 && y > L * 0.3 && y < L * 0.95 && Math.abs(z) < HD.palmW * 0.35) oc.copy(dark); // the grip bar inside the curled fingers
+    return oc.getHex(); };
   const lo = new V(-HD.palmT / 2 - pad, c0.y - cr, -HD.palmW / 2 - pad), hi = new V(HD.palmT / 2 + pad, L + pad, HD.palmW / 2 + pad); // the box round every finger joint, the palm and the cuff, with room for the padding: nothing of the fist cut open at its edge
   for (const [a, b, r] of segs) for (const q of [a, b]) { lo.min(q.clone().addScalar(-(r + pad))); hi.max(q.clone().addScalar(r + pad)); }
   lo.min(new V(-cr, c0.y - cr, -cr)); hi.max(new V(cr, c1.y, cr)); lo.addScalar(-pad * 1.5 - 0.01); hi.addScalar(pad * 1.5 + 0.01);
-  return sdfMesh(sdf, col, lo, hi, 0.0045);
+  const out = [sdfMesh(sdf, col, lo, hi, 0.0045).toNonIndexed()], put = (g, hex) => { g = g.index ? g.toNonIndexed() : g; g.computeVertexNormals(); const c = new THREE.Color(hex), a = new Float32Array(g.attributes.position.count * 3); for (let i = 0; i < a.length; i += 3) a.set([c.r, c.g, c.b], i); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); out.push(g); };
+  const ring = (r0, r1, ya, yb, p0 = 0, pl = Math.PI * 2, n = 40) => new THREE.LatheGeometry([new THREE.Vector2(r0, ya), new THREE.Vector2(r1, ya + 0.0015), new THREE.Vector2(r1, yb - 0.0015), new THREE.Vector2(r0, yb)], n, p0, pl);
+  put(new THREE.TorusGeometry(cr * 1.0 + 0.001, 0.0035, 8, 40).rotateX(Math.PI / 2).translate(0, c0.y + 0.002, 0), 0xf4f4f2); // the white binding round the open end of the cuff
+  if (!lace) { const r0 = cr * 1.02, r1 = cr * 1.02 + 0.005; put(ring(r0, r1, sy0, sy1), 0xf4f4f2); put(ring(r1 - 0.001, r1 + 0.004, sy0 + 0.003, sy1 - 0.003, mirror ? Math.PI * 0.35 : Math.PI * 0.15, Math.PI * 0.5, 16), 0xe2e2de); // the hook-and-loop strap wrapped round the cuff, and its flap lapped over it
+  }
+  else { const n = 5, ya = c0.y + 0.012, yb = c1.y - 0.004, a0 = 0.42, rr = cr * 1.035, P = (a, y) => new V(Math.cos(a) * rr, y, Math.sin(a) * rr); // laces up the palm side of the cuff, eyelets either side
+    for (let k = 0; k <= n; k++) { const y = ya + (yb - ya) * k / n; for (const a of [-a0, a0]) put(new THREE.TorusGeometry(0.0028, 0.0011, 6, 12).rotateY(Math.PI / 2 - a).translate(P(a, y).x, y, P(a, y).z), 0xc9c9c4);
+      if (k < n) { const y2 = ya + (yb - ya) * (k + 1) / n; for (const [a, b] of [[-a0, a0], [a0, -a0]]) { const A = P(a, y), B = P(b, y2), m = A.clone().add(B).multiplyScalar(0.5).multiplyScalar(1.02); put(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(A, m, B), 8, 0.0014, 5), 0xf4f4f2); } } }
+    const T = P(0, yb + 0.004); put(new THREE.TorusGeometry(0.008, 0.0013, 6, 16).translate(T.x, T.y + 0.006, T.z), 0xf4f4f2); } // tied off in a bow at the top
+  let n = 0; out.forEach((g) => (n += g.attributes.position.count)); const P3 = new Float32Array(n * 3), N3 = new Float32Array(n * 3), C3 = new Float32Array(n * 3); let o = 0; for (const g of out) { P3.set(g.attributes.position.array, o * 3); N3.set(g.attributes.normal.array, o * 3); C3.set(g.attributes.color.array, o * 3); o += g.attributes.position.count; }
+  const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.BufferAttribute(P3, 3)); G.setAttribute('normal', new THREE.BufferAttribute(N3, 3)); G.setAttribute('color', new THREE.BufferAttribute(C3, 3)); return G;
 }
 function bgloveGeo(group, W, D, H) { const own = meshIn(group); BGL_PUNCH = 0; group.userData.canopy = { a: 0, dur: 0.8, afterReach: true, set(e) { BGL_PUNCH = e >= (this.le ?? 0) ? Math.sin(Math.PI * e) ** 1.5 : 0; this.le = e; } }; /* Play: the straight right goes out and comes back (only on the way in, not again when Play is undone) */ own(bgloveGeom(W, D, H, false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, side: THREE.DoubleSide })); } // the right glove; the left is put on the left fist each frame
-DETAIL.bglove = [];
+DETAIL.bglove = [MAT_ROW, { k: 'bclose', ko: '여밈', en: 'Closure', opts: [['velcro', '벨크로', 'Hook-and-loop'], ['lace', '끈', 'Laces']], def: 'velcro' }];
 /* a pea whistle: the round drum at the far end, the mouthpiece running back to the lips along its top, the sound window cut in its top, a ring for the lanyard */
 function whistleGeo(group, W, D, H) {
   const own = meshIn(group), r = H / 2, dk = new THREE.MeshStandardMaterial({ color: 0x1c1d20, roughness: 0.6 });
