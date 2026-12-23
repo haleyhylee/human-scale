@@ -4077,6 +4077,7 @@ function pBenchGeo(group, W, D, H, M) {
 const steelBlack = () => new THREE.MeshStandardMaterial({ color: 0x1a1a1c, metalness: 0.4, roughness: 0.45 });
 /* instruments and controllers, all typed on: holder.userData.keyboard.home is where the hands go (spread: how far apart) */
 function pianoGeo(group, W, D, H) {
+  if (S.style === 'grand') return grandGeo(group, W, D, H);
   const own = meshIn(group), body = mats.foam, white = new THREE.MeshStandardMaterial({ color: 0xf6f5f1, roughness: 0.35 }), black = new THREE.MeshStandardMaterial({ color: 0x111112, roughness: 0.3 });
   // a slim 88-key stage piano lying on a double-braced X stand, a music rest clipped on behind the keys, a sustain pedal on its cord
   const kd = 0.15, kz0 = -0.025, bh = 0.09, by = H - 0.02 - bh, cz = -D / 2; // the keys' depth, their front, the case's height (its top just under the keys) and its bottom
