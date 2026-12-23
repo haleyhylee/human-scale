@@ -642,18 +642,20 @@ function retrieverGeo(group, W, D, H) {
   const trunk = (x, y, z) => { const xc = clamp(x, xa, xb), yt = prof(TOP, xc), yb = prof(BOT, xc), h = Math.max(0.004, (yt - yb) / 2), yc = (yt + yb) / 2, t = clamp((y - yb) / (yt - yb), 0, 1), s3 = t * t * (3 - 2 * t), w = lerpT(WB, xc) + (lerpT(WT, xc) - lerpT(WB, xc)) * s3, u = (y - yc) / h, d = (Math.hypot(u, z / w) - 1) * Math.min(h, w); const ox = x < xa ? xa - x : x > xb ? x - xb : 0; return ox ? Math.hypot(Math.max(d, 0), ox) : d; };
   const legs = [];
   for (const s of [-1, 1]) {
-    legs.push({ segs: [[P(338, 300, s * 0.076), P(344, 345, s * 0.078), 0.042, 0.031], [P(344, 345, s * 0.078), P(347, 420, s * 0.078), 0.031, 0.024], [P(347, 420, s * 0.078), P(351, 444, s * 0.078), 0.024, 0.022]], paw: P(358, 453, s * 0.078) }); // a front leg: elbow, a straight forearm, the pastern
+    legs.push({ thigh: [P(334, 318, s * 0.074), new V(0.055, 0.085, 0.045)], segs: [[P(330, 262, s * 0.07), P(343, 372, s * 0.077), 0.058, 0.031], [P(343, 372, s * 0.077), P(347, 420, s * 0.078), 0.031, 0.024], [P(347, 420, s * 0.078), P(351, 444, s * 0.078), 0.024, 0.022]], paw: P(358, 453, s * 0.078), k: 0.06 }); // a front leg: the shoulder and upper arm widening into the chest like the thigh behind, then a straight forearm with no knob at the elbow, the pastern
     legs.push({ thigh: [P(132, 318, s * 0.072), new V(0.075, 0.07, 0.05)], segs: [[P(128, 300, s * 0.075), P(142, 346, s * 0.075), 0.06, 0.045], [P(142, 346, s * 0.075), P(97, 385, s * 0.072), 0.042, 0.022], [P(97, 385, s * 0.072), P(108, 444, s * 0.072), 0.021, 0.02]], hock: P(91, 382, s * 0.072), paw: P(117, 453, s * 0.072) }); // a hind leg: the thigh, the gaskin back to the hock, the rear pastern
   }
   const tail = [P(93, 268), P(84, 290), P(74, 310), P(63, 330), P(48, 350)], tailR = [0.026, 0.02, 0.016, 0.012, 0.008];
+  const EYER = new V(0.013, 0.009, 0.007), EYES = [-1, 1].map((sg) => { const e = P(466, 128); let z = 0; while (z < 0.2 && trunk(e.x, e.y, z) < 0) z += 0.0005; return new V(e.x, e.y, sg * (z + 0.001)); });
   const ZV = new V(), EAR = new V(0.068, 0.036, 0.009), ears = [-1, 1].map((s) => ({ a: P(418, 106, s * 0.075), b: P(436, 170, s * 0.072) }));
   const parts = (x, y, z) => {
     let b = trunk(x, y, z);
-    for (const L of legs) { let d = 1e9; for (const [a, c, ra, rb] of L.segs) d = sdSmin(d, sdCone(x, y, z, a, c, ra, rb), 0.03);
+    for (const L of legs) { let d = 1e9; for (const [a, c, ra, rb] of L.segs) d = sdSmin(d, sdCone(x, y, z, a, c, ra, rb), 0.04);
       if (L.thigh) d = sdSmin(d, sdEll(x, y, z, L.thigh[0], L.thigh[1]), 0.04);
       if (L.hock) d = sdSmin(d, sdEll(x, y, z, L.hock, new V(0.016, 0.02, 0.015)), 0.012);
       const Q = L.paw; let pw = sdEll(x, y, z, Q, new V(0.036, 0.02, 0.03)); for (const t of [-0.75, -0.25, 0.25, 0.75]) pw = sdSmin(pw, sdEll(x, y, z, Q.clone().add(new V(0.028 - 0.008 * Math.abs(t), -0.004, t * 0.025)), new V(0.015, 0.015, 0.012)), 0.006);
-      d = sdSmin(d, pw, 0.014); b = sdSmin(b, d, 0.035); }
+      d = sdSmin(d, pw, 0.014); b = sdSmin(b, d, L.k || 0.035); }
+    for (const E of EYES) b = -sdSmin(-b, sdEll(x, y, z, E, EYER), 0.006); // the eye sockets, so the eyes sit in under the brow
     let t = 1e9; for (let i = 0; i + 1 < tail.length; i++) t = sdSmin(t, sdCone(x, y, z, tail[i], tail[i + 1], tailR[i], tailR[i + 1]), 0.02);
     b = sdSmin(b, t, 0.025);
     let e = 1e9; for (const E of ears) { const c = E.a.clone().lerp(E.b, 0.5), u = E.b.clone().sub(E.a).setZ(0).normalize(), px = x - c.x, py = y - c.y, pz = z - c.z; e = Math.min(e, sdEll(px * u.x + py * u.y, -px * u.y + py * u.x, pz, ZV, EAR)); } // a drop ear: a soft flap lying flat against the side of the skull
@@ -676,9 +678,8 @@ function retrieverGeo(group, W, D, H) {
   const surf = (x, y, zs) => { let z = 0; while (z < 0.2 && sdf(x, y, zs * z) < 0) z += 0.001; return new V(x, y, zs * z); };
   const nrm = (p) => { const e = 0.002; return new V(sdf(p.x + e, p.y, p.z) - sdf(p.x - e, p.y, p.z), sdf(p.x, p.y + e, p.z) - sdf(p.x, p.y - e, p.z), sdf(p.x, p.y, p.z + e) - sdf(p.x, p.y, p.z - e)).normalize(); };
   const black = new THREE.MeshPhysicalMaterial({ color: 0x17110e, roughness: 0.35, clearcoat: 0.5 }), iris = new THREE.MeshPhysicalMaterial({ color: 0x2b1709, roughness: 0.15, clearcoat: 1 });
-  for (const s of [-1, 1]) { const e0 = P(466, 128), e = surf(e0.x, e0.y, s), n = nrm(e); // the eyes, dark brown, set a little to the side under the brow
-    own(fit(new THREE.SphereGeometry(0.011, 18, 12).scale(1, 0.75, 0.6).lookAt(n).translate(...e.clone().addScaledVector(n, -0.003).toArray())), iris);
-    own(fit(new THREE.SphereGeometry(0.0022, 8, 6).translate(...e.clone().addScaledVector(n, 0.004).add(new V(0.002, 0.003, 0)).toArray())), new THREE.MeshBasicMaterial({ color: 0xffffff })); }
+  for (const E of EYES) { const sg = Math.sign(E.z), n = new V(0.25, 0.1, sg).normalize(); // the eyes: dark almonds set in their sockets, only a low dome showing, with a soft sheen rather than a bead
+    own(fit(new THREE.SphereGeometry(0.0095, 20, 14).scale(1.15, 0.72, 0.55).lookAt(n).translate(...E.clone().addScaledVector(n, -0.0045).toArray())), iris); }
   { const t = P(508, 151); own(fit(new THREE.SphereGeometry(0.021, 20, 14).scale(0.8, 0.72, 1).translate(t.x - 0.006, t.y, 0)), black); // the nose and its nostrils
     for (const s of [-1, 1]) own(fit(new THREE.SphereGeometry(0.005, 8, 6).scale(0.6, 0.6, 1).translate(t.x + 0.009, t.y - 0.002, s * 0.008)), new THREE.MeshBasicMaterial({ color: 0x050403 })); }
   { const pts = [P(500, 172), P(485, 181), P(465, 182), P(450, 179)]; for (const s of [-1, 1]) own(fit(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => surf(p.x, p.y, s).addScaledVector(new V(0, 0, s), -0.001))), 16, 0.0022, 5)), black); } // the mouth line
