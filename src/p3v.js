@@ -116,9 +116,10 @@ function grandGeo(group, W, D, H) {
 }
 /* guitars on a strap, played standing: an electric (solid double-cutaway body, two humbuckers, six tuners in line), a bass (longer 34" neck, four strings) and an acoustic (deep dreadnought body, sound hole, three tuners a side);
    the back against the belly, the neck rising to the player's left; userData.inst gives the left hand its place on the neck and the right hand its place over the strings */
+const GUIT = { yaw: 18, raiseE: 26, raiseB: 24, raiseA: 20, wrap: 0.05 };
 function guitarGeo(group, W, D, H) {
   const st = S.style || 'elec', bass = st === 'bass', ac = st === 'acou', body = mats.foam, maple = new THREE.MeshStandardMaterial({ color: 0xd9b382, roughness: 0.55 }), rose = new THREE.MeshStandardMaterial({ color: 0x3a2418, roughness: 0.7 }), blk = new THREE.MeshStandardMaterial({ color: 0x141416, roughness: 0.4 }), cream = new THREE.MeshStandardMaterial({ color: 0xefe8d6, roughness: 0.5 }), chrome = new THREE.MeshStandardMaterial({ color: 0xd8dadd, metalness: 1, roughness: 0.15, envMap: mats.metal.envMap || null }), wire = new THREE.MeshStandardMaterial({ color: 0xcfd2d6, metalness: 0.9, roughness: 0.3 });
-  const T = ac ? 0.105 : 0.045, A = S.A || {}, Hh = A.H || 1.72, yc = (A.hipY || 0.9 * Hh / 1.72) + 0.09 * Hh / 1.72, kz = Hh / 1.72, gg = new THREE.Group(); gg.position.set(0.05 * kz, yc, -T / 2 - 0.001); /* its back on z = 0: the player stood with the belly just behind it (guitarHZ) */ gg.rotation.z = -deg(ac ? 14 : 18); group.add(gg); const own = meshIn(gg), zt = -T / 2;
+  const T = ac ? 0.105 : 0.045, A = S.A || {}, Hh = A.H || 1.72, yc = (A.hipY || 0.9 * Hh / 1.72) + 0.09 * Hh / 1.72, kz = Hh / 1.72, gg = new THREE.Group(); gg.position.set(0.05 * kz, yc, -T / 2 - 0.001); /* its back on z = 0: the player stood with the belly just behind it (guitarHZ) */ const yaw = deg(GUIT.yaw); gg.rotation.set(0, -yaw, -deg(ac ? GUIT.raiseA : bass ? GUIT.raiseB : GUIT.raiseE), 'YXZ'); gg.position.z -= GUIT.wrap * kz * Math.sin(yaw); /* the neck up and turned a little forward, the body swung back round the right hip so the right forearm lies over it at ease; brought forward so the part across the belly still clears it */ group.add(gg); const own = meshIn(gg), zt = -T / 2;
   const sc = bass ? 0.864 : ac ? 0.645 : 0.648, xb = bass ? 0.15 : ac ? 0.11 : 0.12, xn = xb - sc, ns = bass ? 4 : 6, wn = bass ? 0.04 : ac ? 0.044 : 0.043, wj = bass ? 0.062 : 0.056, xj = ac ? -0.25 : bass ? -0.17 : -0.15, xh = xn - (bass ? 0.21 : ac ? 0.19 : 0.19);
   const shp = (P, close = true) => { const s = new THREE.Shape(); s.moveTo(P[0][0], P[0][1]); s.splineThru(P.slice(1).map(([x, y]) => new THREE.Vector2(x, y))); if (close) s.closePath(); return s; };
   const ext = (s, z0, t, m, bev = 0.004) => own(new THREE.ExtrudeGeometry(s, { depth: Math.max(0.001, t - 2 * bev), bevelEnabled: bev > 0, bevelThickness: bev, bevelSize: bev, bevelSegments: 4, curveSegments: 20 }).translate(0, 0, z0 + bev), m);
@@ -163,7 +164,7 @@ function guitarGeo(group, W, D, H) {
     for (let q = 0; q < n - 1; q++) for (let j = 0; j < 4; j++) { const a0 = q * 4 + j, a1 = q * 4 + (j + 1) % 4; idx.push(a0, a0 + 4, a1, a1, a0 + 4, a1 + 4); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x1b1b1d, roughness: 0.9, side: THREE.DoubleSide })); m.castShadow = true; m.userData.own = true; m.userData.onBody = true; group.add(m); }
   gg.updateMatrix(); const G = (x, y, z) => new V3(x, y, z).applyMatrix4(gg.matrix), axis = new V3(1, 0, 0).transformDirection(gg.matrix);
-  const xl = (fx(2) + fx(3)) / 2; group.userData.inst = { L: { p: G(xl, 0, fz + 0.0005), ax: axis, r: (nw(xl) / 2 + 0.012) / 2 }, R: { p: G(ac ? -0.04 : xb - 0.1, 0.01, zt - 0.05) }, up: new V3(0, 1, 0).transformDirection(gg.matrix) };
+  const xl = (fx(2) + fx(3)) / 2; const Dg = (x, y, z) => new V3(x, y, z).transformDirection(gg.matrix); group.userData.inst = { L: { p: G(xl, 0, fz + 0.0005), ax: axis, r: (nw(xl) / 2 + 0.012) / 2, n: Dg(0, 1, -0.15), fy: Dg(0, 0, -1), cx: 0.004, cy: 0.97, curl: [40, 82, 55], tp: G(xl + 0.012, 0.01, fz + 0.031), away: new V3(0.55, 0.45, -0.7) }, /* fretting: the palm under the neck, the fingers up round its edge onto the fingerboard, the thumb on the back */ R: { p: G(ac ? -0.04 : xb - 0.1, 0.01, zt - 0.05) }, up: new V3(0, 1, 0).transformDirection(gg.matrix), rPole: ac ? new V3(-0.75, Hh < 1.45 ? 0.3 : -0.15, Hh < 1.45 ? -0.5 : -0.35) : new V3(-0.45, -0.85, -0.25) }; /* an acoustic's deep body: the elbow over its edge, the forearm laid across it */
 }
 NEWK.add('guitar'); NEWGEO.guitar = guitarGeo; DETAIL.guitar = [];
 /* both hands on an instrument: the left hand's fist round the neck from behind and under it, the thumb behind; the right hand loosely curled over the strings, palm toward them, as holding a pick */
@@ -173,18 +174,19 @@ function instHold(HD) {
   product.updateMatrixWorld(true); const u = holder.userData.inst, toH = (v) => human.worldToLocal(holder.localToWorld(v.clone())), o = toH(new V3()), dirH = (v) => toH(v).sub(o).normalize(), k = S.scale;
   const grip = (g, n0, away, curl) => { // a hand round a bar (a neck, a stick): the palm on it facing n0 (as near as the bar allows), the fingers round it, the thumb laid along or across
     const axH = dirH(g.ax), rr = g.r * k; let n = (n0 ? dirH(n0) : new V3(0, 0.45, 0.9)); n.addScaledVector(axH, -n.dot(axH)).normalize(); let y = new V3().crossVectors(axH, n); if (g.fy) { if (y.dot(dirH(g.fy)) < 0) y.negate(); } else { if (y.y < 0 && !g.n) y.negate(); if (g.n && y.dot(new V3(0, 0, 1)) < 0) y.negate(); }
-    const F = handFrame(n, y), Z = new V3().crossVectors(F.x, F.y).normalize(), to0 = (v) => new V3(v.dot(F.x), v.dot(F.y), v.dot(Z)), axh = to0(axH).normalize(), c = new V3(HD.palmT / 2 + rr + 0.0015, (g.cy || 0.6) * HD.palmLen, 0);
+    const F = handFrame(n, y), Z = new V3().crossVectors(F.x, F.y).normalize(), to0 = (v) => new V3(v.dot(F.x), v.dot(F.y), v.dot(Z)), axh = to0(axH).normalize(), c = new V3(HD.palmT / 2 + rr + 0.0015 + (g.cx || 0), (g.cy || 0.6) * HD.palmLen, 0); /* cx: the palm held off the bar (a flute's keys under arched fingers) */
     const sdfP = (x, yy, z) => { const q = new V3(x, yy, z).sub(c); q.addScaledVector(axh, -q.dot(axh)); return q.length() - rr; };
     const f = HD.fingers.map((h) => solveClear({ sdf3: sdfP }, new V3(0, h.y, h.z), UP, FAX, h.L, h.r, curl || [95, 105, 85]));
-    return { F, W: toH(g.p).sub(inHand(F, c)), hp: { f, ...thumbRest(HD, sdfP, f, away, c.clone().add(new V3(0, -0.01, -0.03))) } };
+    const W = toH(g.p).sub(inHand(F, c)), spot = g.tp ? to0(toH(g.tp).sub(W)) : c.clone().add(new V3(0, -0.01, -0.03)); /* tp: where the thumb goes (a flute's thumb key) */
+    return { F, W, hp: { f, ...thumbRest(HD, sdfP, f, away, spot) } };
   };
   if (u.bow) { const L = grip(u.L, u.L.n, u.L.away, u.L.curl), R = grip(u.R, u.R.n, u.R.away, u.R.curl); S.plan = { kind: 'inst', side: (s) => (s > 0 ? { ...L, pole: u.L.pole } : { ...R, pole: u.R.pole }) }; return; } // a violin: the left hand round the neck in first position, the right on the bow at the frog, its elbow out
   if (u.sticks) { const L = grip(u.L, u.L.n, new V3(0.4, 0.6, -0.7)), R = grip(u.R, u.R.n, new V3(0.4, 0.6, -0.7)); S.plan = { kind: 'inst', side: (s) => (s > 0 ? { ...L, pole: new V3(0.9, -1, -0.2) } : { ...R, pole: new V3(-0.9, -1, -0.2) }) }; return; } // matched grip on both sticks, the elbows out a little
-  const GL = grip(u.L, null, new V3(0.55, 0.45, -0.7)), FL = GL.F, WL = GL.W, hpL = GL.hp;
+  const GL = grip(u.L, u.L.n || null, u.L.away || new V3(0.55, 0.45, -0.7)), FL = GL.F, WL = GL.W, hpL = GL.hp;
   const up = dirH(u.up), FR = handFrame(new V3(0, 0, -1), up.clone().negate().add(new V3(0, 0, -0.25))), cR = new V3(HD.palmT / 2 + 0.012, 0.75 * HD.palmLen, 0);
   const hpR = { f: [0, 1, 2, 3].map((i) => [deg(38 + 8 * i), deg(52 + 6 * i), deg(30)]), tm: new V3(0.25, 0.75, -0.6).normalize(), tq: new V3(0.4, 0.2, 0.9).normalize(), t: [deg(18), deg(10)] };
   const WR = toH(u.R.p).sub(inHand(FR, cR));
-  S.plan = { kind: 'inst', side: (s) => (s > 0 ? { F: FL, W: WL, hp: hpL, pole: new V3(0.5, -1, -0.15) } : { F: FR, W: WR, hp: hpR, pole: new V3(-0.6, -0.5, -0.9) }) };
+  S.plan = { kind: 'inst', side: (s) => (s > 0 ? { F: FL, W: WL, hp: hpL, pole: new V3(0.5, -1, -0.15) } : { F: FR, W: WR, hp: hpR, pole: u.rPole || new V3(-0.45, -0.85, -0.25) }) };
 }
 
 /* a five-piece drum kit with its own throne: 22" kick, 14" snare, 10" and 12" toms on the kick, a 16" floor tom, hi-hat, crash and ride on stands; the drummer sits on the throne at the back (z = DRUM.zs), facing -z, sticks in both hands, the right foot on the kick pedal, the left on the hi-hat's */
@@ -367,3 +369,57 @@ function celloGeo(group, W, D, H) {
   }
 }
 NEWK.add('cello'); NEWGEO.cello = celloGeo; DETAIL.cello = [{ ...FRAME_ROW('black'), ko: '의자 프레임', en: 'Chair frame' }];
+
+/* a concert flute (Boehm system, C foot, open-hole "French" keys): 670 mm overall, a 19 mm tube in three joints (head, body, foot); the lip plate under the lower lip, the flute out to the player's right, a little forward and down, the keys turned up
+   frame: x from the crown end along the axis to the foot, z up through the keys, y out away from the player */
+const FLUTE = { hz: 0.3, yaw: 14, droop: 9, roll: 14, emb: 0.048, r: 0.0095, fz: 0.004, fy: 0.009 };
+const fluteAt = (x, a, rad) => new V3(x, rad * Math.sin(deg(a)), rad * Math.cos(deg(a))); // a point on a ring round the axis: a from the top (the keys) toward the far side
+function fluteFrame() {
+  const P0 = crossBody(), k = S.scale || 1, a = deg(FLUTE.yaw), e = deg(FLUTE.droop), d = new V3(-Math.cos(e) * Math.cos(a), -Math.sin(e), Math.cos(e) * Math.sin(a));
+  let n = new V3(0, 1, 0).addScaledVector(d, -d.y).normalize(); n.applyAxisAngle(d, -deg(FLUTE.roll)); // up, turned a little toward the player
+  if (n.z > 0) n.applyAxisAngle(d, 2 * deg(FLUTE.roll));
+  const yv = new V3().crossVectors(n, d).normalize(); n = new V3().crossVectors(d, yv).normalize();
+  const fwd = P0.headFwd.clone(), lip = mouthPoint(P0), E = lip.addScaledVector(n, -(FLUTE.r + 0.0046)).addScaledVector(fwd, FLUTE.fz).addScaledVector(P0.neckDir, FLUTE.fy); // the embouchure hole's rim just under the lower lip, the plate on the chin
+  return { d, yv, n, O: E.sub(d.clone().multiplyScalar(FLUTE.emb)), k, hz: FLUTE.hz * k };
+}
+function fluteGeo(group, W, D, H) {
+  const fg = new THREE.Group(); group.add(fg); const own = meshIn(fg), r = FLUTE.r, body = mats.foam, X = (x0, x1, r0, r1 = r0, seg = 32) => cylAt(new V3(x0, 0, 0), new V3(x1, 0, 0), r0, r1, seg);
+  const silver = new THREE.MeshStandardMaterial({ color: 0xdfe1e6, metalness: 1, roughness: 0.2, envMap: mats.metal.envMap || null }), steel = new THREE.MeshStandardMaterial({ color: 0xc4c7cc, metalness: 1, roughness: 0.32, envMap: mats.metal.envMap || null }), pad = new THREE.MeshStandardMaterial({ color: 0xece4cf, roughness: 0.9 }), hole = new THREE.MeshBasicMaterial({ color: 0x0b0b0c });
+  const lathe = (pts, seg = 32) => new THREE.LatheGeometry(pts.map(([q, y]) => new THREE.Vector2(q, y)), seg);
+  const alongX = (g) => g.rotateZ(-Math.PI / 2); // a lathe's y onto the flute's axis
+  /* the tube: the head joint a little narrower at the crown (its parabolic bore shows outside as a slight taper), the body and the foot straight, a ferrule at each joint */
+  own(X(0, 0.2, r - 0.0007, r - 0.0001), body); own(X(0.2, 0.535, r), body); own(X(0.535, 0.664, r), body);
+  own(alongX(lathe([[0, -0.0145], [0.0035, -0.0143], [0.0068, -0.0134], [0.0088, -0.012], [0.0102, -0.0102], [0.0104, -0.0094], [0.0104, -0.002], [0.0098, -0.0012], [0.0093, 0]])), silver); // the crown, a domed cap
+  own(new THREE.TorusGeometry(0.0103, 0.0006, 8, 32).rotateY(Math.PI / 2).translate(-0.0096, 0, 0), silver);
+  for (const [x0, x1] of [[0.192, 0.214], [0.522, 0.544]]) { own(X(x0, x1, 0.0106), silver); for (const x of [x0 + 0.0015, x1 - 0.0015]) own(new THREE.TorusGeometry(0.0106, 0.0007, 8, 32).rotateY(Math.PI / 2).translate(x, 0, 0), silver); } // the sockets: the head's into the body, the body's into the foot
+  own(X(0.656, 0.67, 0.0104), silver); own(new THREE.TorusGeometry(0.0104, 0.0007, 8, 32).rotateY(Math.PI / 2).translate(0.669, 0, 0), silver); // the foot's end ring
+  /* the lip plate: an oval saddle over the embouchure hole, wider than the tube, curved across it; the riser (chimney) under it down into the tube */
+  { const sh = new THREE.Shape(); sh.absellipse(0, -0.001, 0.0148, 0.0128, 0, Math.PI * 2, false, 0); const ho = new THREE.Path(); ho.absellipse(0, 0, 0.0049, 0.0059, 0, Math.PI * 2, true, 0); sh.holes.push(ho);
+    const g = new THREE.ExtrudeGeometry(sh, { depth: 0.0012, bevelEnabled: true, bevelThickness: 0.0004, bevelSize: 0.0005, bevelSegments: 2, curveSegments: 40 }), p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) { const y = p.getY(i); p.setZ(i, p.getZ(i) + r + 0.0034 - (y * y) / (2 * 0.026)); } g.computeVertexNormals(); own(g.translate(FLUTE.emb, 0, 0), silver);
+    const rs = new THREE.CylinderGeometry(1, 1, 1, 32, 1, true).rotateX(Math.PI / 2).scale(0.0057, 0.0067, r * 0.5 + 0.0036).translate(FLUTE.emb, 0, r * 0.75 + 0.0018), mr = own(rs, silver); mr.material = silver.clone(); mr.material.side = THREE.DoubleSide;
+    own(new THREE.CircleGeometry(1, 32).scale(0.0049, 0.0059, 1).translate(FLUTE.emb, 0, r + 0.0004), hole); }
+  /* keys: cups (open-hole rings where the fingers stop the hole, closed elsewhere) on padded seats over their tone holes, each on an arm from the rod along the far side; the posts carry the rods */
+  const cup = (x, a, R, open, h0 = 0.0016) => { const ri = open ? 0.0026 : 0, top = 0.003, pts = open ? [[ri, top - 0.0008], [ri + 0.0006, top], [R - 0.0013, top + 0.0002], [R - 0.0003, top - 0.0004], [R, top - 0.0016], [R - 0.0004, 0]] : [[0, top + 0.0005], [R * 0.5, top + 0.0003], [R - 0.0013, top], [R - 0.0003, top - 0.0005], [R, top - 0.0016], [R - 0.0004, 0]];
+    const t = (g) => g.rotateX(-deg(a)).translate(x, 0, 0), base = r + h0;
+    own(t(lathe(pts.map(([q, y]) => [q, y + base]), 28)), silver); own(t(new THREE.CylinderGeometry(R - 0.0006, R - 0.0006, h0 + 0.0006, 24).rotateX(Math.PI / 2).translate(0, 0, r + h0 / 2 - 0.0001)), pad);
+    if (open) own(t(new THREE.CircleGeometry(ri + 0.0002, 20).translate(0, 0, r + 0.0004)), hole); };
+  const rod = (x0, x1, a = 62, rad = r + 0.0058) => { own(cylAt(fluteAt(x0, a, rad), fluteAt(x1, a, rad), 0.0016, 0.0016, 12), steel); for (const x of [x0, x1]) own(new THREE.SphereGeometry(0.0021, 12, 8).translate(...fluteAt(x, a, rad).toArray()), steel); };
+  const post = (x, a = 62) => { own(cylAt(fluteAt(x, a, r - 0.001), fluteAt(x, a, r + 0.006), 0.0019, 0.0016, 12), silver); own(new THREE.SphereGeometry(0.0026, 12, 8).translate(...fluteAt(x, a, r + 0.0064).toArray()), silver); own(cylAt(fluteAt(x - 0.003, a, r - 0.0004), fluteAt(x + 0.003, a, r - 0.0004), 0.0032, 0.0032, 16).scale(1, 0.6, 0.6), silver); };
+  const arm = (x, a, xr = x, ar = 62) => own(ribbonAlong([fluteAt(xr, ar, r + 0.0058), fluteAt((x + xr) / 2, (a + ar) / 2 + 6, r + 0.0062), fluteAt(x, a + 30, r + 0.0048)], 0.0032, 0.0012, fluteAt(0, ar, 1), fluteAt(0, a, 1), 8), silver);
+  const K = [ // [x, angle, cup radius, open-hole]: the trill and C# keys, L1-L3 (C, A, G), the G# (left little finger), F#, R1-R3 (F, E, D), the D# (right little finger), the foot's C# and C
+    [0.252, 8, 0.0062, false], [0.274, 0, 0.0084, false], [0.305, 0, 0.0084, true], [0.336, 0, 0.0084, true], [0.354, 66, 0.0074, false], [0.373, 0, 0.0084, false],
+    [0.408, 0, 0.0084, true], [0.44, 0, 0.0084, true], [0.472, 0, 0.0084, true], [0.505, -58, 0.0078, false], [0.583, -6, 0.0086, false], [0.621, -6, 0.0086, false]];
+  K.forEach(([x, a, R, o]) => { cup(x, a, R, o); if (Math.abs(a) < 30) arm(x, a); });
+  rod(0.246, 0.498); rod(0.548, 0.64); for (const x of [0.246, 0.36, 0.39, 0.498, 0.548, 0.64]) post(x);
+  own(cylAt(fluteAt(0.354, 66, r + 0.006), fluteAt(0.346, 98, r + 0.007), 0.0015, 0.0015, 10), silver); own(new THREE.BoxGeometry(0.012, 0.0016, 0.007).translate(0, 0, r + 0.0075).rotateX(-deg(104)).translate(0.343, 0, 0), silver); // the G# touch for the left little finger, out on the far side
+  own(cylAt(fluteAt(0.505, -58, r + 0.006), fluteAt(0.49, -36, r + 0.0075), 0.0015, 0.0015, 10), silver); own(new THREE.BoxGeometry(0.013, 0.0016, 0.0085).translate(0, 0, r + 0.0082).rotateX(deg(34)).translate(0.488, 0, 0), silver); // the D# touch for the right little finger, on the near side
+  for (const [x, w] of [[0.552, 0.012], [0.566, 0.011]]) { own(cylAt(fluteAt(x - w / 2, -64, r + 0.0062), fluteAt(x + w / 2, -64, r + 0.0062), 0.0021, 0.0021, 14), silver); } // the foot's C# and C rollers by the little finger
+  own(new THREE.BoxGeometry(0.014, 0.0016, 0.0075).translate(0, 0, r + 0.0034).rotateX(deg(-146)).translate(0.27, 0, 0), silver); own(new THREE.BoxGeometry(0.011, 0.0016, 0.0062).translate(0, 0, r + 0.0042).rotateX(deg(-128)).translate(0.284, 0, 0), silver); // the B and Bb thumb keys under the tube, for the left thumb
+  own(new THREE.CylinderGeometry(0.0036, 0.0036, 0.0016, 18).translate(0, r + 0.0012, 0).rotateX(Math.PI).rotateX(deg(-12)).translate(0.42, 0, 0), silver); // a thumb rest, the right thumb under the body between R1 and R2
+  const F = S.A && R && R.head && R.torso ? fluteFrame() : null;
+  if (F) { const { G, Dv } = bowedPlace(fg, F);
+    group.userData.inst = { bow: true, L: { p: G(0.302, 0, 0), ax: Dv(1, 0, 0), r: 0.0145, n: Dv(0, -1, -0.5), fy: Dv(0, 0, 1), curl: [40, 95, 60], cx: 0.024, cy: 1.0, tp: G(...fluteAt(0.276, -165, FLUTE.r + 0.017).toArray()), away: new V3(0.3, 0.6, -0.7), pole: new V3(0.3, -1, -0.1) }, R: { p: G(0.44, 0, 0), ax: Dv(1, 0, 0), r: 0.0145, n: Dv(0, 1, -0.5), fy: Dv(0, 0, 1), curl: [42, 100, 62], cx: 0.02, cy: 1.0, tp: G(...fluteAt(0.42, -160, FLUTE.r + 0.017).toArray()), away: new V3(0.3, 0.6, -0.7), pole: new V3(-1, -0.6, 0) } };
+  } else { fg.rotation.set(0, 0, 0); fg.position.set(-0.335, 0.02, 0); } // no player: the flute laid along the product's width
+}
+NEWK.add('flute'); NEWGEO.flute = fluteGeo; DETAIL.flute = [];

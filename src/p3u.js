@@ -1785,6 +1785,29 @@ NEWK.add('pethouse'); NEWGEO.pethouse = pethouseGeo; DETAIL.pethouse = [];
 
 /* ---------- cutlery: spoon, fork, table knife, chopsticks (held), and a restaurant place setting ---------- */
 /* a piece laid out along +y from its butt (y = 0) to its tip (y = L), its width along x, its face (the bowl's hollow, the fork's curve) toward +z */
+/* a table spoon as one stamped piece, butt (y = 0) to tip (y = L), its hollow toward +z: the handle widest at its rounded end and tapering in one long line to a slender neck, the neck flaring into an egg-shaped bowl (fuller toward the tip), shallow, its steel thinning from the neck into the bowl; the handle rises above the bowl's rim. Two parts cut across at the handle's end of the neck: the handle in the product's colour, the rest steel */
+function spoonBody(L, hmat, steel) {
+  const s = L / 0.2, bl = 0.058 * s, bw = 0.04 * s, yc = L - bl / 2, dep = 0.0072 * s, ys = L * 0.52, cl = (v, a, b) => Math.min(b, Math.max(a, v)), sm = (a, b, y) => { const u = cl((y - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
+  const stemW = (y) => { if (y >= yc) return 0; const u = cl(y / (L - bl + 0.004 * s), 0, 1); let w = 0.0024 * s + 0.0041 * s * Math.pow(1 - u, 1.35); const re = 0.0065 * s; if (y < re) w *= Math.sqrt(Math.max(0, 1 - ((re - y) / re) ** 2)); return w; }; // half-widths
+  const bowlW = (y) => { const v = (y - yc) / (bl / 2); return Math.abs(v) >= 1 ? 0 : (bw / 2) * Math.sqrt(1 - v * v) * (1 + 0.1 * v); };
+  const Wd = (y) => { const a = stemW(y), b = bowlW(y), k = 0.0016 * s; return Math.max(0.00005, (a + b + Math.sqrt((a - b) ** 2 + k * k)) / 2 - k / 2); }; // the two outlines blended into one, no corner where the neck meets the bowl
+  const zc = (y) => 0.0068 * s * (1 - sm(L * 0.42, L - bl + 0.006 * s, y)) + 0.0012 * s * sm(L - 0.012 * s, L, y); // the rim line: the handle up, the tip turned up a touch
+  const dip = (x, y) => { const v = (y - yc) / (bl / 2); if (Math.abs(v) >= 1) return 0; const w = bowlW(y), r = w > 1e-5 ? cl(Math.abs(x) / w, 0, 1) : 1; return dep * Math.pow(1 - v * v, 1.15) * (1 - r * r); }; // the hollow
+  const th = (y) => 0.0024 * s + 0.0007 * s * sm(L * 0.45, L - bl, y) - 0.0018 * s * sm(L - bl, L - bl * 0.55, y); // a little thicker at the neck, thin in the bowl
+  const crown = (r, y) => 0.00045 * s * (1 - r * r) * (1 - sm(L - bl - 0.01 * s, L - bl + 0.01 * s, y)); // the handle's face softly domed
+  const build = (yA, yB, N) => { const M = 18, pos = [], idx = [], T = [], B = [];
+    for (let i = 0; i <= N; i++) { const u = i / N, y = yA + (yB - yA) * (0.5 - 0.5 * Math.cos(Math.PI * u)) * 0 + (yB - yA) * u, w = Wd(y), t = th(y), rowT = [], rowB = [];
+      for (let j = 0; j <= M; j++) { const r = -Math.cos((Math.PI * j) / M), x = r * w, z = zc(y) - dip(x, y) + crown(r, y); rowT.push(pos.length / 3); pos.push(x, y, z); rowB.push(pos.length / 3 + 0); pos.push(x, y, z - t + crown(r, y) * 0.6); }
+      T.push(rowT); B.push(rowB); }
+    const quad = (a, b, c, d) => idx.push(a, b, c, b, d, c); // a b on one row, c d on the next
+    for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { quad(T[i][j], T[i][j + 1], T[i + 1][j], T[i + 1][j + 1]); quad(B[i][j + 1], B[i][j], B[i + 1][j + 1], B[i + 1][j]); }
+    const side = (j, out) => { const base = pos.length / 3; for (let i = 0; i <= N; i++) { pos.push(pos[T[i][j] * 3], pos[T[i][j] * 3 + 1], pos[T[i][j] * 3 + 2], pos[B[i][j] * 3], pos[B[i][j] * 3 + 1], pos[B[i][j] * 3 + 2]); } for (let i = 0; i < N; i++) { const t0 = base + 2 * i, b0 = t0 + 1, t1 = t0 + 2, b1 = t0 + 3; if (out) idx.push(t0, b0, t1, b0, b1, t1); else idx.push(t0, t1, b0, b0, t1, b1); } };
+    side(M, true); side(0, false);
+    const cap = (i, back) => { const base = pos.length / 3; for (let j = 0; j <= M; j++) { pos.push(pos[T[i][j] * 3], pos[T[i][j] * 3 + 1], pos[T[i][j] * 3 + 2], pos[B[i][j] * 3], pos[B[i][j] * 3 + 1], pos[B[i][j] * 3 + 2]); } for (let j = 0; j < M; j++) { const t0 = base + 2 * j, b0 = t0 + 1, t1 = t0 + 2, b1 = t0 + 3; if (back) idx.push(t0, t1, b0, b0, t1, b1); else idx.push(t0, b0, t1, b0, b1, t1); } };
+    cap(0, true); cap(N, false);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; };
+  return [[build(0, ys, 70), hmat], [build(ys, L, 110), steel]];
+}
 function cutlPieces(kind, L, hmat, steel) {
   const out = [], V2 = THREE.Vector2;
   const flat = (pts, t, bev) => { const sh = new THREE.Shape(pts.map((p) => new V2(p[0], p[1]))); const g = new THREE.ExtrudeGeometry(sh, { depth: Math.max(0.0002, t - 2 * bev), bevelEnabled: bev > 0, bevelThickness: bev, bevelSize: bev, bevelSegments: 3, curveSegments: 16 }); g.translate(0, 0, -(t - 2 * bev) / 2); return g; };
@@ -1793,16 +1816,9 @@ function cutlPieces(kind, L, hmat, steel) {
   const sm = (a, b, y) => { const u = Math.min(1, Math.max(0, (y - a) / (b - a))); return u * u * (3 - 2 * u); };
   if (kind === 'spoon' || kind === 'fork' || kind === 'dspoon' || kind === 'dfork' || kind === 'sfork') {
     const isF = kind.includes('fork'), hl = L * 0.5, hw = Math.min(0.013, L * 0.062), lift = (y) => 0.0055 * (1 - sm(L * 0.5, L * 0.72, y)); // the handle sits up above the bowl's rim
-    out.push([bend(flat(outline(0, hl, hw, hw * 0.62), 0.0034, 0.0009), lift), hmat]); // the handle: a thin flat blade widening to a rounded end (the product's colour)
-    
-    if (!isF) { const bl = Math.min(0.06, L * 0.29), bw = Math.min(0.042, L * 0.21), y1 = L - bl;
-      out.push([bend(flat(outline(hl - 0.012, y1 + 0.004, hw * 0.62, 0.0045, 10, false), 0.0022, 0.0004), lift), steel]); // the steel neck, running on from the handle and narrowing into the bowl
-      const dep = Math.min(0.0095, bl * 0.17), th = 0.0013, half = () => new THREE.SphereGeometry(1, 40, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).rotateX(Math.PI / 2); // a real bowl: a deep hollow with a wall of steel, its back rounded under it
-      const pear = (g) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), x = p.getX(i); p.setX(i, x * (1 - 0.16 * y)); } return g; }; // narrower toward the neck (y < 0 after centring), fuller at the tip
-      out.push([pear(half().scale(bw / 2, bl / 2, dep)).translate(0, L - bl / 2, 0), steel]); // its outside
-      out.push([pear(half().scale(bw / 2 - th, bl / 2 - th, dep - th)).translate(0, L - bl / 2, 0.0001), steel]); // its inside
-      { const sh = new THREE.Shape(), hole = new THREE.Path(), N = 48; for (let i = 0; i <= N; i++) { const a = (i / N) * Math.PI * 2, y = Math.sin(a), k = 1 - 0.16 * y; (i ? sh.lineTo.bind(sh) : sh.moveTo.bind(sh))(Math.cos(a) * bw / 2 * k, y * bl / 2); (i ? hole.lineTo.bind(hole) : hole.moveTo.bind(hole))(Math.cos(a) * (bw / 2 - th) * (1 - 0.16 * y), y * (bl / 2 - th)); } sh.holes.push(hole); out.push([new THREE.ShapeGeometry(sh, 1).translate(0, L - bl / 2, 0.0002), steel]); } // the rim joining them
-    } else { const hd = Math.min(0.062, L * 0.31), y1 = L - hd, w = Math.min(0.026, L * 0.13), n = 4, tl = hd * 0.55, gap = w * 0.09, tw = (w - (n - 1) * gap) / n; // four tines over a curved head
+    if (!isF) { for (const part of spoonBody(L, hmat, steel)) out.push(part); } // one continuous piece: handle, neck and bowl flowing into each other
+    if (isF) out.push([bend(flat(outline(0, hl, hw, hw * 0.62), 0.0034, 0.0009), lift), hmat]); // the handle: a thin flat blade widening to a rounded end (the product's colour)
+    if (isF) { const hd = Math.min(0.062, L * 0.31), y1 = L - hd, w = Math.min(0.026, L * 0.13), n = 4, tl = hd * 0.55, gap = w * 0.09, tw = (w - (n - 1) * gap) / n; // four tines over a curved head
       out.push([bend(flat(outline(hl - 0.012, y1 + 0.006, hw * 0.62, 0.0085, 10, false), 0.0024, 0.0004), lift), steel]);
       const P = [], yr = y1 + hd - tl, sh = (x, y) => P.push([x, y]); // the head: shoulders curving out from the neck, four tines tapering to rounded points, the slots between them rounded at the root
       for (let k = 0; k <= 8; k++) { const u = k / 8, e = u * u * (3 - 2 * u); sh(-(0.0042 + (w / 2 - 0.0042) * e), y1 + (yr - y1) * u); } // the left shoulder
@@ -1824,7 +1840,7 @@ function cutlPieces(kind, L, hmat, steel) {
 /* one chopstick, butt (y = 0) to tip (y = L): flat stainless, square at the tip, a coloured band at the top */
 function chopStick(L, hmat, steel) { const g = new THREE.CylinderGeometry(0.0021, 0.0036, L, 4, 1).rotateY(Math.PI / 4).scale(1.35, 1, 0.62).translate(0, L / 2, 0); const band = new THREE.CylinderGeometry(0.0037, 0.0038, L * 0.3, 4, 1).rotateY(Math.PI / 4).scale(1.4, 1, 0.68).translate(0, L * 0.15, 0); return [[g, steel], [band, hmat]]; }
 function cutlGeo(group, W, D, H) {
-  const own = meshIn(group), st = S.style || 'spoon', cz = -D / 2, steel = new THREE.MeshStandardMaterial({ color: 0xd9dde0, metalness: 0.85, roughness: 0.24, side: THREE.DoubleSide });
+  const own = meshIn(group), st = S.style || 'spoon', cz = -D / 2, steel = new THREE.MeshStandardMaterial({ color: 0xd9dde0, metalness: 0.85, roughness: 0.24, side: THREE.DoubleSide, envMap: mats.metal.envMap || null });
   if (st === 'chop') { for (const [g, m] of chopStick(H, mats.foam, steel)) own(g.clone().translate(0.0055, 0, cz), m);
     const lo = new THREE.Group(); lo.name = 'lowerStick'; lo.position.set(-0.0055, 0, cz); for (const [g, m] of chopStick(H, mats.foam, steel)) { const x = new THREE.Mesh(g, m); x.castShadow = true; x.userData.own = true; lo.add(x); } group.add(lo); return; }
   for (const [g, m] of cutlPieces(st, H, mats.foam, steel)) own(g.translate(0, 0, cz), m);

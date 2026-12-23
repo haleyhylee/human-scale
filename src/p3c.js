@@ -659,7 +659,7 @@ function applyGlass() { const G = TOP_MAT.glass, on = [dv('mat'), dv('fin')].inc
   G.opacity = op; G.roughness = 0.06 + 0.8 * fr; G.color.set(0xcfe2e4); const pc = S.color ? new THREE.Color(S.color) : mats.foam.color.clone(); if (on) G.color.lerp(pc, 0.85); G.color.lerp(new THREE.Color(0xf4f6f6), fr * 0.5); mats.glass.color.set(0xe8f1f4); if (on) mats.glass.color.lerp(pc, 0.85); /* glass chosen as the material: tinted in the picked colour, the swatch and the render agree */ G.depthWrite = op > 0.97; G.transparent = op < 0.999; G.needsUpdate = true; }
 function applyFinish() { /* the body's product-colour material: matte (as matte as set), gloss, matte metal (as the anodized parts) or polished metal, all in the product's colour */
   const f = isElec() ? dv('fin') || 'solid' : 'solid', k = clamp(+(dv('anodR') ?? 60), 0, 100) / 100;
-  applyGlass(); const [r0, m] = finVals(), r = S.source === 'box' && S.look === 'piano' && S.style === 'grand' && m === 0 ? Math.min(r0, 0.26) : r0; // a grand's case: a soft sheen by default, short of high gloss
+  applyGlass(); const [r0, m] = finVals(), r = S.source === 'box' && S.look === 'piano' && S.style === 'grand' && m === 0 ? Math.min(r0, 0.26) : S.source === 'box' && S.look === 'guitar' && m === 0 ? Math.min(r0, 0.3) : r0; /* a guitar's finish too: a light sheen */ // a grand's case: a soft sheen by default, short of high gloss
   mats.foam.roughness = r; mats.foam.metalness = m; const env = m > 0 ? mats.metal.envMap : null; if (mats.foam.envMap !== env) { mats.foam.envMap = env; mats.foam.envMapIntensity = 0.9; mats.foam.needsUpdate = true; } }
 function dv(k) { const sp = detSpec().find((x) => x.k === k); if (!sp) return undefined; const v = S.det && S.det[k] != null ? S.det[k] : sp.def; return typeof v === 'function' ? v() : v; }
 let DET_ON = false; // set while the product itself is being built
@@ -5931,6 +5931,7 @@ function layoutHuman0() {
   if (S.source === 'box' && S.look === 'door' && holder.userData.handle) { const h = holder.userData.handle.clone().multiplyScalar(S.scale); x = h.x - (A.shJX + 0.105); z = Math.max(toe + 0.03, z + h.z - 0.004); } // a door of any size or depth: stood where its lever is just outside the right shoulder, as at a standard door
   if (PL() === 'wall' && S.surf && S.surf.wallX) x -= S.surf.wallX / 1000; // the product slid along the wall: the person stays where they were, so it sits to their side
   if (S.source === 'box' && S.look === 'guitar' && S.mode === 'use' && !A.seated && typeof guitarHZ === 'function') { x = 0; z = guitarHZ(); S.torsoBack = 0; }
+  if (S.source === 'box' && S.look === 'flute' && S.mode === 'use' && !A.seated && typeof FLUTE !== 'undefined') { x = 0; z = FLUTE.hz * S.scale; S.torsoBack = 0; } // a flute at the lips: stood where it was set
   if (S.source === 'box' && S.look === 'violin' && S.mode === 'use' && !A.seated && typeof VIOL !== 'undefined') { x = 0; z = VIOL.hz * S.scale; S.torsoBack = 0; } // a violin on the shoulder: stood where it was set on the body // a guitar on its strap: stood right behind it
   human.position.set(x, 0, z + (S.torsoBack || 0)); // torsoBack: a heavy build stood (or sat) back till the hands reach their goals clear of the belly
   human.rotation.set(0, Math.PI, 0);

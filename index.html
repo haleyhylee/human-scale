@@ -2602,6 +2602,7 @@ const PRESETS = {
   guitarE: { name: '일렉 기타', en: 'Electric guitar', shape: 'box', look: 'guitar', style: 'elec', w: 990, d: 45, h: 330, place: 'floor', face: 'front', ctrl: 1000, action: 'press', noCtrl: true }, // a solid double-cutaway body, 24.75" scale, on a strap
   guitarB: { name: '베이스 기타', en: 'Bass guitar', shape: 'box', look: 'guitar', style: 'bass', w: 1150, d: 45, h: 340, place: 'floor', face: 'front', ctrl: 1000, action: 'press', noCtrl: true }, // a four-string bass, 34" scale
   guitarA: { name: '어쿠스틱 기타', en: 'Acoustic guitar', shape: 'box', look: 'guitar', style: 'acou', w: 1040, d: 105, h: 400, place: 'floor', face: 'front', ctrl: 1000, action: 'press', noCtrl: true }, // a dreadnought, about 10 cm deep at the sides
+  flute: { name: '플루트', en: 'Flute', shape: 'box', look: 'flute', w: 670, d: 30, h: 45, place: 'floor', face: 'front', ctrl: 1000, action: 'press', noCtrl: true }, // a concert flute, C foot: 670 mm overall, a 19 mm tube, the keys about 45 mm over its underside with the lip plate
   violin: { name: '바이올린', en: 'Violin', shape: 'box', look: 'violin', w: 595, d: 60, h: 210, place: 'floor', face: 'front', ctrl: 1000, action: 'press', noCtrl: true }, // full size (4/4): body 356 mm, 595 mm overall, about 60 mm deep at the ribs and arching
   cello: { name: '첼로', en: 'Cello', shape: 'box', look: 'cello', w: 1230, d: 165, h: 440, place: 'floor', face: 'front', ctrl: 1000, action: 'press', noCtrl: true, posture: 'sit' }, // full size (4/4): about 1.23 m long without the endpin, 440 mm across the lower bout, about 165 mm deep over the arching; played seated on its chair
   drums: { name: '드럼 세트', en: 'Drum kit', shape: 'box', look: 'drums', w: 1500, d: 1200, h: 1300, place: 'floor', face: 'top', ctrl: 730, action: 'press', posture: 'sit', noCtrl: true }, // a five-piece kit with its throne: 22" kick, 14" snare, 10"/12" toms, 16" floor tom, hi-hat, crash, ride
@@ -3302,9 +3303,9 @@ const PRESET_GROUPS = [
   [['오브젝트', 'Objects'], ['cube', 'cyl', 'sphere', 'snowman', 'cone', 'trap', 'plate', 'disc', 'plinthp']],
   [['목업', 'Mockups'], ['fam:paper', 'card', 'photocard', 'fam:instphoto', 'brochure', 'clipboard', 'fam:book', 'binder', 'fam:pillow', 'frame', 'aboard', 'signstand', 'banner', 'fam:sign', 'fam:wbanner', 'tube', 'pump', 'cream', 'cushion', 'fam:shadow', 'fam:carton', 'fam:giftbox', 'fam:rbox', 'dripbag', 'lipstick', 'spray', 'shopbag', 'fam:vitrine', 'fam:showcase']],
   [['전자제품', 'Electronics'], ['fam:phone', 'fam:fold', 'flip', 'folderph', 'slidephone', 'fam:tablet', 'fam:laptop', 'fam:monitor', 'fam:tv', 'fam:keyboard', 'fam:mouse', 'fam:pentab', 'fam:dialctl', 'armrest', 'pctower', 'fam:printer3d', 'fam:charger', 'fam:pbank', 'fam:gadget', 'fam:aispeaker', 'fam:projector', 'fam:camera', 'dslr']],
-  [['게임·음악', 'Games & music'], ['retropc', 'gameboy', 'gameswitch', 'fam:pianoF', 'fam:guitarF', 'fam:bowF', 'drums', 'fam:micH', 'fam:djF', 'turntable', 'fam:cdplayer', 'fam:speaker', 'fam:hifi', 'fam:sbar', 'radio', 'walkie', 'lightstick']],
+  [['게임·음악', 'Games & music'], ['retropc', 'gameboy', 'gameswitch', 'fam:pianoF', 'fam:guitarF', 'fam:bowF', 'flute', 'drums', 'fam:micH', 'fam:djF', 'turntable', 'fam:cdplayer', 'fam:speaker', 'fam:hifi', 'fam:sbar', 'radio', 'walkie', 'lightstick']],
   [['생활 제품', 'Appliances'], ['fam:air', 'humidifier', 'dehum', 'fam:heater', 'purifier', 'coffee', 'fam:robot', 'fam:stickvac', 'fam:washer', 'washerT', 'fridge', 'fam:styler', 'standac', 'wallac', 'winac', 'bin', 'fam:dryer', 'fam:hairiron', 'fam:comb', 'fam:mbrush', 'fam:hmirror', 'dmirror', 'fam:strip']],
-  [['주방·식기', 'Kitchen & tableware'], ['tumbler', 'fam:qtumb', 'tocup', 'beer', 'fam:beercan', 'pet', 'fam:mugs', 'glass', 'fam:dglass', 'fam:cakedome', 'dish', 'bowl', 'fam:cupn', 'fam:pcupF', 'jar', 'fam:induct', 'fam:pan', 'fam:potF', 'fam:sauce', 'steamer', 'spice', 'board', 'fam:knife', 'fam:ktools', 'fam:cutl', 'fam:lockbox', 'kettle', 'fam:coffeeF', 'fam:teaF', 'fam:blendF', 'fam:espresso', 'fam:airfry', 'microwave', 'fam:toaster', 'oven', 'ricecooker', 'fam:dishwash', 'sink', 'fam:fwaste']],
+  [['주방·식기', 'Kitchen & tableware'], ['tumbler', 'fam:qtumb', 'tocup', 'beer', 'fam:beercan', 'pet', 'fam:mugs', 'glass', 'fam:dglass', 'fam:cakedome', 'dish', 'bowl', 'fam:cupn', 'fam:pcupF', 'jar', 'fam:induct', 'fam:pan', 'fam:sauce', 'fam:potF', 'steamer', 'spice', 'board', 'fam:knife', 'fam:ktools', 'fam:cutl', 'fam:lockbox', 'kettle', 'fam:coffeeF', 'fam:teaF', 'fam:blendF', 'fam:espresso', 'fam:airfry', 'microwave', 'fam:toaster', 'oven', 'ricecooker', 'fam:dishwash', 'sink', 'fam:fwaste']],
   [['조명', 'Lighting'], ['floorlamp', 'armlamp', 'tablelamp', 'tasklamp', 'mushroom', 'pendant', 'ledstrip', 'stagelight', 'fam:softbox']],
   [['가구', 'Furniture'], ['dining', 'living', 'floordesk', 'bar', 'stool', 'chair', 'foldchair', 'pstool', 'fam:sofa', 'lounge', 'beanbag', 'bed', 'pbed', 'fam:sbed', 'fam:mbed', 'overbed', 'bedtable', 'loft', 'crib', 'night', 'drawer', 'vanity', 'wardrobe', 'fam:changer', 'rackS', 'fam:rack', 'shoecab', 'ebench', 'shelf', 'wshelf', 'desk', 'standing', 'office', 'fam:bookcase', 'locker', 'fam:magrack', 'fam:display', 'fam:salonch', 'fmirror']],
   [['웨어러블', 'Wearables'], ['glasses', 'sunglasses', 'smartgl', 'vr', 'cap', 'fam:helmetF', 'fam:earF', 'fam:case', 'airmax', 'fam:micF', 'ring', 'fam:watch', 'tshirt', 'medal']],
@@ -3316,7 +3317,7 @@ const PRESET_GROUPS = [
   [['펫', 'Pets'], ['petcarrier', 'fam:pethouse', 'fam:petbowl', 'fam:cattower', 'fam:scratch', 'fam:litter', 'fam:cratew', 'feeder', 'petfount', 'fam:hamster', 'fam:birdcage', 'fam:dogstep', 'fam:fishtank']],
   [['문구·사무', 'Stationery & office'], ['fam:notebook', 'pencase', 'fam:postit', 'fam:penhold', 'cardhold', 'nameplate', 'calc', 'bookstand', 'magnif', 'fam:tapeR', 'fam:tapeF', 'fam:glue', 'fam:ruler', 'tmeas', 'scissors', 'fam:cutter', 'fam:calendar', 'fam:printer', 'fam:deskphone', 'easel', 'fam:wboard', 'fam:pscreen', 'fam:remote', 'fam:tool', 'fam:shovel']],
   [['공공 시설', 'Public'], ['kiosk', 'pos', 'fam:cardterm', 'fam:ordertab', 'pager', 'atm', 'vending', 'parkpay', 'evcharger', 'fuelpump', 'checkout', 'booth', 'phonebooth', 'fam:banquet', 'sushi', 'mailbox', 'fam:cctv', 'extg', 'servebot', 'delivbot', 'conveyor', 'podium', 'fam:transit', 'streetlight', 'fam:traffic']],
-  [['스포츠', 'Sports'], ['fam:sSoccer', 'track', 'fam:sBasket', 'fam:sTennis', 'fam:sBadm', 'fam:sPing', 'fam:sGolf', 'fam:sHockey', 'fam:sBowl', 'fam:sBox', 'fam:sBase', 'fam:cheer', 'yogamat', 'fam:wbench', 'reformer', 'climb', 'jumprope', 'fam:hula', 'fam:dbell', 'trekpole', 'fishrod', 'treadmill', 'stepmill', 'spinbike', 'pullup', 'barre', 'vault', 'hjump', 'pslide', 'fam:archery', 'fam:shoot', 'fam:swimring', 'fam:pool']],
+  [['스포츠', 'Sports'], ['fam:sSoccer', 'fam:sBasket', 'fam:sTennis', 'fam:sBadm', 'fam:sPing', 'fam:sGolf', 'fam:sBowl', 'fam:sHockey', 'fam:sBox', 'track', 'fam:sBase', 'fam:cheer', 'yogamat', 'reformer', 'climb', 'jumprope', 'fam:hula', 'fam:dbell', 'trekpole', 'treadmill', 'stepmill', 'spinbike', 'pullup', 'fam:wbench', 'barre', 'vault', 'hjump', 'pslide', 'fam:archery', 'fam:shoot', 'fishrod', 'fam:swimring', 'fam:pool']],
   [['의료·건강', 'Medical & care'], ['massage', 'fam:carebed', 'fam:stretch', 'ivpole', 'fam:cast', 'fam:crutch', 'rollator', 'cane', 'fam:syringe', 'fam:thermo', 'bpm', 'gluco', 'pillbox', 'dental', 'optable', 'fam:lab', 'fam:bscale']],
   [['건축', 'Architecture'], ['door', 'fam:arch', 'window', 'stairs', 'rail', 'doorlock', 'elevcall', 'thermoW', 'lightswitch']],
   [['탈것·이동', 'Getting around'], ['fam:bike', 'kick', 'scooter', 'jetski', 'yacht', 'skateboard', 'hoverboard', 'ski', 'fam:stroller', 'fam:carseat', 'ecart', 'swheel', 'fam:plane', 'theatre']],
@@ -5250,7 +5251,7 @@ function applyGlass() { const G = TOP_MAT.glass, on = [dv('mat'), dv('fin')].inc
   G.opacity = op; G.roughness = 0.06 + 0.8 * fr; G.color.set(0xcfe2e4); const pc = S.color ? new THREE.Color(S.color) : mats.foam.color.clone(); if (on) G.color.lerp(pc, 0.85); G.color.lerp(new THREE.Color(0xf4f6f6), fr * 0.5); mats.glass.color.set(0xe8f1f4); if (on) mats.glass.color.lerp(pc, 0.85); /* glass chosen as the material: tinted in the picked colour, the swatch and the render agree */ G.depthWrite = op > 0.97; G.transparent = op < 0.999; G.needsUpdate = true; }
 function applyFinish() { /* the body's product-colour material: matte (as matte as set), gloss, matte metal (as the anodized parts) or polished metal, all in the product's colour */
   const f = isElec() ? dv('fin') || 'solid' : 'solid', k = clamp(+(dv('anodR') ?? 60), 0, 100) / 100;
-  applyGlass(); const [r0, m] = finVals(), r = S.source === 'box' && S.look === 'piano' && S.style === 'grand' && m === 0 ? Math.min(r0, 0.26) : r0; // a grand's case: a soft sheen by default, short of high gloss
+  applyGlass(); const [r0, m] = finVals(), r = S.source === 'box' && S.look === 'piano' && S.style === 'grand' && m === 0 ? Math.min(r0, 0.26) : S.source === 'box' && S.look === 'guitar' && m === 0 ? Math.min(r0, 0.3) : r0; /* a guitar's finish too: a light sheen */ // a grand's case: a soft sheen by default, short of high gloss
   mats.foam.roughness = r; mats.foam.metalness = m; const env = m > 0 ? mats.metal.envMap : null; if (mats.foam.envMap !== env) { mats.foam.envMap = env; mats.foam.envMapIntensity = 0.9; mats.foam.needsUpdate = true; } }
 function dv(k) { const sp = detSpec().find((x) => x.k === k); if (!sp) return undefined; const v = S.det && S.det[k] != null ? S.det[k] : sp.def; return typeof v === 'function' ? v() : v; }
 let DET_ON = false; // set while the product itself is being built
@@ -10522,6 +10523,7 @@ function layoutHuman0() {
   if (S.source === 'box' && S.look === 'door' && holder.userData.handle) { const h = holder.userData.handle.clone().multiplyScalar(S.scale); x = h.x - (A.shJX + 0.105); z = Math.max(toe + 0.03, z + h.z - 0.004); } // a door of any size or depth: stood where its lever is just outside the right shoulder, as at a standard door
   if (PL() === 'wall' && S.surf && S.surf.wallX) x -= S.surf.wallX / 1000; // the product slid along the wall: the person stays where they were, so it sits to their side
   if (S.source === 'box' && S.look === 'guitar' && S.mode === 'use' && !A.seated && typeof guitarHZ === 'function') { x = 0; z = guitarHZ(); S.torsoBack = 0; }
+  if (S.source === 'box' && S.look === 'flute' && S.mode === 'use' && !A.seated && typeof FLUTE !== 'undefined') { x = 0; z = FLUTE.hz * S.scale; S.torsoBack = 0; } // a flute at the lips: stood where it was set
   if (S.source === 'box' && S.look === 'violin' && S.mode === 'use' && !A.seated && typeof VIOL !== 'undefined') { x = 0; z = VIOL.hz * S.scale; S.torsoBack = 0; } // a violin on the shoulder: stood where it was set on the body // a guitar on its strap: stood right behind it
   human.position.set(x, 0, z + (S.torsoBack || 0)); // torsoBack: a heavy build stood (or sat) back till the hands reach their goals clear of the belly
   human.rotation.set(0, Math.PI, 0);
@@ -19565,6 +19567,29 @@ NEWK.add('pethouse'); NEWGEO.pethouse = pethouseGeo; DETAIL.pethouse = [];
 
 /* ---------- cutlery: spoon, fork, table knife, chopsticks (held), and a restaurant place setting ---------- */
 /* a piece laid out along +y from its butt (y = 0) to its tip (y = L), its width along x, its face (the bowl's hollow, the fork's curve) toward +z */
+/* a table spoon as one stamped piece, butt (y = 0) to tip (y = L), its hollow toward +z: the handle widest at its rounded end and tapering in one long line to a slender neck, the neck flaring into an egg-shaped bowl (fuller toward the tip), shallow, its steel thinning from the neck into the bowl; the handle rises above the bowl's rim. Two parts cut across at the handle's end of the neck: the handle in the product's colour, the rest steel */
+function spoonBody(L, hmat, steel) {
+  const s = L / 0.2, bl = 0.058 * s, bw = 0.04 * s, yc = L - bl / 2, dep = 0.0072 * s, ys = L * 0.52, cl = (v, a, b) => Math.min(b, Math.max(a, v)), sm = (a, b, y) => { const u = cl((y - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
+  const stemW = (y) => { if (y >= yc) return 0; const u = cl(y / (L - bl + 0.004 * s), 0, 1); let w = 0.0024 * s + 0.0041 * s * Math.pow(1 - u, 1.35); const re = 0.0065 * s; if (y < re) w *= Math.sqrt(Math.max(0, 1 - ((re - y) / re) ** 2)); return w; }; // half-widths
+  const bowlW = (y) => { const v = (y - yc) / (bl / 2); return Math.abs(v) >= 1 ? 0 : (bw / 2) * Math.sqrt(1 - v * v) * (1 + 0.1 * v); };
+  const Wd = (y) => { const a = stemW(y), b = bowlW(y), k = 0.0016 * s; return Math.max(0.00005, (a + b + Math.sqrt((a - b) ** 2 + k * k)) / 2 - k / 2); }; // the two outlines blended into one, no corner where the neck meets the bowl
+  const zc = (y) => 0.0068 * s * (1 - sm(L * 0.42, L - bl + 0.006 * s, y)) + 0.0012 * s * sm(L - 0.012 * s, L, y); // the rim line: the handle up, the tip turned up a touch
+  const dip = (x, y) => { const v = (y - yc) / (bl / 2); if (Math.abs(v) >= 1) return 0; const w = bowlW(y), r = w > 1e-5 ? cl(Math.abs(x) / w, 0, 1) : 1; return dep * Math.pow(1 - v * v, 1.15) * (1 - r * r); }; // the hollow
+  const th = (y) => 0.0024 * s + 0.0007 * s * sm(L * 0.45, L - bl, y) - 0.0018 * s * sm(L - bl, L - bl * 0.55, y); // a little thicker at the neck, thin in the bowl
+  const crown = (r, y) => 0.00045 * s * (1 - r * r) * (1 - sm(L - bl - 0.01 * s, L - bl + 0.01 * s, y)); // the handle's face softly domed
+  const build = (yA, yB, N) => { const M = 18, pos = [], idx = [], T = [], B = [];
+    for (let i = 0; i <= N; i++) { const u = i / N, y = yA + (yB - yA) * (0.5 - 0.5 * Math.cos(Math.PI * u)) * 0 + (yB - yA) * u, w = Wd(y), t = th(y), rowT = [], rowB = [];
+      for (let j = 0; j <= M; j++) { const r = -Math.cos((Math.PI * j) / M), x = r * w, z = zc(y) - dip(x, y) + crown(r, y); rowT.push(pos.length / 3); pos.push(x, y, z); rowB.push(pos.length / 3 + 0); pos.push(x, y, z - t + crown(r, y) * 0.6); }
+      T.push(rowT); B.push(rowB); }
+    const quad = (a, b, c, d) => idx.push(a, b, c, b, d, c); // a b on one row, c d on the next
+    for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { quad(T[i][j], T[i][j + 1], T[i + 1][j], T[i + 1][j + 1]); quad(B[i][j + 1], B[i][j], B[i + 1][j + 1], B[i + 1][j]); }
+    const side = (j, out) => { const base = pos.length / 3; for (let i = 0; i <= N; i++) { pos.push(pos[T[i][j] * 3], pos[T[i][j] * 3 + 1], pos[T[i][j] * 3 + 2], pos[B[i][j] * 3], pos[B[i][j] * 3 + 1], pos[B[i][j] * 3 + 2]); } for (let i = 0; i < N; i++) { const t0 = base + 2 * i, b0 = t0 + 1, t1 = t0 + 2, b1 = t0 + 3; if (out) idx.push(t0, b0, t1, b0, b1, t1); else idx.push(t0, t1, b0, b0, t1, b1); } };
+    side(M, true); side(0, false);
+    const cap = (i, back) => { const base = pos.length / 3; for (let j = 0; j <= M; j++) { pos.push(pos[T[i][j] * 3], pos[T[i][j] * 3 + 1], pos[T[i][j] * 3 + 2], pos[B[i][j] * 3], pos[B[i][j] * 3 + 1], pos[B[i][j] * 3 + 2]); } for (let j = 0; j < M; j++) { const t0 = base + 2 * j, b0 = t0 + 1, t1 = t0 + 2, b1 = t0 + 3; if (back) idx.push(t0, t1, b0, b0, t1, b1); else idx.push(t0, b0, t1, b0, b1, t1); } };
+    cap(0, true); cap(N, false);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; };
+  return [[build(0, ys, 70), hmat], [build(ys, L, 110), steel]];
+}
 function cutlPieces(kind, L, hmat, steel) {
   const out = [], V2 = THREE.Vector2;
   const flat = (pts, t, bev) => { const sh = new THREE.Shape(pts.map((p) => new V2(p[0], p[1]))); const g = new THREE.ExtrudeGeometry(sh, { depth: Math.max(0.0002, t - 2 * bev), bevelEnabled: bev > 0, bevelThickness: bev, bevelSize: bev, bevelSegments: 3, curveSegments: 16 }); g.translate(0, 0, -(t - 2 * bev) / 2); return g; };
@@ -19573,16 +19598,9 @@ function cutlPieces(kind, L, hmat, steel) {
   const sm = (a, b, y) => { const u = Math.min(1, Math.max(0, (y - a) / (b - a))); return u * u * (3 - 2 * u); };
   if (kind === 'spoon' || kind === 'fork' || kind === 'dspoon' || kind === 'dfork' || kind === 'sfork') {
     const isF = kind.includes('fork'), hl = L * 0.5, hw = Math.min(0.013, L * 0.062), lift = (y) => 0.0055 * (1 - sm(L * 0.5, L * 0.72, y)); // the handle sits up above the bowl's rim
-    out.push([bend(flat(outline(0, hl, hw, hw * 0.62), 0.0034, 0.0009), lift), hmat]); // the handle: a thin flat blade widening to a rounded end (the product's colour)
-    
-    if (!isF) { const bl = Math.min(0.06, L * 0.29), bw = Math.min(0.042, L * 0.21), y1 = L - bl;
-      out.push([bend(flat(outline(hl - 0.012, y1 + 0.004, hw * 0.62, 0.0045, 10, false), 0.0022, 0.0004), lift), steel]); // the steel neck, running on from the handle and narrowing into the bowl
-      const dep = Math.min(0.0095, bl * 0.17), th = 0.0013, half = () => new THREE.SphereGeometry(1, 40, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).rotateX(Math.PI / 2); // a real bowl: a deep hollow with a wall of steel, its back rounded under it
-      const pear = (g) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), x = p.getX(i); p.setX(i, x * (1 - 0.16 * y)); } return g; }; // narrower toward the neck (y < 0 after centring), fuller at the tip
-      out.push([pear(half().scale(bw / 2, bl / 2, dep)).translate(0, L - bl / 2, 0), steel]); // its outside
-      out.push([pear(half().scale(bw / 2 - th, bl / 2 - th, dep - th)).translate(0, L - bl / 2, 0.0001), steel]); // its inside
-      { const sh = new THREE.Shape(), hole = new THREE.Path(), N = 48; for (let i = 0; i <= N; i++) { const a = (i / N) * Math.PI * 2, y = Math.sin(a), k = 1 - 0.16 * y; (i ? sh.lineTo.bind(sh) : sh.moveTo.bind(sh))(Math.cos(a) * bw / 2 * k, y * bl / 2); (i ? hole.lineTo.bind(hole) : hole.moveTo.bind(hole))(Math.cos(a) * (bw / 2 - th) * (1 - 0.16 * y), y * (bl / 2 - th)); } sh.holes.push(hole); out.push([new THREE.ShapeGeometry(sh, 1).translate(0, L - bl / 2, 0.0002), steel]); } // the rim joining them
-    } else { const hd = Math.min(0.062, L * 0.31), y1 = L - hd, w = Math.min(0.026, L * 0.13), n = 4, tl = hd * 0.55, gap = w * 0.09, tw = (w - (n - 1) * gap) / n; // four tines over a curved head
+    if (!isF) { for (const part of spoonBody(L, hmat, steel)) out.push(part); } // one continuous piece: handle, neck and bowl flowing into each other
+    if (isF) out.push([bend(flat(outline(0, hl, hw, hw * 0.62), 0.0034, 0.0009), lift), hmat]); // the handle: a thin flat blade widening to a rounded end (the product's colour)
+    if (isF) { const hd = Math.min(0.062, L * 0.31), y1 = L - hd, w = Math.min(0.026, L * 0.13), n = 4, tl = hd * 0.55, gap = w * 0.09, tw = (w - (n - 1) * gap) / n; // four tines over a curved head
       out.push([bend(flat(outline(hl - 0.012, y1 + 0.006, hw * 0.62, 0.0085, 10, false), 0.0024, 0.0004), lift), steel]);
       const P = [], yr = y1 + hd - tl, sh = (x, y) => P.push([x, y]); // the head: shoulders curving out from the neck, four tines tapering to rounded points, the slots between them rounded at the root
       for (let k = 0; k <= 8; k++) { const u = k / 8, e = u * u * (3 - 2 * u); sh(-(0.0042 + (w / 2 - 0.0042) * e), y1 + (yr - y1) * u); } // the left shoulder
@@ -19604,7 +19622,7 @@ function cutlPieces(kind, L, hmat, steel) {
 /* one chopstick, butt (y = 0) to tip (y = L): flat stainless, square at the tip, a coloured band at the top */
 function chopStick(L, hmat, steel) { const g = new THREE.CylinderGeometry(0.0021, 0.0036, L, 4, 1).rotateY(Math.PI / 4).scale(1.35, 1, 0.62).translate(0, L / 2, 0); const band = new THREE.CylinderGeometry(0.0037, 0.0038, L * 0.3, 4, 1).rotateY(Math.PI / 4).scale(1.4, 1, 0.68).translate(0, L * 0.15, 0); return [[g, steel], [band, hmat]]; }
 function cutlGeo(group, W, D, H) {
-  const own = meshIn(group), st = S.style || 'spoon', cz = -D / 2, steel = new THREE.MeshStandardMaterial({ color: 0xd9dde0, metalness: 0.85, roughness: 0.24, side: THREE.DoubleSide });
+  const own = meshIn(group), st = S.style || 'spoon', cz = -D / 2, steel = new THREE.MeshStandardMaterial({ color: 0xd9dde0, metalness: 0.85, roughness: 0.24, side: THREE.DoubleSide, envMap: mats.metal.envMap || null });
   if (st === 'chop') { for (const [g, m] of chopStick(H, mats.foam, steel)) own(g.clone().translate(0.0055, 0, cz), m);
     const lo = new THREE.Group(); lo.name = 'lowerStick'; lo.position.set(-0.0055, 0, cz); for (const [g, m] of chopStick(H, mats.foam, steel)) { const x = new THREE.Mesh(g, m); x.castShadow = true; x.userData.own = true; lo.add(x); } group.add(lo); return; }
   for (const [g, m] of cutlPieces(st, H, mats.foam, steel)) own(g.translate(0, 0, cz), m);
@@ -19790,9 +19808,10 @@ function grandGeo(group, W, D, H) {
 }
 /* guitars on a strap, played standing: an electric (solid double-cutaway body, two humbuckers, six tuners in line), a bass (longer 34" neck, four strings) and an acoustic (deep dreadnought body, sound hole, three tuners a side);
    the back against the belly, the neck rising to the player's left; userData.inst gives the left hand its place on the neck and the right hand its place over the strings */
+const GUIT = { yaw: 18, raiseE: 26, raiseB: 24, raiseA: 20, wrap: 0.05 };
 function guitarGeo(group, W, D, H) {
   const st = S.style || 'elec', bass = st === 'bass', ac = st === 'acou', body = mats.foam, maple = new THREE.MeshStandardMaterial({ color: 0xd9b382, roughness: 0.55 }), rose = new THREE.MeshStandardMaterial({ color: 0x3a2418, roughness: 0.7 }), blk = new THREE.MeshStandardMaterial({ color: 0x141416, roughness: 0.4 }), cream = new THREE.MeshStandardMaterial({ color: 0xefe8d6, roughness: 0.5 }), chrome = new THREE.MeshStandardMaterial({ color: 0xd8dadd, metalness: 1, roughness: 0.15, envMap: mats.metal.envMap || null }), wire = new THREE.MeshStandardMaterial({ color: 0xcfd2d6, metalness: 0.9, roughness: 0.3 });
-  const T = ac ? 0.105 : 0.045, A = S.A || {}, Hh = A.H || 1.72, yc = (A.hipY || 0.9 * Hh / 1.72) + 0.09 * Hh / 1.72, kz = Hh / 1.72, gg = new THREE.Group(); gg.position.set(0.05 * kz, yc, -T / 2 - 0.001); /* its back on z = 0: the player stood with the belly just behind it (guitarHZ) */ gg.rotation.z = -deg(ac ? 14 : 18); group.add(gg); const own = meshIn(gg), zt = -T / 2;
+  const T = ac ? 0.105 : 0.045, A = S.A || {}, Hh = A.H || 1.72, yc = (A.hipY || 0.9 * Hh / 1.72) + 0.09 * Hh / 1.72, kz = Hh / 1.72, gg = new THREE.Group(); gg.position.set(0.05 * kz, yc, -T / 2 - 0.001); /* its back on z = 0: the player stood with the belly just behind it (guitarHZ) */ const yaw = deg(GUIT.yaw); gg.rotation.set(0, -yaw, -deg(ac ? GUIT.raiseA : bass ? GUIT.raiseB : GUIT.raiseE), 'YXZ'); gg.position.z -= GUIT.wrap * kz * Math.sin(yaw); /* the neck up and turned a little forward, the body swung back round the right hip so the right forearm lies over it at ease; brought forward so the part across the belly still clears it */ group.add(gg); const own = meshIn(gg), zt = -T / 2;
   const sc = bass ? 0.864 : ac ? 0.645 : 0.648, xb = bass ? 0.15 : ac ? 0.11 : 0.12, xn = xb - sc, ns = bass ? 4 : 6, wn = bass ? 0.04 : ac ? 0.044 : 0.043, wj = bass ? 0.062 : 0.056, xj = ac ? -0.25 : bass ? -0.17 : -0.15, xh = xn - (bass ? 0.21 : ac ? 0.19 : 0.19);
   const shp = (P, close = true) => { const s = new THREE.Shape(); s.moveTo(P[0][0], P[0][1]); s.splineThru(P.slice(1).map(([x, y]) => new THREE.Vector2(x, y))); if (close) s.closePath(); return s; };
   const ext = (s, z0, t, m, bev = 0.004) => own(new THREE.ExtrudeGeometry(s, { depth: Math.max(0.001, t - 2 * bev), bevelEnabled: bev > 0, bevelThickness: bev, bevelSize: bev, bevelSegments: 4, curveSegments: 20 }).translate(0, 0, z0 + bev), m);
@@ -19837,7 +19856,7 @@ function guitarGeo(group, W, D, H) {
     for (let q = 0; q < n - 1; q++) for (let j = 0; j < 4; j++) { const a0 = q * 4 + j, a1 = q * 4 + (j + 1) % 4; idx.push(a0, a0 + 4, a1, a1, a0 + 4, a1 + 4); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x1b1b1d, roughness: 0.9, side: THREE.DoubleSide })); m.castShadow = true; m.userData.own = true; m.userData.onBody = true; group.add(m); }
   gg.updateMatrix(); const G = (x, y, z) => new V3(x, y, z).applyMatrix4(gg.matrix), axis = new V3(1, 0, 0).transformDirection(gg.matrix);
-  const xl = (fx(2) + fx(3)) / 2; group.userData.inst = { L: { p: G(xl, 0, fz + 0.0005), ax: axis, r: (nw(xl) / 2 + 0.012) / 2 }, R: { p: G(ac ? -0.04 : xb - 0.1, 0.01, zt - 0.05) }, up: new V3(0, 1, 0).transformDirection(gg.matrix) };
+  const xl = (fx(2) + fx(3)) / 2; const Dg = (x, y, z) => new V3(x, y, z).transformDirection(gg.matrix); group.userData.inst = { L: { p: G(xl, 0, fz + 0.0005), ax: axis, r: (nw(xl) / 2 + 0.012) / 2, n: Dg(0, 1, -0.15), fy: Dg(0, 0, -1), cx: 0.004, cy: 0.97, curl: [40, 82, 55], tp: G(xl + 0.012, 0.01, fz + 0.031), away: new V3(0.55, 0.45, -0.7) }, /* fretting: the palm under the neck, the fingers up round its edge onto the fingerboard, the thumb on the back */ R: { p: G(ac ? -0.04 : xb - 0.1, 0.01, zt - 0.05) }, up: new V3(0, 1, 0).transformDirection(gg.matrix), rPole: ac ? new V3(-0.75, Hh < 1.45 ? 0.3 : -0.15, Hh < 1.45 ? -0.5 : -0.35) : new V3(-0.45, -0.85, -0.25) }; /* an acoustic's deep body: the elbow over its edge, the forearm laid across it */
 }
 NEWK.add('guitar'); NEWGEO.guitar = guitarGeo; DETAIL.guitar = [];
 /* both hands on an instrument: the left hand's fist round the neck from behind and under it, the thumb behind; the right hand loosely curled over the strings, palm toward them, as holding a pick */
@@ -19847,18 +19866,19 @@ function instHold(HD) {
   product.updateMatrixWorld(true); const u = holder.userData.inst, toH = (v) => human.worldToLocal(holder.localToWorld(v.clone())), o = toH(new V3()), dirH = (v) => toH(v).sub(o).normalize(), k = S.scale;
   const grip = (g, n0, away, curl) => { // a hand round a bar (a neck, a stick): the palm on it facing n0 (as near as the bar allows), the fingers round it, the thumb laid along or across
     const axH = dirH(g.ax), rr = g.r * k; let n = (n0 ? dirH(n0) : new V3(0, 0.45, 0.9)); n.addScaledVector(axH, -n.dot(axH)).normalize(); let y = new V3().crossVectors(axH, n); if (g.fy) { if (y.dot(dirH(g.fy)) < 0) y.negate(); } else { if (y.y < 0 && !g.n) y.negate(); if (g.n && y.dot(new V3(0, 0, 1)) < 0) y.negate(); }
-    const F = handFrame(n, y), Z = new V3().crossVectors(F.x, F.y).normalize(), to0 = (v) => new V3(v.dot(F.x), v.dot(F.y), v.dot(Z)), axh = to0(axH).normalize(), c = new V3(HD.palmT / 2 + rr + 0.0015, (g.cy || 0.6) * HD.palmLen, 0);
+    const F = handFrame(n, y), Z = new V3().crossVectors(F.x, F.y).normalize(), to0 = (v) => new V3(v.dot(F.x), v.dot(F.y), v.dot(Z)), axh = to0(axH).normalize(), c = new V3(HD.palmT / 2 + rr + 0.0015 + (g.cx || 0), (g.cy || 0.6) * HD.palmLen, 0); /* cx: the palm held off the bar (a flute's keys under arched fingers) */
     const sdfP = (x, yy, z) => { const q = new V3(x, yy, z).sub(c); q.addScaledVector(axh, -q.dot(axh)); return q.length() - rr; };
     const f = HD.fingers.map((h) => solveClear({ sdf3: sdfP }, new V3(0, h.y, h.z), UP, FAX, h.L, h.r, curl || [95, 105, 85]));
-    return { F, W: toH(g.p).sub(inHand(F, c)), hp: { f, ...thumbRest(HD, sdfP, f, away, c.clone().add(new V3(0, -0.01, -0.03))) } };
+    const W = toH(g.p).sub(inHand(F, c)), spot = g.tp ? to0(toH(g.tp).sub(W)) : c.clone().add(new V3(0, -0.01, -0.03)); /* tp: where the thumb goes (a flute's thumb key) */
+    return { F, W, hp: { f, ...thumbRest(HD, sdfP, f, away, spot) } };
   };
   if (u.bow) { const L = grip(u.L, u.L.n, u.L.away, u.L.curl), R = grip(u.R, u.R.n, u.R.away, u.R.curl); S.plan = { kind: 'inst', side: (s) => (s > 0 ? { ...L, pole: u.L.pole } : { ...R, pole: u.R.pole }) }; return; } // a violin: the left hand round the neck in first position, the right on the bow at the frog, its elbow out
   if (u.sticks) { const L = grip(u.L, u.L.n, new V3(0.4, 0.6, -0.7)), R = grip(u.R, u.R.n, new V3(0.4, 0.6, -0.7)); S.plan = { kind: 'inst', side: (s) => (s > 0 ? { ...L, pole: new V3(0.9, -1, -0.2) } : { ...R, pole: new V3(-0.9, -1, -0.2) }) }; return; } // matched grip on both sticks, the elbows out a little
-  const GL = grip(u.L, null, new V3(0.55, 0.45, -0.7)), FL = GL.F, WL = GL.W, hpL = GL.hp;
+  const GL = grip(u.L, u.L.n || null, u.L.away || new V3(0.55, 0.45, -0.7)), FL = GL.F, WL = GL.W, hpL = GL.hp;
   const up = dirH(u.up), FR = handFrame(new V3(0, 0, -1), up.clone().negate().add(new V3(0, 0, -0.25))), cR = new V3(HD.palmT / 2 + 0.012, 0.75 * HD.palmLen, 0);
   const hpR = { f: [0, 1, 2, 3].map((i) => [deg(38 + 8 * i), deg(52 + 6 * i), deg(30)]), tm: new V3(0.25, 0.75, -0.6).normalize(), tq: new V3(0.4, 0.2, 0.9).normalize(), t: [deg(18), deg(10)] };
   const WR = toH(u.R.p).sub(inHand(FR, cR));
-  S.plan = { kind: 'inst', side: (s) => (s > 0 ? { F: FL, W: WL, hp: hpL, pole: new V3(0.5, -1, -0.15) } : { F: FR, W: WR, hp: hpR, pole: new V3(-0.6, -0.5, -0.9) }) };
+  S.plan = { kind: 'inst', side: (s) => (s > 0 ? { F: FL, W: WL, hp: hpL, pole: new V3(0.5, -1, -0.15) } : { F: FR, W: WR, hp: hpR, pole: u.rPole || new V3(-0.45, -0.85, -0.25) }) };
 }
 
 /* a five-piece drum kit with its own throne: 22" kick, 14" snare, 10" and 12" toms on the kick, a 16" floor tom, hi-hat, crash and ride on stands; the drummer sits on the throne at the back (z = DRUM.zs), facing -z, sticks in both hands, the right foot on the kick pedal, the left on the hi-hat's */
@@ -20041,6 +20061,60 @@ function celloGeo(group, W, D, H) {
   }
 }
 NEWK.add('cello'); NEWGEO.cello = celloGeo; DETAIL.cello = [{ ...FRAME_ROW('black'), ko: '의자 프레임', en: 'Chair frame' }];
+
+/* a concert flute (Boehm system, C foot, open-hole "French" keys): 670 mm overall, a 19 mm tube in three joints (head, body, foot); the lip plate under the lower lip, the flute out to the player's right, a little forward and down, the keys turned up
+   frame: x from the crown end along the axis to the foot, z up through the keys, y out away from the player */
+const FLUTE = { hz: 0.3, yaw: 14, droop: 9, roll: 14, emb: 0.048, r: 0.0095, fz: 0.004, fy: 0.009 };
+const fluteAt = (x, a, rad) => new V3(x, rad * Math.sin(deg(a)), rad * Math.cos(deg(a))); // a point on a ring round the axis: a from the top (the keys) toward the far side
+function fluteFrame() {
+  const P0 = crossBody(), k = S.scale || 1, a = deg(FLUTE.yaw), e = deg(FLUTE.droop), d = new V3(-Math.cos(e) * Math.cos(a), -Math.sin(e), Math.cos(e) * Math.sin(a));
+  let n = new V3(0, 1, 0).addScaledVector(d, -d.y).normalize(); n.applyAxisAngle(d, -deg(FLUTE.roll)); // up, turned a little toward the player
+  if (n.z > 0) n.applyAxisAngle(d, 2 * deg(FLUTE.roll));
+  const yv = new V3().crossVectors(n, d).normalize(); n = new V3().crossVectors(d, yv).normalize();
+  const fwd = P0.headFwd.clone(), lip = mouthPoint(P0), E = lip.addScaledVector(n, -(FLUTE.r + 0.0046)).addScaledVector(fwd, FLUTE.fz).addScaledVector(P0.neckDir, FLUTE.fy); // the embouchure hole's rim just under the lower lip, the plate on the chin
+  return { d, yv, n, O: E.sub(d.clone().multiplyScalar(FLUTE.emb)), k, hz: FLUTE.hz * k };
+}
+function fluteGeo(group, W, D, H) {
+  const fg = new THREE.Group(); group.add(fg); const own = meshIn(fg), r = FLUTE.r, body = mats.foam, X = (x0, x1, r0, r1 = r0, seg = 32) => cylAt(new V3(x0, 0, 0), new V3(x1, 0, 0), r0, r1, seg);
+  const silver = new THREE.MeshStandardMaterial({ color: 0xdfe1e6, metalness: 1, roughness: 0.2, envMap: mats.metal.envMap || null }), steel = new THREE.MeshStandardMaterial({ color: 0xc4c7cc, metalness: 1, roughness: 0.32, envMap: mats.metal.envMap || null }), pad = new THREE.MeshStandardMaterial({ color: 0xece4cf, roughness: 0.9 }), hole = new THREE.MeshBasicMaterial({ color: 0x0b0b0c });
+  const lathe = (pts, seg = 32) => new THREE.LatheGeometry(pts.map(([q, y]) => new THREE.Vector2(q, y)), seg);
+  const alongX = (g) => g.rotateZ(-Math.PI / 2); // a lathe's y onto the flute's axis
+  /* the tube: the head joint a little narrower at the crown (its parabolic bore shows outside as a slight taper), the body and the foot straight, a ferrule at each joint */
+  own(X(0, 0.2, r - 0.0007, r - 0.0001), body); own(X(0.2, 0.535, r), body); own(X(0.535, 0.664, r), body);
+  own(alongX(lathe([[0, -0.0145], [0.0035, -0.0143], [0.0068, -0.0134], [0.0088, -0.012], [0.0102, -0.0102], [0.0104, -0.0094], [0.0104, -0.002], [0.0098, -0.0012], [0.0093, 0]])), silver); // the crown, a domed cap
+  own(new THREE.TorusGeometry(0.0103, 0.0006, 8, 32).rotateY(Math.PI / 2).translate(-0.0096, 0, 0), silver);
+  for (const [x0, x1] of [[0.192, 0.214], [0.522, 0.544]]) { own(X(x0, x1, 0.0106), silver); for (const x of [x0 + 0.0015, x1 - 0.0015]) own(new THREE.TorusGeometry(0.0106, 0.0007, 8, 32).rotateY(Math.PI / 2).translate(x, 0, 0), silver); } // the sockets: the head's into the body, the body's into the foot
+  own(X(0.656, 0.67, 0.0104), silver); own(new THREE.TorusGeometry(0.0104, 0.0007, 8, 32).rotateY(Math.PI / 2).translate(0.669, 0, 0), silver); // the foot's end ring
+  /* the lip plate: an oval saddle over the embouchure hole, wider than the tube, curved across it; the riser (chimney) under it down into the tube */
+  { const sh = new THREE.Shape(); sh.absellipse(0, -0.001, 0.0148, 0.0128, 0, Math.PI * 2, false, 0); const ho = new THREE.Path(); ho.absellipse(0, 0, 0.0049, 0.0059, 0, Math.PI * 2, true, 0); sh.holes.push(ho);
+    const g = new THREE.ExtrudeGeometry(sh, { depth: 0.0012, bevelEnabled: true, bevelThickness: 0.0004, bevelSize: 0.0005, bevelSegments: 2, curveSegments: 40 }), p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) { const y = p.getY(i); p.setZ(i, p.getZ(i) + r + 0.0034 - (y * y) / (2 * 0.026)); } g.computeVertexNormals(); own(g.translate(FLUTE.emb, 0, 0), silver);
+    const rs = new THREE.CylinderGeometry(1, 1, 1, 32, 1, true).rotateX(Math.PI / 2).scale(0.0057, 0.0067, r * 0.5 + 0.0036).translate(FLUTE.emb, 0, r * 0.75 + 0.0018), mr = own(rs, silver); mr.material = silver.clone(); mr.material.side = THREE.DoubleSide;
+    own(new THREE.CircleGeometry(1, 32).scale(0.0049, 0.0059, 1).translate(FLUTE.emb, 0, r + 0.0004), hole); }
+  /* keys: cups (open-hole rings where the fingers stop the hole, closed elsewhere) on padded seats over their tone holes, each on an arm from the rod along the far side; the posts carry the rods */
+  const cup = (x, a, R, open, h0 = 0.0016) => { const ri = open ? 0.0026 : 0, top = 0.003, pts = open ? [[ri, top - 0.0008], [ri + 0.0006, top], [R - 0.0013, top + 0.0002], [R - 0.0003, top - 0.0004], [R, top - 0.0016], [R - 0.0004, 0]] : [[0, top + 0.0005], [R * 0.5, top + 0.0003], [R - 0.0013, top], [R - 0.0003, top - 0.0005], [R, top - 0.0016], [R - 0.0004, 0]];
+    const t = (g) => g.rotateX(-deg(a)).translate(x, 0, 0), base = r + h0;
+    own(t(lathe(pts.map(([q, y]) => [q, y + base]), 28)), silver); own(t(new THREE.CylinderGeometry(R - 0.0006, R - 0.0006, h0 + 0.0006, 24).rotateX(Math.PI / 2).translate(0, 0, r + h0 / 2 - 0.0001)), pad);
+    if (open) own(t(new THREE.CircleGeometry(ri + 0.0002, 20).translate(0, 0, r + 0.0004)), hole); };
+  const rod = (x0, x1, a = 62, rad = r + 0.0058) => { own(cylAt(fluteAt(x0, a, rad), fluteAt(x1, a, rad), 0.0016, 0.0016, 12), steel); for (const x of [x0, x1]) own(new THREE.SphereGeometry(0.0021, 12, 8).translate(...fluteAt(x, a, rad).toArray()), steel); };
+  const post = (x, a = 62) => { own(cylAt(fluteAt(x, a, r - 0.001), fluteAt(x, a, r + 0.006), 0.0019, 0.0016, 12), silver); own(new THREE.SphereGeometry(0.0026, 12, 8).translate(...fluteAt(x, a, r + 0.0064).toArray()), silver); own(cylAt(fluteAt(x - 0.003, a, r - 0.0004), fluteAt(x + 0.003, a, r - 0.0004), 0.0032, 0.0032, 16).scale(1, 0.6, 0.6), silver); };
+  const arm = (x, a, xr = x, ar = 62) => own(ribbonAlong([fluteAt(xr, ar, r + 0.0058), fluteAt((x + xr) / 2, (a + ar) / 2 + 6, r + 0.0062), fluteAt(x, a + 30, r + 0.0048)], 0.0032, 0.0012, fluteAt(0, ar, 1), fluteAt(0, a, 1), 8), silver);
+  const K = [ // [x, angle, cup radius, open-hole]: the trill and C# keys, L1-L3 (C, A, G), the G# (left little finger), F#, R1-R3 (F, E, D), the D# (right little finger), the foot's C# and C
+    [0.252, 8, 0.0062, false], [0.274, 0, 0.0084, false], [0.305, 0, 0.0084, true], [0.336, 0, 0.0084, true], [0.354, 66, 0.0074, false], [0.373, 0, 0.0084, false],
+    [0.408, 0, 0.0084, true], [0.44, 0, 0.0084, true], [0.472, 0, 0.0084, true], [0.505, -58, 0.0078, false], [0.583, -6, 0.0086, false], [0.621, -6, 0.0086, false]];
+  K.forEach(([x, a, R, o]) => { cup(x, a, R, o); if (Math.abs(a) < 30) arm(x, a); });
+  rod(0.246, 0.498); rod(0.548, 0.64); for (const x of [0.246, 0.36, 0.39, 0.498, 0.548, 0.64]) post(x);
+  own(cylAt(fluteAt(0.354, 66, r + 0.006), fluteAt(0.346, 98, r + 0.007), 0.0015, 0.0015, 10), silver); own(new THREE.BoxGeometry(0.012, 0.0016, 0.007).translate(0, 0, r + 0.0075).rotateX(-deg(104)).translate(0.343, 0, 0), silver); // the G# touch for the left little finger, out on the far side
+  own(cylAt(fluteAt(0.505, -58, r + 0.006), fluteAt(0.49, -36, r + 0.0075), 0.0015, 0.0015, 10), silver); own(new THREE.BoxGeometry(0.013, 0.0016, 0.0085).translate(0, 0, r + 0.0082).rotateX(deg(34)).translate(0.488, 0, 0), silver); // the D# touch for the right little finger, on the near side
+  for (const [x, w] of [[0.552, 0.012], [0.566, 0.011]]) { own(cylAt(fluteAt(x - w / 2, -64, r + 0.0062), fluteAt(x + w / 2, -64, r + 0.0062), 0.0021, 0.0021, 14), silver); } // the foot's C# and C rollers by the little finger
+  own(new THREE.BoxGeometry(0.014, 0.0016, 0.0075).translate(0, 0, r + 0.0034).rotateX(deg(-146)).translate(0.27, 0, 0), silver); own(new THREE.BoxGeometry(0.011, 0.0016, 0.0062).translate(0, 0, r + 0.0042).rotateX(deg(-128)).translate(0.284, 0, 0), silver); // the B and Bb thumb keys under the tube, for the left thumb
+  own(new THREE.CylinderGeometry(0.0036, 0.0036, 0.0016, 18).translate(0, r + 0.0012, 0).rotateX(Math.PI).rotateX(deg(-12)).translate(0.42, 0, 0), silver); // a thumb rest, the right thumb under the body between R1 and R2
+  const F = S.A && R && R.head && R.torso ? fluteFrame() : null;
+  if (F) { const { G, Dv } = bowedPlace(fg, F);
+    group.userData.inst = { bow: true, L: { p: G(0.302, 0, 0), ax: Dv(1, 0, 0), r: 0.0145, n: Dv(0, -1, -0.5), fy: Dv(0, 0, 1), curl: [40, 95, 60], cx: 0.024, cy: 1.0, tp: G(...fluteAt(0.276, -165, FLUTE.r + 0.017).toArray()), away: new V3(0.3, 0.6, -0.7), pole: new V3(0.3, -1, -0.1) }, R: { p: G(0.44, 0, 0), ax: Dv(1, 0, 0), r: 0.0145, n: Dv(0, 1, -0.5), fy: Dv(0, 0, 1), curl: [42, 100, 62], cx: 0.02, cy: 1.0, tp: G(...fluteAt(0.42, -160, FLUTE.r + 0.017).toArray()), away: new V3(0.3, 0.6, -0.7), pole: new V3(-1, -0.6, 0) } };
+  } else { fg.rotation.set(0, 0, 0); fg.position.set(-0.335, 0.02, 0); } // no player: the flute laid along the product's width
+}
+NEWK.add('flute'); NEWGEO.flute = fluteGeo; DETAIL.flute = [];
 
 /* ---------- pose and ergonomic checks ---------- */
 /* the person stands (or sits) at rest until Play: then reaches, presses, types or pulls, and stays there */
@@ -20470,7 +20544,7 @@ function evaluate() {
     if (S.source === 'box' && S.look === 'fmirror') { human.updateMatrixWorld(true); c.y = human.localToWorld(b0.eye.clone()).y; fmirChecks(A, b0, add, push); } // a mirror: the eyes meet their own, level
     const tl = human.worldToLocal(c.clone()), dz = Math.max(0.05, tl.z - b0.eye.z), dy = eyeY - tl.y, dist = Math.hypot(dz, dy), ang = Math.atan2(dy, dz) * 180 / Math.PI;
     S.nod = lyingFlat() || (typeof matIn === 'function' && matIn()) || (typeof salonSit === 'function' && salonSit()) || (S.A && S.A.chair === 'product') ? 0 : clamp(deg(ang) - deg(22), 0, deg(40)); // the eyes drop about 22°, the neck bows for the rest (lying in bed: the head stays on the pillow; sat on a mat, or in the chair that is the product: the head up, looking ahead, not down at it)
-    if (S.source === 'box' && holder.userData.inst) S.nod = S.look === 'violin' ? 0 : Math.min(S.nod, deg(14)); // a player glances down at the strings, the head stays up
+    if (S.source === 'box' && holder.userData.inst) S.nod = S.look === 'violin' || S.look === 'flute' ? 0 : Math.min(S.nod, deg(14)); // a player glances down at the strings, the head stays up
     if (S.source === 'box' && S.look === 'hstick' && !S.A.seated) S.nod = -deg(26); // a hockey player keeps the head up, eyes on the play, the body hinged over the stick
     out.target = c; out.targetLocal = tl;
     if (grabbable()) { const pc = S.look === 'pencase', fist = pc || (!laidFlat() && P.H >= 0.025 && Math.min(P.W, P.D) <= GRAB_MAX && S.look !== 'pump'), tg = fist ? tl : human.worldToLocal(shelfTop()), rch = (f) => basePose(A, p, f).shR.distanceTo(tg) / A.reach; let f = 0, bf = 0; const fMax = S.source === 'box' && SHELF_LOOKS.includes(S.look) && tg.y > basePose(A, p, 0).shR.y - 0.15 ? 12 : 34; /* a rail or shelf up near the shoulder: reached standing up straight, not leaning into the clothes */ while (f < fMax && rch(f) > (pc ? 0.84 : 0.74)) { if (rch(f) < rch(bf)) bf = f; f += 2; } out.flex = rch(f) > (pc ? 0.84 : 0.74) && rch(bf) <= rch(f) ? bf : f; } // (out of reach however far it leans, as something high up: the lean that brings it nearest, which for a high rail is none) // taking hold of it: lean in just enough that the elbow bends, the forearm doing the reaching (a pencil case near the edge: hardly a lean, the other arm left hanging)
