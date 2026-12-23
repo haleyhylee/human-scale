@@ -1664,8 +1664,13 @@ function cutlPieces(kind, L, hmat, steel) {
       { const sh = new THREE.Shape(), hole = new THREE.Path(), N = 48; for (let i = 0; i <= N; i++) { const a = (i / N) * Math.PI * 2, y = Math.sin(a), k = 1 - 0.16 * y; (i ? sh.lineTo.bind(sh) : sh.moveTo.bind(sh))(Math.cos(a) * bw / 2 * k, y * bl / 2); (i ? hole.lineTo.bind(hole) : hole.moveTo.bind(hole))(Math.cos(a) * (bw / 2 - th) * (1 - 0.16 * y), y * (bl / 2 - th)); } sh.holes.push(hole); out.push([new THREE.ShapeGeometry(sh, 1).translate(0, L - bl / 2, 0.0002), steel]); } // the rim joining them
     } else { const hd = Math.min(0.062, L * 0.31), y1 = L - hd, w = Math.min(0.026, L * 0.13), n = 4, tl = hd * 0.55, gap = w * 0.09, tw = (w - (n - 1) * gap) / n; // four tines over a curved head
       out.push([bend(flat(outline(hl - 0.012, y1 + 0.006, hw * 0.62, 0.0085, 10, false), 0.0024, 0.0004), lift), steel]);
-      const P = [[-0.0042, y1], [0.0042, y1], [w / 2, y1 + hd - tl]]; for (let i = n - 1; i >= 0; i--) { const x0 = -w / 2 + i * (tw + gap); P.push([x0 + tw, L - 0.0015], [x0 + tw * 0.5, L], [x0, L - 0.0015]); if (i) P.push([x0, y1 + hd - tl + 0.002], [x0 - gap, y1 + hd - tl + 0.002]); } P.push([-w / 2, y1 + hd - tl]);
-      out.push([bend(flat(P, 0.0022, 0.0003), (y) => lift(y) + (y > y1 ? -0.004 * Math.sin(Math.PI * Math.min(1, (y - y1) / hd)) + 0.006 * ((y - y1) / hd) ** 2 : 0)), steel]); }
+      const P = [], yr = y1 + hd - tl, sh = (x, y) => P.push([x, y]); // the head: shoulders curving out from the neck, four tines tapering to rounded points, the slots between them rounded at the root
+      for (let k = 0; k <= 8; k++) { const u = k / 8, e = u * u * (3 - 2 * u); sh(-(0.0042 + (w / 2 - 0.0042) * e), y1 + (yr - y1) * u); } // the left shoulder
+      for (let i = 0; i < n; i++) { const x0 = -w / 2 + i * (tw + gap), x1 = x0 + tw, tip = tw * 0.32;
+        sh(x0 + (i === 0 ? 0 : 0), yr + 0.001); sh(x0 + tw * 0.12, L - 0.006); for (let k = 0; k <= 6; k++) { const a = Math.PI - (k / 6) * Math.PI; sh((x0 + x1) / 2 + Math.cos(a) * tip, L - 0.006 + Math.sin(a) * tip * 1.6); } sh(x1 - tw * 0.12, L - 0.006); sh(x1, yr + 0.001); // a tine, narrowing to its rounded point
+        if (i < n - 1) for (let k = 1; k < 6; k++) { const a = Math.PI + (k / 6) * Math.PI; sh(x1 + gap / 2 + Math.cos(a) * gap / 2 * -1, yr + Math.sin(a) * gap * 0.6); } } // the round root of the slot
+      for (let k = 8; k >= 0; k--) { const u = k / 8, e = u * u * (3 - 2 * u); sh(0.0042 + (w / 2 - 0.0042) * e, y1 + (yr - y1) * u); } // the right shoulder back down to the neck
+      out.push([bend(flat(P, 0.0026, 0.0005), (y) => lift(y) + (y > y1 ? -0.004 * Math.sin(Math.PI * Math.min(1, (y - y1) / hd)) + 0.006 * ((y - y1) / hd) ** 2 : 0)), steel]); }
   } else if (kind === 'knife' || kind === 'bknife') { const hl = L * 0.44, hw = kind === 'bknife' ? 0.013 : 0.015;
     out.push([flat(outline(0, hl, hw, hw * 0.8), kind === 'bknife' ? 0.0065 : 0.0085, 0.0025), hmat]); // the handle
     out.push([new THREE.CylinderGeometry(hw * 0.36, hw * 0.4, 0.005, 20).scale(1, 1, 0.6).translate(0, hl + 0.002, 0), steel]); // the bolster
@@ -1710,12 +1715,12 @@ function utensilHold(HD, P) {
   const fit = (dh, D, Xp) => { const q1 = new THREE.Quaternion().setFromUnitVectors(dh, D), x1 = ex.clone().applyQuaternion(q1), a = x1.addScaledVector(D, -x1.dot(D)), b = Xp.clone().addScaledVector(D, -Xp.dot(D)); const phi = Math.atan2(D.dot(new V3().crossVectors(a, b)), a.dot(b)); const q = new THREE.Quaternion().setFromAxisAngle(D, phi).multiply(q1); return handFrame(ex.clone().applyQuaternion(q), ey.clone().applyQuaternion(q)); };
   if (st === 'knife') {
     const hr = 0.0045, A = new V3(HD.palmT / 2 + hr + 0.001, 0.12 * HD.palmLen, 0.3 * HD.palmW), B = new V3(HD.palmT / 2 + hr - 0.002, HD.palmLen + 0.02, HD.fingers[0].z), d = B.clone().sub(A).normalize();
-    const sdf3 = (x, y, z) => { const p = new V3(x, y, z).sub(A), t = clamp(p.dot(d), -0.02, L * 0.44); return p.addScaledVector(d, -t).length() - hr * 1.4; };
+    const sh0 = 0.03, sdf3 = (x, y, z) => { const p = new V3(x, y, z).sub(A), t = clamp(p.dot(d), sh0 - 0.012, sh0 - 0.012 + L * 0.44); return p.addScaledVector(d, -t).length() - hr * 1.4; }; // the handle runs from the heel of the hand to just past the curled fingers
     const f = HD.fingers.map((g, i) => (i === 0 ? [deg(8), deg(12), deg(6)] : solveClear({ sdf3 }, new V3(0, g.y, g.z), UP, FAX, g.L, g.r, [95, 105, 85])));
     const hp = { f, ...thumbRest(HD, sdf3, f, new V3(0.2, 0.4, -0.9), A.clone().addScaledVector(d, 0.06).add(new V3(0, 0, -0.012))) };
     const F = fit(d, new V3(0.3, -0.45, 1).normalize(), new V3(0.1, -1, 0));
-    const up = new V3(UP.dot(F.x), UP.dot(F.y), UP.dot(F.z)), Xp = new V3(-1, 0, 0).addScaledVector(d, d.x).normalize(), Zp = new V3().crossVectors(Xp, d); // the edge (product -x) away from the palm, down
-    return { kind: 'utensil', hp, F, ub: [Xp, d, Zp], uo: A.clone().addScaledVector(d, -0.012) };
+    const up = new V3(UP.dot(F.x), UP.dot(F.y), UP.dot(F.z)), Xp = new V3(1, 0, 0).addScaledVector(d, -d.x).normalize(), Zp = new V3().crossVectors(Xp, d); // the edge (product -x) away from the palm, down toward the plate
+    return { kind: 'utensil', hp, F, ub: [Xp, d, Zp], uo: A.clone().addScaledVector(d, sh0 - 0.012) };
   }
   // the sticks as lines in the hand; the fingers curl until they touch them, the thumb presses the upper one
   const mm = (x, y, z) => new V3(x / 1000, y / 1000, z / 1000), Fg = HD.fingers, sr = st === 'chop' ? 0.0028 : 0.0045;
