@@ -625,7 +625,97 @@ function birdGeo(group, W, D, H, A) {
     if (duck) { const sh = new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(Math.cos(-0.5) * hr, Math.sin(-0.5) * hr), new THREE.Vector2(hr * 1.05, 0), new THREE.Vector2(Math.cos(0.5) * hr, Math.sin(0.5) * hr)]); own(new THREE.ShapeGeometry(sh).rotateX(-Math.PI / 2).translate(ank.x, 0.007, cz + z), new THREE.MeshStandardMaterial({ color: 0xf0a020, roughness: 0.5, side: THREE.DoubleSide })); } } // the web between a duck's toes
 }
 /* an animal standing side-on, head to +x: its body (chest, waist, rump), neck, skull and muzzle and its four legs (upper arm, forearm, pastern and paw in front; thigh, gaskin down to the hock, cannon and paw behind) all one smooth skin; ears, eyes, nose, hooves, tail and mane on it */
+/* a golden retriever built from its anatomy at life size (withers 58 cm), then fitted to W x H x D: the ribcage deep to the elbow with the
+   breastbone forward, the loin tucked up, a level back to a gently sloping croup; the shoulder blade laid back to the point of the shoulder,
+   the upper arm back to an elbow under the withers, straight forearms, short pasterns, round feet with toes; the hind leg angled - a broad
+   thigh to the stifle, the gaskin back to a low hock, a short upright rear pastern; an arched neck; a broad skull, a clear stop, a deep
+   muzzle with hanging lips, drop ears at the cheek; the coat with feathering under the chest and belly, behind the legs, the trousers and
+   the tail, all one smooth skin with a faint hair grain; lighter feathering, a darker saddle */
+function retrieverGeo(group, W, D, H) {
+  const own = meshIn(group), V = V3, L0 = 1.07, H0 = 0.8, D0 = 0.3, X0 = -0.065, cz = -D / 2 - 0.18;
+  const oe = (x, y, z, c, u, v, r) => { const px = x - c.x, py = y - c.y, pz = z - c.z, w = new V().crossVectors(u, v); return sdEll(px * u.x + py * u.y + pz * u.z, px * v.x + py * v.y + pz * v.z, px * w.x + py * w.y + pz * w.z, ZV, r); };
+  const ZV = new V(), nz = (a) => new V(...a).normalize();
+  const legs = [], feath = [];
+  for (const s of [-1, 1]) {
+    const scT = new V(0.15, 0.56, s * 0.062), shP = new V(0.285, 0.41, s * 0.084), el = new V(0.175, 0.292, s * 0.082), ca = new V(0.19, 0.085, s * 0.072), fp = new V(0.212, 0.03, s * 0.072);
+    legs.push({ segs: [[scT, shP, 0.046, 0.038], [shP, el, 0.04, 0.034], [el, ca, 0.03, 0.02], [ca, fp, 0.02, 0.019]], paw: new V(0.228, 0.021, s * 0.072), s });
+    feath.push([el.clone().add(new V(-0.03, -0.06, 0)), ca.clone().add(new V(-0.02, 0.07, 0)), 0.018, 0.006]); // the feathering down the back of the forearm
+    const hip = new V(-0.225, 0.465, s * 0.078), st = new V(-0.125, 0.305, s * 0.088), hk = new V(-0.3, 0.148, s * 0.082), rp = new V(-0.29, 0.03, s * 0.078);
+    legs.push({ segs: [[hip, st, 0.068, 0.048], [st, hk, 0.042, 0.022], [hk, rp, 0.021, 0.019]], paw: new V(-0.272, 0.021, s * 0.078), s, hock: hk, thigh: [new V(-0.2, 0.395, s * 0.08), new V(0.095, 0.125, 0.052)] });
+    feath.push([new V(-0.29, 0.43, s * 0.07), new V(-0.31, 0.24, s * 0.075), 0.035, 0.012]); // the trousers behind the thigh
+  }
+  const tail = [new V(-0.3, 0.535, 0), new V(-0.375, 0.48, 0), new V(-0.425, 0.39, 0), new V(-0.445, 0.3, 0), new V(-0.44, 0.23, 0)];
+  const tailR = [0.032, 0.026, 0.02, 0.015, 0.011];
+  const ears = [-1, 1].map((s) => ({ c: new V(0.395, 0.705, s * 0.072), u: nz([0.12, -1, s * 0.25]), v: nz([1, 0.1, 0]), r: new V(0.062, 0.04, 0.009) }));
+  const noise = (x, y, z) => Math.sin(x * 210 + Math.sin(z * 97) * 1.7) * Math.sin(z * 233 + y * 31) * 0.6 + Math.sin(y * 420 + x * 60) * 0.4;
+  const parts = (x, y, z) => {
+    let b = sdEll(x, y, z, new V(0.1, 0.445, 0), new V(0.195, 0.152, 0.128)); // the ribcage, its front just ahead of the point of the shoulder
+    b = sdSmin(b, sdEll(x, y, z, new V(0.25, 0.43, 0), new V(0.065, 0.085, 0.09)), 0.06); // the breastbone and the front of the chest
+    b = sdSmin(b, sdEll(x, y, z, new V(-0.09, 0.49, 0), new V(0.15, 0.085, 0.104)), 0.07); // the loin, tucked up
+    b = sdSmin(b, sdEll(x, y, z, new V(-0.215, 0.472, 0), new V(0.11, 0.1, 0.112)), 0.06); // the croup and pelvis
+    b = sdSmin(b, sdEll(x, y, z, new V(0.17, 0.555, 0), new V(0.09, 0.04, 0.06)), 0.05); // the withers
+    let n = sdCone(x, y, z * 1.25, new V(0.25, 0.5, 0), new V(0.37, 0.69, 0), 0.074, 0.05) / 1.25; // the neck, deeper than wide, arched
+    n = sdSmin(n, sdEll(x, y, z, new V(0.31, 0.62, 0), new V(0.07, 0.05, 0.05)), 0.04); // the crest
+    b = sdSmin(b, n, 0.06);
+    let h = sdEll(x, y, z, new V(0.4, 0.725, 0), new V(0.078, 0.064, 0.06)); // the skull, broad
+    h = sdSmin(h, sdEll(x, y, z, new V(0.335, 0.73, 0), new V(0.03, 0.03, 0.03)), 0.03); // the occiput
+    h = sdSmin(h, sdEll(x, y, z, new V(0.425, 0.69, 0), new V(0.055, 0.045, 0.055)), 0.03); // the cheeks
+    h = sdSmin(h, sdCone(x, y, z * 1.08, new V(0.455, 0.695, 0), new V(0.565, 0.672, 0), 0.042, 0.034) / 1.08, 0.022); // the muzzle, deep, below a clear stop
+    for (const s of [-1, 1]) { h = sdSmin(h, sdEll(x, y, z, new V(0.518, 0.651, s * 0.02), new V(0.056, 0.024, 0.02)), 0.012); h = sdSmin(h, sdEll(x, y, z, new V(0.452, 0.742, s * 0.03), new V(0.022, 0.012, 0.018)), 0.012); } // the hanging lips; the brows
+    h = sdSmin(h, sdEll(x, y, z, new V(0.48, 0.64, 0), new V(0.06, 0.018, 0.026)), 0.02); // the lower jaw
+    b = sdSmin(b, h, 0.035);
+    let l = 1e9; for (const L of legs) { let d = 1e9; for (const [a, c, ra, rb] of L.segs) d = sdSmin(d, sdCone(x, y, z, a, c, ra, rb), 0.03);
+      if (L.thigh) d = sdSmin(d, sdEll(x, y, z, L.thigh[0], L.thigh[1]), 0.04);
+      if (L.hock) d = sdSmin(d, sdEll(x, y, z, L.hock.clone().add(new V(-0.012, 0.008, 0)), new V(0.016, 0.022, 0.014)), 0.01);
+      const P = L.paw; let pw = sdEll(x, y, z, P, new V(0.038, 0.021, 0.032)); for (const t of [-0.75, -0.25, 0.25, 0.75]) pw = sdSmin(pw, sdEll(x, y, z, P.clone().add(new V(0.03 - 0.008 * Math.abs(t), -0.004, t * 0.026)), new V(0.016, 0.016, 0.012)), 0.006);
+      d = sdSmin(d, pw, 0.014); l = Math.min(l, d); }
+    b = sdSmin(b, l, 0.05);
+    let t = 1e9; for (let i = 0; i + 1 < tail.length; i++) t = sdSmin(t, sdCone(x, y, z, tail[i], tail[i + 1], tailR[i], tailR[i + 1]), 0.02);
+    b = sdSmin(b, t, 0.03);
+    let e = 1e9; for (const E of ears) e = Math.min(e, oe(x, y, z, E.c, E.u, E.v, E.r));
+    /* the feathering: soft fringes that hang off the body, the legs and the tail */
+    let f = sdEll(x, y, z, new V(0.1, 0.31, 0), new V(0.13, 0.032, 0.06)); // under the chest
+    f = sdSmin(f, sdEll(x, y, z, new V(-0.06, 0.39, 0), new V(0.11, 0.028, 0.055)), 0.04); // the belly fringe
+    for (const [a, c, ra, rb] of feath) f = Math.min(f, sdCone(x, y, z, a, c, ra, rb));
+    for (let i = 1; i + 1 < tail.length; i++) f = Math.min(f, sdCone(x, y, z, tail[i].clone().add(new V(-0.035, -0.02, 0)), tail[i + 1].clone().add(new V(-0.035, -0.02, 0)), 0.022, 0.012) * 1 + Math.abs(z) * 0.6); // the flag under the tail, flat
+    f = Math.min(f, sdEll(x, y, z, new V(0.3, 0.52, 0), new V(0.035, 0.065, 0.055))); // the ruff on the front of the neck
+    return { b, e, f }; };
+  const sdf = (x, y, z) => { const q = parts(x, y, z); let d = sdSmin(q.b, q.f, 0.025); d = sdSmin(d, q.e, 0.012); return d; }; // a smooth skin: the coat's grain is in its colour only, so no ridges catch the light
+  const gold = new THREE.Color(0xc9933f), light = new THREE.Color(0xe7c385), dark = new THREE.Color(0xa8722c), out = new THREE.Color();
+  const col = (x, y, z) => { const q = parts(x, y, z); out.copy(gold);
+    const fe = clamp((q.b - q.f) / 0.02 + 0.5, 0, 1); out.lerp(light, fe * 0.6); // the feathering paler
+    out.lerp(dark, clamp((y - 0.52) / 0.07, 0, 1) * clamp((0.3 - x) / 0.25, 0, 1) * 0.3); // a faintly darker saddle, fading in along the back along the back
+    if (q.e < q.b - 0.004) out.lerp(dark, 0.35); // the ears a shade deeper
+    if (x > 0.44 && y > 0.6 && y < 0.76) out.lerp(light, 0.25 * clamp((x - 0.44) / 0.08, 0, 1)); // the muzzle a little paler
+    if (x > 0.5 && y < 0.665 && Math.abs(z) > 0.012) out.lerp(new THREE.Color(0x2a1d16), clamp((0.662 - y) / 0.008, 0, 1) * clamp((x - 0.5) / 0.03, 0, 1) * 0.8); // the dark lip line
+    const grain = 0.97 + 0.03 * Math.sin(x * 23 + Math.sin(z * 31) * 2) * Math.sin(z * 19 + y * 7); out.multiplyScalar(grain); // a soft, broad shading in the coat, no fine stripes
+    { const e = 0.003, a = sdf(x + e, y - e, z - e), b2 = sdf(x - e, y - e, z + e), c = sdf(x - e, y + e, z - e), f2 = sdf(x + e, y + e, z + e), n = new V(a - b2 - c + f2, -a - b2 + c + f2, -a + b2 - c + f2).normalize(); let ao = 0;
+      for (const hh of [0.012, 0.035]) ao += clamp((hh - sdf(x + n.x * hh, y + n.y * hh, z + n.z * hh)) / hh, 0, 1); out.multiplyScalar(clamp(1 - ao * 0.28, 0.55, 1)); }
+    return out.getHex(); };
+  const g = sdfMesh(sdf, col, new V(-0.5, -0.003, -0.17), new V(0.62, 0.8, 0.17), 0.0055);
+  const fit = (geo) => geo.translate(X0, 0, 0).scale(W / L0, H / H0, D / D0).translate(0, 0, cz);
+  own(fit(g), new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.85, sheen: 0.7, sheenRoughness: 0.5, sheenColor: new THREE.Color(0xf0d39a).multiplyScalar(0.5), side: THREE.DoubleSide }));
+  const proj = (p) => { const q = p.clone(), e = 0.002; for (let it = 0; it < 14; it++) { const d = sdf(q.x, q.y, q.z), n = new V(sdf(q.x + e, q.y, q.z) - sdf(q.x - e, q.y, q.z), sdf(q.x, q.y + e, q.z) - sdf(q.x, q.y - e, q.z), sdf(q.x, q.y, q.z + e) - sdf(q.x, q.y, q.z - e)).normalize(); q.addScaledVector(n, -d); } return q; };
+  const nrm = (p) => { const e = 0.002; return new V(sdf(p.x + e, p.y, p.z) - sdf(p.x - e, p.y, p.z), sdf(p.x, p.y + e, p.z) - sdf(p.x, p.y - e, p.z), sdf(p.x, p.y, p.z + e) - sdf(p.x, p.y, p.z - e)).normalize(); };
+  const black = new THREE.MeshPhysicalMaterial({ color: 0x151110, roughness: 0.35, clearcoat: 0.5 }), iris = new THREE.MeshPhysicalMaterial({ color: 0x2b1709, roughness: 0.15, clearcoat: 1 });
+  for (const s of [-1, 1]) { const e = proj(new V(0.462, 0.727, s * 0.034)), n = nrm(e); // the eyes: dark brown, almond, set in under the brow, each with a catch-light
+    own(fit(new THREE.SphereGeometry(0.0115, 18, 12).scale(1, 0.72, 0.6).lookAt(n).translate(...e.clone().addScaledVector(n, -0.003).toArray())), iris);
+    own(fit(new THREE.TorusGeometry(0.0112, 0.0022, 6, 20).scale(1, 0.72, 1).lookAt(n).translate(...e.clone().addScaledVector(n, -0.001).toArray())), black); // the dark eye rims
+    own(fit(new THREE.SphereGeometry(0.0024, 8, 6).translate(...e.clone().addScaledVector(n, 0.004).add(new V(0.003, 0.003, 0)).toArray())), new THREE.MeshBasicMaterial({ color: 0xffffff })); }
+  { const t = proj(new V(0.6, 0.678, 0)), n = nrm(t); own(fit(new THREE.SphereGeometry(0.022, 20, 14).scale(0.75, 0.72, 1).translate(...t.clone().addScaledVector(n, -0.008).toArray())), black); // the nose, broad, with its nostrils
+    for (const s of [-1, 1]) own(fit(new THREE.SphereGeometry(0.0055, 8, 6).scale(0.6, 0.6, 1).translate(...t.clone().add(new V(0.006, -0.002, s * 0.009)).toArray())), new THREE.MeshBasicMaterial({ color: 0x050403 })); }
+  for (const L of legs) for (const t of [-0.75, -0.25, 0.25, 0.75]) { const q = L.paw.clone().add(new V(0.045 - 0.008 * Math.abs(t), 0.004, t * 0.026)); own(fit(new THREE.ConeGeometry(0.004, 0.012, 6).rotateZ(-1.9).translate(...q.toArray())), black); } // the claws
+  if (dv('harness') === 'on') { /* the harness: a strap round the ribcage behind the elbows and one round the neck, each laid on the coat (sampled round the body, not a guessed ring), joined by a strap along the back, the leash ring on top */
+    const ring = (c, u, v) => { const pts = []; for (let i = 0; i < 40; i++) { const a = (i / 40) * Math.PI * 2, d = u.clone().multiplyScalar(Math.cos(a)).addScaledVector(v, Math.sin(a)); let r = 0.01; while (r < 0.4 && sdf(c.x + d.x * r, c.y + d.y * r, c.z + d.z * r) < 0) r += 0.002; pts.push(c.clone().addScaledVector(d, r + 0.005)); } return pts; };
+    const strap = (pts, closed) => own(fit(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, closed), closed ? 80 : 30, 0.0065, 6, closed)), mats.foam);
+    const chest = ring(new V(0.1, 0.45, 0), new V(0, 1, 0), new V(0, 0, 1)); strap(chest, true);
+    const ax = new V(0.12, 0.19, 0).normalize(), nc = new V(0.25, 0.5, 0).addScaledVector(ax, 0.08), neck = ring(nc, new V(-ax.y, ax.x, 0), new V(0, 0, 1)); strap(neck, true);
+    const top = (x0, y0) => { const q = new V(x0, y0, 0); while (q.y < 0.9 && sdf(q.x, q.y, 0) < 0) q.y += 0.002; return q.add(new V(0, 0.005, 0)); };
+    const t0 = chest[0], t1 = neck[0]; strap([t0, top((t0.x * 2 + t1.x) / 3, t0.y), top((t0.x + t1.x * 2) / 3, (t0.y + t1.y) / 2), t1], false); // along the back
+    own(fit(new THREE.TorusGeometry(0.014, 0.0025, 6, 18).translate(t0.x, t0.y + 0.014, 0)), steelM()); } // the leash ring
+}
 function animalGeo(group, W, D, H) {
+  if (S.style === 'retriever') return retrieverGeo(group, W, D, H);
   const own = meshIn(group), A = ANIMALS[S.style] || ANIMALS.jindo, cz = -D / 2 - 0.18, fl = A.fluff || 1, V = V3;
   if (A.bird) return birdGeo(group, W, D, H, A);
   const black = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.35 }), fur = new THREE.MeshStandardMaterial({ color: A.c, roughness: 0.85 });
