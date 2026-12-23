@@ -240,6 +240,20 @@ DETAIL.softbox = [];
 
 /* a cake dome: a round cake board (a stand with a short foot, as an option) under a clear glass bell with a knob on top, a cake inside */
 function cakedomeGeo(group, W, D, H) {
+  if (S.style === 'turn') { // a cake decorating turntable: a heavy cast foot, a short column, a turning top plate, a cake on it half covered in cream; it turns on Play
+    const own = meshIn(group), cz = -D / 2, R = W / 2, alu = new THREE.MeshStandardMaterial({ color: 0xc9cdd1, roughness: 0.35, metalness: 0.6 }), th = 0.11, V2 = THREE.Vector2;
+    own(new THREE.LatheGeometry([[0.0001, 0], [R * 0.52, 0], [R * 0.53, 0.006], [R * 0.44, 0.022], [R * 0.16, th * 0.45], [R * 0.11, th - 0.022], [0.0001, th - 0.022]].map(([r, y]) => new V2(r, y)), 56).translate(0, 0, cz), alu); // the foot and column, one casting
+    own(new THREE.CylinderGeometry(R * 0.07, R * 0.07, 0.014, 32).translate(0, th - 0.015, cz), new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.5 })); // the bearing
+    const spin = new THREE.Group(); spin.position.z = cz; group.add(spin); const sp = meshIn(spin);
+    sp(new THREE.CylinderGeometry(R, R, 0.007, 72).translate(0, th - 0.0035, 0), mats.foam); sp(new THREE.CylinderGeometry(R * 0.995, R * 0.995, 0.0006, 72).translate(0, th + 0.0003, 0), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, transparent: true, opacity: 0.25 })); // the plate (the product's colour), a non-slip top
+    for (let i = 1; i <= 3; i++) sp(new THREE.TorusGeometry(R * 0.3 * i, 0.0006, 4, 72).rotateX(Math.PI / 2).translate(0, th + 0.0007, 0), new THREE.MeshStandardMaterial({ color: 0x9aa0a6 })); // centring rings
+    const bd = Math.min(R * 0.62, 0.1), ch = Math.min(H - th - 0.012, 0.1), y0 = th + 0.0035; sp(new THREE.CylinderGeometry(bd + 0.008, bd + 0.008, 0.003, 56).translate(0, y0 + 0.0015, 0), new THREE.MeshStandardMaterial({ color: 0xd8c08a, roughness: 0.7 })); // a cake board
+    const cream = new THREE.MeshStandardMaterial({ color: 0xfbf7ee, roughness: 0.55 }), sponge = new THREE.MeshStandardMaterial({ color: 0xe8c88a, roughness: 0.85 });
+    sp(new THREE.CylinderGeometry(bd, bd, ch, 64, 1, false, 0, Math.PI * 1.35).translate(0, y0 + 0.003 + ch / 2, 0), cream); sp(new THREE.CylinderGeometry(bd - 0.003, bd - 0.003, ch, 64, 1, false, Math.PI * 1.35, Math.PI * 0.65).translate(0, y0 + 0.003 + ch / 2, 0), sponge); // the cream round most of it, the bare sponge still showing where the spatula has not reached
+    sp(new THREE.CylinderGeometry(bd + 0.002, bd + 0.002, 0.006, 64).translate(0, y0 + 0.003 + ch, 0), cream); // the smoothed top
+    group.userData.canopy = { set: (e) => { spin.rotation.y = e * Math.PI * 2; }, dur: 2.4 };
+    return;
+  }
   const own = meshIn(group), cz = -D / 2, R = W / 2, stand = S.style === 'stand', fh = stand ? Math.min(0.1, H * 0.3) : 0, gl = new THREE.MeshPhysicalMaterial({ color: 0xf4f8f9, roughness: 0.02, transparent: true, opacity: 0.18, clearcoat: 1, depthWrite: false, side: THREE.DoubleSide });
   const plate = new THREE.MeshStandardMaterial({ color: 0xf6f4ef, roughness: 0.35 });
   if (stand) own(new THREE.LatheGeometry([[0.0001, 0], [R * 0.45, 0], [R * 0.42, 0.012], [R * 0.12, fh * 0.35], [R * 0.1, fh - 0.012], [R * 0.2, fh - 0.004], [0.0001, fh]].map(([r, y]) => new THREE.Vector2(r, y)), 40).translate(0, 0, cz), plate); // the foot

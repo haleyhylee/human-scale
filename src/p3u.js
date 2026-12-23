@@ -608,8 +608,8 @@ function cutterGeo(group, W, D, H) {
 DETAIL.cutter = [MAT_ROW];
 /* kitchen tools, held upright by the handle (the fist round its middle): knives (chef's, cleaver, paring), a ladle, a turner. The handle in the
    product colour, the working end steel */
-const KTOOL_HL = { chef: 0.125, cleaver: 0.12, paring: 0.095, ladle: 0.13, turner: 0.13 }; // handle lengths
-const ktoolLay = (W, D, H) => { const st = S.style || 'chef', hl = Math.min(KTOOL_HL[st] || 0.12, H * 0.5); return { hw: st === 'ladle' || st === 'turner' ? 0.026 : 0.024, hd: st === 'paring' ? 0.016 : 0.02, hc: hl * 0.5, hl }; };
+const KTOOL_HL = { chef: 0.125, cleaver: 0.12, paring: 0.095, bread: 0.125, butter: 0.095, icing: 0.12, ladle: 0.13, turner: 0.13 }; // handle lengths
+const ktoolLay = (W, D, H) => { const st = S.style || 'chef', hl = Math.min(KTOOL_HL[st] || 0.12, H * 0.5); return { hw: st === 'ladle' || st === 'turner' ? 0.026 : 0.024, hd: st === 'paring' || st === 'butter' ? 0.016 : 0.02, hc: hl * 0.5, hl }; };
 GRIP_LAYS.ktool = ktoolLay;
 GRIP_LAYS.whistle = (W, D, H) => ({ hw: W, hd: H, hc: H / 2 });
 GRIP_LAYS.megaph = (W, D, H) => ({ hw: 0.03, hd: 0.036, hc: (H - W / 2 - (W / 2) * 0.42 * 0.6) * 0.5 });
@@ -617,13 +617,19 @@ GRIP_LAYS.megaph = (W, D, H) => ({ hw: 0.03, hd: 0.036, hc: (H - W / 2 - (W / 2)
 function ktoolGeo(group, W, D, H) {
   const own = meshIn(group), st = S.style || 'chef', cz = -D / 2, L = ktoolLay(W, D, H), hl = L.hl, steelB = new THREE.MeshStandardMaterial({ color: 0xcfd4d8, roughness: 0.32, metalness: 0.45, side: THREE.DoubleSide });
   const rivet = new THREE.MeshStandardMaterial({ color: 0xc8ccd0, roughness: 0.3, metalness: 0.8 });
-  if (st === 'chef' || st === 'cleaver' || st === 'paring') {
+  if (st === 'chef' || st === 'cleaver' || st === 'paring' || st === 'bread' || st === 'butter' || st === 'icing') {
+    const mid = st === 'butter' || st === 'icing'; // a spreader or an icing spatula: the blade on the handle's centre line, round-ended both sides
     const hw = L.hd, hx = 0; // the handle on the fist's axis
     own(new RoundedBoxGeometry(hw * 1.05, hl, L.hw * 0.9, 3, Math.min(hw, L.hw) * 0.4).translate(hx, hl / 2, cz), mats.foam); // the handle (its width across the fist = hw)
     for (const y of [hl * 0.3, hl * 0.7]) own(new THREE.CylinderGeometry(0.003, 0.003, L.hw * 0.92, 10).rotateX(Math.PI / 2).translate(hx, y, cz), rivet); // rivets through it
-    if (st === 'cleaver') own(new RoundedBoxGeometry(hw * 1.15, 0.01, L.hw * 0.7, 2, 0.003).translate(hx, hl + 0.004, cz), rivet); else { const bx0 = -hw * 0.525, bx1 = bx0 + Math.min(W, hw * 1.6); own(new RoundedBoxGeometry(bx1 - bx0, 0.01, L.hw * 0.62, 2, 0.003).translate((bx0 + bx1) / 2, hl + 0.004, cz), rivet); } // the bolster: flush with the spine, stepping down into the heel
+    if (st === 'cleaver' || mid) own(new RoundedBoxGeometry(hw * (mid ? 0.9 : 1.15), 0.01, L.hw * (mid ? 0.6 : 0.7), 2, 0.003).translate(hx, hl + 0.004, cz), rivet); else { const bx0 = -hw * 0.525, bx1 = bx0 + Math.min(W, hw * 1.6); own(new RoundedBoxGeometry(bx1 - bx0, 0.01, L.hw * 0.62, 2, 0.003).translate((bx0 + bx1) / 2, hl + 0.004, cz), rivet); } // the bolster: flush with the spine, stepping down into the heel
     const sh = new THREE.Shape(), y0 = hl + 0.008, bw = W;
     if (st === 'cleaver') { const x0 = -hw * 0.6, x1 = x0 + W; /* the handle runs straight off the spine edge, the broad blade out to one side */ sh.moveTo(x0, y0); sh.lineTo(x1, y0); sh.lineTo(x1, H - 0.012); sh.quadraticCurveTo(x1, H, x1 - 0.012, H); sh.lineTo(x0 + 0.006, H); sh.quadraticCurveTo(x0, H, x0, H - 0.006); sh.closePath(); const h = new THREE.Path(); h.absarc(x0 + 0.02, H - 0.02, 0.007, 0, Math.PI * 2, true); sh.holes.push(h); }
+    else if (mid) { const bl = H - y0, nw = Math.min(W * 0.55, hw * 0.6), wR = W / 2; // a narrow neck out of the collar widening to the blade, a round end
+      sh.moveTo(-nw / 2, y0); sh.lineTo(nw / 2, y0); sh.quadraticCurveTo(wR, y0 + Math.min(0.012, bl * 0.15), wR, y0 + Math.min(0.03, bl * 0.3)); sh.lineTo(wR, H - wR); sh.quadraticCurveTo(wR, H, 0, H); sh.quadraticCurveTo(-wR, H, -wR, H - wR); sh.lineTo(-wR, y0 + Math.min(0.03, bl * 0.3)); sh.quadraticCurveTo(-wR, y0 + Math.min(0.012, bl * 0.15), -nw / 2, y0); }
+    else if (st === 'bread') { const xS = -hw * 0.525, xE = xS + bw, n = Math.floor((H - y0 - 0.04) / 0.0065); // a long straight blade, its edge scalloped (serrated) all the way, a round tip
+      sh.moveTo(xS, y0); sh.lineTo(xE - 0.004, y0); sh.quadraticCurveTo(xE, y0, xE, y0 + 0.008); let y = y0 + 0.008; for (let i = 0; i < n; i++) { const y2 = y + 0.0065; sh.quadraticCurveTo(xE - 0.0024, (y + y2) / 2, xE, y2); y = y2; }
+      sh.quadraticCurveTo(xE, H, xS + bw * 0.45, H); sh.quadraticCurveTo(xS, H, xS, H - 0.016); sh.closePath(); }
     else { const xS = -hw * 0.525, xE = xS + bw, bl = H - y0; /* the spine runs straight on from the handle's top line; the heel drops below the handle on the other side (room for the knuckles), the edge runs straight and then curves up in a belly to the point, which sits on the spine line */
       sh.moveTo(xS, y0); sh.lineTo(xE - 0.004, y0); sh.quadraticCurveTo(xE, y0, xE, y0 + 0.005); sh.lineTo(xE, y0 + bl * (st === 'paring' ? 0.3 : 0.42)); sh.bezierCurveTo(xE, y0 + bl * 0.78, xE - bw * 0.4, H - 0.003, xS + bw * 0.04, H); sh.quadraticCurveTo(xS, H - 0.006, xS, H - bl * 0.18); sh.closePath(); }
     own(new THREE.ExtrudeGeometry(sh, { depth: 0.0016, bevelEnabled: true, bevelSize: 0.0008, bevelThickness: 0.0006, bevelSegments: 1 }).translate(st === 'cleaver' ? 0 : 0, 0, cz - 0.0008), steelB); // the blade

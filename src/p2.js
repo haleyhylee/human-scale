@@ -163,6 +163,7 @@ const PRESETS = {
   softbox2: { name: '소프트박스 조명 (2개)', en: 'Softbox lights, pair', shape: 'box', look: 'softbox', style: 'two', w: 1800, d: 700, h: 1900, place: 'floor', face: 'front', ctrl: 1000, action: 'press', noCtrl: true, noHand: true },
   softbox4: { name: '소프트박스 조명 (4개)', en: 'Softbox lights, four', shape: 'box', look: 'softbox', style: 'four', w: 3200, d: 700, h: 1900, place: 'floor', face: 'front', ctrl: 1000, action: 'press', noCtrl: true, noHand: true },
   cakedome: { name: '케이크 돔', en: 'Cake dome', shape: 'box', look: 'cakedome', style: 'flat', w: 300, d: 300, h: 220, place: 'table', face: 'front', ctrl: 200, action: 'press', posture: 'sit', noCtrl: true, noHand: true },
+  cakeTT: { name: '케이크 돌림판', en: 'Cake turntable', shape: 'box', look: 'cakedome', style: 'turn', w: 300, d: 300, h: 215, place: 'counter', face: 'front', ctrl: 110, action: 'press', noCtrl: true, noHand: true }, // a 30 cm turning plate on a cast foot, 11 cm high, a cake on it being iced
   cakedomeS: { name: '케이크 돔 (스탠드)', en: 'Cake dome on a stand', shape: 'box', look: 'cakedome', style: 'stand', w: 300, d: 300, h: 320, place: 'table', face: 'front', ctrl: 300, action: 'press', posture: 'sit', noCtrl: true, noHand: true },
   showB9: { name: '베이커리 쇼케이스 900', en: 'Bakery showcase 900', shape: 'box', look: 'showcase', style: 'bakery', w: 900, d: 700, h: 1250, place: 'floor', face: 'front', ctrl: 1000, action: 'press', noCtrl: true, noHand: true },
   showB15: { name: '베이커리 쇼케이스 1500', en: 'Bakery showcase 1500', shape: 'box', look: 'showcase', style: 'bakery', w: 1500, d: 750, h: 1250, place: 'floor', face: 'front', ctrl: 1000, action: 'press', noCtrl: true, noHand: true },
@@ -517,6 +518,9 @@ const PRESETS = {
   knifeC: { name: '식칼 (셰프나이프)', en: "Chef's knife", shape: 'box', look: 'ktool', style: 'chef', w: 48, d: 22, h: 330, place: 'hand', face: 'front', ctrl: 60, action: 'press', noCtrl: true }, // a 20 cm blade on a 13 cm handle
   knifeV: { name: '중식도', en: 'Cleaver', shape: 'box', look: 'ktool', style: 'cleaver', w: 100, d: 22, h: 300, place: 'hand', face: 'front', ctrl: 60, action: 'press', noCtrl: true }, // an 18 x 10 cm blade
   knifeP: { name: '과도', en: 'Paring knife', shape: 'box', look: 'ktool', style: 'paring', w: 22, d: 16, h: 200, place: 'hand', face: 'front', ctrl: 50, action: 'press', noCtrl: true }, // a 10 cm blade
+  knifeB: { name: '빵칼', en: 'Bread knife', shape: 'box', look: 'ktool', style: 'bread', w: 30, d: 22, h: 335, place: 'hand', face: 'front', ctrl: 60, action: 'press', noCtrl: true }, // a 21 cm serrated blade on a 12.5 cm handle
+  knifeT: { name: '버터나이프', en: 'Butter knife', shape: 'box', look: 'ktool', style: 'butter', w: 22, d: 16, h: 175, place: 'hand', face: 'front', ctrl: 50, action: 'press', noCtrl: true }, // a round-ended 8 cm spreader
+  icingS: { name: '아이싱 스패출러', en: 'Icing spatula', shape: 'box', look: 'ktool', style: 'icing', w: 32, d: 20, h: 380, place: 'hand', face: 'front', ctrl: 60, action: 'press', noCtrl: true }, // a 25 cm round-ended flexible blade, for smoothing cream on a cake
   ladle: { name: '국자', en: 'Ladle', shape: 'box', look: 'ktool', style: 'ladle', w: 90, d: 50, h: 320, place: 'hand', face: 'front', ctrl: 60, action: 'press', noCtrl: true }, // a 9 cm bowl
   turner: { name: '뒤집개', en: 'Turner', shape: 'box', look: 'ktool', style: 'turner', w: 80, d: 16, h: 320, place: 'hand', face: 'front', ctrl: 60, action: 'press', noCtrl: true }, // a slotted blade
   spoon: { name: '숟가락', en: 'Spoon', shape: 'box', look: 'cutl', style: 'spoon', w: 42, d: 18, h: 200, place: 'hand', face: 'front', ctrl: 60, action: 'press', noCtrl: true }, // a 20 cm table spoon: an oval handle, a shallow 42 x 58 mm bowl
@@ -921,7 +925,7 @@ const FAMILIES = {
   brief: { ko: '서류가방·박스백', en: 'Briefcase, box bag', sizes: [['briefH', '하드 케이스', 'Attaché'], ['briefS', '가죽', 'Leather'], ['boxbag', '탑핸들 박스백', 'Top-handle box bag'], ['kelly', '사다리꼴 핸드백', 'Trapezoid handbag']] },
   hula: { ko: '훌라후프', en: 'Hula hoop', sizes: [['hulaA', '성인 100cm', 'Adult 100 cm'], ['hulaK', '어린이 70cm', 'Child 70 cm']] },
   softbox: { ko: '소프트박스 조명', en: 'Softbox lights', sizes: [['softbox1', '1개', '1'], ['softbox2', '2개', '2'], ['softbox4', '4개', '4']] },
-  cakedome: { ko: '케이크 돔', en: 'Cake dome', sizes: [['cakedome', '플레이트', 'Plate'], ['cakedomeS', '스탠드', 'Stand']] },
+  cakedome: { ko: '케이크 돔', en: 'Cake dome', sizes: [['cakedome', '플레이트', 'Plate'], ['cakedomeS', '스탠드', 'Stand'], ['cakeTT', '케이크 돌림판', 'Turntable']] },
   showcase: { ko: '쇼케이스', en: 'Showcase', sizes: [['showB9', '베이커리 900', 'Bakery 900'], ['showB15', '베이커리 1500', 'Bakery 1500'], ['showM18', '정육 1800', 'Meat 1800'], ['showOD', '오픈 다단', 'Open multideck'], ['showGD', '유리문 냉장', 'Glass-door cooler'], ['showIF', '아일랜드 냉동', 'Island freezer']] },
   iron: { ko: '다리미', en: 'Iron', sizes: [['ironD', '건식 다리미', 'Dry iron'], ['ironS', '핸디 스티머', 'Handheld steamer'], ['ironST', '스탠드 스티머', 'Standing steamer']] },
   pool: { ko: '수영장', en: 'Swimming pool', sizes: [['pool1', '1레인', '1 lane'], ['pool6', '6레인', '6 lanes']] },
@@ -929,7 +933,7 @@ const FAMILIES = {
   cats: { ko: '고양이', en: 'Cats', sizes: [['catT', '태비', 'Tabby'], ['catB', '검은 고양이', 'Black'], ['catL', '장모', 'Long-haired']] },
   farm: { ko: '농장 동물', en: 'Farm animals', sizes: [['pig', '돼지', 'Pig'], ['cow', '소', 'Cow'], ['horse', '말', 'Horse'], ['sheep', '양', 'Sheep'], ['chicken', '닭', 'Chicken'], ['duck', '오리', 'Duck']] },
   notebook: { ko: '노트·스케치북', en: 'Notebooks', sizes: [['nbSpiral', '스프링', 'Spiral'], ['nbPlain', '무선', 'Stitched'], ['nbSketch', '스케치북', 'Sketchbook']] },
-  knife: { ko: '주방 칼', en: 'Kitchen knife', sizes: [['knifeC', '식칼', "Chef's"], ['knifeV', '중식도', 'Cleaver'], ['knifeP', '과도', 'Paring']] },
+  knife: { ko: '주방 칼', en: 'Kitchen knife', sizes: [['knifeC', '식칼', "Chef's"], ['knifeV', '중식도', 'Cleaver'], ['knifeP', '과도', 'Paring'], ['knifeB', '빵칼', 'Bread'], ['knifeT', '버터나이프', 'Butter'], ['icingS', '아이싱 스패출러', 'Icing spatula']] },
   ktools: { ko: '조리도구', en: 'Cooking utensils', sizes: [['ladle', '국자', 'Ladle'], ['turner', '뒤집개', 'Turner']] },
   cutl: { ko: '커트러리', en: 'Cutlery', sizes: [['spoon', '숟가락', 'Spoon'], ['chopst', '젓가락', 'Chopsticks'], ['fork', '포크', 'Fork'], ['tknife', '나이프', 'Knife'], ['cutset', '레스토랑 세트', 'Place setting']] },
   pan: { ko: '프라이팬', en: 'Frying pan', last: 'pan', sizes: [['panS', '20cm (소)', '20 cm'], ['pan', '28cm (중)', '28 cm'], ['panL', '32cm (대)', '32 cm'], ['wok', '웍 (중식)', 'Wok']] },
