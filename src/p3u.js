@@ -387,7 +387,7 @@ function conveyorGeo(group, W, D, H) {
 DETAIL.conveyor = [MAT_ROW];
 
 /* things held by a grip: the fist's width across, its depth, the grip's middle off the bottom (m) */
-const GRIP_LAYS = { bow: (W, D, H) => ({ hw: 0.03, hd: 0.05, hc: H / 2 }), pistol: (W, D, H) => ({ hw: 0.03, hd: 0.045, hc: H * 0.36 }), magnif: (W, D, H) => ({ hw: 0.022, hd: 0.018, hc: Math.max(0.03, (H - W) * 0.5) }), cutter: (W, D, H) => ({ hw: W, hd: D, hc: H * 0.4 }), glue: (W, D, H) => ({ hw: W, hd: D, hc: H * 0.45 }), tmeas: (W, D, H) => ({ hw: D, hd: W, hc: H * 0.45 }) };
+const GRIP_LAYS = { bow: (W, D, H) => ({ hw: 0.036, hd: 0.09, hc: H / 2 }), pistol: (W, D, H) => ({ hw: 0.032, hd: 0.08, hc: H * 0.36 }), magnif: (W, D, H) => ({ hw: 0.022, hd: 0.018, hc: Math.max(0.03, (H - W) * 0.5) }), cutter: (W, D, H) => ({ hw: W, hd: D, hc: H * 0.4 }), glue: (W, D, H) => ({ hw: W, hd: D, hc: H * 0.45 }), tmeas: (W, D, H) => ({ hw: D, hd: W, hc: H * 0.45 }) };
 /* an Olympic recurve bow, upright, the archer on its -z side: a machined riser (sight window, shelf, grip, lightening cuts) in the product colour,
    carbon limbs from its limb pockets sweeping back toward the archer and recurving forward at the tips, the string across the tips with its serving
    and nocking point, the arrow rest and plunger at the shelf, a sight on its extension bar forward, the long rod and the V-bar side rods with weights */
@@ -427,7 +427,7 @@ function bowGeo(group, W, D, H) {
     const rod = (a, dir, L, r) => { const b = a.clone().addScaledVector(dir, L); own(rodGeo(a, b, r), carbon); own(rodGeo(b.clone().addScaledVector(dir, -0.005), b.clone().addScaledVector(dir, 0.05), r * 1.6), alu); };
     rod(new V3(0, by, bz + 0.02), new V3(0, -0.04, 1).normalize(), 0.72, 0.011); // the long rod forward
     for (const sx of [-1, 1]) rod(new V3(sx * 0.012, by, bz + 0.012), (sx > 0 ? new V3(0.45, -0.45, -0.77) : new V3(-0.25, -0.75, -0.6)).normalize(), 0.22, 0.008); } // the side rods back and out
-  for (const m of group.children.slice(n0)) { m.updateMatrix(); m.geometry.applyMatrix4(m.matrix); m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.scale.set(1, 1, 1); m.geometry.translate(0, 0, -cz).rotateY(-Math.PI / 2).translate(0, 0, cz); } /* held at rest the bow's plane runs across the body: the rod points out to the side away from it, the string inside it, in front of the body, never through it (W is then its depth front to back, D its thickness) */
+  for (const m of group.children.slice(n0)) { m.updateMatrix(); m.geometry.applyMatrix4(m.matrix); m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.scale.set(1, 1, 1); m.geometry.translate(0, 0, -cz).translate(0, 0, cz); } /* the rod and the sight point where the archer looks, the string on the body side */ /* held at rest the bow's plane runs across the body: the rod points out to the side away from it, the string inside it, in front of the body, never through it (W is then its depth front to back, D its thickness) */
 }
 DETAIL.bow = [MAT_ROW];
 /* an archery target at 70 m: a 122 cm ten-ring face (white, black, blue, red, gold, a thin line round each ring, the X in the middle) pinned on a
