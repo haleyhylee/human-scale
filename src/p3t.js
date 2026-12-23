@@ -302,7 +302,7 @@ const signTex = (key, w, h, txt, sub, bg, fg) => labelTex(key, w, h, (x, cw, ch)
 /* a shop sign: a lightbox fascia on the wall, or a round blade sign standing out from it on a bracket */
 function signbGeo(group, W, D, H) {
   const own = meshIn(group);
-  if (S.style === 'blade') { const R = Math.min(H, D) / 2 - 0.02, t = 0.06; own(new THREE.CylinderGeometry(0.012, 0.012, D, 10).rotateX(Math.PI / 2).translate(0, H - 0.015, -D / 2), darkM()); own(new RoundedBoxGeometry(0.06, 0.1, 0.02, 2, 0.005).translate(0, H - 0.04, -D + 0.01), darkM()); for (const k of [-1, 1]) own(new THREE.CylinderGeometry(0.004, 0.004, 0.04, 8).translate(0, H - 0.037, -D / 2 + k * R * 0.5), darkM()); // the bracket off the wall, two hangers down to the disc
+  if (S.style === 'blade') { const R = Math.min(H, D) / 2 - 0.02, t = 0.06; own(new THREE.CylinderGeometry(0.012, 0.012, D, 10).rotateX(Math.PI / 2).translate(0, H - 0.015, -D / 2), darkM()); own(new RoundedBoxGeometry(0.06, 0.1, 0.02, 2, 0.005).translate(0, H - 0.04, -D + 0.01), darkM()); { const yb = H / 2 - 0.02 + R * 0.866 - 0.005, yt = H - 0.015; for (const k of [-1, 1]) own(new THREE.CylinderGeometry(0.004, 0.004, yt - yb, 8).translate(0, (yt + yb) / 2, -D / 2 + k * R * 0.5), darkM()); } // the bracket off the wall, two hangers down to the disc
     own(new THREE.CylinderGeometry(R, R, t, 48).rotateZ(Math.PI / 2).translate(0, H / 2 - 0.02, -D / 2), mats.foam); const um = typeof userImgMat === 'function' && userImgMat('sign', 1, 1), face = um ? Object.assign(um.clone(), { emissive: new THREE.Color(0xffffff), emissiveIntensity: 0.25, emissiveMap: um.map }) : new THREE.MeshStandardMaterial({ map: signTex('signP', 256, 256, 'CAFE', 'OPEN', '#fbf7ee', '#1d1d1f'), emissive: 0xffffff, emissiveIntensity: 0.25, emissiveMap: signTex('signP', 256, 256, 'CAFE', 'OPEN', '#fbf7ee', '#1d1d1f') });
     for (const s of [-1, 1]) own(new THREE.CircleGeometry(R * 0.86, 48).rotateY(s * Math.PI / 2).translate(s * (t / 2 + 0.001), H / 2 - 0.02, -D / 2), face);
     return; }
@@ -467,7 +467,7 @@ DETAIL.steamer = [];
 function boothGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, t = 0.05, fm = mats.foam, felt = new THREE.MeshStandardMaterial({ color: 0x6f747a, roughness: 1 });
   kit(group, fm).box(W, 0.012, D, 0, 0.006, cz, 0, 0.004); kit(group, fm).box(W, 0.12, D, 0, H - 0.06, cz, 0, 0.01); // a thin floor (the feet stand on it, not in it) and the roof
-  for (const s of [-1, 1]) kit(group, fm).box(t, H - 0.18, D, s * (W / 2 - t / 2), H / 2, cz, 0, 0.006); kit(group, fm).box(W - 2 * t, H - 0.18, t, 0, H / 2, -D + t / 2, 0, 0.006); // the side walls, the back
+  const wh = H - 0.072, wy = 0.012 + wh / 2; for (const s of [-1, 1]) kit(group, fm).box(t, wh, D, s * (W / 2 - t / 2), wy, cz, 0, 0.006); kit(group, fm).box(W - 2 * t, wh, t, 0, wy, -D + t / 2, 0, 0.006); // the side walls, the back: standing on the floor, up into the roof
   for (const s of [-1, 1]) own(new THREE.PlaneGeometry(D - t, H - 0.2).rotateY(-s * Math.PI / 2).translate(s * (W / 2 - t - 0.001), H / 2, cz), felt); own(new THREE.PlaneGeometry(W - 2 * t, H - 0.2).translate(0, H / 2, -D + t + 0.001), felt); // acoustic felt inside
   kit(group, new THREE.MeshStandardMaterial({ color: 0xc8a57a, roughness: 0.6 })).box(W - 2 * t, 0.03, BOOTH_DESK, 0, 0.74, -D + t + BOOTH_DESK / 2, 0, 0.005); // the desk shelf
   { const sz = boothSeatZ(D), sy = BOOTH_SEAT, pad = new THREE.MeshStandardMaterial({ color: 0x3d4247, roughness: 0.9 }); // a padded study chair: seat, backrest on a spine, gas column, five-star base on castors
@@ -476,7 +476,7 @@ function boothGeo(group, W, D, H) {
     for (let i = 0; i < 5; i++) { const a = i * Math.PI * 2 / 5, x = Math.sin(a) * 0.3, z = Math.cos(a) * 0.3; own(rodGeo(new V3(0, 0.08, sz), new V3(x, 0.05, sz + z), 0.016), mats.metal); own(new THREE.SphereGeometry(0.025, 12, 8).translate(x, 0.025, sz + z), darkM()); } }
   own(new THREE.PlaneGeometry(W * 0.5, 0.05).rotateX(Math.PI / 2).translate(0, H - 0.121, cz), glowM(0xfff3dd, 1.2)); // the roof light
   const door = new THREE.Group(); door.position.set(-W / 2 + t, 0, 0); group.add(door); const o = meshIn(door);
-  o(new THREE.BoxGeometry(W - 2 * t, H - 0.2, 0.012).translate((W - 2 * t) / 2, H / 2, -0.006), glassM()); o(new THREE.BoxGeometry(0.02, H - 0.2, 0.02).translate(0.01, H / 2, -0.01), darkM()); o(new THREE.CylinderGeometry(0.012, 0.012, 0.35, 12).translate(W - 2 * t - 0.05, 1.05, 0.02), mats.metal); // the glass door, its hinge post and handle
+  o(new THREE.BoxGeometry(W - 2 * t, H - 0.2, 0.012).translate((W - 2 * t) / 2, H / 2, -0.006), glassM()); o(new THREE.BoxGeometry(0.02, H - 0.2, 0.02).translate(0.01, H / 2, -0.01), darkM()); o(new THREE.CylinderGeometry(0.012, 0.012, 0.35, 12).translate(W - 2 * t - 0.05, 1.05, 0.02), mats.metal); for (const k of [-1, 1]) o(new THREE.CylinderGeometry(0.006, 0.006, 0.016, 8).rotateX(Math.PI / 2).translate(W - 2 * t - 0.05, 1.05 + k * 0.14, 0.008), mats.metal); // the glass door, its hinge post and handle on two standoffs
   group.userData.canopy = { set: (e) => { door.rotation.y = -e * 1.4; }, dur: 1.4 };
   group.userData.ctrlPt = new V3(0.12, 0.756, -D + t + BOOTH_DESK - 0.06); // the hand on the desk shelf
   group.userData.deskHands = { x: 0.15, y: 0.755, z: -D + t + BOOTH_DESK - 0.1 };
