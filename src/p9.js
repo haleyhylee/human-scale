@@ -420,7 +420,7 @@ canvas.addEventListener('pointerdown', () => { $('hint0').hidden = true; $('hudT
 
 /* ---------- the bottom bar ---------- */
 $('btnExpOpen').addEventListener('click', () => openPop('export'));
-function syncLangBtn() { const b = $('btnLang'); b.textContent = LANG === 'en' ? 'KR' : 'EN'; b.lang = LANG === 'en' ? 'ko' : 'en'; b.title = LANG === 'en' ? '한국어로 보기' : 'View in English'; b.setAttribute('aria-label', b.title); }
+function syncLangBtn() { const b = $('btnLang'); b.textContent = LANG === 'en' ? 'KR' : 'EN'; b.lang = LANG === 'en' ? 'ko' : 'en'; b.title = LANG === 'en' ? '한국어로 보기' : 'View in English'; b.setAttribute('aria-label', b.textContent + ' · ' + b.title); }
 $('btnLang').addEventListener('click', () => { setLang(LANG === 'en' ? 'ko' : 'en'); syncLangBtn(); if (popOpen === 'person') buildPersonGrid(); if (popOpen === 'board') buildBoard(true); });
 $('btnChecks').addEventListener('click', () => { ckFloatHide(); openPop('checks'); requestAnimationFrame(ckInline); });
 /* the checks' picture: a pointer that hovers gets it floating (under the button, or beside the list with the row's place picked out); a phone has it in the list */

@@ -1036,7 +1036,7 @@ const foldSecs = ['tab-person', 'tab-set'].map((id) => $(id));
 const foldFields = (sec) => [...sec.querySelectorAll(':scope > .field')].filter(foldTitle);
 function syncFold() {
   for (const sec of foldSecs) { let any = false, all = true;
-    for (const f of foldFields(sec)) { const t = foldTitle(f), on = FOLD.has(foldKey(f)); t.classList.add('ftl'); t.tabIndex = 0; t.setAttribute('aria-expanded', String(!on)); f.classList.toggle('fold', on); if (!f.hidden) { any = any || on; all = all && on; } }
+    for (const f of foldFields(sec)) { const t = foldTitle(f), on = FOLD.has(foldKey(f)); t.classList.add('ftl'); if (!t.querySelector('button,input,select,a[href],[tabindex]')) { t.tabIndex = 0; t.setAttribute('role', 'button'); } else { t.removeAttribute('tabindex'); t.removeAttribute('role'); } t.setAttribute('aria-expanded', String(!on)); f.classList.toggle('fold', on); if (!f.hidden) { any = any || on; all = all && on; } }
     const b = sec.querySelector('.foldall'), shut = all && foldFields(sec).some((f) => !f.hidden); b.setAttribute('aria-pressed', String(shut)); const t = shut ? L('전체 펼치기', 'Expand all') : L('전체 접기', 'Collapse all'); b.innerHTML = `<span class="gtl">${t}</span><svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="${shut ? 'M7.5 9L12 4.5 16.5 9M7.5 15l4.5 4.5 4.5-4.5' : 'M7.5 4.5L12 9l4.5-4.5M7.5 19.5L12 15l4.5 4.5'}"/></svg>`; b.setAttribute('aria-label', t); b.title = t; } // the words and chevrons of the product picker's collapse-all
   try { localStorage.setItem('hs-fold', JSON.stringify([...FOLD])); } catch {}
 }

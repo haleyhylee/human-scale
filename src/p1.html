@@ -565,7 +565,7 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 .vopt { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; padding-bottom: 14px; color: var(--mute); font-size: 12px; }
 .vopt svg { height: 20px; }
 .vopt[aria-pressed="true"] { color: var(--ink); }
-.vopt:not([aria-pressed="true"]) { color: #85888b; } .vopt:not([aria-pressed="true"]) svg { opacity: 0.8; } /* not chosen, but plainly there to press */
+.vopt:not([aria-pressed="true"]) { color: #6b6e71; } .vopt:not([aria-pressed="true"]) svg { opacity: 0.8; } /* not chosen, but plainly there to press */
 .vopt:hover { color: var(--ink); }
 .vopt:disabled { opacity: 0.3; cursor: default; }
 /* the cube cross and the camera */
@@ -581,7 +581,7 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 .cube:disabled { opacity: 0.35; cursor: default; }
 .camr { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; }
 .cammid { display: flex; align-items: flex-end; gap: 12px; } .cammid > button { width: 28px; overflow: visible; line-height: 1.2; } /* VR, turntable, BG: three columns over Wire, Pen, Render, their words on one line */ /* the turntable left of BG, its word under its icon as under BG and Wire */
-.turnbtn { display: inline-flex; flex-direction: column; align-items: center; gap: 3px; padding: 0; border: 0; background: none; font: 400 9px/1.2 var(--font-body); color: #85888b; cursor: pointer; white-space: nowrap; }
+.turnbtn { display: inline-flex; flex-direction: column; align-items: center; gap: 3px; padding: 0; border: 0; background: none; font: 400 9px/1.2 var(--font-body); color: #6b6e71; cursor: pointer; white-space: nowrap; }
 .turnbtn:hover { color: var(--ink); }
 .turnbtn[aria-pressed="true"] { color: var(--accent); }
 .turnbtn.nope { color: var(--ink); }
@@ -610,7 +610,7 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 .look { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 9px; line-height: 1.2; color: var(--mute); width: 28px; }
 .look svg { height: 22px; }
 .look[aria-pressed="true"] { color: var(--ink); }
-.look.penblue[aria-pressed="true"], #btnPen.penblue { color: var(--foam); } .look:not([aria-pressed="true"]) { color: #85888b; } .look:not([aria-pressed="true"]) svg { opacity: 0.8; }
+.look.penblue[aria-pressed="true"], #btnPen.penblue { color: var(--foam); } .look:not([aria-pressed="true"]) { color: #6b6e71; } .look:not([aria-pressed="true"]) svg { opacity: 0.8; }
 /* the scene buttons */
 .acts { height: 67px; display: grid; grid-template-columns: repeat(5, 1fr); padding: 0 14px; align-items: center; }
 .act { display: flex; flex-direction: column; align-items: center; gap: 1px; cursor: pointer; }
@@ -623,7 +623,7 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 .act > .btn[hidden] { display: inline-flex !important; }
 .act:has(> .btn[hidden]), .act:has(> .btn:disabled) { opacity: 0.3; pointer-events: none; }
 .act .al { font-size: 9px; line-height: 1.2; color: var(--ink); white-space: nowrap; }
-.act.pair .btn.ico, .act.pair .al { color: #85888b; } .act.pair .btn.ico svg { opacity: 0.8; } /* in use or side by side: the one picked dark, the other light, as the looks */
+.act.pair .btn.ico, .act.pair .al { color: #6b6e71; } .act.pair .btn.ico svg { opacity: 0.8; } /* in use or side by side: the one picked dark, the other light, as the looks */
 .act.pair .btn[aria-pressed="true"], .act.pair:has(> .btn[aria-pressed="true"]) .al { color: var(--ink); } .act.pair .btn[aria-pressed="true"] svg { opacity: 1; }
 .stage .splay { position: absolute; z-index: 4; left: 19px; bottom: 20px; width: 32px; } /* Play in the view's lower left, across from the reset, an icon alone */
 .stage .splay .al { display: none; }
@@ -651,9 +651,9 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 .pane .lrow { gap: 8px; align-items: baseline; }
 .pane .lrow > .reset { margin-left: 10px; align-self: baseline; }
 .pane .big { font: 600 20px/1 var(--font-body); letter-spacing: -0.02em; }
-.pane .big small { font: 400 13px var(--font-body); color: var(--accent); margin-left: 3px; }
+.pane .big small { font: 400 13px var(--font-body); color: var(--accent-ink); margin-left: 3px; }
 .pane .lrow input.bignum[type="number"] { width: 3.2em; border-bottom: 0; font: inherit; text-align: right; padding: 0; }
-.pane .lrow input.bignum:hover { border-bottom: 1px dashed var(--mute); }
+.pane .lrow input.bignum:hover { border-bottom: 1px dashed var(--mute-line); }
 .pane .lrow input.bignum:focus { border-bottom: 1px solid var(--accent); }
 .pane .hint { font-size: 10px; line-height: 1.5; color: var(--ink); letter-spacing: -0.01em; }
 #kitSeg + * , #kitHint { margin-top: 10px; }
@@ -748,7 +748,7 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 .pthumb { width: 82px; height: 78px; display: flex; align-items: center; justify-content: center; }
 .pthumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
 .pthumb img:not([src]), .pthumb img[src=""] { display: none; }
-.pthumb.none::before { content: ""; width: 46px; height: 46px; border: 1.5px dashed var(--mute); border-radius: 6px; }
+.pthumb.none::before { content: ""; width: 46px; height: 46px; border: 1.5px dashed var(--mute-line); border-radius: 6px; }
 .ptxt { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .ptxt b { font: 600 18px/1.2 var(--font-body); letter-spacing: -0.02em; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; word-break: keep-all; } /* the product's name on up to two lines, not cut short */
 .ptxt span { font-size: 13px; }
@@ -943,7 +943,7 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 .scene .shp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 @media (max-width: 560px) { .scene .sgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; } .scene .sctx b { font-size: 11.5px; } .scene .slike { font-size: 11px; } .scene .sthumb { width: 56px; height: 56px; } .scene .snow { gap: 10px; } .scene .scode { font-size: 18px; letter-spacing: 0.04em; overflow: visible; } .scene .scoderow .sb { padding: 0 10px; } }
 .board { min-height: 240px; display: flex; flex-direction: column; gap: 12px; }
-.board .bnote { padding: 14px 16px; border: 1px dashed var(--mute); border-radius: 8px; font-size: 12.5px; line-height: 1.55; color: var(--ink-2); }
+.board .bnote { padding: 14px 16px; border: 1px dashed var(--mute-line); border-radius: 8px; font-size: 12.5px; line-height: 1.55; color: var(--ink-2); }
 .board .bform { display: flex; flex-direction: column; gap: 8px; }
 .board .bform input, .board .bform textarea, .board .bform select { width: 100%; border: 1px solid var(--line); border-radius: 6px; padding: 9px 11px; font: 400 13px/1.45 var(--font-body); background: #fff; color: var(--ink); height: auto; }
 .board .bform textarea { min-height: 110px; resize: vertical; }
@@ -967,7 +967,7 @@ svg.ic .fill { fill: currentColor; stroke: none; }
 svg.ic text { fill: currentColor; stroke: none; }
 label.cornlab { display: inline-flex; align-items: center; gap: 5px; }
 svg.cornic { width: 16px; height: 16px; color: var(--ink); stroke-width: 1.6; }
-svg.cornic .cornd { stroke: var(--mute); stroke-dasharray: 2.2 2.2; stroke-linecap: butt; opacity: .7; }
+svg.cornic .cornd { stroke: var(--mute-line); stroke-dasharray: 2.2 2.2; stroke-linecap: butt; opacity: .7; }
 
 /* ---- flat: square corners and no shadows, so every control sits on the sheet like the rules do ---- */
 #app *, #app *::before, #app *::after, .welcome *, .colpop * { border-radius: 0 !important; box-shadow: none !important; }
@@ -1234,7 +1234,7 @@ svg.ic.xmark { width: 18px; height: 18px; }
 .tiplink { font-size: 12px; color: var(--ink-2); text-decoration: underline; text-underline-offset: 2px; }
 .tiplink:hover { color: var(--ink); }
 /* the welcome button: plain black, no ring round it */
-.wcard .wgo, .wcard .wgo:focus, .wcard .wgo:focus-visible { outline: none; box-shadow: none !important; border: 0; }
+.wcard .wgo, .wcard .wgo:focus:not(:focus-visible) { outline: none; box-shadow: none !important; border: 0; }
 /* colours: a little air between the picked colour and its code */
 .pane .colrow input { margin-left: 10px; }
 /* the view row: icons and names centred top to bottom; the 360 at its Figma size, the eye a size up */
@@ -1589,6 +1589,28 @@ body:has(.tippop:not([hidden])) .coach { visibility: hidden; } /* no tip over th
   .cmpchip[aria-pressed="true"] { border-color: currentColor; font-weight: 600; }
   .cmpchip[aria-pressed="true"] i { opacity: 1; box-shadow: 0 0 0 2px rgba(0,0,0,0.08); }
 .seo-intro { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; } /* the page in words, for screen readers and search engines */
+
+/* ==========================================================================
+   Accessibility pass (web.dev Learn Accessibility · WCAG 2.2 AA): text 4.5:1 (large 3:1), controls and focus 3:1,
+   targets 24 px, a skip link, visible focus on every control, high-contrast and reduced-motion preferences.
+   ========================================================================== */
+:root { --mute: #767676; --mute-line: #bababa; } /* the light grey only for decorative dashes; words in grey at 4.54:1 */
+:root[data-theme="dark"] { --mute: #9a9da0; --mute-line: #4a4c4e; }
+.skip { position: absolute; left: 8px; top: -60px; z-index: 1000; padding: 10px 14px; background: var(--ink); color: #fff; font: 600 13px var(--font-body); text-decoration: none; border-radius: 4px; }
+.skip:focus { top: 8px; outline: 2px solid var(--accent); outline-offset: 2px; }
+.titlebtn { all: unset; cursor: pointer; white-space: nowrap; } .titlebtn:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
+.pane .reset { padding: 5px 2px; margin: -5px -2px; } /* a 24 px target round the small words, the layout unchanged */
+.lrow input.bignum:focus-visible, .tsearch input:focus-visible, .pane .dimrow input[type="number"]:focus-visible { box-shadow: 0 1px 0 0 var(--ink); border-bottom-color: var(--ink); } /* focus is a thicker line, not only a colour */
+.hs2 input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ink); }
+.hs2 input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ink); }
+@media (prefers-contrast: more) {
+  :root { --mute: #4f4f4f; --ink-2: #333536; --line: #8a8a8a; --mute-line: #8a8a8a; }
+  .vopt:not([aria-pressed="true"]), .look:not([aria-pressed="true"]), .turnbtn, .act.pair .btn.ico, .act.pair .al { color: #3d3f41; }
+  :focus-visible, #app :focus-visible { outline-width: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
 </style>
 
 <div class="coffee" id="coffee" role="status" hidden>
@@ -1641,34 +1663,24 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
     </div>
   </div>
 </div>
-<section class="seo-intro" aria-labelledby="seoIntroH">
-  <h2 id="seoIntroH">3D 인체 치수·유니버설 디자인 비교 도구</h2>
-  <p>Human Scale은 제품을 실제 크기로 사람 옆에 놓아 보는 웹 도구예요. 성인 여성·남성, 청소년, 어린이, 고령자, 휠체어 사용자, 저신장 성인 3D 모델로 키와 손 크기를 바꿔 가며 확인할 수 있어요.</p>
-  <ul>
-    <li>잡기·누르기·열기·앉기 동작을 재생하고 도달 범위와 사용성 확인 결과를 봐요.</li>
-    <li>가구·가전·주방·공공시설 등 400여 개 제품 예시와 실제 제품 크기를 겹쳐 비교해요.</li>
-    <li>장면을 짧은 코드나 링크로 공유하고, Rhino(.3dm)·OBJ·STL로 내보내요.</li>
-  </ul>
-  <p>개인이 만든 독립 프로젝트로, 사무가구 브랜드 Humanscale과는 관련이 없어요.</p>
-  <p lang="en">Human Scale is a free browser tool for checking a product at real size against 3D people — adults, children, older people and wheelchair users — with grip, press, open and sit motions, reach checks, short share codes and Rhino export. An independent project, not affiliated with the furniture brand Humanscale.</p>
-</section>
+<a class="skip" href="#paneR" data-en="Skip to the product settings">제품 설정으로 건너뛰기</a>
 <div class="app hs2" id="app">
   <!-- ===== top bar ===== -->
-  <header class="cell tl">
+  <div class="cell tl" role="region" aria-label="되돌리기와 사용성 확인" data-en-aria="Undo and checks">
     <div class="hist">
       <button type="button" class="ibtn" id="undoBtn" aria-label="이전 상태로" title="이전 (Ctrl+Z)" data-en-aria="Undo" data-en-title="Undo (Ctrl+Z)"><svg class="ic" data-ic="undo" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"></svg></button>
       <button type="button" class="ibtn redo" id="redoBtn" aria-label="다음 상태로" title="다음 (Ctrl+Shift+Z)" data-en-aria="Redo" data-en-title="Redo (Ctrl+Shift+Z)"><svg class="ic" data-ic="undo" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"></svg></button>
     </div>
-    <button type="button" class="checksbtn" id="btnChecks" aria-haspopup="dialog"><span class="ul" data-en="Checks">사용성 확인</span><span class="thumb"><svg class="ic" data-ic="thumb" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"></svg><i class="vdot" id="verdictDot"></i></span></button>
-  </header>
+    <button type="button" class="checksbtn" id="btnChecks" aria-haspopup="dialog" aria-label="사용성 확인" data-en-aria="Checks"><span class="ul" data-en="Checks">사용성 확인</span><span class="thumb"><svg class="ic" data-ic="thumb" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"></svg><i class="vdot" id="verdictDot"></i></span></button>
+  </div>
   <header class="cell tc corners">
-    <h1 class="title" id="brandTitle" role="button" tabindex="0" title="처음 화면으로" data-en-title="Back to the start"><span>Human</span> <i aria-hidden="true">—</i> <span>Scale</span></h1>
+    <h1 class="title"><button type="button" class="titlebtn" id="brandTitle" title="처음 화면으로" data-en-title="Back to the start"><span>Human</span> <i aria-hidden="true">—</i> <span>Scale</span></button></h1>
   </header>
-  <header class="cell tr">
+  <div class="cell tr" role="region" aria-label="검색과 공유" data-en-aria="Search and share">
     <div class="tsearch"><input type="search" id="presetQ" placeholder="제품 검색" data-en-ph="Search Product" aria-label="제품 검색" data-en-aria="Search products" autocomplete="off"><button type="button" class="ibtn" id="presetQBtn" aria-label="검색" data-en-aria="Search"><svg class="ic" data-ic="search" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"></svg></button></div>
     <button type="button" class="ibtn" id="btnScene" aria-haspopup="dialog" aria-label="장면 저장·공유" title="장면 저장 · 코드 · 공유 갤러리" data-en-aria="Save and share scenes" data-en-title="Save scene · code · shared gallery"><svg class="ic" data-ic="bookmark" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"></svg></button>
     <button type="button" class="ibtn" id="btnBoard" aria-haspopup="dialog" aria-label="방명록" title="방명록 · 버그 제보" data-en-aria="Guestbook" data-en-title="Guestbook · report a bug"><svg class="ic" data-ic="message" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"></svg></button>
-  </header>
+  </div>
 
   <!-- ===== left column: views, camera, person ===== -->
   <aside class="cell col-l" aria-label="시점과 사람" data-en-aria="Views and person">
@@ -1687,8 +1699,8 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
         <button type="button" class="cube" data-ov="top" data-flip="1" style="grid-area:u" title="밑면" data-en-title="Bottom"></button>
       </div>
       <div class="camr">
-        <div class="lens" id="lensSeg"><button type="button" class="ll" id="lensDef" title="렌즈 (화각) · 누르면 기본값" data-en-title="Lens (field of view) · press for the default" aria-label="렌즈 기본값" data-en-aria="Default lens"><svg class="ic" data-ic="cam" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"></svg></button><button type="button" id="lensDial" class="dial" aria-label="렌즈 초점거리 (누를 때마다 바뀌어요)" data-en-aria="Lens focal length (each press steps on)" title="누를 때마다 16 · 24 · 35 · 50 · 85 · 200mm" data-en-title="Each press: 16 · 24 · 35 · 50 · 85 · 200 mm"><b id="lensVal">35</b><span class="mm">mm</span></button></div>
-        <div class="cammid"><button type="button" class="turnbtn" id="btnVR" title="VR로 보기 · 헤드셋(퀘스트 등) 브라우저에서 사람 자리에 그 사람 눈높이로 서 봐요. 컨트롤러 스틱 좌우: 제품 바꾸기, A/X·B/Y: 시점(190cm 남성·휠체어·어린이·내 키) 바꾸기. 손으로: 오른손 집기 다음 제품, 왼손 집기 다음 시점" data-en-title="View in VR · on a headset browser (Quest etc.), stand where the person stands, at their eye height. Stick left/right: change product; A/X, B/Y: change whose eyes (190 cm man, wheelchair user, child, your own). Bare hands: right pinch, next product; left pinch, next eyes"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 7.5h19v9.5h-6l-2-2.7a1.9 1.9 0 0 0-3 0l-2 2.7h-6z"/><circle cx="7.6" cy="12" r="1.7"/><circle cx="16.4" cy="12" r="1.7"/></svg><span data-en="VR">VR</span></button><button type="button" class="turnbtn" id="btnTurn" aria-pressed="false" title="턴테이블 · 저절로 천천히 돌아요" data-en-title="Turntable · turns slowly by itself"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v9"/><path d="M15.6 9.2c2.9.6 4.9 1.8 4.9 3.3 0 2-3.8 3.6-8.5 3.6s-8.5-1.6-8.5-3.6c0-1.5 2-2.7 4.9-3.3"/><path d="M3.5 12.5v2.5c0 2 3.8 3.6 8.5 3.6s8.5-1.6 8.5-3.6v-2.5"/></svg><span data-en="Turntable">턴테이블</span></button><button type="button" class="bgbtn" id="bgBtn" aria-label="배경색 고르기" data-en-aria="Pick a background colour" title="배경색" data-en-title="Background colour"><i id="bgDot"></i><span data-en="BG">배경</span></button></div>
+        <div class="lens" id="lensSeg"><button type="button" class="ll" id="lensDef" title="렌즈 (화각) · 누르면 기본값" data-en-title="Lens (field of view) · press for the default" aria-label="렌즈 기본값" data-en-aria="Default lens"><svg class="ic" data-ic="cam" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"></svg></button><button type="button" id="lensDial" class="dial" title="누를 때마다 16 · 24 · 35 · 50 · 85 · 200mm" data-en-title="Each press: 16 · 24 · 35 · 50 · 85 · 200 mm"><b id="lensVal">35</b><span class="mm">mm</span></button></div>
+        <div class="cammid"><button type="button" class="turnbtn" id="btnVR" title="VR로 보기 · 헤드셋(퀘스트 등) 브라우저에서 사람 자리에 그 사람 눈높이로 서 봐요. 컨트롤러 스틱 좌우: 제품 바꾸기, A/X·B/Y: 시점(190cm 남성·휠체어·어린이·내 키) 바꾸기. 손으로: 오른손 집기 다음 제품, 왼손 집기 다음 시점" data-en-title="View in VR · on a headset browser (Quest etc.), stand where the person stands, at their eye height. Stick left/right: change product; A/X, B/Y: change whose eyes (190 cm man, wheelchair user, child, your own). Bare hands: right pinch, next product; left pinch, next eyes"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 7.5h19v9.5h-6l-2-2.7a1.9 1.9 0 0 0-3 0l-2 2.7h-6z"/><circle cx="7.6" cy="12" r="1.7"/><circle cx="16.4" cy="12" r="1.7"/></svg><span data-en="VR">VR</span></button><button type="button" class="turnbtn" id="btnTurn" aria-pressed="false" title="턴테이블 · 저절로 천천히 돌아요" data-en-title="Turntable · turns slowly by itself"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v9"/><path d="M15.6 9.2c2.9.6 4.9 1.8 4.9 3.3 0 2-3.8 3.6-8.5 3.6s-8.5-1.6-8.5-3.6c0-1.5 2-2.7 4.9-3.3"/><path d="M3.5 12.5v2.5c0 2 3.8 3.6 8.5 3.6s8.5-1.6 8.5-3.6v-2.5"/></svg><span data-en="Turntable">턴테이블</span></button><button type="button" class="bgbtn" id="bgBtn" aria-label="배경 색 고르기" data-en-aria="BG colour" title="배경색" data-en-title="Background colour"><i id="bgDot"></i><span data-en="BG">배경</span></button></div>
         <div class="looks" role="group" aria-label="표현 방식" data-en-aria="Look">
           <button type="button" class="look" id="lookWire" data-look="wire"><svg class="ic" data-ic="wire" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"></svg><span data-en="Wire">와이어</span></button>
           <button type="button" class="look" id="lookPen" data-look="pen"><svg class="ic" data-ic="pen" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"></svg><span data-en="Pen">선화</span></button>
@@ -1721,7 +1733,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
             <div class="lrow"><label for="hIn" data-en="Height">키</label><button type="button" class="reset" id="hReset" data-en="Default">기본값</button><span class="big"><input type="number" class="bignum" id="hNum" inputmode="decimal" step="0.1" aria-label="키 직접 입력" data-en-aria="Type a height"><small>cm</small></span></div>
             <input type="range" id="hIn" min="90" max="200" step="0.1">
             <p class="hint" id="hRange"></p>
-            <div class="ticks" id="hTicks" aria-label="자주 쓰는 키" data-en-aria="Common heights"></div>
+            <div class="ticks" id="hTicks" role="group" aria-label="자주 쓰는 키" data-en-aria="Common heights"></div>
           </div>
           <div class="field">
             <div class="lrow"><label for="wIn" data-en="Weight">몸무게</label><button type="button" class="reset" id="wReset" data-en="Default">기본값</button><span class="big"><input type="number" class="bignum" id="wNum" inputmode="decimal" step="0.5" aria-label="몸무게 직접 입력" data-en-aria="Type a weight"><small>kg</small></span></div>
@@ -1785,7 +1797,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
   </aside>
 
   <!-- ===== the 3D stage ===== -->
-  <section class="stage" id="stage" aria-label="사람과 제품 3D 뷰" data-en-aria="3D view of the person and the product">
+  <main class="stage" id="stage" aria-label="사람과 제품 3D 뷰" data-en-aria="3D view of the person and the product">
     <canvas id="c" role="img" aria-label="사람 모형과 제품 폼 목업을 함께 보여주는 3D 뷰. 드래그해서 돌려볼 수 있어요." data-en-aria="3D view of a mannequin next to a foam mockup of the product. Drag to turn it."></canvas>
     <svg class="measure" id="measureSvg" aria-hidden="true"></svg>
     <div class="mtag" id="measureTag" hidden><span id="measureTxt"></span><button type="button" class="btn" id="measureUnit" aria-label="단위 바꾸기" data-en-aria="Switch unit">mm</button><button type="button" class="btn accent mok" id="measureApply" aria-label="이 크기를 제품 크기로" title="이 크기를 제품 크기로" data-en-aria="Use as the product size" data-en-title="Use as the product size"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
@@ -1989,7 +2001,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
       </div>
     </div>
     <button type="button" class="stage-tap" id="stageTap" hidden><span></span></button>
-  </section>
+  </main>
   <button type="button" class="stage-back" id="stageBack" hidden></button>
 
   <!-- ===== phone only: which panel shows under the 3D view ===== -->
@@ -2072,7 +2084,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
               <button type="button" data-place="floor" data-en="Floor">바닥</button>
               <button type="button" data-place="back" data-en="On the back" hidden>등에 메기</button>
             </div>
-            <div class="dimrow surfrow" id="surfRow" hidden><label for="surfIn" id="surfLab">높이</label><input type="range" id="surfIn" min="400" max="1200" step="5" aria-label="놓는 곳 높이" data-en-aria="Surface height"><input type="number" id="surfNum" inputmode="decimal" min="400" max="1200" step="1"></div>
+            <div class="dimrow surfrow" id="surfRow" hidden><label for="surfIn" id="surfLab">높이</label><input type="range" id="surfIn" min="400" max="1200" step="5" aria-label="놓는 곳 높이" data-en-aria="Surface height"><input type="number" id="surfNum" aria-label="놓는 곳 높이 (mm)" data-en-aria="Surface height (mm)" inputmode="decimal" min="400" max="1200" step="1"></div>
             <div id="kitRows" hidden>
               <div class="label kitlab"><span data-en="Kitchen around it">주방에 놓고 보기</span> <span class="muted" data-en="cabinets, sink, fridge">상부장·하부장·냉장고</span></div>
               <div id="kitSeg" role="group" aria-label="주방 배치" data-en-aria="Kitchen placement"><button type="button" data-v="" data-en="Off">끄기</button><button type="button" data-v="top" data-en="On worktop">조리대 위</button><button type="button" data-v="under" data-en="Under sink">싱크대 아래</button><button type="button" data-v="end" data-en="End of run">하부장 옆</button><button type="button" data-v="gap" data-en="Fridge gap">냉장고 틈새</button><button type="button" data-v="util" data-en="Utility room">다용도실</button><button type="button" data-v="built" data-en="Built-in">빌트인 칸</button></div>
@@ -2083,7 +2095,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
               <div class="dimrow surfrow" id="kitStackRow"><label data-en="Dryer">건조기</label><div class="seg" id="kitStack" role="group"><button type="button" data-v="on" data-en="Stacked">세탁기 위에</button><button type="button" data-v="off" data-en="None">없음</button></div></div>
               <p class="hint" id="kitHint"></p>
             </div>
-            <div class="dimrow surfrow" id="backRow" hidden><label for="backD" data-en="Front / back">앞뒤 위치</label><input type="range" id="backD" min="-50" max="1000" step="10" aria-label="제품 앞뒤 위치 (−는 앞으로, +는 뒤로)" data-en-aria="Product front to back (− forward, + back)"><input type="number" id="backDn" inputmode="decimal" min="-50" max="1000" step="1"></div>
+            <div class="dimrow surfrow" id="backRow" hidden><label for="backD" data-en="Front / back">앞뒤 위치</label><input type="range" id="backD" min="-50" max="1000" step="10" aria-label="제품 앞뒤 위치 (−는 앞으로, +는 뒤로)" data-en-aria="Product front to back (− forward, + back)"><input type="number" id="backDn" aria-label="제품 앞뒤 위치 (mm)" data-en-aria="Front / back position (mm)" inputmode="decimal" min="-50" max="1000" step="1"></div>
             <p class="hint" id="backHint" hidden data-en="mm from the usual place (5 cm in from the edge) · − forward, to flush with the edge · + back">평소 자리(가장자리에서 5cm 안)에서 mm · −는 앞으로(가장자리까지) · +는 뒤로</p>
             <div class="seg full" id="laySeg" hidden style="margin-top:8px"><button type="button" data-v="stand" data-en="Stood up">세워 두기</button><button type="button" data-v="flat" data-en="Laid flat">눕혀 두기</button></div>
             <div class="dimrow surfrow" id="wallRow" hidden><label for="wallD" data-en="From wall">벽과 거리</label><input type="range" id="wallD" min="200" max="3000" step="10"><input type="number" id="wallDn" inputmode="decimal" min="200" max="3000" step="1"></div>
@@ -2143,7 +2155,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
             </div>
             <p class="hint" id="imgHint" data-en="Fill: edge to edge, the overflow cropped. Fit: the whole image, the rest left white. Kept until you close the page.">채우기: 면을 꽉 채우고 넘치는 부분은 잘라요. 맞춤: 이미지 전체가 보이고 남는 곳은 흰색이에요. 페이지를 닫기 전까지 유지돼요.</p>
           </div>
-          <div class="field det" id="matField" hidden><div class="label"><span data-en="Material">재질</span><span class="colnav"><button type="button" class="cnav" id="matPrev" aria-label="이전 재질" data-en-aria="Previous material" title="이전 재질" data-en-title="Previous material">‹</button><button type="button" class="cnav" id="matNext" aria-label="다음 재질" data-en-aria="Next material" title="다음 재질" data-en-title="Next material">›</button></span></div><div class="dimrows" id="matRows"></div><div class="imgpickw matimg" id="matImg" hidden><label class="file imgpick"><input type="file" id="matImgIn" accept="image/*"><i class="imgbox" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><circle cx="9" cy="10" r="1.7"/><path d="M4 17.5l5-4.5 3.5 3 3-2.5 4.5 4"/></svg></i><span data-en="Material image">재질 이미지 넣기</span></label><span class="muted" id="matImgName"></span><button type="button" class="btn" id="matImgDel" hidden data-en="Remove">빼기</button></div><div id="glassField" hidden><div class="dimrow num"><label for="gOpIn" data-en="Glass opacity (%)">유리 불투명도 (%)</label><input type="range" id="gOpIn" min="0" max="100" step="5"><input type="number" id="gOpN" min="0" max="100" step="5" inputmode="decimal"></div><div class="dimrow num"><label for="gFrIn" data-en="Glass frost (%)">유리 프로스트 (%)</label><input type="range" id="gFrIn" min="0" max="100" step="5"><input type="number" id="gFrN" min="0" max="100" step="5" inputmode="decimal"></div></div></div>
+          <div class="field det" id="matField" hidden><div class="label"><span data-en="Material">재질</span><span class="colnav"><button type="button" class="cnav" id="matPrev" aria-label="이전 재질" data-en-aria="Previous material" title="이전 재질" data-en-title="Previous material">‹</button><button type="button" class="cnav" id="matNext" aria-label="다음 재질" data-en-aria="Next material" title="다음 재질" data-en-title="Next material">›</button></span></div><div class="dimrows" id="matRows"></div><div class="imgpickw matimg" id="matImg" hidden><label class="file imgpick"><input type="file" id="matImgIn" accept="image/*"><i class="imgbox" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><circle cx="9" cy="10" r="1.7"/><path d="M4 17.5l5-4.5 3.5 3 3-2.5 4.5 4"/></svg></i><span data-en="Material image">재질 이미지 넣기</span></label><span class="muted" id="matImgName"></span><button type="button" class="btn" id="matImgDel" hidden data-en="Remove">빼기</button></div><div id="glassField" hidden><div class="dimrow num"><label for="gOpIn" data-en="Glass opacity (%)">유리 불투명도 (%)</label><input type="range" id="gOpIn" min="0" max="100" step="5"><input type="number" id="gOpN" aria-label="유리 불투명도 (%)" data-en-aria="Glass opacity (%)" min="0" max="100" step="5" inputmode="decimal"></div><div class="dimrow num"><label for="gFrIn" data-en="Glass frost (%)">유리 프로스트 (%)</label><input type="range" id="gFrIn" min="0" max="100" step="5"><input type="number" id="gFrN" aria-label="유리 서리 정도 (%)" data-en-aria="Glass frost (%)" min="0" max="100" step="5" inputmode="decimal"></div></div></div>
           <div class="field" id="colorField">
             <div class="label"><span data-en="Colour">제품 색상</span><span class="colnav"><button type="button" class="cnav" id="colPrev" aria-label="이전 색상" data-en-aria="Previous colour" title="이전 색상" data-en-title="Previous colour">‹</button><button type="button" class="cnav" id="colNext" aria-label="다음 색상" data-en-aria="Next colour" title="다음 색상" data-en-title="Next colour">›</button><button type="button" class="reset" id="colReset" data-en="Default">기본값</button></span></div>
             <div class="swatches" id="colSw"></div>
@@ -2183,18 +2195,18 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
   </aside>
 
   <!-- ===== bottom bar ===== -->
-  <footer class="cell bl">
+  <div class="cell bl">
     <button type="button" class="measurebtn" id="btnMeasure" aria-pressed="false" title="화면에서 길이 재기 (정면·측면·평면)" data-en-title="Measure on screen (front, side, top)"><svg class="ic" data-ic="ruler" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"></svg><span class="two"><span data-en="Measure">화면에서</span><span data-en="Screen">길이 재기</span></span></button>
     <span class="one"><button type="button" class="ul onebtn" id="btn11" aria-pressed="false" title="화면에서 실제 크기로 보기" data-en-title="See it at its actual size on screen" data-en="Actual Size">실제 사이즈</button><button type="button" class="ibtn onecfg" id="btn11Set" aria-label="실제 사이즈 맞추기" data-en-aria="Set up actual size" title="화면 크기 맞추기" data-en-title="Match the screen"><svg class="ic" data-ic="gear" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"></svg></button></span>
-  </footer>
+  </div>
   <footer class="cell bc corners b">
     <div class="verdict" aria-live="polite"><span class="lv info" id="pill" hidden>준비</span><span class="vtxt"><span class="hint0" id="hint0" data-en="Drag to turn it, set it beside a person and check its size">드래그해서 돌려보고, 사람 옆에 두고 크기를 확인해 보세요</span><span class="txt" id="hudText" hidden>3D 뷰를 불러오는 중이에요.</span><span class="vhint" id="vhint" hidden></span></span></div>
   </footer>
-  <footer class="cell br">
-    <button type="button" class="expbtn" id="btnSnap" aria-label="이미지로 저장" title="이미지로 저장 (PNG)" data-en-aria="Save as image" data-en-title="Save as image (PNG)"><svg class="ic" data-ic="download" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"></svg><span class="two"><span data-en="Image">이미지</span><span>.png</span></span></button>
+  <div class="cell br">
+    <button type="button" class="expbtn" id="btnSnap" title="이미지로 저장 (PNG)" data-en-title="Save as image (PNG)"><svg class="ic" data-ic="download" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"></svg><span class="two"><span data-en="Image">이미지</span><span>.png</span></span></button>
     <button type="button" class="expbtn" id="btnExpOpen" aria-haspopup="dialog" title="3D 모델 파일 내보내기 (zip)" data-en-title="Export 3D model files (zip)"><svg class="ic" data-ic="download" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"></svg><span class="two"><span>3D</span><span>.zip</span></span></button>
     <button type="button" class="ul langbtn" id="btnLang" lang="ko">KR</button>
-  </footer>
+  </div>
 
   <!-- kept for the code that still looks them up -->
   <div hidden>
@@ -2205,3 +2217,14 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
     <div class="hud"><div class="verdict"></div><div class="hud-acts"><button type="button" class="btn accent" id="btnAI" hidden>AI 제안</button></div></div>
   </div>
 </div>
+<section class="seo-intro" aria-labelledby="seoIntroH">
+  <h2 id="seoIntroH">3D 인체 치수·유니버설 디자인 비교 도구</h2>
+  <p>Human Scale은 제품을 실제 크기로 사람 옆에 놓아 보는 웹 도구예요. 성인 여성·남성, 청소년, 어린이, 고령자, 휠체어 사용자, 저신장 성인 3D 모델로 키와 손 크기를 바꿔 가며 확인할 수 있어요.</p>
+  <ul>
+    <li>잡기·누르기·열기·앉기 동작을 재생하고 도달 범위와 사용성 확인 결과를 봐요.</li>
+    <li>가구·가전·주방·공공시설 등 400여 개 제품 예시와 실제 제품 크기를 겹쳐 비교해요.</li>
+    <li>장면을 짧은 코드나 링크로 공유하고, Rhino(.3dm)·OBJ·STL로 내보내요.</li>
+  </ul>
+  <p>개인이 만든 독립 프로젝트로, 사무가구 브랜드 Humanscale과는 관련이 없어요.</p>
+  <p lang="en">Human Scale is a free browser tool for checking a product at real size against 3D people — adults, children, older people and wheelchair users — with grip, press, open and sit motions, reach checks, short share codes and Rhino export. An independent project, not affiliated with the furniture brand Humanscale.</p>
+</section>

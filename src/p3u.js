@@ -1162,6 +1162,18 @@ DETAIL.flosser = [MAT_ROW];
    structured leather briefcase (soft corners, a zip along the top, a front pocket). The handle's grip bar sits where the fingers hook */
 function briefGeo(group, W, D, H) {
   const own = meshIn(group), hard = S.style !== 'soft', cz = -D / 2, gold = new THREE.MeshStandardMaterial({ color: 0xc9cdd1, roughness: 0.25, metalness: 0.85 }), dark = new THREE.MeshStandardMaterial({ color: 0x232427, roughness: 0.5 }), body = hard ? mats.foam : (dv('mat') === 'leather' ? mats.leather : mats.foam);
+  if (S.style === 'kelly') { // a structured trapezoid handbag: the body narrowing to the top, a flap over the top and down the front, two straps across it meeting at a hasp with a turn-lock and a little padlock, one short rolled handle, four feet
+    const b = Math.min(0.01, D * 0.08), tw = 0.41, trap = (y0, y1, z, t) => { const k0 = 0.5 - (0.5 - tw) * (y0 / H), k1 = 0.5 - (0.5 - tw) * (y1 / H), sh = new THREE.Shape([new THREE.Vector2(-W * k0, y0), new THREE.Vector2(W * k0, y0), new THREE.Vector2(W * k1, y1), new THREE.Vector2(-W * k1, y1)]); return new THREE.ExtrudeGeometry(sh, { depth: t, bevelEnabled: false }).translate(0, 0, z); };
+    const sh = new THREE.Shape([new THREE.Vector2(-W / 2 + b, b), new THREE.Vector2(W / 2 - b, b), new THREE.Vector2(W * tw - b, H - b), new THREE.Vector2(-W * tw + b, H - b)]);
+    own(new THREE.ExtrudeGeometry(sh, { depth: D - 2 * b, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: 4, curveSegments: 4 }).translate(0, 0, -D + b), mats.foam); // the body, its edges rounded
+    const fy = H * 0.6; own(trap(fy, H + 0.002, 0.0005, 0.006).scale(1.02, 1, 1), mats.foam); own(new THREE.BoxGeometry(W * tw * 2 + 0.004, 0.004, D * 0.96).translate(0, H + 0.002, cz + D * 0.02), mats.foam); // the flap, over the top and down the front
+    const sy = H * 0.74, k = 0.5 - (0.5 - tw) * (sy / H); for (const s of [-1, 1]) own(new RoundedBoxGeometry(W * k - 0.02, 0.016, 0.004, 2, 0.0015).translate(s * (W * k / 2 + 0.008), sy, 0.0085), mats.foam); // the two straps round the sides to the middle
+    own(new RoundedBoxGeometry(0.034, 0.024, 0.004, 2, 0.002).translate(0, sy, 0.0095), gold); own(new THREE.CylinderGeometry(0.006, 0.006, 0.006, 16).rotateX(Math.PI / 2).translate(0, sy, 0.0125), gold); // the hasp plate and its turn-lock
+    own(new RoundedBoxGeometry(0.018, 0.016, 0.006, 2, 0.003).translate(0, sy - 0.03, 0.014), gold); own(new THREE.TorusGeometry(0.006, 0.0016, 6, 16, Math.PI).translate(0, sy - 0.022, 0.014), gold); // the little padlock hanging from it
+    const drop = bagDrop() * (S.scale || 1), a = W * 0.17, pts = [new V3(-a, H + 0.004, cz), new V3(-a * 0.9, H + drop * 0.8, cz), new V3(-a * 0.35, H + drop, cz), new V3(a * 0.35, H + drop, cz), new V3(a * 0.9, H + drop * 0.8, cz), new V3(a, H + 0.004, cz)];
+    own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.009, 12), mats.foam); for (const s of [-1, 1]) own(new RoundedBoxGeometry(0.022, 0.012, 0.016, 2, 0.004).translate(s * a, H + 0.008, cz), gold); // the rolled handle and its fittings
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) own(new THREE.CylinderGeometry(0.006, 0.006, 0.005, 14).translate(sx * (W / 2 - 0.03), 0.0025, cz + sz * (D / 2 - 0.025)), gold); // the feet
+    return; }
   if (S.style === 'box') own(new RoundedBoxGeometry(W, H, D, 5, Math.min(0.025, D * 0.3)).translate(0, H / 2, cz), mats.foam);
   else if (hard) { own(new RoundedBoxGeometry(W, H, D, 3, 0.008).translate(0, H / 2, cz), body);
     own(new THREE.BoxGeometry(W + 0.002, H + 0.002, 0.004).translate(0, H / 2, cz), dark); // the seam where the two shells meet, round the middle of its depth

@@ -1948,7 +1948,7 @@ const tubeAlong = (pts, r, seg = 40) => new THREE.TubeGeometry(new THREE.Catmull
 const bagMat = () => (dv('mat') === 'leather' ? mats.leather : mats.foam);
 const BAG_DROP = { tote: 0.15, hobo: 0.22, shopbag: 0.12, brief: 0.045, kbell: -0.006 }; // how far the handle rises over the bag (m, at 100%)
 const kbTube = () => Math.max(0.012, (S.w / 1000) * (S.scale || 1) * 0.085); // a kettlebell's handle radius (scaled)
-const bagDrop = () => S.look === 'iron' ? -0.015 : (S.look === 'brief' && S.style === 'box' && S.place !== 'back' ? 0.085 : S.look === 'kbell' && S.place !== 'back' ? -kbTube() / (S.scale || 1) : (S.place === 'back' ? { tote: 0.27, hobo: 0.25 } : BAG_DROP)[S.look] || 0); // the strap rises higher to go over a shoulder
+const bagDrop = () => S.look === 'iron' ? -0.015 : (S.look === 'brief' && S.style === 'kelly' && S.place !== 'back' ? 0.07 : S.look === 'brief' && S.style === 'box' && S.place !== 'back' ? 0.085 : S.look === 'kbell' && S.place !== 'back' ? -kbTube() / (S.scale || 1) : (S.place === 'back' ? { tote: 0.27, hobo: 0.25 } : BAG_DROP)[S.look] || 0); // the strap rises higher to go over a shoulder
 const bagTop = () => (S.h / 1000 + bagDrop()) * S.scale; // from its bottom up to where the hand (or the shoulder) holds the handles
 /* a soft sewn body: a grid over its face, front and back pushed apart by half(u, v) (u -1..1 across, v 0..1 up), stitched round the rim */
 function pillowGeo(W, H, zc, half, nx = 28, ny = 28) {

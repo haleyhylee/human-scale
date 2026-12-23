@@ -1457,7 +1457,7 @@ function syncDetail() {
         row.className = 'dimrow num dcolrow'; row.append(c, t);
       } else {
         const r = document.createElement('input'); r.type = 'range'; r.min = sp.min; r.max = sp.max; r.step = sp.step; r.dataset.det = sp.k; r.setAttribute('aria-label', L(sp.ko, sp.en));
-        const n = document.createElement('input'); n.type = 'number'; n.min = sp.min; n.max = sp.max; n.step = sp.step; n.dataset.det = sp.k; n.inputMode = 'decimal';
+        const n = document.createElement('input'); n.type = 'number'; n.min = sp.min; n.max = sp.max; n.step = sp.step; n.dataset.det = sp.k; n.inputMode = 'decimal'; n.setAttribute('aria-label', L(sp.ko || sp.k, sp.en || sp.ko || sp.k));
         row.append(r, n);
       }
       if (FORM_KEYS.includes(sp.k) && sp.opts) row.dataset.form = '1';

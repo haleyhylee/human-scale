@@ -202,7 +202,7 @@ function ausBinGeo(group, W, D, H) {
     meshIn(fg)(new RoundedBoxGeometry(fw - 0.006, 0.006, fl, 2, 0.002).translate(0, 0, fl / 2).rotateX(b), m.steel); // the flap, down the slope from its hinge; it tips in as the pedal goes down
     const pg = new THREE.Group(); pg.position.set(x, kick + 0.012, 0.004); group.add(pg); meshIn(pg)(new RoundedBoxGeometry(0.17, 0.014, 0.085, 2, 0.005).translate(0, 0, 0.0425), m.steel); // the pedal plate, out from the door's foot
     if (used) { group.userData.door = { g: fg, max: deg(62), axis: 'x', sign: 1, hinge: new V3(x, hy, hz), auto: true }; group.userData.pedal = { g: pg, at: new V3(x, kick + 0.02, 0.06) }; group.userData.ctrlPt = new V3(x, top + 0.02, -0.02); } });
-  own(new THREE.BoxGeometry(0.012, H - kick, D - 0.01).translate(0, kick + (H - kick) / 2, -D / 2), m.black); // the seam between them
+  own(sideExtrude([[-0.004, kick], [-0.004, top - 0.003], [-sl - 0.001, H - 0.004], [-D + 0.006, H - 0.004], [-D + 0.006, kick]], 0.012, 0), m.black); // the seam between them, inside the cabinets' own profile (a full box stood up through the sloping top)
 }
 /* a wheelie bin (120 / 240 / 360 L): a tapered moulded body, two wheels and an axle at the back foot, a handle bar across the back, a lid
    hinged on it with a lip at the front to lift it by; the lid in its stream's colour */

@@ -340,6 +340,7 @@ const PRESETS = {
   mic: { name: '마이크', en: 'Microphone', shape: 'box', look: 'mic', w: 54, d: 54, h: 200, place: 'hand', face: 'front', ctrl: 120, action: 'press', noCtrl: true }, // a handheld vocal mic: a round grille on a tapering handle; up to the lips on Play
   spray: { name: '스프레이', en: 'Spray bottle', shape: 'box', look: 'spray', w: 50, d: 50, h: 175, place: 'hand', face: 'front', ctrl: 160, action: 'press', noCtrl: true }, // a mist spray: a round bottle, a pump head with its nozzle, your image as its label
   briefH: { name: '서류가방 (하드 케이스)', en: 'Attaché case (hard)', shape: 'box', look: 'brief', style: 'hard', w: 450, d: 100, h: 320, place: 'hand', face: 'front', ctrl: 200, action: 'press', noCtrl: true },
+  kelly: { name: '사다리꼴 탑핸들 핸드백', en: 'Trapezoid top-handle handbag', shape: 'box', look: 'brief', style: 'kelly', w: 280, d: 140, h: 220, place: 'hand', face: 'front', ctrl: 75, action: 'press', noCtrl: true }, // a structured flap bag: a trapezoid body, a flap held by two straps meeting at a turn-lock, one short rolled handle (the classic 28 cm size)
   boxbag: { name: '탑핸들 박스백', en: 'Top-handle box bag', shape: 'box', look: 'brief', style: 'box', w: 240, d: 110, h: 170, place: 'hand', face: 'front', ctrl: 85, action: 'press', noCtrl: true },
   briefS: { name: '서류가방 (가죽)', en: 'Leather briefcase', shape: 'box', look: 'brief', style: 'soft', w: 400, d: 100, h: 290, place: 'hand', face: 'front', ctrl: 200, action: 'press', noCtrl: true },
   shopbag: { name: '쇼핑백', en: 'Shopping bag', shape: 'box', look: 'shopbag', w: 320, d: 120, h: 400, place: 'hand', face: 'front', ctrl: 200, action: 'press' }, // a paper carrier bag with rope handles: your image on its front
@@ -833,6 +834,7 @@ const FAMILIES = {
   bike: { ko: '자전거', en: 'Bicycle', sizes: [['bike', '성인', 'Adult'], ['bikeK', '어린이 두발', 'Kids'], ['bikeT', '보조바퀴', 'Training wheels'], ['trike', '세발', 'Tricycle']] },
   fwaste: { ko: '음식물처리기', en: 'Food waste processor', sizes: [['fwaste', '바닥형', 'Floor'], ['fwasteM', '슬림형', 'Slim'], ['fwasteMini', '미니형', 'Mini']] },
   wheelie: { ko: '바퀴 쓰레기통', en: 'Wheelie bin', last: 'wheelie', sizes: [['wheelie120', '120L', '120 L'], ['wheelie', '240L', '240 L'], ['wheelie360', '360L', '360 L']] },
+  streetbin: { ko: '거리 쓰레기통', en: 'Street bins', sizes: [['ausbin', '발판 2구', 'Pedal pair'], ['hoodbin', '후드형', 'Hooded']] },
   pubbin: { ko: '쓰레기 배출', en: 'Waste points', sizes: [['recycle', '분리수거함', 'Recycling bins'], ['foodrfid', '음식물 종량기', 'Food-waste RFID'], ['binchute', '빈슈트 투입구', 'Bin chute']] },
   stickvac: { ko: '무선 청소기', en: 'Stick vacuum', sizes: [['stickvac', '스틱', 'Stick'], ['stickvacH', '핸디 (봉 분리)', 'Handheld'], ['stickvacS', '청정스테이션', 'With station'], ['stickvacR', '원형 스테이션', 'Round station']] },
   shovel: { ko: '삽', en: 'Shovel', sizes: [['shovel', '삽', 'Digging'], ['shovelS', '눈삽', 'Snow']] },
@@ -878,9 +880,8 @@ const FAMILIES = {
   aclock: { ko: '알람시계', en: 'Alarm clock', sizes: [['aclockB', '벨 시계', 'Twin bell'], ['aclockD', '디지털', 'Digital']] },
   mbrush: { ko: '메이크업 브러시', en: 'Makeup brush', sizes: [['mbrushP', '파우더', 'Powder'], ['mbrushK', '카부키', 'Kabuki'], ['mbrushE', '아이섀도', 'Eyeshadow'], ['cleanser', '클렌징', 'Cleansing']] },
   qtumb: { ko: '손잡이 텀블러', en: 'Handled tumbler', sizes: [['qtumbM', '890ml', '30 oz'], ['qtumbL', '1.2L', '40 oz']] },
-  crossH: { ko: '크로스백 하프문', en: 'Crossbody, half-moon', sizes: [['crossHS', 'S', 'S'], ['crossHM', 'M', 'M'], ['crossHL', 'L', 'L']] },
-  crossR: { ko: '크로스백 사각', en: 'Crossbody, rectangular', sizes: [['crossRS', 'S', 'S'], ['crossRM', 'M', 'M'], ['crossRL', 'L', 'L']] },
-  brief: { ko: '서류가방·박스백', en: 'Briefcase, box bag', sizes: [['briefH', '하드 케이스', 'Attaché'], ['briefS', '가죽', 'Leather'], ['boxbag', '탑핸들 박스백', 'Top-handle box bag']] },
+  crossH: { ko: '크로스백', en: 'Crossbody bags', sizes: [['crossHS', '하프문 S', 'Half-moon S'], ['crossHM', '하프문 M', 'Half-moon M'], ['crossHL', '하프문 L', 'Half-moon L'], ['crossRS', '사각 S', 'Rect. S'], ['crossRM', '사각 M', 'Rect. M'], ['crossRL', '사각 L', 'Rect. L']] },
+  brief: { ko: '서류가방·박스백', en: 'Briefcase, box bag', sizes: [['briefH', '하드 케이스', 'Attaché'], ['briefS', '가죽', 'Leather'], ['boxbag', '탑핸들 박스백', 'Top-handle box bag'], ['kelly', '사다리꼴 핸드백', 'Trapezoid handbag']] },
   hula: { ko: '훌라후프', en: 'Hula hoop', sizes: [['hulaA', '성인 100cm', 'Adult 100 cm'], ['hulaK', '어린이 70cm', 'Child 70 cm']] },
   softbox: { ko: '소프트박스 조명', en: 'Softbox lights', sizes: [['softbox1', '1개', '1'], ['softbox2', '2개', '2'], ['softbox4', '4개', '4']] },
   cakedome: { ko: '케이크 돔', en: 'Cake dome', sizes: [['cakedome', '플레이트', 'Plate'], ['cakedomeS', '스탠드', 'Stand']] },
@@ -1037,10 +1038,10 @@ const PRESET_GROUPS = [
   [['조명', 'Lighting'], ['floorlamp', 'armlamp', 'tablelamp', 'tasklamp', 'mushroom', 'pendant', 'ledstrip', 'stagelight', 'fam:softbox']],
   [['가구', 'Furniture'], ['dining', 'fam:banquet', 'sushi', 'living', 'floordesk', 'bar', 'stool', 'chair', 'foldchair', 'pstool', 'fam:sofa', 'lounge', 'beanbag', 'bed', 'pbed', 'fam:sbed', 'fam:mbed', 'overbed', 'bedtable', 'loft', 'crib', 'night', 'drawer', 'vanity', 'wardrobe', 'fam:changer', 'rackS', 'fam:rack', 'shoecab', 'ebench', 'shelf', 'wshelf', 'desk', 'standing', 'office', 'fam:bookcase', 'locker', 'fam:magrack', 'fam:display', 'fam:salonch', 'fmirror']],
   [['웨어러블', 'Wearables'], ['glasses', 'sunglasses', 'smartgl', 'vr', 'cap', 'fam:helmetF', 'fam:earF', 'fam:case', 'airmax', 'fam:micF', 'ring', 'fam:watch', 'tshirt', 'medal']],
-  [['가방·수납', 'Bags & storage'], ['wallet', 'fam:pouch', 'ecobag', 'hobo', 'fam:crossH', 'fam:crossR', 'fam:brief', 'backpack', 'fam:luggage', 'shoptrolley', 'cart', 'wagon', 'boxcart', 'handtruck', 'trolley', 'crate', 'fam:parcel']],
+  [['가방·수납', 'Bags & storage'], ['wallet', 'fam:pouch', 'ecobag', 'hobo', 'fam:crossH', 'fam:brief', 'backpack', 'fam:luggage', 'shoptrolley', 'cart', 'wagon', 'boxcart', 'handtruck', 'trolley', 'crate', 'fam:parcel']],
   [['욕실', 'Bathroom'], ['fam:wc', 'basin', 'fam:shower', 'showerbooth', 'fam:tub', 'fspa', 'fam:sauna', 'fam:bathshelf', 'fam:ebrush', 'fam:shaver', 'fam:troll', 'fam:tissue', 'fam:broom', 'fam:mop', 'fam:squeegee', 'fam:babybath']],
   [['홈·소품', 'Home & objects'], ['tray', 'fam:livingbox', 'fam:cooler', 'fam:safe', 'fam:plant', 'fam:rose', 'fam:wclock', 'fam:aclock', 'fam:doorhook', 'fam:umb', 'fam:ustand', 'bugzap', 'fam:iron', 'perfume', 'fam:lighter', 'fam:vape', 'candle', 'hfan', 'trophy', 'fam:bell', 'teddy', 'chime']],
-  [['아웃도어', 'Outdoor'], ['patio', 'sunbed', 'campchair', 'tent', 'fam:bbq', 'bench', 'fam:pubbin', 'ausbin', 'fam:wheelie', 'hoodbin', 'phonebooth', 'fam:ladder']],
+  [['아웃도어', 'Outdoor'], ['patio', 'sunbed', 'campchair', 'tent', 'fam:bbq', 'bench', 'fam:pubbin', 'fam:streetbin', 'fam:wheelie', 'phonebooth', 'fam:ladder']],
   [['동물', 'Animals'], ['fam:dogs', 'fam:cats', 'fam:farm']],
   [['펫', 'Pets'], ['petcarrier', 'fam:pethouse', 'fam:petbowl', 'fam:cattower', 'fam:scratch', 'fam:litter', 'fam:cratew', 'feeder', 'petfount', 'fam:hamster', 'fam:birdcage', 'fam:dogstep', 'fam:fishtank']],
   [['문구·사무', 'Stationery & office'], ['fam:notebook', 'pencase', 'fam:postit', 'fam:penhold', 'cardhold', 'nameplate', 'calc', 'bookstand', 'magnif', 'armrest', 'fam:tapeR', 'fam:tapeF', 'fam:glue', 'fam:ruler', 'tmeas', 'scissors', 'fam:cutter', 'fam:calendar', 'fam:printer', 'fam:deskphone', 'easel', 'fam:wboard', 'fam:pscreen', 'fam:remote', 'fam:tool', 'fam:shovel']],
