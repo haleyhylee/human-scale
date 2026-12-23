@@ -658,9 +658,17 @@ function gbedGeo(group, W, D, H) {
     for (let i = 0; i < 2; i++) own(new RoundedBoxGeometry(W - 0.01, mt, ml / 2 - 0.006, 3, 0.025).translate(0, fy + mt / 2, -fr - (i + 0.5) * ml / 2), pad); // the cushions
   }
   own(new RoundedBoxGeometry(Math.min(0.5, W - 0.1), 0.09, 0.34, 4, 0.04).translate(0, top + 0.04, -fr - ml + 0.28), cloth); // the pillow at the head end
+  if (dv('gbctx') !== 'off') { // the patient's bed it stands beside, in quiet grey: an electric care bed with rails and castors, 300 mm away on the left
+    const g = new THREE.MeshStandardMaterial({ color: 0xd9dadc, roughness: 0.7 }), gd = new THREE.MeshStandardMaterial({ color: 0x8a8d92, roughness: 0.5, metalness: 0.4 }), bw = 0.92, bl = 2.12, bx = -W / 2 - 0.3 - bw / 2, bz = cz, my = 0.5;
+    own(new THREE.BoxGeometry(bw - 0.12, 0.08, bl - 0.3).translate(bx, 0.16, bz), gd); for (const sx of [-1, 1]) for (const sz of [-1, 1]) { own(new THREE.CylinderGeometry(0.02, 0.02, 0.12, 12).translate(bx + sx * (bw / 2 - 0.1), 0.12, bz + sz * (bl / 2 - 0.2)), gd); own(new THREE.CylinderGeometry(0.05, 0.05, 0.035, 16).rotateZ(Math.PI / 2).translate(bx + sx * (bw / 2 - 0.1), 0.05, bz + sz * (bl / 2 - 0.2)), new THREE.MeshStandardMaterial({ color: 0x3a3b3e, roughness: 0.8 })); } // the base frame on four castors
+    own(new THREE.BoxGeometry(0.1, my - 0.2, 0.16).translate(bx, 0.2 + (my - 0.2) / 2 - 0.02, bz), gd); own(new THREE.BoxGeometry(bw, 0.06, bl - 0.12).translate(bx, my - 0.03, bz), gd); // the lift column and deck
+    own(new RoundedBoxGeometry(bw - 0.04, 0.14, bl - 0.16, 3, 0.03).translate(bx, my + 0.07, bz), g); // the mattress
+    for (const [z, h] of [[bz + bl / 2 - 0.03, 0.42], [bz - bl / 2 + 0.03, 0.34]]) own(new RoundedBoxGeometry(bw + 0.02, h, 0.04, 3, 0.015).translate(bx, my - 0.02 + h / 2, z), g); // head and foot boards
+    for (const sx of [-1, 1]) for (const zz of [bz + bl * 0.22, bz - bl * 0.18]) { own(new RoundedBoxGeometry(0.03, 0.24, bl * 0.34, 2, 0.012).translate(bx + sx * (bw / 2 + 0.005), my + 0.2, zz), gd); for (const dz of [-1, 1]) own(new THREE.BoxGeometry(0.025, 0.12, 0.03).translate(bx + sx * (bw / 2 + 0.005), my + 0.03, zz + dz * bl * 0.12), gd); } // the split side rails
+    own(new RoundedBoxGeometry(0.6, 0.1, 0.36, 3, 0.04).translate(bx, my + 0.19, bz + bl / 2 - 0.3), new THREE.MeshStandardMaterial({ color: 0xf6f6f4, roughness: 0.95 })); } // its pillow
   group.userData.bed = { fr, ml, top, mx: 0, mw: W - 0.01, mt };
 }
-DETAIL.gbed = [{ k: 'gbtype', ko: '종류', en: 'Type', opts: [['cot', '접이식 철제', 'Folding cot'], ['bench', '수납 벤치형', 'Storage bench']], def: () => (S.style === 'bench' ? 'bench' : 'cot'), apply: true }, MAT_ROW, FRAME_ROW('chrome')];
+DETAIL.gbed = [{ k: 'gbtype', ko: '종류', en: 'Type', opts: [['cot', '접이식 철제', 'Folding cot'], ['bench', '수납 벤치형', 'Storage bench']], def: () => (S.style === 'bench' ? 'bench' : 'cot'), apply: true }, { k: 'gbctx', ko: '옆 환자침대', en: 'Patient bed beside', opts: [['on', '보기', 'Show'], ['off', '숨기기', 'Hide']], def: 'on' }, MAT_ROW, FRAME_ROW('chrome')];
 /* an IV pole: a five-legged castor base, a chromed pole that slides up in a lower tube and locks with a knob, four ram's-horn hooks on top; a litre bag hanging from one hook, its drip chamber and line coming down in a loose loop to a roller clamp */
 function ivpoleGeo(group, W, D, H) {
   const own = meshIn(group), chrome = frameMatOf(dv('fmat'), mats.foam), cz = -D / 2, R = Math.min(W, D) / 2, dark = new THREE.MeshStandardMaterial({ color: 0x2a2b2d, roughness: 0.6 }), wheelY = 0.04;
