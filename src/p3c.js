@@ -4434,17 +4434,31 @@ function goalGeo(group, W, D, H) { // posts and crossbar (12 cm round) in the pr
 /* a pair of skis, stood on: each under a foot (the person's own stance), the shovel curving up at the front, a slight tail kick, the sidecut narrow
    under the boot; a binding plate, toe and heel pieces round the sole (D the skis' length, H the top of the plate) */
 function skiGeo(group, W, D, H) {
-  const own = meshIn(group), A = S.A, k = S.scale || 1, gx = A ? A.hipX * 1.06 / k : W / 2 - 0.055, cz = -D / 2, t = 0.014, dark = new THREE.MeshStandardMaterial({ color: 0x1f2023, roughness: 0.5 }), al = new THREE.MeshStandardMaterial({ color: 0xc3c7cc, roughness: 0.3, metalness: 0.5 });
-  const wAt = (u) => { const a = Math.abs(u); return 0.075 + (u > 0 ? 0.045 : 0.03) * Math.pow(Math.min(1, a / 0.82), 2); }; // u: -1 tail .. 1 tip; the half widths from the sidecut
-  for (const sx of [-1, 1]) { const x = sx * gx, N = 60, pos = [], idx = [];
-    for (let i = 0; i <= N; i++) { const u = -1 + (2 * i) / N, z = cz + (u * D) / 2, rise = u > 0.78 ? Math.pow((u - 0.78) / 0.22, 2) * 0.06 : u < -0.9 ? Math.pow((-0.9 - u) / 0.1, 2) * 0.02 : 0, hw = (u > 0.93 ? wAt(0.93) * Math.sqrt(Math.max(0, 1 - Math.pow((u - 0.93) / 0.07, 2))) + 0.004 : wAt(u)) / 2;
-      for (const [dx, dy] of [[-hw, 0], [hw, 0], [hw, t], [-hw, t]]) pos.push(x + dx, rise + dy, z); }
-    for (let i = 0; i < N; i++) for (let j = 0; j < 4; j++) { const a = i * 4 + j, b = i * 4 + ((j + 1) % 4), c = a + 4, d = b + 4; idx.push(a, c, b, b, c, d); }
-    idx.push(0, 1, 2, 0, 2, 3); const e = N * 4; idx.push(e, e + 2, e + 1, e, e + 3, e + 2);
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); own(g, mats.foam); // the ski
-    own(new RoundedBoxGeometry(0.07, H - t, 0.36, 2, 0.008).translate(x, t + (H - t) / 2, cz + 0.03), dark); // the binding plate under the sole
-    own(new RoundedBoxGeometry(0.075, H + 0.045 - t, 0.06, 2, 0.012).translate(x, t + (H + 0.045 - t) / 2, cz + 0.03 + 0.18 + 0.025), al); own(new RoundedBoxGeometry(0.075, H + 0.055 - t, 0.08, 2, 0.012).translate(x, t + (H + 0.055 - t) / 2, cz + 0.03 - 0.18 - 0.035), al); // toe and heel pieces, standing on the ski past the plate's ends
-    own(new THREE.BoxGeometry(0.004, 0.035, 0.05).translate(x + 0.042, t + 0.01, cz - 0.17), dark); own(new THREE.BoxGeometry(0.004, 0.035, 0.05).translate(x - 0.042, t + 0.01, cz - 0.17), dark); } // the brakes
+  const own = meshIn(group), A = S.A, k = S.scale || 1, gx = A ? A.hipX * 1.06 / k : W / 2 - 0.055, cz = -D / 2, dark = new THREE.MeshStandardMaterial({ color: 0x1f2023, roughness: 0.5 }), al = new THREE.MeshStandardMaterial({ color: 0xc3c7cc, roughness: 0.3, metalness: 0.5 }), edge = new THREE.MeshStandardMaterial({ color: 0x9aa0a6, roughness: 0.25, metalness: 0.8 });
+  const wAt = (u) => { const a = Math.abs(u); return 0.075 + (u > 0 ? 0.045 : 0.03) * Math.pow(Math.min(1, a / 0.82), 2); }; // u: -1 tail .. 1 tip; the widths from the sidecut
+  const tAt = (u) => 0.0065 + 0.0135 * Math.max(0, 1 - Math.pow(Math.abs(u) / 0.9, 1.6)); // thick under the foot (20 mm), thin at tip and tail (7 mm), as a ski's core is milled
+  const riseAt = (u) => (u > 0.78 ? Math.pow((u - 0.78) / 0.22, 2) * 0.06 : u < -0.9 ? Math.pow((-0.9 - u) / 0.1, 2) * 0.02 : 0); // the shovel up at the tip, a little kick at the tail
+  const hwAt = (u) => (u > 0.93 ? wAt(0.93) * Math.sqrt(Math.max(0, 1 - Math.pow((u - 0.93) / 0.07, 2))) + 0.004 : wAt(u)) / 2;
+  const loft = (prof, mat) => { const N = 70, pos = [], idx = [], P = prof(0.05, 0.01).length; // a ski-long strip whose cross-section prof(hw, t) runs round the profile
+    for (let i = 0; i <= N; i++) { const u = -1 + (2 * i) / N, z = cz + (u * D) / 2, r = riseAt(u); for (const [dx, dy] of prof(hwAt(u), tAt(u))) pos.push(dx, r + dy, z); }
+    for (let i = 0; i < N; i++) for (let j = 0; j < P; j++) { const a = i * P + j, b = i * P + ((j + 1) % P), c = a + P, d = b + P; idx.push(a, b, c, b, d, c); }
+    for (let j = 1; j < P - 1; j++) { idx.push(0, j + 1, j); const e = N * P; idx.push(e, e + j, e + j + 1); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; };
+  const top = loft((hw, t) => [[-hw, t * 0.42], [hw, t * 0.42], [hw - 0.002, t * 0.78], [hw - 0.008, t], [-hw + 0.008, t], [-hw + 0.002, t * 0.78]]); // the top sheet, its edges bevelled down to the sidewall
+  const base = loft((hw, t) => [[-hw + 0.001, 0], [hw - 0.001, 0], [hw, 0.0015], [hw, t * 0.42], [-hw, t * 0.42], [-hw, 0.0015]]); // the black sidewall and base
+  const plate = 0.018, fl = (A && A.footL ? A.footL / k : 0.26), pc = cz + 0.03, tt = tAt(0.06) ; // the binding plate; the foot centred on it
+  for (const sx of [-1, 1]) { const x = sx * gx, put = (g, m) => own(g.clone().translate(x, 0, 0), m);
+    put(top, mats.foam); put(base, dark);
+    for (const ex of [-1, 1]) put(new THREE.BoxGeometry(0.0015, 0.002, D * 0.86).translate(ex * (hwAt(0) - 0.0005), 0.001, cz - D * 0.02), edge); // the steel edges
+    const y0 = tt; own(new RoundedBoxGeometry(0.07, plate, fl + 0.16, 2, 0.005).translate(x, y0 + plate / 2, pc), dark); // the plate, the length of the boot and its pieces
+    const yb = y0 + plate, toeZ = pc + fl / 2 + 0.006, heelZ = pc - fl / 2 - 0.006;
+    own(new RoundedBoxGeometry(0.066, 0.022, 0.07, 3, 0.008).translate(x, yb + 0.011, toeZ + 0.035), al); own(new RoundedBoxGeometry(0.056, 0.03, 0.045, 3, 0.012).translate(x, yb + 0.032, toeZ + 0.03), dark); // the toe piece: its housing, the DIN turret on it
+    for (const wx of [-1, 1]) own(new RoundedBoxGeometry(0.008, 0.03, 0.03, 2, 0.003).rotateY(wx * 0.35).translate(x + wx * 0.04, yb + 0.022, toeZ + 0.006), al); // the two toe wings, angled in to hold the toe of the boot
+    own(new RoundedBoxGeometry(0.05, 0.004, 0.03, 2, 0.0015).translate(x, yb + 0.002, toeZ - 0.016), new THREE.MeshStandardMaterial({ color: 0xd8dadc, roughness: 0.2 })); // the anti-friction pad under the toe
+    own(new RoundedBoxGeometry(0.07, 0.05, 0.085, 3, 0.012).translate(x, yb + 0.025, heelZ - 0.05), al); own(new RoundedBoxGeometry(0.06, 0.016, 0.05, 2, 0.006).translate(x, yb + 0.042, heelZ - 0.018), dark); // the heel housing, the heel cup over the boot's heel
+    own(new RoundedBoxGeometry(0.03, 0.012, 0.1, 2, 0.005).rotateX(-0.22).translate(x, yb + 0.044, heelZ - 0.115), dark); own(new RoundedBoxGeometry(0.04, 0.016, 0.026, 2, 0.006).translate(x, yb + 0.034, heelZ - 0.163), dark); // the step-in lever, sloping down off the back of the heel housing, its grip end
+    for (const bx of [-1, 1]) { const b0 = new V3(x + bx * 0.03, yb + 0.006, heelZ - 0.02), b1 = new V3(x + bx * (hwAt(-0.1) + 0.012), 0.004, heelZ - 0.11); own(cylAt(b0, b1, 0.0028), al); own(new RoundedBoxGeometry(0.01, 0.02, 0.03, 2, 0.004).translate(b1.x, 0.012, b1.z - 0.005), dark); } // the brake arms out past the edges, rubber-tipped
+  }
 }
 /* a skateboard: a deck with kicked-up ends, the trucks, four wheels (W its length, across the person's feet) */
 function skateGeo(group, W, D, H) {
