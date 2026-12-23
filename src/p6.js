@@ -19,6 +19,9 @@ function applyPreset(k) {
   if (sup && S.place === was && supportable()) { S.supPrev = was; S.supOff = true; S.place = 'air'; S.supAir = supAir; } // the support stays hidden
   else if (sup && S.surf) S.surf = { ...S.surf, air: supAir }; // or back to how the air height was
   S.seatMode = 'fixed'; S.seatH = PROPS[propKind()].h; S.preDesk = null; S.row = null; S.pick = 0; S.det = {}; S.ctrlWant = null; S.ctrlTop = null; S.parts = null; S.pbase = null; S.mineId = null; S.cup = false; if (pr.det) S.det = { ...pr.det }; // a preset can start with rows set (a bidet: the toilet with its seat)
+  if (S.surf && S.surfAuto) { S.surf = { ...S.surf }; for (const a of S.surfAuto) delete S.surf[a]; } S.surfAuto = null; // a spacing the last product set for itself goes with it
+  if (k === 'armlamp') S.surfAuto = ['gapD']; else if (/^(hifi[BCL]|hifiLS|ordertab8?)$/.test(k)) S.surfAuto = ['back'];
+  if (k === 'armlamp') S.surf = { ...(S.surf || {}), gapD: 350 }; // an arc lamp: its arm crosses at chest height, so the person stands clear of it
   if (/^(hifi[BCL]|hifiLS)$/.test(k)) S.surf = { ...(S.surf || {}), back: 350 }; // a hi-fi speaker on a table: set back toward the far side, not under the listener's nose
   if (k === 'ordertab' || k === 'ordertab8') S.surf = { ...(S.surf || {}), back: 90 }; // a table-order tablet stands out past the diner's place, not at the near edge
   if (BUILT_IN.has(k)) S.surf = { ...(S.surf || {}), kit: 'built' }; else if (S.surf && S.surf.kit === 'built') { S.surf = { ...S.surf }; delete S.surf.kit; } // a built-in one: straight into its slot in a kitchen run
