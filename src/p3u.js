@@ -1566,26 +1566,37 @@ Object.assign(NEWGEO, { coatstand: coatstandGeo });
    armrests either side; the tray on the seat in front folds down on Play (holder.userData.tray). The middle armrest can be raised */
 const PLANE_REC = 0.18;
 const PLANE = { sw: 0.44, aw: 0.05, pitch: 0.81, seat: 0.45, cd: 0.47, rec: 0.26 };
-const planeMine = (W, D) => ({ x: (PLANE.sw + PLANE.aw) / 2, zb: -D + 0.2 }); // my seat: on the left of the row as seen from behind = +x (my right hand is -x)
+const PLANE_E = { ...PLANE }, PLANE_T = { sw: 0.48, aw: 0.065, pitch: 0.98, seat: 0.45, cd: 0.49, rec: 0.24 }; // a high-speed train seat: wider, a longer pitch (about 98 cm), a little more upright
+const planeSync = () => Object.assign(PLANE, S.look === 'plane' && S.style === 'train' ? PLANE_T : PLANE_E);
+const planeMine = (W, D) => (planeSync(), { x: (PLANE.sw + PLANE.aw) / 2, zb: -D + 0.2 }); // my seat: on the left of the row as seen from behind = +x (my right hand is -x)
 function planeGeo(group, W, D, H) {
+  planeSync(); const train = S.style === 'train', wood = TOP_MAT.wood;
   const own = meshIn(group), P = PLANE, me = planeMine(W, D), cush = Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.85 }), { color: mats.foam.color }), shell = new THREE.MeshStandardMaterial({ color: 0x9aa0a6, roughness: 0.5 }), dark = new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.6 }), steel = new THREE.MeshStandardMaterial({ color: 0xb6bbc1, metalness: 0.7, roughness: 0.35 });
   const myRec = dv('myrec') === 'rec' ? PLANE_REC : 0, frRec = dv('frrec') === 'rec' ? PLANE_REC : 0; // reclined: about 10° further back (15 cm at the head)
   const seat = (xc, zb, front, mine) => { const rec = P.rec + (front ? frRec : mine ? myRec : 0);
     own(new RoundedBoxGeometry(P.sw, 0.11, P.cd, 3, 0.03).translate(xc, P.seat - 0.055, zb + P.cd / 2), cush); // the cushion
     own(new RoundedBoxGeometry(P.sw, 0.04, P.cd - 0.04, 2, 0.01).translate(xc, P.seat - 0.13, zb + P.cd / 2), shell); // the pan under it
     const bk = new THREE.Group(); bk.position.set(xc, P.seat - 0.02, zb); bk.rotation.x = -rec; group.add(bk); const ob = meshIn(bk); // the back, reclined
+    if (train) { // a tall back with its own headrest between two wings that come forward round the head, a moulded shell behind
+      ob(new RoundedBoxGeometry(P.sw, 0.66, 0.1, 3, 0.035).translate(0, 0.31, -0.03), cush); ob(new RoundedBoxGeometry(P.sw * 0.9, 0.06, 0.06, 2, 0.02).translate(0, 0.12, 0.03), cush); // the back, a lumbar roll
+      ob(new RoundedBoxGeometry(P.sw * 0.62, 0.2, 0.1, 3, 0.04).translate(0, 0.76, -0.01), cush); // the headrest
+      for (const sx of [-1, 1]) { const wg = new THREE.Group(); wg.position.set(sx * (P.sw / 2 - 0.01), 0.76, -0.07); wg.rotation.y = sx * 0.38; bk.add(wg); const ow = meshIn(wg); ow(new RoundedBoxGeometry(0.07, 0.3, 0.19, 3, 0.03).translate(-sx * 0.035, 0, 0.095), cush); ow(new RoundedBoxGeometry(0.018, 0.33, 0.2, 2, 0.008).translate(sx * 0.006, 0.005, 0.09), shell); } // the wings either side of the head, angled in toward it, the shell wrapped round their outsides
+      ob(new RoundedBoxGeometry(P.sw + 0.012, 0.98, 0.04, 3, 0.015).translate(0, 0.45, -0.09), shell); ob(new RoundedBoxGeometry(0.07, 0.04, 0.012, 2, 0.004).translate(P.sw * 0.3, 0.88, -0.112), dark); // the shell behind, a seat-number plate
+    } else {
     ob(new RoundedBoxGeometry(P.sw, 0.74, 0.09, 3, 0.03).translate(0, 0.35, -0.03), cush); /* down into the seat's back edge */ ob(new RoundedBoxGeometry(P.sw * 0.86, 0.2, 0.1, 3, 0.04).translate(0, 0.79, -0.015), cush); for (const sx of [-1, 1]) ob(new RoundedBoxGeometry(0.05, 0.18, 0.1, 2, 0.02).translate(sx * P.sw * 0.4, 0.79, 0.0).rotateY(0), cush); // the back, its headrest (neck at about 66 cm above the seat) with side wings
-    ob(new RoundedBoxGeometry(P.sw + 0.006, 0.9, 0.03, 2, 0.01).translate(0, 0.42, -0.085), shell); // its rear shell
-    if (front) { ob(new RoundedBoxGeometry(0.24, 0.14, 0.012, 2, 0.004).translate(0, 0.64, -0.104), dark); // the seat-back screen
+    }
+    if (!train) ob(new RoundedBoxGeometry(P.sw + 0.006, 0.9, 0.03, 2, 0.01).translate(0, 0.42, -0.085), shell); // its rear shell
+    if (front) { if (!train) ob(new RoundedBoxGeometry(0.24, 0.14, 0.012, 2, 0.004).translate(0, 0.64, -0.104), dark); // the seat-back screen (a train seat has none)
       ob(new RoundedBoxGeometry(P.sw * 0.8, 0.1, 0.012, 2, 0.004).translate(0, 0.08, -0.104), dark); // the seat pocket
       const tp = new THREE.Group(), ty = 0.27; tp.position.set(xc, P.seat - 0.02 + ty * Math.cos(rec), zb - 0.105 - ty * Math.sin(rec)); tp.rotation.x = -rec; group.add(tp); const ot = meshIn(tp); // the tray: hinged on two arms from the seat's sides
-      ot(new RoundedBoxGeometry(0.4, 0.27, 0.016, 2, 0.006).translate(0, 0.15, -0.012), shell); ot(new THREE.BoxGeometry(0.06, 0.012, 0.01).translate(0, 0.27, -0.022), dark); // the tray, its latch
+      ot(new RoundedBoxGeometry(train ? 0.42 : 0.4, 0.27, 0.016, 2, 0.006).translate(0, 0.15, -0.012), train ? wood : shell); ot(new THREE.BoxGeometry(0.06, 0.012, 0.01).translate(0, 0.27, -0.022), dark); // the tray, its latch
       for (const sx of [-1, 1]) ot(new THREE.BoxGeometry(0.012, 0.16, 0.012).translate(sx * (P.sw / 2 - 0.008), 0.06, -0.01), steel); // its arms
       group.userData.tray = { g: tp, up: -rec, down: -Math.PI / 2 }; }
-    for (const sx of [-1, 1]) own(rodGeo(new V3(xc + sx * 0.15, 0, zb + 0.05), new V3(xc + sx * 0.15, P.seat - 0.15, zb + 0.15), 0.016), steel); // the legs to the track
-    for (const sx of [-1, 1]) own(rodGeo(new V3(xc + sx * 0.15, 0, zb + P.cd - 0.03), new V3(xc + sx * 0.15, P.seat - 0.15, zb + P.cd - 0.1), 0.016), steel);
+    if (!train) for (const sx of [-1, 1]) own(rodGeo(new V3(xc + sx * 0.15, 0, zb + 0.05), new V3(xc + sx * 0.15, P.seat - 0.15, zb + 0.15), 0.016), steel); // the legs to the track
+    if (!train) for (const sx of [-1, 1]) own(rodGeo(new V3(xc + sx * 0.15, 0, zb + P.cd - 0.03), new V3(xc + sx * 0.15, P.seat - 0.15, zb + P.cd - 0.1), 0.016), steel); else own(new RoundedBoxGeometry(P.sw * 0.7, P.seat - 0.15, 0.2, 2, 0.02).translate(xc, (P.seat - 0.15) / 2, zb + P.cd * 0.5), shell); // a train seat on a boxed pedestal
   };
-  const arm = (x, zb, up) => { own(new RoundedBoxGeometry(P.aw, 0.19, 0.06, 2, 0.01).translate(x, P.seat - 0.055, zb + 0.02), shell); /* the fixed post between the seats, down to the pans */ const g = new THREE.Group(); g.position.set(x, P.seat + 0.02, zb + 0.02); group.add(g); if (up) g.rotation.x = -Math.PI / 2 + P.rec; const o = meshIn(g); // an armrest on its pivot at the back
+  const arm = (x, zb, up) => { if (train) { own(new RoundedBoxGeometry(P.aw, P.seat + 0.1, P.cd - 0.02, 3, 0.02).translate(x, (P.seat + 0.1) / 2, zb + P.cd / 2 - 0.02), shell); own(new RoundedBoxGeometry(P.aw + 0.01, 0.045, P.cd * 0.85, 2, 0.015).translate(x, P.seat + 0.2, zb + P.cd * 0.42), cush); own(new RoundedBoxGeometry(P.aw * 0.8, 0.12, 0.05, 2, 0.01).translate(x, P.seat + 0.13, zb + 0.02), shell); return; } // a train seat: the arm on a solid side panel down to the floor, a padded top
+    own(new RoundedBoxGeometry(P.aw, 0.19, 0.06, 2, 0.01).translate(x, P.seat - 0.055, zb + 0.02), shell); /* the fixed post between the seats, down to the pans */ const g = new THREE.Group(); g.position.set(x, P.seat + 0.02, zb + 0.02); group.add(g); if (up) g.rotation.x = -Math.PI / 2 + P.rec; const o = meshIn(g); // an armrest on its pivot at the back
     o(new RoundedBoxGeometry(P.aw, 0.05, 0.42, 2, 0.015).translate(0, 0.2, 0.2), shell); o(new RoundedBoxGeometry(P.aw * 0.8, 0.2, 0.05, 2, 0.01).translate(0, 0.08, 0.0), shell); };
   const mid = DET_ON && dv('midarm') === 'up';
   for (const zb of [me.zb]) { seat(me.x, zb, false, true); seat(-me.x, zb, false); arm(me.x + (P.sw + P.aw) / 2, zb, false); arm(0, zb, mid); arm(-me.x - (P.sw + P.aw) / 2, zb, false); } // my row: me and my neighbour

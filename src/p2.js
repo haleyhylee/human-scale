@@ -716,6 +716,7 @@ const PRESETS = {
   pitch: { name: '축구장', en: 'Football pitch', shape: 'box', look: 'pitch', w: 105000, d: 68000, h: 2440, place: 'floor', face: 'top', ctrl: 0, action: 'press', noCtrl: true, noHand: true }, // 105 x 68 m, a goal at each end
   planeF: { name: '비행기 일등석', en: 'First-class airline suite', shape: 'box', look: 'planeF', w: 1500, d: 2300, h: 1300, place: 'floor', face: 'top', ctrl: 700, action: 'press', noCtrl: true, noHand: true }, // one wide seat in its suite: side console, ottoman, screen
   theatre: { name: '극장 의자', en: 'Theatre seats', shape: 'box', look: 'theatre', w: 1900, d: 1500, h: 1050, place: 'floor', face: 'top', ctrl: 700, action: 'press', noCtrl: true, noHand: true }, // a row of three flip seats; the empty ones stay folded up
+  planeT: { name: '기차 좌석', en: 'Train seats', shape: 'box', look: 'plane', style: 'train', w: 1150, d: 1900, h: 1300, place: 'floor', face: 'top', ctrl: 700, action: 'press', noCtrl: true, noHand: true }, // a high-speed train's pair of seats and the one in front (about 98 cm pitch): wing headrests, fixed arms, a wooden tray that folds down on Play
   plane: { name: '비행기 일반석', en: 'Economy airline seats', shape: 'box', look: 'plane', w: 1030, d: 1700, h: 1150, place: 'floor', face: 'top', ctrl: 700, action: 'press', noCtrl: true, noHand: true }, // my seat, my neighbour's, the seat in front (81 cm pitch); its tray folds down on Play
   bcourt: { name: '농구 코트', en: 'Basketball court', shape: 'box', look: 'bcourt', w: 28000, d: 15000, h: 3950, place: 'floor', face: 'top', ctrl: 0, action: 'press', noCtrl: true, noHand: true },
   bdcourt: { name: '배드민턴 코트', en: 'Badminton court', shape: 'box', look: 'bdcourt', w: 6100, d: 13400, h: 1550, place: 'floor', face: 'top', ctrl: 0, action: 'press', noCtrl: true, noHand: true },
@@ -957,7 +958,7 @@ const FAMILIES = {
   petbowl: { ko: '반려동물 밥그릇', en: 'Pet bowl', sizes: [['petbowl', '1구', 'Single'], ['petbowl2', '2구 높이형', 'Raised double']] },
   washer: { ko: '드럼 세탁기·건조기', en: 'Front-load washer & dryer', sizes: [['washer', '드럼 세탁기', 'Front-load'], ['cdryer', '건조기', 'Dryer']] }, // the top loader is its own product
   tub: { ko: '욕조', en: 'Bathtub', sizes: [['bathtub', '사각', 'Rectangular'], ['bathtubJ', '호텔식 월풀', 'Hotel whirlpool'], ['rtub', '원형 월풀', 'Round whirlpool']] },
-  plane: { ko: '비행기 좌석', en: 'Airline seats', sizes: [['plane', '일반석', 'Economy'], ['planeF', '일등석', 'First class']] },
+  plane: { ko: '승객 좌석', en: 'Passenger seats', sizes: [['plane', '비행기 일반석', 'Economy'], ['planeF', '비행기 일등석', 'First class'], ['planeT', '기차 좌석', 'Train']] },
   babybath: { ko: '아기 욕조', en: 'Baby bath', sizes: [['babybath', '바닥', 'On the floor'], ['babybathS', '스탠드', 'On a stand']] },
   changer: { ko: '기저귀 교환대', en: 'Changing table', sizes: [['changer', '서랍장형', 'On a chest'], ['changerW', '벽걸이 (공공 화장실)', 'Wall, fold-down']] },
   shadow: { ko: '아이섀도우', en: 'Eyeshadow', sizes: [['shadow1', '1구 원형', 'Single, round'], ['shadow4', '4구', '4 pans'], ['shadow10', '10구', '10 pans'], ['shadow12', '12구', '12 pans']] },
