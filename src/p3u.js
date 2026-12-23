@@ -670,12 +670,28 @@ function smokeGeo(group, W, D, H) {
     own(new RoundedBoxGeometry(W, H - bh - 0.001, D, 4, 0.004).translate(0, bh + (H - bh) / 2 + 0.001, cz), steel); // the lid, shut
     own(new THREE.CylinderGeometry(0.0022, 0.0022, H * 0.14, 10).translate(W / 2 + 0.0012, bh, cz), steel); // the hinge on the side
     own(new THREE.BoxGeometry(W * 0.7, bh * 0.45, 0.0006).translate(0, bh * 0.5, 0.0003), col); return; } // an inlaid panel in the product colour
-  if (st === 'pod') { const bh = H * 0.74; own(new RoundedBoxGeometry(W, bh, D, 5, D * 0.45).translate(0, bh / 2, cz), col); // the battery body
-    own(new RoundedBoxGeometry(W * 0.86, H - bh, D * 0.8, 4, D * 0.38).translate(0, bh + (H - bh) / 2 - 0.002, cz), Object.assign(new THREE.MeshPhysicalMaterial({ roughness: 0.2, transmission: 0.4, thickness: 0.003 }), { color: 0x3a3d42 })); // the pod and its mouthpiece
-    own(new THREE.CylinderGeometry(0.0022, 0.0022, 0.001, 16).rotateX(Math.PI / 2).translate(0, bh * 0.55, 0.0003), glowM(0x9fd8ff, 0.8)); return; } // the status light
-  const r = W / 2; own(new THREE.CylinderGeometry(r, r, H * 0.78, 28).translate(0, H * 0.39, cz), col); // a stick: the battery tube
-  own(new THREE.CylinderGeometry(r * 0.96, r, H * 0.14, 28).translate(0, H * 0.78 + H * 0.07, cz), steel); own(new THREE.CylinderGeometry(r * 0.5, r * 0.8, H * 0.08, 20).translate(0, H * 0.96, cz), dark); // the tank, the drip tip
-  own(new THREE.CylinderGeometry(0.0028, 0.0028, 0.0015, 16).rotateX(Math.PI / 2).translate(0, H * 0.6, cz + r), steel); // the fire button
+  const glass = (c, o = 0.45) => Object.assign(new THREE.MeshPhysicalMaterial({ roughness: 0.1, clearcoat: 1, transparent: true, opacity: o, depthWrite: false }), { color: c }), liq = new THREE.MeshStandardMaterial({ color: 0xc98a3a, roughness: 0.2, transparent: true, opacity: 0.85 });
+  if (st === 'pod') { // a pod vape: a flat stadium body, a metal band, a tinted pod with its juice window and coil, a duckbill mouthpiece; the light and the charge port
+    const bh = H * 0.66, ph = H * 0.24, mh = H - bh - ph, sec = (w, d, h, y, m, seg = 5) => own(new RoundedBoxGeometry(w, h, d, seg, Math.min(d * 0.49, w * 0.49)).translate(0, y + h / 2, cz), m);
+    sec(W, D, bh, 0, col); // the battery body
+    sec(W * 1.002, D * 1.002, 0.004, bh - 0.004, steel, 3); // the metal band where the pod clicks in
+    sec(W * 0.94, D * 0.88, ph, bh, glass(0x3a4048, 0.82)); // the pod
+    own(new RoundedBoxGeometry(W * 0.34, ph * 0.6, 0.0006, 2, 0.0003).translate(0, bh + ph * 0.42, cz + D * 0.44 + 0.0003), glass(0xe8b46a, 0.75)); own(new THREE.BoxGeometry(W * 0.3, ph * 0.38, D * 0.4).translate(0, bh + ph * 0.3, cz), liq); // its juice window, the juice inside
+    own(new THREE.CylinderGeometry(0.0022, 0.0022, ph * 0.7, 10).translate(0, bh + ph * 0.45, cz), steel); // the chimney and coil
+    { const m = new THREE.Group(); m.position.set(0, bh + ph, cz); group.add(m); const mo = meshIn(m); mo(new RoundedBoxGeometry(W * 0.62, mh, D * 0.62, 4, D * 0.28).translate(0, mh / 2 - 0.001, 0), new THREE.MeshStandardMaterial({ color: 0x1f2226, roughness: 0.3 })); mo(new RoundedBoxGeometry(W * 0.3, 0.001, D * 0.12, 2, 0.0005).translate(0, mh - 0.0008, 0), dark); } // the mouthpiece, flattened, its slot
+    own(new RoundedBoxGeometry(W * 0.2, 0.0035, 0.0006, 2, 0.0003).translate(0, bh * 0.72, cz + D / 2 + 0.0003), glowM(0x9fd8ff, 0.8)); // the status light
+    own(new RoundedBoxGeometry(0.009, 0.0006, 0.0034, 2, 0.0003).translate(0, 0.0003, cz), dark); // the USB-C port underneath
+    for (const sx of [-1, 1]) own(new THREE.BoxGeometry(0.0006, 0.006, 0.0015).translate(sx * (W / 2 + 0.0002), bh - 0.012, cz), dark); // the airflow slots either side
+    return; }
+  const r = W / 2, bt = H * 0.6, tk = H * 0.24, drip = H - bt - tk; // a stick (a pen vape): the battery tube, the tank, the drip tip
+  own(new THREE.CylinderGeometry(r, r, bt - 0.004, 32).translate(0, 0.004 + (bt - 0.004) / 2, cz), col); own(new THREE.CylinderGeometry(r * 0.96, r * 0.9, 0.004, 32).translate(0, 0.002, cz), steel); // the battery tube, its steel foot
+  for (let i = 0; i < 6; i++) own(new THREE.TorusGeometry(r * 1.002, 0.0004, 4, 28).rotateX(Math.PI / 2).translate(0, bt - 0.012 + i * 0.0018, cz), steel); // the knurled ring at its top
+  own(new THREE.CylinderGeometry(r * 1.004, r * 1.004, 0.003, 32).translate(0, bt + 0.0015, cz), steel); // the 510 collar
+  own(new THREE.CylinderGeometry(r * 0.96, r * 0.96, tk - 0.008, 32, 1, true).translate(0, bt + 0.003 + (tk - 0.008) / 2, cz), glass(0xbfd0d8, 0.4)); own(new THREE.CylinderGeometry(r * 0.88, r * 0.88, (tk - 0.008) * 0.7, 24).translate(0, bt + 0.003 + (tk - 0.008) * 0.35, cz), liq); own(new THREE.CylinderGeometry(r * 0.3, r * 0.3, tk - 0.006, 12).translate(0, bt + tk / 2, cz), steel); // the glass tank, the juice, the chimney
+  own(new THREE.CylinderGeometry(r * 1.004, r * 1.004, 0.005, 32).translate(0, bt + tk - 0.0025, cz), steel); // the top cap
+  own(new THREE.CylinderGeometry(r * 0.45, r * 0.7, drip, 24).translate(0, bt + tk + drip / 2, cz), dark); // the drip tip
+  own(new THREE.CylinderGeometry(0.0032, 0.0032, 0.0012, 20).rotateX(Math.PI / 2).translate(0, bt * 0.72, cz + r + 0.0005), steel); own(new THREE.TorusGeometry(0.0036, 0.0005, 6, 20).translate(0, bt * 0.72, cz + r + 0.0003), glowM(0x9fd8ff, 0.8)); // the fire button in its light ring
+  own(new RoundedBoxGeometry(0.008, 0.0035, 0.0008, 2, 0.0003).translate(0, bt * 0.2, cz + r + 0.0002), dark); // the charge port
 }
 DETAIL.smoke = [];
 /* hand tools (공구), held upright by the handle: a screwdriver, a claw hammer, a hand saw, diagonal nippers, a sanding block, an angle grinder (held by its motor
