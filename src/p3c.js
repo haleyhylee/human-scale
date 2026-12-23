@@ -7320,6 +7320,7 @@ function drinkGoal(plan, P) {
   const D3 = dims(), R = D3.W / 2, tum = S.look === 'tumbler', btl = S.look === 'beer' || S.look === 'pet', th = deg(tum ? 52 : btl ? 60 : S.style === 'latte' ? 38 : 45);
   const b = P.headFwd.clone().setY(0).normalize().negate(); // from the cup toward the face
   const Yp = UP.clone().multiplyScalar(Math.cos(th)).addScaledVector(b, Math.sin(th)), Zp = b.clone().multiplyScalar(Math.cos(th)).addScaledVector(UP, -Math.sin(th)), Xp = new V3().crossVectors(Yp, Zp);
+  if (!drinkware()) { Xp.negate(); Zp.negate(); } // a stemmed or plain glass is held the other way round in the hand (no flip in handToProduct): turned about its own axis so the wrist stays as it was, not twisted half round
   const rim = new V3(0, D3.H + (tum ? 0.002 : 0), tum ? -0.44 * R : btl && !(S.look === 'beer' && S.style === 'can') ? -R : btl ? -0.35 * R : 0); // a bottle's mouth at its middle (product frame z -R), a can's opening near its edge // product frame: the mouthpiece, or the near rim
   const O = mouthPoint(P).sub(Xp.clone().multiplyScalar(rim.x).addScaledVector(Yp, rim.y).addScaledVector(Zp, rim.z));
   const Mh = new THREE.Matrix4().makeBasis(Xp, Yp, Zp).setPosition(O).multiply(handToProduct(plan).invert()), W = new V3(), q = new THREE.Quaternion();

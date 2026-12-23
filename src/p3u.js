@@ -633,9 +633,9 @@ DETAIL.ktool = [MAT_ROW];
 /* drinking glasses (술잔): stemmed ones held by the stem (wine, martini, coupe), the rest round the body (whisky rocks, soju, beer). Clear glass, lathe-turned, the
    walls thin, a heavy base on the tumblers */
 const DGLASS = { // stem: the stem's length (0: no stem); foot: the foot's radius; base: the solid base's thickness; bowl: the bowl's outline, r and y from the bowl's bottom (fractions of W/2 and of the bowl's height)
-  wine: { stem: 0.085, foot: 0.04, bowl: [[0, 0], [0.55, 0.06], [0.92, 0.3], [1, 0.52], [0.9, 0.82], [0.78, 1]] },
+  wine: { stem: 0.09, foot: 0.038, bowl: [[0, 0], [0.5, 0.05], [0.84, 0.2], [0.99, 0.42], [0.97, 0.62], [0.88, 0.84], [0.8, 1]] }, // a tulip bowl, widest low, closing in to the rim
   martini: { stem: 0.095, foot: 0.04, bowl: [[0, 0], [0.12, 0.05], [1, 1]] },
-  coupe: { stem: 0.09, foot: 0.04, bowl: [[0, 0], [0.62, 0.12], [0.93, 0.5], [1, 1]] },
+  coupe: { stem: 0.095, foot: 0.038, bowl: [[0, 0], [0.42, 0.06], [0.72, 0.24], [0.9, 0.52], [0.98, 0.8], [1, 1]] }, // a shallow saucer bowl
   rocks: { stem: 0, base: 0.016, bowl: [[0.96, 0], [1, 1]] },
   soju: { stem: 0, base: 0.008, bowl: [[0.78, 0], [1, 1]] },
   beer: { stem: 0, base: 0.012, bowl: [[0.8, 0], [0.86, 0.45], [1, 1]] },
@@ -644,7 +644,7 @@ const dglassLay = (W, D, H) => { const g = DGLASS[S.style] || DGLASS.wine; retur
 GRIP_LAYS.dglass = dglassLay;
 function dglassGeo(group, W, D, H) {
   const own = meshIn(group), g = DGLASS[S.style] || DGLASS.wine, R = W / 2, cz = -D / 2, V2 = THREE.Vector2, wall = 0.0018, gl = mats.glass;
-  const stem = Math.min(g.stem || 0, H * 0.5), y0 = stem ? 0.006 + stem : 0, bh = H - y0, outer = g.bowl.map(([r, y]) => new V2(Math.max(0.0008, r * R), y0 + y * bh));
+  const stem = Math.min(g.stem || 0, H * 0.5), y0 = stem ? 0.006 + stem : 0, bh = H - y0, outer = g.bowl.length > 2 ? new THREE.SplineCurve(g.bowl.map(([r, y]) => new V2(Math.max(0.0008, r * R), y0 + y * bh))).getPoints(40) : g.bowl.map(([r, y]) => new V2(Math.max(0.0008, r * R), y0 + y * bh)); // a curved bowl drawn smooth through its points, not in straight facets
   const pts = [];
   if (stem) { const fr = Math.min(g.foot, R * 1.05); pts.push(new V2(0, 0), new V2(fr, 0), new V2(fr, 0.003), new V2(0.006, 0.006), new V2(0.0035, 0.012), new V2(0.0035, y0 - 0.006), new V2(0.008, y0)); } // the foot, the stem flaring into the bowl
   else pts.push(new V2(0, 0)); // a flat bottom
@@ -652,7 +652,12 @@ function dglassGeo(group, W, D, H) {
   const inner = outer.slice().reverse().map((q) => new V2(Math.max(0.0005, q.x - wall), q.y)), floor = stem ? y0 + 0.004 : (g.base || 0.006);
   for (const q of inner) if (q.y >= floor) pts.push(q);
   pts.push(new V2(Math.max(0.0005, (stem ? 0.004 : outer[0].x - wall)), floor), new V2(0, floor));
-  own(new THREE.LatheGeometry(pts, 48).translate(0, 0, cz), gl);
+  own(new THREE.LatheGeometry(pts, 72).translate(0, 0, cz), gl);
+  if (stem) { const rim = outer[outer.length - 1]; own(new THREE.TorusGeometry(rim.x - wall / 2, wall * 0.7, 8, 72).rotateX(Math.PI / 2).translate(0, rim.y, cz), gl); // a fine rounded rim
+    const lv = { wine: 0.38, coupe: 0.6, martini: 0.62 }[S.style] || 0, col = { wine: 0x7a1424, coupe: 0xe8cf86, martini: 0xdfe8de }[S.style]; // a pour in it: red wine to the widest point, a coupe of champagne, a martini
+    if (lv) { const ly = y0 + 0.004 + (bh - 0.004) * lv, lp = [new V2(0, y0 + 0.004)]; for (const q of inner.slice().reverse()) if (q.y > y0 + 0.004 && q.y < ly) lp.push(new V2(Math.max(0.0005, q.x - 0.0004), q.y)); const top = lp[lp.length - 1]; lp.push(new V2(top.x, ly), new V2(0, ly));
+      own(new THREE.LatheGeometry(lp, 64).translate(0, 0, cz), new THREE.MeshPhysicalMaterial({ color: col, roughness: 0.08, transparent: true, opacity: S.style === 'wine' ? 0.88 : 0.55, depthWrite: false }));
+      if (S.style === 'martini') { const oy = ly - 0.012; own(new THREE.CylinderGeometry(0.0012, 0.0012, (ly + 0.03) - (y0 + 0.01), 8).rotateZ(0.35).translate(0.006, (ly + 0.03 + y0 + 0.01) / 2, cz), new THREE.MeshStandardMaterial({ color: 0xcfa36a, roughness: 0.5 })); own(new THREE.SphereGeometry(0.008, 14, 10).scale(1, 1.25, 1).translate(0.002, oy, cz), new THREE.MeshStandardMaterial({ color: 0x6f8a2c, roughness: 0.5 })); } } } // an olive on a pick
   if (S.style === 'soju' || S.style === 'beer') { const y = S.style === 'soju' ? H * 0.55 : H * 0.62, r = (y - y0) / bh; const rr = R * (r > 0.45 && S.style === 'beer' ? 0.86 + (r - 0.45) / 0.55 * 0.14 : (S.style === 'soju' ? 0.78 + 0.22 * r : 0.8 + r / 0.45 * 0.06)); own(new THREE.CylinderGeometry(rr + 0.0015, rr + 0.0015, S.style === 'soju' ? 0.012 : 0.03, 48, 1, true).translate(0, y, cz), new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.5, side: THREE.DoubleSide })); } // a printed band (a soju glass's brand ring, a beer glass's logo)
 }
 DETAIL.dglass = [];
