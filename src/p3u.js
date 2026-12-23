@@ -129,9 +129,10 @@ function archGeo(group, W, D, H) {
 DETAIL.arch = [{ ...DR('archF', '아치 두께 (mm)', 'Arch band width (mm)', 30, 250, 70), show: () => S.style !== 'wall' }, MAT_ROW];
 
 /* a folding hand fan: bamboo ribs on a rivet at the foot, a pleated paper leaf over their upper part; Play spreads it open in a sweep */
-const hfanLay = (W, D, H) => ({ hw: 0.014, hd: Math.max(0.012, D), hc: 0.026 }); // the hand round the stacked stick ends below the rivet: the leaf fans out above the fist, never through it
+const HFAN_PY = 0.095, hfanLay = (W, D, H) => ({ hw: 0.014, hd: Math.max(0.012, D), hc: 0.042 }); // the rivet sits clear above the fist // the hand round the stacked stick ends below the rivet: the leaf fans out above the fist, never through it
 function hfanGeo(group, W, D, H) {
-  const N = 15, py = 0.056, cz = -D / 2, rL = H - py, rib = new THREE.MeshStandardMaterial({ color: 0xb48a5a, roughness: 0.6 }), paper = new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.85, side: THREE.DoubleSide }), own = meshIn(group);
+  const RIBC = { wood: [0xb48a5a, 0.6], bamboo: [0xd8bf86, 0.5], black: [0x1f1f22, 0.35], white: [0xf2efe8, 0.45], red: [0x9a2a22, 0.35] }, rc = RIBC[dv('ribc') || 'wood'] || RIBC.wood;
+  const N = 15, py = HFAN_PY, cz = -D / 2, rL = H - py, rib = new THREE.MeshStandardMaterial({ color: rc[0], roughness: rc[1] }), paper = new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.85, side: THREE.DoubleSide }), own = meshIn(group);
   own(new THREE.CylinderGeometry(0.0045, 0.0045, D + 0.003, 16).rotateX(Math.PI / 2).translate(0, py, cz), mats.metal); // the rivet
   own(new RoundedBoxGeometry(0.013, py + 0.004, D, 2, 0.003).translate(0, (py + 0.004) / 2, cz), rib); // the stick ends stacked below the rivet: the part the hand holds
   const ribs = []; for (let i = 0; i < N; i++) { const g = new THREE.Group(); g.position.set(0, py, cz + (i - (N - 1) / 2) * (D / N)); group.add(g); const guard = i === 0 || i === N - 1; meshIn(g)(new THREE.BoxGeometry(guard ? 0.012 : 0.007, rL, guard ? 0.0022 : 0.0012).translate(0, rL / 2 - 0.006, 0), rib); ribs.push(g); }
@@ -146,7 +147,7 @@ function hfanGeo(group, W, D, H) {
   } };
   group.userData.canopy.set(0);
 }
-DETAIL.hfan = [MAT_ROW];
+DETAIL.hfan = [MAT_ROW, { k: 'ribc', ko: '살 색', en: 'Rib colour', opts: [['wood', '나무', 'Wood'], ['bamboo', '대나무', 'Bamboo'], ['black', '검정', 'Black'], ['white', '흰색', 'White'], ['red', '빨강', 'Red']], def: 'wood', apply: true }];
 
 NEWK.add('cast'); NEWK.add('syringe'); NEWK.add('dental'); NEWK.add('optable'); NEWK.add('arch'); NEWK.add('hfan'); NEWK.add('crutch'); NEWK.add('sauna'); NEWK.add('barre'); NEWK.add('vault'); NEWK.add('hjump'); NEWK.add('pullup'); NEWK.add('yacht'); NEWK.add('pslide'); NEWK.add('conveyor'); NEWK.add('bow'); NEWK.add('atarget'); NEWK.add('pistol'); NEWK.add('rifle'); NEWK.add('magnif'); NEWK.add('cutter'); NEWK.add('troll2'); NEWK.add('glue'); NEWK.add('ruler'); NEWK.add('tmeas');
 Object.assign(NEWGEO, { cast: castGeo, syringe: syringeGeo, dental: dentalGeo, optable: optableGeo, arch: archGeo, hfan: hfanGeo, crutch: crutchGeo, sauna: saunaGeo, barre: barreGeo, vault: vaultGeo, hjump: hjumpGeo, pullup: pullupGeo, yacht: yachtGeo, pslide: pslideGeo, conveyor: conveyorGeo, bow: bowGeo, atarget: atargetGeo, pistol: pistolGeo, rifle: rifleGeo, magnif: magnifGeo, cutter: cutterGeo, troll2: troll2Geo, glue: glueGeo, ruler: rulerGeo, tmeas: tmeasGeo });
