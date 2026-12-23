@@ -321,7 +321,7 @@ function litterGeo(group, W, D, H) {
     group.userData.palmPt = new V3(0, 0.012 + th * 0.5 + 0.002, -D * 0.4); // Play: the palm down on the litter
     return; }
   own(new RoundedBoxGeometry(W, th, D, 4, 0.03).translate(0, th / 2, cz), pale); // the tray
-  own(new RoundedBoxGeometry(W - 0.03, 0.01, D - 0.03, 2, 0.02).translate(0, th - 0.035, cz), new THREE.MeshStandardMaterial({ color: 0xbfb6a6, roughness: 1 })); // the litter in it
+  own(new RoundedBoxGeometry(W - 0.03, 0.01, D - 0.03, 2, 0.02).translate(0, th + 0.004, cz), new THREE.MeshStandardMaterial({ color: 0xbfb6a6, roughness: 1 })); // the litter in it, heaped level with the tray's rim (seen through the door)
   const hh = H - th, hm = new RoundedBoxGeometry(W * 1.01, hh + 0.02, D * 1.01, 6, Math.min(0.06, hh * 0.4)).translate(0, th - 0.02 + (hh + 0.02) / 2, cz); own(hm, mats.foam); // the hood, over the tray's top
   const dw = W * 0.5, dh = Math.min(hh * 0.62, 0.2), dy = th + dh / 2 - 0.005; own(new RoundedBoxGeometry(dw + 0.03, dh + 0.03, 0.01, 2, 0.012).translate(0, dy, 0.0045), mats.foam); // the door's frame
   own(new RoundedBoxGeometry(dw, dh, 0.004, 2, 0.01).translate(0, dy, 0.0105), new THREE.MeshPhysicalMaterial({ color: 0xc9d1d6, roughness: 0.2, transparent: true, opacity: 0.55 })); // the clear swing flap
@@ -346,7 +346,7 @@ function crateWireGeo(group, W, D, H) {
   for (const f of [0.3, 0.7]) meshIn(door)(new RoundedBoxGeometry(0.012, 0.05, 0.016, 2, 0.003).translate(dw + 0.004, dh * f, 0.004), wm); // the two slide latches, low and high
   for (const x of [-W / 2, W / 2]) for (let i = 1; i < Math.max(2, Math.round((W / 2 - dw / 2) / sp) + 1); i++) { const xx = x + Math.sign(-x) * (i * (W / 2 - dw / 2)) / Math.max(2, Math.round((W / 2 - dw / 2) / sp) + 1); if (Math.abs(xx) < dw / 2 + 0.005) continue; X.rod(new V3(xx, 0.006, 0), new V3(xx, H, 0), r); } // the front's uprights beside the door
   for (let j = 1; j < nh; j++) { const y = (j * H) / nh; for (const s of [-1, 1]) X.rod(new V3(s * W / 2, y, 0), new V3(s * (dw / 2 + 0.006), y, 0), r); } X.rod(new V3(-W / 2, dh + 0.02, 0), new V3(W / 2, dh + 0.02, 0), r); // its rails, and one over the door
-  const hb = kit(group, mats.foam); hb.rod(new V3(-0.06, H, cz), new V3(-0.05, H + 0.03, cz), 0.007); hb.rod(new V3(-0.05, H + 0.03, cz), new V3(0.05, H + 0.03, cz), 0.009); hb.rod(new V3(0.05, H + 0.03, cz), new V3(0.06, H, cz), 0.007); // the carry handle
+  X.rod(new V3(-W / 2, H, cz), new V3(W / 2, H, cz), fr); /* a heavier spine wire across the top's middle, side to side: the handle's feet are clipped to it */ const hb = kit(group, mats.foam); hb.rod(new V3(-0.06, H, cz), new V3(-0.05, H + 0.03, cz), 0.007); hb.rod(new V3(-0.05, H + 0.03, cz), new V3(0.05, H + 0.03, cz), 0.009); hb.rod(new V3(0.05, H + 0.03, cz), new V3(0.06, H, cz), 0.007); // the carry handle
   X.rod(new V3(dx0 + dw + 0.014, 0.006, 0), new V3(dx0 + dw + 0.014, H, 0), fr); for (const f of [0.3, 0.7]) own(new RoundedBoxGeometry(0.014, 0.03, 0.014, 2, 0.003).translate(dx0 + dw + 0.016, 0.012 + dh * f, 0.006), wm); // the post the door shuts against, with the latches' keepers
   group.userData.ctrlPt = new V3(dx0 + dw + 0.03, 0.012 + dh * 0.5, 0.012); // the hand on the post beside the door, halfway up (knelt down to), holding the crate as the door swings open
   group.userData.canopy = { set: (e) => { door.rotation.y = -deg(100) * e; }, dur: 0.9 };

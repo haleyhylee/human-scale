@@ -137,7 +137,7 @@ function deskphoneGeo(group, W, D, H) {
     for (const [i, up] of [[0, false], [NY, true]]) { const base = pos.length / 3; for (let j = 0; j < NR; j++) pos.push(pos[(i * NR + j) * 3], pos[(i * NR + j) * 3 + 1], pos[(i * NR + j) * 3 + 2]); let cx = 0, cz2 = 0; for (let j = 0; j < NR; j++) { cz2 += pos[(base + j) * 3 + 2] / NR; } pos.push(cx, i ? yT : 0, cz2); for (let j = 0; j < NR; j++) up ? idx.push(base + NR, base + (j + 1) % NR, base + j) : idx.push(base + NR, base + j, base + (j + 1) % NR); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); own(g, Object.assign(mats.foam.clone(), { side: THREE.DoubleSide })); } // the body
 
-  const sl = Math.atan2(hy - fy, -sz), q = new THREE.Quaternion().setFromAxisAngle(new V3(1, 0, 0), sl), t = 0.5, fc = new V3(0, fy + (hy - fy) * t + 0.001, sz * t).add(new V3(0, Math.cos(sl), Math.sin(sl)).multiplyScalar(bv)); // on the slope's face (the body's rounding stands it off by bv) // the slope's angle, the face's centre on it
+  const sl = Math.atan2(hy - fy, -sz), q = new THREE.Quaternion().setFromAxisAngle(new V3(1, 0, 0), sl), t = 0.5, fc = new V3(0, fy + (hy - fy) * t + 0.001, sz * t).add(new V3(0, Math.cos(sl), Math.sin(sl)).multiplyScalar(bv - 0.011)); // on the slope's face (measured: the body's skin lies 11 mm inside the bv offset there, so the dial and pad sit down on it) // the slope's angle, the face's centre on it
   if (rot) { const R = Math.min(hw(fc.y) * 0.86, -sz * 0.95 / 2, 0.05); // the dial: number ring, clear wheel with ten holes, the hub card, the finger stop
     own(new THREE.CylinderGeometry(R * 1.04, R * 1.08, 0.004, 48).applyQuaternion(q).translate(fc.x, fc.y + 0.002 * Math.cos(sl), fc.z - 0.002 * Math.sin(sl)), ivory);
     const ws = new THREE.Shape(); ws.absarc(0, 0, R, 0, Math.PI * 2); for (let i = 0; i < 10; i++) { const a = deg(60) + i * deg(28), h = new THREE.Path(); h.absarc(Math.cos(a) * R * 0.72, Math.sin(a) * R * 0.72, R * 0.17, 0, Math.PI * 2, true); ws.holes.push(h); }
@@ -157,7 +157,7 @@ function deskphoneGeo(group, W, D, H) {
     for (let i = 0; i < 5; i++) key((i - 2) * gx * 0.8, z0 - 2.55 * gz, kw * 0.72, kh * 0.6, grey, 'M' + (i + 1), '', true); // the memory keys
     group.userData.ctrlPt = c0; }
   // the handset lies across the top: the bar on the top's flat, the cups down either side over the shoulders (no separate cradle), as on the classic desk phone
-  const hz = (sz - 0.02 + (-D + 0.045)) / 2, barY = 0, cb = yS + 0.002; const hs = new THREE.Group(); hs.position.set(0, 0, hz); group.add(hs); const hm = meshIn(hs);
+  const hz = (sz - 0.02 + (-D + 0.045)) / 2, barY = 0, cb = yS - 0.005; /* the cups' faces sit down onto the rounded shoulders, not over them */ const hs = new THREE.Group(); hs.position.set(0, 0, hz); group.add(hs); const hm = meshIn(hs);
   { // the handset as one smooth piece, like the classic one: a straight bar whose ends bend down (radius rr) into the two cups; a rounded-square
     // section swept along that path, small through the bar, swelling down each end into the wide cup with its flat face (and grille) underneath
     const ctp = yT + 0.0005 + 0.012, rr = Math.min(0.022, (yT + 0.0125 - cb) * 0.7), v = ctp - rr - cb, aL = Math.PI / 2 * rr, sL = 2 * (ex - rr), L = 2 * (v + aL) + sL;
@@ -172,7 +172,7 @@ function deskphoneGeo(group, W, D, H) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); hm(g, Object.assign(mats.foam.clone(), { side: THREE.DoubleSide }));
     } // the faces plain: no grille bits to stick out at the ends
   // the cord: coils from the mouth end down to the body's left side
-  const a0 = new V3(-ex - CR + 0.001, barY + cb + 0.008, hz), a1 = new V3(-bw / 2 - 0.004, hy * 0.35, -D * 0.82), pts = []; for (let i = 0; i <= 300; i++) { const u = i / 300, c = a0.clone().lerp(a1, u).add(new V3(-0.02 * Math.sin(u * Math.PI), 0, 0)), a = u * Math.PI * 2 * 18; pts.push(c.add(new V3(Math.cos(a) * 0.006, Math.sin(a) * 0.006, 0))); }
+  const a0 = new V3(-ex - 0.012 + 0.003, barY + cb + 0.008, hz) /* out of the cup's outer face (the top line kept straight, so that face is at the bar's own half-width) */, a1 = new V3(-bw / 2 - 0.004, hy * 0.35, -D * 0.82), pts = []; for (let i = 0; i <= 300; i++) { const u = i / 300, c = a0.clone().lerp(a1, u).add(new V3(-0.02 * Math.sin(u * Math.PI), 0, 0)), a = u * Math.PI * 2 * 18; pts.push(c.add(new V3(Math.cos(a) * 0.006, Math.sin(a) * 0.006, 0))); }
   own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 700, 0.0016, 5), mats.foam);
 }
 DETAIL.deskphone = [MAT_ROW];
@@ -326,10 +326,10 @@ function poolGeo(group, W, D, H) {
   const pw = n * lw, L = D - 0.6; own(new THREE.BoxGeometry(W, 0.004, D).translate(0, 0.002, cz), deck); own(new THREE.BoxGeometry(pw, 0.004, L).translate(0, 0.005, -0.6 - L / 2), water); // the deck and the water
   for (const e of [-1, 1]) own(new THREE.BoxGeometry(0.3, 0.03, L + 0.3).translate(e * (pw / 2 + 0.15), 0.015, -0.6 - L / 2), deck); own(new THREE.BoxGeometry(pw + 0.6, 0.03, 0.3).translate(0, 0.015, -0.45), deck); // the coping
   const ropeM = [new THREE.MeshStandardMaterial({ color: 0xd8302c, roughness: 0.5 }), new THREE.MeshStandardMaterial({ color: 0xf2f2ee, roughness: 0.5 }), new THREE.MeshStandardMaterial({ color: 0x2d5fbf, roughness: 0.5 })];
-  for (let i = 1; i < n; i++) { const x = -pw / 2 + i * lw, k = Math.round(L / 0.12); for (let j = 0; j < k; j++) { const z = -0.6 - (j + 0.5) * (L / k), m = j * (L / k) < 5 || j * (L / k) > L - 5 ? 0 : (j % 2 ? 1 : 2); own(new THREE.CylinderGeometry(0.05, 0.05, 0.1, 10).rotateX(Math.PI / 2).translate(x, 0.03, z), ropeM[m]); } } // the lane ropes: red for the last 5 m at each end
+  for (let i = 1; i < n; i++) { const x = -pw / 2 + i * lw, k = Math.round(L / 0.12); for (let j = 0; j < k; j++) { const z = -0.6 - (j + 0.5) * (L / k), m = j * (L / k) < 5 || j * (L / k) > L - 5 ? 0 : (j % 2 ? 1 : 2); own(new THREE.CylinderGeometry(0.05, 0.05, 0.1, 10).rotateX(Math.PI / 2).translate(x, 0.03, z), ropeM[m]); } own(new THREE.CylinderGeometry(0.006, 0.006, L + 0.3, 6).rotateX(Math.PI / 2).translate(x, 0.03, -0.6 - L / 2), ropeM[1]); } // the lane ropes (the floats threaded on a steel cable hooked at both ends over the coping): red for the last 5 m at each end
   for (let i = 0; i < n; i++) { const x = -pw / 2 + (i + 0.5) * lw; own(new THREE.BoxGeometry(0.25, 0.002, L - 4).translate(x, 0.008, -0.6 - L / 2), dark); own(new THREE.BoxGeometry(1, 0.002, 0.25).translate(x, 0.008, -0.6 - 2), dark); own(new THREE.BoxGeometry(1, 0.002, 0.25).translate(x, 0.008, -0.6 - L + 2), dark); // the lane line and its Ts
     const bz = -0.6 + 0.0; own(new RoundedBoxGeometry(0.5, 0.06, 0.6, 2, 0.01).rotateX(0.17).translate(x, 0.72, bz - 0.05), mats.foam); own(new THREE.BoxGeometry(0.4, 0.68, 0.06).translate(x, 0.34, -0.35), new THREE.MeshStandardMaterial({ color: 0xbfc4c8, roughness: 0.4, metalness: 0.6 })); // the starting block: a tilted platform on its post
-    own(new THREE.BoxGeometry(0.3, 0.02, 0.2).translate(x, 0.7, bz - 0.33), dark); } // its lane number plate
+    own(new THREE.BoxGeometry(0.3, 0.2, 0.02).translate(x, 0.45, -0.39), dark); } // its lane number plate, on the post's face toward the water
   for (const z of [-0.6 - 5, -0.6 - L + 5]) { for (const e of [-1, 1]) own(new THREE.CylinderGeometry(0.02, 0.02, 1.8, 8).translate(e * (pw / 2 + 0.25), 0.9, z), dark); own(new THREE.CylinderGeometry(0.004, 0.004, pw + 0.5, 6).rotateZ(Math.PI / 2).translate(0, 1.8, z), dark); for (let q = 0; q < Math.round(pw / 0.3); q++) { const fg = new THREE.BufferGeometry().setFromPoints([new V3(-0.1, 0, 0), new V3(0.1, 0, 0), new V3(0, -0.2, 0)]); fg.computeVertexNormals(); own(fg.translate(-pw / 2 + 0.15 + q * 0.3, 1.8, z), new THREE.MeshStandardMaterial({ color: q % 2 ? 0xffffff : 0xd8302c, side: THREE.DoubleSide })); } } // backstroke flags
 }
 DETAIL.pool = [];
@@ -764,7 +764,7 @@ function hifiGeo(group, W, D, H) {
   const own = meshIn(group), st = S.style || 'book', cz = -D / 2, dk = darkM();
   if (st === 'book' || st === 'tower') {
     const pl = st === 'tower' ? 0.045 : 0, bw = W - 0.002;
-    if (pl) { kit(group, dk).box(W + 0.04, 0.02, D + 0.04, 0, 0.025, cz, 0, 0.004); for (const sx of [-1, 1]) for (const sz of [-1, 1]) own(new THREE.ConeGeometry(0.008, 0.015, 12).rotateX(Math.PI).translate(sx * (W / 2 + 0.005), 0.0075, cz + sz * (D / 2 + 0.005)), steelM()); } // the plinth on spikes
+    if (pl) { kit(group, dk).box(W + 0.04, 0.03, D + 0.04, 0, 0.03, cz, 0, 0.004); /* up to the cabinet's foot at pl */ for (const sx of [-1, 1]) for (const sz of [-1, 1]) own(new THREE.ConeGeometry(0.008, 0.015, 12).rotateX(Math.PI).translate(sx * (W / 2 + 0.005), 0.0075, cz + sz * (D / 2 + 0.005)), steelM()); } // the plinth on spikes
     kit(group, mats.foam).box(bw, H - pl, D, 0, pl + (H - pl) / 2, cz, 0, 0.008); // the cabinet
     const r = Math.min(bw * 0.4, 0.085), x = 0;
     if (st === 'book') { driver(own, x, H - bw * 0.36, 0, Math.min(0.045, bw * 0.2), false); for (const s of [-1, 1]) { own(new THREE.CylinderGeometry(0.022, 0.022, 0.004, 24).rotateX(Math.PI / 2).translate(s * bw * 0.26, H * 0.56, 0.0015), dk); } driver(own, x, H * 0.28, 0, Math.min(r, bw * 0.38)); }
@@ -832,7 +832,7 @@ function magrackGeo(group, W, D, H) {
   if (st === 'wire') { // a tiered wire stand: a frame of round rod, the pockets stepping back as they rise
     const n = 4; for (const s of [-1, 1]) { const x = s * W / 2; X.rod(new V3(x, 0.02, cz + D / 2 - 0.02), new V3(x, H, cz - D / 2 + 0.05), 0.006); X.rod(new V3(x, 0.02, cz - D / 2 + 0.02), new V3(x, H * 0.92, cz - D / 2 + 0.02), 0.006); X.rod(new V3(x, 0.02, cz + D / 2 - 0.02), new V3(x, 0.02, cz - D / 2 + 0.02), 0.006); }
     X.rod(new V3(-W / 2, H, cz - D / 2 + 0.05), new V3(W / 2, H, cz - D / 2 + 0.05), 0.006);
-    for (let i = 0; i < n; i++) { const u = (i + 0.3) / n, y = 0.02 + u * (H - 0.04) * 0.92, z = cz + D / 2 - 0.02 - u * (D - 0.07); X.rod(new V3(-W / 2, y, z), new V3(W / 2, y, z), 0.004); X.rod(new V3(-W / 2, y - 0.06, z - 0.05), new V3(W / 2, y - 0.06, z - 0.05), 0.004); X.rod(new V3(-W / 2, y - 0.06, z - 0.05), new V3(-W / 2, y, z), 0.003); X.rod(new V3(W / 2, y - 0.06, z - 0.05), new V3(W / 2, y, z), 0.003); const g = magazine(own, W * 0.78, 0.28, 0.006, i); g.position.set(0, y + 0.08, z - 0.035); g.rotation.x = -0.22; }
+    for (let i = 0; i < n; i++) { const u = (i + 0.3) / n, y = 0.02 + u * (H - 0.04) * 0.92, z = cz + D / 2 - 0.02 - u * (D - 0.07); X.rod(new V3(-W / 2, y, z), new V3(W / 2, y, z), 0.004); X.rod(new V3(-W / 2, y - 0.06, z - 0.05), new V3(W / 2, y - 0.06, z - 0.05), 0.004); X.rod(new V3(-W / 2, y - 0.06, z - 0.05), new V3(-W / 2, y, z), 0.003); X.rod(new V3(W / 2, y - 0.06, z - 0.05), new V3(W / 2, y, z), 0.003); const g = magazine(own, W * 0.78, 0.28, 0.006, i); g.position.set(0, y + 0.081, z - 0.08); g.rotation.x = -0.22; } // each magazine's foot on its pocket's low rail, leaning back
     return;
   }
   if (st === 'arch') { // an arched board on a foot, two ledges, magazines stood on them
@@ -872,7 +872,7 @@ function extgGeo(group, W, D, H) {
   const cx = -W / 2 + R + 0.004, vy = bh; own(new THREE.CylinderGeometry(0.018, 0.02, 0.05, 20).translate(cx, vy + 0.025, cz), st); // the valve
   own(new THREE.SphereGeometry(0.02, 18, 12).scale(1, 1, 0.4).translate(cx, vy + 0.04, cz + 0.022), new THREE.MeshStandardMaterial({ color: 0xf4f4f1 })); // the gauge
   const X = kit(group, dk); X.box(0.12, 0.012, 0.03, cx + 0.04, vy + 0.06, cz, 0, 0.004); const lever = new THREE.Group(); lever.position.set(cx - 0.015, vy + 0.07, cz); lever.rotation.z = deg(-12); group.add(lever); kit(lever, dk).box(0.12, 0.01, 0.028, 0.055, 0.008, 0, 0, 0.004); // the handle under, the lever over it
-  X.rod(new V3(cx + 0.005, vy + 0.035, cz - 0.02), new V3(cx + 0.005, vy + 0.035, cz - 0.045), 0.002); own(new THREE.TorusGeometry(0.01, 0.0018, 6, 16).translate(cx + 0.005, vy + 0.035, cz - 0.055), st); // the pin and its ring
+  X.rod(new V3(cx + 0.005, vy + 0.035, cz - 0.02), new V3(cx + 0.005, vy + 0.035, cz - 0.045), 0.002); own(new THREE.TorusGeometry(0.01, 0.0018, 6, 16).rotateY(Math.PI / 2).translate(cx + 0.005, vy + 0.035, cz - 0.0548), st); // the pin and its ring, threaded on the pin's end
   const c = new THREE.CatmullRomCurve3([new V3(cx + 0.02, vy + 0.02, cz), new V3(cx + R + 0.03, vy - 0.02, cz + 0.01), new V3(W / 2 - 0.025, bh * 0.55, cz + 0.01), new V3(W / 2 - 0.022, bh * 0.28, cz + 0.01)]); own(new THREE.TubeGeometry(c, 30, 0.007, 10), dk); own(new THREE.CylinderGeometry(0.012, 0.009, 0.06, 16).translate(W / 2 - 0.022, bh * 0.28 - 0.03, cz + 0.01), dk); // the hose and nozzle, clipped down its side
   own(new THREE.CylinderGeometry(R * 1.003, R * 1.003, bh * 0.3, 48, 1, true).translate(cx, bh * 0.42, cz), new THREE.MeshStandardMaterial({ color: 0xf4f4f1, roughness: 0.6, side: THREE.DoubleSide })); // the label band
 }
@@ -894,10 +894,10 @@ DETAIL.cctv = [MAT_ROW];
 /* a door chime: a hook and a cord, a wooden bead, bells on a ring below it, a striker in the middle. Play sets them swinging */
 function chimeGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, b = brass(), cord = new THREE.MeshStandardMaterial({ color: 0xb0302a, roughness: 0.8 });
-  own(new THREE.TorusGeometry(0.008, 0.0016, 6, 16, Math.PI * 1.5).rotateZ(Math.PI).translate(0, H - 0.008, -D + 0.008), b); own(new RoundedBoxGeometry(0.02, 0.008, 0.016, 2, 0.003).translate(0, H - 0.004, -D + 0.008), b); // the hook on the door
-  const sw = new THREE.Group(); sw.position.set(0, H - 0.016, cz); group.add(sw); const sm = meshIn(sw), ry = -(H * 0.42);
+  own(new RoundedBoxGeometry(0.02, 0.008, 0.016, 2, 0.003).translate(0, H - 0.004, -D + 0.008), b); own(new THREE.BoxGeometry(0.01, 0.004, D / 2 - 0.006).translate(0, H - 0.004, (-D + 0.008 + cz) / 2 - 0.001), b); own(new THREE.TorusGeometry(0.008, 0.0016, 6, 16, Math.PI * 1.5).rotateZ(Math.PI).translate(0, H - 0.0135, cz), b); // the clip on the door, an arm out from it, the hook at its end
+  const sw = new THREE.Group(); sw.position.set(0, H - 0.0205, cz); group.add(sw); const sm = meshIn(sw), ry = -(H * 0.42);
   sm(new THREE.CylinderGeometry(0.0012, 0.0012, -ry, 6).translate(0, ry / 2, 0), cord); sm(new THREE.SphereGeometry(0.014, 16, 12).translate(0, ry * 0.45, 0), mats.foam); // the cord and its bead
-  sm(new THREE.TorusGeometry(Math.min(W, D) * 0.36, 0.002, 6, 32).rotateX(Math.PI / 2).translate(0, ry, 0), b);
+  sm(new THREE.TorusGeometry(Math.min(W, D) * 0.36, 0.002, 6, 32).rotateX(Math.PI / 2).translate(0, ry, 0), b); for (const t of [0, Math.PI / 2]) sm(new THREE.CylinderGeometry(0.0012, 0.0012, Math.min(W, D) * 0.72, 6).rotateZ(Math.PI / 2).rotateY(t).translate(0, ry, 0), b); // the ring on a cross of wire, the cord tied at its middle
   const n = 5, rr = Math.min(W, D) * 0.36; for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, x = Math.cos(a) * rr, z = Math.sin(a) * rr, l = 0.03 + (i % 2) * 0.02; sm(new THREE.CylinderGeometry(0.0008, 0.0008, l, 4).translate(x, ry - l / 2, z), cord); sm(new THREE.LatheGeometry([new THREE.Vector2(0.0001, 0), new THREE.Vector2(0.006, -0.002), new THREE.Vector2(0.011, -0.016), new THREE.Vector2(0.016, -0.03), new THREE.Vector2(0.0155, -0.031)], 24).translate(x, ry - l, z), b); }
   sm(new THREE.CylinderGeometry(0.0008, 0.0008, H * 0.4, 4).translate(0, ry - H * 0.2, 0), cord); sm(new THREE.CylinderGeometry(0.009, 0.009, 0.004, 16).rotateX(Math.PI / 2).translate(0, ry - H * 0.4 - 0.009, 0), mats.foam); // the striker and its tag
   group.userData.canopy = { set: (e) => { sw.rotation.z = Math.sin(e * Math.PI * 4) * 0.12 * (1 - e * 0.5); sw.rotation.x = Math.sin(e * Math.PI * 3) * 0.08; }, dur: 2 };

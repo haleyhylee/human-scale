@@ -3495,6 +3495,7 @@ function lightstickGeo(group, W, D, H) {
   const lc = S.color ? new THREE.Color(S.color) : new THREE.Color(0xbfe9ff); // the light in the globe: the product colour when one is set
   const glow = new THREE.MeshPhysicalMaterial({ color: S.color ? lc.clone().lerp(new THREE.Color(0xffffff), 0.55) : 0xffffff, emissive: lc, emissiveIntensity: 0, roughness: 0.1, transmission: 0.2, transparent: true, opacity: 0.55, depthWrite: false });
   own(new THREE.SphereGeometry(R, 48, 32).translate(0, cy, cz), glow);
+  own(new THREE.CylinderGeometry(0.006, 0.009, cy - R * 0.45 - (hh + 0.025), 16).translate(0, (cy - R * 0.45 + hh + 0.025) / 2, cz), new THREE.MeshStandardMaterial({ color: 0xe8e8e8, roughness: 0.5 })); // the LED post from the collar up to the core
   const li = userImgMat('lightstick', 1, 1);
   if (li) { const c = li.clone(); c.side = THREE.DoubleSide; own(new THREE.CircleGeometry(R * 0.66, 64).translate(0, cy, cz), c); } // your image on a round flat inside the globe
   else own(new THREE.SphereGeometry(R * 0.5, 32, 20).translate(0, cy, cz), new THREE.MeshStandardMaterial({ color: S.color ? lc.clone().lerp(new THREE.Color(0xffffff), 0.3) : 0xf4f4f4, emissive: S.color ? lc : 0xffffff, emissiveIntensity: S.color ? 0.35 : 0, roughness: 0.6 })).userData.core = true;
@@ -4368,7 +4369,7 @@ function tennisGeo(group, W, D, H) {
 function hoopGeo(group, W, D, H) {
   const own = meshIn(group), white = new THREE.MeshStandardMaterial({ color: 0xcfdbe3, transparent: true, opacity: 0.7, roughness: 0.15 }), dark = new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.5 }), rim = 3.05 * (H / 3.95), rr = 0.2286, bz = -2 * rr - 0.15, pz = -D + 0.45;
   own(new RoundedBoxGeometry(1.0, 0.45, 0.9, 3, 0.05).translate(0, 0.225, -D + 0.45), mats.foam); // the base
-  own(new THREE.BoxGeometry(0.12, rim + 0.1, 0.12).translate(0, (rim + 0.1) / 2 + 0.3, pz), dark); // the pole
+  own(new THREE.BoxGeometry(0.12, rim + 0.1, 0.12).translate(0, (rim + 0.1) / 2 + 0.3, pz), dark); own(new THREE.BoxGeometry(0.22, 0.016, 0.22).translate(0, 0.458, pz), dark); // the pole, through a bolted foot plate on the base
   own(rodGeo(new V3(0, rim + 0.3, pz), new V3(0, rim + 0.1, bz - 0.029), 0.04), dark); own(rodGeo(new V3(0, rim - 0.2, pz), new V3(0, rim + 0.05, bz - 0.029), 0.035), dark); own(new THREE.BoxGeometry(0.3, 0.34, 0.02).translate(0, rim + 0.1, bz - 0.02), dark); // the arm out to the board, bolted to a plate on its back
   const bh = H - rim + 0.15, by = (H + rim - 0.15) / 2, edge = new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.5 });
   own(new THREE.BoxGeometry(W - 0.06, bh - 0.06, 0.02).translate(0, by, bz), white); // the board, clear acrylic tinted so it reads on a white page
@@ -5444,7 +5445,7 @@ function strollerGeo(group, W, D, H) { // side on, as the photos: one straight t
   if (S.style === 'pet') { // a pet stroller: a cabin on the hubs instead of the seat: a padded fabric tub, a mesh dome zipped over it (its front panel rolled up), a short lead clip inside
     const cw = 2 * xw - 0.08, cb = hub0.z + 0.17, cl = Math.min(0.58, D * 0.68), cz0 = cb - cl / 2, y0 = hubY + 0.03, th = 0.2, dh = Math.min(0.24, hb - y0 - 0.32), mesh = new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.9, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false });
     own(new RoundedBoxGeometry(cw, th, cl, 4, 0.04).translate(0, y0 + th / 2, cz0), m); // the tub
-    own(new RoundedBoxGeometry(cw - 0.04, 0.03, cl - 0.04, 2, 0.012).translate(0, y0 + 0.035, cz0), new THREE.MeshStandardMaterial({ color: 0xece7de, roughness: 1 })); // the cushion in it
+    own(new RoundedBoxGeometry(cw - 0.04, 0.03, cl - 0.04, 2, 0.012).translate(0, y0 + th + 0.013, cz0), new THREE.MeshStandardMaterial({ color: 0xece7de, roughness: 1 })); // the cushion lying in it, on the tub's floor level with its rim
     own(new RoundedBoxGeometry(cw, dh + 0.04, cl, 6, Math.min(0.1, dh * 0.45)).translate(0, y0 + th - 0.02 + (dh + 0.04) / 2, cz0), mesh); // the mesh dome
     const ry = y0 + th, pipe = (pts, r = 0.008) => own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, r, 8, false), m);
     pipe([new V3(-cw / 2, ry, cb), new V3(-cw / 2, ry, cb - cl), new V3(cw / 2, ry, cb - cl), new V3(cw / 2, ry, cb)].map((v, i, a) => v), 0.009); // the zip seam round the tub's rim

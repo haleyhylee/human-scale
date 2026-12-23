@@ -75,15 +75,15 @@ DETAIL.syringe = [];
 /* a dental chair: a pedestal on a base plate, the chair reclined (seat, back, a headrest), an arm with the operator's light over the head, an instrument tray on a swing arm, a cuspidor with a bowl and a cup filler */
 function dentalGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, up = mats.foam, wh = new THREE.MeshStandardMaterial({ color: 0xf1f2f0, roughness: 0.5 }), dk = darkM(), sy = 0.5, bk = 0.62;
-  kit(group, wh).box(W * 0.7, 0.04, D * 0.45, 0, 0.02, cz + D * 0.05, 0, 0.01); own(new THREE.CylinderGeometry(0.12, 0.16, sy - 0.12, 24).translate(0, 0.04 + (sy - 0.12) / 2, cz + D * 0.05), wh); // base plate, the lift column
+  kit(group, wh).box(W * 0.7, 0.04, D * 0.45, 0, 0.02, cz + D * 0.05, 0, 0.01); own(new THREE.CylinderGeometry(0.12, 0.16, sy - 0.085, 24).translate(0, 0.04 + (sy - 0.085) / 2, cz + D * 0.05), wh); // base plate, the lift column up into the seat's underside
   kit(group, up).box(W * 0.72, 0.1, D * 0.34, 0, sy, cz + D * 0.12, 0, 0.04); // the seat
   kit(group, up).box(W * 0.62, 0.09, D * 0.28, 0, sy + 0.02, cz + D * 0.36, 0, 0.035); // the leg rest, sloping down to the foot (front)
   const g = new THREE.Group(); g.position.set(0, sy + 0.03, cz - D * 0.04); g.rotation.x = -(Math.PI / 2 - bk); group.add(g); const o = meshIn(g); // the back, reclined
   o(new RoundedBoxGeometry(W * 0.66, D * 0.36, 0.1, 3, 0.04).translate(0, D * 0.18, -0.05), up); o(new RoundedBoxGeometry(W * 0.34, 0.2, 0.08, 3, 0.03).translate(0, D * 0.36 + 0.11, -0.03), up); // backrest, headrest
-  for (const s of [-1, 1]) kit(group, wh).box(0.06, 0.05, D * 0.22, s * (W * 0.36 + 0.03), sy + 0.17, cz + D * 0.1, 0, 0.02); // armrests
-  for (const s of [-1, 1]) own(new THREE.CylinderGeometry(0.015, 0.015, 0.17, 10).translate(s * (W * 0.36 + 0.03), sy + 0.085, cz + D * 0.04), wh);
+  for (const s of [-1, 1]) kit(group, wh).box(0.06, 0.05, D * 0.22, s * (W * 0.36 + 0.02), sy + 0.17, cz + D * 0.1, 0, 0.02); // armrests
+  for (const s of [-1, 1]) own(new THREE.CylinderGeometry(0.015, 0.015, 0.17, 10).translate(s * (W * 0.36 + 0.008), sy + 0.085, cz + D * 0.04), wh); // their posts, set into the seat's sides
   const px = W / 2 - 0.05, pz = cz - D * 0.2; own(new THREE.CylinderGeometry(0.035, 0.04, H - 0.1, 16).translate(px, (H - 0.1) / 2, pz), wh); // the light pole behind
-  const lz = cz - D * 0.12, ly = H - 0.08; own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(px, H - 0.1, pz), new V3(px * 0.5, H - 0.02, pz + 0.05), new V3(0, ly + 0.06, lz)]), 20, 0.018, 10), wh); // its arm
+  const lz = cz - D * 0.12, ly = H - 0.08; own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(px, H - 0.1, pz), new V3(px * 0.5, H - 0.02, pz + 0.05), new V3(0, ly + 0.045, lz)]), 20, 0.018, 10), wh); // its arm, ending in the light head's top
   own(new RoundedBoxGeometry(0.3, 0.07, 0.14, 3, 0.03).translate(0, ly, lz), wh); own(new THREE.PlaneGeometry(0.22, 0.08).rotateX(Math.PI / 2).translate(0, ly - 0.036, lz), glowM(0xfffbe8, 1.4)); // the light head
   const cx = -W / 2 - 0.12; kit(group, wh).box(0.22, 0.75, 0.3, cx, 0.375, cz - D * 0.08, 0, 0.03); own(new THREE.LatheGeometry([new THREE.Vector2(0.02, 0), new THREE.Vector2(0.09, 0.03), new THREE.Vector2(0.1, 0.06), new THREE.Vector2(0.095, 0.06), new THREE.Vector2(0.08, 0.03), new THREE.Vector2(0.015, 0.008)], 32).translate(cx, 0.75, cz - D * 0.08), new THREE.MeshStandardMaterial({ color: 0xf6f6f2, roughness: 0.15 })); // the cuspidor and its bowl
   const tx = W / 2 + 0.25, tz = cz + D * 0.12; own(new THREE.CylinderGeometry(0.02, 0.02, 0.88, 12).translate(tx, 0.44, tz - 0.25), wh); kit(group, wh).box(0.42, 0.03, 0.3, tx, 0.9, tz, 0, 0.01); kit(group, wh).box(0.05, 0.03, 0.26, tx, 0.9, tz - 0.14, 0, 0.01); // the tray table
@@ -109,7 +109,7 @@ function optableGeo(group, W, D, H) {
     kit(group, pad).box(al, 0.04, 0.14, x0 + s * (0.03 + al / 2), th - 0.029, az, 0, 0.015); // the pad on it
     own(cylAt(new V3(x0 + s * 0.03, th - 0.125, az), new V3(x0 + s * (0.03 + al * 0.55), th - 0.065, az), 0.008), st); // the strut from the clamp up under the plate
   }
-  const lx = W / 2 - 0.15, lz = -D + 0.25, hz = OPT_ARMZ(D) + 0.25, hy = H - 0.27; own(new THREE.CylinderGeometry(0.25, 0.25, 0.03, 24).translate(lx, 0.02, lz), st); own(new THREE.CylinderGeometry(0.025, 0.025, H - 0.25, 12).translate(lx, (H - 0.25) / 2, lz), st); // the light's stand
+  const lx = W / 2 - 0.15, lz = -D + 0.25, hz = OPT_ARMZ(D) + 0.25, hy = H - 0.27; own(new THREE.CylinderGeometry(0.25, 0.25, 0.03, 24).translate(lx, 0.015, lz), st); own(new THREE.CylinderGeometry(0.025, 0.025, H - 0.25, 12).translate(lx, (H - 0.25) / 2, lz), st); // the light's stand
   own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(lx, H - 0.26, lz), new V3(lx * 0.45, H - 0.1, (lz + hz) / 2), new V3(0, H - 0.14, hz), new V3(0, hy + 0.04, hz)]), 24, 0.02, 10), st); // its arm, curving over and down into the light head's top
   own(new THREE.CylinderGeometry(0.03, 0.03, 0.03, 16).translate(0, hy + 0.06, hz), st); // the swivel where they meet
   own(new THREE.CylinderGeometry(0.28, 0.32, 0.1, 32).translate(0, hy, hz), new THREE.MeshStandardMaterial({ color: 0xeef0f2, roughness: 0.4 })); own(new THREE.CircleGeometry(0.27, 32).rotateX(Math.PI / 2).translate(0, hy - 0.051, hz), glowM(0xffffff, 1.6)); // the light head over the chest, lit underneath
@@ -243,7 +243,7 @@ function crutchGeo(group, W, D, H) {
       own(new THREE.SphereGeometry(0.0165, 16, 10).translate(x, hY, zG - 0.058), body);
       const Lf = S.A ? S.A.forearm / (S.scale || 1) : 0.26, cx = x + s * 0.01, cy = hY - 0.03 + 0.98 * 0.6 * Lf, cz = zG + 0.09 + 0.2 * 0.6 * Lf, C = new V3(cx, cy, cz + 0.062); /* the cuff 60% up the forearm (it rises from the wrist nearly upright, a little back) */ own(rodGeo(J, C, 0.0105, 14), al); // the upper tube up and back to the cuff
       const cuff = new THREE.TorusGeometry(0.056, 0.007, 8, 28, Math.PI * 1.1).rotateZ(-Math.PI * 0.05).rotateX(Math.PI / 2); // an open hoop round the back of the forearm
-      cuff.translate(0, 0, 0); cuff.applyMatrix4(new THREE.Matrix4().makeRotationY(Math.PI)); cuff.translate(cx, cy, cz); own(cuff, body); // centred on the forearm, two thirds of the way up it
+      cuff.translate(cx, cy, cz); own(cuff, body); /* its closed back toward the upper tube, which ends on it */ // centred on the forearm, two thirds of the way up it
     } else {
       const pd = crutchPad(H), yP = pd.y - 0.045, zP = 0.0, X = (y) => s * crutchUX(W, H, y), S0 = new V3(X(0.36), 0.36, zT + 0.04); own(rodGeo(new V3(X(0.04), 0.04, zT), S0, 0.012, 16), al); // the single leg up to where it forks
       for (const f of [-1, 1]) { const zg = zG + f * 0.085, ym = (0.36 + hY) / 2, yu = (hY + yP) / 2, pts = [S0, new V3(X(ym), ym, (zT + 0.04 + zg) / 2 + f * 0.012), new V3(X(hY), hY, zg), new V3(X(yu), yu, f > 0 ? zG + 0.2 : zG - 0.04), new V3(X(yP), yP, zP + f * 0.07)];
@@ -268,7 +268,7 @@ function saunaGeo(group, W, D, H) {
   kb.box(W - 2 * t, 0.04, 0.42, 0, SAUNA.seat - 0.02, -D + t + 0.21, 0, 0.01); kb.box(W - 2 * t, SAUNA.seat - 0.09, 0.03, 0, (SAUNA.seat - 0.09) / 2 + 0.05, -D + t + 0.4); // the bench, its front apron
   for (let i = 0; i < 3; i++) kb.box(W - 2 * t - 0.02, 0.07, 0.02, 0, SAUNA.seat + 0.18 + i * 0.13, -D + t + 0.015, 0, 0.008); // backrest slats
   for (const s of [-1, 1]) own(new THREE.BoxGeometry(0.004, 0.75, Math.min(0.5, D * 0.45)).translate(s * (W / 2 - t - 0.002), 0.95, -D * 0.5), darkM()); own(new THREE.BoxGeometry(Math.min(0.6, W * 0.5), 0.3, 0.004).translate(0, SAUNA.seat + 0.2, -D + t + 0.032), darkM()); // heater panels
-  own(new THREE.BoxGeometry(Math.min(0.6, W * 0.5), 0.02, 0.15).translate(0, H - t - 0.02, -D * 0.5), glowM(0xfff1d6, 0.8)); // the ceiling light
+  own(new THREE.BoxGeometry(Math.min(0.6, W * 0.5), 0.02, 0.15).translate(0, H - t - 0.0095, -D * 0.5), glowM(0xfff1d6, 0.8)); // the ceiling light, flush under the ceiling boards
   own(new RoundedBoxGeometry(0.1, 0.16, 0.012, 2, 0.004).translate(-(W / 2 - t - 0.002), 1.25, -0.2).rotateY(0), darkM());
   group.userData.ctrlPt = new V3(fw / 2 - 0.06, 1.05, 0.032);
 }
@@ -370,7 +370,7 @@ function conveyorGeo(group, W, D, H) {
     own(new THREE.BoxGeometry(W - 0.1, 0.03, 0.02).translate(0, ty + 0.05, cz + s * (bw / 2 + 0.03)), al); for (let x = -W / 2 + 0.2; x <= W / 2 - 0.2; x += 0.6) own(new THREE.BoxGeometry(0.02, 0.06, 0.02).translate(x, ty + 0.02, cz + s * (bw / 2 + 0.03)), al); } // guide rails on posts
   for (let x = -W / 2 + 0.15; x <= W / 2 - 0.1; x += Math.max(0.6, (W - 0.3) / Math.max(1, Math.round((W - 0.3) / 1.2)))) { for (const s of [-1, 1]) { own(new THREE.BoxGeometry(0.045, ty - r - 0.05, 0.045).translate(x, (ty - r - 0.05) / 2, cz + s * (bw / 2 - 0.02)), al); own(new THREE.CylinderGeometry(0.035, 0.035, 0.02, 16).translate(x, 0.01, cz + s * (bw / 2 - 0.02)), darkM()); }
     own(new THREE.BoxGeometry(0.03, 0.03, bw - 0.04).translate(x, 0.18, cz), al); } // legs on levelling feet, tied across
-  own(new RoundedBoxGeometry(0.22, 0.16, 0.16, 2, 0.02).translate(W / 2 - 0.15, ty - r - 0.14, cz - bw / 2 - 0.1), new THREE.MeshStandardMaterial({ color: 0x4a5560, roughness: 0.5 })); // the drive motor
+  own(new RoundedBoxGeometry(0.22, 0.16, 0.16, 2, 0.02).translate(W / 2 - 0.15, ty - r - 0.128, cz - bw / 2 - 0.1), new THREE.MeshStandardMaterial({ color: 0x4a5560, roughness: 0.5 })); // the drive motor
   const bx = -(W / 2 - 0.2), by = H + 0.16; own(new RoundedBoxGeometry(0.14, 0.18, 0.1, 2, 0.01).translate(bx, by, 0.05), new THREE.MeshStandardMaterial({ color: 0xe8c42a, roughness: 0.5 })); own(new THREE.CylinderGeometry(0.024, 0.024, 0.03, 20).rotateX(Math.PI / 2).translate(bx, by + 0.03, 0.115), new THREE.MeshStandardMaterial({ color: 0xd2261c, roughness: 0.4 })); own(new THREE.CylinderGeometry(0.012, 0.012, 0.012, 16).rotateX(Math.PI / 2).translate(bx, by - 0.045, 0.106), new THREE.MeshStandardMaterial({ color: 0x2ea84a, roughness: 0.4 })); // the control box: the red stop, the green start
   own(new THREE.BoxGeometry(0.03, by - 0.09 - (H - 0.08), 0.03).translate(bx, (by - 0.09 + H - 0.08) / 2, 0.05), al); own(new THREE.BoxGeometry(0.03, 0.03, 0.08).translate(bx, H - 0.08, 0.0), al); // its post, bolted to the frame
   const box = new THREE.MeshStandardMaterial({ color: 0xc89b62, roughness: 0.9 }), n = Math.max(2, Math.floor(L / 0.7)), cart = [];
@@ -1505,7 +1505,7 @@ function planeFGeo(group, W, D, H) {
   for (const sx of [-1, 1]) own(new RoundedBoxGeometry(0.1, 0.16, P.cd + 0.04, 2, 0.03).translate(xc + sx * (P.sw / 2 + 0.05), P.seat + (pos === 'bed' ? -0.02 : 0.12), zb + P.cd / 2 - 0.02), shell); // the armrests (down flush in bed)
   const cx = xc - P.sw / 2 - 0.1 - 0.21;
   own(new RoundedBoxGeometry(0.42, 0.62, 1.4, 2, 0.02).translate(cx, 0.31, zb + 0.2), shell); own(new RoundedBoxGeometry(0.4, 0.02, 1.38, 2, 0.008).translate(cx, 0.63, zb + 0.2), wood); // the side console on my right (-x), its wood top
-  own(new THREE.CylinderGeometry(0.012, 0.016, 0.3, 12).translate(cx + 0.1, 0.79, zb - 0.1), dark); own(new THREE.ConeGeometry(0.07, 0.08, 20, 1, true).translate(cx + 0.1, 0.96, zb - 0.1), shell); // a reading lamp
+  own(new THREE.CylinderGeometry(0.012, 0.016, 0.3, 12).translate(cx + 0.1, 0.79, zb - 0.1), dark); own(new THREE.ConeGeometry(0.07, 0.08, 20, 1, true).translate(cx + 0.1, 0.96, zb - 0.1), shell); own(new THREE.CylinderGeometry(0.009, 0.012, 0.062, 12).translate(cx + 0.1, 0.966, zb - 0.1), dark); own(new THREE.SphereGeometry(0.016, 12, 8).translate(cx + 0.1, 0.945, zb - 0.1), bulbMat); // a reading lamp: the socket runs up the stem to the shade's crown, the bulb under it
   own(new RoundedBoxGeometry(0.05, H, D - 0.1, 2, 0.015).translate(Math.max(-W / 2 + 0.025, cx - 0.24), H / 2, -D / 2), shell); // the suite's walls: beyond the console, the aisle side open in the middle, the front
   const wx = W / 2 - 0.02; own(new RoundedBoxGeometry(0.05, H, 0.7, 2, 0.015).translate(wx, H / 2, -D + 0.4), shell); own(new RoundedBoxGeometry(0.05, H, 0.4, 2, 0.015).translate(wx, H / 2, -0.25), shell);
   own(new RoundedBoxGeometry(W - 0.04, H, 0.05, 2, 0.015).translate(0, H / 2, -0.03), shell); own(new RoundedBoxGeometry(W - 0.04, H, 0.05, 2, 0.015).translate(0, H / 2, -D + 0.03), shell);
@@ -1523,7 +1523,7 @@ function theatreGeo(group, W, D, H) {
   const sat = S.mode === 'use' && human.visible && !carried();
   const seatAt = (xc, zb, down, backOnly) => {
     const bk = new THREE.Group(); bk.position.set(xc, P.seat, zb); bk.rotation.x = -P.rec; group.add(bk); const ob = meshIn(bk); // the back, a little reclined
-    ob(new RoundedBoxGeometry(P.sw - 0.02, 0.62, 0.12, 3, 0.04).translate(0, 0.33, -0.05), cush); ob(new RoundedBoxGeometry(P.sw, 0.66, 0.03, 2, 0.01).translate(0, 0.33, -0.12), side);
+    ob(new RoundedBoxGeometry(P.sw - 0.02, 0.62, 0.12, 3, 0.04).translate(0, 0.33, -0.05), cush); ob(new RoundedBoxGeometry(P.sw, 0.66, 0.03, 2, 0.01).translate(0, 0.33, -0.12), side); for (const k of [-1, 1]) ob(new RoundedBoxGeometry(0.024, 0.14, 0.11, 2, 0.006).translate(k * (P.sw / 2 + 0.004), 0.09, -0.075), side); // the back's side brackets, bolted to the standards
     if (backOnly) return;
     const pv = new THREE.Group(); pv.position.set(xc, P.seat - 0.1, zb + 0.06); pv.rotation.x = down ? 0 : -Math.PI / 2 + 0.12; group.add(pv); const op = meshIn(pv); // the flip seat on its pivot at the back
     op(new RoundedBoxGeometry(P.sw - 0.03, 0.1, P.cd - 0.04, 3, 0.03).translate(0, 0.05, (P.cd - 0.04) / 2), cush); op(new RoundedBoxGeometry(P.sw - 0.04, 0.02, P.cd - 0.06, 2, 0.006).translate(0, -0.005, (P.cd - 0.06) / 2), side);
