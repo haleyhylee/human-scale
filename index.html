@@ -1518,7 +1518,7 @@ body:has(.tippop:not([hidden])) .coach { visibility: hidden; } /* no tip over th
   /* the top bar: the same edge and step on both sides, so the title sits in the middle */
   .hs2 > .tl { padding: 0 0 0 6px; gap: 0; } .hs2 > .tr { padding: 0 6px 0 0; gap: 0; }
   .hs2 > .tl .ibtn, .hs2 > .tr .ibtn, .hs2 > .tr .checksbtn { width: 40px; height: 40px; }
-  .hs2 > .tl .checksbtn { visibility: hidden; } /* on phones it belongs at the right; unseen until it is moved there */  /* the tip: a slim strip, so the 3D view stays in sight */
+  .hs2 > .tl .checksbtn { width: 40px; height: 40px; } /* the thumb at the left, beside undo and redo */  /* the tip: a slim strip, so the 3D view stays in sight */
   .hs2 .tipdock { bottom: 6px; padding-inline: 6px; }
   .hs2 .toast { width: 100%; gap: 6px; padding: 5px 6px 5px 9px; background: rgba(255, 255, 255, 0.88); }
   .hs2 .toast .kicker { font-size: 9.5px; margin-bottom: 1px; }
@@ -24213,13 +24213,13 @@ for (const s of document.querySelectorAll('svg.ic[data-ic]')) s.innerHTML = IC[s
   new MutationObserver(sync).observe(st, { childList: true, characterData: true, subtree: true });
   sync();
 }
-/* phones: tabs pick the panel under the 3D view. There the title stands in the middle of the bar, the thumb (checks) takes the
-   search's place on the right, and the search box moves to the top of the product tab */
+/* phones: tabs pick the panel under the 3D view. There the title stands in the middle of the bar, the thumb (checks) stays at the left beside undo,
+   and the search is a magnifier on the right, between the bookmark and the guestbook */
 APP.dataset.mtab = 'prod';
 {
   const tl = document.querySelector('.hs2 > .tl'), tr = document.querySelector('.hs2 > .tr'), srch = tr.querySelector('.tsearch'), prod = document.querySelector('.prodblk');
   const place = () => {
-    if (window.matchMedia('(max-width: 860px)').matches) { tr.insertBefore($('btnChecks'), $('btnBoard')); prod.prepend(srch); }
+    if (window.matchMedia('(max-width: 860px)').matches) { tl.append($('btnChecks')); tr.insertBefore(srch, $('btnBoard')); } // the thumb stays at the left, beside undo, as on a desktop; the search, a magnifier between the bookmark and the guestbook, opens the product list with its box at the top
     else { tl.append($('btnChecks')); tr.insertBefore(srch, $('btnBoard')); }
   };
   window.matchMedia('(max-width: 860px)').addEventListener('change', place); place();

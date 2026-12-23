@@ -65,13 +65,13 @@ for (const s of document.querySelectorAll('svg.ic[data-ic]')) s.innerHTML = IC[s
   new MutationObserver(sync).observe(st, { childList: true, characterData: true, subtree: true });
   sync();
 }
-/* phones: tabs pick the panel under the 3D view. There the title stands in the middle of the bar, the thumb (checks) takes the
-   search's place on the right, and the search box moves to the top of the product tab */
+/* phones: tabs pick the panel under the 3D view. There the title stands in the middle of the bar, the thumb (checks) stays at the left beside undo,
+   and the search is a magnifier on the right, between the bookmark and the guestbook */
 APP.dataset.mtab = 'prod';
 {
   const tl = document.querySelector('.hs2 > .tl'), tr = document.querySelector('.hs2 > .tr'), srch = tr.querySelector('.tsearch'), prod = document.querySelector('.prodblk');
   const place = () => {
-    if (window.matchMedia('(max-width: 860px)').matches) { tr.insertBefore($('btnChecks'), $('btnBoard')); prod.prepend(srch); }
+    if (window.matchMedia('(max-width: 860px)').matches) { tl.append($('btnChecks')); tr.insertBefore(srch, $('btnBoard')); } // the thumb stays at the left, beside undo, as on a desktop; the search, a magnifier between the bookmark and the guestbook, opens the product list with its box at the top
     else { tl.append($('btnChecks')); tr.insertBefore(srch, $('btnBoard')); }
   };
   window.matchMedia('(max-width: 860px)').addEventListener('change', place); place();
