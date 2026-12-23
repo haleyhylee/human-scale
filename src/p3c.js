@@ -397,7 +397,8 @@ const DETAIL = {
   teddy: [{ k: 'tsize', ko: '크기', en: 'Size', opts: [[50, '5cm', '5 cm'], [100, '10cm', '10 cm'], [150, '15cm', '15 cm'], [200, '20cm', '20 cm'], [300, '30cm', '30 cm']], def: 100, apply: true }, { ...DR('tH', '자세한 크기 (높이)', 'Exact size (height)', 30, 800, () => +dv('tsize'), 1), apply: true }],
   pump: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cyl', '원통', 'Round'], ['cube', '큐브', 'Square']], def: 'cyl' }, MAT_ROW, ANOD_ROW], cream: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cyl', '원통', 'Round'], ['cube', '큐브', 'Square']], def: 'cyl', apply: true }, { k: 'ml', ko: '용량', en: 'Volume', opts: [[15, '15ml', '15 ml'], [30, '30ml', '30 ml'], [50, '50ml', '50 ml'], [100, '100ml', '100 ml']], def: 50, apply: true }, DR('rad', '모서리 R', 'Corner radius', 0, 20, 0), { k: 'mat', ko: '뚜껑 재질', en: 'Lid', opts: [['solid', '솔리드', 'Solid'], ['wood', '나무', 'Wood'], ['metal', '메탈', 'Metal']], def: 'solid' }], lipstick: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cyl', '원통', 'Round'], ['cube', '큐브', 'Square']], def: 'cyl' }, MAT_ROW, ANOD_ROW], tube: [MAT_ROW, ANOD_ROW], // cosmetics: the body round or square
   trap: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cube', '네모', 'Square'], ['cyl', '원통', 'Round']], def: 'cube' }, { k: 'narrow', ko: '좁아지는 쪽', en: 'Narrower at', opts: [['top', '위', 'Top'], ['bottom', '아래', 'Bottom']], def: 'top' }, DR('draft', '구배 각도', 'Draft angle', 1, 40, 10, 1, '°'), DR('rad', '모서리 R', 'Corner radius', 0, 200, 0), MAT_ROW, ANOD_ROW],
-  dish: [{ k: 'btype', ko: '종류', en: 'Type', opts: [['plate', '접시', 'Plate'], ['shallow', '접시형 볼', 'Shallow bowl']], def: 'plate', apply: true }],
+  dish: [{ k: 'btype', ko: '종류', en: 'Type', opts: [['plate', '접시', 'Plate'], ['soupP', '수프 접시', 'Soup plate'], ['shallow', '접시형 볼', 'Shallow bowl']], def: 'plate', apply: true },
+    { k: 'bsize', ko: '크기', en: 'Size', opts: [['S', '소', 'S'], ['M', '중', 'M'], ['L', '대', 'L'], ['XL', '특대', 'XL']], def: 'M', apply: true }],
   cap: [{ k: 'crown', ko: '크라운 깊이', en: 'Crown', opts: [['deep', '딥', 'Deep'], ['mid', '미디엄', 'Medium'], ['low', '로우', 'Low']], def: 'mid' }, { k: 'brim', ko: '챙 휘어짐', en: 'Brim', opts: [['curve', '많이', 'Curved'], ['slight', '약간', 'Slight'], ['flat', '평평', 'Flat']], def: 'slight' }, DR('brimL', '챙 길이', 'Brim length', 50, 90, 70), { k: 'back', ko: '뒤 조절', en: 'Back', opts: [['strap', '스트랩 버클', 'Strap buckle'], ['snap', '스냅백', 'Snapback'], ['closed', '막힘', 'Closed']], def: 'strap' }],
   mug: [{ k: 'mat', ko: '재질', en: 'Material', opts: [['solid', '솔리드', 'Solid'], ['ceramic', '세라믹', 'Ceramic'], ['glass', '유리', 'Glass'], ['metal', '메탈', 'Metal'], ['wood', '나무', 'Wood']], def: 'solid' }],
   ring: [{ k: 'stone', ko: '보석(다이아)', en: 'Stone (diamond)', opts: [[0, '없음', 'None'], [3, '0.1ct · 3.0mm', '0.1ct · 3.0mm'], [3.8, '0.2ct · 3.8mm', '0.2ct · 3.8mm'], [4.1, '0.25ct · 4.1mm', '0.25ct · 4.1mm'], [5.2, '0.5ct · 5.2mm', '0.5ct · 5.2mm'], [5.8, '0.75ct · 5.8mm', '0.75ct · 5.8mm'], [6.5, '1ct · 6.5mm', '1 ct · 6.5 mm'], [7.4, '1.5ct · 7.4mm', '1.5ct · 7.4mm'], [8.2, '2ct · 8.2mm', '2 ct · 8.2 mm'], [9.4, '3ct · 9.4mm', '3 ct · 9.4 mm']], def: 5.2, apply: true },
@@ -542,7 +543,7 @@ DETAIL.monitorC = [{ k: 'curve', ko: '곡률', en: 'Curvature', opts: [[1000, '1
 DETAIL.lampS = DETAIL.lamp.filter((r) => r.k !== 'shadeH'); // a ball shade: as wide (W) as it is tall
 DETAIL.mushroomS = DETAIL.mushroom.filter((r) => r.k !== 'headH').map((r) => (r.k === 'headD' ? { ...r, ko: '갓(구) 지름', en: 'Ball diameter' } : r)); // a ball shade: as tall as it is wide
 
-const BOWL_SIZES = { plate: { S: [200, 22], M: [250, 25], L: [280, 27], XL: [320, 30] }, rice: { S: [105, 55], M: [115, 65], L: [125, 72], XL: [260, 110] }, soup: { S: [130, 62], M: [145, 70], L: [160, 80], XL: [280, 120] }, shallow: { S: [150, 45], M: [180, 55], L: [210, 62], XL: [280, 85] } }; // XL: a big mixing bowl (yangpun), a platter // diameter, height (mm)
+const BOWL_SIZES = { plate: { S: [200, 22], M: [250, 25], L: [280, 27], XL: [320, 30] }, rice: { S: [105, 55], M: [115, 65], L: [125, 72], XL: [260, 110] }, soup: { S: [130, 62], M: [145, 70], L: [160, 80], XL: [280, 120] }, shallow: { S: [150, 45], M: [180, 55], L: [210, 62], XL: [280, 85] }, soupP: { S: [200, 38], M: [225, 42], L: [250, 45], XL: [280, 50] } }; // XL: a big mixing bowl (yangpun), a platter // diameter, height (mm)
 const JAR_SIZES = { cyl: { 250: [65, 100], 500: [80, 130], 1000: [100, 170] }, cube: { 250: [60, 95], 500: [75, 120], 1000: [95, 150] } }; // width, height (mm)
 function detApply() { // a bowl's type and size, or a jar's form and volume, set its outer size
   if (S.source === 'box' && S.shape === 'frame') return; // an open box frame: its own rows size nothing
@@ -3472,7 +3473,7 @@ function potGeo(group, W, D, H) {
     own0(new THREE.TorusGeometry(fw * 0.31, 0.012, 8, 48).rotateX(Math.PI / 2).translate(0, sh - 0.0125, cz0), ci);
     own0(new RoundedBoxGeometry(0.06, 0.06, 0.04, 2, 0.01).translate(fw / 2 - 0.08, sh - 0.12, cz0 + fw / 2 + 0.005), st); own0(new THREE.CylinderGeometry(0.018, 0.018, 0.03, 16).rotateX(Math.PI / 2).translate(fw / 2 - 0.08, sh - 0.12, cz0 + fw / 2 + 0.035), ci); // the gas tap
     const pg = new THREE.Group(); pg.position.y = sh; group.add(pg); const sv = S.style; S.style = null; try { potGeo(pg, W, D, H - sh); } finally { S.style = sv; }
-    if (group.userData.potHandles) group.userData.potHandles.forEach((p) => (p.y += sh)); return; }
+    if (pg.userData.potHandles) group.userData.potHandles = pg.userData.potHandles.map((p) => p.clone().add(new V3(0, sh, 0))); return; } // the side handles, lifted onto the range, where the hands find them
   const own = meshIn(group), R = W / 2, cz = -W / 2, t = 0.0025, V2 = THREE.Vector2; // round: W is the diameter (D follows it)
   const wall = [new V2(0, 0), new V2(R * 0.96, 0), new V2(R * 0.98, 0.004), new V2(R, H), new V2(R - t, H), new V2(R * 0.98 - t, 0.0065), new V2(R * 0.96 - t, 0.005), new V2(0, 0.005)]; // a wall with a thickness: outside up, inside down, so the inside shows when you look in
   const body = panBody(); // gloss by default, as the pan
@@ -5183,6 +5184,14 @@ function bowlGeo(group, W, D, H) {
     for (let i = 16; i >= 0; i--) { const [x, y] = rim(i / 16); pts.push(new THREE.Vector2(x - t * 0.5, y + t)); }
     pts.push(new THREE.Vector2(0, wy));
     meshIn(group)(new THREE.LatheGeometry(pts, 96).translate(0, 0, -D / 2), propMat()); plateDecal(group, rw * 0.92, wy + 0.0004, -D / 2); return;
+  }
+  if (dv('btype') === 'soupP') { // a soup plate: a deep round well and a broad, nearly flat rim around it, rising a little to its edge
+    const R = W / 2, t = Math.min(0.0045, H * 0.12), fh = Math.min(0.006, H * 0.15), rw = R * 0.62, yr = H * 0.82, r0 = R * 0.44, pts = [new THREE.Vector2(0, fh * 0.5), new THREE.Vector2(R * 0.34, fh * 0.5), new THREE.Vector2(R * 0.34, 0), new THREE.Vector2(R * 0.4, 0), new THREE.Vector2(r0, fh)];
+    const wall = (u) => [r0 + (rw - r0) * (1 - Math.pow(1 - u, 2.2)), fh + (yr - fh) * Math.pow(u, 0.75)], rim = (u) => [rw + (R - rw) * u, yr + (H - yr) * Math.pow(u, 1.6)];
+    for (let i = 1; i <= 16; i++) { const [x, y] = wall(i / 16); pts.push(new THREE.Vector2(x, y)); } for (let i = 1; i <= 14; i++) { const [x, y] = rim(i / 14); pts.push(new THREE.Vector2(x, y)); }
+    pts.push(new THREE.Vector2(R - t * 0.2, H + t * 0.2)); for (let i = 14; i >= 0; i--) { const [x, y] = rim(i / 14); pts.push(new THREE.Vector2(x - t * 0.3, y + t)); }
+    for (let i = 15; i >= 0; i--) { const [x, y] = wall(i / 16); pts.push(new THREE.Vector2(Math.max(0.002, x - t * 0.9), y + t)); } pts.push(new THREE.Vector2(0, fh + t));
+    meshIn(group)(new THREE.LatheGeometry(pts, 96).translate(0, 0, -D / 2), propMat()); plateDecal(group, (r0 - t) * 0.9, fh + t + 0.0004, -D / 2); return;
   }
   const R = W / 2, ty = dv('btype') || 'shallow', [fr, p] = { rice: [0.46, 2.4], soup: [0.42, 2], shallow: [0.5, 1.5] }[ty], rf = R * fr, fh = Math.min(0.008, H * 0.14), t = Math.min(0.004, R * 0.05), pts = [new THREE.Vector2(0, 0.003), new THREE.Vector2(rf * 0.86, 0.003), new THREE.Vector2(rf * 0.86, 0), new THREE.Vector2(rf, 0), new THREE.Vector2(rf, fh)];
   const r = (u) => rf + (R - rf) * (1 - Math.pow(1 - u, p));

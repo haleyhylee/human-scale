@@ -33,21 +33,32 @@ function knobGeo(group, W, D, H) {
   own(new THREE.CylinderGeometry(cr * 0.8, cr * 0.8, 0.0008, 48).translate(0, H + 0.0004, cz), new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.25, metalness: 0.7 })); // the brushed top face
   group.userData.ctrlPt = new V3(0, H, cz);
 }
-/* a rubbish bag, full and tied: a lumpy round body of thin film, gathered into a neck, the knot, the two tied ears standing up */
+/* a rubbish bag, full and tied, as one sheet of thin film: a soft sack settled flat at the bottom and bulging with what is in it, its film drawn up into pleats that tighten into a
+   twisted neck, the knot, and the two tied ears of the mouth standing up out of it (gathered together in the hand for the small bags, flopped apart on the big ones). What is in it shows
+   dimly through the film as one crumpled mass */
 function trashbagGeo(group, W, D, H) {
-  const own = meshIn(group), cz = -D / 2, hb = H * 0.8, film = mats.foam.clone(); film.roughness = 0.25; film.metalness = 0; film.transparent = true; film.opacity = 0.55; film.depthWrite = false; film.side = THREE.DoubleSide; film.userData = { ...(film.userData || {}), film: true };
-  const prof = []; const N = 24; for (let i = 0; i <= N; i++) { const t = i / N, y = t * hb, r = t < 0.12 ? 0.5 * Math.sin((t / 0.12) * Math.PI / 2) * 0.86 + 0.06 : t < 0.7 ? 0.5 : 0.5 * Math.cos(((t - 0.7) / 0.3) * Math.PI / 2) * 0.96 + 0.02; prof.push(new THREE.Vector2(Math.max(0.004, r), y)); }
-  const g = new THREE.LatheGeometry(prof, 48), p = g.attributes.position; // round, then squashed to its width and depth and pushed about into lumps, the film creased
-  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), zz = p.getZ(i), a = Math.atan2(zz, x), t = y / hb, rr = Math.hypot(x, zz), lump = 1 + 0.06 * Math.sin(3 * a + 5 * t) * Math.sin(Math.PI * t) + 0.025 * Math.sin(11 * a + 17 * t) + 0.012 * Math.sin(29 * a - 9 * t), sag = 1 + 0.08 * Math.max(0, 0.35 - t);
-    p.setX(i, Math.cos(a) * rr * W * lump * sag); p.setZ(i, Math.sin(a) * rr * D * lump * sag); }
-  g.computeVertexNormals(); own(g.translate(0, 0, cz), film);
-  { let sd = 7; const rnd = () => ((sd = (sd * 9301 + 49297) % 233280) / 233280), cols = [0xd9d4c7, 0x8a7f6b, 0xb9c2c9, 0xe8e2d0, 0x6b6f74, 0xc9b48f]; // what is in it, seen dimly through the film: crumpled paper, a carton, wrappers
-    for (let k = 0; k < 14; k++) { const t = 0.12 + 0.55 * rnd(), a = rnd() * Math.PI * 2, rr = 0.25 * rnd(), sz = (0.18 + 0.14 * rnd()) * Math.min(W, D), m = new THREE.MeshStandardMaterial({ color: cols[k % cols.length], roughness: 0.9 }), x = Math.cos(a) * rr * W, z = cz + Math.sin(a) * rr * D, y = t * hb;
-      own(k % 3 ? new THREE.IcosahedronGeometry(sz * 0.5, 0).scale(1, 0.8, 1.1).rotateY(a).translate(x, y, z) : new THREE.BoxGeometry(sz, sz * 0.7, sz * 0.9).rotateY(a).rotateX(rnd()).translate(x, y, z), m); } }
-  const n0 = hb - 0.02 * H, n1 = H * 0.88, nr = Math.max(0.008, W * 0.035); own(new THREE.CylinderGeometry(nr, W * 0.1, n1 - n0, 20, 1, true).translate(0, (n0 + n1) / 2, cz), film); // the gathered neck
-  own(new THREE.SphereGeometry(nr * 1.6, 16, 12).scale(1.2, 0.9, 1).translate(0, n1, cz), film); // the knot
-  for (const s of [-1, 1]) { const ear = new THREE.ConeGeometry(nr * 2.2, H - n1, 3, 1, true).scale(1, 1, 0.25).rotateZ(-s * 0.35).translate(s * nr * 2.2, n1 + (H - n1) / 2 - nr * 0.4, cz); own(ear, film); } // the two tied ears
-  for (let k = 0; k < 6; k++) { const y = hb * (0.2 + 0.1 * k), a = k * 1.7; own(new THREE.TorusGeometry(0.004, 0.0008, 4, 10, 1.2).rotateY(a).translate(Math.cos(a) * W * 0.49, y, cz + Math.sin(a) * D * 0.49), film); } // a few creases in the film
+  const own = meshIn(group), cz = -D / 2, film = mats.foam.clone(); film.roughness = 0.3; film.metalness = 0; film.transparent = true; film.opacity = 0.62; film.depthWrite = false; film.side = THREE.DoubleSide; film.userData = { ...(film.userData || {}), film: true };
+  const V2 = THREE.Vector2, sm = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); }, held = H < 0.5;
+  const yN = 0.79, prof = new THREE.SplineCurve([new V2(0, 0), new V2(0.3, 0), new V2(0.44, 0.012), new V2(0.5, 0.09), new V2(0.505, 0.3), new V2(0.48, 0.47), new V2(0.4, 0.6), new V2(0.24, 0.7), new V2(0.09, 0.755), new V2(0.045, yN - 0.015), new V2(0.04, yN)]); // radius (of the half-width) against height, both as fractions
+  const NI = 70, NJ = 96, pos = [], idx = [], pleat = (a, y) => { const n = y > 0.72 ? 9 : 13, ph = 2.6 * sm(0.66, yN, y) + 0.7 * Math.sin(5 * y); return Math.pow(Math.abs(Math.sin((n * a) / 2 + ph)), 0.6); }; // sharp-crested folds, twisting a little up the neck
+  for (let i = 0; i <= NI; i++) { const q = prof.getPointAt(i / NI), y = q.y, r = q.x;
+    for (let j = 0; j <= NJ; j++) { const a = (j / NJ) * Math.PI * 2, gather = 0.22 * sm(0.5, 0.74, y) * (1 - 0.35 * sm(0.74, yN, y)), lump = 1 + (0.045 * Math.sin(2 * a + 1.3) + 0.03 * Math.sin(3 * a - 0.4 + 4 * y) + 0.018 * Math.sin(7 * a + 9 * y)) * Math.sin(Math.PI * Math.min(1, y / 0.62)) * (1 - sm(0.6, 0.72, y)), fold = 1 - gather * pleat(a, y) - 0.012 * Math.sin(23 * a + 31 * y) * sm(0.05, 0.3, y), sag = 1 + 0.05 * (1 - sm(0, 0.25, y)), rr = r * lump * fold * sag;
+      pos.push(Math.cos(a) * rr * W, y * H, cz + Math.sin(a) * rr * D); } }
+  for (let i = 0; i < NI; i++) for (let j = 0; j < NJ; j++) { const k = i * (NJ + 1) + j; idx.push(k, k + NJ + 1, k + 1, k + 1, k + NJ + 1, k + NJ + 2); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); own(g, film);
+  { const mp = [new V2(0, 0.012), new V2(0.36, 0.016), new V2(0.4, 0.1), new V2(0.4, 0.32), new V2(0.35, 0.48), new V2(0.2, 0.57), new V2(0, 0.6)], mg = new THREE.LatheGeometry(mp.map((v) => v.clone()), 40, 0, Math.PI * 2), p = mg.attributes.position; // the contents: one crumpled mass just inside the film
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(z, x), r = Math.hypot(x, z), n = 1 + 0.06 * Math.sin(4 * a + 7 * y) * Math.sin(5 * y + 1) + 0.04 * Math.sin(9 * a - 13 * y) + 0.02 * Math.sin(17 * a + 23 * y); p.setXYZ(i, Math.cos(a) * r * n * W, y * H, cz + Math.sin(a) * r * n * D); }
+    mg.computeVertexNormals(); own(mg, new THREE.MeshStandardMaterial({ color: 0xcfc6b4, roughness: 1, flatShading: false })); }
+  const yk = (yN + 0.02) * H, kr = Math.max(0.011, Math.min(W, D) * 0.07); // the knot: a lumpy ball of twisted film, a band wound round it
+  { const kg = new THREE.SphereGeometry(kr, 24, 16), p = kg.attributes.position; for (let i = 0; i < p.count; i++) { const v = new V3(p.getX(i), p.getY(i), p.getZ(i)), a = Math.atan2(v.z, v.x), f = 1 + 0.12 * Math.sin(5 * a + 3 * v.y / kr) + 0.06 * Math.sin(11 * a); p.setXYZ(i, v.x * f * 1.15, v.y * 0.85, v.z * f); } kg.computeVertexNormals(); own(kg.translate(0, yk, cz), film);
+    own(new THREE.TorusGeometry(kr * 0.95, kr * 0.28, 8, 24).rotateX(Math.PI / 2 - 0.35).rotateZ(0.2).translate(0, yk + kr * 0.1, cz), film); }
+  for (const sd of [-1, 1]) { // an ear: a flattened fold of the mouth's film, wide at the knot and narrowing to a rounded tip, bending out and over
+    const top = H - yk, sp = held ? 0.25 : 1, c = new THREE.CatmullRomCurve3([new V3(sd * kr * 0.4, yk + kr * 0.5, cz), new V3(sd * (kr + top * 0.18 * sp), yk + top * 0.45, cz + sd * top * 0.05), new V3(sd * (kr + top * 0.42 * sp), yk + top * 0.85, cz + sd * top * 0.1), new V3(sd * (kr * 0.6 + top * 0.55 * sp), H - top * (held ? 0.02 : 0.1), cz + sd * top * 0.08)]);
+    const N = 30, M = 12, ep = [], ei = [], w0 = Math.max(0.022, W * 0.17), th = 0.004;
+    for (let i = 0; i <= N; i++) { const t = i / N, cp = c.getPointAt(t), T = c.getTangentAt(t), B = new V3(0, 0, 1).cross(T).normalize().applyAxisAngle(T, sd * 0.5 + 0.4 * Math.sin(3 * t)), Nn = T.clone().cross(B).normalize(), w = w0 * (1 - 0.45 * t) * (t > 0.88 ? Math.sqrt(Math.max(0.02, 1 - ((t - 0.88) / 0.12) ** 2)) : 1) * (1 + 0.08 * Math.sin(17 * t)), tt = th * (1 + 2.5 * (1 - sm(0, 0.25, t)));
+      for (let j = 0; j < M; j++) { const a = (j / M) * Math.PI * 2, cr = 0.15 * Math.sin(3 * a + 9 * t) * tt; ep.push(...cp.clone().addScaledVector(B, (Math.cos(a) * w) / 2).addScaledVector(Nn, (Math.sin(a) * tt) / 2 + cr).toArray()); } }
+    for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const a0 = i * M + j, a1 = i * M + ((j + 1) % M); ei.push(a0, a0 + M, a1, a1, a0 + M, a1 + M); }
+    const eg = new THREE.BufferGeometry(); eg.setAttribute('position', new THREE.Float32BufferAttribute(ep, 3)); eg.setIndex(ei); eg.computeVertexNormals(); own(eg, film); }
 }
 NEWK.add('ctlbox'); NEWK.add('knob'); NEWK.add('trashbag'); Object.assign(NEWGEO, { ctlbox: ctlboxGeo, knob: knobGeo, trashbag: trashbagGeo });
 /* a mic on a floor stand: a tripod stand with a chrome tube and a dynamic mic in its clip, or a round cast base with a vintage-style mic on a yoke; the mic at the top, angled to the mouth */
