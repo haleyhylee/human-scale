@@ -96,7 +96,7 @@ const GOLF = { flex: 30, squat: 0.022, dia: deg(38) }; /* address: the hips hing
 const umbOpenL = () => S.look === 'umbrellaL' && S.source === 'box' && anim.played; // a long umbrella opened: held upright by its crook's straight, like a pole
 const poleHeld = () => (POLE_LOOKS.includes(S.look) || umbOpenL()) && S.source === 'box' && !!holder.userData.grip;
 const heldKind = () => S.source === 'box' && kind() === 'luggage' && !ctrlOff() && S.place === 'floor'; // a thing one holds while it stands on the floor (a pole, a cane, a suitcase, a stroller): in the hand in every mode, never left standing beside the person
-const FLOOR_ONLY = ['gbed', 'ivpole', 'parkpay', 'mailbox', 'stepmill', 'hover', 'bscale', 'rail', 'shampoo', 'massage', 'salon', 'treadmill', 'stairs', 'squeegee', 'stickvac', 'broom', 'shovel', 'mop', 'recycle', 'foodrfid', 'binchute', 'kick', 'robotst', 'tub', 'display', 'vanity', 'rollator', 'foldchair', 'styler', 'mbed', 'night', 'bathshelf', 'campchair', 'pctower', 'fridge', 'standac', 'door', 'atm', 'vending', 'kiosk', 'phonebooth', 'evcharger', 'fuelpump', 'podium', 'pingpong', 'tennis', 'hoop', 'goal', 'bed', 'loft', 'tent', 'patio', 'sunbed', 'showerbooth', 'showerH', 'showerR', 'locker', 'wardrobe', 'ladder', 'cart', 'shoptrolley', 'stroller', 'wheelchair', 'scooter', 'bike', 'servebot', 'pendant', 'banner', 'signstand', 'aboard', 'fmirror', 'rack', 'wagon', 'boxcart', 'handtruck', 'washer', 'dishwasher', 'carseat', 'yogamat']; // room-sized, lived-in or rolling things: they stand on the floor, never up on a plinth or in the air
+const FLOOR_ONLY = ['gbed', 'stretch', 'ivpole', 'parkpay', 'mailbox', 'stepmill', 'hover', 'bscale', 'rail', 'shampoo', 'massage', 'salon', 'treadmill', 'stairs', 'squeegee', 'stickvac', 'broom', 'shovel', 'mop', 'recycle', 'foodrfid', 'binchute', 'kick', 'robotst', 'tub', 'display', 'vanity', 'rollator', 'foldchair', 'styler', 'mbed', 'night', 'bathshelf', 'campchair', 'pctower', 'fridge', 'standac', 'door', 'atm', 'vending', 'kiosk', 'phonebooth', 'evcharger', 'fuelpump', 'podium', 'pingpong', 'tennis', 'hoop', 'goal', 'bed', 'loft', 'tent', 'patio', 'sunbed', 'showerbooth', 'showerH', 'showerR', 'locker', 'wardrobe', 'ladder', 'cart', 'shoptrolley', 'stroller', 'wheelchair', 'scooter', 'bike', 'servebot', 'pendant', 'banner', 'signstand', 'aboard', 'fmirror', 'rack', 'wagon', 'boxcart', 'handtruck', 'washer', 'dishwasher', 'carseat', 'yogamat']; // room-sized, lived-in or rolling things: they stand on the floor, never up on a plinth or in the air
 const groundOnly = () => S.source === 'box' && (isFurniture() || FLOOR_ONLY.includes(S.look) || S.h * S.scale > 1500 || S.w * S.d * S.scale * S.scale > 1.2e6); // furniture someone sits at or in, and anything too big for a display plinth
 const tooBigFor = (p) => { if ((p === 'plinth' || p === 'air') && groundOnly()) return true; if (S.source !== 'box' || isFurniture()) return false; const W = S.w * S.scale, D = S.d * S.scale, H = S.h * S.scale; // mm: a thing plainly too big for the place
   if (p === 'hand') return Math.max(W, D, H) > 1000;
@@ -119,7 +119,7 @@ const ctrlKind = () => ['free', 'dispenser', 'floor', 'lamp', 'monitor', 'tv'].i
 const ctrlOff = () => ctrlKind() && !!S.noCtrl; // controls switched off: it is only looked at
 const lookCtrl = () => S.source === 'box' && S.look === 'standac' && !ctrlOff(); // a display up top that is looked at, not touched (run from the remote)
 const lookAtIt = () => lookOnly() && !carried() && !atDesk();
-const grabbable = () => lookAtIt() && S.source === 'box' && !(S.look === 'fishtank' && S.style === 'big') && !['banner', 'aboard', 'signstand', 'fmirror', 'bed', 'gbed', 'ivpole', 'dbell', 'pot', 'pan', 'kettle', 'moka', 'snowman', 'teddy', 'ladder', 'crate', 'skateboard', 'ski', 'treadmill', 'stairs', 'pingpong', 'tennis', 'hoop', 'goal', 'tent', 'loft', 'yogamat', 'pslide', 'vault', 'hjump', 'pullup', 'yacht', 'sauna', 'hsauna'].includes(S.look) && (kind() === 'free' || kind() === 'mouse' || S.look === 'paper' || S.shape === 'ring') && S.place !== 'wall' && !(S.look === 'teapot' && holder.userData.handleAxis === 'y'); // a mockup with no controls on: Play takes hold of it where it lies
+const grabbable = () => lookAtIt() && S.source === 'box' && !(S.look === 'fishtank' && S.style === 'big') && !['banner', 'aboard', 'signstand', 'fmirror', 'bed', 'gbed', 'stretch', 'ivpole', 'dbell', 'pot', 'pan', 'kettle', 'moka', 'snowman', 'teddy', 'ladder', 'crate', 'skateboard', 'ski', 'treadmill', 'stairs', 'pingpong', 'tennis', 'hoop', 'goal', 'tent', 'loft', 'yogamat', 'pslide', 'vault', 'hjump', 'pullup', 'yacht', 'sauna', 'hsauna'].includes(S.look) && (kind() === 'free' || kind() === 'mouse' || S.look === 'paper' || S.shape === 'ring') && S.place !== 'wall' && !(S.look === 'teapot' && holder.userData.handleAxis === 'y'); // a mockup with no controls on: Play takes hold of it where it lies
 const GRAB_MAX = 0.11; // narrower than this (in its narrow direction) goes in one fist // set down only to be looked at (a sheet, a mug, controls off): in use, the person stands at it and looks at it
 const hasControls = () => ctrlKind() && !ctrlOff(); // the others are simply held, worn, typed on or looked at
 const TYPED_LOOKS = ['piano', 'djctrl', 'padctrl', 'retropc'];
@@ -566,7 +566,7 @@ function detApply0() {
   else if (S.look === 'locker') S.ctrl = lockerCtrl(); // the handle on the top row's door
   else if (S.look === 'washer' && !S.style) { const on = dv('dryer') === 'on'; S.h = on ? 1880 : 850; S.ctrl = on ? 940 : 800; }
   else if (S.look === 'shoecab' && dv('scstyle') !== ((S.det && S.det._sc) || 'tall')) { const st = dv('scstyle'); [S.w, S.d, S.h, S.ctrl] = st === 'low' ? [1000, 350, 900, 700] : st === 'open' ? [800, 300, 800, 400] : [900, 350, 1800, 1000]; S.det = { ...S.det, _sc: st }; } // each kind its usual size // a dryer stacked on top: the controls on the strip between them
-  else if (S.look === 'gbed') { const v = dv('gbtype'); S.style = v === 'bench' ? 'bench' : null; if (v !== ((S.det && S.det._gb) || 'cot')) { [S.w, S.d, S.h] = v === 'bench' ? [600, 1850, 450] : [680, 1900, 420]; S.det = { ...S.det, _gb: v }; } S.ctrl = S.h; } // the cot or the bench: their usual sizes when the type changes
+  else if (S.look === 'gbed') { const v = dv('gbtype'); S.style = v === 'cot' ? null : v; if (v !== ((S.det && S.det._gb) || 'low')) { [S.w, S.d, S.h] = { bench: [600, 1850, 450], low: [650, 1850, 190], chair: [650, 1880, 430] }[v] || [680, 1900, 420]; S.det = { ...S.det, _gb: v }; } S.ctrl = S.h; } // the cot or the bench: their usual sizes when the type changes
   else if (S.look === 'bed') { const b = bedLay(); S.w = Math.round(b.W * 1000); S.d = Math.round(b.D * 1000); S.h = Math.round(b.H * 1000); S.ctrl = Math.round(b.top * 1000); } // the mattress size and the frame set the box
   else if (S.look === 'tshirt') { const t = teeLay(); S.w = Math.round(t.W * 1000); S.h = Math.round(t.H * 1000); S.d = Math.round(t.D * 1000); } // the size chart and the fit set the outline
   else if (S.look === 'fmirror') { if (dv('stand') !== 'swing' && (+dv('tilt') || 0) < 3) S.det = { ...S.det, tilt: 3 }; S.d = Math.round(fmirLay(S.w / 1000, S.h / 1000).d * 1000); } // leaned on its leg it can't stand upright or tip forward
@@ -6026,7 +6026,7 @@ function hugPose() {
   }
   return { P, arms };
 }
-const lyingOnBed = () => S.source === 'box' && (S.look === 'bed' || S.look === 'gbed') && !!holder.userData.bed && !S.A.seated && S.mode === 'use';
+const lyingOnBed = () => S.source === 'box' && (S.look === 'bed' || S.look === 'gbed' || S.look === 'stretch') && !!holder.userData.bed && !S.A.seated && S.mode === 'use';
 const lyingFlat = () => lyingOnBed() || (typeof tentIn === 'function' && tentIn('lie')); // on the back, the arms down the sides: in bed, or in the tent
 
 function layoutProduct() {
@@ -7322,7 +7322,7 @@ function holdAt(plan, Xp, Yp, Zp, pp, at) { // the hand that puts product point 
   Mh.decompose(W, q, new V3()); return { q, W };
 }
 const MICT = { u: 0.8, f: 0.6 };
-const WALKT = { u: 0.8, f: 0.45, s: 0.3, d: 0.08 }; // a radio at the mouth: its lean (up, forward, out) and how far in front of the lips
+const WALKT = { u: 0.8, f: 0.45, s: 0.3, d: 0.08, r: -1, z: 2.5, n: 1 }; // a radio at the mouth: its lean (up, forward, out) and how far in front of the lips
 const SHAVE = { d: 0.4, f: 0.44 }; // the jaw point (fractions of the head height: down from its centre, forward), how far the shaver's head leans onto the skin
 /* the skin on the jaw (body frame), found on the head itself: a ray in from the side at that height and depth; its outward normal */
 function jawSkin(P, up, fwd, side, d) {
@@ -7354,7 +7354,7 @@ function showGoal(plan, P) {
     const at = new V3(sh.x * b.x, sh.y, sh.z).addScaledVector(UP, b.up * k).addScaledVector(fwd, b.fw * k);
     return holdAt(plan, Xp, Yp, Zp, new V3(0, g0.y, -D3.D / 2), at); }
   if (S.look === 'walkie') { // a radio held by its lower end up in front of the mouth: upright, its front (speaker and mic) turned to the face, a hand's width off it, to listen and talk
-    const Yp = UP.clone().multiplyScalar(WALKT.u).addScaledVector(fwd, WALKT.f).addScaledVector(side, WALKT.s).normalize(), Zp = fwd.clone().negate().addScaledVector(Yp, fwd.dot(Yp)).normalize().addScaledVector(side, 0.2).normalize(), Xp = new V3().crossVectors(Yp, Zp).normalize(), Z2 = new V3().crossVectors(Xp, Yp); // tipped forward and out, square to a forearm rising to the mouth, so the wrist stays straight
+    const Yp = UP.clone().multiplyScalar(WALKT.u).addScaledVector(fwd, WALKT.f).addScaledVector(side, WALKT.s).normalize(), Zp = fwd.clone().multiplyScalar(WALKT.n).addScaledVector(Yp, -WALKT.n * fwd.dot(Yp)).normalize().addScaledVector(side, WALKT.z).normalize(), Xp = new V3().crossVectors(Yp, Zp).normalize(), Z2 = new V3().crossVectors(Xp, Yp); // tipped forward and out, square to a forearm rising to the mouth, so the wrist stays straight
     const at = mouthPoint(P).addScaledVector(fwd, WALKT.d).addScaledVector(side, 0.03).addScaledVector(up, -0.01 + 0.004 * o);
     return holdAt(plan, Xp, Yp, Z2, new V3(0, D3.H * 0.62 * 0.68, 0), at);
   }
@@ -7406,6 +7406,7 @@ function handToProduct(plan) { // where the held thing sits in the hand: hand fr
   const D3 = plan.dims ? { W: plan.dims.W * S.scale, D: plan.dims.D * S.scale, H: plan.dims.H * S.scale } : dims(), t = plan.palm || drinkware() || (S.source === 'box' && (S.look === 'teddy' || S.look === 'dryer' || (S.look === 'remote' && S.style === 'pendant'))) ? -1 : 1, Yp = new V3(0, 0, -1), Xp = (plan.swap ? new V3(0, -1, 0) : new V3(1, 0, 0)).multiplyScalar(t), Zp = (plan.swap ? new V3(1, 0, 0) : new V3(0, 1, 0)).multiplyScalar(t);
   const M = new THREE.Matrix4().makeBasis(Xp, Yp, Zp).setPosition(plan.off.clone().addScaledVector(Yp, -D3.H / 2).addScaledVector(Zp, D3.D / 2));
   if (plan.lay) M.multiply(new THREE.Matrix4().makeBasis(new V3(0, 1, 0), new V3(0, 0, -1), new V3(-1, 0, 0)).setPosition(-D3.W / 2, D3.H / 2, 0)); // a thing gripped across its length (a power strip): its own frame turned so its length runs up the grip
+  if (S.source === 'box' && S.look === 'walkie') M.multiply(new THREE.Matrix4().makeTranslation(0, 0, -D3.D / 2)).multiply(new THREE.Matrix4().makeRotationY(WALKT.r * Math.PI / 2)).multiply(new THREE.Matrix4().makeTranslation(0, 0, D3.D / 2)); // a radio: its side in the palm, so with its front to the face the wrist stays neutral (not turned palm-out)
   return M;
 }
 /* the cup tipped to the lips: its rim (a tumbler's mouthpiece) on the lower lip, tilted back toward the face; the right hand's frame and
