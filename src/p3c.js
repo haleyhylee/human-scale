@@ -82,7 +82,7 @@ function kind() {
   if (S.look === 'fwaste') return 'fwaste'; // a big one on the floor, a small one on the worktop
   if (S.source === 'box' && S.look === 'kiosk') return dv('kstand') === 'off' ? 'lamp' : 'floor'; // on its own column and base, or set on a table
   if (S.source === 'box' && (S.look === 'banner' || S.look === 'aboard' || S.look === 'signstand' || S.look === 'fmirror')) return 'floor'; // signs stand on the floor (or a plinth): never on a table, a ledge or in the hand
-  if (S.look === 'airpurifier' || S.look === 'bed' || S.look === 'bin' || S.look === 'floorlamp' || S.look === 'robot' || S.look === 'armlamp' || S.look === 'pendant' || S.look === 'shelf') return 'floor';
+  if ((S.look === 'airpurifier' && S.pkey !== 'airP') || S.look === 'bed' || S.look === 'bin' || S.look === 'floorlamp' || S.look === 'robot' || S.look === 'armlamp' || S.look === 'pendant' || S.look === 'shelf') return 'floor';
   return 'free';
 }
 const PLACE_OK = { wallonly: [], fwaste: ['floor', 'counter', 'table', 'plinth', 'air'], bag: ['back', 'hand', 'floor', 'plinth', 'air'], luggage: ['floor', 'plinth', 'air'], pack: ['back', 'floor', 'plinth', 'air'], lamp: ['desk', 'table', 'counter', 'vanity', 'plinth', 'air'], worn: ['head'], flat: ['hand', 'desk', 'plinth', 'air'], laptop: ['table', 'desk', 'plinth', 'air'], small: ['hand', 'desk', 'table', 'counter', 'vanity', 'plinth', 'air'], dispenser: ['counter', 'vanity', 'table', 'desk', 'plinth', 'air'], floor: ['floor', 'plinth', 'air'], window: [], mouse: ['desk', 'table', 'plinth', 'air'], monitor: ['desk', 'table', 'plinth', 'air'], tv: ['table', 'plinth', 'floor', 'air'] }; // plinth: a plain cube to stand it on; air: floating at a set height
@@ -415,7 +415,7 @@ const DETAIL = {
   fridge: [{ k: 'fdoor', ko: '도어', en: 'Doors', opts: [['4', '4도어 (양문형)', 'Four doors'], ['2', '2도어 (아래 냉동)', 'Two doors, freezer below'], ['2t', '2도어 (위 냉동)', 'Two doors, freezer on top']], def: '4', apply: true }], // two: the right column alone, a narrower fridge
   washer: [{ k: 'dryer', ko: '건조기', en: 'Dryer on top', opts: [['off', '없음', 'No'], ['on', '위에 올리기', 'Stacked']], def: 'off', apply: true, show: () => !S.style }, { k: 'wact', ko: '동작', en: 'Action', opts: [['load', '빨래 넣고 꺼내기', 'Loading laundry'], ['dial', '조작부 누르기', 'Pressing the controls']], def: 'dial', show: () => dv('dryer') !== 'on' }],
   humidifier: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cyl', '원통', 'Round'], ['cube', '큐브', 'Square']], def: 'cyl' }],
-  carseat: [{ k: 'wheels', ko: '바퀴', en: 'Wheels', opts: [['off', '차 좌석', 'In a car'], ['on', '전동카트', 'On a scooter']], def: 'off', apply: true, show: () => false },
+  carseat: [{ k: 'kid', ko: '어린이 카시트', en: "Child's car seat", opts: [['off', '없음', 'Off'], ['on', '올림', 'On']], def: 'off', apply: true, show: () => dv('wheels') !== 'on' }, { k: 'wheels', ko: '바퀴', en: 'Wheels', opts: [['off', '차 좌석', 'In a car'], ['on', '전동카트', 'On a scooter']], def: 'off', apply: true, show: () => false },
     { ...DR('recline', '등받이 기울기 (°)', 'Backrest recline (°)', 5, 45, 22, 1), apply: true }, { ...DR('headH', '헤드레스트 높이', 'Headrest height', 0, 140, 90, 5), apply: true }, { ...DR('headA', '헤드레스트 각도 (°)', 'Headrest angle (°)', -10, 30, 8, 1), apply: true }, FRAME_ROW('solid')],
   lounge: [{ ...DR('recline', '등받이 기울기 (°)', 'Backrest recline (°)', 12, 50, 38, 1), apply: true }, { ...DR('tilt', '좌면 기울기 (°)', 'Seat tilt (°)', 0, 20, 14, 1), apply: true }, { ...DR('headA', '헤드레스트 각도 (°)', 'Headrest angle (°)', -10, 35, 12, 1), apply: true }, { ...DR('headH', '헤드레스트 높이(등받이 길이)', 'Headrest height (back length)', 400, 750, 470, 5), apply: true },
     { k: 'arms', ko: '팔걸이', en: 'Armrests', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on', apply: true }, { ...DR('armH', '팔걸이 높이', 'Armrest height', 440, 620, 520, 5), apply: true, show: () => dv('arms') !== 'off' }, { k: 'ottoman', ko: '오토만', en: 'Ottoman', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on', apply: true }, { ...DR('otGap', '오토만 거리', 'Ottoman distance', 0, 700, 80, 10), apply: true, show: () => dv('ottoman') !== 'off' },
@@ -1246,6 +1246,20 @@ function laptopGeo(group, W, D, H) {
    the number pad past them. keys: [x, row, w, h] in units from the block's left edge and its function row; home: where the hands type
    (between F and J), relative to the board's middle */
 function keyboardLayout(W, D) {
+  if (S.style === 'braille') { // a braille keyboard: six dot keys in two groups of three (dots 3-2-1 under the left fingers, 4-5-6 under the right), a long space key under the thumbs, a key at each end
+    const cols = 15, nr = 3.4, u = Math.min(0.019, (W - 0.012) / cols, (D - 0.05) / nr), kw = cols * u, kd = nr * u, keys = [];
+    for (let i = 0; i < 3; i++) keys.push([0.5 + i * 1.7, 0.3 * Math.abs(i - 1.5) - 0.1, 1.5, 1.2]); for (let i = 0; i < 3; i++) keys.push([8.5 + i * 1.7, 0.3 * Math.abs(i - 0.5) - 0.1, 1.5, 1.2]);
+    keys.push([4.5, 2, 6, 1.2], [0.5, 2, 1.6, 1.2], [12.9, 2, 1.6, 1.2]);
+    const mx = (W - kw) / 2, back = Math.min(0.011, (D - kd) * 0.3);
+    return { u, kw, kd, keys, x0: -W / 2 + mx, z0: -D + back, home: new V3(0, 0, -D + back + 1 * u) };
+  }
+  if (S.style === 'num' || S.style === 'half') { // a separate number pad, or one half of a split keyboard (its keys in straight columns, two thumb keys under them)
+    const num = S.style === 'num', cols = num ? 4 : 6.5, nr = 5, u = Math.min(0.01905, (W - 0.012) / cols, (D - 0.016) / nr), kw = cols * u, kd = nr * u, keys = [];
+    if (num) { for (const r of [0, 1, 2, 3]) for (let c = 0; c < (r ? 3 : 4); c++) keys.push([c, r, 1, 1]); keys.push([0, 4, 2, 1], [2, 4, 1, 1], [3, 1, 1, 2], [3, 3, 1, 2]); }
+    else { for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) keys.push([c + 0.25 * (r % 2), r, 1, 1]); keys.push([3, 4, 1.5, 1], [4.6, 4, 1.5, 1]); }
+    const mx = (W - kw) / 2, back = Math.min(0.011, (D - kd) * 0.56);
+    return { u, kw, kd, keys, x0: -W / 2 + mx, z0: -D + back, home: new V3(0, 0, -D + back + 2.5 * u) };
+  }
   const pad = S.style !== 'tkl', cols = pad ? 22.5 : 18.25, u = Math.min(0.01905, (W - 0.012) / cols, (D - 0.016) / 6.25), kw = cols * u, kd = 6.25 * u, keys = [];
   const row = (r, x0, ws) => { let x = x0; for (const w of ws) { if (w > 0) keys.push([x, r, w, 1]); x += Math.abs(w); } }; // a negative width is a gap
   row(0, 0, [1, -1, 1, 1, 1, 1, -0.5, 1, 1, 1, 1, -0.5, 1, 1, 1, 1]); // Esc, F1-F12
@@ -1257,6 +1271,13 @@ function keyboardLayout(W, D) {
 }
 /* computer keyboard: a low case rising toward the back at a typing angle, its blank keycaps on a darker plate inside a narrow frame */
 function keyboardGeo(group, W, D, H) {
+  if (S.style === 'sep' || S.style === 'split') { // in pieces: the main board with its number pad apart on the right, or two halves well apart (a stenographer's board), each built as a keyboard of its own and set in place
+    const sep = S.style === 'sep', k = W / (sep ? 0.49 : 0.46), parts = sep ? [['tkl', 0.36 * k, -W / 2 + 0.18 * k, 0], ['num', 0.09 * k, W / 2 - 0.045 * k, 0]] : [['half', 0.17 * k, -W / 2 + 0.085 * k, deg(10)], ['half', 0.17 * k, W / 2 - 0.085 * k, -deg(10)]], st = S.style; let kb = null;
+    for (const [ps, pw, px, ry] of parts) { const g = new THREE.Group(); S.style = ps; try { keyboardGeo(g, pw, D, H); } finally { S.style = st; }
+      const M = new THREE.Matrix4().makeTranslation(px, 0, -D / 2).multiply(new THREE.Matrix4().makeRotationY(ry)).multiply(new THREE.Matrix4().makeTranslation(0, 0, D / 2));
+      for (const m of [...g.children]) { m.geometry.applyMatrix4(M); group.add(m); }
+      if (!kb || ps === 'tkl') kb = { home: g.userData.keyboard.home.clone().applyMatrix4(M), top: g.userData.keyboard.top }; }
+    if (!sep) kb.home.x = 0; group.userData.keyboard = kb; return; }
   const own = (geo, mat) => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; m.userData.own = true; group.add(m); return m; };
   const L = keyboardLayout(W, D), u = L.u, capH = clamp(H * 0.27, 0.004, 0.0095), hb = Math.max(0.008, H - capH * 0.92), bev = 0.0025, rr = 0.004, span = D - 2 * (bev + rr); // the case: its top from hf at the front up to hb at the back
   const tilt = Math.max(0, Math.min(Math.atan((hb - 0.006) / span), deg(7))), hf = hb - span * Math.tan(tilt), topY = (z) => hf + (-z - bev - rr) * Math.tan(tilt), sh = new THREE.Shape(); // its side profile: z back (0 front, D back), y up
@@ -1268,6 +1289,9 @@ function keyboardGeo(group, W, D, H) {
   const caps = [], gap = 0.065 * u;
   for (const [x, r, w, h] of L.keys) { const cw = w * u - gap, cd = h * u - gap, cz = L.z0 + (r + h / 2) * u; caps.push([plateGeo(cw, cd, capH + 0.002, Math.min(0.0018, cw / 4), Math.min(0.0013, capH * 0.2), 2).applyMatrix4(ON_DECK).translate(0, -0.002, cd / 2), new THREE.Matrix4().makeRotationX(tilt).setPosition(L.x0 + (x + w / 2) * u, topY(cz), cz)]); } // each cap stands a little sunk in the plate
   own(mergeGeo(caps), mats.trim);
+  if (S.style === 'braille') { const n = 20, cw = (W - 0.04) / n, z = -0.014, pin = [], dot = new THREE.SphereGeometry(0.0007, 6, 4); own(new RoundedBoxGeometry(W - 0.03, 0.002, 0.016, 2, 0.002).translate(0, topY(z) + 0.0005, z), mats.pad); // a refreshable braille line along the front: twenty cells of raised pins
+    for (let c = 0; c < n; c++) for (let r = 0; r < 4; r++) for (let k2 = 0; k2 < 2; k2++) if ((c * 7 + r * 3 + k2 * 5) % 3) pin.push([dot.clone(), new THREE.Matrix4().makeTranslation(-W / 2 + 0.02 + (c + 0.5) * cw + (k2 - 0.5) * 0.0025, topY(z) + 0.0016, z + (r - 1.5) * 0.0025)]);
+    own(mergeGeo(pin), mats.trim); }
   const hz = L.home.z; group.userData.keyboard = { home: new V3(L.home.x, topY(hz) + capH, hz), top: hb + capH };
 }
 /* a soft rounded-rectangle outline (superellipse) w across and h tall, centred; between y0 and y1 only when cut */
@@ -2930,6 +2954,7 @@ function buildProduct() {
   if (S.shape === 'box' && dv('mat') && dv('mat') !== 'solid' && detSpec().some((x) => x === MAT_ROW || (x.k === 'mat' && x.opts === MAT_ROW.opts))) { // a material picked for a product whose shape was built in the plain product colour: its body takes it
     const pm = propMat(); let has = false; holder.traverse((o) => { if (o.isMesh && o.material === pm) has = true; });
     if (pm && !has) holder.traverse((o) => { if (o.isMesh && o.material === mats.foam && !o.userData.keepCol) { o.material = pm; has = true; } });
+    if (pm && !has) { const hx = mats.foam.color.getHex(); holder.traverse((o) => { const m = o.material; if (o.isMesh && m && !Array.isArray(m) && !o.userData.keepCol && !m.transparent && !m.map && m.color && m.color.getHex() === hx) { o.material = pm; has = true; } }); } // its body in a tuned copy of the product colour (a shinier riser, a satin shell): the material goes where the colour goes, not to some other part
     if (pm && !has) { // built in its own colours (a cast-iron kettlebell, a silicone brush, a tape roll): the material goes to the part that makes up most of it, by size
       const vol = new Map(), bx = new THREE.Box3(), sz = new V3(); holder.updateMatrixWorld(true);
       holder.traverse((o) => { const m = o.material; if (!o.isMesh || !m || Array.isArray(m) || o.userData.keepCol || m.transparent || (m.emissive && m.emissiveIntensity > 0.05 && m.emissive.getHex() !== 0) || m.map) return; bx.setFromObject(o).getSize(sz); vol.set(m, (vol.get(m) || 0) + sz.x * sz.y * sz.z); });
@@ -5214,6 +5239,20 @@ function loungeFrame(W, D, H) {
 /* a car seat: a bucket with side bolsters, the backrest reclined, a headrest on two posts that slides up and tilts; on rails as in a car,
    or up on a mobility scooter's deck with four wheels and a tiller */
 function carseatGeo(group, W, D, H, M) {
+  if (dv('kid') === 'on' && !carseatGeo.in) { // a child's car seat set on the car's seat: the car seat built lower and a little back in grey, the child seat on its cushion in the product colour, its seat at H
+    const KH = 0.11, sub = new THREE.Group(); sub.position.set(0, -KH, -0.07); group.add(sub); carseatGeo.in = true; try { carseatGeo(sub, W, D, H, new THREE.MeshStandardMaterial({ color: 0x4a4d52, roughness: 0.9 })); } finally { carseatGeo.in = false; }
+    const own = meshIn(group), f = carseatFrame(W, D, H), dark = new THREE.MeshStandardMaterial({ color: 0x222326, roughness: 0.7 }), pad = new THREE.MeshStandardMaterial({ color: 0x3c3f45, roughness: 0.95 }), sd = D - 0.16, sz = -0.06 - sd / 2, sw = Math.min(0.44, W - 0.08);
+    const rb = (g, w, h, d, x, y, z, m, r = 0.02) => g(new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2, h / 2, d / 2) * 0.98).translate(x, y, z), m);
+    rb(own, sw * 0.9, KH - 0.03, sd, 0, H - KH + (KH - 0.03) / 2, sz, dark, 0.03); // the base on the car cushion
+    rb(own, sw, 0.04, sd, 0, H - 0.02, sz, M); rb(own, sw - 0.06, 0.012, sd - 0.04, 0, H + 0.004, sz + 0.01, pad, 0.006); // the seat shell and its padded insert
+    for (const s of [-1, 1]) rb(own, 0.035, 0.14, sd, s * (sw / 2 + 0.012), H + 0.05, sz, M); // its low side walls
+    own(new THREE.CylinderGeometry(0.008, 0.008, 0.12, 10).rotateZ(Math.PI / 2).translate(0, H - KH + 0.03, -D + 0.08), steel); // the ISOFIX bar back into the seat bight
+    const bk = new THREE.Group(); bk.position.copy(f.piv).add(new V3(0, 0.02, 0)); bk.rotation.x = -f.rec; group.add(bk); const bo = meshIn(bk); // the back, at the angle the child leans at
+    rb(bo, sw, 0.72, 0.04, 0, 0.36, 0.02, M); rb(bo, sw - 0.08, 0.6, 0.014, 0, 0.34, 0.045, pad, 0.008); // the back shell and its pad
+    for (const s of [-1, 1]) { rb(bo, 0.04, 0.42, 0.16, s * (sw / 2 - 0.005), 0.25, 0.09, M, 0.018); rb(bo, 0.03, 0.2, 0.15, s * (sw / 2 - 0.02), 0.6, 0.08, M, 0.014); } // the side wings, the head wings
+    for (const s of [-1, 1]) own(cylAt(new V3(s * 0.06, 0, 0).applyEuler(bk.rotation).add(bk.position).add(new V3(0, 0.42 * Math.cos(bk.rotation.x), 0.42 * Math.sin(-bk.rotation.x) + 0.06)), new V3(0, H + 0.02, sz + sd / 2 - 0.12), 0.006), dark); // the harness straps, shoulders to the buckle
+    rb(own, 0.04, 0.02, 0.05, 0, H + 0.02, sz + sd / 2 - 0.12, dark, 0.005); // the buckle
+    return; }
   const own = meshIn(group), f = carseatFrame(W, D, H), dark = new THREE.MeshStandardMaterial({ color: 0x2a2b2d, roughness: 0.6 }), fm = frameMat(dark), sd = D - 0.1, sz = -0.02 - sd / 2, iw = W * 0.6, bw = (W - iw) / 2;
   const rb = (w, h, d, x, y, z, m, r = 0.025) => own(new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2, h / 2, d / 2) * 0.98).translate(x, y, z), m);
   rb(iw, 0.09, sd, 0, H - 0.045, sz, M); // the seat cushion

@@ -71,6 +71,7 @@ const PRESETS = {
   heaterS: { name: '석유 난로', en: 'Kerosene stove', shape: 'box', look: 'heater', style: 'stove', w: 450, d: 450, h: 550, place: 'floor', face: 'top', ctrl: 550, action: 'press', noCtrl: true, noHand: true }, // a round convection one
   dehum: { name: '제습기', en: 'Dehumidifier', shape: 'box', look: 'dehum', w: 360, d: 260, h: 560, place: 'floor', face: 'top', ctrl: 560, action: 'press', noHand: true }, // a 16-litre-a-day home one, on casters
   air: { name: '공기청정기', en: 'Air purifier', shape: 'box', look: 'airpurifier', w: 300, d: 300, h: 720, place: 'floor', face: 'top', ctrl: 720, action: 'press', noHand: true },
+  airP: { name: '휴대용 소형 공기청정기', en: 'Portable air purifier', shape: 'box', look: 'airpurifier', w: 110, d: 110, h: 190, place: 'table', face: 'top', ctrl: 190, action: 'press', noHand: true, det: { form: 'cyl' } }, // a desk or car-cup-holder size column
   umbrella: { name: '접이식 우산', en: 'Folding umbrella', shape: 'cyl', look: 'umbrella', w: 60, d: 60, h: 280, place: 'hand', face: 'front', ctrl: 50, action: 'press', noCtrl: true }, // folded and strapped, the handle at the bottom
   umbrellaL: { name: '장우산', en: 'Long umbrella', shape: 'box', look: 'umbrellaL', w: 130, d: 70, h: 900, place: 'floor', face: 'top', ctrl: 890, action: 'press' }, // furled, stood on its tip; the J of the handle at the top (ctrl)
   cane: { name: '지팡이', en: 'Walking cane', shape: 'box', look: 'cane', w: 120, d: 30, h: 860, place: 'floor', face: 'top', ctrl: 860, action: 'press' }, // the handle's height is the control
@@ -96,6 +97,9 @@ const PRESETS = {
   macbook17: { name: '노트북 17인치', en: 'Laptop 17"', shape: 'laptop', w: 383, d: 260, h: 19, place: 'table', face: 'top', ctrl: 11, action: 'press', posture: 'sit', noHand: true }, // opens on the table
   keyboard: { name: '키보드 풀배열', en: 'Keyboard, full size', shape: 'box', look: 'keyboard', style: 'full', w: 440, d: 135, h: 35, place: 'desk', face: 'top', ctrl: 25, action: 'press', posture: 'sit', noHand: true }, // with the number pad; typed on at the desk
   keyboardTkl: { name: '키보드 텐키리스', en: 'Keyboard, tenkeyless', shape: 'box', look: 'keyboard', style: 'tkl', w: 360, d: 135, h: 35, place: 'desk', face: 'top', ctrl: 25, action: 'press', posture: 'sit', noHand: true }, // no number pad
+  keyboardSep: { name: '키보드 텐키 분리형', en: 'Keyboard with separate number pad', shape: 'box', look: 'keyboard', style: 'sep', w: 490, d: 135, h: 35, place: 'desk', face: 'top', ctrl: 25, action: 'press', posture: 'sit', noHand: true }, // a tenkeyless board, the number pad its own unit on the right
+  keyboardSplit: { name: '분리형 키보드 (속기용)', en: 'Split keyboard (stenography)', shape: 'box', look: 'keyboard', style: 'split', w: 460, d: 125, h: 30, place: 'desk', face: 'top', ctrl: 25, action: 'press', posture: 'sit', noHand: true }, // two halves set apart and turned in, keys in straight columns, thumb keys under them
+  keyboardBr: { name: '점자 키보드', en: 'Braille keyboard', shape: 'box', look: 'keyboard', style: 'braille', w: 300, d: 130, h: 35, place: 'desk', face: 'top', ctrl: 25, action: 'press', posture: 'sit', noHand: true }, // six dot keys and a space key, a 20-cell braille line along the front
   mouseG: { name: '게이밍 마우스', en: 'Gaming mouse', shape: 'box', look: 'mouse', style: 'gaming', w: 63, d: 125, h: 40, place: 'desk', ctrl: 40, posture: 'sit' }, // a right-handed gaming mouse, held (no control to press), its hump toward the back, two thumb buttons
   mouseV: { name: '버티컬 마우스', en: 'Vertical mouse', shape: 'box', look: 'mouse', style: 'vertical', w: 75, d: 110, h: 72, place: 'desk', ctrl: 72, posture: 'sit' }, // held in a handshake: the grip face leans at a set angle
   tv32: { name: 'TV 32인치', en: 'TV 32"', shape: 'box', look: 'tv', w: 724, d: 60, h: 414, place: 'wall', face: 'front', ctrl: 207, action: 'press', noCtrl: true, noHand: true, diag: 32 },
@@ -821,6 +825,7 @@ const PRESETS = {
   toilet: FURN({ name: '변기', en: 'Toilet', shape: 'chair', style: 'toilet', w: 380, d: 700, h: 410 }), // H is the seat's top
   infseat: { name: '아기 카시트', en: 'Infant car seat', shape: 'box', look: 'infseat', w: 660, d: 440, h: 570, place: 'floor', face: 'front', ctrl: 1000, action: 'press' }, // a rear-facing infant carrier on its base, installed on a car's rear bench, a baby strapped in (hidden with the support)
   carseat: FURN({ name: '카시트', en: 'Car seat', shape: 'chair', style: 'carseat', w: 540, d: 600, h: 300 }), // H is the cushion's top: low as in a car, or on a wheeled base (a mobility scooter's seat)
+  carseatK: FURN({ name: '어린이 카시트', en: "Child's car seat", shape: 'chair', style: 'carseat', det: { kid: 'on' }, persona: 'child', w: 540, d: 600, h: 410 }), // a child's seat on the car's seat: its own seat about 110 mm up on the cushion, wings round the head, a harness
   ecart: FURN({ name: '전동카트 (스쿠터)', en: 'Mobility scooter', shape: 'chair', style: 'carseat', det: { wheels: 'on', _wh: 'on' }, w: 540, d: 600, h: 520 }), // the same seat up on a wheeled scooter deck with a tiller
   lounge: FURN({ name: '라운지 체어', en: 'Lounge chair', shape: 'chair', style: 'lounge', w: 840, d: 840, h: 390 }), // plywood shells, leather cushions, a swivel base, an ottoman; H is the seat's front
   bike: FURN({ name: '자전거', en: 'Bicycle', shape: 'chair', style: 'bike', w: 600, d: 1720, h: 820 }),
@@ -841,7 +846,7 @@ const FAMILIES = {
   stretch: { ko: '들것', en: 'Stretchers', sizes: [['stretchP', '접이식', 'Folding'], ['stretchT', '이동식 카트', 'Trolley']] },
   carebed: { ko: '간병 침대', en: 'Care beds', sizes: [['mbedC', '환자용 전동침대', 'Electric care bed'], ['gbed', '보호자 간이침대', "Caregiver's cot"]] },
   streetbin: { ko: '거리 쓰레기통', en: 'Street bins', sizes: [['ausbin', '발판 2구', 'Pedal pair'], ['hoodbin', '후드형', 'Hooded']] },
-  pubbin: { ko: '쓰레기 배출', en: 'Waste points', sizes: [['recycle', '분리수거함', 'Recycling bins'], ['foodrfid', '음식물 종량기', 'Food-waste RFID'], ['binchute', '빈슈트 투입구', 'Bin chute']] },
+  pubbin: { ko: '쓰레기 배출', en: 'Waste points', sizes: [['binchute', '빈슈트 투입구', 'Bin chute'], ['recycle', '분리수거함', 'Recycling bins'], ['foodrfid', '음식물 종량기', 'Food-waste RFID']] },
   stickvac: { ko: '무선 청소기', en: 'Stick vacuum', sizes: [['stickvac', '스틱', 'Stick'], ['stickvacH', '핸디 (봉 분리)', 'Handheld'], ['stickvacS', '청정스테이션', 'With station'], ['stickvacR', '원형 스테이션', 'Round station']] },
   shovel: { ko: '삽', en: 'Shovel', sizes: [['shovel', '삽', 'Digging'], ['shovelS', '눈삽', 'Snow']] },
   mop: { ko: '대걸레', en: 'Mop', sizes: [['mop', '실 대걸레', 'String'], ['mopF', '밀대', 'Flat']] },
@@ -854,7 +859,8 @@ const FAMILIES = {
   display: { ko: '진열대', en: 'Display stand', sizes: [['dispW', '벽면 조명', 'Lit wall'], ['dispM', '메탈 메쉬', 'Steel mesh'], ['dispC', '잡지 칸', 'Cubbies'], ['dispE', '잡지꽂이', 'Magazine stand'], ['dispA', '아크릴 벽걸이', 'Clear pockets']] },
   parcel: { ko: '택배박스', en: 'Parcel box', last: 'parcel4', sizes: [['parcel1', '1호', 'No.1'], ['parcel2', '2호', 'No.2'], ['parcel3', '3호', 'No.3'], ['parcel4', '4호', 'No.4'], ['parcel5', '5호', 'No.5'], ['parcel6', '6호', 'No.6'], ['parcel7', '7호', 'No.7']] },
   laptop: { ko: '노트북', en: 'Laptop', sizes: [['macbook', '13인치', '13"'], ['macbook15', '15인치', '15"'], ['macbook17', '17인치', '17"']] },
-  keyboard: { ko: '키보드', en: 'Keyboard', sizes: [['keyboard', '풀배열', 'Full size'], ['keyboardTkl', '텐키리스', 'Tenkeyless']] },
+  air: { ko: '공기청정기', en: 'Air purifiers', sizes: [['air', '스탠드형', 'Floor'], ['airP', '휴대용 소형', 'Portable']] },
+  keyboard: { ko: '키보드', en: 'Keyboard', sizes: [['keyboard', '풀배열', 'Full size'], ['keyboardTkl', '텐키리스', 'Tenkeyless'], ['keyboardSep', '텐키 분리형', 'Separate number pad'], ['keyboardSplit', '좌우 분리형 (속기용)', 'Split (stenography)'], ['keyboardBr', '점자 키보드', 'Braille keyboard']] },
   helmetF: { ko: '헬멧', en: 'Helmet', sizes: [['helmet', '헬멧', 'Helmet'], ['hardhat', '안전모', 'Hard hat']] },
   earF: { ko: '이어폰', en: 'Earphones', sizes: [['airbuds', '무선 이어버드', 'Wireless earbuds'], ['boneph', '골전도', 'Bone-conduction'], ['earhook', '귀걸이형', 'Ear-hook'], ['earbud', '줄이어폰', 'Wired'], ['earpiece', '수신용 이어피스', 'Receive-only earpiece']] },
   micF: { ko: '착용 마이크', en: 'Wearable mic', sizes: [['pinmic', '핀마이크', 'Lavalier'], ['clipmic', '무선 클립', 'Clip-on'], ['headset', '이어마이크', 'Ear-set']] },
@@ -881,8 +887,8 @@ const FAMILIES = {
   lighter: { ko: '라이터', en: 'Lighter', sizes: [['lighterC', '점화기', 'Candle'], ['lighter', '일회용', 'Disposable'], ['lighterF', '플립형', 'Flip-top']] },
   vape: { ko: '전자담배', en: 'E-cigarette', sizes: [['vapePod', '팟형', 'Pod'], ['vapeStick', '스틱형', 'Stick']] },
   tool: { ko: '공구', en: 'Hand tools', sizes: [['toolDriver', '드라이버', 'Screwdriver'], ['toolHammer', '망치', 'Hammer'], ['toolSaw', '톱', 'Saw'], ['toolNipper', '니퍼', 'Nippers'], ['toolSand', '사포', 'Sanding'], ['toolGrinder', '그라인더', 'Grinder']] },
-  dbell: { ko: '덤벨', en: 'Dumbbell', sizes: [['dbell2', '2kg', '2 kg'], ['dbell5', '5kg', '5 kg'], ['dbell10', '10kg', '10 kg']] },
-  kbell: { ko: '케틀벨', en: 'Kettlebell', sizes: [['kbell8', '8kg', '8 kg'], ['kbell16', '16kg', '16 kg'], ['kbell24', '24kg', '24 kg']] },
+  dbell: { ko: '덤벨·케틀벨', en: 'Dumbbells & kettlebells', sizes: [['dbell2', '덤벨 2kg', 'Dumbbell 2 kg'], ['dbell5', '덤벨 5kg', 'Dumbbell 5 kg'], ['dbell10', '덤벨 10kg', 'Dumbbell 10 kg'], ['kbell8', '케틀벨 8kg', 'Kettlebell 8 kg'], ['kbell16', '케틀벨 16kg', 'Kettlebell 16 kg'], ['kbell24', '케틀벨 24kg', 'Kettlebell 24 kg']] },
+  transit: { ko: '버스·지하철 손잡이', en: 'Bus & subway grips', sizes: [['busbell', '버스 하차벨', 'Bus stop bell'], ['strap', '지하철 손잡이', 'Subway hand strap']] },
   aclock: { ko: '시계', en: 'Clocks', sizes: [['aclockB', '자명종 (벨)', 'Twin-bell alarm'], ['aclockD', '디지털 알람', 'Digital alarm'], ['wclockR', '벽시계 원형', 'Wall, round'], ['wclockS', '벽시계 사각', 'Wall, square']] },
   mbrush: { ko: '메이크업 브러시', en: 'Makeup brush', sizes: [['mbrushP', '파우더', 'Powder'], ['mbrushK', '카부키', 'Kabuki'], ['mbrushE', '아이섀도', 'Eyeshadow'], ['cleanser', '클렌징', 'Cleansing']] },
   qtumb: { ko: '손잡이 텀블러', en: 'Handled tumbler', sizes: [['qtumbM', '890ml', '30 oz'], ['qtumbL', '1.2L', '40 oz']] },
@@ -906,7 +912,7 @@ const FAMILIES = {
   hairiron: { ko: '고데기', en: 'Hair iron', sizes: [['hairironF', '판형', 'Straightener'], ['hairironC', '봉형', 'Curling']] },
   lockbox: { ko: '밀폐용기', en: 'Food container', last: 'lockboxM', sizes: [['lockboxS', '소', 'Small'], ['lockboxM', '중', 'Medium'], ['lockboxL', '대', 'Large']] },
   induct: { ko: '휴대용 인덕션', en: 'Portable induction', sizes: [['induct1', '1구', '1 zone'], ['induct2', '2구', '2 zones'], ['inductR', '원형', 'Round']] },
-  carseat: { ko: '카시트', en: 'Car seat', sizes: [['carseat', '자동차 좌석', 'Car seat'], ['infseat', '아기 카시트', 'Infant seat']] },
+  carseat: { ko: '카시트', en: 'Car seat', sizes: [['carseat', '자동차 좌석', 'Car seat'], ['carseatK', '어린이 카시트', "Child's seat"], ['infseat', '아기 카시트', 'Infant seat']] },
   stroller: { ko: '유모차', en: 'Stroller', sizes: [['stroller', '유모차', 'Baby'], ['petstroller', '개모차', 'Pet']] },
   cattower: { ko: '캣타워', en: 'Cat tree', sizes: [['cattowerS', '소형', 'Small'], ['cattowerM', '중형', 'Medium'], ['cattowerL', '대형', 'Large']] },
   heater: { ko: '난로·라디에이터', en: 'Heaters', sizes: [['heaterO', '오일 라디에이터', 'Oil radiator'], ['heaterC', '라디에이터', 'Column radiator'], ['heaterS', '석유 난로', 'Kerosene stove']] },
@@ -1037,9 +1043,9 @@ ALIAS.mug = [...(ALIAS.mug || []), '컵', 'cup', '머그']; // a plain 'cup' mea
 const PRESET_GROUPS = [
   [['오브젝트', 'Objects'], ['cube', 'cyl', 'sphere', 'snowman', 'cone', 'trap', 'plate', 'disc', 'plinthp']],
   [['목업', 'Mockups'], ['fam:paper', 'card', 'photocard', 'fam:instphoto', 'brochure', 'clipboard', 'fam:book', 'binder', 'fam:pillow', 'frame', 'aboard', 'signstand', 'banner', 'fam:sign', 'fam:wbanner', 'tube', 'pump', 'cream', 'cushion', 'fam:shadow', 'fam:carton', 'fam:giftbox', 'fam:rbox', 'dripbag', 'lipstick', 'spray', 'shopbag', 'fam:vitrine', 'fam:showcase']],
-  [['전자제품', 'Electronics'], ['fam:phone', 'fam:fold', 'flip', 'folderph', 'slidephone', 'fam:tablet', 'fam:laptop', 'fam:monitor', 'fam:tv', 'fam:keyboard', 'fam:mouse', 'fam:pentab', 'pctower', 'fam:printer3d', 'fam:charger', 'fam:pbank', 'fam:gadget', 'fam:aispeaker', 'fam:projector', 'fam:camera', 'dslr']],
+  [['전자제품', 'Electronics'], ['fam:phone', 'fam:fold', 'flip', 'folderph', 'slidephone', 'fam:tablet', 'fam:laptop', 'fam:monitor', 'fam:tv', 'fam:keyboard', 'fam:mouse', 'fam:pentab', 'armrest', 'pctower', 'fam:printer3d', 'fam:charger', 'fam:pbank', 'fam:gadget', 'fam:aispeaker', 'fam:projector', 'fam:camera', 'dslr']],
   [['게임·음악', 'Games & music'], ['retropc', 'gameboy', 'gameswitch', 'epiano', 'mic', 'fam:djF', 'turntable', 'fam:cdplayer', 'fam:speaker', 'fam:hifi', 'fam:sbar', 'radio', 'walkie', 'lightstick']],
-  [['생활 제품', 'Appliances'], ['air', 'humidifier', 'dehum', 'fam:heater', 'purifier', 'coffee', 'fam:robot', 'fam:stickvac', 'fam:washer', 'washerT', 'fridge', 'fam:styler', 'standac', 'wallac', 'winac', 'bin', 'fam:dryer', 'fam:hairiron', 'fam:comb', 'fam:mbrush', 'fam:hmirror', 'dmirror', 'fam:strip']],
+  [['생활 제품', 'Appliances'], ['fam:air', 'humidifier', 'dehum', 'fam:heater', 'purifier', 'coffee', 'fam:robot', 'fam:stickvac', 'fam:washer', 'washerT', 'fridge', 'fam:styler', 'standac', 'wallac', 'winac', 'bin', 'fam:dryer', 'fam:hairiron', 'fam:comb', 'fam:mbrush', 'fam:hmirror', 'dmirror', 'fam:strip']],
   [['주방·식기', 'Kitchen & tableware'], ['tumbler', 'fam:qtumb', 'tocup', 'beer', 'fam:beercan', 'pet', 'fam:mugs', 'glass', 'fam:dglass', 'fam:cakedome', 'dish', 'bowl', 'fam:cupn', 'fam:pcupF', 'jar', 'fam:induct', 'fam:pan', 'fam:potF', 'fam:sauce', 'steamer', 'spice', 'board', 'fam:knife', 'fam:ktools', 'fam:cutl', 'fam:lockbox', 'kettle', 'fam:coffeeF', 'fam:teaF', 'fam:blendF', 'fam:espresso', 'fam:airfry', 'microwave', 'fam:toaster', 'oven', 'ricecooker', 'fam:dishwash', 'sink', 'fam:fwaste']],
   [['조명', 'Lighting'], ['floorlamp', 'armlamp', 'tablelamp', 'tasklamp', 'mushroom', 'pendant', 'ledstrip', 'stagelight', 'fam:softbox']],
   [['가구', 'Furniture'], ['dining', 'living', 'floordesk', 'bar', 'stool', 'chair', 'foldchair', 'pstool', 'fam:sofa', 'lounge', 'beanbag', 'bed', 'pbed', 'fam:sbed', 'fam:mbed', 'overbed', 'bedtable', 'loft', 'crib', 'night', 'drawer', 'vanity', 'wardrobe', 'fam:changer', 'rackS', 'fam:rack', 'shoecab', 'ebench', 'shelf', 'wshelf', 'desk', 'standing', 'office', 'fam:bookcase', 'locker', 'fam:magrack', 'fam:display', 'fam:salonch', 'fmirror']],
@@ -1047,13 +1053,13 @@ const PRESET_GROUPS = [
   [['가방·수납', 'Bags & storage'], ['wallet', 'fam:pouch', 'ecobag', 'hobo', 'fam:crossH', 'fam:brief', 'backpack', 'fam:luggage', 'shoptrolley', 'cart', 'wagon', 'boxcart', 'handtruck', 'trolley', 'crate', 'fam:parcel']],
   [['욕실', 'Bathroom'], ['fam:wc', 'basin', 'fam:shower', 'showerbooth', 'fam:tub', 'fspa', 'fam:sauna', 'fam:bathshelf', 'fam:ebrush', 'fam:shaver', 'fam:troll', 'fam:tissue', 'fam:broom', 'fam:mop', 'fam:squeegee', 'fam:babybath']],
   [['홈·소품', 'Home & objects'], ['tray', 'fam:livingbox', 'fam:cooler', 'fam:safe', 'fam:plant', 'fam:rose', 'fam:aclock', 'fam:doorhook', 'fam:umb', 'fam:ustand', 'bugzap', 'fam:iron', 'perfume', 'fam:lighter', 'fam:vape', 'candle', 'hfan', 'trophy', 'fam:bell', 'teddy', 'chime']],
-  [['아웃도어', 'Outdoor'], ['patio', 'sunbed', 'campchair', 'tent', 'fam:bbq', 'bench', 'fam:pubbin', 'fam:streetbin', 'fam:wheelie', 'phonebooth', 'fam:ladder']],
+  [['아웃도어', 'Outdoor'], ['patio', 'sunbed', 'campchair', 'tent', 'fam:bbq', 'bench', 'fam:pubbin', 'fam:streetbin', 'fam:wheelie', 'fam:ladder']],
   [['동물', 'Animals'], ['fam:dogs', 'fam:cats', 'fam:farm']],
   [['펫', 'Pets'], ['petcarrier', 'fam:pethouse', 'fam:petbowl', 'fam:cattower', 'fam:scratch', 'fam:litter', 'fam:cratew', 'feeder', 'petfount', 'fam:hamster', 'fam:birdcage', 'fam:dogstep', 'fam:fishtank']],
   [['문구·사무', 'Stationery & office'], ['fam:notebook', 'pencase', 'fam:postit', 'fam:penhold', 'cardhold', 'nameplate', 'calc', 'bookstand', 'magnif', 'fam:tapeR', 'fam:tapeF', 'fam:glue', 'fam:ruler', 'tmeas', 'scissors', 'fam:cutter', 'fam:calendar', 'fam:printer', 'fam:deskphone', 'easel', 'fam:wboard', 'fam:pscreen', 'fam:remote', 'fam:tool', 'fam:shovel']],
-  [['공공 시설', 'Public'], ['kiosk', 'pos', 'fam:cardterm', 'fam:ordertab', 'pager', 'atm', 'vending', 'parkpay', 'evcharger', 'fuelpump', 'checkout', 'booth', 'fam:banquet', 'sushi', 'mailbox', 'fam:cctv', 'extg', 'servebot', 'delivbot', 'conveyor', 'podium', 'strap', 'busbell', 'streetlight', 'fam:traffic']],
-  [['스포츠', 'Sports'], ['fam:sSoccer', 'track', 'fam:sBasket', 'fam:sTennis', 'fam:sBadm', 'fam:sPing', 'fam:sGolf', 'fam:sHockey', 'fam:sBowl', 'fam:sBase', 'fam:sBox', 'yogamat', 'fam:wbench', 'reformer', 'climb', 'jumprope', 'fam:hula', 'fam:dbell', 'fam:kbell', 'trekpole', 'fishrod', 'treadmill', 'stepmill', 'spinbike', 'pullup', 'barre', 'vault', 'hjump', 'pslide', 'fam:archery', 'fam:shoot', 'fam:swimring', 'fam:cheer', 'fam:pool']],
-  [['의료·건강', 'Medical & care'], ['massage', 'fam:carebed', 'fam:stretch', 'ivpole', 'fam:cast', 'fam:crutch', 'rollator', 'cane', 'fam:syringe', 'fam:thermo', 'bpm', 'gluco', 'pillbox', 'dental', 'optable', 'fam:lab', 'fam:bscale', 'armrest']],
+  [['공공 시설', 'Public'], ['kiosk', 'pos', 'fam:cardterm', 'fam:ordertab', 'pager', 'atm', 'vending', 'parkpay', 'evcharger', 'fuelpump', 'checkout', 'booth', 'phonebooth', 'fam:banquet', 'sushi', 'mailbox', 'fam:cctv', 'extg', 'servebot', 'delivbot', 'conveyor', 'podium', 'fam:transit', 'streetlight', 'fam:traffic']],
+  [['스포츠', 'Sports'], ['fam:sSoccer', 'track', 'fam:sBasket', 'fam:sTennis', 'fam:sBadm', 'fam:sPing', 'fam:sGolf', 'fam:sHockey', 'fam:sBowl', 'fam:sBox', 'fam:sBase', 'fam:cheer', 'yogamat', 'fam:wbench', 'reformer', 'climb', 'jumprope', 'fam:hula', 'fam:dbell', 'trekpole', 'fishrod', 'treadmill', 'stepmill', 'spinbike', 'pullup', 'barre', 'vault', 'hjump', 'pslide', 'fam:archery', 'fam:shoot', 'fam:swimring', 'fam:pool']],
+  [['의료·건강', 'Medical & care'], ['massage', 'fam:carebed', 'fam:stretch', 'ivpole', 'fam:cast', 'fam:crutch', 'rollator', 'cane', 'fam:syringe', 'fam:thermo', 'bpm', 'gluco', 'pillbox', 'dental', 'optable', 'fam:lab', 'fam:bscale']],
   [['건축', 'Architecture'], ['door', 'fam:arch', 'window', 'stairs', 'rail', 'doorlock', 'elevcall', 'thermoW', 'lightswitch']],
   [['탈것·이동', 'Getting around'], ['fam:bike', 'kick', 'scooter', 'jetski', 'yacht', 'skateboard', 'hoverboard', 'ski', 'fam:stroller', 'fam:carseat', 'ecart', 'swheel', 'fam:plane', 'theatre']],
 ];
