@@ -1698,3 +1698,4 @@ function utensilHold(HD, P) {
   if (st === 'chop') plan.lower = { tip: Tl, back: Tl.clone().addScaledVector(dl, -L) };
   return plan;
 }
+GRIP_LAYS.hbell = (W, D, H) => ({ hw: 0.03, hd: 0.03, hc: H - (H - Math.min(W, D) * 0.58) * 0.45 });

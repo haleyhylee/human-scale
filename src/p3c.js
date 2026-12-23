@@ -4337,7 +4337,8 @@ function evChargerGeo(group, W, D, H) {
   own(new THREE.BoxGeometry(W * 0.5, 0.012, 0.004).translate(0, sy - 0.11, 0.008), new THREE.MeshStandardMaterial({ color: 0x3ddc84, emissive: 0x3ddc84, emissiveIntensity: 0.7 })); // its status light
   own(new THREE.CylinderGeometry(0.03, 0.03, 0.006, 24).rotateX(Math.PI / 2).translate(0, sy - 0.07, 0.006), dark); // the card reader
   const hx = W / 2 + 0.035, hy = sy - 0.28; own(new RoundedBoxGeometry(0.07, 0.12, 0.09, 2, 0.015).translate(hx, hy, cz + 0.02), dark); own(new RoundedBoxGeometry(0.045, 0.16, 0.06, 2, 0.015).rotateX(0.35).translate(hx, hy + 0.08, cz + 0.035), dark); // the holster, the connector in it
-  own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(hx, hy - 0.02, cz + 0.02), new V3(hx + 0.08, hy - 0.4, cz + 0.06), new V3(hx + 0.02, 0.05, cz + 0.1), new V3(hx - 0.06, hy - 0.5, cz + 0.12), new V3(W / 2, hy - 0.2, cz - 0.02)]), 60, 0.013, 10), dark); // the cable
+  const ex = W / 2 + 0.012, ey = 0.42, ez = cz - D * 0.2; own(new THREE.CylinderGeometry(0.024, 0.028, 0.02, 20).rotateZ(Math.PI / 2).translate(W / 2 + 0.008, ey, ez), dark); // the cable gland on the side, low down
+  own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(hx, hy - 0.06, cz + 0.02), new V3(hx + 0.035, hy - 0.3, cz + 0.05), new V3(hx + 0.07, 0.2, cz + 0.06), new V3(hx + 0.06, 0.07, cz + 0.0), new V3(ex + 0.05, 0.12, ez - 0.02), new V3(ex + 0.03, 0.3, ez), new V3(ex, ey, ez)]), 80, 0.013, 10), dark); // the cable: down from the connector, a loop near the floor, back up into the gland; kept outside the body all the way
 }
 /* a fuel dispenser on its island: the price sign on top, the meter, a nozzle hung on each side by its hose */
 function fuelPumpGeo(group, W, D, H) {

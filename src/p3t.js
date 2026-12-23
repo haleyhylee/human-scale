@@ -613,3 +613,28 @@ function postitGeo(group, W, D, H) {
 }
 DETAIL.postit = [MAT_ROW];
 NEWK.add('postit'); NEWGEO.postit = postitGeo;
+/* bells. A desk call bell (the kind slapped in a card game or on a shop counter): a heavy round base, a shiny steel dome on a post, the plunger poking up through its top; Play presses it.
+   A handbell: a brass bell 8 cm across on a turned wooden handle, rung by shaking; Play swings the clapper inside */
+function dbellGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, R = Math.min(W, D) / 2, base = propMat(), chrome = new THREE.MeshStandardMaterial({ color: 0xf2f3f5, metalness: 0.75, roughness: 0.22, side: THREE.DoubleSide }), bh = 0.022, V2 = THREE.Vector2;
+  own(new THREE.LatheGeometry([new V2(0, 0), new V2(R - 0.004, 0), new V2(R, 0.004), new V2(R, bh - 0.006), new V2(R - 0.008, bh), new V2(0, bh)], 64).translate(0, 0, cz), base); // the base
+  own(new THREE.CylinderGeometry(R * 0.86, R * 0.86, 0.002, 48).translate(0, 0.001, cz), new THREE.MeshStandardMaterial({ color: 0x3a3b3d, roughness: 1 })); // the felt under it
+  own(new THREE.CylinderGeometry(0.006, 0.006, 0.02, 12).translate(0, bh + 0.008, cz), chrome); // the post
+  const dr = R * 0.9, dh = H - bh - 0.028, pts = []; for (let i = 0; i <= 16; i++) { const a = (i / 16) * Math.PI / 2; pts.push(new V2(Math.cos(a) * dr, Math.sin(a) * dh)); } pts.push(new V2(0.006, dh)); pts.reverse();
+  own(new THREE.LatheGeometry(pts, 64).translate(0, bh + 0.008, cz), chrome); // the dome, open underneath
+  own(new THREE.TorusGeometry(dr - 0.0015, 0.0018, 8, 64).rotateX(Math.PI / 2).translate(0, bh + 0.008, cz), chrome); // its rolled rim
+  const pl = new THREE.Group(); group.add(pl); const po = meshIn(pl); po(new THREE.CylinderGeometry(0.0035, 0.0035, 0.024, 12).translate(0, H - 0.012, cz), chrome); po(new THREE.SphereGeometry(0.0075, 16, 10).scale(1, 0.7, 1).translate(0, H - 0.003, cz), chrome); // the plunger and its knob
+  group.userData.ctrlPt = new V3(0, H, cz);
+  group.userData.canopy = { dur: 0.35, set: (e) => { pl.position.y = -0.006 * Math.sin(e * Math.PI); } }; // Play: one ding
+}
+function hbellGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, R = Math.min(W, D) / 2, brass = new THREE.MeshStandardMaterial({ color: 0xd4a640, metalness: 1, roughness: 0.22 }), wood = dv('mat') && dv('mat') !== 'solid' ? propMat() : new THREE.MeshStandardMaterial({ color: 0x6b3f22, roughness: 0.55 }), V2 = THREE.Vector2;
+  const bH = R * 1.15, pts = [new V2(R, 0), new V2(R * 1.02, 0.004), new V2(R * 0.92, bH * 0.18), new V2(R * 0.66, bH * 0.55), new V2(R * 0.58, bH * 0.85), new V2(R * 0.42, bH), new V2(0.008, bH + 0.004)];
+  own(new THREE.LatheGeometry(pts, 64).translate(0, 0, cz), brass); own(new THREE.TorusGeometry(R * 1.005, 0.003, 8, 64).rotateX(Math.PI / 2).translate(0, 0.003, cz), brass); // the bell, its lip
+  const hy = bH + 0.004, hL = H - hy, hp = [new V2(0.012, 0), new V2(0.016, 0.012), new V2(0.011, 0.03), new V2(0.013, hL * 0.45), new V2(0.015, hL * 0.75), new V2(0.013, hL - 0.018), new V2(0.017, hL - 0.008), new V2(0.001, hL)]; // the turned handle: a collar, a waist, the grip, a knob on top
+  own(new THREE.LatheGeometry(hp, 32).translate(0, hy, cz), wood); own(new THREE.CylinderGeometry(0.014, 0.014, 0.006, 24).translate(0, hy, cz), brass); // the handle and the brass ferrule
+  const cl = new THREE.Group(); cl.position.set(0, bH * 0.92, cz); group.add(cl); const co = meshIn(cl); co(new THREE.CylinderGeometry(0.002, 0.002, bH * 0.7, 8).translate(0, -bH * 0.35, 0), brass); co(new THREE.SphereGeometry(0.011, 14, 10).translate(0, -bH * 0.78, 0), brass); // the clapper on its wire
+  group.userData.canopy = { dur: 1.2, set: (e) => { cl.rotation.z = Math.sin(e * Math.PI * 6) * 0.45 * (1 - e * 0.4); } }; // Play: shaken, the clapper striking side to side
+}
+DETAIL.dbell = [MAT_ROW]; DETAIL.hbell = [MAT_ROW];
+NEWK.add('dbell'); NEWK.add('hbell'); NEWGEO.dbell = dbellGeo; NEWGEO.hbell = hbellGeo;
