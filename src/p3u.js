@@ -1128,7 +1128,7 @@ function swivelPhoneGeo(group, W, D, H) {
   const sw = W * 0.84, sh = Math.min(lh * 0.68, sw * 1.45), scr = userImgMat('screen', sw, sh) || screenLit();
   os(fitUV(new THREE.PlaneGeometry(sw, sh)).rotateX(Math.PI).translate(0, dy + lh * 0.06, -tp / 2 - 0.0007), scr); // the screen; turned over, it reads upright once open
   for (let i = 0; i < 5; i++) os(new THREE.BoxGeometry(W * 0.22, 0.0006, 0.0003).translate(0, dy - lh / 2 + 0.006 + i * 0.0012, -tp / 2 - 0.0007), dark); // the earpiece grille at the far end
-  const set = (e) => { const a = Math.min(1, e * 1.6), b = Math.max(0, (e - 0.62) / 0.38); lid.rotation.x = -deg(162) * a; swv.rotation.z = -Math.PI / 2 * (b * b * (3 - 2 * b)); }; group.userData.canopy = { set, dur: 1.3, afterReach: true }; set(typeof anim !== 'undefined' && anim.played ? 1 : 0); // Play: open like a folder, then the inner panel turns landscape
+  const set = (e) => { const a = Math.min(1, e * 1.6), b = Math.max(0, (e - 0.62) / 0.38); lid.rotation.x = -deg(162) * a; const q = b * b * (3 - 2 * b); swv.rotation.z = -Math.PI / 2 * q; swv.position.x = -dy * q; }; group.userData.canopy = { set, dur: 1.3, afterReach: true }; set(typeof anim !== 'undefined' && anim.played ? 1 : 0); // Play: open like a folder, then the inner panel turns landscape, sliding over as it turns so it ends centred over the arm, its top edge on the arm's end
 }
 DETAIL.folderph = [{ k: 'swivel', ko: '종류', en: 'Type', opts: [['on', '가로본능 (회전)', 'Swivel'], ['off', '일반 폴더', 'Classic']], def: 'on' }, MAT_ROW];
 NEWK.add('folderph'); NEWGEO.folderph = folderphGeo;
