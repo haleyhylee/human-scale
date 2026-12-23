@@ -1074,7 +1074,7 @@ function slidephoneGeo(group, W, D, H) { // closed in the hand: the screen half 
   const top = new THREE.Group(); group.add(top); const ot = meshIn(top); // the screen half: it slides
   ot(new RoundedBoxGeometry(W, H, D * 0.5, 4, 0.006).translate(0, H / 2, cz + sf * D * 0.25), mats.foam);
   const sw = W * 0.84, sh = H * 0.56, fz = cz + sf * D * 0.5 + sf * 0.0005;
-  const scr = userImgMat('screen', sw, sh) || new THREE.MeshBasicMaterial({ map: texOnce('slideScr', 128, 160, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#1d3b66'); g.addColorStop(1, '#4f8fc9'); x.fillStyle = g; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.font = '600 30px sans-serif'; x.textAlign = 'center'; x.fillText('12:30', w / 2, 60); x.font = '400 14px sans-serif'; x.fillText('MON 22 DEC', w / 2, 84); x.fillRect(0, 0, w, 12); x.fillStyle = '#1d3b66'; x.fillRect(4, 3, 40, 6); }) });
+  const scr = userImgMat('screen', sw, sh) || screenLit();
   ot(fitUV(new THREE.PlaneGeometry(sw, sh)).rotateY(sf < 0 ? Math.PI : 0).translate(0, H * 0.58, fz), scr); // the screen (your image, if you gave one)
   ot(new THREE.BoxGeometry(W * 0.22, 0.0015, 0.001).translate(0, H * 0.93, fz), dark); // the earpiece slot
   phoneNav(ot, key, W, H * 0.17, fz, ((sl * 0.8) / 4) * 0.7, 0.0014); // under the screen: the d-pad and menu keys, as tall as the keypad keys
@@ -1093,15 +1093,17 @@ function folderphGeo(group, W, D, H) {
   ol(new RoundedBoxGeometry(W, lh, t, 4, 0.006).translate(0, -lh / 2, t / 2), mats.foam);
   const os = Math.min(W * 0.5, lh * 0.32); // outside: the little square screen, and the camera over it
   ol(new RoundedBoxGeometry(os + 0.004, os + 0.004, 0.0012, 2, 0.001).translate(0, -lh * 0.4, t + 0.0003), dark);
-  ol(new THREE.PlaneGeometry(os * 0.86, os * 0.86).translate(0, -lh * 0.4, t + 0.001), new THREE.MeshBasicMaterial({ map: texOnce('folderOut', 64, 64, (x, w, h) => { x.fillStyle = '#101418'; x.fillRect(0, 0, w, h); x.fillStyle = '#9fd4ff'; x.font = '600 17px sans-serif'; x.textAlign = 'center'; x.fillText('12:30', w / 2, 34); x.font = '400 9px sans-serif'; x.fillText('MON 22', w / 2, 48); }) }));
+  ol(new THREE.PlaneGeometry(os * 0.86, os * 0.86).translate(0, -lh * 0.4, t + 0.001), screenLit());
   ol(new THREE.CylinderGeometry(0.0035, 0.0035, 0.002, 20).rotateX(Math.PI / 2).translate(0, -lh * 0.14, t + 0.0008), dark);
   const sw = W * 0.82, sh = Math.min(lh * 0.62, sw * 1.3), iz = -0.0005; // inside: the big screen (your image, if you gave one) and the earpiece over it
-  const scr = userImgMat('screen', sw, sh) || new THREE.MeshBasicMaterial({ map: texOnce('folderScr', 128, 160, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#24406b'); g.addColorStop(1, '#6fa8d8'); x.fillStyle = g; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.font = '600 30px sans-serif'; x.textAlign = 'center'; x.fillText('12:30', w / 2, 64); x.font = '400 14px sans-serif'; x.fillText('MON 22 DEC', w / 2, 88); x.fillRect(0, 0, w, 12); x.fillStyle = '#24406b'; x.fillRect(4, 3, 40, 6); }) });
-  ol(fitUV(new THREE.PlaneGeometry(sw, sh)).rotateX(Math.PI).translate(0, -lh * 0.5, iz), scr); // turned over: it reads upright once the lid is swung open
+  const scr = userImgMat('screen', sw, sh) || screenLit();
+  const swv = new THREE.Group(); swv.position.set(0, -lh * 0.5, 0); lid.add(swv); const osw = meshIn(swv); // the swivel: the inner screen panel turns on a pivot at its middle, landscape on the second Play
+  osw(new RoundedBoxGeometry(sw + 0.004, sh + 0.004, 0.003, 2, 0.001).translate(0, 0, 0.001), dark); // the screen's own dark bezel plate, set into the lid
+  osw(fitUV(new THREE.PlaneGeometry(sw, sh)).rotateX(Math.PI).translate(0, 0, iz - 0.0003), scr); // turned over: it reads upright once the lid is swung open
   ol(new THREE.BoxGeometry(W * 0.24, 0.0015, 0.001).translate(0, -lh * 0.9, iz), dark); // at the lid's far end: the top, once open
-  const set = (e) => { lid.rotation.x = -deg(162) * e; }; group.userData.canopy = { set, dur: 0.7, afterReach: true }; set(typeof anim !== 'undefined' && anim.played ? 1 : 0); // Play: the lid swings up and back
+  const set = (e) => { const a = Math.min(1, e * 1.6), b = Math.max(0, (e - 0.62) / 0.38); lid.rotation.x = -deg(162) * a; swv.rotation.z = (dv('swivel') === 'on' ? 1 : 0) * -Math.PI / 2 * (b * b * (3 - 2 * b)); }; group.userData.canopy = { set, dur: 1.3, afterReach: true }; set(typeof anim !== 'undefined' && anim.played ? 1 : 0); // Play: the lid swings up and back, then (swivel type) the screen turns landscape
 }
-DETAIL.folderph = [MAT_ROW];
+DETAIL.folderph = [{ k: 'swivel', ko: '가로 회전 화면', en: 'Swivel screen', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }, MAT_ROW];
 NEWK.add('folderph'); NEWGEO.folderph = folderphGeo;
 DETAIL.slidephone = [MAT_ROW];
 NEWK.add('slidephone'); NEWGEO.slidephone = slidephoneGeo;

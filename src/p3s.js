@@ -255,7 +255,64 @@ function cakedomeGeo(group, W, D, H) {
 DETAIL.cakedome = [];
 
 /* a bakery / deli showcase: a counter-height base, a curved glass front over two or three shelves of trays, lit, a sliding service door at the back. Meat style: one cold deck, no shelves, a steel trim */
+/* goods on a supermarket shelf: bottles, cartons, cans and trays, each kind one instanced mesh with its own colours (the packaging,
+   not the product colour) */
+const SC_PACK = [0xd94b3d, 0x2f6fb5, 0xf2c230, 0x3c9a5f, 0xf4f1ea, 0x8a4fa8, 0xe8833a, 0x1f2a36, 0x6fb8d6, 0xc7d64f];
+function scStock(group, items) {
+  const geo = { bottle: new THREE.CylinderGeometry(0.034, 0.034, 0.2, 14).translate(0, 0.1, 0), neck: new THREE.CylinderGeometry(0.012, 0.03, 0.07, 10).translate(0, 0.235, 0), cap: new THREE.CylinderGeometry(0.014, 0.014, 0.02, 10).translate(0, 0.28, 0),
+    carton: new THREE.BoxGeometry(0.07, 0.19, 0.07).translate(0, 0.095, 0), roof: new THREE.CylinderGeometry(0.0001, 0.05, 0.03, 4, 1).rotateY(Math.PI / 4).scale(1, 1, 1).translate(0, 0.205, 0), can: new THREE.CylinderGeometry(0.033, 0.033, 0.122, 14).translate(0, 0.061, 0),
+    tray: new THREE.BoxGeometry(0.2, 0.05, 0.14).translate(0, 0.025, 0), film: new THREE.BoxGeometry(0.19, 0.012, 0.13).translate(0, 0.056, 0), pack: new THREE.BoxGeometry(0.18, 0.07, 0.24).translate(0, 0.035, 0) };
+  const parts = { bottle: [['bottle', 'c'], ['neck', 'c'], ['cap', 0xf4f4f2]], carton: [['carton', 'c'], ['roof', 'c']], can: [['can', 'c']], tray: [['tray', 0xf2f2ee], ['film', 'c']], pack: [['pack', 'c']] };
+  const by = {}; for (const it of items) for (const [g, c] of parts[it[3]]) (by[g] = by[g] || []).push([it[0], it[1], it[2], c === 'c' ? it[4] : c, it[5] || 0]);
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), col = new THREE.Color();
+  for (const g in by) { const L = by[g], im = new THREE.InstancedMesh(geo[g], new THREE.MeshStandardMaterial({ roughness: g === 'can' || g === 'cap' ? 0.3 : 0.55, metalness: g === 'can' ? 0.6 : 0, transparent: g === 'film', opacity: g === 'film' ? 0.75 : 1 }), L.length);
+    L.forEach(([x, y, z, c, r], i) => { q.setFromAxisAngle(new V3(0, 1, 0), r); m4.compose(new V3(x, y, z), q, new V3(1, 1, 1)); im.setMatrixAt(i, m4); im.setColorAt(i, col.set(c)); });
+    im.castShadow = true; im.receiveShadow = true; im.userData.own = true; group.add(im); } }
+/* the big-store cases. 'multideck': an open upright chiller - back wall, side walls, five shelves stepping out toward the bottom, a lit canopy
+   with the night blind rolled under it, price rails on every shelf front, the air-curtain grille in the base well. 'reachin': a glass-door
+   cooler - frame, doors on full-height handles, wire shelves of drinks behind, a lit header. 'island': a chest freezer island - a low tub
+   with bumper rails, sliding glass lids and wire baskets of packs, the stock seen through the glass. Products on every shelf */
+function bigCaseGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, st = S.style, body = mats.foam, steel = steelM(), dark = new THREE.MeshStandardMaterial({ color: 0x24262a, roughness: 0.7 }), inner = new THREE.MeshStandardMaterial({ color: 0xeef0f1, roughness: 0.5 }), gl = new THREE.MeshPhysicalMaterial({ color: 0xeef5f7, roughness: 0.03, transparent: true, opacity: 0.18, clearcoat: 1, depthWrite: false, side: THREE.DoubleSide }), lit = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf4fbff, emissiveIntensity: 1 }), price = new THREE.MeshStandardMaterial({ color: 0xf6f3d8, roughness: 0.6 });
+  const items = [], pk = (i) => SC_PACK[(i * 7 + 3) % SC_PACK.length];
+  const row = (x0, x1, y, z0, z1, kind, seed) => { const pitch = { bottle: 0.075, carton: 0.08, can: 0.072, tray: 0.22, pack: 0.2 }[kind], dz = { bottle: 0.08, carton: 0.08, can: 0.075, tray: 0.16, pack: 0.26 }[kind], n = Math.floor((x1 - x0) / pitch), m = Math.max(1, Math.floor((z0 - z1) / dz)); for (let i = 0; i < n; i++) { const c = pk(seed + Math.floor(i / 4)); for (let j = 0; j < m; j++) items.push([x0 + (i + 0.5) * (x1 - x0) / n, y, z0 - (j + 0.5) * (z0 - z1) / m, kind, c, 0]); } };
+  if (st === 'island') {
+    const tubH = H - 0.05, wl = tubH - 0.32; kit(group, body).box(W, wl - 0.12, D, 0, 0.12 + (wl - 0.12) / 2, cz, 0, 0.006); for (const s of [-1, 1]) { kit(group, body).box(W, 0.33, 0.06, 0, wl + 0.165, cz + s * (D / 2 - 0.03), 0, 0.006); kit(group, body).box(0.06, 0.33, D - 0.1, s * (W / 2 - 0.03), wl + 0.165, cz, 0, 0.006); } own(new THREE.BoxGeometry(W - 0.04, 0.12, D - 0.04).translate(0, 0.06, cz), dark); // the tub on its kick plinth
+    for (const s of [-1, 1]) own(new RoundedBoxGeometry(W + 0.02, 0.06, 0.035, 3, 0.012).translate(0, 0.42, cz + s * (D / 2 + 0.012)), dark); // the bumper rails along both long sides
+    for (const s of [-1, 1]) { own(new THREE.BoxGeometry(W, 0.03, 0.06).translate(0, tubH + 0.015, cz + s * (D / 2 - 0.03)), steel); own(new THREE.BoxGeometry(0.06, 0.03, D - 0.12).translate(s * (W / 2 - 0.03), tubH + 0.015, cz), steel); } // the rim round the opening
+    for (const s of [-1, 1]) { own(new THREE.BoxGeometry(W - 0.12, 0.32, 0.008).translate(0, tubH - 0.16, cz + s * (D / 2 - 0.064)), inner); own(new THREE.BoxGeometry(0.008, 0.32, D - 0.12).translate(s * (W / 2 - 0.064), tubH - 0.16, cz), inner); } // the white walls of the well
+    const well = tubH - 0.32; own(new THREE.BoxGeometry(W - 0.12, 0.01, D - 0.12).translate(0, well, cz), inner); // the floor of the well, 30 cm down
+    for (const s of [-1, 1]) own(new THREE.BoxGeometry(W - 0.12, 0.004, D / 2 - 0.08).translate(0, tubH + 0.045 + (s > 0 ? 0.012 : 0), cz + s * (D / 4 - 0.02)), gl); // the two sliding glass lids, one riding over the other
+    for (const s of [-1, 1]) own(new THREE.BoxGeometry(W - 0.12, 0.018, 0.02).translate(0, tubH + 0.045 + (s > 0 ? 0.012 : 0), cz + s * (D / 2 - 0.07)), steel); // their handle rails
+    const nb = Math.max(2, Math.round(W / 0.62)); for (let i = 0; i < nb; i++) { const x0 = -W / 2 + 0.08 + i * (W - 0.16) / nb, x1 = x0 + (W - 0.16) / nb - 0.02; for (const s of [-1, 1]) { const z0 = cz + (s > 0 ? D / 2 - 0.08 : -0.01), z1 = cz + (s > 0 ? 0.01 : -D / 2 + 0.08); row(x0, x1, well + 0.01, z0, z1, 'pack', i * 2 + s); row(x0 + 0.02, x1 - 0.02, well + 0.08, z0 - 0.03, z1 + 0.03, 'pack', i * 2 + s + 5); } own(new THREE.BoxGeometry(0.008, 0.2, D - 0.14).translate(x1 + 0.01, well + 0.1, cz), steel); } // packs in wire baskets, divided along the length
+    scStock(group, items); return; }
+  if (st === 'reachin') {
+    const fr = 0.05, n = Math.max(1, Math.round(W / 0.62)), dw = (W - 2 * fr) / n, hh = 0.18, top = H - hh, base = 0.12;
+    kit(group, body).box(W, H, 0.04, 0, H / 2, -D + 0.02, 0, 0.004); for (const s of [-1, 1]) kit(group, body).box(0.04, H, D, s * (W / 2 - 0.02), H / 2, cz, 0, 0.004); kit(group, body).box(W, hh, D, 0, top + hh / 2, cz, 0, 0.004); // the cabinet: back, ends and header box
+    own(new THREE.BoxGeometry(W - 0.08, base, D - 0.04).translate(0, base / 2, cz), dark);
+    own(new THREE.BoxGeometry(W - 0.12, H - hh - base, 0.01).translate(0, base + (H - hh - base) / 2, -D + 0.045), inner); // the white liner at the back
+    own(new THREE.BoxGeometry(W - 0.1, 0.06, 0.006).translate(0, top + hh / 2, 0.001), lit); // the lit header panel
+    const ns = 5, sy = (y) => base + 0.03 + y * (top - base - 0.08) / ns;
+    for (let k = 0; k < ns; k++) { const y = sy(k); own(new THREE.BoxGeometry(W - 0.12, 0.012, D - 0.16).translate(0, y, cz - 0.04), steel); const kind = k < 1 ? 'pack' : k % 2 ? 'bottle' : k === 4 ? 'can' : 'carton'; row(-W / 2 + 0.08, W / 2 - 0.08, y + 0.006, -0.1, -D + 0.08, kind, k * 3); } // wire shelves of drinks
+    for (let i = 0; i < n; i++) { const x = -W / 2 + fr + (i + 0.5) * dw; own(new THREE.BoxGeometry(dw - 0.01, top - base, 0.012).translate(x, base + (top - base) / 2, -0.03), gl); // each glass door
+      for (const e of [-1, 1]) own(new THREE.BoxGeometry(0.03, top - base, 0.03).translate(x + e * (dw / 2 - 0.015), base + (top - base) / 2, -0.03), body); for (const y of [base + 0.015, top - 0.015]) own(new THREE.BoxGeometry(dw, 0.03, 0.03).translate(x, y, -0.03), body); // its frame
+      const hx = x + (i % 2 ? -1 : 1) * (dw / 2 - 0.06); own(cylAt(new V3(hx, base + 0.25, 0.01), new V3(hx, top - 0.25, 0.01), 0.012), steel); for (const y of [base + 0.25, top - 0.25]) own(cylAt(new V3(hx, y, -0.02), new V3(hx, y, 0.01), 0.008), steel); } // the full-height pull, on standoffs
+    scStock(group, items); return; }
+  /* the open multideck */
+  const base = 0.42, can = 0.3, top = H - can, back = -D + 0.06;
+  kit(group, body).box(W, H, 0.06, 0, H / 2, -D + 0.03, 0, 0.004); for (const s of [-1, 1]) { const sh = new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(D, 0), new THREE.Vector2(D, H), new THREE.Vector2(D - 0.55, H), new THREE.Vector2(D - 0.6, top), new THREE.Vector2(0, base + 0.22), new THREE.Vector2(0, 0)]); own(new THREE.ExtrudeGeometry(sh, { depth: 0.04, bevelEnabled: false }).rotateY(Math.PI / 2).translate(s * (W / 2) - 0.02 * (s + 1), 0, 0), body); } // the back and the two end walls, cut away down the open front
+  kit(group, body).box(W, can, 0.55, 0, top + can / 2, -D + 0.275, 0, 0.004); own(new THREE.BoxGeometry(W - 0.1, 0.012, 0.03).translate(0, top - 0.008, -D + 0.53), lit); // the canopy and its strip light
+  own(new THREE.CylinderGeometry(0.03, 0.03, W - 0.1, 14).rotateZ(Math.PI / 2).translate(0, top - 0.04, -D + 0.5), dark); // the night blind, rolled up
+  kit(group, body).box(W, base, D, 0, base / 2, cz, 0, 0.004); own(new THREE.BoxGeometry(W - 0.08, 0.1, 0.012).translate(0, 0.06, 0.001), dark); // the base, its kick grille
+  own(new THREE.BoxGeometry(W - 0.08, 0.01, 0.1).translate(0, base + 0.005, -0.06), dark); // the air-curtain grille at the front of the well
+  own(new THREE.BoxGeometry(W - 0.08, 0.004, D - 0.18).translate(0, base + 0.002, cz - 0.04), inner); own(new THREE.BoxGeometry(W - 0.08, H - base - can, 0.004).translate(0, base + (H - base - can) / 2, back + 0.003), inner); // the white liner of the well and the back
+  row(-W / 2 + 0.06, W / 2 - 0.06, base + 0.01, -0.13, back + 0.03, 'tray', 1); // trays of meat and fish in the well
+  const ns = 4; for (let k = 0; k < ns; k++) { const y = base + 0.4 + k * (top - base - 0.5) / ns, dep = 0.48 - k * 0.07, zf = back + dep; own(new THREE.BoxGeometry(W - 0.08, 0.014, dep).translate(0, y, back + dep / 2), steel); own(new THREE.BoxGeometry(W - 0.08, 0.035, 0.012).translate(0, y - 0.004, zf + 0.006), price); // the shelf and its price rail
+    const kind = ['carton', 'bottle', 'can', 'carton'][k]; row(-W / 2 + 0.06, W / 2 - 0.06, y + 0.007, zf - 0.02, back + 0.02, kind, k * 5 + 2); }
+  scStock(group, items);
+}
 function showcaseGeo(group, W, D, H) {
+  if (S.style === 'multideck' || S.style === 'reachin' || S.style === 'island') return bigCaseGeo(group, W, D, H);
   const own = meshIn(group), meat = S.style === 'meat', cz = -D / 2, bh = Math.min(0.85, H * 0.6), gh = H - bh, steel = steelM(), gl = new THREE.MeshPhysicalMaterial({ color: 0xf2f7f8, roughness: 0.02, transparent: true, opacity: 0.16, clearcoat: 1, depthWrite: false, side: THREE.DoubleSide });
   kit(group, mats.foam).box(W, bh - 0.1, D, 0, 0.1 + (bh - 0.1) / 2, cz, 0, 0.004); own(new THREE.BoxGeometry(W - 0.04, 0.1, D - 0.06).translate(0, 0.05, cz + 0.01), new THREE.MeshStandardMaterial({ color: 0x222326, roughness: 0.8 })); // the base, its kick plinth
   own(new THREE.BoxGeometry(W, 0.02, D).translate(0, bh + 0.01, cz), steel); // the deck
