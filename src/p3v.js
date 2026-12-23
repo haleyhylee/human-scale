@@ -161,13 +161,80 @@ NEWK.add('guitar'); NEWGEO.guitar = guitarGeo; DETAIL.guitar = [];
 /* both hands on an instrument: the left hand's fist round the neck from behind and under it, the thumb behind; the right hand loosely curled over the strings, palm toward them, as holding a pick */
 function instHold(HD) {
   product.updateMatrixWorld(true); const u = holder.userData.inst, toH = (v) => human.worldToLocal(holder.localToWorld(v.clone())), o = toH(new V3()), dirH = (v) => toH(v).sub(o).normalize(), k = S.scale;
-  const axH = dirH(u.L.ax), rr = u.L.r * k; let n = new V3(0, 0.45, 0.9); n.addScaledVector(axH, -n.dot(axH)).normalize(); let y = new V3().crossVectors(axH, n); if (y.y < 0) y.negate();
-  const FL = handFrame(n, y), ZL = new V3().crossVectors(FL.x, FL.y).normalize(), to0 = (v) => new V3(v.dot(FL.x), v.dot(FL.y), v.dot(ZL)), axh = to0(axH).normalize(), c = new V3(HD.palmT / 2 + rr + 0.0015, 0.6 * HD.palmLen, 0);
-  const sdfP = (x, yy, z) => { const q = new V3(x, yy, z).sub(c); q.addScaledVector(axh, -q.dot(axh)); return q.length() - rr; };
-  const f = HD.fingers.map((g) => solveClear({ sdf3: sdfP }, new V3(0, g.y, g.z), UP, FAX, g.L, g.r, [95, 105, 85]));
-  const hpL = { f, ...thumbRest(HD, sdfP, f, new V3(0.55, 0.45, -0.7), c.clone().add(new V3(0, -0.01, -0.03))) };
+  const grip = (g, n0, away, curl) => { // a hand round a bar (a neck, a stick): the palm on it facing n0 (as near as the bar allows), the fingers round it, the thumb laid along or across
+    const axH = dirH(g.ax), rr = g.r * k; let n = (n0 ? dirH(n0) : new V3(0, 0.45, 0.9)); n.addScaledVector(axH, -n.dot(axH)).normalize(); let y = new V3().crossVectors(axH, n); if (y.y < 0 && !g.n) y.negate(); if (g.n && y.dot(new V3(0, 0, 1)) < 0) y.negate();
+    const F = handFrame(n, y), Z = new V3().crossVectors(F.x, F.y).normalize(), to0 = (v) => new V3(v.dot(F.x), v.dot(F.y), v.dot(Z)), axh = to0(axH).normalize(), c = new V3(HD.palmT / 2 + rr + 0.0015, 0.6 * HD.palmLen, 0);
+    const sdfP = (x, yy, z) => { const q = new V3(x, yy, z).sub(c); q.addScaledVector(axh, -q.dot(axh)); return q.length() - rr; };
+    const f = HD.fingers.map((h) => solveClear({ sdf3: sdfP }, new V3(0, h.y, h.z), UP, FAX, h.L, h.r, curl || [95, 105, 85]));
+    return { F, W: toH(g.p).sub(inHand(F, c)), hp: { f, ...thumbRest(HD, sdfP, f, away, c.clone().add(new V3(0, -0.01, -0.03))) } };
+  };
+  if (u.sticks) { const L = grip(u.L, u.L.n, new V3(0.4, 0.6, -0.7)), R = grip(u.R, u.R.n, new V3(0.4, 0.6, -0.7)); S.plan = { kind: 'inst', side: (s) => (s > 0 ? { ...L, pole: new V3(0.9, -1, -0.2) } : { ...R, pole: new V3(-0.9, -1, -0.2) }) }; return; } // matched grip on both sticks, the elbows out a little
+  const GL = grip(u.L, null, new V3(0.55, 0.45, -0.7)), FL = GL.F, WL = GL.W, hpL = GL.hp;
   const up = dirH(u.up), FR = handFrame(new V3(0, 0, -1), up.clone().negate().add(new V3(0, 0, -0.25))), cR = new V3(HD.palmT / 2 + 0.012, 0.75 * HD.palmLen, 0);
   const hpR = { f: [0, 1, 2, 3].map((i) => [deg(38 + 8 * i), deg(52 + 6 * i), deg(30)]), tm: new V3(0.25, 0.75, -0.6).normalize(), tq: new V3(0.4, 0.2, 0.9).normalize(), t: [deg(18), deg(10)] };
-  const WL = toH(u.L.p).sub(inHand(FL, c)), WR = toH(u.R.p).sub(inHand(FR, cR));
+  const WR = toH(u.R.p).sub(inHand(FR, cR));
   S.plan = { kind: 'inst', side: (s) => (s > 0 ? { F: FL, W: WL, hp: hpL, pole: new V3(0.5, -1, -0.15) } : { F: FR, W: WR, hp: hpR, pole: new V3(-0.6, -0.5, -0.9) }) };
 }
+
+/* a five-piece drum kit with its own throne: 22" kick, 14" snare, 10" and 12" toms on the kick, a 16" floor tom, hi-hat, crash and ride on stands; the drummer sits on the throne at the back (z = DRUM.zs), facing -z, sticks in both hands, the right foot on the kick pedal, the left on the hi-hat's */
+const DRUM = { zs: -0.25, seat: 0.53, hip: 0.03, fx: { L: 0.2, R: 0.115 }, fz: 0.47, fy: 0.034 };
+const drumSit = () => S.source === 'box' && S.look === 'drums' && S.mode === 'use' && S.place === 'floor';
+function drumsGeo(group, W, D, H) {
+  const own = meshIn(group), chrome = new THREE.MeshStandardMaterial({ color: 0xd7dbe0, roughness: 0.16, metalness: 0.95 }), blk = new THREE.MeshStandardMaterial({ color: 0x18191b, roughness: 0.5, metalness: 0.3 }), rub = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.9 });
+  const stand = frameMat(chrome), shell = mats.foam, head = new THREE.MeshStandardMaterial({ color: 0xefeadf, roughness: 0.55 }), headC = new THREE.MeshStandardMaterial({ color: 0xf6f4ef, roughness: 0.35 }), bronze = new THREE.MeshStandardMaterial({ color: 0xd8b25a, roughness: 0.32, metalness: 0.45, side: THREE.DoubleSide }), felt = new THREE.MeshStandardMaterial({ color: 0xece6d8, roughness: 0.95 }), wood = new THREE.MeshStandardMaterial({ color: 0xd8b27c, roughness: 0.55 });
+  const zs = DRUM.zs, V = (x, y, z) => new V3(x, y, z);
+  const drum = (c, ax, r, d, opt = {}) => { // a shell along ax (the batter head toward +ax), hoops, lugs and rods at both ends
+    const g = new THREE.Group(); g.position.copy(c); g.quaternion.setFromUnitVectors(UP, ax.clone().normalize()); group.add(g); const o = meshIn(g);
+    o(new THREE.CylinderGeometry(r, r, d - 0.01, 56, 1, true), shell).material.side = THREE.DoubleSide; // the wrapped shell
+    o(new THREE.TorusGeometry(r - 0.001, 0.0035, 6, 56).rotateX(Math.PI / 2).translate(0, d / 2 - 0.006, 0), chrome); o(new THREE.TorusGeometry(r - 0.001, 0.0035, 6, 56).rotateX(Math.PI / 2).translate(0, -d / 2 + 0.006, 0), chrome); // the bearing-edge collars
+    for (const sy of [1, -1]) { const hy = sy * (d / 2 - 0.002), hd = sy > 0 || !opt.reso ? (sy > 0 && opt.coated !== false ? headC : head) : opt.reso; o(new THREE.CylinderGeometry(r - 0.002, r - 0.002, 0.002, 56).translate(0, hy, 0), hd); // the heads
+      if (opt.wood) { o(new THREE.CylinderGeometry(r + 0.012, r + 0.012, 0.024, 56, 1, true).translate(0, hy - sy * 0.004, 0), shell).material.side = THREE.DoubleSide; o(new THREE.TorusGeometry(r + 0.012, 0.003, 6, 56).rotateX(Math.PI / 2).translate(0, hy + sy * 0.008, 0), shell); }
+      else { o(new THREE.CylinderGeometry(r + 0.006, r + 0.006, 0.018, 56, 1, true).translate(0, hy - sy * 0.002, 0), chrome).material.side = THREE.DoubleSide; o(new THREE.TorusGeometry(r + 0.006, 0.0038, 8, 56).rotateX(Math.PI / 2).translate(0, hy + sy * 0.007, 0), chrome); } } // the hoops: steel, or wooden on the kick
+    const n = opt.lugs || 8; for (let i = 0; i < n; i++) { const a = (i + 0.5) / n * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+      if (opt.tube) o(new THREE.CylinderGeometry(0.0055, 0.0055, d - 0.05, 8).translate(ca * (r + 0.012), 0, sa * (r + 0.012)), chrome); // tube lugs, end to end
+      else for (const sy of opt.single ? [0] : [1, -1]) o(new RoundedBoxGeometry(0.016, opt.single ? Math.min(0.06, d * 0.4) : 0.034, 0.016, 2, 0.006).translate(ca * (r + 0.008), sy * (d / 2 - 0.045), sa * (r + 0.008)), chrome);
+      for (const sy of [1, -1]) if (!(opt.wood && sy < 0 && opt.noRear)) o(new THREE.CylinderGeometry(0.0028, 0.0028, 0.05, 6).translate(ca * (r + 0.012), sy * (d / 2 - 0.022), sa * (r + 0.012)), chrome); } // the tension rods
+    return { g, o };
+  };
+  const cym = (c, r, tilt = [0, 0], thick = 1) => { // a cymbal: bell, bow, edge; on a felt and a wing nut
+    const p = [V(0.004, 0.022, 0), V(0.028, 0.02, 0), V(0.036, 0.013, 0), V(0.046, 0.007, 0), V(r * 0.6, 0.0, 0), V(r, -0.012 * r / 0.2, 0)].map((v) => new THREE.Vector2(v.x, v.y)), q = p.map((v) => new THREE.Vector2(v.x, v.y - 0.0016 * thick)).reverse();
+    const g = new THREE.Group(); g.position.copy(c); g.rotation.set(tilt[0], 0, tilt[1]); group.add(g); const o = meshIn(g); o(new THREE.LatheGeometry([...p, ...q, p[0]], 64), bronze);
+    o(new THREE.CylinderGeometry(0.018, 0.018, 0.012, 16).translate(0, 0.028, 0), felt); o(new THREE.CylinderGeometry(0.004, 0.004, 0.05, 8).translate(0, 0.02, 0), chrome); o(new RoundedBoxGeometry(0.03, 0.01, 0.008, 2, 0.003).translate(0, 0.04, 0), blk); return g; };
+  const tripod = (x, z, y0, R, a0 = 0) => { own(new THREE.CylinderGeometry(0.014, 0.014, 0.06, 14).translate(x, y0, z), blk); for (let i = 0; i < 3; i++) { const a = a0 + (i * Math.PI * 2) / 3, f = V(x + Math.cos(a) * R, 0.012, z + Math.sin(a) * R); own(cylAt(V(x, y0 - 0.02, z), f, 0.0085), stand); own(new THREE.SphereGeometry(0.014, 12, 8).scale(1.2, 0.8, 1.2).translate(f.x, 0.01, f.z), rub); own(cylAt(V(x, y0 * 0.45, z), V(x + Math.cos(a) * R * 0.55, 0.012 + y0 * 0.0, z + Math.sin(a) * R * 0.55), 0.005), stand); } };
+  const pole = (x, z, y0, y1, r = 0.0125) => own(new THREE.CylinderGeometry(r, r, y1 - y0, 14).translate(x, (y0 + y1) / 2, z), stand);
+  const clutch = (x, y, z) => { own(new THREE.CylinderGeometry(0.018, 0.018, 0.035, 14).translate(x, y, z), blk); own(new THREE.CylinderGeometry(0.004, 0.004, 0.03, 8).rotateZ(Math.PI / 2).translate(x + 0.028, y, z), blk); own(new THREE.SphereGeometry(0.009, 10, 8).translate(x + 0.045, y, z), blk); };
+  const pedal = (x, z, rot, beater) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rot; group.add(g); const o = meshIn(g), fy = DRUM.fy; // a footboard flat under the sole, a heel plate, a base plate, posts and (on the kick) a beater
+    o(new RoundedBoxGeometry(0.085, 0.006, 0.31, 2, 0.002).translate(0, 0.003, -0.07), blk); o(new RoundedBoxGeometry(0.075, 0.01, 0.07, 2, 0.003).translate(0, fy - 0.01, 0.04), blk); o(new RoundedBoxGeometry(0.074, 0.008, 0.22, 2, 0.003).translate(0, fy - 0.004, -0.1), stand);
+    for (let i = 0; i < 6; i++) o(new THREE.BoxGeometry(0.06, 0.0012, 0.006).translate(0, fy + 0.0006, -0.18 + i * 0.03), blk); o(new THREE.CylinderGeometry(0.006, 0.006, 0.02, 8).translate(0, fy - 0.012, 0.04), stand);
+    if (beater) { for (const sx of [-1, 1]) o(new RoundedBoxGeometry(0.014, 0.17, 0.02, 2, 0.004).translate(sx * 0.055, 0.09, -0.235), stand); o(new THREE.CylinderGeometry(0.008, 0.008, 0.13, 12).rotateZ(Math.PI / 2).translate(0, 0.165, -0.235), stand); o(new THREE.CylinderGeometry(0.03, 0.03, 0.012, 20).rotateZ(Math.PI / 2).translate(0.075, 0.165, -0.235), blk); o(cylAt(V(0, 0.165, -0.235), V(0, 0.36, -0.2), 0.0035), chrome); o(new THREE.CylinderGeometry(0.026, 0.026, 0.05, 20).rotateX(Math.PI / 2).rotateX(deg(10)).translate(0, 0.37, -0.205), felt); o(cylAt(V(0, 0.08, -0.215), V(0, 0.2, -0.235), 0.004), blk); }
+    else o(cylAt(V(0, fy, -0.2), V(0, 0.11, -0.235), 0.004), blk); return g; };
+  // the kick: 22" x 18", lying on its spurs and the front of its hoop, the batter head to the drummer
+  const kr = 0.279, kd = 0.457, kz = zs - 0.6 - kd / 2, kx = 0.11; drum(V(kx, kr + 0.006, kz), V(0, 0, 1), kr, kd, { wood: true, lugs: 10, reso: new THREE.MeshStandardMaterial({ color: 0x141416, roughness: 0.5 }) });
+  own(new THREE.TorusGeometry(0.065, 0.006, 8, 32).translate(kx - 0.12, kr - 0.09, kz - kd / 2 - 0.004), chrome); // the port in the front head
+  for (const sx of [-1, 1]) { own(cylAt(V(kx + sx * (kr - 0.02), 0.11, kz - kd / 2 + 0.09), V(kx + sx * (kr + 0.13), 0.012, kz - kd / 2 + 0.14), 0.007), chrome); own(new THREE.SphereGeometry(0.012, 10, 8).translate(kx + sx * (kr + 0.13), 0.01, kz - kd / 2 + 0.14), rub); own(new RoundedBoxGeometry(0.03, 0.045, 0.03, 2, 0.008).translate(kx + sx * (kr + 0.005), 0.11, kz - kd / 2 + 0.09), chrome); } // the spurs
+  pedal(kx, zs - 0.6 + 0.22, 0, true); // the kick pedal clamped to the batter hoop
+  // the snare: 14" x 5.5", between the knees on its basket stand, tipped a little to the drummer
+  const sc = V(-0.05, 0.685, zs - 0.5); { const { o } = drum(sc, V(0, 1, 0.12), 0.178, 0.14, { lugs: 10, single: true }); o(new RoundedBoxGeometry(0.04, 0.05, 0.022, 2, 0.006).translate(0.188, 0, 0), chrome); }
+  tripod(sc.x, sc.z + 0.02, 0.26, 0.26, deg(30)); pole(sc.x, sc.z + 0.02, 0.26, sc.y - 0.11, 0.011); clutch(sc.x, 0.42, sc.z + 0.02); for (let i = 0; i < 3; i++) { const a = deg(30) + (i * Math.PI * 2) / 3, e = V(sc.x + Math.cos(a) * 0.15, sc.y - 0.085, sc.z + 0.02 + Math.sin(a) * 0.15); own(cylAt(V(sc.x, sc.y - 0.11, sc.z + 0.02), e, 0.006), stand); own(new THREE.SphereGeometry(0.01, 8, 6).translate(e.x, e.y, e.z), rub); } // the basket's three arms under the bottom hoop
+  // the rack toms: 10" and 12" on a post out of the kick, angled in to the drummer
+  const post = V(kx, kr * 2 + 0.006, kz + 0.06); own(new THREE.CylinderGeometry(0.016, 0.016, 0.03, 14).translate(post.x, post.y, post.z), chrome); pole(post.x, post.z, post.y, post.y + 0.13, 0.011);
+  for (const [r, d, x, ry] of [[0.127, 0.2, -0.16, deg(14)], [0.152, 0.22, 0.17, -deg(14)]]) { const c = V(kx + x, 0.86 + (r - 0.127) * 0.4, kz + 0.1), ax = V(-Math.sin(ry) * 0.2, 1, 0.42).normalize(); drum(c, ax, r, d, { lugs: 6, single: true }); const m = c.clone().addScaledVector(V(Math.sign(x), 0, 0), -(r + 0.01)); own(cylAt(V(post.x, post.y + 0.13, post.z), m, 0.009), stand); own(new THREE.SphereGeometry(0.018, 12, 10).translate(m.x, m.y, m.z), chrome); }
+  own(new RoundedBoxGeometry(0.06, 0.04, 0.04, 2, 0.01).translate(post.x, post.y + 0.14, post.z), chrome);
+  // the floor tom: 16" x 16" on three legs, by the right knee
+  const ft = V(0.44, 0.47, zs - 0.42), fr = 0.203; drum(ft, V(-0.08, 1, 0.12), fr, 0.4, { lugs: 8 }); for (let i = 0; i < 3; i++) { const a = deg(60) + (i * Math.PI * 2) / 3, b = V(ft.x + Math.cos(a) * (fr + 0.02), ft.y + 0.05, ft.z + Math.sin(a) * (fr + 0.02)), f = V(ft.x + Math.cos(a) * (fr + 0.07), 0.012, ft.z + Math.sin(a) * (fr + 0.07)); own(new RoundedBoxGeometry(0.03, 0.045, 0.03, 2, 0.008).translate(b.x, b.y, b.z), chrome); own(cylAt(b, f, 0.0065), chrome); own(new THREE.SphereGeometry(0.012, 10, 8).translate(f.x, 0.01, f.z), rub); }
+  // the hi-hat: its pedal under the left foot, the pair of 14" cymbals on the rod over the left of the snare
+  const hz = zs - DRUM.fz - 0.2, hx = -DRUM.fx.L - 0.03, hy = 0.94; pedal(-DRUM.fx.L, zs - DRUM.fz + 0.06, deg(8), false); tripod(hx, hz, 0.22, 0.24, deg(90)); pole(hx, hz, 0.12, hy - 0.08, 0.014); clutch(hx, 0.6, hz); own(new THREE.CylinderGeometry(0.0045, 0.0045, hy - 0.5 + 0.09, 8).translate(hx, hy - 0.04, hz), chrome);
+  cym(V(hx, hy - 0.06, hz), 0.178, [0, 0], 1.4); cym(V(hx, hy - 0.04, hz), 0.178, [0, 0], 1.2).rotation.x = Math.PI; { const c = V(hx, hy - 0.035, hz); own(new THREE.CylinderGeometry(0.016, 0.016, 0.03, 12).translate(c.x, c.y + 0.03, c.z), blk); } // the bottom cymbal bell up, the top bell down
+  // the crash on a boom stand front left, the ride front right
+  const cx = -0.4, cz2 = zs - 0.88; tripod(cx, cz2, 0.24, 0.28, deg(-60)); pole(cx, cz2, 0.24, 1.0); clutch(cx, 0.6, cz2); own(new THREE.CylinderGeometry(0.02, 0.02, 0.045, 14).translate(cx, 1.0, cz2), blk); const cc = V(-0.3, 1.24, zs - 0.74); own(cylAt(V(cx, 1.0, cz2), cc.clone().add(V(0, -0.04, 0)), 0.009), stand); cym(cc, 0.203, [deg(16), -deg(10)]);
+  const rx = 0.6, rz = zs - 0.72; tripod(rx, rz, 0.24, 0.28, deg(-120)); pole(rx, rz, 0.24, 0.95); clutch(rx, 0.6, rz); own(new THREE.CylinderGeometry(0.02, 0.02, 0.045, 14).translate(rx, 0.95, rz), blk); const rc = V(0.5, 1.04, zs - 0.62); own(cylAt(V(rx, 0.95, rz), rc.clone().add(V(0, -0.04, 0)), 0.009), stand); cym(rc, 0.254, [deg(12), deg(12)], 1.3);
+  // the throne: a padded round seat on a tripod with a threaded column
+  { const s = DRUM.seat, z = zs; tripod(0, z, 0.2, 0.27, deg(90)); pole(0, z, 0.18, s - 0.09, 0.016); own(new THREE.CylinderGeometry(0.02, 0.02, 0.06, 16).translate(0, s - 0.11, z), blk); own(new THREE.CylinderGeometry(0.15, 0.13, 0.02, 32).translate(0, s - 0.08, z), blk);
+    const pad = new THREE.MeshStandardMaterial({ color: 0x1b1b1d, roughness: 0.62 }); own(new THREE.CylinderGeometry(0.17, 0.165, 0.05, 48).translate(0, s - 0.045, z), pad); own(new THREE.SphereGeometry(0.17, 48, 12, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.12, 1).translate(0, s - 0.02, z), pad); own(new THREE.TorusGeometry(0.168, 0.004, 6, 48).rotateX(Math.PI / 2).translate(0, s - 0.02, z), blk); }
+  // the sticks, in the hands: tips on the snare head
+  const stk = (g, t) => { const ax = t.clone().sub(g).normalize(), b = g.clone().addScaledVector(ax, -0.14), tip = t.clone().addScaledVector(ax, -0.01), own = (geo, m) => { const r = meshIn(group)(geo, m); r.userData.onBody = true; return r; }; own(cylAt(b, tip.clone().addScaledVector(ax, -0.06), 0.0072, 0.0068), wood); own(cylAt(tip.clone().addScaledVector(ax, -0.06), tip, 0.0068, 0.0035), wood); own(new THREE.SphereGeometry(0.0055, 10, 8).scale(1, 1, 1.4).lookAt(ax).translate(tip.x, tip.y, tip.z), wood); return ax; };
+  const top = sc.y + 0.075, gR = V(0.11, 0.8, zs - 0.29), tR = V(0.0, top + 0.004, sc.z + 0.02), gL = V(-0.2, 0.8, zs - 0.29), tL = V(-0.1, top + 0.004, sc.z + 0.04);
+  const aR = stk(gR, tR), aL = stk(gL, tL);
+  group.userData.inst = { sticks: true, L: { p: gL, ax: aL, r: 0.0072, n: V(-0.35, -1, 0.1) }, R: { p: gR, ax: aR, r: 0.0072, n: V(0.35, -1, 0.1) } };
+}
+NEWK.add('drums'); NEWGEO.drums = drumsGeo; DETAIL.drums = [{ ...FRAME_ROW('chrome'), ko: '스탠드 재질', en: 'Hardware' }];

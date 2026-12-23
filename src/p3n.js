@@ -1567,6 +1567,7 @@ function seatSpecial(A) { // set the seat up for these two; true when done
   if (boothSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: BOOTH_SEAT * k, hipZ: 0, seatEdge: 0.3 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // on the study chair at the desk
   if (saunaSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: (S.look === 'sauna' ? SAUNA.seat : HSAUNA.seat) * k, hipZ: 0, seatEdge: 0.22 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // on the stool or the bench inside
   if (rifleSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: rifleSeat(A), hipZ: 0, seatEdge: 0.15 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // on the stool behind the bench
+  if (typeof drumSit === 'function' && drumSit()) { const kk = k, fr = (sd) => ({ x: sd * (sd > 0 ? DRUM.fx.L : DRUM.fx.R) * kk, y: DRUM.fy * kk, z: DRUM.fz * kk }); Object.assign(A, { seated: true, chair: 'product', seatTop: DRUM.seat * k, hipZ: 0, seatEdge: 0.12 * k, seatRound: null, footrest: { side: fr }, lounge: false, parked: false }); return true; } // on the throne, the right foot on the kick pedal, the left on the hi-hat's
   if (easelSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: EASEL_STOOL * k, hipZ: 0, seatEdge: 0.15 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // on the tall stool at the easel
   if (fspaSit()) { const f = fspaFit(A); Object.assign(A, { seated: true, chair: 'product', seatTop: f.seat * k, hipZ: 0, seatEdge: 0.15 * k, seatRound: null, footrest: { y: 0.075 * k, z: (f.hip - f.feet) * k }, lounge: false, parked: false }); return true; } // on the stool, both feet down in the basin on its rollers (nobody stands in a foot spa)
   if (vanSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: VAN_STOOL * k, hipZ: 0, seatEdge: 0.15 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // on the stool at the vanity
@@ -1593,6 +1594,7 @@ function placeSpecial() { // after the usual layout: on the lounger's cushion wi
   else if (tentIn('sit')) { at = new V3(0, 0, -S.d / 1000 * 0.72); ry = 0; } // back of the middle, facing the door
   else if (salonSit()) { at = new V3(0, 0, salonHipZ()); ry = 0; } // back in the seat, facing out
   else if (rifleSit()) at = new V3(rifleHipX(), 0, rifleHipZ()); // on the stool, the shoulder to the butt
+  else if (typeof drumSit === 'function' && drumSit()) at = new V3(0, 0, (DRUM.zs + DRUM.hip) * S.scale); // on the throne, behind the snare
   else if (easelSit()) at = new V3(0, 0, 0.36 * S.scale); // on the stool, facing the canvas
   else if (S.source === 'box' && S.look === 'easel' && S.mode === 'use' && S.place === 'floor') at = new V3(0, 0, 0.3 * S.scale); // standing back from the canvas, an arm's length to paint
   else if (vanSit()) at = new V3(0, 0, 0.4 * S.scale);
