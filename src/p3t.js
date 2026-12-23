@@ -233,18 +233,26 @@ function cupdispGeo(group, W, D, H) {
   own(new THREE.CylinderGeometry(cr * 0.97, cr * 0.7, H * 0.8, 32, 1, true).translate(0, H * 0.45, cz), new THREE.MeshStandardMaterial({ color: 0xf6f6f2, roughness: 0.8, side: THREE.DoubleSide })); // the nested cups
   own(new THREE.LatheGeometry([new V2(0, -0.075), new V2(cr * 0.68, -0.075), new V2(cr * 0.97, 0.0)], 32).translate(0, H * 0.07, cz), new THREE.MeshStandardMaterial({ color: 0xf6f6f2, roughness: 0.8, side: THREE.DoubleSide })); // the bottom cup, half out
   group.userData.ctrlPt = new V3(0, H * 0.07 - 0.06, cz + cr * 0.8);
+  if (S.place !== 'wall') { const lift = 0.085, n0 = group.children.length; // stood on a desk or a table: raised on a weighted foot so the cup pulled out under it clears the top, its back plate run down to the foot
+    for (const m of group.children) if (m.isMesh) m.geometry.translate(0, lift, 0);
+    own(new RoundedBoxGeometry(W * 1.5, 0.014, D * 1.4, 3, 0.006).translate(0, 0.007, cz - D * 0.1), mats.foam); own(new RoundedBoxGeometry(W * 0.7, lift + 0.01, 0.008, 2, 0.003).translate(0, (lift + 0.01) / 2, -D + 0.004), mats.foam);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) own(new THREE.CylinderGeometry(0.006, 0.006, 0.002, 12).translate(sx * W * 0.6, -0.001 + 0.001, cz - D * 0.1 + sz * D * 0.55), darkM()); // rubber feet
+    group.userData.ctrlPt.y += lift; }
 }
 DETAIL.cupdisp = [];
 
 /* an umbrella stand: a round or square bin, umbrellas leaning in it, a drip tray inside */
 function ustandGeo(group, W, D, H) {
-  const own = meshIn(group), sq = S.style === 'square', cz = -D / 2, R = Math.min(W, D) / 2, V2 = THREE.Vector2, dk = darkM();
-  if (sq) { for (const s of [-1, 1]) { own(new RoundedBoxGeometry(W, H, 0.006, 2, 0.002).translate(0, H / 2, cz + s * (D / 2 - 0.003)), mats.foam); own(new RoundedBoxGeometry(0.006, H, D - 0.012, 2, 0.002).translate(s * (W / 2 - 0.003), H / 2, cz), mats.foam); } own(new THREE.BoxGeometry(W - 0.012, 0.01, D - 0.012).translate(0, 0.005, cz), mats.foam); }
-  else { own(new THREE.LatheGeometry([new V2(0, 0), new V2(R - 0.006, 0), new V2(R, 0.006), new V2(R, H), new V2(R - 0.004, H), new V2(R - 0.004, 0.01), new V2(0, 0.01)], 48).translate(0, 0, cz), mats.foam); }
-  const ucol = [0x1f2a44, 0x8a1c1c, 0x2f6b3a, 0x262626, 0x6a4b8a];
+  const own = meshIn(group), BM = propMat(), sq = S.style === 'square', cz = -D / 2, R = Math.min(W, D) / 2, V2 = THREE.Vector2, dk = darkM();
+  if (sq) { for (const s of [-1, 1]) { own(new RoundedBoxGeometry(W, H, 0.006, 2, 0.002).translate(0, H / 2, cz + s * (D / 2 - 0.003)), BM); own(new RoundedBoxGeometry(0.006, H, D - 0.012, 2, 0.002).translate(s * (W / 2 - 0.003), H / 2, cz), BM); } own(new THREE.BoxGeometry(W - 0.012, 0.01, D - 0.012).translate(0, 0.005, cz), BM); }
+  else { own(new THREE.LatheGeometry([new V2(0, 0), new V2(R - 0.006, 0), new V2(R, 0.006), new V2(R, H), new V2(R - 0.004, H), new V2(R - 0.004, 0.01), new V2(0, 0.01)], 48).translate(0, 0, cz), BM); }
+  const handM = [new THREE.MeshStandardMaterial({ color: 0x3b2a1e, roughness: 0.45 }), new THREE.MeshStandardMaterial({ color: 0x1c1c1e, roughness: 0.5 })], ucol = [0x1f2a44, 0x8a1c1c, 0x2f6b3a, 0x262626, 0x6a4b8a];
   for (let i = 0; i < 5; i++) { const a = i * 1.26 + 0.3, r = R * 0.33, L = H * 2.1, tilt = Math.min(0.07, Math.asin(Math.max(0, R - 0.008 - 0.024 - r) / H)), g = new THREE.Group(); g.position.set(Math.cos(a) * r, 0.012, cz + Math.sin(a) * r); g.rotation.set(Math.sin(a) * tilt, 0, -Math.cos(a) * tilt); group.add(g); const gi = new THREE.Group(); gi.rotation.y = -a; g.add(gi); const o = meshIn(gi); // each leans a little outward, kept inside the wall at the rim
     o(new THREE.CylinderGeometry(0.026, 0.007, L * 0.72, 14).translate(0, L * 0.38, 0), new THREE.MeshStandardMaterial({ color: ucol[i], roughness: 0.7 })); o(new THREE.CylinderGeometry(0.004, 0.004, L * 0.2, 8).translate(0, L * 0.82, 0), dk); o(new THREE.CylinderGeometry(0.005, 0.0035, L * 0.025, 8).translate(0, L * 0.0125 - 0.001, 0), dk); // the furled canopy, the shaft, the ferrule tip it stands on
-    o(new THREE.TorusGeometry(0.03, 0.008, 8, 20, Math.PI * 1.25).rotateZ(-Math.PI * 0.25).translate(0.03, L * 0.92, 0), dk); } // the crook handle, turned outward
+    { const hr = 0.028, y0 = L * 0.92, crook = new THREE.CatmullRomCurve3([new V3(0, y0 - 0.06, 0), new V3(0, y0 + 0.02, 0)].concat(Array.from({ length: 9 }, (_, k) => { const a = Math.PI - (k / 8) * Math.PI * 1.05; return new V3(hr + Math.cos(a) * hr, y0 + 0.02 + Math.sin(a) * hr * 1.05, 0); })));
+      o(new THREE.TubeGeometry(crook, 40, 0.0115, 14), handM[i % 2]); o(new THREE.SphereGeometry(0.0115, 12, 8).translate(crook.getPoint(1).x, crook.getPoint(1).y, 0), handM[i % 2]); // the J crook, a round solid grip bent back down, its end capped
+      o(new THREE.CylinderGeometry(0.0125, 0.0125, 0.006, 14).translate(0, y0 - 0.06, 0), dk); o(new THREE.CylinderGeometry(0.0075, 0.009, 0.012, 12).translate(0, L * 0.745, 0), dk); // the ferrule collar under the grip, the top notch over the furled canopy
+      o(new THREE.TorusGeometry(0.02, 0.003, 6, 16).rotateX(Math.PI / 2).translate(0, L * 0.55, 0), new THREE.MeshStandardMaterial({ color: ucol[i], roughness: 0.7 })); } } // the crook handle, turned outward
 }
 DETAIL.ustand = [MAT_ROW];
 

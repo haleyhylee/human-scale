@@ -2922,6 +2922,9 @@ function buildProduct() {
     const off = rowOffsets(), m = rowMain();
     const ys = unitYs(); S.row.forEach((u, i) => { if (i === m) return; const g = new THREE.Group(), w = u.w / 1000, d = (roundBase() ? u.w : u.d) / 1000, h = u.h / 1000; g.position.set(off[i] / 1000, ys[i] / 1000, S.place === 'wall' ? (d - D) / 2 : stacked() || u.top ? (d - D) / 2 : 0); g.userData.own = true; g.userData.unit = u.n; holder.add(g); propSolid(g, w, d, h); });
   }
+  if (S.shape === 'box' && NEWGEO[S.look] && dv('mat') && dv('mat') !== 'solid' && detSpec().some((x) => x === MAT_ROW || (x.k === 'mat' && x.opts === MAT_ROW.opts))) { // a material picked for a product whose shape was built in the plain product colour: its body takes it
+    const pm = propMat(); let has = false; holder.traverse((o) => { if (o.isMesh && o.material === pm) has = true; });
+    if (pm && !has) holder.traverse((o) => { if (o.isMesh && o.material === mats.foam && !o.userData.keepCol) o.material = pm; }); }
   if (cmpG) for (const g of cmpG) holder.add(g);
   BUILD_P = false;
   matImgTile();

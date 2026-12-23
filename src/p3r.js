@@ -11,9 +11,9 @@ const steelM = () => new THREE.MeshStandardMaterial({ color: 0xc3c6ca, roughness
 /* a cooler (ice box): a thick-walled insulated body, white inside; a deep lid hinged at the back with two cup holders on its top,
    two latches at the front, a moulded handle along each end and a drain plug low at the front. The lid lifts on Play */
 function coolerGeo(group, W, D, H) {
-  const own = meshIn(group), lh = clamp(H * 0.18, 0.05, 0.085), bh = H - lh, t = clamp(W * 0.06, 0.03, 0.045), r = 0.02, inner = mats.cup, dk = darkM();
-  own(new RoundedBoxGeometry(W, 0.03, D, 3, 0.012).translate(0, 0.015, -D / 2), mats.foam); // the floor
-  for (const s of [-1, 1]) { own(new RoundedBoxGeometry(W, bh - 0.02, t, 3, Math.min(r, t / 2.1)).translate(0, 0.01 + (bh - 0.02) / 2, -D / 2 + s * (D / 2 - t / 2)), mats.foam); own(new RoundedBoxGeometry(t, bh - 0.02, D - 2 * t + 0.004, 3, Math.min(r, t / 2.1)).translate(s * (W / 2 - t / 2), 0.01 + (bh - 0.02) / 2, -D / 2), mats.foam); } // the walls
+  const own = meshIn(group), lh = clamp(H * 0.18, 0.05, 0.085), bh = H - lh, t = clamp(W * 0.06, 0.03, 0.045), r = 0.02, inner = mats.cup, dk = darkM(), BM = propMat();
+  own(new RoundedBoxGeometry(W, 0.03, D, 3, 0.012).translate(0, 0.015, -D / 2), BM); // the floor
+  for (const s of [-1, 1]) { own(new RoundedBoxGeometry(W, bh - 0.02, t, 3, Math.min(r, t / 2.1)).translate(0, 0.01 + (bh - 0.02) / 2, -D / 2 + s * (D / 2 - t / 2)), BM); own(new RoundedBoxGeometry(t, bh - 0.02, D - 2 * t + 0.004, 3, Math.min(r, t / 2.1)).translate(s * (W / 2 - t / 2), 0.01 + (bh - 0.02) / 2, -D / 2), BM); } // the walls
   own(new THREE.BoxGeometry(W - 2 * t, 0.004, D - 2 * t).translate(0, 0.032, -D / 2), inner); // the white liner floor
   for (const s of [-1, 1]) { own(new THREE.BoxGeometry(W - 2 * t, bh - 0.05, 0.003).translate(0, 0.03 + (bh - 0.05) / 2, -D / 2 + s * (D / 2 - t - 0.0015)), inner); own(new THREE.BoxGeometry(0.003, bh - 0.05, D - 2 * t - 0.006).translate(s * (W / 2 - t - 0.0015), 0.03 + (bh - 0.05) / 2, -D / 2), inner); } // and its walls
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) own(new RoundedBoxGeometry(0.05, 0.008, 0.05, 2, 0.003).translate(sx * (W / 2 - 0.05), 0.004 - 0.004, -D / 2 + sz * (D / 2 - 0.05)), dk); // rubber feet, under the floor
@@ -21,10 +21,15 @@ function coolerGeo(group, W, D, H) {
   for (const s of [-1, 1]) { const x0 = s * (W / 2 + 0.028); X.rod(new V3(x0, hy, -D / 2 - hl / 2), new V3(x0, hy, -D / 2 + hl / 2), 0.011); for (const z of [-D / 2 - hl / 2, -D / 2 + hl / 2]) X.rod(new V3(s * (W / 2 - 0.004), hy, z), new V3(x0, hy, z), 0.012); }
   own(new THREE.CylinderGeometry(0.014, 0.016, 0.014, 20).rotateX(Math.PI / 2).translate(W / 2 - 0.07, 0.05, 0.006), dk); // the drain plug
   const lid = new THREE.Group(); lid.position.set(0, bh, -D); group.add(lid); const ld = meshIn(lid);
-  ld(new RoundedBoxGeometry(W + 0.004, lh, D + 0.004, 4, Math.min(0.022, lh / 2.2)).translate(0, lh / 2, D / 2), mats.foam); // the lid
+  ld(new RoundedBoxGeometry(W + 0.004, lh, D + 0.004, 4, Math.min(0.022, lh / 2.2)).translate(0, lh / 2, D / 2), BM); // the lid
   ld(new THREE.BoxGeometry(W - 2 * t, 0.003, D - 2 * t).translate(0, -0.0015, D / 2), inner); // its white underside
   if (W > 0.42) for (const s of [-1, 1]) ld(new THREE.CylinderGeometry(0.038, 0.034, 0.004, 28).translate(s * (W / 2 - 0.08), lh + 0.0005, D - 0.085), dk); // cup holders moulded in its top
   for (const s of [-1, 1]) { own(new RoundedBoxGeometry(0.05, 0.05, 0.012, 2, 0.004).translate(s * W * 0.3, bh - 0.02, 0.006), dk); ld(new RoundedBoxGeometry(0.05, 0.03, 0.01, 2, 0.004).translate(s * W * 0.3, lh * 0.5, D + 0.007), dk); } // the latches: a catch on the body, its keeper on the lid
+  { const hw = Math.min(0.11, W * 0.2), kr = 0.008, kz = -D - kr * 0.6, steel = new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.4, metalness: 0.5 }); // two hinges along the back: a leaf screwed to the wall and one to the lid, their knuckles turning on a pin at the lid's pivot
+    for (const s of [-1, 1]) { const cx = s * (W / 2 - hw / 2 - 0.06), k = hw / 5;
+      own(new RoundedBoxGeometry(hw, 0.04, 0.004, 2, 0.0015).translate(cx, bh - 0.022, -D - 0.002), steel); ld(new RoundedBoxGeometry(hw, Math.min(0.04, lh * 0.8), 0.004, 2, 0.0015).translate(cx, Math.min(0.02, lh * 0.4) + 0.002, -0.002), steel); // the leaves on the wall and the lid's back
+      for (let n = 0; n < 5; n++) { const g = new THREE.CylinderGeometry(kr, kr, k - 0.0008, 16).rotateZ(Math.PI / 2); if (n % 2 === 0) own(g.translate(cx - hw / 2 + k * (n + 0.5), bh, kz), steel); else ld(g.translate(cx - hw / 2 + k * (n + 0.5), 0, kz + D), steel); } // the knuckles, body and lid in turn round one pin
+      own(new THREE.CylinderGeometry(kr * 0.35, kr * 0.35, hw + 0.004, 8).rotateZ(Math.PI / 2).translate(cx, bh, kz), dk); } } // the pin ends
   group.userData.canopy = { set: (e) => { lid.rotation.x = -deg(85) * e; }, dur: 0.9 };
   group.userData.ctrlPt = new V3(0, bh + lh * 0.5, 0.004);
 }
