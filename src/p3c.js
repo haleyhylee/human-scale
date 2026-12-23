@@ -5640,6 +5640,16 @@ function plainSolid(group, W, D, Hh) {
 /* beside the elevator call button: the elevator itself, its doors in an opening in the wall (to the person's left of the panel), a steel frame round them,
    and the car behind (seen through the doors when they are open); every size set in the details */
 const elevOn = () => S.source === 'box' && S.look === 'elevcall' && S.place === 'wall' && dv('elev') !== 'off';
+/* a door lock's door: an entrance door (900 x 2100) in the wall, its face flush with the wall's, the lock near its latch edge, a steel frame round it */
+let DOOR_MAT = null;
+function doorBuild(g, E, P, w) {
+  const t = 0.12, zf = -P.D, zc = zf - t / 2, wh = S.ceil.on ? S.ceil.h / 1000 : 2.6, dw = 0.9, dh = 2.1, x1 = E.c + P.W / 2 + 0.03, x0 = x1 - dw, L = Math.min(E.c - w / 2, x0 - 0.5), R = Math.max(E.c + w / 2, x1 + 0.4), wm = mats.surfaceTop, m = pubMats();
+  if (!DOOR_MAT) DOOR_MAT = new THREE.MeshStandardMaterial({ color: 0x55585d, roughness: 0.45, metalness: 0.35 });
+  box(g, x0 - L, wh, t, (L + x0) / 2, wh / 2, zc, wm); box(g, R - x1, wh, t, (x1 + R) / 2, wh / 2, zc, wm); box(g, dw, wh - dh, t, (x0 + x1) / 2, (dh + wh) / 2, zc, wm); // the wall, with the doorway through it
+  const fw = 0.05, fz = zf + 0.006; box(g, fw, dh + fw, 0.012, x0 - fw / 2, (dh + fw) / 2, fz, m.steel); box(g, fw, dh + fw, 0.012, x1 + fw / 2, (dh + fw) / 2, fz, m.steel); box(g, dw + 2 * fw, fw, 0.012, (x0 + x1) / 2, dh + fw / 2, fz, m.steel); // the frame
+  box(g, dw - 0.006, dh - 0.004, 0.045, (x0 + x1) / 2, dh / 2 + 0.002, zf - 0.0225, DOOR_MAT); // the leaf, shut, hinged on the far side from the lock
+  for (const y of [0.25, 1.05, 1.85]) box(g, 0.012, 0.11, 0.02, x0 + 0.004, y, zf + 0.004, m.steel); // the hinges
+}
 function elevBuild(g, E, P, w) {
   const mm = (k) => (+dv(k) || 0) / 1000, dw = mm('elDW'), dh = mm('elDH'), cw = Math.max(mm('elCW'), dw), cd = mm('elCD'), ch = Math.max(mm('elCH'), dh), gap = mm('elGap'), open = dv('elDoor') === 'open';
   const t = 0.12, zf = -P.D, zc = zf - t / 2, wh = Math.max(S.ceil.on ? S.ceil.h / 1000 : 2.6, ch + 0.25), dc = E.c - P.W / 2 - gap - dw / 2, x0 = dc - dw / 2, x1 = dc + dw / 2;
@@ -5709,6 +5719,7 @@ function buildSurface0() {
       if (y0 > 0.001) box(surface, P.W, y0, t, E.c, y0 / 2, -t / 2, mats.surfaceTop);
       if (top - y1 > 0.001) box(surface, P.W, top - y1, t, E.c, (y1 + top) / 2, -t / 2, mats.surfaceTop);
     } else if (elevOn()) elevBuild(surface, E, P, w);
+    else if (S.source === 'box' && S.look === 'doorlock') doorBuild(surface, E, P, w);
     else { const wh = S.ceil.on ? S.ceil.h / 1000 : 2.6; box(surface, w, wh, 0.12, E.c, wh / 2, -P.D - 0.06, mats.surfaceTop); } // up to the ceiling, when there is one // a shade darker, so a white sheet on it shows
   } else if (S.place === 'plinth') { // a plain cube, its size set on its own
     const pl = plinthSize(), glass = S.surf && S.surf.plinthMat === 'glass', pm = glass ? TOP_MAT.glass : mats.surface; // solid, or glass
