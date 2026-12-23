@@ -2016,3 +2016,17 @@ function utensilHold(HD, P) {
 }
 GRIP_LAYS.hbell = (W, D, H) => ({ hw: 0.03, hd: 0.03, hc: H - (H - Math.min(W, D) * 0.58) * 0.45 });
 for (const k of ['gimbal', 'bevdisp', 'wpitch', 'wdisp']) NEWK.add(k);
+
+/* a kitchen scrub sponge: a soft foam block pinched in at the waist for the fingers, its surface faintly pitted, a green scouring pad bonded to one face.
+   Held upright in the fist round its waist, the pad facing away to scrub */
+function spongeGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, pad = Math.min(0.009, D * 0.25), fd = D - pad, rnd = (i) => { const x = Math.sin(i * 12.9898) * 43758.5453; return x - Math.floor(x); };
+  const g = new RoundedBoxGeometry(W, H, fd, 6, 0.008), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), w = Math.exp(-(((y) / (H * 0.2)) ** 2)); p.setX(i, x * (1 - 0.1 * w) + (rnd(i) - 0.5) * 0.0008); p.setZ(i, z * (1 - 0.06 * w) + (rnd(i + 7) - 0.5) * 0.0008); } // the waist pinched in, the foam's pitted surface
+  g.computeVertexNormals(); own(g.translate(0, H / 2, cz - pad / 2), Object.assign(new THREE.MeshStandardMaterial({ roughness: 1 }), { color: mats.foam.color }));
+  const pg = new RoundedBoxGeometry(W - 0.001, H - 0.001, pad, 4, 0.003), pp = pg.attributes.position; for (let i = 0; i < pp.count; i++) pp.setZ(i, pp.getZ(i) + (rnd(i * 3.1) - 0.5) * 0.0016); pg.computeVertexNormals();
+  own(pg.translate(0, H / 2, cz + fd / 2), new THREE.MeshStandardMaterial({ color: 0x2e7d3a, roughness: 1 })); // the scouring pad, its fibres roughened
+}
+DETAIL.sponge = [];
+Object.assign(NEWGEO, { sponge: spongeGeo }); NEWK.add('sponge');
+GRIP_LAYS.sponge = (W, D, H) => ({ hw: W * 0.9, hd: D * 0.94, hc: H / 2 });

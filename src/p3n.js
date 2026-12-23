@@ -1000,7 +1000,7 @@ function bevdispGeo(group, W, D, H) {
   own(new THREE.CylinderGeometry(0.076, 0.076, 0.035, 48).translate(0, jy + jh + 0.055, cz), chrome); for (let i = 0; i < 3; i++) own(new THREE.TorusGeometry(0.0765, 0.0018, 6, 48).rotateX(Math.PI / 2).translate(0, jy + jh + 0.044 + i * 0.011, cz), chrome); own(new THREE.CylinderGeometry(0.07, 0.074, 0.004, 48).translate(0, jy + jh + 0.074, cz), chrome); // the screw lid, its threads, its top
   const ty = jy + 0.04, fz = cz + jw / 2; own(new THREE.CylinderGeometry(0.014, 0.014, 0.012, 20).rotateX(Math.PI / 2).translate(0, ty, fz + 0.004), chrome); own(new THREE.CylinderGeometry(0.011, 0.011, 0.04, 20).rotateX(Math.PI / 2).translate(0, ty, fz + 0.03), chrome); // the tap's nut and body
   own(new THREE.CylinderGeometry(0.007, 0.006, 0.026, 16).translate(0, ty - 0.017, fz + 0.042), chrome); own(new RoundedBoxGeometry(0.014, 0.04, 0.01, 2, 0.004).rotateX(-0.25).translate(0, ty + 0.03, fz + 0.04), chrome); // its spout, its lever
-  const wire = mats.foam, rr = 0.0045, ring = (y, half) => { const h = half; own(rodGeo(new V3(-h, y, cz - h), new V3(h, y, cz - h), rr), wire); own(rodGeo(new V3(h, y, cz - h), new V3(h, y, cz + h), rr), wire); own(rodGeo(new V3(h, y, cz + h), new V3(-h, y, cz + h), rr), wire); own(rodGeo(new V3(-h, y, cz + h), new V3(-h, y, cz - h), rr), wire); };
+  const wire = frameMat(mats.foam), rr = 0.0045, ring = (y, half) => { const h = half; own(rodGeo(new V3(-h, y, cz - h), new V3(h, y, cz - h), rr), wire); own(rodGeo(new V3(h, y, cz - h), new V3(h, y, cz + h), rr), wire); own(rodGeo(new V3(h, y, cz + h), new V3(-h, y, cz + h), rr), wire); own(rodGeo(new V3(-h, y, cz + h), new V3(-h, y, cz - h), rr), wire); };
   ring(sH + 0.07, jw / 2 + 0.008); ring(sH, jw / 2 - 0.01); own(rodGeo(new V3(-jw / 2 + 0.01, sH, cz), new V3(jw / 2 - 0.01, sH, cz), rr), wire); own(rodGeo(new V3(0, sH, cz - jw / 2 + 0.01), new V3(0, sH, cz + jw / 2 - 0.01), rr), wire); // a ring round the jar's waist, the frame and cross under it
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const c = new V3(sx * (jw / 2 + 0.008), sH + 0.07, cz + sz * (jw / 2 + 0.008)), k = new V3(sx * (jw / 2 - 0.01), sH, cz + sz * (jw / 2 - 0.01)), f = new V3(sx * (jw / 2 + 0.035), 0.012, cz + sz * (jw / 2 + 0.035));
     own(rodGeo(c, k, rr), wire); own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([k, new V3(sx * (jw / 2 + 0.01), sH * 0.5, cz + sz * (jw / 2 + 0.01)), f, new V3(sx * (jw / 2 + 0.05), 0.022, cz + sz * (jw / 2 + 0.05)), new V3(sx * (jw / 2 + 0.042), 0.035, cz + sz * (jw / 2 + 0.042))]), 24, rr, 8), wire); } // the legs, splayed out, their feet curled up
@@ -1010,7 +1010,7 @@ function bevdispGeo(group, W, D, H) {
   cup.visible = fill.visible = flow.visible = false; group.userData.tick = (on) => { cup.visible = fill.visible = flow.visible = on; };
   group.userData.ctrlPt = new V3(0, ty + 0.045, fz + 0.04); // the tap's lever
 }
-DETAIL.bevdisp = [{ k: 'bdrink', ko: '음료', en: 'Drink', opts: [['lemon', '레몬물', 'Lemon water'], ['orange', '오렌지', 'Orange'], ['berry', '베리', 'Berry']], def: 'lemon' }];
+DETAIL.bevdisp = [FRAME_ROW('solid'), { k: 'bdrink', ko: '음료', en: 'Drink', opts: [['lemon', '레몬물', 'Lemon water'], ['orange', '오렌지', 'Orange'], ['berry', '베리', 'Berry']], def: 'lemon' }];
 
 /* an espresso machine for a café: a long body on steel legs, two (or three) group heads with portafilters, steam wands at each end, a hot-water tap, gauges, a cup-warmer tray with rails on top, a drip tray with grates */
 function espressoGeo(group, W, D, H) {
