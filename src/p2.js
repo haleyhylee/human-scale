@@ -129,7 +129,7 @@ const PRESETS = {
   keyfob: { name: '자동차 스마트키', en: 'Car key fob', shape: 'box', look: 'gadget', style: 'fob', w: 38, d: 14, h: 80, place: 'hand', face: 'front', ctrl: 40, action: 'press', noCtrl: true },
   usbstick: { name: 'USB 메모리', en: 'USB flash drive', shape: 'box', look: 'gadget', style: 'usb', w: 18, d: 8, h: 55, place: 'hand', face: 'front', ctrl: 20, action: 'press', noCtrl: true },
   trackertag: { name: '분실방지 태그', en: 'Tracker tag', shape: 'box', look: 'gadget', style: 'tag', w: 32, d: 8, h: 40, place: 'hand', face: 'front', ctrl: 16, action: 'press', noCtrl: true },
-  lighterC: { name: '점화기 (롱라이터)', en: 'Candle lighter', shape: 'box', look: 'smoke', style: 'candle', w: 30, d: 260, h: 115, place: 'hand', face: 'front', ctrl: 60, action: 'press', noCtrl: true }, // a long-reach lighter: a pistol grip, the index finger on its trigger, a steel wand
+  lighterC: { name: '점화기 (롱라이터)', en: 'Candle lighter', shape: 'box', look: 'smoke', style: 'candle', w: 17, d: 36, h: 270, place: 'hand', face: 'front', ctrl: 60, action: 'press', noCtrl: true }, // a long-reach lighter: a pistol grip, the index finger on its trigger, a steel wand
   lighter: { name: '일회용 라이터', en: 'Disposable lighter', shape: 'box', look: 'smoke', style: 'lighter', w: 25, d: 12, h: 80, place: 'hand', face: 'front', ctrl: 75, action: 'press', noCtrl: true },
   lighterF: { name: '플립형 라이터', en: 'Flip-top lighter', shape: 'box', look: 'smoke', style: 'flip', w: 38, d: 13, h: 57, place: 'hand', face: 'front', ctrl: 50, action: 'press', noCtrl: true }, // a windproof metal case
   vapePod: { name: '전자담배 (팟형)', en: 'Pod vape', shape: 'box', look: 'smoke', style: 'pod', w: 22, d: 12, h: 95, place: 'hand', face: 'front', ctrl: 60, action: 'press', noCtrl: true },

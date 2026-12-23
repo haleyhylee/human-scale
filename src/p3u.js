@@ -658,24 +658,25 @@ function dglassGeo(group, W, D, H) {
 DETAIL.dglass = [];
 /* lighters and e-cigarettes, held upright in the fist: a disposable lighter (a translucent body, the metal hood with its striker wheel and the press
    lever), a flip-top lighter (a brushed metal case, its lid hinged at the side over the chimney), a pod vape (a flat body, a mouthpiece pod), a stick vape */
-const smokeLay = (W, D, H) => (S.style === 'candle' ? { hw: W * 0.85, hd: W * 1.1, hc: H * 0.36 } : { hw: W, hd: D, hc: H * (S.style === 'flip' ? 0.1 : 0.3) });
+const smokeLay = (W, D, H) => (S.style === 'candle' ? { hw: W, hd: 0.024, hc: 0.052 } : { hw: W, hd: D, hc: H * (S.style === 'flip' ? 0.1 : 0.3) });
 GRIP_LAYS.smoke = smokeLay;
 function smokeGeo(group, W, D, H) {
   const own = meshIn(group), st = S.style || 'lighter', cz = -D / 2, col = Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.35 }), { color: mats.foam.color }), steel = new THREE.MeshStandardMaterial({ color: 0xc9cdd1, roughness: 0.3, metalness: 0.6 }), dark = new THREE.MeshStandardMaterial({ color: 0x232528, roughness: 0.5 });
   const flame = () => { const f = new THREE.Group(); const m = Object.assign(glowM(0xffa23a, 1.4), { transparent: true, opacity: 0.85 }), c = Object.assign(glowM(0x7fb4ff, 1.2), { transparent: true, opacity: 0.7 }); const tp = []; for (let k = 0; k <= 16; k++) { const t = k / 16; tp.push(new THREE.Vector2(0.0065 * Math.sin(Math.PI * Math.pow(t, 0.7)) * (1 - 0.4 * t), t * 0.03)); } f.add(new THREE.Mesh(new THREE.LatheGeometry(tp, 16), m), new THREE.Mesh(new THREE.SphereGeometry(0.0035, 10, 8).scale(1, 1.4, 1).translate(0, 0.005, 0), c)); f.visible = false; return f; }; // a small flame: the yellow tongue over a blue root
-  if (st === 'candle') { // (the hand's frame has the product's +z away from the body, so the wand runs toward +z) a candle lighter: a pistol grip with the trigger under the index finger, the fuel body over it, a long steel wand forward, the flame at its tip
-    const gw = W * 0.85, gd = W * 1.1, gh = H * 0.72, hy = gh, bodyL = 0.085, wandL = Math.max(0.08, D * 0.5 - 0.05);
-    own(new RoundedBoxGeometry(gw, gh, gd, 4, gw * 0.42).translate(0, gh / 2, cz), col); // the grip
-    for (let i = 0; i < 4; i++) own(new THREE.BoxGeometry(gw * 1.01, 0.0015, 0.004).translate(0, gh * (0.2 + i * 0.12), cz - gd / 2 + 0.002), dark); // finger ribs on its back
-    own(new RoundedBoxGeometry(gw * 1.02, H - hy, bodyL, 4, (H - hy) * 0.45).translate(0, hy + (H - hy) / 2 - 0.003, cz + bodyL / 2 - gd * 0.55), col); // the head over the grip, running forward
-    own(new RoundedBoxGeometry(gw * 0.7, 0.024, 0.012, 3, 0.004).translate(0, gh - 0.016, cz + gd / 2 + 0.006), dark); // the trigger, under the index finger
-    own(new RoundedBoxGeometry(gw * 0.5, 0.006, 0.014, 2, 0.002).translate(0, H - 0.001, cz - gd * 0.2), dark); // the child-lock slider on top
-    const wz0 = cz + bodyL - gd * 0.55, wy = hy + (H - hy) * 0.45;
-    own(new THREE.CylinderGeometry(0.0062, 0.0075, 0.02, 20).rotateX(Math.PI / 2).translate(0, wy, wz0 + 0.008), dark); // the wand's collar
-    own(new THREE.CylinderGeometry(0.0048, 0.0048, wandL, 20).rotateX(Math.PI / 2).translate(0, wy, wz0 + 0.018 + wandL / 2), steel); // the steel wand
-    own(new THREE.CylinderGeometry(0.0042, 0.0048, 0.012, 20).rotateX(Math.PI / 2).translate(0, wy, wz0 + 0.024 + wandL), steel); // the nozzle
-    const fl = flame(); fl.position.set(0, wy, wz0 + 0.03 + wandL); fl.rotation.x = Math.PI / 2 - 0.35; group.add(fl);
-    group.userData.canopy = { a: 0, dur: 1.4, afterReach: true, set(e) { fl.visible = e > 0.12 && e < 0.92; const k = 0.8 + 0.2 * Math.sin(e * 40); fl.scale.set(1, k, 1); } }; // Play: the trigger pulled, the flame at the tip
+  if (st === 'candle') { // a candle lighter, as in the photos: one straight stick standing up out of the fist — a flat oval handle, a loop opening over the fist with the trigger at its lower edge under the index finger, a grey collar, a long thin steel wand up to the nozzle
+    const T = W, hl = 0.165, rw = 0.024, lw = Math.min(D, 0.036), h0 = 0.056, h1 = 0.112, hw2 = 0.0065; // thickness, handle length, rear-grip width, loop width, the opening from h0 to h1
+    const sh = new THREE.Shape(), rr = rw / 2; sh.moveTo(-rr, 0.012); sh.quadraticCurveTo(-rr, 0, 0, 0); sh.quadraticCurveTo(rr, 0, rr, 0.012); sh.lineTo(rr, h0 - 0.016); sh.quadraticCurveTo(lw / 2, h0 - 0.006, lw / 2, h0 + 0.01); sh.lineTo(lw / 2, h1 + 0.006); sh.quadraticCurveTo(lw / 2, hl - 0.004, 0.009, hl); sh.lineTo(-0.009, hl); sh.quadraticCurveTo(-lw / 2, hl - 0.004, -lw / 2, h1 + 0.006); sh.lineTo(-lw / 2, h0 + 0.01); sh.quadraticCurveTo(-lw / 2, h0 - 0.006, -rr, h0 - 0.016); sh.closePath();
+    const hole = new THREE.Path(), hr = hw2; hole.absarc(0, h0 + hr, hr, Math.PI, 0, false); hole.lineTo(hr, h1 - hr); hole.absarc(0, h1 - hr, hr, 0, Math.PI, false); hole.closePath(); sh.holes.push(hole); // the loop opening the index finger goes into
+    const hg = new THREE.ExtrudeGeometry(sh, { depth: T - 0.004, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.002, bevelSegments: 3, curveSegments: 16 }); hg.translate(0, 0, -(T - 0.004) / 2); hg.rotateY(Math.PI / 2); hg.translate(0, 0, cz); own(hg, col); // the handle, flat, its broad faces to the sides
+    own(new RoundedBoxGeometry(T * 0.55, 0.014, 0.007, 2, 0.0025).translate(0, h0 + 0.004, cz), dark); // the trigger at the bottom of the opening, under the index finger
+    for (const sx of [-1, 1]) { own(new RoundedBoxGeometry(0.0015, 0.04, 0.005, 1, 0.0007).translate(sx * (T / 2 + 0.0004), 0.035, cz), Object.assign(new THREE.MeshStandardMaterial({ color: 0xff8a2a, roughness: 0.3, transparent: true, opacity: 0.85 }))); } // the fuel window low on each face
+    own(new RoundedBoxGeometry(0.003, 0.012, 0.008, 2, 0.002).translate(T / 2 + 0.0008, h0 - 0.012, cz), new THREE.MeshStandardMaterial({ color: 0x9a9da2, roughness: 0.4 })); // the child-lock slide on the face, by the thumb
+    const grey = new THREE.MeshStandardMaterial({ color: 0x8e9196, roughness: 0.45 }), wy0 = hl - 0.002, wl = H - hl - 0.03;
+    own(new THREE.CylinderGeometry(0.0062, 0.0085, 0.028, 20).translate(0, wy0 + 0.014, cz), grey); // the collar
+    own(new THREE.CylinderGeometry(0.0045, 0.0045, wl, 20).translate(0, wy0 + 0.026 + wl / 2, cz), steel); // the steel wand
+    own(new THREE.CylinderGeometry(0.0055, 0.0048, 0.012, 20).translate(0, H - 0.006, cz), steel); own(new THREE.CylinderGeometry(0.003, 0.003, 0.001, 12).translate(0, H + 0.0004, cz), dark); // the nozzle and its mouth
+    const fl = flame(); fl.position.set(0, H + 0.001, cz); group.add(fl);
+    group.userData.canopy = { a: 0, dur: 1.4, afterReach: true, set(e) { fl.visible = e > 0.12 && e < 0.92; const k = 0.8 + 0.2 * Math.sin(e * 40); fl.scale.set(1, k, 1); if (fl.parent) { const wq = new THREE.Quaternion(); fl.parent.getWorldQuaternion(wq); fl.quaternion.copy(wq.invert()); } } }; // Play: the trigger pulled, the flame at the nozzle, burning upward whichever way the wand points
     return; }
   if (st === 'lighter') { const bh = H * 0.8; own(new RoundedBoxGeometry(W, bh, D, 4, Math.min(W, D) * 0.45).translate(0, bh / 2, cz), Object.assign(new THREE.MeshPhysicalMaterial({ roughness: 0.25, transmission: 0.35, thickness: 0.004 }), { color: mats.foam.color })); // the fuel body
     own(new RoundedBoxGeometry(W * 0.98, H * 0.2, D * 0.98, 2, 0.002).translate(0, bh + H * 0.1 - 0.001, cz), steel); // the metal hood
