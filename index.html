@@ -17718,7 +17718,7 @@ function crutchGeo(group, W, D, H) {
     const t0 = tip(-1), L = [t0.clone().addScaledVector(ROPE_AX(-1), 0.004), new V3(t0.x - 0.06, t0.y - 0.06, t0.z + 0.02), new V3(-gx * 1.2, hY * 0.55, z - 0.02), new V3(-gx * 1.08, hY * 0.2, z - 0.14), new V3(-gx * 0.7, 0.006, z - 0.25), new V3(0, 0.006, z - 0.29)];
     const R = L.slice(0, 5).reverse().map((v) => new V3(-v.x, v.y, v.z));
     own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([...L, ...R]), 120, 0.0035, 8), cord); return; }
-  const under = S.style === 'under', gx = W / 2 - 0.025, hY = under || S.style === 'fore' ? crutchGripY(H) : Math.min(H - 0.12, Math.max(0.5, (S.ctrl || 800) / 1000)), zG = CRUTCH.gripZ, zT = S.style === 'trek' ? zG : CRUTCH.tipZ; // a trekking pole held upright: the tip straight under the grip, one straight line seen from the side if ((under || S.style === 'fore') && S.A) group.userData.ctrlPt = new V3(0, hY, 0); // the hand at the fitted grip
+  const under = S.style === 'under', pdU = under ? crutchPad(H) : null, gx = W / 2 - 0.025, hY = under || S.style === 'fore' ? crutchGripY(H) : Math.min(H - 0.12, Math.max(0.5, (S.ctrl || 800) / 1000)), zG = CRUTCH.gripZ, slU = under ? (-0.035 - zG) / Math.max(0.1, pdU.y - 0.045 - hY) : 0, zT = S.style === 'trek' ? zG : under ? zG - slU * hY : CRUTCH.tipZ; // a trekking pole held upright: the tip straight under the grip, one straight line seen from the side if ((under || S.style === 'fore') && S.A) group.userData.ctrlPt = new V3(0, hY, 0); // the hand at the fitted grip
   for (const s of [-1, 1]) { const x = s * gx;
     own(new THREE.CylinderGeometry(0.017, 0.02, 0.045, 20).translate(x, 0.0225, zT), rub); // the rubber tip
     if (S.style === 'trek') { // a trekking pole: the shaft (two telescoping sections) straight up to a vertical foam grip, a wrist strap off its top, a small basket over the tip
@@ -17737,19 +17737,29 @@ function crutchGeo(group, W, D, H) {
         for (const dz of [-0.006, 0.006]) web([new V3(x, hY + 0.06, zG - 0.004 + dz * 0.5), new V3(x + sg * 0.006, hY + 0.066, zG + 0.02), new V3(x + sg * 0.016, hY + 0.058, zG + 0.048), new V3(wc.x + sg * 0.004, wc.y + ry + 0.001, wc.z + dz)], 0.012); // its two tails from the cap down to the band
         own(new RoundedBoxGeometry(0.014, 0.008, 0.018, 2, 0.003).translate(wc.x + sg * 0.004, wc.y + ry + 0.004, wc.z), al); } // the buckle where they meet the band
       continue; }
-    if (!under) {
-      const J = new V3(x, hY, zG + 0.06); own(rodGeo(new V3(x, 0.04, zT), J, 0.0115, 16), al); // the shaft, leaning back a little up to the grip
-      own(new THREE.CylinderGeometry(0.0165, 0.0165, 0.12, 20).rotateX(Math.PI / 2).translate(x, hY, zG + 0.002), body); // the moulded grip, forward from the shaft
-      own(new THREE.SphereGeometry(0.0165, 16, 10).translate(x, hY, zG - 0.058), body);
-      const Lf = S.A ? S.A.forearm / (S.scale || 1) : 0.26, cx = x + s * 0.01, cy = hY - 0.03 + 0.98 * 0.6 * Lf, cz = zG + 0.09 + 0.2 * 0.6 * Lf, C = new V3(cx, cy, cz + 0.062); /* the cuff 60% up the forearm (it rises from the wrist nearly upright, a little back) */ own(rodGeo(J, C, 0.0105, 14), al); // the upper tube up and back to the cuff
-      const cuff = new THREE.TorusGeometry(0.056, 0.007, 8, 28, Math.PI * 1.1).rotateZ(-Math.PI * 0.05).rotateX(Math.PI / 2); // an open hoop round the back of the forearm
-      cuff.translate(cx, cy, cz); own(cuff, body); /* its closed back toward the upper tube, which ends on it */ // centred on the forearm, two thirds of the way up it
-    } else {
-      const pd = crutchPad(H), yP = pd.y - 0.045, zP = 0.0, X = (y) => s * crutchUX(W, H, y), S0 = new V3(X(0.36), 0.36, zT + 0.04); own(rodGeo(new V3(X(0.04), 0.04, zT), S0, 0.012, 16), al); // the single leg up to where it forks
-      for (const f of [-1, 1]) { const zg = zG + f * 0.085, ym = (0.36 + hY) / 2, yu = (hY + yP) / 2, pts = [S0, new V3(X(ym), ym, (zT + 0.04 + zg) / 2 + f * 0.012), new V3(X(hY), hY, zg), new V3(X(yu), yu, f > 0 ? zG + 0.2 : zG - 0.04), new V3(X(yP), yP, zP + f * 0.07)];
-        own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.011, 12), al); } // the two bowed rails, fore and aft
-      own(new THREE.CylinderGeometry(0.0165, 0.0165, 0.17, 20).rotateX(Math.PI / 2).translate(X(hY), hY, zG), body); // the hand grip across between them
-      own(new RoundedBoxGeometry(0.045, 0.04, 0.2, 3, 0.016).translate(X(yP), yP + 0.015, zP), body); // the underarm pad, under the armpit against the chest
+    if (!under) { // a forearm (elbow) crutch, as sold: a straight two-part shaft (the lower one telescoped into the upper, a push-button collar) up to a moulded junction behind the hand, the grip forward from it with a flared end, and above it a short arm angled back to an open-fronted cuff round the back of the forearm just below the elbow
+      const J = new V3(x, hY - 0.004, zG + 0.058), T = new V3(x, 0.04, zT), at = (f) => T.clone().lerp(J, f), fc = 0.36;
+      own(rodGeo(T, at(fc + 0.04), 0.0095, 16), al); own(rodGeo(at(fc), J, 0.0115, 16), al); own(rodGeo(at(fc - 0.012), at(fc + 0.012), 0.0138, 16), rub); // lower and upper shaft, the collar
+      { const b = at(fc + 0.05); own(new THREE.SphereGeometry(0.0035, 10, 8).translate(b.x, b.y, b.z - 0.0112), rub); } // the adjusting push-button
+      own(new RoundedBoxGeometry(0.034, 0.064, 0.042, 3, 0.012).translate(x, hY + 0.006, zG + 0.058), body); // the moulded junction the grip and the arm come out of
+      own(new THREE.CylinderGeometry(0.0185, 0.0165, 0.112, 22).rotateX(Math.PI / 2).translate(x, hY, zG + 0.002), body); // the grip, swelling a little toward its front
+      own(new THREE.CylinderGeometry(0.022, 0.0205, 0.012, 22).rotateX(Math.PI / 2).translate(x, hY, zG - 0.058), body); // its flared end
+      const A = S.A, k = S.scale || 1, Lf = A ? A.forearm / k : 0.26, Wr = new V3(x - s * 0.038, hY + 0.044, zG - 0.007); let fd = new V3(0, 0.98, 0.2).normalize(); // the forearm: from the wrist over the grip up to the elbow, as the arm will be posed (the same reach and elbow direction)
+      if (A) { const sh = new V3(s * (A.shJX || 0.17) / k, (A.shoulderY - 0.037 * A.H / 1.725) / k, 0), e = ik2(sh, Wr, A.upperArm / k, Lf, new V3(s * 0.5, -1, 0.4)).E; /* the person faces the other way round in this frame: the elbow back is +z */ fd = e.sub(Wr).normalize(); }
+      const cc = Wr.clone().addScaledVector(fd, 0.62 * Lf), cx = cc.x, cy = cc.y, cz = cc.z, ph = Math.atan2(fd.z, fd.y), R0 = 0.054, R1 = 0.047; // the cuff 62% up the forearm, square to it
+      const sh = new THREE.Shape(), a0 = -Math.PI / 6, a1 = Math.PI * 7 / 6; sh.absarc(0, 0, R0, a0, a1, false); sh.absarc(0, 0, R1, a1, a0, true); // a C, open to the front: it wraps the back two thirds of the forearm
+      const cuff = new THREE.ExtrudeGeometry(sh, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.003, bevelSize: 0.0025, bevelSegments: 2, curveSegments: 28 }); cuff.translate(0, 0, -0.025); cuff.rotateX(Math.PI / 2); cuff.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, fd)); cuff.translate(cx, cy, cz); own(cuff, body);
+      const bk = new V3(0, 0, 1).addScaledVector(fd, -fd.z).normalize(), back = cc.clone().addScaledVector(bk, R0); own(rodGeo(new V3(x, hY + 0.03, zG + 0.066), back.clone().add(new V3(0, -0.012, 0.004)), 0.0118, 16), body); // the arm, up and back from the junction to the cuff's back
+    } else { // an underarm crutch, as sold: two straight rails from a padded top, a little apart fore and aft, the hand grip bolted across between them, the rails meeting below it in one leg with a row of adjusting holes, a narrower extension telescoped out of it to the rubber tip; the whole crutch one straight line leaning in from the tip to the armpit
+      const yP = pdU.y - 0.045, zA = (y) => zG + slU * (y - hY), X = (y) => s * crutchUX(W, H, y), A = (y) => new V3(X(y), y, zA(y)), yJ = Math.max(0.3, hY - 0.3), sp = (y) => { const t = clamp((y - yJ) / 0.24, 0, 1); return 0.056 * t * t * (3 - 2 * t); };
+      own(rodGeo(A(0.04), A(0.3), 0.0095, 14), al); own(rodGeo(A(0.27), A(yJ + 0.01), 0.0125, 16), al); own(rodGeo(A(0.262), A(0.285), 0.0145, 16), rub); // the extension, the leg, the clamp ring
+      for (let y = 0.31; y < yJ - 0.03; y += 0.025) { const h = A(y); own(new THREE.SphereGeometry(0.003, 8, 6).translate(h.x, h.y, h.z - 0.0118), rub); } // the adjusting holes
+      own(rodGeo(A(yJ - 0.015), A(yJ + 0.03), 0.0148, 16), al); // the joint where the rails meet the leg
+      for (const f of [-1, 1]) { const pts = []; for (let i = 0; i <= 14; i++) { const y = yJ + (yP - yJ) * i / 14; pts.push(A(y).add(new V3(0, 0, f * sp(y)))); }
+        own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.0105, 12), al); // a rail, fore or aft
+        const g = A(hY).add(new V3(0, 0, f * sp(hY))); own(new THREE.CylinderGeometry(0.008, 0.008, 0.01, 6).rotateZ(Math.PI / 2).translate(g.x + s * 0.014, g.y, g.z), rub); } // the grip's wing-nut bolt through it
+      { const g = A(hY); own(new THREE.CylinderGeometry(0.0165, 0.0165, 2 * sp(hY) - 0.004, 20).rotateX(Math.PI / 2).translate(g.x, g.y, g.z), body); } // the hand grip across between the rails
+      { const t = A(yP); own(new RoundedBoxGeometry(0.05, 0.042, 2 * sp(yP) + 0.07, 3, 0.017).translate(t.x, t.y + 0.012, t.z), body); } // the underarm pad on the rails' tops
     }
   }
   group.userData.ctrlPt = new V3(0, hY, zG);
