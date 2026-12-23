@@ -217,16 +217,19 @@ const CRUTCH = { tipZ: -0.2, gripZ: -0.115 };
 /* an underarm crutch leans in from its tip out by the foot to its pad tucked under the armpit, against the side of the chest: x at height y */
 const crutchPad = (H) => { const A = S.A, k = S.scale || 1, cw = A ? A.chestW / k : 0.34, ay = A ? (A.shoulderY - 0.085 * A.H / 1.725) / k : 1.32; return { x: cw / 2 + 0.024, y: Math.min(H, ay - 0.05) }; }; // 4 cm under the armpit, as fitted
 const crutchGripY = (H) => { const A = S.A, k = S.scale || 1, p = crutchPad(H); if (!A) return Math.min(H - 0.12, Math.max(0.5, (S.ctrl || 820) / 1000)); return clamp((A.shoulderY - 0.86 * (A.upperArm + A.forearm) - 0.03) / k, 0.45, p.y - 0.2); }; // fitted like the pad: the grip a little under the wrist crease, the elbow bent about 25 degrees
-const ropeGripY = (H) => { const A = S.A, k = S.scale || 1; return A ? clamp((A.shoulderY - 0.84 * (A.upperArm + A.forearm)) / k, 0.35, H) : 0.8; }; // the fists by the hips, the elbows a little bent
+const ROPE_AX = (s) => new V3(s * 0.3, 0.12, 1).normalize(); // a skipping rope's handle: lying forward and a little out, its tip a touch low, the rope out of the tip
+const ropeGripY = (H) => { const A = S.A, k = S.scale || 1; return A ? clamp((A.shoulderY - 0.8 * (A.upperArm + A.forearm)) / k, 0.35, H) : 0.8; }; // the fists by the hips, the elbows a little bent
 const crutchUX = (W, H, y) => { const p = crutchPad(H), x0 = W / 2 - 0.025; return x0 + (p.x - x0) * clamp(y / p.y, 0, 1); }; // the tips' and the hand grips' depth (product frame)
 function crutchGeo(group, W, D, H) {
   const own = meshIn(group), al = new THREE.MeshStandardMaterial({ color: 0xb9bec4, roughness: 0.35, metalness: 0.6 }), rub = new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.85 }), body = mats.foam;
   if (S.style === 'rope') { // a skipping rope: a handle in each fist at the hips, the rope out of their bottoms in a loop that lies on the floor behind the heels, ready for the first turn
-    const hY = ropeGripY(H), gx = W / 2 - 0.025, z = 0.11, cord = new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.6 }); group.userData.ctrlPt = new V3(0, hY, z);
+    const hY = ropeGripY(H), gx = W / 2 - 0.025, z = 0.2, cord = new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.6 }); group.userData.ctrlPt = new V3(0, hY, z);
     const pts = [];
-    for (const s of [-1, 1]) { const x = s * gx; own(new THREE.CylinderGeometry(0.016, 0.0135, 0.14, 20).translate(x, hY, z), body); own(new THREE.CylinderGeometry(0.0085, 0.0085, 0.012, 14).translate(x, hY - 0.076, z), rub); }
-    const L = [new V3(-gx, hY - 0.08, z), new V3(-gx * 1.12, hY * 0.62, z - 0.05), new V3(-gx * 1.05, hY * 0.22, z - 0.15), new V3(-gx * 0.7, 0.006, z - 0.25), new V3(0, 0.006, z - 0.29)];
-    const R = L.slice(0, 4).reverse().map((v) => new V3(-v.x, v.y, v.z));
+    const tip = (s) => new V3(s * gx, hY, z).addScaledVector(ROPE_AX(s), 0.105); // the handle's front end: the rope comes out here
+    for (const s of [-1, 1]) { const A = ROPE_AX(s), q = new THREE.Quaternion().setFromUnitVectors(UP, A), c = new V3(s * gx, hY, z).addScaledVector(A, 0.035); // the handle's back end at the heel of the hand, most of it forward of the fist
+      own(new THREE.CylinderGeometry(0.0135, 0.016, 0.14, 20).applyQuaternion(q).translate(c.x, c.y, c.z), body); const t = tip(s).addScaledVector(A, -0.002); own(new THREE.CylinderGeometry(0.0085, 0.0085, 0.012, 14).applyQuaternion(q).translate(t.x, t.y, t.z), rub); }
+    const t0 = tip(-1), L = [t0.clone().addScaledVector(ROPE_AX(-1), 0.004), new V3(t0.x - 0.06, t0.y - 0.06, t0.z + 0.02), new V3(-gx * 1.2, hY * 0.55, z - 0.02), new V3(-gx * 1.08, hY * 0.2, z - 0.14), new V3(-gx * 0.7, 0.006, z - 0.25), new V3(0, 0.006, z - 0.29)];
+    const R = L.slice(0, 5).reverse().map((v) => new V3(-v.x, v.y, v.z));
     own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([...L, ...R]), 120, 0.0035, 8), cord); return; }
   const under = S.style === 'under', gx = W / 2 - 0.025, hY = under || S.style === 'fore' ? crutchGripY(H) : Math.min(H - 0.12, Math.max(0.5, (S.ctrl || 800) / 1000)), zG = CRUTCH.gripZ, zT = S.style === 'trek' ? zG : CRUTCH.tipZ; // a trekking pole held upright: the tip straight under the grip, one straight line seen from the side if ((under || S.style === 'fore') && S.A) group.userData.ctrlPt = new V3(0, hY, 0); // the hand at the fitted grip
   for (const s of [-1, 1]) { const x = s * gx;
@@ -740,9 +743,9 @@ function dumbbellGeo(group, W, D, H) {
     own(head.clone().translate(0, y0 + bev, cz), rub);
     const yc = dn > 0 ? H + 0.0012 : -0.0012 + 0.0024; own(new THREE.CylinderGeometry(r * 0.5, r * 0.5, 0.0024, 40).translate(0, dn > 0 ? H - 0.0004 : 0.0004 + 0.0008, cz), steel); // the end cap, set into the rubber
     own(new THREE.CircleGeometry(r * 0.46, 40).rotateX(dn > 0 ? -Math.PI / 2 : Math.PI / 2).translate(0, dn > 0 ? H + 0.0009 : -0.0001, cz), capM); // the weight cast on it
-    const yi = dn > 0 ? H - hh : hh; own(new THREE.CylinderGeometry(0.022, 0.026, 0.008, 32).translate(0, yi - dn * 0.004, cz).rotateY(0), steel); // the collar where the handle meets the head
+    const yi = dn > 0 ? H - hh : hh; own(new THREE.CylinderGeometry(dn > 0 ? 0.026 : 0.022, dn > 0 ? 0.022 : 0.026, 0.008, 32).translate(0, yi - dn * 0.004, cz), steel); // the collar where the handle meets the head: its wide end against the head, top and bottom alike
   }
-  const hl = H - 2 * hh - 0.016; own(new THREE.CylinderGeometry(0.0155, 0.0155, hl, 28).translate(0, H / 2, cz), new THREE.MeshStandardMaterial({ map: knurlTex(), bumpMap: knurlTex(), bumpScale: 2, roughness: 0.45, metalness: 0.8 })); // the knurled handle
+  const hl = H - 2 * hh - 0.016; own(new THREE.CylinderGeometry(0.0155, 0.0155, hl, 28).translate(0, H / 2, cz), new THREE.MeshStandardMaterial({ color: 0xa4a9ae, roughness: 0.4, metalness: 0.8, envMap: mats.metal && mats.metal.envMap })); // the handle: plain solid steel
 }
 DETAIL.dumbbell = [];
 NEWK.add('dumbbell'); NEWGEO.dumbbell = dumbbellGeo;

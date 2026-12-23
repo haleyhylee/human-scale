@@ -1723,7 +1723,7 @@ function displayGeo(group, W, D, H) {
     for (const x of [-W / 2 + tb / 2, -W / 2 + 0.11, W / 2 - 0.11, W / 2 - tb / 2]) own(new THREE.BoxGeometry(tb, H - bh, tb).translate(x, bh + (H - bh) / 2, -D + tb / 2 + 0.01), m); // the posts
     own(new THREE.BoxGeometry(W, tb, tb).translate(0, H - tb / 2, -D + tb / 2 + 0.01), m); own(new THREE.BoxGeometry(W, tb, tb).translate(0, bh + tb / 2 + 0.01, -D + tb / 2 + 0.01), m);
     const mw = W - 0.25, mh = H - bh - 0.08, tex = meshTex().clone(); tex.needsUpdate = true; tex.repeat.set(mw / 0.07, mh / 0.07);
-    own(new THREE.PlaneGeometry(mw, mh).translate(0, bh + 0.04 + mh / 2, -D + 0.025), Object.assign(new THREE.MeshStandardMaterial({ alphaMap: tex, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.5 }), { color: m.color })); // the mesh back
+    own(new THREE.PlaneGeometry(mw, mh).translate(0, bh + 0.04 + mh / 2, -D + 0.025), Object.assign(new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.5 }), { color: m.color })); // the back panel: a solid sheet
     const n = Math.max(1, Math.min(6, +dv('tiers') || 3)); for (let i = 1; i <= n; i++) { const y = bh + (H - bh) * i / (n + 1); own(new THREE.BoxGeometry(W - 0.02, 0.02, D - 0.03).translate(0, y, -D / 2 + 0.015), m); mags(own, -W / 2 + 0.06, W / 2 - 0.06, y + 0.01, -D / 2, 0.22, 0.12, P, 4); }
     return; }
   if (st === 'wall') {
