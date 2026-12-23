@@ -656,8 +656,8 @@ const PRESETS = {
   syringe20: { name: '주사기 20 mL', en: 'Syringe 20 mL', shape: 'box', look: 'syringe', w: 31, d: 31, h: 160, place: 'hand', face: 'front', ctrl: 0, action: 'press', noCtrl: true },
   syringe50: { name: '주사기 50 mL', en: 'Syringe 50 mL', shape: 'box', look: 'syringe', w: 45, d: 45, h: 205, place: 'hand', face: 'front', ctrl: 0, action: 'press', noCtrl: true },
   dental: { name: '치과 의자', en: 'Dental chair', shape: 'box', look: 'dental', w: 700, d: 1800, h: 1900, place: 'floor', face: 'front', ctrl: 900, action: 'press', noCtrl: true, noHand: true }, // reclined, the light over the head, the tray and cuspidor at its sides
-  stretchP: { name: '접이식 들것', en: 'Folding stretcher', shape: 'box', look: 'stretch', style: 'pole', w: 560, d: 2200, h: 150, place: 'floor', face: 'front', ctrl: 150, action: 'press', noCtrl: true, noHand: true }, // two poles with grips, canvas between, stirrup feet: about 2.2 m x 0.56 m
-  stretchT: { name: '이동식 들것 (스트레처 카트)', en: 'Stretcher trolley', shape: 'box', look: 'stretch', style: 'trolley', w: 680, d: 1980, h: 800, place: 'floor', face: 'front', ctrl: 800, action: 'press', noCtrl: true, noHand: true }, // the mattress top about 800 mm
+  stretchP: { name: '이송용 들것 (접이식)', en: 'Carry stretcher (folding)', shape: 'box', look: 'stretch', style: 'pole', w: 550, d: 2100, h: 160, place: 'floor', face: 'front', ctrl: 160, action: 'press', noCtrl: true, noHand: true }, // two poles with rubber grips, canvas between, a hinge in the middle, stirrup feet; or a folding aluminium frame with corner hand-holes: about 2.1 m x 0.55 m
+  stretchT: { name: '구급차용 들것 (스트레처)', en: 'Ambulance stretcher', shape: 'box', look: 'stretch', style: 'trolley', w: 560, d: 1950, h: 880, place: 'floor', face: 'front', ctrl: 880, action: 'press', noCtrl: true, noHand: true }, // aluminium frame on scissor legs and castors, the mattress top about 880 mm, guard rails, IV pole
   optable: { name: '수술대', en: 'Operating table', shape: 'box', look: 'optable', w: 1200, d: 2000, h: 2100, place: 'floor', face: 'front', ctrl: 900, action: 'press', noCtrl: true, noHand: true }, // the top at 900 mm, a surgical light on its stand
   jumprope: { name: '줄넘기', en: 'Skipping rope', shape: 'box', look: 'crutch', style: 'rope', w: 440, d: 350, h: 1000, place: 'floor', face: 'top', ctrl: 850, action: 'press' }, // a 2.7 m rope, the handles at the hips, the loop on the floor behind the heels
   trekpole: { name: '등산 스틱', en: 'Trekking poles', shape: 'box', look: 'crutch', style: 'trek', w: 560, d: 220, h: 1250, place: 'floor', face: 'top', ctrl: 1000, action: 'press' }, // a pair, set so the forearm is level holding the grip
@@ -851,7 +851,7 @@ const FAMILIES = {
   bike: { ko: '자전거', en: 'Bicycle', sizes: [['bike', '성인', 'Adult'], ['bikeK', '어린이 두발', 'Kids'], ['bikeT', '보조바퀴', 'Training wheels'], ['trike', '세발', 'Tricycle']] },
   fwaste: { ko: '음식물처리기', en: 'Food waste processor', sizes: [['fwaste', '바닥형', 'Floor'], ['fwasteM', '슬림형', 'Slim'], ['fwasteMini', '미니형', 'Mini']] },
   wheelie: { ko: '바퀴 쓰레기통', en: 'Wheelie bin', last: 'wheelie', sizes: [['wheelie120', '120L', '120 L'], ['wheelie', '240L', '240 L'], ['wheelie360', '360L', '360 L']] },
-  stretch: { ko: '들것', en: 'Stretchers', sizes: [['stretchP', '접이식', 'Folding'], ['stretchT', '이동식 카트', 'Trolley']] },
+  stretch: { ko: '들것', en: 'Stretchers', sizes: [['stretchP', '이송용', 'Carry'], ['stretchT', '구급차용', 'Ambulance']] },
   carebed: { ko: '간병 침대', en: 'Care beds', sizes: [['mbedC', '환자용 전동침대', 'Electric care bed'], ['gbed', '보호자 간이침대', "Caregiver's cot"]] },
   streetbin: { ko: '거리 쓰레기통', en: 'Street bins', sizes: [['ausbin', '발판 2구', 'Pedal pair'], ['hoodbin', '후드형', 'Hooded']] },
   pubbin: { ko: '쓰레기 배출', en: 'Waste points', sizes: [['binchute', '빈슈트 투입구', 'Bin chute'], ['recycle', '분리수거함', 'Recycling bins'], ['foodrfid', '음식물 종량기', 'Food-waste RFID']] },
