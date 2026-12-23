@@ -368,6 +368,7 @@ const PRESETS = {
   guitarB: { name: '베이스 기타', en: 'Bass guitar', shape: 'box', look: 'guitar', style: 'bass', w: 1150, d: 45, h: 340, place: 'floor', face: 'front', ctrl: 1000, action: 'press', noCtrl: true }, // a four-string bass, 34" scale
   guitarA: { name: '어쿠스틱 기타', en: 'Acoustic guitar', shape: 'box', look: 'guitar', style: 'acou', w: 1040, d: 105, h: 400, place: 'floor', face: 'front', ctrl: 1000, action: 'press', noCtrl: true }, // a dreadnought, about 10 cm deep at the sides
   violin: { name: '바이올린', en: 'Violin', shape: 'box', look: 'violin', w: 595, d: 60, h: 210, place: 'floor', face: 'front', ctrl: 1000, action: 'press', noCtrl: true }, // full size (4/4): body 356 mm, 595 mm overall, about 60 mm deep at the ribs and arching
+  cello: { name: '첼로', en: 'Cello', shape: 'box', look: 'cello', w: 1230, d: 165, h: 440, place: 'floor', face: 'front', ctrl: 1000, action: 'press', noCtrl: true, posture: 'sit' }, // full size (4/4): about 1.23 m long without the endpin, 440 mm across the lower bout, about 165 mm deep over the arching; played seated on its chair
   drums: { name: '드럼 세트', en: 'Drum kit', shape: 'box', look: 'drums', w: 1500, d: 1200, h: 1300, place: 'floor', face: 'top', ctrl: 730, action: 'press', posture: 'sit', noCtrl: true }, // a five-piece kit with its throne: 22" kick, 14" snare, 10"/12" toms, 16" floor tom, hi-hat, crash, ride
   djctrl: { name: 'DJ 컨트롤러', en: 'DJ controller', shape: 'box', look: 'djctrl', w: 540, d: 300, h: 58, place: 'table', face: 'top', ctrl: 58, action: 'press' }, // two jog wheels, the mixer between, pads under each
   padctrl: { name: '작곡용 패드', en: 'Pad controller', shape: 'box', look: 'padctrl', w: 240, d: 240, h: 38, place: 'table', face: 'top', ctrl: 38, action: 'press' }, // 4 x 4 lit pads, knobs at the top
@@ -883,6 +884,7 @@ const FAMILIES = {
   earF: { ko: '이어폰', en: 'Earphones', sizes: [['airbuds', '무선 이어버드', 'Wireless earbuds'], ['boneph', '골전도', 'Bone-conduction'], ['earhook', '귀걸이형', 'Ear-hook'], ['earbud', '줄이어폰', 'Wired'], ['earpiece', '수신용 이어피스', 'Receive-only earpiece']] },
   pianoF: { ko: '피아노', en: 'Pianos', sizes: [['epiano', '전자피아노', 'Digital'], ['pianoG', '그랜드피아노', 'Grand']] },
   guitarF: { ko: '기타', en: 'Guitars', sizes: [['guitarE', '일렉', 'Electric'], ['guitarB', '베이스', 'Bass'], ['guitarA', '어쿠스틱', 'Acoustic']] },
+  bowF: { ko: '현악기', en: 'Bowed strings', sizes: [['violin', '바이올린', 'Violin'], ['cello', '첼로', 'Cello']] },
   micH: { ko: '마이크', en: 'Microphones', sizes: [['mic', '핸드 마이크', 'Handheld'], ['micStand', '스탠드 (삼각대)', 'Tripod stand'], ['micVint', '스탠드 (빈티지)', 'Vintage stand']] },
   micF: { ko: '착용 마이크', en: 'Wearable mic', sizes: [['pinmic', '핀마이크', 'Lavalier'], ['clipmic', '무선 클립', 'Clip-on'], ['headset', '이어마이크', 'Ear-set']] },
   case: { ko: '이어버드 케이스', en: 'Earbuds case', sizes: [['airpods', '세움형 사각', 'Upright square'], ['airpodsR', '세움형 원형', 'Upright round'], ['budsSq', '눕힘형 사각', 'Flat square'], ['budsR', '눕힘형 원형', 'Flat round']] },
@@ -1065,7 +1067,7 @@ const PRESET_GROUPS = [
   [['오브젝트', 'Objects'], ['cube', 'cyl', 'sphere', 'snowman', 'cone', 'trap', 'plate', 'disc', 'plinthp']],
   [['목업', 'Mockups'], ['fam:paper', 'card', 'photocard', 'fam:instphoto', 'brochure', 'clipboard', 'fam:book', 'binder', 'fam:pillow', 'frame', 'aboard', 'signstand', 'banner', 'fam:sign', 'fam:wbanner', 'tube', 'pump', 'cream', 'cushion', 'fam:shadow', 'fam:carton', 'fam:giftbox', 'fam:rbox', 'dripbag', 'lipstick', 'spray', 'shopbag', 'fam:vitrine', 'fam:showcase']],
   [['전자제품', 'Electronics'], ['fam:phone', 'fam:fold', 'flip', 'folderph', 'slidephone', 'fam:tablet', 'fam:laptop', 'fam:monitor', 'fam:tv', 'fam:keyboard', 'fam:mouse', 'fam:pentab', 'fam:dialctl', 'armrest', 'pctower', 'fam:printer3d', 'fam:charger', 'fam:pbank', 'fam:gadget', 'fam:aispeaker', 'fam:projector', 'fam:camera', 'dslr']],
-  [['게임·음악', 'Games & music'], ['retropc', 'gameboy', 'gameswitch', 'fam:pianoF', 'fam:guitarF', 'violin', 'drums', 'fam:micH', 'fam:djF', 'turntable', 'fam:cdplayer', 'fam:speaker', 'fam:hifi', 'fam:sbar', 'radio', 'walkie', 'lightstick']],
+  [['게임·음악', 'Games & music'], ['retropc', 'gameboy', 'gameswitch', 'fam:pianoF', 'fam:guitarF', 'fam:bowF', 'drums', 'fam:micH', 'fam:djF', 'turntable', 'fam:cdplayer', 'fam:speaker', 'fam:hifi', 'fam:sbar', 'radio', 'walkie', 'lightstick']],
   [['생활 제품', 'Appliances'], ['fam:air', 'humidifier', 'dehum', 'fam:heater', 'purifier', 'coffee', 'fam:robot', 'fam:stickvac', 'fam:washer', 'washerT', 'fridge', 'fam:styler', 'standac', 'wallac', 'winac', 'bin', 'fam:dryer', 'fam:hairiron', 'fam:comb', 'fam:mbrush', 'fam:hmirror', 'dmirror', 'fam:strip']],
   [['주방·식기', 'Kitchen & tableware'], ['tumbler', 'fam:qtumb', 'tocup', 'beer', 'fam:beercan', 'pet', 'fam:mugs', 'glass', 'fam:dglass', 'fam:cakedome', 'dish', 'bowl', 'fam:cupn', 'fam:pcupF', 'jar', 'fam:induct', 'fam:pan', 'fam:potF', 'fam:sauce', 'steamer', 'spice', 'board', 'fam:knife', 'fam:ktools', 'fam:cutl', 'fam:lockbox', 'kettle', 'fam:coffeeF', 'fam:teaF', 'fam:blendF', 'fam:espresso', 'fam:airfry', 'microwave', 'fam:toaster', 'oven', 'ricecooker', 'fam:dishwash', 'sink', 'fam:fwaste']],
   [['조명', 'Lighting'], ['floorlamp', 'armlamp', 'tablelamp', 'tasklamp', 'mushroom', 'pendant', 'ledstrip', 'stagelight', 'fam:softbox']],
@@ -1292,7 +1294,7 @@ function seatedLeg(A, hip, s) {
   }
   if (A.footrest) {
     const fr = A.footrest.side ? A.footrest.side(s) : A.footrest; // a bicycle: each foot on its own pedal
-    const r = ik2(hip, new V3(fr.x ?? x, fr.y + A.ankleY + 0.002, fr.z + 0.03), A.thigh, A.shank, new V3(0, 1, 1)); // the heel flat on the front of the ring, on it (not through it) and clear of the legs behind
+    const r = ik2(hip, new V3(fr.x ?? x, fr.y + A.ankleY + 0.002, fr.z + 0.03), A.thigh, A.shank, fr.pole || new V3(0, 1, 1)); // fr.pole: the knees turned out (a cellist's, round the instrument) // the heel flat on the front of the ring, on it (not through it) and clear of the legs behind
     return { hip, knee: r.E, ankle: r.W, toe: 0 };
   }
   if (A.seatEdge != null && !A.seatRound && !A.lounge && A.seatEdge > A.thigh - 0.03 && !['plane', 'planeF', 'theatre', 'carseat', 'booth', 'bike'].includes(S.look)) { // the seat deeper than the thigh (a child on a bench): the thighs along it, the knees on it, the shins out over the front edge, dropping only as far as they clear it
