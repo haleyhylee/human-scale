@@ -285,12 +285,13 @@ function stagelightGeo(group, W, D, H) {
   const own = meshIn(group), dk = darkM(), cz = -D / 2, ty = H - 0.25, col = { warm: 0xffc070, blue: 0x5aa0ff, red: 0xff4a4a }[dv('glow')] || 0xffc070;
   for (let i = 0; i < 3; i++) { const a = i * Math.PI * 2 / 3 + Math.PI / 2, f = new V3(Math.cos(a) * W * 0.32, 0, cz + Math.sin(a) * D * 0.42); own(new THREE.TubeGeometry(new THREE.LineCurve3(f, new V3(0, 0.55, cz)), 1, 0.012, 8), dk); } // the legs
   own(new THREE.CylinderGeometry(0.022, 0.022, ty - 0.45, 12).translate(0, 0.45 + (ty - 0.45) / 2, cz), dk); own(new THREE.CylinderGeometry(0.018, 0.018, W, 12).rotateZ(Math.PI / 2).translate(0, ty, cz), dk); // the mast, the T-bar
-  for (const s of [-1, 1]) { const y = new THREE.Group(); y.position.set(s * W * 0.32, ty + 0.018 + 0.123, cz); group.add(y); const yo = meshIn(y); // the yoke stands on the bar; the can tilts inside it on its two side pivots
+  const cans = []; for (const s of [-1, 1]) { const y = new THREE.Group(); y.position.set(s * W * 0.32, ty + 0.018 + 0.123, cz); group.add(y); const yo = meshIn(y); // the yoke stands on the bar; the can tilts inside it on its two side pivots
     yo(new THREE.TorusGeometry(0.115, 0.008, 8, 24, Math.PI).rotateZ(Math.PI), dk); for (const k of [-1, 1]) yo(new THREE.CylinderGeometry(0.013, 0.013, 0.032, 14).rotateZ(Math.PI / 2).translate(k * 0.104, 0, 0), dk); // the U yoke under the can, its pivot knobs into the can's sides
     yo(new THREE.CylinderGeometry(0.02, 0.02, 0.014, 14).translate(0, -0.12, 0), dk); // its clamp on the bar
-    const g = new THREE.Group(); g.rotation.x = 0.45; y.add(g); const o = meshIn(g);
+    const g = new THREE.Group(); g.rotation.x = 0.45; y.add(g); const o = meshIn(g); cans.push([y, g, s]);
     o(new THREE.CylinderGeometry(0.1, 0.085, 0.26, 28).rotateX(Math.PI / 2).translate(0, 0.0, 0.0), mats.foam); o(new THREE.CircleGeometry(0.088, 28).translate(0, 0, 0.131), glowM(col, 2)); // the can, its lens
     o(new THREE.ConeGeometry(0.5, 1.8, 28, 1, true).rotateX(-Math.PI / 2).translate(0, 0, 1.03), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.08, depthWrite: false, side: THREE.DoubleSide })); } // the beam
+  group.userData.canopy = { dur: 4, set: (e) => { const w = Math.sin(e * Math.PI * 2); for (const [y, g, s] of cans) { y.rotation.y = s * w * 0.5; g.rotation.x = 0.45 + Math.sin(e * Math.PI * 4) * 0.15 * (e < 1 ? 1 : 0); } } }; // Play: the two cans sweep the stage, crossing and back
 }
 DETAIL.stagelight = [{ k: 'glow', ko: '빛 색', en: 'Light colour', opts: [['warm', '웜', 'Warm'], ['blue', '블루', 'Blue'], ['red', '레드', 'Red']], def: 'warm' }];
 
@@ -627,7 +628,7 @@ function dbellGeo(group, W, D, H) {
   group.userData.canopy = { dur: 0.35, set: (e) => { pl.position.y = -0.004 * Math.sin(e * Math.PI); } }; // Play: one ding
 }
 function hbellGeo(group, W, D, H) {
-  const own = meshIn(group), cz = -D / 2, R = Math.min(W, D) / 2, brass = new THREE.MeshStandardMaterial({ color: 0xd4a640, metalness: 1, roughness: 0.22 }), wood = dv('mat') && dv('mat') !== 'solid' ? propMat() : new THREE.MeshStandardMaterial({ color: 0x6b3f22, roughness: 0.55 }), V2 = THREE.Vector2;
+  const own = meshIn(group), cz = -D / 2, R = Math.min(W, D) / 2, brass = new THREE.MeshStandardMaterial({ color: 0xd4a640, metalness: 1, roughness: 0.22 }), wood = dv('mat') && dv('mat') !== 'solid' ? propMat() : mats.foam, V2 = THREE.Vector2;
   const bH = R * 1.15, pts = [new V2(R, 0), new V2(R * 1.02, 0.004), new V2(R * 0.92, bH * 0.18), new V2(R * 0.66, bH * 0.55), new V2(R * 0.58, bH * 0.85), new V2(R * 0.42, bH), new V2(0.008, bH + 0.004)];
   own(new THREE.LatheGeometry(pts, 64).translate(0, 0, cz), brass); own(new THREE.TorusGeometry(R * 1.005, 0.003, 8, 64).rotateX(Math.PI / 2).translate(0, 0.003, cz), brass); // the bell, its lip
   const hy = bH + 0.004, hL = H - hy, hp = [new V2(0.012, 0), new V2(0.016, 0.012), new V2(0.011, 0.03), new V2(0.013, hL * 0.45), new V2(0.015, hL * 0.75), new V2(0.013, hL - 0.018), new V2(0.017, hL - 0.008), new V2(0.001, hL)]; // the turned handle: a collar, a waist, the grip, a knob on top
