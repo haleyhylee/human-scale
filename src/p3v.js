@@ -76,3 +76,14 @@ function micstandGeo(group, W, D, H) {
 }
 NEWK.add('micstand'); NEWGEO.micstand = micstandGeo;
 DETAIL.micstand = [{ ...FRAME_ROW('chrome'), ko: '스탠드 재질', en: 'Stand material' }]; // the body (the handle, or the vintage mic's neck and yoke) takes the product colour and material; the stand its own; the grille stays metal
+/* a moulded or padded face over a flat side outline (a car seat's wing): a fine grid inside the outline, pushed out along x by up to B, rising over ramp from the edge, so the face swells instead of sitting flat */
+function puffPanel(shape, x0, dir, B, ramp, quilt = null) {
+  const pts = shape.getPoints(24), n = pts.length; let z0 = 1e9, z1 = -1e9, y0 = 1e9, y1 = -1e9; for (const p of pts) { z0 = Math.min(z0, p.x); z1 = Math.max(z1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); }
+  const st = 0.006, nz = Math.ceil((z1 - z0) / st), ny = Math.ceil((y1 - y0) / st), inside = (x, y) => { let c = false; for (let i = 0, j = n - 1; i < n; j = i++) { const a = pts[i], b = pts[j]; if ((a.y > y) !== (b.y > y) && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x) c = !c; } return c; };
+  const edge = (x, y) => { let d = 1e9; for (let i = 0, j = n - 1; i < n; j = i++) { const a = pts[j], b = pts[i], ex = b.x - a.x, ey = b.y - a.y, t = Math.max(0, Math.min(1, ((x - a.x) * ex + (y - a.y) * ey) / (ex * ex + ey * ey || 1))); d = Math.min(d, Math.hypot(x - a.x - t * ex, y - a.y - t * ey)); } return d; };
+  const pos = [], idx = [], id = new Int32Array((nz + 1) * (ny + 1)).fill(-1), inn = new Uint8Array((nz + 1) * (ny + 1));
+  for (let j = 0; j <= ny; j++) for (let i = 0; i <= nz; i++) { const z = z0 + i * st, y = y0 + j * st, k = j * (nz + 1) + i; if (!inside(z, y)) continue; inn[k] = 1; const e = Math.min(1, edge(z, y) / ramp), h = B * Math.sin((e * Math.PI) / 2) * (quilt ? quilt(z, y) : 1); id[k] = pos.length / 3; pos.push(x0 + dir * (0.0006 + h), y, z); }
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nz; i++) { const a = j * (nz + 1) + i, b = a + 1, c = a + nz + 1, d = c + 1; if (inn[a] && inn[b] && inn[d]) idx.push(id[a], id[b], id[d]); if (inn[a] && inn[d] && inn[c]) idx.push(id[a], id[d], id[c]); }
+  if (dir < 0) for (let k = 0; k < idx.length; k += 3) { const t = idx[k + 1]; idx[k + 1] = idx[k + 2]; idx[k + 2] = t; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
