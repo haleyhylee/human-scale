@@ -1517,8 +1517,8 @@ body:has(.tippop:not([hidden])) .coach { visibility: hidden; } /* no tip over th
   .bhint > span { display: block; }
   /* the top bar: the same edge and step on both sides, so the title sits in the middle */
   .hs2 > .tl { padding: 0 0 0 6px; gap: 0; } .hs2 > .tr { padding: 0 6px 0 0; gap: 0; }
-  .hs2 > .tl .ibtn, .hs2 > .tr .ibtn, .hs2 > .tr .checksbtn { width: 40px; height: 40px; }
-  .hs2 > .tl .checksbtn { width: 40px; height: 40px; } /* the thumb at the left, beside undo and redo */  /* the tip: a slim strip, so the 3D view stays in sight */
+  .hs2 > .tl .ibtn, .hs2 > .tr .ibtn, .hs2 > .tl .checksbtn { width: 36px; height: 40px; } /* narrower than the bar is tall, so the title has room either side */
+  .hs2 > .tl .ibtn svg { width: 25px; height: 25px; } .hs2 > .tr #presetQBtn svg { width: 24px; height: 24px; } /* every glyph drawn about the same size: undo, redo and the magnifier are small in their boxes */  /* the tip: a slim strip, so the 3D view stays in sight */
   .hs2 .tipdock { bottom: 6px; padding-inline: 6px; }
   .hs2 .toast { width: 100%; gap: 6px; padding: 5px 6px 5px 9px; background: rgba(255, 255, 255, 0.88); }
   .hs2 .toast .kicker { font-size: 9.5px; margin-bottom: 1px; }
