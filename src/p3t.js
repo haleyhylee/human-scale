@@ -616,16 +616,15 @@ NEWK.add('postit'); NEWGEO.postit = postitGeo;
 /* bells. A desk call bell (the kind slapped in a card game or on a shop counter): a heavy round base, a shiny steel dome on a post, the plunger poking up through its top; Play presses it.
    A handbell: a brass bell 8 cm across on a turned wooden handle, rung by shaking; Play swings the clapper inside */
 function dbellGeo(group, W, D, H) {
-  const own = meshIn(group), cz = -D / 2, R = Math.min(W, D) / 2, base = propMat(), chrome = new THREE.MeshStandardMaterial({ color: 0xf2f3f5, metalness: 0.75, roughness: 0.22, side: THREE.DoubleSide }), bh = 0.022, V2 = THREE.Vector2;
-  own(new THREE.LatheGeometry([new V2(0, 0), new V2(R - 0.004, 0), new V2(R, 0.004), new V2(R, bh - 0.006), new V2(R - 0.008, bh), new V2(0, bh)], 64).translate(0, 0, cz), base); // the base
-  own(new THREE.CylinderGeometry(R * 0.86, R * 0.86, 0.002, 48).translate(0, 0.001, cz), new THREE.MeshStandardMaterial({ color: 0x3a3b3d, roughness: 1 })); // the felt under it
-  own(new THREE.CylinderGeometry(0.006, 0.006, 0.02, 12).translate(0, bh + 0.008, cz), chrome); // the post
-  const dr = R * 0.9, dh = H - bh - 0.028, pts = []; for (let i = 0; i <= 16; i++) { const a = (i / 16) * Math.PI / 2; pts.push(new V2(Math.cos(a) * dr, Math.sin(a) * dh)); } pts.push(new V2(0.006, dh)); pts.reverse();
-  own(new THREE.LatheGeometry(pts, 64).translate(0, bh + 0.008, cz), chrome); // the dome, open underneath
-  own(new THREE.TorusGeometry(dr - 0.0015, 0.0018, 8, 64).rotateX(Math.PI / 2).translate(0, bh + 0.008, cz), chrome); // its rolled rim
-  const pl = new THREE.Group(); group.add(pl); const po = meshIn(pl); po(new THREE.CylinderGeometry(0.0035, 0.0035, 0.024, 12).translate(0, H - 0.012, cz), chrome); po(new THREE.SphereGeometry(0.0075, 16, 10).scale(1, 0.7, 1).translate(0, H - 0.003, cz), chrome); // the plunger and its knob
-  group.userData.ctrlPt = new V3(0, H, cz);
-  group.userData.canopy = { dur: 0.35, set: (e) => { pl.position.y = -0.006 * Math.sin(e * Math.PI); } }; // Play: one ding
+  const own = meshIn(group), cz = -D / 2, R = Math.min(W, D) / 2, base = propMat(), chrome = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.55, roughness: 0.16, side: THREE.DoubleSide }), V2 = THREE.Vector2, bh = H * 0.27;
+  own(new THREE.LatheGeometry([new V2(0, 0), new V2(R - 0.006, 0), new V2(R - 0.001, 0.003), new V2(R, bh * 0.35), new V2(R * 0.96, bh * 0.75), new V2(R * 0.86, bh), new V2(0, bh)], 64).translate(0, 0, cz), base); // the glossy base, its side swelling out then rolling in to the top
+  const dr = R * 0.8, by = bh - 0.002, band = H * 0.11, dh = H - by - band - 0.016; // the dome: a band of two beads at its foot, then nearly a half sphere
+  own(new THREE.LatheGeometry([new V2(dr * 0.98, 0), new V2(dr, 0.002), new V2(dr * 1.015, band * 0.25), new V2(dr, band * 0.45), new V2(dr * 1.01, band * 0.7), new V2(dr * 0.985, band)], 64).translate(0, by, cz), chrome);
+  const pts = []; for (let i = 0; i <= 18; i++) { const a = (i / 18) * Math.PI / 2; pts.push(new V2(Math.cos(a) * dr * 0.985, band + Math.sin(a) * dh)); } pts.push(new V2(0.004, band + dh)); own(new THREE.LatheGeometry(pts, 64).translate(0, by, cz), chrome);
+  const pl = new THREE.Group(); group.add(pl); const po = meshIn(pl), py = by + band + dh - 0.002, ph = H - py; // the plunger: a ribbed stem and a flat cap
+  po(new THREE.LatheGeometry([new V2(0.0065, 0), new V2(0.007, ph * 0.12), new V2(0.0058, ph * 0.2), new V2(0.007, ph * 0.3), new V2(0.0058, ph * 0.4), new V2(0.007, ph * 0.5), new V2(0.0058, ph * 0.6), new V2(0.0052, ph * 0.66), new V2(0.0028, ph * 0.72), new V2(0.0028, ph * 0.88), new V2(0.0062, ph * 0.9), new V2(0.0062, ph), new V2(0, ph)], 32).translate(0, py, cz), chrome);
+  group.userData.ctrlPt = new V3(0, H + 0.004, cz); // the palm comes down flat on the plunger's cap, clear of the dome
+  group.userData.canopy = { dur: 0.35, set: (e) => { pl.position.y = -0.004 * Math.sin(e * Math.PI); } }; // Play: one ding
 }
 function hbellGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, R = Math.min(W, D) / 2, brass = new THREE.MeshStandardMaterial({ color: 0xd4a640, metalness: 1, roughness: 0.22 }), wood = dv('mat') && dv('mat') !== 'solid' ? propMat() : new THREE.MeshStandardMaterial({ color: 0x6b3f22, roughness: 0.55 }), V2 = THREE.Vector2;
@@ -638,3 +637,49 @@ function hbellGeo(group, W, D, H) {
 }
 DETAIL.dbell = [MAT_ROW]; DETAIL.hbell = [MAT_ROW];
 NEWK.add('dbell'); NEWK.add('hbell'); NEWGEO.dbell = dbellGeo; NEWGEO.hbell = hbellGeo;
+/* the caregiver's bed beside a hospital bed. 'cot': a folding steel cot, its tube side rails on U legs, a three-part vinyl pad and a small pillow; 'bench': the sofa-bench kind, a long low cabinet with a door or two under a cushioned top that is slept on.
+   It hands the lying pose the same figures a bed does (frame, mattress length, top), so a person lies on it head on the pillow */
+function gbedGeo(group, W, D, H) {
+  const own = meshIn(group), fm = frameMatOf(dv('fmat'), mats.foam), pad = mats.foam, cloth = new THREE.MeshStandardMaterial({ color: 0xf4f3ef, roughness: 0.95 }), bench = S.style === 'bench', r = 0.0125;
+  const fr = 0.02, ml = D - 2 * fr, mt = bench ? 0.08 : 0.06, top = H, fy = top - mt, cz = -D / 2;
+  if (!bench) {
+    for (const sx of [-1, 1]) own(new THREE.CylinderGeometry(r, r, D - 0.02, 16).rotateX(Math.PI / 2).translate(sx * (W / 2 - r), fy - r, cz), fm); // the side rails
+    for (const z of [-0.01 - r, -D + 0.01 + r]) own(new THREE.CylinderGeometry(r, r, W - 2 * r, 16).rotateZ(Math.PI / 2).translate(0, fy - r, z), fm); // the end rails
+    for (let i = 0; i < 4; i++) { const z = -0.12 - i * (D - 0.24) / 3; // four U legs, each tube down both sides and a foot bar along the floor
+      for (const sx of [-1, 1]) own(cylAt(new V3(sx * (W / 2 - r - 0.02), r, z), new V3(sx * (W / 2 - r), fy - r, z), r * 0.9), fm);
+      own(new THREE.CylinderGeometry(r * 0.9, r * 0.9, W - 2 * r - 0.04, 16).rotateZ(Math.PI / 2).translate(0, r, z), fm);
+      for (const sx of [-1, 1]) own(new THREE.CylinderGeometry(0.016, 0.016, 0.012, 16).translate(sx * (W / 2 - r - 0.02), 0.006, z), new THREE.MeshStandardMaterial({ color: 0x2a2b2d, roughness: 0.8 })); } // rubber feet
+    for (let i = 1; i < 6; i++) own(new THREE.BoxGeometry(W - 2 * r - 0.01, 0.006, 0.03).translate(0, fy - r * 2 + 0.002, -0.03 - i * (D - 0.06) / 6), fm); // the slats under the pad
+    for (let i = 0; i < 3; i++) { const L = ml / 3 - 0.006; own(new RoundedBoxGeometry(W - 0.01, mt, L, 3, 0.02).translate(0, fy + mt / 2, -fr - (i + 0.5) * ml / 3), pad); } // the pad, in three folding parts
+  } else {
+    const bh = fy - 0.02; own(new RoundedBoxGeometry(W, bh - 0.06, D, 2, 0.008).translate(0, 0.06 + (bh - 0.06) / 2, cz), fm); own(new THREE.BoxGeometry(W - 0.04, 0.06, D - 0.04).translate(0, 0.03, cz), new THREE.MeshStandardMaterial({ color: 0x2a2b2d, roughness: 0.8 })); // the cabinet on a recessed plinth
+    own(new THREE.BoxGeometry(W, 0.02, D).translate(0, bh + 0.01, cz), fm); // its top board
+    const nd = 3; for (let i = 0; i < nd; i++) { const z = -0.04 - (i + 0.5) * (D - 0.08) / nd; own(new THREE.BoxGeometry(0.004, bh - 0.12, (D - 0.08) / nd - 0.01).translate(W / 2 + 0.002, 0.06 + (bh - 0.06) / 2, z), fm); own(new THREE.BoxGeometry(0.01, 0.014, 0.12).translate(W / 2 + 0.008, bh - 0.08, z), new THREE.MeshStandardMaterial({ color: 0x9a9da2, metalness: 0.7, roughness: 0.35 })); } // the doors along the front, a pull on each
+    for (let i = 0; i < 2; i++) own(new RoundedBoxGeometry(W - 0.01, mt, ml / 2 - 0.006, 3, 0.025).translate(0, fy + mt / 2, -fr - (i + 0.5) * ml / 2), pad); // the cushions
+  }
+  own(new RoundedBoxGeometry(Math.min(0.5, W - 0.1), 0.09, 0.34, 4, 0.04).translate(0, top + 0.04, -fr - ml + 0.28), cloth); // the pillow at the head end
+  group.userData.bed = { fr, ml, top, mx: 0, mw: W - 0.01, mt };
+}
+DETAIL.gbed = [{ k: 'gbtype', ko: '종류', en: 'Type', opts: [['cot', '접이식 철제', 'Folding cot'], ['bench', '수납 벤치형', 'Storage bench']], def: () => (S.style === 'bench' ? 'bench' : 'cot'), apply: true }, MAT_ROW, FRAME_ROW('chrome')];
+/* an IV pole: a five-legged castor base, a chromed pole that slides up in a lower tube and locks with a knob, four ram's-horn hooks on top; a litre bag hanging from one hook, its drip chamber and line coming down in a loose loop to a roller clamp */
+function ivpoleGeo(group, W, D, H) {
+  const own = meshIn(group), chrome = frameMatOf(dv('fmat'), mats.foam), cz = -D / 2, R = Math.min(W, D) / 2, dark = new THREE.MeshStandardMaterial({ color: 0x2a2b2d, roughness: 0.6 }), wheelY = 0.04;
+  own(new THREE.CylinderGeometry(0.05, 0.06, 0.06, 24).translate(0, wheelY + 0.05, cz), mats.foam); // the hub
+  for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 + Math.PI / 2, ex = Math.cos(a) * (R - 0.03), ez = Math.sin(a) * (R - 0.03); own(cylAt(new V3(0, wheelY + 0.06, cz), new V3(ex, wheelY + 0.035, cz + ez), 0.012, 0.009), mats.foam); // the five legs
+    own(new THREE.CylinderGeometry(0.006, 0.006, 0.02, 10).translate(ex, wheelY + 0.02, cz + ez), dark); own(new THREE.CylinderGeometry(0.025, 0.025, 0.02, 20).rotateZ(Math.PI / 2).translate(ex, 0.025, cz + ez + 0.01), dark); } // the castors
+  const lo = 0.82; own(new THREE.CylinderGeometry(0.0145, 0.0145, lo - 0.08, 20).translate(0, 0.08 + (lo - 0.08) / 2, cz), chrome); own(new THREE.CylinderGeometry(0.019, 0.019, 0.04, 20).translate(0, lo, cz), dark); own(new THREE.CylinderGeometry(0.008, 0.01, 0.03, 12).rotateZ(Math.PI / 2).translate(0.03, lo, cz), dark); // the lower tube, its locking collar and knob
+  const top = H - 0.06; own(new THREE.CylinderGeometry(0.0105, 0.0105, top - lo, 20).translate(0, lo + (top - lo) / 2, cz), chrome); own(new THREE.SphereGeometry(0.013, 14, 10).translate(0, top + 0.004, cz), chrome); // the upper pole and its cap
+  for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2 + Math.PI / 4, c = Math.cos(a), s = Math.sin(a), hk = new THREE.CatmullRomCurve3([new V3(0, top - 0.02, 0), new V3(c * 0.06, top - 0.005, s * 0.06), new V3(c * 0.12, top + 0.02, s * 0.12), new V3(c * 0.15, top + 0.05, s * 0.15), new V3(c * 0.135, top + 0.075, s * 0.135)]); own(new THREE.TubeGeometry(hk, 24, 0.004, 8).translate(0, 0, cz), chrome); own(new THREE.SphereGeometry(0.006, 10, 8).translate(c * 0.135, top + 0.075, cz + s * 0.135), chrome); } // the four hooks, turned up at the ends
+  if (dv('ivbag') !== 'off') { const a = Math.PI / 4, hx = Math.cos(a) * 0.14, hz = cz + Math.sin(a) * 0.14, by = top + 0.015, bag = new THREE.MeshPhysicalMaterial({ color: 0xf4f8fb, roughness: 0.25, transmission: 0.55, transparent: true, opacity: 0.6, thickness: 0.01 }), fluid = new THREE.MeshStandardMaterial({ color: 0xe9f1f4, roughness: 0.2, transparent: true, opacity: 0.55 });
+    own(new THREE.TorusGeometry(0.008, 0.002, 6, 16).translate(hx, by, hz), bag); const bl = 0.26, bw = 0.14; own(new RoundedBoxGeometry(bw, bl, 0.03, 3, 0.012).translate(hx, by - 0.02 - bl / 2, hz), bag); own(new RoundedBoxGeometry(bw - 0.02, bl * 0.8, 0.022, 3, 0.01).translate(hx, by - 0.02 - bl * 0.6, hz), fluid); // the bag, hung by its eyelet, mostly full
+    const lbl = new THREE.PlaneGeometry(bw * 0.6, bl * 0.35); own(lbl.translate(hx, by - 0.02 - bl * 0.45, hz + 0.0165), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 })); // its printed label
+    const py = by - 0.02 - bl; own(new THREE.CylinderGeometry(0.006, 0.006, 0.025, 12).translate(hx, py - 0.012, hz), bag); own(new THREE.CylinderGeometry(0.009, 0.009, 0.06, 16).translate(hx, py - 0.055, hz), bag); own(new THREE.CylinderGeometry(0.0075, 0.0075, 0.025, 16).translate(hx, py - 0.07, hz), fluid); // the spike port, the drip chamber half full
+    const ty = py - 0.085, line = new THREE.CatmullRomCurve3([new V3(hx, ty, hz), new V3(hx + 0.01, ty - 0.35, hz + 0.02), new V3(hx + 0.03, 0.75, hz + 0.05), new V3(hx + 0.01, 0.55, hz + 0.06), new V3(0.03, 0.62, cz + 0.05), new V3(0.025, 0.8, cz + 0.03)]); own(new THREE.TubeGeometry(line, 80, 0.002, 6), bag); // the line, looped loose and clipped back up on the pole
+    own(new RoundedBoxGeometry(0.018, 0.04, 0.014, 2, 0.004).translate(hx + 0.012, ty - 0.3, hz + 0.018), new THREE.MeshStandardMaterial({ color: 0x5d8fd6, roughness: 0.5 })); // the roller clamp
+    own(new THREE.TorusGeometry(0.016, 0.004, 8, 16).rotateX(Math.PI / 2).translate(0.012, 0.8, cz + 0.012), new THREE.MeshStandardMaterial({ color: 0xfafafa, roughness: 0.6 })); } // the clip on the pole
+  const ry = Math.min(1.0, lo + 0.08), rr = 0.13; own(new THREE.TorusGeometry(rr, 0.012, 12, 64).rotateX(Math.PI / 2).translate(0, ry, cz), chrome); own(new THREE.CylinderGeometry(0.02, 0.02, 0.05, 20).translate(0, ry, cz), dark); // the round push handle at hand height, on a clamp collar
+  for (let i = 0; i < 3; i++) { const a = i / 3 * Math.PI * 2 + Math.PI / 2; own(cylAt(new V3(Math.cos(a) * 0.018, ry, cz + Math.sin(a) * 0.018), new V3(Math.cos(a) * (rr - 0.006), ry, cz + Math.sin(a) * (rr - 0.006)), 0.005), chrome); } // its three spokes
+  group.userData.ctrlPt = new V3(0, ry, cz + rr); // where the hand takes the ring, on its near side
+}
+DETAIL.ivpole = [{ k: 'ivbag', ko: '수액팩', en: 'IV bag', opts: [['on', '걸기', 'Hung'], ['off', '없음', 'None']], def: 'on' }, MAT_ROW, FRAME_ROW('chrome')];
+NEWK.add('gbed'); NEWK.add('ivpole'); NEWGEO.gbed = gbedGeo; NEWGEO.ivpole = ivpoleGeo;
