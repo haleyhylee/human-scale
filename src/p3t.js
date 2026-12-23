@@ -11,7 +11,7 @@ const keyRow = (own, n, x0, dx, y, z, m, w = 0.009, d = 0.009) => { for (let i =
    document feeder on top that lifts on Play, a touch panel on an arm at the front) */
 function printerGeo(group, W, D, H) {
   const own = meshIn(group), st = S.style || 'laser', cz = -D / 2, dk = darkM(), lg = greyM(0xc9cacc), scr = glowM(0x7fd0ff, 0.6);
-  const panel = (x, y, z, w, tilt) => { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.x = -tilt; group.add(g); const o = meshIn(g); o(new RoundedBoxGeometry(w, 0.012, 0.06, 2, 0.004), dk); o(new THREE.PlaneGeometry(w * 0.42, 0.034).rotateX(-Math.PI / 2).translate(-w * 0.22, 0.0062, 0), scr); keyRow(o, 3, w * 0.08, 0.016, 0.0072, 0.0, lg); o(new THREE.CircleGeometry(0.006, 20).rotateX(-Math.PI / 2).translate(w * 0.4, 0.0064, 0), glowM(0x58d68d, 0.8)); return g.localToWorld(new V3(w * 0.08, 0.009, 0)); };
+  const panel = (x, y, z, w, tilt) => { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.x = -tilt; group.add(g); const o = meshIn(g); o(new RoundedBoxGeometry(w, 0.012, 0.06, 2, 0.004), dk); o(new THREE.PlaneGeometry(w * 0.42, 0.034).rotateX(-Math.PI / 2).translate(-w * 0.22, 0.0062, 0), scr); keyRow(o, 3, w * 0.08, 0.016, 0.0072, 0.0, lg); o(new THREE.CircleGeometry(0.006, 20).rotateX(-Math.PI / 2).translate(w * 0.4, 0.0064, 0), glowM(0x58d68d, 0.8)); g.updateMatrix(); return new V3(w * 0.08, 0.009, 0).applyMatrix4(g.matrix); }; /* in the product's own frame: the group may already stand on the table */
   const paperOut = (y, z, w, d, tilt = 0, x = 0) => own(new THREE.BoxGeometry(w, 0.0015, d).rotateX(tilt).translate(x, y, z), sheetM());
   if (st === 'inkjet') {
     const bh = H * 0.62; kit(group, mats.foam).box(W, bh, D * 0.86, 0, bh / 2, -D * 0.43 - D * 0.07, 0, 0.012);
@@ -54,7 +54,7 @@ function printerGeo(group, W, D, H) {
   group.userData.canopy = { set: (e) => { adf.rotation.x = -e * 1.0; }, dur: 1.4 };
   const arm = new THREE.Group(); arm.position.set(W * 0.3, top + bed * 0.5, 0.02); group.add(arm); meshIn(arm)(new RoundedBoxGeometry(0.06, 0.03, 0.08, 2, 0.008).translate(0, 0, -0.03), dk);
   const tp = new THREE.Group(); tp.position.set(W * 0.3, top + bed * 0.6, 0.08); tp.rotation.x = -0.7; group.add(tp); const to = meshIn(tp); to(new RoundedBoxGeometry(0.26, 0.016, 0.17, 2, 0.006), dk); to(new THREE.PlaneGeometry(0.2, 0.12).rotateX(-Math.PI / 2).translate(0, 0.0082, 0), scr);
-  group.userData.ctrlPt = tp.localToWorld(new V3(0, 0.01, 0));
+  tp.updateMatrix(); group.userData.ctrlPt = new V3(0, 0.01, 0).applyMatrix4(tp.matrix);
 }
 DETAIL.printer = [];
 
@@ -445,7 +445,7 @@ function swheelGeo(group, W, D, H) {
   o(new THREE.TorusGeometry(R, 0.016, 14, 64), mats.foam); for (const a of [0.3, Math.PI - 0.3]) o(new THREE.TorusGeometry(R, 0.019, 14, 18, 0.7).rotateZ(a - 0.35), new THREE.MeshStandardMaterial({ color: 0x1e1f21, roughness: 0.95 })); // the rim, its grips at nine and three
   for (const a of [0, Math.PI, -Math.PI / 2]) o(new RoundedBoxGeometry(R * 0.9, 0.03, 0.012, 2, 0.006).translate(R * 0.45, 0, 0).rotateZ(a), dk); // three spokes
   o(new THREE.CylinderGeometry(0.06, 0.06, 0.03, 32).rotateX(Math.PI / 2), dk); for (const x of [-0.035, 0.035]) o(new THREE.CylinderGeometry(0.007, 0.007, 0.006, 14).rotateX(Math.PI / 2).translate(x, 0.02, 0.018), new THREE.MeshStandardMaterial({ color: x < 0 ? 0xe0402e : 0x3ddc84 }));
-  group.userData.ctrlPt = g.localToWorld(new V3(0, 0, 0.02));
+  g.updateMatrix(); group.userData.ctrlPt = new V3(0, 0, 0.02).applyMatrix4(g.matrix);
   group.userData.swGrip = { c: new V3(0, cy, bz + 0.19), R, tan: new V3(0, Math.cos(-0.25), Math.sin(-0.25)) }; // the rim's grips at nine and three, and the rim's run there (the wheel tilted back)
 }
 DETAIL.swheel = [];
