@@ -295,16 +295,83 @@ function stagelightGeo(group, W, D, H) {
 DETAIL.stagelight = [{ k: 'glow', ko: '빛 색', en: 'Light colour', opts: [['warm', '웜', 'Warm'], ['blue', '블루', 'Blue'], ['red', '레드', 'Red']], def: 'warm' }];
 
 /* a traffic light: a pole, a three-lamp head with visors up top (red lit), a pedestrian push button on the pole */
-function trafficGeo(group, W, D, H) {
-  const own = meshIn(group), cz = -D / 2, pm = mats.foam, dk = new THREE.MeshStandardMaterial({ color: 0x1a1b1d, roughness: 0.6 }), hh = 0.95, hw = 0.32, hy = H - hh;
-  own(new THREE.CylinderGeometry(0.06, 0.075, H - 0.1, 20).translate(0, (H - 0.1) / 2, cz), pm); own(new THREE.CylinderGeometry(0.11, 0.12, 0.08, 20).translate(0, 0.04, cz), pm);
-  own(new RoundedBoxGeometry(hw, hh, 0.2, 3, 0.03).translate(0, hy + hh / 2, cz + 0.08), dk); // the head
-  [0xff3b30, 0xffcc00, 0x34c759].forEach((c, i) => { const y = hy + hh * (0.8 - i * 0.3); own(new THREE.CircleGeometry(0.1, 28).translate(0, y, cz + 0.181), i === (dv('lamp') === 'green' ? 2 : 0) ? glowM(c, 2) : new THREE.MeshStandardMaterial({ color: new THREE.Color(c).multiplyScalar(0.25), roughness: 0.3 }));
-    own(new THREE.CylinderGeometry(0.115, 0.115, 0.16, 24, 1, true, -Math.PI / 2 - 1.2, 2.4).rotateX(Math.PI / 2).translate(0, y, cz + 0.26), new THREE.MeshStandardMaterial({ color: 0x1a1b1d, roughness: 0.6, side: THREE.DoubleSide })); }); // the lamps, their visors
-  const by = 1.1; own(new RoundedBoxGeometry(0.12, 0.2, 0.08, 2, 0.012).translate(0, by, cz + 0.1), new THREE.MeshStandardMaterial({ color: 0xf2c200, roughness: 0.5 })); own(new THREE.CylinderGeometry(0.025, 0.025, 0.012, 24).rotateX(Math.PI / 2).translate(0, by - 0.03, cz + 0.146), dk); // the push-button box
-  group.userData.ctrlPt = new V3(0, by - 0.03, cz + 0.153);
+/* traffic lights, three kinds:
+   - ped: the pedestrian signal on its own post: two square lamps stacked, a red standing figure over a green walking one, a countdown read-out beside the green, the push-button box low on the post
+   - car: the signal drivers see: a tall steel pole and a mast arm reaching out over the road, two horizontal four-lamp heads on it (red, amber, green left arrow, green), the bottom of the heads 5 m up
+   - digital: the same arm with an LED bar along its whole length lit in the signal's colour, so it reads from far off
+   a zebra crossing on the road beside it (an option): white bars 50 cm wide with 50 cm gaps across the carriageway, the stop line back from it */
+const TL_COL = { red: 0xff3b30, amber: 0xffb000, green: 0x22d36b };
+function tlFigure(walk, col) { // a pedestrian figure made of LED dots on a dark lamp face, as on the real signals
+  const m = document.createElement('canvas'); m.width = m.height = 128; const g = m.getContext('2d'); g.fillStyle = '#fff'; g.strokeStyle = '#fff'; g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = 15;
+  g.beginPath(); g.arc(64, 20, 12, 0, Math.PI * 2); g.fill();
+  if (walk) { g.beginPath(); g.moveTo(63, 38); g.lineTo(58, 72); g.stroke(); g.beginPath(); g.moveTo(58, 72); g.lineTo(46, 92); g.lineTo(38, 116); g.moveTo(58, 72); g.lineTo(74, 92); g.lineTo(86, 114); g.stroke(); g.beginPath(); g.moveTo(62, 44); g.lineTo(46, 58); g.lineTo(40, 74); g.moveTo(62, 44); g.lineTo(78, 56); g.lineTo(86, 70); g.stroke(); }
+  else { g.fillRect(50, 36, 28, 44); g.beginPath(); g.moveTo(57, 80); g.lineTo(56, 116); g.moveTo(71, 80); g.lineTo(72, 116); g.stroke(); g.beginPath(); g.moveTo(48, 42); g.lineTo(44, 82); g.moveTo(80, 42); g.lineTo(84, 82); g.stroke(); }
+  const px = g.getImageData(0, 0, 128, 128).data, c = document.createElement('canvas'); c.width = c.height = 256; const o = c.getContext('2d'); o.fillStyle = '#121315'; o.fillRect(0, 0, 256, 256);
+  for (let y = 4; y < 128; y += 5) for (let x = 4; x < 128; x += 5) { const on = px[(y * 128 + x) * 4] > 128; o.fillStyle = on ? col : '#26282c'; o.beginPath(); o.arc(x * 2, y * 2, on ? 3.6 : 1.6, 0, Math.PI * 2); o.fill(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+function tlDigits(n, col) { // the countdown read-out: big LED-dot digits, the unlit segments faintly visible
+  const c = document.createElement('canvas'); c.width = 160; c.height = 200; const o = c.getContext('2d'); o.fillStyle = '#121315'; o.fillRect(0, 0, 160, 200);
+  const m = document.createElement('canvas'); m.width = 160; m.height = 200; const g = m.getContext('2d'); g.fillStyle = '#fff'; g.font = 'bold 170px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; if (n != null) g.fillText(String(n), 80, 106);
+  const gh = document.createElement('canvas'); gh.width = 160; gh.height = 200; const h = gh.getContext('2d'); h.fillStyle = '#fff'; h.font = 'bold 170px sans-serif'; h.textAlign = 'center'; h.textBaseline = 'middle'; h.fillText('88', 80, 106);
+  const p = g.getImageData(0, 0, 160, 200).data, q = h.getImageData(0, 0, 160, 200).data;
+  for (let y = 3; y < 200; y += 6) for (let x = 3; x < 160; x += 6) { const i = (y * 160 + x) * 4, on = p[i] > 128; if (!on && q[i] < 128) continue; o.fillStyle = on ? col : '#2a2c30'; o.beginPath(); o.arc(x, y, on ? 2.6 : 1.4, 0, Math.PI * 2); o.fill(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+function tlArrow(col) { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#0d0e10'; g.fillRect(0, 0, 128, 128); g.fillStyle = col; g.beginPath(); [[18, 64], [62, 24], [62, 48], [110, 48], [110, 80], [62, 80], [62, 104]].forEach(([x, y], k) => (k ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill(); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+function crosswalk(own, x0, x1, zc, wz) { // a stretch of road along z, the zebra across it (bars along the traffic, repeated across), the stop line before it
+  const road = new THREE.MeshStandardMaterial({ color: 0x3a3c40, roughness: 0.95 }), paint = new THREE.MeshStandardMaterial({ color: 0xf2f2ee, roughness: 0.7 }), L = Math.abs(x1 - x0), xm = (x0 + x1) / 2;
+  own(new THREE.BoxGeometry(L, 0.01, wz + 9).translate(xm, 0.005, zc - 1.5), road); // the carriageway
+  const n = Math.floor((L - 0.4) / 1.0); for (let k = 0; k < n; k++) own(new THREE.BoxGeometry(0.5, 0.004, wz).translate(xm - (n - 1) / 2 + k, 0.012, zc), paint); // the bars
+  own(new THREE.BoxGeometry(L - 0.2, 0.004, 0.3).translate(xm, 0.012, zc + wz / 2 + 2.2), paint); // the stop line
+  own(new THREE.BoxGeometry(0.15, 0.004, 3).translate(x0 + Math.sign(x1 - x0) * 0.15, 0.012, zc - wz / 2 - 3), new THREE.MeshStandardMaterial({ color: 0xf2c200, roughness: 0.7 })); // the centre line past it
 }
-DETAIL.traffic = [{ k: 'lamp', ko: '신호', en: 'Signal', opts: [['red', '빨간불', 'Red'], ['green', '초록불', 'Green']], def: 'red' }];
+function trafficGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, pm = propMat(), dk = new THREE.MeshStandardMaterial({ color: 0x1a1b1d, roughness: 0.6 }), st = S.style || 'ped', off = (c) => new THREE.MeshStandardMaterial({ color: new THREE.Color(c).multiplyScalar(0.035), roughness: 0.25, metalness: 0.1 });
+  const lamps = []; // [mesh, lit material, off material, which state lights it]
+  const visor = (x, y, z, r) => own(new THREE.CylinderGeometry(r * 1.12, r * 1.12, r * 1.4, 24, 1, true, -Math.PI / 2 - 1.3, 2.6).rotateX(Math.PI / 2).translate(x, y + 0.004, z + r * 0.7), new THREE.MeshStandardMaterial({ color: 0x141517, roughness: 0.6, side: THREE.DoubleSide }));
+  let cd = null; // the countdown face, when this signal has one
+  if (st === 'ped' || st === 'pedcd') {
+    const s = 0.34, nB = st === 'pedcd' ? 3 : 2, top = H - 0.12, yB = (k) => top - (k + 1) * (s + 0.012); // square lamp boxes stacked down from the top of the post: red figure, green figure, then the countdown
+    own(new THREE.CylinderGeometry(0.06, 0.075, top - 0.1, 20).translate(0, (top - 0.1) / 2, cz), pm); own(new THREE.CylinderGeometry(0.11, 0.12, 0.08, 20).translate(0, 0.04, cz), pm); own(new THREE.CylinderGeometry(0.065, 0.065, 0.03, 20).translate(0, top - 0.085, cz), pm);
+    own(new RoundedBoxGeometry(0.08, nB * (s + 0.012), 0.06, 2, 0.01).translate(0, top - nB * (s + 0.012) / 2, cz + 0.09), pm); // the bracket
+    for (const yy of [top - 0.1, yB(nB - 1) + 0.08]) own(new THREE.TorusGeometry(0.075, 0.008, 6, 24).rotateX(Math.PI / 2).translate(0, yy, cz), dk); // its two straps round the post
+    const box = (y) => { own(new RoundedBoxGeometry(s, s, 0.24, 3, 0.025).translate(0, y + s / 2, cz + 0.24), dk); own(new THREE.PlaneGeometry(s - 0.04, s - 0.04).translate(0, y + s / 2, cz + 0.3605), new THREE.MeshStandardMaterial({ color: 0x0b0c0d, roughness: 0.3 })); };
+    [['red', false, 0], ['green', true, 1]].forEach(([k, walk, n]) => { const y = yB(n); box(y); const hx = '#' + new THREE.Color(TL_COL[k]).getHexString(), tl = tlFigure(walk, hx);
+      const lit = new THREE.MeshStandardMaterial({ map: tl, emissive: 0xffffff, emissiveMap: tl, emissiveIntensity: 1.5, roughness: 0.35 }), dim = new THREE.MeshStandardMaterial({ map: tlFigure(walk, '#3a3c40'), roughness: 0.35 });
+      const m = own(new THREE.PlaneGeometry(0.27, 0.27).translate(0, y + s / 2, cz + 0.362), dim); lamps.push([m, lit, dim, k]);
+      own(new THREE.BoxGeometry(s + 0.01, 0.012, 0.16).translate(0, y + s - 0.004, cz + 0.44), dk); own(new THREE.BoxGeometry(0.012, s * 0.55, 0.16).translate(-s / 2, y + s * 0.72, cz + 0.44), dk); own(new THREE.BoxGeometry(0.012, s * 0.55, 0.16).translate(s / 2, y + s * 0.72, cz + 0.44), dk); }); // the hood over each lamp
+    if (st === 'pedcd') { const y = yB(2); box(y); const m = own(new THREE.PlaneGeometry(0.27, 0.27).translate(0, y + s / 2, cz + 0.362), new THREE.MeshStandardMaterial({ map: tlDigits(null, '#000'), roughness: 0.35 }));
+      cd = (n) => { const t = tlDigits(n, '#22d36b'); m.material = n == null ? new THREE.MeshStandardMaterial({ map: t, roughness: 0.35 }) : new THREE.MeshStandardMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 1.4, roughness: 0.35 }); }; }
+    const by = 1.1; own(new RoundedBoxGeometry(0.12, 0.2, 0.08, 2, 0.012).translate(0, by, cz + 0.1), new THREE.MeshStandardMaterial({ color: 0xf2c200, roughness: 0.5 })); own(new THREE.CylinderGeometry(0.025, 0.025, 0.012, 24).rotateX(Math.PI / 2).translate(0, by - 0.03, cz + 0.146), dk); // the push-button box
+    group.userData.ctrlPt = new V3(0, by - 0.03, cz + 0.153);
+    if (dv('xwalk') !== 'off') crosswalk(own, 0.6, 7.6, cz - 2.6, 4);
+  } else {
+    const px = W / 2 - 0.25, ay = H - 0.55, ax0 = px, ax1 = -W / 2 + 0.2; // the pole at the kerb (right), the arm out over the road to the left
+    own(new THREE.CylinderGeometry(0.12, 0.17, H, 24).translate(px, H / 2, cz), pm); own(new THREE.CylinderGeometry(0.28, 0.3, 0.12, 24).translate(px, 0.06, cz), pm); own(new THREE.CylinderGeometry(0.13, 0.13, 0.04, 24).translate(px, H + 0.02, cz), pm); // the pole, its base flange, its cap
+    for (let k = 0; k < 8; k++) own(new THREE.CylinderGeometry(0.018, 0.018, 0.03, 8).translate(px + Math.cos(k * 0.785) * 0.24, 0.135, cz + Math.sin(k * 0.785) * 0.24), dk); // the anchor nuts
+    own(new THREE.CylinderGeometry(0.06, 0.09, ax0 - ax1, 20).rotateZ(Math.PI / 2).translate((ax0 + ax1) / 2, ay, cz), pm); // the mast arm
+    own(rodGeo(new V3(px, ay - 1.2, cz), new V3(px - 2.2, ay - 0.02, cz), 0.035), pm); // its brace
+    own(new RoundedBoxGeometry(0.36, 0.5, 0.36, 3, 0.03).translate(px, ay, cz), pm); // the clamp where it meets the pole
+    if (st === 'digital') { const bar = new THREE.MeshStandardMaterial({ color: 0x202124, roughness: 0.5 }); own(new RoundedBoxGeometry(ax0 - ax1 - 0.4, 0.09, 0.07, 2, 0.02).translate((ax0 + ax1) / 2 - 0.1, ay - 0.13, cz + 0.07), bar); // the LED bar housing under the arm
+      for (const k of ['red', 'green']) { const m = own(new THREE.BoxGeometry(ax0 - ax1 - 0.5, 0.05, 0.01).translate((ax0 + ax1) / 2 - 0.1, ay - 0.13, cz + 0.108), off(TL_COL[k])); m.visible = false; lamps.push([m, glowM(TL_COL[k], 2.2), off(TL_COL[k]), k, true]); }
+      own(new THREE.BoxGeometry(ax0 - ax1 - 0.5, 0.05, 0.01).translate((ax0 + ax1) / 2 - 0.1, ay - 0.13, cz + 0.106), new THREE.MeshStandardMaterial({ color: 0x0e0f11, roughness: 0.4 })); } // its diffuser, dark when off
+    const r = 0.15, hw = 1.34, hh = 0.42, hz = cz + 0.18;
+    for (const hx of [ax1 + 1.1, (ax0 + ax1) / 2 - 0.2]) { const hy = ay - 0.12 - hh / 2 - 0.12; // two heads hung under the arm, one at its end, one midway
+      own(new RoundedBoxGeometry(hw, hh, 0.26, 3, 0.04).translate(hx, hy, hz), dk); for (const s of [-0.4, 0.4]) own(new RoundedBoxGeometry(0.06, 0.22, 0.06, 2, 0.01).translate(hx + s, ay - 0.15, cz + 0.08), dk); // the housing, its hangers
+      own(new RoundedBoxGeometry(hw + 0.08, hh + 0.08, 0.02, 2, 0.01).translate(hx, hy, hz - 0.14), dk); // the back plate
+      [['red', 'red'], ['amber', 'amber'], ['left', 'green'], ['green', 'green']].forEach(([k, c], n) => { const x = hx - hw / 2 + 0.17 + n * 0.333, z = hz + 0.131;
+        let lit, dim; if (k === 'left') { const tl = tlArrow('#22d36b'), td = tlArrow('#' + new THREE.Color(TL_COL.green).multiplyScalar(0.2).getHexString()); lit = new THREE.MeshStandardMaterial({ map: tl, emissive: 0xffffff, emissiveMap: tl, emissiveIntensity: 1.6 }); dim = new THREE.MeshStandardMaterial({ map: td, roughness: 0.3 }); } else { lit = glowM(TL_COL[c], 2); dim = off(TL_COL[c]); }
+        const m = own(new THREE.CircleGeometry(r * 0.92, 32).translate(x, hy, z), dim); lamps.push([m, lit, dim, k]); visor(x, hy, z, r * 0.95); }); }
+    if (dv('xwalk') !== 'off') crosswalk(own, px - 0.5, ax1 - 0.6, cz + 3.2, 4);
+  }
+  const ped = st === 'ped' || st === 'pedcd';
+  const show = (state, n) => { for (const [m, lit, dim, k, bar] of lamps) { if (bar) { m.visible = k === (state === 'red' || state === 'amber' ? 'red' : 'green'); m.material = lit; continue; } const on = k === state || (state === 'left' && k === 'red'); m.material = on ? lit : dim; } if (cd) cd(state === 'green' ? (n == null ? 15 : n) : null); };
+  const base = ped ? dv('lamp') || 'red' : dv('vlamp') || 'red', seq = ped ? null : ['green', 'amber', 'red', 'left'];
+  show(base);
+  group.userData.canopy = { set: (e) => { if (e <= 0.001) { show(base); return; }
+    if (ped) { if (e < 0.08 || e > 0.95) show('red'); else show('green', Math.max(0, Math.ceil(15 * (0.92 - e) / 0.84))); return; } // Play: red, then the walking figure with the count running down to 0, then red again
+    if (e >= 0.999) { show(base); return; } const i0 = seq.indexOf(base); show(seq[(i0 + 1 + Math.floor(e * 0.999 * (seq.length - 1))) % seq.length]); }, dur: ped ? 8 : 4 }; // cars: the signal steps through its cycle
+}
+DETAIL.traffic = [MAT_ROW, { k: 'lamp', ko: '신호', en: 'Signal', opts: [['red', '빨간불', 'Red'], ['green', '초록불', 'Green']], def: 'red', show: () => ['ped', 'pedcd'].includes(S.style || 'ped') }, { k: 'vlamp', ko: '신호', en: 'Signal', opts: [['red', '빨간불', 'Red'], ['amber', '황색불', 'Amber'], ['green', '초록불', 'Green'], ['left', '좌회전', 'Left turn']], def: 'red', show: () => !['ped', 'pedcd'].includes(S.style || 'ped') }, { k: 'xwalk', ko: '횡단보도', en: 'Zebra crossing', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }];
 
 const signTex = (key, w, h, txt, sub, bg, fg) => labelTex(key, w, h, (x, cw, ch) => { x.fillStyle = bg; x.fillRect(0, 0, cw, ch); x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle'; let fs = Math.round(ch * (sub ? 0.42 : 0.55)); x.font = `800 ${fs}px system-ui, sans-serif`; const tw = x.measureText(txt).width; if (tw > cw * 0.86) { fs = Math.floor(fs * cw * 0.86 / tw); x.font = `800 ${fs}px system-ui, sans-serif`; } x.fillText(txt, cw / 2, ch * (sub ? 0.4 : 0.52)); if (sub) { let ss = Math.round(Math.min(ch * 0.16, fs * 0.42)); x.font = `500 ${ss}px system-ui, sans-serif`; const sw = x.measureText(sub).width; if (sw > cw * 0.86) { ss = Math.floor(ss * cw * 0.86 / sw); x.font = `500 ${ss}px system-ui, sans-serif`; } x.fillText(sub, cw / 2, ch * (ch > cw * 1.5 ? 0.47 : 0.76)); } }); // the line under it never wider than the sign, nor bigger than the title
 /* a shop sign: a lightbox fascia on the wall, or a round blade sign standing out from it on a bracket */
