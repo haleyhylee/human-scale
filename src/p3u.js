@@ -1657,8 +1657,11 @@ function cutlPieces(kind, L, hmat, steel) {
     
     if (!isF) { const bl = Math.min(0.06, L * 0.29), bw = Math.min(0.042, L * 0.21), y1 = L - bl;
       out.push([bend(flat(outline(hl - 0.012, y1 + 0.004, hw * 0.62, 0.0045, 10, false), 0.0022, 0.0004), lift), steel]); // the steel neck, running on from the handle and narrowing into the bowl
-      const bowl = new THREE.SphereGeometry(1, 36, 14, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).rotateX(Math.PI / 2).scale(bw / 2, bl / 2, 0.0055).translate(0, L - bl / 2, 0); out.push([bowl, steel]); // the shallow bowl, its hollow up
-      out.push([new THREE.TorusGeometry(1, 0.03, 6, 48).scale(bw / 2, bl / 2, 0.04).translate(0, L - bl / 2, 0), steel]); // its rolled rim
+      const dep = Math.min(0.0095, bl * 0.17), th = 0.0013, half = () => new THREE.SphereGeometry(1, 40, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).rotateX(Math.PI / 2); // a real bowl: a deep hollow with a wall of steel, its back rounded under it
+      const pear = (g) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), x = p.getX(i); p.setX(i, x * (1 - 0.16 * y)); } return g; }; // narrower toward the neck (y < 0 after centring), fuller at the tip
+      out.push([pear(half().scale(bw / 2, bl / 2, dep)).translate(0, L - bl / 2, 0), steel]); // its outside
+      out.push([pear(half().scale(bw / 2 - th, bl / 2 - th, dep - th)).translate(0, L - bl / 2, 0.0001), steel]); // its inside
+      { const sh = new THREE.Shape(), hole = new THREE.Path(), N = 48; for (let i = 0; i <= N; i++) { const a = (i / N) * Math.PI * 2, y = Math.sin(a), k = 1 - 0.16 * y; (i ? sh.lineTo.bind(sh) : sh.moveTo.bind(sh))(Math.cos(a) * bw / 2 * k, y * bl / 2); (i ? hole.lineTo.bind(hole) : hole.moveTo.bind(hole))(Math.cos(a) * (bw / 2 - th) * (1 - 0.16 * y), y * (bl / 2 - th)); } sh.holes.push(hole); out.push([new THREE.ShapeGeometry(sh, 1).translate(0, L - bl / 2, 0.0002), steel]); } // the rim joining them
     } else { const hd = Math.min(0.062, L * 0.31), y1 = L - hd, w = Math.min(0.026, L * 0.13), n = 4, tl = hd * 0.55, gap = w * 0.09, tw = (w - (n - 1) * gap) / n; // four tines over a curved head
       out.push([bend(flat(outline(hl - 0.012, y1 + 0.006, hw * 0.62, 0.0085, 10, false), 0.0024, 0.0004), lift), steel]);
       const P = [[-0.0042, y1], [0.0042, y1], [w / 2, y1 + hd - tl]]; for (let i = n - 1; i >= 0; i--) { const x0 = -w / 2 + i * (tw + gap); P.push([x0 + tw, L - 0.0015], [x0 + tw * 0.5, L], [x0, L - 0.0015]); if (i) P.push([x0, y1 + hd - tl + 0.002], [x0 - gap, y1 + hd - tl + 0.002]); } P.push([-w / 2, y1 + hd - tl]);
@@ -1729,7 +1732,7 @@ function utensilHold(HD, P) {
   const hp = { f, ...thumbRest(HD, upS, f, new V3(-0.3, 0.5, -0.8), spot) };
   const F = fit(du, new V3(0.45, -0.3, 1).normalize(), new V3(0.85, -0.45, 0).normalize()), up = new V3(UP.dot(F.x), UP.dot(F.y), UP.dot(F.z));
   const Zp = up.clone().addScaledVector(du, -up.dot(du)).normalize(), Xp = new V3().crossVectors(du, Zp);
-  const front = { spoon: 0.1, fork: 0.105 }[st], uo = st === 'chop' ? Tu.clone().addScaledVector(du, -L) : W.clone().addScaledVector(du, 0.045 + front - L); // a spoon: the pinch ~4.5 cm past the web, the bowl beyond
+  const front = { spoon: 0.125, fork: 0.125 }[st], uo = st === 'chop' ? Tu.clone().addScaledVector(du, -L) : W.clone().addScaledVector(du, 0.045 + front - L); // a spoon: the pinch ~4.5 cm past the web, the bowl beyond
   const plan = { kind: 'utensil', hp, F, ub: [Xp, du, Zp], uo: st === 'chop' ? uo.addScaledVector(Xp, -0.0055) : uo };
   if (st === 'chop') plan.lower = { tip: Tl, back: Tl.clone().addScaledVector(dl, -L) };
   return plan;
