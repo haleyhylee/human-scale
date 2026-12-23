@@ -1816,8 +1816,8 @@ function knifeHandle(L, hl, hmat, steel, slim) {
   const s = L / 0.23, k = slim ? 0.85 : 1, cl = (v, a, b) => Math.min(b, Math.max(a, v)), flat = () => 0;
   const Wd = (y) => { let v = (0.0056 + 0.0018 * Math.pow(1 - cl(y / hl, 0, 1), 1.5)) * s * k; const re = 0.0068 * s; if (y < re) v *= Math.sqrt(Math.max(0, 1 - ((re - y) / re) ** 2)); return v; };
   const tf = 0.0042 * s * k, zc = () => tf / 2, crown = (r) => 0.0021 * s * k * (1 - r * r);
-  const bW = (y) => { const u = cl((y - hl) / (0.009 * s), 0, 1); return Wd(hl) * (1 - u) + 0.0034 * s * u; }, bT = (y) => { const u = cl((y - hl) / (0.009 * s), 0, 1); return tf * (1 - u) + 0.0016 * s * u; }, bC = (r, y) => crown(r) * (1 - cl((y - hl) / (0.009 * s), 0, 1));
-  return [[stampStrip(0, hl, 60, Wd, zc, () => tf, flat, crown, -2), hmat], [stampStrip(hl - 0.0005, hl + 0.009 * s, 16, bW, (y) => bT(y) / 2, bT, flat, bC, -2), steel]];
+  const bW = () => Wd(hl), bT = (y) => { const u = cl((y - hl) / (0.007 * s), 0, 1); return tf * (1 - u) + 0.0016 * s * u; }, bC = (r, y) => crown(r) * (1 - cl((y - hl) / (0.007 * s), 0, 1)); // the bolster as wide as the handle's end, its edges running on from the handle's, thinning down to the blade
+  return [[stampStrip(0, hl, 60, Wd, zc, () => tf, flat, crown, -2), hmat], [stampStrip(hl - 0.0005, hl + 0.007 * s, 16, bW, (y) => bT(y) / 2, bT, flat, bC, -2), steel]];
 }
 /* a table spoon as one stamped piece, butt (y = 0) to tip (y = L), its hollow toward +z: the handle widest at its rounded end and tapering in one long line to a slender neck, the neck flaring into an egg-shaped bowl (fuller toward the tip), shallow, its steel thinning from the neck into the bowl; the handle rises above the bowl's rim. Two parts cut across at the handle's end of the neck: the handle in the product's colour, the rest steel */
 function spoonBody(L, hmat, steel) {
@@ -1844,10 +1844,15 @@ function cutlPieces(kind, L, hmat, steel) {
     if (isF) for (const part of forkBody(L, hmat, steel)) out.push(part); // one stamped piece, the tines split from the head
   } else if (kind === 'knife' || kind === 'bknife') { const hl = L * 0.44, hw = kind === 'bknife' ? 0.013 : 0.015;
     for (const part of knifeHandle(L, hl, hmat, steel, kind === 'bknife')) out.push(part); // the moulded handle and the bolster
-    const b = kind === 'bknife' ? 0.02 : 0.018, y0 = hl + 0.007, P = [[-0.0035, y0], [0.0035, y0], [b / 2, y0 + 0.012]]; // the blade: the edge straight on -x, the spine on +x curving down to a rounded tip
-    for (let i = 0; i <= 12; i++) { const u = i / 12, y = y0 + 0.012 + (L - y0 - 0.012) * u; P.push([b / 2 - (b * 0.85) * Math.pow(u, 3), y]); } P.push([-b / 2 + 0.001, L - 0.004], [-b / 2, y0 + 0.012]);
+    const sk = L / 0.23, bk = kind === 'bknife', hwe = 0.0056 * sk * (bk ? 0.85 : 1), b = (bk ? 0.019 : 0.017) * sk, y0 = hl + 0.007 * sk, e = hwe - b, rr = (bk ? 0.007 : 0.0025) * sk, yE = y0 + (L - y0) * (bk ? 0.42 : 0.6); // the blade: its spine (+x) straight on from the handle's and bolster's edge, the heel dropping below the handle's other edge to the edge (-x), straight, then a belly curving up to a tip on the spine line (broad and round on a butter knife)
+    const P = [[hwe, y0], [-hwe, y0]];
+    for (let i = 1; i <= 6; i++) { const t = i / 6, u = t * t * (3 - 2 * t); P.push([-hwe + (e + hwe) * u, y0 + 0.008 * sk * t]); } // the heel: a soft drop from the bolster's edge
+    P.push([e, yE]);
+    for (let i = 1; i <= 16; i++) { const th = (i / 16) * Math.PI / 2; P.push([hwe - rr - (hwe - rr - e) * Math.cos(th), yE + (L - yE) * Math.sin(th)]); } // the belly up to the tip
+    for (let i = 1; i < 6; i++) { const th = Math.PI / 2 - (i / 6) * Math.PI / 2; P.push([hwe - rr + rr * Math.cos(th), L - rr + rr * Math.sin(th)]); } // the tip rounded into the spine
+    P.push([hwe, L - rr]);
     out.push([flat(P, 0.0016, 0.0003), steel]);
-    if (kind === 'knife') for (let i = 0; i < 18; i++) out.push([new THREE.BoxGeometry(0.0006, 0.0018, 0.0017).translate(-b / 2 + 0.0006, L * 0.62 + i * 0.0032, 0), steel]); // a fine serration along the edge
+    if (kind === 'knife') for (let i = 0; i < 18; i++) out.push([new THREE.BoxGeometry(0.0006, 0.0018, 0.0017).translate(e + 0.0006, y0 + 0.012 + (yE - y0 - 0.014) * (i / 17), 0), steel]); // a fine serration along the edge
   }
   return out;
 }
@@ -1881,8 +1886,8 @@ function cutsetGeo(group, W, D, H) {
   lay('fork', 0.205, -R - 0.03, zN); lay('sfork', 0.18, -R - 0.06, zN); // the dinner fork, the salad fork outside it
   lay('knife', 0.23, R + 0.03, zN); lay('spoon', 0.2, R + 0.065, zN); // the knife (edge toward the plate), the soup spoon outside
   lay('dfork', 0.16, -0.075, zc - R - 0.02, -Math.PI / 2); lay('dspoon', 0.16, 0.075, zc - R - 0.045, Math.PI / 2); // above the plate: the dessert fork (handle left) and spoon (handle right)
-  const bx = -R - 0.085, bz = zc - R - 0.03; plate(0.075, bx, bz, 0.014); lay('bknife', 0.15, bx + 0.07, bz + 0.03, Math.PI / 2 + 0.3, 0.0095); // its handle off the rim on the right, the blade across the plate to the left (clear of the dinner plate) // the bread plate, the butter knife across it
-  own(new THREE.BoxGeometry(0.03, 0.012, 0.022).translate(bx - 0.02, 0.0124, bz), new THREE.MeshStandardMaterial({ color: 0xf3e3a2, roughness: 0.6 })); // a pat of butter
+  const bx = -R - 0.085, bz = zc - R - 0.03; plate(0.075, bx, bz, 0.014); lay('bknife', 0.15, bx + 0.075, bz - 0.022, Math.PI / 2, 0.0162); // laid across the top of the plate, handle right, blade left, its ends resting on the rim (above its lip) // the bread plate, the butter knife across it
+  own(new THREE.BoxGeometry(0.03, 0.012, 0.022).translate(bx - 0.012, 0.0124, bz + 0.024), new THREE.MeshStandardMaterial({ color: 0xf3e3a2, roughness: 0.6 })); // a pat of butter
   const gx = R + 0.04, gz = zc - R - 0.02; own(new THREE.LatheGeometry([new V2(0, 0), new V2(0.036, 0), new V2(0.04, 0.12), new V2(0.038, 0.12), new V2(0.034, 0.005), new V2(0, 0.005)], 40).translate(gx - 0.035, 0, gz + 0.01), glass); // the water tumbler
   own(new THREE.LatheGeometry([new V2(0, 0), new V2(0.036, 0), new V2(0.004, 0.006), new V2(0.004, 0.1), new V2(0.03, 0.125), new V2(0.043, 0.17), new V2(0.036, H - 0.002), new V2(0.034, H - 0.003), new V2(0.04, 0.17), new V2(0.028, 0.128), new V2(0, 0.108)], 48).translate(gx + 0.035, 0, gz - 0.04), glass); // the wine glass behind it
 }
