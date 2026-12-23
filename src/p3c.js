@@ -4468,6 +4468,13 @@ function skiGeo(group, W, D, H) {
     own(new RoundedBoxGeometry(0.05, 0.004, 0.03, 2, 0.0015).translate(x, yb + 0.002, toeZ - 0.016), new THREE.MeshStandardMaterial({ color: 0xd8dadc, roughness: 0.2 })); // the anti-friction pad under the toe
     own(new RoundedBoxGeometry(0.07, 0.05, 0.085, 3, 0.012).translate(x, yb + 0.025, heelZ - 0.05), al); own(new RoundedBoxGeometry(0.06, 0.016, 0.05, 2, 0.006).translate(x, yb + 0.042, heelZ - 0.018), dark); // the heel housing, the heel cup over the boot's heel
     own(new RoundedBoxGeometry(0.03, 0.012, 0.1, 2, 0.005).rotateX(-0.22).translate(x, yb + 0.044, heelZ - 0.115), dark); own(new RoundedBoxGeometry(0.04, 0.016, 0.026, 2, 0.006).translate(x, yb + 0.034, heelZ - 0.163), dark); // the step-in lever, sloping down off the back of the heel housing, its grip end
+    { const bm = new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.35 }), lz = (toeZ + heelZ) / 2, bl = toeZ - heelZ + 0.01, ax = pc + fl * 0.16; // the ski boot clicked in: a sole block from toe piece to heel piece, the lower shell over the foot, the tall cuff round the shin, buckles down its front
+      own(new RoundedBoxGeometry(0.1, 0.03, bl, 3, 0.01).translate(x, yb + 0.015, lz), bm);
+      own(new THREE.SphereGeometry(1, 28, 18, 0, Math.PI * 2, 0, Math.PI / 2).scale(0.058, 0.11, bl * 0.5).translate(x, yb + 0.028, lz + 0.01), bm); // the lower shell, a dome over the foot
+      own(new THREE.CylinderGeometry(0.068, 0.072, 0.22, 28, 1, true).translate(x, yb + 0.15, ax), bm); own(new THREE.TorusGeometry(0.068, 0.006, 8, 28).rotateX(Math.PI / 2).translate(x, yb + 0.26, ax), bm); // the cuff round the shin, its rolled top
+      own(new THREE.CylinderGeometry(0.072, 0.07, 0.08, 28).translate(x, yb + 0.07, ax - 0.005), bm); // the heel and ankle under the cuff
+      for (const [by, bz] of [[0.09, 0.075], [0.15, 0.072], [0.22, 0.072], [0.07, 0.115]]) own(new RoundedBoxGeometry(0.03, 0.014, 0.012, 2, 0.004).translate(x + 0.02, yb + by, ax + bz - (by > 0.08 ? 0 : -0.01)), al); // the buckles
+      own(new THREE.BoxGeometry(0.11, 0.035, 0.012).translate(x, yb + 0.235, ax + 0.07), new THREE.MeshStandardMaterial({ color: 0x15161a, roughness: 0.8 })); } // the power strap across the top of the cuff
     for (const bx of [-1, 1]) { const b0 = new V3(x + bx * 0.03, yb + 0.006, heelZ - 0.02), b1 = new V3(x + bx * (hwAt(-0.1) + 0.012), 0.004, heelZ - 0.11); own(cylAt(b0, b1, 0.0028), al); own(new RoundedBoxGeometry(0.01, 0.02, 0.03, 2, 0.004).translate(b1.x, 0.012, b1.z - 0.005), dark); } // the brake arms out past the edges, rubber-tipped
   }
 }
