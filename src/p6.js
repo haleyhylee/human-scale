@@ -970,7 +970,7 @@ document.addEventListener('keydown', (e) => { const el = e.target; if (!e.shiftK
   $('stageBack').addEventListener('click', () => app.classList.remove('full'));
 }
 /* iPhone and iPad: no pinching or double-tapping the page itself bigger (the 3D view keeps its own zoom) */
-for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
+for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, (e) => { if (e.target && e.target.closest && e.target.closest('#c, .ckpic, .colpop .sv')) e.preventDefault(); }, { passive: false }); // a pinch on the 3D view zooms the view; anywhere else it zooms the page (WCAG 1.4.4)
 document.addEventListener('touchmove', (e) => { if (e.touches.length > 1 && !e.target.closest('canvas')) e.preventDefault(); }, { passive: false });
 
 { const wm = document.querySelector('.wm'); wm.addEventListener('click', () => location.reload()); wm.addEventListener('keydown', (e) => { if (e.key === 'Enter') location.reload(); }); } // the wordmark: back to the start, as a fresh visit

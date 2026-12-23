@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><title>Human Scale — 3D 인체 치수·유니버설 디자인 비교 도구</title>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Human Scale — 3D 인체 치수·유니버설 디자인 비교 도구</title>
 
 <meta property="og:title" content="Human Scale — 3D 인체 치수·유니버설 디자인 비교 도구">
 <meta property="og:site_name" content="Human Scale">
@@ -1646,7 +1646,8 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
     <li>가구·가전·주방·공공시설 등 400여 개 제품 예시와 실제 제품 크기를 겹쳐 비교해요.</li>
     <li>장면을 짧은 코드나 링크로 공유하고, Rhino(.3dm)·OBJ·STL로 내보내요.</li>
   </ul>
-  <p lang="en">Human Scale is a free browser tool for checking a product at real size against 3D people — adults, children, older people and wheelchair users — with grip, press, open and sit motions, reach checks, short share codes and Rhino export.</p>
+  <p>개인이 만든 독립 프로젝트로, 사무가구 브랜드 Humanscale과는 관련이 없어요.</p>
+  <p lang="en">Human Scale is a free browser tool for checking a product at real size against 3D people — adults, children, older people and wheelchair users — with grip, press, open and sit motions, reach checks, short share codes and Rhino export. An independent project, not affiliated with the furniture brand Humanscale.</p>
 </section>
 <div class="app hs2" id="app">
   <!-- ===== top bar ===== -->
@@ -22632,7 +22633,7 @@ document.addEventListener('keydown', (e) => { const el = e.target; if (!e.shiftK
   $('stageBack').addEventListener('click', () => app.classList.remove('full'));
 }
 /* iPhone and iPad: no pinching or double-tapping the page itself bigger (the 3D view keeps its own zoom) */
-for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
+for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, (e) => { if (e.target && e.target.closest && e.target.closest('#c, .ckpic, .colpop .sv')) e.preventDefault(); }, { passive: false }); // a pinch on the 3D view zooms the view; anywhere else it zooms the page (WCAG 1.4.4)
 document.addEventListener('touchmove', (e) => { if (e.touches.length > 1 && !e.target.closest('canvas')) e.preventDefault(); }, { passive: false });
 
 { const wm = document.querySelector('.wm'); wm.addEventListener('click', () => location.reload()); wm.addEventListener('keydown', (e) => { if (e.key === 'Enter') location.reload(); }); } // the wordmark: back to the start, as a fresh visit
