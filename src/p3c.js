@@ -6488,7 +6488,8 @@ function handKind() {
   if (box && S.look === 'pbank' && S.style === 'plug') return 'grip'; /* the plug-in stub in the fist, the phone standing up out of it */ /* a drip-bag box: one hand round it, like a tall block */
   if (box && S.look === 'powerstrip') return 'grip'; // a power strip: one hand round the middle of the bar
   if (box && (S.look === 'gadget' || S.look === 'case')) return 'palm'; // tiny things (a USB stick, a tracker tag, a key fob, an earbud case): laid on the open palm to be seen, not hidden in a fist
-  if (box && S.look === 'oral' && S.style === 'case') return 'palm'; // a floss case: laid on the open palm
+  if (box && S.look === 'oral' && S.style === 'case') return 'palm';
+  if (box && S.look === 'game' && S.style === 'cardsH') return 'face'; // a hand of cards: held up in the palm, the faces to the eyes // a floss case: laid on the open palm
   if (box && S.look === 'perfume') return 'palm'; // a perfume: stood on the open palm, shown, not hidden in a fist
   if (box && S.look === 'swimring') return P.W - 2 * P.D >= Math.max(S.A.chestW, S.A.hipW) + 0.01 ? 'tube' : 'box'; // too small to go on: carried in front on both palms // a swim ring or a buoy: worn round the waist, both hands holding it up from underneath
   if (box && S.look === 'pillow') return 'hug'; // a cushion: hugged to the chest // a parcel box: carried in both hands from underneath
@@ -7721,7 +7722,7 @@ function drinkGoal(plan, P) {
   const b = P.headFwd.clone().setY(0).normalize().negate(); // from the cup toward the face
   const Yp = UP.clone().multiplyScalar(Math.cos(th)).addScaledVector(b, Math.sin(th)), Zp = b.clone().multiplyScalar(Math.cos(th)).addScaledVector(UP, -Math.sin(th)), Xp = new V3().crossVectors(Yp, Zp);
   if (!drinkware()) { Xp.negate(); Zp.negate(); } // a stemmed or plain glass is held the other way round in the hand (no flip in handToProduct): turned about its own axis so the wrist stays as it was, not twisted half round
-  const rim = new V3(0, D3.H + (tum ? 0.002 : 0), tum ? -0.44 * R : btl && !(S.look === 'beer' && S.style === 'can') ? -R : btl ? -0.35 * R : 0); // a bottle's mouth at its middle (product frame z -R), a can's opening near its edge // product frame: the mouthpiece, or the near rim
+  const rim = new V3(0, D3.H + (tum ? 0.002 : 0), tum ? -0.44 * R : btl && !(S.look === 'beer' && S.style === 'can') ? -R : btl ? -0.35 * R : drinkware() ? 0 : -D3.D); // a stemmed or plain glass is turned half round in the hand: its near rim (the lower one as it tips) is then at the product's back edge // a bottle's mouth at its middle (product frame z -R), a can's opening near its edge // product frame: the mouthpiece, or the near rim
   const O = mouthPoint(P).sub(Xp.clone().multiplyScalar(rim.x).addScaledVector(Yp, rim.y).addScaledVector(Zp, rim.z));
   const Mh = new THREE.Matrix4().makeBasis(Xp, Yp, Zp).setPosition(O).multiply(handToProduct(plan).invert()), W = new V3(), q = new THREE.Quaternion();
   Mh.decompose(W, q, new V3());
