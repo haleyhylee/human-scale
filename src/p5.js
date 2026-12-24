@@ -397,7 +397,7 @@ function syncUI() {
   for (const b of $('actSeg').children) b.disabled = (b.dataset.act === 'dispense' && !canDispense()) || (b.dataset.act === 'press' && kind() === 'dispenser'); // only a dispenser fills a cup
   $('furnHint').hidden = !isFurniture();
   if (isFurniture()) $('furnHint').textContent = furnHintText();
-  $('liftField').hidden = furn() !== 'coffee';
+  $('liftField').hidden = !liftTop();
   $('unitField').hidden = !rowOn();
   { const ok = expSurfOk(); $('expSurfRow').hidden = !ok; if (ok) { const n = surfName(); $('expSurfT').textContent = L(`${n[0]}도 함께`, `With the ${n[1]}`); } } // the export can take what it stands on
   syncDetail();
@@ -1123,7 +1123,7 @@ const flows = () => S.mode === 'use' && S.place !== 'hand' && (isDispense() || f
 /* 동작 보기 switches: act and hold, then back to the resting pose */
 function rest() {
   Object.assign(anim, { played: false, phase: 'idle', t: 0, reach: 1, pour: 0, fill: 0, open: 0, drink: 0 });
-  if (furn() === 'coffee' && S.lift) { S.lift = 0; anim.lift = 0; setLift(holder, 0); }
+  if (liftTop() && S.lift) { S.lift = 0; anim.lift = 0; setLift(holder, 0); }
   refresh();
 }
 function syncPlay() {
@@ -1137,7 +1137,7 @@ function play() {
   if (foldKind()) { refresh({ rebuild: true }); Object.assign(anim, { phase: 'unfold', t: 0, open: 0, reach: 1 }); return; } // a foldable opens in the hands
   if (reduceMotion) { anim.reach = 1; anim.pour = 0; anim.fill = isDispense() ? 0.85 : 0; anim.open = (S.plan && (S.plan.kind === 'pull' || S.plan.kind === 'bookTurn')) || bookInHand() ? 1 : 0; anim.lift = S.lift; setLift(holder, anim.lift); return; }
   if (S.source === 'box' && S.look === 'washer' && S.style === 'top' && dv('wact') === 'load' && S.mode === 'use' && holder.userData.canopy) { refresh(); Object.assign(anim, { phase: 'wait', t: 0, reach: 0, pour: 0 }); return; } // a top loader: the lid lifts first, then the arms go in
-  if (furn() === 'coffee' && S.mode === 'use') { // show the lift-up: top goes up, then the hand reaches it
+  if (liftTop() && S.mode === 'use') { // show the lift-up: top goes up, then the hand reaches it
     if (!S.lift) { S.lift = 1; refresh(); }
     anim.lift = 0; setLift(holder, 0);
     Object.assign(anim, { phase: 'wait', t: 0, reach: 0, pour: 0 });

@@ -280,8 +280,29 @@ function ustandGeo(group, W, D, H) {
 }
 DETAIL.ustand = [MAT_ROW];
 
-NEWK.add('printer'); NEWK.add('teapot'); NEWK.add('dripmaker'); NEWK.add('moka'); NEWK.add('dripbag'); NEWK.add('radio'); NEWK.add('cupdisp'); NEWK.add('ustand');
-Object.assign(NEWGEO, { printer: printerGeo, teapot: teapotGeo, dripmaker: dripmakerGeo, moka: mokaGeo, dripbag: dripbagGeo, radio: radioGeo, cupdisp: cupdispGeo, ustand: ustandGeo });
+function tvstandGeo(group, W, D, H) {
+  /* a low TV stand: a long carcass on short tapered legs (or a plinth), a row of drop-down flap doors and a centre open bay for the set-top box,
+     cable hole at the back; the TV standing on it on its pedestal foot, sized to the stand (an option) */
+  const own = meshIn(group), cz = -D / 2, st = dv('tvsbase') || 'legs', B = mats.foam, K = kit(group, B), t = 0.018, blk = new THREE.MeshStandardMaterial({ color: 0x1c1c1e, roughness: 0.5, metalness: 0.2 });
+  const lh = st === 'legs' ? Math.min(0.12, H * 0.28) : 0.05, y0 = lh, ch = H - lh; // the carcass from y0 up to H
+  K.box(W, t, D, 0, H - t / 2, cz, 0, 0.003); K.box(W, t, D, 0, y0 + t / 2, cz); for (const sx of [-1, 1]) K.box(t, ch, D, sx * (W / 2 - t / 2), y0 + ch / 2, cz);
+  K.box(W - 2 * t, ch - 2 * t, 0.006, 0, y0 + ch / 2, -D + 0.003); // the back panel
+  const n = W > 1.6 ? 4 : 3, bay = Math.min(0.42, W * 0.26), dw = (W - 2 * t - bay - 0.004 * (n - 1)) / (n - 1), dh = ch - 2 * t - 0.006; // flap doors either side of the open bay in the middle
+  let x = -W / 2 + t; const doors = [];
+  for (let i = 0; i < n; i++) { const w = i === Math.floor(n / 2) ? bay : dw; if (i === Math.floor(n / 2)) { K.box(t * 0.8, ch - 2 * t, D - 0.01, x + t * 0.4, y0 + ch / 2, cz); K.box(t * 0.8, ch - 2 * t, D - 0.01, x + w - t * 0.4, y0 + ch / 2, cz); K.box(w - 2 * t, t * 0.8, D - 0.02, x + w / 2, y0 + ch / 2, cz - 0.005); }
+    else { doors.push(x + w / 2); own(new RoundedBoxGeometry(w - 0.004, dh, 0.018, 2, 0.003).translate(x + w / 2, y0 + t + 0.003 + dh / 2, -0.009), B); own(new THREE.BoxGeometry(Math.min(0.14, w * 0.35), 0.012, 0.006).translate(x + w / 2, y0 + t + 0.003 + dh - 0.012, 0.0015), blk); } // a finger pull along each flap's top edge
+    x += w + 0.004; }
+  own(new THREE.CylinderGeometry(0.03, 0.03, 0.008, 24).rotateX(Math.PI / 2).translate(0, y0 + ch * 0.7, -D + 0.008), blk); // the cable hole
+  if (st === 'legs') for (const sx of [-1, 1]) for (const sz of [0, 1]) { const top = new V3(sx * (W / 2 - 0.08), y0, -0.06 - sz * (D - 0.12)), foot = top.clone().add(new V3(sx * 0.02, -y0, (sz ? -1 : 1) * 0.015)), L = top.distanceTo(foot), m = own(new THREE.CylinderGeometry(0.016, 0.01, L, 16).translate(0, L / 2, 0), B); m.position.copy(foot); m.quaternion.setFromUnitVectors(new V3(0, 1, 0), top.clone().sub(foot).normalize()); }
+  else own(new THREE.BoxGeometry(W - 0.06, y0, D - 0.06).translate(0, y0 / 2, cz - 0.01), blk); // a recessed plinth
+  if (dv('tvon') !== 'off') { const tw = Math.min(1.45, W * 0.78), th = tw * 0.5625, tz = cz - D * 0.1; // a TV on its centre pedestal foot
+    own(new THREE.BoxGeometry(0.34, 0.012, 0.22).translate(0, H + 0.006, tz), blk); own(new THREE.BoxGeometry(0.07, 0.07, 0.03).translate(0, H + 0.047, tz), blk);
+    own(new RoundedBoxGeometry(tw, th, 0.03, 2, 0.004).translate(0, H + 0.075 + th / 2, tz), blk);
+    own(new THREE.PlaneGeometry(tw - 0.012, th - 0.012).translate(0, H + 0.075 + th / 2, tz + 0.0155), new THREE.MeshStandardMaterial({ color: 0x0a0b0d, roughness: 0.15, metalness: 0.4 })); }
+}
+DETAIL.tvstand = [{ k: 'tvsbase', ko: '받침', en: 'Base', opts: [['legs', '다리', 'Legs'], ['plinth', '좌대', 'Plinth']], def: 'legs' }, { k: 'tvon', ko: 'TV 올리기', en: 'TV on top', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }];
+NEWK.add('printer'); NEWK.add('tvstand'); NEWK.add('teapot'); NEWK.add('dripmaker'); NEWK.add('moka'); NEWK.add('dripbag'); NEWK.add('radio'); NEWK.add('cupdisp'); NEWK.add('ustand');
+Object.assign(NEWGEO, { tvstand: tvstandGeo, printer: printerGeo, teapot: teapotGeo, dripmaker: dripmakerGeo, moka: mokaGeo, dripbag: dripbagGeo, radio: radioGeo, cupdisp: cupdispGeo, ustand: ustandGeo });
 
 /* a streetlight: a footing, a tapered pole, an arm reaching out over the road, a flat LED head lit underneath */
 function streetlightGeo(group, W, D, H) {

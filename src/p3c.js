@@ -175,7 +175,7 @@ const deskItem = () => atDesk() && setDown();
 const bookFlat = () => S.source === 'box' && S.look === 'book' && ['table', 'desk', 'counter'].includes(S.place); // a book set down on a table, desk or counter lies on its back cover
 const layable = () => S.source === 'box' && (S.look === 'paper' || S.look === 'book' || S.look === 'frame' || !!S.screen) && ['plinth', 'table', 'desk', 'counter'].includes(S.place) && !rowUnits(); // can be stood up or laid down where it is
 const laidFlat = () => (layable() && S.lay ? S.lay === 'flat' : (setDown() && (atDesk() || S.place === 'plinth')) || bookFlat()); // a sheet, a ring, a phone or a tablet lies flat on the desk or a plinth
-const tableTop = () => dims().H + (furn() === 'coffee' ? S.lift * LIFT_RISE * S.scale : 0); // a lift-up top counts where it is
+const tableTop = () => dims().H + (liftTop() ? S.lift * LIFT_RISE * S.scale : 0); // a lift-up top counts where it is
 /* the computer desk a product can sit on (place 'desk'): the person sits at the keyboard in front of a 24-inch monitor and the product
    stands to the right of the monitor, past the mouse (a laptop goes in front of them instead, below the monitor). Desk frame: centred
    on the person, front edge at z = 0. xc and zf locate the product's front-centre in it, so the desk group sits at (-xc, 0, -zf) */
@@ -909,6 +909,24 @@ function tableGeo(group, style, W, D, H, mat, keys = true, mouseX = 0.3) { // ke
     if (!S.dinLvl) kit(group, mats.cup).cyl(0.1, 0.09, 0.012, 0, H + 0.006, -0.15, 40); // the diner's own plate on the ledge
     return;
   }
+  if (style === 'dining' && /^cafe/.test(S.pkey || '')) { // a cafe table: a thin top on a single pedestal; round on a tulip foot, square on a four-star base, small round bistro on a cast tripod
+    const own = meshIn(group), t = q('topT', 0.025), cz = -D / 2, M = topMat(mat), base = frameMat(mats.frame), k = S.pkey;
+    if (k === 'cafeS') own(new RoundedBoxGeometry(W, t, D, 3, 0.006).translate(0, H - t / 2, cz), M);
+    else { const sh = new THREE.Shape(); sh.absarc(0, 0, Math.min(W, D) / 2 - 0.005, 0, Math.PI * 2); own(new THREE.ExtrudeGeometry(sh, { depth: t - 0.01, bevelEnabled: true, bevelThickness: 0.005, bevelSize: 0.005, bevelSegments: 3, curveSegments: 72 }).rotateX(-Math.PI / 2).translate(0, H - t + 0.005, cz), M); }
+    own(new THREE.CylinderGeometry(0.09, 0.09, 0.012, 32).translate(0, H - t - 0.006, cz), base); // the spider plate under the top
+    if (k === 'cafeR') { // tulip: one smooth flared casting from the floor disc up to the top
+      const pts = []; for (let i = 0; i <= 24; i++) { const u = i / 24, y = u * (H - t - 0.012); pts.push(new THREE.Vector2(0.032 + 0.2 * Math.pow(1 - Math.min(1, u / 0.35), 2.2) + 0.03 * Math.pow(Math.max(0, (u - 0.85) / 0.15), 2), y)); }
+      own(new THREE.LatheGeometry(pts, 48).translate(0, 0, cz), base); own(new THREE.CylinderGeometry(0.235, 0.24, 0.008, 48).translate(0, 0.004, cz), base);
+    } else if (k === 'cafeS') { // a column on a four-star cross base with levelling feet
+      own(new THREE.CylinderGeometry(0.03, 0.03, H - t - 0.06, 24).translate(0, 0.05 + (H - t - 0.06) / 2, cz), base);
+      for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2 + Math.PI / 4, L = 0.3; own(new THREE.BoxGeometry(0.04, 0.035, L).translate(0, 0.03, L / 2).rotateY(a).translate(0, 0, cz), base); own(new THREE.CylinderGeometry(0.018, 0.02, 0.014, 16).translate(Math.sin(a) * (L - 0.02), 0.007, cz + Math.cos(a) * (L - 0.02)), darkM()); }
+    } else { // bistro: a slim column on three curved cast legs
+      own(new THREE.CylinderGeometry(0.022, 0.026, H - t - 0.15, 20).translate(0, 0.14 + (H - t - 0.15) / 2, cz), base);
+      for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI * 2, d = new V3(Math.sin(a), 0, Math.cos(a)); own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(0, 0.16, cz), d.clone().multiplyScalar(0.1).add(new V3(0, 0.1, cz)), d.clone().multiplyScalar(0.2).add(new V3(0, 0.02, cz)), d.clone().multiplyScalar(0.22).add(new V3(0, 0.008, cz))]), 20, 0.012, 10), base); }
+    }
+    if (!S.dinLvl) { const cup = kit(group, mats.cup); cup.cyl(0.07, 0.07, 0.006, 0, H + 0.003, cz + Math.min(W, D) * 0.18, 32); cup.cyl(0.042, 0.034, 0.075, 0, H + 0.044, cz + Math.min(W, D) * 0.18, 32); } // a cup on its saucer at the near side
+    return;
+  }
   if (style === 'dining' && /^banquet/.test(S.pkey || '')) { // a round banquet table: a pedestal, a round top, a glass lazy susan in the middle that turns on Play
     const own = meshIn(group), t = q('topT', 0.03), R = Math.min(W, D) / 2, cz = -D / 2, rs = R * 0.55;
     own(new THREE.CylinderGeometry(R, R, t, 72).translate(0, H - t / 2, cz), topMat(mat));
@@ -938,6 +956,21 @@ function tableGeo(group, style, W, D, H, mat, keys = true, mouseX = 0.3) { // ke
     for (const sx of [-1, 1]) for (const z of [z0, z1]) LG.rod(new V3(sx * ix, 0, z), new V3(sx * ix, H - t, z), q('legT', 0.044) / 2);
     for (const z of [z0, z1]) LG.rod(new V3(-ix, 0.3, z), new V3(ix, 0.3, z), 0.014); // foot bars
     for (const sx of [-1, 1]) LG.rod(new V3(sx * ix, 0.3, z0), new V3(sx * ix, 0.3, z1), 0.014);
+    return;
+  }
+  if (style === 'coffee' && ROUND_COFFEE.test(S.pkey || '')) { // a round low coffee table: a thick round slab; on three splayed tapered legs, or on a drum base
+    const own = meshIn(group), t = q('topT', 0.035), R = Math.min(W, D) / 2, cz = -D / 2, M = topMat(mat);
+    const sh = new THREE.Shape(); sh.absarc(0, 0, R - 0.006, 0, Math.PI * 2);
+    own(new THREE.ExtrudeGeometry(sh, { depth: t - 0.012, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006, bevelSegments: 4, curveSegments: 72 }).rotateX(-Math.PI / 2).translate(0, H - t + 0.006, cz), M); // the top, its edge rounded over
+    if (/^coffeeD/.test(S.pkey)) { // a drum: a slightly smaller cylinder under the top, a shadow gap, a recessed plinth
+      const rb = R * 0.62; own(new THREE.CylinderGeometry(rb, rb, H - t - 0.035, 64).translate(0, 0.02 + (H - t - 0.035) / 2 + 0.015, cz), M);
+      own(new THREE.CylinderGeometry(rb * 0.92, rb * 0.92, 0.02, 64).translate(0, 0.01, cz), darkM());
+      own(new THREE.CylinderGeometry(rb * 0.97, rb * 0.97, 0.012, 64).translate(0, H - t - 0.006, cz), darkM()); // the shadow gap under the top
+    } else { // three tapered legs, splayed a little, on a ring apron
+      const ar = R * 0.58; own(new THREE.TorusGeometry(ar, 0.012, 10, 64).rotateX(Math.PI / 2).translate(0, H - t - 0.04, cz), M);
+      for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI * 2 + Math.PI / 6, top = new V3(Math.sin(a) * ar, H - t, cz + Math.cos(a) * ar), foot = new V3(Math.sin(a) * (ar + 0.06), 0, cz + Math.cos(a) * (ar + 0.06));
+        const L = top.distanceTo(foot), g = new THREE.CylinderGeometry(0.022, 0.013, L, 20).translate(0, L / 2, 0); const m = own(g, M); m.position.copy(foot); m.quaternion.setFromUnitVectors(new V3(0, 1, 0), top.clone().sub(foot).normalize()); }
+    }
     return;
   }
   if (style === 'coffee') {
@@ -5330,6 +5363,22 @@ function carseatGeo(group, W, D, H, M) {
   own(new THREE.CylinderGeometry(0.014, 0.014, 0.5, 16).rotateZ(Math.PI / 2).translate(0, t1.y, t1.z), dark);
   rb(0.16, 0.06, 0.1, 0, t1.y + 0.02, t1.z + 0.02, dark, 0.02);
   for (const sx of [-1, 1]) own(new THREE.CylinderGeometry(0.018, 0.018, 0.1, 16).rotateZ(Math.PI / 2).translate(sx * 0.2, t1.y, t1.z), mats.tire || dark); // the grips
+  { // lights, as on a senior's mobility scooter: a headlight in the front shield with amber indicators beside it, red tail lights and amber
+    // indicators on the rear bumper with reflectors, and on the tiller head a key, a battery gauge and a red hazard-warning button
+    const lens = (c, e = 0.6) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: e, roughness: 0.2 }), chrome = new THREE.MeshStandardMaterial({ color: 0xd9dcdf, metalness: 0.8, roughness: 0.25 });
+    const fz = t0.z + 0.03 + 0.026, hy = dy + 0.12; // the front shield's face
+    own(new THREE.CylinderGeometry(0.042, 0.042, 0.012, 32).rotateX(Math.PI / 2).translate(0, hy, fz + 0.004), chrome); own(new THREE.SphereGeometry(0.036, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 1, 0.45).rotateX(Math.PI / 2).translate(0, hy, fz + 0.01), lens(0xfff6dc, 0.9)); // the headlight
+    for (const sx of [-1, 1]) own(new RoundedBoxGeometry(0.05, 0.026, 0.014, 2, 0.006).translate(sx * (W * 0.25 + 0.02), hy, fz + 0.006), lens(0xffa21f)); // front indicators
+    const rz = dz0 - 0.006; rb(W + 0.1, 0.07, 0.04, 0, dy + 0.035, dz0 + 0.01, fm, 0.012); // the rear bumper
+    for (const sx of [-1, 1]) { own(new RoundedBoxGeometry(0.07, 0.035, 0.012, 2, 0.006).translate(sx * (W / 2 - 0.02), dy + 0.04, rz - 0.006), lens(0xd61f1f, 0.55)); // tail lights
+      own(new RoundedBoxGeometry(0.04, 0.035, 0.012, 2, 0.006).translate(sx * (W / 2 - 0.1), dy + 0.04, rz - 0.006), lens(0xffa21f)); // rear indicators
+      own(new THREE.CylinderGeometry(0.015, 0.015, 0.006, 20).rotateX(Math.PI / 2).translate(sx * (W / 2 - 0.2), dy + 0.04, rz - 0.004), new THREE.MeshStandardMaterial({ color: 0xb01010, roughness: 0.3, metalness: 0.2 })); } // reflectors
+    const cy = t1.y + 0.052, cz2 = t1.z + 0.02; // the console's top face
+    own(new THREE.CylinderGeometry(0.012, 0.012, 0.006, 3).translate(0.04, cy + 0.003, cz2 - 0.015), lens(0xe0241f, 0.5)); // hazard button (a red triangle)
+    own(new THREE.CylinderGeometry(0.008, 0.008, 0.008, 16).translate(-0.045, cy + 0.004, cz2 - 0.015), chrome); // the key
+    for (let i = 0; i < 5; i++) own(new THREE.BoxGeometry(0.008, 0.002, 0.012).translate(-0.016 + i * 0.009, cy + 0.001, cz2 + 0.02), lens(i < 1 ? 0xe03a1f : i < 3 ? 0xf2c21f : 0x34c759, 0.5)); // battery gauge
+    for (const sx of [-1, 1]) own(new RoundedBoxGeometry(0.03, 0.012, 0.02, 2, 0.004).translate(sx * 0.07, cy + 0.006, cz2 + 0.025), dark); // indicator switches
+  }
   group.userData.bikeBars = { x: 0.2, y: t1.y, z: t1.z, r: 0.018 }; // the hands on them, as on a bicycle's
 }
 /* a lounge chair: moulded plywood shells (seat, back, head) holding leather cushions, the arms on the seat, a five-star swivel base;
