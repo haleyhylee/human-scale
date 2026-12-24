@@ -31,7 +31,7 @@ function efanGeo(group, W, D, H) {
     const lw = Math.min(W * 0.9, 0.3), lh = H - bh - 0.01, t = 0.032, lp = new THREE.Shape(), ip = new THREE.Path(), sr = (s, w, h, r) => { s.moveTo(-w / 2 + r, 0); s.lineTo(w / 2 - r, 0); s.quadraticCurveTo(w / 2, 0, w / 2, r); s.lineTo(w / 2, h - w / 2); s.absarc(0, h - w / 2, w / 2, 0, Math.PI, false); s.lineTo(-w / 2, r); s.quadraticCurveTo(-w / 2, 0, -w / 2 + r, 0); };
     sr(lp, lw, lh, 0.04); sr(ip, lw - 2 * t, lh - t, 0.02); ip.curves.forEach((c) => c.v1 && c.v1.y !== undefined); { const ipts = ip.getPoints(48).map((p) => new THREE.Vector2(p.x, p.y + t * 0.6)); lp.holes.push(new THREE.Path(ipts)); }
     const lg = new THREE.ExtrudeGeometry(lp, { depth: 0.07, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.008, bevelSegments: 4, curveSegments: 24 }); lg.translate(0, bh - 0.004, cz - 0.035); own(lg, mats.foam); // the loop the air comes out of
-    { const ap = new THREE.Shape(); sr(ap, lw - 2 * t - 0.004, lh - t - 0.004, 0.02); const ag = new THREE.ShapeGeometry(ap, 24); ag.translate(0, bh + t * 0.6, cz + 0.047); flow = own(ag, new THREE.MeshBasicMaterial({ color: 0xbfe6ff, transparent: true, opacity: 0, depthWrite: false })); } // the sheet of air, seen on Play
+    { const ap = new THREE.Shape(); sr(ap, lw - 2 * t - 0.004, lh - t - 0.004, 0.02); const ag = new THREE.ShapeGeometry(ap, 24); ag.translate(0, bh + t * 0.6, cz + 0.047); flow = own(ag, new THREE.MeshBasicMaterial({ color: 0xbfe6ff, transparent: true, opacity: 0, depthWrite: false })).castShadow = false; } // the sheet of air, seen on Play
   }
   const cp = group.userData.canopy = { set: () => {}, dur: 0.8 }; let ang = 0, last = performance.now();
   group.userData.tick = () => { const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000), on = cp.a || 0; last = now; if (rotor) { ang += dt * 40 * on; rotor.rotation.z = -ang; } if (osc) osc.rotation.y = on > 0.01 ? Math.sin(now / 1800) * 0.6 * on : osc.rotation.y * 0.95; if (flow) flow.material.opacity = 0.18 * on * (0.8 + 0.2 * Math.sin(now / 150)); };
@@ -52,7 +52,7 @@ const hhfanLay = (W, D, H) => ({ hw: 0.034, hd: 0.034, hc: Math.min(0.13, H * 0.
 /* a neckband fan: a soft horseshoe round the back of the neck, resting on the shoulders, its two ends turned up to the face with a grille
    of slots each; made to this person's neck, on the neck's base */
 function nfanGeo(group, W, D, H) {
-  const own = meshIn(group), m = fanMats(), A = S.A || { neckR: 0.046, H: 1.7 }, rx = A.neckR + 0.036, rz = A.neckR + 0.034, y0 = 0.018, tall = 0.046, thick = 0.026;
+  const own = meshIn(group), m = fanMats(), A = S.A || { neckR: 0.046, H: 1.7 }, rx = A.neckR + 0.04, rz = A.neckR + 0.036, y0 = 0.04, tall = 0.046, thick = 0.026;
   const at = (a) => new V3(Math.sin(a) * rx, y0 + 0.035 * (1 - Math.cos(a)) / 2, Math.cos(a) * rz + 0.006), a0 = deg(52), a1 = deg(308), N = 64, M = 20, pos = [], idx = [];
   const C = [], T = []; for (let i = 0; i <= N; i++) { const a = a0 + (a1 - a0) * i / N; C.push(at(a)); T.push(at(a + 0.01).sub(at(a - 0.01)).normalize()); }
   for (let i = 0; i <= N; i++) { const t = T[i], up = new V3(0, 1, 0), n = new V3().crossVectors(t, up).normalize(), u = new V3().crossVectors(n, t).normalize(); for (let j = 0; j < M; j++) { const q = j / M * Math.PI * 2, c = Math.cos(q), sn = Math.sin(q), e = (v) => Math.sign(v) * Math.abs(v) ** 0.7; const p = C[i].clone().addScaledVector(n, e(c) * thick / 2).addScaledVector(u, e(sn) * tall / 2); pos.push(p.x, p.y, p.z); } }
@@ -61,83 +61,14 @@ function nfanGeo(group, W, D, H) {
   const face = new THREE.MeshStandardMaterial({ color: 0xf4f4f2, roughness: 0.35 });
   for (const [i, sgn] of [[0, -1], [N, 1]]) { const c = C[i], dir = T[i].clone().multiplyScalar(sgn).setY(0).normalize(), pod = new THREE.Group(); pod.position.copy(c); pod.quaternion.setFromUnitVectors(new V3(0, 0, 1), dir); group.add(pod); const po = meshIn(pod), R = 0.031;
     po(new THREE.CylinderGeometry(R - 0.004, R - 0.004, 0.044, 40).rotateX(Math.PI / 2).translate(0, 0.002, 0.004), mats.foam); po(new THREE.TorusGeometry(R - 0.004, 0.004, 10, 40).translate(0, 0.002, 0.022), mats.foam); po(new THREE.TorusGeometry(R - 0.004, 0.004, 10, 40).translate(0, 0.002, -0.014), mats.foam); po(new THREE.CylinderGeometry(R, R, 0.036, 40).rotateX(Math.PI / 2).translate(0, 0.002, 0.004).scale(0.999, 0.999, 1), mats.foam); // the round fan pod at the end of the band
-    po(new THREE.CircleGeometry(R * 0.78, 40).translate(0, 0.002, 0.0262), face); po(new THREE.TorusGeometry(R * 0.79, 0.0012, 6, 40).translate(0, 0.002, 0.026), m.grey); // its flat round face
-    { const k = i ? N - 9 : 9, t = T[k], n = new V3().crossVectors(t, new V3(0, 1, 0)).normalize(), inw0 = C[k].clone().setY(0).dot(n) > 0 ? n.clone().negate() : n.clone(); for (const inw of [inw0, inw0.clone().negate()]) { const gr = new THREE.Group(); gr.position.copy(C[k]).addScaledVector(inw, thick / 2 + 0.0008); gr.quaternion.setFromUnitVectors(new V3(0, 0, 1), inw); group.add(gr); const go = meshIn(gr), r1 = tall * 0.42; // the intake grille on the band's inner face behind the pod: slots fanned round a hub
-      go(new THREE.CircleGeometry(r1 + 0.002, 32).translate(0, 0, 0.0004), face); go(new THREE.CircleGeometry(r1 * 0.38, 24).translate(0, 0, 0.0009), m.grey); for (let q = 0; q < 20; q++) go(new THREE.PlaneGeometry(0.0024, r1 * 0.5).translate(0, r1 * 0.68, 0.0008).rotateZ(q / 20 * Math.PI * 2), m.dk); } } }
-  own(new THREE.CylinderGeometry(0.004, 0.004, 0.003, 16).rotateZ(Math.PI / 2).translate(...C[Math.round(N * 0.22)].clone().add(new V3(0.0135, 0.008, 0)).toArray()), m.grey); own(new THREE.TorusGeometry(0.0045, 0.0006, 6, 20).rotateY(Math.PI / 2).translate(...C[Math.round(N * 0.22)].clone().add(new V3(0.0137, 0.008, 0)).toArray()), m.dk); // the power key on the side of the band
-}
-/* hand dryers on the washroom wall: the hands-in jet kind (a U-shaped well open at the front and top, air knives along its lips, a drip tray
-   at the foot) or the compact warm-air box (a nozzle underneath, the sensor beside it). Play blows */
-function hdryGeo(group, W, D, H) {
-  const own = meshIn(group), rb = xRB(own), m = fanMats(), dk = new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.55 }), air = new THREE.MeshBasicMaterial({ color: 0xcfeeff, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
-  let flow;
-  if (S.style !== 'compact') {
-    const bd = 0.1, wy0 = H * 0.42, wy1 = H - 0.03; rb(W, H, bd, 0, H / 2, -D + bd / 2, mats.foam, 0.03); // the back, full height
-    rb(W, wy0, D - bd + 0.01, 0, wy0 / 2, -(D - bd) / 2 - 0.005, mats.foam, 0.035); // the lower body under the well
-    for (const s of [-1, 1]) rb(0.05, wy1 - wy0 + 0.04, D - bd, s * (W / 2 - 0.025), (wy0 + wy1) / 2, -(D - bd) / 2, mats.foam, 0.02); // the side cheeks round the well
-    rb(W - 0.1, 0.012, D - bd - 0.01, 0, wy0 + 0.006, -(D - bd) / 2 - 0.005, dk, 0.004); // the well's floor, a drain slot in it
-    own(new THREE.PlaneGeometry(W - 0.1, wy1 - wy0).translate(0, (wy0 + wy1) / 2, -D + bd + 0.001), dk); // the well's back
-    for (const z of [-D + bd + 0.012, -0.012]) rb(W - 0.12, 0.006, 0.006, 0, wy1 - 0.01, z, dk, 0.002); // the air knives along both lips
-    rb(W * 0.9, 0.03, 0.08, 0, 0.015, -0.04 - (D - bd) * 0.4, m.grey, 0.01); // the drip tray clipped in at the foot
-    own(new THREE.CircleGeometry(0.006, 16).translate(0.0, wy0 * 0.75, 0.001), m.lit); // the ready lamp
-    flow = new THREE.Group(); group.add(flow); for (const z of [-D + bd + 0.02, -0.02]) { const p = new THREE.PlaneGeometry(W - 0.14, wy1 - wy0 - 0.02); p.translate(0, (wy0 + wy1) / 2 - 0.01, z); meshIn(flow)(p, air); }
-    group.userData.ctrlPt = new V3(0, (wy0 + wy1) / 2, -(D - bd) / 2);
-  } else {
-    const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(D * 0.55, 0); sh.quadraticCurveTo(D, H * 0.05, D, H * 0.45); sh.quadraticCurveTo(D, H, D * 0.3, H); sh.lineTo(0, H); sh.lineTo(0, 0); const g = new THREE.ExtrudeGeometry(sh, { depth: W - 0.03, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.012, bevelSegments: 4, curveSegments: 16 }); g.translate(-D, 0, -(W - 0.03) / 2); g.rotateY(-Math.PI / 2); own(g, mats.foam); // the body, its face curving under to the nozzle
-    own(new THREE.CylinderGeometry(0.035, 0.03, 0.03, 28).translate(0, -0.01, -D * 0.45), dk); own(new THREE.CircleGeometry(0.026, 24).rotateX(Math.PI / 2).translate(0, -0.0255, -D * 0.45), new THREE.MeshStandardMaterial({ color: 0x0c0c0d })); // the nozzle underneath
-    rb(0.04, 0.012, 0.03, 0.07, 0.004, -D * 0.4, new THREE.MeshStandardMaterial({ color: 0x3a1010, roughness: 0.2, transparent: true, opacity: 0.8 }), 0.004); // the sensor window
-    for (let i = 0; i < 8; i++) for (const s of [-1, 1]) rb(0.004, 0.006, D * 0.5, s * (W / 2 + 0.004), H * 0.35 + i * 0.016, -D * 0.5, dk, 0.002); // intake slots on each side
-    own(new THREE.CircleGeometry(0.005, 16).translate(0, H * 0.75, 0.001), m.lit);
-    flow = new THREE.Group(); group.add(flow); meshIn(flow)(new THREE.CylinderGeometry(0.03, 0.09, 0.3, 24, 1, true).translate(0, -0.18, -D * 0.45), air);
-    group.userData.ctrlPt = new V3(0, -0.12, -D * 0.45);
+    po(new THREE.CircleGeometry(R * 0.8, 40).translate(0, 0.002, 0.0262), face); po(new THREE.TorusGeometry(R * 0.8, 0.0012, 6, 40).translate(0, 0.002, 0.0262), m.grey); po(new THREE.CircleGeometry(R * 0.26, 28).translate(0, 0.002, 0.0268), m.grey); for (let q = 0; q < 24; q++) po(new THREE.PlaneGeometry(0.0022, R * 0.46).translate(0, R * 0.52, 0).rotateZ(q / 24 * Math.PI * 2 + 0.12).translate(0, 0.002, 0.0266), m.dk); for (const rr of [0.4, 0.62]) po(new THREE.RingGeometry(R * rr - 0.0006, R * rr + 0.0006, 40).translate(0, 0.002, 0.0267), face); // its round face: the air outlet, slots fanned round a hub
   }
-  const cp = group.userData.canopy = { set: (e) => { flow.children.forEach((c) => (c.material.opacity = 0.22 * e)); }, dur: 0.5 };
+  own(new THREE.CylinderGeometry(0.004, 0.004, 0.003, 16).rotateZ(Math.PI / 2).translate(...C[Math.round(N * 0.22)].clone().add(new V3(0.0135, 0.008, 0)).toArray()), m.grey); own(new THREE.TorusGeometry(0.0045, 0.0006, 6, 20).rotateY(Math.PI / 2).translate(...C[Math.round(N * 0.22)].clone().add(new V3(0.0137, 0.008, 0)).toArray()), m.dk); // the power key on the side of the band
 }
 NEWK.add('efan'); NEWK.add('hhfan'); NEWK.add('nfan'); NEWK.add('hdry');
 Object.assign(NEWGEO, { efan: efanGeo, hhfan: hhfanGeo, nfan: nfanGeo, hdry: hdryGeo });
 GRIP_LAYS.hhfan = hhfanLay;
-/* desk microphones for streaming and games: a front-address USB mic in a U yoke on a round base (a foam cover, two knobs, a light ring round its foot),
-   a tall capsule mic on a sculpted arched stand (a grille dome, a knob each side), or a gooseneck mic on a weighted oval base (a foam ball at the tip, a lit ring at the neck's foot) */
-function deskmicGeo(group, W, D, H) {
-  const own = meshIn(group), rb = xRB(own), cz = -D / 2, blk = new THREE.MeshStandardMaterial({ color: 0x1c1d20, roughness: 0.5, metalness: 0.2 }), foam = new THREE.MeshStandardMaterial({ color: 0x6d6f73, roughness: 1 }), grille = new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.45, metalness: 0.7 }), rgb = new THREE.MeshStandardMaterial({ color: 0xff4fa0, emissive: 0xc040ff, emissiveIntensity: 0.9, roughness: 0.3 }), red = new THREE.MeshStandardMaterial({ color: 0xd8262a, emissive: 0x9a1010, emissiveIntensity: 0.6, roughness: 0.3 });
-  const st = S.style || 'yoke';
-  if (st === 'yoke') {
-    const br = Math.min(W, D) / 2; own(new THREE.CylinderGeometry(br, br + 0.002, 0.014, 48).translate(0, 0.007, cz), mats.foam); own(new THREE.CylinderGeometry(br - 0.004, br - 0.004, 0.002, 48).translate(0, 0.0005, cz), blk); // the round weighted base
-    own(new THREE.CylinderGeometry(0.013, 0.015, 0.012, 24).translate(0, 0.02, cz), blk); own(new THREE.CylinderGeometry(0.01, 0.01, 0.06, 20).translate(0, 0.055, cz), blk); // the collar and the stem
-    const py = H - 0.105, ax = 0.045; rb(ax * 2 + 0.012, 0.008, 0.024, 0, 0.088, cz, blk, 0.004); for (const s of [-1, 1]) { const arm = new THREE.Shape(); own(new RoundedBoxGeometry(0.008, py - 0.088 + 0.012, 0.024, 2, 0.003).translate(s * (ax + 0.002), (py + 0.088) / 2, cz), blk); own(new THREE.CylinderGeometry(0.014, 0.014, 0.014, 24).rotateZ(Math.PI / 2).translate(s * (ax + 0.013), py, cz), mats.foam); } // the U yoke, its two tension knobs
-    const m = new THREE.Group(); m.position.set(0, py, cz); m.rotation.x = 0.18; group.add(m); const mo = meshIn(m), bw = 0.072, bh = 0.13, bd = 0.062;
-    mo(new RoundedBoxGeometry(bw, bh, bd, 4, 0.016).translate(0, -0.015, 0), mats.foam); // the body
-    mo(new RoundedBoxGeometry(bw + 0.006, 0.012, bd + 0.006, 3, 0.005).translate(0, -0.015 - bh / 2 + 0.006, 0), rgb); mo(new RoundedBoxGeometry(bw - 0.006, 0.004, bd - 0.006, 2, 0.002).translate(0, -0.015 - bh / 2 - 0.001, 0), blk); // the light ring round its foot, the black underside with its ports
-    mo(new RoundedBoxGeometry(bw + 0.008, 0.1, bd + 0.008, 5, 0.03).translate(0, -0.015 + bh / 2 + 0.035, 0), foam); // the foam cover over the capsule
-    for (const [y, r] of [[0.0, 0.009], [-0.035, 0.009]]) { mo(new THREE.CylinderGeometry(r, r, 0.009, 24).rotateX(Math.PI / 2).translate(0, y, bd / 2 + 0.004), mats.foam); mo(new THREE.BoxGeometry(0.0015, 0.006, 0.001).translate(0, y + 0.004, bd / 2 + 0.0088), blk); } mo(new THREE.CylinderGeometry(0.008, 0.008, 0.001, 24).rotateX(Math.PI / 2).translate(0, 0.032, bd / 2 + 0.0006), new THREE.MeshStandardMaterial({ color: 0xe9e9e9, roughness: 0.3 })); // the gain and headphone knobs, the mute pad over them
-  } else if (st === 'capsule') {
-    const bw = W, bd = D * 0.75; { const sh = new THREE.Shape(); sh.absellipse(0, 0, bw / 2, bd / 2, 0, Math.PI * 2); const g = new THREE.ExtrudeGeometry(sh, { depth: 0.01, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 3, curveSegments: 40 }); g.rotateX(Math.PI / 2).translate(0, 0.014, cz + D * 0.08); own(g, mats.foam); } // the oval base
-    const arch = [new V3(0, 0.014, cz + D * 0.08 - bd * 0.25), new V3(0, 0.035, cz - D * 0.22), new V3(0, 0.06, cz - D * 0.26), new V3(0, 0.075, cz - D * 0.12), new V3(0, 0.078, cz)]; for (const s of [-1, 1]) own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(arch.map((p) => p.clone().setX(s * 0.03))), 30, 0.008, 10), mats.foam); // the arched stand, two legs swept up from the back of the base
-    own(new RoundedBoxGeometry(0.1, 0.012, 0.03, 2, 0.005).translate(0, 0.08, cz), mats.foam); for (const s of [-1, 1]) { own(new RoundedBoxGeometry(0.009, 0.075, 0.026, 2, 0.004).translate(s * 0.0485, 0.115, cz), mats.foam); own(new THREE.CylinderGeometry(0.014, 0.014, 0.012, 24).rotateZ(Math.PI / 2).translate(s * 0.0575, 0.14, cz), blk); } // the yoke and its two big thumb knobs
-    const r = 0.04, b0 = 0.092, b1 = H - r, bl = b1 - b0, by = b0 + bl * 0.42; own(new THREE.CylinderGeometry(r, r * 0.9, bl, 40).translate(0, b0 + bl / 2, cz), mats.foam); own(new THREE.CylinderGeometry(r * 1.005, r * 1.005, bl * 0.42, 40, 1, true).translate(0, b1 - bl * 0.21, cz), grille); own(new THREE.SphereGeometry(r * 1.005, 40, 16, 0, Math.PI * 2, 0, Math.PI / 2).translate(0, b1, cz), grille); // the body, its grille round the capsule and the dome on top
-    for (let k = 0; k < 14; k++) own(new THREE.TorusGeometry(r * 1.01, 0.0007, 4, 40).rotateX(Math.PI / 2).translate(0, b1 - bl * 0.42 + k * bl * 0.03, cz), blk); // its mesh lines
-    rb(0.024, 0.03, 0.004, 0, by - 0.01, cz + r - 0.001, new THREE.MeshStandardMaterial({ color: 0x58c4ff, emissive: 0x2288cc, emissiveIntensity: 0.6 }), 0.003); own(new THREE.CylinderGeometry(0.009, 0.009, 0.008, 24).rotateX(Math.PI / 2).translate(0, by - 0.045, cz + r + 0.002), blk); // a small screen on the front, the knob under it
-  } else {
-    const bw = Math.min(W, 0.13), bd = Math.min(D, 0.15); rb(bw, 0.035, bd, 0, 0.0175, cz + D / 2 - bd / 2, mats.foam, 0.016); rb(bw * 0.4, 0.004, bd * 0.3, 0, 0.036, cz + D / 2 - bd * 0.28, blk, 0.003); for (const s of [-1, 1]) own(new THREE.CylinderGeometry(0.006, 0.006, 0.008, 20).translate(s * 0.013, 0.04, cz + D / 2 - bd * 0.3), blk); own(new THREE.CylinderGeometry(0.009, 0.009, 0.003, 24).translate(0, 0.036, cz + D / 2 - 0.018), blk); // the weighted base: its panel with two knobs, the power key
-    const nz = cz + D / 2 - bd * 0.68; own(new THREE.CylinderGeometry(0.013, 0.013, 0.006, 28).translate(0, 0.038, nz), red); own(new THREE.CylinderGeometry(0.009, 0.011, 0.04, 20).translate(0, 0.058, nz), blk); // the lit ring at its foot, the collar
-    const top = H - 0.025, pts = [new V3(0, 0.075, nz), new V3(0, top * 0.55, nz - 0.02), new V3(0, top * 0.88, nz - 0.005), new V3(0, top, nz + 0.05), new V3(0, top - 0.015, nz + 0.1)]; const c = new THREE.CatmullRomCurve3(pts); own(new THREE.TubeGeometry(c, 60, 0.005, 10), blk); // the gooseneck
-    const tip = c.getPoint(1), tg = c.getTangent(1); own(new THREE.CylinderGeometry(0.008, 0.006, 0.008, 16).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), tg)).translate(...tip.toArray()), red); own(new THREE.SphereGeometry(0.02, 24, 16).scale(1, 1.25, 1).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), tg)).translate(...tip.clone().addScaledVector(tg, 0.024).toArray()), foam); // its red tip ring, the foam ball
-  }
-}
 NEWK.add('deskmic'); NEWGEO.deskmic = deskmicGeo;
-/* a body dryer: a square step you stand on after the shower, warm air blown up from a grille in its top round the feet, a lit display and touch keys
-   at its front edge, rubber feet; Play blows (a column of air up round the person) */
-function bdryGeo(group, W, D, H) {
-  const own = meshIn(group), rb = xRB(own), cz = -D / 2, dk = new THREE.MeshStandardMaterial({ color: 0x2b2c2f, roughness: 0.5 }), gr = new THREE.MeshStandardMaterial({ color: 0x9a9da2, roughness: 0.35, metalness: 0.6 }), m = fanMats();
-  rb(W, H - 0.012, D, 0, (H - 0.012) / 2 + 0.012, cz, mats.foam, 0.04); for (const sx of [-1, 1]) for (const sz of [-1, 1]) own(new THREE.CylinderGeometry(0.018, 0.02, 0.012, 20).translate(sx * (W / 2 - 0.05), 0.006, cz + sz * (D / 2 - 0.05)), dk); // the body, its rubber feet
-  const gw = W - 0.09, gd = D - 0.16; rb(gw, 0.006, gd, 0, H - 0.001, cz - 0.03, dk, 0.02); // the top's grille well
-  for (let i = 0; i < 24; i++) rb(0.007, 0.004, gd - 0.03, -gw / 2 + 0.03 + i * (gw - 0.06) / 23, H + 0.003, cz - 0.03, gr, 0.002); // its bars, the feet on them
-  for (const sx of [-1, 1]) rb(0.1, 0.002, 0.22, sx * 0.09, H + 0.0055, cz - 0.03, new THREE.MeshStandardMaterial({ color: 0x3a3b3e, roughness: 0.9 }), 0.03); // the foot marks on the grille
-  rb(0.12, 0.002, 0.03, 0, H + 0.0005, cz + D / 2 - 0.045, new THREE.MeshStandardMaterial({ color: 0x0b0b0c, roughness: 0.2 }), 0.006); own(new THREE.PlaneGeometry(0.05, 0.014).rotateX(-Math.PI / 2).translate(0, H + 0.0018, cz + D / 2 - 0.045), m.lit); for (const sx of [-1, 1]) own(new THREE.CircleGeometry(0.008, 20).rotateX(-Math.PI / 2).translate(sx * 0.1, H + 0.001, cz + D / 2 - 0.045), m.grey); // the display and touch keys at the front edge
-  const air = new THREE.MeshBasicMaterial({ color: 0xffd9b0, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }), flow = own(new THREE.CylinderGeometry(gw * 0.42, gw * 0.5, 1.2, 32, 1, true).translate(0, H + 0.6, cz - 0.03), air);
-  group.userData.standOn = { y: H + 0.006, z: cz - 0.03 };
-  group.userData.canopy = { set: (e) => { air.opacity = 0.12 * e; }, dur: 0.6 };
-}
 /* a portable power station: a boxy case with a carry handle arched over its top, a front panel of outlets (AC, USB-A and C, car socket) round a small screen,
    vent grilles in its ends, rubber feet */
 function pstationGeo(group, W, D, H) {
@@ -182,3 +113,95 @@ function usbhubGeo(group, W, D, H) {
 }
 NEWK.add('bdry'); NEWK.add('pstation'); NEWK.add('travadp'); NEWK.add('usbhub');
 Object.assign(NEWGEO, { bdry: bdryGeo, pstation: pstationGeo, travadp: travadpGeo, usbhub: usbhubGeo });
+
+/* a dark perforated metal mesh: rows of round holes, for mic grilles, dryer intakes */
+let _xMesh = null; const xMeshMat = (rep = 8) => { if (!_xMesh) { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#3a3c40'; x.fillRect(0, 0, 64, 64); x.fillStyle = '#0b0b0c'; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { x.beginPath(); x.arc(8 + i * 16 + (j % 2) * 8, 8 + j * 16, 5, 0, Math.PI * 2); x.fill(); } _xMesh = new THREE.CanvasTexture(c); _xMesh.wrapS = _xMesh.wrapT = THREE.RepeatWrapping; } const t = _xMesh.clone(); t.needsUpdate = true; t.repeat.set(rep, rep); return new THREE.MeshStandardMaterial({ map: t, metalness: 0.6, roughness: 0.45 }); };
+const xKnob = (own, m, r, h, ax, x, y, z, ribs = 18) => { const g = new THREE.CylinderGeometry(r, r, h, 32); const rib = []; for (let i = 0; i < ribs; i++) rib.push(new THREE.BoxGeometry(r * 0.14, h * 0.96, r * 0.12).translate(Math.cos(i / ribs * Math.PI * 2) * r, 0, Math.sin(i / ribs * Math.PI * 2) * r)); const rot = (q) => (ax === 'x' ? q.rotateZ(Math.PI / 2) : ax === 'z' ? q.rotateX(Math.PI / 2) : q); own(rot(g).translate(x, y, z), m); rib.forEach((q) => own(rot(q).translate(x, y, z), m)); }; // a knurled knob: a disc with ribs round its rim
+/* desk microphones for streaming and games, each from real ones: a side-address USB mic in a U yoke (a perforated head over a body with a knurled gain knob, a mute pad on top, a pattern knob behind, ports underneath)
+   on a round weighted base; a capsule mic (a rounded-rectangle body, its corner R from the detail panel; full R makes the pill) on a low arched stand with two big knobs; or a gooseneck conference mic on a weighted base reaching out toward the person */
+function deskmicGeo(group, W, D, H) {
+  const own = meshIn(group), rb = xRB(own), cz = -D / 2, blk = new THREE.MeshStandardMaterial({ color: 0x1c1d20, roughness: 0.5, metalness: 0.2 }), rub = new THREE.MeshStandardMaterial({ color: 0x111112, roughness: 0.95 }), steel = new THREE.MeshStandardMaterial({ color: 0xb9bcc0, metalness: 0.9, roughness: 0.25 }), grille = xMeshMat(10), foam = new THREE.MeshStandardMaterial({ color: 0x3b3c3f, roughness: 1 });
+  const st = S.style || 'yoke';
+  if (st === 'yoke') {
+    const br = Math.min(W, D) / 2; own(new THREE.LatheGeometry([new THREE.Vector2(0, 0.004), new THREE.Vector2(br - 0.003, 0.004), new THREE.Vector2(br, 0.007), new THREE.Vector2(br - 0.004, 0.016), new THREE.Vector2(br * 0.5, 0.019), new THREE.Vector2(0, 0.02)], 64).translate(0, 0, cz), mats.foam); own(new THREE.CylinderGeometry(br - 0.006, br - 0.006, 0.004, 48).translate(0, 0.002, cz), rub); // the weighted base, a soft dome, a rubber pad under it
+    own(new THREE.CylinderGeometry(0.014, 0.017, 0.01, 28).translate(0, 0.024, cz), blk); own(new THREE.CylinderGeometry(0.0085, 0.0085, 0.05, 20).translate(0, 0.052, cz), steel); for (let i = 0; i < 4; i++) own(new THREE.TorusGeometry(0.0087, 0.0008, 6, 20).rotateX(Math.PI / 2).translate(0, 0.074 + i * 0.002, cz), steel); // the collar, the stem and its thread
+    const py = H - 0.112, ax = 0.044; rb(ax * 2 + 0.014, 0.01, 0.026, 0, 0.083, cz, mats.foam, 0.004); for (const s of [-1, 1]) { rb(0.008, py - 0.083 + 0.014, 0.024, s * (ax + 0.003), (py + 0.083) / 2, cz, mats.foam, 0.003); xKnob(own, blk, 0.012, 0.012, 'x', s * (ax + 0.014), py, cz); own(new THREE.CylinderGeometry(0.004, 0.004, 0.002, 16).rotateZ(Math.PI / 2).translate(s * (ax + 0.0205), py, cz), steel); } // the U yoke, its knurled tension knobs with steel caps
+    const m = new THREE.Group(); m.position.set(0, py, cz); m.rotation.x = 0.16; group.add(m); const mo = meshIn(m), mb = xRB(mo), bw = 0.074, bd = 0.064, b0 = -0.07, b1 = 0.02, h1 = 0.1;
+    mb(bw, b1 - b0, bd, 0, (b0 + b1) / 2, 0, mats.foam, 0.02); // the body
+    mb(bw + 0.002, 0.006, bd + 0.002, 0, b1 + 0.002, 0, steel, 0.006); // the steel band where the head meets it
+    mo(new RoundedBoxGeometry(bw + 0.004, h1, bd + 0.004, 8, 0.03).translate(0, b1 + 0.005 + h1 / 2, 0), grille); // the perforated head round the capsule, its ribs
+    mo(new THREE.CircleGeometry(0.016, 32).rotateX(-Math.PI / 2).translate(0, b1 + h1 + 0.0065, 0), new THREE.MeshStandardMaterial({ color: 0x18191b, roughness: 0.2 })); own; // the mute pad on top
+    xKnob(mo, blk, 0.011, 0.01, 'z', 0, -0.03, bd / 2 + 0.005); mo(new THREE.BoxGeometry(0.0015, 0.008, 0.001).translate(0, -0.024, bd / 2 + 0.0102), steel); // the gain knob in front, its mark
+    xKnob(mo, blk, 0.008, 0.008, 'z', 0, -0.02, -bd / 2 - 0.004, 14); // the pattern knob behind
+    mb(0.012, 0.002, 0.005, -0.015, b0 - 0.0005, 0, rub, 0.001); mo(new THREE.CylinderGeometry(0.003, 0.003, 0.002, 16).translate(0.015, b0 - 0.0005, 0), rub); // the USB-C port and the headphone jack underneath
+  } else if (st === 'capsule') {
+    const bw = W * 0.92, bd = D * 0.72, bz = cz + D * 0.06; { const sh = new THREE.Shape(); sh.absellipse(0, 0, bw / 2, bd / 2, 0, Math.PI * 2); const g = new THREE.ExtrudeGeometry(sh, { depth: 0.008, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 4, curveSegments: 48 }); g.rotateX(Math.PI / 2).translate(0, 0.012, bz); own(g, mats.foam); own(new THREE.CylinderGeometry(bw * 0.4, bw * 0.4, 0.003, 40).scale(1, 1, bd / bw).translate(0, 0.0015, bz), rub); } // the oval base, its rubber pad
+    const arch = (sx) => [new V3(sx, 0.014, bz - bd * 0.28), new V3(sx, 0.04, cz - D * 0.2), new V3(sx, 0.066, cz - D * 0.24), new V3(sx, 0.08, cz - D * 0.1), new V3(sx, 0.082, cz)]; for (const s of [-1, 1]) own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(arch(s * 0.03)), 30, 0.0085, 12), mats.foam); // the arched legs swept up from the back of the base
+    rb(0.104, 0.012, 0.03, 0, 0.086, cz, mats.foam, 0.005); for (const s of [-1, 1]) { rb(0.009, 0.08, 0.026, s * 0.0505, 0.122, cz, mats.foam, 0.004); xKnob(own, blk, 0.016, 0.013, 'x', s * 0.062, 0.148, cz, 22); } // the yoke and its two big knurled thumb knobs
+    const r = 0.042, b0 = 0.1, b1 = H, bl = b1 - b0, rr = Math.min(r - 0.0005, Math.max(0.002, (+dv('mrad') || 0) / 1000)); const bwB = r * 2;
+    const RB8 = (w, h, d, y, m, r) => own(new RoundedBoxGeometry(w, h, d, 10, Math.min(r, w / 2, h / 2) * 0.99).translate(0, y, cz), m); RB8(bwB, bl * 0.52, bwB, b0 + bl * 0.26, mats.foam, rr); // the body (its corner R from the panel)
+    RB8(bwB + 0.003, bl * 0.5, bwB + 0.003, b1 - bl * 0.25 - 0.0015, grille, rr + 0.0015); RB8(bwB + 0.005, 0.006, bwB + 0.005, b0 + bl * 0.51, steel, 0.003); { const ring = new THREE.Shape(), q = bwB / 2 + 0.0025, rq = Math.min(q - 0.0001, rr + 0.0025); ring.moveTo(-q + rq, -q); ring.lineTo(q - rq, -q); ring.quadraticCurveTo(q, -q, q, -q + rq); ring.lineTo(q, q - rq); ring.quadraticCurveTo(q, q, q - rq, q); ring.lineTo(-q + rq, q); ring.quadraticCurveTo(-q, q, -q, q - rq); ring.lineTo(-q, -q + rq); ring.quadraticCurveTo(-q, -q, -q + rq, -q); const g = new THREE.ExtrudeGeometry(ring, { depth: 0.006, bevelEnabled: false, curveSegments: 12 }); g.rotateX(-Math.PI / 2).translate(0, b0 + bl * 0.51 - 0.003, cz); group.children[group.children.length - 1].geometry = g; } // the grille over the capsule, the steel ring at its foot
+    xKnob(own, blk, 0.01, 0.008, 'z', 0, b0 + bl * 0.36, cz + r + 0.004); xKnob(own, blk, 0.007, 0.006, 'z', 0, b0 + bl * 0.16, cz + r + 0.003, 14); own(new THREE.CircleGeometry(0.009, 24).translate(0, b0 + bl * 0.46, cz + r + 0.0008), new THREE.MeshStandardMaterial({ color: 0x18191b, roughness: 0.2 })); // the gain and headphone knobs, the mute key over them
+    rb(0.012, 0.005, 0.002, 0, b0 + 0.004, cz, rub, 0.001); // the port under the body
+    group.userData.ctrlPt = new V3(0, b0 + bl * 0.36, cz + r + 0.01);
+  } else {
+    const bw = Math.min(W, 0.13), bd = Math.min(D * 0.62, 0.12), bz = cz + D / 2 - bd / 2; rb(bw, 0.03, bd, 0, 0.015, bz, mats.foam, 0.012); rb(bw - 0.008, 0.004, bd - 0.008, 0, 0.002, bz, rub, 0.004); // the weighted base on its rubber pad
+    rb(bw * 0.7, 0.003, bd * 0.42, 0, 0.0305, bz + bd * 0.12, blk, 0.004); for (const s of [-1, 1]) xKnob(own, blk, 0.007, 0.007, 'y', s * 0.022, 0.035, bz + bd * 0.12, 14); rb(0.026, 0.004, 0.016, 0, 0.033, bz + bd * 0.32, new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.4 }), 0.004); // the panel: volume and gain knobs, the talk key in front
+    const nz = bz - bd * 0.22; own(new THREE.CylinderGeometry(0.012, 0.014, 0.012, 24).translate(0, 0.036, nz), blk); own(new THREE.CylinderGeometry(0.0075, 0.009, 0.03, 20).translate(0, 0.057, nz), steel); // the socket and collar
+    const top = H - 0.03, reach = Math.min(0.22, D * 1.15), pts = [new V3(0, 0.07, nz), new V3(0, top * 0.62, nz - 0.01), new V3(0, top * 0.92, nz + 0.02), new V3(0, top, nz + reach * 0.45), new V3(0, top - 0.02, nz + reach * 0.85), new V3(0, top - 0.05, nz + reach)]; const c = new THREE.CatmullRomCurve3(pts); own(new THREE.TubeGeometry(c, 80, 0.0048, 10), blk); for (let i = 0; i <= 60; i++) { const q = c.getPoint(i / 60), tg = c.getTangent(i / 60); own(new THREE.TorusGeometry(0.005, 0.0008, 5, 14).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0, 0, 1), tg)).translate(q.x, q.y, q.z), blk); } // the gooseneck, its coils, out toward the person
+    const tip = c.getPoint(1), tg = c.getTangent(1), Q = new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), tg); own(new THREE.CylinderGeometry(0.0075, 0.006, 0.03, 18).applyQuaternion(Q).translate(...tip.clone().addScaledVector(tg, 0.012).toArray()), steel); own(new THREE.CylinderGeometry(0.0078, 0.0078, 0.004, 18).applyQuaternion(Q).translate(...tip.clone().addScaledVector(tg, 0.028).toArray()), new THREE.MeshStandardMaterial({ color: 0xd8262a, emissive: 0x9a1010, emissiveIntensity: 0.6, roughness: 0.3 })); own(new THREE.SphereGeometry(0.019, 24, 16).scale(1, 1.3, 1).applyQuaternion(Q).translate(...tip.clone().addScaledVector(tg, 0.05).toArray()), foam); // the head: a steel capsule, its red talk ring, the foam ball
+  }
+}
+DETAIL.deskmic = [{ ...DR('mrad', '모서리 R', 'Corner R', 2, 42, 42), show: () => S.style === 'capsule' }];
+/* a body dryer, after the ones sold for drying off after a shower: a low square step on rubber feet, its top a big round louvred outlet with a rubber foot pad either side,
+   a sloped front strip with a display and touch keys, intake grilles round its sides, a recessed carry grip at the back, its cord; Play blows warm air up round the person */
+function bdryGeo(group, W, D, H) {
+  const own = meshIn(group), rb = xRB(own), cz = -D / 2, dk = new THREE.MeshStandardMaterial({ color: 0x2b2c2f, roughness: 0.55 }), rub = new THREE.MeshStandardMaterial({ color: 0x3a3b3e, roughness: 0.95 }), m = fanMats(), mesh = xMeshMat(14), sk = 0.04;
+  rb(W - 0.02, sk, D - 0.02, 0, sk / 2 + 0.01, cz, dk, 0.02); // the dark skirt
+  rb(W, H - sk - 0.01, D, 0, sk + 0.01 + (H - sk - 0.01) / 2, cz, mats.foam, 0.03); // the top shell
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) own(new THREE.CylinderGeometry(0.022, 0.025, 0.01, 24).translate(sx * (W / 2 - 0.06), 0.005, cz + sz * (D / 2 - 0.06)), rub); // the rubber feet
+  for (const s of [-1, 1]) { const gx = s * (W / 2 + 0.0005); own(new THREE.PlaneGeometry(D * 0.6, sk * 0.7).rotateY(s * Math.PI / 2).translate(gx - s * 0.01, sk * 0.5 + 0.01, cz), mesh); } // intake grilles in the skirt's sides
+  rb(W * 0.6, sk * 0.7, 0.002, 0, sk * 0.5 + 0.01, cz - D / 2 + 0.0095, mesh, 0.002); // and behind
+  const gy = H + 0.0005, gz = cz - 0.02, R = Math.min(W, D) * 0.3; own(new THREE.CircleGeometry(R, 64).rotateX(-Math.PI / 2).translate(0, gy, gz), new THREE.MeshStandardMaterial({ color: 0x141416, roughness: 0.6 })); for (let k = 1; k <= 7; k++) own(new THREE.TorusGeometry(R * k / 7.6, 0.0035, 6, 64).rotateX(Math.PI / 2).translate(0, gy + 0.002, gz), dk); for (let k = 0; k < 8; k++) own(new THREE.BoxGeometry(0.006, 0.006, R * 2).rotateY(k / 8 * Math.PI).translate(0, gy + 0.002, gz), dk); own(new THREE.TorusGeometry(R + 0.004, 0.005, 8, 64).rotateX(Math.PI / 2).translate(0, gy + 0.001, gz), m.grey); // the round outlet: concentric louvres on spokes, a trim ring
+  for (const s of [-1, 1]) { rb(0.11, 0.004, 0.25, s * (R + 0.02), gy + 0.002, gz, rub, 0.03); for (let i = 0; i < 9; i++) rb(0.09, 0.0025, 0.006, s * (R + 0.02), gy + 0.0045, gz - 0.1 + i * 0.025, new THREE.MeshStandardMaterial({ color: 0x2c2d30, roughness: 0.95 }), 0.002); } // the rubber foot pads either side, ribbed
+  const fz = cz + D / 2 - 0.035; rb(W * 0.5, 0.004, 0.04, 0, gy + 0.001, fz, new THREE.MeshStandardMaterial({ color: 0x0b0b0c, roughness: 0.15 }), 0.008); own(new THREE.PlaneGeometry(0.045, 0.016).rotateX(-Math.PI / 2).translate(0, gy + 0.0035, fz), m.lit); for (const x of [-0.13, -0.09, 0.09, 0.13]) own(new THREE.RingGeometry(0.006, 0.0075, 20).rotateX(-Math.PI / 2).translate(x * W / 0.56, gy + 0.0035, fz), m.grey); // the front strip: a display and touch keys (power, heat, speed, timer)
+  rb(0.14, 0.02, 0.03, 0, H - 0.03, cz - D / 2 + 0.006, dk, 0.008); // the carry grip recessed in the back
+  own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(W * 0.3, 0.02, cz - D / 2), new V3(W * 0.33, 0.006, cz - D / 2 - 0.08), new V3(W * 0.2, 0.004, cz - D / 2 - 0.22)]), 20, 0.004, 8), dk); // the cord
+  const air = new THREE.MeshBasicMaterial({ color: 0xffd9b0, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }); own(new THREE.CylinderGeometry(R * 0.9, R, 1.3, 32, 1, true).translate(0, H + 0.65, gz), air).castShadow = false;
+  group.userData.standOn = { y: H + 0.007, z: gz };
+  group.userData.canopy = { set: (e) => { air.opacity = 0.12 * e; }, dur: 0.6 };
+}
+/* hand dryers, from real ones: a hands-in jet dryer (a tall rounded body, a deep slot you lower your hands into with air blades along both lips, a sensor eye, a clear water tank window at its foot)
+   or a compact wall dryer (a rounded cover on a back plate, a swivelling nozzle underneath, a sensor, intake grilles in its sides); Play blows air */
+function hdryGeo(group, W, D, H) {
+  const own = meshIn(group), rb = xRB(own), m = fanMats(), dk = new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.55 }), steel = new THREE.MeshStandardMaterial({ color: 0xc4c7cb, metalness: 0.9, roughness: 0.3 }), air = new THREE.MeshBasicMaterial({ color: 0xcfeeff, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }), mesh = xMeshMat(10);
+  let flow;
+  if (S.style !== 'compact') {
+    const bd = 0.075, wy0 = H * 0.5, wy1 = H - 0.05, fd = D - bd; rb(W, H, bd, 0, H / 2, -D + bd / 2, mats.foam, 0.035); // the back half, full height
+    rb(W - 0.004, wy0, fd * 0.6, 0, wy0 / 2, -fd * 0.7, mats.foam, 0.03); rb(W, H, fd * 0.42, 0, H / 2, -fd * 0.21, mats.foam, 0.045); // the lower body, the front lip rising to the top
+    for (const s of [-1, 1]) rb(0.03, wy1 - wy0 + 0.06, fd, s * (W / 2 - 0.015), (wy0 + wy1) / 2, -fd / 2, mats.foam, 0.015); // the cheeks round the slot
+    rb(W - 0.06, 0.01, fd * 0.56, 0, wy0 + 0.005, -fd * 0.72, dk, 0.004); own(new THREE.PlaneGeometry(W - 0.06, wy1 - wy0).translate(0, (wy0 + wy1) / 2, -D + bd + 0.0008), dk); own(new THREE.PlaneGeometry(W - 0.06, wy1 - wy0).rotateY(Math.PI).translate(0, (wy0 + wy1) / 2, -fd * 0.42 - 0.0035), dk); // the slot: its floor, back and front walls
+    for (const sx of [-1, 1]) own(new THREE.PlaneGeometry(D - bd - fd * 0.42, wy1 - wy0 + 0.03).rotateY(-sx * Math.PI / 2).translate(sx * (W / 2 - 0.0305), (wy0 + wy1) / 2 + 0.015, -(fd * 0.42 + D - bd) / 2), dk); // the slot's dark side walls
+    for (const z of [-D + bd + 0.004, -fd * 0.42 - 0.006]) rb(W - 0.08, 0.004, 0.006, 0, wy1 - 0.006, z, steel, 0.001); // the air blades along both lips
+    rb(0.03, 0.012, 0.002, 0, H - 0.06, -0.001, new THREE.MeshStandardMaterial({ color: 0x3a1010, roughness: 0.2 }), 0.004); // the sensor eye on the front lip
+    rb(W * 0.5, 0.07, 0.003, 0, 0.09, 0.0045, new THREE.MeshStandardMaterial({ color: 0x9fb6c4, transparent: true, opacity: 0.55, roughness: 0.1 }), 0.01); rb(W * 0.5 - 0.01, 0.02, 0.002, 0, 0.068, 0.0035, new THREE.MeshStandardMaterial({ color: 0x7fb7e0, transparent: true, opacity: 0.6 }), 0.006); // the water tank's window, water in it
+    for (const s of [-1, 1]) own(new THREE.PlaneGeometry(fd * 0.5, 0.12).rotateY(s * Math.PI / 2).translate(s * (W / 2 + 0.0005), wy0 * 0.55, -fd * 0.5), mesh); // intake grilles low on its sides
+    own(new THREE.CircleGeometry(0.005, 16).translate(0, H - 0.085, 0.0005), m.lit); for (let i = 0; i < 3; i++) rb(W * 0.6, 0.002, 0.002, 0, wy0 - 0.03 - i * 0.008, 0.0005, m.grey, 0.001); // the ready lamp, trim lines
+    flow = new THREE.Group(); group.add(flow); for (const z of [-D + bd + 0.015, -fd * 0.42 - 0.015]) meshIn(flow)(new THREE.PlaneGeometry(W - 0.1, wy1 - wy0 - 0.02).translate(0, (wy0 + wy1) / 2 - 0.01, z), air);
+    group.userData.ctrlPt = new V3(0, (wy0 + wy1) / 2, -fd * 0.7);
+  } else {
+    rb(W - 0.01, H - 0.01, 0.02, 0, H / 2, -D + 0.01, dk, 0.012); // the back plate on the wall
+    const sh = new THREE.Shape(); sh.moveTo(0, 0.03); sh.lineTo(D * 0.6, 0.03); sh.quadraticCurveTo(D - 0.02, 0.045, D - 0.02, H * 0.42); sh.quadraticCurveTo(D - 0.02, H - 0.005, D * 0.35, H - 0.005); sh.lineTo(0, H - 0.005); sh.lineTo(0, 0.03); const g = new THREE.ExtrudeGeometry(sh, { depth: W - 0.04, bevelEnabled: true, bevelThickness: 0.016, bevelSize: 0.014, bevelSegments: 5, curveSegments: 20 }); g.translate(-D + 0.02, 0, -(W - 0.04) / 2); g.rotateY(-Math.PI / 2); own(g, mats.foam); // the cover, its face curving under to the nozzle
+    const nz = -D * 0.45; own(new THREE.SphereGeometry(0.036, 28, 14, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).translate(0, 0.025, nz), dk); own(new THREE.CylinderGeometry(0.024, 0.022, 0.03, 24).rotateX(0.2).translate(0, -0.004, nz + 0.003), steel); own(new THREE.CircleGeometry(0.019, 24).rotateX(Math.PI / 2 + 0.2).translate(0, -0.019, nz + 0.006), new THREE.MeshStandardMaterial({ color: 0x0c0c0d })); // the swivel ball and its nozzle
+    rb(0.03, 0.006, 0.02, 0.07, 0.016, nz + 0.03, new THREE.MeshStandardMaterial({ color: 0x3a1010, roughness: 0.2 }), 0.003); // the sensor window underneath
+    for (const s of [-1, 1]) own(new THREE.PlaneGeometry(D * 0.4, H * 0.32).rotateY(s * Math.PI / 2).translate(s * (W / 2 + 0.0005 - 0.001), H * 0.55, -D * 0.52), mesh); // the intake grilles in its sides
+    for (let i = 0; i < 3; i++) rb(W * 0.5, 0.002, 0.002, 0, H * 0.82 + i * 0.008, 0.0015 - 0.022, steel, 0.001); own(new THREE.CircleGeometry(0.005, 16).translate(0, H * 0.7, -0.0185 + 0.001 + 0.0), m.lit); // the trim lines and lamp on its face
+    flow = new THREE.Group(); group.add(flow); meshIn(flow)(new THREE.CylinderGeometry(0.02, 0.09, 0.3, 24, 1, true).translate(0, -0.17, nz + 0.02), air);
+    group.userData.ctrlPt = new V3(0, -0.12, nz);
+  }
+  flow.traverse((o) => { o.castShadow = false; o.receiveShadow = false; });
+  group.userData.canopy = { set: (e) => { flow.children.forEach((c) => (c.material.opacity = 0.22 * e)); }, dur: 0.5 };
+}
+NEWGEO.deskmic = deskmicGeo; NEWGEO.bdry = bdryGeo; NEWGEO.hdry = hdryGeo;
+/* air sheets that fade in on Play start invisible: keep them from casting shadows while unseen */
+for (const k of ['efan', 'hhfan', 'nfan', 'hdry', 'bdry']) { const f = NEWGEO[k]; NEWGEO[k] = (group, ...a) => { const r = f(group, ...a); group.traverse((o) => { if (o.isMesh && o.material && o.material.transparent && o.material.opacity < 0.05) o.castShadow = false; }); return r; }; }
