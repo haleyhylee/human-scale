@@ -92,11 +92,12 @@ function pboothGeo(group, W, D, H) { // a self photo booth: the room with a curt
 NEWK.add('pbooth'); NEWGEO.pbooth = pboothGeo; DETAIL.pbooth = [];
 
 function tactGeo(group, W, D, H) { // tactile paving: 300 mm tiles, bars (go this way) or dots (stop, take care)
-  const own = meshIn(group), m = mats.foam, dots = S.style === 'dot', t = Math.max(0.006, H - 0.005), n = Math.max(1, Math.round(W / 0.3)), k = Math.max(1, Math.round(D / 0.3)), tw = W / n, td = D / k;
+  const own = meshIn(group), m = new THREE.MeshStandardMaterial({ color: 0xf2c200, roughness: 0.75 }), dots = S.style === 'dot', t = Math.max(0.006, H - 0.005), n = Math.max(1, Math.round(W / 0.3)), k = Math.max(1, Math.round(D / 0.3)), tw = W / n, td = D / k;
   for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) { const x = -W / 2 + (i + 0.5) * tw, z = -(j + 0.5) * td;
     own(new THREE.BoxGeometry(tw - 0.004, t, td - 0.004).translate(x, t / 2, z), m);
-    if (dots) { for (let a = 0; a < 6; a++) for (let b = 0; b < 6; b++) own(new THREE.CylinderGeometry(0.0115, 0.0145, 0.005, 16).translate(x - tw / 2 + (a + 0.5) * tw / 6, t + 0.0025, z - td / 2 + (b + 0.5) * td / 6), m); } // the domes
-    else for (let a = 0; a < 4; a++) own(new RoundedBoxGeometry(0.027, 0.005, td - 0.03, 2, 0.002).translate(x - tw / 2 + (a + 0.5) * tw / 4, t + 0.0025, z), m); } // the bars, running away from the walker
+    if (dots) { for (let a = 0; a < 6; a++) for (let b = 0; b < 6; b++) own(new THREE.CylinderGeometry(0.011, 0.0165, 0.005, 20).translate(x - tw / 2 + (a + 0.5) * tw / 6, t + 0.0025, z - td / 2 + (b + 0.5) * td / 6), m); } // the domes
+    else { const sh = new THREE.Shape(); sh.moveTo(-0.0175, 0); sh.lineTo(0.0175, 0); sh.lineTo(0.0125, 0.005); sh.lineTo(-0.0125, 0.005); sh.closePath(); const bar = new THREE.ExtrudeGeometry(sh, { depth: 0.27, bevelEnabled: false }).translate(0, 0, -0.135); for (let a = 0; a < 4; a++) own(bar.clone().translate(x - tw / 2 + (a + 0.5) * tw / 4, t, z), m); } } // the bars: 4 to a tile, 35 mm at the foot, 25 mm on top, 5 mm high, 270 mm long // the bars, running away from the walker
+  if (D > 2) group.userData.standOn = { y: H, z: -0.45 }; // a long path: stand at its near end, the way ahead along it
 }
 NEWK.add('tact'); NEWGEO.tact = tactGeo; DETAIL.tact = [];
 
@@ -106,7 +107,7 @@ function slkGeo(group, W, D, H) { // an inclined platform lift on the stairs to 
   for (let i = 0; i < n; i++) own(new THREE.BoxGeometry(sw, rise * (i + 1), tread).translate(-0.5 + 0, rise * (i + 1) / 2, z0 - (i + 0.5) * tread), conc); // the steps
   own(new THREE.BoxGeometry(sw + 1.0, H, 1.6).translate(0, H / 2, z0 - run - 0.8), conc); // the landing at the top
   const rx = -0.5 + sw / 2 + 0.25, a = Math.atan2(H, run), L = Math.hypot(H, run) + 1.6, mid = new V3(rx, H / 2 + 0.75, z0 - run / 2); // the rail, on the stairs' open side
-  for (const dy of [0, -0.18]) { const g = new THREE.CylinderGeometry(0.035, 0.035, L, 18).rotateX(Math.PI / 2 - a); own(g.translate(rx, mid.y + dy, mid.z), st); }
+  for (const dy of [0, -0.18]) { const g = new THREE.CylinderGeometry(0.035, 0.035, L, 18).rotateX(a - Math.PI / 2); own(g.translate(rx, mid.y + dy, mid.z), st); }
   for (let i = 0; i <= 3; i++) { const f = i / 3, z = z0 + 0.8 - f * (run + 1.6), y = Math.max(0, Math.min(H, (z0 - z) / run * H)); own(new THREE.CylinderGeometry(0.03, 0.03, 0.75 + (z0 - z) / run * H - y + 0.05, 12).translate(rx, y + (0.75 + (z0 - z) / run * H - y) / 2, z), st); } // its posts
   const car = new THREE.Group(); group.add(car); const co = meshIn(car), pw = 0.8, pl = 1.0;
   co(new THREE.BoxGeometry(0.25, 0.7, 0.4).translate(pw / 2 + 0.1, 0.55, 0), m); // the drive unit riding the rail
@@ -114,7 +115,8 @@ function slkGeo(group, W, D, H) { // an inclined platform lift on the stairs to 
   for (const s of [-1, 1]) co(new THREE.CylinderGeometry(0.02, 0.02, pw, 12).rotateZ(Math.PI / 2).translate(0, 0.85, s * (pl / 2 - 0.05)), m); // the safety arms across each end
   co(new RoundedBoxGeometry(0.12, 0.18, 0.06, 2, 0.01).translate(pw / 2 + 0.06, 0.95, 0.15), aaDark()); co(new THREE.CylinderGeometry(0.015, 0.015, 0.01, 16).rotateX(Math.PI / 2).translate(pw / 2 + 0.06, 0.97, 0.185), glowM(0x46d17a, 1)); // the rider's control
   const p0 = new V3(rx - pw / 2 - 0.2, 0, z0 + 0.4), p1 = new V3(rx - pw / 2 - 0.2, H, z0 - run - 0.5);
-  const at = (e) => { const z = p0.z + (p1.z - p0.z) * e, y = Math.max(0, Math.min(H, (z0 - z) / run * H)); car.position.set(p0.x, y, z); }; at(0);
+  const so = { x: p0.x, y: 0.105, z: p0.z + 0.1 }; group.userData.standOn = so; // the wheelchair on the platform
+  const at = (e) => { const z = p0.z + (p1.z - p0.z) * e, y = Math.max(0, Math.min(H, (z0 - z) / run * H)); car.position.set(p0.x, y, z); liftRide(so.x, so.y + y, z + 0.1); }; at(0);
   for (const [z, y] of [[z0 + 1.0, 0], [z0 - run - 1.2, H]]) { own(new THREE.CylinderGeometry(0.04, 0.04, 1.0, 14).translate(rx + 0.25, y + 0.5, z), st); own(new RoundedBoxGeometry(0.12, 0.2, 0.08, 2, 0.01).translate(rx + 0.25, y + 1.0, z + 0.03), m); own(new THREE.CylinderGeometry(0.02, 0.02, 0.012, 16).rotateX(Math.PI / 2).translate(rx + 0.25, y + 1.0, z + 0.075), glowM(0x46d17a, 1.2)); } // the call stations at the bottom and top
   group.userData.ctrlPt = new V3(rx + 0.25, 1.0, z0 + 1.08);
   group.userData.canopy = { set: at, dur: 6 };
