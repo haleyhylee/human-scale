@@ -2100,34 +2100,50 @@ function mtableGeo(group, W, D, H) {
 DETAIL.mtable = [FRAME_ROW('wood')];
 Object.assign(NEWGEO, { mtable: mtableGeo }); NEWK.add('mtable');
 
-/* face masks, worn: the mask is laid on this face from its height map, so it drapes from the bridge of the nose over the nose and down under the chin and
-   meets the cheeks at its sides. A KF94 is the three-panel boat kind: a nose panel and a chin panel folded out from a horizontal middle seam that stands off in
-   front of the mouth, a wire in the top edge pressed to the nose. A duckbill folds to a beak: the top and bottom panels meet in a sharp horizontal crease
-   held well out in front of the lips. Loops of elastic run from its four corners round the backs of the ears (head units: y up, the face toward +z) */
+/* face masks, worn. The sheet is laid round the face by angle (it wraps from cheek to cheek, its sides just in front of the ears), over the skin
+   as a stretched cloth would lie: it spans the nose, the lips and the chin's hollows rather than sinking into them, and its edges come back onto the
+   skin all round. The skin comes from the face's height map at the front and a jaw and neck section beyond it. Three kinds:
+   KF94 - three panels: a nose panel and a chin panel folded out from a horizontal middle seam that stands off in front of the mouth;
+   bird-beak (2D) - two halves joined in a vertical seam down the middle, a soft beak in profile, snug at the cheeks;
+   dental - a flat pleated rectangle, three pleats opened over the nose and chin, bound side edges, a wire in the top binding.
+   Elastic loops run from the side corners round the backs of the ears (head units: y up, the face toward +z) */
 function fmaskGeo(group, W, D, H) {
-  const A = headA(), hh = A.headH, own = meshIn(group), fz = (x, y) => faceZ(x / hh, y / hh) * hh, db = S.style === 'db', E = earOf(A);
-  const ey = HEAD_MESH.eye[0] * hh, yT = ey - 0.026, yB = (db ? -0.565 : -0.585) * hh, hw = Math.min(0.42 * hh, W / 2 * 0.55), ym = db ? yT + (yB - yT) * 0.5 : yT + (yB - yT) * 0.52;
-  const sk = (x, y) => { let z = fz(x, y); if (z > -1) return z; for (let k = 1; k < 12 && z < -1; k++) z = fz(x * (1 - 0.06 * k), y + 0.004 * k); return z > -1 ? z - 0.004 : 0.05; }; // the skin, or nearest below the chin
-  const env = (x, y) => { let m = -9; for (const dx of [-0.012, -0.006, 0, 0.006, 0.012]) for (const dy of [-0.02, -0.01, 0, 0.01, 0.02]) m = Math.max(m, sk(x + dx * (Math.abs(x) < hw * 0.7 ? 1 : 0.3), y + dy)); return m; }; // the skin with the hollows bridged: a mask spans the lips, it does not sink into them
-  const nx = 36, ny = 30, pos = [], uv = [], idx = [], ridge = [];
-  for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
-    const u = (i / nx) * 2 - 1, v = j / ny, x = u * hw, yTu = yT - 0.008 * u * u, yBu = yB + 0.05 * u * u, y = yTu + (yBu - yTu) * v, s = env(x, y), zt = env(x, yTu), zb = env(x, yBu), line = zt + (zb - zt) * v, w = Math.max(0, 1 - u * u);
-    const ymu = yTu + (yBu - yTu) * (ym - yT) / (yB - yT), tri = y > ymu ? (yTu - y) / (yTu - ymu) : (y - yBu) / (ymu - yBu), out = db ? 0.048 * Math.pow(w, 0.9) * Math.max(0, tri) : 0.016 * Math.pow(w, 0.7) * Math.sin(Math.PI / 2 * Math.max(0, tri));
-    let z = Math.max(s + 0.0025, line + (db ? 0.006 : 0.004) * w) + out, yy = y;
-    if (j === ny && !db && Math.abs(u) < 0.6) { yy = y + 0.004; z = Math.max(z - 0.01 * w, s + 0.006); } // the bottom edge tucked in under the chin
-    pos.push(x, yy, z); uv.push(i / nx, v); if (j === Math.round(ny * (ym - yT) / (yB - yT))) ridge.push(new V3(x, yy, z + 0.0006));
-  }
-  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + 1, c = a + nx + 1, d = c + 1; idx.push(a, c, b, b, c, d); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+  const A = headA(), hh = A.headH, own = meshIn(group), E = earOf(A), sty = S.style === 'db' ? 'sb' : S.style || 'kf', ey = HEAD_MESH.eye[0] * hh, zc = -0.005;
+  const fzv = (x, y) => { const z = faceZ(Math.abs(x) / hh, y / hh) * hh; return z > -1 ? z : null; };
+  const jawX = (y) => A.headW / 2 * (y > -0.035 ? 1 : 1 - 0.32 * clamp((-0.035 - y) / 0.085, 0, 1)), neckY = -0.115;
+  const inside = (x, y, z) => { const f = fzv(x, y); if (f != null && z <= f) return true; if (y > neckY) { const ax = jawX(y), bz = A.headD / 2 * 0.9; return (x / ax) ** 2 + ((z - zc) / bz) ** 2 <= 1; } const ax = A.neckR || 0.05; return (x / (ax * 1.05)) ** 2 + ((z - 0.0) / (ax * 1.1)) ** 2 <= 1; };
+  const skinR = (th, y) => { const sx = Math.sin(th), cz = Math.cos(th); let r = 0.2; while (r > 0.01 && !inside(r * sx, y, zc + r * cz)) r -= 0.002; let lo = r, hi = r + 0.002; for (let k = 0; k < 6; k++) { const m = (lo + hi) / 2; if (inside(m * sx, y, zc + m * cz)) lo = m; else hi = m; } return lo; };
+  const K = { kf: { thS: deg(66), yT: [ey - 0.024, -0.016], yB: [-0.6 * hh - 0.004, -0.047], k: 7 }, sb: { thS: deg(64), yT: [ey - 0.026, -0.02], yB: [-0.6 * hh - 0.002, -0.046], k: 8 }, dt: { thS: deg(58), yT: [ey - 0.03, -0.03], yB: [-0.57 * hh, -0.058], k: 4.5 } }[sty] || null;
+  const C = K || { thS: deg(66), yT: [ey - 0.024, -0.016], yB: [-0.6 * hh, -0.074], k: 7 };
+  const NU = 44, NV = 34, yAt = (u, v) => { const a = Math.pow(Math.abs(u), sty === 'dt' ? 2.2 : 1.6), t = C.yT[0] + (C.yT[1] - C.yT[0]) * a, b = C.yB[0] + (C.yB[1] - C.yB[0]) * Math.pow(Math.abs(u), 2); return t + (b - t) * v; };
+  const sR = [], TH = [], YY = [];
+  for (let j = 0; j <= NV; j++) for (let i = 0; i <= NU; i++) { const u = (i / NU) * 2 - 1, v = j / NV, th = u * C.thS, y = yAt(u, v); TH.push(th); YY.push(y); sR.push(skinR(th, y)); }
+  const N = sR.length, dr = new Float32Array(N); // the cloth over the skin: every point held off by the highest skin around it less a sag with distance
+  for (let a = 0; a < N; a++) { let m = sR[a]; const ra = sR[a]; for (let b = 0; b < N; b++) { const dt = (TH[a] - TH[b]) * ra, dy = YY[a] - YY[b], h = sR[b] - C.k * (dt * dt + dy * dy) * 10; if (h > m) m = h; } dr[a] = m; }
+  const sm = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }, pos = [], idx = [], rr = [];
+  for (let j = 0; j <= NV; j++) for (let i = 0; i <= NU; i++) { const a = j * (NU + 1) + i, u = (i / NU) * 2 - 1, v = j / NV, w = sm(Math.min((1 - Math.abs(u)) / 0.16, v / 0.14)), wl = 1 - u * u;
+    let out = 0;
+    if (sty === 'kf') { const vm = 0.5, tri = v < vm ? v / vm : (1 - v) / (1 - vm); out = 0.017 * Math.pow(wl, 0.75) * tri; } // the middle seam held out
+    else if (sty === 'sb') { const cu = Math.max(0, 1 - Math.abs(u) / 0.85); out = 0.013 * Math.pow(cu, 1.15) * Math.pow(Math.sin(Math.PI * clamp((v - 0.05) / 0.9, 0, 1)), 0.7); } // the beak along the middle seam
+    else { out = 0.004 * wl; for (const p of [0.34, 0.52, 0.7]) if (v > p - 0.09 && v <= p) out += 0.0032 * wl * (v - (p - 0.09)) / 0.09; } // the pleats: each opens a little ledge that drops at its fold
+    const r = sR[a] + 0.0022 + Math.max(0, dr[a] - sR[a]) * w + out * w; rr.push(r); pos.push(r * Math.sin(TH[a]), YY[a], zc + r * Math.cos(TH[a])); }
+  for (let j = Math.round(NV * 0.7); j <= NV; j++) for (let i = 0; i <= NU; i++) { const a = j * (NU + 1) + i, a1 = a - (NU + 1); if (rr[a] < rr[a1] - 0.0025) { const r = rr[a1] - 0.0025; rr[a] = r; pos[3 * a] = r * Math.sin(TH[a]); pos[3 * a + 2] = zc + r * Math.cos(TH[a]); } } // the lower edge bridges under the jaw, it does not hook in round it
+  for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const a = j * (NU + 1) + i, b = a + 1, c = a + NU + 1, d = c + 1; idx.push(a, b, c, b, d, c); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
   const cloth = new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.95, side: THREE.DoubleSide }); own(g, cloth); // the mask
-  const P = (i, j) => { const k = (j * (nx + 1) + i) * 3; return new V3(pos[k], pos[k + 1], pos[k + 2]); };
-  const seam = new THREE.MeshStandardMaterial({ color: 0x000000, transparent: true, opacity: 0.18, depthWrite: false });
-  if (ridge.length > 3) own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ridge), 60, db ? 0.0011 : 0.0008, 5), seam); // the middle seam, or the beak's crease
-  for (const j of [0, ny]) { const pts = []; for (let i = 0; i <= nx; i++) pts.push(P(i, j).add(new V3(0, j ? 0.0012 : -0.0012, 0.0006))); own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, 0.0009, 5), seam); } // the bonded edges
-  { const pts = []; for (let i = Math.round(nx * 0.32); i <= Math.round(nx * 0.68); i++) pts.push(P(i, 1).add(new V3(0, 0, 0.0012))); own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.0016, 6), new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.8 })); } // the nose wire under the top edge
-  const loopM = new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.9 });
-  for (const s of [-1, 1]) { const i = s < 0 ? 0 : nx, t = P(i, 2), b = P(i, ny - 3), ez = (E.zf + E.zb) / 2;
-    own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([t, new V3(s * (E.root + 0.002), E.top + 0.004, E.zf + 0.006), new V3(s * (E.root + 0.003), E.top + 0.003, ez), new V3(s * (E.root + 0.001), E.top - 0.016, E.zb - 0.004), new V3(s * (E.root - 0.002), E.bot + 0.004, E.zb - 0.002), new V3(s * (E.root * 0.98), E.bot - 0.006, E.zf), b]), 60, 0.0016, 6), loopM); } // the ear loops, behind the ears
+  const P = (i, j, lift = 0.0006) => { const a = j * (NU + 1) + i, r = rr[a] + lift; return new V3(r * Math.sin(TH[a]), YY[a], zc + r * Math.cos(TH[a])); };
+  const line = (pts, r, m) => own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), Math.max(8, pts.length * 2), r, 5), m);
+  const seam = new THREE.MeshStandardMaterial({ color: 0x000000, transparent: true, opacity: 0.16, depthWrite: false }), bind = new THREE.MeshStandardMaterial({ color: mats.foam.color.clone().lerp(new THREE.Color(0xffffff), 0.04), roughness: 0.85, side: THREE.DoubleSide });
+  const row = (j, i0 = 0, i1 = NU, l) => { const o = []; for (let i = i0; i <= i1; i++) o.push(P(i, j, l)); return o; }, col = (i, j0 = 0, j1 = NV, l) => { const o = []; for (let j = j0; j <= j1; j++) o.push(P(i, j, l)); return o; };
+  line(row(0), 0.0011, bind); line(row(NV), 0.0011, bind); // the bonded top and bottom edges
+  if (sty === 'kf') { line(row(Math.round(NV * 0.5)), 0.0008, seam); for (const i of [0, NU]) line(col(i), 0.0011, bind); for (const i of [Math.round(NU * 0.1), Math.round(NU * 0.9)]) line(col(i, 1, NV - 1), 0.0006, seam); } // the middle seam; the welded side seams
+  if (sty === 'sb') { line(col(NU / 2), 0.0009, seam); for (const i of [0, NU]) line(col(i), 0.0011, bind); line(row(2, Math.round(NU * 0.1), Math.round(NU * 0.9)), 0.0005, seam); } // the vertical seam down the middle
+  if (sty === 'dt') { for (const p of [0.34, 0.52, 0.7]) line(row(Math.round(NV * p)), 0.0008, seam);
+    for (const s of [-1, 1]) { const i0 = s < 0 ? 0 : NU - 2, i1 = s < 0 ? 2 : NU, bp = [], bi = []; for (let j = 0; j <= NV; j++) for (let i = i0; i <= i1; i++) { const q = P(i, j, 0.0005); bp.push(q.x, q.y, q.z); } const nw = i1 - i0 + 1; line(col(s < 0 ? i1 : i0, 0, NV, 0.0008), 0.0005, seam); for (let j = 0; j < NV; j++) for (let i = 0; i < nw - 1; i++) { const a = j * nw + i; bi.push(a, a + 1, a + nw, a + 1, a + nw + 1, a + nw); } const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(bp, 3)); bg.setIndex(bi); bg.computeVertexNormals(); own(bg, bind); } // the bound side edges
+    const tb = [], ti = []; for (let j = 0; j <= 2; j++) for (let i = 0; i <= NU; i++) { const q = P(i, j, 0.0005); tb.push(q.x, q.y, q.z); } for (let j = 0; j < 2; j++) for (let i = 0; i < NU; i++) { const a = j * (NU + 1) + i; ti.push(a, a + 1, a + NU + 1, a + 1, a + NU + 2, a + NU + 1); } const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.Float32BufferAttribute(tb, 3)); tg.setIndex(ti); tg.computeVertexNormals(); own(tg, bind); } // the top binding over the wire
+  const loopM = new THREE.MeshStandardMaterial({ color: mats.foam.color.clone().lerp(new THREE.Color(0xffffff), 0.2), roughness: 0.9 }), ez = (E.zf + E.zb) / 2;
+  for (const s of [-1, 1]) { const i = s < 0 ? 0 : NU, t = P(i, 1, 0.001), b = P(i, NV - 1, 0.001);
+    line([t, new V3(s * (E.root + 0.003), E.top - 0.002, E.zf - 0.002), new V3(s * (E.root + 0.0035), E.top + 0.002, ez), new V3(s * (E.root + 0.002), E.top - 0.012, E.zb - 0.005), new V3(s * (E.root + 0.001), (E.top + E.bot) / 2 - 0.012, E.zb - 0.006), new V3(s * (E.root + 0.001), E.bot + 0.004, E.zb + 0.002), b], 0.0011, loopM); } // the ear loops, over the root of the ear and round behind it
 }
 DETAIL.fmask = [];
 /* clear safety goggles: a wraparound clear lens standing off the eyes, a soft frame skirt from its edge back to the skin all round (vents in it), a nose notch,
