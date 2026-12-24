@@ -46,6 +46,7 @@ function refresh(o = {}) {
   if (S.source === 'box' && (S.shape === 'glasses' || S.shape === 'sunglasses')) { const g = glassesSize(); S.w = Math.round(g.W * 1000); S.h = Math.round(g.H * 1000); } // set by the lenses and rims
   S.height = clamp(S.height, p.hr[0], p.hr[1]); S.bmi = clamp(S.bmi, bmiLo(p, S.height), bmiHi(p, S.height)); // within the real range for this kind of person
   S.A = anthro(p, S.height, S.bmi);
+  if (S.source === 'box' && S.look === 'micstand' && dv('mauto') !== 'off') { const A = S.A, mouth = A.seated ? 0.57 + (A.H - A.hipY) - 0.7 * A.headH : A.H - 0.7 * A.headH, want = clamp(Math.round(((mouth + (S.style === 'vintage' ? 0.1 : -0.005)) / S.scale) * 200) * 5, 900, 1900); if (want !== S.h) { S.h = want; o = { ...o, rebuild: true }; } } // a mic stand set so the mic is at this person's mouth
   if (detKind() === 'office') { const lo = dv('gasMin'), hi = Math.max(dv('gasMax'), lo), want = clamp(Math.round(((S.A.popliteal + 0.01) / S.scale) * 200) * 5, lo, hi); if (want !== S.h) { S.h = want; o = { ...o, rebuild: true }; } } // the gas lift set for this person, within its range
   seatSetup(p);
   buildBody(S.A, p);
