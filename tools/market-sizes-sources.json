@@ -1,0 +1,1339 @@
+{
+ "mic": [
+  "https://www.fullcompass.com/common/files/1626-ShureSM58SpecsSheet.pdf",
+  "https://collegeofsanmateo.edu/theatre/docs/sm57_specsheet.pdf"
+ ],
+ "epiano": [
+  "https://www.musicorp.com.au/schools/keyboards/yamaha-YDP145-arius-digital-piano-standard-series/418666-3306225/",
+  "https://www.roland.com/global/products/rp107/"
+ ],
+ "pianoG": [
+  "https://europe.yamaha.com/en/musical-instruments/pianos/explore/size-comparison/"
+ ],
+ "doorlock": [
+  "https://image.samsungsds.com/en/resources/__icsFiles/afieldfile/2021/01/27/20200821-(EN)-Samsung-Smart-Lock-Catalogue.pdf",
+  "https://www.lazada.com.my/products/-i1348380011-s4193738169.html"
+ ],
+ "djctrl": [
+  "https://www.pioneerdj.com/en-us/product/controller/ddj-flx4/black/specifications/",
+  "https://www.pioneerdj.com/en/product/controller/ddj-rev1/black/specifications/",
+  "https://www.pioneerdj.com/en/product/controller/ddj-flx10/black/specs/"
+ ],
+ "padctrl": [
+  "https://novationmusic.com/launch/launchpad-x",
+  "https://www.ableton.com/en/push/tech-specs/"
+ ],
+ "servebot": [
+  "https://lg.com/us/business/cloi-servebot/lg-ldltr30",
+  "https://academy.pudutech.com/en/docs/huan-le-song-chan-pin-jian-jie",
+  "https://www.pudurobotics.com/products/bellabotpro"
+ ],
+ "kelly": [
+  "https://baguseek.com/complete-guide-to-hermes-kelly-28-bag",
+  "https://sothebys.com/en/articles/the-most-sought-after-birkin-the-birkin-25"
+ ],
+ "briefH": [
+  "https://rimowa.com/us/en/bags/attache/briefcase/90007010.html",
+  "https://www.bhphotovideo.com/c/product/882503-REG/Samsonite_47962_1422_Attache_Aluminum.html"
+ ],
+ "kick": [
+  "https://segway.com/ninebot-kickscooter-max/kickscooter-max-specs",
+  "https://store.segway.com/ninebot-kickscooter-max-g30lp"
+ ],
+ "pinmic": [
+  "https://shure.de/en-GB/products/wireless-systems/blx_wireless/blx1"
+ ],
+ "clipmic": [
+  "https://www.dji.com/mic-2/specs",
+  "https://www.dji.com/mic-mini/specs",
+  "https://www.adorama.com/rdwigoiitx.html"
+ ],
+ "walkie": [
+  "https://www.bhphotovideo.com/c/product/1704991-REG/motorola_t470_rechargeable_two_way_radios.html"
+ ],
+ "ladderS": [
+  "https://www.ikea.com/fi/en/p/bekvaem-step-stool-aspen-10225589"
+ ],
+ "ladderM": [
+  "https://www.webstaurantstore.com/werner-6000-series-4-blue-yellow-type-i-3-step-fiberglass-step-ladder-6004/1986004.html",
+  "https://www.webstaurantstore.com/werner-6200-series-4-orange-yellow-type-ia-3-step-fiberglass-step-ladder-6204/1986204.html"
+ ],
+ "pingpong": [
+  "https://www.karkkainen.com/en/cornilleau-500x-performance-blue-table-tennis-table-poytatennis",
+  "https://www.megaspin.net/download/cornilleau/500x-data-sheet.pdf"
+ ],
+ "stepmill": [
+  "https://www.corehandf.com/cdn/shop/files/8Gx_StairMaster_Product_Sheet.pdf",
+  "https://fitnesssupply.com/products/stairmaster-8gx-series"
+ ],
+ "treadmill": [
+  "https://www.nordictrack.com/learn/commercial-1750-treadmill-frequently-asked-questions/",
+  "https://www.lifefitness.com.au/wp-content/uploads/2021/07/IntegritySL-PM-11-21-Treadmill-SellSheet-Redesign-vf.pdf",
+  "https://lifefitness.com/en-us/catalog/cardio/treadmills/symbio-runner"
+ ],
+ "evcharger": [
+  "https://www-aws.chargepoint.com/files/datasheets/ds-ct4000.pdf"
+ ],
+ "hoop": [
+  "https://www.walmart.com/ip/40587614"
+ ],
+ "tent": [
+  "https://www.coleman.com/tents/camping-tents/sundome-4-person-camping-tent/SAP_2206900.html"
+ ],
+ "loft": [
+  "https://www.ikea.com/fi/en/p/stora-loft-bed-frame-white-stain-70242086"
+ ],
+ "bed": [
+  "https://www.dimensions.com/element/ikea-malm-bed-frame"
+ ],
+ "cardterm": [
+  "https://help.trustpayments.com/hc/en-us/articles/4409015420689-Ingenico-Move-5000-Data-sheet",
+  "https://verifone.com/sites/default/files/2021-06/V400m_Datasheet_0925020.pdf"
+ ],
+ "pager": [
+  "https://cdn.shopify.com/s/files/1/0984/0954/files/LRS_CS6_CS7_AT9_TechnicalSpecs_061015.pdf"
+ ],
+ "ebrush": [
+  "https://ao.com/product/oraio9wh-oralb-io-9-electric-toothbrush-white-94660-409.aspx"
+ ],
+ "chargerS": [
+  "https://www.belkin.com/support-article?articleNum=336876"
+ ],
+ "chargerF": [
+  "https://www.verizon.com/products/belkin-boostcharge-pro-3-in-1-wireless-charging-travel-pad-with-qi2"
+ ],
+ "pos": [
+  "https://www.staples.com/product_24489759"
+ ],
+ "wagon": [
+  "https://www.target.com/p/mac-sports-heavy-duty-steel-frame-collapsible-folding-150-pound-capacity-outdoor-camping-garden-utility-wagon-yard-cart/-/A-92881861",
+  "https://www.zola.com/shop/product/coleman_collapsible_xl_wagon1"
+ ],
+ "shoptrolley": [
+  "https://www.luggagesuperstore.co.uk/rolser-i-max-sahara-2l-2-wheel-shopping-trolley/",
+  "https://bigamart.com/?p=1978910"
+ ],
+ "harp": [
+  "https://theharpstudio.co.uk/lyon-healy-style-23-natural.html"
+ ],
+ "cart": [
+  "https://www.meinex.de/en/shopping-cart-marsanz-100-liters-used",
+  "https://www.huntoffice.ie/vfm-supermrkt-trly-100l-silver-331903.html"
+ ],
+ "drums": [
+  "https://www.roland.com/uk/products/td-17kvx2/specifications/",
+  "https://www.roland.com/dk/products/td-17kv2/"
+ ],
+ "guitarA": [
+  "https://www.long-mcquade.com/GearHunter/672804/Yamaha-FG800.htm"
+ ],
+ "retropc": [
+  "https://www.dimensions.com/element/apple-imac-g3-1998",
+  "https://support.apple.com/en-am/112502"
+ ],
+ "earhook": [
+  "https://www.bhphotovideo.com/c/product/1876128-REG/beats_by_dr_dre_mx733ll_a_powerbeats_pro_2_wireless.html"
+ ],
+ "sunbed": [
+  "https://www.ikea.com/se/en/p/naemmaroe-sun-lounger-outdoor-light-brown-stained-kuddarna-light-grey-beige-s19575234",
+  "https://www.ikea.com/ca/en/p/segeroen-sun-lounger-white-beige-20510798/"
+ ],
+ "earbud": [
+  "https://www.dimensions.com/element/apple-earpods-2012"
+ ],
+ "hoverboard": [
+  "https://www.hover-1.com/products/hover-1™-superfly-hoverboard"
+ ],
+ "powerstrip": [
+  "https://www.avadirect.com/P11VT3-11-Outlets-8-ft-cord-120V-15A-Black-Surge-Protector/Product/1304593"
+ ],
+ "lightstick": [
+  "https://shop.weverse.io/shop/USD/artists/2/sales/54380"
+ ],
+ "crate": [
+  "https://www.webstaurantstore.com/white-16-qt-customizable-square-milk-crate-13-x-13-x-11/227MC16WHT.html",
+  "https://www.webstaurantstore.com/orbis-dy16-black-16-qt-square-milk-crate-13-1-8-x-13-1-8-x-11/4741107526BK.html"
+ ],
+ "briefS": [
+  "https://es.tumi.com/en/alpha-3-slim-briefcase/132663.html",
+  "https://be.tumi.com/en/alpha-bravo-academy-briefcase/142499.html"
+ ],
+ "goal": [
+  "https://www.networldsports.com/24-x-8-forza-alu60-soccer-goal.html"
+ ],
+ "boxbag": [
+  "https://www.fashionphile.com/blogs/academy/the-celine-16-sizes-styles"
+ ],
+ "violin": [
+  "https://www.musik-produktiv.com/products/yamaha-sv-250-silent-violin-brown/"
+ ],
+ "showerbooth": [
+  "https://www.toolstation.com/merlyn-nix-sliding-1-door-quadrant-shower-enclosure/p45383",
+  "https://www.sanctuary-bathrooms.co.uk/merlyn-8-series-900mm-shower-quadrant",
+  "https://www.sanctuary-bathrooms.co.uk/merlyn-10-series-900mm-shower-quadrant"
+ ],
+ "plantS": [
+  "https://www.ikea.com/ch/en/p/fejka-artificial-potted-plant-in-outdoor-rose-pink-90532773"
+ ],
+ "plantM": [
+  "https://www.ikea.com/ae/en/p/fejka-artificial-potted-plant-in-outdoor-monstera-40395288"
+ ],
+ "plantL": [
+  "https://www.ikea.com/th/en/p/fejka-artificial-potted-plant-in-outdoor-weeping-fig-00491574"
+ ],
+ "eshaver": [
+  "https://prod-se-en-nx.braun.com/en/male-grooming/shavers-for-men/series-9/series-9-pro-plus-9655cc"
+ ],
+ "aboard": [
+  "https://www.webstaurantstore.com/aarco-raf-5-roll-a-frame-two-sided-black-write-on-wash-off-sidewalk-sign-with-stand-24-x-36/116RAF5.html"
+ ],
+ "dbell": [
+  "https://www.katom.com/080-CBEL1.html",
+  "https://www.restaurantsupply.com/products/tablecraft-8381-3-1-4-inch-diameter-chrome-plated-call-bell"
+ ],
+ "pentabM": [
+  "https://www.mightyape.co.nz/product/wacom-intuos-medium-black/36574150",
+  "https://cdn.shopify.com/s/files/1/0181/2103/1744/files/WACOM_INTUOS_SPECS_SHEET.pdf",
+  "https://www.wacom.com/en-us/products/wacom-intuos-pro"
+ ],
+ "p3dO": [
+  "https://www.pbtech.co.nz/product/PTRBAM0008/imgad/aib/CommonX_20251217170842.jpg",
+  "https://help.prusa3d.com/article/1932"
+ ],
+ "p3dC": [
+  "https://wiki.bambulab.com/en/p1/manual/faq",
+  "https://www.ifixit.com/Device/X1_Carbon"
+ ],
+ "swheel": [
+  "https://www.logitechg.com/en-hk/products/driving/driving-force-racing-wheel.html",
+  "https://shop.thrustmaster.com/en_gb/t300-rs-gt-edition-uk.html"
+ ],
+ "pentabS": [
+  "https://www.pbtech.co.nz/product/KEYWCM4115303/Wacom-Intuos-Small---Black-Graphics-Tablet",
+  "https://www.xp-pen.com/product/deco-mini7.html",
+  "https://www.bhphotovideo.com/c/product/1434765-REG/canon_ew_83e_lens_hood_for_ef.html"
+ ],
+ "ctlBox": [
+  "https://www.wexphotovideo.com/tourbox-elite-3082389/",
+  "https://thomann.co.uk/loupedeck_live_s.htm"
+ ],
+ "blender": [
+  "https://crateandbarrel.ca/vitamix-explorian-e310-blender/s563818",
+  "https://www.target.com/p/vitamix-explorian-series-e310-10-speed-blender-black/-/A-52994628"
+ ],
+ "espresso3": [
+  "https://lamarzoccousa.com/wp-content/uploads/2025/07/ProductSheet_LineaPB_.pdf"
+ ],
+ "espresso": [
+  "https://lamarzoccousa.com/wp-content/uploads/2025/07/ProductSheet_LineaPB_.pdf",
+  "https://cdn.shopify.com/s/files/1/0197/6032/files/Appia_Life_2grp_Compact_1.pdf",
+  "https://cdn.shopify.com/s/files/1/0197/6032/files/Appia_Life_2grp_XT_copy_2.pdf"
+ ],
+ "turntable": [
+  "https://www.dell.com/en-us/shop/p/APD/AD296721/",
+  "https://audio-technica.com/en-gb/at-lp60x"
+ ],
+ "digicam": [
+  "https://apotelyt.com/compare-camera/canon-g7-x-mark-iii-vs-sony-rx100-vii",
+  "https://www.canon-europe.com/cameras/powershot-g7-x-mark-iii/specifications/"
+ ],
+ "gimbal": [
+  "https://www.dji.com/osmo-pocket-3/specs",
+  "https://www.bhphotovideo.com/c/product/1788803-REG/dji_cp_os_00000301_01_osmo_pocket-3.html"
+ ],
+ "dslr": [
+  "https://www.canon-europe.com/cameras/eos-5d-mark-iv/specifications/",
+  "https://photographylife.com/comparison/nikon-d850-vs-canon-5d-mark-iv"
+ ],
+ "camcorder": [
+  "https://www.sony.ca/fr/electronics/camescopes-handycam/fdr-ax43a/specifications",
+  "https://www.henrys.com/sony-fdr-ax43-4k-camcorder/5637235229.p"
+ ],
+ "massage": [
+  "https://www.greentoe.com/product/Panasonic_EPMA73",
+  "https://en.massagesesselwelt.de/en/products/bodyfriend-phantom-rovo"
+ ],
+ "cdP": [
+  "https://www.manualslib.com/manual/214834/Sony-D-Ne20.html?page=2",
+  "https://hifi-wiki.com/index.php/Sony_D-NE_270"
+ ],
+ "cdD": [
+  "https://www.denon.com/en/product/cd-sacd-players/cd6007/CD6007.html",
+  "https://uk.yamaha.com/en/products/audio_visual/hifi_components/cd-s303/specs.html"
+ ],
+ "cdW": [
+  "https://wafuu.com/products/muji-wall-mount-cd-player-cpd-4-radio-audio-fm-remote-control-white"
+ ],
+ "crib": [
+  "https://www.ikea.com/nl/en/p/sniglar-cot-beech-30248537/",
+  "https://www.ikea.com/ca/en/p/sniglar-crib-beech-50248541/",
+  "https://stokke.com/en-ir/customer-service/faq/faq-stokke-sleepi/faq-stokke-sleepi-q-7.html"
+ ],
+ "infseat": [
+  "https://www.galaxus.at/en/s10/product/maxi-cosi-pebble-360-i-size-baby-car-seat-ece-r129i-size-standard-child-car-seat-15868928",
+  "https://www.harrods.com/en-gb/p/maxi-cosi-pebble-360-pro2-car-seat-000000000007724928"
+ ],
+ "petfount": [
+  "https://usa.catit.com/shop/flower-fountain/",
+  "https://www.mynavyexchange.com/petsafe-drinkwell-360-multi-pet-fountain-stainless-steel/11028530"
+ ],
+ "feeder": [
+  "https://www.currys.co.uk/products/petlibro-granary-smart-automatic-pet-food-feeder-5-litre-white-10284494.html",
+  "https://www.currys.co.uk/products/petlibro-granary-automatic-pet-food-feeder-3-litre-white-10258974.html"
+ ],
+ "babybath": [
+  "https://www.stokke.com/GBR/en-gb/landing/flexi-bath-dimensions-ages-compared"
+ ],
+ "hamsterS": [
+  "https://www.zooplus.fr/shop/rongeurs/cage_rongeurs/cage_hamster_rongeurs/9980007479",
+  "https://www.zooplus.fr/shop/rongeurs/cage_rongeurs/cages_ferplast/9980007541"
+ ],
+ "hamsterL": [
+  "https://www.desertcart.com.au/products/50999319-savic-hamster-heaven-navy-blue-hamster-cage-80-x-50",
+  "https://www.desertcart.tw/products/71451813-ferplast-duna-multy-hamster-cage-habitat-for-rodents-guinea-pigs"
+ ],
+ "birdL": [
+  "https://www.walmart.com/ip/Prevue-Pet-Products-Large-Wrought-Iron-Flight-Cage-Black-Finish-F040/17632065"
+ ],
+ "shoecab": [
+  "https://www.ikea.com/nl/en/p/hemnes-shoe-cabinet-with-2-compartments-white-20169559",
+  "https://www.ikea.com/ma/en/p/hemnes-shoe-cabinet-with-4-compartments-white-60156121"
+ ],
+ "night": [
+  "https://www.ikea.com/ph/en/p/hemnes-nightstand-black-brown-50354089",
+  "https://www.ikea.com/ie/en/p/malm-chest-of-2-drawers-white-80214549"
+ ],
+ "lboxS": [
+  "https://www.ikea.com/gb/en/cat/samla-series-12553/"
+ ],
+ "lboxM": [
+  "https://www.ikea.com/gb/en/cat/samla-series-12553/"
+ ],
+ "lboxL": [
+  "https://www.ikea.com/no/en/p/samla-box-with-lid-transparent-s99440774"
+ ],
+ "campchair": [
+  "https://helinox.com/products/chair-one",
+  "https://www.helinox.eu/products/sunset-chair"
+ ],
+ "foldchair": [
+  "https://mgmt.ikea.gr/en/products/terje-folding-chair/00486266",
+  "https://www.ikea.com/ie/en/p/gunde-folding-chair-black-00217797"
+ ],
+ "booth": [
+  "https://framery.com/en/office-pods-and-booths/framery-one-compact/tech-specs/",
+  "https://framery.com/en/office-pods-and-booths/framery-one/tech-specs"
+ ],
+ "lboxSlim": [
+  "https://www.ikea.com/jo/en/p/samla-box-with-lid-transparent-s39440814",
+  "https://www.ikea.gr/en/products/samla-box-with-lid-79x57x18-cm-55-l/39440814"
+ ],
+ "mtable": [
+  "https://www.desertcart.com.cy/products/85792240-earthlite-spirit"
+ ],
+ "rollator": [
+  "https://www.senior.com/products/drive-medical-nitro-dlx-euro-style-folding-walker-rollators",
+  "https://www.vitalitymedical.com/drive-nitro-sprint-4-wheel-rollators.html"
+ ],
+ "changer": [
+  "https://www.stokke.com/en-by/customer-service/faq/faq-stokke-care/faq-stokke-care-q-1.html",
+  "https://www.ikea.com/de/en/p/smagoera-changing-table-bookshelf-white-10597952/"
+ ],
+ "changerW": [
+  "https://www.katom.com/107-KB20001SS.html",
+  "https://www.guestsupply.com/product/0006926-Koala-Kare-Baby-Changing-Station-Horizontal-Gray"
+ ],
+ "bathtub": [
+  "https://techcomm.kohler.com/techcomm/pdf/K-15847T_spec_IN_Kohler_en.pdf",
+  "https://techcomm.kohler.com/techcomm/pdf/K-1707T-Z_spec_IN_Kohler_en.pdf",
+  "https://www.chesters.co.nz/cdn/productdocument/Kohler-Evok-20-Freestanding-Bath-Oval-1500.pdf"
+ ],
+ "bathtubJ": [
+  "https://resources.kohler.com/plumbing/kohlerapac/pdf/KOHLER%20Bathtubs%20catalogue%202024_final_preview%201%20(2).pdf"
+ ],
+ "wbenchF": [
+  "https://www.roguefitness.com/rogue-flat-utility-bench-2-0?a_aid=5fb40fd37b36f"
+ ],
+ "wbenchA": [
+  "https://barbend.com/rogue-adjustable-bench-3-0-review"
+ ],
+ "mbed": [
+  "https://www.roomstogo.com/furniture/product/tempur-pedic-ergo-smart-twin-xl-adjustable-base/50808204",
+  "https://www.mattressfirm.com/ease-adjustable-base/5637276578.p"
+ ],
+ "mbedQ": [
+  "https://scandinaviandesigns.com/products/tempur-ergo-smart-adjustable-base"
+ ],
+ "sauna1": [
+  "https://www.houzz.com/product/88510353-dyn-6106-01-dynamic-far-infrared-sauna-barcelona-edition-transitional-saunas",
+  "https://wcsaunas.com/products/dynamic-barcelona-1-2-person"
+ ],
+ "sauna2": [
+  "https://goldendesigninc.com/products/dyn-6210-01-dynamic-low-emf-far-infrared-sauna-venice-edition",
+  "https://goldendesigninc.com/collections/dynamic-saunas-1/products/dyn-6206-01-dynamic-low-emf-far-infrared-sauna-san-marino-edition"
+ ],
+ "fspa": [
+  "https://e-catalog.co.uk/BEURER-FB-50.htm",
+  "https://www.coolblue.nl/en/product/707694/beurer-fb50.html"
+ ],
+ "remoteTV": [
+  "https://www.lg.com/us/tv-audio-video-accessories/lg-mr23gn-accessories"
+ ],
+ "dogstairs": [
+  "https://www.petsmart.com/dog/beds-and-furniture/ramps-and-steps/petsafe-cozyup-folding-pet-steps-87388.html"
+ ],
+ "ctlKnob": [
+  "https://www.microsoft.com/en-gb/d/surface-dial/925r551sktgn"
+ ],
+ "vanity": [
+  "https://www.ikea.cn/cn/en/p/hemnes-dressing-table-white-10355670",
+  "https://www.ikea.com/be/en/p/malm-dressing-table-white-10203610"
+ ],
+ "dogramp": [
+  "https://www.walmart.com/ip/PetSafe-CozyUp-Bed-Ramp/36262364",
+  "https://www.petco.com/product/petsafe-cozyup-cherry-bed-ramp-for-dogs"
+ ],
+ "ledstrip": [
+  "https://www.philips-hue.com/en-au/p/hue-white-and-color-ambiance-lightstrip-plus-base-v4-2-meter/8718699703585",
+  "https://www.philips-hue.com/en-gb/p/hue-white-and-colour-ambiance-lightstrip-plus-extension-v4-1-metre/8718699703448"
+ ],
+ "bathshelf": [
+  "https://www.ikea.com/de/en/p/ragrund-shelving-unit-bamboo-80549420"
+ ],
+ "bathshelfC": [
+  "https://www.ikea.com/ae/en/p/ragrund-corner-shelf-unit-bamboo-40253081/",
+  "https://www.ikea.com/gb/en/p/ragrund-wash-basin-corner-shelf-bamboo-40253076"
+ ],
+ "binder": [
+  "https://icecat.co.uk/us/p/vendorName/mpn/desc-333164.html"
+ ],
+ "babybathS": [
+  "https://herrundfrauklein.com/Stand-for-Flexibath-gray"
+ ],
+ "purifier": [
+  "https://www.lg.com/my/water-purifiers/objet-collection-water-purifier/wd518an-acmrlml/",
+  "https://www.manualsdir.com/manuals/69155/coway-chp-06dl.html?page=18"
+ ],
+ "coffee": [
+  "https://www.nespresso.com/ca/en/order/machines/vertuo/vertuo-next-light-grey",
+  "https://delonghi.com/en/p/ECAM22.110.W",
+  "https://www.appliancesonline.com.au/product/breville-coffee-machine-bes870"
+ ],
+ "fold": [
+  "https://image-us.samsung.com/us/smartphones/galaxy-z-fold7/pdf/Q7_B2B_Spec_Sheet_R3Lc.pdf",
+  "https://www.samsung.com/uk/support/mobile-devices/what-is-the-difference-between-the-galaxy-z-fold6-and-z-fold5/",
+  "https://store.google.com/product/pixel_9_pro_fold_specs"
+ ],
+ "foldxl": [
+  "https://store.google.com/product/pixel_fold_specs?hl=en-US"
+ ],
+ "flip": [
+  "https://www.androidcentral.com/phones/samsung-galaxy/samsung-galaxy-z-flip-7-vs-motorola-razr-ultra-2025",
+  "https://www.expertreviews.co.uk/technology/phones/samsung-galaxy-z-flip-6-vs-motorola-razr-50-ultra",
+  "https://androidcentral.com/phones/samsung-galaxy-z-flip-6-vs-motorola-razr-2024"
+ ],
+ "tv55": [
+  "https://www.lg.com/sg/tvs-soundbars/oled/oled55c4psa/",
+  "https://ee.co.uk/help/tech/device/Samsung/2025QE55QN90FNeoQLEDMiniLEDHDR4KUltraHDSmartAITV",
+  "https://ee.co.uk/help/tech/device/Samsung/2026UE55U7000HKXXUCrystalUHD4KSamsungVisionAISmartTV"
+ ],
+ "tv98": [
+  "https://images.samsung.com/is/content/samsung/assets/au/tvs/product-specs/160523_Q80C-spec-sheet.pdf"
+ ],
+ "tv115": [
+  "https://www.displayspecifications.com/en/model/8b923aec",
+  "https://tcl.com/us/en/products/home-theater/qm8-class/115-class-4k-qd-mini-led-qled-hdr-google-tv-115qm891g"
+ ],
+ "tv32": [
+  "https://images.samsung.com/is/content/samsung/p5/au/tvs/specs/2021/T5300-FHD-Smart-TV-2020-Product-Specifications.pdf",
+  "https://www.lg.com/uk/tvs-soundbars/smart-tvs/32lq630b6la/"
+ ],
+ "tv43": [
+  "https://www.lg.com/sg/tvs-soundbars/4k-uhd-tvs/43ut8050psb",
+  "https://ee.co.uk/help/tech/device/Samsung/2026UE43U7000HKXXUCrystalUHD4KSamsungVisionAISmartTV"
+ ],
+ "tv50": [
+  "https://www.lg.com/ph/tv-soundbars/uhd-4k-tvs/50ut8000psb/",
+  "https://ee.co.uk/help/tech/device/Samsung/2026UE50U7000HKXXUCrystalUHD4KSamsungVisionAISmartTV"
+ ],
+ "tv75": [
+  "https://www.sony.com.ph/electronics/support/televisions-projectors-lcd-tvs-android-/k-75xr70/specifications",
+  "https://ee.co.uk/help/tech/device/Samsung/2024UE75DU7100KXXUCrystalUHD4KSmartTV"
+ ],
+ "tv85": [
+  "https://ee.co.uk/help/tech/device/Sony/2024Bravia7K85XR70PUMiniLED4KHDRSmartGoogleTV",
+  "https://ee.co.uk/help/tech/device/Samsung/2024UE85DU8000KXXUCrystalUHD4KSmartTV"
+ ],
+ "mon24": [
+  "https://www.dell.com/en-uk/shop/dell-24-monitor-p2425h/apd/210-bmff/",
+  "https://lg.com/my/monitors/lg-24mr400-b"
+ ],
+ "mon32": [
+  "https://www.lg.com/ca_en/monitors/uhd-4k-5k/32un650-w/",
+  "https://www.dell.com/support/S3225QS"
+ ],
+ "mon27c": [
+  "https://www.samsung.com/ie/monitors/gaming/wqhd-gaming-monitor-with-1000r-curved-screen-27-inch-lc27g55tqwuxen"
+ ],
+ "mon32c": [
+  "https://www.samsung.com/ie/monitors/gaming/wqhd-gaming-monitor-with-1000r-curved-screen-32-inch-lc32g55tqwuxen/",
+  "https://www.manualowl.com/m/Dell/32-Curved-Gaming-S3222DGM/Manual/647398?page=20"
+ ],
+ "airbuds": [
+  "https://www.apple.com/airpods-pro/specs/",
+  "https://apple.com/ca/airpods-pro/specs"
+ ],
+ "budsSq": [
+  "https://www.samsungmobilepress.com/media-assets/galaxy-buds2-pro?tab=specs",
+  "https://image-us.samsung.com/SamsungUS/home/my-assets/010924/B2B_BudsFE_SpecSheet.pdf",
+  "https://www.samsungmobilepress.com/media-assets/galaxy_buds_live/?tab=specs"
+ ],
+ "airmax": [
+  "https://support.apple.com/en-gb/121205"
+ ],
+ "heaterO": [
+  "https://delonghi.com/en/trd40820-dragon-4-oljefylt-radiator/p/TRD40820"
+ ],
+ "heaterC": [
+  "https://onninen.pl/en/product/ZEHNDER-Zehnder-CHARLESTON-radiator-4060-14-1270-RAL9016-white-4-columns-14-elements-power-1117W-4060-14-1270-9016-493639"
+ ],
+ "heaterS": [
+  "https://en.toyotomi.jp/products/heating/convection-type/omni-230",
+  "https://jp.misumi-ec.com/vona2/detail/223006529560/"
+ ],
+ "dehum": [
+  "https://www.lg.com/sg/puricare/dehumidifier/dd16gmwe1-asl/",
+  "https://midea.com/ca/air-conditioners/dehumidifiers/20-pint-cube-smart-dehumidifier-mc20mswba3rcm"
+ ],
+ "beercan": [
+  "https://www.crowncork.com/beverage-packaging/products/beverage-cans/169oz-500ml-standard",
+  "https://www.ardaghmetalpackaging.com/metal/europe/graphics-portal/can-templates"
+ ],
+ "beercanS": [
+  "https://crowncork.com/beverage-packaging/products/beverage-cans/12oz-355ml-standard",
+  "https://www.visy.com/sites/default/files/2025-09/VISY%20BevCan%20Brochure.pdf"
+ ],
+ "qtumbL": [
+  "https://www.rakuten.com/products/stanley-40-oz-quencher-h2/00041604386473_upc"
+ ],
+ "qtumbM": [
+  "https://www.sportsbasement.com/products/quencher-h2-o-flowstate-30-oz-tumbler-1"
+ ],
+ "tumbler": [
+  "https://www.absolute-snow.co.uk/stanley-classic-trigger-action-travel-mug-coffee-flask",
+  "https://www.gooutdoors.co.uk/products/stanley-stacking-tumbler-0-47l-matte-black-pebble-803901"
+ ],
+ "flosser": [
+  "https://waterpik.com/products/dental-water-flosser/WP-583"
+ ],
+ "glass": [
+  "https://www.ikea.com/kr/en/p/pokal-glass-light-purple-00574017",
+  "https://www.ikea.com/ph/en/p/pokal-glass-clear-glass-70288239"
+ ],
+ "wineG": [
+  "https://www.wineware.co.uk/riedel-vinum-bordeaux-cabernet-sauvignon-merlot-8-for-6-7416-0",
+  "https://www.wineware.co.uk/riedel-vinum-bordeaux-grand-cru-glass-set-of-2"
+ ],
+ "martiniG": [
+  "https://www.surlatable.com/riedel-extreme-martini-glass-set-of-2/PRO-8773996.html",
+  "https://www.diffordsguide.com/glassware/300/riedel-extreme-martini"
+ ],
+ "coupeG": [
+  "https://issuu.com/fredyangst/docs/riedel_restaurant_2022",
+  "https://www.riedel.com/en-us/shop/drink-specific-glassware/nick-nora-glass-641700005"
+ ],
+ "rocksG": [
+  "https://www.riedel.com/en-us/shop/drink-specific-glassware/rocks-glass-641700002",
+  "https://www.surlatable.com/riedel-drink-specific-glassware-rocks-glass-set-of-2/PRO-6493761.html"
+ ],
+ "beerG": [
+  "https://www.riedel.com/en-gb/spiegelau-beer-classics-ipa-glass/4992662"
+ ],
+ "mug": [
+  "https://www.crema.fi/en/products/hario/stainless-thermal-mug-with-ceramic-coating-470ml/13113"
+ ],
+ "trackertag": [
+  "https://support.apple.com/en-us/126203"
+ ],
+ "usbstick": [
+  "https://media.bechtle.com (path trimmed)",
+  "https://www.samsung.com/us/computing/memory-storage/usb-flash-drives/usb-3-1-flash-drive-bar-plus-64gb-titan-gray-muf-64be4-am/b2bapp/"
+ ],
+ "lighter": [
+  "https://bicgraphic.com/gb/bic-j26-lighter-3460002320.html"
+ ],
+ "lighterF": [
+  "https://www.zippo.com/products/classic-iridescent-zippo-logo",
+  "https://outnorth.com/int/brands/zippo/zippo-chrome-19189-P200-4125"
+ ],
+ "vapeStick": [
+  "https://www.iqos.com/gb/en/discover-heated-tobacco/compare.html"
+ ],
+ "toolGrinder": [
+  "https://www.makita.co.nz/products/model/GA4530K",
+  "https://www.lectura-specs.com/en/model/tools/power-tools-grinders-angle-grinders-makita/ga4530-11797019"
+ ],
+ "toolNipper": [
+  "https://www.knipex.com/sites/default/files/Product%20data%20sheet%20EN%2070%2001%20160.pdf"
+ ],
+ "kbell8": [
+  "https://www.roguefitness.com/rogue-competition-kettlebells",
+  "https://support.roguefitness.com/hc/en-us/articles/47340007410708-Product-Guide-Rogue-Competition-Kettlebells"
+ ],
+ "kbell16": [
+  "https://www.roguefitness.com/rogue-competition-kettlebells",
+  "https://support.roguefitness.com/hc/en-us/articles/47340007410708-Product-Guide-Rogue-Competition-Kettlebells"
+ ],
+ "kbell24": [
+  "https://www.roguefitness.com/rogue-competition-kettlebells",
+  "https://support.roguefitness.com/hc/en-us/articles/47340007410708-Product-Guide-Rogue-Competition-Kettlebells"
+ ],
+ "showB9": [
+  "https://www.webstaurantstore.com/turbo-air-tbp36-46nn-w-35-1-2-square-glass-two-tier-white-refrigerated-bakery-display-case/902TBP3646NW.html",
+  "https://cdnimg.webstaurantstore.com/documents/specsheets/turbo_air_tbp_bakery_case_spec_sheet.pdf"
+ ],
+ "showB15": [
+  "https://www.webstaurantstore.com/documents/specsheets/902tbp6054fs.pdf",
+  "https://www.webstaurantstore.com/turbo-air-tbp60-46fdn-59-square-glass-two-tier-drop-in-refrigerated-bakery-display-case/902TBP6046FD.html"
+ ],
+ "showM18": [
+  "https://www.globalindustrial.com/p/curved-glass-deli-case-72-14w-35-14d-47-34h-tcgg-72"
+ ],
+ "showOD": [
+  "https://carrier.com/commercial-refrigeration/en/uk/products/cabinets/optimer-low-front",
+  "https://www.katom.com/083-TOM72EBN.html"
+ ],
+ "showGD": [
+  "https://www.webstaurantstore.com/documents/specsheets/890gdm72ldwh_specsheet.pdf"
+ ],
+ "showIF": [
+  "https://nordic.aht.at/wp-content/uploads/2022/04/salesfolder_paris_en_2204.pdf"
+ ],
+ "reformer": [
+  "https://www.pilates.com/products/allegro-2-pilates-reformer/"
+ ],
+ "delivbot": [
+  "https://wevolver.com/specs/starship-technologies-starship-robot"
+ ],
+ "easel": [
+  "https://www.dickblick.com/products/blick-by-jullian-convertible-easel/",
+  "https://www.eckersleys.com.au/mabef-m09-basic-studio-easel"
+ ],
+ "ironS": [
+  "https://www.philips.com.my/c-p/STH3020_16"
+ ],
+ "ironD": [
+  "https://galaxus.nl/en/s2/product/philips-iron-gc16002-affinia-we-1200-w-clothes-irons-8450452"
+ ],
+ "cakeTT": [
+  "https://www.webstaurantstore.com/ateco-612-12-revolving-cake-stand-august-thomsen/144612.html"
+ ],
+ "cleanser": [
+  "https://www.currys.co.uk/products/foreo-luna-4-plus-smart-facial-cleansing-and-firming-device-sensitive-skin-lavender-10304395.html"
+ ],
+ "bin": [
+  "https://www.robertdyas.co.uk/simplehuman-30l-classic-rectangular-pedal-bin",
+  "https://www.target.com/p/simplehuman-45-ltr-rectangular-step-trash-can-brushed-stainless-steel/-/A-78833718",
+  "https://brabantia.com/bo-touch-bin-with-1-inner-bucket-36-litre-white"
+ ],
+ "aclockB": [
+  "https://www.galaxus.de/en/s14/product/karlsson-iconic-alarm-clocks-15543563",
+  "https://www.newegg.com/peakeep-twin-bell-alarm-clock-analog/p/2E3-00JH-001P2"
+ ],
+ "aclockD": [
+  "https://www.johnlewis.com/lexon-flip-digital-alarm-clock/yellow/p5065095"
+ ],
+ "pet": [
+  "https://www.petainer.com/pet-plastic-bottles/soda-bottles/15l-soda-bottle-28mm-pco-1810",
+  "https://www.petainer.com/pet-plastic-bottles/soda-bottles/15l-soda-bottle-28mm-pco-1810-dome"
+ ],
+ "folderph": [
+  "https://www.gsmarena.com/motorola_razr_v3-853.php",
+  "https://www.gsmarena.com/samsung_galaxy_folder2-9331.php"
+ ],
+ "slidephone": [
+  "https://www.gsmarena.com/samsung_d900-1587.php",
+  "https://m.gsmarena.com/nokia_8800-1144.php"
+ ],
+ "wpitch": [
+  "https://www.brita.co.uk/fill-and-enjoy/marella",
+  "https://www.currys.co.uk/products/brita-marella-xl-water-filter-jug-white-10258594.html"
+ ],
+ "wdisp": [
+  "https://www.staples.com/product_24592478",
+  "https://www.target.com/p/brio-430-series-bottom-load-water-cooler/-/A-94228637"
+ ],
+ "bevdisp": [
+  "https://www.webstaurantstore.com/the-jay-companies-210601-gb-2-gallon-style-setter-jaxon-glass-beverage-dispenser-with-galvanized-metal-lid-and-base/494210601GB.html"
+ ],
+ "cakedome": [
+  "https://www.target.com/p/libbey-selene-glass-cake-stand-with-dome/-/A-85983691"
+ ],
+ "bookstand": [
+  "https://theyamazakihome-europe.com/products/tosca-cookbook-stand"
+ ],
+ "vapePod": [
+  "https://vaping360.com/vape-products/vaporesso-xros-3/",
+  "https://vaping360.com/vape-products/vaporesso-xros-mini/"
+ ],
+ "cakedomeS": [
+  "https://www.target.com/p/classic-glass-cake-stand-with-dome-threshold-153/-/A-53249507"
+ ],
+ "ironST": [
+  "https://www.myer.com.au/p/tefal-pro-style-garment-steamer-it3480",
+  "https://www.coolblue.be/en/product/986792/tefal-pro-style-care-it8480.html"
+ ],
+ "robot": [
+  "https://en.renewed.se/pages/roborock-s8-specifikation",
+  "https://www.samsung.com/africa_en/vacuum-cleaners/robot/vr5000rm-slim-design-wi-fi-control-ez-empty-dustbin-black-vr05r5050wk-wb"
+ ],
+ "speaker": [
+  "https://media.bechtle.com (path trimmed)",
+  "https://www.pocket-lint.com/speakers/reviews/bose/155755-bose-soundlink-revolve-plus-2-review-ii"
+ ],
+ "stickvac": [
+  "https://www.dyson.co.uk/vacuum-cleaners/cordless/v15/detect-iron-nickel",
+  "https://www.appliancesonline.com.au (path trimmed)",
+  "https://www.lge.co.kr/vacuum-cleaners/ax9984ge"
+ ],
+ "stickvacS": [
+  "https://www.appliancesonline.com.au (path trimmed)",
+  "https://www.lge.co.kr/vacuum-cleaners/ax9984ge",
+  "https://lg.com/au/vacuum-cleaners/handstick-vacuum-cleaners/a9t-autodf/buy"
+ ],
+ "lug20": [
+  "https://www.rimowa.com/us/en/luggage/polycarbonate/cabin/83253.html",
+  "https://www.samsonite.co.uk/proxis-spinner--4-wheels--55cm-/158191.html"
+ ],
+ "lug24": [
+  "https://www.rimowa.com/tr/en/luggage/colour/black/check-in-m/83263631.html"
+ ],
+ "lug26": [
+  "https://samsonite.co.uk/the-sky-is-the-limit/shop-the-look_proxis-sky-limit.html",
+  "https://samsonite.co.za/product/magnum-eco-spinner-69cm/",
+  "https://www.rimowa.com/ww/en/luggage/collection/original/check-in-m/92563.html"
+ ],
+ "lug28": [
+  "https://www.samsonite.co.uk/proxis-spinner-75cm-lime/126042-1515.html?cgid=A515",
+  "https://samsonite.co.za/product/magnum-eco-spinner-75cm/",
+  "https://www.rimowa.com/ww/en/best-sellers-br/check-in-l/83273634.html"
+ ],
+ "lug30": [
+  "https://www.samsonite.co.uk/proxis-spinner-81cm/126043.html",
+  "https://www.rimowa.com/us/en/trunk-plus/83280.html"
+ ],
+ "toaster": [
+  "https://www.currys.co.uk/products/smeg-tsf01gruk-2slice-toaster-slate-grey-10236187.html",
+  "https://markselectrical.co.uk/20433_dualit-toaster"
+ ],
+ "toasterO": [
+  "https://thegadgetflow.com/product/balmuda-the-toaster/specs/",
+  "https://thegadgetflow.com/product/balmuda-the-toaster-pro-steam-toaster/specs/"
+ ],
+ "ricecooker": [
+  "https://www.costco.com.au/p/130320",
+  "https://www.zojirushi.com/app/product/nphcc"
+ ],
+ "kettle": [
+  "https://www.gigazine.net/gsc_news/en/20170108-balmuda-the-pot",
+  "https://www.smeg.com/my/products/KLF03SSUK"
+ ],
+ "humidifier": [
+  "https://www.philips.co.uk/c-p/HU4803_01/air-humidifier",
+  "https://www.manualsdir.com/manuals/63648/coway-mhs-e5010x.html?page=25"
+ ],
+ "dryerR": [
+  "https://www.DYSON.com/content/dam/dyson/for-business/business-refresh/docs/us/hair-care/US_Supersonic_HD07_Tech_Spec_2024.pdf"
+ ],
+ "dryerS": [
+  "https://panasonic.com/au/consumer/personal-care/hair-care/eh-na0j-n765.specs.html"
+ ],
+ "panS": [
+  "https://www.galaxus.de/en/s2/product/wmf-profi-20-cm-stainless-steel-pots-pans-32219887",
+  "https://www.wmf.com/de/en/wmf-non-stick-fry-pan-20-cm-3201114520.html"
+ ],
+ "pan": [
+  "https://www.galaxus.de/en/s2/product/fissler-adamant-classic-pan-28cm-28-cm-frying-pan-aluminium-pots-pans-20912191",
+  "https://www.galaxus.ch/en/s2/product/fissler-frying-pan-adamant-comf-28cm-28-cm-frying-pan-aluminium-pots-pans-18498523"
+ ],
+ "panL": [
+  "https://www.katom.com/index.php/261-L10SK3.html"
+ ],
+ "wok": [
+  "https://www.dunelm.com/product/tefal-titanium-force-wok-pan-28cm-1000219384",
+  "https://dunelm.com/product/tefal-total-non-stick-wok-28cm-1000241379"
+ ],
+ "sauce16": [
+  "https://www.galaxus.de/en/s2/product/wmf-inspiration-16-cm-saucepan-stainless-steel-pots-pans-21882160",
+  "https://www.galaxus.at/en/s2/product/wmf-mini-saucepan-16-cm-pot-stainless-steel-pots-pans-361435"
+ ],
+ "sauce20": [
+  "https://www.galaxus.de/en/s2/product/wmf-compact-cuisine-saucepan-20-cm-20-cm-saucepan-stainless-steel-pots-pans-11821250"
+ ],
+ "pot": [
+  "https://lecreuset.com.au/en_AU/p/cast-iron-round-casserole/21177224082430.html"
+ ],
+ "stroller": [
+  "https://www.bugaboo.com/hr-en/compare-strollers/bugaboo-fox-5-2-in-1-stroller-PM006099",
+  "https://www.potterybarnkids.com/products/cybex-priam-4-stroller/"
+ ],
+ "wallac": [
+  "https://www.lge.co.kr/product/air-conditioners/sq07bcawks",
+  "https://www.lge.co.kr/air-conditioners/sq07bbjwaj",
+  "https://www.daikin.eu/en_us/products/ftxm-r.table.html"
+ ],
+ "backpack": [
+  "https://m.johnlewis.com/fjallraven-kanken-classic-backpack/p2807190"
+ ],
+ "ecobag": [
+  "https://www.longchamp.com/ca/en/L1899089001.html",
+  "https://uk.louisvuitton.com/eng-gb/products/neverfull-mm-monogram-007653/M41177",
+  "https://www.freshlabels.com/products/freitag-f52-miami-vice-fri5002/"
+ ],
+ "crossHM": [
+  "https://www.coggles.com/womens-bags/a.p.c.-women-s-demi-lune-cross-body-bag-nut-brown/11325882.html"
+ ],
+ "crossHS": [
+  "https://www.libertylondon.com/uk/mini-leather-demi-lune-bag-000645709.html"
+ ],
+ "mushroom": [
+  "https://cdn11.bigcommerce.com/s-kvxianwgwu/content/product-files/panthella-160-portable-lamp.pdf",
+  "https://flos.com/en/wo/bellhop-unplugged-white/F1130009.html"
+ ],
+ "tablelamp": [
+  "https://finnishdesignshop.com/en-my/product/ph-32-table-lamp-chrome-plated",
+  "https://cultdesign.com.au/products/panthella-table-light"
+ ],
+ "floorlamp": [
+  "https://www.ikea.com/ee/en/p/hektar-floor-lamp-dark-grey-00215307/"
+ ],
+ "wheelie120": [
+  "https://engels.uk/wheelie-bin-120l-480x550x940-mm-blue",
+  "https://www.craemer.com/uk/datasheet/771/Wheelie-bin-MGBneo_MGBneo-120_datasheet.pdf"
+ ],
+ "wheelie": [
+  "https://www.ajproducts.co.uk/p/budget-wheelie-bin-19265-19263",
+  "https://testvalley.gov.uk/wasteandrecycling/bin-specifications"
+ ],
+ "wheelie360": [
+  "https://denios.co.uk/large-wheelie-bin-360-litre-volume-blue-116208/116208",
+  "https://www.croydon.gov.uk/sites/default/files/2023-03/croydon-council-bin-size-and-measurements.pdf"
+ ],
+ "trolley": [
+  "https://www.ikea.com/no/en/p/raskog-trolley-white-00586789",
+  "https://www.ikea.com/at/en/p/raskog-trolley-grey-green-50591769/"
+ ],
+ "vending": [
+  "https://www.th.fujielectric.com/en/products/Fuji%20Electric%20Vending%20Machine%20-%20Hot%20%26%20Cold%20Can.pdf",
+  "https://www.th.fujielectric.com/en/products/box/pdf/VendingMachine_36.pdf"
+ ],
+ "shelf": [
+  "https://www.ikea.com/my/en/p/ivar-2-sections-shelves-pine-s29582489/",
+  "https://www.ikea.com/be/en/p/ivar-1-section-shelves-pine-s29403845/"
+ ],
+ "sponge": [
+  "https://www.3m.com/3M/en_XL/p/d/v100698032/",
+  "https://www.mynavyexchange.com/scotch-brite-scrub-dots-heavy-duty-scrub-sponge/12714138"
+ ],
+ "jar": [
+  "https://www.target.com/p/ball-regular-mouth-pint-jars-12-count-16oz/-/A-12794405"
+ ],
+ "salon": [
+  "https://coolblades.co.uk/takara-belmont-choco",
+  "https://www.coolblades.co.uk/salon-supplies/hairdressing-salon-furniture/styling-chairs/takara-belmont-cadilla-m.html"
+ ],
+ "shampoo": [
+  "https://beauty.takarabelmont.com/wp-content/uploads/2018/03/Espoir.pdf",
+  "https://beauty.takarabelmont.co.jp/?p=1623"
+ ],
+ "shovel": [
+  "https://www.galaxus.at/en/s4/product/fiskars-solid-spades-shovels-33466007"
+ ],
+ "latte": [
+  "https://eightouncecoffee.ca/products/acme-latte-cup",
+  "https://ozonecoffee.co.uk/products/acme-latte-cup"
+ ],
+ "vr": [
+  "https://www.johnlewis.com/browse/electricals/gaming/virtual-reality/headsets/_/N-a71Z7e73Znoh6"
+ ],
+ "pencase": [
+  "https://www.kokuyo.com/en/stationery/category/bag-pouch/pencase/10936",
+  "https://bungu.store/products/c2-pen-case-series-kokuyo"
+ ],
+ "hulaA": [
+  "https://www.decathlon.co.uk/p/weighted-hoop-1-4kg/_/R-p-184820",
+  "https://gymbeam.com/hula-hoop-gymbeam.html"
+ ],
+ "crossRS": [
+  "https://media.freitag.ch/en/node/466"
+ ],
+ "winac": [
+  "https://www.lge.co.kr/business/air-conditioners/wq06fewb90",
+  "https://rentre.kr/product/1522011812/윈도우핏-에어컨-5평형-22년형자가설치"
+ ],
+ "sbar": [
+  "https://www.sonos.com/en-us/shop/beam",
+  "https://www.bose.ca/en/p/home-theater/bose-smart-ultra-soundbar/SUSB-SOUNDBAR-BLK-120V-AMER.html"
+ ],
+ "sbarL": [
+  "https://stuff.tv/?p=927481",
+  "https://ee.co.uk/help/tech/device/Samsung/2024S800D3.1.2chLifestyleSoundbarwithSubwoofer"
+ ],
+ "hifiB": [
+  "https://us.kef.com/products/ls50-meta",
+  "https://www.bowerswilkins.com/en/product/loudspeakers/607-s3"
+ ],
+ "hifiT": [
+  "https://us.kef.com/products/q750-floorstanding-speaker",
+  "https://www.bowerswilkins.com/en/product/loudspeakers/603-s3"
+ ],
+ "hifiC": [
+  "https://cdn.shopify.com/s/files/1/0332/9615/4756/files/Beolab_18_Product_Sheet_Aug2022.pdf"
+ ],
+ "hifiL": [
+  "https://www.modlar.com/brands/bang-olufsen/beolab-5-speaker"
+ ],
+ "hifiLS": [
+  "https://cdn.shopify.com/s/files/1/0332/9615/4756/files/Product_Sheet_Beosound_2_EN_April2023.pdf"
+ ],
+ "bookcase": [
+  "https://www.ikea.com/ee/en/p/billy-bookcase-white-00263850/",
+  "https://www.ikea.com/no/en/p/hemnes-bookcase-white-stain-light-brown-60413502",
+  "https://www.ikea.com/lt/en/p/kallax-shelving-unit-black-brown-20275885/"
+ ],
+ "bookcaseL": [
+  "https://www.ikea.com/se/en/p/billy-bookcase-white-30263844/",
+  "https://www.ikea.com/gb/en/p/kallax-shelving-unit-white-20275814/"
+ ],
+ "prtI": [
+  "https://epson.co.id/p/C11CJ71503",
+  "https://ij.manual.canon/ij/webmanual/Manual/All/G1020 series/EN/UG/ug-187.html"
+ ],
+ "prtL": [
+  "https://www.hp.com/za-en/products/printers/product-details/product-specifications/34362807",
+  "https://www.brother.com.au/en/printers/all-printers/hl-l2350dw"
+ ],
+ "mfpD": [
+  "https://www.epson.eu/en_EU/products/printers/inkjet/consumer/ecotank-l3250/p/30226",
+  "https://www.canon-europe.com/printers/pixma-g3510/specifications/"
+ ],
+ "mfpF": [
+  "https://www.canon.co.uk/business/products/office-printers/multifunction/colour/imagerunner-advance-dx-c3900-series/specifications/imagerunner-advance-dx-c3926i.html",
+  "https://prod.danawa.com/info/?pcode=5348618"
+ ],
+ "moka": [
+  "https://www.coolblue.be/en/product/99945/bialetti-moka-express-3-cups.html"
+ ],
+ "dripM": [
+  "https://clove.co.uk/products/moccamaster-kbg-741-select",
+  "https://www.philips.com/c-p/HD7462_20R1/daily-collection-coffee-maker"
+ ],
+ "radio": [
+  "https://www.sony.jp/radio/products/ICF-506/index.html",
+  "https://www.panasonic.com/uk/consumer/home-entertainment/hi-fi/rf-2400.specs.html"
+ ],
+ "thermoS": [
+  "https://www.scribd.com/document/519726946/omron-mc-246"
+ ],
+ "bpm": [
+  "https://sastasundar.com/order-otc/bp-monitor-omron-hem-7156-device-105-x-85-x-152-mm-tca2lv",
+  "https://wafuu.com/en-gb/products/omron-brachial-sphygmomanometer-hem-7120"
+ ],
+ "bpmH": [
+  "https://inbody.com/en/blood_pressure/contents/view_bpbio320",
+  "https://shop.omronhealthcare-ap.com/collections/professional/products/blood-pressure-monitor-hbp-9030"
+ ],
+ "bscaleS": [
+  "https://www.mi.com/uk/mi-body-composition-scale-2/specs/",
+  "https://withings.com/nz/en/body-smart",
+  "https://inbody.com/en/homeuse/contents/view_dial"
+ ],
+ "gluco": [
+  "https://netpharmacy.co.nz/products/caresens-n-blood-glucose-monitoring-system",
+  "https://www.accu-chek.ca/products/meters/guide"
+ ],
+ "bscale": [
+  "https://www.mi.com/global/product/mi-smart-scale-2/specs/",
+  "https://www.hirschs.co.za/eufy-c1-black-smart-scale-aebt9146h11"
+ ],
+ "extg": [
+  "https://www.airgas.com/product/Safety-Products/Fire-Equipment/Fire-Extinguishers/p/A61B500"
+ ],
+ "cctvD": [
+  "https://www.ldlc.com/en/product/PB00553946.html"
+ ],
+ "aed": [
+  "https://www.webstaurantstore.com/philips-989803136531-compact-surface-mount-aed-cabinet-with-alarm/4793136531.html"
+ ],
+ "stretchP": [
+  "https://boundtree.com/patient-handling/stretchers/model-108-af-folding-emergency-stretcher-orange/p/3244-01083"
+ ],
+ "stretchT": [
+  "https://www.stryker.com/content/dam/stryker/ems/products/power-proxt/resources/au/Power-PRO%20XT%20Spec%20Sheet-ANZ.pdf",
+  "https://www.life-assist.com/Content/Docs/fernoPX1.pdf"
+ ],
+ "dental": [
+  "https://hiossen.com/wp-content/uploads/2024/12/K5-Unit-Chair_4P_2024_PF24K5ULTR2.0.pdf"
+ ],
+ "megaph": [
+  "https://www.toa.eu/products/er-3215-eu"
+ ],
+ "whistle": [
+  "https://www.decathlon.co.uk/p/mp/fox-40-classic-whistle/69e36d1e-2ab9-4fe6-b78e-91964c5c9932/c24"
+ ],
+ "heavybag": [
+  "https://everlast.com/powershot-heavy-bag-80-and-100-lbs",
+  "https://www.everlast.com/c3-foam-heavy-bag"
+ ],
+ "pullup": [
+  "https://www.fitness-superstore.co.uk/weider-power-tower.html"
+ ],
+ "ballBowl": [
+  "https://en.wikipedia.org/wiki/Bowling_ball"
+ ],
+ "tapeS": [
+  "https://3mcanada.ca/3M/en_CA/p/d/v000259321"
+ ],
+ "scr80": [
+  "https://www.adorama.com/esm80uwh.html"
+ ],
+ "scr100": [
+  "https://www.adorama.com/esm100h.html",
+  "https://www.officedepot.com/a/products/964713/Elite-Screens-SableFrame-2-Series-Projection/"
+ ],
+ "scr120": [
+  "https://www.adorama.com/esm120h.html"
+ ],
+ "scr150": [
+  "https://www.adorama.com/esm150xwh2.html"
+ ],
+ "scrTri": [
+  "https://www.adorama.com/est85uws1.html"
+ ],
+ "wb60": [
+  "https://www.noboeurope.com/en-ax/products/visual-communication-viscom/whiteboards/nobo-essence-steel-magnetic-whiteboard-600x450mm/",
+  "https://www.noboeurope.com/en-ie/products/design-ranges/premium-plus-whiteboards/nobo-premium-plus-enamel-magnetic-whiteboard-600x450mm"
+ ],
+ "wb90": [
+  "https://www.noboeurope.com/en-ax/products/visual-communication-viscom/whiteboards/nobo-essence-steel-magnetic-whiteboard-900x600mm/"
+ ],
+ "wb120": [
+  "https://www.noboeurope.com/en-gb/products/visual-communication/whiteboards/nobo-essence-steel-magnetic-whiteboard-1200x900mm"
+ ],
+ "wb180": [
+  "https://noboeurope.com/en-ie/products/design-ranges/impression-pro-whiteboards/nobo-impression-pro-steel-magnetic-whiteboard-1800x900mm",
+  "https://www.noboeurope.com/en-ie/products/design-ranges/premium-plus-whiteboards/nobo-premium-plus-steel-magnetic-whiteboard-1800x900mm/"
+ ],
+ "teapotE": [
+  "https://wholesale.eightouncecoffee.ca/products/hario-jumping-tea-pot-800ml"
+ ],
+ "teainf": [
+  "https://www.jbhifi.com.au/products/hario-leaf-jumping-tea-pot",
+  "https://www.redber.co.uk/products/bodum-assam-1-0l-tea-press-with-black-lid-handle-1",
+  "https://global.hario.com/product/tea/teapot/JPP.html"
+ ],
+ "tapeL": [
+  "https://www.staples.com/scotch-heavy-duty-tape-dispenser-beige-c25/product_129825"
+ ],
+ "ustandR": [
+  "https://www.ikea.com/at/en/p/nipasen-umbrella-stand-black-90586148/"
+ ],
+ "wclockR": [
+  "https://www.ikea.com/ca/en/p/tromma-wall-clock-white-30557078"
+ ],
+ "wbStand": [
+  "https://www.noboeurope.com/en-ax/products/visual-communication-viscom/mobile-boards/nobo-steel-magnetic-mobile-whiteboard-1200x900mm/"
+ ],
+ "vitT": [
+  "https://www.gaylord.com/Exhibit-%26-Display/Exhibit-%26-Display-Cases/Shop-Exhibit-Cases-by-Quality/Museum-Quality/Gaylord-Archival%26%23174%3B-Curator%26%23153%3B-Terrace-Table-Leg-Museum-Case/p/HYB09726"
+ ],
+ "vitS": [
+  "https://www.dimensions.com/element/ikea-detolf-glass-door-cabinet-tall"
+ ],
+ "vitM": [
+  "https://www.gaylord.com/Exhibit-%2526-Display/Exclusive-Exhibit-Case-Collections/Curator/Gaylord-Archival%2526%2523174%253B-Curator%2526%2523153%253B-Atrium-Museum-Case-with-Glass-Top/p/HYB02484",
+  "https://www.archiexpo.com/prod/sdb-vitrinebouw-bv/product-58940-2041037.html"
+ ],
+ "thermoIR": [
+  "https://support.ihealthlabs.com/hc/en-us/articles/8159560998925-FAQ-Technical-Specifications-for-the-Non-Contact-Infrared-Forehead-Thermometer-PT3"
+ ],
+ "cctvB": [
+  "https://www.hanwhavision.com/mea/products/product-details/XNO-6080R",
+  "https://www.securityinformed.com/hikvision-ds-2cd2043g2-i-6mm-ip-camera-technical-details.html"
+ ],
+ "ustandS": [
+  "https://www.bestbuy.com/product/yamazaki-home-umbrella-stand-square-steel-black/CG2L6969ZY"
+ ],
+ "mixer": [
+  "https://www.currys.co.uk/products/kitchenaid-artisan-5ksm175psbac-stand-mixer-almond-cream-10281750.html",
+  "https://shop.smeguk.com/SMF02RDUK",
+  "https://www.winnings.com.au/p/kenwood-chef-food-mixer-silver-kvc3100s"
+ ],
+ "bbqK": [
+  "https://www.weber.com/PH/en/charcoal/original-kettle/original-kettle-charcoal-grill-57cm-with-thermometer/1341308.html",
+  "https://www.weber.com/PH/en/1241308.html",
+  "https://www.bcf.com.au/p/weber-original-bbq-kettle-47cm/583705.html",
+  "https://www.weber.com/GB/en/charcoal-barbecues/kettle/original-kettle/13101004.html"
+ ],
+ "bbqG": [
+  "https://www.weber.com/ID/en/grills/gas-grills/spirit-series/46511008.html",
+  "https://weber.com/GB/en/gas-barbecues/genesis/genesis-e-325s-gas-barbecue/35310074.html"
+ ],
+ "airfryB": [
+  "https://www.philips.com/c-p/HD9650_99R1/premium-airfryer-xxl",
+  "https://cosori.com/collections/all/products/pro-le-5-0-quart-air-fryer",
+  "https://www.target.com/p/-/A-53649826"
+ ],
+ "cratew24": [
+  "https://www.petco.com/shop/en/petcostore/product/midwest-icrate-single-door-folding-dog-crate-1314050"
+ ],
+ "cratew30": [
+  "https://zoro.com/midwest-icrate-dog-crate-kit-medium-30-x-19-x-21-1530dd-kit/i/G3933476",
+  "https://manuals.plus (path trimmed)"
+ ],
+ "cratew36": [
+  "https://zoro.com/midwest-dog-double-door-i-crate-black-36-x-23-x-25-i-1536dd/i/G3934359",
+  "https://www.importitall.co.za/AmazonBasics-Single-Door-Folding-Metal-Dog-Crate-Kennel--36-x-23-x-25-Inches-ap-B00QAVO29I.html"
+ ],
+ "cratew42": [
+  "https://www.walmart.com/ip/MidWest-Double-Door-iCrate-Metal-Dog-Crate-Includes-Leak-Proof-Pan-Floor-Protecting-Feet-Divider-Panel-42-inch-Black/55369882"
+ ],
+ "coolerM": [
+  "https://www.rei.com/product/881929/coleman-xtreme-3-cooler-28-qt",
+  "https://www.Igloocoolers.com/products/bmx-25-qt-cooler"
+ ],
+ "airfryO": [
+  "https://target.com/p/instant-pot-10qt-vortex-plus-air-fryer-oven/-/A-54643423",
+  "https://www.breville.com/us/en/products/ovens/BOV900.html"
+ ],
+ "oven": [
+  "https://www.samsung.com/sg/business/cooking-appliances/ovens/nv7000b-4series-single-fan-built-in-oven-stainlesssteel-nv7b41201as-sp",
+  "https://media3.bosch-home.com/Documents/specsheet/en-TH/HBG7741B1.pdf"
+ ],
+ "pctower": [
+  "https://www.fractal-design.com/products/cases/north/north/",
+  "https://support.nzxt.com/hc/en-us/articles/40225168535451-H5-Flow-2024-Specs"
+ ],
+ "hairironF": [
+  "https://www.dyson.co.uk/hair-care/hair-straighteners/corrale/blue-blush",
+  "https://www.currys.co.uk/products/dyson-corrale-hair-straightener-bright-copper-and-bright-nickel-10254649.html"
+ ],
+ "calc": [
+  "https://www.casio.com/us/basic-calculators/product.DM-1200BM/",
+  "https://officeworks.com.au/shop/officeworks/p/casio-12-digit-desktop-calculator-mj-12da-shmj12da",
+  "https://www.casio.com/in/basic-calculators/product.MJ-12GST/"
+ ],
+ "pbankF": [
+  "https://www.samsung.com/hk_en/mobile-accessories/10-000mah-battery-pack-beige-eb-p3400xuegww",
+  "https://www.samsung.com/sg/mobile-accessories/10000-mah-battery-pack-beige-eb-p3401xuegww/"
+ ],
+ "pbankP": [
+  "https://www.anker.com/eu-en/usb-c-charging-specs",
+  "https://www.digitalcameraworld.com/reviews/anker-nano-621-225w-power-bank-with-built-in-usb-c-connector-review"
+ ],
+ "coolerS": [
+  "https://www.bhphotovideo.com/c/product/1249157-REG/coleman_3000001989_16_quart_excursion_cooler_red_white.html",
+  "https://www.coleman.com/coolers-drinkware/coolers/hard-coolers/chiller-16-quart-portable-cooler/SP_1748942.html"
+ ],
+ "coolerL": [
+  "https://www.coleman.com/coolers-drinkware/coolers/hard-coolers/chiller-48-quart-cooler/SP_1748945.html",
+  "https://www.coleman.com/coolers/hard-coolers/48-quart-performance-cooler/SAP_3000000020.html",
+  "https://www.dickssportinggoods.com/p/yeti-tundra-45-cooler-15yetutndr45xxxxxodr/15yetutndr45xxxxxodr"
+ ],
+ "coolerXL": [
+  "https://www.altitude-sports.com/p/coleman-xtreme-5-cooler-66-l-can-3000002011",
+  "https://www.bjs.com/product/yeti-tundra-65-qt-cooler---seafoam/3000000000000858272"
+ ],
+ "safeS": [
+  "https://www.screwfix.com/p/yale-ysv-200-db1-pin-code-small-safe-8-6ltr/583yw",
+  "https://yalehome.co.uk/value-safe-medium-db1/"
+ ],
+ "safeM": [
+  "https://www.safelincs.co.uk/templates_safelincs/files/datasheets/1814_Sentry%20SFW123FSC%20Spec%20Sheet.pdf",
+  "https://sentrysafe.com/product/SFW082F"
+ ],
+ "safeL": [
+  "https://www.scheels.com/p/liberty-centurion-safe/2793-35889",
+  "https://Sportsmanswarehouse.Com/shooting-gear-gun-supplies/gun-safes-cabinets-accessories/gun-safes/liberty-safes-centurion-12-gun-safe-textured-black/p/1731137"
+ ],
+ "locker": [
+  "https://www.sealey.co.uk/product/5637184434/industrial-cabinet-with-4-shelves-1800mm",
+  "https://uk.rs-online.com/web/p/lockers/0521475"
+ ],
+ "lockboxM": [
+  "https://jp.locknlock.com/buyer/image/catalog/1/2025_CT.pdf"
+ ],
+ "rack": [
+  "https://www.ikea.com/ie/en/p/mulig-clothes-rack-white-60179434/",
+  "https://www.ikea.com/ie/en/p/turbo-clothes-rack-in-outdoor-black-40177233",
+  "https://www.ikea.com/ie/en/p/rigga-clothes-rack-white-50231630"
+ ],
+ "lockboxS": [
+  "https://jp.locknlock.com/buyer/image/catalog/1/2025_CT.pdf",
+  "https://locknlock.com/kor/image/common/file/catalog/2204_container_PC.pdf"
+ ],
+ "lockboxL": [
+  "https://www.heureka.cz/znacky/lock-lock/",
+  "https://jp.locknlock.com/buyer/image/catalog/1/2025_CT.pdf"
+ ],
+ "rackS": [
+  "https://www.ikea.com/nl/en/p/elvarli-wardrobe-combination-white-s99564528",
+  "https://www.ikea.com/cz/en/p/elvarli-open-storage-combination-white-s79562629/",
+  "https://www.ikea.com/cz/en/p/boaxel-laundry-combination-white-s69332399/"
+ ],
+ "coatstand": [
+  "https://www.ikea.com/gb/en/p/nipasen-hat-and-coat-stand-black-50586150",
+  "https://www.ikea.com/gb/en/p/hemnes-hat-and-coat-stand-black-00246870"
+ ],
+ "rack2": [
+  "https://shopforshops.com/heavy-duty-double-rail-clothes-rack-with-adjustable-rails-1530-w-x-560-d-x-1280-1800-mmh-r1260-2ch"
+ ],
+ "petcarrier": [
+  "https://bjs.com/product/sherpa-original-medium-deluxe-pet-carrier---black/3000000000001696859",
+  "https://www.chewy.com/sherpa-original-deluxe-airline/dp/130211",
+  "https://www.petsmart.com/5343026.html"
+ ],
+ "petstroller": [
+  "https://www.target.com/p/pet-gear-no-zip-special-edition-dog-stroller-s-m/-/A-90318965"
+ ],
+ "cattowerS": [
+  "https://www.petvalu.ca/product/catit-vesper-cubo-tower/SCM13828",
+  "https://usa.catit.com/shop/vesper-condo/",
+  "https://catit.com/products/furniture/vesper-treehouse"
+ ],
+ "cattowerM": [
+  "https://www.catit.com/uk/shop/vesper-high-base-oak/",
+  "https://catit.com/products/furniture/vesper-treehouse",
+  "https://www.petvalu.ca/product/catit-vesper-patio-cat-tree/SCM13832"
+ ],
+ "cattowerL": [
+  "https://catit.com/products/furniture/vesper-treehouse",
+  "https://www.chewy.com/frisco-68-in-faux-fur-cat-tree-condo/dp/279002"
+ ],
+ "litterH": [
+  "https://www.petfood.express/catit-hooded-cat-pan-litter-box/",
+  "https://www.renspets.com:443/products/catit-jumbo-litter-pan"
+ ],
+ "tankS": [
+  "https://natureaquariums.com.au/products/fluval-spec-3-10lt",
+  "https://www.swelluk.com/fluval-edge-23-litre-aquarium-black",
+  "https://www.woolworths.com.au/shop/productdetails/1099699593"
+ ],
+ "tankL": [
+  "https://www.garnelio.de/en/juwel-rio-240-led-aquarium-combination-with-base-cabinet",
+  "https://www.garnelio.de/en/juwel-rio-180-led-aquarium-combination-with-base-cabinet"
+ ],
+ "litterO": [
+  "https://www.petco.com/product/petmate-open-litter-pan",
+  "https://www.chewy.com/petmate-hi-back-open-cat-litter-pan/dp/191228"
+ ],
+ "yogamat": [
+  "https://www.decathlon.co.uk/p/mp/manduka-pro-standard-71-yoga-mat-6mm-black/f00f1ac5-f662-470d-be8b-6bc8e0758e58/c1",
+  "https://eu.manduka.com/products/almost-manduka-pro-extra-large-yoga-mat",
+  "https://shop.lululemon.com/p/the-mat-5mm/ffzufvh78s"
+ ],
+ "bedtable": [
+  "https://www.ikea.com (path trimmed)",
+  "https://www.ikea.com (path trimmed)"
+ ],
+ "overbed": [
+  "https://www.target.com/p/product/-/A-51688087"
+ ],
+ "phoneRot": [
+  "https://www.thehenryford.org/collections/explore/artifact/577819"
+ ],
+ "phonePush": [
+  "https://www.panasonic.com/ae/consumer/telephones/telephone/corded/kx-ts500.specs.html",
+  "https://panasonic.com/sg/consumer/phone/home-phone/corded-phone/kx-ts880nd.specs.html"
+ ],
+ "induct1": [
+  "https://www.documents.philips.com (path trimmed)",
+  "https://www.manualslib.com/manual/1221025/Duxtop-9600ls.html?page=14"
+ ],
+ "induct2": [
+  "https://www.desertcart.nz/products/91883162"
+ ],
+ "beaker": [
+  "https://sigmaaldrich.com/AD/en/substance/pyrexgriffinbeakersheavydutygraduated1234598765",
+  "https://ecatalog.corning.com/life-sciences/b2c/US/en/Molecular-Biology/p/1000-1L"
+ ],
+ "candle": [
+  "https://www.macys.com/shop/product/yankee-candle-large-jar-candle?ID=2736214",
+  "https://www.dunelm.com/product/yankee-candle-lemon-lavender-signature-multi-wick-jar-candle-1000300938"
+ ],
+ "flask": [
+  "https://www.midlandsci.com/5028.html",
+  "https://ecatalog.corning.com/life-sciences/b2c/US/en/Molecular-Biology/p/4980-500"
+ ],
+ "petri": [
+  "https://www.corning.com/catalog/cls/documents/selection-guides/CLS-CC-121.pdf",
+  "https://ecatalog.corning.com/life-sciences/b2c/US/en/p/351007"
+ ],
+ "tape": [
+  "https://www.3m.com/3M/en_US/p/d/v000451438/",
+  "https://www.webstaurantstore.com/3m-scotch-c-38-black-desktop-tape-dispenser-70005291441/399C38.html"
+ ],
+ "knifeV": [
+  "https://www.victorinox.com/us/en/Products/Cutlery/Chefs-Knives/Swiss-Classic-Chinese-Style-Chefs-Knife/p/6.8561.18G",
+  "https://victorinox.com/global/en/Products/Cutlery/Chef's-Knives/Wood-Kitchen-Cleaver/p/5.4000.18"
+ ],
+ "knifeB": [
+  "https://victorinox.com/ca/en/Products/Cutlery/Bread-Knives/Swiss-Classic-Bread-Knife/p/6.8633.21B",
+  "https://www.victorinox.com/global/en/p/6.8633.26B"
+ ],
+ "knifeP": [
+  "https://rsrc.victorinox.com/global/en/Products/Cutlery/Paring-Knives/Swiss-Classic-Paring-Knife/p/6.7601",
+  "https://rsrc.victorinox.com/p/6.7701"
+ ],
+ "tknife": [
+  "https://rsrc.victorinox.com/ch/en/Products/Cutlery/Steak-Knives/Swiss-Classic-Steak-Knife/p/6.7233.20"
+ ],
+ "icingS": [
+  "https://rsrc.victorinox.com/us/en/Products/Cutlery/Bread-Knives/Wood-Spatula/p/5.2600.20"
+ ],
+ "ladle": [
+  "https://www.oxo.com/nylon-ladle.html",
+  "https://fantes.com/oxo-good-grips-polished-ladle"
+ ],
+ "board": [
+  "https://www.josephjoseph.com/products/cut-carve-plus-multi-function-chopping-board-black",
+  "https://dunelm.com/product/large-cut-and-carve-chopping-board-1000232676"
+ ],
+ "cutter9": [
+  "https://www.modulor.de/en/nt-a-300-rp-utility-knife-for-9-mm-blades-with-auto-lock.html",
+  "https://www.bi-wize.com/wp-content/uploads/2026/01/A300-.pdf"
+ ],
+ "cutter18": [
+  "https://www.multitronic.fi/en/products/2112723",
+  "https://www.desertcart.co.za/products/10670430-styro-cutter-l-500-g-1310523-18-mm-anthracite-metal"
+ ],
+ "penholdS": [
+  "https://muji.us/products/acrylic-pen-stand-ndda0a",
+  "https://muji.eu/products/acrylic-pen-stand-l-19324",
+  "https://www.ikea.com/ie/en/p/droenjoens-pen-cup-white-00494879"
+ ],
+ "cardhold": [
+  "https://www.webstaurantstore.com/deflecto-70101-3-7-8-x-1-3-8-x-1-13-16-clear-plastic-horizontal-business-card-holder/54770101.html",
+  "https://www.staples.com/deflecto-desktop-business-card-holder-1-compartment-clear-3-3-4-x-1-7-8-x-1-1-2/product_DEF70101"
+ ],
+ "spice": [
+  "https://www.zola.com/shop/product/kamenstein_warner_16jar_spice_rack"
+ ],
+ "tapeRD": [
+  "https://www.jetpens.com/mt-Solids-Washi-Tape-Pastel-Raspberry-15-mm-x-7-m/pd/34086"
+ ],
+ "scratchW": [
+  "https://int2-sp-lb.petco.com/shop/en/petcostore/product/petfusion-ultimate-slate-gray-cat-scratcher-lounge",
+  "https://www.desertcart.co/products/864824"
+ ],
+ "scratchF": [
+  "https://www.chewy.com/ca/frisco-double-wide-cat-scratcher-toy/dp/1000063175",
+  "https://www.chewy.com/catit-scratcher-catnip/dp/49886"
+ ],
+ "floordesk": [
+  "https://www.ikea.com/kr/en/p/moxboda-coffee-table-foldable-brown-30543086"
+ ],
+ "tapeRP": [
+  "https://www.zoro.com/scotch-packaging-tape-dispener-clear-heavy-duty-3850/i/G4072236"
+ ]
+}
