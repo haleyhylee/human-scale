@@ -694,8 +694,8 @@ const PRESETS = {
   dhBall: { name: '문걸이 후크 (원형 볼)', en: 'Over-door hooks, ball tips', shape: 'box', look: 'doorhook', style: 'ball', w: 450, d: 90, h: 320, place: 'wall', face: 'front', ctrl: 160, action: 'press', mid: 1850, noCtrl: true, noHand: true },
   efanB: { name: '선풍기 (날개형)', en: 'Pedestal fan', shape: 'box', look: 'efan', style: 'blade', w: 420, d: 380, h: 1150, place: 'floor', face: 'front', ctrl: 1500, action: 'press', noHand: true, noCtrl: true }, // Play: the blades spin, the head turns side to side
   efanL: { name: '선풍기 (날개 없는 타워)', en: 'Bladeless tower fan', shape: 'box', look: 'efan', style: 'bladeless', w: 300, d: 220, h: 1000, place: 'floor', face: 'front', ctrl: 1500, action: 'press', noHand: true, noCtrl: true },
-  hhfanB: { name: '손선풍기 (날개형)', en: 'Handheld fan', shape: 'box', look: 'hhfan', style: 'blade', w: 105, d: 45, h: 235, place: 'hand', face: 'front', ctrl: 0, action: 'press', noCtrl: true },
-  hhfanL: { name: '손선풍기 (날개 없는)', en: 'Bladeless handheld fan', shape: 'box', look: 'hhfan', style: 'bladeless', w: 90, d: 40, h: 240, place: 'hand', face: 'front', ctrl: 0, action: 'press', noCtrl: true },
+  hhfanB: { name: '손선풍기 (일반형)', en: 'Handheld fan', shape: 'box', look: 'hhfan', style: 'blade', w: 105, d: 45, h: 235, place: 'hand', face: 'front', ctrl: 0, action: 'press', noCtrl: true },
+  hhfanL: { name: '손선풍기 (냉각팬)', en: 'Cooling handheld fan', shape: 'box', look: 'hhfan', style: 'cool', w: 84, d: 62, h: 200, place: 'hand', face: 'front', ctrl: 0, action: 'press', noCtrl: true },
   nfan: { name: '넥밴드 선풍기', en: 'Neckband fan', shape: 'box', look: 'nfan', w: 210, d: 200, h: 70, place: 'head', face: 'front', ctrl: 0, action: 'press', noCtrl: true }, // round the neck on the shoulders, the ends blowing up at the face
   awnR: { name: '어닝 (접이식)', en: 'Awning, retractable', shape: 'box', look: 'awning', style: 'retract', w: 3000, d: 2000, h: 700, place: 'wall', face: 'front', ctrl: 0, action: 'press', mid: 2300, noCtrl: true, noHand: true }, // a folding-arm shop awning in its cassette, rolled in on Play
   awnD: { name: '어닝 (돔형)', en: 'Awning, dome', shape: 'box', look: 'awning', style: 'dome', w: 2000, d: 800, h: 600, place: 'wall', face: 'front', ctrl: 0, action: 'press', mid: 2300, noCtrl: true, noHand: true },
@@ -1103,7 +1103,7 @@ const FAMILIES = {
   carton: { ko: '화장품 단상자', en: 'Cosmetics carton', sizes: [['carton', '기본', 'Standard'], ['cartonW', '넓은형', 'Wide']] },
   salonch: { ko: '미용실 의자', en: 'Salon chair', sizes: [['salon', '높이조절 의자', 'Styling chair'], ['shampoo', '샴푸 의자', 'Shampoo chair']] },
   efan: { ko: '선풍기', en: 'Fans', sizes: [['efanB', '날개형', 'Bladed'], ['efanL', '날개 없는', 'Bladeless']] },
-  hhfan: { ko: '손선풍기', en: 'Portable fans', sizes: [['hhfanB', '날개형', 'Bladed'], ['hhfanL', '날개 없는', 'Bladeless'], ['nfan', '넥밴드', 'Neckband']] },
+  hhfan: { ko: '손선풍기', en: 'Portable fans', sizes: [['hhfanB', '일반형', 'Standard'], ['hhfanL', '냉각팬', 'Cooling plate'], ['nfan', '넥밴드', 'Neckband']] },
   hdry: { ko: '핸드 드라이어', en: 'Hand dryers', sizes: [['hdryJ', '핸즈인 (제트)', 'Hands-in jet'], ['hdryC', '온풍 소형', 'Compact']] },
   trash: { ko: '쓰레기통', en: 'Trash bins', sizes: [['bin', '뚜껑 (센서·페달)', 'Lidded (sensor, pedal)'], ['binO', '뚜껑 없음', 'Open top']] },
   tissue: { ko: '각티슈', en: 'Tissue box', sizes: [['tissue', '납작형', 'Flat'], ['tissueC', '큐브형', 'Cube']] },
