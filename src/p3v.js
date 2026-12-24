@@ -703,11 +703,18 @@ NEWK.add('dryrack'); NEWGEO.dryrack = dryrackGeo;
 /* a jerry can (말통): a blow-moulded HDPE can, the body a rounded block with a recessed panel on each face and a ring round its foot, an arched handle
    moulded into the top (the fingers go through under it), the screw cap's neck at one end, a small vent cap at the other. Carried by the handle */
 function jerryGeo(group, W, D, H) {
-  const own = meshIn(group), cz = -D / 2, rr = 0.012, gap = 0.036, Hb = H - 2 * rr - gap, rc = Math.min(0.03, D * 0.2), body = mats.foam;
+  const tl = dv('jmat') !== 'opaque', cz = -D / 2, rr = 0.012, gap = 0.036, Hb = H - 2 * rr - gap, rc = Math.min(0.03, D * 0.2);
+  const body = tl ? Object.assign(mats.foam.clone(), { transparent: true, opacity: 0.62, roughness: 0.55, depthWrite: false }) : mats.foam; // blow-moulded HDPE, milky and see-through (the liquid's level shows) or opaque
+  const own0 = meshIn(group), own = (g, m) => { const x = own0(g, m); if (m === body && tl) x.renderOrder = 2; return x; };
   own(new RoundedBoxGeometry(W, Hb, D, 5, rc).translate(0, Hb / 2, cz), body); // the body
-  own(new RoundedBoxGeometry(W - 0.006, 0.012, D - 0.006, 2, 0.005).translate(0, 0.012, cz), body); own(new RoundedBoxGeometry(W - 0.012, 0.006, D - 0.012, 2, 0.003).translate(0, 0.024, cz), body); // the ring round its foot, the step above it
-  for (const s of [-1, 1]) own(new RoundedBoxGeometry(W * 0.7, Hb * 0.55, 0.004, 3, 0.012).translate(0, Hb * 0.48, cz + s * (D / 2 - 0.0005)), body); // the recessed label panels (their rims stand proud)
-  for (const s of [-1, 1]) for (let i = 1; i <= 3; i++) own(new THREE.BoxGeometry(0.004, Hb * 0.5, 0.004).translate(s * (W / 2 + 0.0002), Hb * (0.2 + 0.08 * i), cz).rotateX(0), body); // ribs on the ends
+  if (tl) { const lv = Hb * 0.68; own(new RoundedBoxGeometry(W - 0.01, lv, D - 0.01, 4, rc * 0.8).translate(0, 0.006 + lv / 2, cz), new THREE.MeshStandardMaterial({ color: 0xbfd7e6, transparent: true, opacity: 0.45, roughness: 0.2 })); } // the water inside, two thirds full
+  own(new RoundedBoxGeometry(W + 0.002, 0.014, D + 0.002, 2, rc).translate(0, 0.012, cz), body); // the thickened foot ring
+  for (const y of [Hb * 0.1, Hb * 0.135, Hb * 0.86, Hb * 0.895]) own(new RoundedBoxGeometry(W + 0.004, 0.005, D + 0.004, 2, rc + 0.002).translate(0, y, cz), body); // raised beads moulded round the body, a pair near the foot and a pair near the shoulder
+  const pw = W * 0.68, ph = Hb * 0.56, py = Hb * 0.49, fr = 0.007; // the label panel on each long face, sunk in: only its moulded rim stands proud
+  for (const s of [-1, 1]) { const z = cz + s * (D / 2 + 0.0015);
+    for (const [x, y, w, h] of [[0, py + ph / 2, pw + fr, fr], [0, py - ph / 2, pw + fr, fr], [-pw / 2, py, fr, ph + fr], [pw / 2, py, fr, ph + fr]]) own(new RoundedBoxGeometry(w, h, 0.004, 2, 0.0018).translate(x, y, z), body);
+    if (s > 0) for (let i = 0; i <= 10; i++) { const y = py - ph / 2 + 0.012 + (ph - 0.024) * (i / 10), long = i % 5 === 0; own(new THREE.BoxGeometry(long ? 0.022 : 0.011, 0.0022, 0.002).translate(pw / 2 - 0.014 - (long ? 0.0055 : 0), y, z), body); } } // the raised volume scale up the panel's edge
+  for (const s of [-1, 1]) for (let i = 0; i < 4; i++) own(new RoundedBoxGeometry(0.003, 0.006, D * 0.62, 2, 0.0015).translate(s * (W / 2 + 0.001), Hb * (0.3 + 0.12 * i), cz), body); // grip ribs across each end
   const gl = Math.max(0.09, W * 0.34), gx = -W * 0.08, ty = H - rr; // the handle, off centre away from the neck (built here, then the whole can shifted so the handle is over the hand)
   own(new THREE.CapsuleGeometry(rr, gl, 6, 14).rotateZ(Math.PI / 2).translate(gx, ty, cz), body);
   for (const s of [-1, 1]) { const px = gx + s * (gl / 2 + rr * 0.4); own(new RoundedBoxGeometry(0.03, gap + rr + 0.012, Math.min(D * 0.5, 0.05), 2, 0.01).translate(px, Hb + (gap + rr) / 2 - 0.004, cz), body); } // its two posts up from the top
@@ -718,5 +725,5 @@ function jerryGeo(group, W, D, H) {
   if (W > 0.22) { own(new THREE.CylinderGeometry(0.009, 0.009, 0.012, 16).translate(-W / 2 + 0.035, Hb + 0.006, cz), capM); } // the vent cap at the far end
   for (const c of group.children) if (c.userData.own && c.geometry) c.geometry.translate(-gx, 0, 0); // the handle's middle over x = 0, where the hand holds
 }
-DETAIL.jerry = [];
+DETAIL.jerry = [{ k: 'jmat', ko: '재질', en: 'Material', opts: [['clear', '반투명 (HDPE)', 'Translucent HDPE'], ['opaque', '불투명', 'Opaque']], def: 'clear', apply: true }];
 NEWK.add('jerry'); NEWGEO.jerry = jerryGeo;
