@@ -288,10 +288,12 @@ function stagelightGeo(group, W, D, H) {
   const cans = []; for (const s of [-1, 1]) { const y = new THREE.Group(); y.position.set(s * W * 0.32, ty + 0.018 + 0.123, cz); group.add(y); const yo = meshIn(y); // the yoke stands on the bar; the can tilts inside it on its two side pivots
     yo(new THREE.TorusGeometry(0.115, 0.008, 8, 24, Math.PI).rotateZ(Math.PI), dk); for (const k of [-1, 1]) yo(new THREE.CylinderGeometry(0.013, 0.013, 0.032, 14).rotateZ(Math.PI / 2).translate(k * 0.104, 0, 0), dk); // the U yoke under the can, its pivot knobs into the can's sides
     yo(new THREE.CylinderGeometry(0.02, 0.02, 0.014, 14).translate(0, -0.12, 0), dk); // its clamp on the bar
-    const g = new THREE.Group(); g.rotation.x = 0.45; y.add(g); const o = meshIn(g); cans.push([y, g, s]);
+    const g = new THREE.Group(); g.rotation.x = 0.7; y.add(g); const o = meshIn(g); cans.push([y, g, s]);
     o(new THREE.CylinderGeometry(0.1, 0.085, 0.26, 28).rotateX(Math.PI / 2).translate(0, 0.0, 0.0), mats.foam); o(new THREE.CircleGeometry(0.088, 28).translate(0, 0, 0.131), glowM(col, 2)); // the can, its lens
-    o(new THREE.ConeGeometry(0.5, 1.8, 28, 1, true).rotateX(-Math.PI / 2).translate(0, 0, 1.03), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.08, depthWrite: false, side: THREE.DoubleSide })); } // the beam
-  group.userData.canopy = { dur: 4, set: (e) => { const w = Math.sin(e * Math.PI * 2); for (const [y, g, s] of cans) { y.rotation.y = s * w * 0.5; g.rotation.x = 0.45 + Math.sin(e * Math.PI * 4) * 0.15 * (e < 1 ? 1 : 0); } } }; // Play: the two cans sweep the stage, crossing and back
+    { const bg = new THREE.CylinderGeometry(0.55, 0.09, 2.2, 32, 12, true).rotateX(Math.PI / 2).translate(0, 0, 0.131 + 1.1), bp = bg.attributes.position, ca = [], c3 = new THREE.Color(col); // the beam: a soft cone that fades out along its length, so it shows no hard rim where it ends
+      for (let k = 0; k < bp.count; k++) { const u = (bp.getZ(k) - 0.131) / 2.2; ca.push(c3.r, c3.g, c3.b, 0.3 * Math.pow(1 - u, 1.6)); } bg.setAttribute('color', new THREE.Float32BufferAttribute(ca, 4));
+      const bm = o(bg, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide })); if (bm) bm.castShadow = bm.receiveShadow = false; } }
+  group.userData.canopy = { dur: 4, set: (e) => { const w = Math.sin(e * Math.PI * 2); for (const [y, g, s] of cans) { y.rotation.y = s * w * 0.5; g.rotation.x = 0.7 + Math.sin(e * Math.PI * 4) * 0.15 * (e < 1 ? 1 : 0); } } }; // Play: the two cans sweep the stage, crossing and back
 }
 DETAIL.stagelight = [{ k: 'glow', ko: '빛 색', en: 'Light colour', opts: [['warm', '웜', 'Warm'], ['blue', '블루', 'Blue'], ['red', '레드', 'Red']], def: 'warm' }];
 
