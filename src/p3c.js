@@ -6489,6 +6489,8 @@ function handKind() {
   if (box && S.look === 'powerstrip') return 'grip'; // a power strip: one hand round the middle of the bar
   if (box && (S.look === 'gadget' || S.look === 'case')) return 'palm'; // tiny things (a USB stick, a tracker tag, a key fob, an earbud case): laid on the open palm to be seen, not hidden in a fist
   if (box && S.look === 'oral' && S.style === 'case') return 'palm';
+  if (box && S.look === 'media') return 'palm';
+  if (box && S.look === 'wallet') return S.style === 'card' ? 'palm' : 'clutch'; // a card wallet on the open palm; a bifold or a coin purse in the hand // a disc, a case, a tape, a floppy: laid on the open palm
   if (box && S.look === 'game' && S.style === 'cardsH') return 'face'; // a hand of cards: held up in the palm, the faces to the eyes // a floss case: laid on the open palm
   if (box && S.look === 'perfume') return 'palm'; // a perfume: stood on the open palm, shown, not hidden in a fist
   if (box && S.look === 'swimring') return P.W - 2 * P.D >= Math.max(S.A.chestW, S.A.hipW) + 0.01 ? 'tube' : 'box'; // too small to go on: carried in front on both palms // a swim ring or a buoy: worn round the waist, both hands holding it up from underneath

@@ -283,7 +283,7 @@ function gameGeo(group, W, D, H) {
   const lathe = (pts, m, x, z, y = 0, seg = 32) => own(new THREE.LatheGeometry(pts.map(([r, h]) => new V2(r, h)), seg).translate(x, y, z), m);
   if (st === 'cardsH') { // five cards, A to 5, fanned from the corner pinched between thumb and fingers
     const cw = 0.063, ch = 0.088, suits = ['♠', '♥', '♣', '♦', '♠'], ranks = ['A', '2', '3', '4', '5'], back = cardBackMat();
-    for (let i = 0; i < 5; i++) { const a = deg(24 - i * 12), g = new THREE.Group(); g.position.set(0, 0.008, cz + 0.0008 * (i - 2) + 0.002); g.rotation.z = a; group.add(g); const m = meshIn(g); const geo = new RoundedBoxGeometry(cw, ch, 0.0003, 2, 0.0001); geo.translate(-cw * 0.28, ch / 2 - 0.006, 0); m(geo, [back, back, back, back, cardFaceMat(ranks[4 - i], suits[4 - i]), back]); }
+    for (let i = 0; i < 5; i++) { const a = deg(24 - i * 12), g = new THREE.Group(); g.position.set(0, 0.008, cz + 0.0008 * (i - 2) + 0.002); g.rotation.z = a; group.add(g); const m = meshIn(g); const face = (z, mat, flip) => { const sh = roundRect(cw, ch, 0.0035), geo = new THREE.ShapeGeometry(sh, 6), uv = geo.attributes.uv, ps = geo.attributes.position; for (let k = 0; k < ps.count; k++) uv.setXY(k, ps.getX(k) / cw + 0.5, ps.getY(k) / ch + 0.5); if (flip) geo.rotateY(Math.PI); geo.translate(-cw * 0.28, ch / 2 - 0.006, z); m(geo, mat); }; face(0.00016, cardFaceMat(ranks[4 - i], suits[4 - i]), false); face(-0.00016, back, true); } // a card with its corners rounded (3.5 mm), face and back
     return;
   }
   if (st === 'cardsB') { // a tuck box: the deck inside, a flap tucked in at the top, the back design printed on it
@@ -295,7 +295,7 @@ function gameGeo(group, W, D, H) {
     const r = 0.0195, t = 0.0033, cols = [mats.foam, wht, blk, mats.foam], ns = [14, 9, 6, 11], pos = [[-0.024, -0.012], [0.02, -0.014], [-0.002, 0.022], [0.04, 0.022]];
     const edge = (base) => { const m = base.clone(); m.color = base.color; m.map = gTex(256, 16, (x, w, h) => { x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h); x.fillStyle = base === wht ? '#c95b2c' : '#f4f2ec'; for (let i = 0; i < 6; i++) x.fillRect(i * w / 6 + 6, 0, w / 12, h); }); m.color = base.color; return m; };
     const top = (base) => { const m = base.clone(); m.color = base.color; m.map = gTex(128, 128, (x, w, h) => { x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h); x.fillStyle = '#e8e6e0'; x.beginPath(); x.arc(64, 64, 36, 0, 7); x.fill(); x.strokeStyle = '#ffffff'; x.lineWidth = 3; x.setLineDash([10, 8]); x.beginPath(); x.arc(64, 64, 44, 0, 7); x.stroke(); }); return m; };
-    pos.forEach(([x, z], k) => { const mT = top(cols[k]), sp = cols[k] === wht ? mats.foam : wht; for (let i = 0; i < ns[k]; i++) { const cx = x + Math.sin(i * 2.3) * 0.0006, cy = t / 2 + i * t; own(new THREE.CylinderGeometry(r, r, t, 36).translate(cx, cy, cz + z), [cols[k], mT, mT]); for (let j = 0; j < 6; j++) { const a = i * 0.7 + (j * Math.PI) / 3; own(new THREE.BoxGeometry(0.0065, t * 1.002, 0.0006).rotateY(-a + Math.PI / 2).translate(cx + Math.cos(a) * (r - 0.00025), cy, cz + z + Math.sin(a) * (r - 0.00025)), sp); } } }); // the edge spots: inserts of the other colour set into the rim
+    pos.forEach(([x, z], k) => { const mT = top(cols[k]), sp = cols[k] === wht ? mats.foam : wht; for (let i = 0; i < ns[k]; i++) { const cx = x + Math.sin(i * 2.3) * 0.0006, cy = t / 2 + i * t; { const e = 0.0007, pr = [[0, 0], [r - e, 0]]; for (let q = 1; q <= 4; q++) { const a = -Math.PI / 2 + (q / 4) * (Math.PI / 2); pr.push([r - e + Math.cos(a) * e, e + Math.sin(a) * e]); } pr.push([r, t - e]); for (let q = 1; q <= 4; q++) { const a = (q / 4) * (Math.PI / 2); pr.push([r - e + Math.cos(a) * e, t - e + Math.sin(a) * e]); } pr.push([0, t]); own(new THREE.LatheGeometry(pr.map(([a, b]) => new THREE.Vector2(a, b)), 40).translate(cx, cy - t / 2, cz + z), cols[k]); own(new THREE.CircleGeometry(r - e, 40).rotateX(-Math.PI / 2).translate(cx, cy + t / 2 + 0.00002, cz + z), mT); } for (let j = 0; j < 6; j++) { const a = i * 0.7 + (j * Math.PI) / 3; own(new THREE.BoxGeometry(0.0065, t * 0.55, 0.0006).rotateY(-a + Math.PI / 2).translate(cx + Math.cos(a) * (r - 0.00025), cy, cz + z + Math.sin(a) * (r - 0.00025)), sp); } } }); // the edge spots: inserts of the other colour set into the rim
     return;
   }
   if (st === 'coin') { // a heavy poker coin: a steel disc, a raised rim, a recessed centre inlay in the product colour, ridges round the edge
@@ -350,3 +350,80 @@ function gameGeo(group, W, D, H) {
   }
 }
 NEWK.add('game'); NEWGEO.game = gameGeo;
+/* music and old storage media, after real ones (no brands): an album package (a hard photobook box, its lid lifting off on Play to show the photobook and the disc tray),
+   a CD jewel case (clear shell, black tray, the booklet behind the lid, hinge pegs), a CD (printed label side up, the clear hub, an iridescent data side), an 8 cm mini CD,
+   a VHS tape (its two windows showing the reels, the label on the spine, the flap at the front), and a 3.5" floppy (the steel shutter, the label, the write-protect tab) */
+function mediaGeo(group, W, D, H) {
+  const own = meshIn(group), rb = xRB(own), st = S.style || 'cd', cz = -D / 2, blk = new THREE.MeshStandardMaterial({ color: 0x1c1c1e, roughness: 0.45 }), wht = new THREE.MeshStandardMaterial({ color: 0xf3f2ee, roughness: 0.5 }), steel = new THREE.MeshStandardMaterial({ color: 0xc9ccd0, metalness: 0.8, roughness: 0.25 }), clear = new THREE.MeshPhysicalMaterial({ color: 0xf2f6f8, transparent: true, opacity: 0.28, roughness: 0.05, depthWrite: false });
+  const label = (w, h, lines = 3) => new THREE.MeshStandardMaterial({ roughness: 0.6, map: gTex(256, Math.round(256 * h / w), (x, cw, ch) => { x.fillStyle = '#f7f5ef'; x.fillRect(0, 0, cw, ch); x.fillStyle = '#3a3a3c'; for (let i = 0; i < lines; i++) x.fillRect(cw * 0.1, ch * (0.22 + i * 0.22), cw * (0.75 - i * 0.18), ch * 0.08); }) });
+  const disc = (R, y, flip) => { // a disc lying flat: the printed label (product colour) on top, the hole, the clear hub ring, the rainbow data side below
+    const hole = 0.0075, sh = new THREE.Shape(); sh.absarc(0, 0, R, 0, Math.PI * 2); const hp = new THREE.Path(); hp.absarc(0, 0, hole, 0, Math.PI * 2, true); sh.holes.push(hp);
+    const g = new THREE.ExtrudeGeometry(sh, { depth: 0.0012, bevelEnabled: false, curveSegments: 64 }).rotateX(-Math.PI / 2).translate(0, y, cz);
+    const data = new THREE.MeshPhysicalMaterial({ color: 0xd8dde2, metalness: 1, roughness: 0.08, iridescence: 1, iridescenceIOR: 1.6, iridescenceThicknessRange: [200, 800] });
+    own(g, [data, data]); const top = new THREE.RingGeometry(0.0115, R - 0.0008, 64).rotateX(-Math.PI / 2).translate(0, y + 0.00125, cz); own(top, mats.foam); own(new THREE.RingGeometry(0.0115, R * 0.62, 64).rotateX(-Math.PI / 2).translate(0, y + 0.0013, cz), new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.5, transparent: true, opacity: 0 })); // the label print
+    const tl = new THREE.Mesh(new THREE.PlaneGeometry(R * 0.7, R * 0.16).rotateX(-Math.PI / 2).translate(0, y + 0.0013, cz - R * 0.45), wht); group.add(tl); // a title strip on the label
+    own(new THREE.RingGeometry(hole, 0.0115, 48).rotateX(-Math.PI / 2).translate(0, y + 0.00125, cz), clear); };
+  if (st === 'cd') { disc(W / 2, 0, false); return; }
+  if (st === 'mini') { disc(W / 2, 0, false); return; }
+  if (st === 'jewel') { // lying on its back, the lid up: the booklet cover seen through the clear lid
+    rb(W, H * 0.45, D, 0, H * 0.225, cz, blk, 0.001); // the black tray
+    own(new THREE.BoxGeometry(W - 0.002, H * 0.5, D - 0.004).translate(0.001, H * 0.72, cz), clear); // the clear lid
+    own(new THREE.PlaneGeometry(D - 0.012, D - 0.008).rotateX(-Math.PI / 2).translate(0.004, H * 0.98, cz), mats.foam); own(new THREE.PlaneGeometry((D - 0.012) * 0.7, 0.006).rotateX(-Math.PI / 2).translate(0.004, H * 0.985, cz - D * 0.3), wht); // the booklet's cover, a title
+    for (const s of [-1, 1]) own(new THREE.CylinderGeometry(0.002, 0.002, 0.012, 10).rotateX(Math.PI / 2).translate(-W / 2 + 0.002, H * 0.5, cz + s * (D / 2 - 0.012)), clear); // the hinge pegs
+    own(new THREE.BoxGeometry(0.006, H * 0.45, D).translate(-W / 2 + 0.003, H * 0.225, cz), mats.foam); return; } // the printed spine
+  if (st === 'album') { // a photobook box: base in white, the lid in the product colour lifting off on Play
+    rb(W - 0.003, H * 0.9, D - 0.003, 0, H * 0.45, cz, wht, 0.002); const lid = new THREE.Group(); group.add(lid); const lo = meshIn(lid), lrb = xRB(lo);
+    lrb(W, H * 0.55, D, 0, H - H * 0.275, cz, mats.foam, 0.002); lo(new THREE.PlaneGeometry(W * 0.6, D * 0.06).rotateX(-Math.PI / 2).translate(0, H + 0.0003, cz - D * 0.3), wht); lo(new THREE.PlaneGeometry(W * 0.35, D * 0.025).rotateX(-Math.PI / 2).translate(0, H + 0.0003, cz - D * 0.22), wht); lo(new THREE.CircleGeometry(W * 0.22, 40).rotateX(-Math.PI / 2).translate(0, H + 0.0003, cz + D * 0.12), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4, transparent: true, opacity: 0.35 }));
+    rb(W - 0.016, H * 0.6, D - 0.016, 0, H * 0.3 + 0.002, cz, new THREE.MeshStandardMaterial({ color: 0xe9e4da, roughness: 0.7 }), 0.002); // the photobook inside
+    group.userData.canopy = { set: (e) => { lid.position.set(e * W * 0.15, e * H * 1.6, e * D * 0.2); lid.rotation.z = -e * 0.25; }, dur: 1 }; return; }
+  if (st === 'vhs') { // lying flat, label side up
+    rb(W, H, D, 0, H / 2, cz, blk, 0.0015); own(new THREE.PlaneGeometry(W * 0.62, D * 0.42).rotateX(-Math.PI / 2).translate(0, H + 0.0003, cz + D * 0.12), label(W * 0.62, D * 0.42));
+    for (const s of [-1, 1]) { own(new THREE.PlaneGeometry(W * 0.22, D * 0.22).rotateX(-Math.PI / 2).translate(s * W * 0.24, H + 0.0004, cz - D * 0.22), new THREE.MeshStandardMaterial({ color: 0x40362e, roughness: 0.3 })); own(new THREE.CircleGeometry(D * 0.08, 24).rotateX(-Math.PI / 2).translate(s * W * 0.24, H + 0.0005, cz - D * 0.22), wht); } // the reel windows, the hubs
+    own(new THREE.PlaneGeometry(W * 0.75, H * 0.6).translate(0, H / 2, 0.0003), mats.foam); // the spine label (the front edge, toward the person)
+    own(new THREE.PlaneGeometry(W * 0.7, H * 0.5).rotateY(Math.PI).translate(0, H / 2, -D - 0.0003), new THREE.MeshStandardMaterial({ color: 0x111112, roughness: 0.25 })); return; } // the flap over the tape
+  // a 3.5" floppy, lying flat
+  rb(W, H, D, 0, H / 2, cz, mats.foam, 0.0008); own(new THREE.PlaneGeometry(W * 0.4, D * 0.36).rotateX(-Math.PI / 2).translate(-W * 0.04, H + 0.0004, cz - D / 2 + D * 0.18), steel); own(new THREE.PlaneGeometry(W * 0.12, D * 0.22).rotateX(-Math.PI / 2).translate(W * 0.04, H + 0.0006, cz - D / 2 + D * 0.15), new THREE.MeshStandardMaterial({ color: 0x5c6066, metalness: 0.6 })); // the sliding steel shutter, its window
+  own(new THREE.PlaneGeometry(W * 0.74, D * 0.5).rotateX(-Math.PI / 2).translate(0, H + 0.0004, cz + D * 0.2), label(W * 0.74, D * 0.5, 2)); own(new THREE.PlaneGeometry(0.004, 0.006).rotateX(-Math.PI / 2).translate(W / 2 - 0.006, H + 0.0004, cz + D / 2 - 0.007), blk); // the label, the write-protect hole
+  own(new THREE.CircleGeometry(0.0013, 4).rotateX(-Math.PI / 2).translate(-W / 2 + 0.005, H + 0.0004, cz + D / 2 - 0.005), blk);
+}
+NEWK.add('media'); NEWGEO.media = mediaGeo;
+/* a film projector (16 mm style, after real ones): the body on a base, the lens barrel ahead, a supply reel up front and a take-up reel behind on their arms, the film running down
+   through the gate between them, knobs and a cooling grille; the reels turn on Play */
+function filmprojGeo(group, W, D, H) {
+  const own = meshIn(group), rb = xRB(own), cz = -D / 2, blk = new THREE.MeshStandardMaterial({ color: 0x232426, roughness: 0.4 }), steel = new THREE.MeshStandardMaterial({ color: 0xc4c7cb, metalness: 0.8, roughness: 0.25 }), film = new THREE.MeshStandardMaterial({ color: 0x2a1f18, roughness: 0.5, side: THREE.DoubleSide });
+  const bh = H * 0.42, bw = W * 0.34; rb(W * 0.55, 0.02, D, 0, 0.01, cz, blk, 0.004); rb(bw, bh, D * 0.8, 0, 0.02 + bh / 2, cz, mats.foam, 0.012); // the base, the body
+  own(new THREE.CylinderGeometry(0.028, 0.03, D * 0.26, 28).rotateX(Math.PI / 2).translate(0, 0.02 + bh * 0.55, cz + D * 0.4 + D * 0.1), steel); own(new THREE.CylinderGeometry(0.022, 0.022, 0.004, 28).rotateX(Math.PI / 2).translate(0, 0.02 + bh * 0.55, cz + D * 0.4 + D * 0.23), new THREE.MeshPhysicalMaterial({ color: 0x0d1520, roughness: 0.05, clearcoat: 1 })); // the lens barrel, its glass
+  for (let i = 0; i < 6; i++) own(new THREE.BoxGeometry(0.002, bh * 0.45, 0.004).translate(-bw / 2 - 0.001, 0.02 + bh * 0.55, cz - D * 0.25 + i * 0.012), blk); // the grille slots on the side
+  for (const [y, z] of [[0.02 + bh * 0.25, cz + D * 0.2], [0.02 + bh * 0.25, cz - D * 0.1]]) own(new THREE.CylinderGeometry(0.009, 0.009, 0.012, 16).rotateZ(Math.PI / 2).translate(bw / 2 + 0.006, y, z), blk); // knobs
+  const R = Math.min(H * 0.27, D * 0.36), reels = [], yr = 0.02 + bh + R + 0.02;
+  for (const [z, s] of [[cz + D * 0.28, 1], [cz - D * 0.28, -1]]) { own(new THREE.CylinderGeometry(0.006, 0.008, yr - 0.02 - bh + 0.01, 10).translate(-0.02, 0.02 + bh + (yr - 0.02 - bh) / 2, z - s * 0.01).rotateX(0), steel); // the reel arm
+    const g = new THREE.Group(); g.position.set(-0.012, yr, z); group.add(g); const o = meshIn(g); o(new THREE.CylinderGeometry(R * 0.72, R * 0.72, 0.012, 48).rotateZ(Math.PI / 2), film); for (const sx of [-1, 1]) { o(new THREE.TorusGeometry(R - 0.002, 0.0025, 8, 64).rotateY(Math.PI / 2).translate(sx * 0.008, 0, 0), steel); for (let k = 0; k < 3; k++) o(new THREE.BoxGeometry(0.002, R * 1.9, 0.012).rotateX((k * Math.PI) / 3).translate(sx * 0.008, 0, 0), steel); } o(new THREE.CylinderGeometry(0.012, 0.012, 0.024, 16).rotateZ(Math.PI / 2), blk); reels.push(g); } // a reel: two flanges with spokes, the film wound on it
+  const path = new THREE.CatmullRomCurve3([new V3(-0.012, yr - R * 0.72, cz + D * 0.28), new V3(-0.012, 0.02 + bh * 0.85, cz + D * 0.12), new V3(-0.012, 0.02 + bh * 0.55, cz + D * 0.34), new V3(-0.012, 0.02 + bh * 0.3, cz + D * 0.1), new V3(-0.012, 0.02 + bh * 0.6, cz - D * 0.2), new V3(-0.012, yr - R * 0.72, cz - D * 0.28)]);
+  own(new THREE.TubeGeometry(path, 60, 0.004, 4), film); // the film's path through the gate
+  for (const c of group.children) { if (c.isMesh) c.geometry.translate(0, 0, -cz).rotateY(Math.PI).translate(0, 0, cz); else { c.position.z = 2 * cz - c.position.z; c.rotation.y += Math.PI; } } // turned round: the lens points away from the person, the light thrown ahead of them
+  group.userData.canopy = { set: (e) => { reels.forEach((g, i) => { g.rotation.x = -e * 14 * (i ? 1.2 : 1); }); }, dur: 4 };
+}
+NEWK.add('filmproj'); NEWGEO.filmproj = filmprojGeo;
+/* wallets, after real ones: a card wallet (a flat leather sleeve, two card slots a side with cards' edges showing, stitched round), a bifold (folded at the spine, the fold rounded,
+   stitched edges, bills and cards peeking from the top when it's opened on Play), a coin purse (a soft rounded pouch under a kiss-lock frame with two ball clasps) */
+function walletGeo(group, W, D, H) {
+  const own = meshIn(group), rb = xRB(own), st = S.style || 'bifold', cz = -D / 2, stitch = new THREE.MeshStandardMaterial({ color: 0xf1e6d2, roughness: 0.7 }), steel = new THREE.MeshStandardMaterial({ color: 0xd2d4d7, metalness: 0.85, roughness: 0.2 });
+  const cardCols = [0xe7e9ec, 0x2b5f8a, 0xc9a24a, 0x3c3c3e];
+  const seam = (w, h, y0, z, inset = 0.003) => { for (const [x0, x1, y] of [[-w / 2 + inset, w / 2 - inset, y0 + inset], [-w / 2 + inset, w / 2 - inset, y0 + h - inset]]) { const n = Math.floor((x1 - x0) / 0.004); for (let i = 0; i < n; i++) own(new THREE.BoxGeometry(0.0022, 0.0005, 0.0003).translate(x0 + 0.002 + i * 0.004, y, z), stitch); } for (const x of [-w / 2 + inset, w / 2 - inset]) { const n = Math.floor((h - 2 * inset) / 0.004); for (let i = 0; i < n; i++) own(new THREE.BoxGeometry(0.0005, 0.0022, 0.0003).translate(x, y0 + inset + 0.002 + i * 0.004, z), stitch); } }; // saddle stitching round a face
+  if (st === 'card') {
+    rb(W, H, D, 0, H / 2, cz, mats.foam, 0.003); for (const s of [1, -1]) { const zf = s > 0 ? 0.0002 : -D - 0.0002; for (let k = 0; k < 2; k++) { const yt = H - 0.012 - k * 0.012; rb(W - 0.006, 0.0008, 0.0006, 0, yt, zf - s * 0.0001, new THREE.MeshStandardMaterial({ color: mats.foam.color.clone().multiplyScalar(0.8), roughness: 0.6 }), 0.0002); own(new THREE.BoxGeometry(W * 0.62, 0.006, 0.0005).translate(-W * 0.06 + k * 0.004, yt + 0.003, zf - s * 0.0006), new THREE.MeshStandardMaterial({ color: cardCols[k + (s < 0 ? 2 : 0)], roughness: 0.3 })); } seam(W, H, 0, zf + s * 0.0002); } // two slots a side, a card in each, the stitching
+    return; }
+  if (st === 'coin') { // a rounded pouch under a steel kiss-lock frame
+    const fh = H * 0.82, g = new THREE.SphereGeometry(0.5, 40, 24); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); p.setY(i, y < 0 ? y * 0.95 : y * 0.6); } g.computeVertexNormals(); own(g.scale(W, fh * 1.1, D).translate(0, fh * 0.55, cz), mats.foam);
+    const arc = new THREE.EllipseCurve(0, fh * 0.62, W * 0.47, fh * 0.42, Math.PI * 0.02, Math.PI * 0.98).getPoints(30).map((q) => new V3(q.x, q.y, cz)); own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(arc), 40, 0.0028, 8), steel); // the frame's arch over the mouth
+    for (const s of [-1, 1]) own(new THREE.SphereGeometry(0.005, 16, 12).translate(s * 0.0045, fh * 0.62 + fh * 0.42 + 0.004, cz), steel); // the two ball clasps
+    for (const s of [-1, 1]) own(new THREE.CylinderGeometry(0.003, 0.003, 0.006, 12).rotateZ(Math.PI / 2).translate(s * W * 0.47, fh * 0.64, cz), steel); return; } // the hinges at the ends
+  // the bifold, closed: two leaves with a rounded spine on the left; Play opens it
+  const t = D / 2, leaf = (m) => { const g = new THREE.Group(); group.add(g); const o = meshIn(g), r2 = xRB(o); r2(W, H, t, W / 2, H / 2, -t / 2, mats.foam, 0.003); return { g, o }; };
+  const back = leaf(), front = leaf(); back.g.position.set(-W / 2, 0, cz - t / 2); front.g.position.set(-W / 2, 0, cz + t / 2); back.g.rotation.y = 0; front.g.rotation.y = 0;
+  own(new THREE.CylinderGeometry(D / 2, D / 2, H - 0.004, 20, 1, false, Math.PI, Math.PI).translate(-W / 2, H / 2, cz), mats.foam); // the rounded spine
+  { const z = 0.0002, n = Math.floor((W - 0.008) / 0.004); for (let i = 0; i < n; i++) { front.o(new THREE.BoxGeometry(0.0022, 0.0005, 0.0003).translate(0.006 + i * 0.004, H - 0.003, z), stitch); front.o(new THREE.BoxGeometry(0.0022, 0.0005, 0.0003).translate(0.006 + i * 0.004, 0.003, z), stitch); } for (let i = 0; i < Math.floor((H - 0.008) / 0.004); i++) front.o(new THREE.BoxGeometry(0.0005, 0.0022, 0.0003).translate(W - 0.003, 0.006 + i * 0.004, z), stitch); } // the stitched edges on its face
+  for (let k = 0; k < 3; k++) back.o(new THREE.BoxGeometry(W * 0.5, 0.006, 0.0008).translate(W * 0.45 - k * 0.002, H - 0.008 - k * 0.012, t / 2 + 0.0005 - t), new THREE.MeshStandardMaterial({ color: cardCols[k], roughness: 0.3 })); back.o(new THREE.BoxGeometry(W - 0.012, H * 0.7, 0.001).translate(W / 2, H * 0.55, -t / 2 + 0.0002), new THREE.MeshStandardMaterial({ color: 0xd9dccd, roughness: 0.8 })); // cards in the slots, the bills (shown when open)
+  group.userData.canopy = { set: (e) => { front.g.rotation.y = -e * 2.6; }, dur: 0.8 };
+}
+NEWK.add('wallet'); NEWGEO.wallet = walletGeo;
