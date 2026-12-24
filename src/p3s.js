@@ -664,7 +664,7 @@ function retrieverGeo(group, W, D, H) {
   const ZV = new V(), EAR = new V(0.068, 0.036, 0.009), ears = [-1, 1].map((s) => ({ a: P(418, 106, s * 0.075), b: P(436, 170, s * 0.072) }));
   const parts = (x, y, z) => {
     let b = trunk(x, y, z);
-    for (const L of legs) { let d = 1e9; for (const [a, c, ra, rb] of L.segs) d = sdSmin(d, sdCone(x, y, z, a, c, ra, rb), 0.04);
+    for (const L of legs) { let d = 1e9; for (const [a, c, ra, rb] of L.segs) d = sdSmin(d, sdCone(x, y, z, a, c, ra, rb), 0.008); // the segments meet end to end at the same radius: only a hairline blend, so no swelling at the elbow or the wrist
       if (L.thigh) d = sdSmin(d, sdEll(x, y, z, L.thigh[0], L.thigh[1]), 0.04);
       if (L.hock) d = sdSmin(d, sdEll(x, y, z, L.hock, new V(0.016, 0.02, 0.015)), 0.012);
       const Q = L.paw; let pw = sdEll(x, y, z, Q, new V(0.036, 0.02, 0.03)); for (const t of [-0.75, -0.25, 0.25, 0.75]) pw = sdSmin(pw, sdEll(x, y, z, Q.clone().add(new V(0.028 - 0.008 * Math.abs(t), -0.004, t * 0.025)), new V(0.015, 0.015, 0.012)), 0.006);

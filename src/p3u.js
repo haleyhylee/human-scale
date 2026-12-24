@@ -2137,9 +2137,10 @@ function fmaskGeo(group, W, D, H) {
       return [X, Y, Z, a]; };
   const SJ = new Array(NV + 1).fill(0);
   if (sty !== 'kf') { for (let j = 0; j <= NV; j++) { let sj = 0; const hits = (q) => { for (let i = 0; i <= NU; i++) { const [X, Y, Z, a] = ptAt(i, j, q); if (a < 0.82 && inside(X, Y, Z - 0.003)) return true; } return false; }; while (sj < 0.03 && hits(sj)) sj += 0.0005; SJ[j] = sj; }
-    for (let it = 0; it < 10; it++) { const c = SJ.slice(); for (let j = 0; j <= NV; j++) { const l = c[Math.max(0, j - 1)], r = c[Math.min(NV, j + 1)]; SJ[j] = Math.max(c[j], (l + 2 * c[j] + r) / 4); } } } // a stiff shell: each row stands off the face as a whole (never dented by the lips or the chin), the offsets eased from row to row
+    for (let it = 0; it < 10; it++) { const c = SJ.slice(); for (let j = 0; j <= NV; j++) { const l = c[Math.max(0, j - 1)], r = c[Math.min(NV, j + 1)]; SJ[j] = Math.max(c[j], (l + 2 * c[j] + r) / 4); } }
+    for (let j = 0; j <= NV; j++) { const t = clamp(j / NV / 0.4, 0, 1); SJ[j] *= t * t * (3 - 2 * t); } } // the nose wire: the top edge pinched onto the bridge of the nose, the shell easing out from it toward the mouth // a stiff shell: each row stands off the face as a whole (never dented by the lips or the chin), the offsets eased from row to row
   for (let j = 0; j <= NV; j++) for (let i = 0; i <= NU; i++) { let [X, Y, Z, a] = ptAt(i, j, SJ[j]);
-      if (sty === 'kf' || a >= 0.82) { let k = 0; while (k < 40 && inside(X, Y, Z - 0.0025)) { const d = Math.hypot(X, Z - zc0) || 1; X += X / d * 0.001; Z += (Z - zc0) / d * 0.001; k++; } } // only its sealed edges rest on the cheeks
+      if (sty === 'kf' || a >= 0.82 || j < NV * 0.4) { let k = 0; while (k < 40 && inside(X, Y, Z - 0.0025)) { const d = Math.hypot(X, Z - zc0) || 1; X += X / d * 0.001; Z += (Z - zc0) / d * 0.001; k++; } } // only its sealed edges rest on the cheeks
       P.push(new V3(X, Y, Z)); pos.push(X, Y, Z); }
   for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const a = j * (NU + 1) + i, b = a + 1, c = a + NU + 1, d = c + 1; idx.push(a, b, c, b, d, c); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
