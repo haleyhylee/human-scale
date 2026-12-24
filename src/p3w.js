@@ -329,3 +329,20 @@ DETAIL.tcone = [];
 
 NEWK.add('binwall'); NEWK.add('toolbox'); NEWK.add('firstaid'); NEWK.add('tcone');
 Object.assign(NEWGEO, { binwall: binwallGeo, toolbox: toolboxGeo, firstaid: firstaidGeo, tcone: tconeGeo });
+/* an open wastebasket for a room: no lid, no pedal; a slightly tapered round or square body with a rolled rim, a grip slot each side,
+   the bin bag folded down over the rim, a crumpled sheet or two inside */
+function openBinGeo(group, W, D, H) {
+  const own = meshIn(group), sq = dv('form') === 'cube', cz = -D / 2, V2 = THREE.Vector2, t = 0.004, tp = 0.86, bag = new THREE.MeshStandardMaterial({ color: 0xe9eaec, roughness: 0.6, side: THREE.DoubleSide, transparent: true, opacity: 0.92 }), dk = new THREE.MeshStandardMaterial({ color: 0x2a2b2d, roughness: 0.9, side: THREE.DoubleSide });
+  const ring = (w, d, y, r) => { const n = 64, pts = []; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); if (sq) { const e = 0.18, x = Math.sign(c) * Math.pow(Math.abs(c), e), z = Math.sign(s) * Math.pow(Math.abs(s), e); pts.push(new V3(x * w / 2, y, cz + z * d / 2)); } else pts.push(new V3(c * w / 2, y, cz + s * d / 2)); } return pts; };
+  const skin = (rings, m, side) => { const n = rings[0].length, pos = [], idx = []; for (const r of rings) for (const p of r) pos.push(p.x, p.y, p.z); for (let i = 0; i < rings.length - 1; i++) for (let j = 0; j < n; j++) { const a = i * n + j, b = i * n + (j + 1) % n, c = a + n, d = b + n; idx.push(a, c, b, b, c, d); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); const mm = m.clone ? m.clone() : m; mm.side = side || THREE.DoubleSide; return own(g, mm); };
+  const lvl = []; for (let k = 0; k <= 12; k++) { const y = 0.008 + (H - 0.02) * k / 12, f = tp + (1 - tp) * k / 12; lvl.push(ring(W * f - 0.006, D * f - 0.006, y, 0)); } skin(lvl, mats.foam); // the walls, tapering in to the foot
+  { const fp = ring(W * tp - 0.008, D * tp - 0.008, 0, 0), sh = new THREE.Shape(fp.map((p) => new V2(p.x, -(p.z - cz)))); own(new THREE.ShapeGeometry(sh).rotateX(-Math.PI / 2).translate(0, 0.008, cz), mats.foam); } // the floor
+  skin([ring(W - 0.002, D - 0.002, H - 0.01, 0), ring(W + 0.008, D + 0.008, H - 0.004, 0), ring(W + 0.008, D + 0.008, H - 0.022, 0), ring(W - 0.006, D - 0.006, H - 0.03, 0)], mats.foam); // the rolled rim
+  const bl = []; for (let k = 0; k <= 8; k++) { const y = 0.03 + (H - 0.04) * k / 8, f = tp + (1 - tp) * (y / H); bl.push(ring(W * f - 0.02, D * f - 0.02, y, 0)); } skin(bl, bag); // the bag lining the inside
+  { const fold = [ring(W - 0.012, D - 0.012, H - 0.006, 0), ring(W + 0.012, D + 0.012, H + 0.002, 0), ring(W + 0.016, D + 0.016, H - 0.05, 0), ring(W + 0.014, D + 0.014, H - 0.075, 0)]; for (let j = 0; j < fold[3].length; j++) fold[3][j].y += Math.sin(j * 0.39) * 0.006 + Math.sin(j * 0.98) * 0.003; skin(fold, bag); } // folded down over the rim, its hem uneven
+  own(new THREE.CylinderGeometry(W * tp / 2 - 0.022, W * tp / 2 - 0.022, 0.004, 40).scale(1, 1, D / W).translate(0, 0.034, cz), dk); // the dark bottom
+  for (const [x, z, r] of [[-0.04, -0.03, 0.05], [0.05, 0.04, 0.042]]) { const g = new THREE.IcosahedronGeometry(Math.min(r, W * 0.18), 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const k = 1 + Math.sin(i * 12.9898) * 0.22; p.setXYZ(i, p.getX(i) * k, p.getY(i) * k * 0.85, p.getZ(i) * k); } g.computeVertexNormals(); own(g.translate(x * W / 0.3, 0.07, cz + z * D / 0.3), new THREE.MeshStandardMaterial({ color: 0xf2f1ec, roughness: 0.9, flatShading: true })); } // crumpled paper
+  for (const sx of [-1, 1]) own(new RoundedBoxGeometry(0.006, 0.026, D * 0.3, 2, 0.003).translate(sx * (W / 2 - 0.004), H - 0.06, cz), dk); // the grip slots
+  group.userData.ctrlPt = new V3(0, H, cz);
+}
+BIN_STYLE.openbin = openBinGeo;
