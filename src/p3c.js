@@ -5352,33 +5352,64 @@ function carseatGeo(group, W, D, H, M) {
     for (const s of [-1, 1]) { rb(0.035, 0.03, D + 0.1, s * W * 0.3, 0.015, -D / 2, fm, 0.005); for (const z of [-0.08, -D + 0.12]) { const h = Math.max(0.01, H - 0.15 - 0.03); rb(0.04, h, 0.05, s * W * 0.3, 0.03 + h / 2, z, fm, 0.005); } }
     return;
   }
-  const dy = 0.2, dz0 = -D - 0.08, dz1 = 0.54; rb(W + 0.14, 0.05, dz1 - dz0, 0, dy - 0.025, (dz0 + dz1) / 2, fm, 0.02); // the deck the feet rest on
-  for (const sx of [-1, 1]) for (const z of [dz0 + 0.13, dz1 - 0.1]) { own(new THREE.CylinderGeometry(0.11, 0.11, 0.07, 32).rotateZ(Math.PI / 2).translate(sx * (W / 2 + 0.11), 0.11, z), mats.tire || dark); own(new THREE.CylinderGeometry(0.05, 0.05, 0.072, 20).rotateZ(Math.PI / 2).translate(sx * (W / 2 + 0.11), 0.11, z), steel); }
-  own(new THREE.CylinderGeometry(0.03, 0.03, Math.max(0.01, H - 0.15 - dy), 20).translate(0, (dy + H - 0.15) / 2, sz), fm); // the seat post
-  const t1 = new V3(0, H + 0.3, f.piv.z + 0.14 + 0.32), t0 = new V3(0, dy, dz1 - 0.14), kn = new V3(0, t1.y - 0.07, 0); // the tiller: a nearly upright column from just behind the front wheels, then a short stem leaning back to a bar over the lap, where the seated hands rest on it
-  kn.z = Math.max(t1.z + 0.02, Math.min(t0.z, t0.z - Math.tan(deg(20)) * (kn.y - t0.y)));
-  const rod = (a, b, r0, r1, m) => { const l = a.distanceTo(b); own(new THREE.CylinderGeometry(r0, r1, l, 16).rotateX(Math.atan2(b.z - a.z, b.y - a.y)).translate(0, (a.y + b.y) / 2, (a.z + b.z) / 2), m); };
-  rod(t0, kn, 0.03, 0.036, fm); rod(kn, t1, 0.024, 0.03, fm); own(new THREE.SphereGeometry(0.03, 16, 12).translate(0, kn.y, kn.z), fm); // the column, the bend, the stem
-  rb(W * 0.5 + 0.1, 0.16, 0.05, 0, dy + 0.11, t0.z + 0.03, fm, 0.02); // the front shield over the column's foot
-  own(new THREE.CylinderGeometry(0.014, 0.014, 0.5, 16).rotateZ(Math.PI / 2).translate(0, t1.y, t1.z), dark);
-  rb(0.16, 0.06, 0.1, 0, t1.y + 0.02, t1.z + 0.02, dark, 0.02);
-  for (const sx of [-1, 1]) own(new THREE.CylinderGeometry(0.018, 0.018, 0.1, 16).rotateZ(Math.PI / 2).translate(sx * 0.2, t1.y, t1.z), mats.tire || dark); // the grips
-  { // lights, as on a senior's mobility scooter: a headlight in the front shield with amber indicators beside it, red tail lights and amber
-    // indicators on the rear bumper with reflectors, and on the tiller head a key, a battery gauge and a red hazard-warning button
-    const lens = (c, e = 0.6) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: e, roughness: 0.2 }), chrome = new THREE.MeshStandardMaterial({ color: 0xd9dcdf, metalness: 0.8, roughness: 0.25 });
-    const fz = t0.z + 0.03 + 0.026, hy = dy + 0.12; // the front shield's face
-    own(new THREE.CylinderGeometry(0.042, 0.042, 0.012, 32).rotateX(Math.PI / 2).translate(0, hy, fz + 0.004), chrome); own(new THREE.SphereGeometry(0.036, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 1, 0.45).rotateX(Math.PI / 2).translate(0, hy, fz + 0.01), lens(0xfff6dc, 0.9)); // the headlight
-    for (const sx of [-1, 1]) own(new RoundedBoxGeometry(0.05, 0.026, 0.014, 2, 0.006).translate(sx * (W * 0.25 + 0.02), hy, fz + 0.006), lens(0xffa21f)); // front indicators
-    const rz = dz0 - 0.006; rb(W + 0.1, 0.07, 0.04, 0, dy + 0.035, dz0 + 0.01, fm, 0.012); // the rear bumper
-    for (const sx of [-1, 1]) { own(new RoundedBoxGeometry(0.07, 0.035, 0.012, 2, 0.006).translate(sx * (W / 2 - 0.02), dy + 0.04, rz - 0.006), lens(0xd61f1f, 0.55)); // tail lights
-      own(new RoundedBoxGeometry(0.04, 0.035, 0.012, 2, 0.006).translate(sx * (W / 2 - 0.1), dy + 0.04, rz - 0.006), lens(0xffa21f)); // rear indicators
-      own(new THREE.CylinderGeometry(0.015, 0.015, 0.006, 20).rotateX(Math.PI / 2).translate(sx * (W / 2 - 0.2), dy + 0.04, rz - 0.004), new THREE.MeshStandardMaterial({ color: 0xb01010, roughness: 0.3, metalness: 0.2 })); } // reflectors
-    const cy = t1.y + 0.052, cz2 = t1.z + 0.02; // the console's top face
-    own(new THREE.CylinderGeometry(0.012, 0.012, 0.006, 3).translate(0.04, cy + 0.003, cz2 - 0.015), lens(0xe0241f, 0.5)); // hazard button (a red triangle)
-    own(new THREE.CylinderGeometry(0.008, 0.008, 0.008, 16).translate(-0.045, cy + 0.004, cz2 - 0.015), chrome); // the key
-    for (let i = 0; i < 5; i++) own(new THREE.BoxGeometry(0.008, 0.002, 0.012).translate(-0.016 + i * 0.009, cy + 0.001, cz2 + 0.02), lens(i < 1 ? 0xe03a1f : i < 3 ? 0xf2c21f : 0x34c759, 0.5)); // battery gauge
-    for (const sx of [-1, 1]) own(new RoundedBoxGeometry(0.03, 0.012, 0.02, 2, 0.004).translate(sx * 0.07, cy + 0.006, cz2 + 0.025), dark); // indicator switches
-  }
+  // a four-wheel mobility scooter as seniors ride them (~1.3 m long): a moulded rear body over the rear wheels and battery, a low rubber-matted
+  // floor, a front cowl round the front wheels with the headlight in its nose, the tiller rising from the cowl in a bellows boot to a console,
+  // a delta bar wrapping back to the grips, mirrors, a wire basket on the tiller; the seat on a swivel post with flip-up armrests
+  const dy = 0.2, BW = W + 0.08, zr = -0.5, rR = 0.13, zf = 0.44, fR = 0.12, topY = Math.min(0.31, H - 0.21);
+  const lens = (c, e = 0.6) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: e, roughness: 0.2 }), chrome = new THREE.MeshStandardMaterial({ color: 0xd9dcdf, metalness: 0.8, roughness: 0.25 }), rim = new THREE.MeshStandardMaterial({ color: 0xb9bdc2, metalness: 0.6, roughness: 0.35 }), wire = new THREE.MeshStandardMaterial({ color: 0x1c1d1f, roughness: 0.5, metalness: 0.4 });
+  const shell = (sh, w, m) => { const g = new THREE.ExtrudeGeometry(sh, { depth: w, bevelEnabled: true, bevelThickness: 0.035, bevelSize: 0.03, bevelSegments: 6, curveSegments: 24 }); g.rotateY(-Math.PI / 2).translate(w / 2, 0, 0); own(g, m); };
+  { const sh = new THREE.Shape(), b = 0.13, R = rR + 0.065; // the rear body: its side profile, the wheel arch cut from below, pushed out across the width
+    sh.moveTo(-0.21, b); sh.lineTo(-0.21, topY - 0.04); sh.quadraticCurveTo(-0.21, topY, -0.26, topY); sh.lineTo(-0.6, topY + 0.01); sh.quadraticCurveTo(-0.71, topY + 0.01, -0.72, topY - 0.07); sh.lineTo(-0.72, b); sh.lineTo(zr - R, b); sh.absarc(zr, b, R, Math.PI, 0, true); sh.lineTo(-0.21, b);
+    shell(sh, BW - 0.07, M); }
+  { const sh = new THREE.Shape(), b = 0.12, R = fR + 0.065, V2 = THREE.Vector2; // the front cowl round the front wheels, rising to the tiller's foot, the nose rounded down
+    sh.moveTo(0.24, b); sh.lineTo(0.24, 0.27); sh.splineThru([new V2(0.28, 0.34), new V2(0.39, 0.37), new V2(0.54, 0.35), new V2(0.64, 0.29), new V2(0.67, 0.2)]); sh.lineTo(0.66, b); sh.lineTo(zf + R, b); sh.absarc(zf, b, R, 0, Math.PI, false); sh.lineTo(0.24, b);
+    shell(sh, BW - 0.1, M); }
+  rb(BW - 0.12, 0.05, 0.5, 0, dy - 0.025, 0.02, dark, 0.015); // the floor
+  for (let i = 0; i < 9; i++) rb(BW - 0.18, 0.004, 0.012, 0, dy + 0.001, -0.18 + i * 0.045, mats.tire || dark, 0.002); // its rubber mat ribs
+  for (const sx of [-1, 1]) rb(0.03, 0.07, 0.46, sx * (BW / 2 - 0.05), dy - 0.06, 0.0, dark, 0.01); // the sills under it
+  const wheel = (x, z, r) => { const sx = Math.sign(x), t = mats.tire || dark;
+    own(new THREE.CylinderGeometry(r, r, 0.08, 32).rotateZ(Math.PI / 2).translate(x, r, z), t); own(new THREE.TorusGeometry(r - 0.01, 0.012, 8, 32).rotateY(Math.PI / 2).translate(x + sx * 0.04, r, z), t);
+    own(new THREE.CylinderGeometry(r * 0.6, r * 0.6, 0.084, 24).rotateZ(Math.PI / 2).translate(x, r, z), rim);
+    for (let i = 0; i < 5; i++) own(new THREE.BoxGeometry(0.006, r * 0.36, 0.026).translate(0, r * 0.33, 0).rotateX((i * 2 * Math.PI) / 5).translate(x + sx * 0.043, r, z), dark); // the rim's openings
+    own(new THREE.CylinderGeometry(0.024, 0.024, 0.09, 16).rotateZ(Math.PI / 2).translate(x, r, z), chrome); }; // the hub cap
+  for (const sx of [-1, 1]) { wheel(sx * (BW / 2 - 0.06), zr, rR); wheel(sx * (BW / 2 - 0.08), zf, fR); }
+  rb(BW + 0.02, 0.06, 0.05, 0, 0.16, -0.77, dark, 0.015); // the rear bumper
+  for (const sx of [-1, 1]) { own(cylAt(new V3(sx * 0.17, 0.14, -0.77), new V3(sx * 0.17, 0.05, -0.8), 0.01), wire); own(new THREE.CylinderGeometry(0.03, 0.03, 0.02, 16).rotateZ(Math.PI / 2).translate(sx * 0.17, 0.03, -0.8), mats.tire || dark); } // anti-tip wheels
+  own(new THREE.CylinderGeometry(0.06, 0.06, 0.03, 24).translate(0, topY + 0.045, sz), dark); own(new THREE.CylinderGeometry(0.03, 0.03, Math.max(0.01, H - 0.15 - topY - 0.05), 20).translate(0, (topY + 0.05 + H - 0.15) / 2, sz), steel); // the swivel collar and the seat post
+  for (const sx of [-1, 1]) { const ax = sx * (W / 2 + 0.035); rb(0.065, 0.035, 0.3, ax, H + 0.19, sz + 0.03, dark, 0.015); // flip-up armrests
+    own(cylAt(new V3(ax, H + 0.175, sz - 0.1), new V3(ax, H - 0.1, sz - 0.15), 0.012), steel); own(cylAt(new V3(ax, H - 0.1, sz - 0.15), new V3(sx * (W / 2 - 0.06), H - 0.1, sz - 0.15), 0.012), steel); }
+  const t1 = new V3(0, H + 0.3, f.piv.z + 0.14 + 0.32), t0 = new V3(0, 0.36, 0.36), th = new V3(0, t1.y - 0.06, 0); // the tiller: from the cowl, leaning back ~18°, to the console; the delta bar back to the grips
+  th.z = Math.max(t1.z + 0.1, t0.z - Math.tan(deg(18)) * (th.y - t0.y));
+  const rod = (a, b, r0, r1, m) => own(cylAt(a, b, r0, r1, 20), m), along = (u) => t0.clone().lerp(th, u), colZ = (y) => t0.z + ((th.z - t0.z) * (y - t0.y)) / (th.y - t0.y);
+  rod(t0, along(0.38), 0.05, 0.05, dark); for (let i = 0; i < 8; i++) { const p = along(0.03 + i * 0.045), q = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.01, 8, 24), dark); q.position.copy(p); q.quaternion.setFromUnitVectors(new V3(0, 0, 1), th.clone().sub(t0).normalize()); q.castShadow = true; group.add(q); } // the bellows boot
+  rod(along(0.36), th, 0.042, 0.036, M); // the column shroud
+  const cg = new THREE.Group(); cg.position.copy(th); cg.rotation.x = -0.35; group.add(cg); const co = meshIn(cg), crb = (w, h, d, x, y, z, m, r = 0.02) => co(new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2, h / 2, d / 2) * 0.98).translate(x, y, z), m);
+  crb(0.24, 0.09, 0.15, 0, 0.0, 0.0, M, 0.035); crb(0.2, 0.012, 0.11, 0, 0.046, -0.005, dark, 0.005); // the console and its dark top panel
+  co(new THREE.CylinderGeometry(0.012, 0.012, 0.006, 3).translate(0.05, 0.055, -0.03), lens(0xe0241f, 0.5)); // hazard button (red triangle)
+  co(new THREE.CylinderGeometry(0.009, 0.009, 0.01, 16).translate(-0.06, 0.056, -0.03), chrome); // the key
+  co(new THREE.CylinderGeometry(0.016, 0.016, 0.014, 20).translate(-0.02, 0.058, 0.025), chrome); // the speed dial
+  for (let i = 0; i < 5; i++) co(new THREE.BoxGeometry(0.009, 0.002, 0.014).translate(0.015 + i * 0.011, 0.053, 0.02), lens(i < 1 ? 0xe03a1f : i < 3 ? 0xf2c21f : 0x34c759, 0.5)); // battery gauge
+  for (const sx of [-1, 1]) { co(new RoundedBoxGeometry(0.04, 0.03, 0.02, 2, 0.008).translate(sx * 0.1, 0.0, 0.07), lens(0xffa21f)); // front indicators on the console's corners
+    co(new RoundedBoxGeometry(0.026, 0.012, 0.018, 2, 0.004).translate(sx * 0.085, 0.056, -0.035), dark); } // indicator switches
+  for (const sx of [-1, 1]) { // the delta bar from the console back to each grip, the grip, a wig-wag throttle lever under it, a mirror
+    const pts = [new V3(sx * 0.09, th.y, th.z - 0.03), new V3(sx * 0.15, (th.y + t1.y) / 2 + 0.01, (th.z + t1.z) / 2 + 0.01), new V3(sx * 0.15, t1.y, t1.z)];
+    own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.014, 12, false), dark);
+    own(new THREE.CylinderGeometry(0.019, 0.019, 0.11, 16).rotateZ(Math.PI / 2).translate(sx * 0.205, t1.y, t1.z), mats.tire || dark); own(new THREE.SphereGeometry(0.02, 12, 8).translate(sx * 0.26, t1.y, t1.z), dark);
+    own(new RoundedBoxGeometry(0.06, 0.012, 0.03, 2, 0.005).rotateZ(sx * 0.3).translate(sx * 0.12, t1.y - 0.02, t1.z + 0.035), dark);
+    const m0 = new V3(sx * 0.11, th.y + 0.03, th.z), m1 = new V3(sx * 0.23, th.y + 0.22, th.z + 0.02); rod(m0, m1, 0.007, 0.007, wire);
+    own(new THREE.CylinderGeometry(0.044, 0.044, 0.016, 28).rotateX(Math.PI / 2).translate(m1.x + sx * 0.02, m1.y + 0.02, m1.z), dark); own(new THREE.CylinderGeometry(0.038, 0.038, 0.004, 28).rotateX(Math.PI / 2).translate(m1.x + sx * 0.02, m1.y + 0.02, m1.z - 0.01), chrome); }
+  { const y0 = 0.5, y1 = 0.74, z0 = colZ(y0) + 0.07, z1 = z0 + 0.24, hw = 0.17; // the wire basket on the tiller's front
+    const e = (a, b, r = 0.0035) => own(cylAt(a, b, r, r, 6), wire);
+    for (const [ya, r] of [[y0, 0.005], [y0 + 0.08, 0.003], [y0 + 0.16, 0.003], [y1, 0.006]]) { const c = [[-hw, z0], [hw, z0], [hw, z1], [-hw, z1]]; for (let i = 0; i < 4; i++) { const p = c[i], q = c[(i + 1) % 4]; e(new V3(p[0], ya, p[1]), new V3(q[0], ya, q[1]), r); } }
+    for (let x = -hw; x <= hw + 1e-6; x += hw / 4) { e(new V3(x, y0, z0), new V3(x, y1, z0)); e(new V3(x, y0, z1), new V3(x, y1, z1)); e(new V3(x, y0, z0), new V3(x, y0, z1)); }
+    for (let z = z0 + 0.06; z < z1 - 0.01; z += 0.06) for (const sx of [-1, 1]) e(new V3(sx * hw, y0, z), new V3(sx * hw, y1, z));
+    for (const y of [0.56, 0.7]) { const c = new V3(0, y, colZ(y)); for (const sx of [-1, 1]) e(c, new V3(sx * 0.06, y, z0), 0.006); } }
+  { const nz = 0.695, ny = 0.25; // the headlight in the cowl's nose, a running light under it
+    own(new THREE.CylinderGeometry(0.048, 0.048, 0.02, 32).rotateX(Math.PI / 2).translate(0, ny, nz - 0.01), chrome); own(new THREE.SphereGeometry(0.041, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 1, 0.45).rotateX(Math.PI / 2).translate(0, ny, nz), lens(0xfff6dc, 0.9));
+    own(new RoundedBoxGeometry(0.42, 0.05, 0.05, 2, 0.015).translate(0, 0.14, 0.685), dark); } // the front bumper
+  { const rz = -0.757, ty = topY - 0.09; // the rear: tail lights and amber indicators on the body's back, reflectors on the bumper
+    for (const sx of [-1, 1]) { own(new RoundedBoxGeometry(0.08, 0.04, 0.014, 2, 0.006).translate(sx * (BW / 2 - 0.1), ty, rz), lens(0xd61f1f, 0.55)); own(new RoundedBoxGeometry(0.045, 0.04, 0.014, 2, 0.006).translate(sx * (BW / 2 - 0.19), ty, rz), lens(0xffa21f));
+      own(new THREE.CylinderGeometry(0.018, 0.018, 0.006, 20).rotateX(Math.PI / 2).translate(sx * (BW / 2 - 0.08), 0.16, -0.797), new THREE.MeshStandardMaterial({ color: 0xb01010, roughness: 0.3, metalness: 0.2 })); } }
   group.userData.bikeBars = { x: 0.2, y: t1.y, z: t1.z, r: 0.018 }; // the hands on them, as on a bicycle's
 }
 /* a lounge chair: moulded plywood shells (seat, back, head) holding leather cushions, the arms on the seat, a five-star swivel base;
