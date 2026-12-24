@@ -310,7 +310,7 @@ DETAIL.toolbox = [];
 /* a first aid kit: a moulded hard case standing on its edge, a hinged lid facing you (a raised rim round a recessed panel, a raised white cross),
    two snap latches up top, a folding carry handle, hinge knuckles along the foot, rubber feet, keyhole slots on the back for a wall.
    Play lays the lid down flat: inside, a tray of dividers with bandage rolls, gauze pads, plasters, tape, scissors, gloves; elastic straps on the lid */
-function firstaidGeo(group, W, D, H) {
+function firstaidHardGeo(group, W, D, H) {
   const own = meshIn(group), rb = pRB(own), wh = new THREE.MeshStandardMaterial({ color: 0xf6f6f4, roughness: 0.4 }), dk = new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.55 }), inn = new THREE.MeshStandardMaterial({ color: 0xe4e6e8, roughness: 0.7 }), stl = new THREE.MeshStandardMaterial({ color: 0xc8ccd0, metalness: 0.8, roughness: 0.3 });
   const ld = Math.min(D * 0.36, 0.04), bd = D - ld, t = 0.0035, r = Math.min(0.022, bd * 0.25);
   { const zc = -D + bd / 2; rb(W, H, t, 0, H / 2, -D + t / 2, mats.foam, 0.002); rb(W, t, bd, 0, t / 2, zc, mats.foam, 0.002); rb(W, t, bd, 0, H - t / 2, zc, mats.foam, 0.002); for (const sx of [-1, 1]) rb(t, H, bd, sx * (W / 2 - t / 2), H / 2, zc, mats.foam, 0.002); // the base shell: back, floor, roof, sides
@@ -357,6 +357,50 @@ function tconeGeo(group, W, D, H) {
 }
 DETAIL.tcone = [];
 
+/* a first aid box as sold for homes: a moulded tub, a clear lid hinged at the back with its carry handle, a latch tab in front with a cross on it,
+   a cantilever pair of trays inside. Play: the latch drops, the lid swings back, the trays rise on their arms, the back one higher, opening in steps */
+function firstaidGeo(group, W, D, H) {
+  if (S.style === 'hard') return firstaidHardGeo(group, W, D, H);
+  const own = meshIn(group), rb = pRB(own), cz = -D / 2, t = 0.003, bh = H * 0.56, lh = H - bh;
+  const clear = new THREE.MeshPhysicalMaterial({ color: 0xf2f6f8, roughness: 0.2, transparent: true, opacity: 0.42, transmission: 0.2, depthWrite: false, side: THREE.DoubleSide });
+  const tray = new THREE.MeshPhysicalMaterial({ color: 0xf6f8fa, roughness: 0.3, transparent: true, opacity: 0.7, side: THREE.DoubleSide });
+  const wh = new THREE.MeshStandardMaterial({ color: 0xf7f7f5, roughness: 0.45 }), grn = new THREE.MeshStandardMaterial({ color: 0x1f9d4a, roughness: 0.4 }), M = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.55 });
+  const shell = (o, w, h, d, x, y, z, m, open) => { const b = pRB(o); b(w, t, d, x, y + t / 2, z, m, 0.002); for (const sx of [-1, 1]) b(t, h, d, x + sx * (w / 2 - t / 2), y + h / 2, z, m, 0.002); for (const sz of [-1, 1]) b(w, h, t, x, y + h / 2, z + sz * (d / 2 - t / 2), m, 0.002); }; // an open box: floor and four walls
+  // the tub
+  { const r = 0.016; rb(W, t * 2, D, 0, t, cz, mats.foam, 0.004); for (const sx of [-1, 1]) rb(t * 2, bh, D, sx * (W / 2 - t), bh / 2, cz, mats.foam, 0.003); for (const sz of [-1, 1]) rb(W, bh, t * 2, 0, bh / 2, cz + sz * (D / 2 - t), mats.foam, 0.003); rb(W + 0.006, 0.008, D + 0.006, 0, bh - 0.004, cz, mats.foam, 0.004); // floor, walls, the rolled rim
+    for (const sx of [-1, 1]) rb(0.004, bh * 0.5, D * 0.6, sx * (W / 2 + 0.001), bh * 0.42, cz, mats.foam, 0.002); for (const sz of [-1, 1]) rb(W * 0.8, 0.004, 0.003, 0, bh * 0.32, cz + sz * (D / 2 + 0.0005), mats.foam, 0.001); // moulded side bosses, a rib round the waist
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) own(new THREE.CylinderGeometry(0.008, 0.009, 0.003, 16).translate(sx * (W / 2 - 0.03), -0.0012, cz + sz * (D / 2 - 0.025)), M(0x2a2b2e)); } // feet
+  // supplies in the tub
+  { const y0 = t * 2; rb(W * 0.42, 0.03, D * 0.6, -W * 0.22, y0 + 0.015, cz + D * 0.1, wh, 0.004); rb(W * 0.4, 0.004, D * 0.5, -W * 0.22, y0 + 0.032, cz + D * 0.1, M(0x2f7d5a), 0.001); // a large dressing in its sleeve
+    for (let k = 0; k < 2; k++) own(new THREE.CylinderGeometry(0.022, 0.022, 0.05, 24).rotateZ(Math.PI / 2).translate(W * 0.12 + k * 0.055, y0 + 0.022, cz - D * 0.15), wh); // bandage rolls
+    rb(0.03, 0.08, 0.03, W * 0.32, y0 + 0.04, cz + D * 0.12, M(0x3f78c4), 0.006); own(new THREE.CylinderGeometry(0.009, 0.012, 0.02, 16).translate(W * 0.32, y0 + 0.09, cz + D * 0.12), wh); // a bottle of antiseptic
+    rb(0.07, 0.022, 0.05, W * 0.18, y0 + 0.011, cz + D * 0.2, M(0xd8483a), 0.004); } // a pack of plasters
+  // the trays, each on its arms
+  const tw = W - 0.03, td = D * 0.46, th = 0.032, y0 = bh - th - 0.004, trays = [], Lk = [];
+  for (const [k, zc] of [[0, cz + D * 0.24], [1, cz - D * 0.24]]) { const g = new THREE.Group(); g.position.set(0, y0, zc); group.add(g); const o = meshIn(g), b = pRB(o); shell(o, tw, th, td, 0, 0, 0, tray); b(0.002, th, td - 0.006, -tw * 0.18, th / 2, 0, tray, 0.001); b(0.002, th, td - 0.006, tw * 0.2, th / 2, 0, tray, 0.001); // the tray, two dividers
+    if (k === 0) { b(tw * 0.28, 0.018, td * 0.7, -tw * 0.33, 0.012, 0, M(0xf1e0c8), 0.003); for (let i = 0; i < 3; i++) b(0.03, 0.004, td * 0.6, tw * 0.01 + i * 0.0, 0.006 + i * 0.005, 0, i % 2 ? wh : M(0xdfe9f2), 0.001); o(new THREE.CylinderGeometry(0.02, 0.02, 0.022, 28).translate(tw * 0.34, 0.014, 0), M(0xff8a3c)); o(new THREE.CylinderGeometry(0.0205, 0.0205, 0.006, 28).translate(tw * 0.34, 0.027, 0), wh); } // plasters, swabs, an ointment pot
+    else { for (let i = 0; i < 3; i++) b(0.045, 0.026, td * 0.62, -tw * 0.36 + i * 0.05, 0.016, 0, i === 1 ? M(0x8fc0e8) : wh, 0.003); b(0.05, 0.008, td * 0.5, tw * 0.33, 0.007, 0, wh, 0.002); { const sg = new THREE.Group(); sg.position.set(tw * 0.02, 0.006, 0); g.add(sg); const so = meshIn(sg); for (const sx of [-1, 1]) { so(new THREE.TorusGeometry(0.008, 0.0025, 8, 18).rotateX(Math.PI / 2).translate(sx * 0.007, 0, td * 0.22), M(0x9aa0a6)); so(new THREE.BoxGeometry(0.0035, 0.0015, td * 0.42).translate(sx * 0.002, 0, -td * 0.02), new THREE.MeshStandardMaterial({ color: 0xcfd3d6, metalness: 0.8, roughness: 0.3 })); } } } // boxes of medicine, a sachet strip, scissors
+    trays.push([g, zc, k]); }
+  const arm = new THREE.MeshStandardMaterial({ color: 0xf2f2f0, roughness: 0.4 }); const link = () => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.005, 1, 0.01), arm); m.castShadow = true; group.add(m); return m; };
+  const LL = [0.085, 0.12], P0 = 0.25, P1 = 1.85, att = trays.map(([g, zc, k]) => ({ A: new V3(0, y0 + th * 0.5 - LL[k] * Math.sin(P0), zc + (k ? 0.3 : -0.3) * td - LL[k] * Math.cos(P0)), off: (k ? 0.3 : -0.3) * td })); // each tray rides on parallel links: their foot fixed on the tub's wall, their head on the tray's side
+  for (let n = 0; n < 8; n++) Lk.push(link());
+  // the lid: hinged along the back of the rim
+  const lid = new THREE.Group(); lid.position.set(0, bh, -D); group.add(lid); const lo = meshIn(lid), lb = pRB(lo);
+  lb(W + 0.004, t * 1.4, D + 0.004, 0, lh - t * 0.7, D / 2, clear, 0.008); for (const sx of [-1, 1]) lb(t * 1.4, lh, D + 0.004, sx * (W / 2 + 0.002 - t * 0.7), lh / 2, D / 2, clear, 0.004); for (const sz of [0, 1]) lb(W + 0.004, lh, t * 1.4, 0, lh / 2, sz ? D + 0.002 - t * 0.7 : t * 0.7 - 0.002, clear, 0.004); // the clear lid
+  lb(W + 0.008, 0.006, D + 0.008, 0, 0.003, D / 2, clear, 0.003); // its lip over the rim
+  { const hw = Math.min(0.11, W * 0.34), hy = lh + 0.022; for (const sx of [-1, 1]) lb(0.016, 0.026, 0.026, sx * hw / 2, lh + 0.011, D / 2, mats.foam, 0.004); lb(hw + 0.016, 0.014, 0.028, 0, hy, D / 2, mats.foam, 0.006); lb(hw * 0.6, 0.003, 0.012, 0, hy + 0.0075, D / 2, M(0xd8483a), 0.001); } // the carry handle on top, a red label inlay
+  for (const sx of [-1, 1]) lo(new THREE.CylinderGeometry(0.005, 0.005, W * 0.16, 14).rotateZ(Math.PI / 2).translate(sx * W * 0.3, 0, -0.002), mats.foam); // hinge knuckles
+  // the latch tab on the front, a cross on it
+  const lat = new THREE.Group(); lat.position.set(0, bh - 0.022, -0.001); group.add(lat); const ao = meshIn(lat), ab = pRB(ao);
+  ab(0.05, 0.05, 0.007, 0, 0.022, 0.0035, wh, 0.006); ab(0.03, 0.009, 0.0025, 0, 0.022, 0.0075, grn, 0.001); ab(0.009, 0.03, 0.0025, 0, 0.022, 0.0075, grn, 0.001); // the tab, its green cross
+  own(new THREE.CylinderGeometry(0.004, 0.004, 0.056, 12).rotateZ(Math.PI / 2).translate(0, bh - 0.022, 0.002), wh); // its pivot
+  const st = (e) => { const eL = Math.min(1, e / 0.2), eD = Math.min(1, Math.max(0, (e - 0.15) / 0.45)), eT = Math.max(0, (e - 0.5) / 0.5), sm = (x) => x * x * (3 - 2 * x);
+    lat.rotation.x = sm(eL) * 1.9; lid.rotation.x = -sm(eD) * 1.95;
+    let li = 0; trays.forEach(([g, zc, k]) => { const ph = P0 + (P1 - P0) * sm(eT), L = LL[k], A = att[k].A, B = new V3(0, A.y + L * Math.sin(ph), A.z + L * Math.cos(ph)); g.position.set(0, B.y - th * 0.5, B.z - att[k].off);
+      for (const sx of [-1, 1]) for (const dz of [-1, 1]) { const m = Lk[li++], a = new V3(sx * (W / 2 - 0.007), A.y, A.z + dz * 0.022), b = new V3(sx * (tw / 2 + 0.003), B.y, B.z + dz * 0.022), d = b.clone().sub(a), len = Math.max(0.001, d.length()); m.position.copy(a).addScaledVector(d, 0.5); m.scale.set(1, len + 0.008, 1); m.quaternion.setFromUnitVectors(new V3(0, 1, 0), d.normalize()); } }); };
+  st(0); group.userData.canopy = { set: st, dur: 2.2 };
+  group.userData.ctrlPt = new V3(0, bh, 0.006);
+}
 NEWK.add('binwall'); NEWK.add('toolbox'); NEWK.add('firstaid'); NEWK.add('tcone');
 Object.assign(NEWGEO, { binwall: binwallGeo, toolbox: toolboxGeo, firstaid: firstaidGeo, tcone: tconeGeo });
 /* an open wastebasket for a room: no lid, no pedal; a slightly tapered round or square body with a rolled rim, a grip slot each side,
