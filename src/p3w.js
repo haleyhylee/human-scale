@@ -315,7 +315,7 @@ function firstaidHardGeo(group, W, D, H) {
   const ld = Math.min(D * 0.36, 0.04), bd = D - ld, t = 0.0035, r = Math.min(0.022, bd * 0.25);
   { const zc = -D + bd / 2; rb(W, H, t, 0, H / 2, -D + t / 2, mats.foam, 0.002); rb(W, t, bd, 0, t / 2, zc, mats.foam, 0.002); rb(W, t, bd, 0, H - t / 2, zc, mats.foam, 0.002); for (const sx of [-1, 1]) rb(t, H, bd, sx * (W / 2 - t / 2), H / 2, zc, mats.foam, 0.002); // the base shell: back, floor, roof, sides
     rb(W - 0.006, H - 0.006, 0.002, 0, H / 2, -D + t + 0.001, inn, 0.002); // its pale inside
-    rb(W + 0.002, H + 0.002, 0.006, 0, H / 2, -ld - 0.003, mats.foam, r * 0.5); { const hole = new THREE.Shape(); hole.moveTo(-W / 2 - 0.001, 0); hole.lineTo(W / 2 + 0.001, 0); hole.lineTo(W / 2 + 0.001, H); hole.lineTo(-W / 2 - 0.001, H); } } // the rim the lid closes on
+    { const fw = 0.012, zr = -ld - 0.003; rb(W + 0.002, fw, 0.006, 0, H - fw / 2, zr, mats.foam, 0.003); rb(W + 0.002, fw, 0.006, 0, fw / 2, zr, mats.foam, 0.003); for (const sx of [-1, 1]) rb(fw, H - 2 * fw + 0.002, 0.006, sx * (W / 2 - fw / 2 + 0.001), H / 2, zr, mats.foam, 0.003); } } // the rim the lid closes on: a frame, open in the middle
   // the tray inside: dividers, then the supplies standing in their bays
   { const fz = -ld - 0.004, z0 = -D + t + 0.002, dep = fz - z0, zc = (fz + z0) / 2, ix = W / 2 - t, iy0 = t, iy1 = H - t;
     rb(0.003, iy1 - iy0, dep, -W * 0.12, (iy0 + iy1) / 2, zc, inn, 0.001); rb(0.003, iy1 - iy0, dep, W * 0.18, (iy0 + iy1) / 2, zc, inn, 0.001); rb(W * 0.3 - 0.006, 0.003, dep, W * 0.03, H * 0.5, zc, inn, 0.001); // two upright dividers, a shelf in the middle bay
