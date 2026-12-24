@@ -764,11 +764,35 @@ DETAIL.smoke = [];
 /* hand tools (공구), held upright by the handle: a screwdriver, a claw hammer, a hand saw, diagonal nippers, a sanding block, an angle grinder (held by its motor
    body). The grips in the product colour, the working ends steel */
 const TOOL_LAY = { driver: { hw: 0.032, hd: 0.032, hl: 0.1 }, hammer: { hw: 0.03, hd: 0.024, hl: 0.16 }, saw: { hw: 0.03, hd: 0.024, hl: 0.12 }, nipper: { hw: 0.03, hd: 0.018, hl: 0.1 }, grinder: { hw: 0.062, hd: 0.062, hl: 0.2 } };
-const toolLay = (W, D, H) => { const st = S.style || 'driver'; if (st === 'sand') return { hw: W, hd: D, hc: H * 0.5, hl: H }; const t = TOOL_LAY[st] || TOOL_LAY.driver, hl = Math.min(t.hl, H * 0.6); return { hw: t.hw, hd: t.hd, hc: hl * 0.5, hl }; };
+const toolLay = (W, D, H) => { const st = S.style || 'driver'; if (st === 'drill') return { hw: 0.042, hd: 0.05, hc: H * 0.52, hl: H * 0.45 }; if (st === 'sand') return { hw: W, hd: D, hc: H * 0.5, hl: H }; const t = TOOL_LAY[st] || TOOL_LAY.driver, hl = Math.min(t.hl, H * 0.6); return { hw: t.hw, hd: t.hd, hc: hl * 0.5, hl }; };
 GRIP_LAYS.tool = toolLay;
 function toolGeo(group, W, D, H) {
   const own = meshIn(group), st = S.style || 'driver', cz = -D / 2, L = toolLay(W, D, H), hl = L.hl, steel = new THREE.MeshStandardMaterial({ color: 0xc4c9ce, roughness: 0.32, metalness: 0.6, side: THREE.DoubleSide }), dark = new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.55 });
-  const grip = mats.foam;
+  const grip = mats.foam, n0 = group.children.length, turn = (a) => { for (const m of group.children.slice(n0)) if (m.geometry) m.geometry.translate(0, 0, -cz).rotateY(a).translate(0, 0, cz); }; // turn what was built about the handle's own axis
+  if (st === 'drill') { // a cordless drill-driver: the battery pack under the grip, the motor body across the top pointing forward (+z, where the person looks), clutch ring, keyless chuck and a twist bit
+    const k = H / 0.23, by = 0.195 * k, br = 0.031 * k, zr = cz - 0.06 * k, zf = cz + 0.06 * k, rub = new THREE.MeshStandardMaterial({ color: 0x232427, roughness: 0.85 });
+    own(new RoundedBoxGeometry(0.076 * k, 0.062 * k, 0.118 * k, 3, 0.008 * k).translate(0, 0.031 * k, cz + 0.012 * k), dark); // the battery pack
+    own(new RoundedBoxGeometry(0.072 * k, 0.01 * k, 0.11 * k, 2, 0.003 * k).translate(0, 0.064 * k, cz + 0.012 * k), grip); // its latch collar in the body colour
+    for (let i = 0; i < 4; i++) own(new RoundedBoxGeometry(0.006 * k, 0.003 * k, 0.0015, 1, 0.0005).translate(-0.01 * k + i * 0.0075 * k, 0.045 * k, cz + 0.072 * k), glowM(i < 3 ? 0x5fd06a : 0x333333, 0.6)); // the charge gauge on its front
+    own(new RoundedBoxGeometry(0.03 * k, 0.012 * k, 0.012 * k, 2, 0.003 * k).translate(0, 0.008 * k, cz + 0.07 * k), rub); // the release button
+    const gp = new THREE.Group(); gp.position.set(0, 0.068 * k, cz); gp.rotation.x = -0.12; group.add(gp); const gm = meshIn(gp);
+    gm(new RoundedBoxGeometry(0.04 * k, 0.11 * k, 0.05 * k, 4, 0.016 * k).translate(0, 0.055 * k, 0), grip); // the pistol grip, raked back a little
+    for (const sx of [-1, 1]) gm(new RoundedBoxGeometry(0.004 * k, 0.085 * k, 0.04 * k, 3, 0.002 * k).translate(sx * 0.0195 * k, 0.055 * k, -0.002 * k), rub); // rubber overmould on its sides
+    gm(new RoundedBoxGeometry(0.014 * k, 0.03 * k, 0.016 * k, 2, 0.005 * k).translate(0, 0.088 * k, 0.03 * k), rub); // the trigger at the front of the grip
+    gm(new RoundedBoxGeometry(0.05 * k, 0.008 * k, 0.01 * k, 2, 0.003 * k).translate(0, 0.108 * k, 0.012 * k), rub); // the forward / reverse button through the top of the grip
+    own(new THREE.CylinderGeometry(br, br, zf - zr, 32).rotateX(Math.PI / 2).translate(0, by, (zr + zf) / 2), grip); // the motor housing
+    own(new THREE.SphereGeometry(br, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(-Math.PI / 2).scale(1, 1, 0.5).translate(0, by, zr), dark); // its domed rear cap
+    for (let i = 0; i < 6; i++) own(new THREE.BoxGeometry(0.003 * k, 0.018 * k, 0.012 * k).translate(br * 1.0 * (i % 2 ? 1 : -1), by + (Math.floor(i / 2) - 1) * 0.008 * k, zr + 0.02 * k), rub); // vents either side
+    own(new THREE.CylinderGeometry(br * 0.98, br * 0.98, 0.012 * k, 32).rotateX(Math.PI / 2).translate(0, by, zr + 0.06 * k), rub); // the gearbox band with the speed switch on top
+    own(new RoundedBoxGeometry(0.012 * k, 0.008 * k, 0.02 * k, 2, 0.003 * k).translate(0, by + br, zr + 0.06 * k), dark);
+    own(new THREE.CylinderGeometry(br * 0.92, br * 0.98, 0.026 * k, 32).rotateX(Math.PI / 2).translate(0, by, zf + 0.013 * k), rub); for (let i = 0; i < 24; i++) own(new THREE.BoxGeometry(0.0018 * k, 0.003 * k, 0.022 * k).translate(0, br * 0.96, 0).applyMatrix4(new THREE.Matrix4().makeRotationZ(i / 24 * Math.PI * 2)).translate(0, by, zf + 0.013 * k), dark); // the clutch ring, ribbed
+    const ch = new THREE.Group(); ch.position.set(0, by, zf + 0.026 * k); group.add(ch); const cm = meshIn(ch);
+    cm(new THREE.CylinderGeometry(0.016 * k, 0.021 * k, 0.04 * k, 28).rotateX(-Math.PI / 2).translate(0, 0, 0.02 * k), dark); for (let i = 0; i < 16; i++) cm(new THREE.BoxGeometry(0.0016 * k, 0.003 * k, 0.03 * k).translate(0, 0.0185 * k, 0.018 * k).applyMatrix4(new THREE.Matrix4().makeRotationZ(i / 16 * Math.PI * 2)), rub); // the keyless chuck, ribbed sleeve
+    cm(new THREE.CylinderGeometry(0.008 * k, 0.012 * k, 0.008 * k, 20).rotateX(-Math.PI / 2).translate(0, 0, 0.044 * k), steel); // its jaws' nose
+    cm(new THREE.CylinderGeometry(0.0035, 0.0035, 0.06 * k, 12).rotateX(-Math.PI / 2).translate(0, 0, 0.078 * k), steel); for (let i = 0; i < 12; i++) cm(new THREE.TorusGeometry(0.0034, 0.0007, 5, 10).rotateY(0.6).translate(0, 0, 0.056 * k + i * 0.0035 * k), steel); cm(new THREE.ConeGeometry(0.0035, 0.006, 12).rotateX(Math.PI / 2).translate(0, 0, 0.111 * k), steel); // a twist bit, its flutes, the point
+    own(new THREE.CylinderGeometry(0.004 * k, 0.004 * k, 0.002, 14).rotateX(Math.PI / 2).translate(0, 0.074 * k, cz + 0.042 * k), glowM(0xffffff, 0.9)); // the work light over the battery
+    group.userData.canopy = { a: 0, dur: 2.2, set(e) { ch.rotation.z = -e * 60; } }; // Play: the trigger pulled, the chuck and bit spin
+    turn(0); return; }
   if (st === 'driver') { const r = L.hw / 2;
     own(new THREE.CylinderGeometry(r * 0.82, r, hl, 6).translate(0, hl / 2, cz), grip); own(new THREE.SphereGeometry(r, 18, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).scale(1, 0.4, 1).translate(0, 0.002, cz), grip); // a hex-fluted handle, a domed end
     own(new THREE.CylinderGeometry(r * 0.55, r * 0.82, 0.014, 18).translate(0, hl + 0.007, cz), dark); // the ferrule
@@ -777,7 +801,7 @@ function toolGeo(group, W, D, H) {
     const hy = H - 0.015; own(new THREE.CylinderGeometry(0.014, 0.0125, W * 0.45, 20).rotateZ(Math.PI / 2).translate(W * 0.225, hy, cz), steel); own(new THREE.CylinderGeometry(0.0145, 0.0145, 0.004, 20).rotateZ(Math.PI / 2).translate(W * 0.45, hy, cz), steel); // the neck and the striking face on +x
     own(new RoundedBoxGeometry(0.03, 0.032, 0.03, 2, 0.004).translate(0, hy, cz), steel); // the eye round the handle
     const c = new THREE.Shape(); c.moveTo(0, 0.012); c.quadraticCurveTo(-W * 0.3, 0.02, -W * 0.55, -0.025); c.lineTo(-W * 0.52, -0.03); c.quadraticCurveTo(-W * 0.3, -0.005, 0, -0.012); c.closePath();
-    for (const z of [-0.006, 0.006]) own(new THREE.ExtrudeGeometry(c, { depth: 0.005, bevelEnabled: false }).translate(0, hy, cz + z - 0.0025), steel); return; } // the split claw curving down on −x
+    for (const z of [-0.006, 0.006]) own(new THREE.ExtrudeGeometry(c, { depth: 0.005, bevelEnabled: false }).translate(0, hy, cz + z - 0.0025), steel); turn(-Math.PI / 2); return; } // the split claw curving down; then the whole head turned so the striking face looks where the person looks (+z), the claw back toward them
   if (st === 'saw') { own(new RoundedBoxGeometry(L.hd, hl, L.hw * 0.8, 3, 0.008).translate(0, hl / 2, cz), grip); // the grip bar in the fist
     own(new RoundedBoxGeometry(0.09, 0.024, L.hw * 0.8, 3, 0.008).translate(0.028, hl + 0.012, cz), grip); // the bridge over the fist into the blade
     own(new THREE.SphereGeometry(0.014, 16, 10).scale(1.3, 0.8, 0.9).translate(0.006, -0.002, cz), grip); // the heel knob under the little finger
@@ -810,7 +834,7 @@ function toolGeo(group, W, D, H) {
     own(new THREE.CylinderGeometry(0.007, 0.007, Math.abs(dz - (cz - r)) + 0.004, 14).rotateX(Math.PI / 2).translate(dx, dy, (dz + cz - r) / 2), steel); // the spindle out of the gear head
     own(new THREE.CylinderGeometry(dr + 0.006, dr + 0.006, 0.018, 48, 1, true, -Math.PI / 2, Math.PI).rotateX(Math.PI / 2).translate(dx, dy, dz + 0.004), new THREE.MeshStandardMaterial({ color: 0x9aa0a6, roughness: 0.35, metalness: 0.7, side: THREE.DoubleSide })); // the guard's rim over the back half
     own(new THREE.CircleGeometry(dr + 0.006, 48, -Math.PI / 2, Math.PI).rotateZ(Math.PI).translate(dx, dy, dz + 0.0128), new THREE.MeshStandardMaterial({ color: 0x9aa0a6, roughness: 0.35, metalness: 0.7, side: THREE.DoubleSide })); // and its plate behind the disc
-    own(new THREE.CylinderGeometry(0.011, 0.013, 0.09, 16).rotateZ(Math.PI / 2).translate(-r - 0.05, gy, cz), dark); for (let i = 0; i < 5; i++) own(new THREE.TorusGeometry(0.0122, 0.0012, 6, 20).rotateY(Math.PI / 2).translate(-r - 0.075 + i * 0.012, gy, cz), dark); own(new THREE.CylinderGeometry(0.004, 0.004, 0.01, 10).rotateZ(Math.PI / 2).translate(-r - 0.003, gy, cz), steel); } // the side handle, ribbed, on its threaded stud
+    own(new THREE.CylinderGeometry(0.011, 0.013, 0.09, 16).rotateZ(Math.PI / 2).translate(-r - 0.05, gy, cz), dark); for (let i = 0; i < 5; i++) own(new THREE.TorusGeometry(0.0122, 0.0012, 6, 20).rotateY(Math.PI / 2).translate(-r - 0.075 + i * 0.012, gy, cz), dark); own(new THREE.CylinderGeometry(0.004, 0.004, 0.01, 10).rotateZ(Math.PI / 2).translate(-r - 0.003, gy, cz), steel); turn(Math.PI); } // the side handle, ribbed, on its threaded stud; all turned so the disc faces where the person looks, its guard toward them
 }
 DETAIL.tool = [MAT_ROW];
 /* a hex dumbbell held upright in the fist (neutral grip): bevelled rubber hex heads, steel end caps with the weight cast in, a collar each side and the knurled handle */

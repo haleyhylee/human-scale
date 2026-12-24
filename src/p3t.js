@@ -659,6 +659,19 @@ Object.assign(NEWGEO, { streetlight: streetlightGeo, ledstrip: ledstripGeo, stag
 
 /* a room thermostat for the floor heating boiler: a square wall panel, a lit display with the room and set temperatures across its top, a big turning dial below, a column of buttons either side */
 function thermoWGeo(group, W, D, H) {
+  if (S.style === 'round') { // a round smart thermostat: a polished steel ring that turns, a domed black glass face with a round display behind it, on a slim wall disc
+    const own = meshIn(group), R = Math.min(W, H) / 2, cy = H / 2, steel = new THREE.MeshStandardMaterial({ color: 0xe6e8ea, metalness: 1, roughness: 0.14 });
+    own(new THREE.CylinderGeometry(R * 0.86, R * 0.9, D * 0.25, 64).rotateX(Math.PI / 2).translate(0, cy, -D + D * 0.125), mats.foam); // the wall disc behind
+    const ring = new THREE.Group(); ring.position.set(0, cy, -D * 0.45); group.add(ring); const ro = meshIn(ring);
+    { const pts = [new THREE.Vector2(R * 0.9, -D * 0.3), new THREE.Vector2(R * 0.98, -D * 0.28), new THREE.Vector2(R, -D * 0.1), new THREE.Vector2(R * 0.995, D * 0.22), new THREE.Vector2(R * 0.96, D * 0.3), new THREE.Vector2(R * 0.93, D * 0.31)]; ro(new THREE.LatheGeometry(pts, 96).rotateX(Math.PI / 2), steel); } // the steel ring, its side a gentle barrel
+    for (let k = 0; k < 120; k++) ro(new THREE.BoxGeometry(0.0006, 0.002, D * 0.3).translate(R * 1.0, 0, -D * 0.05).applyMatrix4(new THREE.Matrix4().makeRotationZ(k / 120 * Math.PI * 2)), new THREE.MeshStandardMaterial({ color: 0xd2d5d8, metalness: 1, roughness: 0.3 })); // fine knurling round it
+    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 256; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+    const draw = (t) => { const x = cv.getContext('2d'); x.fillStyle = '#050607'; x.fillRect(0, 0, 256, 256); const warm = t > 22, g = x.createRadialGradient(128, 128, 10, 128, 128, 120); g.addColorStop(0, warm ? 'rgba(255,120,40,0.85)' : 'rgba(70,140,230,0.75)'); g.addColorStop(0.6, warm ? 'rgba(200,70,20,0.35)' : 'rgba(30,70,140,0.35)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.beginPath(); x.arc(128, 128, 120, 0, Math.PI * 2); x.fill(); x.strokeStyle = 'rgba(255,255,255,0.25)'; x.lineWidth = 2; x.beginPath(); x.arc(128, 128, 98, 0, Math.PI * 2); x.stroke(); x.fillStyle = '#fff'; x.font = '300 92px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(t), 128, 132); x.font = '18px sans-serif'; x.fillText(warm ? 'HEATING' : '', 128, 70); x.fillStyle = '#3ddc84'; x.beginPath(); x.ellipse(128, 206, 5, 8, 0.5, 0, Math.PI * 2); x.fill(); tx.needsUpdate = true; };
+    draw(20); own(new THREE.CircleGeometry(R * 0.88, 64).translate(0, cy, -D * 0.12), new THREE.MeshBasicMaterial({ map: tx })); // the round display
+    own(new THREE.CircleGeometry(R * 0.93, 96).translate(0, cy, -D * 0.12 + 0.001), new THREE.MeshPhysicalMaterial({ color: 0x0a0b0c, roughness: 0.04, transparent: true, opacity: 0.22, clearcoat: 1, depthWrite: false })); // the glass over it
+    group.userData.canopy = { a: 0, dur: 1.6, afterReach: true, last: 20, set(e) { ring.rotation.z = -e * Math.PI * 0.5; const t = 20 + Math.round(e * 5); if (t !== this.last) { this.last = t; draw(t); } } }; // Play: the ring turns, the set temperature climbs and the face warms
+    group.userData.ctrlPt = new V3(R * 0.7, cy + R * 0.7, -D * 0.3); return;
+  }
   const own = meshIn(group), body = mats.foam, key = new THREE.MeshStandardMaterial({ color: 0xf4f4f2, roughness: 0.45 }), ink = new THREE.MeshStandardMaterial({ color: 0x55585c, roughness: 0.6 });
   own(new RoundedBoxGeometry(W, H, D * 0.7, 3, 0.006).translate(0, H / 2, -D * 0.35 - D * 0.3), body); // the back plate on the wall
   own(new RoundedBoxGeometry(W - 0.004, H - 0.004, D * 0.4, 3, 0.005).translate(0, H / 2, -D * 0.2), body); // the front shell
