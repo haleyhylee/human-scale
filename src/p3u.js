@@ -2099,3 +2099,90 @@ function mtableGeo(group, W, D, H) {
 }
 DETAIL.mtable = [FRAME_ROW('wood')];
 Object.assign(NEWGEO, { mtable: mtableGeo }); NEWK.add('mtable');
+
+/* face masks, worn: the mask is laid on this face from its height map, so it drapes from the bridge of the nose over the nose and down under the chin and
+   meets the cheeks at its sides. A KF94 is the three-panel boat kind: a nose panel and a chin panel folded out from a horizontal middle seam that stands off in
+   front of the mouth, a wire in the top edge pressed to the nose. A duckbill folds to a beak: the top and bottom panels meet in a sharp horizontal crease
+   held well out in front of the lips. Loops of elastic run from its four corners round the backs of the ears (head units: y up, the face toward +z) */
+function fmaskGeo(group, W, D, H) {
+  const A = headA(), hh = A.headH, own = meshIn(group), fz = (x, y) => faceZ(x / hh, y / hh) * hh, db = S.style === 'db', E = earOf(A);
+  const ey = HEAD_MESH.eye[0] * hh, yT = ey - 0.026, yB = (db ? -0.565 : -0.585) * hh, hw = Math.min(0.42 * hh, W / 2 * 0.55), ym = db ? yT + (yB - yT) * 0.5 : yT + (yB - yT) * 0.52;
+  const sk = (x, y) => { let z = fz(x, y); if (z > -1) return z; for (let k = 1; k < 12 && z < -1; k++) z = fz(x * (1 - 0.06 * k), y + 0.004 * k); return z > -1 ? z - 0.004 : 0.05; }; // the skin, or nearest below the chin
+  const env = (x, y) => { let m = -9; for (const dx of [-0.012, -0.006, 0, 0.006, 0.012]) for (const dy of [-0.02, -0.01, 0, 0.01, 0.02]) m = Math.max(m, sk(x + dx * (Math.abs(x) < hw * 0.7 ? 1 : 0.3), y + dy)); return m; }; // the skin with the hollows bridged: a mask spans the lips, it does not sink into them
+  const nx = 36, ny = 30, pos = [], uv = [], idx = [], ridge = [];
+  for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
+    const u = (i / nx) * 2 - 1, v = j / ny, x = u * hw, yTu = yT - 0.008 * u * u, yBu = yB + 0.05 * u * u, y = yTu + (yBu - yTu) * v, s = env(x, y), zt = env(x, yTu), zb = env(x, yBu), line = zt + (zb - zt) * v, w = Math.max(0, 1 - u * u);
+    const ymu = yTu + (yBu - yTu) * (ym - yT) / (yB - yT), tri = y > ymu ? (yTu - y) / (yTu - ymu) : (y - yBu) / (ymu - yBu), out = db ? 0.048 * Math.pow(w, 0.9) * Math.max(0, tri) : 0.016 * Math.pow(w, 0.7) * Math.sin(Math.PI / 2 * Math.max(0, tri));
+    let z = Math.max(s + 0.0025, line + (db ? 0.006 : 0.004) * w) + out, yy = y;
+    if (j === ny && !db && Math.abs(u) < 0.6) { yy = y + 0.004; z = Math.max(z - 0.01 * w, s + 0.006); } // the bottom edge tucked in under the chin
+    pos.push(x, yy, z); uv.push(i / nx, v); if (j === Math.round(ny * (ym - yT) / (yB - yT))) ridge.push(new V3(x, yy, z + 0.0006));
+  }
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + 1, c = a + nx + 1, d = c + 1; idx.push(a, c, b, b, c, d); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+  const cloth = new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.95, side: THREE.DoubleSide }); own(g, cloth); // the mask
+  const P = (i, j) => { const k = (j * (nx + 1) + i) * 3; return new V3(pos[k], pos[k + 1], pos[k + 2]); };
+  const seam = new THREE.MeshStandardMaterial({ color: 0x000000, transparent: true, opacity: 0.18, depthWrite: false });
+  if (ridge.length > 3) own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ridge), 60, db ? 0.0011 : 0.0008, 5), seam); // the middle seam, or the beak's crease
+  for (const j of [0, ny]) { const pts = []; for (let i = 0; i <= nx; i++) pts.push(P(i, j).add(new V3(0, j ? 0.0012 : -0.0012, 0.0006))); own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, 0.0009, 5), seam); } // the bonded edges
+  { const pts = []; for (let i = Math.round(nx * 0.32); i <= Math.round(nx * 0.68); i++) pts.push(P(i, 1).add(new V3(0, 0, 0.0012))); own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.0016, 6), new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.8 })); } // the nose wire under the top edge
+  const loopM = new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.9 });
+  for (const s of [-1, 1]) { const i = s < 0 ? 0 : nx, t = P(i, 2), b = P(i, ny - 3), ez = (E.zf + E.zb) / 2;
+    own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([t, new V3(s * (E.root + 0.002), E.top + 0.004, E.zf + 0.006), new V3(s * (E.root + 0.003), E.top + 0.003, ez), new V3(s * (E.root + 0.001), E.top - 0.016, E.zb - 0.004), new V3(s * (E.root - 0.002), E.bot + 0.004, E.zb - 0.002), new V3(s * (E.root * 0.98), E.bot - 0.006, E.zf), b]), 60, 0.0016, 6), loopM); } // the ear loops, behind the ears
+}
+DETAIL.fmask = [];
+/* clear safety goggles: a wraparound clear lens standing off the eyes, a soft frame skirt from its edge back to the skin all round (vents in it), a nose notch,
+   and a wide elastic strap round the back of the head */
+function gogglesGeo(group, W, D, H) {
+  const A = headA(), hh = A.headH, own = meshIn(group), fz = (x, y) => faceZ(x / hh, y / hh) * hh, ey = HEAD_MESH.eye[0] * hh, E = earOf(A);
+  const hw = Math.min(A.headW / 2 * 0.98, W / 2), yT = ey + 0.034, yB = ey - 0.034, k = 9; // the lens curves round the face: z = z0 − k x²
+  const sk = (x, y) => { const z = fz(x, y); return z > -1 ? z : 0; };
+  let z0 = -1; for (let i = 0; i <= 30; i++) for (let j = 0; j <= 12; j++) { const x = (i / 30 * 2 - 1) * 0.045, y = yB + (yT - yB) * j / 12; z0 = Math.max(z0, sk(x, y) + k * x * x + 0.01); }
+  const lz = (x) => z0 - k * x * x, edge = (t) => { const a = t * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), x = hw * Math.sign(c) * Math.pow(Math.abs(c), 0.55), yc = (yT + yB) / 2, hy = (yT - yB) / 2; let y = yc + hy * Math.sign(s) * Math.pow(Math.abs(s), 0.5); if (s < 0) y += 0.012 * Math.exp(-((x / 0.018) ** 2)); return new V3(x, y, 0); }; // the lens outline, a nose notch at the bottom
+  const N = 96, rim = [], skin = []; for (let i = 0; i < N; i++) { const p = edge(i / N); const zl = Math.max(lz(p.x), sk(p.x, p.y) + 0.004); rim.push(new V3(p.x, p.y, zl)); skin.push(new V3(p.x * 1.02, p.y + (p.y > (yT + yB) / 2 ? 0.004 : -0.004), Math.min(zl - 0.002, sk(p.x * 1.02, p.y) + 0.002))); }
+  const lens = new THREE.Shape(rim.map((p) => new THREE.Vector2(p.x, p.y))), lg = new THREE.ShapeGeometry(lens, 24), lp = lg.attributes.position; for (let i = 0; i < lp.count; i++) lp.setZ(i, lz(lp.getX(i)) + 0.001); lg.computeVertexNormals();
+  own(lg, new THREE.MeshPhysicalMaterial({ color: 0xf2f8fa, roughness: 0.04, transmission: 0.92, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide })); // the clear lens
+  const sp = [], si = []; for (let i = 0; i < N; i++) { const a = rim[i], b = skin[i]; sp.push(a.x, a.y, a.z, b.x, b.y, b.z); const j = (i + 1) % N; si.push(2 * i, 2 * i + 1, 2 * j, 2 * j, 2 * i + 1, 2 * j + 1); }
+  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)); sg.setIndex(si); sg.computeVertexNormals();
+  own(sg, new THREE.MeshPhysicalMaterial({ color: mats.foam.color, roughness: 0.4, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false })); // the soft frame skirt
+  own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rim, true), 140, 0.0022, 6, true), mats.foam); // the frame's lip round the lens
+  for (const s of [-1, 1]) for (const yy of [0.012, -0.004]) { const p = rim.reduce((m, q) => (s * q.x > s * m.x - 0.004 && Math.abs(q.y - ey - yy) < Math.abs(m.y - ey - yy) ? q : m), rim[0]); own(new THREE.CylinderGeometry(0.0035, 0.0035, 0.004, 14).rotateZ(Math.PI / 2).translate(p.x - s * 0.003, ey + yy, p.z - 0.01), new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.6 })); } // vents in the sides
+  const sy = ey + 0.002, back = new THREE.CatmullRomCurve3([new V3(-hw, sy, sk(-hw, sy) + 0.004), new V3(-(E.out + 0.004), sy + 0.006, E.zf), new V3(-(A.headW / 2) * 0.96, sy + 0.012, -A.headD * 0.3), new V3(0, sy + 0.016, -A.headD / 2 - 0.004), new V3((A.headW / 2) * 0.96, sy + 0.012, -A.headD * 0.3), new V3(E.out + 0.004, sy + 0.006, E.zf), new V3(hw, sy, sk(hw, sy) + 0.004)]);
+  { const pts = back.getPoints(80), pp = [], ii = []; pts.forEach((p, i) => { pp.push(p.x, p.y - 0.011, p.z, p.x, p.y + 0.011, p.z); if (i) ii.push(2 * i - 2, 2 * i - 1, 2 * i, 2 * i, 2 * i - 1, 2 * i + 1); }); const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(pp, 3)); bg.setIndex(ii); bg.computeVertexNormals(); own(bg, new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.9, side: THREE.DoubleSide })); } // the elastic strap
+}
+DETAIL.goggles = [];
+/* a stethoscope worn round the neck: the tube over the back of the neck, on one side down the chest to the chestpiece (a diaphragm on a steel stem), on the
+   other to the steel headset, its two ear tubes lying on the chest with their soft tips. Laid on this body like a medal ribbon (body frame at the neck base) */
+function stethGeo(group, W, D, H) {
+  const own = meshIn(group), A = S.A || { neckR: 0.055, chestD: 0.2, H: 1.7 }, k = A.H / 1.7, gap = 0.004, tubeM = new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.55 }), chrome = steel;
+  const topAt = (x, z) => { const p = torsoSkin(new V3(x, 0.3, z), new V3(x, -0.2, z)); return p ? p.y : null; }, frontAt = (x, y) => { const p = skinAt(x, y, 1); return p ? p.z : null; };
+  const rx = A.neckR + 0.02, rz = A.neckR * 0.95 + 0.02, loop = [];
+  for (let i = 0; i <= 16; i++) { const a = Math.PI * (0.4 + (1.2 * i) / 16), x = rx * Math.sin(a), z = rz * Math.cos(a), ty = topAt(x, z); loop.push(new V3(x, (ty ?? 0) + gap + 0.004, z)); } // round the back of the neck
+  const down = (P, M) => { const out = []; for (let i = 1; i <= 24; i++) { const t = i / 24, p = P.clone().lerp(M, t), f = frontAt(p.x, p.y); if (f != null && (p.z < f + gap || p.y < P.y - 0.03)) p.z = f + gap; if (i < 5) { const ty = topAt(p.x, p.z); if (ty != null && p.y < ty + gap) p.y = ty + gap; } out.push(p); } return out; }; // over the shoulder, then hanging down the chest
+  const L = loop[0], R = loop[loop.length - 1], cpY = -0.22 * k, hsY = -0.13 * k, mL = new V3(L.x * 1.05, cpY, 0), mR = new V3(R.x * 1.1, hsY, 0);
+  { const f = frontAt(mL.x, mL.y); mL.z = (f ?? A.chestD * 0.6) + gap; const g = frontAt(mR.x, mR.y); mR.z = (g ?? A.chestD * 0.6) + gap; }
+  const path = [...down(L, mL).reverse(), L, ...loop.slice(1, -1), R, ...down(R, mR)];
+  own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(path), 200, 0.0045, 10), tubeM); // the tube
+  { const n = new V3(0, 0, 1), c = mL.clone().add(new V3(0, -0.028, 0)); const f = frontAt(c.x, c.y); if (f != null) c.z = f + 0.008; own(new THREE.CylinderGeometry(0.004, 0.004, 0.022, 10).translate(mL.x, mL.y - 0.011, mL.z + 0.002), chrome); // the stem
+    own(new THREE.CylinderGeometry(0.022, 0.022, 0.009, 36).rotateX(Math.PI / 2).translate(c.x, c.y, c.z), chrome); own(new THREE.CylinderGeometry(0.0205, 0.0205, 0.0012, 36).rotateX(Math.PI / 2).translate(c.x, c.y, c.z + 0.0048), new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.5 })); // the chestpiece, its diaphragm
+    own(new THREE.TorusGeometry(0.0215, 0.0016, 8, 36).translate(c.x, c.y, c.z + 0.0046), new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.6 })); } // its rim
+  { const yk = mR.clone(); own(new THREE.SphereGeometry(0.006, 16, 12).translate(yk.x, yk.y, yk.z + 0.001), chrome); // the yoke where the tube splits
+    for (const s of [-1, 1]) { const end = new V3(yk.x + s * 0.035, yk.y - 0.1 * k, 0); const f = frontAt(end.x, end.y); end.z = (f ?? yk.z) + 0.004; const mid = yk.clone().lerp(end, 0.5); const fm = frontAt(mid.x, mid.y); if (fm != null) mid.z = fm + 0.004; const tube = new THREE.CatmullRomCurve3([yk, mid, end]);
+      own(new THREE.TubeGeometry(tube, 24, 0.0024, 8), chrome); own(new THREE.SphereGeometry(0.0062, 16, 12).scale(1, 1.2, 0.8).translate(end.x, end.y - 0.004, end.z), new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.7 })); } } // the ear tubes, their soft tips
+}
+DETAIL.steth = [];
+/* an eye chart on the wall: a white board with rows of tumbling Es that shrink row by row, the acuity of each row printed at its side (0.1 at the top to
+   1.0 and beyond), a red line under the 1.0 row */
+function eyechartGeo(group, W, D, H) {
+  const own = meshIn(group), t = Math.min(D, 0.012);
+  own(new RoundedBoxGeometry(W, H, t, 2, 0.003).translate(0, H / 2, -t / 2), new THREE.MeshStandardMaterial({ color: 0xf6f6f2, roughness: 0.6 })); // the board
+  own(new RoundedBoxGeometry(W + 0.012, H + 0.012, t * 0.6, 2, 0.003).translate(0, H / 2, -t * 0.8), mats.foam); // its frame behind
+  const rows = [[0.1, 1], [0.2, 2], [0.3, 3], [0.4, 3], [0.5, 4], [0.6, 4], [0.7, 5], [0.8, 5], [0.9, 6], [1.0, 6], [1.2, 7], [1.5, 7]];
+  const tex = texOnce('eyechart', 512, 1024, (x, w, h) => { x.fillStyle = '#f6f6f2'; x.fillRect(0, 0, w, h); let y = 60; const dirs = [0, 1, 2, 3, 1, 3, 0, 2, 3, 1];
+    rows.forEach(([a, n], ri) => { const s = Math.max(9, 150 * (0.1 / a)), gap = s * 0.6; let xx = w / 2 - (n * s + (n - 1) * gap) / 2 + 10;
+      for (let i = 0; i < n; i++) { x.save(); x.translate(xx + s / 2, y + s / 2); x.rotate((dirs[(ri * 3 + i) % dirs.length] * Math.PI) / 2); x.fillStyle = '#111'; const u = s / 5; x.fillRect(-s / 2, -s / 2, u, s); for (const k of [0, 2, 4]) x.fillRect(-s / 2, -s / 2 + k * u, s, u); x.restore(); xx += s + gap; }
+      x.fillStyle = '#333'; x.font = '600 22px sans-serif'; x.textAlign = 'left'; x.fillText(a.toFixed(1), 18, y + s / 2 + 8); if (a === 1.0) { x.fillStyle = '#c8402f'; x.fillRect(70, y + s + 10, w - 100, 3); }
+      y += s + Math.max(24, s * 0.45); }); });
+  own(new THREE.PlaneGeometry(W - 0.02, H - 0.02).translate(0, H / 2, 0.0006), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 })); // the chart
+}
+DETAIL.eyechart = [];
+Object.assign(NEWGEO, { fmask: fmaskGeo, goggles: gogglesGeo, steth: stethGeo, eyechart: eyechartGeo }); for (const k of ['fmask', 'goggles', 'steth', 'eyechart']) NEWK.add(k);

@@ -67,7 +67,7 @@ function kind() {
   if (['headphone', 'earbud', 'glasses', 'sunglasses', 'helmet', 'cap'].includes(S.shape)) return 'worn';
   if (S.look === 'window') return 'window';
   if (WALL_ONLY.includes(S.look)) return 'wallonly'; // fixed to a wall: nowhere else
-  if (S.look === 'ledmask' || S.look === 'vr' || S.look === 'cross' || (['medal', 'pinmic', 'headset', 'boneph', 'earhook', 'earbud', 'earpiece'].includes(S.look) && S.source === 'box')) return 'worn';
+  if (S.look === 'ledmask' || S.look === 'vr' || ((S.look === 'fmask' || S.look === 'goggles' || S.look === 'steth') && S.source === 'box') || S.look === 'cross' || (['medal', 'pinmic', 'headset', 'boneph', 'earhook', 'earbud', 'earpiece'].includes(S.look) && S.source === 'box')) return 'worn';
   if (S.look === 'mouse') return 'mouse';
   if (S.look === 'monitor') return 'monitor';
   if (S.look === 'tv') return 'tv';
@@ -7607,7 +7607,7 @@ function placeExtras(pose) {
     const lg = pose.P.legs[0], an = new V3(lg.ankle.x, lg.ankle.y, lg.ankle.z), kn = new V3(lg.knee.x, lg.knee.y, lg.knee.z);
     product.position.copy(human.localToWorld(an.clone())); product.quaternion.copy(human.quaternion).multiply(new THREE.Quaternion().setFromUnitVectors(UP, kn.sub(an).normalize())); holder.scale.setScalar(1);
   }
-  if (S.place === 'head' && pose && S.source === 'box' && (S.look === 'medal' || S.look === 'pinmic' || S.look === 'whistle')) { // round the neck, on the body's axes (the ribbon is made to this person)
+  if (S.place === 'head' && pose && S.source === 'box' && (S.look === 'medal' || S.look === 'pinmic' || S.look === 'whistle' || S.look === 'steth')) { // round the neck, on the body's axes (the ribbon is made to this person)
     product.position.copy(human.localToWorld(pose.P.neckBase.clone()));
     product.quaternion.copy(human.quaternion); holder.scale.setScalar(1);
   }
