@@ -1,0 +1,70 @@
+/* batch: automatic sliding door, revolving door, writing pens and graded pencils, snack bags (pillow packs), bicycle rack on a marked bay */
+const aeGlass = (o = 0.22) => new THREE.MeshStandardMaterial({ color: 0xdfeef0, transparent: true, opacity: o, roughness: 0.05, metalness: 0.1, side: THREE.DoubleSide, depthWrite: false });
+const aeAlu = () => new THREE.MeshStandardMaterial({ color: 0xb9bdc1, metalness: 0.75, roughness: 0.3 });
+
+function adoorGeo(group, W, D, H) { // an automatic sliding entrance: an aluminium frame round two glass leaves that part, fixed side lights, the operator box over them with its motion sensor, a floor track
+  const own = meshIn(group), fm = frameMatOf(dv('fmat'), mats.foam), alu = aeAlu(), hh = 0.25, dh = H - hh, cz = -D / 2, ow = Math.min(2.0, W * 0.55), side = (W - ow) / 2, ft = 0.05;
+  own(new THREE.BoxGeometry(W + 0.4, 0.02, D + 2).translate(0, -0.01, cz), new THREE.MeshStandardMaterial({ color: 0xd6d2cb, roughness: 0.6 }));
+  own(new THREE.BoxGeometry(W, hh, D).translate(0, dh + hh / 2, cz), fm); own(new THREE.BoxGeometry(0.12, 0.05, 0.03).translate(0, dh + 0.05, cz + D / 2 + 0.015), new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.3 })); own(new THREE.CircleGeometry(0.008, 16).translate(0.03, dh + 0.05, cz + D / 2 + 0.031), glowM(0xe03a2c, 1.2)); // the operator box, its sensor and lamp
+  for (const s of [-1, 1]) { own(new THREE.BoxGeometry(ft, dh, D).translate(s * (W / 2 - ft / 2), dh / 2, cz), fm); own(new THREE.BoxGeometry(ft, dh, D * 0.6).translate(s * ow / 2, dh / 2, cz), fm); own(new THREE.BoxGeometry(side - ft * 1.5, dh - 0.06, 0.012).translate(s * (ow / 2 + side / 2), dh / 2, cz), aeGlass()); } // the jambs, mullions, side lights
+  own(new THREE.BoxGeometry(ow, 0.006, 0.04).translate(0, 0.003, cz), alu); // the floor guide
+  const leaves = []; for (const s of [-1, 1]) { const g = new THREE.Group(); g.position.set(s * ow / 4, 0, cz + 0.03); group.add(g); const o = meshIn(g), lw = ow / 2;
+    o(new THREE.BoxGeometry(lw - 0.01, dh - 0.03, 0.012).translate(0, dh / 2, 0), aeGlass(0.28)); for (const y of [0.04, dh - 0.04]) o(new THREE.BoxGeometry(lw, 0.06, 0.03).translate(0, y, 0), fm); for (const x of [-1, 1]) o(new THREE.BoxGeometry(0.035, dh - 0.02, 0.03).translate(x * (lw / 2 - 0.0175), dh / 2, 0), fm);
+    o(new THREE.BoxGeometry(lw * 0.5, 0.08, 0.002).translate(0, 1.2, 0.008), new THREE.MeshStandardMaterial({ color: 0xeef2f4, roughness: 0.6 })); leaves.push([g, s]); } // the leaves, a frosted band at eye level so they're seen
+  group.userData.canopy = { set: (e) => leaves.forEach(([g, s]) => { g.position.x = s * (ow / 4 + e * ow / 2 * 0.95); }), dur: 1.4 };
+}
+NEWK.add('adoor'); NEWGEO.adoor = adoorGeo; DETAIL.adoor = [];
+
+function rdoorGeo(group, W, D, H) { // a revolving door: a glass drum between two curved walls, three or four glass wings on a centre shaft that turn on Play, the canopy over it
+  const own = meshIn(group), fm = frameMatOf(dv('fmat'), mats.foam), R = W / 2, cz = -D / 2, ch = 0.3, dh = H - ch, n = dv('rwing') === '3' ? 3 : 4;
+  own(new THREE.BoxGeometry(W + 1, 0.02, D + 1.5).translate(0, -0.01, cz), new THREE.MeshStandardMaterial({ color: 0xd6d2cb, roughness: 0.6 }));
+  own(new THREE.CylinderGeometry(R + 0.05, R + 0.05, ch, 64).translate(0, dh + ch / 2, cz), fm); own(new THREE.CylinderGeometry(R, R, 0.01, 64).translate(0, 0.005, cz), aeAlu()); // the canopy, the floor ring
+  for (const s of [-1, 1]) { own(new THREE.CylinderGeometry(R, R, dh, 48, 1, true, s > 0 ? Math.PI * 0.25 : Math.PI * 1.25, Math.PI * 0.5).translate(0, dh / 2, cz), aeGlass(0.3)); // the curved side walls, open front and back
+    for (const k of [0.25, 0.75]) { const a = (s > 0 ? 0 : Math.PI) + Math.PI * k; own(new THREE.BoxGeometry(0.05, dh, 0.05).translate(Math.sin(a) * R, dh / 2, cz + Math.cos(a) * R), fm); } }
+  const rot = new THREE.Group(); rot.position.set(0, 0, cz); group.add(rot); const o = meshIn(rot); o(new THREE.CylinderGeometry(0.06, 0.06, dh, 24).translate(0, dh / 2, 0), fm);
+  for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + Math.PI / 4, w = R - 0.08; const g = new THREE.Group(); g.rotation.y = a; rot.add(g); const q = meshIn(g);
+    q(new THREE.BoxGeometry(w, dh - 0.06, 0.012).translate(0.06 + w / 2, dh / 2, 0), aeGlass(0.3)); for (const y of [0.05, dh - 0.05]) q(new THREE.BoxGeometry(w, 0.06, 0.04).translate(0.06 + w / 2, y, 0), fm); q(new THREE.BoxGeometry(0.04, dh - 0.02, 0.04).translate(0.06 + w - 0.02, dh / 2, 0), fm); q(new THREE.CylinderGeometry(0.015, 0.015, w * 0.6, 12).rotateZ(Math.PI / 2).translate(0.06 + w * 0.5, 1.05, 0.04), aeAlu()); } // the wings, a push bar on each
+  group.userData.canopy = { set: (e) => { rot.rotation.y = -e * Math.PI * 2 / n; }, dur: 3 };
+}
+NEWK.add('rdoor'); NEWGEO.rdoor = rdoorGeo; DETAIL.rdoor = [{ k: 'rwing', ko: '날개 수', en: 'Wings', opts: [['4', '4날개', '4 wings'], ['3', '3날개', '3 wings']], def: '4', apply: true }];
+
+function wpenGeo(group, W, D, H) { // a writing pen, tip up: a click ballpoint, a felt sign pen with its cap posted, a twin-tip name pen, a chisel whiteboard marker, or a graded wooden pencil
+  const own = meshIn(group), cz = -D / 2, st = S.style || 'ball', r = Math.min(W, D) / 2, V2 = THREE.Vector2, blk = new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.4 }), chrome = new THREE.MeshStandardMaterial({ color: 0xd8d8d8, metalness: 0.9, roughness: 0.2 }), wht = new THREE.MeshStandardMaterial({ color: 0xf4f4f2, roughness: 0.35 });
+  const lathe = (pts, m, y0 = 0) => own(new THREE.LatheGeometry(pts.map(([x, y]) => new V2(x, y)), 28).translate(0, y0, cz), m);
+  if (st === 'pencil') { const g = dv('pgrade') || 'HB', bl = H - 0.022; // a hexagonal pencil, its grade stamped in gold, sharpened to the top
+    const body = new THREE.CylinderGeometry(r, r, bl, 6); own(body.translate(0, bl / 2, cz), mats.foam); own(new THREE.CylinderGeometry(r * 1.002, r * 1.002, 0.012, 6, 1, true).translate(0, 0.006, cz), blk); // the barrel, its dipped end
+    own(new THREE.ConeGeometry(r, 0.018, 6).translate(0, bl + 0.009, cz), new THREE.MeshStandardMaterial({ color: 0xe7c99a, roughness: 0.8 })); own(new THREE.ConeGeometry(r * 0.32, 0.0058, 12).translate(0, bl + 0.0182, cz), new THREE.MeshStandardMaterial({ color: 0x2a2a2c, roughness: 0.35, metalness: 0.3 })); // the shaved wood, the graphite point
+    const t = texOnce('pgrade' + g, 256, 64, (c, w, h) => { c.clearRect(0, 0, w, h); c.fillStyle = '#d9b44a'; c.font = 'bold 44px sans-serif'; c.textBaseline = 'middle'; c.fillText(g, 16, h / 2 + 2); });
+    own(new THREE.PlaneGeometry(0.04, 0.01).rotateZ(Math.PI / 2).translate(0, bl * 0.3, cz + r * 0.87 + 0.0002), new THREE.MeshStandardMaterial({ map: t, transparent: true })); return; } // the grade on the face toward the eyes
+  if (st === 'ball') { lathe([[0, 0], [r * 0.7, 0], [r, 0.01], [r, H * 0.62], [r * 0.95, H * 0.85], [r * 0.4, H - 0.004], [0.0004, H]], mats.foam); lathe([[0, 0], [r * 0.55, 0], [r * 0.55, 0.012], [0, 0.014]], wht, -0.008); own(new RoundedBoxGeometry(0.004, H * 0.32, 0.003, 2, 0.001).translate(0, H * 0.22, cz + r + 0.001), chrome); own(new THREE.CylinderGeometry(r * 1.03, r * 1.03, H * 0.18, 28).translate(0, H * 0.72, cz), new THREE.MeshStandardMaterial({ color: 0x2a2b2d, roughness: 0.85 })); own(new THREE.SphereGeometry(0.0007, 8, 6).translate(0, H, cz), chrome); return; } // barrel, plunger, clip, rubber grip, the ball
+  if (st === 'sign') { lathe([[0, 0], [r, 0], [r, H * 0.8], [r * 0.7, H * 0.9], [r * 0.55, H * 0.94], [0, H * 0.94]], wht); own(new THREE.CylinderGeometry(r * 1.12, r * 1.12, H * 0.32, 28).translate(0, H * 0.16, cz), mats.foam); own(new THREE.ConeGeometry(r * 0.3, H * 0.06, 16).translate(0, H * 0.97, cz), mats.foam); own(new THREE.BoxGeometry(0.003, H * 0.22, 0.003).translate(0, H * 0.14, cz + r * 1.12 + 0.0015), mats.foam); return; } // the felt pen, its cap posted on the end, the felt tip
+  if (st === 'name') { const bl = H * 0.66; lathe([[0, 0], [r, 0], [r, bl], [0, bl]], wht); for (const [y0, sg] of [[bl, 1]]) { own(new THREE.CylinderGeometry(r * 1.05, r * 1.05, H - bl, 28).translate(0, bl + (H - bl) / 2, cz), mats.foam); } own(new THREE.CylinderGeometry(r * 1.05, r * 1.05, H * 0.2, 28).translate(0, H * 0.1, cz), mats.foam); own(new THREE.BoxGeometry(0.0025, H * 0.18, 0.0025).translate(0, H * 0.85, cz + r * 1.05), mats.foam); own(new THREE.BoxGeometry(0.0025, H * 0.15, 0.0025).translate(0, H * 0.1, cz + r * 1.05), mats.foam); return; } // a twin-tip name pen: both caps on, a clip on each
+  const bl = H * 0.72; lathe([[0, 0], [r * 0.9, 0], [r, 0.01], [r, bl], [0, bl]], wht); own(new THREE.CylinderGeometry(r * 1.06, r * 1.0, H - bl, 28).translate(0, bl + (H - bl) / 2, cz), mats.foam); own(new THREE.CylinderGeometry(r * 1.0, r * 1.0, 0.01, 28).translate(0, 0.005, cz), mats.foam); own(new THREE.BoxGeometry(0.005, H * 0.16, 0.004).translate(0, H * 0.82, cz + r * 1.06), mats.foam); // a thick whiteboard marker, capped
+}
+NEWK.add('wpen'); NEWGEO.wpen = wpenGeo; DETAIL.wpen = [{ k: 'pgrade', ko: '경도', en: 'Grade', opts: [['4B', '4B', '4B'], ['2B', '2B', '2B'], ['B', 'B', 'B'], ['HB', 'HB', 'HB'], ['H', 'H', 'H']], def: 'HB', apply: true }];
+
+function snackGeo(group, W, D, H) { // a snack bag: a pillow pack puffed with air, crimped seals across its top and bottom with serrated edges, the fin seal down the back; the front printed (or your image)
+  const own = meshIn(group), cz = -D / 2, sh = Math.min(0.03, H * 0.1), hb = H - 2 * sh, im = userImgMat('cosm', W, H);
+  const hex = '#' + mats.foam.color.getHexString();
+  const print = im ? null : texOnce('snackP' + hex, 512, 768, (c, w, h) => { c.fillStyle = hex; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(255,255,255,0.9)'; c.beginPath(); c.ellipse(w / 2, h * 0.52, w * 0.42, h * 0.22, -0.12, 0, Math.PI * 2); c.fill(); c.fillStyle = hex; c.font = 'bold 96px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.save(); c.translate(w / 2, h * 0.52); c.rotate(-0.12); c.fillText('SNACK', 0, 0); c.restore(); c.fillStyle = 'rgba(255,255,255,0.85)'; c.fillRect(0, h * 0.86, w, 10); c.fillRect(0, h * 0.12, w, 10); });
+  const mat = im || new THREE.MeshPhysicalMaterial({ map: print, roughness: 0.32, metalness: 0.15, clearcoat: 0.6 });
+  const g = new THREE.BoxGeometry(W, hb, 1, 28, 28, 6), p = g.attributes.position, uv = g.attributes.uv; // the body, puffed: thickest in the middle, flat at the seals and the side folds
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), fx = Math.pow(Math.max(0, 1 - Math.pow(Math.abs(2 * x / W), 5)), 0.45), fy = Math.pow(Math.max(0, 1 - Math.pow(Math.abs(2 * y / hb), 2.4)), 0.5); p.setZ(i, z * D * Math.max(0.02, fx * fy)); uv.setXY(i, 0.5 + (z < 0 ? -x : x) / W, (y + hb / 2 + sh) / H); }
+  g.computeVertexNormals(); own(g.translate(0, sh + hb / 2, cz), mat);
+  const seal = (y) => { own(new THREE.BoxGeometry(W, sh, 0.0012).translate(0, y, cz), mat); const n = Math.round(W / 0.004); for (let i = 0; i < n; i++) own(new THREE.BoxGeometry(W / n * 0.5, sh * 0.8, 0.0018).translate(-W / 2 + (i + 0.5) * W / n, y, cz), mat); }; // the crimped seal, ribbed
+  seal(sh / 2); seal(H - sh / 2);
+  own(new THREE.BoxGeometry(0.012, hb, 0.002).translate(0, sh + hb / 2, cz - D * 0.5 - 0.0005), mat); // the fin seal down the back
+}
+NEWK.add('snack'); NEWGEO.snack = snackGeo; DETAIL.snack = [];
+
+function brackGeo(group, W, D, H) { // a bicycle rack: inverted-U steel hoops in a row on a marked bay (a white outline, a bike symbol painted on), each hoop leaning-against side for two bikes
+  const own = meshIn(group), fm = frameMatOf(dv('fmat'), mats.foam), line = new THREE.MeshStandardMaterial({ color: 0xf4f4f0, roughness: 0.7 }), n = Math.max(2, Math.round(W / 0.9)), hy = H, hl = 0.75, r = 0.024;
+  own(new THREE.BoxGeometry(W + 1, 0.02, D + 1).translate(0, -0.01, -D / 2), new THREE.MeshStandardMaterial({ color: 0x6a6c6f, roughness: 0.95 })); // the pavement
+  for (const [x, z, w, d] of [[0, -0.05, W, 0.1], [0, -D + 0.05, W, 0.1], [-W / 2 + 0.05, -D / 2, 0.1, D], [W / 2 - 0.05, -D / 2, 0.1, D]]) own(new THREE.BoxGeometry(w, 0.003, d).translate(x, 0.0015, z), line); // the bay's outline
+  const sym = texOnce('bikeSym', 256, 256, (c, w, h) => { c.clearRect(0, 0, w, h); c.strokeStyle = '#f4f4f0'; c.lineWidth = 12; for (const x of [62, 194]) { c.beginPath(); c.arc(x, 170, 48, 0, Math.PI * 2); c.stroke(); } c.beginPath(); c.moveTo(62, 170); c.lineTo(110, 100); c.lineTo(170, 100); c.lineTo(194, 170); c.moveTo(110, 100); c.lineTo(132, 170); c.lineTo(170, 100); c.moveTo(100, 82); c.lineTo(126, 82); c.moveTo(170, 100); c.lineTo(160, 76); c.lineTo(182, 72); c.stroke(); });
+  own(new THREE.PlaneGeometry(0.8, 0.8).rotateX(-Math.PI / 2).translate(-W / 2 + 0.6, 0.003, -0.55), new THREE.MeshStandardMaterial({ map: sym, transparent: true, roughness: 0.7 })); // the bike symbol at the bay's mouth
+  for (let i = 0; i < n; i++) { const x = -W / 2 + (i + 0.5) * W / n, zc = -D / 2, p = new THREE.CurvePath(), R = 0.12; // a hoop, running front to back so a bike leans on each side
+    p.add(new THREE.LineCurve3(new V3(x, 0, zc + hl / 2), new V3(x, hy - R, zc + hl / 2))); p.add(new THREE.QuadraticBezierCurve3(new V3(x, hy - R, zc + hl / 2), new V3(x, hy, zc + hl / 2), new V3(x, hy, zc + hl / 2 - R))); p.add(new THREE.LineCurve3(new V3(x, hy, zc + hl / 2 - R), new V3(x, hy, zc - hl / 2 + R))); p.add(new THREE.QuadraticBezierCurve3(new V3(x, hy, zc - hl / 2 + R), new V3(x, hy, zc - hl / 2), new V3(x, hy - R, zc - hl / 2))); p.add(new THREE.LineCurve3(new V3(x, hy - R, zc - hl / 2), new V3(x, 0, zc - hl / 2)));
+    own(new THREE.TubeGeometry(p, 60, r, 12, false), fm); own(new THREE.TubeGeometry(new THREE.LineCurve3(new V3(x, 0.3, zc + hl / 2), new V3(x, 0.3, zc - hl / 2)), 2, r * 0.7, 10, false), fm); for (const z of [zc + hl / 2, zc - hl / 2]) own(new THREE.CylinderGeometry(0.06, 0.06, 0.008, 20).translate(x, 0.004, z), fm); } // the hoop, its low cross bar for small wheels, base plates
+}
+NEWK.add('brack'); NEWGEO.brack = brackGeo; DETAIL.brack = [];
