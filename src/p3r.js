@@ -63,7 +63,7 @@ function safeGeo(group, W, D, H) {
 DETAIL.safe = [MAT_ROW];
 /* a home dehumidifier: an upright box on four casters, the water tank drawn out of its lower front (a clear strip shows the level), the air out through a louvred grille on top, the controls at the top's front edge, a grip sunk in the top at the back, the intake grille behind */
 function dehumGeo(group, W, D, H) {
-  const own = meshIn(group), cz = -D / 2, wy = 0.032, bh = H - wy, dk = darkM(), st = steelM(), cl = Object.assign(new THREE.MeshPhysicalMaterial({ roughness: 0.1, transmission: 0.7, thickness: 0.01 }), { color: 0x9fc6dd });
+  const own = meshIn(group), cz = -D / 2, wy = 0.032, bh = H - wy, dk = darkM(), st = steelM(), cl = new THREE.MeshPhysicalMaterial({ color: 0x9fc6dd, roughness: 0.1, transmission: 0.7, thickness: 0.01 });
   own(new RoundedBoxGeometry(W, bh, D, 4, 0.03).translate(0, wy + bh / 2, cz), mats.foam); // the body
   const th = bh * 0.42; // the tank, its front face proud of the body by a seam's width
   own(new RoundedBoxGeometry(W - 0.03, th, 0.012, 3, 0.005).translate(0, wy + 0.02 + th / 2, 0.004), mats.foam);

@@ -737,7 +737,7 @@ function smokeGeo(group, W, D, H) {
     group.userData.canopy = { a: 0, dur: 1.8, afterReach: true, set(e) { const o = Math.min(1, e / 0.25) * (e > 0.85 ? Math.max(0, (1 - e) / 0.15) : 1); lid.rotation.z = -2.7 * o; fl.visible = e > 0.3 && e < 0.82; } }; // Play: the lid flipped open, the wheel struck, the flame
     own(new THREE.CylinderGeometry(0.0022, 0.0022, H * 0.14, 10).translate(W / 2 + 0.0012, bh, cz), steel); // the hinge on the side
     own(new THREE.BoxGeometry(W * 0.7, bh * 0.45, 0.0006).translate(0, bh * 0.5, 0.0003), col); return; } // an inlaid panel in the product colour
-  const glass = (c, o = 0.45) => Object.assign(new THREE.MeshPhysicalMaterial({ roughness: 0.1, clearcoat: 1, transparent: true, opacity: o, depthWrite: false }), { color: c }), liq = new THREE.MeshStandardMaterial({ color: 0xc98a3a, roughness: 0.2, transparent: true, opacity: 0.85 });
+  const glass = (c, o = 0.45) => new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.1, clearcoat: 1, transparent: true, opacity: o, depthWrite: false }), liq = new THREE.MeshStandardMaterial({ color: 0xc98a3a, roughness: 0.2, transparent: true, opacity: 0.85 });
   if (st === 'pod') { // a pod vape: a flat stadium body, a metal band, a tinted pod with its juice window and coil, a duckbill mouthpiece; the light and the charge port
     const bh = H * 0.66, ph = H * 0.24, mh = H - bh - ph, sec = (w, d, h, y, m, seg = 5) => own(new RoundedBoxGeometry(w, h, d, seg, Math.min(d * 0.49, w * 0.49)).translate(0, y + h / 2, cz), m);
     sec(W, D, bh, 0, col); // the battery body
@@ -1206,7 +1206,7 @@ NEWK.add('iron'); NEWGEO.iron = ironGeo;
 GRIP_LAYS.flosser = (W, D, H) => ({ hw: W * 0.8, hd: D * 0.8, hc: H * 0.5 });
 function flosserGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, th = H * 0.3, nh = H * 0.16, bh = H - th - nh, wh = new THREE.MeshStandardMaterial({ color: 0xf4f4f2, roughness: 0.35 });
-  own(new RoundedBoxGeometry(W, th, D, 4, Math.min(W, D) * 0.3).translate(0, th / 2, cz), Object.assign(new THREE.MeshPhysicalMaterial({ roughness: 0.15, transmission: 0.6, thickness: 0.01 }), { color: 0xcfe4ee })); // the tank
+  own(new RoundedBoxGeometry(W, th, D, 4, Math.min(W, D) * 0.3).translate(0, th / 2, cz), new THREE.MeshPhysicalMaterial({ color: 0xcfe4ee, roughness: 0.15, transmission: 0.6, thickness: 0.01 })); // the tank
   own(new RoundedBoxGeometry(W * 0.86, bh, D * 0.86, 4, Math.min(W, D) * 0.3).translate(0, th + bh / 2 - 0.002, cz), mats.foam); // the body
   own(new THREE.CylinderGeometry(0.006, 0.006, 0.002, 20).rotateX(Math.PI / 2).translate(0, th + bh * 0.62, cz + D * 0.43), wh); // the button
   own(new THREE.CylinderGeometry(W * 0.18, W * 0.3, 0.014, 20).translate(0, th + bh + 0.005, cz), wh); // the nozzle collar

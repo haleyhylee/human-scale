@@ -1,5 +1,7 @@
 # Working on Human Scale
 
+The product rules (quality, materials, sizes, poses, when to push) are in `CLAUDE.md`: read it first.
+
 The site is one file, `index.html`, built from the parts in `src/`.
 
 - `src/p1.html`: the page (markup and CSS). `src/p2*.js`–`p8.js`: the script, joined in order.
@@ -16,6 +18,7 @@ The site is one file, `index.html`, built from the parts in `src/`.
   - `make_site.py`: makes the published `index.html`.
   - `mkdbg.py`: a debug build served on 127.0.0.1:8766 for the Playwright tests.
   - `smoke.cjs`: opens every preset, reports errors. `handchk.cjs`: checks hands against products (`key:place:k=v`, `--play`).
+  - `rulecheck.cjs`: tries the rules of `CLAUDE.md` on every product (materials, frames, loose or floating parts, body contact, size sources). About 20 minutes in two shards (`SHARD=0/2`, `SHARD=1/2`), or give it product keys. Known leftovers: `rule-baseline.json`.
   - `thumbs.cjs`: re-renders the preview pictures into `p8.js` (run after a product's model changes).
 
 - `api/guestbook.js`: the guestbook, a Vercel function on Upstash Redis. It needs the Upstash integration's

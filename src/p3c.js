@@ -4044,6 +4044,7 @@ function drinkGeo(group, W, H) {
     return;
   }
 
+  const nr = pet ? 0.0145 : 0.0135, sh = pet ? H * 0.62 : H * 0.55, nk = pet ? H * 0.9 : H * 0.8; // the neck's radius, where the shoulder starts and ends
   const pts = [new V2(0, 0), new V2(R * 0.9, 0), new V2(R, H * 0.03), new V2(R, sh)]; for (let i = 1; i <= 8; i++) { const t = i / 8; pts.push(new V2(R + (nr - R) * (0.5 - 0.5 * Math.cos(Math.PI * t)), sh + (nk - sh) * t)); } pts.push(new V2(nr, H - 0.012), new V2(0, H - 0.012));
   lathe(pts, glass);
   if (pet) { for (let i = 0; i < 3; i++) own(new THREE.TorusGeometry(R + 0.0005, 0.0015, 6, 48).rotateX(Math.PI / 2).translate(0, H * (0.12 + i * 0.12), cz), glass); own(new THREE.CylinderGeometry(R - 0.002, R - 0.002, H * 0.6 * 0.97, 48).translate(0, H * 0.3, cz), new THREE.MeshPhysicalMaterial({ userData: { noGlass: true }, color: 0xcfe8f2, transparent: true, opacity: 0.25, roughness: 0.1 })); } // the waisted ribs; the water in it

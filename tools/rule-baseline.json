@@ -1,0 +1,1604 @@
+{
+ "cube": [
+  "size"
+ ],
+ "cyl": [
+  "size"
+ ],
+ "sphere": [
+  "size"
+ ],
+ "snowman": [
+  "size"
+ ],
+ "cone": [
+  "size"
+ ],
+ "trap": [
+  "size"
+ ],
+ "plate": [
+  "size"
+ ],
+ "disc": [
+  "size"
+ ],
+ "plinthp": [
+  "size"
+ ],
+ "a4": [
+  "size"
+ ],
+ "a3": [
+  "size"
+ ],
+ "a2": [
+  "size"
+ ],
+ "a1": [
+  "size"
+ ],
+ "photocard": [
+  "size"
+ ],
+ "instphoto": [
+  "size"
+ ],
+ "instphotoSq": [
+  "size"
+ ],
+ "instphotoW": [
+  "size"
+ ],
+ "brochure": [
+  "size"
+ ],
+ "clipboard": [
+  "size"
+ ],
+ "bookA6": [
+  "size"
+ ],
+ "book": [
+  "size"
+ ],
+ "bookShin": [
+  "size"
+ ],
+ "bookB5": [
+  "size"
+ ],
+ "bookA4": [
+  "size"
+ ],
+ "pillowSq": [
+  "size"
+ ],
+ "pillowL": [
+  "size"
+ ],
+ "aboard": [
+  "frame"
+ ],
+ "signstand": [
+  "material",
+  "size"
+ ],
+ "banner": [
+  "frame"
+ ],
+ "signB": [
+  "size"
+ ],
+ "signP": [
+  "size"
+ ],
+ "banL": [
+  "size"
+ ],
+ "banW": [
+  "size"
+ ],
+ "banT": [
+  "size"
+ ],
+ "tube": [
+  "size"
+ ],
+ "pump": [
+  "size"
+ ],
+ "cream": [
+  "size"
+ ],
+ "cushion": [
+  "size"
+ ],
+ "carton": [
+  "size"
+ ],
+ "cartonW": [
+  "size"
+ ],
+ "rboxS": [
+  "size"
+ ],
+ "rboxM": [
+  "size"
+ ],
+ "rboxL": [
+  "size"
+ ],
+ "pchFlat": [
+  "size"
+ ],
+ "pchStick": [
+  "size"
+ ],
+ "dripbag": [
+  "size"
+ ],
+ "pchSpout": [
+  "size"
+ ],
+ "pchGusset": [
+  "size"
+ ],
+ "snackS": [
+  "material",
+  "size"
+ ],
+ "snackL": [
+  "material",
+  "size"
+ ],
+ "snackXL": [
+  "material",
+  "size"
+ ],
+ "lipstick": [
+  "size"
+ ],
+ "shopbag": [
+  "size"
+ ],
+ "showIF": [
+  "float"
+ ],
+ "tv32": [
+  "float"
+ ],
+ "tv43": [
+  "float"
+ ],
+ "tv50": [
+  "float"
+ ],
+ "tv55": [
+  "float"
+ ],
+ "armrest": [
+  "float",
+  "size"
+ ],
+ "pctower": [
+  "float"
+ ],
+ "p3dO": [
+  "float"
+ ],
+ "eblS": [
+  "size"
+ ],
+ "eblD": [
+  "size"
+ ],
+ "retropc": [
+  "float"
+ ],
+ "dmicY": [
+  "float",
+  "size"
+ ],
+ "dmicC": [
+  "float",
+  "size"
+ ],
+ "dmicS": [
+  "float",
+  "size"
+ ],
+ "dmicG": [
+  "size"
+ ],
+ "turntable": [
+  "material"
+ ],
+ "album": [
+  "size"
+ ],
+ "cdJewel": [
+  "size"
+ ],
+ "cdDisc": [
+  "size"
+ ],
+ "cdMini": [
+  "size"
+ ],
+ "vhs": [
+  "size"
+ ],
+ "floppy": [
+  "size"
+ ],
+ "air": [
+  "size"
+ ],
+ "airP": [
+  "size"
+ ],
+ "washerT": [
+  "size"
+ ],
+ "efanB": [
+  "size"
+ ],
+ "efanD": [
+  "size"
+ ],
+ "efanI": [
+  "size"
+ ],
+ "efanL": [
+  "size"
+ ],
+ "hhfanB": [
+  "size"
+ ],
+ "hhfanL": [
+  "size"
+ ],
+ "nfan": [
+  "size"
+ ],
+ "bugzap": [
+  "size"
+ ],
+ "pstation": [
+  "size"
+ ],
+ "travU": [
+  "float",
+  "size"
+ ],
+ "plugKR": [
+  "size"
+ ],
+ "plugEU": [
+  "size"
+ ],
+ "psCube": [
+  "float"
+ ],
+ "psTower": [
+  "float"
+ ],
+ "psReel": [
+  "float"
+ ],
+ "usbhub5": [
+  "size"
+ ],
+ "usbhub8": [
+  "size"
+ ],
+ "tocup": [
+  "size"
+ ],
+ "beer": [
+  "float"
+ ],
+ "wine": [
+  "size"
+ ],
+ "bevdisp": [
+  "frame",
+  "float"
+ ],
+ "dish": [
+  "size"
+ ],
+ "bowl": [
+  "size"
+ ],
+ "cupnS": [
+  "size"
+ ],
+ "cupnL": [
+  "size"
+ ],
+ "wok": [
+  "frame"
+ ],
+ "potL": [
+  "float"
+ ],
+ "microwave": [
+  "float"
+ ],
+ "toaster": [
+  "float"
+ ],
+ "ricecooker": [
+  "float"
+ ],
+ "sink": [
+  "size"
+ ],
+ "pendant": [
+  "size"
+ ],
+ "chandC": [
+  "float",
+  "size"
+ ],
+ "chandL": [
+  "float",
+  "size"
+ ],
+ "ledstrip": [
+  "material"
+ ],
+ "stagelight": [
+  "size"
+ ],
+ "softbox1": [
+  "material",
+  "size"
+ ],
+ "softbox2": [
+  "size"
+ ],
+ "softbox4": [
+  "material",
+  "size"
+ ],
+ "dining": [
+  "size"
+ ],
+ "living": [
+  "size"
+ ],
+ "coffeeR": [
+  "size"
+ ],
+ "coffeeD": [
+  "size"
+ ],
+ "cafeR": [
+  "size"
+ ],
+ "cafeS": [
+  "size"
+ ],
+ "cafeLR": [
+  "size"
+ ],
+ "cafeLS": [
+  "size"
+ ],
+ "cafeLW": [
+  "size"
+ ],
+ "cafeB": [
+  "size"
+ ],
+ "tvsL": [
+  "size"
+ ],
+ "tvsM": [
+  "size"
+ ],
+ "tvsS": [
+  "size"
+ ],
+ "floordesk": [
+  "material"
+ ],
+ "bar": [
+  "size"
+ ],
+ "chair": [
+  "size"
+ ],
+ "pstool": [
+  "size"
+ ],
+ "armchair": [
+  "body",
+  "size"
+ ],
+ "sofa2": [
+  "size"
+ ],
+ "sofa": [
+  "body",
+  "size"
+ ],
+ "sofa4": [
+  "size"
+ ],
+ "lounge": [
+  "size"
+ ],
+ "beanbag": [
+  "size"
+ ],
+ "pbed": [
+  "size"
+ ],
+ "bedtable": [
+  "material"
+ ],
+ "night": [
+  "material"
+ ],
+ "drawer": [
+  "size"
+ ],
+ "vanity": [
+  "material"
+ ],
+ "wardrobe": [
+  "size"
+ ],
+ "rackS": [
+  "float"
+ ],
+ "shoecab": [
+  "material"
+ ],
+ "ebench": [
+  "size"
+ ],
+ "wshelf": [
+  "material",
+  "float",
+  "size"
+ ],
+ "desk": [
+  "size"
+ ],
+ "standing": [
+  "size"
+ ],
+ "office": [
+  "body"
+ ],
+ "bookcaseL": [
+  "float"
+ ],
+ "magX": [
+  "frame"
+ ],
+ "magW": [
+  "frame",
+  "float"
+ ],
+ "dispW": [
+  "material"
+ ],
+ "dispM": [
+  "material"
+ ],
+ "dispC": [
+  "material"
+ ],
+ "dispE": [
+  "material"
+ ],
+ "shampoo": [
+  "body"
+ ],
+ "fmirror": [
+  "size"
+ ],
+ "wmirR": [
+  "size"
+ ],
+ "wmirA": [
+  "size"
+ ],
+ "wmirO": [
+  "size"
+ ],
+ "wmirC": [
+  "size"
+ ],
+ "wmirF": [
+  "material",
+  "float",
+  "size"
+ ],
+ "glasses": [
+  "size"
+ ],
+ "sunglasses": [
+  "size"
+ ],
+ "cap": [
+  "size"
+ ],
+ "helmet": [
+  "size"
+ ],
+ "helmetM": [
+  "size"
+ ],
+ "hardhat": [
+  "size"
+ ],
+ "ring": [
+  "size"
+ ],
+ "watchA": [
+  "float"
+ ],
+ "watchSq": [
+  "float"
+ ],
+ "watchR": [
+  "float"
+ ],
+ "tshirt": [
+  "material",
+  "size"
+ ],
+ "medal": [
+  "size"
+ ],
+ "walletC": [
+  "size"
+ ],
+ "walletB": [
+  "size"
+ ],
+ "wallet": [
+  "size"
+ ],
+ "walletCoin": [
+  "size"
+ ],
+ "boxcart": [
+  "size"
+ ],
+ "crate": [
+  "frame"
+ ],
+ "parcel1": [
+  "material",
+  "size"
+ ],
+ "parcel2": [
+  "material",
+  "size"
+ ],
+ "parcel3": [
+  "material",
+  "size"
+ ],
+ "parcel4": [
+  "material",
+  "size"
+ ],
+ "parcel5": [
+  "material",
+  "size"
+ ],
+ "parcel6": [
+  "material",
+  "size"
+ ],
+ "parcel7": [
+  "material",
+  "size"
+ ],
+ "moveS": [
+  "material",
+  "size"
+ ],
+ "moveM": [
+  "size"
+ ],
+ "moveL": [
+  "material",
+  "float",
+  "size"
+ ],
+ "moveP": [
+  "float",
+  "size"
+ ],
+ "cont20": [
+  "float",
+  "size"
+ ],
+ "cont40": [
+  "float",
+  "size"
+ ],
+ "cont40H": [
+  "float",
+  "size"
+ ],
+ "toilet": [
+  "size"
+ ],
+ "bidet": [
+  "size"
+ ],
+ "basin": [
+  "size"
+ ],
+ "showerbooth": [
+  "float"
+ ],
+ "bathtub": [
+  "body"
+ ],
+ "bathtubJ": [
+  "body"
+ ],
+ "flossP": [
+  "size"
+ ],
+ "flossC": [
+  "size"
+ ],
+ "tongueP": [
+  "size"
+ ],
+ "tongueS": [
+  "material",
+  "size"
+ ],
+ "hdryJ": [
+  "size"
+ ],
+ "hdryC": [
+  "float",
+  "size"
+ ],
+ "bdry": [
+  "size"
+ ],
+ "mop": [
+  "float",
+  "size"
+ ],
+ "mopF": [
+  "size"
+ ],
+ "thermoW": [
+  "size"
+ ],
+ "thermoR": [
+  "size"
+ ],
+ "tray": [
+  "size"
+ ],
+ "jerry5": [
+  "material",
+  "size"
+ ],
+ "jerry10": [
+  "material",
+  "size"
+ ],
+ "jerry20": [
+  "material",
+  "size"
+ ],
+ "xtS": [
+  "size"
+ ],
+ "xtM": [
+  "size"
+ ],
+ "xtL": [
+  "size"
+ ],
+ "giftS": [
+  "size"
+ ],
+ "giftM": [
+  "size"
+ ],
+ "giftL": [
+  "size"
+ ],
+ "giftT": [
+  "size"
+ ],
+ "rose1": [
+  "material",
+  "size"
+ ],
+ "rose5": [
+  "size"
+ ],
+ "rose10": [
+  "size"
+ ],
+ "rose100": [
+  "size"
+ ],
+ "calDesk": [
+  "size"
+ ],
+ "calWall": [
+  "size"
+ ],
+ "dryrackW": [
+  "frame",
+  "size"
+ ],
+ "dryrackL": [
+  "size"
+ ],
+ "towelS": [
+  "size"
+ ],
+ "towelF": [
+  "size"
+ ],
+ "towelK": [
+  "size"
+ ],
+ "binO": [
+  "float"
+ ],
+ "hmirrorR": [
+  "size"
+ ],
+ "hmirrorS": [
+  "size"
+ ],
+ "nailC": [
+  "size"
+ ],
+ "nailS": [
+  "size"
+ ],
+ "nailRC": [
+  "float",
+  "size"
+ ],
+ "nailRS": [
+  "float",
+  "size"
+ ],
+ "perfume": [
+  "size"
+ ],
+ "incH": [
+  "size"
+ ],
+ "incS": [
+  "size"
+ ],
+ "incB": [
+  "material",
+  "size"
+ ],
+ "hfan": [
+  "size"
+ ],
+ "trophy": [
+  "size"
+ ],
+ "teddy": [
+  "size"
+ ],
+ "chime": [
+  "size"
+ ],
+ "easel": [
+  "material"
+ ],
+ "cpencil": [
+  "size"
+ ],
+ "crayon": [
+  "size"
+ ],
+ "pastel": [
+  "size"
+ ],
+ "ptube": [
+  "size"
+ ],
+ "palS": [
+  "size"
+ ],
+ "palR": [
+  "material",
+  "size"
+ ],
+ "brushS": [
+  "size"
+ ],
+ "brushA": [
+  "size"
+ ],
+ "brushF": [
+  "size"
+ ],
+ "pcan": [
+  "size"
+ ],
+ "hpbrush": [
+  "size"
+ ],
+ "chip": [
+  "material",
+  "size"
+ ],
+ "balloon1": [
+  "material",
+  "float",
+  "size"
+ ],
+ "balloon5": [
+  "material",
+  "float",
+  "size"
+ ],
+ "balloonM": [
+  "material",
+  "float",
+  "size"
+ ],
+ "cards1": [
+  "size"
+ ],
+ "cardsH": [
+  "size"
+ ],
+ "cardsB": [
+  "size"
+ ],
+ "chips": [
+  "size"
+ ],
+ "pcoin": [
+  "size"
+ ],
+ "diceS": [
+  "size"
+ ],
+ "diceM": [
+  "size"
+ ],
+ "diceL": [
+  "size"
+ ],
+ "chess": [
+  "size"
+ ],
+ "baduk": [
+  "size"
+ ],
+ "janggi": [
+  "size"
+ ],
+ "bgbox": [
+  "size"
+ ],
+ "bgboard": [
+  "size"
+ ],
+ "patio": [
+  "size"
+ ],
+ "bench": [
+  "frame",
+  "body",
+  "size"
+ ],
+ "pew": [
+  "body",
+  "size"
+ ],
+ "awnR": [
+  "float",
+  "size"
+ ],
+ "awnD": [
+  "size"
+ ],
+ "awnS": [
+  "size"
+ ],
+ "recycle": [
+  "size"
+ ],
+ "foodrfid": [
+  "size"
+ ],
+ "binchute": [
+  "float",
+  "size"
+ ],
+ "binwall": [
+  "size"
+ ],
+ "bag5": [
+  "size"
+ ],
+ "bag10": [
+  "size"
+ ],
+ "bag20": [
+  "size"
+ ],
+ "bag50": [
+  "size"
+ ],
+ "bag75": [
+  "size"
+ ],
+ "bag100": [
+  "size"
+ ],
+ "ausbin": [
+  "size"
+ ],
+ "hoodbin": [
+  "size"
+ ],
+ "umbrella": [
+  "size"
+ ],
+ "umbrellaL": [
+  "size"
+ ],
+ "broom": [
+  "size"
+ ],
+ "dustpan": [
+  "size"
+ ],
+ "broomset": [
+  "size"
+ ],
+ "mowerG": [
+  "float",
+  "size"
+ ],
+ "mowerE": [
+  "size"
+ ],
+ "mowerR": [
+  "size"
+ ],
+ "shovel": [
+  "float"
+ ],
+ "petbedS": [
+  "material"
+ ],
+ "cratew24": [
+  "float"
+ ],
+ "cratew30": [
+  "float"
+ ],
+ "cratew36": [
+  "float"
+ ],
+ "nbSpiral": [
+  "size"
+ ],
+ "nbPlain": [
+  "size"
+ ],
+ "nbSketch": [
+  "size"
+ ],
+ "postit": [
+  "size"
+ ],
+ "postitW": [
+  "float",
+  "size"
+ ],
+ "penBall": [
+  "size"
+ ],
+ "penSign": [
+  "size"
+ ],
+ "penName": [
+  "size"
+ ],
+ "penMark": [
+  "size"
+ ],
+ "pencil": [
+  "size"
+ ],
+ "penholdS": [
+  "float"
+ ],
+ "magnif": [
+  "size"
+ ],
+ "tmeas": [
+  "size"
+ ],
+ "toolboxP": [
+  "float",
+  "size"
+ ],
+ "toolboxM": [
+  "size"
+ ],
+ "prtI": [
+  "float"
+ ],
+ "mfpD": [
+  "float"
+ ],
+ "podium": [
+  "size"
+ ],
+ "kiosk": [
+  "size"
+ ],
+ "ordertab": [
+  "size"
+ ],
+ "ordertab8": [
+  "size"
+ ],
+ "atm": [
+  "float",
+  "size"
+ ],
+ "parkpay": [
+  "float",
+  "size"
+ ],
+ "tconeS": [
+  "size"
+ ],
+ "tconeM": [
+  "size"
+ ],
+ "tconeL": [
+  "size"
+ ],
+ "npcone": [
+  "size"
+ ],
+ "fuelpump": [
+  "float",
+  "size"
+ ],
+ "checkout": [
+  "size"
+ ],
+ "phonebooth": [
+  "size"
+ ],
+ "pbooth": [
+  "float",
+  "size"
+ ],
+ "banquet": [
+  "size"
+ ],
+ "banquetL": [
+  "size"
+ ],
+ "sushi": [
+  "frame",
+  "size"
+ ],
+ "conveyor": [
+  "size"
+ ],
+ "mailbox": [
+  "size"
+ ],
+ "scartA": [
+  "float",
+  "size"
+ ],
+ "scartH": [
+  "size"
+ ],
+ "servebot": [
+  "float"
+ ],
+ "gate": [
+  "size"
+ ],
+ "gateW": [
+  "size"
+ ],
+ "strap": [
+  "size"
+ ],
+ "psd": [
+  "float",
+  "size"
+ ],
+ "bstop": [
+  "size"
+ ],
+ "busbell": [
+  "size"
+ ],
+ "busseat": [
+  "float",
+  "size"
+ ],
+ "streetlight": [
+  "size"
+ ],
+ "traffic": [
+  "size"
+ ],
+ "trafficC": [
+  "size"
+ ],
+ "trafficV": [
+  "size"
+ ],
+ "trafficD": [
+  "size"
+ ],
+ "tactL": [
+  "size"
+ ],
+ "tactD": [
+  "size"
+ ],
+ "slk": [
+  "float",
+  "size"
+ ],
+ "rmirS": [
+  "size"
+ ],
+ "rmir": [
+  "size"
+ ],
+ "rmirL": [
+  "size"
+ ],
+ "rsignR": [
+  "size"
+ ],
+ "rsignT": [
+  "size"
+ ],
+ "rsignS": [
+  "size"
+ ],
+ "rsignD": [
+  "size"
+ ],
+ "pbayA": [
+  "size"
+ ],
+ "pbayC": [
+  "size"
+ ],
+ "pbayS": [
+  "size"
+ ],
+ "pbayW": [
+  "size"
+ ],
+ "pbayL": [
+  "size"
+ ],
+ "brack": [
+  "size"
+ ],
+ "manhole": [
+  "size"
+ ],
+ "drain": [
+  "size"
+ ],
+ "ballSoc": [
+  "material"
+ ],
+ "goal": [
+  "material"
+ ],
+ "pitch": [
+  "material"
+ ],
+ "ballTen": [
+  "size"
+ ],
+ "racket": [
+  "size"
+ ],
+ "tennis": [
+  "size"
+ ],
+ "ballShu": [
+  "size"
+ ],
+ "racketB": [
+  "size"
+ ],
+ "bdcourt": [
+  "size"
+ ],
+ "golfclub": [
+  "material"
+ ],
+ "minigolf": [
+  "material"
+ ],
+ "puck": [
+  "size"
+ ],
+ "hstick": [
+  "size"
+ ],
+ "rink": [
+  "size"
+ ],
+ "bglove": [
+  "float"
+ ],
+ "track": [
+  "size"
+ ],
+ "ballBase": [
+  "material"
+ ],
+ "frollS": [
+  "size"
+ ],
+ "frollG": [
+  "size"
+ ],
+ "pilCad": [
+  "float"
+ ],
+ "climb": [
+  "size"
+ ],
+ "jumprope": [
+  "size"
+ ],
+ "trekpole": [
+  "size"
+ ],
+ "spinbike": [
+  "size"
+ ],
+ "pullup": [
+  "float"
+ ],
+ "mgym": [
+  "float",
+  "size"
+ ],
+ "hack": [
+  "size"
+ ],
+ "mgun": [
+  "float",
+  "size"
+ ],
+ "barre": [
+  "size"
+ ],
+ "vault": [
+  "size"
+ ],
+ "hjump": [
+  "size"
+ ],
+ "pslide": [
+  "size"
+ ],
+ "trampSR": [
+  "size"
+ ],
+ "trampSS": [
+  "size"
+ ],
+ "trampLR": [
+  "size"
+ ],
+ "trampLS": [
+  "size"
+ ],
+ "bow": [
+  "size"
+ ],
+ "atarget": [
+  "size"
+ ],
+ "pistol": [
+  "size"
+ ],
+ "rifle50": [
+  "float",
+  "size"
+ ],
+ "rifle300": [
+  "float",
+  "size"
+ ],
+ "fishrod": [
+  "size"
+ ],
+ "ringA": [
+  "float"
+ ],
+ "ringK": [
+  "float"
+ ],
+ "pool1": [
+  "size"
+ ],
+ "pool6": [
+  "size"
+ ],
+ "dive1": [
+  "size"
+ ],
+ "dive3": [
+  "size"
+ ],
+ "dive5": [
+  "float",
+  "size"
+ ],
+ "dive10": [
+  "float",
+  "size"
+ ],
+ "mpodium": [
+  "size"
+ ],
+ "massage": [
+  "body"
+ ],
+ "mbedC": [
+  "size"
+ ],
+ "gbed": [
+  "size"
+ ],
+ "stretchT": [
+  "float"
+ ],
+ "castArm": [
+  "size"
+ ],
+ "castLeg": [
+  "size"
+ ],
+ "castHead": [
+  "size"
+ ],
+ "ecart": [
+  "frame",
+  "size"
+ ],
+ "cane": [
+  "size"
+ ],
+ "syringe1": [
+  "size"
+ ],
+ "syringe3": [
+  "size"
+ ],
+ "syringe5": [
+  "size"
+ ],
+ "syringe": [
+  "size"
+ ],
+ "syringe20": [
+  "size"
+ ],
+ "syringe50": [
+  "size"
+ ],
+ "maskKF": [
+  "size"
+ ],
+ "maskDB": [
+  "size"
+ ],
+ "maskDT": [
+  "size"
+ ],
+ "goggles": [
+  "size"
+ ],
+ "steth": [
+  "size"
+ ],
+ "eyechart": [
+  "size"
+ ],
+ "dental": [
+  "body"
+ ],
+ "optable": [
+  "body",
+  "size"
+ ],
+ "flask": [
+  "float"
+ ],
+ "firstaid": [
+  "size"
+ ],
+ "firstaidH": [
+  "float",
+  "size"
+ ],
+ "door": [
+  "size"
+ ],
+ "adoor": [
+  "size"
+ ],
+ "rdoor": [
+  "size"
+ ],
+ "archC": [
+  "size"
+ ],
+ "archW": [
+  "size"
+ ],
+ "window": [
+  "size"
+ ],
+ "balconyR": [
+  "size"
+ ],
+ "balconyS": [
+  "size"
+ ],
+ "stairs": [
+  "size"
+ ],
+ "spiral": [
+  "size"
+ ],
+ "elevcall": [
+  "size"
+ ],
+ "elevC8": [
+  "size"
+ ],
+ "elevC13": [
+  "size"
+ ],
+ "elevC17": [
+  "size"
+ ],
+ "elevBed": [
+  "size"
+ ],
+ "escal": [
+  "float",
+  "size"
+ ],
+ "mwalk": [
+  "size"
+ ],
+ "rail": [
+  "size"
+ ],
+ "fenceC": [
+  "size"
+ ],
+ "fenceG": [
+  "size"
+ ],
+ "fenceM": [
+  "size"
+ ],
+ "fenceE": [
+  "size"
+ ],
+ "fenceE2": [
+  "size"
+ ],
+ "outlet": [
+  "size"
+ ],
+ "bike": [
+  "size"
+ ],
+ "bikeK": [
+  "size"
+ ],
+ "bikeT": [
+  "size"
+ ],
+ "trike": [
+  "size"
+ ],
+ "scooter": [
+  "size"
+ ],
+ "scooterSC": [
+  "size"
+ ],
+ "cruiser": [
+  "float",
+  "size"
+ ],
+ "jetski": [
+  "size"
+ ],
+ "yacht": [
+  "float",
+  "size"
+ ],
+ "skateboard": [
+  "size"
+ ],
+ "ski": [
+  "float",
+  "size"
+ ],
+ "sledP": [
+  "size"
+ ],
+ "sledW": [
+  "material",
+  "size"
+ ],
+ "carseatK": [
+  "frame",
+  "float"
+ ],
+ "infseat": [
+  "float"
+ ],
+ "trunkS": [
+  "float",
+  "size"
+ ],
+ "trunkU": [
+  "float",
+  "size"
+ ],
+ "plane": [
+  "size"
+ ],
+ "planeF": [
+  "size"
+ ],
+ "planeT": [
+  "size"
+ ],
+ "theatre": [
+  "float",
+  "size"
+ ]
+}

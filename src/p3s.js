@@ -1089,7 +1089,7 @@ function magrackGeo(group, W, D, H) {
   if (st === 'arch') { // an arched board on a foot, two ledges, magazines stood on them
     const sh = new THREE.Shape(), r = W / 2; sh.moveTo(-r, 0); sh.lineTo(r, 0); sh.lineTo(r, H - r); sh.absarc(0, H - r, r, 0, Math.PI, false); sh.lineTo(-r, 0);
     const bz = -D + 0.03; own(new THREE.ExtrudeGeometry(sh, { depth: 0.018, bevelEnabled: true, bevelSize: 0.002, bevelThickness: 0.002, bevelSegments: 2, curveSegments: 32 }).translate(0, 0, bz), mats.foam);
-    const wood = new THREE.MeshStandardMaterial({ color: 0xc89a64, roughness: 0.7 }), K = kit(group, wood);
+    const wood = new THREE.MeshStandardMaterial({ color: 0xc89a64, roughness: 0.7 }), K = kit(group, frameMat(wood));
     for (const y of [0.08, H * 0.52]) { K.box(W * 0.9, 0.014, D - 0.04, 0, y, bz + 0.018 + (D - 0.04) / 2 - 0.004, 0, 0.002); K.box(W * 0.9, 0.04, 0.012, 0, y + 0.02, bz + D - 0.03, 0, 0.002); const g = magazine(own, W * 0.6, 0.3, 0.006, y > 0.1 ? 4 : 1); g.position.set(0, y + 0.157, bz + 0.035); g.rotation.x = -0.05; }
     for (const s of [-1, 1]) K.box(0.03, 0.06, D, s * W * 0.3, 0.03, cz, 0, 0.003); // its feet
     return;
@@ -1097,8 +1097,8 @@ function magrackGeo(group, W, D, H) {
   // a cabinet of cubbies: each with a slanted display flap, drawers along the foot
   const t = 0.018, K = kit(group, mats.foam), cols = Math.max(2, Math.round(W / 0.4)), dh = Math.min(0.16, H * 0.18), rows = Math.max(1, Math.round((H - dh - t) / 0.4)), cw = (W - 2 * t) / cols, rh = (H - dh - 2 * t) / rows;
   for (const s of [-1, 1]) K.box(t, H, D, s * (W / 2 - t / 2), H / 2, cz, 0, 0.002); K.box(W - 2 * t, t, D, 0, H - t / 2, cz, 0, 0.002); K.box(W - 2 * t, 0.006, D, 0, 0.003, cz, 0, 0); K.box(W - 2 * t, H, 0.006, 0, H / 2, -D + 0.003, 0, 0);
-  const dk = darkM(); for (let c = 0; c < cols; c++) kit(group, dk).box(cw - 0.006, dh - 0.01, 0.016, -W / 2 + t + (c + 0.5) * cw, dh / 2 + 0.005, -0.008, 0, 0.003); // the drawers
-  const panel = new THREE.MeshStandardMaterial({ color: 0xdedfe0, roughness: 0.6 }), fa = deg(14);
+  const dk = frameMat(darkM()); for (let c = 0; c < cols; c++) kit(group, dk).box(cw - 0.006, dh - 0.01, 0.016, -W / 2 + t + (c + 0.5) * cw, dh / 2 + 0.005, -0.008, 0, 0.003); // the drawers
+  const panel = frameMat(new THREE.MeshStandardMaterial({ color: 0xdedfe0, roughness: 0.6 })), fa = deg(14);
   for (let r = 0; r < rows; r++) { const y0 = dh + t + r * rh; K.box(W - 2 * t, t, D, 0, y0 - t / 2, cz, 0, 0.001); for (let c = 1; c < cols; c++) K.box(t, rh, D - 0.006, -W / 2 + t + c * cw, y0 + rh / 2, cz, 0, 0.001);
     for (let c = 0; c < cols; c++) { const x = -W / 2 + t + (c + 0.5) * cw, ph = rh - 0.03; const g = new THREE.Group(); g.position.set(x, y0 + 0.004, -0.03); g.rotation.x = -fa; group.add(g); meshIn(g)(new THREE.BoxGeometry(cw - 0.02, ph, 0.01).translate(0, ph / 2, -0.005), panel); const m = magazine(meshIn(g), cw * 0.62, ph * 0.78, 0.005, r * cols + c); m.position.set(0, ph * 0.5, 0.003); } }
 }
