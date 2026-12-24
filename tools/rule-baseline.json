@@ -162,9 +162,6 @@
  "shopbag": [
   "size"
  ],
- "showB9": [
-  "float"
- ],
  "showIF": [
   "float"
  ],
@@ -180,15 +177,6 @@
  "tv55": [
   "float"
  ],
- "tv65": [
-  "float"
- ],
- "tv75": [
-  "float"
- ],
- "ctlKnob": [
-  "float"
- ],
  "armrest": [
   "float",
   "size"
@@ -199,12 +187,6 @@
  "p3dO": [
   "float"
  ],
- "p3dC": [
-  "float"
- ],
- "gimbal": [
-  "float"
- ],
  "eblS": [
   "size"
  ],
@@ -213,25 +195,6 @@
  ],
  "retropc": [
   "float"
- ],
- "guitarE": [
-  "float"
- ],
- "guitarA": [
-  "float"
- ],
- "violin": [
-  "float"
- ],
- "trumpet": [
-  "float"
- ],
- "drums": [
-  "frame",
-  "float"
- ],
- "micVint": [
-  "frame"
  ],
  "dmicY": [
   "float",
@@ -274,12 +237,6 @@
  ],
  "airP": [
   "size"
- ],
- "purifier": [
-  "float"
- ],
- "stickvacH": [
-  "float"
  ],
  "washerT": [
   "size"
@@ -345,14 +302,8 @@
  "wine": [
   "size"
  ],
- "pet": [
-  "crash"
- ],
  "bevdisp": [
   "frame",
-  "float"
- ],
- "cakeTT": [
   "float"
  ],
  "dish": [
@@ -367,19 +318,7 @@
  "cupnL": [
   "size"
  ],
- "panS": [
-  "frame"
- ],
- "pan": [
-  "frame"
- ],
- "panL": [
-  "frame"
- ],
  "wok": [
-  "frame"
- ],
- "pot": [
   "frame"
  ],
  "potL": [
@@ -389,12 +328,6 @@
   "float"
  ],
  "toaster": [
-  "float"
- ],
- "toasterO": [
-  "float"
- ],
- "oven": [
   "float"
  ],
  "ricecooker": [
@@ -502,14 +435,8 @@
  "beanbag": [
   "size"
  ],
- "bed": [
-  "frame"
- ],
  "pbed": [
   "size"
- ],
- "sbedD": [
-  "frame"
  ],
  "bedtable": [
   "material"
@@ -723,9 +650,6 @@
  "bathtubJ": [
   "body"
  ],
- "sauna1": [
-  "float"
- ],
  "flossP": [
   "size"
  ],
@@ -833,9 +757,6 @@
  "towelK": [
   "size"
  ],
- "bin": [
-  "float"
- ],
  "binO": [
   "float"
  ],
@@ -861,12 +782,6 @@
  ],
  "perfume": [
   "size"
- ],
- "vapePod": [
-  "crash"
- ],
- "vapeStick": [
-  "crash"
  ],
  "incH": [
   "size"
@@ -1082,12 +997,6 @@
   "float"
  ],
  "cratew36": [
-  "float"
- ],
- "cratew42": [
-  "float"
- ],
- "birdS": [
   "float"
  ],
  "nbSpiral": [
@@ -1353,9 +1262,6 @@
  "bglove": [
   "float"
  ],
- "heavybag": [
-  "frame"
- ],
  "track": [
   "size"
  ],
@@ -1473,9 +1379,6 @@
  "massage": [
   "body"
  ],
- "mtable": [
-  "frame"
- ],
  "mbedC": [
   "size"
  ],
@@ -1484,9 +1387,6 @@
  ],
  "stretchT": [
   "float"
- ],
- "ivpole": [
-  "frame"
  ],
  "castArm": [
   "size"
@@ -1500,9 +1400,6 @@
  "ecart": [
   "frame",
   "size"
- ],
- "rollator": [
-  "float"
  ],
  "cane": [
   "size"
@@ -1559,9 +1456,6 @@
  "firstaidH": [
   "float",
   "size"
- ],
- "aed": [
-  "float"
  ],
  "door": [
   "size"
@@ -1693,9 +1587,6 @@
  "trunkU": [
   "float",
   "size"
- ],
- "swheel": [
-  "float"
  ],
  "plane": [
   "size"
