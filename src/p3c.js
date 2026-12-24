@@ -5104,6 +5104,15 @@ function wallAcGeo(group, W, D, H) {
   meshIn(vane)(new RoundedBoxGeometry(W - 0.05, vh * 1.1, 0.008, 2, 0.003).translate(0, -vh * 0.55, -0.004), mats.foam);
   const ly = H * 0.7, rr = Math.min(D, bh) / 2, yc = vh * 0.4 + bh / 2, dy = Math.max(0, Math.abs(ly - yc) - Math.max(0, bh / 2 - rr)), lz = dv('form') === 'cyl' ? -rr + Math.sqrt(Math.max(0, rr * rr - dy * dy)) : 0; // on the round body, set back where its face curves away
   own(new THREE.BoxGeometry(0.03, 0.006, 0.003).translate(W * 0.36, ly, lz + 0.0015), mats.cup); // a small light
+  const by = vh * 0.4, ink = new THREE.MeshStandardMaterial({ color: 0x1c1d20, roughness: 0.6 });
+  for (let i = 0; i < 11; i++) { const x = -W * 0.4 + (W * 0.8) * i / 10; own(new THREE.BoxGeometry(0.002, vh * 0.32, D * 0.36).translate(x, by - 0.003 - vh * 0.16, -D * 0.32), ink); } // the vertical louvres deep in the outlet, steering the air left and right
+  if (dv('form') !== 'cyl') {
+    const top = by + bh; for (let i = 0; i < 9; i++) own(new THREE.BoxGeometry(W - 0.09, 0.0015, 0.005).translate(0, top + 0.0004, -D * 0.2 - i * D * 0.07), ink); // the intake grille across its top
+    own(new THREE.BoxGeometry(W - 0.012, 0.0025, 0.0015).translate(0, by + bh * 0.83, 0.0004), ink); // the seam under the front cover's top edge, where the panel lifts for the filter
+    for (const sx of [-1, 1]) own(new THREE.BoxGeometry(0.0015, bh * 0.7, 0.0015).translate(sx * (W / 2 - 0.018), by + bh * 0.45, 0.0004), ink); // the cover's side seams
+  }
+  own(new RoundedBoxGeometry(0.07, 0.024, 0.002, 2, 0.004).translate(W * 0.36, ly + 0.024, lz + 0.001), new THREE.MeshStandardMaterial({ color: 0x15171a, roughness: 0.15, metalness: 0.2 })); // the display window, the set temperature behind it
+  for (const [dx, w] of [[-0.012, 0.012], [0.006, 0.012]]) { const dm = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.6 }); own(new THREE.BoxGeometry(w, 0.0022, 0.001).translate(W * 0.36 + dx, ly + 0.03, lz + 0.0024), dm); own(new THREE.BoxGeometry(w, 0.0022, 0.001).translate(W * 0.36 + dx, ly + 0.024, lz + 0.0024), dm); own(new THREE.BoxGeometry(w, 0.0022, 0.001).translate(W * 0.36 + dx, ly + 0.018, lz + 0.0024), dm); own(new THREE.BoxGeometry(0.0022, 0.012, 0.001).translate(W * 0.36 + dx + w / 2, ly + 0.024, lz + 0.0024), dm); } // two digits, plain bars
   group.userData.door = { g: vane, max: deg(55), axis: 'x', sign: -1, hinge: new V3(0, vane.position.y, 0), auto: true };
 }
 /* a picture frame: your picture in a frame (or on its own as a board), hung or stood on a table on a back leg */
