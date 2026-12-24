@@ -190,7 +190,7 @@ const PRESETS = {
   catT: { name: '고양이 (치즈 태비)', en: 'Tabby cat', shape: 'box', look: 'animal', style: 'catT', w: 460, d: 150, h: 330, place: 'floor', face: 'front', ctrl: 165, action: 'press', noCtrl: true, noHand: true },
   catB: { name: '고양이 (검은 고양이)', en: 'Black cat', shape: 'box', look: 'animal', style: 'catB', w: 460, d: 150, h: 330, place: 'floor', face: 'front', ctrl: 165, action: 'press', noCtrl: true, noHand: true },
   catL: { name: '고양이 (장모)', en: 'Long-haired cat', shape: 'box', look: 'animal', style: 'catL', w: 480, d: 180, h: 330, place: 'floor', face: 'front', ctrl: 165, action: 'press', noCtrl: true, noHand: true },
-  horse: { name: '말', en: 'Horse', shape: 'box', look: 'animal', style: 'horse', w: 2400, d: 600, h: 2300, place: 'floor', face: 'front', ctrl: 1150, action: 'press', noCtrl: true, noHand: true },
+  horse: { name: '말', en: 'Horse', shape: 'box', look: 'animal', style: 'horse', w: 2400, d: 700, h: 2300, place: 'floor', face: 'front', ctrl: 1150, action: 'press', noCtrl: true, noHand: true },
   cow: { name: '소', en: 'Cow', shape: 'box', look: 'animal', style: 'cow', w: 2400, d: 700, h: 1500, place: 'floor', face: 'front', ctrl: 750, action: 'press', noCtrl: true, noHand: true },
   sheep: { name: '양', en: 'Sheep', shape: 'box', look: 'animal', style: 'sheep', w: 1300, d: 500, h: 1000, place: 'floor', face: 'front', ctrl: 500, action: 'press', noCtrl: true, noHand: true },
   chicken: { name: '닭', en: 'Chicken', shape: 'box', look: 'animal', style: 'chicken', w: 420, d: 200, h: 450, place: 'floor', face: 'front', ctrl: 200, action: 'press', noCtrl: true, noHand: true },

@@ -64,7 +64,7 @@ function quadGeo(group, W, D, H, Q) {
   const sdf = (x, y, z) => parts(x, y, z).b;
   const out = new THREE.Color(), tmp = new THREE.Color();
   const ctx = { trunk, prof: (x) => ({ top: prof(TOP, x), bot: prof(BOT, x) }), plates, plateD, legs, tail, xa, xb, sdf };
-  const col = (x, y, z) => { const q = parts(x, y, z); out.set(Q.c); Q.col && Q.col(out, x, y, z, q, ctx, tmp); if (q.e < (Q.earIn || 0.004) && Q.earC !== undefined) for (const P of plates) { const r = plateD(x, y, z, P); if (r.d < (Q.earIn || 0.004) && r.inner) { out.lerp(tmp.set(Q.earC), 0.85); break; } } // the inside of the ear if (Q.eye && Q.eye.rim !== undefined) for (const E of EYES) { const e = Math.hypot((x - E.x) / EYER.x, (y - E.y) / EYER.y, (z - E.z) / (EYER.z * 2.5)); if (e < 1.5) out.lerp(tmp.set(Q.eye.rim), 1 - ssA(1.15, 1.5, e)); } for (const A of ADD) if (A.c !== undefined) { const d = A.d(x, y, z), w = 1 - ssA(-(A.tol || 0.004) * 0.3, A.tol || 0.004, d); if (w > 0) out.lerp(tmp.set(A.c), w); } // parts with their own colour (a beak, a comb, a mane, horns)
+  const col = (x, y, z) => { const q = parts(x, y, z); out.set(Q.c); Q.col && Q.col(out, x, y, z, q, ctx, tmp); if (q.e < (Q.earIn || 0.004) && Q.earC !== undefined) for (const P of plates) { const r = plateD(x, y, z, P); if (r.d < (Q.earIn || 0.004) && r.inner) { out.lerp(tmp.set(Q.earC), 0.85); break; } } /* the inside of the ear */ if (Q.eye && Q.eye.rim !== undefined) for (const E of EYES) { const e = Math.hypot((x - E.x) / EYER.x, (y - E.y) / EYER.y, (z - E.z) / (EYER.z * 1.4)); if (e < 1.3) out.lerp(tmp.set(Q.eye.rim), (1 - ssA(1.04, 1.28, e)) * 0.9); } for (const A of ADD) if (A.c !== undefined) { const d = A.d(x, y, z), w = 1 - ssA(-(A.tol || 0.004) * 0.3, A.tol || 0.004, d); if (w > 0) out.lerp(tmp.set(A.c), w); } // parts with their own colour (a beak, a comb, a mane, horns)
     { const e = Q.aoE || 0.003, a = sdf(x + e, y - e, z - e), b2 = sdf(x - e, y - e, z + e), c = sdf(x - e, y + e, z - e), f2 = sdf(x + e, y + e, z + e), n = new V(a - b2 - c + f2, -a - b2 + c + f2, -a + b2 - c + f2).normalize(); let ao = 0; // dark in the creases
       for (const hh of Q.ao || [0.012, 0.035]) ao += Math.min(1, Math.max(0, (hh - sdf(x + n.x * hh, y + n.y * hh, z + n.z * hh)) / hh)); out.multiplyScalar(Math.min(1, Math.max(0.6, 1 - ao * 0.25))); }
     return out.getHex(); };
@@ -83,7 +83,7 @@ function quadGeo(group, W, D, H, Q) {
   if (Q.eye) for (const E of EYES) { const sg = Math.sign(E.z), n = new V(Q.eye.fwd || 0.25, 0.1, sg).normalize(), r = EYER; // the eyes: almonds set in their sockets, only a low dome showing
     const eg = new THREE.SphereGeometry(r.x * 0.75, 24, 16).scale(1.15, (r.y / r.x) * 0.95, 0.55).lookAt(n).translate(...E.clone().addScaledVector(n, -r.z * 0.35).toArray());
     own(fit(eg), new THREE.MeshPhysicalMaterial({ color: Q.eye.c || 0x2b1709, roughness: 0.12, clearcoat: 1 }));
-    if (Q.eye.pupil) own(fit(new THREE.SphereGeometry(r.x * 0.75, 16, 12).scale(0.28, (r.y / r.x) * 0.85, 0.56).lookAt(n).translate(...E.clone().addScaledVector(n, -r.z * 0.35 + r.x * 0.01).toArray())), new THREE.MeshPhysicalMaterial({ color: 0x0c0a08, roughness: 0.1, clearcoat: 1 })); }
+    if (Q.eye.pupil) own(fit(new THREE.SphereGeometry(r.x * 0.75, 16, 12).scale(Q.eye.pupil === 'round' ? 0.7 : 0.28, (r.y / r.x) * (Q.eye.pupil === 'round' ? 0.7 : 0.85), 0.56).lookAt(n).translate(...E.clone().addScaledVector(n, -r.z * 0.35 + r.x * 0.01 + (Q.eye.pupil === 'round' ? r.z * 0.25 : 0)).toArray())), new THREE.MeshPhysicalMaterial({ color: 0x0c0a08, roughness: 0.1, clearcoat: 1 })); }
   if (Q.nose && Q.nose.type === 'ball') { const t = Q.nose, ng = new THREE.SphereGeometry(t.r, 28, 20).scale(0.8, 0.72, 1), np = ng.attributes.position; // a dog's nose with its nostrils pressed in
     for (let k = 0; k < np.count; k++) { const x = np.getX(k), y = np.getY(k), z = np.getZ(k); for (const s of [-1, 1]) { const d = Math.hypot((y + t.r * 0.1) / (t.r * 0.2), (z - s * t.r * 0.36) / (t.r * 0.16)); if (x > t.r * 0.38 && d < 1) np.setX(k, x - t.r * 0.17 * (1 - d * d)); } }
     ng.computeVertexNormals(); own(fit(ng.translate(t.at[0] - t.r * 0.3, t.at[1], 0)), black); }
@@ -127,14 +127,14 @@ QUADS.jindo = { c: 0xcf9455, claws: true, legK: 0.03,
 /* a Siberian husky type: built on the spitz frame, a fuller coat (a ruff round the neck, a thick brush of a tail held in a sickle
    over the back), thicker ears set closer; grey saddle and cap, white underneath, on the legs and the face mask with white brows */
 QUADS.husky = { ...QUADS.jindo, c: 0x62666d, sheenC: 0xe8eef4,
-  wid: [[0, 0.06, 0.055], [0.05, 0.09, 0.082], [0.17, 0.078, 0.072], [0.3, 0.098, 0.092], [0.4, 0.096, 0.084], [0.47, 0.072, 0.07], [0.53, 0.064, 0.062], [0.585, 0.06, 0.068], [0.63, 0.06, 0.064], [0.67, 0.05, 0.052], [0.7, 0.03, 0.03]],
+  wid: [[0, 0.06, 0.055], [0.05, 0.09, 0.082], [0.17, 0.078, 0.072], [0.3, 0.098, 0.092], [0.4, 0.096, 0.084], [0.47, 0.072, 0.07], [0.53, 0.064, 0.062], [0.585, 0.068, 0.078], [0.63, 0.068, 0.074], [0.67, 0.054, 0.056], [0.7, 0.032, 0.032]],
   legs: [{ z: 0.062, pts: [[0.42, 0.44], [0.395, 0.3], [0.402, 0.1], [0.416, 0.035]], r: [0.048, 0.034, 0.025, 0.022], mass: [0.415, 0.39, 0.055, 0.09, 0.045] },
     { z: 0.066, pts: [[0.05, 0.43], [0.1, 0.26], [0.028, 0.125], [0.042, 0.035]], r: [0.06, 0.04, 0.025, 0.022], mass: [0.06, 0.34, 0.08, 0.095, 0.055], k: 0.04 }],
   tail: { pts: [[0.012, 0.462], [-0.04, 0.5], [-0.052, 0.57], [-0.015, 0.625], [0.045, 0.632], [0.1, 0.6]], r: [0.034, 0.04, 0.04, 0.034, 0.025, 0.012], k: 0.03 },
-  ears: [{ type: 'plate', base: [0.588, 0.664], zf: 0.5, up: [0.08, 1, 0.3], face: [1, 0.1, 0.25], b: 0.056, h: 0.07, t: 0.0075, cup: 0.5, og: 1.4, lean: 0.03, r: 0.006 }], earC: 0xeee4dc,
+  ears: [{ type: 'plate', base: [0.59, 0.662], zf: 0.66, up: [0.08, 1, 0.3], face: [1, 0.1, 0.25], b: 0.056, h: 0.07, t: 0.0075, cup: 0.5, og: 1.4, lean: 0.03, r: 0.006 }], earC: 0xeee4dc,
   face: { stop: [0.668, 0.613], tip: [0.752, 0.6], mw: 0.031, mh: 0.025, tw: 0.2, th: 0.2, flew: [[0.742, 0.59, 0.017], [0.675, 0.591, 0.025], 0.012], jaw: [[0.735, 0.582], [0.655, 0.577], 0.014, 1.7],
     brow: [[0.662, 0.648, 0.024], [0.014, 0.007, 0.012]], cheek: [[0.645, 0.605, 0.042], [0.03, 0.026, 0.018]], lip: [[0.68, 0.587], [0.745, 0.587], 0.009, 0x24262a, 0.0025] },
-  eye: { x: 0.664, y: 0.635, r: [0.013, 0.0085, 0.0065], c: 0x6f9fd0, k: 0.012, rim: 0x1c1d20 },
+  eye: { x: 0.664, y: 0.636, r: [0.0145, 0.009, 0.007], c: 0x86b6e0, pupil: 'round', k: 0.012, rim: 0x1c1d20 },
   col: (o, x, y, z, q, ctx, t) => { const b = belly(ctx, x, y), wh = 0xf3f2ee; let k = 1 - ssA(0.38, 0.6, b); // white underneath and up the legs
     if (y < 0.3) k = Math.max(k, ssA(0.3, 0.2, y)); if (x > 0.44 && x < 0.62) k = Math.max(k, 1 - ssA(0.45, 0.72, b)); // the chest and throat
     if (x > 0.62) { const brow = Math.hypot(x - 0.664, y - 0.648, (Math.abs(z) - 0.03) * 0.6) < 0.009, cap = y > 0.638 && x < 0.71 && Math.abs(z) < 0.03 + (0.71 - x) * 0.5; k = Math.max(k, cap && !brow ? (1 - ssA(0.62, 0.64, x)) * 0 : ssA(0.62, 0.64, x)); if (cap && !brow) k = Math.min(k, 0.08); if (x > 0.7 && y > 0.6 && Math.abs(z) < 0.008) k = Math.min(k, 0.35); }
@@ -148,10 +148,10 @@ QUADS.maltese = { c: 0xf6f3ec, sheen: 0.8, sheenC: 0xffffff, claws: false, legK:
   legs: [{ z: 0.04, pts: [[0.215, 0.15], [0.21, 0.08], [0.215, 0.022]], r: [0.034, 0.026, 0.023] },
     { z: 0.046, pts: [[0.04, 0.14], [0.066, 0.08], [0.036, 0.022]], r: [0.04, 0.028, 0.023], mass: [0.045, 0.12, 0.045, 0.05, 0.036] }],
   tail: { pts: [[0.008, 0.18], [-0.02, 0.22], [0.002, 0.258], [0.05, 0.264], [0.09, 0.24]], r: [0.024, 0.031, 0.033, 0.029, 0.018], k: 0.02 },
-  ears: [{ type: 'drop', outline: [[0.322, 0.296], [0.352, 0.298], [0.366, 0.278], [0.366, 0.252], [0.354, 0.234], [0.332, 0.232], [0.318, 0.252], [0.315, 0.278]], O: [0.342, 0.27], g0: -0.004, g1: 0.005, t: 0.015, c: 0xf3e8d6 }],
-  face: { stop: [0.378, 0.252], tip: [0.42, 0.244], mw: 0.022, mh: 0.018, tw: 0.1, th: 0.15, flew: [[0.415, 0.236, 0.012], [0.385, 0.236, 0.017], 0.008], jaw: [[0.412, 0.232], [0.375, 0.228], 0.009, 1.5],
-    brow: [[0.38, 0.27, 0.02], [0.012, 0.008, 0.012]], cheek: [[0.365, 0.245, 0.032], [0.022, 0.022, 0.016]], lip: [[0.386, 0.234], [0.416, 0.234], 0.006, 0x3a2a24, 0.0015] },
-  eye: { x: 0.382, y: 0.266, r: [0.0112, 0.0104, 0.008], fwd: 0.8, c: 0x1a0f08, rim: 0x3a2a22 }, nose: { type: 'ball', at: [0.423, 0.249], r: 0.011 },
+  ears: [{ type: 'drop', outline: [[0.326, 0.298], [0.358, 0.3], [0.37, 0.28], [0.37, 0.25], [0.36, 0.228], [0.338, 0.224], [0.322, 0.245], [0.318, 0.276]], O: [0.345, 0.268], g0: -0.008, g1: -0.002, t: 0.013, c: 0xf6f1e8 }],
+  face: { stop: [0.376, 0.25], tip: [0.416, 0.243], mw: 0.026, mh: 0.02, tw: -0.05, th: 0.05, rr: 1, k: 0.014, chin: [[0.405, 0.229], [0.016, 0.009, 0.016]],
+    brow: [[0.38, 0.272, 0.021], [0.013, 0.008, 0.013]], cheek: [[0.37, 0.246, 0.03], [0.02, 0.02, 0.016]] },
+  eye: { x: 0.384, y: 0.264, r: [0.0098, 0.0088, 0.0072], fwd: 0.9, c: 0x1a0f08 }, nose: { type: 'ball', at: [0.42, 0.249], r: 0.0095 },
   harness: { chest: [0.17, 0.15], neck: [0.272, 0.2], ax: [0.5, 0.86], r: 0.004 },
   col: (o, x, y) => { if (x > 0.405) o.lerp(new THREE.Color(0xe9dccb), 0.25); } };
 /* a smooth-coated Dachshund: a long low body with the keel of the chest close to the ground, short sturdy front legs turned a little
@@ -181,7 +181,7 @@ const catBase = { legK: 0.02, aoE: 0.002, ao: [0.008, 0.022], sheen: 0.6,
   ears: [{ type: 'plate', base: [0.36, 0.284], zf: 0.62, up: [0.08, 1, 0.42], face: [1, 0, 0.25], b: 0.044, h: 0.051, t: 0.0042, cup: 0.4, og: 1.55, lean: 0.0, r: 0.006 }], earK: 0.008, earC: 0xe9bdb4,
   face: { stop: [0.405, 0.252], tip: [0.43, 0.246], mw: 0.014, mh: 0.011, tw: 0.1, th: 0.1, rr: 0.9, pads: [[0.425, 0.238, 0.008], [0.011, 0.009, 0.01]], chin: [[0.42, 0.229], [0.009, 0.006, 0.009]],
     cheek: [[0.39, 0.248, 0.03], [0.022, 0.02, 0.014]] },
-  eye: { x: 0.408, y: 0.265, r: [0.012, 0.0098, 0.007], fwd: 1.5, c: 0xc7a635, pupil: true, rim: 0x2a1c14 }, nose: { type: 'cat', at: [0.433, 0.247], r: 0.0055 },
+  eye: { x: 0.408, y: 0.266, r: [0.012, 0.0094, 0.005], fwd: 1.7, c: 0xd9a52a, pupil: 'round', rim: 0x4a3420, k: 0.012 }, nose: { type: 'cat', at: [0.433, 0.247], r: 0.0055 },
   whiskers: { at: [0.429, 0.238], len: 0.06 } };
 QUADS.catT = { ...catBase, c: 0xdf9a52, whiskers: { ...catBase.whiskers },
   col: (o, x, y, z, q, ctx, t) => { const b = belly(ctx, x, y); let s = 0; // mackerel bands round the body, rings on the legs and the tail, an M on the brow
@@ -204,9 +204,9 @@ const pairD = (f) => (x, y, z) => f(x, y, Math.abs(z)); // a part mirrored on bo
 QUADS.horse = { c: 0x7b4526, foot: 'hoof', legK: 0.08, sheen: 0.4, rough: 0.5, aoE: 0.015, ao: [0.05, 0.14], sheenC: 0xffe0c0,
   top: [[0, 1.48], [0.15, 1.57], [0.4, 1.56], [0.7, 1.5], [0.95, 1.54], [1.1, 1.62], [1.3, 1.78], [1.45, 1.98], [1.56, 2.1], [1.64, 2.14], [1.72, 2.08], [1.85, 1.92], [2.0, 1.76], [2.1, 1.66], [2.16, 1.58]],
   bot: [[0, 1.24], [0.1, 1.06], [0.3, 0.99], [0.6, 0.96], [0.9, 0.92], [1.1, 0.96], [1.25, 1.12], [1.4, 1.42], [1.52, 1.62], [1.6, 1.66], [1.7, 1.62], [1.85, 1.56], [2.0, 1.5], [2.12, 1.48], [2.16, 1.52]],
-  wid: [[0, 0.2, 0.18], [0.2, 0.28, 0.26], [0.5, 0.3, 0.27], [0.85, 0.3, 0.26], [1.05, 0.26, 0.2], [1.25, 0.17, 0.1], [1.45, 0.11, 0.07], [1.6, 0.13, 0.11], [1.7, 0.14, 0.13], [1.8, 0.11, 0.12], [1.95, 0.08, 0.075], [2.08, 0.075, 0.07], [2.16, 0.06, 0.06]],
-  legs: [{ z: 0.16, pts: [[1.1, 1.1], [1.06, 0.88], [1.07, 0.5], [1.075, 0.22], [1.11, 0.08]], r: [0.12, 0.08, 0.055, 0.045, 0.05], mass: [1.1, 1.1, 0.15, 0.26, 0.12] },
-    { z: 0.17, pts: [[0.15, 1.3], [0.3, 1.0], [0.08, 0.55], [0.1, 0.22], [0.14, 0.08]], r: [0.14, 0.1, 0.055, 0.045, 0.05], mass: [0.18, 1.15, 0.2, 0.3, 0.15], k: 0.1 }],
+  wid: [[0, 0.24, 0.2], [0.2, 0.33, 0.3], [0.5, 0.35, 0.31], [0.85, 0.34, 0.3], [1.05, 0.3, 0.24], [1.25, 0.2, 0.12], [1.45, 0.12, 0.075], [1.6, 0.135, 0.115], [1.7, 0.145, 0.135], [1.8, 0.11, 0.12], [1.95, 0.08, 0.075], [2.08, 0.075, 0.07], [2.16, 0.06, 0.06]],
+  legs: [{ z: 0.19, pts: [[1.1, 1.1], [1.06, 0.88], [1.07, 0.5], [1.075, 0.22], [1.11, 0.08]], r: [0.12, 0.08, 0.055, 0.045, 0.05], mass: [1.1, 1.1, 0.15, 0.26, 0.12] },
+    { z: 0.2, pts: [[0.15, 1.3], [0.3, 1.0], [0.08, 0.55], [0.1, 0.22], [0.14, 0.08]], r: [0.14, 0.1, 0.055, 0.045, 0.05], mass: [0.18, 1.15, 0.2, 0.3, 0.15], k: 0.1 }],
   tail: { pts: [[0.0, 1.46], [-0.12, 1.36], [-0.18, 1.1], [-0.2, 0.8], [-0.17, 0.62]], r: [0.065, 0.085, 0.095, 0.085, 0.05], flat: 1.5, k: 0.05 },
   ears: [{ type: 'plate', base: [1.63, 2.12], zf: 0.55, up: [0.2, 1, 0.15], face: [1, 0, 0.35], b: 0.075, h: 0.15, t: 0.012, cup: 0.55, og: 1.9, lean: 0.03, r: 0.01 }], earK: 0.03, earC: 0x4a2a1a,
   eye: { x: 1.775, y: 1.9, r: [0.036, 0.027, 0.018], fwd: 0.05, c: 0x1a0f0a, rim: 0x2a1a12, k: 0.03 },
@@ -221,16 +221,16 @@ QUADS.horse = { c: 0x7b4526, foot: 'hoof', legK: 0.08, sheen: 0.4, rough: 0.5, a
 QUADS.cow = { c: 0xb7672f, sheenC: 0xffd2a0, foot: 'hoof', legK: 0.08, sheen: 0.3, rough: 0.6, aoE: 0.015, ao: [0.05, 0.14],
   top: [[0, 1.38], [0.1, 1.44], [0.4, 1.42], [0.9, 1.4], [1.3, 1.42], [1.5, 1.43], [1.68, 1.37], [1.84, 1.33], [1.95, 1.3], [2.1, 1.2], [2.25, 1.08], [2.33, 1.0]],
   bot: [[0, 1.0], [0.1, 0.84], [0.3, 0.74], [0.7, 0.66], [1.1, 0.68], [1.4, 0.75], [1.55, 0.86], [1.7, 1.0], [1.85, 1.07], [2.0, 1.0], [2.2, 0.89], [2.33, 0.88]],
-  wid: [[0, 0.2, 0.24], [0.15, 0.3, 0.31], [0.6, 0.36, 0.3], [1.1, 0.34, 0.28], [1.45, 0.28, 0.22], [1.65, 0.16, 0.14], [1.85, 0.16, 0.17], [2.05, 0.115, 0.12], [2.25, 0.1, 0.1], [2.33, 0.08, 0.08]],
+  wid: [[0, 0.2, 0.24], [0.15, 0.3, 0.31], [0.6, 0.36, 0.3], [1.1, 0.34, 0.28], [1.45, 0.28, 0.22], [1.65, 0.16, 0.14], [1.85, 0.165, 0.18], [1.95, 0.15, 0.16], [2.08, 0.125, 0.13], [2.25, 0.115, 0.11], [2.33, 0.095, 0.09]],
   legs: [{ z: 0.2, pts: [[1.4, 0.82], [1.4, 0.5], [1.41, 0.18], [1.43, 0.06]], r: [0.1, 0.065, 0.05, 0.05], mass: [1.4, 0.86, 0.13, 0.22, 0.12] },
     { z: 0.21, pts: [[0.2, 1.0], [0.3, 0.75], [0.12, 0.45], [0.15, 0.18], [0.17, 0.06]], r: [0.13, 0.09, 0.055, 0.05, 0.05], mass: [0.18, 1.0, 0.2, 0.26, 0.18], k: 0.1 }],
   tail: { pts: [[0.04, 1.42], [-0.05, 1.32], [-0.07, 1.0], [-0.07, 0.7]], r: [0.04, 0.025, 0.02, 0.018], k: 0.03 },
-  ears: [{ type: 'plate', base: [1.88, 1.235], zf: 0.82, up: [-0.12, 0.0, 1], face: [1, 0.25, 0], b: 0.12, h: 0.19, t: 0.014, cup: 0.5, og: 1.5, lean: 0, r: 0.022 }], earK: 0.03, earC: 0xe6b48c,
+  ears: [{ type: 'plate', base: [1.88, 1.235], zf: 0.82, up: [-0.12, 0.0, 1], face: [1, 0.25, 0], b: 0.13, h: 0.18, t: 0.014, cup: 0.5, og: 2.6, lean: 0, r: 0.022 }], earK: 0.03, earC: 0xe6b48c,
   eye: { x: 1.99, y: 1.195, r: [0.035, 0.026, 0.018], fwd: 0.15, c: 0x1a100a, rim: 0x2a1a10, k: 0.03 },
   face: { stop: [2.14, 0.975], tip: [2.335, 0.93], mw: 0.105, mh: 0.075, tw: -0.08, th: 0.1, rr: 0.8, jaw: [[2.3, 0.86], [2.05, 0.92], 0.04, 1.6], cheek: [[1.97, 1.08, 0.11], [0.1, 0.08, 0.05]] },
   add: [{ d: (x, y, z) => sdEll(x, y, z, V3a(0.36, 0.64, 0), V3a(0.15, 0.09, 0.13)), k: 0.08, c: 0xd9a07c, tol: 0.02 }, // the udder
     { d: (x, y, z) => { let d = 1e9; for (const a of [0.3, 0.42]) for (const s of [-1, 1]) d = Math.min(d, sdCone(x, y, z, V3a(a, 0.57, s * 0.06), V3a(a, 0.52, s * 0.062), 0.016, 0.011)); return d; }, k: 0.02, c: 0xd9a07c, tol: 0.02 }, // the teats
-    { d: pairD((x, y, z) => Math.min(sdCone(x, y, z, V3a(1.875, 1.285, 0.07), V3a(1.885, 1.315, 0.2), 0.042, 0.03), sdCone(x, y, z, V3a(1.885, 1.315, 0.2), V3a(1.945, 1.385, 0.235), 0.03, 0.012))), k: 0.02, c: 0xe2d4b4, tol: 0.03 }, // short horns curving out, up and forward
+    { d: pairD((x, y, z) => Math.min(sdCone(x, y, z, V3a(1.875, 1.285, 0.07), V3a(1.885, 1.315, 0.2), 0.042, 0.03), sdCone(x, y, z, V3a(1.885, 1.315, 0.2), V3a(1.945, 1.385, 0.235), 0.03, 0.012))), k: 0.02, c: 0xe6dcc4, tol: 0.06 }, // short horns curving out, up and forward
     { d: (x, y, z) => sdEll(x, y, z, V3a(-0.07, 0.64, 0), V3a(0.04, 0.1, 0.04)), k: 0.02, c: 0x6a3818, tol: 0.02 }, // the switch
     { cut: true, d: pairD((x, y, z) => sdEll(x, y, z, V3a(2.335, 0.93, 0.04), V3a(0.022, 0.02, 0.014))), k: 0.012 }],
   col: (o, x, y, z, q, ctx, t) => { const b = belly(ctx, x, y); o.lerp(t.set(0xd49a64), (1 - ssA(0.15, 0.4, b)) * 0.55); // paler under the belly and inside the legs
@@ -245,25 +245,25 @@ QUADS.sheep = { c: 0xf0eadc, foot: 'hoof', legK: 0.05, sheen: 0.9, sheenC: 0xfff
   legs: [{ z: 0.13, pts: [[0.8, 0.5], [0.79, 0.3], [0.8, 0.12], [0.81, 0.04]], r: [0.08, 0.034, 0.028, 0.028] },
     { z: 0.14, pts: [[0.15, 0.55], [0.21, 0.36], [0.12, 0.2], [0.14, 0.04]], r: [0.1, 0.038, 0.028, 0.028] }],
   tail: { pts: [[0.0, 0.76], [-0.06, 0.7], [-0.08, 0.6]], r: [0.07, 0.06, 0.045], k: 0.05 },
-  ears: [{ type: 'plate', base: [1.02, 0.93], zf: 0.8, up: [-0.25, -0.15, 1], face: [0.3, 1, 0], b: 0.06, h: 0.12, t: 0.011, cup: 0.45, og: 1.5, lean: 0, r: 0.018 }], earK: 0.015, earC: 0x4a3a34,
+  ears: [{ type: 'plate', base: [1.02, 0.93], zf: 0.8, up: [-0.2, -0.3, 1], face: [0.3, 1, 0], b: 0.06, h: 0.12, t: 0.008, cup: 0.55, og: 1.5, lean: 0, r: 0.018 }], earK: 0.015, earC: 0x4a3a34,
   eye: { x: 1.1, y: 0.885, r: [0.021, 0.014, 0.011], fwd: 0.3, c: 0x5a4418, pupil: true, rim: 0x15100e },
   add: [{ cut: true, d: pairD((x, y, z) => sdEll(x, y, z, V3a(1.225, 0.75, 0.018), V3a(0.012, 0.008, 0.007))), k: 0.006 }],
   col: (o, x, y, z, q, ctx, t) => { const dk = t.set(0x2b2522); let k = 0; if (x > 0.93) k = ssA(0.93, 0.98, x); if (y < 0.42 && Math.abs(z) > 0.05) k = Math.max(k, ssA(0.42, 0.36, y)); if (y < 0.5 && x < 0.2 && x > 0.05 && Math.abs(z) > 0.1) k = Math.max(k, ssA(0.42, 0.36, y)); if (q.e < 0.01) k = 1; o.lerp(dk, k); } };
 /* a pig (a fattening pig, about 100 kg): a long barrel of a body, a short neck, a wedge head ending in the flat round snout disc with
    its two nostrils, big broad ears standing up and out, the tips leaning forward, short legs on cloven trotters, a curly tail; pink */
 QUADS.pig = { c: 0xf2bcb0, foot: 'hoof', legK: 0.05, sheen: 0.4, sheenC: 0xffe0d8, rough: 0.55, aoE: 0.01, ao: [0.03, 0.09],
-  top: [[0, 0.6], [0.1, 0.7], [0.4, 0.745], [0.7, 0.74], [0.9, 0.725], [1.0, 0.7], [1.08, 0.645], [1.16, 0.57], [1.24, 0.51], [1.27, 0.5]],
-  bot: [[0, 0.4], [0.1, 0.3], [0.4, 0.26], [0.7, 0.27], [0.9, 0.3], [1.0, 0.36], [1.08, 0.4], [1.18, 0.41], [1.24, 0.42], [1.27, 0.43]],
-  wid: [[0, 0.18, 0.15], [0.15, 0.26, 0.24], [0.5, 0.28, 0.25], [0.85, 0.25, 0.22], [1.0, 0.2, 0.18], [1.1, 0.13, 0.12], [1.2, 0.075, 0.07], [1.27, 0.06, 0.06]],
+  top: [[0, 0.6], [0.1, 0.7], [0.4, 0.745], [0.7, 0.74], [0.9, 0.725], [0.98, 0.71], [1.04, 0.685], [1.12, 0.635], [1.2, 0.578], [1.25, 0.54], [1.27, 0.525]],
+  bot: [[0, 0.4], [0.1, 0.3], [0.4, 0.26], [0.7, 0.27], [0.9, 0.3], [0.98, 0.35], [1.05, 0.39], [1.13, 0.415], [1.2, 0.428], [1.25, 0.435], [1.27, 0.44]],
+  wid: [[0, 0.18, 0.15], [0.15, 0.26, 0.24], [0.5, 0.28, 0.25], [0.85, 0.25, 0.22], [0.98, 0.19, 0.16], [1.06, 0.14, 0.115], [1.14, 0.1, 0.08], [1.21, 0.065, 0.055], [1.27, 0.046, 0.044]],
   legs: [{ z: 0.12, pts: [[0.95, 0.42], [0.94, 0.2], [0.95, 0.04]], r: [0.075, 0.045, 0.04], mass: [0.95, 0.42, 0.1, 0.13, 0.08] },
     { z: 0.13, pts: [[0.15, 0.45], [0.2, 0.25], [0.13, 0.12], [0.15, 0.04]], r: [0.09, 0.055, 0.04, 0.04], mass: [0.15, 0.45, 0.14, 0.16, 0.1], k: 0.07 }],
   tail: { pts: [[0.005, 0.6], [-0.05, 0.62], [-0.075, 0.58], [-0.055, 0.545], [-0.03, 0.565], [-0.04, 0.6]], r: [0.016, 0.013, 0.012, 0.011, 0.01, 0.007], k: 0.012 },
-  ears: [{ type: 'plate', base: [1.03, 0.655], zf: 0.9, up: [0.15, 0.75, 0.75], face: [1, 0.1, 0.05], b: 0.19, h: 0.2, t: 0.011, cup: 0.35, og: 1.35, lean: 0.05, r: 0.02 }], earK: 0.02, earC: 0xe9a89c,
-  eye: { x: 1.135, y: 0.6, r: [0.017, 0.012, 0.009], fwd: 0.3, c: 0x2a1a12, rim: 0xc98a80 },
-  add: [{ d: (x, y, z) => { const qx = x - 1.27, r = Math.hypot((y - 0.465) / 1.1, z) - 0.058, h = Math.abs(qx) - 0.022; return Math.min(Math.max(r, h), 0) + Math.hypot(Math.max(r, 0), Math.max(h, 0)) - 0.008; }, k: 0.025, c: 0xe39d92, tol: 0.012 }, // the snout disc
-    { d: pairD((x, y, z) => sdEll(x, y, z, V3a(1.13, 0.49, 0.075), V3a(0.08, 0.065, 0.05))), k: 0.04 }, // the jowls
-    { d: (x, y, z) => sdEll(x, y, z, V3a(1.23, 0.42, 0), V3a(0.035, 0.012, 0.03)), k: 0.015 }, // the small lower lip under the disc
-    { cut: true, d: pairD((x, y, z) => sdEll(x, y, z, V3a(1.3, 0.465, 0.022), V3a(0.012, 0.016, 0.01))), k: 0.006 }],
+  ears: [{ type: 'plate', base: [1.02, 0.655], zf: 0.85, up: [0.2, 0.72, 0.68], face: [1, 0, 0.15], b: 0.18, h: 0.18, t: 0.011, cup: 0.4, og: 2.6, lean: 0.05, r: 0.02 }], earK: 0.02, earC: 0xe9a89c,
+  eye: { x: 1.11, y: 0.622, r: [0.016, 0.0105, 0.009], fwd: 0.9, c: 0x2a1a12, rim: 0x6a3e38, k: 0.012 },
+  add: [{ d: (x, y, z) => { const qx = x - 1.27, r = Math.hypot((y - 0.482) / 1.05, z) - 0.046, h = Math.abs(qx) - 0.01; return Math.min(Math.max(r, h), 0) + Math.hypot(Math.max(r, 0), Math.max(h, 0)) - 0.006; }, k: 0.03, c: 0xe8a094, tol: 0.008 }, // the snout disc, barely proud of the muzzle
+    { d: pairD((x, y, z) => sdEll(x, y, z, V3a(1.08, 0.47, 0.085), V3a(0.08, 0.06, 0.045))), k: 0.05 }, // the jowls
+    { d: (x, y, z) => { if (x < 1.15 || x > 1.262 || Math.abs(z) < 0.025) return 1; const yl = 0.452 - (1.262 - x) * 0.08; return Math.abs(y - yl) - 0.002; }, colOnly: true, c: 0xa86a62, tol: 0.0016 }, // the mouth line
+    { cut: true, d: pairD((x, y, z) => sdEll(x, y, z, V3a(1.282, 0.478, 0.019), V3a(0.01, 0.014, 0.008))), k: 0.005 }],
   col: (o, x, y, z, q, ctx, t) => { if (y < 0.06) o.lerp(t.set(0x8a6a5e), ssA(0.06, 0.03, y)); } };
 /* birds: a hen (a brown laying hen, red comb and wattles, yellow beak and legs) and a white Pekin duck (orange bill and webbed feet) */
 QUADS.chicken = { c: 0xae5a2c, foot: 'bird', sheen: 0.5, sheenC: 0xffd0a0, aoE: 0.002, ao: [0.008, 0.02], legK: 0.02,
@@ -271,18 +271,18 @@ QUADS.chicken = { c: 0xae5a2c, foot: 'bird', sheen: 0.5, sheenC: 0xffd0a0, aoE: 
   bot: [[0, 0.355], [0.035, 0.27], [0.1, 0.17], [0.2, 0.135], [0.28, 0.165], [0.32, 0.245], [0.35, 0.32], [0.375, 0.352], [0.4, 0.368], [0.41, 0.376]],
   wid: [[0, 0.024, 0.02], [0.035, 0.058, 0.048], [0.1, 0.092, 0.082], [0.18, 0.102, 0.092], [0.26, 0.09, 0.08], [0.31, 0.068, 0.066], [0.345, 0.046, 0.046], [0.375, 0.031, 0.031], [0.41, 0.012, 0.012]],
   legs: [{ z: 0.035, pts: [[0.19, 0.16], [0.198, 0.1], [0.2, 0.012]], r: [0.03, 0.0085, 0.0075], mass: [0.19, 0.165, 0.05, 0.05, 0.04] }],
-  bounds: [[0.45, 0.375, 0, 0.02]], eye: { x: 0.38, y: 0.39, r: [0.0075, 0.0075, 0.005], fwd: 0.2, c: 0xd08a20, pupil: true },
-  add: [{ d: chainD([[0.356, 0.413], [0.37, 0.427], [0.384, 0.423], [0.398, 0.409]], [0.006, 0.012, 0.011, 0.006], 2.2), k: 0.006, c: 0xc92c24, tol: 0.004 }, // the comb
-    { d: pairD((x, y, z) => sdEll(x, y, z, V3a(0.396, 0.351, 0.008), V3a(0.01, 0.016, 0.006))), k: 0.006, c: 0xc92c24, tol: 0.004 }, // the wattles
-    { d: (x, y, z) => sdCone(x, y, z, V3a(0.403, 0.379, 0), V3a(0.436, 0.369, 0), 0.008, 0.0015), k: 0.004, c: 0xe2b33c, tol: 0.003 }, // the beak
+  bounds: [[0.45, 0.375, 0, 0.02]], eye: { x: 0.38, y: 0.39, r: [0.0078, 0.0078, 0.005], fwd: 0.2, c: 0xe08a1c, pupil: 'round', rim: 0xc8342a },
+  add: [{ d: chainD([[0.356, 0.413], [0.37, 0.427], [0.384, 0.423], [0.398, 0.409]], [0.006, 0.012, 0.011, 0.006], 2.2), k: 0.006, c: 0xd02a22, tol: 0.012 }, // the comb
+    { d: pairD((x, y, z) => sdEll(x, y, z, V3a(0.396, 0.351, 0.008), V3a(0.01, 0.016, 0.006))), k: 0.006, c: 0xd02a22, tol: 0.012 }, // the wattles
+    { d: (x, y, z) => sdCone(x, y, z, V3a(0.403, 0.379, 0), V3a(0.436, 0.369, 0), 0.008, 0.0015), k: 0.004, c: 0xe8bc48, tol: 0.008 }, // the beak
     { d: pairD((x, y, z) => sdEll(x, y, z, V3a(0.17, 0.235, 0.078), V3a(0.1, 0.06, 0.03))), k: 0.02 }], // the wings folded on the sides
-  col: (o, x, y, z, q, ctx, t) => { if (y < 0.135 && x > 0.15) o.lerp(t.set(0xe2b33c), ssA(0.135, 0.12, y)); if (x > 0.27 && y > 0.28) o.lerp(t.set(0xd18a3c), ssA(0.27, 0.32, x) * 0.7); if (x < 0.06) o.lerp(t.set(0x3a2418), ssA(0.06, 0.02, x) * 0.8); if (Math.abs(z) > 0.07 && y < 0.28 && y > 0.18) o.lerp(t.set(0x8a3f1c), 0.4); } };
+  col: (o, x, y, z, q, ctx, t) => { if (y < 0.135 && x > 0.15) o.lerp(t.set(0xe2b33c), ssA(0.135, 0.12, y)); if (x > 0.27 && y > 0.28) o.lerp(t.set(0xd9963e), ssA(0.27, 0.32, x) * 0.75); { const fz = Math.hypot((x - 0.384) / 1.4, y - 0.386); if (x > 0.365 && fz < 0.013) o.lerp(t.set(0xd2443a), (1 - ssA(0.008, 0.013, fz)) * 0.9); const lb = Math.hypot((x - 0.366) / 0.7, y - 0.369); if (lb < 0.007) o.lerp(t.set(0xd8473c), (1 - ssA(0.004, 0.007, lb)) * 0.85); } /* the bare red face round the eye, the ear lobe */ if (x < 0.06) o.lerp(t.set(0x3a2418), ssA(0.06, 0.02, x) * 0.8); if (Math.abs(z) > 0.07 && y < 0.28 && y > 0.18) o.lerp(t.set(0x8a3f1c), 0.4); } };
 QUADS.duck = { c: 0xf7f5ee, foot: 'bird', web: true, sheen: 0.7, sheenC: 0xffffff, aoE: 0.002, ao: [0.008, 0.02], legK: 0.02,
   top: [[0, 0.215], [0.04, 0.25], [0.1, 0.24], [0.25, 0.25], [0.33, 0.272], [0.37, 0.31], [0.4, 0.36], [0.42, 0.39], [0.45, 0.405], [0.48, 0.392], [0.5, 0.372]],
   bot: [[0, 0.2], [0.05, 0.15], [0.15, 0.1], [0.27, 0.092], [0.34, 0.13], [0.38, 0.2], [0.41, 0.28], [0.43, 0.33], [0.46, 0.348], [0.5, 0.36]],
   wid: [[0, 0.02, 0.02], [0.05, 0.08, 0.07], [0.15, 0.12, 0.1], [0.27, 0.12, 0.1], [0.33, 0.085, 0.075], [0.38, 0.052, 0.046], [0.41, 0.042, 0.04], [0.45, 0.047, 0.047], [0.5, 0.026, 0.026]],
   legs: [{ z: 0.05, pts: [[0.22, 0.11], [0.228, 0.06], [0.23, 0.012]], r: [0.032, 0.0105, 0.009] }],
   bounds: [[0.6, 0.36, 0, 0.04]], eye: { x: 0.47, y: 0.385, r: [0.007, 0.007, 0.005], fwd: 0.2, c: 0x1a1a22 },
-  add: [{ d: (x, y, z) => { const qx = Math.max(0, Math.min(1, (x - 0.492) / 0.07)), w = 0.022 + 0.006 * qx, yc = 0.365 - 0.015 * qx; return Math.max(sdEll(x, y, z, V3a(0.53, yc, 0), V3a(0.045, 0.011, w)), 0.488 - x); }, k: 0.008, c: 0xf0a030, tol: 0.003 }, // the bill
+  add: [{ d: (x, y, z) => { const qx = Math.max(0, Math.min(1, (x - 0.492) / 0.07)), w = 0.022 + 0.006 * qx, yc = 0.365 - 0.015 * qx; return Math.max(sdEll(x, y, z, V3a(0.53, yc, 0), V3a(0.045, 0.011, w)), 0.488 - x); }, k: 0.008, c: 0xf4c13a, tol: 0.012 }, // the bill
     { d: pairD((x, y, z) => sdEll(x, y, z, V3a(0.19, 0.19, 0.095), V3a(0.13, 0.06, 0.035))), k: 0.025 }],
   col: (o, x, y, z, q, ctx, t) => { if (y < 0.095 && x > 0.17) o.lerp(t.set(0xf0a030), ssA(0.095, 0.08, y)); } };
