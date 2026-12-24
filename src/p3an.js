@@ -48,6 +48,11 @@ function quadGeo(group, W, D, H, Q) {
   const ADD = [...(Q.add || []), ...(Q.face ? faceParts(Q.face) : [])];
   const headD = (x, y, z) => { let d = trunk(x, y, z); for (const A of ADD) if (!A.cut && !A.colOnly) d = Math.min(d, A.d(x, y, z)); return d; }, eyeZ = (x, y) => { let z = 0; while (z < 1 && headD(x, y, z) < 0) z += 0.0003; return z; }; // the eyes sit on the face as built, brows and cheeks included
   const EYES = Q.eye ? [-1, 1].map((s) => { const z = eyeZ(Q.eye.x, Q.eye.y); return new V(Q.eye.x, Q.eye.y, s * (z + (Q.eye.out || 0.001))); }) : [], EYER = Q.eye ? new V(...Q.eye.r) : null;
+  /* almond eyes (Q.eye.al = [half width, height, tilt, corner round]): an eye-shaped opening cut into the face round each eye's axis n, the eyeball set behind it
+     so only a low dome of iris shows, a dark lid line round the opening, the upper lid edge sitting on the ball as real lids do */
+  const AL = Q.eye && Q.eye.al, EF = EYES.map((E) => { const sg = Math.sign(E.z), e = 0.0008, gn = new V(headD(E.x + e, E.y, E.z) - headD(E.x - e, E.y, E.z), headD(E.x, E.y + e, E.z) - headD(E.x, E.y - e, E.z), headD(E.x, E.y, E.z + e) - headD(E.x, E.y, E.z - e)).normalize(), n = new V(Q.eye.fwd || 0.25, Q.eye.up || 0.1, sg).normalize().multiplyScalar(1 - (Q.eye.sn ?? 0.6)).addScaledVector(gn, Q.eye.sn ?? 0.6).normalize(), /* the opening faces between the gaze and the face's own surface */ u = new V(-n.z, 0, n.x).multiplyScalar(sg).normalize(), v = new V().crossVectors(n, u).normalize(); if (v.y < 0) v.negate(); return { E, n, u, v }; });
+  const lens = (x, y, z, F) => { const px = x - F.E.x, py = y - F.E.y, pz = z - F.E.z, a = px * F.u.x + py * F.u.y + pz * F.u.z, b0 = px * F.v.x + py * F.v.y + pz * F.v.z, w = px * F.n.x + py * F.n.y + pz * F.n.z, rr = AL[3] || 0, hw = AL[0] - rr, eh = AL[1] - 2 * rr, b = b0 - a * Math.tan(AL[2] || 0), R = (hw * hw + eh * eh / 4) / eh, o = R - eh / 2;
+    return { d2: Math.max(Math.hypot(a, b + o) - R, Math.hypot(a, b - o) - R) - rr, w }; };
   const parts = (x, y, z) => {
     let b = trunk(x, y, z);
     for (const L of legs) { let d = 1e9; for (let i = 0; i + 1 < L.pts.length; i++) d = Math.min(d, sdCone(x, y, z, L.pts[i], L.pts[i + 1], L.r[i], L.r[i + 1]));
@@ -56,7 +61,8 @@ function quadGeo(group, W, D, H, Q) {
       else if (L.foot === 'hoof') { const e = L.end, r = L.re; d = sdSmin(d, sdCone(x, y, z, new V(e.x + r * 0.15, 0.0, e.z), new V(e.x, r * 2.2, e.z), r * 1.22, r * 0.95), r * 0.25); }
       else if (L.foot === 'bird') { const e = L.end, r = L.re; let f = 1e9; for (const a of [-0.55, 0, 0.55]) f = Math.min(f, sdCone(x, y, z, new V(e.x, r, e.z), new V(e.x + Math.cos(a) * r * 9, r * 0.9, e.z + Math.sin(a) * r * 9), r * 1.1, r * 0.6)); f = Math.min(f, sdCone(x, y, z, new V(e.x, r, e.z), new V(e.x - r * 4, r * 0.9, e.z), r, r * 0.6)); if (Q.web) f = Math.min(f, Math.max(Math.abs(y - r * 0.8) - r * 0.35, sdTri2(x - e.x, (z - e.z), [0, 0], [Math.cos(0.55) * r * 9, Math.sin(0.55) * r * 9], [Math.cos(-0.55) * r * 9, Math.sin(-0.55) * r * 9]))); d = Math.min(d, f); }
       b = L.foot === 'bird' ? Math.min(b, d) : sdSmin(b, d, L.k); }
-    for (const E of EYES) b = -sdSmin(-b, sdEll(x, y, z, E, EYER), Q.eye.k || EYER.x * 0.9); // the eye sockets
+    if (AL) for (const F of EF) { const L = lens(x, y, z, F); b = -sdSmin(-b, Math.max(L.d2, -L.w - AL[0] * 0.9, L.w - AL[0] * 2), Q.eye.k || 0.0015); } // almond eye openings
+    else for (const E of EYES) b = -sdSmin(-b, sdEll(x, y, z, E, EYER), Q.eye.k || EYER.x * 0.9); // the eye sockets
     if (tail.length) { let t = 1e9; for (let i = 0; i + 1 < tail.length; i++) t = Math.min(t, sdCone(x, y, z * (Q.tail.flat || 1), tail[i], tail[i + 1], tailR[i], tailR[i + 1])); b = sdSmin(b, t, Q.tail.k || 0.02); }
     let e = 1e9; for (const P of plates) e = Math.min(e, plateD(x, y, z, P).d); if (plates.length) b = sdSmin(b, e, Q.earK || 0.01);
     for (const A of ADD) { if (A.colOnly) continue; const d = A.d(x, y, z); b = A.cut ? -sdSmin(-b, d, A.k || 0.004) : sdSmin(b, d, A.k || 0.01); }
@@ -64,7 +70,7 @@ function quadGeo(group, W, D, H, Q) {
   const sdf = (x, y, z) => parts(x, y, z).b;
   const out = new THREE.Color(), tmp = new THREE.Color();
   const ctx = { trunk, prof: (x) => ({ top: prof(TOP, x), bot: prof(BOT, x) }), plates, plateD, legs, tail, xa, xb, sdf };
-  const col = (x, y, z) => { const q = parts(x, y, z); out.set(Q.c); Q.col && Q.col(out, x, y, z, q, ctx, tmp); if (q.e < (Q.earIn || 0.004) && Q.earC !== undefined) for (const P of plates) { const r = plateD(x, y, z, P); if (r.d < (Q.earIn || 0.004) && r.inner) { out.lerp(tmp.set(Q.earC), 0.85); break; } } /* the inside of the ear */ if (Q.eye && Q.eye.rim !== undefined) for (const E of EYES) { const e = Math.hypot((x - E.x) / EYER.x, (y - E.y) / EYER.y, (z - E.z) / (EYER.z * 1.4)); if (e < 1.3) out.lerp(tmp.set(Q.eye.rim), (1 - ssA(1.04, 1.28, e)) * 0.9); } for (const A of ADD) if (A.c !== undefined) { const d = A.d(x, y, z), w = 1 - ssA(-(A.tol || 0.004) * 0.3, A.tol || 0.004, d); if (w > 0) out.lerp(tmp.set(A.c), w); } // parts with their own colour (a beak, a comb, a mane, horns)
+  const col = (x, y, z) => { const q = parts(x, y, z); out.set(Q.c); Q.col && Q.col(out, x, y, z, q, ctx, tmp); if (q.e < (Q.earIn || 0.004) && Q.earC !== undefined) for (const P of plates) { const r = plateD(x, y, z, P); if (r.d < (Q.earIn || 0.004) && r.inner) { out.lerp(tmp.set(Q.earC), 0.85); break; } } /* the inside of the ear */ if (AL && Q.eye.rim !== undefined) for (const F of EF) { const L = lens(x, y, z, F), lw = Q.eye.lw || AL[1] * 0.16; if (L.d2 > -lw * 0.4 && L.d2 < lw * 2.2 && Math.abs(L.w) < AL[0] * 1.2) out.lerp(tmp.set(Q.eye.rim), (1 - ssA(lw * 0.6, lw * 2.2, L.d2)) * 0.95); } if (!AL && Q.eye && Q.eye.rim !== undefined) for (const E of EYES) { const e = Math.hypot((x - E.x) / EYER.x, (y - E.y) / EYER.y, (z - E.z) / (EYER.z * 1.4)); if (e < 1.3) out.lerp(tmp.set(Q.eye.rim), (1 - ssA(1.04, 1.28, e)) * 0.9); } for (const A of ADD) if (A.c !== undefined) { const d = A.d(x, y, z), w = 1 - ssA(-(A.tol || 0.004) * 0.3, A.tol || 0.004, d); if (w > 0) out.lerp(tmp.set(A.c), w); } // parts with their own colour (a beak, a comb, a mane, horns)
     { const e = Q.aoE || 0.003, a = sdf(x + e, y - e, z - e), b2 = sdf(x - e, y - e, z + e), c = sdf(x - e, y + e, z - e), f2 = sdf(x + e, y + e, z + e), n = new V(a - b2 - c + f2, -a - b2 + c + f2, -a + b2 - c + f2).normalize(); let ao = 0; // dark in the creases
       for (const hh of Q.ao || [0.012, 0.035]) ao += Math.min(1, Math.max(0, (hh - sdf(x + n.x * hh, y + n.y * hh, z + n.z * hh)) / hh)); out.multiplyScalar(Math.min(1, Math.max(0.6, 1 - ao * 0.25))); }
     return out.getHex(); };
@@ -80,7 +86,15 @@ function quadGeo(group, W, D, H, Q) {
   const nrm = (p) => { const e = 0.001; return new V(sdf(p.x + e, p.y, p.z) - sdf(p.x - e, p.y, p.z), sdf(p.x, p.y + e, p.z) - sdf(p.x, p.y - e, p.z), sdf(p.x, p.y, p.z + e) - sdf(p.x, p.y, p.z - e)).normalize(); };
   const proj = (p) => { const q = p.clone(); for (let it = 0; it < 14; it++) { const d = sdf(q.x, q.y, q.z); q.addScaledVector(nrm(q), -d); } return q; };
   const black = new THREE.MeshPhysicalMaterial({ color: Q.noseC || 0x17110e, roughness: 0.35, clearcoat: 0.5 });
-  if (Q.eye) for (const E of EYES) { const sg = Math.sign(E.z), n = new V(Q.eye.fwd || 0.25, 0.1, sg).normalize(), r = EYER; // the eyes: almonds set in their sockets, only a low dome showing
+  if (AL) for (const F of EF) { const ER = AL[0] * (Q.eye.ball || 1.35), C = F.E.clone().addScaledVector(F.n, AL[1] * (Q.eye.dome || 0.12) - ER), q = new THREE.Quaternion().setFromUnitVectors(new V(0, 1, 0), F.n); // the eyeball behind the opening, its iris colour; the pupil a cap on it
+    own(fit(new THREE.SphereGeometry(ER, 32, 24).applyQuaternion(q).translate(C.x, C.y, C.z)), new THREE.MeshPhysicalMaterial({ color: Q.eye.c || 0x2b1709, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.05 }));
+    if (Q.eye.ring) own(fit(new THREE.SphereGeometry(ER * 1.0015, 32, 8, 0, Math.PI * 2, Math.asin(Math.min(0.99, AL[0] * 0.78 / ER)), Math.asin(Math.min(0.99, AL[0] * 1.05 / ER)) - Math.asin(Math.min(0.99, AL[0] * 0.78 / ER))).applyQuaternion(q).translate(C.x, C.y, C.z)), new THREE.MeshPhysicalMaterial({ color: Q.eye.ring, roughness: 0.2, clearcoat: 1 })); // a darker ring round the iris
+    if (Q.eye.rim !== undefined) { const hw = AL[0], eh = AL[1], R = (hw * hw + eh * eh / 4) / eh, o = R - eh / 2, tt = Math.tan(AL[2] || 0), pts = [], N = 28; // the lid line: a dark rim traced round the opening on the skin
+      for (let i = 0; i <= 2 * N; i++) { const top = i <= N, t = top ? i / N : (i - N) / N, a = top ? -hw + 2 * hw * t : hw - 2 * hw * t, bb = Math.sqrt(Math.max(0, R * R - a * a)) - o, b = (top ? bb : -bb) + a * tt; pts.push(proj(F.E.clone().addScaledVector(F.u, a * 1.04).addScaledVector(F.v, b * 1.04).addScaledVector(F.n, 0.002)).addScaledVector(F.n, 0.0002)); }
+      pts.pop(); own(fit(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 120, Q.eye.lw || eh * 0.085, 8, true)), new THREE.MeshPhysicalMaterial({ color: Q.eye.rim, roughness: 0.4 })); }
+    const pr = AL[1] * (Q.eye.pr || 0.32); // a round pupil
+    own(fit(new THREE.SphereGeometry(ER * 1.003, 32, 12, 0, Math.PI * 2, 0, Math.asin(Math.min(0.99, pr / ER))).applyQuaternion(q).translate(C.x, C.y, C.z)), new THREE.MeshPhysicalMaterial({ color: 0x0a0807, roughness: 0.05, clearcoat: 1 })); }
+  if (Q.eye && !AL) for (const E of EYES) { const sg = Math.sign(E.z), n = new V(Q.eye.fwd || 0.25, 0.1, sg).normalize(), r = EYER; // the eyes: almonds set in their sockets, only a low dome showing
     const eg = new THREE.SphereGeometry(r.x * 0.75, 24, 16).scale(1.15, (r.y / r.x) * 0.95, 0.55).lookAt(n).translate(...E.clone().addScaledVector(n, -r.z * 0.35).toArray());
     own(fit(eg), new THREE.MeshPhysicalMaterial({ color: Q.eye.c || 0x2b1709, roughness: 0.12, clearcoat: 1 }));
     if (Q.eye.pupil) own(fit(new THREE.SphereGeometry(r.x * 0.75, 16, 12).scale(Q.eye.pupil === 'round' ? 0.7 : 0.28, (r.y / r.x) * (Q.eye.pupil === 'round' ? 0.7 : 0.85), 0.56).lookAt(n).translate(...E.clone().addScaledVector(n, -r.z * 0.35 + r.x * 0.01 + (Q.eye.pupil === 'round' ? r.z * 0.25 : 0)).toArray())), new THREE.MeshPhysicalMaterial({ color: 0x0c0a08, roughness: 0.1, clearcoat: 1 })); }
@@ -119,7 +133,7 @@ QUADS.jindo = { c: 0xcf9455, claws: true, legK: 0.03,
   ears: [{ type: 'plate', base: [0.592, 0.66], zf: 0.6, up: [0.12, 1, 0.38], face: [1, 0.1, 0.3], b: 0.05, h: 0.062, t: 0.0065, cup: 0.55, og: 1.6, lean: 0.07, r: 0.006 }], earK: 0.012, earC: 0xf2dcc2,
   face: { stop: [0.668, 0.613], tip: [0.752, 0.6], mw: 0.027, mh: 0.023, tw: 0.22, th: 0.2, flew: [[0.742, 0.591, 0.015], [0.675, 0.592, 0.022], 0.011], jaw: [[0.735, 0.583], [0.655, 0.578], 0.013, 1.6],
     brow: [[0.658, 0.648, 0.024], [0.014, 0.0045, 0.012]], cheek: [[0.645, 0.605, 0.038], [0.028, 0.024, 0.016]], lip: [[0.68, 0.588], [0.745, 0.588], 0.008, 0x2a1d16, 0.0025] },
-  eye: { x: 0.664, y: 0.635, r: [0.0135, 0.009, 0.007], c: 0x241307, k: 0.012, rim: 0x1c120c }, nose: { type: 'ball', at: [0.754, 0.607], r: 0.016 },
+  eye: { x: 0.664, y: 0.635, r: [0.0135, 0.009, 0.007], fwd: 1.2, up: 0.1, al: [0.0115, 0.0108, 0.18, 0.0018], c: 0x3a1f0c, pr: 0.42, dome: 0.12, ball: 1.15, rim: 0x1c120c }, nose: { type: 'ball', at: [0.754, 0.607], r: 0.016 },
   harness: { chest: [0.33, 0.39], neck: [0.5, 0.52], ax: [0.5, 0.86] },
   col: (o, x, y, z, q, ctx, t) => { const b = belly(ctx, x, y), cream = t.set(0xf1e2c8); let k = (1 - ssA(0.25, 0.55, b)) * (x > 0.04 ? 1 : 0.4); // cream underneath, up the throat, on the muzzle and cheeks, down the legs
     if (x > 0.66) k = Math.max(k, ssA(0.66, 0.7, x) * (1 - ssA(0.55, 0.85, b)) * 0.9); if (y < 0.27) k = Math.max(k, ssA(0.27, 0.15, y)); if (x > 0.45 && x < 0.6) k = Math.max(k, (1 - ssA(0.35, 0.6, b)) * 0.8);
@@ -133,11 +147,13 @@ QUADS.husky = { ...QUADS.jindo, c: 0x62666d, sheenC: 0xe8eef4,
   tail: { pts: [[0.012, 0.462], [-0.04, 0.5], [-0.052, 0.57], [-0.015, 0.625], [0.045, 0.632], [0.1, 0.6]], r: [0.034, 0.04, 0.04, 0.034, 0.025, 0.012], k: 0.03 },
   ears: [{ type: 'plate', base: [0.59, 0.662], zf: 0.66, up: [0.08, 1, 0.3], face: [1, 0.1, 0.25], b: 0.056, h: 0.07, t: 0.0075, cup: 0.5, og: 1.4, lean: 0.03, r: 0.006 }], earC: 0xeee4dc,
   face: { stop: [0.668, 0.613], tip: [0.752, 0.6], mw: 0.031, mh: 0.025, tw: 0.2, th: 0.2, flew: [[0.742, 0.59, 0.017], [0.675, 0.591, 0.025], 0.012], jaw: [[0.735, 0.582], [0.655, 0.577], 0.014, 1.7],
-    brow: [[0.662, 0.648, 0.024], [0.014, 0.007, 0.012]], cheek: [[0.645, 0.605, 0.042], [0.03, 0.026, 0.018]], lip: [[0.68, 0.587], [0.745, 0.587], 0.009, 0x24262a, 0.0025] },
-  eye: { x: 0.664, y: 0.636, r: [0.0145, 0.009, 0.007], c: 0x86b6e0, pupil: 'round', k: 0.012, rim: 0x1c1d20 },
+    cheek: [[0.645, 0.605, 0.042], [0.03, 0.026, 0.018]] },
+  nose: { type: 'ball', at: [0.754, 0.607], r: 0.0135 },
+  eye: { x: 0.664, y: 0.636, r: [0.0145, 0.009, 0.007], fwd: 1.25, up: 0.1, al: [0.0125, 0.0118, 0.2, 0.0018], c: 0x8cc0e8, pr: 0.32, dome: 0.12, ball: 1.15, rim: 0x16171a },
   col: (o, x, y, z, q, ctx, t) => { const b = belly(ctx, x, y), wh = 0xf3f2ee; let k = 1 - ssA(0.38, 0.6, b); // white underneath and up the legs
     if (y < 0.3) k = Math.max(k, ssA(0.3, 0.2, y)); if (x > 0.44 && x < 0.62) k = Math.max(k, 1 - ssA(0.45, 0.72, b)); // the chest and throat
-    if (x > 0.62) { const brow = Math.hypot(x - 0.664, y - 0.648, (Math.abs(z) - 0.03) * 0.6) < 0.009, cap = y > 0.638 && x < 0.71 && Math.abs(z) < 0.03 + (0.71 - x) * 0.5; k = Math.max(k, cap && !brow ? (1 - ssA(0.62, 0.64, x)) * 0 : ssA(0.62, 0.64, x)); if (cap && !brow) k = Math.min(k, 0.08); if (x > 0.7 && y > 0.6 && Math.abs(z) < 0.008) k = Math.min(k, 0.35); }
+    if (x > 0.6) { const az = Math.abs(z), cap = y > 0.648 && x < 0.716, blaze = x > 0.64 && az < 0.0035 + Math.max(0, x - 0.66) * 0.16, gog = y > 0.633 && y < 0.65 && x < 0.654 && az > 0.036; // the face mask: white round the eyes and down the muzzle, a dark cap over the head with a narrow white blaze up the forehead, a dark line back from each eye's outer corner
+      k = Math.max(k, ssA(0.6, 0.625, x)); if ((cap && !blaze) || gog) k = Math.min(k, 0.04); }
     o.lerp(t.set(wh), Math.min(1, k)); if (k < 0.5) o.lerp(t.set(0x3b3e44), ssA(0.8, 1, b) * 0.5); } };
 /* a Maltese in a puppy cut: small (withers about 22 cm), a round domed skull with a short muzzle, round dark eyes, long feathered
    folded ears set high and ending about the eye line, fluffy legs, the plumed tail laid over the back; white all over with a faint cream on the ears */
@@ -178,14 +194,14 @@ const catBase = { legK: 0.02, aoE: 0.002, ao: [0.008, 0.022], sheen: 0.6,
   legs: [{ z: 0.03, pts: [[0.268, 0.18], [0.252, 0.118], [0.262, 0.03], [0.266, 0.012]], r: [0.022, 0.015, 0.011, 0.0105], mass: [0.268, 0.165, 0.03, 0.048, 0.024] },
     { z: 0.032, pts: [[0.042, 0.18], [0.088, 0.112], [0.022, 0.062], [0.032, 0.012]], r: [0.03, 0.017, 0.011, 0.0105], mass: [0.05, 0.15, 0.05, 0.055, 0.03] }],
   tail: { pts: [[0.004, 0.2], [-0.035, 0.215], [-0.06, 0.25], [-0.065, 0.295], [-0.05, 0.322], [-0.028, 0.326]], r: [0.013, 0.012, 0.011, 0.01, 0.009, 0.007], k: 0.012 },
-  ears: [{ type: 'plate', base: [0.36, 0.284], zf: 0.62, up: [0.08, 1, 0.42], face: [1, 0, 0.25], b: 0.044, h: 0.051, t: 0.0042, cup: 0.4, og: 1.55, lean: 0.0, r: 0.006 }], earK: 0.008, earC: 0xe9bdb4,
+  ears: [{ type: 'plate', base: [0.36, 0.284], zf: 0.62, up: [0.08, 1, 0.42], face: [1, 0, 0.25], b: 0.046, h: 0.042, t: 0.0042, cup: 0.25, og: 1.35, lean: 0.0, r: 0.012 }], earK: 0.008, earC: 0xe9bdb4,
   face: { stop: [0.405, 0.252], tip: [0.43, 0.246], mw: 0.014, mh: 0.011, tw: 0.1, th: 0.1, rr: 0.9, pads: [[0.425, 0.238, 0.008], [0.011, 0.009, 0.01]], chin: [[0.42, 0.229], [0.009, 0.006, 0.009]],
     cheek: [[0.39, 0.248, 0.03], [0.022, 0.02, 0.014]] },
-  eye: { x: 0.408, y: 0.266, r: [0.012, 0.0094, 0.005], fwd: 1.7, c: 0xd9a52a, pupil: 'round', rim: 0x4a3420, k: 0.012 }, nose: { type: 'cat', at: [0.433, 0.247], r: 0.0055 },
+  eye: { x: 0.408, y: 0.266, r: [0.012, 0.0094, 0.005], fwd: 1.5, up: 0.08, al: [0.0082, 0.0096, 0.22, 0.0018], c: 0xd9a52a, pr: 0.4, dome: 0.12, ball: 1.15, rim: 0x2a1c12 }, nose: { type: 'cat', at: [0.433, 0.247], r: 0.0055 },
   whiskers: { at: [0.429, 0.238], len: 0.06 } };
 QUADS.catT = { ...catBase, c: 0xdf9a52, whiskers: { ...catBase.whiskers },
   col: (o, x, y, z, q, ctx, t) => { const b = belly(ctx, x, y); let s = 0; // mackerel bands round the body, rings on the legs and the tail, an M on the brow
-    if (x < 0.33 && b > 0.35) s = ssA(0.55, 0.85, Math.sin(x * 95 + Math.abs(z) * 20)); if (y < 0.12 || x < -0.02) s = ssA(0.6, 0.9, Math.sin((y + Math.abs(x) * 0.3) * 160)); if (x > 0.36 && y > 0.272) s = ssA(0.6, 0.9, Math.sin(Math.abs(z) * 300)) * 0.8;
+    if (x < 0.33 && b > 0.35) s = ssA(0.55, 0.85, Math.sin(x * 95 + Math.abs(z) * 20)); if (y < 0.12 || x < -0.02) s = ssA(0.6, 0.9, Math.sin((y + Math.abs(x) * 0.3) * 160)); if (x > 0.36 && y > 0.274) s = ssA(0.75, 0.95, Math.sin(Math.abs(z) * 300)) * 0.45;
     o.lerp(t.set(0xa85c22), s * 0.75); o.lerp(t.set(0xf6e8d4), (1 - ssA(0.15, 0.4, b)) * (x > 0.02 ? 1 : 0)); if (x > 0.41 && y < 0.245) o.lerp(t.set(0xf6e8d4), 0.8); } };
 QUADS.catB = { ...catBase, c: 0x1d1c1f, sheenC: 0x9aa0b8, rough: 0.55, eye: { ...catBase.eye, c: 0xd9b52a }, nose: { ...catBase.nose, c: 0x2a2224 }, whiskers: { ...catBase.whiskers, c: 0xd8d6d2 } };
 QUADS.catL = { ...catBase, c: 0xf3eee4, sheen: 0.9, sheenC: 0xffffff, ao: [0.01, 0.025],
@@ -271,7 +287,7 @@ QUADS.chicken = { c: 0xae5a2c, foot: 'bird', sheen: 0.5, sheenC: 0xffd0a0, aoE: 
   bot: [[0, 0.355], [0.035, 0.27], [0.1, 0.17], [0.2, 0.135], [0.28, 0.165], [0.32, 0.245], [0.35, 0.32], [0.375, 0.352], [0.4, 0.368], [0.41, 0.376]],
   wid: [[0, 0.024, 0.02], [0.035, 0.058, 0.048], [0.1, 0.092, 0.082], [0.18, 0.102, 0.092], [0.26, 0.09, 0.08], [0.31, 0.068, 0.066], [0.345, 0.046, 0.046], [0.375, 0.031, 0.031], [0.41, 0.012, 0.012]],
   legs: [{ z: 0.035, pts: [[0.19, 0.16], [0.198, 0.1], [0.2, 0.012]], r: [0.03, 0.0085, 0.0075], mass: [0.19, 0.165, 0.05, 0.05, 0.04] }],
-  bounds: [[0.45, 0.375, 0, 0.02]], eye: { x: 0.38, y: 0.39, r: [0.0078, 0.0078, 0.005], fwd: 0.2, c: 0xe08a1c, pupil: 'round', rim: 0xc8342a },
+  bounds: [[0.45, 0.375, 0, 0.02]], eye: { x: 0.38, y: 0.39, r: [0.0078, 0.0078, 0.005], fwd: 0.2, up: 0.05, al: [0.0064, 0.0126, 0, 0.001], c: 0xe08a1c, pr: 0.22, dome: 0.16, ball: 1.2, rim: 0xb8342a, lw: 0.0008 },
   add: [{ d: chainD([[0.356, 0.413], [0.37, 0.427], [0.384, 0.423], [0.398, 0.409]], [0.006, 0.012, 0.011, 0.006], 2.2), k: 0.006, c: 0xd02a22, tol: 0.012 }, // the comb
     { d: pairD((x, y, z) => sdEll(x, y, z, V3a(0.396, 0.351, 0.008), V3a(0.01, 0.016, 0.006))), k: 0.006, c: 0xd02a22, tol: 0.012 }, // the wattles
     { d: (x, y, z) => sdCone(x, y, z, V3a(0.403, 0.379, 0), V3a(0.436, 0.369, 0), 0.008, 0.0015), k: 0.004, c: 0xe8bc48, tol: 0.008 }, // the beak
