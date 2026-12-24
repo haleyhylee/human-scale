@@ -588,3 +588,127 @@ function harpGeo(group, W, D, H0) {
   }
 }
 NEWK.add('harp'); NEWGEO.harp = harpGeo; DETAIL.harp = [];
+/* walk-behind lawn mowers, pushed by the bar at the top of the handle (z = 0, the person behind it at +z), the cutter at the far end:
+   'gas' a rotary mower with a steel deck, a petrol engine on it (shroud, fuel cap, air filter, recoil pull-start), a grass bag behind;
+   'elec' a cordless one, a smooth plastic hood over the motor and a battery bay; 'reel' a manual cylinder mower, spiral blades between two big wheels, a roller behind.
+   The handle: two lower tubes from the deck up to star knobs where it folds, two upper ones to the bar; on the powered ones a safety bail held against the bar */
+function mowerGeo(group, W, D, H) {
+  const own = meshIn(group), st = S.style || 'gas', tube = new THREE.MeshStandardMaterial({ color: 0x2a2c2f, roughness: 0.45, metalness: 0.5 }), blk = new THREE.MeshStandardMaterial({ color: 0x1c1d1f, roughness: 0.7 }), fab = new THREE.MeshStandardMaterial({ color: 0x34383c, roughness: 0.95 });
+  const hb = luggageHandle() / S.scale, hz = -0.02, hx = Math.min(0.24, W * 0.43), reel = st === 'reel';
+  const Ld = reel ? 0.34 : Math.min(0.66, D * 0.46), z0 = -D, z1 = -D + Ld; // the cutter from the far end back Ld
+  const rF = reel ? 0.125 : 0.09, rR = reel ? 0.125 : 0.1, ww = reel ? 0.035 : 0.045, wx = W / 2 - ww / 2;
+  const wheel = (z, r, x) => { own(new THREE.CylinderGeometry(r, r, ww, 32).rotateZ(Math.PI / 2).translate(x, r, z), mats.tire); own(new THREE.CylinderGeometry(r * 0.62, r * 0.62, ww + 0.004, 24).rotateZ(Math.PI / 2).translate(x, r, z), reel ? mats.foam : blk); own(new THREE.CylinderGeometry(r * 0.2, r * 0.2, ww + 0.01, 16).rotateZ(Math.PI / 2).translate(x, r, z), steel); for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; own(new THREE.BoxGeometry(ww + 0.002, 0.012, 0.008).translate(x, r + Math.cos(a) * (r - 0.003), z + Math.sin(a) * (r - 0.003)).rotateX(0), mats.tire); } }; // tyre, its tread blocks, the rim and the hub
+  let bx, by, bz; // where the handle's lower tubes meet the cutter (each side)
+  if (reel) {
+    const zc = z0 + 0.16, cy = 0.125, rr = 0.085, iw = W - 2 * ww - 0.03;
+    for (const s of [-1, 1]) { wheel(zc, rF, s * wx); own(new RoundedBoxGeometry(0.012, 0.16, 0.26, 2, 0.004).translate(s * (iw / 2 + 0.008), cy, zc + 0.02), mats.foam); } // the two wheels, the side plates inside them that carry the reel
+    own(new THREE.CylinderGeometry(0.012, 0.012, iw, 12).rotateZ(Math.PI / 2).translate(0, cy, zc), steel); // the reel's shaft
+    for (let b = 0; b < 5; b++) { const pts = []; for (let i = 0; i <= 24; i++) { const t = i / 24, a = (b / 5) * Math.PI * 2 + t * Math.PI * 0.7; pts.push(new V3(-iw / 2 + 0.01 + t * (iw - 0.02), cy + Math.cos(a) * rr, zc + Math.sin(a) * rr)); } own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, 0.005, 6), steel); } // five spiral blades
+    for (const f of [0.08, 0.5, 0.92]) own(new THREE.TorusGeometry(rr, 0.004, 6, 32).rotateY(Math.PI / 2).translate(-iw / 2 + f * iw, cy, zc), steel); // the spiders that hold them
+    own(new THREE.BoxGeometry(iw, 0.006, 0.05).translate(0, 0.04, zc + 0.01), steel); // the bed knife under the reel, the blades shear against it
+    own(new THREE.CylinderGeometry(0.03, 0.03, iw * 0.9, 20).rotateZ(Math.PI / 2).translate(0, 0.03, zc + 0.2), mats.foam); for (const s of [-1, 1]) own(new THREE.BoxGeometry(0.01, 0.1, 0.24).translate(s * (iw * 0.45 + 0.006), 0.07, zc + 0.1), mats.foam); // the rear roller on its arms
+    bx = iw / 2 - 0.01; by = cy + 0.04; bz = zc + 0.03;
+  } else {
+    const dw = W - 2 * ww - 0.02, dy = 0.045, dh = 0.1, zm = (z0 + z1) / 2;
+    own(new RoundedBoxGeometry(dw, dh, Ld, 5, 0.04).translate(0, dy + dh / 2, zm), mats.foam); // the deck's shell over the blade
+    own(new RoundedBoxGeometry(dw * 0.92, 0.012, Ld * 0.9, 3, 0.005).translate(0, dy + dh + 0.004, zm), mats.foam); // its raised top
+    own(new RoundedBoxGeometry(dw * 0.7, 0.03, 0.03, 2, 0.012).translate(0, dy + 0.035, z0 - 0.005), blk); // the front bumper
+    for (const s of [-1, 1]) { wheel(z0 + 0.09, rF, s * wx); wheel(z1 - 0.06, rR, s * wx); own(new RoundedBoxGeometry(0.02, 0.06, 0.05, 2, 0.006).translate(s * (dw / 2 + 0.006), rF, z0 + 0.09), blk); own(new RoundedBoxGeometry(0.02, 0.06, 0.05, 2, 0.006).translate(s * (dw / 2 + 0.006), rR, z1 - 0.06), blk); } // the wheels on their height-adjust brackets
+    own(new THREE.CylinderGeometry(0.006, 0.006, 0.12, 8).translate(wx - ww / 2 - 0.004, rR + 0.06, z1 - 0.06).rotateX(0), steel); own(new THREE.SphereGeometry(0.012, 12, 8).translate(wx - ww / 2 - 0.004, rR + 0.12, z1 - 0.06), blk); // the cutting-height lever by the back wheel
+    const top = dy + dh + 0.01, ez = zm - 0.02;
+    if (st === 'gas') {
+      own(new THREE.CylinderGeometry(0.11, 0.12, 0.06, 32).translate(0, top + 0.03, ez), blk); // the engine's base and cooling fins
+      for (let i = 0; i < 5; i++) own(new THREE.CylinderGeometry(0.1 - i * 0.004, 0.1 - i * 0.004, 0.006, 28).translate(0, top + 0.065 + i * 0.012, ez), blk);
+      own(new RoundedBoxGeometry(0.27, 0.13, 0.27, 4, 0.04).translate(0, top + 0.17, ez), mats.foam); // the engine shroud
+      own(new THREE.CylinderGeometry(0.03, 0.03, 0.025, 20).translate(-0.06, top + 0.245, ez - 0.06), blk); for (let i = 0; i < 8; i++) own(new THREE.BoxGeometry(0.004, 0.022, 0.012).translate(-0.06 + Math.cos(i * 0.785) * 0.03, top + 0.245, ez - 0.06 + Math.sin(i * 0.785) * 0.03), blk); // the fuel cap, ribbed
+      own(new RoundedBoxGeometry(0.1, 0.09, 0.07, 3, 0.02).translate(0.12, top + 0.12, ez - 0.13), blk); // the air filter box at the side
+      own(new THREE.CylinderGeometry(0.035, 0.035, 0.02, 16).rotateX(Math.PI / 2).translate(-0.1, top + 0.13, ez + 0.14), blk); // the recoil starter
+      const ry = top + 0.13; own(new THREE.CylinderGeometry(0.0015, 0.0015, 0.1, 4).rotateX(Math.PI / 2).translate(-0.1, ry, ez + 0.2), blk); own(new THREE.CapsuleGeometry(0.008, 0.05, 4, 10).rotateZ(Math.PI / 2).translate(-0.1, ry, ez + 0.255), blk); // its cord and T-handle
+      own(new THREE.BoxGeometry(0.07, 0.03, 0.02).translate(0.08, top + 0.07, ez + 0.14), steel); // the muffler guard
+    } else {
+      own(new RoundedBoxGeometry(0.34, 0.16, 0.36, 5, 0.06).translate(0, top + 0.08, ez), mats.foam); // the hood over the motor
+      own(new RoundedBoxGeometry(0.16, 0.012, 0.14, 3, 0.005).translate(0, top + 0.162, ez + 0.05), blk); own(new RoundedBoxGeometry(0.03, 0.01, 0.012, 2, 0.003).translate(0, top + 0.168, ez + 0.125), blk); // the battery bay's lid and its latch
+      for (let i = 0; i < 6; i++) own(new THREE.BoxGeometry(0.06, 0.006, 0.004).translate(0.12, top + 0.06 + i * 0.012, ez - 0.181), blk); // motor vents
+      own(new THREE.CylinderGeometry(0.009, 0.009, 0.004, 16).translate(-0.1, top + 0.162, ez + 0.11), new THREE.MeshStandardMaterial({ color: 0x55d06a, emissive: 0x2a8a3a, emissiveIntensity: 0.6 })); // the power key
+    }
+    const bagZ0 = z1 - 0.02, bagL = 0.36, bagH = 0.3, bagW = dw * 0.66; // the grass bag behind the deck, under the handle
+    own(new RoundedBoxGeometry(bagW, bagH, bagL, 4, 0.05).translate(0, 0.07 + bagH / 2, bagZ0 + bagL / 2), fab);
+    own(new RoundedBoxGeometry(bagW + 0.01, 0.025, bagL + 0.01, 2, 0.01).translate(0, 0.07 + bagH + 0.005, bagZ0 + bagL / 2), blk); // its rigid top frame
+    own(new THREE.TorusGeometry(0.05, 0.008, 6, 16, Math.PI).translate(0, 0.07 + bagH + 0.018, bagZ0 + bagL * 0.55), blk); // the bag's carry handle
+    bx = dw / 2 - 0.02; by = dy + dh * 0.7; bz = z1 - 0.03;
+  }
+  const kf = 0.42, knob = (p) => { own(new THREE.CylinderGeometry(0.02, 0.02, 0.022, 6).rotateZ(Math.PI / 2).translate(p.x + Math.sign(p.x) * 0.02, p.y, p.z), blk); }; // star knobs where the handle folds
+  for (const s of [-1, 1]) {
+    const a = new V3(s * bx, by, bz), m = new V3(s * hx, by + (hb - by) * kf, bz + (hz - bz) * kf), b = new V3(s * hx, hb - 0.05, hz - 0.012);
+    own(new RoundedBoxGeometry(0.03, 0.05, 0.05, 2, 0.008).translate(a.x, a.y, a.z), blk); // the bracket on the cutter
+    own(rodGeo(a, m, 0.0125, 12), tube); own(rodGeo(m, b, 0.0115, 12), tube); knob(m); // the lower and upper tubes, the knob between
+  }
+  const bar = new THREE.CatmullRomCurve3([new V3(-hx, hb - 0.05, hz - 0.012), new V3(-hx + 0.015, hb - 0.01, hz), new V3(-hx + 0.05, hb, hz), new V3(hx - 0.05, hb, hz), new V3(hx - 0.015, hb - 0.01, hz), new V3(hx, hb - 0.05, hz - 0.012)]);
+  own(new THREE.TubeGeometry(bar, 40, 0.0125, 12), tube); own(new THREE.CylinderGeometry(0.016, 0.016, 2 * hx - 0.12, 16).rotateZ(Math.PI / 2).translate(0, hb, hz), blk); // the bar and its foam grip
+  if (!reel) { // the safety bail: a U bar pivoting on the uppers, held against the grip while it runs; its cable down the right tube
+    const by2 = hb - 0.012, bz2 = hz - 0.04, bail = new THREE.CatmullRomCurve3([new V3(-hx + 0.012, hb - 0.07, hz - 0.03), new V3(-hx + 0.03, by2 - 0.01, bz2), new V3(-hx + 0.07, by2, bz2), new V3(hx - 0.07, by2, bz2), new V3(hx - 0.03, by2 - 0.01, bz2), new V3(hx - 0.012, hb - 0.07, hz - 0.03)]);
+    own(new THREE.TubeGeometry(bail, 40, 0.006, 8), steel);
+    const c0 = new V3(hx - 0.02, hb - 0.08, hz - 0.03), c1 = new V3(hx * 0.6, by + 0.1, bz - 0.12); own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([c0, new V3(hx + 0.006, (c0.y + c1.y) / 2, (c0.z + c1.z) / 2 + 0.03), c1]), 24, 0.003, 5), blk);
+  }
+}
+DETAIL.mower = [];
+NEWK.add('mower'); NEWGEO.mower = mowerGeo;
+/* clothes drying racks: 'wing' a folding gull-wing rack, a centre frame on four legs, a wing hinged out each side (rails running front to back on all three),
+   struts from the legs up under the wings, a lower shelf of rails, caps on the feet; 'line' a freestanding clothesline, a T post each end on its feet,
+   three lines strung between the arms, a few pegs on them */
+function dryrackGeo(group, W, D, H) {
+  const own = meshIn(group), fr = frameMat(mats.foam), cz = -D / 2, cap = new THREE.MeshStandardMaterial({ color: 0x2a2c2f, roughness: 0.6 }), r = 0.008;
+  if (S.style === 'line') {
+    const px = W / 2 - 0.03, ty = H - 0.03, aL = D - 0.02;
+    for (const s of [-1, 1]) {
+      own(rodGeo(new V3(s * px, 0.03, cz), new V3(s * px, H, cz), 0.016, 14), fr); own(new THREE.SphereGeometry(0.018, 12, 8).translate(s * px, H, cz), cap); // the post, its cap
+      own(rodGeo(new V3(s * px, ty, cz - aL / 2), new V3(s * px, ty, cz + aL / 2), 0.012, 12), fr); for (const e of [-1, 1]) own(new THREE.CylinderGeometry(0.014, 0.014, 0.02, 12).rotateX(Math.PI / 2).translate(s * px, ty, cz + e * (aL / 2 + 0.008)), cap); // the T arm across the top, its end caps
+      for (const e of [-1, 1]) own(rodGeo(new V3(s * px, 0.02, cz), new V3(s * px, 0.02, cz + e * (D / 2 - 0.02)), 0.014, 12), fr); own(rodGeo(new V3(s * px, 0.02, cz), new V3(s * (px - 0.18), 0.02, cz), 0.014, 12), fr); // the feet: front, back and in toward the line
+      for (const e of [-1, 1]) own(new RoundedBoxGeometry(0.04, 0.025, 0.05, 2, 0.008).translate(s * px, 0.0125, cz + e * (D / 2 - 0.02)), cap);
+      own(new RoundedBoxGeometry(0.05, 0.025, 0.04, 2, 0.008).translate(s * (px - 0.18), 0.0125, cz), cap);
+      own(rodGeo(new V3(s * px, 0.32, cz), new V3(s * (px - 0.16), 0.03, cz), 0.009, 10), fr); // the brace from post to foot
+    }
+    const line = new THREE.MeshStandardMaterial({ color: 0xe8e6e0, roughness: 0.8 }), pegM = new THREE.MeshStandardMaterial({ color: 0x7fb7d9, roughness: 0.5 });
+    for (const f of [-0.42, 0, 0.42]) { const z = cz + f * aL, sag = 0.035, pts = []; for (let i = 0; i <= 20; i++) { const t = i / 20, x = -px + t * 2 * px; pts.push(new V3(x, ty + 0.012 - sag * 4 * t * (1 - t), z)); } own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, 0.0025, 6), line); // the line, sagging a little
+      for (const t of [0.22, 0.27, 0.6, 0.66]) { const y = ty + 0.012 - sag * 4 * t * (1 - t); own(new RoundedBoxGeometry(0.009, 0.07, 0.012, 1, 0.003).translate(-px + t * 2 * px, y - 0.02, z), pegM); } } // pegs on it
+    return;
+  }
+  const cw = Math.min(0.66, W * 0.38), hx = cw / 2, ty = H - 0.01, wl = (W - cw) / 2 - 0.01, up = deg(5), zF = -0.015, zB = -D + 0.015, rl = D - 0.03;
+  const railSet = (x0, x1, y0, y1, n) => { for (let i = 0; i <= n; i++) { const t = i / n, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t; own(rodGeo(new V3(x, y, zF), new V3(x, y, zB), 0.0045, 8), fr); } }; // rails front to back
+  for (const z of [zF, zB]) own(rodGeo(new V3(-hx, ty, z), new V3(hx, ty, z), r, 10), fr); // the centre frame's front and back bars
+  railSet(-hx, hx, ty, ty, 8);
+  for (const s of [-1, 1]) { // a wing each side, hinged at the centre's edge, tipped up a little
+    const xo = s * (hx + wl * Math.cos(up)), yo = ty + wl * Math.sin(up);
+    for (const z of [zF, zB]) { own(rodGeo(new V3(s * hx, ty, z), new V3(xo, yo, z), r, 10), fr); own(new THREE.CylinderGeometry(0.013, 0.013, 0.02, 12).rotateX(Math.PI / 2).translate(s * hx, ty, z + (z === zF ? 0.012 : -0.012)), cap); } // its side bars, the hinge
+    own(rodGeo(new V3(xo, yo, zF), new V3(xo, yo, zB), r, 10), fr); railSet(s * (hx + 0.06), xo - s * 0.005, ty + 0.06 * Math.sin(up), yo, 7); // the outer bar, the wing's rails
+    for (const z of [zF, zB]) own(new THREE.CylinderGeometry(0.01, 0.01, 0.016, 10).rotateZ(Math.PI / 2).translate(xo + s * 0.006, yo, z), cap); // end caps
+    const fx = s * (hx + 0.07); // the legs: from the centre's corners out to the feet
+    for (const z of [zF, zB]) { own(rodGeo(new V3(s * hx, ty, z), new V3(fx, 0.02, z), 0.01, 10), fr); own(new RoundedBoxGeometry(0.045, 0.025, 0.03, 2, 0.008).translate(fx, 0.0125, z), cap); // leg and foot cap
+      const ly = 0.55, lx = s * hx + (fx - s * hx) * (1 - ly / ty), wm = s * (hx + wl * 0.62); own(rodGeo(new V3(lx, ly, z), new V3(wm, ty + wl * 0.62 * Math.sin(up), z), 0.0055, 8), fr); } // the strut up under the wing
+    own(rodGeo(new V3(fx, 0.02, zF), new V3(fx, 0.02, zB), 0.009, 10), fr); // the floor runner joining the feet
+  }
+  const sy = 0.32, sx = hx + 0.07 * (1 - sy / ty) - 0.012; // the lower shelf between the legs
+  for (const z of [zF + 0.004, zB - 0.004]) own(rodGeo(new V3(-sx, sy, z), new V3(sx, sy, z), 0.006, 8), fr); railSet(-sx + 0.02, sx - 0.02, sy, sy, 6);
+}
+DETAIL.dryrack = [FRAME_ROW('solid')];
+NEWK.add('dryrack'); NEWGEO.dryrack = dryrackGeo;
+/* a jerry can (말통): a blow-moulded HDPE can, the body a rounded block with a recessed panel on each face and a ring round its foot, an arched handle
+   moulded into the top (the fingers go through under it), the screw cap's neck at one end, a small vent cap at the other. Carried by the handle */
+function jerryGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, rr = 0.012, gap = 0.036, Hb = H - 2 * rr - gap, rc = Math.min(0.03, D * 0.2), body = mats.foam;
+  own(new RoundedBoxGeometry(W, Hb, D, 5, rc).translate(0, Hb / 2, cz), body); // the body
+  own(new RoundedBoxGeometry(W - 0.006, 0.012, D - 0.006, 2, 0.005).translate(0, 0.012, cz), body); own(new RoundedBoxGeometry(W - 0.012, 0.006, D - 0.012, 2, 0.003).translate(0, 0.024, cz), body); // the ring round its foot, the step above it
+  for (const s of [-1, 1]) own(new RoundedBoxGeometry(W * 0.7, Hb * 0.55, 0.004, 3, 0.012).translate(0, Hb * 0.48, cz + s * (D / 2 - 0.0005)), body); // the recessed label panels (their rims stand proud)
+  for (const s of [-1, 1]) for (let i = 1; i <= 3; i++) own(new THREE.BoxGeometry(0.004, Hb * 0.5, 0.004).translate(s * (W / 2 + 0.0002), Hb * (0.2 + 0.08 * i), cz).rotateX(0), body); // ribs on the ends
+  const gl = Math.max(0.09, W * 0.34), gx = -W * 0.08, ty = H - rr; // the handle, off centre away from the neck (built here, then the whole can shifted so the handle is over the hand)
+  own(new THREE.CapsuleGeometry(rr, gl, 6, 14).rotateZ(Math.PI / 2).translate(gx, ty, cz), body);
+  for (const s of [-1, 1]) { const px = gx + s * (gl / 2 + rr * 0.4); own(new RoundedBoxGeometry(0.03, gap + rr + 0.012, Math.min(D * 0.5, 0.05), 2, 0.01).translate(px, Hb + (gap + rr) / 2 - 0.004, cz), body); } // its two posts up from the top
+  own(new RoundedBoxGeometry(gl + 0.03, 0.012, Math.min(D * 0.45, 0.05), 2, 0.005).translate(gx, Hb + 0.002, cz), body); // the web along the top under it
+  const nx = W / 2 - Math.max(0.04, W * 0.13), nr = W > 0.3 ? 0.026 : 0.02, capM = new THREE.MeshStandardMaterial({ color: 0x2f6fb4, roughness: 0.5 });
+  own(new THREE.CylinderGeometry(nr * 0.85, nr, 0.016, 24).translate(nx, Hb + 0.008, cz), body); // the neck
+  own(new THREE.CylinderGeometry(nr * 1.15, nr * 1.15, 0.026, 28).translate(nx, Hb + 0.016 + 0.013, cz), capM); for (let i = 0; i < 18; i++) { const a = (i / 18) * Math.PI * 2; own(new THREE.BoxGeometry(0.003, 0.022, 0.004).rotateY(-a).translate(nx + Math.cos(a) * nr * 1.16, Hb + 0.029, cz + Math.sin(a) * nr * 1.16), capM); } // the screw cap, ribbed
+  if (W > 0.22) { own(new THREE.CylinderGeometry(0.009, 0.009, 0.012, 16).translate(-W / 2 + 0.035, Hb + 0.006, cz), capM); } // the vent cap at the far end
+  for (const c of group.children) if (c.userData.own && c.geometry) c.geometry.translate(-gx, 0, 0); // the handle's middle over x = 0, where the hand holds
+}
+DETAIL.jerry = [];
+NEWK.add('jerry'); NEWGEO.jerry = jerryGeo;

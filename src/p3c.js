@@ -74,7 +74,7 @@ function kind() {
   if (S.look === 'tote' || S.look === 'hobo' || S.look === 'shopbag') return 'bag';
   if (S.screen || S.look === 'paper' || S.shape === 'ring') return 'flat';
   if (S.look === 'backpack') return 'pack';
-  if (S.look === 'rollator' || S.look === 'luggage' || S.look === 'trolley' || S.look === 'stroller' || S.look === 'cart' || S.look === 'shoptrolley' || S.look === 'wagon' || S.look === 'boxcart' || S.look === 'handtruck' || S.look === 'umbrellaL' || S.look === 'cane' || S.look === 'golfclub' || S.look === 'crutch' || POLE_LOOKS.includes(S.look)) return 'luggage';
+  if (S.look === 'rollator' || S.look === 'luggage' || S.look === 'trolley' || S.look === 'stroller' || S.look === 'cart' || S.look === 'shoptrolley' || S.look === 'wagon' || S.look === 'boxcart' || S.look === 'handtruck' || S.look === 'mower' || S.look === 'umbrellaL' || S.look === 'cane' || S.look === 'golfclub' || S.look === 'crutch' || POLE_LOOKS.includes(S.look)) return 'luggage';
   if (S.look === 'tablelamp' || S.look === 'mushroom' || S.look === 'tasklamp') return 'lamp';
   if (S.shape === 'laptop' || S.look === 'keyboard') return 'laptop'; // a laptop or a keyboard: typed on, on a table or the desk
   if (S.shape === 'cup' || S.look === 'tumbler' || S.look === 'beer' || S.look === 'pet' || S.look === 'tocup' || S.look === 'case' || S.look === 'pouch') return 'small';
@@ -96,7 +96,7 @@ const GOLF = { flex: 30, squat: 0.022, dia: deg(38) }; /* address: the hips hing
 const umbOpenL = () => S.look === 'umbrellaL' && S.source === 'box' && anim.played; // a long umbrella opened: held upright by its crook's straight, like a pole
 const poleHeld = () => (POLE_LOOKS.includes(S.look) || umbOpenL()) && S.source === 'box' && !!holder.userData.grip;
 const heldKind = () => S.source === 'box' && kind() === 'luggage' && !ctrlOff() && S.place === 'floor'; // a thing one holds while it stands on the floor (a pole, a cane, a suitcase, a stroller): in the hand in every mode, never left standing beside the person
-const FLOOR_ONLY = ['balcony', 'gbed', 'stretch', 'ivpole', 'parkpay', 'mailbox', 'stepmill', 'hover', 'bscale', 'rail', 'shampoo', 'massage', 'salon', 'treadmill', 'stairs', 'squeegee', 'stickvac', 'broom', 'shovel', 'mop', 'recycle', 'foodrfid', 'binchute', 'kick', 'robotst', 'tub', 'display', 'vanity', 'rollator', 'foldchair', 'styler', 'mbed', 'night', 'bathshelf', 'campchair', 'pctower', 'fridge', 'standac', 'door', 'atm', 'vending', 'kiosk', 'phonebooth', 'evcharger', 'fuelpump', 'podium', 'pingpong', 'tennis', 'hoop', 'goal', 'bed', 'loft', 'tent', 'patio', 'sunbed', 'showerbooth', 'showerH', 'showerR', 'locker', 'wardrobe', 'ladder', 'cart', 'shoptrolley', 'stroller', 'wheelchair', 'scooter', 'bike', 'servebot', 'pendant', 'banner', 'signstand', 'aboard', 'fmirror', 'rack', 'wagon', 'boxcart', 'handtruck', 'washer', 'dishwasher', 'carseat', 'yogamat']; // room-sized, lived-in or rolling things: they stand on the floor, never up on a plinth or in the air
+const FLOOR_ONLY = ['mower', 'dryrack', 'balcony', 'gbed', 'stretch', 'ivpole', 'parkpay', 'mailbox', 'stepmill', 'hover', 'bscale', 'rail', 'shampoo', 'massage', 'salon', 'treadmill', 'stairs', 'squeegee', 'stickvac', 'broom', 'shovel', 'mop', 'recycle', 'foodrfid', 'binchute', 'kick', 'robotst', 'tub', 'display', 'vanity', 'rollator', 'foldchair', 'styler', 'mbed', 'night', 'bathshelf', 'campchair', 'pctower', 'fridge', 'standac', 'door', 'atm', 'vending', 'kiosk', 'phonebooth', 'evcharger', 'fuelpump', 'podium', 'pingpong', 'tennis', 'hoop', 'goal', 'bed', 'loft', 'tent', 'patio', 'sunbed', 'showerbooth', 'showerH', 'showerR', 'locker', 'wardrobe', 'ladder', 'cart', 'shoptrolley', 'stroller', 'wheelchair', 'scooter', 'bike', 'servebot', 'pendant', 'banner', 'signstand', 'aboard', 'fmirror', 'rack', 'wagon', 'boxcart', 'handtruck', 'washer', 'dishwasher', 'carseat', 'yogamat']; // room-sized, lived-in or rolling things: they stand on the floor, never up on a plinth or in the air
 const groundOnly = () => S.source === 'box' && (isFurniture() || FLOOR_ONLY.includes(S.look) || S.h * S.scale > 1500 || S.w * S.d * S.scale * S.scale > 1.2e6); // furniture someone sits at or in, and anything too big for a display plinth
 const tooBigFor = (p) => { if ((p === 'plinth' || p === 'air') && groundOnly()) return true; if (S.source !== 'box' || isFurniture()) return false; const W = S.w * S.scale, D = S.d * S.scale, H = S.h * S.scale; // mm: a thing plainly too big for the place
   if (p === 'hand') return Math.max(W, D, H) > 1000;
@@ -156,7 +156,7 @@ const hobZ = () => EDGE - HOB.inset - HOB.d / 2; // the zone's centre
 const cookDz = () => { if (!cookOn() || S.cookOff) return 0; const P = dims(), bz = S.look === 'pan' ? -P.D + P.W / 2 + (S.style === 'wok' ? WOK_HELP : 0) : -P.D / 2; return hobZ() - bz; }; // the product moved so its body sits on the zone (a pan forward, its handle over the edge; a pot back)
 const viewDistOn = () => S.source === 'box' && ['aboard', 'signstand', 'fmirror', 'bed', 'banner', 'pendant'].includes(S.look) && S.place === 'floor' && !S.supOff; // a pendant: how far the person stands from under it // a sign stood on the floor: looked at from a set distance
 let GAP_NOW = null; // on the floor: how far the person stands from the product's front (m), as last placed; null where it is not theirs to set
-const PUSHED = ['rollator', 'luggage', 'trolley', 'stroller', 'cart', 'shoptrolley', 'wagon', 'boxcart', 'handtruck'];
+const PUSHED = ['rollator', 'luggage', 'trolley', 'stroller', 'cart', 'shoptrolley', 'wagon', 'boxcart', 'handtruck', 'mower'];
 const floorFront = () => { if (S.source !== 'box' || !PUSHED.includes(S.look)) return 0; // pushed by a handle at z = 0: how far behind it the wheels on the floor are (the cart's back casters, the stroller's wheels)
   const key = [holder.children.length, S.pkey, S.look, S.style, S.w, S.d, S.h, S.scale, JSON.stringify(S.det || {})].join('|'); if (holder.userData.ffKey === key) return holder.userData.ff;
   product.updateMatrixWorld(true); let zf = -Infinity; const v = new V3(), z0 = product.position.z;
@@ -1973,7 +1973,7 @@ const tubeAlong = (pts, r, seg = 40) => new THREE.TubeGeometry(new THREE.Catmull
 const bagMat = () => (dv('mat') === 'leather' ? mats.leather : mats.foam);
 const BAG_DROP = { tote: 0.15, hobo: 0.22, shopbag: 0.12, brief: 0.045, kbell: -0.006, trashbag: -0.03 }; // how far the handle rises over the bag (m, at 100%)
 const kbTube = () => Math.max(0.012, (S.w / 1000) * (S.scale || 1) * 0.085); // a kettlebell's handle radius (scaled)
-const bagDrop = () => S.look === 'iron' ? -0.015 : (S.look === 'brief' && S.style === 'kelly' && S.place !== 'back' ? 0.07 : S.look === 'brief' && S.style === 'box' && S.place !== 'back' ? 0.085 : S.look === 'kbell' && S.place !== 'back' ? -kbTube() / (S.scale || 1) : (S.place === 'back' ? { tote: 0.27, hobo: 0.25 } : BAG_DROP)[S.look] || 0); // the strap rises higher to go over a shoulder
+const bagDrop = () => S.look === 'jerry' ? -0.012 : S.look === 'iron' ? -0.015 : (S.look === 'brief' && S.style === 'kelly' && S.place !== 'back' ? 0.07 : S.look === 'brief' && S.style === 'box' && S.place !== 'back' ? 0.085 : S.look === 'kbell' && S.place !== 'back' ? -kbTube() / (S.scale || 1) : (S.place === 'back' ? { tote: 0.27, hobo: 0.25 } : BAG_DROP)[S.look] || 0); // the strap rises higher to go over a shoulder
 const bagTop = () => (S.h / 1000 + bagDrop()) * S.scale; // from its bottom up to where the hand (or the shoulder) holds the handles
 /* a soft sewn body: a grid over its face, front and back pushed apart by half(u, v) (u -1..1 across, v 0..1 up), stitched round the rim */
 function pillowGeo(W, H, zc, half, nx = 28, ny = 28) {
@@ -6188,6 +6188,7 @@ function controlWorld() {
   if (S.look === 'golfclub' && S.source === 'box') return new V3(0, sy + luggageHandle() - 0.012 * S.scale, -dims().D / 2); // the top of the grip
   if ((S.look === 'umbrellaL' || S.look === 'cane') && S.source === 'box') { const P2 = dims(); return new V3(S.look === 'cane' ? P2.W * 0.55 : 0.045 * 1.5 * S.scale, S.look === 'cane' ? sy + luggageHandle() - 0.012 * S.scale : sy + P2.H - 0.006 * S.scale, -P2.D / 2); } /* a long umbrella: the crook's own top, by its built height */ // the handle's top
   if (S.look === 'wagon' && S.source === 'box') return new V3(0, sy + luggageHandle() - 0.035 * S.scale, 0.065 * S.scale); // the wagon's D grip
+  if (S.look === 'mower' && S.source === 'box') return new V3(0, sy + luggageHandle(), -0.02 * S.scale); // the mower's handle bar
   if ((S.look === 'boxcart' || S.look === 'handtruck') && S.source === 'box') return new V3(0, sy + luggageHandle(), (S.look === 'boxcart' ? 0.008 : -0.025) * S.scale); // the cart's grip bar
   if (S.look === 'powerstrip' && S.source === 'box' && holder.userData.switchPt) return holder.userData.switchPt.clone().multiplyScalar(S.scale).add(new V3(0, sy, 0)); // the back of the plug, pushed home in a socket
   if (S.look === 'door' && S.source === 'box' && holder.userData.handle) return holder.userData.handle.clone().multiplyScalar(S.scale).add(new V3(0, sy, 0)); // a door: its lever (off to one side, further on a wide door)
@@ -6290,7 +6291,7 @@ function handKind() {
   if (box && S.look === 'perfume') return 'palm'; // a perfume: stood on the open palm, shown, not hidden in a fist
   if (box && S.look === 'swimring') return P.W - 2 * P.D >= Math.max(S.A.chestW, S.A.hipW) + 0.01 ? 'tube' : 'box'; // too small to go on: carried in front on both palms // a swim ring or a buoy: worn round the waist, both hands holding it up from underneath
   if (box && S.look === 'pillow') return 'hug'; // a cushion: hugged to the chest // a parcel box: carried in both hands from underneath
-  if (box && (S.look === 'tote' || S.look === 'hobo' || S.look === 'shopbag' || S.look === 'brief' || S.look === 'kbell' || S.look === 'iron' || S.look === 'trashbag')) return 'hang';
+  if (box && (S.look === 'tote' || S.look === 'hobo' || S.look === 'shopbag' || S.look === 'brief' || S.look === 'kbell' || S.look === 'iron' || S.look === 'trashbag' || S.look === 'jerry')) return 'hang';
   if (box && S.look === 'cast' && S.style === 'arm') return 'watch'; // an arm cast sits on the forearm as a watch does
   if (box && S.look === 'cutl') return 'utensil'; // a spoon, fork, knife or chopsticks: held as in eating
   if (box && (S.look === 'syringe' || S.look === 'hfan' || GRIP_LAYS[S.look])) return 'grip';
@@ -6526,7 +6527,7 @@ function palmGrip(HD, P) {
    its long side runs forward, a little ahead of the hand (hand frame: x palm normal, y to the fingertips, z to the little finger) */
 /* a bag by its handles: the fingers hooked round them, the arm hanging, the bag below the hand */
 function hangHold(HD, P) {
-  const rr = S.look === 'kbell' ? kbTube() : S.look === 'iron' ? 0.0135 * (S.scale || 1) : 0.008, c = new V3(HD.palmT / 2 + rr + 0.002, 0.6 * HD.palmLen, 0), shape = { kind: 'c', cx: c.x, cy: c.y, r: rr, z0: -0.06, z1: 0.06 };
+  const rr = S.look === 'kbell' ? kbTube() : S.look === 'iron' ? 0.0135 * (S.scale || 1) : S.look === 'jerry' ? 0.012 * (S.scale || 1) : 0.008, c = new V3(HD.palmT / 2 + rr + 0.002, 0.6 * HD.palmLen, 0), shape = { kind: 'c', cx: c.x, cy: c.y, r: rr, z0: -0.06, z1: 0.06 };
   const rp = restPose(), hp = { f: HD.fingers.map((F) => solve(shape, new V3(0, F.y, F.z), UP, FAX, F.L, F.r, [95, 105, 85])), tm: (S.look === 'kbell' ? new V3(-0.25, 0.55, -0.8) : S.look === 'iron' ? new V3(0.75, 0.45, -0.5) : new V3(0.4, 0.8, -0.45)).normalize(), tq: rp.tq, t: S.look === 'kbell' ? [deg(4), deg(6)] : S.look === 'iron' ? [deg(30), deg(40)] : [deg(8), deg(14)] }; // a thick kettlebell handle: the thumb laid back along the index side, off the bar
   const rel = new THREE.Matrix4().makeBasis(new V3(0, 0, 1), new V3(0, -1, 0), new V3(1, 0, 0)).setPosition(c.x + P.D / 2, c.y + bagTop(), c.z); // the handles' top at the fingers, the bag under the hand
   return { kind: 'hang', hp, rel };
@@ -6918,7 +6919,7 @@ function planHands() {
       S.plan = { kind: 'bar2', hp, side: (s) => { const Fs = Fr(s); return { F: Fs, W: top.clone().addScaledVector(axH, (gp.topL ? s > 0 : s < 0) ? 0 : t2).sub(inHand(Fs, c)) }; } }; }
     else S.plan = { kind: 'bar', hp, F: F0, W: top.clone().sub(inHand(F0, c)), sh: { sdf3: sdfP } };
     S.pressLocal = top;
-  } else if (['rollator', 'luggage', 'trolley', 'stroller', 'cart', 'shoptrolley', 'wagon', 'boxcart', 'handtruck', 'umbrellaL', 'cane', 'golfclub', 'kick', 'rail', 'balcony', 'crutch', 'barre', 'conveyor', 'swheel', 'ivpole'].includes(S.look) && S.source === 'box') { // the trolley handle's bar in an overhand grip, fingers wrapped round it (a stroller's in both hands)
+  } else if (['rollator', 'luggage', 'trolley', 'stroller', 'cart', 'shoptrolley', 'wagon', 'boxcart', 'handtruck', 'mower', 'umbrellaL', 'cane', 'golfclub', 'kick', 'rail', 'balcony', 'crutch', 'barre', 'conveyor', 'swheel', 'ivpole'].includes(S.look) && S.source === 'box') { // the trolley handle's bar in an overhand grip, fingers wrapped round it (a stroller's in both hands)
     const k = S.scale, bar = human.worldToLocal(controlWorld()), F = handFrame(new V3(0, -1, 0), new V3(0.05, -0.25, 1)), Zh = new V3().crossVectors(F.x, F.y).normalize();
     // the grip as made, in hand space: a suitcase's handle a rounded box 24 mm tall, 32 mm deep (corners 10 mm), a trolley's a 28 mm rod; it runs across the body
     const lug = S.look === 'luggage', rl = S.look === 'rail' || S.look === 'balcony', hA = (rl ? Math.min(S.d / 1000, 0.07) / 2 : lug ? 0.016 : 0.014) * k, hB = (rl ? 0.0225 : lug ? 0.012 : 0.014) * k, hR = (rl ? 0.012 : lug ? 0.01 : 0.014) * k, toH = (v) => new V3(v.dot(F.x), v.dot(F.y), v.dot(Zh));
@@ -6928,7 +6929,7 @@ function planHands() {
     const f = HD.fingers.map((g) => solveClear({ sdf3: sdfBar }, new V3(0, g.y, g.z), UP, FAX, g.L, g.r, [95, 105, 85]));
     const hp = { f, ...thumbRest(HD, sdfBar, f, new V3(0.55, 0.45, -0.7), c.clone().add(new V3(0, -0.01, -0.03))) }; // the thumb round the bar's near side, off the end of the fist
     S.plan = { kind: 'bar', hp, F, W: bar.clone().sub(inHand(F, c)), sh: { sdf3: sdfBar } };
-    if (S.look === 'stroller' || S.look === 'cart' || S.look === 'handtruck' || S.look === 'kick' || S.look === 'rail' || S.look === 'balcony' || S.look === 'barre' || S.look === 'conveyor') { const gx = (S.look === 'rail' || S.look === 'balcony' || S.look === 'barre' || S.look === 'conveyor' ? 0.21 : S.look === 'kick' ? S.w / 2000 - 0.06 : Math.min(0.2, (S.w / 1000) * 0.32)) * k; S.plan = { kind: 'bar2', hp, side: (s) => { const Fs = handFrame(new V3(0, -1, 0), new V3(-s * 0.05, -0.25, 1)); return { F: Fs, W: bar.clone().add(new V3(s * gx, 0, 0)).sub(inHand(Fs, c)) }; } }; } // a hand each side, shoulder-width apart
+    if (S.look === 'stroller' || S.look === 'cart' || S.look === 'handtruck' || S.look === 'mower' || S.look === 'kick' || S.look === 'rail' || S.look === 'balcony' || S.look === 'barre' || S.look === 'conveyor') { const gx = (S.look === 'rail' || S.look === 'balcony' || S.look === 'barre' || S.look === 'conveyor' ? 0.21 : S.look === 'kick' ? S.w / 2000 - 0.06 : Math.min(0.2, (S.w / 1000) * 0.32)) * k; S.plan = { kind: 'bar2', hp, side: (s) => { const Fs = handFrame(new V3(0, -1, 0), new V3(-s * 0.05, -0.25, 1)); return { F: Fs, W: bar.clone().add(new V3(s * gx, 0, 0)).sub(inHand(Fs, c)) }; } }; } // a hand each side, shoulder-width apart
     if (S.look === 'swheel' && holder.userData.swGrip) { // a racing wheel: a hand round the rim at nine and at three, palms in toward the hub, the fingers wrapped round the rim
       product.updateMatrixWorld(true); const sg = holder.userData.swGrip, toHL = (v) => human.worldToLocal(holder.localToWorld(v.clone())), o0 = toHL(new V3()), tanH = toHL(sg.tan).sub(o0).normalize();
       const gp = [toHL(sg.c.clone().add(new V3(sg.R, 0, 0))), toHL(sg.c.clone().add(new V3(-sg.R, 0, 0)))], hub = toHL(sg.c);
