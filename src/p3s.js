@@ -368,9 +368,12 @@ function checkoutGeo(group, W, D, H) {
   const px = sx - 0.42; own(cylAt(new V3(px, H, cz + 0.15), new V3(px, H + 0.3, cz + 0.15), 0.02), dark); own(new RoundedBoxGeometry(0.36, 0.25, 0.04, 2, 0.008).rotateX(-0.25).translate(px, H + 0.37, cz + 0.17), dark); own(new THREE.PlaneGeometry(0.33, 0.21).rotateX(-0.25).translate(px, H + 0.372, cz + 0.192), new THREE.MeshStandardMaterial({ color: 0x9ec6e8, emissive: 0x335577, emissiveIntensity: 0.5 })); // the POS screen facing the cashier
   own(new RoundedBoxGeometry(0.08, 0.03, 0.16, 2, 0.008).rotateX(0.5).translate(sx + 0.05, H + 0.05, cz - D / 2 + 0.12), dark); // the card terminal, toward the customer
   own(new THREE.BoxGeometry(0.4, 0.1, 0.32).translate(px - 0.05, H - 0.2, -0.155), dark); // the cash drawer under the top, its front proud of the cashier side
+  if (dv('cdiv') !== 'off') { const pm = new THREE.MeshStandardMaterial({ color: 0x3a3c40, roughness: 0.5 }), strip = new THREE.MeshStandardMaterial({ color: 0xf2f2ee, roughness: 0.6 }), tri = new THREE.CylinderGeometry(0.024, 0.024, D * 0.56, 3).rotateX(Math.PI / 2); // the divider bars: triangular plastic bars lying across the belt between orders, spares in a trough along its rail
+    for (const fx of [0.15, 0.55]) { const x = bx - bl / 2 + bl * fx; own(tri.clone().rotateZ(Math.PI / 6).translate(x, H + 0.024, cz - 0.04), pm); own(new THREE.PlaneGeometry(0.022, D * 0.5).rotateX(-Math.PI / 2).rotateZ(0).translate(x, H + 0.0365, cz - 0.04), strip); }
+    const tz = cz + D * 0.31 + 0.06; own(new THREE.BoxGeometry(bl * 0.4, 0.05, 0.07).translate(bx - bl * 0.2, H + 0.025, tz), steel); for (let k = 0; k < 3; k++) own(new THREE.CylinderGeometry(0.018, 0.018, bl * 0.36, 3).rotateZ(Math.PI / 2).translate(bx - bl * 0.2, H + 0.058 + k * 0.004, tz - 0.015 + k * 0.015), pm); } // the trough of spares on the customer side
   const gx = -W / 2 + 0.3; own(new THREE.BoxGeometry(0.5, 0.01, D * 0.8).translate(gx, H - 0.08, cz), steel); for (const e of [-1, 1]) own(new THREE.BoxGeometry(0.01, 0.12, D * 0.8).translate(gx + e * 0.25, H - 0.02, cz), steel); // the bagging well
 }
-DETAIL.checkout = [];
+DETAIL.checkout = [{ k: 'cdiv', ko: '계산 구분봉', en: 'Divider bars', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on', apply: true }];
 
 /* a sidewalk delivery robot: a rounded cargo box on six wheels, a lid on top, a light bar round its front, a tall flag on a whip */
 function delivbotGeo(group, W, D, H) {
