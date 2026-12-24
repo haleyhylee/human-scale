@@ -970,6 +970,11 @@ function sbarGeo(group, W, D, H) {
   own(new RoundedBoxGeometry(W, H, D, 4, Math.min(0.02, H / 2.2)).translate(0, H / 2, cz), mats.foam);
   own(new RoundedBoxGeometry(W - 0.01, H * 0.72, D * 0.5, 3, Math.min(0.016, H * 0.3)).translate(0, H * 0.42, -D * 0.25 + 0.004), fab); // the grille over its front
   for (let i = 0; i < 4; i++) own(new THREE.CircleGeometry(0.004, 14).rotateX(-Math.PI / 2).translate(-0.03 + i * 0.02, H + 0.0004, cz), darkM());
+  { // the TV it sits under: a 55-65" flat panel on a centre pedestal stand behind the bar, its bottom edge just clear of the bar's top, so the bar's height against the screen reads right
+    const tw = Math.max(1.23, W * 1.2), th = tw * 0.575, z = cz - D / 2 - 0.06, y0 = H + 0.035, bez = new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.45, metalness: 0.3 }), scr = new THREE.MeshStandardMaterial({ color: 0x0b0c10, roughness: 0.12, metalness: 0.2 });
+    own(new RoundedBoxGeometry(tw, th, 0.028, 2, 0.004).translate(0, y0 + th / 2, z), bez); own(new THREE.PlaneGeometry(tw - 0.012, th - 0.012).translate(0, y0 + th / 2, z + 0.0145), scr); // the panel, the black screen
+    own(new RoundedBoxGeometry(0.06, y0 + 0.08, 0.02, 2, 0.006).translate(0, (y0 + 0.08) / 2, z - 0.03), bez); own(new RoundedBoxGeometry(0.36, 0.012, 0.24, 2, 0.005).translate(0, 0.006, z - 0.03), bez); // the pedestal neck and its flat foot, behind the bar
+  }
 }
 DETAIL.sbar = [MAT_ROW];
 
