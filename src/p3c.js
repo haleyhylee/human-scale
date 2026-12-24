@@ -6049,9 +6049,10 @@ function layoutHuman0() {
     const c = controlWorld(); if (c.z > 0.02 || (S.source === 'box' && S.look === 'ricecooker')) { let f = 0; for (const fl of [0, 15, 30]) { const P0 = basePose(A, PP(), fl), top = P0.shR.y - 0.02; for (let y = c.y - 0.1; y <= Math.min(top, c.y + 0.1); y += 0.04) for (const u of [-0.1, 0, 0.1]) f = Math.max(f, torsoFrontAt(A, P0, y, u) || 0); } z = Math.max(z, c.z + f + A.hd.palmLen + 0.08); }
   }
   let x = S.source === 'box' && S.look === 'bin' && S.style === 'ausbin' ? -dims().W / 4 : S.source === 'box' && S.look === 'fridge' ? -dims().W * 0.22 : S.source === 'box' && S.look === 'microwave' ? dims().W * 0.38 : S.source === 'box' && S.look === 'oven' && S.mode === 'use' ? dims().W / 2 + (S.A.seated ? Math.max(0.42, S.A.hipW + 0.07) / 2 + 0.11 : 0.12) : S.source === 'box' && S.look === 'dishwasher' ? (S.place === 'counter' ? dims().W / 2 + S.A.shoulderHalf * 0.85 + 0.02 : dims().W / 2 + (S.A.seated ? Math.max(0.42, S.A.hipW + 0.07) / 2 + 0.11 : 0.12)) : S.source === 'box' && S.look === 'golfclub' && S.mode === 'use' ? 0 : S.source === 'box' && S.look === 'hstick' && S.mode === 'use' ? -(S.A.shoulderHalf * 0.6) : S.source === 'box' && (S.look === 'cane' || S.look === 'umbrellaL') && S.mode === 'use' ? -(S.A.shoulderHalf + 0.06) : orderSide() ? ORDER_SIDE * S.scale : 0; // at a fridge: in front of the left door, clear of the right one as it swings
+  if (S.source === 'box' && S.look === 'strap' && holder.userData.handle && !A.seated) x = holder.userData.handle.x * S.scale - A.shJX; // under the ring the right hand takes
   if (S.source === 'box' && S.look === 'safe' && holder.userData.handle && S.mode === 'use' && !A.seated && S.h >= 800) x = holder.userData.handle.x * S.scale - A.shJX + 0.06; // a safe: stood a little right of its handle, clear of the door's swing as far as can be
   if (S.source === 'box' && S.look === 'door' && holder.userData.handle) { const h = holder.userData.handle.clone().multiplyScalar(S.scale); x = h.x - (A.shJX + 0.105); z = Math.max(toe + 0.03, z + h.z - 0.004); } // a door of any size or depth: stood where its lever is just outside the right shoulder, as at a standard door
-  if (S.source === 'box' && S.look === 'traffic' && ['ped', 'pedcd'].includes(S.style || 'ped')) x = -0.45; // at the crossing beside the signal pole, the button at the right hand
+  if (S.source === 'box' && S.look === 'traffic' && ['ped', 'pedcd'].includes(S.style || 'ped')) x = -0.45; else if (S.source === 'box' && S.look === 'traffic') x = dims().W / 2 + 0.5; // a vehicle signal: on the pavement beside its pole, not in the road // at the crossing beside the signal pole, the button at the right hand
   if (PL() === 'wall' && S.surf && S.surf.wallX) x -= S.surf.wallX / 1000; // the product slid along the wall: the person stays where they were, so it sits to their side
   if (S.source === 'box' && S.look === 'guitar' && S.mode === 'use' && !A.seated && typeof guitarHZ === 'function') { x = 0; z = guitarHZ(); S.torsoBack = 0; }
   if (S.source === 'box' && S.look === 'flute' && S.mode === 'use' && !A.seated && typeof FLUTE !== 'undefined') { x = 0; z = FLUTE.hz * S.scale; S.torsoBack = 0; } // a flute at the lips: stood where it was set
@@ -6929,6 +6930,13 @@ function planHands() {
     const at = human.worldToLocal(bar.clone());
     S.plan = { kind: 'pull', hp, F, W: at.clone().sub(inHand(F, c)) };
     S.pressLocal = at;
+  } else if (S.source === 'box' && S.look === 'strap' && holder.userData.handle) { // a subway strap: the fingers up through the ring from behind and hooked over its bottom, palm forward, thumb round the front
+    const k = S.scale, hd = holder.userData.handle, rr = 0.011 * k, bar = human.worldToLocal(product.localToWorld(new V3(hd.x * k, hd.y * k - 0.001, hd.z * k)));
+    const F = handFrame(new V3(0, 0.15, 1).normalize(), new V3(0, 1, 0)), c = new V3(HD.palmT / 2 + rr + 0.002, 0.62 * HD.palmLen, 0);
+    const shape = { kind: 'c', cx: c.x, cy: c.y, r: rr + 0.0015, z0: -0.06, z1: 0.06 };
+    const hp = { f: HD.fingers.map((g) => solve(shape, new V3(0, g.y, g.z), UP, FAX, g.L, g.r, [95, 105, 85])), tm: new V3(0.45, 0.35, -0.82).normalize(), tq: new V3(0, 1, 0), t: [deg(10), deg(14)] };
+    S.plan = { kind: 'bar', hp, F, W: bar.clone().sub(inHand(F, c)) };
+    S.pressLocal = bar;
   } else if (st === 'wardrobe') { // the right door's long bar handle in a sideways fist: palm toward the bar, the bar near the finger roots, fingers round behind it (between it and the door), thumb up
     const k = S.scale, bar = human.worldToLocal(product.localToWorld(new V3((holder.userData.wardrobe?.hx ?? 0.04) * k, Math.min(1.1, (S.h / 1000) * 0.5) * k, PULL_Z * k))), rr = 0.006 * k;
     const F = handFrame(new V3(1, 0, 0), new V3(0, 0, 1)), c = new V3(HD.palmT / 2 + rr + 0.002, 0.84 * HD.palmLen, 0), face = c.y + (PULL_Z - 0.0005) * k; // the door's face, along the fingers (hand y)

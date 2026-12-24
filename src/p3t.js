@@ -365,12 +365,14 @@ function tlDigits(n, col) { // the countdown read-out: big LED-dot digits, the u
   for (let y = 3; y < 200; y += 6) for (let x = 3; x < 160; x += 6) { const i = (y * 160 + x) * 4, on = p[i] > 128; if (!on && q[i] < 128) continue; o.fillStyle = on ? col : '#2a2c30'; o.beginPath(); o.arc(x, y, on ? 2.6 : 1.4, 0, Math.PI * 2); o.fill(); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
 function tlArrow(col) { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#0d0e10'; g.fillRect(0, 0, 128, 128); g.fillStyle = col; g.beginPath(); [[18, 64], [62, 24], [62, 48], [110, 48], [110, 80], [62, 80], [62, 104]].forEach(([x, y], k) => (k ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill(); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
-function crosswalk(own, x0, x1, zc, wz) { // a stretch of road along z, the zebra across it (bars along the traffic, repeated across), the stop line before it
-  const road = new THREE.MeshStandardMaterial({ color: 0x3a3c40, roughness: 0.95 }), paint = new THREE.MeshStandardMaterial({ color: 0xf2f2ee, roughness: 0.7 }), L = Math.abs(x1 - x0), xm = (x0 + x1) / 2;
-  own(new THREE.BoxGeometry(L, 0.01, wz + 9).translate(xm, 0.005, zc - 1.5), road); // the carriageway
-  const n = Math.floor((L - 0.4) / 1.0); for (let k = 0; k < n; k++) own(new THREE.BoxGeometry(0.5, 0.004, wz).translate(xm - (n - 1) / 2 + k, 0.012, zc), paint); // the bars
-  own(new THREE.BoxGeometry(L - 0.2, 0.004, 0.3).translate(xm, 0.012, zc + wz / 2 + 2.2), paint); // the stop line
-  own(new THREE.BoxGeometry(0.15, 0.004, 3).translate(x0 + Math.sign(x1 - x0) * 0.15, 0.012, zc - wz / 2 - 3), new THREE.MeshStandardMaterial({ color: 0xf2c200, roughness: 0.7 })); // the centre line past it
+function crosswalk(own, x0, x1, zc, wz) { // a road along z, kerb at x0 (the pole's side) with the pavement beyond, the zebra across it at zc, the stop line before it on the near half, a double centre line, lane lines
+  const road = new THREE.MeshStandardMaterial({ color: 0x3a3c40, roughness: 0.95 }), paint = new THREE.MeshStandardMaterial({ color: 0xf2f2ee, roughness: 0.7 }), yel = new THREE.MeshStandardMaterial({ color: 0xf2c200, roughness: 0.7 }), pave = new THREE.MeshStandardMaterial({ color: 0xc9c7c1, roughness: 0.9 }), kerb = new THREE.MeshStandardMaterial({ color: 0xb0b0aa, roughness: 0.85 });
+  const L = Math.abs(x1 - x0), xm = (x0 + x1) / 2, sg = Math.sign(x0 - x1), z0 = zc - wz / 2 - 9, z1 = zc + wz / 2 + 7, zl = z1 - z0, zmid = (z0 + z1) / 2;
+  own(new THREE.BoxGeometry(L, 0.01, zl).translate(xm, 0.005, zmid), road); own(new THREE.BoxGeometry(3.2, 0.012, zl).translate(x0 + sg * 1.6, 0.006, zmid), pave); own(new THREE.BoxGeometry(0.15, 0.025, zl).translate(x0 + sg * 0.075, 0.0125, zmid), kerb); // the carriageway, the pavement, the kerb
+  const n = Math.floor((L - 0.4) / 1.0); for (let k = 0; k < n; k++) own(new THREE.BoxGeometry(0.5, 0.004, wz).translate(xm - (n - 1) / 2 + k, 0.012, zc), paint); // the zebra
+  own(new THREE.BoxGeometry(L / 2 - 0.3, 0.004, 0.3).translate((xm + x0) / 2, 0.012, zc + wz / 2 + 1.5), paint); // the stop line, across the near (approaching) half
+  for (const dx of [-0.1, 0.1]) for (const [za, zb] of [[z0, zc - wz / 2 - 0.5], [zc + wz / 2 + 0.5, z1]]) own(new THREE.BoxGeometry(0.12, 0.004, zb - za).translate(xm + dx, 0.012, (za + zb) / 2), yel); // the double centre line, broken at the crossing
+  for (const xl of [(xm + x0) / 2, (xm + x1) / 2]) for (let z = z0 + 0.5; z < z1 - 3; z += 8) { if (z + 3 > zc - wz / 2 - 0.5 && z < zc + wz / 2 + 2) continue; own(new THREE.BoxGeometry(0.12, 0.004, 3).translate(xl, 0.012, z + 1.5), paint); } // dashed lane lines
 }
 function crossZ(own, xa, xb, z0, z1) { // a road along x between kerbs at z0 (near) and z1 (far), the zebra across it from xa to xb, stop lines before it each way, the centre line beyond
   const road = new THREE.MeshStandardMaterial({ color: 0x3a3c40, roughness: 0.95 }), paint = new THREE.MeshStandardMaterial({ color: 0xf2f2ee, roughness: 0.7 }), yel = new THREE.MeshStandardMaterial({ color: 0xf2c200, roughness: 0.7 }), kerb = new THREE.MeshStandardMaterial({ color: 0xb8b8b2, roughness: 0.85 });
@@ -409,6 +411,7 @@ function trafficGeo(group, W, D, H) {
     if (dv('xwalk') !== 'off') {
       const zk = cz - 0.45, RW = 7, zf = zk - RW, xa = -4.1, xb = 0.1; crossZ(own, xa, xb, zk, zf);
       const far = new THREE.Group(); far.position.set(xb + 0.15, 0, zf - 0.45); group.add(far); pole(far); // the far pole, facing the person
+      { const fo = meshIn(far), by = 1.1; fo(new RoundedBoxGeometry(0.12, 0.2, 0.08, 2, 0.012).translate(0, by, -0.1), new THREE.MeshStandardMaterial({ color: 0xf2c200, roughness: 0.5 })); fo(new THREE.CylinderGeometry(0.025, 0.025, 0.012, 24).rotateX(Math.PI / 2).translate(0, by - 0.03, -0.146), dk); } // its push button, on the side toward its own kerb
       const L = xb - xa + 0.6, xm = (xa + xb) / 2;
       const dotT = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.fillStyle = '#e8b400'; g.fillRect(0, 0, 64, 64); g.fillStyle = '#ffd21a'; g.beginPath(); g.arc(32, 32, 13, 0, Math.PI * 2); g.fill(); g.strokeStyle = 'rgba(0,0,0,0.25)'; g.lineWidth = 2; g.stroke(); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(L / 0.075, 0.3 / 0.075); return t; })();
       const tac = new THREE.MeshStandardMaterial({ map: dotT, roughness: 0.8 }), bolM = new THREE.MeshStandardMaterial({ color: 0x3c4148, roughness: 0.5, metalness: 0.3 }), refl = new THREE.MeshStandardMaterial({ color: 0xffc400, emissive: 0x3a2c00, roughness: 0.3 });
@@ -442,6 +445,7 @@ function trafficGeo(group, W, D, H) {
         let lit, dim; if (k === 'left') { const tl = tlArrow('#22d36b'), td = tlArrow('#' + new THREE.Color(TL_COL.green).multiplyScalar(0.2).getHexString()); lit = new THREE.MeshStandardMaterial({ map: tl, emissive: 0xffffff, emissiveMap: tl, emissiveIntensity: 1.6 }); dim = new THREE.MeshStandardMaterial({ map: td, roughness: 0.3 }); } else { lit = glowM(TL_COL[c], 2); dim = off(TL_COL[c]); }
         const m = own(new THREE.CircleGeometry(r * 0.92, 32).translate(x, hy, z), dim); lamps.push([m, lit, dim, k]); visor(x, hy, z, r * 0.95); }); }
     if (dv('xwalk') !== 'off') crosswalk(own, px - 0.5, ax1 - 0.6, cz + 3.2, 4);
+    { const by = 1.1; own(new RoundedBoxGeometry(0.12, 0.2, 0.08, 2, 0.012).translate(px + 0.16, by, cz + 0.06), new THREE.MeshStandardMaterial({ color: 0xf2c200, roughness: 0.5 })); own(new THREE.CylinderGeometry(0.025, 0.025, 0.012, 24).rotateX(Math.PI / 2).translate(px + 0.16, by - 0.03, cz + 0.106), dk); } // a pedestrian push button on the pole, facing the pavement
   }
   const ped = st === 'ped' || st === 'pedcd';
   const show = (state, n) => { for (const [m, lit, dim, k, bar] of lamps) { if (bar) { m.visible = k === (state === 'left' ? 'red' : ped && state === 'amber' ? 'red' : state); m.material = lit; continue; } const on = k === state || (state === 'left' && k === 'red'); m.material = on ? lit : dim; } if (cd) cd(state === 'green' ? (n == null ? 15 : n) : null); };
@@ -496,6 +500,7 @@ function giftboxGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, lh = Math.min(H * 0.3, 0.06), rb = new THREE.MeshStandardMaterial({ color: dv('rib') === 'gold' ? 0xd4af37 : dv('rib') === 'white' ? 0xf5f5f2 : 0xc0262d, roughness: 0.35, metalness: dv('rib') === 'gold' ? 0.6 : 0.05 }), rw = Math.min(W, D) * 0.12;
   kit(group, mats.foam).box(W - 0.004, H - 0.004, D - 0.004, 0, (H - 0.004) / 2, cz, 0, 0.002); kit(group, mats.foam).box(W + 0.004, lh, D + 0.004, 0, H - lh / 2 + 0.002, cz, 0, 0.003); // the box, the lid over its top
   own(new THREE.BoxGeometry(rw, H + 0.004, D + 0.01).translate(0, H / 2 + 0.001, cz), rb); own(new THREE.BoxGeometry(W + 0.01, H + 0.004, rw).translate(0, H / 2 + 0.001, cz), rb); // the ribbon both ways
+  if (giftboxGeo.noBow) return; // stacked under another box: no bow
   const bs = Math.min(W, D) * 0.22; for (const s of [-1, 1]) own(new THREE.TorusGeometry(bs * 0.5, rw * 0.22, 8, 24).scale(1, 0.55, 0.35).rotateZ(s * 0.35).translate(s * bs * 0.45, H + bs * 0.22, cz), rb); // the loops of the bow
   own(new THREE.SphereGeometry(rw * 0.45, 14, 10).scale(1, 0.7, 1).translate(0, H + rw * 0.25, cz), rb); for (const s of [-1, 1]) own(new THREE.BoxGeometry(rw * 0.7, 0.002, bs * 0.9).rotateY(s * 0.5).translate(s * bs * 0.2, H + 0.004, cz + bs * 0.4), rb); // the knot, two tails
 }
