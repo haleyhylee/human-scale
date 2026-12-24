@@ -224,7 +224,7 @@ const crutchUX = (W, H, y) => { const p = crutchPad(H), x0 = W / 2 - 0.025; retu
 function crutchGeo(group, W, D, H) {
   const own = meshIn(group), al = new THREE.MeshStandardMaterial({ color: 0xb9bec4, roughness: 0.35, metalness: 0.6 }), rub = new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.85 }), body = mats.foam;
   if (S.style === 'rope') { // a skipping rope: a handle in each fist at the hips, the rope out of their bottoms in a loop that lies on the floor behind the heels, ready for the first turn
-    const hY = ropeGripY(H), gx = W / 2 - 0.025, z = 0.2, cord = new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.6 }); group.userData.ctrlPt = new V3(0, hY, z);
+    const hY = ropeGripY(H), gx = W / 2 - 0.025, z = -0.2, cord = new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.6 }); group.userData.ctrlPt = new V3(0, hY, z);
     const pts = [];
     const tip = (s) => new V3(s * gx, hY, z).addScaledVector(ROPE_AX(s), 0.105); // the handle's front end: the rope comes out here
     for (const s of [-1, 1]) { const A = ROPE_AX(s), q = new THREE.Quaternion().setFromUnitVectors(UP, A), c = new V3(s * gx, hY, z).addScaledVector(A, 0.035); // the handle's back end at the heel of the hand, most of it forward of the fist
