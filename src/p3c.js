@@ -4640,7 +4640,7 @@ function dishwasherGeo(group, W, D, H) {
 function powerStripGeo(group, W, D, H) {
   const own = meshIn(group), up = S.style === 'front', cz = -D / 2, body = mats.foam, face = new THREE.MeshStandardMaterial({ color: 0xe4e4e2, roughness: 0.5 }), dark = new THREE.MeshStandardMaterial({ color: 0x2a2a2c, roughness: 0.6 });
   own(new RoundedBoxGeometry(W, H, D, 4, Math.min(H, D) * 0.3).translate(0, H / 2, cz), body);
-  const fw = up ? H : D, sw = Math.min(0.05, W * 0.16), n = 4, pitch = (W - sw - 0.03) / n, sr = Math.min(fw * 0.38, pitch * 0.42);
+  const fw = up ? H : D, sw = Math.min(0.05, W * 0.16), n = (PRESETS[S.pkey] && PRESETS[S.pkey].n) || 4, pitch = (W - sw - 0.03) / n, sr = Math.min(fw * 0.38, pitch * 0.42);
   const onFace = (g, x, out) => (up ? g.rotateX(Math.PI / 2).translate(x, H / 2, out) : g.translate(x, H - 0.0015 + out, cz)); // on the top, or on the front
   let best = null;
   for (let i = 0; i < n; i++) { const x = -W / 2 + 0.015 + pitch * (i + 0.5); own(onFace(new THREE.CylinderGeometry(sr, sr, 0.004, 40), x, up ? -0.0015 : 0), face); for (const sx of [-1, 1]) own(onFace(new THREE.CylinderGeometry(sr * 0.13, sr * 0.13, 0.005, 12), x + sx * sr * 0.5, up ? -0.0005 : 0.0005), dark); if (!best || Math.abs(x) < Math.abs(best)) best = x; }
