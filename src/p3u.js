@@ -1320,7 +1320,7 @@ function ballTex(kind) {
     if (kind === 'soccer') { let best = -2, bi = 0; for (let k = 0; k < 12; k++) { const q = ico[k].dot(d); if (q > best) { best = q; bi = k; } } const ang = Math.acos(Math.min(1, best)), c0 = ico[bi];
       e1.crossVectors(Math.abs(c0.y) > 0.9 ? new V3(1, 0, 0) : up, c0).normalize(); e2.crossVectors(c0, e1); const th = Math.atan2(d.dot(e2), d.dot(e1)) + 10, sec = (2 * Math.PI) / 5, a = ((th % sec) + sec) % sec - sec / 2, R = 0.37 * Math.cos(Math.PI / 5) / Math.cos(a);
       if (ang < R) v = 30; } // the black pentagons
-    else if (kind === 'basket') { const lw = 0.012; if (Math.abs(d.y) < lw || Math.abs(d.x) < lw || Math.abs(Math.abs(d.z) - 0.72) < lw) v = 25; else v = 225 + ((i * 7 + j * 13) % 5) * 6; } // the seams: two great circles and the two curved ones; a pebbled grain
+    else if (kind === 'basket') { const lw = 0.012; if (Math.abs(d.y) < lw || Math.abs(d.x) < lw || Math.abs(Math.abs(d.x) - 0.62 * (1 - 0.62 * d.y * d.y)) < lw * 1.1) v = 25; else v = 225 + ((i * 7 + j * 13) % 5) * 6; } // the seams: two great circles and the two curved ones; a pebbled grain
     else if (kind === 'golf') { let best = -2; for (const f of fib) { const q = f.dot(d); if (q > best) best = q; } const ang = Math.acos(Math.min(1, best)); v = ang < 0.085 ? 200 + ang * 500 : 250; } // the dimples, a shade darker
     const o = (j * w + i) * 4; px[o] = px[o + 1] = px[o + 2] = v; px[o + 3] = 255; }
   g.putImageData(im, 0, 0); const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4; return (BALL_TEX[kind] = tx);
@@ -2114,8 +2114,8 @@ function fmaskGeo(group, W, D, H) {
   const inside = (x, y, z) => { const f = fzv(x, y); if (f != null && z <= f) return true; if (y > -0.115) { const ax = jawX(y), bz = A.headD / 2 * 0.9; return (x / ax) ** 2 + ((z - zc0) / bz) ** 2 <= 1; } const ax = A.neckR || 0.05; return (x / (ax * 1.05)) ** 2 + (z / (ax * 1.1)) ** 2 <= 1; };
   const skinZ = (x, y) => { let z = 0.2; while (z > -0.1 && !inside(x, y, z)) z -= 0.001; return z; }; // the skin seen from the front
   const skinX = (y, z) => { let x = 0.13; while (x > 0 && !inside(x, y, z)) x -= 0.001; return x; }; // the skin seen from the side
-  const T = { kf: { yT: ey - 0.016, yS: [ey - 0.03, -0.062], zS: E.zf + 0.026, fold: 0.47, off: 0.02, pw: 2.8 }, sb: { yT: ey - 0.018, yS: [ey - 0.03, -0.06], zS: E.zf + 0.028, fold: 0.5, off: 0.011, pw: 1.45 }, dt: { yT: ey - 0.024, yS: [ey - 0.034, -0.058], zS: E.zf + 0.034, fold: 0.5, off: 0.009, pw: 2.6 } }[sty];
-  const yT = T.yT, yB = -0.575 * hh, ym = yT + (yB - yT) * T.fold;
+  const T = { kf: { yT: ey - 0.022, yS: [ey - 0.034, -0.058], zS: E.zf + 0.062, fold: 0.47, off: 0.02, pw: 2.8 }, sb: { yT: ey - 0.022, yS: [ey - 0.034, -0.056], zS: E.zf + 0.058, fold: 0.5, off: 0.011, pw: 1.45 }, dt: { yT: ey - 0.026, yS: [ey - 0.036, -0.056], zS: E.zf + 0.048, fold: 0.5, off: 0.009, pw: 2.6 } }[sty];
+  const yT = T.yT, yB = -0.525 * hh, ym = yT + (yB - yT) * T.fold;
   // the centre line in profile (y, z) at v from 0 (top) to 1 (bottom), clear of the nose, the lips and the chin
   const prof = [], NP = 40; for (let k = 0; k <= NP; k++) { const y = yT + (yB - yT) * k / NP; prof.push([y, skinZ(0, y)]); }
   const zT = skinZ(0, yT) + 0.004, nose = Math.max(...prof.filter(([y]) => y > ym).map(([, z]) => z)), lips = Math.max(...prof.filter(([y]) => y <= ym && y > ym - 0.03).map(([, z]) => z)), chin = Math.max(...prof.filter(([y]) => y < ym - 0.03).map(([, z]) => z));
