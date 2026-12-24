@@ -6,6 +6,7 @@ const personIsDefault = () => { const p = PERSONAS[S.persona]; return Math.abs(S
 function resetPerson() { if (hist.timer) commit(); const p = PERSONAS[S.persona]; Object.assign(S, { height: p.h, bmi: p.bmi, stoop: null, bow: 0, step: 0, seatMode: 'fixed', seatH: PROPS[propKind()].h }); refresh({ refit: true }); commit(); }
 function setPersona(k) { const p = PERSONAS[k]; S.persona = k; S.height = p.h; S.bmi = p.bmi; S.stoop = null; S.bow = 0; refresh({ refit: true }); }
 function applyPreset(k) {
+  try { if (familyOf(PRESETS[k] ? k : '') && FOLD.has('variantField2')) { FOLD.delete('variantField2'); syncFold(); } } catch {} // a product with types: its type row always opened, so the one picked is in view
   if (!PRESETS[k]) k = k === 'instcam' ? 'digicam' : Object.keys(PRESETS)[0]; // a product since taken out (an old link or saved scene): the nearest one still here
   ovStash();
   if (S.cmp && familyOf(k) !== familyOf(S.pkey)) { S.cmp = false; S.cmpPrev = null; } // another family: sizes no longer side by side
