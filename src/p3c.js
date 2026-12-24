@@ -4581,10 +4581,15 @@ function dishwasherGeo(group, W, D, H) {
   const door = new THREE.Group(); door.position.set(0, kick, 0); door.rotation.x = deg(88) * (DW_DOOR.a ?? 0); group.add(door); group.userData.dwDoor = door; const od = meshIn(door);
   od(new RoundedBoxGeometry(W - 0.004, dh, 0.02, 2, 0.003).translate(0, dh / 2, -0.01), mats.foam); // the door panel, in the kitchen's colour
   od(new THREE.BoxGeometry(W - 0.004, 0.003, 0.018).translate(0, dh + 0.0015, -0.01), new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.5 })); // the control strip on its top edge
-  od(new RoundedBoxGeometry(W * 0.5, 0.025, 0.02, 3, 0.008).translate(0, dh - 0.06, 0.012), inox); // the handle
+  if (!ct) { const band = 0.075, gl = new THREE.MeshStandardMaterial({ color: 0x17181b, roughness: 0.2, metalness: 0.3 }); od(new THREE.BoxGeometry(W - 0.004, band, 0.003).translate(0, dh - band / 2, 0.0015), gl); // the control band across the door's top, glass-black
+    od(new RoundedBoxGeometry(0.07, 0.024, 0.002, 2, 0.003).translate(W * 0.12, dh - band / 2, 0.0035), new THREE.MeshStandardMaterial({ color: 0x0c0d0f, roughness: 0.1 })); for (const [dx, w] of [[-0.012, 0.01], [0.004, 0.01], [0.02, 0.01]]) od(new THREE.BoxGeometry(w, 0.012, 0.001).translate(W * 0.12 + dx, dh - band / 2, 0.0048), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x9fd8ff, emissiveIntensity: 0.5 })); // the display: the time left
+    for (let i = 0; i < 5; i++) od(new THREE.CylinderGeometry(0.0055, 0.0055, 0.002, 20).rotateX(Math.PI / 2).translate(-W * 0.36 + i * 0.03, dh - band / 2, 0.0035), new THREE.MeshStandardMaterial({ color: 0x8a8d92, metalness: 0.5, roughness: 0.3 })); // the programme keys
+    od(new THREE.CylinderGeometry(0.008, 0.008, 0.002, 24).rotateX(Math.PI / 2).translate(W / 2 - 0.07, dh - band / 2, 0.0035), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x8fe08f, emissiveIntensity: 0.4 })); // the start key, lit
+    od(new RoundedBoxGeometry(W * 0.5, 0.022, 0.02, 3, 0.008).translate(0, dh - band - 0.03, 0.012), inox); } // the handle, under the band
+  else od(new RoundedBoxGeometry(W * 0.5, 0.025, 0.02, 3, 0.008).translate(0, dh - 0.06, 0.012), inox); // the handle
   od(new THREE.BoxGeometry(W - 0.06, dh - 0.06, 0.004).translate(0, dh / 2, -0.022), inox); // its inner face
   if (ct) { od(new RoundedBoxGeometry(W * 0.62, dh * 0.5, 0.004, 2, 0.01).translate(0, dh * 0.42, 0.0005), new THREE.MeshStandardMaterial({ color: 0x1c2126, roughness: 0.15, metalness: 0.2, transparent: true, opacity: 0.82 })); } // a smoked window to watch the wash through
-  group.userData.ctrlZ = 0.022; if (!ct) group.userData.ctrlPt = new V3(W / 2 - 0.07, kick + dh - 0.02, 0.022); // a built-in's start key at the right end of the door's top, by the person stood beside it
+  group.userData.ctrlZ = 0.022; if (!ct) group.userData.ctrlPt = new V3(W / 2 - 0.07, kick + dh - 0.0375, 0.006); // a built-in's start key at the right end of the door's top, by the person stood beside it
   if (ct) { const ry = H - (top + 0.004) / 2; for (let i = 0; i < 4; i++) own(new THREE.CylinderGeometry(0.0042, 0.0042, 0.003, 16).rotateX(Math.PI / 2).translate(W / 2 - 0.028 - i * 0.02, ry, 0.0015 - 0.01), inox); // the buttons on the cabinet's top rail, clear of the door
     group.userData.ctrlPt = new V3(W / 2 - 0.028, ry, 0.004 - 0.01); }
 }

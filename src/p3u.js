@@ -2115,20 +2115,20 @@ function fmaskGeo(group, W, D, H) {
   const skinZ = (x, y) => { let z = 0.2; while (z > -0.1 && !inside(x, y, z)) z -= 0.001; return z; }; // the skin seen from the front
   const skinX = (y, z) => { let x = 0.13; while (x > 0 && !inside(x, y, z)) x -= 0.001; return x; }; // the skin seen from the side
   const T = { kf: { yT: ey - 0.022, yS: [ey - 0.034, -0.058], zS: E.zf + 0.062, fold: 0.47, off: 0.02, pw: 2.8 }, sb: { yT: ey - 0.022, yS: [ey - 0.034, -0.056], zS: E.zf + 0.058, fold: 0.5, off: 0.011, pw: 1.45 }, dt: { yT: ey - 0.026, yS: [ey - 0.036, -0.056], zS: E.zf + 0.048, fold: 0.5, off: 0.009, pw: 2.6 } }[sty];
-  const yT = T.yT, yB = -0.525 * hh, ym = yT + (yB - yT) * T.fold;
+  const yT = T.yT, yB = (sty === 'kf' ? -0.55 : -0.525) * hh, ym = yT + (yB - yT) * T.fold;
   // the centre line in profile (y, z) at v from 0 (top) to 1 (bottom), clear of the nose, the lips and the chin
   const prof = [], NP = 40; for (let k = 0; k <= NP; k++) { const y = yT + (yB - yT) * k / NP; prof.push([y, skinZ(0, y)]); }
   const zT = skinZ(0, yT) + 0.004, nose = Math.max(...prof.filter(([y]) => y > ym).map(([, z]) => z)), lips = Math.max(...prof.filter(([y]) => y <= ym && y > ym - 0.03).map(([, z]) => z)), chin = Math.max(...prof.filter(([y]) => y < ym - 0.03).map(([, z]) => z));
   let zM0 = Math.max(nose + ({ kf: 0.004, sb: 0.0, dt: -0.004 })[sty], lips + T.off); for (const [y, z] of prof) { const t = (yT - y) / (yT - ym); if (sty !== 'kf' && t >= 0.3 && t <= 1) zM0 = Math.max(zM0, zT + (z + 0.004 - zT) / t); } // the nose panel clears the tip of the nose
   const zM = zM0, zB = chin - 0.022; // the fold just in front of the tip of the nose, a couple of centimetres off the lips; the lower edge tucked under the chin
-  const v1 = 0.36, v2 = 0.72, y1 = yT + (yB - yT) * v1, y2 = yT + (yB - yT) * v2, z1 = (() => { let z = Math.max(nose + 0.004, skinZ(0, y1) + 0.012); for (const [y, zz] of prof) { const t = (yT - y) / (yT - y1); if (t >= 0.3 && t <= 1) z = Math.max(z, zT + (zz + 0.004 - zT) / t); } return z; })(), z2 = Math.max(chin + 0.006, skinZ(0, y2) + 0.012, z1 - 0.008), zBk = chin - 0.006; // KF94: three panels, the middle one a near-upright front just clear of the nose and the chin
+  const nY = prof.filter(([y]) => y > ym).reduce((m, q) => (q[1] > m[1] ? q : m))[0], v1 = sty === 'kf' ? Math.min(0.42, Math.max(0.2, (yT - nY + 0.003) / (yT - yB))) : 0.33, v2 = 0.78, y1 = yT + (yB - yT) * v1, y2 = yT + (yB - yT) * v2, z1 = Math.max(nose + 0.003, skinZ(0, y1) + 0.006), z2 = Math.max(chin + 0.004, skinZ(0, y2) + 0.008), zBk = Math.max(skinZ(0, yB) + 0.008, chin - 0.016); // KF94: three panels, the middle one a near-upright front just clear of the nose and the chin
   const cen = (v) => { if (sty === 'kf') { const L = (a, b, t) => a + (b - a) * t; if (v <= v1) { const t = v / v1; return [L(yT, y1, t), L(zT, z1, t)]; } if (v <= v2) { const t = (v - v1) / (v2 - v1); return [L(y1, y2, t), L(z1, z2, t)]; } const t = (v - v2) / (1 - v2); return [L(y2, yB, t), L(z2, zBk, t)]; }
     const t = v, a = (1 - t) * (1 - t), b = 2 * t * (1 - t), c = t * t, zc = sty === 'sb' ? zM + 0.004 : zM + 0.002; return [a * yT + b * ym + c * yB, a * zT + b * zc + c * zB]; }; // the others a smooth curve
   const sideY = (v) => T.yS[0] + (T.yS[1] - T.yS[0]) * v, side = (v) => { const y = sideY(v), z = T.zS - 0.012 * v; return [skinX(y, z) + 0.002, y, z]; };
   const NU = 40, NV = 36, pos = [], idx = [], P = [];
   for (let j = 0; j <= NV; j++) { const v = j / NV, [cy, cz] = cen(v), [sx, sy, sz] = side(v);
     for (let i = 0; i <= NU; i++) { const u = (i / NU) * 2 - 1, a = Math.abs(u), x = u * sx * (sty === 'dt' ? 1 : Math.sin(a * Math.PI / 2) / Math.max(a, 1e-6) * a / Math.max(a, 1e-6) * a || 0), sh = 1 - Math.pow(a, T.pw);
-      let X = sty === 'dt' ? u * sx : Math.sign(u) * sx * Math.sin(a * Math.PI / 2), Y = sy + (cy - sy) * (sty === 'dt' ? sh : 1 - Math.pow(a, 1.9 + 0.9 * (1 - v))), Z = sz + (cz - sz) * sh; // the outline a rounded shield seen from the front
+      let X = sty === 'dt' ? u * sx : Math.sign(u) * sx * Math.sin(a * Math.PI / 2), Y = sy + (cy - sy) * (sty === 'dt' ? sh : (sty === 'kf' ? sh : 1 - Math.pow(a, 1.9 + 0.9 * (1 - v)))), Z = sz + (cz - sz) * sh; // the outline a rounded shield seen from the front
       if (sty === 'kf') Y += 0.004 * (1 - a * a) * (v < T.fold ? 0 : 0) ;
       if (sty === 'dt') for (const pp of [0.3, 0.5, 0.7]) if (v > pp - 0.1 && v <= pp) Z += 0.0035 * (1 - a * a) * (v - (pp - 0.1)) / 0.1; // the pleats: each a small ledge that drops at its fold
       let k = 0; while (k < 40 && inside(X, Y, Z - 0.0025)) { const d = Math.hypot(X, Z - zc0) || 1; X += X / d * 0.001; Z += (Z - zc0) / d * 0.001; k++; } // stands on the skin where it touches, never in it
