@@ -662,7 +662,8 @@ function retrieverGeo(group, W, D, H) {
   }
   const tail = [], tailR = []; { const T0 = [P(93, 268), P(84, 290), P(74, 310), P(63, 330), P(48, 350)], R0 = [0.026, 0.02, 0.016, 0.012, 0.008], cv = new THREE.CatmullRomCurve3(T0); for (let i = 0; i <= 16; i++) { const u = i / 16, f = u * 4, j = Math.min(3, Math.floor(f)); tail.push(cv.getPoint(u)); tailR.push(R0[j] + (R0[j + 1] - R0[j]) * (f - j)); } } // the tail along one smooth curve, finely cut, so it bends without knuckles
   const EYER = new V(0.013, 0.009, 0.007), EYES = [-1, 1].map((sg) => { const e = P(466, 128); let z = 0; while (z < 0.2 && trunk(e.x, e.y, z) < 0) z += 0.0005; return new V(e.x, e.y, sg * (z + 0.001)); });
-  const ZV = new V(), EAR = new V(0.068, 0.036, 0.009), ears = [-1, 1].map((s) => ({ a: P(418, 106, s * 0.075), b: P(436, 170, s * 0.072) }));
+  const ZV = new V(), EAR = new V(0.068, 0.031, 0.009), ears = [-1, 1].map((s) => { const sz = (q) => { let z = 0; while (z < 0.2 && trunk(q.x, q.y, z) < 0) z += 0.0005; return z; }, a = P(421, 117), b = P(441, 176); a.z = s * (sz(a) + 0.007); b.z = s * (sz(b) + 0.016); // a drop ear set on the side of the skull below its crown, hanging down the cheek, its flap following the head's curve out to its free lower edge
+    const L2 = Math.hypot(b.x - a.x, b.y - a.y); return { a, b, L2 }; }); EAR.x = ears[0].L2 / 2 + 0.01;
   const parts = (x, y, z) => {
     let b = trunk(x, y, z);
     for (const L of legs) { let d = 1e9; for (const [a, c, ra, rb] of L.segs) d = Math.min(d, sdCone(x, y, z, a, c, ra, rb)); // the segments meet end to end at the same radius: a plain union, as any blend there swells into a ring round the joint
@@ -673,7 +674,7 @@ function retrieverGeo(group, W, D, H) {
     for (const E of EYES) b = -sdSmin(-b, sdEll(x, y, z, E, EYER), 0.006); // the eye sockets, so the eyes sit in under the brow
     let t = 1e9; for (let i = 0; i + 1 < tail.length; i++) t = Math.min(t, sdCone(x, y, z, tail[i], tail[i + 1], tailR[i], tailR[i + 1])); // end to end at matching radii, no rings
     b = sdSmin(b, t, 0.025);
-    let e = 1e9; for (const E of ears) { const c = E.a.clone().lerp(E.b, 0.5), u = E.b.clone().sub(E.a).setZ(0).normalize(), px = x - c.x, py = y - c.y, pz = z - c.z; e = Math.min(e, sdEll(px * u.x + py * u.y, -px * u.y + py * u.x, pz, ZV, EAR)); } // a drop ear: a soft flap lying flat against the side of the skull
+    let e = 1e9; for (const E of ears) { if (z * E.a.z <= 0) continue; const c = E.a.clone().lerp(E.b, 0.5), u = E.b.clone().sub(E.a).setZ(0).normalize(), px = x - c.x, py = y - c.y, t = px * u.x + py * u.y, w = -px * u.y + py * u.x, o2 = Math.hypot(t / EAR.x, w / EAR.y), outl = (o2 - 1) * Math.min(EAR.x, EAR.y), sh = Math.abs(trunk(x, y, z) - 0.009) - 0.0068; e = Math.min(e, -sdSmin(-outl, -sh, 0.006)); } // a drop ear: a flap of even thickness held just off the skull, so it follows the head's curve; its outline a long oval
     return { b, e }; };
   const sdf = (x, y, z) => { const q = parts(x, y, z); return sdSmin(q.b, q.e, 0.008); };
   const gold = new THREE.Color(0xcf9a52), light = new THREE.Color(0xe8c48c), dark = new THREE.Color(0xb07a38), out = new THREE.Color();
