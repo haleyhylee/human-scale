@@ -68,9 +68,10 @@ function contGeo(group, W, D, H) {
     for (const y of [dh * 0.1, dh * 0.37, dh * 0.63, dh * 0.9]) o(new THREE.CylinderGeometry(0.02, 0.02, 0.12, 12).translate(0, y, 0.02), bar); // the hinges at the post
     doors.push([dg, s]); }
   group.userData.ctrlPt = new V3(dw * 0.25, dy + dh * 0.42, 0.1);
-  group.userData.canopy = { set: (e) => doors.forEach(([g, s]) => { g.rotation.y = s * e * Math.PI * 0.62; }), dur: 2.4 }; // the doors swing open
+  const d0 = dv('cdoor') === 'open' ? 1 : 0; doors.forEach(([g, s]) => { g.rotation.y = s * d0 * Math.PI * 0.62; });
+  group.userData.canopy = { set: (e) => doors.forEach(([g, s]) => { g.rotation.y = s * Math.abs(d0 - e) * Math.PI * 0.62; }), dur: 2.4 }; // the doors swing open on Play (or shut, if set open)
 }
-NEWK.add('cont'); NEWGEO.cont = contGeo; DETAIL.cont = [];
+NEWK.add('cont'); NEWGEO.cont = contGeo; DETAIL.cont = [{ k: 'cdoor', ko: '문', en: 'Doors', opts: [['shut', '닫힘', 'Shut'], ['open', '열림', 'Open']], def: 'open', apply: true }];
 
 /* a car seen from behind, for loading the boot: the body as a side profile extruded across, the boot a real tub under a lid hinged at its front edge; sedan or SUV tailgate */
 function trunkGeo(group, W, D, H) {
@@ -176,7 +177,8 @@ function incStick(o, len, col) {
 }
 function incGeo(group, W, D, H) {
   const own = meshIn(group), st = S.style || 'holder', col = 0x2a2522;
-  if (st === 'stick') { const g = new THREE.Group(); g.position.set(0, 0, -D / 2); group.add(g); incStick(meshIn(g), H, col); return; }
+  if (st === 'stick') { const g = new THREE.Group(); g.position.set(0, H / 2 - H * 0.09, -D / 2); // held by the bare bamboo end: that end at the hand's place, the lit tip up
+    group.add(g); incStick(meshIn(g), H, col); return; }
   if (st === 'box') { // a slim tuck box, kraft or the colour picked, a printed paper band round its middle, the stick ends showing through a window at the top
     const kr = S.color ? Object.assign(mats.kraft.clone(), { color: new THREE.Color(S.color) }) : mats.kraft;
     own(new RoundedBoxGeometry(W, H, D, 2, 0.0015).translate(0, H / 2, -D / 2), kr);

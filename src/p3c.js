@@ -365,7 +365,7 @@ const DETAIL = {
     { k: 'oplay', ko: '재생 동작', en: 'On Play', opts: [['type', '타이핑', 'Typing'], ['lean', '뒤로 기대기', 'Recline']], def: 'lean' }, { ...DR('lean', '기대는 각도', 'Recline angle', 5, 25, 15, 1, '°'), show: () => dv('oplay') === 'lean' },
     { k: 'ofoot', ko: '발받침', en: 'Footrest', opts: [['off', '없음', 'Off'], ['ring', '의자 링', 'Ring on chair'], ['stool', '바닥 발판', 'Floor footrest']], def: 'off' }, { ...DR('ofootH', '발받침 높이', 'Footrest height', 100, 320, 180, 5), show: () => dv('ofoot') !== 'off' },
     FRAME_ROW('same', 'def')], // at a desk with a monitor, keyboard and mouse: typing
-  bench: [{ k: 'bkind', ko: '종류', en: 'Kind', opts: [['park', '공원 벤치', 'Park bench'], ['entry', '현관 벤치', 'Entry bench']], def: 'park' }, { k: 'bback', ko: '등받이', en: 'Backrest', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on', show: () => dv('bkind') !== 'entry' }, { k: 'barm', ko: '팔걸이', en: 'Armrests', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on', show: () => dv('bkind') !== 'entry' },
+  bench: [{ k: 'bkind', ko: '종류', en: 'Kind', opts: [['park', '공원 벤치', 'Park bench'], ['entry', '현관 벤치', 'Entry bench'], ['pew', '교회 의자', 'Church pew']], def: 'park', apply: true }, { k: 'bback', ko: '등받이', en: 'Backrest', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on', show: () => dv('bkind') !== 'entry' }, { k: 'barm', ko: '팔걸이', en: 'Armrests', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on', show: () => dv('bkind') !== 'entry' },
     { k: 'bslat', ko: '좌판 재질', en: 'Slat material', opts: [['wood', '나무', 'Wood'], ['solid', '제품색', 'Product colour']], def: 'wood' }, { ...FRAME_ROW('solid'), show: () => dv('bkind') !== 'entry' }],
   chair: [{ k: 'form', ko: '형태', en: 'Form', opts: [['legs', '다리', 'Legs'], ['solid', '솔리드', 'Solid'], ['frame', '프레임', 'Frame']], def: 'legs' }, DR('backH', '등받이 높이(좌면 위)', 'Backrest above seat', 150, 600, 400, 5), DR('seatT', '좌판 두께', 'Seat thickness', 12, 80, 30), DR('legT', '다리 굵기', 'Leg thickness', 15, 70, 32), MAT_ROW, ANOD_ROW, { ...FRAME_ROW('solid', true), show: () => !['solid', 'cyl', 'cube'].includes(dv('form')) }],
   pstool: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cyl', '원기둥', 'Cylinder'], ['cube', '큐브', 'Cube'], ['frame', '프레임', 'Frame'], ['legs', '다리', 'Legs']], def: 'legs' }, { ...DR('seatT', '좌판 두께', 'Seat thickness', 15, 90, 40), show: () => ['frame', 'legs'].includes(dv('form')) }, { ...DR('legT', '다리 굵기', 'Leg thickness', 15, 60, 28), show: () => ['frame', 'legs'].includes(dv('form')) }, MAT_ROW, ANOD_ROW, { ...FRAME_ROW('solid', true), show: () => !['solid', 'cyl', 'cube'].includes(dv('form')) }],
@@ -4964,7 +4964,7 @@ function fmirLay(W, H, tilt = +dv('tilt') || 0, stand = dv('stand')) { // where 
 }
 function fmirShape(form, w, h) {
   if (form === 'oval') { const s = new THREE.Shape(); s.absellipse(0, h / 2, w / 2, h / 2, 0, Math.PI * 2, false, 0); return s; }
-  if (form === 'circle') { const s = new THREE.Shape(), r = Math.min(w, h) / 2; s.absarc(0, h - r, r, 0, Math.PI * 2, false); return s; } // a round mirror, as wide as the frame, at the top
+  if (form === 'circle') { const s = new THREE.Shape(), r = h / 2; s.absarc(0, r, r, 0, Math.PI * 2, false); return s; } // a true circle, as tall as the mirror (its width follows its height)
   if (form === 'arch') { const s = new THREE.Shape(), r = Math.min(w / 2, h / 2); s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(w / 2, h - r); s.absarc(0, h - r, r, 0, Math.PI, false); s.lineTo(-w / 2, 0); return s; }
   return roundRect(w, h, form === 'round' ? Math.min(0.12, w * 0.22, h * 0.22) : Math.min(0.004, w * 0.05));
 }
@@ -5042,6 +5042,19 @@ function kioskGeo(group, W0, D0, H0) {
 const BENCH_SD = 0.45; // the seat's depth, front to back
 function benchGeo(group, W, D, H, M) {
   if (dv('bkind') === 'entry') return entryBenchGeo(group, W, D, H);
+  if (dv('bkind') === 'pew') { // a church pew: solid end panels with a rounded top, a plank seat, a tall plank back leaning a little, a book ledge on the back, a kneeler for the row behind
+    const own = meshIn(group), wd = dv('bslat') === 'solid' ? M : TOP_MAT.wood, ep = frameMatOf(dv('fmat'), wd), sd = Math.min(BENCH_SD, D - 0.2), bk = deg(10), bt = 0.03, topY = H + 0.5, et = 0.045;
+    for (const s of [-1, 1]) { const sh = new THREE.Shape(); sh.moveTo(0.02, 0); sh.lineTo(-D + 0.02, 0); sh.lineTo(-D + 0.02, H - 0.05); sh.lineTo(-sd - 0.04, topY - 0.06); sh.quadraticCurveTo(-sd + 0.02, topY + 0.04, -sd + 0.1, topY - 0.02); sh.lineTo(-0.02, H + 0.2); sh.quadraticCurveTo(0.04, H + 0.12, 0.02, H - 0.02); sh.closePath(); // the end panel's outline: the arm curving up to the back's top
+      own(new THREE.ExtrudeGeometry(sh, { depth: et, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 2, curveSegments: 12 }).rotateY(-Math.PI / 2).translate(s * (W / 2) + (s > 0 ? 0 : et), 0, 0), ep); }
+    const iw = W - 2 * et; own(new RoundedBoxGeometry(iw, bt, sd, 2, 0.01).translate(0, H - bt / 2, -sd / 2), wd); // the seat
+    own(new THREE.BoxGeometry(iw, 0.09, 0.022).translate(0, H - bt - 0.045, -0.03), wd); // the apron under its front
+    const up = new V3(0, Math.cos(bk), -Math.sin(bk)), b0 = new V3(0, H, -sd), bl = topY - H - 0.02, c = b0.clone().addScaledVector(up, bl / 2);
+    own(new RoundedBoxGeometry(iw, bl, 0.03, 2, 0.008).rotateX(-bk).translate(0, c.y, c.z - 0.015), wd); // the back
+    const t = b0.clone().addScaledVector(up, bl); own(new RoundedBoxGeometry(iw + 0.01, 0.03, 0.07, 2, 0.01).translate(0, t.y, t.z - 0.02), wd); // the cap rail along its top
+    own(new THREE.BoxGeometry(iw, 0.018, 0.13).translate(0, H + 0.2, -sd - 0.13 - 0.06), wd); own(new THREE.BoxGeometry(iw, 0.06, 0.015).translate(0, H + 0.23, -sd - 0.25), wd); // the book ledge on the back, for the row behind
+    own(new RoundedBoxGeometry(iw, 0.05, 0.16, 2, 0.015).translate(0, 0.14, -D + 0.12), mats.foam); for (const s of [-1, 1]) own(new THREE.BoxGeometry(0.03, 0.12, 0.03).translate(s * (iw / 2 - 0.05), 0.06, -D + 0.12), wd); // the padded kneeler, on its brackets
+    own(new THREE.BoxGeometry(iw, 0.03, 0.4).translate(0, 0.08, -sd + 0.05), wd); // the stretcher between the ends, under the seat
+    return; }
   const own = meshIn(group), iron = frameMatOf(dv('fmat'), mats.foam), wood = dv('bslat') === 'solid' ? M : TOP_MAT.wood;
   const back = dv('bback') !== 'off', arms = dv('barm') !== 'off', sd = Math.min(BENCH_SD, D - 0.03), bk = deg(15), bh = 0.42, st = 0.028;
   const bar = (a, b, w, t, m) => { const d = new V3().subVectors(b, a), l = d.length(); own(new RoundedBoxGeometry(w, l, t, 2, Math.min(w, t) * 0.3).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), d.normalize())).translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2), m); };
