@@ -1,35 +1,18 @@
 /* batch: full-face motorcycle helmet, balloons, wine bottle, diving boards, medal podium, chandeliers */
 const afCrystal = () => new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.45, roughness: 0.04, metalness: 0, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false });
 
-function motoHelmGeo(group) { // a full-face motorcycle helmet fitted to this head: an egg shell down past the chin, the eye port, a smoked visor on side pivots, a chin vent, rubber trim round the port and the neck
-  const A = S.A, hh = A.headH, own = meshIn(group), c0 = new V3(0, HEAD_EGG.cy * hh, HEAD_EGG.cz * hh), gap = 0.03;
-  const R = { x: 0.40 * hh + gap, up: 0.5 * hh + gap * 0.9, dn: 0.6 * hh + 0.04, f: (0.633 - 0.098) * hh + 0.025, b: (0.358 + 0.098) * hh + gap };
-  const at = (ph, th, k = 0) => { const s = Math.sin(th), c = Math.cos(th); return new V3(c0.x + s * Math.sin(ph) * (R.x + k), c0.y + c * ((c > 0 ? R.up : R.dn) + k), c0.z + s * Math.cos(ph) * ((Math.cos(ph) > 0 ? R.f : R.b) + k)); };
-  const thY = (y, k = 0) => { const r = (y > c0.y ? R.up : R.dn) + k; return Math.acos(clamp((y - c0.y) / r, -1, 1)); };
-  const ym = c0.y + (-0.02) * hh, hy = 0.18 * hh, pu = 0.95, inPort = (ph, y, su = 1, sv = 1) => Math.abs(ph / (pu * su)) ** 4 + Math.abs((y - ym) / (hy * sv)) ** 4 < 1; // the eye port: a rounded oblong from the brow to under the nose
-  const thEnd = thY(c0.y - 0.62 * hh), nU = 240, nV = 110;
-  const pe = (ph, y) => Math.abs(ph / pu) ** 4 + Math.abs((y - ym) / hy) ** 4;
-  const sheet = (k, mat) => { const W1 = nV + 1, P = [], inn = [], pos = [], idx = []; // a grid over the egg; the vertices just inside the port slid out onto its edge, so the opening's outline is smooth, then the quads inside it dropped
-    for (let j = 0; j <= nU; j++) { const ph = -Math.PI + (j / nU) * Math.PI * 2; for (let i = 0; i <= nV; i++) { const y = at(ph, (i / nV) * thEnd, k).y; P.push([ph, y]); inn.push(pe(ph, y) < 1); } }
-    const snapped = inn.map((v, n) => { if (!v) return false; const j = Math.floor(n / W1), i = n % W1; return [[j - 1, i], [j + 1, i], [j, i - 1], [j, i + 1]].some(([jj, ii]) => jj >= 0 && jj <= nU && ii >= 0 && ii <= nV && !inn[jj * W1 + ii]); });
-    P.forEach((q, n) => { if (snapped[n]) { const f = pe(q[0], q[1]) ** -0.25; q[0] *= f; q[1] = ym + (q[1] - ym) * f; } const ii = n % W1, p = ii === 0 ? at(0, 0, k) : at(q[0], thY(q[1], k), k); pos.push(p.x, p.y, p.z); });
-    for (let j = 0; j < nU; j++) for (let i = 0; i < nV; i++) { const a = j * W1 + i, b = (j + 1) * W1 + i, v = [a, a + 1, b, b + 1]; if (v.every((n) => inn[n]) ) continue; const cph = v.reduce((t, n) => t + P[n][0], 0) / 4, cy = v.reduce((t, n) => t + P[n][1], 0) / 4; if (v.some((n) => inn[n]) && pe(cph, cy) < 0.999) continue; idx.push(a, a + 1, b, a + 1, b + 1, b); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); own(g, mat); };
-  sheet(0, Object.assign(mats.foam.clone(), { side: THREE.DoubleSide })); // the shell
-  sheet(-0.024, new THREE.MeshStandardMaterial({ color: 0x1c1d20, roughness: 0.95, side: THREE.DoubleSide })); // the liner inside
-  const rub = new THREE.MeshStandardMaterial({ color: 0x18191b, roughness: 0.7 });
-  const port = []; for (let i = 0; i < 96; i++) { const s = (i / 96) * Math.PI * 2, cs = Math.cos(s), sn = Math.sin(s), ph = Math.sign(cs) * Math.abs(cs) ** 0.5 * pu, y = ym + Math.sign(sn) * Math.abs(sn) ** 0.5 * hy; port.push(at(ph, thY(y), -0.004)); }
-  own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(port, true), 160, 0.006, 8, true), rub); // the port's rubber seal
-  const neck = []; for (let i = 0; i < 96; i++) neck.push(at(-Math.PI + (i / 96) * Math.PI * 2, thEnd, -0.012)); own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(neck, true), 160, 0.012, 10, true), rub); // the padded neck roll
-  { const pos = [], idx = [], k = 0.006, nS = 96, nR = 14, su = 1.2, sv = 1.22, yc = ym + hy * 0.06; // the smoked visor: a fan of rings out to a rounded oblong a little bigger than the port, so its edge is smooth
-    for (let i = 0; i < nS; i++) { const sA = (i / nS) * Math.PI * 2, cs = Math.cos(sA), sn = Math.sin(sA); for (let j = 0; j <= nR; j++) { const u = j / nR, ph = Math.sign(cs) * Math.abs(cs) ** 0.5 * pu * su * u, y = yc + Math.sign(sn) * Math.abs(sn) ** 0.5 * hy * sv * u, p = at(ph, thY(y, k), k); pos.push(p.x, p.y, p.z); } }
-    for (let i = 0; i < nS; i++) for (let j = 0; j < nR; j++) { const a = i * (nR + 1) + j, b = ((i + 1) % nS) * (nR + 1) + j; idx.push(a, b, a + 1, a + 1, b, b + 1); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); own(g, new THREE.MeshPhysicalMaterial({ color: 0x2a2e33, transparent: true, opacity: 0.55, roughness: 0.05, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false })).renderOrder = 3;
-    const ed = []; for (let i = 0; i < nS; i++) { const o = (i * (nR + 1) + nR) * 3; ed.push(new V3(pos[o], pos[o + 1], pos[o + 2])); } own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ed, true), 160, 0.0025, 6, true), rub); } 
-  const onSkin = (geo, ph, y, k, mat) => { const p = at(ph, thY(y, k), k), n = at(ph, thY(y, k), k + 0.01).sub(p).normalize(); geo.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0, 0, 1), n)); return own(geo.translate(p.x, p.y, p.z), mat); }; // a part laid flat on the shell, facing out
-  for (const s of [-1, 1]) { const ph = s * (pu * 1.2 + 0.08); onSkin(new THREE.CylinderGeometry(0.014, 0.014, 0.005, 28).rotateX(Math.PI / 2), ph, ym + hy * 0.06, 0.0045, rub); } // the visor pivots, at the ends of the visor
-  onSkin(new THREE.CircleGeometry(0.02, 28).scale(1.3, 0.55, 1), 0, c0.y - 0.42 * hh, 0.0015, rub); for (let k = -2; k <= 2; k++) onSkin(new THREE.PlaneGeometry(0.004, 0.006), k * 0.07, c0.y - 0.42 * hh, 0.0025, mats.foam); // the chin vent and its slots
-  onSkin(new THREE.CircleGeometry(0.012, 24).scale(1.6, 0.6, 1), 0, ym + hy + 0.035, 0.0015, rub); // the brow vent
+function motoFace(own, A, hh, c0, gap, yBrow) { // a full-face helmet's front, on the plain helmet's shell: the chin bar wrapping round in front of the jaw with a vent, and the smoked visor from the brow down to it, on pivots at the sides
+  const R = { x: 0.40 * hh + gap + 0.004, f: (0.633 - 0.098) * hh + 0.03, up: 0.5 * hh + gap, dn: 0.62 * hh + 0.03 };
+  const at = (a, y, k = 0) => { const ry = (y > c0.y ? R.up : R.dn) + k, cy = clamp((y - c0.y) / ry, -0.999, 0.999), s = Math.sqrt(1 - cy * cy); return new V3(c0.x + Math.sin(a) * s * (R.x + k), y, c0.z + Math.cos(a) * s * (Math.cos(a) > 0 ? R.f + k : R.x + k)); };
+  const patch = (a0, a1, y0, y1, k, mat, nA = 64, nY = 20) => { const pos = [], idx = []; for (let j = 0; j <= nA; j++) for (let i = 0; i <= nY; i++) { const p = at(a0 + (j / nA) * (a1 - a0), y0 + (i / nY) * (y1 - y0), k); pos.push(p.x, p.y, p.z); } for (let j = 0; j < nA; j++) for (let i = 0; i < nY; i++) { const a = j * (nY + 1) + i, b = a + nY + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return own(g, mat); };
+  const edge = (a0, a1, y, k, r, m) => own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: 33 }, (_, i) => at(a0 + (i / 32) * (a1 - a0), y, k))), 64, r, 8), m);
+  const shell = Object.assign(mats.foam.clone(), { side: THREE.DoubleSide }), rub = mats.tire, liner = new THREE.MeshStandardMaterial({ color: 0x1c1d20, roughness: 0.95, side: THREE.DoubleSide });
+  const yb = c0.y - 0.6 * hh, yt = c0.y - 0.27 * hh, aw = 1.45; // the chin bar: under the chin to just below the nose
+  patch(-aw, aw, yb, yt, 0, shell); patch(-aw, aw, yb, yt, -0.02, liner); edge(-aw, aw, yt, -0.008, 0.011, rub); edge(-aw, aw, yb, -0.008, 0.011, rub);
+  { const p = at(0, (yb + yt) / 2, 0.001), g = new THREE.CircleGeometry(0.016, 24).scale(1.5, 0.6, 1); own(g.translate(p.x, p.y, p.z + 0.0005), rub); for (let k = -2; k <= 2; k++) own(new THREE.PlaneGeometry(0.003, 0.007).translate(p.x + k * 0.008, p.y, p.z + 0.0012), shell); } // the chin vent
+  const vy0 = yt - 0.004, vy1 = yBrow + 0.03, va = 1.32, vm = new THREE.MeshPhysicalMaterial({ color: 0x2a2e33, transparent: true, opacity: 0.5, roughness: 0.05, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false });
+  patch(-va, va, vy0, vy1, 0.006, vm).renderOrder = 3; edge(-va, va, vy1, 0.006, 0.003, rub); for (const s of [-1, 1]) own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: 9 }, (_, i) => at(s * va, vy0 + (i / 8) * (vy1 - vy0), 0.006))), 16, 0.003, 6), rub); // the visor and its edge
+  for (const s of [-1, 1]) { const p = at(s * 1.42, (vy0 + vy1) / 2 + 0.01, 0.007), n = new V3(Math.sin(s * 1.42), 0, Math.cos(s * 1.42)); own(new THREE.CylinderGeometry(0.014, 0.014, 0.006, 24).rotateX(Math.PI / 2).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0, 0, 1), n)).translate(p.x, p.y, p.z), rub); } // the pivots
 }
 
 function balloonGeo(group, W, D, H) { // latex balloons on ribbons, gathered in the hand: one, five, or a bunch; the knot at each neck, the ribbon curling a little
@@ -78,9 +61,9 @@ function diveGeo(group, W, D, H) { // a diving board over the pool: a springboar
 NEWK.add('dive'); NEWGEO.dive = diveGeo; DETAIL.dive = [];
 
 function mpodiumGeo(group, W, D, H) { // a medal podium: three blocks, the winner's tallest in the middle, second to its left as seen from the front, third to its right, each numbered on its face
-  const own = meshIn(group), bw = W / 3, hs = [H * 0.68, H, H * 0.46], nums = ['2', '1', '3'];
+  const own = meshIn(group), bw = W / 3, hs = [H * 0.46, H, H * 0.68], nums = ['3', '1', '2']; // numbered on the face the person looks out over: seen from there, second on the left, third on the right
   for (let i = 0; i < 3; i++) { const x = -W / 2 + bw * (i + 0.5), h = hs[i]; kit(group, mats.foam).box(bw - 0.004, h, D, x, h / 2, -D / 2, 0, 0.006);
-    own(new THREE.PlaneGeometry(bw * 0.5, Math.min(h * 0.7, bw * 0.5)).translate(x, h * 0.5, 0.0012), new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.6, map: texOnce('podN' + nums[i], 256, 256, (c, w, hh) => { c.clearRect(0, 0, w, hh); c.fillStyle = '#ffffff'; c.font = 'bold 220px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(nums[i], w / 2, hh / 2 + 10); }) })); }
+    own(new THREE.PlaneGeometry(bw * 0.5, Math.min(h * 0.7, bw * 0.5)).rotateY(Math.PI).translate(x, h * 0.5, -D - 0.0012), new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.6, map: texOnce('podN' + nums[i], 256, 256, (c, w, hh) => { c.clearRect(0, 0, w, hh); c.fillStyle = '#ffffff'; c.font = 'bold 220px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(nums[i], w / 2, hh / 2 + 10); }) })); }
   group.userData.standOn = { y: H + 0.002, z: -D / 2, x: 0 };
 }
 NEWK.add('mpodium'); NEWGEO.mpodium = mpodiumGeo; DETAIL.mpodium = [];
@@ -104,3 +87,9 @@ function chandGeo(group, W, D, H) { // a chandelier hung from the ceiling: class
   group.userData.focus = new V3(0, yb + bh / 2, cz);
 }
 NEWK.add('chand'); NEWGEO.chand = chandGeo; DETAIL.chand = [{ k: 'carms', ko: '팔 수', en: 'Arms', opts: [['8', '8개', '8'], ['12', '12개', '12']], def: '8', apply: true }, DR('cdrop', '천장에서 거리', 'Drop from ceiling', 200, 1500, 700, 10, 'mm')];
+
+function gymPadGeo(w, h, d, side = 0) { // an upholstered gym pad: well-rounded edges and a face that swells in the middle, like foam under vinyl, not a box. The thinnest side is its thickness; side 0 swells both faces, +1 only the face toward +axis
+  const dims = [w, h, d], ax = dims.indexOf(Math.min(w, h, d)), t = dims[ax], r = Math.min(t * 0.46, 0.045, Math.min(...dims.filter((_, i) => i !== ax)) * 0.3), g = new RoundedBoxGeometry(w, h, d, 6, r), p = g.attributes.position, o = [0, 1, 2].filter((i) => i !== ax), b = t * 0.32;
+  for (let i = 0; i < p.count; i++) { const v = [p.getX(i), p.getY(i), p.getZ(i)], c = v[ax], sg = Math.sign(c); if (!sg || (side && sg !== side)) continue; const f = o.reduce((m, k) => m * Math.max(0, 1 - Math.abs(2 * v[k] / dims[k]) ** 3), 1); v[ax] = c + sg * b * f * Math.min(1, Math.abs(c) / (t / 2)); p.setXYZ(i, v[0], v[1], v[2]); }
+  g.computeVertexNormals(); return g;
+}

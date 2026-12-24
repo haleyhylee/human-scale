@@ -26,7 +26,7 @@ NEWK.add('gate'); NEWGEO.gate = gateGeo; DETAIL.gate = [];
 function psdGeo(group, W, D, H) { // a platform screen door: the platform with its edge strip, the glass wall and sliding doors, the train beyond across the gap (gap and step set in the panel)
   const own = meshIn(group), gap = (dv('pgap') || 100) / 1000, step = (dv('pstep') || 0) / 1000, st = aaSteel(), dk = aaDark(), m = mats.foam, conc = new THREE.MeshStandardMaterial({ color: 0xb9b6b0, roughness: 0.9 });
   const zl = -1.2; // the screen door line, back from the front
-  own(new THREE.BoxGeometry(W + 1, 0.3, -zl + 0.2).translate(0, -0.15, zl / 2 - 0.1 + 0.1), conc); // the platform slab
+  own(new THREE.BoxGeometry(W + 1, 0.3, -zl + 2.6).translate(0, -0.15, (zl - 0.1 + 2.5) / 2), conc); // the platform slab, running back 2.5 m behind the person so they stand on it
   own(new THREE.BoxGeometry(W, 0.004, 0.3).translate(0, 0.002, zl + 0.5), m); // the warning strip back from the doors
   for (let x = -W / 2 + 0.15; x < W / 2; x += 0.3) own(new THREE.BoxGeometry(0.29, 0.005, 0.29).translate(x, 0.0025, zl + 0.5), m);
   own(new THREE.BoxGeometry(W, 0.004, 0.08).translate(0, 0.002, zl + 0.04), new THREE.MeshStandardMaterial({ color: 0xf2c200, roughness: 0.6 })); // the edge line at the doors' sill

@@ -336,7 +336,7 @@ function pullupGeo(group, W, D, H) {
     own(rodGeo(new V3(s * px, 1.15, cz), new V3(s * (px - 0.03), 1.15, cz + 0.32), 0.02), steel); own(new THREE.CylinderGeometry(0.019, 0.019, 0.14, 16).rotateX(Math.PI / 2).translate(s * (px - 0.03), 1.15, cz + 0.26), grip); // the dip handles
     own(rodGeo(new V3(s * px, H - 0.03, cz), new V3(s * (px + 0.0), H + 0.0, cz + 0.22), 0.016), steel); own(new THREE.CylinderGeometry(0.0175, 0.0175, 0.12, 16).rotateX(Math.PI / 2 - 0.14).translate(s * px, H - 0.005, cz + 0.17), grip); } // angled end grips
   own(new THREE.CylinderGeometry(0.016, 0.016, 2 * px, 20).rotateZ(Math.PI / 2).translate(0, H - 0.03, cz), steel); own(new THREE.CylinderGeometry(0.0175, 0.0175, 2 * px * 0.6, 16).rotateZ(Math.PI / 2).translate(0, H - 0.03, cz), grip); // the bar, its grip
-  own(new RoundedBoxGeometry(2 * px - 0.06, 0.32, 0.06, 2, 0.02).translate(0, 1.0, cz - 0.04), mats.foam); own(new RoundedBoxGeometry(2 * px - 0.06, 0.22, 0.06, 2, 0.02).translate(0, 1.3, cz - 0.04), mats.foam); // back pads
+  own(gymPadGeo(2 * px - 0.06, 0.32, 0.06, 1).translate(0, 1.0, cz - 0.04), mats.foam); own(gymPadGeo(2 * px - 0.06, 0.22, 0.06, 1).translate(0, 1.3, cz - 0.04), mats.foam); // back pads
   group.userData.ctrlPt = new V3(0, H - 0.03, cz);
 }
 DETAIL.pullup = [MAT_ROW, FRAME_ROW('same', 'def')];
@@ -407,7 +407,7 @@ function conveyorGeo(group, W, D, H) {
 DETAIL.conveyor = [MAT_ROW];
 
 /* things held by a grip: the fist's width across, its depth, the grip's middle off the bottom (m) */
-const GRIP_LAYS = { bow: (W, D, H) => ({ hw: 0.036, hd: 0.09, hc: H / 2 }), pistol: (W, D, H) => ({ hw: 0.032, hd: 0.08, hc: H * 0.36 }), magnif: (W, D, H) => ({ hw: 0.022, hd: 0.018, hc: Math.max(0.03, (H - W) * 0.5) }), cutter: (W, D, H) => ({ hw: W, hd: D, hc: H * 0.4 }), glue: (W, D, H) => ({ hw: W, hd: D, hc: H * 0.45 }), tmeas: (W, D, H) => ({ hw: D, hd: W, hc: H * 0.45 }) };
+const GRIP_LAYS = { chip: (W, D, H) => ({ hw: 0.03, hd: 0.014, hc: 0.035 }), bow: (W, D, H) => ({ hw: 0.036, hd: 0.09, hc: H / 2 }), pistol: (W, D, H) => ({ hw: 0.032, hd: 0.08, hc: H * 0.36 }), magnif: (W, D, H) => ({ hw: 0.022, hd: 0.018, hc: Math.max(0.03, (H - W) * 0.5) }), cutter: (W, D, H) => ({ hw: W, hd: D, hc: H * 0.4 }), glue: (W, D, H) => ({ hw: W, hd: D, hc: H * 0.45 }), tmeas: (W, D, H) => ({ hw: D, hd: W, hc: H * 0.45 }) };
 /* an Olympic recurve bow, upright, the archer on its -z side: a machined riser (sight window, shelf, grip, lightening cuts) in the product colour,
    carbon limbs from its limb pockets sweeping back toward the archer and recurving forward at the tips, the string across the tips with its serving
    and nocking point, the arrow rest and plunger at the shelf, a sight on its extension bar forward, the long rod and the V-bar side rods with weights */
@@ -1540,7 +1540,7 @@ function wbenchGeo(group, W, D, H) {
     own(new RoundedBoxGeometry(w - 0.06, 0.06, 0.08, 2, 0.008).translate(0, 0.03, z), steel);
     for (const s of [-1, 1]) { if (wheel) own(new THREE.CylinderGeometry(0.035, 0.035, 0.03, 20).rotateZ(Math.PI / 2).translate(s * (w / 2 - 0.01), 0.035, z - 0.05), rub); own(new RoundedBoxGeometry(0.05, 0.02, 0.09, 2, 0.008).translate(s * (w / 2 - 0.035), 0.01, z), rub); }
   }
-  const pad = (len, z1, g) => { const m = meshIn(g || group); m(new THREE.BoxGeometry(pw - 0.02, 0.018, len - 0.01).translate(0, -0.009, -len / 2 + z1), board); m(new RoundedBoxGeometry(pw, pt, len, 4, 0.022).translate(0, pt / 2 - 0.001, -len / 2 + z1), F); }; // a padded top on its board
+  const pad = (len, z1, g) => { const m = meshIn(g || group); m(new THREE.BoxGeometry(pw - 0.02, 0.018, len - 0.01).translate(0, -0.009, -len / 2 + z1), board); m(gymPadGeo(pw, pt, len, 1).translate(0, pt / 2 - 0.001, -len / 2 + z1), F); }; // a padded top on its board
   if (!adj) { const g = new THREE.Group(); g.position.y = by + 0.018; group.add(g); pad(D, 0, g); for (const z of [zf - 0.02, zr + 0.02]) own(new THREE.BoxGeometry(0.1, by - beamY - bh / 2 + 0.002, 0.1).translate(0, (by + beamY + bh / 2) / 2, z), steel); return; } // flat: one long pad on two brackets
   const zb = -WB.seat, a = wbenchA(), bl = D - WB.seat - 0.03;
   { const g = new THREE.Group(); g.position.y = by + 0.018; group.add(g); pad(WB.seat - 0.02, 0, g); } own(new THREE.BoxGeometry(0.1, by - beamY - bh / 2 + 0.002, 0.12).translate(0, (by + beamY + bh / 2) / 2, -WB.seat / 2), steel); // the seat on its bracket
