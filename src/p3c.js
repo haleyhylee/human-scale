@@ -4050,7 +4050,7 @@ function drinkGeo(group, W, H) {
 }
 /* a plug in the hand, then pushed into a socket (its axis along +y, the pins at y 0) */
 const PLUG_L = 0.042;
-function plugMesh() {
+function plugMesh() { return plugFor();
   const g = new THREE.Group(), o = meshIn(g), w = new THREE.MeshStandardMaterial({ color: 0xf2f2f0, roughness: 0.45 });
   o(new THREE.CylinderGeometry(0.019, 0.018, 0.022, 28).translate(0, 0.011, 0), w); o(new THREE.CylinderGeometry(0.012, 0.016, 0.02, 24).translate(0, 0.032, 0), w); // the body, a grip behind it
   for (const sx of [-1, 1]) o(new THREE.CylinderGeometry(0.0024, 0.0024, 0.019, 10).translate(sx * 0.0095, -0.0095, 0), steel); // the pins
@@ -4643,7 +4643,7 @@ function powerStripGeo(group, W, D, H) {
   const fw = up ? H : D, sw = Math.min(0.05, W * 0.16), n = (PRESETS[S.pkey] && PRESETS[S.pkey].n) || 4, pitch = (W - sw - 0.03) / n, sr = Math.min(fw * 0.38, pitch * 0.42);
   const onFace = (g, x, out) => (up ? g.rotateX(Math.PI / 2).translate(x, H / 2, out) : g.translate(x, H - 0.0015 + out, cz)); // on the top, or on the front
   let best = null;
-  for (let i = 0; i < n; i++) { const x = -W / 2 + 0.015 + pitch * (i + 0.5); own(onFace(new THREE.CylinderGeometry(sr, sr, 0.004, 40), x, up ? -0.0015 : 0), face); for (const sx of [-1, 1]) own(onFace(new THREE.CylinderGeometry(sr * 0.13, sr * 0.13, 0.005, 12), x + sx * sr * 0.5, up ? -0.0005 : 0.0005), dark); if (!best || Math.abs(x) < Math.abs(best)) best = x; }
+  for (let i = 0; i < n; i++) { const x = -W / 2 + 0.015 + pitch * (i + 0.5), sg = socketFace(sr * 1.08); if (up) sg.position.set(x, H / 2, 0); else { sg.position.set(x, H, cz); sg.rotation.x = -Math.PI / 2; } group.add(sg); if (!best || Math.abs(x) < Math.abs(best)) best = x; } // the sockets, of the country's type
   const sx = W / 2 - 0.012 - sw / 2, lit = new THREE.MeshStandardMaterial({ color: 0xd8432e, emissive: 0xd8432e, emissiveIntensity: 0.4, roughness: 0.4 }); own(up ? new RoundedBoxGeometry(sw * 0.7, H * 0.55, 0.008, 2, 0.003).rotateX(0.12).translate(sx, H / 2, 0.002) : new RoundedBoxGeometry(sw * 0.7, 0.008, D * 0.55, 2, 0.003).rotateZ(0.12).translate(sx, H + 0.002, cz), lit); // the lit switch
   const c = new THREE.CatmullRomCurve3([new V3(W / 2, H * 0.5, cz), new V3(W / 2 + 0.06, H * 0.3, cz), new V3(W / 2 + 0.14, 0.004, cz - 0.04), new V3(W / 2 + 0.3, 0.004, cz - 0.02)]); own(new THREE.TubeGeometry(c, 30, 0.004, 10), body); // the cord
   group.userData.switchPt = up ? new V3(sx, H / 2, 0.007) : new V3(sx, H + 0.007, cz); group.userData.ctrlPt = group.userData.switchPt.clone(); group.userData.ctrlTilt = up ? 0 : Math.PI / 2; // the control: the lit rocker switch, pressed on Play (its ring round it)
@@ -5972,13 +5972,14 @@ function elevBuild(g, E, P, w) {
   box(g, cw + 2 * ct, ch, ct, dc, ch / 2, zb - cd - ct / 2, cm); for (const sx of [-1, 1]) box(g, ct, ch, cd, dc + sx * (cw / 2 + ct / 2), ch / 2, cz, cm); // back and sides
   box(g, Math.max(0.001, (cw - dw) / 2), dh, 0.02, dc - dw / 2 - (cw - dw) / 4, dh / 2, zb + 0.01, cm); box(g, Math.max(0.001, (cw - dw) / 2), dh, 0.02, dc + dw / 2 + (cw - dw) / 4, dh / 2, zb + 0.01, cm); // the car's front either side of its doorway
   box(g, cw, ch - dh, 0.02, dc, (dh + ch) / 2, zb + 0.01, cm);
-  { const hl = new THREE.MeshStandardMaterial({ color: 0xc4c8cc, metalness: 0.35, roughness: 0.4 }), mir = new THREE.MeshStandardMaterial({ color: 0xaab6be, metalness: 0.4, roughness: 0.08 }), lit = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff6e8, emissiveIntensity: 0.9 }), dk = new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.5 }), zbk = zb - cd + 0.004;
-    box(g, cw - 0.01, 0.004, cd - 0.01, dc, 0.002, cz, new THREE.MeshStandardMaterial({ color: 0x55585e, roughness: 0.7 })); // the floor tile
+  { const hl = new THREE.MeshStandardMaterial({ color: 0xe6e8ea, metalness: 0.2, roughness: 0.38, emissive: 0xfff6ec, emissiveIntensity: 0.18 }), mir = new THREE.MeshStandardMaterial({ color: 0xd2dade, metalness: 0.3, roughness: 0.06, emissive: 0xffffff, emissiveIntensity: 0.12 }), lit = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff6e8, emissiveIntensity: 0.9 }), dk = new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.5 }), zbk = zb - cd + 0.004;
+    box(g, cw - 0.01, 0.004, cd - 0.01, dc, 0.002, cz, new THREE.MeshStandardMaterial({ color: 0x9a9690, roughness: 0.6, emissive: 0xfff6ec, emissiveIntensity: 0.08 })); // the floor tile
+    { const L = new THREE.PointLight(0xfff3e4, 2.2, Math.max(cw, cd) * 2.2, 1.2); L.position.set(dc, ch - 0.12, cz); g.add(L); } // the car lit from its ceiling
     const np = Math.max(2, Math.round(cw / 0.42)); for (let i = 0; i < np; i++) box(g, cw / np - 0.008, ch - 0.12, 0.006, dc - cw / 2 + (i + 0.5) * cw / np, ch / 2 + 0.03, zbk, hl); // hairline steel panels on the back
     for (const sx of [-1, 1]) { const ns = Math.max(2, Math.round(cd / 0.42)); for (let i = 0; i < ns; i++) box(g, 0.006, ch - 0.12, cd / ns - 0.008, dc + sx * (cw / 2 - 0.004), ch / 2 + 0.03, zb - (i + 0.5) * cd / ns, hl); }
     box(g, cw * 0.7, (ch - 0.12) * 0.5, 0.004, dc, ch * 0.62, zbk + 0.005, mir); // a mirror across the upper back
     for (const [x, z, w, d] of [[dc, zbk + 0.05, cw - 0.2, 0], [dc - cw / 2 + 0.05, cz, 0, cd - 0.25]]) { const L = w || d; const rg = new THREE.CylinderGeometry(0.016, 0.016, L, 16).rotateZ(w ? Math.PI / 2 : 0).rotateX(d ? Math.PI / 2 : 0).translate(x, 0.9, z); const mm = new THREE.Mesh(rg, hl); mm.castShadow = true; g.add(mm); for (const e of [-1, 1]) box(g, w ? 0.02 : 0.05, 0.02, w ? 0.05 : 0.02, x + (w ? e * (L / 2 - 0.03) : -0.025), 0.9, z + (d ? e * (L / 2 - 0.03) : -0.025), hl); } // handrails on the back and one side
-    for (let i = 0; i < 2; i++) box(g, cw * 0.35, 0.012, cd * 0.7, dc - cw * 0.2 + i * cw * 0.4, ch - 0.007, cz, lit); // ceiling light panels
+    for (let i = 0; i < 2; i++) box(g, cw * 0.35, 0.012, cd * 0.7, dc - cw * 0.2 + i * cw * 0.4, ch - 0.007, cz, new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff6e8, emissiveIntensity: 1.6 })); // ceiling light panels
     const px = dc + dw / 2 + Math.max(0.06, (cw - dw) / 4); box(g, 0.012, 0.9, 0.2, dc + cw / 2 - 0.006 - 0.004, 1.05, zb - 0.18, hl); for (let r = 0; r < 6; r++) for (let c = 0; c < 2; c++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.006, 20).rotateZ(Math.PI / 2), r === 2 && c === 0 ? lit : dk); b.position.set(dc + cw / 2 - 0.018, 0.85 + r * 0.06, zb - 0.15 - c * 0.06); g.add(b); } // the car's button panel on the side wall by the doors
     box(g, 0.006, 0.06, 0.14, dc + cw / 2 - 0.018, 1.32, zb - 0.18, new THREE.MeshStandardMaterial({ color: 0x0b0c0e, emissive: 0xff6a2a, emissiveIntensity: 0.25 })); // its floor display
     box(g, 0.24, 0.06, 0.012, dc, dh + 0.12, zf + 0.012, new THREE.MeshStandardMaterial({ color: 0x0b0c0e, emissive: 0xff6a2a, emissiveIntensity: 0.3 })); } // the floor indicator over the landing doors

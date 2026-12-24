@@ -344,7 +344,7 @@ stage.addEventListener('pointerdown', (e) => {
 }, true);
 for (const b of $('laySeg').children) b.addEventListener('click', () => { S.lay = b.dataset.v; refresh({ rebuild: true, refit: true }); }); // a sheet, book, frame or screen: stood up or laid down
 for (const b of $('imgFitSeg').children) b.addEventListener('click', () => { S.imgFit = b.dataset.v; refresh({ rebuild: true }); }); // the image filling the face, or all of it shown
-function setStd(k, keep) { if (!STDS[k]) return; STD = k; if (!keep) { try { localStorage.setItem('hs.std', k); } catch {} } applyStd(); const p = PERSONAS[S.persona]; S.height = p.h; S.bmi = p.bmi; refresh({ refit: true }); } // whose body data: every person takes that average
+function setStd(k, keep) { if (!STDS[k]) return; STD = k; if (!keep) { try { localStorage.setItem('hs.std', k); } catch {} } applyStd(); const p = PERSONAS[S.persona]; S.height = p.h; S.bmi = p.bmi; refresh({ refit: true, rebuild: S.source === 'box' && ['powerstrip', 'pstrip2', 'outlet'].includes(S.look) }); } // whose body data: every person takes that average
 for (const b of $('stdSeg').children) b.addEventListener('click', () => setStd(b.dataset.std));
 function setLang(v) {
   if (v !== 'ko' && v !== 'en') return;
