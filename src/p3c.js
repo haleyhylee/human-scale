@@ -118,14 +118,15 @@ const canDispense = () => kind() === 'dispenser' || (kind() === 'free' && !isPro
 const ctrlKind = () => ['free', 'dispenser', 'floor', 'lamp', 'monitor', 'tv'].includes(kind()); // (a mouse is held, not pressed) // things with a button, a tap or a switch
 const ctrlOff = () => ctrlKind() && !!S.noCtrl; // controls switched off: it is only looked at
 const lookCtrl = () => S.source === 'box' && S.look === 'standac' && !ctrlOff(); // a display up top that is looked at, not touched (run from the remote)
-const lookAtIt = () => lookOnly() && !carried() && !atDesk() && !(S.source === 'box' && ['brack', 'rsign', 'rmir', 'chand', 'adoor', 'rdoor'].includes(S.look)); // street furniture, doors, a chandelier: stood by, arms at rest, not handled
-const grabbable = () => lookAtIt() && S.source === 'box' && !(S.look === 'fishtank' && S.style === 'big') && !['brack', 'rsign', 'rmir', 'tact', 'pbay', 'cover', 'chand', 'adoor', 'rdoor', 'mpodium', 'dive', 'vlift', 'slk', 'banner', 'aboard', 'signstand', 'fmirror', 'bed', 'gbed', 'stretch', 'ivpole', 'dbell', 'pot', 'pan', 'kettle', 'moka', 'snowman', 'teddy', 'ladder', 'crate', 'skateboard', 'ski', 'treadmill', 'stairs', 'pingpong', 'tennis', 'hoop', 'goal', 'tent', 'loft', 'yogamat', 'pslide', 'vault', 'hjump', 'pullup', 'yacht', 'sauna', 'hsauna', 'micstand'].includes(S.look) && (kind() === 'free' || kind() === 'mouse' || S.look === 'paper' || S.shape === 'ring') && S.place !== 'wall' && !(S.look === 'teapot' && holder.userData.handleAxis === 'y'); // a mockup with no controls on: Play takes hold of it where it lies
+const matSpot = () => S.source === 'box' && (S.look === 'ebl' || (S.look === 'sbag' && S.style !== 'pack')) && S.place === 'floor'; // a heating mat or a laid-out sleeping bag: somewhere to lie
+const lookAtIt = () => lookOnly() && !carried() && !atDesk() && !(S.source === 'box' && (['brack', 'rsign', 'rmir', 'chand', 'adoor', 'rdoor'].includes(S.look) || (S.look === 'sbag' && S.style === 'pack'))); // street furniture, doors, a chandelier: stood by, arms at rest, not handled
+const grabbable = () => lookAtIt() && S.source === 'box' && !(S.look === 'fishtank' && S.style === 'big') && !['brack', 'rsign', 'rmir', 'tact', 'pbay', 'cover', 'chand', 'adoor', 'rdoor', 'mpodium', 'dive', 'vlift', 'slk', 'sbag', 'banner', 'aboard', 'signstand', 'fmirror', 'bed', 'gbed', 'stretch', 'ivpole', 'dbell', 'pot', 'pan', 'kettle', 'moka', 'snowman', 'teddy', 'ladder', 'crate', 'skateboard', 'ski', 'treadmill', 'stairs', 'pingpong', 'tennis', 'hoop', 'goal', 'tent', 'loft', 'yogamat', 'pslide', 'vault', 'hjump', 'pullup', 'yacht', 'sauna', 'hsauna', 'micstand'].includes(S.look) && (kind() === 'free' || kind() === 'mouse' || S.look === 'paper' || S.shape === 'ring') && S.place !== 'wall' && !(S.look === 'teapot' && holder.userData.handleAxis === 'y'); // a mockup with no controls on: Play takes hold of it where it lies
 const GRAB_MAX = 0.11; // narrower than this (in its narrow direction) goes in one fist // set down only to be looked at (a sheet, a mug, controls off): in use, the person stands at it and looks at it
 const hasControls = () => ctrlKind() && !ctrlOff(); // the others are simply held, worn, typed on or looked at
 const TYPED_LOOKS = ['piano', 'djctrl', 'padctrl', 'retropc'];
 const typedOn = () => S.source === 'box' && (S.shape === 'laptop' || S.look === 'keyboard' || TYPED_LOOKS.includes(S.look)); // typed on: a laptop or a computer keyboard
 const lidClosed = () => S.source === 'box' && S.shape === 'laptop' && dv('lid') === 'closed';
-const lookOnly = () => laidFlat() || ctrlOff() || lidClosed() || (S.source === 'box' && ['vitrine', 'hifi', 'sbar'].includes(S.look)) /* a museum case, a passive speaker, a soundbar: looked at or listened to, not handled */ || (S.place === 'wall' && !(S.source === 'box' && ['elevcall', 'doorlock', 'lightswitch'].includes(S.look))) || (kind() === 'small' && S.place !== 'hand') || (kind() === 'pack' && S.place !== 'back'); // set down just to be looked at: no reaching or pressing
+const lookOnly = () => !matSpot() && (laidFlat() || ctrlOff() || lidClosed() || (S.source === 'box' && ['vitrine', 'hifi', 'sbar'].includes(S.look)) /* a museum case, a passive speaker, a soundbar: looked at or listened to, not handled */ || (S.place === 'wall' && !(S.source === 'box' && ['elevcall', 'doorlock', 'lightswitch'].includes(S.look))) || (kind() === 'small' && S.place !== 'hand') || (kind() === 'pack' && S.place !== 'back')); // set down just to be looked at: no reaching or pressing
 const isDispense = () => S.action === 'dispense' && !isFurniture() && S.place !== 'hand' && canDispense();
 const coffeeLook = () => S.source === 'box' && S.look === 'coffee'; // a coffee machine: the cup always on its tray, its buttons on the top or the front
 const cupInHand = () => isDispense() && S.face === 'front' && !coffeeLook();
@@ -6207,7 +6208,7 @@ function layoutHuman0() {
     human.position.set((b.mx || 0) * k, b.top * k - 0.02 - bx.min.y, Math.max(zTop, zHead) - bx.min.z); // sunk a little into the mattress
   }
   if (matLie()) { // on a heating mat: on the back down its middle, the head at the far end, sunk a touch into it
-    const k = S.scale, D = (S.d / 1000) * k, t = (S.h / 1000) * k; human.position.set(0, 0, 0); human.quaternion.setFromRotationMatrix(LIE_M); human.updateMatrixWorld(true);
+    const k = S.scale, D = (S.d / 1000) * k, t = (S.look === 'sbag' ? 0.035 : S.h / 1000) * k; human.position.set(0, 0, 0); human.quaternion.setFromRotationMatrix(LIE_M); human.updateMatrixWorld(true);
     const bx = lieBox(), len = bx.max.z - bx.min.z; human.position.set(-(bx.min.x + bx.max.x) / 2, t - 0.004 - bx.min.y, -D + Math.max(0.08, (D - len) / 2) - bx.min.z);
   }
   if (typeof tentIn === 'function' && tentIn('lie')) { // in the tent: on the back on the pad, along the tent's length, the head to the left
@@ -6355,7 +6356,7 @@ function hugPose() {
   return { P, arms };
 }
 const lyingOnBed = () => S.source === 'box' && (S.look === 'bed' || S.look === 'gbed' || S.look === 'stretch') && !!holder.userData.bed && !S.A.seated && S.mode === 'use';
-const matLie = () => S.source === 'box' && S.look === 'ebl' && S.mode === 'use' && S.place === 'floor' && !(S.A && S.A.seated); // an electric blanket or hot-water mat on the floor: lain on, on the back
+const matLie = () => matSpot() && S.mode === 'use' && !(S.A && S.A.seated); // an electric blanket or hot-water mat on the floor: lain on, on the back
 const lyingFlat = () => lyingOnBed() || matLie() || (typeof tentIn === 'function' && tentIn('lie')); // on the back, the arms down the sides: in bed, or in the tent
 
 function layoutProduct() {
