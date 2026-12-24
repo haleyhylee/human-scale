@@ -270,16 +270,24 @@ Object.assign(NEWGEO, { mgym: mgymGeo, hack: hackGeo, tramp: trampGeo, escal: es
 
 /* an apartment's wall-mounted bin chute: a stainless panel set in the wall, the hopper door with its pull bar that tips out, a card reader and its
    screen above, the label plate, a drip lip */
+/* a bin chute inlet built into the apartment corridor wall: only a stainless bezel stands proud of the wall, the hopper door sits flush in it,
+   hinged at the bottom; on Play it tips forward and shows the dark chute behind */
 function binwallGeo(group, W, D, H) {
-  const own = meshIn(group), rb = pRB(own), cz = -D / 2, ss = new THREE.MeshStandardMaterial({ color: 0xc8cbcf, metalness: 0.85, roughness: 0.28 }), dk = new THREE.MeshStandardMaterial({ color: 0x1b1c1e, roughness: 0.5 }), scr = glowM(0x2a7de1, 0.6);
-  rb(W, H, D, 0, H / 2, cz, mats.foam, 0.02); rb(W - 0.06, H - 0.06, 0.01, 0, H / 2, -0.004, ss, 0.006); // the housing and its stainless face
-  const dh = H * 0.42, dy = H * 0.3; rb(W - 0.16, dh, 0.03, 0, dy, 0.012, ss, 0.01); rb(W - 0.2, 0.006, 0.006, 0, dy + dh / 2 - 0.03, 0.03, dk, 0.002); // the hopper door, its seam
-  own(cylAt(new V3(-(W - 0.3) / 2, dy + dh / 2 - 0.06, 0.06), new V3((W - 0.3) / 2, dy + dh / 2 - 0.06, 0.06), 0.014, 0.014, 16), dk); for (const s of [-1, 1]) own(cylAt(new V3(s * (W - 0.3) / 2, dy + dh / 2 - 0.06, 0.028), new V3(s * (W - 0.3) / 2, dy + dh / 2 - 0.06, 0.06), 0.012, 0.012, 12), ss); // the pull bar on its posts
-  rb(W - 0.12, 0.02, 0.05, 0, dy - dh / 2 - 0.03, 0.02, ss, 0.006); // the drip lip
-  const ry = H * 0.78; rb(0.2, 0.26, 0.03, 0, ry, 0.012, dk, 0.012); own(new THREE.PlaneGeometry(0.14, 0.08).translate(0, ry + 0.06, 0.028), scr); own(new THREE.CircleGeometry(0.035, 24).translate(0, ry - 0.06, 0.028), new THREE.MeshStandardMaterial({ color: 0x3a3b3e, roughness: 0.4 })); // the card reader: its screen and tap pad
+  const own = meshIn(group), rb = pRB(own), ss = new THREE.MeshStandardMaterial({ color: 0xc8cbcf, metalness: 0.85, roughness: 0.28 }), dk = new THREE.MeshStandardMaterial({ color: 0x1b1c1e, roughness: 0.5 }), hole = new THREE.MeshStandardMaterial({ color: 0x0b0b0c, roughness: 1 }), scr = glowM(0x2a7de1, 0.6);
+  const zw = -D, dh = H * 0.42, dy = H * 0.3, dw = W - 0.16, bt = 0.025; // the wall's face, the door
+  // the bezel: a frame flush round the outside, its face panel in the product colour, the hopper opening left as a hole in it
+  rb(W, bt, D, 0, H - bt / 2, -D / 2, ss, 0.006); rb(W, bt, D, 0, bt / 2, -D / 2, ss, 0.006); for (const sx of [-1, 1]) rb(bt, H, D, sx * (W - bt) / 2, H / 2, -D / 2, ss, 0.006);
+  const pz = zw + 0.012, top = H - bt, oT = dy + dh / 2, oB = dy - dh / 2; rb(W - 2 * bt, top - oT, 0.02, 0, (top + oT) / 2, pz, mats.foam, 0.004); rb(W - 2 * bt, oB - bt, 0.02, 0, (oB + bt) / 2, pz, mats.foam, 0.004); for (const sx of [-1, 1]) rb((W - 2 * bt - dw) / 2, dh, 0.02, sx * (dw + (W - 2 * bt - dw) / 2) / 2, dy, pz, mats.foam, 0.004); // the panel round the opening
+  own(new THREE.PlaneGeometry(dw, dh).translate(0, dy, zw + 0.001), hole); rb(dw, 0.01, 0.03, 0, oB + 0.005, zw + 0.015, dk, 0.002); rb(dw, 0.01, 0.03, 0, oT - 0.005, zw + 0.015, dk, 0.002); for (const sx of [-1, 1]) rb(0.01, dh, 0.03, sx * (dw / 2 - 0.005), dy, zw + 0.015, dk, 0.002); // the chute behind: black, with the opening's dark lining
+  const door = new THREE.Group(); door.position.set(0, oB, zw + 0.028); group.add(door); const dOwn = meshIn(door), drb = pRB(dOwn); // hinged on its bottom edge
+  drb(dw - 0.008, dh - 0.008, 0.022, 0, dh / 2, 0, ss, 0.008); for (const sx of [-1, 1]) dOwn(new THREE.BoxGeometry(0.006, dh * 0.75, 0.18).translate(0, 0, -0.09).applyMatrix4(new THREE.Matrix4().makeRotationX(0)).translate(sx * (dw / 2 - 0.02), dh * 0.375 + 0.01, -0.012), ss); // the door and its side cheeks, which carry the rubbish down when it tips
+  dOwn(cylAt(new V3(-(dw - 0.14) / 2, dh - 0.06, 0.045), new V3((dw - 0.14) / 2, dh - 0.06, 0.045), 0.012, 0.012, 16), dk); for (const sx of [-1, 1]) dOwn(cylAt(new V3(sx * (dw - 0.14) / 2, dh - 0.06, 0.01), new V3(sx * (dw - 0.14) / 2, dh - 0.06, 0.045), 0.01, 0.01, 12), ss); // the pull bar on its posts
+  own(cylAt(new V3(-dw / 2 + 0.02, oB, zw + 0.028), new V3(dw / 2 - 0.02, oB, zw + 0.028), 0.008, 0.008, 12), ss); // the hinge
+  const ry = H * 0.8; rb(0.18, 0.22, 0.012, 0, ry, pz + 0.014, dk, 0.01); own(new THREE.PlaneGeometry(0.12, 0.07).translate(0, ry + 0.05, pz + 0.021), scr); own(new THREE.CircleGeometry(0.03, 24).translate(0, ry - 0.055, pz + 0.021), new THREE.MeshStandardMaterial({ color: 0x3a3b3e, roughness: 0.4 })); // the card reader, set flush in the panel
   const lbl = texOnce('binwallLbl', 256, 64, (x, w, h) => { x.fillStyle = '#f4f4f2'; x.fillRect(0, 0, w, h); x.fillStyle = '#1c1d1f'; x.font = '700 28px Pretendard, Inter, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('일반쓰레기', w / 2, h / 2 + 2); });
-  own(new THREE.PlaneGeometry(W * 0.5, W * 0.125).translate(0, H * 0.9, 0.002), new THREE.MeshBasicMaterial({ map: lbl }));
-  group.userData.ctrlPt = new V3(0, dy + dh / 2 - 0.06, 0.075);
+  own(new THREE.PlaneGeometry(W * 0.5, W * 0.125).translate(0, H * 0.92, pz + 0.011), new THREE.MeshBasicMaterial({ map: lbl }));
+  group.userData.canopy = { set: (e) => { door.rotation.x = 0.75 * e; }, dur: 0.9 }; // tips forward on Play
+  group.userData.ctrlPt = new V3(0, oB + dh - 0.06, zw + 0.075);
 }
 DETAIL.binwall = [];
 
