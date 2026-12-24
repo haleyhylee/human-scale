@@ -5976,7 +5976,7 @@ function elevBuild(g, E, P, w) {
   const mm = (k) => (+dv(k) || 0) / 1000, dw = mm('elDW'), dh = mm('elDH'), cw = Math.max(mm('elCW'), dw), cd = mm('elCD'), ch = Math.max(mm('elCH'), dh), gap = mm('elGap'), open = dv('elDoor') === 'open';
   const t = 0.12, zf = -P.D, zc = zf - t / 2, wh = Math.max(S.ceil.on ? S.ceil.h / 1000 : 2.6, ch + 0.25), dc = E.c - P.W / 2 - gap - dw / 2, x0 = dc - dw / 2, x1 = dc + dw / 2;
   const L = Math.min(E.c - w / 2, dc - cw / 2 - 0.4), R = Math.max(E.c + w / 2, dc + cw / 2 + 0.2), wm = mats.surfaceTop, m = pubMats();
-  box(g, x0 - L, wh, t, (L + x0) / 2, wh / 2, zc, wm); box(g, R - x1, wh, t, (x1 + R) / 2, wh / 2, zc, wm); box(g, dw, wh - dh, t, dc, (dh + wh) / 2, zc, wm); // the wall, with the door opening through it
+  { const n0 = g.children.length; box(g, x0 - L, wh, t, (L + x0) / 2, wh / 2, zc, wm); box(g, R - x1, wh, t, (x1 + R) / 2, wh / 2, zc, wm); box(g, dw, wh - dh, t, dc, (dh + wh) / 2, zc, wm); g.children.slice(n0).forEach((o) => (o.userData.thCut = 1)); } // the wall, with the door opening through it (left out of the thumbnail, which looks into the car)
   const fw = 0.06, fz = zf + 0.006; box(g, fw, dh + fw, 0.012, x0 - fw / 2, (dh + fw) / 2, fz, m.steel); box(g, fw, dh + fw, 0.012, x1 + fw / 2, (dh + fw) / 2, fz, m.steel); box(g, dw + 2 * fw, fw, 0.012, dc, dh + fw / 2, fz, m.steel); // the frame round the doors
   box(g, dw + 2 * fw, 0.006, 0.09, dc, 0.003, zf - 0.03, m.steel); // the sill
   const lw = dw / 2, lz = zf - t - 0.02;
@@ -5984,10 +5984,11 @@ function elevBuild(g, E, P, w) {
   else for (const sx of [-1, 1]) box(g, lw, dh, 0.03, dc + sx * (lw + lw / 2 - 0.02), dh / 2, lz - 0.035, m.steel); // slid aside behind the wall
   if (!open) return; // shut: the car behind the wall is not seen
   const zb = zf - t - 0.06, cz = zb - cd / 2, ct = 0.04, cm = mats.surface; // the car: inner size as set
-  box(g, cw + 2 * ct, ct, cd + ct, dc, -ct / 2, cz - ct / 2, cm); box(g, cw + 2 * ct, ct, cd + ct, dc, ch + ct / 2, cz - ct / 2, cm); // floor and ceiling
+  box(g, cw + 2 * ct, ct, cd + ct, dc, -ct / 2, cz - ct / 2, cm); { const n0 = g.children.length; box(g, cw + 2 * ct, ct, cd + ct, dc, ch + ct / 2, cz - ct / 2, cm); g.children.slice(n0).forEach((o) => (o.userData.thCut = 1)); } // floor and ceiling
   box(g, cw + 2 * ct, ch, ct, dc, ch / 2, zb - cd - ct / 2, cm); for (const sx of [-1, 1]) box(g, ct, ch, cd, dc + sx * (cw / 2 + ct / 2), ch / 2, cz, cm); // back and sides
+  { const n0 = g.children.length;
   box(g, Math.max(0.001, (cw - dw) / 2), dh, 0.02, dc - dw / 2 - (cw - dw) / 4, dh / 2, zb + 0.01, cm); box(g, Math.max(0.001, (cw - dw) / 2), dh, 0.02, dc + dw / 2 + (cw - dw) / 4, dh / 2, zb + 0.01, cm); // the car's front either side of its doorway
-  box(g, cw, ch - dh, 0.02, dc, (dh + ch) / 2, zb + 0.01, cm);
+  box(g, cw, ch - dh, 0.02, dc, (dh + ch) / 2, zb + 0.01, cm); g.children.slice(n0).forEach((o) => (o.userData.thCut = 1)); }
   { const hl = new THREE.MeshStandardMaterial({ color: 0xe6e8ea, metalness: 0.2, roughness: 0.38, emissive: 0xfff6ec, emissiveIntensity: 0.18 }), mir = new THREE.MeshStandardMaterial({ color: 0xd2dade, metalness: 0.3, roughness: 0.06, emissive: 0xffffff, emissiveIntensity: 0.12 }), lit = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff6e8, emissiveIntensity: 0.9 }), dk = new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.5 }), zbk = zb - cd + 0.004;
     box(g, cw - 0.01, 0.004, cd - 0.01, dc, 0.002, cz, new THREE.MeshStandardMaterial({ color: 0x9a9690, roughness: 0.6, emissive: 0xfff6ec, emissiveIntensity: 0.08 })); // the floor tile
     { const L = new THREE.PointLight(0xfff3e4, 2.2, Math.max(cw, cd) * 2.2, 1.2); L.position.set(dc, ch - 0.12, cz); g.add(L); } // the car lit from its ceiling
@@ -5995,7 +5996,7 @@ function elevBuild(g, E, P, w) {
     for (const sx of [-1, 1]) { const ns = Math.max(2, Math.round(cd / 0.42)); for (let i = 0; i < ns; i++) box(g, 0.006, ch - 0.12, cd / ns - 0.008, dc + sx * (cw / 2 - 0.004), ch / 2 + 0.03, zb - (i + 0.5) * cd / ns, hl); }
     box(g, cw * 0.7, (ch - 0.12) * 0.5, 0.004, dc, ch * 0.62, zbk + 0.005, mir); // a mirror across the upper back
     for (const [x, z, w, d] of [[dc, zbk + 0.05, cw - 0.2, 0], [dc - cw / 2 + 0.05, cz, 0, cd - 0.25]]) { const L = w || d; const rg = new THREE.CylinderGeometry(0.016, 0.016, L, 16).rotateZ(w ? Math.PI / 2 : 0).rotateX(d ? Math.PI / 2 : 0).translate(x, 0.9, z); const mm = new THREE.Mesh(rg, hl); mm.castShadow = true; g.add(mm); for (const e of [-1, 1]) box(g, w ? 0.02 : 0.05, 0.02, w ? 0.05 : 0.02, x + (w ? e * (L / 2 - 0.03) : -0.025), 0.9, z + (d ? e * (L / 2 - 0.03) : -0.025), hl); } // handrails on the back and one side
-    for (let i = 0; i < 2; i++) box(g, cw * 0.35, 0.012, cd * 0.7, dc - cw * 0.2 + i * cw * 0.4, ch - 0.007, cz, new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff6e8, emissiveIntensity: 1.6 })); // ceiling light panels
+    { const n0 = g.children.length; for (let i = 0; i < 2; i++) box(g, cw * 0.35, 0.012, cd * 0.7, dc - cw * 0.2 + i * cw * 0.4, ch - 0.007, cz, new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff6e8, emissiveIntensity: 1.6 })); g.children.slice(n0).forEach((o) => (o.userData.thCut = 1)); } // ceiling light panels
     const px = dc + dw / 2 + Math.max(0.06, (cw - dw) / 4); box(g, 0.012, 0.9, 0.2, dc + cw / 2 - 0.006 - 0.004, 1.05, zb - 0.18, hl); for (let r = 0; r < 6; r++) for (let c = 0; c < 2; c++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.006, 20).rotateZ(Math.PI / 2), r === 2 && c === 0 ? lit : dk); b.position.set(dc + cw / 2 - 0.018, 0.85 + r * 0.06, zb - 0.15 - c * 0.06); g.add(b); } // the car's button panel on the side wall by the doors
     box(g, 0.006, 0.06, 0.14, dc + cw / 2 - 0.018, 1.32, zb - 0.18, new THREE.MeshStandardMaterial({ color: 0x0b0c0e, emissive: 0xff6a2a, emissiveIntensity: 0.25 })); // its floor display
     box(g, 0.24, 0.06, 0.012, dc, dh + 0.12, zf + 0.012, new THREE.MeshStandardMaterial({ color: 0x0b0c0e, emissive: 0xff6a2a, emissiveIntensity: 0.3 })); } // the floor indicator over the landing doors
