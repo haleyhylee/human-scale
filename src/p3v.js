@@ -474,3 +474,49 @@ function trumpetGeo(group, W, D, H) {
   } else { tg.position.set(-0.24, 0.07, 0); } // no player: laid along the product's width
 }
 NEWK.add('trumpet'); NEWGEO.trumpet = trumpetGeo; DETAIL.trumpet = [];
+
+/* an alto saxophone played standing, hung on a neck strap: the mouthpiece in the mouth, the neck curving forward and down into the body, the body hanging a
+   little to the player's right with its bottom back, the bow at the bottom and the bell tube rising in front to a bell that opens forward and up. Built with
+   x down the body from the mouthpiece's tip, z forward (away from the player), y to the player's left. The left hand round the upper stack, the right round
+   the lower, the right thumb under its hook; pearl key touches down the front, the octave key under the left thumb, big pads and guards on the bell side */
+const SAX = { hz: 0.3, tilt: 16, lean: 10 };
+function saxFrame() {
+  const P0 = crossBody(), k = S.scale || 1, fwd = P0.headFwd.clone().setY(0).normalize(), right = new V3().crossVectors(fwd, new V3(0, 1, 0)).normalize().negate(); // right: −x in the body frame
+  let d = new V3(0, -1, 0).addScaledVector(new V3(-1, 0, 0), Math.tan(deg(SAX.tilt))).addScaledVector(fwd, -Math.tan(deg(SAX.lean))).normalize();
+  let n = fwd.clone().addScaledVector(d, -fwd.dot(d)).normalize(); const yv = new V3().crossVectors(n, d).normalize(); n = new V3().crossVectors(d, yv).normalize();
+  const lip = mouthPoint(P0).addScaledVector(P0.headFwd, 0.006).addScaledVector(P0.neckDir, -0.004);
+  return { d, yv, n, O: lip, k, hz: SAX.hz * k, P0 };
+}
+function saxGeo(group, W, D, H) {
+  const sg = new THREE.Group(); group.add(sg); const own = meshIn(sg), shiny = new THREE.MeshStandardMaterial({ color: mats.foam.color, metalness: 0.75, roughness: 0.22, envMap: mats.metal.envMap || null, side: THREE.DoubleSide }), pearl = new THREE.MeshStandardMaterial({ color: 0xf3efe6, roughness: 0.25 }), black = new THREE.MeshStandardMaterial({ color: 0x1b1c1e, roughness: 0.45 });
+  const bz = 0.075, top = 0.13, bot = 0.56, r0 = 0.011, r1 = 0.034, fz = bz + 0.085; // the body's line (z), where it starts and ends, its radius; the bell tube's line
+  { const mp = []; for (let i = 0; i <= 10; i++) { const t = i / 10; mp.push(new THREE.Vector2(0.006 + 0.004 * Math.sin(Math.PI * Math.min(1, t * 1.6) / 2), t * 0.07)); } own(new THREE.LatheGeometry(mp, 24).rotateZ(-Math.PI / 2).rotateY(-deg(52)), black); // the mouthpiece, its tip at the lips, angled down and forward
+    own(new THREE.CylinderGeometry(0.0104, 0.0104, 0.012, 20).rotateZ(Math.PI / 2).translate(0.045, 0, 0).applyMatrix4(new THREE.Matrix4().makeRotationY(-deg(52))), steel); } // the ligature
+  const mEnd = new V3(0.07 * Math.cos(deg(52)), 0, 0.07 * Math.sin(deg(52)));
+  own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([mEnd, new V3(mEnd.x + 0.025, 0, mEnd.z + 0.02), new V3(0.09, 0, bz + 0.004), new V3(top, 0, bz)]), 30, 0.0085, 14), shiny); // the neck
+  own(new THREE.TorusGeometry(0.004, 0.0012, 6, 14).rotateY(Math.PI / 2).translate(0.075, 0, bz + 0.012), shiny); // the octave key's ring on the neck
+  { const bp = []; for (let i = 0; i <= 16; i++) { const t = i / 16; bp.push(new THREE.Vector2(r0 + (r1 - r0) * t, top + (bot - top) * t)); } own(new THREE.LatheGeometry(bp, 32).rotateZ(-Math.PI / 2).translate(0, 0, bz), shiny); } // the conical body
+  { const c = new THREE.CatmullRomCurve3([new V3(bot - 0.002, 0, bz), new V3(bot + 0.04, 0, bz + 0.006), new V3(bot + 0.06, 0, (bz + fz) / 2), new V3(bot + 0.04, 0, fz - 0.006), new V3(bot - 0.002, 0, fz)]); own(new THREE.TubeGeometry(c, 30, r1 + 0.002, 24), shiny); own(new THREE.TorusGeometry(r1 + 0.004, 0.003, 8, 24).rotateY(Math.PI / 2).translate(bot - 0.002, 0, bz), shiny); } // the bow, its rings
+  { const bp = []; for (let i = 0; i <= 24; i++) { const t = i / 24, r = r1 + 0.004 + (0.062 - r1 - 0.004) * Math.pow(t, 2.6); bp.push(new THREE.Vector2(r, -(bot - (bot - 0.36) * t))); } bp.push(new THREE.Vector2(0.066, -0.358)); bp.push(new THREE.Vector2(0.06, -0.362));
+    const bell = new THREE.LatheGeometry(bp, 40).rotateZ(Math.PI / 2); bell.rotateZ(-deg(10)).translate(0, 0, fz); own(bell, shiny); } // the bell tube rising in front, flaring to the bell, tipped forward
+  for (let i = 0; i < 7; i++) { const x = 0.19 + i * 0.045 + (i > 2 ? 0.02 : 0), r = r0 + (r1 - r0) * (x - top) / (bot - top); own(new THREE.CylinderGeometry(0.0062, 0.0062, 0.003, 20).rotateX(Math.PI / 2).translate(x, 0.004, bz + r + 0.009), pearl); own(new THREE.CylinderGeometry(0.0072, 0.0072, 0.006, 20).rotateX(Math.PI / 2).translate(x, 0.004, bz + r + 0.0055), shiny); own(new THREE.CylinderGeometry(0.0015, 0.0015, 0.008, 6).rotateX(Math.PI / 2).translate(x, 0.004, bz + r + 0.002), shiny); } // the pearl touches down the front (left hand top three, right hand lower three)
+  for (let i = 0; i < 8; i++) { const x = 0.2 + i * 0.045, r = r0 + (r1 - r0) * (x - top) / (bot - top), cup = 0.008 + 0.004 * i / 7; own(new THREE.CylinderGeometry(cup, cup, 0.006, 22).rotateZ(Math.PI / 2).rotateZ(Math.PI / 2).translate(x, -(r + 0.004), bz), shiny); } // the pad cups down the right side
+  own(new THREE.CylinderGeometry(0.0045, 0.0045, 0.006, 16).rotateZ(Math.PI / 2).translate(0.13, r0 + 0.006, bz - 0.006), black); // the left thumb rest
+  own(new THREE.BoxGeometry(0.008, 0.006, 0.014).translate(0.39, 0, bz - r1 * 0.8 - 0.008), black); own(new THREE.TorusGeometry(0.0045, 0.0014, 6, 14).translate(0.17, 0, bz - r0 - 0.006), shiny); // the right thumb hook behind; the strap ring
+  const F = S.A && R && R.head && R.torso ? saxFrame() : null;
+  if (F) { const { G, Dv } = bowedPlace(sg, F);
+    group.userData.inst = { bow: true,
+      L: { p: G(0.25, 0.006, bz), ax: Dv(1, 0, 0), r: 0.026, n: Dv(0, -0.5, 1), fy: Dv(0, -1, 0), curl: [55, 80, 55], cx: 0.004, cy: 0.62, tp: G(0.13, 0.016, bz - 0.01), away: new V3(0.3, 0.6, -0.7), pole: new V3(0.7, -1, 0) },
+      R: { p: G(0.41, 0.004, bz), ax: Dv(1, 0, 0), r: 0.036, n: Dv(0, 0.5, 1), fy: Dv(0, 1, 0), curl: [55, 80, 55], cx: 0.004, cy: 0.62, tp: G(0.39, 0, bz - r1 - 0.012), away: new V3(0.3, 0.6, -0.7), pole: new V3(-0.7, -1, 0) } };
+    // the neck strap: from the ring up over the back of the neck (made in the body frame, put into the product's)
+    {
+    const ring = F.O.clone().addScaledVector(F.d, 0.17).addScaledVector(F.n, bz - r0 - 0.006), NB = (S.pose && S.pose.P && S.pose.P.neckBase) || F.P0.neckBase, A = S.A, kk = F.k, toP = (v) => new V3(-v.x / kk, v.y / kk, (F.hz - v.z) / kk);
+    const topAt = (x, z) => { const p = torsoSkin(new V3(x, 0.3, z), new V3(x, -0.2, z)); return p ? p.y : null; }, frontAt = (x, y) => { const p = skinAt(x, y, 1); return p ? p.z : null; };
+    const rx = (A.neckR || 0.055) + 0.02, rz = (A.neckR || 0.055) * 0.95 + 0.02, rel = [];
+    for (let i = 0; i <= 16; i++) { const a = Math.PI * (0.4 + (1.2 * i) / 16), x = rx * Math.sin(a), z = rz * Math.cos(a), ty = topAt(x, z); rel.push(new V3(x, (ty ?? 0) + 0.008, z)); } // over the shoulders round the back of the neck
+    const fr = (x, y) => { const f = frontAt(x, y); return new V3(x, y, (f ?? 0.1) + 0.007); };
+    const pts = [ring, fr(-0.03, -0.09).add(NB), fr(-0.045, -0.05).add(NB), ...rel.reverse().map((p) => p.add(NB)), fr(0.045, -0.05).add(NB), fr(0.03, -0.09).add(NB), ring.clone().add(new V3(0.003, 0.004, 0))]; // down the chest on both sides to the hook at the ring
+    const strap = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(toP)), 80, 0.004, 6), new THREE.MeshStandardMaterial({ color: 0x1b1c1e, roughness: 0.8 })); strap.castShadow = true; strap.userData.onBody = true; group.add(strap); } // on the body: left out of the product-only thumbnail
+  } else { sg.rotation.z = Math.PI / 2; sg.position.set(-0.1, 0.62, 0); } // no player: stood up, the mouthpiece at the top
+}
+NEWK.add('sax'); NEWGEO.sax = saxGeo; DETAIL.sax = [];
