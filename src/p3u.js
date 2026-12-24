@@ -2113,7 +2113,7 @@ function fmaskGeo(group, W, D, H) {
   const jawX = (y) => A.headW / 2 * (y > -0.035 ? 1 : 1 - 0.32 * clamp((-0.035 - y) / 0.085, 0, 1)), neckY = -0.115;
   const inside = (x, y, z) => { const f = fzv(x, y); if (f != null && z <= f) return true; if (y > neckY) { const ax = jawX(y), bz = A.headD / 2 * 0.9; return (x / ax) ** 2 + ((z - zc) / bz) ** 2 <= 1; } const ax = A.neckR || 0.05; return (x / (ax * 1.05)) ** 2 + ((z - 0.0) / (ax * 1.1)) ** 2 <= 1; };
   const skinR = (th, y) => { const sx = Math.sin(th), cz = Math.cos(th); let r = 0.2; while (r > 0.01 && !inside(r * sx, y, zc + r * cz)) r -= 0.002; let lo = r, hi = r + 0.002; for (let k = 0; k < 6; k++) { const m = (lo + hi) / 2; if (inside(m * sx, y, zc + m * cz)) lo = m; else hi = m; } return lo; };
-  const K = { kf: { thS: deg(66), yT: [ey - 0.024, -0.016], yB: [-0.6 * hh - 0.004, -0.047], k: 7 }, sb: { thS: deg(64), yT: [ey - 0.026, -0.02], yB: [-0.6 * hh - 0.002, -0.046], k: 8 }, dt: { thS: deg(58), yT: [ey - 0.03, -0.03], yB: [-0.57 * hh, -0.058], k: 4.5 } }[sty] || null;
+  const K = { kf: { thS: deg(66), yT: [ey - 0.024, -0.016], yB: [-0.6 * hh - 0.004, -0.047], k: 1.4 }, sb: { thS: deg(64), yT: [ey - 0.026, -0.02], yB: [-0.6 * hh - 0.002, -0.046], k: 1.6 }, dt: { thS: deg(58), yT: [ey - 0.03, -0.03], yB: [-0.57 * hh, -0.058], k: 1.2 } }[sty] || null;
   const C = K || { thS: deg(66), yT: [ey - 0.024, -0.016], yB: [-0.6 * hh, -0.074], k: 7 };
   const NU = 44, NV = 34, yAt = (u, v) => { const a = Math.pow(Math.abs(u), sty === 'dt' ? 2.2 : 1.6), t = C.yT[0] + (C.yT[1] - C.yT[0]) * a, b = C.yB[0] + (C.yB[1] - C.yB[0]) * Math.pow(Math.abs(u), 2); return t + (b - t) * v; };
   const sR = [], TH = [], YY = [];
@@ -2121,7 +2121,7 @@ function fmaskGeo(group, W, D, H) {
   const N = sR.length, dr = new Float32Array(N); // the cloth over the skin: every point held off by the highest skin around it less a sag with distance
   for (let a = 0; a < N; a++) { let m = sR[a]; const ra = sR[a]; for (let b = 0; b < N; b++) { const dt = (TH[a] - TH[b]) * ra, dy = YY[a] - YY[b], h = sR[b] - C.k * (dt * dt + dy * dy) * 10; if (h > m) m = h; } dr[a] = m; }
   const sm = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }, pos = [], idx = [], rr = [];
-  for (let j = 0; j <= NV; j++) for (let i = 0; i <= NU; i++) { const a = j * (NU + 1) + i, u = (i / NU) * 2 - 1, v = j / NV, w = sm(Math.min((1 - Math.abs(u)) / 0.16, v / 0.14)), wl = 1 - u * u;
+  for (let j = 0; j <= NV; j++) for (let i = 0; i <= NU; i++) { const a = j * (NU + 1) + i, u = (i / NU) * 2 - 1, v = j / NV, w = sm(Math.min((1 - Math.abs(u)) / 0.07, v / 0.1)), wl = 1 - u * u;
     let out = 0;
     if (sty === 'kf') { const vm = 0.5, tri = v < vm ? v / vm : (1 - v) / (1 - vm); out = 0.017 * Math.pow(wl, 0.75) * tri; } // the middle seam held out
     else if (sty === 'sb') { const cu = Math.max(0, 1 - Math.abs(u) / 0.85); out = 0.013 * Math.pow(cu, 1.15) * Math.pow(Math.sin(Math.PI * clamp((v - 0.05) / 0.9, 0, 1)), 0.7); } // the beak along the middle seam
