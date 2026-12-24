@@ -6502,7 +6502,7 @@ function ctrlFaceMarker() {
 function handKind() {
   if (S.place !== 'hand' || !S.A) return null;
   const P = dims(), box = S.source === 'box', span = S.A.span;
-  if (box && (S.look === 'comb' || S.look === 'hmirror')) return null; // held by the handle in a fist, however thin the head
+  if (box && (S.look === 'comb' || S.look === 'hmirror' || S.look === 'hpbrush' || S.look === 'chip')) return null; // held by the handle in a fist, however thin the head
   if (camHeld()) return 'cam'; // a camera up to shoot: the right hand round its grip, the index on the shutter
   if (box && S.shape === 'ring') return 'ring';
   if (box && S.shape === 'cup' && S.style !== 'glass') return 'handle';
