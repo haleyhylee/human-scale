@@ -372,26 +372,54 @@ function crosswalk(own, x0, x1, zc, wz) { // a stretch of road along z, the zebr
   own(new THREE.BoxGeometry(L - 0.2, 0.004, 0.3).translate(xm, 0.012, zc + wz / 2 + 2.2), paint); // the stop line
   own(new THREE.BoxGeometry(0.15, 0.004, 3).translate(x0 + Math.sign(x1 - x0) * 0.15, 0.012, zc - wz / 2 - 3), new THREE.MeshStandardMaterial({ color: 0xf2c200, roughness: 0.7 })); // the centre line past it
 }
+function crossZ(own, xa, xb, z0, z1) { // a road along x between kerbs at z0 (near) and z1 (far), the zebra across it from xa to xb, stop lines before it each way, the centre line beyond
+  const road = new THREE.MeshStandardMaterial({ color: 0x3a3c40, roughness: 0.95 }), paint = new THREE.MeshStandardMaterial({ color: 0xf2f2ee, roughness: 0.7 }), yel = new THREE.MeshStandardMaterial({ color: 0xf2c200, roughness: 0.7 }), kerb = new THREE.MeshStandardMaterial({ color: 0xb8b8b2, roughness: 0.85 });
+  const zm = (z0 + z1) / 2, RW = Math.abs(z0 - z1), xm = (xa + xb) / 2, LL = 22;
+  own(new THREE.BoxGeometry(LL, 0.01, RW).translate(xm, 0.005, zm), road);
+  own(new THREE.BoxGeometry(LL, 0.025, 0.15).translate(xm, 0.0125, z0 + 0.075), kerb); own(new THREE.BoxGeometry(LL, 0.025, 0.15).translate(xm, 0.0125, z1 - 0.075), kerb); // the kerb stones
+  for (let x = xa + 0.25; x <= xb - 0.25 + 1e-6; x += 1.0) own(new THREE.BoxGeometry(0.5, 0.004, RW - 0.6).translate(x, 0.012, zm), paint); // the zebra's bars, along the way people walk
+  own(new THREE.BoxGeometry(0.3, 0.004, RW / 2 - 0.3).translate(xa - 2, 0.012, zm + RW / 4), paint); own(new THREE.BoxGeometry(0.3, 0.004, RW / 2 - 0.3).translate(xb + 2, 0.012, zm - RW / 4), paint); // stop lines: near lane from the left, far lane from the right
+  for (const dz of [-0.1, 0.1]) { own(new THREE.BoxGeometry(LL / 2 - (xb - xm) - 1.85, 0.004, 0.12).translate((xm - LL / 2 + xa - 1.85) / 2, 0.012, zm + dz), yel); own(new THREE.BoxGeometry(LL / 2 - (xb - xm) - 1.85, 0.004, 0.12).translate((xm + LL / 2 + xb + 1.85) / 2, 0.012, zm + dz), yel); } // the double centre line, broken for the crossing
+}
 function trafficGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, pm = propMat(), dk = new THREE.MeshStandardMaterial({ color: 0x1a1b1d, roughness: 0.6 }), st = S.style || 'ped', off = (c) => new THREE.MeshStandardMaterial({ color: new THREE.Color(c).multiplyScalar(0.035), roughness: 0.25, metalness: 0.1 });
   const lamps = []; // [mesh, lit material, off material, which state lights it]
   const visor = (x, y, z, r) => own(new THREE.CylinderGeometry(r * 1.12, r * 1.12, r * 1.4, 24, 1, true, -Math.PI / 2 - 1.3, 2.6).rotateX(Math.PI / 2).translate(x, y + 0.004, z + r * 0.7), new THREE.MeshStandardMaterial({ color: 0x141517, roughness: 0.6, side: THREE.DoubleSide }));
   let cd = null; // the countdown face, when this signal has one
   if (st === 'ped' || st === 'pedcd') {
-    const s = 0.34, nB = st === 'pedcd' ? 3 : 2, top = H - 0.12, yB = (k) => top - (k + 1) * (s + 0.012); // square lamp boxes stacked down from the top of the post: red figure, green figure, then the countdown
-    own(new THREE.CylinderGeometry(0.06, 0.075, top - 0.1, 20).translate(0, (top - 0.1) / 2, cz), pm); own(new THREE.CylinderGeometry(0.11, 0.12, 0.08, 20).translate(0, 0.04, cz), pm); own(new THREE.CylinderGeometry(0.065, 0.065, 0.03, 20).translate(0, top - 0.085, cz), pm);
-    own(new RoundedBoxGeometry(0.08, nB * (s + 0.012), 0.06, 2, 0.01).translate(0, top - nB * (s + 0.012) / 2, cz + 0.09), pm); // the bracket
-    for (const yy of [top - 0.1, yB(nB - 1) + 0.08]) own(new THREE.TorusGeometry(0.075, 0.008, 6, 24).rotateX(Math.PI / 2).translate(0, yy, cz), dk); // its two straps round the post
-    const box = (y) => { own(new RoundedBoxGeometry(s, s, 0.24, 3, 0.025).translate(0, y + s / 2, cz + 0.24), dk); own(new THREE.PlaneGeometry(s - 0.04, s - 0.04).translate(0, y + s / 2, cz + 0.3605), new THREE.MeshStandardMaterial({ color: 0x0b0c0d, roughness: 0.3 })); };
-    [['red', false, 0], ['green', true, 1]].forEach(([k, walk, n]) => { const y = yB(n); box(y); const hx = '#' + new THREE.Color(TL_COL[k]).getHexString(), tl = tlFigure(walk, hx);
-      const lit = new THREE.MeshStandardMaterial({ map: tl, emissive: 0xffffff, emissiveMap: tl, emissiveIntensity: 1.5, roughness: 0.35 }), dim = new THREE.MeshStandardMaterial({ map: tlFigure(walk, '#3a3c40'), roughness: 0.35 });
-      const m = own(new THREE.PlaneGeometry(0.27, 0.27).translate(0, y + s / 2, cz + 0.362), dim); lamps.push([m, lit, dim, k]);
-      own(new THREE.BoxGeometry(s + 0.01, 0.012, 0.16).translate(0, y + s - 0.004, cz + 0.44), dk); own(new THREE.BoxGeometry(0.012, s * 0.55, 0.16).translate(-s / 2, y + s * 0.72, cz + 0.44), dk); own(new THREE.BoxGeometry(0.012, s * 0.55, 0.16).translate(s / 2, y + s * 0.72, cz + 0.44), dk); }); // the hood over each lamp
-    if (st === 'pedcd') { const y = yB(2); box(y); const m = own(new THREE.PlaneGeometry(0.27, 0.27).translate(0, y + s / 2, cz + 0.362), new THREE.MeshStandardMaterial({ map: tlDigits(null, '#000'), roughness: 0.35 }));
-      cd = (n) => { const t = tlDigits(n, '#22d36b'); m.material = n == null ? new THREE.MeshStandardMaterial({ map: t, roughness: 0.35 }) : new THREE.MeshStandardMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 1.4, roughness: 0.35 }); }; }
-    const by = 1.1; own(new RoundedBoxGeometry(0.12, 0.2, 0.08, 2, 0.012).translate(0, by, cz + 0.1), new THREE.MeshStandardMaterial({ color: 0xf2c200, roughness: 0.5 })); own(new THREE.CylinderGeometry(0.025, 0.025, 0.012, 24).rotateX(Math.PI / 2).translate(0, by - 0.03, cz + 0.146), dk); // the push-button box
+    // a pedestrian crossing as built in Korea: this pole at the near kerb with the push button, its lamps facing across the road to people
+    // on the far side; a second pole on the far kerb facing back at the person waiting; a floor LED strip along each kerb lit with the
+    // signal, yellow tactile paving and bollards at each end of the zebra
+    const s = 0.34, nB = st === 'pedcd' ? 3 : 2, top = H - 0.12, yB = (k) => top - (k + 1) * (s + 0.012), cds = [];
+    const pole = (g) => { const o = meshIn(g); // a post with its lamp boxes facing its +z
+      o(new THREE.CylinderGeometry(0.06, 0.075, top - 0.1, 20).translate(0, (top - 0.1) / 2, 0), pm); o(new THREE.CylinderGeometry(0.11, 0.12, 0.08, 20).translate(0, 0.04, 0), pm); o(new THREE.CylinderGeometry(0.065, 0.065, 0.03, 20).translate(0, top - 0.085, 0), pm);
+      o(new RoundedBoxGeometry(0.08, nB * (s + 0.012), 0.06, 2, 0.01).translate(0, top - nB * (s + 0.012) / 2, 0.09), pm); // the bracket
+      for (const yy of [top - 0.1, yB(nB - 1) + 0.08]) o(new THREE.TorusGeometry(0.075, 0.008, 6, 24).rotateX(Math.PI / 2).translate(0, yy, 0), dk); // its two straps round the post
+      const box = (y) => { o(new RoundedBoxGeometry(s, s, 0.24, 3, 0.025).translate(0, y + s / 2, 0.24), dk); o(new THREE.PlaneGeometry(s - 0.04, s - 0.04).translate(0, y + s / 2, 0.3605), new THREE.MeshStandardMaterial({ color: 0x0b0c0d, roughness: 0.3 })); };
+      [['red', false, 0], ['green', true, 1]].forEach(([k, walk, n]) => { const y = yB(n); box(y); const hx = '#' + new THREE.Color(TL_COL[k]).getHexString(), tl = tlFigure(walk, hx);
+        const lit = new THREE.MeshStandardMaterial({ map: tl, emissive: 0xffffff, emissiveMap: tl, emissiveIntensity: 1.5, roughness: 0.35 }), dim = new THREE.MeshStandardMaterial({ map: tlFigure(walk, '#3a3c40'), roughness: 0.35 });
+        const m = o(new THREE.PlaneGeometry(0.27, 0.27).translate(0, y + s / 2, 0.362), dim); lamps.push([m, lit, dim, k]);
+        o(new THREE.BoxGeometry(s + 0.01, 0.012, 0.16).translate(0, y + s - 0.004, 0.44), dk); o(new THREE.BoxGeometry(0.012, s * 0.55, 0.16).translate(-s / 2, y + s * 0.72, 0.44), dk); o(new THREE.BoxGeometry(0.012, s * 0.55, 0.16).translate(s / 2, y + s * 0.72, 0.44), dk); }); // the hood over each lamp
+      if (st === 'pedcd') { const y = yB(2); box(y); const m = o(new THREE.PlaneGeometry(0.27, 0.27).translate(0, y + s / 2, 0.362), new THREE.MeshStandardMaterial({ map: tlDigits(null, '#000'), roughness: 0.35 }));
+        cds.push((n) => { const t = tlDigits(n, '#22d36b'); m.material = n == null ? new THREE.MeshStandardMaterial({ map: t, roughness: 0.35 }) : new THREE.MeshStandardMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 1.4, roughness: 0.35 }); }); } };
+    const near = new THREE.Group(); near.position.set(0, 0, cz); near.rotation.y = Math.PI; group.add(near); pole(near); // this pole's lamps face away, across the road
+    const by = 1.1; own(new RoundedBoxGeometry(0.12, 0.2, 0.08, 2, 0.012).translate(0, by, cz + 0.1), new THREE.MeshStandardMaterial({ color: 0xf2c200, roughness: 0.5 })); own(new THREE.CylinderGeometry(0.025, 0.025, 0.012, 24).rotateX(Math.PI / 2).translate(0, by - 0.03, cz + 0.146), dk); // the push-button box, on the side toward the person
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) own(new THREE.SphereGeometry(0.0035, 8, 6).translate(-0.012 + i * 0.012, by + 0.05 + j * 0.012, cz + 0.141), dk); // braille on its face
     group.userData.ctrlPt = new V3(0, by - 0.03, cz + 0.153);
-    if (dv('xwalk') !== 'off') crosswalk(own, 0.6, 7.6, cz - 2.6, 4);
+    if (dv('xwalk') !== 'off') {
+      const zk = cz - 0.45, RW = 7, zf = zk - RW, xa = -4.1, xb = 0.1; crossZ(own, xa, xb, zk, zf);
+      const far = new THREE.Group(); far.position.set(xb + 0.15, 0, zf - 0.45); group.add(far); pole(far); // the far pole, facing the person
+      const L = xb - xa + 0.6, xm = (xa + xb) / 2;
+      const dotT = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.fillStyle = '#e8b400'; g.fillRect(0, 0, 64, 64); g.fillStyle = '#ffd21a'; g.beginPath(); g.arc(32, 32, 13, 0, Math.PI * 2); g.fill(); g.strokeStyle = 'rgba(0,0,0,0.25)'; g.lineWidth = 2; g.stroke(); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(L / 0.075, 0.3 / 0.075); return t; })();
+      const tac = new THREE.MeshStandardMaterial({ map: dotT, roughness: 0.8 }), bolM = new THREE.MeshStandardMaterial({ color: 0x3c4148, roughness: 0.5, metalness: 0.3 }), refl = new THREE.MeshStandardMaterial({ color: 0xffc400, emissive: 0x3a2c00, roughness: 0.3 });
+      for (const [zEdge, sg] of [[zk, 1], [zf, -1]]) { // each kerb: the LED strip at its edge, the tactile band behind it, bollards on the band's line
+        own(new THREE.BoxGeometry(L, 0.006, 0.13).translate(xm, 0.028, zEdge + sg * 0.075), dk);
+        for (const k of ['red', 'green']) { const col = k === 'green' ? 0x2fe0c8 : TL_COL.red, m = own(new THREE.BoxGeometry(L - 0.04, 0.004, 0.08).translate(xm, 0.032, zEdge + sg * 0.075), glowM(col, 2.4)); m.visible = false; lamps.push([m, glowM(col, 2.4), glowM(col, 2.4), k, true]); }
+        own(new THREE.BoxGeometry(L, 0.006, 0.3).translate(xm, 0.003, zEdge + sg * 0.33), tac);
+        for (let x = xa + 0.1; x <= xb - 0.9; x += 1.3) { const z = zEdge + sg * 0.62; own(new THREE.CylinderGeometry(0.1, 0.12, 0.03, 24).translate(x, 0.015, z), bolM); own(new THREE.CylinderGeometry(0.055, 0.065, 0.82, 24).translate(x, 0.44, z), bolM); own(new THREE.SphereGeometry(0.055, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2).translate(x, 0.85, z), bolM);
+          for (const yy of [0.68, 0.75]) own(new THREE.CylinderGeometry(0.058, 0.058, 0.035, 24).translate(x, yy, z), refl); } } // bollards with two reflective bands
+    }
+    cd = (n) => cds.forEach((f) => f(n));
   } else {
     const px = W / 2 - 0.25, ay = H - 0.55, ax0 = px, ax1 = -W / 2 + 0.2; // the pole at the kerb (right), the arm out over the road to the left
     own(new THREE.CylinderGeometry(0.12, 0.17, H, 24).translate(px, H / 2, cz), pm); own(new THREE.CylinderGeometry(0.28, 0.3, 0.12, 24).translate(px, 0.06, cz), pm); own(new THREE.CylinderGeometry(0.13, 0.13, 0.04, 24).translate(px, H + 0.02, cz), pm); // the pole, its base flange, its cap
@@ -399,9 +427,13 @@ function trafficGeo(group, W, D, H) {
     own(new THREE.CylinderGeometry(0.06, 0.09, ax0 - ax1, 20).rotateZ(Math.PI / 2).translate((ax0 + ax1) / 2, ay, cz), pm); // the mast arm
     own(rodGeo(new V3(px, ay - 1.2, cz), new V3(px - 2.2, ay - 0.02, cz), 0.035), pm); // its brace
     own(new RoundedBoxGeometry(0.36, 0.5, 0.36, 3, 0.03).translate(px, ay, cz), pm); // the clamp where it meets the pole
-    if (st === 'digital') { const bar = new THREE.MeshStandardMaterial({ color: 0x202124, roughness: 0.5 }); own(new RoundedBoxGeometry(ax0 - ax1 - 0.4, 0.09, 0.07, 2, 0.02).translate((ax0 + ax1) / 2 - 0.1, ay - 0.13, cz + 0.07), bar); // the LED bar housing under the arm
-      for (const k of ['red', 'green']) { const m = own(new THREE.BoxGeometry(ax0 - ax1 - 0.5, 0.05, 0.01).translate((ax0 + ax1) / 2 - 0.1, ay - 0.13, cz + 0.108), off(TL_COL[k])); m.visible = false; lamps.push([m, glowM(TL_COL[k], 2.2), off(TL_COL[k]), k, true]); }
-      own(new THREE.BoxGeometry(ax0 - ax1 - 0.5, 0.05, 0.01).translate((ax0 + ax1) / 2 - 0.1, ay - 0.13, cz + 0.106), new THREE.MeshStandardMaterial({ color: 0x0e0f11, roughness: 0.4 })); } // its diffuser, dark when off
+    if (st === 'digital') { // the digital signal: a tall LED bar along the arm's face in segments, lit in the signal's colour, and a matching bar up the pole's face
+      const bar = new THREE.MeshStandardMaterial({ color: 0x202124, roughness: 0.5 }), bl = ax0 - ax1 - 0.55, bx = (ax0 + ax1) / 2 - 0.08, bh = 0.2, by0 = ay, bz = cz + 0.11, nS = 5, gap = 0.05, sl = (bl - 0.06 - gap * (nS - 1)) / nS;
+      own(new RoundedBoxGeometry(bl, bh, 0.1, 2, 0.02).translate(bx, by0, cz + 0.06), bar); // the housing over the arm's face
+      const pl = Math.min(1.8, ay - 2.5), py = ay - 0.5 - pl / 2; own(new RoundedBoxGeometry(0.16, pl, 0.08, 2, 0.02).translate(px, py, cz + 0.17), bar); // the pole's bar housing
+      const segs = (k) => { const col = TL_COL[k], ms = []; for (let i = 0; i < nS; i++) ms.push(new THREE.BoxGeometry(sl, bh - 0.06, 0.008).translate(bx - bl / 2 + 0.03 + sl / 2 + i * (sl + gap), by0, bz + 0.002)); for (let i = 0; i < 2; i++) ms.push(new THREE.BoxGeometry(0.1, (pl - 0.1) / 2 - 0.02, 0.008).translate(px, py - pl / 2 + 0.05 + ((pl - 0.1) / 2) * (i + 0.5), cz + 0.212)); return [mergeGeos(ms.map((g) => g.toNonIndexed())), col]; };
+      for (const k of ['red', 'amber', 'green']) { const [g, col] = segs(k), m = own(g, glowM(col, 2.6)); m.visible = false; lamps.push([m, glowM(col, 2.6), glowM(col, 2.6), k, true]); }
+      for (let i = 0; i < nS; i++) own(new THREE.BoxGeometry(sl, bh - 0.06, 0.006).translate(bx - bl / 2 + 0.03 + sl / 2 + i * (sl + gap), by0, bz - 0.002), new THREE.MeshStandardMaterial({ color: 0x0e0f11, roughness: 0.4 })); } // the diffusers, dark when off
     const r = 0.15, hw = 1.34, hh = 0.42, hz = cz + 0.18;
     for (const hx of [ax1 + 1.1, (ax0 + ax1) / 2 - 0.2]) { const hy = ay - 0.12 - hh / 2 - 0.12; // two heads hung under the arm, one at its end, one midway
       own(new RoundedBoxGeometry(hw, hh, 0.26, 3, 0.04).translate(hx, hy, hz), dk); for (const s of [-0.4, 0.4]) own(new RoundedBoxGeometry(0.06, 0.22, 0.06, 2, 0.01).translate(hx + s, ay - 0.15, cz + 0.08), dk); // the housing, its hangers
@@ -412,7 +444,7 @@ function trafficGeo(group, W, D, H) {
     if (dv('xwalk') !== 'off') crosswalk(own, px - 0.5, ax1 - 0.6, cz + 3.2, 4);
   }
   const ped = st === 'ped' || st === 'pedcd';
-  const show = (state, n) => { for (const [m, lit, dim, k, bar] of lamps) { if (bar) { m.visible = k === (state === 'red' || state === 'amber' ? 'red' : 'green'); m.material = lit; continue; } const on = k === state || (state === 'left' && k === 'red'); m.material = on ? lit : dim; } if (cd) cd(state === 'green' ? (n == null ? 15 : n) : null); };
+  const show = (state, n) => { for (const [m, lit, dim, k, bar] of lamps) { if (bar) { m.visible = k === (state === 'left' ? 'red' : ped && state === 'amber' ? 'red' : state); m.material = lit; continue; } const on = k === state || (state === 'left' && k === 'red'); m.material = on ? lit : dim; } if (cd) cd(state === 'green' ? (n == null ? 15 : n) : null); };
   const base = ped ? dv('lamp') || 'red' : dv('vlamp') || 'red', seq = ped ? null : ['green', 'amber', 'red', 'left'];
   show(base);
   group.userData.canopy = { set: (e) => { if (e <= 0.001) { show(base); return; }

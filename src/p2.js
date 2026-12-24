@@ -457,6 +457,9 @@ const PRESETS = {
   sushi: FURN({ name: '회전초밥 카운터', en: 'Conveyor sushi counter', shape: 'desk', style: 'dining', w: 2400, d: 900, h: 750, posture: 'sit' }),
   dining: FURN({ name: '식탁', en: 'Dining table', shape: 'desk', style: 'dining', w: 1400, d: 800, h: 740, posture: 'sit' }),
   coffeeR: FURN({ name: '원형 거실 테이블 (다리형)', en: 'Round coffee table (legs)', shape: 'desk', style: 'coffee', w: 800, d: 800, h: 350, posture: 'sit' }),
+  cafeLR: FURN({ name: '낮은 카페 테이블 (원형)', en: 'Low cafe table (round)', shape: 'desk', style: 'coffee', w: 500, d: 500, h: 450, posture: 'sit' }), // a low round table at a cafe bench: a pedestal on a round foot
+  cafeLS: FURN({ name: '낮은 카페 테이블 (사각 블록)', en: 'Low cafe table (square block)', shape: 'desk', style: 'coffee', w: 450, d: 450, h: 420, posture: 'sit' }), // a squared block open front and back, as cast in concrete
+  cafeLW: FURN({ name: '낮은 카페 테이블 (와이어)', en: 'Low cafe table (wire frame)', shape: 'desk', style: 'coffee', w: 650, d: 450, h: 400, posture: 'sit' }), // a slab on a thin bent-wire frame, as on a terrace
   coffeeD: FURN({ name: '원형 거실 테이블 (드럼형)', en: 'Round coffee table (drum)', shape: 'desk', style: 'coffee', w: 900, d: 900, h: 330, posture: 'sit' }),
   cafeR: FURN({ name: '카페 테이블 (원형)', en: 'Cafe table (round)', shape: 'desk', style: 'dining', w: 600, d: 600, h: 720, posture: 'sit' }),
   cafeS: FURN({ name: '카페 테이블 (사각)', en: 'Cafe table (square)', shape: 'desk', style: 'dining', w: 600, d: 600, h: 730, posture: 'sit' }),
@@ -1031,7 +1034,7 @@ const FAMILIES = {
   jerry: { ko: '말통', en: 'Jerry can', last: 'jerry20', sizes: [['jerry5', '5L', '5 L'], ['jerry10', '10L', '10 L'], ['jerry20', '20L', '20 L']] },
   dryrack: { ko: '빨래건조대', en: 'Clothes drying rack', sizes: [['dryrackW', '빨래건조대', 'Drying rack'], ['dryrackL', '빨랫줄', 'Clothesline']] },
   coffeeT: { ko: '거실 테이블', en: 'Coffee table', sizes: [['living', '사각 수납형', 'Lift-top'], ['coffeeR', '원형 다리', 'Round, legs'], ['coffeeD', '원형 드럼', 'Round, drum']] },
-  cafeT: { ko: '카페 테이블', en: 'Cafe table', sizes: [['cafeR', '원형 튤립', 'Round tulip'], ['cafeS', '사각', 'Square'], ['cafeB', '비스트로', 'Bistro']] },
+  cafeT: { ko: '카페 테이블', en: 'Cafe table', sizes: [['cafeR', '원형 튤립', 'Round tulip'], ['cafeS', '사각', 'Square'], ['cafeLR', '낮은 원형', 'Low round'], ['cafeLS', '낮은 사각 블록', 'Low block'], ['cafeLW', '낮은 와이어', 'Low wire'], ['cafeB', '비스트로', 'Bistro']] },
   tvstand: { ko: 'TV장', en: 'TV stand', sizes: [['tvsL', '1800 로우', '1800 low'], ['tvsM', '1500', '1500'], ['tvsS', '1200', '1200']] },
   packpouch: { ko: '포장 파우치', en: 'Packaging pouch', sizes: [['pchFlat', '롤 파우치', 'Flat sachet'], ['pchStick', '스틱', 'Stick'], ['dripbag', '스탠딩', 'Stand-up'], ['pchSpout', '스파우트', 'Spout'], ['pchGusset', '사이드 거셋', 'Side gusset']] },
   mower: { ko: '잔디깎는 기계', en: 'Lawn mower', sizes: [['mowerG', '엔진식', 'Petrol'], ['mowerE', '충전식', 'Cordless'], ['mowerR', '수동 릴', 'Manual reel']] },
@@ -1193,7 +1196,7 @@ const S = {
   A: null, E: null, plan: null, handRest: null, pressLocal: null, cupLocal: null,
 };
 const isFurniture = () => S.source === 'box' && (S.shape === 'desk' || S.shape === 'chair');
-const ROUND_COFFEE = /^(coffeeR|coffeeD)/; // the round low coffee tables: a fixed top, no lift-up
+const ROUND_COFFEE = /^(coffeeR|coffeeD|cafeL)/; // the round low coffee tables: a fixed top, no lift-up
 const liftTop = () => furn() === 'coffee' && !ROUND_COFFEE.test(S.pkey || '');
 const furn = () => (isFurniture() ? S.style || (S.shape === 'desk' ? 'desk' : 'chair') : null); // which kind of furniture
 const propKind = () => (S.source === 'box' && S.look === 'pillow' ? 'sofa' : S.source === 'box' && S.look === 'piano' ? 'pbench' : null) || ({ desk: 'office', standing: 'office', dining: 'chair', bar: 'stool', coffee: 'sofa' })[furn()] || (S.place === 'desk' && !isFurniture() ? 'office' : 'chair');
