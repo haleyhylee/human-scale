@@ -120,14 +120,14 @@ function eblGeo(group, W, D, H) {
   const pts = [[W / 2 - 0.12, t + 0.008, -0.025], [W / 2 - 0.05, 0.01, 0.12], [W / 2 + 0.05, 0.008, 0.28], [W / 2 + 0.12, 0.008, 0.32]].map(([x, y, z]) => new V3(x, y, z));
   if (S.style !== 'water') own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 30, 0.003, 6), new THREE.MeshStandardMaterial({ color: 0xeeeeea, roughness: 0.6 }));
   if (S.style === 'water') { // hot-water mat: a small boiler at the foot of the bed, two hoses into the pad
-    const bw = 0.17, bd = 0.33, bh = 0.24, bx = W / 2 + 0.06 + bw / 2, bz = 0.24, wht = new THREE.MeshStandardMaterial({ color: 0xf2f2ee, roughness: 0.4 }), dk = new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.4 });
+    const bw = 0.193, bd = 0.218, bh = 0.17, bx = W / 2 + 0.06 + bw / 2, bz = 0.18, /* boiler 193 x 218 x 170 mm, as a single mat's listed spec */ wht = new THREE.MeshStandardMaterial({ color: 0xf2f2ee, roughness: 0.4 }), dk = new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.4 });
     own(new RoundedBoxGeometry(bw, bh, bd, 4, 0.03).translate(bx, bh / 2 + 0.006, bz), wht); own(new RoundedBoxGeometry(bw * 0.86, 0.006, bd * 0.86, 2, 0.002).translate(bx, 0.003, bz), dk); // the boiler on its foot
-    own(new RoundedBoxGeometry(bw * 0.7, 0.012, 0.09, 2, 0.005).translate(bx, bh + 0.006, bz + 0.07), new THREE.MeshStandardMaterial({ color: 0x8fb8d0, roughness: 0.15, transparent: true, opacity: 0.7 })); // the water tank lid
-    own(new RoundedBoxGeometry(bw * 0.62, 0.004, 0.08, 2, 0.002).translate(bx, bh + 0.007, bz - 0.07), dk); // the display panel
-    own(new THREE.BoxGeometry(0.03, 0.001, 0.014).translate(bx, bh + 0.0095, bz - 0.07), glowM(0xff6a2a, 1.2));
+    own(new RoundedBoxGeometry(bw * 0.7, 0.012, 0.08, 2, 0.005).translate(bx, bh + 0.006, bz + 0.05), new THREE.MeshStandardMaterial({ color: 0x8fb8d0, roughness: 0.15, transparent: true, opacity: 0.7 })); // the water tank lid
+    own(new RoundedBoxGeometry(bw * 0.62, 0.004, 0.07, 2, 0.002).translate(bx, bh + 0.007, bz - 0.055), dk); // the display panel
+    own(new THREE.BoxGeometry(0.03, 0.001, 0.014).translate(bx, bh + 0.0095, bz - 0.055), glowM(0xff6a2a, 1.2));
     for (const [k, dz] of [[0, -0.012], [1, 0.012]]) { const p0 = new V3(W / 2 - 0.06, t * 0.5, -0.02 + dz), p1 = new V3(W / 2 + 0.03, 0.012, 0.06 + dz), p2 = new V3(bx - bw / 2 + 0.01, 0.05, bz - 0.06 + dz * 2); own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([p0, p1, p2]), 24, 0.0055, 8), new THREE.MeshStandardMaterial({ color: k ? 0xe8e8e4 : 0xd8dde2, roughness: 0.5 })); } // the supply and return hoses
     own(new RoundedBoxGeometry(0.06, t * 1.1, 0.05, 2, 0.006).translate(W / 2 - 0.06, t * 0.55, -0.02), wht); // the hose port on the pad
-    group.userData.ctrlPt = new V3(bx, bh + 0.01, bz - 0.07); return;
+    group.userData.ctrlPt = new V3(bx, bh + 0.01, bz - 0.055); return;
   }
   const c = new V3(W / 2 + 0.16, 0.014, 0.34); own(new RoundedBoxGeometry(0.075, 0.028, 0.12, 3, 0.01).translate(c.x, c.y, c.z), new THREE.MeshStandardMaterial({ color: 0xf4f4f0, roughness: 0.45 })); // the controller
   own(new THREE.CylinderGeometry(0.018, 0.018, 0.008, 24).translate(c.x, c.y + 0.016, c.z - 0.015), new THREE.MeshStandardMaterial({ color: 0x9aa0a6, roughness: 0.4 })); // its dial

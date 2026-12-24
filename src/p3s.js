@@ -205,7 +205,7 @@ DETAIL.pscreen = [MAT_ROW];
 /* a cinema screen: a stage across the front, black velour masking round a white perforated screen; the IMAX one taller (1.43:1), near the floor and gently curved */
 function cscreenGeo(group, W, D, H) {
   const own = meshIn(group), imax = S.style === 'imax', velv = new THREE.MeshStandardMaterial({ color: 0x141416, roughness: 1 }), stage = new THREE.MeshStandardMaterial({ color: 0x1d1d20, roughness: 0.9 });
-  const sd = Math.min(1.2, D - 0.3), sb = imax ? 0.45 : 1.0, sh = H - sb - (imax ? 0.35 : 0.6), sw = Math.min(W - 0.8, sh * (imax ? 1.43 : 2.39)), zb = -D + 0.15, R = imax ? W * 3 : 0;
+  const sd = Math.min(1.2, D - 0.3), sb = imax ? 0.45 : 1.0, sh = H - sb - (imax ? 0.35 : 0.6), sw = Math.min(W - 0.8, sh * (imax ? 31 / 22.4 : 2.39)) /* picture: IMAX laser in Seoul 31 x 22.4 m; a multiplex scope screen 2.39:1 */, zb = -D + 0.15, R = imax ? W * 3 : 0;
   own(new THREE.BoxGeometry(W, sb, sd).translate(0, sb / 2, -sd / 2 - 0.05), stage); own(new THREE.BoxGeometry(W, 0.02, 0.06).translate(0, sb - 0.01, -0.03), new THREE.MeshStandardMaterial({ color: 0x2a2a2e, roughness: 0.6 })); // the stage, its nosing
   for (let i = 0; i < Math.max(4, Math.round(W / 0.6)); i++) own(new THREE.BoxGeometry(0.06, 0.012, 0.012).translate(-W / 2 + (i + 0.5) * W / Math.max(4, Math.round(W / 0.6)), 0.08, 0.003), glowM(0x6aa0ff, 0.6)); // aisle lights along its foot
   own(new THREE.BoxGeometry(W, H, 0.12).translate(0, H / 2, zb - 0.08), velv); // the masking wall

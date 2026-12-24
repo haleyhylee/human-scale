@@ -6206,6 +6206,10 @@ function layoutHuman0() {
     const zHead = zPil - S.A.headH - 0.01; // the neck at the pillow's edge, the whole head on it; a body longer than the mattress keeps its head there and its feet go over the foot end (the foot rail is below the mattress top), as a tall sleeper lies
     human.position.set((b.mx || 0) * k, b.top * k - 0.02 - bx.min.y, Math.max(zTop, zHead) - bx.min.z); // sunk a little into the mattress
   }
+  if (matLie()) { // on a heating mat: on the back down its middle, the head at the far end, sunk a touch into it
+    const k = S.scale, D = (S.d / 1000) * k, t = (S.h / 1000) * k; human.position.set(0, 0, 0); human.quaternion.setFromRotationMatrix(LIE_M); human.updateMatrixWorld(true);
+    const bx = lieBox(), len = bx.max.z - bx.min.z; human.position.set(-(bx.min.x + bx.max.x) / 2, t - 0.004 - bx.min.y, -D + Math.max(0.08, (D - len) / 2) - bx.min.z);
+  }
   if (typeof tentIn === 'function' && tentIn('lie')) { // in the tent: on the back on the pad, along the tent's length, the head to the left
     const k = S.scale, lay = (a) => { human.position.set(0, 0, 0); human.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeRotationY(Math.PI / 2 + a).multiply(LIE_M)); human.updateMatrixWorld(true); };
     lay(0); const L0 = lieBox(), len = L0.max.x - L0.min.x, a = tentLie(len); lay(a); S._tentFit = TENT_FIT; // longer than the tent: lain across it corner to corner, as far as the walls let
@@ -6351,7 +6355,8 @@ function hugPose() {
   return { P, arms };
 }
 const lyingOnBed = () => S.source === 'box' && (S.look === 'bed' || S.look === 'gbed' || S.look === 'stretch') && !!holder.userData.bed && !S.A.seated && S.mode === 'use';
-const lyingFlat = () => lyingOnBed() || (typeof tentIn === 'function' && tentIn('lie')); // on the back, the arms down the sides: in bed, or in the tent
+const matLie = () => S.source === 'box' && S.look === 'ebl' && S.mode === 'use' && S.place === 'floor' && !(S.A && S.A.seated); // an electric blanket or hot-water mat on the floor: lain on, on the back
+const lyingFlat = () => lyingOnBed() || matLie() || (typeof tentIn === 'function' && tentIn('lie')); // on the back, the arms down the sides: in bed, or in the tent
 
 function layoutProduct() {
   const P = dims();
@@ -6965,7 +6970,7 @@ function planHands() {
   S.handRest = vrCtl() ? { f: [0, 1, 2, 3].map((i) => [deg(62 + 4 * i), deg(84 + 3 * i), deg(52)]), tm: new V3(0.2, 0.7, -0.7).normalize(), tq: new V3(0.6, 0, 0.8).normalize(), t: [deg(14), deg(18)] } : A.seated ? flatPose() : restPose(); // VR controllers in both fists;
   if (false) S.handRest = A.seated ? flatPose() : restPose(); // seated, the hands lie flat on the thighs (or on the beanbag)
   S.plan = null;
-  if (typeof sunLie === 'function' && (sunLie() || tentIn('lie'))) return; // lying back on a lounger or a motion bed, or in a tent: the hands rest on the body, nothing to press
+  if (typeof sunLie === 'function' && (sunLie() || tentIn('lie') || matLie())) return; // lying back on a lounger or a motion bed, or in a tent: the hands rest on the body, nothing to press
   if (S.source === 'box' && S.look === 'loft' && S.A.seated) return;
   if (S.source === 'box' && S.look === 'armrest' && S.A.seated) { // the forearm laid in the cradle, the hand flat on the desk just past the edge, where a narrow desk runs out
     if (holder.userData.mouseBody) { S.plan = mouseGrip(S.A.hd); return; } /* the hand on the mouse just past the desk's edge */ product.updateMatrixWorld(true); S.plan = { kind: 'flat', hp: flatPose() }; S.pressLocal = human.worldToLocal(holder.localToWorld(new V3(S.w / 1000 * 0.05, 0, -0.085))); return; }
