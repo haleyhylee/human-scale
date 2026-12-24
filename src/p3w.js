@@ -137,3 +137,133 @@ DETAIL.gifttower = [{ k: 'rib', ko: '리본', en: 'Ribbon', opts: [['red', '빨�
 
 NEWK.add('froll'); NEWK.add('towel'); NEWK.add('xtree'); NEWK.add('gifttower');
 Object.assign(NEWGEO, { froll: frollGeo, towel: towelGeo, xtree: xtreeGeo, gifttower: gifttowerGeo });
+
+/* a commercial power tower (gym): square 80 mm uprights on a wide base with rubber feet, a multi-grip pull-up head (straight bar, angled ends, neutral handles),
+   padded forearm rests with grips for knee raises, a tall back pad, dip handles below, a step for getting up */
+function pullup2Geo(group, W, D, H) {
+  const own = meshIn(group), rb = pRB(own), cz = -D * 0.62, px = W / 2 - 0.06, t = 0.08, steel = frameMat(new THREE.MeshStandardMaterial({ color: 0x1e1f21, roughness: 0.4, metalness: 0.55 })), grip = new THREE.MeshStandardMaterial({ color: 0x111112, roughness: 0.9 }), rub = new THREE.MeshStandardMaterial({ color: 0x0c0c0d, roughness: 0.95 }), chrome = new THREE.MeshStandardMaterial({ color: 0xd6d8da, metalness: 0.9, roughness: 0.2 });
+  const rod = (a, b, r, m = steel) => own(cylAt(a, b, r, r, 14), m);
+  for (const s of [-1, 1]) { const x = s * px;
+    rb(t, 0.06, D, x, 0.04, -D / 2, steel, 0.01); for (const z of [-0.06, -D + 0.06]) rb(t + 0.03, 0.02, 0.12, x, 0.01, z, rub, 0.005); // the base rails, rubber feet
+    rb(t, H - 0.07, t, x, 0.07 + (H - 0.07) / 2, cz, steel, 0.008); rod(new V3(x, 0.07, -0.12), new V3(x, H * 0.42, cz + 0.04), 0.03); rod(new V3(x, 0.07, -D + 0.12), new V3(x, H * 0.36, cz - 0.04), 0.03); // the upright, braces front and back
+    rb(t * 0.9, t * 0.9, 0.5, x, H - 0.04, cz + 0.21, steel, 0.008); // the top arms reaching forward
+    rod(new V3(x, H - 0.04, cz + 0.42), new V3(s * (px + 0.06), H + 0.02, cz + 0.6), 0.016); own(new THREE.CylinderGeometry(0.018, 0.018, 0.14, 16).rotateX(Math.PI / 2 - 0.3).translate(s * (px + 0.05), H + 0.01, cz + 0.56), grip); // the angled wide grips
+    rod(new V3(s * 0.22, H - 0.04, cz + 0.4), new V3(s * 0.22, H - 0.18, cz + 0.4), 0.016); own(new THREE.CylinderGeometry(0.018, 0.018, 0.13, 16).rotateX(Math.PI / 2).translate(s * 0.22, H - 0.2, cz + 0.4), grip); // the neutral handles hanging under
+    const ay = 1.25; rb(0.1, 0.06, 0.42, s * (px - 0.08), ay, cz + 0.24, mats.foam, 0.025); rb(0.06, 0.08, 0.42, s * (px - 0.02), ay - 0.06, cz + 0.24, steel, 0.008); // the forearm rests on their arms
+    rod(new V3(s * (px - 0.08), ay - 0.02, cz + 0.45), new V3(s * (px - 0.08), ay + 0.1, cz + 0.5), 0.018, grip); // their grips
+    rod(new V3(x, 1.0, cz + 0.03), new V3(s * (px - 0.06), 1.0, cz + 0.4), 0.02); own(new THREE.CylinderGeometry(0.02, 0.02, 0.16, 16).rotateX(Math.PI / 2).translate(s * (px - 0.06), 1.0, cz + 0.36), grip); // the dip handles
+    for (const y of [0.55, 0.85]) own(new THREE.CylinderGeometry(0.012, 0.012, 0.08, 10).rotateZ(Math.PI / 2).translate(x + s * 0.06, y, cz), chrome); } // pegs
+  rb(2 * px, t * 0.9, t * 0.9, 0, H - 0.04, cz + 0.42, steel, 0.008); rb(2 * px, t * 0.8, t * 0.8, 0, H - 0.04, cz, steel, 0.008); // the front and back top rails
+  own(new THREE.CylinderGeometry(0.016, 0.016, 2 * px, 20).rotateZ(Math.PI / 2).translate(0, H + 0.04, cz + 0.42), chrome); for (const s of [-1, 1]) { rod(new V3(s * px * 0.9, H, cz + 0.42), new V3(s * px * 0.9, H + 0.04, cz + 0.42), 0.014); own(new THREE.CylinderGeometry(0.018, 0.018, 0.34, 16).rotateZ(Math.PI / 2).translate(s * (px - 0.32), H + 0.04, cz + 0.42), grip); } // the straight bar over the front, its grips
+  rb(2 * px - t, 0.05, 0.05, 0, 0.6, cz, steel, 0.006); rb(0.36, 0.95, 0.08, 0, 1.05, cz + 0.06, mats.foam, 0.03); rb(0.3, 0.9, 0.03, 0, 1.05, cz + 0.005, steel, 0.008); // the back pad on its plate
+  rb(0.5, 0.04, 0.28, 0, 0.22, cz + 0.22, steel, 0.008); for (let i = 0; i < 6; i++) own(new THREE.BoxGeometry(0.46, 0.003, 0.012).translate(0, 0.241, cz + 0.11 + i * 0.044), grip); rod(new V3(0, 0.07, cz + 0.1), new V3(0, 0.2, cz + 0.18), 0.022); // the step, its tread
+  group.userData.ctrlPt = new V3(0, H + 0.04, cz + 0.42);
+}
+NEWGEO.pullup = pullup2Geo;
+
+/* a multi-gym (home gym): a weight stack in a tall guarded tower, a top boom with the lat-pulldown bar on its cable, a padded seat and back,
+   the chest-press / pec-deck arms either side swinging from above the back, the leg-extension rollers at the seat's front, a foot plate and the base */
+function mgymGeo(group, W, D, H) {
+  const own = meshIn(group), rb = pRB(own), steel = frameMat(new THREE.MeshStandardMaterial({ color: 0x1c1d1f, roughness: 0.45, metalness: 0.5 })), blk = new THREE.MeshStandardMaterial({ color: 0x121213, roughness: 0.6 }), chrome = new THREE.MeshStandardMaterial({ color: 0xd6d8da, metalness: 0.9, roughness: 0.2 }), cab = new THREE.MeshStandardMaterial({ color: 0x0d0d0e, roughness: 0.5 }), grip = new THREE.MeshStandardMaterial({ color: 0x111112, roughness: 0.9 });
+  const rod = (a, b, r, m = steel) => own(cylAt(a, b, r, r, 14), m), t = 0.07;
+  const sx = W / 2 - 0.22, sz = -D + 0.18, seatZ = -D * 0.5, seatY = 0.46, backZ = seatZ - 0.24;
+  rb(0.08, 0.05, D - 0.1, -W / 2 + 0.25, 0.025, -D / 2, steel, 0.008); rb(W - 0.2, 0.05, 0.08, 0, 0.025, sz, steel, 0.008); rb(0.08, 0.05, 0.7, sx, 0.025, sz + 0.3, steel, 0.008); // the base
+  { const y0 = 0.08, sh = 1.1; for (const d of [-0.12, 0.12]) rod(new V3(sx + d, y0, sz), new V3(sx + d, y0 + sh + 0.25, sz), 0.012, chrome); // the stack's guide rods
+    for (let i = 0; i < 14; i++) rb(0.26, 0.05, 0.14, sx, y0 + 0.03 + i * 0.054, sz, blk, 0.004); rb(0.27, 0.06, 0.15, sx, y0 + 0.8, sz, steel, 0.005); own(new THREE.CylinderGeometry(0.008, 0.008, 0.85, 8).translate(sx, y0 + 0.42, sz + 0.075), chrome); // the plates, the top plate, the selector pin's rod
+    for (const s of [-1, 1]) rb(t, H - 0.05, t, sx + s * 0.2, (H + 0.05) / 2, sz, steel, 0.008); rb(0.48, 0.9, 0.012, sx, 0.6, sz + 0.1, new THREE.MeshStandardMaterial({ color: 0x000000, transparent: true, opacity: 0.35 }), 0.004); // the tower posts, a smoked guard over the stack
+    rb(t, t, 0.2, sx - 0.2, H - 0.035, sz, steel, 0.008); }
+  const bz = seatZ - 0.05; rb(t, t, Math.abs(bz - sz) + 0.1, sx - 0.2, H - 0.1, (sz + bz) / 2, steel, 0.008); rb(sx - 0.2 + 0.05, t, t, (sx - 0.2) / 2 - 0.02, H - 0.1, bz, steel, 0.008); // the top boom, out over the seat
+  own(new THREE.TorusGeometry(0.05, 0.012, 8, 20).rotateY(Math.PI / 2).translate(0, H - 0.17, bz), steel); rod(new V3(0, H - 0.2, bz), new V3(0, H - 0.42, bz), 0.003, cab); // the pulley, the cable
+  { const by = H - 0.44, pts = [-0.62, -0.5, -0.2, 0.2, 0.5, 0.62].map((x) => new V3(x, by + (Math.abs(x) > 0.45 ? -0.08 * (Math.abs(x) - 0.45) / 0.17 + 0.04 : 0), bz)); for (let i = 0; i < pts.length - 1; i++) rod(pts[i], pts[i + 1], 0.013, chrome); for (const s of [-1, 1]) rod(new V3(s * 0.5, by + 0.04, bz), new V3(s * 0.62, by - 0.04, bz), 0.018, grip); } // the lat bar, bent down at its ends, its grips
+  rb(0.08, seatY - 0.08, 0.08, 0, (seatY - 0.08) / 2 + 0.05, seatZ, steel, 0.008); rb(0.1, 0.06, D * 0.42, 0, 0.08, seatZ + 0.02, steel, 0.008); // the seat post, the front rail
+  rb(0.36, 0.08, 0.34, 0, seatY, seatZ, mats.foam, 0.03); rb(0.32, 0.65, 0.08, 0, seatY + 0.42, backZ, mats.foam, 0.03); rb(0.06, 1.3, 0.06, 0, 0.7, backZ - 0.07, steel, 0.008); // the seat, the back pad, the back's upright
+  { const py = seatY + 1.0; rb(0.7, t, t, 0, py, backZ - 0.07, steel, 0.008); for (const s of [-1, 1]) { const p0 = new V3(s * 0.32, py, backZ - 0.05), p1 = new V3(s * 0.4, py - 0.05, seatZ - 0.05), p2 = new V3(s * 0.34, seatY + 0.6, seatZ + 0.25); rod(p0, p1, 0.024); rod(p1, p2, 0.024); own(new THREE.CylinderGeometry(0.02, 0.02, 0.15, 16).translate(p2.x, p2.y - 0.07, p2.z), grip); rb(0.08, 0.3, 0.08, s * 0.38, py - 0.25, seatZ + 0.02, mats.foam, 0.03); } } // the press arms from their pivots, the vertical grips, the pec pads
+  { const lz = seatZ + 0.22; rod(new V3(0, seatY - 0.04, seatZ + 0.16), new V3(0, 0.25, lz + 0.05), 0.022); for (const [y, z] of [[seatY + 0.02, seatZ + 0.22], [0.2, lz + 0.08]]) { own(new THREE.CylinderGeometry(0.012, 0.012, 0.5, 12).rotateZ(Math.PI / 2).translate(0, y, z), chrome); for (const s of [-1, 1]) own(new THREE.CylinderGeometry(0.06, 0.06, 0.2, 24).rotateZ(Math.PI / 2).translate(s * 0.13, y, z), mats.foam); } } // the leg-extension lever, its rollers
+  rb(0.4, 0.02, 0.18, 0, 0.06, seatZ + 0.52, blk, 0.006); // the foot plate
+  rod(new V3(sx - 0.2, 0.25, sz), new V3(0.05, 0.12, seatZ + 0.22), 0.003, cab); own(new THREE.TorusGeometry(0.04, 0.01, 8, 16).translate(sx - 0.2, 0.25, sz + 0.05), steel); // the low cable to the leg lever
+  group.userData.ctrlPt = new V3(0, H - 0.44, bz);
+}
+DETAIL.mgym = [FRAME_ROW('same', 'def')];
+
+/* a plate-loaded hack squat: a base frame, rails at 45° with the sled riding on them (a back pad, shoulder pads, handles), an angled foot plate at the foot,
+   the rear A-frame with weight horns, the sled's plate horns, safety stops */
+function hackGeo(group, W, D, H) {
+  const own = meshIn(group), rb = pRB(own), steel = frameMat(new THREE.MeshStandardMaterial({ color: 0x1c1d1f, roughness: 0.45, metalness: 0.5 })), chrome = new THREE.MeshStandardMaterial({ color: 0xd6d8da, metalness: 0.9, roughness: 0.2 }), grip = new THREE.MeshStandardMaterial({ color: 0x111112, roughness: 0.9 }), blk = new THREE.MeshStandardMaterial({ color: 0x141415, roughness: 0.7 });
+  const rod = (a, b, r, m = steel) => own(cylAt(a, b, r, r, 16), m), t = 0.07, hx = W / 2 - 0.08, rx = 0.2;
+  for (const s of [-1, 1]) rb(t, t, D - 0.05, s * hx, t / 2, -D / 2, steel, 0.008); for (const z of [-0.12, -D + 0.12, -D * 0.5]) rb(2 * hx + t, t, t, 0, t / 2, z, steel, 0.008); // the base
+  const fz = -0.42, fy = 0.2; // the foot plate: tilted back, its face up and toward the rails
+  { const g = new THREE.Group(); g.position.set(0, fy, fz); g.rotation.x = 0.35; group.add(g); const o = meshIn(g); o(new RoundedBoxGeometry(0.75, 0.04, 0.6, 2, 0.01), blk); for (let i = 0; i < 9; i++) o(new THREE.BoxGeometry(0.72, 0.004, 0.012).translate(0, 0.022, -0.26 + i * 0.065), steel); }
+  for (const s of [-1, 1]) rod(new V3(s * 0.3, 0.06, fz + 0.15), new V3(s * 0.3, fy - 0.02, fz + 0.05), 0.025); rb(0.75, t, t, 0, 0.06, fz - 0.2, steel, 0.008); rod(new V3(0, 0.06, fz - 0.2), new V3(0, fy - 0.05, fz - 0.15), 0.025);
+  const a0 = new V3(0, 0.22, fz - 0.42), a1 = new V3(0, H - 0.05, -D + 0.25), dir = a1.clone().sub(a0).normalize(), nrm = new V3(0, dir.z, -dir.y).multiplyScalar(-1); // the rails and the sled's face
+  for (const s of [-1, 1]) { const o0 = a0.clone().setX(s * rx), o1 = a1.clone().setX(s * rx); rod(o0, o1, 0.025, chrome); for (const [p, q] of [[o0, new V3(s * rx, 0.06, o0.z)], [o1, new V3(s * hx, 0.06, o1.z + 0.15)], [o1, new V3(s * hx, 0.06, -D + 0.12)]]) rod(p, q, 0.035); } // the rails, their posts and the rear A-frame
+  for (const s of [-1, 1]) for (const y of [0.55, 0.95]) rod(new V3(s * hx, y, -D + 0.18 + (0.95 - y) * 0.05), new V3(s * (hx + 0.2), y, -D + 0.18 + (0.95 - y) * 0.05), 0.025, chrome); // the plate horns on the back
+  const sc = a0.clone().addScaledVector(dir, 0.6); // the sled, a little up the rails
+  { const g = new THREE.Group(); g.position.copy(sc); g.quaternion.setFromUnitVectors(new V3(0, 1, 0), dir); group.add(g); const o = meshIn(g), r2 = pRB(o);
+    for (const s of [-1, 1]) r2(0.07, 0.6, 0.07, s * rx, 0, 0, steel, 0.008); r2(0.5, 0.6, 0.03, 0, 0, 0.05, steel, 0.008); // the carriages on the rails, the plate between
+    r2(0.42, 0.62, 0.08, 0, 0, 0.11, mats.foam, 0.03); // the back pad
+    for (const s of [-1, 1]) { r2(0.1, 0.12, 0.2, s * 0.17, 0.34, 0.17, mats.foam, 0.04); o(new THREE.CylinderGeometry(0.018, 0.018, 0.14, 14).rotateX(Math.PI / 2).translate(s * 0.32, 0.2, 0.15), grip); o(cylAt(new V3(s * 0.21, 0.2, 0.05), new V3(s * 0.32, 0.2, 0.09), 0.016, 0.016, 12), steel); o(cylAt(new V3(s * 0.22, -0.2, 0.0), new V3(s * 0.45, -0.2, 0.0), 0.025, 0.025, 14), chrome); } } // shoulder pads, handles, the sled's plate horns
+  for (const s of [-1, 1]) rb(0.06, 0.06, 0.06, s * rx, a0.y + dir.y * 0.25, a0.z + dir.z * 0.25, new THREE.MeshStandardMaterial({ color: 0xd8262c, roughness: 0.5 }), 0.01); // the low safety stops
+  void nrm; group.userData.ctrlPt = sc.clone();
+}
+DETAIL.hack = [FRAME_ROW('same', 'def')];
+
+/* a trampoline: a steel frame (round or square) on legs, the black jumping mat on springs under a padded cover; the large ones on W legs with a
+   safety net on padded poles; the small fitness one on short legs with a hand bar */
+function trampGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, st = S.style || 'SR', big = st[0] === 'L', sq = st[1] === 'S', steel = frameMat(new THREE.MeshStandardMaterial({ color: 0x9da1a5, metalness: 0.75, roughness: 0.3 })), mat = new THREE.MeshStandardMaterial({ color: 0x151517, roughness: 0.9 }), rub = new THREE.MeshStandardMaterial({ color: 0x0c0c0d, roughness: 0.95 });
+  const ft = big ? Math.min(0.9, H * 0.35) : H, pw = big ? 0.26 : 0.14, R = Math.min(W, D) / 2, hw = W / 2, hd = D / 2, rod = (a, b, r) => own(cylAt(a, b, r, r, 12), steel);
+  const edge = (u, inset) => { if (!sq) { const a = u * Math.PI * 2; return new V3(Math.cos(a) * (R - inset), 0, cz + Math.sin(a) * (R - inset)); } const p = (u * 4) % 4, k = Math.floor(p), f = p - k, w = hw - inset, d = hd - inset; return [new V3(-w + 2 * w * f, 0, cz - d), new V3(w, 0, cz - d + 2 * d * f), new V3(w - 2 * w * f, 0, cz + d), new V3(-w, 0, cz + d - 2 * d * f)][k]; };
+  const N = 96, ring = Array.from({ length: N + 1 }, (_, i) => edge(i / N, 0.02).setY(ft - 0.03)); own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ring, true, 'catmullrom', sq ? 0.02 : 0.5), 200, big ? 0.024 : 0.016, 8, true), steel); // the frame ring
+  if (sq) { own(new THREE.BoxGeometry(W - 2 * pw, 0.006, D - 2 * pw).translate(0, ft - 0.035, cz), mat); } else own(new THREE.CircleGeometry(R - pw, 64).rotateX(-Math.PI / 2).translate(0, ft - 0.035, cz), mat); // the mat
+  { const sp = big ? 72 : 32; for (let i = 0; i < sp; i++) { const u = (i + 0.5) / sp, a = edge(u, 0.03).setY(ft - 0.035), b = edge(u, pw + 0.01).setY(ft - 0.035); own(helixGeo(a, b, big ? 0.009 : 0.006, big ? 14 : 9, 0.0018), steel); } } // the springs, seen from below
+  { const sh = new THREE.Shape(), pts = Array.from({ length: 97 }, (_, i) => edge(i / 96, -0.03)); pts.forEach((p, i) => i ? sh.lineTo(p.x, -(p.z - cz)) : sh.moveTo(p.x, -(p.z - cz))); const hole = new THREE.Path(); Array.from({ length: 97 }, (_, i) => edge(i / 96, pw - 0.01)).forEach((p, i) => i ? hole.lineTo(p.x, -(p.z - cz)) : hole.moveTo(p.x, -(p.z - cz))); sh.holes.push(hole);
+    own(new THREE.ExtrudeGeometry(sh, { depth: big ? 0.035 : 0.025, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.01, bevelSegments: 2, curveSegments: 4 }).rotateX(-Math.PI / 2).translate(0, ft - 0.02, cz), mats.foam); } // the padded cover over the springs
+  const nl = big ? (sq ? 8 : 6) : (sq ? 4 : 6);
+  for (let i = 0; i < nl; i++) { const u = (i + 0.5) / nl, top = edge(u, 0.05).setY(ft - 0.04), foot = edge(u, big ? -0.04 : 0.0).setY(0.02);
+    if (big) { const t = edge(u + 0.04, 0.0), q = edge(u - 0.04, 0.0); const L = t.setY(0.02), Rr = q.setY(0.02); rod(top.clone().setY(ft - 0.06), L, 0.022); rod(top.clone().setY(ft - 0.06), Rr, 0.022); rod(L, Rr, 0.022); } // the W legs' feet on the ground
+    else { rod(top, foot, 0.014); own(new THREE.SphereGeometry(0.022, 12, 8).scale(1, 0.6, 1).translate(foot.x, 0.013, foot.z), rub); } }
+  if (big) { const nt = H - 0.04, net = texOnce('trampNet', 128, 128, (x, w, h) => { x.clearRect(0, 0, w, h); x.strokeStyle = 'rgba(30,30,32,0.85)'; x.lineWidth = 1.2; for (let i = 0; i <= w; i += 16) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, h); x.stroke(); x.beginPath(); x.moveTo(0, i); x.lineTo(w, i); x.stroke(); } });
+    net.wrapS = net.wrapT = THREE.RepeatWrapping; const nm = new THREE.MeshStandardMaterial({ map: net, transparent: true, side: THREE.DoubleSide, depthWrite: false, roughness: 0.9 });
+    const np = sq ? 8 : 8, pole = new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.8 });
+    for (let i = 0; i < np; i++) { const u = i / np, b = edge(u, 0.04).setY(ft - 0.06), t = edge(u, 0.06).setY(nt); rod(b, b.clone().setY(ft + 0.05), 0.02); own(cylAt(b.clone().setY(ft + 0.05), t, 0.032, 0.032, 12), pole); }
+    const top = Array.from({ length: 65 }, (_, i) => edge(i / 64, 0.06).setY(nt)); own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(top, true, 'catmullrom', sq ? 0.05 : 0.5), 160, 0.012, 6, true), pole);
+    if (sq) { for (const [w, d, x, z, ry] of [[W - 0.12, 0, 0, cz - hd + 0.06, 0], [W - 0.12, 0, 0, cz + hd - 0.06, 0], [D - 0.12, 0, -hw + 0.06, cz, Math.PI / 2], [D - 0.12, 0, hw - 0.06, cz, Math.PI / 2]]) { const g = new THREE.PlaneGeometry(w, nt - ft); const tx = nm.clone(); tx.map = net.clone(); tx.map.needsUpdate = true; tx.map.repeat.set(w / 0.4, (nt - ft) / 0.4); own(g.rotateY(ry).translate(x, (nt + ft) / 2, z), tx); void d; } }
+    else { const g = new THREE.CylinderGeometry(R - 0.06, R - 0.06, nt - ft, 64, 1, true, 0.35, Math.PI * 2 - 0.7); const tx = nm.clone(); tx.map = net.clone(); tx.map.needsUpdate = true; tx.map.repeat.set(2 * Math.PI * R / 0.4, (nt - ft) / 0.4); own(g.translate(0, (nt + ft) / 2, cz), tx); } } // the net, its zipped door open toward you
+  else if (dv('tbar') !== 'off') { const b = edge(sq ? 0.125 : 0.75, 0.04).setY(ft - 0.04), hy = Math.min(1.2, ft + 0.9); const bz = b.z; for (const s of [-1, 1]) rod(new V3(s * 0.12, ft - 0.04, bz), new V3(s * 0.12, hy - 0.05, bz + 0.05), 0.014); rod(new V3(0, hy, bz + 0.06), new V3(0, hy, bz + 0.06), 0.001); own(new THREE.CylinderGeometry(0.016, 0.016, 0.5, 14).rotateZ(Math.PI / 2).translate(0, hy, bz + 0.06), new THREE.MeshStandardMaterial({ color: 0x151516, roughness: 0.9 })); for (const s of [-1, 1]) rod(new V3(s * 0.12, hy - 0.05, bz + 0.05), new V3(s * 0.2, hy, bz + 0.06), 0.014); } // the hand bar at the back
+  group.userData.standOn = { y: ft - 0.03, z: cz + (big ? 0 : 0.05), x: 0 };
+}
+DETAIL.tramp = [{ k: 'tbar', ko: '손잡이 바 (소형)', en: 'Hand bar (small)', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on', show: () => (S.style || 'SR')[0] === 'S' }];
+
+/* an escalator: the lower and upper landings with floor plates and yellow combs, the steps (cleated treads, yellow edge lines, risers) on a
+   stepped line that curves into the incline and out again, stainless skirts, glass balustrades under black handrails looping round the newels,
+   the cladding on the sides and underneath, the upper floor's slab and its wall, an emergency stop by the lower comb */
+function escalGeo(group, W, D, H) {
+  const own = meshIn(group), Rz = Math.max(1, H - 1.05), Lb = 2.2, Li = Math.max(1.5, D - 2 * Lb), tA = Rz / Li, Ws = Math.min(1.0, W - 0.6), sx = Ws / 2;
+  const alu = new THREE.MeshStandardMaterial({ color: 0x9fa3a7, metalness: 0.7, roughness: 0.35 }), ss = new THREE.MeshStandardMaterial({ color: 0xc9ccd0, metalness: 0.85, roughness: 0.25 }), yel = new THREE.MeshStandardMaterial({ color: 0xf2c200, roughness: 0.5 }), rail = new THREE.MeshStandardMaterial({ color: 0x111113, roughness: 0.5 }), glass = new THREE.MeshStandardMaterial({ color: 0xdfeef0, transparent: true, opacity: 0.22, roughness: 0.05, metalness: 0.1, side: THREE.DoubleSide, depthWrite: false }), conc = new THREE.MeshStandardMaterial({ color: 0xbdbcb8, roughness: 0.9 });
+  const h = 0.9, f = (t) => t < -h ? 0 : t > h ? t : (t + h) ** 2 / (4 * h), yS = (u) => tA * (f(u - Lb) - f(u - Lb - Li)); // the step line: level, curving into the incline, level again (u: along, from the lower end)
+  const cleat = texOnce('escCleat', 64, 64, (x, w, hh) => { x.fillStyle = '#9fa3a7'; x.fillRect(0, 0, w, hh); x.fillStyle = '#5d6165'; for (let i = 0; i < w; i += 6) x.fillRect(i, 0, 2, hh); }); cleat.wrapS = cleat.wrapT = THREE.RepeatWrapping; cleat.repeat.set(Ws / 0.06, 1);
+  const tread = new THREE.MeshStandardMaterial({ map: cleat, metalness: 0.6, roughness: 0.4 });
+  const s0 = 1.0, s1 = D - 1.0, sd = 0.4; let yp = 0;
+  for (let u = s0; u < s1 - 0.01; u += sd) { const y = yS(u + sd / 2), z = -(u + sd / 2); own(new THREE.BoxGeometry(Ws, 0.03, sd - 0.006).translate(0, y - 0.015, z), tread); // the tread
+    for (const s of [-1, 1]) own(new THREE.BoxGeometry(0.04, 0.002, sd - 0.01).translate(s * (sx - 0.02), y + 0.001, z), yel); own(new THREE.BoxGeometry(Ws, 0.002, 0.04).translate(0, y + 0.001, z + sd / 2 - 0.025), yel); // the yellow lines at its sides and nose
+    if (y - yp > 0.005) own(new THREE.BoxGeometry(Ws, y - yp, 0.008).translate(0, (y + yp) / 2, z + sd / 2), alu); yp = y; } // the riser up from the step before
+  for (const [u, y, sg] of [[0, 0, 1], [D, Rz, -1]]) { const z0 = -u, len = 1.0; own(new THREE.BoxGeometry(Ws + 0.3, 0.02, len - 0.08).translate(0, y + 0.01, z0 - sg * (len - 0.08) / 2), new THREE.MeshStandardMaterial({ map: cleat, metalness: 0.6, roughness: 0.35 })); own(new THREE.BoxGeometry(Ws, 0.012, 0.08).translate(0, y + 0.006, z0 - sg * (len - 0.04)), yel); } // the floor plates and the combs
+  const zz = (u) => -u, deck = 0.12, ow = W / 2;
+  { const sh = new THREE.Shape(), n = 60, top = []; for (let i = 0; i <= n; i++) { const u = (i / n) * D; top.push([u, yS(u) + deck]); } sh.moveTo(0, 0); top.forEach(([u, y]) => sh.lineTo(u, y)); sh.lineTo(D, Rz - 1.1); const ub = Lb + Li + 0.3; sh.lineTo(ub, Rz - 1.1); const u0 = Lb + 1.1 / tA; sh.lineTo(Math.max(Lb, u0), 0); sh.lineTo(0, 0);
+    for (const s of [-1, 1]) own(new THREE.ExtrudeGeometry(sh, { depth: 0.03, bevelEnabled: false, curveSegments: 4 }).rotateY(Math.PI / 2).translate(s * ow - (s > 0 ? 0.03 : 0), 0, 0), mats.foam); } // the side cladding
+  { const pts = [], n = 80; for (let i = 0; i <= n; i++) { const u = (i / n) * D; pts.push(new V3(0, yS(u) + deck, zz(u))); } for (const s of [-1, 1]) for (let i = 0; i < n; i++) { const a = pts[i], b = pts[i + 1], m = a.clone().add(b).multiplyScalar(0.5), L = a.distanceTo(b); const g = new THREE.BoxGeometry(ow - sx - 0.04, 0.02, L + 0.004); g.rotateX(Math.atan2(b.y - a.y, -(b.z - a.z))); own(g.translate(s * (sx + 0.04 + (ow - sx - 0.04) / 2), m.y, m.z), ss); } } // the decking
+  { const n = 80; for (const s of [-1, 1]) for (let i = 0; i < n; i++) { const u0 = s0 + (i / n) * (s1 - s0), u1 = s0 + ((i + 1) / n) * (s1 - s0), a = new V3(0, yS(u0), zz(u0)), b = new V3(0, yS(u1), zz(u1)), L = a.distanceTo(b), m = a.clone().add(b).multiplyScalar(0.5); const g = new THREE.BoxGeometry(0.01, deck + 0.04, L + 0.003); g.rotateX(Math.atan2(b.y - a.y, -(b.z - a.z))); own(g.translate(s * (sx + 0.015), m.y + deck / 2 - 0.03, m.z), ss); const br = new THREE.BoxGeometry(0.02, 0.01, L + 0.003); br.rotateX(Math.atan2(b.y - a.y, -(b.z - a.z))); own(br.translate(s * (sx + 0.005), m.y + 0.06, m.z), rail); } } // the skirts and their brushes
+  const gx = sx + 0.07, ry = 0.95, ue = 0.45; // the balustrade: glass under the handrail, rounded at the newels
+  { const sh = new THREE.Shape(), n = 70, A = [], B = []; for (let i = 0; i <= n; i++) { const u = ue + (i / n) * (D - 2 * ue); A.push([u, yS(u) + ry - 0.04]); B.push([u, yS(u) + deck + 0.02]); } sh.moveTo(B[0][0], B[0][1]); A.forEach(([u, y]) => sh.lineTo(u, y)); for (let i = B.length - 1; i >= 0; i--) sh.lineTo(B[i][0], B[i][1]);
+    for (const s of [-1, 1]) own(new THREE.ExtrudeGeometry(sh, { depth: 0.012, bevelEnabled: false }).rotateY(Math.PI / 2).translate(s * gx - 0.006, 0, 0), glass); }
+  for (const s of [-1, 1]) { const pts = [], n = 90, x = s * (gx + 0.0); const r0 = (ry - 0.35) / 2; for (let i = 0; i <= 10; i++) { const a = Math.PI / 2 + (i / 10) * Math.PI; pts.push(new V3(x, yS(ue) + 0.35 + r0 + Math.sin(a) * r0 * -1 + 0, zz(ue - Math.cos(a) * r0 * 0.9 - 0.0))); } pts.reverse();
+    for (let i = 1; i < n; i++) { const u = ue + (i / n) * (D - 2 * ue); pts.push(new V3(x, yS(u) + ry, zz(u))); } for (let i = 0; i <= 10; i++) { const a = Math.PI / 2 - (i / 10) * Math.PI; pts.push(new V3(x, yS(D - ue) + 0.35 + r0 + Math.sin(a) * r0, zz(D - ue + Math.cos(a) * r0 * 0.9))); }
+    own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 400, 0.03, 8, false).scale(1, 1, 1), rail); } // the handrails, round the newels at each end
+  own(new THREE.BoxGeometry(W + 0.6, 0.25, 1.4).translate(0, Rz - 0.125, -D + 0.7), conc); own(new THREE.BoxGeometry(W + 0.6, Rz - 0.25, 0.35).translate(0, (Rz - 0.25) / 2, -D + 0.175), conc); // the upper floor's slab and the wall under it
+  { const bx = sx + 0.2, by = 0.3, bz = -0.3; own(new RoundedBoxGeometry(0.03, 0.12, 0.08, 2, 0.008).translate(bx, by, bz), yel); own(new THREE.CylinderGeometry(0.02, 0.02, 0.016, 20).rotateZ(Math.PI / 2).translate(bx - 0.02, by, bz), new THREE.MeshStandardMaterial({ color: 0xd8262c, roughness: 0.4 })); } // the emergency stop
+  const up = Lb + 1.0, k = Math.floor((up - s0) / sd), uu = s0 + k * sd + sd / 2; group.userData.standOn = { y: yS(uu) + 0.002, z: zz(uu), x: 0 }; // riding, a few steps up
+}
+DETAIL.escal = [];
+
+NEWK.add('mgym'); NEWK.add('hack'); NEWK.add('tramp'); NEWK.add('escal');
+Object.assign(NEWGEO, { mgym: mgymGeo, hack: hackGeo, tramp: trampGeo, escal: escalGeo });
