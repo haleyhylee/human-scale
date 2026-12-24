@@ -575,7 +575,7 @@ function detApply0() {
   else if (S.look === 'signstand') { const [a, b] = SIGN_SIZES[dv('ssize')], land = dv('sorient') === 'land'; S.w = Math.max((land ? b : a) + 40, 320); S.d = 320; S.h = Math.max(S.h, (land ? a : b) + 600); } // the frame round the poster, over a 32 cm base
   else if (furn() === 'bike') { S.h = +dv('saddle'); S.ctrl = S.h; const bw = BIKE_WHEEL[dv('bwheel')]; if (dv('cycle') === 'trike') { S.d = 760; S.w = Math.min(S.w, 520); } else if (dv('cycle') === 'scooter' || dv('cycle') === 'jetski' || dv('cycle') === 'spin') {} else if (bw) S.d = bw.len; } // the length follows the wheels
   else if (S.source === 'box' && S.look === 'bin' && (!S.style || S.style === 'swingbin') && (dv('lidt') === 'swing') !== (S.style === 'swingbin')) { const sw = dv('lidt') === 'swing'; S.style = sw ? 'swingbin' : null; S.h = sw ? 720 : 460; S.ctrl = sw ? 715 : 460; S.w = S.d = 300; } // the swing top: a taller round bin whose flap swings
-  else if (furn() === 'carseat' && dv('wheels') !== ((S.det && S.det._wh) || 'off')) { S.h = dv('wheels') === 'on' ? 520 : 300; S.det = { ...S.det, _wh: dv('wheels') }; } // on wheels the seat sits up on the scooter's deck
+  else if (furn() === 'carseat' && dv('wheels') !== ((S.det && S.det._wh) || 'off')) { S.h = dv('wheels') === 'on' ? 520 : 300; S.det = { ...S.det, _wh: dv('wheels'), recline: dv('wheels') === 'on' ? 12 : 22 }; } // on wheels the seat sits up on the scooter's deck
   else if (S.look === 'lightswitch' && dv('swform') !== ((S.det && S.det._sf) || 'wide')) { const sq = dv('swform') === 'square'; S.w = sq ? 86 : 70; S.h = sq ? 86 : 120; S.det = { ...S.det, _sf: dv('swform') }; } // the square plate is about 86 mm each way, the wide one 70 × 120
   else if (S.look === 'tocup' && (dv('lid') === 'dome') !== ((S.det && S.det._ld) === 'dome')) { S.h += dv('lid') === 'dome' ? 30 : -30; S.det = { ...S.det, _ld: dv('lid') }; } // a dome stands about 3 cm higher than a flat lid: the cup keeps its own height under it
   else if (S.look === 'binder' && (dv('bopen') + dv('bspine')) !== ((S.det && S.det._bo) || 'closed70')) { const o = dv('bopen') === 'open', sp = +dv('bspine') || 70; S.w = o ? 2 * 290 + sp : sp; S.d = o ? 320 : 290; S.h = o ? 30 : 320; S.det = { ...S.det, _bo: dv('bopen') + dv('bspine') }; } // opened out it lies flat
@@ -5293,7 +5293,7 @@ function trolleyGeo(group, W, D, H) {
 /* reclining seats: where the backrest and the headrest's pad are (unscaled, in the product's frame), from the sliders */
 const rotX = (v, a) => new V3(v.x, v.y * Math.cos(a) - v.z * Math.sin(a), v.y * Math.sin(a) + v.z * Math.cos(a));
 function carseatFrame(W, D, H) {
-  const rec = deg(+dv('recline') || 22), hh = (+dv('headH') || 0) / 1000, ha = deg(+dv('headA') || 0), piv = new V3(0, H - 0.06, -D + 0.1);
+  const rec = deg(+dv('recline') || (dv('wheels') === 'on' ? 12 : 22)), hh = (+dv('headH') || 0) / 1000, ha = deg(+dv('headA') || 0), piv = new V3(0, H - 0.06, -D + 0.1);
   const head = new V3(0, 0.62 + hh, 0.02), at = (y) => piv.clone().add(rotX(head.clone().add(rotX(new V3(0, y, 0.05), ha)), -rec));
   return { rec, hh, ha, piv, head, pad: at(0.1), padT: at(0.2), padB: at(0), wheels: dv('wheels') === 'on' };
 }
