@@ -272,7 +272,7 @@ GRIP_LAYS.oral = (W, D, H) => (S.style === 'case' ? { hw: W, hd: D, hc: H * 0.22
 const gTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); draw(x, w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
 function cardFaceMat(rank, suit) {
   const red = suit === '♥' || suit === '♦';
-  return new THREE.MeshStandardMaterial({ roughness: 0.45, map: gTex(252, 352, (x, w, h) => { x.fillStyle = '#fbfbf8'; x.fillRect(0, 0, w, h); x.strokeStyle = '#d8d8d4'; x.lineWidth = 3; x.strokeRect(2, 2, w - 4, h - 4); x.fillStyle = red ? '#c62a2a' : '#1d1d1f'; x.textAlign = 'center'; x.font = 'bold 46px Georgia, serif'; x.fillText(rank, 30, 52); x.font = '40px serif'; x.fillText(suit, 30, 92);
+  return new THREE.MeshStandardMaterial({ roughness: 0.45, emissive: 0xffffff, emissiveIntensity: 0.12, map: gTex(252, 352, (x, w, h) => { x.fillStyle = '#fbfbf8'; x.fillRect(0, 0, w, h); x.strokeStyle = '#d8d8d4'; x.lineWidth = 3; x.strokeRect(2, 2, w - 4, h - 4); x.fillStyle = red ? '#c62a2a' : '#1d1d1f'; x.textAlign = 'center'; x.font = 'bold 46px Georgia, serif'; x.fillText(rank, 30, 52); x.font = '40px serif'; x.fillText(suit, 30, 92);
     x.save(); x.translate(w, h); x.rotate(Math.PI); x.font = 'bold 46px Georgia, serif'; x.fillText(rank, 30, 52); x.font = '40px serif'; x.fillText(suit, 30, 92); x.restore();
     const n = rank === 'A' ? 1 : +rank, spots = { 1: [[0.5, 0.5]], 2: [[0.5, 0.22], [0.5, 0.78]], 3: [[0.5, 0.22], [0.5, 0.5], [0.5, 0.78]], 4: [[0.33, 0.22], [0.67, 0.22], [0.33, 0.78], [0.67, 0.78]], 5: [[0.33, 0.22], [0.67, 0.22], [0.5, 0.5], [0.33, 0.78], [0.67, 0.78]] }[n];
     x.font = (n === 1 ? 150 : 64) + 'px serif'; x.textBaseline = 'middle'; for (const [u, v] of spots) { x.save(); x.translate(u * w, v * h); if (v > 0.6) x.rotate(Math.PI); x.fillText(suit, 0, 0); x.restore(); } }) });
@@ -283,7 +283,7 @@ function gameGeo(group, W, D, H) {
   const lathe = (pts, m, x, z, y = 0, seg = 32) => own(new THREE.LatheGeometry(pts.map(([r, h]) => new V2(r, h)), seg).translate(x, y, z), m);
   if (st === 'cardsH') { // five cards, A to 5, fanned from the corner pinched between thumb and fingers
     const cw = 0.063, ch = 0.088, suits = ['♠', '♥', '♣', '♦', '♠'], ranks = ['A', '2', '3', '4', '5'], back = cardBackMat();
-    for (let i = 0; i < 5; i++) { const a = deg(24 - i * 12), g = new THREE.Group(); g.position.set(0, 0.008, cz + 0.0008 * (i - 2) + 0.002); g.rotation.z = a; group.add(g); const m = meshIn(g); const face = (z, mat, flip) => { const sh = roundRect(cw, ch, 0.0035), geo = new THREE.ShapeGeometry(sh, 6), uv = geo.attributes.uv, ps = geo.attributes.position; for (let k = 0; k < ps.count; k++) uv.setXY(k, ps.getX(k) / cw + 0.5, ps.getY(k) / ch + 0.5); if (flip) geo.rotateY(Math.PI); geo.translate(-cw * 0.28, ch / 2 - 0.006, z); m(geo, mat); }; face(0.00016, cardFaceMat(ranks[4 - i], suits[4 - i]), false); face(-0.00016, back, true); } // a card with its corners rounded (3.5 mm), face and back
+    for (let i = 0; i < 5; i++) { const a = deg(24 - i * 12), g = new THREE.Group(); g.position.set(0, 0.008, cz + 0.0008 * (i - 2) + 0.002); g.rotation.z = a; group.add(g); const m = meshIn(g); const face = (z, mat, flip) => { const sh = roundRect(cw, ch, 0.0035), geo = new THREE.ShapeGeometry(sh, 6), uv = geo.attributes.uv, ps = geo.attributes.position; for (let k = 0; k < ps.count; k++) uv.setXY(k, ps.getX(k) / cw + 0.5, ps.getY(k) / ch); if (flip) geo.rotateY(Math.PI); geo.translate(-cw * 0.28, ch / 2 - 0.006, z); m(geo, mat); }; face(0.00016, cardFaceMat(ranks[4 - i], suits[4 - i]), false); face(-0.00016, back, true); } // a card with its corners rounded (3.5 mm), face and back
     return;
   }
   if (st === 'cardsB') { // a tuck box: the deck inside, a flap tucked in at the top, the back design printed on it
@@ -366,8 +366,8 @@ function mediaGeo(group, W, D, H) {
   if (st === 'cd') { disc(W / 2, 0, false); return; }
   if (st === 'mini') { disc(W / 2, 0, false); return; }
   if (st === 'jewel') { // lying on its back, the lid up: the booklet cover seen through the clear lid
-    rb(W, H * 0.45, D, 0, H * 0.225, cz, blk, 0.001); // the black tray
-    own(new THREE.BoxGeometry(W - 0.002, H * 0.5, D - 0.004).translate(0.001, H * 0.72, cz), clear); // the clear lid
+    const gls = new THREE.MeshPhysicalMaterial({ color: 0xeef3f6, transparent: true, opacity: 0.38, roughness: 0.18, transmission: 0.2, depthWrite: false }); rb(W, H * 0.45, D, 0, H * 0.225, cz, gls, 0.001); own(new THREE.CylinderGeometry(0.0075, 0.0075, 0.002, 24).translate(0.004, H * 0.45, cz), gls); // the clear tray (translucent, glassy), its hub
+    own(new THREE.BoxGeometry(W - 0.002, H * 0.5, D - 0.004).translate(0.001, H * 0.72, cz), gls); // the clear lid
     own(new THREE.PlaneGeometry(D - 0.012, D - 0.008).rotateX(-Math.PI / 2).translate(0.004, H * 0.98, cz), mats.foam); own(new THREE.PlaneGeometry((D - 0.012) * 0.7, 0.006).rotateX(-Math.PI / 2).translate(0.004, H * 0.985, cz - D * 0.3), wht); // the booklet's cover, a title
     for (const s of [-1, 1]) own(new THREE.CylinderGeometry(0.002, 0.002, 0.012, 10).rotateX(Math.PI / 2).translate(-W / 2 + 0.002, H * 0.5, cz + s * (D / 2 - 0.012)), clear); // the hinge pegs
     own(new THREE.BoxGeometry(0.006, H * 0.45, D).translate(-W / 2 + 0.003, H * 0.225, cz), mats.foam); return; } // the printed spine
@@ -377,9 +377,9 @@ function mediaGeo(group, W, D, H) {
     rb(W - 0.016, H * 0.6, D - 0.016, 0, H * 0.3 + 0.002, cz, new THREE.MeshStandardMaterial({ color: 0xe9e4da, roughness: 0.7 }), 0.002); // the photobook inside
     group.userData.canopy = { set: (e) => { lid.position.set(e * W * 0.15, e * H * 1.6, e * D * 0.2); lid.rotation.z = -e * 0.25; }, dur: 1 }; return; }
   if (st === 'vhs') { // lying flat, label side up
-    rb(W, H, D, 0, H / 2, cz, blk, 0.0015); own(new THREE.PlaneGeometry(W * 0.62, D * 0.42).rotateX(-Math.PI / 2).translate(0, H + 0.0003, cz + D * 0.12), label(W * 0.62, D * 0.42));
+    rb(W, H, D, 0, H / 2, cz, mats.foam, 0.0015); own(new THREE.PlaneGeometry(W * 0.62, D * 0.42).rotateX(-Math.PI / 2).translate(0, H + 0.0003, cz + D * 0.12), label(W * 0.62, D * 0.42));
     for (const s of [-1, 1]) { own(new THREE.PlaneGeometry(W * 0.22, D * 0.22).rotateX(-Math.PI / 2).translate(s * W * 0.24, H + 0.0004, cz - D * 0.22), new THREE.MeshStandardMaterial({ color: 0x40362e, roughness: 0.3 })); own(new THREE.CircleGeometry(D * 0.08, 24).rotateX(-Math.PI / 2).translate(s * W * 0.24, H + 0.0005, cz - D * 0.22), wht); } // the reel windows, the hubs
-    own(new THREE.PlaneGeometry(W * 0.75, H * 0.6).translate(0, H / 2, 0.0003), mats.foam); // the spine label (the front edge, toward the person)
+    own(new THREE.PlaneGeometry(W * 0.75, H * 0.6).translate(0, H / 2, 0.0003), label(W * 0.75, H * 0.6, 1)); // the spine label (the front edge, toward the person)
     own(new THREE.PlaneGeometry(W * 0.7, H * 0.5).rotateY(Math.PI).translate(0, H / 2, -D - 0.0003), new THREE.MeshStandardMaterial({ color: 0x111112, roughness: 0.25 })); return; } // the flap over the tape
   // a 3.5" floppy, lying flat
   rb(W, H, D, 0, H / 2, cz, mats.foam, 0.0008); own(new THREE.PlaneGeometry(W * 0.4, D * 0.36).rotateX(-Math.PI / 2).translate(-W * 0.04, H + 0.0004, cz - D / 2 + D * 0.18), steel); own(new THREE.PlaneGeometry(W * 0.12, D * 0.22).rotateX(-Math.PI / 2).translate(W * 0.04, H + 0.0006, cz - D / 2 + D * 0.15), new THREE.MeshStandardMaterial({ color: 0x5c6066, metalness: 0.6 })); // the sliding steel shutter, its window
