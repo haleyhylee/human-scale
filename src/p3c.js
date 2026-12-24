@@ -5950,6 +5950,7 @@ function layoutHuman0() {
   if (PL() === 'wall' && S.surf && S.surf.wallX) x -= S.surf.wallX / 1000; // the product slid along the wall: the person stays where they were, so it sits to their side
   if (S.source === 'box' && S.look === 'guitar' && S.mode === 'use' && !A.seated && typeof guitarHZ === 'function') { x = 0; z = guitarHZ(); S.torsoBack = 0; }
   if (S.source === 'box' && S.look === 'flute' && S.mode === 'use' && !A.seated && typeof FLUTE !== 'undefined') { x = 0; z = FLUTE.hz * S.scale; S.torsoBack = 0; } // a flute at the lips: stood where it was set
+  if (S.source === 'box' && S.look === 'trumpet' && S.mode === 'use' && !A.seated && typeof TRUMP !== 'undefined') { x = 0; z = TRUMP.hz * S.scale; S.torsoBack = 0; } // a trumpet at the lips: stood where it was set on the body
   if (S.source === 'box' && S.look === 'violin' && S.mode === 'use' && !A.seated && typeof VIOL !== 'undefined') { x = 0; z = VIOL.hz * S.scale; S.torsoBack = 0; } // a violin on the shoulder: stood where it was set on the body // a guitar on its strap: stood right behind it
   human.position.set(x, 0, z + (S.torsoBack || 0)); // torsoBack: a heavy build stood (or sat) back till the hands reach their goals clear of the belly
   human.rotation.set(0, Math.PI, 0);

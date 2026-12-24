@@ -434,3 +434,43 @@ function fluteGeo(group, W, D, H) {
   } else { fg.rotation.set(0, 0, 0); fg.position.set(-0.335, 0.02, 0); } // no player: the flute laid along the product's width
 }
 NEWK.add('flute'); NEWGEO.flute = fluteGeo; DETAIL.flute = [];
+
+/* a Bb trumpet played standing: the mouthpiece at the lips, the horn straight out in front, its bell a little down. Built along +x from the mouthpiece's rim (z up,
+   +y the player's left): the leadpipe out to the main tuning slide's crook and back under to the three piston valves, the bell tube from the valves round its
+   crook by the player and out beside the leadpipe to a 123 mm bell; first and third valve slides, finger buttons on top, a ring on the third slide.
+   The left hand wraps the valve casings from the left, the right hand's fingertips are on the buttons, its thumb under the leadpipe */
+const TRUMP = { hz: 0.32, droop: 8, len: 0.48, bell: 0.0615, vx: [0.165, 0.19, 0.215], vy: 0, vz: -0.03, vr: 0.0085 };
+function trumpetFrame() {
+  const P0 = crossBody(), k = S.scale || 1, e = deg(TRUMP.droop), fwd = P0.headFwd.clone().setY(0).normalize(), d = fwd.clone().multiplyScalar(Math.cos(e)).add(new V3(0, -Math.sin(e), 0)).normalize();
+  let n = new V3(0, 1, 0).addScaledVector(d, -d.y).normalize(); const yv = new V3().crossVectors(n, d).normalize(); n = new V3().crossVectors(d, yv).normalize();
+  const lip = mouthPoint(P0).addScaledVector(P0.headFwd, 0.004);
+  return { d, yv, n, O: lip, k, hz: TRUMP.hz * k };
+}
+function trumpetGeo(group, W, D, H) {
+  const tg = new THREE.Group(); group.add(tg); const own = meshIn(tg), brass = mats.foam, T = TRUMP, rr = 0.0058;
+  const shiny = new THREE.MeshStandardMaterial({ color: mats.foam.color, metalness: 0.75, roughness: 0.22, envMap: mats.metal.envMap || null }), pearl = new THREE.MeshStandardMaterial({ color: 0xf3efe6, roughness: 0.25 }), silver = steel;
+  const tube = (pts, r = rr, m = shiny) => own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new V3(...p)), false, 'catmullrom', 0.2), Math.max(24, pts.length * 14), r, 14), m);
+  { const lp = [[0.0035, 0], [0.0125, 0], [0.0135, -0.003], [0.0115, -0.01], [0.008, -0.018], [0.0042, -0.026], [0.0046, -0.06], [0.005, -0.088]].map(([r, x]) => new THREE.Vector2(r, -x)); own(new THREE.LatheGeometry(lp, 28).rotateZ(-Math.PI / 2), silver); } // the mouthpiece: its rim at the lips, the cup, the shank
+  const ly = -0.012, lz = 0.004, by = 0.026, bz = -0.004, tz = -0.066;
+  tube([[0.085, 0, 0], [0.16, ly * 0.6, lz], [0.3, ly, lz], [0.39, ly, lz]], 0.0052); // the leadpipe, out over the valves
+  tube([[0.39, ly, lz], [0.415, ly, lz - 0.012], [0.422, ly, (lz + tz) / 2], [0.415, ly, tz + 0.012], [0.39, ly, tz]]); // the main tuning slide's crook, out front
+  tube([[0.39, ly, tz], [0.3, ly, tz], [0.24, ly * 0.5, tz + 0.004], [T.vx[2] + 0.004, 0, T.vz - 0.03]]); // back under to the third valve
+  for (const x of T.vx) { own(new THREE.CylinderGeometry(T.vr, T.vr, 0.1, 24).rotateX(Math.PI / 2).translate(x, T.vy, T.vz), shiny); // the valve casings, upright
+    own(new THREE.CylinderGeometry(T.vr + 0.0012, T.vr + 0.0012, 0.008, 24).rotateX(Math.PI / 2).translate(x, T.vy, T.vz + 0.05), shiny); own(new THREE.CylinderGeometry(T.vr + 0.0012, T.vr + 0.0012, 0.01, 24).rotateX(Math.PI / 2).translate(x, T.vy, T.vz - 0.052), shiny); // their top and bottom caps
+    own(new THREE.CylinderGeometry(0.0022, 0.0022, 0.026, 10).rotateX(Math.PI / 2).translate(x, T.vy, T.vz + 0.067), silver); own(new THREE.CylinderGeometry(0.0078, 0.0078, 0.004, 24).rotateX(Math.PI / 2).translate(x, T.vy, T.vz + 0.082), pearl); } // the stems and pearl finger buttons
+  tube([[T.vx[0], 0, T.vz - 0.04], [T.vx[0] + 0.01, by * 0.6, T.vz - 0.05], [T.vx[0] + 0.06, by * 0.9, T.vz - 0.05], [T.vx[0] + 0.075, by * 0.9, T.vz - 0.03], [T.vx[0] + 0.06, by * 0.9, T.vz - 0.012], [T.vx[0] + 0.012, by * 0.6, T.vz - 0.015], [T.vx[0], 0, T.vz - 0.022]], 0.005); // the first valve slide, out to the left
+  tube([[T.vx[2], 0, T.vz - 0.04], [T.vx[2] - 0.012, -0.022, T.vz - 0.055], [T.vx[2] - 0.06, -0.026, T.vz - 0.055], [T.vx[2] - 0.075, -0.026, T.vz - 0.035], [T.vx[2] - 0.06, -0.026, T.vz - 0.018], [T.vx[2] - 0.012, -0.022, T.vz - 0.02], [T.vx[2], 0, T.vz - 0.024]], 0.005); // the third valve slide, back toward the player
+  own(new THREE.TorusGeometry(0.009, 0.0018, 8, 20).rotateY(Math.PI / 2).translate(T.vx[2] - 0.072, -0.034, T.vz - 0.036), shiny); // its finger ring
+  tube([[T.vx[0] - 0.004, 0, T.vz + 0.03], [0.12, by * 0.4, T.vz + 0.03], [0.08, by, bz - 0.01], [0.075, by, bz + 0.004], [0.095, by, bz + 0.012], [0.16, by, bz + 0.012], [0.3, by, bz + 0.008]], 0.0058); // out of the first valve, round the bell's crook by the player, and forward
+  { const bp = []; for (let i = 0; i <= 24; i++) { const t = i / 24, x = 0.3 + t * (T.len - 0.3), r = 0.0062 + (T.bell - 0.0062) * Math.pow(t, 3.2); bp.push(new THREE.Vector2(r, x)); } bp.push(new THREE.Vector2(T.bell + 0.002, T.len + 0.001)); bp.push(new THREE.Vector2(T.bell - 0.002, T.len - 0.002));
+    own(new THREE.LatheGeometry(bp, 48).rotateZ(-Math.PI / 2).translate(0, by, bz + 0.008), new THREE.MeshStandardMaterial({ color: mats.foam.color, metalness: 0.75, roughness: 0.22, envMap: mats.metal.envMap || null, side: THREE.DoubleSide })); } // the bell
+  for (const x of [0.26, 0.37]) own(new THREE.CylinderGeometry(0.0022, 0.0022, Math.hypot(by - ly, bz - lz) + 0.004, 8).rotateX(Math.atan2(bz - lz, by - ly) - Math.PI / 2 + Math.PI).translate(x, (ly + by) / 2, (lz + bz) / 2 + 0.004), silver); // braces between bell tube and leadpipe
+  for (const x of [0.32, 0.4]) own(new THREE.CylinderGeometry(0.0018, 0.0018, Math.abs(tz - lz), 8).rotateX(Math.PI / 2).translate(x - 0.03, ly, (lz + tz) / 2), silver); // and down to the tuning slide
+  const F = S.A && R && R.head && R.torso ? trumpetFrame() : null;
+  if (F) { const { G, Dv } = bowedPlace(tg, F);
+    group.userData.inst = { bow: true,
+      L: { p: G(T.vx[1], 0.004, T.vz - 0.006), ax: Dv(0, 0, 1), r: 0.026, n: Dv(0, -1, 0), fy: Dv(1, 0, 0), curl: [70, 85, 60], cy: 0.55, away: new V3(0.4, 0.4, -0.8), pole: new V3(0.6, -1, -0.1) },
+      R: { p: G(T.vx[1], -0.004, T.vz + 0.068), ax: Dv(1, 0, 0), r: 0.012, n: Dv(0, 1, 0.15), fy: Dv(0, 0, 1), curl: [50, 85, 55], cx: 0.008, cy: 1.0, tp: G(T.vx[0] - 0.008, ly, lz - 0.008), away: new V3(0.3, 0.6, -0.7), pole: new V3(-0.8, -1, 0) } };
+  } else { tg.position.set(-0.24, 0.07, 0); } // no player: laid along the product's width
+}
+NEWK.add('trumpet'); NEWGEO.trumpet = trumpetGeo; DETAIL.trumpet = [];
