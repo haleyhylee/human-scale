@@ -2131,13 +2131,16 @@ function fmaskGeo(group, W, D, H) {
     const hz = (y) => { for (let i = 1; i < H.length; i++) if (y >= H[i][0]) { const t = (H[i - 1][0] - y) / Math.max(1e-6, H[i - 1][0] - H[i][0]); return H[i - 1][1] + (H[i][1] - H[i - 1][1]) * t; } return H[H.length - 1][1]; };
     for (const q of CEN) q[1] = Math.max(q[1], hz(q[0])); } // the front line kept clear of the lips and the chin,
   if (sty !== 'kf') for (let it = 0; it < 6; it++) { const c = CEN.map((q) => q[1]); for (let j = 1; j < NV; j++) CEN[j][1] = Math.max(c[j], (c[j - 1] + 2 * c[j] + c[j + 1]) / 4); } // then eased so it runs smooth, never dipping onto the face
-  for (let j = 0; j <= NV; j++) { const v = j / NV, [cy, cz] = CEN[j], [sx, sy, sz] = side(v);
-    for (let i = 0; i <= NU; i++) { const u = (i / NU) * 2 - 1, a = Math.abs(u), x = u * sx * (sty === 'dt' ? 1 : Math.sin(a * Math.PI / 2) / Math.max(a, 1e-6) * a / Math.max(a, 1e-6) * a || 0), sh = 1 - Math.pow(a, T.pw);
-      let X = sty === 'dt' ? u * sx : Math.sign(u) * sx * Math.sin(a * Math.PI / 2), Y = sy + (cy - sy) * (sty === 'dt' ? sh : (sty === 'kf' ? sh : 1 - Math.pow(a, 1.9 + 0.9 * (1 - v)))), Z = sz + (cz - sz) * sh; // the outline a rounded shield seen from the front
-      if (sty === 'kf') Y += 0.004 * (1 - a * a) * (v < T.fold ? 0 : 0) ;
-      if (sty === 'dt') for (const pp of [0.3, 0.5, 0.7]) if (v > pp - 0.1 && v <= pp) Z += 0.0035 * (1 - a * a) * (v - (pp - 0.1)) / 0.1; // the pleats: each a small ledge that drops at its fold
-      let k = 0; while (k < 40 && inside(X, Y, Z - 0.0025)) { const d = Math.hypot(X, Z - zc0) || 1; X += X / d * 0.001; Z += (Z - zc0) / d * 0.001; k++; } // stands on the skin where it touches, never in it
-      P.push(new V3(X, Y, Z)); pos.push(X, Y, Z); } }
+  const ptAt = (i, j, sj) => { const v = j / NV, [cy, cz0] = CEN[j], cz = cz0 + sj, [sx, sy, sz] = side(v), u = (i / NU) * 2 - 1, a = Math.abs(u), sh = 1 - Math.pow(a, T.pw);
+      const X = sty === 'dt' ? u * sx : Math.sign(u) * sx * Math.sin(a * Math.PI / 2), Y = sy + (cy - sy) * (sty === 'kf' || sty === 'dt' ? sh : 1 - Math.pow(a, 1.9 + 0.9 * (1 - v))); let Z = sz + (cz - sz) * sh; // the outline a rounded shield seen from the front
+      if (sty === 'dt') for (const pp of [0.3, 0.5, 0.7]) if (v > pp - 0.1 && v <= pp) Z += 0.0022 * (1 - a * a) * (v - (pp - 0.1)) / 0.1; // the pleats: each a small ledge that drops at its fold
+      return [X, Y, Z, a]; };
+  const SJ = new Array(NV + 1).fill(0);
+  if (sty !== 'kf') { for (let j = 0; j <= NV; j++) { let sj = 0; const hits = (q) => { for (let i = 0; i <= NU; i++) { const [X, Y, Z, a] = ptAt(i, j, q); if (a < 0.82 && inside(X, Y, Z - 0.003)) return true; } return false; }; while (sj < 0.03 && hits(sj)) sj += 0.0005; SJ[j] = sj; }
+    for (let it = 0; it < 10; it++) { const c = SJ.slice(); for (let j = 0; j <= NV; j++) { const l = c[Math.max(0, j - 1)], r = c[Math.min(NV, j + 1)]; SJ[j] = Math.max(c[j], (l + 2 * c[j] + r) / 4); } } } // a stiff shell: each row stands off the face as a whole (never dented by the lips or the chin), the offsets eased from row to row
+  for (let j = 0; j <= NV; j++) for (let i = 0; i <= NU; i++) { let [X, Y, Z, a] = ptAt(i, j, SJ[j]);
+      if (sty === 'kf' || a >= 0.82) { let k = 0; while (k < 40 && inside(X, Y, Z - 0.0025)) { const d = Math.hypot(X, Z - zc0) || 1; X += X / d * 0.001; Z += (Z - zc0) / d * 0.001; k++; } } // only its sealed edges rest on the cheeks
+      P.push(new V3(X, Y, Z)); pos.push(X, Y, Z); }
   for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const a = j * (NU + 1) + i, b = a + 1, c = a + NU + 1, d = c + 1; idx.push(a, b, c, b, d, c); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
   const shell = new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.9, side: THREE.DoubleSide }); own(g, shell); // the mask
@@ -2199,18 +2202,30 @@ function stethGeo(group, W, D, H) {
       own(new THREE.TubeGeometry(tube, 24, 0.0024, 8), chrome); own(new THREE.SphereGeometry(0.0062, 16, 12).scale(1, 1.2, 0.8).translate(end.x, end.y - 0.004, end.z), new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.7 })); } } // the ear tubes, their soft tips
 }
 DETAIL.steth = [];
-/* an eye chart on the wall: a white board with rows of tumbling Es that shrink row by row, the acuity of each row printed at its side (0.1 at the top to
-   1.0 and beyond), a red line under the 1.0 row */
+/* an eye chart on the wall, laid out like the clinic charts sold for a 5 m test: a heading band, then rows that shrink by decimal acuity (0.1 to 2.0), digits on the
+   left half and Landolt rings on the right, each row's acuity printed at both edges with a hairline under it, and a red / green duochrome band at the foot.
+   The marks are drawn at their true size for 5 m: a 1.0 mark is 7.27 mm tall (5 arc-minutes), a 0.1 mark ten times that, so the chart scales with the board */
 function eyechartGeo(group, W, D, H) {
   const own = meshIn(group), t = Math.min(D, 0.012);
-  own(new RoundedBoxGeometry(W, H, t, 2, 0.003).translate(0, H / 2, -t / 2), new THREE.MeshStandardMaterial({ color: 0xf6f6f2, roughness: 0.6 })); // the board
+  own(new RoundedBoxGeometry(W, H, t, 2, 0.003).translate(0, H / 2, -t / 2), new THREE.MeshStandardMaterial({ color: 0xf7f7f4, roughness: 0.6 })); // the board
   own(new RoundedBoxGeometry(W + 0.012, H + 0.012, t * 0.6, 2, 0.003).translate(0, H / 2, -t * 0.8), mats.foam); // its frame behind
-  const rows = [[0.1, 1], [0.2, 2], [0.3, 3], [0.4, 3], [0.5, 4], [0.6, 4], [0.7, 5], [0.8, 5], [0.9, 6], [1.0, 6], [1.2, 7], [1.5, 7]];
-  const tex = texOnce('eyechart', 512, 1024, (x, w, h) => { x.fillStyle = '#f6f6f2'; x.fillRect(0, 0, w, h); let y = 60; const dirs = [0, 1, 2, 3, 1, 3, 0, 2, 3, 1];
-    rows.forEach(([a, n], ri) => { const s = Math.max(9, 150 * (0.1 / a)), gap = s * 0.6; let xx = w / 2 - (n * s + (n - 1) * gap) / 2 + 10;
-      for (let i = 0; i < n; i++) { x.save(); x.translate(xx + s / 2, y + s / 2); x.rotate((dirs[(ri * 3 + i) % dirs.length] * Math.PI) / 2); x.fillStyle = '#111'; const u = s / 5; x.fillRect(-s / 2, -s / 2, u, s); for (const k of [0, 2, 4]) x.fillRect(-s / 2, -s / 2 + k * u, s, u); x.restore(); xx += s + gap; }
-      x.fillStyle = '#333'; x.font = '600 22px sans-serif'; x.textAlign = 'left'; x.fillText(a.toFixed(1), 18, y + s / 2 + 8); if (a === 1.0) { x.fillStyle = '#c8402f'; x.fillRect(70, y + s + 10, w - 100, 3); }
-      y += s + Math.max(24, s * 0.45); }); });
+  const Wm = Math.round((W - 0.02) * 1000), Hm = Math.round((H - 0.02) * 1000), px = Math.min(3, 2400 / Math.max(Wm, Hm)), cw = Math.round(Wm * px), ch = Math.round(Hm * px);
+  const rows = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.2, 1.5, 2.0], cnt = [1, 2, 2, 3, 3, 4, 4, 4, 5, 5, 5, 5, 5];
+  const tex = texOnce('eyechart2:' + Wm + 'x' + Hm, cw, ch, (x, w, h) => { const mm = (v) => v * px; x.fillStyle = '#f7f7f4'; x.fillRect(0, 0, w, h);
+    const head = Math.min(46, Hm * 0.075), duo = Math.min(70, Hm * 0.11); x.fillStyle = '#1d3f73'; x.fillRect(0, 0, w, mm(head)); // the heading band
+    x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `700 ${mm(head * 0.42)}px sans-serif`; x.fillText('시 력 표', w / 2, mm(head * 0.42)); x.font = `500 ${mm(head * 0.2)}px sans-serif`; x.fillText('VISUAL ACUITY CHART · 5 m', w / 2, mm(head * 0.8));
+    const avail = Hm - head - duo - 16, k0 = 7.27; let tot = 0; for (const a of rows) tot += k0 / a; const gapK = Math.max(0, (avail - tot) / rows.length), fit = Math.min(1, avail / (tot + rows.length * 4)); // true size if it fits, else shrunk to the board
+    const half = Wm / 2, edge = Math.max(14, Wm * 0.07), digits = '5274839601', ring = (cx, cy, sz, dir) => { const r = sz / 2, sw = sz / 5; x.save(); x.translate(mm(cx), mm(cy)); x.rotate(dir * Math.PI / 4); const ao = Math.asin(Math.min(1, sw / 2 / r)), ai = Math.asin(Math.min(1, sw / 2 / (r - sw))); x.fillStyle = '#111'; x.beginPath(); x.arc(0, 0, mm(r), ao, Math.PI * 2 - ao); x.arc(0, 0, mm(r - sw), Math.PI * 2 - ai, ai, true); x.closePath(); x.fill(); x.restore(); }; // the gap cut out, so it shows whatever is behind
+    let y = head + 6, di = 0; const dirs = [0, 2, 4, 6, 1, 3, 5, 7];
+    rows.forEach((a, ri) => { const sz = (k0 / a) * fit, n = cnt[ri], rowH = sz + Math.max(4, gapK * fit), cy = y + rowH / 2;
+      const span = (n) => { const g = Math.min(sz, (half - edge - 8 - n * sz) / Math.max(1, n - 1)); return [g, n * sz + (n - 1) * g]; }, [g, sp] = span(n);
+      x.fillStyle = '#111'; x.font = `700 ${mm(sz * 1.36)}px Arial, Helvetica, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+      for (let i = 0; i < n; i++) { const cx = edge + 4 + (half - edge - 4 - sp) / 2 + sz / 2 + i * (sz + g); x.fillText(digits[(di++) % digits.length], mm(cx), mm(cy + sz * 0.04)); } // the digits, cap height = the mark size
+      for (let i = 0; i < n; i++) { const cx = half + 4 + (half - edge - 4 - sp) / 2 + sz / 2 + i * (sz + g); ring(cx, cy, sz, dirs[(ri * 3 + i) % dirs.length]); } // the Landolt rings: stroke and gap each a fifth of the ring
+      x.fillStyle = '#c03a2b'; x.font = `700 ${mm(Math.min(7.5, Math.max(5.2, sz * 0.5)))}px sans-serif`; x.textAlign = 'left'; x.fillText(a.toFixed(1), mm(3), mm(cy)); x.textAlign = 'right'; x.fillText(a.toFixed(1), w - mm(3), mm(cy)); // its acuity at both edges
+      x.fillStyle = 'rgba(0,0,0,0.18)'; x.fillRect(mm(edge - 2), mm(y + rowH), w - mm(2 * (edge - 2)), Math.max(1, mm(0.3))); x.fillRect(w / 2 - Math.max(1, mm(0.15)), mm(y + 2), Math.max(1, mm(0.3)), mm(rowH - 4)); y += rowH; }); // the hairlines
+    const dy = Hm - duo - 4, dh = duo - 4; x.fillStyle = '#c8262c'; x.fillRect(mm(edge - 2), mm(dy), (w - mm(2 * (edge - 2))) / 2, mm(dh)); x.fillStyle = '#1f8a3a'; x.fillRect(w / 2, mm(dy), (w - mm(2 * (edge - 2))) / 2, mm(dh)); // the duochrome band
+    for (const sd of [-1, 1]) for (let i = 0; i < 3; i++) { const cx = half + sd * (half - edge) * (0.25 + 0.25 * i), sz = Math.min(dh * 0.5, 12); ring(cx, dy + dh / 2, sz, (i * 2 + (sd > 0 ? 1 : 0)) % 8); } });
   own(new THREE.PlaneGeometry(W - 0.02, H - 0.02).translate(0, H / 2, 0.0006), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 })); // the chart
 }
 DETAIL.eyechart = [];
