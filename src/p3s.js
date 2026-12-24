@@ -451,6 +451,7 @@ function sdfMesh(sdf, col, lo, hi, cs) {
   for (let k = 1; k < nz - 1; k++) for (let j = 1; j < cy; j++) for (let i = 0; i < cx; i++) { const v0 = val[I(i, j, k)], v1 = val[I(i + 1, j, k)]; if ((v0 < 0) !== (v1 < 0)) quad(vid[C(i, j - 1, k - 1)], vid[C(i, j, k - 1)], vid[C(i, j, k)], vid[C(i, j - 1, k)], new V3(v0 < 0 ? 1 : -1, 0, 0)); }
   for (let k = 1; k < nz - 1; k++) for (let j = 0; j < cy; j++) for (let i = 1; i < cx; i++) { const v0 = val[I(i, j, k)], v1 = val[I(i, j + 1, k)]; if ((v0 < 0) !== (v1 < 0)) quad(vid[C(i - 1, j, k - 1)], vid[C(i, j, k - 1)], vid[C(i, j, k)], vid[C(i - 1, j, k)], new V3(0, v0 < 0 ? 1 : -1, 0)); }
   for (let k = 0; k < nz - 1; k++) for (let j = 1; j < cy; j++) for (let i = 1; i < cx; i++) { const v0 = val[I(i, j, k)], v1 = val[I(i, j, k + 1)]; if ((v0 < 0) !== (v1 < 0)) quad(vid[C(i - 1, j - 1, k)], vid[C(i, j - 1, k)], vid[C(i, j, k)], vid[C(i - 1, j, k)], new V3(0, 0, v0 < 0 ? 1 : -1)); }
+  { const h = cs * 0.25; for (let q = 0; q < pos.length; q += 3) for (let it = 0; it < 2; it++) { const x = pos[q], y = pos[q + 1], z = pos[q + 2], d = sdf(x, y, z), gx = (sdf(x + h, y, z) - d) / h, gy = (sdf(x, y + h, z) - d) / h, gz = (sdf(x, y, z + h) - d) / h, g2 = gx * gx + gy * gy + gz * gz; if (g2 < 1e-8) break; const k = Math.max(-cs * 0.5, Math.min(cs * 0.5, d / g2)); pos[q] -= gx * k; pos[q + 1] -= gy * k; pos[q + 2] -= gz * k; } } // each vertex settled onto the surface itself, so the grid's steps don't show as ripples
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3)); g.setIndex(idx); const nm = [], e = cs * 0.5; for (let q = 0; q < pos.length; q += 3) { const x = pos[q], y = pos[q + 1], z = pos[q + 2], n = new V3(sdf(x + e, y, z) - sdf(x - e, y, z), sdf(x, y + e, z) - sdf(x, y - e, z), sdf(x, y, z + e) - sdf(x, y, z - e)).normalize(); nm.push(n.x, n.y, n.z); } g.setAttribute('normal', new THREE.Float32BufferAttribute(nm, 3)); return g; // normals from the surface itself, smooth across folded quads
 }
 const sdSmin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; };
@@ -664,13 +665,13 @@ function retrieverGeo(group, W, D, H) {
   const ZV = new V(), EAR = new V(0.068, 0.036, 0.009), ears = [-1, 1].map((s) => ({ a: P(418, 106, s * 0.075), b: P(436, 170, s * 0.072) }));
   const parts = (x, y, z) => {
     let b = trunk(x, y, z);
-    for (const L of legs) { let d = 1e9; for (const [a, c, ra, rb] of L.segs) d = sdSmin(d, sdCone(x, y, z, a, c, ra, rb), 0.008); // the segments meet end to end at the same radius: only a hairline blend, so no swelling at the elbow or the wrist
+    for (const L of legs) { let d = 1e9; for (const [a, c, ra, rb] of L.segs) d = Math.min(d, sdCone(x, y, z, a, c, ra, rb)); // the segments meet end to end at the same radius: a plain union, as any blend there swells into a ring round the joint
       if (L.thigh) d = sdSmin(d, sdEll(x, y, z, L.thigh[0], L.thigh[1]), 0.04);
       if (L.hock) d = sdSmin(d, sdEll(x, y, z, L.hock, new V(0.016, 0.02, 0.015)), 0.012);
       const Q = L.paw; let pw = sdEll(x, y, z, Q, new V(0.036, 0.02, 0.03)); for (const t of [-0.75, -0.25, 0.25, 0.75]) pw = sdSmin(pw, sdEll(x, y, z, Q.clone().add(new V(0.028 - 0.008 * Math.abs(t), -0.004, t * 0.025)), new V(0.015, 0.015, 0.012)), 0.006);
       d = sdSmin(d, pw, 0.014); b = sdSmin(b, d, L.k || 0.035); }
     for (const E of EYES) b = -sdSmin(-b, sdEll(x, y, z, E, EYER), 0.006); // the eye sockets, so the eyes sit in under the brow
-    let t = 1e9; for (let i = 0; i + 1 < tail.length; i++) t = sdSmin(t, sdCone(x, y, z, tail[i], tail[i + 1], tailR[i], tailR[i + 1]), 0.02);
+    let t = 1e9; for (let i = 0; i + 1 < tail.length; i++) t = Math.min(t, sdCone(x, y, z, tail[i], tail[i + 1], tailR[i], tailR[i + 1])); // end to end at matching radii, no rings
     b = sdSmin(b, t, 0.025);
     let e = 1e9; for (const E of ears) { const c = E.a.clone().lerp(E.b, 0.5), u = E.b.clone().sub(E.a).setZ(0).normalize(), px = x - c.x, py = y - c.y, pz = z - c.z; e = Math.min(e, sdEll(px * u.x + py * u.y, -px * u.y + py * u.x, pz, ZV, EAR)); } // a drop ear: a soft flap lying flat against the side of the skull
     return { b, e }; };
