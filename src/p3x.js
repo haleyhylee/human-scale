@@ -125,3 +125,60 @@ function deskmicGeo(group, W, D, H) {
   }
 }
 NEWK.add('deskmic'); NEWGEO.deskmic = deskmicGeo;
+/* a body dryer: a square step you stand on after the shower, warm air blown up from a grille in its top round the feet, a lit display and touch keys
+   at its front edge, rubber feet; Play blows (a column of air up round the person) */
+function bdryGeo(group, W, D, H) {
+  const own = meshIn(group), rb = xRB(own), cz = -D / 2, dk = new THREE.MeshStandardMaterial({ color: 0x2b2c2f, roughness: 0.5 }), gr = new THREE.MeshStandardMaterial({ color: 0x9a9da2, roughness: 0.35, metalness: 0.6 }), m = fanMats();
+  rb(W, H - 0.012, D, 0, (H - 0.012) / 2 + 0.012, cz, mats.foam, 0.04); for (const sx of [-1, 1]) for (const sz of [-1, 1]) own(new THREE.CylinderGeometry(0.018, 0.02, 0.012, 20).translate(sx * (W / 2 - 0.05), 0.006, cz + sz * (D / 2 - 0.05)), dk); // the body, its rubber feet
+  const gw = W - 0.09, gd = D - 0.16; rb(gw, 0.006, gd, 0, H - 0.001, cz - 0.03, dk, 0.02); // the top's grille well
+  for (let i = 0; i < 24; i++) rb(0.007, 0.004, gd - 0.03, -gw / 2 + 0.03 + i * (gw - 0.06) / 23, H + 0.003, cz - 0.03, gr, 0.002); // its bars, the feet on them
+  for (const sx of [-1, 1]) rb(0.1, 0.002, 0.22, sx * 0.09, H + 0.0055, cz - 0.03, new THREE.MeshStandardMaterial({ color: 0x3a3b3e, roughness: 0.9 }), 0.03); // the foot marks on the grille
+  rb(0.12, 0.002, 0.03, 0, H + 0.0005, cz + D / 2 - 0.045, new THREE.MeshStandardMaterial({ color: 0x0b0b0c, roughness: 0.2 }), 0.006); own(new THREE.PlaneGeometry(0.05, 0.014).rotateX(-Math.PI / 2).translate(0, H + 0.0018, cz + D / 2 - 0.045), m.lit); for (const sx of [-1, 1]) own(new THREE.CircleGeometry(0.008, 20).rotateX(-Math.PI / 2).translate(sx * 0.1, H + 0.001, cz + D / 2 - 0.045), m.grey); // the display and touch keys at the front edge
+  const air = new THREE.MeshBasicMaterial({ color: 0xffd9b0, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }), flow = own(new THREE.CylinderGeometry(gw * 0.42, gw * 0.5, 1.2, 32, 1, true).translate(0, H + 0.6, cz - 0.03), air);
+  group.userData.standOn = { y: H + 0.006, z: cz - 0.03 };
+  group.userData.canopy = { set: (e) => { air.opacity = 0.12 * e; }, dur: 0.6 };
+}
+/* a portable power station: a boxy case with a carry handle arched over its top, a front panel of outlets (AC, USB-A and C, car socket) round a small screen,
+   vent grilles in its ends, rubber feet */
+function pstationGeo(group, W, D, H) {
+  const own = meshIn(group), rb = xRB(own), cz = -D / 2, dk = new THREE.MeshStandardMaterial({ color: 0x232427, roughness: 0.55 }), blk = new THREE.MeshStandardMaterial({ color: 0x0c0c0d, roughness: 0.4 }), m = fanMats(), bh = H * 0.78;
+  rb(W, bh, D, 0, bh / 2, cz, dk, 0.025); // the case
+  for (const s of [-1, 1]) { rb(0.012, bh * 0.82, D * 0.8, s * (W / 2 + 0.002), bh / 2, cz, mats.foam, 0.006); for (let i = 0; i < 9; i++) rb(0.004, bh * 0.66, 0.006, s * (W / 2 + 0.008), bh / 2, cz - D * 0.32 + i * D * 0.08, blk, 0.002); } // the side panels in the product colour with their vent slots
+  rb(W * 0.9, bh * 0.75, 0.006, 0, bh * 0.52, cz + D / 2 + 0.001, new THREE.MeshStandardMaterial({ color: 0x1a1b1d, roughness: 0.4 }), 0.012); // the front panel
+  rb(0.06, 0.035, 0.003, 0, bh * 0.72, cz + D / 2 + 0.005, new THREE.MeshStandardMaterial({ color: 0x0a0a0a, roughness: 0.15 }), 0.004); own(new THREE.PlaneGeometry(0.03, 0.012).translate(0, bh * 0.72, cz + D / 2 + 0.0068), m.lit); // the screen
+  for (const s of [-1, 1]) { rb(0.05, 0.03, 0.004, s * W * 0.3, bh * 0.72, cz + D / 2 + 0.005, blk, 0.005); for (const k of [0, 1]) rb(0.03, 0.03, 0.004, s * W * 0.18 + s * k * W * 0.2, bh * 0.38, cz + D / 2 + 0.005, blk, 0.004); } // USB-A and C, the AC outlets
+  for (const k of [0, 1, 2]) { own(new THREE.CylinderGeometry(0.008, 0.008, 0.004, 16).rotateX(Math.PI / 2).translate(-W * 0.35 + k * 0.03, bh * 0.2, cz + D / 2 + 0.005), m.grey); } own(new THREE.CylinderGeometry(0.012, 0.012, 0.005, 24).rotateX(Math.PI / 2).translate(W * 0.33, bh * 0.2, cz + D / 2 + 0.005), blk); // the keys, the car socket
+  const hw = W * 0.82, hy = H - 0.02; for (const s of [-1, 1]) rb(0.03, H - bh + 0.01, 0.06, s * hw / 2, bh + (H - bh) / 2 - 0.01, cz, mats.foam, 0.01); rb(hw + 0.03, 0.03, 0.06, 0, hy + 0.005, cz, mats.foam, 0.012); rb(hw * 0.6, 0.012, 0.045, 0, hy - 0.013, cz, blk, 0.005); // the carry handle and its grip
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) own(new THREE.CylinderGeometry(0.012, 0.014, 0.006, 16).translate(sx * (W / 2 - 0.03), -0.002, cz + sz * (D / 2 - 0.03)), blk);
+}
+/* plug adapters: a universal travel adapter (a cube with a socket that takes every plug, USB ports, and sliders that push out US, UK or EU pins),
+   a small black 220 V round-pin to flat-pin adapter, or a white Schuko adapter (a round body, two round pins, earth clips) */
+function travadpGeo(group, W, D, H) {
+  const own = meshIn(group), rb = xRB(own), cz = -D / 2, blk = new THREE.MeshStandardMaterial({ color: 0x0f0f10, roughness: 0.4 }), steel = new THREE.MeshStandardMaterial({ color: 0xd6d9dc, metalness: 0.95, roughness: 0.2 }), st = S.style || 'uni';
+  if (st === 'uni') {
+    rb(W, H, D, 0, H / 2, cz, mats.foam, 0.008); const fz = cz + D / 2 + 0.0005; // the cube
+    { const sh = new THREE.Shape(); sh.moveTo(-0.004, 0); sh.lineTo(0.004, 0); sh.lineTo(0.004, 0.012); sh.lineTo(-0.004, 0.012); const pts = [[-0.009, 0.01, 0.003, 0.012], [0.009, 0.01, 0.003, 0.012], [0, -0.006, 0.006, 0.006]]; for (const [x, y, w, h] of pts) rb(w, h, 0.002, x, H * 0.55 + y, fz, blk, 0.001); own(new THREE.CircleGeometry(0.0025, 16).translate(-0.009, H * 0.55 - 0.004, fz + 0.001), blk); own(new THREE.CircleGeometry(0.0025, 16).translate(0.009, H * 0.55 - 0.004, fz + 0.001), blk); } // the universal socket's slots and holes
+    for (let i = 0; i < 4; i++) rb(0.0085, 0.004, 0.002, -W / 2 + 0.012 + i * 0.012, H * 0.14, fz, i < 2 ? blk : new THREE.MeshStandardMaterial({ color: 0x1c6ef0 }), 0.0008); // USB-A and C along the foot
+    for (let k = 0; k < 3; k++) { rb(0.0025, 0.002, D * 0.75, W / 2 + 0.0005, H * (0.3 + k * 0.22), cz, blk, 0.001); rb(0.008, 0.009, 0.012, W / 2 + 0.003, H * (0.3 + k * 0.22), cz - D * 0.2 + k * 0.012, new THREE.MeshStandardMaterial({ color: 0x3b3c3f, roughness: 0.5 }), 0.003); } // the three slider tracks and their slides on the side
+    for (const s of [-1, 1]) rb(0.0016, 0.006, 0.016, s * 0.006, H * 0.55, cz - D / 2 - 0.008, steel, 0.0005); // the US pins pushed out the back
+  } else if (st === 'kr') { // the small pig-nose: an oval body with two round holes in its face, flat pins out the back
+    const sh = new THREE.Shape(); sh.absellipse(0, 0, W / 2, H / 2, 0, Math.PI * 2); const g = new THREE.ExtrudeGeometry(sh, { depth: D * 0.7, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.0015, bevelSegments: 2, curveSegments: 32 }); g.translate(0, H / 2, cz - D * 0.35 + 0.002 - 0.006); own(g, mats.foam);
+    for (const s of [-1, 1]) own(new THREE.CircleGeometry(0.0024, 20).translate(s * 0.0095, H / 2, cz + D * 0.35 + 0.0005 - 0.004 + 0.002), blk); for (let i = 0; i < 4; i++) rb(W * 0.4, 0.0008, 0.0005, 0, H * 0.75 + i * 0.002, cz + D * 0.35 - 0.0015, blk, 0.0002); // the two round holes, the ribs over them
+    for (const s of [-1, 1]) rb(0.0015, 0.006, 0.016, s * 0.0063, H / 2, cz - D * 0.35 - 0.012, steel, 0.0005); // the flat pins
+  } else { // the Schuko adapter: a white square body round a universal socket, a round plug back with two round pins and earth clips
+    rb(W, H, D * 0.55, 0, H / 2, cz + D * 0.2, mats.foam, 0.008); own(new THREE.CylinderGeometry(H * 0.42, H * 0.42, D * 0.4, 40).rotateX(Math.PI / 2).translate(0, H / 2, cz - D * 0.2), mats.foam); const fz = cz + D * 0.475 + 0.0005;
+    for (const [x, y, w, h] of [[-0.012, 0, 0.004, 0.011], [0.012, 0, 0.004, 0.011], [0, 0.008, 0.004, 0.004], [0, -0.008, 0.004, 0.006]]) rb(w, h, 0.002, x, H / 2 + y, fz, blk, 0.0012); // its socket face
+    for (const s of [-1, 1]) { own(new THREE.CylinderGeometry(0.0024, 0.0024, 0.019, 16).rotateX(Math.PI / 2).translate(s * 0.0095, H / 2, cz - D * 0.4 - 0.009), steel); rb(0.006, 0.003, 0.014, 0, H / 2 + s * H * 0.42, cz - D * 0.25, steel, 0.001); } // the round pins, the earth clips
+  }
+}
+/* a USB-C hub: a slim aluminium bar with ports down its sides (USB-A, C, HDMI, card slots), a status light, a short braided cable to a C plug */
+function usbhubGeo(group, W, D, H) {
+  const own = meshIn(group), rb = xRB(own), cz = -D / 2, blk = new THREE.MeshStandardMaterial({ color: 0x0d0d0e, roughness: 0.45 }), alu = new THREE.MeshStandardMaterial({ color: 0x8e9297, metalness: 0.75, roughness: 0.35 }), big = S.style === 'big';
+  const bw = W * 0.62, bx = W / 2 - bw / 2; rb(bw, H, D * 0.62, bx, H / 2, cz + D * 0.12, mats.foam, Math.min(0.005, H / 2.2)); rb(0.006, H * 0.9, D * 0.6, bx - bw / 2 + 0.002, H / 2, cz + D * 0.12, blk, 0.002); rb(0.006, H * 0.9, D * 0.6, bx + bw / 2 - 0.002, H / 2, cz + D * 0.12, blk, 0.002); // the bar and its black end caps
+  const fz = cz + D * 0.12 + D * 0.31 + 0.0004, n = big ? 6 : 4; for (let i = 0; i < n; i++) { const x = bx - bw / 2 + 0.018 + i * (bw - 0.036) / (n - 1), kind = i < 2 ? 'a' : i === n - 1 ? 'sd' : 'c'; rb(kind === 'a' ? 0.013 : kind === 'sd' ? 0.016 : 0.009, kind === 'a' ? 0.0055 : 0.0025, 0.002, x, H / 2, fz, blk, 0.0008); } // the ports along its front
+  rb(0.015, 0.006, 0.002, bx + bw / 2 - 0.02, H / 2, cz + D * 0.12 - D * 0.31 - 0.0004, blk, 0.001); own(new THREE.CircleGeometry(0.0012, 12).rotateX(-Math.PI / 2).translate(bx - bw / 2 + 0.014, H + 0.0003, cz + D * 0.3), new THREE.MeshBasicMaterial({ color: 0x55c3ff })); // HDMI behind, the status light
+  const c0 = new V3(bx - bw / 2 - 0.004, H / 2, cz + D * 0.12), pts = [c0, new V3(c0.x - 0.03, H / 2, c0.z - 0.005), new V3(-W / 2 + 0.03, H / 2, cz + D * 0.05), new V3(-W / 2 + 0.02, H / 2, cz - D * 0.3), new V3(-W / 2 + 0.035, H / 2, cz - D * 0.45)]; own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.0028, 10), blk); // the braided cable
+  const pe = pts[4]; rb(0.012, 0.008, 0.022, pe.x + 0.002, H / 2, pe.z - 0.004, alu, 0.003); rb(0.0085, 0.0028, 0.008, pe.x + 0.002, H / 2, pe.z - 0.018, alu, 0.0012); // its C plug
+}
+NEWK.add('bdry'); NEWK.add('pstation'); NEWK.add('travadp'); NEWK.add('usbhub');
+Object.assign(NEWGEO, { bdry: bdryGeo, pstation: pstationGeo, travadp: travadpGeo, usbhub: usbhubGeo });
