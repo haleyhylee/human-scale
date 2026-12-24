@@ -187,26 +187,50 @@ DETAIL.moka = [];
 
 /* a box of drip bags: a printed carton, one bag leaning against it */
 function dripbagGeo(group, W, D, H) {
-  const own = meshIn(group), cz = -D / 2;
-  const tx = labelTex('dripbag', 256, 320, (x, w, h) => { x.fillStyle = '#f3ede2'; x.fillRect(0, 0, w, h); x.fillStyle = '#6b4226'; x.fillRect(0, h * 0.62, w, h * 0.38); x.fillStyle = '#2a1a10'; x.font = '700 34px system-ui, sans-serif'; x.textAlign = 'center'; x.fillText('DRIP BAG', w / 2, h * 0.22); x.font = '500 22px system-ui, sans-serif'; x.fillText('COFFEE', w / 2, h * 0.32); x.fillStyle = '#f3ede2'; x.font = '600 26px system-ui, sans-serif'; x.fillText('10 bags · 10 g', w / 2, h * 0.8); x.strokeStyle = '#6b4226'; x.lineWidth = 6; x.beginPath(); x.arc(w / 2, h * 0.47, 26, 0, Math.PI * 2); x.stroke(); });
-  /* a stand-up pouch: kraft paper, full and round at the gusseted bottom, pressed flat to the heat-sealed top with its zip and tear notches; the printed label on its front */
-  const kraft = new THREE.MeshStandardMaterial({ color: dv('print') === 'none' ? mats.foam.color : 0xb68b5b, roughness: 0.92, side: THREE.DoubleSide }), seal = H * 0.14, nu = 48, nv = 40;
-  const dep = (t) => (D / 2) * Math.pow(Math.max(0, 1 - t), 0.55) * (t < 0.06 ? 0.75 + 0.25 * (t / 0.06) : 1), wid = (t) => (W / 2) * (t < 0.06 ? 0.92 + 0.08 * (t / 0.06) : 1); // depth of the bulge from the gusset (t = 0) to the seal (t = 1)
-  const bodyH = H - seal, pos = [], idx = [], uv = [];
-  for (let j = 0; j <= nv; j++) { const t = j / nv, y = t * bodyH, rx = wid(t), rz = Math.max(0.0012, dep(t)); for (let i = 0; i <= nu; i++) { const a = (i / nu) * Math.PI * 2, cx = Math.cos(a), sz = Math.sin(a), sq = Math.sign(cx) * Math.pow(Math.abs(cx), 0.35); pos.push(sq * rx, y, sz * rz + cz); uv.push(i / nu, t); } }
-  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + nu + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); own(g, kraft); // the pouch
-  own(new THREE.CircleGeometry(1, 40).scale(W / 2 * 0.92, D / 2 * 0.75, 1).rotateX(Math.PI / 2).translate(0, 0.0005, cz), kraft); // the gusset underneath
-  own(new THREE.BoxGeometry(W, seal, 0.0024).translate(0, bodyH + seal / 2, cz), kraft); // the flat sealed top
-  const dk = new THREE.MeshStandardMaterial({ color: 0x8a6440, roughness: 0.9 });
-  for (const z of [1, -1]) { own(new THREE.BoxGeometry(W * 0.98, 0.003, 0.0006).translate(0, bodyH + seal * 0.35, cz + z * 0.0015), dk); for (let k = 0; k < 18; k++) own(new THREE.BoxGeometry(W / 40, seal * 0.32, 0.0005).translate(-W / 2 + (k + 0.5) * (W / 18), bodyH + seal * 0.78, cz + z * 0.0015), dk); } // the zip line and the crimped seal ridges
-  for (const sx of [-1, 1]) own(new THREE.BoxGeometry(0.004, 0.0025, 0.003).translate(sx * (W / 2 - 0.001), bodyH + seal * 0.55, cz), new THREE.MeshBasicMaterial({ color: 0xffffff })); // the tear notches
-  if (dv('print') !== 'none') { const lw = W * 0.72, lh = bodyH * 0.5, y0 = bodyH * 0.28, lp = [], li = [], lu = [], nx = 16, ny = 12; // the label, laid on the front of the bulge
-    for (let j = 0; j <= ny; j++) { const y = y0 + (j / ny) * lh, t = y / bodyH, rx = wid(t), rz = dep(t); for (let i = 0; i <= nx; i++) { const x = -lw / 2 + (i / nx) * lw, cx = clamp(Math.abs(x) / rx, 0, 1), a = Math.acos(Math.pow(cx, 1 / 0.35)); lp.push(x, y, cz + Math.sin(a) * rz + 0.0007); lu.push(i / nx, j / ny); } }
-    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + nx + 1; li.push(a, a + 1, b, a + 1, b + 1, b); }
-    const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3)); lg.setAttribute('uv', new THREE.Float32BufferAttribute(lu, 2)); lg.setIndex(li); lg.computeVertexNormals(); own(lg, new THREE.MeshStandardMaterial({ map: tx, roughness: 0.7 })); }
+  /* packaging pouches, plain film with no print (the product colour): a flat sachet with crimped seals on four sides; a stick sachet
+     with zigzag-cut crimped ends; a stand-up pouch, round at its gusseted bottom, flat to the zip and the sealed top; the same with a
+     spout and cap; and a side-gusset bag, square in plan with folded sides, pressed flat to its top seal */
+  const own = meshIn(group), cz = -D / 2, st = S.style || 'stand';
+  const film = new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.36, metalness: 0, side: THREE.DoubleSide }), crimp = new THREE.MeshStandardMaterial({ color: mats.foam.color.clone().multiplyScalar(0.86), roughness: 0.5 });
+  const mk = (pos, idx) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; };
+  const ridges = (x0, x1, y0, y1, n, vertical, z) => { for (let k = 0; k < n; k++) { const f = (k + 0.5) / n; if (vertical) own(new THREE.BoxGeometry(0.0007, y1 - y0, 0.0004).translate(x0 + (x1 - x0) * f, (y0 + y1) / 2, cz + z), crimp); else own(new THREE.BoxGeometry(x1 - x0, 0.0007, 0.0004).translate((x0 + x1) / 2, y0 + (y1 - y0) * f, cz + z), crimp); } };
+  if (st === 'flat' || st === 'stick') { // two film sheets sealed at the edges, puffed between the seals
+    const T = D, stick = st === 'stick', sx = stick ? 0.0015 : Math.min(0.01, W * 0.08), sy = Math.min(stick ? 0.014 : 0.012, H * 0.09), tooth = stick ? 0.0022 : 0;
+    const edge = (x, top) => { if (!tooth) return top ? H : 0; const k = Math.abs(((x / (tooth * 1.6)) % 1 + 1) % 1 - 0.5) * 2; return top ? H - tooth * k : tooth * k; }; // the zigzag cut
+    const nu = 60, nv = 70;
+    for (const sd of [1, -1]) { const pos = [], idx = [];
+      for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const x = -W / 2 + (W * i) / nu, yb = edge(x, false), yt = edge(x, true), y = yb + (yt - yb) * (j / nv);
+        const fx = Math.max(0, 1 - Math.pow(Math.max(0, Math.abs(x) / (W / 2 - sx)), stick ? 2.2 : 4)), fy = Math.max(0, 1 - Math.pow(Math.max(0, Math.abs(y - H / 2) / (H / 2 - sy)), 6)), b = (T / 2) * Math.sqrt(fx) * Math.sqrt(fy);
+        pos.push(x, y, cz + sd * Math.max(0.0002, b)); }
+      for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, c = a + nu + 1; if (sd > 0) idx.push(a, a + 1, c, a + 1, c + 1, c); else idx.push(a, c, a + 1, a + 1, c, c + 1); }
+      own(mk(pos, idx), film); }
+    for (const z of [0.0006, -0.0006]) { ridges(-W / 2 + 0.001, W / 2 - 0.001, tooth + 0.001, sy - 0.001, stick ? 5 : 6, false, z); ridges(-W / 2 + 0.001, W / 2 - 0.001, H - sy + 0.001, H - tooth - 0.001, stick ? 5 : 6, false, z); if (!stick) for (const s2 of [-1, 1]) ridges(s2 * (W / 2 - sx), s2 * (W / 2 - 0.0008), sy, H - sy, 4, true, z); }
+    if (stick) own(new THREE.BoxGeometry(0.008, H - 2 * sy, 0.0012).translate(0, H / 2, cz - T / 2 + 0.0008), film); // the fin seal down the back
+    return; }
+  /* lofted pouches: sections are rounded rectangles of half width a(t), half depth b(t) and squareness e(t), up the body to the seal */
+  const seal = st === 'gusset' ? Math.min(0.03, H * 0.1) : Math.min(0.03, H * 0.13), bodyH = H - seal;
+  const prof = st === 'gusset' ? { a: () => W / 2, b: (t) => (D / 2) * (t < 0.8 ? 1 : Math.max(0.004, Math.cos(((t - 0.8) / 0.2) * Math.PI / 2))), e: (t) => (t < 0.8 ? 7 : 7 - 4 * ((t - 0.8) / 0.2)) }
+    : { a: (t) => (W / 2) * (t < 0.08 ? 0.9 + 0.1 * Math.sin((t / 0.08) * Math.PI / 2) : 1), b: (t) => (D / 2) * Math.pow(Math.max(0.004, 1 - t), 0.55) * (t < 0.05 ? 0.8 + 0.2 * (t / 0.05) : 1), e: () => 5 };
+  { const nu = 64, nv = 48, pos = [], idx = [];
+    for (let j = 0; j <= nv; j++) { const t = j / nv, y = t * bodyH, a = prof.a(t), b = Math.max(0.0012, prof.b(t)), e = prof.e(t);
+      for (let i = 0; i <= nu; i++) { const ang = (i / nu) * Math.PI * 2, c = Math.cos(ang), sn = Math.sin(ang); pos.push(a * Math.sign(c) * Math.pow(Math.abs(c), 2 / e), y, cz + b * Math.sign(sn) * Math.pow(Math.abs(sn), 2 / e)); } }
+    for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, c = a + nu + 1; idx.push(a, c, a + 1, a + 1, c, c + 1); }
+    own(mk(pos, idx), film); }
+  if (st === 'gusset') own(new THREE.BoxGeometry(W * 0.99, 0.001, D * 0.98).translate(0, 0.0005, cz), film); // the flat square bottom
+  else own(new THREE.CircleGeometry(1, 48).scale((W / 2) * 0.88, (D / 2) * 0.78, 1).rotateX(Math.PI / 2).translate(0, 0.0006, cz), film); // the gusset underneath
+  own(new THREE.BoxGeometry(W, seal, 0.0024).translate(0, bodyH + seal / 2, cz), film); // the flat sealed top
+  for (const z of [0.0016, -0.0016]) ridges(-W / 2 + 0.002, W / 2 - 0.002, bodyH + seal * 0.55, H - 0.002, 5, false, z); // crimped top seal
+  if (st === 'gusset') { for (const s2 of [-1, 1]) for (const z of [-1, 1]) own(new THREE.BoxGeometry(0.0008, bodyH * 0.8, 0.0008).translate(s2 * (W / 2 - 0.0006), bodyH * 0.4, cz + z * (D / 2 - 0.0006)), crimp); // the folded corner edges
+    for (const s2 of [-1, 1]) own(new THREE.BoxGeometry(0.0008, bodyH * 0.2, 0.0008).translate(s2 * W / 2, bodyH * 0.9, cz), crimp); return; } // and the side gusset folds in at the top
+  for (const z of [1, -1]) own(new THREE.BoxGeometry(W * 0.97, 0.0028, 0.0012).translate(0, bodyH + seal * 0.2, cz + z * 0.0016), crimp); // the zip track
+  for (const sx of [-1, 1]) own(new THREE.BoxGeometry(0.0035, 0.0025, 0.004).translate(sx * (W / 2 - 0.0012), bodyH + seal * 0.42, cz), new THREE.MeshBasicMaterial({ color: 0xffffff })); // tear notches
+  if (st === 'spout') { const r = Math.min(0.011, W * 0.08), y0 = H; // a spout welded into the top seal, its ribbed neck and screw cap
+    own(new THREE.CylinderGeometry(r * 1.05, r * 1.3, 0.008, 32).translate(0, y0 - 0.006, cz), film);
+    own(new THREE.CylinderGeometry(r * 0.8, r * 0.8, 0.012, 32).translate(0, y0 + 0.004, cz), new THREE.MeshStandardMaterial({ color: 0xf2f2f0, roughness: 0.35 }));
+    for (let k = 0; k < 2; k++) own(new THREE.CylinderGeometry(r * 1.1, r * 1.1, 0.0015, 32).translate(0, y0 + 0.001 + k * 0.003, cz), new THREE.MeshStandardMaterial({ color: 0xf2f2f0, roughness: 0.35 }));
+    own(new THREE.CylinderGeometry(r * 1.05, r * 1.05, 0.014, 24).translate(0, y0 + 0.017, cz), new THREE.MeshStandardMaterial({ color: 0xf6f6f4, roughness: 0.4 }));
+    for (let k = 0; k < 18; k++) { const a = (k / 18) * Math.PI * 2; own(new THREE.BoxGeometry(0.0012, 0.012, 0.0012).translate(Math.cos(a) * r * 1.07, y0 + 0.017, cz + Math.sin(a) * r * 1.07), new THREE.MeshStandardMaterial({ color: 0xe8e8e6, roughness: 0.4 })); } }
 }
-DETAIL.dripbag = [{ k: 'print', ko: '인쇄', en: 'Print', opts: [['print', '있음', 'On'], ['none', '없음', 'Off']], def: 'print' }];
 
 /* a portable radio: a body with a round speaker grille, a tuning window, two knobs on top, a carry handle, a telescopic aerial */
 function radioGeo(group, W, D, H) {
