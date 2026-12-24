@@ -379,7 +379,7 @@ function setFingers(h, hp, HD) {
 }
 
 function applyPose({ P, arms }) {
-  const A = S.A, H = A.H;
+  const A = S.A;
   torso.position.copy(P.pelvis);
   torso.quaternion.setFromUnitVectors(UP, P.spine);
   updateNeck(P, A);

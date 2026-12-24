@@ -455,7 +455,7 @@ function trumpetFrame() {
   return { d, yv, n, O: lip, k, hz: TRUMP.hz * k };
 }
 function trumpetGeo(group, W, D, H) {
-  const tg = new THREE.Group(); group.add(tg); const own = meshIn(tg), brass = mats.foam, T = TRUMP, rr = 0.0058;
+  const tg = new THREE.Group(); group.add(tg); const own = meshIn(tg), T = TRUMP, rr = 0.0058;
   const shiny = new THREE.MeshStandardMaterial({ color: mats.foam.color, metalness: 0.75, roughness: 0.22, envMap: mats.metal.envMap || null }), pearl = new THREE.MeshStandardMaterial({ color: 0xf3efe6, roughness: 0.25 }), silver = steel;
   const tube = (pts, r = rr, m = shiny) => own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new V3(...p)), false, 'catmullrom', 0.2), Math.max(24, pts.length * 14), r, 14), m);
   { const lp = [[0.0035, 0], [0.0125, 0], [0.0135, -0.003], [0.0115, -0.01], [0.008, -0.018], [0.0042, -0.026], [0.0046, -0.06], [0.005, -0.088]].map(([r, x]) => new THREE.Vector2(r, -x)); own(new THREE.LatheGeometry(lp, 28).rotateZ(-Math.PI / 2), silver); } // the mouthpiece: its rim at the lips, the cup, the shank
@@ -489,7 +489,7 @@ NEWK.add('trumpet'); NEWGEO.trumpet = trumpetGeo; DETAIL.trumpet = [];
    the lower, the right thumb under its hook; pearl key touches down the front, the octave key under the left thumb, big pads and guards on the bell side */
 const SAX = { hz: 0.3, tilt: 16, lean: 10 };
 function saxFrame() {
-  const P0 = crossBody(), k = S.scale || 1, fwd = P0.headFwd.clone().setY(0).normalize(), right = new V3().crossVectors(fwd, new V3(0, 1, 0)).normalize().negate(); // right: −x in the body frame
+  const P0 = crossBody(), k = S.scale || 1, fwd = P0.headFwd.clone().setY(0).normalize(); // right: −x in the body frame
   let d = new V3(0, -1, 0).addScaledVector(new V3(-1, 0, 0), Math.tan(deg(SAX.tilt))).addScaledVector(fwd, -Math.tan(deg(SAX.lean))).normalize();
   let n = fwd.clone().addScaledVector(d, -fwd.dot(d)).normalize(); const yv = new V3().crossVectors(n, d).normalize(); n = new V3().crossVectors(d, yv).normalize();
   const lip = mouthPoint(P0).addScaledVector(P0.headFwd, 0.006).addScaledVector(P0.neckDir, -0.004);
@@ -546,7 +546,7 @@ function harpFrame() {
 function harpGeo(group, W, D, H0) {
   const hg = new THREE.Group(); group.add(hg); const own = meshIn(hg), body = mats.foam, board = mats.foam.clone(); board.color = mats.foam.color.clone().lerp(new THREE.Color(0xffffff), 0.18); board.roughness = 0.5;
   const gold = new THREE.MeshStandardMaterial({ color: 0xc9a24a, metalness: 0.8, roughness: 0.28, envMap: mats.metal.envMap || null }), dark = new THREE.MeshStandardMaterial({ color: 0x1d1d20, roughness: 0.6 }), steelM = steel;
-  const A = harpAxes(), { F0, T0, L, a, nf } = A;
+  const A = harpAxes(), { F0, L, a, nf } = A;
   { // the base: a rounded plinth on four feet, the pedal slots each side of the soundbox's foot, seven brass pedals out toward the player's feet (three left, four right)
     own(new RoundedBoxGeometry(0.5, 0.085, 0.34, 4, 0.03).translate(0.25, 0.058, 0), body); own(new RoundedBoxGeometry(0.46, 0.012, 0.3, 2, 0.005).translate(0.25, 0.106, 0), board);
     for (const [x, z] of [[0.03, -0.14], [0.03, 0.14], [0.47, -0.14], [0.47, 0.14]]) own(new THREE.CylinderGeometry(0.018, 0.022, 0.016, 14).translate(x, 0.008, z), dark);
@@ -582,7 +582,7 @@ function harpGeo(group, W, D, H0) {
       own(new THREE.CylinderGeometry(0.0022, 0.0022, 0.024, 6).rotateX(Math.PI / 2).translate(b.x, top + 0.03, -0.045), steelM); own(new THREE.CylinderGeometry(0.0055, 0.0055, 0.003, 12).rotateX(Math.PI / 2).translate(b.x, top + 0.006, 0.034), gold); }
   }
   const F = S.A && R && R.head && R.torso && harpSit() ? harpFrame() : null;
-  if (F) { const { G, Dv } = bowedPlace(hg, F), s = Math.sin(F.th), c = Math.cos(F.th), P0 = F.P0, k = F.k;
+  if (F) { const { G, Dv } = bowedPlace(hg, F);
     const onStr = (i, f) => { const t = 0.05 + 0.9 * i / (HARP.n - 1), b = F0.clone().addScaledVector(a, L * t).addScaledVector(nf, 0.008), top = harpNeckLo(b.x) - 0.014; return [b.x, b.y + (top - b.y) * f]; }; // a point on string i, f of the way up it
     const [xl, yl] = onStr(HARP.hand.L[0], HARP.hand.L[1]), [xr, yr] = onStr(HARP.hand.R[0], HARP.hand.R[1]);
     group.userData.inst = { bow: true,
@@ -681,7 +681,7 @@ function dryrackGeo(group, W, D, H) {
       for (const t of [0.22, 0.27, 0.6, 0.66]) { const y = ty + 0.012 - sag * 4 * t * (1 - t); own(new RoundedBoxGeometry(0.009, 0.07, 0.012, 1, 0.003).translate(-px + t * 2 * px, y - 0.02, z), pegM); } } // pegs on it
     return;
   }
-  const cw = Math.min(0.66, W * 0.38), hx = cw / 2, ty = H - 0.01, wl = (W - cw) / 2 - 0.01, up = deg(5), zF = -0.015, zB = -D + 0.015, rl = D - 0.03;
+  const cw = Math.min(0.66, W * 0.38), hx = cw / 2, ty = H - 0.01, wl = (W - cw) / 2 - 0.01, up = deg(5), zF = -0.015, zB = -D + 0.015;
   const railSet = (x0, x1, y0, y1, n) => { for (let i = 0; i <= n; i++) { const t = i / n, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t; own(rodGeo(new V3(x, y, zF), new V3(x, y, zB), 0.0045, 8), fr); } }; // rails front to back
   for (const z of [zF, zB]) own(rodGeo(new V3(-hx, ty, z), new V3(hx, ty, z), r, 10), fr); // the centre frame's front and back bars
   railSet(-hx, hx, ty, ty, 8);

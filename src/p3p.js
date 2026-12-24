@@ -190,7 +190,7 @@ function trollGeo(group, W, D, H) {
 }
 /* remote controls: a TV's (slim, a pad of round keys, a ring for moving), an air conditioner's (a screen at the top, a few keys), or an industrial pendant (a chunky box on its cable, big buttons in pairs, a red stop mushroom on top) */
 function remoteGeo(group, W, D, H) {
-  const own = meshIn(group), cz = -D / 2, st = S.style || 'tv', M = gMats(), key = (x, y, r, m, h = 0.003) => own(new THREE.CylinderGeometry(r, r, h, 20).rotateX(Math.PI / 2).translate(x, y, h / 2), m);
+  const own = meshIn(group), cz = -D / 2, st = S.style || 'tv', key = (x, y, r, m, h = 0.003) => own(new THREE.CylinderGeometry(r, r, h, 20).rotateX(Math.PI / 2).translate(x, y, h / 2), m);
   const kd = new THREE.MeshStandardMaterial({ color: 0x3a3c40, roughness: 0.5 }), kl = new THREE.MeshStandardMaterial({ color: 0xe6e6e3, roughness: 0.5 }), red = new THREE.MeshStandardMaterial({ color: 0xd8262c, roughness: 0.4 });
   if (st === 'pendant') { const yel = mats.foam; // a crane's pendant: yellow (its own colour, NAT_COL) until a colour is picked
     const turn = new THREE.Group(); turn.rotation.y = Math.PI; turn.position.z = 2 * cz; group.add(turn); const own = meshIn(turn); // held, its keys face the person holding it (made facing +z, then turned round to face back)

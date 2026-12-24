@@ -34,7 +34,7 @@ function fwasteGeo(group, W, D, H) {
 /* a slim grind-and-dry processor for the worktop, after the Minix: a tall body rounded at the front, a raised block across the back that the lid hinges on
    (a vent grille on it), the lid a flat panel with a round steel disc; under it a deck with a round black bucket, a blade bar in its floor */
 function fwasteMinixGeo(group, W, D, H) {
-  const own = meshIn(group), V2 = THREE.Vector2, lt = Math.min(0.024, H * 0.075), bh = H - lt, t = 0.005, rr = Math.min(W * 0.42, 0.075), cz = -D / 2;
+  const own = meshIn(group), V2 = THREE.Vector2, lt = Math.min(0.024, H * 0.075), bh = H - lt, t = 0.005, rr = Math.min(W * 0.42, 0.075);
   const dark = new THREE.MeshStandardMaterial({ color: 0x1f2022, roughness: 0.7, side: THREE.DoubleSide }), grey = new THREE.MeshStandardMaterial({ color: 0x8c8f93, roughness: 0.5 }), steelM = new THREE.MeshStandardMaterial({ color: 0xdfe2e5, metalness: 0.45, roughness: 0.3 });
   const shape = (w, d, r) => roundRect(w, d, r), ext = (sh, h, y, m, zoff = 0) => own(new THREE.ExtrudeGeometry(sh, { depth: h, bevelEnabled: false, curveSegments: 16 }).applyMatrix4(ON_DECK).translate(0, y, zoff), m);
   const hd = D * 0.5, dz = -D + hd; // the back half: the filter and the heater under a closed top; the bucket in the front half
@@ -238,7 +238,7 @@ function kitChecks(out) {
   kitClear();
   const K = kitLay(); if (!K || !out) return;
   const add = (k, v, level) => { out.checks.push({ k, v, level }); if (RANK[level] > RANK[out.verdict]) out.verdict = level; };
-  const E = rowExt(), y0 = product.position.y, x0 = E.c - E.w / 2, x1 = E.c + E.w / 2, zb = product.position.z - E.d, yT = y0 + E.h, lid = lidOpenBox(), yL = lid ? lid.max.y : yT, inner = S.source === 'box' && binLike();
+  const E = rowExt(), y0 = product.position.y, x0 = E.c - E.w / 2, x1 = E.c + E.w / 2, zb = product.position.z - E.d, yT = y0 + E.h, lid = lidOpenBox(), inner = S.source === 'box' && binLike();
   const over = (a0, a1, b0, b1) => a1 > b0 + 1e-4 && a0 < b1 - 1e-4;
   const lv = (d, tight = 0.03) => (d < 0 ? 'bad' : d < tight ? 'warn' : 'good');
   let best = null; const mark = (d, a, b, ko, en) => { if (!best || d < best.d) best = { d, a, b, ko, en }; };

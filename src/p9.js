@@ -69,7 +69,7 @@ for (const s of document.querySelectorAll('svg.ic[data-ic]')) s.innerHTML = IC[s
    and the search is a magnifier on the right, between the bookmark and the guestbook */
 APP.dataset.mtab = 'prod';
 {
-  const tl = document.querySelector('.hs2 > .tl'), tr = document.querySelector('.hs2 > .tr'), srch = tr.querySelector('.tsearch'), prod = document.querySelector('.prodblk');
+  const tl = document.querySelector('.hs2 > .tl'), tr = document.querySelector('.hs2 > .tr'), srch = tr.querySelector('.tsearch');
   const place = () => {
     if (window.matchMedia('(max-width: 860px)').matches) { tl.append($('btnChecks')); tr.insertBefore(srch, $('btnBoard')); } // the thumb stays at the left, beside undo, as on a desktop; the search, a magnifier between the bookmark and the guestbook, opens the product list with its box at the top
     else { tl.append($('btnChecks')); tr.insertBefore(srch, $('btnBoard')); }
@@ -195,8 +195,8 @@ function mirrorPath(start, segs) {
 }
 const LINE = (p, q) => [p, q, q]; // a straight piece, as a cubic
 function silParts(k) {
-  const o = SIL[k], hh = 100 / o.heads, ry = hh * 0.5, rx = ry * 0.8, sh = [], under = [], over = [];
-  const E = (cx, cy, rx, ry) => sh.push({ t: 'e', cx, cy, rx, ry }), D = (d) => sh.push({ t: 'd', d }), Ln = (pts, w) => sh.push({ t: 'l', pts, w }), Pg = (pts, w = 3) => sh.push({ t: 'p', pts, w });
+  const o = SIL[k], hh = 100 / o.heads, sh = [], under = [], over = [];
+  const D = (d) => sh.push({ t: 'd', d });
   if (o.seat) { // side on, in a wheelchair, facing right
     /* side on, facing right, in the same single outline as the standing figures: one line from the crown down the face, the chest
        and belly, along the top of the thigh, round the knee, down the shin and round the foot, back under the calf and thigh, up the

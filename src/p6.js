@@ -213,9 +213,9 @@ $('variantSeg').addEventListener('click', (e) => { const b = e.target.closest('[
 $('variantSeg2').addEventListener('click', (e) => { const b = e.target.closest('[data-size]'); if (b) applyPreset(b.dataset.size); });
 $('hIn').addEventListener('input', (e) => { S.height = +e.target.value; refresh(); });
 $('hNum').addEventListener('change', (e) => { const p = PERSONAS[S.persona], v = parseFloat(e.target.value); if (isFinite(v)) S.height = clamp(Math.round(v * 10) / 10, p.hr[0], p.hr[1]); e.target.blur(); refresh(); }); // typed: kept within this person's range
-$('wNum').addEventListener('change', (e) => { const br = PERSONAS[S.persona].br, v = parseFloat(e.target.value); if (isFinite(v) && v > 0) S.bmi = clamp(v / (S.height / 100) ** 2, bmiLo(PERSONAS[S.persona], S.height), bmiHi(PERSONAS[S.persona], S.height)); e.target.blur(); refresh(); });
+$('wNum').addEventListener('change', (e) => { const v = parseFloat(e.target.value); if (isFinite(v) && v > 0) S.bmi = clamp(v / (S.height / 100) ** 2, bmiLo(PERSONAS[S.persona], S.height), bmiHi(PERSONAS[S.persona], S.height)); e.target.blur(); refresh(); });
 for (const id of ['hNum', 'wNum']) $(id).addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
-$('wIn').addEventListener('input', (e) => { const br = PERSONAS[S.persona].br; S.bmi = clamp(+e.target.value / (S.height / 100) ** 2, bmiLo(PERSONAS[S.persona], S.height), bmiHi(PERSONAS[S.persona], S.height)); refresh(); });
+$('wIn').addEventListener('input', (e) => { S.bmi = clamp(+e.target.value / (S.height / 100) ** 2, bmiLo(PERSONAS[S.persona], S.height), bmiHi(PERSONAS[S.persona], S.height)); refresh(); });
 const dimRound = (v) => (S.shape === 'ring' ? Math.round(v * 10) / 10 : Math.round(v)); // rings in 0.1 mm
 const dimMin = (key) => (S.shape === 'ring' ? (key === 'h' ? 0 : 0.5) : 1);
 for (const [id, key] of [['pW', 'w'], ['pD', 'd'], ['pH', 'h']]) {

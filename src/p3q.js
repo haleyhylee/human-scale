@@ -134,7 +134,7 @@ function orderTex() {
 /* a table-order tablet: a landscape tablet in a rubber case on a short neck with a tilt hinge, the neck in a weighted base; the base
    plate sits flat at the table's edge and the screen leans back to the seated diner */
 function ordertabGeo(group, W, D, H) { // after the stands in Korean restaurants (티오더 and the like): a square black post on a foot plate screwed to the table at its side, a VESA arm and tilt hinge at its top, the tablet in a thick case with a card module on its right edge, turned toward the diner beside it
-  const own = meshIn(group), cm = mats.foam, dark = new THREE.MeshStandardMaterial({ color: 0x1d1f22, roughness: 0.45 }), post = new THREE.MeshStandardMaterial({ color: 0x232528, roughness: 0.35, metalness: 0.4 });
+  const cm = mats.foam, dark = new THREE.MeshStandardMaterial({ color: 0x1d1f22, roughness: 0.45 }), post = new THREE.MeshStandardMaterial({ color: 0x232528, roughness: 0.35, metalness: 0.4 });
   const t = deg(clamp(+(dv('otilt') ?? 15), 0, 60)), sh = W * 0.64, st = 0.018, yc = S.ctrl / 1000, cz = -D / 2, yaw = (orderSide() ? 1 : 0) * deg(32);
   const Y = new THREE.Group(); Y.position.set(0, 0, cz); Y.rotation.y = yaw; group.add(Y); const O = meshIn(Y); // turned on the post toward the diner
   const side = orderSide(), py0 = side ? -0.07 : 0.008; // at the table's side: a C-clamp gripping the tabletop's edge (30 mm thick), the post rising outside the edge
@@ -399,7 +399,7 @@ function barsBox(K, W, D, y0, y1, sp, r, skip = () => false) {
 /* a hamster cage: a deep plastic tray (bedding in it) under a wire top; a hatch in the top, hinged at its back, lifts on Play; a wheel, a little
    house, a bowl and a drinking bottle hung on the side bars inside */
 function hamsterGeo(group, W, D, H) {
-  const own = meshIn(group), M = gMats(), cz = -D / 2, bh = Math.min(0.17, H * 0.42), t = 0.008, wm = wireMat(), K = kit(group, wm), r = 0.0018;
+  const own = meshIn(group), M = gMats(), cz = -D / 2, bh = Math.min(0.17, H * 0.42), t = 0.008, wm = wireMat(), r = 0.0018;
   own(new RoundedBoxGeometry(W, 0.012, D, 2, 0.006).translate(0, 0.006, cz), mats.foam); // the tray: floor, walls, rim
   for (const sx of [-1, 1]) own(new RoundedBoxGeometry(t, bh, D, 2, 0.003).translate(sx * (W / 2 - t / 2), bh / 2, cz), mats.foam);
   for (const z of [-t / 2, -D + t / 2]) own(new RoundedBoxGeometry(W - 2 * t + 0.002, bh, t, 2, 0.003).translate(0, bh / 2, z), mats.foam);
@@ -467,7 +467,7 @@ function dogstepGeo(group, W, D, H) {
   const top = Math.min(0.28, D * 0.28), sl = D - top, sh = new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(sl, H), new THREE.Vector2(D, H), new THREE.Vector2(D, 0)]); // the side profile: a slope up to a landing
   const g = new THREE.ExtrudeGeometry(sh, { depth: W, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006, bevelSegments: 2 }); g.rotateY(Math.PI / 2); g.translate(-W / 2, 0, 0); g.computeVertexNormals(); // laid along -z: low at the front
   own(g, mats.foam);
-  const a = Math.atan2(H, sl), L = Math.hypot(sl, H); for (let i = 1; i < 9; i++) { const f = i / 9; own(new RoundedBoxGeometry(W - 0.04, 0.006, 0.02, 2, 0.002).rotateX(a).translate(0, H * f + 0.004 * Math.cos(a), -sl * f - 0.004 * Math.sin(a) * 0), pad); } // grip strips across the slope
+  const a = Math.atan2(H, sl); for (let i = 1; i < 9; i++) { const f = i / 9; own(new RoundedBoxGeometry(W - 0.04, 0.006, 0.02, 2, 0.002).rotateX(a).translate(0, H * f + 0.004 * Math.cos(a), -sl * f - 0.004 * Math.sin(a) * 0), pad); } // grip strips across the slope
   own(new RoundedBoxGeometry(W - 0.03, 0.004, top - 0.03, 2, 0.002).translate(0, H + 0.008, -sl - top / 2), pad); // the landing's pad
   group.userData.palmPt = new V3(0, H + 0.012, -sl - top / 2);
 }

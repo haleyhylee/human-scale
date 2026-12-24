@@ -81,7 +81,6 @@ const mats = {
 const tok = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#888888';
 
 /* cutting mat with a 10 cm grid and 1 cm rulers on two edges */
-const MAT_SIZE = 3.6;
 const floorShadow = new THREE.ShadowMaterial({ opacity: 0.16 }); // no grid: a floor that only takes the shadows, the background showing through
 const matMesh = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), floorShadow);
 matMesh.rotation.x = -Math.PI / 2;

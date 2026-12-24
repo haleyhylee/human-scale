@@ -46,7 +46,7 @@ function contGeo(group, W, D, H) {
   for (const x of [-1, 1]) for (const y of [rh / 2, H - rh / 2]) own(new THREE.BoxGeometry(0.1, rh, D - 2 * cp).translate(x * (W / 2 - 0.05), y, -D / 2), m); // the side rails
   own(new THREE.BoxGeometry(W - 2 * cp, rh, 0.12).translate(0, rh / 2, -D + 0.06), m); own(new THREE.BoxGeometry(W - 2 * cp, rh * 1.2, 0.12).translate(0, H - rh * 0.6, -D + 0.06), m); // the far end's sill and header
   own(new THREE.BoxGeometry(W - 2 * cp, 0.24, 0.12).translate(0, 0.12, -0.06), m); own(new THREE.BoxGeometry(W - 2 * cp, 0.22, 0.12).translate(0, H - 0.11, -0.06), m); // the door sill and header
-  const pitch = 0.278, n = Math.floor((D - 2 * cp) / pitch), z0 = -cp - ((D - 2 * cp) - n * pitch) / 2, ph = H - 2 * rh;
+  const pitch = 0.278, n = Math.floor((D - 2 * cp) / pitch), ph = H - 2 * rh;
   const corr = (len, n2) => { const sh = new THREE.Shape(), p2 = len / n2, f = p2 * 0.26, sl = p2 * 0.24, th = 0.004, top = [];
     for (let i = 0; i < n2; i++) { const u = i * p2; top.push([u, 0], [u + f, 0], [u + f + sl, cd], [u + 2 * f + sl, cd], [u + p2, 0]); } // outer flat, slope, inner flat, slope
     sh.moveTo(0, 0); top.forEach(([u, v]) => sh.lineTo(u, v)); for (let i = top.length - 1; i >= 0; i--) sh.lineTo(top[i][0], top[i][1] + th); sh.closePath();
@@ -90,7 +90,7 @@ function trunkGeo(group, W, D, H) {
   own(new THREE.BoxGeometry(W - 0.2, 0.012, tubL - wall - 0.02).translate(0, floor + 0.006, -(wall + tubL) / 2), carpet); // the boot floor carpet
   own(new THREE.BoxGeometry(W - 0.2, 0.04, 0.05).translate(0, sill + 0.005, -wall / 2 - 0.01), new THREE.MeshStandardMaterial({ color: 0x55585c, metalness: 0.5, roughness: 0.4 })); // the sill scuff plate
   // the glass: side windows along the cabin, windscreen, and (sedan) the rear window
-  const cab = suv ? [pts[4], pts[5], pts[6]] : [pts[4], pts[5], pts[6]], wy = (suv ? 1.12 : 1.02) * k;
+  const wy = (suv ? 1.12 : 1.02) * k;
   for (const s of [-1, 1]) { const ws = new THREE.Shape(), a = suv ? [0.4 * k, wy] : [1.62 * k, wy]; ws.moveTo(a[0], a[1]); ws.lineTo(suv ? 0.42 * k : pts[4][0] + 0.08, (suv ? 1.6 : 1.38) * k); ws.lineTo(pts[5][0] - 0.06, (suv ? 1.62 : 1.4) * k); ws.lineTo(pts[6][0] - 0.12, wy + 0.02); ws.closePath();
     own(new THREE.ShapeGeometry(ws).rotateY(s * Math.PI / 2).translate(s * (W / 2 + 0.031), 0, 0), glass); }
   { const a = pts[5], b = pts[6], mz = -(a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, len = Math.hypot(b[0] - a[0], b[1] - a[1]); own(new THREE.PlaneGeometry(W - 0.3, len * 0.9).rotateX(-Math.atan2(a[1] - b[1], b[0] - a[0]) - Math.PI / 2 + Math.PI).translate(0, my + 0.03, mz), glass); } // the windscreen
@@ -154,7 +154,7 @@ function nailGeo(group, W, D, H) {
   const acr = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transmission: 0.9, transparent: true, opacity: 0.3, roughness: 0.05, thickness: 0.004 }), tiers = 3, tz = D / tiers, ty = H * 0.28;
   const pal = [0xd8323c, 0xe8622a, 0xf2a7b8, 0xb5164f, 0x7a1f3d, 0xf4d6c6, 0xc9a0dc, 0x5b3e8c, 0x2f6bd8, 0x49a6a0, 0x2e7d4f, 0xe7c64a, 0x1a1a1c, 0xf4f4f0, 0xc0c4c8, 0x8a5a36];
   let ci = 0; const n = Math.max(3, Math.floor((W - 0.02) / 0.038));
-  for (let t = 0; t < tiers; t++) { const y = t * ty, z = -D + (t + 0.5) * tz;
+  for (let t = 0; t < tiers; t++) { const y = t * ty;
     own(new THREE.BoxGeometry(W, 0.004, tz).translate(0, y + 0.002, -D + (t + 0.5) * tz - 0 + 0), acr); // the step
     if (t) own(new THREE.BoxGeometry(W, ty, 0.004).translate(0, y - ty / 2 + 0.002, -D + t * tz), acr); // its riser
     const g = new THREE.Group(); g.position.y = y + 0.004; group.add(g); const o = meshIn(g);

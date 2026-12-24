@@ -159,7 +159,6 @@ button { cursor: pointer; }
 .scenex { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 6px; margin: 6px 0 0; padding-bottom: 6px; font-size: 12px; line-height: 1.5; min-width: 0; color: var(--muted, #8a8a8a); } .scenex .scenchips .chip { all: unset; cursor: pointer; font-size: 12px; color: inherit; white-space: nowrap; } .scenex .scenchips .chip:hover { color: var(--ink); text-decoration: underline; } .scenex .scenchips .chip + .chip::before { content: '·'; margin: 0 6px; color: #c4c4c4; } #popProduct .popbd > .scenex { margin: -2px 2px 2px; } /* examples: small grey sentences under the field, tap one to try it */ .scenex[hidden] { display: none; } .scenex .scenchips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; } .scenex .scenchips::-webkit-scrollbar { display: none; } .scenex .chip { font-size: 12px; padding: 5px 9px; white-space: nowrap; flex: none; }
 .scenbox { display: flex; align-items: center; gap: 8px; width: 100%; margin: 0 0 10px; padding: 10px 12px; border: 1px solid #d9531a; background: #fff6f1; color: var(--ink); font: inherit; font-size: 13px; text-align: left; cursor: pointer; } .scenbox b { flex: 1; font-weight: 600; } .scenbox .scenk { color: #d9531a; } .scenbox:hover { background: #ffeee4; }
 .det .dimrow.noeff { opacity: 0.38; } .det .dimrow.noeff * { cursor: not-allowed; } /* changes nothing on this product */
-.subrow { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line, #e5e5e5); } .subrow input[type=range] { width: 100%; }
 .det .dimrow.opt .seg:not(.wrap) button { height: 28px; font-size: 12.5px; }
 .det .seg.wrap { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
 .det .seg { grid-column: 1 / -1; }
@@ -283,7 +282,6 @@ span.br { display: block; }
 .colpop .cg:not(.four):not(.three) label { flex-direction: row; align-items: center; gap: 8px; }
 .colpop input[type="text"], .colpop input[type="number"] { min-width: 0; width: 100%; height: 30px; padding: 0 6px; border: 1px solid var(--line); border-radius: 5px; background: var(--raise); font: 12px var(--font-mono); text-align: center; color: var(--ink); text-transform: uppercase; -moz-appearance: textfield; }
 .colpop input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
-.psearch { display: flex; gap: 6px; margin: 2px 0 10px; }
 .pstick { position: sticky; top: 29px; z-index: 1; background: var(--panel); margin: 0 -2px; padding: 2px 2px 8px; } /* the search and the preview stay put; the categories scroll under them */
 .pprev { display: flex; align-items: center; gap: 12px; height: 80px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--raise); }
 .pprev img { flex: 0 0 auto; width: 96px; height: 72px; object-fit: contain; }
@@ -294,14 +292,9 @@ span.br { display: block; }
 .pprev.empty img, .pprev img[hidden] { display: none; } .pprev.empty .pprev-t { align-items: center; text-align: center; padding-left: 34px; } .pprev.empty #pprevName, .pprev.empty #pprevSize { display: none; } /* only the hint, in the middle of the box (the steppers' width made up on the left) */ /* nothing pointed at yet: the hint in the middle */
 .pstep { display: flex; flex-direction: column; gap: 4px; flex: 0 0 auto; } .pstep .reset { width: 30px; height: 30px; padding: 0; font-size: 16px; line-height: 1; } /* the next or previous product, picked */
 
-.psearch input { flex: 1 1 auto; min-width: 0; height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--raise); font: inherit; font-size: 13px; color: var(--ink); }
-.psearch .btn { width: 38px; height: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
-.psearch svg { width: 18px; height: 18px; }
 .pgroup.nohit { display: none; }
 .presets .chip.nohit { display: none; }
-.brandrow { flex: 1 1 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; row-gap: 4px; } .brandrow .brand, .brandrow .phr { display: contents; } .brandrow .wm { grid-column: 1; grid-row: 1; min-width: 0; overflow: hidden; cursor: pointer; } .brandrow .hist { grid-column: 2; grid-row: 1; justify-self: stretch; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .brandrow .hist .btn { width: auto; } /* the two as wide as the credit under them */ .brandrow .sub { grid-column: 1; grid-row: 2; } .brandrow .credit { grid-column: 2; grid-row: 2; justify-self: end; } /* the wordmark level with undo and redo, the line under it level with the credit */
 
-.phr { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; } /* undo and redo, then the credit under them */
 .credit { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--ink-2); font-weight: 350; text-decoration: none; line-height: 1.2; text-align: right; }
 .credit .who { display: inline-flex; align-items: center; gap: 3px; color: inherit; font-weight: inherit; } /* Latin letters read darker than Hangul at the same weight: a touch lighter, so it matches the line beside it */
 .credit svg { width: 11px; height: 11px; color: inherit; }
@@ -337,9 +330,6 @@ span.br { display: block; }
 .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); position: sticky; top: -14px; margin-top: -2px; background: var(--panel); z-index: 2; }
 .tabs button { flex: 1 1 0; height: 42px; border: 0; background: none; font-size: 14px; font-weight: 600; color: var(--ink-2); border-bottom: 2px solid transparent; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
-.tabpanel { display: flex; flex-direction: column; gap: 16px; }
-.tabpanel > .field:not([hidden]) { padding-top: 16px; border-top: 1px solid var(--line); } /* a line between the sections */
-.tabpanel > .field:not([hidden]):first-child { padding-top: 0; border-top: 0; }
 .field { display: flex; flex-direction: column; gap: 8px; }
 .field-sub { display: flex; flex-direction: column; gap: 6px; }
 .label { font-size: 12px; font-weight: 600; color: var(--ink-2); letter-spacing: 0.02em; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
@@ -427,12 +417,8 @@ input:disabled { opacity: 0.55; }
 .vi .f3 { fill: var(--accent); stroke: none; opacity: 0.3; }
 .vbtn[aria-pressed="true"] .vi .f, .vbtn[aria-pressed="true"] .vi .f2, .vbtn[aria-pressed="true"] .vi .f3 { fill: currentColor; }
 .vbtn .vl { display: none; } .vbtn { padding: 0 9px; } /* the icons alone, the names on hover and to screen readers */
-.vseg { display: inline-flex; flex: 0 0 auto; height: 32px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--raise); } /* the viewpoints in one bubble: the one in use goes black */
-.vseg .vbtn { height: 100%; border: 0; border-radius: 0; background: none; }
-.vseg .vbtn + .vbtn { border-left: 1px solid var(--line); }
-.vseg .vbtn[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
 .lens { flex: 0 0 auto; display: inline-flex; align-items: center; height: 32px; border: 1px solid var(--line); border-radius: 6px; background: var(--raise); overflow: hidden; }
-.lens > .ll { display: inline-flex; align-items: center; height: 100%; color: var(--ink-2); padding: 0 0 0 8px; border: 0; background: none; cursor: pointer; } .lens .lensi { width: 17px; height: 17px; stroke-width: 1.4; }
+.lens > .ll { display: inline-flex; align-items: center; height: 100%; color: var(--ink-2); padding: 0 0 0 8px; border: 0; background: none; cursor: pointer; }
 .lens .dial { height: 100%; display: inline-flex; align-items: center; gap: 0; padding: 0 9px 0 4px; border: 0; background: none; font: 600 13px var(--font-mono); color: var(--ink); cursor: pointer; user-select: none; }
 .lens .dial b { min-width: 0; text-align: center; font-weight: 600; }
 .lens .dial .dz { color: var(--ink-2); font-size: 14px; padding: 6px 4px; cursor: pointer; }
@@ -445,7 +431,6 @@ input:disabled { opacity: 0.55; }
 .reset:hover:not(:disabled) { border-color: var(--ink-2); color: var(--ink); }
 .reset:disabled { opacity: 0.45; cursor: default; }
 .label > .reset { margin-left: auto; } .lrow > .reset { order: 3; margin-left: 8px; align-self: center; } /* every default button at the right end of its line, as the colour one is */
-.langf { padding-bottom: 14px; }
 .hist { display: inline-flex; gap: 4px; }
 .hist .btn { width: 34px; height: 28px; padding: 0; display: inline-flex; align-items: center; justify-content: center; } .hist .btn svg { display: block; }
 .vhint { font-size: 11.5px; color: var(--ink-2); }
@@ -461,11 +446,6 @@ input:disabled { opacity: 0.55; }
 .presets { display: flex; flex-direction: column; gap: 14px; }
 .pgroup { display: flex; flex-direction: column; gap: 7px; }
 .chips .chipsep { flex: 0 0 100%; height: 0; margin: 4px 0; border-top: 1px dashed var(--line); } .searching .chips .chipsep { display: none; } /* within a category: screens above, the rest below */
-.gall { margin-left: auto; display: inline-flex; gap: 10px; }
-.setfor .stepper { display: inline-flex; gap: 4px; margin-left: auto; flex: 0 0 auto; }
-.setfor .stepper .reset { min-width: 28px; font-size: 15px; line-height: 1; }
-.setfor .stepper + .reset { margin-left: 6px; }
-.setfor > .muted { white-space: nowrap; flex: 0 0 auto; }
 .pgroup + .pgroup { border-top: 1px solid var(--line); padding-top: 14px; } /* a rule between categories */
 .pgroup > .gname { font-size: 12px; font-weight: 600; color: var(--ink-2); display: flex; align-items: center; gap: 6px; width: 100%; padding: 2px 0; margin: 0; border: 0; background: none; font-family: inherit; text-align: left; cursor: pointer; }
 .pgroup > .gname:hover { color: var(--ink); }
@@ -473,9 +453,6 @@ input:disabled { opacity: 0.55; }
 .pgroup.collapsed > .gname::after { transform: translateY(1px) rotate(-45deg); }
 .pgroup.collapsed > :not(.gname) { display: none !important; }
 .pgroup > .field-sub { margin-top: 2px; }
-.setfor { display: flex; align-items: baseline; gap: 8px; font-size: 13px; } /* the line under it is the next section's own */
-.setfor b { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.setfor .reset { margin-left: auto; flex: 0 0 auto; }
 .seg.lang button { padding: 0 10px; font-size: 12px; }
 .measure { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 .measure rect { fill: color-mix(in srgb, var(--accent) 10%, transparent); stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 6 4; }
@@ -638,7 +615,7 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 /* ---- the sections in the side panes ---- */
 .pane section { display: flex; flex-direction: column; gap: 24px; }
 .pane .field { gap: 10px; }
-.pane .tabpanel > .field, .pane section > .field { padding: 0; border: 0; }
+.pane section > .field { padding: 0; border: 0; }
 .pane section > .field:not([hidden]) + .field:not([hidden]) { padding-top: 2px; }
 .pane .label, .pane .lrow > label, .pane .lab, .pane details > summary.label {
   font: 700 13px/1.3 var(--font-body); color: var(--ink); letter-spacing: -0.01em; }
@@ -1069,7 +1046,7 @@ svg.cornic .cornd { stroke: var(--mute-line); stroke-dasharray: 2.2 2.2; stroke-
 .wcard .wgo:hover { background: #000; }
 .wcard .wgo:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
 /* one close mark everywhere: two thin lines */
-.pclose, .wcard .wx, #toastClose, .xbtn { display: inline-flex; align-items: center; justify-content: center; border: 0; background: none; color: var(--ink); }
+.pclose, .wcard .wx, #toastClose { display: inline-flex; align-items: center; justify-content: center; border: 0; background: none; color: var(--ink); }
 .pclose:hover, .wcard .wx:hover, #toastClose:hover { background: none; color: #000; }
 svg.ic.xmark { width: 18px; height: 18px; }
 /* light boxes for picks: like the height ticks (150, 155 …), the word centred, the picked one in a dark line */
@@ -1898,7 +1875,6 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
                 <div class="pprev empty" id="pprev"><img id="pprevImg" alt="" aria-hidden="true"><div class="pprev-t"><b id="pprevName"></b><span id="pprevSize"></span><span class="muted" id="pprevHint" data-en="Point at a product to preview it">제품에 마우스를 올리면 미리 보여요</span><span class="muted" id="pprevHintT" data-en="Tap a product to choose it">제품을 누르면 여기 보여요</span></div></div>
                 <div class="scenex" id="scenEx"><span class="muted" data-en="A word or a sentence:">제품명이나 문장으로 · 예)</span><div class="scenchips"></div></div>
               </div>
-              
               <button type="button" class="scenbox" id="scenBox" hidden><span class="muted" data-en="Set it all up">한 번에 맞추기</span> <b id="scenTxt"></b> <span class="scenk" aria-hidden="true">↵</span></button>
               <p class="hint" id="presetNone" hidden data-en="Nothing matches. Try another word.">맞는 제품이 없어요. 다른 단어로 찾아보세요.</p>
               <div class="presets" id="presetChips"></div>

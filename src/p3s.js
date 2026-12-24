@@ -125,10 +125,10 @@ DETAIL.spice = [MAT_ROW];
 /* a desk telephone, the classic form: a body sloping up from a low front to a rounded back, the handset lying across two cradle horns,
    its ear and mouth cups turned down at the ends; a rotary dial (number ring, clear finger wheel, metal finger stop) or a 4 × 3 key pad on the slope; a coiled cord to the body's side */
 function deskphoneGeo(group, W, D, H) {
-  const own = meshIn(group), rot = (S.style || 'rotary') === 'rotary', cz = -D / 2, dk = new THREE.MeshStandardMaterial({ color: 0x2c2e31, roughness: 0.45 }), ivory = new THREE.MeshStandardMaterial({ color: 0xf3efe6, roughness: 0.5 });
-  const bw = 2 * (W / 2 - 0.03 * 0.85 - 0.006), hr = 0.0165, hy = H - 0.05, fy = Math.min(0.045, hy * 0.5), sz = -D * 0.52; // body width, the handset's half-thickness, the body's top, its front height, where the slope meets the top
+  const own = meshIn(group), rot = (S.style || 'rotary') === 'rotary', dk = new THREE.MeshStandardMaterial({ color: 0x2c2e31, roughness: 0.45 }), ivory = new THREE.MeshStandardMaterial({ color: 0xf3efe6, roughness: 0.5 });
+  const bw = 2 * (W / 2 - 0.03 * 0.85 - 0.006), hy = H - 0.05, fy = Math.min(0.045, hy * 0.5), sz = -D * 0.52; // body width, the handset's half-thickness, the body's top, its front height, where the slope meets the top
   const sh = new THREE.Shape(); sh.moveTo(-0.004, 0); sh.lineTo(-0.004, fy); sh.lineTo(sz, hy - 0.004); sh.quadraticCurveTo(sz - 0.01, hy, sz - 0.02, hy); sh.lineTo(-D + 0.045, hy); sh.quadraticCurveTo(-D + 0.004, hy, -D + 0.004, hy - 0.04); sh.lineTo(-D + 0.004, 0); sh.closePath(); // the side profile (z as x, y up)
-  const bv = 0.01, CR = 0.03, ex = W / 2 - CR * 0.85, tw = ex - 0.019 - 0.006, yT = hy + bv, y0 = 0, yS = yT - 0.014; // the handset spans the body: its cups (radius CR) at ±ex; the body's top as wide as the gap between them (±tw), its sides stepping out below to the full base
+  const bv = 0.01, CR = 0.03, ex = W / 2 - CR * 0.85, tw = ex - 0.019 - 0.006, yT = hy + bv, yS = yT - 0.014; // the handset spans the body: its cups (radius CR) at ±ex; the body's top as wide as the gap between them (±tw), its sides stepping out below to the full base
   const sm3 = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, hw = (y) => bw / 2 - (bw / 2 - tw) * sm3((y - yT * 0.45) / (yT * 0.55)); // a plain trapezoid: the base a little narrower than the handset, the top narrower still, the cups resting over its top edges // the half-width at height y: full below y0, narrowing in a soft shoulder to the top's width at yS, where the cups rest
   { const zf = (y) => (y <= fy ? 0 : sz * Math.min(1, (y - fy) / (hy - fy))), NY = 48, NR = 64, rT = 0.012, pos = [], idx = []; // the body lofted in slices: each a rounded rectangle, the front following the slope, the top edge rounded
     for (let i = 0; i <= NY; i++) { const y = (i / NY) * yT, e = y > yT - rT ? rT - Math.sqrt(Math.max(0, rT * rT - (y - (yT - rT)) ** 2)) : 0, a = hw(y) - e, zb = -D + 0.002 + e, zfr = zf(y) - 0.002 - e, b = (zfr - zb) / 2, zc = (zfr + zb) / 2;
@@ -494,7 +494,7 @@ function bgloveGeom(W, D, H, mirror) {
   const L = HD.palmLen, pad = clamp((W - HD.palmW) / 2, 0.012, 0.045), segs = []; // the glove is the fist itself padded out: each finger bone, the palm and the thumb, swelled and blended into one mitt
   fingerPts(HD, S.plan.hp).forEach((d, i) => { const r = i < 4 ? HD.fingers[i].r : HD.thumb.r; for (let k = 0; k + 1 < d.length; k++) segs.push([new V(d[k].x, d[k].y, d[k].z * tz), new V(d[k + 1].x, d[k + 1].y, d[k + 1].z * tz), (r[Math.min(k, r.length - 1)] || 0.008), i === 4]); });
   const palm = [new V(0, L * 0.5, 0), new V(HD.palmT / 2, L / 2, HD.palmW / 2)], c0 = new V(0, -Math.min(0.09, (H - L) * 0.45), 0), c1 = new V(0, L * 0.25, 0), cr = Math.max(HD.palmW * 0.42, HD.palmT * 0.9) + pad * 0.55;
-  const lace = dv('bclose') === 'lace', bk = new V(-HD.palmT * 0.3, L * 0.64, 0), bkr = new V(HD.palmT * 0.42 + pad * 1.15, L * 0.42 + pad * 0.55, HD.palmW * 0.48 + pad * 0.7), sy0 = c0.y * 0.82, sy1 = c0.y * 0.12, sc0 = new V(0, sy0, 0), sc1 = new V(0, sy1, 0);
+  const lace = dv('bclose') === 'lace', bk = new V(-HD.palmT * 0.3, L * 0.64, 0), bkr = new V(HD.palmT * 0.42 + pad * 1.15, L * 0.42 + pad * 0.55, HD.palmW * 0.48 + pad * 0.7), sy0 = c0.y * 0.82, sy1 = c0.y * 0.12;
   const parts = (x, y, z) => { let f = 1e9, t = 1e9; for (const [a, b, r, th] of segs) { const d = sdCone(x, y, z, a, b, r + pad, r + pad); if (th) t = Math.min(t, d); else f = sdSmin(f, d, pad * 2.6); }
     f = sdSmin(f, sdEll(x, y, z, palm[0], new V(palm[1].x + pad, palm[1].y + pad * 0.6, palm[1].z + pad)), pad * 2.2); // the mitt round the fingers and palm
     f = sdSmin(f, sdEll(x, y, z, bk, bkr), pad * 2); // the thick striking pad over the knuckles and the back of the hand
@@ -502,7 +502,7 @@ function bgloveGeom(W, D, H, mirror) {
     const st = 1e9;
     return { f, t: t - pad * 0.3, st }; };
   const sdf = (x, y, z) => { const q = parts(x, y, z); return Math.min(sdSmin(q.f, q.t, pad * 0.18), q.st); }; // the thumb padded and sewn on with a deep crease; the strap a layer over the cuff
-  const base = new THREE.Color(mats.foam.color), white = new THREE.Color(0xf4f4f2), dark = base.clone().multiplyScalar(0.62), seam = base.clone().multiplyScalar(0.45), oc = new THREE.Color();
+  const base = new THREE.Color(mats.foam.color), dark = base.clone().multiplyScalar(0.62), seam = base.clone().multiplyScalar(0.45), oc = new THREE.Color();
   const col = (x, y, z) => { const q = parts(x, y, z); oc.copy(base);
     if (Math.abs(q.f - q.t) < 0.003) oc.copy(seam); // the seam round the thumb
     else if (x > HD.palmT * 0.9 && y > L * 0.3 && y < L * 0.95 && Math.abs(z) < HD.palmW * 0.35) oc.copy(dark); // the grip bar inside the curled fingers
@@ -540,7 +540,7 @@ function megaphGeo(group, W, D, H) {
   const zb = -D * 0.46, zm = -D * 0.8, rb = R * 0.42, rm = R * 0.3;
   const pts = []; for (let k = 0; k <= 24; k++) { const t = k / 24, z = t * zb, rr = rb + (R - rb) * Math.pow(1 - t, 2.2); pts.push(new THREE.Vector2(rr, z)); } // the horn flaring out to its mouth
   { const g = new THREE.LatheGeometry(pts, 48); g.rotateX(Math.PI / 2); g.translate(0, ay, 0); g.applyMatrix4(new THREE.Matrix4().makeScale(1, 1, 1)); own(g, new THREE.MeshStandardMaterial({ color: white.color, roughness: 0.5, side: THREE.DoubleSide })); }
-  { const pz = pts.map((v) => new THREE.Vector2(v.x, -v.y)); } // (the horn is open: its inside shows)
+  { } // (the horn is open: its inside shows)
   own(new THREE.TorusGeometry(R, 0.004, 8, 48).translate(0, ay, -0.002), mats.foam); // the rim round its mouth
   own(new THREE.CircleGeometry(rb * 0.98, 32).translate(0, ay, zb + 0.002), dk); // the speaker deep in the horn
   own(new THREE.CylinderGeometry(rb, rb, zb - zm, 40).rotateX(Math.PI / 2).translate(0, ay, (zb + zm) / 2), mats.foam); // the body
@@ -557,7 +557,7 @@ function thunderGeom(W, D, H, mirror) {
   const HD = S.A ? S.A.hd : null, V = V3, tz = mirror ? -1 : 1, r = Math.min(W, D) / 2;
   let c = new V(0, 0, 0), dir = new V(0, 1, 0);
   if (HD && S.plan && S.plan.hp && typeof fingerPts === 'function') { const F = fingerPts(HD, S.plan.hp), ring = []; F.slice(0, 4).forEach((d) => d.forEach((p) => ring.push(new V(p.x, p.y, p.z * tz)))); const m = ring.reduce((a, p) => a.add(p), new V()).multiplyScalar(1 / ring.length); c = m.lerp(new V(HD.palmT / 2, HD.palmLen * 0.5, 0), 0.4); const th = F[4].reduce((a, p) => a + p.z * tz, 0) / F[4].length; dir = new V(0, 0, (Math.sign(th) || 1) * tz); } // the bore of the fist and which way the thumb is
-  const sq = 0.82, rr = r * sq; // squeezed a little where the fingers close on it
+  // squeezed a little where the fingers close on it
   const pts = [], L0 = -0.045, L1 = H + L0, nb = 10; for (let k = 0; k <= nb; k++) { const a = (k / nb) * Math.PI / 2; pts.push(new THREE.Vector2(r * Math.sin(a), L0 + r - r * Math.cos(a))); } for (let k = 1; k <= 40; k++) { const y = L0 + r + (k / 40) * (L1 - L0 - 2 * r), w = 1 - 0.55 * Math.exp(-(((y - 0.01) / 0.045) ** 2)); pts.push(new THREE.Vector2(r * w, y)); } for (let k = 1; k <= nb; k++) { const a = Math.PI / 2 - (k / nb) * Math.PI / 2; pts.push(new THREE.Vector2(r * Math.sin(a), L1 - r + r * Math.cos(a))); }
   const g = new THREE.LatheGeometry(pts, 40).scale(1, 1, 0.8); // an inflated poly tube is a flattened oval, not round
   const fw = 0.007, sh = new THREE.Shape(); sh.moveTo(pts[0].x * 0.9, pts[0].y); pts.forEach((p) => sh.lineTo(p.x + fw * Math.min(1, p.x / (r * 0.3)), p.y)); for (let i = pts.length - 1; i >= 0; i--) sh.lineTo(pts[i].x * 0.9, pts[i].y); // the heat-sealed edge that runs round each side, flat, past the swell
@@ -580,7 +580,7 @@ function mittGeom(W, D, H) {
   pts.forEach((d, i) => { const r = i < 4 ? HD.fingers[i].r : HD.thumb.r, rr = (k) => r[Math.min(k, r.length - 1)] || 0.008, out = i < 4 ? fs : th;
     for (let k = 0; k + 1 < d.length; k++) out.push([d[k], d[k + 1], rr(k) + pad, rr(k + 1) + pad]);
     const a = d[d.length - 2], b = d[d.length - 1], t = b.clone().sub(a).normalize(), e = b.clone().addScaledVector(t, i < 4 ? ext * (1 - 0.18 * Math.abs(i - 1.2) / 1.8) : ext * 0.55).add(new V(0.012, 0, 0)); out.push([b, e, rr(d.length - 2) + pad, rr(d.length - 2) + pad * 0.85]); });
-  const tipI = fs[3 - 0] && pts[0], iE = fs.filter((_, n) => n < 4), thE = th[th.length - 1][1], idxM = pts[0][2].clone(), webC = thE.clone().lerp(idxM, 0.5).add(new V(0.012, 0, 0)), webR = new V(0.009, Math.max(0.035, thE.distanceTo(idxM) * 0.5), 0.034);
+  const thE = th[th.length - 1][1], idxM = pts[0][2].clone(), webC = thE.clone().lerp(idxM, 0.5).add(new V(0.012, 0, 0)), webR = new V(0.009, Math.max(0.035, thE.distanceTo(idxM) * 0.5), 0.034);
   const palmC = new V(0, L * 0.48, 0), palmR = new V(HD.palmT / 2 + pad, L * 0.6 + pad, HD.palmW / 2 + pad * 1.5), c0 = new V(0, -0.035, 0), c1 = new V(0, L * 0.2, 0), cr = Math.max(HD.palmW * 0.46, HD.palmT * 0.95) + pad * 0.7;
   const pk = new V(HD.palmT / 2 + pad + 0.055, L * 1.05, -0.01), pkr = 0.062;
   const parts = (x, y, z) => { let f = 1e9, t = 1e9; for (const [a, b, ra, rb] of fs) f = sdSmin(f, sdCone(x, y, z, a, b, ra, rb), pad * 1.5); /* the four stalls run together into one broad paddle, a shallow groove between */ for (const [a, b, ra, rb] of th) t = sdSmin(t, sdCone(x, y, z, a, b, ra, rb), pad * 0.7);
@@ -722,8 +722,6 @@ function retrieverGeo(group, W, D, H) {
   { const side = (x, y) => { let z = 0; if (trunk(x, y, 0) >= 0) return 0; while (z < 0.2 && trunk(x, y, z) < 0) z += 0.0005; return z; }; // the drop ears: a rounded triangle from a narrow root high on the skull behind the eye, its front edge down the cheek, its tip low and to the back, hanging clear of the face
     const OL = new THREE.CatmullRomCurve3([[415, 112], [432, 112], [443, 136], [448, 154], [442, 169], [423, 183], [410, 170], [408, 146], [409, 125]].map(([x, y]) => P(x, y)), true, 'centripetal').getSpacedPoints(64).slice(0, 64), yT = P(0, 112).y, yB = P(0, 183).y, hz = hangZ(side, yT);
     for (const sg of [-1, 1]) own(fit(flapGeo(OL, P(427, 148), hz, yT, yB, -0.004, 0.009, 0.0042, sg)), new THREE.MeshPhysicalMaterial({ color: 0xc08c48, roughness: 0.85, sheen: 0.5, sheenRoughness: 0.6, sheenColor: new THREE.Color(0xf0d39a).multiplyScalar(0.4), side: THREE.DoubleSide })); }
-  const surf = (x, y, zs) => { let z = 0; while (z < 0.2 && sdf(x, y, zs * z) < 0) z += 0.001; return new V(x, y, zs * z); };
-  const nrm = (p) => { const e = 0.002; return new V(sdf(p.x + e, p.y, p.z) - sdf(p.x - e, p.y, p.z), sdf(p.x, p.y + e, p.z) - sdf(p.x, p.y - e, p.z), sdf(p.x, p.y, p.z + e) - sdf(p.x, p.y, p.z - e)).normalize(); };
   const black = new THREE.MeshPhysicalMaterial({ color: 0x17110e, roughness: 0.35, clearcoat: 0.5 }), iris = new THREE.MeshPhysicalMaterial({ color: 0x2b1709, roughness: 0.15, clearcoat: 1 });
   for (const E of EYES) { const sg = Math.sign(E.z), n = new V(0.25, 0.1, sg).normalize(); // the eyes: dark almonds set in their sockets, only a low dome showing, with a soft sheen rather than a bead
     own(fit(new THREE.SphereGeometry(0.0095, 20, 14).scale(1.15, 0.72, 0.55).lookAt(n).translate(...E.clone().addScaledVector(n, -0.0045).toArray())), iris); }
@@ -787,7 +785,7 @@ function animalGeo(group, W, D, H) {
       if (!hoof) { const f = foot(L); ld = sdSmin(ld, sdEll(x, y, z, new V(f.x + lr * 0.3, lr * 0.75, f.z), new V(lr * 1.3, lr * 0.75, lr * 1.05)), lr * 0.5); if (!pig && y < lr * 1.4) for (const t of [-0.72, -0.24, 0.24, 0.72]) ld = sdSmin(ld, sdEll(x, y, z, new V(f.x + lr * (1.15 - 0.2 * Math.abs(t)), lr * 0.5, f.z + t * lr), new V(lr * 0.42, lr * 0.45, lr * 0.3)), lr * 0.12); } // the paw and its four toes
       d = sdSmin(d, ld, lr * 1.6); }
     for (const [c, r] of knobs) d = sdSmin(d, sdEll(x, y, z, c, r), lr * 0.35); // knees, fetlocks, the point of the hock
-    if (A.wool) { const bd = sdSmin(sdSmin(sdEll(x, y, z, chest[0], chest[1]), sdEll(x, y, z, waist[0], waist[1]), bH * 0.3), sdEll(x, y, z, rump[0], rump[1]), bH * 0.3), f = 9 / bH; if (bd < bH * 0.35 && y > legH * 0.8) { const c = bH * 0.24, gx = x / c, gy = y / c, gz = z / c, ix = Math.floor(gx), iy = Math.floor(gy), iz = Math.floor(gz); let m = 9; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let e = -1; e <= 1; e++) { const X = ix + a, Y = iy + b, Z = iz + e, h = Math.sin(X * 127.1 + Y * 311.7 + Z * 74.7) * 43758.5453, j = h - Math.floor(h), k2 = Math.sin(X * 269.5 + Y * 183.3 + Z * 246.1) * 43758.5453, j2 = k2 - Math.floor(k2); const dx = gx - (X + 0.25 + 0.5 * j), dy = gy - (Y + 0.25 + 0.5 * j2), dz = gz - (Z + 0.5); m = Math.min(m, dx * dx + dy * dy + dz * dz); } const q = 1 - Math.min(1, Math.sqrt(m) / 0.9), puff = q * q * (3 - 2 * q); d = Math.min(d, bd - bH * 0.13 - bH * 0.06 * puff); } } // a sheep's fleece: a coat of soft round puffs over the body, the legs and face bare // a sheep's fleece: a lumpy coat over the body, the legs and face bare
+    if (A.wool) { const bd = sdSmin(sdSmin(sdEll(x, y, z, chest[0], chest[1]), sdEll(x, y, z, waist[0], waist[1]), bH * 0.3), sdEll(x, y, z, rump[0], rump[1]), bH * 0.3); if (bd < bH * 0.35 && y > legH * 0.8) { const c = bH * 0.24, gx = x / c, gy = y / c, gz = z / c, ix = Math.floor(gx), iy = Math.floor(gy), iz = Math.floor(gz); let m = 9; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let e = -1; e <= 1; e++) { const X = ix + a, Y = iy + b, Z = iz + e, h = Math.sin(X * 127.1 + Y * 311.7 + Z * 74.7) * 43758.5453, j = h - Math.floor(h), k2 = Math.sin(X * 269.5 + Y * 183.3 + Z * 246.1) * 43758.5453, j2 = k2 - Math.floor(k2); const dx = gx - (X + 0.25 + 0.5 * j), dy = gy - (Y + 0.25 + 0.5 * j2), dz = gz - (Z + 0.5); m = Math.min(m, dx * dx + dy * dy + dz * dz); } const q = 1 - Math.min(1, Math.sqrt(m) / 0.9), puff = q * q * (3 - 2 * q); d = Math.min(d, bd - bH * 0.13 - bH * 0.06 * puff); } } // a sheep's fleece: a coat of soft round puffs over the body, the legs and face bare // a sheep's fleece: a lumpy coat over the body, the legs and face bare
     return d; };
   const c1 = new THREE.Color(A.c), c2 = new THREE.Color(A.c2 || A.c), cs3 = A.stripes ? new THREE.Color(A.stripes) : null, out = new THREE.Color();
   const patch = [[-0.22, 0.12, 1, 0.17], [0.18, 0.02, 1, 0.13], [0.05, 0.2, -1, 0.16], [-0.3, -0.05, -1, 0.12], [0.3, 0.3, 1, 0.1]];
@@ -856,8 +854,7 @@ DETAIL.animal = [{ k: 'harness', ko: '하네스', en: 'Harness', opts: [['off', 
 NEWK.add('animal'); NEWGEO.animal = animalGeo;
 /* a baseball field from home plate: the grass fan out to the fence, the dirt infield arc, the base paths and bases on the 27.43 m diamond, the pitcher's mound 18.44 m out, chalk foul lines, the batter's boxes */
 function ballfieldGeo(group, W, D, H) {
-  const own = meshIn(group), grass = new THREE.MeshStandardMaterial({ color: 0x5f9c4a, roughness: 0.95 }), dirt = new THREE.MeshStandardMaterial({ color: 0xc08a5a, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), grass2 = new THREE.MeshStandardMaterial({ color: 0x5f9c4a, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }), dirt2 = new THREE.MeshStandardMaterial({ color: 0xc08a5a, roughness: 1, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -12 }), chalk = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -16 }), // layered flat on the ground: each layer drawn over the one under it (from far off the few cm between them alone fight in the depth buffer)
-    fence = new THREE.MeshStandardMaterial({ color: 0x24533a, roughness: 0.8 });
+  const own = meshIn(group), grass = new THREE.MeshStandardMaterial({ color: 0x5f9c4a, roughness: 0.95 }), dirt = new THREE.MeshStandardMaterial({ color: 0xc08a5a, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), grass2 = new THREE.MeshStandardMaterial({ color: 0x5f9c4a, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }), dirt2 = new THREE.MeshStandardMaterial({ color: 0xc08a5a, roughness: 1, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -12 }), chalk = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -16 });
   const hz = -1.5, R = Math.min(D - 3, W / 2 / Math.sin(Math.PI / 4) - 2), b = 27.43, d2 = b / Math.SQRT2;
   const fan = (r, y, m, a0 = -Math.PI / 4, a1 = Math.PI / 4) => { const g = new THREE.CircleGeometry(r, 48, Math.PI / 2 + a0, a1 - a0).rotateX(-Math.PI / 2); g.translate(0, y, hz); own(g, m); }; // a fan from home, toward −z
   fan(R + 1.5, 0.001, grass, -Math.PI / 4 - 0.12, Math.PI / 4 + 0.12); { const pts = []; for (let k = 0; k <= 180; k++) { const f = -Math.PI + (k / 180) * 2 * Math.PI; let u = 18.44 + 29 * Math.cos(f), v = 29 * Math.sin(f); if (u < 0) u = 0; if (Math.abs(v) > u + 3) v = Math.sign(v) * (u + 3); pts.push(new THREE.Vector2(v, u)); } const g = new THREE.ShapeGeometry(new THREE.Shape(pts)).rotateX(-Math.PI / 2); g.translate(0, 0.002, hz); own(g, dirt); } // the outfield grass; the infield dirt out to the grass line 29 m (95 ft) round the pitcher's rubber
@@ -891,7 +888,7 @@ function reformerGeo(group, W, D, H) {
 DETAIL.reformer = [];
 /* a desk-clamp arm rest: a C-clamp on the desk's front edge, a two-link swing arm under the desk top's level, a padded forearm cradle on a swivel, set level with the desk */
 function armrestGeo(group, W, D, H) {
-  const own = meshIn(group), al = steelM(), dark = new THREE.MeshStandardMaterial({ color: 0x232427, roughness: 0.6 }), pad = mats.foam, ty = H - 0.06; // the cradle rim about level with the desk top, so the forearm lies in it as the hand rests on the desk
+  const own = meshIn(group), al = steelM(), dark = new THREE.MeshStandardMaterial({ color: 0x232427, roughness: 0.6 }), pad = mats.foam; // the cradle rim about level with the desk top, so the forearm lies in it as the hand rests on the desk
   const dt = 0.03; // the desk top's thickness the clamp takes: the top jaw on it, the bottom jaw under it, the spine in front of the edge
   const kx = -0.1; own(new THREE.BoxGeometry(0.06, 0.01, 0.07).translate(kx, 0.005, -0.035), dark); own(new THREE.BoxGeometry(0.06, dt + 0.04, 0.014).translate(kx, 0.01 - (dt + 0.04) / 2, 0.007), dark); own(new THREE.BoxGeometry(0.06, 0.012, 0.07).translate(kx, -dt - 0.006, -0.035), dark); own(new THREE.CylinderGeometry(0.006, 0.006, 0.05, 10).translate(kx, -dt - 0.03, -0.04), al); // off to the outside of the forearm, out of its way // the C-clamp round the desk edge: top jaw, spine, bottom jaw and its screw
   const cw = Math.min(0.115, W * 0.45), cl = Math.min(0.18, D * 0.6), cz = cl / 2 + 0.045, cb = 0.012; // the trough's bottom level with the desk top just past its edge, so the forearm reaching to the mouse lies in it, from the wrist back toward the elbow // the cradle: its width, length, centre (wholly in front of the desk edge) and the underside of its trough
@@ -1056,7 +1053,7 @@ function magrackGeo(group, W, D, H) {
   if (st === 'xframe' || st === 'sling') { /* two bent chrome tube loops crossing in an X seen from the side: each from a floor bar at one end up to a top bar
        spread out over the other end, crossing a little above the middle; below the crossing the legs, above it the V that holds the magazines */
     const rt = 0.0075, sp = D * 0.36, foot = 0.012, yc = foot + (H - foot) * (0.5 / (0.5 + 0.36 * D / D)), loops = [];
-    for (const s of [-1, 1]) { const b = cz + s * D / 2, t = cz - s * sp, rr = 0.025, pts = [];
+    for (const s of [-1, 1]) { const b = cz + s * D / 2, t = cz - s * sp, rr = 0.025;
       for (const x of [-W / 2 + rt, W / 2 - rt]) X.rod(new V3(x, foot + rr, b), new V3(x, H - rr, t), rt); // the side rails
       X.rod(new V3(-W / 2 + rt + rr, foot, b), new V3(W / 2 - rt - rr, foot, b), rt); X.rod(new V3(-W / 2 + rt + rr, H, t), new V3(W / 2 - rt - rr, H, t), rt); // the floor bar and the top bar
       for (const [x, y, z, sx] of [[-W / 2 + rt, foot, b, 1], [W / 2 - rt, foot, b, -1], [-W / 2 + rt, H, t, 1], [W / 2 - rt, H, t, -1]]) { const up = y < H / 2 ? 1 : -1, d = new V3(0, H - foot, t - b).normalize().multiplyScalar(up), c0 = new V3(x, y, z), p0 = c0.clone().add(new V3(sx * rr, 0, 0)), p1 = c0.clone().addScaledVector(d, rr), cv = new THREE.QuadraticBezierCurve3(p0, c0, p1); own(new THREE.TubeGeometry(cv, 8, rt, 10), ch); } // the bends
@@ -1138,7 +1135,7 @@ DETAIL.extg = [];
 
 /* a CCTV camera: a dome under its ceiling plate, or a bullet camera on a wall bracket */
 function cctvGeo(group, W, D, H) {
-  const own = meshIn(group), dome = (S.style || 'bullet') === 'dome', dk = darkM(), cz = -D / 2;
+  const own = meshIn(group), dome = (S.style || 'bullet') === 'dome', dk = darkM();
   if (dome) { own(new THREE.CylinderGeometry(W / 2, W / 2, 0.02, 48).rotateX(Math.PI / 2).translate(0, H / 2, -D + 0.01), mats.foam); own(new THREE.SphereGeometry(W * 0.42, 40, 24, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2).translate(0, H / 2, -D + 0.02), new THREE.MeshPhysicalMaterial({ color: 0x1a1b1e, roughness: 0.05, transparent: true, opacity: 0.85, clearcoat: 1 })); own(new THREE.CylinderGeometry(0.016, 0.016, 0.02, 20).rotateX(Math.PI / 2).translate(0, H / 2, -D + 0.02 + W * 0.3), dk); return; }
   const bl = D * 0.6, br = Math.min(W, H) * 0.32, by = H * 0.62; // the bracket from the wall plate, the body tipped down toward you
   own(new THREE.CylinderGeometry(W * 0.4, W * 0.4, 0.012, 32).rotateX(Math.PI / 2).translate(0, by, -D + 0.006), mats.foam); kit(group, mats.foam).rod(new V3(0, by, -D + 0.01), new V3(0, by + 0.01, -D + 0.08), 0.012);

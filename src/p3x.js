@@ -1,17 +1,6 @@
 /* fans, hand dryers */
-const xRB = (own) => (w, h, d, x, y, z, m, r = 0.02) => own(new RoundedBoxGeometry(w, h, d, 3, Math.max(0.0005, Math.min(r, w / 2, h / 2, d / 2) * 0.98)).translate(x, y, z), m);
 const fanMats = () => ({ wire: new THREE.MeshStandardMaterial({ color: 0xe8e9eb, metalness: 0.5, roughness: 0.35 }), blade: new THREE.MeshStandardMaterial({ color: 0xdfe8ee, transparent: true, opacity: 0.55, roughness: 0.15, side: THREE.DoubleSide }), dk: new THREE.MeshStandardMaterial({ color: 0x232426, roughness: 0.6 }), grey: new THREE.MeshStandardMaterial({ color: 0xc9cbce, roughness: 0.45 }), lit: new THREE.MeshStandardMaterial({ color: 0x9fe0ff, emissive: 0x4cc0ff, emissiveIntensity: 0.9 }) });
 /* a round fan head: rear and front wire guards (rings and spokes, domed), the blades on a hub inside, a badge in the front; facing +z. Returns the rotor */
-function fanHead(own, g, R, n, m, bladeM) {
-  const o = meshIn(g), ringsAt = (dz, dome, sgn) => { for (let k = 1; k <= 6; k++) { const r = R * k / 6, z = dz + sgn * dome * (1 - (k / 6) ** 2); o(new THREE.TorusGeometry(r, R * 0.006 + 0.0006, 6, 48).translate(0, 0, z), m.wire); } for (let i = 0; i < 28; i++) { const a = i / 28 * Math.PI * 2, pts = []; for (let k = 0; k <= 8; k++) { const r = R * (0.14 + 0.86 * k / 8); pts.push(new V3(Math.cos(a) * r, Math.sin(a) * r, dz + sgn * dome * (1 - (r / R) ** 2))); } o(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 10, R * 0.004 + 0.0005, 4), m.wire); } };
-  ringsAt(R * 0.12, R * 0.25, 1); ringsAt(-R * 0.12, R * 0.2, -1); // front and back guards, domed outwards
-  o(new THREE.TorusGeometry(R, R * 0.025, 8, 64), m.wire); // the clip ring joining them
-  o(new THREE.CylinderGeometry(R * 0.16, R * 0.16, R * 0.02, 32).rotateX(Math.PI / 2).translate(0, 0, R * 0.38), m.grey); // the front badge
-  const rot = new THREE.Group(); g.add(rot); const ro = meshIn(rot);
-  ro(new THREE.SphereGeometry(R * 0.14, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2).scale(1, 1, 0.8).translate(0, 0, R * 0.04), m.grey); // the spinner cap
-  for (let i = 0; i < n; i++) { const sh = new THREE.Shape(); sh.moveTo(R * 0.1, -R * 0.06); sh.bezierCurveTo(R * 0.5, -R * 0.32, R * 0.92, -R * 0.2, R * 0.88, R * 0.08); sh.bezierCurveTo(R * 0.82, R * 0.3, R * 0.45, R * 0.24, R * 0.1, R * 0.06); const bg = new THREE.ShapeGeometry(sh, 16), p = bg.attributes.position; for (let j = 0; j < p.count; j++) { const x = p.getX(j), y = p.getY(j); p.setZ(j, -y * 0.35); } bg.computeVertexNormals(); bg.rotateZ(i / n * Math.PI * 2); ro(bg, bladeM); } // the blades, pitched
-  return rot;
-}
 /* a guarded fan head facing +z: a rolled rim ring; a front guard of many fine wires (curved like a swirl, or crossing in a lattice) round a badge;
    a rear guard of straight wires round the motor; the blades on a spinner between. Returns the rotor */
 function fanHead2(g, R, o) {
@@ -31,7 +20,7 @@ function fanHead2(g, R, o) {
 /* a floor fan: the pedestal kind (round base with its keys, a telescopic pole, the motor behind a guarded head that turns side to side),
    or a bladeless tower (a drum base drawing air in through its perforations, a tall loop above blowing a sheet of it); Play turns it on */
 function efanGeo(group, W, D, H) {
-  const own = meshIn(group), rb = xRB(own), m = fanMats(), cz = -D / 2;
+  const own = meshIn(group), m = fanMats(), cz = -D / 2;
   let rotor = null, osc = null, flow = null;
   const st = S.style || 'blade', wireW = new THREE.MeshStandardMaterial({ color: 0xeeeeec, roughness: 0.4, metalness: 0.15 }), wireK = new THREE.MeshStandardMaterial({ color: 0x1e1f21, roughness: 0.45, metalness: 0.4 });
   const capGrille = (o, r, z) => { o(new THREE.CircleGeometry(r, 48).translate(0, 0, z), m.dk); for (const rr of [0.35, 0.6, 0.85]) o(new THREE.TorusGeometry(r * rr, r * 0.05, 6, 40).translate(0, 0, z + 0.0015), mats.foam); for (let i = 0; i < 10; i++) o(new THREE.BoxGeometry(r * 0.9, r * 0.07, 0.003).translate(r * 0.5, 0, z + 0.0015).rotateZ(i / 10 * Math.PI * 2), mats.foam); o(new THREE.CircleGeometry(r * 0.2, 24).translate(0, 0, z + 0.003), mats.foam); }; // a round slotted vent: rings and spokes over a dark recess
@@ -151,7 +140,7 @@ NEWK.add('deskmic'); NEWGEO.deskmic = deskmicGeo;
 /* a portable power station: a boxy case with a carry handle arched over its top, a front panel of outlets (AC, USB-A and C, car socket) round a small screen,
    vent grilles in its ends, rubber feet */
 function pstationGeo(group, W, D, H) {
-  const own = meshIn(group), rb = xRB(own), cz = -D / 2, dk = new THREE.MeshStandardMaterial({ color: 0x232427, roughness: 0.55 }), blk = new THREE.MeshStandardMaterial({ color: 0x0c0c0d, roughness: 0.4 }), m = fanMats(), bh = H * 0.78;
+  const own = meshIn(group), rb = pRB(own), cz = -D / 2, dk = new THREE.MeshStandardMaterial({ color: 0x232427, roughness: 0.55 }), blk = new THREE.MeshStandardMaterial({ color: 0x0c0c0d, roughness: 0.4 }), m = fanMats(), bh = H * 0.78;
   rb(W, bh, D, 0, bh / 2, cz, dk, 0.025); // the case
   for (const s of [-1, 1]) { rb(0.012, bh * 0.82, D * 0.8, s * (W / 2 + 0.002), bh / 2, cz, mats.foam, 0.006); for (let i = 0; i < 9; i++) rb(0.004, bh * 0.66, 0.006, s * (W / 2 + 0.008), bh / 2, cz - D * 0.32 + i * D * 0.08, blk, 0.002); } // the side panels in the product colour with their vent slots
   rb(W * 0.9, bh * 0.75, 0.006, 0, bh * 0.52, cz + D / 2 + 0.001, new THREE.MeshStandardMaterial({ color: 0x1a1b1d, roughness: 0.4 }), 0.012); // the front panel
@@ -164,7 +153,7 @@ function pstationGeo(group, W, D, H) {
 /* plug adapters: a universal travel adapter (a cube with a socket that takes every plug, USB ports, and sliders that push out US, UK or EU pins),
    a small black 220 V round-pin to flat-pin adapter, or a white Schuko adapter (a round body, two round pins, earth clips) */
 function travadpGeo(group, W, D, H) {
-  const own = meshIn(group), rb = xRB(own), cz = -D / 2, blk = new THREE.MeshStandardMaterial({ color: 0x0f0f10, roughness: 0.4 }), steel = new THREE.MeshStandardMaterial({ color: 0xd6d9dc, metalness: 0.95, roughness: 0.2 }), st = S.style || 'uni';
+  const own = meshIn(group), rb = pRB(own), cz = -D / 2, blk = new THREE.MeshStandardMaterial({ color: 0x0f0f10, roughness: 0.4 }), steel = new THREE.MeshStandardMaterial({ color: 0xd6d9dc, metalness: 0.95, roughness: 0.2 }), st = S.style || 'uni';
   if (st === 'uni') {
     rb(W, H, D, 0, H / 2, cz, mats.foam, 0.008); const fz = cz + D / 2 + 0.0005; // the cube
     { const sh = new THREE.Shape(); sh.moveTo(-0.004, 0); sh.lineTo(0.004, 0); sh.lineTo(0.004, 0.012); sh.lineTo(-0.004, 0.012); const pts = [[-0.009, 0.01, 0.003, 0.012], [0.009, 0.01, 0.003, 0.012], [0, -0.006, 0.006, 0.006]]; for (const [x, y, w, h] of pts) rb(w, h, 0.002, x, H * 0.55 + y, fz, blk, 0.001); own(new THREE.CircleGeometry(0.0025, 16).translate(-0.009, H * 0.55 - 0.004, fz + 0.001), blk); own(new THREE.CircleGeometry(0.0025, 16).translate(0.009, H * 0.55 - 0.004, fz + 0.001), blk); } // the universal socket's slots and holes
@@ -183,7 +172,7 @@ function travadpGeo(group, W, D, H) {
 }
 /* a USB-C hub: a slim aluminium bar with ports down its sides (USB-A, C, HDMI, card slots), a status light, a short braided cable to a C plug */
 function usbhubGeo(group, W, D, H) {
-  const own = meshIn(group), rb = xRB(own), cz = -D / 2, blk = new THREE.MeshStandardMaterial({ color: 0x0d0d0e, roughness: 0.45 }), alu = new THREE.MeshStandardMaterial({ color: 0x8e9297, metalness: 0.75, roughness: 0.35 }), big = S.style === 'big';
+  const own = meshIn(group), rb = pRB(own), cz = -D / 2, blk = new THREE.MeshStandardMaterial({ color: 0x0d0d0e, roughness: 0.45 }), alu = new THREE.MeshStandardMaterial({ color: 0x8e9297, metalness: 0.75, roughness: 0.35 }), big = S.style === 'big';
   const bw = W * 0.62, bx = W / 2 - bw / 2; rb(bw, H, D * 0.62, bx, H / 2, cz + D * 0.12, mats.foam, Math.min(0.005, H / 2.2)); rb(0.006, H * 0.9, D * 0.6, bx - bw / 2 + 0.002, H / 2, cz + D * 0.12, blk, 0.002); rb(0.006, H * 0.9, D * 0.6, bx + bw / 2 - 0.002, H / 2, cz + D * 0.12, blk, 0.002); // the bar and its black end caps
   const fz = cz + D * 0.12 + D * 0.31 + 0.0004, n = big ? 6 : 4; for (let i = 0; i < n; i++) { const x = bx - bw / 2 + 0.018 + i * (bw - 0.036) / (n - 1), kind = i < 2 ? 'a' : i === n - 1 ? 'sd' : 'c'; rb(kind === 'a' ? 0.013 : kind === 'sd' ? 0.016 : 0.009, kind === 'a' ? 0.0055 : 0.0025, 0.002, x, H / 2, fz, blk, 0.0008); } // the ports along its front
   rb(0.015, 0.006, 0.002, bx + bw / 2 - 0.02, H / 2, cz + D * 0.12 - D * 0.31 - 0.0004, blk, 0.001); own(new THREE.CircleGeometry(0.0012, 12).rotateX(-Math.PI / 2).translate(bx - bw / 2 + 0.014, H + 0.0003, cz + D * 0.3), new THREE.MeshBasicMaterial({ color: 0x55c3ff })); // HDMI behind, the status light
@@ -199,13 +188,13 @@ const xKnob = (own, m, r, h, ax, x, y, z, ribs = 18) => { const g = new THREE.Cy
 /* desk microphones for streaming and games, each from real ones: a side-address USB mic in a U yoke (a perforated head over a body with a knurled gain knob, a mute pad on top, a pattern knob behind, ports underneath)
    on a round weighted base; a capsule mic (a round pill body, the domed grille on top), a square flat-fronted mic on a short stand, on a low arched stand with two big knobs; or a gooseneck conference mic on a weighted base reaching out toward the person */
 function deskmicGeo(group, W, D, H) {
-  const own = meshIn(group), rb = xRB(own), cz = -D / 2, blk = new THREE.MeshStandardMaterial({ color: 0x1c1d20, roughness: 0.5, metalness: 0.2 }), rub = new THREE.MeshStandardMaterial({ color: 0x111112, roughness: 0.95 }), steel = new THREE.MeshStandardMaterial({ color: 0xb9bcc0, metalness: 0.9, roughness: 0.25 }), grille = xMeshMat(10), foam = new THREE.MeshStandardMaterial({ color: 0x3b3c3f, roughness: 1 });
+  const own = meshIn(group), rb = pRB(own), cz = -D / 2, blk = new THREE.MeshStandardMaterial({ color: 0x1c1d20, roughness: 0.5, metalness: 0.2 }), rub = new THREE.MeshStandardMaterial({ color: 0x111112, roughness: 0.95 }), steel = new THREE.MeshStandardMaterial({ color: 0xb9bcc0, metalness: 0.9, roughness: 0.25 }), grille = xMeshMat(10), foam = new THREE.MeshStandardMaterial({ color: 0x3b3c3f, roughness: 1 });
   const st = S.style || 'yoke';
   if (st === 'yoke') {
     const br = Math.min(W, D) / 2; own(new THREE.LatheGeometry([new THREE.Vector2(0, 0.004), new THREE.Vector2(br - 0.003, 0.004), new THREE.Vector2(br, 0.007), new THREE.Vector2(br - 0.004, 0.016), new THREE.Vector2(br * 0.5, 0.019), new THREE.Vector2(0, 0.02)], 64).translate(0, 0, cz), mats.foam); own(new THREE.CylinderGeometry(br - 0.006, br - 0.006, 0.004, 48).translate(0, 0.002, cz), rub); // the weighted base, a soft dome, a rubber pad under it
     own(new THREE.CylinderGeometry(0.014, 0.017, 0.01, 28).translate(0, 0.024, cz), blk); own(new THREE.CylinderGeometry(0.0085, 0.0085, 0.05, 20).translate(0, 0.052, cz), steel); for (let i = 0; i < 4; i++) own(new THREE.TorusGeometry(0.0087, 0.0008, 6, 20).rotateX(Math.PI / 2).translate(0, 0.074 + i * 0.002, cz), steel); // the collar, the stem and its thread
     const py = H - 0.112, ax = 0.044; rb(ax * 2 + 0.014, 0.01, 0.026, 0, 0.083, cz, mats.foam, 0.004); for (const s of [-1, 1]) { rb(0.008, py - 0.083 + 0.014, 0.024, s * (ax + 0.003), (py + 0.083) / 2, cz, mats.foam, 0.003); xKnob(own, blk, 0.012, 0.012, 'x', s * (ax + 0.014), py, cz); own(new THREE.CylinderGeometry(0.004, 0.004, 0.002, 16).rotateZ(Math.PI / 2).translate(s * (ax + 0.0205), py, cz), steel); } // the U yoke, its knurled tension knobs with steel caps
-    const m = new THREE.Group(); m.position.set(0, py, cz); m.rotation.x = 0.16; group.add(m); const mo = meshIn(m), mb = xRB(mo), bw = 0.074, bd = 0.064, b0 = -0.07, b1 = 0.02, h1 = 0.1;
+    const m = new THREE.Group(); m.position.set(0, py, cz); m.rotation.x = 0.16; group.add(m); const mo = meshIn(m), mb = pRB(mo), bw = 0.074, bd = 0.064, b0 = -0.07, b1 = 0.02, h1 = 0.1;
     mb(bw, b1 - b0, bd, 0, (b0 + b1) / 2, 0, mats.foam, 0.02); // the body
     mb(bw + 0.002, 0.006, bd + 0.002, 0, b1 + 0.002, 0, steel, 0.006); // the steel band where the head meets it
     mo(new RoundedBoxGeometry(bw + 0.004, h1, bd + 0.004, 8, 0.03).translate(0, b1 + 0.005 + h1 / 2, 0), grille); // the perforated head round the capsule, its ribs
@@ -229,7 +218,7 @@ function deskmicGeo(group, W, D, H) {
     rb(Math.min(W, 0.12), 0.014, Math.min(D, 0.12), 0, 0.007, cz, mats.foam, 0.006); rb(Math.min(W, 0.12) - 0.006, 0.003, Math.min(D, 0.12) - 0.006, 0, 0.0015, cz, rub, 0.004); // the weighted base, a rubber pad
     own(new THREE.CylinderGeometry(0.009, 0.011, 0.012, 24).translate(0, 0.02, cz), blk); own(new THREE.CylinderGeometry(0.0065, 0.0065, b0 - 0.045, 20).translate(0, 0.026 + (b0 - 0.045) / 2, cz), steel); // the collar, the stem
     rb(0.05, 0.01, 0.022, 0, b0 - 0.014, cz, blk, 0.004); for (const s of [-1, 1]) { rb(0.008, 0.05, 0.02, s * (bw / 2 + 0.006), b0 + 0.012, cz, blk, 0.003); xKnob(own, blk, 0.009, 0.008, 'x', s * (bw / 2 + 0.013), b0 + 0.03, cz, 16); } // the little yoke and its tension knobs
-    const m = new THREE.Group(); m.position.set(0, by, zb); m.rotation.x = -0.08; group.add(m); const mo = meshIn(m), mb = xRB(mo);
+    const m = new THREE.Group(); m.position.set(0, by, zb); m.rotation.x = -0.08; group.add(m); const mo = meshIn(m), mb = pRB(mo);
     mb(bw, bh, bdp, 0, 0, -bdp / 2, mats.foam, rr); // the body, a softly rounded slab
     mb(bw - 0.008, bh * 0.56, 0.003, 0, bh * 0.17, 0.0005, blk, rr * 0.6); mo(new RoundedBoxGeometry(bw - 0.014, bh * 0.5, 0.002, 4, rr * 0.45).translate(0, bh * 0.17, 0.0022), grille); // the framed front grille
     for (let k = 0; k < 7; k++) mo(new THREE.BoxGeometry(0.0055, 0.0018, 0.0008).translate(-0.018 + k * 0.006, -bh * 0.16, 0.0005), new THREE.MeshStandardMaterial({ color: k < 5 ? 0x7dffb0 : k < 6 ? 0xffd25a : 0xff5a4a, emissive: k < 5 ? 0x2bd16b : k < 6 ? 0xe0a020 : 0xd02a1a, emissiveIntensity: 0.7 })); // the level meter
@@ -248,7 +237,7 @@ function deskmicGeo(group, W, D, H) {
 /* a body dryer, after the ones sold for drying off after a shower: a low square step on rubber feet, its top a big round louvred outlet with a rubber foot pad either side,
    a sloped front strip with a display and touch keys, intake grilles round its sides, a recessed carry grip at the back, its cord; Play blows warm air up round the person */
 function bdryGeo(group, W, D, H) {
-  const own = meshIn(group), rb = xRB(own), cz = -D / 2, dk = new THREE.MeshStandardMaterial({ color: 0x2b2c2f, roughness: 0.55 }), rub = new THREE.MeshStandardMaterial({ color: 0x3a3b3e, roughness: 0.95 }), m = fanMats(), mesh = xMeshMat(14), sk = 0.04;
+  const own = meshIn(group), rb = pRB(own), cz = -D / 2, dk = new THREE.MeshStandardMaterial({ color: 0x2b2c2f, roughness: 0.55 }), rub = new THREE.MeshStandardMaterial({ color: 0x3a3b3e, roughness: 0.95 }), m = fanMats(), mesh = xMeshMat(14), sk = 0.04;
   rb(W - 0.02, sk, D - 0.02, 0, sk / 2 + 0.01, cz, dk, 0.02); // the dark skirt
   rb(W, H - sk - 0.01, D, 0, sk + 0.01 + (H - sk - 0.01) / 2, cz, mats.foam, 0.03); // the top shell
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) own(new THREE.CylinderGeometry(0.022, 0.025, 0.01, 24).translate(sx * (W / 2 - 0.06), 0.005, cz + sz * (D / 2 - 0.06)), rub); // the rubber feet
@@ -266,7 +255,7 @@ function bdryGeo(group, W, D, H) {
 /* hand dryers, from real ones: a hands-in jet dryer (a tall rounded body, a deep slot you lower your hands into with air blades along both lips, a sensor eye, a clear water tank window at its foot)
    or a compact wall dryer (a rounded cover on a back plate, a swivelling nozzle underneath, a sensor, intake grilles in its sides); Play blows air */
 function hdryGeo(group, W, D, H) {
-  const own = meshIn(group), rb = xRB(own), m = fanMats(), dk = new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.55 }), steel = new THREE.MeshStandardMaterial({ color: 0xc4c7cb, metalness: 0.9, roughness: 0.3 }), air = new THREE.MeshBasicMaterial({ color: 0xcfeeff, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }), mesh = xMeshMat(10);
+  const own = meshIn(group), rb = pRB(own), m = fanMats(), dk = new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.55 }), steel = new THREE.MeshStandardMaterial({ color: 0xc4c7cb, metalness: 0.9, roughness: 0.3 }), air = new THREE.MeshBasicMaterial({ color: 0xcfeeff, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }), mesh = xMeshMat(10);
   let flow;
   if (S.style !== 'compact') {
     const bd = 0.075, wy0 = H * 0.5, wy1 = H - 0.05, fd = D - bd; rb(W, H, bd, 0, H / 2, -D + bd / 2, mats.foam, 0.035); // the back half, full height
@@ -300,7 +289,7 @@ for (const k of ['efan', 'hhfan', 'nfan', 'hdry', 'bdry']) { const f = NEWGEO[k]
 /* shop awnings, after real ones: a retractable folding-arm awning (a cassette on the wall, two elbow arms, a front bar with a scalloped valance; Play rolls it in), a dome awning (a quarter-round frame
    covered in cloth, white piping on its ribs, closed ends, a scalloped hem), or a fixed sloping awning with triangular side panels and a straight valance. The cloth is striped in the product colour and white, or plain */
 function awningGeo(group, W, D, H) {
-  const own = meshIn(group), rb = xRB(own), cz0 = -D, st = S.style || 'retract', stripe = dv('stripe') !== 'off', cA = Object.assign(mats.foam.clone(), { side: THREE.DoubleSide }), cB = new THREE.MeshStandardMaterial({ color: 0xf6f4ee, roughness: 0.85, side: THREE.DoubleSide }), alu = new THREE.MeshStandardMaterial({ color: 0xe9eaec, metalness: 0.4, roughness: 0.4 }), pipe = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 });
+  const own = meshIn(group), rb = pRB(own), cz0 = -D, st = S.style || 'retract', stripe = dv('stripe') !== 'off', cA = Object.assign(mats.foam.clone(), { side: THREE.DoubleSide }), cB = new THREE.MeshStandardMaterial({ color: 0xf6f4ee, roughness: 0.85, side: THREE.DoubleSide }), alu = new THREE.MeshStandardMaterial({ color: 0xe9eaec, metalness: 0.4, roughness: 0.4 }), pipe = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 });
   const nS = stripe ? Math.max(6, Math.round(W / 0.12)) : 1, sw = W / nS, matAt = (i) => (stripe && i % 2 ? cB : cA);
   const ribbon = (into, P, x0, x1, m) => { const pos = [], idx = []; P.forEach(([y, z]) => pos.push(x0, y, z, x1, y, z)); for (let i = 0; i < P.length - 1; i++) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return into(g, m); };
   const cloth = (into, P) => { for (let i = 0; i < nS; i++) ribbon(into, P, -W / 2 + i * sw, -W / 2 + (i + 1) * sw, matAt(i)); };
@@ -328,7 +317,7 @@ DETAIL.awning = [{ k: 'stripe', ko: '천 무늬', en: 'Cloth', opts: [['on', '�
 /* oral care, after real ones: a floss pick (a curved handle, ribbed thumb grip, a D-shaped bow with the floss strung across, a split pick at its tail), a pocket floss case (a rounded shell, a clear hinged lid
    that flips open on Play, the thread out through its cutter), a plastic tongue cleaner (a teardrop loop with a rubber scraping edge on a long handle with a grip pad), or a stainless U-shaped tongue cleaner */
 function oralGeo(group, W, D, H) {
-  const own = meshIn(group), rb = xRB(own), st = S.style || 'pick', cz = -D / 2, wht = new THREE.MeshStandardMaterial({ color: 0xf7f7f5, roughness: 0.4 }), steel = new THREE.MeshStandardMaterial({ color: 0xd9dcdf, metalness: 0.65, roughness: 0.25 }), clear = new THREE.MeshPhysicalMaterial({ color: 0xbfe3f0, transparent: true, opacity: 0.55, roughness: 0.1, transmission: 0.3 });
+  const own = meshIn(group), rb = pRB(own), st = S.style || 'pick', cz = -D / 2, wht = new THREE.MeshStandardMaterial({ color: 0xf7f7f5, roughness: 0.4 }), steel = new THREE.MeshStandardMaterial({ color: 0xd9dcdf, metalness: 0.65, roughness: 0.25 }), clear = new THREE.MeshPhysicalMaterial({ color: 0xbfe3f0, transparent: true, opacity: 0.55, roughness: 0.1, transmission: 0.3 });
   const ext = (sh, d, m, z = cz) => { const g = new THREE.ExtrudeGeometry(sh, { depth: d, bevelEnabled: true, bevelThickness: Math.min(0.0006, d / 3), bevelSize: Math.min(0.0006, d / 3), bevelSegments: 2, curveSegments: 16 }); g.translate(0, 0, z - d / 2); return own(g, m); };
   if (st === 'pick') { // in the plane of the face, as the photo: a pointed pick at the tail, a handle curving up, a ribbed thumb grip, then a C-shaped bow, the floss strung taut across its two prongs
     const t = D * 0.85, k = H / 0.075, P = (x, y) => new THREE.Vector2(x * 0.001 * (W / 0.02), y * 0.001 * k);
@@ -342,7 +331,7 @@ function oralGeo(group, W, D, H) {
     for (let i = 0; i < 9; i++) { const y = 31 + i * 1.6, x = 1.9 + (y - 31) * 0.1, a = P(x, y); own(new THREE.BoxGeometry(0.0034, 0.00055, 0.0005).rotateZ(-0.35).translate(a.x, a.y, cz + t / 2 + 0.0006), mats.foam); } // the ribbed thumb grip, raised ridges across the handle
     { const a = P(0.3, 4); own(new THREE.BoxGeometry(0.00045, 0.008, t * 1.02).translate(a.x, a.y + 0.002, cz), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 })); } // the slit down the middle of the pick
   } else if (st === 'case') {
-    const r = W * 0.42; { const sh = new THREE.Shape(); sh.moveTo(-W / 2, 0.004); sh.quadraticCurveTo(-W / 2, 0, -W / 2 + 0.004, 0); sh.lineTo(W / 2 - 0.004, 0); sh.quadraticCurveTo(W / 2, 0, W / 2, 0.004); sh.lineTo(W / 2, H * 0.72); sh.lineTo(-W / 2, H * 0.72); sh.lineTo(-W / 2, 0.004); ext(sh, D, mats.foam); } // the shell
+    { const sh = new THREE.Shape(); sh.moveTo(-W / 2, 0.004); sh.quadraticCurveTo(-W / 2, 0, -W / 2 + 0.004, 0); sh.lineTo(W / 2 - 0.004, 0); sh.quadraticCurveTo(W / 2, 0, W / 2, 0.004); sh.lineTo(W / 2, H * 0.72); sh.lineTo(-W / 2, H * 0.72); sh.lineTo(-W / 2, 0.004); ext(sh, D, mats.foam); } // the shell
     rb(W * 0.72, H * 0.34, 0.0006, 0, H * 0.32, cz + D / 2 + 0.0008, new THREE.MeshStandardMaterial({ color: 0xdfece8, roughness: 0.6 }), 0.003); rb(W * 0.5, 0.004, 0.0004, 0, H * 0.4, cz + D / 2 + 0.0014, new THREE.MeshStandardMaterial({ color: 0x2f6f8f }), 0.001); for (let i = 0; i < 3; i++) rb(W * (0.4 - i * 0.08), 0.0015, 0.0004, 0, H * 0.3 - i * 0.004, cz + D / 2 + 0.0014, new THREE.MeshStandardMaterial({ color: 0x8aa3a8 }), 0.0005); // its label
     rb(0.004, 0.003, 0.003, W * 0.2, H * 0.72 + 0.0015, cz + D / 2 - 0.004, steel, 0.0005); own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(W * 0.2, H * 0.73, cz + D / 2 - 0.003), new V3(W * 0.32, H * 0.6, cz + D / 2 + 0.002), new V3(W * 0.4, H * 0.25, cz + D / 2 + 0.006), new V3(W * 0.3, 0.003, cz + D / 2 + 0.014)]), 30, 0.0005, 5), wht); // the cutter, the thread hanging out of it
     const lid = new THREE.Group(); lid.position.set(0, H * 0.72, cz - D / 2); group.add(lid); { const sh = new THREE.Shape(); sh.moveTo(-W / 2, 0); sh.lineTo(W / 2, 0); sh.lineTo(W / 2, H * 0.12); sh.quadraticCurveTo(W / 2, H * 0.28, 0, H * 0.28); sh.quadraticCurveTo(-W / 2, H * 0.28, -W / 2, H * 0.12); sh.lineTo(-W / 2, 0); const g = new THREE.ExtrudeGeometry(sh, { depth: D, bevelEnabled: false, curveSegments: 16 }); meshIn(lid)(g, clear); } // the clear lid, hinged at the back
@@ -371,7 +360,7 @@ function cardFaceMat(rank, suit) {
 }
 const cardBackMat = () => { const m = mats.foam.clone(); m.color = mats.foam.color; m.map = gTex(126, 176, (x, w, h) => { x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h); x.fillStyle = '#ffffff'; x.globalAlpha = 1; x.clearRect(0, 0, 0, 0); x.fillStyle = 'rgba(255,255,255,1)'; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(0,0,0,0.0)'; x.strokeStyle = '#ffffff'; x.fillStyle = '#d9d9d9'; x.fillRect(8, 8, w - 16, h - 16); x.strokeStyle = '#ffffff'; x.lineWidth = 2; for (let i = -h; i < w + h; i += 9) { x.beginPath(); x.moveTo(i, 8); x.lineTo(i + h, h - 8); x.stroke(); x.beginPath(); x.moveTo(i + h, 8); x.lineTo(i, h - 8); x.stroke(); } x.strokeRect(12, 12, w - 24, h - 24); }); return m; }; // the back: the product colour, a white border, a lattice
 function gameGeo(group, W, D, H) {
-  const own = meshIn(group), rb = xRB(own), st = S.style || 'cardsH', cz = -D / 2, wht = new THREE.MeshStandardMaterial({ color: 0xf4f2ec, roughness: 0.35 }), blk = new THREE.MeshStandardMaterial({ color: 0x1b1b1d, roughness: 0.3 }), steel = new THREE.MeshStandardMaterial({ color: 0xcfd2d6, metalness: 0.7, roughness: 0.25 }), V2 = THREE.Vector2;
+  const own = meshIn(group), rb = pRB(own), st = S.style || 'cardsH', cz = -D / 2, wht = new THREE.MeshStandardMaterial({ color: 0xf4f2ec, roughness: 0.35 }), blk = new THREE.MeshStandardMaterial({ color: 0x1b1b1d, roughness: 0.3 }), steel = new THREE.MeshStandardMaterial({ color: 0xcfd2d6, metalness: 0.7, roughness: 0.25 }), V2 = THREE.Vector2;
   const lathe = (pts, m, x, z, y = 0, seg = 32) => own(new THREE.LatheGeometry(pts.map(([r, h]) => new V2(r, h)), seg).translate(x, y, z), m);
   if (st === 'cardsH') { // five cards, A to 5, fanned from the corner pinched between thumb and fingers
     const cw = 0.063, ch = 0.088, suits = ['♠', '♥', '♣', '♦', '♠'], ranks = ['A', '2', '3', '4', '5'], back = cardBackMat();
@@ -390,7 +379,6 @@ function gameGeo(group, W, D, H) {
   }
   if (st === 'chips') { // four stacks of 39 mm clay chips, edge spots and an inlay on top; the front stack in the product colour
     const r = 0.0195, t = 0.0033, cols = [mats.foam, wht, blk, mats.foam], ns = [14, 9, 6, 11], pos = [[-0.024, -0.012], [0.02, -0.014], [-0.002, 0.022], [0.04, 0.022]];
-    const edge = (base) => { const m = base.clone(); m.color = base.color; m.map = gTex(256, 16, (x, w, h) => { x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h); x.fillStyle = base === wht ? '#c95b2c' : '#f4f2ec'; for (let i = 0; i < 6; i++) x.fillRect(i * w / 6 + 6, 0, w / 12, h); }); m.color = base.color; return m; };
     const top = (base) => { const m = base.clone(); m.color = base.color; m.map = gTex(128, 128, (x, w, h) => { x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h); x.fillStyle = '#e8e6e0'; x.beginPath(); x.arc(64, 64, 36, 0, 7); x.fill(); x.strokeStyle = '#ffffff'; x.lineWidth = 3; x.setLineDash([10, 8]); x.beginPath(); x.arc(64, 64, 44, 0, 7); x.stroke(); }); return m; };
     pos.forEach(([x, z], k) => { const mT = top(cols[k]), sp = cols[k] === wht ? mats.foam : wht; for (let i = 0; i < ns[k]; i++) { const cx = x + Math.sin(i * 2.3) * 0.0006, cy = t / 2 + i * t; { const e = 0.0007, pr = [[0, 0], [r - e, 0]]; for (let q = 1; q <= 4; q++) { const a = -Math.PI / 2 + (q / 4) * (Math.PI / 2); pr.push([r - e + Math.cos(a) * e, e + Math.sin(a) * e]); } pr.push([r, t - e]); for (let q = 1; q <= 4; q++) { const a = (q / 4) * (Math.PI / 2); pr.push([r - e + Math.cos(a) * e, t - e + Math.sin(a) * e]); } pr.push([0, t]); own(new THREE.LatheGeometry(pr.map(([a, b]) => new THREE.Vector2(a, b)), 40).translate(cx, cy - t / 2, cz + z), cols[k]); own(new THREE.CircleGeometry(r - e, 40).rotateX(-Math.PI / 2).translate(cx, cy + t / 2 + 0.00002, cz + z), mT); } for (let j = 0; j < 6; j++) { const a = i * 0.7 + (j * Math.PI) / 3; own(new THREE.BoxGeometry(0.0065, t * 0.55, 0.0006).rotateY(-a + Math.PI / 2).translate(cx + Math.cos(a) * (r - 0.00025), cy, cz + z + Math.sin(a) * (r - 0.00025)), sp); } } }); // the edge spots: inserts of the other colour set into the rim
     return;
@@ -420,7 +408,7 @@ function gameGeo(group, W, D, H) {
     const pt = (i, j) => [-W / 2 + mx + gx * i, cz - D / 2 + mz + gz * j]; for (const i of [3, 9, 15]) for (const j of [3, 9, 15]) { const [x, z] = pt(i, j); own(new THREE.CircleGeometry(0.0022, 14).rotateX(-Math.PI / 2).translate(x, bt + 0.0003, z), ln); } // the nine star points
     const sr = Math.min(gx, gz) * 0.47, stone = (i, j, m) => { const [x, z] = pt(i, j); own(new THREE.SphereGeometry(sr, 24, 12).scale(1, 0.38, 1).translate(x, bt + sr * 0.38, z), m); };
     [[3, 3], [15, 15], [2, 15], [16, 3], [9, 9], [5, 2], [13, 16], [15, 9], [3, 10], [14, 4], [4, 16]].forEach(([i, j]) => stone(i, j, blk)); [[15, 3], [3, 15], [16, 15], [2, 3], [9, 10], [3, 5], [16, 9], [13, 3], [4, 4], [15, 13]].forEach(([i, j]) => stone(i, j, Object.assign(wht.clone(), { roughness: 0.2 })));
-    for (const [x, c] of [[W / 2 + 0.07, blk], [-W / 2 - 0.07, wht]]) { lathe([[0, 0], [0.05, 0], [0.058, 0.04], [0.06, 0.06], [0, 0.06]], new THREE.MeshStandardMaterial({ color: 0x8a6a45, roughness: 0.6 }), x, cz + D * 0.2); own(new THREE.CylinderGeometry(0.062, 0.062, 0.012, 32).translate(x, 0.066, cz + D * 0.2), new THREE.MeshStandardMaterial({ color: 0x8a6a45, roughness: 0.6 })); } // the two stone bowls beside the board
+    for (const [x] of [[W / 2 + 0.07, blk], [-W / 2 - 0.07, wht]]) { lathe([[0, 0], [0.05, 0], [0.058, 0.04], [0.06, 0.06], [0, 0.06]], new THREE.MeshStandardMaterial({ color: 0x8a6a45, roughness: 0.6 }), x, cz + D * 0.2); own(new THREE.CylinderGeometry(0.062, 0.062, 0.012, 32).translate(x, 0.066, cz + D * 0.2), new THREE.MeshStandardMaterial({ color: 0x8a6a45, roughness: 0.6 })); } // the two stone bowls beside the board
     return; }
   if (st === 'janggi') { const bt = H, mx = W * 0.06, mz = D * 0.055, gx = (W - 2 * mx) / 8, gz = (D - 2 * mz) / 9, ln = new THREE.MeshBasicMaterial({ color: 0x2a2015 }); rb(W, bt, D, 0, bt / 2, cz, mats.foam, 0.002);
     for (let i = 0; i < 9; i++) own(new THREE.PlaneGeometry(0.0009, D - 2 * mz).rotateX(-Math.PI / 2).translate(-W / 2 + mx + gx * i, bt + 0.0002, cz), ln); for (let j = 0; j < 10; j++) own(new THREE.PlaneGeometry(W - 2 * mx, 0.0009).rotateX(-Math.PI / 2).translate(0, bt + 0.0002, cz - D / 2 + mz + gz * j), ln);
@@ -451,7 +439,7 @@ NEWK.add('game'); NEWGEO.game = gameGeo;
    a CD jewel case (clear shell, black tray, the booklet behind the lid, hinge pegs), a CD (printed label side up, the clear hub, an iridescent data side), an 8 cm mini CD,
    a VHS tape (its two windows showing the reels, the label on the spine, the flap at the front), and a 3.5" floppy (the steel shutter, the label, the write-protect tab) */
 function mediaGeo(group, W, D, H) {
-  const own = meshIn(group), rb = xRB(own), st = S.style || 'cd', cz = -D / 2, blk = new THREE.MeshStandardMaterial({ color: 0x1c1c1e, roughness: 0.45 }), wht = new THREE.MeshStandardMaterial({ color: 0xf3f2ee, roughness: 0.5 }), steel = new THREE.MeshStandardMaterial({ color: 0xc9ccd0, metalness: 0.8, roughness: 0.25 }), clear = new THREE.MeshPhysicalMaterial({ color: 0xf2f6f8, transparent: true, opacity: 0.28, roughness: 0.05, depthWrite: false });
+  const own = meshIn(group), rb = pRB(own), st = S.style || 'cd', cz = -D / 2, blk = new THREE.MeshStandardMaterial({ color: 0x1c1c1e, roughness: 0.45 }), wht = new THREE.MeshStandardMaterial({ color: 0xf3f2ee, roughness: 0.5 }), steel = new THREE.MeshStandardMaterial({ color: 0xc9ccd0, metalness: 0.8, roughness: 0.25 }), clear = new THREE.MeshPhysicalMaterial({ color: 0xf2f6f8, transparent: true, opacity: 0.28, roughness: 0.05, depthWrite: false });
   const label = (w, h, lines = 3) => new THREE.MeshStandardMaterial({ roughness: 0.6, map: gTex(256, Math.round(256 * h / w), (x, cw, ch) => { x.fillStyle = '#f7f5ef'; x.fillRect(0, 0, cw, ch); x.fillStyle = '#3a3a3c'; for (let i = 0; i < lines; i++) x.fillRect(cw * 0.1, ch * (0.22 + i * 0.22), cw * (0.75 - i * 0.18), ch * 0.08); }) });
   const disc = (R, y, flip) => { // a disc lying flat: the printed label (product colour) on top, the hole, the clear hub ring, the rainbow data side below
     const hole = 0.0075, sh = new THREE.Shape(); sh.absarc(0, 0, R, 0, Math.PI * 2); const hp = new THREE.Path(); hp.absarc(0, 0, hole, 0, Math.PI * 2, true); sh.holes.push(hp);
@@ -469,7 +457,7 @@ function mediaGeo(group, W, D, H) {
     for (const s of [-1, 1]) own(new THREE.CylinderGeometry(0.002, 0.002, 0.012, 10).rotateX(Math.PI / 2).translate(-W / 2 + 0.002, H * 0.5, cz + s * (D / 2 - 0.012)), clear); // the hinge pegs
     own(new THREE.BoxGeometry(0.006, H * 0.45, D).translate(-W / 2 + 0.003, H * 0.225, cz), mats.foam); return; } // the printed spine
   if (st === 'album') { // a photobook box: base in white, the lid in the product colour lifting off on Play
-    rb(W - 0.003, H * 0.9, D - 0.003, 0, H * 0.45, cz, wht, 0.002); const lid = new THREE.Group(); group.add(lid); const lo = meshIn(lid), lrb = xRB(lo);
+    rb(W - 0.003, H * 0.9, D - 0.003, 0, H * 0.45, cz, wht, 0.002); const lid = new THREE.Group(); group.add(lid); const lo = meshIn(lid), lrb = pRB(lo);
     lrb(W, H * 0.55, D, 0, H - H * 0.275, cz, mats.foam, 0.002); lo(new THREE.PlaneGeometry(W * 0.6, D * 0.06).rotateX(-Math.PI / 2).translate(0, H + 0.0003, cz - D * 0.3), wht); lo(new THREE.PlaneGeometry(W * 0.35, D * 0.025).rotateX(-Math.PI / 2).translate(0, H + 0.0003, cz - D * 0.22), wht); lo(new THREE.CircleGeometry(W * 0.22, 40).rotateX(-Math.PI / 2).translate(0, H + 0.0003, cz + D * 0.12), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4, transparent: true, opacity: 0.35 }));
     rb(W - 0.016, H * 0.6, D - 0.016, 0, H * 0.3 + 0.002, cz, new THREE.MeshStandardMaterial({ color: 0xe9e4da, roughness: 0.7 }), 0.002); // the photobook inside
     group.userData.canopy = { set: (e) => { lid.position.set(e * W * 0.15, e * H * 1.6, e * D * 0.2); lid.rotation.z = -e * 0.25; }, dur: 1 }; return; }
@@ -487,7 +475,7 @@ NEWK.add('media'); NEWGEO.media = mediaGeo;
 /* a film projector (16 mm style, after real ones): the body on a base, the lens barrel ahead, a supply reel up front and a take-up reel behind on their arms, the film running down
    through the gate between them, knobs and a cooling grille; the reels turn on Play */
 function filmprojGeo(group, W, D, H) { // built facing away: the person at the front (z = 0) stands behind the lamp house; the lens at the back (z = -D) throws the picture ahead of them
-  const own = meshIn(group), rb = xRB(own), cz = -D / 2, blk = new THREE.MeshStandardMaterial({ color: 0x1e1f21, roughness: 0.45 }), steel = new THREE.MeshStandardMaterial({ color: 0xcdd0d4, metalness: 0.85, roughness: 0.22 }), chrome = new THREE.MeshStandardMaterial({ color: 0xe6e8ea, metalness: 1, roughness: 0.08 }), film = new THREE.MeshStandardMaterial({ color: 0x2b2019, roughness: 0.35, metalness: 0.1 }), glass = new THREE.MeshPhysicalMaterial({ color: 0x0c1420, roughness: 0.04, clearcoat: 1, metalness: 0.3 });
+  const own = meshIn(group), rb = pRB(own), cz = -D / 2, blk = new THREE.MeshStandardMaterial({ color: 0x1e1f21, roughness: 0.45 }), steel = new THREE.MeshStandardMaterial({ color: 0xcdd0d4, metalness: 0.85, roughness: 0.22 }), chrome = new THREE.MeshStandardMaterial({ color: 0xe6e8ea, metalness: 1, roughness: 0.08 }), film = new THREE.MeshStandardMaterial({ color: 0x2b2019, roughness: 0.35, metalness: 0.1 }), glass = new THREE.MeshPhysicalMaterial({ color: 0x0c1420, roughness: 0.04, clearcoat: 1, metalness: 0.3 });
   const R = Math.min(0.095, H * 0.24), bw = Math.min(0.13, W * 0.5), bd = D * 0.66, bh = H * 0.36, y0 = 0.022, zc = cz + D * 0.04, xs = bw / 2 + 0.014; // reel radius, body, the threading side (+x)
   const anim = [];
   rb(Math.min(W * 0.8, bw + 0.09), 0.016, D * 0.78, 0.008, 0.008 + 0.002, zc, blk, 0.006); for (const sx of [-1, 1]) for (const sz of [-1, 1]) own(new THREE.CylinderGeometry(0.009, 0.01, 0.006, 16).translate(0.008 + sx * (bw / 2 + 0.03), 0.003, zc + sz * D * 0.34), blk); // the base plinth on rubber feet
@@ -521,7 +509,7 @@ NEWK.add('filmproj'); NEWGEO.filmproj = filmprojGeo;
 /* wallets, after real ones: a card wallet (a flat leather sleeve, two card slots a side with cards' edges showing, stitched round), a bifold (folded at the spine, the fold rounded,
    stitched edges, bills and cards peeking from the top when it's opened on Play), a coin purse (a soft rounded pouch under a kiss-lock frame with two ball clasps) */
 function walletGeo(group, W, D, H) {
-  const own = meshIn(group), rb = xRB(own), st = S.style || 'bifold', cz = -D / 2, stitch = new THREE.MeshStandardMaterial({ color: 0xf1e6d2, roughness: 0.7 }), steel = new THREE.MeshStandardMaterial({ color: 0xd2d4d7, metalness: 0.85, roughness: 0.2 });
+  const own = meshIn(group), rb = pRB(own), st = S.style || 'bifold', cz = -D / 2, stitch = new THREE.MeshStandardMaterial({ color: 0xf1e6d2, roughness: 0.7 }), steel = new THREE.MeshStandardMaterial({ color: 0xd2d4d7, metalness: 0.85, roughness: 0.2 });
   const cardCols = [0xe7e9ec, 0x2b5f8a, 0xc9a24a, 0x3c3c3e];
   const seam = (w, h, y0, z, inset = 0.003) => { for (const [x0, x1, y] of [[-w / 2 + inset, w / 2 - inset, y0 + inset], [-w / 2 + inset, w / 2 - inset, y0 + h - inset]]) { const n = Math.floor((x1 - x0) / 0.004); for (let i = 0; i < n; i++) own(new THREE.BoxGeometry(0.0022, 0.0005, 0.0003).translate(x0 + 0.002 + i * 0.004, y, z), stitch); } for (const x of [-w / 2 + inset, w / 2 - inset]) { const n = Math.floor((h - 2 * inset) / 0.004); for (let i = 0; i < n; i++) own(new THREE.BoxGeometry(0.0005, 0.0022, 0.0003).translate(x, y0 + inset + 0.002 + i * 0.004, z), stitch); } }; // saddle stitching round a face
   if (st === 'card') {
@@ -533,7 +521,7 @@ function walletGeo(group, W, D, H) {
     for (const s of [-1, 1]) own(new THREE.SphereGeometry(0.005, 16, 12).translate(s * 0.0045, fh * 0.62 + fh * 0.42 + 0.004, cz), steel); // the two ball clasps
     for (const s of [-1, 1]) own(new THREE.CylinderGeometry(0.003, 0.003, 0.006, 12).rotateZ(Math.PI / 2).translate(s * W * 0.47, fh * 0.64, cz), steel); return; } // the hinges at the ends
   // the bifold, closed: two leaves with a rounded spine on the left; Play opens it
-  const t = D / 2, leaf = (m) => { const g = new THREE.Group(); group.add(g); const o = meshIn(g), r2 = xRB(o); r2(W, H, t, W / 2, H / 2, -t / 2, mats.foam, 0.003); return { g, o }; };
+  const t = D / 2, leaf = (m) => { const g = new THREE.Group(); group.add(g); const o = meshIn(g), r2 = pRB(o); r2(W, H, t, W / 2, H / 2, -t / 2, mats.foam, 0.003); return { g, o }; };
   const back = leaf(), front = leaf(); back.g.position.set(-W / 2, 0, cz - t / 2); front.g.position.set(-W / 2, 0, cz + t / 2); back.g.rotation.y = 0; front.g.rotation.y = 0;
   own(new THREE.CylinderGeometry(D / 2, D / 2, H - 0.004, 20, 1, false, Math.PI, Math.PI).translate(-W / 2, H / 2, cz), mats.foam); // the rounded spine
   { const z = 0.0002, n = Math.floor((W - 0.008) / 0.004); for (let i = 0; i < n; i++) { front.o(new THREE.BoxGeometry(0.0022, 0.0005, 0.0003).translate(0.006 + i * 0.004, H - 0.003, z), stitch); front.o(new THREE.BoxGeometry(0.0022, 0.0005, 0.0003).translate(0.006 + i * 0.004, 0.003, z), stitch); } for (let i = 0; i < Math.floor((H - 0.008) / 0.004); i++) front.o(new THREE.BoxGeometry(0.0005, 0.0022, 0.0003).translate(W - 0.003, 0.006 + i * 0.004, z), stitch); } // the stitched edges on its face

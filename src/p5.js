@@ -3,7 +3,7 @@
 let builtRow = '';
 /* fewer columns while a button's longest word still does not fit its box (names wrap onto two lines, but a word is never cut) */
 function fitSegCols(vs) { if (!vs || !vs.clientWidth) return; const cols = () => getComputedStyle(vs).gridTemplateColumns.split(' ').length; let c = cols(); for (let k = 0; k < 4 && c > 1 && [...vs.children].some((b) => b.scrollWidth > b.clientWidth + 1); k++) { c -= 1; vs.style.gridTemplateColumns = `repeat(${c}, minmax(0, 1fr))`; } const n = vs.children.length; c = Math.min(c, Math.ceil(n / Math.ceil(n / c))); // rows as even as they go (four as 2 + 2, not 3 + 1)
-  const bs = [...vs.children], k = n % c; bs.forEach((b) => (b.style.gridColumn = '')); vs.style.gridTemplateColumns = `repeat(${c}, minmax(0, 1fr))`; } // a short last row left as it falls, from the left
+  const bs = [...vs.children]; bs.forEach((b) => (b.style.gridColumn = '')); vs.style.gridTemplateColumns = `repeat(${c}, minmax(0, 1fr))`; } // a short last row left as it falls, from the left
 if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { const vs = document.getElementById('variantSeg2'); if (vs && vs.children.length) { refitSeg2(); } }).observe(document.getElementById('variantSeg2'));
 function refitSeg2() { const vs = $('variantSeg2'), n = vs.children.length; [...vs.children].forEach((b) => (b.style.gridColumn = '')); vs.style.gridTemplateColumns = `repeat(${n > 4 ? (n === 9 ? 3 : Math.min(4, Math.ceil(n / 2))) : Math.max(n, 1)}, minmax(0, 1fr))`; fitSegCols(vs); }
 /* the glass of the product, as set: how solid (0: as modelled, 100: opaque) and how frosted; a glass part is a see-through, glossy standard material (transmission, or a low opacity); liquids and tanks are marked off */
@@ -613,10 +613,9 @@ function fitView() {
     if (S.view === 'first') return;
     // 3인칭 looks from the side at eye level
     const dir = keep ? keep.clone() : viewDir(S.view);
-    let faceOn = false;
     if (!keep && S.view === 'third' && S.place === 'hand' && (['screen', 'paper', 'card', 'brochure', 'book', 'photocard', 'photo', 'clip'].includes(imgSlot()) || (S.source === 'box' && S.look === 'cushion')) && S.shape !== 'laptop' && !(S.source === 'box' && S.look === 'pbank')) { // a screen or a printed sheet in the hand: turned to show its face, from over the shoulder
       product.updateMatrixWorld(true); const q = product.getWorldQuaternion(new THREE.Quaternion()), fn = new V3(0, 0, 1).applyQuaternion(q), side = new V3(1, 0, 0).applyQuaternion(human.quaternion);
-      if (fn.lengthSq() > 0.5) { dir.copy(fn).addScaledVector(side, 0.45).addScaledVector(UP, 0.2); faceOn = true; } // from beside the head, away from the holding arm: the face seen past the ear
+      if (fn.lengthSq() > 0.5) { dir.copy(fn).addScaledVector(side, 0.45).addScaledVector(UP, 0.2); } // from beside the head, away from the holding arm: the face seen past the ear
     }
     dir.normalize();
     const tv = Math.tan(deg(perspCam.fov) / 2);

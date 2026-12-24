@@ -26,7 +26,7 @@ function castLegGeo(group) {
   // one rigid shell in an L: down the shin, round the heel and ankle, along the foot to the base of the toes, its section blending from round to a flattened box
   const path = new THREE.CatmullRomCurve3([new V3(0, y1, 0), new V3(0, y1 * 0.5, 0), new V3(0, 0.1, 0), new V3(0, 0.03, -0.006 * k), new V3(0, -0.032, -0.018 * k), new V3(0, mid(0.035 * k), 0.035 * k), new V3(0, mid(0.09 * k), 0.09 * k), new V3(0, mid(toeZ), toeZ)], false, 'centripetal');
   const fh = half(toeZ) * 2, fc = mid(toeZ);
-  const nU = 80, nV = 36, pos = [], idx = [], B = new V3(1, 0, 0), foot = (u) => THREE.MathUtils.smoothstep(u, 0.6, 0.78);
+  const nU = 80, nV = 36, pos = [], idx = [], B = new V3(1, 0, 0);
   const len = path.getLength(), uFoot = (len - (toeZ - 0.035 * k)) / len;
   for (let i = 0; i <= nU; i++) { const u = i / nU, c = path.getPointAt(u), T = path.getTangentAt(u), N = new V3().crossVectors(T, B).normalize(), f = THREE.MathUtils.smoothstep(u, uFoot - 0.12, uFoot + 0.02), r = rAt(c.y);
     const a = r + (fw / 2 - r) * f, b = r + (Math.max(half(Math.max(c.z, 0.03 * k)), 0) - r) * f, pw = 1 - 0.3 * f; // half width, half depth, how boxy
@@ -119,7 +119,7 @@ DETAIL.optable = [];
 
 /* an arched doorway: a casing of two jambs and a half-round head round an opening; or a partition wall with the arch cut through it */
 function archGeo(group, W, D, H) {
-  const own = meshIn(group), cz = -D / 2, wall = S.style === 'wall', ow = wall ? Math.min(W - 0.3, 0.9) : Math.max(0.3, W - 2 * (+dv('archF') || 70) / 1000), R = ow / 2, sh = H - (wall ? 0.25 : (+dv('archF') || 70) / 1000) - R; // the opening's width, its spring height
+  const own = meshIn(group), wall = S.style === 'wall', ow = wall ? Math.min(W - 0.3, 0.9) : Math.max(0.3, W - 2 * (+dv('archF') || 70) / 1000), R = ow / 2, sh = H - (wall ? 0.25 : (+dv('archF') || 70) / 1000) - R; // the opening's width, its spring height
   const s = new THREE.Shape(); s.moveTo(-W / 2, 0); s.lineTo(W / 2, 0); s.lineTo(W / 2, H); s.lineTo(-W / 2, H); s.lineTo(-W / 2, 0);
   const hole = new THREE.Path(); hole.moveTo(-R, 0); hole.lineTo(-R, sh); hole.absarc(0, sh, R, Math.PI, 0, true); hole.lineTo(R, 0); hole.lineTo(-R, 0); s.holes.push(hole);
   if (wall) { own(new THREE.ExtrudeGeometry(s, { depth: D, bevelEnabled: false, curveSegments: 48 }).translate(0, 0, -D), mats.foam); }
@@ -225,7 +225,6 @@ function crutchGeo(group, W, D, H) {
   const own = meshIn(group), al = new THREE.MeshStandardMaterial({ color: 0xb9bec4, roughness: 0.35, metalness: 0.6 }), rub = new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.85 }), body = mats.foam;
   if (S.style === 'rope') { // a skipping rope: a handle in each fist at the hips, the rope out of their bottoms in a loop that lies on the floor behind the heels, ready for the first turn
     const hY = ropeGripY(H), gx = W / 2 - 0.025, z = -0.2, cord = new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.6 }); group.userData.ctrlPt = new V3(0, hY, z);
-    const pts = [];
     const tip = (s) => new V3(s * gx, hY, z).addScaledVector(ROPE_AX(s), 0.105); // the handle's front end: the rope comes out here
     for (const s of [-1, 1]) { const A = ROPE_AX(s), q = new THREE.Quaternion().setFromUnitVectors(UP, A), c = new V3(s * gx, hY, z).addScaledVector(A, 0.035); // the handle's back end at the heel of the hand, most of it forward of the fist
       own(new THREE.CylinderGeometry(0.0135, 0.016, 0.14, 20).applyQuaternion(q).translate(c.x, c.y, c.z), body); const t = tip(s).addScaledVector(A, -0.002); own(new THREE.CylinderGeometry(0.0085, 0.0085, 0.012, 14).applyQuaternion(q).translate(t.x, t.y, t.z), rub); }
@@ -237,7 +236,7 @@ function crutchGeo(group, W, D, H) {
     own(new THREE.CylinderGeometry(0.017, 0.02, 0.045, 20).translate(x, 0.0225, zT), rub); // the rubber tip
     if (S.style === 'trek') { // a trekking pole: the shaft (two telescoping sections) straight up to a vertical foam grip, a wrist strap off its top, a small basket over the tip
       own(new THREE.CylinderGeometry(0.004, 0.006, 0.05, 12).translate(x, 0.025, zT), rub); own(new THREE.CylinderGeometry(0.03, 0.03, 0.006, 20).translate(x, 0.07, zT), rub);
-      const G = new V3(x, hY - 0.075, zG); own(rodGeo(new V3(x, 0.05, zT), new V3(x, 0.05 + (hY - 0.125) * 0.55, zT + (zG - zT) * 0.55), 0.007, 14), al); own(rodGeo(new V3(x, 0.05 + (hY - 0.125) * 0.55 - 0.03, zT + (zG - zT) * 0.55), new V3(x, hY - 0.06, zG), 0.009, 14), al); // the upper section, the lower one telescoped up inside it, running on up into the grip
+      own(rodGeo(new V3(x, 0.05, zT), new V3(x, 0.05 + (hY - 0.125) * 0.55, zT + (zG - zT) * 0.55), 0.007, 14), al); own(rodGeo(new V3(x, 0.05 + (hY - 0.125) * 0.55 - 0.03, zT + (zG - zT) * 0.55), new V3(x, hY - 0.06, zG), 0.009, 14), al); // the upper section, the lower one telescoped up inside it, running on up into the grip
       own(new THREE.CylinderGeometry(0.0105, 0.0105, 0.015, 16).translate(x, 0.05 + (hY - 0.125) * 0.55, zT + (zG - zT) * 0.55), rub); // the lock collar
       own(new THREE.CylinderGeometry(0.017, 0.015, 0.13, 20).translate(x, hY, zG), body); own(new THREE.SphereGeometry(0.019, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2).translate(x, hY + 0.065, zG), rub); // the grip, its cap
       { const sg = Math.sign(x), wc = new V3(x + sg * 0.028, hY + 0.009, zG + 0.072), rx = 0.032, ry = 0.037, web = (pts, w) => { // the wrist strap, flat webbing: out of the cap, over the top of the fist, round the wrist behind the hand
@@ -260,7 +259,7 @@ function crutchGeo(group, W, D, H) {
       own(new THREE.CylinderGeometry(0.022, 0.0205, 0.012, 22).rotateX(Math.PI / 2).translate(x, hY, zG - 0.058), body); // its flared end
       const A = S.A, k = S.scale || 1, Lf = A ? A.forearm / k : 0.26, Wr = new V3(x - s * 0.038, hY + 0.044, zG - 0.007); let fd = new V3(0, 0.98, 0.2).normalize(); // the forearm: from the wrist over the grip up to the elbow, as the arm will be posed (the same reach and elbow direction)
       if (A) { const sh = new V3(s * (A.shJX || 0.17) / k, (A.shoulderY - 0.037 * A.H / 1.725) / k, 0), e = ik2(sh, Wr, A.upperArm / k, Lf, new V3(s * 0.5, -1, 0.4)).E; /* the person faces the other way round in this frame: the elbow back is +z */ fd = e.sub(Wr).normalize(); }
-      const cc = Wr.clone().addScaledVector(fd, 0.62 * Lf), cx = cc.x, cy = cc.y, cz = cc.z, ph = Math.atan2(fd.z, fd.y), R0 = 0.054, R1 = 0.047; // the cuff 62% up the forearm, square to it
+      const cc = Wr.clone().addScaledVector(fd, 0.62 * Lf), cx = cc.x, cy = cc.y, cz = cc.z, R0 = 0.054, R1 = 0.047; // the cuff 62% up the forearm, square to it
       const sh = new THREE.Shape(), a0 = -Math.PI / 6, a1 = Math.PI * 7 / 6; sh.absarc(0, 0, R0, a0, a1, false); sh.absarc(0, 0, R1, a1, a0, true); // a C, open to the front: it wraps the back two thirds of the forearm
       const cuff = new THREE.ExtrudeGeometry(sh, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.003, bevelSize: 0.0025, bevelSegments: 2, curveSegments: 28 }); cuff.translate(0, 0, -0.025); cuff.rotateX(Math.PI / 2); cuff.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, fd)); cuff.translate(cx, cy, cz); own(cuff, body);
       const bk = new V3(0, 0, 1).addScaledVector(fd, -fd.z).normalize(), back = cc.clone().addScaledVector(bk, R0); own(rodGeo(new V3(x, hY + 0.03, zG + 0.066), back.clone().add(new V3(0, -0.012, 0.004)), 0.0118, 16), body); // the arm, up and back from the junction to the cuff's back
@@ -467,7 +466,7 @@ function atargetGeo(group, W, D, H) {
   for (const x of [-bs * 0.38, bs * 0.38]) o(new THREE.BoxGeometry(0.05, bs / 2 + 0.08 - yF, 0.05).translate(x, (bs / 2 + 0.08 + yF) / 2, pz), wood);
   o(new THREE.BoxGeometry(bs * 0.9, 0.06, 0.05).translate(0, bs / 2 + 0.04, pz), wood); // the top crossbar
   o(new THREE.BoxGeometry(bs * 0.96, 0.05, bd + 0.1).translate(0, -bs / 2 - 0.025, -bd / 2 + 0.02), wood); // the ledge the boss stands on, across the posts
-  const tb = g.localToWorld.bind(g); g.updateMatrix(); const top = new V3(0, bs / 2 + 0.04, pz - 0.03).applyMatrix4(g.matrix);
+  g.updateMatrix(); const top = new V3(0, bs / 2 + 0.04, pz - 0.03).applyMatrix4(g.matrix);
   own(rodGeo(top, new V3(0, 0, Math.min(top.z - 0.9, -D + 0.05)), 0.025), wood); // the rear leg
   const lt = new THREE.CanvasTexture((() => { const cv = document.createElement('canvas'); cv.width = 128; cv.height = 96; const x = cv.getContext('2d'); x.fillStyle = '#f6f6f2'; x.fillRect(0, 0, 128, 96); x.fillStyle = '#1a1a1a'; x.font = 'bold 72px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('7', 64, 52); return cv; })());
   o(new THREE.BoxGeometry(0.2, 0.15, 0.02).translate(0, bs / 2 + 0.145, pz), wood); o(new THREE.PlaneGeometry(0.18, 0.13).translate(0, bs / 2 + 0.145, pz + 0.011), new THREE.MeshBasicMaterial({ map: lt })); // the lane number board
@@ -806,7 +805,7 @@ function toolGeo(group, W, D, H) {
     own(new RoundedBoxGeometry(0.09, 0.024, L.hw * 0.8, 3, 0.008).translate(0.028, hl + 0.012, cz), grip); // the bridge over the fist into the blade
     own(new THREE.SphereGeometry(0.014, 16, 10).scale(1.3, 0.8, 0.9).translate(0.006, -0.002, cz), grip); // the heel knob under the little finger
     const b = new THREE.Shape(), y0 = hl + 0.015, xa = W - 0.072, xb = 0.02, ln = Math.hypot(xa - xb, H - y0), nt = Math.max(20, Math.round(ln / 0.0045)), ux = (xb - xa) / ln, uy = (H - y0) / ln, nx = uy, ny = -ux; // the blade tapering to its tip, the back straight on −x
-    b.moveTo(-0.012, y0); b.lineTo(xa, y0); for (let i = 0; i < nt; i++) { const t0 = (i / nt) * ln, t1 = ((i + 0.62) / nt) * ln; b.lineTo(xa + ux * t1 + nx * 0.0032, y0 + uy * t1 + ny * 0.0032); b.lineTo(xa + ux * ((i + 1) / nt) * ln, y0 + uy * ((i + 1) / nt) * ln); } b.lineTo(-0.012, H); b.closePath(); // the toothed edge on +x: a 4.5 mm pitch (about 6 TPI), raked teeth 3 mm deep
+    b.moveTo(-0.012, y0); b.lineTo(xa, y0); for (let i = 0; i < nt; i++) { const t1 = ((i + 0.62) / nt) * ln; b.lineTo(xa + ux * t1 + nx * 0.0032, y0 + uy * t1 + ny * 0.0032); b.lineTo(xa + ux * ((i + 1) / nt) * ln, y0 + uy * ((i + 1) / nt) * ln); } b.lineTo(-0.012, H); b.closePath(); // the toothed edge on +x: a 4.5 mm pitch (about 6 TPI), raked teeth 3 mm deep
     own(new THREE.ExtrudeGeometry(b, { depth: 0.0009, bevelEnabled: false, curveSegments: 4 }).translate(0, 0, cz - 0.00045), steel);
     { const tb = new THREE.Shape(); tb.moveTo(xa - 0.004, y0); for (let i = 0; i <= 8; i++) { const t = (i / 8) * ln; tb.lineTo(xa + ux * t - nx * 0.006, y0 + uy * t - ny * 0.006); } tb.lineTo(xb - nx * 0.0005, H - 0.0005); for (let i = 8; i >= 0; i--) { const t = (i / 8) * ln; tb.lineTo(xa + ux * t - nx * 0.0005, y0 + uy * t - ny * 0.0005); } tb.closePath();
       const hm = new THREE.MeshStandardMaterial({ color: 0x8e959c, roughness: 0.25, metalness: 0.8, side: THREE.DoubleSide }); for (const z of [-0.0005, 0.0005]) own(new THREE.ShapeGeometry(tb).translate(0, 0, cz + z), hm); } // the hardened tooth band, darker along the edge on both faces
@@ -839,7 +838,6 @@ function toolGeo(group, W, D, H) {
 DETAIL.tool = [MAT_ROW];
 /* a hex dumbbell held upright in the fist (neutral grip): bevelled rubber hex heads, steel end caps with the weight cast in, a collar each side and the knurled handle */
 GRIP_LAYS.dumbbell = (W, D, H) => ({ hw: 0.033, hd: 0.033, hc: H / 2 });
-function knurlTex() { return texOnce('knurl', 128, 128, (x, w, h) => { x.fillStyle = '#9a9fa4'; x.fillRect(0, 0, w, h); x.strokeStyle = '#5c6166'; x.lineWidth = 2; for (let k = -w; k < 2 * w; k += 10) { x.beginPath(); x.moveTo(k, 0); x.lineTo(k + h, h); x.stroke(); x.beginPath(); x.moveTo(k, h); x.lineTo(k + h, 0); x.stroke(); } }); }
 function tubeVar(curve, rf, seg = 64, rad = 16) { // a tube along curve whose radius rf(u) changes along it, both ends capped
   const pos = [], idx = [], fr = curve.computeFrenetFrames(seg, false);
   for (let i = 0; i <= seg; i++) { const u = i / seg, p = curve.getPointAt(u), r = rf(u), N = fr.normals[i], B = fr.binormals[i]; for (let k = 0; k < rad; k++) { const a = (k / rad) * Math.PI * 2; pos.push(p.x + r * (Math.cos(a) * N.x + Math.sin(a) * B.x), p.y + r * (Math.cos(a) * N.y + Math.sin(a) * B.y), p.z + r * (Math.cos(a) * N.z + Math.sin(a) * B.z)); } }
@@ -857,7 +855,7 @@ function dumbbellGeo(group, W, D, H) {
   const capM = new THREE.MeshStandardMaterial({ map: capT, bumpMap: capT, bumpScale: 1.5, roughness: 0.3, metalness: 0.75 });
   for (const [y0, dn] of [[0, -1], [H - hh, 1]]) {
     own(head.clone().translate(0, y0 + bev, cz), rub);
-    const yc = dn > 0 ? H + 0.0012 : -0.0012 + 0.0024; own(new THREE.CylinderGeometry(r * 0.5, r * 0.5, 0.0024, 40).translate(0, dn > 0 ? H - 0.0004 : 0.0004 + 0.0008, cz), steel); // the end cap, set into the rubber
+    own(new THREE.CylinderGeometry(r * 0.5, r * 0.5, 0.0024, 40).translate(0, dn > 0 ? H - 0.0004 : 0.0004 + 0.0008, cz), steel); // the end cap, set into the rubber
     own(new THREE.CircleGeometry(r * 0.46, 40).rotateX(dn > 0 ? -Math.PI / 2 : Math.PI / 2).translate(0, dn > 0 ? H + 0.0009 : -0.0001, cz), capM); // the weight cast on it
     const yi = dn > 0 ? H - hh : hh; own(new THREE.CylinderGeometry(dn > 0 ? 0.026 : 0.022, dn > 0 ? 0.022 : 0.026, 0.008, 32).translate(0, yi - dn * 0.004, cz), steel); // the collar where the handle meets the head: its wide end against the head, top and bottom alike
   }
@@ -1095,7 +1093,7 @@ GRIP_LAYS.thermo = (W, D, H) => S.style === 'stick' ? { hw: W, hd: D, hc: H * 0.
 function thermoGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, white = Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.4 }), { color: mats.foam.color }), scr = new THREE.MeshStandardMaterial({ color: 0x0f1a14, roughness: 0.2, emissive: 0x3a8f5c, emissiveIntensity: 0.6 }), dark = new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.5 });
   if (S.style === 'stick') { own(new RoundedBoxGeometry(W, H * 0.82, D, 3, Math.min(W, D) * 0.45).translate(0, H * 0.41, cz), white); own(new THREE.CylinderGeometry(0.0022, 0.0028, H * 0.2, 12).translate(0, H * 0.9, cz), steelM()); own(new THREE.SphereGeometry(0.0022, 10, 8).translate(0, H, cz), steelM()); own(new THREE.BoxGeometry(W * 0.7, H * 0.14, 0.001).translate(0, H * 0.6, -D - 0.0004), scr); own(new THREE.CylinderGeometry(W * 0.18, W * 0.18, 0.002, 16).rotateX(Math.PI / 2).translate(0, H * 0.18, -D - 0.0008), dark); return; } // the body, the probe tip, the screen and the button
-  const gh = H * 0.62, hd = 0.05; own(new RoundedBoxGeometry(0.03, gh, 0.026, 3, 0.011).translate(0, gh / 2, cz), white); // the grip
+  const gh = H * 0.62; own(new RoundedBoxGeometry(0.03, gh, 0.026, 3, 0.011).translate(0, gh / 2, cz), white); // the grip
   const hz = cz - 0.016; own(new RoundedBoxGeometry(W, H - gh + 0.01, -hz, 4, 0.016).translate(0, gh + (H - gh) / 2 - 0.005, hz / 2), white); // the head over it, out ahead of the grip, clear of the hand behind
   own(new THREE.CylinderGeometry(0.009, 0.012, 0.012, 20).rotateX(Math.PI / 2).translate(0, gh + (H - gh) / 2, 0.004), dark); // the sensor ahead, away from the user
   own(new THREE.BoxGeometry(W * 0.6, (H - gh) * 0.55, 0.002).translate(0, gh + (H - gh) / 2, hz - 0.0006), scr); // the screen toward the user
@@ -1149,14 +1147,14 @@ const SLIDE_FACE = 1; /* the screen half on the front (+z), which the phone hold
 /* an old folder (clamshell) phone: closed in the hand with a small square screen on its lid; Play swings the lid up on its hinge, baring the keypad and the big inner screen */
 function folderphGeo(group, W, D, H) {
   if (dv('swivel') !== 'off') return swivelPhoneGeo(group, W, D, H);
-  const own = meshIn(group), cz = -D / 2, t = D * 0.5, dark = new THREE.MeshStandardMaterial({ color: 0x1e1f22, roughness: 0.3 }), key = new THREE.MeshStandardMaterial({ color: mats.foam.color.clone().lerp(new THREE.Color(0xffffff), 0.18), roughness: 0.5 }), steel = gMats().steel;
+  const own = meshIn(group), cz = -D / 2, t = D * 0.5, dark = new THREE.MeshStandardMaterial({ color: 0x1e1f22, roughness: 0.3 }), key = new THREE.MeshStandardMaterial({ color: mats.foam.color.clone().lerp(new THREE.Color(0xffffff), 0.18), roughness: 0.5 });
   own(new RoundedBoxGeometry(W, H, t, 4, 0.006).translate(0, H / 2, -D + t / 2), mats.foam); // the keypad half, behind
   const kz = cz + 0.0008, ky0 = H * 0.08, kst = (H * 0.54) / 4, ny = H * 0.78; // its face: the twelve keys filling the lower part, and above them the round centre key with two keys either side, as on the slide phone
   for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) own(new RoundedBoxGeometry(W * 0.24, kst * 0.7, 0.0016, 2, 0.0008).translate((c - 1) * W * 0.28, ky0 + (r + 0.5) * kst, kz), phoneKeyMat(key, r, c));
   phoneNav(own, key, W, ny, kz, kst * 0.7, 0.0016);
   own(new THREE.CylinderGeometry(t * 0.42, t * 0.42, W * 0.5, 20).rotateZ(Math.PI / 2).translate(0, H - t * 0.1, cz), mats.foam); // the hinge barrel, across the top
   const lid = new THREE.Group(); lid.position.set(0, H - t * 0.1, cz); group.add(lid); const ol = meshIn(lid), lh = H - t * 0.1; // the lid, hung from the hinge
-  const sw = W * 0.82, sh = Math.min(lh * 0.62, sw * 1.3), iz = -0.0005, swiv = dv('swivel') !== 'off';
+  const sw = W * 0.82, sh = Math.min(lh * 0.62, sw * 1.3), iz = -0.0005;
   const scr = userImgMat('screen', sw, sh) || screenLit();
   ol(new RoundedBoxGeometry(W, lh, t, 4, 0.006).translate(0, -lh / 2, t / 2), mats.foam);
   const os = Math.min(W * 0.5, lh * 0.32); // outside: the little square screen, and the camera over it
@@ -1381,7 +1379,7 @@ const ballCol = () => ({ soccer: '#f4f4f2', tennis: '#d6e53c', shuttle: '#fbfbf8
 /* a ten-pin bowling lane: the approach with its dots, the foul line, the wooden lane with its target arrows, gutters on both sides, the pin deck
    with ten pins in their triangle, the pit and the masking unit behind; the person stands on the approach */
 function bowlaneGeo(group, W, D, H) {
-  const own = meshIn(group), lw = 1.054, gw = 0.24, ap = 4.6, LL = Math.min(18.29, D - ap - 1.2), z0 = -ap, zp = z0 - LL, wood = new THREE.MeshStandardMaterial({ color: 0xdcb784, roughness: 0.25, metalness: 0.0 }), wood2 = new THREE.MeshStandardMaterial({ color: 0xcfa775, roughness: 0.3 }), gut = new THREE.MeshStandardMaterial({ color: 0x9aa0a6, roughness: 0.35, metalness: 0.4 }), blk = new THREE.MeshStandardMaterial({ color: 0x1b1c1f, roughness: 0.6 });
+  const own = meshIn(group), lw = 1.054, gw = 0.24, ap = 4.6, LL = Math.min(18.29, D - ap - 1.2), z0 = -ap, zp = z0 - LL, wood = new THREE.MeshStandardMaterial({ color: 0xdcb784, roughness: 0.25, metalness: 0.0 }), wood2 = new THREE.MeshStandardMaterial({ color: 0xcfa775, roughness: 0.3 }), blk = new THREE.MeshStandardMaterial({ color: 0x1b1c1f, roughness: 0.6 });
   own(new THREE.BoxGeometry(W, 0.02, ap).translate(0, 0.01, -ap / 2), wood2); // the approach
   for (const [dz, n] of [[-0.3, 7], [-1.8, 7]]) for (let i = 0; i < n; i++) own(new THREE.CylinderGeometry(0.008, 0.008, 0.002, 12).translate((i - (n - 1) / 2) * 0.127, 0.021, dz), blk); // its dots
   own(new THREE.BoxGeometry(lw + 2 * gw, 0.003, 0.012).translate(0, 0.021, z0), new THREE.MeshStandardMaterial({ color: 0xc62828 })); // the foul line
@@ -1420,7 +1418,7 @@ function pitchGeo(group, W, D, H) { // a football pitch (105 x 68 m): mown strip
     const t = Math.acos(Math.min(1, (pa - 11 * k) / (9.15 * k))); arc(ps, cz, 9.15 * k, s > 0 ? Math.PI - t : -t, s > 0 ? Math.PI + t : t); // the arc outside the box
     for (const zc of [z0, z1]) { const a = s > 0 ? (zc === z0 ? Math.PI / 2 : Math.PI) : (zc === z0 ? 0 : -Math.PI / 2); arc(gx, zc, 1, a, a + Math.PI / 2); } // the corner arcs
     const g = new THREE.Group(); withWhite(() => goalGeo(g, 7.32, 2.0, 2.44)); g.rotation.y = s * -Math.PI / 2; g.position.set(gx, 0, cz); group.add(g); } // a goal on each goal line, the net behind it
-  const ball = own(new THREE.SphereGeometry(0.11, 32, 20).translate(0, 0.11, cz), new THREE.MeshStandardMaterial({ map: ballTex('soccer'), roughness: 0.45 }));
+  own(new THREE.SphereGeometry(0.11, 32, 20).translate(0, 0.11, cz), new THREE.MeshStandardMaterial({ map: ballTex('soccer'), roughness: 0.45 }));
 }
 function bcourtGeo(group, W, D, H) { // a basketball court (28 x 15 m): wood, the keys painted in the product colour, three-point lines, a hoop at each end
   const own = meshIn(group), cz = -D / 2, k = Math.min(W / 28, D / 15), run = 2;
@@ -1621,9 +1619,6 @@ const planeMine = (W, D) => (planeSync(), { x: (PLANE.sw + PLANE.aw) / 2, zb: -D
 function trProf(pts, w, b = 0.012, smooth = true) { const sh = new THREE.Shape(); sh.moveTo(pts[0][0], pts[0][1]); if (smooth) sh.splineThru(pts.slice(1).map(([u, v]) => new THREE.Vector2(u, v))); else pts.slice(1).forEach(([u, v]) => sh.lineTo(u, v)); sh.closePath();
   const g = new THREE.ExtrudeGeometry(sh, { depth: Math.max(0.001, w - 2 * b), bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: 4, curveSegments: 24 }); g.rotateY(-Math.PI / 2); g.translate((w - 2 * b) / 2, 0, 0); return g; }
 /* a top-view sector of a ring (a = 0 straight behind the centre, + toward +x), extruded up h */
-function ringSector(cx, cz, ri, ro, a0, a1, h, b = 0.01) { const sh = new THREE.Shape(), n = 16, pt = (r, a) => [cx + r * Math.sin(a), -(cz - r * Math.cos(a))];
-  sh.moveTo(...pt(ro, a0)); for (let i = 1; i <= n; i++) sh.lineTo(...pt(ro, a0 + ((a1 - a0) * i) / n)); for (let i = n; i >= 0; i--) sh.lineTo(...pt(ri, a0 + ((a1 - a0) * i) / n)); sh.closePath();
-  const g = new THREE.ExtrudeGeometry(sh, { depth: Math.max(0.001, h - 2 * b), bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: 4, curveSegments: 8 }); g.rotateX(Math.PI / 2); g.translate(0, h - b, 0); return g; }
 const darker = (m, k) => Object.assign(m.clone(), { color: m.color.clone().multiplyScalar(k) });
 /* the cushion: a waterfall front edge, a gentle dish, raised side bolsters, a seam where the inset meets them; the pan and frame under it, the pedestal legs down to the floor rail */
 function trainSeatPan(own, xc, zb, cush, shell, dark, steel, mine) {
@@ -1643,7 +1638,7 @@ function trainBack(bk, ob, cush, shell, dark, steel, front) {
   ob(trProf([[-0.06, 0.0], [0.01, 0.02], [0.05, 0.17], [0.035, 0.32], [0.015, 0.5], [0.01, 0.64], [-0.06, 0.64]], w * 0.72, 0.014).translate(0, 0, 0), inset); // the back's centre, its lumbar swell
   for (const sx of [-1, 1]) ob(trProf([[-0.07, -0.02], [0.03, 0.02], [0.07, 0.16], [0.06, 0.34], [0.04, 0.52], [0.025, 0.64], [-0.07, 0.64]], w * 0.16, 0.016).translate(sx * w * 0.42, 0, 0), cush); // its side bolsters
   for (let i = 1; i <= 2; i++) ob(new THREE.BoxGeometry(w * 0.7, 0.004, 0.004).translate(0, 0.17 + i * 0.15, 0.048 - i * 0.012), darker(cush, 0.7)); // stitched seams across it
-  const hy = 0.65, hh = 0.27, zc = 0.11; // the headrest's foot, height and the head's centre ahead of it
+  const hy = 0.65, hh = 0.27; // the headrest's foot, height and the head's centre ahead of it
   { const hw = w - 0.04, x0 = 0.11, Rb = 0.08, pr = [[-0.07, 0.0], [0.0, 0.012], [0.024, 0.07], [0.026, 0.15], [0.016, 0.225], [-0.01, hh], [-0.07, hh]];
     const bend = (g) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), ax = Math.abs(x); if (ax <= x0) continue; const th = (ax - x0) / Rb, r = Rb - z; p.setX(i, Math.sign(x) * (x0 + r * Math.sin(th))); p.setZ(i, Rb - r * Math.cos(th)); } g.computeVertexNormals(); return g; }; // the sides past x0 bent forward round a vertical axis
     const sh = new THREE.Shape(); sh.moveTo(pr[0][0], pr[0][1]); sh.splineThru(pr.slice(1).map(([u, v]) => new THREE.Vector2(u, v))); sh.closePath();
@@ -1947,14 +1942,11 @@ function spoonBody(L, hmat, steel) {
 function cutlPieces(kind, L, hmat, steel) {
   const out = [], V2 = THREE.Vector2;
   const flat = (pts, t, bev) => { const sh = new THREE.Shape(pts.map((p) => new V2(p[0], p[1]))); const g = new THREE.ExtrudeGeometry(sh, { depth: Math.max(0.0002, t - 2 * bev), bevelEnabled: bev > 0, bevelThickness: bev, bevelSize: bev, bevelSegments: 3, curveSegments: 16 }); g.translate(0, 0, -(t - 2 * bev) / 2); return g; };
-  const outline = (y0, y1, w0, w1, n = 14, round = true) => { const L2 = [], R2 = []; for (let i = 0; i <= n; i++) { const u = i / n, y = y0 + (y1 - y0) * u, w = (w0 + (w1 - w0) * (u * u * (3 - 2 * u))) / 2; L2.push([-w, y]); R2.push([w, y]); } if (round) { const r = w0 / 2; const cap = []; for (let i = 1; i < 8; i++) { const a = Math.PI + (i / 8) * Math.PI; cap.push([Math.cos(a) * r * -1, y0 + Math.sin(a) * r * 0.9]); } return [...R2.slice().reverse(), ...cap.reverse().map((p) => [-p[0], p[1]]), ...L2]; } return [...L2, ...R2.reverse()]; };
-  const bend = (g, f) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) + f(p.getY(i))); p.needsUpdate = true; g.computeVertexNormals(); return g; };
-  const sm = (a, b, y) => { const u = Math.min(1, Math.max(0, (y - a) / (b - a))); return u * u * (3 - 2 * u); };
   if (kind === 'spoon' || kind === 'fork' || kind === 'dspoon' || kind === 'dfork' || kind === 'sfork') {
-    const isF = kind.includes('fork'), hl = L * 0.5, hw = Math.min(0.013, L * 0.062), lift = (y) => 0.0055 * (1 - sm(L * 0.5, L * 0.72, y)); // the handle sits up above the bowl's rim
+    const isF = kind.includes('fork'); // the handle sits up above the bowl's rim
     if (!isF) { for (const part of spoonBody(L, hmat, steel)) out.push(part); } // one continuous piece: handle, neck and bowl flowing into each other
     if (isF) for (const part of forkBody(L, hmat, steel)) out.push(part); // one stamped piece, the tines split from the head
-  } else if (kind === 'knife' || kind === 'bknife') { const hl = L * 0.44, hw = kind === 'bknife' ? 0.013 : 0.015;
+  } else if (kind === 'knife' || kind === 'bknife') { const hl = L * 0.44;
     for (const part of knifeHandle(L, hl, hmat, steel, kind === 'bknife')) out.push(part); // the moulded handle and the bolster
     const sk = L / 0.23, bk = kind === 'bknife', hwe = 0.0056 * sk * (bk ? 0.85 : 1), b = (bk ? 0.019 : 0.017) * sk, y0 = hl + 0.007 * sk, e = hwe - b, rr = (bk ? 0.007 : 0.0025) * sk, yE = y0 + (L - y0) * (bk ? 0.42 : 0.6); // the blade: its spine (+x) straight on from the handle's and bolster's edge, the heel dropping below the handle's other edge to the edge (-x), straight, then a belly curving up to a tip on the spine line (broad and round on a butter knife)
     const P = [[hwe, y0], [-hwe, y0]];
@@ -2015,11 +2007,11 @@ function utensilHold(HD, P) {
     const f = HD.fingers.map((g, i) => (i === 0 ? [deg(8), deg(12), deg(6)] : solveClear({ sdf3 }, new V3(0, g.y, g.z), UP, FAX, g.L, g.r, [95, 105, 85])));
     const hp = { f, ...thumbRest(HD, sdf3, f, new V3(0.2, 0.4, -0.9), A.clone().addScaledVector(d, 0.06).add(new V3(0, 0, -0.012))) };
     const F = fit(d, new V3(0.3, -0.45, 1).normalize(), new V3(0.1, -1, 0));
-    const up = new V3(UP.dot(F.x), UP.dot(F.y), UP.dot(F.z)), Xp = new V3(1, 0, 0).addScaledVector(d, -d.x).normalize(), Zp = new V3().crossVectors(Xp, d); // the edge (product -x) away from the palm, down toward the plate
+    const Xp = new V3(1, 0, 0).addScaledVector(d, -d.x).normalize(), Zp = new V3().crossVectors(Xp, d); // the edge (product -x) away from the palm, down toward the plate
     return { kind: 'utensil', hp, F, ub: [Xp, d, Zp], uo: A.clone().addScaledVector(d, sh0 - 0.012) };
   }
   // the sticks as lines in the hand; the fingers curl until they touch them, the thumb presses the upper one
-  const mm = (x, y, z) => new V3(x / 1000, y / 1000, z / 1000), Fg = HD.fingers, sr = st === 'chop' ? 0.0028 : 0.0045;
+  const Fg = HD.fingers, sr = st === 'chop' ? 0.0028 : 0.0045;
   const cap = (A, B, r) => (x, y, z) => { const p = new V3(x, y, z), ab = B.clone().sub(A), t = clamp(p.clone().sub(A).dot(ab) / ab.lengthSq(), 0, 1); return p.distanceTo(A.clone().addScaledVector(ab, t)) - r; };
   const W = new V3(0.002, Fg[0].y - 0.012, Fg[0].z - 0.014); // the upper stick rests in the web, on the forefinger's root
   const mf = [deg(46), deg(50), deg(28)], mp = digitPts(new V3(0, Fg[1].y, Fg[1].z), UP, FAX, Fg[1].L, mf), Q = mp[2].clone().lerp(mp[3], 0.55).add(new V3(0.002, 0, -(Fg[1].r[2] + sr) * 0.98)); // the middle finger's tip, its thumb side
@@ -2058,7 +2050,7 @@ GRIP_LAYS.sponge = (W, D, H) => ({ hw: W * 0.9, hd: D * 0.94, hc: H / 2 });
 /* a hospital blood pressure monitor of the arm-in kind: a tabletop housing with a padded tunnel tipped up toward the back that the bare upper arm
    slides into, an elbow rest in front of it, a tilted panel on top with the readout (SYS, DIA, pulse), a big start key and a stop key, and a printer slot */
 function bpmHGeo(group, W, D, H) {
-  const own = meshIn(group), cz = -D / 2, body = mats.foam, white = new THREE.MeshStandardMaterial({ color: 0xf2f2f0, roughness: 0.45 }), dark = new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.55 }), cuff = new THREE.MeshStandardMaterial({ color: 0x3a4250, roughness: 0.95, side: THREE.DoubleSide });
+  const own = meshIn(group), body = mats.foam, white = new THREE.MeshStandardMaterial({ color: 0xf2f2f0, roughness: 0.45 }), dark = new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.55 });
   const f0 = -0.1, fH = H - 0.09, dd = 0.22, f1 = f0 - dd, ty = 0.13, rh = 0.085, ro = 0.1, rr = 0.03; // the front block's face, its height and depth, the arm hole
   { const sh = new THREE.Shape(), w2 = W / 2; sh.moveTo(-w2, 0); sh.lineTo(w2, 0); sh.lineTo(w2, fH - rr); sh.quadraticCurveTo(w2, fH, w2 - rr, fH); sh.lineTo(-w2 + rr, fH); sh.quadraticCurveTo(-w2, fH, -w2, fH - rr); sh.closePath();
     const hole = new THREE.Path(); hole.absarc(0, ty, rh, 0, Math.PI * 2, true); sh.holes.push(hole);
@@ -2219,7 +2211,7 @@ function stethGeo(group, W, D, H) {
   { const f = frontAt(mL.x, mL.y); mL.z = (f ?? A.chestD * 0.6) + gap; const g = frontAt(mR.x, mR.y); mR.z = (g ?? A.chestD * 0.6) + gap; }
   const path = [...down(L, mL).reverse(), L, ...loop.slice(1, -1), R, ...down(R, mR)];
   own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(path), 200, 0.0045, 10), tubeM); // the tube
-  { const n = new V3(0, 0, 1), c = mL.clone().add(new V3(0, -0.028, 0)); const f = frontAt(c.x, c.y); if (f != null) c.z = f + 0.008; own(new THREE.CylinderGeometry(0.004, 0.004, 0.022, 10).translate(mL.x, mL.y - 0.011, mL.z + 0.002), chrome); // the stem
+  { const c = mL.clone().add(new V3(0, -0.028, 0)); const f = frontAt(c.x, c.y); if (f != null) c.z = f + 0.008; own(new THREE.CylinderGeometry(0.004, 0.004, 0.022, 10).translate(mL.x, mL.y - 0.011, mL.z + 0.002), chrome); // the stem
     own(new THREE.CylinderGeometry(0.022, 0.022, 0.009, 36).rotateX(Math.PI / 2).translate(c.x, c.y, c.z), chrome); own(new THREE.CylinderGeometry(0.0205, 0.0205, 0.0012, 36).rotateX(Math.PI / 2).translate(c.x, c.y, c.z + 0.0048), new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.5 })); // the chestpiece, its diaphragm
     own(new THREE.TorusGeometry(0.0215, 0.0016, 8, 36).translate(c.x, c.y, c.z + 0.0046), new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.6 })); } // its rim
   { const yk = mR.clone(); own(new THREE.SphereGeometry(0.006, 16, 12).translate(yk.x, yk.y, yk.z + 0.001), chrome); // the yoke where the tube splits

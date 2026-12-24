@@ -617,7 +617,7 @@ function airfryBGeo(group, W, D, H) {
   own(new THREE.PlaneGeometry(cw * 0.6, ch * 0.28).translate(0, cy + ch * 0.18, fz + 0.0198), lcdTex('15 min\n180 °C', 256, 128, '#ffffff'));
   for (const [x, y] of [[-0.3, -0.05], [0.3, -0.05], [-0.3, -0.22], [0.3, -0.22], [0, -0.13]]) own(new THREE.TorusGeometry(0.004, 0.0006, 4, 20).translate(x * cw, cy + y * ch, fz + 0.02), M.white); // the touch keys
   const bk = new THREE.Group(); bk.position.z = open ? D * 0.38 : 0; group.add(bk); const ob = meshIn(bk); // the basket and its drawer front
-  const bw = W * 0.8, bd = D * 0.62, bhh = bh - 0.03;
+  const bw = W * 0.8, bd = D * 0.62;
   ob(rsqLathe([new THREE.Vector2(bw / 2 * 0.95, 0.03), new THREE.Vector2(bw / 2, bh)], rk, 12).scale(1, 1, bd / bw).translate(0, 0, cz + 0.01), M.dark); // the drawer pan, dark inside
   ob(rsqLathe([new THREE.Vector2(0, 0.068), new THREE.Vector2(bw / 2 * 0.962, 0.068), new THREE.Vector2(bw / 2 * 0.962, 0.072), new THREE.Vector2(0, 0.072)], rk, 12).scale(1, 1, bd / bw).translate(0, 0, cz + 0.01), M.dark); // the grid plate, the pan's own shape, its edge resting on the pan's tapered wall
   const half = (t) => { const a = Math.abs(t), c = 1 - rk; return a <= c ? 1 : Math.sqrt(Math.max(0, 1 - ((a - c) / rk) ** 2)); }; // the plate's half width at a depth (as a share of its half depth)
@@ -737,7 +737,7 @@ function lockboxGeo(group, W, D, H) {
 }
 /* a portable induction plate: a thin slab with a glass top, one or two zones (guide lines), a band at the front with a display and a knob per zone */
 function inductGeo(group, W, D, H) {
-  const own = meshIn(group), M = gMats(), cz = -D / 2, n = W > 0.45 ? 2 : 1, round = n === 1 && dv('pform') === 'round', bd = Math.min(0.04, D * 0.12), top = new THREE.MeshPhysicalMaterial({ color: 0xe9e9e6, roughness: 0.15, clearcoat: 1, clearcoatRoughness: 0.05 });
+  const own = meshIn(group), cz = -D / 2, n = W > 0.45 ? 2 : 1, round = n === 1 && dv('pform') === 'round', bd = Math.min(0.04, D * 0.12), top = new THREE.MeshPhysicalMaterial({ color: 0xe9e9e6, roughness: 0.15, clearcoat: 1, clearcoatRoughness: 0.05 });
   if (round) { own(new THREE.CylinderGeometry(W / 2, W / 2 * 0.98, H - 0.006, 64).translate(0, (H - 0.006) / 2, cz), mats.foam); own(new THREE.CylinderGeometry(W / 2 - 0.01, W / 2 - 0.01, 0.006, 64).translate(0, H - 0.003, cz), top); own(new THREE.TorusGeometry(W * 0.3, 0.0008, 4, 64).rotateX(Math.PI / 2).translate(0, H + 0.0002, cz), new THREE.MeshStandardMaterial({ color: 0xbdbdb8 }));
     knobAt(own, new THREE.MeshStandardMaterial({ color: 0xe0a07a, roughness: 0.3, metalness: 0.7 }), 0, (H - 0.006) / 2, 0.0, Math.min(0.014, (H - 0.006) * 0.42), 0.012); group.userData.ctrlPt = new V3(0, (H - 0.006) / 2, 0.012); return; }
   own(new RoundedBoxGeometry(W, H - 0.004, D, 3, 0.008).translate(0, (H - 0.004) / 2, cz), mats.foam); // the slab
@@ -844,7 +844,7 @@ function petbowlGeo(group, W, D, H) {
 /* a camping chair: an X-braced folding frame, a fabric seat sagging between the side rails, a fabric back, arms with a cup holder in the right one */
 const CAMP = { zs: 0.15, lean: -20 }; // the back post at the seat (m in from the back), how far one leans back in it (°)
 function campchairGeo(group, W, D, H) {
-  const own = meshIn(group), M = gMats(), cz = -D / 2, sy = H * 0.45, ay = H * 0.66, X = kit(group, M.steel), r = 0.009, fab = Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.95, side: THREE.DoubleSide }), { color: mats.foam.color }), hw = W / 2 - 0.02;
+  const own = meshIn(group), M = gMats(), sy = H * 0.45, ay = H * 0.66, X = kit(group, M.steel), r = 0.009, fab = Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.95, side: THREE.DoubleSide }), { color: mats.foam.color }), hw = W / 2 - 0.02;
   const zf = -D + CAMP.zs + 0.02, zs = -D + CAMP.zs, zt = -D + 0.012, bz = (y) => (y <= sy ? zf + ((zs - zf) * y) / sy : zs + ((zt - zs) * (y - sy)) / (H - sy)); // the back post: the leg up to the seat, then raked back above it, so one sits leaning back
   for (const sx of [-1, 1]) { const x = sx * hw; X.rod(new V3(x, 0.01, -0.03), new V3(x, ay, -0.06), r); X.rod(new V3(x, 0.01, zf), new V3(x, sy, zs), r); X.rod(new V3(x, sy, zs), new V3(x, H, zt), r); own(new THREE.SphereGeometry(r, 10, 8).translate(x, sy, zs), M.steel); X.rod(new V3(x, 0.01, -0.03), new V3(x, sy, zs + 0.02), r * 0.8); X.rod(new V3(x, 0.01, zf), new V3(x, sy, -0.06), r * 0.8); X.rod(new V3(x, ay, -0.06), new V3(x, ay, bz(ay)), r * 0.9); for (const z of [-0.03, zf]) own(new THREE.CylinderGeometry(0.014, 0.014, 0.012, 12).translate(x, 0.006, z), M.dark); } // each side: a front leg up to the arm, a back leg up into the raked back post, an X between, the arm rail to the back post
   for (const [y, z] of [[0.08, -0.03], [0.08, zf + 0.002]]) { X.rod(new V3(-hw, y, z), new V3(0, y + 0.18, z), r * 0.7); X.rod(new V3(hw, y, z), new V3(0, y + 0.18, z), r * 0.7); X.rod(new V3(-hw, y + 0.18, z), new V3(0, y, z), r * 0.7); X.rod(new V3(hw, y + 0.18, z), new V3(0, y, z), r * 0.7); } // the X braces across the front and back
@@ -989,7 +989,7 @@ DETAIL.wdisp = [];
    chrome tap near the foot, the jar set in a wire stand (a ring round its waist, splayed legs with curled feet). On Play the tap's lever is pushed
    and a glass under it fills */
 function bevdispGeo(group, W, D, H) {
-  const chrome = steel, own = meshIn(group), cz = -D / 2 - 0.04, M = gMats(), V2 = THREE.Vector2, sH = 0.16, jw = W - 0.11, jh = H - sH - 0.06, jy = sH + 0.006;
+  const chrome = steel, own = meshIn(group), cz = -D / 2 - 0.04, V2 = THREE.Vector2, sH = 0.16, jw = W - 0.11, jh = H - sH - 0.06, jy = sH + 0.006;
   const gl = new THREE.MeshPhysicalMaterial({ color: 0xeef6f8, roughness: 0.04, transmission: 0.9, thickness: 0.008, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false });
   own(new RoundedBoxGeometry(jw, jh, jw, 5, 0.045).translate(0, jy + jh / 2, cz), gl); // the jar
   own(new THREE.LatheGeometry([new V2(jw * 0.45, 0), new V2(jw * 0.4, 0.02), new V2(0.068, 0.04), new V2(0.068, 0.05)], 48).translate(0, jy + jh - 0.012, cz), gl); // its shoulder up to the neck
@@ -1014,7 +1014,7 @@ DETAIL.bevdisp = [FRAME_ROW('solid'), { k: 'bdrink', ko: '음료', en: 'Drink', 
 
 /* an espresso machine for a café: a long body on steel legs, two (or three) group heads with portafilters, steam wands at each end, a hot-water tap, gauges, a cup-warmer tray with rails on top, a drip tray with grates */
 function espressoGeo(group, W, D, H) {
-  const own = meshIn(group), M = gMats(), cz = -D / 2, legH = 0.05, n = +(dv('groups') ?? 2), steel = M.steel, bh = H - legH, fz = -0.06, dty = legH + 0.05;
+  const own = meshIn(group), M = gMats(), cz = -D / 2, legH = 0.05, n = +(dv('groups') ?? 2), steel = M.steel, bh = H - legH, dty = legH + 0.05;
   for (const sx of [-1, 1]) for (const z of [-0.08, -D + 0.06]) own(new THREE.CylinderGeometry(0.014, 0.018, legH, 16).translate(sx * (W / 2 - 0.06), legH / 2, z), steel); // the legs
   own(new RoundedBoxGeometry(W, bh * 0.22, D - 0.06, 3, 0.01).translate(0, legH + bh * 0.11, cz - 0.03), steel); // the base
   own(new RoundedBoxGeometry(W, bh * 0.78, D * 0.62, 4, 0.02).translate(0, legH + bh * 0.22 + bh * 0.39, -D + D * 0.31), mats.foam); // the body (the product's colour)
@@ -1048,10 +1048,10 @@ function espressoGeo(group, W, D, H) {
 }
 /* a nightstand in nine forms: metal frame with a drawer and shelf, a cabinet with a drawer over a cubby, a C-shaped side table, a box on splayed legs, two shelves on round posts, an upholstered cube, two drawers, two shelves on black legs, a drawer box on a pedestal */
 function nightGeo(group, W, D, H) {
-  const own = meshIn(group), M = gMats(), cz = -D / 2, st = dv('nstyle') || 'drawer2', wood = dv('nmat') === 'wood', B = wood ? TOP_MAT.wood : mats.foam, blk = new THREE.MeshStandardMaterial({ color: 0x1c1c1e, roughness: 0.5, metalness: 0.3 }), K = kit(group, B), X = kit(group, blk), t = 0.018, pull = (x, y, z, w = 0.08) => own(new RoundedBoxGeometry(w, 0.012, 0.012, 2, 0.004).translate(x, y, z + 0.006), blk), dOpen = dv('ndrawer') === 'open' ? D * 0.4 : 0;
+  const own = meshIn(group), cz = -D / 2, st = dv('nstyle') || 'drawer2', wood = dv('nmat') === 'wood', B = wood ? TOP_MAT.wood : mats.foam, blk = new THREE.MeshStandardMaterial({ color: 0x1c1c1e, roughness: 0.5, metalness: 0.3 }), K = kit(group, B), X = kit(group, blk), t = 0.018, dOpen = dv('ndrawer') === 'open' ? D * 0.4 : 0;
   const drawer = (y, h, w, x = 0, open = 0) => { const g = new THREE.Group(); g.position.z = open; group.add(g); const k = kit(g, B), o = meshIn(g); k.box(w - 0.006, h - 0.006, 0.018, x, y + h / 2, -0.009, 0, 0.003); if (open) { k.box(w - 0.05, h * 0.7, 0.012, x, y + h * 0.4, -D + 0.04); for (const sx of [-1, 1]) k.box(0.012, h * 0.7, D - 0.06, x + sx * (w / 2 - 0.03), y + h * 0.4, -D / 2 + 0.005); k.box(w - 0.05, 0.01, D - 0.06, x, y + 0.012, -D / 2 + 0.005); o(new THREE.BoxGeometry(w * 0.4, 0.006, D * 0.3).translate(x, y + 0.02, -D * 0.4), mats.paper); } return g; }; // a drawer: front, with its box when pulled out
   const carcass = (y0, h) => { for (const sx of [-1, 1]) K.box(t, h, D, sx * (W / 2 - t / 2), y0 + h / 2, cz); K.box(W, t, D, 0, y0 + h - t / 2, cz); K.box(W - 2 * t, t, D, 0, y0 + t / 2, cz); K.box(W - 2 * t, h - 2 * t, 0.006, 0, y0 + h / 2, -D + 0.003); };
-  if (st === 'metal') { const r = 0.01, top = H * 0.55; for (const sx of [-1, 1]) for (const sz of [0, 1]) X.box(0.018, H - 0.004, 0.018, sx * (W / 2 - 0.009), (H - 0.004) / 2, -0.009 - sz * (D - 0.018)); for (const y of [0.04, top]) { for (const sz of [0, 1]) X.box(W, 0.018, 0.018, 0, y, -0.009 - sz * (D - 0.018)); for (const sx of [-1, 1]) X.box(0.018, 0.018, D, sx * (W / 2 - 0.009), y, cz); } K.box(W - 0.036, 0.016, D - 0.036, 0, 0.14, cz); K.box(W - 0.036, 0.016, D - 0.036, 0, 0.14, cz); for (const sx of [-1, 1]) X.box(0.012, 0.012, D - 0.036, sx * (W / 2 - 0.024), 0.13, cz); // the frame, a low shelf on its rails
+  if (st === 'metal') { const top = H * 0.55; for (const sx of [-1, 1]) for (const sz of [0, 1]) X.box(0.018, H - 0.004, 0.018, sx * (W / 2 - 0.009), (H - 0.004) / 2, -0.009 - sz * (D - 0.018)); for (const y of [0.04, top]) { for (const sz of [0, 1]) X.box(W, 0.018, 0.018, 0, y, -0.009 - sz * (D - 0.018)); for (const sx of [-1, 1]) X.box(0.018, 0.018, D, sx * (W / 2 - 0.009), y, cz); } K.box(W - 0.036, 0.016, D - 0.036, 0, 0.14, cz); K.box(W - 0.036, 0.016, D - 0.036, 0, 0.14, cz); for (const sx of [-1, 1]) X.box(0.012, 0.012, D - 0.036, sx * (W / 2 - 0.024), 0.13, cz); // the frame, a low shelf on its rails
     carcass(top + 0.009, H - top - 0.009); const dg = drawer(top + 0.03, H - top - 0.06, W - 0.06, 0, dOpen); kit(dg, blk).box(0.1, 0.008, 0.01, 0, top + 0.03 + (H - top - 0.06) * 0.72, 0.003); }
   else if (st === 'cube') { const dh = H * 0.36; carcass(0.02, H - 0.02); K.box(W - 2 * t, t, D - 0.02, 0, H - dh - 0.02, cz - 0.01); drawer(H - dh, dh - 0.02, W - 2 * t, 0, dOpen); own(new RoundedBoxGeometry(W - 0.04, 0.02, D - 0.06, 2, 0.004).translate(0, 0.01, cz - 0.02), blk); }
   else if (st === 'cside') { const tw = W, td = D, s = new THREE.Shape(); s.absellipse(0, 0, tw / 2, td / 2, 0, Math.PI * 2); const top = new THREE.ExtrudeGeometry(s, { depth: 0.022, bevelEnabled: true, bevelSize: 0.004, bevelThickness: 0.004, bevelSegments: 3, curveSegments: 48 }).rotateX(-Math.PI / 2); own(top.clone().translate(0, H - 0.026, cz), B); own(new THREE.ExtrudeGeometry((() => { const b = new THREE.Shape(); b.absellipse(0, 0, tw * 0.42, td * 0.42, 0, Math.PI * 2); return b; })(), { depth: 0.014, bevelEnabled: true, bevelSize: 0.003, bevelThickness: 0.003, bevelSegments: 2, curveSegments: 48 }).rotateX(-Math.PI / 2).translate(0, 0.003, cz), B); own(new RoundedBoxGeometry(0.05, H - 0.05, 0.05, 3, 0.012).translate(-tw * 0.32, H / 2, cz), B); } // an oval top, a post at one end over an oval foot: slides over a sofa's or bed's edge
@@ -1068,7 +1068,7 @@ function bathshelfGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, n = +(dv('tiers2') ?? 3), tri = (S.style || dv('bsform')) === 'corner' || dv('bsform') === 'corner', pr = 0.011, lip = 0.03;
   const pts = tri ? [[-W / 2, 0], [W / 2, 0], [0, -D]] : [[-W / 2, 0], [W / 2, 0], [W / 2, -D], [-W / 2, -D]], inset = (p) => [p[0] * 0.92, (p[1] - cz) * 0.88 + cz];
   const posts = pts.map(inset); for (const [x, z] of posts) { own(new THREE.CylinderGeometry(pr, pr, H - 0.01, 20).translate(x, (H - 0.01) / 2 + 0.01, z), mats.foam); own(new THREE.CylinderGeometry(pr * 1.3, pr * 1.4, 0.012, 20).translate(x, 0.006, z), mats.foam); }
-  const shp = new THREE.Shape(), r = 0.025; pts.forEach(([x, z], i) => (i ? shp.lineTo(x, -z) : shp.moveTo(x, -z))); shp.closePath();
+  const shp = new THREE.Shape(); pts.forEach(([x, z], i) => (i ? shp.lineTo(x, -z) : shp.moveTo(x, -z))); shp.closePath();
   const tex = dotsTex().clone(); tex.needsUpdate = true; tex.repeat.set(W / 0.06, D / 0.06); const dots = new THREE.MeshStandardMaterial({ map: tex, transparent: true, depthWrite: false, roughness: 0.8 });
   for (let i = 0; i < n; i++) { const y = 0.12 + (i * (H - 0.16)) / Math.max(1, n - 1), last = i === n - 1;
     own(new THREE.ExtrudeGeometry(shp, { depth: 0.006, bevelEnabled: true, bevelSize: 0.003, bevelThickness: 0.002, bevelSegments: 2 }).rotateX(-Math.PI / 2).translate(0, y - 0.006, 0), mats.foam); // the tray's floor
@@ -1077,7 +1077,7 @@ function bathshelfGeo(group, W, D, H) {
 }
 /* a wall shelf in five kinds: wire ladders carrying boards (string style), one board hung on wire hooks, a panel with thin shelves, floating boards with a lip and a light under them, a plain floating board */
 function wshelfGeo(group, W, D, H) {
-  const own = meshIn(group), M = gMats(), cz = -D / 2, st = dv('wsform') || 'string', n = +(dv('wstiers') ?? 3), wood = dv('wsmat') === 'wood', B = wood ? TOP_MAT.wood : mats.foam, wire = new THREE.MeshStandardMaterial({ color: 0xf2f1ec, roughness: 0.4, metalness: 0.4 }), X = kit(group, wire), t = 0.018;
+  const own = meshIn(group), cz = -D / 2, st = dv('wsform') || 'string', n = +(dv('wstiers') ?? 3), wood = dv('wsmat') === 'wood', B = wood ? TOP_MAT.wood : mats.foam, wire = new THREE.MeshStandardMaterial({ color: 0xf2f1ec, roughness: 0.4, metalness: 0.4 }), X = kit(group, wire), t = 0.018;
   const ys = (k, lo, hi) => (n === 1 ? (lo + hi) / 2 : lo + ((hi - lo) * k) / (n - 1));
   if (st === 'string') { for (const sx of [-1, 1]) { const x = sx * (W / 2 - 0.01); X.rod(new V3(x, 0, -D + 0.004), new V3(x, H, -D + 0.004), 0.003); X.rod(new V3(x, 0, -0.01), new V3(x, H * 0.9, -0.01), 0.003); X.rod(new V3(x, H * 0.9, -0.01), new V3(x, H, -D * 0.5), 0.003); for (let k = 0; k < 6; k++) { const y = 0.03 + (k * (H - 0.05)) / 5; X.rod(new V3(x, y, -D + 0.004), new V3(x, y, -0.01), 0.0022); } own(new THREE.CylinderGeometry(0.005, 0.005, 0.004, 12).rotateX(Math.PI / 2).translate(x, H - 0.02, -D + 0.002), wire); } // two wire ladders screwed to the wall
     for (let k = 0; k < n; k++) { const y = ys(k, 0.03, H - 0.05); own(new THREE.BoxGeometry(W - 0.03, t, D - 0.008).translate(0, y + 0.003 + t / 2, cz - 0.002), B); own(new THREE.BoxGeometry(W - 0.03, t * 0.4, 0.002).translate(0, y + 0.003 + t / 2, -0.0015), TOP_MAT.wood); } } // the boards, a ply edge at the front
@@ -1137,7 +1137,7 @@ function foldedStacks(group, x0, x1, y, zc, depth, maxH, seed = 3) { // folded c
   for (let i = 0; i < n; i++) { const cx = x0 + ((i + 0.5) * (x1 - x0)) / n; let yy = y; const k = 2 + Math.floor(rnd() * 4); for (let j = 0; j < k && yy - y < maxH - 0.05; j++) { const h = 0.035 + rnd() * 0.02; const own = meshIn(group); own(new RoundedBoxGeometry(w, h, Math.min(depth * 0.75, 0.3), 2, 0.012).translate(cx + (rnd() - 0.5) * 0.01, yy + h / 2, zc), new THREE.MeshStandardMaterial({ color: CLOTH_COLS[(i * 3 + j + seed) % CLOTH_COLS.length], roughness: 0.95 })); yy += h; } }
 }
 function wardrobeSolid(group, W, D, H, mat) {
-  const own = meshIn(group), B = topMat(mat), K = kit(group, B), X = kit(group, mats.frame), base = 0.06, t = 0.02, zb = -0.02, cd = D - 0.02, cz = zb - cd / 2;
+  const B = topMat(mat), K = kit(group, B), X = kit(group, mats.frame), base = 0.06, t = 0.02, zb = -0.02, cd = D - 0.02, cz = zb - cd / 2;
   const nDr = Math.round(clamp(+(dv('wdrw') ?? 0), 0, 3)), drH = 0.2, y0 = base + nDr * drH, nd = +(dv('wdoors') ?? 0) || (W < 1.1 ? 2 : W < 1.6 ? 3 : 4), dmode = dv('wdoor') || 'shut', lay = dv('wlay') || 'hang', cloth = dv('wcloth') !== 'off', ix = W / 2 - t;
   for (const sx of [-1, 1]) K.box(t, H - base, cd, sx * (W / 2 - t / 2), base + (H - base) / 2, cz); K.box(W, t, cd, 0, H - t / 2, cz); K.box(W - 2 * t, t, cd, 0, base + t / 2, cz); K.box(W - 2 * t, H - base - 2 * t, 0.008, 0, base + (H - base) / 2, zb - cd + 0.004); // the carcass
   if (nDr) { K.box(W - 2 * t, t, cd, 0, y0 + t / 2, cz); for (let i = 0; i < nDr; i++) { const y = base + i * drH; K.box(W - 0.008, drH - 0.006, 0.019, 0, y + drH / 2, -0.0095, 0, 0.003); X.box(Math.min(0.4, W * 0.4), 0.012, 0.014, 0, y + drH - 0.05, 0.007); } } // drawers under the doors, each with a bar pull
@@ -1307,7 +1307,7 @@ function stickvacGeo(group, W, D, H) {
     const g = new V3(0, H, -0.05), ax = new V3(0, -1, 0.1).normalize(), fw = new V3(0, -0.1, -1).normalize();
     const { inl, u } = vacBody(own, m, g, ax, fw, g.clone().add(new V3(0, -0.8, -1)));
     const nk = inl.clone().addScaledVector(u, 0.07); own(cylAt(inl, nk, 0.021, 0.018), m.dark); // a short neck
-    const side = new V3(1, 0, 0), q = new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), u); const hd = nk.clone().addScaledVector(u, 0.025);
+    const q = new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), u); const hd = nk.clone().addScaledVector(u, 0.025);
     own(new RoundedBoxGeometry(0.13, 0.05, 0.055, 3, 0.015).applyQuaternion(q).translate(hd.x, hd.y, hd.z), m.dark); // the mini brush head
     own(new THREE.CylinderGeometry(0.019, 0.019, 0.115, 20).rotateZ(Math.PI / 2).translate(hd.x, hd.y, hd.z).translate(...u.clone().multiplyScalar(0.02).toArray()), m.fuzz); // its spinning roller, at the mouth
     group.userData.grip = { p: g, ax, r: 0.017 }; return;
@@ -1316,8 +1316,8 @@ function stickvacGeo(group, W, D, H) {
   own(new RoundedBoxGeometry(W, 0.055, 0.1, 3, 0.02).translate(0, 0.04, hz + 0.005), mats.trim); own(new THREE.CylinderGeometry(0.03, 0.03, W - 0.03, 24).rotateZ(Math.PI / 2).translate(0, 0.03, hz - 0.035), m.fuzz); // the floor head and its soft roller
   own(new THREE.BoxGeometry(W - 0.04, 0.004, 0.004).translate(0, 0.069, hz + 0.02), new THREE.MeshStandardMaterial({ color: 0x9be36b, emissive: 0x4fbf2a, emissiveIntensity: 0.8 })); // its green light
   own(new THREE.SphereGeometry(0.032, 20, 12).translate(0, 0.07, hz + 0.03), m.dark); // the swivel neck
-  const up = g.clone().sub(head).normalize(), side = new V3(1, 0, 0), toward = new V3().crossVectors(side, up).normalize(); // toward: off the wand, up-front
-  const ax = new V3(0, -1, 0.25).normalize(), fw = new V3(0, -ax.z, ax.y), u = head.clone().sub(g).normalize(); // the grip near upright, the bin along the wand
+  const up = g.clone().sub(head).normalize(); // toward: off the wand, up-front
+  const ax = new V3(0, -1, 0.25).normalize(), fw = new V3(0, -ax.z, ax.y); // the grip near upright, the bin along the wand
   const { inl } = vacBody(own, m, g, ax, fw, head);
   own(cylAt(head.clone().addScaledVector(up, 0.03), inl, 0.017), mats.trim); // the wand, straight on from the bin
   group.userData.grip = { p: g, ax, r: 0.017 };
@@ -1350,7 +1350,7 @@ function shovelGeo(group, W, D, H) {
   const B = new THREE.Matrix4().compose(base, new THREE.Quaternion().setFromUnitVectors(new V3(0, -1, 0), dir), new V3(1, 1, 1)), w = W / 2, sh = new THREE.Shape();
   if (snow) { sh.moveTo(-w * 0.35, 0); sh.lineTo(w * 0.35, 0); sh.lineTo(w, -bl * 0.25); sh.lineTo(w, -bl); sh.lineTo(-w, -bl); sh.lineTo(-w, -bl * 0.25); sh.closePath(); }
   else { sh.moveTo(-0.025, 0.02); sh.lineTo(0.025, 0.02); sh.lineTo(w, -0.03); sh.lineTo(w, -bl * 0.6); sh.quadraticCurveTo(w * 0.7, -bl * 0.92, 0, -bl); sh.quadraticCurveTo(-w * 0.7, -bl * 0.92, -w, -bl * 0.6); sh.lineTo(-w, -0.03); sh.closePath(); } // a pointed digging blade, its socket at the top
-  const g = new THREE.ShapeGeometry(sh, 16), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, (snow ? 0.03 : 0.022) * (x / w) ** 2 - (snow ? 0.012 : 0.008)); } // dished: the sides curl up toward you
+  const g = new THREE.ShapeGeometry(sh, 16), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i); p.setZ(i, (snow ? 0.03 : 0.022) * (x / w) ** 2 - (snow ? 0.012 : 0.008)); } // dished: the sides curl up toward you
   g.computeVertexNormals(); own(g.applyMatrix4(B), steel);
   if (snow) own(new THREE.BoxGeometry(W, 0.006, 0.03).translate(0, -bl, 0.012).applyMatrix4(B), mats.trim); // the wear strip
   else { const tp = []; for (let i = 0; i <= 12; i++) { const x = -w * 0.9 + (i / 12) * w * 1.8; tp.push(new V3(x, -0.03, 0.022 * (x / w) ** 2 - 0.008 - 0.004)); } own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(tp), 24, 0.006, 8).scale(1, 0.55, 1).translate(0, -0.03 * 0.45, 0).applyMatrix4(B), steel); } // the tread for the foot: a rolled fold along the blade's top edge, following its dish
@@ -1735,7 +1735,7 @@ function deZfight(root) {
 }
 
 /* ---------- a rollator (a walker on four wheels) and a folding chair ---------- */
-const RL_GX = 0.235; // half the distance between the rollator's grips (m)
+// half the distance between the rollator's grips (m)
 /* product frame: the grips toward the person at +z, running fore and aft, the frame ahead; big castors at the front, fixed wheels at the back,
    a padded seat over a bag, a padded back bar across, brake levers under the grips with their cables */
 function rollatorGeo(group, W, D, H) {
@@ -1878,7 +1878,7 @@ const mags = (own, x0, x1, y, z, h, lean, P, n) => { const w = h * 0.72, k = Mat
 function displayGeo(group, W, D, H) {
   const own = meshIn(group), M = gMats(), st = S.style || 'mesh', m = dispMat(), P = paperMats();
   if (st === 'mesh') {
-    const tb = 0.03, X = kit(group, m), bh = 0.08;
+    const tb = 0.03, bh = 0.08;
     own(new RoundedBoxGeometry(W, bh, D, 2, 0.006).translate(0, bh / 2 + 0.012, -D / 2), m); for (const sx of [-1, 1]) for (const z of [-0.04, -D + 0.04]) own(new THREE.CylinderGeometry(0.015, 0.015, 0.012, 12).translate(sx * (W / 2 - 0.05), 0.006, z), M.dark);
     for (const x of [-W / 2 + tb / 2, -W / 2 + 0.11, W / 2 - 0.11, W / 2 - tb / 2]) own(new THREE.BoxGeometry(tb, H - bh, tb).translate(x, bh + (H - bh) / 2, -D + tb / 2 + 0.01), m); // the posts
     own(new THREE.BoxGeometry(W, tb, tb).translate(0, H - tb / 2, -D + tb / 2 + 0.01), m); own(new THREE.BoxGeometry(W, tb, tb).translate(0, bh + tb / 2 + 0.01, -D + tb / 2 + 0.01), m);
@@ -1906,7 +1906,7 @@ function displayGeo(group, W, D, H) {
     for (const sx of [-1, 1]) X.rod(new V3(sx * (W / 2 - 0.04), 0, -0.02), new V3(sx * (W / 2 - 0.06), lh + 0.02, -0.06), 0.017);
     const g = new THREE.Group(); g.position.set(0, lh, -0.06); g.rotation.x = -lean; group.add(g); const og = meshIn(g), ph = H - lh;
     for (const sx of [-1, 1]) { const tp = new V3(sx * (W / 2 - 0.05), ph * 0.72, -0.13).applyEuler(g.rotation).add(g.position); X.rod(tp, new V3(sx * (W / 2 - 0.05), 0, Math.min(tp.z - 0.3, -D + 0.02)), 0.015); } // the back legs: from behind the panel down to the floor, so it stands as an A-frame
-    { const y = 0.25, zb = -0.06 - lh * 0 ; const tpz = new V3(0, ph * 0.72, -0.13).applyEuler(g.rotation).add(g.position).z, fz = Math.min(tpz - 0.3, -D + 0.02), z = tpz + (fz - tpz) * (1 - y / (lh + ph * 0.72 * Math.cos(lean))); X.rod(new V3(-(W / 2 - 0.05), y, z), new V3(W / 2 - 0.05, y, z), 0.01); } // a stretcher between them
+    { const y = 0.25 ; const tpz = new V3(0, ph * 0.72, -0.13).applyEuler(g.rotation).add(g.position).z, fz = Math.min(tpz - 0.3, -D + 0.02), z = tpz + (fz - tpz) * (1 - y / (lh + ph * 0.72 * Math.cos(lean))); X.rod(new V3(-(W / 2 - 0.05), y, z), new V3(W / 2 - 0.05, y, z), 0.01); } // a stretcher between them
     og(new THREE.BoxGeometry(W - 0.04, ph, 0.012).translate(0, ph / 2, -0.12), m); for (const sx of [-1, 1]) og(new THREE.BoxGeometry(t, ph, 0.13).translate(sx * (W / 2 - t / 2), ph / 2, -0.065), m);
     for (let i = 0; i < 3; i++) { const y = 0.02 + ph * i / 3; og(new THREE.BoxGeometry(W - 0.04, 0.02, 0.12).translate(0, y, -0.06), m); og(new THREE.BoxGeometry(W - 0.04, 0.035, 0.012).translate(0, y + 0.02, -0.002), m); mags(og, -W / 2 + 0.04, W / 2 - 0.04, y + 0.01, -0.1, Math.min(0.26, ph / 3 - 0.06), 0.08, P, 3); } // the ledges, their lips, magazines
     return; }

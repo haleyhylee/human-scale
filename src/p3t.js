@@ -71,7 +71,7 @@ const smoothProfile = (pts, n = 48) => { const c = new THREE.CatmullRomCurve3(pt
 
 /* a teacup on its saucer: a flared cup with a foot ring and a loop handle, the tea in it; the saucer with its well */
 function teacupOn(own, x, z, col, tea, s = 1) {
-  const V2 = THREE.Vector2, cm = Object.assign(col.clone(), { side: THREE.DoubleSide }), y0 = 0.0006;
+  const cm = Object.assign(col.clone(), { side: THREE.DoubleSide }), y0 = 0.0006;
   own(new THREE.LatheGeometry(smoothProfile([[0.001, 0], [0.034 * s, 0], [0.036 * s, 0.002], [0.03 * s, 0.004], [0.042 * s, 0.007], [0.066 * s, 0.013], [0.07 * s, 0.016], [0.068 * s, 0.0165]], 28), 56).translate(x, y0, z), cm); // the saucer, its foot and well
   const cy = y0 + 0.0004, ch = 0.056 * s, /* its foot down in the saucer's well */ prof = smoothProfile([[0.001, 0], [0.022 * s, 0], [0.024 * s, 0.003], [0.022 * s, 0.006], [0.028 * s, 0.012], [0.036 * s, ch * 0.45], [0.042 * s, ch * 0.85], [0.045 * s, ch], [0.0435 * s, ch], [0.04 * s, ch * 0.84], [0.034 * s, ch * 0.44], [0.026 * s, 0.014], [0.001, 0.012]], 40);
   own(new THREE.LatheGeometry(prof, 56).translate(x, cy, z), cm); // the cup, thin-walled, flaring to its rim
@@ -257,7 +257,7 @@ function cupdispGeo(group, W, D, H) {
   own(new THREE.CylinderGeometry(cr * 0.97, cr * 0.7, H * 0.8, 32, 1, true).translate(0, H * 0.45, cz), new THREE.MeshStandardMaterial({ color: 0xf6f6f2, roughness: 0.8, side: THREE.DoubleSide })); // the nested cups
   own(new THREE.LatheGeometry([new V2(0, -0.075), new V2(cr * 0.68, -0.075), new V2(cr * 0.97, 0.0)], 32).translate(0, H * 0.07, cz), new THREE.MeshStandardMaterial({ color: 0xf6f6f2, roughness: 0.8, side: THREE.DoubleSide })); // the bottom cup, half out
   group.userData.ctrlPt = new V3(0, H * 0.07 - 0.06, cz + cr * 0.8);
-  if (S.place !== 'wall') { const lift = 0.085, n0 = group.children.length; // stood on a desk or a table: raised on a weighted foot so the cup pulled out under it clears the top, its back plate run down to the foot
+  if (S.place !== 'wall') { const lift = 0.085; // stood on a desk or a table: raised on a weighted foot so the cup pulled out under it clears the top, its back plate run down to the foot
     for (const m of group.children) if (m.isMesh) m.geometry.translate(0, lift, 0);
     own(new RoundedBoxGeometry(W * 1.5, 0.014, D * 1.4, 3, 0.006).translate(0, 0.007, cz - D * 0.1), mats.foam); own(new RoundedBoxGeometry(W * 0.7, lift + 0.01, 0.008, 2, 0.003).translate(0, (lift + 0.01) / 2, -D + 0.004), mats.foam);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) own(new THREE.CylinderGeometry(0.006, 0.006, 0.002, 12).translate(sx * W * 0.6, -0.001 + 0.001, cz - D * 0.1 + sz * D * 0.55), darkM()); // rubber feet
@@ -306,7 +306,7 @@ Object.assign(NEWGEO, { tvstand: tvstandGeo, printer: printerGeo, teapot: teapot
 
 /* a streetlight: a footing, a tapered pole, an arm reaching out over the road, a flat LED head lit underneath */
 function streetlightGeo(group, W, D, H) {
-  const own = meshIn(group), pm = mats.foam, pz = -D + 0.15, top = H - 0.08, V2 = THREE.Vector2;
+  const own = meshIn(group), pm = mats.foam, pz = -D + 0.15, top = H - 0.08;
   own(new THREE.CylinderGeometry(0.13, 0.15, 0.08, 24).translate(0, 0.04, pz), new THREE.MeshStandardMaterial({ color: 0x9a9a96, roughness: 0.9 })); // the concrete footing
   own(new THREE.CylinderGeometry(0.1, 0.11, 0.5, 24).translate(0, 0.33, pz), pm); own(new THREE.CylinderGeometry(0.045, 0.075, top - 0.58, 24).translate(0, 0.58 + (top - 0.58) / 2, pz), pm); // the base, the pole
   own(new RoundedBoxGeometry(0.06, 0.12, 0.01, 2, 0.003).translate(0, 0.42, pz + 0.105), darkM()); // the access hatch
@@ -457,7 +457,7 @@ function trafficGeo(group, W, D, H) {
 }
 DETAIL.traffic = [MAT_ROW, { k: 'lamp', ko: '신호', en: 'Signal', opts: [['red', '빨간불', 'Red'], ['green', '초록불', 'Green']], def: 'red', show: () => ['ped', 'pedcd'].includes(S.style || 'ped') }, { k: 'vlamp', ko: '신호', en: 'Signal', opts: [['red', '빨간불', 'Red'], ['amber', '황색불', 'Amber'], ['green', '초록불', 'Green'], ['left', '좌회전', 'Left turn']], def: 'red', show: () => !['ped', 'pedcd'].includes(S.style || 'ped') }, { k: 'xwalk', ko: '횡단보도', en: 'Zebra crossing', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }];
 
-const signTex = (key, w, h, txt, sub, bg, fg) => labelTex(key, w, h, (x, cw, ch) => { x.fillStyle = bg; x.fillRect(0, 0, cw, ch); x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle'; let fs = Math.round(ch * (sub ? 0.42 : 0.55)); x.font = `800 ${fs}px system-ui, sans-serif`; const tw = x.measureText(txt).width; if (tw > cw * 0.86) { fs = Math.floor(fs * cw * 0.86 / tw); x.font = `800 ${fs}px system-ui, sans-serif`; } x.fillText(txt, cw / 2, ch * (sub ? 0.4 : 0.52)); if (sub) { let ss = Math.round(Math.min(ch * 0.16, fs * 0.42)); x.font = `500 ${ss}px system-ui, sans-serif`; const sw = x.measureText(sub).width; if (sw > cw * 0.86) { ss = Math.floor(ss * cw * 0.86 / sw); x.font = `500 ${ss}px system-ui, sans-serif`; } x.fillText(sub, cw / 2, ch * (ch > cw * 1.5 ? 0.47 : 0.76)); } }); // the line under it never wider than the sign, nor bigger than the title
+// the line under it never wider than the sign, nor bigger than the title
 /* a shop sign: a lightbox fascia on the wall, or a round blade sign standing out from it on a bracket */
 /* the Human Scale wordmark, as at the top of the page: "Human", the small orange square, "Scale", in the condensed heavy face; a line under it when there is room */
 const logoTex = (key, w, h, bg, fg, sub) => labelTex(key, w, h, (x, cw, ch) => { x.fillStyle = bg; x.fillRect(0, 0, cw, ch);
