@@ -50,7 +50,7 @@ function buildChips() {
     row.append(...keys.flatMap((k) => {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'chip';
-      if (k.startsWith('fam:')) { const f = k.slice(4), F = FAMILIES[f]; b.dataset.family = f; chipFace(b, F.last || F.sizes[0][0], L(F.ko, F.en)); b.addEventListener('click', () => { applyPreset(F.last || F.sizes[0][0]); goDims(); }); }
+      if (k.startsWith('fam:')) { const f = k.slice(4), F = FAMILIES[f]; b.dataset.family = f; chipFace(b, F.thumb || F.last || F.sizes[0][0], L(F.ko, F.en)); b.addEventListener('click', () => { applyPreset(F.last || F.sizes[0][0]); goDims(); }); }
       else { b.dataset.preset = k; chipFace(b, k, presetName(k)); b.addEventListener('click', () => { applyPreset(k); goDims(); }); } // picked: straight on to its dimensions (a family too: its sizes are at the top there)
       if (!GROUP_BREAK.has(k)) return [b];
       const r = document.createElement('i'); r.className = 'chipsep'; r.setAttribute('aria-hidden', 'true'); return [b, r];

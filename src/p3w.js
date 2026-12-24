@@ -307,14 +307,44 @@ function toolboxGeo(group, W, D, H) {
 }
 DETAIL.toolbox = [];
 
-/* a first aid kit: a hard case with a carry handle and two latches, a white cross on its lid, a wall bracket slot on the back; open on Play is not needed */
+/* a first aid kit: a moulded hard case standing on its edge, a hinged lid facing you (a raised rim round a recessed panel, a raised white cross),
+   two snap latches up top, a folding carry handle, hinge knuckles along the foot, rubber feet, keyhole slots on the back for a wall.
+   Play lays the lid down flat: inside, a tray of dividers with bandage rolls, gauze pads, plasters, tape, scissors, gloves; elastic straps on the lid */
 function firstaidGeo(group, W, D, H) {
-  const own = meshIn(group), rb = pRB(own), cz = -D / 2, wh = new THREE.MeshStandardMaterial({ color: 0xf6f6f4, roughness: 0.4 }), dk = new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.55 });
-  rb(W, H, D, 0, H / 2, cz, mats.foam, Math.min(0.025, D * 0.2)); own(new THREE.BoxGeometry(W + 0.002, 0.004, D + 0.002).translate(0, H * 0.5, cz), dk); // the case, its seam round the middle (it stands on its side, the lid facing you)
-  const c = Math.min(W, H) * 0.42, t = c * 0.32; rb(c, t, 0.004, 0, H * 0.55, 0.001, wh, 0.002); rb(t, c, 0.004, 0, H * 0.55, 0.001, wh, 0.002); // the white cross
-  for (const s of [-1, 1]) rb(0.03, 0.04, 0.012, s * W * 0.34, H * 0.5, 0.004, wh, 0.005); // the latches
-  own(new THREE.TorusGeometry(Math.min(0.05, W * 0.16), 0.008, 8, 20, Math.PI).translate(0, H + 0.004, cz), dk); for (const s of [-1, 1]) rb(0.02, 0.012, 0.03, s * Math.min(0.05, W * 0.16), H + 0.004, cz, dk, 0.004); // the carry handle on top
-  group.userData.ctrlPt = new V3(0, H + 0.04, cz);
+  const own = meshIn(group), rb = pRB(own), wh = new THREE.MeshStandardMaterial({ color: 0xf6f6f4, roughness: 0.4 }), dk = new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.55 }), inn = new THREE.MeshStandardMaterial({ color: 0xe4e6e8, roughness: 0.7 }), stl = new THREE.MeshStandardMaterial({ color: 0xc8ccd0, metalness: 0.8, roughness: 0.3 });
+  const ld = Math.min(D * 0.36, 0.04), bd = D - ld, t = 0.0035, r = Math.min(0.022, bd * 0.25);
+  { const zc = -D + bd / 2; rb(W, H, t, 0, H / 2, -D + t / 2, mats.foam, 0.002); rb(W, t, bd, 0, t / 2, zc, mats.foam, 0.002); rb(W, t, bd, 0, H - t / 2, zc, mats.foam, 0.002); for (const sx of [-1, 1]) rb(t, H, bd, sx * (W / 2 - t / 2), H / 2, zc, mats.foam, 0.002); // the base shell: back, floor, roof, sides
+    rb(W - 0.006, H - 0.006, 0.002, 0, H / 2, -D + t + 0.001, inn, 0.002); // its pale inside
+    rb(W + 0.002, H + 0.002, 0.006, 0, H / 2, -ld - 0.003, mats.foam, r * 0.5); { const hole = new THREE.Shape(); hole.moveTo(-W / 2 - 0.001, 0); hole.lineTo(W / 2 + 0.001, 0); hole.lineTo(W / 2 + 0.001, H); hole.lineTo(-W / 2 - 0.001, H); } } // the rim the lid closes on
+  // the tray inside: dividers, then the supplies standing in their bays
+  { const fz = -ld - 0.004, z0 = -D + t + 0.002, dep = fz - z0, zc = (fz + z0) / 2, ix = W / 2 - t, iy0 = t, iy1 = H - t;
+    rb(0.003, iy1 - iy0, dep, -W * 0.12, (iy0 + iy1) / 2, zc, inn, 0.001); rb(0.003, iy1 - iy0, dep, W * 0.18, (iy0 + iy1) / 2, zc, inn, 0.001); rb(W * 0.3 - 0.006, 0.003, dep, W * 0.03, H * 0.5, zc, inn, 0.001); // two upright dividers, a shelf in the middle bay
+    const bayL = (-ix + -W * 0.12) / 2, bayR = (W * 0.18 + ix) / 2, bwL = -W * 0.12 + ix - 0.006, bwR = ix - W * 0.18 - 0.006;
+    for (let k = 0; k < 3; k++) { const rr = Math.min(0.022, bwL * 0.42, dep * 0.45), y = iy0 + rr + k * (rr * 2 + 0.004); if (y + rr > iy1) break; own(new THREE.CylinderGeometry(rr, rr, Math.min(dep - 0.004, 0.06), 28).rotateX(Math.PI / 2).translate(bayL, y, zc), wh); own(new THREE.CylinderGeometry(rr * 0.35, rr * 0.35, Math.min(dep - 0.004, 0.06) + 0.001, 16).rotateX(Math.PI / 2).translate(bayL, y, zc), inn); } // bandage rolls, stacked
+    for (let k = 0; k < 4; k++) rb(Math.min(0.07, W * 0.3 - 0.012), 0.008, Math.min(dep - 0.006, 0.075), W * 0.03, H * 0.5 + 0.006 + k * 0.009, zc, k % 2 ? wh : new THREE.MeshStandardMaterial({ color: 0xdfe9f2, roughness: 0.5 }), 0.002); // gauze pads in their sleeves, on the shelf
+    rb(Math.min(0.06, W * 0.28), H * 0.2, Math.min(dep - 0.006, 0.05), W * 0.03, t + H * 0.1 + 0.001, zc, new THREE.MeshStandardMaterial({ color: 0xf1e0c8, roughness: 0.6 }), 0.003); // a box of plasters below it
+    own(new THREE.TorusGeometry(Math.min(0.02, bwR * 0.25), 0.007, 10, 28).rotateY(Math.PI / 2).translate(bayR, iy0 + 0.024, zc), wh); // a roll of tape
+    { const sg = new THREE.Group(); sg.position.set(bayR, iy0 + 0.05, zc); sg.rotation.x = Math.PI / 2; group.add(sg); const so = meshIn(sg); for (const sx of [-1, 1]) { so(new THREE.TorusGeometry(0.009, 0.0028, 8, 20).translate(sx * 0.008, 0, 0), dk); so(new THREE.BoxGeometry(0.004, 0.0015, 0.05).rotateY(sx * 0.12).translate(sx * 0.003, 0, 0.032), stl); } } // bandage scissors lying in the bay
+    rb(Math.min(0.06, bwR - 0.004), H * 0.28, Math.min(dep - 0.006, 0.02), bayR, iy1 - H * 0.14 - 0.004, zc, new THREE.MeshStandardMaterial({ color: 0x6fa8dc, roughness: 0.45 }), 0.004); // a pack of nitrile gloves
+  }
+  // the lid, hinged at its foot along the front edge: Play swings it down flat onto the table
+  const lid = new THREE.Group(); lid.position.set(0, 0, 0); group.add(lid); const lo = meshIn(lid), lb = pRB(lo);
+  lb(W, H, ld, 0, H / 2, -ld / 2, mats.foam, r); // the lid shell
+  { const pw = W - 0.03, ph = H - 0.03, rim = new THREE.Shape(), rr0 = Math.min(0.02, pw * 0.1), rp = (sh, w, h, q) => { sh.moveTo(-w / 2 + q, -h / 2); sh.lineTo(w / 2 - q, -h / 2); sh.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + q); sh.lineTo(w / 2, h / 2 - q); sh.quadraticCurveTo(w / 2, h / 2, w / 2 - q, h / 2); sh.lineTo(-w / 2 + q, h / 2); sh.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - q); sh.lineTo(-w / 2, -h / 2 + q); sh.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + q, -h / 2); };
+    rp(rim, pw + 0.01, ph + 0.01, rr0 + 0.004); const hp = new THREE.Path(); rp(hp, pw, ph, rr0); rim.holes.push(hp); lo(new THREE.ExtrudeGeometry(rim, { depth: 0.003, bevelEnabled: true, bevelThickness: 0.0015, bevelSize: 0.0015, bevelSegments: 2, curveSegments: 10 }).translate(0, H / 2, 0), mats.foam); // the raised rim round the panel
+    const c = Math.min(pw, ph) * 0.5, tk = c * 0.34, cs = new THREE.Shape(), a = c / 2, b = tk / 2; [[-b, -a], [b, -a], [b, -b], [a, -b], [a, b], [b, b], [b, a], [-b, a], [-b, b], [-a, b], [-a, -b], [-b, -b]].forEach(([x, y], k) => (k ? cs.lineTo(x, y) : cs.moveTo(x, y))); lo(new THREE.ExtrudeGeometry(cs, { depth: 0.003, bevelEnabled: true, bevelThickness: 0.0012, bevelSize: 0.0012, bevelSegments: 2 }).translate(0, H * 0.53, 0), wh); // the raised white cross
+    for (let k = 0; k < 2; k++) lb(pw * 0.5, 0.004, 0.002, 0, H * 0.53 - c / 2 - 0.016 - k * 0.008, 0.0012, wh, 0.001); } // a label band under it
+  for (const sx of [-1, 1]) { lb(0.034, 0.03, 0.012, sx * W * 0.3, H - 0.012, 0.004, dk, 0.004); lb(0.024, 0.006, 0.006, sx * W * 0.3, H - 0.024, 0.009, dk, 0.002); } // the snap latches, their thumb lips
+  { const ins = -ld + 0.001; lb(W - 0.02, H - 0.02, 0.002, 0, H / 2, ins - 0.001, inn, 0.008); for (const yy of [0.32, 0.68]) lb(W - 0.03, 0.012, 0.004, 0, H * yy, ins - 0.003, new THREE.MeshStandardMaterial({ color: 0x3c3f44, roughness: 0.9 }), 0.002); // the lid's inside, two elastic straps
+    for (let k = 0; k < 3; k++) lb(0.028, 0.06, 0.006, -W * 0.25 + k * W * 0.25, H * 0.68, ins - 0.007, k === 1 ? new THREE.MeshStandardMaterial({ color: 0xf1e0c8, roughness: 0.6 }) : wh, 0.002); // sachets and a dressing tucked under the top strap
+    lb(W * 0.5, 0.05, 0.004, 0, H * 0.32, ins - 0.006, new THREE.MeshStandardMaterial({ color: 0xf2f2ee, roughness: 0.5 }), 0.002); } // a folded foil blanket under the lower
+  // the outside fittings on the base
+  for (const sx of [-1, 0, 1]) own(new THREE.CylinderGeometry(0.0045, 0.0045, W * 0.18, 16).rotateZ(Math.PI / 2).translate(sx * W * 0.32, 0.004, -0.002), mats.foam); // hinge knuckles along the foot
+  for (const sx of [-1, 1]) for (const z of [-D + 0.012, -0.012]) own(new THREE.CylinderGeometry(0.006, 0.007, 0.004, 16).translate(sx * (W / 2 - 0.02), -0.0015, z), dk); // rubber feet
+  { const hw = Math.min(0.07, W * 0.22), hz = -D + bd * 0.5, hy = H + 0.012; for (const sx of [-1, 1]) rb(0.016, 0.012, 0.022, sx * hw, H + 0.005, hz, dk, 0.004); own(cylAt(new V3(-hw, hy, hz), new V3(hw, hy, hz), 0.007, 0.007, 16), dk); own(new THREE.CylinderGeometry(0.008, 0.008, hw * 1.4, 16).rotateZ(Math.PI / 2).translate(0, hy, hz), new THREE.MeshStandardMaterial({ color: 0x3a3c40, roughness: 0.9 })); } // the folding handle, its rubber grip
+  for (const sx of [-1, 1]) { own(new THREE.CircleGeometry(0.006, 16).rotateY(Math.PI).translate(sx * W * 0.3, H * 0.78, -D - 0.0003), dk); own(new THREE.PlaneGeometry(0.004, 0.01).rotateY(Math.PI).translate(sx * W * 0.3, H * 0.78 - 0.008, -D - 0.0003), dk); } // keyhole slots for a wall
+  group.userData.canopy = { set: (e) => { lid.rotation.x = e * Math.PI / 2; }, dur: 1.1 };
+  group.userData.ctrlPt = new V3(0, H - 0.012, 0.01);
 }
 DETAIL.firstaid = [];
 
