@@ -1,0 +1,10 @@
+# Not needed by the live site; kept in GitHub, left out of Vercel deployments to save Deployment Storage.
+# index.html is already built from src/ before it is committed.
+/src
+/tools
+/lab
+/docs
+/cardnews
+/mob1.png
+/README.md
+/DEV.md
