@@ -526,3 +526,55 @@ function livingboxGeo(group, W, D, H) {
 }
 DETAIL.livingbox = [MAT_ROW];
 NEWK.add('livingbox'); Object.assign(NEWGEO, { livingbox: livingboxGeo });
+
+/* a projecting balcony: a slab out from the facade, round (a flattened half-ellipse) or square, a railing round its edge (the same glass or
+   bars as the plain railing), and behind it the facade with a sliding balcony door. Built from the railing's front at z = 0 back toward +z to
+   the wall (the person stands on the slab, facing out), the deck's top level with the floor; the hands on the top rail at the front */
+const BALC = { wallT: 0.2, slab: 0.18, lip: 0.06, door: { w: 1.8, h: 2.2 } };
+function balcPath(W, Dp, round) { // the railing's line, from the wall on the left round the front to the wall on the right
+  const P = [], a = W / 2;
+  if (round) { const n = 2.4, N = 64; for (let i = 0; i <= N; i++) { const th = Math.PI * i / N, c = Math.cos(th), s = Math.sin(th); P.push(new V3(-a * Math.sign(c) * Math.pow(Math.abs(c), 2 / n), 0, Dp - Dp * Math.pow(s, 2 / n))); } }
+  else { const r = 0.08, arc = (cx, cz, a0) => { for (let i = 0; i <= 6; i++) { const t = a0 + (Math.PI / 2) * i / 6; P.push(new V3(cx + r * Math.cos(t), 0, cz + r * Math.sin(t))); } }; P.push(new V3(-a, 0, Dp)); arc(-a + r, r, Math.PI); arc(a - r, r, Math.PI * 1.5); P.push(new V3(a, 0, Dp)); }
+  return P;
+}
+function sweepRect(P, w, h, yc) { // a rectangle w across (horizontal, out from the line) by h tall swept along a flat polyline
+  const pos = [], idx = [], n = P.length;
+  for (let i = 0; i < n; i++) { const t = P[Math.min(n - 1, i + 1)].clone().sub(P[Math.max(0, i - 1)]).setY(0).normalize(), o = new V3(t.z, 0, -t.x); for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const q = P[i].clone().addScaledVector(o, u * w / 2); pos.push(q.x, yc + v * h / 2, q.z); } }
+  for (let i = 0; i < n - 1; i++) for (let j = 0; j < 4; j++) { const a0 = i * 4 + j, a1 = i * 4 + (j + 1) % 4; idx.push(a0, a1, a0 + 4, a1, a1 + 4, a0 + 4); }
+  idx.push(0, 1, 2, 0, 2, 3); const e = (n - 1) * 4; idx.push(e, e + 2, e + 1, e, e + 3, e + 2);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+function balconyGeo(group, W, D, H) {
+  const own = meshIn(group), round = S.style !== 'square', st = dv('rstyle') || 'glass', pm = propMat(), wood = dv('rtop') === 'wood', Dp = D, P = balcPath(W, Dp, round);
+  const len = []; let L = 0; P.forEach((p, i) => { if (i) L += p.distanceTo(P[i - 1]); len.push(L); }); const at = (s) => { for (let i = 1; i < P.length; i++) if (len[i] >= s) { const t = (s - len[i - 1]) / Math.max(1e-6, len[i] - len[i - 1]); return P[i - 1].clone().lerp(P[i], t); } return P[P.length - 1].clone(); };
+  const sub = (s0, s1) => { const out = [at(s0)]; P.forEach((p, i) => { if (len[i] > s0 && len[i] < s1) out.push(p.clone()); }); out.push(at(s1)); return out; };
+  const pw = 0.05, rw = 0.07, y0 = 0.115, y1 = H - 0.045, nSp = Math.max(2, Math.ceil(L / 1.2)), posts = []; for (let i = 0; i <= nSp; i++) posts.push(Math.min(L - 0.03, Math.max(0.03, (L * i) / nSp)));
+  if (round) { const mid = L / 2; posts.forEach((s, i) => { if (Math.abs(s - mid) < 0.45) posts[i] = s < mid ? mid - 0.45 : mid + 0.45; }); } // no post where the hands go
+  for (const s of posts) { const p = at(s); own(new RoundedBoxGeometry(pw, H - 0.04, pw, 2, 0.004).translate(p.x, (H - 0.04) / 2, p.z), pm); own(new THREE.BoxGeometry(pw + 0.04, 0.008, pw + 0.04).translate(p.x, 0.004, p.z), pm); } // posts on base plates
+  own(sweepRect(P, rw, 0.045, H - 0.0225), wood ? new THREE.MeshStandardMaterial({ color: 0x9c6b43, roughness: 0.7 }) : pm); own(sweepRect(P, 0.03, 0.03, 0.1), pm); // the top rail, the bottom rail
+  const glass = new THREE.MeshPhysicalMaterial({ color: 0xdfeef0, roughness: 0.05, transparent: true, opacity: 0.3, clearcoat: 1, depthWrite: false, side: THREE.DoubleSide });
+  const ps = [...posts].sort((a, b) => a - b);
+  for (let i = 0; i < ps.length - 1; i++) { const s0 = ps[i] + pw / 2 + 0.005, s1 = ps[i + 1] - pw / 2 - 0.005; if (s1 - s0 < 0.05) continue;
+    if (st === 'glass') { own(sweepRect(sub(s0, s1), 0.012, y1 - y0 - 0.01, (y0 + y1) / 2), glass); for (const s of [s0 + 0.01, s1 - 0.01]) for (const y of [y0 + 0.12, y1 - 0.12]) { const p = at(s); own(new THREE.SphereGeometry(0.012, 10, 8).translate(p.x, y, p.z), mats.metal); } } // curved toughened glass on clamps
+    else { const m = Math.max(1, Math.ceil((s1 - s0) / 0.11)); for (let j = 1; j < m; j++) { const p = at(s0 + ((s1 - s0) * j) / m); own(new THREE.CylinderGeometry(0.009, 0.009, y1 - y0, 10).translate(p.x, (y0 + y1) / 2, p.z), pm); } } // upright bars, gaps under 100 mm
+  }
+  { // the slab: its outline the railing's line set out by the lip, closed along the wall; a tiled deck on top, a fascia edge and a drip under it
+    const ol = P.map((p, i) => { const t = P[Math.min(P.length - 1, i + 1)].clone().sub(P[Math.max(0, i - 1)]).normalize(); return p.clone().add(new V3(-t.z, 0, t.x).multiplyScalar(BALC.lip)); }); ol[0].z = Dp; ol[ol.length - 1].z = Dp;
+    const sh = new THREE.Shape(ol.map((p) => new THREE.Vector2(p.x, -p.z))), con = new THREE.MeshStandardMaterial({ color: 0xc9c6bf, roughness: 0.9 }), tile = new THREE.MeshStandardMaterial({ color: 0xb9b2a6, roughness: 0.75 });
+    own(new THREE.ExtrudeGeometry(sh, { depth: BALC.slab, bevelEnabled: false, curveSegments: 1 }).rotateX(-Math.PI / 2).translate(0, -BALC.slab, 0), con);
+    const di = new THREE.Shape(P.map((p) => new THREE.Vector2(p.x, -p.z))); own(new THREE.ShapeGeometry(di).rotateX(-Math.PI / 2).translate(0, 0.002, 0), tile);
+    const gl = new THREE.MeshStandardMaterial({ color: 0x9a948a, roughness: 0.8 }); for (let x = -W / 2 + 0.3; x < W / 2; x += 0.3) own(new THREE.BoxGeometry(0.003, 0.0015, Dp).translate(x, 0.0028, Dp / 2), gl); for (let z = 0.3; z < Dp; z += 0.3) own(new THREE.BoxGeometry(W, 0.0015, 0.003).translate(0, 0.0028, z), gl); // the tile joints (under the railing they are out of sight)
+  }
+  { // the facade: a plastered wall with the door opening, a sliding glass balcony door in a dark aluminium frame, a sill
+    const ww = W / 2 + 0.9, wt = BALC.wallT, dw = Math.min(BALC.door.w, W - 0.5), dh = BALC.door.h, plaster = new THREE.MeshStandardMaterial({ color: 0xece9e3, roughness: 0.95 }), alu = new THREE.MeshStandardMaterial({ color: 0x2c2e31, metalness: 0.5, roughness: 0.4 });
+    const ws = new THREE.Shape([new THREE.Vector2(-ww, -0.6), new THREE.Vector2(ww, -0.6), new THREE.Vector2(ww, 2.8), new THREE.Vector2(-ww, 2.8)]); ws.holes.push(new THREE.Path([new THREE.Vector2(-dw / 2, 0), new THREE.Vector2(-dw / 2, dh), new THREE.Vector2(dw / 2, dh), new THREE.Vector2(dw / 2, 0)]));
+    own(new THREE.ExtrudeGeometry(ws, { depth: wt, bevelEnabled: false }).translate(0, 0, Dp), plaster);
+    const fz = Dp + wt * 0.45, fw = 0.06; own(new THREE.BoxGeometry(dw, fw, 0.08).translate(0, dh - fw / 2, fz), alu); own(new THREE.BoxGeometry(dw, 0.03, 0.1).translate(0, 0.015, fz), alu); for (const sx of [-1, 1]) own(new THREE.BoxGeometry(fw, dh, 0.08).translate(sx * (dw / 2 - fw / 2), dh / 2, fz), alu); // the outer frame and its track
+    const pwid = (dw - 2 * fw) / 2 + 0.03; [[-1, -0.02], [1, 0.02]].forEach(([sx, dz]) => { const cx = sx * (pwid / 2 - 0.015), z = fz + dz, sw = 0.05; own(new THREE.BoxGeometry(pwid, dh - 2 * fw, 0.008).translate(cx, dh / 2, z), new THREE.MeshPhysicalMaterial({ color: 0xcfe2e6, roughness: 0.04, transparent: true, opacity: 0.28, depthWrite: false }));
+      for (const x of [cx - pwid / 2 + sw / 2, cx + pwid / 2 - sw / 2]) own(new THREE.BoxGeometry(sw, dh - 2 * fw, 0.035).translate(x, dh / 2, z), alu); for (const y of [fw + sw / 2, dh - fw - sw / 2]) own(new THREE.BoxGeometry(pwid, sw, 0.035).translate(cx, y, z), alu); }); // two sliding leaves, their stiles and rails
+    own(new RoundedBoxGeometry(0.02, 0.16, 0.025, 2, 0.006).translate(-0.04, 1.05, fz - 0.04), alu); own(new RoundedBoxGeometry(0.02, 0.16, 0.025, 2, 0.006).translate(0.04, 1.05, fz + 0.04), alu); // the pulls at the meeting stiles
+    own(new THREE.BoxGeometry(dw + 0.06, 0.02, 0.06).translate(0, 0.01, Dp + 0.01), new THREE.MeshStandardMaterial({ color: 0x8d8a85, roughness: 0.6 })); // the threshold
+  }
+  group.userData.ctrlPt = new V3(0, H - 0.0225, round ? 0.002 : 0); // the top rail's front middle, where the hands rest
+}
+NEWK.add('balcony'); NEWGEO.balcony = balconyGeo; DETAIL.balcony = DETAIL.rail;
