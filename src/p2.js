@@ -925,6 +925,7 @@ const PRESETS = {
   bikeT: FURN({ name: '보조바퀴 자전거', en: 'Bike with training wheels', shape: 'chair', style: 'bike', w: 460, d: 1100, h: 540, det: { bwheel: '16', btrain: 'on' } }), // 16 in, for about 4 to 6
   spinbike: FURN({ name: '실내자전거', en: 'Exercise bike', shape: 'chair', style: 'bike', w: 520, d: 1150, h: 900, det: { cycle: 'spin' } }), // H the saddle; stationary, a flywheel ahead of the cranks
   jetski: FURN({ name: '제트스키', en: 'Jet ski', shape: 'chair', style: 'bike', w: 1180, d: 3100, h: 900, det: { cycle: 'jetski' } }), // a sit-down 3-seater; H the seat, the feet in the footwells
+  scooterSC: FURN({ name: '스쿠터 (사이드카)', en: 'Motor scooter with sidecar', shape: 'chair', style: 'bike', w: 1500, d: 1850, h: 770, det: { cycle: 'scooter', sidecar: 'on' } }),
   scooter: FURN({ name: '스쿠터', en: 'Motor scooter', shape: 'chair', style: 'bike', w: 720, d: 1850, h: 770, det: { cycle: 'scooter' } }), // a 125 cc step-through: H the seat, W the bar with its mirrors; feet flat on the floorboard
   trike: FURN({ name: '세발자전거', en: 'Tricycle', shape: 'chair', style: 'bike', w: 480, d: 760, h: 420, det: { cycle: 'trike' } }), // pedals on the front wheel, for about 2 to 4 // H is the saddle's height off the ground; W the handlebar
   stool: FURN({ name: '바 의자', en: 'Bar stool', shape: 'chair', style: 'stool', w: 380, d: 380, h: 750 }),
@@ -1180,7 +1181,7 @@ const PRESET_GROUPS = [
   [['스포츠', 'Sports'], ['fam:sSoccer', 'fam:sBasket', 'fam:sTennis', 'fam:sBadm', 'fam:sPing', 'fam:sGolf', 'fam:sBowl', 'fam:sHockey', 'fam:sBox', 'track', 'fam:sBase', 'fam:cheer', 'yogamat', 'fam:froll', 'fam:pilates', 'climb', 'jumprope', 'fam:hula', 'fam:dbell', 'trekpole', 'treadmill', 'stepmill', 'spinbike', 'pullup', 'mgym', 'hack', 'fam:wbench', 'barre', 'vault', 'hjump', 'pslide', 'fam:tramp', 'fam:archery', 'fam:shoot', 'fishrod', 'fam:swimring', 'fam:pool']],
   [['의료·건강', 'Medical & care'], ['fam:massageF', 'fam:carebed', 'fam:stretch', 'ivpole', 'fam:cast', 'fam:crutch', 'ecart', 'rollator', 'cane', 'fam:syringe', 'fam:thermo', 'fam:bpF', 'aed', 'fam:maskF', 'goggles', 'steth', 'eyechart', 'pillbox', 'dental', 'optable', 'fam:lab', 'fam:bscale', 'firstaid']],
   [['건축', 'Architecture'], ['door', 'fam:arch', 'window', 'fam:balcF', 'stairs', 'rail', 'doorlock', 'thermoW', 'lightswitch']],
-  [['탈것·이동', 'Getting around'], ['fam:bike', 'kick', 'scooter', 'jetski', 'yacht', 'skateboard', 'hoverboard', 'ski', 'fam:stroller', 'fam:carseat', 'swheel', 'fam:plane', 'theatre']],
+  [['탈것·이동', 'Getting around'], ['fam:bike', 'kick', 'scooter', 'scooterSC', 'jetski', 'yacht', 'skateboard', 'hoverboard', 'ski', 'fam:stroller', 'fam:carseat', 'swheel', 'fam:plane', 'theatre']],
 ];
 /* ring sizes (Korean 호 = Japanese 号): inner diameter 13.0 mm at size 1, +1/3 mm per size */
 const ringD = (n) => 13 + (n - 1) / 3;

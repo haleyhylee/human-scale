@@ -426,7 +426,7 @@ const DETAIL = {
     { ...DR('lowA', '아래 팔 기울기 (°)', 'Lower arm tilt (°)', -30, 45, 6, 1), apply: true }, { ...DR('upA', '위 팔 각도 (°)', 'Upper arm angle (°)', -40, 75, 14, 1), apply: true }, { ...DR('headA', '헤드 각도 (°)', 'Head angle (°)', 0, 120, 62, 1), apply: true },
     { ...DR('lowL', '아래 팔 길이', 'Lower arm length', 250, 700, 480, 5), apply: true }, { ...DR('upL', '위 팔 길이', 'Upper arm length', 300, 900, 600, 5), apply: true },
     { ...SHADE_ROW('solid'), show: () => dv('shade') !== 'off' }, FRAME_ROW('solid'), ANOD_ROW],
-  bike: [{ k: 'cycle', ko: '종류', en: 'Kind', opts: [['two', '두발', 'Two-wheel'], ['trike', '세발', 'Tricycle']], def: 'two', apply: true, show: () => !['scooter', 'jetski', 'spin'].includes(dv('cycle')) }, { k: 'bwheel', ko: '바퀴 크기', en: 'Wheel size', opts: [['12', '12인치', '12 in'], ['14', '14인치', '14 in'], ['16', '16인치', '16 in'], ['20', '20인치', '20 in'], ['24', '24인치', '24 in'], ['26', '26인치', '26 in'], ['27.5', '27.5인치', '27.5 in'], ['700c', '700C (28인치)', '700C (28 in)']], def: '27.5', apply: true, show: () => dv('cycle') === 'two' }, // tyre size: the wheels, and the bike's length with them
+  bike: [{ k: 'cycle', ko: '종류', en: 'Kind', opts: [['two', '두발', 'Two-wheel'], ['trike', '세발', 'Tricycle']], def: 'two', apply: true, show: () => !['scooter', 'jetski', 'spin'].includes(dv('cycle')) }, { k: 'bwheel', ko: '바퀴 크기', en: 'Wheel size', opts: [['12', '12인치', '12 in'], ['14', '14인치', '14 in'], ['16', '16인치', '16 in'], ['20', '20인치', '20 in'], ['24', '24인치', '24 in'], ['26', '26인치', '26 in'], ['27.5', '27.5인치', '27.5 in'], ['700c', '700C (28인치)', '700C (28 in)']], def: '27.5', apply: true, show: () => dv('cycle') === 'two' }, { k: 'sidecar', ko: '사이드카', en: 'Sidecar', opts: [['off', '없음', 'Off'], ['on', '있음', 'On']], def: 'off', show: () => dv('cycle') === 'scooter' }, // tyre size: the wheels, and the bike's length with them
     { ...DR('saddle', '안장 높이', 'Saddle height', 380, 1150, () => S.h, 5), apply: true },
     { k: 'btrain', ko: '보조바퀴', en: 'Training wheels', opts: [['off', '없음', 'Off'], ['on', '달기', 'On']], def: 'off', show: () => dv('cycle') === 'two' && +dv('bwheel') <= 20 },
     { k: 'blight', ko: '후미등', en: 'Rear light', opts: [['off', '없음', 'None'], ['rear', '후미등', 'Tail light'], ['signal', '방향·브레이크등 + 핸들 버튼', 'Turn & brake light + bar remote']], def: 'off', show: () => !['scooter', 'jetski', 'spin'].includes(dv('cycle')) },
@@ -5521,7 +5521,7 @@ function bikeFrame(W, D, H) {
   if (dv('cycle') === 'scooter') { // a step-through scooter: small wheels, the floorboard low between the front apron and the seat, the feet flat on it
     const r = 0.26, zf = -r - 0.06, zr = -D + r + 0.08, deck = 0.3, ha = deg(64), up = new V3(0, Math.sin(ha), -Math.cos(ha)), crown = new V3(0, r + 0.2, zf - 0.08), headTop = crown.clone().addScaledVector(up, 0.48);
     const saddle = new V3(0, H, zr + Math.max(0.3, (zf - zr) * 0.27)), bar = new V3(0, headTop.y + 0.07, headTop.z - 0.05), fz = Math.min(saddle.z + 0.5, zf - 0.38);
-    return { scooter: true, r, zf, zr, deck, crown, headTop, saddle, seatTop: saddle.clone(), bar, W, bb: new V3(0, deck, fz), crank: 0, pedR: new V3(-0.11, deck + 0.012, fz), pedL: new V3(0.11, deck + 0.012, fz) };
+    return { scooter: true, r, zf, zr, deck, crown, headTop, saddle, seatTop: saddle.clone(), bar, W: dv('sidecar') === 'on' ? Math.min(W, 0.72) : W, bb: new V3(0, deck, fz), crank: 0, pedR: new V3(-0.11, deck + 0.012, fz), pedL: new V3(0.11, deck + 0.012, fz) };
   }
   if (dv('cycle') === 'jetski') { // a sit-down jet ski: the rider astride the long seat, the feet on the footwells either side, the bar on its column ahead
     const deck = 0.44, sz = -D * 0.56, saddle = new V3(0, H, sz), headTop = new V3(0, H + 0.12, sz + 0.62), bar = new V3(0, H + 0.2, sz + 0.6), fz = sz + 0.2;
@@ -5545,7 +5545,7 @@ function bikeGeo(group, W, D, H, M) {
   const own = meshIn(group), b = bikeFrame(W, D, H), dark = new THREE.MeshStandardMaterial({ color: 0x232426, roughness: 0.6 }), tr = 0.016;
   const tube = (a, c, rad = tr, mat = M) => { const d = new V3().subVectors(c, a), L = d.length(); if (L < 1e-4) return; own(new THREE.CylinderGeometry(rad, rad, L, 16).translate(0, L / 2, 0).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, d.normalize())).translate(a.x, a.y, a.z), mat); };
   if (b.trike) { trikeGeo(own, tube, b, W, H, M, dark); bikeAcc(group, own, b, W, H, dark); return; }
-  if (b.scooter) { scooterGeo(group, own, tube, b, W, H, M, dark); return; }
+  if (b.scooter) { const sc = dv('sidecar') === 'on'; scooterGeo(group, own, tube, b, sc ? Math.min(W, 0.72) : W, H, M, dark); if (sc) sidecarGeo(own, tube, b, W, M, dark); return; }
   if (b.jet) { jetskiGeo(group, own, b, W, H, M, dark); return; }
   const wheel = (z) => {
     own(new THREE.TorusGeometry(b.r - 0.016, 0.016, 12, 64).rotateY(Math.PI / 2).translate(0, b.r, z), mats.tire); // the tyre
@@ -5617,6 +5617,23 @@ function jetskiGeo(group, own, b, W, H, M, dark) {
   own(new THREE.CylinderGeometry(0.07, 0.09, 0.2, 20).rotateX(Math.PI / 2).translate(0, 0.28, -D + 0.05), dark); // the jet nozzle
   for (const s of [-1, 1]) own(new RoundedBoxGeometry(0.045, 0.06, D * 0.4, 2, 0.015).translate(s * hw * 0.97, 0.42, -D * 0.6), white); // the rub rails, on the deck edge
   group.userData.bikeBars = { x: b.W / 2 - 0.065, y: b.bar.y, z: b.bar.z, r: 0.019 }; // the hands on the grips
+}
+/* a sidecar on the scooter's right: a rounded tub on a tubular chassis, its own wheel under a mudguard, a padded seat and backrest inside, a low
+   windscreen, a grab rail, a step, the struts out to the scooter's frame; the whole width W, the scooter kept to its own 720 */
+function sidecarGeo(own, tube, b, W, M, dark) {
+  const chrome = new THREE.MeshStandardMaterial({ color: 0xd6d8da, metalness: 0.9, roughness: 0.2 }), sw = Math.max(0.55, W - 0.72 - 0.1), cx = 0.36 + 0.1 + sw / 2, L = Math.min(1.75, b.zf - b.zr + 0.35), zc = (b.zf + b.zr) / 2 - 0.02, y0 = 0.2, th = 0.48, wr = 0.24;
+  { const n = 24, R = 1, pts = []; for (let k = 0; k <= n; k++) { const t = k / n, r = R * Math.pow(Math.sin(Math.PI * Math.pow(t, 0.8)), 0.55); pts.push(new THREE.Vector2(Math.max(r, 0.0001), (t - 0.5) * 2 * R)); }
+    const g = new THREE.LatheGeometry(pts, 40); g.rotateX(Math.PI / 2); g.scale(sw / 2, th / 2, L / 2); g.translate(cx, y0 + th / 2, zc); own(g, M); } // the tub: a rounded torpedo, fuller at the tail, the nose drawn out forward
+  const ry = y0 + th - 0.035; own(new THREE.TorusGeometry(1, 0.06, 8, 32).scale(sw * 0.3, 0.6, 0.28).rotateX(Math.PI / 2).scale(1, 1, 1).translate(cx, ry + 0.012, zc - 0.08), dark); own(new THREE.CircleGeometry(1, 32).scale(sw * 0.3, 0.28, 1).rotateX(-Math.PI / 2).translate(cx, ry, zc - 0.08), new THREE.MeshStandardMaterial({ color: 0x18191b, roughness: 0.9 })); // the cockpit's rubber rim and its dark opening
+  own(new RoundedBoxGeometry(sw * 0.5, 0.26, 0.07, 3, 0.03).rotateX(0.2).translate(cx, ry + 0.11, zc - 0.32), new THREE.MeshStandardMaterial({ color: 0x232426, roughness: 0.8 })); // the backrest standing above the rim
+  own(new THREE.BoxGeometry(sw * 0.55, 0.16, 0.006).rotateX(-0.55).translate(cx, ry + 0.07, zc + 0.24), new THREE.MeshStandardMaterial({ color: 0xdfeef0, transparent: true, opacity: 0.35, roughness: 0.05 })); // the low windscreen
+  tube(new V3(cx - sw * 0.25, ry + 0.03, zc + 0.14), new V3(cx + sw * 0.25, ry + 0.03, zc + 0.14), 0.01, chrome); // the grab rail across the front of the cockpit
+  const wz = zc - 0.05, wx = cx + sw / 2 - 0.01; own(new THREE.TorusGeometry(wr - 0.04, 0.04, 12, 40).rotateY(Math.PI / 2).translate(wx, wr, wz), mats.tire); own(new THREE.CylinderGeometry(wr - 0.07, wr - 0.07, 0.07, 28).rotateZ(Math.PI / 2).translate(wx, wr, wz), new THREE.MeshStandardMaterial({ color: 0x3a3c40, metalness: 0.6, roughness: 0.35 })); // its wheel, on the outer side
+  own(new THREE.CylinderGeometry(wr + 0.04, wr + 0.04, 0.1, 32, 1, true, 0.1, Math.PI - 0.2).rotateZ(Math.PI / 2).translate(wx + 0.01, wr, wz), M); // the mudguard over it
+  for (const z of [b.zf - 0.25, b.zr + 0.3]) { tube(new V3(0.12, 0.2, z), new V3(cx - sw / 2 + 0.02, y0 + 0.06, z), 0.018, chrome); } tube(new V3(0.1, b.deck + 0.05, (b.zf + b.zr) / 2), new V3(cx - sw / 2 + 0.02, y0 + th * 0.6, zc), 0.016, chrome); // the struts out from the scooter's frame
+  tube(new V3(cx - sw / 2 + 0.02, y0 + 0.04, b.zf - 0.25), new V3(cx - sw / 2 + 0.02, y0 + 0.04, b.zr + 0.3), 0.02, chrome); tube(new V3(cx - sw / 2 + 0.02, y0 + 0.04, wz), new V3(wx - 0.06, wr, wz), 0.02, chrome); // the chassis rail and the axle arm
+  own(new RoundedBoxGeometry(0.16, 0.02, 0.1, 2, 0.006).translate(cx - sw / 2 - 0.02, y0 + 0.05, zc + 0.2), dark); // a step to climb in
+  own(new RoundedBoxGeometry(0.03, 0.06, 0.06, 2, 0.01).translate(cx + sw * 0.32, y0 + th * 0.6, zc + L * 0.3), new THREE.MeshStandardMaterial({ color: 0xffb000, emissive: 0xff9000, emissiveIntensity: 0.5 })); own(new RoundedBoxGeometry(0.03, 0.05, 0.05, 2, 0.01).translate(cx + sw * 0.45, y0 + th * 0.55, zc - L * 0.32), new THREE.MeshStandardMaterial({ color: 0xd8262c, emissive: 0x900000, emissiveIntensity: 0.4 })); // its marker lights front and back
 }
 function scooterGeo(group, own, tube, b, W, H, M, dark) {
   const alloy = new THREE.MeshStandardMaterial({ color: 0x3a3c40, metalness: 0.6, roughness: 0.35 }), glass = new THREE.MeshStandardMaterial({ color: 0xeef3f7, emissive: 0xfff6dc, emissiveIntensity: 0.35, roughness: 0.1 }), red = new THREE.MeshStandardMaterial({ color: 0xd8261a, emissive: 0x9a1208, emissiveIntensity: 0.5, roughness: 0.3 }), chrome = steel;
