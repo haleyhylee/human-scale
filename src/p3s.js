@@ -202,6 +202,23 @@ function pscreenGeo(group, W, D, H) {
   group.userData.canopy = { set: (e) => { roll.scale.y = Math.max(0.02, 1 - e * 0.98); }, dur: 1.4, rest: 0 }; // down at rest; Play rolls it up
 }
 DETAIL.pscreen = [MAT_ROW];
+/* a cinema screen: a stage across the front, black velour masking round a white perforated screen; the IMAX one taller (1.43:1), near the floor and gently curved */
+function cscreenGeo(group, W, D, H) {
+  const own = meshIn(group), imax = S.style === 'imax', velv = new THREE.MeshStandardMaterial({ color: 0x141416, roughness: 1 }), stage = new THREE.MeshStandardMaterial({ color: 0x1d1d20, roughness: 0.9 });
+  const sd = Math.min(1.2, D - 0.3), sb = imax ? 0.45 : 1.0, sh = H - sb - (imax ? 0.35 : 0.6), sw = Math.min(W - 0.8, sh * (imax ? 1.43 : 2.39)), zb = -D + 0.15, R = imax ? W * 3 : 0;
+  own(new THREE.BoxGeometry(W, sb, sd).translate(0, sb / 2, -sd / 2 - 0.05), stage); own(new THREE.BoxGeometry(W, 0.02, 0.06).translate(0, sb - 0.01, -0.03), new THREE.MeshStandardMaterial({ color: 0x2a2a2e, roughness: 0.6 })); // the stage, its nosing
+  for (let i = 0; i < Math.max(4, Math.round(W / 0.6)); i++) own(new THREE.BoxGeometry(0.06, 0.012, 0.012).translate(-W / 2 + (i + 0.5) * W / Math.max(4, Math.round(W / 0.6)), 0.08, 0.003), glowM(0x6aa0ff, 0.6)); // aisle lights along its foot
+  own(new THREE.BoxGeometry(W, H, 0.12).translate(0, H / 2, zb - 0.08), velv); // the masking wall
+  const seg = 48, g = new THREE.PlaneGeometry(sw, sh, imax ? seg : 1, 1), pa = g.attributes.position; // the screen: bent round a circle for IMAX
+  if (imax) for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), a = x / R; pa.setX(i, Math.sin(a) * R); pa.setZ(i, R * (1 - Math.cos(a))); }
+  g.computeVertexNormals(); g.translate(0, sb + sh / 2 + (imax ? 0.05 : 0.2), zb); own(g, new THREE.MeshStandardMaterial({ color: 0xf4f4f2, roughness: 0.85, emissive: 0xffffff, emissiveIntensity: 0.06 }));
+  const y0 = sb + (imax ? 0.05 : 0.2), y1 = y0 + sh, ex = imax ? Math.sin(sw / 2 / R) * R : sw / 2, ez = imax ? R * (1 - Math.cos(sw / 2 / R)) : 0;
+  for (const sx of [-1, 1]) { own(new THREE.BoxGeometry(0.35, H - sb, 0.06).translate(sx * (ex + 0.17), sb + (H - sb) / 2, zb + ez + 0.04), velv); } // side masking against its edges
+  own(new THREE.BoxGeometry(W, H - y1, 0.06).translate(0, y1 + (H - y1) / 2, zb + 0.03), velv); own(new THREE.BoxGeometry(W, y0 - sb, 0.06).translate(0, sb + (y0 - sb) / 2, zb + 0.03), velv); // top and bottom masking
+  if (!imax) for (const sx of [-1, 1]) { const cur = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, H - sb, 10, 1, false, 0, Math.PI).translate(0, (H - sb) / 2 + sb, 0), new THREE.MeshStandardMaterial({ color: 0x5a1418, roughness: 0.9 })); cur.position.set(sx * (W / 2 - 0.15), 0, zb + 0.12); cur.scale.set(1.5, 1, 0.6); group.add(cur); } // drawn curtains each side
+}
+DETAIL.cscreen = [];
+NEWK.add('cscreen'); NEWGEO.cscreen = cscreenGeo;
 
 /* a museum vitrine: a plinth (or a table case on legs), a glass box on it with thin seams, one piece on a small block inside, lit from above */
 function vitrineGeo(group, W, D, H) {
