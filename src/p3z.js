@@ -71,3 +71,130 @@ function contGeo(group, W, D, H) {
   group.userData.canopy = { set: (e) => doors.forEach(([g, s]) => { g.rotation.y = s * e * Math.PI * 0.62; }), dur: 2.4 }; // the doors swing open
 }
 NEWK.add('cont'); NEWGEO.cont = contGeo; DETAIL.cont = [];
+
+/* a car seen from behind, for loading the boot: the body as a side profile extruded across, the boot a real tub under a lid hinged at its front edge; sedan or SUV tailgate */
+function trunkGeo(group, W, D, H) {
+  const own = meshIn(group), suv = S.style === 'suv', m = mats.foam, L = D, k = H / (suv ? 1.7 : 1.45);
+  const dark = new THREE.MeshStandardMaterial({ color: 0x1d1f22, roughness: 0.6 }), glass = new THREE.MeshStandardMaterial({ color: 0x27323a, roughness: 0.08, metalness: 0.4 }), tl = new THREE.MeshStandardMaterial({ color: 0xb3121a, emissive: 0x6a0408, roughness: 0.3 }), carpet = new THREE.MeshStandardMaterial({ color: 0x2c2d30, roughness: 0.95 }), tyre = new THREE.MeshStandardMaterial({ color: 0x18191b, roughness: 0.85 }), rim = new THREE.MeshStandardMaterial({ color: 0xb4b8bc, metalness: 0.7, roughness: 0.3 });
+  const sill = (suv ? 0.76 : 0.72) * k, floor = sill - (suv ? 0.08 : 0.24) * k, tubL = (suv ? 1.0 : 0.95) * k, wall = 0.06;
+  const P = suv ? [[0, 0.3], [0, 0.76], [0.06, 1.05], [0.22, 1.62], [0.35, 1.68], [2.9, 1.7], [3.55, 1.12], [L / k - 0.15, 1.0], [L / k, 0.62], [L / k, 0.3]] : [[0, 0.3], [0, 0.72], [0.03, 0.95], [0.95, 1.0], [1.55, 1.42], [2.85, 1.45], [3.55, 1.0], [L / k - 0.15, 0.86], [L / k, 0.6], [L / k, 0.3]];
+  const pts = P.map(([u, y]) => [u * k, y * k]), hinge = suv ? pts[4] : pts[3];
+  const body = new THREE.Shape(); body.moveTo(pts[0][0], pts[0][1]); body.lineTo(0, sill); body.lineTo(wall, sill); body.lineTo(wall, floor); body.lineTo(tubL, floor); body.lineTo(hinge[0], hinge[1]); for (let i = suv ? 5 : 4; i < pts.length; i++) body.lineTo(pts[i][0], pts[i][1]); body.closePath(); // the body with the boot cut out of its top
+  const ext = (sh, w, x0) => new THREE.ExtrudeGeometry(sh, { depth: w, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 3, curveSegments: 2 }).rotateY(Math.PI / 2).translate(x0, 0, 0);
+  const toZ = (g) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i)); return g; };
+  // ExtrudeGeometry after rotateY(PI/2): shape x -> world -z, extrude z -> world x
+  own(toZ(ext(body, W - 0.08, -W / 2 + 0.04)), m);
+  const side = new THREE.Shape(); side.moveTo(0, sill - 0.02); side.lineTo(0, pts[1][1]); for (let i = 2; i <= (suv ? 4 : 3); i++) side.lineTo(pts[i][0], pts[i][1]); side.lineTo(tubL + 0.02, floor); side.lineTo(0, floor); side.closePath();
+  for (const s of [-1, 1]) own(ext(side, 0.03, s > 0 ? W / 2 - 0.07 : -W / 2 + 0.04), m); // the boot's side walls up to the body line
+  own(new THREE.BoxGeometry(W - 0.2, 0.012, tubL - wall - 0.02).translate(0, floor + 0.006, -(wall + tubL) / 2), carpet); // the boot floor carpet
+  own(new THREE.BoxGeometry(W - 0.2, 0.04, 0.05).translate(0, sill + 0.005, -wall / 2 - 0.01), new THREE.MeshStandardMaterial({ color: 0x55585c, metalness: 0.5, roughness: 0.4 })); // the sill scuff plate
+  // the glass: side windows along the cabin, windscreen, and (sedan) the rear window
+  const cab = suv ? [pts[4], pts[5], pts[6]] : [pts[4], pts[5], pts[6]], wy = (suv ? 1.12 : 1.02) * k;
+  for (const s of [-1, 1]) { const ws = new THREE.Shape(), a = suv ? [0.4 * k, wy] : [1.62 * k, wy]; ws.moveTo(a[0], a[1]); ws.lineTo(suv ? 0.42 * k : pts[4][0] + 0.08, (suv ? 1.6 : 1.38) * k); ws.lineTo(pts[5][0] - 0.06, (suv ? 1.62 : 1.4) * k); ws.lineTo(pts[6][0] - 0.12, wy + 0.02); ws.closePath();
+    own(new THREE.ShapeGeometry(ws).rotateY(s * Math.PI / 2).translate(s * (W / 2 + 0.031), 0, 0), glass); }
+  { const a = pts[5], b = pts[6], mz = -(a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, len = Math.hypot(b[0] - a[0], b[1] - a[1]); own(new THREE.PlaneGeometry(W - 0.3, len * 0.9).rotateX(-Math.atan2(a[1] - b[1], b[0] - a[0]) - Math.PI / 2 + Math.PI).translate(0, my + 0.03, mz), glass); } // the windscreen
+  for (const u of [suv ? 0.85 : 0.95, L / k - 1.0]) for (const s of [-1, 1]) { const z = -u * k; own(new THREE.CylinderGeometry(0.33, 0.33, 0.22, 32).rotateZ(Math.PI / 2).translate(s * (W / 2 - 0.1), 0.33, z), tyre); own(new THREE.CylinderGeometry(0.2, 0.2, 0.01, 24).rotateZ(Math.PI / 2).translate(s * (W / 2 + 0.012), 0.33, z), rim); } // the wheels
+  own(new RoundedBoxGeometry(W - 0.02, 0.2, 0.08, 3, 0.03).translate(0, 0.42, 0.0), m); own(new THREE.BoxGeometry(W - 0.4, 0.05, 0.03).translate(0, 0.33, 0.03), dark); // the rear bumper and its diffuser strip
+  const lid = new THREE.Group(); lid.position.set(0, hinge[1], -hinge[0]); group.add(lid); const lo = meshIn(lid);
+  const lp = [[0, sill + 0.01], ...pts.slice(1, (suv ? 4 : 3) + 1)], t = 0.035, ls = new THREE.Shape(); ls.moveTo(lp[0][0], lp[0][1]); lp.forEach(([u, y]) => ls.lineTo(u, y)); for (let i = lp.length - 1; i >= 0; i--) ls.lineTo(lp[i][0] + t, lp[i][1] - (i === 0 ? 0 : t)); ls.closePath(); // the lid: a shell following the body line
+  const lg = new THREE.ExtrudeGeometry(ls, { depth: W - 0.1, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 2 }).rotateY(Math.PI / 2).translate(-W / 2 + 0.05, -hinge[1], hinge[0]); lo(lg, m);
+  if (suv) { const a = pts[2], b = pts[3]; lo(new THREE.PlaneGeometry(W - 0.3, Math.hypot(b[0] - a[0], b[1] - a[1]) * 0.85).rotateX(-Math.atan2(b[0] - a[0], b[1] - a[1])).translate(0, (a[1] + b[1]) / 2 - hinge[1], -(a[0] + b[0]) / 2 + hinge[0] + 0.012), glass); } // the tailgate window
+  else { const a = pts[3], b = pts[4]; own(new THREE.PlaneGeometry(W - 0.3, Math.hypot(b[0] - a[0], b[1] - a[1]) * 0.9).rotateX(-Math.PI / 2 + Math.atan2(b[1] - a[1], b[0] - a[0])).translate(0, (a[1] + b[1]) / 2 + 0.035, -(a[0] + b[0]) / 2), glass); } // the sedan's rear window, fixed
+  for (const s of [-1, 1]) { lo(new RoundedBoxGeometry(0.32, suv ? 0.2 : 0.11, 0.05, 2, 0.015).translate(s * (W / 2 - 0.2), (suv ? 1.05 : 0.86) * k - hinge[1], hinge[0] + 0.03 * k + 0.015), tl); own(new RoundedBoxGeometry(0.16, suv ? 0.2 : 0.11, 0.05, 2, 0.015).translate(s * (W / 2 - 0.06), (suv ? 1.05 : 0.86) * k, 0.02 * k), tl); } // tail lights, split across the lid
+  lo(new THREE.BoxGeometry(0.52, 0.11, 0.008).translate(0, sill + 0.11 - hinge[1], hinge[0] + 0.015), new THREE.MeshStandardMaterial({ color: 0xf2f2ee, roughness: 0.6 })); // the number plate, blank
+  lo(new THREE.BoxGeometry(0.12, 0.02, 0.03).translate(0, sill + 0.2 - hinge[1], hinge[0] + 0.025), dark); // the release handle above it
+  group.userData.ctrlPt = new V3(0, sill + 0.2, 0.03);
+  group.userData.canopy = { set: (e) => { lid.rotation.x = -e * (suv ? 1.45 : 1.25); }, dur: 1.8 }; // Play opens the boot
+}
+NEWK.add('trunk'); NEWGEO.trunk = trunkGeo; DETAIL.trunk = [];
+
+/* an electric blanket: a quilted pad with the heating wire's channels, bound edges, a cord to a hand controller with a dial and a lamp */
+function eblGeo(group, W, D, H) {
+  const own = meshIn(group), m = mats.foam, t = Math.max(0.006, H);
+  own(new RoundedBoxGeometry(W, t, D, 2, t * 0.45).translate(0, t / 2, -D / 2), m);
+  const seam = new THREE.MeshStandardMaterial({ color: new THREE.Color(S.color || 0xe8622a).multiplyScalar(0.72), roughness: 0.9 });
+  for (let x = -W / 2 + 0.09; x < W / 2 - 0.05; x += 0.09) own(new THREE.BoxGeometry(0.003, 0.0008, D - 0.08).translate(x, t + 0.0003, -D / 2), seam); // the stitched channels the wire runs in
+  for (const z of [-0.025, -D + 0.025]) own(new THREE.BoxGeometry(W - 0.01, t * 1.15, 0.02).translate(0, t * 0.55, z), seam); for (const s of [-1, 1]) own(new THREE.BoxGeometry(0.02, t * 1.15, D - 0.01).translate(s * (W / 2 - 0.01), t * 0.55, -D / 2), seam); // the binding round the edge
+  own(new RoundedBoxGeometry(0.05, 0.016, 0.03, 2, 0.006).translate(W / 2 - 0.12, t + 0.007, -0.04), new THREE.MeshStandardMaterial({ color: 0xeeeeea, roughness: 0.5 })); // the connector on the pad
+  const pts = [[W / 2 - 0.12, t + 0.008, -0.025], [W / 2 - 0.05, 0.01, 0.12], [W / 2 + 0.05, 0.008, 0.28], [W / 2 + 0.12, 0.008, 0.32]].map(([x, y, z]) => new V3(x, y, z));
+  own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 30, 0.003, 6), new THREE.MeshStandardMaterial({ color: 0xeeeeea, roughness: 0.6 }));
+  const c = new V3(W / 2 + 0.16, 0.014, 0.34); own(new RoundedBoxGeometry(0.075, 0.028, 0.12, 3, 0.01).translate(c.x, c.y, c.z), new THREE.MeshStandardMaterial({ color: 0xf4f4f0, roughness: 0.45 })); // the controller
+  own(new THREE.CylinderGeometry(0.018, 0.018, 0.008, 24).translate(c.x, c.y + 0.016, c.z - 0.015), new THREE.MeshStandardMaterial({ color: 0x9aa0a6, roughness: 0.4 })); // its dial
+  own(new THREE.CylinderGeometry(0.004, 0.004, 0.002, 10).translate(c.x, c.y + 0.015, c.z + 0.035), glowM(0xff5a2a, 1.4)); // the lamp
+  group.userData.ctrlPt = new V3(c.x, c.y + 0.02, c.z - 0.015);
+}
+NEWK.add('ebl'); NEWGEO.ebl = eblGeo; DETAIL.ebl = [];
+
+/* nail polish: a thick glass bottle (round or square) with the lacquer showing through, a tall cap, the brush inside; or a tiered acrylic display with a row of colours */
+function nailBottle(o, x, z, sq, col, sc) {
+  const bw = 0.03 * sc, bh = 0.042 * sc, nk = 0.009 * sc, ch = 0.032 * sc, cr = 0.0085 * sc;
+  const glass = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transmission: 0.85, transparent: true, opacity: 0.35, roughness: 0.04, thickness: 0.004, ior: 1.5 });
+  const lac = new THREE.MeshStandardMaterial({ color: col, roughness: 0.18, metalness: 0.05 });
+  if (sq) { o(new RoundedBoxGeometry(bw, bh, bw, 3, 0.004 * sc).translate(x, bh / 2, z), glass); o(new RoundedBoxGeometry(bw - 0.006 * sc, bh * 0.8, bw - 0.006 * sc, 2, 0.002 * sc).translate(x, 0.004 * sc + bh * 0.4, z), lac); } // a heavy square bottle: thick base, the colour inside
+  else { o(new THREE.CylinderGeometry(bw / 2, bw / 2, bh, 32).translate(x, bh / 2, z), glass); o(new THREE.CylinderGeometry(bw / 2 - 0.003 * sc, bw / 2 - 0.003 * sc, bh * 0.8, 28).translate(x, 0.004 * sc + bh * 0.4, z), lac); }
+  o(new THREE.CylinderGeometry(nk * 0.6, nk * 0.6, 0.006 * sc, 16).translate(x, bh + 0.003 * sc, z), glass); // the neck
+  const cap = new THREE.MeshStandardMaterial({ color: 0x141416, roughness: 0.25 });
+  if (sq) o(new RoundedBoxGeometry(cr * 1.9, ch, cr * 1.9, 2, 0.002 * sc).translate(x, bh + 0.004 * sc + ch / 2, z), cap); else o(new THREE.CylinderGeometry(cr, cr, ch, 24).translate(x, bh + 0.004 * sc + ch / 2, z), cap); // the tall cap the brush hangs from
+  o(new THREE.CylinderGeometry(0.0012 * sc, 0.0012 * sc, bh * 0.75, 6).translate(x, bh * 0.55, z), new THREE.MeshStandardMaterial({ color: 0x222222 })); // the brush stem, seen through the glass
+}
+function nailGeo(group, W, D, H) {
+  const own = meshIn(group), sq = S.style === 'sq';
+  if (dv('nrow') !== 'row') { nailBottle(own, 0, -D / 2, sq, S.color || 0xd8323c, W / 0.03); return; }
+  const acr = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transmission: 0.9, transparent: true, opacity: 0.3, roughness: 0.05, thickness: 0.004 }), tiers = 3, tz = D / tiers, ty = H * 0.28;
+  const pal = [0xd8323c, 0xe8622a, 0xf2a7b8, 0xb5164f, 0x7a1f3d, 0xf4d6c6, 0xc9a0dc, 0x5b3e8c, 0x2f6bd8, 0x49a6a0, 0x2e7d4f, 0xe7c64a, 0x1a1a1c, 0xf4f4f0, 0xc0c4c8, 0x8a5a36];
+  let ci = 0; const n = Math.max(3, Math.floor((W - 0.02) / 0.038));
+  for (let t = 0; t < tiers; t++) { const y = t * ty, z = -D + (t + 0.5) * tz;
+    own(new THREE.BoxGeometry(W, 0.004, tz).translate(0, y + 0.002, -D + (t + 0.5) * tz - 0 + 0), acr); // the step
+    if (t) own(new THREE.BoxGeometry(W, ty, 0.004).translate(0, y - ty / 2 + 0.002, -D + t * tz), acr); // its riser
+    const g = new THREE.Group(); g.position.y = y + 0.004; group.add(g); const o = meshIn(g);
+    for (let i = 0; i < n; i++) nailBottle(o, -W / 2 + 0.01 + (i + 0.5) * ((W - 0.02) / n), -D + (tiers - 1 - t + 0.5) * tz, sq, pal[(ci++) % pal.length], 1); }
+  for (const s of [-1, 1]) { const sh = new THREE.Shape(); sh.moveTo(0, 0); for (let t = 0; t < tiers; t++) { sh.lineTo(t * tz, t * ty + 0.004); sh.lineTo((t + 1) * tz, t * ty + 0.004); } sh.lineTo(D, 0); sh.closePath();
+    own(new THREE.ExtrudeGeometry(sh, { depth: 0.004, bevelEnabled: false }).rotateY(Math.PI / 2).translate(s * W / 2 - (s > 0 ? 0.004 : 0), 0, 0), acr); } // the stepped side cheeks
+}
+NEWK.add('nail'); NEWGEO.nail = nailGeo; DETAIL.nail = [{ k: 'nrow', ko: '구성', en: 'Set', opts: [['one', '1개', 'One'], ['row', '진열대', 'Display']], def: 'one', apply: true }];
+
+/* a half-length mirror fixed to the wall: framed (or frameless with a bevelled edge), in five shapes, its middle at eye height; it shows you */
+function wmirrorGeo(group, W, D, H) {
+  const own = meshIn(group), form = dv('form') || S.style || 'rect', frameless = dv('wmf') === 'none', fm = frameMatOf(dv('fmat'), mats.foam), ft = frameless ? 0 : Math.min(0.03, W * 0.06), fd = Math.max(0.018, D);
+  if (!frameless) { own(new THREE.ExtrudeGeometry(fmirShape(form, W, H), { depth: fd - 0.006, bevelEnabled: false, curveSegments: 48 }).translate(0, 0, -fd), fm); // the frame's body against the wall
+    const lip = fmirShape(form, W, H), hp = new THREE.Path(fmirShape(form, W - 2 * ft, H - 2 * ft).getPoints(64).map((p) => new THREE.Vector2(p.x, p.y + ft))); lip.holes.push(hp);
+    own(new THREE.ExtrudeGeometry(lip, { depth: 0.006, bevelEnabled: true, bevelThickness: 0.0015, bevelSize: 0.0015, bevelSegments: 2, curveSegments: 48 }).translate(0, 0, -0.006), fm); }
+  else { own(new THREE.ExtrudeGeometry(fmirShape(form, W, H), { depth: 0.005, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.004, bevelSegments: 1, curveSegments: 48 }).translate(0, 0, -fd + 0.005), new THREE.MeshStandardMaterial({ color: 0xbfd0d4, roughness: 0.1, metalness: 0.3 })); // the bevelled glass edge
+    own(new THREE.ExtrudeGeometry(fmirShape(form, W * 0.6, H * 0.6), { depth: fd - 0.01, bevelEnabled: false, curveSegments: 24 }).translate(0, H * 0.2, -fd), new THREE.MeshStandardMaterial({ color: 0x55585c, roughness: 0.7 })); } // the mounting plate behind, standing it off the wall
+  const glass = planarMirror(new THREE.ShapeGeometry(fmirShape(form, W - 2 * ft + (frameless ? 0 : 0.004), H - 2 * ft + (frameless ? 0 : 0.004)), 64).translate(0, ft - (frameless ? 0 : 0.002), frameless ? 0.0015 : -0.004)); glass.userData.own = true; group.add(glass); // you, in it
+}
+NEWK.add('wmirror'); NEWGEO.wmirror = wmirrorGeo;
+DETAIL.wmirror = [{ k: 'form', ko: '거울 모양', en: 'Mirror shape', opts: [['rect', '사각', 'Rectangle'], ['round', '둥근 모서리', 'Rounded'], ['arch', '아치', 'Arch'], ['oval', '타원', 'Oval'], ['circle', '원형', 'Round']], def: 'rect', apply: true },
+  { k: 'wmf', ko: '프레임', en: 'Frame', opts: [['frame', '있음', 'Framed'], ['none', '프레임리스', 'Frameless']], def: 'frame', apply: true }];
+
+/* incense: a stick (a thin bamboo core, the coated part darker, the ember at its tip) laid in a long boat-shaped holder at an angle; one stick on its own; a slim boxed pack with a paper band */
+function incStick(o, len, col) {
+  const core = new THREE.MeshStandardMaterial({ color: 0xc89a5a, roughness: 0.7 }), coat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.95 });
+  const bare = len * 0.18; o(new THREE.CylinderGeometry(0.0007, 0.0007, bare, 6).translate(0, bare / 2, 0), core); // the bare bamboo end it stands on
+  o(new THREE.CylinderGeometry(0.0013, 0.0014, len - bare, 8).translate(0, bare + (len - bare) / 2, 0), coat); // the scented paste rolled on it
+  o(new THREE.SphereGeometry(0.0015, 8, 6).translate(0, len, 0), glowM(0xff5a1e, 2.2)); // the ember
+}
+function incGeo(group, W, D, H) {
+  const own = meshIn(group), st = S.style || 'holder', col = 0x2a2522;
+  if (st === 'stick') { const g = new THREE.Group(); g.position.set(0, 0, -D / 2); group.add(g); incStick(meshIn(g), H, col); return; }
+  if (st === 'box') { // a slim tuck box, kraft or the colour picked, a printed paper band round its middle, the stick ends showing through a window at the top
+    const kr = S.color ? Object.assign(mats.kraft.clone(), { color: new THREE.Color(S.color) }) : mats.kraft;
+    own(new RoundedBoxGeometry(W, H, D, 2, 0.0015).translate(0, H / 2, -D / 2), kr);
+    own(new THREE.BoxGeometry(W + 0.0008, H * 0.32, D + 0.0008).translate(0, H * 0.45, -D / 2), new THREE.MeshStandardMaterial({ color: 0xf1ebe0, roughness: 0.9 })); // the band
+    for (let i = 0; i < 3; i++) own(new THREE.BoxGeometry(W * (0.7 - i * 0.18), 0.003, 0.0006).translate(0, H * (0.52 - i * 0.05), 0.0009), new THREE.MeshStandardMaterial({ color: 0x3a3430, roughness: 0.9 })); // its print
+    own(new THREE.BoxGeometry(W * 0.6, 0.0006, D * 0.55).translate(0, H + 0.0003, -D / 2), new THREE.MeshStandardMaterial({ color: 0x2a2522, roughness: 0.9 })); // the sticks' ends seen through the top window
+    return; }
+  // the holder: a long shallow board, its ends swept up a little, a groove down the middle catching the ash, a hole at the low end holding the stick at an angle
+  const L = W, bw = D, bt = Math.min(0.014, H * 0.12), sh = new THREE.Shape(), r = bw * 0.45;
+  sh.moveTo(-L / 2 + r, -bw / 2); sh.lineTo(L / 2 - r, -bw / 2); sh.absarc(L / 2 - r, -bw / 2 + r, r, -Math.PI / 2, 0, false); sh.lineTo(L / 2, bw / 2 - r); sh.absarc(L / 2 - r, bw / 2 - r, r, 0, Math.PI / 2, false); sh.lineTo(-L / 2 + r, bw / 2); sh.absarc(-L / 2 + r, bw / 2 - r, r, Math.PI / 2, Math.PI, false); sh.lineTo(-L / 2, -bw / 2 + r); sh.absarc(-L / 2 + r, -bw / 2 + r, r, Math.PI, Math.PI * 1.5, false);
+  const g = new THREE.ExtrudeGeometry(sh, { depth: bt, bevelEnabled: true, bevelThickness: 0.0015, bevelSize: 0.0015, bevelSegments: 2, curveSegments: 10 }).rotateX(-Math.PI / 2).translate(0, 0.0015, -D / 2);
+  { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const u = Math.abs(p.getX(i)) / (L / 2); p.setY(i, p.getY(i) + Math.pow(Math.max(0, u - 0.6) / 0.4, 2) * bt * 0.9); } g.computeVertexNormals(); } // the ends swept up
+  own(g, mats.foam);
+  own(new THREE.BoxGeometry(L * 0.72, 0.0012, bw * 0.28).translate(0, bt + 0.0025, -D / 2), new THREE.MeshStandardMaterial({ color: new THREE.Color(S.color || 0xe8622a).multiplyScalar(0.62), roughness: 0.8 })); // the groove
+  const hx = -L / 2 + 0.018; own(new THREE.CylinderGeometry(0.0026, 0.0026, 0.0012, 16).translate(hx, bt + 0.0028, -D / 2), new THREE.MeshStandardMaterial({ color: 0xc9a227, metalness: 0.8, roughness: 0.3 })); // the brass eyelet the stick stands in
+  const sg = new THREE.Group(); sg.position.set(hx, bt + 0.002, -D / 2); sg.rotation.z = -(Math.PI / 2 - deg(22)); group.add(sg); incStick(meshIn(sg), Math.min(0.23, L * 0.9), col); // the stick, leaning along the holder
+  const smoke = new THREE.MeshBasicMaterial({ color: 0xdadada, transparent: true, opacity: 0.35, depthWrite: false }), tip = new V3(hx + Math.cos(deg(22)) * Math.min(0.23, L * 0.9), bt + 0.002 + Math.sin(deg(22)) * Math.min(0.23, L * 0.9), -D / 2), pts = [];
+  for (let i = 0; i <= 12; i++) { const t = i / 12; pts.push(new V3(tip.x + Math.sin(t * 7) * 0.006 * t, tip.y + t * 0.07, tip.z + Math.cos(t * 5) * 0.004 * t)); }
+  own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.0009, 5), smoke); // a thread of smoke
+}
+NEWK.add('inc'); NEWGEO.inc = incGeo; DETAIL.inc = [];

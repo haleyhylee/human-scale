@@ -378,6 +378,11 @@ function gameGeo(group, W, D, H) {
     for (let i = 0; i < 5; i++) { const a = deg(24 - i * 12), g = new THREE.Group(); g.position.set(0, 0.008, cz + 0.0008 * (i - 2) + 0.002); g.rotation.z = a; group.add(g); const m = meshIn(g); const face = (z, mat, flip) => { const sh = roundRect(cw, ch, 0.0035), geo = new THREE.ShapeGeometry(sh, 6), uv = geo.attributes.uv, ps = geo.attributes.position; for (let k = 0; k < ps.count; k++) uv.setXY(k, ps.getX(k) / cw + 0.5, ps.getY(k) / ch); if (flip) geo.rotateY(Math.PI); geo.translate(-cw * 0.28, ch / 2 - 0.006, z); m(geo, mat); }; face(0.00016, cardFaceMat(ranks[4 - i], suits[4 - i]), false); face(-0.00016, back, true); } // a card with its corners rounded (3.5 mm), face and back
     return;
   }
+  if (st === 'card1') { // one card, the ace of spades, face out
+    const cw = W, ch = H, t = 0.0004, sh = roundRect(cw, ch, 0.0035); own(new THREE.ExtrudeGeometry(sh, { depth: t, bevelEnabled: false, curveSegments: 6 }).translate(0, 0, cz - t / 2), wht);
+    const fg = new THREE.ShapeGeometry(sh, 6), uv = fg.attributes.uv, ps = fg.attributes.position; for (let k = 0; k < ps.count; k++) uv.setXY(k, ps.getX(k) / cw + 0.5, ps.getY(k) / ch);
+    own(fg.clone().translate(0, 0, cz + t / 2 + 0.0001), cardFaceMat('A', '♠')); own(fg.clone().rotateY(Math.PI).translate(0, 0, cz - t / 2 - 0.0001), cardBackMat()); return;
+  }
   if (st === 'cardsB') { // a tuck box: the deck inside, a flap tucked in at the top, the back design printed on it
     rb(W, H, D, 0, H / 2, cz, mats.foam, 0.0015); own(new THREE.PlaneGeometry(W - 0.008, H - 0.012).translate(0, H / 2, 0.0002), Object.assign(cardBackMat(), {})); own(new THREE.PlaneGeometry(W - 0.008, H - 0.012).rotateY(Math.PI).translate(0, H / 2, -D - 0.0002), cardFaceMat('A', '♠'));
     rb(W - 0.006, 0.0006, D * 0.9, 0, H - 0.0001, cz, mats.foam, 0.0003); own(new THREE.CircleGeometry(D * 0.35, 24, 0, Math.PI).translate(0, H - 0.01, 0.00025), wht); // the tuck flap's thumb notch

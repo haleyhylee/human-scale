@@ -530,7 +530,7 @@ DETAIL.bed = [{ k: 'bsize', ko: '크기', en: 'Size', opts: [['S', '싱글', 'Si
 
 DETAIL.fmirror = [{ k: 'stand', ko: '받침', en: 'Stand', opts: [['easel', '뒷다리', 'Back leg'], ['swing', '양쪽 기둥', 'Side posts']], def: 'easel', apply: true },
   { ...DR('tilt', '거울 각도 (0° = 수직, +는 위가 뒤로)', 'Mirror angle (0° upright, + leans back)', -15, 25, 8, 1, '°'), apply: true },
-  { k: 'form', ko: '거울 모양', en: 'Mirror shape', opts: [['rect', '사각', 'Rectangle'], ['round', '둥근 모서리', 'Rounded'], ['arch', '아치', 'Arch'], ['oval', '타원', 'Oval']], def: 'rect' },
+  { k: 'form', ko: '거울 모양', en: 'Mirror shape', opts: [['rect', '사각', 'Rectangle'], ['round', '둥근 모서리', 'Rounded'], ['arch', '아치', 'Arch'], ['oval', '타원', 'Oval'], ['circle', '원형', 'Round']], def: 'rect', apply: true },
   DR('ft', '프레임 폭', 'Frame width', 4, 80, 22), FRAME_ROW('solid')];
 DETAIL.tv = [{ k: 'stand', ko: '받침', en: 'Stand', opts: [['feet', '양쪽 다리', 'Feet'], ['pedestal', '가운데 받침', 'Pedestal'], ['none', '없음 (벽걸이)', 'None (wall)']], def: () => (S.place === 'wall' ? 'none' : 'feet'), apply: true, show: () => S.place !== 'wall' }, DR('bezel', '베젤 두께', 'Bezel', 2, 40, () => ((PRESETS[S.pkey] && PRESETS[S.pkey].diag) >= 98 ? 10 : 8))];
 const tvScreen = () => { const d = (PRESETS[S.pkey] && PRESETS[S.pkey].diag) || 65, b = (+dv('bezel') || 8), standH = dv('stand') === 'none' || S.place === 'wall' ? 0 : 70; return { d, sw: Math.round(d * 22.14), sh: Math.round(d * 12.45), b, standH }; }; // a 16:9 screen's own size (mm), its bezel, the stand under it
@@ -4964,6 +4964,7 @@ function fmirLay(W, H, tilt = +dv('tilt') || 0, stand = dv('stand')) { // where 
 }
 function fmirShape(form, w, h) {
   if (form === 'oval') { const s = new THREE.Shape(); s.absellipse(0, h / 2, w / 2, h / 2, 0, Math.PI * 2, false, 0); return s; }
+  if (form === 'circle') { const s = new THREE.Shape(), r = Math.min(w, h) / 2; s.absarc(0, h - r, r, 0, Math.PI * 2, false); return s; } // a round mirror, as wide as the frame, at the top
   if (form === 'arch') { const s = new THREE.Shape(), r = Math.min(w / 2, h / 2); s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(w / 2, h - r); s.absarc(0, h - r, r, 0, Math.PI, false); s.lineTo(-w / 2, 0); return s; }
   return roundRect(w, h, form === 'round' ? Math.min(0.12, w * 0.22, h * 0.22) : Math.min(0.004, w * 0.05));
 }
@@ -6505,8 +6506,8 @@ function handKind() {
   if (box && S.look === 'oral' && S.style === 'case') return 'palm';
   if (box && S.look === 'media') return 'palm';
   if (box && S.look === 'wallet') return S.style === 'card' ? 'palm' : 'clutch'; // a card wallet on the open palm; a bifold or a coin purse in the hand // a disc, a case, a tape, a floppy: laid on the open palm
-  if (box && S.look === 'game' && S.style === 'cardsH') return 'face'; // a hand of cards: held up in the palm, the faces to the eyes // a floss case: laid on the open palm
-  if (box && S.look === 'perfume') return 'palm'; // a perfume: stood on the open palm, shown, not hidden in a fist
+  if (box && S.look === 'game' && (S.style === 'cardsH' || S.style === 'card1')) return 'face'; // a hand of cards: held up in the palm, the faces to the eyes // a floss case: laid on the open palm
+  if (box && (S.look === 'perfume' || (S.look === 'nail' && dv('nrow') !== 'row'))) return 'palm'; // a perfume: stood on the open palm, shown, not hidden in a fist
   if (box && S.look === 'swimring') return P.W - 2 * P.D >= Math.max(S.A.chestW, S.A.hipW) + 0.01 ? 'tube' : 'box'; // too small to go on: carried in front on both palms // a swim ring or a buoy: worn round the waist, both hands holding it up from underneath
   if (box && S.look === 'pillow') return 'hug'; // a cushion: hugged to the chest // a parcel box: carried in both hands from underneath
   if (box && (S.look === 'tote' || S.look === 'hobo' || S.look === 'shopbag' || S.look === 'brief' || S.look === 'kbell' || S.look === 'iron' || S.look === 'trashbag' || S.look === 'jerry')) return 'hang';
