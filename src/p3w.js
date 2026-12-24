@@ -267,3 +267,57 @@ DETAIL.escal = [];
 
 NEWK.add('mgym'); NEWK.add('hack'); NEWK.add('tramp'); NEWK.add('escal');
 Object.assign(NEWGEO, { mgym: mgymGeo, hack: hackGeo, tramp: trampGeo, escal: escalGeo });
+
+/* an apartment's wall-mounted bin chute: a stainless panel set in the wall, the hopper door with its pull bar that tips out, a card reader and its
+   screen above, the label plate, a drip lip */
+function binwallGeo(group, W, D, H) {
+  const own = meshIn(group), rb = pRB(own), cz = -D / 2, ss = new THREE.MeshStandardMaterial({ color: 0xc8cbcf, metalness: 0.85, roughness: 0.28 }), dk = new THREE.MeshStandardMaterial({ color: 0x1b1c1e, roughness: 0.5 }), scr = glowM(0x2a7de1, 0.6);
+  rb(W, H, D, 0, H / 2, cz, mats.foam, 0.02); rb(W - 0.06, H - 0.06, 0.01, 0, H / 2, -0.004, ss, 0.006); // the housing and its stainless face
+  const dh = H * 0.42, dy = H * 0.3; rb(W - 0.16, dh, 0.03, 0, dy, 0.012, ss, 0.01); rb(W - 0.2, 0.006, 0.006, 0, dy + dh / 2 - 0.03, 0.03, dk, 0.002); // the hopper door, its seam
+  own(cylAt(new V3(-(W - 0.3) / 2, dy + dh / 2 - 0.06, 0.06), new V3((W - 0.3) / 2, dy + dh / 2 - 0.06, 0.06), 0.014, 0.014, 16), dk); for (const s of [-1, 1]) own(cylAt(new V3(s * (W - 0.3) / 2, dy + dh / 2 - 0.06, 0.028), new V3(s * (W - 0.3) / 2, dy + dh / 2 - 0.06, 0.06), 0.012, 0.012, 12), ss); // the pull bar on its posts
+  rb(W - 0.12, 0.02, 0.05, 0, dy - dh / 2 - 0.03, 0.02, ss, 0.006); // the drip lip
+  const ry = H * 0.78; rb(0.2, 0.26, 0.03, 0, ry, 0.012, dk, 0.012); own(new THREE.PlaneGeometry(0.14, 0.08).translate(0, ry + 0.06, 0.028), scr); own(new THREE.CircleGeometry(0.035, 24).translate(0, ry - 0.06, 0.028), new THREE.MeshStandardMaterial({ color: 0x3a3b3e, roughness: 0.4 })); // the card reader: its screen and tap pad
+  const lbl = texOnce('binwallLbl', 256, 64, (x, w, h) => { x.fillStyle = '#f4f4f2'; x.fillRect(0, 0, w, h); x.fillStyle = '#1c1d1f'; x.font = '700 28px Pretendard, Inter, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('일반쓰레기', w / 2, h / 2 + 2); });
+  own(new THREE.PlaneGeometry(W * 0.5, W * 0.125).translate(0, H * 0.9, 0.002), new THREE.MeshBasicMaterial({ map: lbl }));
+  group.userData.ctrlPt = new V3(0, dy + dh / 2 - 0.06, 0.075);
+}
+DETAIL.binwall = [];
+
+/* a toolbox: a moulded plastic box with a lid, its long carry handle folded on top, two latches, an organiser tray inset in the lid; or a
+   metal cantilever box, its two trays folded shut over the well, the handle bar across */
+function toolboxGeo(group, W, D, H) {
+  const own = meshIn(group), rb = pRB(own), cz = -D / 2, st = S.style || 'plastic', dk = new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.55 }), ss = new THREE.MeshStandardMaterial({ color: 0xc9ccd0, metalness: 0.85, roughness: 0.3 });
+  if (st === 'metal') { const b = H * 0.55; rb(W, b, D, 0, b / 2, cz, mats.foam, 0.01); for (const s of [-1, 1]) rb(W - 0.01, (H - b) * 0.42, D / 2 - 0.006, 0, b + (H - b) * 0.21, cz + s * D / 4, mats.foam, 0.008); // the well, the two trays folded shut
+    for (const s of [-1, 1]) { own(cylAt(new V3(s * (W / 2 - 0.02), b - 0.02, cz), new V3(s * (W / 2 - 0.02), H - 0.02, cz), 0.007, 0.007, 10), ss); } own(cylAt(new V3(-(W / 2 - 0.02), H - 0.02, cz), new V3(W / 2 - 0.02, H - 0.02, cz), 0.011, 0.011, 14), dk); // the handle bar across on its arms
+    for (const s of [-1, 1]) rb(0.03, 0.03, 0.012, s * W * 0.3, b - 0.02, 0.004, ss, 0.004); own(new THREE.BoxGeometry(W - 0.02, 0.003, 0.004).translate(0, b, 0.001), dk); return; } // the latches, the seam
+  const b = H * 0.62; rb(W, b, D, 0, b / 2, cz, mats.foam, 0.02); rb(W + 0.006, H - b, D + 0.006, 0, b + (H - b) / 2 - 0.002, cz, dk, 0.02); // the box and its lid
+  for (const s of [-1, 1]) for (let i = 0; i < 2; i++) rb(0.012, b * 0.7, 0.006, s * (W / 2 - 0.08 - i * 0.03), b * 0.5, 0.001, mats.foam, 0.003); // ribs on the front
+  for (const s of [-1, 1]) { rb(0.05, 0.06, 0.016, s * W * 0.32, b, 0.008, new THREE.MeshStandardMaterial({ color: 0xe9e9e6, roughness: 0.45 }), 0.006); } // the latches over the seam
+  rb(W * 0.7, 0.02, D * 0.4, 0, H + 0.008, cz, new THREE.MeshStandardMaterial({ color: 0x000000, transparent: true, opacity: 0.25, roughness: 0.1 }), 0.006); for (let i = 1; i < 4; i++) own(new THREE.BoxGeometry(0.003, 0.018, D * 0.38).translate(-W * 0.35 + i * W * 0.175, H + 0.008, cz), dk); // the clear organiser in the lid, its dividers
+  { const hy = H + 0.016, hz = cz + D * 0.32; own(cylAt(new V3(-W * 0.36, hy, hz), new V3(W * 0.36, hy, hz), 0.012, 0.012, 14), dk); for (const s of [-1, 1]) rb(0.03, 0.02, 0.05, s * W * 0.38, hy - 0.004, hz, dk, 0.006); } // the handle, folded flat on its pivots
+  group.userData.ctrlPt = new V3(0, H + 0.016, cz + D * 0.32);
+}
+DETAIL.toolbox = [];
+
+/* a first aid kit: a hard case with a carry handle and two latches, a white cross on its lid, a wall bracket slot on the back; open on Play is not needed */
+function firstaidGeo(group, W, D, H) {
+  const own = meshIn(group), rb = pRB(own), cz = -D / 2, wh = new THREE.MeshStandardMaterial({ color: 0xf6f6f4, roughness: 0.4 }), dk = new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.55 });
+  rb(W, H, D, 0, H / 2, cz, mats.foam, Math.min(0.025, D * 0.2)); own(new THREE.BoxGeometry(W + 0.002, 0.004, D + 0.002).translate(0, H * 0.5, cz), dk); // the case, its seam round the middle (it stands on its side, the lid facing you)
+  const c = Math.min(W, H) * 0.42, t = c * 0.32; rb(c, t, 0.004, 0, H * 0.55, 0.001, wh, 0.002); rb(t, c, 0.004, 0, H * 0.55, 0.001, wh, 0.002); // the white cross
+  for (const s of [-1, 1]) rb(0.03, 0.04, 0.012, s * W * 0.34, H * 0.5, 0.004, wh, 0.005); // the latches
+  own(new THREE.TorusGeometry(Math.min(0.05, W * 0.16), 0.008, 8, 20, Math.PI).translate(0, H + 0.004, cz), dk); for (const s of [-1, 1]) rb(0.02, 0.012, 0.03, s * Math.min(0.05, W * 0.16), H + 0.004, cz, dk, 0.004); // the carry handle on top
+  group.userData.ctrlPt = new V3(0, H + 0.04, cz);
+}
+DETAIL.firstaid = [];
+
+/* a traffic cone: a square black rubber base, the orange cone with reflective white collars, a hollow top */
+function tconeGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, bh = Math.max(0.02, H * 0.045), rb0 = Math.min(W, D) * 0.33, rt = Math.min(W, D) * 0.06, refl = new THREE.MeshStandardMaterial({ color: 0xf4f4f2, roughness: 0.25, metalness: 0.2 });
+  own(new RoundedBoxGeometry(W, bh, D, 2, Math.min(0.02, bh * 0.4)).translate(0, bh / 2, cz), new THREE.MeshStandardMaterial({ color: 0x1a1b1d, roughness: 0.9 })); // the base
+  const r = (y) => rb0 + (rt - rb0) * ((y - bh) / (H - bh)); own(lathe([[rb0 + 0.01, bh], [rb0, bh + 0.01], [rt, H], [rt - 0.008, H], [rb0 - 0.01, bh + 0.01]], 48).translate(0, 0, cz), mats.foam); // the cone, a hollow at the top
+  const bands = H > 0.6 ? [[0.42, 0.13], [0.65, 0.08]] : [[0.5, 0.15]]; for (const [u, w] of bands) { const y0 = bh + (H - bh) * u, y1 = y0 + H * w; own(lathe([[r(y0) + 0.002, y0], [r(y1) + 0.002, y1]], 48).translate(0, 0, cz), refl); } // the reflective collars
+}
+DETAIL.tcone = [];
+
+NEWK.add('binwall'); NEWK.add('toolbox'); NEWK.add('firstaid'); NEWK.add('tcone');
+Object.assign(NEWGEO, { binwall: binwallGeo, toolbox: toolboxGeo, firstaid: firstaidGeo, tcone: tconeGeo });
