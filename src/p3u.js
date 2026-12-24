@@ -2114,19 +2114,24 @@ function fmaskGeo(group, W, D, H) {
   const inside = (x, y, z) => { const f = fzv(x, y); if (f != null && z <= f) return true; if (y > -0.115) { const ax = jawX(y), bz = A.headD / 2 * 0.9; return (x / ax) ** 2 + ((z - zc0) / bz) ** 2 <= 1; } const ax = A.neckR || 0.05; return (x / (ax * 1.05)) ** 2 + (z / (ax * 1.1)) ** 2 <= 1; };
   const skinZ = (x, y) => { let z = 0.2; while (z > -0.1 && !inside(x, y, z)) z -= 0.001; return z; }; // the skin seen from the front
   const skinX = (y, z) => { let x = 0.13; while (x > 0 && !inside(x, y, z)) x -= 0.001; return x; }; // the skin seen from the side
-  const T = { kf: { yT: ey - 0.022, yS: [ey - 0.034, -0.058], zS: E.zf + 0.062, fold: 0.47, off: 0.02, pw: 2.8 }, sb: { yT: ey - 0.022, yS: [ey - 0.034, -0.056], zS: E.zf + 0.058, fold: 0.5, off: 0.011, pw: 1.45 }, dt: { yT: ey - 0.026, yS: [ey - 0.036, -0.056], zS: E.zf + 0.048, fold: 0.5, off: 0.009, pw: 2.6 } }[sty];
+  const T = { kf: { yT: ey - 0.022, yS: [ey - 0.034, -0.1], zS: E.zf + 0.062, fold: 0.47, off: 0.02, pw: 1.8 }, sb: { yT: ey - 0.022, yS: [ey - 0.034, -0.056], zS: E.zf + 0.058, fold: 0.5, off: 0.011, pw: 1.45 }, dt: { yT: ey - 0.026, yS: [ey - 0.036, -0.056], zS: E.zf + 0.048, fold: 0.5, off: 0.009, pw: 2.6 } }[sty];
   const yT = T.yT, yB = (sty === 'kf' ? -0.55 : -0.525) * hh, ym = yT + (yB - yT) * T.fold;
   // the centre line in profile (y, z) at v from 0 (top) to 1 (bottom), clear of the nose, the lips and the chin
   const prof = [], NP = 40; for (let k = 0; k <= NP; k++) { const y = yT + (yB - yT) * k / NP; prof.push([y, skinZ(0, y)]); }
   const zT = skinZ(0, yT) + 0.004, nose = Math.max(...prof.filter(([y]) => y > ym).map(([, z]) => z)), lips = Math.max(...prof.filter(([y]) => y <= ym && y > ym - 0.03).map(([, z]) => z)), chin = Math.max(...prof.filter(([y]) => y < ym - 0.03).map(([, z]) => z));
   let zM0 = Math.max(nose + ({ kf: 0.004, sb: 0.0, dt: -0.004 })[sty], lips + T.off); for (const [y, z] of prof) { const t = (yT - y) / (yT - ym); if (sty !== 'kf' && t >= 0.3 && t <= 1) zM0 = Math.max(zM0, zT + (z + 0.004 - zT) / t); } // the nose panel clears the tip of the nose
-  const zM = zM0, zB = chin - 0.022; // the fold just in front of the tip of the nose, a couple of centimetres off the lips; the lower edge tucked under the chin
+  const zM = zM0, zB = Math.max(chin - 0.022, skinZ(0, yB) + 0.006); // the fold just in front of the tip of the nose, a couple of centimetres off the lips; the lower edge tucked under the chin
   const nY = prof.filter(([y]) => y > ym).reduce((m, q) => (q[1] > m[1] ? q : m))[0], v1 = sty === 'kf' ? Math.min(0.42, Math.max(0.2, (yT - nY + 0.003) / (yT - yB))) : 0.33, v2 = 0.78, y1 = yT + (yB - yT) * v1, y2 = yT + (yB - yT) * v2, z1 = Math.max(nose + 0.003, skinZ(0, y1) + 0.006), z2 = Math.max(chin + 0.004, skinZ(0, y2) + 0.008), zBk = Math.max(skinZ(0, yB) + 0.008, chin - 0.016); // KF94: three panels, the middle one a near-upright front just clear of the nose and the chin
   const cen = (v) => { if (sty === 'kf') { const L = (a, b, t) => a + (b - a) * t; if (v <= v1) { const t = v / v1; return [L(yT, y1, t), L(zT, z1, t)]; } if (v <= v2) { const t = (v - v1) / (v2 - v1); return [L(y1, y2, t), L(z1, z2, t)]; } const t = (v - v2) / (1 - v2); return [L(y2, yB, t), L(z2, zBk, t)]; }
     const t = v, a = (1 - t) * (1 - t), b = 2 * t * (1 - t), c = t * t, zc = sty === 'sb' ? zM + 0.004 : zM + 0.002; return [a * yT + b * ym + c * yB, a * zT + b * zc + c * zB]; }; // the others a smooth curve
-  const sideY = (v) => T.yS[0] + (T.yS[1] - T.yS[0]) * v, side = (v) => { const y = sideY(v), z = T.zS - 0.012 * v; return [skinX(y, z) + 0.002, y, z]; };
+  const sideY = (v) => { if (sty !== 'kf') return T.yS[0] + (T.yS[1] - T.yS[0]) * v; const yC = -0.06, t = v / v2; return v <= v2 ? T.yS[0] + (yC - T.yS[0]) * Math.pow(t, 1.6) : yC + (T.yS[1] - yC) * (v - v2) / (1 - v2); }, side = (v) => { const y = sideY(v), z = T.zS - 0.012 * v; return [skinX(y, z) + 0.002, y, z]; };
   const NU = 40, NV = 36, pos = [], idx = [], P = [];
-  for (let j = 0; j <= NV; j++) { const v = j / NV, [cy, cz] = cen(v), [sx, sy, sz] = side(v);
+  const CEN = []; for (let j = 0; j <= NV; j++) CEN.push(cen(j / NV));
+  if (sty !== 'kf') { const req = CEN.map(([y]) => [y, skinZ(0, y) + 0.009]), H = []; for (const q of req) { while (H.length >= 2) { const [a1, b1] = H[H.length - 2], [a2, b2] = H[H.length - 1]; if ((a2 - a1) * (q[1] - b1) - (b2 - b1) * (q[0] - a1) <= 0) H.pop(); else break; } H.push(q); } // the convex hull over the face's profile (y falling, z forward): a curve that bows out, never in
+    const hz = (y) => { for (let i = 1; i < H.length; i++) if (y >= H[i][0]) { const t = (H[i - 1][0] - y) / Math.max(1e-6, H[i - 1][0] - H[i][0]); return H[i - 1][1] + (H[i][1] - H[i - 1][1]) * t; } return H[H.length - 1][1]; };
+    for (const q of CEN) q[1] = Math.max(q[1], hz(q[0])); } // the front line kept clear of the lips and the chin,
+  if (sty !== 'kf') for (let it = 0; it < 6; it++) { const c = CEN.map((q) => q[1]); for (let j = 1; j < NV; j++) CEN[j][1] = Math.max(c[j], (c[j - 1] + 2 * c[j] + c[j + 1]) / 4); } // then eased so it runs smooth, never dipping onto the face
+  for (let j = 0; j <= NV; j++) { const v = j / NV, [cy, cz] = CEN[j], [sx, sy, sz] = side(v);
     for (let i = 0; i <= NU; i++) { const u = (i / NU) * 2 - 1, a = Math.abs(u), x = u * sx * (sty === 'dt' ? 1 : Math.sin(a * Math.PI / 2) / Math.max(a, 1e-6) * a / Math.max(a, 1e-6) * a || 0), sh = 1 - Math.pow(a, T.pw);
       let X = sty === 'dt' ? u * sx : Math.sign(u) * sx * Math.sin(a * Math.PI / 2), Y = sy + (cy - sy) * (sty === 'dt' ? sh : (sty === 'kf' ? sh : 1 - Math.pow(a, 1.9 + 0.9 * (1 - v)))), Z = sz + (cz - sz) * sh; // the outline a rounded shield seen from the front
       if (sty === 'kf') Y += 0.004 * (1 - a * a) * (v < T.fold ? 0 : 0) ;
@@ -2146,7 +2151,7 @@ function fmaskGeo(group, W, D, H) {
   if (sty === 'sb') { line(col(NU / 2, 0, NV, 0.0008), 0.0008, edge); line(col(NU / 2, 0, NV, 0.0018), 0.0005, seam); for (const i of [3, NU - 3]) line(col(i, 0, NV, 0.0009), 0.0006, seam); } // the vertical seam down the front
   if (sty === 'dt') { for (const pp of [0.3, 0.5, 0.7]) line(row(Math.round(NV * pp), 0, NU, 0.0009), 0.0007, seam); for (const i of [2, NU - 2]) line(col(i, 0, NV, 0.0009), 0.0006, seam); line(row(2, 0, NU, 0.0009), 0.0006, seam); } // the pleat folds, the bound side edges and the top binding
   const loopM = new THREE.MeshStandardMaterial({ color: mats.foam.color.clone().lerp(new THREE.Color(0xffffff), 0.2), roughness: 0.9 }), ez = (E.zf + E.zb) / 2;
-  for (const s of [-1, 1]) { const i = s < 0 ? 0 : NU, t = at(i, 1, 0.001), b = at(i, NV - 1, 0.001);
+  for (const s of [-1, 1]) { const i = s < 0 ? 0 : NU, t = at(i, 1, 0.001), b = at(i, sty === 'kf' ? Math.round(NV * v2) : NV - 1, 0.001);
     line([t, new V3(s * (E.root + 0.003), E.top - 0.002, E.zf - 0.002), new V3(s * (E.root + 0.0035), E.top + 0.002, ez), new V3(s * (E.root + 0.002), E.top - 0.012, E.zb - 0.005), new V3(s * (E.root + 0.001), (E.top + E.bot) / 2 - 0.012, E.zb - 0.006), new V3(s * (E.root + 0.001), E.bot + 0.004, E.zb + 0.002), b], 0.0011, loopM); } // the ear loops, over the root of the ear and round behind it
 }
 DETAIL.fmask = [];
@@ -2176,7 +2181,11 @@ function stethGeo(group, W, D, H) {
   const own = meshIn(group), A = S.A || { neckR: 0.055, chestD: 0.2, H: 1.7 }, k = A.H / 1.7, gap = 0.004, tubeM = new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.55 }), chrome = steel;
   const topAt = (x, z) => { const p = torsoSkin(new V3(x, 0.3, z), new V3(x, -0.2, z)); return p ? p.y : null; }, frontAt = (x, y) => { const p = skinAt(x, y, 1); return p ? p.z : null; };
   const rx = A.neckR + 0.02, rz = A.neckR * 0.95 + 0.02, loop = [];
-  for (let i = 0; i <= 16; i++) { const a = Math.PI * (0.4 + (1.2 * i) / 16), x = rx * Math.sin(a), z = rz * Math.cos(a), ty = topAt(x, z); loop.push(new V3(x, (ty ?? 0) + gap + 0.004, z)); } // round the back of the neck
+  { const N = 16, rs = [], ds = []; for (let i = 0; i <= N; i++) { const a = Math.PI * (0.4 + (1.2 * i) / N), dx = Math.sin(a), dz = Math.cos(a), r0 = Math.hypot(rx * dx, rz * dz), ty0 = topAt(rx * dx, rz * dz) ?? 0, yh = ty0 + 0.012, hit = torsoSkin(new V3(dx * 0.25, yh, dz * 0.25), new V3(0, yh, 0)); ds.push([dx, dz]); rs.push(hit ? Math.min(r0, Math.hypot(hit.x, hit.z) + 0.0055) : null); }
+    const ok = rs.filter((r) => r != null), rm = ok.length ? ok.reduce((m, r) => Math.max(m, r), 0) : null; for (let i = 0; i <= N; i++) if (rs[i] == null) rs[i] = rm ?? Math.hypot(rx * ds[i][0], rz * ds[i][1]);
+    for (let it = 0; it < 4; it++) { const c = rs.slice(); for (let i = 1; i < N; i++) rs[i] = Math.max(c[i], (c[i - 1] + 2 * c[i] + c[i + 1]) / 4); } // smoothed, never pulled inside the neck
+    const ys = rs.map((r, i) => (topAt(ds[i][0] * r, ds[i][1] * r) ?? 0) + 0.005); for (let it = 0; it < 3; it++) { const c = ys.slice(); for (let i = 1; i < N; i++) ys[i] = Math.max(c[i], (c[i - 1] + 2 * c[i] + c[i + 1]) / 4); }
+    for (let i = 0; i <= N; i++) loop.push(new V3(ds[i][0] * rs[i], ys[i], ds[i][1] * rs[i])); } // round the back of the neck, against it at its base, lying on the shoulders
   const down = (P, M) => { const out = []; for (let i = 1; i <= 24; i++) { const t = i / 24, p = P.clone().lerp(M, t), f = frontAt(p.x, p.y); if (f != null && (p.z < f + gap || p.y < P.y - 0.03)) p.z = f + gap; if (i < 5) { const ty = topAt(p.x, p.z); if (ty != null && p.y < ty + gap) p.y = ty + gap; } out.push(p); } return out; }; // over the shoulder, then hanging down the chest
   const L = loop[0], R = loop[loop.length - 1], cpY = -0.22 * k, hsY = -0.13 * k, mL = new V3(L.x * 1.05, cpY, 0), mR = new V3(R.x * 1.1, hsY, 0);
   { const f = frontAt(mL.x, mL.y); mL.z = (f ?? A.chestD * 0.6) + gap; const g = frontAt(mR.x, mR.y); mR.z = (g ?? A.chestD * 0.6) + gap; }
