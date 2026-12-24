@@ -721,6 +721,7 @@ function retrieverGeo(group, W, D, H) {
 }
 function animalGeo(group, W, D, H) {
   if (S.style === 'retriever') return retrieverGeo(group, W, D, H);
+  if (typeof QUADS !== 'undefined' && QUADS[S.style]) return quadGeo(group, W, D, H, QUADS[S.style]);
   const own = meshIn(group), A = ANIMALS[S.style] || ANIMALS.jindo, cz = -D / 2 - 0.18, fl = A.fluff || 1, V = V3;
   if (A.bird) return birdGeo(group, W, D, H, A);
   const black = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.35 }), fur = new THREE.MeshStandardMaterial({ color: A.c, roughness: 0.85 });
