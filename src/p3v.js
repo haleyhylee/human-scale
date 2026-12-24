@@ -520,3 +520,71 @@ function saxGeo(group, W, D, H) {
   } else { sg.rotation.z = Math.PI / 2; sg.position.set(-0.1, 0.62, 0); } // no player: stood up, the mouthpiece at the top
 }
 NEWK.add('sax'); NEWGEO.sax = saxGeo; DETAIL.sax = [];
+
+/* a concert pedal harp (about 1.85 m, 47 strings) played seated on a harp stool: tipped back off its front feet onto the soundbox's top against the player's right shoulder, the
+   soundbox between the knees, the strings in a plane just to the right of the head; both hands pluck at chest height, the left from the left of the strings, the right from the
+   right, palms toward them, the fingers curled down onto them and the thumbs up. Built standing upright with x forward (from the soundbox toward the column), y up, z to the player's right;
+   its origin the base's back edge on the floor, the pivot it tips back on */
+const HARP = { zs: 0.12, seat: 0.56, hip: -0.06, fx: { L: 0.22, R: 0.2 }, fz: 0.36, tc: 0.985, F0: [0.27, 0.1], T0: [-0.55, 1.47], col: 0.41, n: 47, hand: { L: [17, 0.4], R: [27, 0.45] } };
+const harpSit = () => S.source === 'box' && S.look === 'harp' && S.mode === 'use' && S.place === 'floor';
+const harpNeckLo = (() => { const c = new THREE.CatmullRomCurve3([[-0.64, 1.43], [-0.5, 1.5], [-0.3, 1.53], [-0.1, 1.5], [0.1, 1.47], [0.27, 1.53], [0.4, 1.66]].map(([x, y]) => new V3(x, y, 0))).getPoints(120); return (x) => { for (let i = 1; i < c.length; i++) if (c[i].x >= x) { const a = c[i - 1], b = c[i], t = (x - a.x) / Math.max(1e-6, b.x - a.x); return a.y + (b.y - a.y) * t; } return c[c.length - 1].y; }; })();
+function harpAxes() { const F0 = new V3(HARP.F0[0], HARP.F0[1], 0), T0 = new V3(HARP.T0[0], HARP.T0[1], 0), L = T0.distanceTo(F0), a = T0.clone().sub(F0).normalize(), nf = new V3(a.y, -a.x, 0); return { F0, T0, L, a, nf, w: (t) => 0.42 - 0.3 * t, dp: (t) => 0.3 - 0.21 * t }; } // the soundbox's foot and top, its axis, the soundboard's facing; its width and depth behind the board along it
+function harpFrame() {
+  const P0 = crossBody(), k = S.scale || 1, H = harpAxes(), t = HARP.tc, C = H.F0.clone().addScaledVector(H.a, H.L * t).addScaledVector(H.nf, -H.dp(t)), sh = P0.shR;
+  const Y = sh.y - 0.03 * k, R = Math.hypot(C.x, C.y), ph = Math.atan2(C.x, C.y), th = ph + Math.acos(clamp(Y / R, -1, 1)), s = Math.sin(th), c = Math.cos(th); // tipped back until that point of the soundbox's back is at the shoulder's height
+  const d = new V3(0, s, c), yv = new V3(0, c, -s), n = new V3(-1, 0, 0), O = new V3(sh.x * 0.72, 0, 0); O.z = sh.z + 0.085 * k - (C.x * c - C.y * s); // and its back on the front of the shoulder
+  return { d, yv, n, O, k, hz: (HARP.zs + HARP.hip) * k, th, P0 };
+}
+function harpGeo(group, W, D, H0) {
+  const hg = new THREE.Group(); group.add(hg); const own = meshIn(hg), body = mats.foam, board = mats.foam.clone(); board.color = mats.foam.color.clone().lerp(new THREE.Color(0xffffff), 0.18); board.roughness = 0.5;
+  const gold = new THREE.MeshStandardMaterial({ color: 0xc9a24a, metalness: 0.8, roughness: 0.28, envMap: mats.metal.envMap || null }), dark = new THREE.MeshStandardMaterial({ color: 0x1d1d20, roughness: 0.6 }), steelM = steel;
+  const A = harpAxes(), { F0, T0, L, a, nf } = A;
+  { // the base: a rounded plinth on four feet, the pedal slots each side of the soundbox's foot, seven brass pedals out toward the player's feet (three left, four right)
+    own(new RoundedBoxGeometry(0.5, 0.085, 0.34, 4, 0.03).translate(0.25, 0.058, 0), body); own(new RoundedBoxGeometry(0.46, 0.012, 0.3, 2, 0.005).translate(0.25, 0.106, 0), board);
+    for (const [x, z] of [[0.03, -0.14], [0.03, 0.14], [0.47, -0.14], [0.47, 0.14]]) own(new THREE.CylinderGeometry(0.018, 0.022, 0.016, 14).translate(x, 0.008, z), dark);
+    [-0.15, -0.11, -0.07, 0.04, 0.08, 0.12, 0.16].forEach((z) => { own(new THREE.BoxGeometry(0.11, 0.012, 0.016).translate(-0.035, 0.052, z), gold); own(new THREE.BoxGeometry(0.03, 0.018, 0.02).translate(-0.085, 0.052, z), gold); own(new THREE.BoxGeometry(0.02, 0.04, 0.006).translate(0.012, 0.062, z), dark); }); // the pedals and their notches
+  }
+  { // the soundbox: a flat soundboard facing the column over a round back, tapering from the foot to the top; a centre strip down the board that the strings come out of
+    const M = 18, NS = 40, pos = [], idx = [], ring = (t) => { const c = F0.clone().addScaledVector(a, L * t), w = A.w(t) / 2, dd = A.dp(t), out = []; for (let j = 0; j <= M; j++) { const f = Math.PI * j / M; out.push(c.clone().add(new V3(0, 0, -w * Math.cos(f))).addScaledVector(nf, -dd * Math.sin(f))); } return out; };
+    for (let i = 0; i <= NS; i++) for (const p of ring(i / NS)) pos.push(p.x, p.y, p.z);
+    for (let i = 0; i < NS; i++) for (let j = 0; j < M; j++) { const q = i * (M + 1) + j; idx.push(q, q + M + 1, q + 1, q + 1, q + M + 1, q + M + 2); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); own(g, body).material.side = THREE.DoubleSide;
+    const bp = [], bi = []; for (let i = 0; i <= NS; i++) { const t = i / NS, c = F0.clone().addScaledVector(a, L * t), w = A.w(t) / 2; for (const z of [-w, w]) bp.push(c.x, c.y, z); } for (let i = 0; i < NS; i++) { const q = i * 2; bi.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); }
+    const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(bp, 3)); bg.setIndex(bi); bg.computeVertexNormals(); const bm = own(bg, board); bm.material = board.clone(); bm.material.side = THREE.DoubleSide; // the soundboard
+    own(new THREE.BoxGeometry(L * 0.92, 0.008, 0.03).rotateZ(Math.atan2(a.y, a.x)).translate(...F0.clone().addScaledVector(a, L * 0.5).addScaledVector(nf, 0.004).toArray()), body); // the centre strip
+    for (const t of [0, 1]) { const r = ring(t), c = F0.clone().addScaledVector(a, L * t); const cp = [c.x, c.y, c.z]; r.forEach((p) => cp.push(p.x, p.y, p.z)); const ci = []; for (let j = 1; j <= M; j++) ci.push(0, j, j + 1); const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.Float32BufferAttribute(cp, 3)); cg.setIndex(ci); cg.computeVertexNormals(); own(cg, body).material.side = THREE.DoubleSide; } // its ends closed
+    for (const t of [0.25, 0.5, 0.75]) { const c = F0.clone().addScaledVector(a, L * t).addScaledVector(nf, -A.dp(t) * 0.6); own(new THREE.TorusGeometry(A.dp(t) * 0.2, 0.004, 6, 24).rotateY(Math.PI / 2).translate(0, 0, 0).translate(c.x, c.y, 0).applyMatrix4(new THREE.Matrix4()), dark).visible = false; } // (sound holes are on the back: left plain)
+  }
+  { // the column: fluted, from the base up to a carved crown, gilt bands at both ends
+    const cx = HARP.col, y0 = 0.11, y1 = 1.62; const fl = new THREE.CylinderGeometry(0.042, 0.048, y1 - y0, 24, 1).translate(cx, (y0 + y1) / 2, 0); own(fl, body);
+    for (let i = 0; i < 12; i++) { const f = (i / 12) * Math.PI * 2; own(new THREE.CylinderGeometry(0.004, 0.004, (y1 - y0) * 0.86, 5).translate(cx + 0.045 * Math.cos(f), (y0 + y1) / 2, 0.045 * Math.sin(f)), board); } // the flutes
+    own(new THREE.CylinderGeometry(0.06, 0.07, 0.05, 24).translate(cx, y0 + 0.025, 0), body); own(new THREE.TorusGeometry(0.05, 0.006, 8, 24).rotateX(Math.PI / 2).translate(cx, y0 + 0.055, 0), gold);
+    const cp = [[0.044, 0], [0.055, 0.02], [0.05, 0.04], [0.065, 0.07], [0.078, 0.12], [0.07, 0.17], [0.05, 0.2], [0.028, 0.215], [0, 0.22]].map(([r, h]) => new THREE.Vector2(r, h)); own(new THREE.LatheGeometry(cp, 28).translate(cx, y1, 0), body); // the crown
+    own(new THREE.TorusGeometry(0.046, 0.006, 8, 24).rotateX(Math.PI / 2).translate(cx, y1 + 0.004, 0), gold); own(new THREE.TorusGeometry(0.074, 0.005, 8, 24).rotateX(Math.PI / 2).translate(cx, y1 + 0.12, 0), gold);
+  }
+  { // the neck: the harmonic curve from the soundbox's top to the crown, deeper at the ends, its underside following where the strings end
+    const xs = []; for (let x = -0.66; x <= HARP.col + 0.001; x += 0.02) xs.push(x); const hgt = (x) => 0.1 + 0.05 * Math.exp(-Math.pow((x + 0.6) / 0.08, 2)) + 0.06 * Math.exp(-Math.pow((x - HARP.col) / 0.1, 2));
+    const sh = new THREE.Shape(); xs.forEach((x, i) => { const y = harpNeckLo(x) - 0.012; if (i) sh.lineTo(x, y); else sh.moveTo(x, y); }); [...xs].reverse().forEach((x) => sh.lineTo(x, harpNeckLo(x) - 0.012 + hgt(x))); sh.closePath();
+    own(new THREE.ExtrudeGeometry(sh, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 3, curveSegments: 4 }).translate(0, 0, -0.025), body);
+  }
+  { // the strings: 47, plumb from the board's strip to the neck; red Cs, dark Fs, the lowest wound in steel; on the neck a tuning pin on the left and a brass disc on the right of each
+    const nylon = new THREE.MeshStandardMaterial({ color: 0xf1ebdc, roughness: 0.4 }), red = new THREE.MeshStandardMaterial({ color: 0xb02a25, roughness: 0.45 }), blue = new THREE.MeshStandardMaterial({ color: 0x23324a, roughness: 0.45 });
+    for (let i = 0; i < HARP.n; i++) { const t = 0.05 + 0.9 * i / (HARP.n - 1), b = F0.clone().addScaledVector(a, L * t).addScaledVector(nf, 0.008), top = harpNeckLo(b.x) - 0.014, nn = HARP.n - 1 - i, wound = i < 12, mat = wound ? steelM : nn % 7 === 0 ? red : nn % 7 === 3 ? blue : nylon, r = wound ? 0.0011 + 0.0006 * (12 - i) / 12 : 0.0007 + 0.0004 * (1 - i / HARP.n);
+      if (top - b.y < 0.03) continue; own(new THREE.CylinderGeometry(r, r, top - b.y, 5).translate(b.x, (b.y + top) / 2, 0), mat);
+      own(new THREE.CylinderGeometry(0.0022, 0.0022, 0.024, 6).rotateX(Math.PI / 2).translate(b.x, top + 0.03, -0.045), steelM); own(new THREE.CylinderGeometry(0.0055, 0.0055, 0.003, 12).rotateX(Math.PI / 2).translate(b.x, top + 0.006, 0.034), gold); }
+  }
+  const F = S.A && R && R.head && R.torso && harpSit() ? harpFrame() : null;
+  if (F) { const { G, Dv } = bowedPlace(hg, F), s = Math.sin(F.th), c = Math.cos(F.th), P0 = F.P0, k = F.k;
+    const onStr = (i, f) => { const t = 0.05 + 0.9 * i / (HARP.n - 1), b = F0.clone().addScaledVector(a, L * t).addScaledVector(nf, 0.008), top = harpNeckLo(b.x) - 0.014; return [b.x, b.y + (top - b.y) * f]; }; // a point on string i, f of the way up it
+    const [xl, yl] = onStr(HARP.hand.L[0], HARP.hand.L[1]), [xr, yr] = onStr(HARP.hand.R[0], HARP.hand.R[1]);
+    group.userData.inst = { bow: true,
+      L: { p: G(xl, yl, 0), ax: Dv(1, 0.35, 0), r: 0.004, n: Dv(0, 0, 1), fy: Dv(0, 1, 0), curl: [45, 70, 45], cx: 0.016, cy: 0.62, tp: G(xl + 0.01, yl + 0.06, -0.012), away: new V3(0.2, 0.9, 0.2), pole: new V3(0.9, -0.6, 0.1) },
+      R: { p: G(xr, yr, 0), ax: Dv(1, 0.35, 0), r: 0.004, n: Dv(0, 0, -1), fy: Dv(0, 1, 0), curl: [45, 70, 45], cx: 0.016, cy: 0.62, tp: G(xr + 0.01, yr + 0.06, 0.012), away: new V3(-0.2, 0.9, 0.2), pole: new V3(-0.9, -0.6, 0.1) } };
+  } else { hg.position.set(0, 0, 0.25); hg.rotation.y = Math.PI / 2; } // no player: stood upright, the strings side-on
+  { // the harp stool (off in the thumbnail): a round padded seat on a column and a cross base
+    const zs = HARP.zs, st = HARP.seat, fab = new THREE.MeshStandardMaterial({ color: 0x232326, roughness: 0.95 }), fr = new THREE.MeshStandardMaterial({ color: 0x1d1d20, metalness: 0.4, roughness: 0.45 }), cg0 = meshIn(group), cg = (g, m) => { const mm = cg0(g, m); mm.userData.onBody = true; return mm; };
+    cg(new THREE.CylinderGeometry(0.19, 0.19, 0.07, 32).translate(0, st - 0.035, zs), fab); cg(new THREE.TorusGeometry(0.19, 0.012, 8, 32).rotateX(Math.PI / 2).translate(0, st - 0.035, zs), fab);
+    cg(new THREE.CylinderGeometry(0.03, 0.03, st - 0.12, 16).translate(0, (st - 0.07 + 0.05) / 2, zs), fr); for (let i = 0; i < 4; i++) { const f = Math.PI / 4 + i * Math.PI / 2; cg(cylAt(new V3(0, 0.05, zs), new V3(0.24 * Math.cos(f), 0.02, zs + 0.24 * Math.sin(f)), 0.014), fr); cg(new THREE.CylinderGeometry(0.018, 0.018, 0.02, 12).translate(0.24 * Math.cos(f), 0.01, zs + 0.24 * Math.sin(f)), fab); }
+  }
+}
+NEWK.add('harp'); NEWGEO.harp = harpGeo; DETAIL.harp = [];
