@@ -252,7 +252,7 @@ const PRESETS = {
   wheelie360: { name: '바퀴 쓰레기통 360L', en: 'Wheelie bin 360 L', shape: 'box', look: 'bin', style: 'wheelie', w: 600, d: 880, h: 1100, place: 'floor', face: 'front', ctrl: 1070, action: 'press', noHand: true },
   hoodbin: { name: '공원 쓰레기통 (후드형)', en: 'Park bin with hood', shape: 'box', look: 'bin', style: 'hoodbin', w: 520, d: 520, h: 1000, place: 'floor', face: 'front', ctrl: 1015, action: 'press', noHand: true },
   swingbin: { name: '스윙 뚜껑 쓰레기통 (원통)', en: 'Swing-top bin (round)', shape: 'box', look: 'bin', style: 'swingbin', w: 300, d: 300, h: 720, place: 'floor', face: 'front', ctrl: 715, action: 'press', noHand: true },
-  binwall: { name: '빈슈트 투입구 (벽 매립형)', en: 'Bin chute inlet (built into the wall)', shape: 'box', look: 'binwall', w: 600, d: 40, h: 900, place: 'wall', face: 'front', ctrl: 1050, action: 'press', mid: 1000, noHand: true },
+  binwall: { name: '빈슈트 투입구 (벽 매립형)', en: 'Bin chute inlet (built into the wall)', shape: 'box', look: 'binwall', w: 590, d: 40, h: 750, place: 'wall', face: 'front', ctrl: 1240, action: 'press', mid: 1195, noHand: true },
   toolboxP: { name: '공구상자 (플라스틱)', en: 'Toolbox (plastic)', shape: 'box', look: 'toolbox', style: 'plastic', w: 460, d: 240, h: 230, place: 'floor', face: 'top', ctrl: 250, action: 'press', noCtrl: true, noHand: true },
   toolboxM: { name: '공구상자 (철제 2단)', en: 'Toolbox (metal cantilever)', shape: 'box', look: 'toolbox', style: 'metal', w: 450, d: 200, h: 205, place: 'floor', face: 'top', ctrl: 230, action: 'press', noCtrl: true, noHand: true },
   firstaid: { name: '구급상자 (공구함형)', en: 'First aid box (cantilever trays)', shape: 'box', look: 'firstaid', style: 'tray', w: 340, d: 195, h: 170, place: 'table', face: 'front', ctrl: 0, action: 'press', noCtrl: true, noHand: true }, // Play: the latch, the lid, the trays rising
@@ -325,8 +325,8 @@ const PRESETS = {
   stroller: { name: '유모차', en: 'Stroller', shape: 'box', look: 'stroller', w: 560, d: 860, h: 1060, place: 'floor', face: 'top', ctrl: 1000, action: 'press', noHand: true }, // pushed with both hands on its bar; the bar's height (the control) set to suit
   trolley: { name: '수납 트롤리', en: 'Storage trolley', shape: 'box', look: 'trolley', w: 450, d: 350, h: 800, place: 'floor', face: 'top', ctrl: 860, action: 'press', noHand: true }, // tiers of trays on castors, pushed by a bar at the back
   dish: { name: '접시', en: 'Plate', shape: 'box', look: 'bowl', w: 250, d: 250, h: 25, place: 'table', face: 'top', ctrl: 30, action: 'press', posture: 'sit', prop: true, noCtrl: true }, // a rice bowl, a soup bowl or a shallow bowl, S/M/L
-  cupnS: { name: '컵라면 작은컵', en: 'Cup noodles, small', shape: 'box', look: 'cupnoodle', w: 78, d: 78, h: 96, place: 'table', face: 'top', ctrl: 30, action: 'press', posture: 'sit', prop: true, noCtrl: true }, // a small instant-noodle cup (about 65 g)
-  cupnL: { name: '컵라면 큰컵', en: 'Cup noodles, large', shape: 'box', look: 'cupnoodle', w: 117, d: 117, h: 103, place: 'table', face: 'top', ctrl: 30, action: 'press', posture: 'sit', prop: true, noCtrl: true }, // a large cup (about 110 g)
+  cupnS: { name: '컵라면 작은컵', en: 'Cup noodles, small', shape: 'box', look: 'cupnoodle', w: 100, d: 100, h: 110, place: 'table', face: 'top', ctrl: 30, action: 'press', posture: 'sit', prop: true, noCtrl: true }, // a small instant-noodle cup (about 65 g)
+  cupnL: { name: '컵라면 큰컵', en: 'Cup noodles, large', shape: 'box', look: 'cupnoodle', w: 143, d: 143, h: 112, place: 'table', face: 'top', ctrl: 30, action: 'press', posture: 'sit', prop: true, noCtrl: true }, // a large cup (about 110 g)
   bowl: { name: '그릇', en: 'Bowl', shape: 'box', look: 'bowl', w: 115, d: 115, h: 65, place: 'table', face: 'top', ctrl: 30, action: 'press', posture: 'sit', prop: true, noCtrl: true }, // a rice bowl, a soup bowl or a shallow bowl, S/M/L
   jar: { name: '유리병', en: 'Glass jar', shape: 'box', look: 'jar', w: 80, d: 80, h: 130, place: 'hand', face: 'front', ctrl: 60, action: 'press', noCtrl: true }, // a glass jar with a screw metal lid, 250/500/1000 ml
   washer: { name: '드럼 세탁기', en: 'Front-load washer', shape: 'box', look: 'washer', w: 600, d: 650, h: 850, place: 'floor', face: 'front', ctrl: 800, action: 'press', noHand: true }, // a round glass door, the dial up on the front
@@ -650,9 +650,9 @@ const PRESETS = {
   bgbox: { name: '보드게임 박스', en: 'Board game box', shape: 'box', look: 'game', style: 'box', w: 300, d: 300, h: 75, place: 'table', face: 'top', ctrl: 0, action: 'press', noCtrl: true, noHand: true, posture: 'sit' },
   bgboard: { name: '보드게임 (펼친 판)', en: 'Board game, spread out', shape: 'box', look: 'game', style: 'board', w: 510, d: 510, h: 20, place: 'table', face: 'top', ctrl: 0, action: 'press', noCtrl: true, noHand: true, posture: 'sit' },
   album: { name: '앨범 (포토북)', en: 'Music album (photobook)', shape: 'box', look: 'media', style: 'album', w: 190, d: 250, h: 30, place: 'table', face: 'top', ctrl: 0, action: 'press', noCtrl: true, noHand: true },
-  cdJewel: { name: 'CD 케이스', en: 'CD jewel case', shape: 'box', look: 'media', style: 'jewel', w: 142, d: 125, h: 10, place: 'hand', face: 'top', ctrl: 0, action: 'press', noCtrl: true },
-  cdDisc: { name: 'CD', en: 'CD', shape: 'box', look: 'media', style: 'cd', w: 120, d: 120, h: 1.2, place: 'hand', face: 'top', ctrl: 0, action: 'press', noCtrl: true },
-  cdMini: { name: '미니 CD (8cm)', en: 'Mini CD (8 cm)', shape: 'box', look: 'media', style: 'mini', w: 80, d: 80, h: 1.2, place: 'hand', face: 'top', ctrl: 0, action: 'press', noCtrl: true },
+  cdJewel: { name: 'CD 케이스', en: 'CD jewel case', shape: 'box', look: 'media', style: 'jewel', w: 142, d: 10, h: 125, place: 'hand', face: 'front', ctrl: 0, action: 'press', noCtrl: true },
+  cdDisc: { name: 'CD', en: 'CD', shape: 'box', look: 'media', style: 'cd', w: 120, d: 1.2, h: 120, place: 'hand', face: 'front', ctrl: 0, action: 'press', noCtrl: true },
+  cdMini: { name: '미니 CD (8cm)', en: 'Mini CD (8 cm)', shape: 'box', look: 'media', style: 'mini', w: 80, d: 1.2, h: 80, place: 'hand', face: 'front', ctrl: 0, action: 'press', noCtrl: true },
   vhs: { name: '비디오테이프 (VHS)', en: 'VHS tape', shape: 'box', look: 'media', style: 'vhs', w: 187, d: 103, h: 25, place: 'hand', face: 'top', ctrl: 0, action: 'press', noCtrl: true },
   floppy: { name: '플로피디스크 (3.5인치)', en: 'Floppy disk (3.5")', shape: 'box', look: 'media', style: 'floppy', w: 90, d: 94, h: 3.3, place: 'hand', face: 'top', ctrl: 0, action: 'press', noCtrl: true },
   projFilm: { name: '영사기', en: 'Film projector', shape: 'box', look: 'filmproj', w: 260, d: 420, h: 400, place: 'table', face: 'top', ctrl: 0, action: 'press', noCtrl: true, noHand: true },
@@ -794,6 +794,7 @@ const PRESETS = {
   spice: { name: '회전 양념통', en: 'Revolving spice rack', shape: 'box', look: 'spice', w: 220, d: 220, h: 280, place: 'table', face: 'front', ctrl: 140, action: 'press', posture: 'sit', noCtrl: true, noHand: true },
   phoneRot: { name: '다이얼 전화기', en: 'Rotary telephone', shape: 'box', look: 'deskphone', style: 'rotary', w: 220, d: 230, h: 130, place: 'table', face: 'front', ctrl: 65, action: 'press', posture: 'sit' },
   phonePush: { name: '버튼식 전화기', en: 'Push-button telephone', shape: 'box', look: 'deskphone', style: 'push', w: 220, d: 230, h: 130, place: 'table', face: 'front', ctrl: 65, action: 'press', posture: 'sit' },
+  phoneLcd: { name: '사무용 전화기 (LCD)', en: 'Office phone, caller-ID screen', shape: 'box', look: 'deskphone', style: 'lcd', w: 172, d: 220, h: 104, place: 'table', face: 'front', ctrl: 70, action: 'press', posture: 'sit' }, // a low wedge base, the handset along its left side, a small LCD and keypad on the right, a coiled cord
   wb60: { name: '화이트보드 60×45', en: 'Whiteboard 60 × 45', shape: 'box', look: 'wboard', style: 'wall', w: 600, d: 30, h: 450, place: 'wall', face: 'front', ctrl: 225, action: 'press', mid: 1450, noHand: true },
   wb90: { name: '화이트보드 90×60', en: 'Whiteboard 90 × 60', shape: 'box', look: 'wboard', style: 'wall', w: 900, d: 30, h: 600, place: 'wall', face: 'front', ctrl: 300, action: 'press', mid: 1450, noHand: true },
   wb120: { name: '화이트보드 120×90', en: 'Whiteboard 120 × 90', shape: 'box', look: 'wboard', style: 'wall', w: 1200, d: 30, h: 900, place: 'wall', face: 'front', ctrl: 450, action: 'press', mid: 1450, noHand: true },
@@ -1291,7 +1292,7 @@ const FAMILIES = {
   calendar: { ko: '달력', en: 'Calendar', sizes: [['calDesk', '탁상형', 'Desk'], ['calWall', '벽걸이형', 'Wall']] },
   penhold: { ko: '펜꽂이', en: 'Pen holder', sizes: [['penholdR', '원형', 'Round'], ['penholdS', '사각', 'Square']] },
   pbank: { ko: '보조배터리', en: 'Power bank', sizes: [['pbankF', '일반형', 'Slab'], ['pbankP', '직결형', 'Plug-in']] },
-  deskphone: { ko: '유선 전화기', en: 'Desk telephone', sizes: [['phoneRot', '다이얼', 'Rotary'], ['phonePush', '버튼식', 'Push-button']] },
+  deskphone: { ko: '유선 전화기', en: 'Desk telephone', sizes: [['phoneRot', '다이얼', 'Rotary'], ['phonePush', '버튼식', 'Push-button'], ['phoneLcd', 'LCD 사무용', 'Office LCD']] },
   wboard: { ko: '화이트보드', en: 'Whiteboard', sizes: [['wb60', '60×45', '60 × 45'], ['wb90', '90×60', '90 × 60'], ['wb120', '120×90', '120 × 90'], ['wb180', '180×90', '180 × 90'], ['wbStand', '이동식', 'On a stand']] },
   pscreen: { ko: '프로젝터 스크린', en: 'Projection screen', sizes: [['scr60', '60인치', '60"'], ['scr80', '80인치', '80"'], ['scr100', '100인치', '100"'], ['scr120', '120인치', '120"'], ['scr150', '150인치', '150"'], ['scrTri', '삼각대 80인치', 'Tripod 80"'], ['scrCin', '극장용', 'Cinema'], ['scrImax', '아이맥스', 'IMAX']] },
   vitrine: { ko: '유리 진열장', en: 'Museum vitrine', sizes: [['vitS', '좌대 소', 'Plinth S'], ['vitM', '좌대 대', 'Plinth L'], ['vitT', '테이블형', 'Table case']] },

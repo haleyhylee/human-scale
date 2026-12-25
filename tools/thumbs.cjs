@@ -12,7 +12,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
   const args = process.argv.slice(2), tries = args.filter((a) => a.includes('@')), only = args.filter((a) => !a.includes('@')), old = fs.readFileSync('/home/claude/hs/p8.js', 'utf8');
   const out = only.length || tries.length ? JSON.parse(old.slice(old.indexOf('{'), old.lastIndexOf('}') + 1)) : {};
   // views in the product's own frame (+z its front, +y its top), so a thing tilted in the hand still shows its face: flat things face on (a slant turns a sheet into a grey rhombus), the rest as one would picture them
-  const FACE = [0.32, 0.2, 1], PHONE = [0.5, -0.35, 1, 26], VIEW = { a4: FACE, card: FACE, photocard: FACE, brochure: FACE, dmirror: [0.45, 0.3, 1],
+  const FACE = [0.32, 0.2, 1], PHONE = [0.5, -0.35, 1, 26], VIEW = { cdDisc: FACE, cdMini: FACE, cdJewel: FACE, a4: FACE, card: FACE, photocard: FACE, brochure: FACE, dmirror: [0.45, 0.3, 1],
     bookA6: [0.6, -0.6, 1, 25], cushion: [0.3, 0.5, 1], phonemini: PHONE, foldxl: PHONE, ipadmini: PHONE, flip: [0.5, -0.3, 1, 18], // phones and tablets screen first, seen a little from the lower right and leaning, as one is held out; the flip a little less, its cameras at the lower right
     mug: [-0.75, 0.6, 1.35], // the handle to the right
     digicam: [-0.35, 0.2, -1], dslr: [-0.45, 0.25, -1], instphoto: [-0.3, 0.15, 1, 12], eshaver: [0.3, 0.25, 1], razor: [0.3, 0.25, 1], // cameras lens first (built with the lens to −z), a little from the left and above

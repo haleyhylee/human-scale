@@ -1275,7 +1275,7 @@ function vacBody(own, m, g, ax, fw, to) {
   const P = (f, d) => g.clone().addScaledVector(fw, f).addScaledVector(ax, d), M = P(0.035, -0.1), u = to.clone().sub(M).normalize(), A = (t) => M.clone().addScaledVector(u, t);
   own(cylAt(P(0, 0.07), P(0, -0.075), 0.017, 0.016), m.dark); // the grip
   own(new THREE.SphereGeometry(0.008, 12, 8).translate(...P(0.017, -0.045).toArray()), m.grey); // the trigger
-  own(boxAt(0.056, 0, 0.07, P(0.03, 0.055), P(0.03, 0.15), 0.016), mats.foam); // the battery: the grip's foot
+  { const pb = P(0, 0.075), t = Math.max(-0.04, Math.min(0.14, pb.clone().sub(M).dot(u))), q = A(t), d = pb.clone().sub(q), dl = d.length(); if (dl > 0.03) { const e = q.clone().addScaledVector(d, 0.03 / dl); own(boxAt(0.05, 0, 0.055, e, pb.clone().addScaledVector(d, 0.012 / dl), 0.014), mats.foam); own(cylAt(pb, pb.clone().addScaledVector(ax, 0.012), 0.018, 0.018), m.dark); } } // the battery pack: the grip's foot run across into the body, closing the handle into a loop as on a real stick vacuum, nothing left hanging under the hand
   own(cylAt(A(-0.065), A(0.05), 0.04, 0.044, 32), mats.foam); own(cylAt(A(-0.067), A(-0.063), 0.032, 0.032, 24), m.dark); // the motor (its screen at the back), on the line
   own(cylAt(A(0.05), A(0.15), 0.05, 0.052, 32), mats.trim); // the cyclone pack
   own(cylAt(A(0.15), A(0.35), 0.054, 0.052, 32), m.clear); own(cylAt(A(0.15), A(0.32), 0.032, 0.024, 24), m.grey); // the clear bin and its shroud

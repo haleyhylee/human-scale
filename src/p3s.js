@@ -125,6 +125,7 @@ DETAIL.spice = [MAT_ROW];
 /* a desk telephone, the classic form: a body sloping up from a low front to a rounded back, the handset lying across two cradle horns,
    its ear and mouth cups turned down at the ends; a rotary dial (number ring, clear finger wheel, metal finger stop) or a 4 × 3 key pad on the slope; a coiled cord to the body's side */
 function deskphoneGeo(group, W, D, H) {
+  if (S.style === 'lcd') { officePhoneGeo(group, W, D, H); return; }
   const own = meshIn(group), rot = (S.style || 'rotary') === 'rotary', dk = new THREE.MeshStandardMaterial({ color: 0x2c2e31, roughness: 0.45 }), ivory = new THREE.MeshStandardMaterial({ color: 0xf3efe6, roughness: 0.5 });
   const bw = 2 * (W / 2 - 0.03 * 0.85 - 0.006), hy = H - 0.05, fy = Math.min(0.045, hy * 0.5), sz = -D * 0.52; // body width, the handset's half-thickness, the body's top, its front height, where the slope meets the top
   const sh = new THREE.Shape(); sh.moveTo(-0.004, 0); sh.lineTo(-0.004, fy); sh.lineTo(sz, hy - 0.004); sh.quadraticCurveTo(sz - 0.01, hy, sz - 0.02, hy); sh.lineTo(-D + 0.045, hy); sh.quadraticCurveTo(-D + 0.004, hy, -D + 0.004, hy - 0.04); sh.lineTo(-D + 0.004, 0); sh.closePath(); // the side profile (z as x, y up)
@@ -157,7 +158,7 @@ function deskphoneGeo(group, W, D, H) {
     for (let i = 0; i < 5; i++) key((i - 2) * gx * 0.8, z0 - 2.55 * gz, kw * 0.72, kh * 0.6, grey, 'M' + (i + 1), '', true); // the memory keys
     group.userData.ctrlPt = c0; }
   // the handset lies across the top: the bar on the top's flat, the cups down either side over the shoulders (no separate cradle), as on the classic desk phone
-  const hz = (sz - 0.02 + (-D + 0.045)) / 2, barY = 0, cb = yS - 0.005; /* the cups' faces sit down onto the rounded shoulders, not over them */ const hs = new THREE.Group(); hs.position.set(0, 0, hz); group.add(hs); const hm = meshIn(hs);
+  const hz = Math.min((sz - 0.02 + (-D + 0.045)) / 2, -D + 0.004 + 0.03 + 0.012), /* the handset back at the rear of the top, as on the real desk phone: the body ends just behind it, not a long deck behind */ barY = 0, cb = yS - 0.005; /* the cups' faces sit down onto the rounded shoulders, not over them */ const hs = new THREE.Group(); hs.position.set(0, 0, hz); group.add(hs); const hm = meshIn(hs);
   { // the handset as one smooth piece, like the classic one: a straight bar whose ends bend down (radius rr) into the two cups; a rounded-square
     // section swept along that path, small through the bar, swelling down each end into the wide cup with its flat face (and grille) underneath
     const ctp = yT + 0.0005 + 0.012, rr = Math.min(0.022, (yT + 0.0125 - cb) * 0.7), v = ctp - rr - cb, aL = Math.PI / 2 * rr, sL = 2 * (ex - rr), L = 2 * (v + aL) + sL;
@@ -978,6 +979,49 @@ function doorhookGeo(group, W, D, H) {
 DETAIL.doorhook = [];
 
 /* a window air conditioner: the unit stood in the window opening on the sill, a fitting panel up to the top of the frame, a grille and a display on its face */
+/* an office desk phone with a caller-ID screen (after the Panasonic KX-TS880, 172 x 220 x 104 mm): a low wedge base, the handset lying along its
+   left side front to back on two cradle pads and the hook switch, a small mono LCD at the back right, twelve keys and a column of function keys on
+   the slope, a round speaker key, and the coiled cord from the handset's mouth end out of the base's left side */
+function officePhoneGeo(group, W, D, H) {
+  const own = meshIn(group), bv = 0.006, ht = 0.034, gap = 0.004, hb = Math.max(0.03, H - ht - gap - bv), hf = Math.max(0.018, hb - D * 0.16), sl = Math.atan2(hb - hf, D - 2 * bv);
+  const ytop = (z) => hf + bv + (hb - hf) * Math.min(1, Math.max(0, (-z - bv) / (D - 2 * bv))), q = new THREE.Quaternion().setFromAxisAngle(new V3(1, 0, 0), sl), on = (x, z, h = 0) => new V3(x, ytop(z), z).add(new V3(0, 1, 0).applyQuaternion(q).multiplyScalar(h));
+  const ivory = new THREE.MeshStandardMaterial({ color: 0xeeece6, roughness: 0.55 }), grey = new THREE.MeshStandardMaterial({ color: 0x9a9da2, roughness: 0.5 }), dk = darkM();
+  { const sh = new THREE.Shape(); sh.moveTo(bv, bv); sh.lineTo(D - bv, bv); sh.lineTo(D - bv, hb); sh.lineTo(bv, hf); sh.closePath(); // the base's side profile (front at 0), rounded all round by the bevel
+    own(new THREE.ExtrudeGeometry(sh, { depth: W - 2 * bv, bevelEnabled: true, bevelSize: bv, bevelThickness: bv, bevelSegments: 4, curveSegments: 8 }).rotateY(Math.PI / 2).translate(-W / 2 + bv, 0, 0), mats.foam);
+    own(new RoundedBoxGeometry(W - 0.004, 0.004, D - 0.004, 2, 0.0015).translate(0, 0.002, -D / 2), new THREE.MeshStandardMaterial({ color: 0x8e9094, roughness: 0.7 })); } // the grey bottom shell under it, as on the photo's two-tone base
+  const hw = Math.min(0.056, W * 0.33), xh = -W / 2 + hw / 2 + 0.004, L = D * 0.93, zc = -D / 2; // the handset along the left side
+  { const hs = new THREE.Group(); hs.quaternion.copy(q); hs.position.copy(on(xh, zc, gap + ht / 2)); group.add(hs); const hm = meshIn(hs);
+    hm(new RoundedBoxGeometry(hw * 0.72, ht * 0.8, L * 0.56, 4, 0.011).translate(0, -ht * 0.06, 0), mats.foam); // the grip between the ends
+    hm(new RoundedBoxGeometry(hw * 0.94, ht, L * 0.26, 4, 0.014).translate(0, 0, -L / 2 + L * 0.13), mats.foam); // the ear end, at the back
+    hm(new RoundedBoxGeometry(hw * 0.9, ht * 0.94, L * 0.24, 4, 0.013).translate(0, -ht * 0.03, L / 2 - L * 0.12), mats.foam); // the mouth end, at the front
+    for (let i = 0; i < 5; i++) hm(new THREE.CylinderGeometry(0.001, 0.001, 0.001, 8).translate((i - 2) * 0.005, ht * 0.47 + 0.0002, L / 2 - L * 0.12), dk); // the mouthpiece holes
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) hm(new THREE.CylinderGeometry(0.0012, 0.0012, 0.001, 8).translate((i - 1) * 0.006, ht / 2 + 0.0002, -L / 2 + L * 0.13 + (j - 1) * 0.006), dk); // the earpiece holes (on top, where it lies on its back)
+  }
+  for (const zz of [zc - L * 0.36, zc + L * 0.36]) own(new RoundedBoxGeometry(hw * 0.6, gap + 0.004, 0.022, 2, 0.002).applyQuaternion(q).translate(...on(xh, zz, (gap + 0.004) / 2 - 0.002).toArray()), grey); // the cradle pads the handset rests on
+  own(new RoundedBoxGeometry(0.012, gap + 0.003, 0.012, 2, 0.003).applyQuaternion(q).translate(...on(xh, zc - L * 0.2, (gap + 0.003) / 2 - 0.0015).toArray()), ivory); // the hook switch, pressed down by the handset
+  own(new RoundedBoxGeometry(0.004, 0.008, D * 0.8, 2, 0.0015).applyQuaternion(q).translate(...on(-W / 2 + hw + 0.009, zc, 0.002).toArray()), grey); // the ridge between the cradle and the keys
+  const x0 = -W / 2 + hw + 0.016, x1 = W / 2 - 0.01, kx = (x1 - x0) / 4.3, kw = Math.min(0.015, kx * 0.78), kh = Math.min(0.011, D * 0.05), kz = kh * 1.45;
+  const tex = (t, w, h, bg, fg) => { const c = document.createElement('canvas'); c.width = 96; c.height = Math.max(16, Math.round(96 * h / w)); const x = c.getContext('2d'); x.fillStyle = bg; x.fillRect(0, 0, c.width, c.height); x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `600 ${Math.round(c.height * 0.62)}px system-ui, sans-serif`; x.fillText(t, c.width / 2, c.height / 2 + 1); const tt = new THREE.CanvasTexture(c); tt.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshStandardMaterial({ map: tt, roughness: 0.55 }); };
+  const key = (x, z, w, h, m, t, round) => { const base = on(x, z, 0.0025); own((round ? new THREE.CylinderGeometry(w / 2, w / 2, 0.005, 24) : new RoundedBoxGeometry(w, 0.005, h, 2, 0.002)).applyQuaternion(q).translate(base.x, base.y, base.z), m); if (t) { const p = on(x, z, 0.0052); own(new THREE.PlaneGeometry(w * 0.8, h * 0.8).rotateX(-Math.PI / 2).applyQuaternion(q).translate(p.x, p.y, p.z), tex(t, w, h, '#eeece6', '#3a3b3e')); } return base; };
+  { const lw = Math.min(0.08, (x1 - x0) * 0.72), lh = Math.min(0.034, D * 0.16), lx = x0 + lw / 2 + 0.002, lz = -D + bv + 0.012 + lh / 2, b = on(lx, lz, 0.0008), s2 = on(lx, lz, 0.0018); // the caller-ID screen at the back right: a dark bezel, the mono LCD (your image on it)
+    own(new RoundedBoxGeometry(lw + 0.008, 0.0016, lh + 0.008, 2, 0.0008).applyQuaternion(q).translate(b.x, b.y, b.z), dk);
+    const lcd = userImgMat('screen', lw, lh) || (() => { const c = document.createElement('canvas'); c.width = 200; c.height = 84; const x = c.getContext('2d'); x.fillStyle = '#b9c3a8'; x.fillRect(0, 0, 200, 84); x.fillStyle = '#2d3428'; x.font = '600 30px monospace'; x.textAlign = 'center'; x.fillText('12-25', 100, 34); x.font = '600 24px monospace'; x.fillText('10:30 AM', 100, 70); const tt = new THREE.CanvasTexture(c); tt.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshStandardMaterial({ map: tt, roughness: 0.35 }); })();
+    own(new THREE.PlaneGeometry(lw, lh).rotateX(-Math.PI / 2).applyQuaternion(q).translate(s2.x, s2.y, s2.z), lcd);
+    const ld = on(x1 - 0.006, lz - lh * 0.3, 0.0015); own(new THREE.SphereGeometry(0.0022, 12, 8).translate(ld.x, ld.y, ld.z), new THREE.MeshStandardMaterial({ color: 0xd8402c, emissive: 0x9a2010, emissiveIntensity: 0.6 })); // the ringer lamp
+    for (let i = 0; i < 3; i++) key(x0 + kx * 0.5 + i * kx, lz + lh / 2 + 0.012, kw * 0.9, kh * 0.6, ivory, ['MENU', 'CID', 'DEL'][i]); } // the menu row under the screen
+  let c5 = null; const z0 = -D + bv + 0.012 + Math.min(0.034, D * 0.16) + 0.024 + kz * 0.6;
+  [['1'], ['2'], ['3'], ['4'], ['5'], ['6'], ['7'], ['8'], ['9'], ['*'], ['0'], ['#']].forEach(([t], i) => { const r = Math.floor(i / 3), c = i % 3, p = key(x0 + kx * 0.5 + c * kx, z0 + r * kz, kw, kh, ivory, t); if (t === '5') c5 = p.clone().add(new V3(0, 0.004, 0)); });
+  ['REDIAL', 'FLASH', 'HOLD', 'MUTE'].forEach((t, r) => key(x0 + kx * 3.55, z0 + r * kz, kw * 0.85, kh * 0.8, grey, t)); // the function keys
+  const zb = z0 + 4 * kz + 0.004; key(x0 + kx * 0.5, zb, kw * 0.8, kh * 0.6, grey, 'VOL'); key(x0 + kx * 1.5, zb, kw * 0.8, kh * 0.6, grey, 'SP'); key(x0 + kx * 2.9, zb + 0.002, Math.min(0.02, kx * 1.1), 0, grey, '', true); // the volume, speaker and the round speakerphone key
+  { const a = new THREE.Vector3(); group.updateMatrixWorld(); const hs = group.children.find((o) => o.isGroup); const mouth = hs.localToWorld(new V3(-hw * 0.2, -ht / 2 + 0.003, L / 2 - 0.01)); group.worldToLocal(mouth); // the coiled cord: out of the handset's mouth end, down past the base's front corner, a loop on the table, into the jack on the left side
+    const jack = new V3(-W / 2 - 0.001, 0.016, -D * 0.2), ctl = new THREE.CatmullRomCurve3([mouth, mouth.clone().add(new V3(-0.006, -0.012, 0.012)), new V3(-W / 2 - 0.03, 0.01, 0.03), new V3(-W / 2 - 0.07, 0.007, -0.02), new V3(-W / 2 - 0.05, 0.007, -D * 0.32), new V3(-W / 2 - 0.012, 0.012, -D * 0.24), jack]);
+    const N = 900, pts = [], fr = ctl.computeFrenetFrames(N, false), turns = 70;
+    for (let i = 0; i <= N; i++) { const t = i / N, p = ctl.getPointAt(t), k = Math.min(1, t * 12, (1 - t) * 12), ang = t * turns * Math.PI * 2; pts.push(p.addScaledVector(fr.normals[i], Math.cos(ang) * 0.0055 * k).addScaledVector(fr.binormals[i], Math.sin(ang) * 0.0055 * k)); }
+    own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), N * 2, 0.0016, 6, false), new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.5 }));
+    own(new RoundedBoxGeometry(0.004, 0.012, 0.012, 2, 0.0015).translate(jack.x + 0.001, jack.y, jack.z), dk); a.set(0, 0, 0); }
+  group.userData.ctrlPt = c5;
+}
+
 function winacGeo(group, W, D, H) {
   const own = meshIn(group), uh = Math.min(H * 0.62, 0.85), cz = -D / 2, dk = darkM();
   kit(group, mats.foam).box(W, uh, D, 0, uh / 2, cz, 0, 0.018); // the unit
@@ -1266,16 +1310,16 @@ function tapegunGeo(group, W, D, H) {
 /* an instant-noodle cup: a tapered paper cup with a rolled rim, white inside, a printed band near the top; a foil-paper lid sealed on the rim with
    its pull tab at the front */
 function cupnoodleGeo(group, W, D, H) {
-  const own = meshIn(group), R = Math.min(W, D) / 2, rb = R * 0.74, t = 0.0012, cz = -D / 2, V2 = THREE.Vector2, white = new THREE.MeshStandardMaterial({ color: 0xf6f4ef, roughness: 0.8, side: THREE.DoubleSide });
+  const own = meshIn(group), R = Math.min(W, D) / 2, rb = R * (R > 0.06 ? 0.76 : 0.7), t = 0.0012 /* foot to top: about 70 of 100 mm on a small cup, 108 of 143 on a large one */, cz = -D / 2, V2 = THREE.Vector2, white = new THREE.MeshStandardMaterial({ color: 0xf6f4ef, roughness: 0.8, side: THREE.DoubleSide });
   const body = Object.assign(mats.foam.clone(), { side: THREE.DoubleSide }), rr = (y) => rb + (R - rb) * (y / H);
   own(new THREE.LatheGeometry([new V2(rb - 0.003, 0), new V2(rb, 0.003), new V2(rr(H - 0.004), H - 0.004)], 64).translate(0, 0, cz), body); // the printed outside
-  own(new THREE.LatheGeometry([new V2(rr(H - 0.004) - t, H - 0.004), new V2(rb - t, 0.004), new V2(0, 0.004)], 64).translate(0, 0, cz), white); // white inside
+  own(new THREE.LatheGeometry([new V2(rr(H - 0.004) - t, H - 0.004), new V2(rb - t, 0.006), new V2(0, 0.006)], 64).translate(0, 0, cz), white); // white inside
   own(new THREE.CylinderGeometry(rb - 0.003, rb - 0.003, 0.001, 48).translate(0, 0.0005, cz), white); // the foot
   { const wood = new THREE.MeshStandardMaterial({ color: 0xd9b98a, roughness: 0.75 }), L = 0.21; // a pair of disposable wooden chopsticks lying beside it on the table, tapered square sticks, still joined at the top
     for (const sx of [-1, 1]) { const g = new THREE.CylinderGeometry(0.0022, 0.0034, L, 4, 1).rotateY(Math.PI / 4).rotateX(Math.PI / 2).translate(sx * 0.0029, 0.0034, 0); g.rotateY(-0.35); g.translate(R + 0.035, 0, cz + 0.01); own(g, wood); }
     const sl = new THREE.MeshStandardMaterial({ color: 0xf2efe8, roughness: 0.9 }), sg = new THREE.BoxGeometry(0.0125, 0.0072, 0.05).translate(0, 0.0034, -L * 0.18).rotateY(-0.35); sg.translate(R + 0.035, 0, cz + 0.01); own(sg, sl); } // a paper sleeve round the upper part
   if (S.pkey === 'cupnS') own(new THREE.CylinderGeometry(rr(H * 0.985) + 0.0004, rr(H * 0.93) + 0.0004, H * 0.055, 64, 1, true).translate(0, H * 0.957, cz), white); else own(new THREE.CylinderGeometry(rr(H * 0.86) + 0.0004, rr(H * 0.66) + 0.0004, H * 0.2, 64, 1, true).translate(0, H * 0.76, cz), white); // a band round the top of the print (a thin white lip on the small tall cup)
-  own(new THREE.TorusGeometry(R - 0.001, 0.0022, 8, 64).rotateX(Math.PI / 2).translate(0, H - 0.002, cz), white); // the rolled rim
+  own(new THREE.TorusGeometry(R - 0.001, 0.0015, 8, 64).rotateX(Math.PI / 2).translate(0, H - 0.002, cz), white); // the rolled rim
   if (S.pkey === 'cupnS') { const yb = H * 0.72, br = new THREE.MeshStandardMaterial({ color: 0x9a4a1e, roughness: 0.15, transparent: true, opacity: 0.85 }), nd = new THREE.MeshStandardMaterial({ color: 0xe8c27a, roughness: 0.55 }); // the small tall cup, opened, hot water in: the broth and the curly noodles
     own(new THREE.CircleGeometry(rr(yb) - t, 48).rotateX(-Math.PI / 2).translate(0, yb, cz), br);
     let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;

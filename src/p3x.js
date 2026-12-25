@@ -438,15 +438,16 @@ NEWK.add('game'); NEWGEO.game = gameGeo;
 /* music and old storage media, after real ones (no brands): an album package (a hard photobook box, its lid lifting off on Play to show the photobook and the disc tray),
    a CD jewel case (clear shell, black tray, the booklet behind the lid, hinge pegs), a CD (printed label side up, the clear hub, an iridescent data side), an 8 cm mini CD,
    a VHS tape (its two windows showing the reels, the label on the spine, the flap at the front), and a 3.5" floppy (the steel shutter, the label, the write-protect tab) */
-function mediaGeo(group, W, D, H) {
+function mediaGeo(group, W, D, H, flat) {
+  if (!flat && ['cd', 'mini', 'jewel'].includes(S.style || 'cd')) { const g = new THREE.Group(); g.rotation.x = Math.PI / 2; g.position.z = -D; group.add(g); mediaGeo(g, W, H, D, true); return; } // a disc or a jewel case stands up, its face to the person, so it is held up to be looked at: built lying flat, then stood on its edge
   const own = meshIn(group), rb = pRB(own), st = S.style || 'cd', cz = -D / 2, blk = new THREE.MeshStandardMaterial({ color: 0x1c1c1e, roughness: 0.45 }), wht = new THREE.MeshStandardMaterial({ color: 0xf3f2ee, roughness: 0.5 }), steel = new THREE.MeshStandardMaterial({ color: 0xc9ccd0, metalness: 0.8, roughness: 0.25 }), clear = new THREE.MeshPhysicalMaterial({ color: 0xf2f6f8, transparent: true, opacity: 0.28, roughness: 0.05, depthWrite: false });
   const label = (w, h, lines = 3) => new THREE.MeshStandardMaterial({ roughness: 0.6, map: gTex(256, Math.round(256 * h / w), (x, cw, ch) => { x.fillStyle = '#f7f5ef'; x.fillRect(0, 0, cw, ch); x.fillStyle = '#3a3a3c'; for (let i = 0; i < lines; i++) x.fillRect(cw * 0.1, ch * (0.22 + i * 0.22), cw * (0.75 - i * 0.18), ch * 0.08); }) });
   const disc = (R, y, flip) => { // a disc lying flat: the printed label (product colour) on top, the hole, the clear hub ring, the rainbow data side below
     const hole = 0.0075, sh = new THREE.Shape(); sh.absarc(0, 0, R, 0, Math.PI * 2); const hp = new THREE.Path(); hp.absarc(0, 0, hole, 0, Math.PI * 2, true); sh.holes.push(hp);
     const g = new THREE.ExtrudeGeometry(sh, { depth: 0.0012, bevelEnabled: false, curveSegments: 64 }).rotateX(-Math.PI / 2).translate(0, y, cz);
-    const data = new THREE.MeshPhysicalMaterial({ color: 0xd8dde2, metalness: 1, roughness: 0.08, iridescence: 1, iridescenceIOR: 1.6, iridescenceThicknessRange: [200, 800] });
+    const data = new THREE.MeshPhysicalMaterial({ color: 0xdfe3e8, metalness: 0.5, roughness: 0.28, /* not full metal: with no room to mirror it went black */ iridescence: 1, iridescenceIOR: 1.6, iridescenceThicknessRange: [200, 800] });
     own(g, [data, data]); const top = new THREE.RingGeometry(0.0115, R - 0.0008, 64).rotateX(-Math.PI / 2).translate(0, y + 0.00125, cz); own(top, mats.foam); own(new THREE.RingGeometry(0.0115, R * 0.62, 64).rotateX(-Math.PI / 2).translate(0, y + 0.0013, cz), new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.5, transparent: true, opacity: 0 })); // the label print
-    const tl = new THREE.Mesh(new THREE.PlaneGeometry(R * 0.7, R * 0.16).rotateX(-Math.PI / 2).translate(0, y + 0.0013, cz - R * 0.45), wht); group.add(tl); // a title strip on the label
+    
     own(new THREE.RingGeometry(hole, 0.0115, 48).rotateX(-Math.PI / 2).translate(0, y + 0.00125, cz), clear); };
   if (st === 'cd') { disc(W / 2, 0, false); return; }
   if (st === 'mini') { disc(W / 2, 0, false); return; }
@@ -461,15 +462,45 @@ function mediaGeo(group, W, D, H) {
     lrb(W, H * 0.55, D, 0, H - H * 0.275, cz, mats.foam, 0.002); lo(new THREE.PlaneGeometry(W * 0.6, D * 0.06).rotateX(-Math.PI / 2).translate(0, H + 0.0003, cz - D * 0.3), wht); lo(new THREE.PlaneGeometry(W * 0.35, D * 0.025).rotateX(-Math.PI / 2).translate(0, H + 0.0003, cz - D * 0.22), wht); lo(new THREE.CircleGeometry(W * 0.22, 40).rotateX(-Math.PI / 2).translate(0, H + 0.0003, cz + D * 0.12), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4, transparent: true, opacity: 0.35 }));
     rb(W - 0.016, H * 0.6, D - 0.016, 0, H * 0.3 + 0.002, cz, new THREE.MeshStandardMaterial({ color: 0xe9e4da, roughness: 0.7 }), 0.002); // the photobook inside
     group.userData.canopy = { set: (e) => { lid.position.set(e * W * 0.15, e * H * 1.6, e * D * 0.2); lid.rotation.z = -e * 0.25; }, dur: 1 }; return; }
-  if (st === 'vhs') { // lying flat, label side up
-    rb(W, H, D, 0, H / 2, cz, mats.foam, 0.0015); own(new THREE.PlaneGeometry(W * 0.62, D * 0.42).rotateX(-Math.PI / 2).translate(0, H + 0.0003, cz + D * 0.12), label(W * 0.62, D * 0.42));
-    for (const s of [-1, 1]) { own(new THREE.PlaneGeometry(W * 0.22, D * 0.22).rotateX(-Math.PI / 2).translate(s * W * 0.24, H + 0.0004, cz - D * 0.22), new THREE.MeshStandardMaterial({ color: 0x40362e, roughness: 0.3 })); own(new THREE.CircleGeometry(D * 0.08, 24).rotateX(-Math.PI / 2).translate(s * W * 0.24, H + 0.0005, cz - D * 0.22), wht); } // the reel windows, the hubs
-    own(new THREE.PlaneGeometry(W * 0.75, H * 0.6).translate(0, H / 2, 0.0003), label(W * 0.75, H * 0.6, 1)); // the spine label (the front edge, toward the person)
-    own(new THREE.PlaneGeometry(W * 0.7, H * 0.5).rotateY(Math.PI).translate(0, H / 2, -D - 0.0003), new THREE.MeshStandardMaterial({ color: 0x111112, roughness: 0.25 })); return; } // the flap over the tape
-  // a 3.5" floppy, lying flat
-  rb(W, H, D, 0, H / 2, cz, mats.foam, 0.0008); own(new THREE.PlaneGeometry(W * 0.4, D * 0.36).rotateX(-Math.PI / 2).translate(-W * 0.04, H + 0.0004, cz - D / 2 + D * 0.18), steel); own(new THREE.PlaneGeometry(W * 0.12, D * 0.22).rotateX(-Math.PI / 2).translate(W * 0.04, H + 0.0006, cz - D / 2 + D * 0.15), new THREE.MeshStandardMaterial({ color: 0x5c6066, metalness: 0.6 })); // the sliding steel shutter, its window
-  own(new THREE.PlaneGeometry(W * 0.74, D * 0.5).rotateX(-Math.PI / 2).translate(0, H + 0.0004, cz + D * 0.2), label(W * 0.74, D * 0.5, 2)); own(new THREE.PlaneGeometry(0.004, 0.006).rotateX(-Math.PI / 2).translate(W / 2 - 0.006, H + 0.0004, cz + D / 2 - 0.007), blk); // the label, the write-protect hole
-  own(new THREE.CircleGeometry(0.0013, 4).rotateX(-Math.PI / 2).translate(-W / 2 + 0.005, H + 0.0004, cz + D / 2 - 0.005), blk);
+  if (st === 'vhs') { // a VHS cassette lying flat, label face up: the dust flap on the far edge, the spine label toward the person (after the JVC VHS shell: 187×103×25)
+    const sh = mats.foam, gap = 0.0005, hh = (H - gap) / 2, leg = W * 0.09;
+    rb(W, hh, D, 0, hh / 2, cz, sh, 0.0015); rb(W, hh, D, 0, H - hh / 2, cz, sh, 0.0015); rb(W - 0.0016, gap + 0.001, D - 0.0016, 0, H / 2, cz, blk, 0.0006); // the two shell halves and the seam between them
+    { // the clear window on the top face over the two tape packs, the packs seen through it
+      const ww = W * 0.52, wd = D * 0.34, wz = cz - D * 0.1, tex = gTex(512, Math.round(512 * wd / ww), (x, cw, ch) => { x.fillStyle = '#121214'; x.fillRect(0, 0, cw, ch); const R = ch * 0.95, hub = ch * 0.26;
+        for (const [cx, rr] of [[cw * 0.06, R * 1.05], [cw * 0.94, R * 0.72]]) { x.fillStyle = '#3b2a20'; x.beginPath(); x.arc(cx, ch * 0.5, rr, 0, Math.PI * 2); x.fill(); x.strokeStyle = 'rgba(255,255,255,0.06)'; for (let k = hub + 4; k < rr; k += 5) { x.beginPath(); x.arc(cx, ch * 0.5, k, 0, Math.PI * 2); x.stroke(); }
+          x.fillStyle = '#e9e7e2'; x.beginPath(); x.arc(cx, ch * 0.5, hub, 0, Math.PI * 2); x.fill(); x.fillStyle = '#9c9a95'; for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; x.beginPath(); x.arc(cx + Math.cos(a) * hub * 0.62, ch * 0.5 + Math.sin(a) * hub * 0.62, hub * 0.14, 0, Math.PI * 2); x.fill(); } }
+        x.strokeStyle = '#5a4436'; x.lineWidth = 2; x.beginPath(); x.moveTo(cw * 0.06 + R * 1.05, ch * 0.08); x.lineTo(cw * 0.94 - R * 0.72, ch * 0.2); x.stroke(); });
+      rb(ww + 0.004, 0.0006, wd + 0.004, 0, H - 0.0002, wz, blk, 0.0015); own(new THREE.PlaneGeometry(ww, wd).rotateX(-Math.PI / 2).translate(0, H + 0.0002, wz), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 }));
+      own(new THREE.PlaneGeometry(ww, wd).rotateX(-Math.PI / 2).translate(0, H + 0.0004, wz), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.16, roughness: 0.05, clearcoat: 1, depthWrite: false })); }
+    { const lw = W * 0.66, ld = D * 0.3, lz = cz + D * 0.26; rb(lw + 0.004, 0.0004, ld + 0.004, 0, H - 0.0001, lz, blk, 0.001); own(new THREE.PlaneGeometry(lw, ld).rotateX(-Math.PI / 2).translate(0, H + 0.0003, lz), label(lw, ld)); } // the label in its recess
+    for (const s of [-1, 1]) { own(new THREE.PlaneGeometry(leg * 0.7, 0.003).rotateX(-Math.PI / 2).translate(s * (W / 2 - leg * 0.55), H + 0.0002, cz - D / 2 + 0.006), blk); // grip ribs on the front legs
+      for (let k = 0; k < 5; k++) own(new THREE.PlaneGeometry(0.0012, D * 0.18).rotateX(-Math.PI / 2).translate(s * (W / 2 - 0.004 - k * 0.0028), H + 0.0002, cz + D * 0.05), blk); }
+    { const fl = new THREE.Group(); fl.position.set(0, H * 0.06, -D - 0.0012); group.add(fl); const fo = meshIn(fl), frb = pRB(fo); // the hinged dust flap across the front, between the corner legs
+      frb(W - 2 * leg, H * 0.88, 0.0024, 0, H * 0.44, 0, sh, 0.0008); for (let k = 1; k < 4; k++) fo(new THREE.BoxGeometry(W - 2 * leg - 0.01, 0.0009, 0.0006).translate(0, H * 0.22 * k, -0.0014), blk);
+      for (const s of [-1, 1]) fo(new THREE.CylinderGeometry(0.0016, 0.0016, 0.004, 10).rotateZ(Math.PI / 2).translate(s * (W / 2 - leg - 0.002), H * 0.84, 0.0006), steel); }
+    rb(0.008, 0.004, 0.006, -W / 2 - 0.0002, H * 0.32, cz - D / 2 + 0.012, blk, 0.001); // the flap release button on the left side
+    own(new THREE.PlaneGeometry(W * 0.75, H * 0.6).translate(0, H / 2, 0.0003), label(W * 0.75, H * 0.6, 1)); // the spine label (toward the person)
+    own(new THREE.PlaneGeometry(0.011, H * 0.34).translate(-W / 2 + 0.014, H * 0.5, 0.0004), blk); // the record tab, broken out
+    for (const s of [-1, 1]) { const hx = s * W * 0.24, hz = cz - D * 0.02; own(new THREE.RingGeometry(0.0125, 0.017, 40).rotateX(Math.PI / 2).translate(hx, -0.0002, hz), blk); own(new THREE.CircleGeometry(0.0125, 40).rotateX(Math.PI / 2).translate(hx, -0.0003, hz), wht); // the reel hubs under it
+      for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; own(new THREE.PlaneGeometry(0.0022, 0.0045).rotateX(Math.PI / 2).rotateY(a).translate(hx + Math.cos(a) * 0.009, -0.0004, hz + Math.sin(a) * 0.009), blk); } }
+    for (const [sx, sz] of [[-0.44, -0.4], [0.44, -0.4], [-0.44, 0.38], [0.44, 0.38], [0, 0.4]]) { own(new THREE.CircleGeometry(0.0026, 16).rotateX(Math.PI / 2).translate(sx * W, -0.0002, cz + sz * D), steel); own(new THREE.PlaneGeometry(0.0034, 0.0006).rotateX(Math.PI / 2).translate(sx * W, -0.0003, cz + sz * D), blk); } // five screws
+    return; }
+  { // a 3.5" floppy lying flat, front up: the metal shutter on the far edge, the label toward the person, the corner cut on the far right (ISO 9529: 90×94×3.3)
+    const a = W / 2, b = D / 2, r = 0.0012, ch = 0.0035, gap = 0.0003, hh = (H - gap) / 2, outline = (k) => { const s = new THREE.Shape(), A = a - k, B = b - k; s.moveTo(-A + r, -B); s.lineTo(A - r, -B); s.quadraticCurveTo(A, -B, A, -B + r); s.lineTo(A, B - ch); s.lineTo(A - ch, B); s.lineTo(-A + r, B); s.quadraticCurveTo(-A, B, -A, B - r); s.lineTo(-A, -B + r); s.quadraticCurveTo(-A, -B, -A + r, -B); return s; };
+    const half = (y0, h, k, m) => own(new THREE.ExtrudeGeometry(outline(k), { depth: h, bevelEnabled: false, curveSegments: 6 }).rotateX(-Math.PI / 2).translate(0, y0, cz), m);
+    half(0, hh, 0, mats.foam); half(H - hh, hh, 0, mats.foam); half(hh - 0.0001, gap + 0.0002, 0.0004, blk); // the two shell halves, a dark seam between
+    const sw = W * 0.5, sd = D * 0.36, sx = -W * 0.04, sz = cz - b + sd / 2, top = H + 0.00015, mag = new THREE.MeshStandardMaterial({ color: 0x4a3326, roughness: 0.35 });
+    own(new THREE.PlaneGeometry(W * 0.78, sd + 0.002).rotateX(-Math.PI / 2).translate(sx * 0.5, H + 0.00005, sz + 0.001), new THREE.MeshStandardMaterial({ color: 0x000000, transparent: true, opacity: 0.18, depthWrite: false })); // the shallow track the shutter slides in
+    for (const [y, f] of [[top, -1], [-0.00015, 1]]) { own(new THREE.BoxGeometry(sw, 0.0002, sd).translate(sx, y, sz), steel); own(new THREE.PlaneGeometry(0.0062, sd * 0.62).rotateX(f * Math.PI / 2).translate(sx + sw * 0.08, y - f * 0.00012, sz - sd * 0.12), mag); } // the stainless shutter on both faces, its head window showing the brown disc
+    own(new THREE.BoxGeometry(sw, H + 0.0004, 0.0002).translate(sx, H / 2, cz - b - 0.0001), steel); // where it wraps the edge
+    { const lw = W * 0.74, ld = D * 0.5, lz = cz + b - ld / 2 - 0.004; rb(lw + 0.002, 0.0003, ld + 0.002, 0, H - 0.0001, lz, new THREE.MeshStandardMaterial({ color: 0x000000, transparent: true, opacity: 0.2, depthWrite: false }), 0.001); own(new THREE.PlaneGeometry(lw, ld).rotateX(-Math.PI / 2).translate(0, H + 0.0003, lz), label(lw, ld, 2));
+      own(new THREE.PlaneGeometry(lw, 0.004).rotateX(-Math.PI / 2).translate(0, H + 0.00035, lz - ld / 2 + 0.002), mats.foam); } // the label, its top strip in the shell colour
+    { const t = new THREE.Shape(); t.moveTo(0, 0.0025); t.lineTo(-0.002, -0.0012); t.lineTo(0.002, -0.0012); own(new THREE.ShapeGeometry(t).rotateX(-Math.PI / 2).translate(-a + 0.006, H + 0.0003, cz - b + 0.006), blk); } // the insert arrow
+    own(new THREE.PlaneGeometry(0.004, 0.0045).rotateX(-Math.PI / 2).translate(a - 0.006, H + 0.0003, cz + b - 0.007), blk); own(new THREE.PlaneGeometry(0.0038, 0.0038).rotateX(-Math.PI / 2).translate(-a + 0.006, H + 0.0003, cz + b - 0.007), blk); // write-protect window and the HD hole, through both faces
+    own(new THREE.PlaneGeometry(0.0034, 0.0022).rotateX(Math.PI / 2).translate(a - 0.006, -0.0002, cz + b - 0.0058), wht); // the write-protect slider, seen from behind
+    const hc = cz + b * 0.04; own(new THREE.CircleGeometry(0.0125, 40).rotateX(Math.PI / 2).translate(0, -0.0002, hc), steel); own(new THREE.RingGeometry(0.0125, 0.0145, 40).rotateX(Math.PI / 2).translate(0, -0.0001, hc), mag); // the metal hub on the back, a ring of disc round it
+    own(new THREE.PlaneGeometry(0.0038, 0.0038).rotateX(Math.PI / 2).translate(0, -0.0003, hc), blk); own(new THREE.PlaneGeometry(0.0022, 0.005).rotateX(Math.PI / 2).translate(0.0065, -0.0003, hc + 0.002), blk); // the spindle hole and the drive-pin slot
+  }
 }
 NEWK.add('media'); NEWGEO.media = mediaGeo;
 /* a film projector (16 mm style, after real ones): the body on a base, the lens barrel ahead, a supply reel up front and a take-up reel behind on their arms, the film running down

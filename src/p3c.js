@@ -504,7 +504,7 @@ DETAIL.door = [DR('jamb', '문틀 폭 (0 = 틀 없는 문)', 'Frame width (0 = n
 const doorLeaf = () => { const j = (+dv('jamb') || 0) / 1000 * S.scale, W = dims().W, H = dims().H; return { w: W - 2 * j - (j ? 0.006 : 0), h: H - j - (j ? 0.006 : 0.003) }; }; // the leaf itself, inside its frame
 DETAIL.paper = [{ k: 'orient', ko: '방향', en: 'Orientation', opts: [['v', '세로', 'Portrait'], ['h', '가로', 'Landscape']], def: 'v', apply: true }, DR('corner', '귀도리 (모서리 R)', 'Corner radius', 0, 30, 0, 0.5)]; // paper and cards: their corners rounded off
 DETAIL.card = [{ k: 'orient', ko: '방향', en: 'Orientation', opts: [['h', '가로', 'Landscape'], ['v', '세로', 'Portrait']], def: 'h', apply: true }, DR('corner', '귀도리 (모서리 R)', 'Corner radius', 0, 10, 0, 0.5)]; // a business card, either way up
-const cardLike = () => S.source === 'box' && (S.pkey === 'card' || S.pkey === 'photocard'); // pinched up to look at, the way a business card is shown
+const cardLike = () => S.source === 'box' && (S.pkey === 'card' || S.pkey === 'photocard' || (S.look === 'media' && ['cd', 'mini'].includes(S.style))); // pinched up to look at, the way a business card is shown
 DETAIL.photocard = [{ k: 'orient', ko: '방향', en: 'Orientation', opts: [['v', '세로', 'Portrait'], ['h', '가로', 'Landscape']], def: 'v', apply: true }, DR('corner', '귀도리 (모서리 R)', 'Corner radius', 0, 10, 3, 0.5),
   { k: 'coat', ko: '홀로그램 필름', en: 'Hologram film', opts: [['none', '없음', 'None'], ['holo', '홀로그램', 'Holographic']], def: 'none' }];
 DETAIL.trophy = [{ k: 'tbase', ko: '받침', en: 'Base', opts: [['on', '받침 있음', 'With base'], ['off', '받침 없음', 'No base']], def: 'on' }, { ...MAT_ROW, def: 'anod' }, { ...ANOD_ROW, def: 15 }]; // glossy metal by default: anodized, 15% matte
@@ -1534,7 +1534,7 @@ function roundRect(w, h, r) {
 /* your own image on an A4 sheet or a screen, filling the face edge to edge (cropped to fit); one material per face shape, kept until the image changes */
 const USER_IMG = { photo: null, clip: null, lightstick: null, plate: null, cosm: null, glass: null, photocard: null, paper: null, screen: null, book: null, frame: null, card: null, brochure: null, banner: null, aboard: null, sign: null, mug: null, cap: null, bag: null, pillow: null, tee: null, medal: null }, IMG_MATS = new Map();
 const paperSlot = () => (S.pkey === 'photocard' ? 'photocard' : S.pkey === 'card' ? 'card' : S.pkey === 'brochure' ? 'brochure' : 'paper');
-const imgSlot = () => (S.source !== 'box' ? null : S.pkey === 'spinbike' ? 'screen' : S.shape === 'cap' ? 'cap' : S.shape === 'cup' && S.style === 'mug' ? 'mug' : S.look === 'paper' ? paperSlot() : S.look === 'banner' || S.look === 'aboard' ? S.look : S.look === 'signstand' || S.look === 'signb' || S.look === 'wbanner' ? 'sign' : S.look === 'book' ? 'book' : (S.look === 'frame' || S.look === 'calendar') ? 'frame' : S.look === 'instphoto' ? 'photo' : S.look === 'clipboard' ? 'clip' : S.look === 'tote' || S.look === 'shopbag' ? 'bag' : S.look === 'pillow' ? 'pillow' : S.look === 'tshirt' ? 'tee' : S.look === 'medal' ? 'medal' : S.look === 'lightstick' ? 'lightstick' : S.pkey === 'plate' || S.pkey === 'disc' || S.look === 'bowl' ? 'plate' : ['tube', 'pump', 'cream', 'cushion', 'spray', 'carton', 'rbox', 'beer', 'pet', 'snack', 'wine', 'kibble'].includes(S.look) ? 'cosm' : (S.shape === 'cup' && S.style === 'glass') || S.look === 'jar' ? 'glass' : S.screen || ['watch', 'monitor', 'tv', 'kiosk', 'pscreen', 'cscreen', 'retropc', 'console', 'parkpay', 'atm', 'pos', 'ordertab', 'servebot', 'evcharger', 'podium'].includes(S.look) || S.shape === 'laptop' ? 'screen' : null);
+const imgSlot = () => (S.source !== 'box' ? null : S.pkey === 'spinbike' ? 'screen' : S.shape === 'cap' ? 'cap' : S.shape === 'cup' && S.style === 'mug' ? 'mug' : S.look === 'paper' ? paperSlot() : S.look === 'banner' || S.look === 'aboard' ? S.look : S.look === 'signstand' || S.look === 'signb' || S.look === 'wbanner' ? 'sign' : S.look === 'book' ? 'book' : (S.look === 'frame' || S.look === 'calendar') ? 'frame' : S.look === 'instphoto' ? 'photo' : S.look === 'clipboard' ? 'clip' : S.look === 'tote' || S.look === 'shopbag' ? 'bag' : S.look === 'pillow' ? 'pillow' : S.look === 'tshirt' ? 'tee' : S.look === 'medal' ? 'medal' : S.look === 'lightstick' ? 'lightstick' : S.pkey === 'plate' || S.pkey === 'disc' || S.look === 'bowl' ? 'plate' : ['tube', 'pump', 'cream', 'cushion', 'spray', 'carton', 'rbox', 'beer', 'pet', 'snack', 'wine', 'kibble'].includes(S.look) ? 'cosm' : (S.shape === 'cup' && S.style === 'glass') || S.look === 'jar' ? 'glass' : (S.look === 'deskphone' && S.style === 'lcd') || S.screen || ['watch', 'monitor', 'tv', 'kiosk', 'pscreen', 'cscreen', 'retropc', 'console', 'parkpay', 'atm', 'pos', 'ordertab', 'servebot', 'evcharger', 'podium'].includes(S.look) || S.shape === 'laptop' ? 'screen' : null);
 function userImgMat(slot, fw, fh) {
   const u = USER_IMG[slot]; if (!u) return null;
   const fa = fw / fh, fit = S.imgFit === 'fit', key = `${slot}|${fa.toFixed(3)}|${fit ? 'fit' : 'fill'}`;
@@ -6048,6 +6048,12 @@ function buildSurface0() {
       if (top - y1 > 0.001) box(surface, P.W, top - y1, t, E.c, (y1 + top) / 2, -t / 2, mats.surfaceTop);
     } else if (elevOn()) elevBuild(surface, E, P, w);
     else if (S.source === 'box' && S.look === 'doorlock') doorBuild(surface, E, P, w);
+    else if (S.source === 'box' && S.look === 'winac') { // a window unit stands in a real window: the wall open round the unit and its sliding sash, so one sees out past it
+      const wh = Math.max(S.ceil.on ? S.ceil.h / 1000 : 2.6, SURF.wall + P.H + 0.1), z = -P.D - 0.06, ox0 = E.c - P.W / 2, ox1 = E.c + P.W / 2 + 0.6, oy0 = SURF.wall, oy1 = SURF.wall + P.H, L = E.c - w / 2, R = Math.max(E.c + w / 2, ox1 + 0.6);
+      box(surface, ox0 - L, wh, 0.12, (L + ox0) / 2, wh / 2, z, mats.surfaceTop); box(surface, R - ox1, wh, 0.12, (ox1 + R) / 2, wh / 2, z, mats.surfaceTop);
+      if (oy0 > 0.001) box(surface, ox1 - ox0, oy0, 0.12, (ox0 + ox1) / 2, oy0 / 2, z, mats.surfaceTop);
+      if (wh - oy1 > 0.001) box(surface, ox1 - ox0, wh - oy1, 0.12, (ox0 + ox1) / 2, (oy1 + wh) / 2, z, mats.surfaceTop);
+    }
     else { const wh = S.ceil.on ? S.ceil.h / 1000 : 2.6; box(surface, w, wh, 0.12, E.c, wh / 2, -P.D - 0.06, mats.surfaceTop); } // up to the ceiling, when there is one // a shade darker, so a white sheet on it shows
   } else if (S.place === 'plinth') { // a plain cube, its size set on its own
     const pl = plinthSize(), glass = S.surf && S.surf.plinthMat === 'glass', pm = glass ? TOP_MAT.glass : mats.surface; // solid, or glass
@@ -6520,7 +6526,7 @@ function handKind() {
   if (box && S.look === 'powerstrip') return 'grip'; // a power strip: one hand round the middle of the bar
   if (box && (S.look === 'gadget' || S.look === 'case')) return 'palm'; // tiny things (a USB stick, a tracker tag, a key fob, an earbud case): laid on the open palm to be seen, not hidden in a fist
   if (box && S.look === 'oral' && S.style === 'case') return 'palm';
-  if (box && S.look === 'media') return 'palm';
+  if (box && S.look === 'media') return ['cd', 'mini', 'jewel'].includes(S.style) ? 'face' : 'palm'; // a disc pinched by its rim like a business card, a jewel case held up like a brochure, its cover to the eyes; a tape or a floppy laid on the open palm
   if (box && S.look === 'wallet') return S.style === 'card' ? 'palm' : 'clutch'; // a card wallet on the open palm; a bifold or a coin purse in the hand // a disc, a case, a tape, a floppy: laid on the open palm
   if (box && S.look === 'game' && (S.style === 'cardsH' || S.style === 'card1')) return 'face'; // a hand of cards: held up in the palm, the faces to the eyes // a floss case: laid on the open palm
   if (box && (S.look === 'perfume' || (S.look === 'nail' && dv('nrow') !== 'row'))) return 'palm'; // a perfume: stood on the open palm, shown, not hidden in a fist
@@ -6575,13 +6581,14 @@ function cardHold(P) {
   if (cardHoldMemo && cardHoldMemo.key === key) return cardHoldMemo;
   const pl = HD.palmLen, pw = HD.palmW, pt = HD.palmT, T = HD.thumb, tl = T.L[0] + T.L[1], W = D3.W, H = D3.H, thick = Math.max(D3.D, 0.0005);
   const cw = cardWorld(P), Mw = new THREE.Matrix4().makeBasis(cw.Xc, cw.Yc, cw.n);
+  const disc = S.look === 'media', dA = disc ? W / 2 - (W / 2 - 0.017) * 0.51 - 0.016 : 0, dB = disc ? H / 2 - (H / 2 - 0.017) * 0.86 - 0.018 : 0; // the pinch the same 17 mm in from the rim on a CD as on a mini CD, so both are held the same way // a CD held deeper in the hand than a card's corner: the thumb on its face about a third in from the rim, the fingers behind it
   // 1. the card's facing in the hand (nf: its front, toward the thumb), judged by the arm it asks for: the bend at the wrist and the forearm's twist
   const nominal = new V3(0.7 * pt, 1.1 * pl, -0.55 * pw), ways = [];
   for (const phi of [0, 15, 30, 45, 60, 75, 90]) for (const chi of [0, 15, 30, 45, 60]) for (let psi = -80; psi <= 80; psi += 10) {
     const nf = new V3(Math.sin(deg(phi)) * Math.cos(deg(chi)), -Math.sin(deg(chi)), -Math.cos(deg(phi)) * Math.cos(deg(chi)));
     const Yc = UP.clone().addScaledVector(nf, -nf.dot(UP)).normalize().applyAxisAngle(nf, deg(psi)), Xc = new V3().crossVectors(Yc, nf);
     const Rm = Mw.clone().multiply(new THREE.Matrix4().makeBasis(Xc, Yc, nf).transpose()); // hand -> body
-    const pin = cw.C.clone().addScaledVector(cw.Xc, W / 2 - 0.016).addScaledVector(cw.Yc, -H / 2 + 0.017), wr = pin.clone().sub(nominal.clone().applyMatrix4(Rm));
+    const pin = cw.C.clone().addScaledVector(cw.Xc, W / 2 - 0.016 - dA).addScaledVector(cw.Yc, -H / 2 + 0.017 + dB), wr = pin.clone().sub(nominal.clone().applyMatrix4(Rm));
     const arm = armIK(P.shR, wr, A, CARD_POLE), f = wr.clone().sub(arm.el).normalize(), u = arm.el.clone().sub(P.shR).normalize();
     const yh = UP.clone().applyMatrix4(Rm), xh = new V3(1, 0, 0).applyMatrix4(Rm); xh.addScaledVector(f, -xh.dot(f)).normalize();
     const m = new V3().crossVectors(f, u); m.addScaledVector(f, -m.dot(f)).normalize(); // the palm's way with the forearm unturned (thumb up)
@@ -6604,12 +6611,12 @@ function cardHold(P) {
       const idx = samp.filter((q) => q[2] === 0), F0 = HD.fingers[0];
       for (const tq of [0.6, 0.75, 0.9, 1.1, 1.3]) { // where the thumb presses: along the index finger (1 = its middle knuckle)
         const q = tq <= 1 ? fp[0][0].clone().lerp(fp[0][1], tq) : fp[0][1].clone().lerp(fp[0][2], Math.min(1, ((tq - 1) * F0.L[0]) / F0.L[1])), rq = tq <= 1 ? F0.r[0] : F0.r[1];
-        for (const a of [0.013, 0.016, 0.02, 0.024]) for (const b of [0.014, 0.017, 0.021, 0.026]) { // the pinch this far in from the card's right end and its bottom
-          const x1 = cx(q) + a, x0 = x1 - W, y0 = cy(q) - b, y1 = y0 + H, inside = (p, r) => cx(p) > x0 - r && cx(p) < x1 + r && cy(p) > y0 - r && cy(p) < y1 + r;
+        for (const a0 of [0.013, 0.016, 0.02, 0.024]) for (const b0 of [0.014, 0.017, 0.021, 0.026]) { const a = a0 + dA, b = b0 + dB; // the pinch this far in from the card's right end and its bottom
+          const x1 = cx(q) + a, x0 = x1 - W, y0 = cy(q) - b, y1 = y0 + H, inside = disc ? (p, r) => Math.hypot(cx(p) - (x0 + x1) / 2, cy(p) - (y0 + y1) / 2) < W / 2 + r : (p, r) => cx(p) > x0 - r && cx(p) < x1 + r && cy(p) > y0 - r && cy(p) < y1 + r; // a disc is round: only what lies behind the disc itself, not its square's corners
           let dBack = nf.dot(q) + rq;
           for (const [p, r] of samp) if (inside(p, r) && nf.dot(p) + r > dBack) dBack = nf.dot(p) + r;
           const gap = dBack - (nf.dot(q) + rq); // between the card and the index finger where the thumb presses
-          if (gap > 0.004) continue;
+          if (gap > (disc ? 0.014 : 0.004)) continue; // (a CD is wide: it can rest on the curled fingers behind it, the thumb pressing it onto them)
           dBack += 0.0003;
           const dFront = dBack + thick, tip = q.clone().addScaledVector(nf, dFront + T.r[1] * 0.92 - nf.dot(q)), dist = tip.distanceTo(T.base);
           if (dist > tl * 0.96 || dist < tl * 0.55) continue;
@@ -6621,7 +6628,7 @@ function cardHold(P) {
             const d2 = ik.W.clone().sub(ik.E), up = Math.atan2(cy(d2), -cx(d2)) / deg(1); // the thumb's end on the card: up and to the left
             const tipI = fp[0][3], stick = Math.max(0, cy(tipI) + F0.r[2] - y1, x0 - cx(tipI) + F0.r[2]); // the index fingertip showing past the card
             const hidden = idx.filter(([p]) => inside(p, 0)).length / idx.length;
-            const score = wy.ws * 1.5 - stick * 40 - gap * 150 - Math.abs(a - 0.016) * 40 - Math.abs(b - 0.018) * 40 - Math.abs(up - 45) / 60 - Math.abs(dist / tl - 0.78) * 2 + hidden * 0.4;
+            const score = wy.ws * 1.5 - stick * 40 - gap * 150 - Math.abs(a0 - 0.016) * 40 - Math.abs(b0 - 0.018) * 40 - Math.abs(up - 45) / 60 - Math.abs(dist / tl - 0.78) * 2 + hidden * 0.4;
             if (!top || score > top.score) top = { score, f, nf, Xc, Yc, x0, y0, dFront, q, ik, info: { phi: wy.phi, chi: wy.chi, psi: wy.psi, bend: +wy.bend.toFixed(1), twist: +wy.twist.toFixed(1), idx: [a1, b1, c1], tq, a, b, gap: +(gap * 1000).toFixed(1), up: +up.toFixed(0), reach: +(dist / tl).toFixed(2) } };
           }
         }
@@ -7667,7 +7674,7 @@ function holdAt(plan, Xp, Yp, Zp, pp, at) { // the hand that puts product point 
   Mh.decompose(W, q, new V3()); return { q, W };
 }
 const MICT = { u: 0.8, f: 0.6 };
-const WALKT = { u: 0.8, f: 0.45, s: 0.3, d: 0.08, r: -1, z: 2.5, n: 1 }; // a radio at the mouth: its lean (up, forward, out) and how far in front of the lips
+const WALKT = { u: 0.8, f: 0.45, s: 0.3, d: 0.08, r: 1, z: 2.5, n: 1 }; // a radio at the mouth: its lean (up, forward, out) and how far in front of the lips
 const SHAVE = { d: 0.4, f: 0.44 }; // the jaw point (fractions of the head height: down from its centre, forward), how far the shaver's head leans onto the skin
 /* the skin on the jaw (body frame), found on the head itself: a ray in from the side at that height and depth; its outward normal */
 function jawSkin(P, up, fwd, side, d) {
