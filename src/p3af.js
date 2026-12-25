@@ -297,3 +297,120 @@ function whtrGeo(group, W, D, H) {
 NEWK.add('mealtray'); NEWGEO.mealtray = mealtrayGeo; DETAIL.mealtray = [{ ...MAT_ROW, def: 'metal' }];
 NEWK.add('lunchbox3'); NEWGEO.lunchbox3 = lunchbox3Geo; DETAIL.lunchbox3 = [{ ...MAT_ROW, def: 'metal' }];
 NEWK.add('whtr'); NEWGEO.whtr = whtrGeo; DETAIL.whtr = [{ ...MAT_ROW, def: 'metal' }];
+
+/* a column. 'ionic': a classical Ionic column on a square plinth: an Attic base (two tori round a scotia), a fluted shaft that swells a little
+   and narrows to the top (24 flutes with fillets, rounded at their ends), an astragal, then the capital: an egg-and-dart echinus, the
+   cushioned volutes front and back joined by the channel, and a thin moulded abacus. 'concrete': a plain cast round column, fair-faced,
+   the faint spiral seam of its paper form tube, floor to ceiling. Proportions after the usual orders (base 1/2 diameter, capital ~2/3) */
+function colGeo(group, W, D, H) {
+  const own = meshIn(group), V2 = THREE.Vector2, fm = mats.foam, fin = (S.style === 'concrete' ? dv('colfin') : dv('colfinI')) || 'paint';
+  if (S.style === 'concrete') {
+    const R = Math.min(W, D) / 2, con = fin === 'paint' ? fm : colConcrete(fin === 'board' ? 1 : 0);
+    own(new THREE.CylinderGeometry(R, R, H, 64, 1, true).translate(0, H / 2, 0), con); own(new THREE.CircleGeometry(R, 64).rotateX(-Math.PI / 2).translate(0, H, 0), con);
+    if (fin !== 'board') { const turns = H / (Math.PI * 2 * R) / Math.tan(0.35), pts = []; for (let i = 0; i <= 400; i++) { const t = i / 400, a = t * turns * Math.PI * 2; pts.push(new V3(Math.sin(a) * (R + 0.0004), 0.02 + t * (H - 0.04), Math.cos(a) * (R + 0.0004))); }
+      own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 1200, 0.0012, 4), new THREE.MeshStandardMaterial({ color: 0x000000, transparent: true, opacity: 0.12, roughness: 1 })); } // the spiral seam the form tube leaves
+    own(new THREE.CylinderGeometry(R + 0.012, R + 0.012, 0.012, 64).translate(0, 0.006, 0), new THREE.MeshStandardMaterial({ color: 0x8a8a86, roughness: 0.95 })); // a thin grout ring where it meets the floor
+    return;
+  }
+  const Dm = Math.min(W, D) / 1.64, r0 = Dm / 2, mar = fin === 'marble' ? colMarble() : fm;
+  const ph = 0.16 * Dm, pw = 1.4 * Dm; own(new THREE.BoxGeometry(pw, ph, pw).translate(0, ph / 2, 0), mar); // the plinth
+  const prof = (pts, y0, seg = 64) => own(new THREE.LatheGeometry(pts.map(([x, y]) => new V2(x * r0, y0 + y * r0)), seg), mar);
+  const arc = (cx, cy, rr, a0, a1, n = 10) => { const o = []; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; o.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]); } return o; };
+  const base = [[0.0001, 0], [1.36, 0], ...arc(1.24, 0.13, 0.13, -Math.PI / 2, Math.PI / 2), [1.18, 0.27], [1.18, 0.3], ...arc(1.18, 0.4, 0.1, -Math.PI / 2, -Math.PI * 1.5, 8).map(([x, y]) => [2.36 - x, y]), [1.15, 0.5], [1.15, 0.53], ...arc(1.06, 0.62, 0.09, -Math.PI / 2, Math.PI / 2), [1.0, 0.71], [1.0, 0.76], [0.0001, 0.76]];
+  prof(base, ph); const sy0 = ph + 0.76 * r0; // the Attic base: lower torus, scotia, upper torus, fillet
+  const capH = 0.9 * r0, sy1 = H - capH, sl = sy1 - sy0, nf = 24, per = 10, cols = nf * per, rows = 60, pos = [], idx = [];
+  const rad = (t) => r0 * (t < 0.33 ? 1 : 1 - 0.16 * Math.pow((t - 0.33) / 0.67, 1.3)); // entasis: straight for a third, then easing in to 0.84 at the neck
+  for (let j = 0; j <= rows; j++) { const t = j / rows, y = sy0 + 0.06 * r0 + t * (sl - 0.18 * r0), rr = rad(t), endk = Math.min(1, Math.min(t, 1 - t) / 0.03);
+    for (let i = 0; i <= cols; i++) { const a = i / cols * Math.PI * 2, s = (i % per) / per, f = s < 0.82 ? Math.sin(Math.PI * s / 0.82) : 0, d = rr * (1 - 0.1 * f * Math.sqrt(Math.max(0, endk))); pos.push(Math.sin(a) * d, y, Math.cos(a) * d); } }
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const a = j * (cols + 1) + i, b = a + cols + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); sg.setIndex(idx); sg.computeVertexNormals(); own(sg, mar); // the fluted shaft
+  prof([[0.0001, 0], [1.0, 0], [1.0, 0.06], [0.0001, 0.06]], sy0); prof([[0.0001, 0], [0.84, 0], [0.84, 0.12], [0.0001, 0.12]], sy1 - 0.12 * r0); // plain bands where the flutes stop (apophyge)
+  const rt = rad(1); own(new THREE.TorusGeometry(rt + 0.04 * r0, 0.05 * r0, 10, 64).rotateX(Math.PI / 2).translate(0, sy1 - 0.02 * r0, 0), mar); // the astragal
+  const ey = sy1, rq = rt / r0; prof([[0.0001, 0], [rq, 0], [rq + 0.1, 0.06], [rq + 0.22, 0.16], [rq + 0.26, 0.24], [rq + 0.24, 0.3], [0.0001, 0.3]], ey); // the echinus, a quarter-round
+  for (let q = 0; q < 20; q++) { const a = q / 20 * Math.PI * 2; own(new THREE.SphereGeometry(0.075 * r0, 10, 8).scale(0.75, 1.2, 0.5).rotateY(a).translate(Math.sin(a) * (rt + 0.17 * r0), ey + 0.16 * r0, Math.cos(a) * (rt + 0.17 * r0)), mar);
+    const b = a + Math.PI / 20; own(new THREE.ConeGeometry(0.022 * r0, 0.16 * r0, 4).rotateX(Math.PI).rotateY(b).translate(Math.sin(b) * (rt + 0.19 * r0), ey + 0.15 * r0, Math.cos(b) * (rt + 0.19 * r0)), mar); } // egg and dart round it
+  const ah = 0.14 * r0, vx = 1.2 * r0, vr = 0.42 * r0, chTop = H - ah + 0.003, vy = chTop - vr, zf = 0.86 * r0; // the volutes: centred out at each side, the bolster running front to back
+  own(new THREE.BoxGeometry(2 * vx, chTop - ey - 0.26 * r0, 2 * zf).translate(0, (chTop + ey + 0.26 * r0) / 2, 0), mar); // the channel between them, resting on the echinus
+  for (const sx of [-1, 1]) {
+    const cx = sx * vx; own(new THREE.LatheGeometry([[vr, 0], [vr * 0.86, 0.5 * zf], [vr * 0.8, zf], [vr * 0.86, 1.5 * zf], [vr, 2 * zf]].map(([x, y]) => new V2(x, y)), 40).rotateX(Math.PI / 2).translate(cx, vy, -zf), mar); // the bolster, waisted
+    for (const sz of [-1, 1]) { const zz = sz * (zf + 0.004), pts = []; for (let i = 0; i <= 160; i++) { const t = i / 160, th = t * Math.PI * 5, r = vr * (1 - 0.8 * t); pts.push(new V3(cx + sx * Math.sin(th) * r, vy + Math.cos(th) * r, zz)); }
+      own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 320, 0.028 * r0, 6), mar); own(new THREE.SphereGeometry(0.09 * r0, 14, 10).scale(1, 1, 0.5).translate(cx, vy, zz), mar); // the spiral ridge and the eye
+      own(new THREE.CircleGeometry(vr * 0.99, 40).rotateY(sz < 0 ? Math.PI : 0).translate(cx, vy, sz * (zf - 0.001)), mar); }
+    for (const bz of [-0.3, 0.3]) own(new THREE.TorusGeometry(vr * 0.82, 0.035 * r0, 6, 40).translate(cx, vy, bz * zf), mar); } // the bands round each bolster's waist
+  const aw = 2 * (vx + vr) * 0.94; own(new THREE.BoxGeometry(aw * 0.95, ah / 2 + 0.004, 2 * zf + 0.06 * r0).translate(0, H - ah * 0.75, 0), mar); own(new THREE.BoxGeometry(aw, ah / 2, 2 * zf + 0.14 * r0).translate(0, H - ah * 0.25, 0), mar); // the abacus, moulded in two steps
+}
+function colConcrete(board) { // fair-faced concrete: warm grey, fine sand speckle, the odd bug hole; board-formed shows the planks
+  const k = 'conc' + board; if (IMG_MATS.has(k)) return IMG_MATS.get(k);
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512; const g = c.getContext('2d'); g.fillStyle = '#a9a8a3'; g.fillRect(0, 0, 512, 512);
+  let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 9000; i++) { const v = 150 + rnd() * 50 | 0; g.fillStyle = `rgba(${v},${v},${v - 4},0.35)`; g.fillRect(rnd() * 512, rnd() * 512, 1 + rnd() * 2, 1 + rnd() * 2); }
+  for (let i = 0; i < 40; i++) { const x = rnd() * 512, y = rnd() * 512, r = 0.6 + rnd() * 1.6; g.fillStyle = 'rgba(60,60,58,0.55)'; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); }
+  for (let i = 0; i < 6; i++) { const y = rnd() * 512, gr = g.createLinearGradient(0, y - 40, 0, y + 40); gr.addColorStop(0, 'rgba(120,120,116,0)'); gr.addColorStop(0.5, 'rgba(120,120,116,0.12)'); gr.addColorStop(1, 'rgba(120,120,116,0)'); g.fillStyle = gr; g.fillRect(0, y - 40, 512, 80); }
+  if (board) for (let i = 0; i < 8; i++) { g.fillStyle = 'rgba(80,80,76,0.35)'; g.fillRect(i * 64, 0, 1.5, 512); for (let j = 0; j < 30; j++) { g.fillStyle = 'rgba(90,90,86,0.08)'; g.fillRect(i * 64 + rnd() * 64, 0, 1, 512); } }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 4); t.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.92, metalness: 0, bumpMap: t, bumpScale: 0.6 }); IMG_MATS.set(k, m); return m;
+}
+function colMarble() { // white marble with soft grey veins
+  if (IMG_MATS.has('marble')) return IMG_MATS.get('marble');
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512; const g = c.getContext('2d'); g.fillStyle = '#f2f0ec'; g.fillRect(0, 0, 512, 512);
+  let sd = 11; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let v = 0; v < 14; v++) { let x = rnd() * 512, y = 0; g.strokeStyle = `rgba(150,150,155,${0.12 + rnd() * 0.25})`; g.lineWidth = 0.6 + rnd() * 1.8; g.beginPath(); g.moveTo(x, y); while (y < 512) { x += (rnd() - 0.5) * 18; y += 6 + rnd() * 10; g.lineTo(x, y); } g.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 3); t.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.MeshPhysicalMaterial({ map: t, roughness: 0.28, clearcoat: 0.4, clearcoatRoughness: 0.3 }); IMG_MATS.set('marble', m); return m;
+}
+DETAIL.col = [{ k: 'colfin', ko: '마감', en: 'Finish', opts: [['paint', '도장 (제품 색)', 'Painted'], ['conc', '노출 콘크리트', 'Fair-faced concrete'], ['board', '송판 노출', 'Board-formed']], def: 'paint', show: () => S.style === 'concrete' }, { k: 'colfinI', ko: '마감', en: 'Finish', opts: [['paint', '도장 (제품 색)', 'Painted'], ['marble', '대리석', 'Marble']], def: 'paint', show: () => S.style !== 'concrete' }, { ...MAT_ROW, show: () => ((S.style === 'concrete' ? dv('colfin') : dv('colfinI')) || 'paint') === 'paint' }];
+NEWK.add('col'); NEWGEO.col = colGeo;
+
+/* a media facade: an LED screen wrapped round a building. 'corner': a box of screen on a two-storey stone podium, the screen running along
+   the front, round a rounded corner and down the side (COEX K-pop Square, 80.1 x 20.1 m); 'flat': the whole street front of a tower is the
+   screen (Seoul Square, 99 x 78 m). Your image plays across the whole screen, unwrapped round the corner */
+function mfacGeo(group, W, D, H) {
+  const own = meshIn(group), corner = S.style !== 'flat', V2 = THREE.Vector2, fm = mats.foam;
+  const stone = new THREE.MeshStandardMaterial({ color: 0xcfcac2, roughness: 0.8 }), glassM = new THREE.MeshPhysicalMaterial({ color: 0x5d7286, roughness: 0.08, metalness: 0.3, envMapIntensity: 1.2 }), black = new THREE.MeshStandardMaterial({ color: 0x15171a, roughness: 0.5, metalness: 0.4 }), mull = new THREE.MeshStandardMaterial({ color: 0x9aa1a8, roughness: 0.4, metalness: 0.7 });
+  const scrMat = (L, h) => userImgMat('screen', L, h) || mfacWave();
+  if (corner) {
+    const yb = Math.min(9, H * 0.3), yt = H - 1.2, sh = yt - yb, rc = Math.min(3, W * 0.1, D * 0.2), Ds = Math.min(D - 2, D * 0.82), L = (W - rc) + Math.PI / 2 * rc + (Ds - rc);
+    // the podium: stone-clad, set back 1.5 m, a glazed entrance in the middle of its front
+    const pd = 1.5; own(new THREE.BoxGeometry(W - 2 * pd, yb, D - pd).translate(-pd / 2 + 0, yb / 2, -(D - pd) / 2 - pd), stone);
+    for (let i = 1; i < Math.round((W - 2 * pd) / 1.2); i++) own(new THREE.BoxGeometry(0.02, yb, 0.01).translate(-W / 2 + pd + i * 1.2, yb / 2, -pd + 0.005), new THREE.MeshStandardMaterial({ color: 0xb2ada5, roughness: 0.9 })); // the stone joints
+    for (let k = 1; k < 3; k++) own(new THREE.BoxGeometry(W - 2 * pd, 0.02, 0.01).translate(-pd / 2, yb * k / 3, -pd + 0.005), new THREE.MeshStandardMaterial({ color: 0xb2ada5, roughness: 0.9 }));
+    const ew = Math.min(14, W * 0.25), eh = Math.min(4.5, yb * 0.55); own(new THREE.BoxGeometry(ew, eh, 0.05).translate(0, eh / 2, -pd + 0.03), glassM); for (let i = 0; i <= Math.round(ew / 2.4); i++) own(new THREE.BoxGeometry(0.08, eh, 0.12).translate(-ew / 2 + i * ew / Math.round(ew / 2.4), eh / 2, -pd + 0.06), mull); own(new THREE.BoxGeometry(ew + 0.4, 0.12, 0.14).translate(0, eh, -pd + 0.07), mull); // the entrance: glass with mullions under a transom
+    own(new THREE.BoxGeometry(ew + 2, 0.25, 2.2).translate(0, eh + 0.6, -pd + 1.1), fm); own(new THREE.BoxGeometry(0.12, 0.6, 0.12).translate(-ew / 2 - 0.6, eh + 0.3, -pd + 0.06), mull); own(new THREE.BoxGeometry(0.12, 0.6, 0.12).translate(ew / 2 + 0.6, eh + 0.3, -pd + 0.06), mull); // its canopy, on two brackets to the wall
+    // the screen block: rounded at the front right corner, black frame top and bottom
+    const sp = new THREE.Shape(); sp.moveTo(-W / 2, 0); sp.lineTo(W / 2 - rc, 0); sp.absarc(W / 2 - rc, -rc, rc, Math.PI / 2, 0, true); sp.lineTo(W / 2, -D); sp.lineTo(-W / 2, -D); sp.lineTo(-W / 2, 0);
+    const blk = new THREE.ExtrudeGeometry(sp, { depth: H - yb + 0.6, bevelEnabled: false, curveSegments: 24 }); blk.rotateX(-Math.PI / 2); blk.scale(1, 1, -1); blk.translate(0, yb - 0.6, 0); own(blk, black);
+    const seg = 160, pos = [], uv = [], idx = [], P = (s) => { if (s <= W - rc) return [-W / 2 + s, 0, 0, 1]; s -= W - rc; if (s <= Math.PI / 2 * rc) { const a = s / rc; return [W / 2 - rc + Math.sin(a) * rc, -rc + Math.cos(a) * rc, Math.sin(a), Math.cos(a)]; } s -= Math.PI / 2 * rc; return [W / 2, -rc - s, 1, 0]; };
+    for (let i = 0; i <= seg; i++) { const t = i / seg, s0 = t < 0.5 ? t / 0.5 * (W - rc) : t < 0.7 ? (W - rc) + (t - 0.5) / 0.2 * Math.PI / 2 * rc : (W - rc) + Math.PI / 2 * rc + (t - 0.7) / 0.3 * (Ds - rc), [x, z, nx, nz] = P(s0); for (const [y, v] of [[yb, 0], [yt, 1]]) { pos.push(x + nx * 0.03, y, z + nz * 0.03); uv.push(s0 / L, v); } }
+    for (let i = 0; i < seg; i++) idx.push(2 * i, 2 * i + 2, 2 * i + 1, 2 * i + 1, 2 * i + 2, 2 * i + 3);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); own(g, scrMat(L, sh)); // the screen, one picture round the corner
+    for (const y of [yb - 0.3, yt + 0.3]) { const fr = new THREE.ExtrudeGeometry(sp, { depth: 0.18, bevelEnabled: false, curveSegments: 24 }); fr.rotateX(-Math.PI / 2); fr.scale(1.0, 1, -1); fr.translate(0, y - 0.09, 0.0); own(fr, fm); } // the metal trims along its top and bottom
+    own(new THREE.BoxGeometry(0.5, H - yb, D * 0.18).translate(-W / 2 + 0.25, yb + (H - yb) / 2, -D * 0.82), mull); // the plain return at the left end
+    return;
+  }
+  // flat: a glass tower whose whole front is a screen of LED bars on the curtain wall
+  const yb = Math.min(6, H * 0.08), sh = H - yb - 1.5, fl = 3.6;
+  own(new THREE.BoxGeometry(W, H, D).translate(0, H / 2, -D / 2 - 0.3), glassM); own(new THREE.BoxGeometry(W + 0.4, 1.2, D + 0.4).translate(0, H - 0.6, -D / 2 - 0.3), fm); // the tower, its roof parapet (in the product's colour)
+  own(new THREE.BoxGeometry(W, yb, 0.4).translate(0, yb / 2, -0.1), stone); const ew = Math.min(16, W * 0.2); own(new THREE.BoxGeometry(ew, Math.min(4.5, yb - 0.8), 0.06).translate(0, Math.min(4.5, yb - 0.8) / 2, 0.12), glassM); own(new THREE.BoxGeometry(ew + 2, 0.25, 2.2).translate(0, Math.min(4.5, yb - 0.8) + 0.5, 1.0), fm); // the stone base, its glazed entrance and canopy
+  own(new THREE.PlaneGeometry(W - 0.6, sh).translate(0, yb + sh / 2, 0.02), scrMat(W - 0.6, sh)); // the screen
+  for (let y = yb + fl; y < yb + sh; y += fl) own(new THREE.BoxGeometry(W, 0.12, 0.08).translate(0, y, 0.06), new THREE.MeshStandardMaterial({ color: 0x0c0d0f, transparent: true, opacity: 0.55 })); // the floor lines through the LED bars
+  for (let x = -W / 2 + 1.5; x < W / 2; x += 1.5) own(new THREE.BoxGeometry(0.05, sh, 0.06).translate(x, yb + sh / 2, 0.05), new THREE.MeshStandardMaterial({ color: 0x0c0d0f, transparent: true, opacity: 0.35 })); // and the mullions
+  void fm; void V2;
+}
+let MFAC_WAVE = null;
+function mfacWave() { // the screen when it has no picture of yours: a dark sea with a big wave curling over, foam blown off its crest
+  if (MFAC_WAVE) return MFAC_WAVE;
+  const c = document.createElement('canvas'); c.width = 2048; c.height = 512; const g = c.getContext('2d'); let sd = 5; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const bg = g.createLinearGradient(0, 0, 0, 512); bg.addColorStop(0, '#a9c4d6'); bg.addColorStop(0.35, '#6f93ab'); bg.addColorStop(0.36, '#1d4a66'); bg.addColorStop(1, '#06223a'); g.fillStyle = bg; g.fillRect(0, 0, 2048, 512); // sky, horizon, sea
+  const crest = (x) => { const u = (x - 300) / 1500; return u < 0 || u > 1 ? 330 : 330 - Math.sin(Math.PI * Math.pow(u, 0.8)) * 280; }; // the wave's face rising to the right, peaking ~3/4 along
+  g.beginPath(); g.moveTo(0, 512); for (let x = 0; x <= 2048; x += 4) g.lineTo(x, crest(x)); g.lineTo(2048, 512); g.closePath();
+  const fg = g.createLinearGradient(0, 40, 0, 512); fg.addColorStop(0, '#7fd3e6'); fg.addColorStop(0.35, '#2a8fb5'); fg.addColorStop(0.7, '#0d4f7a'); fg.addColorStop(1, '#052a45'); g.fillStyle = fg; g.fill(); // the face, light coming through its top
+  g.save(); g.clip(); for (let k = 0; k < 220; k++) { const x = rnd() * 2048, y = crest(x) + 20 + rnd() * 300; g.strokeStyle = `rgba(200,240,255,${0.05 + rnd() * 0.12})`; g.lineWidth = 1 + rnd() * 2; g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + 40, y - 10, x + 90, y + 6, x + 160 + rnd() * 120, y - 4); g.stroke(); } g.restore(); // streaks of foam down the face
+  const lip = (t) => { const x = 1120 + t * 520, y = crest(1120) - 10 + Math.sin(t * Math.PI) * -40 + t * t * 180; return [x, y]; }; // the lip throwing forward and down
+  g.beginPath(); g.moveTo(1100, crest(1100)); for (let t = 0; t <= 1; t += 0.02) g.lineTo(...lip(t)); for (let t = 1; t >= 0; t -= 0.02) { const [x, y] = lip(t); g.lineTo(x - 30 * t, y + 60 * t + 20); } g.closePath(); const lg = g.createLinearGradient(1100, 40, 1600, 400); lg.addColorStop(0, '#e9fbff'); lg.addColorStop(1, '#5fb6d4'); g.fillStyle = lg; g.fill();
+  for (let k = 0; k < 2600; k++) { const x = 300 + rnd() * 1700, y = crest(x) + (rnd() - 0.6) * 40 * (1 + (x > 1100 ? 2 : 0)), r = 0.8 + rnd() * 3.5; g.fillStyle = `rgba(245,252,255,${0.35 + rnd() * 0.6})`; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); } // foam and spray along the crest
+  for (let k = 0; k < 900; k++) { const x = 1500 + rnd() * 548, y = 380 + rnd() * 132, r = 1 + rnd() * 5; g.fillStyle = `rgba(240,250,255,${0.3 + rnd() * 0.5})`; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); } // whitewater where it breaks
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  MFAC_WAVE = new THREE.MeshStandardMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.75, roughness: 0.35, side: THREE.DoubleSide }); return MFAC_WAVE;
+}
+DETAIL.mfac = [MAT_ROW];
+NEWK.add('mfac'); NEWGEO.mfac = mfacGeo;

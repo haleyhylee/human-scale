@@ -980,6 +980,10 @@ const PRESETS = {
   pslide: { name: '미끄럼틀', en: 'Playground slide', shape: 'box', look: 'pslide', w: 800, d: 2600, h: 1800, place: 'floor', face: 'front', ctrl: 1200, action: 'press', noCtrl: true, noHand: true },
   archC: { name: '아치 몰딩', en: 'Arch casing', shape: 'box', look: 'arch', style: 'casing', w: 1040, d: 150, h: 2400, place: 'floor', face: 'front', ctrl: 1200, action: 'press', noCtrl: true, noHand: true }, // a half-round head and jambs round a 900 mm opening
   archW: { name: '아치 벽', en: 'Arched wall', shape: 'box', look: 'arch', style: 'wall', w: 1800, d: 120, h: 2400, place: 'floor', face: 'front', ctrl: 1200, action: 'press', noCtrl: true, noHand: true },
+  colI: { name: '기둥 (이오니아식)', en: 'Column, Ionic', shape: 'box', look: 'col', style: 'ionic', w: 500, d: 500, h: 2440, place: 'floor', face: 'front', ctrl: 1200, action: 'press', noCtrl: true, noHand: true }, // a 12-inch fluted shaft, 8 ft overall (HB&G PermaCast); volutes 1.64 x the shaft
+  colC: { name: '기둥 (콘크리트 원형)', en: 'Column, round concrete', shape: 'box', look: 'col', style: 'concrete', w: 800, d: 800, h: 4000, place: 'floor', face: 'front', ctrl: 2000, action: 'press', noCtrl: true, noHand: true }, // 800 mm round, a double-height hall
+  mfacC: { name: '미디어 파사드 (코너형)', en: 'Media facade, corner', shape: 'box', look: 'mfac', style: 'corner', w: 62000, d: 24000, h: 30300, place: 'floor', face: 'front', ctrl: 15000, action: 'press', noCtrl: true, noHand: true }, // COEX K-pop Square: 80.1 x 20.1 m of screen round the corner on a podium
+  mfacF: { name: '미디어 파사드 (건물 전면)', en: 'Media facade, whole front', shape: 'box', look: 'mfac', style: 'flat', w: 99000, d: 30000, h: 85500, place: 'floor', face: 'front', ctrl: 40000, action: 'press', noCtrl: true, noHand: true }, // Seoul Square: 99 x 78 m of screen
   hfan: { name: '접이식 부채', en: 'Folding fan', shape: 'box', look: 'hfan', w: 30, d: 16, h: 225, place: 'hand', face: 'front', ctrl: 0, action: 'press', noCtrl: true }, // Play opens it out
   streetlight: { name: '가로등', en: 'Streetlight', shape: 'box', look: 'streetlight', w: 300, d: 1200, h: 4500, place: 'floor', face: 'front', ctrl: 1000, action: 'press', noCtrl: true, noHand: true }, // a pole and a head arching out over the path
   ledstrip: { name: 'LED 스트립', en: 'LED strip', shape: 'box', look: 'ledstrip', w: 1000, d: 15, h: 18, place: 'wall', face: 'front', ctrl: 0, action: 'press', mid: 1800, noCtrl: true, noHand: true }, // an aluminium channel with a lit diffuser
@@ -1355,6 +1359,8 @@ const FAMILIES = {
   sauna: { ko: '사우나', en: 'Sauna', sizes: [['hsauna', '반신욕', 'Half-body'], ['sauna1', '1인', '1 person'], ['sauna2', '2~3인', '2–3 people']] },
   cast: { ko: '깁스·붕대', en: 'Cast', sizes: [['castArm', '팔', 'Arm'], ['castLeg', '다리', 'Leg'], ['castHead', '머리', 'Head']] },
   arch: { ko: '아치', en: 'Arch', sizes: [['archC', '몰딩', 'Casing'], ['archW', '벽', 'Wall']] },
+  colF: { ko: '기둥', en: 'Column', sizes: [['colI', '클래식 (이오니아)', 'Classic (Ionic)'], ['colC', '콘크리트', 'Concrete']] },
+  mfacF2: { ko: '미디어 파사드', en: 'Media facade', sizes: [['mfacC', '코너형', 'Corner'], ['mfacF', '건물 전면', 'Whole front']] },
   sign: { ko: '간판', en: 'Shop sign', sizes: [['signB', '전면', 'Fascia'], ['signP', '돌출', 'Blade']] },
   wbanner: { ko: '현수막', en: 'Banner', sizes: [['banL', '가로형', 'Long'], ['banW', '대형 가로', 'Landscape'], ['banT', '세로형', 'Portrait']] },
   pilates: { ko: '필라테스 기구', en: 'Pilates equipment', sizes: [['reformer', '리포머', 'Reformer'], ['pilCad', '캐딜락', 'Cadillac'], ['pilBar', '래더 바렐', 'Ladder barrel']] },
@@ -1420,7 +1426,7 @@ const PRESET_GROUPS = [
   [['웨어러블', 'Wearables'], ['glasses', 'sunglasses', 'smartgl', 'vr', 'cap', 'fam:helmetF', 'fam:earF', 'fam:case', 'airmax', 'fam:micF', 'ring', 'fam:watch', 'medal', 'tshirt']],
   [['문구·사무', 'Office'], ['fam:notebook', 'pencase', 'fam:postit', 'fam:wpenF', 'fam:penhold', 'cardhold', 'nameplate', 'calc', 'bookstand', 'magnif', 'fam:tapeR', 'fam:tapeF', 'fam:glue', 'tmeas', 'fam:ruler', 'scissors', 'fam:cutter', 'fam:tool', 'fam:toolbox', 'fam:printer', 'fam:wboard', 'podium', 'fam:remote']],
   [['의료·건강', 'Medical'], ['fam:massageF', 'fam:carebed', 'fam:stretch', 'ivpole', 'fam:cast', 'fam:crutch', 'ecart', 'rollator', 'cane', 'fam:syringe', 'fam:thermo', 'fam:bpF', 'fam:maskF', 'goggles', 'steth', 'eyechart', 'pillbox', 'dental', 'optable', 'fam:lab', 'fam:bscale', 'fam:firstaidF', 'aed']],
-  [['건축', 'Architecture'], ['door', 'adoor', 'rdoor', 'fam:arch', 'window', 'fam:balcF', 'stairs', 'spiral', 'fam:elevF', 'escal', 'mwalk', 'rail', 'fam:fenceF', 'doorlock', 'lightswitch', 'outlet']],
+  [['건축', 'Architecture'], ['door', 'adoor', 'rdoor', 'fam:arch', 'fam:colF', 'window', 'fam:balcF', 'stairs', 'spiral', 'fam:elevF', 'escal', 'mwalk', 'rail', 'fam:fenceF', 'doorlock', 'lightswitch', 'outlet', 'fam:mfacF2']],
   [['상업시설', 'Commercial'], ['kiosk', 'pos', 'fam:cardterm', 'fam:ordertab', 'pager', 'atm', 'vending', 'checkout', 'booth', 'phonebooth', 'pbooth', 'fam:salonch', 'fam:banquet', 'sushi', 'conveyor', 'fam:scart', 'servebot', 'delivbot']],
   [['공공시설', 'Public'], ['parkpay', 'fam:tcone', 'npcone', 'evcharger', 'fuelpump', 'mailbox', 'fam:cctv', 'extg', 'fam:subway', 'fam:bus', 'streetlight', 'fam:traffic', 'fam:tact', 'fam:wliftF', 'fam:rmirF', 'fam:rsignF', 'fam:pbayF', 'brack', 'fam:coverF']],
   [['아웃도어', 'Outdoor'], ['patio', 'sunbed', 'campchair', 'tent', 'fam:sbagF', 'fam:bbq', 'fam:benchF', 'fam:awning', 'fam:pubbin', 'fam:binchute', 'fam:tbag', 'fam:streetbin', 'fam:wheelie', 'fam:umb', 'fam:ustand', 'fam:ladder', 'fam:broom', 'fam:mower', 'fam:shovel']],
