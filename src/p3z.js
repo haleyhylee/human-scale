@@ -2,7 +2,7 @@
 function moveboxGeo(group, W, D, H) {
   const own = meshIn(group), plastic = S.style === 'plastic';
   if (!plastic) { // a double-wall cardboard moving box: hand holes in its ends, taped shut, printed this-way-up arrows
-    const kr = S.color ? Object.assign(mats.kraft.clone(), { color: new THREE.Color(S.color) }) : mats.kraft, ink = new THREE.MeshStandardMaterial({ color: 0x3a3430, roughness: 0.9 }), hole = new THREE.MeshStandardMaterial({ color: 0x1c1712, roughness: 1 });
+    const mk = dv('mat') || 'kraft', kr = mk === 'white' ? new THREE.MeshStandardMaterial({ color: 0xf1eee6, roughness: 0.92 }) : mk === 'solid' ? Object.assign(mats.kraft.clone(), { color: mats.foam.color.clone() }) : mats.kraft, /* brown kraft, white-faced board, or printed in the product colour */ ink = new THREE.MeshStandardMaterial({ color: 0x3a3430, roughness: 0.9 }), hole = new THREE.MeshStandardMaterial({ color: 0x1c1712, roughness: 1 });
     own(new RoundedBoxGeometry(W, H, D, 2, 0.003).translate(0, H / 2, -D / 2), kr);
     own(new THREE.BoxGeometry(W - 0.004, 0.0008, 0.002).translate(0, H + 0.0002, -D / 2), mats.seam); // where the top flaps meet
     const tw = 0.048; own(new THREE.BoxGeometry(tw, 0.0006, D + 0.0012).translate(0, H + 0.0006, -D / 2), mats.tape);
@@ -16,7 +16,7 @@ function moveboxGeo(group, W, D, H) {
     return;
   }
   // a folding plastic moving crate: tapered ribbed walls, hand holes, two halves of the lid that interlock, opening on Play
-  const m = mats.foam, t = 0.006, tp = 0.03, base = new THREE.Group(); group.add(base); const ob = meshIn(base);
+  const pk = dv('bmat') || 'matte', m = pk === 'matte' ? mats.foam : Object.assign(mats.foam.clone(), pk === 'gloss' ? { roughness: 0.18 } : { roughness: 0.35, transparent: true, opacity: 0.6, depthWrite: false }), t = 0.006, tp = 0.03, base = new THREE.Group(); group.add(base); const ob = meshIn(base);
   ob(new THREE.BoxGeometry(W - 2 * tp, 0.008, D - 2 * tp).translate(0, 0.004, -D / 2), m); // the floor
   const wall = (len, x, z, ry, inset) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; base.add(g); const o = meshIn(g), hh = H - 0.004; // up to the lid
     const sh = new THREE.Shape(); sh.moveTo(-len / 2 + inset, 0); sh.lineTo(len / 2 - inset, 0); sh.lineTo(len / 2, hh); sh.lineTo(-len / 2, hh); sh.closePath();
@@ -34,7 +34,7 @@ function moveboxGeo(group, W, D, H) {
     lids.push([lg, s]); }
   group.userData.canopy = { set: (e) => lids.forEach(([g, s]) => { g.rotation.z = -s * e * Math.PI * 0.95; }), dur: 1.2 }; // the two halves fold open onto the sides
 }
-NEWK.add('movebox'); NEWGEO.movebox = moveboxGeo; DETAIL.movebox = [];
+NEWK.add('movebox'); NEWGEO.movebox = moveboxGeo; DETAIL.movebox = [{ k: 'mat', ko: '재질', en: 'Material', opts: [['kraft', '크라프트 골판지', 'Kraft board'], ['white', '흰 골판지', 'White board'], ['solid', '제품색 인쇄', 'Printed in colour']], def: 'kraft', show: () => S.style !== 'plastic' }, { k: 'bmat', ko: '재질', en: 'Material', opts: [['matte', '무광 PP', 'Matte PP'], ['gloss', '유광 PP', 'Gloss PP'], ['clear', '반투명 PP', 'Translucent PP']], def: 'matte', show: () => S.style === 'plastic' }]; // a folding crate is polypropylene: matte, gloss or see-through
 
 function contGeo(group, W, D, H) {
   const own = meshIn(group), m = mats.foam, dark = new THREE.MeshStandardMaterial({ color: 0x222426, roughness: 0.7 }), cast = new THREE.MeshStandardMaterial({ color: 0x3a3c3e, roughness: 0.6, metalness: 0.3 }), bar = new THREE.MeshStandardMaterial({ color: 0xb8bcc0, metalness: 0.7, roughness: 0.35 }), wood = new THREE.MeshStandardMaterial({ color: 0x8a5a36, roughness: 0.8 });

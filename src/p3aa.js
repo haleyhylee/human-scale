@@ -109,7 +109,7 @@ function slkGeo(group, W, D, H) { // an inclined platform lift on the stairs to 
   own(new THREE.BoxGeometry(sw + 1.0, H, 1.6).translate(0, H / 2, z0 - run - 0.8), conc); // the landing at the top
   const rx = -0.5 + sw / 2 + 0.25, a = Math.atan2(H, run), L = Math.hypot(H, run) + 1.6, mid = new V3(rx, H / 2 + 0.75, z0 - run / 2); // the rail, on the stairs' open side
   for (const dy of [0, -0.18]) { const g = new THREE.CylinderGeometry(0.035, 0.035, L, 18).rotateX(a - Math.PI / 2); own(g.translate(rx, mid.y + dy, mid.z), st); }
-  for (let i = 0; i <= 3; i++) { const f = i / 3, z = z0 + 0.8 - f * (run + 1.6), y = Math.max(0, Math.min(H, (z0 - z) / run * H)); own(new THREE.CylinderGeometry(0.03, 0.03, 0.75 + (z0 - z) / run * H - y + 0.05, 12).translate(rx, y + (0.75 + (z0 - z) / run * H - y) / 2, z), st); } // its posts
+  for (let i = 0; i <= 3; i++) { const f = i / 3, ex = 0.8 * Math.cos(a) - 0.04, z = z0 + ex - f * (run + 2 * ex), y = Math.max(0, Math.min(H, (z0 - z) / run * H)); own(new THREE.CylinderGeometry(0.03, 0.03, 0.75 + (z0 - z) / run * H - y + 0.05, 12).translate(rx, y + (0.75 + (z0 - z) / run * H - y) / 2, z), st); } // its posts
   const car = new THREE.Group(); group.add(car); const co = meshIn(car), pw = 0.8, pl = 1.0;
   co(new THREE.BoxGeometry(0.25, 0.7, 0.4).translate(pw / 2 + 0.1, 0.55, 0), m); // the drive unit riding the rail
   co(new THREE.BoxGeometry(pw, 0.05, pl).translate(0, 0.08, 0), st); for (const s of [-1, 1]) co(new THREE.BoxGeometry(pw, 0.012, 0.2).rotateX(s * deg(10)).translate(0, 0.06, s * (pl / 2 + 0.09)), st); // the platform and its end flaps
@@ -118,7 +118,7 @@ function slkGeo(group, W, D, H) { // an inclined platform lift on the stairs to 
   const p0 = new V3(rx - pw / 2 - 0.2, 0, z0 + 0.4), p1 = new V3(rx - pw / 2 - 0.2, H, z0 - run - 0.5);
   const so = { x: p0.x, y: 0.105, z: p0.z + 0.1 }; group.userData.standOn = so; // the wheelchair on the platform
   const at = (e) => { const z = p0.z + (p1.z - p0.z) * e, y = Math.max(0, Math.min(H, (z0 - z) / run * H)); car.position.set(p0.x, y, z); liftRide(so.x, so.y + y, z + 0.1); }; at(0);
-  for (const [z, y] of [[z0 + 1.0, 0], [z0 - run - 1.2, H]]) { own(new THREE.CylinderGeometry(0.04, 0.04, 1.0, 14).translate(rx + 0.25, y + 0.5, z), st); own(new RoundedBoxGeometry(0.12, 0.2, 0.08, 2, 0.01).translate(rx + 0.25, y + 1.0, z + 0.03), m); own(new THREE.CylinderGeometry(0.02, 0.02, 0.012, 16).rotateX(Math.PI / 2).translate(rx + 0.25, y + 1.0, z + 0.075), glowM(0x46d17a, 1.2)); } // the call stations at the bottom and top
+  { const ex = 0.8 * Math.cos(a) - 0.04; for (const [z, y, x] of [[z0 + ex, 0, rx + 0.07], [z0 - run - 1.2, H, rx + 0.25]]) { own(new THREE.CylinderGeometry(0.04, 0.04, 1.0, 14).translate(x, y + 0.5, z), st); own(new RoundedBoxGeometry(0.12, 0.2, 0.08, 2, 0.01).translate(x, y + 1.0, z + 0.03), m); own(new THREE.CylinderGeometry(0.02, 0.02, 0.012, 16).rotateX(Math.PI / 2).translate(x, y + 1.0, z + 0.075), glowM(0x46d17a, 1.2)); } } // the call stations at the bottom (beside the rail's end post) and top
   group.userData.ctrlPt = new V3(rx + 0.25, 1.0, z0 + 1.08);
   group.userData.canopy = { set: at, dur: 6 };
 }

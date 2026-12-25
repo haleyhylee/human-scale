@@ -516,15 +516,6 @@
  "ring": [
   "size"
  ],
- "watchA": [
-  "float"
- ],
- "watchSq": [
-  "float"
- ],
- "watchR": [
-  "float"
- ],
  "tshirt": [
   "material",
   "size"
@@ -576,20 +567,15 @@
   "size"
  ],
  "moveS": [
-  "material",
   "size"
  ],
  "moveM": [
-  "size",
-  "material"
+  "size"
  ],
  "moveL": [
-  "material",
-  "float",
   "size"
  ],
  "moveP": [
-  "float",
   "size"
  ],
  "cont20": [
@@ -1121,7 +1107,6 @@
   "size"
  ],
  "slk": [
-  "float",
   "size"
  ],
  "rmirS": [
@@ -1299,12 +1284,6 @@
  "fishrod": [
   "size"
  ],
- "ringA": [
-  "float"
- ],
- "ringK": [
-  "float"
- ],
  "pool1": [
   "size"
  ],
@@ -1394,9 +1373,6 @@
  "optable": [
   "body",
   "size"
- ],
- "flask": [
-  "float"
  ],
  "firstaid": [
   "size"
@@ -1504,7 +1480,6 @@
   "size"
  ],
  "yacht": [
-  "float",
   "size"
  ],
  "skateboard": [

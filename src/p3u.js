@@ -347,7 +347,7 @@ function yachtGeo(group, W, D, H) {
   const half = (u) => u >= D * 0.5 ? null : hw * (0.92 + 0.08 * u / (D * 0.5));
   const plan = (u0, k = 1) => { const w0 = hw * k * (0.92 + 0.08 * Math.min(1, u0 / (D * 0.5))), sh = new THREE.Shape(); sh.moveTo(-w0, u0); sh.lineTo(w0, u0); if (u0 < D * 0.5) sh.lineTo(hw * k, D * 0.5); sh.quadraticCurveTo(hw * k * 0.92, D * 0.9, 0, D); sh.quadraticCurveTo(-hw * k * 0.92, D * 0.9, -hw * k, D * 0.5); if (u0 < D * 0.5) sh.lineTo(-w0, u0); return sh; };
   const slab = (sh, y0, d, m, bev = 0.06) => own(new THREE.ExtrudeGeometry(sh, { depth: d, bevelEnabled: bev > 0, bevelThickness: bev, bevelSize: bev, bevelSegments: 3, curveSegments: 28 }).rotateX(-Math.PI / 2).translate(0, y0, 0), m);
-  slab(plan(YACHT.plat), 0.2, YACHT.sole - 0.2 - 0.06, white); // the lower hull, under the cockpit floor
+  slab(plan(YACHT.plat), 0.06, YACHT.sole - 0.06 - 0.06, white); // the lower hull, under the cockpit floor, down to the waterline (the floor here)
   own(new THREE.BoxGeometry(W * 0.86, 0.06, YACHT.plat).translate(0, 0.5, -YACHT.plat / 2), teak); own(new THREE.BoxGeometry(W * 0.86, 0.3, 0.06).translate(0, 0.35, -0.03), white); // the swim platform
   slab(plan(YACHT.cock), YACHT.sole, YACHT.gun - YACHT.sole - 0.04, white, 0.04); // the foredeck's hull sides above the cockpit floor
   own(new THREE.BoxGeometry(W * 0.84, 0.02, YACHT.cock - YACHT.plat).translate(0, YACHT.sole + 0.01, -(YACHT.plat + YACHT.cock) / 2), teak); // the cockpit floor

@@ -344,6 +344,7 @@ function flaskGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, r = W / 2, nr = Math.max(0.008, W * 0.15), nb = H * 0.66, t = 0.0012, fill = clamp(+(dv('fill') ?? 40), 0, 95) / 100;
   const outer = [[0, 0], [r - 0.008, 0], [r, 0.008], [nr, nb], [nr, H - 0.004], [nr + 0.002, H - 0.002], [nr + 0.002, H], [nr - t, H]], inner = [[nr - t, H], [nr - t, nb], [r - t - 0.006, t + 0.006], [r - t - 0.012, t], [0, t]];
   own(lathe([...outer, ...inner], 64).translate(0, 0, cz), labGlass());
+  group.userData.stemR = nr; group.userData.gripY = (nb + H) / 2; // held as in a lab: the fist round the neck, the body hanging below it
   if (fill > 0) { const ly = t + fill * (nb - t); const rr = (y) => (r - t) + (nr - t - (r - t)) * clamp((y - 0.008) / (nb - 0.008), 0, 1); own(lathe([[0, t], [rr(t) - 0.008, t], [rr(0.008), 0.008], [rr(ly), ly], [0, ly]], 48).translate(0, 0, cz), liquidMat()); }
 }
 function beakerGeo(group, W, D, H) {

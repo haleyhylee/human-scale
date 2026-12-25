@@ -6500,7 +6500,7 @@ function handKind() {
   if (camHeld()) return 'cam'; // a camera up to shoot: the right hand round its grip, the index on the shutter
   if (box && S.shape === 'ring') return 'ring';
   if (box && S.shape === 'cup' && S.style !== 'glass') return 'handle';
-  if (box && S.look === 'parcel') return 'box';
+  if (box && (S.look === 'parcel' || S.look === 'movebox')) return 'box';
   if (box && S.look === 'console') return P.W > 0.13 ? 'sheet' : 'face'; // a handheld console: a narrow one in one hand like a phone; past 13 cm wide, in both hands, a thumb on each side's controls
   if (box && S.look === 'remote') return 'grip'; // a remote: the fist round its lower half like a pan's handle, the thumb over the keys, pointed ahead at the TV; a crane pendant: one hand round its body // a TV or AC remote lies in the palm like a phone, the thumb on its keys; a crane pendant: one hand round its body
   if (box && (S.look === 'dryer' || S.look === 'tapegun')) return 'grip';
@@ -6828,16 +6828,17 @@ function parcelSidePose(h, s) {
 function twoHandHold(P) { // a box too big for one hand: upright in front of the chest, both hands on its sides (body frame)
   const A = S.A, D3 = dims(), HD = A.hd;
   const elY = P.shR.y - A.upperArm, yh = elY + 0.03, zc = A.chestD / 2 + 0.07 + D3.D / 2;
-  if ((S.look === 'parcel' || S.look === 'swimring') && S.source === 'box') { // carried like a parcel (a swim ring too small to go on, too): the bottom just under the elbows, the palms up under its sides, fingers forward
+  if ((S.look === 'parcel' || S.look === 'movebox' || S.look === 'swimring') && S.source === 'box') { // carried like a parcel (a swim ring too small to go on, too): the bottom just under the elbows, the palms up under its sides, fingers forward
     const topX = handDepth(HD, carryPose()), pr = limbProfiles(A, PERSONAS[S.persona]); // the highest part of the open hand: the box rests on that, not into it
     const back = (yb) => { let f = 0; for (let i = 0; i <= 8; i++) for (const u of [-0.45, -0.2, 0, 0.2, 0.45]) f = Math.max(f, torsoFrontAt(A, P, yb + (D3.H * i) / 8, u * D3.W)); return Math.max(A.chestD / 2 + 0.015, f + 0.01); }; // its back against the chest and belly, not into them
-    if (S.look === 'parcel') { // a parcel: the palms flat on its two sides low down, the fingers down round its bottom edge and curled in under it, the thumbs along the sides
+    if (S.look === 'parcel' || S.look === 'movebox') { // a parcel (a moving box too): the palms flat on its two sides low down, the fingers down round its bottom edge and curled in under it, the thumbs along the sides
       const yb2 = elY - 0.08, zb2 = back(yb2) + 0.045 + D3.D / 2, chin = P.headCenter.y - 0.45 * A.headH, zb3 = yb2 + D3.H > chin ? Math.max(zb2, P.headCenter.z + 0.5 * A.headD + 0.012 + D3.D / 2) : zb2;
       const side = (s) => { const X = new V3(-s, 0.12, 0).normalize(), F = handFrame(X, new V3(s * 0.06, -1, 0.3)), Pc = new V3(s * D3.W / 2, yb2 + Math.min(0.035, D3.H * 0.3), zb3 + D3.D * 0.05); return { F, W: Pc.addScaledVector(F.x, -(HD.palmT / 2 + 0.014)).addScaledVector(F.y, -0.5 * HD.palmLen), Bc: new V3(0, yb2 + D3.H / 2, zb3) }; }; // (the palm's fleshy thumb pad stands proud of its flat)
       if (side(-1).W.distanceTo(P.shR) < (A.upperArm + A.forearm) * 0.96) return { origin: new V3(0, yb2, zb3 + D3.D / 2), basis: [new V3(1, 0, 0), UP.clone(), new V3(0, 0, 1)], hand: side, side: true }; // (too wide for the arms to reach round its sides: carried on the forearms instead, below)
     }
     let yb = elY - 0.05, zb = back(yb) + D3.D / 2, hz = D3.D * 0.08; // hz: the palms' middle in front of the box's middle
-    const at = (s, yb) => { const F = handFrame(UP.clone(), new V3(-s * 0.35, 0, 1)), c = new V3(s * Math.max(0.05, D3.W / 2 - 0.05), yb - topX - 0.0015, zb + hz); return { F, W: c.addScaledVector(F.y, -0.5 * HD.palmLen) }; };
+    const ring = S.look === 'swimring', rR = D3.W / 2, rx = ring ? Math.min(rR - 0.05, Math.max(0.06, D3.W * 0.18)) : 0; // a ring stood on its edge: the palms close in under its round bottom, raised to where the tube curves up
+    const at = (s, yb) => { const F = handFrame(UP.clone(), new V3(-s * 0.35, 0, 1)), c = new V3(s * (ring ? rx : Math.max(0.05, D3.W / 2 - 0.05)), yb - topX - 0.0015 + (ring ? rR - Math.sqrt(Math.max(0, rR * rR - rx * rx)) : 0), zb + hz); return { F, W: c.addScaledVector(F.y, -0.5 * HD.palmLen) }; };
     for (let it = 0; it < 14; it++) { // the forearms run in under it from the elbows: it rests on them, never sunk into them; the upper arms stay behind it
       const rc = armIK(P.shR, at(-1, yb).W, A, new V3(-0.6, -1, -0.3)), zBack = zb - D3.D / 2; let need = 0, behind = 0;
       for (let i = 0; i <= 10; i++) { const t = i / 10, q = rc.el.clone().lerp(rc.wr, t), r = profAt(pr.arm[1], t); if (q.z > zBack - r && q.z < zb + D3.D / 2 + r && Math.abs(q.x) < D3.W / 2 + r) need = Math.max(need, q.y + r + 0.003 - yb); }
@@ -7026,7 +7027,7 @@ function planHands() {
     else if (S.look === 'hairiron' && S.source === 'box') { const gl = P.H * 0.42; S.plan = objectGrip(HD, P, false, 0.5 - (gl * 0.5 + 0.006 * S.scale) / P.H); } // a hair iron: the fist round the handle below the hot plates or barrel, never on them
     else if (S.look === 'powerstrip' && S.source === 'box') { S.plan = objectGrip(HD, { W: P.D, D: P.H, H: P.W }, false, 0); S.plan.swap = false; S.plan.lay = true; S.plan.dims = { W: P.D / S.scale, D: P.H / S.scale, H: P.W / S.scale }; } // the fist round its middle, the bar through it (its length taken as the grip's height)
     else if (S.look === 'teddy' && S.source === 'box') { S.plan = objectGrip(HD, { W: P.W * 1.05, D: P.D * 1.05, H: P.H }, false, 0.22); S.plan.dims = { W: P.W / S.scale, D: P.D / S.scale, H: P.H / S.scale }; } // the fist round its body (arms and legs in it), the head above the hand
-    else if ((S.look === 'rose' && S.style !== 'b100' || S.look === 'balloon') && S.source === 'box' && holder.userData.stemR) { const w = 2 * holder.userData.stemR * S.scale; S.plan = objectGrip(HD, { W: w, D: w, H: P.H }, true, 0.5 - holder.userData.gripY * S.scale / P.H); S.plan.swap = false; } // roses: the fist round the stem, or round the bunched stems under the tie
+    else if ((S.look === 'rose' && S.style !== 'b100' || S.look === 'balloon' || S.look === 'flask') && S.source === 'box' && holder.userData.stemR) { const w = 2 * holder.userData.stemR * S.scale; S.plan = objectGrip(HD, { W: w, D: w, H: P.H }, true, 0.5 - holder.userData.gripY * S.scale / P.H); S.plan.swap = false; } // roses: the fist round the stem, or round the bunched stems under the tie
     else S.plan = objectGrip(HD, P, roundGrip(), S.look === 'book' && S.source === 'box' ? 0.42 : 0.1);
     return;
   }

@@ -11435,7 +11435,7 @@ function handKind() {
   if (camHeld()) return 'cam'; // a camera up to shoot: the right hand round its grip, the index on the shutter
   if (box && S.shape === 'ring') return 'ring';
   if (box && S.shape === 'cup' && S.style !== 'glass') return 'handle';
-  if (box && S.look === 'parcel') return 'box';
+  if (box && (S.look === 'parcel' || S.look === 'movebox')) return 'box';
   if (box && S.look === 'console') return P.W > 0.13 ? 'sheet' : 'face'; // a handheld console: a narrow one in one hand like a phone; past 13 cm wide, in both hands, a thumb on each side's controls
   if (box && S.look === 'remote') return 'grip'; // a remote: the fist round its lower half like a pan's handle, the thumb over the keys, pointed ahead at the TV; a crane pendant: one hand round its body // a TV or AC remote lies in the palm like a phone, the thumb on its keys; a crane pendant: one hand round its body
   if (box && (S.look === 'dryer' || S.look === 'tapegun')) return 'grip';
@@ -11763,16 +11763,17 @@ function parcelSidePose(h, s) {
 function twoHandHold(P) { // a box too big for one hand: upright in front of the chest, both hands on its sides (body frame)
   const A = S.A, D3 = dims(), HD = A.hd;
   const elY = P.shR.y - A.upperArm, yh = elY + 0.03, zc = A.chestD / 2 + 0.07 + D3.D / 2;
-  if ((S.look === 'parcel' || S.look === 'swimring') && S.source === 'box') { // carried like a parcel (a swim ring too small to go on, too): the bottom just under the elbows, the palms up under its sides, fingers forward
+  if ((S.look === 'parcel' || S.look === 'movebox' || S.look === 'swimring') && S.source === 'box') { // carried like a parcel (a swim ring too small to go on, too): the bottom just under the elbows, the palms up under its sides, fingers forward
     const topX = handDepth(HD, carryPose()), pr = limbProfiles(A, PERSONAS[S.persona]); // the highest part of the open hand: the box rests on that, not into it
     const back = (yb) => { let f = 0; for (let i = 0; i <= 8; i++) for (const u of [-0.45, -0.2, 0, 0.2, 0.45]) f = Math.max(f, torsoFrontAt(A, P, yb + (D3.H * i) / 8, u * D3.W)); return Math.max(A.chestD / 2 + 0.015, f + 0.01); }; // its back against the chest and belly, not into them
-    if (S.look === 'parcel') { // a parcel: the palms flat on its two sides low down, the fingers down round its bottom edge and curled in under it, the thumbs along the sides
+    if (S.look === 'parcel' || S.look === 'movebox') { // a parcel (a moving box too): the palms flat on its two sides low down, the fingers down round its bottom edge and curled in under it, the thumbs along the sides
       const yb2 = elY - 0.08, zb2 = back(yb2) + 0.045 + D3.D / 2, chin = P.headCenter.y - 0.45 * A.headH, zb3 = yb2 + D3.H > chin ? Math.max(zb2, P.headCenter.z + 0.5 * A.headD + 0.012 + D3.D / 2) : zb2;
       const side = (s) => { const X = new V3(-s, 0.12, 0).normalize(), F = handFrame(X, new V3(s * 0.06, -1, 0.3)), Pc = new V3(s * D3.W / 2, yb2 + Math.min(0.035, D3.H * 0.3), zb3 + D3.D * 0.05); return { F, W: Pc.addScaledVector(F.x, -(HD.palmT / 2 + 0.014)).addScaledVector(F.y, -0.5 * HD.palmLen), Bc: new V3(0, yb2 + D3.H / 2, zb3) }; }; // (the palm's fleshy thumb pad stands proud of its flat)
       if (side(-1).W.distanceTo(P.shR) < (A.upperArm + A.forearm) * 0.96) return { origin: new V3(0, yb2, zb3 + D3.D / 2), basis: [new V3(1, 0, 0), UP.clone(), new V3(0, 0, 1)], hand: side, side: true }; // (too wide for the arms to reach round its sides: carried on the forearms instead, below)
     }
     let yb = elY - 0.05, zb = back(yb) + D3.D / 2, hz = D3.D * 0.08; // hz: the palms' middle in front of the box's middle
-    const at = (s, yb) => { const F = handFrame(UP.clone(), new V3(-s * 0.35, 0, 1)), c = new V3(s * Math.max(0.05, D3.W / 2 - 0.05), yb - topX - 0.0015, zb + hz); return { F, W: c.addScaledVector(F.y, -0.5 * HD.palmLen) }; };
+    const ring = S.look === 'swimring', rR = D3.W / 2, rx = ring ? Math.min(rR - 0.05, Math.max(0.06, D3.W * 0.18)) : 0; // a ring stood on its edge: the palms close in under its round bottom, raised to where the tube curves up
+    const at = (s, yb) => { const F = handFrame(UP.clone(), new V3(-s * 0.35, 0, 1)), c = new V3(s * (ring ? rx : Math.max(0.05, D3.W / 2 - 0.05)), yb - topX - 0.0015 + (ring ? rR - Math.sqrt(Math.max(0, rR * rR - rx * rx)) : 0), zb + hz); return { F, W: c.addScaledVector(F.y, -0.5 * HD.palmLen) }; };
     for (let it = 0; it < 14; it++) { // the forearms run in under it from the elbows: it rests on them, never sunk into them; the upper arms stay behind it
       const rc = armIK(P.shR, at(-1, yb).W, A, new V3(-0.6, -1, -0.3)), zBack = zb - D3.D / 2; let need = 0, behind = 0;
       for (let i = 0; i <= 10; i++) { const t = i / 10, q = rc.el.clone().lerp(rc.wr, t), r = profAt(pr.arm[1], t); if (q.z > zBack - r && q.z < zb + D3.D / 2 + r && Math.abs(q.x) < D3.W / 2 + r) need = Math.max(need, q.y + r + 0.003 - yb); }
@@ -11961,7 +11962,7 @@ function planHands() {
     else if (S.look === 'hairiron' && S.source === 'box') { const gl = P.H * 0.42; S.plan = objectGrip(HD, P, false, 0.5 - (gl * 0.5 + 0.006 * S.scale) / P.H); } // a hair iron: the fist round the handle below the hot plates or barrel, never on them
     else if (S.look === 'powerstrip' && S.source === 'box') { S.plan = objectGrip(HD, { W: P.D, D: P.H, H: P.W }, false, 0); S.plan.swap = false; S.plan.lay = true; S.plan.dims = { W: P.D / S.scale, D: P.H / S.scale, H: P.W / S.scale }; } // the fist round its middle, the bar through it (its length taken as the grip's height)
     else if (S.look === 'teddy' && S.source === 'box') { S.plan = objectGrip(HD, { W: P.W * 1.05, D: P.D * 1.05, H: P.H }, false, 0.22); S.plan.dims = { W: P.W / S.scale, D: P.D / S.scale, H: P.H / S.scale }; } // the fist round its body (arms and legs in it), the head above the hand
-    else if ((S.look === 'rose' && S.style !== 'b100' || S.look === 'balloon') && S.source === 'box' && holder.userData.stemR) { const w = 2 * holder.userData.stemR * S.scale; S.plan = objectGrip(HD, { W: w, D: w, H: P.H }, true, 0.5 - holder.userData.gripY * S.scale / P.H); S.plan.swap = false; } // roses: the fist round the stem, or round the bunched stems under the tie
+    else if ((S.look === 'rose' && S.style !== 'b100' || S.look === 'balloon' || S.look === 'flask') && S.source === 'box' && holder.userData.stemR) { const w = 2 * holder.userData.stemR * S.scale; S.plan = objectGrip(HD, { W: w, D: w, H: P.H }, true, 0.5 - holder.userData.gripY * S.scale / P.H); S.plan.swap = false; } // roses: the fist round the stem, or round the bunched stems under the tie
     else S.plan = objectGrip(HD, P, roundGrip(), S.look === 'book' && S.source === 'box' ? 0.42 : 0.1);
     return;
   }
@@ -14189,6 +14190,7 @@ function flaskGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, r = W / 2, nr = Math.max(0.008, W * 0.15), nb = H * 0.66, t = 0.0012, fill = clamp(+(dv('fill') ?? 40), 0, 95) / 100;
   const outer = [[0, 0], [r - 0.008, 0], [r, 0.008], [nr, nb], [nr, H - 0.004], [nr + 0.002, H - 0.002], [nr + 0.002, H], [nr - t, H]], inner = [[nr - t, H], [nr - t, nb], [r - t - 0.006, t + 0.006], [r - t - 0.012, t], [0, t]];
   own(lathe([...outer, ...inner], 64).translate(0, 0, cz), labGlass());
+  group.userData.stemR = nr; group.userData.gripY = (nb + H) / 2; // held as in a lab: the fist round the neck, the body hanging below it
   if (fill > 0) { const ly = t + fill * (nb - t); const rr = (y) => (r - t) + (nr - t - (r - t)) * clamp((y - 0.008) / (nb - 0.008), 0, 1); own(lathe([[0, t], [rr(t) - 0.008, t], [rr(0.008), 0.008], [rr(ly), ly], [0, ly]], 48).translate(0, 0, cz), liquidMat()); }
 }
 function beakerGeo(group, W, D, H) {
@@ -20035,7 +20037,7 @@ function yachtGeo(group, W, D, H) {
   const half = (u) => u >= D * 0.5 ? null : hw * (0.92 + 0.08 * u / (D * 0.5));
   const plan = (u0, k = 1) => { const w0 = hw * k * (0.92 + 0.08 * Math.min(1, u0 / (D * 0.5))), sh = new THREE.Shape(); sh.moveTo(-w0, u0); sh.lineTo(w0, u0); if (u0 < D * 0.5) sh.lineTo(hw * k, D * 0.5); sh.quadraticCurveTo(hw * k * 0.92, D * 0.9, 0, D); sh.quadraticCurveTo(-hw * k * 0.92, D * 0.9, -hw * k, D * 0.5); if (u0 < D * 0.5) sh.lineTo(-w0, u0); return sh; };
   const slab = (sh, y0, d, m, bev = 0.06) => own(new THREE.ExtrudeGeometry(sh, { depth: d, bevelEnabled: bev > 0, bevelThickness: bev, bevelSize: bev, bevelSegments: 3, curveSegments: 28 }).rotateX(-Math.PI / 2).translate(0, y0, 0), m);
-  slab(plan(YACHT.plat), 0.2, YACHT.sole - 0.2 - 0.06, white); // the lower hull, under the cockpit floor
+  slab(plan(YACHT.plat), 0.06, YACHT.sole - 0.06 - 0.06, white); // the lower hull, under the cockpit floor, down to the waterline (the floor here)
   own(new THREE.BoxGeometry(W * 0.86, 0.06, YACHT.plat).translate(0, 0.5, -YACHT.plat / 2), teak); own(new THREE.BoxGeometry(W * 0.86, 0.3, 0.06).translate(0, 0.35, -0.03), white); // the swim platform
   slab(plan(YACHT.cock), YACHT.sole, YACHT.gun - YACHT.sole - 0.04, white, 0.04); // the foredeck's hull sides above the cockpit floor
   own(new THREE.BoxGeometry(W * 0.84, 0.02, YACHT.cock - YACHT.plat).translate(0, YACHT.sole + 0.01, -(YACHT.plat + YACHT.cock) / 2), teak); // the cockpit floor
@@ -23741,7 +23743,7 @@ NEWK.add('outlet'); NEWGEO.outlet = outletGeo;
 function moveboxGeo(group, W, D, H) {
   const own = meshIn(group), plastic = S.style === 'plastic';
   if (!plastic) { // a double-wall cardboard moving box: hand holes in its ends, taped shut, printed this-way-up arrows
-    const kr = S.color ? Object.assign(mats.kraft.clone(), { color: new THREE.Color(S.color) }) : mats.kraft, ink = new THREE.MeshStandardMaterial({ color: 0x3a3430, roughness: 0.9 }), hole = new THREE.MeshStandardMaterial({ color: 0x1c1712, roughness: 1 });
+    const mk = dv('mat') || 'kraft', kr = mk === 'white' ? new THREE.MeshStandardMaterial({ color: 0xf1eee6, roughness: 0.92 }) : mk === 'solid' ? Object.assign(mats.kraft.clone(), { color: mats.foam.color.clone() }) : mats.kraft, /* brown kraft, white-faced board, or printed in the product colour */ ink = new THREE.MeshStandardMaterial({ color: 0x3a3430, roughness: 0.9 }), hole = new THREE.MeshStandardMaterial({ color: 0x1c1712, roughness: 1 });
     own(new RoundedBoxGeometry(W, H, D, 2, 0.003).translate(0, H / 2, -D / 2), kr);
     own(new THREE.BoxGeometry(W - 0.004, 0.0008, 0.002).translate(0, H + 0.0002, -D / 2), mats.seam); // where the top flaps meet
     const tw = 0.048; own(new THREE.BoxGeometry(tw, 0.0006, D + 0.0012).translate(0, H + 0.0006, -D / 2), mats.tape);
@@ -23755,7 +23757,7 @@ function moveboxGeo(group, W, D, H) {
     return;
   }
   // a folding plastic moving crate: tapered ribbed walls, hand holes, two halves of the lid that interlock, opening on Play
-  const m = mats.foam, t = 0.006, tp = 0.03, base = new THREE.Group(); group.add(base); const ob = meshIn(base);
+  const pk = dv('bmat') || 'matte', m = pk === 'matte' ? mats.foam : Object.assign(mats.foam.clone(), pk === 'gloss' ? { roughness: 0.18 } : { roughness: 0.35, transparent: true, opacity: 0.6, depthWrite: false }), t = 0.006, tp = 0.03, base = new THREE.Group(); group.add(base); const ob = meshIn(base);
   ob(new THREE.BoxGeometry(W - 2 * tp, 0.008, D - 2 * tp).translate(0, 0.004, -D / 2), m); // the floor
   const wall = (len, x, z, ry, inset) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; base.add(g); const o = meshIn(g), hh = H - 0.004; // up to the lid
     const sh = new THREE.Shape(); sh.moveTo(-len / 2 + inset, 0); sh.lineTo(len / 2 - inset, 0); sh.lineTo(len / 2, hh); sh.lineTo(-len / 2, hh); sh.closePath();
@@ -23773,7 +23775,7 @@ function moveboxGeo(group, W, D, H) {
     lids.push([lg, s]); }
   group.userData.canopy = { set: (e) => lids.forEach(([g, s]) => { g.rotation.z = -s * e * Math.PI * 0.95; }), dur: 1.2 }; // the two halves fold open onto the sides
 }
-NEWK.add('movebox'); NEWGEO.movebox = moveboxGeo; DETAIL.movebox = [];
+NEWK.add('movebox'); NEWGEO.movebox = moveboxGeo; DETAIL.movebox = [{ k: 'mat', ko: '재질', en: 'Material', opts: [['kraft', '크라프트 골판지', 'Kraft board'], ['white', '흰 골판지', 'White board'], ['solid', '제품색 인쇄', 'Printed in colour']], def: 'kraft', show: () => S.style !== 'plastic' }, { k: 'bmat', ko: '재질', en: 'Material', opts: [['matte', '무광 PP', 'Matte PP'], ['gloss', '유광 PP', 'Gloss PP'], ['clear', '반투명 PP', 'Translucent PP']], def: 'matte', show: () => S.style === 'plastic' }]; // a folding crate is polypropylene: matte, gloss or see-through
 
 function contGeo(group, W, D, H) {
   const own = meshIn(group), m = mats.foam, dark = new THREE.MeshStandardMaterial({ color: 0x222426, roughness: 0.7 }), cast = new THREE.MeshStandardMaterial({ color: 0x3a3c3e, roughness: 0.6, metalness: 0.3 }), bar = new THREE.MeshStandardMaterial({ color: 0xb8bcc0, metalness: 0.7, roughness: 0.35 }), wood = new THREE.MeshStandardMaterial({ color: 0x8a5a36, roughness: 0.8 });
@@ -24060,7 +24062,7 @@ function slkGeo(group, W, D, H) { // an inclined platform lift on the stairs to 
   own(new THREE.BoxGeometry(sw + 1.0, H, 1.6).translate(0, H / 2, z0 - run - 0.8), conc); // the landing at the top
   const rx = -0.5 + sw / 2 + 0.25, a = Math.atan2(H, run), L = Math.hypot(H, run) + 1.6, mid = new V3(rx, H / 2 + 0.75, z0 - run / 2); // the rail, on the stairs' open side
   for (const dy of [0, -0.18]) { const g = new THREE.CylinderGeometry(0.035, 0.035, L, 18).rotateX(a - Math.PI / 2); own(g.translate(rx, mid.y + dy, mid.z), st); }
-  for (let i = 0; i <= 3; i++) { const f = i / 3, z = z0 + 0.8 - f * (run + 1.6), y = Math.max(0, Math.min(H, (z0 - z) / run * H)); own(new THREE.CylinderGeometry(0.03, 0.03, 0.75 + (z0 - z) / run * H - y + 0.05, 12).translate(rx, y + (0.75 + (z0 - z) / run * H - y) / 2, z), st); } // its posts
+  for (let i = 0; i <= 3; i++) { const f = i / 3, ex = 0.8 * Math.cos(a) - 0.04, z = z0 + ex - f * (run + 2 * ex), y = Math.max(0, Math.min(H, (z0 - z) / run * H)); own(new THREE.CylinderGeometry(0.03, 0.03, 0.75 + (z0 - z) / run * H - y + 0.05, 12).translate(rx, y + (0.75 + (z0 - z) / run * H - y) / 2, z), st); } // its posts
   const car = new THREE.Group(); group.add(car); const co = meshIn(car), pw = 0.8, pl = 1.0;
   co(new THREE.BoxGeometry(0.25, 0.7, 0.4).translate(pw / 2 + 0.1, 0.55, 0), m); // the drive unit riding the rail
   co(new THREE.BoxGeometry(pw, 0.05, pl).translate(0, 0.08, 0), st); for (const s of [-1, 1]) co(new THREE.BoxGeometry(pw, 0.012, 0.2).rotateX(s * deg(10)).translate(0, 0.06, s * (pl / 2 + 0.09)), st); // the platform and its end flaps
@@ -24069,7 +24071,7 @@ function slkGeo(group, W, D, H) { // an inclined platform lift on the stairs to 
   const p0 = new V3(rx - pw / 2 - 0.2, 0, z0 + 0.4), p1 = new V3(rx - pw / 2 - 0.2, H, z0 - run - 0.5);
   const so = { x: p0.x, y: 0.105, z: p0.z + 0.1 }; group.userData.standOn = so; // the wheelchair on the platform
   const at = (e) => { const z = p0.z + (p1.z - p0.z) * e, y = Math.max(0, Math.min(H, (z0 - z) / run * H)); car.position.set(p0.x, y, z); liftRide(so.x, so.y + y, z + 0.1); }; at(0);
-  for (const [z, y] of [[z0 + 1.0, 0], [z0 - run - 1.2, H]]) { own(new THREE.CylinderGeometry(0.04, 0.04, 1.0, 14).translate(rx + 0.25, y + 0.5, z), st); own(new RoundedBoxGeometry(0.12, 0.2, 0.08, 2, 0.01).translate(rx + 0.25, y + 1.0, z + 0.03), m); own(new THREE.CylinderGeometry(0.02, 0.02, 0.012, 16).rotateX(Math.PI / 2).translate(rx + 0.25, y + 1.0, z + 0.075), glowM(0x46d17a, 1.2)); } // the call stations at the bottom and top
+  { const ex = 0.8 * Math.cos(a) - 0.04; for (const [z, y, x] of [[z0 + ex, 0, rx + 0.07], [z0 - run - 1.2, H, rx + 0.25]]) { own(new THREE.CylinderGeometry(0.04, 0.04, 1.0, 14).translate(x, y + 0.5, z), st); own(new RoundedBoxGeometry(0.12, 0.2, 0.08, 2, 0.01).translate(x, y + 1.0, z + 0.03), m); own(new THREE.CylinderGeometry(0.02, 0.02, 0.012, 16).rotateX(Math.PI / 2).translate(x, y + 1.0, z + 0.075), glowM(0x46d17a, 1.2)); } } // the call stations at the bottom (beside the rail's end post) and top
   group.userData.ctrlPt = new V3(rx + 0.25, 1.0, z0 + 1.08);
   group.userData.canopy = { set: at, dur: 6 };
 }
@@ -24646,7 +24648,7 @@ function gripSize(P) {
   if (S.source === 'box' && (S.look === 'comb' || S.look === 'hmirror')) return handLay(S.look, S.style, P.W / S.scale, P.D / S.scale, P.H / S.scale).hw * S.scale; // the handle, not the head
   if (S.source === 'box' && (S.look === 'mic' || S.look === 'trophy' || S.look === 'walkie')) return heldStem(P).w;
   if (S.source === 'box' && S.look === 'racket') return 0.03 * S.scale;
-  if (S.source === 'box' && (S.look === 'rose' && S.style !== 'b100' || S.look === 'balloon') && holder.userData.stemR) return 2 * holder.userData.stemR * S.scale; // the stems, not the flowers
+  if (S.source === 'box' && (S.look === 'rose' && S.style !== 'b100' || S.look === 'balloon' || S.look === 'flask') && holder.userData.stemR) return 2 * holder.userData.stemR * S.scale; // the stems, not the flowers
   if (S.source === 'box' && S.look === 'tocup') return P.W * 0.86; // a tapered cup: held round its middle
   if (roundGrip()) return P.W;
   return isFlat(P) ? Math.max(P.W, P.D) : (P.W + P.D) / 2;
