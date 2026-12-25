@@ -665,7 +665,7 @@ NEWK.add('mower'); NEWGEO.mower = mowerGeo;
    struts from the legs up under the wings, a lower shelf of rails, caps on the feet; 'line' a freestanding clothesline, a T post each end on its feet,
    three lines strung between the arms, a few pegs on them */
 function dryrackGeo(group, W, D, H) {
-  const own = meshIn(group), fr = frameMat(mats.foam), cz = -D / 2, cap = new THREE.MeshStandardMaterial({ color: 0x2a2c2f, roughness: 0.6 }), r = 0.008;
+  const own = meshIn(group), fr = frameMat(mats.foam), cz = -D / 2, cap = mats.foam, r = 0.008; // the plastic caps and feet in the product's material, the steel in the frame's
   if (S.style === 'line') {
     const px = W / 2 - 0.03, ty = H - 0.03, aL = D - 0.02;
     for (const s of [-1, 1]) {

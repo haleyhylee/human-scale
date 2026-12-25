@@ -87,7 +87,7 @@ function shoecabGeo(group, W, D, H) {
 }
 /* an entry bench (현관 벤치): a padded seat on a low frame, a shelf for shoes beneath; its seat's front at z 0 (the chair frame) */
 function entryBenchGeo(group, W, D, H) {
-  const own = meshIn(group); own.group = group; const sd = Math.min(0.36, D), t = 0.02, wood = dv('bslat') === 'solid' ? mats.foam : TOP_MAT.wood, pad = finM(mats.pad);
+  const own = meshIn(group); own.group = group; const sd = Math.min(0.36, D), t = 0.02, wood = TOP_MAT.wood, pad = finM(mats.pad); // a wooden carcass; the cushion takes the product's colour and finish
   own(new RoundedBoxGeometry(W, 0.06, sd, 4, 0.025).translate(0, H - 0.03, -sd / 2), pad); // the cushion
   own(new RoundedBoxGeometry(W, t, sd, 2, 0.004).translate(0, H - 0.06 - t / 2, -sd / 2), wood); // the seat board under it
   for (const s of [-1, 1]) own(new RoundedBoxGeometry(t * 1.5, H - 0.06 - t, sd, 2, 0.004).translate(s * (W / 2 - t * 0.75), (H - 0.06 - t) / 2, -sd / 2), wood); // the end panels

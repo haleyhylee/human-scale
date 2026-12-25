@@ -77,15 +77,9 @@
  "pillowL": [
   "size"
  ],
- "aboard": [
-  "frame"
- ],
  "signstand": [
   "material",
   "size"
- ],
- "banner": [
-  "frame"
  ],
  "signB": [
   "size"
@@ -302,10 +296,6 @@
  "wine": [
   "size"
  ],
- "bevdisp": [
-  "frame",
-  "float"
- ],
  "dish": [
   "size"
  ],
@@ -317,9 +307,6 @@
  ],
  "cupnL": [
   "size"
- ],
- "wok": [
-  "frame"
  ],
  "potL": [
   "float"
@@ -459,9 +446,6 @@
  "shoecab": [
   "material"
  ],
- "ebench": [
-  "size"
- ],
  "wshelf": [
   "material",
   "float",
@@ -479,13 +463,6 @@
  "bookcaseL": [
   "float"
  ],
- "magX": [
-  "frame"
- ],
- "magW": [
-  "frame",
-  "float"
- ],
  "dispW": [
   "material"
  ],
@@ -500,10 +477,6 @@
  ],
  "shampoo": [
   "body"
- ],
- "fmirror": [
-  "size",
-  "frame"
  ],
  "wmirR": [
   "size"
@@ -573,9 +546,6 @@
  ],
  "boxcart": [
   "size"
- ],
- "crate": [
-  "frame"
  ],
  "parcel1": [
   "material",
@@ -743,14 +713,6 @@
  "calWall": [
   "size"
  ],
- "dryrackW": [
-  "frame",
-  "size"
- ],
- "dryrackL": [
-  "size",
-  "frame"
- ],
  "towelS": [
   "size"
  ],
@@ -904,15 +866,6 @@
   "size"
  ],
  "patio": [
-  "size"
- ],
- "bench": [
-  "frame",
-  "body",
-  "size"
- ],
- "pew": [
-  "body",
   "size"
  ],
  "awnR": [
@@ -1105,10 +1058,6 @@
   "size"
  ],
  "banquetL": [
-  "size"
- ],
- "sushi": [
-  "frame",
   "size"
  ],
  "conveyor": [
@@ -1400,10 +1349,6 @@
  "castHead": [
   "size"
  ],
- "ecart": [
-  "frame",
-  "size"
- ],
  "cane": [
   "size"
  ],
@@ -1575,10 +1520,6 @@
  "sledW": [
   "material",
   "size"
- ],
- "carseatK": [
-  "frame",
-  "float"
  ],
  "infseat": [
   "float"

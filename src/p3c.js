@@ -367,7 +367,7 @@ const DETAIL = {
     { k: 'ofoot', ko: '발받침', en: 'Footrest', opts: [['off', '없음', 'Off'], ['ring', '의자 링', 'Ring on chair'], ['stool', '바닥 발판', 'Floor footrest']], def: 'off' }, { ...DR('ofootH', '발받침 높이', 'Footrest height', 100, 320, 180, 5), show: () => dv('ofoot') !== 'off' },
     FRAME_ROW('same', 'def')], // at a desk with a monitor, keyboard and mouse: typing
   bench: [{ k: 'bkind', ko: '종류', en: 'Kind', opts: [['park', '공원 벤치', 'Park bench'], ['entry', '현관 벤치', 'Entry bench'], ['pew', '교회 의자', 'Church pew']], def: 'park', apply: true }, { k: 'bback', ko: '등받이', en: 'Backrest', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on', show: () => dv('bkind') !== 'entry' }, { k: 'barm', ko: '팔걸이', en: 'Armrests', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on', show: () => dv('bkind') !== 'entry' },
-    { k: 'bslat', ko: '좌판 재질', en: 'Slat material', opts: [['wood', '나무', 'Wood'], ['solid', '제품색', 'Product colour']], def: 'wood' }, { ...FRAME_ROW('solid'), show: () => dv('bkind') !== 'entry' }],
+    { ...FRAME_ROW('solid'), show: () => dv('bkind') !== 'entry' }],
   chair: [{ k: 'form', ko: '형태', en: 'Form', opts: [['legs', '다리', 'Legs'], ['solid', '솔리드', 'Solid'], ['frame', '프레임', 'Frame']], def: 'legs' }, DR('backH', '등받이 높이(좌면 위)', 'Backrest above seat', 150, 600, 400, 5), DR('seatT', '좌판 두께', 'Seat thickness', 12, 80, 30), DR('legT', '다리 굵기', 'Leg thickness', 15, 70, 32), MAT_ROW, ANOD_ROW, { ...FRAME_ROW('solid', true), show: () => !['solid', 'cyl', 'cube'].includes(dv('form')) }],
   pstool: [{ k: 'form', ko: '형태', en: 'Form', opts: [['cyl', '원기둥', 'Cylinder'], ['cube', '큐브', 'Cube'], ['frame', '프레임', 'Frame'], ['legs', '다리', 'Legs']], def: 'legs' }, { ...DR('seatT', '좌판 두께', 'Seat thickness', 15, 90, 40), show: () => ['frame', 'legs'].includes(dv('form')) }, { ...DR('legT', '다리 굵기', 'Leg thickness', 15, 60, 28), show: () => ['frame', 'legs'].includes(dv('form')) }, MAT_ROW, ANOD_ROW, { ...FRAME_ROW('solid', true), show: () => !['solid', 'cyl', 'cube'].includes(dv('form')) }],
   stool: [{ k: 'btable', ko: '바 테이블', en: 'Bar table', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }, DR('btH', '바 테이블 높이', 'Bar table height', 850, 1250, () => clamp(Math.round((S.h + 300) / 5) * 5, 850, 1250), 5), DR('ringH', '발받침 높이 (바닥에서)', 'Footrest height (from floor)', 100, 1000, () => Math.round(Math.max(180, S.h - 310) / 5) * 5, 5), DR('seatT', '좌판 두께', 'Seat thickness', 15, 90, 50), DR('legT', '다리 굵기', 'Leg thickness', 15, 60, 26), MAT_ROW, ANOD_ROW, { ...FRAME_ROW('solid', true), show: () => !['solid', 'cyl', 'cube'].includes(dv('form')) }],
@@ -494,7 +494,7 @@ DETAIL.shelf = [{ k: 'mount', ko: '설치', en: 'Mount', opts: [['floor', '바�
   { ...DR('postT', '기둥 굵기', 'Post thickness', 12, 60, 25), apply: true }, DR('shelfT', '선반 두께', 'Shelf thickness', 3, 40, 10), { ...DR('foot', '바닥~첫 선반', 'Floor to first shelf', 0, 300, 30, 5), apply: true },
   { k: 'fcol', ko: '프레임 재질', en: 'Frame material', opts: [['same', '제품색', 'Product colour'], ['white', '화이트', 'White'], ['black', '블랙', 'Black'], ['metal', '메탈', 'Metal'], ['custom', '직접 고르기', 'Custom']], def: 'metal' },
   { k: 'mat', ko: '선반 재질', en: 'Shelf material', opts: [['solid', '솔리드', 'Solid'], ['glass', '유리', 'Glass'], ['wood', '나무', 'Wood'], ['metal', '메탈', 'Metal']], def: 'solid' }];
-DETAIL.ladder = [{ k: 'climb', ko: '올라서기', en: 'Stand on it', opts: [['off', '옆에 서기', 'Beside'], ['on', '올라서기', 'On it']], def: 'off' }, FRAME_ROW('solid')]; // the rails, legs and treads in the frame material picked
+DETAIL.ladder = [{ k: 'climb', ko: '올라서기', en: 'Stand on it', opts: [['off', '옆에 서기', 'Beside'], ['on', '올라서기', 'On it']], def: 'off' }, { ...FRAME_ROW('solid'), show: () => S.look !== 'crate' }]; // the rails, legs and treads in the frame material picked (a milk crate is one moulded piece: no frame)
 const CUSH_ROWS = [{ k: 'cush', ko: '방석', en: 'Seat cushion', opts: [['off', '없음', 'None'], ['on', '올리기', 'On']], def: 'off', apply: true }, { ...DR('cushT', '방석 두께', 'Cushion thickness', 10, 100, 40, 5), show: () => dv('cush') === 'on', apply: true }];
 DETAIL.podium = [{ k: 'pmic', ko: '발표용 마이크', en: 'Lectern mic', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }];
 DETAIL.chair.push(...CUSH_ROWS); DETAIL.office.push(...CUSH_ROWS); // a cushion on a chair or an office chair
@@ -537,7 +537,7 @@ DETAIL.tv = [{ k: 'stand', ko: '받침', en: 'Stand', opts: [['feet', '양쪽 �
 const tvScreen = () => { const d = (PRESETS[S.pkey] && PRESETS[S.pkey].diag) || 65, b = (+dv('bezel') || 8), standH = dv('stand') === 'none' || S.place === 'wall' ? 0 : 70; return { d, sw: Math.round(d * 22.14), sh: Math.round(d * 12.45), b, standH }; }; // a 16:9 screen's own size (mm), its bezel, the stand under it
 DETAIL.mouseV = [DR('vang', '손잡이 면 각도', 'Grip angle', 30, 90, 57, 1, '°')];
 DETAIL.pot = [{ k: 'plid', ko: '뚜껑', en: 'Lid', opts: [['off', '없음', 'None'], ['on', '있음', 'On']], def: 'off' }, { ...FRAME_ROW('black'), ko: '손잡이 재질', en: 'Handle material' }]; // the body in the product's colour, the handles as chosen // a glass lid in a steel rim, a knob on top
-DETAIL.pan = [{ k: 'pform', ko: '형태', en: 'Form', opts: [['round', '원형', 'Round'], ['square', '사각', 'Square']], def: 'round', show: () => !['sauce', 'wok'].includes(S.style) }, { k: 'plid', ko: '뚜껑', en: 'Lid', opts: [['off', '없음', 'None'], ['on', '유리 뚜껑', 'Glass lid']], def: 'off', apply: true, show: () => S.style === 'sauce' }, { ...FRAME_ROW('black'), ko: '손잡이 재질', en: 'Handle material' }]; // as the pot: the pan itself in the product's colour, its handle as chosen (wood too)
+DETAIL.pan = [{ k: 'pform', ko: '형태', en: 'Form', opts: [['round', '원형', 'Round'], ['square', '사각', 'Square']], def: 'round', show: () => !['sauce', 'wok'].includes(S.style) }, { k: 'plid', ko: '뚜껑', en: 'Lid', opts: [['off', '없음', 'None'], ['on', '유리 뚜껑', 'Glass lid']], def: 'off', apply: true, show: () => S.style === 'sauce' }, { ...{ ...FRAME_ROW('black'), def: () => (S.style === 'wok' ? 'wood' : 'black') }, ko: '손잡이 재질', en: 'Handle material' }]; // as the pot: the pan itself in the product's colour, its handle as chosen (wood too)
 DETAIL.monitor = [{ k: 'mcount', ko: '모니터 대수', en: 'Monitors', opts: [['1', '1대', 'Single'], ['2', '2대 (듀얼)', 'Dual'], ['3', '3대 (트리플)', 'Triple'], ['3u', '3대 (2 + 위 1)', 'Two, one above']], def: '1' }, // side by side, the outer ones turned in toward the person
   { ...DR('lift', '화면 아래 높이(받침에서)', 'Screen bottom above base', 20, 250, 90), apply: true }, DR('bezel', '베젤 두께', 'Bezel', 2, 30, 7),
   { k: 'stand', ko: '받침', en: 'Stand', opts: [['plate', '사각 판', 'Plate'], ['round', '원형', 'Round'], ['v', 'V자 다리', 'V legs']], def: 'plate' }];
@@ -653,7 +653,7 @@ const PETV_ROW = { k: 'petv', ko: '누가 써요', en: 'Used by', opts: [['perso
 let PET_LOOKS = null;
 const petUse = () => { if (!PET_LOOKS) { PET_LOOKS = new Set(); const g = PRESET_GROUPS.find((x) => x[0][1] === 'Pets'); if (g) for (const k of g[1]) { if (/hamster|birdcage|fishtank/.test(k)) continue; const ks = k.startsWith('fam:') ? (FAMILIES[k.slice(4)] ? FAMILIES[k.slice(4)].sizes.map((x) => x[0]) : []) : [k]; ks.forEach((q) => PRESETS[q] && PET_LOOKS.add(PRESETS[q].look || q)); } PET_LOOKS.add('pethouse'); } return S.source === 'box' && PET_LOOKS.has(S.look); };
 const petOn = () => petUse() && (S.det && S.det.petv && S.det.petv !== 'person');
-const detSpec = () => { let b = DETAIL[detKind()] || []; const i = b.findIndex((x) => FHEX_KEYS.includes(x.k) && x.opts && x.opts.some((o) => o[0] === 'custom')); if (i >= 0) b = [...b.slice(0, i + 1), fhexRow(b[i]), ...b.slice(i + 1)]; const r = isElec() ? [...b, S.source === 'box' && (S.look === 'pot' || S.look === 'pan') ? { ...FIN_ROW, def: 'gloss' } : FIN_ROW, ANOD_ROW] : b; /* a pot or pan: coated gloss unless the material says otherwise */ const g = r.some((x) => x.opts && x.opts.some((o) => o[0] === 'glass') && (x.k === 'mat' || x.k === 'fin')) ? [...r, ...GLASS_ROWS] : r; const hasO = (v) => g.some((x) => x.opts && x.opts.some((o) => o[0] === v) && (x.k === 'mat' || x.k === 'fin')); return [...g, ...(hasO('mesh') ? [MESHD_ROW] : []), ...(hasO('img') ? [MATIMG_ROW] : []), ...(petUse() ? [PETV_ROW] : [])]; };
+const detSpec = () => { let b = DETAIL[detKind()] || []; const i = b.findIndex((x) => FHEX_KEYS.includes(x.k) && x.opts && x.opts.some((o) => o[0] === 'custom')); if (i >= 0) b = [...b.slice(0, i + 1), fhexRow(b[i]), ...b.slice(i + 1)]; const r = isElec() ? [...b, S.source === 'box' && (S.look === 'pot' || S.look === 'pan') ? { ...FIN_ROW, def: 'gloss' } : detKind() === 'bench' ? { ...FIN_ROW, def: () => (dv('bkind') === 'entry' ? 'solid' : 'wood') } : FIN_ROW, ANOD_ROW] : b; /* a pot or pan: coated gloss unless the material says otherwise */ const g = r.some((x) => x.opts && x.opts.some((o) => o[0] === 'glass') && (x.k === 'mat' || x.k === 'fin')) ? [...r, ...GLASS_ROWS] : r; const hasO = (v) => g.some((x) => x.opts && x.opts.some((o) => o[0] === v) && (x.k === 'mat' || x.k === 'fin')); return [...g, ...(hasO('mesh') ? [MESHD_ROW] : []), ...(hasO('img') ? [MATIMG_ROW] : []), ...(petUse() ? [PETV_ROW] : [])]; };
 const MESHD_ROW = { ...DR('meshD', '메쉬 칸 크기 (작을수록 촘촘)', 'Mesh cell size (smaller is finer)', 0.5, 8, 2.4, 0.1), show: () => dv('mat') === 'mesh' || dv('fin') === 'mesh' };
 const MATIMG_ROW = { ...DR('imgT', '이미지 한 장 크기', 'Image tile size', 10, 1000, 150, 5), show: () => dv('mat') === 'img' || dv('fin') === 'img' }; // a picture of a material, repeated at this size
 const FINISH = { gloss: [0.22, 0], metal: [0.12, 1] };
@@ -893,7 +893,7 @@ function tableGeo(group, style, W, D, H, mat, keys = true, mouseX = 0.3) { // ke
   if (style === 'dining' && S.pkey === 'sushi') { // a conveyor-belt sushi counter: an eating ledge in front, a raised stadium-shaped belt behind it, plates that travel round on Play
     const own = meshIn(group), t = q('topT', 0.03), cz = -D / 2, za = -0.36, zb = Math.min(-0.5, -D + 0.25), rr = (za - zb) / 2, zc = (za + zb) / 2, L = Math.max(0.2, W - 0.3 - 2 * rr), bw = 0.15, by = H + 0.06;
     TP.box(W, t, D, 0, H - t / 2, cz, 0, 0.004); kit(group, mats.foam).box(W, H - t, D - 0.42, 0, (H - t) / 2, cz - 0.21, 0, 0.004); // the top, the cabinet under its back (knee room in front)
-    const steel = new THREE.MeshStandardMaterial({ color: 0xc8ccd0, roughness: 0.3, metalness: 0.7 }), belt = new THREE.MeshStandardMaterial({ color: 0x3a3d42, roughness: 0.7 });
+    const st0 = new THREE.MeshStandardMaterial({ color: 0xc8ccd0, roughness: 0.3, metalness: 0.7 }), steel = S.det && S.det.fmat ? frameMat(st0) : st0, belt = new THREE.MeshStandardMaterial({ color: 0x3a3d42, roughness: 0.7 }); // the belt's housing and rail: stainless unless a frame material is picked
     const loop = (r0, r1) => { const sh = new THREE.Shape(); sh.moveTo(-L / 2, -r1); sh.lineTo(L / 2, -r1); sh.absarc(L / 2, 0, r1, -Math.PI / 2, Math.PI / 2, false); sh.lineTo(-L / 2, r1); sh.absarc(-L / 2, 0, r1, Math.PI / 2, Math.PI * 1.5, false);
       if (r0 > 0) { const h = new THREE.Path(); h.moveTo(-L / 2, -r0); h.absarc(-L / 2, 0, r0, Math.PI * 1.5, Math.PI / 2, true); h.lineTo(L / 2, r0); h.absarc(L / 2, 0, r0, Math.PI / 2, -Math.PI / 2, true); h.lineTo(-L / 2, -r0); sh.holes.push(h); } return sh; };
     own(new THREE.ExtrudeGeometry(loop(rr - bw / 2 - 0.02, rr + bw / 2 + 0.02), { depth: by - H - 0.005, bevelEnabled: false, curveSegments: 24 }).rotateX(Math.PI / 2).translate(0, by - 0.005, zc), steel); // the belt's steel housing
@@ -2990,7 +2990,7 @@ function buildProduct() {
     const off = rowOffsets(), m = rowMain();
     const ys = unitYs(); S.row.forEach((u, i) => { if (i === m) return; const g = new THREE.Group(), w = u.w / 1000, d = (roundBase() ? u.w : u.d) / 1000, h = u.h / 1000; g.position.set(off[i] / 1000, ys[i] / 1000, S.place === 'wall' ? (d - D) / 2 : stacked() || u.top ? (d - D) / 2 : 0); g.userData.own = true; g.userData.unit = u.n; holder.add(g); propSolid(g, w, d, h); });
   }
-  if (S.shape === 'box' && dv('mat') && dv('mat') !== 'solid' && detSpec().some((x) => x === MAT_ROW || (x.k === 'mat' && x.opts === MAT_ROW.opts))) { // a material picked for a product whose shape was built in the plain product colour: its body takes it
+  if (S.shape === 'box' && dv('mat') && dv('mat') !== 'solid' && !holder.userData.matSelf && detSpec().some((x) => x === MAT_ROW || (x.k === 'mat' && x.opts === MAT_ROW.opts))) { // a material picked for a product whose shape was built in the plain product colour: its body takes it
     const pm = propMat(); let has = false; holder.traverse((o) => { if (o.isMesh && o.material === pm) has = true; });
     if (pm && !has) holder.traverse((o) => { if (o.isMesh && o.material === mats.foam && !o.userData.keepCol) { o.material = pm; has = true; } });
     if (pm && !has) { const hx = mats.foam.color.getHex(); holder.traverse((o) => { const m = o.material; if (o.isMesh && m && !Array.isArray(m) && !o.userData.keepCol && !m.transparent && !m.map && m.color && m.color.getHex() === hx) { o.material = pm; has = true; } }); } // its body in a tuned copy of the product colour (a shinier riser, a satin shell): the material goes where the colour goes, not to some other part
@@ -3453,7 +3453,7 @@ function wokGeo(group, W, D, H) {
   const at = (dz) => new V3(0, y0 + dz * rise, z0 + dz); // along the handle, dz from the wall
   own(new THREE.CylinderGeometry(0.011, 0.013, 0.07, 18).rotateX(Math.PI / 2 - deg(12)).translate(...at(0.035).toArray()), steel); // the steel socket
   own(new RoundedBoxGeometry(0.032, 0.03, 0.012, 2, 0.004).translate(0, y0 - 0.002, z0 - 0.002), steel); // its riveted plate on the wall
-  { const a = at(0.07), b = at(hl - 0.012), L = a.distanceTo(b); own(new THREE.CapsuleGeometry(0.0145, L - 0.029, 6, 18).rotateX(Math.PI / 2 - deg(12)).translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2), hm); } // the wooden grip
+  { const a = at(0.07), b = at(hl - 0.012), L = a.distanceTo(b); own(new THREE.CapsuleGeometry(0.0145, L - 0.029, 6, 18).rotateX(Math.PI / 2 - deg(12)).translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2), dv('fmat') === 'wood' ? hm : frameMatOf(dv('fmat'), hm)); } // the grip: wood unless the handle material says otherwise
   { const hy = h * 0.8, uw = Math.pow((hy - 0.004) / (h - 0.004), 1 / 1.75), hz = cz - R * (0.26 + 0.74 * uw) + 0.002; /* its ends on the curving wall */ own(new THREE.TorusGeometry(0.024, 0.0042, 10, 32, Math.PI).rotateX(-Math.PI / 2 - deg(8)).translate(0, hy, hz), steel); } // the loop helper handle, over the far rim
   group.userData.handle = new V3(0, at(hl * 0.6 + 0.03).y, -0.06); group.userData.handleAxis = 'z'; group.userData.handleR = 0.0145; group.userData.handleRise = rise;
 }
@@ -4780,7 +4780,7 @@ function doorlockGeo(group, W, D, H) {
 /* a banner stand: a heavy base, a tall frame, your image filling it */
 function bannerGeo(group, W, D, H) {
   const own = meshIn(group), fm = frameMatOf(dv('fmat'), mats.foam), bh = 0.06, fw = 0.02, cz = -D / 2, ih = H - bh - 2 * fw - 0.02;
-  own(new RoundedBoxGeometry(W, bh, D, 2, 0.006).translate(0, bh / 2, cz), fm);
+  own(new RoundedBoxGeometry(W, bh, D, 2, 0.006).translate(0, bh / 2, cz), mats.foam); // the weighted plastic base, in the product's material; the uprights and rails in the frame's
   for (const sx of [-1, 1]) own(new THREE.BoxGeometry(fw, H - bh, 0.02).translate(sx * (W / 2 - fw / 2), bh + (H - bh) / 2, cz), fm);
   for (const y of [bh + 0.02 + fw / 2, H - fw / 2]) own(new THREE.BoxGeometry(W, fw, 0.02).translate(0, y, cz), fm);
   const im = userImgMat('banner', W - 2 * fw, ih) || mats.paper;
@@ -4965,7 +4965,7 @@ function fmirrorGeo(group, W, D, H) {
   else { g.position.set(0, f.py, -f.d / 2); g.rotation.x = -f.a; }
   const P = new THREE.Group(); P.position.set(0, f.easel ? 0 : -L / 2, f.easel ? 0 : fd / 2); g.add(P); const G = meshIn(P);
   part('프레임', 'Frame');
-  G(new THREE.ExtrudeGeometry(fmirShape(form, w, L), { depth: fd - 0.006, bevelEnabled: false, curveSegments: 48 }).translate(0, 0, -fd), fm); // the body behind the glass
+  G(new THREE.ExtrudeGeometry(fmirShape(form, w, L), { depth: fd - 0.006, bevelEnabled: false, curveSegments: 48 }).translate(0, 0, -fd), mats.foam); // the body behind the glass, in the product's material; the rim and the stand in the frame's
   const lip = fmirShape(form, w, L); // the rim round the glass, standing proud of it
   const hp = new THREE.Path(fmirShape(form, w - 2 * ft, L - 2 * ft).getPoints(64).map((pt) => new THREE.Vector2(pt.x, pt.y + ft))); lip.holes.push(hp);
   G(new THREE.ExtrudeGeometry(lip, { depth: 0.006, bevelEnabled: true, bevelThickness: 0.0015, bevelSize: 0.0015, bevelSegments: 2, curveSegments: 48 }).translate(0, 0, -0.006), fm);
@@ -5033,7 +5033,7 @@ const BENCH_SD = 0.45; // the seat's depth, front to back
 function benchGeo(group, W, D, H, M) {
   if (dv('bkind') === 'entry') return entryBenchGeo(group, W, D, H);
   if (dv('bkind') === 'pew') { // a church pew: legs at each end, a plank seat, a tall plank back leaning a little and standing on the back legs, a kneeler for the row behind
-    const own = meshIn(group), wd = dv('bslat') === 'solid' ? M : TOP_MAT.wood, ep = frameMatOf(dv('fmat'), wd), sd = Math.min(BENCH_SD, D - 0.2), bk = deg(10), bt = 0.03, topY = H + 0.5, et = 0;
+    const own = meshIn(group), wd = M, ep = frameMatOf(dv('fmat'), wd), sd = Math.min(BENCH_SD, D - 0.2), bk = deg(10), bt = 0.03, topY = H + 0.5, et = 0;
     const iw = W - 2 * et; own(new RoundedBoxGeometry(iw, bt, sd, 4, 0.014).translate(0, H - bt / 2, -sd / 2), wd); // the seat, its edges eased round
     const lx = iw / 2 - 0.06, lg = (x, z, y0, y1) => own(new RoundedBoxGeometry(0.05, y1 - y0, 0.05, 3, 0.012).translate(x, (y0 + y1) / 2, z), ep);
     for (const sx of [-1, 1]) { lg(sx * lx, -0.05, 0, H - bt); lg(sx * lx, -sd - 0.015, 0, H - bt); own(new RoundedBoxGeometry(0.04, 0.05, sd - 0.035, 3, 0.012).translate(sx * lx, 0.16, -sd / 2 - 0.0325), ep); } // the legs at each end (the back ones under the back's foot), a rail between each pair
@@ -5044,7 +5044,7 @@ function benchGeo(group, W, D, H, M) {
     own(new RoundedBoxGeometry(iw, 0.05, 0.16, 2, 0.015).translate(0, 0.14, -D + 0.12), mats.foam); for (const s of [-1, 1]) { own(new THREE.BoxGeometry(0.03, 0.12, 0.03).translate(s * lx, 0.06, -D + 0.12), wd); own(new RoundedBoxGeometry(0.03, 0.03, D - 0.12 - sd - 0.015, 2, 0.008).translate(s * lx, 0.05, (-sd - 0.015 - D + 0.12) / 2), ep); } // the padded kneeler, on its brackets, tied back to the rear legs
     own(new RoundedBoxGeometry(iw - 0.12, 0.03, 0.05, 3, 0.01).translate(0, 0.16, -sd / 2 - 0.01), wd); // the stretcher between the ends, under the seat
     return; }
-  const own = meshIn(group), iron = frameMatOf(dv('fmat'), mats.foam), wood = dv('bslat') === 'solid' ? M : TOP_MAT.wood;
+  const own = meshIn(group), iron = frameMatOf(dv('fmat'), mats.foam), wood = M;
   const back = dv('bback') !== 'off', arms = dv('barm') !== 'off', sd = Math.min(BENCH_SD, D - 0.03), bk = deg(15), bh = 0.42, st = 0.028;
   const bar = (a, b, w, t, m) => { const d = new V3().subVectors(b, a), l = d.length(); own(new RoundedBoxGeometry(w, l, t, 2, Math.min(w, t) * 0.3).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), d.normalize())).translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2), m); };
   const ys = H - st, bz0 = -sd + 0.03, up = new V3(0, Math.cos(bk), -Math.sin(bk)), b0 = new V3(0, ys + 0.03, bz0), bTop = b0.clone().addScaledVector(up, bh);
@@ -5084,7 +5084,7 @@ function aboardGeo(group, W, D, H) {
     for (const sx of [-1, 1]) G(new THREE.BoxGeometry(fw, len, fw).translate(sx * (W / 2 - fw / 2), -len / 2, 0), fm);
     for (const y of [-fw / 2, -len * 0.92]) G(new THREE.BoxGeometry(W, fw, fw).translate(0, y, 0), fm);
     const iw = W - 2 * fw, ih = len * 0.92 - fw * 1.5, front = s < 0, im = (front && userImgMat('aboard', iw, ih)) || mats.paper; // the panel leaning toward the person: its outer face carries the image
-    G(new THREE.BoxGeometry(iw, ih, 0.003).translate(0, -fw - ih / 2, -s * 0.004), front ? [mats.paper, mats.paper, mats.paper, mats.paper, im, mats.paper] : mats.paper);
+    G(new THREE.BoxGeometry(iw, ih, 0.003).translate(0, -fw - ih / 2, -s * 0.004), front ? [mats.foam, mats.foam, mats.foam, mats.foam, im, mats.foam] : mats.foam); // the board in the product's material, the poster on the front
   }
   for (const sx of [-1, 1]) own(new THREE.BoxGeometry(0.008, 0.008, D * 0.55).translate(sx * (W / 2 - fw / 2), H * 0.45, cz), fm); // the stays
 }
@@ -5320,7 +5320,7 @@ function loungeFrame(W, D, H) {
 function carseatGeo(group, W, D, H, M) {
   if (dv('kid') === 'on' && !carseatGeo.in) { // a child's car seat set on the car's seat: the car seat built lower and a little back in grey, the child seat on its cushion in the product colour, its seat at H
     const KH = 0.08, sub = new THREE.Group(); sub.position.set(0, -KH, -0.07); group.add(sub); carseatGeo.in = true; try { carseatGeo(sub, W, D, H, new THREE.MeshStandardMaterial({ color: 0x4a4d52, roughness: 0.9 })); } finally { carseatGeo.in = false; }
-    const own = meshIn(group), f = carseatFrame(W, D, H), dark = new THREE.MeshStandardMaterial({ color: 0x1f2023, roughness: 0.75 }), fab = new THREE.MeshStandardMaterial({ color: 0x34373d, roughness: 0.97 }), web = new THREE.MeshStandardMaterial({ color: 0x18191b, roughness: 0.8 });
+    const own = meshIn(group), f = carseatFrame(W, D, H), dark = frameMat(new THREE.MeshStandardMaterial({ color: 0x1f2023, roughness: 0.75 })), fab = new THREE.MeshStandardMaterial({ color: 0x34373d, roughness: 0.97 }), web = new THREE.MeshStandardMaterial({ color: 0x18191b, roughness: 0.8 });
     const rec = f.rec, u = new V3(0, Math.cos(rec), -Math.sin(rec)), n = new V3(0, Math.sin(rec), Math.cos(rec)), b0 = f.piv.clone().add(new V3(0, 0.02, 0)).addScaledVector(n, 0.15), hk = clamp((S.height || 100) / 122, 0.7, 1.15), BL = 0.6 * clamp(hk / 0.82, 1, 1.25); // the headrest raised for a taller child, as on the real seats // the back line: up the child's back from the hips; n points forward off it
     const at = (t, o) => b0.clone().addScaledVector(u, t * BL).addScaledVector(n, o), zf = -0.1, sw = 0.3, wt = 0.04, base = H - KH;
     const rb = (g, w, h, d, x, y, z, m, r = 0.02) => g(new RoundedBoxGeometry(w, h, d, 4, Math.min(r, w / 2, h / 2, d / 2) * 0.98).translate(x, y, z), m);
@@ -5387,9 +5387,9 @@ function carseatGeo(group, W, D, H, M) {
   for (const sx of [-1, 1]) { wheel(sx * (BW / 2 - 0.06), zr, rR); wheel(sx * (BW / 2 - 0.08), zf, fR); }
   rb(BW + 0.02, 0.06, 0.05, 0, 0.16, -0.77, dark, 0.015); // the rear bumper
   for (const sx of [-1, 1]) { own(cylAt(new V3(sx * 0.17, 0.14, -0.77), new V3(sx * 0.17, 0.05, -0.8), 0.01), wire); own(new THREE.CylinderGeometry(0.03, 0.03, 0.02, 16).rotateZ(Math.PI / 2).translate(sx * 0.17, 0.03, -0.8), mats.tire || dark); } // anti-tip wheels
-  own(new THREE.CylinderGeometry(0.06, 0.06, 0.03, 24).translate(0, topY + 0.045, sz), dark); own(new THREE.CylinderGeometry(0.03, 0.03, Math.max(0.01, H - 0.15 - topY - 0.05), 20).translate(0, (topY + 0.05 + H - 0.15) / 2, sz), steel); // the swivel collar and the seat post
+  own(new THREE.CylinderGeometry(0.06, 0.06, 0.03, 24).translate(0, topY + 0.045, sz), fm); own(new THREE.CylinderGeometry(0.03, 0.03, Math.max(0.01, H - 0.15 - topY - 0.05), 20).translate(0, (topY + 0.05 + H - 0.15) / 2, sz), steel); // the swivel collar and the seat post
   for (const sx of [-1, 1]) { const ax = sx * (W / 2 + 0.035); rb(0.065, 0.035, 0.3, ax, H + 0.19, sz + 0.03, dark, 0.015); // flip-up armrests
-    own(cylAt(new V3(ax, H + 0.175, sz - 0.1), new V3(ax, H - 0.1, sz - 0.15), 0.012), steel); own(cylAt(new V3(ax, H - 0.1, sz - 0.15), new V3(sx * (W / 2 - 0.06), H - 0.1, sz - 0.15), 0.012), steel); }
+    own(cylAt(new V3(ax, H + 0.175, sz - 0.1), new V3(ax, H - 0.1, sz - 0.15), 0.012), fm); own(cylAt(new V3(ax, H - 0.1, sz - 0.15), new V3(sx * (W / 2 - 0.06), H - 0.1, sz - 0.15), 0.012), fm); }
   const t1 = new V3(0, H + 0.3, f.piv.z + 0.14 + 0.32), t0 = new V3(0, 0.36, 0.36), th = new V3(0, t1.y - 0.06, 0); // the tiller: from the cowl, leaning back ~18°, to the console; the delta bar back to the grips
   th.z = Math.max(t1.z + 0.1, t0.z - Math.tan(deg(18)) * (th.y - t0.y));
   const rod = (a, b, r0, r1, m) => own(cylAt(a, b, r0, r1, 20), m), along = (u) => t0.clone().lerp(th, u), colZ = (y) => t0.z + ((th.z - t0.z) * (y - t0.y)) / (th.y - t0.y);

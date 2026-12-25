@@ -1049,7 +1049,8 @@ DETAIL.bookcase = [{ k: 'bshelf', ko: '단 수', en: 'Tiers', opts: [[3, '3단',
 /* magazine racks: a chrome X frame holding a clear sheet, a leather sling on crossed legs, a ladder rack leaning on the wall, a tiered wire stand,
    an arched board with two ledges, a cabinet of slanted cubbies over drawers. Magazines in each */
 function magrackGeo(group, W, D, H) {
-  const own = meshIn(group), st = S.style || 'sling', cz = -D / 2, ch = frameMat(steelM()), X = kit(group, st === 'wire' ? frameMat(mats.foam) : ch);
+  const own = meshIn(group), st = S.style || 'sling', cz = -D / 2, allF = st === 'xframe' || st === 'wire', ch = allF ? (dv('mat') === 'metal' ? steelM() : propMat()) : frameMat(steelM()), X = kit(group, st === 'wire' ? propMat() : ch);
+  group.userData.matSelf = allF; // an X frame or a wire stand puts the material on its frame itself
   if (st === 'xframe' || st === 'sling') { /* two bent chrome tube loops crossing in an X seen from the side: each from a floor bar at one end up to a top bar
        spread out over the other end, crossing a little above the middle; below the crossing the legs, above it the V that holds the magazines */
     const rt = 0.0075, sp = D * 0.36, foot = 0.012, yc = foot + (H - foot) * (0.5 / (0.5 + 0.36 * D / D)), loops = [];
@@ -1099,7 +1100,7 @@ function magrackGeo(group, W, D, H) {
   for (let r = 0; r < rows; r++) { const y0 = dh + t + r * rh; K.box(W - 2 * t, t, D, 0, y0 - t / 2, cz, 0, 0.001); for (let c = 1; c < cols; c++) K.box(t, rh, D - 0.006, -W / 2 + t + c * cw, y0 + rh / 2, cz, 0, 0.001);
     for (let c = 0; c < cols; c++) { const x = -W / 2 + t + (c + 0.5) * cw, ph = rh - 0.03; const g = new THREE.Group(); g.position.set(x, y0 + 0.004, -0.03); g.rotation.x = -fa; group.add(g); meshIn(g)(new THREE.BoxGeometry(cw - 0.02, ph, 0.01).translate(0, ph / 2, -0.005), panel); const m = magazine(meshIn(g), cw * 0.62, ph * 0.78, 0.005, r * cols + c); m.position.set(0, ph * 0.5, 0.003); } }
 }
-DETAIL.magrack = [MAT_ROW, FRAME_ROW('same', 'def')];
+DETAIL.magrack = [{ ...MAT_ROW, def: () => (S.style === 'xframe' ? 'metal' : 'solid') }, { ...FRAME_ROW('same', 'def'), show: () => !['xframe', 'wire'].includes(S.style) }]; // an X frame or a wire stand is all frame: the product's material is the frame's
 
 /* a wall clock: a round or square case, a printed dial, hour and minute hands and a red seconds hand */
 function wclockGeo(group, W, D, H) {
