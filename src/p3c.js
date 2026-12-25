@@ -904,8 +904,8 @@ function tableGeo(group, style, W, D, H, mat, keys = true, mouseX = 0.3) { // ke
     for (let i = 0; i < n; i++) { const g = new THREE.Group(); group.add(g); const o = meshIn(g); o(new THREE.CylinderGeometry(0.075, 0.06, 0.012, 28).translate(0, 0.006, 0), new THREE.MeshStandardMaterial({ color: cols[i % 5], roughness: 0.35 }));
       for (const dx of [-0.02, 0.02]) { o(new RoundedBoxGeometry(0.03, 0.02, 0.055, 2, 0.008).translate(dx, 0.022, 0), new THREE.MeshStandardMaterial({ color: 0xf5f3ee, roughness: 0.9 })); o(new RoundedBoxGeometry(0.032, 0.008, 0.058, 2, 0.003).translate(dx, 0.035, 0), new THREE.MeshStandardMaterial({ color: [0xf07a4f, 0xd8434a, 0xf3d7a0][i % 3], roughness: 0.5 })); }
       plates.push(g); }
-    const set = (e) => plates.forEach((g, i) => { const [x, z] = at(i * per / n + e * per); g.position.set(x, by + 0.002, z); });
-    set(0); group.userData.canopy = { dur: 8, set };
+    const set = (e) => plates.forEach((g, i) => { const [x, z] = at(i * per / n + e * 0.08 * 15); g.position.set(x, by + 0.002, z); }); // about 8 cm a second, as a real sushi belt runs: 15 s of Play carries a plate some 1.2 m
+    set(0); group.userData.canopy = { dur: 15, set };
     if (!S.dinLvl) kit(group, mats.cup).cyl(0.1, 0.09, 0.012, 0, H + 0.006, -0.15, 40); // the diner's own plate on the ledge
     return;
   }

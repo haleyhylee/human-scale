@@ -399,8 +399,8 @@ function conveyorGeo(group, W, D, H) {
   own(new THREE.BoxGeometry(0.03, by - 0.09 - (H - 0.08), 0.03).translate(bx, (by - 0.09 + H - 0.08) / 2, 0.05), al); own(new THREE.BoxGeometry(0.03, 0.03, 0.08).translate(bx, H - 0.08, 0.0), al); // its post, bolted to the frame
   const box = new THREE.MeshStandardMaterial({ color: 0xc89b62, roughness: 0.9 }), n = Math.max(2, Math.floor(L / 0.7)), cart = [];
   for (let i = 0; i < n; i++) { const g = new THREE.Group(), w = 0.3 + (i % 3) * 0.06, d = Math.min(bw - 0.1, 0.28 + (i % 2) * 0.08), h = 0.2 + (i % 3) * 0.05; meshIn(g)(new THREE.BoxGeometry(w, h, d).translate(0, h / 2, 0), box); meshIn(g)(new THREE.BoxGeometry(w + 0.002, 0.004, 0.05).translate(0, h, 0), new THREE.MeshStandardMaterial({ color: 0xe9e2cf, roughness: 0.6 })); group.add(g); cart.push([g, w]); }
-  const set = (e) => cart.forEach(([g, w], i) => { const u = ((i / n + e) % 1 + 1) % 1; g.position.set(-L / 2 + w / 2 + 0.02 + u * (L - w - 0.04), ty + 0.004, cz); });
-  set(0); group.userData.canopy = { dur: 6, set };
+  const set = (e) => cart.forEach(([g, w], i) => { const u = ((i / n + e * 0.2 * 10 / L) % 1 + 1) % 1; g.position.set(-L / 2 + w / 2 + 0.02 + u * (L - w - 0.04), ty + 0.004, cz); });
+  set(0); group.userData.canopy = { dur: 10, set }; // a light belt at about 20 cm a second
   group.userData.ctrlPt = new V3(0, ty + 0.065, cz + bw / 2 + 0.03); // both hands resting on the front guide rail, over the belt
 }
 DETAIL.conveyor = [MAT_ROW];

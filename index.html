@@ -812,7 +812,7 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 .mymodel .mmopts .hint { margin: 0; font-size: 11.5px; line-height: 1.45; color: var(--ink-2); }
 .mymodel .mmopts .btn { align-self: flex-start; }
 .pop .pstick { position: sticky; top: -18px; z-index: 1; background: #fff; padding: 4px 0 8px; margin: 0; }
-@media (max-width: 860px) { #popProduct .popbd { padding-top: 7px; } .pop .pstick { top: -8px; } #popProduct .pstick { top: -8px; } #popProduct .pstick::before { top: -17px; height: 18px; } .pop .pstick::before { content: ''; position: absolute; left: 0; right: 0; top: -9px; height: 10px; background: #fff; } } /* a phone: stuck under the title with a little room, not hard against its rule */
+@media (max-width: 860px) { #popProduct .popbd { padding-top: 7px; } .pop .pstick { top: -8px; } #popProduct .pstick { top: -10px; } #popProduct .pstick::before { top: -17px; height: 18px; } .pop .pstick::before { content: ''; position: absolute; left: 0; right: 0; top: -9px; height: 10px; background: #fff; } } /* a phone: stuck under the title with a little room, not hard against its rule */
 .pop .pprev { border-color: var(--line); border-radius: 6px; }
 .pop .presets { gap: 12px; }
 .pop .pgroup + .pgroup { border-top-color: var(--line); padding-top: 12px; }
@@ -5839,8 +5839,8 @@ function tableGeo(group, style, W, D, H, mat, keys = true, mouseX = 0.3) { // ke
     for (let i = 0; i < n; i++) { const g = new THREE.Group(); group.add(g); const o = meshIn(g); o(new THREE.CylinderGeometry(0.075, 0.06, 0.012, 28).translate(0, 0.006, 0), new THREE.MeshStandardMaterial({ color: cols[i % 5], roughness: 0.35 }));
       for (const dx of [-0.02, 0.02]) { o(new RoundedBoxGeometry(0.03, 0.02, 0.055, 2, 0.008).translate(dx, 0.022, 0), new THREE.MeshStandardMaterial({ color: 0xf5f3ee, roughness: 0.9 })); o(new RoundedBoxGeometry(0.032, 0.008, 0.058, 2, 0.003).translate(dx, 0.035, 0), new THREE.MeshStandardMaterial({ color: [0xf07a4f, 0xd8434a, 0xf3d7a0][i % 3], roughness: 0.5 })); }
       plates.push(g); }
-    const set = (e) => plates.forEach((g, i) => { const [x, z] = at(i * per / n + e * per); g.position.set(x, by + 0.002, z); });
-    set(0); group.userData.canopy = { dur: 8, set };
+    const set = (e) => plates.forEach((g, i) => { const [x, z] = at(i * per / n + e * 0.08 * 15); g.position.set(x, by + 0.002, z); }); // about 8 cm a second, as a real sushi belt runs: 15 s of Play carries a plate some 1.2 m
+    set(0); group.userData.canopy = { dur: 15, set };
     if (!S.dinLvl) kit(group, mats.cup).cyl(0.1, 0.09, 0.012, 0, H + 0.006, -0.15, 40); // the diner's own plate on the ledge
     return;
   }
@@ -20086,8 +20086,8 @@ function conveyorGeo(group, W, D, H) {
   own(new THREE.BoxGeometry(0.03, by - 0.09 - (H - 0.08), 0.03).translate(bx, (by - 0.09 + H - 0.08) / 2, 0.05), al); own(new THREE.BoxGeometry(0.03, 0.03, 0.08).translate(bx, H - 0.08, 0.0), al); // its post, bolted to the frame
   const box = new THREE.MeshStandardMaterial({ color: 0xc89b62, roughness: 0.9 }), n = Math.max(2, Math.floor(L / 0.7)), cart = [];
   for (let i = 0; i < n; i++) { const g = new THREE.Group(), w = 0.3 + (i % 3) * 0.06, d = Math.min(bw - 0.1, 0.28 + (i % 2) * 0.08), h = 0.2 + (i % 3) * 0.05; meshIn(g)(new THREE.BoxGeometry(w, h, d).translate(0, h / 2, 0), box); meshIn(g)(new THREE.BoxGeometry(w + 0.002, 0.004, 0.05).translate(0, h, 0), new THREE.MeshStandardMaterial({ color: 0xe9e2cf, roughness: 0.6 })); group.add(g); cart.push([g, w]); }
-  const set = (e) => cart.forEach(([g, w], i) => { const u = ((i / n + e) % 1 + 1) % 1; g.position.set(-L / 2 + w / 2 + 0.02 + u * (L - w - 0.04), ty + 0.004, cz); });
-  set(0); group.userData.canopy = { dur: 6, set };
+  const set = (e) => cart.forEach(([g, w], i) => { const u = ((i / n + e * 0.2 * 10 / L) % 1 + 1) % 1; g.position.set(-L / 2 + w / 2 + 0.02 + u * (L - w - 0.04), ty + 0.004, cz); });
+  set(0); group.userData.canopy = { dur: 10, set }; // a light belt at about 20 cm a second
   group.userData.ctrlPt = new V3(0, ty + 0.065, cz + bw / 2 + 0.03); // both hands resting on the front guide rail, over the belt
 }
 DETAIL.conveyor = [MAT_ROW];
