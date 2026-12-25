@@ -5589,7 +5589,7 @@ const FIN_ROW = { k: 'fin', ko: '재질', en: 'Material', opts: [['solid', '무�
 const GLASS_ROWS = [{ ...DR('glOp', '유리 불투명도 (%)', 'Glass opacity (%)', 5, 100, 30), show: () => [dv('mat'), dv('fin')].includes('glass') }, { ...DR('glFrost', '프로스트 (%) · 높이면 아크릴처럼', 'Frost (%) · up for frosted acrylic', 0, 100, 30), show: () => [dv('mat'), dv('fin')].includes('glass') }]; // the glass clearer or more solid, and frosted (milky, soft reflections)
 const finM = (m) => { const c = m.clone(); c.userData = { ...c.userData, fin: true }; return c; }; // a part of its own colour that still takes the finish picked (wood, metal …)
 const colOn = () => !!S.color || (isElec() && (dv('fin') || 'solid') !== 'solid'); // the product colour (and its finish) on the parts that otherwise keep their own: a colour picked, or a finish other than plain matte
-const FIN_NONE = new Set(['pitch', 'minigolf', 'rose1']); // a football pitch, a mini-golf course and a real flower: no material to pick
+const FIN_NONE = new Set(['pitch', 'minigolf', 'rose1', 'rink', 'ballfield', 'puck', 'tongueS', 'wmirF']); // a football pitch, a mini-golf course and a real flower: no material to pick
 const FIN_LITE = new Set(['snack', 'ledstrip', 'softbox', 'inc', 'easel', 'palette', 'chip', 'ball', 'golfclub', 'sled']); // made of their own set materials (a printed film, wood, leather, silicone): only the surface finish, matte or gloss, is a choice
 const finLite = () => S.source === 'box' && (FIN_LITE.has(S.look) || FIN_LITE.has(detKind()));
 const isElec = () => S.source === 'box' && !['parcel', 'goal', 'signstand', 'tshirt'].includes(S.look) && !FIN_NONE.has(S.pkey) && !(DETAIL[detKind()] || []).some((r) => r.k === 'mat' || r.k === 'fin' || r.ko === '재질'); // every product with no material row of its own: the finish row (matte, gloss, metal, wood, glass) on its product-colour body
@@ -19044,7 +19044,7 @@ DETAIL.dripmaker = [];
 
 /* a stovetop moka pot: an eight-sided waist, the water boiler below, the jug above with its spout, a hinged lid with a knob, a black handle */
 function mokaGeo(group, W, D, H) {
-  const own = meshIn(group), al = new THREE.MeshStandardMaterial({ color: 0xd3d6d9, roughness: 0.38, metalness: 0.45 }), dk = darkM(), V2 = THREE.Vector2, cz = -D / 2;
+  const own = meshIn(group), al = finM(new THREE.MeshStandardMaterial({ color: 0xd3d6d9, roughness: 0.38, metalness: 0.45 })), dk = darkM(), V2 = THREE.Vector2, cz = -D / 2; /* the cast body takes the finish picked: bare aluminium, polished steel, a coloured enamel */
   const R = Math.min(D / 2, W * 0.36), wy = H * 0.42, bot = [new V2(R * 0.92, 0), new V2(R, 0.004), new V2(R * 0.72, wy - 0.004), new V2(R * 0.74, wy)], top = [new V2(R * 0.74, wy + 0.006), new V2(R * 0.68, wy + 0.012), new V2(R * 0.98, H * 0.92), new V2(R * 0.9, H * 0.93)];
   own(new THREE.LatheGeometry(bot, 8).translate(0, 0, cz), al); own(new THREE.LatheGeometry(top, 8).translate(0, 0, cz), al); // eight flat faces each
   own(new THREE.CylinderGeometry(R * 0.76, R * 0.76, 0.008, 8).translate(0, wy + 0.003, cz), al); // the screw joint
@@ -24465,7 +24465,7 @@ NEWK.add('pcan'); NEWGEO.pcan = pcanGeo; DETAIL.pcan = [];
 function hpbrushGeo(group, W, D, H) { // a wide house-paint brush, bristles up: a beaver-tail wooden handle with a hang hole, a long ferrule nailed on, a thick block of bristle
   const own = meshIn(group), cz = -D / 2, hl = H * 0.5, fl = H * 0.16, bl = H - hl - fl, ferr = new THREE.MeshStandardMaterial({ color: 0xd4cfc6, metalness: 0.85, roughness: 0.25 });
   const sh = new THREE.Shape(); sh.moveTo(-0.012, 0.01); sh.quadraticCurveTo(-0.016, hl * 0.5, -W * 0.38, hl); sh.lineTo(W * 0.38, hl); sh.quadraticCurveTo(0.016, hl * 0.5, 0.012, 0.01); sh.quadraticCurveTo(0, -0.004, -0.012, 0.01); const hole = new THREE.Path(); hole.absarc(0, 0.022, 0.004, 0, Math.PI * 2, true); sh.holes.push(hole);
-  own(new THREE.ExtrudeGeometry(sh, { depth: D * 0.55, bevelEnabled: true, bevelThickness: 0.003, bevelSize: 0.003, bevelSegments: 3, curveSegments: 16 }).translate(0, 0, cz - D * 0.275), TOP_MAT.wood); // the handle
+  own(new THREE.ExtrudeGeometry(sh, { depth: D * 0.55, bevelEnabled: true, bevelThickness: 0.003, bevelSize: 0.003, bevelSegments: 3, curveSegments: 16 }).translate(0, 0, cz - D * 0.275), finM(TOP_MAT.wood)); // the handle: wood, or the finish picked (a plastic handle)
   own(new RoundedBoxGeometry(W, fl, D, 2, 0.003).translate(0, hl + fl / 2, cz), ferr); for (const s of [-1, 1]) own(new THREE.CylinderGeometry(0.0015, 0.0015, 0.001, 8).rotateX(Math.PI / 2).translate(s * W * 0.25, hl + fl * 0.4, cz + D / 2 + 0.0005), artM(0x666666)); // the ferrule and its nails
   const tex = bristleTex(); own(new RoundedBoxGeometry(W * 0.96, bl, D * 0.82, 2, 0.003).translate(0, hl + fl + bl / 2, cz), new THREE.MeshStandardMaterial({ map: tex, bumpMap: tex, bumpScale: 0.5, color: mats.foam.color, roughness: 0.85 })); // the bristle, in the colour
 }

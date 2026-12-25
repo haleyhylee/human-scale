@@ -171,7 +171,7 @@ DETAIL.dripmaker = [];
 
 /* a stovetop moka pot: an eight-sided waist, the water boiler below, the jug above with its spout, a hinged lid with a knob, a black handle */
 function mokaGeo(group, W, D, H) {
-  const own = meshIn(group), al = new THREE.MeshStandardMaterial({ color: 0xd3d6d9, roughness: 0.38, metalness: 0.45 }), dk = darkM(), V2 = THREE.Vector2, cz = -D / 2;
+  const own = meshIn(group), al = finM(new THREE.MeshStandardMaterial({ color: 0xd3d6d9, roughness: 0.38, metalness: 0.45 })), dk = darkM(), V2 = THREE.Vector2, cz = -D / 2; /* the cast body takes the finish picked: bare aluminium, polished steel, a coloured enamel */
   const R = Math.min(D / 2, W * 0.36), wy = H * 0.42, bot = [new V2(R * 0.92, 0), new V2(R, 0.004), new V2(R * 0.72, wy - 0.004), new V2(R * 0.74, wy)], top = [new V2(R * 0.74, wy + 0.006), new V2(R * 0.68, wy + 0.012), new V2(R * 0.98, H * 0.92), new V2(R * 0.9, H * 0.93)];
   own(new THREE.LatheGeometry(bot, 8).translate(0, 0, cz), al); own(new THREE.LatheGeometry(top, 8).translate(0, 0, cz), al); // eight flat faces each
   own(new THREE.CylinderGeometry(R * 0.76, R * 0.76, 0.008, 8).translate(0, wy + 0.003, cz), al); // the screw joint
