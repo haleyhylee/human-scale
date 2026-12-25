@@ -991,10 +991,7 @@ function officePhoneGeo(group, W, D, H) {
     own(new RoundedBoxGeometry(W - 0.004, 0.004, D - 0.004, 2, 0.0015).translate(0, 0.002, -D / 2), new THREE.MeshStandardMaterial({ color: 0x8e9094, roughness: 0.7 })); } // the grey bottom shell under it, as on the photo's two-tone base
   const hw = Math.min(0.056, W * 0.33), xh = -W / 2 + hw / 2 + 0.004, L = D * 0.93, zc = -D / 2; // the handset along the left side
   { const hs = new THREE.Group(); hs.quaternion.copy(q); hs.position.copy(on(xh, zc, gap + ht / 2)); group.add(hs); const hm = meshIn(hs);
-    hm(new RoundedBoxGeometry(hw * 0.72, ht * 0.8, L * 0.56, 4, 0.011).translate(0, -ht * 0.06, 0), mats.foam); // the grip between the ends
-    hm(new RoundedBoxGeometry(hw * 0.94, ht, L * 0.26, 4, 0.014).translate(0, 0, -L / 2 + L * 0.13), mats.foam); // the ear end, at the back
-    hm(new RoundedBoxGeometry(hw * 0.9, ht * 0.94, L * 0.24, 4, 0.013).translate(0, -ht * 0.03, L / 2 - L * 0.12), mats.foam); // the mouth end, at the front
-    for (let i = 0; i < 5; i++) hm(new THREE.CylinderGeometry(0.001, 0.001, 0.001, 8).translate((i - 2) * 0.005, ht * 0.47 + 0.0002, L / 2 - L * 0.12), dk); // the mouthpiece holes
+    hm(new RoundedBoxGeometry(hw * 0.86, ht, L, 4, 0.008), mats.foam); // one straight squared bar, as on the office handsets (no bulging ear and mouth ends)
     for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) hm(new THREE.CylinderGeometry(0.0012, 0.0012, 0.001, 8).translate((i - 1) * 0.006, ht / 2 + 0.0002, -L / 2 + L * 0.13 + (j - 1) * 0.006), dk); // the earpiece holes (on top, where it lies on its back)
   }
   for (const zz of [zc - L * 0.36, zc + L * 0.36]) own(new RoundedBoxGeometry(hw * 0.6, gap + 0.004, 0.022, 2, 0.002).applyQuaternion(q).translate(...on(xh, zz, (gap + 0.004) / 2 - 0.002).toArray()), grey); // the cradle pads the handset rests on
