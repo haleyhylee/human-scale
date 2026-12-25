@@ -1,68 +1,14 @@
 {
- "snackL": [
-  "size"
- ],
  "cupnS": [
-  "size"
- ],
- "brushS": [
-  "size"
- ],
- "brushF": [
-  "size"
- ],
- "recycle": [
   "size"
  ],
  "binchute": [
   "size"
  ],
- "bag5": [
-  "size"
- ],
- "bag20": [
-  "size"
- ],
- "bag75": [
-  "size"
- ],
- "snackS": [
-  "size"
- ],
- "snackXL": [
-  "size"
- ],
  "cupnL": [
   "size"
  ],
- "perfume": [
-  "size"
- ],
- "brushA": [
-  "size"
- ],
- "window": [
-  "size"
- ],
- "pbooth": [
-  "size"
- ],
- "mailbox": [
-  "size"
- ],
- "foodrfid": [
-  "size"
- ],
  "binwall": [
-  "size"
- ],
- "bag10": [
-  "size"
- ],
- "bag50": [
-  "size"
- ],
- "bag100": [
   "size"
  ]
 }
