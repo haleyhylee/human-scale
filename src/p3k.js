@@ -479,7 +479,7 @@ Object.assign(OV_EXS, { gameswitch: OV_CONSOLE, gameboy: OV_CONSOLE, watchA: OV_
   colC: ["다윈 20층 사무동 원형 콘크리트 기둥 저층 지름 1000 · 고층 800\nSonotube 원형 거푸집 지름 150–1500 (높이 4000은 2개 층 높이 홀 추정)", "Darwin 20-storey office tower round concrete columns Ø1000 low floors · Ø800 upper\nSonotube round forms Ø150–1500 (4000 high is an estimate for a double-height hall)"],
   mfacC: ["코엑스 K-POP 스퀘어 (SMTOWN) 화면 가로 80.1m · 세로 20.1m (앞면/옆면 나눔 62+19m, 아래 포디움 9m는 추정)", "COEX K-Pop Square (SMTOWN) screen 80.1 m wide · 20.1 m tall (front/side split 62+19 m and the 9 m podium are estimates)"],
   mfacF: ["서울스퀘어 미디어캔버스 99×78m (LED 42,000개, 2009)\n(건물 깊이 30m·전체 높이 85.5m는 추정)", "Seoul Square Media Canvas 99×78 m (42,000 LEDs, 2009)\n(building depth 30 m and overall height 85.5 m are estimates)"],
-  atmB: ["효성 MX8800 본체 881×1130×1397 (885kg)\n한국 은행 로비 부스형 900×900×2100은 사진 기준 추정", "Hyosung MX8800 unit 881×1130×1397 (885 kg)\nKorean bank lobby booth 900×900×2100 is an estimate from photos"],
+  atmB: ["효성 MX8800 본체 881×1130×1397 (885kg)\n부스 1000×1250×2100: 본체 폭 881·깊이 1130이 들어가는 크기 (부스 자체는 추정)", "Hyosung MX8800 unit 881×1130×1397 (885 kg)\nBooth 1000×1250×2100: sized to hold the 881-wide, 1130-deep unit (the booth itself is an estimate)"],
   shopfT: ["소형 상가 1층 전면 (폭·높이는 추정, 계단 단 높이 150)", "Small ground-floor shop front (width, height estimated; 150 mm steps)"],
   shopfS: ["소형 상가 1층 전면 (폭·높이는 추정)", "Small ground-floor shop front (width, height estimated)"],
   pergL: ["Steelmates 루버 파고라 3000×4000×2500, 기둥 120×120\nTriomphe 3×4m: 출입 높이 2.36m, 기둥 110", "Steelmates louvred pergola 3000×4000×2500, 120×120 posts\nTriomphe 3×4 m: 2.36 m walk-through, 110 posts"],
