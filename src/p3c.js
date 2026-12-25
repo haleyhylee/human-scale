@@ -516,6 +516,7 @@ DETAIL.dmirror = [{ k: 'form', ko: '거울 모양', en: 'Mirror shape', opts: [[
   DR('tilt', '거울 각도 (0° = 수직, +는 위가 뒤로)', 'Mirror angle (0° upright, + leans back)', -80, 80, 10, 1, '°'), DR('mdepth', '프레임 두께 (거울 앞으로)', 'Frame depth (out in front of the glass)', 12, 200, 12, 1), { k: 'hug', ko: '사람 자세', en: 'Pose', opts: [['off', '보기', 'Looking'], ['on', '안고 기대기', 'Hug and lean']], def: 'off' }, { ...DR('press', '얼굴 밀착 (겹쳐 보기)', 'Face pressed in (overlap)', 0, 200, 0, 5), show: () => S.mode === 'use' }, { k: 'stand', ko: '받침', en: 'Stand', opts: [['fork', 'U자 받침', 'Fork'], ['post', '기둥', 'Post'], ['cyl', '원통', 'Cylinder']], def: 'fork' }, MAT_ROW, ANOD_ROW];
 DETAIL.tshirt = [{ k: 'tsize', ko: '사이즈', en: 'Size', opts: [['auto', '사람에 맞게', 'Fit person'], ['110', '키즈 110', 'Kids 110'], ['130', '키즈 130', 'Kids 130'], ['150', '키즈 150', 'Kids 150'], ...['XS', 'S', 'M', 'L', 'XL', 'XXL'].map((k) => [k, k, k])], def: 'auto', apply: true },
   { k: 'fit', ko: '핏', en: 'Fit', opts: [['reg', '레귤러', 'Regular'], ['boxy', '박스핏', 'Boxy'], ['over', '오버핏', 'Oversized']], def: 'reg', apply: true },
+  { k: 'tmat', ko: '원단 재질', en: 'Fabric', opts: [['cotton', '면', 'Cotton'], ['poly', '기능성 폴리', 'Poly dry-fit'], ['linen', '린넨', 'Linen']], def: 'cotton' }, // cotton: matt with a soft sheen; dry-fit: smoother, a little shine; linen: dry and flat
   { ...DR('prW', '프린트 크기 (폭)', 'Print size (width)', 40, 500, 260), show: () => !!USER_IMG.tee }, { ...DR('prY', '프린트 위치 (목에서 아래로)', 'Print position (down from the neck)', 0, 500, 70), show: () => !!USER_IMG.tee }];
 DETAIL.bed = [{ k: 'bsize', ko: '크기', en: 'Size', opts: [['S', '싱글', 'Single'], ['SS', '슈퍼싱글', 'Super single'], ['Q', '퀸', 'Queen'], ['K', '킹', 'King'], ['C', '직접', 'Custom']], def: 'SS', apply: true },
   { ...DR('bmw', '매트리스 폭', 'Mattress width', 700, 2400, 1100, 10), apply: true, show: () => dv('bsize') === 'C' }, { ...DR('bml', '매트리스 길이', 'Mattress length', 1600, 2400, 2000, 10), apply: true },
@@ -632,7 +633,7 @@ function detKind() {
   if (S.look === 'monitor' && S.source === 'box') return S.style === 'curved' ? 'monitorC' : 'monitor';
   if (S.look === 'frame' && S.source === 'box') return 'pframe'; // a picture frame (the shape 'frame', an open box frame, has its own rows)
   if (['kiosk', 'pan', 'pot', 'fridge', 'washer', 'humidifier', 'bin', 'fwaste', 'signstand', 'fmirror', 'tshirt', 'bed', 'aboard', 'banner', 'standac', 'wallac', 'cushion', 'window', 'basin', 'tocup'].includes(S.look) && S.source === 'box') return S.look; // plates and bowls share the lathe, not the choices
-  if (['tube', 'pump', 'lipstick', 'cream', 'trap', 'bowl', 'jar', 'trolley', 'stroller'].includes(S.look) && S.source === 'box') return S.look; // book and disc: the plain mockups' material row
+  if (['tube', 'pump', 'lipstick', 'cream', 'trap', 'bowl', 'jar', 'trolley', 'stroller', 'parcel', 'goal'].includes(S.look) && S.source === 'box') return S.look; // book and disc: the plain mockups' material row
   if (isProp()) return ['cube', 'cyl', 'plinthp', 'plate'].includes(S.pkey) ? 'propR' : S.pkey === 'cone' ? 'cone' : S.pkey === 'sphere' ? 'propS' : S.pkey === 'disc' ? 'disc' : S.look === 'book' ? null : 'prop'; // a book: no material to choose
   if (S.look === 'hobo') return 'hobo';
   if (S.shape === 'laptop') return 'laptop';
@@ -645,7 +646,10 @@ const FIN_ROW = { k: 'fin', ko: '재질', en: 'Material', opts: [['solid', '무�
 const GLASS_ROWS = [{ ...DR('glOp', '유리 불투명도 (%)', 'Glass opacity (%)', 5, 100, 30), show: () => [dv('mat'), dv('fin')].includes('glass') }, { ...DR('glFrost', '프로스트 (%) · 높이면 아크릴처럼', 'Frost (%) · up for frosted acrylic', 0, 100, 30), show: () => [dv('mat'), dv('fin')].includes('glass') }]; // the glass clearer or more solid, and frosted (milky, soft reflections)
 const finM = (m) => { const c = m.clone(); c.userData = { ...c.userData, fin: true }; return c; }; // a part of its own colour that still takes the finish picked (wood, metal …)
 const colOn = () => !!S.color || (isElec() && (dv('fin') || 'solid') !== 'solid'); // the product colour (and its finish) on the parts that otherwise keep their own: a colour picked, or a finish other than plain matte
-const isElec = () => S.source === 'box' && !['parcel', 'goal', 'signstand', 'tshirt'].includes(S.look) && !(DETAIL[detKind()] || []).some((r) => r.k === 'mat' || r.k === 'fin' || r.ko === '재질'); // every product with no material row of its own: the finish row (matte, gloss, metal, wood, glass) on its product-colour body
+const FIN_NONE = new Set(['pitch', 'minigolf', 'rose1']); // a football pitch, a mini-golf course and a real flower: no material to pick
+const FIN_LITE = new Set(['snack', 'ledstrip', 'softbox', 'inc', 'easel', 'palette', 'chip', 'ball', 'golfclub', 'sled']); // made of their own set materials (a printed film, wood, leather, silicone): only the surface finish, matte or gloss, is a choice
+const finLite = () => S.source === 'box' && (FIN_LITE.has(S.look) || FIN_LITE.has(detKind()));
+const isElec = () => S.source === 'box' && !['parcel', 'goal', 'signstand', 'tshirt'].includes(S.look) && !FIN_NONE.has(S.pkey) && !(DETAIL[detKind()] || []).some((r) => r.k === 'mat' || r.k === 'fin' || r.ko === '재질'); // every product with no material row of its own: the finish row (matte, gloss, metal, wood, glass) on its product-colour body
 const FHEX = new WeakMap(); // the frame's own colour, right under a frame row, while 'custom' is picked there
 const FHEX_KEYS = ['fmat', 'fcol', 'stemCol'];
 const fhexRow = (fr) => { if (!FHEX.has(fr)) FHEX.set(fr, { k: 'fhex', ko: fr.k === 'stemCol' ? '기둥 색' : '프레임 색', en: fr.k === 'stemCol' ? 'Stem colour' : 'Frame colour', col: true, def: '#2b2b2b', show: () => dv(fr.k) === 'custom' && (!fr.show || fr.show()) }); return FHEX.get(fr); };
@@ -653,7 +657,7 @@ const PETV_ROW = { k: 'petv', ko: '누가 써요', en: 'Used by', opts: [['perso
 let PET_LOOKS = null;
 const petUse = () => { if (!PET_LOOKS) { PET_LOOKS = new Set(); const g = PRESET_GROUPS.find((x) => x[0][1] === 'Pets'); if (g) for (const k of g[1]) { if (/hamster|birdcage|fishtank/.test(k)) continue; const ks = k.startsWith('fam:') ? (FAMILIES[k.slice(4)] ? FAMILIES[k.slice(4)].sizes.map((x) => x[0]) : []) : [k]; ks.forEach((q) => PRESETS[q] && PET_LOOKS.add(PRESETS[q].look || q)); } PET_LOOKS.add('pethouse'); } return S.source === 'box' && PET_LOOKS.has(S.look); };
 const petOn = () => petUse() && (S.det && S.det.petv && S.det.petv !== 'person');
-const detSpec = () => { let b = DETAIL[detKind()] || []; const i = b.findIndex((x) => FHEX_KEYS.includes(x.k) && x.opts && x.opts.some((o) => o[0] === 'custom')); if (i >= 0) b = [...b.slice(0, i + 1), fhexRow(b[i]), ...b.slice(i + 1)]; const r = isElec() ? [...b, S.source === 'box' && (S.look === 'pot' || S.look === 'pan') ? { ...FIN_ROW, def: 'gloss' } : detKind() === 'bench' ? { ...FIN_ROW, def: () => (dv('bkind') === 'entry' ? 'solid' : 'wood') } : FIN_ROW, ANOD_ROW] : b; /* a pot or pan: coated gloss unless the material says otherwise */ const g = r.some((x) => x.opts && x.opts.some((o) => o[0] === 'glass') && (x.k === 'mat' || x.k === 'fin')) ? [...r, ...GLASS_ROWS] : r; const hasO = (v) => g.some((x) => x.opts && x.opts.some((o) => o[0] === v) && (x.k === 'mat' || x.k === 'fin')); return [...g, ...(hasO('mesh') ? [MESHD_ROW] : []), ...(hasO('img') ? [MATIMG_ROW] : []), ...(petUse() ? [PETV_ROW] : [])]; };
+const detSpec = () => { let b = DETAIL[detKind()] || []; const i = b.findIndex((x) => FHEX_KEYS.includes(x.k) && x.opts && x.opts.some((o) => o[0] === 'custom')); if (i >= 0) b = [...b.slice(0, i + 1), fhexRow(b[i]), ...b.slice(i + 1)]; const r = isElec() && finLite() ? [...b, { ...FIN_ROW, ko: '표면 마감', en: 'Surface finish', opts: FIN_ROW.opts.filter((o) => o[0] === 'solid' || o[0] === 'gloss') }] : isElec() ? [...b, S.source === 'box' && (S.look === 'pot' || S.look === 'pan') ? { ...FIN_ROW, def: 'gloss' } : detKind() === 'bench' ? { ...FIN_ROW, def: () => (dv('bkind') === 'entry' ? 'solid' : 'wood') } : FIN_ROW, ANOD_ROW] : b; /* a pot or pan: coated gloss unless the material says otherwise */ const g = r.some((x) => x.opts && x.opts.some((o) => o[0] === 'glass') && (x.k === 'mat' || x.k === 'fin')) ? [...r, ...GLASS_ROWS] : r; const hasO = (v) => g.some((x) => x.opts && x.opts.some((o) => o[0] === v) && (x.k === 'mat' || x.k === 'fin')); return [...g, ...(hasO('mesh') ? [MESHD_ROW] : []), ...(hasO('img') ? [MATIMG_ROW] : []), ...(petUse() ? [PETV_ROW] : [])]; };
 const MESHD_ROW = { ...DR('meshD', '메쉬 칸 크기 (작을수록 촘촘)', 'Mesh cell size (smaller is finer)', 0.5, 8, 2.4, 0.1), show: () => dv('mat') === 'mesh' || dv('fin') === 'mesh' };
 const MATIMG_ROW = { ...DR('imgT', '이미지 한 장 크기', 'Image tile size', 10, 1000, 150, 5), show: () => dv('mat') === 'img' || dv('fin') === 'img' }; // a picture of a material, repeated at this size
 const FINISH = { gloss: [0.22, 0], metal: [0.12, 1] };
@@ -3002,6 +3006,7 @@ function buildProduct() {
   if (cmpG) for (const g of cmpG) holder.add(g);
   BUILD_P = false;
   matImgTile();
+  if (finLite() && isElec() && dv('fin') === 'gloss') { const gl = (m) => { if (!m || !m.isMeshStandardMaterial || m.transparent || m.opacity < 1) return m; const c = m.clone(); c.roughness = Math.min(c.roughness, 0.18); if (c.isMeshPhysicalMaterial) { c.clearcoat = Math.max(c.clearcoat || 0, 0.6); c.clearcoatRoughness = 0.15; } c.envMap = c.envMap || mats.metal.envMap; c.envMapIntensity = Math.max(c.envMapIntensity || 0, 0.5); return c; }; holder.traverse((o) => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(gl) : gl(o.material); }); } // a gloss coat over the whole thing: lacquer, varnish or a glossy film
   { const f = isElec() && dv('fin'), fc = mats.foam.color, same = (m) => m && m !== mats.foam && m.color && m.color.equals(fc) && !m.map; // parts made in the product colour as materials of their own
     const fm = (m) => m && m.userData && m.userData.fin; // parts marked to take the finish though not in the product colour (a speaker's cloth, a cushion, a pan's coated body)
     if (f && !['solid', 'wood', 'glass', 'leather', 'glaze', 'cloth', 'mesh', 'img'].includes(f)) { const [r, mt] = finVals(), fin = (m) => { m.roughness = r; m.metalness = mt; if (mt > 0) { m.envMap = mats.metal.envMap; m.envMapIntensity = 0.9; } m.needsUpdate = true; return m; }, sw = (m) => (same(m) || fm(m) ? fin(m.clone()) : m); holder.traverse((o) => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(sw) : sw(o.material); }); } // gloss or metal on those too
@@ -4518,12 +4523,13 @@ function hoopGeo(group, W, D, H) {
   for (let i = 0; i < nS; i++) for (const d of [1, -1]) { const pts = []; for (let k = 0; k <= 4; k++) pts.push(at(i + d * k * 0.5, k / 4)); own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 12, 0.0035, 5), net); } // the net: cords crossing in diamonds, narrowing down
   own(new THREE.TorusGeometry(rr * 0.6, 0.004, 6, 32).rotateX(Math.PI / 2).translate(0, rim - 0.01 - nH, rc), net); // its bottom edge
 }
+DETAIL.goal = [{ ...MAT_ROW, opts: MAT_ROW.opts.filter((o) => ['solid', 'gloss', 'anod', 'metal'].includes(o[0])) }]; // the posts: painted, gloss-painted, bare aluminium or chrome
 function goalGeo(group, W, D, H) { // posts and crossbar (12 cm round) in the product's colour; the net on a box frame: a short flat roof, then sloping to the ground at the back
-  const own = meshIn(group), r = 0.06, xs = W / 2 - r, dR = Math.min(0.9, D * 0.45), gy = 0.015, top = H - r;
+  const own = meshIn(group), pm = propMat(), r = 0.06, xs = W / 2 - r, dR = Math.min(0.9, D * 0.45), gy = 0.015, top = H - r;
   const stan = Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.5 }), { color: mats.foam.color }), netM = new THREE.LineBasicMaterial({ color: 0xa9aeb3, transparent: true, opacity: 0.85 });
-  for (const sx of [-1, 1]) own(new THREE.CylinderGeometry(r, r, H, 24).translate(sx * xs, H / 2, -r), mats.foam); // the posts
-  own(new THREE.CylinderGeometry(r, r, W, 24).rotateZ(Math.PI / 2).translate(0, top, -r), mats.foam); // the crossbar
-  for (const sx of [-1, 1]) own(new THREE.SphereGeometry(r, 20, 12).translate(sx * xs, top, -r), mats.foam); // the corners, rounded where post meets bar
+  for (const sx of [-1, 1]) own(new THREE.CylinderGeometry(r, r, H, 24).translate(sx * xs, H / 2, -r), pm); // the posts
+  own(new THREE.CylinderGeometry(r, r, W, 24).rotateZ(Math.PI / 2).translate(0, top, -r), pm); // the crossbar
+  for (const sx of [-1, 1]) own(new THREE.SphereGeometry(r, 20, 12).translate(sx * xs, top, -r), pm); // the corners, rounded where post meets bar
   const yAt = (z) => (z >= -dR ? top : top + ((top - gy) * (z + dR)) / (D - dR)); // the net's top along the depth (z from -r to -D)
   for (const sx of [-1, 1]) { const x = sx * xs; // a net support each side: out along the roof, then down to the ground; a ground bar back to the post
     own(tubeAlong([new V3(x, top, -r), new V3(x, top, -dR + 0.1), new V3(x, top - 0.05, -dR - 0.02), new V3(x, gy, -D)], 0.022, 30), stan);
@@ -4881,7 +4887,7 @@ function teeCloth() {
 }
 function teeGeo(group, W, D, H) {
   const t = teeLay(), { kx, ky } = t, M = TEE_MESH;
-  const tc = S.color || '#f6f5f2'; TEE_MAT.color.set(tc); TEE_INB.color.set(tc).multiplyScalar(0.58); TEE_SEAM.color.set(tc).multiplyScalar(0.72); // white unless a colour is picked; the inside, seen through the neck and up the hem, darker
+  const tc = S.color || '#f6f5f2', tf = dv('tmat') || 'cotton'; Object.assign(TEE_MAT, tf === 'poly' ? { roughness: 0.6, sheen: 0.6, sheenRoughness: 0.4 } : tf === 'linen' ? { roughness: 1, sheen: 0.15, sheenRoughness: 1 } : { roughness: 0.95, sheen: 0.35, sheenRoughness: 0.8 }); TEE_MAT.color.set(tc); TEE_INB.color.set(tc).multiplyScalar(0.58); TEE_SEAM.color.set(tc).multiplyScalar(0.72); // white unless a colour is picked; the inside, seen through the neck and up the hem, darker
   const g = new THREE.Group(); g.scale.set(W / t.W, H / t.H, D / t.D); group.add(g); const G = meshIn(g); // stretched with the box if its size is typed in
   const zc = -t.D / 2, sx = kx, sy = ky, y0 = -M.lo[1] * sy, z0 = zc - ((M.lo[2] + M.hi[2]) / 2) * kx; // hem at 0, the shirt's middle at zc
   const put = (geo) => geo.scale(sx, sy, kx).translate(0, y0, z0);
@@ -5238,7 +5244,7 @@ function cushionGeo(group, W, D, H) {
 /* a corrugated parcel box: kraft board, the top flaps meeting along the middle under a strip of tape that runs down the front and back */
 function parcelGeo(group, W, D, H) {
   const own = meshIn(group), tw = Math.min(0.05, W * 0.14), ov = Math.min(0.07, H * 0.3);
-  own(new RoundedBoxGeometry(W, H, D, 2, 0.002).translate(0, H / 2, -D / 2), S.color ? Object.assign(mats.kraft.clone(), { color: new THREE.Color(S.color) }) : mats.kraft); // kraft, or the colour picked (a printed box)
+  const pm = dv('mat') || 'kraft'; own(new RoundedBoxGeometry(W, H, D, 2, 0.002).translate(0, H / 2, -D / 2), pm === 'white' ? new THREE.MeshStandardMaterial({ color: 0xf1eee6, roughness: 0.92 }) : pm === 'solid' || S.color ? Object.assign(mats.kraft.clone(), { color: mats.foam.color.clone() }) : mats.kraft); // kraft, white-faced board, or printed in the product colour
   own(new THREE.BoxGeometry(W - 0.004, 0.0008, 0.0016).translate(0, H + 0.0002, -D / 2), mats.seam); // where the flaps meet
   own(new THREE.BoxGeometry(tw, 0.0006, D + 0.0012).translate(0, H + 0.0006, -D / 2), mats.tape); // tape over the seam
   for (const z of [0.0006, -D - 0.0006]) own(new THREE.BoxGeometry(tw, ov, 0.0006).translate(0, H - ov / 2, z), mats.tape); // down the front and back
@@ -6878,8 +6884,11 @@ function tubeHold(P) {
   if (A.seated) yw = Math.max(yw, (A.seatTop || 0) + 2.3 * A.thighR + 0.06);
   let yp = yw - 0.5 * pl, yc = yp + Math.min(0.5 * t, 0.36 * pl + 0.02) - (S.style === 'buoy' ? 0.01 : 0);
   if (S.style === 'hula') { /* a hula hoop: gripped overhand, the palm down on the pipe and the fingers curled out round it */
-    const yt = yw - t / 2 - HD.palmT / 2 - 0.003, rp = rc - 0.006 - Math.max(0, t - 0.022) * 1.2, hand = (s) => { const r = new V3(s * rh.x, 0, rh.z), F = handFrame(new V3(0, -1, 0), r.clone()); return { F, W: new V3(0, yw, zc).addScaledVector(r, rp).addScaledVector(F.y, -0.5 * pl) }; };
-    return { origin: new V3(0, yt - t / 2, zc - D3.H / 2), basis: [new V3(1, 0, 0), new V3(0, 0, 1), new V3(0, -1, 0)], hand }; } // the palm's middle a little under the tube's middle, the fingers curled in under it
+    const rp = rc - 0.006 - Math.max(0, t - 0.022) * 1.2, sx = Math.abs(P.shR.x); let ah = ang, zh = zc, yh = yw;
+    if (Math.hypot(Math.sin(ang) * rp - sx, zc + Math.cos(ang) * rp - P.shR.z) > L * 0.95) { /* a hoop too big for these arms to reach its sides (a child, a big hoop): its front held before the belly, the hoop round the body off centre, its back far behind */
+      ah = Math.asin(Math.min(1, (sx + 0.06) / rp)); const hz = 0.1 + 0.06 * A.H; zh = hz - rp * Math.cos(ah); const h2 = Math.min(L * 0.95, Math.hypot(sx + 0.06 - sx, hz - P.shR.z)); yh = P.shR.y - Math.sqrt(L * L - h2 * h2); if (A.seated) yh = Math.max(yh, (A.seatTop || 0) + 2.3 * A.thighR + 0.06); }
+    const rh2 = new V3(Math.sin(ah), 0, Math.cos(ah)), yt = yh - t / 2 - HD.palmT / 2 - 0.003, hand = (s) => { const r = new V3(s * rh2.x, 0, rh2.z), F = handFrame(new V3(0, -1, 0), r.clone()); return { F, W: new V3(0, yh, zh).addScaledVector(r, rp).addScaledVector(F.y, -0.5 * pl) }; };
+    return { origin: new V3(0, yt - t / 2, zh - D3.H / 2), basis: [new V3(1, 0, 0), new V3(0, 0, 1), new V3(0, -1, 0)], hand }; } // the palm's middle a little under the tube's middle, the fingers curled in under it
   if (!hula) { /* a swim ring or buoy: the hand round the side of the tube from outside, the palm on it, the fingers closed round under it (as round a bar) */
     const yt = yp + 0.05 * pl, hand = (s) => { const r = new V3(s * rh.x, 0, rh.z), F = handFrame(r.clone().negate(), new V3(0, -1, 0)), bg = barGripHp(HD, t / 2, F, new V3(r.z, 0, -r.x)); return { F, W: new V3(0, yt, zc).addScaledVector(r, rc).sub(inHand(F, bg.c)), hp: bg.hp }; };
     return { origin: new V3(0, yt - t / 2, zc - D3.H / 2), basis: [new V3(1, 0, 0), new V3(0, 0, 1), new V3(0, -1, 0)], hand }; }

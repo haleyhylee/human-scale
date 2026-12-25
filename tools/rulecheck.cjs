@@ -1,5 +1,5 @@
 // The product rules of CLAUDE.md, tried on every product of the built index.html:
-//   material   - the product has a material row, and picking another material changes how it is drawn
+//   material   - the product has a material row (mat, fin, bmat, or another …mat row labelled 재질 that is not the frame's), and picking another material changes how it is drawn
 //   frame      - where there is a frame row, the frame changes on its own, and the product's material on its own
 //   float      - at 0.7, 1 and 1.4 times its size: no part hangs apart from the rest, it stands on what is under it, and it stays in the hand holding it
 //   body       - someone sitting or lying on it touches it: the seat under them, the back (lying, or a reclined seat) behind them
@@ -48,11 +48,12 @@ const server = http.createServer((q, r) => {
       const sig = () => { product.updateWorldMatrix(true, true); const m = []; product.traverse((o) => { if (!o.isMesh || !o.visible) return; for (const x of [].concat(o.material)) m.push([x.type, x.color && x.color.getHexString ? x.color.getHexString() : '', +(x.roughness || 0).toFixed(3), +(x.metalness || 0).toFixed(3), +(x.opacity || 0).toFixed(3), +(x.clearcoat || 0).toFixed(2), +(x.sheen || 0).toFixed(2), x.map ? x.map.uuid : '', x.alphaMap ? 1 : 0, x.userData && x.userData.k || ''].join()); }); return m; };
       const diff = (a, b) => a.length !== b.length ? -1 : a.filter((x, i) => x !== b[i]).length;
       ev('applyPreset')(k); const out = { name: PR.name, rows: {}, n: 0 };
-      const rows = (ev('detSpec')() || []).filter((s) => s.opts && ['mat', 'fin', 'bmat', 'fmat'].includes(s.k) && (!s.show || s.show()));
+      const isBody = (s) => ['mat', 'fin', 'bmat'].includes(s.k) || (s.k !== 'fmat' && /mat$/.test(s.k) && /재질/.test(s.ko || '') && !/프레임|다리|frame|leg/i.test((s.ko || '') + (s.en || ''))); // the product's own material, whatever its row is called (nmat, vmat …); the frame's apart
+      const rows = (ev('detSpec')() || []).filter((s) => s.opts && (isBody(s) || s.k === 'fmat') && (!s.show || s.show())); out.bodyKeys = rows.filter(isBody).map((s) => s.k);
       const off = ev('noEff')(), set = ev('setDet'), apply = ev('applyPreset'); out.n = sig().length; // picked the way a click does it: setDet
       const tryAll = (s) => { const dead = []; let hit = 0, best = null; for (const [v] of s.opts) { if (v === 'img' || v === 'custom') continue; apply(k); if (String(v) === String(ev(`dv('${s.k}')`))) continue; const a = sig(); set(s.k, String(v)); const b = sig(), d = diff(a, b); if (!d) dead.push(String(v)); else { hit++; if (d > 0 && (!best || ['solid', 'same'].includes(best.v))) best = { v: String(v), at: a.map((x, i) => (x !== b[i] ? i : -1)).filter((i) => i >= 0) }; } } return { hit, dead, best }; };
       for (const s of rows) out.rows[s.k] = off.includes(s.k) ? 'greyed' : tryAll(s);
-      const f = out.rows.fmat, bk = ['mat', 'fin', 'bmat'].find((x) => out.rows[x] && out.rows[x].best);
+      const f = out.rows.fmat, bk = out.bodyKeys.find((x) => out.rows[x] && out.rows[x].best);
       if (f && f.best && !['solid', 'same'].includes(f.best.v) && bk) { apply(k); set('fmat', f.best.v); const a = sig(); set(bk, out.rows[bk].best.v); const b = sig(); out.linked = a.length === b.length && f.best.at.length > 0 && f.best.at.every((i) => a[i] !== b[i]); out.alone = a.length !== b.length || a.some((x, i) => x !== b[i]); } // a frame picked by hand must stay as picked when the product's material changes
       // --- physical: parts, rest, hand, body (metres)
       const V3 = ev('V3'), hands = ev('hands'), human = ev('human'), R = ev('R'), scene = ev('scene'); out.phys = [];
@@ -96,7 +97,7 @@ const server = http.createServer((q, r) => {
     }, k).catch((e) => ({ crash: String(e.message).split('\n')[0].slice(0, 160) }));
     info[k] = r;
     if (r.crash) { add(k, 'crash', r.crash); continue; }
-    const body = ['mat', 'fin', 'bmat'].filter((x) => r.rows[x]), live = (x) => r.rows[x] && r.rows[x] !== 'greyed' && r.rows[x].hit > 0;
+    const body = (r.bodyKeys || []).filter((x) => r.rows[x]), live = (x) => r.rows[x] && r.rows[x] !== 'greyed' && r.rows[x].hit > 0;
     if (!body.length) add(k, 'material', 'no material row'); else if (!body.some(live)) add(k, 'material', 'picking a material changes nothing');
     if (r.rows.fmat && !live('fmat')) add(k, 'frame', 'the frame material changes nothing');
     else if (r.linked) add(k, 'frame', "the frame does not stay as picked when the product's material changes");

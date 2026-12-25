@@ -1436,7 +1436,7 @@ function panelVis() {
   $('detField').hidden = !live && (!rrOn || rrOff);
   $('matField').hidden = !$('matRows').children.length && !S._hasGlass;
 }
-const MAT_KEYS = ['mat', 'fin', 'bmat', 'fdmat', 'btmat', 'nmat', 'wsmat', 'ttmat', 'dmat', 'vmat', 'scmat', 'rtop', 'smat', 'stemCol', 'fcol', 'partCol', 'anodR', 'fmat', 'meshD', 'imgT', 'glOp', 'glFrost']; // material rows: shown as swatches, above the colour
+const MAT_KEYS = ['mat', 'fin', 'bmat', 'fdmat', 'btmat', 'nmat', 'wsmat', 'ttmat', 'dmat', 'vmat', 'scmat', 'tmat', 'jmat', 'rtop', 'smat', 'stemCol', 'fcol', 'partCol', 'anodR', 'fmat', 'meshD', 'imgT', 'glOp', 'glFrost']; // material rows: shown as swatches, above the colour
 const FORM_KEYS = ['form', 'hform', 'bform', 'sform', 'gtype', 'btype', 'spout']; // a product's form: shown first
 const FORM_IC = { cyl: '<ellipse cx="12" cy="6.5" rx="6.5" ry="2.6"/><path d="M5.5 6.5v11c0 1.45 2.9 2.6 6.5 2.6s6.5-1.15 6.5-2.6v-11"/>', round: '<circle cx="12" cy="12" r="7.5"/>', sphere: '<circle cx="12" cy="12" r="7.5"/>', cube: '<path d="M4 9h11v11H4zM4 9l5-5h11l-5 5M15 20l5-5V4"/>', box: '<rect x="5" y="5" width="14" height="14"/>', square: '<rect x="5" y="5" width="14" height="14"/>', rect: '<rect x="3.5" y="6.5" width="17" height="11"/>', oval: '<ellipse cx="12" cy="12" rx="8.5" ry="6"/>' }; // a form's choice with its outline before the word: round or square at a glance
 const CORNER_IC = '<svg class="ic cornic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4v16H4" class="cornd"/><path d="M4 20v-8a8 8 0 0 1 8-8h8"/></svg>';
