@@ -10984,7 +10984,7 @@ function plainSolid(group, W, D, Hh) {
   let fm = im; if (coat && coat !== 'matte') { const base = im || mats.paper; fm = new THREE.MeshPhysicalMaterial({ map: base.map || null, color: base.map ? 0xffffff : base.color, roughness: coat === 'gloss' ? 0.12 : 0.22, metalness: coat === 'holo' ? 0.35 : 0, clearcoat: 1, clearcoatRoughness: 0.05, iridescence: coat === 'holo' ? 1 : 0, iridescenceIOR: 1.6, iridescenceThicknessRange: [120, 900] }); } // gloss: a clear shine; holographic: a rainbow sheen that shifts as it turns
   const nP = S.source === 'box' ? { broch3: 3, broch4: 4 }[S.pkey] || 0 : 0;
   if (nP) { // an opened leaflet: the sheet in its panels, each creased a little back from flat at the folds (a tri-fold opens as a shallow C, a 4-panel as a zig-zag), your image across the whole spread
-    const pw = W / nP, ang = deg(nP === 3 ? 5 : 10), t = 0.0002, pts = [[-W / 2, 0]], ANG = nP === 3 ? [0, ang, 2 * ang] : [0, -ang, ang, 0]; // the panels a hand holds stay flat and in the sheet's plane (a tri-fold's left panel for the one hand, a 4-panel's two outer ones); the rest bow away from the reader, never into the body
+    const pw = W / nP, ang = deg(nP === 3 ? 8 : 10), t = 0.0002, pts = [[-W / 2, 0]], ANG = nP === 3 ? [ang, 0, -ang] : [0, -ang, ang, 0]; // the panels a hand holds stay flat and in the sheet's plane (both outer edges in the two hands); a tri-fold's middle bows a little toward the reader, a 4-panel's middle folds back, away from the fingers behind it
     let x = -W / 2, z = 0; for (let i = 0; i < nP; i++) { const a = ANG[i]; x += pw * Math.cos(a); z += pw * Math.sin(a); pts.push([x, z]); }
     const sx = W / (pts[nP][0] - pts[0][0]); for (const q of pts) q[0] = (q[0] + W / 2) * sx - W / 2; const z0 = pts[0][1]; for (const q of pts) q[1] -= z0; // spread to the sheet's width, its front panels up to the front line
     const strip = (off) => { const pos = [], uv = [], idx = [];
@@ -11590,7 +11590,7 @@ function handKind() {
   if (box && S.look === 'bglove') return 'guard'; // boxing gloves: on both fists, held up in guard
   if (box && S.look === 'watch') return 'watch'; // on the wrist // a bag hanging from the hand by its handles
   if (box && S.look === 'pouch') return 'clutch'; // a pouch carried at the side, the hand over it, its back against the hip
-  if (box && S.look === 'paper') return Math.max(P.W, P.H) > 0.32 ? 'sheet' : 'face';
+  if (box && S.look === 'paper') return Math.max(P.W, P.H) > 0.32 || S.pkey === 'broch3' ? 'sheet' : 'face'; // an A4 sheet in one hand, a poster or an opened leaflet in two
   if (plateHeld()) return Math.max(P.W, P.H) > 0.24 ? 'sheet' : 'face'; // a plate or disc: one hand, both past 24 cm // an A4 sheet in one hand, a poster in two
   if (box && S.look === 'book') return Math.max(P.W, P.H) > 0.24 ? 'sheet' : 'face'; // a book in one hand; a big one (B5, A4) in both
   if (box && S.look === 'clipboard') return 'face'; // a clipboard: in the right hand, its edge in the palm, like an A4 sheet
