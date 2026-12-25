@@ -156,7 +156,7 @@ function scartHotel(group, W, D, H) {
       for (const sx of [-1, 1]) own(new THREE.BoxGeometry(t, t * 0.9, L + t).translate(sx * xi, y - 0.004, (zf + zb) / 2), fm); for (const z of [zf, zb]) own(new THREE.BoxGeometry(W, t * 0.9, t).translate(0, y - 0.004, z), fm); // its tube border
       if (li < 2) { const ry = y + 0.075, r = 0.006; for (const sx of [-1, 1]) aaTube(own, new V3(sx * xi, ry, zf), new V3(sx * xi, ry, zb), r, fm); aaTube(own, new V3(-xi, ry, zb), new V3(xi, ry, zb), r, fm); } }); // a rail round the lower two, open at the handle end
     const hy = H - 0.012, r = 0.011; aaBent(own, [new V3(-xi, H - 0.07, zf), new V3(-xi, hy, zf + 0.0), new V3(-xi, hy, zf + 0.06), new V3(xi, hy, zf + 0.06), new V3(xi, hy, zf), new V3(xi, H - 0.07, zf)], r, fm, 0.035); // the push handle: up from the posts and over, leaning out to the pusher
-    group.userData.ctrlPt = new V3(0, hy, zf + 0.06); return;
+    group.userData.ctrlPt = new V3(0, hy, zf + 0.06); group.userData.gripX = Math.min(0.17, xi - 0.07); group.userData.gripR = r; return; // the hands on the straight run of the bar, clear of its bends
   }
   // the tea trolley
   const r = 0.009, wrB = Math.min(0.17, H * 0.21), wrS = 0.035, tz0 = -0.09, tz1 = -D + wrB * 0.55, Lt = tz0 - tz1, zc = (tz0 + tz1) / 2, tw = W - 0.09, y1 = Math.max(0.3, H * 0.36), y2 = H - 0.12;
@@ -172,7 +172,7 @@ function scartHotel(group, W, D, H) {
   for (const sx of [-1, 1]) { const x = sx * wx; own(new THREE.TorusGeometry(wrB - 0.008, 0.008, 10, 48).rotateY(Math.PI / 2).translate(x, wrB, wz), tyre); own(new THREE.TorusGeometry(wrB - 0.018, 0.005, 8, 48).rotateY(Math.PI / 2).translate(x, wrB, wz), rim); own(new THREE.CylinderGeometry(0.022, 0.022, 0.03, 16).rotateZ(Math.PI / 2).translate(x, wrB, wz), rim);
     for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; aaTube(own, new V3(x, wrB, wz), new V3(x, wrB + Math.sin(a) * (wrB - 0.02), wz + Math.cos(a) * (wrB - 0.02)), 0.0025, rim, 6); } } // two big spoked wheels: the tyre, the rim, the hub, twelve spokes
   const hy = H - 0.012, hz = tz0 + 0.02; aaBent(own, [new V3(-px, y2 + 0.01, zpF), new V3(-px, hy, zpF + 0.03), new V3(-px * 0.6, hy, hz + 0.05), new V3(px * 0.6, hy, hz + 0.05), new V3(px, hy, zpF + 0.03), new V3(px, y2 + 0.01, zpF)], 0.011, fm, 0.06); // the handle sweeping up and out from the near posts
-  group.userData.ctrlPt = new V3(0, hy, hz + 0.05);
+  group.userData.ctrlPt = new V3(0, hy, hz + 0.05); group.userData.gripX = px * 0.42; group.userData.gripR = 0.011; // on the straight middle of the swept handle, not its bends
 }
 /* a bellman's luggage cart (a 'birdcage'): a carpeted deck in a black bumper on four big castors; two arched tubes rise from its corners and lean in to meet in a crown with a ball on top; a straight post inside each arch leg, joined to it by a short bar; a garment bar hung under the crown. Pushed by the two arch legs at the near end */
 function scartBell(group, W, D, H) {
