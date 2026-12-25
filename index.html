@@ -1595,6 +1595,7 @@ body:has(.tippop:not([hidden])) .coach { visibility: hidden; } /* no tip over th
 #pBrowse.on { display: block; padding-bottom: 2px; }
 #pBrowse:not(.on) > .pcats { display: none; }
 .pcats { display: flex; flex-wrap: wrap; gap: 6px; position: sticky; top: var(--pstick-h, 0px); z-index: 1; background: #fff; padding: 12px 0 6px; margin: 6px 0 14px; }
+@media (min-width: 861px) { #popProduct .pstick .tsearch { height: 44px; margin: 6px 0 0; padding: 0 6px 0 16px; border: 0; background: rgba(0, 0, 0, 0.045); } #popProduct .pstick .tsearch input { height: 44px; line-height: 44px; padding: 0; border: 0; font-size: 14px; } #popProduct .pstick .tsearch .ibtn { width: 34px; height: 34px; } #popProduct .popbd { padding-bottom: 8px; } } /* inside the list the search is a filled field, as on a phone; the list's bottom gap matches the gap under the categories */
 .pcats::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 6px; background: #fff; pointer-events: none; } /* a clear band under the line, so the products scrolling up stop as far below it as they end above the bottom */
 .exacts button.railoff { display: none !important; }
 .pcats button { display: inline-flex; align-items: baseline; gap: 4px; font: inherit; font-size: 12px; line-height: 1.2; padding: 6px 11px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink-2); cursor: pointer; white-space: nowrap; }
@@ -3631,10 +3632,10 @@ const PRESET_GROUPS = [
   [['웨어러블', 'Wearables'], ['glasses', 'sunglasses', 'smartgl', 'vr', 'cap', 'fam:helmetF', 'fam:earF', 'fam:case', 'airmax', 'fam:micF', 'ring', 'fam:watch', 'medal', 'tshirt']],
   [['문구·사무', 'Stationery & office'], ['fam:notebook', 'pencase', 'fam:postit', 'fam:wpenF', 'fam:penhold', 'cardhold', 'nameplate', 'calc', 'bookstand', 'magnif', 'fam:tapeR', 'fam:tapeF', 'fam:glue', 'tmeas', 'fam:ruler', 'scissors', 'fam:cutter', 'fam:tool', 'fam:toolbox', 'fam:printer', 'fam:wboard', 'podium', 'fam:remote']],
   [['의료·건강', 'Medical & care'], ['fam:massageF', 'fam:carebed', 'fam:stretch', 'ivpole', 'fam:cast', 'fam:crutch', 'ecart', 'rollator', 'cane', 'fam:syringe', 'fam:thermo', 'fam:bpF', 'fam:maskF', 'goggles', 'steth', 'eyechart', 'pillbox', 'dental', 'optable', 'fam:lab', 'fam:bscale', 'fam:firstaidF', 'aed']],
+  [['건축', 'Architecture'], ['door', 'adoor', 'rdoor', 'fam:arch', 'window', 'fam:balcF', 'stairs', 'spiral', 'fam:elevF', 'escal', 'mwalk', 'rail', 'fam:fenceF', 'doorlock', 'lightswitch', 'outlet']],
   [['매장·서비스', 'Retail & service'], ['kiosk', 'pos', 'fam:cardterm', 'fam:ordertab', 'pager', 'atm', 'vending', 'checkout', 'booth', 'phonebooth', 'pbooth', 'fam:salonch', 'fam:banquet', 'sushi', 'conveyor', 'fam:scart', 'servebot', 'delivbot']],
   [['공공 시설', 'Public'], ['parkpay', 'fam:tcone', 'npcone', 'evcharger', 'fuelpump', 'mailbox', 'fam:cctv', 'extg', 'fam:subway', 'fam:bus', 'streetlight', 'fam:traffic', 'fam:tact', 'fam:wliftF', 'fam:rmirF', 'fam:rsignF', 'fam:pbayF', 'brack', 'fam:coverF']],
   [['아웃도어', 'Outdoor'], ['patio', 'sunbed', 'campchair', 'tent', 'fam:sbagF', 'fam:bbq', 'fam:benchF', 'fam:awning', 'fam:pubbin', 'fam:binchute', 'fam:tbag', 'fam:streetbin', 'fam:wheelie', 'fam:umb', 'fam:ustand', 'fam:ladder', 'fam:broom', 'fam:mower', 'fam:shovel']],
-  [['건축', 'Architecture'], ['door', 'adoor', 'rdoor', 'fam:arch', 'window', 'fam:balcF', 'stairs', 'spiral', 'fam:elevF', 'escal', 'mwalk', 'rail', 'fam:fenceF', 'doorlock', 'lightswitch', 'outlet']],
   [['탈것·이동', 'Getting around'], ['fam:bike', 'kick', 'fam:motoF', 'jetski', 'yacht', 'skateboard', 'hoverboard', 'ski', 'fam:sledF', 'fam:stroller', 'fam:carseat', 'fam:trunkF', 'swheel', 'fam:plane', 'theatre']],
   [['스포츠', 'Sports'], ['fam:sSoccer', 'fam:sBasket', 'fam:sTennis', 'fam:sBadm', 'fam:sPing', 'fam:sGolf', 'fam:sBowl', 'fam:sHockey', 'fam:sBox', 'track', 'fam:sBase', 'fam:cheer', 'yogamat', 'fam:pilates', 'fam:froll', 'climb', 'jumprope', 'fam:hula', 'trekpole', 'fam:dbell', 'treadmill', 'stepmill', 'spinbike', 'pullup', 'fam:wbench', 'mgym', 'hack', 'mgun', 'barre', 'vault', 'hjump', 'pslide', 'fam:tramp', 'fam:archery', 'fam:shoot', 'fishrod', 'fam:swimring', 'fam:pool', 'fam:diveF', 'mpodium']],
   [['펫', 'Pets'], ['petcarrier', 'fam:pethouse', 'fam:petbowl', 'kibble', 'fam:cattower', 'fam:scratch', 'fam:litter', 'fam:cratew', 'feeder', 'petfount', 'fam:hamster', 'fam:birdcage', 'fam:dogstep', 'fam:fishtank']],
@@ -28705,9 +28706,12 @@ APP.dataset.mtab = 'prod';
   };
   window.matchMedia('(max-width: 860px)').addEventListener('change', place); place();
   /* the product list covers the whole phone screen, so while it is open the search box goes with it, at its top */
-  const inList = () => { if (!window.matchMedia('(max-width: 860px)').matches || $('popProduct').hidden) return; const bd = $('popProduct').querySelector('.popbd'); if (srch.parentNode !== bd) { bd.prepend(srch); if ($('scenEx')) srch.after($('scenEx')); $('presetQ').focus({ preventScroll: true }); } };
-  $('presetQ').addEventListener('focus', () => requestAnimationFrame(inList));
-  $('presetQBtn').addEventListener('click', () => requestAnimationFrame(inList));
+  const inList = (focus) => { if ($('popProduct').hidden) return; const ex = $('scenEx'); const phone = window.matchMedia('(max-width: 860px)').matches;
+    if (phone) { const bd = $('popProduct').querySelector('.popbd'); if (srch.parentNode !== bd) { bd.prepend(srch); if (ex) srch.after(ex); if (focus === true) $('presetQ').focus({ preventScroll: true }); } }
+    else if (ex && srch.nextElementSibling !== ex) { ex.before(srch); } }; /* the product list always carries the search box, right above its example words */
+  new MutationObserver(() => requestAnimationFrame(inList)).observe($('popProduct'), { attributes: true, attributeFilter: ['hidden'] });
+  $('presetQ').addEventListener('focus', () => requestAnimationFrame(() => inList(true)));
+  $('presetQBtn').addEventListener('click', () => requestAnimationFrame(() => inList(true)));
   new MutationObserver(() => { if ($('pops').hidden) place(); }).observe($('pops'), { attributes: true, attributeFilter: ['hidden'] });
 }
 for (const b of document.querySelectorAll('.mtabs button')) b.addEventListener('click', () => {
