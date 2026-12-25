@@ -181,3 +181,68 @@ function sbagGeo(group, W, D, H) {
   { const pts = []; for (let i = 0; i <= 30; i++) { const u = (i / 30) * u1; pts.push(new V3(wS(u) + 0.004, base + 0.014, zOf(u))); } own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.006, 6), dk); own(new RoundedBoxGeometry(0.02, 0.008, 0.035, 2, 0.003).translate(wS(u1) + 0.01, base + 0.02, zOf(u1) + 0.03), dk); } // the side zip and its puller
 }
 NEWK.add('sbag'); NEWGEO.sbag = sbagGeo; DETAIL.sbag = [];
+
+/* ---- tableware: a school meal tray, a three-tier lunch box; kitchen: two commercial water heaters ---- */
+const tbRR = (p, u0, v0, u1, v1, r) => { r = Math.min(r, (u1 - u0) / 2, (v1 - v0) / 2); p.moveTo(u0 + r, v0); p.lineTo(u1 - r, v0); p.quadraticCurveTo(u1, v0, u1, v0 + r); p.lineTo(u1, v1 - r); p.quadraticCurveTo(u1, v1, u1 - r, v1); p.lineTo(u0 + r, v1); p.quadraticCurveTo(u0, v1, u0, v1 - r); p.lineTo(u0, v0 + r); p.quadraticCurveTo(u0, v0, u0 + r, v0); return p; }; // a rounded rectangle in shape space (u = x, v = -z)
+const tbExt = (shape, h, y0) => new THREE.ExtrudeGeometry(shape, { depth: h, bevelEnabled: false, curveSegments: 10 }).rotateX(-Math.PI / 2).translate(0, y0, 0); // a flat shape stood up as a slab from y0 to y0 + h
+const tbRect = (cx, cz, w, d) => [cx - w / 2, -cz - d / 2, cx + w / 2, -cz + d / 2];
+/* a stainless school-lunch tray: a flat deck with a rolled outer lip, five pressed wells (three small side-dish wells at the back, the middle one shallow; rice and soup in front), the day's meal in them */
+function mealtrayGeo(group, W, D, H) {
+  const own = meshIn(group), st = mats.foam, t = 0.0016, m = 0.014, g = 0.011, rw = 0.02, cz = -D / 2;
+  const dB = (D - 2 * m - g) * 0.58, dT = D - 2 * m - g - dB, wB = (W - 2 * m - g) / 2, wT = (W - 2 * m - 2 * g) / 3, zB = -m - dB / 2, zT = -D + m + dT / 2;
+  const wells = [[-W / 2 + m + wB / 2, zB, wB, dB, 'rice'], [W / 2 - m - wB / 2, zB, wB, dB, 'soup'], ...[0, 1, 2].map((i) => [-W / 2 + m + wT / 2 + i * (wT + g), zT, wT, dT, ['kimchi', 'greens', 'egg'][i]])];
+  const deck = tbRR(new THREE.Shape(), ...tbRect(0, cz, W, D), 0.03); for (const [x, z, w, d] of wells) deck.holes.push(tbRR(new THREE.Path(), ...tbRect(x, z, w, d), rw));
+  own(tbExt(deck, t, H - t), st); // the flat deck between the wells
+  { const lip = tbRR(new THREE.Shape(), ...tbRect(0, cz, W, D), 0.03); lip.holes.push(tbRR(new THREE.Path(), ...tbRect(0, cz, W - 0.006, D - 0.006), 0.027)); own(tbExt(lip, 0.007, H - 0.007), st); } // the outer lip turned down
+  for (const [x, z, w, d, food] of wells) { const shallow = food === 'greens', fy = shallow ? H * 0.5 : 0; // each well: its wall ring and its floor
+    const ring = tbRR(new THREE.Shape(), ...tbRect(x, z, w, d), rw); ring.holes.push(tbRR(new THREE.Path(), ...tbRect(x, z, w - 2 * t, d - 2 * t), rw - t)); own(tbExt(ring, H - fy - t, fy + t * 0.5), st);
+    own(tbExt(tbRR(new THREE.Shape(), ...tbRect(x, z, w - 0.004, d - 0.004), rw - 0.002), t, fy), st);
+    const top = fy + t, c = (col, r = 0.6) => new THREE.MeshStandardMaterial({ color: col, roughness: r });
+    if (food === 'rice') { const g2 = new THREE.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2); g2.scale(w * 0.4, (H - top) * 0.95, d * 0.38); own(g2.translate(x, top, z), c(0xf5f2ea, 0.85)); }
+    else if (food === 'soup') { own(tbExt(tbRR(new THREE.Shape(), ...tbRect(x, z, w - 2 * t, d - 2 * t), rw - t), 0.001, top + (H - top) * 0.62), c(0xc7642e, 0.25)); for (let i = 0; i < 4; i++) own(new RoundedBoxGeometry(0.016, 0.01, 0.016, 2, 0.002).rotateY(i).translate(x + (i % 2 - 0.5) * w * 0.35, top + (H - top) * 0.62, z + (i < 2 ? -1 : 1) * d * 0.18), c(0xf1ede0, 0.7)); } // a red stew, tofu in it
+    else { const col = { kimchi: 0xd2462a, greens: 0x4f7a2e, egg: 0xf2c94c }[food]; for (let i = 0; i < 5; i++) { const s = new THREE.SphereGeometry(1, 12, 8); s.scale(w * 0.17, Math.max(0.004, (H - top) * 0.55), d * 0.17); own(s.translate(x + (i - 2) * w * 0.12, top, z + ((i % 2) - 0.5) * d * 0.2), c(col, food === 'egg' ? 0.5 : 0.7)); } } }
+}
+/* a round stainless three-tier lunch box: three nesting tiers with rolled rims, a lid with a silicone seal and a knob, a clip strap up each side; Play lifts the lid off the rice */
+function lunchbox3Geo(group, W, D, H) {
+  const own = meshIn(group), st = mats.foam, V2 = THREE.Vector2, R = Math.min(W, D) / 2 - 0.004, cz = -D / 2, lidH = 0.016, th = (H - lidH) / 3, seal = new THREE.MeshStandardMaterial({ color: 0x8fb8a8, roughness: 0.6 });
+  const tier = [[0.0001, 0.002], [R - 0.009, 0.002], [R - 0.005, 0], [R - 0.005, 0.006], [R, 0.009], [R, th - 0.004], [R + 0.002, th - 0.002], [R + 0.001, th], [R - 0.0015, th], [R - 0.0015, 0.011], [R - 0.006, 0.007], [0.0001, 0.007]].map(([r, y]) => new V2(r, y));
+  for (let i = 0; i < 3; i++) own(new THREE.LatheGeometry(tier, 72).translate(0, i * th, cz), st); // the three tiers, each nesting into the one below
+  { const g = new THREE.SphereGeometry(1, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2); g.scale(R * 0.8, th * 0.55, R * 0.8); own(g.translate(0, 2 * th + 0.007, cz), new THREE.MeshStandardMaterial({ color: 0xf5f2ea, roughness: 0.85 })); } // rice in the top tier
+  const lid = new THREE.Group(); lid.position.set(0, 3 * th, cz); group.add(lid); const L = meshIn(lid);
+  L(new THREE.LatheGeometry([[0.0001, lidH - 0.002], [R * 0.5, lidH - 0.001], [R - 0.004, lidH - 0.005], [R + 0.003, lidH - 0.008], [R + 0.003, -0.002], [R + 0.0005, -0.002], [R + 0.0005, lidH - 0.01], [0.0001, lidH - 0.006]].map(([r, y]) => new V2(r, y)), 72), st); // the lid, its skirt over the top rim
+  L(new THREE.TorusGeometry(R - 0.002, 0.0025, 8, 64).rotateX(Math.PI / 2).translate(0, 0.001, 0), seal); // the silicone seal under it
+  L(new THREE.CylinderGeometry(0.014, 0.016, 0.008, 24).translate(0, lidH + 0.002, 0), st); L(new THREE.CylinderGeometry(0.009, 0.014, 0.004, 24).translate(0, lidH + 0.008, 0), seal); // the knob
+  for (const sx of [-1, 1]) { own(new RoundedBoxGeometry(0.014, 3 * th - 0.004, 0.003, 1, 0.001).translate(sx * (R + 0.0035), (3 * th) / 2, cz), st); L(new RoundedBoxGeometry(0.016, 0.022, 0.005, 2, 0.002).translate(sx * (R + 0.005), -0.004, 0), st); for (let i = 0; i < 3; i++) own(new THREE.CylinderGeometry(0.002, 0.002, 0.016, 8).rotateZ(Math.PI / 2).translate(sx * (R + 0.003), i * th + th * 0.5, cz), st); } // a strap down each side riveted to each tier, its clip on the lid
+  group.userData.canopy = { set: (e) => { const k = Math.sin(Math.min(1, e) * Math.PI); lid.position.y = 3 * th + 0.09 * k; lid.position.x = 0.05 * k; lid.rotation.z = -0.3 * k; }, dur: 2.4 };
+}
+/* two commercial water heaters: 'box' an electric countertop boiler (a stainless case, a black front panel with a red read-out and buttons, a lever tap over a slotted drip tray); 'urn' a round stainless boiling urn (ribbed drum, domed lid with a knob, side handles, a front tap with a blue lever, its cord) */
+function whtrDigits(txt) { const c = document.createElement('canvas'); c.width = 128; c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#1a0606'; x.fillRect(0, 0, 128, 64); x.fillStyle = '#ff3b2a'; x.font = 'bold 46px monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, 64, 34); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshBasicMaterial({ map: t }); }
+function whtrGeo(group, W, D, H) {
+  const own = meshIn(group), st = mats.foam, cz = -D / 2, blk = new THREE.MeshStandardMaterial({ color: 0x151517, roughness: 0.35 }), chrome = new THREE.MeshStandardMaterial({ color: 0xdfe2e5, metalness: 1, roughness: 0.12, envMap: mats.metal.envMap }), dark = new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.5 });
+  if (S.style === 'urn') {
+    const V2 = THREE.Vector2, R = Math.min(W, D) / 2 - 0.03, bodyH = H - 0.06;
+    own(new THREE.LatheGeometry([[0.0001, 0.004], [R - 0.012, 0.004], [R - 0.01, 0], [R - 0.004, 0], [R - 0.004, 0.02], [R, 0.026], [R, bodyH - 0.03], [R - 0.006, bodyH - 0.012], [R - 0.012, bodyH], [0.0001, bodyH]].map(([r, y]) => new V2(r, y)), 72).translate(0, 0, cz), st); // the drum on its foot ring, rolled in at the top
+    for (const y of [0.05, bodyH * 0.42, bodyH * 0.78, bodyH - 0.045]) own(new THREE.TorusGeometry(R + 0.001, 0.004, 8, 72).rotateX(Math.PI / 2).translate(0, y, cz), st); // the pressed bands
+    own(new THREE.LatheGeometry([[R - 0.004, bodyH - 0.006], [R - 0.004, bodyH + 0.006], [R * 0.8, bodyH + 0.03], [R * 0.4, bodyH + 0.045], [0.0001, bodyH + 0.048], [0.0001, bodyH - 0.006]].map(([r, y]) => new V2(r, y)), 72).translate(0, 0, cz), st); // the domed lid
+    own(new THREE.CylinderGeometry(0.016, 0.02, 0.006, 20).translate(0, bodyH + 0.05, cz), st); own(new THREE.SphereGeometry(0.014, 16, 10).scale(1, 0.7, 1).translate(0, bodyH + 0.058, cz), chrome); // its knob
+    for (const sx of [-1, 1]) { const y0 = bodyH - 0.13, x0 = sx * R; own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(x0, y0 + 0.05, cz - 0.04), new V3(x0 + sx * 0.035, y0 + 0.045, cz - 0.04), new V3(x0 + sx * 0.04, y0 + 0.025, cz), new V3(x0 + sx * 0.035, y0 + 0.045, cz + 0.04), new V3(x0, y0 + 0.05, cz + 0.04)]), 30, 0.005, 8), chrome); for (const z of [-0.04, 0.04]) own(new RoundedBoxGeometry(0.008, 0.03, 0.016, 1, 0.003).translate(x0 + sx * 0.002, y0 + 0.05, cz + z), st); } // a bent handle each side on two bosses
+    const ty = 0.16, tz = cz + R; own(new RoundedBoxGeometry(0.07, 0.04, 0.012, 2, 0.004).translate(0, ty, tz + 0.004), st); own(new THREE.CylinderGeometry(0.009, 0.009, 0.045, 14).rotateX(Math.PI / 2).translate(0, ty, tz + 0.03), chrome); own(new THREE.CylinderGeometry(0.007, 0.006, 0.028, 14).translate(0, ty - 0.018, tz + 0.05), chrome); // the tap boss, its body, the spout turned down
+    own(new RoundedBoxGeometry(0.014, 0.05, 0.012, 2, 0.004).rotateX(-0.25).translate(0, ty + 0.03, tz + 0.05), new THREE.MeshStandardMaterial({ color: 0x2c5fd6, roughness: 0.4 })); // the blue lever
+    { const p = [new V3(R * 0.62, 0.06, cz - R * 0.75), new V3(R * 0.8, 0.04, cz - R * 0.95), new V3(R * 1.1, 0.012, cz - R * 1.05), new V3(R * 1.25, 0.006, cz - R * 0.6), new V3(R * 1.35, 0.006, cz + R * 0.1)]; own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p), 40, 0.004, 8), blk); own(new RoundedBoxGeometry(0.03, 0.022, 0.05, 2, 0.006).translate(R * 1.35, 0.011, cz + R * 0.1 + 0.025), blk); own(new RoundedBoxGeometry(0.024, 0.02, 0.012, 2, 0.004).translate(R * 0.64, 0.06, cz - R * 0.72), dark); } // the cord out of a grommet low on the back, along the counter to its plug
+    group.userData.ctrlPt = new V3(0, ty + 0.05, tz + 0.05); return;
+  }
+  const fH = 0.016, bH = H - fH, k = 0.006;
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) own(new THREE.CylinderGeometry(0.009, 0.011, fH, 14).translate(sx * (W / 2 - 0.025), fH / 2, cz + sz * (D / 2 - 0.03)), blk); // four rubber feet
+  own(new RoundedBoxGeometry(W, bH, D, 3, k).translate(0, fH + bH / 2, cz), st); // the stainless case
+  own(new RoundedBoxGeometry(W + 0.002, 0.012, D + 0.002, 2, 0.004).translate(0, H - 0.006, cz), st); // its lid band
+  for (let i = 0; i < 6; i++) for (const sx of [-1, 1]) own(new THREE.BoxGeometry(0.002, 0.004, D * 0.4).translate(sx * (W / 2 + 0.0005), H - 0.05 - i * 0.01, cz - D * 0.1), dark); // vent slots high on each side
+  const pw = W * 0.6, py0 = fH + 0.1, py1 = H - 0.035; own(new RoundedBoxGeometry(pw, py1 - py0, 0.006, 2, 0.003).translate(0, (py0 + py1) / 2, 0.002), blk); // the black front panel
+  const dy = py1 - 0.06; own(new THREE.PlaneGeometry(pw * 0.42, pw * 0.21).translate(0, dy, 0.0055), whtrDigits('95')); for (const [i, x] of [-1, 0, 1].entries()) own(new THREE.CylinderGeometry(0.007, 0.007, 0.004, 16).rotateX(Math.PI / 2).translate(x * pw * 0.22, dy - pw * 0.2, 0.006), i === 1 ? new THREE.MeshStandardMaterial({ color: 0xd9dbdd, roughness: 0.3 }) : dark); // the red read-out and three buttons under it
+  const ty = fH + 0.1 + (py1 - py0) * 0.42; own(new RoundedBoxGeometry(0.05, 0.05, 0.03, 2, 0.008).translate(0, ty, 0.017), chrome); own(new THREE.CylinderGeometry(0.008, 0.007, 0.05, 14).translate(0, ty - 0.045, 0.024), chrome); own(new THREE.CylinderGeometry(0.0095, 0.008, 0.012, 14).translate(0, ty - 0.075, 0.024), blk); // the tap and its nozzle
+  own(new RoundedBoxGeometry(0.016, 0.06, 0.014, 2, 0.005).rotateX(-0.35).translate(0, ty + 0.045, 0.03), blk); // its lever, pulled forward to pour
+  const tw = W * 0.7, tdp = 0.075; own(new RoundedBoxGeometry(tw, 0.03, tdp, 2, 0.005).translate(0, fH + 0.015, tdp / 2 - 0.01), st); for (let i = 0; i < 7; i++) own(new THREE.BoxGeometry(tw * 0.8, 0.002, 0.004).translate(0, fH + 0.0305, 0.004 + i * 0.008), dark); // the drip tray, its slotted grille
+  group.userData.ctrlPt = new V3(0, ty + 0.07, 0.04);
+}
+NEWK.add('mealtray'); NEWGEO.mealtray = mealtrayGeo; DETAIL.mealtray = [{ ...MAT_ROW, def: 'metal' }];
+NEWK.add('lunchbox3'); NEWGEO.lunchbox3 = lunchbox3Geo; DETAIL.lunchbox3 = [{ ...MAT_ROW, def: 'metal' }];
+NEWK.add('whtr'); NEWGEO.whtr = whtrGeo; DETAIL.whtr = [{ ...MAT_ROW, def: 'metal' }];

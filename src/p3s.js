@@ -257,6 +257,18 @@ DETAIL.softbox = [];
 
 /* a cake dome: a round cake board (a stand with a short foot, as an option) under a clear glass bell with a knob on top, a cake inside */
 function cakedomeGeo(group, W, D, H) {
+  if (S.style === 'cloche') { // a room-service cloche: a white plate with its rim, the meal on it, a polished steel dome with a rolled edge and a knob; Play lifts the dome off by its knob and sets it back
+    const own = meshIn(group), cz = -D / 2, R = W / 2, V2 = THREE.Vector2, plate = new THREE.MeshStandardMaterial({ color: 0xf7f6f2, roughness: 0.25 }), steel = new THREE.MeshStandardMaterial({ color: 0xe2e4e6, metalness: 1, roughness: 0.1, envMap: mats.metal.envMap });
+    own(new THREE.LatheGeometry([[0.0001, 0], [R * 0.55, 0], [R * 0.6, 0.006], [R * 0.68, 0.01], [R * 0.97, 0.016], [R, 0.02], [R * 0.98, 0.022], [R * 0.7, 0.015], [R * 0.62, 0.012], [0.0001, 0.012]].map(([r, y]) => new V2(r, y)), 64).translate(0, 0, cz), plate); // the plate: a foot ring, the well, the wide rim
+    const food = (c, x, z, rx, ry, rz) => own(new THREE.SphereGeometry(1, 20, 12).scale(rx, ry, rz).translate(x, 0.012 + ry * 0.6, cz + z), new THREE.MeshStandardMaterial({ color: c, roughness: 0.7 }));
+    food(0x7a4a2a, -R * 0.12, 0, R * 0.3, 0.022, R * 0.22); food(0xf0e2b0, R * 0.25, -R * 0.15, R * 0.17, 0.025, R * 0.15); food(0x5c9a3c, R * 0.22, R * 0.2, R * 0.12, 0.015, R * 0.1); food(0xd24a2c, -R * 0.05, R * 0.3, R * 0.07, 0.012, R * 0.07); // the meal: a steak, a mash, greens, a tomato
+    const lid = new THREE.Group(); lid.position.z = cz; group.add(lid); const ld = meshIn(lid), Rd = R * 0.9, dh = H - 0.016 - 0.03, prof = [new V2(Rd + 0.004, 0), new V2(Rd + 0.006, 0.004), new V2(Rd, 0.008)];
+    for (let i = 1; i <= 28; i++) { const a = (i / 28) * Math.PI / 2; prof.push(new V2(Math.max(0.0001, Rd * Math.cos(a)), 0.008 + (dh - 0.008) * Math.pow(Math.sin(a), 0.85))); }
+    ld(new THREE.LatheGeometry(prof, 72).translate(0, 0.014, 0), mats.foam); ld(new THREE.TorusGeometry(Rd + 0.004, 0.004, 10, 72).rotateX(Math.PI / 2).translate(0, 0.016, 0), mats.foam); // the dome, its rolled edge sitting on the rim
+    const top = 0.014 + dh; ld(new THREE.CylinderGeometry(0.008, 0.014, 0.012, 20).translate(0, top + 0.004, 0), mats.foam); ld(new THREE.SphereGeometry(0.016, 20, 14).scale(1, 0.85, 1).translate(0, top + 0.022, 0), mats.foam); // the knob on its collar
+    group.userData.canopy = { set: (e) => { const k = Math.sin(Math.min(1, e) * Math.PI); lid.position.y = 0.16 * k; lid.position.x = 0.06 * k; lid.rotation.z = -0.35 * k; }, dur: 2.6 };
+    return;
+  }
   if (S.style === 'turn') { // a cake decorating turntable: a heavy cast foot, a short column, a turning top plate, a cake on it half covered in cream; it turns on Play
     const own = meshIn(group), cz = -D / 2, R = W / 2, alu = new THREE.MeshStandardMaterial({ color: 0xc9cdd1, roughness: 0.35, metalness: 0.6 }), th = 0.11, V2 = THREE.Vector2;
     own(new THREE.LatheGeometry([[0.0001, 0], [R * 0.52, 0], [R * 0.53, 0.006], [R * 0.44, 0.022], [R * 0.16, th * 0.45], [R * 0.11, th - 0.022], [0.0001, th - 0.022]].map(([r, y]) => new V2(r, y)), 56).translate(0, 0, cz), alu); // the foot and column, one casting
@@ -283,7 +295,7 @@ function cakedomeGeo(group, W, D, H) {
   own(new THREE.CylinderGeometry(cr + 0.002, cr + 0.002, ch * 0.18, 48).translate(0, y0 + ch * 0.5, cz), new THREE.MeshStandardMaterial({ color: 0xe9a7a4, roughness: 0.6 })); // a layer of jam showing
   for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; own(new THREE.SphereGeometry(cr * 0.11, 10, 8).translate(Math.cos(a) * cr * 0.72, y0 + ch + cr * 0.06, cz + Math.sin(a) * cr * 0.72), new THREE.MeshStandardMaterial({ color: 0xc8243a, roughness: 0.4 })); } // berries round the top
 }
-DETAIL.cakedome = [];
+DETAIL.cakedome = [{ ...MAT_ROW, def: 'metal', show: () => S.style === 'cloche' }]; // the cloche's dome: chrome by default, any material picked
 
 /* a bakery / deli showcase: a counter-height base, a curved glass front over two or three shelves of trays, lit, a sliding service door at the back. Meat style: one cold deck, no shelves, a steel trim */
 /* goods on a supermarket shelf: bottles, cartons, cans and trays, each kind one instanced mesh with its own colours (the packaging,
