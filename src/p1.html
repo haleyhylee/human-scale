@@ -1594,9 +1594,10 @@ body:has(.tippop:not([hidden])) .coach { visibility: hidden; } /* no tip over th
 }
 
 /* the product list: every category across the top, the chosen category's products (pictures) below */
-#pBrowse.on { display: block; padding-bottom: 16px; }
+#pBrowse.on { display: block; padding-bottom: 2px; }
 #pBrowse:not(.on) > .pcats { display: none; }
 .pcats { display: flex; flex-wrap: wrap; gap: 6px; position: sticky; top: var(--pstick-h, 0px); z-index: 1; background: #fff; padding: 12px 0 12px; margin: 6px 0 14px; border-bottom: 1px solid var(--line); }
+.pcats::after { content: ''; position: absolute; left: 0; right: 0; top: calc(100% + 1px); height: 26px; background: #fff; pointer-events: none; } /* a clear band under the line, so the products scrolling up stop as far below it as they end above the bottom */
 .exacts button.railoff { display: none !important; }
 .pcats button { display: inline-flex; align-items: baseline; gap: 4px; font: inherit; font-size: 12px; line-height: 1.2; padding: 6px 11px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink-2); cursor: pointer; white-space: nowrap; }
 .pcats button small { font-size: 10px; color: var(--muted, #999); font-weight: 400; }
@@ -1607,7 +1608,7 @@ body:has(.tippop:not([hidden])) .coach { visibility: hidden; } /* no tip over th
 #presetChips.rail:not(.searching) .pgroup + .pgroup { border-top: 0; padding-top: 0; }
 #presetChips.rail:not(.searching) .pgroup > .gname { pointer-events: none; }
 #presetChips.rail:not(.searching) .pgroup > .gname::after { display: none; }
-@media (max-width: 860px) { .pcats { position: static; gap: 5px; padding: 10px 0; margin: 4px 0 12px; } .pcats button { font-size: 11px; padding: 5px 9px; } .pcats button small { display: none; } } /* a phone: the categories scroll away with the list, so the products get the room */
+@media (max-width: 860px) { .pcats::after { display: none; } .pcats { position: static; gap: 5px; padding: 10px 0; margin: 4px 0 12px; } .pcats button { font-size: 11px; padding: 5px 9px; } .pcats button small { display: none; } } /* a phone: the categories scroll away with the list, so the products get the room */
 </style>
 
 <div class="coffee" id="coffee" role="status" hidden>
