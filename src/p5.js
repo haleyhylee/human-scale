@@ -789,7 +789,7 @@ function drawScene(live) {
   groundLine.visible = isTrueScale() && S.view !== 'top';
   if (S.view !== 'first' && R.head.parent) { const hb = new THREE.Box3().setFromObject(R.head), c = hb.getCenter(new V3()), h = hb.getSize(new V3()).multiplyScalar(0.5), d = cam.position.clone().sub(c); R.head.visible = (d.x / h.x) ** 2 + (d.y / h.y) ** 2 + (d.z / h.z) ** 2 > 0.9; } // the camera pushed into the head: the face's inside (lids, lips) would hang in front as grey shards
   contactShadow();
-  if (!PEN.on) { PEN.still = 0; renderer.render(scene, cam); return; }
+  if (!PEN.on) { PEN.still = 0; aoRender(); return; }
   const sz0 = renderer.getDrawingBufferSize(new THREE.Vector2());
   let ss = 2;
   if (live) { const sig = penSig(sz0); PEN.still = sig === PEN.sig ? PEN.still + 1 : 0; PEN.sig = sig; if (PEN.still < 4) ss = 1; else if (PEN.hqSig === sig) ss = 0; } // moving: plain; still a moment: once at twice the size; then the same again

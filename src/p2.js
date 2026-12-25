@@ -4,6 +4,10 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry as RBG0 } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 /* every rounded box goes through the corner-radius slider (S.rr, % of each model's own radius): 0 sharp, 100 as modelled */
 class RoundedBoxGeometry extends RBG0 { constructor(w = 1, h = 1, d = 1, seg = 2, r = 0.1) { const k = (typeof S === 'object' && S.rr != null ? S.rr : 60) / 100; super(w, h, d, k > 0.02 ? seg : 1, Math.min(r * k, Math.min(w, h, d) / 2 - 1e-6)); } }
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';

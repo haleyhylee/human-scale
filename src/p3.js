@@ -139,6 +139,27 @@ CS.blur = new THREE.ShaderMaterial({ uniforms: { t: { value: null }, d: { value:
 CS.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), CS.blur); CS.quad.frustumCulled = false; CS.qScene = new THREE.Scene(); CS.qScene.add(CS.quad); CS.qCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 CS.plane = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: CS.rtA.texture, transparent: true, depthWrite: false, fog: false, toneMapped: false, side: THREE.DoubleSide }));
 CS.plane.rotation.x = Math.PI / 2; CS.plane.position.y = 0.0008; CS.plane.renderOrder = 1; scene.add(CS.plane);
+
+/* ambient occlusion: inside corners, seams and the gaps between parts a little darker, as they are in real light (desktop only: on a phone it costs too much) */
+const AO = { on: !matchMedia('(max-width: 860px)').matches, comp: null, gtao: null, ortho: null, rad: 0, w: 0, h: 0, pr: 0 };
+function aoRender() {
+  if (!AO.on || renderer.xr.isPresenting || !cam.isPerspectiveCamera) { renderer.render(scene, cam); return; } // the flat views (front, side, top) draw the person see-through: no AO there
+  try {
+    const sz = renderer.getSize(new THREE.Vector2()), pr = renderer.getPixelRatio();
+    if (!AO.comp || AO.ortho !== !!cam.isOrthographicCamera) { // a perspective or a flat camera: the pass is built for one kind
+      if (AO.comp) { AO.comp.dispose(); AO.gtao.dispose(); }
+      const rt = new THREE.WebGLRenderTarget(sz.x * pr, sz.y * pr, { type: THREE.HalfFloatType, samples: 4 });
+      AO.comp = new EffectComposer(renderer, rt); AO.rp = new RenderPass(scene, cam); AO.rp.clearAlpha = 0; AO.comp.addPass(AO.rp);
+      AO.gtao = new GTAOPass(scene, cam, sz.x, sz.y); AO.gtao.blendIntensity = 1; AO.comp.addPass(AO.gtao); AO.comp.addPass(new OutputPass());
+      AO.ortho = !!cam.isOrthographicCamera; AO.w = AO.h = AO.pr = AO.rad = 0;
+    }
+    if (sz.x !== AO.w || sz.y !== AO.h || pr !== AO.pr) { AO.w = sz.x; AO.h = sz.y; AO.pr = pr; AO.comp.setPixelRatio(pr); AO.comp.setSize(sz.x, sz.y); }
+    AO.rp.camera = cam; AO.gtao.camera = cam;
+    const rad = Math.round(clamp((CS.r || 1) * 0.12, 0.02, 0.6) * 100) / 100; // the reach of the darkening follows the scene's size: a pen's seams, a room's corners
+    if (rad !== AO.rad) { AO.rad = rad; AO.gtao.updateGtaoMaterial({ radius: rad, distanceExponent: 1.5, thickness: rad * 2, scale: 1 }); }
+    const bg = scene.background; AO.comp.render(); scene.background = bg;
+  } catch (e) { console.warn('AO off', e); AO.on = false; renderer.render(scene, cam); }
+}
 function contactShadow() {
   const now = performance.now();
   if (now - CS.t > 400) { CS.t = now; try { const b = new THREE.Box3().setFromObject(holder); if (human.visible) b.expandByObject(human); const c = b.getCenter(new THREE.Vector3()), z = b.getSize(new THREE.Vector3()); CS.c.set(c.x, 0, c.z); CS.r = Math.max(z.x, z.z) / 2 + 0.25; } catch (e) { CS.r = 0; } }
