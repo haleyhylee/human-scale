@@ -21,7 +21,15 @@ controlsO.mouseButtons.LEFT = THREE.MOUSE.PAN; controlsO.touches.ONE = THREE.TOU
    (on a phone: the feet). A touch on a scrolled page zooms on the middle instead, as + does; the mouse wheel and an unscrolled page keep zooming to the point */
 canvas.addEventListener('pointerdown', (e) => { const ok = e.pointerType !== 'touch' || (scrollX === 0 && scrollY === 0); controlsP.zoomToCursor = ok; controlsO.zoomToCursor = ok; }, true);
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0x80848a, 1.45));
+const hemi = new THREE.HemisphereLight(0xffffff, 0x80848a, 1.05); scene.add(hemi);
+/* a soft room's light all round, faint: the shapes read rounder and the colours less flat than under the plain lights alone. Its strength is set by the light button (0-100, 50 at first);
+   three 0.160 has no environment intensity, so the room itself is dimmed, and the sky light turned down as the room comes up */
+let LIGHT = 50;
+function setLight(v) { LIGHT = Math.max(0, Math.min(100, Math.round(+v))); const k = LIGHT / 100 * 0.7;
+  if (scene.environment) { scene.environment.dispose(); scene.environment = null; }
+  if (k > 0) { const pm = new THREE.PMREMGenerator(renderer), room = new RoomEnvironment(); room.traverse((o) => { if (o.material) o.material.color.multiplyScalar(k); if (o.isLight) o.intensity *= k; }); scene.environment = pm.fromScene(room, 0.04).texture; pm.dispose(); }
+  hemi.intensity = 1.45 - 1.15 * k; }
+setLight((() => { try { const v = localStorage.getItem('hs-light'); return v == null ? 50 : +v; } catch { return 50; } })());
 const sun = new THREE.DirectionalLight(0xffffff, 2.3);
 sun.position.set(2.2, 4.2, 3.0);
 sun.castShadow = true;

@@ -579,6 +579,11 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 .bgbtn:hover i { border-color: var(--ink); }
 .camblk .lens { height: 16px; border: 0; background: none; overflow: visible; gap: 6px; align-items: center; margin-right: 5px; } /* the mm ends where the BG square and the Render ball end */
 .camblk .lens > .ll { padding: 0; color: var(--ink); }
+.camblk .camr .litbtn { padding: 0; margin-right: 4px; color: var(--ink); background: none; border: 0; height: 16px; display: inline-flex; align-items: center; } /* the light, left of the lens */
+.camblk .camr .litbtn[aria-expanded="true"] { color: var(--accent); }
+.colpop.litpop { position: fixed; z-index: 70; left: 0; top: 0; width: 216px; gap: 10px; border-color: var(--ink); }
+.litpop .litrow { display: flex; align-items: center; gap: 8px; } .colpop.litpop input[type="range"] { flex: 1 1 auto; min-width: 0; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #6b6b6b, #f3e7c8); } /* dark to warm light, not the colour picker's rainbow */ .litpop .litval { font: 12px var(--font-mono); width: 34px; text-align: right; }
+.litpop .litfoot { display: flex; } .litpop .litfoot .reset { margin-left: auto; }
 .camblk .lens .dial { padding: 0; font: 400 13px var(--font-body); color: var(--ink); gap: 4px; }
 .camblk .lens .dial b { font-weight: 700; }
 .camblk .lens .dial:disabled { opacity: 0.35; }
@@ -1716,7 +1721,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
         <button type="button" class="cube" data-ov="top" data-flip="1" style="grid-area:u" title="밑면" data-en-title="Bottom"></button>
       </div>
       <div class="camr">
-        <div class="lens" id="lensSeg"><button type="button" class="ll" id="lensDef" title="렌즈 (화각) · 누르면 기본값" data-en-title="Lens (field of view) · press for the default" aria-label="렌즈 기본값" data-en-aria="Default lens"><svg class="ic" data-ic="cam" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"></svg></button><button type="button" id="lensDial" class="dial" title="누를 때마다 16 · 24 · 35 · 50 · 85 · 200mm" data-en-title="Each press: 16 · 24 · 35 · 50 · 85 · 200 mm"><b id="lensVal">35</b><span class="mm">mm</span></button></div>
+        <div class="lens" id="lensSeg"><button type="button" class="ll litbtn" id="lightBtn" title="조명" data-en-title="Light" aria-label="조명 세기" data-en-aria="Light strength"><svg class="ic" data-ic="sun" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"></svg></button><button type="button" class="ll" id="lensDef" title="렌즈 (화각) · 누르면 기본값" data-en-title="Lens (field of view) · press for the default" aria-label="렌즈 기본값" data-en-aria="Default lens"><svg class="ic" data-ic="cam" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"></svg></button><button type="button" id="lensDial" class="dial" title="누를 때마다 16 · 24 · 35 · 50 · 85 · 200mm" data-en-title="Each press: 16 · 24 · 35 · 50 · 85 · 200 mm"><b id="lensVal">35</b><span class="mm">mm</span></button></div>
         <div class="cammid"><button type="button" class="turnbtn" id="btnVR" title="VR로 보기 · 헤드셋(퀘스트 등) 브라우저에서 사람 자리에 그 사람 눈높이로 서 봐요. 컨트롤러 스틱 좌우: 제품 바꾸기, A/X·B/Y: 시점(190cm 남성·휠체어·어린이·내 키) 바꾸기. 손으로: 오른손 집기 다음 제품, 왼손 집기 다음 시점" data-en-title="View in VR · on a headset browser (Quest etc.), stand where the person stands, at their eye height. Stick left/right: change product; A/X, B/Y: change whose eyes (190 cm man, wheelchair user, child, your own). Bare hands: right pinch, next product; left pinch, next eyes"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 7.5h19v9.5h-6l-2-2.7a1.9 1.9 0 0 0-3 0l-2 2.7h-6z"/><circle cx="7.6" cy="12" r="1.7"/><circle cx="16.4" cy="12" r="1.7"/></svg><span data-en="VR">VR</span></button><button type="button" class="turnbtn" id="btnTurn" aria-pressed="false" title="턴테이블 · 저절로 천천히 돌아요" data-en-title="Turntable · turns slowly by itself"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v9"/><path d="M15.6 9.2c2.9.6 4.9 1.8 4.9 3.3 0 2-3.8 3.6-8.5 3.6s-8.5-1.6-8.5-3.6c0-1.5 2-2.7 4.9-3.3"/><path d="M3.5 12.5v2.5c0 2 3.8 3.6 8.5 3.6s8.5-1.6 8.5-3.6v-2.5"/></svg><span data-en="Turntable">턴테이블</span></button><button type="button" class="bgbtn" id="bgBtn" aria-label="배경 색 고르기" data-en-aria="BG colour" title="배경색" data-en-title="Background colour"><i id="bgDot"></i><span data-en="BG">배경</span></button></div>
         <div class="looks" role="group" aria-label="표현 방식" data-en-aria="Look">
           <button type="button" class="look" id="lookWire" data-look="wire"><svg class="ic" data-ic="wire" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"></svg><span data-en="Wire">와이어</span></button>
@@ -2253,6 +2258,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry as RBG0 } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
@@ -4178,7 +4184,15 @@ controlsO.mouseButtons.LEFT = THREE.MOUSE.PAN; controlsO.touches.ONE = THREE.TOU
    (on a phone: the feet). A touch on a scrolled page zooms on the middle instead, as + does; the mouse wheel and an unscrolled page keep zooming to the point */
 canvas.addEventListener('pointerdown', (e) => { const ok = e.pointerType !== 'touch' || (scrollX === 0 && scrollY === 0); controlsP.zoomToCursor = ok; controlsO.zoomToCursor = ok; }, true);
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0x80848a, 1.45));
+const hemi = new THREE.HemisphereLight(0xffffff, 0x80848a, 1.05); scene.add(hemi);
+/* a soft room's light all round, faint: the shapes read rounder and the colours less flat than under the plain lights alone. Its strength is set by the light button (0-100, 50 at first);
+   three 0.160 has no environment intensity, so the room itself is dimmed, and the sky light turned down as the room comes up */
+let LIGHT = 50;
+function setLight(v) { LIGHT = Math.max(0, Math.min(100, Math.round(+v))); const k = LIGHT / 100 * 0.7;
+  if (scene.environment) { scene.environment.dispose(); scene.environment = null; }
+  if (k > 0) { const pm = new THREE.PMREMGenerator(renderer), room = new RoomEnvironment(); room.traverse((o) => { if (o.material) o.material.color.multiplyScalar(k); if (o.isLight) o.intensity *= k; }); scene.environment = pm.fromScene(room, 0.04).texture; pm.dispose(); }
+  hemi.intensity = 1.45 - 1.15 * k; }
+setLight((() => { try { const v = localStorage.getItem('hs-light'); return v == null ? 50 : +v; } catch { return 50; } })());
 const sun = new THREE.DirectionalLight(0xffffff, 2.3);
 sun.position.set(2.2, 4.2, 3.0);
 sun.castShadow = true;
@@ -5163,7 +5177,7 @@ function stoolRing(H, W, y) {
    The H field stays the overall height (for an office chair: its seat, set by the gas lift between lowest and highest to suit the person).
    Only the product being checked takes them; a desk under someone's laptop keeps the defaults. */
 // ceramic: a white glaze with no clear coat (a clear coat with no surroundings to reflect goes black round every rim and edge)
-const TOP_MAT = { ceramic: new THREE.MeshStandardMaterial({ color: 0xf3f1ec, roughness: 0.3, metalness: 0 }), wood: new THREE.MeshStandardMaterial({ color: 0x9c6b43, roughness: 0.72 }), glass: new THREE.MeshStandardMaterial({ color: 0xcfe2e4, roughness: 0.06, transparent: true, opacity: 0.4, depthWrite: false }), metal: new THREE.MeshStandardMaterial({ metalness: 1, roughness: 0.12, envMap: mats.metal.envMap, envMapIntensity: 1 }) }; TOP_MAT.metal.color = mats.foam.color; TOP_MAT.leather = new THREE.MeshPhysicalMaterial({ roughness: 0.5, sheen: 0.6, sheenRoughness: 0.45, clearcoat: 0.25, clearcoatRoughness: 0.5 }); TOP_MAT.leather.color = mats.foam.color; TOP_MAT.glaze = new THREE.MeshPhysicalMaterial({ roughness: 0.22, clearcoat: 0.7, clearcoatRoughness: 0.15 }); TOP_MAT.glaze.color = mats.foam.color; TOP_MAT.gloss = new THREE.MeshStandardMaterial({ roughness: 0.22 }); TOP_MAT.gloss.color = mats.foam.color; // a glazed ceramic and a glossy plastic, in the product's colour // leather in the product's colour: a soft sheen // polished metal in the product's colour (white: chrome)
+const TOP_MAT = { ceramic: new THREE.MeshStandardMaterial({ color: 0xf3f1ec, roughness: 0.3, metalness: 0 }), wood: new THREE.MeshStandardMaterial({ color: 0x9a6440, roughness: 0.6 }), glass: new THREE.MeshStandardMaterial({ color: 0xcfe2e4, roughness: 0.06, transparent: true, opacity: 0.4, depthWrite: false }), metal: new THREE.MeshStandardMaterial({ metalness: 1, roughness: 0.12, envMap: mats.metal.envMap, envMapIntensity: 1 }) }; TOP_MAT.metal.color = mats.foam.color; TOP_MAT.leather = new THREE.MeshPhysicalMaterial({ roughness: 0.5, sheen: 0.6, sheenRoughness: 0.45, clearcoat: 0.25, clearcoatRoughness: 0.5 }); TOP_MAT.leather.color = mats.foam.color; TOP_MAT.glaze = new THREE.MeshPhysicalMaterial({ roughness: 0.22, clearcoat: 0.7, clearcoatRoughness: 0.15 }); TOP_MAT.glaze.color = mats.foam.color; TOP_MAT.gloss = new THREE.MeshStandardMaterial({ roughness: 0.22 }); TOP_MAT.gloss.color = mats.foam.color; // a glazed ceramic and a glossy plastic, in the product's colour // leather in the product's colour: a soft sheen // polished metal in the product's colour (white: chrome)
 /* a frame's own material (legs, bases, stands), apart from the body: 'same' follows the body's material where there is one */
 const FMAT_OPTS = [['solid', '제품색', 'Product colour'], ['black', '블랙 메탈', 'Black metal'], ['white', '화이트', 'White'], ['chrome', '크롬', 'Chrome'], ['alu', '알루미늄', 'Aluminium'], ['gold', '골드', 'Gold'], ['wood', '나무', 'Wood'], ['custom', '직접 고르기', 'Custom']];
 const FRAME_ROW = (def = 'solid', same = false) => ({ k: 'fmat', ko: '프레임 재질', en: 'Frame material', opts: same ? [same === 'def' ? ['same', '기본', 'Default'] : ['same', '본체와 같게', 'Same as body'], ...FMAT_OPTS] : FMAT_OPTS, def });
@@ -5178,14 +5192,6 @@ function frameMatOf(v, body) {
 let BUILD_P = false; // set while buildProduct runs: any product's own frame takes the frame material picked, not only furniture's
 const frameMat = (body) => (DET_ON || BUILD_P ? frameMatOf(dv('fmat'), body) : body); // the product's frame, as chosen (a sitter's own chair keeps its own)
 const MAT_ROW = { k: 'mat', ko: '재질', en: 'Material', opts: [['solid', '솔리드', 'Solid'], ['gloss', '유광', 'Gloss'], ['wood', '나무', 'Wood'], ['glass', '유리', 'Glass'], ['metal', '크롬', 'Chrome'], ['anod', '무광 메탈', 'Anodized'], ['leather', '가죽', 'Leather'], ['glaze', '세라믹', 'Ceramic'], ['cloth', '패브릭', 'Fabric'], ['mesh', '메쉬', 'Mesh'], ['img', '내 이미지', 'Your image']], def: 'solid' };
-{ // wood: a faint grain drawn once on a small canvas (a few wavy darker lines on the brown), just enough to tell it from a brown paint
-  const W = 256, cv = document.createElement('canvas'); cv.width = cv.height = W; const x = cv.getContext('2d');
-  x.fillStyle = '#a5734a'; x.fillRect(0, 0, W, W); let s = 7; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
-  for (let i = 0; i < 34; i++) { const x0 = rnd() * W, a = 2 + rnd() * 5, f = 1 + Math.floor(rnd() * 3), ph = rnd() * 6.3; x.strokeStyle = `rgba(${rnd() < 0.5 ? '92,56,30' : '196,150,108'},${0.18 + rnd() * 0.28})`; x.lineWidth = 0.6 + rnd() * 1.8; x.beginPath();
-    for (let y = 0; y <= W; y += 4) { const xx = x0 + a * Math.sin((y / W) * Math.PI * 2 * f + ph); if (y) x.lineTo(xx, y); else x.moveTo(xx, y); } x.stroke(); } // the lines wrap at the edges, so the picture tiles: f whole waves down its height
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
-  TOP_MAT.wood.map = t; TOP_MAT.wood.color.set(0xffffff); TOP_MAT.wood.needsUpdate = true;
-}
 /* a picture of a material put in by the person (kept for this visit): repeated over the product at the tile size */
 const MESH_U = { value: 1 }; // the mesh's cells: 1 is ~2.4 mm across, more is finer
 const MAT_IMG = { name: '', u: { tex: { value: null }, tile: { value: 0.15 }, on: { value: 0 } } };
@@ -5221,6 +5227,15 @@ vec3 bumpN(vec3 sp, vec3 sn, vec2 dh, float fd){ vec3 sx = dFdx(sp), sy = dFdy(s
         diffuseColor.rgb *= (0.92 + 0.14 * mot) * mix(0.97, 0.82 + 0.3 * th, k) + 0.2 * fl * mix(0.4, 1.0, k); }`,
     rough: `{ roughnessFactor = 0.95; }`,
     nrm: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.0012, 0.005, fw); vec2 q = tp2(vWP, vWN) * vec2(560.0, 420.0); float zig = abs(fract(q.y / 6.0) - 0.5) * 6.0; float h = (0.5 + 0.5 * sin((q.x + zig) * 3.14159)) * 0.00025 * k + vn(vWP * 40.0) * 0.0004; normal = bumpN(-vViewPosition, normal, vec2(dFdx(h), dFdy(h)), faceDirection); }` };
+  // wood: straight grain along the board (a horizontal face runs it side to side, an upright one up the post), growth rings ~2.5 mm apart with a darker late-wood edge, wavering, fine pores streaked along the grain, a slow colour drift board to board; satin
+  PROG.wood = { vert: true, col: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.003, 0.012, fw); vec3 p = vLP + vOff * 7.31; // each piece cut from its own part of the log
+        float along = vGA < 0.5 ? p.x : vGA < 1.5 ? p.y : p.z; vec2 cs = vGA < 0.5 ? p.yz : vGA < 1.5 ? p.xz : p.xy; // the grain runs along the piece's length
+        float acr = cs.x + cs.y * 0.37 + (vn(vec3(along * 0.6, (cs.x + cs.y * 0.37) * 2.0, 0.0)) - 0.5) * 0.0008; // straight grain, as on a quarter-sawn board: fine dark lines close together, uneven, each running a way then fading out
+        float f = fract(acr * 230.0 + vn(vec3(acr * 35.0, 0.0, 0.0)) * 3.0), ln = smoothstep(0.74, 0.9, f) * (1.0 - smoothstep(0.95, 1.0, f));
+        ln *= smoothstep(0.25, 0.6, vn(vec3(along * 6.0, floor(acr * 230.0 + vn(vec3(acr * 35.0, 0.0, 0.0)) * 3.0) * 1.7, 0.0)));
+        float band = vn(vec3(acr * 60.0, along * 0.4, 0.0)), pore = vn(vec3(along * 45.0, acr * 2600.0, 0.0)), drift = vn(vOff * 40.0);
+        diffuseColor.rgb *= mix(1.0, (1.0 - 0.5 * ln) * (0.93 + 0.1 * pore), k * 0.7 + 0.3) * (0.78 + 0.32 * band) * (0.94 + 0.1 * drift); }`,
+    rough: `{ roughnessFactor = 0.55; }` };
   // mesh: an open weave of strands (cells of ~2.5 mm), the gaps dark as you look into them
   PROG.mesh = { col: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.0005 / uMeshD, 0.002 / uMeshD, fw); vec2 f = abs(fract(tp2(vWP, vWN) * vec2(420.0, 300.0) * uMeshD) - 0.5); float hole = smoothstep(0.26, 0.32, min(f.x, f.y)); diffuseColor.rgb *= mix(0.62, mix(1.0, 0.2, hole), k); }`,
     mu: true, rough: `{ roughnessFactor = 0.7; }`,
@@ -5229,10 +5244,10 @@ vec3 bumpN(vec3 sp, vec3 sn, vec2 dh, float fd){ vec3 sx = dFdx(sp), sy = dFdy(s
   PROG.img = { uni: true, col: `{ if (uImgOn > 0.5) { vec3 w = pow(abs(normalize(vWN)), vec3(4.0)); w /= (w.x + w.y + w.z); vec3 p = vWP / uImgT;
         vec3 c = texture2D(uImg, fract(p.zy)).rgb * w.x + texture2D(uImg, fract(p.xz)).rgb * w.y + texture2D(uImg, fract(p.xy)).rgb * w.z; diffuseColor.rgb = c; } }`, rough: `{ roughnessFactor = 0.85; }` };
   const texify = (m, kind) => { const P = PROG[kind];
-    m.onBeforeCompile = (s) => { s.vertexShader = 'varying vec3 vWP; varying vec3 vWN;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vWN = normalize(mat3(modelMatrix) * objectNormal);');
+    m.onBeforeCompile = (s) => { if (P.vert) s.vertexShader = 'attribute float grainAx; varying vec3 vLP; varying vec3 vOff; varying float vGA;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvLP = position; vOff = modelMatrix[3].xyz; vGA = grainAx;'); s.vertexShader = 'varying vec3 vWP; varying vec3 vWN;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vWN = normalize(mat3(modelMatrix) * objectNormal);');
       if (P.mu) s.uniforms.uMeshD = MESH_U;
       if (P.uni) { s.uniforms.uImg = MAT_IMG.u.tex; s.uniforms.uImgT = MAT_IMG.u.tile; s.uniforms.uImgOn = MAT_IMG.u.on; }
-      s.fragmentShader = (P.uni ? 'uniform sampler2D uImg; uniform float uImgT; uniform float uImgOn;\n' : '') + (P.mu ? 'uniform float uMeshD;\n' : '') + NZ + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + P.col);
+      s.fragmentShader = (P.vert ? 'varying vec3 vLP; varying vec3 vOff; varying float vGA;\n' : '') + (P.uni ? 'uniform sampler2D uImg; uniform float uImgT; uniform float uImgOn;\n' : '') + (P.mu ? 'uniform float uMeshD;\n' : '') + NZ + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + P.col);
       if (P.rough) s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + P.rough);
       if (P.nrm) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + P.nrm); };
     m.customProgramCacheKey = () => 'hs-' + kind;
@@ -5241,7 +5256,7 @@ vec3 bumpN(vec3 sp, vec3 sn, vec2 dh, float fd){ vec3 sx = dFdx(sp), sy = dFdy(s
   TOP_MAT.cloth = new THREE.MeshPhysicalMaterial({ roughness: 0.95, sheen: 0.5, sheenRoughness: 0.6 }); TOP_MAT.cloth.color = mats.foam.color;
   TOP_MAT.mesh = new THREE.MeshStandardMaterial({ roughness: 0.7 }); TOP_MAT.mesh.color = mats.foam.color;
   TOP_MAT.img = new THREE.MeshStandardMaterial({ roughness: 0.85 }); TOP_MAT.img.color = mats.foam.color; // the product colour till a picture is put in
-  texify(TOP_MAT.leather, 'leather'); texify(TOP_MAT.glaze, 'glaze'); texify(TOP_MAT.cloth, 'cloth'); texify(TOP_MAT.mesh, 'mesh'); texify(TOP_MAT.img, 'img');
+  TOP_MAT.wood.userData.wood = true; texify(TOP_MAT.wood, 'wood'); texify(TOP_MAT.leather, 'leather'); texify(TOP_MAT.glaze, 'glaze'); texify(TOP_MAT.cloth, 'cloth'); texify(TOP_MAT.mesh, 'mesh'); texify(TOP_MAT.img, 'img');
 }
 const ANOD_MATS = new Map();
 function anodMat() { const k = clamp(+(dv('anodR') ?? 60), 0, 100) / 100, key = k.toFixed(2); if (!ANOD_MATS.has(key)) { const m = new THREE.MeshStandardMaterial({ roughness: 0.22 + 0.7 * k, metalness: 0.75 - 0.25 * k, envMap: mats.metal.envMap, envMapIntensity: 0.9 }); m.color = mats.foam.color; ANOD_MATS.set(key, m); } return ANOD_MATS.get(key); } // anodized: the product's colour, as matte as set
@@ -5673,7 +5688,9 @@ function seatGeo(group, kind, W, D, H, mat, ringY, frame = mats.frame) {
     for (let i = 0; i < 5; i++) { // five-star base on casters
       const a = (i * 2 * Math.PI) / 5, e = new V3(0.3 * Math.sin(a), 0.06 + lift, cz + 0.3 * Math.cos(a));
       X.rod(new V3(0, 0.095 + lift, cz), e, 0.017);
-      K.cyl(wr, wr, 0.028, e.x, wr + 0.003, e.z, 20).rotation.z = Math.PI / 2;
+      const CB = kit(group, mats.stemBlack); // the casters black, whatever the chair's colour: twin wheels under a hood, on a stem up into the arm's end
+      for (const sx of [-1, 1]) CB.cyl(wr, wr, 0.012, e.x + sx * 0.008, wr + 0.003, e.z, 20).rotation.z = Math.PI / 2;
+      CB.box(0.014, wr * 1.1, wr * 1.5, e.x, wr + 0.003 + wr * 0.35, e.z, 0, 0.004); CB.cyl(0.006, 0.006, Math.max(0.006, e.y - (wr * 1.9 + 0.003)) + 0.008, e.x, (e.y + wr * 1.9 + 0.003) / 2, e.z, 12);
     }
     if (DET_ON && dv('ofoot') === 'ring') { // a child's footrest: a flat C-shaped ring round the front of the gas column, on two arms from a collar
       const fy = clamp(q('ofootH', 0.18), gBot + 0.03, gTop - 0.05), t = 0.022, r0 = OFOOT.r0, r1 = OFOOT.r1, a0 = -Math.PI / 2 - deg(75), a1 = -Math.PI / 2 + deg(75), sh = new THREE.Shape();
@@ -5836,8 +5853,8 @@ function tableGeo(group, style, W, D, H, mat, keys = true, mouseX = 0.3) { // ke
     }
     group.userData.monitor = new V3(0, H + 0.262, zm);
     if (!keys) return; // a laptop takes the keyboard's place
-    if (keys !== 'mouse') X.box(0.44, 0.022, 0.135, -0.02, H + 0.011, -0.14, 0, 0.006);
-    if (keys !== 'keys') X.mesh(new THREE.SphereGeometry(1, 16, 10), mouseX, H + 0.012, -0.15).scale.set(0.032, 0.018, 0.056); // a mouse being checked stands in its place
+    if (keys !== 'mouse') deskProp(group, 'keyboard', -0.02, H, -0.0725);
+    if (keys !== 'keys') deskProp(group, 'mouse', mouseX, H, -0.0875); // a mouse being checked stands in its place
     return;
   }
   if (style === 'dining' && S.pkey === 'sushi') { // a conveyor-belt sushi counter: an eating ledge in front, a raised stadium-shaped belt behind it, plates that travel round on Play
@@ -7580,6 +7597,14 @@ function vMouseGeo(group, W, D, H, own, dark) {
   group.userData.vgrip = { n: nrm(-0.4), index: onFace(-0.05, -0.72), knuck: onFace(0.45, -0.32), left: new V3(-1, 0, 0), thumb: at(-0.3, 0.45, -0.35) }; // the hand's marks: the index on the upper button toward the front, the thumb in the hollow on the left
   part();
 }
+/* the keyboard and mouse on a desk set out for the person, built as the products themselves (the full keyboard, the plain mouse), in a dark grey */
+const PROP_MAT = { body: new THREE.MeshStandardMaterial({ color: 0x2b2d31, roughness: 0.6 }), keys: new THREE.MeshStandardMaterial({ color: 0x3a3d42, roughness: 0.55 }) };
+function deskProp(group, kind, x, H, z) {
+  const g = new THREE.Group(), st = S.style, sp = PART; S.style = kind === 'mouse' ? 'gaming' : 'full';
+  try { if (kind === 'mouse') mouseGeo(g, 0.063, 0.118, 0.038); else keyboardGeo(g, 0.44, 0.135, 0.03); } finally { S.style = st; PART = sp; }
+  g.traverse((o) => { if (!o.isMesh) return; delete o.userData.part; const m = o.material; if (m === mats.trim) o.material = PROP_MAT.keys; else if (m === mats.foam || m === mats.foamDS || m === mats.pad || (m.color && m.color.equals(mats.foam.color))) o.material = PROP_MAT.body; });
+  g.userData = {}; g.position.set(x, H, z); group.add(g); return g;
+}
 function mouseGeo(group, W, D, H) {
   const own = meshIn(group), vert = S.style === 'vertical', dark = mats.stemBlack;
   if (vert) return vMouseGeo(group, W, D, H, own, dark);
@@ -7957,6 +7982,8 @@ function buildProduct() {
     const fm = (m) => m && m.userData && m.userData.fin; // parts marked to take the finish though not in the product colour (a speaker's cloth, a cushion, a pan's coated body)
     if (f && !['solid', 'wood', 'glass', 'leather', 'glaze', 'cloth', 'mesh', 'img'].includes(f)) { const [r, mt] = finVals(), fin = (m) => { m.roughness = r; m.metalness = mt; if (mt > 0) { m.envMap = mats.metal.envMap; m.envMapIntensity = 0.9; } m.needsUpdate = true; return m; }, sw = (m) => (same(m) || fm(m) ? fin(m.clone()) : m); holder.traverse((o) => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(sw) : sw(o.material); }); } // gloss or metal on those too
     if (['wood', 'glass', 'leather', 'glaze', 'cloth', 'mesh', 'img'].includes(f)) { const M = TOP_MAT[f], isF = (m) => m && (m === mats.foam || m === mats.trim || m.name === 'foam' || same(m) || fm(m)), sw = (m) => (!isF(m) ? m : m.side === THREE.FrontSide ? M : Object.assign(M.clone(), { side: m.side })); holder.traverse((o) => { if (!o.isMesh) return; o.material = Array.isArray(o.material) ? o.material.map(sw) : sw(o.material); }); } } // wood or glass: every product-colour part in it
+  holder.traverse((o) => { const m = o.material; if (!o.isMesh || !m || !m.userData || !m.userData.wood || !o.geometry || o.geometry.attributes.grainAx) return; const g = o.geometry; g.computeBoundingBox(); const z = g.boundingBox.getSize(new THREE.Vector3()), ax = z.x >= z.y && z.x >= z.z ? 0 : z.y >= z.z ? 1 : 2; // wood: the grain along each piece's longest side
+    g.setAttribute('grainAx', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count).fill(ax), 1)); });
   part(); // the names end with the product
   holder.scale.setScalar(S.scale);
   if (typeof deZfightSoon === 'function') deZfightSoon(holder);
@@ -26663,7 +26690,7 @@ function setView(v, keepFlip) {
 }
 function syncLens() {
   const lens = S.view === 'first' ? S.lensFP : S.lens;
-  $('lensVal').textContent = lens; $('lensDial').disabled = isOrtho(); $('lensSeg').style.opacity = isOrtho() ? 0.45 : '';
+  $('lensVal').textContent = lens; $('lensDial').disabled = isOrtho(); for (const id of ['lensDef', 'lensDial']) $(id).style.opacity = isOrtho() ? 0.45 : ''; // the lens greyed in a flat view; the light beside it still works
   $('vhint').hidden = S.view !== 'first' && !meas.on;
   if (meas.on) $('vhint').textContent = L('드래그: 상자 크기 · 두 번 클릭: 거리', 'Drag: box size · two clicks: distance');
   else if (S.E) $('vhint').textContent = L(`눈높이 ${cmi(S.E.land.eyeY)}cm 시야 · 드래그해서 둘러보기`, `Eye height ${cmi(S.E.land.eyeY)} cm · drag to look around`);
@@ -28975,6 +29002,7 @@ const IC = {
   iso: '<path d="M3.5 7.5L12 3l8.5 4.5"/><path d="M3.5 7.5v9M12 3v9M20.5 7.5v9"/><path d="M12 12l8.5 4.5L12 21l-8.5-4.5z"/>', // an open box from above: the back edges, the uprights and the floor
   orbit: '<text x="16" y="10.05" text-anchor="middle" font-size="10.2" font-weight="700" textLength="19.2" lengthAdjust="spacingAndGlyphs" font-family="Inter, sans-serif">360</text><circle cx="28.16" cy="2.01" r="1.28"/><path d="M4.4 8.63A15.36 6.43 0 1 0 27.6 8.63"/>', // traced from the Figma image (1200 px) at 1/37.5: the ring runs the full width and opens under the number, bold 360 sits on the ring's shoulders, the degree ring top right
   eye: '<path d="M4 13.6C5.9 9.4 8.7 7.1 12 7.1s6.1 2.3 8 6.5"/><circle cx="12" cy="13.9" r="3"/>', // ink centred on the box, like the cube and the 360
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',
   cam: '<rect x="2.5" y="6.5" width="12.5" height="11" rx="1"/><path d="M15 10.5l6.5-3.5v10L15 13.5"/>',
   wire: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/>',
   pen: '<circle cx="12" cy="12" r="9"/><path d="M3.2 13.2c1.6 1.6 6.8 3.7 17.6 0"/><path d="M12 3c-1.9 4-4.4 13.4 0 18"/>',
@@ -29633,6 +29661,31 @@ for (const m of document.querySelectorAll('.more')) {
   };
   btn.setAttribute('aria-haspopup', 'dialog'); btn.setAttribute('aria-expanded', 'false');
   set(cur, false);
+  btn.addEventListener('click', () => { if (pop && !pop.hidden) close(); else open(); });
+}
+{ // the light: how strong the soft room light round the scene is (0 = the plain lights alone), in a small window by the sun button left of the lens; kept for the next visit
+  const btn = $('lightBtn'); let pop = null;
+  const close = () => { if (!pop || pop.hidden) return; pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
+  const sync = () => { if (!pop) return; const r = pop.querySelector('input'); r.value = LIGHT; pop.querySelector('.litval').textContent = LIGHT + '%'; pop.querySelector('.reset').disabled = LIGHT === 50; };
+  const set = (v, keep) => { setLight(v); if (keep !== false) { try { localStorage.setItem('hs-light', String(LIGHT)); } catch {} } btn.title = L(`조명 ${LIGHT}%`, `Light ${LIGHT}%`); refresh({}); sync(); };
+  const place = () => { const r = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight; let x = r.left + r.width / 2 - w / 2, y = r.top - h - 8; if (y < 8) y = r.bottom + 6; x = Math.max(8, Math.min(x, innerWidth - 8 - w)); if (y + h > innerHeight - 8) y = Math.max(8, innerHeight - 8 - h); Object.assign(pop.style, { left: `${Math.round(x)}px`, top: `${Math.round(y)}px` }); };
+  const open = () => {
+    if (!pop) {
+      pop = document.createElement('div'); pop.className = 'colpop litpop'; pop.setAttribute('role', 'dialog'); pop.hidden = true;
+      pop.innerHTML = '<div class="cphead"><b></b><button type="button" class="cpx">×</button></div><div class="litrow"><input type="range" min="0" max="100" step="1"><span class="litval"></span></div><div class="litfoot"><button type="button" class="reset btn"></button></div>';
+      const r = pop.querySelector('input'); r.addEventListener('input', () => set(r.value, false)); r.addEventListener('change', () => set(r.value));
+      pop.addEventListener('click', (e) => { if (e.target.closest('.reset')) set(50); if (e.target.closest('.cpx')) { close(); btn.focus(); } });
+      document.body.append(pop);
+      document.addEventListener('pointerdown', (e) => { if (pop && !pop.hidden && !pop.contains(e.target) && !btn.contains(e.target)) close(); }, true);
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && pop && !pop.hidden) { close(); btn.focus(); } });
+      addEventListener('resize', () => { if (pop && !pop.hidden) place(); });
+    }
+    pop.querySelector('.cphead b').textContent = L('조명', 'Light'); pop.setAttribute('aria-label', L('조명 세기', 'Light strength'));
+    pop.querySelector('.cpx').setAttribute('aria-label', L('닫기', 'Close')); pop.querySelector('input').setAttribute('aria-label', L('조명 세기', 'Light strength'));
+    pop.querySelector('.reset').textContent = L('기본값', 'Default');
+    pop.hidden = false; btn.setAttribute('aria-expanded', 'true'); sync(); place();
+  };
+  btn.setAttribute('aria-haspopup', 'dialog'); btn.setAttribute('aria-expanded', 'false'); btn.title = L(`조명 ${LIGHT}%`, `Light ${LIGHT}%`);
   btn.addEventListener('click', () => { if (pop && !pop.hidden) close(); else open(); });
 }
 const PV = new URLSearchParams(location.search).has('pv'); // this page inside the product list's preview: the view alone

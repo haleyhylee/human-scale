@@ -31,6 +31,7 @@ const IC = {
   iso: '<path d="M3.5 7.5L12 3l8.5 4.5"/><path d="M3.5 7.5v9M12 3v9M20.5 7.5v9"/><path d="M12 12l8.5 4.5L12 21l-8.5-4.5z"/>', // an open box from above: the back edges, the uprights and the floor
   orbit: '<text x="16" y="10.05" text-anchor="middle" font-size="10.2" font-weight="700" textLength="19.2" lengthAdjust="spacingAndGlyphs" font-family="Inter, sans-serif">360</text><circle cx="28.16" cy="2.01" r="1.28"/><path d="M4.4 8.63A15.36 6.43 0 1 0 27.6 8.63"/>', // traced from the Figma image (1200 px) at 1/37.5: the ring runs the full width and opens under the number, bold 360 sits on the ring's shoulders, the degree ring top right
   eye: '<path d="M4 13.6C5.9 9.4 8.7 7.1 12 7.1s6.1 2.3 8 6.5"/><circle cx="12" cy="13.9" r="3"/>', // ink centred on the box, like the cube and the 360
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',
   cam: '<rect x="2.5" y="6.5" width="12.5" height="11" rx="1"/><path d="M15 10.5l6.5-3.5v10L15 13.5"/>',
   wire: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/>',
   pen: '<circle cx="12" cy="12" r="9"/><path d="M3.2 13.2c1.6 1.6 6.8 3.7 17.6 0"/><path d="M12 3c-1.9 4-4.4 13.4 0 18"/>',
@@ -689,6 +690,31 @@ for (const m of document.querySelectorAll('.more')) {
   };
   btn.setAttribute('aria-haspopup', 'dialog'); btn.setAttribute('aria-expanded', 'false');
   set(cur, false);
+  btn.addEventListener('click', () => { if (pop && !pop.hidden) close(); else open(); });
+}
+{ // the light: how strong the soft room light round the scene is (0 = the plain lights alone), in a small window by the sun button left of the lens; kept for the next visit
+  const btn = $('lightBtn'); let pop = null;
+  const close = () => { if (!pop || pop.hidden) return; pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
+  const sync = () => { if (!pop) return; const r = pop.querySelector('input'); r.value = LIGHT; pop.querySelector('.litval').textContent = LIGHT + '%'; pop.querySelector('.reset').disabled = LIGHT === 50; };
+  const set = (v, keep) => { setLight(v); if (keep !== false) { try { localStorage.setItem('hs-light', String(LIGHT)); } catch {} } btn.title = L(`조명 ${LIGHT}%`, `Light ${LIGHT}%`); refresh({}); sync(); };
+  const place = () => { const r = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight; let x = r.left + r.width / 2 - w / 2, y = r.top - h - 8; if (y < 8) y = r.bottom + 6; x = Math.max(8, Math.min(x, innerWidth - 8 - w)); if (y + h > innerHeight - 8) y = Math.max(8, innerHeight - 8 - h); Object.assign(pop.style, { left: `${Math.round(x)}px`, top: `${Math.round(y)}px` }); };
+  const open = () => {
+    if (!pop) {
+      pop = document.createElement('div'); pop.className = 'colpop litpop'; pop.setAttribute('role', 'dialog'); pop.hidden = true;
+      pop.innerHTML = '<div class="cphead"><b></b><button type="button" class="cpx">×</button></div><div class="litrow"><input type="range" min="0" max="100" step="1"><span class="litval"></span></div><div class="litfoot"><button type="button" class="reset btn"></button></div>';
+      const r = pop.querySelector('input'); r.addEventListener('input', () => set(r.value, false)); r.addEventListener('change', () => set(r.value));
+      pop.addEventListener('click', (e) => { if (e.target.closest('.reset')) set(50); if (e.target.closest('.cpx')) { close(); btn.focus(); } });
+      document.body.append(pop);
+      document.addEventListener('pointerdown', (e) => { if (pop && !pop.hidden && !pop.contains(e.target) && !btn.contains(e.target)) close(); }, true);
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && pop && !pop.hidden) { close(); btn.focus(); } });
+      addEventListener('resize', () => { if (pop && !pop.hidden) place(); });
+    }
+    pop.querySelector('.cphead b').textContent = L('조명', 'Light'); pop.setAttribute('aria-label', L('조명 세기', 'Light strength'));
+    pop.querySelector('.cpx').setAttribute('aria-label', L('닫기', 'Close')); pop.querySelector('input').setAttribute('aria-label', L('조명 세기', 'Light strength'));
+    pop.querySelector('.reset').textContent = L('기본값', 'Default');
+    pop.hidden = false; btn.setAttribute('aria-expanded', 'true'); sync(); place();
+  };
+  btn.setAttribute('aria-haspopup', 'dialog'); btn.setAttribute('aria-expanded', 'false'); btn.title = L(`조명 ${LIGHT}%`, `Light ${LIGHT}%`);
   btn.addEventListener('click', () => { if (pop && !pop.hidden) close(); else open(); });
 }
 const PV = new URLSearchParams(location.search).has('pv'); // this page inside the product list's preview: the view alone

@@ -883,7 +883,7 @@ function setView(v, keepFlip) {
 }
 function syncLens() {
   const lens = S.view === 'first' ? S.lensFP : S.lens;
-  $('lensVal').textContent = lens; $('lensDial').disabled = isOrtho(); $('lensSeg').style.opacity = isOrtho() ? 0.45 : '';
+  $('lensVal').textContent = lens; $('lensDial').disabled = isOrtho(); for (const id of ['lensDef', 'lensDial']) $(id).style.opacity = isOrtho() ? 0.45 : ''; // the lens greyed in a flat view; the light beside it still works
   $('vhint').hidden = S.view !== 'first' && !meas.on;
   if (meas.on) $('vhint').textContent = L('드래그: 상자 크기 · 두 번 클릭: 거리', 'Drag: box size · two clicks: distance');
   else if (S.E) $('vhint').textContent = L(`눈높이 ${cmi(S.E.land.eyeY)}cm 시야 · 드래그해서 둘러보기`, `Eye height ${cmi(S.E.land.eyeY)} cm · drag to look around`);

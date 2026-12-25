@@ -219,7 +219,7 @@ function stoolRing(H, W, y) {
    The H field stays the overall height (for an office chair: its seat, set by the gas lift between lowest and highest to suit the person).
    Only the product being checked takes them; a desk under someone's laptop keeps the defaults. */
 // ceramic: a white glaze with no clear coat (a clear coat with no surroundings to reflect goes black round every rim and edge)
-const TOP_MAT = { ceramic: new THREE.MeshStandardMaterial({ color: 0xf3f1ec, roughness: 0.3, metalness: 0 }), wood: new THREE.MeshStandardMaterial({ color: 0x9c6b43, roughness: 0.72 }), glass: new THREE.MeshStandardMaterial({ color: 0xcfe2e4, roughness: 0.06, transparent: true, opacity: 0.4, depthWrite: false }), metal: new THREE.MeshStandardMaterial({ metalness: 1, roughness: 0.12, envMap: mats.metal.envMap, envMapIntensity: 1 }) }; TOP_MAT.metal.color = mats.foam.color; TOP_MAT.leather = new THREE.MeshPhysicalMaterial({ roughness: 0.5, sheen: 0.6, sheenRoughness: 0.45, clearcoat: 0.25, clearcoatRoughness: 0.5 }); TOP_MAT.leather.color = mats.foam.color; TOP_MAT.glaze = new THREE.MeshPhysicalMaterial({ roughness: 0.22, clearcoat: 0.7, clearcoatRoughness: 0.15 }); TOP_MAT.glaze.color = mats.foam.color; TOP_MAT.gloss = new THREE.MeshStandardMaterial({ roughness: 0.22 }); TOP_MAT.gloss.color = mats.foam.color; // a glazed ceramic and a glossy plastic, in the product's colour // leather in the product's colour: a soft sheen // polished metal in the product's colour (white: chrome)
+const TOP_MAT = { ceramic: new THREE.MeshStandardMaterial({ color: 0xf3f1ec, roughness: 0.3, metalness: 0 }), wood: new THREE.MeshStandardMaterial({ color: 0x9a6440, roughness: 0.6 }), glass: new THREE.MeshStandardMaterial({ color: 0xcfe2e4, roughness: 0.06, transparent: true, opacity: 0.4, depthWrite: false }), metal: new THREE.MeshStandardMaterial({ metalness: 1, roughness: 0.12, envMap: mats.metal.envMap, envMapIntensity: 1 }) }; TOP_MAT.metal.color = mats.foam.color; TOP_MAT.leather = new THREE.MeshPhysicalMaterial({ roughness: 0.5, sheen: 0.6, sheenRoughness: 0.45, clearcoat: 0.25, clearcoatRoughness: 0.5 }); TOP_MAT.leather.color = mats.foam.color; TOP_MAT.glaze = new THREE.MeshPhysicalMaterial({ roughness: 0.22, clearcoat: 0.7, clearcoatRoughness: 0.15 }); TOP_MAT.glaze.color = mats.foam.color; TOP_MAT.gloss = new THREE.MeshStandardMaterial({ roughness: 0.22 }); TOP_MAT.gloss.color = mats.foam.color; // a glazed ceramic and a glossy plastic, in the product's colour // leather in the product's colour: a soft sheen // polished metal in the product's colour (white: chrome)
 /* a frame's own material (legs, bases, stands), apart from the body: 'same' follows the body's material where there is one */
 const FMAT_OPTS = [['solid', '제품색', 'Product colour'], ['black', '블랙 메탈', 'Black metal'], ['white', '화이트', 'White'], ['chrome', '크롬', 'Chrome'], ['alu', '알루미늄', 'Aluminium'], ['gold', '골드', 'Gold'], ['wood', '나무', 'Wood'], ['custom', '직접 고르기', 'Custom']];
 const FRAME_ROW = (def = 'solid', same = false) => ({ k: 'fmat', ko: '프레임 재질', en: 'Frame material', opts: same ? [same === 'def' ? ['same', '기본', 'Default'] : ['same', '본체와 같게', 'Same as body'], ...FMAT_OPTS] : FMAT_OPTS, def });
@@ -234,14 +234,6 @@ function frameMatOf(v, body) {
 let BUILD_P = false; // set while buildProduct runs: any product's own frame takes the frame material picked, not only furniture's
 const frameMat = (body) => (DET_ON || BUILD_P ? frameMatOf(dv('fmat'), body) : body); // the product's frame, as chosen (a sitter's own chair keeps its own)
 const MAT_ROW = { k: 'mat', ko: '재질', en: 'Material', opts: [['solid', '솔리드', 'Solid'], ['gloss', '유광', 'Gloss'], ['wood', '나무', 'Wood'], ['glass', '유리', 'Glass'], ['metal', '크롬', 'Chrome'], ['anod', '무광 메탈', 'Anodized'], ['leather', '가죽', 'Leather'], ['glaze', '세라믹', 'Ceramic'], ['cloth', '패브릭', 'Fabric'], ['mesh', '메쉬', 'Mesh'], ['img', '내 이미지', 'Your image']], def: 'solid' };
-{ // wood: a faint grain drawn once on a small canvas (a few wavy darker lines on the brown), just enough to tell it from a brown paint
-  const W = 256, cv = document.createElement('canvas'); cv.width = cv.height = W; const x = cv.getContext('2d');
-  x.fillStyle = '#a5734a'; x.fillRect(0, 0, W, W); let s = 7; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
-  for (let i = 0; i < 34; i++) { const x0 = rnd() * W, a = 2 + rnd() * 5, f = 1 + Math.floor(rnd() * 3), ph = rnd() * 6.3; x.strokeStyle = `rgba(${rnd() < 0.5 ? '92,56,30' : '196,150,108'},${0.18 + rnd() * 0.28})`; x.lineWidth = 0.6 + rnd() * 1.8; x.beginPath();
-    for (let y = 0; y <= W; y += 4) { const xx = x0 + a * Math.sin((y / W) * Math.PI * 2 * f + ph); if (y) x.lineTo(xx, y); else x.moveTo(xx, y); } x.stroke(); } // the lines wrap at the edges, so the picture tiles: f whole waves down its height
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
-  TOP_MAT.wood.map = t; TOP_MAT.wood.color.set(0xffffff); TOP_MAT.wood.needsUpdate = true;
-}
 /* a picture of a material put in by the person (kept for this visit): repeated over the product at the tile size */
 const MESH_U = { value: 1 }; // the mesh's cells: 1 is ~2.4 mm across, more is finer
 const MAT_IMG = { name: '', u: { tex: { value: null }, tile: { value: 0.15 }, on: { value: 0 } } };
@@ -277,6 +269,15 @@ vec3 bumpN(vec3 sp, vec3 sn, vec2 dh, float fd){ vec3 sx = dFdx(sp), sy = dFdy(s
         diffuseColor.rgb *= (0.92 + 0.14 * mot) * mix(0.97, 0.82 + 0.3 * th, k) + 0.2 * fl * mix(0.4, 1.0, k); }`,
     rough: `{ roughnessFactor = 0.95; }`,
     nrm: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.0012, 0.005, fw); vec2 q = tp2(vWP, vWN) * vec2(560.0, 420.0); float zig = abs(fract(q.y / 6.0) - 0.5) * 6.0; float h = (0.5 + 0.5 * sin((q.x + zig) * 3.14159)) * 0.00025 * k + vn(vWP * 40.0) * 0.0004; normal = bumpN(-vViewPosition, normal, vec2(dFdx(h), dFdy(h)), faceDirection); }` };
+  // wood: straight grain along the board (a horizontal face runs it side to side, an upright one up the post), growth rings ~2.5 mm apart with a darker late-wood edge, wavering, fine pores streaked along the grain, a slow colour drift board to board; satin
+  PROG.wood = { vert: true, col: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.003, 0.012, fw); vec3 p = vLP + vOff * 7.31; // each piece cut from its own part of the log
+        float along = vGA < 0.5 ? p.x : vGA < 1.5 ? p.y : p.z; vec2 cs = vGA < 0.5 ? p.yz : vGA < 1.5 ? p.xz : p.xy; // the grain runs along the piece's length
+        float acr = cs.x + cs.y * 0.37 + (vn(vec3(along * 0.6, (cs.x + cs.y * 0.37) * 2.0, 0.0)) - 0.5) * 0.0008; // straight grain, as on a quarter-sawn board: fine dark lines close together, uneven, each running a way then fading out
+        float f = fract(acr * 230.0 + vn(vec3(acr * 35.0, 0.0, 0.0)) * 3.0), ln = smoothstep(0.74, 0.9, f) * (1.0 - smoothstep(0.95, 1.0, f));
+        ln *= smoothstep(0.25, 0.6, vn(vec3(along * 6.0, floor(acr * 230.0 + vn(vec3(acr * 35.0, 0.0, 0.0)) * 3.0) * 1.7, 0.0)));
+        float band = vn(vec3(acr * 60.0, along * 0.4, 0.0)), pore = vn(vec3(along * 45.0, acr * 2600.0, 0.0)), drift = vn(vOff * 40.0);
+        diffuseColor.rgb *= mix(1.0, (1.0 - 0.5 * ln) * (0.93 + 0.1 * pore), k * 0.7 + 0.3) * (0.78 + 0.32 * band) * (0.94 + 0.1 * drift); }`,
+    rough: `{ roughnessFactor = 0.55; }` };
   // mesh: an open weave of strands (cells of ~2.5 mm), the gaps dark as you look into them
   PROG.mesh = { col: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.0005 / uMeshD, 0.002 / uMeshD, fw); vec2 f = abs(fract(tp2(vWP, vWN) * vec2(420.0, 300.0) * uMeshD) - 0.5); float hole = smoothstep(0.26, 0.32, min(f.x, f.y)); diffuseColor.rgb *= mix(0.62, mix(1.0, 0.2, hole), k); }`,
     mu: true, rough: `{ roughnessFactor = 0.7; }`,
@@ -285,10 +286,10 @@ vec3 bumpN(vec3 sp, vec3 sn, vec2 dh, float fd){ vec3 sx = dFdx(sp), sy = dFdy(s
   PROG.img = { uni: true, col: `{ if (uImgOn > 0.5) { vec3 w = pow(abs(normalize(vWN)), vec3(4.0)); w /= (w.x + w.y + w.z); vec3 p = vWP / uImgT;
         vec3 c = texture2D(uImg, fract(p.zy)).rgb * w.x + texture2D(uImg, fract(p.xz)).rgb * w.y + texture2D(uImg, fract(p.xy)).rgb * w.z; diffuseColor.rgb = c; } }`, rough: `{ roughnessFactor = 0.85; }` };
   const texify = (m, kind) => { const P = PROG[kind];
-    m.onBeforeCompile = (s) => { s.vertexShader = 'varying vec3 vWP; varying vec3 vWN;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vWN = normalize(mat3(modelMatrix) * objectNormal);');
+    m.onBeforeCompile = (s) => { if (P.vert) s.vertexShader = 'attribute float grainAx; varying vec3 vLP; varying vec3 vOff; varying float vGA;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvLP = position; vOff = modelMatrix[3].xyz; vGA = grainAx;'); s.vertexShader = 'varying vec3 vWP; varying vec3 vWN;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vWN = normalize(mat3(modelMatrix) * objectNormal);');
       if (P.mu) s.uniforms.uMeshD = MESH_U;
       if (P.uni) { s.uniforms.uImg = MAT_IMG.u.tex; s.uniforms.uImgT = MAT_IMG.u.tile; s.uniforms.uImgOn = MAT_IMG.u.on; }
-      s.fragmentShader = (P.uni ? 'uniform sampler2D uImg; uniform float uImgT; uniform float uImgOn;\n' : '') + (P.mu ? 'uniform float uMeshD;\n' : '') + NZ + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + P.col);
+      s.fragmentShader = (P.vert ? 'varying vec3 vLP; varying vec3 vOff; varying float vGA;\n' : '') + (P.uni ? 'uniform sampler2D uImg; uniform float uImgT; uniform float uImgOn;\n' : '') + (P.mu ? 'uniform float uMeshD;\n' : '') + NZ + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + P.col);
       if (P.rough) s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + P.rough);
       if (P.nrm) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + P.nrm); };
     m.customProgramCacheKey = () => 'hs-' + kind;
@@ -297,7 +298,7 @@ vec3 bumpN(vec3 sp, vec3 sn, vec2 dh, float fd){ vec3 sx = dFdx(sp), sy = dFdy(s
   TOP_MAT.cloth = new THREE.MeshPhysicalMaterial({ roughness: 0.95, sheen: 0.5, sheenRoughness: 0.6 }); TOP_MAT.cloth.color = mats.foam.color;
   TOP_MAT.mesh = new THREE.MeshStandardMaterial({ roughness: 0.7 }); TOP_MAT.mesh.color = mats.foam.color;
   TOP_MAT.img = new THREE.MeshStandardMaterial({ roughness: 0.85 }); TOP_MAT.img.color = mats.foam.color; // the product colour till a picture is put in
-  texify(TOP_MAT.leather, 'leather'); texify(TOP_MAT.glaze, 'glaze'); texify(TOP_MAT.cloth, 'cloth'); texify(TOP_MAT.mesh, 'mesh'); texify(TOP_MAT.img, 'img');
+  TOP_MAT.wood.userData.wood = true; texify(TOP_MAT.wood, 'wood'); texify(TOP_MAT.leather, 'leather'); texify(TOP_MAT.glaze, 'glaze'); texify(TOP_MAT.cloth, 'cloth'); texify(TOP_MAT.mesh, 'mesh'); texify(TOP_MAT.img, 'img');
 }
 const ANOD_MATS = new Map();
 function anodMat() { const k = clamp(+(dv('anodR') ?? 60), 0, 100) / 100, key = k.toFixed(2); if (!ANOD_MATS.has(key)) { const m = new THREE.MeshStandardMaterial({ roughness: 0.22 + 0.7 * k, metalness: 0.75 - 0.25 * k, envMap: mats.metal.envMap, envMapIntensity: 0.9 }); m.color = mats.foam.color; ANOD_MATS.set(key, m); } return ANOD_MATS.get(key); } // anodized: the product's colour, as matte as set
@@ -729,7 +730,9 @@ function seatGeo(group, kind, W, D, H, mat, ringY, frame = mats.frame) {
     for (let i = 0; i < 5; i++) { // five-star base on casters
       const a = (i * 2 * Math.PI) / 5, e = new V3(0.3 * Math.sin(a), 0.06 + lift, cz + 0.3 * Math.cos(a));
       X.rod(new V3(0, 0.095 + lift, cz), e, 0.017);
-      K.cyl(wr, wr, 0.028, e.x, wr + 0.003, e.z, 20).rotation.z = Math.PI / 2;
+      const CB = kit(group, mats.stemBlack); // the casters black, whatever the chair's colour: twin wheels under a hood, on a stem up into the arm's end
+      for (const sx of [-1, 1]) CB.cyl(wr, wr, 0.012, e.x + sx * 0.008, wr + 0.003, e.z, 20).rotation.z = Math.PI / 2;
+      CB.box(0.014, wr * 1.1, wr * 1.5, e.x, wr + 0.003 + wr * 0.35, e.z, 0, 0.004); CB.cyl(0.006, 0.006, Math.max(0.006, e.y - (wr * 1.9 + 0.003)) + 0.008, e.x, (e.y + wr * 1.9 + 0.003) / 2, e.z, 12);
     }
     if (DET_ON && dv('ofoot') === 'ring') { // a child's footrest: a flat C-shaped ring round the front of the gas column, on two arms from a collar
       const fy = clamp(q('ofootH', 0.18), gBot + 0.03, gTop - 0.05), t = 0.022, r0 = OFOOT.r0, r1 = OFOOT.r1, a0 = -Math.PI / 2 - deg(75), a1 = -Math.PI / 2 + deg(75), sh = new THREE.Shape();
@@ -892,8 +895,8 @@ function tableGeo(group, style, W, D, H, mat, keys = true, mouseX = 0.3) { // ke
     }
     group.userData.monitor = new V3(0, H + 0.262, zm);
     if (!keys) return; // a laptop takes the keyboard's place
-    if (keys !== 'mouse') X.box(0.44, 0.022, 0.135, -0.02, H + 0.011, -0.14, 0, 0.006);
-    if (keys !== 'keys') X.mesh(new THREE.SphereGeometry(1, 16, 10), mouseX, H + 0.012, -0.15).scale.set(0.032, 0.018, 0.056); // a mouse being checked stands in its place
+    if (keys !== 'mouse') deskProp(group, 'keyboard', -0.02, H, -0.0725);
+    if (keys !== 'keys') deskProp(group, 'mouse', mouseX, H, -0.0875); // a mouse being checked stands in its place
     return;
   }
   if (style === 'dining' && S.pkey === 'sushi') { // a conveyor-belt sushi counter: an eating ledge in front, a raised stadium-shaped belt behind it, plates that travel round on Play
@@ -2636,6 +2639,14 @@ function vMouseGeo(group, W, D, H, own, dark) {
   group.userData.vgrip = { n: nrm(-0.4), index: onFace(-0.05, -0.72), knuck: onFace(0.45, -0.32), left: new V3(-1, 0, 0), thumb: at(-0.3, 0.45, -0.35) }; // the hand's marks: the index on the upper button toward the front, the thumb in the hollow on the left
   part();
 }
+/* the keyboard and mouse on a desk set out for the person, built as the products themselves (the full keyboard, the plain mouse), in a dark grey */
+const PROP_MAT = { body: new THREE.MeshStandardMaterial({ color: 0x2b2d31, roughness: 0.6 }), keys: new THREE.MeshStandardMaterial({ color: 0x3a3d42, roughness: 0.55 }) };
+function deskProp(group, kind, x, H, z) {
+  const g = new THREE.Group(), st = S.style, sp = PART; S.style = kind === 'mouse' ? 'gaming' : 'full';
+  try { if (kind === 'mouse') mouseGeo(g, 0.063, 0.118, 0.038); else keyboardGeo(g, 0.44, 0.135, 0.03); } finally { S.style = st; PART = sp; }
+  g.traverse((o) => { if (!o.isMesh) return; delete o.userData.part; const m = o.material; if (m === mats.trim) o.material = PROP_MAT.keys; else if (m === mats.foam || m === mats.foamDS || m === mats.pad || (m.color && m.color.equals(mats.foam.color))) o.material = PROP_MAT.body; });
+  g.userData = {}; g.position.set(x, H, z); group.add(g); return g;
+}
 function mouseGeo(group, W, D, H) {
   const own = meshIn(group), vert = S.style === 'vertical', dark = mats.stemBlack;
   if (vert) return vMouseGeo(group, W, D, H, own, dark);
@@ -3013,6 +3024,8 @@ function buildProduct() {
     const fm = (m) => m && m.userData && m.userData.fin; // parts marked to take the finish though not in the product colour (a speaker's cloth, a cushion, a pan's coated body)
     if (f && !['solid', 'wood', 'glass', 'leather', 'glaze', 'cloth', 'mesh', 'img'].includes(f)) { const [r, mt] = finVals(), fin = (m) => { m.roughness = r; m.metalness = mt; if (mt > 0) { m.envMap = mats.metal.envMap; m.envMapIntensity = 0.9; } m.needsUpdate = true; return m; }, sw = (m) => (same(m) || fm(m) ? fin(m.clone()) : m); holder.traverse((o) => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(sw) : sw(o.material); }); } // gloss or metal on those too
     if (['wood', 'glass', 'leather', 'glaze', 'cloth', 'mesh', 'img'].includes(f)) { const M = TOP_MAT[f], isF = (m) => m && (m === mats.foam || m === mats.trim || m.name === 'foam' || same(m) || fm(m)), sw = (m) => (!isF(m) ? m : m.side === THREE.FrontSide ? M : Object.assign(M.clone(), { side: m.side })); holder.traverse((o) => { if (!o.isMesh) return; o.material = Array.isArray(o.material) ? o.material.map(sw) : sw(o.material); }); } } // wood or glass: every product-colour part in it
+  holder.traverse((o) => { const m = o.material; if (!o.isMesh || !m || !m.userData || !m.userData.wood || !o.geometry || o.geometry.attributes.grainAx) return; const g = o.geometry; g.computeBoundingBox(); const z = g.boundingBox.getSize(new THREE.Vector3()), ax = z.x >= z.y && z.x >= z.z ? 0 : z.y >= z.z ? 1 : 2; // wood: the grain along each piece's longest side
+    g.setAttribute('grainAx', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count).fill(ax), 1)); });
   part(); // the names end with the product
   holder.scale.setScalar(S.scale);
   if (typeof deZfightSoon === 'function') deZfightSoon(holder);
