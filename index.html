@@ -1580,7 +1580,7 @@ body:has(.tippop:not([hidden])) .coach { visibility: hidden; } /* no tip over th
 .pane .field.fold > .ftl { position: static; margin: 0 !important; display: flex; align-items: center; min-height: 30px; } .pane .field.fold > .ftl > .seg, .pane .field.fold > .ftl > output, .pane .field.fold > .ftl > .reset { margin-top: 0; margin-bottom: 0; }
 .pane .lrow > .reset, .pane .label > .reset { align-self: baseline; } .pane .field.fold > .ftl { height: 32px; min-height: 0; align-items: center; } .pane .field.fold > .ftl > * { align-self: center; } .pane .field.fold > .ftl > .reset { line-height: 17px; padding-top: 2px; } /* folded: the title and its Default on one line at the same place in every row; a big value or switch centred beside them */ /* a Default sits on its title's line */
 .pane .field.who.fold .lab { position: static; }
-@media (max-width: 860px) { .pane .foldbar, #paneL .foldbar { margin: 0 0 4px; min-height: 28px; } #paneL .foldbar.pfold { flex-direction: row; align-items: center; justify-content: flex-end; gap: 14px; margin: 0 0 4px; } #paneL .pfold .reset { font-size: 12px; } } /* phones: the tab already names the pane, so the collapse-all and reset sit on one slim line under it */
+@media (max-width: 860px) { .pane .foldbar, #paneL .foldbar { margin: 0 0 4px; min-height: 28px; } #paneL .foldbar.pfold { flex-direction: row; align-items: center; justify-content: flex-end; gap: 14px; margin: 0 0 -20px; } #paneL .pfold .reset { font-size: 12px; } } /* phones: the tab already names the pane, so the collapse-all and reset sit on one slim line under it */
 @media (max-width: 860px) { /* a phone: the folded + a little smaller, its title not moved */
   .pane .field.fold > .label::before { font-size: 8px; margin-right: calc(9px + 5px); }
   .pane .field.fold > .lab::before, .pane .field.fold > .lrow > label:first-child::before { font-size: 8px; margin-right: calc(17px + 5px); } }
@@ -1636,6 +1636,7 @@ body:has(.tippop:not([hidden])) .coach { visibility: hidden; } /* no tip over th
 .pcats button { display: inline-flex; align-items: baseline; gap: 4px; font: inherit; font-size: 12px; line-height: 1.2; padding: 6px 8px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink-2); cursor: pointer; white-space: nowrap; }
 .pcats button small { font-size: 10px; color: var(--muted, #999); font-weight: 400; }
 .pcats button:hover { color: var(--ink); border-color: var(--ink-2); }
+.pcats button[data-pg="-1"]:not([aria-current="true"]) { background: #f2f2f2; border-color: #f2f2f2; } /* All: a very light grey button, apart from the categories */
 .pcats button[aria-current="true"] { color: #fff; background: var(--ink, #111); border-color: var(--ink, #111); font-weight: 700; }
 .pcats button[aria-current="true"] small { color: rgba(255, 255, 255, 0.7); }
 /* the sizes of the picked product, under the list: the same boxes as the categories, the one in use black, with the room the categories have above a group */
@@ -1758,7 +1759,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
       <div class="pane" id="paneL">
         <h2 class="ptitle" data-en="Person">사람</h2>
         <section id="tab-person">
-          <div class="foldbar pfold"><button type="button" class="foldall" data-sec="tab-person" aria-pressed="false"></button><button type="button" class="reset" id="personReset" title="키·몸무게·자세를 이 사람의 기본값으로 (사람 종류는 그대로)" data-en-title="Height, weight and pose back to this person's defaults (the person stays)" data-en="Reset">기본값</button></div>
+          <div class="foldbar pfold"><a class="srclink" id="stdLink" target="_blank" rel="noopener noreferrer" hidden></a><button type="button" class="foldall" data-sec="tab-person" aria-pressed="false"></button><button type="button" class="reset" id="personReset" title="키·몸무게·자세를 이 사람의 기본값으로 (사람 종류는 그대로)" data-en-title="Height, weight and pose back to this person's defaults (the person stays)" data-en="Reset">기본값</button></div>
           <div class="field who">
             <div class="lab" data-en="Who">사람</div>
             <button type="button" class="whoname" id="whoBtn" aria-haspopup="dialog" title="사람 고르기" data-en-title="Choose a person"><span id="whoName"></span></button>
@@ -2341,6 +2342,9 @@ const STD_SRC_P = { ko: {
   teen: ['교육부 학생건강검사 표본통계(2025) 중1 남녀 평균', 'Ministry of Education student health exam sample (2025), middle-school 1st year, boys and girls'],
   elderF: ['Size Korea 8차 고령자 조사(70~84세) 평균', 'Size Korea 8th survey of older people (70-84) averages'],
   elderM: ['Size Korea 8차 고령자 조사(70~84세) 평균', 'Size Korea 8th survey of older people (70-84) averages'] } };
+/* the page each set (and each Korean person outside the adult survey) is taken from, for the small source link in the person pane */
+const STD_URL = { ko: 'https://sizekorea.kr/', intl: 'https://ncdrisc.org/', us: 'https://www.cdc.gov/nchs/data/series/sr_03/sr03-046-508.pdf', eu: 'https://ncdrisc.org/', jp: 'https://www.mhlw.go.jp/bunya/kenkou/kenkou_eiyou_chousa.html', cn: 'http://www.nhc.gov.cn/' };
+const STD_URL_P = { ko: { child: 'https://view.asiae.co.kr/article/2026042817034971129', teen: 'https://view.asiae.co.kr/article/2026042817034971129' } };
 /* which people in each set are not taken from the source but estimated (no matching age group, or no data for that body): the source line says so */
 const STD_EST = { ko: ['wheel', 'short'], intl: ['teen', 'child', 'elderF', 'elderM', 'wheel', 'short'], us: ['teen', 'child', 'wheel', 'short'], cn: ['teen', 'child', 'elderF', 'elderM', 'wheel', 'short'], jp: ['wheel', 'short'], eu: Object.keys(PERSONAS) };
 let STD = (() => { try { const v = localStorage.getItem('hs.std'); if (STDS[v]) return v; } catch {} return LANG === 'ko' ? 'ko' : 'intl'; })(); // Korean in Korean, the international average otherwise, until one is picked
@@ -27120,6 +27124,7 @@ function syncUI() {
   for (const b of $('imgFitSeg').children) b.setAttribute('aria-pressed', String(b.dataset.v === (S.imgFit || 'fill')));
   for (const b of $('stdSeg').children) b.setAttribute('aria-pressed', String(b.dataset.std === STD));
   const est = STD_EST[STD].includes(S.persona), src = (STD_SRC_P[STD] && STD_SRC_P[STD][S.persona]) || STD_SRC[STD]; $('stdSrc').textContent = L(`${est ? '추정값 · ' : ''}${src[0]} · 키 ${PERSONAS[S.persona].h}cm · BMI ${PERSONAS[S.persona].bmi}`, `${est ? 'Estimate · ' : ''}${src[1]} · height ${PERSONAS[S.persona].h} cm · BMI ${PERSONAS[S.persona].bmi}`);
+  { const a = $('stdLink'), u = (STD_URL_P[STD] && STD_URL_P[STD][S.persona]) || STD_URL[STD]; let host = ''; try { host = new URL(u).hostname.replace(/^(www|view)\./, ''); } catch {} if (a) { a.hidden = !host; if (host) { a.href = u; a.title = u; a.textContent = L('신체 기준 출처 · ', 'Body data source · ') + host; } } }
   if (+$('hIn').min !== p.hr[0] || +$('hIn').max !== p.hr[1]) { $('hIn').min = p.hr[0]; $('hIn').max = p.hr[1]; }
   $('hIn').value = S.height;
   $('hRange').textContent = L(`키 범위 ${p.hr[0]}~${p.hr[1]}cm · ${pLabel(p)}의 실제 분포 안에서 골라요`, `Heights ${p.hr[0]}–${p.hr[1]} cm, the real-world range for this person`);

@@ -1582,7 +1582,7 @@ body:has(.tippop:not([hidden])) .coach { visibility: hidden; } /* no tip over th
 .pane .field.fold > .ftl { position: static; margin: 0 !important; display: flex; align-items: center; min-height: 30px; } .pane .field.fold > .ftl > .seg, .pane .field.fold > .ftl > output, .pane .field.fold > .ftl > .reset { margin-top: 0; margin-bottom: 0; }
 .pane .lrow > .reset, .pane .label > .reset { align-self: baseline; } .pane .field.fold > .ftl { height: 32px; min-height: 0; align-items: center; } .pane .field.fold > .ftl > * { align-self: center; } .pane .field.fold > .ftl > .reset { line-height: 17px; padding-top: 2px; } /* folded: the title and its Default on one line at the same place in every row; a big value or switch centred beside them */ /* a Default sits on its title's line */
 .pane .field.who.fold .lab { position: static; }
-@media (max-width: 860px) { .pane .foldbar, #paneL .foldbar { margin: 0 0 4px; min-height: 28px; } #paneL .foldbar.pfold { flex-direction: row; align-items: center; justify-content: flex-end; gap: 14px; margin: 0 0 4px; } #paneL .pfold .reset { font-size: 12px; } } /* phones: the tab already names the pane, so the collapse-all and reset sit on one slim line under it */
+@media (max-width: 860px) { .pane .foldbar, #paneL .foldbar { margin: 0 0 4px; min-height: 28px; } #paneL .foldbar.pfold { flex-direction: row; align-items: center; justify-content: flex-end; gap: 14px; margin: 0 0 -20px; } #paneL .pfold .reset { font-size: 12px; } } /* phones: the tab already names the pane, so the collapse-all and reset sit on one slim line under it */
 @media (max-width: 860px) { /* a phone: the folded + a little smaller, its title not moved */
   .pane .field.fold > .label::before { font-size: 8px; margin-right: calc(9px + 5px); }
   .pane .field.fold > .lab::before, .pane .field.fold > .lrow > label:first-child::before { font-size: 8px; margin-right: calc(17px + 5px); } }
@@ -1638,6 +1638,7 @@ body:has(.tippop:not([hidden])) .coach { visibility: hidden; } /* no tip over th
 .pcats button { display: inline-flex; align-items: baseline; gap: 4px; font: inherit; font-size: 12px; line-height: 1.2; padding: 6px 8px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink-2); cursor: pointer; white-space: nowrap; }
 .pcats button small { font-size: 10px; color: var(--muted, #999); font-weight: 400; }
 .pcats button:hover { color: var(--ink); border-color: var(--ink-2); }
+.pcats button[data-pg="-1"]:not([aria-current="true"]) { background: #f2f2f2; border-color: #f2f2f2; } /* All: a very light grey button, apart from the categories */
 .pcats button[aria-current="true"] { color: #fff; background: var(--ink, #111); border-color: var(--ink, #111); font-weight: 700; }
 .pcats button[aria-current="true"] small { color: rgba(255, 255, 255, 0.7); }
 /* the sizes of the picked product, under the list: the same boxes as the categories, the one in use black, with the room the categories have above a group */
@@ -1760,7 +1761,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
       <div class="pane" id="paneL">
         <h2 class="ptitle" data-en="Person">사람</h2>
         <section id="tab-person">
-          <div class="foldbar pfold"><button type="button" class="foldall" data-sec="tab-person" aria-pressed="false"></button><button type="button" class="reset" id="personReset" title="키·몸무게·자세를 이 사람의 기본값으로 (사람 종류는 그대로)" data-en-title="Height, weight and pose back to this person's defaults (the person stays)" data-en="Reset">기본값</button></div>
+          <div class="foldbar pfold"><a class="srclink" id="stdLink" target="_blank" rel="noopener noreferrer" hidden></a><button type="button" class="foldall" data-sec="tab-person" aria-pressed="false"></button><button type="button" class="reset" id="personReset" title="키·몸무게·자세를 이 사람의 기본값으로 (사람 종류는 그대로)" data-en-title="Height, weight and pose back to this person's defaults (the person stays)" data-en="Reset">기본값</button></div>
           <div class="field who">
             <div class="lab" data-en="Who">사람</div>
             <button type="button" class="whoname" id="whoBtn" aria-haspopup="dialog" title="사람 고르기" data-en-title="Choose a person"><span id="whoName"></span></button>
