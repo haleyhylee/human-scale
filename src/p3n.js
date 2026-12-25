@@ -1325,7 +1325,7 @@ function stickvacGeo(group, W, D, H) {
 /* a shovel in both hands like a broom: a D-grip on top for the right hand, the left down the shaft. A digging spade (a pointed, dished steel blade with a
    tread on top) or a snow shovel (a wide, shallow scoop) at the floor end, the shaft running straight into its socket */
 function shovelGeo(group, W, D, H) {
-  const own = meshIn(group), snow = S.style === 'snow', top = new V3(0, H + 0.02, -0.02), F = new V3(0, 0.005, -D + 0.02), steel = new THREE.MeshStandardMaterial({ color: snow ? mats.foam.color : 0x8a9096, roughness: 0.45, metalness: snow ? 0.05 : 0.6, side: THREE.DoubleSide });
+  const own = meshIn(group), snow = S.style === 'snow', top = new V3(0, H + 0.02, -0.02), F = new V3(0, snow ? 0.005 : -0.003, -D + 0.02), steel = new THREE.MeshStandardMaterial({ color: snow ? mats.foam.color : 0x8a9096, roughness: 0.45, metalness: snow ? 0.05 : 0.6, side: THREE.DoubleSide });
   const dir = F.clone().sub(top).normalize(), bl = snow ? 0.38 : 0.29, base = F.clone().addScaledVector(dir, -bl);
   if (snow) { // a snow shovel: a wide plastic scoop, a flat bed curving up into a back wall, low side walls, ribs under it, a steel wear strip; the shaft into a socket on the back wall
     const org = new V3(0, 0.005, F.z + bl), B = new THREE.Matrix4().makeBasis(new V3(-1, 0, 0), new V3(0, 0, 1), new V3(0, 1, 0)).setPosition(org), w = W / 2, R = 0.12, yc = -R, plastic = Object.assign(mats.foam.clone(), { side: THREE.DoubleSide }), dark = new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.6, side: THREE.DoubleSide });
@@ -1417,7 +1417,7 @@ function toasterGeo(group, W, D, H) {
     own(new RoundedBoxGeometry(W, H - ft, D, 6, Math.min(0.05, D * 0.24)).translate(0, ft + (H - ft) / 2, cz), mats.foam); // the body, rounded hard
     const sw = Math.min(0.13, W * 0.42), sd = 0.03; [-1, 1].forEach((s) => { const z = cz + s * D * 0.18;
       own(new RoundedBoxGeometry(sw + 0.012, 0.004, sd + 0.012, 2, 0.005).translate(0, H + 0.001, z), chrome); own(new THREE.BoxGeometry(sw, 0.002, sd).translate(0, H + 0.0035, z), m.dark); // the slot's rim and mouth
-      const by = use ? H - 0.1 : H - 0.04; own(new RoundedBoxGeometry(sw - 0.01, 0.12, 0.014, 3, 0.02).translate(0, by, z), breadMat()); }); // a slice of bread: up, or down in the slot while it toasts
+      const by = use ? Math.max(H - 0.1, ft + 0.072) : H - 0.04; own(new RoundedBoxGeometry(sw - 0.01, 0.12, 0.014, 3, 0.02).translate(0, by, z), breadMat()); }); // a slice of bread: up, or down in the slot while it toasts
     const sx = W / 2 + 0.001, ly = use ? ft + 0.05 : H - 0.06, lz = cz + D * 0.12; own(new THREE.BoxGeometry(0.002, H - 0.1, 0.008).translate(sx, ft + (H - ft) / 2, lz), m.dark); // the lever's track
     own(new RoundedBoxGeometry(0.03, 0.016, 0.034, 2, 0.006).translate(sx + 0.014, ly, lz), chrome); // the lever
     own(new THREE.CylinderGeometry(0.016, 0.016, 0.014, 32).rotateZ(Math.PI / 2).translate(sx + 0.007, ft + (H - ft) * 0.45, cz - D * 0.2), chrome); // the browning dial
