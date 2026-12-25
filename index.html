@@ -2322,7 +2322,7 @@ const bmiHi = (p, hcm) => 200 / (hcm / 100) ** 2, bmiLo = (p, hcm) => 15 / (hcm 
    (US adults 20+ and 70-79: Series 3 No. 46 tables, height 175.3/161.3 cm, BMI 29.4/29.8; 70-79 173.0/158.2 cm, BMI 29.2/29.8)
    The international average: NCD-RisC Lancet 2020 world mean height at 19 (2019) 170.8/158.6 cm; its BMI and Europe are estimates. The Korean set is the one written above; the others swap in */
 const STDS = {
-  ko: { adultF: [159.6, 22.6], adultM: [172.5, 24.5], teen: [162, 20.5], child: [122, 16], elderF: [152, 23.5], elderM: [165, 23.5], wheel: [165, 23], short: [125, 26] },
+  ko: { adultF: [159.6, 22.6], adultM: [172.5, 24.5], teen: [159.4, 21.2], child: [121.6, 16.8], elderF: [152.1, 24.5], elderM: [165.7, 24.3], wheel: [165, 23], short: [125, 26] },
   intl: { adultF: [158.6, 25], adultM: [170.8, 24.5], teen: [161, 20.5], child: [121, 16.2], elderF: [154, 25.5], elderM: [166, 25], wheel: [165, 24.5], short: [125, 26] },
   us: { adultF: [161.3, 29.8], adultM: [175.3, 29.4], teen: [166, 23], child: [124, 17], elderF: [158.2, 29.8], elderM: [173.0, 29.2], wheel: [168, 29], short: [125, 26] },
   cn: { adultF: [158.0, 23.6], adultM: [169.7, 24.2], teen: [161, 20.5], child: [121, 16.2], elderF: [151, 24], elderM: [164, 24], wheel: [164, 24], short: [125, 26] }, // adults: China's 2020 nutrition report (18-44 height, 18+ weight); the rest estimated as for the others
@@ -2330,8 +2330,17 @@ const STDS = {
   eu: { adultF: [165, 25.4], adultM: [178, 26.6], teen: [167, 21], child: [126, 16.5], elderF: [160, 27], elderM: [173, 27.5], wheel: [170, 26.5], short: [125, 26] },
 };
 const STD_SRC = { ko: ['Size Korea 8차(2021) 평균', 'Size Korea 8th survey (2021) averages'], intl: ['NCD-RisC 세계 평균 키 (19세, 2019)', 'NCD-RisC world mean height (age 19, 2019)'], us: ['CDC NHANES 2015–2018 평균', 'CDC NHANES 2015–2018 averages'], eu: ['유럽 추정값 (NCD-RisC 2019 중·동유럽과 서유럽 키 사이)', 'European estimate (between NCD-RisC 2019 Central-Eastern and Western heights)'], jp: ['일본 후생노동성 국민건강·영양조사(2019) 평균', 'MHLW National Health and Nutrition Survey (2019) averages'], cn: ['중국 국가위생건강위원회 《중국 주민 영양·만성질환 보고서(2020)》 성인 평균', 'China NHC Report on Nutrition and Chronic Diseases (2020), adult averages'] };
+/* Korean people outside the adult survey, each with its own source (as quoted in news reports of the releases):
+   child = Ministry of Education student health examination sample statistics 2025, 1st grade (age 7), mean of boys 122.4 cm 25.5 kg and girls 120.8 cm 24.1 kg;
+   teen = the same, middle-school 1st year (age 13), boys 161.4 cm 57.0 kg and girls 157.4 cm 50.7 kg;
+   elderF / elderM = Size Korea 8th survey of older people (age 70-84, KATS 2023 release): women 152.1 cm 56.7 kg, men 165.7 cm 66.8 kg */
+const STD_SRC_P = { ko: {
+  child: ['교육부 학생건강검사 표본통계(2025) 초1 남녀 평균', 'Ministry of Education student health exam sample (2025), 1st grade, boys and girls'],
+  teen: ['교육부 학생건강검사 표본통계(2025) 중1 남녀 평균', 'Ministry of Education student health exam sample (2025), middle-school 1st year, boys and girls'],
+  elderF: ['Size Korea 8차 고령자 조사(70~84세) 평균', 'Size Korea 8th survey of older people (70-84) averages'],
+  elderM: ['Size Korea 8차 고령자 조사(70~84세) 평균', 'Size Korea 8th survey of older people (70-84) averages'] } };
 /* which people in each set are not taken from the source but estimated (no matching age group, or no data for that body): the source line says so */
-const STD_EST = { ko: ['teen', 'child', 'elderF', 'elderM', 'wheel', 'short'], intl: ['teen', 'child', 'elderF', 'elderM', 'wheel', 'short'], us: ['teen', 'child', 'wheel', 'short'], cn: ['teen', 'child', 'elderF', 'elderM', 'wheel', 'short'], jp: ['wheel', 'short'], eu: Object.keys(PERSONAS) };
+const STD_EST = { ko: ['wheel', 'short'], intl: ['teen', 'child', 'elderF', 'elderM', 'wheel', 'short'], us: ['teen', 'child', 'wheel', 'short'], cn: ['teen', 'child', 'elderF', 'elderM', 'wheel', 'short'], jp: ['wheel', 'short'], eu: Object.keys(PERSONAS) };
 let STD = (() => { try { const v = localStorage.getItem('hs.std'); if (STDS[v]) return v; } catch {} return LANG === 'ko' ? 'ko' : 'intl'; })(); // Korean in Korean, the international average otherwise, until one is picked
 const applyStd = () => { for (const [k, [h, bmi]] of Object.entries(STDS[STD])) { PERSONAS[k].h = h; PERSONAS[k].bmi = bmi; } };
 applyStd();
@@ -27096,7 +27105,7 @@ function syncUI() {
     $('colReset').disabled = !S.color; $('colPrev').disabled = COL_HIST.i <= 0; $('colNext').disabled = COL_HIST.i >= COL_HIST.list.length - 1; if (!$('colPop').hidden) syncColPop(hex); void r; void g; void bl; void sRGB; }
   for (const b of $('imgFitSeg').children) b.setAttribute('aria-pressed', String(b.dataset.v === (S.imgFit || 'fill')));
   for (const b of $('stdSeg').children) b.setAttribute('aria-pressed', String(b.dataset.std === STD));
-  const est = STD_EST[STD].includes(S.persona); $('stdSrc').textContent = L(`${est ? '추정값 · ' : ''}${STD_SRC[STD][0]} · 키 ${PERSONAS[S.persona].h}cm · BMI ${PERSONAS[S.persona].bmi}`, `${est ? 'Estimate · ' : ''}${STD_SRC[STD][1]} · height ${PERSONAS[S.persona].h} cm · BMI ${PERSONAS[S.persona].bmi}`);
+  const est = STD_EST[STD].includes(S.persona), src = (STD_SRC_P[STD] && STD_SRC_P[STD][S.persona]) || STD_SRC[STD]; $('stdSrc').textContent = L(`${est ? '추정값 · ' : ''}${src[0]} · 키 ${PERSONAS[S.persona].h}cm · BMI ${PERSONAS[S.persona].bmi}`, `${est ? 'Estimate · ' : ''}${src[1]} · height ${PERSONAS[S.persona].h} cm · BMI ${PERSONAS[S.persona].bmi}`);
   if (+$('hIn').min !== p.hr[0] || +$('hIn').max !== p.hr[1]) { $('hIn').min = p.hr[0]; $('hIn').max = p.hr[1]; }
   $('hIn').value = S.height;
   $('hRange').textContent = L(`키 범위 ${p.hr[0]}~${p.hr[1]}cm · ${pLabel(p)}의 실제 분포 안에서 골라요`, `Heights ${p.hr[0]}–${p.hr[1]} cm, the real-world range for this person`);
