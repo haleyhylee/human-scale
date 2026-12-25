@@ -1836,7 +1836,7 @@ function blendPose(a, b, k) {
   if (k <= 0) return a;
   if (k >= 1) return b;
   const mix = (x, y) => x + (y - x) * k;
-  return { f: a.f.map((fa, i) => fa.map((v, j) => mix(v, b.f[i][j]))), tm: a.tm.clone().lerp(b.tm, k).normalize(), tq: a.tq.clone().lerp(b.tq, k).normalize(), t: a.t.map((v, j) => mix(v, b.t[j])) };
+  return { f: a.f.map((fa, i) => fa.map((v, j) => mix(v, b.f[i][j]))), tm: a.tm.clone().lerp(b.tm, k).normalize(), tq: a.tq.clone().lerp(b.tq, k).normalize(), t: a.t.map((v, j) => mix(v, b.t[j])), ...(a.sp || b.sp ? { sp: [0, 1, 2, 3].map((i) => mix((a.sp && a.sp[i]) || 0, (b.sp && b.sp[i]) || 0)) } : {}) };
 }
 function digitPts(base, d0, axis, L, ang) {
   const pts = [base.clone()];
@@ -1845,7 +1845,7 @@ function digitPts(base, d0, axis, L, ang) {
   return pts;
 }
 function fingerPts(HD, hp) {
-  const out = HD.fingers.map((F, i) => digitPts(new V3(0, F.y, F.z), UP, FAX, F.L, hp.f[i]));
+  const out = HD.fingers.map((F, i) => { const o = new V3(0, F.y, F.z), q = digitPts(o, UP, FAX, F.L, hp.f[i]), a = hp.sp && hp.sp[i]; return a ? q.map((p, j) => (j ? p.clone().sub(o).applyAxisAngle(new V3(1, 0, 0), a).add(o) : p)) : q; }); // a finger spread sideways (hp.sp, radians): turned about the palm normal at its root
   const T = HD.thumb;
   out.push(digitPts(T.base, hp.tm, new V3().crossVectors(hp.tm, hp.tq).normalize(), T.L, hp.t));
   return out;

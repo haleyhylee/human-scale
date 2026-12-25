@@ -1499,7 +1499,7 @@ body:has(.tippop:not([hidden])) .coach { visibility: hidden; } /* no tip over th
   .hs2 > .tl { padding: 0 0 0 6px; gap: 0; } .hs2 > .tr { padding: 0 6px 0 0; gap: 0; }
   .hs2 > .tl .ibtn, .hs2 > .tr .ibtn, .hs2 > .tl .checksbtn { width: 34px; height: 40px; } /* narrower than the bar is tall, so the title has room either side */
   .hs2 > .tl .ibtn svg { width: 23px; height: 23px; } .hs2 > .tl .checksbtn .vdot { right: auto; left: -3px; } /* the verdict dot on the thumb's left */
-  /* a little smaller next to the title, the line drawn as heavy as before (1.25 at the old size) */ .hs2 > .tl .ibtn svg.ic { width: 20px; height: 20px; stroke-width: 1.44; } .hs2 > .tl .checksbtn svg.ic, .hs2 > .tr .ibtn svg.ic { width: 19px; height: 19px; stroke-width: 1.45; } .hs2 > .tr #presetQBtn svg.ic { width: 21px; height: 21px; stroke-width: 1.43; } .hs2 > .tl .checksbtn .thumb { margin-left: -2px; } .hs2 > .tr #presetQBtn svg { width: 24px; height: 24px; } /* every glyph drawn about the same size: undo, redo and the magnifier are small in their boxes */  /* the tip: a slim strip, so the 3D view stays in sight */
+  /* a little smaller next to the title, the line as thin as every other icon (1.25) */ .hs2 > .tl .ibtn svg.ic { width: 20px; height: 20px; stroke-width: 1.25; } .hs2 > .tl .checksbtn svg.ic, .hs2 > .tr .ibtn svg.ic { width: 19px; height: 19px; stroke-width: 1.25; } .hs2 > .tr #presetQBtn svg.ic { width: 21px; height: 21px; stroke-width: 1.25; } .hs2 > .tl .checksbtn .thumb { margin-left: -2px; } .hs2 > .tr #presetQBtn svg { width: 24px; height: 24px; } /* every glyph drawn about the same size: undo, redo and the magnifier are small in their boxes */  /* the tip: a slim strip, so the 3D view stays in sight */
   .hs2 .tipdock { bottom: 6px; padding-inline: 6px; }
   .hs2 .toast { width: 100%; gap: 6px; padding: 5px 6px 5px 9px; background: rgba(255, 255, 255, 0.88); }
   .hs2 .toast .kicker { font-size: 9.5px; margin-bottom: 1px; }
@@ -4089,7 +4089,7 @@ function blendPose(a, b, k) {
   if (k <= 0) return a;
   if (k >= 1) return b;
   const mix = (x, y) => x + (y - x) * k;
-  return { f: a.f.map((fa, i) => fa.map((v, j) => mix(v, b.f[i][j]))), tm: a.tm.clone().lerp(b.tm, k).normalize(), tq: a.tq.clone().lerp(b.tq, k).normalize(), t: a.t.map((v, j) => mix(v, b.t[j])) };
+  return { f: a.f.map((fa, i) => fa.map((v, j) => mix(v, b.f[i][j]))), tm: a.tm.clone().lerp(b.tm, k).normalize(), tq: a.tq.clone().lerp(b.tq, k).normalize(), t: a.t.map((v, j) => mix(v, b.t[j])), ...(a.sp || b.sp ? { sp: [0, 1, 2, 3].map((i) => mix((a.sp && a.sp[i]) || 0, (b.sp && b.sp[i]) || 0)) } : {}) };
 }
 function digitPts(base, d0, axis, L, ang) {
   const pts = [base.clone()];
@@ -4098,7 +4098,7 @@ function digitPts(base, d0, axis, L, ang) {
   return pts;
 }
 function fingerPts(HD, hp) {
-  const out = HD.fingers.map((F, i) => digitPts(new V3(0, F.y, F.z), UP, FAX, F.L, hp.f[i]));
+  const out = HD.fingers.map((F, i) => { const o = new V3(0, F.y, F.z), q = digitPts(o, UP, FAX, F.L, hp.f[i]), a = hp.sp && hp.sp[i]; return a ? q.map((p, j) => (j ? p.clone().sub(o).applyAxisAngle(new V3(1, 0, 0), a).add(o) : p)) : q; }); // a finger spread sideways (hp.sp, radians): turned about the palm normal at its root
   const T = HD.thumb;
   out.push(digitPts(T.base, hp.tm, new V3().crossVectors(hp.tm, hp.tq).normalize(), T.L, hp.t));
   return out;
@@ -11960,6 +11960,7 @@ function planHands() {
     else if (kind === 'mitt') S.plan = { kind: 'mitt', hp: MITT_HP() };
     else if (kind === 'guard') S.plan = { kind: 'guard', hp: objectGrip(HD, { W: 0.018, D: 0.018, H: 0.1 }, true, 0.5).hp }; // a fist closed tight inside each glove
     else if ((S.look === 'mic' || S.look === 'trophy' || S.look === 'walkie' || S.look === 'gimbal') && S.source === 'box') { const g = heldStem(P); S.plan = objectGrip(HD, { W: g.w, D: g.w, H: P.H }, true, 0.5 - g.hc / P.H); S.plan.swap = false; } // the fist round the handle or the stem
+    else if (S.look === 'syringe' && S.source === 'box') S.plan = syringePlan(HD, P); // to inject: the barrel between the index and middle fingers, the thumb on the plunger
     else if ((S.look === 'syringe' || S.look === 'hfan' || GRIP_LAYS[S.look]) && S.source === 'box') { const g = (GRIP_LAYS[S.look] || (S.look === 'hfan' ? hfanLay : syringeLay))(P.W, P.D, P.H); S.plan = objectGrip(HD, { W: g.hw, D: g.hd, H: P.H }, true, 0.5 - g.hc / P.H); S.plan.swap = false; if (S.look === 'smoke' && S.style === 'candle') S.plan.candle = true; } // the fist round the barrel, round the fan's foot; a candle lighter's index finger crooked on the trigger
     else if (S.look === 'remote' && S.style !== 'pendant' && S.source === 'box') { S.plan = objectGrip(HD, P, false, 0.5 - 0.47); S.plan.swap = false; S.plan.flash = true; S.plan.palm = true; if (S.plan.hp.t) S.plan.hp.t = [deg(6), deg(10)]; } // a TV or AC remote: the fist low on it, the keys clear above the thumb
     else if (S.look === 'tapegun' && S.source === 'box') { const g = tapegunLay(P.W, P.D, P.H); S.plan = objectGrip(HD, { W: g.hw, D: g.hd, H: P.H }, true, 0.5 - g.hc / P.H); S.plan.swap = false; } // the fist round the pistol grip
@@ -12678,6 +12679,7 @@ const mouthPoint = (P) => P.headCenter.clone().addScaledVector(P.neckDir, -0.32 
 function handToProduct(plan) { // where the held thing sits in the hand: hand frame to product frame
   if (plan.kind !== 'grip') return plan.rel.clone();
   const D3 = plan.dims ? { W: plan.dims.W * S.scale, D: plan.dims.D * S.scale, H: plan.dims.H * S.scale } : dims(), t = plan.palm || drinkware() || (S.source === 'box' && (S.look === 'teddy' || S.look === 'dryer' || (S.look === 'remote' && S.style === 'pendant'))) ? -1 : 1, Yp = new V3(0, 0, -1), Xp = (plan.swap ? new V3(0, -1, 0) : new V3(1, 0, 0)).multiplyScalar(t), Zp = (plan.swap ? new V3(1, 0, 0) : new V3(0, 1, 0)).multiplyScalar(t);
+  if (plan.syr) { Yp.set(0, 1, 0); Xp.set(1, 0, 0); Zp.set(0, 0, 1); } // a syringe lies along the fingers, the needle beyond them
   const M = new THREE.Matrix4().makeBasis(Xp, Yp, Zp).setPosition(plan.off.clone().addScaledVector(Yp, -D3.H / 2).addScaledVector(Zp, D3.D / 2));
   if (plan.lay) M.multiply(new THREE.Matrix4().makeBasis(new V3(0, 1, 0), new V3(0, 0, -1), new V3(-1, 0, 0)).setPosition(-D3.W / 2, D3.H / 2, 0)); // a thing gripped across its length (a power strip): its own frame turned so its length runs up the grip
   if (S.source === 'box' && S.look === 'walkie') M.multiply(new THREE.Matrix4().makeTranslation(0, 0, -D3.D / 2)).multiply(new THREE.Matrix4().makeRotationY(WALKT.r * Math.PI / 2)).multiply(new THREE.Matrix4().makeTranslation(0, 0, D3.D / 2)); // a radio: its side in the palm, so with its front to the face the wrist stays neutral (not turned palm-out)
@@ -12831,6 +12833,7 @@ function placeExtras(pose) {
     const X = new V3(e[0], e[1], e[2]).normalize(), Y = new V3(e[4], e[5], e[6]).normalize(), Z = new V3(e[8], e[9], e[10]).normalize();
     const Yp = Z.clone().negate(), turn = plan.palm || drinkware() || (S.source === 'box' && S.look === 'dryer') ? -1 : 1;
     let Xp = (plan.swap ? Y.clone().negate() : X.clone()).multiplyScalar(turn), Zp = (plan.swap ? X.clone() : Y.clone()).multiplyScalar(turn);
+    if (plan.syr) { Yp.copy(Y); Xp = X.clone(); Zp = Z.clone(); } // a syringe lies along the fingers, the needle beyond them
     if (pose && S.look === 'tumbler' && S.source === 'box') { // its mouthpiece turns to the lips
       const d = human.localToWorld(mouthPoint(pose.P)).sub(hr.localToWorld(plan.off.clone()));
       d.addScaledVector(Yp, -d.dot(Yp));
@@ -19754,22 +19757,38 @@ function castHeadGeo(group) {
 function castGeo(group) { const st = S.style; if (st === 'leg') castLegGeo(group); else if (st === 'head') castHeadGeo(group); else castArmGeo(group); }
 DETAIL.cast = [{ k: 'sling', ko: '팔걸이(목에 걸기)', en: 'Arm sling', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on', show: () => S.style === 'arm' }, { k: 'slingC', ko: '슬링 색상', en: 'Sling colour', opts: [['sky', '하늘', 'Sky blue'], ['char', '차콜', 'Charcoal'], ['navy', '네이비', 'Navy'], ['beige', '베이지', 'Beige']], def: 'sky', show: () => S.style === 'arm' && dv('sling') !== 'off' }, MAT_ROW];
 
-/* a syringe: a clear barrel with printed graduations, a finger flange, the plunger rod and its thumb pad, a needle hub and a capped needle */
-const syringeLay = (W, D, H) => { const b = Math.max(0.008, Math.min(W, D) * 0.64 + 0.002); return { hw: b, hd: b, hc: H * 0.6 }; }; // the fist round the barrel above the flange, as thick as the barrel // the fist round the barrel above the flange
-const SYR_KDS = Object.fromEntries(Object.entries({ syringe1: [6.4, 84.7, 94.8], syringe3: [10.8, 65.1, 74.9], syringe5: [13.7, 73.8, 87], syringe: [17.3, 85.3, 98.5], syringe20: [21.55, 102.4, 115.1], syringe50: [30.9, 120.3, 150] }).map(([k, [od, cyl, tot]]) => [k, { od, cyl, tot, H: tot - cyl + cyl * 0.3 + cyl + 8 + cyl * 0.3 }])); // outside diameter, barrel length, assembled length (plunger in), mm; H as modelled: plunger drawn back 30 %, hub 8 mm, needle cap 30 % of the barrel
+/* a syringe as a real one is made (KD Scientific datasheet: outside diameter, barrel length, assembled length): the thumb pad and the cross-ribbed plunger rod, the rubber stopper with its two ribs, the clear barrel with printed graduations and its finger flange, the shoulder and luer tip, the coloured needle hub and the bare needle with its bevel */
+const SYR_KDS = { syringe1: [6.4, 84.7, 94.8], syringe3: [10.8, 65.1, 74.9], syringe5: [13.7, 73.8, 87], syringe: [17.3, 85.3, 98.5], syringe20: [21.55, 102.4, 115.1], syringe50: [30.9, 120.3, 150] }; // outside diameter, barrel length, assembled length (plunger in), mm
+function syrDims(W, H) { // the parts' sizes at this size, in metres: the plunger drawn back 30 % of the barrel, an 8 mm shoulder and tip, a needle 30 % of the barrel long
+  const sp = SYR_KDS[S.pkey] || SYR_KDS.syringe, [od, cyl, tot] = sp, Hmm = tot - cyl + 0.3 * cyl + cyl + 8 + 0.3 * cyl, u = (x) => (x / 1000) * (H / (Hmm / 1000)), R = W * 0.32;
+  return { u, R, Ri: R - Math.min(u(0.9), R * 0.15), b0: u(tot - 0.7 * cyl), bL: u(cyl), ft: u(2.2), padT: u(2.5), fw: Math.max(R * 4.6, R * 2 + u(11)), fd: R * 2.3 };
+}
+const syringeLay = (W, D, H) => { const b = Math.max(0.008, Math.min(W, D) * 0.64 + 0.002); return { hw: b, hd: b, hc: H * 0.6 }; };
 function syringeGeo(group, W, D, H) {
-  const sp = SYR_KDS[S.pkey], k = sp ? H / sp.H : 1; // a real syringe's barrel (KD Scientific datasheet): the barrel's length, the plunger drawn back a third, a needle cap on top
-  const own = meshIn(group), cz = -D / 2, r = Math.min(W, D) * 0.32, bL = sp ? (sp.cyl / 1000) * k : H * 0.5, b0 = sp ? ((sp.tot - sp.cyl + sp.cyl * 0.3) / 1000) * k : H * 0.28; // the barrel from b0 up
-  own(new THREE.CylinderGeometry(r, r, bL, 24, 1, true).translate(0, b0 + bL / 2, cz), new THREE.MeshPhysicalMaterial({ color: 0xf2f7fa, roughness: 0.05, transmission: 0.8, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false }));
-  own(new THREE.CylinderGeometry(r * 0.9, r * 0.9, bL * 0.45, 20).translate(0, b0 + bL * 0.75, cz), new THREE.MeshStandardMaterial({ color: 0xbfe3f2, roughness: 0.2, transparent: true, opacity: 0.6 })); // the dose in it
-  for (let i = 0; i < 9; i++) own(new THREE.CylinderGeometry(r + 0.0003, r + 0.0003, 0.0006, 24, 1, true, -0.7, 1.4).translate(0, b0 + bL * (0.12 + i * 0.1), cz), darkM()); // graduations
-  own(new RoundedBoxGeometry(r * 5, 0.003, r * 2.6, 2, 0.001).translate(0, b0, cz), mats.foam); // the finger flange
-  own(new THREE.CylinderGeometry(r * 0.88, r * 0.88, 0.004, 20).translate(0, b0 + bL * 0.52, cz), darkM()); // the plunger's rubber stopper
-  own(new THREE.BoxGeometry(r * 0.9, b0 - 0.004 + bL * 0.5, 0.0016).translate(0, (b0 + bL * 0.5) / 2 + 0.002, cz), mats.foam); own(new THREE.BoxGeometry(0.0016, b0 - 0.004 + bL * 0.5, r * 0.9).translate(0, (b0 + bL * 0.5) / 2 + 0.002, cz), mats.foam); // the cross-ribbed rod
-  own(new THREE.CylinderGeometry(r * 1.4, r * 1.4, 0.003, 24).translate(0, 0.0015, cz), mats.foam); // the thumb pad
-  own(new THREE.CylinderGeometry(r * 0.35, r * 0.6, 0.008, 16).translate(0, b0 + bL + 0.004, cz), new THREE.MeshStandardMaterial({ color: 0x3a8fd6, roughness: 0.4 })); // the hub
-  const nl = H - (b0 + bL + 0.008); own(new THREE.CylinderGeometry(r * 0.45, r * 0.55, nl, 16).translate(0, b0 + bL + 0.008 + nl / 2, cz), new THREE.MeshStandardMaterial({ color: 0x3a8fd6, roughness: 0.4, transparent: true, opacity: 0.7 })); // the needle cap
-  own(new THREE.CylinderGeometry(0.0004, 0.0004, nl * 0.9, 6).translate(0, b0 + bL + 0.008 + nl * 0.45, cz), mats.metal);
+  const own = meshIn(group), cz = -D / 2, d = syrDims(W, H), { u, R, Ri, b0, bL, ft, padT } = d, y1 = b0 + bL, ys = b0 + 0.7 * bL, sh = u(6);
+  const clear = new THREE.MeshPhysicalMaterial({ color: 0xf4f8fb, roughness: 0.06, transmission: 0.85, transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false });
+  const clearF = new THREE.MeshPhysicalMaterial({ color: 0xeef4f7, roughness: 0.15, transparent: true, opacity: 0.55, depthWrite: false }), rub = new THREE.MeshStandardMaterial({ color: 0x2b2d31, roughness: 0.7 }), ink = darkM();
+  own(new THREE.CylinderGeometry(R * 1.35, R * 1.35, padT, 28).translate(0, padT / 2, cz), mats.foam); // the thumb pad
+  const rl = ys - sh - padT; own(new THREE.BoxGeometry(Ri * 1.8, rl, u(1.3)).translate(0, padT + rl / 2, cz), mats.foam); own(new THREE.BoxGeometry(u(1.3), rl, Ri * 1.8).translate(0, padT + rl / 2, cz), mats.foam); // the cross-ribbed rod
+  own(new THREE.CylinderGeometry(Ri * 0.85, Ri * 0.85, u(1.2), 20).translate(0, ys - sh - u(0.6), cz), mats.foam); // its head under the stopper
+  own(new THREE.CylinderGeometry(Ri * 0.97, Ri * 0.97, sh, 24).translate(0, ys - sh / 2, cz), rub); for (const k of [0.2, 0.8]) own(new THREE.CylinderGeometry(Ri, Ri, sh * 0.18, 24).translate(0, ys - sh * k, cz), rub); own(new THREE.ConeGeometry(Ri * 0.97, u(1.5), 24).translate(0, ys + u(0.75), cz), rub); // the rubber stopper, two ribs and a pointed face
+  own(new THREE.CylinderGeometry(Ri * 0.96, Ri * 0.96, y1 - ys - u(1.5), 24).translate(0, (ys + u(1.5) + y1) / 2, cz), new THREE.MeshStandardMaterial({ color: 0xd6ecf5, roughness: 0.1, transparent: true, opacity: 0.45, depthWrite: false })); // the dose drawn up
+  own(new THREE.CylinderGeometry(R, R, bL + ft, 32, 1, true).translate(0, b0 - ft + (bL + ft) / 2, cz), clear); own(new THREE.CylinderGeometry(Ri, Ri, bL, 32, 1, true).translate(0, b0 + bL / 2, cz), clear); // the barrel, its wall
+  const fl = new RoundedBoxGeometry(d.fw, ft, d.fd, 3, Math.min(d.fd * 0.48, u(4))); own(fl.translate(0, b0 - ft / 2, cz), clearF); // the finger flange across the two fingers
+  for (let i = 0; i <= 10; i++) { const y = y1 - u(1) - (bL - u(4)) * (i / 10), long = i % 5 === 0; own(new THREE.CylinderGeometry(R + 0.0002, R + 0.0002, u(0.35), 32, 1, true, -(long ? 0.55 : 0.32), long ? 1.1 : 0.64).translate(0, y, cz), ink); } // printed graduations, every fifth longer
+  own(new THREE.CylinderGeometry(R * 0.36, R, u(2.5), 32, 1, true).translate(0, y1 + u(1.25), cz), clear); own(new THREE.CircleGeometry(R * 0.36, 24).rotateX(-Math.PI / 2).translate(0, y1 + u(2.5), cz), clearF); // the shoulder
+  const tr = Math.max(u(1.9), R * 0.22); own(new THREE.CylinderGeometry(tr * 0.85, tr, u(5.5), 16).translate(0, y1 + u(2.5) + u(2.75), cz), clearF); // the luer tip
+  const hub = new THREE.MeshStandardMaterial({ color: 0x3a8fd6, roughness: 0.35, transparent: true, opacity: 0.85 }), hb = y1 + u(3.5), hr = Math.max(u(3.4), tr * 1.6);
+  own(new THREE.CylinderGeometry(hr * 0.8, hr, u(6), 8).translate(0, hb + u(3), cz), hub); own(new THREE.CylinderGeometry(u(0.9), hr * 0.8, u(2.5), 12).translate(0, hb + u(7.25), cz), hub); // the needle hub (its colour the gauge's), eight-sided for the fingers
+  const n0 = hb + u(8.5), nl = H - n0, nr = Math.max(u(0.25), 0.00022); own(new THREE.CylinderGeometry(nr, nr, nl - u(1.6), 8).translate(0, n0 + (nl - u(1.6)) / 2, cz), mats.metal); own(new THREE.ConeGeometry(nr, u(1.6), 8).translate(0, H - u(0.8), cz), mats.metal); // the bare needle and its bevelled point
+}
+/* how a syringe is held to inject: the barrel between the index and middle fingers, the flange resting on them, the thumb under the plunger's pad to push it */
+function syringePlan(HD, P) {
+  const d = syrDims(P.W, P.H), F0 = HD.fingers[0], F1 = HD.fingers[1], a1 = deg(68), s = 0.55 * F0.L[0], xa = Math.max(s * Math.sin(a1), HD.palmT / 2 + d.R * 1.35 + 0.004), yc = (F0.y + F1.y) / 2 + s * Math.cos(a1), r0 = Math.max(F0.r[0], F1.r[0]);
+  const need = 2 * (d.R + r0) + 0.0016, extra = Math.max(0, need - Math.abs(F1.z - F0.z)) / 2, sg = Math.asin(Math.min(0.55, extra / xa)), si = F0.z < F1.z ? 1 : -1, za = (F0.z + F1.z) / 2;
+  const f = [[a1, deg(62), deg(30)], [a1, deg(66), deg(32)], [deg(84), deg(96), deg(60)], [deg(86), deg(98), deg(62)]], sp = [-si * sg, si * sg, si * sg * 0.9, si * sg * 0.8];
+  const y0 = yc - r0 - 0.0005 - d.b0, T = HD.thumb, tip = new V3(xa, y0 - T.r[1] * 0.85, za), th = thumbIK(HD, tip, new V3(0.3, -0.4, -1).normalize());
+  return { kind: 'grip', hp: { f, sp, tm: th.tm, tq: th.tq, t: th.t }, off: new V3(xa, y0 + P.H / 2, za), swap: false, syr: true };
 }
 DETAIL.syringe = [];
 

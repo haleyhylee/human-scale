@@ -7025,6 +7025,7 @@ function planHands() {
     else if (kind === 'mitt') S.plan = { kind: 'mitt', hp: MITT_HP() };
     else if (kind === 'guard') S.plan = { kind: 'guard', hp: objectGrip(HD, { W: 0.018, D: 0.018, H: 0.1 }, true, 0.5).hp }; // a fist closed tight inside each glove
     else if ((S.look === 'mic' || S.look === 'trophy' || S.look === 'walkie' || S.look === 'gimbal') && S.source === 'box') { const g = heldStem(P); S.plan = objectGrip(HD, { W: g.w, D: g.w, H: P.H }, true, 0.5 - g.hc / P.H); S.plan.swap = false; } // the fist round the handle or the stem
+    else if (S.look === 'syringe' && S.source === 'box') S.plan = syringePlan(HD, P); // to inject: the barrel between the index and middle fingers, the thumb on the plunger
     else if ((S.look === 'syringe' || S.look === 'hfan' || GRIP_LAYS[S.look]) && S.source === 'box') { const g = (GRIP_LAYS[S.look] || (S.look === 'hfan' ? hfanLay : syringeLay))(P.W, P.D, P.H); S.plan = objectGrip(HD, { W: g.hw, D: g.hd, H: P.H }, true, 0.5 - g.hc / P.H); S.plan.swap = false; if (S.look === 'smoke' && S.style === 'candle') S.plan.candle = true; } // the fist round the barrel, round the fan's foot; a candle lighter's index finger crooked on the trigger
     else if (S.look === 'remote' && S.style !== 'pendant' && S.source === 'box') { S.plan = objectGrip(HD, P, false, 0.5 - 0.47); S.plan.swap = false; S.plan.flash = true; S.plan.palm = true; if (S.plan.hp.t) S.plan.hp.t = [deg(6), deg(10)]; } // a TV or AC remote: the fist low on it, the keys clear above the thumb
     else if (S.look === 'tapegun' && S.source === 'box') { const g = tapegunLay(P.W, P.D, P.H); S.plan = objectGrip(HD, { W: g.hw, D: g.hd, H: P.H }, true, 0.5 - g.hc / P.H); S.plan.swap = false; } // the fist round the pistol grip
@@ -7743,6 +7744,7 @@ const mouthPoint = (P) => P.headCenter.clone().addScaledVector(P.neckDir, -0.32 
 function handToProduct(plan) { // where the held thing sits in the hand: hand frame to product frame
   if (plan.kind !== 'grip') return plan.rel.clone();
   const D3 = plan.dims ? { W: plan.dims.W * S.scale, D: plan.dims.D * S.scale, H: plan.dims.H * S.scale } : dims(), t = plan.palm || drinkware() || (S.source === 'box' && (S.look === 'teddy' || S.look === 'dryer' || (S.look === 'remote' && S.style === 'pendant'))) ? -1 : 1, Yp = new V3(0, 0, -1), Xp = (plan.swap ? new V3(0, -1, 0) : new V3(1, 0, 0)).multiplyScalar(t), Zp = (plan.swap ? new V3(1, 0, 0) : new V3(0, 1, 0)).multiplyScalar(t);
+  if (plan.syr) { Yp.set(0, 1, 0); Xp.set(1, 0, 0); Zp.set(0, 0, 1); } // a syringe lies along the fingers, the needle beyond them
   const M = new THREE.Matrix4().makeBasis(Xp, Yp, Zp).setPosition(plan.off.clone().addScaledVector(Yp, -D3.H / 2).addScaledVector(Zp, D3.D / 2));
   if (plan.lay) M.multiply(new THREE.Matrix4().makeBasis(new V3(0, 1, 0), new V3(0, 0, -1), new V3(-1, 0, 0)).setPosition(-D3.W / 2, D3.H / 2, 0)); // a thing gripped across its length (a power strip): its own frame turned so its length runs up the grip
   if (S.source === 'box' && S.look === 'walkie') M.multiply(new THREE.Matrix4().makeTranslation(0, 0, -D3.D / 2)).multiply(new THREE.Matrix4().makeRotationY(WALKT.r * Math.PI / 2)).multiply(new THREE.Matrix4().makeTranslation(0, 0, D3.D / 2)); // a radio: its side in the palm, so with its front to the face the wrist stays neutral (not turned palm-out)
@@ -7896,6 +7898,7 @@ function placeExtras(pose) {
     const X = new V3(e[0], e[1], e[2]).normalize(), Y = new V3(e[4], e[5], e[6]).normalize(), Z = new V3(e[8], e[9], e[10]).normalize();
     const Yp = Z.clone().negate(), turn = plan.palm || drinkware() || (S.source === 'box' && S.look === 'dryer') ? -1 : 1;
     let Xp = (plan.swap ? Y.clone().negate() : X.clone()).multiplyScalar(turn), Zp = (plan.swap ? X.clone() : Y.clone()).multiplyScalar(turn);
+    if (plan.syr) { Yp.copy(Y); Xp = X.clone(); Zp = Z.clone(); } // a syringe lies along the fingers, the needle beyond them
     if (pose && S.look === 'tumbler' && S.source === 'box') { // its mouthpiece turns to the lips
       const d = human.localToWorld(mouthPoint(pose.P)).sub(hr.localToWorld(plan.off.clone()));
       d.addScaledVector(Yp, -d.dot(Yp));

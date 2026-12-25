@@ -55,22 +55,38 @@ function castHeadGeo(group) {
 function castGeo(group) { const st = S.style; if (st === 'leg') castLegGeo(group); else if (st === 'head') castHeadGeo(group); else castArmGeo(group); }
 DETAIL.cast = [{ k: 'sling', ko: '팔걸이(목에 걸기)', en: 'Arm sling', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on', show: () => S.style === 'arm' }, { k: 'slingC', ko: '슬링 색상', en: 'Sling colour', opts: [['sky', '하늘', 'Sky blue'], ['char', '차콜', 'Charcoal'], ['navy', '네이비', 'Navy'], ['beige', '베이지', 'Beige']], def: 'sky', show: () => S.style === 'arm' && dv('sling') !== 'off' }, MAT_ROW];
 
-/* a syringe: a clear barrel with printed graduations, a finger flange, the plunger rod and its thumb pad, a needle hub and a capped needle */
-const syringeLay = (W, D, H) => { const b = Math.max(0.008, Math.min(W, D) * 0.64 + 0.002); return { hw: b, hd: b, hc: H * 0.6 }; }; // the fist round the barrel above the flange, as thick as the barrel // the fist round the barrel above the flange
-const SYR_KDS = Object.fromEntries(Object.entries({ syringe1: [6.4, 84.7, 94.8], syringe3: [10.8, 65.1, 74.9], syringe5: [13.7, 73.8, 87], syringe: [17.3, 85.3, 98.5], syringe20: [21.55, 102.4, 115.1], syringe50: [30.9, 120.3, 150] }).map(([k, [od, cyl, tot]]) => [k, { od, cyl, tot, H: tot - cyl + cyl * 0.3 + cyl + 8 + cyl * 0.3 }])); // outside diameter, barrel length, assembled length (plunger in), mm; H as modelled: plunger drawn back 30 %, hub 8 mm, needle cap 30 % of the barrel
+/* a syringe as a real one is made (KD Scientific datasheet: outside diameter, barrel length, assembled length): the thumb pad and the cross-ribbed plunger rod, the rubber stopper with its two ribs, the clear barrel with printed graduations and its finger flange, the shoulder and luer tip, the coloured needle hub and the bare needle with its bevel */
+const SYR_KDS = { syringe1: [6.4, 84.7, 94.8], syringe3: [10.8, 65.1, 74.9], syringe5: [13.7, 73.8, 87], syringe: [17.3, 85.3, 98.5], syringe20: [21.55, 102.4, 115.1], syringe50: [30.9, 120.3, 150] }; // outside diameter, barrel length, assembled length (plunger in), mm
+function syrDims(W, H) { // the parts' sizes at this size, in metres: the plunger drawn back 30 % of the barrel, an 8 mm shoulder and tip, a needle 30 % of the barrel long
+  const sp = SYR_KDS[S.pkey] || SYR_KDS.syringe, [od, cyl, tot] = sp, Hmm = tot - cyl + 0.3 * cyl + cyl + 8 + 0.3 * cyl, u = (x) => (x / 1000) * (H / (Hmm / 1000)), R = W * 0.32;
+  return { u, R, Ri: R - Math.min(u(0.9), R * 0.15), b0: u(tot - 0.7 * cyl), bL: u(cyl), ft: u(2.2), padT: u(2.5), fw: Math.max(R * 4.6, R * 2 + u(11)), fd: R * 2.3 };
+}
+const syringeLay = (W, D, H) => { const b = Math.max(0.008, Math.min(W, D) * 0.64 + 0.002); return { hw: b, hd: b, hc: H * 0.6 }; };
 function syringeGeo(group, W, D, H) {
-  const sp = SYR_KDS[S.pkey], k = sp ? H / sp.H : 1; // a real syringe's barrel (KD Scientific datasheet): the barrel's length, the plunger drawn back a third, a needle cap on top
-  const own = meshIn(group), cz = -D / 2, r = Math.min(W, D) * 0.32, bL = sp ? (sp.cyl / 1000) * k : H * 0.5, b0 = sp ? ((sp.tot - sp.cyl + sp.cyl * 0.3) / 1000) * k : H * 0.28; // the barrel from b0 up
-  own(new THREE.CylinderGeometry(r, r, bL, 24, 1, true).translate(0, b0 + bL / 2, cz), new THREE.MeshPhysicalMaterial({ color: 0xf2f7fa, roughness: 0.05, transmission: 0.8, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false }));
-  own(new THREE.CylinderGeometry(r * 0.9, r * 0.9, bL * 0.45, 20).translate(0, b0 + bL * 0.75, cz), new THREE.MeshStandardMaterial({ color: 0xbfe3f2, roughness: 0.2, transparent: true, opacity: 0.6 })); // the dose in it
-  for (let i = 0; i < 9; i++) own(new THREE.CylinderGeometry(r + 0.0003, r + 0.0003, 0.0006, 24, 1, true, -0.7, 1.4).translate(0, b0 + bL * (0.12 + i * 0.1), cz), darkM()); // graduations
-  own(new RoundedBoxGeometry(r * 5, 0.003, r * 2.6, 2, 0.001).translate(0, b0, cz), mats.foam); // the finger flange
-  own(new THREE.CylinderGeometry(r * 0.88, r * 0.88, 0.004, 20).translate(0, b0 + bL * 0.52, cz), darkM()); // the plunger's rubber stopper
-  own(new THREE.BoxGeometry(r * 0.9, b0 - 0.004 + bL * 0.5, 0.0016).translate(0, (b0 + bL * 0.5) / 2 + 0.002, cz), mats.foam); own(new THREE.BoxGeometry(0.0016, b0 - 0.004 + bL * 0.5, r * 0.9).translate(0, (b0 + bL * 0.5) / 2 + 0.002, cz), mats.foam); // the cross-ribbed rod
-  own(new THREE.CylinderGeometry(r * 1.4, r * 1.4, 0.003, 24).translate(0, 0.0015, cz), mats.foam); // the thumb pad
-  own(new THREE.CylinderGeometry(r * 0.35, r * 0.6, 0.008, 16).translate(0, b0 + bL + 0.004, cz), new THREE.MeshStandardMaterial({ color: 0x3a8fd6, roughness: 0.4 })); // the hub
-  const nl = H - (b0 + bL + 0.008); own(new THREE.CylinderGeometry(r * 0.45, r * 0.55, nl, 16).translate(0, b0 + bL + 0.008 + nl / 2, cz), new THREE.MeshStandardMaterial({ color: 0x3a8fd6, roughness: 0.4, transparent: true, opacity: 0.7 })); // the needle cap
-  own(new THREE.CylinderGeometry(0.0004, 0.0004, nl * 0.9, 6).translate(0, b0 + bL + 0.008 + nl * 0.45, cz), mats.metal);
+  const own = meshIn(group), cz = -D / 2, d = syrDims(W, H), { u, R, Ri, b0, bL, ft, padT } = d, y1 = b0 + bL, ys = b0 + 0.7 * bL, sh = u(6);
+  const clear = new THREE.MeshPhysicalMaterial({ color: 0xf4f8fb, roughness: 0.06, transmission: 0.85, transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false });
+  const clearF = new THREE.MeshPhysicalMaterial({ color: 0xeef4f7, roughness: 0.15, transparent: true, opacity: 0.55, depthWrite: false }), rub = new THREE.MeshStandardMaterial({ color: 0x2b2d31, roughness: 0.7 }), ink = darkM();
+  own(new THREE.CylinderGeometry(R * 1.35, R * 1.35, padT, 28).translate(0, padT / 2, cz), mats.foam); // the thumb pad
+  const rl = ys - sh - padT; own(new THREE.BoxGeometry(Ri * 1.8, rl, u(1.3)).translate(0, padT + rl / 2, cz), mats.foam); own(new THREE.BoxGeometry(u(1.3), rl, Ri * 1.8).translate(0, padT + rl / 2, cz), mats.foam); // the cross-ribbed rod
+  own(new THREE.CylinderGeometry(Ri * 0.85, Ri * 0.85, u(1.2), 20).translate(0, ys - sh - u(0.6), cz), mats.foam); // its head under the stopper
+  own(new THREE.CylinderGeometry(Ri * 0.97, Ri * 0.97, sh, 24).translate(0, ys - sh / 2, cz), rub); for (const k of [0.2, 0.8]) own(new THREE.CylinderGeometry(Ri, Ri, sh * 0.18, 24).translate(0, ys - sh * k, cz), rub); own(new THREE.ConeGeometry(Ri * 0.97, u(1.5), 24).translate(0, ys + u(0.75), cz), rub); // the rubber stopper, two ribs and a pointed face
+  own(new THREE.CylinderGeometry(Ri * 0.96, Ri * 0.96, y1 - ys - u(1.5), 24).translate(0, (ys + u(1.5) + y1) / 2, cz), new THREE.MeshStandardMaterial({ color: 0xd6ecf5, roughness: 0.1, transparent: true, opacity: 0.45, depthWrite: false })); // the dose drawn up
+  own(new THREE.CylinderGeometry(R, R, bL + ft, 32, 1, true).translate(0, b0 - ft + (bL + ft) / 2, cz), clear); own(new THREE.CylinderGeometry(Ri, Ri, bL, 32, 1, true).translate(0, b0 + bL / 2, cz), clear); // the barrel, its wall
+  const fl = new RoundedBoxGeometry(d.fw, ft, d.fd, 3, Math.min(d.fd * 0.48, u(4))); own(fl.translate(0, b0 - ft / 2, cz), clearF); // the finger flange across the two fingers
+  for (let i = 0; i <= 10; i++) { const y = y1 - u(1) - (bL - u(4)) * (i / 10), long = i % 5 === 0; own(new THREE.CylinderGeometry(R + 0.0002, R + 0.0002, u(0.35), 32, 1, true, -(long ? 0.55 : 0.32), long ? 1.1 : 0.64).translate(0, y, cz), ink); } // printed graduations, every fifth longer
+  own(new THREE.CylinderGeometry(R * 0.36, R, u(2.5), 32, 1, true).translate(0, y1 + u(1.25), cz), clear); own(new THREE.CircleGeometry(R * 0.36, 24).rotateX(-Math.PI / 2).translate(0, y1 + u(2.5), cz), clearF); // the shoulder
+  const tr = Math.max(u(1.9), R * 0.22); own(new THREE.CylinderGeometry(tr * 0.85, tr, u(5.5), 16).translate(0, y1 + u(2.5) + u(2.75), cz), clearF); // the luer tip
+  const hub = new THREE.MeshStandardMaterial({ color: 0x3a8fd6, roughness: 0.35, transparent: true, opacity: 0.85 }), hb = y1 + u(3.5), hr = Math.max(u(3.4), tr * 1.6);
+  own(new THREE.CylinderGeometry(hr * 0.8, hr, u(6), 8).translate(0, hb + u(3), cz), hub); own(new THREE.CylinderGeometry(u(0.9), hr * 0.8, u(2.5), 12).translate(0, hb + u(7.25), cz), hub); // the needle hub (its colour the gauge's), eight-sided for the fingers
+  const n0 = hb + u(8.5), nl = H - n0, nr = Math.max(u(0.25), 0.00022); own(new THREE.CylinderGeometry(nr, nr, nl - u(1.6), 8).translate(0, n0 + (nl - u(1.6)) / 2, cz), mats.metal); own(new THREE.ConeGeometry(nr, u(1.6), 8).translate(0, H - u(0.8), cz), mats.metal); // the bare needle and its bevelled point
+}
+/* how a syringe is held to inject: the barrel between the index and middle fingers, the flange resting on them, the thumb under the plunger's pad to push it */
+function syringePlan(HD, P) {
+  const d = syrDims(P.W, P.H), F0 = HD.fingers[0], F1 = HD.fingers[1], a1 = deg(68), s = 0.55 * F0.L[0], xa = Math.max(s * Math.sin(a1), HD.palmT / 2 + d.R * 1.35 + 0.004), yc = (F0.y + F1.y) / 2 + s * Math.cos(a1), r0 = Math.max(F0.r[0], F1.r[0]);
+  const need = 2 * (d.R + r0) + 0.0016, extra = Math.max(0, need - Math.abs(F1.z - F0.z)) / 2, sg = Math.asin(Math.min(0.55, extra / xa)), si = F0.z < F1.z ? 1 : -1, za = (F0.z + F1.z) / 2;
+  const f = [[a1, deg(62), deg(30)], [a1, deg(66), deg(32)], [deg(84), deg(96), deg(60)], [deg(86), deg(98), deg(62)]], sp = [-si * sg, si * sg, si * sg * 0.9, si * sg * 0.8];
+  const y0 = yc - r0 - 0.0005 - d.b0, T = HD.thumb, tip = new V3(xa, y0 - T.r[1] * 0.85, za), th = thumbIK(HD, tip, new V3(0.3, -0.4, -1).normalize());
+  return { kind: 'grip', hp: { f, sp, tm: th.tm, tq: th.tq, t: th.t }, off: new V3(xa, y0 + P.H / 2, za), swap: false, syr: true };
 }
 DETAIL.syringe = [];
 
