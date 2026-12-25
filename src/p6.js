@@ -59,7 +59,7 @@ function buildChips() {
     g.append(t, row);
     return g;
   }));
-  $('pCats').replaceChildren(...PRESET_GROUPS.map(([[ko, en], keys], gi) => { const b = document.createElement('button'), c = document.createElement('small'); b.type = 'button'; b.dataset.pg = gi; b.append(L(ko, en)); c.textContent = keys.length; b.append(c); b.addEventListener('click', () => { railG = gi; collapsedGroups.delete(gi); const g = $('presetChips').querySelector(`.pgroup[data-pg="${gi}"]`); if (g) { g.classList.remove('collapsed'); g.querySelector('.gname').setAttribute('aria-expanded', 'true'); } if ($('presetQ').value) { $('presetQ').value = ''; presetSearch(); } syncRail(); $('pBrowse').scrollIntoView({ block: 'nearest' }); }); return b; }));
+  $('pCats').replaceChildren((() => { const b = document.createElement('button'), c = document.createElement('small'); b.type = 'button'; b.dataset.pg = -1; b.append(L('전체', 'All')); c.textContent = PRESET_GROUPS.reduce((a, [, k]) => a + k.length, 0); b.append(c); b.addEventListener('click', () => { railG = -1; if ($('presetQ').value) { $('presetQ').value = ''; presetSearch(); } syncRail(); $('pBrowse').scrollIntoView({ block: 'nearest' }); }); return b; })(), ...PRESET_GROUPS.map(([[ko, en], keys], gi) => { const b = document.createElement('button'), c = document.createElement('small'); b.type = 'button'; b.dataset.pg = gi; b.append(L(ko, en)); c.textContent = keys.length; b.append(c); b.addEventListener('click', () => { railG = gi; collapsedGroups.delete(gi); const g = $('presetChips').querySelector(`.pgroup[data-pg="${gi}"]`); if (g) { g.classList.remove('collapsed'); g.querySelector('.gname').setAttribute('aria-expanded', 'true'); } if ($('presetQ').value) { $('presetQ').value = ''; presetSearch(); } syncRail(); $('pBrowse').scrollIntoView({ block: 'nearest' }); }); return b; }));
   { const gi = S.source === 'box' && S.pkey ? groupOf(S.pkey) : -1; if (gi >= 0) railG = gi; }
   { const n = PRESET_GROUPS.reduce((a, [, keys]) => a + keys.length, 0); $('presetCount').textContent = L(`예시 제품 ${n}개`, `${n} Examples`); }
   syncGrpToggle(); syncChipView(); syncRail(); if ($('presetQ').value) presetSearch();
@@ -91,7 +91,7 @@ function syncRail() { // categories down the left, one category's products at a 
   const on = railOn; $('pBrowse').classList.toggle('on', on); $('presetChips').classList.toggle('rail', on);
   if (on) $('presetChips').classList.add('pics'); else $('presetChips').classList.toggle('pics', chipPics);
   if (on) try { for (const im of $('presetChips').querySelectorAll('img.cth:not([src])')) { const src = THUMB(im.dataset.k); if (src) im.src = src; } } catch {}
-  for (const g of $('presetChips').querySelectorAll('.pgroup')) g.classList.toggle('railhide', +g.dataset.pg !== railG);
+  for (const g of $('presetChips').querySelectorAll('.pgroup')) g.classList.toggle('railhide', railG >= 0 && +g.dataset.pg !== railG); // 'All' (-1) shows every category
   for (const b of $('pCats').querySelectorAll('button')) b.setAttribute('aria-current', String(+b.dataset.pg === railG));
   $('chipView').classList.toggle('railoff', on); $('grpToggle').classList.toggle('railoff', on); // pictures and open/shut do nothing while one category shows at a time: put away
   const b = $('railView'), t = on ? L('전체 목록으로 보기', 'Show the whole list') : L('카테고리별로 보기', 'Browse by category');
