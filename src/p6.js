@@ -1064,13 +1064,14 @@ const foldSecs = ['tab-person', 'tab-set'].map((id) => $(id));
 const foldFields = (sec) => [...sec.querySelectorAll(':scope > .field')].filter(foldTitle);
 function syncFold() {
   for (const sec of foldSecs) { let any = false, all = true;
-    for (const f of foldFields(sec)) { const t = foldTitle(f), on = FOLD.has(foldKey(f)); t.classList.add('ftl'); if (!t.querySelector('button,input,select,a[href],[tabindex]')) { t.tabIndex = 0; t.setAttribute('role', 'button'); } else { t.removeAttribute('tabindex'); t.removeAttribute('role'); } t.setAttribute('aria-expanded', String(!on)); f.classList.toggle('fold', on); if (!f.hidden) { any = any || on; all = all && on; } }
+    for (const f of foldFields(sec)) { const t = foldTitle(f), on = FOLD.has(foldKey(f)); t.classList.add('ftl'); let k = t.querySelector(':scope > .ftlk'); if (!t.querySelector('button:not(.ftlk),input,select,a[href],[tabindex]:not(.ftlk)')) { t.tabIndex = 0; t.setAttribute('role', 'button'); t.setAttribute('aria-expanded', String(!on)); if (k) k.remove(); } else { t.removeAttribute('tabindex'); t.removeAttribute('role'); t.removeAttribute('aria-expanded'); if (!k) { k = document.createElement('button'); k.type = 'button'; k.className = 'ftlk'; t.prepend(k); } const nm = (t.querySelector('.lab, span, b') || t).textContent.trim().slice(0, 30); k.textContent = (on ? L('펼치기', 'Expand') : L('접기', 'Collapse')) + ' · ' + nm; k.setAttribute('aria-expanded', String(!on)); } /* a title that holds its own controls gets a small fold button of its own, seen when it has the keyboard focus */ f.classList.toggle('fold', on); if (!f.hidden) { any = any || on; all = all && on; } }
     const b = sec.querySelector('.foldall'), shut = all && foldFields(sec).some((f) => !f.hidden); b.setAttribute('aria-pressed', String(shut)); const t = shut ? L('전체 펼치기', 'Expand all') : L('전체 접기', 'Collapse all'); b.innerHTML = `<span class="gtl">${t}</span><svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="${shut ? 'M7.5 9L12 4.5 16.5 9M7.5 15l4.5 4.5 4.5-4.5' : 'M7.5 4.5L12 9l4.5-4.5M7.5 19.5L12 15l4.5 4.5'}"/></svg>`; b.setAttribute('aria-label', t); b.title = t; } // the words and chevrons of the product picker's collapse-all
   try { localStorage.setItem('hs-fold', JSON.stringify([...FOLD])); } catch {}
 }
 for (const sec of foldSecs) {
   sec.addEventListener('click', (e) => {
     const fa = e.target.closest('.foldall'); if (fa) { const fs = foldFields(sec), shut = fa.getAttribute('aria-pressed') === 'true'; for (const f of fs) FOLD[shut ? 'delete' : 'add'](foldKey(f)); syncFold(); return; }
+    const kb = e.target.closest('.ftlk'); if (kb) { const k = foldKey(kb.parentElement.parentElement); FOLD.has(k) ? FOLD.delete(k) : FOLD.add(k); syncFold(); kb.focus(); return; }
     const t = e.target.closest('.ftl'); if (!t || t.parentElement.parentElement !== sec) return;
     if (e.target.closest('button, input, select, textarea, a, .seg, output, [role="group"]')) return; // the title's own controls still work
     e.preventDefault(); const k = foldKey(t.parentElement); FOLD.has(k) ? FOLD.delete(k) : FOLD.add(k); syncFold();

@@ -77,9 +77,9 @@ APP.dataset.mtab = 'prod';
   window.matchMedia('(max-width: 860px)').addEventListener('change', place); place();
   /* the product list covers the whole phone screen, so while it is open the search box goes with it, at its top */
   const inList = (focus) => { if ($('popProduct').hidden) return; const ex = $('scenEx'), phone = window.matchMedia('(max-width: 860px)').matches;
-    const bd = $('popProduct').querySelector('.popbd'); if (srch.parentNode !== bd) { bd.prepend(srch); if (ex) srch.after(ex); if (phone && focus === true) $('presetQ').focus({ preventScroll: true }); } }; /* on a phone and a desktop alike: the search box at the top of the list, its example words right under it */ /* the product list always carries the search box, right above its example words */
+    const bd = $('popProduct').querySelector('.popbd'); if (srch.parentNode !== bd) { bd.prepend(srch); if (ex) srch.after(ex); if (focus === true) $('presetQ').focus({ preventScroll: true }); } }; /* on a phone and a desktop alike: the search box at the top of the list, its example words right under it */ /* the product list always carries the search box, right above its example words */
   new MutationObserver(() => requestAnimationFrame(inList)).observe($('popProduct'), { attributes: true, attributeFilter: ['hidden'] });
-  $('presetQ').addEventListener('focus', () => requestAnimationFrame(() => inList(true)));
+  $('presetQ').addEventListener('focus', () => { if (!qHold) requestAnimationFrame(() => inList(true)); });
   $('presetQBtn').addEventListener('click', () => requestAnimationFrame(() => inList(true)));
   new MutationObserver(() => { if ($('pops').hidden) place(); }).observe($('pops'), { attributes: true, attributeFilter: ['hidden'] });
 }
@@ -132,6 +132,7 @@ function openPop(k) {
   }
   if (document.activeElement !== $('presetQ')) requestAnimationFrame(() => $(POPS[k]).querySelector('.pclose').focus({ preventScroll: true }));
 }
+let qHold = false; // the search taking the focus back after Esc does not open the list again
 function closePop() {
   $('ckFloat').hidden = true; if (!popOpen) return;
   $(POPS[popOpen]).hidden = true; $('pops').hidden = true; popOpen = null;
@@ -139,12 +140,18 @@ function closePop() {
   if (b && b !== $('presetQ') && b.focus && document.contains(b)) b.focus({ preventScroll: true });
 }
 for (const b of document.querySelectorAll('.pclose')) b.addEventListener('click', closePop);
+document.addEventListener('keydown', (e) => { // Tab stays inside an open list or window, as a dialog should
+  if (e.key !== 'Tab' || !popOpen) return; const pop = $(POPS[popOpen]); if (!pop || pop.hidden) return;
+  const fs = [...pop.querySelectorAll('button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])')].filter((x) => !x.disabled && x.getClientRects().length && !x.closest('[hidden]'));
+  if (!fs.length) return; const a = fs[0], z = fs[fs.length - 1], at = document.activeElement;
+  if (!pop.contains(at)) { e.preventDefault(); (e.shiftKey ? z : a).focus(); } else if (e.shiftKey && at === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && at === z) { e.preventDefault(); a.focus(); }
+});
 $('pops').addEventListener('pointerdown', (e) => { if (e.target === $('pops')) closePop(); });
-document.addEventListener('keydown', (e) => { if (e.key !== 'Escape' || !popOpen || !$('colPop').hidden || !$('welcome').hidden) return; closePop(); if (document.activeElement === $('presetQ')) $('presetQ').blur(); });
+document.addEventListener('keydown', (e) => { if (e.key !== 'Escape' || !popOpen || !$('colPop').hidden || !$('welcome').hidden) return; const q = document.activeElement === $('presetQ'); closePop(); if (q) { $('presetQ').blur(); qHold = true; requestAnimationFrame(() => requestAnimationFrame(() => { $('presetQ').focus({ preventScroll: true }); qHold = false; })); } }); // Esc in the search closes the list and leaves the keyboard on the search in the bar
 
 /* products: the list opens over the view; a pick closes it */
 for (const id of ['toProducts', 'prodCard']) $(id).addEventListener('click', () => openPop('product'));
-$('presetQ').addEventListener('focus', () => openPop('product'));
+$('presetQ').addEventListener('focus', () => { if (!qHold) openPop('product'); });
 $('presetQ').addEventListener('input', () => openPop('product'));
 $('presetChips').addEventListener('click', (e) => { if (e.target.closest('.chips > .chip')) { $('paneR').scrollTop = 0; setTimeout(() => { const vf = $('variantField'); if (vf.hidden) closePop(); else requestAnimationFrame(() => { const bd = vf.closest('.popbd'); if (!bd) return; const over = vf.getBoundingClientRect().bottom - bd.getBoundingClientRect().bottom + 28; if (over > 0) bd.scrollBy({ top: over, behavior: 'smooth' }); }); }, 0); } }); // one that comes in sizes (paper: A4, A3 …): the list stays open for the size
 $('variantSeg').addEventListener('click', (e) => { if (e.target.closest('[data-size]')) setTimeout(closePop, 0); }); // the size picked: done
