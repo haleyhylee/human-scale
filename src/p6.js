@@ -33,7 +33,7 @@ function applyPreset(k) {
   cmpPlace(); // sizes side by side: a held one stays set down
   refresh({ rebuild: true, refit: true });
 }
-let railOn = (() => { try { return localStorage.getItem('hs-chip-rail') !== '0'; } catch { return true; } })(), railG = 0;
+let railOn = true, railG = 0; // the categories on top are the way to browse: the old whole-list switch is gone
 const collapsedGroups = new Set(); // groups folded shut in this visit (none at the start)
 function buildChips() {
   $('personaChips').replaceChildren(...ORDER.map((k) => {
@@ -99,6 +99,8 @@ function syncRail() { // categories down the left, one category's products at a 
   b.setAttribute('aria-label', t); b.title = t; b.setAttribute('aria-pressed', String(on));
 }
 { const ps = document.querySelector('#popProduct .pstick'), upd = () => { if (!ps) return; const pb = $('pBrowse'), sc = pb.closest('.popbd') || ps.parentElement, h = ps.offsetHeight + (parseFloat(getComputedStyle(ps).top) || 0); pb.style.setProperty('--pstick-h', `${h}px`); if (sc && sc.clientHeight) pb.style.setProperty('--pcats-h', `${Math.max(240, sc.clientHeight - h - 34)}px`); }; if (ps && window.ResizeObserver) { const ro = new ResizeObserver(upd); ro.observe(ps); const sc = $('pBrowse').closest('.popbd'); if (sc) ro.observe(sc); } } // the categories stay just under the search while the products scroll
+for (const [id, d] of [['pcatPrev', -1], ['pcatNext', 1]]) $(id).addEventListener('click', () => { // « » step through the categories, < > through the products
+  const bs = [...$('pCats').querySelectorAll('button')], i = bs.findIndex((b) => +b.dataset.pg === railG); bs[(i + d + bs.length) % bs.length].click(); });
 $('railView').addEventListener('click', () => { railOn = !railOn; try { localStorage.setItem('hs-chip-rail', railOn ? '1' : '0'); } catch {} if (!railOn) syncChipView(); syncRail(); });
 $('chipView').addEventListener('click', () => { chipPics = !chipPics; try { localStorage.setItem('hs-chip-pics', chipPics ? '1' : '0'); } catch {} syncChipView(); });
 function syncGrpToggle() { // an icon: two chevrons closing in to shut every category, opening out to open them
