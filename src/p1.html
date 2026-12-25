@@ -579,12 +579,14 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 .bgpop input.bghex { flex: 0 0 76px; width: 76px; }
 .bgbtn i.clear { background: repeating-conic-gradient(#d6d6d6 0 25%, #ffffff 0 50%) 0 0 / 8px 8px; } /* no background: the usual see-through checks */
 .bgbtn:hover i { border-color: var(--ink); }
-.camblk .lens { height: 16px; border: 0; background: none; overflow: visible; gap: 6px; align-items: center; margin-right: 5px; } /* the mm ends where the BG square and the Render ball end */
+.camblk .lens { height: 16px; border: 0; background: none; overflow: visible; gap: 3px; align-items: center; margin-right: 5px; } /* the mm ends where the BG square and the Render ball end */
 .camblk .lens > .ll { padding: 0; color: var(--ink); }
-.camblk .camr .litbtn { padding: 0; margin-right: 4px; color: var(--ink); background: none; border: 0; height: 16px; display: inline-flex; align-items: center; } /* the light, left of the lens */
-.camblk .camr .litbtn[aria-expanded="true"] { color: var(--accent); }
-.colpop.litpop { position: fixed; z-index: 70; left: 0; top: 0; width: 216px; gap: 10px; border-color: var(--ink); }
-.litpop .litrow { display: flex; align-items: center; gap: 8px; } .colpop.litpop input[type="range"] { flex: 1 1 auto; min-width: 0; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #6b6b6b, #f3e7c8); } /* dark to warm light, not the colour picker's rainbow */ .litpop .litval { font: 12px var(--font-mono); width: 34px; text-align: right; }
+.camblk .camr .litbtn { padding: 0; margin-right: 6px; color: var(--ink); background: none; border: 0; height: 16px; display: inline-flex; align-items: center; } /* the light, left of the lens */
+.camblk .camr .litbtn[aria-expanded="true"] { color: var(--ink); } /* black, open or shut */
+.colpop.litpop { position: fixed; z-index: 70; left: 0; top: 0; width: 260px; gap: 10px; border-color: var(--ink); }
+.litpop .litrow { display: flex; align-items: center; gap: 8px; } .colpop.litpop input[type="range"] { flex: 1 1 auto; min-width: 0; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #6b6b6b, #f3e7c8); } /* dark to warm light, not the colour picker's rainbow */ .litpop .litval { font: 12px var(--font-mono); width: 50px; white-space: nowrap; text-align: right; }
+.litpop .litlab { flex: 0 0 58px; font-size: 12px; color: var(--ink-2); } .colpop.litpop input.tone[type="range"] { background: linear-gradient(90deg, #bcd2ff, #f4f4f4, #ffc184); } /* cool to warm */
+.litpop .litseg { display: flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; } .litpop .litseg button { flex: 1 1 0; height: 28px; border: 0; background: none; font: 500 12px var(--font-body); color: var(--ink-2); cursor: pointer; } .litpop .litseg button[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
 .litpop .litfoot { display: flex; } .litpop .litfoot .reset { margin-left: auto; }
 .camblk .lens .dial { padding: 0; font: 400 13px var(--font-body); color: var(--ink); gap: 4px; }
 .camblk .lens .dial b { font-weight: 700; }
@@ -743,6 +745,7 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 /* ---- the stage ---- */
 .hs2 > .stage { background: var(--viewport); overflow: hidden; }
 .stage .sbtn { position: absolute; z-index: 4; display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; color: var(--ink); }
+.lt-night .stage .sbtn, .lt-night .stage .splay .btn { color: #e9ebef; } .lt-night .stage .sbtn:hover { background: rgba(255, 255, 255, 0.12); } /* the view's own buttons stay readable on the night sky */
 .stage .sinfo { left: 16px; top: 22px; }
 .stage .sinfo[aria-pressed="true"] { color: var(--accent); }
 .stage .sinfo[data-new]::after { content: ""; position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }

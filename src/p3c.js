@@ -252,18 +252,24 @@ vec3 bumpN(vec3 sp, vec3 sn, vec2 dh, float fd){ vec3 sx = dFdx(sp), sy = dFdy(s
 `;
   const PROG = {
     // leather: a pebble grain (cells ~1.6 mm with creases between), a slow mottle in the colour, rougher in the creases
-    leather: { col: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.0006, 0.0025, fw); float idc; vec2 v = vor(vWP * 620.0, idc); float cr = (1.0 - smoothstep(0.0, 0.16, v.y - v.x)) * k; float mot = vn(vWP * 22.0) * 0.6 + vn(vWP * 70.0) * 0.4;
-        diffuseColor.rgb *= (0.88 + 0.2 * mot) * (1.0 - 0.14 * cr) * (1.0 + 0.05 * (idc - 0.5) * k); }`,
-      rough: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.0006, 0.0025, fw); float idc; vec2 v = vor(vWP * 620.0, idc); roughnessFactor = clamp(roughnessFactor + 0.2 * (1.0 - smoothstep(0.0, 0.16, v.y - v.x)) * k + 0.1 * (1.0 - k) + 0.1 * vn(vWP * 50.0), 0.0, 1.0); }`,
-      nrm: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.0006, 0.0025, fw); float idc; vec2 v = vor(vWP * 620.0, idc); float h = (smoothstep(0.0, 0.2, v.y - v.x) * 0.00012 + vn(vWP * 160.0) * 0.00006) * k + (vn(vWP * 28.0) * 0.6 + vn(vWP * 9.0)) * 0.0007;
-        normal = bumpN(-vViewPosition, normal, vec2(dFdx(h), dFdy(h)), faceDirection); }` },
-    // ceramic: specks of iron and grey in the glaze (cells of 2.5 mm, over half holding a speck of 0.25–0.9 mm), as in a speckled stoneware
-    glaze: { col: `{ vec3 c = floor(vWP * 400.0); vec3 f = fract(vWP * 400.0); float sp = 0.0; vec3 sc = vec3(0.0);
-        for (int z = -1; z <= 1; z++) for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec3 g = vec3(x, y, z); vec3 o = h33(c + g); float hh = h31(c + g + 3.0); if (hh > 0.62) continue;
-          float rad = 0.1 + 0.26 * h31(c + g + 9.0); vec3 rr = (g + o - f) * vec3(1.0, 1.0 + 0.6 * o.x, 1.0); float d = length(rr) + (vn((vWP + o) * 2900.0) - 0.5) * 0.12; float a = 1.0 - smoothstep(rad - 0.05, rad + 0.05, d);
-          vec3 k = hh < 0.3 ? vec3(0.36, 0.18, 0.12) : hh < 0.45 ? vec3(0.55, 0.42, 0.36) : vec3(0.62, 0.6, 0.58); if (a > sp) { sp = a; sc = k; } }
-        float fw = length(fwidth(vWP)); float k = 1.0 - smoothstep(0.0012, 0.004, fw); // far off, the specks blend into a faint tint instead of shimmering
-        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * sc * 1.05, sp * k) * (1.0 - 0.04 * (1.0 - k)) * (0.985 + 0.03 * vn(vWP * 60.0)); }` } };
+    leather: { col: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.0008, 0.003, fw), k2 = 1.0 - smoothstep(0.0003, 0.0012, fw); float i1, i2; vec3 q = vWP + (vec3(vn(vWP * 90.0), vn(vWP * 90.0 + 7.0), vn(vWP * 90.0 + 13.0)) - 0.5) * 0.002;
+        vec2 a = vor(q * 300.0, i1), b = vor(q * 950.0, i2); float i3; vec2 c3 = vor(q * 140.0 + 5.0, i3); float cr = max(1.0 - smoothstep(0.0, 0.08, a.y - a.x), 0.8 * (1.0 - smoothstep(0.0, 0.05, c3.y - c3.x))) * k, pb = (1.0 - smoothstep(0.0, 0.14, b.y - b.x)) * k2; float mot = vn(vWP * 18.0) * 0.6 + vn(vWP * 60.0) * 0.4;
+        diffuseColor.rgb *= (0.9 + 0.14 * mot) * (1.0 - 0.38 * cr) * (1.0 - 0.14 * pb) * (1.0 + 0.06 * (i2 - 0.5) * k2); }`,
+      rough: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.0008, 0.003, fw); float i1; vec2 a = vor(vWP * 300.0, i1); roughnessFactor = clamp(0.62 + 0.18 * (1.0 - smoothstep(0.0, 0.07, a.y - a.x)) * k + 0.08 * vn(vWP * 40.0), 0.0, 1.0); }`,
+      nrm: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.0008, 0.003, fw), k2 = 1.0 - smoothstep(0.0003, 0.0012, fw); float i1, i2; vec3 q = vWP + (vec3(vn(vWP * 90.0), vn(vWP * 90.0 + 7.0), vn(vWP * 90.0 + 13.0)) - 0.5) * 0.002;
+        vec2 a = vor(q * 300.0, i1), b = vor(q * 950.0, i2); float h = (smoothstep(0.0, 0.1, a.y - a.x) * 0.0001) * k + (smoothstep(0.0, 0.2, b.y - b.x) * 0.00004 + vn(vWP * 2400.0) * 0.000012) * k2 + vn(vWP * 20.0) * 0.0005;
+        normal = bumpN(-vViewPosition, normal, vec2(dFdx(h), dFdy(h)), faceDirection); }` }, // leather: a fine pebble grain criss-crossed by a net of thin creases (cells ~3 mm), matte, as in the reference
+    // ceramic: an off-white glaze with soft grey clouding, sparse fine specks and faint hairline veins, satin, as in the reference stone-like ceramic
+    glaze: { col: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.0008, 0.003, fw), kf = 1.0 - smoothstep(0.0003, 0.0012, fw);
+        float m = vn(vWP * 70.0) * 0.5 + vn(vWP * 260.0) * 0.3 + vn(vWP * 800.0) * 0.2 * kf;
+        float sp = smoothstep(0.8, 0.88, vn(vWP * 2600.0)) * kf, sp2 = smoothstep(0.86, 0.95, vn(vWP * 700.0 + 3.0)) * k;
+        vec3 w = vWP + (vec3(vn(vWP * 40.0), vn(vWP * 40.0 + 5.0), vn(vWP * 40.0 + 9.0)) - 0.5) * 0.02; float vv = abs(vn(w * 28.0) - 0.5), vv2 = abs(vn(w * 75.0 + 11.0) - 0.5);
+        float ln = ((1.0 - smoothstep(0.0, 0.01, vv)) * 0.7 + (1.0 - smoothstep(0.0, 0.008, vv2)) * 0.4) * k;
+        float cl = smoothstep(0.45, 0.75, vn(vWP * 120.0 + 2.0)) * smoothstep(0.55, 0.8, vn(vWP * 1100.0)) * kf; // blotchy grey clusters of fine speckle, as on the reference ball
+        diffuseColor.rgb *= (1.0 - 0.16 * (m - 0.35)) * (1.0 - 0.18 * sp) * (1.0 - 0.1 * sp2) * (1.0 - 0.09 * ln) * (1.0 - 0.16 * cl); }`,
+      rough: `{ float m = vn(vWP * 260.0) * 0.6 + vn(vWP * 1500.0) * 0.4; roughnessFactor = clamp(0.42 + 0.28 * m, 0.0, 1.0); }`,
+      nrm: `{ float fw = length(fwidth(vWP)), kf = 1.0 - smoothstep(0.0003, 0.0012, fw); float h = (vn(vWP * 1400.0) * 0.00004 + smoothstep(0.8, 0.88, vn(vWP * 2600.0)) * -0.00003) * kf + vn(vWP * 200.0) * 0.00005;
+        normal = bumpN(-vViewPosition, normal, vec2(dFdx(h), dFdy(h)), faceDirection); }` } };
   // fabric: a fine herringbone twill (threads ~0.7 mm, the chevron turning every ~6 mm), heathered with lighter flecks, matte with a soft sheen
   PROG.cloth = { col: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.0012, 0.005, fw); vec2 q = tp2(vWP, vWN) * vec2(560.0, 420.0); float zig = abs(fract(q.y / 6.0) - 0.5) * 6.0; float th = 0.5 + 0.5 * sin((q.x + zig) * 3.14159 * 1.0); float fl = smoothstep(0.7, 0.92, vn(vWP * 900.0)), mot = vn(vWP * 260.0) * 0.6 + vn(vWP * 40.0) * 0.4;
         diffuseColor.rgb *= (0.92 + 0.14 * mot) * mix(0.97, 0.82 + 0.3 * th, k) + 0.2 * fl * mix(0.4, 1.0, k); }`,
@@ -298,7 +304,7 @@ vec3 bumpN(vec3 sp, vec3 sn, vec2 dh, float fd){ vec3 sx = dFdx(sp), sy = dFdy(s
   TOP_MAT.cloth = new THREE.MeshPhysicalMaterial({ roughness: 0.95, sheen: 0.5, sheenRoughness: 0.6 }); TOP_MAT.cloth.color = mats.foam.color;
   TOP_MAT.mesh = new THREE.MeshStandardMaterial({ roughness: 0.7 }); TOP_MAT.mesh.color = mats.foam.color;
   TOP_MAT.img = new THREE.MeshStandardMaterial({ roughness: 0.85 }); TOP_MAT.img.color = mats.foam.color; // the product colour till a picture is put in
-  TOP_MAT.wood.userData.wood = true; texify(TOP_MAT.wood, 'wood'); texify(TOP_MAT.leather, 'leather'); texify(TOP_MAT.glaze, 'glaze'); texify(TOP_MAT.cloth, 'cloth'); texify(TOP_MAT.mesh, 'mesh'); texify(TOP_MAT.img, 'img');
+  TOP_MAT.wood.userData.wood = true; texify(TOP_MAT.wood, 'wood'); texify(TOP_MAT.leather, 'leather'); texify(TOP_MAT.glaze, 'glaze'); texify(TOP_MAT.ceramic, 'glaze'); texify(TOP_MAT.cloth, 'cloth'); texify(TOP_MAT.mesh, 'mesh'); texify(TOP_MAT.img, 'img');
 }
 const ANOD_MATS = new Map();
 function anodMat() { const k = clamp(+(dv('anodR') ?? 60), 0, 100) / 100, key = k.toFixed(2); if (!ANOD_MATS.has(key)) { const m = new THREE.MeshStandardMaterial({ roughness: 0.22 + 0.7 * k, metalness: 0.75 - 0.25 * k, envMap: mats.metal.envMap, envMapIntensity: 0.9 }); m.color = mats.foam.color; ANOD_MATS.set(key, m); } return ANOD_MATS.get(key); } // anodized: the product's colour, as matte as set

@@ -577,12 +577,14 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 .bgpop input.bghex { flex: 0 0 76px; width: 76px; }
 .bgbtn i.clear { background: repeating-conic-gradient(#d6d6d6 0 25%, #ffffff 0 50%) 0 0 / 8px 8px; } /* no background: the usual see-through checks */
 .bgbtn:hover i { border-color: var(--ink); }
-.camblk .lens { height: 16px; border: 0; background: none; overflow: visible; gap: 6px; align-items: center; margin-right: 5px; } /* the mm ends where the BG square and the Render ball end */
+.camblk .lens { height: 16px; border: 0; background: none; overflow: visible; gap: 3px; align-items: center; margin-right: 5px; } /* the mm ends where the BG square and the Render ball end */
 .camblk .lens > .ll { padding: 0; color: var(--ink); }
-.camblk .camr .litbtn { padding: 0; margin-right: 4px; color: var(--ink); background: none; border: 0; height: 16px; display: inline-flex; align-items: center; } /* the light, left of the lens */
-.camblk .camr .litbtn[aria-expanded="true"] { color: var(--accent); }
-.colpop.litpop { position: fixed; z-index: 70; left: 0; top: 0; width: 216px; gap: 10px; border-color: var(--ink); }
-.litpop .litrow { display: flex; align-items: center; gap: 8px; } .colpop.litpop input[type="range"] { flex: 1 1 auto; min-width: 0; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #6b6b6b, #f3e7c8); } /* dark to warm light, not the colour picker's rainbow */ .litpop .litval { font: 12px var(--font-mono); width: 34px; text-align: right; }
+.camblk .camr .litbtn { padding: 0; margin-right: 6px; color: var(--ink); background: none; border: 0; height: 16px; display: inline-flex; align-items: center; } /* the light, left of the lens */
+.camblk .camr .litbtn[aria-expanded="true"] { color: var(--ink); } /* black, open or shut */
+.colpop.litpop { position: fixed; z-index: 70; left: 0; top: 0; width: 260px; gap: 10px; border-color: var(--ink); }
+.litpop .litrow { display: flex; align-items: center; gap: 8px; } .colpop.litpop input[type="range"] { flex: 1 1 auto; min-width: 0; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #6b6b6b, #f3e7c8); } /* dark to warm light, not the colour picker's rainbow */ .litpop .litval { font: 12px var(--font-mono); width: 50px; white-space: nowrap; text-align: right; }
+.litpop .litlab { flex: 0 0 58px; font-size: 12px; color: var(--ink-2); } .colpop.litpop input.tone[type="range"] { background: linear-gradient(90deg, #bcd2ff, #f4f4f4, #ffc184); } /* cool to warm */
+.litpop .litseg { display: flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; } .litpop .litseg button { flex: 1 1 0; height: 28px; border: 0; background: none; font: 500 12px var(--font-body); color: var(--ink-2); cursor: pointer; } .litpop .litseg button[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
 .litpop .litfoot { display: flex; } .litpop .litfoot .reset { margin-left: auto; }
 .camblk .lens .dial { padding: 0; font: 400 13px var(--font-body); color: var(--ink); gap: 4px; }
 .camblk .lens .dial b { font-weight: 700; }
@@ -741,6 +743,7 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 /* ---- the stage ---- */
 .hs2 > .stage { background: var(--viewport); overflow: hidden; }
 .stage .sbtn { position: absolute; z-index: 4; display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; color: var(--ink); }
+.lt-night .stage .sbtn, .lt-night .stage .splay .btn { color: #e9ebef; } .lt-night .stage .sbtn:hover { background: rgba(255, 255, 255, 0.12); } /* the view's own buttons stay readable on the night sky */
 .stage .sinfo { left: 16px; top: 22px; }
 .stage .sinfo[aria-pressed="true"] { color: var(--accent); }
 .stage .sinfo[data-new]::after { content: ""; position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
@@ -4187,12 +4190,29 @@ canvas.addEventListener('pointerdown', (e) => { const ok = e.pointerType !== 'to
 const hemi = new THREE.HemisphereLight(0xffffff, 0x80848a, 1.05); scene.add(hemi);
 /* a soft room's light all round, faint: the shapes read rounder and the colours less flat than under the plain lights alone. Its strength is set by the light button (0-100, 50 at first);
    three 0.160 has no environment intensity, so the room itself is dimmed, and the sky light turned down as the room comes up */
-let LIGHT = 50;
-function setLight(v) { LIGHT = Math.max(0, Math.min(100, Math.round(+v))); const k = LIGHT / 100 * 0.7;
-  if (scene.environment) { scene.environment.dispose(); scene.environment = null; }
-  if (k > 0) { const pm = new THREE.PMREMGenerator(renderer), room = new RoomEnvironment(); room.traverse((o) => { if (o.material) o.material.color.multiplyScalar(k); if (o.isLight) o.intensity *= k; }); scene.environment = pm.fromScene(room, 0.04).texture; pm.dispose(); }
-  hemi.intensity = 1.45 - 1.15 * k; }
-setLight((() => { try { const v = localStorage.getItem('hs-light'); return v == null ? 50 : +v; } catch { return 50; } })());
+/* the light button's settings: day or night, brightness, colour (cool to warm) and the soft room light; kept for the next visit */
+const LIGHT_DEF = { amb: 50, bri: 50, tone: 50, night: false };
+const LT = Object.assign({}, LIGHT_DEF, (() => { try { const v = localStorage.getItem('hs-light'); if (v == null) return {}; const o = JSON.parse(v); return typeof o === 'number' ? { amb: o } : o || {}; } catch { return {}; } })());
+const NIGHT_BG = new THREE.Color(0x2b3141); // the view's background at night, unless a colour was chosen with the BG button
+let envKey = '';
+function applyLight() {
+  for (const k of ['amb', 'bri', 'tone']) LT[k] = Math.max(0, Math.min(100, Math.round(+LT[k] || 0))); LT.night = !!LT.night;
+  const k = LT.amb / 100 * 0.7 * (LT.night ? 0.35 : 1), b = 0.5 + LT.bri / 100, t = (LT.tone - 50) / 50;
+  const key = k.toFixed(3);
+  if (key !== envKey) { envKey = key; if (scene.environment) { scene.environment.dispose(); scene.environment = null; }
+    if (k > 0) { const pm = new THREE.PMREMGenerator(renderer), room = new RoomEnvironment(); room.traverse((o) => { if (o.material) o.material.color.multiplyScalar(k); if (o.isLight) o.intensity *= k; }); scene.environment = pm.fromScene(room, 0.04).texture; pm.dispose(); } }
+  const tint = new THREE.Color(0xffffff).lerp(new THREE.Color(t > 0 ? 0xffc184 : 0xbcd2ff), Math.abs(t) * 0.75); // cool blue-white to a warm lamp
+  if (LT.night) { // moonlight from above, a dim blue sky, the room much darker
+    sun.color.set(0xa9b9ff).multiply(tint); sun.intensity = 0.7 * b; fill.color.copy(tint); fill.intensity = 0.22 * b;
+    hemi.color.set(0x6e7fae).multiply(tint); hemi.groundColor.set(0x1c2029); hemi.intensity = (0.55 - 0.3 * k) * b;
+  } else {
+    sun.color.copy(tint); sun.intensity = 2.3 * b; fill.color.copy(tint); fill.intensity = 0.6 * b;
+    hemi.color.copy(tint); hemi.groundColor.set(0x80848a); hemi.intensity = (1.45 - 1.15 * k) * b;
+  }
+  try { applyTheme(); } catch (e) { /* the materials not made yet: the theme sets the background when they are */ }
+}
+const lightIsDef = () => Object.keys(LIGHT_DEF).every((k) => LT[k] === LIGHT_DEF[k]);
+function setLight(o, keep = true) { Object.assign(LT, o); applyLight(); if (keep) { try { localStorage.setItem('hs-light', JSON.stringify(LT)); } catch {} } }
 const sun = new THREE.DirectionalLight(0xffffff, 2.3);
 sun.position.set(2.2, 4.2, 3.0);
 sun.castShadow = true;
@@ -4203,6 +4223,7 @@ scene.add(sun);
 const fill = new THREE.DirectionalLight(0xffffff, 0.6);
 fill.position.set(-3, 2, -2);
 scene.add(fill);
+applyLight();
 
 /* a studio for chrome to reflect: a dark ceiling, a pale floor, and tall soft-box strips (white) between dark flags all round */
 function chromeEnv() {
@@ -4295,7 +4316,8 @@ const prodCol = () => (typeof S !== 'undefined' && S.color) || (whiteDef() ? WHI
 const foamHex = () => '#' + new THREE.Color(tok('--foam')).getHexString();
 const MIR_BG = new THREE.Color('#ffffff'); // what a mirror shows where the room behind is empty
 function applyTheme() {
-  scene.background = BG_CLEAR ? null : new THREE.Color(tok('--viewport')); MIR_BG.set(tok('--viewport'));
+  document.documentElement.classList.toggle('lt-night', BG_CLEAR && LT.night);
+  scene.background = BG_CLEAR ? (LT.night ? NIGHT_BG.clone() : null) : new THREE.Color(tok('--viewport')); MIR_BG.set(BG_CLEAR && LT.night ? NIGHT_BG : new THREE.Color(tok('--viewport')));
   for (const m of [mats.body, mats.joint, mats.band]) m.color.set(tok('--body'));
   mats.leather.color.set(prodCol()).multiplyScalar(0.78);
   try { TOP_MAT.ceramic.color.set(prodCol()); } catch (e) { /* not made yet */ } // a glaze in the product's colour: white unless one is picked
@@ -5210,18 +5232,24 @@ vec3 bumpN(vec3 sp, vec3 sn, vec2 dh, float fd){ vec3 sx = dFdx(sp), sy = dFdy(s
 `;
   const PROG = {
     // leather: a pebble grain (cells ~1.6 mm with creases between), a slow mottle in the colour, rougher in the creases
-    leather: { col: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.0006, 0.0025, fw); float idc; vec2 v = vor(vWP * 620.0, idc); float cr = (1.0 - smoothstep(0.0, 0.16, v.y - v.x)) * k; float mot = vn(vWP * 22.0) * 0.6 + vn(vWP * 70.0) * 0.4;
-        diffuseColor.rgb *= (0.88 + 0.2 * mot) * (1.0 - 0.14 * cr) * (1.0 + 0.05 * (idc - 0.5) * k); }`,
-      rough: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.0006, 0.0025, fw); float idc; vec2 v = vor(vWP * 620.0, idc); roughnessFactor = clamp(roughnessFactor + 0.2 * (1.0 - smoothstep(0.0, 0.16, v.y - v.x)) * k + 0.1 * (1.0 - k) + 0.1 * vn(vWP * 50.0), 0.0, 1.0); }`,
-      nrm: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.0006, 0.0025, fw); float idc; vec2 v = vor(vWP * 620.0, idc); float h = (smoothstep(0.0, 0.2, v.y - v.x) * 0.00012 + vn(vWP * 160.0) * 0.00006) * k + (vn(vWP * 28.0) * 0.6 + vn(vWP * 9.0)) * 0.0007;
-        normal = bumpN(-vViewPosition, normal, vec2(dFdx(h), dFdy(h)), faceDirection); }` },
-    // ceramic: specks of iron and grey in the glaze (cells of 2.5 mm, over half holding a speck of 0.25–0.9 mm), as in a speckled stoneware
-    glaze: { col: `{ vec3 c = floor(vWP * 400.0); vec3 f = fract(vWP * 400.0); float sp = 0.0; vec3 sc = vec3(0.0);
-        for (int z = -1; z <= 1; z++) for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec3 g = vec3(x, y, z); vec3 o = h33(c + g); float hh = h31(c + g + 3.0); if (hh > 0.62) continue;
-          float rad = 0.1 + 0.26 * h31(c + g + 9.0); vec3 rr = (g + o - f) * vec3(1.0, 1.0 + 0.6 * o.x, 1.0); float d = length(rr) + (vn((vWP + o) * 2900.0) - 0.5) * 0.12; float a = 1.0 - smoothstep(rad - 0.05, rad + 0.05, d);
-          vec3 k = hh < 0.3 ? vec3(0.36, 0.18, 0.12) : hh < 0.45 ? vec3(0.55, 0.42, 0.36) : vec3(0.62, 0.6, 0.58); if (a > sp) { sp = a; sc = k; } }
-        float fw = length(fwidth(vWP)); float k = 1.0 - smoothstep(0.0012, 0.004, fw); // far off, the specks blend into a faint tint instead of shimmering
-        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * sc * 1.05, sp * k) * (1.0 - 0.04 * (1.0 - k)) * (0.985 + 0.03 * vn(vWP * 60.0)); }` } };
+    leather: { col: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.0008, 0.003, fw), k2 = 1.0 - smoothstep(0.0003, 0.0012, fw); float i1, i2; vec3 q = vWP + (vec3(vn(vWP * 90.0), vn(vWP * 90.0 + 7.0), vn(vWP * 90.0 + 13.0)) - 0.5) * 0.002;
+        vec2 a = vor(q * 300.0, i1), b = vor(q * 950.0, i2); float i3; vec2 c3 = vor(q * 140.0 + 5.0, i3); float cr = max(1.0 - smoothstep(0.0, 0.08, a.y - a.x), 0.8 * (1.0 - smoothstep(0.0, 0.05, c3.y - c3.x))) * k, pb = (1.0 - smoothstep(0.0, 0.14, b.y - b.x)) * k2; float mot = vn(vWP * 18.0) * 0.6 + vn(vWP * 60.0) * 0.4;
+        diffuseColor.rgb *= (0.9 + 0.14 * mot) * (1.0 - 0.38 * cr) * (1.0 - 0.14 * pb) * (1.0 + 0.06 * (i2 - 0.5) * k2); }`,
+      rough: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.0008, 0.003, fw); float i1; vec2 a = vor(vWP * 300.0, i1); roughnessFactor = clamp(0.62 + 0.18 * (1.0 - smoothstep(0.0, 0.07, a.y - a.x)) * k + 0.08 * vn(vWP * 40.0), 0.0, 1.0); }`,
+      nrm: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.0008, 0.003, fw), k2 = 1.0 - smoothstep(0.0003, 0.0012, fw); float i1, i2; vec3 q = vWP + (vec3(vn(vWP * 90.0), vn(vWP * 90.0 + 7.0), vn(vWP * 90.0 + 13.0)) - 0.5) * 0.002;
+        vec2 a = vor(q * 300.0, i1), b = vor(q * 950.0, i2); float h = (smoothstep(0.0, 0.1, a.y - a.x) * 0.0001) * k + (smoothstep(0.0, 0.2, b.y - b.x) * 0.00004 + vn(vWP * 2400.0) * 0.000012) * k2 + vn(vWP * 20.0) * 0.0005;
+        normal = bumpN(-vViewPosition, normal, vec2(dFdx(h), dFdy(h)), faceDirection); }` }, // leather: a fine pebble grain criss-crossed by a net of thin creases (cells ~3 mm), matte, as in the reference
+    // ceramic: an off-white glaze with soft grey clouding, sparse fine specks and faint hairline veins, satin, as in the reference stone-like ceramic
+    glaze: { col: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.0008, 0.003, fw), kf = 1.0 - smoothstep(0.0003, 0.0012, fw);
+        float m = vn(vWP * 70.0) * 0.5 + vn(vWP * 260.0) * 0.3 + vn(vWP * 800.0) * 0.2 * kf;
+        float sp = smoothstep(0.8, 0.88, vn(vWP * 2600.0)) * kf, sp2 = smoothstep(0.86, 0.95, vn(vWP * 700.0 + 3.0)) * k;
+        vec3 w = vWP + (vec3(vn(vWP * 40.0), vn(vWP * 40.0 + 5.0), vn(vWP * 40.0 + 9.0)) - 0.5) * 0.02; float vv = abs(vn(w * 28.0) - 0.5), vv2 = abs(vn(w * 75.0 + 11.0) - 0.5);
+        float ln = ((1.0 - smoothstep(0.0, 0.01, vv)) * 0.7 + (1.0 - smoothstep(0.0, 0.008, vv2)) * 0.4) * k;
+        float cl = smoothstep(0.45, 0.75, vn(vWP * 120.0 + 2.0)) * smoothstep(0.55, 0.8, vn(vWP * 1100.0)) * kf; // blotchy grey clusters of fine speckle, as on the reference ball
+        diffuseColor.rgb *= (1.0 - 0.16 * (m - 0.35)) * (1.0 - 0.18 * sp) * (1.0 - 0.1 * sp2) * (1.0 - 0.09 * ln) * (1.0 - 0.16 * cl); }`,
+      rough: `{ float m = vn(vWP * 260.0) * 0.6 + vn(vWP * 1500.0) * 0.4; roughnessFactor = clamp(0.42 + 0.28 * m, 0.0, 1.0); }`,
+      nrm: `{ float fw = length(fwidth(vWP)), kf = 1.0 - smoothstep(0.0003, 0.0012, fw); float h = (vn(vWP * 1400.0) * 0.00004 + smoothstep(0.8, 0.88, vn(vWP * 2600.0)) * -0.00003) * kf + vn(vWP * 200.0) * 0.00005;
+        normal = bumpN(-vViewPosition, normal, vec2(dFdx(h), dFdy(h)), faceDirection); }` } };
   // fabric: a fine herringbone twill (threads ~0.7 mm, the chevron turning every ~6 mm), heathered with lighter flecks, matte with a soft sheen
   PROG.cloth = { col: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.0012, 0.005, fw); vec2 q = tp2(vWP, vWN) * vec2(560.0, 420.0); float zig = abs(fract(q.y / 6.0) - 0.5) * 6.0; float th = 0.5 + 0.5 * sin((q.x + zig) * 3.14159 * 1.0); float fl = smoothstep(0.7, 0.92, vn(vWP * 900.0)), mot = vn(vWP * 260.0) * 0.6 + vn(vWP * 40.0) * 0.4;
         diffuseColor.rgb *= (0.92 + 0.14 * mot) * mix(0.97, 0.82 + 0.3 * th, k) + 0.2 * fl * mix(0.4, 1.0, k); }`,
@@ -5256,7 +5284,7 @@ vec3 bumpN(vec3 sp, vec3 sn, vec2 dh, float fd){ vec3 sx = dFdx(sp), sy = dFdy(s
   TOP_MAT.cloth = new THREE.MeshPhysicalMaterial({ roughness: 0.95, sheen: 0.5, sheenRoughness: 0.6 }); TOP_MAT.cloth.color = mats.foam.color;
   TOP_MAT.mesh = new THREE.MeshStandardMaterial({ roughness: 0.7 }); TOP_MAT.mesh.color = mats.foam.color;
   TOP_MAT.img = new THREE.MeshStandardMaterial({ roughness: 0.85 }); TOP_MAT.img.color = mats.foam.color; // the product colour till a picture is put in
-  TOP_MAT.wood.userData.wood = true; texify(TOP_MAT.wood, 'wood'); texify(TOP_MAT.leather, 'leather'); texify(TOP_MAT.glaze, 'glaze'); texify(TOP_MAT.cloth, 'cloth'); texify(TOP_MAT.mesh, 'mesh'); texify(TOP_MAT.img, 'img');
+  TOP_MAT.wood.userData.wood = true; texify(TOP_MAT.wood, 'wood'); texify(TOP_MAT.leather, 'leather'); texify(TOP_MAT.glaze, 'glaze'); texify(TOP_MAT.ceramic, 'glaze'); texify(TOP_MAT.cloth, 'cloth'); texify(TOP_MAT.mesh, 'mesh'); texify(TOP_MAT.img, 'img');
 }
 const ANOD_MATS = new Map();
 function anodMat() { const k = clamp(+(dv('anodR') ?? 60), 0, 100) / 100, key = k.toFixed(2); if (!ANOD_MATS.has(key)) { const m = new THREE.MeshStandardMaterial({ roughness: 0.22 + 0.7 * k, metalness: 0.75 - 0.25 * k, envMap: mats.metal.envMap, envMapIntensity: 0.9 }); m.color = mats.foam.color; ANOD_MATS.set(key, m); } return ANOD_MATS.get(key); } // anodized: the product's colour, as matte as set
@@ -29663,29 +29691,39 @@ for (const m of document.querySelectorAll('.more')) {
   set(cur, false);
   btn.addEventListener('click', () => { if (pop && !pop.hidden) close(); else open(); });
 }
-{ // the light: how strong the soft room light round the scene is (0 = the plain lights alone), in a small window by the sun button left of the lens; kept for the next visit
+{ // the light: day or night, brightness, colour and the soft room light round the scene, in a small window by the sun button left of the lens; kept for the next visit
   const btn = $('lightBtn'); let pop = null;
+  const ROWS = [['bri', '밝기', 'Brightness'], ['tone', '색', 'Colour'], ['amb', '은은한 빛', 'Soft light']];
   const close = () => { if (!pop || pop.hidden) return; pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
-  const sync = () => { if (!pop) return; const r = pop.querySelector('input'); r.value = LIGHT; pop.querySelector('.litval').textContent = LIGHT + '%'; pop.querySelector('.reset').disabled = LIGHT === 50; };
-  const set = (v, keep) => { setLight(v); if (keep !== false) { try { localStorage.setItem('hs-light', String(LIGHT)); } catch {} } btn.title = L(`조명 ${LIGHT}%`, `Light ${LIGHT}%`); refresh({}); sync(); };
+  const toneTxt = (v) => (v === 50 ? L('기본', 'Neutral') : v > 50 ? L(`따뜻 ${v - 50}`, `Warm ${v - 50}`) : L(`차갑 ${50 - v}`, `Cool ${50 - v}`));
+  const title = () => { btn.title = L(`조명 · ${LT.night ? '밤' : '낮'} · 밝기 ${LT.bri}%`, `Light · ${LT.night ? 'night' : 'day'} · ${LT.bri}%`); };
+  const sync = () => { if (!pop) return;
+    for (const [k] of ROWS) { const r = pop.querySelector(`input[data-k="${k}"]`); r.value = LT[k]; pop.querySelector(`.litval[data-k="${k}"]`).textContent = k === 'tone' ? toneTxt(LT.tone) : LT[k] + '%'; }
+    for (const b of pop.querySelectorAll('.litseg button')) b.setAttribute('aria-pressed', String((b.dataset.n === '1') === LT.night));
+    pop.querySelector('.reset').disabled = lightIsDef(); };
+  const set = (o, keep) => { setLight(o, keep !== false); title(); refresh({}); sync(); };
   const place = () => { const r = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight; let x = r.left + r.width / 2 - w / 2, y = r.top - h - 8; if (y < 8) y = r.bottom + 6; x = Math.max(8, Math.min(x, innerWidth - 8 - w)); if (y + h > innerHeight - 8) y = Math.max(8, innerHeight - 8 - h); Object.assign(pop.style, { left: `${Math.round(x)}px`, top: `${Math.round(y)}px` }); };
   const open = () => {
     if (!pop) {
       pop = document.createElement('div'); pop.className = 'colpop litpop'; pop.setAttribute('role', 'dialog'); pop.hidden = true;
-      pop.innerHTML = '<div class="cphead"><b></b><button type="button" class="cpx">×</button></div><div class="litrow"><input type="range" min="0" max="100" step="1"><span class="litval"></span></div><div class="litfoot"><button type="button" class="reset btn"></button></div>';
-      const r = pop.querySelector('input'); r.addEventListener('input', () => set(r.value, false)); r.addEventListener('change', () => set(r.value));
-      pop.addEventListener('click', (e) => { if (e.target.closest('.reset')) set(50); if (e.target.closest('.cpx')) { close(); btn.focus(); } });
+      pop.innerHTML = '<div class="cphead"><b></b><button type="button" class="cpx">×</button></div><div class="litseg" role="group"><button type="button" data-n="0"></button><button type="button" data-n="1"></button></div>'
+        + ROWS.map(([k]) => `<div class="litrow"><span class="litlab" data-k="${k}"></span><input type="range" min="0" max="100" step="1" data-k="${k}"${k === 'tone' ? ' class="tone"' : ''}><span class="litval" data-k="${k}"></span></div>`).join('')
+        + '<div class="litfoot"><button type="button" class="reset btn"></button></div>';
+      for (const r of pop.querySelectorAll('input')) { r.addEventListener('input', () => set({ [r.dataset.k]: +r.value }, false)); r.addEventListener('change', () => set({ [r.dataset.k]: +r.value })); }
+      pop.addEventListener('click', (e) => { const sg = e.target.closest('.litseg button'); if (sg) set({ night: sg.dataset.n === '1' }); if (e.target.closest('.reset')) set(Object.assign({}, LIGHT_DEF)); if (e.target.closest('.cpx')) { close(); btn.focus(); } });
       document.body.append(pop);
       document.addEventListener('pointerdown', (e) => { if (pop && !pop.hidden && !pop.contains(e.target) && !btn.contains(e.target)) close(); }, true);
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && pop && !pop.hidden) { close(); btn.focus(); } });
       addEventListener('resize', () => { if (pop && !pop.hidden) place(); });
     }
-    pop.querySelector('.cphead b').textContent = L('조명', 'Light'); pop.setAttribute('aria-label', L('조명 세기', 'Light strength'));
-    pop.querySelector('.cpx').setAttribute('aria-label', L('닫기', 'Close')); pop.querySelector('input').setAttribute('aria-label', L('조명 세기', 'Light strength'));
+    pop.querySelector('.cphead b').textContent = L('조명', 'Light'); pop.setAttribute('aria-label', L('조명', 'Light'));
+    pop.querySelector('.cpx').setAttribute('aria-label', L('닫기', 'Close')); pop.querySelector('.litseg').setAttribute('aria-label', L('낮과 밤', 'Day or night'));
+    const [d, n] = pop.querySelectorAll('.litseg button'); d.textContent = L('낮', 'Day'); n.textContent = L('밤', 'Night');
+    for (const [k, ko, en] of ROWS) { pop.querySelector(`.litlab[data-k="${k}"]`).textContent = L(ko, en); pop.querySelector(`input[data-k="${k}"]`).setAttribute('aria-label', L(ko, en)); }
     pop.querySelector('.reset').textContent = L('기본값', 'Default');
     pop.hidden = false; btn.setAttribute('aria-expanded', 'true'); sync(); place();
   };
-  btn.setAttribute('aria-haspopup', 'dialog'); btn.setAttribute('aria-expanded', 'false'); btn.title = L(`조명 ${LIGHT}%`, `Light ${LIGHT}%`);
+  btn.setAttribute('aria-haspopup', 'dialog'); btn.setAttribute('aria-expanded', 'false'); title();
   btn.addEventListener('click', () => { if (pop && !pop.hidden) close(); else open(); });
 }
 const PV = new URLSearchParams(location.search).has('pv'); // this page inside the product list's preview: the view alone

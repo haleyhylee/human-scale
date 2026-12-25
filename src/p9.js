@@ -692,29 +692,39 @@ for (const m of document.querySelectorAll('.more')) {
   set(cur, false);
   btn.addEventListener('click', () => { if (pop && !pop.hidden) close(); else open(); });
 }
-{ // the light: how strong the soft room light round the scene is (0 = the plain lights alone), in a small window by the sun button left of the lens; kept for the next visit
+{ // the light: day or night, brightness, colour and the soft room light round the scene, in a small window by the sun button left of the lens; kept for the next visit
   const btn = $('lightBtn'); let pop = null;
+  const ROWS = [['bri', '밝기', 'Brightness'], ['tone', '색', 'Colour'], ['amb', '은은한 빛', 'Soft light']];
   const close = () => { if (!pop || pop.hidden) return; pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
-  const sync = () => { if (!pop) return; const r = pop.querySelector('input'); r.value = LIGHT; pop.querySelector('.litval').textContent = LIGHT + '%'; pop.querySelector('.reset').disabled = LIGHT === 50; };
-  const set = (v, keep) => { setLight(v); if (keep !== false) { try { localStorage.setItem('hs-light', String(LIGHT)); } catch {} } btn.title = L(`조명 ${LIGHT}%`, `Light ${LIGHT}%`); refresh({}); sync(); };
+  const toneTxt = (v) => (v === 50 ? L('기본', 'Neutral') : v > 50 ? L(`따뜻 ${v - 50}`, `Warm ${v - 50}`) : L(`차갑 ${50 - v}`, `Cool ${50 - v}`));
+  const title = () => { btn.title = L(`조명 · ${LT.night ? '밤' : '낮'} · 밝기 ${LT.bri}%`, `Light · ${LT.night ? 'night' : 'day'} · ${LT.bri}%`); };
+  const sync = () => { if (!pop) return;
+    for (const [k] of ROWS) { const r = pop.querySelector(`input[data-k="${k}"]`); r.value = LT[k]; pop.querySelector(`.litval[data-k="${k}"]`).textContent = k === 'tone' ? toneTxt(LT.tone) : LT[k] + '%'; }
+    for (const b of pop.querySelectorAll('.litseg button')) b.setAttribute('aria-pressed', String((b.dataset.n === '1') === LT.night));
+    pop.querySelector('.reset').disabled = lightIsDef(); };
+  const set = (o, keep) => { setLight(o, keep !== false); title(); refresh({}); sync(); };
   const place = () => { const r = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight; let x = r.left + r.width / 2 - w / 2, y = r.top - h - 8; if (y < 8) y = r.bottom + 6; x = Math.max(8, Math.min(x, innerWidth - 8 - w)); if (y + h > innerHeight - 8) y = Math.max(8, innerHeight - 8 - h); Object.assign(pop.style, { left: `${Math.round(x)}px`, top: `${Math.round(y)}px` }); };
   const open = () => {
     if (!pop) {
       pop = document.createElement('div'); pop.className = 'colpop litpop'; pop.setAttribute('role', 'dialog'); pop.hidden = true;
-      pop.innerHTML = '<div class="cphead"><b></b><button type="button" class="cpx">×</button></div><div class="litrow"><input type="range" min="0" max="100" step="1"><span class="litval"></span></div><div class="litfoot"><button type="button" class="reset btn"></button></div>';
-      const r = pop.querySelector('input'); r.addEventListener('input', () => set(r.value, false)); r.addEventListener('change', () => set(r.value));
-      pop.addEventListener('click', (e) => { if (e.target.closest('.reset')) set(50); if (e.target.closest('.cpx')) { close(); btn.focus(); } });
+      pop.innerHTML = '<div class="cphead"><b></b><button type="button" class="cpx">×</button></div><div class="litseg" role="group"><button type="button" data-n="0"></button><button type="button" data-n="1"></button></div>'
+        + ROWS.map(([k]) => `<div class="litrow"><span class="litlab" data-k="${k}"></span><input type="range" min="0" max="100" step="1" data-k="${k}"${k === 'tone' ? ' class="tone"' : ''}><span class="litval" data-k="${k}"></span></div>`).join('')
+        + '<div class="litfoot"><button type="button" class="reset btn"></button></div>';
+      for (const r of pop.querySelectorAll('input')) { r.addEventListener('input', () => set({ [r.dataset.k]: +r.value }, false)); r.addEventListener('change', () => set({ [r.dataset.k]: +r.value })); }
+      pop.addEventListener('click', (e) => { const sg = e.target.closest('.litseg button'); if (sg) set({ night: sg.dataset.n === '1' }); if (e.target.closest('.reset')) set(Object.assign({}, LIGHT_DEF)); if (e.target.closest('.cpx')) { close(); btn.focus(); } });
       document.body.append(pop);
       document.addEventListener('pointerdown', (e) => { if (pop && !pop.hidden && !pop.contains(e.target) && !btn.contains(e.target)) close(); }, true);
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && pop && !pop.hidden) { close(); btn.focus(); } });
       addEventListener('resize', () => { if (pop && !pop.hidden) place(); });
     }
-    pop.querySelector('.cphead b').textContent = L('조명', 'Light'); pop.setAttribute('aria-label', L('조명 세기', 'Light strength'));
-    pop.querySelector('.cpx').setAttribute('aria-label', L('닫기', 'Close')); pop.querySelector('input').setAttribute('aria-label', L('조명 세기', 'Light strength'));
+    pop.querySelector('.cphead b').textContent = L('조명', 'Light'); pop.setAttribute('aria-label', L('조명', 'Light'));
+    pop.querySelector('.cpx').setAttribute('aria-label', L('닫기', 'Close')); pop.querySelector('.litseg').setAttribute('aria-label', L('낮과 밤', 'Day or night'));
+    const [d, n] = pop.querySelectorAll('.litseg button'); d.textContent = L('낮', 'Day'); n.textContent = L('밤', 'Night');
+    for (const [k, ko, en] of ROWS) { pop.querySelector(`.litlab[data-k="${k}"]`).textContent = L(ko, en); pop.querySelector(`input[data-k="${k}"]`).setAttribute('aria-label', L(ko, en)); }
     pop.querySelector('.reset').textContent = L('기본값', 'Default');
     pop.hidden = false; btn.setAttribute('aria-expanded', 'true'); sync(); place();
   };
-  btn.setAttribute('aria-haspopup', 'dialog'); btn.setAttribute('aria-expanded', 'false'); btn.title = L(`조명 ${LIGHT}%`, `Light ${LIGHT}%`);
+  btn.setAttribute('aria-haspopup', 'dialog'); btn.setAttribute('aria-expanded', 'false'); title();
   btn.addEventListener('click', () => { if (pop && !pop.hidden) close(); else open(); });
 }
 const PV = new URLSearchParams(location.search).has('pv'); // this page inside the product list's preview: the view alone

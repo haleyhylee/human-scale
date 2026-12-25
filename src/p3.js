@@ -24,12 +24,29 @@ canvas.addEventListener('pointerdown', (e) => { const ok = e.pointerType !== 'to
 const hemi = new THREE.HemisphereLight(0xffffff, 0x80848a, 1.05); scene.add(hemi);
 /* a soft room's light all round, faint: the shapes read rounder and the colours less flat than under the plain lights alone. Its strength is set by the light button (0-100, 50 at first);
    three 0.160 has no environment intensity, so the room itself is dimmed, and the sky light turned down as the room comes up */
-let LIGHT = 50;
-function setLight(v) { LIGHT = Math.max(0, Math.min(100, Math.round(+v))); const k = LIGHT / 100 * 0.7;
-  if (scene.environment) { scene.environment.dispose(); scene.environment = null; }
-  if (k > 0) { const pm = new THREE.PMREMGenerator(renderer), room = new RoomEnvironment(); room.traverse((o) => { if (o.material) o.material.color.multiplyScalar(k); if (o.isLight) o.intensity *= k; }); scene.environment = pm.fromScene(room, 0.04).texture; pm.dispose(); }
-  hemi.intensity = 1.45 - 1.15 * k; }
-setLight((() => { try { const v = localStorage.getItem('hs-light'); return v == null ? 50 : +v; } catch { return 50; } })());
+/* the light button's settings: day or night, brightness, colour (cool to warm) and the soft room light; kept for the next visit */
+const LIGHT_DEF = { amb: 50, bri: 50, tone: 50, night: false };
+const LT = Object.assign({}, LIGHT_DEF, (() => { try { const v = localStorage.getItem('hs-light'); if (v == null) return {}; const o = JSON.parse(v); return typeof o === 'number' ? { amb: o } : o || {}; } catch { return {}; } })());
+const NIGHT_BG = new THREE.Color(0x2b3141); // the view's background at night, unless a colour was chosen with the BG button
+let envKey = '';
+function applyLight() {
+  for (const k of ['amb', 'bri', 'tone']) LT[k] = Math.max(0, Math.min(100, Math.round(+LT[k] || 0))); LT.night = !!LT.night;
+  const k = LT.amb / 100 * 0.7 * (LT.night ? 0.35 : 1), b = 0.5 + LT.bri / 100, t = (LT.tone - 50) / 50;
+  const key = k.toFixed(3);
+  if (key !== envKey) { envKey = key; if (scene.environment) { scene.environment.dispose(); scene.environment = null; }
+    if (k > 0) { const pm = new THREE.PMREMGenerator(renderer), room = new RoomEnvironment(); room.traverse((o) => { if (o.material) o.material.color.multiplyScalar(k); if (o.isLight) o.intensity *= k; }); scene.environment = pm.fromScene(room, 0.04).texture; pm.dispose(); } }
+  const tint = new THREE.Color(0xffffff).lerp(new THREE.Color(t > 0 ? 0xffc184 : 0xbcd2ff), Math.abs(t) * 0.75); // cool blue-white to a warm lamp
+  if (LT.night) { // moonlight from above, a dim blue sky, the room much darker
+    sun.color.set(0xa9b9ff).multiply(tint); sun.intensity = 0.7 * b; fill.color.copy(tint); fill.intensity = 0.22 * b;
+    hemi.color.set(0x6e7fae).multiply(tint); hemi.groundColor.set(0x1c2029); hemi.intensity = (0.55 - 0.3 * k) * b;
+  } else {
+    sun.color.copy(tint); sun.intensity = 2.3 * b; fill.color.copy(tint); fill.intensity = 0.6 * b;
+    hemi.color.copy(tint); hemi.groundColor.set(0x80848a); hemi.intensity = (1.45 - 1.15 * k) * b;
+  }
+  try { applyTheme(); } catch (e) { /* the materials not made yet: the theme sets the background when they are */ }
+}
+const lightIsDef = () => Object.keys(LIGHT_DEF).every((k) => LT[k] === LIGHT_DEF[k]);
+function setLight(o, keep = true) { Object.assign(LT, o); applyLight(); if (keep) { try { localStorage.setItem('hs-light', JSON.stringify(LT)); } catch {} } }
 const sun = new THREE.DirectionalLight(0xffffff, 2.3);
 sun.position.set(2.2, 4.2, 3.0);
 sun.castShadow = true;
@@ -40,6 +57,7 @@ scene.add(sun);
 const fill = new THREE.DirectionalLight(0xffffff, 0.6);
 fill.position.set(-3, 2, -2);
 scene.add(fill);
+applyLight();
 
 /* a studio for chrome to reflect: a dark ceiling, a pale floor, and tall soft-box strips (white) between dark flags all round */
 function chromeEnv() {
@@ -132,7 +150,8 @@ const prodCol = () => (typeof S !== 'undefined' && S.color) || (whiteDef() ? WHI
 const foamHex = () => '#' + new THREE.Color(tok('--foam')).getHexString();
 const MIR_BG = new THREE.Color('#ffffff'); // what a mirror shows where the room behind is empty
 function applyTheme() {
-  scene.background = BG_CLEAR ? null : new THREE.Color(tok('--viewport')); MIR_BG.set(tok('--viewport'));
+  document.documentElement.classList.toggle('lt-night', BG_CLEAR && LT.night);
+  scene.background = BG_CLEAR ? (LT.night ? NIGHT_BG.clone() : null) : new THREE.Color(tok('--viewport')); MIR_BG.set(BG_CLEAR && LT.night ? NIGHT_BG : new THREE.Color(tok('--viewport')));
   for (const m of [mats.body, mats.joint, mats.band]) m.color.set(tok('--body'));
   mats.leather.color.set(prodCol()).multiplyScalar(0.78);
   try { TOP_MAT.ceramic.color.set(prodCol()); } catch (e) { /* not made yet */ } // a glaze in the product's colour: white unless one is picked
