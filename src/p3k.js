@@ -372,6 +372,7 @@ Object.assign(OV_EXS, { gameswitch: OV_CONSOLE, gameboy: OV_CONSOLE, watchA: OV_
   broch3: ["Vistaprint DL 3단 리플렛 펼침 (A4) 297×210\n크몽 리플렛 업체 3단 펼침 A4 297×210", "Vistaprint DL tri-fold brochure, open (A4) 297×210\nKmong leaflet printers: tri-fold, open A4 297×210"],
   broch4: ["DL 4단 접지 리플렛 펼침 396×210 (접힘 99×210)\n4단 지그재그 리플렛 8면", "DL 4-panel leaflet, open 396×210 (folded 99×210)\nZig-zag 4-panel leaflet, 8 pages"],
   flyer: ["B5 전단지 (국내 인쇄 규격) 182×257\nISO B5 176×250", "B5 flyer (JIS B5) 182×257\nISO B5 176×250"],
+  flyerS: ["B6 소형 전단지 128×182 (B5 182×257의 절반, JIS B6)\nISO B6 125×176", "B6 small flyer 128×182\nISO B6 125×176"],
   pump: ["Bower Collective 500ml PET pump dispenser 80×195\nDunelm reusable shampoo bottle 500ml 65×65×180\nSass & Belle glass shampoo pump 75×75×215", "Bower Collective 500ml PET pump dispenser 80×195\nDunelm reusable shampoo bottle 500ml 65×65×180\nSass & Belle glass shampoo pump 75×75×215"],
   tocup: ["Choice 16 oz paper hot cup (WebstaurantStore) 89×4×60\nSolo 16 oz Mistique hot cup 316MS 89×60×137", "Choice 16 oz paper hot cup (WebstaurantStore) 89×4×60\nSolo 16 oz Mistique hot cup 316MS 89×60×137"],
   hhfanB: ["JISULIFE Handheld Fan 5 Plus 43×82×167\nMINI Handy Fan FH-011 54×51×146\nShelly hand fan (folding) 171×60×52\nJISULIFE Portable Neck Fan 3 200×206×60", "JISULIFE Handheld Fan 5 Plus 43×82×167\nMINI Handy Fan FH-011 54×51×146\nShelly hand fan (folding) 171×60×52\nJISULIFE Portable Neck Fan 3 200×206×60"],

@@ -285,9 +285,21 @@ vec3 bumpN(vec3 sp, vec3 sn, vec2 dh, float fd){ vec3 sx = dFdx(sp), sy = dFdy(s
         diffuseColor.rgb *= mix(1.0, (1.0 - 0.5 * ln) * (0.93 + 0.1 * pore), k * 0.7 + 0.3) * (0.78 + 0.32 * band) * (0.94 + 0.1 * drift); }`,
     rough: `{ roughnessFactor = 0.55; }` };
   // mesh: an open weave of strands (cells of ~2.5 mm), the gaps dark as you look into them
-  PROG.mesh = { col: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.0005 / uMeshD, 0.002 / uMeshD, fw); vec2 f = abs(fract(tp2(vWP, vWN) * vec2(420.0, 300.0) * uMeshD) - 0.5); float hole = smoothstep(0.26, 0.32, min(f.x, f.y)); diffuseColor.rgb *= mix(0.62, mix(1.0, 0.2, hole), k); }`,
-    mu: true, rough: `{ roughnessFactor = 0.7; }`,
-    nrm: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.0005 / uMeshD, 0.002 / uMeshD, fw); vec2 f = abs(fract(tp2(vWP, vWN) * vec2(420.0, 300.0) * uMeshD) - 0.5); float h = (1.0 - smoothstep(0.2, 0.34, min(f.x, f.y))) * 0.00015 * k; normal = bumpN(-vViewPosition, normal, vec2(dFdx(h), dFdy(h)), faceDirection); }` };
+  // mesh: a 3D air mesh, round holes packed in staggered rows (~2.4 mm apart) through a knit of fine threads, the dark backing showing through
+  PROG.mesh = { col: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.0005 / uMeshD, 0.002 / uMeshD, fw); vec2 p = tp2(vWP, vWN) * 300.0 * uMeshD, sz = vec2(1.0, 1.732); vec2 a = mod(p, sz) - sz * 0.5, b = mod(p - sz * 0.5, sz) - sz * 0.5; float d = min(length(a), length(b));
+        float hole = 1.0 - smoothstep(0.33, 0.39, d), knit = vn(vec3(p * 9.0, 0.0)) * 0.6 + vn(vec3(p * 23.0, 1.0)) * 0.4, rim = smoothstep(0.37, 0.42, d) * (1.0 - smoothstep(0.44, 0.5, d));
+        diffuseColor.rgb *= mix(0.7, mix((0.86 + 0.22 * knit) * (1.0 + 0.08 * rim), 0.12, hole), k); }`,
+    mu: true, rough: `{ roughnessFactor = 0.78; }`,
+    nrm: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.0005 / uMeshD, 0.002 / uMeshD, fw); vec2 p = tp2(vWP, vWN) * 300.0 * uMeshD, sz = vec2(1.0, 1.732); vec2 a = mod(p, sz) - sz * 0.5, b = mod(p - sz * 0.5, sz) - sz * 0.5; float d = min(length(a), length(b));
+        float h = (smoothstep(0.31, 0.43, d) * 0.0003 + vn(vec3(p * 23.0, 1.0)) * 0.00003) * k / uMeshD; normal = bumpN(-vViewPosition, normal, vec2(dFdx(h), dFdy(h)), faceDirection); }` };
+  // brushed metal (anodized): fine straight hairlines along the surface, a faint streak in the shine, as in the reference brushed steel ball
+  PROG.brush = { col: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.0004, 0.002, fw); vec2 q = tp2(vWP, vWN); float ln = vn(vec3(q.x * 40.0, q.y * 5200.0, 0.0)) * 0.6 + vn(vec3(q.x * 9.0, q.y * 1400.0, 3.0)) * 0.4;
+        diffuseColor.rgb *= mix(1.0, 0.9 + 0.2 * ln, k) * (0.97 + 0.06 * vn(vWP * 12.0)); }`,
+    rough: `{ vec2 q = tp2(vWP, vWN); roughnessFactor = clamp(roughnessFactor + 0.12 * (vn(vec3(q.x * 40.0, q.y * 5200.0, 0.0)) - 0.5), 0.04, 1.0); }`,
+    nrm: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.0004, 0.002, fw); vec2 q = tp2(vWP, vWN); float h = vn(vec3(q.x * 40.0, q.y * 5200.0, 0.0)) * 0.000004 * k; normal = bumpN(-vViewPosition, normal, vec2(dFdx(h), dFdy(h)), faceDirection); }` };
+  // solid: a faint fine stipple, like a lightly textured matte plastic or paint, as in the reference (felt more than seen)
+  PROG.peel = { col: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.0003, 0.0014, fw); diffuseColor.rgb *= 1.0 + (vn(vWP * 2600.0) - 0.5) * 0.08 * k; }`,
+    nrm: `{ float fw = length(fwidth(vWP)), k = 1.0 - smoothstep(0.0003, 0.0014, fw); float h = (vn(vWP * 1800.0) * 0.6 + vn(vWP * 4200.0) * 0.4) * 0.00003 * k; normal = bumpN(-vViewPosition, normal, vec2(dFdx(h), dFdy(h)), faceDirection); }` };
   // your image: put on every face from the side it faces most (blended at the turns), repeated at the tile size
   PROG.img = { uni: true, col: `{ if (uImgOn > 0.5) { vec3 w = pow(abs(normalize(vWN)), vec3(4.0)); w /= (w.x + w.y + w.z); vec3 p = vWP / uImgT;
         vec3 c = texture2D(uImg, fract(p.zy)).rgb * w.x + texture2D(uImg, fract(p.xz)).rgb * w.y + texture2D(uImg, fract(p.xy)).rgb * w.z; diffuseColor.rgb = c; } }`, rough: `{ roughnessFactor = 0.85; }` };
@@ -301,13 +313,15 @@ vec3 bumpN(vec3 sp, vec3 sn, vec2 dh, float fd){ vec3 sx = dFdx(sp), sy = dFdy(s
     m.customProgramCacheKey = () => 'hs-' + kind;
     m.clone = function () { const c = THREE.Material.prototype.clone.call(this); texify(c, kind); return c; }; // a copy (a two-sided part) keeps the pattern
     m.needsUpdate = true; return m; };
+  TEXIFY = texify;
   TOP_MAT.cloth = new THREE.MeshPhysicalMaterial({ roughness: 0.95, sheen: 0.5, sheenRoughness: 0.6 }); TOP_MAT.cloth.color = mats.foam.color;
   TOP_MAT.mesh = new THREE.MeshStandardMaterial({ roughness: 0.7 }); TOP_MAT.mesh.color = mats.foam.color;
   TOP_MAT.img = new THREE.MeshStandardMaterial({ roughness: 0.85 }); TOP_MAT.img.color = mats.foam.color; // the product colour till a picture is put in
-  TOP_MAT.wood.userData.wood = true; texify(TOP_MAT.wood, 'wood'); texify(TOP_MAT.leather, 'leather'); texify(TOP_MAT.glaze, 'glaze'); texify(TOP_MAT.ceramic, 'glaze'); texify(TOP_MAT.cloth, 'cloth'); texify(TOP_MAT.mesh, 'mesh'); texify(TOP_MAT.img, 'img');
+  TOP_MAT.wood.userData.wood = true; texify(TOP_MAT.wood, 'wood'); texify(TOP_MAT.leather, 'leather'); texify(TOP_MAT.glaze, 'glaze'); texify(TOP_MAT.ceramic, 'glaze'); texify(mats.foam, 'peel'); texify(mats.foamDS, 'peel'); texify(TOP_MAT.cloth, 'cloth'); texify(TOP_MAT.mesh, 'mesh'); texify(TOP_MAT.img, 'img');
 }
 const ANOD_MATS = new Map();
-function anodMat() { const k = clamp(+(dv('anodR') ?? 60), 0, 100) / 100, key = k.toFixed(2); if (!ANOD_MATS.has(key)) { const m = new THREE.MeshStandardMaterial({ roughness: 0.22 + 0.7 * k, metalness: 0.75 - 0.25 * k, envMap: mats.metal.envMap, envMapIntensity: 0.9 }); m.color = mats.foam.color; ANOD_MATS.set(key, m); } return ANOD_MATS.get(key); } // anodized: the product's colour, as matte as set
+var TEXIFY; // the pattern-shader helper, set where the patterns are made (above)
+function anodMat() { const k = clamp(+(dv('anodR') ?? 60), 0, 100) / 100, key = k.toFixed(2); if (!ANOD_MATS.has(key)) { const m = new THREE.MeshStandardMaterial({ roughness: 0.22 + 0.7 * k, metalness: 0.75 - 0.25 * k, envMap: mats.metal.envMap, envMapIntensity: 0.9 }); m.color = mats.foam.color; if (TEXIFY) TEXIFY(m, 'brush'); ANOD_MATS.set(key, m); } return ANOD_MATS.get(key); } // anodized: the product's colour, as matte as set
 const matOf = (k) => (k === 'anod' ? anodMat() : TOP_MAT[k]);
 /* a lamp's shade: what it is made of, and pleated or plain */
 const SHADE_ROW = (def) => ({ k: 'smat', ko: '갓 재질', en: 'Shade material', opts: [['solid', '솔리드', 'Solid'], ['fabric', '패브릭', 'Fabric'], ['paper', '종이(한지)', 'Paper'], ['glass', '유리(우윳빛)', 'Opal glass'], ['metal', '크롬', 'Chrome'], ['anod', '무광 메탈', 'Anodized']], def });
@@ -1544,7 +1558,7 @@ function roundRect(w, h, r) {
 }
 /* your own image on an A4 sheet or a screen, filling the face edge to edge (cropped to fit); one material per face shape, kept until the image changes */
 const USER_IMG = { photo: null, clip: null, lightstick: null, plate: null, cosm: null, glass: null, photocard: null, paper: null, screen: null, book: null, frame: null, card: null, brochure: null, banner: null, aboard: null, sign: null, mug: null, cap: null, bag: null, pillow: null, tee: null, medal: null }, IMG_MATS = new Map();
-const BROCH = ['brochure', 'broch3', 'broch4', 'flyer'];
+const BROCH = ['brochure', 'broch3', 'broch4', 'flyer', 'flyerS'];
 const paperSlot = () => (S.pkey === 'photocard' ? 'photocard' : S.pkey === 'card' ? 'card' : BROCH.includes(S.pkey) ? 'brochure' : 'paper');
 const imgSlot = () => (S.source !== 'box' ? null : S.pkey === 'spinbike' ? 'screen' : S.shape === 'cap' ? 'cap' : S.shape === 'cup' && S.style === 'mug' ? 'mug' : S.look === 'paper' ? paperSlot() : S.look === 'banner' || S.look === 'aboard' ? S.look : S.look === 'signstand' || S.look === 'signb' || S.look === 'wbanner' ? 'sign' : S.look === 'book' ? 'book' : (S.look === 'frame' || S.look === 'calendar' || (S.look === 'media' && S.style === 'vhs')) ? 'frame' : S.look === 'instphoto' ? 'photo' : S.look === 'clipboard' ? 'clip' : S.look === 'tote' || S.look === 'shopbag' ? 'bag' : S.look === 'pillow' ? 'pillow' : S.look === 'tshirt' ? 'tee' : S.look === 'medal' ? 'medal' : S.look === 'lightstick' ? 'lightstick' : S.pkey === 'plate' || S.pkey === 'disc' || S.look === 'bowl' ? 'plate' : ['tube', 'pump', 'cream', 'cushion', 'spray', 'carton', 'rbox', 'beer', 'pet', 'snack', 'wine', 'kibble'].includes(S.look) ? 'cosm' : (S.shape === 'cup' && S.style === 'glass') || S.look === 'jar' ? 'glass' : (S.look === 'deskphone' && S.style === 'lcd') || S.screen || ['watch', 'monitor', 'tv', 'kiosk', 'pscreen', 'cscreen', 'retropc', 'console', 'parkpay', 'atm', 'pos', 'ordertab', 'servebot', 'evcharger', 'podium'].includes(S.look) || S.shape === 'laptop' ? 'screen' : null);
 function userImgMat(slot, fw, fh) {
@@ -5975,16 +5989,17 @@ function plainSolid(group, W, D, Hh) {
   let fm = im; if (coat && coat !== 'matte') { const base = im || mats.paper; fm = new THREE.MeshPhysicalMaterial({ map: base.map || null, color: base.map ? 0xffffff : base.color, roughness: coat === 'gloss' ? 0.12 : 0.22, metalness: coat === 'holo' ? 0.35 : 0, clearcoat: 1, clearcoatRoughness: 0.05, iridescence: coat === 'holo' ? 1 : 0, iridescenceIOR: 1.6, iridescenceThicknessRange: [120, 900] }); } // gloss: a clear shine; holographic: a rainbow sheen that shifts as it turns
   const nP = S.source === 'box' ? { broch3: 3, broch4: 4 }[S.pkey] || 0 : 0;
   if (nP) { // an opened leaflet: the sheet in its panels, each creased a little back from flat at the folds (a tri-fold opens as a shallow C, a 4-panel as a zig-zag), your image across the whole spread
-    const pw = W / nP, ang = deg(10), t = 0.0002, pts = [[-W / 2, 0]], ANG = nP === 3 ? [2 * ang, ang, 0] : [0, ang, -ang, 0]; // the panels a hand holds stay flat: a tri-fold's right panel, a 4-panel's two outer ones
+    const pw = W / nP, ang = deg(nP === 3 ? 5 : 10), t = 0.0002, pts = [[-W / 2, 0]], ANG = nP === 3 ? [0, ang, 2 * ang] : [0, -ang, ang, 0]; // the panels a hand holds stay flat and in the sheet's plane (a tri-fold's left panel for the one hand, a 4-panel's two outer ones); the rest bow away from the reader, never into the body
     let x = -W / 2, z = 0; for (let i = 0; i < nP; i++) { const a = ANG[i]; x += pw * Math.cos(a); z += pw * Math.sin(a); pts.push([x, z]); }
-    const sx = W / (pts[nP][0] - pts[0][0]); for (const q of pts) q[0] = (q[0] + W / 2) * sx - W / 2; const z0 = pts[nP][1]; for (const q of pts) q[1] -= z0; // spread to the sheet's width, its front panels up to the front line
+    const sx = W / (pts[nP][0] - pts[0][0]); for (const q of pts) q[0] = (q[0] + W / 2) * sx - W / 2; const z0 = pts[0][1]; for (const q of pts) q[1] -= z0; // spread to the sheet's width, its front panels up to the front line
     const strip = (off) => { const pos = [], uv = [], idx = [];
-      for (let i = 0; i <= nP; i++) for (const y of [0, Hh]) { pos.push(pts[i][0], y, pts[i][1] + off); uv.push(i / nP, y / Hh); }
-      for (let i = 0; i < nP; i++) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+      for (let i = 0; i < nP; i++) { for (const j of [i, i + 1]) for (const y of [0, Hh]) { pos.push(pts[j][0], y, pts[j][1] + off); uv.push(j / nP, y / Hh); } const a = i * 4; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } // each panel its own flat face, so the folds read as folds
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g; };
     m.geometry.dispose(); m.geometry = strip(-t); m.material = (colOn() ? mats.foam : mats.paper).clone(); m.material.side = THREE.DoubleSide;
     if (fm) { const f = new THREE.Mesh(strip(0.0001), fm); f.userData.own = true; f.userData.decal = true; f.receiveShadow = true; group.add(f); }
-    for (let i = 1; i < nP; i++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.00035, 0.00035, Hh, 6), mats.paper); c.position.set(pts[i][0], Hh / 2, pts[i][1] - t); c.userData.own = true; group.add(c); } // the creases, a hair of rounded paper at each fold
+    const crease = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide });
+    for (let i = 1; i < nP; i++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.00035, 0.00035, Hh, 6), mats.paper); c.position.set(pts[i][0], Hh / 2, pts[i][1] - t); c.userData.own = true; group.add(c); // the creases, a hair of rounded paper at each fold
+      for (const o of [0.00025, -t - 0.00025]) { const l = new THREE.Mesh(new THREE.PlaneGeometry(0.0007, Hh), crease); l.position.set(pts[i][0], Hh / 2, pts[i][1] + o); l.rotation.y = (ANG[i - 1] + ANG[i]) / 2; l.userData.own = true; l.renderOrder = 2; group.add(l); } } // the fold line pressed into the paper, on the print and on the back
   } else if (S.source === 'box' && S.pkey === 'brochure') { // a folded tri-fold: the cover panel in front, the turned-in flap stopping 3 mm short inside, the folds rounded on the left and right edges
     if (fm) { const f = new THREE.Mesh(face(), fm); f.userData.own = true; f.userData.decal = true; f.receiveShadow = true; group.add(f); }
     m.geometry.dispose(); m.geometry = new THREE.BoxGeometry(W - D, Hh, D).translate(0, Hh / 2, -D / 2);

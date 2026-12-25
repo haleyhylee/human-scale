@@ -379,6 +379,7 @@ const PRESETS = {
   broch3: { name: '브로셔 3단 펼침', en: 'Brochure, tri-fold open', shape: 'box', look: 'paper', w: 297, d: 1, h: 210, place: 'hand', face: 'front', ctrl: 150, action: 'press' }, // the same leaflet opened out: an A4 sheet, 297 x 210, in three panels
   broch4: { name: '브로셔 4단 펼침', en: 'Brochure, 4-panel open', shape: 'box', look: 'paper', w: 396, d: 1, h: 210, place: 'hand', face: 'front', ctrl: 200, action: 'press' }, // a DL 4-panel (zig-zag) leaflet opened out: 396 x 210, four panels of 99
   flyer: { name: '전단지 B5', en: 'Flyer B5', shape: 'box', look: 'paper', w: 182, d: 1, h: 257, place: 'hand', face: 'front', ctrl: 130, action: 'press' }, // a single B5 sheet as printed in Korea (182 x 257, as Korean printers list it; ISO B5 is 176 x 250). A4 is under Paper
+  flyerS: { name: '소형 전단지 B6', en: 'Small flyer B6', shape: 'box', look: 'paper', w: 128, d: 1, h: 182, place: 'hand', face: 'front', ctrl: 90, action: 'press' }, // a small B6 handbill: half the B5 sheet Korean printers list (182 x 257), i.e. JIS B6 128 x 182; ISO B6 is 125 x 176
   pencase: { name: '필통', en: 'Pencil case', shape: 'box', look: 'pencase', w: 200, d: 55, h: 55, place: 'table', face: 'front', ctrl: 27, action: 'press', posture: 'sit', prop: true, noCtrl: true }, // a soft zipped case
   postit: { name: '포스트잇', en: 'Sticky notes', shape: 'box', look: 'postit', style: 'pad', w: 76, d: 76, h: 15, place: 'table', face: 'top', ctrl: 15, action: 'press', posture: 'sit', noCtrl: true, noHand: true }, // a 76 mm pad of 100 sheets
   postitW: { name: '포스트잇 (벽)', en: 'Sticky notes on a wall', shape: 'box', look: 'postit', style: 'wall', w: 640, d: 8, h: 460, place: 'wall', face: 'front', ctrl: 230, action: 'press', noCtrl: true, noHand: true }, // notes stuck on the wall in a loose grid
@@ -1166,7 +1167,7 @@ const FAMILIES = {
   phone: { ko: '스마트폰', en: 'Smartphone', last: 'galaxy', sizes: [['phonemini', '5.4인치 미니', '5.4" mini'], ['phone', '6.3인치', '6.3"'], ['galaxy', '6.9인치', '6.9"']] },
   tablet: { ko: '태블릿', en: 'Tablet', sizes: [['ipadmini', '8.3인치 미니', '8.3" mini'], ['ipadair', '11인치', '11"'], ['ipad13', '13인치', '13"']] },
   sofa: { ko: '소파', en: 'Sofa', sizes: [['armchair', '1인', '1-seat'], ['sofa2', '2인', '2-seat'], ['sofa', '3인', '3-seat'], ['sofa4', '4인', '4-seat']] },
-  brochure: { ko: '브로셔', en: 'Brochure', sizes: [['brochure', '접은 3단', 'Folded'], ['broch3', '3단 펼침', 'Tri-fold open'], ['broch4', '4단 펼침', '4-panel open'], ['flyer', '전단지 B5', 'Flyer B5']] },
+  brochure: { ko: '브로셔', en: 'Brochure', sizes: [['brochure', '접은 3단', 'Folded'], ['broch3', '3단 펼침', 'Tri-fold open'], ['broch4', '4단 펼침', '4-panel open'], ['flyer', '전단지 B5', 'Flyer B5'], ['flyerS', '소형 전단지 B6', 'Small flyer B6']] },
   paper: { ko: '종이', en: 'Paper', sizes: [['a4', 'A4', 'A4'], ['a3', 'A3', 'A3'], ['a2', 'A2', 'A2'], ['a1', 'A1', 'A1']] },
   pouch: { ko: '노트북 파우치', en: 'Laptop sleeve', sizes: [['pouch13', '13인치', '13"'], ['pouch16', '16인치', '16"']] },
   luggage: { ko: '캐리어', en: 'Suitcase', sizes: [['lug20', '20인치', '20"'], ['lug24', '24인치', '24"'], ['lug26', '26인치', '26"'], ['lug28', '28인치', '28"'], ['lug30', '30인치', '30"']] },
