@@ -46,7 +46,7 @@ const TORSO_RINGS = TORSO_PROFILE.map((L) => ({ f: L.f, p: resampleRing(fillFron
 const ELLIPSE = Array.from({ length: TORSO_N }, (_, i) => { const t = (i / TORSO_N) * Math.PI * 2; return [Math.sin(t), Math.cos(t)]; });
 const smooth01 = (x) => { const t = clamp(x, 0, 1); return t * t * (3 - 2 * t); };
 const WAIST_BAND = [[0.335, 1.004], [0.345, 1.032], [0.415, 1.032], [0.425, 1.004]]; // [height in torso lengths, how far it stands off the body]
-function torsoGeo(key, tl, p, band = null) {
+function torsoGeo(key, tl, p, band = null, bend = 0) { // bend: the arc in degrees of a rounded (slumped) spine, the trunk bowing back between its ends
   const keyAt = (f) => { // width, depth and forward shift at this height, between the key heights
     if (f <= key[0][0]) return key[0].slice(1);
     for (let i = 1; i < key.length; i++) if (f <= key[i][0]) { const t = (f - key[i - 1][0]) / (key[i][0] - key[i - 1][0]); return [1, 2, 3].map((j) => key[i - 1][j] + (key[i][j] - key[i - 1][j]) * t); }
@@ -77,6 +77,13 @@ function torsoGeo(key, tl, p, band = null) {
   pos.push(0, (firstF - 0.03) * tl, keyAt(firstF)[2]);
   const top = pos.length / 3;
   pos.push(0, (lastF + 0.005) * tl, keyAt(lastF)[2]);
+  if (bend) { // bow the trunk back along a circular arc through its two ends (pelvis and neck stay put): each section turns with the arc
+    const ph = deg(bend), sag = (tl / ph) * (1 - Math.cos(ph / 2)), zc = (t) => -4 * sag * t * (1 - t), dz = (t) => (-4 * sag * (1 - 2 * t)) / tl;
+    for (let i = 0; i < pos.length; i += 3) {
+      const y = pos[i + 1], z = pos[i + 2], t = clamp(y / tl, 0, 1), sl = dz(t), c = zc(t) + (y - t * tl) * sl, a = Math.atan(sl);
+      pos[i + 1] = y - z * Math.sin(a); pos[i + 2] = c + z * Math.cos(a);
+    }
+  }
   const at = (r, i) => r * n + (i % n);
   for (let r = 0; r < L - 1; r++) for (let i = 0; i < n; i++) { const a0 = at(r, i), b0 = at(r, i + 1), c0 = at(r + 1, i), d0 = at(r + 1, i + 1); idx.push(a0, b0, d0, a0, d0, c0); }
   if (!band) for (let i = 0; i < n; i++) { idx.push(bot, at(0, i + 1), at(0, i)); idx.push(top, at(L - 1, i), at(L - 1, i + 1)); } // a band is an open ring
@@ -352,14 +359,14 @@ function torsoFrontAt(A, P, y, x) {
 }
 let bodyKey = '';
 function buildBody(A, p) {
-  const key = [p.sex, A.H.toFixed(4), A.g.toFixed(4), A.headH.toFixed(4)].join('|');
+  const bend = A.seated && A.chair === 'wheel' && A.slump ? A.slump.bend : 0, key = [p.sex, A.H.toFixed(4), A.g.toFixed(4), A.headH.toFixed(4), bend].join('|');
   if (key === bodyKey) return;
   bodyKey = key;
   const tl = A.torso, kr = torsoKeys(A, p);
   R.torso.geometry.dispose();
-  R.torso.geometry = torsoGeo(kr, tl, p);
+  R.torso.geometry = torsoGeo(kr, tl, p, null, bend);
   R.band.geometry.dispose();
-  R.band.geometry = torsoGeo(kr, tl, p, WAIST_BAND);
+  R.band.geometry = torsoGeo(kr, tl, p, WAIST_BAND, bend);
   const HD = A.hd;
   const pg = new RoundedBoxGeometry(HD.palmT, HD.palmLen * 1.04, HD.palmW, 3, HD.palmT * 0.42).translate(0, HD.palmLen * 0.5, 0);
   const pa = pg.attributes.position;
@@ -503,9 +510,9 @@ function poseNow() {
     const mbW = mb ? new V3(P.pelvis.x + sd * (0.135 * A.H / 1.7 + 0.05), P.pelvis.y - 0.035 * A.H / 1.7, P.pelvis.z + 0.12 * A.H / 1.7) : null;
     const stw = !opt && !mb && lie && S.source === 'box' && S.look === 'stretch', stW = stw ? new V3(P.pelvis.x + sd * 0.045 * A.H / 1.7, P.pelvis.y + 0.07 * A.H / 1.7, P.pelvis.z + 0.125 * A.H / 1.7 + 0.02 * ((S.bmi || 22) - 22) / 8) : null; // on a stretcher: the hands rest on the belly, inside the rails and the straps
     const restW = opt ? optW : mb ? mbW : stw ? stW : lie ? sh.clone().add(new V3(sd * 0.1, -(A.upperArm + A.forearm) * 0.96, -0.035)) : restWrist(A, P, s);
-    const rc = armIK(sh, restW, A, opt ? new V3(0, -1, 0) : stw ? new V3(s * 0.85, -0.2, -0.5) : mb ? new V3(s * 0.6, -0.6, -0.4) : new V3(s * 0.25, -0.3, -1));
+    const rc = armIK(sh, restW, A, opt ? new V3(0, -1, 0) : A.chair === 'wheel' && A.slump && !lie ? new V3(s, 0, -0.25) /* hands on the push rims: the elbows out past the armrests */ : stw ? new V3(s * 0.85, -0.2, -0.5) : mb ? new V3(s * 0.6, -0.6, -0.4) : new V3(s * 0.25, -0.3, -1));
     const Fr = opt ? handFrame(new V3(0, 1, 0), new V3().subVectors(rc.wr, rc.el)) : stw ? handFrame(new V3(0, 0, -1), new V3().subVectors(rc.wr, rc.el).setZ(0)) : mb ? handFrame(new V3(0, -1, 0), new V3().subVectors(rc.wr, rc.el).setY(0)) : lie ? handFrame(new V3(0, 0, -1), new V3().subVectors(rc.wr, rc.el)) : A.seated ? (A.lounge && !loungeWide(A) ? handFrame(new V3(0, -1, 0), new V3(-s * 0.15, 0, 1)) : seatedRest(A, P, s).F) : handFrame(new V3(-s, 0, 0), new V3().subVectors(rc.wr, rc.el)); // seated: along the thigh
-    const bbr = A.seated && A.chair === 'product' && holder.userData.bikeBars ? seatedRest(A, P, s) : null; let out = { ...rc, q: Fr.q, hp: bbr && bbr.hp ? bbr.hp : S.handRest };
+    const bbr = A.seated && ((A.chair === 'product' && holder.userData.bikeBars) || (A.chair === 'wheel' && A.slump)) ? seatedRest(A, P, s) : null; let out = { ...rc, q: Fr.q, hp: bbr && bbr.hp ? bbr.hp : S.handRest };
     let g = plan && k > 0 && (S.mode === 'use' || carried()) && !(typeof restSit === 'function' && restSit()) && !(typeof lyingFlat === 'function' && lyingFlat()) ? handGoal(plan, s, P, sh) : null; if (g && anim.insp > 0 && inspecting()) g = inspectHold(g, P); // lying in bed: nothing to press, the arms rest at the sides on the mattress // side by side: the arms hang at rest // where this hand goes, if anywhere
     if (g && !(S.place === 'hand' || carried()) && S.handShort && g.W.distanceTo(sh) > (A.upperArm + A.forearm) * 0.997) g = null; // stood back for the belly, the hand can no longer get there: it stays down (the checks say it is out of reach)
     if (!g && s > 0 && SQUAT.kn > 0 && !lie && !A.seated) { const fl = kneelHand(A, P, s, sh); // down on one knee: the free hand on the floor beside, propping the body up (or on the raised knee if the floor is too far)
@@ -583,10 +590,10 @@ function wheelchairGeo(grp, A, sy) {
     return m;
   };
   const seatW = Math.max(0.42, A.hipW + 0.07), wx = seatW / 2 + 0.05;
-  const footY = Math.max(0.06, sy + 0.055 * A.H + 0.012 - A.shank - A.ankleY - 0.01);
-  const fz = A.thigh + 0.07;
+  const SL = A.slump, footY = Math.max(0.06, sy + 0.055 * A.H - (SL ? SL.sink : 0) + 0.012 - A.shank - A.ankleY - 0.01);
+  const fz = A.thigh + 0.07 + wheelSlide(A), bk = SL ? SL.back : 7; // slumped: the feet further out with the slid pelvis, the back set reclined
   add(new THREE.BoxGeometry(seatW, 0.03, 0.44), mats.seat, 0, sy - 0.015, 0.08);
-  add(new THREE.BoxGeometry(seatW, 0.4, 0.025), mats.seat, 0, sy + 0.24, -0.16, deg(-7));
+  add(new THREE.BoxGeometry(seatW, 0.4, 0.025), mats.seat, 0, sy + 0.04 + 0.2 * Math.cos(deg(bk)), -0.16 + 0.2 * (Math.sin(deg(7)) - Math.sin(deg(bk))), deg(-bk)); // hinged at its foot
   add(new THREE.BoxGeometry(seatW - 0.06, 0.012, 0.15), mats.seatFrame, 0, footY, fz);
   for (const s of [-1, 1]) {
     add(new THREE.TorusGeometry(0.29, 0.018, 12, 48), mats.seat, s * wx, 0.305, -0.06, 0, Math.PI / 2, 0);
@@ -595,8 +602,9 @@ function wheelchairGeo(grp, A, sy) {
     add(new THREE.CylinderGeometry(0.065, 0.065, 0.028, 20), mats.seat, s * (seatW / 2 - 0.02), 0.065, fz + 0.06, 0, 0, Math.PI / 2);
     const x = s * (seatW / 2);
     tube(grp, new V3(x, sy - 0.03, -0.17), new V3(x, sy - 0.03, 0.3));
-    tube(grp, new V3(x, sy - 0.03, -0.17), new V3(x, sy + 0.46, -0.21));
-    tube(grp, new V3(x, sy + 0.46, -0.21), new V3(x, sy + 0.46, -0.33));
+    const bt = new V3(x, sy + 0.46, -0.21 - 0.49 * (Math.tan(deg(bk)) - Math.tan(deg(7)))); // the back cane leans with the back
+    tube(grp, new V3(x, sy - 0.03, -0.17), bt);
+    tube(grp, bt, bt.clone().setZ(bt.z - 0.12));
     tube(grp, new V3(x, sy - 0.03, 0.3), new V3(s * (seatW / 2 - 0.03), footY, fz));
     tube(grp, new V3(s * (seatW / 2 - 0.02), sy - 0.03, 0.26), new V3(s * (seatW / 2 - 0.02), 0.1, fz + 0.06));
     // armrest: a padded bar 22 cm over the seat on two posts, short at the front so it slides under a desk

@@ -6227,7 +6227,7 @@ function layoutHuman0() {
   const A = S.A, P = dims(), st = furn();
   surface.position.x = 0;
   if (carried()) { human.position.set(0, 0, 0); human.rotation.set(0, 0, 0); return; }
-  if (atDesk()) { const dl = deskLayout(); human.position.set(-dl.xc, 0, -dl.zf + (A.chair === 'wheel' ? 0.22 : 0.2) + (S.torsoBack || 0)); human.rotation.set(0, Math.PI, 0); return; } // at the keyboard
+  if (atDesk()) { const dl = deskLayout(); human.position.set(-dl.xc, 0, -dl.zf + (A.chair === 'wheel' ? 0.22 + wheelSlide(A) : 0.2) + (S.torsoBack || 0)); human.rotation.set(0, Math.PI, 0); return; } // at the keyboard
   if (S.mode === 'compare') {
     const E = rowExt(), pl = S.supOff ? S.supPrev : S.place, top = pl === 'plinth' || pl === 'air' ? 0 : pl === 'counter' ? Math.max(1.1, E.w + 0.6) : pl === 'table' ? Math.max(1.0, E.w + 0.6) : 0; // the counter or table it stands on (or stood on, hidden)
     const near = (rowUnits() ? Math.max((rowSpan().left / 1000) * S.scale, S.place === 'plinth' && !isFurniture() ? plinthSize().w / 2 - E.c : 0) : S.place === 'plinth' ? Math.max(P.W, plinthSize().w) / 2 : P.W / 2) + (top ? 0.12 : 0); // the product sits just in from the end nearest the person, so its size reads against them
@@ -6235,7 +6235,7 @@ function layoutHuman0() {
     let z = A.seated ? -0.12 : -0.08;
     if (S.place === 'wall') { // beside a thing on the wall: the back (and a chair or wheelchair behind) stays in front of the wall's face
       const tk = torsoKeys(A, PERSONAS[S.persona]), body = Math.max(...tk.map((k) => k[2] - k[3]), 0.3 * A.footL, A.headD / 2 - basePose(A, PP(), 0).headCenter.z);
-      const chair = A.chair === 'wheel' ? 0.32 : A.chair === 'prop' ? (A.propD || 0.5) - (A.seatEdge || 0) + 0.05 : 0;
+      const chair = A.chair === 'wheel' ? 0.32 + (A.slump ? 0.49 * (Math.tan(deg(A.slump.back)) - Math.tan(deg(7))) : 0) /* a reclined back reaches further */ : A.chair === 'prop' ? (A.propD || 0.5) - (A.seatEdge || 0) + 0.05 : 0;
       z = Math.max(z, wallFace() + Math.max(body, chair) + 0.025);
     }
     human.position.set(-(near + (top ? 0.12 : 0.3) + (A.chair === 'prop' && A.prop === 'sofa' ? 0.86 : A.seated ? 0.34 : A.shoulderHalf)), 0, z);
@@ -6246,12 +6246,12 @@ function layoutHuman0() {
   const toe = 0.75 * A.footL;
   let z;
   if (st) {
-    if (A.seated) z = A.chair === 'wheel' ? (st === 'sink' || st === 'coffee' ? A.thigh + 0.16 : st === 'drawer' || st === 'wardrobe' ? A.thigh + 0.3 : 0.22) : { desk: 0.2, standing: 0.2, dining: 0.2, bar: 0.26, coffee: 0.38 + A.seatEdge }[st] ?? 0.2;
+    if (A.seated) z = A.chair === 'wheel' ? wheelSlide(A) + (st === 'sink' || st === 'coffee' ? A.thigh + 0.16 : st === 'drawer' || st === 'wardrobe' ? A.thigh + 0.3 : 0.22) : { desk: 0.2, standing: 0.2, dining: 0.2, bar: 0.26, coffee: 0.38 + A.seatEdge }[st] ?? 0.2;
     else z = { desk: 0.05 + toe, standing: 0.05 + toe, dining: 0.05 + toe, bar: 0.04 + toe, coffee: 0.28 + toe, sink: toe - 0.03, drawer: 0.16 + toe, wardrobe: 0.3 + toe }[st] ?? 0.05 + toe;
     const dr = holder.userData.drawers;
     if (st === 'drawer' && dr && !drawerCols()) { const hy = product.localToWorld(new V3(0, drawerHandle(drawerCount(S.h / 1000) - 1), 0)).y, P0 = basePose(A, PP(), 0); let f = Math.max(A.waistD, A.hipD) / 2; for (let y = hy - 0.12; y <= hy + 0.061; y += 0.02) for (const u of [-0.1, 0, 0.1, 0.2]) f = Math.max(f, torsoFrontAt(A, P0, y, u) || 0); z = Math.max(z, dr.pull * S.scale + f + 0.012 + A.hd.palmLen + 0.06); } // far enough back that the drawer, and the hand pulling it (palm and wrist behind the handle), stop short of the body
   } else if (A.seated) {
-    const front = A.thigh + 0.14 + (A.chair === 'wheel' ? 0.07 : 0); // knees (a wheelchair's footrests further on)
+    const front = A.thigh + 0.14 + (A.chair === 'wheel' ? 0.07 + wheelSlide(A) : 0); // knees (a wheelchair's footrests further on)
     z = PL() === 'table' ? EDGE + 0.22 : PL() === 'counter' ? EDGE + front + 0.02 : PL() === 'plinth' ? Math.max(0, plinthSize().d / 2 - dims().D / 2) + front + 0.03 : PL() === 'wall' ? wallDist() + front : viewDistOn() ? viewDist() + front /* the set viewing distance, to the footrests or knees, as it is to a standing person's toes */ : gapUse(0.08) + front; // a plinth's face, or the set distance from the wall, before the knees and footrests
   } else z = PL() === 'wall' ? wallDist() + toe /* stood back far enough to take it all in, or as set */ : PL() === 'plinth' ? Math.max(0, plinthSize().d / 2 - dims().D / 2) + 0.06 + toe : PL() === 'vanity' ? EDGE + ((S.vanLvl || 0) < 2 ? VAN_SINK_D : 0) + 0.02 + toe /* in front of the basin, reaching over it to the ledge */ : PL() === 'counter' ? EDGE - 0.02 + toe + (S.source === 'box' && S.look === 'microwave' ? 0.08 : S.source === 'box' && S.look === 'blender' ? 0.12 : 0) /* a tall jar at the edge: a step back, the face clear of its top */ + Math.max(0, cookDz() - 0.02) /* a pan's handle out over the edge: a step back */ : PL() === 'table' ? EDGE + 0.03 + toe : (viewDistOn() ? viewDist() : gapUse((S.source === 'box' && S.style === 'drawer' && !drawerCols() ? dims().D * 0.62 + 0.06 : null) ?? APPLIANCE_GAP[S.source === 'box' && S.look] ?? (dims().H > 0.6 && S.look !== 'floorlamp' ? 0.03 : 0.1))) + toe; // up to a tall thing on the floor (a plinth): toes close
   if (!A.seated && !st && kitSlot()) z = kitStand(z, A);

@@ -590,7 +590,7 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 .bgbtn:hover i { border-color: var(--ink); }
 .camblk .lens { height: 16px; border: 0; background: none; overflow: visible; gap: 3px; align-items: center; margin-right: 5px; } /* the mm ends where the BG square and the Render ball end */
 .camblk .lens > .ll { padding: 0; color: var(--ink); }
-.camblk .camr .litbtn { padding: 0; margin-right: 6px; color: var(--ink); background: none; border: 0; height: 16px; display: inline-flex; align-items: center; } /* the light, left of the lens */
+.camblk .camr .litbtn { padding: 0; margin-left: 8px; color: var(--ink); background: none; border: 0; height: 16px; display: inline-flex; align-items: center; } /* the light, right of the lens */
 .camblk .camr .litbtn[aria-expanded="true"] { color: var(--ink); } /* black, open or shut */
 .colpop.litpop { position: fixed; z-index: 70; left: 0; top: 0; width: 260px; gap: 10px; border-color: var(--ink); }
 .litpop .litrow { display: flex; align-items: center; gap: 8px; } .colpop.litpop input[type="range"] { flex: 1 1 auto; min-width: 0; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #6b6b6b, #f3e7c8); } /* dark to warm light, not the colour picker's rainbow */ .litpop .litval { font: 12px var(--font-mono); width: 50px; white-space: nowrap; text-align: right; }
@@ -1449,6 +1449,16 @@ body:has(.tippop:not([hidden])) .coach { visibility: hidden; } /* no tip over th
 #paneL { padding-top: 26px; } #paneL > .ptitle { margin-bottom: 8px; } /* a little less air above Who, so the BMI line clears the more-below fade */
 /* ---- narrower screens: the columns stack under the 3D view and the page scrolls ---- */
 @media (max-width: 1100px) { :root { --colw: 260px; } .camblk { grid-template-columns: auto 1fr; column-gap: 4px; padding-left: 12px; padding-right: 12px; } .camblk .cubes { gap: 4px 2px; } .camblk .looks { gap: 11px; } .camblk .cammid { gap: 11px; } /* the narrow column: the cubes and the looks drawn in so all of it stays inside */ .who .whofig { left: 120px; } .who .chev.l { left: 98px; } .who .chev.r { left: 196px; } .bc { padding: 0 72px; } .pane #hTicks { gap: 3px; } .pane #hTicks button { padding: 0 5px; } /* six heights still on one line in the narrow column */ }
+@media (min-width: 861px) { #dims.sit { grid-template-columns: repeat(2, minmax(0, 1fr)); } #dims.sit div { gap: 3px; padding: 8px 6px; } #dims.sit dt { font-size: 10.5px; letter-spacing: -0.04em; } #dims.sit dd { font-size: 12px; letter-spacing: -0.03em; } } /* the longer seated names stay inside the pane */
+/* the left column on a desktop: the views, the cubes, the looks and the scene buttons all start and end on the text edges of the pane under them (30px in) */
+@media (min-width: 861px) {
+  .vrow { display: flex; justify-content: space-between; padding: 0 30px; }
+  .camblk { grid-template-columns: auto auto; justify-content: space-between; column-gap: 0; padding-left: 30px; padding-right: 30px; }
+  .camblk .cubes { grid-template-columns: repeat(4, 23px); grid-template-rows: repeat(3, 27px); gap: 5px 2px; margin-left: -2px; } .cube { width: 23px; height: 27px; } .cube svg { width: 21px; height: 23px; }
+  .camblk .camr { margin-right: -5px; } .camblk .lens { margin-right: 4px; } .camblk .cammid, .camblk .looks { gap: 7px; }
+  .acts { padding: 0 27px 0 22px; }
+}
+@media (min-width: 1101px) { .camblk .cubes { grid-template-columns: repeat(4, 26px); gap: 5px 3px; } .cube { width: 26px; } .cube svg { width: 23px; height: 25px; } .camblk .cammid, .camblk .looks { gap: 12px; } }
 @media (max-width: 860px) {
   body { overflow: auto; height: auto; }
   .hs2 { height: auto; grid-template-columns: 1fr 1fr; grid-template-rows: auto 56px 62vh auto auto auto;
@@ -1491,7 +1501,7 @@ body:has(.tippop:not([hidden])) .coach { visibility: hidden; } /* no tip over th
   .hs2[data-mtab="view"] .col-l > .scrollwrap { display: none; }
   .hs2[data-mtab="view"] .col-l > .blk:last-of-type { border-bottom: 0; }
   .scrollwrap { height: auto; }
-  .pane { position: static; overflow: visible; padding: 12px 20px 32px; } .pane p.srcfoot { margin-bottom: -14px; }
+  .pane { position: static; overflow: visible; padding: 12px 20px 32px; } .pane p.srcfoot { margin-bottom: -12px; }
   .pane > .ptitle { display: none; }
   .more { display: none; }
   .prodblk { padding: 16px 20px 14px; }
@@ -1570,7 +1580,7 @@ body:has(.tippop:not([hidden])) .coach { visibility: hidden; } /* no tip over th
 .pane .foldbar { display: flex; justify-content: flex-end; margin: -50px 0 20px; min-height: 30px; } /* level with the pane title */
 #paneL .foldbar { margin: -36px 0 8px; } #paneL .foldbar.pfold { flex-direction: column; align-items: flex-end; gap: 4px; margin-bottom: -16px; } #paneL .pfold .reset { font-size: 11.5px; padding: 0 2px; }
 .pane .foldall { display: inline-flex; align-items: center; justify-content: center; gap: 3px; height: 30px; padding: 0 2px 0 6px; border: 0; background: none; color: var(--ink); cursor: pointer; } /* as the product picker's collapse-all: the words and two chevrons */
-.pane .srcfoot { margin: 22px 0 -44px; } /* the pane keeps 64px at its foot for the last field; under the source line 20px is enough */ .pane .srcfoot:has(> a[hidden]) { display: none; } .pane .srclink { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; font: 400 11.5px var(--font-body); color: color-mix(in srgb, var(--muted, #8a8d92) 50%, transparent); text-decoration: underline; text-underline-offset: 2px; } .pane .srclink:hover { color: var(--ink); } /* the source link: small, at the very bottom of its pane */
+.pane .srcfoot { margin: 16px 0 -42px; } /* the pane keeps 64px at its foot for the last field; under the source line 20px is enough */ .pane .srcfoot:has(> a[hidden]) { display: none; } .pane .srclink { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; font: 400 11.5px var(--font-body); color: var(--mute); text-decoration: underline; text-underline-offset: 2px; } .pane .srclink:hover { color: var(--ink); } /* the source link: small, at the very bottom of its pane */
 .pane .foldall:hover { color: #000; } .pane .foldall .gtl { font: 500 12px var(--font-body); white-space: nowrap; }
 .pane .field > .ftl { cursor: pointer; user-select: none; }
 .pane .field.fold > :not(.ftl):not(.foldbar) { display: none !important; }
@@ -1726,7 +1736,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
     <div class="blk vrow" role="group" aria-label="보는 시점" data-en-aria="Viewpoint">
       <button type="button" class="vopt" id="vIso" data-v="bird"><svg class="ic" data-ic="iso" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"></svg><span data-en="Isometric">아이소메트릭</span></button>
       <button type="button" class="vopt" id="vThird" data-v="third"><svg class="ic" data-ic="orbit" width="32" height="20" viewBox="0 0 32 20" aria-hidden="true"></svg><span data-en="3rd Person">3인칭</span></button>
-      <button type="button" class="vopt" id="vFirst" data-v="first"><svg class="ic" data-ic="eye" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"></svg><span data-en="1st Person">1인칭</span></button>
+      <button type="button" class="vopt" id="vFirst" data-v="first"><svg class="ic" data-ic="eye" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"></svg><span data-en="1st•Zoom">1인칭•확대</span></button>
     </div>
     <div class="blk camblk">
       <div class="cubes" role="group" aria-label="정투상 뷰" data-en-aria="Orthographic views">
@@ -1738,7 +1748,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
         <button type="button" class="cube" data-ov="top" data-flip="1" style="grid-area:u" title="밑면" data-en-title="Bottom"></button>
       </div>
       <div class="camr">
-        <div class="lens" id="lensSeg"><button type="button" class="ll litbtn" id="lightBtn" title="조명" data-en-title="Light" aria-label="조명 세기" data-en-aria="Light strength"><svg class="ic" data-ic="sun" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"></svg></button><button type="button" class="ll" id="lensDef" title="렌즈 (화각) · 누르면 기본값" data-en-title="Lens (field of view) · press for the default" aria-label="렌즈 기본값" data-en-aria="Default lens"><svg class="ic" data-ic="cam" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"></svg></button><button type="button" id="lensDial" class="dial" title="누를 때마다 16 · 24 · 35 · 50 · 85 · 200mm" data-en-title="Each press: 16 · 24 · 35 · 50 · 85 · 200 mm"><b id="lensVal">35</b><span class="mm">mm</span></button></div>
+        <div class="lens" id="lensSeg"><button type="button" class="ll" id="lensDef" title="렌즈 (화각) · 누르면 기본값" data-en-title="Lens (field of view) · press for the default" aria-label="렌즈 기본값" data-en-aria="Default lens"><svg class="ic" data-ic="cam" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"></svg></button><button type="button" id="lensDial" class="dial" title="누를 때마다 16 · 24 · 35 · 50 · 85 · 200mm" data-en-title="Each press: 16 · 24 · 35 · 50 · 85 · 200 mm"><b id="lensVal">35</b><span class="mm">mm</span></button><button type="button" class="ll litbtn" id="lightBtn" title="조명" data-en-title="Light" aria-label="조명 세기" data-en-aria="Light strength"><svg class="ic" data-ic="sun" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"></svg></button></div>
         <div class="cammid"><button type="button" class="turnbtn" id="btnVR" title="VR로 보기 · 헤드셋(퀘스트 등) 브라우저에서 사람 자리에 그 사람 눈높이로 서 봐요. 컨트롤러 스틱 좌우: 제품 바꾸기, A/X·B/Y: 시점(190cm 남성·휠체어·어린이·내 키) 바꾸기. 손으로: 오른손 집기 다음 제품, 왼손 집기 다음 시점" data-en-title="View in VR · on a headset browser (Quest etc.), stand where the person stands, at their eye height. Stick left/right: change product; A/X, B/Y: change whose eyes (190 cm man, wheelchair user, child, your own). Bare hands: right pinch, next product; left pinch, next eyes"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 7.5h19v9.5h-6l-2-2.7a1.9 1.9 0 0 0-3 0l-2 2.7h-6z"/><circle cx="7.6" cy="12" r="1.7"/><circle cx="16.4" cy="12" r="1.7"/></svg><span data-en="VR">VR</span></button><button type="button" class="turnbtn" id="btnTurn" aria-pressed="false" title="턴테이블 · 저절로 천천히 돌아요" data-en-title="Turntable · turns slowly by itself"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v9"/><path d="M15.6 9.2c2.9.6 4.9 1.8 4.9 3.3 0 2-3.8 3.6-8.5 3.6s-8.5-1.6-8.5-3.6c0-1.5 2-2.7 4.9-3.3"/><path d="M3.5 12.5v2.5c0 2 3.8 3.6 8.5 3.6s8.5-1.6 8.5-3.6v-2.5"/></svg><span data-en="Turntable">턴테이블</span></button><button type="button" class="bgbtn" id="bgBtn" aria-label="배경 색 고르기" data-en-aria="BG colour" title="배경색" data-en-title="Background colour"><i id="bgDot"></i><span data-en="BG">배경</span></button></div>
         <div class="looks" role="group" aria-label="표현 방식" data-en-aria="Look">
           <button type="button" class="look" id="lookWire" data-look="wire"><svg class="ic" data-ic="wire" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"></svg><span data-en="Wire">와이어</span></button>
@@ -1769,7 +1779,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
           </div>
           <div class="field petfield" id="petRows" hidden></div>
           <div class="field">
-            <div class="lrow"><label for="hIn" data-en="Height">키</label><button type="button" class="reset" id="hReset" data-en="Default">기본값</button><span class="big"><input type="number" class="bignum" id="hNum" inputmode="decimal" step="0.1" aria-label="키 직접 입력" data-en-aria="Type a height"><small>cm</small></span></div>
+            <div class="lrow"><label for="hIn" id="hLab" data-en="Height">키</label><button type="button" class="reset" id="hReset" data-en="Default">기본값</button><span class="big"><input type="number" class="bignum" id="hNum" inputmode="decimal" step="0.1" aria-label="키 직접 입력" data-en-aria="Type a height"><small>cm</small></span></div>
             <input type="range" id="hIn" min="90" max="200" step="0.1">
             <p class="hint" id="hRange"></p>
             <div class="ticks" id="hTicks" role="group" aria-label="자주 쓰는 키" data-en-aria="Common heights"></div>
@@ -2344,10 +2354,16 @@ const STD_SRC_P = { ko: {
   elderF: ['Size Korea 8차 고령자 조사(70~84세) 평균', 'Size Korea 8th survey of older people (70-84) averages'],
   elderM: ['Size Korea 8차 고령자 조사(70~84세) 평균', 'Size Korea 8th survey of older people (70-84) averages'],
   short: ['질병관리청 건강정보: 연골무형성증 성인 평균 키 남 130·여 120cm (체중은 추정)', 'KDCA health information: adult height with achondroplasia about 130 cm (men) and 120 cm (women); weight estimated'],
-  wheel: ['국가기술표준원 2024 휠체어 사용 척수손상 장애인 조사는 앉은키(남 83.6·여 76.5cm)만 공개해 키는 추정', 'KATS 2024 survey of wheelchair users with spinal cord injury publishes sitting height only (men 83.6, women 76.5 cm); stature estimated'] } };
+  wheel: ['사이즈코리아 2024 / DINBelg 기준', 'Size Korea 2024 / DINBelg'] },
+  intl: { wheel: ['사이즈코리아 2024 / DINBelg 기준', 'Size Korea 2024 / DINBelg'] },
+  eu: { wheel: ['DINBelg 휠체어 자료 참고', 'after DINBelg wheelchair data'] },
+  us: { wheel: ['U.S. Access Board 휠체어 연구 참고', 'after U.S. Access Board wheelchair research'] },
+  jp: { wheel: ['일본 AIST 인체 자료 참고', 'after AIST (Japan) body data'] },
+  cn: { wheel: ['중국 GB 50763·GB/T 10000 참고', 'after GB 50763 and GB/T 10000'] } };
+const wheelSitCm = (h) => Math.round(0.505 * h - 3); // the sitting height the slumped wheelchair pose comes to at a stature (measured on the model: 130 -> 62.7, 165 -> 80.4, 215 -> 105.6)
 /* the page each set (and each Korean person outside the adult survey) is taken from, for the small source link in the person pane */
 const STD_URL = { ko: 'https://sizekorea.kr/', intl: 'https://ncdrisc.org/', us: 'https://www.cdc.gov/nchs/data/series/sr_03/sr03-046-508.pdf', eu: 'https://ncdrisc.org/', jp: 'https://www.mhlw.go.jp/bunya/kenkou/kenkou_eiyou_chousa.html', cn: 'https://www.xinhuanet.com/politics/2020-12/23/c_1126896810.htm' };
-const STD_URL_P = { ko: { child: 'https://view.asiae.co.kr/article/2026042817034971129', teen: 'https://view.asiae.co.kr/article/2026042817034971129', short: 'https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=5415', wheel: 'https://www.newsis.com/view/NISX20250417_0003142870' } };
+const STD_URL_P = { ko: { child: 'https://view.asiae.co.kr/article/2026042817034971129', teen: 'https://view.asiae.co.kr/article/2026042817034971129', short: 'https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=5415', wheel: 'https://sizekorea.kr/human-info/meas-report-etc' }, intl: { wheel: 'https://www.dinbelg.be/wheelchair.htm' }, eu: { wheel: 'https://www.dinbelg.be/wheelchair.htm' }, us: { wheel: 'https://www.access-board.gov/research/' }, jp: { wheel: 'https://www.airc.aist.go.jp/dhrt/' }, cn: { wheel: 'https://openstd.samr.gov.cn/' } };
 /* which people in each set are not taken from the source but estimated (no matching age group, or no data for that body): the source line says so */
 const STD_EST = { ko: ['wheel'], intl: ['teen', 'child', 'elderF', 'elderM', 'wheel', 'short'], us: ['teen', 'child', 'wheel', 'short'], cn: ['teen', 'child', 'elderF', 'elderM', 'wheel', 'short'], jp: ['wheel', 'short'], eu: Object.keys(PERSONAS) };
 let STD = (() => { try { const v = localStorage.getItem('hs.std'); if (STDS[v]) return v; } catch {} return LANG === 'ko' ? 'ko' : 'intl'; })(); // Korean in Korean, the international average otherwise, until one is picked
@@ -3818,6 +3834,14 @@ function PP() {
 const KID_HEAD = [[85, 0.154], [100, 0.17], [115, 0.186], [122.7, 0.1935], [128, 0.1965], [140, 0.202], [152, 0.208], [165, 0.217], [180, 0.229], [195, 0.243]];
 const kidHead = (hcm) => { const T = KID_HEAD; if (hcm <= T[0][0]) return (T[0][1] * hcm) / T[0][0]; for (let i = 1; i < T.length; i++) if (hcm <= T[i][0]) { const [a, ha] = T[i - 1], [b, hb] = T[i]; return ha + ((hcm - a) / (b - a)) * (hb - ha); } const [a, ha] = T[T.length - 1]; return (ha * hcm) / a; };
 /* ---------- body proportions (fractions of stature) ---------- */
+/* how a wheelchair user with a spinal cord injury sits, measured seated: sitting height about 80 cm (Size Korea 2024: men 83.6, women 76.5;
+   Das and Kozey 1999 via DINBelg: men 84.8, women 75.2), some 10 cm under an upright adult of the same stature. Stature, arm and leg
+   lengths stay; the height goes in the posture: the pelvis tips back and slides forward on the seat (sacral sitting), the spine rounds
+   in a C (the trunk mesh bows back between pelvis and neck), the cushion gives, and the head comes forward. tilt, bend and neck in degrees
+   (tilt back, bend = the arc of the rounded spine, neck forward of upright, chin = how far the head tips back up on it to look ahead), sink in metres. Tuned so the seated body of a
+   165 cm adult measures 80 cm from the seat to the top of the head. */
+const WHEEL_SLUMP = { tilt: -27, bend: 56, neck: 30, chin: 18, sink: 0.03, slide: [0.114, 0.097], back: 17 }; // slide: k * stature - c, so the rounded back meets the backrest at any size; back: the wheelchair's backrest recline set for it (7 upright)
+const wheelSlide = (A) => (A.slump ? Math.max(0.03, A.slump.slide[0] * A.H - A.slump.slide[1]) : 0); // how far the slumped pelvis sits forward of the seat back's foot
 function anthro(p, hcm, bmi) {
   const H = hcm / 100;
   const g = Math.sqrt(clamp(bmi, 12, 80) / 22); // girth scales with the square root of BMI (the shape stops changing past BMI 12 and 80: a weight beyond those is taken, not drawn more extreme)
@@ -3851,7 +3875,7 @@ function anthro(p, hcm, bmi) {
     upperArmR: 0.022 * H * g, forearmR: 0.0185 * H * g,
     thighR: 0.043 * H * g, calfR: 0.029 * H * g,
     footL: 0.152 * H, footW: 0.056 * H,
-    seated: !!p.seated, chair: p.seated ? 'wheel' : null, seatTop: 0.48,
+    seated: !!p.seated, chair: p.seated ? 'wheel' : null, seatTop: 0.48, slump: p.kind === 'wheel' && p.seated ? WHEEL_SLUMP : null, // only the wheelchair user sits slumped
     hd: {
       HL, palmLen, palmW, palmT,
       // index, middle, ring, little: knuckle height and spread, length vs middle, radius
@@ -3903,7 +3927,7 @@ function basePose(A, p, flex, nodK = 0) { // nodK: how far into the action (the 
   const H = A.H;
   const RL = A.seated && typeof rifleSit === 'function' && rifleSit() ? RIFLE : null; // at the shooting bench: leant into the stock, the cheek down on it
   const stp = typeof HUG !== 'undefined' && HUG ? HUG.th : RL ? RL.th : A.seated ? S.stoop || 0 : p.stoop || 0; // seated: only a bend that is set (an older person sits up); hugging the desk mirror: the lean that puts the chin on it
-  const th = deg(flex + stp);
+  let th = deg(flex + stp);
   const P = { legs: [] };
   if (!A.seated) {
     const leg = A.thigh + A.shank;
@@ -3919,22 +3943,24 @@ function basePose(A, p, flex, nodK = 0) { // nodK: how far into the action (the 
     }
     if (SQUAT.kn > 0) kneelLegs(A, P, SQUAT.kn);
   } else {
-    const py = A.seatTop + 0.055 * H;
-    P.pelvis = new V3(0, py, 0);
+    const SL = A.chair === 'wheel' && A.slump, py = A.seatTop + 0.055 * H - (SL ? SL.sink : 0), pz = SL ? wheelSlide(A) : 0; // slumped: down into the cushion, the pelvis slid forward
+    P.pelvis = new V3(0, py, pz);
     for (const s of [-1, 1]) {
-      const hip = new V3(s * A.hipX, py, 0);
+      const hip = new V3(s * A.hipX, py, pz);
       if (A.chair === 'wheel') {
-        const knee = new V3(s * A.hipX * 1.15, py + 0.012, A.thigh);
-        P.legs.push({ hip, knee, ankle: new V3(s * A.hipX * 1.15, knee.y - A.shank, A.thigh + 0.03), toe: 0 });
+        const knee = new V3(s * A.hipX * 1.15, py + 0.012, pz + A.thigh);
+        P.legs.push({ hip, knee, ankle: new V3(s * A.hipX * 1.15, knee.y - A.shank, pz + A.thigh + 0.03), toe: 0 });
       } else P.legs.push(seatedLeg(A, hip, s));
     }
   }
+  const SLP = A.seated && A.chair === 'wheel' && A.slump && !RL ? A.slump : null; // the wheelchair user's own slump (the chord of the rounded trunk leans back)
+  if (SLP) th += deg(SLP.tilt);
   P.spine = new V3(0, Math.cos(th), Math.sin(th));
   P.neckBase = P.pelvis.clone().addScaledVector(P.spine, A.torso);
-  const nth = LIE_BED() ? deg(LIE_HEAD) : A.headRecline != null && th < 0 ? th + A.headRecline : (th < 0 ? th * 0.3 : th * 0.55) + (stp ? deg(8) * Math.min(1, stp / 10) : 0) + (S.nod || 0) * nodK + deg(typeof HUG !== 'undefined' && HUG ? HUG.bow : RL ? RL.bow + (S.bow || 0) : S.bow || 0); // S.bow: the head bowed as set // leaning back, the head stays more upright; S.nod: bowed to look down at something, while acting
+  const nth = SLP ? deg(SLP.neck - SLP.chin + flex * 0.55) + (S.nod || 0) * nodK + deg(S.bow || 0) : LIE_BED() ? deg(LIE_HEAD) : A.headRecline != null && th < 0 ? th + A.headRecline : (th < 0 ? th * 0.3 : th * 0.55) + (stp ? deg(8) * Math.min(1, stp / 10) : 0) + (S.nod || 0) * nodK + deg(typeof HUG !== 'undefined' && HUG ? HUG.bow : RL ? RL.bow + (S.bow || 0) : S.bow || 0); // S.bow: the head bowed as set // leaning back, the head stays more upright; S.nod: bowed to look down at something, while acting
   P.neckDir = new V3(0, Math.cos(nth), Math.sin(nth));
   P.headFwd = new V3(0, -Math.sin(nth), Math.cos(nth));
-  P.neckTop = P.neckBase.clone().addScaledVector(P.neckDir, A.neckLen);
+  P.neckTop = P.neckBase.clone().addScaledVector(SLP ? new V3(0, Math.cos(deg(SLP.neck + flex * 0.55)), Math.sin(deg(SLP.neck + flex * 0.55))) : P.neckDir, A.neckLen); // slumped: the neck juts forward, the head tipped back up on it to look ahead
   P.headCenter = P.neckTop.clone().addScaledVector(P.neckDir, A.headH * 0.5);
   P.eye = P.headCenter.clone().addScaledVector(P.neckDir, HEAD_MESH.eye[0] * A.headH).addScaledVector(P.headFwd, (HEAD_MESH.eye[1] + 0.01) * A.headH); // at the closed eyes of the head sculpt
   P.shR = P.neckBase.clone().add(new V3(-A.shJX, 0, 0));
@@ -4026,7 +4052,14 @@ function barGripHp(HD, r, F, axis = new V3(1, 0, 0)) {
   const f = HD.fingers.map((g) => solveClear({ sdf3: sdf }, new V3(0, g.y, g.z), UP, FAX, g.L, g.r, [95, 105, 85]));
   return { hp: { f, ...thumbRest(HD, sdf, f, new V3(0.55, 0.45, -0.7), c.clone().add(new V3(0, -0.01, -0.03))) }, c };
 }
+const wheelRim = (A) => ({ x: Math.max(0.42, A.hipW + 0.07) / 2 + 0.078, y: 0.305, z: -0.06, R: 0.265, r: 0.006 }); // the push rim, as wheelchairGeo draws it
+function wheelRimRest(A, s) { // in a wheelchair: each hand on its push rim just ahead of its top, the palm against the rim's outside and the fingers curled under it, the wrist out past the armrest
+  const W = wheelRim(A), th = deg(24), rad = new V3(0, Math.cos(th), Math.sin(th)), tan = new V3(0, -Math.sin(th), Math.cos(th)), g = new V3(s * W.x, W.y, W.z).addScaledVector(rad, W.R);
+  const F = handFrame(new V3(-s, 0, 0).addScaledVector(rad, -0.3), rad.clone().negate()), bg = barGripHp(A.hd, W.r, F, tan);
+  return { W: g.sub(inHand(F, bg.c)), F, hp: bg.hp };
+}
 function seatedRest(A, P, s) {
+  if (A.chair === 'wheel' && A.slump) return wheelRimRest(A, s);
   const bb = A.chair === 'product' && typeof holder !== 'undefined' && holder.userData.bikeBars; // on a bicycle: the hands on the grips, palms down, fingers over the bar
   if (bb) { const g = human.worldToLocal(holder.localToWorld(new V3(s * bb.x, bb.y, bb.z))), F = handFrame(new V3(0, -1, 0), new V3(-s * 0.05, -0.25, 1)), bg = barGripHp(A.hd, bb.r * (S.scale || 1), F); return { W: g.sub(inHand(F, bg.c)), F, hp: bg.hp }; } // the fingers wrapped round the grip, the thumb under it
   const dh = A.chair === 'product' && typeof holder !== 'undefined' && holder.userData.deskHands; // at a desk: both forearms forward, the hands flat on its top just in from the edge
@@ -4551,7 +4584,7 @@ const TORSO_RINGS = TORSO_PROFILE.map((L) => ({ f: L.f, p: resampleRing(fillFron
 const ELLIPSE = Array.from({ length: TORSO_N }, (_, i) => { const t = (i / TORSO_N) * Math.PI * 2; return [Math.sin(t), Math.cos(t)]; });
 const smooth01 = (x) => { const t = clamp(x, 0, 1); return t * t * (3 - 2 * t); };
 const WAIST_BAND = [[0.335, 1.004], [0.345, 1.032], [0.415, 1.032], [0.425, 1.004]]; // [height in torso lengths, how far it stands off the body]
-function torsoGeo(key, tl, p, band = null) {
+function torsoGeo(key, tl, p, band = null, bend = 0) { // bend: the arc in degrees of a rounded (slumped) spine, the trunk bowing back between its ends
   const keyAt = (f) => { // width, depth and forward shift at this height, between the key heights
     if (f <= key[0][0]) return key[0].slice(1);
     for (let i = 1; i < key.length; i++) if (f <= key[i][0]) { const t = (f - key[i - 1][0]) / (key[i][0] - key[i - 1][0]); return [1, 2, 3].map((j) => key[i - 1][j] + (key[i][j] - key[i - 1][j]) * t); }
@@ -4582,6 +4615,13 @@ function torsoGeo(key, tl, p, band = null) {
   pos.push(0, (firstF - 0.03) * tl, keyAt(firstF)[2]);
   const top = pos.length / 3;
   pos.push(0, (lastF + 0.005) * tl, keyAt(lastF)[2]);
+  if (bend) { // bow the trunk back along a circular arc through its two ends (pelvis and neck stay put): each section turns with the arc
+    const ph = deg(bend), sag = (tl / ph) * (1 - Math.cos(ph / 2)), zc = (t) => -4 * sag * t * (1 - t), dz = (t) => (-4 * sag * (1 - 2 * t)) / tl;
+    for (let i = 0; i < pos.length; i += 3) {
+      const y = pos[i + 1], z = pos[i + 2], t = clamp(y / tl, 0, 1), sl = dz(t), c = zc(t) + (y - t * tl) * sl, a = Math.atan(sl);
+      pos[i + 1] = y - z * Math.sin(a); pos[i + 2] = c + z * Math.cos(a);
+    }
+  }
   const at = (r, i) => r * n + (i % n);
   for (let r = 0; r < L - 1; r++) for (let i = 0; i < n; i++) { const a0 = at(r, i), b0 = at(r, i + 1), c0 = at(r + 1, i), d0 = at(r + 1, i + 1); idx.push(a0, b0, d0, a0, d0, c0); }
   if (!band) for (let i = 0; i < n; i++) { idx.push(bot, at(0, i + 1), at(0, i)); idx.push(top, at(L - 1, i), at(L - 1, i + 1)); } // a band is an open ring
@@ -4857,14 +4897,14 @@ function torsoFrontAt(A, P, y, x) {
 }
 let bodyKey = '';
 function buildBody(A, p) {
-  const key = [p.sex, A.H.toFixed(4), A.g.toFixed(4), A.headH.toFixed(4)].join('|');
+  const bend = A.seated && A.chair === 'wheel' && A.slump ? A.slump.bend : 0, key = [p.sex, A.H.toFixed(4), A.g.toFixed(4), A.headH.toFixed(4), bend].join('|');
   if (key === bodyKey) return;
   bodyKey = key;
   const tl = A.torso, kr = torsoKeys(A, p);
   R.torso.geometry.dispose();
-  R.torso.geometry = torsoGeo(kr, tl, p);
+  R.torso.geometry = torsoGeo(kr, tl, p, null, bend);
   R.band.geometry.dispose();
-  R.band.geometry = torsoGeo(kr, tl, p, WAIST_BAND);
+  R.band.geometry = torsoGeo(kr, tl, p, WAIST_BAND, bend);
   const HD = A.hd;
   const pg = new RoundedBoxGeometry(HD.palmT, HD.palmLen * 1.04, HD.palmW, 3, HD.palmT * 0.42).translate(0, HD.palmLen * 0.5, 0);
   const pa = pg.attributes.position;
@@ -5008,9 +5048,9 @@ function poseNow() {
     const mbW = mb ? new V3(P.pelvis.x + sd * (0.135 * A.H / 1.7 + 0.05), P.pelvis.y - 0.035 * A.H / 1.7, P.pelvis.z + 0.12 * A.H / 1.7) : null;
     const stw = !opt && !mb && lie && S.source === 'box' && S.look === 'stretch', stW = stw ? new V3(P.pelvis.x + sd * 0.045 * A.H / 1.7, P.pelvis.y + 0.07 * A.H / 1.7, P.pelvis.z + 0.125 * A.H / 1.7 + 0.02 * ((S.bmi || 22) - 22) / 8) : null; // on a stretcher: the hands rest on the belly, inside the rails and the straps
     const restW = opt ? optW : mb ? mbW : stw ? stW : lie ? sh.clone().add(new V3(sd * 0.1, -(A.upperArm + A.forearm) * 0.96, -0.035)) : restWrist(A, P, s);
-    const rc = armIK(sh, restW, A, opt ? new V3(0, -1, 0) : stw ? new V3(s * 0.85, -0.2, -0.5) : mb ? new V3(s * 0.6, -0.6, -0.4) : new V3(s * 0.25, -0.3, -1));
+    const rc = armIK(sh, restW, A, opt ? new V3(0, -1, 0) : A.chair === 'wheel' && A.slump && !lie ? new V3(s, 0, -0.25) /* hands on the push rims: the elbows out past the armrests */ : stw ? new V3(s * 0.85, -0.2, -0.5) : mb ? new V3(s * 0.6, -0.6, -0.4) : new V3(s * 0.25, -0.3, -1));
     const Fr = opt ? handFrame(new V3(0, 1, 0), new V3().subVectors(rc.wr, rc.el)) : stw ? handFrame(new V3(0, 0, -1), new V3().subVectors(rc.wr, rc.el).setZ(0)) : mb ? handFrame(new V3(0, -1, 0), new V3().subVectors(rc.wr, rc.el).setY(0)) : lie ? handFrame(new V3(0, 0, -1), new V3().subVectors(rc.wr, rc.el)) : A.seated ? (A.lounge && !loungeWide(A) ? handFrame(new V3(0, -1, 0), new V3(-s * 0.15, 0, 1)) : seatedRest(A, P, s).F) : handFrame(new V3(-s, 0, 0), new V3().subVectors(rc.wr, rc.el)); // seated: along the thigh
-    const bbr = A.seated && A.chair === 'product' && holder.userData.bikeBars ? seatedRest(A, P, s) : null; let out = { ...rc, q: Fr.q, hp: bbr && bbr.hp ? bbr.hp : S.handRest };
+    const bbr = A.seated && ((A.chair === 'product' && holder.userData.bikeBars) || (A.chair === 'wheel' && A.slump)) ? seatedRest(A, P, s) : null; let out = { ...rc, q: Fr.q, hp: bbr && bbr.hp ? bbr.hp : S.handRest };
     let g = plan && k > 0 && (S.mode === 'use' || carried()) && !(typeof restSit === 'function' && restSit()) && !(typeof lyingFlat === 'function' && lyingFlat()) ? handGoal(plan, s, P, sh) : null; if (g && anim.insp > 0 && inspecting()) g = inspectHold(g, P); // lying in bed: nothing to press, the arms rest at the sides on the mattress // side by side: the arms hang at rest // where this hand goes, if anywhere
     if (g && !(S.place === 'hand' || carried()) && S.handShort && g.W.distanceTo(sh) > (A.upperArm + A.forearm) * 0.997) g = null; // stood back for the belly, the hand can no longer get there: it stays down (the checks say it is out of reach)
     if (!g && s > 0 && SQUAT.kn > 0 && !lie && !A.seated) { const fl = kneelHand(A, P, s, sh); // down on one knee: the free hand on the floor beside, propping the body up (or on the raised knee if the floor is too far)
@@ -5088,10 +5128,10 @@ function wheelchairGeo(grp, A, sy) {
     return m;
   };
   const seatW = Math.max(0.42, A.hipW + 0.07), wx = seatW / 2 + 0.05;
-  const footY = Math.max(0.06, sy + 0.055 * A.H + 0.012 - A.shank - A.ankleY - 0.01);
-  const fz = A.thigh + 0.07;
+  const SL = A.slump, footY = Math.max(0.06, sy + 0.055 * A.H - (SL ? SL.sink : 0) + 0.012 - A.shank - A.ankleY - 0.01);
+  const fz = A.thigh + 0.07 + wheelSlide(A), bk = SL ? SL.back : 7; // slumped: the feet further out with the slid pelvis, the back set reclined
   add(new THREE.BoxGeometry(seatW, 0.03, 0.44), mats.seat, 0, sy - 0.015, 0.08);
-  add(new THREE.BoxGeometry(seatW, 0.4, 0.025), mats.seat, 0, sy + 0.24, -0.16, deg(-7));
+  add(new THREE.BoxGeometry(seatW, 0.4, 0.025), mats.seat, 0, sy + 0.04 + 0.2 * Math.cos(deg(bk)), -0.16 + 0.2 * (Math.sin(deg(7)) - Math.sin(deg(bk))), deg(-bk)); // hinged at its foot
   add(new THREE.BoxGeometry(seatW - 0.06, 0.012, 0.15), mats.seatFrame, 0, footY, fz);
   for (const s of [-1, 1]) {
     add(new THREE.TorusGeometry(0.29, 0.018, 12, 48), mats.seat, s * wx, 0.305, -0.06, 0, Math.PI / 2, 0);
@@ -5100,8 +5140,9 @@ function wheelchairGeo(grp, A, sy) {
     add(new THREE.CylinderGeometry(0.065, 0.065, 0.028, 20), mats.seat, s * (seatW / 2 - 0.02), 0.065, fz + 0.06, 0, 0, Math.PI / 2);
     const x = s * (seatW / 2);
     tube(grp, new V3(x, sy - 0.03, -0.17), new V3(x, sy - 0.03, 0.3));
-    tube(grp, new V3(x, sy - 0.03, -0.17), new V3(x, sy + 0.46, -0.21));
-    tube(grp, new V3(x, sy + 0.46, -0.21), new V3(x, sy + 0.46, -0.33));
+    const bt = new V3(x, sy + 0.46, -0.21 - 0.49 * (Math.tan(deg(bk)) - Math.tan(deg(7)))); // the back cane leans with the back
+    tube(grp, new V3(x, sy - 0.03, -0.17), bt);
+    tube(grp, bt, bt.clone().setZ(bt.z - 0.12));
     tube(grp, new V3(x, sy - 0.03, 0.3), new V3(s * (seatW / 2 - 0.03), footY, fz));
     tube(grp, new V3(s * (seatW / 2 - 0.02), sy - 0.03, 0.26), new V3(s * (seatW / 2 - 0.02), 0.1, fz + 0.06));
     // armrest: a padded bar 22 cm over the seat on two posts, short at the front so it slides under a desk
@@ -11339,7 +11380,7 @@ function layoutHuman0() {
   const A = S.A, P = dims(), st = furn();
   surface.position.x = 0;
   if (carried()) { human.position.set(0, 0, 0); human.rotation.set(0, 0, 0); return; }
-  if (atDesk()) { const dl = deskLayout(); human.position.set(-dl.xc, 0, -dl.zf + (A.chair === 'wheel' ? 0.22 : 0.2) + (S.torsoBack || 0)); human.rotation.set(0, Math.PI, 0); return; } // at the keyboard
+  if (atDesk()) { const dl = deskLayout(); human.position.set(-dl.xc, 0, -dl.zf + (A.chair === 'wheel' ? 0.22 + wheelSlide(A) : 0.2) + (S.torsoBack || 0)); human.rotation.set(0, Math.PI, 0); return; } // at the keyboard
   if (S.mode === 'compare') {
     const E = rowExt(), pl = S.supOff ? S.supPrev : S.place, top = pl === 'plinth' || pl === 'air' ? 0 : pl === 'counter' ? Math.max(1.1, E.w + 0.6) : pl === 'table' ? Math.max(1.0, E.w + 0.6) : 0; // the counter or table it stands on (or stood on, hidden)
     const near = (rowUnits() ? Math.max((rowSpan().left / 1000) * S.scale, S.place === 'plinth' && !isFurniture() ? plinthSize().w / 2 - E.c : 0) : S.place === 'plinth' ? Math.max(P.W, plinthSize().w) / 2 : P.W / 2) + (top ? 0.12 : 0); // the product sits just in from the end nearest the person, so its size reads against them
@@ -11347,7 +11388,7 @@ function layoutHuman0() {
     let z = A.seated ? -0.12 : -0.08;
     if (S.place === 'wall') { // beside a thing on the wall: the back (and a chair or wheelchair behind) stays in front of the wall's face
       const tk = torsoKeys(A, PERSONAS[S.persona]), body = Math.max(...tk.map((k) => k[2] - k[3]), 0.3 * A.footL, A.headD / 2 - basePose(A, PP(), 0).headCenter.z);
-      const chair = A.chair === 'wheel' ? 0.32 : A.chair === 'prop' ? (A.propD || 0.5) - (A.seatEdge || 0) + 0.05 : 0;
+      const chair = A.chair === 'wheel' ? 0.32 + (A.slump ? 0.49 * (Math.tan(deg(A.slump.back)) - Math.tan(deg(7))) : 0) /* a reclined back reaches further */ : A.chair === 'prop' ? (A.propD || 0.5) - (A.seatEdge || 0) + 0.05 : 0;
       z = Math.max(z, wallFace() + Math.max(body, chair) + 0.025);
     }
     human.position.set(-(near + (top ? 0.12 : 0.3) + (A.chair === 'prop' && A.prop === 'sofa' ? 0.86 : A.seated ? 0.34 : A.shoulderHalf)), 0, z);
@@ -11358,12 +11399,12 @@ function layoutHuman0() {
   const toe = 0.75 * A.footL;
   let z;
   if (st) {
-    if (A.seated) z = A.chair === 'wheel' ? (st === 'sink' || st === 'coffee' ? A.thigh + 0.16 : st === 'drawer' || st === 'wardrobe' ? A.thigh + 0.3 : 0.22) : { desk: 0.2, standing: 0.2, dining: 0.2, bar: 0.26, coffee: 0.38 + A.seatEdge }[st] ?? 0.2;
+    if (A.seated) z = A.chair === 'wheel' ? wheelSlide(A) + (st === 'sink' || st === 'coffee' ? A.thigh + 0.16 : st === 'drawer' || st === 'wardrobe' ? A.thigh + 0.3 : 0.22) : { desk: 0.2, standing: 0.2, dining: 0.2, bar: 0.26, coffee: 0.38 + A.seatEdge }[st] ?? 0.2;
     else z = { desk: 0.05 + toe, standing: 0.05 + toe, dining: 0.05 + toe, bar: 0.04 + toe, coffee: 0.28 + toe, sink: toe - 0.03, drawer: 0.16 + toe, wardrobe: 0.3 + toe }[st] ?? 0.05 + toe;
     const dr = holder.userData.drawers;
     if (st === 'drawer' && dr && !drawerCols()) { const hy = product.localToWorld(new V3(0, drawerHandle(drawerCount(S.h / 1000) - 1), 0)).y, P0 = basePose(A, PP(), 0); let f = Math.max(A.waistD, A.hipD) / 2; for (let y = hy - 0.12; y <= hy + 0.061; y += 0.02) for (const u of [-0.1, 0, 0.1, 0.2]) f = Math.max(f, torsoFrontAt(A, P0, y, u) || 0); z = Math.max(z, dr.pull * S.scale + f + 0.012 + A.hd.palmLen + 0.06); } // far enough back that the drawer, and the hand pulling it (palm and wrist behind the handle), stop short of the body
   } else if (A.seated) {
-    const front = A.thigh + 0.14 + (A.chair === 'wheel' ? 0.07 : 0); // knees (a wheelchair's footrests further on)
+    const front = A.thigh + 0.14 + (A.chair === 'wheel' ? 0.07 + wheelSlide(A) : 0); // knees (a wheelchair's footrests further on)
     z = PL() === 'table' ? EDGE + 0.22 : PL() === 'counter' ? EDGE + front + 0.02 : PL() === 'plinth' ? Math.max(0, plinthSize().d / 2 - dims().D / 2) + front + 0.03 : PL() === 'wall' ? wallDist() + front : viewDistOn() ? viewDist() + front /* the set viewing distance, to the footrests or knees, as it is to a standing person's toes */ : gapUse(0.08) + front; // a plinth's face, or the set distance from the wall, before the knees and footrests
   } else z = PL() === 'wall' ? wallDist() + toe /* stood back far enough to take it all in, or as set */ : PL() === 'plinth' ? Math.max(0, plinthSize().d / 2 - dims().D / 2) + 0.06 + toe : PL() === 'vanity' ? EDGE + ((S.vanLvl || 0) < 2 ? VAN_SINK_D : 0) + 0.02 + toe /* in front of the basin, reaching over it to the ledge */ : PL() === 'counter' ? EDGE - 0.02 + toe + (S.source === 'box' && S.look === 'microwave' ? 0.08 : S.source === 'box' && S.look === 'blender' ? 0.12 : 0) /* a tall jar at the edge: a step back, the face clear of its top */ + Math.max(0, cookDz() - 0.02) /* a pan's handle out over the edge: a step back */ : PL() === 'table' ? EDGE + 0.03 + toe : (viewDistOn() ? viewDist() : gapUse((S.source === 'box' && S.style === 'drawer' && !drawerCols() ? dims().D * 0.62 + 0.06 : null) ?? APPLIANCE_GAP[S.source === 'box' && S.look] ?? (dims().H > 0.6 && S.look !== 'floorlamp' ? 0.03 : 0.1))) + toe; // up to a tall thing on the floor (a plinth): toes close
   if (!A.seated && !st && kitSlot()) z = kitStand(z, A);
@@ -26555,11 +26596,11 @@ function reachText(rs, A, careful) {
 /* ---------- furniture as the product: tables, counters, drawers, seats ---------- */
 function seatFootH(A) { // the top of a wheelchair's footrest; on a chair, how tall a footrest dangling feet need (0: they reach the floor)
   if (!A || !A.seated) return 0;
-  if (A.chair === 'wheel') return Math.max(0.06, A.seatTop + 0.055 * A.H + 0.012 - A.shank - A.ankleY - 0.01) + 0.006;
+  if (A.chair === 'wheel') return Math.max(0.06, A.seatTop + 0.055 * A.H - (A.slump ? A.slump.sink : 0) + 0.012 - A.shank - A.ankleY - 0.01) + 0.006;
   if (A.chair !== 'prop') return 0; const d = A.seatTop - A.popliteal; return d > 0.035 ? d : 0; }
 function seatFeet(A, add) { // the person's own chair, stool or sofa: do the feet reach the floor, and if not how tall a footrest would put them flat
   if (A && A.seated && A.chair === 'wheel') { // a wheelchair: its own heights, as drawn (wheelchairGeo)
-    const sy = A.seatTop, foot = Math.max(0.06, sy + 0.055 * A.H + 0.012 - A.shank - A.ankleY - 0.01) + 0.006;
+    const sy = A.seatTop, foot = seatFootH(A);
     add(L('휠체어', 'Wheelchair'), L(`좌석 ${cmi(sy)}cm · 발받침 ${cmi(foot)}cm · 팔걸이 ${cmi(sy + 0.24)}cm · 미는 손잡이 ${cmi(sy + 0.46)}cm`, `Seat ${cmi(sy)} cm · footrest ${cmi(foot)} cm · armrests ${cmi(sy + 0.24)} cm · push handles ${cmi(sy + 0.46)} cm`), 'info');
     return; }
   if (!A || !A.seated || A.chair !== 'prop') return;
@@ -27046,6 +27087,7 @@ function renderDims() {
   // two to a row, each pair on the same number of lines: in English the two-word names break after the first word (the eye height beside the arm length, the elbow beside the shoulder)
   const rows = [[`${pre}${L('눈높이', pre ? 'eye height' : 'Eye\nheight')}`, `${cmi(Lm.eyeY)}cm`], [L('팔 길이', 'Arm\nlength'), `${cmi(A.armLen)}cm`], [`${pre}${L('팔꿈치높이', pre ? 'elbow' : 'Elbow')}`, `${cmi(Lm.elY)}cm`],
     [`${pre}${L('어깨높이', pre ? 'shoulder' : 'Shoulder')}`, `${cmi(Lm.shY)}cm`], [L('손 길이', 'Hand\nlength'), `${cm1(A.hand)}cm`], [L('한 뼘', 'Hand\nspan'), `${cm1(A.span)}cm`]];
+  $('dims').classList.toggle('sit', !!S.A.seated);
   $('dims').replaceChildren(...rows.map(([k, v]) => {
     const d = document.createElement('div');
     const dt = document.createElement('dt'); dt.textContent = k;
@@ -27068,7 +27110,7 @@ const tgLabel = () => {
 };
 function updateTags() {
   const p = PERSONAS[S.persona], P = dims();
-  $('t-human').textContent = `${pLabel(p)} ${fmtH(S.height)}cm`;
+  $('t-human').textContent = p.kind === 'wheel' ? L(`${pLabel(p)} · 앉은키 약 ${wheelSitCm(S.height)}cm`, `${pLabel(p)} · sitting height about ${wheelSitCm(S.height)} cm`) : `${pLabel(p)} ${fmtH(S.height)}cm`;
   $('t-prod').textContent = rowUnits() && S.row.length > 1 && stacked() ? L(`${prodName()} ${S.row.length}개 · 쌓은 높이 ${stackY().total}mm`, `${prodName()} ×${S.row.length} · ${stackY().total} mm stacked`) : rowUnits() && S.row.length > 1 ? L(`${prodName()} ${S.row.length}개 · 전체 폭 ${rowSpan().total}mm`, `${prodName()} ×${S.row.length} · overall ${rowSpan().total} mm`) : S.shape === 'ring' && S.source === 'box' ? L(`${prodName()} ${S.ringSize}호 · 폭 ${S.w}mm`, `${prodName()} · size ${S.ringSize} · ${S.w} mm band`) : (() => { const cs = S.source === 'box' && S.shape === 'cap' && holder.userData.capSize; if (cs) return `${prodName()} ${cs.w}×${cs.d}×${cs.h}`; const Q = unfolded() ? openDims() : P; return `${prodName()} ${mmi(Q.W)}×${mmi(Q.D)}×${mmi(Q.H)}`; })();
   if (S.source === 'box' && S.look === 'tv') { const t = tvScreen(); $('t-prod').textContent += L(` · 화면 ${t.sw}×${t.sh}`, ` · screen ${t.sw}×${t.sh}`); } // the screen alone, the bezel left out
   if (S.source === 'box' && S.look === 'fmirror') $('t-prod').textContent += L(` · 거울 ${+dv('tilt') || 0}°`, ` · mirror ${+dv('tilt') || 0}°`);
@@ -27126,11 +27168,11 @@ function syncUI() {
     $('colReset').disabled = !S.color; $('colPrev').disabled = COL_HIST.i <= 0; $('colNext').disabled = COL_HIST.i >= COL_HIST.list.length - 1; if (!$('colPop').hidden) syncColPop(hex); void r; void g; void bl; void sRGB; }
   for (const b of $('imgFitSeg').children) b.setAttribute('aria-pressed', String(b.dataset.v === (S.imgFit || 'fill')));
   for (const b of $('stdSeg').children) b.setAttribute('aria-pressed', String(b.dataset.std === STD));
-  const est = STD_EST[STD].includes(S.persona), src = (STD_SRC_P[STD] && STD_SRC_P[STD][S.persona]) || STD_SRC[STD]; $('stdSrc').textContent = L(`${est ? '추정값 · ' : ''}${src[0]} · 키 ${PERSONAS[S.persona].h}cm · BMI ${PERSONAS[S.persona].bmi}`, `${est ? 'Estimate · ' : ''}${src[1]} · height ${PERSONAS[S.persona].h} cm · BMI ${PERSONAS[S.persona].bmi}`);
+  const est = STD_EST[STD].includes(S.persona), src = (STD_SRC_P[STD] && STD_SRC_P[STD][S.persona]) || STD_SRC[STD]; const wsit = wheelSitCm(PERSONAS.wheel.h); $('hLab').textContent = p.kind === 'wheel' ? L('체격', 'Body size') : L('키', 'Height'); $('stdSrc').textContent = p.kind === 'wheel' ? L(`앉은키 약 ${wsit}cm (${src[0]}${STD === 'ko' || STD === 'intl' ? '' : ' · 추정값'})`, `Sitting height about ${wsit} cm (${src[1]}${STD === 'ko' || STD === 'intl' ? '' : ' · estimate'})`) : L(`${est ? '추정값 · ' : ''}${src[0]} · 키 ${PERSONAS[S.persona].h}cm · BMI ${PERSONAS[S.persona].bmi}`, `${est ? 'Estimate · ' : ''}${src[1]} · height ${PERSONAS[S.persona].h} cm · BMI ${PERSONAS[S.persona].bmi}`);
   { const a = $('stdLink'), u = (STD_URL_P[STD] && STD_URL_P[STD][S.persona]) || STD_URL[STD]; let host = ''; try { host = new URL(u).hostname.replace(/^(www|view)\./, ''); } catch {} if (a) { a.hidden = !host; if (host) { a.href = u; a.title = u; a.textContent = L('신체 기준 출처 · ', 'Body data source · ') + host; } } }
   if (+$('hIn').min !== p.hr[0] || +$('hIn').max !== p.hr[1]) { $('hIn').min = p.hr[0]; $('hIn').max = p.hr[1]; }
   $('hIn').value = S.height;
-  $('hRange').textContent = L(`키 범위 ${p.hr[0]}~${p.hr[1]}cm · ${pLabel(p)}의 실제 분포 안에서 골라요`, `Heights ${p.hr[0]}–${p.hr[1]} cm, the real-world range for this person`);
+  $('hRange').textContent = p.kind === 'wheel' ? L(`앉은키 약 ${wheelSitCm(S.height)}cm · 슬라이더로 몸 크기를 조절해요`, `Sitting height about ${wheelSitCm(S.height)} cm · the slider sets the body size`) : L(`키 범위 ${p.hr[0]}~${p.hr[1]}cm · ${pLabel(p)}의 실제 분포 안에서 골라요`, `Heights ${p.hr[0]}–${p.hr[1]} cm, the real-world range for this person`);
   if (document.activeElement !== $('hNum')) { $('hNum').value = fmtH(S.height); $('hNum').min = p.hr[0]; $('hNum').max = p.hr[1]; }
   const ticks = $('hTicks');
   if (ticks.dataset.p !== S.persona) {

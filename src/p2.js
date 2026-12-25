@@ -66,10 +66,16 @@ const STD_SRC_P = { ko: {
   elderF: ['Size Korea 8차 고령자 조사(70~84세) 평균', 'Size Korea 8th survey of older people (70-84) averages'],
   elderM: ['Size Korea 8차 고령자 조사(70~84세) 평균', 'Size Korea 8th survey of older people (70-84) averages'],
   short: ['질병관리청 건강정보: 연골무형성증 성인 평균 키 남 130·여 120cm (체중은 추정)', 'KDCA health information: adult height with achondroplasia about 130 cm (men) and 120 cm (women); weight estimated'],
-  wheel: ['국가기술표준원 2024 휠체어 사용 척수손상 장애인 조사는 앉은키(남 83.6·여 76.5cm)만 공개해 키는 추정', 'KATS 2024 survey of wheelchair users with spinal cord injury publishes sitting height only (men 83.6, women 76.5 cm); stature estimated'] } };
+  wheel: ['사이즈코리아 2024 / DINBelg 기준', 'Size Korea 2024 / DINBelg'] },
+  intl: { wheel: ['사이즈코리아 2024 / DINBelg 기준', 'Size Korea 2024 / DINBelg'] },
+  eu: { wheel: ['DINBelg 휠체어 자료 참고', 'after DINBelg wheelchair data'] },
+  us: { wheel: ['U.S. Access Board 휠체어 연구 참고', 'after U.S. Access Board wheelchair research'] },
+  jp: { wheel: ['일본 AIST 인체 자료 참고', 'after AIST (Japan) body data'] },
+  cn: { wheel: ['중국 GB 50763·GB/T 10000 참고', 'after GB 50763 and GB/T 10000'] } };
+const wheelSitCm = (h) => Math.round(0.505 * h - 3); // the sitting height the slumped wheelchair pose comes to at a stature (measured on the model: 130 -> 62.7, 165 -> 80.4, 215 -> 105.6)
 /* the page each set (and each Korean person outside the adult survey) is taken from, for the small source link in the person pane */
 const STD_URL = { ko: 'https://sizekorea.kr/', intl: 'https://ncdrisc.org/', us: 'https://www.cdc.gov/nchs/data/series/sr_03/sr03-046-508.pdf', eu: 'https://ncdrisc.org/', jp: 'https://www.mhlw.go.jp/bunya/kenkou/kenkou_eiyou_chousa.html', cn: 'https://www.xinhuanet.com/politics/2020-12/23/c_1126896810.htm' };
-const STD_URL_P = { ko: { child: 'https://view.asiae.co.kr/article/2026042817034971129', teen: 'https://view.asiae.co.kr/article/2026042817034971129', short: 'https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=5415', wheel: 'https://www.newsis.com/view/NISX20250417_0003142870' } };
+const STD_URL_P = { ko: { child: 'https://view.asiae.co.kr/article/2026042817034971129', teen: 'https://view.asiae.co.kr/article/2026042817034971129', short: 'https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=5415', wheel: 'https://sizekorea.kr/human-info/meas-report-etc' }, intl: { wheel: 'https://www.dinbelg.be/wheelchair.htm' }, eu: { wheel: 'https://www.dinbelg.be/wheelchair.htm' }, us: { wheel: 'https://www.access-board.gov/research/' }, jp: { wheel: 'https://www.airc.aist.go.jp/dhrt/' }, cn: { wheel: 'https://openstd.samr.gov.cn/' } };
 /* which people in each set are not taken from the source but estimated (no matching age group, or no data for that body): the source line says so */
 const STD_EST = { ko: ['wheel'], intl: ['teen', 'child', 'elderF', 'elderM', 'wheel', 'short'], us: ['teen', 'child', 'wheel', 'short'], cn: ['teen', 'child', 'elderF', 'elderM', 'wheel', 'short'], jp: ['wheel', 'short'], eu: Object.keys(PERSONAS) };
 let STD = (() => { try { const v = localStorage.getItem('hs.std'); if (STDS[v]) return v; } catch {} return LANG === 'ko' ? 'ko' : 'intl'; })(); // Korean in Korean, the international average otherwise, until one is picked
@@ -1540,6 +1546,14 @@ function PP() {
 const KID_HEAD = [[85, 0.154], [100, 0.17], [115, 0.186], [122.7, 0.1935], [128, 0.1965], [140, 0.202], [152, 0.208], [165, 0.217], [180, 0.229], [195, 0.243]];
 const kidHead = (hcm) => { const T = KID_HEAD; if (hcm <= T[0][0]) return (T[0][1] * hcm) / T[0][0]; for (let i = 1; i < T.length; i++) if (hcm <= T[i][0]) { const [a, ha] = T[i - 1], [b, hb] = T[i]; return ha + ((hcm - a) / (b - a)) * (hb - ha); } const [a, ha] = T[T.length - 1]; return (ha * hcm) / a; };
 /* ---------- body proportions (fractions of stature) ---------- */
+/* how a wheelchair user with a spinal cord injury sits, measured seated: sitting height about 80 cm (Size Korea 2024: men 83.6, women 76.5;
+   Das and Kozey 1999 via DINBelg: men 84.8, women 75.2), some 10 cm under an upright adult of the same stature. Stature, arm and leg
+   lengths stay; the height goes in the posture: the pelvis tips back and slides forward on the seat (sacral sitting), the spine rounds
+   in a C (the trunk mesh bows back between pelvis and neck), the cushion gives, and the head comes forward. tilt, bend and neck in degrees
+   (tilt back, bend = the arc of the rounded spine, neck forward of upright, chin = how far the head tips back up on it to look ahead), sink in metres. Tuned so the seated body of a
+   165 cm adult measures 80 cm from the seat to the top of the head. */
+const WHEEL_SLUMP = { tilt: -27, bend: 56, neck: 30, chin: 18, sink: 0.03, slide: [0.114, 0.097], back: 17 }; // slide: k * stature - c, so the rounded back meets the backrest at any size; back: the wheelchair's backrest recline set for it (7 upright)
+const wheelSlide = (A) => (A.slump ? Math.max(0.03, A.slump.slide[0] * A.H - A.slump.slide[1]) : 0); // how far the slumped pelvis sits forward of the seat back's foot
 function anthro(p, hcm, bmi) {
   const H = hcm / 100;
   const g = Math.sqrt(clamp(bmi, 12, 80) / 22); // girth scales with the square root of BMI (the shape stops changing past BMI 12 and 80: a weight beyond those is taken, not drawn more extreme)
@@ -1573,7 +1587,7 @@ function anthro(p, hcm, bmi) {
     upperArmR: 0.022 * H * g, forearmR: 0.0185 * H * g,
     thighR: 0.043 * H * g, calfR: 0.029 * H * g,
     footL: 0.152 * H, footW: 0.056 * H,
-    seated: !!p.seated, chair: p.seated ? 'wheel' : null, seatTop: 0.48,
+    seated: !!p.seated, chair: p.seated ? 'wheel' : null, seatTop: 0.48, slump: p.kind === 'wheel' && p.seated ? WHEEL_SLUMP : null, // only the wheelchair user sits slumped
     hd: {
       HL, palmLen, palmW, palmT,
       // index, middle, ring, little: knuckle height and spread, length vs middle, radius
@@ -1625,7 +1639,7 @@ function basePose(A, p, flex, nodK = 0) { // nodK: how far into the action (the 
   const H = A.H;
   const RL = A.seated && typeof rifleSit === 'function' && rifleSit() ? RIFLE : null; // at the shooting bench: leant into the stock, the cheek down on it
   const stp = typeof HUG !== 'undefined' && HUG ? HUG.th : RL ? RL.th : A.seated ? S.stoop || 0 : p.stoop || 0; // seated: only a bend that is set (an older person sits up); hugging the desk mirror: the lean that puts the chin on it
-  const th = deg(flex + stp);
+  let th = deg(flex + stp);
   const P = { legs: [] };
   if (!A.seated) {
     const leg = A.thigh + A.shank;
@@ -1641,22 +1655,24 @@ function basePose(A, p, flex, nodK = 0) { // nodK: how far into the action (the 
     }
     if (SQUAT.kn > 0) kneelLegs(A, P, SQUAT.kn);
   } else {
-    const py = A.seatTop + 0.055 * H;
-    P.pelvis = new V3(0, py, 0);
+    const SL = A.chair === 'wheel' && A.slump, py = A.seatTop + 0.055 * H - (SL ? SL.sink : 0), pz = SL ? wheelSlide(A) : 0; // slumped: down into the cushion, the pelvis slid forward
+    P.pelvis = new V3(0, py, pz);
     for (const s of [-1, 1]) {
-      const hip = new V3(s * A.hipX, py, 0);
+      const hip = new V3(s * A.hipX, py, pz);
       if (A.chair === 'wheel') {
-        const knee = new V3(s * A.hipX * 1.15, py + 0.012, A.thigh);
-        P.legs.push({ hip, knee, ankle: new V3(s * A.hipX * 1.15, knee.y - A.shank, A.thigh + 0.03), toe: 0 });
+        const knee = new V3(s * A.hipX * 1.15, py + 0.012, pz + A.thigh);
+        P.legs.push({ hip, knee, ankle: new V3(s * A.hipX * 1.15, knee.y - A.shank, pz + A.thigh + 0.03), toe: 0 });
       } else P.legs.push(seatedLeg(A, hip, s));
     }
   }
+  const SLP = A.seated && A.chair === 'wheel' && A.slump && !RL ? A.slump : null; // the wheelchair user's own slump (the chord of the rounded trunk leans back)
+  if (SLP) th += deg(SLP.tilt);
   P.spine = new V3(0, Math.cos(th), Math.sin(th));
   P.neckBase = P.pelvis.clone().addScaledVector(P.spine, A.torso);
-  const nth = LIE_BED() ? deg(LIE_HEAD) : A.headRecline != null && th < 0 ? th + A.headRecline : (th < 0 ? th * 0.3 : th * 0.55) + (stp ? deg(8) * Math.min(1, stp / 10) : 0) + (S.nod || 0) * nodK + deg(typeof HUG !== 'undefined' && HUG ? HUG.bow : RL ? RL.bow + (S.bow || 0) : S.bow || 0); // S.bow: the head bowed as set // leaning back, the head stays more upright; S.nod: bowed to look down at something, while acting
+  const nth = SLP ? deg(SLP.neck - SLP.chin + flex * 0.55) + (S.nod || 0) * nodK + deg(S.bow || 0) : LIE_BED() ? deg(LIE_HEAD) : A.headRecline != null && th < 0 ? th + A.headRecline : (th < 0 ? th * 0.3 : th * 0.55) + (stp ? deg(8) * Math.min(1, stp / 10) : 0) + (S.nod || 0) * nodK + deg(typeof HUG !== 'undefined' && HUG ? HUG.bow : RL ? RL.bow + (S.bow || 0) : S.bow || 0); // S.bow: the head bowed as set // leaning back, the head stays more upright; S.nod: bowed to look down at something, while acting
   P.neckDir = new V3(0, Math.cos(nth), Math.sin(nth));
   P.headFwd = new V3(0, -Math.sin(nth), Math.cos(nth));
-  P.neckTop = P.neckBase.clone().addScaledVector(P.neckDir, A.neckLen);
+  P.neckTop = P.neckBase.clone().addScaledVector(SLP ? new V3(0, Math.cos(deg(SLP.neck + flex * 0.55)), Math.sin(deg(SLP.neck + flex * 0.55))) : P.neckDir, A.neckLen); // slumped: the neck juts forward, the head tipped back up on it to look ahead
   P.headCenter = P.neckTop.clone().addScaledVector(P.neckDir, A.headH * 0.5);
   P.eye = P.headCenter.clone().addScaledVector(P.neckDir, HEAD_MESH.eye[0] * A.headH).addScaledVector(P.headFwd, (HEAD_MESH.eye[1] + 0.01) * A.headH); // at the closed eyes of the head sculpt
   P.shR = P.neckBase.clone().add(new V3(-A.shJX, 0, 0));
@@ -1748,7 +1764,14 @@ function barGripHp(HD, r, F, axis = new V3(1, 0, 0)) {
   const f = HD.fingers.map((g) => solveClear({ sdf3: sdf }, new V3(0, g.y, g.z), UP, FAX, g.L, g.r, [95, 105, 85]));
   return { hp: { f, ...thumbRest(HD, sdf, f, new V3(0.55, 0.45, -0.7), c.clone().add(new V3(0, -0.01, -0.03))) }, c };
 }
+const wheelRim = (A) => ({ x: Math.max(0.42, A.hipW + 0.07) / 2 + 0.078, y: 0.305, z: -0.06, R: 0.265, r: 0.006 }); // the push rim, as wheelchairGeo draws it
+function wheelRimRest(A, s) { // in a wheelchair: each hand on its push rim just ahead of its top, the palm against the rim's outside and the fingers curled under it, the wrist out past the armrest
+  const W = wheelRim(A), th = deg(24), rad = new V3(0, Math.cos(th), Math.sin(th)), tan = new V3(0, -Math.sin(th), Math.cos(th)), g = new V3(s * W.x, W.y, W.z).addScaledVector(rad, W.R);
+  const F = handFrame(new V3(-s, 0, 0).addScaledVector(rad, -0.3), rad.clone().negate()), bg = barGripHp(A.hd, W.r, F, tan);
+  return { W: g.sub(inHand(F, bg.c)), F, hp: bg.hp };
+}
 function seatedRest(A, P, s) {
+  if (A.chair === 'wheel' && A.slump) return wheelRimRest(A, s);
   const bb = A.chair === 'product' && typeof holder !== 'undefined' && holder.userData.bikeBars; // on a bicycle: the hands on the grips, palms down, fingers over the bar
   if (bb) { const g = human.worldToLocal(holder.localToWorld(new V3(s * bb.x, bb.y, bb.z))), F = handFrame(new V3(0, -1, 0), new V3(-s * 0.05, -0.25, 1)), bg = barGripHp(A.hd, bb.r * (S.scale || 1), F); return { W: g.sub(inHand(F, bg.c)), F, hp: bg.hp }; } // the fingers wrapped round the grip, the thumb under it
   const dh = A.chair === 'product' && typeof holder !== 'undefined' && holder.userData.deskHands; // at a desk: both forearms forward, the hands flat on its top just in from the edge

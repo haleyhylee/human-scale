@@ -42,11 +42,11 @@ function reachText(rs, A, careful) {
 /* ---------- furniture as the product: tables, counters, drawers, seats ---------- */
 function seatFootH(A) { // the top of a wheelchair's footrest; on a chair, how tall a footrest dangling feet need (0: they reach the floor)
   if (!A || !A.seated) return 0;
-  if (A.chair === 'wheel') return Math.max(0.06, A.seatTop + 0.055 * A.H + 0.012 - A.shank - A.ankleY - 0.01) + 0.006;
+  if (A.chair === 'wheel') return Math.max(0.06, A.seatTop + 0.055 * A.H - (A.slump ? A.slump.sink : 0) + 0.012 - A.shank - A.ankleY - 0.01) + 0.006;
   if (A.chair !== 'prop') return 0; const d = A.seatTop - A.popliteal; return d > 0.035 ? d : 0; }
 function seatFeet(A, add) { // the person's own chair, stool or sofa: do the feet reach the floor, and if not how tall a footrest would put them flat
   if (A && A.seated && A.chair === 'wheel') { // a wheelchair: its own heights, as drawn (wheelchairGeo)
-    const sy = A.seatTop, foot = Math.max(0.06, sy + 0.055 * A.H + 0.012 - A.shank - A.ankleY - 0.01) + 0.006;
+    const sy = A.seatTop, foot = seatFootH(A);
     add(L('휠체어', 'Wheelchair'), L(`좌석 ${cmi(sy)}cm · 발받침 ${cmi(foot)}cm · 팔걸이 ${cmi(sy + 0.24)}cm · 미는 손잡이 ${cmi(sy + 0.46)}cm`, `Seat ${cmi(sy)} cm · footrest ${cmi(foot)} cm · armrests ${cmi(sy + 0.24)} cm · push handles ${cmi(sy + 0.46)} cm`), 'info');
     return; }
   if (!A || !A.seated || A.chair !== 'prop') return;

@@ -247,6 +247,7 @@ function renderDims() {
   // two to a row, each pair on the same number of lines: in English the two-word names break after the first word (the eye height beside the arm length, the elbow beside the shoulder)
   const rows = [[`${pre}${L('눈높이', pre ? 'eye height' : 'Eye\nheight')}`, `${cmi(Lm.eyeY)}cm`], [L('팔 길이', 'Arm\nlength'), `${cmi(A.armLen)}cm`], [`${pre}${L('팔꿈치높이', pre ? 'elbow' : 'Elbow')}`, `${cmi(Lm.elY)}cm`],
     [`${pre}${L('어깨높이', pre ? 'shoulder' : 'Shoulder')}`, `${cmi(Lm.shY)}cm`], [L('손 길이', 'Hand\nlength'), `${cm1(A.hand)}cm`], [L('한 뼘', 'Hand\nspan'), `${cm1(A.span)}cm`]];
+  $('dims').classList.toggle('sit', !!S.A.seated);
   $('dims').replaceChildren(...rows.map(([k, v]) => {
     const d = document.createElement('div');
     const dt = document.createElement('dt'); dt.textContent = k;
@@ -269,7 +270,7 @@ const tgLabel = () => {
 };
 function updateTags() {
   const p = PERSONAS[S.persona], P = dims();
-  $('t-human').textContent = `${pLabel(p)} ${fmtH(S.height)}cm`;
+  $('t-human').textContent = p.kind === 'wheel' ? L(`${pLabel(p)} · 앉은키 약 ${wheelSitCm(S.height)}cm`, `${pLabel(p)} · sitting height about ${wheelSitCm(S.height)} cm`) : `${pLabel(p)} ${fmtH(S.height)}cm`;
   $('t-prod').textContent = rowUnits() && S.row.length > 1 && stacked() ? L(`${prodName()} ${S.row.length}개 · 쌓은 높이 ${stackY().total}mm`, `${prodName()} ×${S.row.length} · ${stackY().total} mm stacked`) : rowUnits() && S.row.length > 1 ? L(`${prodName()} ${S.row.length}개 · 전체 폭 ${rowSpan().total}mm`, `${prodName()} ×${S.row.length} · overall ${rowSpan().total} mm`) : S.shape === 'ring' && S.source === 'box' ? L(`${prodName()} ${S.ringSize}호 · 폭 ${S.w}mm`, `${prodName()} · size ${S.ringSize} · ${S.w} mm band`) : (() => { const cs = S.source === 'box' && S.shape === 'cap' && holder.userData.capSize; if (cs) return `${prodName()} ${cs.w}×${cs.d}×${cs.h}`; const Q = unfolded() ? openDims() : P; return `${prodName()} ${mmi(Q.W)}×${mmi(Q.D)}×${mmi(Q.H)}`; })();
   if (S.source === 'box' && S.look === 'tv') { const t = tvScreen(); $('t-prod').textContent += L(` · 화면 ${t.sw}×${t.sh}`, ` · screen ${t.sw}×${t.sh}`); } // the screen alone, the bezel left out
   if (S.source === 'box' && S.look === 'fmirror') $('t-prod').textContent += L(` · 거울 ${+dv('tilt') || 0}°`, ` · mirror ${+dv('tilt') || 0}°`);
@@ -327,11 +328,11 @@ function syncUI() {
     $('colReset').disabled = !S.color; $('colPrev').disabled = COL_HIST.i <= 0; $('colNext').disabled = COL_HIST.i >= COL_HIST.list.length - 1; if (!$('colPop').hidden) syncColPop(hex); void r; void g; void bl; void sRGB; }
   for (const b of $('imgFitSeg').children) b.setAttribute('aria-pressed', String(b.dataset.v === (S.imgFit || 'fill')));
   for (const b of $('stdSeg').children) b.setAttribute('aria-pressed', String(b.dataset.std === STD));
-  const est = STD_EST[STD].includes(S.persona), src = (STD_SRC_P[STD] && STD_SRC_P[STD][S.persona]) || STD_SRC[STD]; $('stdSrc').textContent = L(`${est ? '추정값 · ' : ''}${src[0]} · 키 ${PERSONAS[S.persona].h}cm · BMI ${PERSONAS[S.persona].bmi}`, `${est ? 'Estimate · ' : ''}${src[1]} · height ${PERSONAS[S.persona].h} cm · BMI ${PERSONAS[S.persona].bmi}`);
+  const est = STD_EST[STD].includes(S.persona), src = (STD_SRC_P[STD] && STD_SRC_P[STD][S.persona]) || STD_SRC[STD]; const wsit = wheelSitCm(PERSONAS.wheel.h); $('hLab').textContent = p.kind === 'wheel' ? L('체격', 'Body size') : L('키', 'Height'); $('stdSrc').textContent = p.kind === 'wheel' ? L(`앉은키 약 ${wsit}cm (${src[0]}${STD === 'ko' || STD === 'intl' ? '' : ' · 추정값'})`, `Sitting height about ${wsit} cm (${src[1]}${STD === 'ko' || STD === 'intl' ? '' : ' · estimate'})`) : L(`${est ? '추정값 · ' : ''}${src[0]} · 키 ${PERSONAS[S.persona].h}cm · BMI ${PERSONAS[S.persona].bmi}`, `${est ? 'Estimate · ' : ''}${src[1]} · height ${PERSONAS[S.persona].h} cm · BMI ${PERSONAS[S.persona].bmi}`);
   { const a = $('stdLink'), u = (STD_URL_P[STD] && STD_URL_P[STD][S.persona]) || STD_URL[STD]; let host = ''; try { host = new URL(u).hostname.replace(/^(www|view)\./, ''); } catch {} if (a) { a.hidden = !host; if (host) { a.href = u; a.title = u; a.textContent = L('신체 기준 출처 · ', 'Body data source · ') + host; } } }
   if (+$('hIn').min !== p.hr[0] || +$('hIn').max !== p.hr[1]) { $('hIn').min = p.hr[0]; $('hIn').max = p.hr[1]; }
   $('hIn').value = S.height;
-  $('hRange').textContent = L(`키 범위 ${p.hr[0]}~${p.hr[1]}cm · ${pLabel(p)}의 실제 분포 안에서 골라요`, `Heights ${p.hr[0]}–${p.hr[1]} cm, the real-world range for this person`);
+  $('hRange').textContent = p.kind === 'wheel' ? L(`앉은키 약 ${wheelSitCm(S.height)}cm · 슬라이더로 몸 크기를 조절해요`, `Sitting height about ${wheelSitCm(S.height)} cm · the slider sets the body size`) : L(`키 범위 ${p.hr[0]}~${p.hr[1]}cm · ${pLabel(p)}의 실제 분포 안에서 골라요`, `Heights ${p.hr[0]}–${p.hr[1]} cm, the real-world range for this person`);
   if (document.activeElement !== $('hNum')) { $('hNum').value = fmtH(S.height); $('hNum').min = p.hr[0]; $('hNum').max = p.hr[1]; }
   const ticks = $('hTicks');
   if (ticks.dataset.p !== S.persona) {
