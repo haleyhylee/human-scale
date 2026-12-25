@@ -1,52 +1,15 @@
 {
- "signstand": [
-  "material"
- ],
  "snackL": [
-  "material",
   "size"
  ],
  "cupnS": [
   "size"
- ],
- "night": [
-  "material"
- ],
- "vanity": [
-  "material"
- ],
- "shoecab": [
-  "material"
- ],
- "dispW": [
-  "material"
- ],
- "dispC": [
-  "material"
- ],
- "jerry5": [
-  "material"
- ],
- "jerry20": [
-  "material"
  ],
  "brushS": [
   "size"
  ],
  "brushF": [
   "size"
- ],
- "parcel2": [
-  "material"
- ],
- "parcel4": [
-  "material"
- ],
- "parcel6": [
-  "material"
- ],
- "tshirt": [
-  "material"
  ],
  "syringe1": [
   "size"
@@ -81,82 +44,20 @@
  "bag75": [
   "size"
  ],
- "goal": [
-  "material"
- ],
  "snackS": [
-  "material",
   "size"
  ],
  "snackXL": [
-  "material",
   "size"
- ],
- "turntable": [
-  "material"
  ],
  "cupnL": [
   "size"
  ],
- "floordesk": [
-  "material"
- ],
- "bedtable": [
-  "material"
- ],
- "wshelf": [
-  "material"
- ],
- "dispM": [
-  "material"
- ],
- "dispE": [
-  "material"
- ],
- "ledstrip": [
-  "material"
- ],
- "softbox1": [
-  "material"
- ],
- "softbox4": [
-  "material"
- ],
- "jerry10": [
-  "material"
- ],
- "rose1": [
-  "material"
- ],
  "perfume": [
   "size"
  ],
- "incB": [
-  "material"
- ],
- "easel": [
-  "material"
- ],
- "palR": [
-  "material"
- ],
  "brushA": [
   "size"
- ],
- "chip": [
-  "material"
- ],
- "parcel1": [
-  "material"
- ],
- "parcel3": [
-  "material"
- ],
- "parcel5": [
-  "material"
- ],
- "parcel7": [
-  "material"
  ],
  "syringe3": [
   "size"
@@ -199,23 +100,5 @@
  ],
  "bag100": [
   "size"
- ],
- "ballSoc": [
-  "material"
- ],
- "pitch": [
-  "material"
- ],
- "golfclub": [
-  "material"
- ],
- "minigolf": [
-  "material"
- ],
- "bglove": [
-  "float"
- ],
- "ballBase": [
-  "material"
  ]
 }
