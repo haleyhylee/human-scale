@@ -57,7 +57,7 @@ const server = http.createServer((q, r) => {
       // --- physical: parts, rest, hand, body (metres)
       const V3 = ev('V3'), hands = ev('hands'), human = ev('human'), R = ev('R'), scene = ev('scene'); out.phys = [];
       const vis = (o) => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
-      const ghost = (o) => [].concat(o.material).every((m) => m.visible === false || (m.transparent && m.opacity < 0.02));
+      const MK = ev('marker'), ghost = (o) => o === MK || [].concat(o.material).every((m) => m.visible === false || (m.transparent && m.opacity < 0.02));
       const tris = (o, out3) => { const g = o.geometry, p = g.attributes.position; if (!p) return; const n = (g.index ? g.index.count : p.count), v = new V3(), step = 3 * Math.max(1, Math.floor(n / 3 / 6000)); const at = (i) => { v.fromBufferAttribute(p, g.index ? g.index.getX(i) : i).applyMatrix4(o.matrixWorld); return [v.x, v.y, v.z]; }; for (let i = 0; i + 2 < Math.min(n, g.drawRange.start + g.drawRange.count); i += step) out3.push([...at(i), ...at(i + 1), ...at(i + 2)]); };
       const T = new (ev('THREE').Triangle)(), Q = new V3();
       const near = (pt, tr, best = Infinity) => { for (const t of tr) { const dx = Math.max(Math.min(t[0], t[3], t[6]) - pt.x, 0, pt.x - Math.max(t[0], t[3], t[6])), dy = Math.max(Math.min(t[1], t[4], t[7]) - pt.y, 0, pt.y - Math.max(t[1], t[4], t[7])), dz = Math.max(Math.min(t[2], t[5], t[8]) - pt.z, 0, pt.z - Math.max(t[2], t[5], t[8])); if (dx * dx + dy * dy + dz * dz >= best * best) continue; T.a.set(t[0], t[1], t[2]); T.b.set(t[3], t[4], t[5]); T.c.set(t[6], t[7], t[8]); T.closestPointToPoint(pt, Q); const d = Q.distanceTo(pt); if (d < best) best = d; } return best; };

@@ -44,7 +44,7 @@ function psdGeo(group, W, D, H) { // a platform screen door: the platform with i
   co(new THREE.BoxGeometry(ow, 0.5, 0.06).translate(0, ch + 0.05, -0.03), body); co(new THREE.BoxGeometry(W + 1, 0.9, 0.06).translate(0, -0.45 - 0.0, -0.03), body); // above the door; the skirt below the floor
   co(new THREE.BoxGeometry(W + 1, 0.03, cd).translate(0, -0.015, -cd / 2), new THREE.MeshStandardMaterial({ color: 0x6e7176, roughness: 0.8 })); // the car floor
   co(new THREE.BoxGeometry(ow, 0.012, 0.08).translate(0, 0.006, -0.04), new THREE.MeshStandardMaterial({ color: 0xf2c200, roughness: 0.6 })); // its door sill, edged yellow
-  for (const s of [-1, 1]) { co(new RoundedBoxGeometry(1.6, 0.1, 0.45, 2, 0.03).translate(s * (ow / 2 + 0.9), 0.43, -cd + 0.3), new THREE.MeshStandardMaterial({ color: 0x3f6fb5, roughness: 0.8 })); co(new THREE.CylinderGeometry(0.018, 0.018, ch, 14).translate(s * (ow / 2 + 0.1), ch / 2, -0.4), st); } // long seats along the far wall, grab poles by the door
+  for (const s of [-1, 1]) { co(new RoundedBoxGeometry(1.6, 0.1, 0.45, 2, 0.03).translate(s * (ow / 2 + 0.9), 0.43, -cd + 0.3), new THREE.MeshStandardMaterial({ color: 0x3f6fb5, roughness: 0.8 })); co(new THREE.BoxGeometry(1.56, 0.39, 0.4).translate(s * (ow / 2 + 0.9), 0.195, -cd + 0.2), st); co(new THREE.CylinderGeometry(0.018, 0.018, ch, 14).translate(s * (ow / 2 + 0.1), ch / 2, -0.4), st); } // long seats along the far wall, grab poles by the door
   co(new THREE.BoxGeometry(W + 1, 0.04, cd).translate(0, ch + 0.02, -cd / 2), new THREE.MeshStandardMaterial({ color: 0xeeeeea, emissive: 0xfff8ee, emissiveIntensity: 0.25 })); // the ceiling
   co(new THREE.BoxGeometry(W + 1, ch, 0.04).translate(0, ch / 2, -cd), body); // the far side wall
   { const L = new THREE.PointLight(0xfff3e4, 1.6, 6, 1.2); L.position.set(0, ch - 0.2, -cd / 2); car.add(L); }
@@ -61,6 +61,7 @@ function busseatGeo(group, W, D, H) { // two moulded bus seats on a cantilever f
   own(new THREE.BoxGeometry(W + 0.1, 0.06, 0.06).translate(0, sh - 0.12, -D + 0.06), st); for (const s of [-1, 1]) own(new THREE.BoxGeometry(0.05, sh - 0.12, 0.05).translate(s * W * 0.3, (sh - 0.12) / 2, -D + 0.1), st); // the frame and its legs to the floor
   for (const s of [-1, 1]) { const x = s * (sw / 2 + 0.01);
     own(new RoundedBoxGeometry(sw, 0.05, D - 0.06, 3, 0.02).translate(x, sh - 0.025, -(D - 0.06) / 2 - 0.02), m); // the seat shell
+    own(new THREE.BoxGeometry(sw * 0.6, 0.06, 0.06).translate(x, sh - 0.075, -D + 0.06), st); own(new THREE.BoxGeometry(0.05, 0.05, D - 0.2).translate(x, sh - 0.075, -D / 2 - 0.02), st); // the bracket from the frame up under the shell
     const bh = H - sh - 0.06, g = new THREE.Group(); g.position.set(x, sh, -D + 0.04); g.rotation.x = -bk; group.add(g); const o = meshIn(g);
     o(new RoundedBoxGeometry(sw, bh, 0.05, 3, 0.02).translate(0, bh / 2, 0.02), m); // the back shell
     o(new RoundedBoxGeometry(sw * 0.82, bh * 0.55, 0.02, 3, 0.008).translate(0, bh * 0.4, 0.05), new THREE.MeshStandardMaterial({ color: 0x3f4a63, roughness: 0.9 })); // the fabric insert
@@ -86,7 +87,7 @@ function pboothGeo(group, W, D, H) { // a self photo booth: the room with a curt
   { const L = new THREE.PointLight(0xffffff, 1.2, 3, 1.5); L.position.set(0, cy + 0.2, cz + 0.4); group.add(L); }
   const kx = (px + W / 2) / 2, ky = 1.2; own(new RoundedBoxGeometry(0.4, 0.55, 0.06, 3, 0.02).translate(kx, ky, 0.03), dk); own(new THREE.PlaneGeometry(0.3, 0.2).translate(kx, ky + 0.1, 0.061), glowM(0xeaf2ff, 0.8)); // the payment panel: touch screen
   own(new THREE.BoxGeometry(0.16, 0.012, 0.01).translate(kx, ky - 0.08, 0.062), new THREE.MeshStandardMaterial({ color: 0x0b0b0c })); own(new THREE.BoxGeometry(0.1, 0.06, 0.04).translate(kx + 0.1, ky - 0.18, 0.07), aaSteel()); // the bill slot, the card reader
-  own(new THREE.BoxGeometry(0.22, 0.012, 0.08).translate(kx, 0.85, 0.06), new THREE.MeshStandardMaterial({ color: 0x0b0b0c })); // the slot the prints drop out of
+  own(new THREE.BoxGeometry(0.22, 0.012, 0.08).translate(kx, 0.85, 0.035), new THREE.MeshStandardMaterial({ color: 0x0b0b0c })); // the slot the prints drop out of
   group.userData.ctrlPt = new V3(kx, ky + 0.1, 0.07);
 }
 NEWK.add('pbooth'); NEWGEO.pbooth = pboothGeo; DETAIL.pbooth = [];
@@ -112,7 +113,7 @@ function slkGeo(group, W, D, H) { // an inclined platform lift on the stairs to 
   const car = new THREE.Group(); group.add(car); const co = meshIn(car), pw = 0.8, pl = 1.0;
   co(new THREE.BoxGeometry(0.25, 0.7, 0.4).translate(pw / 2 + 0.1, 0.55, 0), m); // the drive unit riding the rail
   co(new THREE.BoxGeometry(pw, 0.05, pl).translate(0, 0.08, 0), st); for (const s of [-1, 1]) co(new THREE.BoxGeometry(pw, 0.012, 0.2).rotateX(s * deg(10)).translate(0, 0.06, s * (pl / 2 + 0.09)), st); // the platform and its end flaps
-  for (const s of [-1, 1]) co(new THREE.CylinderGeometry(0.02, 0.02, pw, 12).rotateZ(Math.PI / 2).translate(0, 0.85, s * (pl / 2 - 0.05)), m); // the safety arms across each end
+  for (const s of [-1, 1]) co(new THREE.CylinderGeometry(0.02, 0.02, pw, 12).rotateZ(Math.PI / 2).translate(0, 0.85, s * (pl / 2 - 0.05)), m); for (const s of [-1, 1]) co(new THREE.BoxGeometry(0.05, 0.8, 0.05).translate(pw / 2 + 0.02, 0.48, s * (pl / 2 - 0.05)), st); // the safety arms across each end, on their pivot posts at the carriage side
   co(new RoundedBoxGeometry(0.12, 0.18, 0.06, 2, 0.01).translate(pw / 2 + 0.06, 0.95, 0.15), aaDark()); co(new THREE.CylinderGeometry(0.015, 0.015, 0.01, 16).rotateX(Math.PI / 2).translate(pw / 2 + 0.06, 0.97, 0.185), glowM(0x46d17a, 1)); // the rider's control
   const p0 = new V3(rx - pw / 2 - 0.2, 0, z0 + 0.4), p1 = new V3(rx - pw / 2 - 0.2, H, z0 - run - 0.5);
   const so = { x: p0.x, y: 0.105, z: p0.z + 0.1 }; group.userData.standOn = so; // the wheelchair on the platform
@@ -135,9 +136,9 @@ function scartGeo(group, W, D, H) { // a service cart: the airline trolley (an a
   own(new RoundedBoxGeometry(W, H - 0.08, D, 3, 0.012).translate(0, 0.08 + (H - 0.08) / 2, -D / 2), st); // the trolley's box
   for (const z of [0.001, -D - 0.001]) { own(new THREE.PlaneGeometry(W - 0.04, H - 0.2).translate(0, 0.08 + (H - 0.08) / 2, z).rotateY(z < 0 ? 0 : 0), m); own(new THREE.BoxGeometry(0.02, 0.15, 0.025).translate(W / 2 - 0.04, H * 0.6, z + (z > 0 ? 0.012 : -0.012)), rub); } // the door at each end in the colour, its latch
   own(new THREE.BoxGeometry(W - 0.02, 0.025, D - 0.02).translate(0, H + 0.01, -D / 2), rub); for (const s of [-1, 1]) own(new THREE.BoxGeometry(0.012, 0.03, D - 0.04).translate(s * (W / 2 - 0.01), H + 0.035, -D / 2), st); // the top with its rails
-  for (const z of [0.01, -D - 0.01]) own(new THREE.BoxGeometry(W - 0.08, 0.025, 0.03).translate(0, H - 0.04, z + (z > 0 ? 0.01 : -0.01)), rub); // the hand grips at both ends
+  for (const z of [0.01, -D - 0.01]) { own(new THREE.BoxGeometry(W - 0.08, 0.025, 0.03).translate(0, H - 0.04, z + (z > 0 ? 0.01 : -0.01)), rub); for (const sx of [-1, 1]) own(new THREE.BoxGeometry(0.016, 0.018, 0.012).translate(sx * (W / 2 - 0.05), H - 0.04, z > 0 ? 0.005 : -D - 0.005), st); } // the hand grips at both ends, on their standoffs
   for (const sx of [-1, 1]) for (const z of [-0.07, -D + 0.07]) own(new THREE.CylinderGeometry(0.04, 0.04, 0.03, 16).rotateZ(Math.PI / 2).translate(sx * (W / 2 - 0.05), 0.04, z), rub); // the castors
-  own(new THREE.BoxGeometry(0.12, 0.02, 0.05).translate(0, 0.05, 0.01), new THREE.MeshStandardMaterial({ color: 0xd8262c, roughness: 0.5 })); // the brake pedal
+  own(new THREE.BoxGeometry(0.12, 0.02, 0.05).translate(0, 0.05, 0.01), new THREE.MeshStandardMaterial({ color: 0xd8262c, roughness: 0.5 })); own(new THREE.BoxGeometry(0.03, 0.045, 0.02).translate(0, 0.0675, -0.008), rub); // the brake pedal on its lever up into the trolley's underside
   group.userData.ctrlPt = new V3(0, H - 0.04, 0.03);
 }
 NEWK.add('scart'); NEWGEO.scart = scartGeo; DETAIL.scart = [];

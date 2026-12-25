@@ -632,7 +632,7 @@ function mowerGeo(group, W, D, H) {
       own(new RoundedBoxGeometry(0.1, 0.09, 0.07, 3, 0.02).translate(0.12, top + 0.12, ez - 0.13), blk); // the air filter box at the side
       own(new THREE.CylinderGeometry(0.035, 0.035, 0.02, 16).rotateX(Math.PI / 2).translate(-0.1, top + 0.13, ez + 0.14), blk); // the recoil starter
       const ry = top + 0.13; own(new THREE.CylinderGeometry(0.0015, 0.0015, 0.1, 4).rotateX(Math.PI / 2).translate(-0.1, ry, ez + 0.2), blk); own(new THREE.CapsuleGeometry(0.008, 0.05, 4, 10).rotateZ(Math.PI / 2).translate(-0.1, ry, ez + 0.255), blk); // its cord and T-handle
-      own(new THREE.BoxGeometry(0.07, 0.03, 0.02).translate(0.08, top + 0.07, ez + 0.14), steel); // the muffler guard
+      own(new THREE.CylinderGeometry(0.018, 0.018, 0.07, 14).rotateZ(Math.PI / 2).translate(0.08, top + 0.115, ez + 0.15), blk); own(new THREE.BoxGeometry(0.08, 0.04, 0.012).translate(0.08, top + 0.115, ez + 0.172), steel); // the muffler on the shroud front, its guard over it
     } else {
       own(new RoundedBoxGeometry(0.34, 0.16, 0.36, 5, 0.06).translate(0, top + 0.08, ez), mats.foam); // the hood over the motor
       own(new RoundedBoxGeometry(0.16, 0.012, 0.14, 3, 0.005).translate(0, top + 0.162, ez + 0.05), blk); own(new RoundedBoxGeometry(0.03, 0.01, 0.012, 2, 0.003).translate(0, top + 0.168, ez + 0.125), blk); // the battery bay's lid and its latch

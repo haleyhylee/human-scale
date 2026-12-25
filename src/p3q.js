@@ -318,16 +318,65 @@ function litterGeo(group, W, D, H) {
     for (const z of [-t / 2, -D + t / 2]) own(new RoundedBoxGeometry(W - 2 * t + 0.002, th, t, 2, 0.003).translate(0, th / 2, z), mats.foam);
     const rim = new THREE.CatmullRomCurve3([new V3(-W / 2, th, 0), new V3(W / 2, th, 0), new V3(W / 2, th, -D), new V3(-W / 2, th, -D)], true, 'catmullrom', 0.02); own(new THREE.TubeGeometry(rim, 96, 0.006, 8, true), mats.foam);
     own(new RoundedBoxGeometry(W - 2 * t, th * 0.5, D - 2 * t, 2, 0.004).translate(0, 0.012 + th * 0.25, cz), new THREE.MeshStandardMaterial({ color: 0xbfb6a6, roughness: 1 })); // the litter, half full
+    { // the scoop lying on the litter (330 mm slotted plastic scoops: Frisco, Petmate; about 127 mm across the head), its handle angled across the tray
+      const ly = 0.012 + th * 0.5, sl = Math.min(0.33, W * 0.82), hw = Math.min(0.127, D * 0.4, sl * 0.4), bw = hw * 0.86, hl = sl * 0.46, x0 = -sl / 2, xb = x0 + hl, hb = Math.min(0.03, hw * 0.24), hf = 0.006;
+      const sc = new THREE.Group(); sc.position.set(0, ly, cz); sc.rotation.y = deg(18); group.add(sc); const so = meshIn(sc), sm = new THREE.MeshStandardMaterial({ color: 0x3a3c40, roughness: 0.55 }), sd = sm.clone(); sd.side = THREE.DoubleSide;
+      const halfW = (x) => hw / 2 + (bw / 2 - hw / 2) * Math.min(1, Math.max(0, (x - x0) / hl)), rc = 0.014;
+      const pl = new THREE.Shape(); pl.moveTo(x0, -hw / 2); pl.quadraticCurveTo(x0 - 0.009, 0, x0, hw / 2); pl.lineTo(xb - rc, bw / 2); pl.quadraticCurveTo(xb, bw / 2, xb, bw / 2 - rc); pl.lineTo(xb, -bw / 2 + rc); pl.quadraticCurveTo(xb, -bw / 2, xb - rc, -bw / 2); pl.closePath(); // the head's bottom: wider at the lip, rounded at the back
+      const ns = 7, sx0 = x0 + 0.018, sx1 = xb - 0.016, sw2 = 0.0021; for (let i = 0; i < ns; i++) { const f = (i + 0.5) / ns - 0.5, zz = f * 2 * (bw / 2 - 0.013), h = new THREE.Path(); h.absarc(sx1, zz, sw2, -Math.PI / 2, Math.PI / 2, false); h.absarc(sx0, zz, sw2, Math.PI / 2, Math.PI * 1.5, false); h.closePath(); pl.holes.push(h); } // the sifting slots, cut right through
+      so(new THREE.ExtrudeGeometry(pl, { depth: 0.0024, bevelEnabled: true, bevelThickness: 0.0006, bevelSize: 0.0006, bevelSegments: 1, curveSegments: 10 }).rotateX(Math.PI / 2).translate(0, 0.003, 0), sm);
+      const op = []; { const N = 14; for (let i = 0; i <= N; i++) { const x = x0 + (xb - rc - x0) * i / N; op.push([x, halfW(x)]); } for (let i = 1; i <= 6; i++) { const a = (Math.PI / 2) * (1 - i / 6); op.push([xb - rc + Math.cos(a) * rc, bw / 2 - rc + Math.sin(a) * rc]); } for (let i = 1; i <= 6; i++) { const a = -(Math.PI / 2) * (i / 6); op.push([xb - rc + Math.cos(a) * rc, -bw / 2 + rc + Math.sin(a) * rc]); } for (let i = N; i >= 0; i--) { const x = x0 + (xb - rc - x0) * i / N; op.push([x, -halfW(x)]); } } // the wall's foot: up one side, round the back, down the other
+      const wp = [], wi = [], top = []; op.forEach(([x, z], i) => { const [xa, za] = op[Math.max(0, i - 1)], [xc, zc] = op[Math.min(op.length - 1, i + 1)], tx = xc - xa, tz = zc - za, tl = Math.hypot(tx, tz) || 1, nx = tz / tl, nz = -tx / tl, f = Math.min(1, (x - x0) / hl), h = hf + (hb - hf) * Math.pow(f, 1.4), fl = 0.004 + 0.004 * f; wp.push(x, 0.0015, z, x + nx * fl, h, z + nz * fl); top.push(new V3(x + nx * fl, h, z + nz * fl)); if (i) { const k = (i - 1) * 2; wi.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); } });
+      const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(wp, 3)); wg.setIndex(wi); wg.computeVertexNormals(); so(wg, sd); // the walls, flaring out, low at the lip and tall at the back
+      so(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(top), 80, 0.0016, 6, false), sm); // the rolled rim along their top
+      const hx0 = xb - 0.004, hx1 = -x0, hr = 0.017, hwid = 0.028, hd = 0.005, hy = hb - hd - 0.001, hs = new THREE.Shape(); hs.moveTo(hx0, -hwid / 2); hs.lineTo(hx1 - hr, -hr * 0.95); hs.absarc(hx1 - hr, 0, hr * 0.95, -Math.PI / 2, Math.PI / 2, false); hs.lineTo(hx0, hwid / 2); hs.closePath();
+      const hole = new THREE.Path(); hole.absellipse(hx1 - hr, 0, 0.0085, 0.0055, 0, Math.PI * 2, false, 0); hs.holes.push(hole); // the hang-up hole, cut through the paddle end
+      so(new THREE.ExtrudeGeometry(hs, { depth: hd, bevelEnabled: true, bevelThickness: 0.0012, bevelSize: 0.0012, bevelSegments: 2, curveSegments: 16 }).rotateX(Math.PI / 2).translate(0, hy + hd, 0), sm); // the handle, straight out of the back wall's top
+      so(new RoundedBoxGeometry(hx1 - hr - hx0 - 0.01, 0.006, 0.004, 1, 0.0015).translate((hx0 + hx1 - hr) / 2, hy - 0.002, 0), sm); // the stiffening rib under it
+      const gs = new THREE.Shape(); gs.moveTo(0, 0); gs.lineTo(0.045, hy); gs.lineTo(0, hy); gs.closePath(); so(new THREE.ExtrudeGeometry(gs, { depth: 0.004, bevelEnabled: false }).translate(xb - 0.002, 0.0015, -0.002), sm); } // the gusset from the bottom up to the handle, behind the back wall
     group.userData.palmPt = new V3(0, 0.012 + th * 0.5 + 0.002, -D * 0.4); // Play: the palm down on the litter
     return; }
-  own(new RoundedBoxGeometry(W, th, D, 4, 0.03).translate(0, th / 2, cz), pale); // the tray
+  own(new RoundedBoxGeometry(W, th, D, 6, Math.min(0.06, th * 0.42)).translate(0, th / 2, cz), pale); // the tray, its corners well rounded
   own(new RoundedBoxGeometry(W - 0.03, 0.01, D - 0.03, 2, 0.02).translate(0, th + 0.004, cz), new THREE.MeshStandardMaterial({ color: 0xbfb6a6, roughness: 1 })); // the litter in it, heaped level with the tray's rim (seen through the door)
-  const hh = H - th, hm = new RoundedBoxGeometry(W * 1.01, hh + 0.02, D * 1.01, 6, Math.min(0.06, hh * 0.4)).translate(0, th - 0.02 + (hh + 0.02) / 2, cz); own(hm, mats.foam); // the hood, over the tray's top
+  const hh = H - th, hm = new RoundedBoxGeometry(W, hh + 0.02, D, 8, Math.min(0.11, hh * 0.45, W * 0.2)).translate(0, th - 0.02 + (hh + 0.02) / 2, cz); own(hm, mats.foam); // the hood, over the tray's top
   const dw = W * 0.5, dh = Math.min(hh * 0.62, 0.2), dy = th + dh / 2 - 0.005; own(new RoundedBoxGeometry(dw + 0.03, dh + 0.03, 0.01, 2, 0.012).translate(0, dy, 0.0045), mats.foam); // the door's frame
-  own(new RoundedBoxGeometry(dw, dh, 0.004, 2, 0.01).translate(0, dy, 0.0105), new THREE.MeshPhysicalMaterial({ color: 0xc9d1d6, roughness: 0.2, transparent: true, opacity: 0.55 })); // the clear swing flap
+  own(new RoundedBoxGeometry(dw - 0.006, dh - 0.006, 0.006, 2, 0.008).translate(0, dy, 0.004), new THREE.MeshStandardMaterial({ color: 0x2a2724, roughness: 1 })); // the dark opening behind it
+  const flap = new THREE.Group(); flap.position.set(0, dy + dh / 2, 0.0115); group.add(flap); const fo = meshIn(flap);
+  fo(new RoundedBoxGeometry(dw, dh, 0.004, 2, 0.01).translate(0, -dh / 2, 0.002), new THREE.MeshPhysicalMaterial({ color: 0xc9d1d6, roughness: 0.2, transparent: true, opacity: 0.55 })); // the clear swing flap, hung from its top edge
+  fo(new THREE.CylinderGeometry(0.004, 0.004, dw + 0.02, 12).rotateZ(Math.PI / 2), mats.foam); // the hinge pin across the frame's top
+  group.userData.canopy = { set: (e) => { flap.rotation.x = -deg(70) * e; }, dur: 0.8 }; // Play: the flap swings out and up
   const hw = W * 0.36, hb = kit(group, mats.foam); hb.rod(new V3(-hw / 2, H - 0.01, cz), new V3(-hw / 2 + 0.02, H + 0.02, cz), 0.008); hb.rod(new V3(-hw / 2 + 0.02, H + 0.02, cz), new V3(hw / 2 - 0.02, H + 0.02, cz), 0.009); hb.rod(new V3(hw / 2 - 0.02, H + 0.02, cz), new V3(hw / 2, H - 0.01, cz), 0.008); // the handle
   for (let i = 0; i < 5; i++) own(new RoundedBoxGeometry(0.07, 0.006, 0.004, 2, 0.002).translate(0, H - 0.07 - i * 0.014, -D - 0.004), M.dark); // the filter vent at the back
   for (const sx of [-1, 1]) own(new RoundedBoxGeometry(0.018, 0.03, 0.012, 2, 0.004).translate(sx * (W / 2 + 0.004), th - 0.01, cz), pale); // the clips holding the hood on
+}
+/* a dry pet food sack, standing: a side-gusset bag of laminated film, square at its flat bottom, its front and back puffed out by the
+   kibble, pressed flat over the top to a sewn seam with a carry slot cut through it; a printed label on the front (your image goes there) */
+function kibbleGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, seal = Math.min(0.045, H * 0.08), bodyH = H - seal, e = 6, im = userImgMat('cosm', W * 0.78, bodyH * 0.6);
+  const film = new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.5, side: THREE.DoubleSide }), seam = new THREE.MeshStandardMaterial({ color: mats.foam.color.clone().multiplyScalar(0.8), roughness: 0.6 });
+  const bOf = (t) => (D / 2) * (t < 0.08 ? 0.86 + 0.14 * Math.sin((t / 0.08) * Math.PI / 2) : t < 0.8 ? 1 - 0.05 * Math.sin(((t - 0.08) / 0.72) * Math.PI) * 0 : Math.max(0.006, Math.cos(((t - 0.8) / 0.2) * Math.PI / 2)));
+  const aOf = (t) => (W / 2) * (t < 0.8 ? 1 : 1 - 0.015 * ((t - 0.8) / 0.2));
+  const mk = (pos, idx) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; };
+  { const nu = 72, nv = 48, pos = [], idx = []; // the body, lofted up from the square bottom
+    for (let j = 0; j <= nv; j++) { const t = j / nv, y = t * bodyH, a = aOf(t), b = bOf(t), ee = t < 0.8 ? e : e - 3 * ((t - 0.8) / 0.2);
+      for (let i = 0; i <= nu; i++) { const g = (i / nu) * Math.PI * 2, c = Math.cos(g), sn = Math.sin(g); pos.push(a * Math.sign(c) * Math.pow(Math.abs(c), 2 / ee), y, cz + b * Math.sign(sn) * Math.pow(Math.abs(sn), 2 / ee)); } }
+    for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, c = a + nu + 1; idx.push(a, c, a + 1, a + 1, c, c + 1); }
+    own(mk(pos, idx), film); }
+  own(new RoundedBoxGeometry(W * 0.99, 0.004, D * 0.86, 2, 0.0018).translate(0, 0.002, cz), film); // the flat square bottom it stands on
+  for (const sx of [-1, 1]) own(new THREE.BoxGeometry(0.002, bodyH * 0.78, 0.002).translate(sx * (W / 2 - 0.001), bodyH * 0.4, cz), seam); // the side gusset folds
+  // the label on the front, following the puffed face
+  { const lw = W * 0.78, y0 = bodyH * 0.14, y1 = bodyH * 0.74, nu = 24, nv = 16, pos = [], uv = [], idx = [];
+    for (let j = 0; j <= nv; j++) { const y = y0 + ((y1 - y0) * j) / nv, t = y / bodyH, a = aOf(t), b = bOf(t);
+      for (let i = 0; i <= nu; i++) { const x = -lw / 2 + (lw * i) / nu, f = Math.pow(Math.max(0, 1 - Math.pow(Math.abs(x) / a, e)), 1 / e); pos.push(x, y, cz + b * f + 0.0012); uv.push(i / nu, j / nv); } }
+    for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, c = a + nu + 1; idx.push(a, a + 1, c, a + 1, c + 1, c); }
+    const g = mk(pos, idx); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    const lab = im || new THREE.MeshStandardMaterial({ map: texOnce('kibbleL', 384, 384, (c, w, h) => { c.fillStyle = '#f4f1ea'; c.fillRect(0, 0, w, h); c.fillStyle = '#c9b48f'; for (let k = 0; k < 40; k++) { const x = w * (0.2 + 0.6 * ((k * 37) % 40) / 40), y = h * (0.62 + 0.22 * ((k * 17) % 40) / 40); c.beginPath(); c.ellipse(x, y, 14, 10, k, 0, Math.PI * 2); c.fill(); } c.fillStyle = '#3a342c'; c.fillRect(w * 0.14, h * 0.16, w * 0.72, h * 0.07); c.fillRect(w * 0.24, h * 0.3, w * 0.52, h * 0.035); c.fillRect(w * 0.34, h * 0.39, w * 0.32, h * 0.03); c.fillStyle = '#e0561a'; c.fillRect(w * 0.06, h * 0.9, w * 0.88, h * 0.05); }), roughness: 0.5 });
+    own(g, lab); }
+  own(new THREE.BoxGeometry(W * 0.985, seal, 0.004).translate(0, bodyH + seal / 2 - 0.002, cz), film); // the flat top, pressed together
+  for (const z of [0.0026, -0.0026]) { own(new THREE.BoxGeometry(W * 0.985, 0.012, 0.0012).translate(0, bodyH + seal * 0.35, cz + z), seam); // the sewn tape across the top
+    for (let k = 0; k < 40; k++) own(new THREE.BoxGeometry(0.004, 0.0012, 0.0008).translate(-W * 0.47 + (W * 0.94 * k) / 39, bodyH + seal * 0.35, cz + z * 1.4), new THREE.MeshStandardMaterial({ color: 0xf2efe6, roughness: 0.8 })); } // its stitches
+  const hw = Math.min(0.11, W * 0.24), hh = Math.min(0.022, seal * 0.4); own(new RoundedBoxGeometry(hw, hh, 0.0062, 2, hh / 2 - 0.0005).translate(0, bodyH + seal * 0.72, cz), new THREE.MeshStandardMaterial({ color: 0x1c1b1a, roughness: 1 })); // the carry slot cut through it
+  group.userData.palmPt = new V3(0, H - seal * 0.3, cz); // Play: the hand at the top seam
 }
 /* a wire crate: a plastic tray in the product's colour, a grid of wire on a frame, a door in the front (it swings open on Play), a carry handle on top */
 function crateWireGeo(group, W, D, H) {
@@ -384,8 +433,8 @@ function petfountGeo(group, W, D, H) {
   own(new RoundedBoxGeometry(0.024, (H - 0.01) * 0.55, 0.004, 2, 0.002).translate(0, (H - 0.01) * 0.45, 0.001), water); // the level window, at the middle of the front where it is flat at any R
   own(new THREE.CircleGeometry(0.003, 12).translate(0, H * 0.09, 0.0012), M.lit); // the pump's light
 }
-for (const k of ['scratch', 'cattower', 'litter', 'cratew', 'feeder', 'petfount']) NEWK.add(k);
-Object.assign(NEWGEO, { scratch: scratchGeo, cattower: catTowerGeo, litter: litterGeo, cratew: crateWireGeo, feeder: feederGeo, petfount: petfountGeo });
+for (const k of ['scratch', 'cattower', 'litter', 'kibble', 'cratew', 'feeder', 'petfount']) NEWK.add(k);
+Object.assign(NEWGEO, { scratch: scratchGeo, cattower: catTowerGeo, litter: litterGeo, kibble: kibbleGeo, cratew: crateWireGeo, feeder: feederGeo, petfount: petfountGeo });
 DETAIL.petfount = [MAT_ROW];
 /* ---------- small pets: a hamster cage, a bird cage; a dog's stairs and ramp ---------- */
 const wireMat = () => new THREE.MeshStandardMaterial({ color: 0xe8e8e6, roughness: 0.35, metalness: 0.6 });

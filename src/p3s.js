@@ -14,7 +14,7 @@ function penholdGeo(group, W, D, H) {
   own((sq ? new THREE.BoxGeometry(W - 2 * t - 0.001, 0.001, D - 2 * t - 0.001) : new THREE.CylinderGeometry(W / 2 - t - 0.0005, W / 2 - t - 0.0005, 0.001, 40)).translate(0, 0.0065, cz), inner);
   const pens = [[-0.4, -0.3, 0.13, 0x1f2a44, 0.006], [0.35, -0.25, 0.14, 0xd94f3d, 0.0055], [-0.1, 0.35, 0.155, 0xf2c14e, 0.0045], [0.3, 0.3, 0.12, 0x2f6db5, 0.0055], [0, -0.05, 0.15, 0x2a2b2e, 0.005]]; // x, z (fraction of the half-width), length, colour, radius
   const room = Math.min(W, D) / 2 - t - 0.008;
-  for (const [fx, fz, L, col, r] of pens) { const b = new V3(fx * room * 0.4, 0.007 + r, cz + fz * room * 0.4), tip = new V3(fx * room * 0.95, 0.007 + L * 0.97, cz + fz * room * 0.95); own(cylAt(b, tip, r, r, 12), new THREE.MeshStandardMaterial({ color: col, roughness: 0.45 })); own(new THREE.ConeGeometry(r, r * 2.4, 12).translate(0, r * 1.2, 0).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), tip.clone().sub(b).normalize())).translate(tip.x, tip.y, tip.z), mats.frame); }
+  for (const [fx, fz, L, col, r] of pens) { const b = new V3(fx * room * 0.4, 0.0072, cz + fz * room * 0.4), tip = new V3(fx * room * 0.95, 0.007 + L * 0.97, cz + fz * room * 0.95); own(cylAt(b, tip, r, r, 12), new THREE.MeshStandardMaterial({ color: col, roughness: 0.45 })); own(new THREE.ConeGeometry(r, r * 2.4, 12).translate(0, r * 1.2, 0).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), tip.clone().sub(b).normalize())).translate(tip.x, tip.y, tip.z), mats.frame); }
 }
 DETAIL.penhold = [MAT_ROW];
 
@@ -196,7 +196,7 @@ function pscreenGeo(group, W, D, H) {
   const top = H - cs / 2, cz = tri ? -D / 2 : -cs / 2 - 0.005, sw = W - 0.1, vw = sw - 0.1, vh = vw * 9 / 16, drop = tri ? H - cs - vh - 0.1 - 0.85 : H - cs - vh - 0.1; // the case's axis at top; the fabric down from it
   own(new THREE.CylinderGeometry(cs / 2, cs / 2, W, 24).rotateZ(Math.PI / 2).translate(0, top, cz), mats.foam); for (const s of [-1, 1]) own(new THREE.CylinderGeometry(cs / 2 + 0.004, cs / 2 + 0.004, 0.02, 24).rotateZ(Math.PI / 2).translate(s * (W / 2 - 0.01), top, cz), darkM()); // the case and its end caps
   const roll = new THREE.Group(); roll.position.set(0, top - cs / 2, cz + cs * 0.38); group.add(roll); const rm = meshIn(roll), fh = drop + vh + 0.1; rm(new THREE.PlaneGeometry(sw, cs * 0.24).translate(0, cs * 0.12, 0), blk); /* the fabric comes out of the case's slot */
-  rm(new THREE.PlaneGeometry(sw, drop).translate(0, -drop / 2, 0), blk); rm(new THREE.PlaneGeometry(sw, vh + 0.1).translate(0, -drop - (vh + 0.1) / 2, 0), blk); rm(new THREE.PlaneGeometry(vw, vh).translate(0, -drop - 0.05 - vh / 2, 0.002), matte); // the drop, the border, the picture
+  rm(new THREE.PlaneGeometry(sw, drop).translate(0, -drop / 2, 0), blk); rm(new THREE.PlaneGeometry(sw, vh + 0.1).translate(0, -drop - (vh + 0.1) / 2, 0), blk); rm(new THREE.PlaneGeometry(vw, vh).translate(0, -drop - 0.05 - vh / 2, 0.002), userImgMat('screen', vw, vh) || matte); // the drop, the border, the picture (your image projected on it)
   rm(new THREE.CylinderGeometry(0.008, 0.008, sw + 0.01, 12).rotateZ(Math.PI / 2).translate(0, -fh, 0.004), darkM()); rm(new THREE.CylinderGeometry(0.01, 0.01, 0.03, 12).translate(0, -fh - 0.02, 0.004), darkM()); // the weight bar, its pull
   if (tri) { const X = kit(group, steelM()), py = top - cs / 2 - 0.02; X.rod(new V3(0, 0.12, cz - 0.03), new V3(0, py, cz - 0.03), 0.014); X.rod(new V3(0, py - 0.01, cz - 0.03), new V3(0, top, cz - 0.03), 0.008); for (let i = 0; i < 3; i++) { const a = i * Math.PI * 2 / 3 + Math.PI / 2; X.rod(new V3(0, 0.3, cz - 0.03), new V3(Math.cos(a) * 0.42, 0.01, cz - 0.03 + Math.sin(a) * 0.42), 0.01); } X.rod(new V3(0, fh > 0 ? top - cs / 2 - fh : 0.8, cz - 0.03), new V3(0, top - cs / 2 - fh, cz + 0.004), 0.006); }
   group.userData.canopy = { set: (e) => { roll.scale.y = Math.max(0.02, 1 - e * 0.98); }, dur: 1.4, rest: 0 }; // down at rest; Play rolls it up
@@ -206,16 +206,16 @@ DETAIL.pscreen = [MAT_ROW];
 function cscreenGeo(group, W, D, H) {
   const own = meshIn(group), imax = S.style === 'imax', velv = new THREE.MeshStandardMaterial({ color: 0x141416, roughness: 1 }), stage = new THREE.MeshStandardMaterial({ color: 0x1d1d20, roughness: 0.9 });
   const sd = Math.min(1.2, D - 0.3), sb = imax ? 0.45 : 1.0, sh = H - sb - (imax ? 0.35 : 0.6), sw = Math.min(W - 0.8, sh * (imax ? 31 / 22.4 : 2.39)) /* picture: IMAX laser in Seoul 31 x 22.4 m; a multiplex scope screen 2.39:1 */, zb = -D + 0.15, R = imax ? W * 3 : 0;
-  own(new THREE.BoxGeometry(W, sb, sd).translate(0, sb / 2, -sd / 2 - 0.05), stage); own(new THREE.BoxGeometry(W, 0.02, 0.06).translate(0, sb - 0.01, -0.03), new THREE.MeshStandardMaterial({ color: 0x2a2a2e, roughness: 0.6 })); // the stage, its nosing
-  for (let i = 0; i < Math.max(4, Math.round(W / 0.6)); i++) own(new THREE.BoxGeometry(0.06, 0.012, 0.012).translate(-W / 2 + (i + 0.5) * W / Math.max(4, Math.round(W / 0.6)), 0.08, 0.003), glowM(0x6aa0ff, 0.6)); // aisle lights along its foot
+  own(new THREE.BoxGeometry(W, sb, sd).translate(0, sb / 2, -sd / 2 - 0.05), stage); own(new THREE.BoxGeometry(W, 0.02, 0.06).translate(0, sb - 0.01, -0.03), mats.foam); // the stage, its nosing (in the product's colour and material, as the curtains)
+  for (let i = 0; i < Math.max(4, Math.round(W / 0.6)); i++) own(new THREE.BoxGeometry(0.06, 0.012, 0.012).translate(-W / 2 + (i + 0.5) * W / Math.max(4, Math.round(W / 0.6)), 0.08, -0.046), glowM(0x6aa0ff, 0.6)); // aisle lights along its foot, set in the stage's face
   own(new THREE.BoxGeometry(W, H, 0.12).translate(0, H / 2, zb - 0.08), velv); // the masking wall
   const seg = 48, g = new THREE.PlaneGeometry(sw, sh, imax ? seg : 1, 1), pa = g.attributes.position; // the screen: bent round a circle for IMAX
   if (imax) for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), a = x / R; pa.setX(i, Math.sin(a) * R); pa.setZ(i, R * (1 - Math.cos(a))); }
-  g.computeVertexNormals(); g.translate(0, sb + sh / 2 + (imax ? 0.05 : 0.2), zb); own(g, new THREE.MeshStandardMaterial({ color: 0xf4f4f2, roughness: 0.85, emissive: 0xffffff, emissiveIntensity: 0.06 }));
+  g.computeVertexNormals(); g.translate(0, sb + sh / 2 + (imax ? 0.05 : 0.2), zb); own(g, userImgMat('screen', sw, sh) || new THREE.MeshStandardMaterial({ color: 0xf4f4f2, roughness: 0.85, emissive: 0xffffff, emissiveIntensity: 0.06 })); // the screen (your image projected on it)
   const y0 = sb + (imax ? 0.05 : 0.2), y1 = y0 + sh, ex = imax ? Math.sin(sw / 2 / R) * R : sw / 2, ez = imax ? R * (1 - Math.cos(sw / 2 / R)) : 0;
   for (const sx of [-1, 1]) { own(new THREE.BoxGeometry(0.35, H - sb, 0.06).translate(sx * (ex + 0.17), sb + (H - sb) / 2, zb + ez + 0.04), velv); } // side masking against its edges
   own(new THREE.BoxGeometry(W, H - y1, 0.06).translate(0, y1 + (H - y1) / 2, zb + 0.03), velv); own(new THREE.BoxGeometry(W, y0 - sb, 0.06).translate(0, sb + (y0 - sb) / 2, zb + 0.03), velv); // top and bottom masking
-  if (!imax) for (const sx of [-1, 1]) { const cur = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, H - sb, 10, 1, false, 0, Math.PI).translate(0, (H - sb) / 2 + sb, 0), new THREE.MeshStandardMaterial({ color: 0x5a1418, roughness: 0.9 })); cur.position.set(sx * (W / 2 - 0.15), 0, zb + 0.12); cur.scale.set(1.5, 1, 0.6); group.add(cur); } // drawn curtains each side
+  if (!imax) for (const sx of [-1, 1]) { const cur = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, H - sb, 10, 1, false, 0, Math.PI).translate(0, (H - sb) / 2 + sb, 0), mats.foam); cur.position.set(sx * (W / 2 - 0.15), 0, zb + 0.12); cur.scale.set(1.5, 1, 0.6); group.add(cur); } // drawn curtains each side
 }
 DETAIL.cscreen = [];
 NEWK.add('cscreen'); NEWGEO.cscreen = cscreenGeo;
@@ -313,8 +313,8 @@ function bigCaseGeo(group, W, D, H) {
     for (const s of [-1, 1]) { own(new THREE.BoxGeometry(W, 0.03, 0.06).translate(0, tubH + 0.015, cz + s * (D / 2 - 0.03)), steel); own(new THREE.BoxGeometry(0.06, 0.03, D - 0.12).translate(s * (W / 2 - 0.03), tubH + 0.015, cz), steel); } // the rim round the opening
     for (const s of [-1, 1]) { own(new THREE.BoxGeometry(W - 0.12, 0.32, 0.008).translate(0, tubH - 0.16, cz + s * (D / 2 - 0.064)), inner); own(new THREE.BoxGeometry(0.008, 0.32, D - 0.12).translate(s * (W / 2 - 0.064), tubH - 0.16, cz), inner); } // the white walls of the well
     const well = tubH - 0.32; own(new THREE.BoxGeometry(W - 0.12, 0.01, D - 0.12).translate(0, well, cz), inner); // the floor of the well, 30 cm down
-    for (const s of [-1, 1]) own(new THREE.BoxGeometry(W - 0.12, 0.004, D / 2 - 0.08).translate(0, tubH + 0.045 + (s > 0 ? 0.012 : 0), cz + s * (D / 4 - 0.02)), gl); // the two sliding glass lids, one riding over the other
-    for (const s of [-1, 1]) own(new THREE.BoxGeometry(W - 0.12, 0.018, 0.02).translate(0, tubH + 0.045 + (s > 0 ? 0.012 : 0), cz + s * (D / 2 - 0.07)), steel); // their handle rails
+    for (const s of [-1, 1]) own(new THREE.BoxGeometry(W - 0.12, 0.004, D / 2 - 0.04).translate(0, tubH + 0.032 + (s > 0 ? 0.006 : 0), cz + s * (D / 4 - 0.035)), gl); // the two sliding glass lids, one riding over the other
+    for (const s of [-1, 1]) own(new THREE.BoxGeometry(W - 0.12, 0.018, 0.02).translate(0, tubH + 0.039 + (s > 0 ? 0.006 : 0), cz + s * (D / 2 - 0.07)), steel); // their handle rails
     const nb = Math.max(2, Math.round(W / 0.62)); for (let i = 0; i < nb; i++) { const x0 = -W / 2 + 0.08 + i * (W - 0.16) / nb, x1 = x0 + (W - 0.16) / nb - 0.02; for (const s of [-1, 1]) { const z0 = cz + (s > 0 ? D / 2 - 0.08 : -0.01), z1 = cz + (s > 0 ? 0.01 : -D / 2 + 0.08); row(x0, x1, well + 0.01, z0, z1, 'pack', i * 2 + s); row(x0 + 0.02, x1 - 0.02, well + 0.08, z0 - 0.03, z1 + 0.03, 'pack', i * 2 + s + 5); } own(new THREE.BoxGeometry(0.008, 0.2, D - 0.14).translate(x1 + 0.01, well + 0.1, cz), steel); } // packs in wire baskets, divided along the length
     scStock(group, items); return; }
   if (st === 'reachin') {
@@ -1042,7 +1042,7 @@ function bookcaseGeo(group, W, D, H) {
   K.box(W - 2 * t, t, D, 0, H - t / 2, cz, 0, 0.002); K.box(W - 2 * t, base, D - 0.02, 0, base / 2, cz - 0.01, 0, 0.002); K.box(W - 2 * t, 0.006, 0.006, 0, base + 0.003, cz, 0, 0); K.box(W - 2 * t, H - t - base, 0.006, 0, base + (H - t - base) / 2, -D + 0.003, 0, 0);
   const gap = (H - t - base - t) / n; const BC = [0x7a2e2a, 0x2f4a6b, 0xc9b48a, 0x3a5a40, 0x8a6a3a, 0x2b2c2f, 0xd9c7a6, 0x5a3a5a];
   for (let i = 0; i <= n - 1; i++) { const y = base + t + i * gap; if (i > 0) K.box(W - 2 * t, t, D - 0.008, 0, y - t / 2, cz - 0.004, 0, 0.001);
-    if (books) { let x = -W / 2 + t + 0.004, j = i * 3; const fill = (W - 2 * t) * (0.55 + 0.35 * ((i * 7) % 4) / 3); while (x < -W / 2 + t + fill) { const bw = 0.018 + ((j * 13) % 5) * 0.005, bh = Math.min(gap - 0.03, 0.17 + ((j * 7) % 4) * 0.025), bd = Math.min(D - 0.03, 0.16 + ((j * 5) % 3) * 0.03); own(new RoundedBoxGeometry(bw, bh, bd, 1, 0.002).translate(x + bw / 2, y + bh / 2 + 0.0005, -D + 0.01 + bd / 2), new THREE.MeshStandardMaterial({ color: BC[j % BC.length], roughness: 0.75 })); x += bw + 0.001; j++; } } }
+    if (books) { let x = -W / 2 + t + 0.004, j = i * 3; const fill = (W - 2 * t) * (0.55 + 0.35 * ((i * 7) % 4) / 3); while (x < -W / 2 + t + fill) { const bw = 0.018 + ((j * 13) % 5) * 0.005, bh = Math.min(gap - 0.03, 0.17 + ((j * 7) % 4) * 0.025), bd = Math.min(D - 0.03, 0.16 + ((j * 5) % 3) * 0.03); own(new RoundedBoxGeometry(bw, bh, bd, 1, 0.002).translate(x + bw / 2, (i ? y : base) + bh / 2 + 0.0005, -D + 0.01 + bd / 2), new THREE.MeshStandardMaterial({ color: BC[j % BC.length], roughness: 0.75 })); x += bw + 0.001; j++; } } }
 }
 DETAIL.bookcase = [{ k: 'bshelf', ko: '단 수', en: 'Tiers', opts: [[3, '3단', '3'], [4, '4단', '4'], [5, '5단', '5'], [6, '6단', '6'], [7, '7단', '7']], def: 5, apply: true }, { k: 'books', ko: '책', en: 'Books', opts: [['on', '꽂기', 'On'], ['off', '비우기', 'Empty']], def: 'on' }, MAT_ROW];
 
@@ -1078,7 +1078,7 @@ function magrackGeo(group, W, D, H) {
     return;
   }
   if (st === 'wire') { // a tiered wire stand: a frame of round rod, the pockets stepping back as they rise
-    const n = 4; for (const s of [-1, 1]) { const x = s * W / 2; X.rod(new V3(x, 0.02, cz + D / 2 - 0.02), new V3(x, H, cz - D / 2 + 0.05), 0.006); X.rod(new V3(x, 0.02, cz - D / 2 + 0.02), new V3(x, H * 0.92, cz - D / 2 + 0.02), 0.006); X.rod(new V3(x, 0.02, cz + D / 2 - 0.02), new V3(x, 0.02, cz - D / 2 + 0.02), 0.006); }
+    const n = 4; for (const s of [-1, 1]) { const x = s * W / 2; X.rod(new V3(x, 0.006, cz + D / 2 - 0.02), new V3(x, H, cz - D / 2 + 0.05), 0.006); X.rod(new V3(x, 0.006, cz - D / 2 + 0.02), new V3(x, H * 0.92, cz - D / 2 + 0.02), 0.006); X.rod(new V3(x, 0.006, cz + D / 2 - 0.02), new V3(x, 0.006, cz - D / 2 + 0.02), 0.006); }
     X.rod(new V3(-W / 2, H, cz - D / 2 + 0.05), new V3(W / 2, H, cz - D / 2 + 0.05), 0.006);
     for (let i = 0; i < n; i++) { const u = (i + 0.3) / n, y = 0.02 + u * (H - 0.04) * 0.92, z = cz + D / 2 - 0.02 - (y - 0.02) / (H - 0.02) * (D - 0.07); /* the pocket's rail on the side frames' slope */ X.rod(new V3(-W / 2, y, z), new V3(W / 2, y, z), 0.004); X.rod(new V3(-W / 2, y - 0.06, z - 0.05), new V3(W / 2, y - 0.06, z - 0.05), 0.004); X.rod(new V3(-W / 2, y - 0.06, z - 0.05), new V3(-W / 2, y, z), 0.003); X.rod(new V3(W / 2, y - 0.06, z - 0.05), new V3(W / 2, y, z), 0.003); const g = magazine(own, W * 0.78, 0.28, 0.006, i); g.position.set(0, y + 0.081, z - 0.08); g.rotation.x = -0.22; } // each magazine's foot on its pocket's low rail, leaning back
     return;

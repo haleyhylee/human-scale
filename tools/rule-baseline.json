@@ -502,7 +502,8 @@
   "body"
  ],
  "fmirror": [
-  "size"
+  "size",
+  "frame"
  ],
  "wmirR": [
   "size"
@@ -609,7 +610,8 @@
   "size"
  ],
  "moveM": [
-  "size"
+  "size",
+  "material"
  ],
  "moveL": [
   "material",
@@ -746,7 +748,8 @@
   "size"
  ],
  "dryrackL": [
-  "size"
+  "size",
+  "frame"
  ],
  "towelS": [
   "size"
@@ -1599,6 +1602,9 @@
  ],
  "theatre": [
   "float",
+  "size"
+ ],
+ "tactP": [
   "size"
  ]
 }

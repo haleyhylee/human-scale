@@ -18,7 +18,7 @@ function moveboxGeo(group, W, D, H) {
   // a folding plastic moving crate: tapered ribbed walls, hand holes, two halves of the lid that interlock, opening on Play
   const m = mats.foam, t = 0.006, tp = 0.03, base = new THREE.Group(); group.add(base); const ob = meshIn(base);
   ob(new THREE.BoxGeometry(W - 2 * tp, 0.008, D - 2 * tp).translate(0, 0.004, -D / 2), m); // the floor
-  const wall = (len, x, z, ry, inset) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; base.add(g); const o = meshIn(g), hh = H - 0.012;
+  const wall = (len, x, z, ry, inset) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; base.add(g); const o = meshIn(g), hh = H - 0.004; // up to the lid
     const sh = new THREE.Shape(); sh.moveTo(-len / 2 + inset, 0); sh.lineTo(len / 2 - inset, 0); sh.lineTo(len / 2, hh); sh.lineTo(-len / 2, hh); sh.closePath();
     const hw = 0.055, hy = hh - 0.05, hl = new THREE.Path(); hl.absarc(-hw, hy, 0.017, Math.PI / 2, Math.PI * 1.5, false); hl.absarc(hw, hy, 0.017, -Math.PI / 2, Math.PI / 2, false); sh.holes.push(hl); // the hand hole
     o(new THREE.ExtrudeGeometry(sh, { depth: t, bevelEnabled: false }).translate(0, 0, -t), m);
@@ -92,7 +92,7 @@ function trunkGeo(group, W, D, H) {
   // the glass: side windows along the cabin, windscreen, and (sedan) the rear window
   const wy = (suv ? 1.12 : 1.02) * k;
   for (const s of [-1, 1]) { const ws = new THREE.Shape(), a = suv ? [0.4 * k, wy] : [1.62 * k, wy]; ws.moveTo(a[0], a[1]); ws.lineTo(suv ? 0.42 * k : pts[4][0] + 0.08, (suv ? 1.6 : 1.38) * k); ws.lineTo(pts[5][0] - 0.06, (suv ? 1.62 : 1.4) * k); ws.lineTo(pts[6][0] - 0.12, wy + 0.02); ws.closePath();
-    own(new THREE.ShapeGeometry(ws).rotateY(s * Math.PI / 2).translate(s * (W / 2 + 0.031), 0, 0), glass); }
+    own(new THREE.ShapeGeometry(ws).rotateY(Math.PI / 2).translate(s * (W / 2 - 0.008), 0, 0), Object.assign(glass.clone(), { side: THREE.DoubleSide })); } // the same run of windows on both sides (turned the same way, so the left one is not mirrored to the front of the car)
   { const a = pts[5], b = pts[6], mz = -(a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, len = Math.hypot(b[0] - a[0], b[1] - a[1]); own(new THREE.PlaneGeometry(W - 0.3, len * 0.9).rotateX(-Math.atan2(a[1] - b[1], b[0] - a[0]) - Math.PI / 2 + Math.PI).translate(0, my + 0.03, mz), glass); } // the windscreen
   for (const u of [suv ? 0.85 : 0.95, L / k - 1.0]) for (const s of [-1, 1]) { const z = -u * k; own(new THREE.CylinderGeometry(0.33, 0.33, 0.22, 32).rotateZ(Math.PI / 2).translate(s * (W / 2 - 0.1), 0.33, z), tyre); own(new THREE.CylinderGeometry(0.2, 0.2, 0.01, 24).rotateZ(Math.PI / 2).translate(s * (W / 2 + 0.012), 0.33, z), rim); } // the wheels
   own(new RoundedBoxGeometry(W - 0.02, 0.2, 0.08, 3, 0.03).translate(0, 0.42, 0.0), m); own(new THREE.BoxGeometry(W - 0.4, 0.05, 0.03).translate(0, 0.33, 0.03), dark); // the rear bumper and its diffuser strip
@@ -155,8 +155,8 @@ function nailGeo(group, W, D, H) {
   const pal = [0xd8323c, 0xe8622a, 0xf2a7b8, 0xb5164f, 0x7a1f3d, 0xf4d6c6, 0xc9a0dc, 0x5b3e8c, 0x2f6bd8, 0x49a6a0, 0x2e7d4f, 0xe7c64a, 0x1a1a1c, 0xf4f4f0, 0xc0c4c8, 0x8a5a36];
   let ci = 0; const n = Math.max(3, Math.floor((W - 0.02) / 0.038));
   for (let t = 0; t < tiers; t++) { const y = t * ty;
-    own(new THREE.BoxGeometry(W, 0.004, tz).translate(0, y + 0.002, -D + (t + 0.5) * tz - 0 + 0), acr); // the step
-    if (t) own(new THREE.BoxGeometry(W, ty, 0.004).translate(0, y - ty / 2 + 0.002, -D + t * tz), acr); // its riser
+    own(new THREE.BoxGeometry(W, 0.004, tz).translate(0, y + 0.002, -(t + 0.5) * tz), acr); // the step (the low one at the front, rising toward the back like the cheeks)
+    if (t) own(new THREE.BoxGeometry(W, ty, 0.004).translate(0, y - ty / 2 + 0.002, -t * tz), acr); // its riser
     const g = new THREE.Group(); g.position.y = y + 0.004; group.add(g); const o = meshIn(g);
     for (let i = 0; i < n; i++) nailBottle(o, -W / 2 + 0.01 + (i + 0.5) * ((W - 0.02) / n), -D + (tiers - 1 - t + 0.5) * tz, sq, pal[(ci++) % pal.length], 1); }
   for (const s of [-1, 1]) { const sh = new THREE.Shape(); sh.moveTo(0, 0); for (let t = 0; t < tiers; t++) { sh.lineTo(t * tz, t * ty + 0.004); sh.lineTo((t + 1) * tz, t * ty + 0.004); } sh.lineTo(D, 0); sh.closePath();
@@ -172,7 +172,7 @@ function wmirrorGeo(group, W, D, H) {
     own(new THREE.ExtrudeGeometry(lip, { depth: 0.006, bevelEnabled: true, bevelThickness: 0.0015, bevelSize: 0.0015, bevelSegments: 2, curveSegments: 48 }).translate(0, 0, -0.006), fm); }
   else { own(new THREE.ExtrudeGeometry(fmirShape(form, W, H), { depth: 0.005, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.004, bevelSegments: 1, curveSegments: 48 }).translate(0, 0, -fd + 0.005), new THREE.MeshStandardMaterial({ color: 0xbfd0d4, roughness: 0.1, metalness: 0.3 })); // the bevelled glass edge
     own(new THREE.ExtrudeGeometry(fmirShape(form, W * 0.6, H * 0.6), { depth: fd - 0.01, bevelEnabled: false, curveSegments: 24 }).translate(0, H * 0.2, -fd), new THREE.MeshStandardMaterial({ color: 0x55585c, roughness: 0.7 })); } // the mounting plate behind, standing it off the wall
-  const glass = planarMirror(new THREE.ShapeGeometry(fmirShape(form, W - 2 * ft + (frameless ? 0 : 0.004), H - 2 * ft + (frameless ? 0 : 0.004)), 64).translate(0, ft - (frameless ? 0 : 0.002), frameless ? 0.0015 : -0.004)); glass.userData.own = true; group.add(glass); // you, in it
+  const glass = planarMirror(new THREE.ShapeGeometry(fmirShape(form, W - 2 * ft + (frameless ? 0 : 0.004), H - 2 * ft + (frameless ? 0 : 0.004)), 64).translate(0, ft - (frameless ? 0 : 0.002), frameless ? -fd + 0.0125 : -0.004)); glass.userData.own = true; group.add(glass); // you, in it
 }
 NEWK.add('wmirror'); NEWGEO.wmirror = wmirrorGeo;
 DETAIL.wmirror = [{ k: 'form', ko: '거울 모양', en: 'Mirror shape', opts: [['rect', '사각', 'Rectangle'], ['round', '둥근 모서리', 'Rounded'], ['arch', '아치', 'Arch'], ['oval', '타원', 'Oval'], ['circle', '원형', 'Round']], def: 'rect', apply: true },

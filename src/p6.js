@@ -33,6 +33,7 @@ function applyPreset(k) {
   cmpPlace(); // sizes side by side: a held one stays set down
   refresh({ rebuild: true, refit: true });
 }
+let railOn = (() => { try { return localStorage.getItem('hs-chip-rail') !== '0'; } catch { return true; } })(), railG = 0;
 const collapsedGroups = new Set(); // groups folded shut in this visit (none at the start)
 function buildChips() {
   $('personaChips').replaceChildren(...ORDER.map((k) => {
@@ -58,8 +59,10 @@ function buildChips() {
     g.append(t, row);
     return g;
   }));
+  $('pCats').replaceChildren(...PRESET_GROUPS.map(([[ko, en], keys], gi) => { const b = document.createElement('button'), c = document.createElement('small'); b.type = 'button'; b.dataset.pg = gi; b.append(L(ko, en)); c.textContent = keys.length; b.append(c); b.addEventListener('click', () => { railG = gi; collapsedGroups.delete(gi); const g = $('presetChips').querySelector(`.pgroup[data-pg="${gi}"]`); if (g) { g.classList.remove('collapsed'); g.querySelector('.gname').setAttribute('aria-expanded', 'true'); } if ($('presetQ').value) { $('presetQ').value = ''; presetSearch(); } syncRail(); $('pBrowse').scrollIntoView({ block: 'nearest' }); }); return b; }));
+  { const gi = S.source === 'box' && S.pkey ? groupOf(S.pkey) : -1; if (gi >= 0) railG = gi; }
   { const n = PRESET_GROUPS.reduce((a, [, keys]) => a + keys.length, 0); $('presetCount').textContent = L(`예시 제품 ${n}개`, `${n} Examples`); }
-  syncGrpToggle(); syncChipView(); if ($('presetQ').value) presetSearch();
+  syncGrpToggle(); syncChipView(); syncRail(); if ($('presetQ').value) presetSearch();
   syncExamples();
 }
 /* a product that comes in sizes: its size picker sits right under its group's chips */
@@ -79,11 +82,24 @@ function anyOpen() { return [...$('presetChips').querySelectorAll('.pgroup')].so
 function chipFace(b, k, name) { const im = document.createElement('img'), n = document.createElement('span'); im.className = 'cth'; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.dataset.k = k; n.className = 'cn'; n.textContent = name; b.append(im, n); b.title = name; }
 let chipPics = (() => { try { return localStorage.getItem('hs-chip-pics') !== '0'; } catch { return true; } })();
 function syncChipView() { // words or pictures: the list of examples
-  $('presetChips').classList.toggle('pics', chipPics); if (chipPics) try { for (const im of $('presetChips').querySelectorAll('img.cth:not([src])')) { const src = THUMB(im.dataset.k); if (src) im.src = src; } } catch {} // the pictures load once they're wanted (and once they're defined)
+  $('presetChips').classList.toggle('pics', chipPics || railOn); if (chipPics) try { for (const im of $('presetChips').querySelectorAll('img.cth:not([src])')) { const src = THUMB(im.dataset.k); if (src) im.src = src; } } catch {} // the pictures load once they're wanted (and once they're defined)
   const b = $('chipView'), t = chipPics ? L('텍스트로 보기', 'Show as text') : L('이미지로 보기', 'Show as pictures');
   b.innerHTML = chipPics ? '<svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>' : '<svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg>';
   b.setAttribute('aria-label', t); b.title = t; b.setAttribute('aria-pressed', String(chipPics));
 }
+function syncRail() { // categories down the left, one category's products at a time on the right, as pictures; a search still looks through all of them
+  const on = railOn; $('pBrowse').classList.toggle('on', on); $('presetChips').classList.toggle('rail', on);
+  if (on) $('presetChips').classList.add('pics'); else $('presetChips').classList.toggle('pics', chipPics);
+  if (on) try { for (const im of $('presetChips').querySelectorAll('img.cth:not([src])')) { const src = THUMB(im.dataset.k); if (src) im.src = src; } } catch {}
+  for (const g of $('presetChips').querySelectorAll('.pgroup')) g.classList.toggle('railhide', +g.dataset.pg !== railG);
+  for (const b of $('pCats').querySelectorAll('button')) b.setAttribute('aria-current', String(+b.dataset.pg === railG));
+  $('chipView').classList.toggle('railoff', on); $('grpToggle').classList.toggle('railoff', on); // pictures and open/shut do nothing while one category shows at a time: put away
+  const b = $('railView'), t = on ? L('전체 목록으로 보기', 'Show the whole list') : L('카테고리별로 보기', 'Browse by category');
+  b.innerHTML = on ? '<svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>' : '<svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="5" height="16" rx="1"/><rect x="11" y="4" width="9.5" height="7" rx="1"/><rect x="11" y="13" width="9.5" height="7" rx="1"/></svg>';
+  b.setAttribute('aria-label', t); b.title = t; b.setAttribute('aria-pressed', String(on));
+}
+{ const ps = document.querySelector('#popProduct .pstick'), upd = () => { if (!ps) return; const pb = $('pBrowse'), sc = pb.closest('.popbd') || ps.parentElement, h = ps.offsetHeight + (parseFloat(getComputedStyle(ps).top) || 0); pb.style.setProperty('--pstick-h', `${h}px`); if (sc && sc.clientHeight) pb.style.setProperty('--pcats-h', `${Math.max(240, sc.clientHeight - h - 34)}px`); }; if (ps && window.ResizeObserver) { const ro = new ResizeObserver(upd); ro.observe(ps); const sc = $('pBrowse').closest('.popbd'); if (sc) ro.observe(sc); } } // the categories stay just under the search while the products scroll
+$('railView').addEventListener('click', () => { railOn = !railOn; try { localStorage.setItem('hs-chip-rail', railOn ? '1' : '0'); } catch {} if (!railOn) syncChipView(); syncRail(); });
 $('chipView').addEventListener('click', () => { chipPics = !chipPics; try { localStorage.setItem('hs-chip-pics', chipPics ? '1' : '0'); } catch {} syncChipView(); });
 function syncGrpToggle() { // an icon: two chevrons closing in to shut every category, opening out to open them
   const o = anyOpen(), t = o ? L('전체 접기', 'Collapse all') : L('전체 펼치기', 'Expand all'), b = $('grpToggle');
@@ -140,7 +156,7 @@ function scenApply(sc) {
   refresh({ rebuild: true, refit: true }); commit();
   $('presetQ').value = ''; presetSearch(); $('presetQ').blur(); if (typeof closePop === 'function') closePop();
 }
-const SC_EX = [['칫솔', 'Toothbrush'], ['어린이가 런닝머신에 올라가면', 'A child steps on a treadmill'], ['할머니가 지팡이 짚으면', 'Grandma with a cane'], ['키 큰 남자가 책상에서 일하면', 'A tall man working at a desk'], ['아이가 세면대에서 손 씻으면', 'A child washing hands at a basin']]; // a plain product word works too, first
+const SC_EX = [['칫솔', 'Toothbrush'], ['어린이가 런닝머신에 올라가면', 'A child steps on a treadmill']]; // a plain product word works too, first
 function scenExBuild() { const ex = $('scenEx'); if (!ex) return; const c = ex.querySelector('.scenchips'); c.innerHTML = ''; for (const [ko, en] of SC_EX) { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = L(ko, en); b.addEventListener('click', () => { $('presetQ').value = L(ko, en); presetSearch(); const sc = scenParse($('presetQ').value); if (sc && sc.ready) scenApply(sc); }); c.append(b); } }
 function presetSearch() {
   const sc = scenParse($('presetQ').value); scenShow(sc);

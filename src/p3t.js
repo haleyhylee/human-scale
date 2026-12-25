@@ -17,7 +17,7 @@ function printerGeo(group, W, D, H) {
     const bh = H * 0.62; kit(group, mats.foam).box(W, bh, D * 0.86, 0, bh / 2, -D * 0.43 - D * 0.07, 0, 0.012);
     own(new RoundedBoxGeometry(W * 0.62, 0.012, 0.004, 2, 0.002).translate(0, bh * 0.4, -D * 0.07 + 0.001), dk); // the output slot
     kit(group, lg).box(W * 0.56, 0.006, D * 0.2, 0, bh * 0.28, -D * 0.07 + D * 0.08, 0, 0.002); paperOut(bh * 0.28 + 0.004, -D * 0.07 + D * 0.05, W * 0.48, D * 0.22); // the pulled-out tray, a page on it
-    const fy = bh - 0.01, g = new THREE.Group(); g.position.set(0, fy, -D + 0.02); g.rotation.x = -0.5; group.add(g); const o = meshIn(g); o(new RoundedBoxGeometry(W * 0.62, H * 0.62, 0.006, 2, 0.002).translate(0, H * 0.3, 0), lg); o(new THREE.BoxGeometry(W * 0.52, H * 0.5, 0.0015).translate(0, H * 0.27, 0.004), sheetM()); // the feed tray at the back, paper in it
+    const fy = bh - 0.01, g = new THREE.Group(); g.position.set(0, fy, -D * 0.93 + 0.012); g.rotation.x = -0.5; group.add(g); const o = meshIn(g); o(new RoundedBoxGeometry(W * 0.62, H * 0.62, 0.006, 2, 0.002).translate(0, H * 0.3, 0), lg); o(new THREE.BoxGeometry(W * 0.52, H * 0.5, 0.0015).translate(0, H * 0.27, 0.004), sheetM()); // the feed tray at the back, paper in it
     group.userData.ctrlPt = panel(W * 0.28, bh + 0.002, -D * 0.2, W * 0.36, 0);
     return;
   }
@@ -32,7 +32,7 @@ function printerGeo(group, W, D, H) {
   if (st === 'mfp') {
     const bh = H * 0.66, sh = H - bh - 0.035; kit(group, mats.foam).box(W, bh, D, 0, bh / 2, cz, 0, 0.014);
     own(new RoundedBoxGeometry(W * 0.12, 0.035, D * 0.9, 2, 0.006).translate(W / 2 - W * 0.06, bh + 0.0175, cz), mats.foam); // the pillar the scanner sits on, the output gap beside it
-    paperOut(bh + 0.004, cz + D * 0.06, W * 0.6, D * 0.6); own(new RoundedBoxGeometry(W - 0.02, H * 0.2, 0.006, 2, 0.002).translate(0, H * 0.12, 0.001), mats.trim);
+    paperOut(bh + 0.0009, cz + D * 0.06, W * 0.6, D * 0.6); own(new RoundedBoxGeometry(W - 0.02, H * 0.2, 0.006, 2, 0.002).translate(0, H * 0.12, 0.001), mats.trim);
     kit(group, mats.foam).box(W, sh * 0.6, D, 0, bh + 0.035 + sh * 0.3, cz, 0, 0.01); // the scanner bed
     own(new THREE.PlaneGeometry(W * 0.8, D * 0.72).rotateX(-Math.PI / 2).translate(0, bh + 0.035 + sh * 0.6 + 0.0006, cz), new THREE.MeshPhysicalMaterial({ color: 0x9fb4bb, roughness: 0.05, metalness: 0.3 })); // its glass
     const lid = new THREE.Group(); lid.position.set(0, bh + 0.035 + sh * 0.6, -D); group.add(lid); meshIn(lid)(new RoundedBoxGeometry(W, sh * 0.4, D, 2, 0.008).translate(0, sh * 0.2, D / 2), mats.foam);
@@ -854,7 +854,7 @@ function stretchGeo(group, W, D, H) {
     for (const z of [cz + 0.57, cz - 0.62]) { own(new THREE.CylinderGeometry(0.05, 0.05, 0.028, 22).rotateZ(Math.PI / 2).translate(x, 0.05, z), rub); own(new THREE.CylinderGeometry(0.022, 0.022, 0.03, 14).rotateZ(Math.PI / 2).translate(x, 0.05, z), al); rbx(0.034, 0.06, 0.05, x, 0.105, z - 0.012, al, 0.006); } // the castors in their forks
     own(new THREE.CylinderGeometry(0.014, 0.014, fy - 0.03 - 0.16, 12).translate(x, 0.16 + (fy - 0.03 - 0.16) / 2, cz - 0.28), yel); own(new THREE.CylinderGeometry(0.014, 0.014, fy - 0.03 - 0.16, 12).translate(x, 0.16 + (fy - 0.03 - 0.16) / 2, cz + 0.3), yel); } // the yellow loading legs that fold when it slides into the ambulance
   for (const z of [cz + 0.57, cz - 0.62]) own(new THREE.CylinderGeometry(0.012, 0.012, 2 * (sx0 - 0.03), 12).rotateZ(Math.PI / 2).translate(0, 0.14, z), al); // the bars joining the castor forks
-  for (const sx of [-1, 1]) { own(new THREE.CylinderGeometry(0.03, 0.03, 0.025, 18).rotateZ(Math.PI / 2).translate(sx * (sx0 - 0.08), fy - 0.06, -D + 0.02), rub); } // the small loading wheels at the head
+  for (const sx of [-1, 1]) { own(new THREE.CylinderGeometry(0.03, 0.03, 0.025, 18).rotateZ(Math.PI / 2).translate(sx * (sx0 - 0.08), fy - 0.06, -D + 0.02), rub); rbx(0.008, 0.075, 0.03, sx * (sx0 - 0.0635), fy - 0.03, -D + 0.02, al, 0.003); rbx(0.07, 0.016, 0.03, sx * (sx0 - 0.033), fy, -D + 0.02, al, 0.004); own(new THREE.CylinderGeometry(0.005, 0.005, 0.02, 10).rotateZ(Math.PI / 2).translate(sx * (sx0 - 0.07), fy - 0.06, -D + 0.02), al); } // the small loading wheels at the head, each on a fork off the frame
   group.userData.bed = { fr: 0.06, ml: D - 0.12, top: deckY + mt, mx: 0, mw: 2 * sx0 - 0.06, mt };
 }
 DETAIL.stretch = [{ k: 'skind', ko: '형태', en: 'Type', opts: [['pole', '봉형 (손잡이·받침발)', 'Pole (grips, stirrup feet)'], ['frame', '프레임 접이형', 'Folding frame']], def: 'pole', apply: true, show: () => S.style !== 'trolley' }];

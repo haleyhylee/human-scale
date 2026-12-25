@@ -57,7 +57,7 @@ NEWK.add('wine'); NEWGEO.wine = wineGeo; DETAIL.wine = [];
 
 function diveGeo(group, W, D, H) { // a diving board over the pool: a springboard (a long board on its stand with a fulcrum wheel and a ladder) or a concrete platform tower with a stair and rails; the water ahead and below
   const own = meshIn(group), plat = S.style === 'plat', fm = frameMatOf(dv('fmat'), mats.foam), conc = new THREE.MeshStandardMaterial({ color: 0xcfcbc4, roughness: 0.9 }), steel = new THREE.MeshStandardMaterial({ color: 0xc9cdd1, metalness: 0.7, roughness: 0.3 }), wz = -2.2;
-  own(new THREE.BoxGeometry(W + 2, 0.02, 3).translate(0, -0.01, 0.2), conc); // the pool deck behind
+  own(new THREE.BoxGeometry(W + 2, 0.02, 1.7 - (wz + 0.4)).translate(0, -0.01, (1.7 + wz + 0.4) / 2), conc); // the pool deck behind, up to the coping
   own(new THREE.BoxGeometry(W + 6, 0.01, D + 4 - 1.2).translate(0, -0.25, wz - (D + 4 - 1.2) / 2 + 0.4), new THREE.MeshPhysicalMaterial({ color: 0x5fb4d6, transparent: true, opacity: 0.75, roughness: 0.05, clearcoat: 1 })); // the water
   own(new THREE.BoxGeometry(W + 6, 0.25, 0.3).translate(0, -0.125, wz + 0.25), new THREE.MeshStandardMaterial({ color: 0xeef2f3, roughness: 0.5 })); // the pool's coping
   if (!plat) { const L = Math.min(4.88, D - 0.3), bw = 0.5, bz0 = -0.3, bz1 = bz0 - L, fz = bz0 - L * 0.4; // the springboard: its back end fixed, the fulcrum under its first third, the tip out over the water
@@ -89,7 +89,7 @@ NEWK.add('mpodium'); NEWGEO.mpodium = mpodiumGeo; DETAIL.mpodium = [];
 function chandGeo(group, W, D, H) { // a chandelier hung from the ceiling: classic (a turned column, curved arms out to candle lights with glass bobeches, crystal drops and swags) or linear (a long bar hung on two cables, rows of crystal prisms under it)
   const own = meshIn(group), fm = frameMatOf(dv('fmat'), mats.foam), cz = -D / 2, cry = afCrystal(), cand = new THREE.MeshStandardMaterial({ color: 0xf6f1e6, roughness: 0.5 });
   const drop = clamp((+dv('cdrop') || (S.style === 'line' ? 450 : 120)) / 1000, 0.05, H - 0.8);
-  own(new THREE.CylinderGeometry(0.06, 0.07, 0.04, 32).translate(0, H - 0.02, cz), fm); // the ceiling canopy
+  for (const x of S.style === 'line' ? [-W * 0.4, W * 0.4] : [0]) own(new THREE.CylinderGeometry(0.06, 0.07, 0.04, 32).translate(x, H - 0.02, cz), fm); // the ceiling canopy (a linear one has one over each cable)
   if (S.style === 'line') { const y = H - drop, bl = W, bd = Math.max(0.08, D * 0.3); own(new RoundedBoxGeometry(bl, 0.05, bd, 2, 0.01).translate(0, y, cz), fm); for (const x of [-bl * 0.4, bl * 0.4]) { own(new THREE.CylinderGeometry(0.0008, 0.0008, drop, 6).translate(x, y + drop / 2, cz), fm); } own(new THREE.PlaneGeometry(bl * 0.96, bd * 0.7).rotateX(Math.PI / 2).translate(0, y - 0.026, cz), bulbMat);
     const n = Math.round(bl / 0.03); for (let r = -1; r <= 1; r++) for (let i = 0; i < n; i++) { const x = -bl / 2 + (i + 0.5) * bl / n, L = 0.08 + 0.12 * Math.abs(Math.sin(i * 0.37 + r * 1.3)) + (r === 0 ? 0.1 : 0); own(new THREE.CylinderGeometry(0.0004, 0.0004, L, 4).translate(x, y - 0.025 - L / 2, cz + r * bd * 0.3), cry); own(new THREE.OctahedronGeometry(0.009).scale(0.7, 1.6, 0.7).translate(x, y - 0.03 - L, cz + r * bd * 0.3), cry); } return; } // the bar, its cables, its glowing underside, the prisms
   const top = H - drop, bh = 0.5, yb = top - bh, R = W / 2 - 0.06, n = dv('carms') === '12' ? 12 : 8, V2 = THREE.Vector2;
@@ -99,7 +99,7 @@ function chandGeo(group, W, D, H) { // a chandelier hung from the ceiling: class
   for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a), P = (r, y) => new V3(sa * r, y, cz + ca * r), ya = yb + 0.3;
     own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([P(0.06, ya), P(R * 0.35, ya - 0.1), P(R * 0.7, ya - 0.06), P(R, ya + 0.05), P(R, ya + 0.12)]), 32, 0.007, 8), fm); // the arm, out and up
     const tip = P(R, ya + 0.12); own(new THREE.CylinderGeometry(0.045, 0.02, 0.012, 24).translate(tip.x, tip.y, tip.z), cry); own(new THREE.CylinderGeometry(0.012, 0.012, 0.1, 16).translate(tip.x, tip.y + 0.056, tip.z), cand); own(new THREE.SphereGeometry(0.012, 12, 10).scale(1, 1.8, 1).translate(tip.x, tip.y + 0.125, tip.z), bulbMat); // the bobeche, candle sleeve, flame bulb
-    for (const k of [-1, 1]) { const d = P(R + 0.035 * 0.7, ya + 0.11).add(new V3(ca * k * 0.03, 0, -sa * k * 0.03)); own(new THREE.OctahedronGeometry(0.01).scale(0.7, 1.7, 0.7).translate(d.x, d.y - 0.03, d.z), cry); } // drops off the bobeche
+    for (const k of [-1, 1]) { const d = P(R + 0.035 * 0.7, ya + 0.11).add(new V3(ca * k * 0.03, 0, -sa * k * 0.03)); own(new THREE.OctahedronGeometry(0.01).scale(0.7, 1.7, 0.7).translate(d.x, d.y - 0.03, d.z), cry); own(new THREE.CylinderGeometry(0.0006, 0.0006, 0.024, 4).translate(d.x, d.y - 0.005, d.z), fm); } // drops hung off the bobeche on wire hooks
     const b = (i + 1) / n * Math.PI * 2, Q = new V3(Math.sin(b) * R * 0.85, ya + 0.02, cz + Math.cos(b) * R * 0.85), s0 = P(R * 0.85, ya + 0.02), mid = s0.clone().add(Q).multiplyScalar(0.5); mid.y -= 0.09; own(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(s0, mid, Q), 20, 0.004, 6), cry); // a crystal swag to the next arm
   }
   group.userData.focus = new V3(0, yb + bh / 2, cz);
@@ -158,7 +158,7 @@ function sbagGeo(group, W, D, H) {
     for (const fx of [-0.22, 0.22]) own(new THREE.TorusGeometry(R + 0.003, 0.0022, 6, 48).rotateY(Math.PI / 2).translate(fx * Lc, R, cz), dk); // two compression straps round it
     for (const fx of [-0.22, 0.22]) own(new RoundedBoxGeometry(0.012, 0.03, 0.04, 2, 0.004).translate(fx * Lc, 2 * R + 0.004, cz), dk); // their buckles on top
     own(new THREE.BoxGeometry(Lc * 0.8, 0.0025, 0.022).translate(0, 2 * R + 0.001, cz), dk); // a strap along its length
-    own(new THREE.TorusGeometry(0.025, 0.005, 8, 20).rotateY(Math.PI / 2).translate(-Lc / 2 - 0.01, R, cz), dk); // the grab loop at the closed end
+    own(new THREE.TorusGeometry(0.022, 0.005, 8, 20).translate(-Lc / 2 - 0.016, R, cz), dk); // the grab loop at the closed end, sewn into its tip
     return;
   }
   const L = D, half = (u) => { const sh = W / 2, ft = 0.25; return u < 0.78 ? ft + (sh - ft) * Math.pow(u / 0.78, 0.8) : sh * Math.sqrt(Math.max(0, 1 - ((u - 0.78) / 0.24) ** 2)) * 0.85 + sh * 0.15 * (1 - (u - 0.78) / 0.22); }; // half its width along it: u from the foot (0) to the head end (1)

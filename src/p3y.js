@@ -66,7 +66,7 @@ function pstrip2Geo(group, W, D, H) {
     plugInAt(group, new V3(0, fh + th - 0.012 - R * 1.15, cz + tw / 2 + 0.004), new V3(0, 0, 1)); return; }
   // the cord reel: lying flat, face up
   const R0 = Math.min(W, D) / 2, rr = [1, 0.93, 0.86, 0.8];
-  rr.forEach((k, i) => own(new THREE.CylinderGeometry(R0 * k, R0 * k, H * (0.55 + i * 0.12), 64).translate(0, H * (0.55 + i * 0.12) / 2, cz), body)); // the stepped rim, the cord wound inside it
+  rr.forEach((k, i) => own(new THREE.CylinderGeometry(R0 * k, R0 * k, H * (0.55 + i * 0.15) - 0.001, 64).translate(0, (H * (0.55 + i * 0.15) - 0.001) / 2, cz), body)); // the stepped rim, the cord wound inside it
   for (let i = 0; i < 3; i++) own(new THREE.TorusGeometry(R0 * (0.985 - i * 0.07), H * 0.04, 8, 64).rotateX(Math.PI / 2).translate(0, H * (0.52 + i * 0.12), cz), body); // its rolled ridges
   const fr = R0 * 0.72; own(new THREE.CylinderGeometry(fr, fr, 0.003, 64).translate(0, H - 0.0005, cz), panel); // the face plate
   const R = fr * 0.3, sp = [[-fr * 0.38, -fr * 0.3], [fr * 0.38, -fr * 0.3], [-fr * 0.38, fr * 0.36]];
