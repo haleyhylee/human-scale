@@ -496,7 +496,7 @@ NEWK.add('pergola'); NEWGEO.pergola = pergolaGeo;
    bolted on an aluminium-profile workbench with a T-slot rail along its back, a two-finger gripper on the flange; Play runs a pick move */
 function robarmGeo(group, W, D, H) {
   const own = meshIn(group), fm = frameMat(mats.alu || mats.metal), body = mats.foam, cap = new THREE.MeshStandardMaterial({ color: 0xe9ebee, roughness: 0.35 }), ring = new THREE.MeshStandardMaterial({ color: 0x8e959c, roughness: 0.35, metalness: 0.6 }), blk = new THREE.MeshStandardMaterial({ color: 0x1c1d20, roughness: 0.5 });
-  const th = Math.min(0.85, H * 0.5), pr = 0.045, s = Math.max(0.5, Math.min(2, (H - th) / 0.85)); // the bench height, its profiles, the arm's scale
+  const th = Math.min(0.82, H * 0.5), pr = 0.045, s = Math.max(0.5, Math.min(2, (H - th) / 0.85)); // the bench height, its profiles, the arm's scale
   for (const sx of [-1, 1]) for (const sz of [0, 1]) { const x = sx * (W / 2 - pr / 2), z = sz ? -D + pr / 2 : -pr / 2; own(new THREE.BoxGeometry(pr, th - 0.06, pr).translate(x, 0.06 + (th - 0.06) / 2 - 0.02, z), fm); own(new THREE.CylinderGeometry(0.035, 0.04, 0.015, 20).translate(x, 0.0075, z), blk); own(new THREE.CylinderGeometry(0.008, 0.008, 0.04, 8).translate(x, 0.03, z), ring); } // legs on levelling feet
   for (const y of [0.14, th - 0.06]) { for (const z of [-pr / 2, -D + pr / 2]) own(new THREE.BoxGeometry(W - 2 * pr, pr, pr).translate(0, y, z), fm); for (const sx of [-1, 1]) own(new THREE.BoxGeometry(pr, pr, D - 2 * pr).translate(sx * (W / 2 - pr / 2), y, -D / 2), fm); } own(new THREE.BoxGeometry(pr, pr, D - 2 * pr).translate(0, 0.14, -D / 2), fm); // the rails, top and bottom, a middle stretcher
   for (const sx of [-1, 1]) for (const sz of [0, 1]) for (const f of [0, 1]) own(new THREE.BoxGeometry(f ? 0.008 : pr + 0.001, th - 0.1, f ? pr + 0.001 : 0.008).translate(sx * (W / 2 - pr / 2), th / 2, sz ? -D + pr / 2 : -pr / 2), new THREE.MeshStandardMaterial({ color: 0x5b6066, roughness: 0.6, metalness: 0.4 })); // the T-slots down the legs
@@ -589,3 +589,51 @@ function ironbdGeo(group, W, D, H) {
 }
 DETAIL.ironbd = [MAT_ROW, FRAME_ROW('chrome')];
 NEWK.add('ironbd'); NEWGEO.ironbd = ironbdGeo;
+/* a single wireless charger: a round pad (aluminium rim, fabric top), a square pad (soft tray with a thin trim line, 3 LED dots) or an upright stand (tilted panel, ledge, rear prop); a USB-C cable out of the back */
+function wchgGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, st = S.style || 'round', body = mats.foam, phoneOn = dv('phone') !== 'off', V2 = THREE.Vector2;
+  const dark = new THREE.MeshStandardMaterial({ color: 0x1a1b1d, roughness: 0.6 }), cabM = new THREE.MeshStandardMaterial({ color: 0xf2f2f0, roughness: 0.5 }), led = new THREE.MeshBasicMaterial({ color: 0xffd28a }), mag = new THREE.MeshBasicMaterial({ color: 0xff6a1a }), magBg = new THREE.MeshStandardMaterial({ color: 0xf4f4f2, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -1 });
+  const magRing = (m, flatUp, y, z, x = 0) => { const bg = new THREE.RingGeometry(0.0238, 0.0272, 64), ln = new THREE.TorusGeometry(0.0255, 0.00055, 6, 64); if (flatUp) { bg.rotateX(-Math.PI / 2); ln.rotateX(Math.PI / 2); } m(bg.translate(x, y, z), magBg); m(ln.translate(x, y + (flatUp ? 0.0002 : 0), z + (flatUp ? 0 : 0.0002)), mag); }; // the MagSafe mark: a thin orange line on a light band, so it reads on any body colour
+  const phone = (g) => { const m = meshIn(g), w = 0.0716, h = 0.1476, t = 0.0083; m(new RoundedBoxGeometry(w, h, t, 4, 0.009), new THREE.MeshStandardMaterial({ color: 0x1d1e21, roughness: 0.3, metalness: 0.3 })); m(new THREE.PlaneGeometry(w - 0.006, h - 0.006).translate(0, 0, t / 2 + 0.0002), userImgMat('screen', w - 0.006, h - 0.006) || new THREE.MeshStandardMaterial({ color: 0x0e1a2c, roughness: 0.25, metalness: 0.1 })); m(new THREE.CircleGeometry(0.012, 24).rotateY(Math.PI).translate(-w * 0.22, h * 0.36, -t / 2 - 0.0005), dark); };
+  const cable = (x, y, z0) => { own(new RoundedBoxGeometry(0.009, 0.0055, 0.018, 2, 0.002).translate(x, y, z0 - 0.009), cabM); // the plug's overmould
+    own(tubeAlong([new V3(x, y, z0 - 0.016), new V3(x, y, z0 - 0.03), new V3(x + 0.006, Math.max(0.0018, y * 0.4), z0 - 0.055), new V3(x + 0.02, 0.0018, z0 - 0.09), new V3(x + 0.05, 0.0018, z0 - 0.13)], 0.0018, 30), cabM); };
+  if (st === 'round') {
+    const r = W / 2, fm = frameMat(mats.alu || mats.metal);
+    own(new THREE.CylinderGeometry(r - 0.006, r - 0.006, 0.0016, 48).translate(0, 0.0008, cz), dark); // the rubber foot
+    own(new THREE.LatheGeometry([new V2(0, 0.0012), new V2(r - 0.003, 0.0012), new V2(r, 0.0042), new V2(r, H - 0.0028), new V2(r - 0.0022, H - 0.0006), new V2(0, H - 0.0006)], 72).translate(0, 0, cz), fm); // the aluminium body, chamfered rim
+    own(new THREE.CylinderGeometry(r - 0.0035, r - 0.0035, 0.0012, 72).translate(0, H - 0.0004, cz), body); // the fabric / glass top
+    magRing(own, true, H + 0.0003, cz);
+    own(new THREE.CircleGeometry(0.0012, 16).rotateX(-Math.PI / 2).translate(0, H + 0.0003, cz + r * 0.8), led); // the status light
+    own(new RoundedBoxGeometry(0.0095, 0.0035, 0.004, 2, 0.0015).translate(0, H * 0.5, -D + 0.0015), dark); cable(0, H * 0.5, -D);
+    if (phoneOn) { const g = new THREE.Group(); g.position.set(0, H + 0.0045, cz); g.rotation.x = -Math.PI / 2; group.add(g); phone(g); }
+  } else if (st === 'square') {
+    const rr = Math.min(W, D) * 0.2, trim = new THREE.MeshStandardMaterial({ color: 0xd9bf93, roughness: 0.4, metalness: 0.4 });
+    const shp = (w, d, r) => { const s = new THREE.Shape(), x = w / 2 - r, z = d / 2 - r; s.moveTo(-x, -d / 2); s.lineTo(x, -d / 2); s.quadraticCurveTo(w / 2, -d / 2, w / 2, -z); s.lineTo(w / 2, z); s.quadraticCurveTo(w / 2, d / 2, x, d / 2); s.lineTo(-x, d / 2); s.quadraticCurveTo(-w / 2, d / 2, -w / 2, z); s.lineTo(-w / 2, -z); s.quadraticCurveTo(-w / 2, -d / 2, -x, -d / 2); return s; };
+    const flat = (s, h, b) => new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: b > 0, bevelSize: b, bevelThickness: b, bevelSegments: 4, curveSegments: 16 }).rotateX(-Math.PI / 2);
+    own(flat(shp(W - 0.002, D - 0.002, rr), 0.0016, 0).translate(0, 0, cz), trim); // the thin trim line underneath
+    const ring = shp(W - 0.008, D - 0.008, rr - 0.004); ring.holes.push(new THREE.Path(shp(W - 0.026, D - 0.026, rr - 0.012).getPoints(48)));
+    own(flat(ring, H - 0.0016 - 0.008, 0.004).translate(0, 0.0016 + 0.004, cz), body); // the soft raised rim
+    own(flat(shp(W - 0.02, D - 0.02, rr - 0.01), H - 0.0016 - 0.0045, 0).translate(0, 0.0016, cz), body); // the dished top
+    magRing(own, true, H - 0.0045 + 0.0003, cz);
+    for (let k = -1; k <= 1; k++) own(new RoundedBoxGeometry(0.0026, 0.0006, 0.0018, 1, 0.0003).translate(k * 0.0045, H - 0.0045 + 0.0003, cz - D * 0.12), led); // the three LED dots
+    own(new RoundedBoxGeometry(0.0095, 0.0035, 0.004, 2, 0.0015).translate(W * 0.28, H * 0.5, -D + 0.002), dark); cable(W * 0.28, H * 0.5, -D);
+    if (phoneOn) { const g = new THREE.Group(); g.position.set(0, H - 0.0045 + 0.0042, cz); g.rotation.x = -Math.PI / 2; group.add(g); phone(g); }
+  } else {
+    const bt = 0.012, tilt = deg(22), pw = W * 0.78, pt = 0.012, L = (H - bt) / Math.cos(tilt), pz = -0.03;
+    own(new RoundedBoxGeometry(W, bt, D, 4, 0.005).translate(0, bt / 2, cz), body); // the base
+    own(new RoundedBoxGeometry(W * 0.98, 0.0015, D * 0.98, 2, 0.0006).translate(0, 0.0007, cz), dark); // the anti-slip foot
+    own(new RoundedBoxGeometry(pw, 0.012, 0.022, 3, 0.004).translate(0, bt + 0.006 - 0.002, pz + 0.009), body); // the shelf the phone stands on
+    own(new RoundedBoxGeometry(pw, 0.018, 0.009, 3, 0.0035).translate(0, bt + 0.009 - 0.002, pz + 0.024), body); // the front lip
+    own(new THREE.BoxGeometry(pw * 0.9, 0.0016, 0.0012).translate(0, bt + 0.006, pz + 0.0288), dark); // the groove along the lip
+    own(new THREE.CircleGeometry(0.001, 12).translate(0, bt + 0.012, pz + 0.0287), led); // the status light
+    const pg = new THREE.Group(); pg.position.set(0, bt - 0.002, pz); pg.rotation.x = -tilt; group.add(pg); const pm = meshIn(pg);
+    pm(new RoundedBoxGeometry(pw, L, pt, 4, 0.006).translate(0, L / 2, -pt / 2), body); // the tilted charging panel
+    magRing(pm, false, L * 0.55, 0.0003);
+    pg.updateMatrix(); const top = new V3(0, L * 0.5, -pt).applyMatrix4(pg.matrix); // the rear prop meets the panel's back here
+    own(new RoundedBoxGeometry(pw * 0.5, top.y - bt + 0.006, 0.014, 3, 0.004).translate(0, (top.y + bt) / 2 - 0.001, top.z - 0.004), body); // the rear prop
+    own(new RoundedBoxGeometry(0.0095, 0.0035, 0.004, 2, 0.0015).translate(0, bt * 0.5, -D + 0.0015), dark); cable(0, bt * 0.5, -D);
+    if (phoneOn) { const g = new THREE.Group(); g.position.set(0, (0.024 - bt + 0.002) / Math.cos(tilt) + 0.0738, 0.0046); pg.add(g); phone(g); }
+  }
+}
+NEWK.add('wchg'); NEWGEO.wchg = wchgGeo;
+DETAIL.wchg = [{ k: 'phone', ko: '폰 올리기', en: 'Phone on it', opts: [['on', '보이기', 'Show'], ['off', '숨기기', 'Hide']], def: 'on' }, MAT_ROW, { ...FRAME_ROW('alu'), show: () => S.style === 'round' }];

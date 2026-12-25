@@ -2766,17 +2766,36 @@
   "https://www.manomano.co.uk/p/3x4m-louvered-aluminium-pergola-triomphe-3-vertical-shutters-130cm-86190233"
  ],
  "robarm": [
-  "https://www.universal-robots.com/manuals/latest/en/datasheets/ur5e/"
+  "https://www.universal-robots.com/manuals/latest/en/datasheets/ur5e/",
+  "https://www.welectron.com/Welectron-Cobot-Development-Table",
+  "https://www.phoenix-mecano.com/en-uk/products/smart-production/cobots/robot-trolley/"
  ],
  "fireC": [
   "https://www.homedepot.com/p/700356401",
   "https://www.homedepot.ca/product/real-flame-silverton-48-inch-electric-fireplace-in-white/1001186484"
  ],
  "fireM": [
-  "https://enviro.com/products/catalogue/product/?prod=c72"
+  "https://enviro.com/products/catalogue/product/?prod=c72",
+  "https://enviro.com/custom_content/docs/dimensions/C-17441 C72I-4 Quick Installation Guide.pdf"
  ],
  "ironbd": [
   "https://brabantia.com/ironing-board-c-124x45-cm-solid-steam-iron-rest-happy-glow",
   "https://www.johnlewis.com/brabantia-ironing-board-c-124-x-45cm-solid-steam-unit-holder/p110831671"
+ ],
+ "pergW": [
+  "https://www.diy.com/departments/premier-heavy-duty-wooden-pergola-kit-garden-patio-bbq-hot-tub-h-3m-x-w-2-4m-x-l-2-4m-champion-design-rafters/5056556601999_BQ.prd",
+  "https://www.diy.com/departments/wooden-garden-arbour-pergola-with-bench-trellis-h-2200mm-x-w-1790mm-d-800mm/5060832770293_BQ.prd"
+ ],
+ "wchgS": [
+  "https://www.belkin.com/us/p/P-WIB001/",
+  "https://www.bhphotovideo.com/c/product/1676654-REG/belkin_wib001ttwh_10w_wireless_charging_stand.html"
+ ],
+ "wchgR": [
+  "https://service.anker.com/article-description/What-Are-the-Differences-Between-Anker-313-Wireless-Charger-Pad-and-Anker-315-Wireless-Charger-Pad",
+  "https://www.belkin.com/us/p/P-WIA001/"
+ ],
+ "wchgQ": [
+  "https://www.belkin.com/support-article?articleNum=337058",
+  "https://media.bechtle.com/asrc/180712/1c4b3d4ee288fc9434f5175bf56070570/c3/-/bf86e84855e54da98557241e1e09020e/belkin-boost-smartphone-qi-charging-pad-data-sheet-1"
  ]
 }
