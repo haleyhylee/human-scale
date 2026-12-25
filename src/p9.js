@@ -76,9 +76,8 @@ APP.dataset.mtab = 'prod';
   };
   window.matchMedia('(max-width: 860px)').addEventListener('change', place); place();
   /* the product list covers the whole phone screen, so while it is open the search box goes with it, at its top */
-  const inList = (focus) => { if ($('popProduct').hidden) return; const ex = $('scenEx'); const phone = window.matchMedia('(max-width: 860px)').matches;
-    if (phone) { const bd = $('popProduct').querySelector('.popbd'); if (srch.parentNode !== bd) { bd.prepend(srch); if (ex) srch.after(ex); if (focus === true) $('presetQ').focus({ preventScroll: true }); } }
-    else if (ex && srch.nextElementSibling !== ex) { ex.before(srch); } }; /* the product list always carries the search box, right above its example words */
+  const inList = (focus) => { if ($('popProduct').hidden) return; const ex = $('scenEx'), phone = window.matchMedia('(max-width: 860px)').matches;
+    const bd = $('popProduct').querySelector('.popbd'); if (srch.parentNode !== bd) { bd.prepend(srch); if (ex) srch.after(ex); if (phone && focus === true) $('presetQ').focus({ preventScroll: true }); } }; /* on a phone and a desktop alike: the search box at the top of the list, its example words right under it */ /* the product list always carries the search box, right above its example words */
   new MutationObserver(() => requestAnimationFrame(inList)).observe($('popProduct'), { attributes: true, attributeFilter: ['hidden'] });
   $('presetQ').addEventListener('focus', () => requestAnimationFrame(() => inList(true)));
   $('presetQBtn').addEventListener('click', () => requestAnimationFrame(() => inList(true)));

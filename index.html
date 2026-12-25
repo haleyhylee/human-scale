@@ -1595,7 +1595,8 @@ body:has(.tippop:not([hidden])) .coach { visibility: hidden; } /* no tip over th
 #pBrowse.on { display: block; padding-bottom: 2px; }
 #pBrowse:not(.on) > .pcats { display: none; }
 .pcats { display: flex; flex-wrap: wrap; gap: 6px; position: sticky; top: var(--pstick-h, 0px); z-index: 1; background: #fff; padding: 12px 0 6px; margin: 6px 0 14px; }
-@media (min-width: 861px) { #popProduct .pstick .tsearch { height: 44px; margin: 6px 0 0; padding: 0 6px 0 16px; border: 0; background: rgba(0, 0, 0, 0.045); } #popProduct .pstick .tsearch input { height: 44px; line-height: 44px; padding: 0; border: 0; font-size: 14px; } #popProduct .pstick .tsearch .ibtn { width: 34px; height: 34px; } #popProduct .popbd { padding-bottom: 8px; } } /* inside the list the search is a filled field, as on a phone; the list's bottom gap matches the gap under the categories */
+@media (min-width: 861px) { #popProduct .popbd > .tsearch { flex: 0 0 auto; height: 46px; margin: 0; padding: 0 6px 0 16px; border: 0; background: rgba(0, 0, 0, 0.045); } #popProduct .popbd > .tsearch input { display: block; height: 46px; line-height: 46px; padding: 0; border: 0; font-size: 15px; } #popProduct .popbd > .tsearch .ibtn { width: 36px; height: 36px; } #popProduct .popbd { padding-bottom: 8px; } } /* the list's search is the same filled field as on a phone; the list's bottom gap matches the gap under the categories */
+#popProduct .popbd > .scenex { margin: -8px 0 0; padding: 0 0 4px; font-size: 9px; } #popProduct .popbd > .scenex .scenchips .chip { font-size: 9px; } .pcats { padding-top: 4px; margin-top: 0; } /* small example words right under the field; the categories close under the preview */
 .pcats::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 6px; background: #fff; pointer-events: none; } /* a clear band under the line, so the products scrolling up stop as far below it as they end above the bottom */
 .exacts button.railoff { display: none !important; }
 .pcats button { display: inline-flex; align-items: baseline; gap: 4px; font: inherit; font-size: 12px; line-height: 1.2; padding: 6px 11px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink-2); cursor: pointer; white-space: nowrap; }
@@ -28706,9 +28707,8 @@ APP.dataset.mtab = 'prod';
   };
   window.matchMedia('(max-width: 860px)').addEventListener('change', place); place();
   /* the product list covers the whole phone screen, so while it is open the search box goes with it, at its top */
-  const inList = (focus) => { if ($('popProduct').hidden) return; const ex = $('scenEx'); const phone = window.matchMedia('(max-width: 860px)').matches;
-    if (phone) { const bd = $('popProduct').querySelector('.popbd'); if (srch.parentNode !== bd) { bd.prepend(srch); if (ex) srch.after(ex); if (focus === true) $('presetQ').focus({ preventScroll: true }); } }
-    else if (ex && srch.nextElementSibling !== ex) { ex.before(srch); } }; /* the product list always carries the search box, right above its example words */
+  const inList = (focus) => { if ($('popProduct').hidden) return; const ex = $('scenEx'), phone = window.matchMedia('(max-width: 860px)').matches;
+    const bd = $('popProduct').querySelector('.popbd'); if (srch.parentNode !== bd) { bd.prepend(srch); if (ex) srch.after(ex); if (phone && focus === true) $('presetQ').focus({ preventScroll: true }); } }; /* on a phone and a desktop alike: the search box at the top of the list, its example words right under it */ /* the product list always carries the search box, right above its example words */
   new MutationObserver(() => requestAnimationFrame(inList)).observe($('popProduct'), { attributes: true, attributeFilter: ['hidden'] });
   $('presetQ').addEventListener('focus', () => requestAnimationFrame(() => inList(true)));
   $('presetQBtn').addEventListener('click', () => requestAnimationFrame(() => inList(true)));
