@@ -99,6 +99,12 @@ function syncRail() { // categories down the left, one category's products at a 
   b.setAttribute('aria-label', t); b.title = t; b.setAttribute('aria-pressed', String(on));
 }
 { const ps = document.querySelector('#popProduct .pstick'), upd = () => { if (!ps) return; const pb = $('pBrowse'), sc = pb.closest('.popbd') || ps.parentElement, h = ps.offsetHeight + (parseFloat(getComputedStyle(ps).top) || 0); pb.style.setProperty('--pstick-h', `${h}px`); if (sc && sc.clientHeight) pb.style.setProperty('--pcats-h', `${Math.max(240, sc.clientHeight - h - 34)}px`); }; if (ps && window.ResizeObserver) { const ro = new ResizeObserver(upd); ro.observe(ps); const sc = $('pBrowse').closest('.popbd'); if (sc) ro.observe(sc); } } // the categories stay just under the search while the products scroll
+function fitCats() { // English names sit one line each at their own width, every row stretched flush; a short last row (a narrow phone) stays at its own width on the left
+  const n = $('pCats'), bs = [...n.querySelectorAll('button')]; if (!bs.length || !n.offsetWidth) return;
+  for (const b of bs) b.classList.remove('lastrow'); const top = bs[bs.length - 1].offsetTop, last = bs.filter((b) => b.offsetTop === top);
+  for (const b of last) b.classList.add('lastrow'); const gap = parseFloat(getComputedStyle(n).columnGap) || 0, used = last.reduce((a, b) => a + b.offsetWidth, 0) + gap * (last.length - 1);
+  if (used > n.clientWidth * 0.6) for (const b of last) b.classList.remove('lastrow'); }
+new ResizeObserver(() => fitCats()).observe($('pCats'));
 for (const [id, d] of [['pcatPrev', -1], ['pcatNext', 1]]) $(id).addEventListener('click', () => { // « » step through the categories, < > through the products
   const bs = [...$('pCats').querySelectorAll('button')], i = bs.findIndex((b) => +b.dataset.pg === railG); bs[(i + d + bs.length) % bs.length].click(); });
 $('railView').addEventListener('click', () => { railOn = !railOn; try { localStorage.setItem('hs-chip-rail', railOn ? '1' : '0'); } catch {} if (!railOn) syncChipView(); syncRail(); });

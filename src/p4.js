@@ -16,7 +16,7 @@ function gripSize(P) {
   if (S.source === 'box' && (S.look === 'comb' || S.look === 'hmirror')) return handLay(S.look, S.style, P.W / S.scale, P.D / S.scale, P.H / S.scale).hw * S.scale; // the handle, not the head
   if (S.source === 'box' && (S.look === 'mic' || S.look === 'trophy' || S.look === 'walkie')) return heldStem(P).w;
   if (S.source === 'box' && S.look === 'racket') return 0.03 * S.scale;
-  if (S.source === 'box' && S.look === 'rose' && S.style !== 'b100' && holder.userData.stemR) return 2 * holder.userData.stemR * S.scale; // the stems, not the flowers
+  if (S.source === 'box' && (S.look === 'rose' && S.style !== 'b100' || S.look === 'balloon') && holder.userData.stemR) return 2 * holder.userData.stemR * S.scale; // the stems, not the flowers
   if (S.source === 'box' && S.look === 'tocup') return P.W * 0.86; // a tapered cup: held round its middle
   if (roundGrip()) return P.W;
   return isFlat(P) ? Math.max(P.W, P.D) : (P.W + P.D) / 2;

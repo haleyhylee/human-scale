@@ -7026,7 +7026,7 @@ function planHands() {
     else if (S.look === 'hairiron' && S.source === 'box') { const gl = P.H * 0.42; S.plan = objectGrip(HD, P, false, 0.5 - (gl * 0.5 + 0.006 * S.scale) / P.H); } // a hair iron: the fist round the handle below the hot plates or barrel, never on them
     else if (S.look === 'powerstrip' && S.source === 'box') { S.plan = objectGrip(HD, { W: P.D, D: P.H, H: P.W }, false, 0); S.plan.swap = false; S.plan.lay = true; S.plan.dims = { W: P.D / S.scale, D: P.H / S.scale, H: P.W / S.scale }; } // the fist round its middle, the bar through it (its length taken as the grip's height)
     else if (S.look === 'teddy' && S.source === 'box') { S.plan = objectGrip(HD, { W: P.W * 1.05, D: P.D * 1.05, H: P.H }, false, 0.22); S.plan.dims = { W: P.W / S.scale, D: P.D / S.scale, H: P.H / S.scale }; } // the fist round its body (arms and legs in it), the head above the hand
-    else if (S.look === 'rose' && S.source === 'box' && holder.userData.stemR && S.style !== 'b100') { const w = 2 * holder.userData.stemR * S.scale; S.plan = objectGrip(HD, { W: w, D: w, H: P.H }, true, 0.5 - holder.userData.gripY * S.scale / P.H); S.plan.swap = false; } // roses: the fist round the stem, or round the bunched stems under the tie
+    else if ((S.look === 'rose' && S.style !== 'b100' || S.look === 'balloon') && S.source === 'box' && holder.userData.stemR) { const w = 2 * holder.userData.stemR * S.scale; S.plan = objectGrip(HD, { W: w, D: w, H: P.H }, true, 0.5 - holder.userData.gripY * S.scale / P.H); S.plan.swap = false; } // roses: the fist round the stem, or round the bunched stems under the tie
     else S.plan = objectGrip(HD, P, roundGrip(), S.look === 'book' && S.source === 'box' ? 0.42 : 0.1);
     return;
   }

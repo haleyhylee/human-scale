@@ -1627,7 +1627,7 @@ body:has(.tippop:not([hidden])) .coach { visibility: hidden; } /* no tip over th
 #presetChips.rail:not(.searching) .pgroup > .gname { pointer-events: none; }
 #presetChips.rail:not(.searching) .pgroup > .gname::after { display: none; }
 @media (min-width: 861px) { .pcats button { flex: 1 1 auto; justify-content: center; } } /* each row stretches to the full width, so the three rows end flush */
-@media (max-width: 860px) { .pcats::after { display: none; } .pcats { position: static; gap: 5px; padding: 10px 0; margin: 4px 0 12px; } .pcats button { font-size: 11px; padding: 5px 9px; } .pcats button small { display: none; } .pcats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; } .pcats button { justify-content: center; text-align: center; padding: 6px 2px; white-space: nowrap; overflow: hidden; text-overflow: clip; } } html[lang="en"] .pcats { display: flex; flex-wrap: wrap; } html[lang="en"] .pcats button { flex: 1 1 auto; padding: 6px 8px; } /* English names are longer: each on one line at its own width, every row stretched flush */ /* a phone: an even grid of four, so the edges line up; the categories scroll away with the list, so the products get the room */ /* a phone: the categories scroll away with the list, so the products get the room */
+@media (max-width: 860px) { .pcats::after { display: none; } .pcats { position: static; gap: 5px; padding: 10px 0; margin: 4px 0 12px; } .pcats button { font-size: 11px; padding: 5px 9px; } .pcats button small { display: none; } .pcats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; } .pcats button { justify-content: center; text-align: center; padding: 6px 2px; white-space: nowrap; overflow: hidden; text-overflow: clip; } } html[lang="en"] .pcats { display: flex; flex-wrap: wrap; } html[lang="en"] .pcats button { flex: 1 1 auto; padding: 6px 8px; } html[lang="en"] .pcats button.lastrow { flex-grow: 0; } @media (max-width: 389px) { html[lang="en"] .pcats { gap: 4px; } html[lang="en"] .pcats button { padding: 6px 4px; } } /* a narrow phone: tighter sides so the names still fit five rows */ /* English names are longer: each on one line at its own width, every row stretched flush */ /* a phone: an even grid of four, so the edges line up; the categories scroll away with the list, so the products get the room */ /* a phone: the categories scroll away with the list, so the products get the room */
 </style>
 
 <div class="coffee" id="coffee" role="status" hidden>
@@ -11958,7 +11958,7 @@ function planHands() {
     else if (S.look === 'hairiron' && S.source === 'box') { const gl = P.H * 0.42; S.plan = objectGrip(HD, P, false, 0.5 - (gl * 0.5 + 0.006 * S.scale) / P.H); } // a hair iron: the fist round the handle below the hot plates or barrel, never on them
     else if (S.look === 'powerstrip' && S.source === 'box') { S.plan = objectGrip(HD, { W: P.D, D: P.H, H: P.W }, false, 0); S.plan.swap = false; S.plan.lay = true; S.plan.dims = { W: P.D / S.scale, D: P.H / S.scale, H: P.W / S.scale }; } // the fist round its middle, the bar through it (its length taken as the grip's height)
     else if (S.look === 'teddy' && S.source === 'box') { S.plan = objectGrip(HD, { W: P.W * 1.05, D: P.D * 1.05, H: P.H }, false, 0.22); S.plan.dims = { W: P.W / S.scale, D: P.D / S.scale, H: P.H / S.scale }; } // the fist round its body (arms and legs in it), the head above the hand
-    else if (S.look === 'rose' && S.source === 'box' && holder.userData.stemR && S.style !== 'b100') { const w = 2 * holder.userData.stemR * S.scale; S.plan = objectGrip(HD, { W: w, D: w, H: P.H }, true, 0.5 - holder.userData.gripY * S.scale / P.H); S.plan.swap = false; } // roses: the fist round the stem, or round the bunched stems under the tie
+    else if ((S.look === 'rose' && S.style !== 'b100' || S.look === 'balloon') && S.source === 'box' && holder.userData.stemR) { const w = 2 * holder.userData.stemR * S.scale; S.plan = objectGrip(HD, { W: w, D: w, H: P.H }, true, 0.5 - holder.userData.gripY * S.scale / P.H); S.plan.swap = false; } // roses: the fist round the stem, or round the bunched stems under the tie
     else S.plan = objectGrip(HD, P, roundGrip(), S.look === 'book' && S.source === 'box' ? 0.42 : 0.1);
     return;
   }
@@ -24483,8 +24483,9 @@ function balloonGeo(group, W, D, H) { // latex balloons on ribbons, gathered in 
   for (let i = 0; i < n; i++) { const a = i * 2.39996, rr = n === 1 ? 0 : Math.sqrt((i + 0.5) / n) * br * (n > 6 ? 2.6 : 2.0), x = Math.cos(a) * rr, z = cz + Math.sin(a) * rr * 0.7, top = H - (n === 1 ? 0 : (i % 3) * 0.06);
     const c = base.clone().offsetHSL(n === 1 ? 0 : ((i % 4) - 1.5) * 0.02, 0, n === 1 ? 0 : ((i % 3) - 1) * 0.08), m = new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.25, clearcoat: 0.8, sheen: 0.3 });
     const cy = top - bh / 2; own(lat.clone().translate(x, cy, z), m); own(new THREE.ConeGeometry(br * 0.08, br * 0.12, 12).rotateX(Math.PI).translate(x, cy - bh / 2 - br * 0.04, z), m); own(new THREE.TorusGeometry(br * 0.05, br * 0.025, 6, 12).rotateX(Math.PI / 2).translate(x, cy - bh / 2 - br * 0.11, z), m); // the balloon, its neck and knot
-    const y1 = cy - bh / 2 - br * 0.12, p = []; for (let k = 0; k <= 16; k++) { const t = k / 16, w = Math.sin(t * Math.PI * 3) * 0.01 * (1 - t); p.push(new V3(x * (1 - t) + w, y1 * (1 - t) + 0.02 * t, z * (1 - t) + cz * t)); } own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p), 40, 0.0012, 5), rib); } // its ribbon down to the hand
-  own(new THREE.SphereGeometry(0.008, 10, 8).translate(0, 0.02, cz), rib); // the ribbons tied together
+    const y1 = cy - bh / 2 - br * 0.12, p = []; for (let k = 0; k <= 16; k++) { const t = k / 16, w = Math.sin(t * Math.PI * 3) * 0.01 * (1 - t); p.push(new V3(x * (1 - t) + w, y1 * (1 - t) + 0.058 * t, z * (1 - t) + cz * t)); } own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p), 40, 0.0012, 5), rib); } // its ribbon down to the hand
+  own(new THREE.CylinderGeometry(0.006, 0.008, 0.06, 12).translate(0, 0.03, cz), rib); // the ribbon ends gathered and tied, a short bundle for the fist
+  group.userData.stemR = 0.008; group.userData.gripY = 0.03; // held like a rose by its stem: the fist round the knot of ribbons, the ribbons rising out of it
 }
 NEWK.add('balloon'); NEWGEO.balloon = balloonGeo; DETAIL.balloon = [];
 
@@ -24641,7 +24642,7 @@ function gripSize(P) {
   if (S.source === 'box' && (S.look === 'comb' || S.look === 'hmirror')) return handLay(S.look, S.style, P.W / S.scale, P.D / S.scale, P.H / S.scale).hw * S.scale; // the handle, not the head
   if (S.source === 'box' && (S.look === 'mic' || S.look === 'trophy' || S.look === 'walkie')) return heldStem(P).w;
   if (S.source === 'box' && S.look === 'racket') return 0.03 * S.scale;
-  if (S.source === 'box' && S.look === 'rose' && S.style !== 'b100' && holder.userData.stemR) return 2 * holder.userData.stemR * S.scale; // the stems, not the flowers
+  if (S.source === 'box' && (S.look === 'rose' && S.style !== 'b100' || S.look === 'balloon') && holder.userData.stemR) return 2 * holder.userData.stemR * S.scale; // the stems, not the flowers
   if (S.source === 'box' && S.look === 'tocup') return P.W * 0.86; // a tapered cup: held round its middle
   if (roundGrip()) return P.W;
   return isFlat(P) ? Math.max(P.W, P.D) : (P.W + P.D) / 2;
@@ -27114,6 +27115,12 @@ function syncRail() { // categories down the left, one category's products at a 
   b.setAttribute('aria-label', t); b.title = t; b.setAttribute('aria-pressed', String(on));
 }
 { const ps = document.querySelector('#popProduct .pstick'), upd = () => { if (!ps) return; const pb = $('pBrowse'), sc = pb.closest('.popbd') || ps.parentElement, h = ps.offsetHeight + (parseFloat(getComputedStyle(ps).top) || 0); pb.style.setProperty('--pstick-h', `${h}px`); if (sc && sc.clientHeight) pb.style.setProperty('--pcats-h', `${Math.max(240, sc.clientHeight - h - 34)}px`); }; if (ps && window.ResizeObserver) { const ro = new ResizeObserver(upd); ro.observe(ps); const sc = $('pBrowse').closest('.popbd'); if (sc) ro.observe(sc); } } // the categories stay just under the search while the products scroll
+function fitCats() { // English names sit one line each at their own width, every row stretched flush; a short last row (a narrow phone) stays at its own width on the left
+  const n = $('pCats'), bs = [...n.querySelectorAll('button')]; if (!bs.length || !n.offsetWidth) return;
+  for (const b of bs) b.classList.remove('lastrow'); const top = bs[bs.length - 1].offsetTop, last = bs.filter((b) => b.offsetTop === top);
+  for (const b of last) b.classList.add('lastrow'); const gap = parseFloat(getComputedStyle(n).columnGap) || 0, used = last.reduce((a, b) => a + b.offsetWidth, 0) + gap * (last.length - 1);
+  if (used > n.clientWidth * 0.6) for (const b of last) b.classList.remove('lastrow'); }
+new ResizeObserver(() => fitCats()).observe($('pCats'));
 for (const [id, d] of [['pcatPrev', -1], ['pcatNext', 1]]) $(id).addEventListener('click', () => { // « » step through the categories, < > through the products
   const bs = [...$('pCats').querySelectorAll('button')], i = bs.findIndex((b) => +b.dataset.pg === railG); bs[(i + d + bs.length) % bs.length].click(); });
 $('railView').addEventListener('click', () => { railOn = !railOn; try { localStorage.setItem('hs-chip-rail', railOn ? '1' : '0'); } catch {} if (!railOn) syncChipView(); syncRail(); });
