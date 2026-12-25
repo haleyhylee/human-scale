@@ -785,6 +785,7 @@ PEN.blit = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMateria
 PEN.blitScene = new THREE.Scene(); PEN.blitScene.add(PEN.blit); PEN.ver = 0; PEN.still = 0;
 function penSig(sz) { cam.updateMatrixWorld(); return [JSON.stringify(S), cam.matrixWorld.elements.join(), cam.projectionMatrix.elements.join(), PEN.blue, personVis(), human.visible, marker.visible, scene.background && scene.background.isColor ? scene.background.getHex() : 0, sz.x, sz.y, PEN.ver, anim.phase].join('|'); }
 function drawScene(live) {
+  airFog(cam, cam === perspCam ? controlsP.target : controlsO.target);
   groundLine.visible = isTrueScale() && S.view !== 'top';
   if (S.view !== 'first' && R.head.parent) { const hb = new THREE.Box3().setFromObject(R.head), c = hb.getCenter(new V3()), h = hb.getSize(new V3()).multiplyScalar(0.5), d = cam.position.clone().sub(c); R.head.visible = (d.x / h.x) ** 2 + (d.y / h.y) ** 2 + (d.z / h.z) ** 2 > 0.9; } // the camera pushed into the head: the face's inside (lids, lips) would hang in front as grey shards
   if (!PEN.on) { PEN.still = 0; renderer.render(scene, cam); return; }

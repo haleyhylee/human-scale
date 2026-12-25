@@ -25,13 +25,13 @@ const hemi = new THREE.HemisphereLight(0xffffff, 0x80848a, 1.05); scene.add(hemi
 /* a soft room's light all round, faint: the shapes read rounder and the colours less flat than under the plain lights alone. Its strength is set by the light button (0-100, 50 at first);
    three 0.160 has no environment intensity, so the room itself is dimmed, and the sky light turned down as the room comes up */
 /* the light button's settings: day or night, brightness, colour (cool to warm) and the soft room light; kept for the next visit */
-const LIGHT_DEF = { amb: 50, bri: 50, tone: 50, night: false };
+const LIGHT_DEF = { amb: 50, bri: 50, tone: 50, air: 0, night: false };
 const LT = Object.assign({}, LIGHT_DEF, (() => { try { const v = localStorage.getItem('hs-light'); if (v == null) return {}; const o = JSON.parse(v); return typeof o === 'number' ? { amb: o } : o || {}; } catch { return {}; } })());
 const NIGHT_BG = new THREE.Color(0x2b3141); // the view's background at night, unless a colour was chosen with the BG button
 let envKey = '';
 function lampLevel(root) { const k = (LT.night ? 1 : 0.15) * (0.5 + LT.bri / 100); root.traverse((o) => { if (o.isLight && o.userData.lampLight) o.intensity = o.userData.lampLight * k; if (o.userData.lampPool) o.material.opacity = LT.night ? o.userData.lampPool : 0; const m = o.material; if (o.isMesh && m && m.userData && m.userData.glow0 !== undefined) m.emissiveIntensity = m.userData.glow0 * (LT.night ? 2.6 : 1); }); } // a lamp's own light: full at night, a touch by day
 function applyLight() {
-  for (const k of ['amb', 'bri', 'tone']) LT[k] = Math.max(0, Math.min(100, Math.round(+LT[k] || 0))); LT.night = !!LT.night;
+  for (const k of ['amb', 'bri', 'tone', 'air']) LT[k] = Math.max(0, Math.min(100, Math.round(+LT[k] || 0))); LT.night = !!LT.night;
   const k = LT.amb / 100 * 0.7 * (LT.night ? 0.35 : 1), b = 0.5 + LT.bri / 100, t = (LT.tone - 50) / 50;
   const key = k.toFixed(3);
   if (key !== envKey) { envKey = key; if (scene.environment) { scene.environment.dispose(); scene.environment = null; }
@@ -46,6 +46,15 @@ function applyLight() {
   }
   try { applyTheme(); } catch (e) { /* the materials not made yet: the theme sets the background when they are */ }
   try { lampLevel(product); } catch (e) { /* no product yet */ }
+}
+/* air: aerial perspective, things fading into the background colour with distance. Measured from where the view looks, so the product and the
+   person stay clear and what lies past them (the far end of a room, a field, a street) softens; 100 is a thick haze */
+const AIR_FOG = new THREE.Fog(0xffffff, 1, 10), AIR_R = { t: 0, r: 1, c: new THREE.Vector3() };
+function airFog(cam, tgt) {
+  if (!(LT.air > 0) || (typeof PEN !== 'undefined' && PEN.on)) { scene.fog = null; return; }
+  const now = performance.now(); if (now - AIR_R.t > 400) { AIR_R.t = now; try { const b = new THREE.Box3().setFromObject(holder); if (human.visible) b.expandByObject(human); const sp = b.getBoundingSphere(new THREE.Sphere()); AIR_R.r = Math.max(0.3, sp.radius); AIR_R.c.copy(sp.center); } catch (e) { /* nothing built yet */ } } // the scene's size, looked at now and then, not every frame
+  const a = LT.air / 100, r = AIR_R.r, d = cam.position.distanceTo(AIR_R.c);
+  AIR_FOG.color.copy(MIR_BG); AIR_FOG.near = Math.max(0.01, d - r * (0.9 - 0.8 * a)); AIR_FOG.far = d + r * (0.25 + 5 * (1 - a) * (1 - a)); scene.fog = AIR_FOG; // the near side of the scene clear, its far side and the floor beyond it fading into the background
 }
 const lightIsDef = () => Object.keys(LIGHT_DEF).every((k) => LT[k] === LIGHT_DEF[k]);
 function setLight(o, keep = true) { Object.assign(LT, o); applyLight(); if (keep) { try { localStorage.setItem('hs-light', JSON.stringify(LT)); } catch {} } }
