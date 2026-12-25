@@ -295,7 +295,7 @@ function cakedomeGeo(group, W, D, H) {
   own(new THREE.CylinderGeometry(cr + 0.002, cr + 0.002, ch * 0.18, 48).translate(0, y0 + ch * 0.5, cz), new THREE.MeshStandardMaterial({ color: 0xe9a7a4, roughness: 0.6 })); // a layer of jam showing
   for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; own(new THREE.SphereGeometry(cr * 0.11, 10, 8).translate(Math.cos(a) * cr * 0.72, y0 + ch + cr * 0.06, cz + Math.sin(a) * cr * 0.72), new THREE.MeshStandardMaterial({ color: 0xc8243a, roughness: 0.4 })); } // berries round the top
 }
-DETAIL.cakedome = [{ ...MAT_ROW, def: 'metal', show: () => S.style === 'cloche' }]; // the cloche's dome: chrome by default, any material picked
+DETAIL.cakedome = [{ ...MAT_ROW, get def() { return S.style === 'cloche' ? 'metal' : MAT_ROW.def; } }]; // every style keeps its material row; the cloche's dome is chrome by default
 
 /* a bakery / deli showcase: a counter-height base, a curved glass front over two or three shelves of trays, lit, a sliding service door at the back. Meat style: one cold deck, no shelves, a steel trim */
 /* goods on a supermarket shelf: bottles, cartons, cans and trays, each kind one instanced mesh with its own colours (the packaging,

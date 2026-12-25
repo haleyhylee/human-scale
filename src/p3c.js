@@ -3893,6 +3893,7 @@ const LADDER = { S: { n: 2 }, M: { n: 4 }, L: { n: 7 } };
 function ladderLay(W, D, H) { const n = (LADDER[S.style] || LADDER.M).n, plat = S.style === 'S', dz = plat ? D * 0.25 : D * 0.32, td = plat ? 0.13 : 0.1; const treads = []; for (let i = 1; i <= n; i++) { const y = (H * i) / n, zf = -dz * (y / H); treads.push({ y, zf, d: i === n ? (plat ? D * 0.62 : 0.16) : td }); } const stand = plat ? treads[n - 1] : treads[Math.max(0, n - 3)]; return { n, dz, treads, stand }; }
 function ladderGeo(group, W, D, H) {
   const own = meshIn(group), al = frameMat(mats.foam), L = ladderLay(W, D, H), rw = 0.028, x = W / 2 - rw / 2, plat = S.style === 'S';
+  { const t = Math.min(1, 1.0 / H); group.userData.handle = new V3(x - 0.03 * t, t * H, -0.02 - L.dz * t); group.userData.handleAxis = 'y'; group.userData.handleR = rw / 2; } // a hand round the front rail, steadying it
   for (const sx of [-1, 1]) {
     own(rodGeo(new V3(sx * x, 0, -0.02), new V3(sx * (x - 0.03), H, -L.dz - 0.02), rw / 2), al); // the front rails
     own(rodGeo(new V3(sx * (x - 0.03), H, -L.dz - 0.08), new V3(sx * x, 0, -D + 0.02), rw / 2), al); // the back legs
@@ -6180,6 +6181,7 @@ function layoutHuman0() {
     const c = controlWorld(); if (c.z > 0.02 || (S.source === 'box' && S.look === 'ricecooker')) { let f = 0; for (const fl of [0, 15, 30]) { const P0 = basePose(A, PP(), fl), top = P0.shR.y - 0.02; for (let y = c.y - 0.1; y <= Math.min(top, c.y + 0.1); y += 0.04) for (const u of [-0.1, 0, 0.1]) f = Math.max(f, torsoFrontAt(A, P0, y, u) || 0); } z = Math.max(z, c.z + f + A.hd.palmLen + 0.08); }
   }
   let x = S.source === 'box' && S.look === 'bin' && S.style === 'ausbin' ? -dims().W / 4 : S.source === 'box' && S.look === 'fridge' ? -dims().W * 0.22 : S.source === 'box' && S.look === 'microwave' ? dims().W * 0.38 : S.source === 'box' && S.look === 'oven' && S.mode === 'use' ? dims().W / 2 + (S.A.seated ? Math.max(0.42, S.A.hipW + 0.07) / 2 + 0.11 : 0.12) : S.source === 'box' && S.look === 'dishwasher' ? (S.place === 'counter' ? dims().W / 2 + S.A.shoulderHalf * 0.85 + 0.02 : dims().W / 2 + (S.A.seated ? Math.max(0.42, S.A.hipW + 0.07) / 2 + 0.11 : 0.12)) : S.source === 'box' && S.look === 'golfclub' && S.mode === 'use' ? 0 : S.source === 'box' && S.look === 'hstick' && S.mode === 'use' ? -(S.A.shoulderHalf * 0.6) : S.source === 'box' && (S.look === 'cane' || S.look === 'umbrellaL') && S.mode === 'use' ? -(S.A.shoulderHalf + 0.06) : orderSide() ? ORDER_SIDE * S.scale : 0; // at a fridge: in front of the left door, clear of the right one as it swings
+  if (S.source === 'box' && S.look === 'busseat' && holder.userData.stopX && !A.seated) x = holder.userData.stopX * S.scale - A.shJX - 0.05; // stood in the aisle by the pole, its stop button in reach of the right hand
   if (S.source === 'box' && S.look === 'strap' && holder.userData.handle && !A.seated) x = holder.userData.handle.x * S.scale - A.shJX; // under the ring the right hand takes
   if (S.source === 'box' && S.look === 'safe' && holder.userData.handle && S.mode === 'use' && !A.seated && S.h >= 800) x = holder.userData.handle.x * S.scale - A.shJX + 0.06; // a safe: stood a little right of its handle, clear of the door's swing as far as can be
   if (S.source === 'box' && S.look === 'door' && holder.userData.handle) { const h = holder.userData.handle.clone().multiplyScalar(S.scale); x = h.x - (A.shJX + 0.105); z = Math.max(toe + 0.03, z + h.z - 0.004); } // a door of any size or depth: stood where its lever is just outside the right shoulder, as at a standard door
@@ -7223,7 +7225,7 @@ function planHands() {
     const pts = fingerPts(HD, hp)[0], dI = new V3().subVectors(pts[3], pts[2]).normalize(), d = dI.clone().add(new V3(0.55, 0, 0)).normalize(), nib = pts[3].clone().addScaledVector(d, 0.03).add(new V3(0.006, 0, 0));
     S.plan = { kind: 'stylus', hp, tip: nib, stylus: { nib, d } };
     S.pressLocal = human.worldToLocal(c.add(new V3(0, 0.002, 0)));
-  } else if (lookCtrl()) { // only looked at: both hands stay down, the head lifts to the display
+  } else if (lookCtrl() || (S.source === 'box' && (S.noCtrl || S.look === 'paper'))) { // only looked at (nothing on it to press: a ping-pong table, a picture, a sheet of paper): both hands stay down, the head lifts to the display
     S.plan = { kind: 'look', hp: restPose() };
     S.pressLocal = human.worldToLocal(c.clone());
   } else {

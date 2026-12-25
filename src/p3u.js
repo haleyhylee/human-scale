@@ -381,8 +381,8 @@ function yachtGeo(group, W, D, H) {
   const hx = 0, hz = -c0 + 0.6, hy = YACHT.sole; own(new RoundedBoxGeometry(0.9, 1.0, 0.5, 3, 0.05).translate(hx, hy + 0.5, hz - 0.25), white); own(new THREE.BoxGeometry(0.6, 0.02, 0.3).rotateX(-0.5).translate(hx, hy + 1.02, hz - 0.12), glass); // the helm console and its screens
   const wc = new V3(hx, hy + 1.05, hz + 0.08); own(new THREE.TorusGeometry(0.22, 0.014, 10, 40).rotateX(-0.5).translate(wc.x, wc.y, wc.z), steel); own(new THREE.CylinderGeometry(0.03, 0.03, 0.12, 12).rotateX(Math.PI / 2 - 0.5).translate(wc.x, wc.y - 0.02, wc.z - 0.05), steel); [Math.PI / 2, Math.PI * 7 / 6, Math.PI * 11 / 6].forEach(a => own(new THREE.CylinderGeometry(0.009, 0.009, 0.22, 8).translate(0, 0.11, 0).rotateZ(a - Math.PI / 2).rotateX(-0.5).translate(wc.x, wc.y, wc.z), steel)); own(new THREE.SphereGeometry(0.035, 16, 10).translate(wc.x, wc.y, wc.z), steel); // the wheel on its hub
   for (const s of [-1, 1]) { for (let u = c1 + 0.2; u < D - 0.6; u += 0.9) { const w = (half(u) ?? hw * Math.max(0.15, 1 - (u - D * 0.5) / (D * 0.5)) * 0.95) - 0.1; own(rodGeo(new V3(s * w, YACHT.gun, -u), new V3(s * w, YACHT.gun + 0.6, -u), 0.012), steel); } } // stanchions
-  group.userData.ctrlPt = new V3(wc.x, wc.y + 0.19, wc.z + 0.1);
-  group.userData.standOn = { y: YACHT.sole + 0.02, z: hz + 0.62, x: 0 };
+  group.userData.ctrlPt = new V3(wc.x, wc.y + 0.19, wc.z + 0.1); group.userData.handle = new V3(wc.x, wc.y + 0.22 * Math.cos(0.5), wc.z - 0.22 * Math.sin(0.5)); group.userData.handleAxis = 'x'; group.userData.handleR = 0.014; // the fist round the top of the wheel
+  group.userData.standOn = { y: YACHT.sole + 0.02, z: hz + 0.45, x: 0 }; // close enough that both hands are on the wheel
 }
 DETAIL.yacht = [MAT_ROW];
 /* a playground slide: a ladder up the back to a platform with side guards, the chute sweeping down to a flat run-out at the front */
@@ -1058,7 +1058,7 @@ function gsteamSGeo(group, W, D, H) {
   own(new RoundedBoxGeometry(0.1, 0.12, 0.004, 3, 0.002).translate(px, hy + 0.03, hz - 0.046), new THREE.MeshStandardMaterial({ color: 0xd8dbe0, roughness: 0.25, metalness: 0.7 })); // its plate
   own(new THREE.CylinderGeometry(0.014, 0.014, 0.08, 14).translate(px, hy - 0.09, hz - 0.02), mats.foam); // its handle
   { const c = new THREE.CatmullRomCurve3([new V3(bw * 0.3, bh - 0.02, cz - bd * 0.3), new V3(bw * 0.55, bh + 0.15, cz - bd * 0.4), new V3(bw * 0.45, hy * 0.8, hz - 0.03), new V3(bw * 0.15, hy - 0.2, hz - 0.03), new V3(px, hy - 0.135, hz - 0.02)]); own(new THREE.TubeGeometry(c, 60, 0.011, 10), hoseM); } // the hose
-  group.userData.ctrlPt = new V3(0, bh * 0.75, cz - bd / 2 - 0.01);
+  group.userData.ctrlPt = new V3(0, bh * 0.75, cz - bd / 2 - 0.01); group.userData.handle = new V3(px, hy - 0.09, hz - 0.02); group.userData.handleAxis = 'y'; group.userData.handleR = 0.014; // the steam head taken off its hook by its handle
 }
 DETAIL.gsteamS = [MAT_ROW];
 NEWK.add('gsteam'); NEWK.add('gsteamS'); Object.assign(NEWGEO, { gsteam: gsteamGeo, gsteamS: gsteamSGeo });
@@ -1622,7 +1622,7 @@ function coatstandGeo(group, W, D, H) {
     own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([p(0.02, 0), p(0.1, 0.0), p(0.13, 0.02), p(0.135, 0.06)]), 20, 0.009, 10), m); own(new THREE.SphereGeometry(0.011, 12, 8).translate(...p(0.135, 0.06).toArray()), m); return p(0.135, 0.06); }; // out, then curving up
   const top = H - 0.12; let front = null;
   [[Math.PI / 2, top], [-Math.PI / 2, top], [0, top - 0.17], [Math.PI, top - 0.17], [Math.PI / 4, top - 0.34], [-3 * Math.PI / 4, top - 0.34]].forEach(([a, y]) => { const t = hook(a, y); if (a === 0) front = t; });
-  group.userData.ctrlPt = front;
+  group.userData.ctrlPt = front; group.userData.handle = new V3(0, front.y - 0.12, cz); group.userData.handleAxis = 'y'; group.userData.handleR = pr; // the hand round the pole under the front hook
 }
 DETAIL.coatstand = [];
 Object.assign(NEWGEO, { coatstand: coatstandGeo });
@@ -1725,7 +1725,7 @@ function cribGeo(group, W, D, H) {
   for (const sx of [-1, 1]) own(new RoundedBoxGeometry(0.02, H - 0.15 - (mh - 0.08), D - 2 * post, 2, 0.006).translate(sx * (W / 2 - post / 2), (H - 0.15 + mh - 0.08) / 2, cz), wood); // the head and foot boards
   own(new RoundedBoxGeometry(W - 2 * post - 0.01, 0.1, D - 2 * post - 0.01, 3, 0.03).translate(0, mh + 0.05, cz), new THREE.MeshStandardMaterial({ color: 0xf2f1ec, roughness: 0.9 })); // the mattress
   own(new RoundedBoxGeometry(W - post - 0.018, 0.02, D - 2 * post - 0.02, 2, 0.006).translate(0, mh - 0.01, cz), wood); // the base it sits on, fixed into the head and foot boards at either end (it stopped short of them, floating)
-  group.userData.ctrlPt = new V3(0, H - 0.05 + rail / 2, -rail / 2 - 0.005); // the hand on the front rail
+  group.userData.ctrlPt = new V3(0, H - 0.05 + rail / 2, -rail / 2 - 0.005); group.userData.handle = new V3(0, H - 0.05, -rail / 2 - 0.005); group.userData.handleAxis = 'x'; group.userData.handleR = rail / 2; // the hand round the front rail
   if (!S.propOff) babyDummy(group, new V3(-0.05, mh + 0.1, cz));
 }
 /* a newborn's head: the people's own mannequin head (GEO.head), reshaped to a newborn's proportions - a bigger, rounder skull, the face

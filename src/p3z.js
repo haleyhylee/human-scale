@@ -104,7 +104,7 @@ function trunkGeo(group, W, D, H) {
   for (const s of [-1, 1]) { lo(new RoundedBoxGeometry(0.32, suv ? 0.2 : 0.11, 0.05, 2, 0.015).translate(s * (W / 2 - 0.2), (suv ? 1.05 : 0.86) * k - hinge[1], hinge[0] + 0.03 * k + 0.015), tl); own(new RoundedBoxGeometry(0.16, suv ? 0.2 : 0.11, 0.05, 2, 0.015).translate(s * (W / 2 - 0.06), (suv ? 1.05 : 0.86) * k, 0.02 * k), tl); } // tail lights, split across the lid
   lo(new THREE.BoxGeometry(0.52, 0.11, 0.008).translate(0, sill + 0.11 - hinge[1], hinge[0] + 0.015), new THREE.MeshStandardMaterial({ color: 0xf2f2ee, roughness: 0.6 })); // the number plate, blank
   lo(new THREE.BoxGeometry(0.12, 0.02, 0.03).translate(0, sill + 0.2 - hinge[1], hinge[0] + 0.025), dark); // the release handle above it
-  group.userData.ctrlPt = new V3(0, sill + 0.2, 0.03);
+  group.userData.ctrlPt = new V3(0, sill + 0.2, 0.03); group.userData.handle = new V3(0, sill + 0.2, hinge[0] + 0.025 - hinge[0] + 0.0); group.userData.handleAxis = 'x'; group.userData.handleR = 0.01; // the fingers under the lid's lip, round its handle
   group.userData.canopy = { set: (e) => { lid.rotation.x = -e * (suv ? 1.45 : 1.25); }, dur: 1.8 }; // Play opens the boot
 }
 NEWK.add('trunk'); NEWGEO.trunk = trunkGeo; DETAIL.trunk = [];

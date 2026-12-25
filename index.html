@@ -8836,6 +8836,7 @@ const LADDER = { S: { n: 2 }, M: { n: 4 }, L: { n: 7 } };
 function ladderLay(W, D, H) { const n = (LADDER[S.style] || LADDER.M).n, plat = S.style === 'S', dz = plat ? D * 0.25 : D * 0.32, td = plat ? 0.13 : 0.1; const treads = []; for (let i = 1; i <= n; i++) { const y = (H * i) / n, zf = -dz * (y / H); treads.push({ y, zf, d: i === n ? (plat ? D * 0.62 : 0.16) : td }); } const stand = plat ? treads[n - 1] : treads[Math.max(0, n - 3)]; return { n, dz, treads, stand }; }
 function ladderGeo(group, W, D, H) {
   const own = meshIn(group), al = frameMat(mats.foam), L = ladderLay(W, D, H), rw = 0.028, x = W / 2 - rw / 2, plat = S.style === 'S';
+  { const t = Math.min(1, 1.0 / H); group.userData.handle = new V3(x - 0.03 * t, t * H, -0.02 - L.dz * t); group.userData.handleAxis = 'y'; group.userData.handleR = rw / 2; } // a hand round the front rail, steadying it
   for (const sx of [-1, 1]) {
     own(rodGeo(new V3(sx * x, 0, -0.02), new V3(sx * (x - 0.03), H, -L.dz - 0.02), rw / 2), al); // the front rails
     own(rodGeo(new V3(sx * (x - 0.03), H, -L.dz - 0.08), new V3(sx * x, 0, -D + 0.02), rw / 2), al); // the back legs
@@ -11123,6 +11124,7 @@ function layoutHuman0() {
     const c = controlWorld(); if (c.z > 0.02 || (S.source === 'box' && S.look === 'ricecooker')) { let f = 0; for (const fl of [0, 15, 30]) { const P0 = basePose(A, PP(), fl), top = P0.shR.y - 0.02; for (let y = c.y - 0.1; y <= Math.min(top, c.y + 0.1); y += 0.04) for (const u of [-0.1, 0, 0.1]) f = Math.max(f, torsoFrontAt(A, P0, y, u) || 0); } z = Math.max(z, c.z + f + A.hd.palmLen + 0.08); }
   }
   let x = S.source === 'box' && S.look === 'bin' && S.style === 'ausbin' ? -dims().W / 4 : S.source === 'box' && S.look === 'fridge' ? -dims().W * 0.22 : S.source === 'box' && S.look === 'microwave' ? dims().W * 0.38 : S.source === 'box' && S.look === 'oven' && S.mode === 'use' ? dims().W / 2 + (S.A.seated ? Math.max(0.42, S.A.hipW + 0.07) / 2 + 0.11 : 0.12) : S.source === 'box' && S.look === 'dishwasher' ? (S.place === 'counter' ? dims().W / 2 + S.A.shoulderHalf * 0.85 + 0.02 : dims().W / 2 + (S.A.seated ? Math.max(0.42, S.A.hipW + 0.07) / 2 + 0.11 : 0.12)) : S.source === 'box' && S.look === 'golfclub' && S.mode === 'use' ? 0 : S.source === 'box' && S.look === 'hstick' && S.mode === 'use' ? -(S.A.shoulderHalf * 0.6) : S.source === 'box' && (S.look === 'cane' || S.look === 'umbrellaL') && S.mode === 'use' ? -(S.A.shoulderHalf + 0.06) : orderSide() ? ORDER_SIDE * S.scale : 0; // at a fridge: in front of the left door, clear of the right one as it swings
+  if (S.source === 'box' && S.look === 'busseat' && holder.userData.stopX && !A.seated) x = holder.userData.stopX * S.scale - A.shJX - 0.05; // stood in the aisle by the pole, its stop button in reach of the right hand
   if (S.source === 'box' && S.look === 'strap' && holder.userData.handle && !A.seated) x = holder.userData.handle.x * S.scale - A.shJX; // under the ring the right hand takes
   if (S.source === 'box' && S.look === 'safe' && holder.userData.handle && S.mode === 'use' && !A.seated && S.h >= 800) x = holder.userData.handle.x * S.scale - A.shJX + 0.06; // a safe: stood a little right of its handle, clear of the door's swing as far as can be
   if (S.source === 'box' && S.look === 'door' && holder.userData.handle) { const h = holder.userData.handle.clone().multiplyScalar(S.scale); x = h.x - (A.shJX + 0.105); z = Math.max(toe + 0.03, z + h.z - 0.004); } // a door of any size or depth: stood where its lever is just outside the right shoulder, as at a standard door
@@ -12166,7 +12168,7 @@ function planHands() {
     const pts = fingerPts(HD, hp)[0], dI = new V3().subVectors(pts[3], pts[2]).normalize(), d = dI.clone().add(new V3(0.55, 0, 0)).normalize(), nib = pts[3].clone().addScaledVector(d, 0.03).add(new V3(0.006, 0, 0));
     S.plan = { kind: 'stylus', hp, tip: nib, stylus: { nib, d } };
     S.pressLocal = human.worldToLocal(c.add(new V3(0, 0.002, 0)));
-  } else if (lookCtrl()) { // only looked at: both hands stay down, the head lifts to the display
+  } else if (lookCtrl() || (S.source === 'box' && (S.noCtrl || S.look === 'paper'))) { // only looked at (nothing on it to press: a ping-pong table, a picture, a sheet of paper): both hands stay down, the head lifts to the display
     S.plan = { kind: 'look', hp: restPose() };
     S.pressLocal = human.worldToLocal(c.clone());
   } else {
@@ -15430,7 +15432,7 @@ function stepmillGeo(group, W, D, H) {
   own(new RoundedBoxGeometry(W, 0.08, D - 0.04, 3, 0.012).translate(0, 0.04, -D / 2), m.dark); // the base
   for (let i = 0; i < 3; i++) { const y = 0.08 + (i + 1) * rise, z = z0 - i * run; own(new RoundedBoxGeometry(sw, 0.03, run + 0.02, 2, 0.006).translate(0, y - 0.015, z - run / 2), new THREE.MeshStandardMaterial({ color: 0x2b2c2f, roughness: 0.9 })); own(new THREE.BoxGeometry(sw, rise, 0.01).translate(0, y - rise / 2, z), m.dark); } // the steps and their risers
   for (const sx of [-1, 1]) { const xs = sx * (sw / 2 + 0.06); own(new RoundedBoxGeometry(0.1, 0.08 + 3 * rise + 0.1, D - 0.3, 3, 0.02).translate(xs, (0.08 + 3 * rise + 0.1) / 2, -D / 2 - 0.1), mats.foam); // the side housings
-    const a = new V3(xs, 0.08 + 3 * rise + 0.1, -0.35), b = new V3(xs, 1.25, -0.45), c = new V3(xs, 1.25, -0.05); own(cylAt(a, b, 0.016), m.dark); own(cylAt(b, c, 0.016), m.dark); own(new THREE.SphereGeometry(0.016, 14, 10).translate(b.x, b.y, b.z), m.dark); own(new THREE.SphereGeometry(0.016, 14, 10).translate(c.x, c.y, c.z), m.dark); } // the handrails, forward to the climber's hands
+    const a = new V3(xs, 0.08 + 3 * rise + 0.1, -0.35), b = new V3(xs, 1.25, -0.45), c = new V3(xs, 1.25, -0.05); if (sx > 0) { group.userData.handle = new V3(xs, 1.25, -0.42); group.userData.handleAxis = 'z'; group.userData.handleR = 0.016; } /* the climber's hand on the side rail */ own(cylAt(a, b, 0.016), m.dark); own(cylAt(b, c, 0.016), m.dark); own(new THREE.SphereGeometry(0.016, 14, 10).translate(b.x, b.y, b.z), m.dark); own(new THREE.SphereGeometry(0.016, 14, 10).translate(c.x, c.y, c.z), m.dark); } // the handrails, forward to the climber's hands
   const cnz = Math.max(-D + 0.3, -1.08), cw = Math.min(0.5, sw - 0.04), con = new THREE.Group(); con.position.set(0, H - 0.4, cnz); con.rotation.x = deg(35); group.add(con); const co = meshIn(con); // the console out at arm's length ahead of the climber's face, not in it: a hooded unit the size of a real one, on a neck from the mast
   { const nb = new V3(0, H - 0.27, -D + 0.12), nf = new V3(0, H - 0.43, cnz - 0.09); own(boxAt(0.1, 0, 0.08, nb, nf, 0.02), mats.foam); } // the neck, as wide as the mast, into the console's back
   co(new RoundedBoxGeometry(cw, 0.07, 0.3, 4, 0.025).translate(0, -0.005, 0), mats.foam); // the console body
@@ -17558,7 +17560,7 @@ function cakedomeGeo(group, W, D, H) {
   own(new THREE.CylinderGeometry(cr + 0.002, cr + 0.002, ch * 0.18, 48).translate(0, y0 + ch * 0.5, cz), new THREE.MeshStandardMaterial({ color: 0xe9a7a4, roughness: 0.6 })); // a layer of jam showing
   for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; own(new THREE.SphereGeometry(cr * 0.11, 10, 8).translate(Math.cos(a) * cr * 0.72, y0 + ch + cr * 0.06, cz + Math.sin(a) * cr * 0.72), new THREE.MeshStandardMaterial({ color: 0xc8243a, roughness: 0.4 })); } // berries round the top
 }
-DETAIL.cakedome = [{ ...MAT_ROW, def: 'metal', show: () => S.style === 'cloche' }]; // the cloche's dome: chrome by default, any material picked
+DETAIL.cakedome = [{ ...MAT_ROW, get def() { return S.style === 'cloche' ? 'metal' : MAT_ROW.def; } }]; // every style keeps its material row; the cloche's dome is chrome by default
 
 /* a bakery / deli showcase: a counter-height base, a curved glass front over two or three shelves of trays, lit, a sliding service door at the back. Meat style: one cold deck, no shelves, a steel trim */
 /* goods on a supermarket shelf: bottles, cartons, cans and trays, each kind one instanced mesh with its own colours (the packaging,
@@ -20114,8 +20116,8 @@ function yachtGeo(group, W, D, H) {
   const hx = 0, hz = -c0 + 0.6, hy = YACHT.sole; own(new RoundedBoxGeometry(0.9, 1.0, 0.5, 3, 0.05).translate(hx, hy + 0.5, hz - 0.25), white); own(new THREE.BoxGeometry(0.6, 0.02, 0.3).rotateX(-0.5).translate(hx, hy + 1.02, hz - 0.12), glass); // the helm console and its screens
   const wc = new V3(hx, hy + 1.05, hz + 0.08); own(new THREE.TorusGeometry(0.22, 0.014, 10, 40).rotateX(-0.5).translate(wc.x, wc.y, wc.z), steel); own(new THREE.CylinderGeometry(0.03, 0.03, 0.12, 12).rotateX(Math.PI / 2 - 0.5).translate(wc.x, wc.y - 0.02, wc.z - 0.05), steel); [Math.PI / 2, Math.PI * 7 / 6, Math.PI * 11 / 6].forEach(a => own(new THREE.CylinderGeometry(0.009, 0.009, 0.22, 8).translate(0, 0.11, 0).rotateZ(a - Math.PI / 2).rotateX(-0.5).translate(wc.x, wc.y, wc.z), steel)); own(new THREE.SphereGeometry(0.035, 16, 10).translate(wc.x, wc.y, wc.z), steel); // the wheel on its hub
   for (const s of [-1, 1]) { for (let u = c1 + 0.2; u < D - 0.6; u += 0.9) { const w = (half(u) ?? hw * Math.max(0.15, 1 - (u - D * 0.5) / (D * 0.5)) * 0.95) - 0.1; own(rodGeo(new V3(s * w, YACHT.gun, -u), new V3(s * w, YACHT.gun + 0.6, -u), 0.012), steel); } } // stanchions
-  group.userData.ctrlPt = new V3(wc.x, wc.y + 0.19, wc.z + 0.1);
-  group.userData.standOn = { y: YACHT.sole + 0.02, z: hz + 0.62, x: 0 };
+  group.userData.ctrlPt = new V3(wc.x, wc.y + 0.19, wc.z + 0.1); group.userData.handle = new V3(wc.x, wc.y + 0.22 * Math.cos(0.5), wc.z - 0.22 * Math.sin(0.5)); group.userData.handleAxis = 'x'; group.userData.handleR = 0.014; // the fist round the top of the wheel
+  group.userData.standOn = { y: YACHT.sole + 0.02, z: hz + 0.45, x: 0 }; // close enough that both hands are on the wheel
 }
 DETAIL.yacht = [MAT_ROW];
 /* a playground slide: a ladder up the back to a platform with side guards, the chute sweeping down to a flat run-out at the front */
@@ -20791,7 +20793,7 @@ function gsteamSGeo(group, W, D, H) {
   own(new RoundedBoxGeometry(0.1, 0.12, 0.004, 3, 0.002).translate(px, hy + 0.03, hz - 0.046), new THREE.MeshStandardMaterial({ color: 0xd8dbe0, roughness: 0.25, metalness: 0.7 })); // its plate
   own(new THREE.CylinderGeometry(0.014, 0.014, 0.08, 14).translate(px, hy - 0.09, hz - 0.02), mats.foam); // its handle
   { const c = new THREE.CatmullRomCurve3([new V3(bw * 0.3, bh - 0.02, cz - bd * 0.3), new V3(bw * 0.55, bh + 0.15, cz - bd * 0.4), new V3(bw * 0.45, hy * 0.8, hz - 0.03), new V3(bw * 0.15, hy - 0.2, hz - 0.03), new V3(px, hy - 0.135, hz - 0.02)]); own(new THREE.TubeGeometry(c, 60, 0.011, 10), hoseM); } // the hose
-  group.userData.ctrlPt = new V3(0, bh * 0.75, cz - bd / 2 - 0.01);
+  group.userData.ctrlPt = new V3(0, bh * 0.75, cz - bd / 2 - 0.01); group.userData.handle = new V3(px, hy - 0.09, hz - 0.02); group.userData.handleAxis = 'y'; group.userData.handleR = 0.014; // the steam head taken off its hook by its handle
 }
 DETAIL.gsteamS = [MAT_ROW];
 NEWK.add('gsteam'); NEWK.add('gsteamS'); Object.assign(NEWGEO, { gsteam: gsteamGeo, gsteamS: gsteamSGeo });
@@ -21355,7 +21357,7 @@ function coatstandGeo(group, W, D, H) {
     own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([p(0.02, 0), p(0.1, 0.0), p(0.13, 0.02), p(0.135, 0.06)]), 20, 0.009, 10), m); own(new THREE.SphereGeometry(0.011, 12, 8).translate(...p(0.135, 0.06).toArray()), m); return p(0.135, 0.06); }; // out, then curving up
   const top = H - 0.12; let front = null;
   [[Math.PI / 2, top], [-Math.PI / 2, top], [0, top - 0.17], [Math.PI, top - 0.17], [Math.PI / 4, top - 0.34], [-3 * Math.PI / 4, top - 0.34]].forEach(([a, y]) => { const t = hook(a, y); if (a === 0) front = t; });
-  group.userData.ctrlPt = front;
+  group.userData.ctrlPt = front; group.userData.handle = new V3(0, front.y - 0.12, cz); group.userData.handleAxis = 'y'; group.userData.handleR = pr; // the hand round the pole under the front hook
 }
 DETAIL.coatstand = [];
 Object.assign(NEWGEO, { coatstand: coatstandGeo });
@@ -21458,7 +21460,7 @@ function cribGeo(group, W, D, H) {
   for (const sx of [-1, 1]) own(new RoundedBoxGeometry(0.02, H - 0.15 - (mh - 0.08), D - 2 * post, 2, 0.006).translate(sx * (W / 2 - post / 2), (H - 0.15 + mh - 0.08) / 2, cz), wood); // the head and foot boards
   own(new RoundedBoxGeometry(W - 2 * post - 0.01, 0.1, D - 2 * post - 0.01, 3, 0.03).translate(0, mh + 0.05, cz), new THREE.MeshStandardMaterial({ color: 0xf2f1ec, roughness: 0.9 })); // the mattress
   own(new RoundedBoxGeometry(W - post - 0.018, 0.02, D - 2 * post - 0.02, 2, 0.006).translate(0, mh - 0.01, cz), wood); // the base it sits on, fixed into the head and foot boards at either end (it stopped short of them, floating)
-  group.userData.ctrlPt = new V3(0, H - 0.05 + rail / 2, -rail / 2 - 0.005); // the hand on the front rail
+  group.userData.ctrlPt = new V3(0, H - 0.05 + rail / 2, -rail / 2 - 0.005); group.userData.handle = new V3(0, H - 0.05, -rail / 2 - 0.005); group.userData.handleAxis = 'x'; group.userData.handleR = rail / 2; // the hand round the front rail
   if (!S.propOff) babyDummy(group, new V3(-0.05, mh + 0.1, cz));
 }
 /* a newborn's head: the people's own mannequin head (GEO.head), reshaped to a newborn's proportions - a bigger, rounder skull, the face
@@ -23906,7 +23908,7 @@ function trunkGeo(group, W, D, H) {
   for (const s of [-1, 1]) { lo(new RoundedBoxGeometry(0.32, suv ? 0.2 : 0.11, 0.05, 2, 0.015).translate(s * (W / 2 - 0.2), (suv ? 1.05 : 0.86) * k - hinge[1], hinge[0] + 0.03 * k + 0.015), tl); own(new RoundedBoxGeometry(0.16, suv ? 0.2 : 0.11, 0.05, 2, 0.015).translate(s * (W / 2 - 0.06), (suv ? 1.05 : 0.86) * k, 0.02 * k), tl); } // tail lights, split across the lid
   lo(new THREE.BoxGeometry(0.52, 0.11, 0.008).translate(0, sill + 0.11 - hinge[1], hinge[0] + 0.015), new THREE.MeshStandardMaterial({ color: 0xf2f2ee, roughness: 0.6 })); // the number plate, blank
   lo(new THREE.BoxGeometry(0.12, 0.02, 0.03).translate(0, sill + 0.2 - hinge[1], hinge[0] + 0.025), dark); // the release handle above it
-  group.userData.ctrlPt = new V3(0, sill + 0.2, 0.03);
+  group.userData.ctrlPt = new V3(0, sill + 0.2, 0.03); group.userData.handle = new V3(0, sill + 0.2, hinge[0] + 0.025 - hinge[0] + 0.0); group.userData.handleAxis = 'x'; group.userData.handleR = 0.01; // the fingers under the lid's lip, round its handle
   group.userData.canopy = { set: (e) => { lid.rotation.x = -e * (suv ? 1.45 : 1.25); }, dur: 1.8 }; // Play opens the boot
 }
 NEWK.add('trunk'); NEWGEO.trunk = trunkGeo; DETAIL.trunk = [];
@@ -24083,6 +24085,7 @@ function busseatGeo(group, W, D, H) { // two moulded bus seats on a cantilever f
   const px = W / 2 + 0.12; own(new THREE.CylinderGeometry(0.018, 0.018, 2.3, 16).translate(px, 1.15, -D + 0.1), st); // the floor-to-ceiling pole
   own(new RoundedBoxGeometry(0.06, 0.11, 0.05, 2, 0.01).translate(px, 1.2, -D + 0.1 + 0.035), m); own(new THREE.CylinderGeometry(0.018, 0.018, 0.012, 20).rotateX(Math.PI / 2).translate(px, 1.2, -D + 0.1 + 0.062), glowM(0xe03a2c, 1.0)); // the stop button on it
   const t = new V3(sw / 2 + 0.01, H + 0.08, -D + 0.04 - Math.sin(bk) * (H - sh)); group.userData.ctrlPt = t;
+  group.userData.ctrlPt = new V3(px, 1.2, -D + 0.1 + 0.068); group.userData.stopX = px; // a standing passenger presses the stop button on the pole
 }
 NEWK.add('busseat'); NEWGEO.busseat = busseatGeo; DETAIL.busseat = [];
 
