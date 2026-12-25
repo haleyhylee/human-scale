@@ -1,0 +1,26 @@
+{
+  "_note": "Where the body averages in src/p2.js STDS come from. People listed in STD_EST are estimates and the page says so.",
+  "us": {
+    "values": "adults 20+: height M 175.3 / F 161.3 cm, BMI M 29.4 / F 29.8; elderly 70-79: height M 173.0 / F 158.2 cm, BMI M 29.2 / F 29.8",
+    "source": "Fryar CD, Carroll MD, Gu Q, Afful J, Ogden CL. Anthropometric Reference Data for Children and Adults: United States, 2015-2018. NCHS Vital Health Stat 3(46), 2021 (tables 3/5, 9/11, 14/15)",
+    "url": "https://www.cdc.gov/nchs/data/series/sr_03/sr03-046-508.pdf",
+    "read_via": "CDC blocks this cloud session; values read from the table transcription at https://github.com/HeatonHsu/height-data (data/us-adult-*-2015-2018.csv)"
+  },
+  "intl": {
+    "values": "adults: world mean height at age 19 in 2019, M 170.8 / F 158.6 cm (BMI not verified)",
+    "source": "NCD Risk Factor Collaboration, Lancet 2020;396:1511-1524, doi:10.1016/S0140-6736(20)31859-6",
+    "url": "https://www.ncdrisc.org/downloads/bmi-height-2020/height/global/NCD_RisC_Lancet_2020_height_child_adolescent_global.csv",
+    "read_via": "https://github.com/HeatonHsu/height-data data/region-height-2019.csv"
+  },
+  "eu": {
+    "values": "estimate: M 178 / F 165 cm, between NCD-RisC 2019 Central and Eastern Europe (178.3 / 165.3) and High-income Western countries (177.7 / 163.9)",
+    "source": "NCD-RisC Lancet 2020, regional file"
+  },
+  "jp": {
+    "values": "adults 20-49 M 171.5 / F 157.9; 70+ M 163.1 / F 149.4 cm (matches); child 7-8 and teen 13-14 from the school health survey rows",
+    "source": "MHLW National Health and Nutrition Survey 2019; MEXT School Health Statistics",
+    "read_via": "https://github.com/HeatonHsu/height-data data/japan-height-by-age-2019.csv"
+  },
+  "ko": { "values": "adults M 172.5 / F 159.6 cm", "source": "Size Korea 8th survey (2020-2021)", "url": "https://sizekorea.kr" },
+  "cn": { "values": "adults M 169.7 / F 158.0 cm", "source": "China NHC Report on Nutrition and Chronic Diseases of Chinese Residents (2020)" }
+}
