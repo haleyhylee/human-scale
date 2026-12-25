@@ -1283,6 +1283,7 @@ svg.ic.xmark { width: 18px; height: 18px; }
 @media (max-width: 860px) { .pstick > .mymodel .mmtxt > span { display: none; } .mymodel .mmfull { display: none; } .mymodel .mmshort { display: block; } .mymodel .mmshort > span { display: block; white-space: nowrap; } .pstick:has(> .mymodel) { grid-template-columns: minmax(0, 1fr) auto; } .pstick > .mymodel { padding: 8px 6px 8px 12.75px; column-gap: 5.6px; } /* left, between and right gaps alike, the icon's own inset counted */ .pstick > .mymodel .mmtxt b { font-size: 12.5px; line-height: 1.3; } .pstick > .mymodel label.file.upfile { width: 30px; } } /* the box as wide as the short title and the icon */ /* on a phone: the title and the upload icon alone */
 .pstick:not(:has(> .mymodel)) { grid-template-columns: minmax(0, 1fr); }
 #popProduct .popbd { container-type: inline-size; }
+#popProduct { height: min(860px, 100%); } /* the same height whatever category is open, so the window does not jump */
 @container (max-width: 520px) { /* a narrow chooser: as on desktop, the product on the left and your own model on the right, the title and icon alone */
   .pstick:has(> .mymodel) { grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; }
   .pstick > .mymodel .mmtxt b { font-size: 12.5px; line-height: 1.3; }
