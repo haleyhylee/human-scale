@@ -788,6 +788,7 @@ function drawScene(live) {
   airFog(cam, cam === perspCam ? controlsP.target : controlsO.target);
   groundLine.visible = isTrueScale() && S.view !== 'top';
   if (S.view !== 'first' && R.head.parent) { const hb = new THREE.Box3().setFromObject(R.head), c = hb.getCenter(new V3()), h = hb.getSize(new V3()).multiplyScalar(0.5), d = cam.position.clone().sub(c); R.head.visible = (d.x / h.x) ** 2 + (d.y / h.y) ** 2 + (d.z / h.z) ** 2 > 0.9; } // the camera pushed into the head: the face's inside (lids, lips) would hang in front as grey shards
+  contactShadow();
   if (!PEN.on) { PEN.still = 0; renderer.render(scene, cam); return; }
   const sz0 = renderer.getDrawingBufferSize(new THREE.Vector2());
   let ss = 2;
@@ -1011,6 +1012,51 @@ function firstPerson(pose) {
 }
 
 /* ---------- labels, guide lines, scale bar ---------- */
+/* the product's W, D and H drawn on it as dimension lines, each with a handle at its end: drag the handle and the size follows (through the size sliders, so their limits hold) */
+const DD = { drag: null, tip: '' };
+function dimDrag(proj, w, h) {
+  const svg = $('dimDrag');
+  const on = S.guides && S.view !== 'first' && S.source === 'box' && !sizeUnit() && product.visible && !meas.on && !(typeof ONE !== 'undefined' && ONE.on) && !['ballfield', 'pitch', 'track', 'rink'].includes(S.look);
+  if (!on) { if (svg.childNodes.length) svg.replaceChildren(); svg.classList.remove('on-w', 'on-d', 'on-h'); return; }
+  const b = new THREE.Box3().setFromObject(product); if (b.isEmpty()) { svg.replaceChildren(); return; }
+  const c = b.getCenter(new V3()), z = b.getSize(new V3()), cp = cam.position, mx = Math.max(z.x, z.y, z.z), off = clamp(mx * 0.12, 0.006, 0.35);
+  const sx = cp.x >= c.x ? 1 : -1, sz = cp.z >= c.z ? 1 : -1, xs = sx > 0 ? b.max.x : b.min.x, xo = sx > 0 ? b.min.x : b.max.x, zs = sz > 0 ? b.max.z : b.min.z, y0 = b.min.y;
+  const dims = [ // [key, slider, from, to (the handle's end), the box corners the extension lines leave from]
+    ['w', 'rW', new V3(b.min.x, y0, zs + sz * off), new V3(b.max.x, y0, zs + sz * off), [new V3(b.min.x, y0, zs), new V3(b.max.x, y0, zs)]],
+    ['d', 'rD', new V3(xs + sx * off, y0, zs), new V3(xs + sx * off, y0, zs - sz * z.z), [new V3(xs, y0, zs), new V3(xs, y0, zs - sz * z.z)]],
+    ['h', 'rH', new V3(xo - sx * off, b.min.y, zs), new V3(xo - sx * off, b.max.y, zs), [new V3(xo, b.min.y, zs), new V3(xo, b.max.y, zs)]],
+  ];
+  const fmt = (mm) => (mm < 100 ? `${Math.round(mm)} mm` : `${Math.round(mm / 10)} cm`), f1 = (n) => n.toFixed(1);
+  let out = '';
+  for (const [k, id, A, B, ex] of dims) {
+    const el = $(id), a = proj(A), q = proj(B); if (!a.ok || !q.ok) continue;
+    const dx = q.x - a.x, dy = q.y - a.y, L = Math.hypot(dx, dy); if (L < 14) continue; // seen end-on: no line
+    const nx = -dy / L, ny = dx / L, t = 4;
+    for (let i = 0; i < 2; i++) { const e = proj(ex[i]), p = i ? q : a; if (e.ok) out += `<line class="ext" x1="${f1(e.x)}" y1="${f1(e.y)}" x2="${f1(p.x)}" y2="${f1(p.y)}"/>`; }
+    out += `<line class="${k}" x1="${f1(a.x)}" y1="${f1(a.y)}" x2="${f1(q.x)}" y2="${f1(q.y)}"/><line class="${k}" x1="${f1(a.x - nx * t)}" y1="${f1(a.y - ny * t)}" x2="${f1(a.x + nx * t)}" y2="${f1(a.y + ny * t)}"/>`;
+    const mm = Math.round(S[k] * (S.scale || 1)), mid = { x: (a.x + q.x) / 2, y: (a.y + q.y) / 2 }, pc = proj(c), sgn = (mid.x - pc.x) * nx + (mid.y - pc.y) * ny >= 0 ? 1 : -1; // the number on the line's outer side
+    out += `<text class="${k}" x="${f1(mid.x + nx * sgn * 12)}" y="${f1(mid.y + ny * sgn * 12)}" text-anchor="middle" dominant-baseline="middle">${fmt(mm)}</text>`;
+    if (el && !el.disabled) out += `<circle class="hit" data-k="${k}" cx="${f1(q.x)}" cy="${f1(q.y)}" r="14"/><circle class="hd${DD.drag && DD.drag.k === k ? ' act' : ''}" data-k="${k}" cx="${f1(q.x)}" cy="${f1(q.y)}" r="5.5"/>`;
+    else out += `<line class="${k}" x1="${f1(q.x - nx * t)}" y1="${f1(q.y - ny * t)}" x2="${f1(q.x + nx * t)}" y2="${f1(q.y + ny * t)}"/>`;
+    if (DD.drag && DD.drag.k === k) { DD.drag.ax = a; DD.drag.qx = q; if (DD.tip) { const tw = DD.tip.length * 7 + 12; out += `<rect class="tipbg" x="${f1(q.x + 12)}" y="${f1(q.y - 24)}" width="${tw}" height="18" rx="4"/><text class="tip" x="${f1(q.x + 18)}" y="${f1(q.y - 15)}" dominant-baseline="middle">${DD.tip}</text>`; } }
+  }
+  svg.innerHTML = out; svg.classList.toggle('on-w', DD.drag?.k === 'w'); svg.classList.toggle('on-d', DD.drag?.k === 'd'); svg.classList.toggle('on-h', DD.drag?.k === 'h');
+}
+$('dimDrag').addEventListener('pointerdown', (e) => {
+  const k = e.target.dataset && e.target.dataset.k; if (!k) return;
+  e.preventDefault(); e.stopPropagation();
+  const id = { w: 'rW', d: 'rD', h: 'rH' }[k], el = $(id), svg = $('dimDrag'), hd = svg.querySelector(`.hd[data-k="${k}"]`), ln = svg.querySelector(`line.${k}`);
+  if (!el || !hd || !ln) return;
+  const a = { x: +ln.getAttribute('x1'), y: +ln.getAttribute('y1') }, q = { x: +hd.getAttribute('cx'), y: +hd.getAttribute('cy') }, len = Math.hypot(q.x - a.x, q.y - a.y);
+  DD.drag = { k, el, x0: e.clientX, y0: e.clientY, ux: (q.x - a.x) / len, uy: (q.y - a.y) / len, len, v0: +el.value };
+  try { e.target.setPointerCapture(e.pointerId); } catch {}
+  const move = (ev) => { const D = DD.drag; if (!D) return; const t = (ev.clientX - D.x0) * D.ux + (ev.clientY - D.y0) * D.uy, want = Math.round(D.v0 * Math.max(0.02, (D.len + (D.k === 'h' ? 1 : 2) * t) / D.len));
+    D.el.value = want; D.el.dispatchEvent(new Event('input', { bubbles: true })); const got = +D.el.value, sc = S.scale || 1, cm = (v) => (v * sc < 100 ? `${Math.round(v * sc)} mm` : `${Math.round((v * sc) / 10)} cm`);
+    DD.tip = want < got - 0.5 ? L(`최소 ${cm(got)}`, `Minimum ${cm(got)}`) : want > got + 0.5 ? L(`최대 ${cm(got)}`, `Maximum ${cm(got)}`) : ''; };
+  const up = () => { DD.drag = null; DD.tip = ''; window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
+  window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+});
+
 function updateOverlay(pose) {
   const w = stage.clientWidth, h = stage.clientHeight;
   const proj = (v) => { const q = v.clone().project(cam); return { x: ((q.x + 1) / 2) * w, y: ((1 - q.y) / 2) * h, ok: q.z > -1 && q.z < 1 && Math.abs(q.x) < 1.05 && Math.abs(q.y) < 1.05 }; };
@@ -1106,6 +1152,7 @@ function updateOverlay(pose) {
   const shs = [0, 1].map((i) => R.arms[i].sh.getWorldPosition(new V3()).add(new V3(0, R.arms[i].sh.scale.y * 0.8, 0))), shx = shs.map((v) => proj(v).x), px = prodR ? (prodR.x0 + prodR.x1) / 2 : w / 2;
   const dfar = Math.abs(shx[0] - px) - Math.abs(shx[1] - px), far = Math.abs(dfar) < 24 && updateOverlay._far != null ? updateOverlay._far : dfar > 0 ? 0 : 1, side = shx[far] < shx[1 - far] ? 'left' : 'right';
   updateOverlay._far = far; callout($('t-human'), shs[far], S.guides && S.view !== 'first' && personVis() !== 'off', side === 'left' ? ['left', 'up', 'right'] : ['right', 'up', 'left'], S.place === 'head' ? prodR : null);
+  dimDrag(proj, w, h);
   $('leaderSvg').innerHTML = leaders.join('');
   if (meas.on) drawMeasure();
   const sb = $('scalebar');

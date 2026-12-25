@@ -67,6 +67,17 @@ button { cursor: pointer; }
 .hs2 .stage { position: relative; }
 #c { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 .overlay { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.dimdrag { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 2; }
+.dimdrag line { stroke: #8a8d92; stroke-width: 1; }
+.dimdrag line.ext { stroke-dasharray: 2 3; stroke: #b3b6ba; }
+.dimdrag.on-w line.w, .dimdrag.on-d line.d, .dimdrag.on-h line.h { stroke: var(--accent, #e0571c); stroke-width: 1.5; }
+.dimdrag text { font: 500 11px/1 var(--font-mono); font-variant-numeric: tabular-nums; fill: #6b6e73; paint-order: stroke; stroke: var(--bg, #fff); stroke-width: 4px; stroke-linejoin: round; }
+.dimdrag.on-w text.w, .dimdrag.on-d text.d, .dimdrag.on-h text.h { fill: var(--accent, #e0571c); }
+.dimdrag .hd { pointer-events: auto; cursor: grab; touch-action: none; fill: #fff; stroke: #8a8d92; stroke-width: 1.25; }
+.dimdrag .hd:hover, .dimdrag .hd.act { stroke: var(--accent, #e0571c); stroke-width: 2; }
+.dimdrag .hit { pointer-events: auto; cursor: grab; touch-action: none; fill: transparent; }
+.dimdrag .tip { fill: var(--ink, #222); stroke: none; }
+.dimdrag rect.tipbg { fill: var(--raise, #fff); stroke: var(--line, #ddd); }
 .tag { position: absolute; left: 0; top: 0; white-space: nowrap; font: 500 11px/1 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink); background: var(--raise); border: 1px solid var(--line); border-radius: 4px; padding: 4px 6px; box-shadow: 0 1px 2px rgb(0 0 0 / 0.08); }
 .tag.target { border-color: var(--accent); color: var(--accent-ink); }
 .leaders { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; } /* a label set off its point, joined to it by a thin line, as on a drawing */
@@ -1831,6 +1842,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
     <div class="mtag" id="measureTag" hidden><span id="measureTxt"></span><button type="button" class="btn" id="measureUnit" aria-label="단위 바꾸기" data-en-aria="Switch unit">mm</button><button type="button" class="btn accent mok" id="measureApply" aria-label="이 크기를 제품 크기로" title="이 크기를 제품 크기로" data-en-aria="Use as the product size" data-en-title="Use as the product size"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
     <div class="overlay" aria-hidden="true">
       <svg class="leaders" id="leaderSvg"></svg>
+      <svg class="dimdrag" id="dimDrag" aria-hidden="true"></svg>
       <div class="guide" id="g-eye" hidden><span></span></div>
       <div class="guide" id="g-sh" hidden><span></span></div>
       <div class="guide" id="g-el" hidden><span></span></div>

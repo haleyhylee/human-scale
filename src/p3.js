@@ -118,12 +118,43 @@ const mats = {
 const tok = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#888888';
 
 /* cutting mat with a 10 cm grid and 1 cm rulers on two edges */
-const floorShadow = new THREE.ShadowMaterial({ opacity: 0.16 }); // no grid: a floor that only takes the shadows, the background showing through
+const floorShadow = new THREE.ShadowMaterial({ opacity: 0.2 }); // no grid: a floor that only takes the shadows, the background showing through
 const matMesh = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), floorShadow);
 matMesh.rotation.x = -Math.PI / 2;
 matMesh.position.set(0, 0, 0);
 matMesh.receiveShadow = true;
 scene.add(matMesh);
+
+/* contact shadow: the scene seen from the floor up, each part darker the nearer it is to the floor, blurred and laid on the floor — the soft dark where a foot, a leg or a box bottom meets the ground */
+const CS = { size: matchMedia('(max-width: 860px)').matches ? 256 : 512, H: 0.5, dark: 0.58, t: 0, c: new THREE.Vector3(), r: 1, on: true };
+CS.rtA = new THREE.WebGLRenderTarget(CS.size, CS.size); CS.rtB = new THREE.WebGLRenderTarget(CS.size, CS.size); CS.rtA.texture.generateMipmaps = CS.rtB.texture.generateMipmaps = false;
+CS.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.003, CS.H); CS.cam.rotation.x = Math.PI / 2; // looking straight up from the floor: what lies flat on the floor itself (the floor, a mat's underside) is nearer than the near plane, so it casts nothing
+CS.mat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, side: THREE.DoubleSide, fog: false, depthWrite: true });
+CS.mat.onBeforeCompile = (sh) => { sh.uniforms.uH = { value: CS.H }; sh.uniforms.uDark = { value: CS.dark }; CS.u = sh.uniforms;
+  sh.vertexShader = 'varying float vWY;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vec4 csW = vec4(transformed, 1.0);\n #ifdef USE_INSTANCING\n csW = instanceMatrix * csW;\n #endif\n vWY = (modelMatrix * csW).y;');
+  sh.fragmentShader = 'uniform float uH; uniform float uDark; varying float vWY;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n float csK = 1.0 - clamp(vWY / uH, 0.0, 1.0); gl_FragColor = vec4(0.0, 0.0, 0.0, uDark * csK * csK);'); };
+CS.blur = new THREE.ShaderMaterial({ uniforms: { t: { value: null }, d: { value: new THREE.Vector2() } }, depthTest: false, depthWrite: false,
+  vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+  fragmentShader: 'uniform sampler2D t; uniform vec2 d; varying vec2 vUv; void main() { vec4 s = texture2D(t, vUv) * 0.2270270270; s += (texture2D(t, vUv + d * 1.3846153846) + texture2D(t, vUv - d * 1.3846153846)) * 0.3162162162; s += (texture2D(t, vUv + d * 3.2307692308) + texture2D(t, vUv - d * 3.2307692308)) * 0.0702702703; gl_FragColor = s; }' });
+CS.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), CS.blur); CS.quad.frustumCulled = false; CS.qScene = new THREE.Scene(); CS.qScene.add(CS.quad); CS.qCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+CS.plane = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: CS.rtA.texture, transparent: true, depthWrite: false, fog: false, toneMapped: false, side: THREE.DoubleSide }));
+CS.plane.rotation.x = Math.PI / 2; CS.plane.position.y = 0.0008; CS.plane.renderOrder = 1; scene.add(CS.plane);
+function contactShadow() {
+  const now = performance.now();
+  if (now - CS.t > 400) { CS.t = now; try { const b = new THREE.Box3().setFromObject(holder); if (human.visible) b.expandByObject(human); const c = b.getCenter(new THREE.Vector3()), z = b.getSize(new THREE.Vector3()); CS.c.set(c.x, 0, c.z); CS.r = Math.max(z.x, z.z) / 2 + 0.25; } catch (e) { CS.r = 0; } }
+  const on = CS.on && matMesh.visible && CS.r > 0 && CS.r < 6 && !(typeof PEN !== 'undefined' && PEN.on);
+  CS.plane.visible = false; if (!on) return;
+  const r = CS.r; Object.assign(CS.cam, { left: -r, right: r, top: r, bottom: -r }); CS.cam.position.copy(CS.c); CS.cam.updateProjectionMatrix(); CS.cam.updateMatrixWorld();
+  const bg = scene.background, fg = scene.fog, ov = scene.overrideMaterial, mv = matMesh.visible, cc = renderer.getClearColor(new THREE.Color()), ca = renderer.getClearAlpha(), rt0 = renderer.getRenderTarget(), sm = renderer.shadowMap.autoUpdate;
+  scene.background = null; scene.fog = null; scene.overrideMaterial = CS.mat; matMesh.visible = false; renderer.shadowMap.autoUpdate = false;
+  const hid = []; scene.traverse((o) => { if (o.visible && (o.isLine || o.isPoints || o.isSprite)) { hid.push(o); o.visible = false; } });
+  renderer.setClearColor(0x000000, 0); renderer.setRenderTarget(CS.rtA); renderer.clear(); renderer.render(scene, CS.cam);
+  for (const o of hid) o.visible = true; scene.background = bg; scene.fog = fg; scene.overrideMaterial = ov; matMesh.visible = mv; renderer.shadowMap.autoUpdate = sm;
+  const px = 1 / CS.size, k = (0.028 * CS.size) / (2 * r) / 3.23; // the soft edge about 3 cm wide on the floor, whatever the patch's size
+  for (const [src, dst, dx, dy] of [[CS.rtA, CS.rtB, px * k, 0], [CS.rtB, CS.rtA, 0, px * k], [CS.rtA, CS.rtB, px * k * 0.5, 0], [CS.rtB, CS.rtA, 0, px * k * 0.5]]) { CS.blur.uniforms.t.value = src.texture; CS.blur.uniforms.d.value.set(dx, dy); renderer.setRenderTarget(dst); renderer.clear(); renderer.render(CS.qScene, CS.qCam); }
+  renderer.setRenderTarget(rt0); renderer.setClearColor(cc, ca);
+  CS.plane.scale.set(2 * r, 2 * r, 1); CS.plane.position.set(CS.c.x, 0.0008, CS.c.z); CS.plane.visible = true;
+}
 const groundLine = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-30, 0.0005, 0), new THREE.Vector3(30, 0.0005, 0), new THREE.Vector3(0, 0.0005, -30), new THREE.Vector3(0, 0.0005, 30)]), new THREE.LineBasicMaterial({ color: 0x4a4c50 })); // the floor's line, seen edge-on in the front, back and side views
 groundLine.visible = false; scene.add(groundLine);
 const distLine = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xe0571c, depthTest: false, transparent: true })); // on the floor: from the wall (or the sign) to where the person stands
