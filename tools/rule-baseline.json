@@ -1,74 +1,8 @@
 {
- "cube": [
-  "size"
- ],
- "cyl": [
-  "size"
- ],
- "sphere": [
-  "size"
- ],
- "snowman": [
-  "size"
- ],
- "cone": [
-  "size"
- ],
- "trap": [
-  "size"
- ],
- "plate": [
-  "size"
- ],
- "disc": [
-  "size"
- ],
- "plinthp": [
-  "size"
- ],
- "a4": [
-  "size"
- ],
- "a3": [
-  "size"
- ],
- "a2": [
-  "size"
- ],
- "a1": [
-  "size"
- ],
- "photocard": [
-  "size"
- ],
- "instphoto": [
-  "size"
- ],
- "instphotoSq": [
-  "size"
- ],
- "instphotoW": [
-  "size"
- ],
  "brochure": [
   "size"
  ],
  "clipboard": [
-  "size"
- ],
- "bookA6": [
-  "size"
- ],
- "book": [
-  "size"
- ],
- "bookShin": [
-  "size"
- ],
- "bookB5": [
-  "size"
- ],
- "bookA4": [
   "size"
  ],
  "pillowSq": [
@@ -209,21 +143,6 @@
   "material"
  ],
  "album": [
-  "size"
- ],
- "cdJewel": [
-  "size"
- ],
- "cdDisc": [
-  "size"
- ],
- "cdMini": [
-  "size"
- ],
- "vhs": [
-  "size"
- ],
- "floppy": [
   "size"
  ],
  "air": [
@@ -551,12 +470,10 @@
   "size"
  ],
  "parcel4": [
-  "material",
-  "size"
+  "material"
  ],
  "parcel5": [
-  "material",
-  "size"
+  "material"
  ],
  "parcel6": [
   "material",
@@ -579,16 +496,13 @@
   "size"
  ],
  "cont20": [
-  "float",
-  "size"
+  "float"
  ],
  "cont40": [
-  "float",
-  "size"
+  "float"
  ],
  "cont40H": [
-  "float",
-  "size"
+  "float"
  ],
  "toilet": [
   "size"
