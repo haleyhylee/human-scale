@@ -34,7 +34,7 @@ const IC = {
   cam: '<rect x="2.5" y="6.5" width="12.5" height="11" rx="1"/><path d="M15 10.5l6.5-3.5v10L15 13.5"/>',
   wire: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/>',
   pen: '<circle cx="12" cy="12" r="9"/><path d="M3.2 13.2c1.6 1.6 6.8 3.7 17.6 0"/><path d="M12 3c-1.9 4-4.4 13.4 0 18"/>',
-  chevL: '<path d="M15 4.5L7.5 12l7.5 7.5"/>', chevR: '<path d="M9 4.5l7.5 7.5L9 19.5"/>', chevD: '<path d="M4.5 8.5l7.5 7.5 7.5-7.5"/>',
+  chevL: '<path d="M15 4.5L7.5 12l7.5 7.5"/>', chevLL: '<path d="M18.5 4.5L11 12l7.5 7.5M12 4.5L4.5 12l7.5 7.5"/>', chevRR: '<path d="M5.5 4.5L13 12l-7.5 7.5M12 4.5l7.5 7.5-7.5 7.5"/>', chevR: '<path d="M9 4.5l7.5 7.5L9 19.5"/>', chevD: '<path d="M4.5 8.5l7.5 7.5 7.5-7.5"/>',
   info: '<circle cx="12" cy="12" r="9.5"/><path d="M12 10.8v6M12 7.3v.2"/>',
   full: '<path d="M3.5 9V3.5H9M15 3.5h5.5V9M20.5 15v5.5H15M9 20.5H3.5V15"/>',
   plus: '<path d="M12 3.5v17M3.5 12h17"/>', minus: '<path d="M3.5 12h17"/>',
@@ -53,7 +53,7 @@ for (const s of document.querySelectorAll('svg.ic[data-ic]')) s.innerHTML = IC[s
 /* one close mark and one pair of arrows everywhere: a button whose whole text is ×, ‹ or › gets the thin icon instead, now and
    whenever one is added later (the made-by-you chips, the guestbook) */
 {
-  const GLYPH = { '×': ['close', 'xmark'], '✕': ['close', 'xmark'], '‹': ['chevL', 'arrow'], '›': ['chevR', 'arrow'] };
+  const GLYPH = { '×': ['close', 'xmark'], '✕': ['close', 'xmark'], '‹': ['chevL', 'arrow'], '›': ['chevR', 'arrow'], '«': ['chevLL', 'arrow'], '»': ['chevRR', 'arrow'] };
   const swap = (b) => { const g = GLYPH[b.textContent.trim()]; if (!g || b.querySelector('svg')) return; b.innerHTML = `<svg class="ic ${g[1]}" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">${IC[g[0]]}</svg>`; };
   const scan = (n) => { if (!n || n.nodeType !== 1) return; if (n.tagName === 'BUTTON') swap(n); for (const b of n.querySelectorAll('button')) swap(b); };
   scan(document.body);
