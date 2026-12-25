@@ -1544,7 +1544,8 @@ function roundRect(w, h, r) {
 }
 /* your own image on an A4 sheet or a screen, filling the face edge to edge (cropped to fit); one material per face shape, kept until the image changes */
 const USER_IMG = { photo: null, clip: null, lightstick: null, plate: null, cosm: null, glass: null, photocard: null, paper: null, screen: null, book: null, frame: null, card: null, brochure: null, banner: null, aboard: null, sign: null, mug: null, cap: null, bag: null, pillow: null, tee: null, medal: null }, IMG_MATS = new Map();
-const paperSlot = () => (S.pkey === 'photocard' ? 'photocard' : S.pkey === 'card' ? 'card' : S.pkey === 'brochure' ? 'brochure' : 'paper');
+const BROCH = ['brochure', 'broch3', 'broch4', 'flyer'];
+const paperSlot = () => (S.pkey === 'photocard' ? 'photocard' : S.pkey === 'card' ? 'card' : BROCH.includes(S.pkey) ? 'brochure' : 'paper');
 const imgSlot = () => (S.source !== 'box' ? null : S.pkey === 'spinbike' ? 'screen' : S.shape === 'cap' ? 'cap' : S.shape === 'cup' && S.style === 'mug' ? 'mug' : S.look === 'paper' ? paperSlot() : S.look === 'banner' || S.look === 'aboard' ? S.look : S.look === 'signstand' || S.look === 'signb' || S.look === 'wbanner' ? 'sign' : S.look === 'book' ? 'book' : (S.look === 'frame' || S.look === 'calendar' || (S.look === 'media' && S.style === 'vhs')) ? 'frame' : S.look === 'instphoto' ? 'photo' : S.look === 'clipboard' ? 'clip' : S.look === 'tote' || S.look === 'shopbag' ? 'bag' : S.look === 'pillow' ? 'pillow' : S.look === 'tshirt' ? 'tee' : S.look === 'medal' ? 'medal' : S.look === 'lightstick' ? 'lightstick' : S.pkey === 'plate' || S.pkey === 'disc' || S.look === 'bowl' ? 'plate' : ['tube', 'pump', 'cream', 'cushion', 'spray', 'carton', 'rbox', 'beer', 'pet', 'snack', 'wine', 'kibble'].includes(S.look) ? 'cosm' : (S.shape === 'cup' && S.style === 'glass') || S.look === 'jar' ? 'glass' : (S.look === 'deskphone' && S.style === 'lcd') || S.screen || ['watch', 'monitor', 'tv', 'kiosk', 'pscreen', 'cscreen', 'retropc', 'console', 'parkpay', 'atm', 'pos', 'ordertab', 'servebot', 'evcharger', 'podium'].includes(S.look) || S.shape === 'laptop' ? 'screen' : null);
 function userImgMat(slot, fw, fh) {
   const u = USER_IMG[slot]; if (!u) return null;
@@ -5972,7 +5973,24 @@ function plainSolid(group, W, D, Hh) {
   if (cr > 0) { m.geometry.dispose(); m.geometry = new THREE.ExtrudeGeometry(roundRect(W, Hh, cr), { depth: D, bevelEnabled: false, curveSegments: 12 }).translate(0, 0, -D); } // the corners rounded off
   const face = () => { const g = cr > 0 ? new THREE.ShapeGeometry(roundRect(W, Hh, cr), 12) : new THREE.PlaneGeometry(W, Hh).translate(0, Hh / 2, 0); if (cr > 0) { const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) + W / 2) / W, p.getY(i) / Hh); } return g.translate(0, 0, 0.0002); };
   let fm = im; if (coat && coat !== 'matte') { const base = im || mats.paper; fm = new THREE.MeshPhysicalMaterial({ map: base.map || null, color: base.map ? 0xffffff : base.color, roughness: coat === 'gloss' ? 0.12 : 0.22, metalness: coat === 'holo' ? 0.35 : 0, clearcoat: 1, clearcoatRoughness: 0.05, iridescence: coat === 'holo' ? 1 : 0, iridescenceIOR: 1.6, iridescenceThicknessRange: [120, 900] }); } // gloss: a clear shine; holographic: a rainbow sheen that shifts as it turns
-  if (fm) { const f = new THREE.Mesh(face(), fm); f.userData.own = true; f.userData.decal = true; f.receiveShadow = true; group.add(f); } // your image printed on the sheet's face
+  const nP = S.source === 'box' ? { broch3: 3, broch4: 4 }[S.pkey] || 0 : 0;
+  if (nP) { // an opened leaflet: the sheet in its panels, each creased a little back from flat at the folds (a tri-fold opens as a shallow C, a 4-panel as a zig-zag), your image across the whole spread
+    const pw = W / nP, ang = deg(10), t = 0.0002, pts = [[-W / 2, 0]], ANG = nP === 3 ? [2 * ang, ang, 0] : [0, ang, -ang, 0]; // the panels a hand holds stay flat: a tri-fold's right panel, a 4-panel's two outer ones
+    let x = -W / 2, z = 0; for (let i = 0; i < nP; i++) { const a = ANG[i]; x += pw * Math.cos(a); z += pw * Math.sin(a); pts.push([x, z]); }
+    const sx = W / (pts[nP][0] - pts[0][0]); for (const q of pts) q[0] = (q[0] + W / 2) * sx - W / 2; const z0 = pts[nP][1]; for (const q of pts) q[1] -= z0; // spread to the sheet's width, its front panels up to the front line
+    const strip = (off) => { const pos = [], uv = [], idx = [];
+      for (let i = 0; i <= nP; i++) for (const y of [0, Hh]) { pos.push(pts[i][0], y, pts[i][1] + off); uv.push(i / nP, y / Hh); }
+      for (let i = 0; i < nP; i++) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g; };
+    m.geometry.dispose(); m.geometry = strip(-t); m.material = (colOn() ? mats.foam : mats.paper).clone(); m.material.side = THREE.DoubleSide;
+    if (fm) { const f = new THREE.Mesh(strip(0.0001), fm); f.userData.own = true; f.userData.decal = true; f.receiveShadow = true; group.add(f); }
+    for (let i = 1; i < nP; i++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.00035, 0.00035, Hh, 6), mats.paper); c.position.set(pts[i][0], Hh / 2, pts[i][1] - t); c.userData.own = true; group.add(c); } // the creases, a hair of rounded paper at each fold
+  } else if (S.source === 'box' && S.pkey === 'brochure') { // a folded tri-fold: the cover panel in front, the turned-in flap stopping 3 mm short inside, the folds rounded on the left and right edges
+    if (fm) { const f = new THREE.Mesh(face(), fm); f.userData.own = true; f.userData.decal = true; f.receiveShadow = true; group.add(f); }
+    m.geometry.dispose(); m.geometry = new THREE.BoxGeometry(W - D, Hh, D).translate(0, Hh / 2, -D / 2);
+    for (const sx of [-1, 1]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(D / 2, D / 2, Hh, 12, 1, false, sx < 0 ? Math.PI : 0, Math.PI), m.material); c.position.set(sx * (W - D) / 2, Hh / 2, -D / 2); c.userData.own = true; c.castShadow = true; group.add(c); }
+    const ln = new THREE.Mesh(new THREE.BoxGeometry(0.0004, Hh - 0.002, 0.0003), new THREE.MeshStandardMaterial({ color: 0xb9b6ae, roughness: 0.9 })); ln.position.set(W / 2 - 0.003, Hh / 2, -D - 0.0001); ln.userData.own = true; group.add(ln); // the inner flap's edge on the back
+  } else if (fm) { const f = new THREE.Mesh(face(), fm); f.userData.own = true; f.userData.decal = true; f.receiveShadow = true; group.add(f); } // your image printed on the sheet's face
 }
 /* beside the elevator call button: the elevator itself, its doors in an opening in the wall (to the person's left of the panel), a steel frame round them,
    and the car behind (seen through the doors when they are open); every size set in the details */
