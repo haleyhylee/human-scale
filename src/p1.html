@@ -561,9 +561,9 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 /* the cube cross and the camera */
 .camblk { height: 140px; display: grid; grid-template-columns: 140px 1fr; padding: 14px 18px 12px 14px; }
 .camblk .camr { margin-top: -4px; } /* the 35 mm sits as far from the rule above as from the right edge */
-.cubes { display: grid; grid-template-columns: repeat(4, 30px); grid-template-rows: repeat(3, 32px); gap: 4px 6px; grid-template-areas: ". t . ." "l f r b" ". u . ."; align-content: center; }
-.cube { width: 30px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 4px; }
-.cube svg { display: block; width: 26px; height: 28px; overflow: visible; }
+.cubes { display: grid; grid-template-columns: repeat(3, 32px); grid-template-rows: repeat(3, 34px); gap: 4px 6px; grid-template-areas: ". t b" "l f r" ". u ."; align-content: center; }
+.cube { width: 32px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 4px; }
+.cube svg { display: block; width: 28px; height: 30px; overflow: visible; }
 .cube .face { fill: var(--accent); }
 .cube .wire { fill: none; stroke: var(--ink); stroke-width: 1; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .cube[aria-pressed="true"] { background: #efefef; }
@@ -1455,12 +1455,13 @@ body:has(.tippop:not([hidden])) .coach { visibility: hidden; } /* no tip over th
 /* the left column on a desktop: the views, the cubes, the looks and the scene buttons all start and end on the text edges of the pane under them (30px in) */
 @media (min-width: 861px) {
   .vrow { display: flex; justify-content: space-between; padding: 0 30px; }
-  .camblk { grid-template-columns: auto auto; justify-content: space-between; column-gap: 0; padding-left: 30px; padding-right: 30px; }
-  .camblk .cubes { grid-template-columns: repeat(4, 23px); grid-template-rows: repeat(3, 27px); gap: 5px 2px; margin-left: -2px; } .cube { width: 23px; height: 27px; } .cube svg { width: 21px; height: 23px; }
-  .camblk .camr { margin-right: -5px; } .camblk .lens { margin-right: 4px; } .camblk .cammid, .camblk .looks { gap: 7px; }
+  .camblk { height: 152px; grid-template-columns: auto auto; justify-content: space-between; column-gap: 0; padding: 16px 30px 14px; }
+  .camblk .cubes { grid-template-columns: repeat(3, 28px); grid-template-rows: repeat(3, 32px); gap: 6px 2px; margin-left: -2px; } .cube { width: 28px; height: 32px; } .cube svg { width: 25px; height: 27px; }
+  .camblk .camr { margin: 0 -4px 0 0; } .camblk .lens { margin-right: 4px; } .camblk .cammid, .camblk .looks { gap: 9px; } /* three even columns with air between them */
+  .scrollwrap .pane .foldbar { margin-bottom: -8px; } .scrollwrap #paneL .foldbar.pfold { margin-bottom: -32px; } /* the first title close under the pane's own */
   .acts { padding: 0 27px 0 22px; }
 }
-@media (min-width: 1101px) { .camblk .cubes { grid-template-columns: repeat(4, 26px); gap: 5px 3px; } .cube { width: 26px; } .cube svg { width: 23px; height: 25px; } .camblk .cammid, .camblk .looks { gap: 12px; } }
+@media (min-width: 1101px) { .camblk .cubes { grid-template-columns: repeat(3, 32px); gap: 6px 4px; } .cube { width: 32px; } .cube svg { width: 28px; height: 30px; } .camblk .cammid, .camblk .looks { gap: 14px; } }
 @media (max-width: 860px) {
   body { overflow: auto; height: auto; }
   .hs2 { height: auto; grid-template-columns: 1fr 1fr; grid-template-rows: auto 56px 62vh auto auto auto;
@@ -1591,7 +1592,7 @@ body:has(.tippop:not([hidden])) .coach { visibility: hidden; } /* no tip over th
 .pane .field.fold > .ftl { position: static; margin: 0 !important; display: flex; align-items: center; min-height: 30px; } .pane .field.fold > .ftl > .seg, .pane .field.fold > .ftl > output, .pane .field.fold > .ftl > .reset { margin-top: 0; margin-bottom: 0; }
 .pane .lrow > .reset, .pane .label > .reset { align-self: baseline; } .pane .field.fold > .ftl { height: 32px; min-height: 0; align-items: center; } .pane .field.fold > .ftl > * { align-self: center; } .pane .field.fold > .ftl > .reset { line-height: 17px; padding-top: 2px; } /* folded: the title and its Default on one line at the same place in every row; a big value or switch centred beside them */ /* a Default sits on its title's line */
 .pane .field.who.fold .lab { position: static; }
-@media (max-width: 860px) { .pane .foldbar, #paneL .foldbar { margin: 0 0 4px; min-height: 28px; } #paneL .foldbar.pfold { flex-direction: row; align-items: center; justify-content: flex-end; gap: 14px; margin: 0 0 -20px; } #paneL .pfold .reset { font-size: 12px; } } /* phones: the tab already names the pane, so the collapse-all and reset sit on one slim line under it */
+@media (max-width: 860px) { .pane .foldbar, #paneL .foldbar { margin: 0 0 -12px; min-height: 28px; } #paneL .foldbar.pfold { flex-direction: row; align-items: center; justify-content: flex-end; gap: 14px; margin: 0 0 -20px; } #paneL .pfold .reset { font-size: 12px; } } /* phones: the tab already names the pane, so the collapse-all and reset sit on one slim line under it */
 @media (max-width: 860px) { /* a phone: the folded + a little smaller, its title not moved */
   .pane .field.fold > .label::before { font-size: 8px; margin-right: calc(9px + 5px); }
   .pane .field.fold > .lab::before, .pane .field.fold > .lrow > label:first-child::before { font-size: 8px; margin-right: calc(17px + 5px); } }
@@ -1738,7 +1739,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
     <div class="blk vrow" role="group" aria-label="보는 시점" data-en-aria="Viewpoint">
       <button type="button" class="vopt" id="vIso" data-v="bird"><svg class="ic" data-ic="iso" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"></svg><span data-en="Isometric">아이소메트릭</span></button>
       <button type="button" class="vopt" id="vThird" data-v="third"><svg class="ic" data-ic="orbit" width="32" height="20" viewBox="0 0 32 20" aria-hidden="true"></svg><span data-en="3rd Person">3인칭</span></button>
-      <button type="button" class="vopt" id="vFirst" data-v="first"><svg class="ic" data-ic="eye" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"></svg><span data-en="1st•Zoom">1인칭•확대</span></button>
+      <button type="button" class="vopt" id="vFirst" data-v="first"><svg class="ic" data-ic="eye" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"></svg><span data-en="1st/Zoom">1인칭/확대</span></button>
     </div>
     <div class="blk camblk">
       <div class="cubes" role="group" aria-label="정투상 뷰" data-en-aria="Orthographic views">
@@ -1751,7 +1752,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
       </div>
       <div class="camr">
         <div class="lens" id="lensSeg"><button type="button" class="ll" id="lensDef" title="렌즈 (화각) · 누르면 기본값" data-en-title="Lens (field of view) · press for the default" aria-label="렌즈 기본값" data-en-aria="Default lens"><svg class="ic" data-ic="cam" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"></svg></button><button type="button" id="lensDial" class="dial" title="누를 때마다 16 · 24 · 35 · 50 · 85 · 200mm" data-en-title="Each press: 16 · 24 · 35 · 50 · 85 · 200 mm"><b id="lensVal">35</b><span class="mm">mm</span></button><button type="button" class="ll litbtn" id="lightBtn" title="조명" data-en-title="Light" aria-label="조명 세기" data-en-aria="Light strength"><svg class="ic" data-ic="sun" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"></svg></button></div>
-        <div class="cammid"><button type="button" class="turnbtn" id="btnVR" title="VR로 보기 · 헤드셋(퀘스트 등) 브라우저에서 사람 자리에 그 사람 눈높이로 서 봐요. 컨트롤러 스틱 좌우: 제품 바꾸기, A/X·B/Y: 시점(190cm 남성·휠체어·어린이·내 키) 바꾸기. 손으로: 오른손 집기 다음 제품, 왼손 집기 다음 시점" data-en-title="View in VR · on a headset browser (Quest etc.), stand where the person stands, at their eye height. Stick left/right: change product; A/X, B/Y: change whose eyes (190 cm man, wheelchair user, child, your own). Bare hands: right pinch, next product; left pinch, next eyes"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 7.5h19v9.5h-6l-2-2.7a1.9 1.9 0 0 0-3 0l-2 2.7h-6z"/><circle cx="7.6" cy="12" r="1.7"/><circle cx="16.4" cy="12" r="1.7"/></svg><span data-en="VR">VR</span></button><button type="button" class="turnbtn" id="btnTurn" aria-pressed="false" title="턴테이블 · 저절로 천천히 돌아요" data-en-title="Turntable · turns slowly by itself"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v9"/><path d="M15.6 9.2c2.9.6 4.9 1.8 4.9 3.3 0 2-3.8 3.6-8.5 3.6s-8.5-1.6-8.5-3.6c0-1.5 2-2.7 4.9-3.3"/><path d="M3.5 12.5v2.5c0 2 3.8 3.6 8.5 3.6s8.5-1.6 8.5-3.6v-2.5"/></svg><span data-en="Turntable">턴테이블</span></button><button type="button" class="bgbtn" id="bgBtn" aria-label="배경 색 고르기" data-en-aria="BG colour" title="배경색" data-en-title="Background colour"><i id="bgDot"></i><span data-en="BG">배경</span></button></div>
+        <div class="cammid"><button type="button" class="turnbtn" id="btnVR" title="VR로 보기 · 헤드셋(퀘스트 등) 브라우저에서 사람 자리에 그 사람 눈높이로 서 봐요. 컨트롤러 스틱 좌우: 제품 바꾸기, A/X·B/Y: 시점(190cm 남성·휠체어·어린이·내 키) 바꾸기. 손으로: 오른손 집기 다음 제품, 왼손 집기 다음 시점" data-en-title="View in VR · on a headset browser (Quest etc.), stand where the person stands, at their eye height. Stick left/right: change product; A/X, B/Y: change whose eyes (190 cm man, wheelchair user, child, your own). Bare hands: right pinch, next product; left pinch, next eyes"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 7.5h19v9.5h-6l-2-2.7a1.9 1.9 0 0 0-3 0l-2 2.7h-6z"/><circle cx="7.6" cy="12" r="1.7"/><circle cx="16.4" cy="12" r="1.7"/></svg><span data-en="VR">VR</span></button><button type="button" class="turnbtn" id="btnTurn" aria-pressed="false" title="턴테이블 · 저절로 천천히 돌아요" data-en-title="Turntable · turns slowly by itself"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v9"/><path d="M15.6 9.2c2.9.6 4.9 1.8 4.9 3.3 0 2-3.8 3.6-8.5 3.6s-8.5-1.6-8.5-3.6c0-1.5 2-2.7 4.9-3.3"/><path d="M3.5 12.5v2.5c0 2 3.8 3.6 8.5 3.6s8.5-1.6 8.5-3.6v-2.5"/></svg><span data-en="Spin">회전</span></button><button type="button" class="bgbtn" id="bgBtn" aria-label="배경 색 고르기" data-en-aria="BG colour" title="배경색" data-en-title="Background colour"><i id="bgDot"></i><span data-en="BG">배경</span></button></div>
         <div class="looks" role="group" aria-label="표현 방식" data-en-aria="Look">
           <button type="button" class="look" id="lookWire" data-look="wire"><svg class="ic" data-ic="wire" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"></svg><span data-en="Wire">와이어</span></button>
           <button type="button" class="look" id="lookPen" data-look="pen"><svg class="ic" data-ic="pen" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"></svg><span data-en="Pen">선화</span></button>
