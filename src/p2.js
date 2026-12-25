@@ -281,7 +281,7 @@ const PRESETS = {
   speaker: { name: '블루투스 스피커', en: 'Bluetooth speaker', shape: 'cyl', look: 'speaker', w: 75, d: 75, h: 185, place: 'plinth', face: 'top', ctrl: 185, action: 'press' },
   speakerbox: { name: '블루투스 스피커 큐브', en: 'Bluetooth speaker, cube', shape: 'box', look: 'speaker', w: 100, d: 100, h: 100, place: 'plinth', face: 'top', ctrl: 100, action: 'press' },
   mushroom: { name: '포터블 조명', en: 'Portable lamp', shape: 'box', look: 'mushroom', w: 150, d: 150, h: 170, place: 'plinth', face: 'front', ctrl: 40, action: 'press', noCtrl: true }, // stem 80 + shade 90
-  plinthp: { name: '단상', en: 'Plinth', shape: 'box', w: 400, d: 400, h: 900, place: 'floor', face: 'top', ctrl: 900, action: 'press', prop: true, noCtrl: true, forms: ['box', 'cyl'] },
+  plinthp: { name: '단상', en: 'Plinth', shape: 'box', w: 406, d: 406, h: 914, place: 'floor', face: 'top', ctrl: 900, action: 'press', prop: true, noCtrl: true, forms: ['box', 'cyl'] },
   pouch13: { name: '노트북 파우치 13인치', en: 'Laptop sleeve 13"', shape: 'box', look: 'pouch', w: 335, d: 25, h: 245, place: 'hand', face: 'front', ctrl: 120, action: 'press' },
   pouch16: { name: '노트북 파우치 16인치', en: 'Laptop sleeve 16"', shape: 'box', look: 'pouch', w: 385, d: 28, h: 275, place: 'hand', face: 'front', ctrl: 140, action: 'press' },
   floorlamp: { name: '스탠드 조명', en: 'Floor lamp', shape: 'box', look: 'floorlamp', w: 420, d: 420, h: 1600, place: 'floor', face: 'front', ctrl: 1050, action: 'press', noCtrl: true, noHand: true }, // pull switch under the shade
@@ -663,7 +663,7 @@ const PRESETS = {
   cdMini: { name: '미니 CD (8cm)', en: 'Mini CD (8 cm)', shape: 'box', look: 'media', style: 'mini', w: 80, d: 1.2, h: 80, place: 'hand', face: 'front', ctrl: 0, action: 'press', noCtrl: true },
   vhs: { name: '비디오테이프 (VHS)', en: 'VHS tape', shape: 'box', look: 'media', style: 'vhs', w: 187, d: 103, h: 25, place: 'hand', face: 'top', ctrl: 0, action: 'press', noCtrl: true },
   floppy: { name: '플로피디스크 (3.5인치)', en: 'Floppy disk (3.5")', shape: 'box', look: 'media', style: 'floppy', w: 90, d: 94, h: 3.3, place: 'hand', face: 'top', ctrl: 0, action: 'press', noCtrl: true },
-  projFilm: { name: '영사기', en: 'Film projector', shape: 'box', look: 'filmproj', w: 260, d: 420, h: 400, place: 'table', face: 'top', ctrl: 0, action: 'press', noCtrl: true, noHand: true },
+  projFilm: { name: '영사기', en: 'Film projector', shape: 'box', look: 'filmproj', w: 270, d: 410, h: 440, place: 'table', face: 'top', ctrl: 0, action: 'press', noCtrl: true, noHand: true },
   mgun: { name: '마사지건', en: 'Massage gun', shape: 'box', look: 'mgun', w: 70, d: 175, h: 235, place: 'hand', face: 'front', ctrl: 0, action: 'press', noCtrl: true }, // a percussion massager, ~170 mm long and ~240 mm tall like the common full-size ones
   tbrush: { name: '칫솔', en: 'Toothbrush', shape: 'box', look: 'ebrush', style: 'manual', w: 16, d: 12, h: 190, place: 'hand', face: 'front', ctrl: 95, action: 'press', noCtrl: true }, // a plain manual brush: 190 mm long, an oval handle about 16 x 12 mm
   ebrush: { name: '전동칫솔', en: 'Electric toothbrush', shape: 'box', look: 'ebrush', w: 28, d: 30, h: 245, place: 'hand', face: 'front', ctrl: 110, action: 'press', noCtrl: true },
@@ -816,7 +816,7 @@ const PRESETS = {
   scr100: { name: '프로젝터 스크린 100인치', en: 'Projection screen 100"', shape: 'box', look: 'pscreen', style: 'wall', w: 2374, d: 90, h: 1660, place: 'wall', face: 'front', ctrl: 830, action: 'press', mid: 1570, noCtrl: true, noHand: true },
   scr120: { name: '프로젝터 스크린 120인치', en: 'Projection screen 120"', shape: 'box', look: 'pscreen', style: 'wall', w: 2817, d: 90, h: 1909, place: 'wall', face: 'front', ctrl: 954, action: 'press', mid: 1445, noCtrl: true, noHand: true },
   scrCin: { name: '극장 스크린', en: 'Cinema screen', shape: 'box', look: 'cscreen', style: 'cinema', w: 13000, d: 1500, h: 6600, place: 'floor', face: 'front', ctrl: 3000, action: 'press', noCtrl: true, noHand: true },
-  scrImax: { name: '아이맥스 스크린', en: 'IMAX-format screen', shape: 'box', look: 'cscreen', style: 'imax', w: 31800, d: 2500, h: 23200, place: 'floor', face: 'front', ctrl: 3000, action: 'press', noCtrl: true, noHand: true },
+  scrImax: { name: '아이맥스 스크린', en: 'IMAX-format screen', shape: 'box', look: 'cscreen', style: 'imax', w: 31000, d: 2500, h: 22400, place: 'floor', face: 'front', ctrl: 3000, action: 'press', noCtrl: true, noHand: true },
   scr150: { name: '프로젝터 스크린 150인치', en: 'Projection screen 150"', shape: 'box', look: 'pscreen', style: 'wall', w: 3481, d: 90, h: 2283, place: 'wall', face: 'front', ctrl: 1141, action: 'press', mid: 1260, noCtrl: true, noHand: true },
   scrTri: { name: '프로젝터 스크린 삼각대 80인치', en: 'Tripod projection screen 80"', shape: 'box', look: 'pscreen', style: 'tripod', w: 1931, d: 900, h: 2200, place: 'floor', face: 'front', ctrl: 1100, action: 'press', noCtrl: true, noHand: true },
   vitS: { name: '유리 진열장 (좌대형 소)', en: 'Museum vitrine, plinth S', shape: 'box', look: 'vitrine', style: 'tall', w: 400, d: 400, h: 1500, place: 'floor', face: 'front', ctrl: 750, action: 'press', noCtrl: true, noHand: true },
@@ -1050,6 +1050,9 @@ const PRESETS = {
   petbedR: { name: '반려동물 방석 (원형)', en: 'Round pet bed', shape: 'box', look: 'pethouse', style: 'round', w: 600, d: 600, h: 180, place: 'floor', face: 'front', ctrl: 180, action: 'press', noCtrl: true, noHand: true },
   petbedS: { name: '반려동물 방석 (사각)', en: 'Bolster pet bed', shape: 'box', look: 'pethouse', style: 'rect', w: 800, d: 600, h: 200, place: 'floor', face: 'front', ctrl: 200, action: 'press', noCtrl: true, noHand: true },
   pethouseD: { name: '고양이 숨숨집 (돔)', en: 'Cat dome house', shape: 'box', look: 'pethouse', style: 'dome', w: 420, d: 420, h: 400, place: 'floor', face: 'front', ctrl: 400, action: 'press', noCtrl: true, noHand: true },
+  dogHM: { name: '강아지 집 (모던 협탁형)', en: 'Dog house, modern end table', shape: 'box', look: 'pethouse', style: 'cabinet', w: 610, d: 460, h: 560, place: 'floor', face: 'front', ctrl: 560, action: 'press', noCtrl: true, noHand: true }, // an end table with an arched door, on peg legs
+  dogHP: { name: '강아지 집 (받침형 협탁)', en: 'Dog house, plinth end table', shape: 'box', look: 'pethouse', style: 'cabinetP', w: 700, d: 450, h: 560, place: 'floor', face: 'front', ctrl: 560, action: 'press', noCtrl: true, noHand: true }, // a wider cabinet on a recessed plinth, a name tag
+  dogHT: { name: '강아지 집 (패브릭 텐트)', en: 'Dog house, fabric tent', shape: 'box', look: 'pethouse', style: 'tent', w: 600, d: 700, h: 700, place: 'floor', face: 'front', ctrl: 700, action: 'press', noCtrl: true, noHand: true }, // a gable tent, white padded front, a bolster across the door
   pethouseW: { name: '강아지 집 (나무)', en: 'Wooden dog house', shape: 'box', look: 'pethouse', style: 'wood', w: 700, d: 850, h: 750, place: 'floor', face: 'front', ctrl: 750, action: 'press', noCtrl: true, noHand: true },
   petbowl: { name: '반려동물 밥그릇', en: 'Pet bowl', shape: 'box', look: 'petbowl', style: 'one', w: 160, d: 160, h: 60, place: 'floor', face: 'front', ctrl: 60, action: 'press', noCtrl: true, noHand: true },
   petbowl2: { name: '반려동물 밥그릇 (2구 높이형)', en: 'Raised double pet bowl', shape: 'box', look: 'petbowl', style: 'two', w: 300, d: 150, h: 100, place: 'floor', face: 'front', ctrl: 100, action: 'press', noCtrl: true, noHand: true },
@@ -1190,7 +1193,7 @@ const FAMILIES = {
   pouch: { ko: '노트북 파우치', en: 'Laptop sleeve', sizes: [['pouch13', '13인치', '13"'], ['pouch16', '16인치', '16"']] },
   luggage: { ko: '캐리어', en: 'Suitcase', sizes: [['lug20', '20인치', '20"'], ['lug24', '24인치', '24"'], ['lug26', '26인치', '26"'], ['lug28', '28인치', '28"'], ['lug30', '30인치', '30"']] },
   styler: { ko: '의류관리기', en: 'Clothing care cabinet', sizes: [['stylerS', '3벌', '3 hangers'], ['stylerL', '5벌', '5 hangers']] },
-  projector: { ko: '빔프로젝터', en: 'Projector', sizes: [['projectorR', '원통', 'Drum'], ['projectorB', '큐브', 'Cube'], ['projFilm', '영사기', 'Film projector']] },
+  projector: { ko: '빔프로젝터', en: 'Projector', sizes: [['projectorR', '원통', 'Drum'], ['projectorB', '큐브', 'Cube']] },
   aispeaker: { ko: 'AI 스피커', en: 'Smart speaker', sizes: [['aispeakerM', '미니', 'Mini'], ['aispeakerT', '세로형', 'Tall'], ['aispeakerB', '구형', 'Ball'], ['aispeakerC', '원통 롱', 'Tall cylinder'], ['aispeakerD', '돔형', 'Dome'], ['aispeakerS', '사선 원통', 'Slanted']] },
   sauce: { ko: '편수냄비', en: 'Saucepan', last: 'sauce', sizes: [['sauce16', '16cm', '16 cm'], ['sauce', '18cm', '18 cm'], ['sauce20', '20cm', '20 cm']] },
   cupn: { ko: '컵라면 용기', en: 'Cup noodles', sizes: [['cupnS', '작은컵', 'Small'], ['cupnL', '큰컵', 'Large']] },
@@ -1267,7 +1270,8 @@ const FAMILIES = {
   dogstep: { ko: '강아지 계단·슬로프', en: 'Dog stairs & ramp', sizes: [['dogstairs', '계단', 'Stairs'], ['dogramp', '슬로프', 'Ramp']] },
   syringe: { ko: '주사기', en: 'Syringe', sizes: [['syringe1', '1 mL', '1 mL'], ['syringe3', '3 mL', '3 mL'], ['syringe5', '5 mL', '5 mL'], ['syringe', '10 mL', '10 mL'], ['syringe20', '20 mL', '20 mL'], ['syringe50', '50 mL', '50 mL']] },
   lab: { ko: '실험도구', en: 'Lab glassware', sizes: [['beaker', '비커', 'Beaker'], ['flask', '삼각 플라스크', 'Conical flask'], ['petri', '샬레', 'Petri dish']] },
-  pethouse: { ko: '펫 하우스·방석', en: 'Pet beds & houses', sizes: [['petbedR', '원형 방석', 'Round bed'], ['petbedS', '사각 방석', 'Bolster bed'], ['pethouseD', '고양이 돔', 'Cat dome'], ['pethouseW', '강아지 집', 'Dog house']] },
+  doghouse: { ko: '강아지 집', en: 'Dog house', sizes: [['dogHM', '모던 협탁형', 'Modern end table'], ['dogHP', '받침형 협탁', 'Plinth end table'], ['dogHT', '패브릭 텐트', 'Fabric tent'], ['pethouseW', '나무 집', 'Wooden house']] },
+  pethouse: { ko: '펫 하우스·방석', en: 'Pet beds & houses', sizes: [['petbedR', '원형 방석', 'Round bed'], ['petbedS', '사각 방석', 'Bolster bed'], ['pethouseD', '고양이 돔', 'Cat dome']] },
   petbowl: { ko: '반려동물 밥그릇', en: 'Pet bowl', sizes: [['petbowl', '1구', 'Single'], ['petbowl2', '2구 높이형', 'Raised double']] },
   washer: { ko: '드럼 세탁기·건조기', en: 'Front-load washer & dryer', sizes: [['washer', '드럼 세탁기', 'Front-load'], ['cdryer', '건조기', 'Dryer']] }, // the top loader is its own product
   tub: { ko: '욕조', en: 'Bathtub', sizes: [['bathtub', '사각', 'Rectangular'], ['bathtubJ', '호텔식 월풀', 'Hotel whirlpool'], ['rtub', '원형 월풀', 'Round whirlpool']] },
@@ -1297,7 +1301,6 @@ const FAMILIES = {
   comb: { ko: '빗', en: 'Comb & brush', sizes: [['tailcomb', '꼬리빗', 'Tail comb'], ['roundbrush', '롤빗', 'Round'], ['paddleR', '쿠션 타원', 'Paddle oval'], ['paddleS', '쿠션 사각', 'Paddle square'], ['ventR', '벤트 타원', 'Vent oval'], ['ventS', '벤트 사각', 'Vent square']] },
   hmirror: { ko: '손거울', en: 'Hand mirror', sizes: [['hmirrorR', '원형', 'Round'], ['hmirrorS', '사각', 'Square']] },
   shaver: { ko: '면도기', en: 'Shaver', sizes: [['eshaver', '전기면도기', 'Electric'], ['razor', '수동 면도기', 'Razor']] },
-  camera: { ko: '카메라', en: 'Camera', sizes: [['digicam', '컴팩트 디카', 'Compact'], ['camcorder', '캠코더', 'Camcorder']] },
   instphoto: { ko: '즉석 사진', en: 'Instant photo', sizes: [['instphoto', '미니', 'Mini'], ['instphotoSq', '정사각', 'Square'], ['instphotoW', '와이드', 'Wide']] },
   bathshelf: { ko: '욕실 선반', en: 'Bathroom shelf', sizes: [['bathshelf', '네모형', 'Rectangular'], ['bathshelfC', '세모형 (코너)', 'Corner']] },
   mbed: { ko: '모션베드', en: 'Motion bed', sizes: [['mbed', '1인', 'Single'], ['mbedQ', '2인 일체형', 'Double, one deck'], ['mbed2', '2인 분리형', 'Split twin']] },
@@ -1318,7 +1321,8 @@ const FAMILIES = {
   pbank: { ko: '보조배터리', en: 'Power bank', sizes: [['pbankF', '일반형', 'Slab'], ['pbankP', '직결형', 'Plug-in']] },
   deskphone: { ko: '유선 전화기', en: 'Desk telephone', sizes: [['phoneRot', '다이얼', 'Rotary'], ['phonePush', '버튼식', 'Push-button'], ['phoneLcd', 'LCD 사무용', 'Office LCD']] },
   wboard: { ko: '화이트보드', en: 'Whiteboard', sizes: [['wb60', '60×45', '60 × 45'], ['wb90', '90×60', '90 × 60'], ['wb120', '120×90', '120 × 90'], ['wb180', '180×90', '180 × 90'], ['wbStand', '이동식', 'On a stand']] },
-  pscreen: { ko: '프로젝터 스크린', en: 'Projection screen', sizes: [['scr60', '60인치', '60"'], ['scr80', '80인치', '80"'], ['scr100', '100인치', '100"'], ['scr120', '120인치', '120"'], ['scr150', '150인치', '150"'], ['scrTri', '삼각대 80인치', 'Tripod 80"'], ['scrCin', '극장용', 'Cinema'], ['scrImax', '아이맥스', 'IMAX']] },
+  pscreen: { ko: '프로젝터 스크린', en: 'Projection screen', sizes: [['scr60', '60인치', '60"'], ['scr80', '80인치', '80"'], ['scr100', '100인치', '100"'], ['scr120', '120인치', '120"'], ['scr150', '150인치', '150"'], ['scrTri', '삼각대 80인치', 'Tripod 80"']] },
+  cinscr: { ko: '극장 스크린', en: 'Cinema screen', sizes: [['scrCin', '극장', 'Cinema'], ['scrImax', '아이맥스', 'IMAX']] },
   vitrine: { ko: '유리 진열장', en: 'Museum vitrine', sizes: [['vitS', '좌대 소', 'Plinth S'], ['vitM', '좌대 대', 'Plinth L'], ['vitT', '테이블형', 'Table case']] },
   doorhook: { ko: '문걸이 후크', en: 'Over-door hooks', sizes: [['dhBar', '직선형', 'Bar'], ['dhBall', '원형 볼', 'Ball tips']] },
   sbar: { ko: '사운드바', en: 'Soundbar', sizes: [['sbar', '기본', 'Standard'], ['sbarL', '대형', 'Large']] },
@@ -1430,7 +1434,7 @@ ALIAS.mug = [...(ALIAS.mug || []), '컵', 'cup', '머그']; // a plain 'cup' mea
 const PRESET_GROUPS = [
   [['오브젝트', 'Objects'], ['cube', 'cyl', 'sphere', 'snowman', 'cone', 'trap', 'plate', 'disc', 'plinthp']],
   [['목업', 'Mockups'], ['fam:paper', 'card', 'photocard', 'fam:instphoto', 'fam:brochure', 'clipboard', 'fam:book', 'binder', 'fam:pillow', 'frame', 'aboard', 'signstand', 'banner', 'fam:sign', 'fam:wbanner', 'tube', 'pump', 'cream', 'cushion', 'fam:shadow', 'fam:carton', 'fam:rbox', 'fam:packpouch', 'fam:snackF', 'tocup', 'lipstick', 'spray', 'shopbag', 'fam:vitrine', 'fam:showcase', 'fam:showcaseL']],
-  [['전자제품', 'Electronics'], ['fam:phone', 'fam:fold', 'flip', 'folderph', 'slidephone', 'fam:tablet', 'fam:laptop', 'fam:monitor', 'fam:tv', 'fam:keyboard', 'fam:mouse', 'fam:dialctl', 'fam:pentab', 'armrest', 'pctower', 'fam:printer3d', 'fam:wchgF', 'fam:charger', 'fam:pbank', 'pstation', 'fam:travadp', 'fam:strip', 'fam:usbhub', 'fam:remote', 'fam:gadget', 'fam:aispeaker', 'fam:projector', 'fam:pscreen', 'fam:camera', 'dslr', 'gimbal']],
+  [['전자제품', 'Electronics'], ['fam:phone', 'fam:fold', 'flip', 'folderph', 'slidephone', 'fam:tablet', 'fam:laptop', 'fam:monitor', 'fam:tv', 'fam:keyboard', 'fam:mouse', 'fam:dialctl', 'fam:pentab', 'armrest', 'pctower', 'fam:printer3d', 'fam:wchgF', 'fam:charger', 'fam:pbank', 'pstation', 'fam:travadp', 'fam:strip', 'fam:usbhub', 'fam:remote', 'fam:gadget', 'fam:aispeaker', 'projFilm', 'fam:projector', 'fam:pscreen', 'fam:cinscr', 'digicam', 'camcorder', 'dslr', 'gimbal']],
   [['게임·음악', 'Play'], ['retropc', 'gameboy', 'gameswitch', 'fam:pianoF', 'fam:guitarF', 'fam:bowF', 'fam:windF', 'drums', 'fam:micH', 'fam:dmic', 'fam:djF', 'turntable', 'fam:cdplayer', 'fam:cdmedia', 'fam:oldmedia', 'fam:speaker', 'fam:hifi', 'fam:sbar', 'radio', 'walkie', 'fam:deskphone', 'lightstick']],
   [['생활 제품', 'Appliances'], ['fam:air', 'humidifier', 'dehum', 'fam:heater', 'fam:robot', 'fam:stickvac', 'fam:washer', 'washerT', 'fam:iron', 'fam:safe', 'fridge', 'fam:styler', 'fam:dryrack', 'ironbd', 'standac', 'wallac', 'winac', 'fam:efan', 'fam:hhfan', 'bugzap', 'fam:eblF', 'fam:fireF']],
   [['식기·음료', 'Tableware'], ['tumbler', 'fam:qtumb', 'beer', 'wine', 'fam:beercan', 'pet', 'fam:waterF', 'fam:mugs', 'glass', 'fam:dglass', 'fam:cakedome', 'dish', 'bowl', 'fam:cutl', 'fam:cupn', 'fam:pcupF', 'jar', 'fam:lockbox', 'mealtray', 'lunchbox3']],
@@ -1449,7 +1453,7 @@ const PRESET_GROUPS = [
   [['아웃도어', 'Outdoor'], ['patio', 'sunbed', 'campchair', 'tent', 'fam:sbagF', 'fam:bbq', 'fam:benchF', 'fam:awning', 'fam:pubbin', 'fam:binchute', 'fam:tbag', 'fam:streetbin', 'fam:wheelie', 'fam:umb', 'fam:ustand', 'fam:ladder', 'fam:broom', 'fam:mower', 'fam:shovel']],
   [['탈것·이동', 'Transport'], ['fam:bike', 'kick', 'fam:motoF', 'jetski', 'yacht', 'skateboard', 'hoverboard', 'ski', 'fam:sledF', 'fam:stroller', 'fam:carseat', 'fam:trunkF', 'swheel', 'fam:plane', 'theatre']],
   [['스포츠', 'Sports'], ['fam:sSoccer', 'fam:sBasket', 'fam:sTennis', 'fam:sBadm', 'fam:sPing', 'fam:sGolf', 'fam:sBowl', 'fam:sHockey', 'fam:sBox', 'track', 'fam:sBase', 'fam:cheer', 'yogamat', 'fam:pilates', 'fam:froll', 'climb', 'jumprope', 'fam:hula', 'trekpole', 'fam:dbell', 'treadmill', 'stepmill', 'spinbike', 'pullup', 'fam:wbench', 'mgym', 'hack', 'mgun', 'barre', 'vault', 'hjump', 'pslide', 'fam:tramp', 'fam:archery', 'fam:shoot', 'fishrod', 'fam:swimring', 'fam:pool', 'fam:diveF', 'mpodium']],
-  [['펫', 'Pets'], ['petcarrier', 'fam:pethouse', 'fam:petbowl', 'kibble', 'fam:cattower', 'fam:scratch', 'fam:litter', 'fam:cratew', 'feeder', 'petfount', 'fam:hamster', 'fam:birdcage', 'fam:dogstep', 'fam:fishtank']],
+  [['펫', 'Pets'], ['petcarrier', 'fam:pethouse', 'fam:doghouse', 'fam:petbowl', 'kibble', 'fam:cattower', 'fam:scratch', 'fam:litter', 'fam:cratew', 'feeder', 'petfount', 'fam:hamster', 'fam:birdcage', 'fam:dogstep', 'fam:fishtank']],
 ];
 /* ring sizes (Korean 호 = Japanese 号): inner diameter 13.0 mm at size 1, +1/3 mm per size */
 const ringD = (n) => 13 + (n - 1) / 3;

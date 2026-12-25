@@ -637,3 +637,42 @@ function wchgGeo(group, W, D, H) {
 }
 NEWK.add('wchg'); NEWGEO.wchg = wchgGeo;
 DETAIL.wchg = [{ k: 'phone', ko: '폰 올리기', en: 'Phone on it', opts: [['on', '보이기', 'Show'], ['off', '숨기기', 'Hide']], def: 'on' }, MAT_ROW, { ...FRAME_ROW('alu'), show: () => S.style === 'round' }];
+/* modern dog houses: an end-table cabinet with an arched door (on wooden peg legs, or on a recessed plinth with a little name tag), or a fabric gable tent with a white front and a bolster in front */
+function dogCabGeo(group, W, D, H) {
+  const own = meshIn(group), cz = -D / 2, legs = S.style === 'cabinet', body = mats.foam, fm = frameMat(TOP_MAT.wood), t = 0.018, cream = new THREE.MeshStandardMaterial({ color: 0xf1ebe0, roughness: 0.98 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x2a2724, roughness: 0.8 }), lh = legs ? 0.06 : 0.025, y0 = lh, ih = H - y0 - 2 * t, top = H - t;
+  if (legs) { for (const sx of [-1, 1]) for (const sz of [-1, 1]) own(new THREE.CylinderGeometry(0.019, 0.015, lh + 0.002, 16).translate(sx * (W / 2 - 0.05), lh / 2, cz + sz * (D / 2 - 0.05)), fm); } // the tapered peg legs
+  else own(new THREE.BoxGeometry(W - 0.04, lh + 0.002, D - 0.05).translate(0, lh / 2, cz - 0.005), dark); // the recessed plinth
+  own(new RoundedBoxGeometry(W, t, D, 2, 0.003).translate(0, y0 + t / 2, cz), body); // the bottom
+  for (const sx of [-1, 1]) own(new RoundedBoxGeometry(t, ih + 0.002, D, 2, 0.003).translate(sx * (W / 2 - t / 2), y0 + t + ih / 2, cz), body); // the sides
+  own(new THREE.BoxGeometry(W - 2 * t, ih + 0.002, t).translate(0, y0 + t + ih / 2, -D + t / 2), body); // the back
+  own(new RoundedBoxGeometry(W + 0.004, t, D + 0.004, 2, 0.004).translate(0, top + t / 2, cz), body); // the top, a hair proud
+  own(new THREE.BoxGeometry(W - 0.01, 0.0015, 0.001).translate(0, top - 0.0008, 0.0012), dark); // the shadow line under the top
+  const dx = legs ? -W * 0.2 : 0, dw = Math.min(W * 0.34, ih * 0.62) / 2, dh = ih * 0.72, fz = -0.004; // the arched door's centre, half width, height
+  const fs = new THREE.Shape(); fs.moveTo(-W / 2 + t, 0); fs.lineTo(W / 2 - t, 0); fs.lineTo(W / 2 - t, ih); fs.lineTo(-W / 2 + t, ih); fs.closePath();
+  const hole = new THREE.Path(); hole.moveTo(dx - dw, 0); hole.lineTo(dx + dw, 0); hole.lineTo(dx + dw, dh - dw); hole.absarc(dx, dh - dw, dw, 0, Math.PI, false); hole.closePath(); fs.holes.push(hole);
+  own(new THREE.ExtrudeGeometry(fs, { depth: t, bevelEnabled: false, curveSegments: 32 }).translate(0, y0 + t, fz - t + 0.002), body); // the front panel with the door cut out
+  { const g = new THREE.Shape(); g.moveTo(dx - dw - 0.003, 0); g.lineTo(dx + dw + 0.003, 0); g.lineTo(dx + dw + 0.003, dh - dw); g.absarc(dx, dh - dw, dw + 0.003, 0, Math.PI, false); g.closePath(); const h2 = new THREE.Path(); h2.moveTo(dx - dw, 0); h2.lineTo(dx + dw, 0); h2.lineTo(dx + dw, dh - dw); h2.absarc(dx, dh - dw, dw, 0, Math.PI, false); h2.closePath(); g.holes.push(h2);
+    own(new THREE.ExtrudeGeometry(g, { depth: t - 0.002, bevelEnabled: false, curveSegments: 32 }).translate(0, y0 + t, fz - t + 0.003), dark); } // the door's dark inner edge
+  own(new RoundedBoxGeometry(W - 2 * t - 0.01, 0.045, D - 2 * t - 0.02, 3, 0.02).translate(0, y0 + t + 0.0225, cz - 0.004), cream); // the fluffy cushion inside
+  for (let k = 0; k < 7; k++) own(new THREE.SphereGeometry(0.03, 10, 8).scale(1.4, 0.45, 1).translate(-W * 0.32 + k * W * 0.105, y0 + t + 0.045, cz + Math.sin(k * 2.1) * D * 0.12), cream); // its fur tufts
+  if (!legs) { own(new RoundedBoxGeometry(0.035, 0.11, 0.008, 2, 0.002).translate(-W / 2 + 0.09, y0 + t + ih * 0.66, fz + 0.004), TOP_MAT.wood); own(new THREE.CylinderGeometry(0.0025, 0.0025, 0.006, 8).rotateX(Math.PI / 2).translate(-W / 2 + 0.09, y0 + t + ih * 0.66 + 0.045, fz + 0.009), dark); } // the hanging name tag and its pin
+  group.userData.petSpot = new V3(dx, y0 + t + 0.045, cz);
+}
+const ginghamTex = () => texOnce('gingham', 256, 256, (c, w, h) => { c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h); const n = 8, s = w / n; c.fillStyle = 'rgba(120,110,95,0.35)'; for (let i = 0; i < n; i += 2) { c.fillRect(i * s, 0, s, h); c.fillRect(0, i * s, w, s); } });
+function dogTentGeo(group, W, D, H) {
+  const own = meshIn(group), cz0 = 0, hd = D * 0.78, cz = -D + hd / 2, hw = W / 2, hwall = H * 0.56, ft = 0.035;
+  const fab = mats.foam.clone(); const gt = ginghamTex().clone(); gt.wrapS = gt.wrapT = THREE.RepeatWrapping; gt.repeat.set(W / 0.12, H / 0.12); gt.needsUpdate = true; fab.map = gt; fab.roughness = Math.max(0.85, fab.roughness ?? 0.9);
+  const white = new THREE.MeshStandardMaterial({ color: 0xf7f5f0, roughness: 0.9 }), navy = new THREE.MeshStandardMaterial({ color: 0x24324f, roughness: 0.9 });
+  own(new RoundedBoxGeometry(W, 0.02, hd, 2, 0.008).translate(0, 0.01, cz), navy); // the waterproof base
+  const gable = (hole) => { const s = new THREE.Shape(); s.moveTo(-hw, 0); s.lineTo(hw, 0); s.lineTo(hw, hwall); s.lineTo(0, H); s.lineTo(-hw, hwall); s.closePath(); if (hole) { const dw = W * 0.3, dh = H * 0.62, p = new THREE.Path(); p.moveTo(-dw, 0); p.lineTo(dw, 0); p.lineTo(dw, dh - dw); p.absarc(0, dh - dw, dw, 0, Math.PI, false); p.closePath(); s.holes.push(p); } return s; };
+  own(new THREE.ExtrudeGeometry(gable(true), { depth: ft - 0.008, bevelEnabled: true, bevelSize: 0.004, bevelThickness: 0.004, bevelSegments: 3, curveSegments: 32 }).translate(0, 0.02, -D + hd - ft + 0.004), white); // the padded white front with its arched door
+  own(new THREE.ExtrudeGeometry(gable(false), { depth: 0.012, bevelEnabled: false }).translate(0, 0.02, -D), fab); // the back
+  for (const sx of [-1, 1]) own(new THREE.BoxGeometry(0.012, hwall, hd - ft).translate(sx * (hw - 0.006), 0.02 + hwall / 2, -D + (hd - ft) / 2), fab); // the side walls
+  const dx = hw, dy = H - hwall, L = Math.hypot(dx, dy) + 0.012, a = Math.atan2(dy, dx);
+  for (const sx of [-1, 1]) { const g = new THREE.BoxGeometry(L, 0.014, hd + 0.004); g.translate(sx * L / 2, 0, 0); g.rotateZ(-sx * a); g.translate(0, 0.02 + H - 0.004, cz); own(g, fab); } // the roof's two slopes
+  { const lb = new THREE.Shape(); lb.moveTo(-0.02, -0.008); lb.lineTo(0.02, -0.008); lb.lineTo(0.02, 0.008); lb.lineTo(-0.02, 0.008); lb.closePath(); own(new THREE.ExtrudeGeometry(lb, { depth: 0.002, bevelEnabled: false }).translate(0, 0.02 + hwall + (H - hwall) * 0.45, -D + hd + 0.0005), navy); } // the little woven label
+  own(new RoundedBoxGeometry(W - 0.04, 0.05, hd - ft - 0.02, 3, 0.022).translate(0, 0.02 + 0.025, -D + (hd - ft) / 2 + 0.005), fab); // the quilted mattress inside
+  const br = Math.min(0.075, (D - hd) * 0.55), bl = W * 0.92; own(new THREE.CapsuleGeometry(br, bl - 2 * br, 8, 24).rotateZ(Math.PI / 2).translate(0, br, -D + hd + br * 0.85), fab); // the bolster lying across the doorway
+  group.userData.petSpot = new V3(0, 0.07, cz);
+}

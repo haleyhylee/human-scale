@@ -1861,6 +1861,8 @@ Object.assign(NEWGEO, { planeF: planeFGeo, theatre: theatreGeo });
 for (const k of ['crib', 'plane', 'planeF', 'theatre']) NEWK.add(k); // their own option rows
 /* pet beds and houses: a round donut cushion, a square bolster bed (low at the front to step in), a soft dome house with a round door for a cat, a wooden dog house with a gable roof and an arched door. The door and the open side face the front (+z) */
 function pethouseGeo(group, W, D, H) {
+  if (S.style === 'cabinet' || S.style === 'cabinetP') return dogCabGeo(group, W, D, H);
+  if (S.style === 'tent') return dogTentGeo(group, W, D, H);
   const own = meshIn(group), V = V3, cz = -D / 2, st = S.style || 'round', main = mats.foam.color.getHex(), cream = 0xeee6d8;
   const soft = (sdf, col, lo, hi) => { const g = sdfMesh(sdf, col, lo, hi, Math.max(W, D, H) / (st === "dome" ? 140 : 100)); g.translate(0, 0, cz); own(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: Math.max(0.6, mats.foam.roughness ?? 0.95), metalness: Math.min(0.2, mats.foam.metalness ?? 0), map: mats.foam.map || null, normalMap: mats.foam.normalMap || null })); }; // the fabric follows the picked material's texture and sheen
   if (st === 'round') {
@@ -1908,7 +1910,7 @@ function pethouseGeo(group, W, D, H) {
   { const pad = new RoundedBoxGeometry(W - 2 * t - 0.02, 0.03, D - 2 * t - 0.02, 2, 0.012); pad.translate(0, fh + 0.015, cz); own(pad, new THREE.MeshStandardMaterial({ color: cream, roughness: 0.95 })); } // a cushion inside
   group.userData.petSpot = new V(0, fh + 0.03, cz);
 }
-NEWK.add('pethouse'); NEWGEO.pethouse = pethouseGeo; DETAIL.pethouse = [];
+NEWK.add('pethouse'); NEWGEO.pethouse = pethouseGeo; DETAIL.pethouse = [{ ...MAT_ROW, show: () => ['cabinet', 'cabinetP', 'tent', 'wood'].includes(S.style) }, { ...FRAME_ROW('wood'), show: () => S.style === 'cabinet' }];
 
 /* ---------- cutlery: spoon, fork, table knife, chopsticks (held), and a restaurant place setting ---------- */
 /* a piece laid out along +y from its butt (y = 0) to its tip (y = L), its width along x, its face (the bowl's hollow, the fork's curve) toward +z */
