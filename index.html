@@ -1571,7 +1571,7 @@ body:has(.tippop:not([hidden])) .coach { visibility: hidden; } /* no tip over th
 #paneL .foldbar { margin: -36px 0 8px; } #paneL .foldbar.pfold { flex-direction: column; align-items: flex-end; gap: 4px; margin-bottom: -16px; } #paneL .pfold .reset { font-size: 11.5px; padding: 0 2px; }
 .pane .foldall { display: inline-flex; align-items: center; justify-content: center; gap: 3px; height: 30px; padding: 0 2px 0 6px; border: 0; background: none; color: var(--ink); cursor: pointer; } /* as the product picker's collapse-all: the words and two chevrons */
 .pane .foldbar .srclink { margin-right: auto; align-self: center; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 11.5px var(--font-body); color: color-mix(in srgb, var(--muted, #8a8d92) 50%, transparent); text-decoration: underline; text-underline-offset: 2px; } /* the real product the size comes from: just the site's name, opens the page */
-.pane .foldbar .srclink:hover { color: var(--ink); }
+.pane .foldbar .srclink:hover { color: var(--ink); } @media (min-width: 861px) { .pane .foldbar { flex-wrap: wrap; } .pane .foldbar .srclink { order: 5; flex: 0 0 100%; max-width: 100%; margin: 2px 0 0; text-align: right; } #paneL .foldbar.pfold .srclink { flex: none; align-self: flex-end; } } /* desktop: the bar sits level with the pane title, so the link goes on its own line under the buttons, right-aligned, clear of the title */
 .pane .foldall:hover { color: #000; } .pane .foldall .gtl { font: 500 12px var(--font-body); white-space: nowrap; }
 .pane .field > .ftl { cursor: pointer; user-select: none; }
 .pane .field.fold > :not(.ftl):not(.foldbar) { display: none !important; }
@@ -2341,12 +2341,14 @@ const STD_SRC_P = { ko: {
   child: ['교육부 학생건강검사 표본통계(2025) 초1 남녀 평균', 'Ministry of Education student health exam sample (2025), 1st grade, boys and girls'],
   teen: ['교육부 학생건강검사 표본통계(2025) 중1 남녀 평균', 'Ministry of Education student health exam sample (2025), middle-school 1st year, boys and girls'],
   elderF: ['Size Korea 8차 고령자 조사(70~84세) 평균', 'Size Korea 8th survey of older people (70-84) averages'],
-  elderM: ['Size Korea 8차 고령자 조사(70~84세) 평균', 'Size Korea 8th survey of older people (70-84) averages'] } };
+  elderM: ['Size Korea 8차 고령자 조사(70~84세) 평균', 'Size Korea 8th survey of older people (70-84) averages'],
+  short: ['질병관리청 건강정보: 연골무형성증 성인 평균 키 남 130·여 120cm (체중은 추정)', 'KDCA health information: adult height with achondroplasia about 130 cm (men) and 120 cm (women); weight estimated'],
+  wheel: ['국가기술표준원 2024 휠체어 사용 척수손상 장애인 조사는 앉은키(남 83.6·여 76.5cm)만 공개해 키는 추정', 'KATS 2024 survey of wheelchair users with spinal cord injury publishes sitting height only (men 83.6, women 76.5 cm); stature estimated'] } };
 /* the page each set (and each Korean person outside the adult survey) is taken from, for the small source link in the person pane */
-const STD_URL = { ko: 'https://sizekorea.kr/', intl: 'https://ncdrisc.org/', us: 'https://www.cdc.gov/nchs/data/series/sr_03/sr03-046-508.pdf', eu: 'https://ncdrisc.org/', jp: 'https://www.mhlw.go.jp/bunya/kenkou/kenkou_eiyou_chousa.html', cn: 'http://www.nhc.gov.cn/' };
-const STD_URL_P = { ko: { child: 'https://view.asiae.co.kr/article/2026042817034971129', teen: 'https://view.asiae.co.kr/article/2026042817034971129' } };
+const STD_URL = { ko: 'https://sizekorea.kr/', intl: 'https://ncdrisc.org/', us: 'https://www.cdc.gov/nchs/data/series/sr_03/sr03-046-508.pdf', eu: 'https://ncdrisc.org/', jp: 'https://www.mhlw.go.jp/bunya/kenkou/kenkou_eiyou_chousa.html', cn: 'https://www.xinhuanet.com/politics/2020-12/23/c_1126896810.htm' };
+const STD_URL_P = { ko: { child: 'https://view.asiae.co.kr/article/2026042817034971129', teen: 'https://view.asiae.co.kr/article/2026042817034971129', short: 'https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=5415', wheel: 'https://www.newsis.com/view/NISX20250417_0003142870' } };
 /* which people in each set are not taken from the source but estimated (no matching age group, or no data for that body): the source line says so */
-const STD_EST = { ko: ['wheel', 'short'], intl: ['teen', 'child', 'elderF', 'elderM', 'wheel', 'short'], us: ['teen', 'child', 'wheel', 'short'], cn: ['teen', 'child', 'elderF', 'elderM', 'wheel', 'short'], jp: ['wheel', 'short'], eu: Object.keys(PERSONAS) };
+const STD_EST = { ko: ['wheel'], intl: ['teen', 'child', 'elderF', 'elderM', 'wheel', 'short'], us: ['teen', 'child', 'wheel', 'short'], cn: ['teen', 'child', 'elderF', 'elderM', 'wheel', 'short'], jp: ['wheel', 'short'], eu: Object.keys(PERSONAS) };
 let STD = (() => { try { const v = localStorage.getItem('hs.std'); if (STDS[v]) return v; } catch {} return LANG === 'ko' ? 'ko' : 'intl'; })(); // Korean in Korean, the international average otherwise, until one is picked
 const applyStd = () => { for (const [k, [h, bmi]] of Object.entries(STDS[STD])) { PERSONAS[k].h = h; PERSONAS[k].bmi = bmi; } };
 applyStd();
@@ -2433,7 +2435,7 @@ const PRESETS = {
   sojuG: { name: '소주잔', en: 'Soju glass', shape: 'box', look: 'dglass', style: 'soju', w: 50, d: 50, h: 60, place: 'hand', face: 'front', ctrl: 30, action: 'press', noCtrl: true }, // about 50 ml
   beerG: { name: '맥주잔', en: 'Beer glass', shape: 'box', look: 'dglass', style: 'beer', w: 80, d: 80, h: 150, place: 'hand', face: 'front', ctrl: 60, action: 'press', noCtrl: true }, // about 500 ml
   keyfob: { name: '자동차 스마트키', en: 'Car key fob', shape: 'box', look: 'gadget', style: 'fob', w: 32, d: 14, h: 80, place: 'hand', face: 'front', ctrl: 40, action: 'press', noCtrl: true },
-  usbstick: { name: 'USB 메모리', en: 'USB flash drive', shape: 'box', look: 'gadget', style: 'usb', w: 18, d: 8, h: 55, place: 'hand', face: 'front', ctrl: 20, action: 'press', noCtrl: true },
+  usbstick: { name: 'USB 메모리', en: 'USB flash drive', shape: 'box', look: 'gadget', style: 'usb', w: 13, d: 7, h: 42, place: 'hand', face: 'front', ctrl: 20, action: 'press', noCtrl: true },
   trackertag: { name: '분실방지 태그', en: 'Tracker tag', shape: 'box', look: 'gadget', style: 'tag', w: 32, d: 8, h: 40, place: 'hand', face: 'front', ctrl: 16, action: 'press', noCtrl: true },
   lighterC: { name: '점화기 (롱라이터)', en: 'Candle lighter', shape: 'box', look: 'smoke', style: 'candle', w: 17, d: 36, h: 270, place: 'hand', face: 'front', ctrl: 60, action: 'press', noCtrl: true }, // a long-reach lighter: a pistol grip, the index finger on its trigger, a steel wand
   lighter: { name: '일회용 라이터', en: 'Disposable lighter', shape: 'box', look: 'smoke', style: 'lighter', w: 25, d: 12, h: 80, place: 'hand', face: 'front', ctrl: 75, action: 'press', noCtrl: true },
