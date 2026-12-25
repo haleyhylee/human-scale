@@ -57,8 +57,10 @@ DETAIL.cast = [{ k: 'sling', ko: '팔걸이(목에 걸기)', en: 'Arm sling', op
 
 /* a syringe: a clear barrel with printed graduations, a finger flange, the plunger rod and its thumb pad, a needle hub and a capped needle */
 const syringeLay = (W, D, H) => { const b = Math.max(0.008, Math.min(W, D) * 0.64 + 0.002); return { hw: b, hd: b, hc: H * 0.6 }; }; // the fist round the barrel above the flange, as thick as the barrel // the fist round the barrel above the flange
+const SYR_KDS = Object.fromEntries(Object.entries({ syringe1: [6.4, 84.7, 94.8], syringe3: [10.8, 65.1, 74.9], syringe5: [13.7, 73.8, 87], syringe: [17.3, 85.3, 98.5], syringe20: [21.55, 102.4, 115.1], syringe50: [30.9, 120.3, 150] }).map(([k, [od, cyl, tot]]) => [k, { od, cyl, tot, H: tot - cyl + cyl * 0.3 + cyl + 8 + cyl * 0.3 }])); // outside diameter, barrel length, assembled length (plunger in), mm; H as modelled: plunger drawn back 30 %, hub 8 mm, needle cap 30 % of the barrel
 function syringeGeo(group, W, D, H) {
-  const own = meshIn(group), cz = -D / 2, r = Math.min(W, D) * 0.32, bL = H * 0.5, b0 = H * 0.28; // the barrel from b0 up
+  const sp = SYR_KDS[S.pkey], k = sp ? H / sp.H : 1; // a real syringe's barrel (KD Scientific datasheet): the barrel's length, the plunger drawn back a third, a needle cap on top
+  const own = meshIn(group), cz = -D / 2, r = Math.min(W, D) * 0.32, bL = sp ? (sp.cyl / 1000) * k : H * 0.5, b0 = sp ? ((sp.tot - sp.cyl + sp.cyl * 0.3) / 1000) * k : H * 0.28; // the barrel from b0 up
   own(new THREE.CylinderGeometry(r, r, bL, 24, 1, true).translate(0, b0 + bL / 2, cz), new THREE.MeshPhysicalMaterial({ color: 0xf2f7fa, roughness: 0.05, transmission: 0.8, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false }));
   own(new THREE.CylinderGeometry(r * 0.9, r * 0.9, bL * 0.45, 20).translate(0, b0 + bL * 0.75, cz), new THREE.MeshStandardMaterial({ color: 0xbfe3f2, roughness: 0.2, transparent: true, opacity: 0.6 })); // the dose in it
   for (let i = 0; i < 9; i++) own(new THREE.CylinderGeometry(r + 0.0003, r + 0.0003, 0.0006, 24, 1, true, -0.7, 1.4).translate(0, b0 + bL * (0.12 + i * 0.1), cz), darkM()); // graduations
