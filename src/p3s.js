@@ -357,24 +357,48 @@ function bigCaseGeo(group, W, D, H) {
 }
 function showcaseGeo(group, W, D, H) {
   if (S.style === 'multideck' || S.style === 'reachin' || S.style === 'island') return bigCaseGeo(group, W, D, H);
-  const own = meshIn(group), meat = S.style === 'meat', cz = -D / 2, bh = Math.min(0.85, H * 0.6), gh = H - bh, steel = steelM(), gl = new THREE.MeshPhysicalMaterial({ color: 0xf2f7f8, roughness: 0.02, transparent: true, opacity: 0.16, clearcoat: 1, depthWrite: false, side: THREE.DoubleSide });
-  kit(group, mats.foam).box(W, bh - 0.1, D, 0, 0.1 + (bh - 0.1) / 2, cz, 0, 0.004); own(new THREE.BoxGeometry(W - 0.04, 0.1, D - 0.06).translate(0, 0.05, cz + 0.01), new THREE.MeshStandardMaterial({ color: 0x222326, roughness: 0.8 })); // the base, its kick plinth
-  own(new THREE.BoxGeometry(W, 0.02, D).translate(0, bh + 0.01, cz), steel); // the deck
-  for (const s of [-1, 1]) own(new THREE.BoxGeometry(0.03, gh, D).translate(s * (W / 2 - 0.015), bh + gh / 2, cz), mats.foam); // the end panels
-  const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.quadraticCurveTo(0.04, gh * 0.85, D * 0.45, gh); // the glass curve in side view, from the front edge up and back
-  const curve = new THREE.QuadraticBezierCurve(new THREE.Vector2(0, 0), new THREE.Vector2(0.03, gh * 0.85), new THREE.Vector2(D * 0.42, gh)), pts = curve.getPoints(14), pos = [], idx = [];
-  pts.forEach((p, i) => { for (const sx of [-1, 1]) pos.push(sx * (W / 2 - 0.03), bh + 0.02 + p.y * (gh - 0.04) / gh, -p.x); if (i) { const b = (i - 1) * 2; idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); } });
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); own(g, gl); // the curved front glass
-  own(new THREE.BoxGeometry(W - 0.06, 0.012, D * 0.58).translate(0, H - 0.006, cz - D * 0.21 + 0.0), gl); // the top glass
-  own(new THREE.BoxGeometry(W - 0.06, gh - 0.04, 0.008).translate(0, bh + gh / 2, -D + 0.006), gl); // the sliding doors at the back
-  const lit = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff3dc, emissiveIntensity: 0.9 }); own(new THREE.BoxGeometry(W - 0.08, 0.008, 0.02).translate(0, H - 0.02, cz - D * 0.2), lit);
-  const tray = new THREE.MeshStandardMaterial({ color: meat ? 0xb0b6bb : 0xc49a62, roughness: 0.6, metalness: meat ? 0.5 : 0 }), food = new THREE.MeshStandardMaterial({ color: meat ? 0xb3383b : 0xcf9a4d, roughness: 0.75 });
-  const levels = meat ? [bh + 0.02] : [bh + 0.02, bh + gh * 0.42], nt = Math.max(2, Math.round(W / 0.45));
-  levels.forEach((y, li) => { const depth = li ? D * 0.42 : D * 0.8, zc = li ? -D * 0.6 : -D * 0.5; if (li) own(new THREE.BoxGeometry(W - 0.06, 0.008, depth).translate(0, y - 0.004, zc), gl); // the glass shelf, its ends in the end panels
-    for (let i = 0; i < nt; i++) { const x = -W / 2 + 0.05 + (i + 0.5) * (W - 0.1) / nt, tw = (W - 0.1) / nt - 0.025; own(new THREE.BoxGeometry(tw, 0.012, depth * 0.85).translate(x, y + 0.006, zc), tray);
-      for (let j = 0; j < 3; j++) for (let q = 0; q < 2; q++) own(meat ? new THREE.BoxGeometry(tw * 0.42, 0.025, depth * 0.85 / 3 - 0.02).translate(x + (q - 0.5) * tw * 0.48, y + 0.025, zc + (j - 1) * depth * 0.85 / 3) : new THREE.SphereGeometry(Math.min(tw, depth) * 0.12, 12, 8).scale(1, 0.6, 1).translate(x + (q - 0.5) * tw * 0.48, y + 0.025, zc + (j - 1) * depth * 0.85 / 3), food); } });
+  const own = meshIn(group), meat = S.style === 'meat', sq = dv('form') === 'square', cz = -D / 2, bh = Math.min(0.85, H * 0.6), gh = H - bh, fm = frameMatOf(dv('fmat'), mats.foam), gt = 0.006, y0 = bh + 0.02, yt = H - 0.03, zb = -D + 0.03,
+    gl = new THREE.MeshPhysicalMaterial({ color: 0xf2f7f8, roughness: 0.02, transparent: true, opacity: 0.16, clearcoat: 1, depthWrite: false, side: THREE.DoubleSide }), edge = new THREE.MeshStandardMaterial({ color: 0x9cc4bd, roughness: 0.15, transparent: true, opacity: 0.75 });
+  kit(group, mats.foam).box(W, bh - 0.1, D, 0, 0.1 + (bh - 0.1) / 2, cz, 0, 0.004); own(new THREE.BoxGeometry(W - 0.04, 0.1, D - 0.06).translate(0, 0.05, cz + 0.01 - 0.02), new THREE.MeshStandardMaterial({ color: 0x222326, roughness: 0.8 })); // the base, its kick plinth
+  own(new THREE.BoxGeometry(W - 0.12, 0.09, 0.004).translate(0, 0.17, 0.001), new THREE.MeshStandardMaterial({ color: 0x2b2c2f, roughness: 0.7 })); for (let i = 0; i < 4; i++) own(new THREE.BoxGeometry(W - 0.16, 0.006, 0.004).translate(0, 0.14 + i * 0.02, 0.004), fm); // the condenser's louvred grille
+  own(new RoundedBoxGeometry(W, 0.02, D, 2, 0.004).translate(0, bh + 0.01, cz), fm); // the deck
+  // the glass's outline from the side: straight up and square over the top, or one bent sheet curving back into it
+  const zf = -0.012, side = [];
+  if (sq) side.push([zf, y0], [zf, yt]);
+  else { const c = new THREE.CubicBezierCurve(new THREE.Vector2(zf, y0), new THREE.Vector2(zf - 0.01, y0 + (yt - y0) * 0.62), new THREE.Vector2(-D * 0.1, yt), new THREE.Vector2(-D * 0.42, yt)); for (const p of c.getPoints(28)) side.push([p.x, p.y]); }
+  const gw = W - 0.012, skin = (pts) => { const pos = [], idx = []; pts.forEach(([z, y], i) => { for (const sx of [-1, 1]) pos.push(sx * gw / 2, y, z); if (i) { const b = (i - 1) * 2; idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); } }); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; };
+  own(skin(side), gl); // the front glass
+  const zt = side[side.length - 1][0]; own(new THREE.BoxGeometry(gw, gt, zt - zb).translate(0, yt + (sq ? gt / 2 : -gt / 2), (zt + zb) / 2), sq ? gl : fm); // the top: glass on the square one, a slim canopy behind the bent glass on the round one
+  { const sh = new THREE.Shape(); sh.moveTo(zb, y0); for (const [z, y] of side) sh.lineTo(z, y); sh.lineTo(zb, yt); sh.closePath(); const g = new THREE.ShapeGeometry(sh).rotateY(-Math.PI / 2); for (const s of [-1, 1]) own(g.clone().translate(s * gw / 2, 0, 0), gl); } // the ends: clear glass cut to the same outline, no solid panels
+  const rod = (a, b, r, mt) => own(cylAt(new V3(...a), new V3(...b), r, r, 10), mt);
+  for (const s of [-1, 1]) { const x = s * gw / 2; for (let i = 1; i < side.length; i++) rod([x, side[i - 1][1], side[i - 1][0]], [x, side[i][1], side[i][0]], 0.0028, edge); // the polished edge where the front meets each end
+    if (sq) rod([x, yt, zt], [x, yt, zb], 0.0028, edge);
+    own(new RoundedBoxGeometry(0.022, H - y0, 0.022, 2, 0.003).translate(s * (W / 2 - 0.013), y0 + (H - y0) / 2, zb - 0.013), fm); } // the back posts that carry the top and the shelves
+  if (sq) rod([-gw / 2, yt, zt], [gw / 2, yt, zt], 0.0028, edge);
+  own(new RoundedBoxGeometry(W - 0.004, 0.028, 0.03, 2, 0.003).translate(0, H - 0.014, zb - 0.01), fm); // the rail across the back posts
+  { const dw = (W - 0.05) / 2, dh = H - 0.03 - y0; for (const s of [-1, 1]) { const z = zb - 0.012 - (s > 0 ? 0.008 : 0); own(new THREE.BoxGeometry(dw + 0.015, dh, 0.004).translate(s * (dw / 2 - 0.006), y0 + dh / 2, z), gl); own(new THREE.BoxGeometry(0.014, dh * 0.35, 0.008).translate(s * (dw - 0.03), y0 + dh / 2, z - 0.004), fm); } } // two sliding glass doors at the back, a pull on each, on the server's side
+  const lz = sq ? zt - 0.03 : -D * 0.42 - 0.02, lit = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff3dc, emissiveIntensity: 0.9 }); own(new THREE.BoxGeometry(W - 0.06, 0.014, 0.022).translate(0, yt - 0.007 - (sq ? 0 : gt), lz), fm); own(new THREE.BoxGeometry(W - 0.08, 0.004, 0.014).translate(0, yt - 0.016 - (sq ? 0 : gt), lz), lit); // the light bar under the top
+  const tray = new THREE.MeshStandardMaterial({ color: meat ? 0xb0b6bb : 0xf1ede4, roughness: 0.45, metalness: meat ? 0.5 : 0 }), nt = Math.max(2, Math.round(W / 0.4)), ih = yt - y0;
+  const zAt = (y) => { let z = zf; for (const [a, b] of side) if (b <= y) z = a; return z; }; // how far forward the glass is at a height
+  const levels = meat ? [y0] : ih > 0.42 ? [y0, y0 + ih * 0.36, y0 + ih * 0.68] : [y0, y0 + ih * 0.5];
+  levels.forEach((y, li) => { const front = Math.min(zAt(y + (li ? 0.1 : 0.03)), zf) - (li ? 0.06 + 0.05 * li : 0.03), back = zb - 0.0 + 0.012, depth = front - back, zc = (front + back) / 2;
+    if (li) { own(new THREE.BoxGeometry(W - 0.03, 0.008, depth).translate(0, y - 0.004, zc), gl); rod([-(W - 0.03) / 2, y - 0.004, front], [(W - 0.03) / 2, y - 0.004, front], 0.0042, edge); for (const s of [-1, 1]) own(new THREE.BoxGeometry(0.012, 0.022, depth * 0.92 + 0.02).translate(s * (W / 2 - 0.022), y - 0.019, back + depth * 0.46 - 0.01), fm); // a glass shelf on a bracket from each back post
+      own(new THREE.BoxGeometry(W - 0.05, 0.022, 0.003).translate(0, y + 0.008, front + 0.002), tray); } // its price rail
+    for (let i = 0; i < nt; i++) { const pw = (W - 0.07) / nt, x = -W / 2 + 0.035 + (i + 0.5) * pw, tw = pw - 0.02, td = depth * 0.88; own(new RoundedBoxGeometry(tw, 0.012, td, 2, 0.004).translate(x, y + 0.006, zc), tray); caseFood(own, meat ? 'meat' + (i % 3) : ['cake', 'croissant', 'bun', 'tart'][(i + li * 2) % 4], x, y + 0.012, zc, tw, td); } });
 }
-DETAIL.showcase = [];
+/* what lies on a tray in a counter case: slices of cake, croissants, buns, tarts; steaks, chops, sausages */
+const FOODM = {}; const foodM = (c, r = 0.75) => FOODM[c + r] || (FOODM[c + r] = new THREE.MeshStandardMaterial({ color: c, roughness: r }));
+function caseFood(own, k, x, y, z, w, d) {
+  const grid = (sx, sz, f) => { const nx = Math.max(1, Math.floor((w - 0.01) / sx)), nz = Math.max(1, Math.floor((d - 0.01) / sz)); for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) f(x + (i - (nx - 1) / 2) * sx, z + (j - (nz - 1) / 2) * sz, i + j); };
+  if (k === 'cake') grid(0.085, 0.13, (a, b) => { const tri = (r, h) => { const s = new THREE.Shape(); s.moveTo(0, -0.05 * r); s.lineTo(0.03 * r, 0.05 * r); s.lineTo(-0.03 * r, 0.05 * r); s.closePath(); return new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: false }).rotateX(-Math.PI / 2).rotateY(Math.PI); }; [[0, 0.018, 0xe9c98f], [0.018, 0.008, 0xfff6ea], [0.026, 0.018, 0xe9c98f], [0.044, 0.01, 0xfff6ea]].forEach(([h, t, c]) => own(tri(1, t).translate(a, y + h, b), foodM(c))); own(new THREE.SphereGeometry(0.009, 12, 10).translate(a, y + 0.06, b - 0.028), foodM(0xc22a30, 0.35)); });
+  else if (k === 'croissant') grid(0.13, 0.085, (a, b) => { for (let q = -3; q <= 3; q++) { const t = q / 3, r = 0.024 * (1 - 0.6 * t * t); own(new THREE.SphereGeometry(1, 14, 10).scale(0.013, r, r).rotateY(-t * 0.7).translate(a + t * 0.046, y + r * 0.92, b + t * t * 0.022), foodM(q % 2 ? 0xc98a3e : 0xb87430, 0.55)); } });
+  else if (k === 'bun') grid(0.1, 0.1, (a, b) => { own(new THREE.SphereGeometry(0.041, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.85, 1).translate(a, y + 0.006, b), foodM(0xc4803a, 0.45)); own(new THREE.CylinderGeometry(0.041, 0.037, 0.006, 20).translate(a, y + 0.003, b), foodM(0xe0b070)); });
+  else if (k === 'tart') grid(0.1, 0.1, (a, b) => { own(new THREE.CylinderGeometry(0.041, 0.032, 0.022, 24).translate(a, y + 0.011, b), foodM(0xd9a95f)); own(new THREE.CylinderGeometry(0.036, 0.036, 0.003, 24).translate(a, y + 0.0225, b), foodM(0xf6e3a8, 0.4)); for (let q = 0; q < 5; q++) { const t = q * 1.2566; own(new THREE.SphereGeometry(0.0095, 10, 8).translate(a + Math.cos(t) * 0.019, y + 0.03, b + Math.sin(t) * 0.019), foodM(q % 2 ? 0x3a3f7a : 0xc22a30, 0.35)); } });
+  else if (k === 'meat0') grid(0.15, 0.12, (a, b) => { own(new RoundedBoxGeometry(0.125, 0.024, 0.09, 3, 0.011).translate(a, y + 0.012, b), foodM(0xa8262c, 0.5)); own(new RoundedBoxGeometry(0.125, 0.0245, 0.014, 3, 0.006).translate(a, y + 0.0125, b - 0.043), foodM(0xf1e2d3, 0.6)); }); // steaks, the fat along one edge
+  else if (k === 'meat1') grid(0.17, 0.05, (a, b) => own(new THREE.CapsuleGeometry(0.0155, 0.11, 6, 14).rotateZ(Math.PI / 2).translate(a, y + 0.0155, b), foodM(0xb5563c, 0.45))); // sausages
+  else grid(0.16, 0.2, (a, b, i) => { for (let q = 0; q < 5; q++) own(new RoundedBoxGeometry(0.13, 0.008, 0.1, 2, 0.0035).rotateX(0.16).translate(a, y + 0.013 + q * 0.0028, b + (q - 2) * 0.017), foodM(q % 2 ? 0xe39a90 : 0xd8837b, 0.55)); }); // sliced belly, shingled
+}
+DETAIL.showcase = [{ k: 'form', ko: '앞유리 모양', en: 'Front glass', opts: [['round', '둥근형', 'Curved'], ['square', '사각형', 'Square']], def: 'round', apply: true, show: () => S.style === 'bakery' || S.style === 'meat' }, { ...FRAME_ROW('alu'), show: () => S.style === 'bakery' || S.style === 'meat' }];
 
 /* a book stand on the desk: a slotted easel back, a ledge for the book, a prop behind. With the support toggle on, an open book sits on it */
 function bookstandGeo(group, W, D, H) {

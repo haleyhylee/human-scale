@@ -514,7 +514,7 @@ function poseNow() {
     const Fr = opt ? handFrame(new V3(0, 1, 0), new V3().subVectors(rc.wr, rc.el)) : stw ? handFrame(new V3(0, 0, -1), new V3().subVectors(rc.wr, rc.el).setZ(0)) : mb ? handFrame(new V3(0, -1, 0), new V3().subVectors(rc.wr, rc.el).setY(0)) : lie ? handFrame(new V3(0, 0, -1), new V3().subVectors(rc.wr, rc.el)) : A.seated ? (A.lounge && !loungeWide(A) ? handFrame(new V3(0, -1, 0), new V3(-s * 0.15, 0, 1)) : seatedRest(A, P, s).F) : handFrame(new V3(-s, 0, 0), new V3().subVectors(rc.wr, rc.el)); // seated: along the thigh
     const bbr = A.seated && ((A.chair === 'product' && holder.userData.bikeBars) || (A.chair === 'wheel' && A.slump)) ? seatedRest(A, P, s) : null; let out = { ...rc, q: Fr.q, hp: bbr && bbr.hp ? bbr.hp : S.handRest };
     let g = plan && k > 0 && (S.mode === 'use' || carried()) && !(typeof restSit === 'function' && restSit()) && !(typeof lyingFlat === 'function' && lyingFlat()) ? handGoal(plan, s, P, sh) : null; if (g && anim.insp > 0 && inspecting()) g = inspectHold(g, P); // lying in bed: nothing to press, the arms rest at the sides on the mattress // side by side: the arms hang at rest // where this hand goes, if anywhere
-    if (g && !(S.place === 'hand' || carried()) && S.handShort && g.W.distanceTo(sh) > (A.upperArm + A.forearm) * 0.997) g = null; // stood back for the belly, the hand can no longer get there: it stays down (the checks say it is out of reach)
+    if (g && !(S.place === 'hand' || carried()) && S.handShort && g.W.distanceTo(sh) > (A.upperArm + A.forearm) * 0.997) g = null; if (!g && s < 0 && plan && k > 0 && A.chair === 'wheel' && (S.handShort || (S.E && plan.kind !== 'look' && S.E.targetLocal && S.E.checks.some((x) => x.level === 'bad' && x.k === L('손 닿기', 'Reach')))) && S.mode === 'use' && !lie) g = shortReach(A, P, sh, handGoal(plan, s, P, sh)); // stood back for the belly, the hand can no longer get there: it stays down (the checks say it is out of reach)
     if (!g && s > 0 && SQUAT.kn > 0 && !lie && !A.seated) { const fl = kneelHand(A, P, s, sh); // down on one knee: the free hand on the floor beside, propping the body up (or on the raised knee if the floor is too far)
       const c = armIK(sh, restW.clone().lerp(fl.W, SQUAT.kn), A, new V3(s * 0.4, 0, -1)); out = { ...c, q: Fr.q.clone().slerp(fl.F.q, SQUAT.kn), hp: blendPose(S.handRest, flatPose(), SQUAT.kn) }; }
     if (!g && s > 0 && k > 0 && !lie && !A.seated && S.mode === 'use' && S.look === 'washer' && S.style === 'top' && dv('wact') === 'load') { // the free hand braced on the washer's front edge as the other reaches into the tub
@@ -541,6 +541,16 @@ function poseNow() {
   return { P, arms };
 }
 
+/* a wheelchair user whose hand falls short: the arm held out toward the thing as far as it goes, the hand open, over the knees and stopped short of whatever is in the way (the other hand stays on its push rim) */
+function shortReach(A, P, sh, g0) {
+  const t = g0 ? g0.W.clone() : S.E && S.E.targetLocal ? S.E.targetLocal.clone() : null; if (!t) return null;
+  const kn = P.legs[0].knee; t.y = Math.max(t.y, kn.y + A.thighR * 1.5 + 0.1); const d = t.sub(sh), L = Math.min(d.length(), (A.upperArm + A.forearm) * 0.97), hl = A.hd.palmLen + A.hd.fingers[2].L.reduce((a, b) => a + b, 0); d.normalize();
+  let far = L; const ms = []; for (const o of [product, surface]) if (o && o.visible) o.traverse((m) => { if (m.isMesh && m.visible) ms.push(m); });
+  human.updateMatrixWorld(true); const o0 = human.localToWorld(sh.clone()), rc = new THREE.Raycaster();
+  for (const u of [-0.04, 0, 0.04]) for (const v of [-0.05, 0]) { const dw = human.localToWorld(sh.clone().addScaledVector(d, 1).add(new V3(u, v, 0))).sub(o0).normalize(); rc.set(o0, dw); rc.far = L + hl + 0.02; const h = rc.intersectObjects(ms, false)[0]; if (h) far = Math.min(far, h.distance - hl - 0.02); }
+  const W = sh.clone().addScaledVector(d, Math.max(0.3 * L, far)), x = new V3(0, -1, 0).addScaledVector(d, d.y).normalize();
+  return { W, F: handFrame(x, d), pole: new V3(-0.5, -1, -0.3), hp: flatPose() };
+}
 /* a heavy build: a hand set where the belly now is (held in front of the body, pressing low, typing close in) comes forward till no part
    of it is inside the torso. Tested against the torso's measured sections, upright in its own frame (it leans forward with the spine) */
 function clearOfTorso(g, A, P, any = false, dir = new V3(0, 0, 1)) {

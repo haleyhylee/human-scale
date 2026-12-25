@@ -1645,11 +1645,13 @@ function basePose(A, p, flex, nodK = 0) { // nodK: how far into the action (the 
     const leg = A.thigh + A.shank;
     const sq = SQUAT.d > 0 ? Math.min(SQUAT.d, 0.62 * (A.thigh + A.shank)) : 0, back = 0.2 * A.torso * Math.sin(deg(flex)) + 0.3 * sq; // hips move back when bending forward (and when crouching, over the heels)
     const spread = STANCE.w > A.hipX ? STANCE.w - A.hipX : 0; // feet apart: the legs splay out, the hips drop a little and the knees give
-    const py = A.ankleY + Math.sqrt(Math.max(leg * leg - back * back - spread * spread, 0)) * (p.stoop ? 0.997 - 0.012 * Math.min(1, p.stoop / 10) : 0.997) - (spread ? 0.03 : 0) - sq;
+    const wk = typeof RIDE !== 'undefined' && RIDE.t != null && RIDE.w > 0.01 ? [walkLeg(A, -1), walkLeg(A, 1)] : null; // walking into the elevator
+    const py = wk ? Math.min(...wk.map((f) => f.y + Math.sqrt(Math.max(leg * leg - f.z * f.z, 0)) * 0.995)) : A.ankleY + Math.sqrt(Math.max(leg * leg - back * back - spread * spread, 0)) * (p.stoop ? 0.997 - 0.012 * Math.min(1, p.stoop / 10) : 0.997) - (spread ? 0.03 : 0) - sq;
     P.pelvis = new V3(0, py, -back);
     for (const s of [-1, 1]) {
       const hip = new V3(s * A.hipX, py, -back);
       let ankle = new V3(spread ? s * STANCE.w : s * A.hipX * 1.06, A.ankleY, LIE_BED() ? -LIE_LEG * A.H : 0), footA; // lying in bed: the legs a little back from the hips (down onto the mattress), the calves and heels on it as the buttocks are
+      if (wk) { const f = wk[s < 0 ? 0 : 1]; ankle.y = f.y; ankle.z = f.z; footA = f.footA; }
       if (s < 0 && FOOT.on && FOOT.at && FOOT.k > 0) { const e = FOOT.k * FOOT.k * (3 - 2 * FOOT.k), lift = Math.sin(Math.PI * Math.min(1, FOOT.k * 1.2)) * 0.05; ankle = ankle.lerp(new V3(FOOT.at.x, FOOT.at.y + A.ankleY + lift - 0.015 * e, FOOT.at.z - 0.6 * A.footL), e); footA = deg(8) * e; }
       P.legs.push({ hip, knee: ik2(hip, ankle, A.thigh, A.shank, new V3(0, 0, 1)).E, ankle, toe: 0, footA });
     }
@@ -1666,13 +1668,14 @@ function basePose(A, p, flex, nodK = 0) { // nodK: how far into the action (the 
     }
   }
   const SLP = A.seated && A.chair === 'wheel' && A.slump && !RL ? A.slump : null; // the wheelchair user's own slump (the chord of the rounded trunk leans back)
-  if (SLP) th += deg(SLP.tilt);
+  const up = SLP ? clamp(flex / 25, 0, 1) : 0, snk = SLP ? SLP.neck * (1 - 0.45 * up) : 0; // reaching out, the trunk comes up out of the slump and forward: at a full lean it is as far over as anyone sitting
+  if (SLP) th += deg(SLP.tilt * (1 - up));
   P.spine = new V3(0, Math.cos(th), Math.sin(th));
   P.neckBase = P.pelvis.clone().addScaledVector(P.spine, A.torso);
-  const nth = SLP ? deg(SLP.neck - SLP.chin + flex * 0.55) + (S.nod || 0) * nodK + deg(S.bow || 0) : LIE_BED() ? deg(LIE_HEAD) : A.headRecline != null && th < 0 ? th + A.headRecline : (th < 0 ? th * 0.3 : th * 0.55) + (stp ? deg(8) * Math.min(1, stp / 10) : 0) + (S.nod || 0) * nodK + deg(typeof HUG !== 'undefined' && HUG ? HUG.bow : RL ? RL.bow + (S.bow || 0) : S.bow || 0); // S.bow: the head bowed as set // leaning back, the head stays more upright; S.nod: bowed to look down at something, while acting
+  const nth = SLP ? deg(snk - SLP.chin * (1 - 0.45 * up) + flex * 0.55) + (S.nod || 0) * nodK + deg(S.bow || 0) : LIE_BED() ? deg(LIE_HEAD) : A.headRecline != null && th < 0 ? th + A.headRecline : (th < 0 ? th * 0.3 : th * 0.55) + (stp ? deg(8) * Math.min(1, stp / 10) : 0) + (S.nod || 0) * nodK + deg(typeof HUG !== 'undefined' && HUG ? HUG.bow : RL ? RL.bow + (S.bow || 0) : S.bow || 0); // S.bow: the head bowed as set // leaning back, the head stays more upright; S.nod: bowed to look down at something, while acting
   P.neckDir = new V3(0, Math.cos(nth), Math.sin(nth));
   P.headFwd = new V3(0, -Math.sin(nth), Math.cos(nth));
-  P.neckTop = P.neckBase.clone().addScaledVector(SLP ? new V3(0, Math.cos(deg(SLP.neck + flex * 0.55)), Math.sin(deg(SLP.neck + flex * 0.55))) : P.neckDir, A.neckLen); // slumped: the neck juts forward, the head tipped back up on it to look ahead
+  P.neckTop = P.neckBase.clone().addScaledVector(SLP ? new V3(0, Math.cos(deg(snk + flex * 0.55)), Math.sin(deg(snk + flex * 0.55))) : P.neckDir, A.neckLen); // slumped: the neck juts forward, the head tipped back up on it to look ahead
   P.headCenter = P.neckTop.clone().addScaledVector(P.neckDir, A.headH * 0.5);
   P.eye = P.headCenter.clone().addScaledVector(P.neckDir, HEAD_MESH.eye[0] * A.headH).addScaledVector(P.headFwd, (HEAD_MESH.eye[1] + 0.01) * A.headH); // at the closed eyes of the head sculpt
   P.shR = P.neckBase.clone().add(new V3(-A.shJX, 0, 0));
@@ -1723,11 +1726,13 @@ function seatedLeg(A, hip, s) {
 
 const armIK = (sh, T, A, pole) => { const r = ik2(sh, T, A.upperArm, A.forearm, pole); return { sh, el: r.E, wr: r.W }; };
 const loungeWide = (A) => Math.max(A.hipX + 0.19, Math.max(A.hipW, A.waistW) / 2 + 0.1) > 0.25; // too broad for the hands to lie on the beanbag beside the hips: on the thighs instead
-function restWrist(A, P, s) {
+/* hold: something is held there (a bag, a can, a pouch): over the lap, not down at the wheel */
+function restWrist(A, P, s, hold = false) {
   if (A.lounge && !loungeWide(A)) { const x = s * Math.max(A.hipX + 0.19, Math.max(A.hipW, A.waistW) / 2 + 0.1), z = -0.04, tys = typeof loungeTop === 'function' ? [-0.02, 0.04, 0.09, 0.14, 0.18].flatMap((dz) => [-0.035, 0, 0.035, -s * 0.06].map((dx) => loungeTop(x + dx, z + dz))).filter((v) => v != null) : [], ty = tys.length ? Math.max(...tys) : null; return new V3(x, ty != null ? Math.max(ty, P.pelvis.y - 0.05) + A.hd.palmT / 2 + 0.006 : P.pelvis.y + 0.03, z); } // sunk in a beanbag: arms lie on it beside the hips, the hands on its surface
-  if (A.seated) return seatedRest(A, P, s).W; // on top of the thigh, the palm resting on it
+  if (A.seated) return seatedRest(A, P, s, hold).W; // on top of the thigh, the palm resting on it
   const sh = s < 0 ? P.shR : P.shL, y = sh.y - (A.upperArm + A.forearm) * 0.985;
   const pr = limbProfiles(A, PERSONAS[S.persona]), bp = S.place === 'back' && S.look === 'backpack', pole = new V3(s * 0.25, -0.3, -1);
+  if (typeof RIDE !== 'undefined' && RIDE.t != null && RIDE.w > 0.01) { const a = deg(20) * RIDE.w * Math.cos(Math.PI * RIDE.ph) * s, L = (A.upperArm + A.forearm) * (0.975 - 0.02 * RIDE.w); return sh.clone().add(new V3(s * 0.075, -L * Math.cos(a), 0.02 + L * Math.sin(a))); } // walking: each arm swings with the opposite leg
   let out = bp ? 0.085 : 0.052; // a backpack's straps under the arms hold them a little further out
   for (let it = 0; it < 3; it++) { // clear of the hip and thigh beside it (wider on a heavier body), the hand as the arm actually holds it
     const W = sh.clone().add(new V3(s * out, y - sh.y, 0.03)), rc = armIK(sh, W, A, pole), F = handFrame(new V3(-s, 0, 0), new V3().subVectors(rc.wr, rc.el));
@@ -1766,12 +1771,13 @@ function barGripHp(HD, r, F, axis = new V3(1, 0, 0)) {
 }
 const wheelRim = (A) => ({ x: Math.max(0.42, A.hipW + 0.07) / 2 + 0.078, y: 0.305, z: -0.06, R: 0.265, r: 0.006 }); // the push rim, as wheelchairGeo draws it
 function wheelRimRest(A, s) { // in a wheelchair: each hand on its push rim just ahead of its top, the palm against the rim's outside and the fingers curled under it, the wrist out past the armrest
-  const W = wheelRim(A), th = deg(24), rad = new V3(0, Math.cos(th), Math.sin(th)), tan = new V3(0, -Math.sin(th), Math.cos(th)), g = new V3(s * W.x, W.y, W.z).addScaledVector(rad, W.R);
+  const W = wheelRim(A), rl = typeof RIDE !== 'undefined' && RIDE.t != null && anim.phase === 'ride', th = deg(24) + (rl ? deg(20) * Math.sin(RIDE.ph * 2 * Math.PI / 0.55) : 0), rad = new V3(0, Math.cos(th), Math.sin(th)), tan = new V3(0, -Math.sin(th), Math.cos(th)), g = new V3(s * W.x, W.y, W.z).addScaledVector(rad, W.R);
   const F = handFrame(new V3(-s, 0, 0).addScaledVector(rad, -0.3), rad.clone().negate()), bg = barGripHp(A.hd, W.r, F, tan);
   return { W: g.sub(inHand(F, bg.c)), F, hp: bg.hp };
 }
-function seatedRest(A, P, s) {
-  if (A.chair === 'wheel' && A.slump) return wheelRimRest(A, s);
+const restFrame = (A, P, s, rc) => (A.chair === 'wheel' && A.slump ? seatedRest(A, P, s).F : handFrame(new V3(-s, 0, 0), new V3().subVectors(rc.wr, rc.el))); // the hand back at rest: hanging, or on the push rim
+function seatedRest(A, P, s, hold = false) {
+  if (A.chair === 'wheel' && A.slump && !hold) return wheelRimRest(A, s);
   const bb = A.chair === 'product' && typeof holder !== 'undefined' && holder.userData.bikeBars; // on a bicycle: the hands on the grips, palms down, fingers over the bar
   if (bb) { const g = human.worldToLocal(holder.localToWorld(new V3(s * bb.x, bb.y, bb.z))), F = handFrame(new V3(0, -1, 0), new V3(-s * 0.05, -0.25, 1)), bg = barGripHp(A.hd, bb.r * (S.scale || 1), F); return { W: g.sub(inHand(F, bg.c)), F, hp: bg.hp }; } // the fingers wrapped round the grip, the thumb under it
   const dh = A.chair === 'product' && typeof holder !== 'undefined' && holder.userData.deskHands; // at a desk: both forearms forward, the hands flat on its top just in from the edge

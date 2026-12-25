@@ -1847,7 +1847,25 @@ function backFrame(P) {
 /* a flat band along a curve (body frame), w wide and t thick, lying across the normal nf(p); mapped into the bag frame by toBag */
 /* a bag on the right shoulder (body frame): hung from just above the shoulder's top, swung out at the bottom clear of the hip.
    R turns the bag's frame into the body's (its width front to back, its face outward); origin is where its own origin goes */
+/* in a wheelchair there is no room beside the hip for it (the armrest and the push rim are there): the bag rides on the lap instead, its bottom on the thighs, leant back on the belly, one hand on its front */
+const bagLap = () => S.place === 'back' && kind() === 'bag' && !!S.A && S.A.chair === 'wheel';
+const lapTop = (A, P, z0, z1) => { const pr = limbProfiles(A, PERSONAS[S.persona]).leg[0], l = P.legs[0], dz = l.knee.z - l.hip.z || 1, at = (z) => { const t = clamp((z - l.hip.z) / dz, 0, 1); return l.hip.y + (l.knee.y - l.hip.y) * t + profAt(pr, t); }; const a = at(z0), b = at(z1); let up = 0; for (let u = 0.1; u < 0.95; u += 0.1) up = Math.max(up, at(z0 + (z1 - z0) * u) - (a + (b - a) * u)); return { a: a + up, b: b + up }; }; // the thighs' tops at two depths (body frame): the line a flat thing laid across them lies on
+const BAG_LEAN = deg(24);
+function lapBagFrame(P) {
+  const A = S.A, D3 = dims(), sn = Math.sin(BAG_LEAN), c = Math.cos(BAG_LEAN), R4 = new THREE.Matrix4().makeBasis(new V3(1, 0, 0), new V3(0, c, -sn), new V3(0, sn, c)), top = bagTop();
+  if (!CROSS_POSED) { torso.position.copy(P.pelvis); torso.quaternion.setFromUnitVectors(UP, P.spine); updateNeck(P, A); human.updateMatrixWorld(true); }
+  let y0 = 0, z0 = -9; for (let it = 0; it < 3; it++) { const zb = it ? z0 : P.pelvis.z + 0.2, T = lapTop(A, P, zb - D3.D * c, zb); y0 = Math.max(T.a + D3.D * sn, T.b) + 0.002; z0 = -9;
+  for (const u of [-0.45, -0.25, 0, 0.25, 0.45]) for (let v = 0; v <= 1.001; v += 0.1) { const b = new V3(u * D3.W * (v > 0.9 ? 0.6 : 1), v * top, -D3.D * (v * top > D3.H ? 0.55 : 1)).applyMatrix4(R4), zs = crossSkinZ([[b.x, y0 + b.y]]); if (zs > -1) z0 = Math.max(z0, zs - b.z + 0.004); }
+    if (z0 < -1) z0 = P.pelvis.z + A.chestD / 2 + D3.D; }
+  return { R: R4, origin: new V3(0, y0, z0), apex: P.shR.clone() };
+}
+function lapBagArm(A, P) { // the right hand laid on its front, the forearm coming in over the armrest
+  const D3 = dims(), f = lapBagFrame(P), Z = new V3(0, 0, 1).transformDirection(f.R), Y = new V3(0, 1, 0).transformDirection(f.R), fg = new V3(0.9, 0, 0).addScaledVector(Y, 0.35).normalize(), HD = A.hd;
+  const at = new V3(-0.14 * D3.W, 0.5 * D3.H, HD.palmT / 2 + 0.003).applyMatrix4(f.R).add(f.origin), F = handFrame(Z.clone().negate(), fg);
+  return { W: at.addScaledVector(fg, -0.6 * HD.palmLen), F, pole: new V3(-1, -0.35, -0.3), hp: flatPose() };
+}
 function shoulderBagFrame(Pp) {
+  if (bagLap()) return lapBagFrame(Pp);
   const A = S.A, D3 = dims(), sh = Pp.shR, off = Math.min(0.06, 0.55 * (Math.abs(sh.x) - A.neckR)), top = bagTop(), bx = -(Math.max(A.hipW, A.waistW) / 2 + D3.D / 2 + 0.008); // the strap over the shoulder's top in toward the neck (a narrow child's shoulder: nearer the joint), so it hangs inside the arm
   const base = new THREE.Matrix4().makeBasis(new V3(0, 0, 1), new V3(0, 1, 0), new V3(-1, 0, 0)), pr = limbProfiles(A, PERSONAS[S.persona]);
   const at = (shift, phi) => { const apex = sh.clone().add(new V3(off - shift, 0.055, 0)), R = new THREE.Matrix4().makeRotationZ(-phi).multiply(base); return { R, origin: apex.clone().sub(new V3(0, top, -D3.D / 2).applyMatrix4(R)), apex }; };
@@ -1864,7 +1882,7 @@ function shoulderBagFrame(Pp) {
 /* the right arm with a bag on its shoulder: hanging down outside it, elbow and wrist kept out past its outer face by their own thickness */
 function shoulderBagArm(A, P) {
   const s = -1, sh = P.shR, bf = shoulderBagFrame(P), k = S.scale, Ri = bf.R.clone().invert(), sd = (p) => { const b = p.clone().sub(bf.origin).applyMatrix4(Ri).multiplyScalar(1 / k); return bagSectionSd(b.x, b.y, b.z) * k; }; // how far a point (body frame) is outside the bag
-  const pr = limbProfiles(A, PERSONAS[S.persona]), J = jointSizes(pr), pole = new V3(s * 0.5, -0.25, -1), W = restWrist(A, P, s).add(new V3(0, 0.02, 0.02));
+  const pr = limbProfiles(A, PERSONAS[S.persona]), J = jointSizes(pr), pole = new V3(s * 0.5, -0.25, -1), W = restWrist(A, P, s, true).add(new V3(0, 0.02, 0.02));
   const room = 0.02; // a little air between the arm and the bag, its straps coming up beside it
   for (let it = 0; it < 14; it++) { // s < 0: outward is -x
     const rc = armIK(sh, W, A, pole), F = handFrame(new V3(-s, 0, 0), new V3().subVectors(rc.wr, rc.el));
@@ -2043,7 +2061,7 @@ const tubeAlong = (pts, r, seg = 40) => new THREE.TubeGeometry(new THREE.Catmull
 const bagMat = () => (dv('mat') === 'leather' ? mats.leather : mats.foam);
 const BAG_DROP = { tote: 0.15, hobo: 0.22, shopbag: 0.12, brief: 0.045, kbell: -0.006, trashbag: -0.03 }; // how far the handle rises over the bag (m, at 100%)
 const kbTube = () => Math.max(0.012, (S.w / 1000) * (S.scale || 1) * 0.085); // a kettlebell's handle radius (scaled)
-const bagDrop = () => S.look === 'jerry' ? -0.012 : S.look === 'iron' ? -0.015 : (S.look === 'brief' && S.style === 'kelly' && S.place !== 'back' ? 0.07 : S.look === 'brief' && S.style === 'box' && S.place !== 'back' ? 0.085 : S.look === 'kbell' && S.place !== 'back' ? -kbTube() / (S.scale || 1) : (S.place === 'back' ? { tote: 0.27, hobo: 0.25 } : BAG_DROP)[S.look] || 0); // the strap rises higher to go over a shoulder
+const bagDrop = () => bagLap() ? BAG_DROP[S.look] * 0.5 /* on the lap: the soft handles sunk down, under the chin */ : S.look === 'jerry' ? -0.012 : S.look === 'iron' ? -0.015 : (S.look === 'brief' && S.style === 'kelly' && S.place !== 'back' ? 0.07 : S.look === 'brief' && S.style === 'box' && S.place !== 'back' ? 0.085 : S.look === 'kbell' && S.place !== 'back' ? -kbTube() / (S.scale || 1) : (S.place === 'back' ? { tote: 0.27, hobo: 0.25 } : BAG_DROP)[S.look] || 0); // the strap rises higher to go over a shoulder
 const bagTop = () => (S.h / 1000 + bagDrop()) * S.scale; // from its bottom up to where the hand (or the shoulder) holds the handles
 /* a soft sewn body: a grid over its face, front and back pushed apart by half(u, v) (u -1..1 across, v 0..1 up), stitched round the rim */
 function pillowGeo(W, H, zc, half, nx = 28, ny = 28) {
@@ -2089,7 +2107,7 @@ function toteGeo(group, W, D, H) {
     own(g, im).userData.decal = true; // left out of the model files
   }
   const sw = Math.min(0.032, W * 0.085), st = 0.0022, ax = 0.22 * W, side = sw / 2 + 0.001;
-  if (S.place === 'back' && S.A) { // on the shoulder: both straps up from inside the hem and over the shoulder's top side by side, lying on it
+  if (S.place === 'back' && S.A && !bagLap()) { // on the shoulder: both straps up from inside the hem and over the shoulder's top side by side, lying on it
     const zf = (zs, y) => -D / 2 + zs * (half((2 * ax) / W, y / H) + st / 2 + 0.0004);
     const ends = [1, -1].map((zs) => [new V3(-ax, H - 0.03, zf(zs, H - 0.03)), new V3(ax, H - 0.03, zf(zs, H - 0.03))]);
     shoulderStraps(ends, sw, [-side, side], st / 2 + 0.0014).forEach(({ P, N }) => own(bandAlong(P, N, sw, st, (v) => v, 2), m));
@@ -2107,7 +2125,7 @@ function hoboGeo(group, W, D, H) {
   s.moveTo(-0.4 * w, h); s.quadraticCurveTo(-0.56 * w, 0.78 * h, -0.5 * w, 0.42 * h); s.quadraticCurveTo(-0.44 * w, 0, 0, 0); s.quadraticCurveTo(0.44 * w, 0, 0.5 * w, 0.42 * h); s.quadraticCurveTo(0.56 * w, 0.78 * h, 0.4 * w, h); s.quadraticCurveTo(0, 0.74 * h, -0.4 * w, h);
   own(new THREE.ExtrudeGeometry(s, { depth: Math.max(D - 2 * bev, 0.002), bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: 8, curveSegments: 28 }).translate(0, bev, -(D - bev)), m);
   const hd = bagDrop(), cx = 0.4 * w, y0 = H - bev * 0.6;
-  if (S.place === 'back' && S.A) { const [{ P }] = shoulderStraps([[new V3(-cx, y0, -D / 2), new V3(cx, y0, -D / 2)]], 0.016, [0], 0.009); own(tubeAlong(P, 0.008, 72), m); return; } // on the shoulder: the strap lies over its top, its legs down past the front and back of the arm
+  if (S.place === 'back' && S.A && !bagLap()) { const [{ P }] = shoulderStraps([[new V3(-cx, y0, -D / 2), new V3(cx, y0, -D / 2)]], 0.016, [0], 0.009); own(tubeAlong(P, 0.008, 72), m); return; } // on the shoulder: the strap lies over its top, its legs down past the front and back of the arm
   own(tubeAlong([new V3(-cx, y0, -D / 2), new V3(-cx * 0.8, y0 + 0.55 * hd, -D / 2), new V3(-cx * 0.25, y0 + 0.97 * hd, -D / 2), new V3(0, H + hd, -D / 2), new V3(cx * 0.25, y0 + 0.97 * hd, -D / 2), new V3(cx * 0.8, y0 + 0.55 * hd, -D / 2), new V3(cx, y0, -D / 2)], 0.008), m);
 }
 /* eyewear on the face. The finished head's front is read once as a height map, so a frame is set on the face instead of through it: an
@@ -2374,7 +2392,7 @@ function crossBody() { // the torso and legs posed as they stand, for the rays
   return P0;
 }
 function crossSkinZ(pts) { // the frontmost skin z (body frame) over these (x, y) points, rays from the front
-  const rc = new THREE.Raycaster(), arm = new Set(); for (const a of R.arms || []) for (const g of Object.values(a)) if (g && g.traverse) g.traverse((o) => arm.add(o)); const skin = []; human.traverse((o) => { if (o.isMesh && o.visible && !arm.has(o)) skin.push(o); }); let z = -9; // the whole body but the arms
+  const rc = new THREE.Raycaster(), arm = new Set(); for (const a of R.arms || []) for (const g of Object.values(a)) if (g && g.traverse) g.traverse((o) => arm.add(o)); const skin = []; if (S.A.seated) for (const g of [R.torso, R.band]) { if (g) g.traverse((o) => { if (o.isMesh && o.visible) skin.push(o); }); } else human.traverse((o) => { if (o.isMesh && o.visible && !arm.has(o)) skin.push(o); }); let z = -9; // the whole body but the arms
   for (const [x, y] of pts) { const from = human.localToWorld(new V3(x, y, 0.6)), to = human.localToWorld(new V3(x, y, -0.6)); rc.set(from, to.sub(from).normalize()); rc.far = 1.2; const h = rc.intersectObjects(skin, false)[0]; if (h) z = Math.max(z, human.worldToLocal(h.point.clone()).z); }
   return z;
 }
@@ -2382,6 +2400,11 @@ const CROSS_YAW = deg(25); // the bag turned a little round the left side of the
 function crossFrame() {
   const A = S.A, D3 = dims(), P0 = crossBody(), k = A.H / 1.7, top = P0.pelvis.y + 0.2 * k, y0 = top - D3.H, c = Math.cos(CROSS_YAW), sn = Math.sin(CROSS_YAW), q = new THREE.Quaternion().setFromAxisAngle(new V3(0, 1, 0), CROSS_YAW), qi = q.clone().invert();
   const wl = restWrist(A, P0, 1), hand = [], m = 0.03 * k; for (const dy of [0.15, 0.1, 0.05, 0, -0.05, -0.1]) for (const dz of [0, 0.05]) hand.push(wl.clone().add(new V3(0, dy * k, dz * k))); // the hanging left hand: the bag must not take it in
+  if (A.seated) { // sitting (a wheelchair user too): the bag on the lap, its bottom on the thighs and its back to the belly, inside the armrests
+    const yl = (A.seatTop || 0.45) + 2.3 * A.thighR + 0.008, q1 = new THREE.Quaternion(), x1 = Math.max(0, Math.min(0.05 * k, A.hipX * 1.15 + A.thighR - D3.W / 2)); let z1 = -9;
+    for (let u = -0.5; u <= 0.5; u += 0.125) for (let v = 0.1; v <= 1; v += 0.15) { const zs = crossSkinZ([[x1 + u * D3.W, yl + v * D3.H]]); if (zs > -1) z1 = Math.max(z1, zs); }
+    if (z1 < -1) z1 = P0.pelvis.z + A.chestD / 2; return { origin: new V3(x1, yl, z1 + D3.D + 0.004), P0, q: q1 };
+  }
   const place = (xc) => { let z0 = -9; for (let u = -0.5; u <= 0.5; u += 0.125) for (let v = 0.1; v <= 1; v += 0.15) { const zs = crossSkinZ([[xc + u * D3.W * c - D3.D * sn, y0 + v * D3.H]]); if (zs > -1) z0 = Math.max(z0, zs + u * D3.W * sn); }
     if (z0 < -1) z0 = A.chestD / 2; return new V3(xc, y0, z0 + D3.D * c + 0.004); };
   const hits = (o) => hand.some((h) => { const l = h.clone().sub(o).applyQuaternion(qi); return Math.abs(l.x) < D3.W / 2 + m && l.y > -m && l.y < D3.H + m && l.z > -D3.D - m && l.z < m; });
@@ -2389,6 +2412,8 @@ function crossFrame() {
   while (hits(o) && xc > 0.02 * k) { xc -= 0.01; o = place(xc); } // in toward the middle until the hand hangs clear of its end
   return { origin: o, P0, q };
 }
+/* the middle of the trunk (z) at a height, sitting: a slumped trunk leans and rounds back */
+const trunkZ = (A, P0, sh) => (y) => { if (!A.seated) return 0; const u = clamp((y - P0.pelvis.y) / Math.max(0.1, sh.y - P0.pelvis.y), 0, 1.1); return P0.pelvis.z + (sh.z - P0.pelvis.z) * u - (A.slump ? 0.16 * A.H / 1.65 * u * Math.max(0, 1 - u) : 0); };
 function crossGeo(group, W, D, H) {
   const own = meshIn(group), m = bagMat(), rect = S.style === 'rect', bev = Math.min(0.02, D * 0.3);
   if (rect) { own(new RoundedBoxGeometry(W, H, D, 4, bev).translate(0, H / 2, -D / 2), m); // the box
@@ -2403,14 +2428,16 @@ function crossGeo(group, W, D, H) {
   if (!S.A || !human) { own(tubeAlong([ends[0], new V3(-W * 0.4, H + 0.3, -D / 2), new V3(W * 0.4, H + 0.3, -D / 2), ends[1]], 0.006), m); return; }
   const A = S.A, kk = S.scale, f = crossFrame(), P0 = f.P0, qi = f.q.clone().invert(), toBody = (v) => v.clone().multiplyScalar(kk).applyQuaternion(f.q).add(f.origin), toBag = (v) => v.clone().sub(f.origin).applyQuaternion(qi).multiplyScalar(1 / kk);
   const a = toBody(ends[0]), b = toBody(ends[1]), sh = P0.shR, chestZ = A.chestD / 2, backZ = -A.chestD / 2;
+  const zc = trunkZ(A, P0, sh);
   const guide = [a, new V3(a.x * 0.5 + sh.x * 0.5, (a.y + sh.y) / 2, chestZ + 0.02), new V3(sh.x * 0.45, sh.y + 0.05, 0.035), new V3(sh.x * 0.45, sh.y + 0.055, -0.025), new V3(sh.x * 0.1 + b.x * 0.35, sh.y * 0.72 + b.y * 0.28, backZ - 0.02), new V3(b.x * 1.05, b.y + 0.16, backZ * 0.2), new V3(b.x * 1.02, b.y + 0.06, (backZ * 0.2 + b.z) / 2), b]; /* over the shoulder near the neck, then one straight diagonal across the back and round the flank to the far ring, not down to the hip first */
-  const C = (p) => new V3(0, Math.min(p.y, sh.y - 0.06), 0), gn = guide.map((p) => p.clone().sub(C(p)).normalize());
+  if (A.seated) guide.forEach((p, i) => { if (i && i < 6) p.z += zc(p.y); });
+  const C = (p) => new V3(0, Math.min(p.y, sh.y - 0.06), zc(Math.min(p.y, sh.y - 0.06))), gn = guide.map((p) => p.clone().sub(C(p)).normalize());
   const dr = drapeOnSkin(guide, gn, 0.034, 0.006, [R.torso, R.neck, R.band, R.arms[0].sh, R.arms[0].up], 80, { fixEnds: true, caps: [{ a: sh.clone(), b: sh.clone().add(new V3(-0.02, -0.25, 0)), prof: limbProfiles(A, PERSONAS[S.persona]).arm[0] }] });
   { const Q = dr.P, NN = dr.N, n0 = Q.length, ytop = sh.y - 0.1, O = Q.map((v) => v.clone()), ON = NN.map((v) => v.clone()); /* a webbing strap hangs taut: straight lines off the shoulder to each ring, bending only where the body stands out, its flat face turned smoothly to the body, never twisting */
     const lift = (p) => { for (let it = 0; it < 3; it++) { let bj = 0, bd = 1e9; for (let q = 0; q < n0; q++) { const dd = O[q].distanceToSquared(p); if (dd < bd) { bd = dd; bj = q; } } const d = p.clone().sub(O[bj]).dot(ON[bj]) - 0.001; if (d >= 0) break; p.addScaledVector(ON[bj], -d); } return p; };
     for (const [e, step] of [[0, 1], [n0 - 1, -1]]) { let k = e; while (k + step >= 0 && k + step < n0 && Q[k].y < ytop) k += step; const m = Math.abs(k - e); if (m < 2) continue; const A0 = Q[e].clone(), B0 = Q[k].clone(); for (let jj = 1; jj < m; jj++) Q[e + jj * step].copy(lift(A0.clone().lerp(B0, jj / m))); }
     for (let pass = 0; pass < 12; pass++) for (let q = 1; q < n0 - 1; q++) { const mid = Q[q - 1].clone().add(Q[q + 1]).multiplyScalar(0.5); Q[q].copy(lift(Q[q].clone().lerp(mid, 0.6))); } /* the whole run smoothed, kept off the skin: no ripples */
-    const ctr = (p) => new V3(0, clamp(p.y, P0.pelvis.y, sh.y - 0.08), 0), tan = (q) => Q[Math.min(n0 - 1, q + 1)].clone().sub(Q[Math.max(0, q - 1)]).normalize();
+    const ctr = (p) => { const y = clamp(p.y, P0.pelvis.y, sh.y - 0.08); return new V3(0, y, zc(y)); }, tan = (q) => Q[Math.min(n0 - 1, q + 1)].clone().sub(Q[Math.max(0, q - 1)]).normalize();
     let M = Q.map((p, q) => { const t = tan(q), o = p.clone().sub(ctr(p)); o.addScaledVector(t, -o.dot(t)); return o.normalize(); }); /* faced away from the body's axis */
     for (let pass = 0; pass < 8; pass++) M = M.map((v, q) => { const a = M[Math.max(0, q - 1)], c = M[Math.min(n0 - 1, q + 1)], t = tan(q), w = v.clone().multiplyScalar(2).add(a).add(c); w.addScaledVector(t, -w.dot(t)); return w.normalize(); });
     const xb = new V3(1, 0, 0).applyQuaternion(f.q); for (const [e, step] of [[0, 1], [n0 - 1, -1]]) { const t0 = tan(e), nk = new V3().crossVectors(t0, xb).normalize(); if (nk.dot(M[e]) < 0) nk.negate(); let L2 = 0; for (let q = e, s = 0; s < n0 && L2 < 0.12; q += step, s++) { const w = 1 - L2 / 0.12, sw = w * w * (3 - 2 * w), t = tan(q), v = M[q].clone().lerp(nk, sw); v.addScaledVector(t, -v.dot(t)); M[q] = v.normalize(); if (q + step < 0 || q + step >= n0) break; L2 += Q[q].distanceTo(Q[q + step]); } } /* the width along the bag's edge where it meets each ring, eased in */
@@ -6062,16 +6089,68 @@ function doorBuild(g, E, P, w) {
   box(g, dw - 0.006, dh - 0.004, 0.045, (x0 + x1) / 2, dh / 2 + 0.002, zf - 0.0225, DOOR_MAT); // the leaf, shut, hinged on the far side from the lock
   for (const y of [0.25, 1.05, 1.85]) box(g, 0.012, 0.11, 0.02, x0 + 0.004, y, zf + 0.004, m.steel); // the hinges
 }
+/* riding it (Play): the button pressed, the doors slide open, the person goes in and turns round to face them. A wheelchair backs off the panel, lines up
+   with the doors and rolls straight in; it turns round only where the car leaves it the room */
+const RIDE = { t: null, door: 0, path: null, ph: 0, w: 0, arm: 0 };
+const elevCan = () => elevOn() && S.mode === 'use' && !!S.A;
+const rideOn = () => elevCan() && anim.played && RIDE.t != null;
+const chairBox = (A) => { const w = 2 * wheelRim(A).x + 0.04, z0 = -0.36, z1 = Math.max(A.thigh + 0.07 + wheelSlide(A) + 0.13, A.thigh + 0.03 + wheelSlide(A) + 0.75 * A.footL); return { w, z0, z1, l: z1 - z0 }; }; // the wheelchair and its user from above: across the push rims, from the back handles to the toes
+function rideFit(A) { // does it go through the doors, does it fit in the car, can it turn in there
+  const mm = (k) => (+dv(k) || 0) / 1000, dw = mm('elDW'), cw = Math.max(mm('elCW'), dw), cd = mm('elCD');
+  if (A.chair !== 'wheel') return { door: true, car: true, turn: true };
+  const b = chairBox(A), need = Math.hypot(b.w, b.l) + 0.03; return { b, dw, cw, cd, need, door: dw >= b.w + 0.02, car: cd >= b.l + 0.02 && cw >= b.w + 0.04, turn: Math.min(cw, cd) >= need };
+}
+function ridePath() { // from where the person stands at the panel; positions and headings in the room
+  const A = S.A, e = surface.userData.elev, x0 = human.position.x, z0 = human.position.z, y0 = human.rotation.y, wheel = A.chair === 'wheel', f = rideFit(A), dc = e.dc + surface.position.x;
+  if (!wheel) { const zi = e.zin - Math.max(0.35, Math.min(e.cd / 2, 0.75)), c = new THREE.CatmullRomCurve3([new V3(x0, 0, z0), new V3(x0 + (dc - x0) * 0.42, 0, z0 + 0.3), new V3(dc + (x0 - dc) * 0.08, 0, e.zf + Math.max(0.5, z0 - e.zf)), new V3(dc, 0, e.zf), new V3(dc, 0, e.zin - 0.1), new V3(dc, 0, zi)], false, 'centripetal'); return { wheel, c, L: c.getLength(), y0, f, dc }; }
+  const b = f.b, zb = e.zf + b.z1 + 0.9, zi = f.door && f.car ? (f.turn ? e.zin - e.cd / 2 + (b.z1 + b.z0) / 2 : Math.max(e.zin - e.cd + b.z1 + 0.02, Math.min(e.zin + b.z0 - 0.02, e.zin - e.cd / 2 + (b.z1 + b.z0) / 2))) : e.zf + b.z1 + 0.12;
+  return { wheel, zb: Math.max(zb, z0 + 0.7), zi, x0, z0, y0, f, dc, mid: (b.z0 + b.z1) / 2 };
+}
+const RIDE_T = { open: 0.35, go: 1.1 }; // s after the press: the doors start, the person sets off
+function ridePose(t) { // the whole ride as a function of the time since the press
+  const p = RIDE.path, E3 = (x) => smooth01(x), A = S.A; RIDE.door = E3((t - RIDE_T.open) / 1.3); RIDE.arm = 1 - E3(t / 0.7);
+  if (!p.wheel) {
+    const v = 0.62 * A.H, up = 0.45, T = p.L / v + up, u = clamp(t - RIDE_T.go, 0, T), s = u < up ? v * u * u / (2 * up) : u > T - up ? p.L - v * (T - u) ** 2 / (2 * up) : v * (u - up / 2); // set off, walk, stop
+    const q = clamp(s / p.L, 0, 1), P = p.c.getPointAt(q), d = p.c.getTangentAt(q), hd = Math.atan2(d.x, d.z), da = Math.atan2(Math.sin(hd - p.y0), Math.cos(hd - p.y0));
+    RIDE.w = E3(Math.min(u, T - u) / up); RIDE.ph = s / (0.36 * A.H);
+    const tt = t - RIDE_T.go - T - 0.15, turn = E3(tt / 1.2), yaw = p.y0 + da * E3(s / 0.35); if (tt > 0 && tt < 1.2) { RIDE.w = 0.3 * Math.sin(Math.PI * tt / 1.2); RIDE.ph = p.L / (0.36 * A.H) + tt * 2.2; } // round to face the doors, in small steps
+    return { x: P.x, z: P.z, yaw: yaw + (p.f.turn ? -Math.PI * turn : 0), end: tt >= 1.2 };
+  }
+  RIDE.w = 0; const t1 = 2.6, L2 = p.zb - p.zi, t2 = L2 / 0.75 + 0.6, a = clamp((t - RIDE_T.go) / t1, 0, 1), k = E3(a), x = p.x0 + (p.dc - p.x0) * E3(k), z = p.z0 + (p.zb - p.z0) * k; // backing off along an S, the chair pointing along it
+  const dxk = (p.dc - p.x0) * 6 * k * (1 - k), yS = Math.atan2(-dxk, -(p.zb - p.z0)); if (a < 1) { const e = E3(a / 0.15); RIDE.ph = -k * (p.zb - p.z0); return { x, z, yaw: p.y0 + Math.atan2(Math.sin(yS - p.y0), Math.cos(yS - p.y0)) * e, end: false }; }
+  const b = clamp((t - RIDE_T.go - t1 - 0.2) / t2, 0, 1), kb = E3(b), z2 = p.zb + (p.zi - p.zb) * kb; RIDE.ph = -(p.zb - p.z0) + kb * L2; if (b < 1 || !(p.f.door && p.f.car && p.f.turn)) return { x: p.dc, z: z2, yaw: Math.PI, end: b >= 1 };
+  const c = clamp((t - RIDE_T.go - t1 - 0.2 - t2 - 0.2) / 2.4, 0, 1), yw = Math.PI - Math.PI * E3(c), zc = p.zi - p.mid; RIDE.ph += E3(c) * 0.9; // turning on the spot about the chair's own middle
+  return { x: p.dc + Math.sin(yw) * -p.mid, z: zc + -Math.cos(yw) * p.mid, yaw: yw, end: c >= 1 };
+}
+function rideStep(dt) {
+  if (RIDE.t == null) return; if (!rideOn() || !surface.userData.elev) { RIDE.t = null; RIDE.w = 0; RIDE.path = null; return; }
+  if (!RIDE.path) RIDE.path = ridePath();
+  if (anim.phase === 'ride') { RIDE.t += dt; }
+  const r = ridePose(reduceMotion ? 1e3 : RIDE.t); human.position.x = r.x; human.position.z = r.z; human.rotation.y = r.yaw; surface.userData.elev.setDoors(RIDE.door); elevFade(surface.userData.elev, 1 - smooth01((r.z - surface.userData.elev.zf + 0.15) / 0.5)); anim.reach = anim.phase === 'reach' ? anim.reach : RIDE.arm; if (r.end && anim.phase === 'ride') anim.phase = 'idle';
+}
+function walkLeg(A, s) { // one foot of a walking stride (human frame): on the ground sliding back under the body, then lifted and swung forward
+  const L = 0.36 * A.H * RIDE.w, c = (((RIDE.ph + (s > 0 ? 1 : 0)) / 2) % 1 + 1) % 1, b = 0.5 * A.footL; let zb, lift = 0, th = 0; // c: 0..0.5 stance, 0.5..1 swing
+  if (c < 0.5) { const u = c * 2; zb = L / 2 - L * u; th = u > 0.6 ? deg(32) * RIDE.w * smooth01((u - 0.6) / 0.4) : -deg(12) * RIDE.w * (1 - smooth01(u / 0.2)); }
+  else { const u = (c - 0.5) * 2, e = u * u * (3 - 2 * u); zb = -L / 2 + L * e; lift = 0.045 * A.H / 1.6 * RIDE.w * Math.sin(Math.PI * u); th = RIDE.w * (deg(32) * (1 - smooth01(u / 0.55)) - deg(12) * smooth01((u - 0.6) / 0.4)); }
+  const cs = Math.cos(th), sn = Math.sin(th), y = th >= 0 ? A.ankleY * cs + b * sn : A.ankleY * cs + (-sn) * 0.25 * A.footL, z = th >= 0 ? A.ankleY * sn - b * cs + b : A.ankleY * sn; // up on the ball of the foot behind, on the heel in front
+  return { y: y + lift, z: zb + z, footA: th };
+}
 function elevBuild(g, E, P, w) {
-  const mm = (k) => (+dv(k) || 0) / 1000, dw = mm('elDW'), dh = mm('elDH'), cw = Math.max(mm('elCW'), dw), cd = mm('elCD'), ch = Math.max(mm('elCH'), dh), gap = mm('elGap'), open = dv('elDoor') === 'open';
+  const first = g.children.length; elevBuild0(g, E, P, w); const e = g.userData.elev; if (!e || !rideOn()) return;
+  const own = new Map(); e.ghosts = []; // while it is ridden: what would hide the person inside (the wall, the car's sides, front and ceiling, the doors) fades to a trace as they go in
+  for (const o of g.children.slice(first)) if (o.isMesh && (o.userData.thCut || o.userData.sx || (o.position.z !== 0 && o.position.z < e.zin && Math.abs(o.position.x - e.dc) > e.cw / 2 - 0.03))) { if (!own.has(o.material)) { const m = o.material.clone(); own.set(o.material, m); e.ghosts.push(m); } o.material = own.get(o.material); }
+}
+const elevFade = (e, k) => { if (e.ghosts) for (const m of e.ghosts) { const on = k > 0.001; if (m.transparent !== on) { m.transparent = on; m.depthWrite = !on; m.needsUpdate = true; } m.opacity = 1 - 0.86 * k; } };
+function elevBuild0(g, E, P, w) {
+  const mm = (k) => (+dv(k) || 0) / 1000, dw = mm('elDW'), dh = mm('elDH'), cw = Math.max(mm('elCW'), dw), cd = mm('elCD'), ch = Math.max(mm('elCH'), dh), gap = mm('elGap'), ride = rideOn(), open = dv('elDoor') === 'open' || ride;
   const t = 0.12, zf = -P.D, zc = zf - t / 2, wh = Math.max(S.ceil.on ? S.ceil.h / 1000 : 2.6, ch + 0.25), dc = E.c - P.W / 2 - gap - dw / 2, x0 = dc - dw / 2, x1 = dc + dw / 2;
   const L = Math.min(E.c - w / 2, dc - cw / 2 - 0.4), R = Math.max(E.c + w / 2, dc + cw / 2 + 0.2), wm = mats.surfaceTop, m = pubMats();
   { const n0 = g.children.length; box(g, x0 - L, wh, t, (L + x0) / 2, wh / 2, zc, wm); box(g, R - x1, wh, t, (x1 + R) / 2, wh / 2, zc, wm); box(g, dw, wh - dh, t, dc, (dh + wh) / 2, zc, wm); g.children.slice(n0).forEach((o) => (o.userData.thCut = 1)); } // the wall, with the door opening through it (left out of the thumbnail, which looks into the car)
   const fw = 0.06, fz = zf + 0.006; box(g, fw, dh + fw, 0.012, x0 - fw / 2, (dh + fw) / 2, fz, m.steel); box(g, fw, dh + fw, 0.012, x1 + fw / 2, (dh + fw) / 2, fz, m.steel); box(g, dw + 2 * fw, fw, 0.012, dc, dh + fw / 2, fz, m.steel); // the frame round the doors
   box(g, dw + 2 * fw, 0.006, 0.09, dc, 0.003, zf - 0.03, m.steel); // the sill
   const lw = dw / 2, lz = zf - t - 0.02;
-  if (!open) for (const sx of [-1, 1]) box(g, lw - 0.002, dh, 0.03, dc + sx * lw / 2, dh / 2, lz, m.steel); // the two leaves, shut
-  else for (const sx of [-1, 1]) box(g, lw, dh, 0.03, dc + sx * (lw + lw / 2 - 0.02), dh / 2, lz - 0.035, m.steel); // slid aside behind the wall
+  const leaves = [-1, 1].map((sx) => { const m1 = box(g, lw - 0.002, dh, 0.03, dc + sx * lw / 2, dh / 2, lz, m.steel); m1.userData.sx = sx; return m1; }), setDoors = (k) => { for (const l of leaves) { l.position.x = dc + l.userData.sx * (lw / 2 + k * (lw - 0.02)); l.position.z = lz - 0.035 * k; } }; // the two leaves: together when shut, slid aside behind the wall when open
+  g.userData.elev = { dc, dw, zf, zin: zf - t - 0.06, cw, cd, setDoors, x: g.position.x }; setDoors(ride ? RIDE.door : open ? 1 : 0);
   if (!open) return; // shut: the car behind the wall is not seen
   const zb = zf - t - 0.06, cz = zb - cd / 2, ct = 0.04, cm = mats.surface; // the car: inner size as set
   box(g, cw + 2 * ct, ct, cd + ct, dc, -ct / 2, cz - ct / 2, cm); { const n0 = g.children.length; box(g, cw + 2 * ct, ct, cd + ct, dc, ch + ct / 2, cz - ct / 2, cm); g.children.slice(n0).forEach((o) => (o.userData.thCut = 1)); } // floor and ceiling
@@ -6094,7 +6173,7 @@ function elevBuild(g, E, P, w) {
 function buildSurface() { buildSurface0(); if (typeof deZfightSoon === 'function') deZfightSoon(surface); }
 function buildSurface0() {
   disposeGroup(surface);
-  surface.userData.desk = null;
+  surface.userData.desk = null; surface.userData.elev = null;
   const P = dims(), E = rowExt(); // E: the row of mockups, when there is one
   if (barTable()) { const g = new THREE.Group(); tableGeo(g, 'bar', 1.0, 0.5, +dv('btH') / 1000, mats.surfaceTop, false); g.rotation.y = Math.PI; g.position.set(0, 0, (S.A ? S.A.hipZ : -0.2) + seatedEdge(+dv('btH') / 1000, 0.3)); surface.add(g); surface.userData.desk = g; return; } // the bar table the stool is pulled up to
   if (officeDesk()) { const g = new THREE.Group(); tableGeo(g, 'desk', 1.2, 0.7, +dv('deskH') / 1000, mats.surfaceTop, true); g.rotation.y = Math.PI; g.position.set(0, 0, officeDeskZ()); surface.add(g); surface.userData.desk = g; return; } // the desk the chair is pulled up to, facing it
@@ -6206,7 +6285,7 @@ const stepH = () => { const ls = ladderStand(); if (ls) return ls.y; return (S.s
 const trayLift = () => (S.source === 'box' && (S.look === 'showerbooth' || S.look === 'phonebooth') && S.mode === 'use' && !carried() && S.place === 'floor' && S.A && !S.A.seated ? (S.look === 'phonebooth' ? 0.04 : 0.045) * S.scale : 0); // the booth's tray (45 mm) or the phone booth's floor (40 mm): stood on it, not sunk into it
 let stepMesh = null, stepKey = '';
 function layoutHuman() {
-  GAP_NOW = null; layoutHuman0(); placeSpecial(); if (ladderStand()) GAP_NOW = null; // stood on the product: no distance to it to show or set
+  GAP_NOW = null; layoutHuman0(); RIDE.path = null; placeSpecial(); if (ladderStand()) GAP_NOW = null; // stood on the product: no distance to it to show or set
   { const sp = typeof sidePos === 'function' ? sidePos() : null; if (sp && sp !== 'center' && S.A && !carried() && (S.place === 'wall' || S.place === 'floor')) { const left = new V3(1, 0, 0).applyQuaternion(human.quaternion); human.position.addScaledVector(left, (sp === 'left' ? -1 : 1) * ((S.w / 2000) * S.scale + 0.25)); } } // the shelf to the person's left or right: they stand beside it
   const ls = ladderStand(), fr = S.A && S.A.seated && S.A.footrest && S.A.footrest.step ? S.A.footrest : null, h = ls ? 0 : fr ? fr.y : stepH();
   if (ls) human.position.set(ls.x || 0, ls.y, ls.z + 0.3 * S.A.footL); // on the ladder's tread, the balls of the feet on it
@@ -6255,7 +6334,7 @@ function layoutHuman0() {
     if (st === 'drawer' && dr && !drawerCols()) { const hy = product.localToWorld(new V3(0, drawerHandle(drawerCount(S.h / 1000) - 1), 0)).y, P0 = basePose(A, PP(), 0); let f = Math.max(A.waistD, A.hipD) / 2; for (let y = hy - 0.12; y <= hy + 0.061; y += 0.02) for (const u of [-0.1, 0, 0.1, 0.2]) f = Math.max(f, torsoFrontAt(A, P0, y, u) || 0); z = Math.max(z, dr.pull * S.scale + f + 0.012 + A.hd.palmLen + 0.06); } // far enough back that the drawer, and the hand pulling it (palm and wrist behind the handle), stop short of the body
   } else if (A.seated) {
     const front = A.thigh + 0.14 + (A.chair === 'wheel' ? 0.07 + wheelSlide(A) : 0); // knees (a wheelchair's footrests further on)
-    z = PL() === 'table' ? EDGE + 0.22 : PL() === 'counter' ? EDGE + front + 0.02 : PL() === 'plinth' ? Math.max(0, plinthSize().d / 2 - dims().D / 2) + front + 0.03 : PL() === 'wall' ? wallDist() + front : viewDistOn() ? viewDist() + front /* the set viewing distance, to the footrests or knees, as it is to a standing person's toes */ : gapUse(0.08) + front; // a plinth's face, or the set distance from the wall, before the knees and footrests
+    z = PL() === 'table' ? EDGE + 0.22 : PL() === 'counter' ? EDGE + front + 0.02 : PL() === 'plinth' ? Math.max(0, plinthSize().d / 2 - dims().D / 2) + front + 0.03 : PL() === 'wall' ? (A.chair === 'wheel' && S.mode === 'use' && !(S.surf && S.surf.wallD) && wallDist() <= 0.62 && (hasControls() || S.look === 'lightswitch') ? Math.min(wallDist(), 0.05) /* something worked on the wall: rolled up till the footrests all but touch it */ : wallDist()) + front : viewDistOn() ? viewDist() + front /* the set viewing distance, to the footrests or knees, as it is to a standing person's toes */ : gapUse(0.08) + front; // a plinth's face, or the set distance from the wall, before the knees and footrests
   } else z = PL() === 'wall' ? wallDist() + toe /* stood back far enough to take it all in, or as set */ : PL() === 'plinth' ? Math.max(0, plinthSize().d / 2 - dims().D / 2) + 0.06 + toe : PL() === 'vanity' ? EDGE + ((S.vanLvl || 0) < 2 ? VAN_SINK_D : 0) + 0.02 + toe /* in front of the basin, reaching over it to the ledge */ : PL() === 'counter' ? EDGE - 0.02 + toe + (S.source === 'box' && S.look === 'microwave' ? 0.08 : S.source === 'box' && S.look === 'blender' ? 0.12 : 0) /* a tall jar at the edge: a step back, the face clear of its top */ + Math.max(0, cookDz() - 0.02) /* a pan's handle out over the edge: a step back */ : PL() === 'table' ? EDGE + 0.03 + toe : (viewDistOn() ? viewDist() : gapUse((S.source === 'box' && S.style === 'drawer' && !drawerCols() ? dims().D * 0.62 + 0.06 : null) ?? APPLIANCE_GAP[S.source === 'box' && S.look] ?? (dims().H > 0.6 && S.look !== 'floorlamp' ? 0.03 : 0.1))) + toe; // up to a tall thing on the floor (a plinth): toes close
   if (!A.seated && !st && kitSlot()) z = kitStand(z, A);
   if (!A.seated && !st && PL() === 'floor' && S.source === 'box' && S.mode === 'use' && !carried() && (APPLIANCE_GAP[S.look] ?? 0) >= 0 && !viewDistOn()) { const P0 = basePose(A, PP(), 20), hr = 0.5 * (A.headD || A.headH * 0.95), hy = P0.headCenter.y - A.headH * 0.5; if (dims().H > hy) { const need = P0.headCenter.z + hr + 0.015; if (z < need) z = need; } } // up to a tall thing on the floor: a stooped head clear of its front // in a kitchen: clear of the worktop and the fridge or washer
@@ -6289,11 +6368,11 @@ function layoutHuman0() {
   if (S.source === 'box' && S.look === 'door' && holder.userData.handle) { const h = holder.userData.handle.clone().multiplyScalar(S.scale); x = h.x - (A.shJX + 0.105); z = Math.max(toe + 0.03, z + h.z - 0.004); } // a door of any size or depth: stood where its lever is just outside the right shoulder, as at a standard door
   if (S.source === 'box' && S.look === 'traffic' && ['ped', 'pedcd'].includes(S.style || 'ped')) x = -0.45; else if (S.source === 'box' && S.look === 'traffic') x = dims().W / 2 + 0.5; // a vehicle signal: on the pavement beside its pole, not in the road // at the crossing beside the signal pole, the button at the right hand
   if (PL() === 'wall' && S.surf && S.surf.wallX) x -= S.surf.wallX / 1000; // the product slid along the wall: the person stays where they were, so it sits to their side
-  if (S.source === 'box' && S.look === 'guitar' && S.mode === 'use' && !A.seated && typeof guitarHZ === 'function') { x = 0; z = guitarHZ(); S.torsoBack = 0; }
-  if (S.source === 'box' && S.look === 'flute' && S.mode === 'use' && !A.seated && typeof FLUTE !== 'undefined') { x = 0; z = FLUTE.hz * S.scale; S.torsoBack = 0; } // a flute at the lips: stood where it was set
-  if (S.source === 'box' && S.look === 'sax' && S.mode === 'use' && !A.seated && typeof SAX !== 'undefined') { x = 0; z = SAX.hz * S.scale; S.torsoBack = 0; } // a saxophone on its strap: stood where it was set on the body
-  if (S.source === 'box' && S.look === 'trumpet' && S.mode === 'use' && !A.seated && typeof TRUMP !== 'undefined') { x = 0; z = TRUMP.hz * S.scale; S.torsoBack = 0; } // a trumpet at the lips: stood where it was set on the body
-  if (S.source === 'box' && S.look === 'violin' && S.mode === 'use' && !A.seated && typeof VIOL !== 'undefined') { x = 0; z = VIOL.hz * S.scale; S.torsoBack = 0; } // a violin on the shoulder: stood where it was set on the body // a guitar on its strap: stood right behind it
+  if (S.source === 'box' && S.look === 'guitar' && S.mode === 'use' && A.chair !== 'product' && typeof guitarHZ === 'function') { x = 0; z = guitarHZ(); S.torsoBack = 0; }
+  if (S.source === 'box' && S.look === 'flute' && S.mode === 'use' && A.chair !== 'product' && typeof FLUTE !== 'undefined') { x = 0; z = FLUTE.hz * S.scale; S.torsoBack = 0; } // a flute at the lips: stood where it was set
+  if (S.source === 'box' && S.look === 'sax' && S.mode === 'use' && A.chair !== 'product' && typeof SAX !== 'undefined') { x = 0; z = SAX.hz * S.scale; S.torsoBack = 0; } // a saxophone on its strap: stood where it was set on the body
+  if (S.source === 'box' && S.look === 'trumpet' && S.mode === 'use' && A.chair !== 'product' && typeof TRUMP !== 'undefined') { x = 0; z = TRUMP.hz * S.scale; S.torsoBack = 0; } // a trumpet at the lips: stood where it was set on the body
+  if (S.source === 'box' && S.look === 'violin' && S.mode === 'use' && A.chair !== 'product' && typeof VIOL !== 'undefined') { x = 0; z = VIOL.hz * S.scale; S.torsoBack = 0; } // a violin on the shoulder: stood where it was set on the body // a guitar on its strap: stood right behind it
   human.position.set(x, 0, z + (S.torsoBack || 0)); // torsoBack: a heavy build stood (or sat) back till the hands reach their goals clear of the belly
   human.rotation.set(0, Math.PI, 0);
   if (lyingOnBed()) { // on a bed: lying on the back on the mattress, the head on the pillow at the headboard, the feet toward the foot end
@@ -6869,6 +6948,15 @@ function hangHold(HD, P) {
   const rp = restPose(), hp = { f: HD.fingers.map((F) => solve(shape, new V3(0, F.y, F.z), UP, FAX, F.L, F.r, [95, 105, 85])), tm: (S.look === 'kbell' ? new V3(-0.25, 0.55, -0.8) : S.look === 'iron' ? new V3(0.75, 0.45, -0.5) : new V3(0.4, 0.8, -0.45)).normalize(), tq: rp.tq, t: S.look === 'kbell' ? [deg(4), deg(6)] : S.look === 'iron' ? [deg(30), deg(40)] : [deg(8), deg(14)] }; // a thick kettlebell handle: the thumb laid back along the index side, off the bar
   const rel = new THREE.Matrix4().makeBasis(new V3(0, 0, 1), new V3(0, -1, 0), new V3(1, 0, 0)).setPosition(c.x + P.D / 2, c.y + bagTop(), c.z); // the handles' top at the fingers, the bag under the hand
   return { kind: 'hang', hp, rel };
+}
+/* sitting: it lies flat on the lap under the palm (a wide sleeve across both thighs, clear of the belly; a wallet on the left thigh), never down beside the hip where the thigh and the wheel are */
+let LAP_SHIFT = 0; // how far past the wrist the thing's front edge is
+function lapClutch(A, P, s, plan) {
+  const D3 = dims(), HD = A.hd, wide = D3.W > 0.2, bot = 0.92 * HD.palmLen, l = P.legs[1], x = wide ? 0 : l.hip.x;
+  let belly = P.pelvis.z; for (let y = P.pelvis.y; y < P.pelvis.y + 0.25; y += 0.03) for (const u of [-0.06, 0, 0.06]) belly = Math.max(belly, torsoFrontAt(A, P, y, x + u));
+  const back = Math.max(belly + 0.012, P.pelvis.z + (wide ? 0 : 0.5 * A.thigh)), T = lapTop(A, P, back, back + D3.H), x0 = HD.palmT / 2 + 0.002 + 0.18 * HD.palmT, fw = new V3(0, T.b - T.a, D3.H).normalize(), up = new V3(0, fw.z, -fw.y);
+  const along = wide ? Math.max(0.03, 0.5 * D3.H - 0.6 * HD.palmLen) : D3.H - bot; LAP_SHIFT = D3.H - along; // the palm on a sleeve's middle: its far edge is out of the arm's reach
+  return { F: handFrame(up.clone().negate(), fw), W: new V3(x, T.a + 0.002, back).addScaledVector(fw, along).addScaledVector(up, D3.D + x0), pole: new V3(s, -0.5, -0.6), hp: flatPose() };
 }
 function clutchHold(HD, P) {
   const x0 = HD.palmT / 2 + 0.002 + 0.18 * HD.palmT, bot = 0.92 * HD.palmLen; // its face on the pad at the thumb's root; its bottom edge just above the knuckles: the fingers curl round under it
@@ -7590,7 +7678,7 @@ function handGoal(plan, s, P, sh) {
       const bf = holder.userData.bookFold, a = -Math.PI * smooth01(Math.min(anim.open, 0.5)), R = new THREE.Matrix4().makeRotationY(a), pv = bf.g.position;
       const toL = (v) => v.clone().sub(pv).applyMatrix4(R).add(pv), M = new THREE.Matrix4().copy(human.matrixWorld).invert().multiply(holder.matrixWorld), pt = (v) => toL(v).applyMatrix4(M), dir = (v) => pt(v.clone().add(plan.E)).sub(pt(plan.E)).normalize();
       const F = handFrame(dir(plan.X), dir(plan.Y)), W = pt(plan.E).sub(inHand(F, plan.tip)), restPole = new V3(s * 0.25, -0.3, -1);
-      if (u > 0) { const rw = restWrist(A, P, s), rc = armIK(sh, rw, A, restPole), Fr = handFrame(new V3(-s, 0, 0), new V3().subVectors(rc.wr, rc.el)); { const P1 = W.clone().add(new V3(0, 0.12, 0)), P2 = new V3(rw.x + s * 0.1, P1.y, rw.z + 0.14); W.copy(u < 0.25 ? W.clone().lerp(P1, smooth01(u / 0.25)) : u < 0.6 ? P1.lerp(P2, smooth01((u - 0.25) / 0.35)) : P2.lerp(rw, smooth01((u - 0.6) / 0.4))); } /* up off the upright half, back over to the side at that height, then down: clear of the book all the way */ F.q.slerp(Fr.q, smooth01(u / 0.75)); const ax = (v) => v.applyQuaternion(F.q); return { F: { q: F.q, x: ax(new V3(1, 0, 0)), y: ax(new V3(0, 1, 0)), z: ax(new V3(0, 0, 1)) }, W, pole: new V3(-0.5, -1, -0.4).lerp(restPole, u), hp: blendPose(plan.hp, S.handRest, u) }; }
+      if (u > 0) { const rw = restWrist(A, P, s), rc = armIK(sh, rw, A, restPole), Fr = restFrame(A, P, s, rc); { const P1 = W.clone().add(new V3(0, 0.12, 0)), P2 = new V3(rw.x + s * 0.1, P1.y, rw.z + 0.14); W.copy(u < 0.25 ? W.clone().lerp(P1, smooth01(u / 0.25)) : u < 0.6 ? P1.lerp(P2, smooth01((u - 0.25) / 0.35)) : P2.lerp(rw, smooth01((u - 0.6) / 0.4))); } /* up off the upright half, back over to the side at that height, then down: clear of the book all the way */ F.q.slerp(Fr.q, smooth01(u / 0.75)); const ax = (v) => v.applyQuaternion(F.q); return { F: { q: F.q, x: ax(new V3(1, 0, 0)), y: ax(new V3(0, 1, 0)), z: ax(new V3(0, 0, 1)) }, W, pole: new V3(-0.5, -1, -0.4).lerp(restPole, u), hp: blendPose(plan.hp, S.handRest, u) }; }
       return { F, W, pole: new V3(-0.5, -1, -0.4), hp: plan.hp };
     }
     case 'mouse': return right ? { F: plan.F, W: plan.W, pole: plan.vert ? new V3(-1, -0.5, -0.3) : new V3(-0.55, -1, -0.35), hp: plan.hp } : null;
@@ -7609,7 +7697,7 @@ function handGoal(plan, s, P, sh) {
         const W = plan.W.clone().addScaledVector(toH(new V3(0, 0, -1)).normalize(), wd.push ? 0.014 * b.press * (1 - b.spring) : 0).sub(R0).applyQuaternion(qL).add(R0).sub(hg).applyQuaternion(qD).add(hg), q = qD.clone().multiply(qL).multiply(plan.F.q);
         const u = b.release, restPole = new V3(s * 0.25, -0.3, -1);
         if (u >= 1) return null;
-        if (u > 0) { const rw = restWrist(A, P, s), rc = armIK(sh, rw, A, restPole), Fr = handFrame(new V3(-s, 0, 0), new V3().subVectors(rc.wr, rc.el)); W.lerp(rw, u); q.slerp(Fr.q, u); }
+        if (u > 0) { const rw = restWrist(A, P, s), rc = armIK(sh, rw, A, restPole), Fr = restFrame(A, P, s, rc); W.lerp(rw, u); q.slerp(Fr.q, u); }
         const ax = (v) => v.applyQuaternion(q);
         return { F: { q, x: ax(new V3(1, 0, 0)), y: ax(new V3(0, 1, 0)), z: ax(new V3(0, 0, 1)) }, W, pole: new V3(-0.7, -1, -0.15).lerp(restPole, u), hp: blendPose(plan.hp, S.handRest, u) };
       }
@@ -7623,7 +7711,7 @@ function handGoal(plan, s, P, sh) {
         if (u >= 1) return null;
         const th = (wd.hold ? anim.open * doorSwing(wd) : Math.min(anim.open, 0.38 + 0.2 * u) * wd.max) * (wd.sign || 1), R = new THREE.Matrix4().makeRotationY(th), hg = human.worldToLocal(holder.localToWorld(wd.hinge.clone())), F2 = handFrame(plan.F.x.clone().applyMatrix4(R), plan.F.y.clone().applyMatrix4(R));
         const W = plan.W.clone().sub(hg).applyMatrix4(R).add(hg), restPole = new V3(s * 0.25, -0.3, -1);
-        if (u > 0) { const rw = restWrist(A, P, s), rc = armIK(sh, rw, A, restPole), Fr = handFrame(new V3(-s, 0, 0), new V3().subVectors(rc.wr, rc.el)); W.lerp(rw, u); F2.q.slerp(Fr.q, u); }
+        if (u > 0) { const rw = restWrist(A, P, s), rc = armIK(sh, rw, A, restPole), Fr = restFrame(A, P, s, rc); W.lerp(rw, u); F2.q.slerp(Fr.q, u); }
         const ax = (v) => v.applyQuaternion(F2.q);
         return { F: { q: F2.q, x: ax(new V3(1, 0, 0)), y: ax(new V3(0, 1, 0)), z: ax(new V3(0, 0, 1)) }, W, pole: new V3(-0.7, -1, -0.15).lerp(restPole, u), hp: blendPose(plan.hp, S.handRest, u) };
       }
@@ -7631,11 +7719,12 @@ function handGoal(plan, s, P, sh) {
     }
     case 'shoulderbag': { // the arm hangs down outside the bag: elbow and wrist kept out past its outer face, by the arm's own thickness
       if (!right) return null;
+      if (bagLap()) return lapBagArm(A, P);
       const { W, pole, rc } = shoulderBagArm(A, P);
       return { F: handFrame(new V3(-s, 0, 0), new V3().subVectors(rc.wr, rc.el)), W, pole, hp: plan.hp };
     }
-    case 'hang': { if (!right) return null; const W = restWrist(A, P, s).add(A.seated ? new V3(s * 0.01, S.look === 'iron' ? dims().W * 0.5 + 0.06 : dims().H + (S.look === 'jerry' ? 0.012 : 0.035), S.look === 'iron' ? 0.05 : S.look === 'jerry' ? 0.06 + dims().W * 0.45 : 0.06) /* seated (a wheelchair): held up over the thigh, its base clear of the lap; a jerry can set forward on the lap toward the knees, clear of the belly and chin */ : new V3(s * Math.max(0, dims().D - 0.05) * 0.7, 0, 0)), rc = armIK(sh, W, A, new V3(s * 0.25, -0.3, -1)); return { F: handFrame(new V3(-s, 0, 0), A.seated ? (S.look === 'iron' ? new V3(0, -0.15, 1) : new V3(0, -1, 0.15)) : new V3().subVectors(rc.wr, rc.el)), W, pole: new V3(s * 0.25, -0.3, -1), hp: plan.hp }; } // the right arm hangs, the bag in its hand (seated: the fingers forward, so the hot soleplate faces ahead where the person looks, never down at the thighs, its nose up)
-    case 'clutch': { if (right) return null; /* the left hand, the pouch between it and the hip */ const W = restWrist(A, P, s).add(new V3(s * (dims().D + 0.004), 0, 0)), rc = armIK(sh, W, A, new V3(s * 0.25, -0.3, -1)); return { F: handFrame(new V3(-s, 0, 0), new V3().subVectors(rc.wr, rc.el)), W, pole: new V3(s * 0.25, -0.3, -1), hp: plan.hp }; }
+    case 'hang': { if (!right) return null; const W = restWrist(A, P, s, true).add(A.seated ? new V3(s * 0.01, S.look === 'iron' ? dims().W * 0.5 + 0.06 : dims().H + (S.look === 'jerry' ? 0.012 : 0.035), S.look === 'iron' ? 0.05 : S.look === 'jerry' ? 0.06 + dims().W * 0.45 : 0.06) /* seated (a wheelchair): held up over the thigh, its base clear of the lap; a jerry can set forward on the lap toward the knees, clear of the belly and chin */ : new V3(s * Math.max(0, dims().D - 0.05) * 0.7, 0, 0)), rc = armIK(sh, W, A, new V3(s * 0.25, -0.3, -1)); return { F: handFrame(new V3(-s, 0, 0), A.seated ? (S.look === 'iron' ? new V3(0, -0.15, 1) : new V3(0, -1, 0.15)) : new V3().subVectors(rc.wr, rc.el)), W, pole: new V3(s * 0.25, -0.3, -1), hp: plan.hp }; } // the right arm hangs, the bag in its hand (seated: the fingers forward, so the hot soleplate faces ahead where the person looks, never down at the thighs, its nose up)
+    case 'clutch': { if (right) return null; /* the left hand, the pouch between it and the hip */ if (A.seated && !A.lounge) return lapClutch(A, P, s, plan); const W = restWrist(A, P, s, true).add(new V3(s * (dims().D + 0.004), 0, 0)), rc = armIK(sh, W, A, new V3(s * 0.25, -0.3, -1)); return { F: handFrame(new V3(-s, 0, 0), new V3().subVectors(rc.wr, rc.el)), W, pole: new V3(s * 0.25, -0.3, -1), hp: plan.hp }; }
     case 'palm': if (S.source === 'box' && S.look === 'cushion') { // a cushion compact: held up open on one palm at chin height, the mirror toward the face; the other hand dabs the puff on the cheek
         if (right) { // held up open on the palm just below the eyes and turned square to the face: its base tipped toward the face, its mirror side facing it
           const D3 = dims(), x0 = plan.x0 || A.hd.palmT / 2 + 0.001, yc = plan.yc || Math.max(0.55 * A.hd.palmLen, Math.min(D3.D / 2 + 0.1 * A.hd.palmLen, A.hd.palmLen));
@@ -7663,7 +7752,7 @@ function handGoal(plan, s, P, sh) {
         return { F, W: gp.sub(inHand(F, c)), pole: new V3(0.5, -1, 0), hp: plan.batHp.hp }; }
       if (!right && S.look === 'fishrod' && S.source === 'box' && S.place === 'hand' && S.mode === 'use' && holder.userData.knob) { /* a spinning rod: the left hand on the reel's crank knob, as one holds it ready to reel; it lets go through the cast and takes the knob again as the line runs out */
         const e = FISHC, wk = e <= 0 ? 1 : e < 0.6 ? 0 : Math.min(1, (e - 0.6) / 0.3), kn = holder.userData.knob, HD = A.hd;
-        const restPole = new V3(s * 0.25, -0.3, -1), rest = () => { const rw = restWrist(A, P, s), rc = armIK(sh, rw, A, restPole); return { F: handFrame(new V3(-s, 0, 0), new V3().subVectors(rc.wr, rc.el)), W: rw, pole: restPole, hp: S.handRest }; };
+        const restPole = new V3(s * 0.25, -0.3, -1), rest = () => { const rw = restWrist(A, P, s), rc = armIK(sh, rw, A, restPole); return { F: restFrame(A, P, s, rc), W: rw, pole: restPole, hp: S.handRest }; };
         if (wk <= 0) return null;
         holder.updateMatrixWorld(true); human.updateMatrixWorld(true);
         const toL = (v) => human.worldToLocal(holder.localToWorld(v.clone())), o = toL(new V3()), dirL = (v) => toL(v).sub(o).normalize();
@@ -7966,6 +8055,7 @@ function placeExtras(pose) {
     if (S.look === 'paper' && S.source === 'box' && S.pkey !== 'card') rel.multiply(new THREE.Matrix4().makeTranslation(S.pkey === 'brochure' ? -0.016 : 0, 0, 0.002)); // a sheet held like a tablet, its edge in the palm; a brochure slid over toward the fingertips, so the hand holds it nearer its edge
   } else if (S.place === 'hand' && plan && plan.kind === 'utensil' && plan.ub) { const sc = hr.scale.x || 1, [X, Y, Z] = plan.ub; rel = new THREE.Matrix4().makeBasis(X.clone().divideScalar(sc), Y.clone().divideScalar(sc), Z.clone().divideScalar(sc)).setPosition(plan.uo);
   } else if (S.place === 'hand' && plan && (plan.kind === 'palm' || plan.kind === 'handle' || plan.kind === 'clutch' || plan.kind === 'hang' || plan.kind === 'cam')) rel = plan.rel;
+  if (rel && plan.kind === 'clutch' && S.A && S.A.seated && !S.A.lounge) { rel = rel.clone(); rel.elements[13] = LAP_SHIFT; }
   if (rel) {
     const hh = plan.kind === 'clutch' ? hands[1].g : hr; hh.updateMatrixWorld(true);
     const M = hh.matrixWorld.clone().multiply(rel), sc = new V3();

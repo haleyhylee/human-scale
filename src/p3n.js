@@ -1518,7 +1518,16 @@ function hmirrorGeo(group, W, D, H) {
 }
 /* a treadmill: a deck with the belt between two foot rails, the motor hood at the far end, two uprights up to the console (start key in the middle), side handrails; stood on mid-belt in use */
 const TREAD = { deck: 0.2 };
-DETAIL.treadmill = [{ k: 'tinc', ko: '경사', en: 'Incline', opts: [['0', '0%', '0%'], ['5', '5%', '5%'], ['10', '10%', '10%'], ['15', '15%', '15%']], def: '0', apply: true }];
+const GCUP_ROW = { k: 'gcup', ko: '텀블러', en: 'Tumbler', opts: [['on', '있음', 'On'], ['off', '빈 컵홀더', 'Empty holder']], def: 'on', apply: true };
+const cupRing = (own, mt, x, y, z) => { own(new THREE.CylinderGeometry(0.048, 0.042, 0.075, 28, 1, true).translate(x, y, z), mt); own(new THREE.CylinderGeometry(0.042, 0.042, 0.004, 28).translate(x, y - 0.036, z), mt); own(new THREE.TorusGeometry(0.048, 0.006, 8, 28).rotateX(Math.PI / 2).translate(x, y + 0.037, z), mt); };
+/* a steel tumbler standing in a cup holder (its ring centred at x, y, z): about 75 mm across and 200 mm tall, narrower at the foot, a lid with a sip slider */
+function gymTumbler(own, dark, x, y, z) {
+  const st = new THREE.MeshStandardMaterial({ color: 0xe7e9ea, roughness: 0.32, metalness: 0.35 }), y0 = y - 0.034, V2 = THREE.Vector2;
+  own(new THREE.LatheGeometry([[0, 0], [0.028, 0], [0.031, 0.003], [0.0325, 0.05], [0.0375, 0.12], [0.0375, 0.178]].map(([a, b]) => new V2(a, b)), 40).translate(x, y0, z), st);
+  own(new THREE.LatheGeometry([[0.0375, 0.178], [0.039, 0.18], [0.039, 0.194], [0.036, 0.199], [0, 0.199]].map(([a, b]) => new V2(a, b)), 40).translate(x, y0, z), dark); own(new RoundedBoxGeometry(0.016, 0.005, 0.03, 2, 0.002).translate(x, y0 + 0.201, z), st);
+}
+DETAIL.stepmill = [GCUP_ROW];
+DETAIL.treadmill = [{ k: 'tinc', ko: '경사', en: 'Incline', opts: [['0', '0%', '0%'], ['5', '5%', '5%'], ['10', '10%', '10%'], ['15', '15%', '15%']], def: '0', apply: true }, GCUP_ROW];
 function treadmillGeo(group, W, D, H) {
   const inc = Math.atan(+(dv('tinc') || 0) / 100), zp = -0.08, outer = group, piv = new THREE.Group(); piv.position.set(0, 0, zp); piv.rotation.x = inc; const inner = new THREE.Group(); inner.position.set(0, 0, -zp); piv.add(inner); outer.add(piv); group = inner; // the incline: the whole machine tilts up at the front about its rear feet
   const own = meshIn(group), m = vacMats(), dk = TREAD.deck, hoodD = 0.32, z0 = -0.02, z1 = -D + 0.02, bw = Math.min(0.52, W - 0.2), rail = (W - bw) / 2 - 0.01;
@@ -1543,10 +1552,9 @@ function treadmillGeo(group, W, D, H) {
   co(new THREE.CylinderGeometry(0.018, 0.018, 0.008, 24).translate(0, 0.033, 0.085), new THREE.MeshStandardMaterial({ color: 0x3cb371, roughness: 0.4 })); // start
   co(new THREE.CylinderGeometry(0.022, 0.022, 0.008, 24).translate(0.2, 0.033, 0.07), new THREE.MeshStandardMaterial({ color: 0xd8382e, roughness: 0.4 })); // stop
   for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) co(new RoundedBoxGeometry(0.04, 0.008, 0.025, 2, 0.003).translate(-0.24 + j * 0.05, 0.033, 0.03 + i * 0.045), m.grey); // speed and incline keys
-  for (const sx of [-1, 1]) { const x = sx * (W / 2 - 0.1), y = cy - 0.07, z = cz + 0.1; // a cup holder at each end of the console, level
-    own(new THREE.CylinderGeometry(0.048, 0.042, 0.075, 28, 1, true).translate(x, y, z), m.dark); own(new THREE.CylinderGeometry(0.042, 0.042, 0.004, 28).translate(x, y - 0.036, z), m.dark); own(new THREE.TorusGeometry(0.048, 0.006, 8, 28).rotateX(Math.PI / 2).translate(x, y + 0.037, z), m.dark);
+  for (const sx of [-1, 1]) { const x = sx * (W / 2 - 0.1), y = cy - 0.07, z = cz + 0.1; cupRing(own, m.dark, x, y, z); // a cup holder at each end of the console, level
     own(new RoundedBoxGeometry(0.03, 0.06, 0.12, 2, 0.01).translate(x, y + 0.02, z - 0.09), m.dark); } // its arm back into the console
-  { const bx = W / 2 - 0.1, by = cy - 0.07 - 0.034, bz = cz + 0.1, bt = new THREE.MeshStandardMaterial({ color: 0xbfd8e6, roughness: 0.15, transparent: true, opacity: 0.55 }); own(new THREE.CylinderGeometry(0.034, 0.034, 0.17, 24).translate(bx, by + 0.085, bz), bt); own(new THREE.CylinderGeometry(0.018, 0.026, 0.03, 20).translate(bx, by + 0.185, bz), bt); own(new THREE.CylinderGeometry(0.015, 0.015, 0.022, 16).translate(bx, by + 0.21, bz), m.dark); } // a water bottle in the right one
+  if (dv('gcup') !== 'off') gymTumbler(own, m.dark, W / 2 - 0.1, cy - 0.07, cz + 0.1);
   if (inc > 0) { const lift = (D - 0.08 + zp) * Math.sin(inc); for (const sx of [-1, 1]) own(new RoundedBoxGeometry(0.06, 0.03, 0.08, 2, 0.008).translate(sx * (W / 2 - 0.06), -0.004, z1 + 0.06), m.dark); outer.add(new THREE.Mesh(new RoundedBoxGeometry(W * 0.5, Math.max(0.01, lift), 0.06, 2, 0.008).translate(0, Math.max(0.01, lift) / 2, z1 + 0.08 + zp - zp), m.dark)); } // the lift motor's foot under the front
   piv.updateMatrix(); inner.updateMatrix(); con.updateMatrix(); const M = piv.matrix.clone().multiply(inner.matrix).multiply(con.matrix);
   outer.userData.ctrlPt = new V3(0, 0.035, 0.085).applyMatrix4(M); outer.userData.ctrlTilt = deg(60) - inc;
@@ -1570,6 +1578,8 @@ function stepmillGeo(group, W, D, H) {
   co(new THREE.CylinderGeometry(0.018, 0.018, 0.008, 24).translate(-0.06, 0.037, 0.1), new THREE.MeshStandardMaterial({ color: 0x3cb371, roughness: 0.4 })); co(new THREE.CylinderGeometry(0.022, 0.022, 0.008, 24).translate(0.06, 0.037, 0.1), new THREE.MeshStandardMaterial({ color: 0xd8382e, roughness: 0.4 })); // start, stop
   for (const sx of [-1, 1]) co(new RoundedBoxGeometry(0.04, 0.012, 0.06, 2, 0.005).translate(sx * (cw / 2 - 0.03), 0.037, 0.09), m.dark); // the up/down rockers at the ends
   own(new RoundedBoxGeometry(0.12, H - 0.2, 0.1, 3, 0.02).translate(0, (H - 0.2) / 2, -D + 0.12), mats.foam); // the column up to the console
+  for (const sx of [-1, 1]) { const x = sx * (cw / 2 + 0.055), y = H - 0.43, z = cnz + 0.05; cupRing(own, m.dark, x, y, z); own(new RoundedBoxGeometry(0.06, 0.03, 0.05, 2, 0.01).translate(sx * (cw / 2 + 0.002), y + 0.012, z), m.dark); } // a cup holder on each end of the console, level
+  if (dv('gcup') !== 'off') gymTumbler(own, m.dark, cw / 2 + 0.055, H - 0.43, cnz + 0.05);
   { const zb = z0 - 3 * run, ht = 0.08 + 3 * rise + 0.1, L = zb - (-D + 0.02); // behind the top step: the housing over the turning stair and its drive, closed up between the sides
     own(new RoundedBoxGeometry(sw + 0.02, ht - 0.08, L, 3, 0.02).translate(0, 0.08 + (ht - 0.08) / 2, zb - L / 2), mats.foam);
     own(new RoundedBoxGeometry(sw + 0.04, 0.05, 0.14, 2, 0.015).translate(0, ht - 0.025, zb + 0.03), m.dark); // its hood lip over the top step, where the stair turns in

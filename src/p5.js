@@ -103,6 +103,7 @@ function refresh(o = {}) {
   planHands();
   for (let i = 0; i < 4; i++) { const need = torsoNeed(); if (need < 0.003) break; S.torsoBack += need + 0.01; layoutHuman(); layoutProduct(); hugLayout(); human.updateMatrixWorld(true); product.updateMatrixWorld(true); S.E = evaluate(); planHands(); } // a big belly: stood back till the hands are clear of it
   bellyReach(S.E); reachHint(S.E);
+  if (S.E && S.E.flex > 0 && S.mode === 'use' && !carried() && !S.squatD && !S.kneel && S.A.chair !== 'product' && (grabbable() || (S.plan && S.plan.kind === 'look'))) { const P0 = basePose(S.A, PP(), S.E.flex, 1); if (!S.plan || !(handGoal(S.plan, -1, P0, P0.shR) || handGoal(S.plan, 1, P0, P0.shL))) S.E.flex = 0; } // only looked at, no hand going to it: no reason to lean
   if (S.plan && S.plan.paint && S.E) S.E.flex = 0; // painting at an easel: stood up, the arm out to the canvas
   if (FOOT.on && S.E) S.E.flex = 0; // a pedal: stood up straight, only the foot goes out
   if (S.plan && (S.plan.kind === 'pot2' || (S.plan.kind === 'bar' && S.source === 'box' && (S.look === 'kettle' || S.look === 'blender' || S.look === 'wpitch' || S.look === 'teapot' || S.look === 'moka'))) && S.E && S.mode === 'use' && !carried()) S.E.flex = potFlex(S.E.flex || 0); // the hands out at the handles: lean till the wrists get there
@@ -1008,7 +1009,8 @@ function firstPerson(pose) {
   let look;
   const kind = S.plan && S.plan.kind, u = holder.userData;
   const desk = atDesk() && S.mode !== 'use' && surface.userData.desk;
-  if (desk && !holder.userData.laptop) look = desk.localToWorld(desk.userData.monitor.clone()).lerp(product.localToWorld(new V3(0, P.H / 2, -P.D / 2)), 0.5); // the screen and the product beside it
+  if (rideOn() && RIDE.t > 0.6) look = eye.clone().add(new V3(Math.sin(human.rotation.y) * 2, -0.25, Math.cos(human.rotation.y) * 2)); // walking: ahead
+  else if (desk && !holder.userData.laptop) look = desk.localToWorld(desk.userData.monitor.clone()).lerp(product.localToWorld(new V3(0, P.H / 2, -P.D / 2)), 0.5); // the screen and the product beside it
   else if (kind === 'sheet' || kind === 'face') look = product.localToWorld(new V3(0, P.H / 2, 0)); // the whole sheet or screen
   else if (kind === 'palm' || kind === 'handle') look = product.localToWorld(new V3(0, P.H / 2, -P.D / 2)); // the thing in the hand
   else if (kind === 'type') look = u.laptop ? u.laptop.scr.getWorldPosition(new V3()) : u.monitor ? holder.localToWorld(u.monitor.clone()).lerp(keyboardPoint(), 0.62) : atDesk() && surface.userData.desk ? surface.userData.desk.localToWorld(surface.userData.desk.userData.monitor.clone()).lerp(keyboardPoint(), 0.62) : controlWorld(); // the screen being typed at, with the hands in view (a keyboard: the desk's monitor)
@@ -1204,7 +1206,7 @@ function updateOverlay(pose) {
 const flows = () => S.mode === 'use' && S.place !== 'hand' && (isDispense() || furn() === 'sink'); // water or coffee runs after the reach
 /* 동작 보기 switches: act and hold, then back to the resting pose */
 function rest() {
-  Object.assign(anim, { played: false, phase: 'idle', t: 0, reach: 1, pour: 0, fill: 0, open: 0, drink: 0 });
+  Object.assign(anim, { played: false, phase: 'idle', t: 0, reach: 1, pour: 0, fill: 0, open: 0, drink: 0 }); RIDE.t = null; RIDE.w = 0;
   if (liftTop() && S.lift) { S.lift = 0; anim.lift = 0; setLift(holder, 0); }
   refresh(S.source === 'box' && S.look === 'ladder' ? { rebuild: true } : undefined);
 }
@@ -1218,6 +1220,7 @@ function play() {
   if (S.source === 'box' && S.look === 'ladder' && S.mode === 'use') refresh({ rebuild: true }); // a ladder: Play steps up onto it
   if (S.source === 'box' && S.look === 'umbrellaL') refresh(); // a long umbrella: taken up by its crook's straight to open it
   if (foldKind()) { refresh({ rebuild: true }); Object.assign(anim, { phase: 'unfold', t: 0, open: 0, reach: 1 }); return; } // a foldable opens in the hands
+  RIDE.t = null; RIDE.w = 0; if (elevCan()) { RIDE.t = 0; RIDE.door = 0; refresh(); if (reduceMotion) { anim.phase = 'idle'; anim.reach = 0; return; } }
   if (reduceMotion) { anim.reach = 1; anim.pour = 0; anim.fill = isDispense() ? 0.85 : 0; anim.open = (S.plan && (S.plan.kind === 'pull' || S.plan.kind === 'bookTurn')) || bookInHand() ? 1 : 0; anim.lift = S.lift; setLift(holder, anim.lift); return; }
   if (S.source === 'box' && S.look === 'washer' && S.style === 'top' && dv('wact') === 'load' && S.mode === 'use' && holder.userData.canopy) { refresh(); Object.assign(anim, { phase: 'wait', t: 0, reach: 0, pour: 0 }); return; } // a top loader: the lid lifts first, then the arms go in
   if (liftTop() && S.mode === 'use') { // show the lift-up: top goes up, then the hand reaches it
@@ -1241,7 +1244,8 @@ function stepAnim(dt) {
   if (anim.phase === 'reach') {
     const k = clamp(anim.t / 0.9, 0, 1);
     anim.reach = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
-    if (k >= 1) { queueGhostCheck(2); anim.phase = bookInHand() && S.mode === 'use' ? 'unfold' : flows() ? 'pour' : S.plan && S.plan.kind === 'type' ? 'type' : (S.plan && (S.plan.kind === 'pull' || S.plan.kind === 'bookTurn' || (S.plan.kind === 'bar' && holder.userData.door))) || (holder.userData.door && holder.userData.door.auto) ? 'pull' : drinking() ? 'drink' : drying() ? 'dry' : showing() ? 'show' : waving() ? 'wave' : inspecting() ? 'inspect' : 'idle'; anim.t = 0; } // after reaching: water runs, the fingers type, the drawer comes out, the cup goes to the lips, or the light stick is waved
+    if (k >= 1) { queueGhostCheck(2); anim.phase = rideOn() ? 'ride' : bookInHand() && S.mode === 'use' ? 'unfold' : flows() ? 'pour' : S.plan && S.plan.kind === 'type' ? 'type' : (S.plan && (S.plan.kind === 'pull' || S.plan.kind === 'bookTurn' || (S.plan.kind === 'bar' && holder.userData.door))) || (holder.userData.door && holder.userData.door.auto) ? 'pull' : drinking() ? 'drink' : drying() ? 'dry' : showing() ? 'show' : waving() ? 'wave' : inspecting() ? 'inspect' : 'idle'; anim.t = 0; } // after reaching: water runs, the fingers type, the drawer comes out, the cup goes to the lips, or the light stick is waved
+  } else if (anim.phase === 'ride') { // into the elevator: rideStep moves the person and the doors
   } else if (anim.phase === 'pour') {
     anim.pour = clamp(anim.t / 0.25, 0, 1);
     if (isDispense()) anim.fill = clamp(anim.t / 1.9, 0, 1) * 0.85;
@@ -1491,7 +1495,7 @@ function dwDoorStep(dt) { // a dishwasher's door: drops open on Play
 const clock = new THREE.Clock();
 function tick() {
   const pv = personVis(); setGhost(pv === 'ghost'); human.visible = pv !== 'off' && !renderer.xr.isPresenting; syncGhostBtn();
-  const dt = Math.min(clock.getDelta(), 0.05); stepAnim(dt);
+  const dt = Math.min(clock.getDelta(), 0.05); stepAnim(dt); rideStep(dt);
   human.updateMatrixWorld(true);
   const pose = poseNow(); S.pose = pose;
   applyPose(pose);
