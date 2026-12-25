@@ -1070,6 +1070,11 @@ const foldKey = (f) => f.id || f.closest('section').id + ':' + [...f.parentEleme
 const foldTitle = (f) => { const t = f.firstElementChild; return t && t.matches('.label, .lab, .lrow') ? t : null; };
 const foldSecs = ['tab-person', 'tab-set'].map((id) => $(id));
 const foldFields = (sec) => [...sec.querySelectorAll(':scope > .field')].filter(foldTitle);
+/* the category buttons: full rows stretch edge to edge, the last row (when it is short) keeps its buttons at their own width, from the left */
+function catRows() { const nav = $('pCats'); if (!nav) return; const bs = [...nav.querySelectorAll('button')]; bs.forEach((b) => b.classList.remove('lastrow')); if (!bs.length || !nav.offsetParent) return;
+  const top = bs[bs.length - 1].offsetTop; if (bs[0].offsetTop === top) return; for (const b of bs) if (b.offsetTop === top) b.classList.add('lastrow'); }
+if (window.ResizeObserver && $('pCats')) new ResizeObserver(() => catRows()).observe($('pCats'));
+if ($('pCats')) new MutationObserver(() => requestAnimationFrame(catRows)).observe($('pCats'), { childList: true });
 function syncFold() {
   for (const sec of foldSecs) { let any = false, all = true;
     for (const f of foldFields(sec)) { const t = foldTitle(f), on = FOLD.has(foldKey(f)); t.classList.add('ftl'); let k = t.querySelector(':scope > .ftlk'); if (!t.querySelector('button:not(.ftlk),input,select,a[href],[tabindex]:not(.ftlk)')) { t.tabIndex = 0; t.setAttribute('role', 'button'); t.setAttribute('aria-expanded', String(!on)); if (k) k.remove(); } else { t.removeAttribute('tabindex'); t.removeAttribute('role'); t.removeAttribute('aria-expanded'); if (!k) { k = document.createElement('button'); k.type = 'button'; k.className = 'ftlk'; t.prepend(k); } const nm = (t.querySelector('.lab, span, b') || t).textContent.trim().slice(0, 30); k.textContent = (on ? L('펼치기', 'Expand') : L('접기', 'Collapse')) + ' · ' + nm; k.setAttribute('aria-expanded', String(!on)); } /* a title that holds its own controls gets a small fold button of its own, seen when it has the keyboard focus */ f.classList.toggle('fold', on); if (!f.hidden) { any = any || on; all = all && on; } }
