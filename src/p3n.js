@@ -1559,7 +1559,7 @@ function stepmillGeo(group, W, D, H) {
   co(new RoundedBoxGeometry(cw, 0.07, 0.3, 4, 0.025).translate(0, -0.005, 0), mats.foam); // the console body
   co(new RoundedBoxGeometry(cw - 0.03, 0.006, 0.26, 2, 0.003).translate(0, 0.031, 0), m.dark); // its dark face
   co(new RoundedBoxGeometry(cw - 0.02, 0.05, 0.035, 3, 0.012).translate(0, 0.045, -0.13), mats.foam); // the hood over the screen
-  co(new THREE.BoxGeometry(0.22, 0.004, 0.13).translate(0, 0.035, -0.045), new THREE.MeshStandardMaterial({ color: 0x0f1012, roughness: 0.3, emissive: 0x16303a, emissiveIntensity: 0.6 })); // the screen
+  const scr = new THREE.MeshStandardMaterial({ color: 0x0f1012, roughness: 0.3, emissive: 0x16303a, emissiveIntensity: 0.6 }); co(new THREE.BoxGeometry(0.22, 0.004, 0.13).translate(0, 0.035, -0.045), scr); group.userData.tick = (on) => { scr.emissive.setHex(on ? 0x2a8fb0 : 0x16303a); scr.emissiveIntensity = on ? 1.4 : 0.6; }; // the screen, lit while it runs
   for (let i = 0; i < 6; i++) co(new RoundedBoxGeometry(0.03, 0.006, 0.02, 2, 0.003).translate(-0.1 + i * 0.04, 0.036, 0.055), m.grey); // the level keys under it
   co(new THREE.CylinderGeometry(0.018, 0.018, 0.008, 24).translate(-0.06, 0.037, 0.1), new THREE.MeshStandardMaterial({ color: 0x3cb371, roughness: 0.4 })); co(new THREE.CylinderGeometry(0.022, 0.022, 0.008, 24).translate(0.06, 0.037, 0.1), new THREE.MeshStandardMaterial({ color: 0xd8382e, roughness: 0.4 })); // start, stop
   for (const sx of [-1, 1]) co(new RoundedBoxGeometry(0.04, 0.012, 0.06, 2, 0.005).translate(sx * (cw / 2 - 0.03), 0.037, 0.09), m.dark); // the up/down rockers at the ends

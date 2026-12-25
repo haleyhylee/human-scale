@@ -452,7 +452,7 @@ function syncUI() {
   { const cmp = S.mode === 'compare', off = heldKind() || (carried() && !(S.source === 'box' && S.look === 'parcel')) || (lookOnly() && !lookAtIt() && !(S.source === 'box' && S.look === 'parcel')); for (const [id, on, ko, en] of [['btnMode', !cmp, '사용하기', 'In use'], ['btnCmp', cmp, '나란히', 'Compare']]) { const b = $(id); icoBtn(b, id === 'btnMode' ? 'inuse' : 'compare', ko, en); b.setAttribute('aria-pressed', String(on)); b.disabled = off; } } // in use or side by side: two buttons, the one picked dark; a ring, a sheet, a phone laid on the desk or a mug set down is only looked at
   $('modelOpts').hidden = !isModel; $('backToBox').hidden = !isModel;
   syncPlay();
-  $('btnPlay').disabled = !holder.userData.toiletLid && !holder.userData.canopy && !holder.userData.buzz && (handKind() === 'clutch' || (S.source === 'box' && ['snowman', 'teddy', 'vitrine', 'hifi', 'sbar', 'softbox', 'armlamp'].includes(S.look)) || (lookAtIt() && !grabbable() && !(holder.userData.door && holder.userData.door.auto) && !(S.plan && (S.plan.kind === 'pot2' || (S.plan.kind === 'bar' && S.source === 'box' && (S.look === 'pan' || S.look === 'kettle'))))) || (S.mode === 'compare' && S.place !== 'hand') || (A.chair === 'product' && !officeDesk()) || S.place === 'head' || S.place === 'back');
+  $('btnPlay').disabled = !anim.played && !holder.userData.toiletLid && !holder.userData.canopy && !holder.userData.buzz && (handKind() === 'clutch' || (S.source === 'box' && ['snowman', 'teddy', 'vitrine', 'hifi', 'sbar', 'softbox', 'armlamp'].includes(S.look)) || (lookAtIt() && !grabbable() && !(holder.userData.door && holder.userData.door.auto) && !(S.plan && (S.plan.kind === 'pot2' || (S.plan.kind === 'bar' && S.source === 'box' && (S.look === 'pan' || S.look === 'kettle'))))) || (S.mode === 'compare' && S.place !== 'hand') || (A.chair === 'product' && !officeDesk()) || (S.source === 'box' && S.look === 'ladder' && A.seated) /* a ladder from a wheelchair: nothing to do */ || S.place === 'head' || S.place === 'back');
   const fpBtn = $('views').querySelector('[data-view="first"]'); // worn things can't be seen from your own eyes
   fpBtn.disabled = S.place === 'head' || S.place === 'back';
   fpBtn.title = S.place === 'head' ? L('머리에 쓰는 제품은 1인칭으로 볼 수 없어요', "Worn on the head, so there's nothing to see from the eyes") : '';
@@ -1124,7 +1124,7 @@ const flows = () => S.mode === 'use' && S.place !== 'hand' && (isDispense() || f
 function rest() {
   Object.assign(anim, { played: false, phase: 'idle', t: 0, reach: 1, pour: 0, fill: 0, open: 0, drink: 0 });
   if (liftTop() && S.lift) { S.lift = 0; anim.lift = 0; setLift(holder, 0); }
-  refresh();
+  refresh(S.source === 'box' && S.look === 'ladder' ? { rebuild: true } : undefined);
 }
 function syncPlay() {
   const b = $('btnPlay'), on = anim.played;
@@ -1133,6 +1133,7 @@ function syncPlay() {
 function play() {
   anim.played = true; syncPlay();
   if (holder.userData.toiletLid) return; // a toilet: Play only lifts the lid
+  if (S.source === 'box' && S.look === 'ladder' && S.mode === 'use') refresh({ rebuild: true }); // a ladder: Play steps up onto it
   if (S.source === 'box' && S.look === 'umbrellaL') refresh(); // a long umbrella: taken up by its crook's straight to open it
   if (foldKind()) { refresh({ rebuild: true }); Object.assign(anim, { phase: 'unfold', t: 0, open: 0, reach: 1 }); return; } // a foldable opens in the hands
   if (reduceMotion) { anim.reach = 1; anim.pour = 0; anim.fill = isDispense() ? 0.85 : 0; anim.open = (S.plan && (S.plan.kind === 'pull' || S.plan.kind === 'bookTurn')) || bookInHand() ? 1 : 0; anim.lift = S.lift; setLift(holder, anim.lift); return; }
