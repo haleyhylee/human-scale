@@ -41,15 +41,15 @@ const PERSONAS = {
   elderF: { label: '노인 여성', en: 'Older woman', h: 152, bmi: 23.5, hr: [130, 190], br: [16, 40], sex: 'F', heads: 7.1, leg: 0.45, stoop: 10, maxFlex: 40, kind: 'elder', ticks: [145, 150, 155, 160] },
   elderM: { label: '노인 남성', en: 'Older man', h: 165, bmi: 23.5, hr: [140, 205], br: [16, 40], sex: 'M', heads: 7.1, leg: 0.448, stoop: 8, maxFlex: 40, kind: 'elder', ticks: [155, 160, 165, 170] },
   short: { label: '저신장 성인', en: 'Short-stature adult', h: 125, bmi: 26, hr: [100, 150], br: [16, 40], sex: 'N', heads: 5.9, leg: 0.37, arm: 0.84, hnd: 0.92, kind: 'short', ticks: [110, 120, 130, 140] }, // achondroplasia: an adult trunk, short arms and legs, a larger head
-  wheel: { label: '휠체어 사용자', en: 'Wheelchair user', h: 165, bmi: 23, hr: [130, 215], br: [16, 40], sex: 'N', heads: 7.25, leg: 0.455, seated: true, maxFlex: 25, kind: 'wheel', ticks: [150, 160, 170, 180] },
+  wheel: { label: '휠체어 사용자', en: 'Wheelchair user', h: 147, bmi: 23, hr: [130, 215], br: [16, 40], sex: 'N', heads: 7.25, leg: 0.455, seated: true, maxFlex: 25, kind: 'wheel', ticks: [140, 150, 160, 170] },
 };
 const bmiHi = (p, hcm) => 200 / (hcm / 100) ** 2, bmiLo = (p, hcm) => 15 / (hcm / 100) ** 2; // anyone: 15 to 200 kg
 /* body data: each person's average height (cm) and BMI by where the data comes from. Korean: Size Korea (8th, 2021); US: CDC NHANES 2015–2018;
    (US adults 20+ and 70-79: Series 3 No. 46 tables, height 175.3/161.3 cm, BMI 29.4/29.8; 70-79 173.0/158.2 cm, BMI 29.2/29.8)
    The international average: NCD-RisC Lancet 2020 world mean height at 19 (2019) 170.8/158.6 cm; its BMI and Europe are estimates. The Korean set is the one written above; the others swap in */
 const STDS = {
-  ko: { adultF: [159.6, 22.6], adultM: [172.5, 24.5], teen: [159.4, 21.2], child: [121.6, 16.8], elderF: [152.1, 24.5], elderM: [165.7, 24.3], wheel: [165, 23], short: [125, 26] },
-  intl: { adultF: [158.6, 25], adultM: [170.8, 24.5], teen: [161, 20.5], child: [121, 16.2], elderF: [154, 25.5], elderM: [166, 25], wheel: [165, 24.5], short: [125, 26] },
+  ko: { adultF: [159.6, 22.6], adultM: [172.5, 24.5], teen: [159.4, 21.2], child: [121.6, 16.8], elderF: [152.1, 24.5], elderM: [165.7, 24.3], wheel: [147, 23], short: [125, 26] },
+  intl: { adultF: [158.6, 25], adultM: [170.8, 24.5], teen: [161, 20.5], child: [121, 16.2], elderF: [154, 25.5], elderM: [166, 25], wheel: [147, 24.5], short: [125, 26] },
   us: { adultF: [161.3, 29.8], adultM: [175.3, 29.4], teen: [166, 23], child: [124, 17], elderF: [158.2, 29.8], elderM: [173.0, 29.2], wheel: [168, 29], short: [125, 26] },
   cn: { adultF: [158.0, 23.6], adultM: [169.7, 24.2], teen: [161, 20.5], child: [121, 16.2], elderF: [151, 24], elderM: [164, 24], wheel: [164, 24], short: [125, 26] }, // adults: China's 2020 nutrition report (18-44 height, 18+ weight); the rest estimated as for the others
   jp: { adultF: [157.9, 21.7], adultM: [171.5, 23.8], teen: [158, 19.5], child: [124, 16], elderF: [149.4, 22.9], elderM: [163.1, 23.5], wheel: [168, 23.5], short: [125, 26] }, // MHLW National Health and Nutrition Survey 2019: adults 20-49, the elderly 70+, child 7-8, teen 13-14
@@ -66,12 +66,13 @@ const STD_SRC_P = { ko: {
   elderF: ['Size Korea 8차 고령자 조사(70~84세) 평균', 'Size Korea 8th survey of older people (70-84) averages'],
   elderM: ['Size Korea 8차 고령자 조사(70~84세) 평균', 'Size Korea 8th survey of older people (70-84) averages'],
   short: ['질병관리청 건강정보: 연골무형성증 성인 평균 키 남 130·여 120cm (체중은 추정)', 'KDCA health information: adult height with achondroplasia about 130 cm (men) and 120 cm (women); weight estimated'],
-  wheel: ['국가기술표준원 2024 휠체어 사용 척수손상 장애인 조사는 앉은키(남 83.6·여 76.5cm)만 공개해 키는 추정', 'KATS 2024 survey of wheelchair users with spinal cord injury publishes sitting height only (men 83.6, women 76.5 cm); stature estimated'] } };
+  wheel: ['Size Korea 2024 휠체어 사용 척수장애인 실측(338명) 앉은키 남 83.6·여 76.5cm, 평균 80cm에 맞춘 키 (키는 미측정이라 역산)', 'Size Korea 2024 measured survey of 338 wheelchair users with spinal cord injury: sitting height 83.6 cm (men), 76.5 cm (women); stature set so the seated body matches their 80 cm mean (stature itself not measured)'] },
+  intl: { wheel: ['Das·Kozey 1999 캐나다 휠체어 사용자 실측(DINBelg 표) 앉은키 남 84.8·여 75.2cm, 평균 80cm에 맞춘 키', 'Das and Kozey 1999, Canadian wheelchair users (DINBelg table): seated stature 84.8 cm (men), 75.2 cm (women); stature set so the seated body matches their 80 cm mean'] } };
 /* the page each set (and each Korean person outside the adult survey) is taken from, for the small source link in the person pane */
 const STD_URL = { ko: 'https://sizekorea.kr/', intl: 'https://ncdrisc.org/', us: 'https://www.cdc.gov/nchs/data/series/sr_03/sr03-046-508.pdf', eu: 'https://ncdrisc.org/', jp: 'https://www.mhlw.go.jp/bunya/kenkou/kenkou_eiyou_chousa.html', cn: 'https://www.xinhuanet.com/politics/2020-12/23/c_1126896810.htm' };
-const STD_URL_P = { ko: { child: 'https://view.asiae.co.kr/article/2026042817034971129', teen: 'https://view.asiae.co.kr/article/2026042817034971129', short: 'https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=5415', wheel: 'https://www.newsis.com/view/NISX20250417_0003142870' } };
+const STD_URL_P = { ko: { child: 'https://view.asiae.co.kr/article/2026042817034971129', teen: 'https://view.asiae.co.kr/article/2026042817034971129', short: 'https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=5415', wheel: 'https://sizekorea.kr/human-info/meas-report-etc' }, intl: { wheel: 'https://www.dinbelg.be/wheelchair.htm' } };
 /* which people in each set are not taken from the source but estimated (no matching age group, or no data for that body): the source line says so */
-const STD_EST = { ko: ['wheel'], intl: ['teen', 'child', 'elderF', 'elderM', 'wheel', 'short'], us: ['teen', 'child', 'wheel', 'short'], cn: ['teen', 'child', 'elderF', 'elderM', 'wheel', 'short'], jp: ['wheel', 'short'], eu: Object.keys(PERSONAS) };
+const STD_EST = { ko: ['wheel'], intl: ['teen', 'child', 'elderF', 'elderM', 'short'], us: ['teen', 'child', 'wheel', 'short'], cn: ['teen', 'child', 'elderF', 'elderM', 'wheel', 'short'], jp: ['wheel', 'short'], eu: Object.keys(PERSONAS) };
 let STD = (() => { try { const v = localStorage.getItem('hs.std'); if (STDS[v]) return v; } catch {} return LANG === 'ko' ? 'ko' : 'intl'; })(); // Korean in Korean, the international average otherwise, until one is picked
 const applyStd = () => { for (const [k, [h, bmi]] of Object.entries(STDS[STD])) { PERSONAS[k].h = h; PERSONAS[k].bmi = bmi; } };
 applyStd();
