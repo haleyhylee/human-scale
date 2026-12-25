@@ -146,6 +146,8 @@ const backLim = () => (hugOn() && ['table', 'counter'].includes(S.place) ? [-100
 const prodBack = () => (backOk() && S.surf && S.surf.back ? clamp(S.surf.back, -50, 1000) / 1000 : 0); // how far back (− forward, to flush with the edge) from the usual place 5 cm in from the front edge, m
 const surfName = () => SURF_NAME[S.place] || (barTable() ? ['바 테이블', 'bar table'] : officeDesk() ? ['책상', 'desk'] : null); // what the product stands on, or the table or desk set by a stool or chair
 function expSurfOk() { return !carried() && !!surfName() && surface.children.length > 0; } // something it stands on (or hangs on) to take along
+const toeH = () => clamp(S.surf && S.surf.toeH != null ? +S.surf.toeH : 100, 0, 300) / 1000; // the counter's toe kick (걸레받이): its height, and how far it is set in from the doors' faces (m). Sold ones: 80 (IKEA METOD legs), 100 and 150 high; about 70 in
+const toeIn = () => clamp(S.surf && S.surf.toeIn != null ? +S.surf.toeIn : 70, 0, 250) / 1000;
 const vanD = () => clamp(((S.surf && S.surf.vanD) || 200) / 1000, 0.08, 0.4); // the vanity ledge's depth (m)
 const vanGap = () => clamp(((S.surf && S.surf.vanGap) || 350) / 1000, 0.1, 0.9); // from the ledge up to the mirror cabinet (m)
 const vanTap = () => (S.surf && S.surf.vanTap ? Math.min(S.surf.vanTap / 1000, 0.4) : Math.max(0.04, SURF.vanity - vanSink() - 0.03)); // the tap's height over the basin counter: set, or by default its top 3 cm under the ledge's (its upper face stays clear)
@@ -520,6 +522,7 @@ const CUSH_ROWS = [{ k: 'cush', ko: '방석', en: 'Seat cushion', opts: [['off',
 DETAIL.podium = [{ k: 'pmic', ko: '발표용 마이크', en: 'Lectern mic', opts: [['on', '있음', 'On'], ['off', '없음', 'Off']], def: 'on' }];
 DETAIL.chair.push(...CUSH_ROWS); DETAIL.office.push(...CUSH_ROWS); // a cushion on a chair or an office chair
 DETAIL.tocup = [{ k: 'cupm', ko: '컵', en: 'Cup', opts: [['paper', '종이', 'Paper'], ['clear', '투명', 'Clear']], def: 'paper' }, { k: 'lid', ko: '뚜껑', en: 'Lid', opts: [['flat', '플랫 리드', 'Flat lid'], ['hot', '핫 리드', 'Hot sip lid'], ['paper', '종이 리드', 'Paper lid'], ['dome', '돔 리드', 'Dome lid'], ['none', '없음', 'None']], def: 'flat', apply: true }, { k: 'straw', ko: '빨대', en: 'Straw', opts: [['black', '검정', 'Black'], ['clear', '투명', 'Clear'], ['off', '없음', 'None']], def: 'black', show: () => dv('lid') === 'dome' }, { k: 'lidc', ko: '뚜껑 색', en: 'Lid colour', opts: [['black', '검정', 'Black'], ['white', '흰색', 'White']], def: 'black', show: () => dv('lid') === 'hot' }, { k: 'sleeve', ko: '슬리브', en: 'Sleeve', opts: [['off', '없음', 'None'], ['on', '끼우기', 'On']], def: 'off' }, { ...DR('slvH', '슬리브 높이', 'Sleeve height', 20, 120, 60), show: () => dv('sleeve') === 'on' }, { ...DR('slvY', '슬리브 위치 (바닥부터)', 'Sleeve from the bottom', 0, 120, 40), show: () => dv('sleeve') === 'on' }];
+DETAIL.sink = [DR('toeH', '걸레받이 높이', 'Toe kick height', 0, 300, 100, 5), DR('toeIn', '걸레받이 깊이', 'Toe kick depth', 0, 250, 70, 5)];
 DETAIL.basin = [{ k: 'bowl', ko: '보울 모양', en: 'Bowl shape', opts: [['oval', '타원', 'Oval'], ['rect', '사각', 'Rectangular']], def: 'oval' }, { k: 'grab', ko: '안전손잡이', en: 'Grab bars', opts: [['off', '없음', 'None'], ['on', '양쪽', 'Both sides']], def: 'off' }];
 DETAIL.door = [DR('jamb', '문틀 폭 (0 = 틀 없는 문)', 'Frame width (0 = no frame)', 0, 150, 50), { ...FRAME_ROW('white'), ko: '문틀 재질', en: 'Frame material', show: () => +dv('jamb') > 0 }, { k: 'dhandle', ko: '손잡이', en: 'Handle', opts: [['lever', '레버', 'Lever'], ['panic', '패닉바 (밀어서 열기)', 'Panic bar (push)']], def: 'lever' }]; // a panic bar: the push bar across a fire exit, pressed to open // W and H are the whole opening with its frame
 const doorLeaf = () => { const j = (+dv('jamb') || 0) / 1000 * S.scale, W = dims().W, H = dims().H; return { w: W - 2 * j - (j ? 0.006 : 0), h: H - j - (j ? 0.006 : 0.003) }; }; // the leaf itself, inside its frame
@@ -1063,13 +1066,13 @@ function tableGeo(group, style, W, D, H, mat, keys = true, mouseX = 0.3) { // ke
     return;
   }
   if (style === 'sink') {
-    const t = 0.03, kick = 0.1, kd = 0.07, ov = 0.02, dr = 0.018, sk = SINK(W, D), { bw, bd, fr, depth, bz } = sk, back = D - fr - bd;
+    const t = 0.03, kick = clamp(+(dv('toeH') ?? 100) / 1000, 0, Math.max(0, H - 0.35)), kd = clamp(+(dv('toeIn') ?? 70) / 1000, 0, Math.max(0, D - 0.15)), ov = 0.02, dr = 0.018, sk = SINK(W, D), { bw, bd, fr, depth, bz } = sk, back = D - fr - bd;
     const cd = D - ov - dr, cz = -(ov + dr) - cd / 2, y0 = H - depth - 0.006, y1 = H - t; // the cabinet stops under the bowl, and wraps round it above that
     K.box(W, y0 - kick, cd, 0, kick + (y0 - kick) / 2, cz);
     for (const sx of [-1, 1]) K.box((W - bw) / 2, y1 - y0, cd, sx * (bw / 2 + (W - bw) / 4), (y0 + y1) / 2, cz);
     K.box(bw, y1 - y0, fr - (ov + dr), 0, (y0 + y1) / 2, -(ov + dr) - (fr - ov - dr) / 2);
     K.box(bw, y1 - y0, back, 0, (y0 + y1) / 2, -(fr + bd) - back / 2);
-    T.box(W - 0.01, kick, D - ov - kd, 0, kick / 2, -(ov + kd) - (D - ov - kd) / 2); // toe kick
+    if (kick > 0.0005) T.box(W - 0.01, kick, D - ov - kd, 0, kick / 2, -(ov + kd) - (D - ov - kd) / 2); // toe kick
     for (const sx of [-1, 1]) K.box(W / 2 - 0.004, H - t - kick - 0.008, dr, (sx * W) / 4, kick + (H - t - kick) / 2, -ov - dr / 2, 0, 0.003);
     for (const sx of [-1, 1]) { X.rod(new V3(sx * 0.035, H - t - 0.07, -ov + 0.012), new V3(sx * 0.035, H - t - 0.2, -ov + 0.012), 0.006); for (const y of [H - t - 0.08, H - t - 0.19]) X.rod(new V3(sx * 0.035, y, -ov - 0.001), new V3(sx * 0.035, y, -ov + 0.012), 0.004); } // the bar pulls on their standoffs
     K.box(W, t, fr, 0, H - t / 2, -fr / 2); // counter around the bowl
@@ -4650,7 +4653,7 @@ function serveBotGeo(group, W, D, H) {
 /* a built-in dishwasher under a worktop: a door panel with a handle and a control strip along its top edge; Play drops the door open on its foot hinge */
 const DW_DOOR = { a: null };
 function dishwasherGeo(group, W, D, H) {
-  const ct = S.preset === 'dishwasherT' || H < 0.6, own = meshIn(group), inox = new THREE.MeshStandardMaterial({ color: 0xd3d6da, metalness: 0.3, roughness: 0.35 }), bi = !ct && typeof kitSlot === 'function' && kitSlot() === 'built', top = ct ? 0.02 : bi ? 0.004 : 0.04, kick = ct ? 0.022 : 0.1, dh = H - top - kick - 0.005;
+  const ct = S.preset === 'dishwasherT' || H < 0.6, own = meshIn(group), inox = new THREE.MeshStandardMaterial({ color: 0xd3d6da, metalness: 0.3, roughness: 0.35 }), bi = !ct && typeof kitSlot === 'function' && kitSlot() === 'built', top = ct ? 0.02 : bi ? 0.004 : 0.04, kick = ct ? 0.022 : bi ? Math.max(0.02, toeH()) : 0.1, dh = H - top - kick - 0.005;
   if (ct) { const sh = 0.015, dark = new THREE.MeshStandardMaterial({ color: 0x2b2c2e, roughness: 0.8 }); // a countertop one: its own cabinet round the tub, on four little feet
     own(new RoundedBoxGeometry(W, top + 0.004, D - 0.008, 2, 0.006).translate(0, H - (top + 0.004) / 2, -D / 2 - 0.004), mats.foam); for (const sx of [-1, 1]) own(new RoundedBoxGeometry(sh, H - kick, D - 0.02, 2, 0.004).translate(sx * (W / 2 - sh / 2), kick + (H - kick) / 2, -D / 2 - 0.01), mats.foam);
     own(new THREE.BoxGeometry(W, H - kick, sh).translate(0, kick + (H - kick) / 2, -D + sh / 2), mats.foam); own(new THREE.BoxGeometry(W - 2 * sh, 0.012, D - 0.03).translate(0, kick + 0.006, -D / 2 - 0.015), mats.foam);
@@ -6116,8 +6119,8 @@ function buildSurface0() {
   }
   if (S.place === 'counter') {
     const hob = cookOn() && !S.cookOff, w = Math.max(1.1, E.w + 0.6) + (hob ? 0.45 : 0), d = Math.max(0.6, E.d + 0.07 + EDGE), h = SURF.counter, xc = E.c - (hob ? 0.22 : 0); // with the hob: longer to the left, for its other zones
-    box(surface, w, h - 0.13, d, xc, 0.1 + (h - 0.13) / 2, EDGE - d / 2, mats.surface);
-    box(surface, w, 0.1, d - 0.07, xc, 0.05, EDGE - 0.07 - (d - 0.07) / 2, mats.surface);
+    const tk = toeH(), ti = toeIn(); box(surface, w, h - 0.03 - tk, d, xc, tk + (h - 0.03 - tk) / 2, EDGE - d / 2, mats.surface);
+    if (tk > 0.0005) box(surface, w, tk, d - ti, xc, tk / 2, EDGE - ti - (d - ti) / 2, mats.surface); // the toe kick, as high and as far in as set
     box(surface, w + 0.02, 0.03, d + 0.02, xc, h - 0.015, EDGE - d / 2 + 0.01, mats.surfaceTop);
     if (cookOn() && !S.cookOff) { // an induction hob flush in the counter, the same for a pan or a pot: the product is moved onto its zone (cookDz)
       const glass = new THREE.MeshPhysicalMaterial({ color: 0x2c2e32, roughness: 0.02, clearcoat: 1, clearcoatRoughness: 0, envMap: mats.metal.envMap || null, envMapIntensity: 0.9 }), id = HOB.d, hz = hobZ(); // gloss glass, a shade lighter than a black pan

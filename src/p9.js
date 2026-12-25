@@ -31,6 +31,7 @@ const IC = {
   iso: '<path d="M3.5 7.5L12 3l8.5 4.5"/><path d="M3.5 7.5v9M12 3v9M20.5 7.5v9"/><path d="M12 12l8.5 4.5L12 21l-8.5-4.5z"/>', // an open box from above: the back edges, the uprights and the floor
   orbit: '<text x="16" y="10.05" text-anchor="middle" font-size="10.2" font-weight="700" textLength="19.2" lengthAdjust="spacingAndGlyphs" font-family="Inter, sans-serif">360</text><circle cx="28.16" cy="2.01" r="1.28"/><path d="M4.4 8.63A15.36 6.43 0 1 0 27.6 8.63"/>', // traced from the Figma image (1200 px) at 1/37.5: the ring runs the full width and opens under the number, bold 360 sits on the ring's shoulders, the degree ring top right
   eye: '<path d="M4 13.6C5.9 9.4 8.7 7.1 12 7.1s6.1 2.3 8 6.5"/><circle cx="12" cy="13.9" r="3"/>', // ink centred on the box, like the cube and the 360
+  moon: '<path d="M20 14.2A8.3 8.3 0 1 1 9.8 4a6.6 6.6 0 0 0 10.2 10.2z"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',
   cam: '<rect x="2.5" y="6.5" width="12.5" height="11" rx="1"/><path d="M15 10.5l6.5-3.5v10L15 13.5"/>',
   wire: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/>',
@@ -284,7 +285,7 @@ const PX_PANEL = 0.62, PX_GRID = 0.86; // pixels per cm: the panel figure and th
 function syncWho() {
   const p = PERSONAS[S.persona], k = S.persona + '|' + LANG + '|' + Math.round(S.height);
   $('whoName').textContent = pLabel(p);
-  if ($('whoFig').dataset.k !== k) { $('whoFig').dataset.k = k; $('whoFig').innerHTML = silSVG(S.persona, (S.height * PX_PANEL) / 100, pLabel(p)); }
+  if ($('whoFig').dataset.k !== k) { $('whoFig').dataset.k = k; $('whoFig').innerHTML = silSVG(S.persona, (S.height * PX_PANEL) / 100, pLabel(p)); $('whoFig').firstElementChild.style.transform = SIL[S.persona].seat ? '' : 'translateX(-4px)'; } // every head on one line, midway between the two arrows (the wheelchair's reaches further to its front)
 }
 function buildPersonGrid() {
   $('personGrid').replaceChildren(...ORDER.map((k) => {
@@ -697,7 +698,8 @@ for (const m of document.querySelectorAll('.more')) {
   const ROWS = [['bri', '밝기', 'Brightness'], ['tone', '색', 'Colour'], ['amb', '은은한 빛', 'Soft light'], ['air', '공기', 'Air']];
   const close = () => { if (!pop || pop.hidden) return; pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
   const toneTxt = (v) => (v === 50 ? L('기본', 'Neutral') : v > 50 ? L(`따뜻 ${v - 50}`, `Warm ${v - 50}`) : L(`차갑 ${50 - v}`, `Cool ${50 - v}`));
-  const title = () => { btn.title = L(`조명 · ${LT.night ? '밤' : '낮'} · 밝기 ${LT.bri}%`, `Light · ${LT.night ? 'night' : 'day'} · ${LT.bri}%`); };
+  const title = () => { btn.title = L(`조명 · ${LT.night ? '밤' : '낮'} · 밝기 ${LT.bri}%`, `Light · ${LT.night ? 'night' : 'day'} · ${LT.bri}%`); $('nightBtn').setAttribute('aria-pressed', String(LT.night)); };
+  { const sl = setLight; setLight = function (...a) { const r = sl.apply(this, a); title(); return r; }; }
   const sync = () => { if (!pop) return;
     for (const [k] of ROWS) { const r = pop.querySelector(`input[data-k="${k}"]`); r.value = LT[k]; pop.querySelector(`.litval[data-k="${k}"]`).textContent = k === 'tone' ? toneTxt(LT.tone) : LT[k] + '%'; }
     for (const b of pop.querySelectorAll('.litseg button')) b.setAttribute('aria-pressed', String((b.dataset.n === '1') === LT.night));
@@ -726,6 +728,7 @@ for (const m of document.querySelectorAll('.more')) {
   };
   btn.setAttribute('aria-haspopup', 'dialog'); btn.setAttribute('aria-expanded', 'false'); title();
   btn.addEventListener('click', () => { if (pop && !pop.hidden) close(); else open(); });
+  $('nightBtn').addEventListener('click', () => set({ night: !LT.night })); // day and night in one press
 }
 const PV = new URLSearchParams(location.search).has('pv'); // this page inside the product list's preview: the view alone
 if (PV) {

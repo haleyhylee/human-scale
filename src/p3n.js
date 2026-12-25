@@ -1467,11 +1467,16 @@ function squeegeeGeo(group, W, D, H) {
 /* combs and brushes held by the handle, head up (z from 0 toward −D, the pins or glass facing +z): a tail comb, a round brush, a paddle brush (oval or square), an open spiral vent brush (oval or square); and a hand mirror (round or square) */
 const handLay = (look, st, W, D, H) => look === 'hmirror' ? { hw: 0.028, hd: Math.min(D, 0.016), hc: H * 0.2 } : st === 'tail' ? { hw: 0.008, hd: D, hc: H * 0.24 } : st === 'round' ? { hw: 0.027, hd: 0.027, hc: H * 0.22 } : { hw: 0.03, hd: 0.019, hc: H * 0.22 };
 function flatPlate(shape, t, z0, bev = 0.0012) { return new THREE.ExtrudeGeometry(shape, { depth: Math.max(0.0005, t - 2 * bev), bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: 2, curveSegments: 24 }).translate(0, 0, z0 + bev); }
-function handleShape(y0, y1, w0, w1, hole) { // a handle from y0 (the rounded end, w0 across) up to y1 (the neck, w1 across)
-  const s = new THREE.Shape(); s.moveTo(-w1 / 2, y1); s.bezierCurveTo(-w1 / 2, y1 - (y1 - y0) * 0.4, -w0 / 2, y0 + (y1 - y0) * 0.5, -w0 / 2, y0 + w0 / 2); s.absarc(0, y0 + w0 / 2, w0 / 2, Math.PI, 0, false); s.bezierCurveTo(w0 / 2, y0 + (y1 - y0) * 0.5, w1 / 2, y1 - (y1 - y0) * 0.4, w1 / 2, y1); s.lineTo(-w1 / 2, y1);
-  if (hole) { const h = new THREE.Path(); h.absarc(0, y0 + w0 / 2, hole, 0, Math.PI * 2, true); s.holes.push(h); } return s; }
 const supEll = (a, b, n, sg = 64) => { const pts = []; for (let i = 0; i < sg; i++) { const t = (i / sg) * Math.PI * 2, c = Math.cos(t), sn = Math.sin(t); pts.push(new THREE.Vector2(a * Math.sign(c) * Math.abs(c) ** (2 / n), b * Math.sign(sn) * Math.abs(sn) ** (2 / n))); } return pts; }; // n 2 an ellipse, 4+ a soft rectangle
 function pinsAt(pts, z0, L, r = 0.0011, tip = 0.0022) { const g = []; for (const p of pts) { g.push(new THREE.CylinderGeometry(r, r, L, 6).rotateX(Math.PI / 2).translate(p.x, p.y, z0 + L / 2)); g.push(new THREE.SphereGeometry(tip, 8, 6).translate(p.x, p.y, z0 + L)); } return mergeG(g); }
+function neckHandle(y1, wg, wn, we, tg, te, cz, dz = 0) { // a brush handle in one piece with its head: rounded at the end (y 0), full in the palm (wg across, tg thick), waisted (wn) and flaring out to we at y1 while it thins to the head's own te; cz the head's middle, dz how far the grip sits off it
+  const N = 56, M = 40, pos = [], idx = [], sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, r = wg / 2;
+  for (let i = 0; i <= N; i++) { const y = i < 14 ? r * 0.9 * (1 - Math.cos((i / 14) * Math.PI / 2)) : r * 0.9 + (y1 - r * 0.9) * ((i - 14) / (N - 14)), u = y / y1, cap = Math.sqrt(Math.max(0, 1 - ((r * 0.9 - Math.min(y, r * 0.9)) / (r * 0.9)) ** 2));
+    const w = (wg + (wn - wg) * sm(0.35, 0.8, u) + (we - wn) * sm(0.8, 1, u)) * cap, t = (tg + (te - tg) * sm(0.55, 0.97, u)) * Math.max(cap, 0.02), z = cz + dz * (1 - sm(0.55, 0.97, u));
+    for (const p of supEll(w / 2, t / 2, 2.6, M)) pos.push(p.x, y, z + p.y); }
+  for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const a = i * M + j, b = i * M + (j + 1) % M, c = a + M, d = b + M; idx.push(a, c, b, b, c, d); }
+  const top = pos.length / 3; pos.push(0, y1, cz); for (let j = 0; j < M; j++) idx.push(top, N * M + (j + 1) % M, N * M + j);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(pos.flatMap((_, k) => k % 3 ? [] : [pos[k], pos[k + 1]]), 2)); g.setIndex(idx); g.computeVertexNormals(); return g; }
 function combGeo(group, W, D, H) { const n0 = group.children.length; combGeo0(group, W, D, H); group.children.slice(n0).forEach((o) => o.geometry && o.geometry.translate(0, 0, D / 2).rotateY(Math.PI).translate(0, 0, -D / 2)); } // the pins and bristles toward −z, the side put to the hair
 const headAy = (look, st, W, H) => look === 'hmirror' ? H - (st === 'square' ? Math.min(H * 0.6, W * 1.3) : W) / 2 : st === 'tail' ? H * 0.765 : st === 'round' ? H * 0.72 : H * 0.74; // the middle of the brush head or the glass (product frame y)
 function combGeo0(group, W, D, H) {
@@ -1488,13 +1493,14 @@ function combGeo0(group, W, D, H) {
     const g = []; for (let y = hl + 0.012; y < H - 0.008; y += 0.0075) for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2 + (y * 400) % 1, dir = new V3(Math.cos(a), 0, Math.sin(a)), p0 = new V3(0, y, cz).addScaledVector(dir, br * 0.9), p1 = new V3(0, y, cz).addScaledVector(dir, R - 0.002); g.push(cylAt(p0, p1, 0.0008, 0.0008, 5)); g.push(new THREE.SphereGeometry(0.0018, 8, 6).translate(p1.x, p1.y, p1.z)); }
     own(mergeG(g), pinM); return; }
   const vent = st === 'ventR' || st === 'ventS', sq = st === 'paddleS' || st === 'ventS', hh = H * 0.52, cy = H - hh / 2, A = W / 2, B = hh / 2, t = vent ? 0.006 : 0.011, n = sq ? 5 : 2;
-  own(flatPlate(handleShape(0, H - hh + 0.014, 0.03, vent ? 0.016 : 0.022, vent ? 0.004 : 0), 0.017, -D - 0.0055 + t / 2, 0.002), mats.foam); // the handle, thicker than the head
+  own(neckHandle(vent ? H - hh + 0.005 : H - hh + 0.012, 0.028, vent ? 0.015 : 0.018, vent ? 0.026 : 0.034, 0.018, t - 0.0006, -D + t / 2, 0.003), mats.foam); // the handle runs into the head through a slim neck, as thick there as the head
   if (!vent) { // a paddle: a shell with an air cushion, pins through it
     const ol = supEll(A, B, n).map((p) => p.add(new THREE.Vector2(0, cy))); own(flatPlate(new THREE.Shape(ol), t, -D, 0.002), mats.foam);
     const cu = supEll(A - 0.006, B - 0.006, n).map((p) => p.add(new THREE.Vector2(0, cy))); own(flatPlate(new THREE.Shape(cu), 0.005, -D + t - 0.002, 0.0015), new THREE.MeshStandardMaterial({ color: 0x1f2023, roughness: 0.8 })); // the rubber cushion
     const pts = []; for (let y = -B + 0.012; y <= B - 0.012; y += 0.0105) for (let x = -A + 0.011; x <= A - 0.011; x += 0.0105) { const q = Math.abs(x / (A - 0.009)) ** n + Math.abs(y / (B - 0.009)) ** n; if (q < 1) pts.push(new THREE.Vector2(x + ((Math.round(y / 0.0105) % 2) * 0.005), y + cy)); }
     own(pinsAt(pts, -D + t + 0.003, D - t - 0.006), pale); return; }
-  // a vent brush: one ribbon spiralling in from the neck, open between the turns, pins standing along it
+  // a vent brush: a closed rim, even on both sides of the neck, and a ribbon spiralling in from it, open between the turns, pins standing along both
+  { const rim = new THREE.Shape(supEll(A, B, n, 128).map((p) => p.add(new THREE.Vector2(0, cy)))); rim.holes.push(new THREE.Path(supEll(A - 0.0065, B - 0.0065, n, 128).map((p) => p.add(new THREE.Vector2(0, cy))).reverse())); own(flatPlate(rim, t, -D, 0.001), mats.foam); }
   const turns = 2.6, rw = 0.0065, inner = 0.16, N = 360, cen = [], P = (th) => { const s0 = 1 - (th / (Math.PI * 2 * turns)) * (1 - inner), c = Math.cos(th - Math.PI / 2), sn = Math.sin(th - Math.PI / 2); return new THREE.Vector2((A - rw / 2) * s0 * Math.sign(c) * Math.abs(c) ** (2 / n), cy + (B - rw / 2) * s0 * Math.sign(sn) * Math.abs(sn) ** (2 / n)); };
   for (let i = 0; i <= N; i++) cen.push(P((i / N) * Math.PI * 2 * turns));
   const z1 = -D + t, outer = [], innerS = []; cen.forEach((p, i) => { const a = cen[Math.max(0, i - 1)], b = cen[Math.min(N, i + 1)], tg = new THREE.Vector2(b.x - a.x, b.y - a.y).normalize(), nr = new THREE.Vector2(tg.y, -tg.x); outer.push(p.clone().addScaledVector(nr, rw / 2)); innerS.push(p.clone().addScaledVector(nr, -rw / 2)); });
@@ -1505,7 +1511,7 @@ function combGeo0(group, W, D, H) {
 }
 function hmirrorGeo(group, W, D, H) {
   const own = meshIn(group), sq = S.style === 'square', hh = sq ? Math.min(H * 0.6, W * 1.3) : W, cy = H - hh / 2;
-  own(flatPlate(handleShape(0, H - hh + 0.02, 0.026, 0.02, 0), Math.min(D, 0.016), -Math.min(D, 0.016) - (D - Math.min(D, 0.016)) / 2, 0.002), mats.foam); // the handle
+  own(neckHandle(H - hh + 0.005, 0.026, 0.017, 0.032, Math.min(D * 1.1, 0.017), D * 0.9, -D / 2), mats.foam); // the handle, through a slim neck into the frame
   const ol = sq ? supEll(W / 2, hh / 2, 6, 96) : supEll(W / 2, W / 2, 2, 96), gl = sq ? supEll(W / 2 - 0.006, hh / 2 - 0.006, 6, 96) : supEll(W / 2 - 0.006, W / 2 - 0.006, 2, 96);
   own(flatPlate(new THREE.Shape(ol.map((p) => p.add(new THREE.Vector2(0, cy)))), D, -D, 0.0025), mats.foam); // the frame
   { const gm = planarMirror(new THREE.ShapeGeometry(new THREE.Shape(gl.map((p) => p.add(new THREE.Vector2(0, cy)))), 48)); gm.rotation.y = Math.PI; gm.position.z = -D - 0.0015; gm.userData.own = true; group.add(gm); } // glass on both faces, as most hand mirrors are // the glass on the back face (−z), toward the holder's face; the plain back shows to the room

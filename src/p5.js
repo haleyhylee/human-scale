@@ -420,7 +420,8 @@ function syncUI() {
     const NM = { table: ['테이블', 'Table'], desk: ['책상', 'Desk'], counter: ['조리대', 'Counter'], vanity: ['젠다이 높이', 'Ledge height'], plinth: ['단상 H', 'Plinth H'], air: ['공중 높이', 'Height'], wall: ['벽 중심 높이', 'Wall centre'] };
     const kp = kitSlot() ? 'counter' : S.place, on = !!NM[kp] && !isFurniture(), mm = kp === 'wall' ? (winLook() ? winSill() : wallMid()) : Math.round(SURF[kp] * 1000), lim = kp === 'wall' && winLook() ? [0, 2000] : SURF_LIM[kp] || [400, 1200];
     $('surfRow').hidden = !on;
-    $('surfReset').hidden = !on && !viewDistOn() && !(GAP_NOW != null && S.place === 'floor'); $('surfReset').disabled = !(S.surf && ((S.place === 'floor' && S.surf.gapD != null) || (kitSlot() && ['counter', 'kitUp', 'kitPrep', 'kitGap', 'kitSide', 'kitStack'].some((k) => S.surf[k] != null)) || (backOk() && S.surf.back) || S.surf[S.place] != null || (viewDistOn() && S.surf.viewD != null) || (S.place === 'wall' && (S.surf.sill != null || !!S.surf.wallX)) || (S.place === 'plinth' && (S.surf.plinthW != null || S.surf.plinthD != null || S.surf.plinthR != null || S.surf.plinthForm != null || S.surf.plinthMat != null))));
+    { const tk = on && kp === 'counter' && kitSlot() !== 'util'; $('toeRows').hidden = !tk; if (tk) for (const [id, v] of [['toeH', toeH()], ['toeIn', toeIn()]]) for (const e of [id, id + 'n']) { if (document.activeElement !== $(e)) $(e).value = Math.round(v * 1000); $(e).disabled = id === 'toeIn' && toeH() < 0.0005; } } // no toe kick: no depth to set
+    $('surfReset').hidden = !on && !viewDistOn() && !(GAP_NOW != null && S.place === 'floor'); $('surfReset').disabled = !(S.surf && ((!$('toeRows').hidden && (S.surf.toeH != null || S.surf.toeIn != null)) || (S.place === 'floor' && S.surf.gapD != null) || (kitSlot() && ['counter', 'kitUp', 'kitPrep', 'kitGap', 'kitSide', 'kitStack'].some((k) => S.surf[k] != null)) || (backOk() && S.surf.back) || S.surf[S.place] != null || (viewDistOn() && S.surf.viewD != null) || (S.place === 'wall' && (S.surf.sill != null || !!S.surf.wallX)) || (S.place === 'plinth' && (S.surf.plinthW != null || S.surf.plinthD != null || S.surf.plinthR != null || S.surf.plinthForm != null || S.surf.plinthMat != null))));
     if (on && S.place === 'wall' && winLook()) NM.wall = ['창 아래 높이', 'Sill height'];
     if (on) { $('surfLab').textContent = kitSlot() ? L('조리대 높이', 'Worktop height') : L(...NM[S.place]); for (const id of ['surfIn', 'surfNum']) { $(id).min = lim[0]; $(id).max = lim[1]; if (document.activeElement !== $(id)) $(id).value = mm; } }
     { const ok = backOk(); $('backRow').hidden = !ok; $('backHint').hidden = !ok; if (ok) { const [mn, mx] = backLim(), v = clamp((S.surf && S.surf.back) || 0, mn, mx), hug = mx > 1000; for (const id of ['backD', 'backDn']) { $(id).min = mn; $(id).max = mx; if (document.activeElement !== $(id)) $(id).value = v; } $('backHint').textContent = hug ? L('기대는 자리에서 mm · −는 앞으로(제품이 책상 끝까지, 가슴과 책상 사이가 벌어져요) · +는 뒤로(사람도 함께 물러나 몸을 숙이고 팔을 뻗어요)', 'mm from where they lean · − forward (the product to the edge, a gap at the chest) · + back (the person goes back too, leaning and reaching)') : L('평소 자리(가장자리에서 5cm 안)에서 mm · −는 앞으로(가장자리까지) · +는 뒤로', 'mm from the usual place (5 cm in from the edge) · − forward, to flush with the edge · + back'); } } // set further back on the table
@@ -531,12 +532,12 @@ function showToast(it) {
   $('toast').hidden = false;
   overlayInsets();
 }
-/* tips: tucked away on a first visit (a dot on the ⓘ button says they are there); × only tucks them away; the 팁 button brings them back (a dot on it when one is waiting) */
+/* tips: tucked away on a first visit (no dot for the manual); × only tucks them away; the 팁 button brings them back (a dot on it when one is waiting) */
 let tipsOff = (() => { try { return localStorage.getItem('human-scale-tips-off') !== '0'; } catch { return false; } })();
 function setTipsOff(v) { tipsOff = v; try { localStorage.setItem('human-scale-tips-off', v ? '1' : '0'); } catch {} updateToast(); }
 function updateToast() {
   const it = aiQueue.length ? aiQueue[0] : manualItem(); // AI ideas when asked for; otherwise the manual
-  const b = $('btnTip'); icoBtn(b, 'tip', tipsOff ? '팁 보기' : '팁 숨기기', tipsOff ? 'Show tips' : 'Hide tips'); b.setAttribute('aria-pressed', String(!tipsOff)); b.toggleAttribute('data-new', tipsOff && !!it);
+  const b = $('btnTip'); icoBtn(b, 'tip', tipsOff ? '팁 보기' : '팁 숨기기', tipsOff ? 'Show tips' : 'Hide tips'); b.setAttribute('aria-pressed', String(!tipsOff)); b.toggleAttribute('data-new', tipsOff && aiQueue.length > 0); // a dot only for a fresh AI idea, not for the manual that is always there
   b.title = tipsOff ? L('팁 보기', 'Show tips') : L('팁 숨기기', 'Hide tips');
   if (it && !tipsOff) return showToast(it);
   toastItem = null;
@@ -899,7 +900,7 @@ function setView(v, keepFlip) {
 }
 function syncLens() {
   const lens = S.view === 'first' ? S.lensFP : S.lens;
-  $('lensVal').textContent = lens; $('lensDial').disabled = isOrtho(); for (const id of ['lensDef', 'lensDial']) $(id).style.opacity = isOrtho() ? 0.45 : ''; // the lens greyed in a flat view; the light beside it still works
+  $('lensVal').textContent = lens; $('lensDial').classList.toggle('l3', lens > 99); $('lensDial').disabled = isOrtho(); for (const id of ['lensDef', 'lensDial']) $(id).style.opacity = isOrtho() ? 0.45 : ''; // the lens greyed in a flat view; the light beside it still works
   $('vhint').hidden = S.view !== 'first' && !meas.on;
   if (meas.on) $('vhint').textContent = L('드래그: 상자 크기 · 두 번 클릭: 거리', 'Drag: box size · two clicks: distance');
   else if (S.E) $('vhint').textContent = L(`눈높이 ${cmi(S.E.land.eyeY)}cm 시야 · 드래그해서 둘러보기`, `Eye height ${cmi(S.E.land.eyeY)} cm · drag to look around`);
@@ -1028,18 +1029,37 @@ function firstPerson(pose) {
 /* ---------- labels, guide lines, scale bar ---------- */
 /* the product's W, D and H drawn on it as dimension lines, each with a handle at its end: drag the handle and the size follows (through the size sliders, so their limits hold) */
 const DD = { drag: null, tip: '' };
-function dimDrag(proj, w, h) {
+function ownBox(o, inv) { // the bounds of an object in its own turned frame (inv: world to that frame), what is drawn only: hidden spouts and markers left out
+  const b = new THREE.Box3(), t = new THREE.Box3(), m = new THREE.Matrix4(); o.updateWorldMatrix(true, true);
+  o.traverseVisible((q) => { if (!q.geometry) return; if (q.isInstancedMesh) { if (!q.boundingBox) q.computeBoundingBox(); t.copy(q.boundingBox); } else { if (!q.geometry.boundingBox) q.geometry.computeBoundingBox(); t.copy(q.geometry.boundingBox); } if (!t.isEmpty()) b.union(t.applyMatrix4(m.multiplyMatrices(inv, q.matrixWorld))); });
+  return b; }
+/* the box the W, D, H lines are drawn round, made as long as the numbers say: a strap, a stand, a cord, a pool of light or a seat's back is drawn but not in the size, so where the drawn box and a size differ, that side is the size's own (where the product stands), or its length in the middle of what is drawn. True when the product lies with its W along the depth (a hammer in the hand) */
+function dimFit(b, inv) {
+  const P = dims(), z = b.getSize(new V3()), far = (a, q) => Math.abs(a - q) > Math.max(0.012, q * 0.12), bad = (a, q) => Math.abs(a - q) / Math.max(q, 0.02);
+  const swap = bad(z.x, P.D) < 0.2 && bad(z.z, P.W) < 0.2 && bad(z.x, P.W) > 0.35 && bad(z.z, P.D) > 0.35, o = product.getWorldPosition(new V3()).applyMatrix4(inv), W = swap ? P.D : P.W, D = swap ? P.W : P.D;
+  for (const [k, n, lo] of [['x', W, o.x - W / 2], ['y', P.H, o.y], ['z', D, o.z - D]]) {
+    if (!far(z[k], n)) continue;
+    const over = Math.min(b.max[k], lo + n) - Math.max(b.min[k], lo);
+    if (over >= 0.7 * Math.min(n, z[k])) { b.min[k] = lo; b.max[k] = lo + n; } else if (z[k] > n) { const m = (b.min[k] + b.max[k]) / 2; b.min[k] = m - n / 2; b.max[k] = m + n / 2; }
+  }
+  return swap;
+}
+function dimDrag(proj0, w, h) {
   const svg = $('dimDrag');
   const on = S.guides && S.view !== 'first' && S.source === 'box' && !sizeUnit() && product.visible && !meas.on && !(typeof ONE !== 'undefined' && ONE.on) && !['ballfield', 'pitch', 'track', 'rink'].includes(S.look);
   if (!on) { if (svg.childNodes.length) svg.replaceChildren(); svg.classList.remove('on-w', 'on-d', 'on-h'); return; }
-  const b = new THREE.Box3().setFromObject(product); if (b.isEmpty()) { svg.replaceChildren(); return; }
-  const c = b.getCenter(new V3()), z = b.getSize(new V3()), cp = cam.position, mx = Math.max(z.x, z.y, z.z), off = clamp(mx * 0.12, 0.006, 0.35);
+  const q0 = product.getWorldQuaternion(new THREE.Quaternion()), turned = 2 * Math.acos(Math.min(1, Math.abs(q0.w))) > 0.01, rot = new THREE.Matrix4().makeRotationFromQuaternion(q0), inv = rot.clone().invert(); // a product turned in the hand (a brush held level): its lines turn with it, so W, D and H stay on their own sides
+  const proj = turned ? (v) => proj0(v.clone().applyMatrix4(rot)) : proj0;
+  const b = ownBox(product, inv); if (b.isEmpty()) { svg.replaceChildren(); return; }
+  const swap = dimFit(b, inv);
+  const c = b.getCenter(new V3()), z = b.getSize(new V3()), cp = turned ? cam.position.clone().applyMatrix4(inv) : cam.position, mx = Math.max(z.x, z.y, z.z), off = clamp(mx * 0.12, 0.006, 0.35);
   const sx = cp.x >= c.x ? 1 : -1, sz = cp.z >= c.z ? 1 : -1, xs = sx > 0 ? b.max.x : b.min.x, xo = sx > 0 ? b.min.x : b.max.x, zs = sz > 0 ? b.max.z : b.min.z, y0 = b.min.y;
   const dims = [ // [key, slider, from, to (the handle's end), the box corners the extension lines leave from]
     ['w', 'rW', new V3(b.min.x, y0, zs + sz * off), new V3(b.max.x, y0, zs + sz * off), [new V3(b.min.x, y0, zs), new V3(b.max.x, y0, zs)]],
     ['d', 'rD', new V3(xs + sx * off, y0, zs), new V3(xs + sx * off, y0, zs - sz * z.z), [new V3(xs, y0, zs), new V3(xs, y0, zs - sz * z.z)]],
     ['h', 'rH', new V3(xo - sx * off, b.min.y, zs), new V3(xo - sx * off, b.max.y, zs), [new V3(xo, b.min.y, zs), new V3(xo, b.max.y, zs)]],
   ];
+  if (swap) { const w = dims[0], d = dims[1]; [w[2], w[3], w[4], d[2], d[3], d[4]] = [d[2], d[3], d[4], w[2], w[3], w[4]]; }
   const fmt = (mm) => (mm < 100 ? `${Math.round(mm)} mm` : `${Math.round(mm / 10)} cm`), f1 = (n) => n.toFixed(1);
   let out = '';
   for (const [k, id, A, B, ex] of dims) {
