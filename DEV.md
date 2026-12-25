@@ -11,6 +11,7 @@ The site is one file, `index.html`, built from the parts in `src/`.
   the earlier parts (syncUI, syncViewBtns, drawScene, overlayInsets …) rather than editing them. The old element
   ids are all kept, some in a hidden block at the end of the page, so the earlier parts still find them.
 - `tools/build.sh` (Linux/macOS, needs Python 3 and Node) or `tools/build.ps1` (Windows, no Python or Node needed): joins `src/` into `index.html`, keeping its `<head>`.
+- `build.sh` also writes `sources.json` (each product's first whole source address from `tools/market-sizes-sources.json`), which the product pane reads for its small source link. `build.ps1` does not: run `build.sh` after changing sources.
   `bash tools/build.sh` · `powershell -NoProfile -File tools\build.ps1`
 - `tools/`: build and test scripts, written for a workspace with the parts in `/home/claude/hs` and the
   tests in `/home/claude/work/tests`; change those paths to suit.

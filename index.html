@@ -71,8 +71,8 @@ button { cursor: pointer; }
 .dimdrag.on-w line.w, .dimdrag.on-d line.d, .dimdrag.on-h line.h { stroke: var(--accent, #e0571c); stroke-width: 1.5; }
 .dimdrag text { font: 500 11px/1 var(--font-mono); font-variant-numeric: tabular-nums; fill: #6b6e73; paint-order: stroke; stroke: var(--bg, #fff); stroke-width: 4px; stroke-linejoin: round; }
 .dimdrag.on-w text.w, .dimdrag.on-d text.d, .dimdrag.on-h text.h { fill: var(--accent, #e0571c); }
-.dimdrag .hd { pointer-events: auto; cursor: grab; touch-action: none; fill: #fff; stroke: #8a8d92; stroke-width: 1.25; }
-.dimdrag .hd:hover, .dimdrag .hd.act { stroke: var(--accent, #e0571c); stroke-width: 2; }
+.dimdrag .hd { pointer-events: auto; cursor: grab; touch-action: none; fill: #fff; stroke: #8a8d92; stroke-width: 1; }
+.dimdrag .hd:hover, .dimdrag .hd.act { stroke: var(--accent, #e0571c); stroke-width: 1.5; }
 .dimdrag .hit { pointer-events: auto; cursor: grab; touch-action: none; fill: transparent; }
 .dimdrag .tip { fill: var(--ink, #222); stroke: none; }
 .dimdrag rect.tipbg { fill: var(--raise, #fff); stroke: var(--line, #ddd); }
@@ -1570,6 +1570,8 @@ body:has(.tippop:not([hidden])) .coach { visibility: hidden; } /* no tip over th
 .pane .foldbar { display: flex; justify-content: flex-end; margin: -50px 0 20px; min-height: 30px; } /* level with the pane title */
 #paneL .foldbar { margin: -36px 0 8px; } #paneL .foldbar.pfold { flex-direction: column; align-items: flex-end; gap: 4px; margin-bottom: -16px; } #paneL .pfold .reset { font-size: 11.5px; padding: 0 2px; }
 .pane .foldall { display: inline-flex; align-items: center; justify-content: center; gap: 3px; height: 30px; padding: 0 2px 0 6px; border: 0; background: none; color: var(--ink); cursor: pointer; } /* as the product picker's collapse-all: the words and two chevrons */
+.pane .foldbar .srclink { margin-right: auto; align-self: center; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 11.5px var(--font-body); color: var(--muted, #8a8d92); text-decoration: underline; text-underline-offset: 2px; } /* the real product the size comes from: just the site's name, opens the page */
+.pane .foldbar .srclink:hover { color: var(--ink); }
 .pane .foldall:hover { color: #000; } .pane .foldall .gtl { font: 500 12px var(--font-body); white-space: nowrap; }
 .pane .field > .ftl { cursor: pointer; user-select: none; }
 .pane .field.fold > :not(.ftl):not(.foldbar) { display: none !important; }
@@ -2059,7 +2061,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
       <div class="pane" id="paneR">
         <h2 class="ptitle" data-en="Dimensions">치수</h2>
         <section id="tab-set">
-          <div class="foldbar"><button type="button" class="foldall" data-sec="tab-set" aria-pressed="false"></button></div>
+          <div class="foldbar"><a class="srclink" id="srcLink" target="_blank" rel="noopener noreferrer" hidden></a><button type="button" class="foldall" data-sec="tab-set" aria-pressed="false"></button></div>
           <div class="field" id="variantField2" hidden><div class="label cmplab"><span id="variantLbl2" data-en="Sizes">사이즈 종류</span><button type="button" class="reset" id="cmpBtn" aria-pressed="false" data-en="Side by side">나란히 비교</button></div><div class="seg full" id="variantSeg2"></div></div>
           <div class="field" id="shapeField">
             <div class="label" data-en="Shape">형태</div>
@@ -26812,7 +26814,19 @@ function glassTune() {
   });
   S._hasGlass = has;
 }
+/* the small source link in the product pane: the site the default size was taken from, its name only; opens the page */
+const SRCL = { map: null, asked: false, key: '' };
+function srcLink() {
+  const a = $('srcLink'); if (!a) return;
+  if (!SRCL.map) { if (!SRCL.asked) { SRCL.asked = true; fetch('sources.json').then((r) => (r.ok ? r.json() : {})).then((m) => { SRCL.map = m || {}; SRCL.key = ''; srcLink(); }).catch(() => { SRCL.map = {}; }); } return; }
+  const url = (S.source === 'box' && (SRCL.map[S.pkey] || SRCL.map[ovSlot()])) || '', key = url + LANG;
+  if (key === SRCL.key) return; SRCL.key = key;
+  if (!url) { a.hidden = true; a.removeAttribute('href'); return; }
+  let host = ''; try { host = new URL(url).hostname.replace(/^www\./, ''); } catch {}
+  a.href = url; a.textContent = L('출처 · ', 'Source · ') + host; a.title = url; a.hidden = !host;
+}
 function refresh(o = {}) {
+  srcLink();
   EDGE = 0.05 + (S.place === 'desk' ? 0 : prodBack()); // the table's or counter's front edge: further out from the product when it is set back
   if (typeof PEN !== "undefined") PEN.ver++; // the pen keeps a still drawing until something changes
   { const k = S.source + '|' + S.pkey, st = $('fileStatus'); if (refresh.pk !== undefined && k !== refresh.pk && S.source !== 'model' && st && st.dataset.dyn) { delete st.dataset.dyn; st.textContent = L('SolidWorks·Rhino 모델은 STL이나 OBJ로 내보내면 들어가요. 단위는 크기를 보고 추정해요.', 'Export SolidWorks or Rhino models as STL or OBJ. The unit is guessed from the size.'); } refresh.pk = k; } // another product chosen: the note about the last file goes back to the standing one
@@ -27826,7 +27840,7 @@ function dimDrag(proj, w, h) {
     out += `<line class="${k}" x1="${f1(a.x)}" y1="${f1(a.y)}" x2="${f1(q.x)}" y2="${f1(q.y)}"/><line class="${k}" x1="${f1(a.x - nx * t)}" y1="${f1(a.y - ny * t)}" x2="${f1(a.x + nx * t)}" y2="${f1(a.y + ny * t)}"/>`;
     const mm = Math.round(S[k] * (S.scale || 1)), mid = { x: (a.x + q.x) / 2, y: (a.y + q.y) / 2 }, pc = proj(c), sgn = (mid.x - pc.x) * nx + (mid.y - pc.y) * ny >= 0 ? 1 : -1; // the number on the line's outer side
     out += `<text class="${k}" x="${f1(mid.x + nx * sgn * 12)}" y="${f1(mid.y + ny * sgn * 12)}" text-anchor="middle" dominant-baseline="middle">${fmt(mm)}</text>`;
-    if (el && !el.disabled) out += `<circle class="hit" data-k="${k}" cx="${f1(q.x)}" cy="${f1(q.y)}" r="14"/><circle class="hd${DD.drag && DD.drag.k === k ? ' act' : ''}" data-k="${k}" cx="${f1(q.x)}" cy="${f1(q.y)}" r="5.5"/>`;
+    if (el && !el.disabled) out += `<circle class="hit" data-k="${k}" cx="${f1(q.x)}" cy="${f1(q.y)}" r="14"/><circle class="hd${DD.drag && DD.drag.k === k ? ' act' : ''}" data-k="${k}" cx="${f1(q.x)}" cy="${f1(q.y)}" r="4"/>`;
     else out += `<line class="${k}" x1="${f1(q.x - nx * t)}" y1="${f1(q.y - ny * t)}" x2="${f1(q.x + nx * t)}" y2="${f1(q.y + ny * t)}"/>`;
     if (DD.drag && DD.drag.k === k) { DD.drag.ax = a; DD.drag.qx = q; if (DD.tip) { const tw = DD.tip.length * 7 + 12; out += `<rect class="tipbg" x="${f1(q.x + 12)}" y="${f1(q.y - 24)}" width="${tw}" height="18" rx="4"/><text class="tip" x="${f1(q.x + 18)}" y="${f1(q.y - 15)}" dominant-baseline="middle">${DD.tip}</text>`; } }
   }

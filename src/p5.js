@@ -22,7 +22,19 @@ function glassTune() {
   });
   S._hasGlass = has;
 }
+/* the small source link in the product pane: the site the default size was taken from, its name only; opens the page */
+const SRCL = { map: null, asked: false, key: '' };
+function srcLink() {
+  const a = $('srcLink'); if (!a) return;
+  if (!SRCL.map) { if (!SRCL.asked) { SRCL.asked = true; fetch('sources.json').then((r) => (r.ok ? r.json() : {})).then((m) => { SRCL.map = m || {}; SRCL.key = ''; srcLink(); }).catch(() => { SRCL.map = {}; }); } return; }
+  const url = (S.source === 'box' && (SRCL.map[S.pkey] || SRCL.map[ovSlot()])) || '', key = url + LANG;
+  if (key === SRCL.key) return; SRCL.key = key;
+  if (!url) { a.hidden = true; a.removeAttribute('href'); return; }
+  let host = ''; try { host = new URL(url).hostname.replace(/^www\./, ''); } catch {}
+  a.href = url; a.textContent = L('출처 · ', 'Source · ') + host; a.title = url; a.hidden = !host;
+}
 function refresh(o = {}) {
+  srcLink();
   EDGE = 0.05 + (S.place === 'desk' ? 0 : prodBack()); // the table's or counter's front edge: further out from the product when it is set back
   if (typeof PEN !== "undefined") PEN.ver++; // the pen keeps a still drawing until something changes
   { const k = S.source + '|' + S.pkey, st = $('fileStatus'); if (refresh.pk !== undefined && k !== refresh.pk && S.source !== 'model' && st && st.dataset.dyn) { delete st.dataset.dyn; st.textContent = L('SolidWorks·Rhino 모델은 STL이나 OBJ로 내보내면 들어가요. 단위는 크기를 보고 추정해요.', 'Export SolidWorks or Rhino models as STL or OBJ. The unit is guessed from the size.'); } refresh.pk = k; } // another product chosen: the note about the last file goes back to the standing one
@@ -1036,7 +1048,7 @@ function dimDrag(proj, w, h) {
     out += `<line class="${k}" x1="${f1(a.x)}" y1="${f1(a.y)}" x2="${f1(q.x)}" y2="${f1(q.y)}"/><line class="${k}" x1="${f1(a.x - nx * t)}" y1="${f1(a.y - ny * t)}" x2="${f1(a.x + nx * t)}" y2="${f1(a.y + ny * t)}"/>`;
     const mm = Math.round(S[k] * (S.scale || 1)), mid = { x: (a.x + q.x) / 2, y: (a.y + q.y) / 2 }, pc = proj(c), sgn = (mid.x - pc.x) * nx + (mid.y - pc.y) * ny >= 0 ? 1 : -1; // the number on the line's outer side
     out += `<text class="${k}" x="${f1(mid.x + nx * sgn * 12)}" y="${f1(mid.y + ny * sgn * 12)}" text-anchor="middle" dominant-baseline="middle">${fmt(mm)}</text>`;
-    if (el && !el.disabled) out += `<circle class="hit" data-k="${k}" cx="${f1(q.x)}" cy="${f1(q.y)}" r="14"/><circle class="hd${DD.drag && DD.drag.k === k ? ' act' : ''}" data-k="${k}" cx="${f1(q.x)}" cy="${f1(q.y)}" r="5.5"/>`;
+    if (el && !el.disabled) out += `<circle class="hit" data-k="${k}" cx="${f1(q.x)}" cy="${f1(q.y)}" r="14"/><circle class="hd${DD.drag && DD.drag.k === k ? ' act' : ''}" data-k="${k}" cx="${f1(q.x)}" cy="${f1(q.y)}" r="4"/>`;
     else out += `<line class="${k}" x1="${f1(q.x - nx * t)}" y1="${f1(q.y - ny * t)}" x2="${f1(q.x + nx * t)}" y2="${f1(q.y + ny * t)}"/>`;
     if (DD.drag && DD.drag.k === k) { DD.drag.ax = a; DD.drag.qx = q; if (DD.tip) { const tw = DD.tip.length * 7 + 12; out += `<rect class="tipbg" x="${f1(q.x + 12)}" y="${f1(q.y - 24)}" width="${tw}" height="18" rx="4"/><text class="tip" x="${f1(q.x + 18)}" y="${f1(q.y - 15)}" dominant-baseline="middle">${DD.tip}</text>`; } }
   }

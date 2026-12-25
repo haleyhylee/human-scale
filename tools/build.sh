@@ -25,6 +25,18 @@ html = head + body + imp + js + '</script>\n</body></html>\n'
 open(out, 'w', encoding='utf-8', newline='').write(html)
 open(check, 'w', encoding='utf-8').write(js)
 print('built', out, len(html.encode('utf-8')), 'bytes')
+# each product's first size source, for the small source link in the product pane (tools/ is not deployed)
+import json
+srcs = json.load(open(os.path.join(root, 'tools', 'market-sizes-sources.json'), encoding='utf-8'))
+import re
+from urllib.parse import quote
+def ok(u):  # a whole address: a few were saved cut short ('… (path trimmed)'), and those are left out
+    return isinstance(u, str) and '(path trimmed)' not in u and re.match(r'^https?://[A-Za-z0-9.-]+\.[A-Za-z]{2,}(:\d+)?(/|$)', u)
+first = {}
+for k, v in srcs.items():
+    u = next((x for x in (v if isinstance(v, list) else []) if ok(x)), None)
+    if u: first[k] = quote(u, safe=":/?#[]@!$&'()*+,;=%~")
+open(os.path.join(root, 'sources.json'), 'w', encoding='utf-8', newline='\n').write(json.dumps(first, ensure_ascii=False, separators=(',', ':'), sort_keys=True) + '\n')
 PY
 node --check "$CHECK" && echo "syntax ok"
 "$ROOT/tools/secretscan.sh"

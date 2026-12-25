@@ -73,8 +73,8 @@ button { cursor: pointer; }
 .dimdrag.on-w line.w, .dimdrag.on-d line.d, .dimdrag.on-h line.h { stroke: var(--accent, #e0571c); stroke-width: 1.5; }
 .dimdrag text { font: 500 11px/1 var(--font-mono); font-variant-numeric: tabular-nums; fill: #6b6e73; paint-order: stroke; stroke: var(--bg, #fff); stroke-width: 4px; stroke-linejoin: round; }
 .dimdrag.on-w text.w, .dimdrag.on-d text.d, .dimdrag.on-h text.h { fill: var(--accent, #e0571c); }
-.dimdrag .hd { pointer-events: auto; cursor: grab; touch-action: none; fill: #fff; stroke: #8a8d92; stroke-width: 1.25; }
-.dimdrag .hd:hover, .dimdrag .hd.act { stroke: var(--accent, #e0571c); stroke-width: 2; }
+.dimdrag .hd { pointer-events: auto; cursor: grab; touch-action: none; fill: #fff; stroke: #8a8d92; stroke-width: 1; }
+.dimdrag .hd:hover, .dimdrag .hd.act { stroke: var(--accent, #e0571c); stroke-width: 1.5; }
 .dimdrag .hit { pointer-events: auto; cursor: grab; touch-action: none; fill: transparent; }
 .dimdrag .tip { fill: var(--ink, #222); stroke: none; }
 .dimdrag rect.tipbg { fill: var(--raise, #fff); stroke: var(--line, #ddd); }
@@ -1572,6 +1572,8 @@ body:has(.tippop:not([hidden])) .coach { visibility: hidden; } /* no tip over th
 .pane .foldbar { display: flex; justify-content: flex-end; margin: -50px 0 20px; min-height: 30px; } /* level with the pane title */
 #paneL .foldbar { margin: -36px 0 8px; } #paneL .foldbar.pfold { flex-direction: column; align-items: flex-end; gap: 4px; margin-bottom: -16px; } #paneL .pfold .reset { font-size: 11.5px; padding: 0 2px; }
 .pane .foldall { display: inline-flex; align-items: center; justify-content: center; gap: 3px; height: 30px; padding: 0 2px 0 6px; border: 0; background: none; color: var(--ink); cursor: pointer; } /* as the product picker's collapse-all: the words and two chevrons */
+.pane .foldbar .srclink { margin-right: auto; align-self: center; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 11.5px var(--font-body); color: var(--muted, #8a8d92); text-decoration: underline; text-underline-offset: 2px; } /* the real product the size comes from: just the site's name, opens the page */
+.pane .foldbar .srclink:hover { color: var(--ink); }
 .pane .foldall:hover { color: #000; } .pane .foldall .gtl { font: 500 12px var(--font-body); white-space: nowrap; }
 .pane .field > .ftl { cursor: pointer; user-select: none; }
 .pane .field.fold > :not(.ftl):not(.foldbar) { display: none !important; }
@@ -2061,7 +2063,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
       <div class="pane" id="paneR">
         <h2 class="ptitle" data-en="Dimensions">치수</h2>
         <section id="tab-set">
-          <div class="foldbar"><button type="button" class="foldall" data-sec="tab-set" aria-pressed="false"></button></div>
+          <div class="foldbar"><a class="srclink" id="srcLink" target="_blank" rel="noopener noreferrer" hidden></a><button type="button" class="foldall" data-sec="tab-set" aria-pressed="false"></button></div>
           <div class="field" id="variantField2" hidden><div class="label cmplab"><span id="variantLbl2" data-en="Sizes">사이즈 종류</span><button type="button" class="reset" id="cmpBtn" aria-pressed="false" data-en="Side by side">나란히 비교</button></div><div class="seg full" id="variantSeg2"></div></div>
           <div class="field" id="shapeField">
             <div class="label" data-en="Shape">형태</div>
