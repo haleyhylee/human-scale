@@ -93,19 +93,59 @@ function chandGeo(group, W, D, H) { // a chandelier hung from the ceiling: class
   for (const x of S.style === 'line' ? [-W * 0.4, W * 0.4] : [0]) own(new THREE.CylinderGeometry(0.06, 0.07, 0.04, 32).translate(x, H - 0.02, cz), fm); // the ceiling canopy (a linear one has one over each cable)
   if (S.style === 'line') { const y = H - drop, bl = W, bd = Math.max(0.08, D * 0.3); own(new RoundedBoxGeometry(bl, 0.05, bd, 2, 0.01).translate(0, y, cz), fm); for (const x of [-bl * 0.4, bl * 0.4]) { own(new THREE.CylinderGeometry(0.0008, 0.0008, drop, 6).translate(x, y + drop / 2, cz), fm); } own(new THREE.PlaneGeometry(bl * 0.96, bd * 0.7).rotateX(Math.PI / 2).translate(0, y - 0.026, cz), bulbMat);
     const n = Math.round(bl / 0.03); for (let r = -1; r <= 1; r++) for (let i = 0; i < n; i++) { const x = -bl / 2 + (i + 0.5) * bl / n, L = 0.08 + 0.12 * Math.abs(Math.sin(i * 0.37 + r * 1.3)) + (r === 0 ? 0.1 : 0); own(new THREE.CylinderGeometry(0.0004, 0.0004, L, 4).translate(x, y - 0.025 - L / 2, cz + r * bd * 0.3), cry); own(new THREE.OctahedronGeometry(0.009).scale(0.7, 1.6, 0.7).translate(x, y - 0.03 - L, cz + r * bd * 0.3), cry); } return; } // the bar, its cables, its glowing underside, the prisms
-  const top = H - drop, bh = 0.5, yb = top - bh, R = W / 2 - 0.06, n = dv('carms') === '12' ? 12 : 8, V2 = THREE.Vector2;
-  own(new THREE.CylinderGeometry(0.006, 0.006, drop, 8).translate(0, top + drop / 2, cz), fm); // the stem (a chain cover) down from the canopy
-  own(new THREE.LatheGeometry([[0.0001, bh], [0.02, bh], [0.03, bh - 0.04], [0.016, bh - 0.12], [0.05, bh - 0.22], [0.07, bh - 0.32], [0.05, bh - 0.42], [0.02, bh - 0.46], [0.03, bh - 0.52], [0.012, bh - 0.6], [0.0001, 0]].map(([x, y]) => new V2(x, y)), 32).translate(0, yb, cz), fm); // the turned column
-  own(new THREE.SphereGeometry(0.03, 24, 16).translate(0, yb - 0.02, cz), cry); // the crystal ball at its foot
-  for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a), P = (r, y) => new V3(sa * r, y, cz + ca * r), ya = yb + 0.3;
-    own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([P(0.06, ya), P(R * 0.35, ya - 0.1), P(R * 0.7, ya - 0.06), P(R, ya + 0.05), P(R, ya + 0.12)]), 32, 0.007, 8), fm); // the arm, out and up
-    const tip = P(R, ya + 0.12); own(new THREE.CylinderGeometry(0.045, 0.02, 0.012, 24).translate(tip.x, tip.y, tip.z), cry); own(new THREE.CylinderGeometry(0.012, 0.012, 0.1, 16).translate(tip.x, tip.y + 0.056, tip.z), cand); own(new THREE.SphereGeometry(0.012, 12, 10).scale(1, 1.8, 1).translate(tip.x, tip.y + 0.125, tip.z), bulbMat); // the bobeche, candle sleeve, flame bulb
-    for (const k of [-1, 1]) { const d = P(R + 0.035 * 0.7, ya + 0.11).add(new V3(ca * k * 0.03, 0, -sa * k * 0.03)); own(new THREE.OctahedronGeometry(0.01).scale(0.7, 1.7, 0.7).translate(d.x, d.y - 0.03, d.z), cry); own(new THREE.CylinderGeometry(0.0006, 0.0006, 0.024, 4).translate(d.x, d.y - 0.005, d.z), fm); } // drops hung off the bobeche on wire hooks
-    const b = (i + 1) / n * Math.PI * 2, Q = new V3(Math.sin(b) * R * 0.85, ya + 0.02, cz + Math.cos(b) * R * 0.85), s0 = P(R * 0.85, ya + 0.02), mid = s0.clone().add(Q).multiplyScalar(0.5); mid.y -= 0.09; own(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(s0, mid, Q), 20, 0.004, 6), cry); // a crystal swag to the next arm
+  if (S.style === 'ring') { // LED rings: four flat aluminium rings (20/40/60/80 cm on an 80 cm set), each tipped a little its own way, stacked down from a round ceiling plate, each hung on three steel wires; the light along each ring's underside
+    const rs = [1, 0.75, 0.5, 0.25].map((k) => k * (W / 2 - 0.01)), gap = 0.2 + 0.05 * W, led = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf4f6ff, emissiveIntensity: 1.3 }), plate = Math.min(0.125, W * 0.15), top = H - drop;
+    own(new THREE.CylinderGeometry(plate, plate, 0.03, 48).translate(0, H - 0.015, cz), fm); // the ceiling plate
+    const tilt = [[0.1, 0], [-0.16, 0.6], [0.2, 2.2], [-0.12, 3.6]];
+    rs.forEach((r, k) => { const y = top - k * gap, g = new THREE.Group(); g.position.set(0, y, cz); g.rotation.set(tilt[k][0], tilt[k][1], 0, 'YXZ'); group.add(g); const gown = meshIn(g), hw = 0.0125, hh = 0.02;
+      gown(new THREE.LatheGeometry([[r - hw, -hh], [r + hw, -hh], [r + hw, hh], [r - hw, hh], [r - hw, -hh]].map(([x, yy]) => new THREE.Vector2(x, yy)), 96), mats.foam); // the ring's body, flat sides, a rectangle in section
+      gown(new THREE.RingGeometry(r - hw * 0.8, r + hw * 0.8, 96).rotateX(Math.PI / 2).translate(0, -hh - 0.0005, 0), led); // the diffuser along its underside, lit
+      g.updateMatrixWorld(true);
+      for (let q = 0; q < 3; q++) { const a = q * Math.PI * 2 / 3 + k * 0.5, p = new V3(Math.sin(a) * r, hh, Math.cos(a) * r).applyMatrix4(g.matrix).add(new V3(0, 0, 0)), w = new V3(Math.sin(a) * plate * 0.8, H - 0.03, cz + Math.cos(a) * plate * 0.8), len = w.distanceTo(p), wire = new THREE.CylinderGeometry(0.0006, 0.0006, len, 4); // a wire from the plate's edge to its clip on the ring
+        const m = own(wire, fm); m.position.copy(p).add(w).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new V3(0, 1, 0), w.clone().sub(p).normalize()); own(new THREE.SphereGeometry(0.004, 8, 6).translate(p.x, p.y, p.z), fm); }
+    });
+    group.userData.focus = new V3(0, top - 1.5 * gap, cz); return;
   }
-  group.userData.focus = new V3(0, yb + bh / 2, cz);
+  if (S.style === 'cascade') { // a cascade of slim tube pendants: a round ceiling plate, the tubes hung on cords of rising length so they wind down in a loose spiral; each tube a metal cylinder with a brass band and a lit end
+    const n = 24, plate = W / 2, span = clamp(H - drop - 2.4, 0.3, 3), gold = frameMatOf('gold', mats.foam), led = new THREE.MeshStandardMaterial({ color: 0xfff4dc, emissive: 0xffe2a8, emissiveIntensity: 1.6 }), tl = 0.3, tr = 0.02;
+    own(new THREE.CylinderGeometry(plate, plate, 0.035, 64).translate(0, H - 0.0175, cz), fm); // the ceiling plate
+    for (let i = 0; i < n; i++) { const t = i / (n - 1), a = t * Math.PI * 2 * 2.5, r = (plate - 0.05) * [1, 0.68, 0.36][i % 3], x = Math.sin(a) * r, z = cz + Math.cos(a) * r, cord = drop + span * t, yt = H - 0.035 - cord; // down the spiral
+      own(new THREE.CylinderGeometry(0.0012, 0.0012, cord, 5).translate(x, yt + cord / 2, z), fm); // the cord
+      own(new THREE.CylinderGeometry(0.006, 0.006, 0.012, 12).translate(x, yt - 0.006, z), gold); // its grip into the tube's cap
+      own(new THREE.CylinderGeometry(tr, tr, tl - 0.03, 24).translate(x, yt - 0.012 - (tl - 0.03) / 2, z), mats.foam); // the tube
+      own(new THREE.CylinderGeometry(tr, tr, 0.03, 24).translate(x, yt - 0.012 - tl + 0.015, z), gold); // the brass band at its foot
+      own(new THREE.CircleGeometry(tr * 0.8, 20).rotateX(Math.PI / 2).translate(x, yt - 0.012 - tl - 0.0005, z), led); } // the light, down
+    group.userData.focus = new V3(0, H - drop - span / 2 - 0.2, cz); return;
+  }
+  // classic: a crystal-hung candle chandelier. From a chain: a crystal crown, a glass baluster column round the stem, a brass bowl at the hub, S-curved arms
+  // that dip and rise to candle cups on crystal bobeches, a ring hung under each arm with a pear drop, strands of beads swagged from the crown to every candle
+  // and between them, a long strand with a ball under the hub. Sized from its width (an 8-arm 70 cm stands about 70 cm tall).
+  const s = W / 0.7, top = H - drop, R = W / 2 - 0.035, n = dv('carms') === '12' ? 12 : 8, V2 = THREE.Vector2, yH = top - 0.42 * s;
+  const bead = (a, b, sag, rr = 0.0045, gapb = 0.016) => { const mid = a.clone().add(b).multiplyScalar(0.5); mid.y -= sag; const c = new THREE.QuadraticBezierCurve3(a, mid, b), k = Math.max(3, Math.round(c.getLength() / gapb)); own(new THREE.TubeGeometry(c, k * 2, 0.0006, 4), fm); for (let q = 1; q < k; q++) { const p = c.getPoint(q / k); own(new THREE.IcosahedronGeometry(rr, 0).translate(p.x, p.y, p.z), cry); } }; // a strand of cut beads on its wire
+  const tear = (p, sc = 1) => { own(new THREE.CylinderGeometry(0.0006, 0.0006, 0.02 * sc, 4).translate(p.x, p.y - 0.01 * sc, p.z), fm); own(new THREE.OctahedronGeometry(0.014 * sc, 0).scale(0.75, 1.7, 0.45).translate(p.x, p.y - 0.02 * sc - 0.022 * sc, p.z), cry); }; // a pear drop on its hook
+  const links = Math.max(2, Math.round(drop / 0.024)); for (let q = 0; q < links; q++) { const y = H - 0.04 - (q + 0.5) * (drop - 0.04) / links; own(new THREE.TorusGeometry(0.008, 0.0022, 6, 14).scale(0.75, 1.4, 1).rotateY(q % 2 ? Math.PI / 2 : 0).translate(0, y, cz), fm); } // the chain, link by link
+  const crown = (y) => own(new THREE.LatheGeometry([[0.0001, 0], [0.03, 0.002], [0.075 * s, 0.03 * s], [0.08 * s, 0.04 * s], [0.07 * s, 0.045 * s], [0.0001, 0.045 * s]].map(([x, yy]) => new V2(x, yy)), 32).translate(0, y, cz), cry);
+  crown(top - 0.045 * s); own(new THREE.CylinderGeometry(0.02, 0.03, 0.02, 24).translate(0, top + 0.01, cz), fm); // the crystal crown under a brass cap
+  own(new THREE.CylinderGeometry(0.006, 0.006, top - yH, 10).translate(0, (top + yH) / 2, cz), fm); // the stem
+  own(new THREE.LatheGeometry([[0.0001, 0], [0.02, 0.01], [0.032, 0.08], [0.036, 0.16], [0.028, 0.24], [0.016, 0.3], [0.012, 0.32], [0.0001, 0.33]].map(([x, yy]) => new V2(x * s, yy * s)), 32).translate(0, yH + 0.03 * s, cz), cry); // the glass baluster round it
+  own(new THREE.LatheGeometry([[0.0001, -0.035], [0.03, -0.03], [0.07, -0.005], [0.072, 0.012], [0.05, 0.02], [0.012, 0.03], [0.0001, 0.03]].map(([x, yy]) => new V2(x * s, yy * s)), 32).translate(0, yH, cz), fm); // the brass hub bowl
+  own(new THREE.CylinderGeometry(0.06 * s, 0.03 * s, 0.018 * s, 24).translate(0, yH - 0.045 * s, cz), cry); // a crystal dish under it
+  bead(new V3(0, yH - 0.055 * s, cz), new V3(0, yH - 0.25 * s, cz), 0, 0.005); own(new THREE.IcosahedronGeometry(0.02 * s, 1).translate(0, yH - 0.27 * s, cz), cry); // the long strand and its ball
+  const cups = [];
+  for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a), P = (r, y) => new V3(sa * r, y, cz + ca * r);
+    own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([P(0.05 * s, yH + 0.005), P(0.25 * R, yH - 0.07 * s), P(0.5 * R, yH - 0.11 * s), P(0.78 * R, yH - 0.08 * s), P(0.96 * R, yH - 0.01 * s), P(R, yH + 0.06 * s)]), 48, 0.0065 * Math.min(1.4, s), 10), fm); // the S-curved arm, down and up
+    const lr = 0.028 * s, lp = P(0.5 * R, yH - 0.11 * s - lr); own(new THREE.TorusGeometry(lr, 0.0035, 8, 28).rotateY(a + Math.PI / 2).translate(lp.x, lp.y, lp.z), fm); tear(P(0.5 * R, yH - 0.11 * s - 2 * lr), s); // the ring under it and its drop
+    const tip = P(R, yH + 0.06 * s); own(new THREE.CylinderGeometry(0.009, 0.012, 0.012, 16).translate(tip.x, tip.y + 0.004, tip.z), fm); // the cup the arm ends in
+    own(new THREE.CylinderGeometry(0.048 * s, 0.022 * s, 0.014 * s, 12).translate(tip.x, tip.y + 0.017, tip.z), cry); // the crystal bobeche
+    own(new THREE.CylinderGeometry(0.012, 0.012, 0.075 * s, 16).translate(tip.x, tip.y + 0.024 + 0.0375 * s, tip.z), fm); // the brass candle sleeve
+    const fy = tip.y + 0.024 + 0.075 * s; own(new THREE.LatheGeometry([[0.0001, 0], [0.011, 0.008], [0.013, 0.02], [0.008, 0.038], [0.0001, 0.05]].map(([x, yy]) => new V2(x, yy)), 16).translate(tip.x, fy, tip.z), bulbMat); // the flame-tip bulb
+    for (const k of [-1, 1]) tear(P(R, tip.y + 0.012).add(new V3(ca * k * 0.03 * s, -0.012 + 0.012, -sa * k * 0.03 * s)).add(new V3(sa * 0.035 * s, 0, ca * 0.035 * s)), 0.8 * s); // drops off the bobeche
+    cups.push(P(R + 0.04 * s, tip.y + 0.017));
+    bead(P(0.075 * s, top - 0.01 * s), P(R - 0.035 * s, tip.y + 0.022), 0.05 * s); } // a strand from the crown out to this candle
+  for (let i = 0; i < n; i++) bead(cups[i], cups[(i + 1) % n], 0.07 * s); // and swags between the candles
+  group.userData.focus = new V3(0, yH, cz);
 }
-NEWK.add('chand'); NEWGEO.chand = chandGeo; DETAIL.chand = [{ k: 'carms', ko: '팔 수', en: 'Arms', opts: [['8', '8개', '8'], ['12', '12개', '12']], def: '8', apply: true }, DR('cdrop', '천장에서 거리', 'Drop from ceiling', 50, 1500, 120, 10, 'mm')];
+NEWK.add('chand'); NEWGEO.chand = chandGeo; DETAIL.chand = [{ k: 'carms', ko: '팔 수', en: 'Arms', opts: [['8', '8개', '8'], ['12', '12개', '12']], def: '8', apply: true, show: () => S.style === 'classic' }, DR('cdrop', '천장에서 거리', 'Drop from ceiling', 50, 1500, 120, 10, 'mm')];
 
 function gymPadGeo(w, h, d, side = 0) { // an upholstered gym pad: well-rounded edges and a face that swells in the middle, like foam under vinyl, not a box. The thinnest side is its thickness; side 0 swells both faces, +1 only the face toward +axis
   const dims = [w, h, d], ax = dims.indexOf(Math.min(w, h, d)), t = dims[ax], r = Math.min(t * 0.46, 0.045, Math.min(...dims.filter((_, i) => i !== ax)) * 0.3), g = new RoundedBoxGeometry(w, h, d, 6, r), p = g.attributes.position, o = [0, 1, 2].filter((i) => i !== ax), b = t * 0.32;

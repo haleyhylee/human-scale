@@ -619,7 +619,9 @@ const PRESETS = {
   dive5: { name: '다이빙 플랫폼 5m', en: 'Diving platform, 5 m', shape: 'box', look: 'dive', style: 'plat', w: 3000, d: 7000, h: 5000, place: 'floor', face: 'front', ctrl: 5000, action: 'press', noCtrl: true, noHand: true },
   dive10: { name: '다이빙 플랫폼 10m', en: 'Diving platform, 10 m', shape: 'box', look: 'dive', style: 'plat', w: 4000, d: 8000, h: 10000, place: 'floor', face: 'front', ctrl: 10000, action: 'press', noCtrl: true, noHand: true },
   mpodium: { name: '메달 시상대', en: 'Medal podium', shape: 'box', look: 'mpodium', w: 2400, d: 700, h: 450, place: 'floor', face: 'front', ctrl: 450, action: 'press', noCtrl: true, noHand: true }, // a typical size, not a rule
-  chandC: { name: '샹들리에 (클래식)', en: 'Chandelier, classic', shape: 'box', look: 'chand', style: 'classic', w: 800, d: 800, h: 2700, place: 'floor', face: 'front', ctrl: 1000, action: 'press', noCtrl: true, noHand: true },
+  chandC: { name: '샹들리에 (크리스탈 캔들)', en: 'Chandelier, crystal candle', shape: 'box', look: 'chand', style: 'classic', w: 700, d: 700, h: 2700, det: { cdrop: 300 }, place: 'floor', face: 'front', ctrl: 1000, action: 'press', noCtrl: true, noHand: true },
+  chandR: { name: '샹들리에 (링 LED)', en: 'Chandelier, LED rings', shape: 'box', look: 'chand', style: 'ring', w: 800, d: 800, h: 2700, det: { cdrop: 450 }, place: 'floor', face: 'front', ctrl: 1000, action: 'press', noCtrl: true, noHand: true },
+  chandT: { name: '샹들리에 (튜브 캐스케이드)', en: 'Chandelier, tube cascade', shape: 'box', look: 'chand', style: 'cascade', w: 600, d: 600, h: 4800, det: { cdrop: 300 }, place: 'floor', face: 'front', ctrl: 1000, action: 'press', noCtrl: true, noHand: true },
   chandL: { name: '샹들리에 (일자형)', en: 'Chandelier, linear', shape: 'box', look: 'chand', style: 'line', w: 1200, d: 300, h: 2700, det: { cdrop: 450 }, place: 'floor', face: 'front', ctrl: 1000, action: 'press', noCtrl: true, noHand: true },
   bench: FURN({ name: '벤치', en: 'Park bench', shape: 'chair', style: 'bench', w: 1500, d: 640, h: 430 }), // a park bench: wooden slats on cast-metal side frames, a reclined slatted back and armrests (either can go)
   pstool: FURN({ name: '스툴', en: 'Stool', shape: 'chair', style: 'pstool', w: 350, d: 350, h: 450 }), // no backrest
@@ -1214,7 +1216,7 @@ const FAMILIES = {
   snackF: { ko: '과자봉지', en: 'Snack bag', sizes: [['snackS', '소', 'Small'], ['snackL', '대', 'Large'], ['snackXL', '대용량', 'Party size']] },
   balloonF: { ko: '풍선', en: 'Balloons', sizes: [['balloon1', '1개', 'One'], ['balloon5', '5개', 'Five'], ['balloonM', '여러 개', 'Bunch']] },
   diveF: { ko: '다이빙대', en: 'Diving boards', sizes: [['dive1', '스프링보드 1m', 'Springboard 1 m'], ['dive3', '스프링보드 3m', 'Springboard 3 m'], ['dive5', '플랫폼 5m', 'Platform 5 m'], ['dive10', '플랫폼 10m', 'Platform 10 m']] },
-  chandF: { ko: '샹들리에', en: 'Chandelier', sizes: [['chandC', '클래식', 'Classic'], ['chandL', '일자형', 'Linear']] },
+  chandF: { ko: '샹들리에', en: 'Chandelier', sizes: [['chandC', '크리스탈 캔들', 'Crystal candle'], ['chandR', '링 LED', 'LED rings'], ['chandT', '튜브 캐스케이드', 'Tube cascade'], ['chandL', '일자형', 'Linear']] },
   wliftF: { ko: '휠체어 리프트', en: 'Wheelchair lift', sizes: [['vlift', '수직형', 'Vertical'], ['slk', '계단형', 'Inclined']] },
   moveF: { ko: '이사박스', en: 'Moving box', sizes: [['moveS', '소', 'S'], ['moveM', '중', 'M'], ['moveL', '대', 'L'], ['moveP', '플라스틱', 'Plastic crate']] },
   contF: { ko: '컨테이너', en: 'Shipping container', sizes: [['cont20', '20ft', '20 ft'], ['cont40', '40ft', '40 ft'], ['cont40H', '40ft 하이큐브', '40 ft high cube']] },
