@@ -86,7 +86,7 @@ function pboothGeo(group, W, D, H) { // a self photo booth: the room with a curt
   own(new THREE.CylinderGeometry(0.03, 0.03, 0.03, 20).rotateX(Math.PI / 2).translate(0, cy + 0.2, cz + 0.07), new THREE.MeshStandardMaterial({ color: 0x0b0b0c, roughness: 0.1, metalness: 0.5 })); // the lens
   own(new THREE.TorusGeometry(0.16, 0.018, 10, 40).translate(0, cy + 0.2, cz + 0.07), glowM(0xffffff, 1.6)); // the ring light round it
   { const L = new THREE.PointLight(0xffffff, 1.2, 3, 1.5); L.position.set(0, cy + 0.2, cz + 0.4); group.add(L); }
-  const kx = (px + W / 2) / 2, ky = 1.2; own(new RoundedBoxGeometry(0.4, 0.55, 0.06, 3, 0.02).translate(kx, ky, 0.03), dk); own(new THREE.PlaneGeometry(0.3, 0.2).translate(kx, ky + 0.1, 0.061), glowM(0xeaf2ff, 0.8)); // the payment panel: touch screen
+  const kx = (px + W / 2) / 2, ky = 1.05; own(new RoundedBoxGeometry(0.4, 0.55, 0.06, 3, 0.02).translate(kx, ky, 0.03), dk); own(new THREE.PlaneGeometry(0.3, 0.2).translate(kx, ky + 0.1, 0.061), glowM(0xeaf2ff, 0.8)); // the payment panel: touch screen
   own(new THREE.BoxGeometry(0.16, 0.012, 0.01).translate(kx, ky - 0.08, 0.062), new THREE.MeshStandardMaterial({ color: 0x0b0b0c })); own(new THREE.BoxGeometry(0.1, 0.06, 0.04).translate(kx + 0.1, ky - 0.18, 0.07), aaSteel()); // the bill slot, the card reader
   own(new THREE.BoxGeometry(0.22, 0.012, 0.08).translate(kx, 0.85, 0.035), new THREE.MeshStandardMaterial({ color: 0x0b0b0c })); // the slot the prints drop out of
   group.userData.ctrlPt = new V3(kx, ky + 0.1, 0.07);

@@ -1,7 +1,7 @@
 /* architecture: a spiral staircase (round wedge treads on a centre column, a curved outer handrail on balusters) and an airport moving walkway (pallets at floor level between glass balustrades; the belt runs on Play, the person rides it) */
 function spiralGeo(group, W, D, H) {
   const own = meshIn(group), m = mats.foam, st = new THREE.MeshStandardMaterial({ color: 0x3a3c3f, metalness: 0.6, roughness: 0.45 }), R = W / 2, cz = -D / 2, cr = 0.06;
-  const n = Math.max(8, Math.round(H / 0.2)), rise = H / n, turn = Math.PI * 2 * (dv('sturn') === '270' ? 0.75 : 1), da = turn / n, tt = 0.04; // risers about 20 cm, one full turn (or three quarters)
+  const n = Math.max(8, Math.ceil(H / 0.18 - 1e-6)), rise = H / n, turn = Math.PI * 2 * (dv('sturn') === '270' ? 0.75 : 1), da = turn / n, tt = 0.04; // risers of 18 cm at most, one full turn (or three quarters)
   own(new THREE.CylinderGeometry(cr, cr, H + 0.9, 24).translate(0, (H + 0.9) / 2, cz), st); own(new THREE.CylinderGeometry(0.2, 0.2, 0.01, 32).translate(0, 0.005, cz), st); // the centre column, its floor plate
   const rail = []; const a0 = Math.PI / 2; // the first step points at the walker
   for (let i = 0; i < n; i++) { const a = a0 + i * da, y = (i + 1) * rise, sh = new THREE.Shape(); sh.moveTo(cr * Math.cos(-da * 0.55), cr * Math.sin(-da * 0.55)); sh.absarc(0, 0, R, -da * 0.55, da * 0.55, false); sh.lineTo(cr * Math.cos(da * 0.55), cr * Math.sin(da * 0.55)); sh.closePath(); // a wedge tread, overlapping the next a little

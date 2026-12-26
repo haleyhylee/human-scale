@@ -118,7 +118,7 @@ NEWK.add('rsign'); NEWGEO.rsign = rsignGeo; DETAIL.rsign = [];
 
 function bstopGeo(group, W, D, H) { // a bus stop shelter: posts at the back, a roof cantilevered forward, glass back and one glass end with the route map lit in it, a long perch bench, the arrival display under the roof, the stop sign on its pole
   const own = meshIn(group), m = mats.foam, st = abSteel(), glass = new THREE.MeshStandardMaterial({ color: 0xdfeef0, transparent: true, opacity: 0.25, roughness: 0.05, side: THREE.DoubleSide, depthWrite: false }), bz = -D + 0.1;
-  own(new THREE.BoxGeometry(W + 0.6, 0.12, D + 0.6).translate(0, 0.06 - 0.12, -D / 2), abConc()); // the pavement
+  own(new THREE.BoxGeometry(W + 0.6, 0.12, D + 1.7).translate(0, 0.06 - 0.12, -D / 2 + 0.55), abConc()); // the pavement, wide enough in front for a wheelchair to stand on it whole
   const n = Math.max(2, Math.round(W / 1.4)); for (let i = 0; i <= n; i++) own(new THREE.BoxGeometry(0.1, H - 0.1, 0.1).translate(-W / 2 + 0.05 + i * (W - 0.1) / n, (H - 0.1) / 2, bz), m); // the back posts
   const rf = new THREE.Group(); rf.position.set(0, H - 0.1, bz); rf.rotation.x = deg(4); group.add(rf); const ro = meshIn(rf); ro(new RoundedBoxGeometry(W + 0.2, 0.1, D + 0.15, 2, 0.03).translate(0, 0.05, (D - 0.1) / 2 + 0.02), m); ro(new THREE.BoxGeometry(W, 0.012, D - 0.1).translate(0, 0.104, (D - 0.1) / 2), glass); // the roof, sloping back to drain
   for (let i = 0; i < n; i++) { const x = -W / 2 + 0.05 + (i + 0.5) * (W - 0.1) / n; own(new THREE.BoxGeometry((W - 0.1) / n - 0.1, H - 0.45, 0.012).translate(x, 0.25 + (H - 0.45) / 2, bz + 0.02), glass); } // the back glass
@@ -127,7 +127,6 @@ function bstopGeo(group, W, D, H) { // a bus stop shelter: posts at the back, a 
   own(new RoundedBoxGeometry(W * 0.6, 0.04, 0.3, 2, 0.015).translate(W * 0.1, 0.46, bz + 0.2), new THREE.MeshStandardMaterial({ color: 0x9a6b44, roughness: 0.7 })); for (const s of [-1, 1]) own(new THREE.BoxGeometry(0.05, 0.44, 0.24).translate(W * 0.1 + s * W * 0.27, 0.22, bz + 0.18), st); // the bench
   own(new THREE.BoxGeometry(0.9, 0.22, 0.08).translate(W * 0.15, H - 0.33, bz + D * 0.55), new THREE.MeshStandardMaterial({ color: 0x18191b })); own(new THREE.PlaneGeometry(0.84, 0.16).translate(W * 0.15, H - 0.33, bz + D * 0.55 + 0.041), glowM(0xffa020, 1.0)); for (const s of [-1, 1]) own(new THREE.CylinderGeometry(0.008, 0.008, 0.2, 8).translate(W * 0.15 + s * 0.35, H - 0.13, bz + D * 0.55), st); // the arrival display, hung from the roof
   const sx = W / 2 + 0.3, sz = -0.15; own(new THREE.CylinderGeometry(0.035, 0.035, 2.9, 16).translate(sx, 1.45, sz), st); own(new THREE.CylinderGeometry(0.28, 0.28, 0.03, 40).rotateX(Math.PI / 2).translate(sx, 2.6, sz), m); own(new THREE.CircleGeometry(0.22, 40).translate(sx, 2.6, sz + 0.016), new THREE.MeshStandardMaterial({ map: texOnce('abBus', 256, 256, (c) => { c.fillStyle = '#fff'; c.fillRect(0, 0, 256, 256); c.fillStyle = '#1b3f8f'; c.font = 'bold 72px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('BUS', 128, 132); }) })); // the stop sign
-  group.userData.ctrlPt = new V3(ex - 0.02, 1.4, bz + D * 0.31);
 }
 NEWK.add('bstop'); NEWGEO.bstop = bstopGeo; DETAIL.bstop = [];
 

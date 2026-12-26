@@ -431,7 +431,7 @@ Object.assign(OV_EXS, { gameswitch: OV_CONSOLE, gameboy: OV_CONSOLE, watchA: OV_
   bugzap: ["Lukvuzo electric fly swatter (Lowe's) 440×170\nElectric mosquito racket (Shein) 480×210", "Lukvuzo electric fly swatter (Lowe's) 440×170\nElectric mosquito racket (Shein) 480×210"],
   tshirt: ["Gildan 5000 size L 559×22×762\nGildan 5000 spec sheet (Blankstyle) 30×31", "Gildan 5000 size L 559×22×762\nGildan 5000 spec sheet (Blankstyle) 30×31"],
   chime: ["Willow and Stone traditional shop keeper's bell 250×80×90\nDrew Pritchard antique shop door bell 350×90", "Willow and Stone traditional shop keeper's bell 250×80×90\nDrew Pritchard antique shop door bell 350×90"],
-  door: ["Korean door installer basic quote size (Soomgo) 900×2100", "Korean door installer basic quote size (Soomgo) 900×2100"],
+  door: ["국내 문 시공 기본 견적 크기 (숨고) 900×2100\n기본 크기는 문틀을 포함해 휠체어가 지나갈 폭(약 90cm)이 나오게 잡았어요", "Korean door installer basic quote size (Soomgo) 900×2100\nThe default is wider, frame included, to leave about 90 cm clear for a wheelchair"],
   theatre: ["Lino Sonego EMBASSY auditorium seat 440×840\nOctane 5003 series home theater seat 430×17", "Lino Sonego EMBASSY auditorium seat 440×840\nOctane 5003 series home theater seat 430×17"],
   hjump: ["Mondo High Jump Standard WA 80×80×1170\nAVK Group steel telescopic high jump stands 2600×600×500\nWA dimensions guide (Govt of Western Australia) 4020×20", "Mondo High Jump Standard WA 80×80×1170\nAVK Group steel telescopic high jump stands 2600×600×500\nWA dimensions guide (Govt of Western Australia) 4020×20"],
   teddy: ["Pop Mart Labubu Pin for Love pendant 60×50×105\nJellycat Bartholomew Bear bag charm 180×60×50", "Pop Mart Labubu Pin for Love pendant 60×50×105\nJellycat Bartholomew Bear bag charm 180×60×50"],
