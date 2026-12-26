@@ -827,7 +827,9 @@ function drawScene(live) {
   airFog(cam, cam === perspCam ? controlsP.target : controlsO.target);
   groundLine.visible = isTrueScale() && S.view !== 'top';
   if (S.view !== 'first' && R.head.parent) { const hb = new THREE.Box3().setFromObject(R.head), c = hb.getCenter(new V3()), h = hb.getSize(new V3()).multiplyScalar(0.5), d = cam.position.clone().sub(c); R.head.visible = (d.x / h.x) ** 2 + (d.y / h.y) ** 2 + (d.z / h.z) ** 2 > 0.9; } // the camera pushed into the head: the face's inside (lids, lips) would hang in front as grey shards
-  contactShadow();
+  const lite = live && LITE.on && !PEN.on; if (lite) LITE.n++; else LITE.n = 0;
+  if (!lite || LITE.n % 4 === 1) contactShadow();
+  if (lite) { const sm = renderer.shadowMap; sm.autoUpdate = false; if (LITE.n % 3 === 1) sm.needsUpdate = true; PEN.still = 0; renderer.render(scene, cam); sm.autoUpdate = true; return; }
   if (!PEN.on) { PEN.still = 0; aoRender(); return; }
   const sz0 = renderer.getDrawingBufferSize(new THREE.Vector2());
   let ss = 2;
@@ -1564,9 +1566,15 @@ function dwDoorStep(dt) { // a dishwasher's door: drops open on Play
   DW_DOOR.a = n; d.rotation.x = deg(88) * n * n * (3 - 2 * n);
 }
 const clock = new THREE.Clock();
+/* a heavy product (a car: half a million triangles, drawn four times a frame) on a device that can't keep up: while Play is moving, the corner shading is left out and the shadows are redrawn every few frames, so the lid goes up without stalling; at rest the full picture is back */
+const LITE = { on: false, ms: 0.016, n: 0 };
+function liteStep(raw) {
+  const cp = holder.userData.canopy, moving = (anim.phase !== 'idle' && anim.phase !== 'wait') || (!!cp && cp.a !== undefined && cp.a > 0 && cp.a < 1);
+  LITE.ms += (Math.min(raw, 0.3) - LITE.ms) * 0.2; LITE.on = moving && (LITE.on || LITE.ms > 0.04);
+}
 function tick() {
   const pv = personVis(); setGhost(pv === 'ghost'); human.visible = pv !== 'off' && !renderer.xr.isPresenting; syncGhostBtn();
-  const dt = Math.min(clock.getDelta(), 0.05); stepAnim(dt); rideStep(dt);
+  const raw = clock.getDelta(), dt = Math.min(raw, 0.1); liteStep(raw); stepAnim(dt); /* up to 0.1 s a frame: on a slow device a motion still ends on time */ rideStep(dt);
   human.updateMatrixWorld(true);
   const pose = poseNow(); S.pose = pose;
   applyPose(pose);
