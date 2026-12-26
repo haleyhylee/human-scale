@@ -99,11 +99,14 @@ function syncRail() { // categories down the left, one category's products at a 
   b.setAttribute('aria-label', t); b.title = t; b.setAttribute('aria-pressed', String(on));
 }
 { const ps = document.querySelector('#popProduct .pstick'), upd = () => { if (!ps) return; const pb = $('pBrowse'), sc = pb.closest('.popbd') || ps.parentElement, h = ps.offsetHeight + (parseFloat(getComputedStyle(ps).top) || 0); pb.style.setProperty('--pstick-h', `${h}px`); if (sc && sc.clientHeight) pb.style.setProperty('--pcats-h', `${Math.max(240, sc.clientHeight - h - 34)}px`); }; if (ps && window.ResizeObserver) { const ro = new ResizeObserver(upd); ro.observe(ps); const sc = $('pBrowse').closest('.popbd'); if (sc) ro.observe(sc); } } // the categories stay just under the search while the products scroll
-function fitCats() { // English names sit one line each at their own width, every row stretched flush; a short last row (a narrow phone) stays at its own width on the left
-  const n = $('pCats'), bs = [...n.querySelectorAll('button')]; if (!bs.length || !n.offsetWidth) return;
-  for (const b of bs) b.classList.remove('lastrow'); const top = bs[bs.length - 1].offsetTop, last = bs.filter((b) => b.offsetTop === top);
-  for (const b of last) b.classList.add('lastrow'); const gap = parseFloat(getComputedStyle(n).columnGap) || 0, used = last.reduce((a, b) => a + b.offsetWidth, 0) + gap * (last.length - 1);
-  if (used > n.clientWidth * 0.6) for (const b of last) b.classList.remove('lastrow'); }
+function fitCats() { // the category buttons: every row ends flush, the last one too. Where the last row would be left with only a few, the buttons' own sides give way a little (never under 3px) so they fit in fewer rows; a last row still short stretches only so far, then stays on the left
+  const n = $('pCats'), bs = [...n.querySelectorAll('button')]; if (!bs.length || !n.offsetWidth || getComputedStyle(n).display !== 'flex') { for (const b of bs) { b.style.flex = ''; b.style.paddingInline = ''; } return; }
+  const W = n.clientWidth, gap = parseFloat(getComputedStyle(n).columnGap) || 0, CAP = 36;
+  for (const b of bs) { b.style.flex = '0 0 auto'; b.style.paddingInline = ''; } const p0 = parseFloat(getComputedStyle(bs[0]).paddingLeft) || 8, w0 = bs.map((b) => b.getBoundingClientRect().width);
+  const rowsAt = (p) => { const rows = []; let x = 1e9; bs.forEach((b, i) => { const w = w0[i] - 2 * (p0 - p); if (x + gap + w > W - 0.5) { rows.push([]); x = -gap; } rows[rows.length - 1].push(i); x += gap + w; }); return rows; };
+  const spare = (rows, p) => { const l = rows[rows.length - 1]; return (W - l.reduce((a, i) => a + w0[i] - 2 * (p0 - p), 0) - gap * (l.length - 1)) / l.length; }; // how much wider each button of the last row would get to end flush
+  let p = p0, rows = rowsAt(p); if (rows.length > 1 && spare(rows, p) > CAP) for (let q = p0 - 0.5; q >= 3; q -= 0.5) { const r = rowsAt(q); if (spare(r, q) <= CAP) { p = q; rows = r; break; } }
+  rows.forEach((r, k) => { const g = spare([r], p), add = k === rows.length - 1 ? (rows.length > 1 ? Math.min(g, CAP) : 0) : g; for (const i of r) { bs[i].style.paddingInline = `${p}px`; bs[i].style.flex = `0 0 ${(w0[i] - 2 * (p0 - p) + add - 0.02).toFixed(2)}px`; } }); }
 new ResizeObserver(() => fitCats()).observe($('pCats'));
 for (const [id, d] of [['pcatPrev', -1], ['pcatNext', 1]]) $(id).addEventListener('click', () => { // « » step through the categories, < > through the products
   const bs = [...$('pCats').querySelectorAll('button')], i = bs.findIndex((b) => +b.dataset.pg === railG); bs[(i + d + bs.length) % bs.length].click(); });
@@ -1072,11 +1075,7 @@ const foldKey = (f) => f.id || f.closest('section').id + ':' + [...f.parentEleme
 const foldTitle = (f) => { const t = f.firstElementChild; return t && t.matches('.label, .lab, .lrow') ? t : null; };
 const foldSecs = ['tab-person', 'tab-set'].map((id) => $(id));
 const foldFields = (sec) => [...sec.querySelectorAll(':scope > .field')].filter(foldTitle);
-/* the category buttons: full rows stretch edge to edge, the last row (when it is short) keeps its buttons at their own width, from the left */
-function catRows() { const nav = $('pCats'); if (!nav) return; const bs = [...nav.querySelectorAll('button')]; bs.forEach((b) => b.classList.remove('lastrow')); if (!bs.length || !nav.offsetParent) return;
-  const top = bs[bs.length - 1].offsetTop; if (bs[0].offsetTop === top) return; for (const b of bs) if (b.offsetTop === top) b.classList.add('lastrow'); }
-if (window.ResizeObserver && $('pCats')) new ResizeObserver(() => catRows()).observe($('pCats'));
-if ($('pCats')) new MutationObserver(() => requestAnimationFrame(catRows)).observe($('pCats'), { childList: true });
+if ($('pCats')) { new MutationObserver(() => requestAnimationFrame(fitCats)).observe($('pCats'), { childList: true, subtree: true, characterData: true }); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitCats()); }
 function syncFold() {
   for (const sec of foldSecs) { let any = false, all = true;
     for (const f of foldFields(sec)) { const t = foldTitle(f), on = FOLD.has(foldKey(f)); t.classList.add('ftl'); let k = t.querySelector(':scope > .ftlk'); if (!t.querySelector('button:not(.ftlk),input,select,a[href],[tabindex]:not(.ftlk)')) { t.tabIndex = 0; t.setAttribute('role', 'button'); t.setAttribute('aria-expanded', String(!on)); if (k) k.remove(); } else { t.removeAttribute('tabindex'); t.removeAttribute('role'); t.removeAttribute('aria-expanded'); if (!k) { k = document.createElement('button'); k.type = 'button'; k.className = 'ftlk'; t.prepend(k); } const nm = (t.querySelector('.lab, span, b') || t).textContent.trim().slice(0, 30); k.textContent = (on ? L('펼치기', 'Expand') : L('접기', 'Collapse')) + ' · ' + nm; k.setAttribute('aria-expanded', String(!on)); } /* a title that holds its own controls gets a small fold button of its own, seen when it has the keyboard focus */ f.classList.toggle('fold', on); if (!f.hidden) { any = any || on; all = all && on; } }

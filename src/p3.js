@@ -5,7 +5,7 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true 
 var BG_CLEAR = true; // the view's background: none (the page shows behind it), or a colour chosen with the BG button
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.VSMShadowMap; // blurred wide, as a big soft box throws it, not the hard edge of a bare lamp
 const scene = new THREE.Scene();
 const perspCam = new THREE.PerspectiveCamera(lensFov(35), 1, 0.02, 80);
 const orthoCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 60);
@@ -27,22 +27,29 @@ const hemi = new THREE.HemisphereLight(0xffffff, 0x80848a, 1.05); scene.add(hemi
 /* the light button's settings: day or night, brightness, colour (cool to warm) and the soft room light; kept for the next visit */
 const LIGHT_DEF = { amb: 10, bri: 50, tone: 50, air: 10, night: false };
 const LT = Object.assign({}, LIGHT_DEF, (() => { try { const v = localStorage.getItem('hs-light'); if (v == null) return {}; const o = JSON.parse(v); if (o && !o.v && o.air === 50) delete o.air; /* saved while 50 was the default */ return typeof o === 'number' ? { amb: o } : o || {}; } catch { return {}; } })());
+const DAY_BG = new THREE.Color(0xe6e6e3); // the pale grey sweep behind the products by day (the page's own: a saved picture stays see-through)
 const NIGHT_BG = new THREE.Color(0x2b3141); // the view's background at night, unless a colour was chosen with the BG button
 let envKey = '';
+/* the room the products are lit by: a product photographer's table. One big soft box above and in front, a tall strip at the side for the bright line along an edge, a black flag behind for its dark one, a pale floor */
+function softBoxRoom(k, tint) {
+  const room = new THREE.Scene(), col = (v) => tint.clone().multiplyScalar(v * k);
+  room.add(new THREE.Mesh(new THREE.SphereGeometry(20, 32, 16), new THREE.MeshBasicMaterial({ color: col(0.32), side: THREE.BackSide })));
+  for (const [w, h, v, x, y, z] of [[9, 7, 5.5, -5, 8, 5], [3, 8, 2.2, 9, 3, 2], [6, 6, 0, 7, 1, -7], [18, 18, 0.38, 0, -8, 0]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: col(v), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); room.add(m); }
+  return room;
+}
 function lampLevel(root) { const k = (LT.night ? 1 : 0.15) * (0.5 + LT.bri / 100); root.traverse((o) => { if (o.isLight && o.userData.lampLight) o.intensity = o.userData.lampLight * k; if (o.userData.lampPool) o.material.opacity = LT.night ? o.userData.lampPool : 0; const m = o.material; if (o.isMesh && m && m.userData && m.userData.glow0 !== undefined) m.emissiveIntensity = m.userData.glow0 * (LT.night ? 2.6 : 1); }); } // a lamp's own light: full at night, a touch by day
 function applyLight() {
   for (const k of ['amb', 'bri', 'tone', 'air']) LT[k] = Math.max(0, Math.min(100, Math.round(+LT[k] || 0))); LT.night = !!LT.night;
-  const k = LT.amb / 100 * 0.7 * (LT.night ? 0.35 : 1), b = 0.5 + LT.bri / 100, t = (LT.tone - 50) / 50;
-  const key = k.toFixed(3);
-  if (key !== envKey) { envKey = key; if (scene.environment) { scene.environment.dispose(); scene.environment = null; }
-    if (k > 0) { const pm = new THREE.PMREMGenerator(renderer), room = new RoomEnvironment(); room.traverse((o) => { if (o.material) o.material.color.multiplyScalar(k); if (o.isLight) o.intensity *= k; }); scene.environment = pm.fromScene(room, 0.04).texture; pm.dispose(); } }
-  const tint = new THREE.Color(0xffffff).lerp(new THREE.Color(t > 0 ? 0xffc184 : 0xbcd2ff), Math.abs(t) * 0.75); // cool blue-white to a warm lamp
+  const b = 0.5 + LT.bri / 100, tn = (LT.tone - 50) / 50, a = LT.amb / 100;
+  const tint = new THREE.Color(0xffffff).lerp(new THREE.Color(tn > 0 ? 0xffc184 : 0xbcd2ff), Math.abs(tn) * 0.75); // cool blue-white to a warm lamp
+  const k = (LT.night ? 0.1 + 0.25 * a : 0.86 + 0.9 * (a - 0.1)) * b, key = [k.toFixed(3), LT.tone, LT.night].join();
+  if (key !== envKey) { envKey = key; if (scene.environment) scene.environment.dispose(); const pm = new THREE.PMREMGenerator(renderer), room = softBoxRoom(k, LT.night ? tint.clone().multiply(new THREE.Color(0x8fa0d8)) : tint); scene.environment = pm.fromScene(room, 0.02).texture; pm.dispose(); room.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); }
   if (LT.night) { // moonlight from above, a dim blue sky, the room much darker
-    sun.color.set(0xa9b9ff).multiply(tint); sun.intensity = 0.7 * b; fill.color.copy(tint); fill.intensity = 0.22 * b;
-    hemi.color.set(0x6e7fae).multiply(tint); hemi.groundColor.set(0x1c2029); hemi.intensity = (0.55 - 0.3 * k) * b;
-  } else {
-    sun.color.copy(tint); sun.intensity = 2.3 * b; fill.color.copy(tint); fill.intensity = 0.6 * b;
-    hemi.color.copy(tint); hemi.groundColor.set(0x80848a); hemi.intensity = (1.45 - 1.15 * k) * b;
+    sun.color.set(0xa9b9ff).multiply(tint); sun.intensity = 0.7 * b; fill.color.copy(tint); fill.intensity = 0.2 * b;
+    hemi.color.set(0x6e7fae).multiply(tint); hemi.groundColor.set(0x1c2029); hemi.intensity = 0.45 * b;
+  } else { // most of the light is the soft boxes'; the lamp only gives the shadow its direction
+    sun.color.copy(tint); sun.intensity = (1.12 - 0.5 * a) * b; fill.color.copy(tint); fill.intensity = 0.08 * b;
+    hemi.color.copy(tint); hemi.groundColor.set(0x9a9a98); hemi.intensity = 0.3 * b;
   }
   try { applyTheme(); } catch (e) { /* the materials not made yet: the theme sets the background when they are */ }
   try { lampLevel(product); } catch (e) { /* no product yet */ }
@@ -59,9 +66,9 @@ function airFog(cam, tgt) {
 const lightIsDef = () => Object.keys(LIGHT_DEF).every((k) => LT[k] === LIGHT_DEF[k]);
 function setLight(o, keep = true) { Object.assign(LT, o); applyLight(); if (keep) { try { localStorage.setItem('hs-light', JSON.stringify({ ...LT, v: 2 })); } catch {} } }
 const sun = new THREE.DirectionalLight(0xffffff, 2.3);
-sun.position.set(2.2, 4.2, 3.0);
+sun.position.set(-2.2, 4.4, 2.8); // the big soft box's side
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
+{ const sm = matchMedia('(max-width: 860px)').matches; sun.shadow.mapSize.set(sm ? 1024 : 2048, sm ? 1024 : 2048); sun.shadow.radius = sm ? 5 : 10; sun.shadow.blurSamples = sm ? 8 : 16; }
 Object.assign(sun.shadow.camera, { left: -2.6, right: 2.6, top: 2.6, bottom: -2.6, near: 0.5, far: 12 });
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
 scene.add(sun);
@@ -81,8 +88,8 @@ function chromeEnv() {
 }
 const mats = {
   body: new THREE.MeshPhysicalMaterial({ roughness: 0.4, clearcoat: 0.55, clearcoatRoughness: 0.25 }), // satin, like a display mannequin
-  foam: new THREE.MeshStandardMaterial({ roughness: 0.88, name: 'foam' }), // named: its clones carry the name, so a wood or glass finish finds them too
-  foamDS: new THREE.MeshStandardMaterial({ roughness: 0.88, side: THREE.DoubleSide }), // the product colour seen from both sides (an open lamp shade)
+  foam: new THREE.MeshStandardMaterial({ roughness: 0.52, name: 'foam' }), // named: its clones carry the name, so a wood or glass finish finds them too
+  foamDS: new THREE.MeshStandardMaterial({ roughness: 0.52, side: THREE.DoubleSide }), // the product colour seen from both sides (an open lamp shade)
   shadeMetal: new THREE.MeshStandardMaterial({ roughness: 0.32, metalness: 0.65, side: THREE.DoubleSide }), // a painted metal shade, the product colour
   stemBlack: new THREE.MeshStandardMaterial({ color: 0x1c1c1e, roughness: 0.42, metalness: 0.15 }), // a black lamp stem
   pad: new THREE.MeshStandardMaterial({ roughness: 0.97 }), // a product's soft parts (ear cushions, headband pad, ear tips): the product colour, deeper
@@ -213,8 +220,8 @@ const prodCol = () => (typeof S !== 'undefined' && S.color) || (whiteDef() ? WHI
 const foamHex = () => '#' + new THREE.Color(tok('--foam')).getHexString();
 const MIR_BG = new THREE.Color('#ffffff'); // what a mirror shows where the room behind is empty
 function applyTheme() {
-  document.documentElement.classList.toggle('lt-night', BG_CLEAR && LT.night);
-  scene.background = BG_CLEAR ? (LT.night ? NIGHT_BG.clone() : null) : new THREE.Color(tok('--viewport')); MIR_BG.set(BG_CLEAR && LT.night ? NIGHT_BG : new THREE.Color(tok('--viewport')));
+  document.documentElement.classList.toggle('lt-night', BG_CLEAR && LT.night); document.documentElement.classList.toggle('lt-day', BG_CLEAR && !LT.night);
+  scene.background = BG_CLEAR ? (LT.night ? NIGHT_BG.clone() : null) : new THREE.Color(tok('--viewport')); MIR_BG.set(BG_CLEAR ? (LT.night ? NIGHT_BG : DAY_BG) : new THREE.Color(tok('--viewport')));
   for (const m of [mats.body, mats.joint, mats.band]) m.color.set(tok('--body'));
   mats.leather.color.set(prodCol()).multiplyScalar(0.78);
   try { TOP_MAT.ceramic.color.set(prodCol()); } catch (e) { /* not made yet */ } // a glaze in the product's colour: white unless one is picked

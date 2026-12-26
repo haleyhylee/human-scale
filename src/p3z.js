@@ -106,6 +106,7 @@ function trunkGeo(group, W, D, H) {
   lo(new THREE.BoxGeometry(0.12, 0.02, 0.03).translate(0, sill + 0.2 - hinge[1], hinge[0] + 0.025), dark); // the release handle above it
   group.userData.ctrlPt = new V3(0, sill + 0.2, 0.03); group.userData.handle = new V3(0, sill + 0.2, hinge[0] + 0.025 - hinge[0] + 0.0); group.userData.handleAxis = 'x'; group.userData.handleR = 0.01; // the fingers under the lid's lip, round its handle
   group.userData.canopy = { set: (e) => { lid.rotation.x = -e * (suv ? 1.45 : 1.25); }, dur: 1.8 }; // Play opens the boot
+  bootMark(group, { w: W - 0.2, w0: W - 0.2, d: tubL - wall, h: (suv ? 1.6 : 0.94) * k - floor, y: floor + 0.012, zf: -wall });
 }
 NEWK.add('trunk'); NEWGEO.trunk = trunkGeo; DETAIL.trunk = [];
 

@@ -1210,7 +1210,7 @@ DETAIL.extg = [];
 /* a CCTV camera: a dome under its ceiling plate, or a bullet camera on a wall bracket */
 function cctvGeo(group, W, D, H) {
   const own = meshIn(group), dome = (S.style || 'bullet') === 'dome', dk = darkM();
-  if (dome) { cctvDome(own, W, D, H); return; }
+  if (dome) { cctvDome(own, W, D, H); return; } if (S.style === 'home') { cctvHome(group, W, D, H); return; }
   const bl = D * 0.6, br = Math.min(W, H) * 0.32, by = H * 0.62; // the bracket from the wall plate, the body tipped down toward you
   own(new THREE.CylinderGeometry(W * 0.4, W * 0.4, 0.012, 32).rotateX(Math.PI / 2).translate(0, by, -D + 0.006), mats.foam); kit(group, mats.foam).rod(new V3(0, by, -D + 0.01), new V3(0, by + 0.01, -D + 0.08), 0.012);
   const g = new THREE.Group(); g.position.set(0, by + 0.01, -D + 0.08); g.rotation.x = deg(15); group.add(g); group.userData.canopy = { dur: 5, set: (e) => { g.rotation.y = Math.sin(e * Math.PI * 2) * 0.6; } }; /* Play: it pans one way and the other, back to rest */ const gm = meshIn(g);
@@ -1218,6 +1218,20 @@ function cctvGeo(group, W, D, H) {
   gm(new THREE.CircleGeometry(br * 0.8, 32).translate(0, br + 0.004, bl - 0.019), new THREE.MeshPhysicalMaterial({ color: 0x0e0f11, roughness: 0.05, clearcoat: 1 })); gm(new THREE.CircleGeometry(br * 0.32, 24).translate(0, br + 0.004, bl - 0.018), new THREE.MeshStandardMaterial({ color: 0x2b4a7a, roughness: 0.1, metalness: 0.6 })); // the window and the lens
 }
 DETAIL.cctv = [MAT_ROW];
+/* a home camera for a shelf: a round foot, a ball head cradled in it with a black face, the lens in the middle; Play turns it from side to side, nodding */
+function cctvHome(group, W, D, H) {
+  const own = meshIn(group), r = Math.min(W, D) / 2, cz = -D / 2, yc = H - r, dk = darkM(), hb = yc - r * 0.66;
+  own(turnG([[0, 0], [r * 0.9, 0, 0.0015], [r * 0.96, 0.004, 0.003], [r * 0.94, hb, 0.0035], [r * 0.86, hb, 0.0015], [r * 0.72, hb - r * 0.06, 0.003], [0, hb - r * 0.4]], cz, 96), mats.foam); // the foot, hollowed on top for the head
+  own(turnG([[r * 0.7, 0.0002], [r * 0.7, -0.0006], [r * 0.6, -0.0006], [r * 0.6, 0.0002]], cz, 48).translate(0, 0.0007, 0), dk); { const s = -D + r * 0.055; own(new RoundedBoxGeometry(0.01, 0.0055, 0.003, 2, 0.001).translate(0, 0.012, s), dk); } // the pad under it, the power socket at the back
+  const pan = new THREE.Group(); pan.position.set(0, yc, cz); group.add(pan); const g = new THREE.Group(); pan.add(g); const o = meshIn(g), a = deg(50), sr = r * 0.995;
+  { const P = []; for (let i = 0; i <= 48; i++) { const t = Math.PI - (Math.PI - a) * i / 48; P.push(new THREE.Vector2(Math.max(0.0001, Math.sin(t) * sr), Math.cos(t) * sr)); } o(new THREE.LatheGeometry(P, 96).rotateX(Math.PI / 2), mats.foam); } // the shell of the ball, open at the front
+  const fz = Math.cos(a) * sr, fr = Math.sin(a) * sr; o(turnG([[fr, -0.004], [fr, 0.0012, 0.0008], [fr * 0.96, 0.0024, 0.001], [fr * 0.93, 0.001, 0.0006], [fr * 0.93, -0.004]].reverse(), 0, 96).rotateX(Math.PI / 2).translate(0, 0, fz), mats.foam); // the rolled rim
+  { const P = []; for (let i = 0; i <= 20; i++) { const t = i / 20; P.push(new THREE.Vector2(fr * 0.945 * t + 0.0001, r * 0.2 * (1 - t * t) + fz * 0.998)); } o(new THREE.LatheGeometry(P.reverse(), 72).rotateX(Math.PI / 2), panelBlack()); } // the black face, slightly domed
+  const lz = fz + r * 0.2; o(turnG([[r * 0.3, -0.003], [r * 0.3, 0.0012, 0.0006], [r * 0.24, 0.0016, 0.0006], [r * 0.21, -0.001], [0, -0.0012]], 0, 64).rotateX(Math.PI / 2).translate(0, 0, lz), dk); o(new THREE.SphereGeometry(r * 0.21, 40, 16, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.32, 1).rotateX(Math.PI / 2).translate(0, 0, lz - 0.0008), new THREE.MeshPhysicalMaterial({ color: 0x1d3550, roughness: 0.04, metalness: 0.4, clearcoat: 1 })); // the lens
+  for (let i = 0; i < 6; i++) { const t = i / 6 * Math.PI * 2 + deg(30), q = fr * 0.66; o(new THREE.SphereGeometry(0.0021, 14, 8).scale(1, 1, 0.4).translate(Math.cos(t) * q, Math.sin(t) * q, fz + r * 0.2 * (1 - 0.66 ** 2 * 0.893) + 0.0002), new THREE.MeshStandardMaterial({ color: 0x3a1218, roughness: 0.3 })); } // the infra-red lamps
+  o(new THREE.SphereGeometry(0.0012, 12, 8).translate(0, fr * 0.8, fz + r * 0.075), new THREE.MeshStandardMaterial({ color: 0x5fe08a, emissive: 0x35d06a, emissiveIntensity: 0.9 })); // the status light
+  g.rotation.x = 0; group.userData.canopy = { dur: 6, set: (e) => { pan.rotation.y = Math.sin(e * Math.PI * 2) * 1.0; g.rotation.x = -0.16 * Math.sin(e * Math.PI) ** 2 * Math.sin(e * Math.PI * 4); } };
+}
 
 /* a door chime: a hook and a cord, a wooden bead, bells on a ring below it, a striker in the middle. Play sets them swinging */
 function chimeGeo(group, W, D, H) {
