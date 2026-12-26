@@ -60,6 +60,7 @@ function refresh(o = {}) {
   S.A = anthro(p, S.height, S.bmi);
   if (S.source === 'box' && S.look === 'micstand' && dv('mauto') !== 'off') { const A = S.A, mouth = A.seated ? 0.57 + (A.H - A.hipY) - 0.7 * A.headH : A.H - 0.7 * A.headH, want = clamp(Math.round(((mouth + (S.style === 'vintage' ? 0.1 : -0.005)) / S.scale) * 200) * 5, 900, 1900); if (want !== S.h) { S.h = want; o = { ...o, rebuild: true }; } } // a mic stand set so the mic is at this person's mouth
   if (detKind() === 'office') { const lo = dv('gasMin'), hi = Math.max(dv('gasMax'), lo), want = clamp(Math.round(((S.A.popliteal + 0.01) / S.scale) * 200) * 5, lo, hi); if (want !== S.h) { S.h = want; o = { ...o, rebuild: true }; } } // the gas lift set for this person, within its range
+  if (typeof carKind === 'function' && carKind() && product.children.length && carSig() !== S._carSig) o = { ...o, rebuild: true }; // the seat slid to this person's legs, the belt on or off
   seatSetup(p);
   buildBody(S.A, p);
   if (o.rebuild) { anim.fill = 0; anim.open = 0; }
@@ -69,7 +70,7 @@ function refresh(o = {}) {
   buildChair(S.A);
   S.torsoBack = 0;
   layoutHuman();
-  layoutProduct();
+  layoutProduct(); if (typeof carKind === 'function' && carKind()) carBeltOn();
   hugLayout(); // hugging the desk mirror: leant in and sat so the chin rests on it
   { const on = S.guides && S.view !== 'first' && S.mode === 'use' && !isFurniture() && !(typeof petOn === 'function' && petOn()) && !(S.source === 'box' && ['ballfield', 'pitch', 'track', 'rink', 'tennis', 'bcourt', 'bdcourt', 'green', 'pool', 'bowlane', 'bring', 'minigolf'].includes(S.look)) /* standing on a field or court: no distance to it */ && (S.place === 'wall' || viewDistOn() || GAP_NOW != null); distLine.visible = on; // the viewing distance, drawn on the floor beside the person
     if (on) { const z0 = S.place === 'wall' ? wallFace() : !viewDistOn() && GAP_NOW != null ? floorFront() : 0, d = S.place === 'wall' ? wallDist() : viewDistOn() ? viewDist() : GAP_NOW, hw = (() => { const b = new THREE.Box3().setFromObject(human); if (chair.visible) b.union(new THREE.Box3().setFromObject(chair)); return b.isEmpty() ? 0.26 : b.max.x - human.position.x; })(), x = human.position.x + (S.A && S.A.seated ? Math.max(0.32, hw + 0.08) : 0.1), y = 0.002, t = 0.06; // standing: from the toes of the near foot straight to the product; seated: beside the person, clear of a wheelchair's wheels
@@ -110,6 +111,7 @@ function refresh(o = {}) {
   const pose = poseNow(); S.pose = pose;
   applyPose(pose);
   placeExtras(pose);
+  if (typeof carKind === 'function' && S.E && carKind()) carChecks(S.A, S.E);
   lieLenCheck(S.E); // lying back: the feet against the foot end, on the posed body
   if (S._relayout && !S._relBusy) { S._relBusy = true; try { for (let i = 0; i < 4 && S._relayout; i++) { S._relayout = false; refresh(o); } } finally { S._relBusy = false; S._relayout = false; } return; } // laid out again: sat back from a loft's desk
   if (typeof lyingFlat === 'function' && lyingFlat() && !S._lieBusy) { const key = [S.persona, S.height, S.bmi, S.pkey, S.scale].join('|'); if (key !== S._lieKey) { S._lieKey = key; S._lieBusy = true; try { refresh(o); } finally { S._lieBusy = false; } return; } } // lying in bed or in a tent: laid out again once this body's pose is on it (the first pass measured the last one)
@@ -355,7 +357,7 @@ function syncUI() {
   const fam = S.source === 'box' ? familyOf(S.pkey) : null; // a product with sizes: its chip lit, and its sizes to pick from
   for (const b of $('presetChips').querySelectorAll('[data-family]')) b.setAttribute('aria-pressed', String(b.dataset.family === fam));
   $('variantField').hidden = $('variantField2').hidden = !fam;
-  if (fam) { $('cmpBtn').setAttribute('aria-pressed', String(!!S.cmp)); $('cmpBtn').textContent = S.cmp ? L('나란히 비교 끄기', 'Side by side: off') : L('나란히 비교', 'Side by side'); const lb = $('variantLbl2'), sized = FAMILIES[fam].sizes.every(([, ko]) => /\d/.test(ko)); lb.dataset.ko = sized ? '사이즈 종류' : '종류'; lb.dataset.en = sized ? 'Sizes' : 'Type'; lb.textContent = L(lb.dataset.ko, lb.dataset.en); } // sizes (13", No.4…) or kinds (salon / ring)
+  if (fam) { $('cmpBtn').hidden = fam === 'trunkF'; /* one car, three places in it: nothing to compare */ $('cmpBtn').setAttribute('aria-pressed', String(!!S.cmp)); $('cmpBtn').textContent = S.cmp ? L('나란히 비교 끄기', 'Side by side: off') : L('나란히 비교', 'Side by side'); const lb = $('variantLbl2'), sized = FAMILIES[fam].sizes.every(([, ko]) => /\d/.test(ko)); lb.dataset.ko = sized ? '사이즈 종류' : '종류'; lb.dataset.en = sized ? 'Sizes' : 'Type'; lb.textContent = L(lb.dataset.ko, lb.dataset.en); } // sizes (13", No.4…) or kinds (salon / ring)
   syncExamples(); syncParts(); syncMine();
   { const slot = imgSlot(); $('imgField').hidden = !slot; if (slot) { $('imgLbl').textContent = slot === 'cap' ? L('내 이미지 · 모든 제품 공통 (자수는 PNG 추천)', 'Your image · on every product (PNG for embroidery)') : L('내 이미지 · 모든 제품 공통', 'Your image · on every product'); $('imgDel').hidden = !USER_IMG[slot]; } }
   $('setName').textContent = prodName(); $('setName').title = prodName(); // cut short in a narrow panel: the whole name on hover
@@ -576,12 +578,13 @@ function overlayInsets() { // the room the buttons over the 3D view take, top an
 /* the way the camera looks in from, for the 3D views: the third-person one sets the angle the isometric takes too */
 let PBV = -0.75; let VIEW0 = null; // the first visit's product: seen from the side, turned 100° off the usual third-person line: from beside and behind, the door and the person both in sight (from behind the wheelchair, its back hid the person and the microwave's door)
 function viewDir(v) {
+  if (v === 'third' && typeof carKind === 'function' && carKind()) return carDir(); // into the car through its open door
   if (v === 'third' && VIEW0 && S.pkey === VIEW0.k && S.persona === 'wheel' && !VIEW0.in) { VIEW0.in = true; const t = viewDir(v); VIEW0.in = false; return t.applyAxisAngle(new V3(0, 1, 0), VIEW0.a); } // kept for that pairing, so a later refit frames it the same
   return v === 'bird' ? new V3(0.42, 1.9, S.place === 'back' && kind() === 'pack' ? -0.75 : 0.75) : S.place === 'back' && kind() === 'bag' ? new V3(-0.95, 0.15, 0.5) /* a bag on the right shoulder: from that side */ : S.place === 'back' ? new V3(0.75, 0.15, -1) /* a backpack: from behind */ : laidFlat() && S.place === 'plinth' ? new V3(0.9, 0.75, 0.75) /* a sheet or a ring lying on the plinth: from above enough to see it */ : S.place === 'head' ? new V3(1, 0.12, 0.55) : S.source === 'box' && S.look === 'mpodium' ? new V3(0.7, 0.32, -1) /* a podium: from the crowd's side, where its numbers face, the person standing on it not hiding them */ : S.mode === 'use' && S.source === 'box' && S.look === 'pbank' && S.place === 'hand' ? new V3(PBV, 1.0, -0.8).applyQuaternion(human.quaternion) /* a power bank in hand: close over the shoulder from behind, the phone and the pack in the hands in view */ : carried() ? new V3(0.6, 0.12, 1) : furn() === 'bike' ? new V3(-1, 0.18, 0.12) /* a bicycle: from its right side, the drive side */ : atDesk() ? new V3(0.85, 0.42, 0.85) : S.mode === 'use' && S.place === 'plinth' && S.A.chair !== 'product' ? new V3(-0.9, 0.2, 1).applyQuaternion(human.quaternion) /* on the plinth: from in front and to one side, the plinth and the product nearer than the person, the depth easy to read */ : furn() === 'office' ? new V3(0.8, 0.5, -1).applyQuaternion(human.quaternion) /* an office chair: from behind the sitter's right shoulder, the chair's back and arm near, the desk and screen beyond */ : S.source === 'box' && (S.look === 'overbed' || S.look === 'bedtable') ? new V3(0.75, 0.62, 1).applyQuaternion(human.quaternion) /* a table over the bed: from the foot end and the person's left, up high, the person sitting up behind the top, all of it in view */ : S.mode === 'use' && S.source === 'box' && S.look === 'ordertab' && S.place === 'table' ? new V3(-0.2, 0.32, 1) /* a table-order tablet: over the diner's shoulder, the menu face-on */ : S.mode === 'use' ? new V3(1, 0.14, S.A.chair === 'product' ? 0.9 : 0.62) /* from the side and well round to the front: the product's face shows, the person beside it */ : new V3(0.3, 0.08, 1);
 }
 const isoDir = () => { const t = viewDir('third'); return new V3(t.x, 0, t.z).normalize().multiplyScalar(Math.sqrt(2 / 3)).setY(Math.sqrt(1 / 3)); }; // from where the third-person view looks, at the isometric's own height (35°)
 /* what the view frames; a refit only when it changed a lot once the person has turned or zoomed the view themselves */
-const fitBox = () => S.view === 'third' && S.place === 'hand' ? handBox() : S.place === 'head' && S.view !== 'bird' ? new THREE.Box3().expandByObject(R.head).expandByObject(holder).expandByScalar(0.08) /* worn on the head: the head fills the view */ : sceneBox();
+const fitBox = () => typeof carKind === 'function' && carKind() && S.view === 'third' ? carBox() : S.view === 'third' && S.place === 'hand' ? handBox() : S.place === 'head' && S.view !== 'bird' ? new THREE.Box3().expandByObject(R.head).expandByObject(holder).expandByScalar(0.08) /* worn on the head: the head fills the view */ : sceneBox();
 let camMoved = false, lastFit = null;
 for (const c of [controlsP, controlsO]) c.addEventListener('start', () => (camMoved = true));
 function softFit() { // a slider or a detail dragged: keep the person's own zoom and angle unless the framing is now clearly off
@@ -1017,6 +1020,7 @@ function firstPerson(pose) {
   else if (S.place === 'head') look = human.localToWorld(pose.P.eye.clone().add(new V3(0, -0.08, 1)));
   else if (S.place === 'hand') look = hands[0].g.localToWorld(new V3(0, S.A.hd.palmLen, 0));
   else if (S.A.chair === 'product' && officeDesk() && surface.userData.desk) look = surface.userData.desk.localToWorld(surface.userData.desk.userData.monitor.clone()); // the monitor
+  else if (typeof carSeatIn === 'function' && carSeatIn()) look = human.localToWorld(pose.P.eye.clone().add(new V3(0, -0.24, 1))); // in a car: ahead, the road over the wheel or the cabin before the back seat
   else if (S.A.chair === 'product') look = human.localToWorld(new V3(0, S.A.lounge ? 0.25 : 0, S.A.lounge ? 0.75 : 0.45)); // down at your lap, knees and feet
   else if (S.mode === 'use' && S.E.target) look = controlWorld().lerp(S.E.target, 0.5);
   else look = product.localToWorld(new V3(0, P.H / 2, -P.D / 2));
