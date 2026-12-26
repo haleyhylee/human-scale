@@ -6675,7 +6675,7 @@ function handKind() {
   if (box && S.look === 'media') return ['cd', 'mini', 'jewel'].includes(S.style) ? 'face' : 'palm'; // a disc pinched by its rim like a business card, a jewel case held up like a brochure, its cover to the eyes; a tape or a floppy laid on the open palm
   if (box && S.look === 'wallet') return S.style === 'card' ? 'palm' : 'clutch'; // a card wallet on the open palm; a bifold or a coin purse in the hand // a disc, a case, a tape, a floppy: laid on the open palm
   if (box && S.look === 'game' && (S.style === 'cardsH' || S.style === 'card1')) return 'face'; // a hand of cards: held up in the palm, the faces to the eyes // a floss case: laid on the open palm
-  if (box && (S.look === 'perfume' || (S.look === 'nail' && dv('nrow') !== 'row'))) return 'palm'; // a perfume: stood on the open palm, shown, not hidden in a fist
+  if (box && (S.look === 'perfume' || (S.look === 'glue' && S.style === 'super') || (S.look === 'nail' && dv('nrow') !== 'row'))) return 'palm'; // a perfume: stood on the open palm, shown, not hidden in a fist
   if (box && S.look === 'swimring') return P.W - 2 * P.D >= Math.max(S.A.chestW, S.A.hipW) + 0.01 ? 'tube' : 'box'; // too small to go on: carried in front on both palms // a swim ring or a buoy: worn round the waist, both hands holding it up from underneath
   if (box && S.look === 'pillow') return 'hug'; // a cushion: hugged to the chest // a parcel box: carried in both hands from underneath
   if (box && (S.look === 'tote' || S.look === 'hobo' || S.look === 'shopbag' || S.look === 'brief' || S.look === 'kbell' || S.look === 'iron' || S.look === 'trashbag' || S.look === 'jerry')) return 'hang';
@@ -7958,7 +7958,7 @@ function handToProduct(plan) { // where the held thing sits in the hand: hand fr
   if (plan.kind !== 'grip') return plan.rel.clone();
   const D3 = plan.dims ? { W: plan.dims.W * S.scale, D: plan.dims.D * S.scale, H: plan.dims.H * S.scale } : dims(), t = plan.palm || drinkware() || (S.source === 'box' && (S.look === 'teddy' || S.look === 'dryer' || (S.look === 'remote' && S.style === 'pendant'))) ? -1 : 1, Yp = new V3(0, 0, -1), Xp = (plan.swap ? new V3(0, -1, 0) : new V3(1, 0, 0)).multiplyScalar(t), Zp = (plan.swap ? new V3(1, 0, 0) : new V3(0, 1, 0)).multiplyScalar(t);
   if (plan.syr) { Yp.set(0, 1, 0); Xp.set(1, 0, 0); Zp.set(0, 0, 1); } // a syringe lies along the fingers, the needle beyond them
-  const M = new THREE.Matrix4().makeBasis(Xp, Yp, Zp).setPosition(plan.off.clone().addScaledVector(Yp, -D3.H / 2).addScaledVector(Zp, D3.D / 2));
+  const M = new THREE.Matrix4().makeBasis(Xp, Yp, Zp).setPosition(plan.off.clone().addScaledVector(Yp, -D3.H / 2).addScaledVector(Zp, heldBack(D3.D)));
   if (plan.lay) M.multiply(new THREE.Matrix4().makeBasis(new V3(0, 1, 0), new V3(0, 0, -1), new V3(-1, 0, 0)).setPosition(-D3.W / 2, D3.H / 2, 0)); // a thing gripped across its length (a power strip): its own frame turned so its length runs up the grip
   if (S.source === 'box' && S.look === 'walkie') M.multiply(new THREE.Matrix4().makeTranslation(0, 0, -D3.D / 2)).multiply(new THREE.Matrix4().makeRotationY(WALKT.r * Math.PI / 2)).multiply(new THREE.Matrix4().makeTranslation(0, 0, D3.D / 2)); // a radio: its side in the palm, so with its front to the face the wrist stays neutral (not turned palm-out)
   if (S.source === 'box' && S.look === 'megaph') M.multiply(new THREE.Matrix4().makeTranslation(0, 0, -D3.D / 2)).multiply(new THREE.Matrix4().makeRotationY(MEGAT)).multiply(new THREE.Matrix4().makeTranslation(0, 0, D3.D / 2)); // a megaphone: the hand turned a little round its handle, toward the forearm coming in from the side
@@ -8130,7 +8130,7 @@ function placeExtras(pose) {
     if (S.source === 'box' && (S.look === 'walkie' || S.look === 'shaver' || S.look === 'megaph')) { const Mw = new THREE.Matrix4().makeBasis(X, Y, Z).setPosition(hr.localToWorld(new V3())).multiply(handToProduct(plan)); Mw.decompose(product.position, product.quaternion, new V3()); } // turned about its own axis in the fist: set exactly as the hand's goal took it
     else {
       product.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(Xp, Yp, Zp));
-      product.position.copy(hr.localToWorld(plan.off.clone())).addScaledVector(Yp, -P.H / 2).addScaledVector(Zp, P.D / 2);
+      product.position.copy(hr.localToWorld(plan.off.clone())).addScaledVector(Yp, -P.H / 2).addScaledVector(Zp, heldBack(P.D));
     }
   }
   water.visible = false; cupFill.visible = false;
