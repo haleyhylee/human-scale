@@ -1787,8 +1787,8 @@ function barGripHp(HD, r, F, axis = new V3(1, 0, 0)) {
 }
 const wheelRim = (A) => ({ x: Math.max(0.42, A.hipW + 0.07) / 2 + 0.078, y: 0.305, z: -0.06, R: 0.265, r: 0.006 }); // the push rim, as wheelchairGeo draws it
 function wheelRimRest(A, s) { // in a wheelchair: each hand on its push rim just ahead of its top, the palm against the rim's outside and the fingers curled under it, the wrist out past the armrest
-  const W = wheelRim(A), rl = typeof RIDE !== 'undefined' && RIDE.t != null && anim.phase === 'ride', th = deg(24) + (rl ? deg(20) * Math.sin(RIDE.ph * 2 * Math.PI / 0.55) : 0), rad = new V3(0, Math.cos(th), Math.sin(th)), tan = new V3(0, -Math.sin(th), Math.cos(th)), g = new V3(s * W.x, W.y, W.z).addScaledVector(rad, W.R);
-  const F = handFrame(new V3(-s, 0, 0).addScaledVector(rad, -0.3), rad.clone().negate()), bg = barGripHp(A.hd, W.r, F, tan);
+  const W = wheelRim(A), rl = typeof RIDE !== 'undefined' && RIDE.t != null && anim.phase === 'ride', th = deg(14) + (rl ? deg(20) * Math.sin(RIDE.ph * 2 * Math.PI / 0.55) : 0), rad = new V3(0, Math.cos(th), Math.sin(th)), tan = new V3(0, -Math.sin(th), Math.cos(th)), g = new V3(s * W.x, W.y, W.z).addScaledVector(rad, W.R);
+  const F = handFrame(new V3(-s, 0, 0).addScaledVector(rad, -0.3), rad.clone().negate().addScaledVector(tan, 0.6)), bg = barGripHp(A.hd, W.r, F, tan); // the hand on the slant across the rim, carrying on the forearm's line: a straight wrist
   return { W: g.sub(inHand(F, bg.c)), F, hp: bg.hp };
 }
 const restFrame = (A, P, s, rc) => (A.chair === 'wheel' && A.slump ? seatedRest(A, P, s).F : handFrame(new V3(-s, 0, 0), new V3().subVectors(rc.wr, rc.el))); // the hand back at rest: hanging, or on the push rim
