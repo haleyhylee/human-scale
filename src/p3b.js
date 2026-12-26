@@ -443,7 +443,11 @@ const XAX = new V3(1, 0, 0), FWD = new V3(0, 0, 1);
 function kneelHand(A, P, s, sh) {
   const F = handFrame(new V3(0, -1, 0), new V3(-s * 0.15, 0, 1)), up = A.hd.palmT / 2 + 0.004, lim = (A.upperArm + A.forearm) * 0.97;
   for (const dz of [0.08, 0.02, -0.04]) { const W = new V3(sh.x + s * 0.05, up, sh.z + dz - 0.5 * A.hd.palmLen); if (W.distanceTo(sh) <= lim) return { W, F }; }
-  const kn = P.legs[s > 0 ? 1 : 0].knee; return { W: kn.clone().add(new V3(0, 0.055 + up, -0.5 * A.hd.palmLen)), F };
+  const l = P.legs[s > 0 ? 1 : 0], kn = l.knee, La = A.upperArm + A.forearm;
+  if (kn.y > l.ankle.y + 0.15) { const pr = limbProfiles(A, PERSONAS[S.persona]).leg[1]; let best = null; // the foot planted: the arm let down beside the raised knee, the palm resting on the outside of that shin
+    for (let t = 0; t <= 0.9; t += 0.05) { const W = kn.clone().lerp(l.ankle, t).add(new V3(s * (profAt(pr, t) + up), 0, 0)), d = W.distanceTo(sh), v = Math.abs(d - 0.9 * La); if (d < 0.97 * La && (!best || v < best.v)) best = { W, v, t }; }
+    if (best) { const y = l.ankle.clone().sub(kn).normalize().add(new V3().subVectors(best.W, sh).normalize()); return { W: best.W, F: handFrame(new V3(-s, 0, 0), y), pole: new V3(s * 0.7, 0, -1) }; } }
+  return { W: kn.clone().add(new V3(0, 0.055 + up, -0.5 * A.hd.palmLen)), F };
 }
 function handFrame(X, Y) {
   const y = Y.clone().normalize();
@@ -479,7 +483,7 @@ const LOFT_RC = new THREE.Raycaster(), LOFT_DIRS = [new V3(1, 0.013, 0.007).norm
 function poseNow() {
   if (typeof HUG !== 'undefined' && HUG) return hugPose(); // hugging the desk mirror: a pose of its own
   const A = S.A, p = PP(), E = S.E, plan = S.plan, k = effReach(); // at rest until Play
-  const using = S.mode === 'use' && !carried() && E && E.targetLocal && !(typeof restSit === 'function' && restSit()); // sat in a chair that is the product: nothing to reach for, sitting back
+  const using = S.mode === 'use' && !carried() && !lyingFlat() && E && E.targetLocal && !(typeof restSit === 'function' && restSit()); // sat in a chair that is the product: nothing to reach for, sitting back
   const fl0 = S.A && S.A.lounge && furn() === 'beanbag' && typeof beanLean === 'function' ? beanLean() : sunLie() ? sunFlex() : typeof planeSit === 'function' && planeSit() ? rowSeat().lean : typeof campSit === 'function' && campSit() ? CAMP.lean : tentIn('sit') ? -6 : typeof btIn === 'function' && btIn() ? -14 : typeof fdIn === 'function' && (fdIn() || matIn()) ? 3 : S.mode === 'use' && officeLean() ? chairLean(-Math.min(40, (+dv('backT') || 0) + (+dv('lean') || 0)) * k) : using ? chairLean(E.flex * (['bike', 'carseat', 'lounge'].includes(furn()) ? 1 : k)) : 0, kk = S.mode === 'use' && !carried() ? k : 0;
   SQUAT.d = using && S.squatD ? S.squatD * k : 0; SQUAT.kn = using && S.kneel ? k : 0; SQUAT.kz = S.kneelZ || 0; SQUAT.kf = S.kneelF || null; // crouched for something low (the knees bend as the back does)
   let P = basePose(A, p, fl0, kk);
@@ -502,26 +506,27 @@ function poseNow() {
   if (typeof fdIn === 'function' && ((fdIn() && dv('fdsit') !== 'long') || matIn())) crossLegs(A, P); // at a floor desk: cross-legged
   const arms = [], k0 = k;
   for (const s of [-1, 1]) {
-    const sh = s < 0 ? P.shR : P.shL, k = s > 0 && plan && plan.paint && A.seated && S.mode === 'use' ? 1 : k0; // painting sitting down: the palette stays up on the left hand, not down in the wheel
+    const sh = s < 0 ? P.shR : P.shL, k = s > 0 && plan && plan.paint && S.mode === 'use' ? 1 : k0; // painting: the palette stays up on the left hand, not down in the wheel or the thigh
     const lie = typeof lyingFlat === 'function' && lyingFlat(), sd = Math.sign(sh.x - P.pelvis.x) || -s; // lying in bed: the arms straight down the sides, a little out, the hands palm-down on the mattress
     const opt = S.source === 'box' && S.look === 'optable' && typeof sunLie === 'function' && sunLie(); // on the operating table: each arm out on its arm board, a little toward the feet, palm up
     const optW = opt ? new V3(sh.x + sd * (A.upperArm + A.forearm) * 0.93, OPT_TOP * S.scale + 0.034 * A.H / 1.7, sh.z + 0.05 * (A.upperArm + A.forearm)) : null;
     const mb = !opt && S.source === 'box' && S.look === 'mbed' && typeof sunLie === 'function' && sunLie(); // on a motion bed: the arms relaxed down at the sides, the hands palm-down on the mattress beside the hips
     const mbW = mb ? new V3(P.pelvis.x + sd * (0.135 * A.H / 1.7 + 0.05), P.pelvis.y - 0.035 * A.H / 1.7, P.pelvis.z + 0.12 * A.H / 1.7) : null;
     const stw = !opt && !mb && lie && S.source === 'box' && S.look === 'stretch', stW = stw ? new V3(P.pelvis.x + sd * 0.045 * A.H / 1.7, P.pelvis.y + 0.07 * A.H / 1.7, P.pelvis.z + 0.125 * A.H / 1.7 + 0.02 * ((S.bmi || 22) - 22) / 8) : null; // on a stretcher: the hands rest on the belly, inside the rails and the straps
-    const restW = opt ? optW : mb ? mbW : stw ? stW : lie ? sh.clone().add(new V3(sd * 0.1, -(A.upperArm + A.forearm) * 0.96, -0.035)) : restWrist(A, P, s);
-    const rc = armIK(sh, restW, A, opt ? new V3(0, -1, 0) : A.chair === 'wheel' && A.slump && !lie ? new V3(s, 0, -0.25) /* hands on the push rims: the elbows out past the armrests */ : stw ? new V3(s * 0.85, -0.2, -0.5) : mb ? new V3(s * 0.6, -0.6, -0.4) : new V3(s * 0.25, -0.3, -1));
-    const Fr = opt ? handFrame(new V3(0, 1, 0), new V3().subVectors(rc.wr, rc.el)) : stw ? handFrame(new V3(0, 0, -1), new V3().subVectors(rc.wr, rc.el).setZ(0)) : mb ? handFrame(new V3(0, -1, 0), new V3().subVectors(rc.wr, rc.el).setY(0)) : lie ? handFrame(new V3(0, 0, -1), new V3().subVectors(rc.wr, rc.el)) : A.seated ? (A.lounge && !loungeWide(A) ? handFrame(new V3(0, -1, 0), new V3(-s * 0.15, 0, 1)) : seatedRest(A, P, s).F) : handFrame(new V3(-s, 0, 0), new V3().subVectors(rc.wr, rc.el)); // seated: along the thigh
-    const bbr = A.seated && ((A.chair === 'product' && (holder.userData.bikeBars || holder.userData.swGrip)) || (A.chair === 'wheel' && A.slump)) ? seatedRest(A, P, s) : null; let out = { ...rc, q: Fr.q, hp: bbr && bbr.hp ? bbr.hp : S.handRest };
+    let restW = opt ? optW : mb ? mbW : stw ? stW : lie ? sh.clone().add(new V3(sd * (S.look === 'sbag' ? 0.03 : 0.1), -(A.upperArm + A.forearm) * 0.96, -0.035)) : restWrist(A, P, s);
+    const er = !opt && !mb && !stw && !lie && !A.seated && !(SQUAT.kn > 0) && !(S.look === 'washer' && S.style === 'top') && !(typeof RIDE !== 'undefined' && RIDE.t != null) && S.place !== 'hand' && !carried() ? edgeRest(A, P, s, sh, restW, (() => { const r0 = armIK(sh, restW, A, new V3(s * 0.25, -0.3, -1)); return handFrame(new V3(-s, 0, 0), new V3().subVectors(r0.wr, r0.el)); })()) : null; if (er) restW = er.W;
+    const rc = armIK(sh, restW, A, er ? er.pole : opt ? new V3(0, -1, 0) : A.chair === 'wheel' && A.slump && !lie ? new V3(s, 0, -0.25) /* hands on the push rims: the elbows out past the armrests */ : stw ? new V3(s * 0.85, -0.2, -0.5) : mb ? new V3(s * 0.6, -0.6, -0.4) : new V3(s * 0.25, -0.3, -1));
+    const Fr = er ? er.F : opt ? handFrame(new V3(0, 1, 0), new V3().subVectors(rc.wr, rc.el)) : stw ? handFrame(new V3(0, 0, -1), new V3().subVectors(rc.wr, rc.el).setZ(0)) : mb ? handFrame(new V3(0, -1, 0), new V3().subVectors(rc.wr, rc.el).setY(0)) : lie ? handFrame(new V3(0, 0, -1), new V3().subVectors(rc.wr, rc.el)) : A.seated ? (A.lounge && !loungeWide(A) ? handFrame(new V3(0, -1, 0), new V3(-s * 0.15, 0, 1)) : seatedRest(A, P, s).F) : handFrame(new V3(-s, 0, 0), new V3().subVectors(rc.wr, rc.el)); // seated: along the thigh
+    const bbr = A.seated && ((A.chair === 'product' && (holder.userData.bikeBars || holder.userData.swGrip)) || (A.chair === 'wheel' && A.slump)) ? seatedRest(A, P, s) : null; let out = { ...rc, q: Fr.q, hp: er ? er.hp : bbr && bbr.hp ? bbr.hp : S.handRest };
     let g = plan && k > 0 && (S.mode === 'use' || carried()) && !(typeof restSit === 'function' && restSit()) && !(typeof lyingFlat === 'function' && lyingFlat()) ? handGoal(plan, s, P, sh) : null; if (g && anim.insp > 0 && inspecting()) g = inspectHold(g, P); // lying in bed: nothing to press, the arms rest at the sides on the mattress // side by side: the arms hang at rest // where this hand goes, if anywhere
     if (g && !(S.place === 'hand' || carried()) && S.handShort && g.W.distanceTo(sh) > (A.upperArm + A.forearm) * 0.997) g = null; if (!g && s < 0 && plan && k > 0 && A.chair === 'wheel' && (S.handShort || (S.E && plan.kind !== 'look' && S.E.targetLocal && S.E.checks.some((x) => x.level === 'bad' && x.k === L('손 닿기', 'Reach')))) && S.mode === 'use' && !lie) g = shortReach(A, P, sh, handGoal(plan, s, P, sh)); // stood back for the belly, the hand can no longer get there: it stays down (the checks say it is out of reach)
     if (!g && s > 0 && SQUAT.kn > 0 && !lie && !A.seated) { const fl = kneelHand(A, P, s, sh); // down on one knee: the free hand on the floor beside, propping the body up (or on the raised knee if the floor is too far)
-      const c = armIK(sh, restW.clone().lerp(fl.W, SQUAT.kn), A, new V3(s * 0.4, 0, -1)); out = { ...c, q: Fr.q.clone().slerp(fl.F.q, SQUAT.kn), hp: blendPose(S.handRest, flatPose(), SQUAT.kn) }; }
+      const c = armIK(sh, restW.clone().lerp(fl.W, SQUAT.kn), A, fl.pole || new V3(s * 0.4, 0, -1)); out = { ...c, q: Fr.q.clone().slerp(fl.F.q, SQUAT.kn), hp: blendPose(S.handRest, flatPose(), SQUAT.kn) }; }
     if (!g && s > 0 && k > 0 && !lie && !A.seated && S.mode === 'use' && S.look === 'washer' && S.style === 'top' && dv('wact') === 'load') { // the free hand braced on the washer's front edge as the other reaches into the tub
       const up = A.hd.palmT / 2 + 0.004; product.updateMatrixWorld(true); human.updateMatrixWorld(true); const e = human.worldToLocal(product.localToWorld(new V3(0, dims().H - 0.12 + 0.012, 0)));
       const W = new V3(sh.x + s * 0.04, e.y + up + 0.012, e.z + 0.09 - 0.5 * A.hd.palmLen);
       if (W.distanceTo(sh) <= (A.upperArm + A.forearm) * 0.97) { const F = handFrame(new V3(0, -1, 0), new V3(-s * 0.15, 0, 1)), c = armIK(sh, restW.clone().lerp(W, k), A, new V3(s * 0.4, 0, -1)); out = { ...c, q: Fr.q.clone().slerp(F.q, k), hp: blendPose(S.handRest, flatPose(), k) }; } }
-    if (!g && s > 0 && k > 0 && !lie && !A.seated && !(SQUAT.kn > 0) && S.mode === 'use' && S.source === 'box' && S.place === 'floor' && !(S.look === 'washer') && typeof mainBox === 'function') { // bowed over something low and broad (a litter box): the free hand would hang down into it, so it braces flat on its top instead
+    if (!g && !er && s > 0 && k > 0 && !lie && !A.seated && !(SQUAT.kn > 0) && S.mode === 'use' && S.source === 'box' && S.place === 'floor' && !(S.look === 'washer') && typeof mainBox === 'function') { // bowed over something low and broad (a litter box): the free hand would hang down into it, so it braces flat on its top instead
       product.updateMatrixWorld(true); human.updateMatrixWorld(true); const b = mainBox().expandByScalar(0.005), d = new V3().subVectors(out.wr, out.el).normalize(), tip = out.wr.clone().addScaledVector(d, A.hd.palmLen + 0.07);
       if ([out.wr, tip, out.wr.clone().lerp(tip, 0.5)].some((q) => b.containsPoint(human.localToWorld(q.clone()))) || hangingHand(A, out.wr, Fr, s).some(([p, r]) => b.clone().expandByScalar(r).containsPoint(human.localToWorld(p.clone())))) {
         const wq = human.localToWorld(out.wr.clone()), x = clamp(wq.x, b.min.x + 0.05, b.max.x - 0.05), z = clamp(wq.z, b.min.z + 0.05, b.max.z - 0.05), ms = []; product.traverse((o) => { if (o.isMesh && o.visible) ms.push(o); });
@@ -533,7 +538,7 @@ function poseNow() {
     if (g) {
       if (S.place === 'hand' || carried()) clearOfTorso(g, A, P); // held: the hand (and what it holds) comes forward; a fixed goal: the person stood back instead (torsoNeed)
       const ch = armIK(sh, restW.clone().lerp(g.W, k), A, g.pole);
-      out = { ...ch, q: Fr.q.clone().slerp(g.F.q, k), hp: blendPose(S.handRest, tapPose(g.hp, s), k) };
+      out = { ...ch, q: Fr.q.clone().slerp(g.F.q, k), hp: blendPose(er ? er.hp : S.handRest, tapPose(g.hp, s), k) };
     }
     arms.push(out);
   }
@@ -570,6 +575,15 @@ function torsoNeed() {
   const P = basePose(A, PP(), S.E ? S.E.flex : 0, 1); let need = 0;
   for (const s of [-1, 1]) { const g = handGoal(plan, s, P, s < 0 ? P.shR : P.shL); if (g) need = Math.max(need, clearOfTorso({ ...g, W: g.W.clone() }, A, P)); }
   return need;
+}
+/* how far a hand or forearm at its goal goes into the head (m), 0 when it passes clear: only for what is worked with the hands on or near a product, never for what is brought to the face */
+function faceNeed(strict = false) { // strict: a hand that no longer reaches counts as not clear
+  const A = S.A, plan = S.plan; if (!plan || !['press', 'pull', 'grip', 'bar'].includes(plan.kind) || carried() || S.place === 'hand' || S.place === 'head' || isFurniture() || lyingFlat() || plan.paint || holder.userData.inst) return 0;
+  const P = basePose(A, PP(), S.E ? S.E.flex : 0, 1), c = P.headCenter.clone().add(new V3(0, -0.03, 0.06)) /* bowed to look at the hand */, r = 0.5 * (A.headD || A.headH * 0.95) + 0.05; let need = 0, got = 0;
+  for (const s of [-1, 1]) { const sh = s < 0 ? P.shR : P.shL, g = handGoal(plan, s, P, sh); if (!g || g.W.distanceTo(sh) > (A.upperArm + A.forearm) * 1.02) continue; got++; const rc = armIK(sh, g.W, A, g.pole), tip = g.W.clone().addScaledVector(g.F.y, A.hd.palmLen);
+    for (const [a, b] of [[rc.el, rc.wr], [rc.wr, tip]]) for (let i = 0; i <= 8; i++) need = Math.max(need, r - a.clone().lerp(b, i / 8).distanceTo(c));
+    const th = Math.atan2(P.spine.z, P.spine.y), ct = Math.cos(th), st = Math.sin(th); for (let i = 3; i <= 8; i++) { const v = rc.el.clone().lerp(rc.wr, i / 8).sub(P.pelvis), y = v.y * ct + v.z * st, z = -v.y * st + v.z * ct, hw = torsoHalfAt(A, P, P.pelvis.y + y, P.pelvis.z + z); if (z > 0 && hw > 0) need = Math.max(need, hw - Math.abs(v.x)); } } // nor the forearm sunk into the belly of someone bowing over it
+  return strict && !got ? 1 : need > 0.004 ? need : 0;
 }
 /* the person's own seat: a wheelchair, or the chair, stool or sofa that goes with the table (front edge at A.seatEdge) */
 function buildChair(A) {

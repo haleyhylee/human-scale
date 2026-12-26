@@ -398,7 +398,7 @@ function crateWireGeo(group, W, D, H) {
   X.rod(new V3(-W / 2, H, cz), new V3(W / 2, H, cz), fr); /* a heavier spine wire across the top's middle, side to side: the handle's feet are clipped to it */ const hb = kit(group, mats.foam); hb.rod(new V3(-0.06, H, cz), new V3(-0.05, H + 0.03, cz), 0.007); hb.rod(new V3(-0.05, H + 0.03, cz), new V3(0.05, H + 0.03, cz), 0.009); hb.rod(new V3(0.05, H + 0.03, cz), new V3(0.06, H, cz), 0.007); // the carry handle
   X.rod(new V3(dx0 + dw + 0.014, 0.006, 0), new V3(dx0 + dw + 0.014, H, 0), fr); for (const f of [0.3, 0.7]) own(new RoundedBoxGeometry(0.014, 0.03, 0.014, 2, 0.003).translate(dx0 + dw + 0.016, 0.012 + dh * f, 0.006), wm); // the post the door shuts against, with the latches' keepers
   group.userData.ctrlPt = new V3(dx0 + dw + 0.03, 0.012 + dh * 0.5, 0.012); // the hand on the post beside the door, halfway up (knelt down to), holding the crate as the door swings open
-  group.userData.canopy = { set: (e) => { door.rotation.y = -deg(100) * e; }, dur: 0.9 };
+  group.userData.canopy = { set: (e) => { door.rotation.y = -deg(172) * e; }, dur: 0.9 };
 }
 /* an automatic feeder: a base with the bowl set into its front, a clear hopper of kibble on it, a lid with the feed button and a little screen */
 function feederGeo(group, W, D, H) {

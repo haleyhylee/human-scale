@@ -1729,15 +1729,15 @@ function seatedLeg(A, hip, s) {
 const armIK = (sh, T, A, pole) => { const r = ik2(sh, T, A.upperArm, A.forearm, pole); return { sh, el: r.E, wr: r.W }; };
 const loungeWide = (A) => Math.max(A.hipX + 0.19, Math.max(A.hipW, A.waistW) / 2 + 0.1) > 0.25; // too broad for the hands to lie on the beanbag beside the hips: on the thighs instead
 /* hold: something is held there (a bag, a can, a pouch): over the lap, not down at the wheel */
-function restWrist(A, P, s, hold = false) {
+function restWrist(A, P, s, hold = false, back = 0) { // back: the arm swung back from the shoulder by so much (m), clear of a table's front edge
   if (A.lounge && !loungeWide(A)) { const x = s * Math.max(A.hipX + 0.19, Math.max(A.hipW, A.waistW) / 2 + 0.1), z = -0.04, tys = typeof loungeTop === 'function' ? [-0.02, 0.04, 0.09, 0.14, 0.18].flatMap((dz) => [-0.035, 0, 0.035, -s * 0.06].map((dx) => loungeTop(x + dx, z + dz))).filter((v) => v != null) : [], ty = tys.length ? Math.max(...tys) : null; return new V3(x, ty != null ? Math.max(ty, P.pelvis.y - 0.05) + A.hd.palmT / 2 + 0.006 : P.pelvis.y + 0.03, z); } // sunk in a beanbag: arms lie on it beside the hips, the hands on its surface
   if (A.seated) return seatedRest(A, P, s, hold).W; // on top of the thigh, the palm resting on it
-  const sh = s < 0 ? P.shR : P.shL, y = sh.y - (A.upperArm + A.forearm) * 0.985;
+  const sh = s < 0 ? P.shR : P.shL, zo = 0.03 - back, y = sh.y - Math.sqrt(Math.max(0.01, ((A.upperArm + A.forearm) * 0.985) ** 2 - (back ? zo * zo : 0)));
   const pr = limbProfiles(A, PERSONAS[S.persona]), bp = S.place === 'back' && S.look === 'backpack', pole = new V3(s * 0.25, -0.3, -1);
   if (typeof RIDE !== 'undefined' && RIDE.t != null && RIDE.w > 0.01) { const a = deg(20) * RIDE.w * Math.cos(Math.PI * RIDE.ph) * s, L = (A.upperArm + A.forearm) * (0.975 - 0.02 * RIDE.w); return sh.clone().add(new V3(s * 0.075, -L * Math.cos(a), 0.02 + L * Math.sin(a))); } // walking: each arm swings with the opposite leg
   let out = bp ? 0.085 : 0.052; // a backpack's straps under the arms hold them a little further out
   for (let it = 0; it < 3; it++) { // clear of the hip and thigh beside it (wider on a heavier body), the hand as the arm actually holds it
-    const W = sh.clone().add(new V3(s * out, y - sh.y, 0.03)), rc = armIK(sh, W, A, pole), F = handFrame(new V3(-s, 0, 0), new V3().subVectors(rc.wr, rc.el));
+    const W = sh.clone().add(new V3(s * out, y - sh.y, zo)), rc = armIK(sh, W, A, pole), F = handFrame(new V3(-s, 0, 0), new V3().subVectors(rc.wr, rc.el));
     let need = 0; for (const [p, r] of hangingHand(A, W, F, s)) need = Math.max(need, bodySideAt(A, P, s, p.y, pr, p.z) + r + 0.003 - s * p.x);
     if (need <= 0.0005) break; out += need;
   }
@@ -1745,7 +1745,19 @@ function restWrist(A, P, s, hold = false) {
     const st = WORN_STRAPS.find((w) => w.s === s), Ly = sh.y - y;
     if (st) for (const p of st.P) { const dy = sh.y - p.y; if (dy < 0.12 || dy > Ly * 0.8) continue; const r = dy < A.upperArm ? profAt(pr.arm[0], dy / A.upperArm) : profAt(pr.arm[1], (dy - A.upperArm) / A.forearm); out = Math.max(out, ((s * p.x + st.t / 2 + 0.006 + r - Math.abs(sh.x)) * Ly) / dy); }
   }
-  return sh.clone().add(new V3(s * out, y - sh.y, 0.03));
+  return sh.clone().add(new V3(s * out, y - sh.y, zo));
+}
+/* a hand hanging relaxed that would go down through a table or worktop (its front edge comes in under the forearm): the palm laid on the top beside the product if the arm reaches it, or else the arm hung a little further back, in front of the edge. null: it hangs clear */
+function edgeRest(A, P, s, sh, W0, F0) {
+  const ms = []; for (const g of [typeof surface !== 'undefined' && surface, S.place === 'floor' && product, isFurniture() && product]) if (g && g.visible) g.traverse((o) => { if (o.isMesh && o.visible && !ms.includes(o)) ms.push(o); }); if (!ms.length) return null;
+  scene.updateMatrixWorld(true); const rc = new THREE.Raycaster(), DN = new V3(0, -1, 0), y0 = human.localToWorld(sh.clone()).y, topAt = (p) => { const w = human.localToWorld(p.clone()); rc.set(new V3(w.x, y0, w.z), DN); rc.far = 3; const h = rc.intersectObjects(ms, false)[0]; return h ? h.point.y - w.y + p.y : -9; }; // the highest thing under the shoulder's height over this spot
+  const thru = (W, F) => { const el = armIK(sh, W, A, new V3(s * 0.25, -0.3, -1)).el; return [[W, 0.02], [W.clone().lerp(el, 0.4), 0.03], ...hangingHand(A, W, F, s).filter((_, i) => i < 12 ? i % 3 !== 1 : i % 2)].some(([p, r]) => [0, r + 0.004].some((dz) => topAt(p.clone().add(new V3(0, 0, dz))) > p.y - r)); };
+  if (!thru(W0, F0)) return null;
+  const L = (A.upperArm + A.forearm) * 0.97, hd = handDepth(A.hd, flatPose()) + 0.002, HL = A.hd.palmLen + A.hd.fingers[2].L.reduce((a, b) => a + b, 0), F = handFrame(new V3(0, -1, 0), new V3(-s * 0.12, 0, 1));
+  for (let dx = 0.03; dx <= 0.16; dx += 0.03) for (let z = Math.max(sh.z, 0) - 0.02; z < sh.z + 0.4; z += 0.02) { const p = new V3(sh.x + s * dx, 0, z), t = topAt(p); if (t < sh.y - A.upperArm - A.forearm) continue; // just in from the edge, all of the hand on one level
+    const W = p.setY(t + hd); if (W.distanceTo(sh) > L) break; let ok = true; for (const v of [0, 0.35, 0.7, 1]) for (const u of [-0.6, 0, 0.6]) if (Math.abs(topAt(W.clone().addScaledVector(F.y, v * HL).addScaledVector(F.z, u * A.hd.palmW)) - t) > 0.004) ok = false; if (ok) return { W, F, hp: flatPose(), pole: new V3(s * 0.5, 0, -1) }; }
+  for (let b = 0.03; b <= 0.33; b += 0.03) { const W = restWrist(A, P, s, false, b), r = armIK(sh, W, A, new V3(s * 0.25, -0.3, -1)), Fb = handFrame(new V3(-s, 0, 0), new V3().subVectors(r.wr, r.el)); if (!thru(W, Fb) || b > 0.31) return { W, F: Fb, hp: S.handRest, pole: new V3(s * 0.25, -0.3, -1) }; }
+  return null;
 }
 /* a hand hanging relaxed at wrist W in frame F (body frame), side s: points on its palm face and its finger joints, each with its thickness */
 function hangingHand(A, W, F, s) {

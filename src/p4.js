@@ -114,6 +114,7 @@ function reachHint(E) {
 }
 function bellyReach(E) {
   const A = S.A, back = (S.torsoBack || 0) + (S.bellyPush || 0); S.handShort = false; S.squatD = 0; S.kneel = 0; SQUAT.d = 0; SQUAT.kn = 0; if (!E || !S.plan || (typeof restSit === 'function' && restSit()) || S.mode !== 'use' || S.place === 'hand' || carried()) return;
+  if (lyingFlat()) { E.flex = 0; return; } // lying down: nothing is reached for, the back stays on the mat
   if (S.source === 'box' && holder.userData.inst) { E.flex = 0; return; } // an instrument hung on its strap: stand up straight, it comes to the hands
   if (S.source === 'box' && S.look === 'hstick' && !A.seated) { S.squatD = HOCKEY.squat * S.A.H / 1.72; E.flex = HOCKEY.flex; return; }
   if (S.source === 'box' && S.look === 'golfclub' && !A.seated) { S.squatD = GOLF.squat * S.A.H / 1.72; E.flex = GOLF.flex; return; } // a golf club: at address, hinged over the ball // a hockey stick: the ready stance, knees bent and the body over the stick
