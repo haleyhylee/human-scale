@@ -71,6 +71,13 @@ sun.castShadow = true;
 { const sm = matchMedia('(max-width: 860px)').matches; sun.shadow.mapSize.set(sm ? 1024 : 2048, sm ? 1024 : 2048); sun.shadow.radius = sm ? 5 : 10; sun.shadow.blurSamples = sm ? 8 : 16; }
 Object.assign(sun.shadow.camera, { left: -2.6, right: 2.6, top: 2.6, bottom: -2.6, near: 0.5, far: 12 });
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
+const SUN0 = { p: sun.position.clone(), r: sun.shadow.radius, k: 2.6 };
+/* a car, an aeroplane: the shadow's reach grows to take in the whole of it (small things keep the finer one); a sports field, flat and wide, keeps the person's own */
+function sunFit() {
+  const P = dims(), m = Math.max(P.W, P.D, P.H), big = S.source === 'box' && S.place === 'floor' && P.H > 1.2 && m > 2.6 && m <= 45, k = big ? Math.max(2.6, Math.hypot(P.W, P.D) / 2 + P.H * 0.45 + 0.4) : 2.6, c = big ? new THREE.Vector3(0, 0, product.position.z - P.D / 2) : new THREE.Vector3(), f = k / 2.6;
+  if (Math.abs(k - SUN0.k) < 1e-3 && sun.target.position.distanceTo(c) < 1e-3) return; SUN0.k = k;
+  sun.target.position.copy(c); sun.target.updateMatrixWorld(); sun.position.copy(SUN0.p).multiplyScalar(f).add(c); Object.assign(sun.shadow.camera, { left: -k, right: k, top: k, bottom: -k, near: 0.5 * f, far: 12 * f }); sun.shadow.camera.updateProjectionMatrix(); sun.shadow.radius = Math.max(2, SUN0.r / Math.sqrt(f)); sun.shadow.normalBias = 0.02 * Math.sqrt(f);
+}
 scene.add(sun);
 const fill = new THREE.DirectionalLight(0xffffff, 0.6);
 fill.position.set(-3, 2, -2);
@@ -213,7 +220,7 @@ function ceilShape(W, D, T, a) {
 const whiteDef = () => typeof S !== 'undefined' && S.source !== 'model' && ((S.shape === 'cup' && (dv('mat') || { mug: 'solid', glass: 'glass' }[S.style] || 'ceramic') === 'ceramic') || (S.look === 'bowl' && (dv('mat') || 'ceramic') === 'ceramic') || S.look === 'tshirt' || (S.look === 'tocup' && dv('cupm') !== 'clear') || S.look === 'campfire' || S.style === 'toilet' || S.look === 'basin' || S.look === 'kiosk' || S.look === 'teapot');
 const WHITE_GLAZE = '#f3f1ec';
 /* products whose own body colour is not the site orange until a colour is picked (a black cane, a gold trophy): the swatch shows that colour */
-const NAT_COL = { ball: () => (typeof ballCol === 'function' ? ballCol() : null), parcel: '#c9a26e', paper: '#f7f7f4', showerH: '#d9dadc', showerR: '#d9dadc', mealtray: '#d9dadc', lunchbox3: '#d9dadc', whtr: '#d9dadc', cakedome: () => (S.style === 'cloche' ? '#d9dadc' : null), instphoto: '#fbfbf8', remote: () => (S.style === 'pendant' ? '#f2c21b' : null), troll: () => ((S.style || 'wall') === 'wall' ? null : '#fbfaf6') }; // a sheet of paper and the chrome showers keep a colour of their own (the default swatch shows it): everything else starts in the product colour
+const NAT_COL = { ball: () => (typeof ballCol === 'function' ? ballCol() : null), parcel: '#c9a26e', paper: '#f7f7f4', showerH: '#d9dadc', showerR: '#d9dadc', cakedome: () => (S.style === 'cloche' ? '#d9dadc' : null), instphoto: '#fbfbf8', remote: () => (S.style === 'pendant' ? '#f2c21b' : null), troll: () => ((S.style || 'wall') === 'wall' ? null : '#fbfaf6') }; // a sheet of paper and the chrome showers keep a colour of their own (the default swatch shows it): everything else starts in the product colour
 const SHADE_COL = { fabric: '#f1e7d6', paper: '#fbf7ee', glass: '#f6f4f0' }; // a lamp's own shade, until a colour is picked
 const natDef = () => (typeof S !== 'undefined' && S.source !== 'model' && S.shape === 'cyl' && /^cola/.test(S.pkey || '') ? '#d01f26' : typeof S !== 'undefined' && S.source !== 'model' && S.shape === 'box' && !(S.look === 'racket' && S.style === 'bug') && ((typeof NAT_COL[S.look] === 'function' ? NAT_COL[S.look]() : NAT_COL[S.look]) || ((S.look === 'floorlamp' || S.look === 'tablelamp') && SHADE_COL[dv('smat')]))) || null;
 const prodCol = () => (typeof S !== 'undefined' && S.color) || (whiteDef() ? WHITE_GLAZE : natDef() || tok('--foam')); // the product's colour: chosen, or its own white, or the site orange

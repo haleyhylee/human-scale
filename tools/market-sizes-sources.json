@@ -270,8 +270,8 @@
   "https://stokke.com/en-ir/customer-service/faq/faq-stokke-sleepi/faq-stokke-sleepi-q-7.html"
  ],
  "infseat": [
-  "https://www.galaxus.at/en/s10/product/maxi-cosi-pebble-360-i-size-baby-car-seat-ece-r129i-size-standard-child-car-seat-15868928",
-  "https://www.harrods.com/en-gb/p/maxi-cosi-pebble-360-pro2-car-seat-000000000007724928"
+  "https://www.habitat.co.uk/product/4543965",
+  "https://www.cybex-online.com/en/jp/p/10099249.html"
  ],
  "petfount": [
   "https://usa.catit.com/shop/flower-fountain/",
@@ -3642,8 +3642,8 @@
   "https://www.gracobaby.com/car-seats/toddler-car-seats/convertible-carseats/extend2fit-convertible-carseat/SAP_1963212.html"
  ],
  "carseatK": [
-  "https://www.target.com/p/graco-turbo-booster-2-0-highback-booster-seat/-/A-88882630",
-  "https://www.macys.com/shop/product/graco-turbobooster-highback-booster?ID=9944889"
+  "https://www.johnlewis.com/joie-baby-elevate-group-1-2-3-car-seat-two-tone-black/p3294043",
+  "https://www.johnlewis.com/joie-baby-bold-group-1-2-3-car-seat-ember/p4828120"
  ],
  "pillowL": [
   "https://www.target.com/p/14-x-36-beige-and-gray-lumbar-throw-pillow/-/A-1005335919",
@@ -3954,5 +3954,135 @@
  "mstand": [
   "https://k-m.de/en/products/music-stands/music-stands-with-non-collapsible-desk/11960-orchestra-music-stand-black",
   "https://www.musiciansfriend.com/accessories/manhasset-m48-symphony-music-stand"
+ ],
+ "card": [
+  "https://foxcg.com/business-card-design/"
+ ],
+ "phonemini": [
+  "https://support.apple.com/fr-afri/111873"
+ ],
+ "phone": [
+  "https://support.apple.com/en-gb/121031"
+ ],
+ "galaxy": [
+  "https://www.samsung.com/nz/smartphones/galaxy-s25-ultra/specs/"
+ ],
+ "ipadmini": [
+  "https://support.apple.com/121456"
+ ],
+ "ipadair": [
+  "https://www.apple.com/in/ipad-air/specs/"
+ ],
+ "ipad13": [
+  "https://support.apple.com/119891"
+ ],
+ "macbook": [
+  "https://support.apple.com/en-au/122209"
+ ],
+ "macbook15": [
+  "https://support.apple.com/en-kz/122210"
+ ],
+ "macbook17": [
+  "https://www.lg.com/ca_en/laptops/gram/17z90r-k-aa75a9/"
+ ],
+ "mon27": [
+  "https://store.evernimble.com/products/dell-monitor-p2725h-2183980"
+ ],
+ "tv65": [
+  "https://www.lge.co.kr/tvs/oled65a2kna-stand"
+ ],
+ "keyboard": [
+  "https://rtings.com/keyboard/tools/compare/leopold-fc900r-ducky-one-2/11999/15369"
+ ],
+ "keyboardTkl": [
+  "https://www.store.utah.edu/Logitech-G413-Tkl-Se-Mechanical-Gaming-Keyboard"
+ ],
+ "mouseG": [
+  "https://business.logitech.com/en-us/products/gaming-mice/pro-x2-superlight-wireless-mouse.html"
+ ],
+ "mouseV": [
+  "https://hub.sync.logitech.com/lift/post/specifications---lift-vertical-my3k1FjQMnVAtf0"
+ ],
+ "gameboy": [
+  "https://www.nintendo.co.uk/Support/Game-Boy-Pocket-Color/Product-information/Technical-data/Technical-data-619585.html"
+ ],
+ "gameswitch": [
+  "https://www.nintendo.com/my/hardware/switch/modal/specs/body.html"
+ ],
+ "robotS": [
+  "https://www.wasserman.eu/en/p/robot-vacuum-cleaner-roborock-s8-maxv-ultra-white-1977469"
+ ],
+ "washer": [
+  "https://www.samsung.com/lb/washers-and-dryers/washing-machines/ww9400b-front-loading-ai-ecobubble-ai-wash-bespoke-design-with-space-max-11kg-black-ww11b1944dgbfh/",
+  "https://www.lg.com/in/buying-guide/laundry/size-capacity/"
+ ],
+ "fridge": [
+  "https://item.gmarket.co.kr/Item?goodscode=4708944003"
+ ],
+ "standac": [
+  "https://www.costco.co.kr/Appliances/Seasonal-Appliances/Air-ConditionersCooling/Samsung-Gallery-Pro-Stand-Air-Conditioner/p/694774",
+  "https://www.lge.co.kr/product/air-conditioners/fq18ddnha1"
+ ],
+ "microwave": [
+  "https://www.samsung.com/ae/microwave-ovens/solo/mw5000t-ms23t5018aw-sg/"
+ ],
+ "dishwasher": [
+  "https://cdn.source.thenbs.com/product/fully-integrated-60cm-dishwasher/9VAzWQE26ERHrXs4tzZSHn"
+ ],
+ "office": [
+  "https://www.hermanmiller.com/en_au/resources/3d-models-and-planning-tools/product-models/individual/aeron-chair-b-size-armless/"
+ ],
+ "stool": [
+  "https://www.nordicnew.nl/en/stool-60-birch-artek.html"
+ ],
+ "airpods": [
+  "https://support.apple.com/en-ge/125135"
+ ],
+ "airpodsR": [
+  "https://www.samsungmobilepress.com/media-assets/galaxy-buds2-pro?tab=specs"
+ ],
+ "watchA": [
+  "https://hamiltonwatch.com/en-us/h69439910-khaki-field-mechanical.html"
+ ],
+ "watchSq": [
+  "https://support.apple.com/en-gb/121202"
+ ],
+ "watchR": [
+  "https://www.gsmarena.com/samsung_galaxy_watch7-13128.php"
+ ],
+ "basinQ": [
+  "https://www.sanctuary-bathrooms.co.uk/gsi-sand-38-square-countertop-basin",
+  "https://pro.villeroy-boch.com/en/gb/bw/m/Collaro-Surface-mounted-washbasin-Square-4A2138.html"
+ ],
+ "basinO": [
+  "https://mydepot.com.au/shop/bathroom-basins-ceramic-basins-11876/55446-525300110mm-matte-white-ellips-fine-ceramic-above-counter-basins-non-overflow32mm-waste-16072",
+  "https://vodatapsandbathrooms.com.au/?p=4838"
+ ],
+ "basinR": [
+  "https://www.nzhomeware.co.nz/bathroom-round-above-counter-white-ceramic-wash-basin-id1537",
+  "https://www.westsidebathrooms.co.uk/downloads/VESSEL005_DATASHEET_001.pdf"
+ ],
+ "basinH": [
+  "https://www.cassbrothers.com.au/caroma-caravelle-wall-basin"
+ ],
+ "basinP": [
+  "https://www.victorianplumbing.co.uk/duravit-durastyle-650mm-washbasin-full-pedestal?review=QS",
+  "https://habitium.com/ie/wash-basins/380561-roca-carmen-wash-basin-with-pedestal-made-of-porcelain-with-a-white-finish.html"
+ ],
+ "basinT": [
+  "https://www.drench.co.uk/p/vellamo-city-500mm-semi-pedestal-basin-bp",
+  "https://www.sanctuary-bathrooms.co.uk/vitra-zentrum-450mm-1-tap-hole-basin-and-semi-pedestal"
+ ],
+ "basinV": [
+  "https://furniture123.co.uk/p/1200mm-walnut-wood-effect-fluted-wall-hung-vanity-unit-with-solid-surface-basin-kobe-bunkobvw120098836",
+  "https://www.lussostone.com/products/regent-walnut-curved-wall-hung-vanity-unit-1200mm"
+ ],
+ "jet": [
+  "https://aircraft.airbus.com/en/aircraft/a320/a320neo",
+  "https://www.boeing.com/commercial/737ng"
+ ],
+ "train": [
+  "https://info.korail.com/infoeng/contents.do?key=1605",
+  "https://en.wikipedia.org/wiki/E5_and_H5_Series_Shinkansen"
  ]
 }

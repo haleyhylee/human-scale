@@ -129,14 +129,14 @@ function furnitureChecks(out, add, push, b0) {
       add(L('손 닿기', 'Reach'), `${rt}${S.lift ? '' : L(' · 내린 상판', ' · top lowered')}`, rl);
       if (!S.lift && rl !== 'good') push(`lift:${S.persona}`, rl, L('상판을 올리면 덜 숙이고 닿아요.', 'Lift the top to reach it without leaning.'), L('올리기', 'Lift'), () => { S.lift = 1; liftMoved(); });
     } else if (st === 'sink' && S.look === 'basin') { // a wall-hung basin: standing, a little below the elbow; seated, the knees go under it
-      const k = S.scale, under = P.H - (0.17 + 0.05) * k; // the body and the trap under the bowl
+      const k = S.scale, sk = SINK(S.w / 1000, S.d / 1000), under = P.H - ((sk.under || 0.17) + (['tp', 'vn'].includes(sk.k) ? 0 : 0.05)) * k; // the body and the trap under the bowl
       if (A.seated) { const lv = under >= 0.65 && P.H <= 0.85 ? 'good' : under >= 0.6 ? 'warn' : 'bad'; add(L('무릎 공간', 'Knee room'), L(`아래 ${cmi(under)}cm · 휠체어는 65cm 이상, 윗면은 85cm 이하가 알맞아요`, `${cmi(under)} cm clear under it · a wheelchair needs 65 cm, the top at most 85 cm`), lv); }
       else {
         const ideal = Lm.elY - 0.1, d = P.H - ideal, lv = Math.abs(d) <= 0.04 ? 'good' : Math.abs(d) <= 0.08 ? 'warn' : 'bad', mm5 = Math.round(ideal * 200) * 5;
         add(L('세면대 높이', 'Basin height'), L(`${cmi(P.H)}cm · 팔꿈치 ${cmi(Lm.elY)}cm − 10 = ${cmi(ideal)}cm가 알맞아요 · 보통 80~85cm`, `${cmi(P.H)} cm · elbow ${cmi(Lm.elY)} cm − 10 = ${cmi(ideal)} cm suits · usually 80–85 cm`), lv);
         if (lv !== 'good') push(`basin-h:${S.persona}:${mmi(P.H)}`, lv, L(`세면대 높이를 ${mmi(P.H)}→${mm5}mm로 바꾸면 ${who}에게 편해요.`, `A ${mm5} mm basin (now ${mmi(P.H)}) suits this ${whoEn}.`), ok, () => setDimEffective('h', mm5));
       }
-      add(L('볼 바닥', 'Bowl bottom'), `${cmi(P.H - 0.15 * k)}cm · ${rt}`, rl);
+      add(L('볼 바닥', 'Bowl bottom'), `${cmi(P.H - sk.depth * k)}cm · ${rt}`, rl);
     } else if (st === 'sink') {
       if (A.seated) add(L('접근', 'Access'), L('싱크대 아래에 무릎 공간이 없어 개수대까지 손이 멀어요', 'No knee space under the sink, so the bowl is far away'), 'bad');
       else {

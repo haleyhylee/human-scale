@@ -73,43 +73,6 @@ function contGeo(group, W, D, H) {
 }
 NEWK.add('cont'); NEWGEO.cont = contGeo; DETAIL.cont = [{ k: 'cdoor', ko: '문', en: 'Doors', opts: [['shut', '닫힘', 'Shut'], ['open', '열림', 'Open']], def: 'open', apply: true }];
 
-/* a car seen from behind, for loading the boot: the body as a side profile extruded across, the boot a real tub under a lid hinged at its front edge; sedan or SUV tailgate */
-function trunkGeo(group, W, D, H) {
-  const own = meshIn(group), suv = S.style === 'suv', m = mats.foam, L = D, k = H / (suv ? 1.7 : 1.45);
-  const dark = new THREE.MeshStandardMaterial({ color: 0x1d1f22, roughness: 0.6 }), glass = new THREE.MeshStandardMaterial({ color: 0x27323a, roughness: 0.08, metalness: 0.4 }), tl = new THREE.MeshStandardMaterial({ color: 0xb3121a, emissive: 0x6a0408, roughness: 0.3 }), carpet = new THREE.MeshStandardMaterial({ color: 0x2c2d30, roughness: 0.95 }), tyre = new THREE.MeshStandardMaterial({ color: 0x18191b, roughness: 0.85 }), rim = new THREE.MeshStandardMaterial({ color: 0xb4b8bc, metalness: 0.7, roughness: 0.3 });
-  const sill = (suv ? 0.76 : 0.72) * k, floor = sill - (suv ? 0.08 : 0.24) * k, tubL = (suv ? 1.0 : 0.95) * k, wall = 0.06;
-  const P = suv ? [[0, 0.3], [0, 0.76], [0.06, 1.05], [0.22, 1.62], [0.35, 1.68], [2.9, 1.7], [3.55, 1.12], [L / k - 0.15, 1.0], [L / k, 0.62], [L / k, 0.3]] : [[0, 0.3], [0, 0.72], [0.03, 0.95], [0.95, 1.0], [1.55, 1.42], [2.85, 1.45], [3.55, 1.0], [L / k - 0.15, 0.86], [L / k, 0.6], [L / k, 0.3]];
-  const pts = P.map(([u, y]) => [u * k, y * k]), hinge = suv ? pts[4] : pts[3];
-  const body = new THREE.Shape(); body.moveTo(pts[0][0], pts[0][1]); body.lineTo(0, sill); body.lineTo(wall, sill); body.lineTo(wall, floor); body.lineTo(tubL, floor); body.lineTo(hinge[0], hinge[1]); for (let i = suv ? 5 : 4; i < pts.length; i++) body.lineTo(pts[i][0], pts[i][1]); body.closePath(); // the body with the boot cut out of its top
-  const ext = (sh, w, x0) => new THREE.ExtrudeGeometry(sh, { depth: w, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 3, curveSegments: 2 }).rotateY(Math.PI / 2).translate(x0, 0, 0);
-  const toZ = (g) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i)); return g; };
-  // ExtrudeGeometry after rotateY(PI/2): shape x -> world -z, extrude z -> world x
-  own(toZ(ext(body, W - 0.08, -W / 2 + 0.04)), m);
-  const side = new THREE.Shape(); side.moveTo(0, sill - 0.02); side.lineTo(0, pts[1][1]); for (let i = 2; i <= (suv ? 4 : 3); i++) side.lineTo(pts[i][0], pts[i][1]); side.lineTo(tubL + 0.02, floor); side.lineTo(0, floor); side.closePath();
-  for (const s of [-1, 1]) own(ext(side, 0.03, s > 0 ? W / 2 - 0.07 : -W / 2 + 0.04), m); // the boot's side walls up to the body line
-  own(new THREE.BoxGeometry(W - 0.2, 0.012, tubL - wall - 0.02).translate(0, floor + 0.006, -(wall + tubL) / 2), carpet); // the boot floor carpet
-  own(new THREE.BoxGeometry(W - 0.2, 0.04, 0.05).translate(0, sill + 0.005, -wall / 2 - 0.01), new THREE.MeshStandardMaterial({ color: 0x55585c, metalness: 0.5, roughness: 0.4 })); // the sill scuff plate
-  // the glass: side windows along the cabin, windscreen, and (sedan) the rear window
-  const wy = (suv ? 1.12 : 1.02) * k;
-  for (const s of [-1, 1]) { const ws = new THREE.Shape(), a = suv ? [0.4 * k, wy] : [1.62 * k, wy]; ws.moveTo(a[0], a[1]); ws.lineTo(suv ? 0.42 * k : pts[4][0] + 0.08, (suv ? 1.6 : 1.38) * k); ws.lineTo(pts[5][0] - 0.06, (suv ? 1.62 : 1.4) * k); ws.lineTo(pts[6][0] - 0.12, wy + 0.02); ws.closePath();
-    own(new THREE.ShapeGeometry(ws).rotateY(Math.PI / 2).translate(s * (W / 2 - 0.008), 0, 0), Object.assign(glass.clone(), { side: THREE.DoubleSide })); } // the same run of windows on both sides (turned the same way, so the left one is not mirrored to the front of the car)
-  { const a = pts[5], b = pts[6], mz = -(a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, len = Math.hypot(b[0] - a[0], b[1] - a[1]); own(new THREE.PlaneGeometry(W - 0.3, len * 0.9).rotateX(-Math.atan2(a[1] - b[1], b[0] - a[0]) - Math.PI / 2 + Math.PI).translate(0, my + 0.03, mz), glass); } // the windscreen
-  for (const u of [suv ? 0.85 : 0.95, L / k - 1.0]) for (const s of [-1, 1]) { const z = -u * k; own(new THREE.CylinderGeometry(0.33, 0.33, 0.22, 32).rotateZ(Math.PI / 2).translate(s * (W / 2 - 0.1), 0.33, z), tyre); own(new THREE.CylinderGeometry(0.2, 0.2, 0.01, 24).rotateZ(Math.PI / 2).translate(s * (W / 2 + 0.012), 0.33, z), rim); } // the wheels
-  own(new RoundedBoxGeometry(W - 0.02, 0.2, 0.08, 3, 0.03).translate(0, 0.42, 0.0), m); own(new THREE.BoxGeometry(W - 0.4, 0.05, 0.03).translate(0, 0.33, 0.03), dark); // the rear bumper and its diffuser strip
-  const lid = new THREE.Group(); lid.position.set(0, hinge[1], -hinge[0]); group.add(lid); const lo = meshIn(lid);
-  const lp = [[0, sill + 0.01], ...pts.slice(1, (suv ? 4 : 3) + 1)], t = 0.035, ls = new THREE.Shape(); ls.moveTo(lp[0][0], lp[0][1]); lp.forEach(([u, y]) => ls.lineTo(u, y)); for (let i = lp.length - 1; i >= 0; i--) ls.lineTo(lp[i][0] + t, lp[i][1] - (i === 0 ? 0 : t)); ls.closePath(); // the lid: a shell following the body line
-  const lg = new THREE.ExtrudeGeometry(ls, { depth: W - 0.1, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 2 }).rotateY(Math.PI / 2).translate(-W / 2 + 0.05, -hinge[1], hinge[0]); lo(lg, m);
-  if (suv) { const a = pts[2], b = pts[3]; lo(new THREE.PlaneGeometry(W - 0.3, Math.hypot(b[0] - a[0], b[1] - a[1]) * 0.85).rotateX(-Math.atan2(b[0] - a[0], b[1] - a[1])).translate(0, (a[1] + b[1]) / 2 - hinge[1], -(a[0] + b[0]) / 2 + hinge[0] + 0.012), glass); } // the tailgate window
-  else { const a = pts[3], b = pts[4]; own(new THREE.PlaneGeometry(W - 0.3, Math.hypot(b[0] - a[0], b[1] - a[1]) * 0.9).rotateX(-Math.PI / 2 + Math.atan2(b[1] - a[1], b[0] - a[0])).translate(0, (a[1] + b[1]) / 2 + 0.035, -(a[0] + b[0]) / 2), glass); } // the sedan's rear window, fixed
-  for (const s of [-1, 1]) { lo(new RoundedBoxGeometry(0.32, suv ? 0.2 : 0.11, 0.05, 2, 0.015).translate(s * (W / 2 - 0.2), (suv ? 1.05 : 0.86) * k - hinge[1], hinge[0] + 0.03 * k + 0.015), tl); own(new RoundedBoxGeometry(0.16, suv ? 0.2 : 0.11, 0.05, 2, 0.015).translate(s * (W / 2 - 0.06), (suv ? 1.05 : 0.86) * k, 0.02 * k), tl); } // tail lights, split across the lid
-  lo(new THREE.BoxGeometry(0.52, 0.11, 0.008).translate(0, sill + 0.11 - hinge[1], hinge[0] + 0.015), new THREE.MeshStandardMaterial({ color: 0xf2f2ee, roughness: 0.6 })); // the number plate, blank
-  lo(new THREE.BoxGeometry(0.12, 0.02, 0.03).translate(0, sill + 0.2 - hinge[1], hinge[0] + 0.025), dark); // the release handle above it
-  group.userData.ctrlPt = new V3(0, sill + 0.2, 0.03); group.userData.handle = new V3(0, sill + 0.2, hinge[0] + 0.025 - hinge[0] + 0.0); group.userData.handleAxis = 'x'; group.userData.handleR = 0.01; // the fingers under the lid's lip, round its handle
-  group.userData.canopy = { set: (e) => { lid.rotation.x = -e * (suv ? 1.45 : 1.25); }, dur: 1.8 }; // Play opens the boot
-  bootMark(group, { w: W - 0.2, w0: W - 0.2, d: tubL - wall, h: (suv ? 1.6 : 0.94) * k - floor, y: floor + 0.012, zf: -wall });
-}
-NEWK.add('trunk'); NEWGEO.trunk = trunkGeo; DETAIL.trunk = [];
-
 /* an electric blanket: a quilted pad with the heating wire's channels, bound edges, a cord to a hand controller with a dial and a lamp */
 function eblGeo(group, W, D, H) {
   const own = meshIn(group), m = mats.foam, t = Math.max(0.006, H);
