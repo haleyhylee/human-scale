@@ -1495,8 +1495,53 @@ function sportPropStep() {
     if (SPORT.keeper) { product.updateMatrixWorld(true); SPORT.keeper.position.copy(holder.localToWorld(new V3(0, 0, -0.7))); holder.getWorldQuaternion(SPORT.keeper.quaternion); SPORT.keeper.scale.copy(human.scale); SPORT.keeper.visible = true; } }
   else if (SPORT.keeper) SPORT.keeper.visible = false;
 }
+/* the audience round a runway or a concert stage: people of several builds on the floor beside it, looking up at the performer. The support
+   button hides them. Each is the app's own mannequin, posed once by running the scene for that person, merged into one lighter mesh and reused */
+const AUDG = new THREE.Group(); scene.add(AUDG);
+const AUD = { key: '', tpl: null, mat: null };
+const AUD_WHO = [['adultF', 0], ['adultM', 0], ['elderF', 0], ['teen', 0], ['child', 0], ['wheel', 0], ['adultF', 1], ['adultM', 1], ['elderM', 1]]; // 1: sat on a chair, as the front row of a fashion show is
+const audWant = () => S.source === 'box' && S.look === 'stage' && !S.propOff && human.visible && holder.children.length > 0;
+function audLight(geo, mw, c, out) { // one part of the person, its corners closer than 9 mm run together, in the person's own coordinates and with its colour
+  const p = geo.attributes.position, ix = geo.index, cell = 0.009, map = new Map(), sum = [], id = new Int32Array(p.count), v = new V3();
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(mw); const k = Math.round(v.x / cell) + ',' + Math.round(v.y / cell) + ',' + Math.round(v.z / cell); let j = map.get(k); if (j === undefined) { j = sum.length; map.set(k, j); sum.push([0, 0, 0, 0]); } const s = sum[j]; s[0] += v.x; s[1] += v.y; s[2] += v.z; s[3]++; id[i] = j; }
+  const b = out.pos.length / 3, n = ix ? ix.count : p.count, flip = mw.determinant() < 0; for (const s of sum) { out.pos.push(s[0] / s[3], s[1] / s[3], s[2] / s[3]); out.col.push(c.r, c.g, c.b); }
+  for (let i = 0; i < n; i += 3) { const q = [0, 1, 2].map((k) => id[ix ? ix.getX(i + k) : i + k]); if (q[0] === q[1] || q[1] === q[2] || q[0] === q[2]) continue; out.idx.push(b + q[0], b + q[flip ? 2 : 1], b + q[flip ? 1 : 2]); } }
+function audTemplates() {
+  const sv = { ...S }, av = { ...anim }, tpl = []; CMP.busy = true; CMP.inB = true; human.remove(REACH);
+  try { for (const [who, sit] of AUD_WHO) { const p = PERSONAS[who]; Object.assign(S, { persona: who, height: p.h, bmi: p.bmi, stoop: null, bow: 0, pv: null, posture: sit ? 'sit' : 'stand' });
+    anim.key = [S.pkey, S.place, S.mode, S.persona, S.posture, S.source].join('|'); Object.assign(anim, { played: false, phase: 'idle', reach: 0 }); refresh({}); applyPose(poseNow()); human.updateMatrixWorld(true);
+    const inv = human.matrixWorld.clone().invert(), out = { pos: [], col: [], idx: [] }, k = human.scale.x || 1;
+    human.traverseVisible((m) => { if (!m.isMesh || !m.geometry.attributes.position || Array.isArray(m.material) || m.material.opacity < 0.2) return; audLight(m.geometry, new THREE.Matrix4().makeScale(k, k, k).multiply(inv).multiply(m.matrixWorld), m.material.color || new THREE.Color(0xeaeaea), out); });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(out.pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(out.col, 3)); g.setIndex(out.idx); g.computeVertexNormals(); g.computeBoundingSphere(); tpl.push(g); } }
+  catch (e) { console.warn(e); }
+  finally { for (const k of Object.keys(S)) if (!(k in sv)) delete S[k]; Object.assign(S, sv); Object.assign(anim, av); CMP.inB = false; CMP.busy = false; human.add(REACH); }
+  AUD.tpl = tpl; refresh({}); }
+function audLayout() { // where they are, in the stage's own metres (x across, z from the back 0 out to the audience at -D): [x, z, who, looks at x, z]
+  const k = S.scale || 1, P = dims(), W = P.W * k, D = P.D * k, L = [], st = [0, 1, 3, 2], se = [6, 7, 8]; let n = 0;
+  const add = (x, z, who, tx, tz) => L.push([x, z, who, tx, tz]);
+  if (S.style === 'run') { const c = Math.max(2, Math.min(9, Math.floor((D - 0.9) / 0.95))), gap = (D - 0.9) / c;
+    for (const s of [-1, 1]) for (let i = 0; i < c; i++) { const z = -0.9 - gap * (i + 0.5); // a seated front row along both sides, a standing row behind
+      add(s * (W / 2 + 1.15), z, s < 0 && i === c - 2 ? 5 : se[(i + (s > 0 ? 1 : 0)) % 3], 0, z - 0.4); if (i % 2 === (s > 0 ? 0 : 1)) add(s * (W / 2 + 2.25), z + gap * 0.5, s > 0 && i === c - 1 ? 4 : st[n++ % 4], 0, z); }
+    for (const x of [-0.75, 0.1, 0.9]) add(x * Math.max(1, W / 2.438), -D - 2.4 - Math.abs(x) * 0.2, st[n++ % 4], 0, -D + 1); // at the end, where the photographers stand
+    return L; }
+  const rl = clamp((+dv('srunL') || 7315) / 1000 * k, k, D - 3 * k), rw = clamp((+dv('srunW') || 2438) / 1000 * k, 1.2 * k, W - 2 * k), hd = dv('shead') === 'on', hw = hd ? Math.min(W, rw * 2) : rw, hz = -D + (hd ? Math.min(rl * 0.5, 3.66 * k) : 0), zf = -(D - rl);
+  const jit = (i) => ((Math.sin(i * 12.9898) * 43758.5453) % 1) * 0.16; let i = 0;
+  const rows = Math.min(6, Math.max(1, Math.floor((rl - 1.6) / 1.15))), dz = (rl - 1.6) / rows;
+  for (const s of [-1, 1]) for (let r = 0; r < rows; r++) { const z = zf - 1.8 - dz * r, x0 = (z < hz + 0.8 ? hw : rw) / 2 + 1.05, cols = Math.min(4, Math.max(1, Math.floor((W / 2 + 0.4 - x0) / 1.25) + 1)); // beside the runway
+    for (let c = 0; c < cols; c++) { const x = x0 + c * 1.25 + (r % 2) * 0.35; i++; if ((c + r) % 3 === 2) continue; add(s * x + jit(i), z + jit(i + 40), c === 0 && r === 2 ? (s < 0 ? 5 : 4) : st[(i + r) % 4], 0, -D + 1.3); } }
+  for (let r = 0; r < 2; r++) for (let c = -2; c <= 2; c++) { i++; if (r && c % 2 === 0) continue; add(c * 1.15 + jit(i), -D - 1.7 - r * 1.2 + jit(i + 9), st[(i + r) % 4], 0, -D + 1.3); } // in front of its end
+  return L; }
+function audStep() {
+  if (typeof CMP !== 'undefined' && CMP.busy) return; const want = audWant(); AUDG.visible = want; if (!want) return;
+  if (!AUD.tpl) audTemplates(); if (!AUD.tpl || AUD.tpl.length < AUD_WHO.length) return;
+  if (!AUD.mat) AUD.mat = new THREE.MeshStandardMaterial({ vertexColors: true, color: 0xd4d6d9, roughness: 0.85 }); // a little darker than the person on the stage
+  const key = JSON.stringify([S.style, S.w, S.d, S.scale, dv('srunL'), dv('srunW'), dv('shead'), human.position.toArray().map((v) => Math.round(v * 20)), holder.getWorldPosition(new V3()).toArray().map((v) => Math.round(v * 100))]);
+  if (key === AUD.key) return; AUD.key = key; AUDG.clear(); product.updateMatrixWorld(true); holder.getWorldPosition(AUDG.position); holder.getWorldQuaternion(AUDG.quaternion); AUDG.updateMatrixWorld(true);
+  for (const [x, z, who, tx, tz] of audLayout()) { const m = new THREE.Mesh(AUD.tpl[who], AUD.mat); m.position.set(x, 0, z); m.rotation.y = Math.atan2(tx - x, tz - z); m.castShadow = true; m.receiveShadow = true;
+    const w = AUDG.localToWorld(m.position.clone()); m.position.y = -w.y; if (human.position.y < 0.05 && Math.hypot(w.x - human.position.x, w.z - human.position.z) < 1) continue; AUDG.add(m); } // on the floor; nobody inside the person using it
+  if (typeof PEN !== 'undefined') PEN.ver++; }
 function handThingStep() {
-  stylusStep(); sportPropStep(); vrCtlStep(); gloveStep(); petStep(); fishStep();
+  stylusStep(); sportPropStep(); audStep(); vrCtlStep(); gloveStep(); petStep(); fishStep();
   const plug = holder.userData.plug, ball = !!(S.plan && S.plan.ball), tap = S.source === 'box' && ball && S.mode === 'use' && S.plan && S.plan.kind === 'press';
   const want = anim.played && S.mode === 'use' && S.plan && S.plan.kind === 'press' && (plug || tap);
   if (!want) { if (handThing) { handThing.parent && handThing.parent.remove(handThing); handThing = null; } if (plug) plug.visible = false; return; }
