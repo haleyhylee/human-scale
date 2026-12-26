@@ -137,7 +137,7 @@ DETAIL.optable = [];
 
 /* an arched doorway: a casing of two jambs and a half-round head round an opening; or a partition wall with the arch cut through it */
 function archGeo(group, W, D, H) {
-  const own = meshIn(group), wall = S.style === 'wall', ow = wall ? Math.min(W - 0.3, 0.9) : Math.max(0.3, W - 2 * (+dv('archF') || 70) / 1000), R = ow / 2, sh = H - (wall ? 0.25 : (+dv('archF') || 70) / 1000) - R; // the opening's width, its spring height
+  const own = meshIn(group), wall = S.style === 'wall', ow = wall ? Math.min(W - 0.3, 1.22) : Math.max(0.3, W - 2 * (+dv('archF') || 70) / 1000), R = ow / 2, sh = H - (wall ? 0.25 : (+dv('archF') || 70) / 1000) - R; // the opening's width, its spring height
   const s = new THREE.Shape(); s.moveTo(-W / 2, 0); s.lineTo(W / 2, 0); s.lineTo(W / 2, H); s.lineTo(-W / 2, H); s.lineTo(-W / 2, 0);
   const hole = new THREE.Path(); hole.moveTo(-R, 0); hole.lineTo(-R, sh); hole.absarc(0, sh, R, Math.PI, 0, true); hole.lineTo(R, 0); hole.lineTo(-R, 0); s.holes.push(hole);
   if (wall) { own(new THREE.ExtrudeGeometry(s, { depth: D, bevelEnabled: false, curveSegments: 48 }).translate(0, 0, -D), mats.foam); }
@@ -658,24 +658,7 @@ GRIP_LAYS.megaph = (W, D, H) => ({ hw: 0.03, hd: 0.036, hc: (H - W / 2 - (W / 2)
 function ktoolGeo(group, W, D, H) {
   const own = meshIn(group), st = S.style || 'chef', cz = -D / 2, L = ktoolLay(W, D, H), hl = L.hl, steelB = new THREE.MeshStandardMaterial({ color: 0xcfd4d8, roughness: 0.32, metalness: 0.45, side: THREE.DoubleSide });
   const rivet = new THREE.MeshStandardMaterial({ color: 0xc8ccd0, roughness: 0.3, metalness: 0.8 });
-  if (st === 'chef' || st === 'cleaver' || st === 'paring' || st === 'bread' || st === 'butter' || st === 'icing') {
-    const mid = st === 'butter' || st === 'icing'; // a spreader or an icing spatula: the blade on the handle's centre line, round-ended both sides
-    const hw = L.hd, hx = 0; // the handle on the fist's axis
-    own(new RoundedBoxGeometry(hw * 1.05, hl, L.hw * 0.9, 3, Math.min(hw, L.hw) * 0.4).translate(hx, hl / 2, cz), mats.foam); // the handle (its width across the fist = hw)
-    for (const y of [hl * 0.3, hl * 0.7]) own(new THREE.CylinderGeometry(0.003, 0.003, L.hw * 0.92, 10).rotateX(Math.PI / 2).translate(hx, y, cz), rivet); // rivets through it
-    if (st === 'cleaver' || mid) own(new RoundedBoxGeometry(hw * (mid ? 0.9 : 1.15), 0.01, L.hw * (mid ? 0.6 : 0.7), 2, 0.003).translate(hx, hl + 0.004, cz), rivet); else { const bx0 = -hw * 0.525, bx1 = bx0 + Math.min(W, hw * 1.6); own(new RoundedBoxGeometry(bx1 - bx0, 0.01, L.hw * 0.62, 2, 0.003).translate((bx0 + bx1) / 2, hl + 0.004, cz), rivet); } // the bolster: flush with the spine, stepping down into the heel
-    const sh = new THREE.Shape(), y0 = hl + 0.008, bw = W;
-    if (st === 'cleaver') { const x0 = -hw * 0.6, x1 = x0 + W; /* the handle runs straight off the spine edge, the broad blade out to one side */ sh.moveTo(x0, y0); sh.lineTo(x1, y0); sh.lineTo(x1, H - 0.012); sh.quadraticCurveTo(x1, H, x1 - 0.012, H); sh.lineTo(x0 + 0.006, H); sh.quadraticCurveTo(x0, H, x0, H - 0.006); sh.closePath(); const h = new THREE.Path(); h.absarc(x0 + 0.02, H - 0.02, 0.007, 0, Math.PI * 2, true); sh.holes.push(h); }
-    else if (mid) { const bl = H - y0, nw = Math.min(W * 0.55, hw * 0.6), wR = W / 2; // a narrow neck out of the collar widening to the blade, a round end
-      sh.moveTo(-nw / 2, y0); sh.lineTo(nw / 2, y0); sh.quadraticCurveTo(wR, y0 + Math.min(0.012, bl * 0.15), wR, y0 + Math.min(0.03, bl * 0.3)); sh.lineTo(wR, H - wR); sh.quadraticCurveTo(wR, H, 0, H); sh.quadraticCurveTo(-wR, H, -wR, H - wR); sh.lineTo(-wR, y0 + Math.min(0.03, bl * 0.3)); sh.quadraticCurveTo(-wR, y0 + Math.min(0.012, bl * 0.15), -nw / 2, y0); }
-    else if (st === 'bread') { const xS = -hw * 0.525, xE = xS + bw, n = Math.floor((H - y0 - 0.04) / 0.0065); // a long straight blade, its edge scalloped (serrated) all the way, a round tip
-      sh.moveTo(xS, y0); sh.lineTo(xE - 0.004, y0); sh.quadraticCurveTo(xE, y0, xE, y0 + 0.008); let y = y0 + 0.008; for (let i = 0; i < n; i++) { const y2 = y + 0.0065; sh.quadraticCurveTo(xE - 0.0024, (y + y2) / 2, xE, y2); y = y2; }
-      sh.quadraticCurveTo(xE, H, xS + bw * 0.45, H); sh.quadraticCurveTo(xS, H, xS, H - 0.016); sh.closePath(); }
-    else { const xS = -hw * 0.525, xE = xS + bw, bl = H - y0; /* the spine runs straight on from the handle's top line; the heel drops below the handle on the other side (room for the knuckles), the edge runs straight and then curves up in a belly to the point, which sits on the spine line */
-      sh.moveTo(xS, y0); sh.lineTo(xE - 0.004, y0); sh.quadraticCurveTo(xE, y0, xE, y0 + 0.005); sh.lineTo(xE, y0 + bl * (st === 'paring' ? 0.3 : 0.42)); sh.bezierCurveTo(xE, y0 + bl * 0.78, xE - bw * 0.4, H - 0.003, xS + bw * 0.04, H); sh.quadraticCurveTo(xS, H - 0.006, xS, H - bl * 0.18); sh.closePath(); }
-    own(new THREE.ExtrudeGeometry(sh, { depth: 0.0016, bevelEnabled: true, bevelSize: 0.0008, bevelThickness: 0.0006, bevelSegments: 1 }).translate(st === 'cleaver' ? 0 : 0, 0, cz - 0.0008), steelB); // the blade
-    return;
-  }
+  if (st === 'chef' || st === 'cleaver' || st === 'paring' || st === 'bread' || st === 'butter' || st === 'icing') return knifeGeo(group, W, D, H);
   own(new RoundedBoxGeometry(L.hw * 0.85, hl, L.hd * 0.7, 3, 0.006).translate(0, hl / 2, cz), mats.foam); // the grip
   if (st === 'ladle') { const R = W / 2, top = H - 2 * R; // a long steel stem up to the bowl's rim, the bowl opening toward you
     own(new RoundedBoxGeometry(0.012, top - hl + 0.006, 0.004, 2, 0.0018).translate(0, hl + (top - hl) / 2, cz), steelB);
@@ -741,19 +724,14 @@ function smokeGeo(group, W, D, H) {
     const fl = flame(); fl.position.set(0, H + 0.001, cz); group.add(fl);
     group.userData.canopy = { a: 0, dur: 1.4, afterReach: true, set(e) { fl.visible = e > 0.12 && e < 0.92; const k = 0.8 + 0.2 * Math.sin(e * 40); fl.scale.set(1, k, 1); if (fl.parent) { const wq = new THREE.Quaternion(); fl.parent.getWorldQuaternion(wq); fl.quaternion.copy(wq.invert()); } } }; // Play: the trigger pulled, the flame at the nozzle, burning upward whichever way the wand points
     return; }
-  if (st === 'lighter') { const bh = H * 0.8; own(new RoundedBoxGeometry(W, bh, D, 4, Math.min(W, D) * 0.45).translate(0, bh / 2, cz), Object.assign(new THREE.MeshPhysicalMaterial({ roughness: 0.25, transmission: 0.35, thickness: 0.004 }), { color: mats.foam.color })); // the fuel body
-    own(new RoundedBoxGeometry(W * 0.98, H * 0.2, D * 0.98, 2, 0.002).translate(0, bh + H * 0.1 - 0.001, cz), steel); // the metal hood
-    own(new THREE.CylinderGeometry(D * 0.32, D * 0.32, D * 0.7, 18).rotateX(Math.PI / 2).translate(W * 0.18, bh + H * 0.16, cz), dark); // the striker wheel
-    own(new RoundedBoxGeometry(W * 0.42, H * 0.06, D * 0.8, 2, 0.002).translate(-W * 0.2, bh + 0.003, cz), dark); // the gas lever
+  if (st === 'lighter') { const bh = H * 0.8; lighterGeo(own, W, D, H, cz, dark);
     group.userData.ctrlPt = new V3(W * 0.18, bh + H * 0.2, cz); { const fl = flame(); fl.position.set(-W * 0.12, H + 0.001, cz); group.add(fl); group.userData.canopy = { a: 0, dur: 1.4, afterReach: true, set(e) { fl.visible = e > 0.15 && e < 0.9; } }; } return; }
-  if (st === 'flip') { const bh = H * 0.66; own(new RoundedBoxGeometry(W, bh, D, 4, 0.004).translate(0, bh / 2, cz), steel); // the case
-    const lid = new THREE.Group(); lid.position.set(W / 2 + 0.0012, bh, cz); group.add(lid); meshIn(lid)(new RoundedBoxGeometry(W, H - bh - 0.001, D, 4, 0.004).translate(-W / 2 - 0.0012, (H - bh) / 2 + 0.001, 0), steel); // the lid, on its side hinge
+  if (st === 'flip') { const bh = H * 0.66; const lid = flipCaseGeo(group, own, W, D, H, bh, cz);
     const ch = Math.min(H - bh - 0.006, 0.016); own(new THREE.BoxGeometry(W * 0.5, ch, D * 0.62).translate(-W * 0.12, bh + ch / 2, cz), steel); for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) for (const sz of [-1, 1]) own(new THREE.CylinderGeometry(0.0011, 0.0011, 0.0006, 8).rotateX(Math.PI / 2).translate(-W * 0.12 - W * 0.18 + c * W * 0.12, bh + ch * (0.35 + r * 0.35), cz + sz * D * 0.311), dark); // the chimney with its vent holes
     own(new THREE.CylinderGeometry(0.0045, 0.0045, D * 0.4, 16).rotateX(Math.PI / 2).translate(W * 0.25, bh + 0.005, cz), dark); // the striker wheel
     const fl = flame(); fl.position.set(-W * 0.12, bh + ch, cz); group.add(fl);
     group.userData.canopy = { a: 0, dur: 1.8, afterReach: true, set(e) { const o = Math.min(1, e / 0.25) * (e > 0.85 ? Math.max(0, (1 - e) / 0.15) : 1); lid.rotation.z = -2.7 * o; fl.visible = e > 0.3 && e < 0.82; } }; // Play: the lid flipped open, the wheel struck, the flame
-    own(new THREE.CylinderGeometry(0.0022, 0.0022, H * 0.14, 10).translate(W / 2 + 0.0012, bh, cz), steel); // the hinge on the side
-    own(new THREE.BoxGeometry(W * 0.7, bh * 0.45, 0.0006).translate(0, bh * 0.5, 0.0003), col); return; } // an inlaid panel in the product colour
+    return; }
   const glass = (c, o = 0.45) => new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.1, clearcoat: 1, transparent: true, opacity: o, depthWrite: false }), liq = new THREE.MeshStandardMaterial({ color: 0xc98a3a, roughness: 0.2, transparent: true, opacity: 0.85 });
   if (st === 'pod') { // a pod vape: a flat stadium body, a metal band, a tinted pod with its juice window and coil, a duckbill mouthpiece; the light and the charge port
     const bh = H * 0.66, ph = H * 0.24, mh = H - bh - ph, sec = (w, d, h, y, m, seg = 5) => own(new RoundedBoxGeometry(w, h, d, seg, Math.min(d * 0.49, w * 0.49)).translate(0, y + h / 2, cz), m);
@@ -810,15 +788,8 @@ function toolGeo(group, W, D, H) {
     own(new THREE.CylinderGeometry(0.004 * k, 0.004 * k, 0.002, 14).rotateX(Math.PI / 2).translate(0, 0.074 * k, cz + 0.042 * k), glowM(0xffffff, 0.9)); // the work light over the battery
     group.userData.canopy = { a: 0, dur: 2.2, set(e) { ch.rotation.z = -e * 60; } }; // Play: the trigger pulled, the chuck and bit spin
     turn(0); return; }
-  if (st === 'driver') { const r = L.hw / 2;
-    own(new THREE.CylinderGeometry(r * 0.82, r, hl, 6).translate(0, hl / 2, cz), grip); own(new THREE.SphereGeometry(r, 18, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).scale(1, 0.4, 1).translate(0, 0.002, cz), grip); // a hex-fluted handle, a domed end
-    own(new THREE.CylinderGeometry(r * 0.55, r * 0.82, 0.014, 18).translate(0, hl + 0.007, cz), dark); // the ferrule
-    own(new THREE.CylinderGeometry(0.0032, 0.0032, H - hl - 0.022, 12).translate(0, hl + 0.014 + (H - hl - 0.022) / 2, cz), steel); own(new THREE.BoxGeometry(0.006, 0.008, 0.0012).translate(0, H - 0.004, cz), steel); return; } // the shaft, the flat tip
-  if (st === 'hammer') { own(new RoundedBoxGeometry(L.hd, H - 0.02, L.hw * 0.8, 3, 0.008).translate(0, (H - 0.02) / 2, cz), grip); // the handle up into the head
-    const hy = H - 0.015; own(new THREE.CylinderGeometry(0.014, 0.0125, W * 0.45, 20).rotateZ(Math.PI / 2).translate(W * 0.225, hy, cz), steel); own(new THREE.CylinderGeometry(0.0145, 0.0145, 0.004, 20).rotateZ(Math.PI / 2).translate(W * 0.45, hy, cz), steel); // the neck and the striking face on +x
-    own(new RoundedBoxGeometry(0.03, 0.032, 0.03, 2, 0.004).translate(0, hy, cz), steel); // the eye round the handle
-    const c = new THREE.Shape(); c.moveTo(0, 0.012); c.quadraticCurveTo(-W * 0.3, 0.02, -W * 0.55, -0.025); c.lineTo(-W * 0.52, -0.03); c.quadraticCurveTo(-W * 0.3, -0.005, 0, -0.012); c.closePath();
-    for (const z of [-0.006, 0.006]) own(new THREE.ExtrudeGeometry(c, { depth: 0.005, bevelEnabled: false }).translate(0, hy, cz + z - 0.0025), steel); turn(-Math.PI / 2); return; } // the split claw curving down; then the whole head turned so the striking face looks where the person looks (+z), the claw back toward them
+  if (st === 'driver') return driverGeo(own, L, H, cz);
+  if (st === 'hammer') { hammerGeo(own, L, W, H, cz); turn(-Math.PI / 2); return; } // turned so the striking face looks where the person looks (+z), the claw back toward them
   if (st === 'saw') { own(new RoundedBoxGeometry(L.hd, hl, L.hw * 0.8, 3, 0.008).translate(0, hl / 2, cz), grip); // the grip bar in the fist
     own(new RoundedBoxGeometry(0.09, 0.024, L.hw * 0.8, 3, 0.008).translate(0.028, hl + 0.012, cz), grip); // the bridge over the fist into the blade
     own(new THREE.SphereGeometry(0.014, 16, 10).scale(1.3, 0.8, 0.9).translate(0.006, -0.002, cz), grip); // the heel knob under the little finger
@@ -830,11 +801,8 @@ function toolGeo(group, W, D, H) {
     own(new RoundedBoxGeometry(0.02, hl - 0.02, L.hw * 0.8, 3, 0.007).translate(0.07, 0.01 + (hl - 0.02) / 2, cz), grip); own(new RoundedBoxGeometry(0.075, 0.018, L.hw * 0.8, 3, 0.007).translate(0.035, 0.009, cz), grip); // the closed handle: the front horn and the lower bar round the finger hole
     for (const [x, y] of [[0.03, hl + 0.012], [0.062, hl + 0.012]]) for (const sz of [-1, 1]) own(new THREE.CylinderGeometry(0.0055, 0.0055, 0.002, 18).rotateX(Math.PI / 2).translate(x, y, cz + sz * (L.hw * 0.4 + 0.0008)), new THREE.MeshStandardMaterial({ color: 0xc9a227, roughness: 0.3, metalness: 0.9 })); // the brass screws through the handle and the blade
     return; }
-  if (st === 'nipper') { for (const s of [-1, 1]) { own(new RoundedBoxGeometry(0.012, hl, L.hd * 0.9, 2, 0.005).rotateZ(-s * 0.08).translate(s * 0.008, hl / 2, cz), grip); // the two dipped handles, side by side in the fist
-      own(new RoundedBoxGeometry(0.008, H - hl - 0.01, 0.01, 2, 0.002).rotateZ(s * 0.06).translate(s * 0.004, hl + (H - hl) / 2 - 0.004, cz), steel); } // the jaws
-    own(new THREE.CylinderGeometry(0.009, 0.009, 0.014, 18).rotateX(Math.PI / 2).translate(0, hl + 0.018, cz), steel); return; } // the joint
-  if (st === 'sand') { own(new RoundedBoxGeometry(W, H * 0.85, D, 4, Math.min(W, D, H) * 0.25).translate(0, H * 0.85 / 2 + H * 0.15, cz), grip); // a foam block with its paper face down
-    own(new RoundedBoxGeometry(W * 0.99, H * 0.16, D * 0.99, 2, 0.002).translate(0, H * 0.08, cz), new THREE.MeshStandardMaterial({ color: 0xb08a5a, roughness: 0.95 })); return; }
+  if (st === 'nipper') return nipperGeo(own, L, H, cz);
+  if (st === 'sand') return sandGeo(own, W, D, H, cz);
   { const r = L.hw / 2; own(new THREE.CylinderGeometry(r, r * 0.92, hl, 28).translate(0, hl / 2, cz), grip); // a grinder: the motor body in the fist
     own(new THREE.CylinderGeometry(r * 0.7, r * 0.6, 0.02, 24).translate(0, -0.01, cz), dark); // the tail
     { const cab = new THREE.CatmullRomCurve3([new V3(0, -0.02, cz), new V3(0, -0.06, cz), new V3(0.01, -0.12, cz + 0.02), new V3(0.03, -0.22, cz + 0.05)]); own(new THREE.TubeGeometry(cab, 20, 0.004, 8), dark); own(new THREE.CylinderGeometry(0.0055, 0.008, 0.045, 14).translate(0, -0.042, cz), dark); } // the cable off it, in its strain relief
@@ -1093,11 +1061,12 @@ function fishrodGeo(group, W, D, H) {
     own(new THREE.CylinderGeometry(0.0045, 0.0045, 0.02, 12).rotateZ(Math.PI / 2).translate(0.026, ry - 0.004, rz), dark); /* the crank shaft out of the left side */
     const a = 1.2, Lc = 0.052, sx = 0.037, d = new V3(0, Math.sin(a), -Math.cos(a)), y0 = ry - 0.004;
     own(new RoundedBoxGeometry(0.005, Lc + 0.008, 0.009, 2, 0.002).rotateX(a - Math.PI / 2).translate(sx, y0 + d.y * Lc / 2, rz + d.z * Lc / 2), dark); /* the crank arm */
-    const kc = new V3(sx + 0.012, y0 + d.y * Lc, rz + d.z * Lc);
+    const KL = 0.062, KR = 0.0082, kc = new V3(sx + 0.0065 + KL / 2, y0 + d.y * Lc, rz + d.z * Lc);
     own(new THREE.CylinderGeometry(0.0022, 0.0022, 0.008, 8).rotateZ(Math.PI / 2).translate(sx + 0.003, kc.y, kc.z), steel); /* the knob's pin */
-    own(new THREE.CapsuleGeometry(0.0072, 0.012, 6, 14).rotateZ(Math.PI / 2).translate(kc.x, kc.y, kc.z), mats.foam); /* the knob the left hand turns */
+    own(new THREE.LatheGeometry([[0, 0], [0.72, 0], [0.92, 0.02], [1, 0.06], [0.94, 0.2], [1.06, 0.5], [0.94, 0.8], [1, 0.94], [0.92, 0.98], [0.72, 1], [0, 1]].map(([r, t]) => new THREE.Vector2(r * KR, (t - 0.5) * KL)), 24).rotateZ(-Math.PI / 2).translate(kc.x, kc.y, kc.z), mats.foam); /* a long barrel handle, a whole hand wide, all four fingers round it */
+    for (const u of [-1, 1]) own(new THREE.CylinderGeometry(KR * 0.99, KR * 0.99, 0.0016, 24).rotateZ(Math.PI / 2).translate(kc.x + u * KL * 0.44, kc.y, kc.z), dark); /* a ring near each end */
     for (let i = n0; i < group.children.length; i++) { const m = group.children[i]; if (m.geometry) m.geometry.translate(-piv.x, -piv.y, -piv.z).scale(RK, RK, RK).translate(piv.x, piv.y, piv.z); }
-    group.userData.knob = { c: kc.clone().sub(piv).multiplyScalar(RK).add(piv), ax: new V3(1, 0, 0), r: 0.0072 * RK }; }
+    group.userData.knob = { c: kc.clone().sub(piv).multiplyScalar(RK).add(piv), ax: new V3(1, 0, 0), r: KR * RK, half: KL / 2 * RK }; }
   own(new THREE.CylinderGeometry(0.0115, 0.0105, 0.15, 16).translate(0, 0.345, cz), cork); // the fore grip, in the fist
   const L = H - 0.42, sag = Math.min(0.16, L * 0.075), bend = (y) => { const t = Math.max(0, (y - 0.42) / L); return sag * t * t; }; // the blank bows under its own weight toward the reel side (down, as held)
   const bg = new THREE.CylinderGeometry(0.0012, 0.0075, L, 10, 40).translate(0, 0.42 + L / 2, cz), bp = bg.attributes.position; for (let i = 0; i < bp.count; i++) bp.setZ(i, bp.getZ(i) + bend(bp.getY(i))); bg.computeVertexNormals(); own(bg, mats.foam); // the blank, tapering to the tip
@@ -1109,27 +1078,10 @@ DETAIL.fishrod = [];
 NEWK.add('fishrod'); NEWGEO.fishrod = fishrodGeo;
 /* thermometers held in the fist: an infrared forehead thermometer (a pistol grip under a head with the sensor ahead and a backlit screen toward the user, the trigger under the thumb's reach) and a digital stick thermometer (a slim body, a steel tip, a small screen) */
 GRIP_LAYS.thermo = (W, D, H) => S.style === 'stick' ? { hw: W, hd: D, hc: H * 0.35 } : { hw: 0.034, hd: 0.026, hc: H * 0.33 };
-function thermoGeo(group, W, D, H) {
-  const own = meshIn(group), cz = -D / 2, white = Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.4 }), { color: mats.foam.color }), scr = new THREE.MeshStandardMaterial({ color: 0x0f1a14, roughness: 0.2, emissive: 0x3a8f5c, emissiveIntensity: 0.6 }), dark = new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.5 });
-  if (S.style === 'stick') { own(new RoundedBoxGeometry(W, H * 0.82, D, 3, Math.min(W, D) * 0.45).translate(0, H * 0.41, cz), white); own(new THREE.CylinderGeometry(0.0022, 0.0028, H * 0.2, 12).translate(0, H * 0.9, cz), steelM()); own(new THREE.SphereGeometry(0.0022, 10, 8).translate(0, H, cz), steelM()); own(new THREE.BoxGeometry(W * 0.7, H * 0.14, 0.001).translate(0, H * 0.6, -D - 0.0004), scr); own(new THREE.CylinderGeometry(W * 0.18, W * 0.18, 0.002, 16).rotateX(Math.PI / 2).translate(0, H * 0.18, -D - 0.0008), dark); return; } // the body, the probe tip, the screen and the button
-  const gh = H * 0.62; own(new RoundedBoxGeometry(0.03, gh, 0.026, 3, 0.011).translate(0, gh / 2, cz), white); // the grip
-  const hz = cz - 0.016; own(new RoundedBoxGeometry(W, H - gh + 0.01, -hz, 4, 0.016).translate(0, gh + (H - gh) / 2 - 0.005, hz / 2), white); // the head over it, out ahead of the grip, clear of the hand behind
-  own(new THREE.CylinderGeometry(0.009, 0.012, 0.012, 20).rotateX(Math.PI / 2).translate(0, gh + (H - gh) / 2, 0.004), dark); // the sensor ahead, away from the user
-  own(new THREE.BoxGeometry(W * 0.6, (H - gh) * 0.55, 0.002).translate(0, gh + (H - gh) / 2, hz - 0.0006), scr); // the screen toward the user
-  own(new RoundedBoxGeometry(0.012, 0.022, 0.01, 2, 0.004).translate(0, gh - 0.02, cz + 0.016), dark); // the trigger, on the grip's front
-}
 DETAIL.thermo = [];
 NEWK.add('thermo'); NEWGEO.thermo = thermoGeo;
 /* small gadgets held between the fingers: a car key fob (a rounded body with lock, unlock and boot buttons, a key ring), a USB flash drive (a body with its metal plug and a lanyard hole) and a tracker tag (a round puck with a key-ring tab) */
 GRIP_LAYS.gadget = (W, D, H) => ({ hw: W, hd: D, hc: H * 0.4 });
-function gadgetGeo(group, W, D, H) {
-  const own = meshIn(group), cz = -D / 2, st = S.style || 'fob', body = Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.35 }), { color: mats.foam.color }), dark = new THREE.MeshStandardMaterial({ color: 0x232427, roughness: 0.5 }), steel = steelM();
-  if (st === 'usb') { const bh = H * 0.7; own(new RoundedBoxGeometry(W, bh, D, 3, Math.min(W, D) * 0.4).translate(0, bh / 2, cz), body); own(new THREE.BoxGeometry(W * 0.75, H - bh + 0.001, D * 0.5).translate(0, bh + (H - bh) / 2 - 0.0005, cz), steel); own(new THREE.TorusGeometry(0.0025, 0.0008, 6, 14).translate(0, 0.002, cz), dark); return; } // the body, the plug, the lanyard hole
-  if (st === 'tag') { const r = W / 2; own(new THREE.CylinderGeometry(r, r, D, 40).rotateX(Math.PI / 2).translate(0, r, cz), body); own(new THREE.CylinderGeometry(r * 0.75, r * 0.75, 0.001, 40).rotateX(Math.PI / 2).translate(0, r, 0.0004), new THREE.MeshStandardMaterial({ color: 0xf4f4f2, roughness: 0.3 })); own(new THREE.TorusGeometry(0.004, 0.0012, 8, 16).translate(0, 2 * r + 0.002, cz), steel); return; } // the puck, its face, the ring tab
-  const bh = H * 0.8; own(new RoundedBoxGeometry(W, bh, D, 4, Math.min(W, D) * 0.45).translate(0, bh / 2, cz), body); // the fob
-  for (let i = 0; i < 3; i++) own(new THREE.CylinderGeometry(W * 0.16, W * 0.16, 0.002, 20).rotateX(Math.PI / 2).translate(0, bh * (0.28 + i * 0.22), 0.0006), dark); // lock, unlock, boot
-  own(new THREE.TorusGeometry(0.007, 0.0012, 8, 20).translate(0, bh + 0.006, cz), steel); // the key ring
-}
 DETAIL.gadget = [];
 NEWK.add('gadget'); NEWGEO.gadget = gadgetGeo;
 function phoneKeyMat(key, r, c) { // a keypad key with its digit printed on it: 1 2 3 on the top row down to * 0 #
@@ -1221,14 +1173,6 @@ NEWK.add('iron'); NEWGEO.iron = ironGeo;
 
 /* a cordless water flosser, held round its body: the clear water tank at the foot, the body with its button, the nozzle angled at the top */
 GRIP_LAYS.flosser = (W, D, H) => ({ hw: W * 0.8, hd: D * 0.8, hc: H * 0.5 });
-function flosserGeo(group, W, D, H) {
-  const own = meshIn(group), cz = -D / 2, th = H * 0.3, nh = H * 0.16, bh = H - th - nh, wh = new THREE.MeshStandardMaterial({ color: 0xf4f4f2, roughness: 0.35 });
-  own(new RoundedBoxGeometry(W, th, D, 4, Math.min(W, D) * 0.3).translate(0, th / 2, cz), new THREE.MeshPhysicalMaterial({ color: 0xcfe4ee, roughness: 0.15, transmission: 0.6, thickness: 0.01 })); // the tank
-  own(new RoundedBoxGeometry(W * 0.86, bh, D * 0.86, 4, Math.min(W, D) * 0.3).translate(0, th + bh / 2 - 0.002, cz), mats.foam); // the body
-  own(new THREE.CylinderGeometry(0.006, 0.006, 0.002, 20).rotateX(Math.PI / 2).translate(0, th + bh * 0.62, cz + D * 0.43), wh); // the button
-  own(new THREE.CylinderGeometry(W * 0.18, W * 0.3, 0.014, 20).translate(0, th + bh + 0.005, cz), wh); // the nozzle collar
-  own(new THREE.CylinderGeometry(0.0022, 0.0035, nh, 12).rotateX(-0.35).translate(0, th + bh + nh / 2 + 0.008, cz - Math.sin(0.35) * nh / 2), wh); // the nozzle, bent toward the mouth
-}
 DETAIL.flosser = [MAT_ROW];
 /* briefcases carried by the top handle, hanging from the hand: a hard attaché case (a boxy shell, the lid seam round it, metal edge trim, two latches) and a
    structured leather briefcase (soft corners, a zip along the top, a front pocket). The handle's grip bar sits where the fingers hook */
@@ -1258,22 +1202,7 @@ function briefGeo(group, W, D, H) {
       for (let v = 0; v < ps.count; v++) { const y = ps.getY(v), z = ps.getZ(v), t = Math.min(1, Math.max(0, y / H)), w = Math.max(-1, Math.min(1, (z - cz) / (hd * 0.6))); ps.setZ(v, z - w * hd * (1 - topD) * t); }
       ps.needsUpdate = true; g.computeVertexNormals(); g.translate(0, 0, -cz).rotateY(Math.PI).translate(0, 0, cz); } // carried with the flap to the outside
     return; }
-  if (S.style === 'box') own(new RoundedBoxGeometry(W, H, D, 5, Math.min(0.025, D * 0.3)).translate(0, H / 2, cz), mats.foam);
-  else if (hard) { own(new RoundedBoxGeometry(W, H, D, 3, 0.008).translate(0, H / 2, cz), body);
-    own(new THREE.BoxGeometry(W + 0.002, H + 0.002, 0.004).translate(0, H / 2, cz), dark); // the seam where the two shells meet, round the middle of its depth
-    for (const s of [-1, 1]) own(new RoundedBoxGeometry(0.03, 0.02, 0.01, 2, 0.003).translate(s * W * 0.32, H - 0.006, cz + D / 2 + 0.002), gold); } // the two latches on the front at the top
-  else { own(new RoundedBoxGeometry(W, H, D, 5, Math.min(0.03, D * 0.35)).translate(0, H / 2, cz), body);
-    own(new RoundedBoxGeometry(W * 0.8, H * 0.55, 0.01, 3, 0.004).translate(0, H * 0.4, cz + D / 2 + 0.002), body); // the front pocket
-    own(new THREE.BoxGeometry(W * 0.86, 0.003, 0.006).translate(0, H - 0.0005, cz), gold); } // the zip
-  if (S.style === 'box') { // a top-handle box bag: a rigid rounded box, a flap over the front with a turn-lock, one arched handle
-    const dropB = bagDrop() * (S.scale || 1), gyB = H + dropB, a = W * 0.3, gl = Math.min(0.1, W * 0.32);
-    own(new THREE.BoxGeometry(W * 0.98, H * 0.42, 0.006).translate(0, H * 0.79, cz + D / 2 + 0.002), body); own(new THREE.CylinderGeometry(0.011, 0.011, 0.006, 20).rotateX(Math.PI / 2).translate(0, H * 0.58, cz + D / 2 + 0.006), gold); // the flap, its turn-lock
-    const pts = [new V3(-a, H - 0.004, cz), new V3(-a * 0.92, H + dropB * 0.75, cz), new V3(-gl / 2, gyB, cz), new V3(gl / 2, gyB, cz), new V3(a * 0.92, H + dropB * 0.75, cz), new V3(a, H - 0.004, cz)];
-    own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.008, 10), body); for (const s of [-1, 1]) own(new THREE.TorusGeometry(0.008, 0.0025, 6, 14).translate(s * a, H + 0.004, cz), gold); for (const c of group.children) if (c.userData.own && c.geometry) c.geometry.translate(0, 0, -cz).rotateY(Math.PI).translate(0, 0, cz); return; } // the handle, its rings; then the whole bag turned so its flap faces away from the body
-  const drop = BAG_DROP.brief * (S.scale || 1), gy = H + drop, gl = Math.min(0.12, W * 0.3), r = 0.011, post = gl / 2 + 0.012;
-  own(new THREE.CapsuleGeometry(r, gl, 6, 14).rotateZ(Math.PI / 2).translate(0, gy, cz), body); // the grip bar
-  for (const s of [-1, 1]) { own(new THREE.CylinderGeometry(0.007, 0.007, drop, 12).translate(s * post, H + drop / 2, cz), body); own(new THREE.CylinderGeometry(0.0085, 0.0085, 0.008, 14).translate(s * post, H + 0.003, cz), gold); } // its posts and their fittings
-  own(new THREE.CapsuleGeometry(0.0075, 2 * post, 4, 10).rotateZ(Math.PI / 2).translate(0, gy, cz), body); // the bar carried out over the posts
+  briefBodyGeo(group, W, D, H, body);
 }
 DETAIL.brief = [MAT_ROW];
 NEWK.add('brief'); NEWGEO.brief = briefGeo;
@@ -1309,7 +1238,7 @@ NEWK.add('dglass'); NEWGEO.dglass = dglassGeo;
 NEWK.add('ktool'); NEWGEO.ktool = ktoolGeo;
 /* a roll of tape on the desk: a paper core, the tape wound round it (clear, coloured washi, or brown packing), its free end lifted a little */
 function troll2Geo(group, W, D, H) {
-  const own = meshIn(group), R = W / 2, w = H, ri = Math.min(R * 0.66, R - 0.006), kind = S.style, cz = -D / 2;
+  const own = meshIn(group), R = W / 2, w = H, ri = W > 0.09 ? Math.min(0.0381, R - 0.006) : Math.min(R * 0.66, R - 0.006), kind = S.style, cz = -D / 2;
   const tape = kind === 'pack' ? new THREE.MeshStandardMaterial({ color: 0xb98a4e, roughness: 0.35, transparent: true, opacity: 0.92 }) : kind === 'washi' ? new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.8 }) : new THREE.MeshStandardMaterial({ color: 0xe9eef0, roughness: 0.15, transparent: true, opacity: 0.6 });
   const ring = (r0, r1, m) => own(new THREE.LatheGeometry([new THREE.Vector2(r0, 0), new THREE.Vector2(r1, 0), new THREE.Vector2(r1, w), new THREE.Vector2(r0, w), new THREE.Vector2(r0, 0)], 48).translate(0, 0, cz), m);
   ring(ri - 0.003, ri, new THREE.MeshStandardMaterial({ color: 0xc9b38d, roughness: 0.9 })); ring(ri, R, tape); // the core, the tape
@@ -1318,18 +1247,12 @@ function troll2Geo(group, W, D, H) {
 }
 DETAIL.troll2 = [MAT_ROW];
 /* glue: a liquid-glue bottle with a sponge tip, a glue stick with its twist base and cap, or a wood-glue bottle with a nozzle */
-function glueGeo(group, W, D, H) {
-  const own = meshIn(group), cz = -D / 2, R = W / 2, k = S.style, white = new THREE.MeshStandardMaterial({ color: 0xf3f2ee, roughness: 0.5 });
-  if (k === 'stick') { own(new THREE.CylinderGeometry(R, R, H * 0.72, 32).translate(0, H * 0.36, cz), white); own(new THREE.CylinderGeometry(R * 1.02, R * 1.02, H * 0.28, 32).translate(0, H * 0.86, cz), mats.foam); own(new THREE.CylinderGeometry(R * 0.96, R * 0.96, H * 0.06, 32).translate(0, H * 0.03, cz), mats.foam); own(new THREE.BoxGeometry(R * 1.2, H * 0.3, 0.001).translate(0, H * 0.4, cz + R + 0.0003), new THREE.MeshStandardMaterial({ color: 0x2d6fb5, roughness: 0.5 })); } // tube, cap, twist base, label
-  else if (k === 'wood') { const bh = H * 0.72; own(new RoundedBoxGeometry(W, bh, D, 3, Math.min(W, D) * 0.3).translate(0, bh / 2, cz), white); own(new THREE.CylinderGeometry(R * 0.4, R * 0.5, H * 0.1, 20).translate(0, bh + H * 0.05, cz), mats.foam); own(new THREE.CylinderGeometry(0.003, R * 0.25, H * 0.18, 16).translate(0, bh + H * 0.19, cz), mats.foam); own(new THREE.BoxGeometry(W * 0.8, bh * 0.45, 0.001).translate(0, bh * 0.45, cz + D / 2 + 0.0003), new THREE.MeshStandardMaterial({ color: 0xc8a050, roughness: 0.6 })); } // squeeze bottle, cap, nozzle, label
-  else { const bh = H * 0.7; own(new THREE.CylinderGeometry(R * 0.92, R, bh, 32).translate(0, bh / 2, cz), new THREE.MeshStandardMaterial({ color: 0xeef3f6, roughness: 0.15, transparent: true, opacity: 0.85 })); own(new THREE.CylinderGeometry(R * 0.6, R * 0.92, H * 0.12, 32).translate(0, bh + H * 0.06, cz), mats.foam); own(new THREE.CylinderGeometry(R * 0.5, R * 0.6, H * 0.18, 24).translate(0, bh + H * 0.21, cz), new THREE.MeshStandardMaterial({ color: 0xe8d9a8, roughness: 0.95 })); } // bottle, collar, sponge tip
-}
 DETAIL.glue = [MAT_ROW];
 /* a ruler flat on the desk: clear acrylic with printed millimetre marks, or a square (grid) ruler */
 function rulerGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, acr = new THREE.MeshStandardMaterial({ color: 0xeaf3f5, roughness: 0.08, transparent: true, opacity: 0.4 }), ink = new THREE.MeshBasicMaterial({ color: 0x1e1e1e }), sq = S.style === 'sq';
   own(new RoundedBoxGeometry(W, H, D, 2, Math.min(H / 2, 0.003)).translate(0, H / 2, cz), acr);
-  const L = W - 0.01, n = Math.round(L * 1000); const geos = [];
+  const L = sq ? W - 0.01 : Math.max(0.02, Math.floor((W - 0.01) / 0.05 + 1e-6) * 0.05), n = Math.round(L * 1000); const geos = [];
   for (let i = 0; i <= n; i++) { const l = i % 10 === 0 ? 0.008 : i % 5 === 0 ? 0.006 : 0.004; geos.push(new THREE.PlaneGeometry(0.0003, l).rotateX(-Math.PI / 2).translate(-L / 2 + i / 1000, H + 0.0002, -l / 2 - 0.001)); }
   own(new THREE.BoxGeometry(W, H * 1.02, 0.003).translate(0, H / 2, -D + 0.0015), mats.foam); // a coloured edge strip
   if (sq) for (let j = 1; j * 0.01 < D - 0.005; j++) { geos.push(new THREE.PlaneGeometry(L, 0.0003).rotateX(-Math.PI / 2).translate(0, H + 0.0002, -j * 0.01)); } // the grid
@@ -1338,12 +1261,6 @@ function rulerGeo(group, W, D, H) {
 }
 DETAIL.ruler = [MAT_ROW];
 /* a tape measure: a rounded case with the belt clip, the yellow blade out a little with its hook, the lock button on top */
-function tmeasGeo(group, W, D, H) {
-  const own = meshIn(group), cz = -D / 2, dark = new THREE.MeshStandardMaterial({ color: 0x26282b, roughness: 0.7 });
-  own(new RoundedBoxGeometry(W, H, D, 4, Math.min(W, H) * 0.3).translate(0, H / 2, cz), mats.foam); own(new THREE.CylinderGeometry(H * 0.32, H * 0.32, W + 0.002, 32).rotateZ(Math.PI / 2).translate(0, H * 0.5, cz), dark); // the case, its round side caps
-  own(new THREE.BoxGeometry(0.019, 0.0015, 0.03).translate(0, 0.008, cz - D / 2 - 0.015), new THREE.MeshStandardMaterial({ color: 0xf2c81f, roughness: 0.4 })); own(new THREE.BoxGeometry(0.02, 0.008, 0.0015).translate(0, 0.011, cz - D / 2 - 0.03), mats.metal || dark); // the blade out the front, its hook
-  own(new RoundedBoxGeometry(0.014, 0.008, 0.02, 2, 0.003).translate(0, H + 0.002, cz - D * 0.25), dark); own(new THREE.BoxGeometry(0.02, H * 0.6, 0.002).translate(0, H * 0.5, cz + D / 2 + 0.002), mats.metal || dark); // lock, belt clip
-}
 DETAIL.tmeas = [MAT_ROW];
 /* balls, one family: a football (black pentagons), a basketball (black seams), a tennis ball (felt, its white seam), a shuttlecock (cork and a
    feather skirt), a golf ball (dimples), a ping-pong ball, a bowling ball (three finger holes). Patterns are painted once onto a sphere map:
@@ -1499,7 +1416,6 @@ function hstickGeo(group, W, D, H) { // held low in both hands like a player rea
   const pk = K.clone().addScaledVector(uh, bl * 0.55).addScaledVector(n, 0.07); own(new THREE.CylinderGeometry(0.038, 0.038, 0.025, 28).translate(pk.x, 0.0125, pk.z), new THREE.MeshStandardMaterial({ color: 0x111214, roughness: 0.6 })); // the puck on the forehand
   group.userData.grip = { p: top.clone().addScaledVector(u, 0.05), ax: u, r: 0.014, two: 0.55 * L, topL: true }; // a right shot: the left hand on the knob by the left hip, the right hand 40% down the shaft
 }
-function puckGeo(group, W, D, H) { meshIn(group)(new THREE.CylinderGeometry(W / 2, W / 2, H, 32).translate(0, H / 2, -D / 2), new THREE.MeshStandardMaterial({ color: 0x111214, roughness: 0.6 })); }
 /* an ice rink (60 x 30 m, corners 8.5 m): the ice, its boards, red centre and goal lines, blue lines, face-off circles and a goal at each end */
 function rinkGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, R = Math.min(8.5, W / 4, D / 3), sh = (inset) => { const s = new THREE.Shape(), a = W / 2 - inset, b = D / 2 - inset, r = R - inset; s.moveTo(-a + r, -b); s.lineTo(a - r, -b); s.absarc(a - r, -b + r, r, -Math.PI / 2, 0); s.lineTo(a, b - r); s.absarc(a - r, b - r, r, 0, Math.PI / 2); s.lineTo(-a + r, b); s.absarc(-a + r, b - r, r, Math.PI / 2, Math.PI); s.lineTo(-a, -b + r); s.absarc(-a + r, -b + r, r, Math.PI, Math.PI * 1.5); return s; };

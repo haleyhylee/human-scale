@@ -66,7 +66,7 @@ function shoePair(own, x, y, z, m) { // a pair of trainers, toes toward you
     o(new THREE.CylinderGeometry(0.032, 0.036, 0.05, 16).translate(0, 0.075, -0.07), m); } // the collar, at the heel
 }
 function shoecabGeo(group, W, D, H) {
-  const own = meshIn(group); own.group = group; const st = dv('scstyle') || 'tall', open = st === 'open', t = 0.018, M = gMats(), wood = dv('scmat') === 'wood' ? TOP_MAT.wood : mats.foam;
+  const own = meshIn(group); own.group = group; const st = dv('scstyle') || 'tall', open = st === 'open', t = 0.018, M = gMats(), wood = dv('mat') === 'wood' ? TOP_MAT.wood : mats.foam;
   const shoeM = [new THREE.MeshStandardMaterial({ color: 0x2f3a4c, roughness: 0.8 }), new THREE.MeshStandardMaterial({ color: 0x9a6b45, roughness: 0.7 }), new THREE.MeshStandardMaterial({ color: 0xd8d6d0, roughness: 0.8 }), new THREE.MeshStandardMaterial({ color: 0x3d3d3f, roughness: 0.6 })];
   const ys = SHOE_SHELVES(H, open), pick = dv('scshelf') || 'low', pi = pick === 'top' ? ys.length - 1 : pick === 'mid' ? Math.floor((ys.length - 1) / 2) : 0;
   if (open) { // two side panels, the shelves on them (slatted, tilted a little toward you), a back rail
@@ -77,12 +77,8 @@ function shoecabGeo(group, W, D, H) {
     const n = Math.max(1, Math.floor((W - 0.04) / 0.25)), x = -W / 2 + 0.02 + (Math.max(0, Math.ceil(n / 2) - 1) + 0.5) * ((W - 0.04) / n); // the pair nearest the middle, on the shelf picked
     group.userData.ctrlPt = new V3(x + 0.05, ys[pi] + 0.012 + 0.08, -D / 2 + 0.1); // the heel of the right shoe, picked up by its collar
     return; }
-  own(new RoundedBoxGeometry(W, H - 0.08, D, 3, 0.006).translate(0, 0.08 + (H - 0.08) / 2, -D / 2), wood); // the carcass, up on a plinth set back
-  own(new THREE.BoxGeometry(W - 0.04, 0.08, D - 0.05).translate(0, 0.04, -D / 2 - 0.02), M.dark);
-  const nd = W > 0.7 ? 2 : 1, dw = (W - 0.006 * (nd + 1)) / nd, dh = H - 0.08 - 0.008, hy = clamp(S.ctrl / 1000, 0.15, H - 0.05);
-  for (let i = 0; i < nd; i++) { const x = -W / 2 + 0.006 + dw / 2 + i * (dw + 0.006); own(new RoundedBoxGeometry(dw, dh, 0.004, 2, 0.002).translate(x, 0.084 + dh / 2, 0.002), mats.trim); } // the door fronts
+  const nd = W > 0.7 ? 2 : 1, hy = clamp(S.ctrl / 1000, 0.15, H - 0.05); shoecabDoors(own, W, D, H, wood, M, hy);
   if (st === 'low') { own(new RoundedBoxGeometry(W + 0.02, 0.025, D + 0.015, 2, 0.006).translate(0, H + 0.0125, -D / 2 + 0.005), TOP_MAT.wood); } // a wooden top for keys and post
-  for (let i = 0; i < nd; i++) { const x = nd === 2 ? (i ? 0.035 : -0.035) : W / 2 - 0.045; own(new RoundedBoxGeometry(0.014, 0.16, 0.018, 2, 0.006).translate(x, hy, 0.016), M.steel); } // the bar handles, by the meeting edges
   group.userData.ctrlPt = new V3(nd === 2 ? 0.035 : W / 2 - 0.045, hy, 0.026);
 }
 /* an entry bench (현관 벤치): a padded seat on a low frame, a shelf for shoes beneath; its seat's front at z 0 (the chair frame) */
@@ -100,9 +96,7 @@ function entryBenchGeo(group, W, D, H) {
 /* a baby bath: an oval tub with a sloped back to lean the baby on, on the floor or on a folding stand; reached into, at its middle */
 function babybathGeo(group, W, D, H) {
   const own = meshIn(group); own.group = group; const stand = (S.style || 'floor') === 'stand', th = stand ? 0.24 : H, y0 = stand ? H - th : 0, cz = -D / 2, M = gMats();
-  const prof = [[0, 0], [0.82, 0], [0.92, 0.12], [1, 0.97], [1.03, 1], [0.99, 1], [0.95, 0.92], [0.86, 0.1], [0.78, 0.03], [0, 0.03]].map(([r, y]) => new THREE.Vector2(r, y * th));
-  own(new THREE.LatheGeometry(prof, 64).scale(W / 2, 1, D / 2).translate(0, y0, cz), mats.foam); // the tub, oval
-  own(new THREE.CylinderGeometry(0.012, 0.012, 0.006, 20).translate(W * 0.3, y0 + th * 0.03 + 0.003, cz), M.dark); // the plug, in the tub's floor
+  babyTub(own, W, D, th, y0, cz, M);
   if (stand) { const X = kit(group, M.steel), hw = W * 0.38, hd = D * 0.36;
     for (const sx of [-1, 1]) { X.rod(new V3(sx * hw, 0.01, cz - hd), new V3(sx * hw, y0 + 0.02, cz + hd), 0.011); X.rod(new V3(sx * hw, 0.01, cz + hd), new V3(sx * hw, y0 + 0.02, cz - hd), 0.011); // the crossed legs
       X.rod(new V3(sx * hw, y0 + 0.02, cz - hd), new V3(sx * hw, y0 + 0.02, cz + hd), 0.01); }
@@ -159,16 +153,7 @@ function busbellGeo(group, W, D, H) {
 /* a box of tissues (a flat one, or a cube), a tissue standing up out of its slot; pulled out by its top */
 function tissueGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, cube = (S.style || 'flat') === 'cube', sw = cube ? W * 0.5 : W * 0.55, sd = cube ? D * 0.5 : D * 0.22;
-  const sh = new THREE.Shape(); sh.moveTo(-W / 2, -D / 2); sh.lineTo(W / 2, -D / 2); sh.lineTo(W / 2, D / 2); sh.lineTo(-W / 2, D / 2); sh.lineTo(-W / 2, -D / 2);
-  const hole = new THREE.Path(); if (cube) hole.absellipse(0, 0, sw / 2, sd / 2, 0, Math.PI * 2, true); else hole.absellipse(0, 0, sw / 2, sd / 2, 0, Math.PI * 2, true); sh.holes.push(hole);
-  own(new THREE.BoxGeometry(W, H - 0.002, D).translate(0, (H - 0.002) / 2, cz), mats.foam); // the box
-  own(new THREE.ShapeGeometry(sh, 32).rotateX(-Math.PI / 2).translate(0, H, cz), mats.trim); // its top, the slot in it
-  own(new THREE.ShapeGeometry((() => { const e = new THREE.Shape(); e.absellipse(0, 0, sw / 2, sd / 2, 0, Math.PI * 2, false); return e; })(), 32).rotateX(-Math.PI / 2).translate(0, H - 0.001, cz), new THREE.MeshStandardMaterial({ color: 0xd9d6cf, roughness: 0.9 })); // the film in the slot
-  const tw = cube ? 0.12 : 0.14, nx = 10, ny = 6, pos = [], idx = []; // the tissue: soft, pinched in the middle, fanning out at the top
-  for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const u = i / nx - 0.5, v = j / ny, w = tw * (0.25 + 0.75 * v); pos.push(u * w, H + v * 0.085, cz + 0.012 * Math.sin(u * Math.PI * 3) * v + 0.006 * Math.sin(v * 3)); }
-  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i; idx.push(a, a + 1, a + nx + 1, a + 1, a + nx + 2, a + nx + 1); }
-  const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); tg.setIndex(idx); tg.computeVertexNormals();
-  own(tg, new THREE.MeshStandardMaterial({ color: 0xfbfbf8, roughness: 0.95, side: THREE.DoubleSide }));
+  tissueBox(own, group, W, D, H, cube, sw, sd, cz);
   pinchAt(group, new V3(0, H + 0.066, cz + 0.004), 0.004); // the sheet standing up out of the box, taken by its middle
 }
 /* a roll of toilet paper: on its own, or on a holder on the wall (an arm under a hood); the hand takes the hanging end */
@@ -212,7 +197,7 @@ function remoteGeo(group, W, D, H) {
   group.userData.ctrlPt = new V3(0, H * 0.46, 0.004);
 }
 Object.assign(NEWGEO, { shoecab: shoecabGeo, babybath: babybathGeo, changer: changerGeo, strap: strapGeo, busbell: busbellGeo, tissue: tissueGeo, troll: trollGeo, remote: remoteGeo });
-DETAIL.shoecab = [{ k: 'scstyle', ko: '형태', en: 'Kind', opts: [['tall', '키큰 도어형', 'Tall, doors'], ['low', '낮은 도어형', 'Low, doors'], ['open', '오픈 선반', 'Open rack']], def: 'tall', apply: true }, { k: 'scshelf', ko: '꺼내는 칸', en: 'Shelf reached', opts: [['low', '맨 아래', 'Bottom'], ['mid', '가운데', 'Middle'], ['top', '맨 위', 'Top']], def: 'low', show: () => dv('scstyle') === 'open' }, { k: 'scmat', ko: '재질', en: 'Material', opts: [['plain', '제품 색', 'Product colour'], ['wood', '나무', 'Wood']], def: 'plain' }];
+DETAIL.shoecab = [{ k: 'scstyle', ko: '형태', en: 'Kind', opts: [['tall', '키큰 도어형', 'Tall, doors'], ['low', '낮은 도어형', 'Low, doors'], ['open', '오픈 선반', 'Open rack']], def: 'tall', apply: true }, { k: 'scshelf', ko: '꺼내는 칸', en: 'Shelf reached', opts: [['low', '맨 아래', 'Bottom'], ['mid', '가운데', 'Middle'], ['top', '맨 위', 'Top']], def: 'low', show: () => dv('scstyle') === 'open' }, MAT_ROW];
 DETAIL.remote = [];
 
 /* ---------- a second person to compare with: the same scene worked out for them (at rest and in use), drawn see-through over the first ---------- */

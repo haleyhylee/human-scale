@@ -70,16 +70,6 @@ function pbayGeo(group, W, D, H) { // a parking bay painted on asphalt: side lin
 }
 NEWK.add('pbay'); NEWGEO.pbay = pbayGeo; DETAIL.pbay = [];
 
-function npconeGeo(group, W, D, H) { // a no-parking rubber cone: a square weighted rubber base, the cone with two reflective bands, a plaque on its top reading 'no parking'
-  const own = meshIn(group), m = mats.foam, cz = -D / 2, bh = 0.04, ph = 0.16;
-  own(new RoundedBoxGeometry(W, bh, D, 3, 0.02).translate(0, bh / 2, cz), new THREE.MeshStandardMaterial({ color: 0x2a2b2d, roughness: 0.95 })); // the rubber base
-  const ch = H - bh - ph + 0.03; own(new THREE.CylinderGeometry(0.03, W * 0.36, ch, 40).translate(0, bh + ch / 2, cz), m); // the cone
-  for (const f of [0.35, 0.65]) { const r0 = W * 0.36 + (0.03 - W * 0.36) * (f - 0.06), r1 = W * 0.36 + (0.03 - W * 0.36) * (f + 0.06); own(new THREE.CylinderGeometry(r1 + 0.002, r0 + 0.002, ch * 0.12, 40, 1, true).translate(0, bh + ch * f, cz), new THREE.MeshStandardMaterial({ color: 0xf4f4f0, roughness: 0.35, metalness: 0.2 })); } // the reflective bands
-  const tex = texOnce('abNoPark', 512, 256, (c, w, h) => { c.fillStyle = '#fff'; c.fillRect(0, 0, w, h); c.strokeStyle = '#d02a22'; c.lineWidth = 16; c.strokeRect(10, 10, w - 20, h - 20); c.fillStyle = '#d02a22'; c.font = 'bold 120px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('주차금지', w / 2, h / 2 + 6); });
-  const py = H - ph / 2, pw = Math.min(0.34, W * 0.9); own(new THREE.BoxGeometry(pw, ph, 0.012).translate(0, py, cz), new THREE.MeshStandardMaterial({ color: 0xffffff })); for (const z of [0.0065, -0.0065]) own(new THREE.PlaneGeometry(pw - 0.01, ph - 0.01).rotateY(z > 0 ? 0 : Math.PI).translate(0, py, cz + z), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 })); // the plaque, both faces
-  own(new THREE.CylinderGeometry(0.03, 0.03, 0.05, 20).translate(0, H - ph - 0.0, cz), m); // its socket in the cone's top
-}
-NEWK.add('npcone'); NEWGEO.npcone = npconeGeo; DETAIL.npcone = [];
 
 function coverGeo(group, W, D, H) { // a road manhole cover (round, cast pattern, in its frame) or a drain grate (slots across a rectangular frame), set flush in asphalt
   const own = meshIn(group), m = mats.foam, grate = S.style === 'drain', fr = new THREE.MeshStandardMaterial({ color: 0x3a3c3f, metalness: 0.5, roughness: 0.6 }), t = Math.max(0.02, H);

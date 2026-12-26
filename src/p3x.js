@@ -235,22 +235,55 @@ function deskmicGeo(group, W, D, H) {
   }
 }
 
-/* a body dryer, after the ones sold for drying off after a shower: a low square step on rubber feet, its top a big round louvred outlet with a rubber foot pad either side,
-   a sloped front strip with a display and touch keys, intake grilles round its sides, a recessed carry grip at the back, its cord; Play blows warm air up round the person */
+function ringLoft(rings, cap = true, base = true, cx = 0) { // a closed skin through rounded-rectangle rings, bottom to top: { a, b } half width and depth, z its centre, r its corner radius, y a height or a function of (x, z)
+  const M = 12, E = 14, pos = [], idx = [], N = 4 * (M + E); let last = null;
+  const ring = (q) => { const at = (c, i) => { const r = Math.min((c % 4) < 2 ? q.rf ?? q.r : q.r, q.a, q.b), t = (c + i / M) * Math.PI / 2, sx = c % 4 === 0 || c % 4 === 3 ? 1 : -1, sz = c % 4 < 2 ? 1 : -1; return [cx + sx * (q.a - r) + Math.cos(t) * r, q.z + sz * (q.b - r) + Math.sin(t) * r]; }, put = (x, z) => pos.push(x, typeof q.y === 'function' ? q.y(x, z) : q.y, z); // rf the front corners' own radius
+    for (let c = 0; c < 4; c++) { for (let i = 0; i <= M; i++) put(...at(c, i)); const a = at(c, M), b = at(c + 1, 0); for (let i = 1; i < E; i++) put(a[0] + (b[0] - a[0]) * i / E, a[1] + (b[1] - a[1]) * i / E); } last = q; };
+  rings.forEach(ring); let n = rings.length;
+  if (cap) { const e = last; for (const f of [0.95, 0.9, 0.85, 0.8, 0.74, 0.68, 0.62, 0.56, 0.5, 0.42, 0.34, 0.26, 0.18, 0.1, 0.04]) { ring({ ...e, a: e.a * f, b: e.b * f, r: e.r * f, rf: e.rf === undefined ? undefined : e.rf * f }); n++; } }
+  for (let i = 0; i < n - 1; i++) for (let j = 0; j < N; j++) { const k = (j + 1) % N, a = i * N + j, b = i * N + k; idx.push(a, a + N, b, b, a + N, b + N); }
+  const fan = (row, up) => { const c = pos.length / 3; let y = 0, z = 0; for (let j = 0; j < N; j++) { y += pos[(row * N + j) * 3 + 1] / N; z += pos[(row * N + j) * 3 + 2] / N; } pos.push(cx, y, z); for (let j = 0; j < N; j++) { const a = row * N + j, b = row * N + ((j + 1) % N); up ? idx.push(a, c, b) : idx.push(a, b, c); } };
+  if (cap) fan(n - 1, true); if (base) fan(0, false);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(Array.from({ length: pos.length / 3 }, (_, i) => [pos[i * 3] * 2, pos[i * 3 + 2] * 2]).flat(), 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+/* body dryers you stand on after the shower, warm air up from the slots between the feet: a ribbed deck with a console swelling up out of its back (Sumsei Air Shower), or one with an upright oval console */
+let BDRY_ICON = null;
+const bdryIcons = () => { if (!BDRY_ICON) { const cv = document.createElement('canvas'); cv.width = 768; cv.height = 192; const x = cv.getContext('2d'); x.strokeStyle = '#7d7b78'; x.lineWidth = 5; x.lineCap = 'round';
+  [128, 384, 640].forEach((cx, i) => { x.beginPath(); x.arc(cx, 96, 58, 0, 7); x.stroke(); x.beginPath();
+    if (i === 0) for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2; x.moveTo(cx, 96); x.quadraticCurveTo(cx + Math.cos(a) * 30, 96 + Math.sin(a) * 30, cx + Math.cos(a + 0.9) * 32, 96 + Math.sin(a + 0.9) * 32); } // the fan speed
+    else if (i === 1) { x.arc(cx, 98, 24, -Math.PI / 2 + 0.6, Math.PI * 1.5 - 0.6); x.moveTo(cx, 64); x.lineTo(cx, 92); } // power
+    else for (const d of [-16, 0, 16]) { x.moveTo(cx + d, 122); x.bezierCurveTo(cx + d - 14, 106, cx + d + 14, 88, cx + d, 70); } // warm air
+    x.stroke(); }); BDRY_ICON = new THREE.CanvasTexture(cv); BDRY_ICON.colorSpace = THREE.SRGBColorSpace; BDRY_ICON.anisotropy = 4; }
+  return new THREE.MeshBasicMaterial({ map: BDRY_ICON, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }); };
 function bdryGeo(group, W, D, H) {
-  const own = meshIn(group), rb = pRB(own), cz = -D / 2, dk = new THREE.MeshStandardMaterial({ color: 0x2b2c2f, roughness: 0.55 }), rub = new THREE.MeshStandardMaterial({ color: 0x3a3b3e, roughness: 0.95 }), m = fanMats(), mesh = xMeshMat(14), sk = 0.04;
-  rb(W - 0.02, sk, D - 0.02, 0, sk / 2 + 0.01, cz, dk, 0.02); // the dark skirt
-  rb(W, H - sk - 0.01, D, 0, sk + 0.01 + (H - sk - 0.01) / 2, cz, mats.foam, 0.03); // the top shell
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) own(new THREE.CylinderGeometry(0.022, 0.025, 0.01, 24).translate(sx * (W / 2 - 0.06), 0.005, cz + sz * (D / 2 - 0.06)), rub); // the rubber feet
-  for (const s of [-1, 1]) { const gx = s * (W / 2 + 0.0005); own(new THREE.PlaneGeometry(D * 0.6, sk * 0.7).rotateY(s * Math.PI / 2).translate(gx - s * 0.01, sk * 0.5 + 0.01, cz), mesh); } // intake grilles in the skirt's sides
-  rb(W * 0.6, sk * 0.7, 0.002, 0, sk * 0.5 + 0.01, cz - D / 2 + 0.0095, mesh, 0.002); // and behind
-  const gy = H + 0.0005, gz = cz - 0.02, R = Math.min(W, D) * 0.3; own(new THREE.CircleGeometry(R, 64).rotateX(-Math.PI / 2).translate(0, gy, gz), new THREE.MeshStandardMaterial({ color: 0x141416, roughness: 0.6 })); for (let k = 1; k <= 7; k++) own(new THREE.TorusGeometry(R * k / 7.6, 0.0035, 6, 64).rotateX(Math.PI / 2).translate(0, gy + 0.002, gz), dk); for (let k = 0; k < 8; k++) own(new THREE.BoxGeometry(0.006, 0.006, R * 2).rotateY(k / 8 * Math.PI).translate(0, gy + 0.002, gz), dk); own(new THREE.TorusGeometry(R + 0.004, 0.005, 8, 64).rotateX(Math.PI / 2).translate(0, gy + 0.001, gz), m.grey); // the round outlet: concentric louvres on spokes, a trim ring
-  for (const s of [-1, 1]) { rb(0.11, 0.004, 0.25, s * (R + 0.02), gy + 0.002, gz, rub, 0.03); for (let i = 0; i < 9; i++) rb(0.09, 0.0025, 0.006, s * (R + 0.02), gy + 0.0045, gz - 0.1 + i * 0.025, new THREE.MeshStandardMaterial({ color: 0x2c2d30, roughness: 0.95 }), 0.002); } // the rubber foot pads either side, ribbed
-  const fz = cz + D / 2 - 0.035; rb(W * 0.5, 0.004, 0.04, 0, gy + 0.001, fz, new THREE.MeshStandardMaterial({ color: 0x0b0b0c, roughness: 0.15 }), 0.008); own(new THREE.PlaneGeometry(0.045, 0.016).rotateX(-Math.PI / 2).translate(0, gy + 0.0035, fz), m.lit); for (const x of [-0.13, -0.09, 0.09, 0.13]) own(new THREE.RingGeometry(0.006, 0.0075, 20).rotateX(-Math.PI / 2).translate(x * W / 0.56, gy + 0.0035, fz), m.grey); // the front strip: a display and touch keys (power, heat, speed, timer)
-  rb(0.14, 0.02, 0.03, 0, H - 0.03, cz - D / 2 + 0.006, dk, 0.008); // the carry grip recessed in the back
-  own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(W * 0.3, 0.02, cz - D / 2), new V3(W * 0.33, 0.006, cz - D / 2 - 0.08), new V3(W * 0.2, 0.004, cz - D / 2 - 0.22)]), 20, 0.004, 8), dk); // the cord
-  const air = new THREE.MeshBasicMaterial({ color: 0xffd9b0, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }); own(new THREE.CylinderGeometry(R * 0.9, R, 1.3, 32, 1, true).translate(0, H + 0.65, gz), air).castShadow = false;
-  group.userData.standOn = { y: H + 0.007, z: gz };
+  const own = meshIn(group), st = S.style || 'hump', cz = -D / 2, body = mats.foam, dk = new THREE.MeshStandardMaterial({ color: 0x17181a, roughness: 0.8 }), rub = new THREE.MeshStandardMaterial({ color: 0x3a3b3e, roughness: 0.95 }), seam = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.32, depthWrite: false });
+  const oval = st === 'oval', hp = oval ? H * 0.4 : H * 0.36, Re = 0.018, cr = 0.085, top = () => hp;
+  const rg = (i, y) => ({ a: W / 2 - i, b: D / 2 - i, z: cz, r: Math.max(0.01, cr - i), y }), rings = [rg(0.03, 0.01), rg(0.018, 0.0115), rg(0.007, 0.018), rg(0.0015, 0.028), rg(0, 0.036)];
+  for (let i = 0; i <= 8; i++) { const t = (i / 8) * Math.PI / 2, dy = Re * (1 - Math.sin(t)); rings.push(rg(Re * (1 - Math.cos(t)), (x, z) => Math.max(0.0365, top(x, z) - dy))); }
+  own(ringLoft(rings), body); // the shell: its lower edge tucked in, its upper edge rolled over onto the deck
+  const line = (q, r = 0.0006) => { const g = ringLoft([q], false, false), P = g.attributes.position, pts = []; for (let i = 0; i < P.count; i++) pts.push(new V3(P.getX(i), P.getY(i), P.getZ(i))); own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 156, r, 4, true), seam).castShadow = false; }; // a parting line, all the way round
+  line(rg(-0.0001, 0.034)); // the shell's two halves meet
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) own(new THREE.CylinderGeometry(0.018, 0.02, 0.013, 24).translate(sx * (W / 2 - 0.075), 0.0065, cz + sz * (D / 2 - 0.075)), rub); // the rubber feet
+  const slot = (x, z, w, l) => { const r = Math.min(w, l) / 2, g = new THREE.CapsuleGeometry(r, Math.max(w, l) - 2 * r, 6, 16); if (w > l) g.rotateZ(Math.PI / 2); else g.rotateX(Math.PI / 2); own(g.scale(1, 0.0009 / r, 1).translate(x, top(x, z) + 0.0002, z), dk); }; // an air outlet
+  const rib = (x, z0, z1, r, up) => { const l = Math.abs(z1 - z0) - 2 * r; if (l > 0) own(new THREE.CapsuleGeometry(r, l, 8, 16).rotateX(Math.PI / 2).scale(1, up / r, 1).translate(x, hp - 0.0002, (z0 + z1) / 2), body); }; // a rounded rib on the deck, front to back
+  const n = Math.floor((W / 2 - 0.045) / 0.0205), zEnd = oval ? -D * 0.665 : -D * 0.6;
+  for (let i = -n; i < n; i++) { const x = (i + 0.5) * 0.0205, u = Math.abs(x) / (W / 2 - 0.03), z0 = -0.034 - 0.04 * u ** 4, z1 = zEnd + 0.035 + 0.02 * u ** 4; if (oval) own(new THREE.CapsuleGeometry(0.0016, Math.abs(z1 - z0), 4, 8).rotateX(Math.PI / 2).scale(1, 0.25, 1).translate(x, hp, (z0 + z1) / 2), seam).castShadow = false; else rib(x, z0, z1, 0.0064, 0.0042); } // the deck's ribs, or on the oval one its narrow grooves
+  const g0 = oval ? 0.01025 : 0; for (const f of oval ? [0.17, 0.27, 0.37] : [0.14, 0.235, 0.33]) slot(g0, -D * f, 0.0075, oval ? 0.02 : 0.03); if (oval) { slot(g0, -D * 0.43, 0.0075, 0.018); slot(g0 + 0.041, -D * 0.41, 0.0075, 0.018); } else { slot(0, -D * 0.4, 0.0085, 0.0085); slot(0.0205, -D * 0.41, 0.0085, 0.0085); } // the outlets between the feet
+  for (const s of [-1, 1]) for (let i = 0; i < (oval ? 6 : 5) && 0.0615 + i * 0.0205 + g0 < W / 2 - 0.024; i++) slot(s * (0.0615 + i * 0.0205) + g0, zEnd + 0.058 + (oval ? 0.003 : 0.006) * i, 0.0062, 0.0062); // a row of small ones at the toes
+  const out = (x, z) => { const px = Math.abs(x) - (W / 2 - cr), pz = Math.abs(z - cz) - (D / 2 - cr); return px > 0 && pz > 0 ? cr - Math.hypot(px, pz) : Math.min(W / 2 - Math.abs(x), D / 2 - Math.abs(z - cz)); }; // how far in from the shell's outline
+  const deckY = (x, z) => { const d = Math.max(0, out(x, z)); return hp - Re + (d >= Re ? Re : Math.sqrt(Re * Re - (Re - d) ** 2)); }; // the deck's height there, over its rolled edge
+  const tilt = oval ? 0 : 0.16, Rt = oval ? 0.004 : 0.012, zf1 = oval ? zEnd - 0.004 : -D * 0.735, zb1 = oval ? -D + 0.003 : -D + 0.034, aT = oval ? W / 2 - 0.003 : W * 0.36, K = oval ? 12 : 2.7, yT = H - tilt * ((zf1 - zb1) / 2 - Rt), cr2 = [];
+  for (let i = 0; i <= 26; i++) { const s = (i / 26) ** 1.6, f = (1 - s) ** K, zf = zf1 + (zEnd - zf1 + (oval ? 0.012 : 0)) * f, z1 = zb1 + (-D - 0.0003 - zb1) * f, a = aT + (W / 2 + 0.0003 - aT) * f, b = (zf - z1) / 2, z = (zf + z1) / 2, r = oval ? b : cr + (b - cr) * Math.min(1, s * 1.4); cr2.push({ a, b, z, r, rf: oval ? b : 0.02 + (b - 0.02) * Math.min(1, s * 1.4), y: (x, zz) => { const y0 = deckY(x, zz) + 0.0002; return y0 + (yT - Rt - y0) * s - s * tilt * (zz - (zf1 + zb1) / 2); } }); } // from the shell's own outline up to the top, so nothing steps in between
+  const e = cr2[26]; for (let i = 1; i <= 6; i++) { const t = (i / 6) * Math.PI / 2, ins = Rt * (1 - Math.cos(t)); cr2.push({ a: e.a - ins, b: e.b - ins, z: e.z, r: e.b, y: (x, zz) => yT - Rt + Rt * Math.sin(t) - tilt * (zz - e.z) }); }
+  own(ringLoft(cr2, true, false), body); // the console growing up out of the deck's back
+  const pn = { a: e.a - Rt - 0.002, b: e.b - Rt - 0.002, z: e.z, r: e.b, y: (x, zz) => yT + 0.0002 - tilt * (zz - e.z) }; if (!oval) line(pn, 0.0005); // the touch panel let into its top
+  const wF = Math.min(0.2, 2 * (e.a - e.b)), ic = own(new THREE.PlaneGeometry(wF, wF / 4), bdryIcons()); ic.castShadow = false; ic.rotation.x = -Math.PI / 2 + Math.atan(tilt); ic.position.set(0, yT + 0.0008, e.z);
+  if (oval) { const fw = 2 * (e.a - e.b) - 0.01, y1 = hp + 0.028, y2 = H - 0.022, zq = e.z + e.b + 0.0004; for (const y of [y1, y2]) own(new THREE.PlaneGeometry(fw, 0.0011).translate(0, y, zq), seam).castShadow = false; for (const s of [-1, 1]) own(new THREE.PlaneGeometry(0.0011, y2 - y1).translate(s * fw / 2, (y1 + y2) / 2, zq), seam).castShadow = false; } // the filter door in the oval console's face
+  else own(new THREE.BoxGeometry(W - 0.03, 0.0008, 0.0011).translate(0, hp, zEnd + 0.004), seam).castShadow = false; // where the deck's cover meets the console
+  for (let i = 0; i < 4; i++) own(new THREE.BoxGeometry(W * 0.42, 0.0024, 0.003).translate(0, 0.0275 + i * 0.0055, -D + (i ? 0.0012 : 0.0026)), dk); // the air intake across the back
+  own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(W * 0.3, 0.03, -D + 0.006), new V3(W * 0.31, 0.022, -D - 0.03), new V3(W * 0.33, 0.004, -D - 0.09), new V3(W * 0.2, 0.004, -D - 0.24)]), 30, 0.0035, 8), new THREE.MeshStandardMaterial({ color: 0xd9d6cf, roughness: 0.6 })); // the cord
+  const air = new THREE.MeshBasicMaterial({ color: 0xffd9b0, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }); own(new THREE.CylinderGeometry(0.15, 0.13, 1.3, 32, 1, true).translate(0, hp + 0.65, zEnd / 2), air).castShadow = false;
+  const fL = S.A ? S.A.footL / (S.scale || 1) : 0.26; group.userData.standOn = { y: hp + 0.0026, z: -(0.016 + 0.55 * fL) }; // the heels just in from the front edge, the toes at the small outlets
   group.userData.canopy = { set: (e) => { air.opacity = 0.12 * e; }, dur: 0.6 };
 }
 /* hand dryers, from real ones: a hands-in jet dryer (a tall rounded body, a deep slot you lower your hands into with air blades along both lips, a sensor eye, a clear water tank window at its foot)

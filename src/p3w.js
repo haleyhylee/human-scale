@@ -96,7 +96,7 @@ function towelGeo(group, W, D, H) {
     for (let k = 0; k < n; k++) r(W - (k % 2) * 0.006, lh + 0.003, D - 0.004 * (k % 2), (k % 2) * 0.002, lh / 2 + k * lh, 0, mats.foam, lh * 0.5); // the folded layers, the soft fold round each edge
     o(new THREE.PlaneGeometry(W - 0.02, D - 0.02).rotateX(-Math.PI / 2).translate(0, h + 0.0035, 0), nap); o(new THREE.PlaneGeometry(W - 0.03, 0.035).rotateX(-Math.PI / 2).translate(0, h + 0.004, D / 2 - 0.06), band); }; // the nap, a band across the top
   if (st === 'fold') { one(H, 0, 0, 0, 0); return; }
-  const n = Math.max(2, Math.round(H / 0.055)), h = H / n; for (let i = 0; i < n; i++) one(h, i * h, ((i * 37) % 7 - 3) * 0.002, ((i * 53) % 5 - 2) * 0.002, ((i * 29) % 7 - 3) * 0.008); // a stack, each a little askew
+  const n = Math.max(2, Math.round(H / 0.1)), h = H / n; for (let i = 0; i < n; i++) one(h, i * h, ((i * 37) % 7 - 3) * 0.002, ((i * 53) % 5 - 2) * 0.002, ((i * 29) % 7 - 3) * 0.008); // a stack, each a little askew
 }
 DETAIL.towel = [];
 
@@ -129,9 +129,9 @@ DETAIL.xtree = [];
 
 /* a tower of gift boxes: three wrapped boxes stacked, smaller up the stack and each turned a little, the bow on the top one */
 function gifttowerGeo(group, W, D, H) {
-  const sz = [[1, 1, 0.38], [0.74, 0.74, 0.32], [0.5, 0.52, 0.3]], hb = H * 0.86; let y = 0;
-  sz.forEach(([fw, fd, fh], i) => { const w = W * fw, d = D * fd, h = hb * fh, g = new THREE.Group(); g.position.set(0, y, -D / 2 + d / 2); g.rotation.y = [0, 0.18, -0.12][i]; group.add(g); const p = new THREE.Group(); p.position.z = 0; g.add(p);
-    giftboxGeo.noBow = i < 2; try { giftboxGeo(p, w, d, h); } finally { giftboxGeo.noBow = false; } p.position.z = d / 2; p.children.forEach(() => {}); g.position.z = -D / 2; y += h; });
+  const sz = [8, 7, 6, 5, 4, 3].map((k) => [k / 8, k / 8, k / 33]), hb = H * 0.86; let y = 0;
+  sz.forEach(([fw, fd, fh], i) => { const w = W * fw, d = D * fd, h = hb * fh, g = new THREE.Group(); g.position.set(0, y, -D / 2 + d / 2); g.rotation.y = [0, 0.14, -0.1, 0.16, -0.12, 0.1][i]; group.add(g); const p = new THREE.Group(); p.position.z = 0; g.add(p);
+    giftboxGeo.noBow = i < 5; try { giftboxGeo(p, w, d, h); } finally { giftboxGeo.noBow = false; } p.position.z = d / 2; p.children.forEach(() => {}); g.position.z = -D / 2; y += h; });
 }
 DETAIL.gifttower = [{ k: 'rib', ko: '리본', en: 'Ribbon', opts: [['red', '빨강', 'Red'], ['gold', '골드', 'Gold'], ['white', '흰색', 'White']], def: 'red' }];
 

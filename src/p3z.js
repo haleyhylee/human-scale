@@ -137,20 +137,9 @@ function eblGeo(group, W, D, H) {
 NEWK.add('ebl'); NEWGEO.ebl = eblGeo; DETAIL.ebl = [];
 
 /* nail polish: a thick glass bottle (round or square) with the lacquer showing through, a tall cap, the brush inside; or a tiered acrylic display with a row of colours */
-function nailBottle(o, x, z, sq, col, sc) {
-  const bw = 0.03 * sc, bh = 0.042 * sc, nk = 0.009 * sc, ch = 0.032 * sc, cr = 0.0085 * sc;
-  const glass = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transmission: 0.85, transparent: true, opacity: 0.35, roughness: 0.04, thickness: 0.004, ior: 1.5 });
-  const lac = new THREE.MeshStandardMaterial({ color: col, roughness: 0.18, metalness: 0.05 });
-  if (sq) { o(new RoundedBoxGeometry(bw, bh, bw, 3, 0.004 * sc).translate(x, bh / 2, z), glass); o(new RoundedBoxGeometry(bw - 0.006 * sc, bh * 0.8, bw - 0.006 * sc, 2, 0.002 * sc).translate(x, 0.004 * sc + bh * 0.4, z), lac); } // a heavy square bottle: thick base, the colour inside
-  else { o(new THREE.CylinderGeometry(bw / 2, bw / 2, bh, 32).translate(x, bh / 2, z), glass); o(new THREE.CylinderGeometry(bw / 2 - 0.003 * sc, bw / 2 - 0.003 * sc, bh * 0.8, 28).translate(x, 0.004 * sc + bh * 0.4, z), lac); }
-  o(new THREE.CylinderGeometry(nk * 0.6, nk * 0.6, 0.006 * sc, 16).translate(x, bh + 0.003 * sc, z), glass); // the neck
-  const cap = new THREE.MeshStandardMaterial({ color: 0x141416, roughness: 0.25 });
-  if (sq) o(new RoundedBoxGeometry(cr * 1.9, ch, cr * 1.9, 2, 0.002 * sc).translate(x, bh + 0.004 * sc + ch / 2, z), cap); else o(new THREE.CylinderGeometry(cr, cr, ch, 24).translate(x, bh + 0.004 * sc + ch / 2, z), cap); // the tall cap the brush hangs from
-  o(new THREE.CylinderGeometry(0.0012 * sc, 0.0012 * sc, bh * 0.75, 6).translate(x, bh * 0.55, z), new THREE.MeshStandardMaterial({ color: 0x222222 })); // the brush stem, seen through the glass
-}
 function nailGeo(group, W, D, H) {
   const own = meshIn(group), sq = S.style === 'sq';
-  if (dv('nrow') !== 'row') { nailBottle(own, 0, -D / 2, sq, S.color || 0xd8323c, W / 0.03); return; }
+  if (dv('nrow') !== 'row') { nailJar(own, 0, -D / 2, sq, S.color || 0xd8323c, W / 0.03); return; }
   const acr = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transmission: 0.9, transparent: true, opacity: 0.3, roughness: 0.05, thickness: 0.004 }), tiers = 3, tz = D / tiers, ty = H * 0.28;
   const pal = [0xd8323c, 0xe8622a, 0xf2a7b8, 0xb5164f, 0x7a1f3d, 0xf4d6c6, 0xc9a0dc, 0x5b3e8c, 0x2f6bd8, 0x49a6a0, 0x2e7d4f, 0xe7c64a, 0x1a1a1c, 0xf4f4f0, 0xc0c4c8, 0x8a5a36];
   let ci = 0; const n = Math.max(3, Math.floor((W - 0.02) / 0.038));
@@ -158,7 +147,7 @@ function nailGeo(group, W, D, H) {
     own(new THREE.BoxGeometry(W, 0.004, tz).translate(0, y + 0.002, -(t + 0.5) * tz), acr); // the step (the low one at the front, rising toward the back like the cheeks)
     if (t) own(new THREE.BoxGeometry(W, ty, 0.004).translate(0, y - ty / 2 + 0.002, -t * tz), acr); // its riser
     const g = new THREE.Group(); g.position.y = y + 0.004; group.add(g); const o = meshIn(g);
-    for (let i = 0; i < n; i++) nailBottle(o, -W / 2 + 0.01 + (i + 0.5) * ((W - 0.02) / n), -D + (tiers - 1 - t + 0.5) * tz, sq, pal[(ci++) % pal.length], 1); }
+    for (let i = 0; i < n; i++) nailJar(o, -W / 2 + 0.01 + (i + 0.5) * ((W - 0.02) / n), -D + (tiers - 1 - t + 0.5) * tz, sq, pal[(ci++) % pal.length], 1); }
   for (const s of [-1, 1]) { const sh = new THREE.Shape(); sh.moveTo(0, 0); for (let t = 0; t < tiers; t++) { sh.lineTo(t * tz, t * ty + 0.004); sh.lineTo((t + 1) * tz, t * ty + 0.004); } sh.lineTo(D, 0); sh.closePath();
     own(new THREE.ExtrudeGeometry(sh, { depth: 0.004, bevelEnabled: false }).rotateY(Math.PI / 2).translate(s * W / 2 - (s > 0 ? 0.004 : 0), 0, 0), acr); } // the stepped side cheeks
 }

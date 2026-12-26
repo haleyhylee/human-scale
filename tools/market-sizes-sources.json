@@ -513,6 +513,14 @@
   "https://crowncork.com/beverage-packaging/products/beverage-cans/12oz-355ml-standard",
   "https://www.visy.com/sites/default/files/2025-09/VISY%20BevCan%20Brochure.pdf"
  ],
+ "cola": [
+  "https://crowncork.com/beverage-packaging/products/beverage-cans/12oz-355ml-standard",
+  "https://www.visy.com/sites/default/files/2025-09/VISY%20BevCan%20Brochure.pdf"
+ ],
+ "colaS": [
+  "https://crowncork.com/beverage-packaging/products/beverage-cans/83oz-250ml-slim",
+  "https://help.nomoq.com/hubfs/Product%20Specifications/04_5_1_53_250_1_01_en.pdf?hsLang=en"
+ ],
  "qtumbL": [
   "https://www.rakuten.com/products/stanley-40-oz-quencher-h2/00041604386473_upc"
  ],
@@ -1710,8 +1718,9 @@
   "https://www.knoll.com/product/barcelona-chair?is=1"
  ],
  "bdry": [
-  "https://www.costco.co.kr/p/675808",
-  "https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1387217"
+  "https://ohou.se/productions/1179288/selling",
+  "https://prod.danawa.com/info/?pcode=16844966",
+  "https://www.costco.co.kr/p/675808"
  ],
  "atm": [
   "https://hyosungamericas.com/wp-content/uploads/2024/11/Hyosung-9D-Brochure-US.pdf",
@@ -2463,10 +2472,6 @@
  "snowman": [
   "https://www.kaethe-wohlfahrt.com/en/deco/decorative-figurines/snowman-with-bird",
   "https://www.christmascentral.com/18-folk-art-snowman-with-a-black-and-red-christmas-hat-table-top-figure"
- ],
- "npcone": [
-  "https://uk.rs-online.com/web/p/traffic-cones/1252172",
-  "https://www.newpages.asia/my/en/product/5651887/traffic-cone-safety-cone-pe-cone-rubber-base-traffic-cone-reflective-traffic-cone"
  ],
  "mwalk": [
   "https://ca.schindler.com/en/escalators-moving-walks/moving-walk/schindler-9500-inclined.html",
@@ -3775,5 +3780,104 @@
  "carR": [
   "https://www.carexpert.com.au/hyundai/sonata/2026/dimensions",
   "https://en.wikipedia.org/wiki/Toyota_Camry_(XV80)"
+ ],
+ "balloonM": [
+  "https://www.givefun.com.sg/create-your-own-helium-bouquet-12-chrome-balloons-cluster-fashion-color/"
+ ],
+ "parcel7": [
+  "https://expressl.net/%EC%9D%BC%EB%B0%98%EB%AC%B8%EC%9D%98/?vid=1",
+  "https://coco2013.mjyruncoco.com/183"
+ ],
+ "helmet": [
+  "https://www.amazon.com/Adult-Skateboard-Helmet-Women-White/dp/B082MZMFFX",
+  "https://www.desertcart.hk/products/445886523-poc-air-helmet-with-spin-technology"
+ ],
+ "earpiece": [
+  "https://www.amazon.com/Replacement-Mushroom-Compatible-Motorola-Kenwood/dp/B07FRQPZSP"
+ ],
+ "headset": [
+  "https://www.akg.com/microphones/headset-microphones/C555L.html"
+ ],
+ "tapeRL": [
+  "https://www.uline.com/Product/Detail/S-10215/3M-Office-Tape/3M-600-Scotch-Transparent-Tape-1-x-72-yds",
+  "https://www.nordisco.com/products/scotch-600-transparent-tape-1-x-2592-3-core.html"
+ ],
+ "ruler10": [
+  "https://www.decocuir.com/en/products/reglet-inox-10-cm",
+  "https://www.expertgear.eu/Magnetic-ruler-10-cm"
+ ],
+ "castLeg": [
+  "https://www.vitalitymedical.com/dj-orthopedics-aircast-airselect-standard-boot.html",
+  "https://www.orthomed.ca/airselect-standard"
+ ],
+ "castHead": [
+  "https://us.amazon.com/Post-Surgery-Compression-Surgical-Otoplasty-Headband/dp/B0DBKWW1WG"
+ ],
+ "archW": [
+  "https://onestophop.com/shop-now/arch-wall-open-arch-full-wall/",
+  "https://onestophop.com/shop-now/10ft-open-arch-wall-perfect-as-a-grand-entrance-or-focal-point/"
+ ],
+ "dryrackL": [
+  "https://highanddryonline.co.uk/products/static-1850mm-washing-line"
+ ],
+ "cafeLW": [
+  "https://www.trithouse.com.au/products/fermob-sixties-low-table",
+  "https://www.dimensions.com/element/eames-wire-base-low-table"
+ ],
+ "sbedH": [
+  "https://www.fancontrollab.com/product/twin-low-loft-bed-with-stair-storage-fabric-drawers-shelves-and-built-in-frame-lights/"
+ ],
+ "softbox4": [
+  "https://homedepot.com/p/VEVOR-Soft-Box-Lighting-Kit-20-in-x-28-in-30W-5500K-LED-Bulbs-Daylight-Adjustable-Tripod-Stand-Studio-Lights-for-Photography-SYRGZMTZ2028OMN8TV1/333456310"
+ ],
+ "giftT": [
+  "https://www.nashvillewraps.com/boxes/nested-gift-box-sets/p-350/nb3lftg",
+  "https://www.nashvillewraps.com/boxes/nested-gift-box-sets/p-350/nb3stf"
+ ],
+ "rose5": [
+  "https://teleflorkorea.com/product/%EC%9D%BC%EB%B3%B8%EB%B9%A8%EA%B0%84%EC%9E%A5%EB%AF%B85%EC%86%A1%EC%9D%B4-%EA%BD%83%EB%8B%A4%EB%B0%9C/2892/"
+ ],
+ "towelF": [
+  "https://www.ikea.com/gb/en/p/vagsjoen-bath-towel-dark-grey-30353608/",
+  "https://www.ikea.gr/en/products/vagsjon-bath-towel-70x140-cm/10494609/"
+ ],
+ "towelK": [
+  "https://www.ikea.com/gb/en/p/vagsjoen-bath-towel-dark-grey-30353608/",
+  "https://www.ikea.gr/en/products/vagsjon-bath-towel-70x140-cm/10494609/"
+ ],
+ "rifle300": [
+  "https://www.gunsinternational.com/guns-for-sale-online/rifles/benchrest-and-target-rifles/swiss-made-bleiker-300-meter-match-rifle-7-5x55mm.cfm?gun_id=101499480",
+  "https://ammoterra.com/product/bleiker-300m-rifle-standard"
+ ],
+ "balconyR": [
+  "https://hooksandlattice.com/curved-balcony-railing.html"
+ ],
+ "busbell": [
+  "https://www.eao.com/p/ff9d6f44"
+ ],
+ "trafficD": [
+  "https://www.koit.co.kr/news/articleView.html?idxno=123290"
+ ],
+ "pbayL": [
+  "https://www.pland.gov.hk/file/tech_doc/hkpsg/sum/pdf/sum_ch8_en.pdf",
+  "https://www.pland.gov.hk/file/tech_doc/hkpsg/full/pdf/ch8_en.pdf"
+ ],
+ "awnS": [
+  "https://www.homedepot.com/p/AWNTECH-8-38-ft-Dallas-Retro-Fixed-Awning-100-5-in-W-x-24-in-H-x-36-in-D-Acrylic-Fabric-in-Terracotta-RT23-8TRT/301110335"
+ ],
+ "scr60": [
+  "https://duronic.com/products/duronic-projector-screen-mps60-43-manual-pull-down-hd-projection-screen-for-school-theatre-cinema-home-projector-screen-60-screen-122cmw-x-91cmh-matte-white-screen-4k-8k-ultra-hdr-3d-ready-4-3"
+ ],
+ "bdryO": [
+  "https://m.danawa.com/product/product.html?code=15600956",
+  "https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1387217"
+ ],
+ "stageR": [
+  "https://www.stagingrentalnyc.com/fashion-runway-rental",
+  "https://thedjhookup.com/products/prox-xsupkg24x44x4st2"
+ ],
+ "stageT": [
+  "https://daviduptonmusic.com/technical-rider-large-event",
+  "https://thedjhookup.com/products/prox-xsupkg24x44x4st2"
  ]
 }

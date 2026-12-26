@@ -79,13 +79,7 @@ DETAIL.bpm = [];
 NEWK.add('bpm'); NEWGEO.bpm = bpmGeo;
 /* a blood glucose meter held in the hand: a rounded body, a screen with the reading, a button, a test strip in the port at its top */
 function glucoGeo(group, W, D, H) {
-  const own = meshIn(group), cz = -D / 2;
-  own(new RoundedBoxGeometry(W, H, D, 6, Math.min(W, D) * 0.45).translate(0, H / 2, cz), mats.foam); // the body
-  const t = texOnce('glucoLcd', 128, 160, (x, w, h) => { x.fillStyle = '#10161a'; x.fillRect(0, 0, w, h); x.fillStyle = '#e9f2f2'; x.textAlign = 'center'; x.font = '700 64px sans-serif'; x.fillText('105', w / 2, 92); x.font = '500 20px sans-serif'; x.fillText('mg/dL', w / 2, 122); x.fillStyle = '#7fd1b9'; x.font = '500 16px sans-serif'; x.fillText('08:30', w / 2, 30); });
-  own(new RoundedBoxGeometry(W * 0.76, H * 0.4, 0.002, 3, 0.004).translate(0, H * 0.72, 0.0004), new THREE.MeshPhysicalMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.4, roughness: 0.1, clearcoat: 1 })); // the screen
-  own(new THREE.CylinderGeometry(W * 0.17, W * 0.17, 0.003, 28).rotateX(Math.PI / 2).translate(0, H * 0.43, 0.0005), new THREE.MeshStandardMaterial({ color: 0xf2f2f0, roughness: 0.4 })); group.userData.ctrlPt = new V3(0, H * 0.43, 0.002); // the button
-  own(new THREE.BoxGeometry(W * 0.3, 0.004, D * 0.25).translate(0, H + 0.0005, cz), new THREE.MeshStandardMaterial({ color: 0x1f2022 })); // the strip port
-  own(new THREE.BoxGeometry(W * 0.22, 0.032, 0.0008).translate(0, H + 0.016, cz), new THREE.MeshStandardMaterial({ color: 0xf6f3e8, roughness: 0.6 })); own(new THREE.BoxGeometry(W * 0.22, 0.008, 0.0009).translate(0, H + 0.026, cz), new THREE.MeshStandardMaterial({ color: 0xe6a23c })); // the test strip, its sample tip
+  glucoNew(meshIn(group), W, D, H); group.userData.ctrlPt = new V3(0, H * 0.43, 0.002); // the button
 }
 DETAIL.gluco = [MAT_ROW];
 NEWK.add('gluco'); NEWGEO.gluco = glucoGeo;
@@ -1099,7 +1093,7 @@ function hifiGeo(group, W, D, H) {
     return;
   }
   if (st === 'cyl') { const R = Math.min(W, D) / 2, fab = Object.assign(new THREE.MeshPhysicalMaterial({ roughness: 1, sheen: 0.6, sheenColor: new THREE.Color(0xffffff) }), { color: new THREE.Color(0x2a2b2e) });
-    own(new THREE.CylinderGeometry(R * 1.05, R * 1.08, 0.03, 48).translate(0, 0.015, cz), dk); own(new THREE.CylinderGeometry(R, R, H - 0.07, 48).translate(0, 0.03 + (H - 0.07) / 2, cz), fab); own(new THREE.CylinderGeometry(R, R, 0.04, 48).translate(0, H - 0.02, cz), mats.foam); own(new THREE.CylinderGeometry(R * 0.5, R * 0.5, 0.003, 32).translate(0, H + 0.0015, cz), steelM()); return; }
+    own(turnG([[0, 0], [R * 1.04, 0, 0.003], [R * 1.08, 0.006, 0.004], [R * 1.05, 0.026, 0.004], [R * 0.95, 0.03]], cz, 96), dk); own(turnG([[R * 0.97, 0.029], [R * 1.005, 0.03, 0.001], [R * 1.005, 0.038, 0.001], [R * 0.97, 0.039]], cz, 96), satinM()); own(ribbed(R, 0.0045, 60, 0.038, H - 0.044, cz, 0.0003), fab); own(turnG([[R * 0.97, H - 0.047], [R * 1.005, H - 0.046, 0.001], [R * 1.005, H - 0.04, 0.001], [R * 0.985, H - 0.039]], cz, 96), satinM()); own(turnG([[R * 0.985, H - 0.0395], [R, H - 0.039, 0.0006], [R, H, 0.012], [R * 0.72, H, 0.002], [R * 0.7, H - 0.002, 0.001], [0, H - 0.002]], cz, 96), mats.foam); own(turnG([[0, H - 0.0019], [R * 0.68, H - 0.0019, 0.0004], [R * 0.68, H - 0.0008, 0.0004], [0, H - 0.0008]], cz, 80), darkGloss); own(new THREE.TorusGeometry(R * 0.62, 0.0009, 6, 80).rotateX(Math.PI / 2).translate(0, H - 0.0006, cz), glowM(0xfff2d8, 0.9)); return; } // a foot, slatted cloth from floor to shoulder between two satin rings, a touch panel in the top with its ring of light
   // the cone with an acoustic lens: a dark foot, the cone body rising narrower, a stem, two flared discs with a tweeter between
   const R = Math.min(W, D) / 2, bh = H * (st === 'lensS' ? 0.72 : 0.66), fy = 0.04, lens = st === 'lensS' ? 1 : 2;
   own(new THREE.CylinderGeometry(R * 0.6, R * 0.66, fy, 48).translate(0, fy / 2, cz), dk);
@@ -1216,7 +1210,7 @@ DETAIL.extg = [];
 /* a CCTV camera: a dome under its ceiling plate, or a bullet camera on a wall bracket */
 function cctvGeo(group, W, D, H) {
   const own = meshIn(group), dome = (S.style || 'bullet') === 'dome', dk = darkM();
-  if (dome) { own(new THREE.CylinderGeometry(W / 2, W / 2, 0.02, 48).rotateX(Math.PI / 2).translate(0, H / 2, -D + 0.01), mats.foam); own(new THREE.SphereGeometry(W * 0.42, 40, 24, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2).translate(0, H / 2, -D + 0.02), new THREE.MeshPhysicalMaterial({ color: 0x1a1b1e, roughness: 0.05, transparent: true, opacity: 0.85, clearcoat: 1 })); own(new THREE.CylinderGeometry(0.016, 0.016, 0.02, 20).rotateX(Math.PI / 2).translate(0, H / 2, -D + 0.02 + W * 0.3), dk); return; }
+  if (dome) { cctvDome(own, W, D, H); return; }
   const bl = D * 0.6, br = Math.min(W, H) * 0.32, by = H * 0.62; // the bracket from the wall plate, the body tipped down toward you
   own(new THREE.CylinderGeometry(W * 0.4, W * 0.4, 0.012, 32).rotateX(Math.PI / 2).translate(0, by, -D + 0.006), mats.foam); kit(group, mats.foam).rod(new V3(0, by, -D + 0.01), new V3(0, by + 0.01, -D + 0.08), 0.012);
   const g = new THREE.Group(); g.position.set(0, by + 0.01, -D + 0.08); g.rotation.x = deg(15); group.add(g); group.userData.canopy = { dur: 5, set: (e) => { g.rotation.y = Math.sin(e * Math.PI * 2) * 0.6; } }; /* Play: it pans one way and the other, back to rest */ const gm = meshIn(g);

@@ -25,7 +25,7 @@ const hemi = new THREE.HemisphereLight(0xffffff, 0x80848a, 1.05); scene.add(hemi
 /* a soft room's light all round, faint: the shapes read rounder and the colours less flat than under the plain lights alone. Its strength is set by the light button (0-100, 50 at first);
    three 0.160 has no environment intensity, so the room itself is dimmed, and the sky light turned down as the room comes up */
 /* the light button's settings: day or night, brightness, colour (cool to warm) and the soft room light; kept for the next visit */
-const LIGHT_DEF = { amb: 50, bri: 50, tone: 50, air: 0, night: false };
+const LIGHT_DEF = { amb: 10, bri: 50, tone: 50, air: 50, night: false };
 const LT = Object.assign({}, LIGHT_DEF, (() => { try { const v = localStorage.getItem('hs-light'); if (v == null) return {}; const o = JSON.parse(v); return typeof o === 'number' ? { amb: o } : o || {}; } catch { return {}; } })());
 const NIGHT_BG = new THREE.Color(0x2b3141); // the view's background at night, unless a colour was chosen with the BG button
 let envKey = '';
@@ -208,7 +208,7 @@ const WHITE_GLAZE = '#f3f1ec';
 /* products whose own body colour is not the site orange until a colour is picked (a black cane, a gold trophy): the swatch shows that colour */
 const NAT_COL = { ball: () => (typeof ballCol === 'function' ? ballCol() : null), parcel: '#c9a26e', paper: '#f7f7f4', showerH: '#d9dadc', showerR: '#d9dadc', mealtray: '#d9dadc', lunchbox3: '#d9dadc', whtr: '#d9dadc', cakedome: () => (S.style === 'cloche' ? '#d9dadc' : null), instphoto: '#fbfbf8', remote: () => (S.style === 'pendant' ? '#f2c21b' : null), troll: () => ((S.style || 'wall') === 'wall' ? null : '#fbfaf6') }; // a sheet of paper and the chrome showers keep a colour of their own (the default swatch shows it): everything else starts in the product colour
 const SHADE_COL = { fabric: '#f1e7d6', paper: '#fbf7ee', glass: '#f6f4f0' }; // a lamp's own shade, until a colour is picked
-const natDef = () => (typeof S !== 'undefined' && S.source !== 'model' && S.shape === 'box' && !(S.look === 'racket' && S.style === 'bug') && ((typeof NAT_COL[S.look] === 'function' ? NAT_COL[S.look]() : NAT_COL[S.look]) || ((S.look === 'floorlamp' || S.look === 'tablelamp') && SHADE_COL[dv('smat')]))) || null;
+const natDef = () => (typeof S !== 'undefined' && S.source !== 'model' && S.shape === 'cyl' && /^cola/.test(S.pkey || '') ? '#d01f26' : typeof S !== 'undefined' && S.source !== 'model' && S.shape === 'box' && !(S.look === 'racket' && S.style === 'bug') && ((typeof NAT_COL[S.look] === 'function' ? NAT_COL[S.look]() : NAT_COL[S.look]) || ((S.look === 'floorlamp' || S.look === 'tablelamp') && SHADE_COL[dv('smat')]))) || null;
 const prodCol = () => (typeof S !== 'undefined' && S.color) || (whiteDef() ? WHITE_GLAZE : natDef() || tok('--foam')); // the product's colour: chosen, or its own white, or the site orange
 const foamHex = () => '#' + new THREE.Color(tok('--foam')).getHexString();
 const MIR_BG = new THREE.Color('#ffffff'); // what a mirror shows where the room behind is empty

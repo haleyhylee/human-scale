@@ -300,8 +300,7 @@ function scratchTex() { if (scratchTex.t) return scratchTex.t; const cv = docume
 function scratchGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, t = 0.006, core = (rx, rz) => { const tx = scratchTex().clone(); tx.needsUpdate = true; tx.repeat.set(rx, rz); return new THREE.MeshStandardMaterial({ map: tx, roughness: 1 }); };
   if (S.style !== 'wave') {
-    own(new RoundedBoxGeometry(W, H * 0.7, D, 2, 0.004).translate(0, H * 0.35, cz), mats.foam); // the card tray
-    own(new THREE.BoxGeometry(W - 2 * t, H - H * 0.7 + 0.001, D - 2 * t).translate(0, H * 0.7 + (H * 0.3) / 2 - 0.0005, cz), core(1, (D - 2 * t) / 0.016)); // the corrugated core, filling it to just over the rim
+    scratchFlat(own, W, D, H);
     group.userData.palmPt = new V3(0, H + 0.002, cz); return; }
   const N = 40, dip = H * 0.55, prof = (u) => H - dip * Math.sin(Math.PI * u) ** 1.6, sh = new THREE.Shape(); // the side profile (z along the length, y up)
   sh.moveTo(0, 0); for (let i = 0; i <= N; i++) { const u = i / N; sh.lineTo(-u * D, prof(u)); } sh.lineTo(-D, 0); sh.closePath();
@@ -557,24 +556,8 @@ NEWK.add('massage'); Object.assign(NEWGEO, { massage: massageGeo });
 /* a living box (lidded storage box): a thin-walled body with stiffening ribs, a flange round its mouth with a finger ledge under it at each end,
    and a lid that sits over the flange, its top recessed with a raised stacking panel, two latches at the front. The lid lifts at the front
    on Play (hinged at the back, as the person lifts it). Stack them or set more beside it with the units row */
-function livingboxGeo(group, W, D, H) {
-  const own = meshIn(group), t = 0.005, lh = clamp(H * 0.11, 0.022, 0.04), bh = H - lh, ins = 0.01, bw = W - 2 * ins, bd = D - 2 * ins, M = gMats(), inner = M.dark || mats.trim;
-  own(new RoundedBoxGeometry(bw - 0.01, 0.008, bd - 0.01, 2, 0.004).translate(0, 0.004, -D / 2), mats.foam); // the floor
-  for (const s of [-1, 1]) { own(new RoundedBoxGeometry(bw, bh - 0.012, t, 2, 0.002).translate(0, (bh - 0.012) / 2, -D / 2 + s * (bd / 2 - t / 2)), mats.foam); own(new RoundedBoxGeometry(t, bh - 0.012, bd - 2 * t, 2, 0.002).translate(s * (bw / 2 - t / 2), (bh - 0.012) / 2, -D / 2), mats.foam); } // the walls
-  own(new THREE.PlaneGeometry(bw - 2 * t, bd - 2 * t).rotateX(-Math.PI / 2).translate(0, 0.0085, -D / 2), inner); // the inside floor, darker, seen with the lid up
-  const fw = W - 0.012, fd = D - 0.012, fz = -D / 2; for (const s of [-1, 1]) { own(new RoundedBoxGeometry(fw, 0.012, (fd - bd) / 2 + t, 2, 0.003).translate(0, bh - 0.006, fz + s * (fd / 2 - ((fd - bd) / 2 + t) / 2)), mats.foam); own(new RoundedBoxGeometry((fw - bw) / 2 + t, 0.012, bd - 2 * t, 2, 0.003).translate(s * (fw / 2 - ((fw - bw) / 2 + t) / 2), bh - 0.006, fz), mats.foam); } // the flange round the mouth
-  const nr = Math.max(2, Math.round(bw / 0.12)); for (let i = 1; i < nr; i++) { const x = -bw / 2 + (bw * i) / nr; for (const s of [-1, 1]) own(new RoundedBoxGeometry(0.008, bh - 0.04, 0.003, 1, 0.001).translate(x, (bh - 0.04) / 2 + 0.015, fz + s * (bd / 2 + 0.0015)), mats.foam); } // stiffening ribs on the long walls
-  for (const s of [-1, 1]) own(new RoundedBoxGeometry(0.014, 0.01, Math.min(0.16, bd * 0.45), 2, 0.004).translate(s * (bw / 2 + 0.007), bh - 0.03, fz), mats.foam); // the finger ledge under the flange at each end
-  const lid = new THREE.Group(); lid.position.set(0, bh, -D); group.add(lid); const ld = meshIn(lid), sk = 0.005; // hinged at the back
-  ld(new RoundedBoxGeometry(W, 0.008, D, 3, 0.006).translate(0, lh - 0.012, D / 2), mats.foam); // the lid's top sheet
-  for (const s of [-1, 1]) { ld(new RoundedBoxGeometry(W, lh - 0.008, sk, 2, 0.002).translate(0, (lh - 0.008) / 2, D / 2 + s * (D / 2 - sk / 2)), mats.foam); ld(new RoundedBoxGeometry(sk, lh - 0.008, D - 2 * sk, 2, 0.002).translate(s * (W / 2 - sk / 2), (lh - 0.008) / 2, D / 2), mats.foam); } // its skirt over the flange
-  ld(new RoundedBoxGeometry(W * 0.78, 0.006, D * 0.72, 2, 0.003).translate(0, lh - 0.005, D / 2), mats.foam); // the raised stacking panel
-  for (const s of [-1, 1]) ld(new RoundedBoxGeometry(Math.min(0.05, W * 0.12), 0.034, 0.006, 2, 0.002).translate(s * W * 0.3, lh - 0.02 - 0.012, D + 0.003), mats.foam); // the latches down the front
-  group.userData.canopy = { set: (e) => { lid.rotation.x = -deg(80) * e; }, dur: 0.8 };
-  group.userData.ctrlPt = new V3(0, H - 0.012, 0.006);
-}
 DETAIL.livingbox = [MAT_ROW];
-NEWK.add('livingbox'); Object.assign(NEWGEO, { livingbox: livingboxGeo });
+NEWK.add('livingbox'); Object.assign(NEWGEO, { livingbox: livingboxNew });
 
 /* a projecting balcony: a slab out from the facade, round (a flattened half-ellipse) or square, a railing round its edge (the same glass or
    bars as the plain railing), and behind it the facade with a sliding balcony door. Built from the railing's front at z = 0 back toward +z to

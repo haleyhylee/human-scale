@@ -46,14 +46,6 @@ function balloonGeo(group, W, D, H) { // latex balloons on ribbons, gathered in 
 }
 NEWK.add('balloon'); NEWGEO.balloon = balloonGeo; DETAIL.balloon = [{ k: 'mat', ko: '재질', en: 'Material', opts: [['latex', '라텍스', 'Latex'], ['matte', '무광 라텍스', 'Matte latex'], ['foil', '은박', 'Foil']], def: 'latex' }];
 
-function wineGeo(group, W, D, H) { // a 750 ml Bordeaux bottle: dark green glass with a punt, high shoulders, a long neck, the foil capsule, a label (or your image)
-  const own = meshIn(group), cz = -D / 2, r = W / 2, V2 = THREE.Vector2, ns = 0.0148;
-  const prof = [[0, 0.012], [r * 0.5, 0.006], [r * 0.93, 0], [r, 0.006], [r, H * 0.62], [r * 0.97, H * 0.66], [r * 0.7, H * 0.72], [ns * 1.05, H * 0.79], [ns, H * 0.86], [ns, H - 0.006], [ns * 1.12, H - 0.004], [ns * 1.12, H], [0, H]];
-  own(new THREE.LatheGeometry(prof.map(([x, y]) => new V2(Math.max(0.0001, x), y)), 40).translate(0, 0, cz), new THREE.MeshPhysicalMaterial({ color: 0x1b3320, roughness: 0.08, metalness: 0.05, clearcoat: 1, transparent: true, opacity: 0.9 })); // the glass
-  own(new THREE.CylinderGeometry(ns * 1.16, ns * 1.1, H * 0.16, 32).translate(0, H - H * 0.08 + 0.001, cz), mats.foam); own(new THREE.CylinderGeometry(ns * 1.16, ns * 1.16, 0.002, 32).translate(0, H + 0.002, cz), mats.foam); // the foil capsule
-  const im = userImgMat('cosm', 0.09, 0.1), lab = im || new THREE.MeshStandardMaterial({ roughness: 0.8, map: texOnce('wineL' + mats.foam.color.getHexString(), 256, 256, (c, w, h) => { c.fillStyle = '#f3ecdf'; c.fillRect(0, 0, w, h); c.fillStyle = '#' + mats.foam.color.getHexString(); c.fillRect(0, h * 0.72, w, 14); c.strokeStyle = '#2a2a2a'; c.lineWidth = 3; c.strokeRect(14, 14, w - 28, h - 28); c.fillStyle = '#2a2a2a'; c.font = 'italic 34px serif'; c.textAlign = 'center'; c.fillText('Vin Rouge', w / 2, h * 0.45); c.font = '18px serif'; c.fillText('2024', w / 2, h * 0.6); }) });
-  own(new THREE.CylinderGeometry(r + 0.0006, r + 0.0006, H * 0.32, 40, 1, true, -Math.PI * 0.42, Math.PI * 0.84).translate(0, H * 0.25, cz), lab); // the label round the front
-}
 NEWK.add('wine'); NEWGEO.wine = wineGeo; DETAIL.wine = [];
 
 function diveGeo(group, W, D, H) { // a diving board over the pool: a springboard (a long board on its stand with a fulcrum wheel and a ladder) or a concrete platform tower with a stair and rails; the water ahead and below
@@ -81,9 +73,9 @@ NEWK.add('dive'); NEWGEO.dive = diveGeo; DETAIL.dive = [];
 
 function mpodiumGeo(group, W, D, H) { // a medal podium: three blocks, the winner's tallest in the middle, second to its left as seen from the front, third to its right, each numbered on its face
   const own = meshIn(group), bw = W / 3, hs = [H * 0.46, H, H * 0.68], nums = ['3', '1', '2']; // numbered on the face the person looks out over: seen from there, second on the left, third on the right
-  for (let i = 0; i < 3; i++) { const x = -W / 2 + bw * (i + 0.5), h = hs[i]; kit(group, mats.foam).box(bw - 0.004, h, D, x, h / 2, -D / 2, 0, 0.006);
-    own(new THREE.PlaneGeometry(bw * 0.5, Math.min(h * 0.7, bw * 0.5)).rotateY(Math.PI).translate(x, h * 0.5, -D - 0.0012), new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.6, map: texOnce('podN' + nums[i], 256, 256, (c, w, hh) => { c.clearRect(0, 0, w, hh); c.fillStyle = '#ffffff'; c.font = 'bold 220px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(nums[i], w / 2, hh / 2 + 10); }) })); }
-  group.userData.standOn = { y: H + 0.002, z: -D / 2, x: 0 };
+  for (let i = 0; i < 3; i++) { const x = -W / 2 + bw * (i + 0.5), h = hs[i]; medalBlock(group, bw, D, h, x, new THREE.MeshStandardMaterial({ color: 0x232528, roughness: 0.9 }));
+    own(new THREE.PlaneGeometry(bw * 0.5, Math.min(h * 0.7, bw * 0.5)).rotateY(Math.PI).translate(x, h * 0.48, -D + 0.0112), new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.6, map: texOnce('podN' + nums[i], 256, 256, (c, w, hh) => { c.clearRect(0, 0, w, hh); c.fillStyle = '#ffffff'; c.font = 'bold 220px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(nums[i], w / 2, hh / 2 + 10); }) })); }
+  group.userData.standOn = { y: H + 0.0014, z: -D / 2, x: 0 };
 }
 NEWK.add('mpodium'); NEWGEO.mpodium = mpodiumGeo; DETAIL.mpodium = [];
 
@@ -250,22 +242,9 @@ function mealtrayGeo(group, W, D, H) {
     const ring = tbRR(new THREE.Shape(), ...tbRect(x, z, w, d), rw); ring.holes.push(tbRR(new THREE.Path(), ...tbRect(x, z, w - 2 * t, d - 2 * t), rw - t)); own(tbExt(ring, H - fy - t, fy + t * 0.5), st);
     own(tbExt(tbRR(new THREE.Shape(), ...tbRect(x, z, w - 0.004, d - 0.004), rw - 0.002), t, fy), st);
     const top = fy + t, c = (col, r = 0.6) => new THREE.MeshStandardMaterial({ color: col, roughness: r });
-    if (food === 'rice') { const g2 = new THREE.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2); g2.scale(w * 0.4, (H - top) * 0.95, d * 0.38); own(g2.translate(x, top, z), c(0xf5f2ea, 0.85)); }
+    if (food === 'rice') riceHeap(own, x, top, z, w * 0.42, (H - top) * 1.05, d * 0.4, 3);
     else if (food === 'soup') { own(tbExt(tbRR(new THREE.Shape(), ...tbRect(x, z, w - 2 * t, d - 2 * t), rw - t), 0.001, top + (H - top) * 0.62), c(0xc7642e, 0.25)); for (let i = 0; i < 4; i++) own(new RoundedBoxGeometry(0.016, 0.01, 0.016, 2, 0.002).rotateY(i).translate(x + (i % 2 - 0.5) * w * 0.35, top + (H - top) * 0.62, z + (i < 2 ? -1 : 1) * d * 0.18), c(0xf1ede0, 0.7)); } // a red stew, tofu in it
-    else { const col = { kimchi: 0xd2462a, greens: 0x4f7a2e, egg: 0xf2c94c }[food]; for (let i = 0; i < 5; i++) { const s = new THREE.SphereGeometry(1, 12, 8); s.scale(w * 0.17, Math.max(0.004, (H - top) * 0.55), d * 0.17); own(s.translate(x + (i - 2) * w * 0.12, top, z + ((i % 2) - 0.5) * d * 0.2), c(col, food === 'egg' ? 0.5 : 0.7)); } } }
-}
-/* a round stainless three-tier lunch box: three nesting tiers with rolled rims, a lid with a silicone seal and a knob, a clip strap up each side; Play lifts the lid off the rice */
-function lunchbox3Geo(group, W, D, H) {
-  const own = meshIn(group), st = mats.foam, V2 = THREE.Vector2, R = Math.min(W, D) / 2 - 0.004, cz = -D / 2, lidH = 0.016, th = (H - lidH) / 3, seal = new THREE.MeshStandardMaterial({ color: 0x8fb8a8, roughness: 0.6 });
-  const tier = [[0.0001, 0.002], [R - 0.009, 0.002], [R - 0.005, 0], [R - 0.005, 0.006], [R, 0.009], [R, th - 0.004], [R + 0.002, th - 0.002], [R + 0.001, th], [R - 0.0015, th], [R - 0.0015, 0.011], [R - 0.006, 0.007], [0.0001, 0.007]].map(([r, y]) => new V2(r, y));
-  for (let i = 0; i < 3; i++) own(new THREE.LatheGeometry(tier, 72).translate(0, i * th, cz), st); // the three tiers, each nesting into the one below
-  { const g = new THREE.SphereGeometry(1, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2); g.scale(R * 0.8, th * 0.55, R * 0.8); own(g.translate(0, 2 * th + 0.007, cz), new THREE.MeshStandardMaterial({ color: 0xf5f2ea, roughness: 0.85 })); } // rice in the top tier
-  const lid = new THREE.Group(); lid.position.set(0, 3 * th, cz); group.add(lid); const L = meshIn(lid);
-  L(new THREE.LatheGeometry([[0.0001, lidH - 0.002], [R * 0.5, lidH - 0.001], [R - 0.004, lidH - 0.005], [R + 0.003, lidH - 0.008], [R + 0.003, -0.002], [R + 0.0005, -0.002], [R + 0.0005, lidH - 0.01], [0.0001, lidH - 0.006]].map(([r, y]) => new V2(r, y)).reverse(), 72), st); // the lid, its skirt over the top rim
-  L(new THREE.TorusGeometry(R - 0.002, 0.0025, 8, 64).rotateX(Math.PI / 2).translate(0, 0.001, 0), seal); // the silicone seal under it
-  L(new THREE.CylinderGeometry(0.014, 0.016, 0.008, 24).translate(0, lidH + 0.002, 0), st); L(new THREE.CylinderGeometry(0.009, 0.014, 0.004, 24).translate(0, lidH + 0.008, 0), seal); // the knob
-  for (const sx of [-1, 1]) { own(new RoundedBoxGeometry(0.014, 3 * th - 0.004, 0.003, 1, 0.001).translate(sx * (R + 0.0035), (3 * th) / 2, cz), st); L(new RoundedBoxGeometry(0.016, 0.022, 0.005, 2, 0.002).translate(sx * (R + 0.005), -0.004, 0), st); for (let i = 0; i < 3; i++) own(new THREE.CylinderGeometry(0.002, 0.002, 0.016, 8).rotateZ(Math.PI / 2).translate(sx * (R + 0.003), i * th + th * 0.5, cz), st); } // a strap down each side riveted to each tier, its clip on the lid
-  group.userData.canopy = { set: (e) => { const k = Math.sin(Math.min(1, e) * Math.PI); lid.position.y = 3 * th + 0.09 * k; lid.position.x = 0.05 * k; lid.rotation.z = -0.3 * k; }, dur: 2.4 }; pinchAt(group, new V3(0, 3 * th + lidH + 0.004, cz), 0.014, lid);
+    else sideDish(own, food, x, top, z, w, d, H - top); }
 }
 /* two commercial water heaters: 'box' an electric countertop boiler (a stainless case, a black front panel with a red read-out and buttons, a lever tap over a slotted drip tray); 'urn' a round stainless boiling urn (ribbed drum, domed lid with a knob, side handles, a front tap with a blue lever, its cord) */
 function whtrDigits(txt) { const c = document.createElement('canvas'); c.width = 128; c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#1a0606'; x.fillRect(0, 0, 128, 64); x.fillStyle = '#ff3b2a'; x.font = 'bold 46px monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, 64, 34); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshBasicMaterial({ map: t }); }
@@ -295,9 +274,9 @@ function whtrGeo(group, W, D, H) {
   const tw = W * 0.7, tdp = 0.075; own(new RoundedBoxGeometry(tw, 0.03, tdp, 2, 0.005).translate(0, fH + 0.015, tdp / 2 - 0.01), st); for (let i = 0; i < 7; i++) own(new THREE.BoxGeometry(tw * 0.8, 0.002, 0.004).translate(0, fH + 0.0305, 0.004 + i * 0.008), dark); // the drip tray, its slotted grille
   group.userData.ctrlPt = new V3(0, ty + 0.07, 0.04);
 }
-NEWK.add('mealtray'); NEWGEO.mealtray = mealtrayGeo; DETAIL.mealtray = [{ ...MAT_ROW, def: 'metal' }];
-NEWK.add('lunchbox3'); NEWGEO.lunchbox3 = lunchbox3Geo; DETAIL.lunchbox3 = [{ ...MAT_ROW, def: 'metal' }];
-NEWK.add('whtr'); NEWGEO.whtr = whtrGeo; DETAIL.whtr = [{ ...MAT_ROW, def: 'metal' }];
+NEWK.add('mealtray'); NEWGEO.mealtray = mealtrayGeo; DETAIL.mealtray = [{ ...MAT_ROW, def: 'anod' }];
+NEWK.add('lunchbox3'); NEWGEO.lunchbox3 = (...a) => lunchbox3Geo(...a); DETAIL.lunchbox3 = [{ ...MAT_ROW, def: 'anod' }];
+NEWK.add('whtr'); NEWGEO.whtr = whtrGeo; DETAIL.whtr = [{ ...MAT_ROW, def: 'anod' }];
 
 /* a column. 'ionic': a classical Ionic column on a square plinth: an Attic base (two tori round a scotia), a fluted shaft that swells a little
    and narrows to the top (24 flutes with fillets, rounded at their ends), an astragal, then the capital: an egg-and-dart echinus, the
