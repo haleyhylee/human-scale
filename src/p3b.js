@@ -500,9 +500,9 @@ function poseNow() {
   }
 
   if (typeof fdIn === 'function' && ((fdIn() && dv('fdsit') !== 'long') || matIn())) crossLegs(A, P); // at a floor desk: cross-legged
-  const arms = [];
+  const arms = [], k0 = k;
   for (const s of [-1, 1]) {
-    const sh = s < 0 ? P.shR : P.shL;
+    const sh = s < 0 ? P.shR : P.shL, k = s > 0 && plan && plan.paint && A.seated && S.mode === 'use' ? 1 : k0; // painting sitting down: the palette stays up on the left hand, not down in the wheel
     const lie = typeof lyingFlat === 'function' && lyingFlat(), sd = Math.sign(sh.x - P.pelvis.x) || -s; // lying in bed: the arms straight down the sides, a little out, the hands palm-down on the mattress
     const opt = S.source === 'box' && S.look === 'optable' && typeof sunLie === 'function' && sunLie(); // on the operating table: each arm out on its arm board, a little toward the feet, palm up
     const optW = opt ? new V3(sh.x + sd * (A.upperArm + A.forearm) * 0.93, OPT_TOP * S.scale + 0.034 * A.H / 1.7, sh.z + 0.05 * (A.upperArm + A.forearm)) : null;

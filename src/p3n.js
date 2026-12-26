@@ -1552,9 +1552,8 @@ function treadmillGeo(group, W, D, H) {
   co(new THREE.CylinderGeometry(0.018, 0.018, 0.008, 24).translate(0, 0.033, 0.085), new THREE.MeshStandardMaterial({ color: 0x3cb371, roughness: 0.4 })); // start
   co(new THREE.CylinderGeometry(0.022, 0.022, 0.008, 24).translate(0.2, 0.033, 0.07), new THREE.MeshStandardMaterial({ color: 0xd8382e, roughness: 0.4 })); // stop
   for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) co(new RoundedBoxGeometry(0.04, 0.008, 0.025, 2, 0.003).translate(-0.24 + j * 0.05, 0.033, 0.03 + i * 0.045), m.grey); // speed and incline keys
-  for (const sx of [-1, 1]) { const x = sx * (W / 2 - 0.1), y = cy - 0.07, z = cz + 0.1; cupRing(own, m.dark, x, y, z); // a cup holder at each end of the console, level
-    own(new RoundedBoxGeometry(0.03, 0.06, 0.12, 2, 0.01).translate(x, y + 0.02, z - 0.09), m.dark); } // its arm back into the console
-  if (dv('gcup') !== 'off') gymTumbler(own, m.dark, W / 2 - 0.1, cy - 0.07, cz + 0.1);
+  { const z = cz + 0.2, y = cy - 0.25, x = px - 0.062; for (const sx of [-1, 1]) { cupRing(own, m.dark, sx * x, y, z); own(new RoundedBoxGeometry(0.035, 0.04, 0.05, 2, 0.01).translate(sx * (px - 0.004), y - 0.012, z), m.dark); } // a cup holder clamped on each handrail, on the runner's side of the console: beside the hand, not out past it
+    if (dv('gcup') !== 'off') gymTumbler(own, m.dark, x, y, z); }
   if (inc > 0) { const lift = (D - 0.08 + zp) * Math.sin(inc); for (const sx of [-1, 1]) own(new RoundedBoxGeometry(0.06, 0.03, 0.08, 2, 0.008).translate(sx * (W / 2 - 0.06), -0.004, z1 + 0.06), m.dark); outer.add(new THREE.Mesh(new RoundedBoxGeometry(W * 0.5, Math.max(0.01, lift), 0.06, 2, 0.008).translate(0, Math.max(0.01, lift) / 2, z1 + 0.08 + zp - zp), m.dark)); } // the lift motor's foot under the front
   piv.updateMatrix(); inner.updateMatrix(); con.updateMatrix(); const M = piv.matrix.clone().multiply(inner.matrix).multiply(con.matrix);
   outer.userData.ctrlPt = new V3(0, 0.035, 0.085).applyMatrix4(M); outer.userData.ctrlTilt = deg(60) - inc;
@@ -1578,8 +1577,8 @@ function stepmillGeo(group, W, D, H) {
   co(new THREE.CylinderGeometry(0.018, 0.018, 0.008, 24).translate(-0.06, 0.037, 0.1), new THREE.MeshStandardMaterial({ color: 0x3cb371, roughness: 0.4 })); co(new THREE.CylinderGeometry(0.022, 0.022, 0.008, 24).translate(0.06, 0.037, 0.1), new THREE.MeshStandardMaterial({ color: 0xd8382e, roughness: 0.4 })); // start, stop
   for (const sx of [-1, 1]) co(new RoundedBoxGeometry(0.04, 0.012, 0.06, 2, 0.005).translate(sx * (cw / 2 - 0.03), 0.037, 0.09), m.dark); // the up/down rockers at the ends
   own(new RoundedBoxGeometry(0.12, H - 0.2, 0.1, 3, 0.02).translate(0, (H - 0.2) / 2, -D + 0.12), mats.foam); // the column up to the console
-  for (const sx of [-1, 1]) { const x = sx * (cw / 2 + 0.055), y = H - 0.43, z = cnz + 0.05; cupRing(own, m.dark, x, y, z); own(new RoundedBoxGeometry(0.06, 0.03, 0.05, 2, 0.01).translate(sx * (cw / 2 + 0.002), y + 0.012, z), m.dark); } // a cup holder on each end of the console, level
-  if (dv('gcup') !== 'off') gymTumbler(own, m.dark, cw / 2 + 0.055, H - 0.43, cnz + 0.05);
+  { const x = sw / 2 + 0.06, y = 1.24, z = -0.575; for (const sx of [-1, 1]) { cupRing(own, m.dark, sx * x, y, z); own(new RoundedBoxGeometry(0.03, 0.035, 0.085, 2, 0.01).translate(sx * x, y, -0.49), m.dark); } // a cup holder on the front end of each side rail, just ahead of the climber's hand
+    if (dv('gcup') !== 'off') gymTumbler(own, m.dark, x, y, z); }
   { const zb = z0 - 3 * run, ht = 0.08 + 3 * rise + 0.1, L = zb - (-D + 0.02); // behind the top step: the housing over the turning stair and its drive, closed up between the sides
     own(new RoundedBoxGeometry(sw + 0.02, ht - 0.08, L, 3, 0.02).translate(0, 0.08 + (ht - 0.08) / 2, zb - L / 2), mats.foam);
     own(new RoundedBoxGeometry(sw + 0.04, 0.05, 0.14, 2, 0.015).translate(0, ht - 0.025, zb + 0.03), m.dark); // its hood lip over the top step, where the stair turns in
@@ -1958,7 +1957,7 @@ const VAN_DH = 0.75, VAN_STOOL = 0.45;
 const EASEL_STOOL = 0.6; // a tall studio stool
 const easelSit = () => S.source === 'box' && S.look === 'easel' && S.mode === 'use' && S.place === 'floor' && dv('epose') === 'sit';
 /* the painting point on the easel's canvas (product frame, unscaled): a little below the middle, on its face */
-function easelPt() { const W = S.w / 1000, D = S.d / 1000, H = S.h / 1000, cz = -D / 2, lean = 0.12, top = cz + 0.04, fz = cz + D * 0.22, mz = (y) => fz + (top - fz) * (y / H) + 0.025, ly = Math.min(0.85, H * 0.48), cw = Math.min(W * 0.95, 0.6), ch = Math.min(H - ly - 0.12, cw * 1.25), u0 = ch * (easelSit() ? 0.32 : 0.45), yc = S.A && S.A.H ? (easelSit() ? null : 0.7 * S.A.H) : null, u = yc == null ? u0 : clamp((yc - ly - 0.01) / Math.cos(lean), ch * 0.12, ch * 0.88); /* standing: the brush at the painter's own chest height, wherever that falls on the canvas */
+function easelPt() { const W = S.w / 1000, D = S.d / 1000, H = S.h / 1000, cz = -D / 2, lean = 0.12, top = cz + 0.04, fz = cz + D * 0.22, mz = (y) => fz + (top - fz) * (y / H) + 0.025, ly = Math.min(0.85, H * 0.48), cw = Math.min(W * 0.95, 0.6), ch = Math.min(H - ly - 0.12, cw * 1.25), u0 = ch * (easelSit() ? 0.32 : 0.45), yc = S.A && S.A.H ? (easelSit() ? null : S.A.seated ? basePose(S.A, PP(), 0).shR.y - 0.06 * S.A.H : 0.7 * S.A.H) : null, u = yc == null ? u0 : clamp((yc - ly - 0.01) / Math.cos(lean), ch * 0.12, ch * 0.88); /* standing: the brush at the painter's own chest height, wherever that falls on the canvas */
   return new V3(-cw * 0.12, ly + 0.01 + u * Math.cos(lean), mz(ly) + 0.045 - u * Math.sin(lean) + 0.0125 * Math.cos(lean) + 0.002); }
 
 const vanSit = () => S.source === 'box' && S.look === 'vanity' && S.mode === 'use' && S.place === 'floor';
