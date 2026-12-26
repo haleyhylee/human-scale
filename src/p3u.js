@@ -236,7 +236,7 @@ const CRUTCH = { tipZ: -0.2, gripZ: -0.115 };
 /* an underarm crutch leans in from its tip out by the foot to its pad tucked under the armpit, against the side of the chest: x at height y */
 const crutchPad = (H) => { const A = S.A, k = S.scale || 1, cw = A ? A.chestW / k : 0.34, ay = A ? (A.shoulderY - 0.085 * A.H / 1.725) / k : 1.32; return { x: cw / 2 + 0.024, y: Math.min(H, ay - 0.05) }; }; // 4 cm under the armpit, as fitted
 const crutchGripY = (H) => { const A = S.A, k = S.scale || 1, p = crutchPad(H); if (!A) return Math.min(H - 0.12, Math.max(0.5, (S.ctrl || 820) / 1000)); return clamp((A.shoulderY - 0.86 * (A.upperArm + A.forearm) - 0.03) / k, 0.45, p.y - 0.2); }; // fitted like the pad: the grip a little under the wrist crease, the elbow bent about 25 degrees
-const ROPE_AX = (s) => new V3(s * 0.3, 0.12, 1).normalize(); // a skipping rope's handle: lying forward and a little out, its tip a touch low, the rope out of the tip
+const ROPE_AX = (s) => (S.A && S.A.chair === 'wheel' ? new V3(s, 0.06, -0.15) : new V3(s, -0.1, 0.395)).normalize(); // a skipping rope's handle: out to the side, across the fist, square to the forearm; the rope out of its outer end
 const ropeGripY = (H) => { const A = S.A, k = S.scale || 1; return A ? clamp((A.shoulderY - 0.8 * (A.upperArm + A.forearm)) / k, 0.35, H) : 0.8; }; // the fists by the hips, the elbows a little bent
 const crutchUX = (W, H, y) => { const p = crutchPad(H), x0 = W / 2 - 0.025; return x0 + (p.x - x0) * clamp(y / p.y, 0, 1); }; // the tips' and the hand grips' depth (product frame)
 function crutchGeo(group, W, D, H) {
@@ -2020,6 +2020,7 @@ function cutsetGeo(group, W, D, H) {
 NEWK.add('cutset'); NEWGEO.cutset = cutsetGeo;
 /* held cutlery. Spoon, fork, chopsticks: a tripod (pen) grip, the shaft pinched between the thumb and forefinger pads, lying on the middle finger, back over the web; the
    chopsticks' lower stick fixed in the thumb's web and on the ring finger's tip, the two tips together. A knife: the pointer grip, the forefinger along its spine */
+const PENT = { d: new V3(0.45, -0.72, 0.6), x: new V3(-0.15, -0.75, -0.67) }; // which way the pen points and the palm faces
 function utensilHold(HD, P) {
   const pen = penLike(), st = pen ? 'pen' : S.style || 'spoon', L = P.H, ex = new V3(1, 0, 0), ey = new V3(0, 1, 0);
   const fit = (dh, D, Xp) => { const q1 = new THREE.Quaternion().setFromUnitVectors(dh, D), x1 = ex.clone().applyQuaternion(q1), a = x1.addScaledVector(D, -x1.dot(D)), b = Xp.clone().addScaledVector(D, -Xp.dot(D)); const phi = Math.atan2(D.dot(new V3().crossVectors(a, b)), a.dot(b)); const q = new THREE.Quaternion().setFromAxisAngle(D, phi).multiply(q1); return handFrame(ex.clone().applyQuaternion(q), ey.clone().applyQuaternion(q)); };
@@ -2035,7 +2036,7 @@ function utensilHold(HD, P) {
   // the sticks as lines in the hand; the fingers curl until they touch them, the thumb presses the upper one
   const Fg = HD.fingers, sr = st === 'chop' ? 0.0028 : pen ? (S.look === 'mbrush' && S.style === 'powder' ? 0.007 : Math.min(P.W, P.D) * (S.look === 'wpen' ? 0.5 : 0.35)) : 0.0045;
   const cap = (A, B, r) => (x, y, z) => { const p = new V3(x, y, z), ab = B.clone().sub(A), t = clamp(p.clone().sub(A).dot(ab) / ab.lengthSq(), 0, 1); return p.distanceTo(A.clone().addScaledVector(ab, t)) - r; };
-  const W = new V3(0.002, Fg[0].y - 0.012, Fg[0].z - 0.014); // the upper stick rests in the web, on the forefinger's root
+  const W = new V3(0.002, Fg[0].y - 0.012, Math.min(Fg[0].z - 0.014, pen ? -Math.max(HD.palmW / 2, -Fg[0].z + Fg[0].r[0]) - sr - 0.001 : 0)); // clear of the palm's edge, however thick the pen: the upper stick rests in the web, on the forefinger's root
   const mf = [deg(46), deg(50), deg(28)], mp = digitPts(new V3(0, Fg[1].y, Fg[1].z), UP, FAX, Fg[1].L, mf), Q = mp[2].clone().lerp(mp[3], 0.55).add(new V3(0.002, 0, -(Fg[1].r[2] + sr) * 0.98)); // the middle finger's tip, its thumb side
   let du, dl, Tu, Tl, W2;
   if (st === 'chop') { W2 = new V3(0.016, Fg[0].y - 0.03, Fg[0].z - 0.008); dl = Q.clone().sub(W2).normalize(); Tl = W2.clone().addScaledVector(dl, L * 0.7); // the lower stick: deep in the web, on the middle finger's tip, fixed
@@ -2045,9 +2046,9 @@ function utensilHold(HD, P) {
   const f = Fg.map((g, i) => (i === 1 ? mf : solveClear({ sdf3: i === 0 ? upS : both }, new V3(0, g.y, g.z), UP, FAX, g.L, g.r, i === 0 ? [80, 95, 70] : [95, 105, 85])));
   const ip = digitPts(new V3(0, Fg[0].y, Fg[0].z), UP, FAX, Fg[0].L, f[0]), spot = ip[3].clone().add(new V3(0, -0.012, -0.012));
   const hp = { f, ...thumbRest(HD, upS, f, new V3(-0.3, 0.5, -0.8), spot) };
-  const F = pen ? fit(du, new V3(0.3, -0.85, 0.6).normalize(), new V3(0.9, -0.1, -0.35).normalize()) : fit(du, new V3(0.45, -0.3, 1).normalize(), new V3(0.85, -0.45, 0).normalize()), up = new V3(UP.dot(F.x), UP.dot(F.y), UP.dot(F.z));
+  const F = pen ? fit(du, PENT.d.clone().normalize(), PENT.x.clone().normalize()) : fit(du, new V3(0.45, -0.3, 1).normalize(), new V3(0.85, -0.45, 0).normalize()), up = new V3(UP.dot(F.x), UP.dot(F.y), UP.dot(F.z));
   const Zp = up.clone().addScaledVector(du, -up.dot(du)).normalize(), Xp = new V3().crossVectors(du, Zp);
-  const front = { spoon: 0.125, fork: 0.125, pen: S.look === 'wpen' ? 0.045 : S.style === 'powder' ? 0.095 : 0.075 }[st], uo = st === 'chop' ? Tu.clone().addScaledVector(du, -L) : W.clone().addScaledVector(du, 0.045 + front - L); // a spoon: the pinch ~4.5 cm past the web, the bowl beyond
+  const front = { spoon: 0.125, fork: 0.125, pen: S.look === 'wpen' ? 0.07 : S.style === 'powder' ? 0.095 : 0.075 }[st], uo = st === 'chop' ? Tu.clone().addScaledVector(du, -L) : W.clone().addScaledVector(du, 0.045 + front - L); // a spoon: the pinch ~4.5 cm past the web, the bowl beyond
   const plan = { kind: 'utensil', hp, F, ub: [Xp, du, Zp], uo: st === 'chop' ? uo.addScaledVector(Xp, -0.0055) : uo };
   if (st === 'chop') plan.lower = { tip: Tl, back: Tl.clone().addScaledVector(dl, -L) };
   return plan;

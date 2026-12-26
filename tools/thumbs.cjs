@@ -17,6 +17,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
     mug: [-0.75, 0.6, 1.35], // the handle to the right
     digicam: [-0.35, 0.2, -1], dslr: [-0.45, 0.25, -1], instphoto: [-0.3, 0.15, 1, 12], eshaver: [0.3, 0.25, 1], razor: [0.3, 0.25, 1], // cameras lens first (built with the lens to −z), a little from the left and above
     bike: [-1, 0.3, 0.25], stroller: [0.75, 0.35, -1], // a bicycle from its drive side; a stroller from the front, its seat seen
+    remoteTV: [0.45, 0.35, 1], remoteAC: [0.45, 0.35, 1], walkie: [0.4, 0.25, 1], sbagO: [-0.9, 0.9, -1.2], // buttons first; the sleeping bag from its hood
     mouseG: [0.4, 1, 0.6], airpods: [0.35, 0.5, 1], hobo: [0.45, 0.15, 1], backpack: [0.45, 0.15, 1], ecobag: [0.45, 0.15, 1] };
   const PLAY = { cushion: 2600 }; // shown in use: the compact open (ms of Play before the picture)
   const jobs = tries.length ? tries.map((a) => { const [k, v] = a.split('@'); return [k, v.split(',').map(Number), a]; }) : keys.filter((k) => !only.length || only.includes(k)).map((k) => [k, VIEW[k], null]);

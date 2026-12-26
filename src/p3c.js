@@ -6469,7 +6469,7 @@ function layoutHuman0() {
   }
   if (matLie()) { // on a heating mat: on the back down its middle, the head at the far end, sunk a touch into it
     const k = S.scale, D = (S.d / 1000) * k, t = (S.look === 'sbag' ? 0.035 : S.h / 1000) * k; human.position.set(0, 0, 0); human.quaternion.setFromRotationMatrix(LIE_M); human.updateMatrixWorld(true);
-    const bx = lieBox(), len = bx.max.z - bx.min.z; human.position.set(-(bx.min.x + bx.max.x) / 2, t - 0.004 - bx.min.y, -D + Math.max(0.08, (D - len) / 2) - bx.min.z);
+    const bx = lieBox(), len = bx.max.z - bx.min.z; human.position.set(-(bx.min.x + bx.max.x) / 2, t - 0.004 - bx.min.y, -D + (S.look === 'sbag' ? 0.08 : Math.max(0.08, (D - len) / 2)) - bx.min.z);
   }
   if (typeof tentIn === 'function' && tentIn('lie')) { // in the tent: on the back on the pad, along the tent's length, the head to the left
     const k = S.scale, lay = (a) => { human.position.set(0, 0, 0); human.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeRotationY(Math.PI / 2 + a).multiply(LIE_M)); human.updateMatrixWorld(true); };
@@ -7036,8 +7036,10 @@ function hangHold(HD, P) {
   const rr = S.look === 'kbell' ? kbTube() : S.look === 'iron' ? 0.0135 * (S.scale || 1) : S.look === 'jerry' ? 0.012 * (S.scale || 1) : 0.008, c = new V3(HD.palmT / 2 + rr + 0.002, 0.6 * HD.palmLen, 0), shape = { kind: 'c', cx: c.x, cy: c.y, r: rr, z0: -0.06, z1: 0.06 };
   const rp = restPose(), hp = { f: HD.fingers.map((F) => solve(shape, new V3(0, F.y, F.z), UP, FAX, F.L, F.r, [95, 105, 85])), tm: (S.look === 'kbell' ? new V3(-0.25, 0.55, -0.8) : S.look === 'iron' ? new V3(0.75, 0.45, -0.5) : new V3(0.4, 0.8, -0.45)).normalize(), tq: rp.tq, t: S.look === 'kbell' ? [deg(4), deg(6)] : S.look === 'iron' ? [deg(30), deg(40)] : [deg(8), deg(14)] }; // a thick kettlebell handle: the thumb laid back along the index side, off the bar
   const rel = new THREE.Matrix4().makeBasis(new V3(0, 0, 1), new V3(0, -1, 0), new V3(1, 0, 0)).setPosition(c.x + P.D / 2, c.y + bagTop(), c.z); // the handles' top at the fingers, the bag under the hand
-  return { kind: 'hang', hp, rel };
+  if (S.A && S.A.seated && S.look !== 'iron') rel.premultiply(new THREE.Matrix4().makeTranslation(c.x, c.y, c.z).multiply(new THREE.Matrix4().makeRotationZ(HANGS.pitch)).multiply(new THREE.Matrix4().makeTranslation(-c.x, -c.y, -c.z))); // seated: the hand comes over the handle from above, palm down, the bag still hanging straight down
+  return { kind: 'hang', hp, rel, c };
 }
+const HANGS = { yaw: 2.2, pitch: -1.15 }; // seated with a bag over the lap: the bag turned across the lap and the hand tipped toward the forearm, so the wrist is not folded double
 /* sitting: it lies flat on the lap under the palm (a wide sleeve across both thighs, clear of the belly; a wallet on the left thigh), never down beside the hip where the thigh and the wheel are */
 let LAP_SHIFT = 0; // how far past the wrist the thing's front edge is
 function lapClutch(A, P, s, plan) {
@@ -7483,7 +7485,7 @@ function planHands() {
     }
     const bell = S.look === 'scart' && S.style === 'bell' && holder.userData.bellX;
     if (S.look === 'rollator' || S.look === 'crutch' || bell) { // its grips (a bellman's cart: the two upright arch legs, fists round them thumbs up) run fore and aft: each hand round one, palm down and in, the fingers curled round under it
-      const gx = bell ? holder.userData.bellX * k : (S.look === 'crutch' ? (S.style === 'under' ? crutchUX(S.w / 1000, S.h / 1000, crutchGripY(S.h / 1000)) : S.w / 2000 - 0.025) : S.w / 2000 - 0.035) * k, trek = bell || (S.look === 'crutch' && (S.style === 'trek' || S.style === 'rope')), Fr = (s) => trek ? (S.style === 'rope' ? handFrame(new V3(-s, 0.05, -0.05), new V3(s * 0.05, -0.6, -0.8)) /* (the person's frame: forward is -z) */ /* a skipping rope: the handle lying forward, palm in toward the body, fingers wrapped round under it, the thumb along its top, knuckles up and out */ : handFrame(new V3(-s, 0, 0.1), new V3(s * 0.15, -0.25, 1))) : S.look === 'crutch' ? handFrame(new V3(s * 0.25, -1, 0), new V3(s, -0.25, -0.02)) : handFrame(new V3(-s * 0.3, -1, 0), new V3(s, -0.3, 0.06)) /* the palm on top of the fore-aft grip, the fingers wrapping down its outer side and under, the fist's bore along it */, F0 = Fr(-1), Z0 = new V3().crossVectors(F0.x, F0.y).normalize(), to0 = (v) => new V3(v.dot(F0.x), v.dot(F0.y), v.dot(Z0));
+      const gx = bell ? holder.userData.bellX * k : (S.look === 'crutch' ? (S.style === 'under' ? crutchUX(S.w / 1000, S.h / 1000, crutchGripY(S.h / 1000)) : S.w / 2000 - 0.025) : S.w / 2000 - 0.035) * k, trek = bell || (S.look === 'crutch' && (S.style === 'trek' || S.style === 'rope')), Fr = (s) => trek ? (S.style === 'rope' ? (S.A.chair === 'wheel' ? handFrame(new V3(0, -1, -0.2), new V3(s * 0.1, -0.2, 1)) : handFrame(new V3(0, -1, -0.45), new V3(s * 0.35, -0.45, 1))) /* a skipping rope: the forearms forward and a little out, the palms down over the handles, which point out to the sides, the wrists straight */ : handFrame(new V3(-s, 0, 0.1), new V3(s * 0.15, -0.25, 1))) : S.look === 'crutch' ? handFrame(new V3(s * 0.25, -1, 0), new V3(s, -0.25, -0.02)) : handFrame(new V3(-s * 0.3, -1, 0), new V3(s, -0.3, 0.06)) /* the palm on top of the fore-aft grip, the fingers wrapping down its outer side and under, the fist's bore along it */, F0 = Fr(-1), Z0 = new V3().crossVectors(F0.x, F0.y).normalize(), to0 = (v) => new V3(v.dot(F0.x), v.dot(F0.y), v.dot(Z0));
       const ax = to0(S.look === 'crutch' && S.style === 'rope' ? ROPE_AX(1).multiply(new V3(-1, 1, -1)) /* the handle's axis in the person's frame (turned half round from the product's), for the hand on side -1 */ : trek ? UP.clone() : new V3(0, 0, 1)).normalize(), rr = (trek ? 0.017 : 0.016) * k, c2 = new V3(HD.palmT / 2 + rr + 0.0015, 0.55 * HD.palmLen, 0);
       const sdf2 = (x, y, z) => { const q = new V3(x, y, z).sub(c2); q.addScaledVector(ax, -q.dot(ax)); return q.length() - rr; };
       const f2 = HD.fingers.map((g) => solveClear({ sdf3: sdf2 }, new V3(0, g.y, g.z), UP, FAX, g.L, g.r, [95, 105, 85]));
@@ -7509,10 +7511,10 @@ function planHands() {
       S.plan = { kind: 'press', hp, tip: new V3(HD.palmT / 2, HD.palmLen * 0.7, 0), ball: true };
       S.pressLocal = human.worldToLocal(holder.localToWorld(new V3(hg.x, hg.y + 0.12, hg.z * 0.42))); { const q = S.pressLocal; q.y = Math.max(q.y, S.A.shoulderY - 0.3 * S.A.H); const dy = q.y - S.A.shJY, L = (S.A.upperArm + S.A.forearm + S.A.hand * 0.5) * 0.93, d = Math.hypot(dy, q.z); if (d > L) { q.y = S.A.shJY + dy * L / d; q.z *= L / d; } } FOOT.on = true; FOOT.at = human.worldToLocal(holder.localToWorld(holder.userData.pedal.at.clone())); }
   } else if (S.source === 'box' && S.look === 'hdry') { // both hands held open to the air: under the outlet, palms up; or dipped into the slot from above
-    const P2 = dims(), jet = S.style !== 'compact', hx = Math.min(0.062 * S.scale, P2.W * 0.21), pt = (x) => product.localToWorld(jet ? new V3(x, P2.H - 0.075, -0.11 / 0.23 * P2.D) : new V3(x, -0.075, -P2.D * 0.4));
+    const P2 = dims(), jet = S.style !== 'compact', hx = Math.min(0.062 * S.scale, P2.W * 0.21), pt = (x) => product.localToWorld(jet ? new V3(x, P2.H + 0.044 - 0.95 * HD.palmLen, -0.125 / 0.23 * P2.D) /* the wrists just above the front lip, so the forearms come over it */ : new V3(x, -0.075, -P2.D * 0.4));
     const hp = flatPose(), up = jet ? new V3(0, 0, -1) : new V3(0, 1, 0);
     product.updateMatrixWorld(true); human.updateMatrixWorld(true);
-    S.plan = twoGoal('flat2', hp, [pt(hx), pt(-hx)], (s) => (jet ? handFrame(up, new V3(0, -1, 0.05)) : handFrame(new V3(-s * 0.25, 0.97, 0), new V3(-s * 0.1, 0.05, 1))), new V3(0, (jet ? 0.95 : 0.6) * HD.palmLen, 0), (s) => new V3(s * 0.6, -1, -0.3));
+    S.plan = twoGoal('flat2', hp, [pt(hx), pt(-hx)], (s) => (jet ? handFrame(up, new V3(0, -1, 0.16)) : handFrame(new V3(-s * 0.25, 0.97, 0), new V3(-s * 0.1, 0.05, 1))), new V3(0, (jet ? 0.95 : 0.6) * HD.palmLen, 0), (s) => (jet ? new V3(s, 0.35, -0.2) /* the elbows lifted out to the sides, over the lip */ : new V3(s * 0.6, -1, -0.3)));
     S.pressLocal = human.worldToLocal(pt(0));
   } else if (S.source === 'box' && holder.userData.drop) { // a mouth in a face: the rubbish, a paper ball cupped in the hand, held to it and pushed in
     const hp = flatPose(); hp.f = [0, 1, 2, 3].map((i) => [deg(34 + 3 * i), deg(46), deg(30)]); hp.t = [deg(18), deg(22)];
@@ -7840,7 +7842,9 @@ function handGoal(plan, s, P, sh) {
       const { W, pole, rc } = shoulderBagArm(A, P);
       return { F: handFrame(new V3(-s, 0, 0), new V3().subVectors(rc.wr, rc.el)), W, pole, hp: plan.hp };
     }
-    case 'hang': { if (!right) return null; const W = restWrist(A, P, s, true).add(A.seated ? new V3(s * 0.01, S.look === 'iron' ? dims().W * 0.5 + 0.06 : dims().H + (S.look === 'jerry' ? 0.012 : S.look === 'brief' ? 0.075 : 0.035), S.look === 'iron' ? 0.05 : S.look === 'jerry' ? 0.06 + dims().W * 0.45 : 0.06) /* seated (a wheelchair): held up over the thigh, its base clear of the lap; a jerry can set forward on the lap toward the knees, clear of the belly and chin */ : new V3(s * Math.max(0, dims().D - 0.05) * 0.7, 0, 0)), rc = armIK(sh, W, A, new V3(s * 0.25, -0.3, -1)); return { F: handFrame(new V3(-s, 0, 0), A.seated ? (S.look === 'iron' ? new V3(0, -0.15, 1) : new V3(0, -1, 0.15)) : new V3().subVectors(rc.wr, rc.el)), W, pole: new V3(s * 0.25, -0.3, -1), hp: plan.hp }; } // the right arm hangs, the bag in its hand (seated: the fingers forward, so the hot soleplate faces ahead where the person looks, never down at the thighs, its nose up)
+    case 'hang': { if (!right) return null; const W = restWrist(A, P, s, true).add(A.seated ? new V3(s * 0.01, S.look === 'iron' ? dims().W * 0.5 + 0.06 : dims().H + (S.look === 'jerry' ? 0.012 : S.look === 'brief' ? 0.075 : S.look === 'shopbag' ? 0.153 : 0.035), S.look === 'iron' ? 0.05 : S.look === 'jerry' ? 0.06 + dims().W * 0.45 : 0.076) /* seated (a wheelchair): held up over the thigh, its base clear of the lap; a jerry can set forward on the lap toward the knees, clear of the belly and chin */ : new V3(s * Math.max(0, dims().D - 0.05) * 0.7, 0, 0)), rc = armIK(sh, W, A, new V3(s * 0.25, -0.3, -1));
+      if (A.seated && plan.c && S.look !== 'iron') { const F0 = handFrame(new V3(-s, 0, 0), new V3(0, -1, 0)), pv = W.clone().add(inHand(F0, plan.c)), q = new THREE.Quaternion().setFromAxisAngle(UP, HANGS.yaw).multiply(F0.q).multiply(new THREE.Quaternion().setFromAxisAngle(new V3(0, 0, 1), -HANGS.pitch)), ax = (x, y, z) => new V3(x, y, z).applyQuaternion(q), F = { q, x: ax(1, 0, 0), y: ax(0, 1, 0), z: ax(0, 0, 1) }; return { F, W: pv.sub(inHand(F, plan.c)), pole: new V3(s, -0.25, -0.2), hp: plan.hp }; }
+      return { F: handFrame(new V3(-s, 0, 0), A.seated ? (S.look === 'iron' ? new V3(0, -0.15, 1) : new V3(0, -1, 0.15)) : new V3().subVectors(rc.wr, rc.el)), W, pole: new V3(s * 0.25, -0.3, -1), hp: plan.hp }; } // the right arm hangs, the bag in its hand (seated: the fingers forward, so the hot soleplate faces ahead where the person looks, never down at the thighs, its nose up)
     case 'clutch': { if (right) return null; /* the left hand, the pouch between it and the hip */ if (A.seated && !A.lounge) return lapClutch(A, P, s, plan); const W = restWrist(A, P, s, true).add(new V3(s * (dims().D + 0.004), 0, 0)), rc = armIK(sh, W, A, new V3(s * 0.25, -0.3, -1)); return { F: handFrame(new V3(-s, 0, 0), new V3().subVectors(rc.wr, rc.el)), W, pole: new V3(s * 0.25, -0.3, -1), hp: plan.hp }; }
     case 'palm': if (S.source === 'box' && S.look === 'cushion') { // a cushion compact: held up open on one palm at chin height, the mirror toward the face; the other hand dabs the puff on the cheek
         if (right) { // held up open on the palm just below the eyes and turned square to the face: its base tipped toward the face, its mirror side facing it
@@ -7855,7 +7859,7 @@ function handGoal(plan, s, P, sh) {
         return { F, W: clearOfHead(F, W0, S.handRest, s, P, A, ck.clone().sub(P.headCenter).setY(0)), pole: new V3(0.7, -1, -0.1), hp: S.handRest }; // the fingertips on the cheek, not in it
       }
       return right ? { F: handFrame(UP.clone(), new V3(0.25, 0, 1)), W: new V3(P.shR.x + 0.3 * A.forearm, P.shR.y - A.upperArm + 0.2 * A.forearm, P.shR.z + 0.93 * A.forearm), pole: new V3(-0.4, -1, -0.5), hp: plan.hp } : null;
-    case 'utensil': return right ? { F: plan.F, W: holdWrist(A, P).add(S.look === 'cutl' && S.style === 'knife' && A.chair === 'wheel' ? new V3(-0.05, 0.07, 0.09) /* over the armrest, further out: the wrist not bent double */ : new V3(0.03, -0.05, -0.02)), pole: new V3(-0.5, -1, -0.3), hp: plan.hp } : null; // eating: the hand in front of the chest
+    case 'utensil': return right ? { F: plan.F, W: holdWrist(A, P, 0.5, 0.9).add(S.look === 'cutl' && S.style === 'knife' && A.chair === 'wheel' ? new V3(-0.05, 0.07, 0.09) /* over the armrest, further out: the wrist not bent double */ : new V3(0.03, -0.05, -0.02)), pole: new V3(-0.5, -1, -0.3), hp: plan.hp } : null; // eating: the hand in front of the chest
     case 'handle': return right ? sip(plan, { F: handFrame(new V3(1, 0, 0), new V3(0.25, 0, 1)), W: holdWrist(A, P), pole: new V3(-0.35, -1, -0.6), hp: plan.hp }, P) : null;
     case 'grip': {
       if (!right && batHeld() && S.place === 'hand' && plan.kind === 'grip') { /* the bat's bottom (left) hand: round the handle just under the right fist, down against the knob, its palm the other way, the fingers wrapped the same way round */
@@ -7883,8 +7887,8 @@ function handGoal(plan, s, P, sh) {
         const F = handFrame(new V3(0, -1, 0), d2);
         return { F, W: p2.at.clone().sub(inHand(F, p2.tip.clone().setZ(-p2.tip.z))), pole: new V3(0.55, -1, -0.35), hp: p2.hp }; // the left hand is the right one mirrored across its width
       }
-      if (plan.candle && S.place === 'hand') { const d = new V3(0.22, -0.32, 1).normalize(), y0 = new V3(-0.75, -0.2, 0.6).normalize(), y = y0.addScaledVector(d, -y0.dot(d)).normalize(), z = d.clone().negate(), x = new V3().crossVectors(y, z); const F = handFrame(x, y); return { F, W: new V3(sh.x + 0.03, sh.y - 0.3, sh.z + 0.3), pole: new V3(-0.3, -1, -0.4), hp: plan.hp }; } // a candle lighter as in the photos: the handle across the palm, the wand out ahead and down toward the candle
-      if (plan.flash && S.place === 'hand') { const F = handFrame(new V3(1, 0, 0), new V3(0.12, -0.85, 0.55)); return { F, W: new V3(sh.x - 0.02, sh.y - 0.2, sh.z + (A.upperArm + A.forearm) * 0.78), pole: new V3(-0.4, -1, -0.2), hp: plan.hp }; } // pointed at the TV: the arm reaching out ahead, the wrist only a little bent // held like a torch: the fingers wrapped down under it, its length pointing ahead
+      if (plan.candle && S.place === 'hand') { const d = new V3(0.8, -0.2, 0.55).normalize(), y0 = new V3(-0.1, -0.1, 1).normalize(), y = y0.addScaledVector(d, -y0.dot(d)).normalize(), z = d.clone().negate(), x = new V3().crossVectors(y, z); const F = handFrame(x, y); return { F, W: new V3(sh.x - 0.03, sh.y - 0.9 * A.upperArm, sh.z + 1.05 * A.forearm), pole: new V3(-0.3, -1, -0.4), hp: plan.hp }; } // a candle lighter as in the photos: the handle across the palm, the wand out ahead and down toward the candle
+      if (plan.flash && S.place === 'hand') { const F = handFrame(new V3(1, 0, 0), new V3(0.12, -0.78, 0.62)), L = A.upperArm + A.forearm; return { F, W: new V3(sh.x - 0.02, sh.y - (A.chair === 'wheel' ? 0.48 : 0.68) * L, sh.z + (A.chair === 'wheel' ? 0.8 : 0.66) * L), pole: new V3(-0.4, -1, -0.2), hp: plan.hp }; } // pointed at the TV: the arm reaching out ahead, the wrist only a little bent // held like a torch: the fingers wrapped down under it, its length pointing ahead
       if (S.look === 'pistol' && S.place === 'hand') { const F = handFrame(new V3(1, 0, 0), new V3(0.02, 0, 1)); return { F, W: new V3(sh.x + 0.04, sh.y + 0.01, sh.z + (A.upperArm + A.forearm) * 0.96), pole: new V3(-0.4, -1, 0), hp: plan.hp }; } // a target pistol: the shooting arm out straight at shoulder height, the muzzle toward the target ahead
       let F = handFrame(new V3(1, 0, 0), new V3(0.25, 0, 1)), W = S.place === 'hand' ? holdWrist(A, P) : null;
       if (W && waving() && anim.wave) { const a = deg(24) * anim.wave, c = Math.cos(a), sn = Math.sin(a), y = F.y.clone().multiplyScalar(c).addScaledVector(F.z, sn), z = F.z.clone().multiplyScalar(c).addScaledVector(F.y, -sn); F = { x: F.x, y, z, q: new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(F.x, y, z)) }; W = W.clone().add(new V3(0, 0.012 * Math.abs(anim.wave), 0.035 * anim.wave)); } // swung forward and back: the wrist flicks, the forearm goes with it a little
@@ -7975,8 +7979,9 @@ function holdAt(plan, Xp, Yp, Zp, pp, at) { // the hand that puts product point 
   Mh.decompose(W, q, new V3()); return { q, W };
 }
 const MICT = { u: 0.8, f: 0.6 };
-const WALKT = { u: 0.8, f: 0.45, s: 0.3, d: 0.08, r: 1, z: 2.5, n: 1 }; // a radio at the mouth: its lean (up, forward, out) and how far in front of the lips
-const SHAVE = { d: 0.4, f: 0.44 }; // the jaw point (fractions of the head height: down from its centre, forward), how far the shaver's head leans onto the skin
+const MEGAT = -0.9;
+const WALKT = { u: 0.8, f: 0.1, s: 0.45, d: 0.05, r: 1, z: 0, n: -1 }; // a radio at the mouth: its lean (up, forward, out) and how far in front of the lips
+const SHAVE = { d: 0.4, f: 0.44, r: 3.5, rz: 0.35 }; // the jaw point (fractions of the head height: down from its centre, forward), how far the shaver's head leans onto the skin
 /* the skin on the jaw (body frame), found on the head itself: a ray in from the side at that height and depth; its outward normal */
 function jawSkin(P, up, fwd, side, d) {
   const hH = S.A.headH, J0 = P.headCenter.clone().addScaledVector(up, d * hH).addScaledVector(fwd, SHAVE.f * hH), ms = []; R.head.traverse((o) => { if (o.isMesh) ms.push(o); });
@@ -8038,7 +8043,7 @@ function showHold(plan, g, P) {
   const d = S.look === 'walkie' ? 1 : ((S.look === 'mic' || S.look === 'shaver' || S.look === 'megaph' || S.look === 'fishrod') && S.mode === 'use') || S.look === 'magnif' || S.look === 'gimbal' || batHeld() ? 1 : anim.show; // a fishing rod: held up ready, and cast on Play // a magnifier: always held up at its 45° // a mic: always up at the lips, as a singer holds one; a shaver on the jaw
   if (!(d > 0) || !showing()) return g;
   const t = showGoal(plan, P), s = Math.sign(P.shR.x) || -1;
-  return { F: { q: g.F.q.clone().slerp(t.q, d) }, W: g.W.clone().lerp(t.W, d), pole: g.pole.clone().lerp(batHeld() ? batPole(0) : S.look === 'mic' || S.look === 'walkie' ? new V3(s * 0.3, -1, 0.2) : S.look === 'magnif' ? new V3(s * 0.5, -1, -0.1) : S.look === 'shaver' ? new V3(s * 0.45, -1, -0.1) : new V3(s * 0.8, -0.3, 0.1), d), hp: g.hp };
+  return { F: { q: g.F.q.clone().slerp(t.q, d) }, W: g.W.clone().lerp(t.W, d), pole: g.pole.clone().lerp(batHeld() ? batPole(0) : S.look === 'walkie' ? new V3(s, -0.6, 0) /* the elbow out, so the forearm comes to the radio square and the wrist stays straight */ : S.look === 'megaph' ? new V3(s, -0.5, 0) : S.look === 'mic' ? new V3(s * 0.3, -1, 0.2) : S.look === 'magnif' ? new V3(s * 0.5, -1, -0.1) : S.look === 'shaver' ? new V3(s * 0.45, -1, -0.1) : new V3(s * 0.8, -0.3, 0.1), d), hp: g.hp };
 }
 const inspecting = () => S.place === 'hand' && S.mode === 'use' && !!S.plan && (!holder.userData.canopy || (S.source === 'box' && S.look === 'hbell')) && !drinking() && !showing() && !drying() && !waving() && !(S.source === 'box' && ['umbrellaL', 'fishrod', 'gun', 'bow'].includes(S.look)); // held, with nothing else to show on Play: looked over in the hand
 function inspectHold(g, P) { // both hands turned together about a point between the shoulders, so a two-handed hold stays whole; lifted a little toward the eyes
@@ -8064,6 +8069,8 @@ function handToProduct(plan) { // where the held thing sits in the hand: hand fr
   const M = new THREE.Matrix4().makeBasis(Xp, Yp, Zp).setPosition(plan.off.clone().addScaledVector(Yp, -D3.H / 2).addScaledVector(Zp, D3.D / 2));
   if (plan.lay) M.multiply(new THREE.Matrix4().makeBasis(new V3(0, 1, 0), new V3(0, 0, -1), new V3(-1, 0, 0)).setPosition(-D3.W / 2, D3.H / 2, 0)); // a thing gripped across its length (a power strip): its own frame turned so its length runs up the grip
   if (S.source === 'box' && S.look === 'walkie') M.multiply(new THREE.Matrix4().makeTranslation(0, 0, -D3.D / 2)).multiply(new THREE.Matrix4().makeRotationY(WALKT.r * Math.PI / 2)).multiply(new THREE.Matrix4().makeTranslation(0, 0, D3.D / 2)); // a radio: its side in the palm, so with its front to the face the wrist stays neutral (not turned palm-out)
+  if (S.source === 'box' && S.look === 'megaph') M.multiply(new THREE.Matrix4().makeTranslation(0, 0, -D3.D / 2)).multiply(new THREE.Matrix4().makeRotationY(MEGAT)).multiply(new THREE.Matrix4().makeTranslation(0, 0, D3.D / 2)); // a megaphone: the hand turned a little round its handle, toward the forearm coming in from the side
+  if (S.source === 'box' && S.look === 'shaver') M.multiply(new THREE.Matrix4().makeTranslation(0, 0, -D3.D / 2)).multiply(new THREE.Matrix4().makeRotationY(S.style === 'razor' ? SHAVE.rz : SHAVE.r)).multiply(new THREE.Matrix4().makeTranslation(0, 0, D3.D / 2)); // a shaver: its round handle turned in the fist, so with the head on the jaw the wrist stays easy
   return M;
 }
 /* the cup tipped to the lips: its rim (a tumbler's mouthpiece) on the lower lip, tilted back toward the face; the right hand's frame and
@@ -8227,8 +8234,11 @@ function placeExtras(pose) {
       d.addScaledVector(Yp, -d.dot(Yp));
       if (d.lengthSq() > 1e-8) { Zp = d.normalize(); Xp = new V3().crossVectors(Yp, Zp); }
     }
-    product.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(Xp, Yp, Zp));
-    product.position.copy(hr.localToWorld(plan.off.clone())).addScaledVector(Yp, -P.H / 2).addScaledVector(Zp, P.D / 2);
+    if (S.source === 'box' && (S.look === 'walkie' || S.look === 'shaver' || S.look === 'megaph')) { const Mw = new THREE.Matrix4().makeBasis(X, Y, Z).setPosition(hr.localToWorld(new V3())).multiply(handToProduct(plan)); Mw.decompose(product.position, product.quaternion, new V3()); } // turned about its own axis in the fist: set exactly as the hand's goal took it
+    else {
+      product.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(Xp, Yp, Zp));
+      product.position.copy(hr.localToWorld(plan.off.clone())).addScaledVector(Yp, -P.H / 2).addScaledVector(Zp, P.D / 2);
+    }
   }
   water.visible = false; cupFill.visible = false;
   const use = S.mode === 'use' && !carried(), liq = isCoffee() ? mats.coffee : mats.pour;

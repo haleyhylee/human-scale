@@ -2159,7 +2159,7 @@ function camHold(P) {
 }
 /* where the camera is held, in the body frame: before the face and a little below, the screen square to the eyes (a camcorder off to the right, its side screen toward them) */
 function camFrame(P) {
-  const D3 = dims(), cc = S.look === 'camcorder', C = new V3(cc ? -0.07 : 0, P.eye.y - (cc ? 0.15 : 0.12), P.eye.z + (cc ? 0.3 : 0.32));
+  const D3 = dims(), cc = S.look === 'camcorder', k = (S.A ? S.A.H : 1.6) / 1.6, C = new V3(cc ? -0.07 : 0, P.eye.y - (S.look === 'digicam' ? 0.1 : 0.12) * k, P.eye.z + (S.look === 'dslr' ? 0.32 : 0.25) * k); // near enough that the forearm rises to it and the wrist stays easy, a child's nearer still
   const n = P.eye.clone().add(new V3(cc ? -0.07 : 0, 0, 0)).sub(C); n.y = 0; n.normalize(); // level, the lens filming straight ahead
   const Yp = UP.clone().addScaledVector(n, -n.dot(UP)).normalize(), Xp = new V3().crossVectors(Yp, n);
   const O = C.clone().addScaledVector(Yp, -D3.H / 2).addScaledVector(Xp, cc ? 0 : 0.12 * D3.W).addScaledVector(n, cc ? 0.4 * D3.D : 0);

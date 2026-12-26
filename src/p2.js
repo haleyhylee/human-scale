@@ -1104,7 +1104,7 @@ const PRESETS = {
   troll: { name: '두루마리 휴지', en: 'Toilet roll', shape: 'box', look: 'troll', style: 'roll', w: 115, d: 115, h: 117, place: 'table', face: 'top', ctrl: 100, action: 'press', noCtrl: true },
   remoteTV: { name: 'TV 리모컨', en: 'TV remote', shape: 'box', look: 'remote', style: 'tv', w: 45, d: 20, h: 190, place: 'hand', face: 'front', ctrl: 87, action: 'press' },
   remoteAC: { name: '에어컨 리모컨', en: 'Air conditioner remote', shape: 'box', look: 'remote', style: 'ac', w: 55, d: 22, h: 150, place: 'hand', face: 'front', ctrl: 90, action: 'press' },
-  remoteP: { name: '산업용 펜던트 스위치', en: 'Crane pendant control', shape: 'box', look: 'remote', style: 'pendant', w: 90, d: 70, h: 300, place: 'hand', face: 'front', ctrl: 168, action: 'press' }, // a hoist's pendant on its cable: big paired buttons, a red stop on top
+  remoteP: { name: '산업용 펜던트 스위치', en: 'Crane pendant control', shape: 'box', look: 'remote', style: 'pendant', w: 90, d: 70, h: 300, place: 'hand', face: 'front', ctrl: 168, action: 'press', noCtrl: true }, // a hoist's pendant on its cable: big paired buttons, a red stop on top
   mtable: { name: '마사지 베드 (얼굴 구멍)', en: 'Massage table (face hole)', shape: 'box', look: 'mtable', w: 1850, d: 700, h: 700, place: 'floor', face: 'front', ctrl: 700, action: 'press', noCtrl: true }, // the fixed wooden kind in spas and clinics: about 185 × 70 cm, the top about 70 cm up, the therapist at its side
   massage: { name: '안마의자', en: 'Massage chair', shape: 'box', look: 'massage', w: 820, d: 1600, h: 1250, place: 'floor', face: 'front', ctrl: 600, action: 'press', noCtrl: true, noHand: true }, // D: the footprint at the default recline; laid further back, the leg rest reaches past the front
   rollator: { name: '보행보조기', en: 'Rollator walker', shape: 'box', look: 'rollator', w: 600, d: 680, h: 900, place: 'floor', face: 'top', ctrl: 880, action: 'press', noHand: true }, // a walker on four wheels with a seat, pushed on its two grips
@@ -1640,7 +1640,7 @@ const LIE_BED = () => typeof lyingOnBed === 'function' && S.mode === 'use' && !!
 function basePose(A, p, flex, nodK = 0) { // nodK: how far into the action (the head bows only then)
   const H = A.H;
   const RL = A.seated && typeof rifleSit === 'function' && rifleSit() ? RIFLE : null; // at the shooting bench: leant into the stock, the cheek down on it
-  const stp = typeof HUG !== 'undefined' && HUG ? HUG.th : RL ? RL.th : A.seated ? S.stoop || 0 : p.stoop || 0; // seated: only a bend that is set (an older person sits up); hugging the desk mirror: the lean that puts the chin on it
+  const stp = typeof HUG !== 'undefined' && HUG ? HUG.th : RL ? RL.th : A.seated || (S.mode === 'use' && typeof lyingFlat === 'function' && lyingFlat()) ? S.stoop || 0 : p.stoop || 0; // seated, or flat on the back: only a bend that is set (an older person sits up); hugging the desk mirror: the lean that puts the chin on it
   let th = deg(flex + stp);
   const P = { legs: [] };
   if (!A.seated) {
@@ -1829,7 +1829,7 @@ function seatedRest(A, P, s, hold = false) {
   const y = P.pelvis.y + 0.45 * A.torso, z = 0.15 * torsoFrontAt(A, P, y, 0), g = { W: new V3(s * 0.1, y + 0.06, z), F: handFrame(new V3(-s, -0.2, 0), new V3(0, -1, 0.05)), hp: flatPose() }; /* a belly out over the knees: the hands hang against its sides, clear of anything in front */
   clearOfTorso(g, A, P, true, new V3(s, 0, 0)); return g;
 }
-const holdWrist = (A, P) => (S.source === 'box' && S.look === 'rose' && (S.style === 'b5' || S.style === 'b10') ? new V3(P.shR.x + 0.06 * A.H, P.shR.y - A.upperArm, P.shR.z + 1.05 * A.forearm) /* a bouquet: held lower, its heads under the chin */ : new V3(P.shR.x + 0.044 * A.H, P.shR.y - 0.5 * A.upperArm, P.shR.z + 0.9 * A.forearm));
+const holdWrist = (A, P, dn = A.chair === 'wheel' ? 0.68 : 0.76, fw = A.chair === 'wheel' ? 1.13 : 0.98) => /* low enough in front that the forearm is nearly level and the wrist stays straight */ (S.source === 'box' && S.look === 'rose' && (S.style === 'b5' || S.style === 'b10') ? new V3(P.shR.x + 0.06 * A.H, P.shR.y - A.upperArm, P.shR.z + 1.05 * A.forearm) /* a bouquet: held lower, its heads under the chin */ : new V3(P.shR.x + 0.044 * A.H, P.shR.y - dn * A.upperArm + (A.chair === 'wheel' && S.place === 'hand' && S.shape === 'box' && Math.min(S.w, S.d) > 75 ? 0.035 : 0) /* a big thing held over the lap: a little higher and further out, clear of the thighs and belly */, P.shR.z + fw * A.forearm + (A.chair === 'wheel' && S.place === 'hand' && S.shape === 'box' && Math.min(S.w, S.d) > 75 ? 0.035 : 0)));
 
 /* ---------- hand: fingers curl until they touch the object ----------
    hand space: x = palm normal, y = toward the fingertips, z = toward the little finger (right hand) */

@@ -441,13 +441,20 @@ function seatSquash(A, P, part) {
 const XAX = new V3(1, 0, 0), FWD = new V3(0, 0, 1);
 /* hand orientation: x = palm normal, y = toward the fingertips (body space) */
 function kneelHand(A, P, s, sh) {
+  // nothing of the product where the hand would go (a wide box on the floor right in front): else that hand hangs or rests elsewhere
+  const D3 = dims(); product.updateMatrixWorld(true); human.updateMatrixWorld(true);
+  const free = (W, F) => S.place !== 'floor' || [0, 0.5, 1, 1.7].every((t) => { const q = product.worldToLocal(human.localToWorld(W.clone().addScaledVector(F.y, t * A.hd.palmLen))); return Math.abs(q.x) > D3.W / 2 + 0.05 || q.z > 0.05 || q.z < -D3.D - 0.05 || q.y > D3.H + 0.05; });
   const F = handFrame(new V3(0, -1, 0), new V3(-s * 0.15, 0, 1)), up = A.hd.palmT / 2 + 0.004, lim = (A.upperArm + A.forearm) * 0.97;
-  for (const dz of [0.08, 0.02, -0.04]) { const W = new V3(sh.x + s * 0.05, up, sh.z + dz - 0.5 * A.hd.palmLen); if (W.distanceTo(sh) <= lim) return { W, F }; }
+  for (const dz of [0.08, 0.02, -0.04]) { const W = new V3(sh.x + s * 0.05, up, sh.z + dz - 0.5 * A.hd.palmLen); if (W.distanceTo(sh) <= lim && free(W, F)) return { W, F }; }
   const l = P.legs[s > 0 ? 1 : 0], kn = l.knee, La = A.upperArm + A.forearm;
   if (kn.y > l.ankle.y + 0.15) { const pr = limbProfiles(A, PERSONAS[S.persona]).leg[1]; let best = null; // the foot planted: the arm let down beside the raised knee, the palm resting on the outside of that shin
     for (let t = 0; t <= 0.9; t += 0.05) { const W = kn.clone().lerp(l.ankle, t).add(new V3(s * (profAt(pr, t) + up), 0, 0)), d = W.distanceTo(sh), v = Math.abs(d - 0.9 * La); if (d < 0.97 * La && (!best || v < best.v)) best = { W, v, t }; }
     if (best) { const y = l.ankle.clone().sub(kn).normalize().add(new V3().subVectors(best.W, sh).normalize()); return { W: best.W, F: handFrame(new V3(-s, 0, 0), y), pole: new V3(s * 0.7, 0, -1) }; } }
-  return null; // up on both knees, the floor out of reach: the arm just hangs at the side
+  { const hang = new V3(sh.x + s * 0.04, sh.y - La * 0.97, sh.z), Fd = { y: new V3(0, -1, 0) }; // up on both knees, the floor out of reach: the arm just hangs at the side
+    if (S.place !== 'floor' || free(hang, Fd)) return null;
+    const pr = limbProfiles(A, PERSONAS[S.persona]).leg[0], hp = l.hip, ax = kn.clone().sub(hp).normalize(), nF = new V3(0, 0, 1).addScaledVector(ax, -ax.z).normalize(); let best = null; // and where the product is in its way there: the palm rests on the front of the thigh
+    for (let t = 0.35; t <= 0.75; t += 0.05) { const W = hp.clone().lerp(kn, t).addScaledVector(nF, profAt(pr, t) + up), v = Math.abs(W.distanceTo(sh) - 0.85 * La) + (free(W, { y: ax }) ? 0 : 1); if (!best || v < best.v) best = { W, v }; }
+    return { W: best.W, F: handFrame(nF.clone().negate(), ax.clone().add(new V3(-s * 0.5, 0, 0))), pole: new V3(s, 0, -0.6) }; }
 }
 function handFrame(X, Y) {
   const y = Y.clone().normalize();
@@ -537,7 +544,7 @@ function poseNow() {
             if (lift > 0) { const c = armIK(sh, restW.clone().add(new V3(0, lift * k, 0)), A, new V3(s * 0.25, -0.3, -1)); out = { ...out, ...c }; } } } } }
     if (g) {
       if (S.place === 'hand' || carried()) clearOfTorso(g, A, P); // held: the hand (and what it holds) comes forward; a fixed goal: the person stood back instead (torsoNeed)
-      const ch = armClear(sh, restW.clone().lerp(g.W, k), A, g.pole, P, s);
+      const ch = armClear(sh, restW.clone().lerp(g.W, k), A, g.pole, P, s, g.F);
       out = { ...ch, q: Fr.q.clone().slerp(g.F.q, k), hp: blendPose(er ? er.hp : S.handRest, tapPose(g.hp, s), k) };
     }
     arms.push(out);
@@ -577,11 +584,12 @@ function armIn(rc, A, P) {
   return n;
 }
 /* the arm to a hand at W, its elbow kept outside the body: where the elbow asked for would lie in the torso (something worked close in), the arm swings out to the side about the line from shoulder to wrist, only as far as it must */
-function armClear(sh, W, A, pole, P, s) {
-  const r0 = armIK(sh, W, A, pole), n0 = armIn(r0, A, P); if (n0 < 0.012) return r0;
+function armClear(sh, W, A, pole, P, s, F) {
+  const hy = F ? (F.y ? F.y.clone() : new V3(0, 1, 0).applyQuaternion(F.q)) : null, bend = (q) => (hy ? Math.max(0, new V3().subVectors(q.wr, q.el).angleTo(hy) * 57.3 - 60) : 0); // degrees the wrist is bent past what is easy
+  const r0 = armIK(sh, W, A, pole), n0 = armIn(r0, A, P), held = S.place === 'hand' || carried(), b0 = held ? bend(r0) : 0; if (n0 < 0.012 && b0 < 12) return r0;
   const ax = new V3().subVectors(r0.wr, sh); if (ax.length() < 1e-4) return r0; ax.normalize();
   const m = sh.clone().addScaledVector(ax, new V3().subVectors(r0.el, sh).dot(ax)), e = new V3().subVectors(r0.el, m); if (e.length() < 0.02) return r0;
-  let best = r0, bs = n0 * 10; for (let a = 6; a <= 150; a += 6) for (const sg of [-1, 1]) { const el = m.clone().add(e.clone().applyAxisAngle(ax, deg(a * sg))), q = { sh: r0.sh, el, wr: r0.wr }, n = armIn(q, A, P), up = Math.max(0, el.y - sh.y + 0.1), c = Math.max(0, n - 0.006) * 10 + a * 0.0012 + up * 3 + Math.max(0, -(el.x - sh.x) * s) * 2; if (c < bs) { bs = c; best = q; } }
+  let best = r0, bs = Math.max(0, n0 - 0.006) * 10 + bend(r0) * 0.006; for (let a = 6; a <= 150; a += 6) for (const sg of [-1, 1]) { const el = m.clone().add(e.clone().applyAxisAngle(ax, deg(a * sg))), q = { sh: r0.sh, el, wr: r0.wr }, n = armIn(q, A, P), up = Math.max(0, el.y - sh.y + 0.1), c = Math.max(0, n - 0.006) * 10 + bend(q) * 0.006 + a * 0.0012 + up * 3 + Math.max(0, -(el.x - sh.x) * s) * 2; if (c < bs) { bs = c; best = q; } }
   return best;
 }
 /* how sharply the working arm is folded: the angle at the elbow (degrees) with the hand at a control, standing; 180 when it does not apply */
@@ -626,7 +634,7 @@ function torsoNeed() {
 function faceNeed(strict = false) { // strict: a hand that no longer reaches counts as not clear
   const A = S.A, plan = S.plan; if (!plan || !['press', 'pull', 'grip', 'bar'].includes(plan.kind) || carried() || S.place === 'hand' || S.place === 'head' || isFurniture() || lyingFlat() || plan.paint || holder.userData.inst) return 0;
   const P = basePose(A, PP(), S.E ? S.E.flex : 0, 1), c = P.headCenter.clone().add(new V3(0, -0.03, 0.06)) /* bowed to look at the hand */, r = 0.5 * (A.headD || A.headH * 0.95) + 0.05; let need = 0, got = 0;
-  for (const s of [-1, 1]) { const sh = s < 0 ? P.shR : P.shL, g = handGoal(plan, s, P, sh); if (!g || g.W.distanceTo(sh) > (A.upperArm + A.forearm) * 1.02) continue; got++; const rc = armClear(sh, g.W, A, g.pole, P, s), tip = g.W.clone().addScaledVector(g.F.y, A.hd.palmLen);
+  for (const s of [-1, 1]) { const sh = s < 0 ? P.shR : P.shL, g = handGoal(plan, s, P, sh); if (!g || g.W.distanceTo(sh) > (A.upperArm + A.forearm) * 1.02) continue; got++; const rc = armClear(sh, g.W, A, g.pole, P, s, g.F), tip = g.W.clone().addScaledVector(g.F.y, A.hd.palmLen);
     for (const [a, b] of [[rc.el, rc.wr], [rc.wr, tip]]) for (let i = 0; i <= 8; i++) need = Math.max(need, r - a.clone().lerp(b, i / 8).distanceTo(c));
     const th = Math.atan2(P.spine.z, P.spine.y), ct = Math.cos(th), st = Math.sin(th); for (let i = 3; i <= 8; i++) { const v = rc.el.clone().lerp(rc.wr, i / 8).sub(P.pelvis), y = v.y * ct + v.z * st, z = -v.y * st + v.z * ct, hw = torsoHalfAt(A, P, P.pelvis.y + y, P.pelvis.z + z); if (z > 0 && hw > 0) need = Math.max(need, hw - Math.abs(v.x)); } } // nor the forearm sunk into the belly of someone bowing over it
   return strict && !got ? 1 : need > 0.004 ? need : 0;
