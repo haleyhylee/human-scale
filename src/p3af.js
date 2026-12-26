@@ -292,13 +292,13 @@ function colGeo(group, W, D, H) {
     own(new THREE.CylinderGeometry(R + 0.012, R + 0.012, 0.012, 64).translate(0, 0.006, 0), new THREE.MeshStandardMaterial({ color: 0x8a8a86, roughness: 0.95 })); // a thin grout ring where it meets the floor
     return;
   }
-  const Dm = Math.min(W, D) / 1.64, r0 = Dm / 2, mar = fin === 'marble' ? colMarble() : fm;
-  const ph = 0.16 * Dm, pw = 1.4 * Dm; own(new THREE.BoxGeometry(pw, ph, pw).translate(0, ph / 2, 0), mar); // the plinth
+  const Dm = Math.min(W / 1.394, D / 1.344), r0 = Dm / 2, mar = fin === 'marble' ? colMarble() : fm;
+  const ph = 0.16 * Dm, pw = 1.344 * Dm; own(new THREE.BoxGeometry(pw, ph, pw).translate(0, ph / 2, 0), mar); // the plinth
   const prof = (pts, y0, seg = 64) => own(new THREE.LatheGeometry(pts.map(([x, y]) => new V2(x * r0, y0 + y * r0)), seg), mar);
   const arc = (cx, cy, rr, a0, a1, n = 10) => { const o = []; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; o.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]); } return o; };
-  const base = [[0.0001, 0], [1.36, 0], ...arc(1.24, 0.13, 0.13, -Math.PI / 2, Math.PI / 2), [1.18, 0.27], [1.18, 0.3], ...arc(1.18, 0.4, 0.1, -Math.PI / 2, -Math.PI * 1.5, 8).map(([x, y]) => [2.36 - x, y]), [1.15, 0.5], [1.15, 0.53], ...arc(1.06, 0.62, 0.09, -Math.PI / 2, Math.PI / 2), [1.0, 0.71], [1.0, 0.76], [0.0001, 0.76]];
+  const base = [[0.0001, 0], [1.32, 0], ...arc(1.2, 0.13, 0.13, -Math.PI / 2, Math.PI / 2), [1.18, 0.27], [1.18, 0.3], ...arc(1.18, 0.4, 0.1, -Math.PI / 2, -Math.PI * 1.5, 8).map(([x, y]) => [2.36 - x, y]), [1.15, 0.5], [1.15, 0.53], ...arc(1.06, 0.62, 0.09, -Math.PI / 2, Math.PI / 2), [1.0, 0.71], [1.0, 0.76], [0.0001, 0.76]];
   prof(base, ph); const sy0 = ph + 0.76 * r0; // the Attic base: lower torus, scotia, upper torus, fillet
-  const capH = 0.9 * r0, sy1 = H - capH, sl = sy1 - sy0, nf = 24, per = 10, cols = nf * per, rows = 60, pos = [], idx = [];
+  const capH = 0.813 * r0, sy1 = H - capH, sl = sy1 - sy0, nf = 24, per = 10, cols = nf * per, rows = 60, pos = [], idx = [];
   const rad = (t) => r0 * (t < 0.33 ? 1 : 1 - 0.16 * Math.pow((t - 0.33) / 0.67, 1.3)); // entasis: straight for a third, then easing in to 0.84 at the neck
   for (let j = 0; j <= rows; j++) { const t = j / rows, y = sy0 + 0.06 * r0 + t * (sl - 0.18 * r0), rr = rad(t), endk = Math.min(1, Math.min(t, 1 - t) / 0.03);
     for (let i = 0; i <= cols; i++) { const a = i / cols * Math.PI * 2, s = (i % per) / per, f = s < 0.82 ? Math.sin(Math.PI * s / 0.82) : 0, d = rr * (1 - 0.1 * f * Math.sqrt(Math.max(0, endk))); pos.push(Math.sin(a) * d, y, Math.cos(a) * d); } }
@@ -309,7 +309,7 @@ function colGeo(group, W, D, H) {
   const ey = sy1, rq = rt / r0; prof([[0.0001, 0], [rq, 0], [rq + 0.1, 0.06], [rq + 0.22, 0.16], [rq + 0.26, 0.24], [rq + 0.24, 0.3], [0.0001, 0.3]], ey); // the echinus, a quarter-round
   for (let q = 0; q < 20; q++) { const a = q / 20 * Math.PI * 2; own(new THREE.SphereGeometry(0.075 * r0, 10, 8).scale(0.75, 1.2, 0.5).rotateY(a).translate(Math.sin(a) * (rt + 0.17 * r0), ey + 0.16 * r0, Math.cos(a) * (rt + 0.17 * r0)), mar);
     const b = a + Math.PI / 20; own(new THREE.ConeGeometry(0.022 * r0, 0.16 * r0, 4).rotateX(Math.PI).rotateY(b).translate(Math.sin(b) * (rt + 0.19 * r0), ey + 0.15 * r0, Math.cos(b) * (rt + 0.19 * r0)), mar); } // egg and dart round it
-  const ah = 0.14 * r0, vx = 1.2 * r0, vr = 0.42 * r0, chTop = H - ah + 0.003, vy = chTop - vr, zf = 0.86 * r0; // the volutes: centred out at each side, the bolster running front to back
+  const ah = 0.14 * r0, vx = 1.01 * r0, vr = 0.375 * r0, chTop = H - ah + 0.003, vy = chTop - vr, zf = 0.86 * r0; // the volutes: centred out at each side, the bolster running front to back
   own(new THREE.BoxGeometry(2 * vx, chTop - ey - 0.26 * r0, 2 * zf).translate(0, (chTop + ey + 0.26 * r0) / 2, 0), mar); // the channel between them, resting on the echinus
   for (const sx of [-1, 1]) {
     const cx = sx * vx; own(new THREE.LatheGeometry([[vr, 0], [vr * 0.86, 0.5 * zf], [vr * 0.8, zf], [vr * 0.86, 1.5 * zf], [vr, 2 * zf]].map(([x, y]) => new V2(x, y)), 40).rotateX(Math.PI / 2).translate(cx, vy, -zf), mar); // the bolster, waisted
@@ -317,7 +317,7 @@ function colGeo(group, W, D, H) {
       own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 320, 0.028 * r0, 6), mar); own(new THREE.SphereGeometry(0.09 * r0, 14, 10).scale(1, 1, 0.5).translate(cx, vy, zz), mar); // the spiral ridge and the eye
       own(new THREE.CircleGeometry(vr * 0.99, 40).rotateY(sz < 0 ? Math.PI : 0).translate(cx, vy, sz * (zf - 0.001)), mar); }
     for (const bz of [-0.3, 0.3]) own(new THREE.TorusGeometry(vr * 0.82, 0.035 * r0, 6, 40).translate(cx, vy, bz * zf), mar); } // the bands round each bolster's waist
-  const aw = 2 * (vx + vr) * 0.94; own(new THREE.BoxGeometry(aw * 0.95, ah / 2 + 0.004, 2 * zf + 0.06 * r0).translate(0, H - ah * 0.75, 0), mar); own(new THREE.BoxGeometry(aw, ah / 2, 2 * zf + 0.14 * r0).translate(0, H - ah * 0.25, 0), mar); // the abacus, moulded in two steps
+  const aw = 2.787 * r0; own(new THREE.BoxGeometry(aw * 0.95, ah / 2 + 0.004, 2 * zf + 0.06 * r0).translate(0, H - ah * 0.75, 0), mar); own(new THREE.BoxGeometry(aw, ah / 2, 2 * zf + 0.14 * r0).translate(0, H - ah * 0.25, 0), mar); // the abacus, moulded in two steps
 }
 function colConcrete(board) { // fair-faced concrete: warm grey, fine sand speckle, the odd bug hole; board-formed shows the planks
   const k = 'conc' + board; if (IMG_MATS.has(k)) return IMG_MATS.get(k);
@@ -641,7 +641,7 @@ function dogCabGeo(group, W, D, H) {
 }
 const ginghamTex = () => texOnce('gingham', 256, 256, (c, w, h) => { c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h); const n = 8, s = w / n; c.fillStyle = 'rgba(120,110,95,0.35)'; for (let i = 0; i < n; i += 2) { c.fillRect(i * s, 0, s, h); c.fillRect(0, i * s, w, s); } });
 function dogTentGeo(group, W, D, H) {
-  const own = meshIn(group), cz0 = 0, hd = D * 0.78, cz = -D + hd / 2, hw = W / 2, hwall = H * 0.56, ft = 0.035;
+  const own = meshIn(group), hd = D, cz = -D + hd / 2, hw = W / 2, hwall = H * 0.56, ft = 0.035;
   const fab = mats.foam.clone(); const gt = ginghamTex().clone(); gt.wrapS = gt.wrapT = THREE.RepeatWrapping; gt.repeat.set(W / 0.12, H / 0.12); gt.needsUpdate = true; fab.map = gt; fab.roughness = Math.max(0.85, fab.roughness ?? 0.9);
   const white = new THREE.MeshStandardMaterial({ color: 0xf7f5f0, roughness: 0.9 }), navy = new THREE.MeshStandardMaterial({ color: 0x24324f, roughness: 0.9 });
   own(new RoundedBoxGeometry(W, 0.02, hd, 2, 0.008).translate(0, 0.01, cz), navy); // the waterproof base
@@ -653,6 +653,6 @@ function dogTentGeo(group, W, D, H) {
   for (const sx of [-1, 1]) { const g = new THREE.BoxGeometry(L, 0.014, hd + 0.004); g.translate(sx * L / 2, 0, 0); g.rotateZ(-sx * a); g.translate(0, 0.02 + H - 0.004, cz); own(g, fab); } // the roof's two slopes
   { const lb = new THREE.Shape(); lb.moveTo(-0.02, -0.008); lb.lineTo(0.02, -0.008); lb.lineTo(0.02, 0.008); lb.lineTo(-0.02, 0.008); lb.closePath(); own(new THREE.ExtrudeGeometry(lb, { depth: 0.002, bevelEnabled: false }).translate(0, 0.02 + hwall + (H - hwall) * 0.45, -D + hd + 0.0005), navy); } // the little woven label
   own(new RoundedBoxGeometry(W - 0.04, 0.05, hd - ft - 0.02, 3, 0.022).translate(0, 0.02 + 0.025, -D + (hd - ft) / 2 + 0.005), fab); // the quilted mattress inside
-  const br = Math.min(0.075, (D - hd) * 0.55), bl = W * 0.92; own(new THREE.CapsuleGeometry(br, bl - 2 * br, 8, 24).rotateZ(Math.PI / 2).translate(0, br, -D + hd + br * 0.85), fab); // the bolster lying across the doorway
-  group.userData.petSpot = new V3(0, 0.07, cz);
+  const br = Math.min(0.055, D * 0.1), bl = W - 0.05; own(new THREE.CapsuleGeometry(br, bl - 2 * br, 8, 24).rotateZ(Math.PI / 2).translate(0, 0.065 + br, -ft - br), fab); // the bolster on the mattress, just inside the doorway
+  group.userData.petSpot = new V3(0, 0.07, cz - br);
 }
