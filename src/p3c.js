@@ -7870,12 +7870,12 @@ function handGoal(plan, s, P, sh) {
         if (wk <= 0) return null;
         holder.updateMatrixWorld(true); human.updateMatrixWorld(true);
         const toL = (v) => human.worldToLocal(holder.localToWorld(v.clone())), o = toL(new V3()), dirL = (v) => toL(v).sub(o).normalize();
-        const kc = toL(kn.c.clone().multiplyScalar(1)), palmN = dirL(new V3(0, -0.3, 1)), tipD = dirL(new V3(0, 1, 0.3)); /* an overhand hold: the palm down onto the knob (which the crank arm carries forward and below the rod), the fingers forward round it, the index and middle fingers on it nearest the reel, the knob's axis across the fingers */
+        const kc = toL(kn.c.clone().multiplyScalar(1)), fl = A.chair === 'wheel' ? FISHL.w : FISHL.s, palmN = dirL(new V3(0, -Math.sin(fl.a), Math.cos(fl.a))), tipD = dirL(new V3(-fl.t, Math.cos(fl.a), Math.sin(fl.a))); /* an overhand hold: the palm down onto the knob (which the crank arm carries forward and below the rod), the fingers forward round it, the index and middle fingers on it nearest the reel, the knob's axis across the fingers */
         const F = handFrame(palmN, tipD), r = kn.r * S.scale, half = 0.013 * S.scale, zc = (HD.fingers[0].z + HD.fingers[1].z) / 2, c = new V3(HD.palmT / 2 + r + 0.0015, 0.6 * HD.palmLen, zc);
         if (!plan.knobHp || plan.knobHp.k !== HD.palmLen + r) { const sdf3 = (x, y, z) => { const dz = Math.max(0, Math.abs(z - zc) - half); return Math.hypot(x - c.x, y - c.y, dz) - r; };
           const f = HD.fingers.map((g) => solveClear({ sdf3 }, new V3(0, g.y, g.z), UP, FAX, g.L, g.r, [95, 105, 85]));
           plan.knobHp = { k: HD.palmLen + r, hp: { f, ...thumbRest(HD, sdf3, f, new V3(0.5, 0.4, -0.75), c.clone().add(new V3(0, -0.004, -0.02))) } }; }
-        const g = { F, W: kc.clone().sub(inHand(F, c.clone().setZ(-c.z))), pole: new V3(0.6, -1, -0.2), hp: plan.knobHp.hp }; /* the left hand is the right one mirrored across its width */
+        const g = { F, W: kc.clone().sub(inHand(F, c.clone().setZ(-c.z))), pole: new V3(fl.p, -1, fl.q), hp: plan.knobHp.hp }; /* the left hand is the right one mirrored across its width */
         if (wk >= 1) return g;
         const rs = rest(); F.q.slerp(rs.F.q, 1 - wk); const ax = (v) => v.applyQuaternion(F.q);
         return { F: { q: F.q, x: ax(new V3(1, 0, 0)), y: ax(new V3(0, 1, 0)), z: ax(new V3(0, 0, 1)) }, W: g.W.lerp(rs.W, 1 - wk), pole: g.pole.lerp(restPole, 1 - wk), hp: blendPose(g.hp, S.handRest, 1 - wk) };
@@ -7981,7 +7981,8 @@ function holdAt(plan, Xp, Yp, Zp, pp, at) { // the hand that puts product point 
 const MICT = { u: 0.8, f: 0.6 };
 const MEGAT = -0.9;
 const WALKT = { u: 0.8, f: 0.1, s: 0.45, d: 0.05, r: 1, z: 0, n: -1 }; // a radio at the mouth: its lean (up, forward, out) and how far in front of the lips
-const SHAVE = { d: 0.4, f: 0.44, r: 3.5, rz: 0.35 }; // the jaw point (fractions of the head height: down from its centre, forward), how far the shaver's head leans onto the skin
+const FISHL = { s: { a: 0.95, t: 0.15, p: 0.1, q: -0.4, fw: 0.12, up: 0.05, x: 0.31, r: -0.35 }, w: { a: 0.6, t: 0.35, p: 0.45, q: -0.9, fw: 0.24, up: 0.045, x: 0.12, r: -0.59 } }; // the left hand on the reel's knob: turned about the knob (a), the fingers toward the right (t), the elbow's lie; the rod in front of the middle of the body, further out (fw) and up, the right fist turned round its grip (r)
+const SHAVE = { d: 0.4, f: 0.44, r: 1.67, rz: 0.46, ro: 0.8, eo: 1.3, ex: 0.05, ey: -0.67, ez: 0.26, px: 1.4, py: -0.85, pz: 0 }; // the jaw point (fractions of the head height: down from its centre, forward), how far the shaver's head leans onto the skin
 /* the skin on the jaw (body frame), found on the head itself: a ray in from the side at that height and depth; its outward normal */
 function jawSkin(P, up, fwd, side, d) {
   const hH = S.A.headH, J0 = P.headCenter.clone().addScaledVector(up, d * hH).addScaledVector(fwd, SHAVE.f * hH), ms = []; R.head.traverse((o) => { if (o.isMesh) ms.push(o); });
@@ -8000,8 +8001,9 @@ function showGoal(plan, P) {
     return holdAt(plan, Xp, Yp, Zp, new V3(0, my, -D3.D), mouthPoint(P).addScaledVector(fwd, S.look === 'megaph' ? 0.012 : 0.004));
   }
   if (S.look === 'fishrod' && S.source === 'box') { // the rod in the sagittal plane by the right shoulder at the cast's elevation, the reel hanging under it
+    const wl = S.A.chair === 'wheel' ? FISHL.w : FISHL.s, wr = FISHC <= 0 ? 1 : FISHC < 0.2 ? 1 - FISHC / 0.2 : FISHC < 0.6 ? 0 : Math.min(1, (FISHC - 0.6) / 0.35); // ready: the rod in front of the body; by the shoulder through the cast
     const f = fishPose(FISHC), el = deg(f.el), k = S.A.H / 1.7, Yp = UP.clone().multiplyScalar(Math.sin(el)).addScaledVector(fwd, Math.cos(el)), Zp = UP.clone().multiplyScalar(-Math.cos(el)).addScaledVector(fwd, Math.sin(el)), Xp = new V3().crossVectors(Yp, Zp);
-    const sh = Math.sign(P.shR.x) === Math.sign(side.x) ? P.shR : P.shL, at = new V3(sh.x * 0.8, sh.y, sh.z).addScaledVector(UP, f.up * k).addScaledVector(fwd, f.fw * k);
+    const sh = Math.sign(P.shR.x) === Math.sign(side.x) ? P.shR : P.shL, at = new V3(sh.x * (0.8 + (wl.x - 0.8) * wr), sh.y, sh.z).addScaledVector(fwd, wl.fw * k * wr).addScaledVector(UP, (f.up + wl.up * wr) * k).addScaledVector(fwd, f.fw * k);
     if (S.A.seated && !S.A.lounge) { const T = lapTop(S.A, P, P.pelvis.z, P.pelvis.z + 0.9 * S.A.thigh), top = Math.max(T.a, T.b), hc = GRIP_LAYS.fishrod(0, 0, 0).hc * S.scale; at.y = Math.max(at.y, top + hc * Math.max(0, Math.sin(el)) + 0.03, top + 0.15 * S.scale); } // sitting: the butt and the reel held clear above the thighs
     return holdAt(plan, Xp, Yp, Zp, new V3(0, GRIP_LAYS.fishrod(0, 0, 0).hc * S.scale, -D3.D / 2), at); }
   if (batHeld()) { /* the bat at its heading and elevation, turned about its length so the top (right) hand's palm faces the way it sweeps; the right fist where the pose puts the hands */
@@ -8027,7 +8029,7 @@ function showGoal(plan, P) {
   if (S.look === 'shaver') { // the head on the jaw below the cheekbone, on the side of the hand that holds it, stroked down and up as Play runs
     const sk = jawSkin(P, up, fwd, side, -SHAVE.d + 0.04 * o), J = sk.J, n = sk.n;
     const sv = holder.userData.shave; if (!sv) return holdAt(plan, side.clone().negate(), up, fwd, new V3(0, D3.H, -D3.D / 2), J);
-    const a = sv.a, Xp = new V3().crossVectors(up, n).normalize(); let w = new V3().crossVectors(n, Xp).normalize(); if (w.dot(up) < 0) w.negate(); // the cutters' face flat on the skin (its normal into the face), the body hanging below the head
+    const a = sv.a, Xp = new V3().crossVectors(up, n).normalize(); let w = new V3().crossVectors(n, Xp).normalize(); if (w.dot(up) < 0) w.negate(); w.applyAxisAngle(n, (S.style === 'razor' ? SHAVE.ro : SHAVE.eo) * -side.x); // the handle slanted forward, so the forearm meets it square // the cutters' face flat on the skin (its normal into the face), the body hanging below the head
     const Yp = n.clone().multiplyScalar(-Math.cos(a)).addScaledVector(w, Math.sin(a)), Zp = n.clone().multiplyScalar(-Math.sin(a)).addScaledVector(w, -Math.cos(a)), X2 = new V3().crossVectors(Yp, Zp);
     return holdAt(plan, X2, Yp, Zp, sv.pt.clone().multiplyScalar(S.scale), J.addScaledVector(n, 0.001));
   }
@@ -8043,7 +8045,7 @@ function showHold(plan, g, P) {
   const d = S.look === 'walkie' ? 1 : ((S.look === 'mic' || S.look === 'shaver' || S.look === 'megaph' || S.look === 'fishrod') && S.mode === 'use') || S.look === 'magnif' || S.look === 'gimbal' || batHeld() ? 1 : anim.show; // a fishing rod: held up ready, and cast on Play // a magnifier: always held up at its 45° // a mic: always up at the lips, as a singer holds one; a shaver on the jaw
   if (!(d > 0) || !showing()) return g;
   const t = showGoal(plan, P), s = Math.sign(P.shR.x) || -1;
-  return { F: { q: g.F.q.clone().slerp(t.q, d) }, W: g.W.clone().lerp(t.W, d), pole: g.pole.clone().lerp(batHeld() ? batPole(0) : S.look === 'walkie' ? new V3(s, -0.6, 0) /* the elbow out, so the forearm comes to the radio square and the wrist stays straight */ : S.look === 'megaph' ? new V3(s, -0.5, 0) : S.look === 'mic' ? new V3(s * 0.3, -1, 0.2) : S.look === 'magnif' ? new V3(s * 0.5, -1, -0.1) : S.look === 'shaver' ? new V3(s * 0.45, -1, -0.1) : new V3(s * 0.8, -0.3, 0.1), d), hp: g.hp };
+  return { F: { q: g.F.q.clone().slerp(t.q, d) }, W: g.W.clone().lerp(t.W, d), pole: g.pole.clone().lerp(batHeld() ? batPole(0) : S.look === 'walkie' ? new V3(s, -0.6, 0) /* the elbow out, so the forearm comes to the radio square and the wrist stays straight */ : S.look === 'megaph' ? new V3(s, -0.5, 0) : S.look === 'mic' ? new V3(s * 0.3, -1, 0.2) : S.look === 'magnif' ? new V3(s * 0.5, -1, -0.1) : S.look === 'shaver' ? (S.style === 'razor' ? new V3(s * SHAVE.px, SHAVE.py, SHAVE.pz) : new V3(s * SHAVE.ex, SHAVE.ey, SHAVE.ez)) : new V3(s * 0.8, -0.3, 0.1), d), hp: g.hp };
 }
 const inspecting = () => S.place === 'hand' && S.mode === 'use' && !!S.plan && (!holder.userData.canopy || (S.source === 'box' && S.look === 'hbell')) && !drinking() && !showing() && !drying() && !waving() && !(S.source === 'box' && ['umbrellaL', 'fishrod', 'gun', 'bow'].includes(S.look)); // held, with nothing else to show on Play: looked over in the hand
 function inspectHold(g, P) { // both hands turned together about a point between the shoulders, so a two-handed hold stays whole; lifted a little toward the eyes
@@ -8070,6 +8072,7 @@ function handToProduct(plan) { // where the held thing sits in the hand: hand fr
   if (plan.lay) M.multiply(new THREE.Matrix4().makeBasis(new V3(0, 1, 0), new V3(0, 0, -1), new V3(-1, 0, 0)).setPosition(-D3.W / 2, D3.H / 2, 0)); // a thing gripped across its length (a power strip): its own frame turned so its length runs up the grip
   if (S.source === 'box' && S.look === 'walkie') M.multiply(new THREE.Matrix4().makeTranslation(0, 0, -D3.D / 2)).multiply(new THREE.Matrix4().makeRotationY(WALKT.r * Math.PI / 2)).multiply(new THREE.Matrix4().makeTranslation(0, 0, D3.D / 2)); // a radio: its side in the palm, so with its front to the face the wrist stays neutral (not turned palm-out)
   if (S.source === 'box' && S.look === 'megaph') M.multiply(new THREE.Matrix4().makeTranslation(0, 0, -D3.D / 2)).multiply(new THREE.Matrix4().makeRotationY(MEGAT)).multiply(new THREE.Matrix4().makeTranslation(0, 0, D3.D / 2)); // a megaphone: the hand turned a little round its handle, toward the forearm coming in from the side
+  if (S.source === 'box' && S.look === 'fishrod') M.multiply(new THREE.Matrix4().makeTranslation(0, 0, -D3.D / 2)).multiply(new THREE.Matrix4().makeRotationY((S.A && S.A.chair === 'wheel' ? FISHL.w : FISHL.s).r)).multiply(new THREE.Matrix4().makeTranslation(0, 0, D3.D / 2)); // a rod: the fist turned round its grip so the wrist stays easy
   if (S.source === 'box' && S.look === 'shaver') M.multiply(new THREE.Matrix4().makeTranslation(0, 0, -D3.D / 2)).multiply(new THREE.Matrix4().makeRotationY(S.style === 'razor' ? SHAVE.rz : SHAVE.r)).multiply(new THREE.Matrix4().makeTranslation(0, 0, D3.D / 2)); // a shaver: its round handle turned in the fist, so with the head on the jaw the wrist stays easy
   return M;
 }
