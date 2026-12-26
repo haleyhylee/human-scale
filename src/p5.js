@@ -108,12 +108,26 @@ function refresh(o = {}) {
     for (let i = 0; i < 10 && f > 0; i++) { S.torsoBack += 0.03; layoutHuman(); layoutProduct(); hugLayout(); human.updateMatrixWorld(true); product.updateMatrixWorld(true); S.E = evaluate(); ceilChecks(S.E); kitChecks(S.E); planHands(); bellyReach(S.E); if (S.handShort || S.squatD || S.kneel) { f = 1; break; } f = faceNeed(true); if (f === 1) break; }
     if (f0 > 0 && f > 0) { S.torsoBack = tb; layoutHuman(); layoutProduct(); hugLayout(); human.updateMatrixWorld(true); product.updateMatrixWorld(true); S.E = evaluate(); ceilChecks(S.E); kitChecks(S.E); planHands(); bellyReach(S.E); }
     if (f0 > 0) reachHint(S.E); S._face = f0 > 0 ? S.torsoBack - tb || -1 : 0; }
+  if (S.mode === 'use' && S.A && !S.squatD && !S.kneel && !S.handShort && S.view !== 'first' && foldAngle() < foldMin()) { // the arm folded up tight against the chest: a small step back, 2 cm at a time, till the elbow opens; never so far the back has to bend for it
+    const go = (b) => { S.torsoBack = b; layoutHuman(); layoutProduct(); hugLayout(); human.updateMatrixWorld(true); product.updateMatrixWorld(true); S.E = evaluate(); ceilChecks(S.E); kitChecks(S.E); planHands(); bellyReach(S.E); }, tb = S.torsoBack, fx = S.E ? S.E.flex : 0; let ok = tb;
+    for (let i = 1; i <= 9; i++) { go(tb + 0.02 * i); if (S.handShort || S.squatD || S.kneel || (S.E && S.E.flex > fx + 0.5)) break; ok = S.torsoBack; if (foldAngle() >= foldMin() + 6) break; }
+    if (S.torsoBack !== ok) go(ok); reachHint(S.E); }
+  leanLess(S.E);
+  { const E = S.E, high = () => { const P = basePose(S.A, PP(), 0, 1), g = handGoal(S.plan, -1, P, P.shR), y = g ? g.W.y : S.E.targetLocal ? S.E.targetLocal.y : 0; return y > 0.53 * S.A.H; }; // from the waist up: a step closer, as far as the feet and the body have room, before the back bends (or the hand gives up)
+    if (S.mode === 'use' && S.A && !S.A.seated && !PP().seated && E && (E.flex > 5 || S.handShort) && !S.squatD && !S.kneel && ['wall', 'floor'].includes(S.place) && S.source === 'box' && !poleHeld() && !ladderOn() && S.plan && ['press', 'bar', 'pull', 'grip'].includes(S.plan.kind) && !S.plan.paint && S.E.targetLocal && high()) {
+      const go = (b) => { S.torsoBack = b; layoutHuman(); layoutProduct(); hugLayout(); human.updateMatrixWorld(true); product.updateMatrixWorld(true); S.E = evaluate(); ceilChecks(S.E); kitChecks(S.E); planHands(); bellyReach(S.E); leanLess(S.E); }, tb = S.torsoBack, cost = () => (S.handShort ? 100 : S.E.flex || 0), c0 = cost(); let ok = tb, best = c0;
+      for (let i = 1; i <= 16 && best > 5; i++) { if (standRoom() < 0.02) break; go(tb - 0.02 * i); if (S.squatD || S.kneel || !S.E || !S.plan || faceNeed() > 0 || torsoNeed() > 0.003 || cost() > best) break; if (cost() < best) { ok = S.torsoBack; best = cost(); } }
+      if (S.torsoBack !== ok) go(ok); reachHint(S.E); } }
   if (S.E && S.E.flex > 0 && S.mode === 'use' && !carried() && !S.squatD && !S.kneel && S.A.chair !== 'product' && (grabbable() || (S.plan && S.plan.kind === 'look'))) { const P0 = basePose(S.A, PP(), S.E.flex, 1); if (!S.plan || !(handGoal(S.plan, -1, P0, P0.shR) || handGoal(S.plan, 1, P0, P0.shL))) S.E.flex = 0; } // only looked at, no hand going to it: no reason to lean
+  if (S.E && S.E.flex > 0 && S.mode === 'use' && !carried() && !S.squatD && !S.kneel && S.A.chair !== 'product' && !['hand', 'head', 'back'].includes(S.place) && S.plan && !handGoes()) S.E.flex = 0; // out of reach, the hand stays down: stood (or sat) up straight, not bowed for nothing
+  if (S.plan && S.plan.kind === 'flat' && S.A && S.A.seated && S.E && S.E.flex > 16) { S.plan = { kind: 'look' }; S.E.flex = 0; } // sat too far back for the hands to rest on the table (a child in a deep chair): they stay in the lap
+  if (S.source === 'box' && S.look === 'bpmH' && S.A && S.A.seated && S.E && S.E.flex > 18 && S.plan && S.plan.kind === 'press') { S.plan = { kind: 'look' }; S.E.flex = 0; const E = S.E; E.checks = E.checks.filter((x) => x.k !== L('손 닿기', 'Reach')); E.checks.unshift({ k: L('손 닿기', 'Reach'), v: L('앉은 어깨가 낮아 팔이 본체에 걸려 버튼에 닿지 않아요 · 더 높은 의자나 도움이 필요해요', 'the seated shoulder is too low: the arm meets the housing before the button · a higher seat or a helper is needed'), level: 'bad' }); E.verdict = 'bad'; E.summary = E.checks[0].v; } // no arm through the machine
   if (S.plan && S.plan.paint && S.E) S.E.flex = 0; // painting at an easel: stood up, the arm out to the canvas
   if (FOOT.on && S.E) S.E.flex = 0; // a pedal: stood up straight, only the foot goes out
   if (S.plan && (S.plan.kind === 'pot2' || (S.plan.kind === 'bar' && S.source === 'box' && (S.look === 'kettle' || S.look === 'blender' || S.look === 'wpitch' || S.look === 'teapot' || S.look === 'moka'))) && S.E && S.mode === 'use' && !carried()) S.E.flex = potFlex(S.E.flex || 0); // the hands out at the handles: lean till the wrists get there
   const pose = poseNow(); S.pose = pose;
   applyPose(pose);
+  if (lyingOnBed() || matLie() || (typeof tentIn === 'function' && tentIn('lie'))) { layoutHuman(); human.updateMatrixWorld(true); } // laid down by the body as it now lies, not by the pose it had before
   placeExtras(pose);
   if (typeof carKind === 'function' && S.E && carKind()) carChecks(S.A, S.E);
   lieLenCheck(S.E); // lying back: the feet against the foot end, on the posed body

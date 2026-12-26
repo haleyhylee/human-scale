@@ -763,18 +763,18 @@ function bedtableGeo(group, W, D, H) {
   btBed(group, 1.1);
 }
 function btBed(group, bw) { // the bed the person sits up in (not the product): a mattress on a base, a headboard, a pillow behind the back
-  const own = meshIn(group), mat = new THREE.MeshStandardMaterial({ color: 0xf2f1ec, roughness: 0.9 }), frame = new THREE.MeshStandardMaterial({ color: 0xcfcac1, roughness: 0.7 }), z0 = BT_HIP + 0.515, z1 = z0 - 2.0, mt = 0.2, zh = z0 + 0.11; // z0 the pillow's foot, zh the headboard's face (the leaning pillow's top just touches it)
+  const own = meshIn(group), mat = new THREE.MeshStandardMaterial({ color: 0xf2f1ec, roughness: 0.9 }), frame = new THREE.MeshStandardMaterial({ color: 0xcfcac1, roughness: 0.7 }), z0 = BT_HIP + 0.086 - 0.08 * Math.max(0, 1.62 - (S.A ? S.A.H : 1.62)), z1 = BT_HIP - 1.485, mt = 0.2, zh = z0 + 0.258; // z0 the pillow's front face at the mattress, right against the sitter's back; zh the headboard's face, the leaning pillow's top just touching it
   own(new RoundedBoxGeometry(bw, mt, zh - z1 - 0.01, 3, 0.04).translate(0, BT_MT - mt / 2, (zh + z1) / 2 - 0.005), mat); // the mattress, the sitter's bed (not the product)
   own(new RoundedBoxGeometry(bw + 0.04, 0.12, zh - z1, 2, 0.01).translate(0, BT_MT - mt - 0.06, (zh + z1) / 2), frame); for (const sx of [-1, 1]) for (const z of [zh - 0.06, z1 + 0.06]) own(new THREE.BoxGeometry(0.06, BT_MT - mt - 0.12, 0.06).translate(sx * (bw / 2 - 0.02), (BT_MT - mt - 0.12) / 2, z), frame); // its base on four legs
   own(new RoundedBoxGeometry(bw + 0.04, 0.9, 0.05, 2, 0.015).translate(0, 0.45, zh + 0.025), frame); // the headboard
-  const pg = new THREE.Group(); pg.position.set(0, BT_MT, z0 - 0.02); pg.rotation.x = -BT_LEAN; group.add(pg); meshIn(pg)(new RoundedBoxGeometry(0.62, 0.5, 0.14, 4, 0.06).translate(0, 0.25, -0.07), mat); // a pillow propped against it, behind the back
+  const pg = new THREE.Group(); pg.position.set(0, BT_MT, z0); pg.rotation.x = BT_LEAN; group.add(pg); meshIn(pg)(new RoundedBoxGeometry(0.62, 0.5, 0.14, 4, 0.06).translate(0, 0.25, 0.07), mat); // a pillow propped against it, behind the back
 }
 const BT_MT = 0.5, BT_HIP = 0.14, BT_LEAN = deg(14); // the mattress top (m), the hips' place in front of the table's front edge, the back's lean onto the pillow
 const btIn = () => S.source === 'box' && (S.look === 'bedtable' || S.look === 'overbed') && S.mode === 'use' && !carried() && S.place === 'floor';
 /* an overbed table: a top across the bed on telescoping posts, each on a caster base (span), or on one post at the bed's side with its base reaching in under the bed (C) */
 function overbedGeo(group, W, D, H) {
   if (btIn()) btBed(group, dv('obtype') === 'c' ? 1.0 : Math.min(1.0, W - 0.16));
-  const own = meshIn(group), M = gMats(), cz = -D / 2, F = kit(group, mats.foam), c = dv('obtype') === 'c', tT = 0.025, mid = H * 0.58;
+  const own = meshIn(group), M = gMats(), cz = -D / 2, F = kit(group, mats.foam), c = dv('obtype') === 'c', tT = 0.025, mid = H * 0.58; group.userData.palmPt = new V3(Math.min(0.17, W / 2 - 0.1), H, -Math.min(0.16, D / 2)); // where a hand rests on the top
   own(new RoundedBoxGeometry(W, tT, D, 3, 0.01).translate(0, H - tT / 2, cz), mats.foam); own(new RoundedBoxGeometry(W - 0.02, 0.014, 0.014, 2, 0.006).translate(0, H + 0.006, -D + 0.012), mats.foam); // the top, a lip along its far edge
   const post = (x) => { own(new RoundedBoxGeometry(0.05, mid - 0.06, 0.04, 2, 0.006).translate(x, 0.06 + (mid - 0.06) / 2, cz), mats.foam); own(new THREE.BoxGeometry(0.036, H - tT - mid + 0.02, 0.028).translate(x, mid - 0.02 + (H - tT - mid + 0.02) / 2, cz), M.steel); own(new THREE.CylinderGeometry(0.014, 0.014, 0.03, 16).rotateZ(Math.PI / 2).translate(x + Math.sign(x) * 0.035, mid - 0.03, cz), M.dark); own(new RoundedBoxGeometry(0.07, 0.03, 0.12, 2, 0.006).translate(x, H - tT - 0.015, cz), mats.foam); }; // an outer tube, the inner one sliding out of it, its height knob, the bracket under the top
   const caster = (x, z) => { own(new THREE.BoxGeometry(0.02, 0.03, 0.02).translate(x, 0.045, z), M.dark); own(new THREE.CylinderGeometry(0.025, 0.025, 0.02, 18).rotateZ(Math.PI / 2).translate(x, 0.025, z), M.dark); };
@@ -1651,7 +1651,7 @@ const fspaSit = () => S.source === 'box' && S.look === 'fspa' && S.mode === 'use
 const saunaSit = () => S.source === 'box' && (S.look === 'hsauna' || S.look === 'sauna') && S.mode === 'use' && !carried() && S.place === 'floor';
 const boothSit = () => S.source === 'box' && S.look === 'booth' && S.mode === 'use' && !carried() && S.place === 'floor';
 const planeSit = () => typeof carSeatIn === 'function' && carSeatIn() ? true : S.source === 'box' && ['plane', 'planeF', 'theatre'].includes(S.look) && !(S.look === 'planeF' && planeFPos() !== 'seat') && S.mode === 'use' && !carried() && S.place === 'floor';
-const rowSeat = () => { const W = S.w / 1000, D = S.d / 1000, hz = (front, lo, hi) => (S.A ? clamp(front + 0.14 - S.A.thigh / S.scale, lo, hi) : lo + 0.06); // the hips as far forward as puts the knees past the seat's front (the calves clear of it)
+const rowSeat = () => { const W = S.w / 1000, D = S.d / 1000, hz = (front, lo, hi) => (S.A ? clamp(front + 0.085 - S.A.thigh / S.scale, lo, hi) : lo + 0.06); // the hips as far forward as puts the knees past the seat's front (the calves clear of it)
   if (S.look === 'car') { const f = carFit(S.A), kc = carK(); return { x: carSideX() * CAR.seatX * kc.x, zb: 0, z: -(f.u + f.back) * kc.z, seat: carSeatTop(S.A), edge: 0.375, lean: carKind() === 'rear' ? CAR.leanR : f.lean }; }
   return S.look === 'planeF' ? { ...planeFMine(W, D), seat: PLANEF.seat, edge: 0.3, z: hz(PLANEF.cd, 0.16, 0.4), lean: -15 } : S.look === 'theatre' ? { ...theatMine(W, D), seat: THEAT.seat, edge: 0.3, z: hz(THEAT.cd + 0.02, 0.14, 0.36), lean: -10 } : { ...planeMine(W, D), seat: PLANE.seat, edge: 0.3, z: 0.15, lean: -((PLANE.rec + (dv('myrec') === 'rec' ? PLANE_REC : 0)) * 180 / Math.PI) - 2 } /* back in the seat: the pelvis against the back's foot, the trunk laid along the back at its angle, no gap behind */; }; // where I sit in these seats
 const campSit = () => S.source === 'box' && S.look === 'campchair' && S.mode === 'use' && S.place === 'floor';
@@ -1669,6 +1669,7 @@ function seatSpecial(A) { // set the seat up for these two; true when done
   if (fspaSit()) { const f = fspaFit(A); Object.assign(A, { seated: true, chair: 'product', seatTop: f.seat * k, hipZ: 0, seatEdge: 0.15 * k, seatRound: null, footrest: { y: 0.075 * k, z: (f.hip - f.feet) * k }, lounge: false, parked: false }); return true; } // on the stool, both feet down in the basin on its rollers (nobody stands in a foot spa)
   if (vanSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: VAN_STOOL * k, hipZ: 0, seatEdge: 0.15 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // on the stool at the vanity
   if (foldSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: (S.h / 1000 * 0.56 + 0.005) * k, hipZ: 0, seatEdge: 0.2 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // on the padded seat
+  if (busSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: 0.44 * k, hipZ: 0, seatEdge: 0.2 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // on one of the pair of bus seats
   if (campSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: (S.h / 1000 * 0.45 - 0.035) * k, hipZ: 0, seatEdge: 0.36 * k, seatRound: null, footrest: null, lounge: false, parked: false, headRecline: deg(5) }); return true; } // in the sagging seat, the head back with the body (not bowed)
   if (sunLie()) { const sl = sunLay(), kr = sl.kn ?? 0, kn = kr ? Math.asin(Math.min(0.9, (A.thigh - 0.12 * k) * Math.sin(kr) / A.thigh)) : 0, top = ((sunLay().top ?? S.h / 1000) + (S.look === 'shampoo' ? 0.03 : 0) - (LIE_SINK[S.look === 'tub' ? S.style : S.look] || 0)) * k + 0.011 * A.H, py = top + 0.055 * A.H; /* a shampoo chair: on its firm seat, not sunk into it */ Object.assign(A, { seated: true, chair: 'product', seatTop: top, hipZ: 0, seatEdge: A.thigh, seatRound: null, lounge: false, parked: false, thighA: kn, headRecline: S.look === 'optable' || S.look === 'wbenchF' || S.look === 'wbenchA' ? 0 : S.look === 'mbed' ? deg(4) : S.look === 'shampoo' ? -deg(32) : S.look === 'massage' ? deg(0) : deg(Math.max(8, 30 - (sunLay().a * 180) / Math.PI * 0.3)), footrest: sl.noFoot ? null : sl.lb ? { y: py - A.ankleY - 0.012 - A.shank * Math.sin(sl.lb), z: A.thigh + A.shank * Math.cos(sl.lb), zMin: -5, zMax: 5 } : { y: py - A.ankleY - 0.012 + (kr ? (mbedLay().Lt * Math.sin(kr) - 0.3 * Math.sin(kr * 0.12)) * k : 0), z: A.thigh + A.shank, zMin: -5, zMax: 5 } }); return true; } // the thighs and shins straight out along the cushion, the heels on it
   if (loftBunkSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: 0.45 * k, hipZ: 0, seatEdge: 0.12 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; } // on the lower mattress's front edge
@@ -1699,6 +1700,7 @@ function placeSpecial() { // after the usual layout: on the lounger's cushion wi
   else if (vanSit()) at = new V3(0, 0, 0.4 * S.scale);
   else if (fspaSit()) at = new V3(0, 0, fspaFit(S.A).hip * S.scale); // on the stool, facing the spa // on the stool, facing the mirror
   else if (foldSit()) { at = new V3(0, 0, -0.21 * S.scale); ry = 0; } // the hips at the back of the seat, facing out
+  else if (busSit()) { at = busHip(); ry = 0; } // back in the seat beside the pole, facing forward
   else if (campSit()) { at = new V3(0, 0, -S.d / 1000 + CAMP.zs + 0.02 + 0.074 * S.A.H / S.scale); ry = 0; } // the back against the sling's back (the hips as far ahead of it as this body is deep behind them), facing out
   else if (patioSit()) at = new V3(0, 0, patioChairZ() + 0.09); // the hips a little back on the seat
   else if (loftDeskSit()) { holder.updateMatrixWorld(true); const lk = [S.persona, S.height, S.bmi, S.pkey, S.h, S.w, S.d, S.scale, JSON.stringify(S.det || {})].join('|'); if (lk !== S._loftKey) { S._loftKey = lk; S.loftBack = 0; } const w = holder.localToWorld(new V3(0, 0, loftDeskFront() + 0.2 * S.scale + (S.loftBack || 0))); /* sat back when too tall to bend under the deck at the desk */ if (human.parent) human.parent.worldToLocal(w); human.position.z = w.z; GAP_NOW = null; return; } // at the desk under the deck, as far from its edge as at any desk, the chair with them
@@ -1810,10 +1812,25 @@ function foldchairGeo(group, W, D, H) {
   const bk = back().rotateX(lean); const c = post(0, H - bh - 0.01); own(bk.translate(0, c.y, c.z + 0.02), pad); // the back, on the posts' slope
 }
 DETAIL.foldchair = [{ k: 'fold', ko: '상태', en: 'State', opts: [['open', '펼침', 'Open'], ['fold', '접힘', 'Folded']], def: 'open', apply: true }];
+const busSit = () => S.source === 'box' && S.look === 'busseat' && S.mode === 'use' && !carried() && S.place === 'floor';
+const busHip = () => new V3((S.w / 1000 / 4) * S.scale, 0, (-S.d / 1000 + 0.2) * S.scale); // the hips against the foot of the back
 const foldSit = () => S.source === 'box' && S.look === 'foldchair' && S.mode === 'use' && S.place === 'floor' && dv('fold') !== 'fold';
 NEWK.add('rollator'); NEWK.add('foldchair'); NEWGEO.rollator = rollatorGeo; NEWGEO.foldchair = foldchairGeo;
 /* sat back in a chair, sofa, bench or seat with a back: the trunk laid back from its hips, past the seat's own lean f0 (degrees, negative is back), till the upper back is on the backrest,
    found by casting rays back at the product from where the shoulder blades would be (a seat with no back, or one out of reach, leaves f0) */
+/* the same for a seat drawn as a product of its own (a theatre or plane seat, a folding or camping chair, a salon chair, a sauna bench): where its hips sit is asked, and the back goes at most 22 degrees further */
+const REST_LEAN = { key: '', v: 0 };
+const restHips = () => { const k = S.scale; if (planeSit()) { const me = rowSeat(); return S.look === 'car' ? null : new V3(me.x * k, 0, (me.zb + me.z) * k); }
+  return foldSit() ? new V3(0, 0, -0.21 * k) : busSit() ? busHip() : campSit() ? new V3(0, 0, -S.d / 1000 + CAMP.zs + 0.02 + 0.074 * S.A.H / k) : salonSit() ? new V3(0, 0, salonHipZ()) : saunaSit() ? new V3(0, 0, -S.d / 1000 * k + (S.look === 'sauna' ? 0.04 + SAUNA.back : 0.022 + HSAUNA.back) * k) : null; }; // holder frame, facing +z
+function restLean(f0) {
+  const A = S.A, c = A && A.seated && A.chair === 'product' && restHips(); if (!c) return f0;
+  const key = [S.pkey, S.persona, S.height, S.bmi, S.w, S.d, S.h, S.scale, JSON.stringify(S.det || {}), c.x, c.z, A.seatTop, f0].join('|'); if (REST_LEAN.key === key) return REST_LEAN.v;
+  product.updateMatrixWorld(true); holder.updateMatrixWorld(true); const parts = []; product.traverse((o) => { if (o.isMesh && o.visible) parts.push(o); }); if (!parts.length) return f0;
+  const dir = new V3(0, 0, -1).transformDirection(holder.matrixWorld), hy = A.seatTop + 0.055 * A.H, h = 0.3 * A.H, wx = 0.05 * A.H, memo = new Map();
+  const face = (y) => { const q = Math.round(y * 200); if (memo.has(q)) return memo.get(q); let b = null; for (const x of [-wx, wx]) { CHAIR_RC.set(holder.localToWorld(new V3(c.x + x, y, c.z)), dir); CHAIR_RC.far = 0.7; const hit = CHAIR_RC.intersectObjects(parts, false)[0]; if (hit) { const z = holder.worldToLocal(hit.point.clone()).z; b = b === null ? z : Math.max(b, z); } } memo.set(q, b); return b; };
+  let v = f0; for (let e = 0; e <= 22 && v === f0; e += 1) { const t = deg(Math.max(0, -f0) + e); for (const [f, d] of [[1, 0.052], [0.8, 0.06], [0.6, 0.068], [0.45, 0.074]].map(([f, q]) => [f, q * A.H])) { const b = face(hy + f * h * Math.cos(t) - d * Math.sin(t)); if (b !== null && c.z - d * Math.cos(t) - f * h * Math.sin(t) <= b + 0.006) { v = -(Math.max(0, -f0) + e); break; } } }
+  REST_LEAN.key = key; REST_LEAN.v = v; return v;
+}
 const CHAIR_LEAN = { key: '', v: 0 }, CHAIR_RC = new THREE.Raycaster();
 function chairLean(f0) {
   const A = S.A; if (!A || !A.seated || A.chair !== 'product' || S.mode !== 'use' || carried() || !isFurniture() || A.lounge || A.recliner || !['sofa', 'armchair', 'chair', 'bench', 'office', 'carseat'].includes(furn()) || (furn() === 'bench' && dv('bkind') === 'entry')) return f0;
@@ -1824,7 +1841,7 @@ function chairLean(f0) {
   let v = f0, seen = false; for (let a = Math.max(0, -f0); a <= 35 && v === f0; a += 1) { const t = deg(a); for (const f of [1, 0.8, 0.6, 0.45]) { const y = hy + f * h * Math.cos(t) - d * Math.sin(t), z = A.hipZ - d * Math.cos(t) - f * h * Math.sin(t), b = face(y); if (b === null) continue; seen = true; if (z <= b + 0.008) { v = -a; break; } } if (!seen) break; } // the highest point of the back that the rest reaches touches first (a low sofa back meets the back lower down)
   CHAIR_LEAN.key = key; CHAIR_LEAN.v = v; return v;
 }
-const restSit = () => planeSit() || campSit() || foldSit() || vanSit() || (S.source === 'box' && S.look === 'fspa' && S.mode === 'use' && !carried()) || (S.source === 'box' && ['display', 'dispwall'].includes(S.look) && S.mode === 'use'); // also: stood looking at a display, nothing to reach for // sat in the product chair itself: the hands rest on the thighs, the back upright
+const restSit = () => planeSit() || campSit() || foldSit() || busSit() || vanSit() || (S.source === 'box' && S.look === 'fspa' && S.mode === 'use' && !carried()) || (S.source === 'box' && ['display', 'dispwall'].includes(S.look) && S.mode === 'use'); // also: stood looking at a display, nothing to reach for // sat in the product chair itself: the hands rest on the thighs, the back upright
 
 /* ---------- batch I: CD players, a turntable, a ring binder, display stands, a vanity ---------- */
 const PAPER_COLS = [0xf2d7c9, 0xcfe0e8, 0xe9e3c8, 0xd9d0e6, 0xf4f1ea, 0xc9dccb, 0xe8c4c4, 0x2f3a4a];
@@ -1848,7 +1865,7 @@ function cdplayerGeo(group, W, D, H) {
     const dg = new THREE.Group(); dg.rotation.x = Math.PI / 2; dg.position.set(0, H / 2, fz + 0.004); group.add(dg); cdDisc(meshIn(dg), W * 0.34, 0);
     own(new THREE.CylinderGeometry(W * 0.36, W * 0.36, 0.006, 48).rotateX(Math.PI / 2).translate(0, H / 2, fz + 0.008), M.clear); // its clear cover
     const cx = W * 0.32, ly = -0.3; own(rodGeo(new V3(cx, 0.005, fz - 0.01), new V3(cx, ly, fz - 0.01), 0.0012), M.dark); own(new THREE.CylinderGeometry(0.006, 0.008, 0.03, 16).translate(cx, ly - 0.015, fz - 0.01), mats.trim); // the cord, its pull
-    group.userData.ctrlPt = new V3(cx, ly - 0.02, fz - 0.002); return; }
+    pinchAt(group, new V3(cx, ly - 0.015, fz - 0.01), 0.008); group.userData.pinch.front = true; return; } // the pull taken between the fingertips
   // portable: a round body, the disc under a window in the lid, buttons round the front edge
   const r = Math.min(W, D) / 2, cz = -D / 2; own(new THREE.CylinderGeometry(r, r, H * 0.7, 64).translate(0, H * 0.35, cz), mats.foam);
   own(new THREE.CylinderGeometry(r * 0.99, r * 0.97, H * 0.3, 64).translate(0, H * 0.85, cz), mats.trim); // the lid, a shade off

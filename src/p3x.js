@@ -147,13 +147,14 @@ function pstationGeo(group, W, D, H) {
   rb(0.06, 0.035, 0.003, 0, bh * 0.72, cz + D / 2 + 0.005, new THREE.MeshStandardMaterial({ color: 0x0a0a0a, roughness: 0.15 }), 0.004); own(new THREE.PlaneGeometry(0.03, 0.012).translate(0, bh * 0.72, cz + D / 2 + 0.0068), m.lit); // the screen
   for (const s of [-1, 1]) { rb(0.05, 0.03, 0.004, s * W * 0.3, bh * 0.72, cz + D / 2 + 0.005, blk, 0.005); for (const k of [0, 1]) rb(0.03, 0.03, 0.004, s * W * 0.18 + s * k * W * 0.2, bh * 0.38, cz + D / 2 + 0.005, blk, 0.004); } // USB-A and C, the AC outlets
   for (const k of [0, 1, 2]) { own(new THREE.CylinderGeometry(0.008, 0.008, 0.004, 16).rotateX(Math.PI / 2).translate(-W * 0.35 + k * 0.03, bh * 0.2, cz + D / 2 + 0.005), m.grey); } own(new THREE.CylinderGeometry(0.012, 0.012, 0.005, 24).rotateX(Math.PI / 2).translate(W * 0.33, bh * 0.2, cz + D / 2 + 0.005), blk); // the keys, the car socket
-  const hw = W * 0.82, hy = H - 0.02; for (const s of [-1, 1]) rb(0.03, H - bh + 0.01, 0.06, s * hw / 2, bh + (H - bh) / 2 - 0.01, cz, mats.foam, 0.01); rb(hw + 0.03, 0.03, 0.06, 0, hy + 0.005, cz, mats.foam, 0.012); rb(hw * 0.6, 0.012, 0.045, 0, hy - 0.013, cz, blk, 0.005); // the carry handle and its grip
+  const hw = W * 0.82, hy = H - 0.02; for (const s of [-1, 1]) rb(0.03, H - bh + 0.01, 0.06, s * hw / 2, bh + (H - bh) / 2 - 0.01, cz, mats.foam, 0.01); rb(hw + 0.03, 0.028, 0.034, 0, hy + 0.005, cz, mats.foam, 0.012); rb(hw * 0.6, 0.01, 0.026, 0, hy - 0.012, cz, blk, 0.004); Object.assign(group.userData, { handle: new V3(0, hy + 0.001, cz), handleAxis: 'x', handleR: 0.0185 }); // the carry handle and its grip
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) own(new THREE.CylinderGeometry(0.012, 0.014, 0.006, 16).translate(sx * (W / 2 - 0.03), -0.002, cz + sz * (D / 2 - 0.03)), blk);
 }
 /* plug adapters: a universal travel adapter (a cube with a socket that takes every plug, USB ports, and sliders that push out US, UK or EU pins),
    a small black 220 V round-pin to flat-pin adapter, or a white Schuko adapter (a round body, two round pins, earth clips) */
 function travadpGeo(group, W, D, H) {
   const own = meshIn(group), rb = pRB(own), cz = -D / 2, blk = new THREE.MeshStandardMaterial({ color: 0x0f0f10, roughness: 0.4 }), steel = new THREE.MeshStandardMaterial({ color: 0xd6d9dc, metalness: 0.95, roughness: 0.2 }), st = S.style || 'uni';
+  pinchAt(group, new V3(0, H * 0.8, cz), Math.min(W, D) / 2); // small enough for the fingertips
   if (st === 'uni') {
     rb(W, H, D, 0, H / 2, cz, mats.foam, 0.008); const fz = cz + D / 2 + 0.0005; // the cube
     { const sh = new THREE.Shape(); sh.moveTo(-0.004, 0); sh.lineTo(0.004, 0); sh.lineTo(0.004, 0.012); sh.lineTo(-0.004, 0.012); const pts = [[-0.009, 0.01, 0.003, 0.012], [0.009, 0.01, 0.003, 0.012], [0, -0.006, 0.006, 0.006]]; for (const [x, y, w, h] of pts) rb(w, h, 0.002, x, H * 0.55 + y, fz, blk, 0.001); own(new THREE.CircleGeometry(0.0025, 16).translate(-0.009, H * 0.55 - 0.004, fz + 0.001), blk); own(new THREE.CircleGeometry(0.0025, 16).translate(0.009, H * 0.55 - 0.004, fz + 0.001), blk); } // the universal socket's slots and holes

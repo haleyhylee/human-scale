@@ -64,7 +64,7 @@ function taperTube(curve, n, rf, ex = 1, radial = 16) {
   const fr = curve.computeFrenetFrames(n, false), pos = [], idx = [];
   for (let i = 0; i <= n; i++) { const t = i / n, p = curve.getPointAt(t), N = fr.normals[i], B = fr.binormals[i], r = rf(t); for (let j = 0; j <= radial; j++) { const a = (j / radial) * Math.PI * 2, c = Math.cos(a) * r, s = Math.sin(a) * r * ex; pos.push(p.x + N.x * c + B.x * s, p.y + N.y * c + B.y * s, p.z + N.z * c + B.z * s); } }
   for (let i = 0; i < n; i++) for (let j = 0; j < radial; j++) { const a = i * (radial + 1) + j, b = a + radial + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return outward(g);
 }
 /* a smooth lathe profile through control points (r, y), sampled along a centripetal spline */
 const smoothProfile = (pts, n = 48) => { const c = new THREE.CatmullRomCurve3(pts.map(([r, y]) => new V3(r, y, 0)), false, 'centripetal'); return c.getSpacedPoints(n).map((p) => new THREE.Vector2(Math.max(0.0005, p.x), p.y)); };
@@ -256,12 +256,12 @@ function cupdispGeo(group, W, D, H) {
   const cr = R - 0.006, n = Math.floor(H * 0.8 / 0.012); for (let i = 0; i < n; i++) own(new THREE.TorusGeometry(cr * 0.98, 0.0016, 6, 32).rotateX(Math.PI / 2).translate(0, H * 0.08 + i * 0.012, cz), new THREE.MeshStandardMaterial({ color: 0xf6f6f2, roughness: 0.8 })); // the stacked rims
   own(new THREE.CylinderGeometry(cr * 0.97, cr * 0.7, H * 0.8, 32, 1, true).translate(0, H * 0.45, cz), new THREE.MeshStandardMaterial({ color: 0xf6f6f2, roughness: 0.8, side: THREE.DoubleSide })); // the nested cups
   own(new THREE.LatheGeometry([new V2(0, -0.075), new V2(cr * 0.68, -0.075), new V2(cr * 0.97, 0.0)], 32).translate(0, H * 0.07, cz), new THREE.MeshStandardMaterial({ color: 0xf6f6f2, roughness: 0.8, side: THREE.DoubleSide })); // the bottom cup, half out
-  group.userData.ctrlPt = new V3(0, H * 0.07 - 0.06, cz + cr * 0.8);
+  pinchAt(group, new V3(0, H * 0.07 - 0.05, cz), cr * 0.77); group.userData.pinch.front = true; // the bottom cup taken by its sides and drawn down
   if (S.place !== 'wall') { const lift = 0.085; // stood on a desk or a table: raised on a weighted foot so the cup pulled out under it clears the top, its back plate run down to the foot
     for (const m of group.children) if (m.isMesh) m.geometry.translate(0, lift, 0);
     own(new RoundedBoxGeometry(W * 1.5, 0.014, D * 1.4, 3, 0.006).translate(0, 0.007, cz - D * 0.1), mats.foam); own(new RoundedBoxGeometry(W * 0.7, lift + 0.01, 0.008, 2, 0.003).translate(0, (lift + 0.01) / 2, -D + 0.004), mats.foam);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) own(new THREE.CylinderGeometry(0.006, 0.006, 0.002, 12).translate(sx * W * 0.6, -0.001 + 0.001, cz - D * 0.1 + sz * D * 0.55), darkM()); // rubber feet
-    group.userData.ctrlPt.y += lift; }
+    group.userData.ctrlPt.y += lift; group.userData.handle.y += lift; group.userData.pinch.p.y += lift; }
 }
 DETAIL.cupdisp = [];
 
@@ -629,7 +629,10 @@ function steamerGeo(group, W, D, H) {
   const own = meshIn(group), st = new THREE.MeshStandardMaterial({ color: 0xd3d6d9, roughness: 0.3, metalness: 0.5, side: THREE.DoubleSide }), potM = Object.assign(mats.foam.clone(), { side: THREE.DoubleSide }), R = Math.min(W - 0.07, D) / 2, cz = -D / 2, V2 = THREE.Vector2, lv = [H * 0.42, H * 0.27, H * 0.21];
   let y = 0; lv.forEach((h, i) => { own(new THREE.LatheGeometry([new V2(R * (i ? 0.97 : 1), y), new V2(R * (i ? 0.97 : 1), y + h - 0.006), new V2(R + 0.004, y + h)], 48).translate(0, 0, cz), i ? st : potM); own(new THREE.CircleGeometry(R * (i ? 0.965 : 0.99), 48).rotateX(-Math.PI / 2).translate(0, y + (i ? 0.004 : 0.003), cz), i ? st : darkM()); /* walls seen from inside too, and each tier's floor (the pot's bottom inside), so it is not see-through */ if (i) for (let k = 0; k < 18; k++) { const a = k * Math.PI / 9; own(new THREE.CircleGeometry(0.003, 8).rotateY(-a + Math.PI / 2).translate(Math.cos(a) * (R * 0.97 + 0.0004), y + h * 0.3, cz + Math.sin(a) * (R * 0.97 + 0.0004)), darkM()); } // the pot, the baskets' vent holes
     if (!i) for (const s of [-1, 1]) own(new RoundedBoxGeometry(0.03, 0.014, 0.05, 2, 0.006).translate(s * (R + 0.012), y + h * 0.82, cz), darkM()); y += h - 0.004; }); // the pot's side grips
-  own(new THREE.SphereGeometry(R + 0.002, 40, 12, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.22, 1).translate(0, y + 0.001, cz), glassM()); /* a shallow dome, its edge on the rim */ own(new THREE.TorusGeometry(R + 0.002, 0.003, 8, 48).rotateX(Math.PI / 2).translate(0, y + 0.002, cz), st); own(new THREE.CylinderGeometry(0.012, 0.016, 0.02, 16).translate(0, y + 0.001 + (R + 0.002) * 0.22 + 0.008, cz), darkM()); // the glass lid, its rim and knob
+  const lid = new THREE.Group(), y1 = y + 0.001, kt = (R + 0.002) * 0.22; lid.position.set(0, y1, cz); group.add(lid); const ld = meshIn(lid);
+  ld(new THREE.SphereGeometry(R + 0.002, 40, 12, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.22, 1), glassM()); /* a shallow dome, its edge on the rim */ ld(new THREE.TorusGeometry(R + 0.002, 0.003, 8, 48).rotateX(Math.PI / 2).translate(0, 0.001, 0), st);
+  ld(new THREE.CylinderGeometry(0.008, 0.01, 0.014, 16).translate(0, kt + 0.005, 0), darkM()); ld(new THREE.CylinderGeometry(0.017, 0.014, 0.012, 24).translate(0, kt + 0.017, 0), darkM()); // the glass lid, its rim and knob
+  group.userData.canopy = { set: (e) => { const k = Math.sin(Math.min(1, e) * Math.PI); lid.position.y = y1 + 0.12 * k; lid.position.x = 0.05 * k; lid.rotation.z = -0.3 * k; }, dur: 2.6 }; pinchAt(group, new V3(0, y1 + kt + 0.016, cz), 0.016, lid);
 }
 DETAIL.steamer = [];
 
@@ -819,7 +822,7 @@ function stretchGeo(group, W, D, H) {
       for (const z of [-hl - 0.25, cz, -D + hl + 0.25]) for (const sx of [-1, 1]) own(new THREE.CylinderGeometry(0.034, 0.034, 0.012, 20, 1, false, sx > 0 ? Math.PI : 0, Math.PI).rotateX(-Math.PI / 2).rotateY(Math.PI / 2).scale(1, 1, 1.3).translate(sx * (px - r - 0.004), py + 0.002, z), new THREE.MeshStandardMaterial({ color: 0x3a3b3e, roughness: 0.9, side: THREE.DoubleSide })); // the half-moon cut-outs in the hem where the hinge and the bearers' hands get at the pole
       for (const z of [-0.5, -D + 0.5]) for (const sx of [-1, 1]) own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(sx * px, py - r, z - 0.07), new V3(sx * (px + 0.004), 0.018, z - 0.045), new V3(sx * (px + 0.004), 0.008, z), new V3(sx * (px + 0.004), 0.018, z + 0.045), new V3(sx * px, py - r, z + 0.07)], false, 'catmullrom', 0.3), 24, 0.0075, 8), al); // the folding stirrup feet
       for (const z of [-D + 0.75, -0.62]) strap(z, py + 0.004, 2 * px + 2 * r);
-      group.userData.bed = { fr: hl, ml: cl, top: py + 0.006, mx: 0, mw: 2 * px - 0.04, mt: 0.006 }; return;
+      group.userData.bed = { fr: hl, ml: cl, pil: 0.3, top: py + 0.006, mx: 0, mw: 2 * px - 0.04, mt: 0.006 }; return;
     }
     { // the folding frame stretcher: one aluminium tube round the outside, rounded at the corners, the fabric over it with hand-holes at the four corners, a fold in the middle
       const cr = 0.06, path = new THREE.CurvePath(), x0 = -px, x1 = px, z0 = -D + r, z1 = -r, L = (a, b) => path.add(new THREE.LineCurve3(a, b)), Q = (a, c, b) => path.add(new THREE.QuadraticBezierCurve3(a, c, b));
@@ -831,7 +834,7 @@ function stretchGeo(group, W, D, H) {
       for (const sx of [-1, 1]) { const zh = cz; rbx(0.03, 0.035, 0.11, sx * px, py, zh, al, 0.006); for (const dz of [-0.035, 0.035]) own(new THREE.CylinderGeometry(0.006, 0.006, 0.034, 10).rotateZ(Math.PI / 2).translate(sx * px, py, zh + dz), al); rbx(0.024, 0.02, 0.05, sx * (px - 0.03), py + r - 0.002, zh, al, 0.005); // the hinge on each side, its lock slide on top
         for (const z of [-0.32, -D + 0.32]) { own(new THREE.CylinderGeometry(0.009, 0.011, py - r, 12).translate(sx * px, (py - r) / 2, z), al); own(new THREE.CylinderGeometry(0.013, 0.013, 0.012, 14).translate(sx * px, 0.006, z), rub); } } // short feet with rubber caps
       for (const z of [-D + 0.75, -0.62]) strap(z, py + r - 0.001, fw + 2 * r);
-      group.userData.bed = { fr: 0.16, ml: D - 0.32, top: py + r, mx: 0, mw: fw - 0.04, mt: 0.004 }; return;
+      group.userData.bed = { fr: 0.16, ml: D - 0.32, pil: 0.3, top: py + r, mx: 0, mw: fw - 0.04, mt: 0.004 }; return;
     }
   }
   // the ambulance stretcher: an aluminium frame on folding scissor legs and castors, a two-part vinyl mattress, guard rails that fold, an IV pole, straps
@@ -855,7 +858,7 @@ function stretchGeo(group, W, D, H) {
     own(new THREE.CylinderGeometry(0.014, 0.014, fy - 0.03 - 0.16, 12).translate(x, 0.16 + (fy - 0.03 - 0.16) / 2, cz - 0.28), yel); own(new THREE.CylinderGeometry(0.014, 0.014, fy - 0.03 - 0.16, 12).translate(x, 0.16 + (fy - 0.03 - 0.16) / 2, cz + 0.3), yel); } // the yellow loading legs that fold when it slides into the ambulance
   for (const z of [cz + 0.57, cz - 0.62]) own(new THREE.CylinderGeometry(0.012, 0.012, 2 * (sx0 - 0.03), 12).rotateZ(Math.PI / 2).translate(0, 0.14, z), al); // the bars joining the castor forks
   for (const sx of [-1, 1]) { own(new THREE.CylinderGeometry(0.03, 0.03, 0.025, 18).rotateZ(Math.PI / 2).translate(sx * (sx0 - 0.08), fy - 0.06, -D + 0.02), rub); rbx(0.008, 0.075, 0.03, sx * (sx0 - 0.0635), fy - 0.03, -D + 0.02, al, 0.003); rbx(0.07, 0.016, 0.03, sx * (sx0 - 0.033), fy, -D + 0.02, al, 0.004); own(new THREE.CylinderGeometry(0.005, 0.005, 0.02, 10).rotateZ(Math.PI / 2).translate(sx * (sx0 - 0.07), fy - 0.06, -D + 0.02), al); } // the small loading wheels at the head, each on a fork off the frame
-  group.userData.bed = { fr: 0.06, ml: D - 0.12, top: deckY + mt, mx: 0, mw: 2 * sx0 - 0.06, mt };
+  group.userData.bed = { fr: 0.06, ml: D - 0.12, pil: 0.32, top: deckY + mt, mx: 0, mw: 2 * sx0 - 0.06, mt };
 }
 DETAIL.stretch = [{ k: 'skind', ko: '형태', en: 'Type', opts: [['pole', '봉형 (손잡이·받침발)', 'Pole (grips, stirrup feet)'], ['frame', '프레임 접이형', 'Folding frame']], def: 'pole', apply: true, show: () => S.style !== 'trolley' }];
 NEWK.add('stretch'); NEWGEO.stretch = stretchGeo;

@@ -994,7 +994,7 @@ function qtumbGeo(group, W, D, H) {
   own(new THREE.LatheGeometry([[0, 0.006], [rb - 0.004, 0.006], [rb, 0.01], [rb, yk - 0.01], [R * 0.97, yk + 0.02], [R, ch - 0.03], [R, ch - 0.016]].map(([x, y]) => new V2(x, y)), 64).translate(cx, 0, cz), steel);
   own(new THREE.LatheGeometry([[0, 0], [rb - 0.006, 0], [rb - 0.002, 0.002], [rb - 0.0015, 0.0075], [0, 0.0075]].map(([x, y]) => new V2(x, y)), 56).translate(cx, 0, cz), dark); // the rubber foot
   own(new THREE.LatheGeometry([[R - 0.0005, ch - 0.017], [R + 0.0005, ch - 0.016], [R + 0.0005, ch - 0.002], [R - 0.0015, ch]].map(([x, y]) => new V2(x, y)), 64).translate(cx, 0, cz), steelM); // the steel lip at the top
-  own(new THREE.LatheGeometry([[0, ch + 0.024], [R * 0.9, ch + 0.024], [R * 0.98, ch + 0.02], [R * 1.005, ch + 0.012], [R * 1.005, ch + 0.002], [R * 0.96, ch - 0.004]].map(([x, y]) => new V2(x, y)), 64).translate(cx, 0, cz), dark); // the press-on lid
+  own(new THREE.LatheGeometry([[0, ch + 0.024], [R * 0.9, ch + 0.024], [R * 0.98, ch + 0.02], [R * 1.005, ch + 0.012], [R * 1.005, ch + 0.002], [R * 0.96, ch - 0.004]].map(([x, y]) => new V2(x, y)).reverse(), 64).translate(cx, 0, cz), dark); // the press-on lid
   own(new THREE.CylinderGeometry(R * 0.62, R * 0.64, 0.004, 48).translate(cx - QSIDE * R * 0.08, ch + 0.026, cz), new THREE.MeshPhysicalMaterial({ color: 0x8a9096, roughness: 0.2, transmission: 0.4, transparent: true, opacity: 0.85 })); // the turning cover over the straw and drink openings
   own(new THREE.CylinderGeometry(0.0065, 0.0065, 0.006, 20).translate(cx + QSIDE * R * 0.2, ch + 0.029, cz), dark); // the straw's grommet
   own(new THREE.CylinderGeometry(0.0042, 0.0042, H - ch, 14).translate(cx + QSIDE * R * 0.2, ch + (H - ch) / 2, cz), new THREE.MeshPhysicalMaterial({ color: 0xd8dde2, roughness: 0.15, transmission: 0.6, transparent: true, opacity: 0.7 })); // the clear straw
@@ -1052,13 +1052,14 @@ function gsteamSGeo(group, W, D, H) {
   own(new THREE.CylinderGeometry(0.009, 0.009, ptop * 0.5, 16).translate(px, ptop * 0.75, pz), steel);
   own(new THREE.CylinderGeometry(0.016, 0.016, 0.02, 16).translate(px, bh + ptop * 0.55 - bh * 0.5, pz), M.white); // the lock collar
   { const hw = Math.min(W * 0.5, 0.2), yb = H - 0.09, ya = H - 0.035; const c = new THREE.CatmullRomCurve3([new V3(-hw, yb, pz), new V3(-hw * 0.5, yb + (ya - yb) * 0.62, pz), new V3(0, ya, pz), new V3(hw * 0.5, yb + (ya - yb) * 0.62, pz), new V3(hw, yb, pz)], false, 'catmullrom', 0.2); own(new THREE.TubeGeometry(c, 40, 0.008, 10), M.white); own(new THREE.CylinderGeometry(0.006, 0.006, hw * 2, 10).rotateZ(Math.PI / 2).translate(0, yb, pz), M.white); [-hw, hw].forEach(x => own(new THREE.SphereGeometry(0.009, 12, 8).translate(x, yb, pz), M.white)); own(new THREE.CylinderGeometry(0.009, 0.012, ya - ptop + 0.02, 14).translate(px, (ya + ptop) / 2 - 0.01, pz), M.white); } // the hanger
-  const hy = H * 0.55, hz = pz - 0.05; // the steam head on its hook partway up the pole
-  own(new RoundedBoxGeometry(0.03, 0.03, 0.06, 2, 0.01).translate(px, hy + 0.05, pz - 0.025), M.white);
+  const hy = H * 0.68, hz = pz - 0.05; // the steam head on its hook, its handle at about elbow height
+  own(new RoundedBoxGeometry(0.03, 0.03, 0.034, 2, 0.008).translate(px, hy + 0.05, pz - 0.008), M.white); own(new RoundedBoxGeometry(0.12, 0.016, 0.01, 2, 0.004).translate(px, hy + 0.05, pz - 0.024), M.white); for (const s of [-1, 1]) own(new RoundedBoxGeometry(0.009, 0.016, 0.026, 2, 0.003).translate(px + s * 0.0555, hy + 0.05, pz - 0.036), M.white); // the cradle: a bar on the pole, two prongs into the head's back either side of its plate
   own(new RoundedBoxGeometry(0.12, 0.16, 0.05, 4, 0.02).translate(px, hy + 0.02, hz - 0.02), mats.foam);
-  own(new RoundedBoxGeometry(0.1, 0.12, 0.004, 3, 0.002).translate(px, hy + 0.03, hz - 0.046), new THREE.MeshStandardMaterial({ color: 0xd8dbe0, roughness: 0.25, metalness: 0.7 })); // its plate
+  own(new RoundedBoxGeometry(0.1, 0.12, 0.004, 3, 0.002).translate(px, hy + 0.03, hz + 0.0065), new THREE.MeshStandardMaterial({ color: 0xd8dbe0, roughness: 0.25, metalness: 0.7 })); // its plate, parked toward the pole: never at the one taking it
   own(new THREE.CylinderGeometry(0.014, 0.014, 0.08, 14).translate(px, hy - 0.09, hz - 0.02), mats.foam); // its handle
-  { const c = new THREE.CatmullRomCurve3([new V3(bw * 0.3, bh - 0.02, cz - bd * 0.3), new V3(bw * 0.55, bh + 0.15, cz - bd * 0.4), new V3(bw * 0.45, hy * 0.8, hz - 0.03), new V3(bw * 0.15, hy - 0.2, hz - 0.03), new V3(px, hy - 0.135, hz - 0.02)]); own(new THREE.TubeGeometry(c, 60, 0.011, 10), hoseM); } // the hose
-  group.userData.ctrlPt = new V3(0, bh * 0.75, cz - bd / 2 - 0.01); group.userData.handle = new V3(px, hy - 0.09, hz - 0.02); group.userData.handleAxis = 'y'; group.userData.handleR = 0.014; // the steam head taken off its hook by its handle
+  { const c = new THREE.CatmullRomCurve3([new V3(bw * 0.3, bh - 0.02, cz - bd * 0.3), new V3(bw * 0.55, bh + 0.15, cz - bd * 0.4), new V3(bw * 0.45, hy * 0.72, hz - 0.03), new V3(bw * 0.15, hy - 0.2, hz - 0.03), new V3(px, hy - 0.135, hz - 0.02)]); own(new THREE.TubeGeometry(c, 60, 0.011, 10), hoseM); } // the hose
+  { const flip = new THREE.Matrix4().makeTranslation(0, 0, 2 * cz).multiply(new THREE.Matrix4().makeRotationY(Math.PI)); for (const m of group.children) if (m.isMesh) m.geometry.applyMatrix4(flip); } // its front, the panel and the head on its hook, toward the person
+  group.userData.ctrlPt = new V3(0, bh * 0.75, cz + bd / 2 + 0.01); group.userData.handle = new V3(px, hy - 0.09, 2 * cz - hz + 0.02); group.userData.handleAxis = 'y'; group.userData.handleR = 0.014; // the steam head taken off its hook by its handle
 }
 DETAIL.gsteamS = [MAT_ROW];
 NEWK.add('gsteam'); NEWK.add('gsteamS'); Object.assign(NEWGEO, { gsteam: gsteamGeo, gsteamS: gsteamSGeo });
@@ -2020,7 +2021,7 @@ NEWK.add('cutset'); NEWGEO.cutset = cutsetGeo;
 /* held cutlery. Spoon, fork, chopsticks: a tripod (pen) grip, the shaft pinched between the thumb and forefinger pads, lying on the middle finger, back over the web; the
    chopsticks' lower stick fixed in the thumb's web and on the ring finger's tip, the two tips together. A knife: the pointer grip, the forefinger along its spine */
 function utensilHold(HD, P) {
-  const st = S.style || 'spoon', L = P.H, ex = new V3(1, 0, 0), ey = new V3(0, 1, 0);
+  const pen = penLike(), st = pen ? 'pen' : S.style || 'spoon', L = P.H, ex = new V3(1, 0, 0), ey = new V3(0, 1, 0);
   const fit = (dh, D, Xp) => { const q1 = new THREE.Quaternion().setFromUnitVectors(dh, D), x1 = ex.clone().applyQuaternion(q1), a = x1.addScaledVector(D, -x1.dot(D)), b = Xp.clone().addScaledVector(D, -Xp.dot(D)); const phi = Math.atan2(D.dot(new V3().crossVectors(a, b)), a.dot(b)); const q = new THREE.Quaternion().setFromAxisAngle(D, phi).multiply(q1); return handFrame(ex.clone().applyQuaternion(q), ey.clone().applyQuaternion(q)); };
   if (st === 'knife') {
     const hr = 0.0045, A = new V3(HD.palmT / 2 + hr + 0.001, 0.12 * HD.palmLen, 0.3 * HD.palmW), B = new V3(HD.palmT / 2 + hr - 0.002, HD.palmLen + 0.02, HD.fingers[0].z), d = B.clone().sub(A).normalize();
@@ -2032,7 +2033,7 @@ function utensilHold(HD, P) {
     return { kind: 'utensil', hp, F, ub: [Xp, d, Zp], uo: A.clone().addScaledVector(d, sh0 - 0.012) };
   }
   // the sticks as lines in the hand; the fingers curl until they touch them, the thumb presses the upper one
-  const Fg = HD.fingers, sr = st === 'chop' ? 0.0028 : 0.0045;
+  const Fg = HD.fingers, sr = st === 'chop' ? 0.0028 : pen ? (S.look === 'mbrush' && S.style === 'powder' ? 0.007 : Math.min(P.W, P.D) * (S.look === 'wpen' ? 0.5 : 0.35)) : 0.0045;
   const cap = (A, B, r) => (x, y, z) => { const p = new V3(x, y, z), ab = B.clone().sub(A), t = clamp(p.clone().sub(A).dot(ab) / ab.lengthSq(), 0, 1); return p.distanceTo(A.clone().addScaledVector(ab, t)) - r; };
   const W = new V3(0.002, Fg[0].y - 0.012, Fg[0].z - 0.014); // the upper stick rests in the web, on the forefinger's root
   const mf = [deg(46), deg(50), deg(28)], mp = digitPts(new V3(0, Fg[1].y, Fg[1].z), UP, FAX, Fg[1].L, mf), Q = mp[2].clone().lerp(mp[3], 0.55).add(new V3(0.002, 0, -(Fg[1].r[2] + sr) * 0.98)); // the middle finger's tip, its thumb side
@@ -2044,9 +2045,9 @@ function utensilHold(HD, P) {
   const f = Fg.map((g, i) => (i === 1 ? mf : solveClear({ sdf3: i === 0 ? upS : both }, new V3(0, g.y, g.z), UP, FAX, g.L, g.r, i === 0 ? [80, 95, 70] : [95, 105, 85])));
   const ip = digitPts(new V3(0, Fg[0].y, Fg[0].z), UP, FAX, Fg[0].L, f[0]), spot = ip[3].clone().add(new V3(0, -0.012, -0.012));
   const hp = { f, ...thumbRest(HD, upS, f, new V3(-0.3, 0.5, -0.8), spot) };
-  const F = fit(du, new V3(0.45, -0.3, 1).normalize(), new V3(0.85, -0.45, 0).normalize()), up = new V3(UP.dot(F.x), UP.dot(F.y), UP.dot(F.z));
+  const F = pen ? fit(du, new V3(0.3, -0.85, 0.6).normalize(), new V3(0.9, -0.1, -0.35).normalize()) : fit(du, new V3(0.45, -0.3, 1).normalize(), new V3(0.85, -0.45, 0).normalize()), up = new V3(UP.dot(F.x), UP.dot(F.y), UP.dot(F.z));
   const Zp = up.clone().addScaledVector(du, -up.dot(du)).normalize(), Xp = new V3().crossVectors(du, Zp);
-  const front = { spoon: 0.125, fork: 0.125 }[st], uo = st === 'chop' ? Tu.clone().addScaledVector(du, -L) : W.clone().addScaledVector(du, 0.045 + front - L); // a spoon: the pinch ~4.5 cm past the web, the bowl beyond
+  const front = { spoon: 0.125, fork: 0.125, pen: S.look === 'wpen' ? 0.045 : S.style === 'powder' ? 0.095 : 0.075 }[st], uo = st === 'chop' ? Tu.clone().addScaledVector(du, -L) : W.clone().addScaledVector(du, 0.045 + front - L); // a spoon: the pinch ~4.5 cm past the web, the bowl beyond
   const plan = { kind: 'utensil', hp, F, ub: [Xp, du, Zp], uo: st === 'chop' ? uo.addScaledVector(Xp, -0.0055) : uo };
   if (st === 'chop') plan.lower = { tip: Tl, back: Tl.clone().addScaledVector(dl, -L) };
   return plan;

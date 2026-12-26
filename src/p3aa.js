@@ -68,8 +68,6 @@ function busseatGeo(group, W, D, H) { // two moulded bus seats on a cantilever f
     o(new THREE.TorusGeometry(0.11, 0.013, 10, 24, Math.PI).translate(0, bh + 0.0, 0.01), st); } // the grab handle over its top, held by the standing passenger
   const px = W / 2 + 0.12; own(new THREE.CylinderGeometry(0.018, 0.018, 2.3, 16).translate(px, 1.15, -D + 0.1), st); // the floor-to-ceiling pole
   own(new RoundedBoxGeometry(0.06, 0.11, 0.05, 2, 0.01).translate(px, 1.2, -D + 0.1 + 0.035), m); own(new THREE.CylinderGeometry(0.018, 0.018, 0.012, 20).rotateX(Math.PI / 2).translate(px, 1.2, -D + 0.1 + 0.062), glowM(0xe03a2c, 1.0)); // the stop button on it
-  const t = new V3(sw / 2 + 0.01, H + 0.08, -D + 0.04 - Math.sin(bk) * (H - sh)); group.userData.ctrlPt = t;
-  group.userData.ctrlPt = new V3(px, 1.2, -D + 0.1 + 0.068); group.userData.stopX = px; // a standing passenger presses the stop button on the pole
 }
 NEWK.add('busseat'); NEWGEO.busseat = busseatGeo; DETAIL.busseat = [];
 

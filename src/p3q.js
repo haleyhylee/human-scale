@@ -80,7 +80,7 @@ DETAIL.shampoo = [{ ...DR('srec', '등받이 기울기 (바닥 기준)', 'Back r
 /* a salon styling chair: a round chrome base, a hydraulic column with its pump pedal, a padded seat with arms and a low back, a footrest bar
    in front; H is the seat's top, raised and lowered by the pump (the feet on the footrest once the seat is up) */
 const SALON = { foot: 0.38 }; // how far under the seat the footrest sits
-const salonHipZ = () => Math.max(-S.d / 1000 * 0.55 - 0.06, -S.d / 1000 * 0.55 + 0.36 - (S.A ? S.A.thigh / S.scale : 1)) * S.scale; // where the hips sit (holder z): back in the seat, or (short thighs) far enough forward that the knees clear the cushion's front
+const salonHipZ = () => Math.max(-S.d / 1000 * 0.55 - 0.06, -S.d / 1000 * 0.55 + 0.31 - (S.A ? S.A.thigh / S.scale : 1)) * S.scale; // where the hips sit (holder z): back in the seat, or (short thighs) far enough forward that the knees clear the cushion's front
 const salonFront = () => (-S.d / 1000 * 0.55 + 0.24) * S.scale; // the cushion's front edge (holder z)
 const salonSit = () => S.source === 'box' && S.look === 'salon' && S.mode === 'use' && !carried() && S.place === 'floor';
 function salonGeo(group, W, D, H) {
@@ -248,7 +248,7 @@ function hoodBinGeo(group, W, D, H) {
 function swingBinGeo(group, W, D, H) {
   const own = meshIn(group), m = pubMats(), R = Math.min(W, D) / 2, cz = -D / 2, ch = Math.min(0.08, H * 0.12), bh = H - ch, V2 = THREE.Vector2, ro = R * 0.74;
   own(new THREE.LatheGeometry([new V2(0, 0), new V2(R - 0.006, 0), new V2(R, 0.006), new V2(R, bh), new V2(0, bh)], 72).translate(0, 0, cz), mats.foam); // the drum
-  own(new THREE.LatheGeometry([new V2(ro, H - 0.004), new V2(R * 0.9, H), new V2(R + 0.002, H - 0.008), new V2(R + 0.003, bh - 0.004), new V2(R - 0.002, bh - 0.006)], 72).translate(0, 0, cz), mats.foam); // the cap, sloping down from the opening to its edge
+  own(new THREE.LatheGeometry([new V2(ro, H - 0.004), new V2(R * 0.9, H), new V2(R + 0.002, H - 0.008), new V2(R + 0.003, bh - 0.004), new V2(R - 0.002, bh - 0.006)].reverse(), 72).translate(0, 0, cz), mats.foam); // the cap, sloping down from the opening to its edge
   own(new THREE.CylinderGeometry(ro, ro, 0.004, 48).translate(0, H - ch + 0.01, cz), binDark()); // the dark inside under the flap
   own(new THREE.CylinderGeometry(ro + 0.001, ro + 0.001, ch - 0.014, 48, 1, true).translate(0, H - ch / 2 + 0.003, cz), binDark()); // the throat's wall
   const fy = H - 0.006, fl = new THREE.Group(); fl.position.set(0, fy, cz); group.add(fl);

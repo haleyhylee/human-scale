@@ -322,7 +322,7 @@ const PRESETS = {
   cyl: { name: '원통', en: 'Cylinder', shape: 'cyl', w: 80, d: 80, h: 150, place: 'plinth', face: 'front', ctrl: 75, action: 'press', prop: true, noCtrl: true },
   plate: { name: '판', en: 'Plate', shape: 'plate', w: 100, d: 100, h: 5, place: 'plinth', face: 'top', ctrl: 5, action: 'press', prop: true, noCtrl: true }, // an acrylic-like sheet
   tube: { name: '튜브 용기', en: 'Squeeze tube', shape: 'box', look: 'tube', w: 50, d: 34, h: 160, place: 'plinth', face: 'front', ctrl: 80, action: 'press', prop: true, noCtrl: true }, // stands on its cap, the crimped end up
-  pump: { name: '펌프 용기', en: 'Pump bottle', shape: 'box', look: 'pump', w: 70, d: 70, h: 210, place: 'plinth', face: 'front', ctrl: 190, action: 'press', prop: true, noCtrl: true }, // a shampoo bottle: the pump head stays as it is, the body round or square
+  pump: { name: '펌프 용기', en: 'Pump bottle', shape: 'box', look: 'pump', w: 70, d: 70, h: 210, place: 'plinth', face: 'top', ctrl: 210, action: 'press', prop: true }, // a shampoo bottle: the pump head stays as it is, the body round or square
   cream: { name: '크림 용기', en: 'Cream jar', shape: 'box', look: 'cream', w: 62, d: 62, h: 48, place: 'plinth', face: 'front', ctrl: 24, action: 'press', prop: true, noCtrl: true }, // a squat glass jar of cream under a wide screw lid
   lipstick: { name: '립스틱 용기', en: 'Lipstick case', shape: 'box', look: 'lipstick', w: 22, d: 22, h: 80, place: 'plinth', face: 'front', ctrl: 40, action: 'press', prop: true, noCtrl: true }, // a small case with its cap, round or square
   disc: { name: '원판', en: 'Disc', shape: 'cyl', w: 120, d: 120, h: 10, place: 'plinth', face: 'top', ctrl: 10, action: 'press', prop: true, noCtrl: true }, // a round plate
@@ -440,7 +440,7 @@ const PRESETS = {
   briefS: { name: '서류가방 (가죽)', en: 'Leather briefcase', shape: 'box', look: 'brief', style: 'soft', w: 400, d: 100, h: 290, place: 'hand', face: 'front', ctrl: 200, action: 'press', noCtrl: true },
   shopbag: { name: '쇼핑백', en: 'Shopping bag', shape: 'box', look: 'shopbag', w: 320, d: 120, h: 400, place: 'hand', face: 'front', ctrl: 200, action: 'press' }, // a paper carrier bag with rope handles: your image on its front
   trophy: { name: '트로피', en: 'Trophy', shape: 'box', look: 'trophy', w: 120, d: 80, h: 250, place: 'hand', face: 'front', ctrl: 120, action: 'press', noCtrl: true }, // a cup on a stem and a base: held by the stem, raised on Play
-  dbell: { name: '탁상 호출벨 (띵 벨)', en: 'Desk call bell', shape: 'box', look: 'dbell', w: 95, d: 95, h: 70, place: 'table', face: 'top', ctrl: 70, action: 'press', noCtrl: true, noHand: true }, // pressed on the plunger: ding (a counter, a card game)
+  dbell: { name: '탁상 호출벨 (띵 벨)', en: 'Desk call bell', shape: 'box', look: 'dbell', w: 95, d: 95, h: 70, place: 'table', face: 'top', ctrl: 70, action: 'press', noHand: true }, // pressed on the plunger: ding (a counter, a card game)
   hbell: { name: '핸드벨 (딸랑이 종)', en: 'Handbell', shape: 'box', look: 'hbell', w: 102, d: 102, h: 197, place: 'hand', face: 'front', ctrl: 150, action: 'press', noCtrl: true }, // a brass bell on a wooden handle, shaken to ring
   medal: { name: '메달', en: 'Medal', shape: 'box', look: 'medal', w: 70, d: 5, h: 70, place: 'head', face: 'front', ctrl: 0, action: 'press', noCtrl: true }, // on a ribbon round the neck, the disc on the chest
   watchA: { name: '손목시계', en: 'Wristwatch', shape: 'box', look: 'watch', style: 'analog', w: 38, d: 10, h: 38, place: 'hand', face: 'front', ctrl: 0, action: 'press', noCtrl: true }, // a round steel case, a printed dial with hands, on a band
@@ -483,11 +483,11 @@ const PRESETS = {
   dishwasherT: { name: '식기세척기 탁상형', en: 'Countertop dishwasher', shape: 'box', look: 'dishwasher', w: 550, d: 500, h: 440, place: 'counter', face: 'front', ctrl: 428, action: 'press', noHand: true }, // on the worktop (6 place settings): a cabinet of its own, a glass-windowed door that drops open on Play
   bdry: { name: '바디 드라이어', en: 'Body dryer', shape: 'box', look: 'bdry', w: 460, d: 530, h: 160, place: 'floor', face: 'top', ctrl: 0, action: 'press', noCtrl: true, noHand: true }, // stood on after the shower: warm air up from the grille round the feet
   pstation: { name: '대용량 파워뱅크 (파워 스테이션)', en: 'Portable power station', shape: 'box', look: 'pstation', w: 330, d: 230, h: 270, place: 'floor', face: 'front', ctrl: 0, action: 'press', noCtrl: true, noHand: true }, // the big battery used on shoots and campsites: outlets on the front, a handle over the top
-  travU: { name: '여행용 멀티 어댑터', en: 'Universal travel adapter', shape: 'box', look: 'travadp', style: 'uni', w: 65, d: 61, h: 68, place: 'table', face: 'front', ctrl: 0, action: 'press', noCtrl: true },
-  plugKR: { name: '돼지코 어댑터 (220V→110V)', en: 'Plug adapter (round to flat pins)', shape: 'box', look: 'travadp', style: 'kr', w: 38, d: 28, h: 26, place: 'table', face: 'front', ctrl: 0, action: 'press', noCtrl: true },
-  plugEU: { name: '유럽형 변환 어댑터', en: 'Schuko plug adapter', shape: 'box', look: 'travadp', style: 'eu', w: 58, d: 45, h: 58, place: 'table', face: 'front', ctrl: 0, action: 'press', noCtrl: true },
-  usbhub5: { name: 'USB-C 허브 (5포트)', en: 'USB-C hub (5 ports)', shape: 'box', look: 'usbhub', style: 'slim', w: 122, d: 28, h: 12, place: 'table', face: 'top', ctrl: 0, action: 'press', noCtrl: true },
-  usbhub8: { name: 'USB-C 허브 (8포트)', en: 'USB-C hub (8 ports)', shape: 'box', look: 'usbhub', style: 'big', w: 230, d: 45, h: 15, place: 'table', face: 'top', ctrl: 0, action: 'press', noCtrl: true },
+  travU: { name: '여행용 멀티 어댑터', en: 'Universal travel adapter', shape: 'box', look: 'travadp', style: 'uni', w: 65, d: 61, h: 68, place: 'table', posture: 'sit', face: 'front', ctrl: 0, action: 'press', noCtrl: true },
+  plugKR: { name: '돼지코 어댑터 (220V→110V)', en: 'Plug adapter (round to flat pins)', shape: 'box', look: 'travadp', style: 'kr', w: 38, d: 28, h: 26, place: 'table', posture: 'sit', face: 'front', ctrl: 0, action: 'press', noCtrl: true },
+  plugEU: { name: '유럽형 변환 어댑터', en: 'Schuko plug adapter', shape: 'box', look: 'travadp', style: 'eu', w: 58, d: 45, h: 58, place: 'table', posture: 'sit', face: 'front', ctrl: 0, action: 'press', noCtrl: true },
+  usbhub5: { name: 'USB-C 허브 (5포트)', en: 'USB-C hub (5 ports)', shape: 'box', look: 'usbhub', style: 'slim', w: 122, d: 28, h: 12, place: 'table', posture: 'sit', face: 'top', ctrl: 0, action: 'press', noCtrl: true },
+  usbhub8: { name: 'USB-C 허브 (8포트)', en: 'USB-C hub (8 ports)', shape: 'box', look: 'usbhub', style: 'big', w: 230, d: 45, h: 15, place: 'table', posture: 'sit', face: 'top', ctrl: 0, action: 'press', noCtrl: true },
   powerstrip: { name: '멀티탭 (4구)', en: 'Power strip, 4 sockets', shape: 'box', look: 'powerstrip', w: 300, n: 4, d: 52, h: 38, place: 'table', face: 'top', ctrl: 38, action: 'press' }, // four sockets in a row, a lit main switch, its cord
   ps2: { name: '멀티탭 (2구)', en: 'Power strip, 2 sockets', shape: 'box', look: 'powerstrip', w: 190, n: 2, d: 52, h: 38, place: 'table', face: 'top', ctrl: 38, action: 'press' },
   ps3: { name: '멀티탭 (3구)', en: 'Power strip, 3 sockets', shape: 'box', look: 'powerstrip', w: 245, n: 3, d: 52, h: 38, place: 'table', face: 'top', ctrl: 38, action: 'press' },
@@ -578,7 +578,7 @@ const PRESETS = {
   beanbag: FURN({ name: '빈백', en: 'Beanbag', shape: 'chair', style: 'beanbag', w: 900, d: 900, h: 220 }), // H = how high you sit once it gives way
   chair: FURN({ name: '의자', en: 'Chair', shape: 'chair', style: 'chair', w: 460, d: 420, h: 440 }),
   pew: FURN({ name: '교회 의자 (장의자)', en: 'Church pew', shape: 'chair', style: 'bench', w: 2400, d: 600, h: 440, det: { bkind: 'pew' } }), // a long pew: a typical 2.4 m length, seat about 44 cm
-  busseat: { name: '버스 의자', en: 'Bus seats', shape: 'box', look: 'busseat', w: 880, d: 450, h: 1000, place: 'floor', face: 'front', ctrl: 1000, action: 'press' }, // a pair of moulded seats, the grab handle on their backs, a pole with the stop button
+  busseat: { name: '버스 의자', en: 'Bus seats', shape: 'box', look: 'busseat', w: 880, d: 450, h: 1000, place: 'floor', face: 'front', ctrl: 450, action: 'press', noCtrl: true, noHand: true }, // a pair of moulded seats, the grab handle on their backs, a pole with the stop button
   pbooth: { name: '셀프 사진부스', en: 'Self photo booth', shape: 'box', look: 'pbooth', w: 1600, d: 1500, h: 2200, place: 'floor', face: 'front', ctrl: 1150, action: 'press' }, // a curtained booth, camera with ring light inside, payment panel outside
   tactL: { name: '점자블록 (선형 · 유도)', en: 'Tactile paving, guiding bars', shape: 'box', look: 'tact', style: 'line', w: 1200, d: 1200, h: 15, place: 'floor', face: 'top', ctrl: 15, action: 'press', noCtrl: true, noHand: true }, // 300 mm tiles; yellow is picked from the colours
   tactP: { name: '점자블록 (보행 유도로)', en: 'Tactile paving, walking path', shape: 'box', look: 'tact', style: 'line', w: 300, d: 6000, h: 15, place: 'floor', face: 'top', ctrl: 15, action: 'press', noCtrl: true, noHand: true }, // one tile wide, laid ahead along the way
@@ -610,9 +610,9 @@ const PRESETS = {
   bstop: { name: '버스 정류장', en: 'Bus stop shelter', shape: 'box', look: 'bstop', w: 4500, d: 1600, h: 2600, place: 'floor', face: 'front', ctrl: 1150, action: 'press', noCtrl: true, noHand: true },
   sledP: { name: '눈썰매 (플라스틱)', en: 'Snow sled, plastic', shape: 'box', look: 'sled', w: 450, d: 900, h: 250, place: 'floor', face: 'front', ctrl: 200, action: 'press', noCtrl: true, noHand: true },
   sledW: { name: '눈썰매 (나무)', en: 'Snow sled, wooden', shape: 'box', look: 'sled', style: 'wood', w: 521, d: 1219, h: 165, place: 'floor', face: 'front', ctrl: 200, action: 'press', noCtrl: true, noHand: true },
-  cpencil: { name: '색연필 (틴케이스 12색)', en: 'Colour pencils, tin of 12', shape: 'box', look: 'colorset', style: 'pencil', w: 185, d: 105, h: 11, place: 'table', face: 'top', ctrl: 20, action: 'press', noCtrl: true, noHand: true },
-  crayon: { name: '크레파스 · 크레용 (12색)', en: 'Crayons, box of 12', shape: 'box', look: 'colorset', style: 'crayon', w: 125, d: 22, h: 100, place: 'table', face: 'front', ctrl: 100, action: 'press', noCtrl: true, noHand: true },
-  pastel: { name: '오일 파스텔 (16색)', en: 'Oil pastels, 16', shape: 'box', look: 'colorset', style: 'pastel', w: 171, d: 84, h: 16, place: 'table', face: 'top', ctrl: 20, action: 'press', noCtrl: true, noHand: true },
+  cpencil: { name: '색연필 (틴케이스 12색)', en: 'Colour pencils, tin of 12', shape: 'box', look: 'colorset', style: 'pencil', w: 185, d: 105, h: 11, place: 'table', posture: 'sit', face: 'top', ctrl: 20, action: 'press', noCtrl: true, noHand: true },
+  crayon: { name: '크레파스 · 크레용 (12색)', en: 'Crayons, box of 12', shape: 'box', look: 'colorset', style: 'crayon', w: 125, d: 22, h: 100, place: 'table', posture: 'sit', face: 'front', ctrl: 100, action: 'press', noCtrl: true, noHand: true },
+  pastel: { name: '오일 파스텔 (16색)', en: 'Oil pastels, 16', shape: 'box', look: 'colorset', style: 'pastel', w: 171, d: 84, h: 16, place: 'table', posture: 'sit', face: 'top', ctrl: 20, action: 'press', noCtrl: true, noHand: true },
   ptube: { name: '물감 튜브', en: 'Paint tube', shape: 'box', look: 'ptube', w: 24, d: 24, h: 110, place: 'hand', face: 'front', ctrl: 45, action: 'press', noCtrl: true },
   palS: { name: '팔레트 (사각)', en: 'Palette, square', shape: 'box', look: 'palette', w: 330, d: 240, h: 15, place: 'table', face: 'top', ctrl: 15, action: 'press', noCtrl: true, noHand: true },
   palR: { name: '팔레트 (원형 나무)', en: 'Palette, round wooden', shape: 'box', look: 'palette', style: 'round', w: 400, d: 300, h: 6, place: 'table', face: 'top', ctrl: 6, action: 'press', noCtrl: true, noHand: true },
@@ -683,7 +683,7 @@ const PRESETS = {
   janggi: { name: '장기', en: 'Janggi', shape: 'box', look: 'game', style: 'janggi', w: 400, d: 440, h: 25, place: 'table', face: 'top', ctrl: 0, action: 'press', noCtrl: true, noHand: true, posture: 'sit' },
   bgbox: { name: '보드게임 박스', en: 'Board game box', shape: 'box', look: 'game', style: 'box', w: 300, d: 300, h: 75, place: 'table', face: 'top', ctrl: 0, action: 'press', noCtrl: true, noHand: true, posture: 'sit' },
   bgboard: { name: '보드게임 (펼친 판)', en: 'Board game, spread out', shape: 'box', look: 'game', style: 'board', w: 510, d: 510, h: 20, place: 'table', face: 'top', ctrl: 0, action: 'press', noCtrl: true, noHand: true, posture: 'sit' },
-  album: { name: '앨범 (포토북)', en: 'Music album (photobook)', shape: 'box', look: 'media', style: 'album', w: 185, d: 250, h: 15, place: 'table', face: 'top', ctrl: 0, action: 'press', noCtrl: true, noHand: true },
+  album: { name: '앨범 (포토북)', en: 'Music album (photobook)', shape: 'box', look: 'media', style: 'album', w: 185, d: 250, h: 15, place: 'table', posture: 'sit', face: 'top', ctrl: 0, action: 'press', noCtrl: true, noHand: true },
   cdJewel: { name: 'CD 케이스', en: 'CD jewel case', shape: 'box', look: 'media', style: 'jewel', w: 142, d: 10, h: 125, place: 'hand', face: 'front', ctrl: 0, action: 'press', noCtrl: true },
   cdDisc: { name: 'CD', en: 'CD', shape: 'box', look: 'media', style: 'cd', w: 120, d: 1.2, h: 120, place: 'hand', face: 'front', ctrl: 0, action: 'press', noCtrl: true },
   cdMini: { name: '미니 CD (8cm)', en: 'Mini CD (8 cm)', shape: 'box', look: 'media', style: 'mini', w: 80, d: 1.2, h: 80, place: 'hand', face: 'front', ctrl: 0, action: 'press', noCtrl: true },
@@ -860,7 +860,7 @@ const PRESETS = {
   awnR: { name: '어닝 (접이식)', en: 'Awning, retractable', shape: 'box', look: 'awning', style: 'retract', w: 3000, d: 2000, h: 700, place: 'wall', face: 'front', ctrl: 0, action: 'press', mid: 2300, noCtrl: true, noHand: true }, // a folding-arm shop awning in its cassette, rolled in on Play
   awnD: { name: '어닝 (돔형)', en: 'Awning, dome', shape: 'box', look: 'awning', style: 'dome', w: 1945, d: 610, h: 787, place: 'wall', face: 'front', ctrl: 0, action: 'press', mid: 2300, noCtrl: true, noHand: true },
   awnS: { name: '어닝 (고정 경사형)', en: 'Awning, fixed slope', shape: 'box', look: 'awning', style: 'slope', w: 2400, d: 900, h: 700, place: 'wall', face: 'front', ctrl: 0, action: 'press', mid: 2250, noCtrl: true, noHand: true },
-  hdryJ: { name: '핸드 드라이어 (핸즈인)', en: 'Hand dryer (hands-in jet)', shape: 'box', look: 'hdry', style: 'jet', w: 300, d: 230, h: 680, place: 'wall', face: 'front', ctrl: 1000, action: 'press', mid: 950, noHand: true },
+  hdryJ: { name: '핸드 드라이어 (핸즈인)', en: 'Hand dryer (hands-in jet)', shape: 'box', look: 'hdry', style: 'jet', w: 300, d: 230, h: 680, place: 'wall', face: 'front', ctrl: 1000, action: 'press', mid: 720, /* the maker's sheet: its top 1050 mm off the floor */ noHand: true },
   hdryC: { name: '핸드 드라이어 (온풍 소형)', en: 'Hand dryer (compact warm air)', shape: 'box', look: 'hdry', style: 'compact', w: 250, d: 160, h: 280, place: 'wall', face: 'front', ctrl: 1000, action: 'press', mid: 1150, noHand: true },
   winac: { name: '창문형 에어컨', en: 'Window air conditioner', shape: 'box', look: 'winac', w: 400, d: 280, h: 1500, place: 'wall', face: 'front', ctrl: 750, action: 'press', mid: 1650, noHand: true },
   sbar: { name: '사운드바', en: 'Soundbar', shape: 'box', look: 'sbar', w: 900, d: 100, h: 65, place: 'table', face: 'front', ctrl: 32, action: 'press', posture: 'sit', noCtrl: true, noHand: true },
@@ -1156,8 +1156,8 @@ const PRESETS = {
   bike: FURN({ name: '자전거', en: 'Bicycle', shape: 'chair', style: 'bike', w: 600, d: 1720, h: 820 }),
   bikeK: FURN({ name: '어린이 자전거', en: 'Kids bike', shape: 'chair', style: 'bike', w: 500, d: 1450, h: 600, det: { bwheel: '20' } }), // 20 in, for about 7 to 10
   bikeT: FURN({ name: '보조바퀴 자전거', en: 'Bike with training wheels', shape: 'chair', style: 'bike', w: 460, d: 1100, h: 540, det: { bwheel: '16', btrain: 'on' } }), // 16 in, for about 4 to 6
-  spinbike: FURN({ name: '실내자전거', en: 'Exercise bike', shape: 'chair', style: 'bike', w: 600, d: 1250, h: 1150, det: { cycle: 'spin' } }), // H the saddle; stationary, a flywheel ahead of the cranks
-  jetski: FURN({ name: '제트스키', en: 'Jet ski', shape: 'chair', style: 'bike', w: 1240, d: 3340, h: 1170, det: { cycle: 'jetski' } }), // a sit-down 3-seater; H the seat, the feet in the footwells
+  spinbike: FURN({ name: '실내자전거', en: 'Exercise bike', shape: 'chair', style: 'bike', w: 600, d: 1250, h: 880, det: { cycle: 'spin' } }), // H the saddle; stationary, a flywheel ahead of the cranks
+  jetski: FURN({ name: '제트스키', en: 'Jet ski', shape: 'chair', style: 'bike', w: 1240, d: 3340, h: 880, det: { cycle: 'jetski' } }), // a sit-down 3-seater; H the seat, the feet in the footwells
   cruiser: FURN({ name: '크루저 바이크 (에이프 행어)', en: 'Cruiser motorcycle (ape hangers)', shape: 'chair', style: 'bike', w: 960, d: 2400, h: 690, det: { cycle: 'cruiser' } }), // the hands up high on the bars, the feet forward on the pegs
   scooterSC: FURN({ name: '스쿠터 (사이드카)', en: 'Motor scooter with sidecar', shape: 'chair', style: 'bike', w: 1550, d: 1850, h: 770, det: { cycle: 'scooter', sidecar: 'on' } }),
   scooter: FURN({ name: '스쿠터', en: 'Motor scooter', shape: 'chair', style: 'bike', w: 720, d: 1850, h: 770, det: { cycle: 'scooter' } }), // a 125 cc step-through: H the seat, W the bar with its mirrors; feet flat on the floorboard

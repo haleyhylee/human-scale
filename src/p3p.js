@@ -169,7 +169,7 @@ function tissueGeo(group, W, D, H) {
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i; idx.push(a, a + 1, a + nx + 1, a + 1, a + nx + 2, a + nx + 1); }
   const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); tg.setIndex(idx); tg.computeVertexNormals();
   own(tg, new THREE.MeshStandardMaterial({ color: 0xfbfbf8, roughness: 0.95, side: THREE.DoubleSide }));
-  group.userData.ctrlPt = new V3(0, H + 0.07, cz + 0.01);
+  pinchAt(group, new V3(0, H + 0.066, cz + 0.004), 0.004); // the sheet standing up out of the box, taken by its middle
 }
 /* a roll of toilet paper: on its own, or on a holder on the wall (an arm under a hood); the hand takes the hanging end */
 function trollGeo(group, W, D, H) {
