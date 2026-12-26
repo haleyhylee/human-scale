@@ -4396,8 +4396,8 @@ function earpieceGeo(group, W, D, H) {
   const c1 = new V3(s * E.hw * 0.78, -1.02 * hh, -0.06 * hh), turns = 14, R = 0.0045, ax = c1.clone().sub(c0), len = ax.length(); ax.normalize();
   const u = new V3(1, 0, 0).cross(ax).normalize(), v = ax.clone().cross(u).normalize(), coil = [];
   for (let i = 0; i <= turns * 16; i++) { const t = i / (turns * 16), a = t * turns * Math.PI * 2; coil.push(c0.clone().addScaledVector(ax, t * len).addScaledVector(u, Math.cos(a) * R).addScaledVector(v, Math.sin(a) * R)); }
-  own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(clearOfBody(group, coil, 0.006)), turns * 32, 0.0013, 6), clear); // the coil down the side of the neck
-  const sp = c1.clone().addScaledVector(ax, 0.012); own(new THREE.CylinderGeometry(0.0045, 0.0045, 0.022, 14).translate(0, 0, 0).applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, ax))).translate(sp.x, sp.y, sp.z), mats.foam); // the little speaker the tube plugs into
+  const off = clearOfBody(group, coil, 0.006); own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(off), turns * 32, 0.0013, 6), clear); // the coil down the side of the neck
+  const last = off.slice(-17), sp = last.reduce((a, p) => a.add(p), new V3()).divideScalar(last.length).addScaledVector(ax, 0.013); /* where the coil comes out, laid off this neck */ own(new THREE.CylinderGeometry(0.0045, 0.0045, 0.022, 14).translate(0, 0, 0).applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, ax))).translate(sp.x, sp.y, sp.z), mats.foam); // the little speaker the tube plugs into
   const end = sp.clone().addScaledVector(ax, 0.012), cab = cordOff(group, new THREE.CatmullRomCurve3([end, new V3(s * E.hw * 0.62, -1.25 * hh, -0.1 * hh), new V3(s * E.hw * 0.5, -1.42 * hh, -0.14 * hh)]), 30, 0.003); own(new THREE.TubeGeometry(cab, 30, 0.0012, 6), mats.foam); // its cable on down inside the collar
 }
 function wiredBudGeo(group, W, D, H) {
