@@ -10,6 +10,7 @@ function applyPreset(k) {
   if (!PRESETS[k]) k = k === 'instcam' ? 'digicam' : Object.keys(PRESETS)[0]; // a product since taken out (an old link or saved scene): the nearest one still here
   ovStash();
   if (S.cmp && familyOf(k) !== familyOf(S.pkey)) { S.cmp = false; S.cmpPrev = null; } // another family: sizes no longer side by side
+  if (S.color && (familyOf(k) || k) !== (familyOf(S.pkey) || S.pkey)) { S.color = null; COL_HIST.list = [null]; COL_HIST.i = 0; } // a colour picked belongs to that product: the next one starts in its own
   const pr = PRESETS[k], was = S.supOff ? S.supPrev : S.place, sup = !!S.supOff, supAir = S.supAir; // where the last one stood (under a hidden support too)
   Object.assign(S, { source: 'box', preset: k, pkey: k, name: pr.name, shape: pr.shape, style: pr.style || null, look: pr.look || null, noHand: !!pr.noHand, noCtrl: !!pr.noCtrl, w: pr.w, d: pr.d, h: pr.h, place: pr.place, face: pr.face, ctrl: pr.ctrl, action: pr.action, scale: 1, posture: pr.posture || 'stand', base: { w: pr.w, d: pr.d, h: pr.h }, screen: !!pr.screen, lift: 0, ringSize: pr.size || S.ringSize });
   S.mode = 'use'; S.itemMode = null; // every product starts in use

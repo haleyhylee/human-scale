@@ -147,19 +147,32 @@ function archGeo(group, W, D, H) {
 DETAIL.arch = [{ ...DR('archF', '아치 두께 (mm)', 'Arch band width (mm)', 30, 250, 70), show: () => S.style !== 'wall' }, MAT_ROW];
 
 /* a folding hand fan: bamboo ribs on a rivet at the foot, a pleated paper leaf over their upper part; Play spreads it open in a sweep */
-const HFAN_PY = 0.095, hfanLay = (W, D, H) => ({ hw: 0.014, hd: Math.max(0.012, D), hc: 0.042 }); // the rivet sits clear above the fist // the hand round the stacked stick ends below the rivet: the leaf fans out above the fist, never through it
+const HFAN_PY = 0.011; // the rivet, by the ribs' round ends: nothing sticks out below it
+/* held as a fan is: the four fingers side by side straight up its far face, the thumb on the near one, the rivet between them, the palm turned up under it.
+   In the right hand's frame (x out of the palm, y up the fingers, z to the little finger) the fan stands along u, its face toward the thumb along n */
+function fanHold(HD, P) {
+  const a = deg(24), u = new V3(Math.cos(a), Math.sin(a), 0), n = new V3(Math.sin(a), -Math.cos(a), 0), r = Math.max(...HD.fingers.map((g) => g.r[0])), half = P.D / 2 + 0.0012, sc = S.scale;
+  const mid = (HD.fingers[1].z + HD.fingers[2].z) / 2, zp = mid - 0.004, y1 = HD.fingers[1].y, piv = new V3(0, y1, zp).addScaledVector(n, r + half).addScaledVector(u, 0.05 * HD.HL / 0.172);
+  const f = HD.fingers.map((g, i) => { const lift = Math.asin(clamp((r - g.r[2] + (g.y - y1) * Math.cos(a)) / g.L.reduce((x, y) => x + y, 0), -0.3, 0.3)); return [Math.PI / 2 - a + lift, deg(1), deg(1)]; }); // laid straight along the face, a shorter finger tipped in to it
+  const tip = piv.clone().addScaledVector(n, half + HD.thumb.r[1] + 0.0008).addScaledVector(u, 0.004); tip.z = zp - 0.016; // the thumb's pad on the near face, by the rivet
+  const th = thumbIK(HD, tip, n.clone().multiplyScalar(0.8).add(new V3(0.2, 0, -0.5)).normalize());
+  const X = new V3().crossVectors(u, n), uo = piv.clone().addScaledVector(u, -HFAN_PY * sc).addScaledVector(n, P.D / 2);
+  const e = deg(20), yd = new V3(0.3 * Math.cos(e), Math.sin(e), 0.95 * Math.cos(e)).normalize(), xd = UP.clone().addScaledVector(yd, -yd.y).normalize();
+  return { kind: 'fan', hp: { f, tm: th.tm, tq: th.tq, t: th.t }, F: handFrame(xd, yd), ub: [X, u, n], uo };
+}
 function hfanGeo(group, W, D, H) {
   const RIBC = { wood: [0xb48a5a, 0.6], bamboo: [0xd8bf86, 0.5], black: [0x1f1f22, 0.35], white: [0xf2efe8, 0.45], red: [0x9a2a22, 0.35] }, rc = RIBC[dv('ribc') || 'prod'] || [mats.foam.color.getHex(), 0.5];
-  const N = 15, py = HFAN_PY, cz = -D / 2, rL = H - py, rib = new THREE.MeshStandardMaterial({ color: rc[0], roughness: rc[1] }), paper = new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.85, side: THREE.DoubleSide }), own = meshIn(group);
-  own(new THREE.CylinderGeometry(0.0045, 0.0045, D + 0.003, 16).rotateX(Math.PI / 2).translate(0, py, cz), mats.metal); // the rivet
-  own(new RoundedBoxGeometry(0.013, py + 0.004, D, 2, 0.003).translate(0, (py + 0.004) / 2, cz), rib); // the stick ends stacked below the rivet: the part the hand holds
-  const ribs = []; for (let i = 0; i < N; i++) { const g = new THREE.Group(); g.position.set(0, py, cz + (i - (N - 1) / 2) * (D / N)); group.add(g); const guard = i === 0 || i === N - 1; meshIn(g)(new THREE.BoxGeometry(guard ? 0.012 : 0.007, rL, guard ? 0.0022 : 0.0012).translate(0, rL / 2 - 0.006, 0), rib); ribs.push(g); }
+  const N = 19, py = HFAN_PY, cz = -D / 2, rL = H - py, rib = new THREE.MeshStandardMaterial({ color: rc[0], roughness: rc[1] }), paper = new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.85, side: THREE.DoubleSide }), own = meshIn(group);
+  own(turnG([[0, -D / 2 - 0.0012], [0.0028, -D / 2 - 0.0012, 0.0006], [0.0028, D / 2 + 0.0012, 0.0006], [0, D / 2 + 0.0012]], 0, 24, 3).rotateX(Math.PI / 2).translate(0, py, cz), mats.metal); // the rivet
+  const slat = (w0, w1, w2, t) => { const s = new THREE.Shape(), y1 = rL * 0.33, y2 = rL * 0.46; s.moveTo(w0, 0); s.quadraticCurveTo(w1 * 1.05, y1 * 0.6, w1, y1); s.quadraticCurveTo(w1 * 0.95, y2 * 0.95, w2, y2); s.lineTo(w2, rL); s.lineTo(-w2, rL); s.lineTo(-w2, y2); s.quadraticCurveTo(-w1 * 0.95, y2 * 0.95, -w1, y1); s.quadraticCurveTo(-w1 * 1.05, y1 * 0.6, -w0, 0); s.absarc(0, 0, w0, Math.PI, Math.PI * 2, false);
+    return new THREE.ExtrudeGeometry(s, { depth: t, bevelEnabled: false, curveSegments: 16 }).translate(0, 0, -t / 2); }; // a rib: round at the rivet, broad below the leaf, slim behind it
+  const ribs = []; for (let i = 0; i < N; i++) { const guard = i === 0 || i === N - 1, g = new THREE.Group(); g.position.set(0, py, cz + (i - (N - 1) / 2) * ((D - 0.002) / (N - 1))); group.add(g); meshIn(g)(guard ? slat(0.0068, 0.0066, 0.0055, 0.0019) : slat(0.0062, 0.0062, 0.0021, 0.0007), rib); ribs.push(g); }
   const leaf = new THREE.Mesh(new THREE.BufferGeometry(), paper); leaf.castShadow = true; leaf.position.set(0, py, cz); group.add(leaf);
   const r0 = rL * 0.4, r1 = rL - 0.004;
   group.userData.canopy = { dur: 0.9, set: (e) => {
-    const sp = 0.04 + e * 2.5, pos = [], idx = []; // the spread, closed to about 145 degrees
+    const sp = 0.02 + e * 2.62, pos = [], idx = []; // the spread, closed to about 145 degrees
     ribs.forEach((g, i) => { g.rotation.z = -sp / 2 + (sp * i) / (N - 1); });
-    const M = (N - 1) * 2; for (let k = 0; k <= M; k++) { const a = -sp / 2 + (sp * k) / M, z = (k % 2 ? 1 : -1) * Math.min(0.006, sp * 0.004) + 0.0005; for (const r of [r0, r1]) pos.push(-Math.sin(a) * r, Math.cos(a) * r, z); } // the pleats: folds out and in between the ribs
+    const M = (N - 1) * 2; for (let k = 0; k <= M; k++) { const a = -sp / 2 + (sp * k) / M, z = (k % 2 ? 1 : -1) * Math.min(0.0045, 0.0015 + sp * 0.004) + (k / M - 0.5) * (D - 0.004); for (const r of [r0, r1]) pos.push(-Math.sin(a) * r, Math.cos(a) * r, z); } // the pleats: folds out and in between the ribs
     for (let k = 0; k < M; k++) { const a = k * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
     leaf.geometry.dispose(); leaf.geometry = new THREE.BufferGeometry(); leaf.geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); leaf.geometry.setIndex(idx); leaf.geometry.computeVertexNormals();
   } };
@@ -952,33 +965,40 @@ function aclockGeo(group, W, D, H) {
     own(new RoundedBoxGeometry(W, H, D, 6, Math.min(W, H, D) * 0.28).translate(0, H / 2, cz), body); // the body
     const fw = W * 0.86, fh = H * 0.7, ft = texOnce('aclockSeg', 512, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#16181b'); g.addColorStop(1, '#0b0c0e'); x.fillStyle = g; x.fillRect(0, 0, w, h);
       sevenSeg(x, '07:30', w * 0.07, h * 0.27, h * 0.46, '#f4f1ea', 'rgba(255,255,255,0.06)'); x.fillStyle = '#f4f1ea'; x.font = '600 22px sans-serif'; x.textAlign = 'left'; x.fillText('AM', w * 0.875, h * 0.34); x.beginPath(); x.arc(w * 0.9, h * 0.62, 6, 0, Math.PI * 2); x.fill(); x.font = '500 18px sans-serif'; x.fillStyle = 'rgba(244,241,234,0.7)'; x.fillText('ALM', w * 0.875, h * 0.8); });
-    own(new RoundedBoxGeometry(fw, fh, 0.004, 4, 0.006).translate(0, H * 0.5, -0.0015), blk); // the bezel the face sits in
-    own(new THREE.PlaneGeometry(fw - 0.006, fh - 0.006).translate(0, H * 0.5, 0.0007), new THREE.MeshPhysicalMaterial({ map: ft, emissive: 0xffffff, emissiveMap: ft, emissiveIntensity: 0.55, roughness: 0.08, clearcoat: 1 })); // the smoked face, its digits lit
+    const win = (w, h, r, d, bv) => new THREE.ExtrudeGeometry(roundRect(w, h, r), { depth: d, bevelEnabled: true, bevelThickness: bv, bevelSize: bv, bevelOffset: -bv, bevelSegments: 3, curveSegments: 16 }), fr = Math.min(W, H) * 0.13;
+    own(win(fw, fh, fr, 0.003, 0.0008).translate(0, H * 0.5 - fh / 2, -0.0032), blk); // the window's frame, corners rounded with the body's
+    { const g = new THREE.ShapeGeometry(roundRect(fw - 0.004, fh - 0.004, fr - 0.002), 16), p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / (fw - 0.004) + 0.5, p.getY(i) / (fh - 0.004)); own(g.translate(0, H * 0.5 - fh / 2 + 0.002, 0.0008), new THREE.MeshPhysicalMaterial({ map: ft, emissive: 0xffffff, emissiveMap: ft, emissiveIntensity: 0.55, roughness: 0.08, clearcoat: 1 })); } // the smoked face, its digits lit
     own(new RoundedBoxGeometry(W * 0.62, 0.007, D * 0.42, 3, 0.003).translate(0, H + 0.0025, cz + D * 0.12), new THREE.MeshStandardMaterial({ color: 0x2b2d30, roughness: 0.6 })); // the snooze bar
     for (const sx of [-1, 1]) own(new THREE.CylinderGeometry(0.004, 0.004, 0.003, 16).translate(sx * W * 0.38, H + 0.001, cz - D * 0.22), blk); // set buttons
     for (const sx of [-1, 1]) own(new THREE.CylinderGeometry(0.006, 0.006, 0.003, 16).translate(sx * W * 0.34, 0.0015, cz), blk); // rubber feet
     return; }
-  const R = Math.min(W * 0.4, (H - 0.02) * 0.36), cy = 0.014 + R + 0.004, dep = D * 0.62, zf = cz + dep / 2;
-  const pc = [new V2(0.0001, -dep / 2), new V2(R - 0.004, -dep / 2), new V2(R, -dep / 2 + 0.004), new V2(R, dep / 2 - 0.004), new V2(R - 0.003, dep / 2), new V2(R * 0.9, dep / 2)];
-  own(new THREE.LatheGeometry(pc, 64).rotateX(Math.PI / 2).translate(0, cy, cz), body); // the case, its edges rounded
-  own(new THREE.CircleGeometry(R * 0.9, 48).translate(0, cy, cz - dep / 2 - 0.0002).rotateY(0), body);
-  const dial = texOnce('clockDial2', 512, 512, (x, w) => { x.fillStyle = '#fbfaf5'; x.fillRect(0, 0, w, w); x.fillStyle = '#26272a'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '500 54px serif'; for (let k = 1; k <= 12; k++) { const a = (k / 12) * Math.PI * 2; x.fillText(String(k), w / 2 + Math.sin(a) * w * 0.36, w / 2 - Math.cos(a) * w * 0.36); }
-    for (let k = 0; k < 60; k++) { const a = (k / 60) * Math.PI * 2, r0 = k % 5 ? 0.462 : 0.44; x.strokeStyle = '#26272a'; x.lineWidth = k % 5 ? 2 : 6; x.beginPath(); x.moveTo(w / 2 + Math.sin(a) * w * r0, w / 2 - Math.cos(a) * w * r0); x.lineTo(w / 2 + Math.sin(a) * w * 0.485, w / 2 - Math.cos(a) * w * 0.485); x.stroke(); }
-    x.font = '600 20px sans-serif'; x.fillStyle = '#9a9a96'; x.fillText('QUARTZ', w / 2, w * 0.66); });
-  own(new THREE.CircleGeometry(R * 0.88, 48).translate(0, cy, zf - 0.002), new THREE.MeshStandardMaterial({ map: dial, roughness: 0.6 }));
-  own(new THREE.TorusGeometry(R * 0.9, 0.0045, 12, 64).translate(0, cy, zf), steel); // the chrome bezel
-  own(new THREE.SphereGeometry(R * 2.2, 48, 12, 0, Math.PI * 2, 0, Math.asin(0.9 / 2.2)).rotateX(Math.PI / 2).translate(0, cy, zf - R * 2.2 * Math.cos(Math.asin(0.9 / 2.2)) + 0.0005), new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.02, transmission: 0.95, transparent: true, opacity: 0.25, clearcoat: 1 })); // the domed crystal
-  const hz = zf - 0.0014; for (const [l, a, w0, c] of [[0.52, deg(300), 0.0045, blk], [0.74, deg(60), 0.0032, blk], [0.8, deg(160), 0.0012, new THREE.MeshStandardMaterial({ color: 0xd2382b })], [0.42, deg(205), 0.0026, new THREE.MeshStandardMaterial({ color: 0xc8a24a, metalness: 0.6, roughness: 0.3 })]]) own(new THREE.BoxGeometry(w0, R * l, 0.0008).translate(0, R * l / 2 - R * 0.06, 0).rotateZ(-a).translate(0, cy, hz), c); // hour, minute, seconds and the alarm hand
-  own(new THREE.CylinderGeometry(0.003, 0.003, 0.002, 16).rotateX(Math.PI / 2).translate(0, cy, hz + 0.0008), steel); // the hub
-  const bellM = steel.clone(); bellM.side = THREE.DoubleSide;
-  const bellP = [new V2(0.0001, R * 0.42), new V2(R * 0.06, R * 0.42), new V2(R * 0.22, R * 0.36), new V2(R * 0.34, R * 0.22), new V2(R * 0.41, R * 0.06), new V2(R * 0.43, 0), new V2(R * 0.41, 0)];
-  for (const s of [-1, 1]) { const a = s * deg(36), ux = Math.sin(a), uy = Math.cos(a), bx = ux * (R + 0.014), by = cy + uy * (R + 0.014);
-    own(new THREE.LatheGeometry(bellP, 40).rotateZ(-a).translate(bx, by, cz), bellM); // the bells
-    own(new THREE.CylinderGeometry(0.0028, 0.0028, 0.018, 10).rotateZ(-a).translate(ux * (R + 0.007), cy + uy * (R + 0.007), cz), steel); // their posts
-    own(new THREE.CylinderGeometry(0.0035, 0.005, 0.022, 12).rotateZ(s * 0.55).translate(s * (R * 0.6), 0.0125, cz), steel); own(new THREE.SphereGeometry(0.0055, 14, 10).translate(s * (R * 0.6 + 0.006), 0.005, cz), steel); // splayed feet on balls
-    own(new THREE.CylinderGeometry(0.006, 0.006, 0.004, 16).rotateX(Math.PI / 2).translate(s * R * 0.4, cy - R * 0.25, cz - dep / 2 - 0.002), steel); own(new THREE.BoxGeometry(0.014, 0.005, 0.0025).translate(s * R * 0.4, cy - R * 0.25, cz - dep / 2 - 0.005), steel); } // the wind keys behind
-  own(new THREE.CylinderGeometry(0.0022, 0.0022, R * 0.5, 8).translate(0, cy + R + R * 0.25, cz), steel); own(new THREE.SphereGeometry(0.0055, 14, 10).translate(0, cy + R + R * 0.5, cz), steel); // the hammer between the bells
-  own(new THREE.TorusGeometry(R * 0.55, 0.003, 10, 32, Math.PI).translate(0, cy + R + 0.004, cz - dep * 0.32), steel); // the carrying loop
+  /* the bell clock: a deep round case whose rolled front edge frames a white dial set well back, two enamelled bells on posts, a bent wire handle nutted onto their tops, a hammer on a wire between them, two short splayed feet */
+  const R = Math.min(W * 0.44, H * 0.35), cy = R + 0.0035, k = R / 0.0525, dep = D * 0.78, zf = cz + dep / 2, zb = cz - dep / 2, Rd = R * 0.85, zd = zf - 0.0125 * k, ink = new THREE.MeshStandardMaterial({ color: 0x17181a, roughness: 0.45 }), face = (g) => g.rotateX(Math.PI / 2).translate(0, cy, 0);
+  own(face(turnG([[0, zb + 0.002], [R * 0.86, zb + 0.002, 0.001], [R * 0.88, zb, 0.001], [R * 0.965, zb, 0.004 * k], [R * 0.985, zf - 0.012 * k, 0.003], [R, zf - 0.006 * k, 0.004 * k], [R * 0.955, zf, 0.0035 * k], [R * 0.875, zf, 0.003 * k], [Rd, zf - 0.004 * k, 0.001], [Rd, zd - 0.001], [0, zd - 0.001]], 0, 128, 6)), body); // the case in one piece, back to front, and in to the dial's seat
+  const dial = texOnce('clockDial3', 1024, 1024, (x, w) => { x.fillStyle = '#fcfcfa'; x.fillRect(0, 0, w, w); x.strokeStyle = '#1b1c1e'; x.lineJoin = 'round'; x.lineCap = 'butt'; const c = w / 2;
+    for (let q = 0; q < 60; q++) { const a = q / 30 * Math.PI, h = q % 5 === 0, r0 = h ? 0.452 : 0.46, r1 = h ? 0.472 : 0.468; x.lineWidth = h ? 9 : 4; x.beginPath(); x.moveTo(c + Math.sin(a) * w * r0, c - Math.cos(a) * w * r0); x.lineTo(c + Math.sin(a) * w * r1, c - Math.cos(a) * w * r1); x.stroke(); }
+    const G = { 0: [[0, 0, 1, 0, 1, 2, 0, 2, 0, 0, 1, 0]], 1: [[0.5, 0, 0.75, 0, 0.75, 2]], 2: [[0, 0, 1, 0, 1, 1, 0, 1, 0, 2, 1, 2]], 3: [[0, 0, 1, 0, 1, 2, 0, 2], [0.15, 1, 1, 1]], 4: [[0.72, 2, 0.72, 0, 0, 1.45, 1.1, 1.45]], 5: [[1, 0, 0, 0, 0, 0.9, 1, 0.9, 1, 2, 0, 2]], 6: [[0.95, 0, 0, 0, 0, 2, 1, 2, 1, 0.95, 0, 0.95]], 7: [[0, 0.3, 0, 0, 1, 0, 1, 2]], 8: [[0, 0, 1, 0, 1, 2, 0, 2, 0, 0, 1, 0], [0, 0.95, 1, 0.95]], 9: [[0.05, 2, 1, 2, 1, 0, 0, 0, 0, 1.05, 1, 1.05]] }, u = w * 0.034;
+    x.lineWidth = 6; for (let n = 1; n <= 12; n++) { const a = n / 6 * Math.PI, s0 = String(n), adv = u * 1.5, tw = s0.length === 1 ? u : u + adv, X0 = c + Math.sin(a) * w * 0.375 - tw / 2, Y0 = c - Math.cos(a) * w * 0.375 - u; [...s0].forEach((ch, i) => { for (const l of G[ch]) { x.beginPath(); for (let q = 0; q < l.length; q += 2) x[q ? 'lineTo' : 'moveTo'](X0 + i * adv + l[q] * u, Y0 + l[q + 1] * u); x.stroke(); } }); } }); // slim squared figures, a dot a minute
+  own(new THREE.CircleGeometry(Rd + 0.0004, 96).translate(0, cy, zd), new THREE.MeshStandardMaterial({ map: dial, roughness: 0.75 }));
+  own(face(new THREE.CylinderGeometry(Rd - 0.0003, Rd - 0.0003, 0.008 * k, 96, 1, true).translate(0, zd + 0.004 * k, 0)), new THREE.MeshStandardMaterial({ color: 0xe6e9ec, roughness: 0.6, side: THREE.BackSide })); // the pale ring round the dial
+  const cap = (w0, L0, L1, a, z, m) => { const s = new THREE.Shape(); s.absarc(0, L1, w0, 0, Math.PI, false); s.absarc(0, -L0, w0, Math.PI, Math.PI * 2, false); s.closePath(); own(new THREE.ExtrudeGeometry(s, { depth: 0.0006, bevelEnabled: false, curveSegments: 12 }).rotateZ(-a).translate(0, cy, z), m); }; // a round-ended hand
+  cap(0.0009 * k, 0, R * 0.4, deg(181), zd + 0.0008, ink); cap(0.0017 * k, 0, R * 0.44, deg(305), zd + 0.0018, ink); cap(0.0012 * k, 0, R * 0.6, deg(70), zd + 0.0028, ink); cap(0.0005 * k, R * 0.18, R * 0.62, deg(354), zd + 0.0038, ink); cap(0.0011 * k, R * 0.18, -R * 0.08, deg(354), zd + 0.0038, ink); // alarm, hour, minute, seconds and its tail
+  own(face(turnG([[0, zd], [0.0044 * k, zd, 0.0004], [0.0044 * k, zd + 0.0052, 0.0018], [0, zd + 0.0056]], 0, 32, 4)), ink); // the hub
+  own(new THREE.CircleGeometry(Rd, 64).translate(0, cy, zf - 0.0042 * k), Object.assign(new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.03, transparent: true, opacity: 0.05, depthWrite: false }), {})); // the glass
+  const ab = deg(26), rb = 0.0215 * k, hb = 0.0215 * k, d0 = R + 0.0062 * k, t = 0.0011;
+  for (const s of [-1, 1]) { const M = (g, o = 0) => g.rotateZ(-s * ab).translate(s * Math.sin(ab) * (d0 + o), cy + Math.cos(ab) * (d0 + o), cz);
+    const dome = Array.from({ length: 13 }, (_, i) => { const q = i / 12 * Math.PI / 2; return [rb * Math.cos(q) ** 0.92, hb * Math.sin(q) ** 0.96]; }), inn = dome.slice().reverse().map(([x, y]) => [Math.max(0, x - t), Math.max(0, y - t)]);
+    own(M(turnG([[rb + 0.0004, -0.0016, 0.0003], ...dome, ...inn, [rb - t, -0.0016, 0.0003], [rb + 0.0004, -0.0016]].map(([x, y, f]) => [Math.max(0, x), y, f]), 0, 64, 3)), body); // a bell, a thin pressed dome
+    own(M(new THREE.CylinderGeometry(0.0017 * k, 0.0017 * k, hb + 0.012 * k, 16).translate(0, (hb - 0.012 * k) / 2, 0)), steel); own(M(new THREE.CylinderGeometry(0.0036 * k, 0.0036 * k, 0.002, 24).translate(0, -0.0052 * k, 0)), steel); // its post and collar
+    own(M(new THREE.CylinderGeometry(0.0046 * k, 0.0046 * k, 0.0008, 28), hb + 0.0021), steel); own(M(new THREE.CylinderGeometry(0.0036 * k, 0.0036 * k, 0.0026 * k, 6), hb + 0.0024 + 0.0014 * k), steel); own(M(turnG([[0.0029 * k, 0], [0.0029 * k, 0.0016 * k], [0.0024 * k, 0.0036 * k, 0.001], [0, 0.0044 * k]], 0, 24, 4), hb + 0.0024 + 0.0027 * k), steel); // washer, nut and its domed cap
+    own(M(new RoundedBoxGeometry(0.0125 * k, 0.0014, 0.0068 * k, 3, 0.0006).translate(s * 0.0012 * k, 0, 0), hb + 0.0011), steel); // the handle's flattened end
+    const fx = 0.029 * k, fy = cy - Math.sqrt(R * R - fx * fx), ft = new V3(s * (fx + 0.0062 * k), 0.0026 * k, zf - 0.013 * k); for (const z of [zf - 0.013 * k, zb + 0.01 * k]) { const a = new V3(s * (fx - 0.001), fy + 0.0025, z), b = ft.clone().setZ(z); own(cylAt(a, b, 0.0034 * k, 0.0017 * k, 20), steel); own(new THREE.SphereGeometry(0.0026 * k, 20, 14).translate(b.x, b.y, z), steel); } // feet: a short cone to a ball, splayed
+    own(face(turnG([[0, zb - 0.007], [0.0052 * k, zb - 0.007, 0.0008], [0.0056 * k, zb + 0.0025], [0, zb + 0.0025]], 0, 28, 3)).translate(s * R * 0.42, R * 0.3, 0), ink); } // the setting knobs behind
+  { const e = (o, y) => [Math.sin(ab) * o, Math.cos(ab) * o + y], p0 = e(d0 + hb + 0.0011, 0), c = Math.cos(ab), sn = Math.sin(ab), top = H - cy - 0.0016 * k, L = [[p0[0] - c * 0.004 * k, p0[1] + sn * 0.004 * k], [p0[0] - c * 0.0085 * k, p0[1] + sn * 0.0085 * k + 0.0006], [p0[0] * 0.62, p0[1] + (top - p0[1]) * 0.58], [p0[0] * 0.38, p0[1] + (top - p0[1]) * 0.92], [0, top]], pts = [...L.map(([x, y]) => new V3(x, cy + y, cz)), ...L.slice(0, -1).reverse().map(([x, y]) => new V3(-x, cy + y, cz))];
+    own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'centripetal'), 96, 0.0016 * k, 14), steel); } // the wire handle
+  own(new THREE.CylinderGeometry(0.0004, 0.0004, 0.018 * k, 8).translate(0, cy + R + 0.0068 * k, cz), steel); own(turnG([[0, -0.0072 * k], [0.0028 * k, -0.0072 * k, 0.0009], [0.0028 * k, 0.0072 * k, 0.0009], [0, 0.0072 * k]], 0, 28, 4).rotateZ(Math.PI / 2).translate(0, cy + R + 0.0155 * k, cz), steel); // the hammer on its wire
+  own(new RoundedBoxGeometry(0.017 * k, 0.0012, 0.0046 * k, 3, 0.0005).translate(0, cy + R * 0.978, cz), ink); // the slot it comes out of
+  own(new RoundedBoxGeometry(R * 0.72, R * 0.5, 0.002, 3, 0.0008).translate(0, cy - R * 0.4, zb + 0.0014), body); // the battery door
 }
 DETAIL.aclock = [MAT_ROW];
 /* makeup brushes held by the handle (a powder brush, a flat-top kabuki, a thin eyeshadow brush) and a silicone facial cleansing brush (an oval pad with

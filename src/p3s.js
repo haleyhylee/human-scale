@@ -1,5 +1,5 @@
 /* ---------- batch H: desk things, phones, boards and screens, display furniture, speakers, wall things, flowers ---------- */
-const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 const TEXC = {}; const texOnce = (k, w, h, draw) => TEXC[k] || (TEXC[k] = canvasTex(w, h, draw));
 const glossDark = () => new THREE.MeshPhysicalMaterial({ color: 0x18191b, roughness: 0.25, clearcoat: 0.6 });
 const brass = () => new THREE.MeshStandardMaterial({ color: 0xc8a050, roughness: 0.3, metalness: 0.9 });

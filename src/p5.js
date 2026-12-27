@@ -296,7 +296,7 @@ const tgLabel = () => {
   if (['rollator', 'luggage', 'trolley', 'stroller', 'cart', 'shoptrolley', 'wagon', 'boxcart', 'handtruck', 'mower', 'umbrellaL', 'cane', 'golfclub', 'hstick', 'kick', 'stickvac', 'broom', 'shovel', 'mop', 'squeegee'].includes(S.look) && S.source === 'box') return L('손잡이', 'Handle');
   if (lookCtrl()) return L('표시부', 'Display');
   if (S.source === 'box' && !cupInHand()) { const own = { podium: L('상판', 'Top'), locker: L('손잡이', 'Handle'), bin: L('투입구', 'Opening'), servebot: L('선반', 'Tray'), washer: dv('wact') === 'load' ? L('투입구', 'Opening') : null, fwaste: dv('op') === 'pedal' ? L('투입구', 'Opening') : null }[S.look]; if (own) return own; } // not a button: named for what the hand goes to
-  return cupInHand() ? L('출수구', 'Outlet') : typedOn() ? L('키보드', 'Keyboard') : S.source === 'box' && holder.userData.handle ? L('손잡이', 'Handle') : L('조작부', 'Control');
+  return cupInHand() ? L('출수 버튼', 'Dispense button') : typedOn() ? L('키보드', 'Keyboard') : S.source === 'box' && holder.userData.handle ? L('손잡이', 'Handle') : L('조작부', 'Control');
 };
 function updateTags() {
   const p = PERSONAS[S.persona], P = dims();
@@ -840,8 +840,8 @@ function drawScene(live) {
   if (S.view !== 'first' && R.head.parent) { const hb = new THREE.Box3().setFromObject(R.head), c = hb.getCenter(new V3()), h = hb.getSize(new V3()).multiplyScalar(0.5), d = cam.position.clone().sub(c); R.head.visible = (d.x / h.x) ** 2 + (d.y / h.y) ** 2 + (d.z / h.z) ** 2 > 0.9; } // the camera pushed into the head: the face's inside (lids, lips) would hang in front as grey shards
   const lite = live && LITE.on && !PEN.on; if (lite) LITE.n++; else LITE.n = 0;
   if (lite ? LITE.n % 4 === 1 : !(live && LITE.slow) || LITE.s % 6 === 0) contactShadow();
-  if (lite) { const sm = renderer.shadowMap; sm.autoUpdate = false; if (LITE.n % 3 === 1) sm.needsUpdate = true; PEN.still = 0; renderer.render(scene, cam); sm.autoUpdate = true; return; }
-  if (!PEN.on) { PEN.still = 0; const sm = renderer.shadowMap, sk = live && LITE.slow && LITE.s++ % 6 !== 0; if (sk) sm.autoUpdate = false; try { aoRender(); } finally { sm.autoUpdate = true; } return; }
+  if (lite) { const sm = renderer.shadowMap; sm.autoUpdate = false; if (LITE.n % 3 === 1) sm.needsUpdate = true; PEN.still = 0; nearDraw(() => renderer.render(scene, cam)); sm.autoUpdate = true; return; }
+  if (!PEN.on) { PEN.still = 0; const sm = renderer.shadowMap, sk = live && LITE.slow && LITE.s++ % 6 !== 0; if (sk) sm.autoUpdate = false; try { nearDraw(aoRender); } finally { sm.autoUpdate = true; } return; }
   const sz0 = renderer.getDrawingBufferSize(new THREE.Vector2());
   let ss = 2;
   if (live) { const sig = penSig(sz0); PEN.still = sig === PEN.sig ? PEN.still + 1 : 0; PEN.sig = sig; if (PEN.still < 4) ss = 1; else if (PEN.hqSig === sig) ss = 0; } // moving: plain; still a moment: once at twice the size; then the same again
@@ -872,11 +872,15 @@ function drawScene(live) {
   if (out) { PEN.hqSig = live ? PEN.sig : null; penShow(); }
   penGround(gv);
 }
+const NEAR_T = { m: new THREE.Matrix4(), p: null, q: null };
 function penNear() { // how far the nearest drawn thing is from the eye, less a margin (m)
-  const c = cam.getWorldPosition(new V3()), s = new THREE.Sphere(); let m = Infinity;
-  scene.traverseVisible((o) => { if (!o.isMesh || !o.geometry) return; const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); if (!g.boundingSphere || !isFinite(g.boundingSphere.radius)) return; s.copy(g.boundingSphere).applyMatrix4(o.matrixWorld); m = Math.min(m, c.distanceTo(s.center) - s.radius); });
-  return clamp(isFinite(m) ? m * 0.8 : 0.02, 0.02, 3);
+  const c = cam.getWorldPosition(new V3()), p = NEAR_T.p || (NEAR_T.p = new V3()), q = NEAR_T.q || (NEAR_T.q = new V3()); let m = Infinity;
+  scene.traverseVisible((o) => { if (!(o.isMesh || o.isLine || o.isPoints) || !o.geometry) return; let b; if (o.isInstancedMesh) { if (!o.boundingBox) o.computeBoundingBox(); b = o.boundingBox; } else { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); b = o.geometry.boundingBox; } if (!b || b.isEmpty() || !isFinite(b.min.x + b.max.x)) return;
+    p.copy(c).applyMatrix4(NEAR_T.m.copy(o.matrixWorld).invert()); q.copy(p).clamp(b.min, b.max).applyMatrix4(o.matrixWorld); const d = c.distanceTo(q); if (d < m) m = d; }); // to its box, not its ball: a wide thin floor is far below the eye, not round it
+  return clamp(isFinite(m) ? m * 0.6 : 0.02, 0.02, 3);
 }
+/* draw with the near plane drawn up to the scene: the depth's steps are many times finer, so thin sheets lying on one another (a belt on a floor, a print on a box) no longer trade places as the view turns */
+function nearDraw(fn) { if (!cam.isPerspectiveCamera || renderer.xr.isPresenting) { fn(); return; } const n0 = cam.near; cam.near = Math.max(n0, penNear()); cam.updateProjectionMatrix(); try { fn(); } finally { cam.near = n0; cam.updateProjectionMatrix(); } }
 function penShow() { PEN.blit.material.uniforms.t.value = PEN.hq.texture; const ac = renderer.autoClear; renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(PEN.blitScene, PEN.cam); renderer.autoClear = ac; } // the big drawing, shrunk to the screen: each screen pixel the mean of four
 function penGround(gv) {
   if (gv) { const ac = renderer.autoClear, vis = []; scene.traverse((o) => { if (o !== scene && o !== groundLine && o.visible && (o.isMesh || o.isLine || o.isPoints || o.isSprite)) { vis.push(o); o.visible = false; } }); const bg2 = scene.background; scene.background = null; renderer.autoClear = false; renderer.clearDepth(); renderer.render(scene, cam); renderer.autoClear = ac; scene.background = bg2; for (const o of vis) o.visible = true; } // the floor line over the drawing

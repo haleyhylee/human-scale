@@ -107,7 +107,7 @@ const mats = {
   shadeMetal: new THREE.MeshStandardMaterial({ roughness: 0.32, metalness: 0.65, side: THREE.DoubleSide }), // a painted metal shade, the product colour
   stemBlack: new THREE.MeshStandardMaterial({ color: 0x1c1c1e, roughness: 0.42, metalness: 0.15 }), // a black lamp stem
   pad: new THREE.MeshStandardMaterial({ roughness: 0.97 }), // a product's soft parts (ear cushions, headband pad, ear tips): the product colour, deeper
-  trim: new THREE.MeshStandardMaterial({ roughness: 0.5 }), // a product's hard small parts and face panels: the product colour, lighter and smoother
+  trim: new THREE.MeshStandardMaterial({ roughness: 0.5 }), // a product's hard small parts and face panels: the product colour, a shade deeper and smoother
   surface: new THREE.MeshStandardMaterial({ roughness: 0.75 }),
   surfaceTop: new THREE.MeshStandardMaterial({ roughness: 0.6 }),
   frame: new THREE.MeshStandardMaterial({ roughness: 0.45, metalness: 0.35 }),
@@ -181,7 +181,10 @@ function aoRender() {
       if (AO.comp) { AO.comp.dispose(); AO.gtao.dispose(); }
       const rt = new THREE.WebGLRenderTarget(sz.x * pr, sz.y * pr, { type: THREE.HalfFloatType, samples: 4 });
       AO.comp = new EffectComposer(renderer, rt); AO.rp = new RenderPass(scene, cam); AO.rp.clearAlpha = 0; AO.comp.addPass(AO.rp);
-      AO.gtao = new GTAOPass(scene, cam, sz.x, sz.y); AO.gtao.blendIntensity = 1; AO.gtao.normalMaterial.defines = { DOUBLE_SIDED: '' }; AO.nm = AO.gtao.normalMaterial; AO.comp.addPass(AO.gtao); AO.comp.addPass(clearOut());
+      AO.gtao = new GTAOPass(scene, cam, sz.x, sz.y); AO.gtao.blendIntensity = 1; { const b = AO.gtao.blendMaterial; b.fragmentShader = b.fragmentShader.replace('vec4 texel = texture2D( tDiffuse, vUv );', 'vec2 px = 0.75 / vec2(textureSize(tDiffuse, 0)); vec4 texel = 0.25 * (texture2D(tDiffuse, vUv + px) + texture2D(tDiffuse, vUv - px) + texture2D(tDiffuse, vUv + vec2(px.x, -px.y)) + texture2D(tDiffuse, vUv + vec2(-px.x, px.y)));'); b.needsUpdate = true; } /* the shading is worked out pixel by pixel, with no in-between at an edge: softened by a pixel, or a rim breaks into dots that crawl as the view turns */ AO.nm = AO.gtao.normalMaterial;
+      AO.nm.onBeforeCompile = (sh) => { // each surface's direction is the one that faces the eye, judged from the surface itself: told by its side, the inside of a bowl or a drum read as pointing away and came out black
+        sh.vertexShader = sh.vertexShader.replace('void main() {', 'varying vec3 vAoP;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\n\tvAoP = mvPosition.xyz;');
+        sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'varying vec3 vAoP;\nvoid main() {').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n\tif (dot(normal, cross(dFdx(vAoP), dFdy(vAoP))) < 0.0) normal = -normal;'); }; AO.comp.addPass(AO.gtao); AO.comp.addPass(clearOut());
       AO.ortho = !!cam.isOrthographicCamera; AO.w = AO.h = AO.pr = AO.rad = 0;
     }
     if (sz.x !== AO.w || sz.y !== AO.h || pr !== AO.pr) { AO.w = sz.x; AO.h = sz.y; AO.pr = pr; AO.comp.setPixelRatio(pr); AO.comp.setSize(sz.x, sz.y); }
@@ -251,7 +254,7 @@ function applyTheme() {
   try { TOP_MAT.ceramic.color.set(prodCol()); } catch (e) { /* not made yet */ } // a glaze in the product's colour: white unless one is picked
   mats.foam.color.set(prodCol()); mats.glaze.color.set(prodCol()); mats.foamDS.color.set(prodCol()); mats.shadeMetal.color.set(prodCol()); mats.ringMetal.color.set(prodCol());
   mats.pad.color.set(prodCol()).multiplyScalar(0.62);
-  mats.trim.color.set(prodCol()).lerp(new THREE.Color(0xffffff), 0.08);
+  { const c = mats.trim.color.set(prodCol()); if (c.r + c.g + c.b < 0.12) c.lerp(new THREE.Color(0xffffff), 0.06); else c.multiplyScalar(0.8); } // the same colour a shade deeper (white mixed into a strong colour turned it pink); on black, a shade lighter
   mats.surface.color.set(tok('--surface'));
   mats.surfaceTop.color.set(tok('--surface')).multiplyScalar(0.93);
   mats.frame.color.set(tok('--ink-2'));

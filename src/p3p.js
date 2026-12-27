@@ -6,24 +6,24 @@ const ctrlOwn = () => S.source === 'box' && holder.userData.ctrlPt && (PCTRL.has
 for (const k of PCTRL) NEWK.add(k);
 const softWhite = () => new THREE.MeshStandardMaterial({ color: 0xf4f3ef, roughness: 0.55 });
 const chromeM = () => new THREE.MeshStandardMaterial({ color: 0xd9dcdf, roughness: 0.18, metalness: 0.9 });
-const holedFront = (W, H, D, r, cx, cy, hr) => { const s = roundRect(W, H, r); const h = new THREE.Path(); h.absarc(cx, cy, hr, 0, Math.PI * 2, true); s.holes.push(h); return new THREE.ExtrudeGeometry(s, { depth: D, bevelEnabled: false, curveSegments: 48 }).translate(0, 0, -D); }; // a cabinet with a real round opening through its front, so a hand reaching in is in the drum, not in the box
+const holedFront = (W, H, D, r, cx, cy, hr) => { const inset = (e) => { const s = roundRect(W - 2 * e, H - 2 * e, r - e), h = new THREE.Path(); h.absarc(cx, cy - e, hr + e, 0, Math.PI * 2, true); s.holes.push(h); return s; }; const e = Math.min(0.004, r * 0.4), I = new THREE.Matrix4(); return mergeGeo([[new THREE.ExtrudeGeometry(inset(e), { depth: D - 0.014 - e, bevelEnabled: true, bevelThickness: e, bevelSize: e, bevelSegments: 3, curveSegments: 48 }).translate(0, e, -D + 0.014), I], [new THREE.ExtrudeGeometry(roundRect(W, H, r), { depth: 0.012, bevelEnabled: false, curveSegments: 12 }).translate(0, 0, -D), I]]); }; // a cabinet with a real round opening through its front, so a hand reaching in is in the drum, not in the box
 const ringPlate = (w, d, r, hx, hz, hr) => { const s = roundRect(w, d, r); const h = new THREE.Path(); h.absarc(hx, hz, hr, 0, Math.PI * 2, true); s.holes.push(h); return s; }; // a rounded plate with a round hole (x across, the second axis from its near edge)
 
 /* the washer's front opening, reached into: a door hung on its left, swung open, the drum's dark mouth behind */
 function openPorthole(own, cx, cy, R, z0 = 0) {
   own(new THREE.TorusGeometry(R * 0.86, R * 0.09, 12, 64).translate(cx, cy, z0 + 0.01), new THREE.MeshStandardMaterial({ color: 0x8e9398, roughness: 0.6 })); // the rubber gasket
-  own(new THREE.CylinderGeometry(R * 0.8, R * 0.8, 0.5, 48, 1, true).rotateX(Math.PI / 2).translate(cx, cy, z0 - 0.25), new THREE.MeshStandardMaterial({ color: 0xb9bdc2, roughness: 0.35, metalness: 0.7, side: THREE.BackSide })); // the steel drum inside
+  own(new THREE.CylinderGeometry(R * 0.79, R * 0.79, 0.5, 64, 1, true).rotateX(Math.PI / 2).translate(cx, cy, z0 - 0.25), new THREE.MeshStandardMaterial({ color: 0xb9bdc2, roughness: 0.35, metalness: 0.7, side: THREE.BackSide })); // the steel drum inside
   own(new THREE.CircleGeometry(R * 0.8, 48).translate(cx, cy, z0 - 0.5), new THREE.MeshStandardMaterial({ color: 0x55595e, roughness: 0.5, metalness: 0.5 })); // its back
 }
 function wDoorLeaf(group, own, cx, cy, R, z0) { // the round door, hinged on the left of the opening, swung out
   const g = new THREE.Group(); g.position.set(cx - R * 1.02, cy, z0 + 0.02); g.rotation.y = -deg(130); g.userData.swingDoor = true; group.add(g); const m = meshIn(g);
-  m(new THREE.CylinderGeometry(R, R, 0.04, 64).rotateX(Math.PI / 2).translate(R * 1.02, 0, 0.02), new THREE.MeshStandardMaterial({ color: 0xd9dcdf, roughness: 0.4, metalness: 0.3 })); // its silver ring
-  m(new THREE.CylinderGeometry(R * 0.74, R * 0.7, 0.03, 64).rotateX(Math.PI / 2).translate(R * 1.02, 0, 0.022), new THREE.MeshStandardMaterial({ color: 0x3a4148, roughness: 0.1, metalness: 0.2, transparent: true, opacity: 0.55 })); // the smoked glass bowl
+  drumDoor(m, R * 1.02, 0, R); // the same door as when it is shut: its ring, the glass and the bowl on its inner side
+  m(new RoundedBoxGeometry(0.05, 0.09, 0.02, 2, 0.004).translate(0.012, 0, 0.012), darkGloss); // the hinge
 }
 /* a front-loading dryer: a big round door low on the front, a control strip with a dial along the top, the lint filter by the door */
 function cdryerGeo(group, W, D, H) {
   const own = meshIn(group), r = Math.min(0.03, W * 0.05), load = dv('wact') === 'load', cy = H * 0.46, R = Math.min(W * 0.4, H * 0.27);
-  own(load ? holedFront(W, H, D, r, 0, cy, R * 0.8) : new RoundedBoxGeometry(W, H, D, 3, r).translate(0, H / 2, -D / 2), mats.foam);
+  own(holedFront(W, H, D, r, 0, cy, R * (load ? 0.8 : 0.66)), mats.foam);
   const py = H - 0.06; own(new RoundedBoxGeometry(W - 0.02, 0.09, 0.008, 2, 0.003).translate(0, py, 0.002), mats.trim); // the control strip
   own(new THREE.BoxGeometry(W * 0.2, 0.022, 0.004).translate(-W * 0.22, py, 0.007), darkGloss);
   own(new THREE.CylinderGeometry(0.026, 0.026, 0.02, 40).rotateX(Math.PI / 2).translate(W * 0.2, py, 0.016), darkGloss); // the dial

@@ -312,7 +312,6 @@ Object.assign(OV_EXS, {
   gameswitch: ["Nintendo Switch 239×13.9×102 (컨트롤러 포함)", "Nintendo Switch 239×13.9×102 (controllers attached)"],
   gameboy: ["Nintendo Game Boy 90×32×148", "Nintendo Game Boy 90×32×148"],
   mouseV: ["Logitech Lift 70×108×71", "Logitech Lift 70×108×71"],
-  mouseG: ["Logitech G PRO X SUPERLIGHT 2 63.5×125", "Logitech G PRO X SUPERLIGHT 2 63.5×125"],
   keyboardTkl: ["Logitech G413 TKL SE 355×127×36.3", "Logitech G413 TKL SE 355×127×36.3"],
   keyboard: ["Leopold FC900R 440×140×35\nDucky One 2 445×134×38 (측정값)", "Leopold FC900R 440×140×35\nDucky One 2 445×134×38 (as measured)"],
   tv65: ["LG 올레드 65 (OLED65A2KNA) 1449×45.9×832 (스탠드 제외)", "LG OLED65A2 1449×45.9×832 (without stand)"],
@@ -336,8 +335,10 @@ const OV_CONSOLE = ['닌텐도 스위치 OLED 242×13.9×102\n닌텐도 스위�
 const OV_WATCH = ['애플워치 시리즈 9 45mm 38×10.7×45\n애플워치 시리즈 9 41mm 35×10.7×41\n갤럭시 워치6 44mm 44.4×9×42.8', 'Apple Watch Series 9 45mm 38×10.7×45\nApple Watch Series 9 41mm 35×10.7×41\nGalaxy Watch6 44mm 44.4×9×42.8'];
 const OV_BUDS = ['에어팟 프로 (2세대) 케이스 60.6×21.7×45.2\n에어팟 4 케이스 50.1×21.2×46.2', 'AirPods Pro (2nd gen) case 60.6×21.7×45.2\nAirPods 4 case 50.1×21.2×46.2'];
 const OV_MOUSE = ['로지텍 MX Master 3S 84.3×124.9×51\n로지텍 MX Vertical 79×120×78.5\n로지텍 G Pro X Superlight 63.5×125×40', 'Logitech MX Master 3S 84.3×124.9×51\nLogitech MX Vertical 79×120×78.5\nLogitech G Pro X Superlight 63.5×125×40'];
+const OV_MOUSE_S = ['삼성 슬림 무선 마우스 EJ-M3400 62.26×106.81×26.05', 'Samsung Slim EJ-M3400 62.26×106.81×26.05'];
+const OV_MOUSE_G = ['소니 인존 마우스-A 64.2×119.8×40.8\n로지텍 G Pro X Superlight 63.5×125×40', 'Sony INZONE Mouse-A 64.2×119.8×40.8\nLogitech G Pro X Superlight 63.5×125×40'];
 const OV_KEYS = ['애플 매직 키보드 (숫자 키패드) 418.7×114.9×10.9\n애플 매직 키보드 278.6×114.9×10.9\n로지텍 MX Keys S 430.2×131.6×20.5', 'Apple Magic Keyboard with numeric keypad 418.7×114.9×10.9\nApple Magic Keyboard 278.6×114.9×10.9\nLogitech MX Keys S 430.2×131.6×20.5'];
-Object.assign(OV_EXS, { gameswitch: OV_CONSOLE, gameboy: OV_CONSOLE, watchA: OV_WATCH, watchSq: OV_WATCH, watchR: OV_WATCH, airpods: OV_BUDS, airpodsR: OV_BUDS, mouseG: OV_MOUSE, mouseV: OV_MOUSE, keyboard: OV_KEYS, keyboardTkl: OV_KEYS,
+Object.assign(OV_EXS, { gameswitch: OV_CONSOLE, gameboy: OV_CONSOLE, watchA: OV_WATCH, watchSq: OV_WATCH, watchR: OV_WATCH, airpods: OV_BUDS, airpodsR: OV_BUDS, mouseS: OV_MOUSE_S, mouseG: OV_MOUSE_G, mouseV: OV_MOUSE, keyboard: OV_KEYS, keyboardTkl: OV_KEYS,
   card: ['한국 명함 90×0.3×50\n신용카드 (ISO/IEC 7810 ID-1) 85.6×0.8×54\n미국 명함 88.9×0.3×50.8', 'Korean business card 90×0.3×50\nCredit card (ISO/IEC 7810 ID-1) 85.6×0.8×54\nUS business card 88.9×0.3×50.8'],
   photocard: ["K-pop album photocard (industry standard per guides) 55×85\nVograce photocard guide 55×85×54", "K-pop album photocard (industry standard per guides) 55×85\nVograce photocard guide 55×85×54"],
   air: ["LG PuriCare 360 AS60GDWV0 343×343×587\nXiaomi Smart Air Purifier 4 250×250×555\nJaycar/Digitech GH1950 rechargeable desktop purifier 85×67×217\nSheerAIRE car purifier 75×75×160", "LG PuriCare 360 AS60GDWV0 343×343×587\nXiaomi Smart Air Purifier 4 250×250×555\nJaycar/Digitech GH1950 rechargeable desktop purifier 85×67×217\nSheerAIRE car purifier 75×75×160"],

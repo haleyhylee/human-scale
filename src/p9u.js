@@ -5,8 +5,8 @@ const DATA_LINE = [['Size Korea 2021', 'Size Korea 2021'], ['CDC NHANES 2015–2
 function drawStrips() {
   for (const b of document.querySelectorAll('.srcstrip')) {
     b.replaceChildren(); const t = document.createElement('b'); t.textContent = L('신체 자료', 'Body data'); b.append(t, ' ');
-    DATA_LINE.forEach(([ko, en], i) => { const s = document.createElement('span'); s.textContent = (i ? '· ' : '') + L(ko, en); b.append(s, ' '); });
-    const e = document.createElement('span'); e.textContent = L('· 그 외 치수는 추정치', '· other dimensions estimated'); const u = document.createElement('u'); u.textContent = L('자료와 한계', 'Data and limits'); b.append(e, ' ', u);
+    DATA_LINE.forEach(([ko, en], i) => { const s = document.createElement('span'); s.textContent = L(ko, en) + ' ·'; b.append(s, ' '); });
+    const e = document.createElement('span'); e.textContent = L('그 외 치수는 추정치', 'other dimensions estimated'); const u = document.createElement('u'); u.textContent = L('자료와 한계', 'Data and limits'); b.append(e, ' ', u);
   }
 }
 /* the window: built from the same tables the figures use, so it cannot drift from them */
@@ -64,7 +64,7 @@ function udOpen(i) {
   const s = UD_SCENES[i]; if (!s) return; if (!$('welcome').hidden) $('welcomeX').click();
   S.scale = 1; S.supOff = false; if (typeof S.mode === 'string') S.mode = 'use'; scenApply({ who: s.who, key: s.key, where: s.where }); udNow = i; setView('third'); updateToast();
 }
-function udButtons(box) { box.replaceChildren(...UD_SCENES.map((s, i) => { const b = document.createElement('button'); b.type = 'button'; const im = document.createElement('img'); im.src = `ud-${i + 1}.jpg`; im.alt = ''; im.width = im.height = 280; const t = document.createElement('b'); t.textContent = L(s.ko, s.en); const p = document.createElement('span'); p.textContent = L(s.ko2, s.en2); b.append(im, t, p); b.addEventListener('click', () => udOpen(i)); return b; })); }
+function udButtons(box) { box.replaceChildren(...UD_SCENES.map((s, i) => { const b = document.createElement('button'); b.type = 'button'; const im = document.createElement('img'); im.src = `ud-${i + 1}.jpg`; im.alt = ''; im.width = im.height = 280; const t = document.createElement('b'); t.textContent = L(s.ko, s.en); b.setAttribute('aria-label', `${L(s.ko, s.en)}, ${L(s.ko2, s.en2)}`); b.append(im, t); b.addEventListener('click', () => udOpen(i)); return b; })); }
 { const f = applyLang; applyLang = function () { f(); drawStrips(); udButtons($('welcomeScen')); if (popOpen === 'data') buildData(); }; }
 drawStrips(); udButtons($('welcomeScen'));
 { const n = +new URLSearchParams(location.search).get('ud'); if (n >= 1 && n <= UD_SCENES.length) udOpen(n - 1); }

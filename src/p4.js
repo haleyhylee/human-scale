@@ -5,19 +5,20 @@ const effReach = () => (S.source === 'box' && holder.userData.inst && S.mode ===
 const anim = { played: false, reach: 1, pour: 0, fill: 0, lift: 0, open: 0, drink: 0, wave: 0, dry: 0, sweep: 0, sweepB: 0, show: 0, osc: 0, phase: 'idle', t: 0 };
 
 function isFlat(P) { return S.shape === 'box' && S.source === 'box' && Math.min(P.W, P.D) / Math.max(P.W, P.D) < 0.35; }
-const roundGrip = () => S.source === 'box' && (['cyl', 'cup', 'sphere'].includes(S.shape) || S.look === 'lightstick' || S.look === 'racket' || S.look === 'dryer' || S.look === 'tapegun' || S.look === 'syringe' || S.look === 'hfan' || !!GRIP_LAYS[S.look] || S.look === 'comb' || S.look === 'hmirror' || S.look === 'mic' || S.look === 'trophy' || S.look === 'spray' || (['jar', 'pump', 'cream', 'lipstick'].includes(S.look) && dv('form') !== 'cube'));
+const roundGrip = () => S.source === 'box' && (['cyl', 'cup', 'sphere'].includes(S.shape) || S.look === 'lightstick' || S.look === 'racket' || S.look === 'dryer' || S.look === 'tapegun' || S.look === 'syringe' || !!GRIP_LAYS[S.look] || S.look === 'comb' || S.look === 'hmirror' || S.look === 'mic' || S.look === 'trophy' || S.look === 'spray' || (['jar', 'pump', 'cream', 'lipstick'].includes(S.look) && dv('form') !== 'cube'));
 /* the width the fingers close around */
 function gripSize(P) {
   if (S.shape === 'cup') return P.W * (S.style === 'latte' ? 0.72 : S.style === 'glass' ? 0.92 : 1);
   if (S.source === 'box' && S.look === 'lightstick') return P.W * 0.42; // the handle, not the globe
   if (S.source === 'box' && S.look === 'dryer') return dryerLay(P.W, P.D, P.H).hw;
   if (S.source === 'box' && S.look === 'tapegun') return tapegunLay(P.W, P.D, P.H).hw;
-  if (S.source === 'box' && (S.look === 'syringe' || S.look === 'hfan' || GRIP_LAYS[S.look])) return (GRIP_LAYS[S.look] || (S.look === 'hfan' ? hfanLay : syringeLay))(P.W, P.D, P.H).hw;
+  if (S.source === 'box' && (S.look === 'syringe' || GRIP_LAYS[S.look])) return (GRIP_LAYS[S.look] || syringeLay)(P.W, P.D, P.H).hw;
   if (S.source === 'box' && (S.look === 'comb' || S.look === 'hmirror')) return handLay(S.look, S.style, P.W / S.scale, P.D / S.scale, P.H / S.scale).hw * S.scale; // the handle, not the head
   if (S.source === 'box' && (S.look === 'mic' || S.look === 'trophy' || S.look === 'walkie')) return heldStem(P).w;
   if (S.source === 'box' && S.look === 'racket') return 0.03 * S.scale;
   if (S.source === 'box' && (S.look === 'rose' && S.style !== 'b100' || S.look === 'balloon' || S.look === 'flask') && holder.userData.stemR) return 2 * holder.userData.stemR * S.scale; // the stems, not the flowers
   if (S.source === 'box' && S.look === 'tocup') return P.W * 0.86; // a tapered cup: held round its middle
+  if (S.source === 'box' && S.look === 'hfan') return 0.014 * S.scale; // the ribs' foot
   if (roundGrip()) return P.W;
   return isFlat(P) ? Math.max(P.W, P.D) : (P.W + P.D) / 2;
 }
@@ -491,7 +492,7 @@ function evaluate() {
   const [reachTxt, reachLv] = reachText(rs, A, careful);
   add(L('손 닿기', 'Reach'), rs.ok ? `${reachTxt} · ${L('팔 뻗음', 'arm stretch')} ${Math.round(rs.r * 100)}%` : reachTxt, reachLv);
 
-  const nm = typeof tgLabel === 'function' ? tgLabel() : cupInHand() ? L('출수구', 'Outlet') : S.source === 'box' && holder.userData.handle ? L('손잡이', 'Handle') : L('조작부', 'Control');
+  const nm = typeof tgLabel === 'function' ? tgLabel() : cupInHand() ? L('출수 버튼', 'Dispense button') : S.source === 'box' && holder.userData.handle ? L('손잡이', 'Handle') : L('조작부', 'Control');
   const handNm = cupInHand() ? L('컵 든 손', 'Cup hand') : L('손', 'Hand');
   let zoneTxt, zoneLv;
   if (ty > eyeY) { zoneTxt = ty - eyeY < 0.005 ? L('눈높이와 같아요', 'at eye level') : L(`눈높이보다 ${cmi(ty - eyeY)}cm 높아요`, `${cmi(ty - eyeY)} cm above eye level`); zoneLv = S.source === 'box' && ['strap', 'busbell'].includes(S.look) && rs.ok ? (S.look === 'strap' ? 'info' : 'warn') : 'bad'; if (zoneLv !== 'bad') zoneTxt += L(' · 팔을 들어 닿아요', ', reached with the arm raised'); } // a strap is meant to be overhead: only out of reach is wrong
@@ -503,7 +504,7 @@ function evaluate() {
     add(L('키보드 높이', 'Keyboard height'), `${L('키보드', 'Keys')} ${cmi(ty)}cm · ${pre}${L('팔꿈치', 'elbow')} ${cmi(elY)}cm · ` + (d > 0.03 ? L(`${cmi(d)}cm 높아 어깨가 들려요`, `${cmi(d)} cm above it, the shoulders lift`) : d < -0.1 ? L(`${cmi(-d)}cm 낮아 손목이 꺾여요`, `${cmi(-d)} cm below it, the wrists bend`) : L('타이핑하기 편한 높이예요', 'comfortable for typing')), lv);
     zoneLv = lv;
   } else add(L('높이', 'Height'), `${handNm} ${cmi(ty)}${uSp()}cm · ${zoneTxt}`, zoneLv);
-  if (cupInHand()) { const by = sy + P.H; add(L('출수 버튼', 'Dispense button'), L(`윗면 ${cmi(by)}cm · 컵을 든 채 다른 손으로 눌러요`, `On top at ${cmi(by)} cm · pressed with the free hand`) + (by > shY + 0.015 ? L(' · 어깨보다 높아요', ', above the shoulder') : ''), by > shY + 0.015 ? 'warn' : 'good'); }
+  if (cupInHand()) { const by = controlWorld().y, fb = frontButton(); add(L('출수 버튼', 'Dispense button'), L(`${fb ? '앞면' : '윗면'} ${cmi(by)}cm · 컵을 든 채 다른 손으로 눌러요`, `${fb ? 'On the front' : 'On top'} at ${cmi(by)} cm · pressed with the free hand`) + (by > shY + 0.015 ? L(' · 어깨보다 높아요', ', above the shoulder') : ''), by > shY + 0.015 ? 'warn' : 'good'); }
 
   const ctl = controlWorld(), laptop = typedOn();
   if (laptop || (S.look === 'crutch' && S.source === 'box')) { /* a laptop's screen height is checked below; a keyboard's keys face up at the hands; a crutch or a pole has no buttons to see */ } else if (S.face === 'top') {
@@ -556,7 +557,7 @@ function evaluate() {
     if (S.face === 'front' && cause !== 'far') {
       const want = ctlForHand(goodHand) - sy;
       const lim = clamp(want, minCtl, Math.max(minCtl, P.H - 0.02));
-      if (Math.abs(lim - cur) >= 0.02) push(`ctl:${S.persona}:${S.place}:${mmi(cur)}`, sugLv, L(`${nm} 높이를 ${mmi(cur)}→${mmi(lim)}mm로 ${lim > cur ? '올리면' : '내리면'} ${who}에게 편한 높이예요.`, `${lim > cur ? 'Raise' : 'Lower'} the ${nm.toLowerCase()} to ${mmi(lim)} mm (now ${mmi(cur)}) to suit this ${whoEn}.`), ok, () => { S.ctrl = Math.round((lim * 1000) / S.scale); });
+      if (Math.abs(lim - cur) >= 0.02) push(`ctl:${S.persona}:${S.place}:${mmi(cur)}`, sugLv, L(`${cupInHand() ? '출수구' : nm} 높이를 ${mmi(cur)}→${mmi(lim)}mm로 ${lim > cur ? '올리면' : '내리면'} ${who}에게 편한 높이예요.`, `${lim > cur ? 'Raise' : 'Lower'} the ${cupInHand() ? 'outlet' : nm.toLowerCase()} to ${mmi(lim)} mm (now ${mmi(cur)}) to suit this ${whoEn}.`), ok, () => { S.ctrl = Math.round((lim * 1000) / S.scale); });
       if (want > P.H + 0.02) {
         if (S.place === 'floor' && P.H <= 0.45 && placeOk('table')) push(`up:${S.persona}`, 'warn', L(`제품이 낮아요. 테이블(${cmi(SURF.table)}cm) 위에 두면 덜 숙여요.`, `It's low. On a ${cmi(SURF.table)} cm table you'd lean less.`), L('테이블로', 'To table'), () => { S.place = 'table'; }, true); // only things small enough to live on a table
         else if (S.place === 'table' && !p.seated && P.H <= 0.6 && placeOk('counter')) push(`up2:${S.persona}`, 'warn', L(`조리대(${cmi(SURF.counter)}cm) 위에 두면 덜 숙여요.`, `On an ${cmi(SURF.counter)} cm counter you'd lean less.`), L('조리대로', 'To counter'), () => { S.place = 'counter'; }, true);

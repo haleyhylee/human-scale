@@ -138,7 +138,8 @@ const PRESETS = {
   keyboardSep: { name: '키보드 텐키 분리형', en: 'Keyboard with separate number pad', shape: 'box', look: 'keyboard', style: 'sep', w: 490, d: 135, h: 35, place: 'desk', face: 'top', ctrl: 25, action: 'press', posture: 'sit', noHand: true }, // a tenkeyless board, the number pad its own unit on the right
   keyboardSplit: { name: '분리형 키보드 (속기용)', en: 'Split keyboard (stenography)', shape: 'box', look: 'keyboard', style: 'split', w: 460, d: 125, h: 30, place: 'desk', face: 'top', ctrl: 25, action: 'press', posture: 'sit', noHand: true }, // two halves set apart and turned in, keys in straight columns, thumb keys under them
   keyboardBr: { name: '점자 키보드', en: 'Braille keyboard', shape: 'box', look: 'keyboard', style: 'braille', w: 300, d: 130, h: 35, place: 'desk', face: 'top', ctrl: 25, action: 'press', posture: 'sit', noHand: true }, // six dot keys and a space key, a 20-cell braille line along the front
-  mouseG: { name: '게이밍 마우스', en: 'Gaming mouse', shape: 'box', look: 'mouse', style: 'gaming', w: 63, d: 125, h: 40, place: 'desk', ctrl: 40, posture: 'sit' }, // a right-handed gaming mouse, held (no control to press), its hump toward the back, two thumb buttons
+  mouseS: { name: '마우스 (슬림)', en: 'Slim mouse', shape: 'box', look: 'mouse', style: 'slim', w: 62, d: 107, h: 26, place: 'desk', ctrl: 26, posture: 'sit' }, // a low, even office mouse, held
+  mouseG: { name: '게이밍 마우스', en: 'Gaming mouse', shape: 'box', look: 'mouse', style: 'gaming', w: 64, d: 120, h: 41, place: 'desk', ctrl: 41, posture: 'sit' }, // a right-handed gaming mouse, held (no control to press), its hump toward the back, two thumb buttons
   mouseV: { name: '버티컬 마우스', en: 'Vertical mouse', shape: 'box', look: 'mouse', style: 'vertical', w: 75, d: 110, h: 72, place: 'desk', ctrl: 72, posture: 'sit' }, // held in a handshake: the grip face leans at a set angle
   tv32: { name: 'TV 32인치', en: 'TV 32"', shape: 'box', look: 'tv', w: 724, d: 60, h: 414, place: 'wall', face: 'front', ctrl: 207, action: 'press', noCtrl: true, noHand: true, diag: 32 },
   tv43: { name: 'TV 43인치', en: 'TV 43"', shape: 'box', look: 'tv', w: 968, d: 60, h: 551, place: 'wall', face: 'front', ctrl: 275, action: 'press', noCtrl: true, noHand: true, diag: 43 },
@@ -1232,7 +1233,7 @@ const FAMILIES = {
   micF: { ko: '착용 마이크', en: 'Wearable mic', sizes: [['pinmic', '핀마이크', 'Lavalier'], ['clipmic', '무선 클립', 'Clip-on'], ['headset', '이어마이크', 'Ear-set']] },
   case: { ko: '이어버드 케이스', en: 'Earbuds case', sizes: [['airpods', '세움형 사각', 'Upright square'], ['airpodsR', '세움형 원형', 'Upright round'], ['budsSq', '눕힘형 사각', 'Flat square'], ['budsR', '눕힘형 원형', 'Flat round']] },
   pillow: { ko: '쿠션', en: 'Cushion', sizes: [['pillowSq', '정사각 45×45', 'Square 45×45'], ['pillowL', '롱 35×90', 'Long 35×90']] },
-  mouse: { ko: '마우스', en: 'Mouse', sizes: [['mouseG', '게이밍', 'Gaming'], ['mouseV', '버티컬', 'Vertical']] },
+  mouse: { ko: '마우스', en: 'Mouse', sizes: [['mouseS', '기본 (슬림)', 'Slim'], ['mouseG', '게이밍', 'Gaming'], ['mouseV', '버티컬', 'Vertical']] },
   tv: { ko: 'TV', en: 'TV', last: 'tv65', sizes: [['tv32', '32인치', '32"'], ['tv43', '43인치', '43"'], ['tv50', '50인치', '50"'], ['tv55', '55인치', '55"'], ['tv65', '65인치', '65"'], ['tv75', '75인치', '75"'], ['tv85', '85인치', '85"'], ['tv98', '98인치', '98"'], ['tv115', '115인치', '115"']] },
   monitor: { ko: '모니터', en: 'Monitor', last: 'mon27', sizes: [['mon24', '24인치', '24"'], ['mon27', '27인치', '27"'], ['mon32', '32인치', '32"'], ['mon27c', '커브드 27인치', 'Curved 27"'], ['mon32c', '커브드 32인치', 'Curved 32"']] },
   speaker: { ko: '블루투스 스피커', en: 'Bluetooth speaker', sizes: [['speaker', '원통', 'Round'], ['speakerbox', '큐브', 'Cube'], ['hifiLS', '콘 렌즈형', 'Small cone']] },

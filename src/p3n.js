@@ -509,7 +509,7 @@ function stylerGeo(group, W, D, H) {
   const hx = dx + W / 2 - 0.035 - W + 0.06, hb = kit(door, grey), hy0 = Math.min(H - 0.35, S.ctrl / 1000); // the bar by the left edge (in the door's frame)
   hb.rod(new V3(hx, hy0 - 0.18, PULL_Z), new V3(hx, hy0 + 0.18, PULL_Z), 0.006); for (const yy of [hy0 - 0.17, hy0 + 0.17]) hb.rod(new V3(hx, yy, -0.001), new V3(hx, yy, PULL_Z), 0.004);
   group.userData.door = { g: door, max: deg(95), hinge: new V3(W / 2, 0, 0), hold: true };
-  group.userData.handle = new V3(hx + W / 2, hy0, PULL_Z); group.userData.handleR = 0.006;
+  group.userData.handle = new V3(hx + W / 2, hy0, PULL_Z); group.userData.handleR = 0.006; group.userData.ctrlPt = group.userData.handle.clone(); // the control is the bar itself
 }
 /* a projector: a cube with a lens in its front and vents in its sides and a strap handle (box), or a lens drum held in a cradle, tilted up (round); its beam, when on, a soft cone forward */
 function projectorGeo(group, W, D, H) {
@@ -585,6 +585,7 @@ const knobAt = (own, m, x, y, z, r = 0.017, d = 0.02) => { own(new THREE.Cylinde
 function airfryBGeo(group, W, D, H) {
   const own = meshIn(group), M = gMats(), cz = -D * 0.55, R = Math.min(W, D * 0.9) / 2, bh = H * 0.52, open = dv('basket') === 'open';
   const prof = [new THREE.Vector2(R * 0.82, 0), new THREE.Vector2(R * 0.97, H * 0.12), new THREE.Vector2(R, H * 0.45), new THREE.Vector2(R * 0.95, H * 0.8), new THREE.Vector2(R * 0.82, H * 0.95), new THREE.Vector2(R * 0.7, H), new THREE.Vector2(0, H)];
+  prof.splice(0, prof.length, ...new THREE.SplineCurve(prof.slice(0, 5)).getPoints(28), ...new THREE.QuadraticBezierCurve(prof[4], new THREE.Vector2(R * 0.78, H), prof[5]).getPoints(8).slice(1), prof[6]); // one smooth swell, not flats
   const rk = clamp(0.62 * (S.rr ?? 60) / 60, 0.06, 1); // the corner slider shapes the shell itself: 0 a square box, 60 as modelled, 100 and up a round drum
   const body = rsqLathe(prof, rk, 16).scale(1, 1, (D * 0.8) / (2 * R)).translate(0, 0, cz); own(body, mats.foam); // the shell: a rounded square swelling at the middle
   for (let i = 1; i < 6; i++) own(new THREE.TorusGeometry(R * 0.66 * (i / 6), 0.0009, 4, 48).rotateX(Math.PI / 2).scale(1, 1, (D * 0.8) / (2 * R)).translate(0, H + 0.0006, cz), mats.trim); // the lid's fine rings
@@ -1444,9 +1445,14 @@ const headAy = (look, st, W, H) => look === 'hmirror' ? H - (st === 'square' ? M
 function combGeo0(group, W, D, H) {
   const own = meshIn(group), st = S.style || 'paddleS', pinM = new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.5 }), pale = new THREE.MeshStandardMaterial({ color: 0xf1ede6, roughness: 0.6 });
   if (st === 'tail') { // a rat-tail comb: the teeth off a spine along one side, a spike for parting below
-    const hh = H * 0.47, y0 = H - hh, sp = 0.007, s = new THREE.Shape(); s.moveTo(0, 0); s.quadraticCurveTo(-0.002, y0 * 0.6, -0.003, y0 - 0.025); s.quadraticCurveTo(-0.004, y0 - 0.004, -W / 2, y0); s.lineTo(W / 2 - sp, y0); s.lineTo(W / 2 - sp, H - 0.004); s.quadraticCurveTo(W / 2 - sp, H, W / 2 - sp + 0.004, H); s.lineTo(W / 2 - 0.002, H); s.quadraticCurveTo(W / 2, H, W / 2, H - 0.003); s.lineTo(W / 2, y0 - 0.03); s.quadraticCurveTo(0.004, y0 * 0.55, 0, 0);
-    own(flatPlate(s, D * 0.9, -D * 0.95, 0.0008), mats.foam); // the spine, the tail and the root the teeth hang from
-    const teeth = [], tl = W - sp - 0.001; for (let y = y0 + 0.0015; y < H - 0.002; y += 0.0024) teeth.push(new RoundedBoxGeometry(tl, 0.0012, D * 0.7, 1, 0.0004).translate(W / 2 - sp - tl / 2 + 0.0005, y, -D / 2)); own(mergeG(teeth), mats.foam); // fine teeth
+    const hh = H * 0.47, y0 = H - hh, xb = 0.0042, xt = xb - W, xs = xb - W * 0.34, t = Math.min(D * 0.75, 0.0045), cz = -D / 2, s = new THREE.Shape(); // the back edge runs dead straight from the tip of the tail to the far end; the teeth come off the other side
+    s.moveTo(xb, y0 - 0.03); s.lineTo(xb, H - 0.007); s.quadraticCurveTo(xb, H, xb - 0.007, H - 0.0004); s.quadraticCurveTo(xs - 0.004, H - 0.0014, xt + 0.0006, H - 0.0062); s.quadraticCurveTo(xt - 0.0004, H - 0.0072, xt + 0.0008, H - 0.0076); s.quadraticCurveTo(xs - 0.006, H - 0.0086, xs, H - 0.0096); // the far end: a stout end tooth swept out of the spine
+    s.lineTo(xs, y0 + 0.0052); s.lineTo(xt + 0.0008, y0 + 0.0032); s.quadraticCurveTo(xt - 0.0005, y0 + 0.0024, xt + 0.0006, y0 + 0.0014); s.quadraticCurveTo(xb - 0.0098, y0 - 0.0015, xb - 0.0078, y0 - 0.03); s.closePath(); // the near end: its end tooth running round in a hollow curve into the tail
+    own(flatPlate(s, t, cz - t / 2, 0.0009), mats.foam);
+    const TN = 60, M = 32, BO = 0.0009, BV = 0, NK = 0.0039 + BO, pos = [], idx = [], yt = y0 - 0.0295; for (let i = 0; i <= TN; i++) { const y = yt * (1 - Math.cos(i / TN * Math.PI / 2)), v = y / yt, r = (0.0006 + (NK - 0.0006) * v ** 0.85) * Math.min(1, Math.sqrt(y / 0.0012 + 0.02)), rz = Math.min(r, t / 2 + BV), e = 1 - 0.82 * v ** 8, sq = (c) => Math.sign(c) * Math.abs(c) ** e; for (let q = 0; q < M; q++) { const a = q / M * Math.PI * 2; pos.push(xb + BO - r + r * sq(Math.cos(a)), y, cz + rz * sq(Math.sin(a))); } }
+    for (let i = 0; i < TN; i++) for (let q = 0; q < M; q++) { const a = i * M + q, b = i * M + (q + 1) % M; idx.push(a, a + M, b, b, a + M, b + M); } for (let q = 1; q < M - 1; q++) idx.push(0, q, q + 1, TN * M, TN * M + q + 1, TN * M + q);
+    { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3 * 2), 2)); g.setIndex(idx); g.computeVertexNormals(); own(outward(g), mats.foam); } // the tail, round and tapering to a point
+    const teeth = [], tl = xs - xt + 0.0006, n = Math.round((hh - 0.0165) / 0.0024); for (let i = 0; i < n; i++) { const y = y0 + 0.0072 + i * (hh - 0.0172 - 0.0004) / (n - 1), g = new RoundedBoxGeometry(tl, 0.0014, t * 0.8, 2, 0.0005), p = g.attributes.position; for (let q = 0; q < p.count; q++) { const v = 0.5 - p.getX(q) / tl; p.setY(q, p.getY(q) * (1 - 0.45 * v)); p.setZ(q, p.getZ(q) * (1 - 0.5 * v)); } g.computeVertexNormals(); teeth.push(g.translate(xs + 0.0006 - tl / 2, y, cz)); } own(mergeG(teeth), mats.foam); // the teeth, each finer toward its tip
     return; }
   if (st === 'round') { // a round brush: a lathed handle, a slim barrel, rings of bristles out to W
     const hl = H * 0.44, R = W / 2, br = Math.min(0.012, R * 0.4), cz = -D / 2;
@@ -1680,8 +1686,8 @@ function placeSpecial() { // after the usual layout: on the lounger's cushion wi
 const ZF_SYNC = ['color', 'emissive', 'opacity', 'transparent', 'map', 'roughness', 'metalness', 'visible', 'side'];
 const ZF_V = new WeakMap(), ZF_OF = new WeakMap();
 function zfVariant(m, lvl) {
-  if (ZF_OF.has(m)) return m; let vs = ZF_V.get(m); if (!vs) ZF_V.set(m, (vs = {})); let v = vs[lvl];
-  if (!v) { v = m.clone(); v.polygonOffset = true; v.polygonOffsetFactor = -lvl; v.polygonOffsetUnits = -4 * lvl; ZF_OF.set(v, m); vs[lvl] = v; }
+  if (ZF_OF.has(m) || (m.polygonOffset && m.polygonOffsetUnits < 0)) return m; /* one given its own order (a field's dirt over its grass) keeps it */ let vs = ZF_V.get(m); if (!vs) ZF_V.set(m, (vs = {})); let v = vs[lvl];
+  if (!v) { v = m.clone(); v.polygonOffset = true; v.polygonOffsetFactor = -0.06 * lvl; /* a whole step here moved a slanted face by a pixel's slope: centimetres, over thin parts in front of it */ v.polygonOffsetUnits = -4 * lvl; ZF_OF.set(v, m); vs[lvl] = v; }
   return v;
 }
 const zfSync = function (r, sc, c, g, m) { aoSide.call(this, r, sc, c, g, m); const ms = [].concat(this.material); for (const v of ms) { const o = v && ZF_OF.get(v); if (!o) continue; for (const k of ZF_SYNC) { const a = o[k]; if (a && a.isColor) v[k].copy(a); else if (v[k] !== a) { v[k] = a; if (k === 'map' || k === 'transparent' || k === 'side') v.needsUpdate = true; } } } };

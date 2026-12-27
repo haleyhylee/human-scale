@@ -1681,6 +1681,17 @@ body:has(.tippop:not([hidden])) .coach { visibility: hidden; } /* no tip over th
   .acts { padding: 0 19.6px 0 15px; } .vrow { display: flex; justify-content: space-between; padding: 0 20px; }
   .hs2 > .bl { padding: 0 13.8px 0 13.1px; }
 }
+/* the lens number stands exactly midway between the camera and the mm: the dial runs from the camera's edge to the row's end */
+.camblk .camtop .vrbtn { grid-area: 1 / 1; } .camblk .camtop #lensDef { grid-area: 1 / 2; }
+.camblk .camtop #lensDial { grid-area: 1 / 2 / 2 / 4; justify-self: stretch; margin-left: calc((var(--c2) + var(--ci)) / 2); } @media (min-width: 861px) { .camblk { --ls: 14px; } html[lang="en"] .camblk { --ls: 5px; } html .camblk .camtop .lens #lensDef.ll { left: calc(-1 * var(--ls)); } html .camblk .camtop .lens #lensDial.dial { margin-left: calc((var(--c2) + var(--ci)) / 2 - var(--ls)); } html .camblk .camtop .lens #lensDial b { position: relative; left: 1.5px; } } @media (min-width: 861px) and (max-width: 1100px) { html:not([lang="en"]) .camblk { --ls: 13px; } } /* VR, camera, figure and mm with the same gap between each: the camera set further left than its column */ #lensDial b { flex: 1; text-align: center; }
+@media (max-width: 860px) { /* the scene row and the two rows under it: the first starts and the last ends on the same two lines */
+  .acts { padding: 0 20px; } .hs2 > .br { padding: 0 14px 0 13.5px; } .camblk .camr::before { right: 0; } .camblk .cubes { margin-left: -2px; }
+  html:not([lang="en"]) .camblk .lens .dial.l3 { font-size: 12px; }
+}
+.acts .act { flex: 0 0 auto; width: auto; }
+@media (min-width: 861px) { .camblk .lens .dial.l3 { font-size: 11px; } html[lang="en"] .acts { padding: 0 30px 0 28.5px; } }
+@media (max-width: 860px) { html:not([lang="en"]) .acts { padding-left: 14.5px; } }
+.camblk .camtop .lens:has(.l3) #lensDef { left: -4px; } .camblk .camtop .lens:has(.l3) #lensDial { margin-left: calc((var(--c2) + var(--ci)) / 2 - 4px); } /* three figures: the camera a little left, so the number has room on both sides */
 /* the sources in sight without a click: a slim line under the hint, in the welcome card, and the window behind it */
 .hs2 > .bc { flex-direction: column; gap: 5px; padding: 0 60px; }
 .srcstrip { max-width: 100%; margin: 0; padding: 2px 0; border: 0; background: none; font: 400 11px/1.4 var(--font-body); color: var(--ink-2); text-align: center; cursor: pointer; }
@@ -1705,12 +1716,12 @@ body:has(.tippop:not([hidden])) .coach { visibility: hidden; } /* no tip over th
 .checklist li.ckgrp { display: block; padding: 9px 12px 7px; font-size: 12px; font-weight: 600; color: var(--ink); background: #f7f7f7; } .checklist li.ckgrp small { font-weight: 400; color: var(--ink-2); margin-left: 6px; }
 #toastText { white-space: pre-line; }
 /* the welcome card: who it is for, three scenes to open, then the steps */
-.wcard .wsub { margin: -2px 0 0; padding-right: 0; font-size: 16px; line-height: 1.45; font-weight: 600; color: var(--ink); } .wcard .wlead { margin-top: -6px; font-size: 13px; color: var(--ink-2); }
+.wcard .wsub { margin: -2px 0 0; padding-right: 0; font-size: 16px; line-height: 1.45; font-weight: 600; color: var(--ink); } .wcard .wlead { margin-top: -6px; font-size: 13px; color: var(--ink-2); } .wcard .wkick { margin-top: -6px; text-align: left; white-space: normal; font-size: 11.5px; line-height: 1.5; text-wrap: pretty; }
 .wscen .lv { padding: 0; background: none; font: 700 12px var(--font-body); color: var(--ink); } .wscen .lv::before { content: "—"; color: var(--accent); font-weight: 400; margin-right: 7px; }
 .wscens { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
 .wscens button { display: flex; flex-direction: column; min-width: 0; padding: 0; border: 1px solid var(--line); background: #fff; font: 400 11.5px/1.35 var(--font-body); color: var(--ink); text-align: left; cursor: pointer; }
 .wscens button:hover, .wscens button:focus-visible { border-color: var(--ink); } .wscens img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; } .wcard .wgo { flex: none; }
-.wscens b { display: block; padding: 7px 8px 0; font-weight: 600; } .wscens button > span { padding: 0 8px 8px; color: var(--ink-2); }
+.wscens b { display: flex; flex: 1; align-items: center; justify-content: center; padding: 8px 6px; font-weight: 600; text-align: center; } .wcard .srcstrip { width: 100%; text-align: left; }
 @media (min-width: 861px) { .wcard { width: min(460px, 100%); } }
 @media (max-width: 560px) { .wcard .wsub { font-size: 14.5px; } .wcard .wlead { font-size: 12.5px; } .wscens img { aspect-ratio: 1; } .wscens button { font-size: 11px; } .datainfo .dtwo { grid-template-columns: 1fr; } }
 @media (max-height: 800px) { .wcard .whow { display: none; } } /* a low window: the start button stays in sight */
@@ -1731,17 +1742,17 @@ html[lang="en"] .seo-intro [lang="ko"] { display: none; }
   <div class="wcard">
     <button type="button" class="btn icon wx" id="welcomeX" aria-label="닫기" data-en-aria="Close">×</button>
     <span class="wm" id="welcomeT" aria-label="Human Scale">Human<i aria-hidden="true">—</i>Scale</span>
-    <p class="wsub" id="welcomeD" data-en="Can wheelchair users, older people, children and people of short stature use it? Check at the design stage, in 3D.">휠체어 사용자, 고령자, 어린이, 저신장인도 쓸 수 있는 크기인지 설계 단계에서 3D로 확인하세요.</p>
-    <p class="wlead" data-en="A universal design checking tool: put a product at real size beside a person and see approach space, posture load and control height.">실물 크기의 제품을 사람 옆에 놓고 접근 공간, 자세 부담, 조작 높이를 살펴보는 유니버설 디자인 검증 도구예요.</p>
+    <p class="wsub" id="welcomeD" data-en="How big is this product in real life?">이 제품은 실제로 어느 정도 사이즈일까?</p>
+    <p class="wlead" data-en="A universal design tool: check in 3D, at the design stage, that a product fits many kinds of bodies.">다양한 체형이 쓸 수 있는 크기인지 설계 단계에서 3D로 확인하는 유니버설 디자인 도구예요.</p>
+    <p class="wkick"><span data-en="Designed &amp; built by a ">일상적인 제품들의 스케일 추측 문제를 해결하기 위해
+</span><span class="wme" data-en="product designer">제품디자이너</span><span data-en=" as a side project
+to solve everyday product scale guesswork.">가 직접 기획&#8288;·&#8288;제작한 사이드 프로젝트입니다.</span></p>
     <div class="wscen" role="group" aria-labelledby="wscenT"><span class="lv info" id="wscenT" data-en="Open an example">대표 장면 바로 열기</span><div class="wscens" id="welcomeScen"></div></div>
     <div class="whow"><span class="lv info" data-en="How to use">사용법</span><p class="wsteps"><span data-en="1  Pick a product: from the ☰ list or search, or your own 3D model">1  제품 고르기: ☰ 목록·검색, 또는 내 3D 모델</span><span data-en="2  Change the size and the person: dimensions, body, height">2  크기·사람 바꾸기: 치수, 체형, 키</span><span data-en="3  Press ▶: see it held or sat on, with hand and posture checks">3  ▶ 누르기: 쥐고 앉는 모습과 손·자세 확인</span></p></div>
     <button type="button" class="btn accent wgo" id="welcomeGo" data-en="Start Exploring">시작하기</button>
     <button type="button" class="srcstrip" data-open="data"></button>
     <div class="wfoot">
       <label class="woff"><input type="checkbox" id="welcomeOff"><span data-en="Don't show this again">다시 보지 않기</span></label>
-      <p class="wkick"><span data-en="Designed &amp; built by a ">일상적인 제품들의 스케일 추측 문제를 해결하기 위해
-</span><span class="wme" data-en="product designer">제품디자이너</span><span data-en=" as a side project
-to solve everyday product scale guesswork.">가 직접 기획·제작한 사이드 프로젝트입니다.</span></p>
     </div>
   </div>
 </div>
