@@ -56,7 +56,7 @@ function seatFeet(A, add) { // the person's own chair, stool or sofa: do the fee
   if (d > 0.08) { lv = 'warn'; txt = L(`오금보다 ${cmi(d)}cm 높아 발이 떠요 · 편하게 디디려면 높이 ${cmi(d)}cm 발받침이 필요해요`, `${cmi(d)} cm above the knee crease, feet dangle · a ${cmi(d)} cm footrest puts them flat`); }
   else if (d > 0.035) { lv = 'info'; txt = L(`오금보다 ${cmi(d)}cm 높아 허벅지 뒤가 조금 눌려요 · ${cmi(d)}cm 발받침이면 편해요`, `${cmi(d)} cm above the knee crease, a little pressure under the thighs · a ${cmi(d)} cm footrest eases it`); }
   else if (d < -0.07) { lv = 'info'; txt = L(`오금보다 ${cmi(-d)}cm 낮아 무릎이 올라와요`, `${cmi(-d)} cm below the knee crease, knees rise`); }
-  add(L(`${pr.ko} 높이`, 'Seat'), `${nm} ${cmi(A.seatTop)}cm${fit} · ${txt}`, lv);
+  add(L(`${pr.ko} 높이`, 'Seat'), `${nm} ${cmi(A.seatTop)}${uSp()}cm${fit} · ${txt}`, lv);
 }
 function furnitureChecks(out, add, push, b0) {
   const A = S.A, p = PP(), P = dims(), Lm = out.land, who = pLabel(PERSONAS[S.persona]), whoEn = who.toLowerCase(), st = furn();
@@ -136,7 +136,7 @@ function furnitureChecks(out, add, push, b0) {
         add(L('세면대 높이', 'Basin height'), L(`${cmi(P.H)}cm · 팔꿈치 ${cmi(Lm.elY)}cm − 10 = ${cmi(ideal)}cm가 알맞아요 · 보통 80~85cm`, `${cmi(P.H)} cm · elbow ${cmi(Lm.elY)} cm − 10 = ${cmi(ideal)} cm suits · usually 80–85 cm`), lv);
         if (lv !== 'good') push(`basin-h:${S.persona}:${mmi(P.H)}`, lv, L(`세면대 높이를 ${mmi(P.H)}→${mm5}mm로 바꾸면 ${who}에게 편해요.`, `A ${mm5} mm basin (now ${mmi(P.H)}) suits this ${whoEn}.`), ok, () => setDimEffective('h', mm5));
       }
-      add(L('볼 바닥', 'Bowl bottom'), `${cmi(P.H - sk.depth * k)}cm · ${rt}`, rl);
+      add(L('볼 바닥', 'Bowl bottom'), `${cmi(P.H - sk.depth * k)}${uSp()}cm · ${rt}`, rl);
     } else if (st === 'sink') {
       if (A.seated) add(L('접근', 'Access'), L('싱크대 아래에 무릎 공간이 없어 개수대까지 손이 멀어요', 'No knee space under the sink, so the bowl is far away'), 'bad');
       else {
@@ -144,7 +144,7 @@ function furnitureChecks(out, add, push, b0) {
         add(L('조리대 높이', 'Counter height'), L(`${cmi(P.H)}cm · 팔꿈치 ${cmi(Lm.elY)}cm − 12 = ${cmi(ideal)}cm가 알맞아요 · 키÷2+5 = ${cmi(A.H / 2 + 0.05)}cm`, `${cmi(P.H)} cm · elbow ${cmi(Lm.elY)} cm − 12 = ${cmi(ideal)} cm suits · height÷2 + 5 = ${cmi(A.H / 2 + 0.05)} cm`), lv);
         if (lv !== 'good') push(`sink-h:${S.persona}:${mmi(P.H)}`, lv, L(`싱크대 높이를 ${mmi(P.H)}→${mm5}mm로 바꾸면 ${who}에게 편해요.`, `A ${mm5} mm counter (now ${mmi(P.H)}) suits this ${whoEn}.`), ok, () => setDimEffective('h', mm5));
       }
-      add(L('개수대 바닥', 'Bowl bottom'), `${cmi(P.H - 0.2 * S.scale)}cm · ${rt}`, rl);
+      add(L('개수대 바닥', 'Bowl bottom'), `${cmi(P.H - 0.2 * S.scale)}${uSp()}cm · ${rt}`, rl);
     } else if (st === 'drawer') {
       const n = drawerCount(S.h / 1000), topH = drawerHandle(n - 1), botH = drawerHandle(0);
       let lv, txt;
@@ -165,7 +165,7 @@ function furnitureChecks(out, add, push, b0) {
       add(L('옷봉', 'Hanging rail'), `${cmi(rail)}cm · ${L('손이 닿는 높이', 'reach')} ${cmi(reach)}cm · ` + (d > 0.05 ? L(`${cmi(d)}cm 높아 발돋움해야 걸어요`, `${cmi(d)} cm too high, on tiptoe to hang`) : d > -0.15 ? L('팔을 뻗어 걸 수 있어요', 'reachable with the arm up') : L('편하게 걸어요', 'easy to hang on')), d > 0.15 ? 'bad' : d > 0.05 ? 'warn' : 'good');
       if (d > 0.05) push(`rail:${S.persona}:${mmi(rail)}`, d > 0.15 ? 'bad' : 'warn', L(`옷장 높이를 ${S.h}→${Math.round(((reach + 0.12 * k) / k) * 200) * 5}mm로 낮추면 ${who} 손이 옷봉에 닿아요.`, `A ${Math.round(((reach + 0.12 * k) / k) * 200) * 5} mm wardrobe (now ${S.h}) puts the rail in this ${whoEn}'s reach.`), ok, () => setDimEffective('h', Math.round(((reach + 0.12 * k) / k) * 200) * 5));
       const hdl = Math.min(1.1, (S.h / 1000) * 0.5) * k;
-      add(L('문 손잡이', 'Door handle'), `${cmi(hdl)}cm · ` + (hdl > Lm.shY ? L('어깨보다 높아요', 'above the shoulder') : hdl < Lm.elY - 0.25 ? L('낮아서 숙여 열어요', 'low, you bend to open') : L('편하게 열어요', 'easy to open')), hdl > Lm.shY || hdl < Lm.elY - 0.25 ? 'warn' : 'good');
+      add(L('문 손잡이', 'Door handle'), `${cmi(hdl)}${uSp()}cm · ` + (hdl > Lm.shY ? L('어깨보다 높아요', 'above the shoulder') : hdl < Lm.elY - 0.25 ? L('낮아서 숙여 열어요', 'low, you bend to open') : L('편하게 열어요', 'easy to open')), hdl > Lm.shY || hdl < Lm.elY - 0.25 ? 'warn' : 'good');
       add(L('문 여는 공간', 'Door swing'), L(`문 한 짝 폭 ${cmi(P.W / 2)}cm · 앞에 ${cmi(P.W / 2)}cm 이상 비워야 해요`, `Each door ${cmi(P.W / 2)} cm wide · keep ${cmi(P.W / 2)} cm clear in front`), 'info');
     } else elbowCheck(top);
     if (st !== 'sink' && st !== 'coffee' && st !== 'drawer' && st !== 'wardrobe') add(L('손 닿기', 'Reach'), rt, rl === 'good' ? 'good' : 'info');
@@ -185,7 +185,7 @@ function furnitureChecks(out, add, push, b0) {
       if (PERSONAS[S.persona]?.kind === 'wheel') add(L('휠체어 사용자', 'Wheelchair user'), L('페달은 다리로 밟아야 해요 · 손으로 돌리는 핸드사이클이 맞아요', 'the pedals need the legs · a hand-cranked handcycle suits'), 'bad');
       const arm = (A.upperArm + A.forearm) * 0.97, g = human.worldToLocal(holder.localToWorld((holder.userData.bikeBars ? new V3(-holder.userData.bikeBars.x, holder.userData.bikeBars.y, holder.userData.bikeBars.z) : new V3(-((b.jet || b.scooter ? b.W * 1000 : S.w) / 2000 - 0.07), b.bar.y, b.bar.z))));
       let f = st === 'carseat' ? -Math.round(carseatFrame(P.W / S.scale, P.D / S.scale, P.H / S.scale).rec * 180 / Math.PI) : 0; while (f < 60 && basePose(A, p, f).shR.distanceTo(g) > arm) f += 2; out.flex = b.cruiser && f >= 60 ? 6 : f; // lean forward till the hands reach the grips (a scooter's rider starts with the back on the backrest)
-      add(L('핸들', 'Handlebar'), L(`안장보다 ${cmi(Math.abs(b.bar.y - S.h / 1000) * k)}cm ${b.bar.y >= S.h / 1000 ? '높아요' : '낮아요'} · ${b.cruiser && f >= 60 ? '손잡이가 멀어 손이 닿지 않아요' : `상체를 ${f}° 숙여 잡아요`}`, `${cmi(Math.abs(b.bar.y - S.h / 1000) * k)} cm ${b.bar.y >= S.h / 1000 ? 'above' : 'below'} the saddle · ${b.cruiser && f >= 60 ? 'the grips are out of reach' : `leaning ${f}° to hold it`}`) , f >= 60 ? 'bad' : f > 45 ? 'warn' : 'good');
+      add(L('핸들', 'Handlebar'), L(`안장보다 ${cmi(Math.abs(b.bar.y - S.h / 1000) * k)}${uSp()}cm ${b.bar.y >= S.h / 1000 ? '높아요' : '낮아요'} · ${b.cruiser && f >= 60 ? '손잡이가 멀어 손이 닿지 않아요' : `상체를 ${f}° 숙여 잡아요`}`, `${cmi(Math.abs(b.bar.y - S.h / 1000) * k)} cm ${b.bar.y >= S.h / 1000 ? 'above' : 'below'} the saddle · ${b.cruiser && f >= 60 ? 'the grips are out of reach' : `leaning ${f}° to hold it`}`) , f >= 60 ? 'bad' : f > 45 ? 'warn' : 'good');
     } else if (st === 'carseat' || st === 'lounge') { // reclined: the backrest's angle, the headrest against the head, then the car seat's height (or the scooter's) or the lounge's arms and ottoman
       const k = S.scale, cs = st === 'carseat', f = cs ? carseatFrame(P.W / k, P.D / k, P.H / k) : loungeFrame(P.W / k, P.D / k, P.H / k), rec = Math.round((f.rec * 180) / Math.PI);
       out.flex = -rec; // the back against the backrest
@@ -204,7 +204,7 @@ function furnitureChecks(out, add, push, b0) {
         add(L('등받이', 'Backrest'), L(`${rec}° 뒤로 · 좌면 ${tilt}° · 엉덩이 각도 ${hip}° · `, `${rec}° back · seat ${tilt}° · hip angle ${hip}° · `) + (hip < 100 ? L('곧게 앉아 쉬는 의자로는 덜 편해요', 'upright, less restful') : hip > 125 ? L('많이 누워 책을 보기 어려워요', 'laid far back, hard to read') : L('쉬기 좋은 각도예요(100~125°)', 'restful (100–125°)')), hip < 100 || hip > 125 ? 'warn' : 'good');
         if (!f.arms) add(L('팔걸이', 'Armrests'), L('없어요 · 팔은 허벅지 위에 놓여요 · 일어날 때 짚을 곳이 없어요', 'none · the arms lie on the thighs · nothing to push up on to stand'), p.kind === 'elder' ? 'warn' : 'info');
         else { const arm = f.arm * k, ad = arm - Lm.elY, alv = Math.abs(ad) <= 0.04 ? 'good' : Math.abs(ad) <= 0.08 ? 'warn' : 'bad';
-        add(L('팔걸이 높이', 'Armrest height'), `${cmi(arm)}cm · ` + (alv === 'good' ? L('앉은 팔꿈치 높이와 맞아요', 'level with the seated elbow') : ad > 0 ? L(`앉은 팔꿈치보다 ${cmi(ad)}cm 높아 어깨가 들려요`, `${cmi(ad)} cm above the seated elbow, lifts the shoulders`) : L(`앉은 팔꿈치보다 ${cmi(-ad)}cm 낮아 팔이 안 닿아요`, `${cmi(-ad)} cm below the seated elbow, the arms don't rest on it`)), alv);
+        add(L('팔걸이 높이', 'Armrest height'), `${cmi(arm)}${uSp()}cm · ` + (alv === 'good' ? L('앉은 팔꿈치 높이와 맞아요', 'level with the seated elbow') : ad > 0 ? L(`앉은 팔꿈치보다 ${cmi(ad)}cm 높아 어깨가 들려요`, `${cmi(ad)} cm above the seated elbow, lifts the shoulders`) : L(`앉은 팔꿈치보다 ${cmi(-ad)}cm 낮아 팔이 안 닿아요`, `${cmi(-ad)} cm below the seated elbow, the arms don't rest on it`)), alv);
         if (alv !== 'good') { const v = clamp(Math.round((Lm.elY / k) * 200) * 5, 440, 620); push(`la-arm:${S.persona}:${dv('armH')}`, alv, L(`팔걸이를 ${dv('armH')}→${v}mm로 하면 팔꿈치가 편히 놓여요.`, `Armrests at ${v} mm (now ${dv('armH')}) rest the elbows.`), ok, () => { S.det = { ...S.det, armH: v }; }); } }
         if (f.ott) {
           const R = A.otReach || { horiz: 1, near: 0, far: 2 }, gap = +dv('otGap'), far = R.near - 0.04 > R.horiz, close = R.horiz > R.far, r = far ? 1 : close ? 0 : 0.9;
@@ -223,7 +223,7 @@ function furnitureChecks(out, add, push, b0) {
       const ring = stoolRing(S.h / 1000, S.w / 1000, clamp(+dv('ringH') / 1000, 0.05, S.h / 1000 - 0.06)), ry = ring.y * S.scale, dd = seat - ry - pop;
       if (barTable()) { const top = +dv('btH') / 1000, g = top - seat, lv = g < 0.22 || g > 0.36 ? 'warn' : 'good'; add(L('바 테이블', 'Bar table'), L(`상판 ${cmi(top)}cm · 좌면과 ${cmi(g)}cm 차이 · 25~33cm가 알맞아요`, `top ${cmi(top)} cm · ${cmi(g)} cm over the seat · 25–33 cm suits`), lv); if (lv !== 'good') { const v = clamp(Math.round((seat + 0.29) * 200) * 5, 850, 1250); push(`btH:${S.persona}:${dv('btH')}`, lv, L(`바 테이블을 ${v}mm로 하면 좌면과 29cm 차이가 돼요.`, `A ${v} mm bar table sits 29 cm over the seat.`), ok, () => { S.det = { ...S.det, btH: v }; }); } } // the table and the seat, kept in step
       add(L('좌면 높이', 'Seat height'), L(`${cmi(seat)}cm · 바 테이블(102~107cm)엔 71~84cm, 아일랜드 식탁(86~91cm)엔 61~69cm가 맞아요`, `${cmi(seat)} cm · bar tables (102–107 cm) take 71–84 cm, counters (86–91 cm) 61–69 cm`), 'info');
-      add(L('발받침', 'Footrest'), `${cmi(ry)}cm · ` + (dd > 0.06 ? L(`오금보다 ${cmi(dd)}cm 멀어 발끝만 닿아요`, `${cmi(dd)} cm too far down, only the toes reach`) : dd < -0.1 ? L('가까워서 무릎이 많이 굽어요', 'close, so the knees bend a lot') : L('발을 편하게 올려요', 'feet rest comfortably')), dd > 0.06 ? 'warn' : dd < -0.1 ? 'info' : 'good');
+      add(L('발받침', 'Footrest'), `${cmi(ry)}${uSp()}cm · ` + (dd > 0.06 ? L(`오금보다 ${cmi(dd)}cm 멀어 발끝만 닿아요`, `${cmi(dd)} cm too far down, only the toes reach`) : dd < -0.1 ? L('가까워서 무릎이 많이 굽어요', 'close, so the knees bend a lot') : L('발을 편하게 올려요', 'feet rest comfortably')), dd > 0.06 ? 'warn' : dd < -0.1 ? 'info' : 'good');
     } else if (st === 'office') { // the gas lift's range, the armrests and the backrest against this person
       const k = S.scale, lo = (dv('gasMin') / 1000) * k, hi = (Math.max(dv('gasMax'), dv('gasMin')) / 1000) * k, want = pop + 0.01;
       add(L('좌면 높이', 'Seat height'), L(`${cmi(seat)}cm (가스 실린더 ${cmi(lo)}~${cmi(hi)}cm) · 오금 높이 ${cmi(pop)}cm`, `${cmi(seat)} cm (gas lift ${cmi(lo)}–${cmi(hi)} cm) · knee crease ${cmi(pop)} cm`)
@@ -233,10 +233,10 @@ function furnitureChecks(out, add, push, b0) {
       if (want > hi + 0.005) push(`gas-hi:${S.persona}:${dv('gasMax')}`, 'warn', L(`좌면 최고를 ${dv('gasMax')}→${Math.round((want / k) * 200) * 5}mm로 올리면 ${who}에게 맞아요.`, `A ${Math.round((want / k) * 200) * 5} mm highest seat (now ${dv('gasMax')}) suits this ${whoEn}.`), ok, () => { S.det = { ...S.det, gasMax: Math.round((want / k) * 200) * 5 }; });
       if (dv('arm')) {
         const arm = seat + (dv('armH') / 1000) * k, ad = arm - Lm.elY, alv = Math.abs(ad) <= 0.03 ? 'good' : Math.abs(ad) <= 0.06 ? 'warn' : 'bad';
-        add(L('팔걸이 높이', 'Armrest height'), `${cmi(arm)}cm · ` + (alv === 'good' ? L('앉은 팔꿈치 높이와 맞아요', 'level with the seated elbow') : ad > 0 ? L(`앉은 팔꿈치보다 ${cmi(ad)}cm 높아 어깨가 들려요`, `${cmi(ad)} cm above the seated elbow, lifts the shoulders`) : L(`앉은 팔꿈치보다 ${cmi(-ad)}cm 낮아 팔이 안 닿아요`, `${cmi(-ad)} cm below the seated elbow, the arms don't rest on it`)), alv);
+        add(L('팔걸이 높이', 'Armrest height'), `${cmi(arm)}${uSp()}cm · ` + (alv === 'good' ? L('앉은 팔꿈치 높이와 맞아요', 'level with the seated elbow') : ad > 0 ? L(`앉은 팔꿈치보다 ${cmi(ad)}cm 높아 어깨가 들려요`, `${cmi(ad)} cm above the seated elbow, lifts the shoulders`) : L(`앉은 팔꿈치보다 ${cmi(-ad)}cm 낮아 팔이 안 닿아요`, `${cmi(-ad)} cm below the seated elbow, the arms don't rest on it`)), alv);
         if (alv !== 'good') { const v = clamp(Math.round(((Lm.elY - seat) / k) * 200) * 5, 120, 350); push(`arm-h:${S.persona}:${dv('armH')}`, alv, L(`팔걸이를 좌면 위 ${dv('armH')}→${v}mm로 하면 ${who} 팔꿈치가 편히 놓여요.`, `Armrests ${v} mm above the seat (now ${dv('armH')}) rest this ${whoEn}'s elbows.`), ok, () => { S.det = { ...S.det, armH: v }; }); }
         const gap = (dv('armGap') / 1000) * k, hipW = A.hipW * 1.1, gd = gap - hipW, glv = gd < 0 ? 'bad' : gd < 0.04 ? 'warn' : gap - A.shoulderHalf * 2 > 0.12 ? 'info' : 'good';
-        add(L('팔걸이 간격', 'Between armrests'), `${cmi(gap)}cm · ` + (gd < 0 ? L(`앉은 엉덩이 폭(${cmi(hipW)}cm)보다 ${cmi(-gd)}cm 좁아 끼어요`, `${cmi(-gd)} cm narrower than the seated hips (${cmi(hipW)} cm), a squeeze`) : gd < 0.04 ? L(`엉덩이 폭에 꼭 맞아 빠듯해요`, 'a tight fit at the hips') : glv === 'info' ? L('넓어서 팔을 옆으로 벌려야 닿아요', 'wide, the arms reach out to it') : L('엉덩이 폭보다 넉넉하고 팔이 편하게 닿아요', 'clear of the hips, the arms rest easily')), glv);
+        add(L('팔걸이 간격', 'Between armrests'), `${cmi(gap)}${uSp()}cm · ` + (gd < 0 ? L(`앉은 엉덩이 폭(${cmi(hipW)}cm)보다 ${cmi(-gd)}cm 좁아 끼어요`, `${cmi(-gd)} cm narrower than the seated hips (${cmi(hipW)} cm), a squeeze`) : gd < 0.04 ? L(`엉덩이 폭에 꼭 맞아 빠듯해요`, 'a tight fit at the hips') : glv === 'info' ? L('넓어서 팔을 옆으로 벌려야 닿아요', 'wide, the arms reach out to it') : L('엉덩이 폭보다 넉넉하고 팔이 편하게 닿아요', 'clear of the hips, the arms rest easily')), glv);
       } else add(L('팔걸이', 'Armrests'), L('없음 · 책상에 가까이 붙일 수 있어요', 'none · slides close to a desk'), 'info');
       if (officeDesk()) { // at its desk: the desk against the seated elbow, the thighs under it, the monitor against the eyes
         const top = (+dv('deskH') / 1000), kb = top + 0.022, ed = kb - Lm.elY, elv = ed > 0.06 ? 'bad' : ed > 0.025 ? 'warn' : ed < -0.08 ? 'warn' : 'good';
@@ -276,7 +276,7 @@ function furnitureChecks(out, add, push, b0) {
     const [wt, we, wl] = dw >= 0.04 ? ['보다 넉넉해요', ', roomy', 'good'] : dw >= 0 ? ['와 비슷해 꼭 맞아요', ', a snug fit', 'good'] : perch && dw >= -0.03 ? [`보다 ${cmi(-dw)}cm 좁지만 걸터앉는 스툴이라 괜찮아요`, `, ${cmi(-dw)} cm narrower but fine to perch on`, 'info'] : [`보다 ${cmi(-dw)}cm 좁아요`, `, ${cmi(-dw)} cm too narrow`, 'warn'];
     if (st !== 'bike' && st !== 'toilet' && st !== 'carseat' && st !== 'lounge') add(L('좌면 폭', 'Seat width'), L(`${cmi(inner)}cm · 앉은 엉덩이 폭 ${cmi(hipW)}cm${wt}`, `${cmi(inner)} cm · seated hip width ${cmi(hipW)} cm${we}`), wl);
   }
-  add(L('크기 감각', 'Size'), `W ${mmi(P.W)} · D ${mmi(P.D)} · H ${mmi(P.H)}mm`, 'info');
+  add(L('크기 감각', 'Size'), `W ${mmi(P.W)} · D ${mmi(P.D)} · H ${mmi(P.H)}${uSp()}mm`, 'info');
   for (const c of out.checks) if (RANK[c.level] > RANK[out.verdict]) out.verdict = c.level;
   const first = out.checks.find((c) => RANK[c.level] > 0);
   if (out.drawerLv) out.verdict = out.drawerLv; // the icon follows the drawer or door actually opened

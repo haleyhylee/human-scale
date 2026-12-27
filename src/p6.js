@@ -153,7 +153,7 @@ function scenShow(sc) {
   ex.hidden = !!$('presetQ').value.trim();
   box.hidden = !(sc && sc.ready); if (box.hidden) return;
   const P = sc.who && PERSONAS[sc.who], parts = [];
-  if (P || sc.hcm) parts.push((P ? L(P.label, P.en) : L(PERSONAS[S.persona].label, PERSONAS[S.persona].en)) + (sc.hcm ? ` ${sc.hcm}cm` : ''));
+  if (P || sc.hcm) parts.push((P ? L(P.label, P.en) : L(PERSONAS[S.persona].label, PERSONAS[S.persona].en)) + (sc.hcm ? ` ${sc.hcm}${uSp()}cm` : ''));
   if (sc.key) parts.push(presetName(sc.key));
   if (sc.where) parts.push(L({ counter: '조리대', table: '테이블', desk: '책상', vanity: '젠다이', wall: '벽', floor: '바닥', hand: '손에 들고', plinth: '받침대' }[sc.where], { counter: 'counter', table: 'table', desk: 'desk', vanity: 'vanity', wall: 'wall', floor: 'floor', hand: 'in hand', plinth: 'plinth' }[sc.where]));
   $('scenTxt').textContent = parts.join(' · ');
@@ -290,7 +290,7 @@ segBind('langSeg', 'lang', (v) => setLang(v));
 function applyLang() {
   document.documentElement.lang = LANG;
   for (const el of document.querySelectorAll('[data-en]')) { if (el.dataset.ko == null) el.dataset.ko = el.textContent; if (!el.dataset.dyn) el.textContent = LANG === 'en' ? el.dataset.en : el.dataset.ko; }
-  for (const [attr, key] of [['aria-label', 'enAria'], ['placeholder', 'enPh'], ['title', 'enTitle']]) {
+  for (const [attr, key] of [['aria-label', 'enAria'], ['placeholder', 'enPh'], ['title', 'enTitle'], ['alt', 'enAlt']]) {
     for (const el of document.querySelectorAll(`[data-${key.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase())}]`)) {
       const ko = 'ko' + key.slice(2);
       if (el.dataset[ko] == null) el.dataset[ko] = el.getAttribute(attr) || '';
@@ -298,6 +298,7 @@ function applyLang() {
     }
   }
   $('btnAI').textContent = L('AI 제안', 'AI ideas');
+  document.title = L('Human Scale — 3D 인체 치수·유니버설 디자인 검증 도구', 'Human Scale — 3D body dimensions and universal design checks');
 }
 for (const b of $('ceilOn').querySelectorAll('button')) b.addEventListener('click', () => { S.ceil = { ...S.ceil, on: b.dataset.v === 'on' }; refresh({ rebuild: S.place === 'wall' }); });
 $('ceilOn').querySelector('.roofic').addEventListener('click', () => $('ceilOn').querySelector('button[data-v="on"]').click()); // the roof icon is part of On
@@ -353,7 +354,9 @@ $('colPopX').addEventListener('click', () => openColPop(false));
 document.addEventListener('pointerdown', (e) => { if (!$('colPop').hidden && !e.target.closest('#colPop, #colNow, #colWheel')) openColPop(false); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('colPop').hidden) openColPop(false); });
 { let drag = false; const at = (e) => { const r = $('colSV').getBoundingClientRect(); HSV.s = clamp((e.clientX - r.left) / r.width, 0, 1); HSV.v = clamp(1 - (e.clientY - r.top) / r.height, 0, 1); drawSV(); setColor(hsv2hex(HSV.h, HSV.s, HSV.v)); };
-  $('colSV').addEventListener('pointerdown', (e) => { drag = true; $('colSV').setPointerCapture(e.pointerId); at(e); }); $('colSV').addEventListener('pointermove', (e) => { if (drag) at(e); }); $('colSV').addEventListener('pointerup', () => { drag = false; }); }
+  $('colSV').addEventListener('pointerdown', (e) => { drag = true; $('colSV').setPointerCapture(e.pointerId); at(e); }); $('colSV').addEventListener('pointermove', (e) => { if (drag) at(e); }); $('colSV').addEventListener('pointerup', () => { drag = false; });
+  { const sv = $('colSV'); sv.tabIndex = 0; sv.setAttribute('role', 'slider'); sv.setAttribute('aria-valuemin', '0'); sv.setAttribute('aria-valuemax', '100'); // arrow keys: left/right the saturation, up/down the brightness (Shift: ten at a time)
+    sv.addEventListener('keydown', (e) => { const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key]; if (!d) return; e.preventDefault(); const n = e.shiftKey ? 0.1 : 0.01; HSV.s = clamp(HSV.s + d[0] * n, 0, 1); HSV.v = clamp(HSV.v + d[1] * n, 0, 1); drawSV(); setColor(hsv2hex(HSV.h, HSV.s, HSV.v)); }); } }
 $('colHue').addEventListener('input', (e) => { HSV.h = +e.target.value; if (HSV.s === 0) HSV.s = 1; if (HSV.v === 0) HSV.v = 1; drawSV(); setColor(hsv2hex(HSV.h, HSV.s, HSV.v)); });
 let picking = false;
 const eyeDrop = async () => {
@@ -1028,7 +1031,7 @@ document.addEventListener('touchmove', (e) => { if (e.touches.length > 1 && !e.t
   const W = $('welcome'), KEY = 'hs-welcome-off';
   let off = false; try { off = localStorage.getItem(KEY) === '1'; } catch {}
   const esc = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
-  const close = () => { if (W.hidden) return; if ($('welcomeOff').checked) { try { localStorage.setItem(KEY, '1'); } catch {} } W.hidden = true; document.removeEventListener('keydown', esc, true); };
+  const close = () => { if (W.hidden) return; if ($('welcomeOff').checked) { try { localStorage.setItem(KEY, '1'); } catch {} } W.hidden = true; document.removeEventListener('keydown', esc, true); const at = document.activeElement; if (!at || at === document.body || W.contains(at)) $('brandTitle').focus({ preventScroll: true }); };
   $('welcomeGo').addEventListener('click', close);
   $('welcomeX').addEventListener('click', close);
   W.addEventListener('click', (e) => { if (e.target === W) close(); });

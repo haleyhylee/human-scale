@@ -22,8 +22,8 @@ It is not only for designers. Anyone with a product in mind, from a sheet of pap
 
 ![The product list: products by category, with a preview of a person using the one pointed at](docs/01-product-list.png)
 
-The product list: 500 examples by category. Point at one to see a person using it at once; step through products or categories with the arrows, or bring in your own 3D model.<br>
-제품 고르기: 예시 제품 500개를 카테고리별로 모았습니다. 마우스를 올리면 사람이 그 제품을 쓰는 모습이 바로 보이고, 화살표로 제품이나 카테고리를 넘겨 볼 수 있습니다. 내 3D 모델도 여기서 불러옵니다.
+The product list: about 500 products in over 1,100 types and sizes, by category. Point at one to see a person using it at once; step through products or categories with the arrows, or bring in your own 3D model.<br>
+제품 고르기: 약 500종(모양·크기까지 1,100가지 이상)의 제품을 카테고리별로 모았습니다. 마우스를 올리면 사람이 그 제품을 쓰는 모습이 바로 보이고, 화살표로 제품이나 카테고리를 넘겨 볼 수 있습니다. 내 3D 모델도 여기서 불러옵니다.
 
 | | |
 |---|---|
@@ -36,7 +36,7 @@ The product list: 500 examples by category. Point at one to see a person using i
 
 - **Many people:** adult women and men, teens, children, older people and wheelchair users, built from real body-measurement data; the build follows height and weight (15–200 kg). No mannequin files to find.
 - **Real product sizes:** phones, laptops, appliances, furniture, paper, buildings and more, sized from products on sale or standards. The model names and sizes behind each one show in the size comparison; the source links are in `tools/market-sizes-sources.json`. Where no real product was found, the size is marked as an estimate.
-- **Quick to choose:** 500 examples in 22 categories, or type a word or a sentence ("a child on a treadmill") to set the whole scene; point at one and a person is shown using it before you pick. On a phone, a tap shows it in use in the main view.
+- **Quick to choose:** about 500 products in 22 categories, or type a word or a sentence ("a child on a treadmill") to set the whole scene; point at one and a person is shown using it before you pick. On a phone, a tap shows it in use in the main view.
 - **Use in motion:** play holding, pressing, opening and sitting.
 - **Universal design checks:** whether the hand reaches, whether it fits one hand, whether height and distance suit each person; show the reach range, or put two people side by side.
 - **Compare sizes:** every size of a product side by side (suitcases 20–30"), outlines of real products' sizes over yours, and fit checks such as airline cabin bags and kitchen clearances.
@@ -68,7 +68,7 @@ The product list: 500 examples by category. Point at one to see a person using i
 
 - **다양한 사람:** 성인 여성·남성, 청소년, 어린이, 노인, 휠체어 사용자. 실제 신체 치수 자료를 바탕으로, 키와 몸무게(15–200kg)에 따라 체형이 바뀝니다. 마네킹 파일을 따로 구할 필요가 없습니다.
 - **제품 크기 예시:** 휴대폰, 노트북, 가전, 가구, 종이, 건축물까지 실제 판매 제품이나 규격을 찾아 크기를 잡았습니다. 근거가 된 모델명과 치수는 사이트의 크기 비교에서 보이고, 출처 주소는 `tools/market-sizes-sources.json`에 있습니다. 실제 제품을 찾지 못한 크기는 추정값으로 표시합니다.
-- **쉬운 제품 고르기:** 예시 제품 500개를 22개 카테고리로 모았습니다. 제품명이나 문장("어린이가 러닝머신에 올라가면")을 입력하면 장면이 한 번에 맞춰집니다. 마우스를 올리면 고르기 전에 사람이 쓰는 모습을 미리 볼 수 있고, 휴대폰에서는 누르면 바로 메인 화면에서 쓰는 모습이 보입니다.
+- **쉬운 제품 고르기:** 약 500종의 제품을 22개 카테고리로 모았습니다. 제품명이나 문장("어린이가 러닝머신에 올라가면")을 입력하면 장면이 한 번에 맞춰집니다. 마우스를 올리면 고르기 전에 사람이 쓰는 모습을 미리 볼 수 있고, 휴대폰에서는 누르면 바로 메인 화면에서 쓰는 모습이 보입니다.
 - **실제 사용 동작:** 쥐기, 누르기, 펼치기, 앉기 같은 동작을 재생해 봅니다.
 - **유니버설 디자인 점검:** 손이 닿는지, 한 손으로 쥘 수 있는지, 높이와 거리가 적당한지 다양한 사람 기준으로 바로 알려 줍니다. 손이 닿는 범위를 표시하거나 두 사람을 나란히 놓고 비교할 수 있습니다.
 - **크기 비교:** 같은 제품의 여러 크기를 나란히(캐리어 20–30인치), 실제 판매 제품 크기를 윤곽선으로 겹쳐 보고, 기내 반입이나 주방 통로 간격 같은 기준도 확인합니다.

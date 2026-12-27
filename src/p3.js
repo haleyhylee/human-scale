@@ -4,6 +4,8 @@ const canvas = $('c'), stage = $('stage');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); renderer.setClearColor(0x000000, 0); // see-through where nothing is drawn: a saved picture keeps no background unless one is chosen
 var BG_CLEAR = true; // the view's background: none (the page shows behind it), or a colour chosen with the BG button
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.debug.checkShaderErrors = false; // asking the graphics card for its error log stops everything until each shader is done: the first picture of a many-material product (a car) came a good deal later
+THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fragment.replace('( softness_probability - 0.3 ) / ( 0.95 - 0.3 )', '( softness_probability - 0.6 ) / ( 0.98 - 0.6 )'); // a wide blur lets light leak in where parts lie above one another (a pale ring inside a car's shadow): cut more of it
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.VSMShadowMap; // blurred wide, as a big soft box throws it, not the hard edge of a bare lamp
 const scene = new THREE.Scene();
@@ -48,9 +50,10 @@ function applyLight() {
     sun.color.set(0xa9b9ff).multiply(tint); sun.intensity = 0.7 * b; fill.color.copy(tint); fill.intensity = 0.2 * b;
     hemi.color.set(0x6e7fae).multiply(tint); hemi.groundColor.set(0x1c2029); hemi.intensity = 0.45 * b;
   } else { // most of the light is the soft boxes'; the lamp only gives the shadow its direction
-    sun.color.copy(tint); sun.intensity = (1.12 - 0.5 * a) * b; fill.color.copy(tint); fill.intensity = 0.08 * b;
+    sun.color.copy(tint); sun.intensity = (0.9 - 0.4 * a) * b; fill.color.copy(tint); fill.intensity = 0.28 * b;
     hemi.color.copy(tint); hemi.groundColor.set(0x9a9a98); hemi.intensity = 0.3 * b;
   }
+  try { near.color.copy(tint); near.userData.k = (LT.night ? 0.12 : 0.72 + 0.5 * a) * b; } catch (e) { /* made just below */ }
   try { applyTheme(); } catch (e) { /* the materials not made yet: the theme sets the background when they are */ }
   try { lampLevel(product); } catch (e) { /* no product yet */ }
 }
@@ -61,14 +64,14 @@ function airFog(cam, tgt) {
   if (!(LT.air > 0) || (typeof PEN !== 'undefined' && PEN.on)) { scene.fog = null; return; }
   const now = performance.now(); if (now - AIR_R.t > 400) { AIR_R.t = now; try { const b = new THREE.Box3().setFromObject(holder); if (human.visible) b.expandByObject(human); const sp = b.getBoundingSphere(new THREE.Sphere()); AIR_R.r = Math.max(0.3, sp.radius); AIR_R.c.copy(sp.center); } catch (e) { /* nothing built yet */ } } // the scene's size, looked at now and then, not every frame
   const a = LT.air / 100, r = AIR_R.r, d = cam.position.distanceTo(AIR_R.c);
-  AIR_FOG.color.copy(MIR_BG); AIR_FOG.near = Math.max(0.01, d - r * (0.9 - 0.8 * a)); AIR_FOG.far = d + r * (0.25 + 5 * (1 - a) * (1 - a)); scene.fog = AIR_FOG; // the near side of the scene clear, its far side and the floor beyond it fading into the background
+  AIR_FOG.color.copy(MIR_BG); const c0 = 1 - Math.max(0, a - 0.4) / 0.6; AIR_FOG.near = Math.max(0.01, d + r * (1.05 * c0 - 0.6 * (1 - c0))); AIR_FOG.far = AIR_FOG.near + r * (0.6 + 9 * (1 - a) * (1 - a)); scene.fog = AIR_FOG; // the person and the product stay clear of it (it used to start in front of them and lay a white veil over the colours); only past 40 does it reach them
 }
 const lightIsDef = () => Object.keys(LIGHT_DEF).every((k) => LT[k] === LIGHT_DEF[k]);
 function setLight(o, keep = true) { Object.assign(LT, o); applyLight(); if (keep) { try { localStorage.setItem('hs-light', JSON.stringify({ ...LT, v: 2 })); } catch {} } }
 const sun = new THREE.DirectionalLight(0xffffff, 2.3);
 sun.position.set(-2.2, 4.4, 2.8); // the big soft box's side
 sun.castShadow = true;
-{ const sm = matchMedia('(max-width: 860px)').matches; sun.shadow.mapSize.set(sm ? 1024 : 2048, sm ? 1024 : 2048); sun.shadow.radius = sm ? 5 : 10; sun.shadow.blurSamples = sm ? 8 : 16; }
+{ const sm = matchMedia('(max-width: 860px)').matches; sun.shadow.mapSize.set(1024, 1024); sun.shadow.radius = sm ? 9 : 16; sun.shadow.blurSamples = sm ? 10 : 20; }
 Object.assign(sun.shadow.camera, { left: -2.6, right: 2.6, top: 2.6, bottom: -2.6, near: 0.5, far: 12 });
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
 const SUN0 = { p: sun.position.clone(), r: sun.shadow.radius, k: 2.6 };
@@ -82,6 +85,10 @@ scene.add(sun);
 const fill = new THREE.DirectionalLight(0xffffff, 0.6);
 fill.position.set(-3, 2, -2);
 scene.add(fill);
+/* the soft box stood close by: brighter on what is near it, falling away across a flat side, so no face comes out one even tone. Its place and strength follow the scene's size */
+const near = new THREE.PointLight(0xffffff, 0, 0, 2); near.position.set(-1.4, 2.4, 2); scene.add(near);
+const card = new THREE.PointLight(0xffffff, 0, 0, 2); scene.add(card); // a white card on the shadow side: the dark faces get a slope of light too, brighter towards the front
+function nearFit() { if (!(CS.r > 0)) return; const r = clamp(CS.r, 0.35, 6), q = near.userData.k || 0, d2 = r * r * 4.2; near.position.set(CS.c.x - r * 1.05, r * 1.15 + 0.45, CS.c.z + r * 1.25); near.intensity = q * d2; card.position.set(CS.c.x + r * 1.5, r * 0.9 + 0.35, CS.c.z + r * 0.9); card.intensity = q * 0.42 * r * r * 2.4; card.color.copy(near.color); }
 applyLight();
 
 /* a studio for chrome to reflect: a dark ceiling, a pale floor, and tall soft-box strips (white) between dark flags all round */
@@ -132,7 +139,7 @@ const mats = {
 const tok = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#888888';
 
 /* cutting mat with a 10 cm grid and 1 cm rulers on two edges */
-const floorShadow = new THREE.ShadowMaterial({ opacity: 0.2 }); // no grid: a floor that only takes the shadows, the background showing through
+const floorShadow = new THREE.ShadowMaterial({ opacity: 0.15 }); // no grid: a floor that only takes the shadows, the background showing through
 const matMesh = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), floorShadow);
 matMesh.rotation.x = -Math.PI / 2;
 matMesh.position.set(0, 0, 0);
@@ -156,6 +163,16 @@ CS.plane.rotation.x = Math.PI / 2; CS.plane.position.y = 0.0008; CS.plane.render
 
 /* ambient occlusion: inside corners, seams and the gaps between parts a little darker, as they are in real light (desktop only: on a phone it costs too much) */
 const AO = { on: !matchMedia('(max-width: 860px)').matches, comp: null, gtao: null, ortho: null, rad: 0, w: 0, h: 0, pr: 0 };
+/* the last step, to screen colours. The picture is see-through round the scene, and an edge pixel holds the colour already thinned by how much it covers: brightened as it stood, every outline shone white.
+   So it is taken back to its full colour first, turned to screen colours, then thinned again */
+function clearOut() {
+  const p = new OutputPass(); p.material.fragmentShader = p.material.fragmentShader.replace('gl_FragColor = texture2D( tDiffuse, vUv );', 'gl_FragColor = texture2D( tDiffuse, vUv ); float a0 = clamp(gl_FragColor.a, 0.0, 1.0); if (a0 > 0.0) gl_FragColor.rgb = min(gl_FragColor.rgb / a0, vec3(1.0));').replace(/}\s*$/, 'gl_FragColor.rgb *= a0; gl_FragColor.a = a0; }');
+  p.material.needsUpdate = true; return p;
+}
+/* the corner shading reads the surfaces from a drawing of its own, made with one single-sided material: a thin sheet seen from behind was missing from it and came out with black slits.
+   Each mesh now lends that material its own sidedness as it is drawn */
+const aoSide = function (r, s, c, g, m) { if (m === AO.nm && this.material) m.side = (Array.isArray(this.material) ? this.material[0] : this.material).side; };
+THREE.Object3D.prototype.onBeforeRender = aoSide;
 function aoRender() {
   if (!AO.on || renderer.xr.isPresenting || !cam.isPerspectiveCamera) { renderer.render(scene, cam); return; } // the flat views (front, side, top) draw the person see-through: no AO there
   try {
@@ -164,7 +181,7 @@ function aoRender() {
       if (AO.comp) { AO.comp.dispose(); AO.gtao.dispose(); }
       const rt = new THREE.WebGLRenderTarget(sz.x * pr, sz.y * pr, { type: THREE.HalfFloatType, samples: 4 });
       AO.comp = new EffectComposer(renderer, rt); AO.rp = new RenderPass(scene, cam); AO.rp.clearAlpha = 0; AO.comp.addPass(AO.rp);
-      AO.gtao = new GTAOPass(scene, cam, sz.x, sz.y); AO.gtao.blendIntensity = 1; AO.comp.addPass(AO.gtao); AO.comp.addPass(new OutputPass());
+      AO.gtao = new GTAOPass(scene, cam, sz.x, sz.y); AO.gtao.blendIntensity = 1; AO.gtao.normalMaterial.defines = { DOUBLE_SIDED: '' }; AO.nm = AO.gtao.normalMaterial; AO.comp.addPass(AO.gtao); AO.comp.addPass(clearOut());
       AO.ortho = !!cam.isOrthographicCamera; AO.w = AO.h = AO.pr = AO.rad = 0;
     }
     if (sz.x !== AO.w || sz.y !== AO.h || pr !== AO.pr) { AO.w = sz.x; AO.h = sz.y; AO.pr = pr; AO.comp.setPixelRatio(pr); AO.comp.setSize(sz.x, sz.y); }
@@ -176,7 +193,7 @@ function aoRender() {
 }
 function contactShadow() {
   const now = performance.now();
-  if (now - CS.t > 400) { CS.t = now; try { const b = new THREE.Box3().setFromObject(holder); if (human.visible) b.expandByObject(human); const c = b.getCenter(new THREE.Vector3()), z = b.getSize(new THREE.Vector3()); CS.c.set(c.x, 0, c.z); CS.r = Math.max(z.x, z.z) / 2 + 0.25; } catch (e) { CS.r = 0; } }
+  if (now - CS.t > 400) { CS.t = now; try { const b = new THREE.Box3().setFromObject(holder); if (human.visible) b.expandByObject(human); const c = b.getCenter(new THREE.Vector3()), z = b.getSize(new THREE.Vector3()); CS.c.set(c.x, 0, c.z); CS.r = Math.max(z.x, z.z) / 2 + 0.25; nearFit(); } catch (e) { CS.r = 0; } }
   const on = CS.on && matMesh.visible && CS.r > 0 && CS.r < 6 && !(typeof PEN !== 'undefined' && PEN.on);
   CS.plane.visible = false; if (!on) return;
   const r = CS.r; Object.assign(CS.cam, { left: -r, right: r, top: r, bottom: -r }); CS.cam.position.copy(CS.c); CS.cam.updateProjectionMatrix(); CS.cam.updateMatrixWorld();

@@ -7,6 +7,7 @@ The site is one file, `index.html`, built from the parts in `src/`.
 - `src/p1.html`: the page (markup and CSS). `src/p2*.js`–`p8.js`: the script, joined in order.
   p2 people and presets · p3 scene and product models · p3b the body and hands · p3c product details and grips ·
   p4 checks · p5 views and labels · p6 UI wiring · p7 model export · p8 product preview pictures (generated) ·
+  p9u the data-and-limits window, the example scenes (`?ud=1`–`3`) and card keyboard handling ·
   p9 the three-column layout (popups, person picker, view cubes, wire look): it runs last and wraps functions from
   the earlier parts (syncUI, syncViewBtns, drawScene, overlayInsets …) rather than editing them. The old element
   ids are all kept, some in a hidden block at the end of the page, so the earlier parts still find them.

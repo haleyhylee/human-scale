@@ -3947,9 +3947,13 @@
   "https://support.apple.com/en-am/112501",
   "https://www.dimensions.com/element/apple-imac-g4-15-2002"
  ],
- "bassD": [
-  "https://id.yamaha.com/id/products/musical_instruments/percussion/bass_drums/cb-8000/lineup.html",
-  "https://ca.yamaha.com/en/musical-instruments/percussion/products/bass-drums/cb-7000"
+ "timp": [
+  "https://asia-oceania.yamaha.com/en/musical-instruments/percussion/products/timpani/tp-4300r/",
+  "https://id.yamaha.com/id/musical-instruments/percussion/products/timpani/tp-7300r/",
+  "https://www.premier-percussion.com/product/elite-pedal-timpani/"
+ ],
+ "timpP": [
+  "https://asia-oceania.yamaha.com/en/musical-instruments/percussion/products/timpani/tp-4300r/"
  ],
  "mstand": [
   "https://k-m.de/en/products/music-stands/music-stands-with-non-collapsible-desk/11960-orchestra-music-stand-black",

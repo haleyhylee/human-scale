@@ -98,7 +98,7 @@ button { cursor: pointer; }
 .onecfg { display: inline-flex; align-items: center; justify-content: center; width: 32px; padding: 0; border: 0; border-left: 1px solid rgba(255, 255, 255, 0.35); background: none; color: #fff; cursor: pointer; } /* the screen set up, beside it */
 .onebtn { display: inline-flex; align-items: center; font-weight: 600; padding: 0 12px; -webkit-touch-callout: none; user-select: none; touch-action: manipulation; }
 .one .chip:hover { background: rgba(255, 255, 255, 0.12) !important; }
-.calib-card .calib-say { color: var(--accent); font-size: 13px; font-weight: 600; margin: 0 0 -6px; text-align: center; text-wrap: balance; word-break: keep-all; max-width: 100%; } /* centred over the line, as wide as it */
+.calib-card .calib-say { color: var(--accent-ink); font-size: 13px; font-weight: 600; margin: 0 0 -6px; text-align: center; text-wrap: balance; word-break: keep-all; max-width: 100%; } /* centred over the line, as wide as it */
 .calib { position: absolute; inset: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--bg) 55%, transparent); z-index: 30; }
 .calib[hidden] { display: none; }
 .calib-card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; max-width: min(520px, 92%); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12); }
@@ -758,7 +758,7 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 .hs2 > .stage { background: var(--viewport); overflow: hidden; }
 html.lt-day .hs2 > .stage { background: linear-gradient(168deg, #efefed 0%, #e4e4e1 48%, #d3d3cf 100%); } /* a photographer's seamless paper: pale above, a shade deeper toward the viewer. The page's own, so a saved picture stays see-through */
 .stage .sbtn { position: absolute; z-index: 4; display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; color: var(--ink); }
-.lt-night .stage .sbtn, .lt-night .stage .splay .btn { color: #e9ebef; } .lt-night .stage .sbtn:hover { background: rgba(255, 255, 255, 0.12); } /* the view's own buttons stay readable on the night sky */
+.lt-night .stage .sbtn, .lt-night .stage #viewReset, .lt-night .stage #zoomIn, .lt-night .stage #zoomOut, .lt-night .stage .splay .btn { color: #e9ebef; } .lt-night .stage .sbtn:hover { background: rgba(255, 255, 255, 0.12); } /* the view's own buttons stay readable on the night sky */
 .stage .sinfo { left: 16px; top: 22px; }
 .stage .sinfo[aria-pressed="true"] { color: var(--accent); }
 .stage .sinfo[data-new]::after { content: ""; position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
@@ -908,7 +908,7 @@ html.lt-day .hs2 > .stage { background: linear-gradient(168deg, #efefed 0%, #e4e
 .scene button.sb { flex: none; height: 34px; padding: 0 14px; border: 1px solid var(--ink); background: #fff; color: var(--ink); font: 600 12.5px var(--font-body); cursor: pointer; white-space: nowrap; }
 .scene button.sb.dark { background: var(--ink); color: #fff; }
 .scene button.sb:disabled { opacity: 0.4; cursor: default; }
-.scene .smsg { margin: -4px 0 0; font-size: 12px; color: var(--accent); }
+.scene .smsg { margin: -4px 0 0; font-size: 12px; color: var(--accent-ink); }
 .scene .smsg:empty { display: none; }
 .scene .stabs { display: flex; align-items: flex-end; gap: 16px; border-bottom: 1px solid var(--line); margin-top: 6px; }
 .scene .stabs [data-t] { border: 0; background: none; padding: 6px 0 8px; margin-bottom: -1px; font: 400 14px var(--font-body); color: var(--ink-2); cursor: pointer; border-bottom: 2px solid transparent; }
@@ -939,7 +939,7 @@ html.lt-day .hs2 > .stage { background: linear-gradient(168deg, #efefed 0%, #e4e
 .scene .sdel { position: absolute; inset: 0 0 auto 0; aspect-ratio: 1 / 1; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 10px; background: rgba(255,255,255,0.95); border: 1px solid var(--line); cursor: default; }
 .scene .sdel input { width: 100%; }
 .scene .sdel div { display: flex; gap: 6px; } .scene .sdel .sb { flex: 1 1 0; padding: 0 6px; }
-.scene .sdel .smsg2 { font-size: 11.5px; color: var(--accent); }
+.scene .sdel .smsg2 { font-size: 11.5px; color: var(--accent-ink); }
 .scene .shp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 @media (max-width: 560px) { .scene .sgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; } .scene .sctx b { font-size: 11.5px; } .scene .slike { font-size: 11px; } .scene .sthumb { width: 56px; height: 56px; } .scene .snow { gap: 10px; } .scene .scode { font-size: 18px; letter-spacing: 0.04em; overflow: visible; } .scene .scoderow .sb { padding: 0 10px; } }
 .board { min-height: 240px; display: flex; flex-direction: column; gap: 12px; }
@@ -1182,29 +1182,18 @@ svg.ic.xmark { width: 18px; height: 18px; }
 .board .bdel .bdelgo { background: var(--ink); color: #fff; }
 .board .bdelm { flex-basis: 100%; font-size: 11.5px; color: var(--accent-ink, var(--accent)); }
 .board .bdelm:empty { display: none; }
-/* after a download: a small thank-you at the foot of the page, asking for a coffee */
-.coffee { position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 110; display: flex; align-items: center; gap: 10px; width: max-content; max-width: calc(100vw - 24px); padding: 8px 8px 8px 16px; background: #fff; border: 1px solid var(--ink); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14); animation: rise 0.22s ease-out; }
-.coffee[hidden] { display: none; }
-.coffee .cfmsg { font-size: 13px; line-height: 1.4; color: var(--ink); word-break: keep-all; text-wrap: balance; }
-.coffee .cfgo { flex: none; background: var(--ink); color: #fff; border-color: var(--ink); }
-.coffee .cfgo:hover { background: #000; }
-.coffee .cfx { flex: none; width: 28px; height: 28px; font-size: 18px; }
-@media (min-width: 861px) { .coffee { bottom: 92px; } } /* above the bottom bar */
-@media (max-width: 560px) { .coffee { gap: 8px; padding: 6px 6px 6px 12px; } .coffee .cfmsg { font-size: 12px; } }
-@media (prefers-reduced-motion: reduce) { .coffee { animation: none; } }
 /* the line drawing, under the model files */
 .vecsec { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
 .vecsec .vechint { margin: 0; }
 /* the coffee line in two: "if it helped" / "a coffee, please" */
 .tipcard h3 > span, .tipcard .tipqrt > span { display: block; }
-@media (max-width: 560px) { .coffee .cfmsg > span { display: block; } }
 /* the guestbook's foot: the visitor count on the left, Post on the right */
 .board .bsendrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .board .bsendrow .bsend { margin-left: auto; }
 .board .bvis { margin: 0; font-size: 11.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .board .bvis b { font-weight: 600; color: var(--ink); }
 .board .bvis i { font-style: normal; margin: 0 5px; color: #bbb; }
-/* the coffee card before a 3D download; on phones a KakaoPay button instead of the QR */
+/* the coffee card, opened only from the guestbook's foot; on phones the link instead of the QR */
 .tipcard .tipphone { display: none; }
 .tippop.phone .tipqrt { display: none; }
 .tippop.phone .tipphone { display: block; }
@@ -1213,9 +1202,6 @@ svg.ic.xmark { width: 18px; height: 18px; }
 /* on a computer the KakaoPay link only shows 404 (it opens in the phone app): the QR is for the phone camera, not a link */
 .tippop:not(.phone) .tipqra { pointer-events: none; cursor: default; }
 .tiplink { display: none; } /* the QR itself is the link on a phone */
-.tipcard .tipdl { width: 100%; height: 42px; margin-top: 6px; border: 0; background: var(--accent); color: #fff; font: 600 13.5px var(--font-body); cursor: pointer; }
-.tipcard .tipdl:hover { background: color-mix(in srgb, var(--accent) 88%, #000); }
-.tipcard .tipdl[hidden] { display: none; }
 /* support: a coffee via KakaoPay — on phones the link itself, elsewhere a QR to scan */
 .popft:has(.tipbtn) { justify-content: space-between; align-items: center; gap: 12px; padding: 10px 16px; }
 .popft:has(.tipbtn):not(:has(.credit)) { justify-content: center; }
@@ -1695,13 +1681,42 @@ body:has(.tippop:not([hidden])) .coach { visibility: hidden; } /* no tip over th
   .acts { padding: 0 19.6px 0 15px; } .vrow { display: flex; justify-content: space-between; padding: 0 20px; }
   .hs2 > .bl { padding: 0 13.8px 0 13.1px; }
 }
+/* the sources in sight without a click: a slim line under the hint, in the welcome card, and the window behind it */
+.hs2 > .bc { flex-direction: column; gap: 5px; padding: 0 60px; }
+.srcstrip { max-width: 100%; margin: 0; padding: 2px 0; border: 0; background: none; font: 400 11px/1.4 var(--font-body); color: var(--ink-2); text-align: center; cursor: pointer; }
+.srcstrip b { font-weight: 600; color: var(--ink); }
+.srcstrip u { color: var(--ink); text-underline-offset: 2px; white-space: nowrap; }
+.srcstrip:hover, .srcstrip:hover u { color: var(--accent-ink); }
+.srcstrip > span { white-space: nowrap; }
+@media (min-width: 861px) and (max-width: 1200px) { #srcStrip > span:not(:last-child) { display: none; } }
+.pane .datafoot { margin: 14px 0 0; } .pane .datafoot .srclink { border: 0; padding: 4px 0; background: none; font: inherit; cursor: pointer; }
+.dtag { display: inline-block; padding: 1px 6px; border: 1px solid var(--line); font: 500 10.5px/1.5 var(--font-body); color: var(--ink-2); vertical-align: 1px; }
+.dtag.est { border-style: dashed; }
+.datainfo { display: flex; flex-direction: column; gap: 14px; font-size: 13px; line-height: 1.55; color: var(--ink); }
+.datainfo p { margin: 0; } .datainfo h4 { margin: 6px 0 -6px; font: 600 13.5px/1.4 var(--font-body); }
+.datainfo .dnote { color: var(--ink-2); font-size: 12px; }
+.datainfo .dtwo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.datainfo .dtwo > section { border: 1px solid var(--line); padding: 12px 14px; } .datainfo .dtwo > .est { border-style: dashed; border-color: var(--ink-2); }
+.datainfo .dtwo h4 { margin: 0 0 6px; } .datainfo .dtwo h4 small { display: block; font-weight: 400; font-size: 12px; color: var(--ink-2); }
+.datainfo ul { margin: 0; padding: 0 0 0 15px; } .datainfo li + li { margin-top: 4px; }
+.datainfo table { width: 100%; border-collapse: collapse; font-size: 12px; } .datainfo th, .datainfo td { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; } .datainfo th { font-weight: 600; } .datainfo thead th { color: var(--ink-2); font-weight: 500; }
+.datainfo a { color: var(--ink); text-underline-offset: 2px; } .datainfo a:hover { color: var(--accent-ink); }
+.datainfo dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; } .datainfo dt { font-weight: 600; } .datainfo dd { margin: 0; }
+.checklist li.ckgrp { display: block; padding: 9px 12px 7px; font-size: 12px; font-weight: 600; color: var(--ink); background: #f7f7f7; } .checklist li.ckgrp small { font-weight: 400; color: var(--ink-2); margin-left: 6px; }
+#toastText { white-space: pre-line; }
+/* the welcome card: who it is for, three scenes to open, then the steps */
+.wcard .wsub { margin: -2px 0 0; padding-right: 0; font-size: 16px; line-height: 1.45; font-weight: 600; color: var(--ink); } .wcard .wlead { margin-top: -6px; font-size: 13px; color: var(--ink-2); }
+.wscen .lv { padding: 0; background: none; font: 700 12px var(--font-body); color: var(--ink); } .wscen .lv::before { content: "—"; color: var(--accent); font-weight: 400; margin-right: 7px; }
+.wscens { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.wscens button { display: flex; flex-direction: column; min-width: 0; padding: 0; border: 1px solid var(--line); background: #fff; font: 400 11.5px/1.35 var(--font-body); color: var(--ink); text-align: left; cursor: pointer; }
+.wscens button:hover, .wscens button:focus-visible { border-color: var(--ink); } .wscens img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; } .wcard .wgo { flex: none; }
+.wscens b { display: block; padding: 7px 8px 0; font-weight: 600; } .wscens button > span { padding: 0 8px 8px; color: var(--ink-2); }
+@media (min-width: 861px) { .wcard { width: min(460px, 100%); } }
+@media (max-width: 560px) { .wcard .wsub { font-size: 14.5px; } .wcard .wlead { font-size: 12.5px; } .wscens img { aspect-ratio: 1; } .wscens button { font-size: 11px; } .datainfo .dtwo { grid-template-columns: 1fr; } }
+@media (max-height: 800px) { .wcard .whow { display: none; } } /* a low window: the start button stays in sight */
+html[lang="en"] .seo-intro [lang="ko"] { display: none; }
 </style>
 
-<div class="coffee" id="coffee" role="status" hidden>
-  <span class="cfmsg"><span data-en="If it helped,">도움이 됐다면</span> <span data-en="a coffee ☕️ would mean a lot 🥹">커피 한잔⁠☕️ 부탁드립니다⁠🥹</span></span>
-  <button type="button" class="tipbtn cfgo" data-tip data-en="Buy a coffee">커피 사주기</button>
-  <button type="button" class="pclose cfx" aria-label="닫기" data-en-aria="Close">×</button>
-</div>
 <div class="tippop" id="tipPop" role="dialog" aria-modal="true" aria-labelledby="tipT" hidden>
   <div class="tipcard">
     <button type="button" class="pclose tipx" aria-label="닫기" data-en-aria="Close">×</button>
@@ -1710,35 +1725,18 @@ body:has(.tippop:not([hidden])) .coach { visibility: hidden; } /* no tip over th
     <p class="tipphone" data-en="Tap the QR code to open KakaoPay.">QR코드를 누르면 카카오페이로 연결됩니다.</p>
     <a class="tipqra" href="https://qr.kakaopay.com/Ej8AGdTET" target="_blank" rel="noopener" aria-label="카카오페이로 후원하기" data-en-aria="Send via KakaoPay"><svg class="tipqr" aria-hidden="true" viewBox="0 0 29 29" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h29v29H0z"/><path stroke="#000000" d="M0 0.5h7m2 0h2m4 0h6m1 0h7M0 1.5h1m5 0h1m13 0h1m1 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h5m1 0h1m1 0h1m2 0h2m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h2m1 0h1m4 0h4m2 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h4m1 0h4m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h1m1 0h1m2 0h5m2 0h1m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h3m1 0h2m1 0h1m3 0h1M0 8.5h1m1 0h5m2 0h1m2 0h1m1 0h2m6 0h5M0 9.5h2m1 0h1m3 0h1m1 0h1m2 0h1m2 0h2m1 0h7m3 0h1M0 10.5h3m3 0h2m1 0h2m1 0h1m8 0h1m1 0h1M0 11.5h3m1 0h2m1 0h2m2 0h2m1 0h1m1 0h1m2 0h2m4 0h1m1 0h1M2 12.5h2m2 0h2m2 0h3m4 0h1m1 0h1m5 0h2M1 13.5h1m3 0h1m1 0h1m2 0h1m2 0h3m1 0h3m1 0h4m3 0h1M0 14.5h1m1 0h1m3 0h3m2 0h5m1 0h2m1 0h3m2 0h2M1 15.5h2m2 0h1m4 0h1m2 0h1m1 0h2m1 0h1m3 0h2m3 0h1M2 16.5h1m1 0h3m1 0h2m4 0h7m4 0h2M0 17.5h3m4 0h2m2 0h1m3 0h3m1 0h4m1 0h1m1 0h1m1 0h1M0 18.5h1m5 0h4m1 0h1m3 0h2m1 0h1m1 0h2m4 0h1M0 19.5h1m1 0h3m5 0h1m1 0h1m1 0h3m1 0h1m5 0h1m2 0h1M0 20.5h1m3 0h1m1 0h3m1 0h2m3 0h1m4 0h5m1 0h3M8 21.5h4m1 0h4m1 0h1m1 0h1m3 0h5M0 22.5h7m3 0h1m1 0h4m2 0h3m1 0h1m1 0h3M0 23.5h1m5 0h1m1 0h4m1 0h1m1 0h2m2 0h2m3 0h1M0 24.5h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h3m3 0h5m1 0h2M0 25.5h1m1 0h3m1 0h1m1 0h4m1 0h1m1 0h2m1 0h1m4 0h1m1 0h4M0 26.5h1m1 0h3m1 0h1m1 0h1m4 0h1m1 0h1m1 0h1m3 0h7M0 27.5h1m5 0h1m3 0h2m1 0h4m2 0h2m1 0h4m1 0h1M0 28.5h7m1 0h1m2 0h5m1 0h1m1 0h1m2 0h1m1 0h3"/></svg></a>
     <a class="tiplink" href="https://qr.kakaopay.com/Ej8AGdTET" target="_blank" rel="noopener" data-en="Open KakaoPay link">카카오페이 링크 열기</a>
-    <button type="button" class="tipdl" hidden data-en="Skip this time, download the 3D files (zip)">이번에는 건너뛰고 3D 파일 받기 (zip)</button>
   </div>
 </div>
 <div class="welcome" id="welcome" hidden role="dialog" aria-modal="true" aria-labelledby="welcomeT" aria-describedby="welcomeD">
   <div class="wcard">
     <button type="button" class="btn icon wx" id="welcomeX" aria-label="닫기" data-en-aria="Close">×</button>
     <span class="wm" id="welcomeT" aria-label="Human Scale">Human<i aria-hidden="true">—</i>Scale</span>
-    <p class="wsub" data-en="Check product size against people">사람을 기준으로 제품 크기를 확인하기</p>
-    <svg class="wart" viewBox="0 0 320 156" aria-hidden="true">
-      <defs><pattern id="wGrid" width="12" height="12" patternUnits="userSpaceOnUse"><path class="grid" d="M12 0H0V12" fill="none"/></pattern></defs>
-      <rect width="320" height="156" fill="url(#wGrid)"/>
-      <line class="ground" x1="24" y1="128" x2="296" y2="128"/>
-      <g id="welcomeFig"></g>
-      <rect class="prod" x="160" y="58" width="7" height="36"/>
-      <rect class="prod" x="160" y="94" width="42" height="7"/>
-      <path class="leg" d="M163.5 101V128M198.5 101V128"/>
-      <rect class="prod" x="226" y="96" width="46" height="32"/>
-      <path class="dim" d="M64 21V128M59 21H69M59 128H69"/>
-      <text x="60" y="74.5" text-anchor="middle" transform="rotate(-90 60 74.5)">170cm</text>
-      <path class="dim" d="M160 142H202M160 137V147M202 137V147"/>
-      <text x="181" y="153" text-anchor="middle">450</text>
-      <path class="dim" d="M215 101V128M210 101H220M210 128H220"/>
-      <text x="210.5" y="114.5" text-anchor="middle" transform="rotate(-90 210.5 114.5)">450</text>
-      <path class="dim" d="M226 86H272M226 81V91M272 81V91"/>
-      <text x="249" y="77" text-anchor="middle">400</text>
-    </svg>
-    <p class="wlead" id="welcomeD"><span data-en="Ever struggled to picture a product's size on screen?">화면 속 제품 치수가 가늠이 안 될 때가 있으셨나요?</span> <span data-en="Compare 3D models and mockups directly against real human proportions.">3D 모델과 목업을 실제 사람 비율과 직접 비교해 보세요.</span></p>
+    <p class="wsub" id="welcomeD" data-en="Can wheelchair users, older people, children and people of short stature use it? Check at the design stage, in 3D.">휠체어 사용자, 고령자, 어린이, 저신장인도 쓸 수 있는 크기인지 설계 단계에서 3D로 확인하세요.</p>
+    <p class="wlead" data-en="A universal design checking tool: put a product at real size beside a person and see approach space, posture load and control height.">실물 크기의 제품을 사람 옆에 놓고 접근 공간, 자세 부담, 조작 높이를 살펴보는 유니버설 디자인 검증 도구예요.</p>
+    <div class="wscen" role="group" aria-labelledby="wscenT"><span class="lv info" id="wscenT" data-en="Open an example">대표 장면 바로 열기</span><div class="wscens" id="welcomeScen"></div></div>
     <div class="whow"><span class="lv info" data-en="How to use">사용법</span><p class="wsteps"><span data-en="1  Pick a product: from the ☰ list or search, or your own 3D model">1  제품 고르기: ☰ 목록·검색, 또는 내 3D 모델</span><span data-en="2  Change the size and the person: dimensions, body, height">2  크기·사람 바꾸기: 치수, 체형, 키</span><span data-en="3  Press ▶: see it held or sat on, with hand and posture checks">3  ▶ 누르기: 쥐고 앉는 모습과 손·자세 확인</span></p></div>
     <button type="button" class="btn accent wgo" id="welcomeGo" data-en="Start Exploring">시작하기</button>
+    <button type="button" class="srcstrip" data-open="data"></button>
     <div class="wfoot">
       <label class="woff"><input type="checkbox" id="welcomeOff"><span data-en="Don't show this again">다시 보지 않기</span></label>
       <p class="wkick"><span data-en="Designed &amp; built by a ">일상적인 제품들의 스케일 추측 문제를 해결하기 위해
@@ -1775,12 +1773,12 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
     </div>
     <div class="blk camblk">
       <div class="cubes" role="group" aria-label="정투상 뷰" data-en-aria="Orthographic views">
-        <button type="button" class="cube" data-ov="top" data-flip="0" style="grid-area:t" title="평면" data-en-title="Top"></button>
-        <button type="button" class="cube" data-ov="side" data-flip="1" style="grid-area:l" title="측면 L" data-en-title="Side (L)"></button>
-        <button type="button" class="cube" data-ov="front" data-flip="0" style="grid-area:f" title="정면" data-en-title="Front"></button>
-        <button type="button" class="cube" data-ov="side" data-flip="0" style="grid-area:r" title="측면 R" data-en-title="Side (R)"></button>
-        <button type="button" class="cube" data-ov="front" data-flip="1" style="grid-area:b" title="후면" data-en-title="Back"></button>
-        <button type="button" class="cube" data-ov="top" data-flip="1" style="grid-area:u" title="밑면" data-en-title="Bottom"></button>
+        <button type="button" class="cube" data-ov="top" data-flip="0" style="grid-area:t" title="평면" data-en-title="Top" aria-label="평면" data-en-aria="Top"></button>
+        <button type="button" class="cube" data-ov="side" data-flip="1" style="grid-area:l" title="측면 L" data-en-title="Side (L)" aria-label="측면 L" data-en-aria="Side (L)"></button>
+        <button type="button" class="cube" data-ov="front" data-flip="0" style="grid-area:f" title="정면" data-en-title="Front" aria-label="정면" data-en-aria="Front"></button>
+        <button type="button" class="cube" data-ov="side" data-flip="0" style="grid-area:r" title="측면 R" data-en-title="Side (R)" aria-label="측면 R" data-en-aria="Side (R)"></button>
+        <button type="button" class="cube" data-ov="front" data-flip="1" style="grid-area:b" title="후면" data-en-title="Back" aria-label="후면" data-en-aria="Back"></button>
+        <button type="button" class="cube" data-ov="top" data-flip="1" style="grid-area:u" title="밑면" data-en-title="Bottom" aria-label="밑면" data-en-aria="Bottom"></button>
       </div>
       <div class="camr">
         <div class="camtop"><button type="button" class="vrbtn" id="btnVR" title="VR로 보기 · 헤드셋(퀘스트 등) 브라우저에서 사람 자리에 그 사람 눈높이로 서 봐요. 컨트롤러 스틱 좌우: 제품 바꾸기, A/X·B/Y: 시점(190cm 남성·휠체어·어린이·내 키) 바꾸기. 손으로: 오른손 집기 다음 제품, 왼손 집기 다음 시점" data-en-title="View in VR · on a headset browser (Quest etc.), stand where the person stands, at their eye height. Stick left/right: change product; A/X, B/Y: change whose eyes (190 cm man, wheelchair user, child, your own). Bare hands: right pinch, next product; left pinch, next eyes"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 7.5h19v9.5h-6l-2-2.7a1.9 1.9 0 0 0-3 0l-2 2.7h-6z"/><circle cx="7.6" cy="12" r="1.7"/><circle cx="16.4" cy="12" r="1.7"/></svg><span data-en="VR">VR</span></button><div class="lens" id="lensSeg"><button type="button" class="ll" id="lensDef" title="렌즈 (화각) · 누르면 기본값" data-en-title="Lens (field of view) · press for the default" aria-label="렌즈 기본값" data-en-aria="Default lens"><svg class="ic" data-ic="cam" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"></svg></button><button type="button" id="lensDial" class="dial" title="누를 때마다 16 · 24 · 35 · 50 · 85 · 200mm" data-en-title="Each press: 16 · 24 · 35 · 50 · 85 · 200 mm"><b id="lensVal">35</b><span class="mm">mm</span></button></div></div>
@@ -1835,7 +1833,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
           </div>
           <div class="field" id="cmpField">
             <div class="lrow"><span class="label" data-en="Compare with (several at once)">함께 비교할 사람 (여러 명)</span></div>
-            <div class="cmpchips" id="cmpChips" role="group" aria-label="Compare with"></div>
+            <div class="cmpchips" id="cmpChips" role="group" aria-label="함께 비교할 사람" data-en-aria="Compare with"></div>
             <p class="hint" id="cmpHint"></p>
             <div id="cmpSpreadRow" hidden>
               <div class="lrow"><label for="cmpSpread" data-en="Overlap ↔ Side by side">겹쳐 보기 ↔ 나란히</label><output class="mono" id="cmpSpreadOut" for="cmpSpread"></output></div>
@@ -1859,21 +1857,22 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
             <p class="hint" data-en="+ bows the head forward · − tips it back to look up">+는 앞으로 숙이고 · −는 뒤로 젖혀 위를 봐요</p>
           </div>
           <div class="field" id="seatField" hidden>
-            <div class="lrow"><label for="seatIn" id="seatLbl">의자 높이</label><button type="button" class="reset" id="seatReset" data-en="Default">기본값</button><output class="mono" id="seatOut" for="seatIn"></output></div>
+            <div class="lrow"><label for="seatIn" id="seatLbl" data-en="Seat height">의자 높이</label><button type="button" class="reset" id="seatReset" data-en="Default">기본값</button><output class="mono" id="seatOut" for="seatIn"></output></div>
             <div class="seg" id="seatSeg"><button type="button" data-seat="fixed" data-en="Keep fixed">높이 고정</button><button type="button" data-seat="fit" data-en="Fit the person">사람에 맞춤</button></div>
             <input type="range" id="seatIn" min="250" max="950" step="5" aria-label="의자 높이" data-en-aria="Seat height">
             <p class="hint" id="seatHint"></p>
           </div>
           <div class="field">
-            <div class="label"><span data-en="Body dimensions">인체 치수</span> <span class="muted" data-en="estimated from height">키에 비례한 추정값</span></div>
+            <div class="label"><span data-en="Body dimensions">인체 치수</span> <span class="dtag est" data-en="Estimate">추정치</span></div>
             <dl class="dims" id="dims"></dl>
-            <p class="foot" data-en="Default heights and BMI are the averages of the body data picked below. Other dimensions are estimated from height ratios, so check final designs against measured data.">평균 키·BMI 기본값은 아래에서 고른 신체 기준의 평균이에요. 나머지 치수는 키 비율로 추정했으니 최종 검증은 실측 데이터로 하세요.</p>
+            <p class="foot" data-en="These are worked out from the height by ratio. Check them against measured data before a final design.">키 비율로 계산한 값이에요. 최종 설계 전에는 실측 자료로 확인하세요.</p>
           </div>
           <div class="field">
-            <div class="label" data-en="Body data">신체 기준</div>
+            <div class="label"><span data-en="Body data">신체 기준</span> <span class="dtag" id="stdTag"></span></div>
             <div class="seg" id="stdSeg"><button type="button" data-std="ko" data-en="Korea">한국</button><button type="button" data-std="intl" data-en="Global">국제</button><button type="button" data-std="us" data-en="US">미국</button><button type="button" data-std="eu" data-en="Europe">유럽</button><button type="button" data-std="cn" data-en="China">중국</button><button type="button" data-std="jp" data-en="Japan">일본</button></div>
             <p class="hint" id="stdSrc"></p>
           </div>
+          <p class="datafoot"><button type="button" class="srclink" data-open="data" data-en="Data and limits">자료와 한계</button></p>
           <p class="srcfoot"><a class="srclink" id="stdLink" target="_blank" rel="noopener noreferrer" hidden></a></p>
         </section>
       </div>
@@ -1942,11 +1941,11 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
     <div class="tipdock" id="tipdock">
       <div class="toast" id="toast" role="status" hidden>
         <div>
-          <div class="kicker"><span class="lv info" id="toastLv">참고</span><span id="toastSrc">자동 확인</span></div>
+          <div class="kicker"><span class="lv info" id="toastLv" data-en="Note">참고</span> <span id="toastSrc" data-en="Auto check">자동 확인</span></div>
           <p id="toastText"></p>
         </div>
         <div class="acts2">
-          <button type="button" class="btn accent" id="toastApply">적용</button>
+          <button type="button" class="btn accent" id="toastApply" data-en="Apply">적용</button>
           <button type="button" class="btn icon" id="toastClose" aria-label="제안 닫기" data-en-aria="Dismiss">×</button>
         </div>
       </div>
@@ -1995,7 +1994,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
               <textarea id="aiSpec" rows="2" placeholder="예: 지름 22cm, 높이 28.4cm — 검색 결과나 상세페이지 글을 그대로 붙여넣어도 돼요" data-en-ph="e.g. 22 cm across, 28.4 cm tall — paste search results or the product page as they are"></textarea>
               <div class="ai-photo" id="aiPhotoRow" hidden>
                 <label class="file"><input type="file" id="aiPhoto" accept="image/*"><span data-en="Attach a photo">사진 첨부</span></label>
-                <img id="aiThumb" alt="첨부한 사진" hidden>
+                <img id="aiThumb" alt="첨부한 사진" data-en-alt="Attached photo" hidden>
                 <button type="button" class="reset" id="aiPhotoDel" hidden data-en="Remove">빼기</button>
                 <span class="muted" data-en="for its shape and proportions">형태·비율 참고용</span>
               </div>
@@ -2049,7 +2048,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
           <div class="field" id="expField">
             <p class="exlead"><svg class="exico" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 2.75h9l4 4v14.5h-13z"/><path d="M14.5 2.75v4h4"/><path d="M12 9.6l3.4 1.9v3.9L12 17.3l-3.4-1.9v-3.9z"/><path d="M8.6 11.5L12 13.4l3.4-1.9M12 13.4v3.9"/></svg><span data-en="Model files">모델 파일</span> <span class="muted" data-en="as drawn, at this size, mm">지금 크기 그대로 · mm</span></p>
             <label class="check box"><input type="checkbox" id="expPerson" checked> <span data-en="With the person">사람도 함께</span></label>
-            <label class="check box" id="expSurfRow"><input type="checkbox" id="expSurf"> <span id="expSurfT">단상도 함께</span></label>
+            <label class="check box" id="expSurfRow"><input type="checkbox" id="expSurf"> <span id="expSurfT" data-en="With the plinth">단상도 함께</span></label>
             <div class="seg expfmt" id="expFmt" role="group" aria-label="파일 형식" data-en-aria="File type"><button type="button" data-f="3dm" aria-pressed="false">3DM</button><button type="button" data-f="obj" aria-pressed="false">OBJ</button><button type="button" data-f="stl" aria-pressed="false">STL</button><button type="button" data-f="zip" aria-pressed="true" data-en="All (zip)">모두 (zip)</button></div>
             <button type="button" class="btn wide accent" id="btnExport">3DM · OBJ · STL 받기 (zip)</button>
             <p class="hint" id="expMsg" aria-live="polite" hidden></p>
@@ -2070,6 +2069,11 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
             </div>
           </div>
         </div>
+      </div>
+
+      <div class="pop" id="popData" role="dialog" aria-modal="true" aria-labelledby="popDataT" hidden>
+        <div class="pophd"><h3 id="popDataT" data-en="Data and limits">자료와 한계</h3><button type="button" class="pclose" aria-label="닫기" data-en-aria="Close">×</button></div>
+        <div class="popbd"><div class="datainfo" id="dataInfo"></div></div>
       </div>
 
       <div class="pop" id="popScene" role="dialog" aria-modal="true" aria-labelledby="popSceneT" hidden>
@@ -2125,9 +2129,9 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
           <div class="field" id="sizeField">
             <div class="label"><span data-en="Size">크기</span> <span class="muted" data-en="mm, at 100%">mm · 100% 기준</span><button type="button" class="reset" id="dimReset" data-en="Default">기본값</button></div>
             <div class="dimrows">
-              <div class="dimrow"><label for="pW">W 폭</label><input type="range" id="rW" aria-label="폭" data-en-aria="Width"><input type="number" id="pW" inputmode="decimal" min="0" max="3000" step="1"></div>
-              <div class="dimrow"><label for="pD">D 깊이</label><input type="range" id="rD" aria-label="깊이" data-en-aria="Depth"><input type="number" id="pD" inputmode="decimal" min="0" max="3000" step="1"></div>
-              <div class="dimrow"><label for="pH">H 높이</label><input type="range" id="rH" aria-label="높이" data-en-aria="Height"><input type="number" id="pH" inputmode="decimal" min="0" max="3000" step="1"></div>
+              <div class="dimrow"><label for="pW" data-en="W">W 폭</label><input type="range" id="rW" aria-label="폭" data-en-aria="Width"><input type="number" id="pW" inputmode="decimal" min="0" max="3000" step="1"></div>
+              <div class="dimrow"><label for="pD" data-en="D">D 깊이</label><input type="range" id="rD" aria-label="깊이" data-en-aria="Depth"><input type="number" id="pD" inputmode="decimal" min="0" max="3000" step="1"></div>
+              <div class="dimrow"><label for="pH" data-en="H">H 높이</label><input type="range" id="rH" aria-label="높이" data-en-aria="Height"><input type="number" id="pH" inputmode="decimal" min="0" max="3000" step="1"></div>
             </div>
             <div class="field-sub" id="ringRow" hidden>
               <div class="lrow"><label for="ringIn" data-en="Ring size (Korean)">반지 호수</label><output class="mono" id="ringOut" for="ringIn"></output></div>
@@ -2149,7 +2153,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
           <div class="field det" id="detField" hidden>
             <div class="label"><span data-en="Detail Sizes">세부 치수</span> <span class="muted" id="detSub"></span><button type="button" class="reset" id="detReset" data-en="Default">기본값</button></div>
             <div class="dimrows" id="detRows"></div>
-            <div class="dimrow num" id="rrRow"><label for="rrIn" id="rrLab" class="cornlab">모서리값 (%)</label><input type="range" id="rrIn" min="0" max="150" step="5" title="0% 각지게 · 100% 원래 모델링 · 기본 60%" data-en-title="0% sharp · 100% as modelled · default 60%"><input type="number" id="rrN" min="0" max="150" step="5" inputmode="decimal"></div>
+            <div class="dimrow num" id="rrRow"><label for="rrIn" id="rrLab" class="cornlab" data-en="Corner radius (%)">모서리값 (%)</label><input type="range" id="rrIn" min="0" max="150" step="5" title="0% 각지게 · 100% 원래 모델링 · 기본 60%" data-en-title="0% sharp · 100% as modelled · default 60%"><input type="number" id="rrN" min="0" max="150" step="5" inputmode="decimal"></div>
             <p class="hint" id="detHint"></p>
           </div>
           <div class="field" id="liftField" hidden>
@@ -2170,7 +2174,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
               <button type="button" data-place="floor" data-en="Floor">바닥</button>
               <button type="button" data-place="back" data-en="On the back" hidden>등에 메기</button>
             </div>
-            <div class="dimrow surfrow" id="surfRow" hidden><label for="surfIn" id="surfLab">높이</label><input type="range" id="surfIn" min="400" max="1200" step="5" aria-label="놓는 곳 높이" data-en-aria="Surface height"><input type="number" id="surfNum" aria-label="놓는 곳 높이 (mm)" data-en-aria="Surface height (mm)" inputmode="decimal" min="400" max="1200" step="1"></div>
+            <div class="dimrow surfrow" id="surfRow" hidden><label for="surfIn" id="surfLab" data-en="Height">높이</label><input type="range" id="surfIn" min="400" max="1200" step="5" aria-label="놓는 곳 높이" data-en-aria="Surface height"><input type="number" id="surfNum" aria-label="놓는 곳 높이 (mm)" data-en-aria="Surface height (mm)" inputmode="decimal" min="400" max="1200" step="1"></div>
             <div id="toeRows" hidden>
               <div class="dimrow surfrow"><label for="toeH" data-en="Toe kick H">걸레받이 높이</label><input type="range" id="toeH" min="0" max="300" step="5"><input type="number" id="toeHn" aria-label="걸레받이 높이 (mm)" data-en-aria="Toe kick height (mm)" inputmode="decimal" min="0" max="300" step="1"></div>
               <div class="dimrow surfrow"><label for="toeIn" data-en="Toe kick D">걸레받이 깊이</label><input type="range" id="toeIn" min="0" max="250" step="5"><input type="number" id="toeInn" aria-label="걸레받이 깊이 (mm)" data-en-aria="Toe kick depth (mm)" inputmode="decimal" min="0" max="250" step="1"></div>
@@ -2215,28 +2219,28 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
             </div>
             <p class="hint" id="ctrlHint" hidden></p>
             <div class="field-sub" id="ctrlHRow">
-              <div class="lrow"><label for="cIn" id="cLbl">조작부 높이 (제품 밑면에서)</label><button type="button" class="reset" id="cReset" data-en="Default">기본값</button><output class="mono" id="cOut" for="cIn"></output></div>
+              <div class="lrow"><label for="cIn" id="cLbl" data-en="Control height (from the base)">조작부 높이 (제품 밑면에서)</label><button type="button" class="reset" id="cReset" data-en="Default">기본값</button><output class="mono" id="cOut" for="cIn"></output></div>
               <input type="range" id="cIn" min="0" max="400" step="5">
             </div>
             </div>
           </div>
           <div class="field" id="unitField" hidden>
-            <div class="label"><span id="unitLbl">유닛 이어 붙이기</span> <span class="muted" id="unitSub">최대 3개 · 1mm 간격 · 크기는 고른 유닛 것</span></div>
-            <div class="unitline"><div class="seg" id="unitSeg" role="group" aria-label="사람이 쓸 유닛" data-en-aria="Unit the person uses"></div><button type="button" class="chip" id="unitDel">고른 유닛 빼기</button></div>
+            <div class="label"><span id="unitLbl" data-en="Join units">유닛 이어 붙이기</span> <span class="muted" id="unitSub" data-en="Up to 3 · 1 mm gap · sizes of the unit picked">최대 3개 · 1mm 간격 · 크기는 고른 유닛 것</span></div>
+            <div class="unitline"><div class="seg" id="unitSeg" role="group" aria-label="사람이 쓸 유닛" data-en-aria="Unit the person uses"></div><button type="button" class="chip" id="unitDel" data-en="Remove this unit">고른 유닛 빼기</button></div>
             <div class="chips unit-acts"><button type="button" class="chip" id="unitAddL" data-en="+ Left">+ 왼쪽에</button><button type="button" class="chip" id="unitAddR" data-en="+ Right">+ 오른쪽에</button><button type="button" class="chip" id="unitAddT" data-en="+ On top" hidden>+ 위에</button></div>
-            <div class="dimrow surfrow" id="gapRow" hidden><label for="gapIn" id="gapLbl">간격</label><input type="range" id="gapIn" min="0" max="1000" step="5"><input type="number" id="gapNum" inputmode="decimal" min="0" max="3000" step="1"></div>
+            <div class="dimrow surfrow" id="gapRow" hidden><label for="gapIn" id="gapLbl" data-en="Gap">간격</label><input type="range" id="gapIn" min="0" max="1000" step="5"><input type="number" id="gapNum" inputmode="decimal" min="0" max="3000" step="1"></div>
             <p class="hint" id="unitHint"></p>
           </div>
           <div class="field ovbox" id="ovBox">
-            <div class="label"><span data-en="Outline other sizes">다른 제품 크기 겹쳐보기</span><span class="ovbtns"><button type="button" class="reset" id="ovClr" data-en="Clear">지우기</button><button type="button" class="reset" id="ovHide">끄기</button></span></div>
+            <div class="label"><span data-en="Outline other sizes">다른 제품 크기 겹쳐보기</span><span class="ovbtns"><button type="button" class="reset" id="ovClr" data-en="Clear">지우기</button><button type="button" class="reset" id="ovHide" data-en="Off">끄기</button></span></div>
             <div id="ovBody">
             <textarea id="ovIn" rows="3" spellcheck="false" placeholder="한 줄에 하나씩: 이름 W×D×H&#10;예) 쿠쿠 CFD-C151MONW 300×450×530" data-en-ph="One a line: name W×D×H&#10;e.g. Brand X 300×450×530"></textarea>
-            <div class="ovavg"><label><input type="checkbox" id="ovAvg" checked> <span data-en="Average box">평균 박스도 보기</span></label><span class="ovbtns"><button type="button" class="reset" id="ovAll" hidden>모두 끄기</button><button type="button" class="reset" id="ovEx" data-en="Real-product examples">실제 제품 예시</button></span></div>
+            <div class="ovavg"><label><input type="checkbox" id="ovAvg" checked> <span data-en="Average box">평균 박스도 보기</span></label><span class="ovbtns"><button type="button" class="reset" id="ovAll" hidden data-en="All off">모두 끄기</button><button type="button" class="reset" id="ovEx" data-en="Real-product examples">실제 제품 예시</button></span></div>
             <div class="ovleg" id="ovLeg"></div>
             </div>
           </div>
           <div class="field" id="imgField" hidden>
-            <div class="label"><span id="imgLbl">화면에 이미지</span> <span class="muted" data-en="put your own design on it">내 디자인 얹어 보기</span></div>
+            <div class="label"><span id="imgLbl" data-en="Image on the screen">화면에 이미지</span> <span class="muted" data-en="put your own design on it">내 디자인 얹어 보기</span></div>
             <div class="imgrow">
               <div class="imgpickw">
                 <label class="file imgpick"><input type="file" id="imgIn" accept="image/*"><i class="imgbox" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><circle cx="9" cy="10" r="1.7"/><path d="M4 17.5l5-4.5 3.5 3 3-2.5 4.5 4"/></svg></i><span data-en="Choose image">이미지 선택</span></label>
@@ -2279,6 +2283,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
               <div class="dimrow surfrow"><label for="ceilA" data-en="Roof pitch °">지붕 경사 °</label><input type="range" id="ceilA" min="0" max="45" step="1"><input type="number" id="ceilAn" inputmode="decimal" min="0" max="45" step="1"></div>
             </div>
           </div>
+          <p class="datafoot"><button type="button" class="srclink" data-open="data" data-en="Data and limits">자료와 한계</button></p>
           <p class="srcfoot"><a class="srclink" id="srcLink" target="_blank" rel="noopener noreferrer" hidden></a></p>
         </section>
       </div>
@@ -2293,6 +2298,7 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
   </div>
   <footer class="cell bc corners b">
     <div class="verdict" aria-live="polite"><span class="lv info" id="pill" hidden>준비</span><span class="vtxt"><span class="hint0" id="hint0" data-en="Drag to turn it, set it beside a person and check its size">드래그해서 돌려보고, 사람 옆에 두고 크기를 확인해 보세요</span><span class="txt" id="hudText" hidden>3D 뷰를 불러오는 중이에요.</span><span class="vhint" id="vhint" hidden></span></span></div>
+    <button type="button" class="srcstrip" id="srcStrip" data-open="data"></button>
   </footer>
   <div class="cell br">
     <button type="button" class="expbtn" id="btnSnap" title="이미지로 저장 (PNG)" data-en-title="Save as image (PNG)"><svg class="ic" data-ic="download" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"></svg><span class="two"><span data-en="Image">이미지</span><span>.png</span></span></button>
@@ -2310,13 +2316,13 @@ to solve everyday product scale guesswork.">가 직접 기획·제작한 사이�
   </div>
 </div>
 <section class="seo-intro" aria-labelledby="seoIntroH">
-  <h2 id="seoIntroH">3D 인체 치수·유니버설 디자인 비교 도구</h2>
-  <p>Human Scale은 제품을 실제 크기로 사람 옆에 놓아 보는 웹 도구예요. 성인 여성·남성, 청소년, 어린이, 고령자, 휠체어 사용자, 저신장 성인 3D 모델로 키와 손 크기를 바꿔 가며 확인할 수 있어요.</p>
-  <ul>
+  <h2 id="seoIntroH" data-en="3D body dimensions and universal design checking tool">3D 인체 치수·유니버설 디자인 검증 도구</h2>
+  <p lang="ko">Human Scale은 제품을 실제 크기로 사람 옆에 놓아 보는 웹 도구예요. 성인 여성·남성, 청소년, 어린이, 고령자, 휠체어 사용자, 저신장 성인 3D 모델로 키와 손 크기를 바꿔 가며 확인할 수 있어요.</p>
+  <ul lang="ko">
     <li>잡기·누르기·열기·앉기 동작을 재생하고 도달 범위와 사용성 확인 결과를 봐요.</li>
-    <li>가구·가전·주방·공공시설 등 400여 개 제품 예시와 실제 제품 크기를 겹쳐 비교해요.</li>
+    <li>가구·가전·주방·공공시설 등 약 500종의 제품 예시와 실제 제품 크기를 겹쳐 비교해요.</li>
     <li>장면을 짧은 코드나 링크로 공유하고, Rhino(.3dm)·OBJ·STL로 내보내요.</li>
   </ul>
-  <p>개인이 만든 독립 프로젝트로, 사무가구 브랜드 Humanscale과는 관련이 없어요.</p>
+  <p lang="ko">개인이 만든 독립 프로젝트로, 사무가구 브랜드 Humanscale과는 관련이 없어요.</p>
   <p lang="en">Human Scale is a free browser tool for checking a product at real size against 3D people — adults, children, older people and wheelchair users — with grip, press, open and sit motions, reach checks, short share codes and Rhino export. An independent project, not affiliated with the furniture brand Humanscale.</p>
 </section>

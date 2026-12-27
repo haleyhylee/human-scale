@@ -120,7 +120,7 @@ ICO.play = '<path d="M8 5.5l10.5 6.5L8 18.5z"/>'; ICO.rest = '<rect x="7" y="7" 
 delete $('btnPlay').dataset.ico; syncPlay();
 
 /* ---------- pop-ups over the 3D view ---------- */
-const POPS = { product: 'popProduct', person: 'popPerson', checks: 'popChecks', export: 'popExport', board: 'popBoard', scene: 'popScene' };
+const POPS = { product: 'popProduct', person: 'popPerson', checks: 'popChecks', export: 'popExport', board: 'popBoard', scene: 'popScene', data: 'popData' };
 let popOpen = null, popBack = null;
 function openPop(k) {
   if (popOpen !== k) {
@@ -130,6 +130,7 @@ function openPop(k) {
     if (k === 'person') buildPersonGrid();
     if (k === 'board') buildBoard();
     if (k === 'scene') buildScene();
+    if (k === 'data') buildData();
     if (k === 'product') { const g = $('presetChips').querySelector('.chip[aria-pressed="true"]'); if (g) requestAnimationFrame(() => g.scrollIntoView({ block: 'center' })); }
   }
   if (document.activeElement !== $('presetQ')) requestAnimationFrame(() => $(POPS[k]).querySelector('.pclose').focus({ preventScroll: true }));
@@ -297,9 +298,6 @@ function buildPersonGrid() {
     return b;
   }));
 }
-/* the welcome card's drawing: the same figure as the panel's, standing on its ground line (y 128) with the 170 cm mark from its head (y 21) */
-{ const g = $('welcomeFig'), u = 107 / 100; g.innerHTML = silSVG('adultM', u); const s = g.firstElementChild;
-  s.setAttribute('x', fx(104 - 22 * u)); s.setAttribute('y', fx(128 - 104 * u)); s.removeAttribute('role'); s.removeAttribute('aria-label'); s.setAttribute('aria-hidden', 'true'); }
 for (const id of ['whoBtn', 'whoFig']) $(id).addEventListener('click', () => openPop('person'));
 for (const [id, d] of [['whoPrev', -1], ['whoNext', 1]]) $(id).addEventListener('click', () => { const i = ORDER.indexOf(S.persona); setPersona(ORDER[(i + d + ORDER.length) % ORDER.length]); });
 
@@ -448,7 +446,7 @@ function ckFloatHide() { $('ckFloat').hidden = true; }
 $('btnChecks').addEventListener('mouseenter', () => { if (!ckHover() || popOpen) return; clearTimeout(ckWait); ckWait = setTimeout(() => { const b = $('btnChecks').getBoundingClientRect(); ckFloatAt(b.left, b.bottom + 8, -1); }, 120); });
 $('btnChecks').addEventListener('mouseleave', () => { clearTimeout(ckWait); ckFloatHide(); });
 $('checks').addEventListener('mouseover', (e) => { // a pointer over a row picks its place out in the picture above the list
-  const li = e.target.closest('li'); if (!li || !ckHover() || popOpen !== 'checks') return;
+  const li = e.target.closest('li[data-i]'); if (!li || !ckHover() || popOpen !== 'checks') return;
   const i = +li.dataset.i; if (i !== ckHiNow) ckPrevDraw(i);
 });
 $('checks').addEventListener('mouseleave', () => { if (ckHover() && popOpen === 'checks' && ckHiNow !== -1) ckPrevDraw(-1); });
@@ -471,7 +469,7 @@ $('checks').addEventListener('mouseleave', () => { if (ckHover() && popOpen === 
   const end = (e) => { if (!drag || e.pointerId !== drag.id) return; drag = null; pic.classList.remove('turning'); };
   pic.addEventListener('pointerup', end); pic.addEventListener('pointercancel', end);
 }
-$('checks').addEventListener('click', (e) => { const li = e.target.closest('li'); if (!li || ckHover() || popOpen !== 'checks') return; ckPrevDraw(+li.dataset.i); $('ckSlot').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }); // a phone: tapping a row picks its place out in the picture
+$('checks').addEventListener('click', (e) => { const li = e.target.closest('li[data-i]'); if (!li || ckHover() || popOpen !== 'checks') return; ckPrevDraw(+li.dataset.i); $('ckSlot').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }); // a phone: tapping a row picks its place out in the picture
 addEventListener('resize', () => { ckFloatHide(); if (popOpen === 'checks') ckInline(); });
 $('btnBoard').addEventListener('click', () => openPop('board'));
 $('btnScene').addEventListener('click', () => openPop('scene'));
@@ -577,7 +575,7 @@ function buildBoard(force) {
 }
 const ASK_API = /\.vercel\.app$/.test(location.hostname) ? '/api/ask' : 'https://human-scale.vercel.app/api/ask'; // the key stays on the server; GitHub Pages asks the Vercel one
 function askScene() { const rows = [...$('checkSum').querySelectorAll('.row')].map((r) => r.children[0].textContent + ': ' + r.children[1].textContent);
-  const checks = [...$('checks').querySelectorAll('li')].map((li) => [...li.children].map((c) => c.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean).join(': ')).filter(Boolean);
+  const checks = [...$('checks').querySelectorAll('li[data-i]')].map((li) => [...li.children].map((c) => c.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean).join(': ')).filter(Boolean);
   return [...rows, L('결과', 'Result') + ': ' + $('checkLead').textContent, ...checks.map((c) => '- ' + c)].join('\n'); }
 /* asked in the visitor's own AI: the question and the scene go into a new chat there (nothing passes through this site, no key needed) */
 document.querySelectorAll('#ckAsk .via').forEach((b) => b.addEventListener('click', async () => {
@@ -813,7 +811,7 @@ if (PV) {
   const done = () => { if (!tip) return; const t = cur; tip.remove(); tip = null; off(); cur = null; try { localStorage.setItem(t.key, '1'); } catch {} setTimeout(next, 700); }; // seen: the next one, a moment later
   const inView = (r) => r.width && r.bottom > 0 && r.top < innerHeight && r.left >= 0 && r.right <= innerWidth;
   const next = () => {
-    if (PV || tip || !$('welcome').hidden || app.classList.contains('full') || app.classList.contains('focus') || popOpen) return; // not in the preview copy, over a pop-up or in the view alone
+    if (PV || tip || !$('welcome').hidden || app.classList.contains('full') || app.classList.contains('focus') || popOpen || (typeof udCard === 'function' && udCard())) return; // not in the preview copy, over a pop-up or in the view alone
     const t = TIPS.find((x) => !seen(x)); if (!t) return;
     const btn = t.el(), r = btn.getBoundingClientRect();
     if (!inView(r)) { // its pane not on screen (a phone on another tab): when it comes into sight
@@ -841,38 +839,16 @@ if (PV) {
 applyLang(); updateToast(); refresh({ refit: true });
 syncChipView(); // the example pictures are defined by now
 
-let openCoffee = () => {}; // the coffee card: openCoffee(onDownload?) — with onDownload, it has a download button under the QR
-{ // after an image download: once per visit, a small ask for a coffee; it goes by itself after a while (3D files ask before, in the card)
-  const bar = $('coffee'); let asked = false, timer = 0;
-  const hide = () => { bar.hidden = true; clearTimeout(timer); };
-  bar.querySelector('.cfx').addEventListener('click', hide);
-  bar.querySelector('.cfgo').addEventListener('click', hide);
-  const f = saveBytes;
-  saveBytes = async function (...a) { const r = await f(...a); if (r === 'saved' && !asked && a[2] === 'image/png') { asked = true; setTimeout(() => { bar.hidden = false; timer = setTimeout(hide, 12000); }, 700); } return r; };
-}
-{ // support: a QR to scan on a computer; on a phone the KakaoPay link itself
-  const URL_TIP = 'https://qr.kakaopay.com/Ej8AGdTET', pop = $('tipPop'), dl = pop.querySelector('.tipdl');
+{ // support: a coffee, asked for nowhere but at the guestbook's foot; a QR to scan on a computer, on a phone the KakaoPay link itself
+  const URL_TIP = 'https://qr.kakaopay.com/Ej8AGdTET', pop = $('tipPop');
   const phone = () => matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820;
-  let back = null, go = null;
+  let back = null;
   const esc = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
-  const close = () => { if (pop.hidden) return; pop.hidden = true; go = null; document.removeEventListener('keydown', esc, true); back && back.focus(); };
-  openCoffee = (onDownload) => {
-    back = document.activeElement; go = onDownload || null; dl.hidden = !go;
-    const ph = phone(); pop.classList.toggle('phone', ph); pop.querySelector('.tipqra').tabIndex = ph ? 0 : -1; pop.hidden = false; document.addEventListener('keydown', esc, true);
-    (go ? dl : pop.querySelector('.tipx')).focus();
-  };
-  dl.addEventListener('click', () => { const g = go; close(); g && g(); });
-  for (const b of document.querySelectorAll('[data-tip]')) b.addEventListener('click', () => { if (phone()) { window.open(URL_TIP, '_blank', 'noopener'); return; } openCoffee(); });
+  const close = () => { if (pop.hidden) return; pop.hidden = true; document.removeEventListener('keydown', esc, true); back && back.focus(); };
+  const open = () => { back = document.activeElement; pop.querySelector('.tipqra').tabIndex = -1; pop.hidden = false; document.addEventListener('keydown', esc, true); pop.querySelector('.tipx').focus(); };
+  for (const b of document.querySelectorAll('[data-tip]')) b.addEventListener('click', () => { if (phone()) window.open(URL_TIP, '_blank', 'noopener'); else open(); });
   pop.querySelector('.tipx').addEventListener('click', close);
   pop.addEventListener('click', (e) => { if (e.target === pop) close(); });
-  // the 3D and drawing downloads: the card comes first, its button downloads
-  let pass = false;
-  document.addEventListener('click', (e) => {
-    const b = e.target.closest && e.target.closest('#btnExport, #btnVector'); if (!b || pass || b.disabled) return;
-    e.preventDefault(); e.stopImmediatePropagation();
-    const fx = typeof EXP_FMT === 'undefined' || EXP_FMT === 'zip' ? 'zip' : EXP_FMT.toUpperCase(); dl.textContent = b.id === 'btnVector' ? (() => { const v = typeof VEC_FMT === 'undefined' || VEC_FMT === 'zip' ? 'SVG · DXF' : VEC_FMT.toUpperCase(); return L(`이번에는 건너뛰고 도면 받기 (${v})`, `Skip this time, download the drawing (${v})`); })() : L(`이번에는 건너뛰고 3D 파일 받기 (${fx})`, `Skip this time, download the 3D file (${fx})`);
-    openCoffee(() => { pass = true; b.click(); pass = false; });
-  }, true);
 }
 
 { // the drawing's note: real size only in the flat views
@@ -1042,7 +1018,7 @@ async function buildScene() {
         lk.disabled = false; });
       t.append(lk); }
     c.append(im, t, cr);
-    const open = () => applyScene(it.code); c.addEventListener('click', open); c.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target === c) open(); });
+    const open = () => applyScene(it.code); c.addEventListener('click', open); c.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === c) { e.preventDefault(); open(); } });
     return c;
   };
   const defCard = () => { // the scene a first visit opens with: always first, kept in the page, not on the server
@@ -1050,7 +1026,7 @@ async function buildScene() {
     const im = document.createElement('div'); im.className = 'scimg'; const i = document.createElement('img'); i.alt = ''; i.loading = 'lazy'; i.src = 'scene-default.jpg'; im.append(i);
     const t = document.createElement('div'); t.className = 'sctx'; const b = document.createElement('b'); b.textContent = L('기본 장면', 'Default scene'); t.append(b);
     const cr = document.createElement('div'); cr.className = 'scrow'; const cd = document.createElement('span'); cd.className = 'scodet'; cd.textContent = '·······'; codeOf(DEF_ST()).then(shortCode).then((id) => { if (id) cd.textContent = id; }); cr.append(cd, copyBtn(async () => shortCode(await codeOf(DEF_ST()))));
-    c.append(im, t, cr); const open = () => applyState(DEF_ST()); c.addEventListener('click', open); c.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target === c) open(); });
+    c.append(im, t, cr); const open = () => applyState(DEF_ST()); c.addEventListener('click', open); c.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === c) { e.preventDefault(); open(); } });
     return c; };
   const note = (t) => { const p = document.createElement('p'); p.className = 'sempty'; p.textContent = t; return p; };
   let drawN = 0;

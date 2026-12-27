@@ -43,7 +43,7 @@ function basinTypeGeo(group, W, D, H, mat) {
     const L = [[bvIn(out, c, taper + r), yt, c], [bvIn(out, c, taper + r * 0.3), yt + r * 0.3, c], [bvIn(out, c, taper), yt + r, c], [bvIn(out, c, taper * 0.45), yt + vh * 0.55, c], ...lip(out, H)]; if (k === 'sq') L.push([bvIn(out, c, 0.008), H, c], [bvRect(bw + 0.006, bd + 0.006, 0.033, z0 - 0.015), H, c]);
     own(bvSkin([...L, ...bvBowl(open, c, H, depth, k === 'sq' ? 0.014 : 0.012, k === 'sq' ? 0.03 : 0.035, 0.003)]), M); drain();
     if (k === 'sq') { const zt = z0 - vd + (vd - 0.018 - bd) / 2 + 0.002; tip = bvTap.square(own, H, zt, chrome); overZ = z0 - 0.018 - bd; overflow(overZ + 0.0085, H - 0.036); }
-    else if (k === 'ov') tip = bvTap.tall(own, yt, z0 - vd - 0.05, chrome, vh + 0.15);
+    else if (k === 'ov') tip = bvTap.tall(own, yt, Math.max(z0 - vd - 0.05, -D + 0.03), chrome, vh + 0.15);
     else tip = bvTap.wall(own, H + 0.13, -D, Math.max(0.12, D + bz - 0.03), new THREE.MeshStandardMaterial({ color: 0xc9b48f, metalness: 0.9, roughness: 0.32, envMap: chrome.envMap || null })); // brushed nickel
     trap(yt - ct);
   } else if (k === 'hw' || k === 'pd') { // a half round, hung on the wall; or on its own pedestal

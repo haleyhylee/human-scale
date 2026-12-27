@@ -1684,7 +1684,7 @@ function zfVariant(m, lvl) {
   if (!v) { v = m.clone(); v.polygonOffset = true; v.polygonOffsetFactor = -lvl; v.polygonOffsetUnits = -4 * lvl; ZF_OF.set(v, m); vs[lvl] = v; }
   return v;
 }
-const zfSync = function () { const ms = [].concat(this.material); for (const v of ms) { const o = v && ZF_OF.get(v); if (!o) continue; for (const k of ZF_SYNC) { const a = o[k]; if (a && a.isColor) v[k].copy(a); else if (v[k] !== a) { v[k] = a; if (k === 'map' || k === 'transparent' || k === 'side') v.needsUpdate = true; } } } };
+const zfSync = function (r, sc, c, g, m) { aoSide.call(this, r, sc, c, g, m); const ms = [].concat(this.material); for (const v of ms) { const o = v && ZF_OF.get(v); if (!o) continue; for (const k of ZF_SYNC) { const a = o[k]; if (a && a.isColor) v[k].copy(a); else if (v[k] !== a) { v[k] = a; if (k === 'map' || k === 'transparent' || k === 'side') v.needsUpdate = true; } } } };
 function deZfight(root) {
   try {
     root.updateMatrixWorld(true); const meshes = [];
