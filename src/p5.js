@@ -1715,7 +1715,7 @@ const setRRows = (l) => $('rRows').replaceChildren(...l, $('rrRow'));
 function syncDetail() {
   const k = detKind() || (isElec() ? 'elec' : null), box = $('detField'); // a phone or such with no details of its own still has its material row
   box.hidden = !detKind();
-  if (!k) { detKey = ''; setRRows([]); $('petRows').replaceChildren(); $('petRows').hidden = true; $('detRows').replaceChildren(); $('formRows').replaceChildren(); $('formField').hidden = true; $('matRows').replaceChildren(); panelVis(); return; }
+  if (!k) { detKey = ''; setRRows([]); $('petRows').replaceChildren(); $('petRows').hidden = true; $('detRows').replaceChildren(); $('formRows').replaceChildren(); $('viewRows').replaceChildren(); $('viewRows').hidden = true; $('formField').hidden = true; $('matRows').replaceChildren(); panelVis(); return; }
   const spec = detSpec(), key = `${k}|${LANG}`;
   if (key !== detKey) {
     detKey = key;
@@ -1741,7 +1741,7 @@ function syncDetail() {
       return row;
     }));
     setRRows([...$('detRows').children].filter((r) => R_KEYS.includes(r.dataset.k)));
-    const fr = [...$('detRows').children].filter((r) => r.dataset.form).slice(0, 1); $('formRows').replaceChildren(...fr); { const pr = [...$('detRows').children].filter((r) => r.dataset.k === 'petv'); $('petRows').replaceChildren(...pr); $('petRows').hidden = !pr.length; } /* who uses a pet product: with the person, in the person tab */ // the form (shape) row goes to the top of the tab
+    const fr = [...$('detRows').children].filter((r) => r.dataset.form).slice(0, 1); $('formRows').replaceChildren(...fr); { const pr = [...$('detRows').children].filter((r) => r.dataset.k === 'petv'); $('petRows').replaceChildren(...pr); $('petRows').hidden = !pr.length; } { const vr = [...$('detRows').children].filter((r) => r.dataset.k === 'cview'); for (const r of vr) { const sg = r.querySelector('.seg'); sg.className = 'seg full'; sg.style.gridTemplateColumns = `repeat(${sg.children.length}, minmax(0, 1fr))`; sg.setAttribute('role', 'group'); sg.setAttribute('aria-label', r.querySelector('label').textContent); } $('viewRows').replaceChildren(...vr); $('viewRows').hidden = !vr.length; } /* the part of the car looked at: right under its type, both in view together */ /* who uses a pet product: with the person, in the person tab */ // the form (shape) row goes to the top of the tab
     $('matRows').replaceChildren(...[...$('detRows').children].filter((r) => MAT_KEYS.includes(r.dataset.k)).sort((a, b) => !['fmat', 'fcol', 'stemCol', 'partCol', 'rtop', 'anodR', 'meshD', 'imgT', 'glOp', 'glFrost'].includes(b.dataset.k) - !['fmat', 'fcol', 'stemCol', 'partCol', 'rtop', 'anodR', 'meshD', 'imgT', 'glOp', 'glFrost'].includes(a.dataset.k))); // the materials: just above the color, the product's own first
     { const fx = [...$('detRows').children].find((r) => r.dataset.k === 'fhex'), src = fx && [...$('detRows').children, ...$('matRows').children].find((r) => FHEX_KEYS.includes(r.dataset.k) && r.querySelector('[data-v="custom"]')); if (fx && src) src.after(fx); } // the picked color right under the row that asked for it
     { const mr = [...$('matRows').children]; for (const r of mr) { const lb = r.querySelector('label'); if (lb && ['재질', 'Material'].includes(lb.textContent.trim())) { if (mr.length > 1) lb.textContent = L('제품 재질', 'Product material'); else lb.hidden = true; } } } // a row called just 'Material': alone under the 'Material' heading the heading says it; beside a frame's material it is the product's own
@@ -1749,7 +1749,7 @@ function syncDetail() {
   { const on = !!k && (dv('mat') === 'img' || dv('fin') === 'img') && spec.some((x) => x.k === 'imgT'); $('matImg').hidden = !on; $('matImgName').textContent = MAT_IMG.name || L('타일처럼 반복돼요', 'repeated like tiles'); $('matImgDel').hidden = !MAT_IMG.name; } // your own material picture: put in here, repeated over the product
   $('formField').hidden = !$('formRows').children.length; $('matField').style.setProperty('--prodc', '#' + new THREE.Color(prodCol()).getHexString());
   panelVis(); // only a form to pick: nothing left for the detail sizes
-  const rowsIn = (sel) => [...$('detRows').querySelectorAll(sel), ...$('rRows').querySelectorAll(sel), ...$('formRows').querySelectorAll(sel), ...$('matRows').querySelectorAll(sel), ...$('petRows').querySelectorAll(sel)];
+  const rowsIn = (sel) => [...$('detRows').querySelectorAll(sel), ...$('rRows').querySelectorAll(sel), ...$('formRows').querySelectorAll(sel), ...$('matRows').querySelectorAll(sel), ...$('petRows').querySelectorAll(sel), ...$('viewRows').querySelectorAll(sel)];
   for (const sp of spec) {
     if (sp.show) for (const r of rowsIn(`.dimrow[data-k="${sp.k}"]`)) r.hidden = !sp.show(); // a row that only applies with another choice
     const v = dv(sp.k);

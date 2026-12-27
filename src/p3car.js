@@ -203,7 +203,7 @@ function carBeltOn() {
 }
 /* sat in the car: the room over the head and in front of the knees, the wheel and the pedals, and getting in */
 function carChecks(A, E) {
-  if (carKind() === 'boot') { E.sug = E.sug.filter((s) => !/^ctl/.test(s.key || '')); const kc = carK(), k = S.scale || 1, sl = carSuv() ? CARU.sill : CAR.sill, fl = carSuv() ? CARU.floor : CAR.tubF; E.checks.splice(1, 0, { k: L('트렁크 공간', 'Boot space'), v: bootText(), level: 'info' }, { k: L('트렁크 턱', 'Boot sill'), v: L(`턱 ${mmi(sl * kc.y * k)}mm · 바닥은 턱보다 ${mmi((sl - fl) * kc.y * k)}mm 낮${carSuv() ? '아서 짐을 거의 그대로 밀어 넣을 수 있어요' : '아 짐을 들어 넘겨야 해요'}`, `Sill ${mmi(sl * kc.y * k)} mm · the floor is ${mmi((sl - fl) * kc.y * k)} mm lower: a load ${carSuv() ? 'slides in nearly level' : 'is lifted over it'}`), level: 'info' }); return; }
+  if (carKind() === 'boot') { E.sug = E.sug.filter((s) => !/^ctl/.test(s.key || '')); const kc = carK(), k = S.scale || 1, sl = carSuv() ? CARU.sill : CAR.sill, fl = carSuv() ? CARU.floor : CAR.tubF; E.checks.splice(1, 0, { k: L('트렁크 공간', 'Trunk space'), v: bootText(), level: 'info' }, { k: L('트렁크 턱', 'Trunk sill'), v: L(`턱 ${mmi(sl * kc.y * k)}mm · 바닥은 턱보다 ${mmi((sl - fl) * kc.y * k)}mm 낮${carSuv() ? '아서 짐을 거의 그대로 밀어 넣을 수 있어요' : '아 짐을 들어 넘겨야 해요'}`, `Sill ${mmi(sl * kc.y * k)} mm · the floor is ${mmi((sl - fl) * kc.y * k)} mm lower: a load ${carSuv() ? 'slides in nearly level' : 'is lifted over it'}`), level: 'info' }); return; }
   if (!carSeatIn()) return;
   const drop = [L('쥐기', 'Grasp'), L('시선', 'Gaze'), L('윗면 높이', 'Top height')], keep = E.checks.filter((c) => !drop.includes(c.k)), mine = [], add = (k, v, level) => mine.push({ k, v, level });
   carSeatChecks(A, add); E.checks = [...mine, ...keep]; E.verdict = E.checks.reduce((v, c) => (RANK[c.level] > RANK[v] ? c.level : v), 'good'); E.summary = (E.checks.find((c) => c.level === E.verdict) || E.checks[0]).v;
@@ -236,7 +236,7 @@ function bootMark(group, m) {
 }
 const bootOf = () => { let b = null; holder.traverse((o) => { if (o.userData.boot) b = b || { m: o.userData.boot, o }; }); return b; };
 function bootText() { const b = bootOf(), k = S.scale || 1; if (!b) return ''; const { w, w0, d, h } = b.m, W = w - w0 > 0.02 ? [`${mmi(w * k)} (바퀴 사이 ${mmi(w0 * k)})`, `${mmi(w * k)} (${mmi(w0 * k)} between the wheels)`] : [mmi(w * k), mmi(w * k)]; return L(`폭 ${W[0]} × 깊이 ${mmi(d * k)} × 높이 ${mmi(h * k)}mm`, `${W[1]} wide × ${mmi(d * k)} deep × ${mmi(h * k)} mm high`); }
-function bootTag() { if (S.source !== 'box' || S.look !== 'car') return null; const b = bootOf(); if (!b) return null; const cp = holder.userData.canopy, on = !!cp && cp.a > 0.75 && S.guides && S.view !== 'first'; b.m.g.visible = on; return on ? { t: L('트렁크 공간 ', 'Boot space ') + bootText(), lvl: '', at: b.o.localToWorld(b.m.at.clone()) } : null; }
+function bootTag() { if (S.source !== 'box' || S.look !== 'car') return null; const b = bootOf(); if (!b) return null; const cp = holder.userData.canopy, on = !!cp && cp.a > 0.75 && S.guides && S.view !== 'first'; b.m.g.visible = on; return on ? { t: L('트렁크 공간 ', 'Trunk space ') + bootText(), lvl: '', at: b.o.localToWorld(b.m.at.clone()) } : null; }
 const carDir = () => new V3(carKind() === 'boot' ? 0.8 : carSideX() * 1, carKind() === 'boot' ? 0.4 : 0.34, carKind() === 'boot' ? 0.75 : 0.02);
 /* the outside */
 const carRun = (pts, st = 0.03) => { const c = carCrv(pts), a = pts[0][0], b = pts[pts.length - 1][0], n = Math.ceil((b - a) / st); return Array.from({ length: n + 1 }, (_, i) => { const u = carLerp(a, b, i / n); return [u, c(u)]; }); }; // a line through points as one smooth curve
@@ -645,7 +645,7 @@ function carCargo(own, grp, both, M, o) {
 }
 NEWK.add('car'); NEWGEO.car = carGeo;
 DETAIL.car = [
-  { k: 'cview', ko: '볼 곳', en: 'Part', opts: [['front', '앞좌석', 'Front seat'], ['rear', '뒷좌석', 'Back seat'], ['boot', '트렁크', 'Boot']], def: 'front' },
+  { k: 'cview', ko: '볼 곳', en: 'Part', opts: [['front', '앞좌석', 'Front seat'], ['rear', '뒷좌석', 'Back seat'], ['boot', '트렁크', 'Trunk']], def: 'front' },
   { k: 'cseat', ko: '자리', en: 'Seat', opts: [['drive', '운전석', 'Driver'], ['pass', '조수석', 'Passenger']], def: 'drive', show: () => carKind() === 'front' },
   { k: 'cseatR', ko: '자리', en: 'Seat', opts: [['left', '왼쪽', 'Left'], ['right', '오른쪽', 'Right']], def: 'left', show: () => carKind() === 'rear' },
   { k: 'cdoor', ko: '문', en: 'Doors', opts: [['open', '내 쪽 열림', 'My door open'], ['all', '모두 열림', 'All open'], ['shut', '닫힘', 'Shut']], def: 'open', show: () => carKind() !== 'boot' },
