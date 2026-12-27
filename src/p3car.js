@@ -454,7 +454,7 @@ function carBody(own, grp, both, mir, M, o) {
 /* what opens: the doors (or, loading, the boot lid). As set at rest; Play runs it to the other state */
 function carMove(group, o, drs, lid) {
   const all = dv('cdoor') || (o.boot ? 'shut' : 'open'), sd = o.boot ? 1 : carSideX(), setD = (e) => { for (const d of drs) d.g.rotation.y = d.a * (all === 'all' ? e : all === 'shut' ? (d.s === sd && d.w === (o.kind === 'rear' ? 'R' : 'F') ? 1 - e : 0) : d.s === sd && d.w === (o.kind === 'rear' ? 'R' : 'F') ? e : 0); };
-  if (o.boot) { drs.forEach((d) => { d.g.rotation.y = 0; }); group.userData.canopy = { set: (e) => { lid.rotation.x = e * deg(o.suv ? 78 : 86); if (lid.userData.struts) lid.userData.struts.set(); }, dur: 1.8 }; { const kc = o.k; bootMark(group, { w: CAR.bootW1 * kc.x, w0: CAR.bootW0 * kc.x, d: (CAR.tub1 - CAR.tub0) * kc.z, h: (0.955 - CAR.tubF) * kc.y, y: CAR.tubF * kc.y, zf: -(CAR.L - CAR.tub1) * kc.z, ...(o.suv ? { w: CARU.w1 * kc.x, w0: CARU.w0 * kc.x, d: (CARU.u1 - CARU.u0) * kc.z, h: (1.3 - CARU.floor) * kc.y, y: CARU.floor * kc.y, zf: -(CAR.L - CARU.u1) * kc.z } : {}) }); } const y = o.suv ? 0.76 : 0.785, z = o.suv ? 0.03 : 0.005; group.userData.ctrlPt = new V3(0, y * o.k.y, z); group.userData.handle = new V3(0, y * o.k.y, z); group.userData.handleAxis = 'x'; group.userData.handleR = 0.01; }
+  if (o.boot) { drs.forEach((d) => { d.g.rotation.y = 0; }); group.userData.canopy = { set: (e) => { lid.rotation.x = e * deg(o.suv ? 96 : 86); if (lid.userData.struts) lid.userData.struts.set(); }, dur: 1.8 }; { const kc = o.k; bootMark(group, { w: CAR.bootW1 * kc.x, w0: CAR.bootW0 * kc.x, d: (CAR.tub1 - CAR.tub0) * kc.z, h: (0.955 - CAR.tubF) * kc.y, y: CAR.tubF * kc.y, zf: -(CAR.L - CAR.tub1) * kc.z, ...(o.suv ? { w: CARU.w1 * kc.x, w0: CARU.w0 * kc.x, d: (CARU.u1 - CARU.u0) * kc.z, h: (1.3 - CARU.floor) * kc.y, y: CARU.floor * kc.y, zf: -(CAR.L - CARU.u1) * kc.z } : {}) }); } const y = o.suv ? 0.76 : 0.785, z = o.suv ? 0.03 : 0.005; group.userData.ctrlPt = new V3(0, y * o.k.y, z); if (!o.suv) { group.userData.handle = new V3(0, y * o.k.y, z); group.userData.handleAxis = 'x'; group.userData.handleR = 0.01; } }
   else { setD(1); group.userData.canopy = { set: (e) => setD(1 - e), dur: 1.8 }; }
 }
 /* the inside */
@@ -657,7 +657,7 @@ DETAIL.car = [
 ];
 /* where the feet go: the driver's right foot on the accelerator and the left on the rest, each heel on the carpet and the sole laid back on its pad; everyone else's flat on the floor. A child's legs, shorter than the cushion is deep, are left to lie along it (null) */
 /* the seat or the boot picked: what the person does follows it (sits in the car, or stands behind it and opens the boot) */
-function carView() { const b = dv('cview') === 'boot'; S.face = b ? 'front' : 'top'; S.ctrl = b ? (carSuv() ? 875 : 785) : 930; S.noHand = S.noCtrl = !b; }
+function carView() { const b = dv('cview') === 'boot'; S.face = b ? 'front' : 'top'; S.ctrl = b ? (carSuv() ? 875 : 785) : 930; S.noHand = S.noCtrl = !b || carSuv(); } // a powered tailgate: watched from clear of its swing, no hand to it
 function carFeet(A, r) {
   const k = S.scale || 1, kc = carK(), rear = carKind() === 'rear', hipU = -r.z / kc.z, fl = (CAR.floor + 0.012) * kc.y; if (A.thigh / k < 0.33) return null;
   const put = (x, heelZ, a) => { const hb = 0.24 * A.footL, ay = A.ankleY, c = Math.cos(a), n = Math.sin(a); return { x: x * k, y: fl * k + hb * n + ay * c - ay, z: heelZ * k + hb * c - ay * n - 0.03, footA: -a, pole: new V3(Math.sign(x) * 0.12, 1, 0.35) }; };
