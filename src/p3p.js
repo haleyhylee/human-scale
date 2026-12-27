@@ -248,7 +248,7 @@ function cmpBuild() { // run the scene for each other person twice (standing bac
 const EYEL = new THREE.Group(); scene.add(EYEL);
 function eyeLinesClear() { disposeGroup(EYEL); EYEL.children.slice().forEach((c) => { EYEL.remove(c); if (c.material) { if (c.material.map) c.material.map.dispose(); c.material.dispose(); } }); }
 function eyeLabel(txt, hex) { const c = document.createElement('canvas'), g = c.getContext('2d'), f = 'bold 34px system-ui, sans-serif'; g.font = f; const w = Math.ceil(g.measureText(txt).width) + 28; c.width = w; c.height = 52; g.font = f; g.fillStyle = 'rgba(255,255,255,0.92)'; g.fillRect(0, 0, w, 52); g.fillStyle = hex; g.fillRect(0, 0, 6, 52); g.fillText(txt, 16, 38);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, depthWrite: false, transparent: true })); sp.scale.set(0.034 * w / 52, 0.034, 1); sp.center.set(0, 0.5); sp.renderOrder = 40; return sp; }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, depthWrite: false, transparent: true })); sp.userData.ar = w / 52; sp.scale.set(0.034 * w / 52, 0.034, 1); sp.center.set(0, 0.5); sp.renderOrder = 40; return sp; }
 function eyeLinesBuild() {
   eyeLinesClear(); if (!cmpWant() || !S.E || !human.visible) return; holder.updateMatrixWorld(true);
   const T = (typeof controlWorld === 'function' ? controlWorld() : null) || new THREE.Box3().setFromObject(holder).getCenter(new V3());
@@ -257,11 +257,13 @@ function eyeLinesBuild() {
     const a = r.eye.clone().addScaledVector(d, 0.06), b = r.eye.clone().addScaledVector(d, len + 0.18), hex = cmpHex(r.k);
     const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b]), new THREE.LineDashedMaterial({ color: CMP_COL[r.k], dashSize: 0.03, gapSize: 0.02, depthTest: false, depthWrite: false, transparent: true })); l.computeLineDistances(); l.renderOrder = 39; EYEL.add(l);
     const sp = eyeLabel(`${r.name} ${L('눈', 'eyes')} ${cmi(r.eye.y)}cm`, hex); sp.position.copy(b).addScaledVector(d, 0.02 + i * 0.0); sp.position.y += 0.0; EYEL.add(sp); });
-  // labels at close heights would sit on each other: step them apart up the screen
-  const sps = EYEL.children.filter((c) => c.isSprite).sort((p, q) => p.position.y - q.position.y); for (let i = 1; i < sps.length; i++) if (sps[i].position.y - sps[i - 1].position.y < 0.04) sps[i].position.y = sps[i - 1].position.y + 0.04;
 }
 const cmpOff = (n) => { const sp = (S.cmpSpread || 0) / 100; return new V3(-1, 0, 0).applyQuaternion(human.quaternion).multiplyScalar(sp * (n + 1) * 0.72); }; // side by side: each person compared one step further to my right (0 = all on my spot)
-function cmpTick() { const on = cmpWant() && human.visible, k = effReach() >= 0.5 ? 1 : 0; CMP.ppl.forEach((q, n) => { const o = cmpOff(n); q.g.forEach((g, i) => { if (!g) return; g.visible = on && i === k; g.position.copy(human.position).add(o); }); }); EYEL.visible = on; }
+function cmpTick() { const on = cmpWant() && human.visible, k = effReach() >= 0.5 ? 1 : 0; CMP.ppl.forEach((q, n) => { const o = cmpOff(n); q.g.forEach((g, i) => { if (!g) return; g.visible = on && i === k; g.position.copy(human.position).add(o); }); }); EYEL.visible = on; if (on) eyeLabelsFit(); }
+function eyeLabelsFit() { // the labels keep one size on screen (a line of text about 12 px high), stepped apart where eyes are at nearly the same height
+  const H = Math.max(200, renderer.domElement.clientHeight), sps = EYEL.children.filter((c) => c.isSprite); for (const s of sps) { if (s.userData.y0 == null) s.userData.y0 = s.position.y; const m = cam.isPerspectiveCamera ? 2 * Math.tan((cam.fov * Math.PI) / 360) * cam.position.distanceTo(s.position) / cam.zoom : (cam.top - cam.bottom) / cam.zoom; const W = Math.max(200, renderer.domElement.clientWidth), px = W < 500 ? 14 : 18, h = (px / H) * m; s.scale.set(h * s.userData.ar, h, 1); s.userData.h = h; const x = (s.position.clone().project(cam).x + 1) / 2 * W, w = px * s.userData.ar; s.center.x = clamp((x + w + 8 - W) / w, 0, 1); } // and slid back in where one would run off the side
+  sps.sort((p, q) => p.userData.y0 - q.userData.y0).forEach((s, i) => { s.position.y = i ? Math.max(s.userData.y0, sps[i - 1].position.y + s.userData.h * 1.12) : s.userData.y0; });
+}
 
 /* ---------- the reach the person has: a see-through shell round the reaching shoulder (the hand's grip at full stretch), its outline bands, and its top and forward limits ---------- */
 const REACH = new THREE.Group(); human.add(REACH); REACH.visible = false;
