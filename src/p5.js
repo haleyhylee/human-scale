@@ -1240,6 +1240,7 @@ function updateOverlay(pose) {
     if (el.firstChild.textContent !== label) el.firstChild.textContent = label;
   }
   if (lines) { const sr = stage.getBoundingClientRect(); for (const id of ['g-eye', 'g-sh', 'g-el', 'g-seat', 'g-foot', 'g-tg']) { const t = $(id); if (t.hidden || !t.firstChild || !t.firstChild.getBoundingClientRect) continue; const b = t.firstChild.getBoundingClientRect(); if (b.width) placed.push({ x0: b.left - sr.left, y0: b.top - sr.top, x1: b.right - sr.left, y1: b.bottom - sr.top }); } } // the guide lines' own words: tags keep off them
+  if (EYEL.visible && S.view !== 'first') for (const q of EYEL.children) { if (!q.isSprite || !q.userData.h) continue; const m = proj(q.position), px = w < 500 ? 16 : 18, wd = px * q.userData.ar, x0 = m.x - q.center.x * wd; if (m.ok) placed.push({ x0, y0: m.y - px / 2, x1: x0 + wd, y1: m.y + px / 2 }); } // the eye heights of the people compared: tags keep off them too
   const callout = (el, v, show, prefs, avoid, segs = [], cls = '', lift = 0) => { // prefs: which sides to try, in order; avoid: the screen box to keep clear of
     if (!show) { el.hidden = true; return; }
     const a = proj(v); if (!a.ok) { el.hidden = true; return; }
