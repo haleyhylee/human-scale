@@ -867,8 +867,29 @@ function drawSig() {
   if (ch) DRAW.owe = true; if (ch) DRAW.until = performance.now() + 600; // the scene's outline is measured every 0.4 s: a little longer than that, so the last shadow is the settled one
   return r;
 }
+/* on a phone, two things made a big product stall:
+   - its new materials: the first picture waited for the graphics card to get each one ready. They are now got ready beside the page, the last picture staying up meanwhile (a second and a half at most)
+   - painting: turning the view paints every pixel anew. While it moves, a heavy scene (or a phone that falls behind) is painted at a lower resolution, and sharp again the moment it rests */
+const EASE = { wait: false, t: 0, low: false, full: 0, mt: 0, src: null };
+function easeReady() { // false: not yet, keep the last picture
+  if (!PHONE_W || renderer.xr.isPresenting) return true;
+  if (EASE.wait) { if (performance.now() - EASE.t < 1500) return false; EASE.wait = false; return true; }
+  if (EASE.src === holder.userData) return true; EASE.src = holder.userData; // made anew with every build
+  if (!renderer.compileAsync || !DRAW.t || !renderer.extensions.has('KHR_parallel_shader_compile')) return true;
+  const n = renderer.info.programs.length, my = (EASE.t = performance.now()); EASE.wait = true;
+  renderer.compileAsync(scene, cam).catch(() => {}).then(() => { if (EASE.t === my) { EASE.wait = false; DRAW.dirty = true; } });
+  if (renderer.info.programs.length === n) { EASE.wait = false; return true; } // nothing new
+  return false;
+}
+function easeFull() { if (EASE.low) { EASE.low = false; renderer.setPixelRatio(EASE.full); } } // before a drawing or a picture to save
+function easeRes(turning, now) { // true: the size has just changed, so the picture must be drawn
+  if (!PHONE_W || renderer.xr.isPresenting) return false;
+  if (turning) EASE.mt = now; const low = EASE.low ? now - EASE.mt < 220 : turning && (DRAW.tris > 120000 || LITE.ms > 0.024);
+  if (low === EASE.low) return false; if (low) EASE.full = renderer.getPixelRatio(); const to = low ? Math.min(EASE.full, 1.25) : EASE.full; EASE.low = low; if (to === renderer.getPixelRatio()) return false;
+  const d = DRAW.dirty; renderer.setPixelRatio(to); DRAW.dirty = d; return true; // the shapes are the same: the shadows stay
+}
 function drawScene(live) {
-  DRAW.did = false;
+  DRAW.did = false; if (!live || PEN.on) easeFull(); else if (!easeReady()) return;
   airFog(cam, cam === perspCam ? controlsP.target : controlsO.target);
   groundLine.visible = isTrueScale() && S.view !== 'top';
   if (S.view !== 'first' && R.head.parent) { const hb = new THREE.Box3().setFromObject(R.head), c = hb.getCenter(new V3()), h = hb.getSize(new V3()).multiplyScalar(0.5), d = cam.position.clone().sub(c); R.head.visible = (d.x / h.x) ** 2 + (d.y / h.y) ** 2 + (d.z / h.z) ** 2 > 0.9; } // the camera pushed into the head: the face's inside (lids, lips) would hang in front as grey shards
@@ -876,9 +897,9 @@ function drawScene(live) {
   if (!PEN.on) {
     PEN.still = 0; const sm = renderer.shadowMap;
     if (!live) { DRAW.dirty = true; contactShadow(); nearDraw(aoRender); return; } // a picture to save: everything anew
-    const now = performance.now(), moved = drawSig(), shapes = now < DRAW.until, last = !shapes && DRAW.owe; if (last) DRAW.owe = false; // last: once it has settled the shadows are drawn once more, so a slow phone that skipped some never keeps an old one
+    const now = performance.now(), moved = drawSig(), shapes = now < DRAW.until, last = !shapes && DRAW.owe; if (last) DRAW.owe = false; const sized = easeRes(moved || (shapes && LITE.on), now); // last: once it has settled the shadows are drawn once more, so a slow phone that skipped some never keeps an old one
    // the shadows only while something in the scene is moving, and a moment after
-    if (!moved && !shapes && !last && DRAW.frame === renderer.info.render.frame && now - DRAW.t < 500) return; // nothing changed since the last frame: the picture on screen stands (a phone rests instead of drawing it 60 times a second)
+    if (!moved && !shapes && !last && !sized && DRAW.frame === renderer.info.render.frame && now - DRAW.t < 500) return; // nothing changed since the last frame: the picture on screen stands (a phone rests instead of drawing it 60 times a second)
     DRAW.did = true; if (last || (shapes && (lite ? LITE.n % 4 === 1 : !LITE.slow || LITE.s % 4 === 0))) contactShadow();
     sm.autoUpdate = false; if (last || (shapes && (lite ? LITE.n % 3 === 1 : !LITE.slow || LITE.s % 4 === 0))) sm.needsUpdate = true; LITE.s++;
     try { nearDraw(lite ? () => renderer.render(scene, cam) : aoRender); } finally { sm.autoUpdate = true; }

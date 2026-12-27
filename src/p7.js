@@ -280,7 +280,7 @@ $('btnExport').addEventListener('click', async () => {
 /* the view as a picture: the 3D scene alone (no buttons, tags or guide lines, no control marker), drawn again at twice the screen's sharpness, as a PNG */
 async function snapPNG() {
   const btn = $('btnSnap'); if (btn.disabled) return; btn.disabled = true;
-  const bg0 = scene.background; const pr = renderer.getPixelRatio(), size = renderer.getSize(new THREE.Vector2()), k = Math.min(2 * pr, 4096 / Math.max(size.x, size.y)), mk = marker.visible;
+  easeFull(); const bg0 = scene.background; const pr = renderer.getPixelRatio(), size = renderer.getSize(new THREE.Vector2()), k = Math.min(2 * pr, 4096 / Math.max(size.x, size.y)), mk = marker.visible;
   try {
     marker.visible = false; if (BG_CLEAR) scene.background = null; /* no background: see-through, by night too */ renderer.setPixelRatio(k); renderer.setSize(size.x, size.y, false); drawScene();
     const gl = renderer.domElement, out = document.createElement('canvas'); out.width = gl.width; out.height = gl.height;

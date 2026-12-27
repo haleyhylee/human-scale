@@ -124,7 +124,7 @@ button { cursor: pointer; }
 .wart .dim { stroke: var(--accent); stroke-width: 1.4; fill: none; stroke-linecap: round; }
 .wart text { font: 700 9.5px var(--font-display); font-stretch: 80%; fill: var(--accent-ink); letter-spacing: 0.04em; }
 .wcard .wlead { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ink); word-break: keep-all; text-wrap: pretty; }
-@media (min-width: 861px) { .wcard .wlead > span { display: block; } }
+.wcard .wlead > span { display: inline; }
 .wcard .whow p > span { display: block; }
 .wcard .whow .wsteps > span { white-space: pre-wrap; padding-left: 1.1em; text-indent: -1.1em; } .wcard .whow .wsteps > span + span { margin-top: 3px; } /* how to use, broken after its first half (on a desktop it wrapped mid-phrase too) */ /* a desktop: the question on a line of its own */
 .wcard .whow { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: baseline; padding: 10px 12px; border-radius: 8px; background: var(--raise); border: 1px solid var(--line); }
@@ -1723,7 +1723,7 @@ body:has(.tippop:not([hidden])) .coach { visibility: hidden; } /* no tip over th
 .wscens button:hover, .wscens button:focus-visible { border-color: var(--ink); } .wscens img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; } .wcard .wgo { flex: none; }
 .wscens b { display: flex; flex: 1; align-items: center; justify-content: center; padding: 8px 6px; font-weight: 600; text-align: center; } .wcard .srcstrip { width: 100%; margin-top: -4px; text-align: left; font-size: 10px; line-height: 1.35; } .wcard .srcstrip, .wcard .srcstrip b, .wcard .srcstrip u { font-weight: 400; color: #707070; } .wcard .srcstrip u { text-decoration-thickness: 1px; } .wcard .srcstrip:hover u { color: var(--ink); } /* there for who looks for it: small and grey, still 4.9:1 on white */
 @media (min-width: 861px) { .wcard { width: min(460px, 100%); } }
-@media (max-width: 560px) { .wcard .wsub { font-size: 14.5px; } .wcard .wlead { font-size: 12.5px; } .wscens img { aspect-ratio: 1; } .wscens button { font-size: 11px; } .datainfo .dtwo { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .wcard .wsub { font-size: 14.5px; } .wcard .wlead { font-size: min(12.5px, 3.2vw); text-wrap: wrap; } .wcard .wlead > .wlong { display: none; } } @media (max-width: 375px) { .wcard .wlead { word-break: normal; } } @media (max-width: 560px) { .wscens img { aspect-ratio: 1; } .wscens button { font-size: 11px; } .datainfo .dtwo { grid-template-columns: 1fr; } }
 @media (max-height: 800px) { .wcard .whow { display: none; } } /* a low window: the start button stays in sight */
 html[lang="en"] .seo-intro [lang="ko"] { display: none; }
 </style>
@@ -1743,11 +1743,9 @@ html[lang="en"] .seo-intro [lang="ko"] { display: none; }
     <button type="button" class="btn icon wx" id="welcomeX" aria-label="닫기" data-en-aria="Close">×</button>
     <span class="wm" id="welcomeT" aria-label="Human Scale">Human<i aria-hidden="true">—</i>Scale</span>
     <p class="wsub" id="welcomeD" data-en="How big is this product in real life?">이 제품은 실제로 어느 정도 사이즈일까?</p>
-    <p class="wlead" data-en="A universal design tool: check in 3D that a product fits many bodies.">다양한 체형이 쓸 수 있는 크기인지 설계 단계에서 3D로 확인하는 유니버설 디자인 도구예요.</p>
+    <p class="wlead"><span data-en="A universal design tool: see in 3D">어린이, 노인, 휠체어 사용자까지 다양한 체형이 쓸 수 있는 크기인지 </span><span class="wlong" data-en=", at real scale,">만들기 전에 실제 크기의 </span><span data-en=" whether a product fits children, older people and wheelchair users">3D로 확인하는 유니버설 디자인 도구예요</span><span class="wlong" data-en=" before it is made"></span>.</p>
     <div class="wscen" role="group" aria-labelledby="wscenT"><span class="lv info" id="wscenT" data-en="Open an example">대표 장면 바로 열기</span><div class="wscens" id="welcomeScen"></div></div>
-    <p class="wkick"><span data-en="Designed &amp; built by a ">일상적인 제품들의 스케일 추측 문제를 해결하기 위해
-</span><span class="wme" data-en="product designer">제품디자이너</span><span data-en=" as a side project
-to solve everyday product scale guesswork.">가 직접 기획&#8288;·&#8288;제작한 사이드 프로젝트입니다.</span></p>
+    <p class="wkick"><span data-en="Designed &amp; built by a "></span><span class="wme" data-en="product designer">제품디자이너</span><span data-en=" as a side project.">가 직접 기획&#8288;·&#8288;제작한 사이드 프로젝트입니다.</span></p>
     <div class="whow"><span class="lv info" data-en="How to use">사용법</span><p class="wsteps"><span data-en="1  Pick a product: from the ☰ list or search, or your own 3D model">1  제품 고르기: ☰ 목록·검색, 또는 내 3D 모델</span><span data-en="2  Change the size and the person: dimensions, body, height">2  크기·사람 바꾸기: 치수, 체형, 키</span><span data-en="3  Press ▶: see it held or sat on, with hand and posture checks">3  ▶ 누르기: 쥐고 앉는 모습과 손·자세 확인</span></p></div>
     <button type="button" class="btn accent wgo" id="welcomeGo" data-en="Start Exploring">시작하기</button>
     <button type="button" class="srcstrip" data-open="data"></button>
