@@ -7,6 +7,7 @@ function resetPerson() { if (hist.timer) commit(); const p = PERSONAS[S.persona]
 function setPersona(k) { const p = PERSONAS[k]; S.persona = k; S.height = p.h; S.bmi = p.bmi; S.stoop = null; S.bow = 0; refresh({ refit: true }); }
 function applyPreset(k) {
   try { if (familyOf(PRESETS[k] ? k : '') && FOLD.has('variantField2')) { FOLD.delete('variantField2'); syncFold(); } } catch {} // a product with types: its type row always opened, so the one picked is in view
+  const carV = { carR: 'rear', trunkS: 'boot' }[k]; if (carV) k = 'carF'; // the seats and the boot were products of their own once: an old link still opens on that part
   if (!PRESETS[k]) k = k === 'instcam' ? 'digicam' : Object.keys(PRESETS)[0]; // a product since taken out (an old link or saved scene): the nearest one still here
   ovStash();
   if (S.cmp && familyOf(k) !== familyOf(S.pkey)) { S.cmp = false; S.cmpPrev = null; } // another family: sizes no longer side by side
@@ -20,7 +21,7 @@ function applyPreset(k) {
   if (keep && keep !== S.place && !['floor', 'wall', 'head', 'back'].includes(pr.place) && placeOk(keep) && !isFurniture() && !['head', 'back'].includes(keep)) S.place = keep; // somewhere it can stand too: it goes there, in place of the last one; if not, where it usually goes
   if (sup && S.place === was && supportable()) { S.supPrev = was; S.supOff = true; S.place = 'air'; S.supAir = supAir; } // the support stays hidden
   else if (sup && S.surf) S.surf = { ...S.surf, air: supAir }; // or back to how the air height was
-  S.seatMode = 'fixed'; S.seatH = PROPS[propKind()].h; S.preDesk = null; S.row = null; S.pick = 0; S.det = {}; S.ctrlWant = null; S.ctrlTop = null; S.parts = null; S.pbase = null; S.mineId = null; S.cup = false; if (pr.det) S.det = { ...pr.det }; if (pr.persona && typeof setPersona === 'function') { setPersona(pr.persona); if (pr.ph) S.height = pr.ph; } // a preset can start with rows set (a bidet: the toilet with its seat)
+  S.seatMode = 'fixed'; S.seatH = PROPS[propKind()].h; S.preDesk = null; S.row = null; S.pick = 0; S.det = {}; S.ctrlWant = null; S.ctrlTop = null; S.parts = null; S.pbase = null; S.mineId = null; S.cup = false; if (pr.det) S.det = { ...pr.det }; if (carV) { S.det = { ...S.det, cview: carV }; carView(); } if (pr.persona && typeof setPersona === 'function') { setPersona(pr.persona); if (pr.ph) S.height = pr.ph; } // a preset can start with rows set (a bidet: the toilet with its seat)
   if (S.surf) { S.surf = { ...S.surf }; for (const a of ['wallD', 'wallX', 'viewD', 'gapD']) delete S.surf[a]; } // how far the person stands from it belongs to that product: a TV's 3 m viewing distance must not carry over to a door lock or a call button
   if (S.surf && S.surfAuto) { S.surf = { ...S.surf }; for (const a of S.surfAuto) delete S.surf[a]; } S.surfAuto = null; // a spacing the last product set for itself goes with it
   if (k === 'armlamp' || k === 'delivbot' || /^tvs[LMS]$/.test(k)) S.surfAuto = ['gapD']; else if (/^(hifi[BCL]|hifiLS|ordertab8?)$/.test(k)) S.surfAuto = ['back'];
@@ -192,7 +193,7 @@ function showPrev(k, name) {
 }
 for (const [id, d] of [['pprevPrev', -1], ['pprevNext', 1]]) $(id).addEventListener('click', () => { stepProduct(d); showPrev(S.pkey); }); // picked straight from the preview, staying on this list
 const chipKey = (b) => (b.dataset.family ? FAMILIES[b.dataset.family].sizes[0][0] : b.dataset.preset);
-$('presetChips').addEventListener('pointerover', (e) => { const b = e.target.closest('.chip'); if (b && e.pointerType === 'mouse') showPrev(chipKey(b), b.textContent); });
+$('presetChips').addEventListener('pointerover', (e) => { const b = e.target.closest('.chip'); if (!b || e.pointerType !== 'mouse') return; showPrev(chipKey(b), b.textContent); const t = b.dataset.family && FAMILIES[b.dataset.family].thumb; if (t) $('pprevImg').src = THUMB(t); }); // the same picture as its card
 $('presetChips').addEventListener('pointerleave', () => { if (S.source === 'box' && PRESETS[S.pkey]) showPrev(S.pkey, undefined, true); });
 $('presetQ').addEventListener('input', () => { if (sceneIsCode($('presetQ').value)) { const v = $('presetQ').value; applyScene(v).then((ok) => { if (ok) { $('presetQ').value = ''; presetSearch(); $('presetQ').blur(); } }); return; } presetSearch(); }); // a scene code pasted in: that scene opens
 $('presetQBtn').addEventListener('click', () => { presetSearch(); $('presetQ').focus(); });

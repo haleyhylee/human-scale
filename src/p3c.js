@@ -609,6 +609,7 @@ function detApply0() {
   else if (furn() === 'bike') { S.h = +dv('saddle'); S.ctrl = S.h; const bw = BIKE_WHEEL[dv('bwheel')]; if (dv('cycle') === 'trike') { S.d = 760; S.w = Math.min(S.w, 520); } else if (dv('cycle') === 'scooter' || dv('cycle') === 'cruiser' || dv('cycle') === 'jetski' || dv('cycle') === 'spin') {} else if (bw) S.d = bw.len; } // the length follows the wheels
   else if (S.source === 'box' && S.look === 'bin' && (!S.style || S.style === 'swingbin') && (dv('lidt') === 'swing') !== (S.style === 'swingbin')) { const sw = dv('lidt') === 'swing'; S.style = sw ? 'swingbin' : null; S.h = sw ? 720 : 460; S.ctrl = sw ? 715 : 460; S.w = S.d = 300; } // the swing top: a taller round bin whose flap swings
   else if (furn() === 'carseat' && dv('wheels') !== ((S.det && S.det._wh) || 'off')) { S.h = dv('wheels') === 'on' ? 520 : 300; S.det = { ...S.det, _wh: dv('wheels'), recline: dv('wheels') === 'on' ? 12 : 22 }; } // on wheels the seat sits up on the scooter's deck
+  else if (S.look === 'car') carView();
   else if (S.look === 'lightswitch' && dv('swform') !== ((S.det && S.det._sf) || 'wide')) { const sq = dv('swform') === 'square'; S.w = sq ? 86 : 70; S.h = sq ? 86 : 120; S.det = { ...S.det, _sf: dv('swform') }; } // the square plate is about 86 mm each way, the wide one 70 × 120
   else if (S.look === 'tocup' && (dv('lid') === 'dome') !== ((S.det && S.det._ld) === 'dome')) { S.h += dv('lid') === 'dome' ? 30 : -30; S.det = { ...S.det, _ld: dv('lid') }; } // a dome stands about 3 cm higher than a flat lid: the cup keeps its own height under it
   else if (S.look === 'binder' && (dv('bopen') + dv('bspine')) !== ((S.det && S.det._bo) || 'closed70')) { const o = dv('bopen') === 'open', sp = +dv('bspine') || 70; S.w = o ? 2 * 290 + sp : sp; S.d = o ? 320 : 290; S.h = o ? 30 : 320; S.det = { ...S.det, _bo: dv('bopen') + dv('bspine') }; } // opened out it lies flat
@@ -1589,8 +1590,20 @@ function roundRect(w, h, r) {
 const USER_IMG = { photo: null, clip: null, lightstick: null, plate: null, cosm: null, glass: null, photocard: null, paper: null, screen: null, book: null, frame: null, card: null, brochure: null, banner: null, aboard: null, sign: null, mug: null, cap: null, bag: null, pillow: null, tee: null, medal: null }, IMG_MATS = new Map();
 const BROCH = ['brochure', 'broch3', 'broch4', 'flyer', 'flyerS'];
 const paperSlot = () => (S.pkey === 'photocard' ? 'photocard' : S.pkey === 'card' ? 'card' : BROCH.includes(S.pkey) ? 'brochure' : 'paper');
-const imgSlot = () => (S.source !== 'box' ? null : S.look === 'car' ? (S.style === 'boot' ? null : 'screen') : S.pkey === 'spinbike' ? 'screen' : S.shape === 'cap' ? 'cap' : S.shape === 'cup' && S.style === 'mug' ? 'mug' : S.look === 'paper' ? paperSlot() : S.look === 'banner' || S.look === 'aboard' ? S.look : S.look === 'signstand' || S.look === 'signb' || S.look === 'wbanner' || S.look === 'shopf' || S.look === 'mstand' ? 'sign' : S.look === 'book' ? 'book' : (S.look === 'frame' || S.look === 'calendar' || (S.look === 'media' && S.style === 'vhs')) ? 'frame' : S.look === 'instphoto' ? 'photo' : S.look === 'clipboard' ? 'clip' : S.look === 'tote' || S.look === 'shopbag' ? 'bag' : S.look === 'pillow' ? 'pillow' : S.look === 'tshirt' ? 'tee' : S.look === 'medal' ? 'medal' : S.look === 'lightstick' ? 'lightstick' : S.pkey === 'plate' || S.pkey === 'disc' || S.look === 'bowl' ? 'plate' : ['tube', 'pump', 'cream', 'cushion', 'spray', 'carton', 'rbox', 'beer', 'pet', 'snack', 'wine', 'kibble', 'perfume', 'candle', 'glue'].includes(S.look) ? 'cosm' : (S.shape === 'cup' && S.style === 'glass') || S.look === 'jar' ? 'glass' : (S.look === 'deskphone' && S.style === 'lcd') || S.screen || ['watch', 'monitor', 'tv', 'kiosk', 'pscreen', 'cscreen', 'retropc', 'console', 'parkpay', 'atm', 'pos', 'ordertab', 'servebot', 'evcharger', 'wchg', 'podium', 'mfac', 'stage'].includes(S.look) || S.shape === 'laptop' ? 'screen' : null);
+const imgSlot = () => (S.source !== 'box' || (S.look === 'watch' && S.style === 'analog') || (S.look === 'stage' && S.style !== 'run' && dv('sscr') === 'off') ? null : S.look === 'car' ? (carKind() === 'boot' ? null : 'screen') : S.pkey === 'spinbike' ? 'screen' : S.shape === 'cap' ? 'cap' : S.shape === 'cup' && S.style === 'mug' ? 'mug' : S.look === 'paper' ? paperSlot() : S.look === 'banner' || S.look === 'aboard' ? S.look : S.look === 'signstand' || S.look === 'signb' || S.look === 'wbanner' || S.look === 'shopf' || S.look === 'mstand' ? 'sign' : S.look === 'book' ? 'book' : (S.look === 'frame' || S.look === 'calendar' || (S.look === 'media' && S.style === 'vhs')) ? 'frame' : S.look === 'instphoto' ? 'photo' : S.look === 'clipboard' ? 'clip' : S.look === 'tote' || S.look === 'shopbag' ? 'bag' : S.look === 'pillow' ? 'pillow' : S.look === 'tshirt' ? 'tee' : S.look === 'medal' ? 'medal' : S.look === 'lightstick' ? 'lightstick' : S.pkey === 'plate' || S.pkey === 'disc' || S.look === 'bowl' ? 'plate' : ['tube', 'pump', 'cream', 'cushion', 'spray', 'carton', 'rbox', 'beer', 'pet', 'snack', 'wine', 'kibble', 'perfume', 'candle', 'glue'].includes(S.look) ? 'cosm' : (S.shape === 'cup' && S.style === 'glass') || S.look === 'jar' ? 'glass' : (S.look === 'deskphone' && S.style === 'lcd') || S.screen || ['watch', 'monitor', 'tv', 'kiosk', 'pscreen', 'cscreen', 'retropc', 'console', 'parkpay', 'atm', 'pos', 'ordertab', 'servebot', 'evcharger', 'wchg', 'podium', 'mfac', 'stage'].includes(S.look) || S.shape === 'laptop' ? 'screen' : null);
+/* the screens of the product as they are built (m, before the scale): every lit screen asks userImgMat for its material with its own size, so the size shown is the one drawn */
+let SCR_SIZE = [];
+const scrInch = (s) => Math.hypot(s[0], s[1]) / 0.0254;
+function screenText() { // 'screen 6.3"' for a product with a screen; a screen metres wide in mm as well; a foldable both its screens
+  if (S.source !== 'box' || imgSlot() !== 'screen' || (S.look === 'stage' && (S.style === 'run' || dv('sscr') === 'off')) || S.look === 'wchg' || !SCR_SIZE.length || (rowUnits() && S.row.length > 1)) return '';
+  const k = S.scale || 1, pr = PRESETS[S.pkey] || {}, nm = (pr.name || '').match(/([\d.]+)인치/), same = Math.abs(k - 1) < 0.001 && S.w === pr.w && S.h === pr.h && S.d === pr.d, l = [...SCR_SIZE].sort((a, b) => scrInch(b) - scrInch(a)), m = l[0];
+  if (S.look === 'watch' && S.style === 'round') { const d = (m[0] * k) / 0.0254; return L(`화면 지름 ${d.toFixed(1)}인치`, `screen ${d.toFixed(1)}" across`); }
+  const num = (v) => (v >= 100 ? Math.round(v).toString() : v.toFixed(1).replace(/\.0$/, '')), main = nm && same ? num(+nm[1]) : num(scrInch(m) * k), mm = m[0] * k >= 0.3 ? ` (${mmi(m[0] * k)}×${mmi(m[1] * k)})` : '';
+  if (pr.fold) { const op = l.length > 1 || (typeof anim !== 'undefined' && anim.open > 0.5), o = num(scrInch(l[l.length - 1]) * k); // shut: the outer screen measured, the inner one from the size it is sold by
+    return op ? L(`펼친 화면 ${main}인치`, `open screen ${main}"`) : nm && same ? L(`펼친 화면 ${main}인치 · 바깥 ${o}인치`, `open screen ${main}" · outer ${o}"`) : L(`바깥 화면 ${o}인치`, `outer screen ${o}"`); }
+  return L(`화면 ${main}인치${mm}`, `screen ${main}"${mm}`); }
 function userImgMat(slot, fw, fh) {
+  if (slot === 'screen' && BUILD_P) SCR_SIZE.push([fw, fh]);
   const u = USER_IMG[slot]; if (!u) return null;
   const fa = fw / fh, fit = S.imgFit === 'fit', key = `${slot}|${fa.toFixed(3)}|${fit ? 'fit' : 'fill'}`;
   if (IMG_MATS.has(key)) return IMG_MATS.get(key);
@@ -2640,14 +2653,6 @@ function capEmbroidery() {
   IMG_MATS.set('cap', out); return out;
 }
 /* robot vacuum: a low round body (a stadium when W and D differ), a lighter top, a laser turret at the back, a dark bumper round the front, a button */
-function robotGeo(group, W, D, H) {
-  const own = meshIn(group), tur = Math.min(0.012, H * 0.14), bodyH = H - tur, bev = Math.min(0.008, bodyH * 0.12);
-  own(stadiumPlate(W, D, bodyH, bev).applyMatrix4(ON_DECK), mats.foam);
-  own(stadiumPlate(W * 0.9, D * 0.9, 0.003, 0).applyMatrix4(ON_DECK).translate(0, bodyH - 0.0005, -D * 0.05), mats.trim);
-  own(new THREE.CylinderGeometry(Math.min(0.042, W * 0.12), Math.min(0.045, W * 0.13), tur, 36).translate(0, bodyH + tur / 2, -D * 0.64), mats.tire);
-  if (Math.abs(W - D) < 0.002) own(new THREE.CylinderGeometry(W / 2 + 0.0012, W / 2 + 0.0012, bodyH * 0.42, 72, 1, true, -Math.PI * 0.55, Math.PI * 1.1).translate(0, bodyH * 0.38, -D / 2), Object.assign(mats.tire.clone(), { side: THREE.DoubleSide }));
-  own(new THREE.CylinderGeometry(0.009, 0.009, 0.002, 24).translate(0, bodyH + 0.001, -D * 0.28), mats.cup);
-}
 /* portable speaker: a fabric-covered column (a stadium in plan), hard caps top and bottom, buttons on top, a strap loop at the back */
 function speakerGeo(group, W, D, H) {
   const own = meshIn(group), cap = Math.min(0.022, H * 0.12), bv = Math.min(0.006, cap / 3), cube = S.shape === 'box'; // round (a stadium in plan) or a soft cube
@@ -2752,6 +2757,11 @@ function shellPad(own, at, lift, mat, sq = 0.55) { const R = 7, K = 48, pos = []
   const u = new Float32Array(pos.length / 3 * 2); g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); own(g, mat); }
 const shellLine = (own, pts, mat, r = 0.0004) => { const q = pts.filter(Boolean); if (q.length > 1) own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(q), q.length * 4, r, 6), mat); }; // a groove or a rib lying on a shell
 const ribWheel = (r, w) => { const I = new THREE.Matrix4(), l = [[turnG([[0, -w / 2], [r - 0.0008, -w / 2, 0.0012], [r - 0.0008, w / 2, 0.0012], [0, w / 2]], 0, 48, 4), I]]; for (let i = 0; i < 32; i++) l.push([new RoundedBoxGeometry(0.0013, w * 0.86, 0.0012, 1, 0.0004).translate(0, 0, r - 0.0006).rotateY(i / 32 * Math.PI * 2), I]); return mergeGeo(l); }; // a ribbed scroll wheel, its axle along y
+/* where a ray meets a shell, for rays that stay at one z (straight down or straight in from the side): only the triangles over that z are tried, so a button let into a shell costs next to nothing */
+function zHit(geo) { const P = geo.attributes.position, I = geo.index.array, N = 96, bins = Array.from({ length: N }, () => []); geo.computeBoundingBox(); const z0 = geo.boundingBox.min.z, dz = (geo.boundingBox.max.z - z0) / N || 1, bin = (z) => clamp(Math.floor((z - z0) / dz), 0, N - 1);
+  for (let t = 0; t < I.length; t += 3) { const a = P.getZ(I[t]), b = P.getZ(I[t + 1]), c = P.getZ(I[t + 2]); for (let k = bin(Math.min(a, b, c)), e = bin(Math.max(a, b, c)); k <= e; k++) bins[k].push(t); }
+  const A = new V3(), B = new V3(), C = new V3(), q = new V3(), ray = new THREE.Ray();
+  return (o, d) => { ray.set(o, d); let best = Infinity, p = null, n = null; for (const t of bins[bin(o.z)]) { A.fromBufferAttribute(P, I[t]); B.fromBufferAttribute(P, I[t + 1]); C.fromBufferAttribute(P, I[t + 2]); if (!ray.intersectTriangle(A, B, C, false, q)) continue; const l = q.distanceToSquared(o); if (l < best) { best = l; p = q.clone(); n = THREE.Triangle.getNormal(A, B, C, new V3()); } } if (!p) return null; if (n.dot(d) > 0) n.negate(); return { p, n }; }; }
 /* an ordinary mouse. gaming: high under the palm, pinched at the waist, blunt in front, its two buttons one round-cornered panel let into the shell, a strip and a light ahead of the wheel. slim: a low even pebble, a split only ahead of the wheel, a small pill button behind it. Both stand on a black sole */
 function mouseGeo(group, W, D, H) {
   const own = meshIn(group), dark = mats.stemBlack; if (S.style === 'vertical') return vMouseGeo(group, W, D, H, own, dark);
@@ -2768,7 +2778,7 @@ function mouseGeo(group, W, D, H) {
   group.userData.mouseBody = geo; group.userData.mouseSize = { W, D, H }; group.userData.hump = P(0, 0).setZ(-D / 2 + 0.1 * D).setY(H);
   part('몸체', 'Body'); own(geo, mats.foam);
   part('바닥', 'Base'); { const sh = new THREE.Shape(Array.from({ length: NT }, (_, k) => { const p = wall(k / NT * Math.PI * 2, 0); return new THREE.Vector2(p.x, -(p.z + D / 2)); })); own(new THREE.ExtrudeGeometry(sh, { depth: sole - 0.0016, bevelEnabled: true, bevelThickness: 0.0008, bevelSize: 0.0009, bevelOffset: -0.0006, bevelSegments: 2 }).rotateX(-Math.PI / 2).translate(0, 0.0008, -D / 2), dark); } // the black sole all round its foot
-  const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })), rc = new THREE.Raycaster(), hit = (o, d) => { rc.set(o, d); const h = rc.intersectObject(mesh)[0]; if (!h) return null; const n = h.face.normal.clone(); if (n.dot(d) > 0) n.negate(); return { p: h.point, n }; }; mesh.updateMatrixWorld();
+  const hit = zHit(geo);
   const top = (x, z) => hit(new V3(x, H * 2, z), new V3(0, -1, 0)), side = (sd, y, z) => hit(new V3(sd * W, y, z), new V3(-sd, 0, 0)), on = (x, z) => { const q = top(x, z); return q && q.p; };
   const seam = new THREE.MeshStandardMaterial({ color: 0x121315, roughness: 0.8 }), line = (pts, r) => shellLine(own, pts, seam, r), run = (x, a, b, n = 12) => Array.from({ length: n + 1 }, (_, i) => on(x, a + (b - a) * i / n));
   const zw = -D * (slim ? 0.81 : 0.79), wr = slim ? 0.0095 : 0.0115, ww = slim ? 0.0058 : 0.0075, wy = on(0, zw).y - wr + (slim ? 0.0024 : 0.0042), hl = Math.sqrt(Math.max(0, wr * wr - (on(0, zw).y - wy) ** 2)); // the wheel, and half its length at the shell
@@ -2994,7 +3004,7 @@ function buildProduct() {
   holder.userData = {};
   applyTheme(); // a white-by-default product (a ceramic, a t-shirt) takes its white, or back to orange
   const W = S.w / 1000, D = (roundBase() ? S.w : S.d) / 1000, Hh = S.h / 1000;
-  BUILD_P = true;
+  BUILD_P = true; SCR_SIZE = [];
   if (S.source === 'model' && modelInner) holder.add(modelInner);
   else if (isFurniture()) {
     DET_ON = true;
@@ -3142,7 +3152,7 @@ function buildProduct() {
   }
   if (S.shape === 'box' && dv('mat') && dv('mat') !== 'solid' && !holder.userData.matSelf && detSpec().some((x) => x === MAT_ROW || (x.k === 'mat' && x.opts === MAT_ROW.opts))) { // a material picked for a product whose shape was built in the plain product colour: its body takes it
     const pm = propMat(); let has = false; holder.traverse((o) => { if (o.isMesh && o.material === pm) has = true; });
-    if (pm && !has) holder.traverse((o) => { if (o.isMesh && o.material === mats.foam && !o.userData.keepCol) { o.material = pm; has = true; } });
+    if (pm && !has) holder.traverse((o) => { if (o.isMesh && (o.material === mats.foam || (o.material && o.material.userData && o.material.userData.body)) && !o.userData.keepCol) { o.material = pm; has = true; } }); // (body: its own cloth or knit in the product colour)
     if (pm && !has) { const hx = mats.foam.color.getHex(); holder.traverse((o) => { const m = o.material; if (o.isMesh && m && !Array.isArray(m) && !o.userData.keepCol && !m.transparent && !m.map && m.color && m.color.getHex() === hx) { o.material = pm; has = true; } }); } // its body in a tuned copy of the product colour (a shinier riser, a satin shell): the material goes where the colour goes, not to some other part
     if (pm && !has) { // built in its own colours (a cast-iron kettlebell, a silicone brush, a tape roll): the material goes to the part that makes up most of it, by size
       const vol = new Map(), bx = new THREE.Box3(), sz = new V3(); holder.updateMatrixWorld(true);
@@ -3155,7 +3165,7 @@ function buildProduct() {
   if (finLite() && isElec() && dv('fin') === 'gloss') { const gl = (m) => { if (!m || !m.isMeshStandardMaterial || m.transparent || m.opacity < 1) return m; const c = m.clone(); c.roughness = Math.min(c.roughness, 0.18); if (c.isMeshPhysicalMaterial) { c.clearcoat = Math.max(c.clearcoat || 0, 0.6); c.clearcoatRoughness = 0.15; } c.envMap = c.envMap || mats.metal.envMap; c.envMapIntensity = Math.max(c.envMapIntensity || 0, 0.5); return c; }; holder.traverse((o) => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(gl) : gl(o.material); }); } // a gloss coat over the whole thing: lacquer, varnish or a glossy film
   { const f = isElec() && dv('fin'), fc = mats.foam.color, same = (m) => m && m !== mats.foam && m.color && m.color.equals(fc) && !m.map; // parts made in the product colour as materials of their own
     const fm = (m) => m && m.userData && m.userData.fin; // parts marked to take the finish though not in the product colour (a speaker's cloth, a cushion, a pan's coated body)
-    if (f && !['solid', 'wood', 'glass', 'leather', 'glaze', 'cloth', 'mesh', 'img'].includes(f)) { const [r, mt] = finVals(), fin = (m) => { m.roughness = r; m.metalness = mt; if (mt > 0) { m.envMap = mats.metal.envMap; m.envMapIntensity = 0.9; } m.needsUpdate = true; return m; }, sw = (m) => (same(m) || fm(m) ? fin(m.clone()) : m); holder.traverse((o) => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(sw) : sw(o.material); }); } // gloss or metal on those too
+    if (f && !['solid', 'wood', 'glass', 'leather', 'glaze', 'cloth', 'mesh', 'img'].includes(f)) { const [r, mt] = finVals(), fin = (m) => { m.roughness = r; m.metalness = mt; if (m.userData.body) { m.map = m.bumpMap = null; if (m.sheen) m.sheen = 0; } /* cloth or knit no more */ if (mt > 0) { m.envMap = mats.metal.envMap; m.envMapIntensity = 0.9; } m.needsUpdate = true; return m; }, sw = (m) => (same(m) || fm(m) ? fin(m.clone()) : m); holder.traverse((o) => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(sw) : sw(o.material); }); } // gloss or metal on those too
     if (['wood', 'glass', 'leather', 'glaze', 'cloth', 'mesh', 'img'].includes(f)) { const M = TOP_MAT[f], isF = (m) => m && (m === mats.foam || m === mats.trim || m.name === 'foam' || same(m) || fm(m)), sw = (m) => (!isF(m) ? m : m.side === THREE.FrontSide ? M : Object.assign(M.clone(), { side: m.side })); holder.traverse((o) => { if (!o.isMesh) return; o.material = Array.isArray(o.material) ? o.material.map(sw) : sw(o.material); }); } } // wood or glass: every product-colour part in it
   holder.traverse((o) => { const m = o.material; if (!o.isMesh || !m || !m.userData || !m.userData.wood || !o.geometry || o.geometry.attributes.grainAx) return; const g = o.geometry; g.computeBoundingBox(); const z = g.boundingBox.getSize(new THREE.Vector3()), ax = z.x >= z.y && z.x >= z.z ? 0 : z.y >= z.z ? 1 : 2; // wood: the grain along each piece's longest side
     g.setAttribute('grainAx', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count).fill(ax), 1)); });
@@ -3488,7 +3498,8 @@ function microwaveGeo(group, W, D, H) {
   own(new THREE.CylinderGeometry(tr, tr * 0.97, 0.006, 64).translate(mx, ty, mz), mats.glass); // the glass turntable
   own(new THREE.TorusGeometry(tr - 0.004, 0.004, 8, 64).rotateX(Math.PI / 2).translate(mx, ty + 0.004, mz), mats.glass); // its raised rim
   own(new THREE.BoxGeometry(pw - 0.008, H - ft - 0.02, 0.006).translate(W / 2 - pw / 2, ft + (H - ft) / 2, -0.017), mats.foam); // the panel
-  own(new THREE.BoxGeometry(pw * 0.6, 0.028, 0.003).translate(W / 2 - pw / 2, H * 0.78, -0.013), darkGloss); // its display
+  own(new THREE.BoxGeometry(pw * 0.6, 0.028, 0.003).translate(W / 2 - pw / 2, H * 0.78, -0.013), darkGloss); applianceBack(own, W, ft, H, -D, darkM()); // its display
+  own(new THREE.PlaneGeometry(pw * 0.5, pw * 0.2).translate(W / 2 - pw / 2, H * 0.78, -0.0112), litSign('mw', 320, 128, (c, w, h) => apText(c, '2:30', w / 2, h / 2 + 4, 96, '#ffb27a', '400')));
   for (let i = 0; i < 4; i++) own(new THREE.CylinderGeometry(0.004, 0.004, 0.002, 16).rotateX(Math.PI / 2).translate(W / 2 - pw / 2, H * (0.62 - i * 0.08), -0.013), mats.trim);
   own(new THREE.CylinderGeometry(0.009, 0.009, 0.003, 24).rotateX(Math.PI / 2).translate(W / 2 - pw / 2, S.ctrl / 1000, -0.013), mats.trim); // the start button, low on the panel
   const hx = -W / 2 + 0.002, door = new THREE.Group(); door.position.set(hx, 0, 0); group.add(door); const L = meshIn(door);
@@ -3889,15 +3900,12 @@ const dialMat = (() => { let m = null; return () => { if (m) return m; const c =
 // the dial's picture is made with 12 at the top; the case turns it round the wrist with everything else
 function watchGeo(group, W, D, H) {
   const own = meshIn(group), wr = watchWristR(), a = wr, b = wr, t = 0.0032, analog = S.style === 'analog', bw = Math.min(W, H) * (analog ? 0.5 : 0.55), round = S.style === 'round' || analog;
-  const sh = new THREE.Shape(); sh.absellipse(0, 0, a + t, b + t, 0, Math.PI * 2, false); const hole = new THREE.Path(); hole.absellipse(0, 0, a, b, 0, Math.PI * 2, true); sh.holes.push(hole);
-  const band = new THREE.ExtrudeGeometry(sh, { depth: bw, bevelEnabled: false, curveSegments: 48 }).translate(0, 0, -bw / 2).rotateX(-Math.PI / 2);
-  own(band, new THREE.MeshStandardMaterial({ color: colOn() ? mats.foam.color : 0x2b2c2e, roughness: 0.7 })); // the band
-  const z0 = b + t + D / 2, body = mats.trim, cs = new THREE.Group(); cs.rotation.z = -Math.PI / 2; group.add(cs); const cOwn = meshIn(cs); // the case turned so 12 o'clock runs round the wrist and the crown points to the hand
-  if (round) cOwn(new THREE.CylinderGeometry(W / 2, W / 2, D, 64).rotateX(Math.PI / 2).translate(0, 0, z0), body); else cOwn(new RoundedBoxGeometry(W, H, D, 4, Math.min(W, H) * 0.2).translate(0, 0, z0), body); // the case
+  const z0 = b + 0.0012 + D / 2, body = mats.trim, cs = new THREE.Group(); cs.rotation.z = -Math.PI / 2; group.add(cs); const cOwn = meshIn(cs); void a; void t; watchStrap(own, cs, W, H, D, z0, wr, bw, analog, round, new THREE.MeshStandardMaterial({ color: colOn() ? mats.foam.color : 0x2b2c2e, roughness: 0.7 })); // the case turned so 12 o'clock runs round the wrist and the crown points to the hand
+  if (round) cOwn(turnG([[0, 0], [W * 0.4, 0, 0.001], [W * 0.47, D * 0.16, 0.002], [W / 2, D * 0.34, 0.002], [W / 2, D * 0.8, 0.0012], [W / 2 - 0.0012, D, 0.0008], [0, D]], 0, 96).rotateX(Math.PI / 2).translate(0, 0, z0 - D / 2), body); else cOwn(new RoundedBoxGeometry(W, H, D, 4, Math.min(W, H) * 0.2).translate(0, 0, z0), body); // the case
   if (analog) { const ft = z0 + D / 2; // a wristwatch: a steel bezel round a printed dial, hands at ten past ten, a domed glass over it, lugs to the band
     cOwn(new THREE.TorusGeometry(W * 0.46, W * 0.04, 12, 64).translate(0, 0, ft), steel); cOwn(new THREE.CircleGeometry(W * 0.44, 64).translate(0, 0, ft + 0.0003), dialMat());
     cOwn(new THREE.SphereGeometry(W * 0.44, 48, 12, 0, Math.PI * 2, 0, 0.35).rotateX(Math.PI / 2).translate(0, 0, ft - W * 0.44 * Math.cos(0.35) + 0.0006), new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.02, transparent: true, opacity: 0.12, depthWrite: false })); // the glass
-    for (const sy of [-1, 1]) for (const sx of [-1, 1]) cOwn(new THREE.BoxGeometry(0.0022, W * 0.16, D * 0.6).translate(sx * W * 0.24, sy * W * 0.5, z0 - D * 0.1), body); // the lugs
+    for (const sy of [-1, 1]) for (const sx of [-1, 1]) cOwn(tubeAlong([new V3(sx * (bw / 2 + 0.0016), sy * W * 0.4, z0 + D * 0.12), new V3(sx * (bw / 2 + 0.0016), sy * W * 0.5, z0 + D * 0.02), new V3(sx * (bw / 2 + 0.0015), sy * W * 0.555, z0 - D * 0.2), new V3(sx * (bw / 2 + 0.0015), sy * W * 0.575, z0 - D * 0.36)], 0.0016, 24), body); // the lugs
     cOwn(new THREE.CylinderGeometry(0.0026, 0.0026, 0.004, 16).rotateZ(Math.PI / 2).translate(-W / 2 - 0.0018, 0, z0), steel); return; } // the crown at 3
   const im = userImgMat('screen', W * 0.84, H * 0.84) || darkGloss, ft = z0 + D / 2 + 0.0004;
   if (round) cOwn(fitUV(new THREE.CircleGeometry(W * 0.43, 64)).translate(0, 0, ft), im); else cOwn(fitUV(new THREE.ShapeGeometry(roundRect(W * 0.84, H * 0.84, Math.min(W, H) * 0.07), 10)).translate(0, -H * 0.42, ft), im); // the face, its corners softly rounded
@@ -5351,11 +5359,11 @@ function fridgeGeo(group, W, D, H) {
   }
   own(new THREE.BoxGeometry(two ? cw - 0.01 : W - 0.02, base, 0.02).translate(two ? cw / 2 : 0, base / 2, -dD - 0.02), darkGloss); // the toe kick
   own(new THREE.BoxGeometry(two ? cw - 0.005 : W - 0.01, 0.012, dD - 0.004).translate(two ? cw / 2 : 0, split, -dD / 2), darkGloss); // the line between doors and drawers
-  const panel = (g2, w, h, x, y) => own(new RoundedBoxGeometry(w, h, dD - 0.004, 2, 0.004).translate(x, y, -dD / 2), mats.foam);
+  const panel = (g2, w, h, x, y) => own(new RoundedBoxGeometry(w, h, dD - 0.004, 4, 0.009).translate(x, y, -dD / 2), mats.foam);
   if (!two) panel(G, cw - g, split - base - 0.012, -cw / 2, base + (split - base) / 2); panel(G, cw - g, (topZ ? H : split) - (topZ ? split : base) - 0.012, cw / 2, topZ ? (split + H) / 2 : base + (split - base) / 2); // lower doors (with the freezer on top: the freezer door)
   if (!two) panel(G, cw - g, H - split - 0.012, -cw / 2, split + (H - split) / 2); // the top left door
   const door = new THREE.Group(); door.position.set(W / 2, 0, 0); G.add(door);
-  meshIn(door)(new RoundedBoxGeometry(cw - g, fy1 - fy0 - 0.012, dD - 0.004, 2, 0.004).translate(-cw / 2, (fy0 + fy1) / 2, -dD / 2), mats.foam);
+  meshIn(door)(new RoundedBoxGeometry(cw - g, fy1 - fy0 - 0.012, dD - 0.004, 4, 0.009).translate(-cw / 2, (fy0 + fy1) / 2, -dD / 2), mats.foam);
   meshIn(door)(new THREE.BoxGeometry(cw - g - 0.02, fy1 - fy0 - 0.04, 0.004).translate(-cw / 2, (fy0 + fy1) / 2, -dD - 0.004), mats.cup); // the inner liner, seen when open
   meshIn(door)(new THREE.BoxGeometry(cw - g - 0.006, fy1 - fy0 - 0.018, 0.005).translate(-cw / 2, (fy0 + fy1) / 2, -dD - 0.0005), darkGloss); // the gasket round it: closes the seam, so the white inside does not shine through
   for (let i = 0; i < 4; i++) { const y = fy0 + 0.08 + i * (fy1 - fy0 - 0.16) / 3.4; meshIn(door)(new THREE.BoxGeometry(cw - g - 0.07, 0.07, 0.07).translate(-cw / 2, y + 0.035, -dD - 0.04), shelfM); } // the door bins
@@ -5363,6 +5371,7 @@ function fridgeGeo(group, W, D, H) {
   // bar handles by the seam, standing off the doors with room for the fingers: long on the upper doors, short at the top of the lower ones
   const FR_PULL = 0.048; // a fridge's bar handles stand well off the doors: a big hand's fingers round behind them clear of the door
   const uh = Math.min(topZ ? 0.2 : 0.42, (fy1 - fy0) * 0.4), lh = Math.min(0.22, (zy1 - Math.max(zy0, base)) * 0.5), hy = Math.min(H - 0.1, S.ctrl / 1000, fy1 - 0.04 - uh / 2), hx = 0.035;
+  fridgeTrim(G, W, D, H, two ? 0 : -W / 2, base, split, two); if (!two) fridgePanel(own, -cw / 2, Math.min(H - 0.12, 1.4)); // the closed left door carries the panel
   const pull = (g, x, y0, y1) => { const X = kit(g, mats.frame); X.rod(new V3(x, y0, FR_PULL), new V3(x, y1, FR_PULL), 0.006); for (const py of [y0 + 0.012, y1 - 0.012]) X.rod(new V3(x, py, -0.001), new V3(x, py, FR_PULL), 0.004); };
   pull(door, hx - W / 2, hy - uh / 2, hy + uh / 2); if (!two) pull(G, -hx, hy - uh / 2, hy + uh / 2); // the upper doors (the right one swings with its door)
   for (const sx of two ? [1] : [-1, 1]) { if (topZ) pull(G, sx * hx, split + 0.03, split + 0.03 + lh); else pull(G, sx * hx, split - 0.03 - lh, split - 0.03); } // short, by the line between the doors
@@ -5370,18 +5379,6 @@ function fridgeGeo(group, W, D, H) {
   group.userData.handle = new V3(two ? hx - W1 / 2 : hx, hy, FR_PULL); group.userData.handleR = 0.006;
 }
 /* a tower air conditioner: a slim column (square or round), dark vents down its front edges, a round display up top */
-function standAcGeo(group, W, D, H) {
-  const own = meshIn(group), round = dv('form') === 'cyl', base = 0.04, dy = S.ctrl / 1000, dr = Math.min(W * 0.36, 0.11);
-  if (round) { own(stadiumPlate(W, D, H - base, Math.min(0.006, W / 10, D / 10)).applyMatrix4(ON_DECK).translate(0, base, 0), mats.foam); own(stadiumPlate(W * 0.92, D * 0.92, base).applyMatrix4(ON_DECK).translate(0, 0, -D * 0.04), darkGloss); } // round, or a stadium when deeper than wide
-  else {
-    own(new RoundedBoxGeometry(W, H - base, D, 3, 0.006).translate(0, base + (H - base) / 2, -D / 2), mats.foam);
-    own(new THREE.BoxGeometry(W - 0.02, base, D - 0.02).translate(0, base / 2, -D / 2), darkGloss);
-    for (const sx of [-1, 1]) own(new THREE.BoxGeometry(0.012, H * 0.62, 0.004).translate(sx * (W / 2 - 0.016), base + H * 0.38, 0.0015), darkGloss); // the vents down the front edges
-  }
-  const fz = round ? 0.0015 : 0.0015; // the display, round, on the front
-  own(new THREE.CylinderGeometry(dr, dr, 0.006, 64).rotateX(Math.PI / 2).translate(0, dy, fz), mats.trim);
-  own(new THREE.TorusGeometry(dr, 0.003, 8, 64).translate(0, dy, fz + 0.003), darkGloss);
-}
 /* a wall air conditioner: a long rounded body, the outlet underneath at the front, the vane over it swinging down and out when it runs */
 function wallAcGeo(group, W, D, H) {
   const own = meshIn(group), vh = H * 0.22, bh = H - vh * 0.4;
@@ -6672,12 +6669,12 @@ function layoutProduct() {
   button.visible = show && cupInHand(); // part of the product: there whether it is in use or not
   if (button.visible) { button.position.copy(buttonPoint()); button.rotation.set(frontButton() ? Math.PI / 2 : 0, 0, 0); }
   // the control marker, wherever the thing is: held in the hand too (it was left where the last product had it)
-  if (fixedCtrl()) { marker.position.copy(holder.userData.ctrlPt).multiplyScalar(S.scale); marker.rotation.set(-(holder.userData.ctrlTilt || 0), 0, 0); ctrlFaceMarker(); } // its own control, where the model has it
+  if (fixedCtrl()) { marker.position.copy(holder.userData.markPt || holder.userData.ctrlPt).multiplyScalar(S.scale); marker.rotation.set(-(holder.userData.ctrlTilt || 0), 0, 0); ctrlFaceMarker(); } // its own control, where the model has it
   else if (S.face === 'top' && !(holder.userData.ctrlPt && S.source === 'box' && (NEWK.has(S.look) || S.look === 'powerstrip' || S.look === 'kick'))) { marker.position.set(coffeeBtnX(), P.H + 0.003, -topCtrlZ(P.D)); marker.rotation.set(-Math.PI / 2, 0, 0); }
   else if (cupInHand()) { const f = frontButton(); marker.position.copy(buttonPoint()).add(new V3(0, f ? 0 : 0.004, f ? 0.004 : 0)); marker.rotation.set(f ? 0 : -Math.PI / 2, 0, 0); } // what is pressed is the button, not the outlet the water runs from
   else if (S.action === 'dispense') { marker.position.set(0, ctrlM() - 0.024, 0.035); marker.rotation.set(-Math.PI / 2, 0, 0); }
   else if (lampCtrl()) { marker.position.copy(lampCtrl()).add(new V3(0, 0, 0.003)); marker.rotation.set(0, 0, 0); }
-  else if (holder.userData.ctrlPt) { marker.position.copy(holder.userData.ctrlPt).multiplyScalar(S.scale); marker.rotation.set(-(holder.userData.ctrlTilt || 0), 0, 0); ctrlFaceMarker(); }
+  else if (holder.userData.ctrlPt) { marker.position.copy(holder.userData.markPt || holder.userData.ctrlPt).multiplyScalar(S.scale); marker.rotation.set(-(holder.userData.ctrlTilt || 0), 0, 0); ctrlFaceMarker(); }
   else { const t = holder.userData.ctrlTilt || 0; marker.position.set(0, ctrlM() + 0.003 * Math.sin(t), (holder.userData.ctrlZ || 0) * S.scale + 0.003 * Math.cos(t)); marker.rotation.set(-t, 0, 0); ctrlFaceMarker(); } // on the control's own face (a screen set back and tilted: on the glass)
   if (!show) return;
   if (isDispense()) spout.position.set(0, ctrlM(), 0);
@@ -7887,7 +7884,7 @@ function handGoal(plan, s, P, sh) {
       const { W, pole, rc } = shoulderBagArm(A, P);
       return { F: handFrame(new V3(-s, 0, 0), new V3().subVectors(rc.wr, rc.el)), W, pole, hp: plan.hp };
     }
-    case 'hang': { if (!right) return null; const W = restWrist(A, P, s, true).add(A.seated ? new V3(s * 0.01, S.look === 'iron' ? dims().W * 0.5 + 0.06 : dims().H + (S.look === 'jerry' ? 0.012 : S.look === 'brief' ? 0.075 : S.look === 'shopbag' ? 0.153 : 0.035), S.look === 'iron' ? 0.05 : S.look === 'jerry' ? 0.06 + dims().W * 0.45 : 0.076) /* seated (a wheelchair): held up over the thigh, its base clear of the lap; a jerry can set forward on the lap toward the knees, clear of the belly and chin */ : new V3(s * Math.max(0, dims().D - 0.05) * 0.7, 0, 0)), rc = armIK(sh, W, A, new V3(s * 0.25, -0.3, -1));
+    case 'hang': { if (!right) return null; const W = restWrist(A, P, s, true).add(A.seated ? new V3(s * 0.01, S.look === 'iron' ? dims().W * 0.5 + 0.06 : dims().H + (S.look === 'jerry' ? 0.012 : S.look === 'brief' ? 0.075 : S.look === 'shopbag' ? 0.153 : 0.035), S.look === 'iron' ? 0.05 : S.look === 'jerry' ? 0.06 + dims().W * 0.45 : 0.076) /* seated (a wheelchair): held up over the thigh, its base clear of the lap; a jerry can set forward on the lap toward the knees, clear of the belly and chin */ : new V3(s * Math.max(0, dims().D - 0.05) * 0.7, 0, anim.phase === 'reach' ? 0.09 * Math.sin(anim.reach * Math.PI * 2) : 0) /* taken up on Play: it swings beside the leg, never through it */), rc = armIK(sh, W, A, new V3(s * 0.25, -0.3, -1));
       if (A.seated && plan.c && S.look !== 'iron') { const F0 = handFrame(new V3(-s, 0, 0), new V3(0, -1, 0)), pv = W.clone().add(inHand(F0, plan.c)), q = new THREE.Quaternion().setFromAxisAngle(UP, HANGS.yaw).multiply(F0.q).multiply(new THREE.Quaternion().setFromAxisAngle(new V3(0, 0, 1), -HANGS.pitch)), ax = (x, y, z) => new V3(x, y, z).applyQuaternion(q), F = { q, x: ax(1, 0, 0), y: ax(0, 1, 0), z: ax(0, 0, 1) }; return { F, W: pv.sub(inHand(F, plan.c)), pole: new V3(s, -0.25, -0.2), hp: plan.hp }; }
       return { F: handFrame(new V3(-s, 0, 0), A.seated ? (S.look === 'iron' ? new V3(0, -0.15, 1) : new V3(0, -1, 0.15)) : new V3().subVectors(rc.wr, rc.el)), W, pole: new V3(s * 0.25, -0.3, -1), hp: plan.hp }; } // the right arm hangs, the bag in its hand (seated: the fingers forward, so the hot soleplate faces ahead where the person looks, never down at the thighs, its nose up)
     case 'clutch': { if (right) return null; /* the left hand, the pouch between it and the hip */ if (A.seated && !A.lounge) return lapClutch(A, P, s, plan); const W = restWrist(A, P, s, true).add(new V3(s * (dims().D + 0.004), 0, 0)), rc = armIK(sh, W, A, new V3(s * 0.25, -0.3, -1)); return { F: handFrame(new V3(-s, 0, 0), new V3().subVectors(rc.wr, rc.el)), W, pole: new V3(s * 0.25, -0.3, -1), hp: plan.hp }; }

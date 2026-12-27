@@ -1536,10 +1536,12 @@
   "https://officeworks.com.au/shop/officeworks/p/studymate-natural-glue-stick-40g-smgchgl40g"
  ],
  "ruler30": [
+  "https://sakatsuglobal.com/products/132900013013",
   "https://www.officeworks.com.au/shop/officeworks/p/studymate-printed-ruler-30cm-dino-sm971236di",
   "https://www.officeworks.com.au/shop/officeworks/p/studymate-binder-ruler-30cm-blue-sm971236be"
  ],
  "ruler15": [
+  "https://www.cal-laboratory.com/?p=4276",
   "https://www.officeworks.com.au/shop/officeworks/p/studymate-plastic-ruler-15cm-clear-smrul15cl",
   "https://www.officeworks.com.au/shop/officeworks/p/legami-meow-ruler-15cm-lgrucat002"
  ],
@@ -2030,7 +2032,7 @@
  ],
  "trunkU": [
   "https://www.carexpert.com.au/hyundai/tucson/2026/dimensions",
-  "https://www.carexpert.com.au/hyundai/sonata/2026/dimensions"
+  "https://carexpert.com.au/toyota/rav4/2025/dimensions"
  ],
  "jumprope": [
   "https://www.decathlon.ie/p/1100622920-8333499-black-skipping-rope-jump-rope-ff.html",
@@ -3351,10 +3353,6 @@
  "hpbrush": [
   "https://zoro.com/wooster-2-flat-sash-paint-brush-chinex-ftp-bristle-wood-handle-4412-2/i/G1921066"
  ],
- "trunkS": [
-  "https://www.carexpert.com.au/hyundai/sonata/2026/dimensions",
-  "https://en.wikipedia.org/wiki/Toyota_Camry_(XV80)"
- ],
  "planeF": [
   "https://en.wikipedia.org/wiki/First_class_(aviation)",
   "https://jal.co.jp/en/newsky/ss7/first/seat"
@@ -3502,6 +3500,15 @@
  ],
  "elevcall": [
   "https://www.kone.us/Images/KONE%20Signalization_SF2968_tcm25-115256.pdf"
+ ],
+ "ropepost": [
+  "https://www.zoro.com/montour-line-stanchion-post-and-rope-polished-stainless-steel-stanchion-black-rope-39-in-post-height-2-ps-cn-1-er-bk-ps/i/G1085963",
+  "https://zoro.com/montour-line-stanchion-post-and-rope-polished-stainless-steel-crown-top-c-cn-ps/i/G1096174",
+  "https://www.zoro.com/lawrence-metal-urn-top-post-polished-chrome-38-12in-h-310t-1p-tap/i/G8918874/"
+ ],
+ "beltpost": [
+  "https://za.rs-online.com/web/p/safety-barriers/0501279",
+  "https://www.ajproducts.co.uk/p/belt-barrier-9362-9376"
  ],
  "fenceC": [
   "https://firstfence.co.uk/standard-crowd-control-barrier"
@@ -3825,10 +3832,6 @@
   "https://www.carexpert.com.au/hyundai/sonata/2026/dimensions",
   "https://en.wikipedia.org/wiki/Toyota_Camry_(XV80)"
  ],
- "carR": [
-  "https://www.carexpert.com.au/hyundai/sonata/2026/dimensions",
-  "https://en.wikipedia.org/wiki/Toyota_Camry_(XV80)"
- ],
  "balloonM": [
   "https://joyavenue.sg/product/frozen-helium-balloon-bouquet/",
   "https://www.givefun.com.sg/create-your-own-helium-bouquet-12-chrome-balloons-cluster-fashion-color/"
@@ -3933,6 +3936,9 @@
  "stageR": [
   "https://www.stagingrentalnyc.com/fashion-runway-rental",
   "https://thedjhookup.com/products/prox-xsupkg24x44x4st2"
+ ],
+ "stageI": [
+  "https://daviduptonmusic.com/technical-rider-large-event"
  ],
  "stageT": [
   "https://daviduptonmusic.com/technical-rider-large-event",

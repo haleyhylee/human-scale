@@ -35,7 +35,7 @@ function cdryerGeo(group, W, D, H) {
 var TUB_IN = { d: 0.12, b: 0.07 }; // the hand into a top loader's tub: how deep below the deck, how far back of its middle (the forearm comes down steeply, over the front of the opening, not through its wall)
 function topWasherGeo(group, W, D, H) {
   const own = meshIn(group), M = gMats(), r = Math.min(0.03, W * 0.05), load = dv('wact') === 'load', dk = H - 0.12, cd = 0.13, oz = -(D - cd) / 2, oR = Math.min(W * 0.31, (D - cd) * 0.37); // the opening in the middle of the deck, a clear margin of deck all round it (front, sides and the console behind)
-  own(new THREE.ExtrudeGeometry(ringPlate(W, D, r, 0, -oz, oR * 0.98), { depth: dk, bevelEnabled: false, curveSegments: 48 }).applyMatrix4(ON_DECK), mats.foam); // the cabinet, open down into the tub
+  own(new THREE.ExtrudeGeometry(ringPlate(W, D, r, 0, -oz, oR * 0.98), { depth: dk - 0.012, bevelEnabled: false, curveSegments: 48 }).applyMatrix4(ON_DECK).translate(0, 0.012, 0), mats.foam); // the cabinet, open down into the tub
   const deck = new THREE.ExtrudeGeometry(ringPlate(W - 0.01, D - cd, 0.02, 0, -oz, oR), { depth: 0.012, bevelEnabled: false, curveSegments: 48 }).applyMatrix4(ON_DECK).translate(0, dk, 0); own(deck, mats.trim); // the deck, a hole for the drum
   own(new THREE.CylinderGeometry(oR * 0.98, oR * 0.98, 0.5, 48, 1, true).translate(0, dk - 0.25, oz), new THREE.MeshStandardMaterial({ color: 0xbfc3c8, roughness: 0.35, metalness: 0.7, side: THREE.BackSide })); // the steel tub
   own(new THREE.CircleGeometry(oR * 0.98, 48).rotateX(-Math.PI / 2).translate(0, dk - 0.5, oz), new THREE.MeshStandardMaterial({ color: 0x6d7176, roughness: 0.5, metalness: 0.4 })); // the pulsator at its bottom
@@ -50,8 +50,9 @@ function topWasherGeo(group, W, D, H) {
   C(new THREE.ExtrudeGeometry(sh, { depth: W, bevelEnabled: false }).rotateY(-Math.PI / 2).translate(W / 2, 0, 0), mats.foam); // behind the lid's hinge, over the back of the cabinet
   const fa = Math.atan2(ch * 0.65, 0.035), fy = ch * 0.67, fz = -0.018, nrm = new V3(0, Math.cos(fa), Math.sin(fa)).normalize(); // the console's sloping face
   const pnl = new THREE.Group(); pnl.position.set(0, fy, fz); pnl.quaternion.setFromUnitVectors(new V3(0, 0, 1), nrm); cg.add(pnl); const Pn = meshIn(pnl);
-  Pn(new THREE.PlaneGeometry(W * 0.3, ch * 0.4).translate(0, 0, 0.004), darkGloss); // the display
+  Pn(new THREE.PlaneGeometry(W * 0.3, ch * 0.4).translate(0, 0, 0.004), scrDark()); // the display
   for (const s of [-1, 1]) for (let i = 0; i < 3; i++) Pn(new THREE.CylinderGeometry(0.009, 0.009, 0.005, 20).rotateX(Math.PI / 2).translate(s * (W * 0.22 + i * 0.03), 0, 0.004), mats.trim); // the buttons
+  topWasherTrim(own, W, D, dk); Pn(new THREE.PlaneGeometry(W * 0.28, W * 0.07).translate(0, 0, 0.0046), litSign('twash', 640, 160, (c, w, h) => { apText(c, '0:48', w / 2, h / 2 + 4, 104, '#fff', '300'); apText(c, '표준', w * 0.13, h / 2, 36, '#aeb4ba'); apText(c, '40°', w * 0.88, h / 2, 40, '#aeb4ba'); }));
   if (load) group.userData.ctrlPt = new V3(0, dk - TUB_IN.d, oz - TUB_IN.b); // reaching down into the tub, for the laundry in it
   else { cg.updateMatrix(); group.userData.ctrlPt = new V3(W * 0.22, fy, fz).applyMatrix4(cg.matrix).add(nrm.clone().multiplyScalar(0.006)); group.userData.ctrlTilt = Math.PI / 2 - fa; } // a button on the console
 }
@@ -186,6 +187,7 @@ function remoteGeo(group, W, D, H) {
     for (let i = 0; i < 3; i++) for (const s of [-1, 1]) { const y = H * (0.56 - i * 0.16); own(new RoundedBoxGeometry(W * 0.3, 0.032, 0.012, 2, 0.005).translate(s * W * 0.2, y, 0.004), kd); own(new THREE.ConeGeometry(0.008, 0.012, 3).rotateZ(s < 0 ? 0 : Math.PI).translate(s * W * 0.2, y, 0.012), kl); } // up/down, east/west, north/south
     group.userData.ctrlPt = new V3(-W * 0.2, H * 0.56, -D - 0.012); group.userData.ctrlTilt = Math.PI; return; }
   own(new RoundedBoxGeometry(W, H, D, 4, Math.min(W, D) * 0.4).translate(0, H / 2, cz), mats.foam);
+  remoteBack(own, W, H, D, cz);
   if (st === 'ac') { own(new RoundedBoxGeometry(W * 0.78, H * 0.24, 0.002, 2, 0.001).translate(0, H * 0.8, 0.001), new THREE.MeshStandardMaterial({ color: 0xbfcac2, roughness: 0.4 })); // the screen
     own(new THREE.PlaneGeometry(W * 0.62, H * 0.16).translate(0, H * 0.8, 0.0025), lcdTex('24°C', 256, 128, '#cfeadb')); // the display (lcdTex gives the material)
     key(0, H * 0.6, W * 0.13, red); for (let i = 0; i < 3; i++) for (const s of [-1, 1]) key(s * W * 0.22, H * (0.46 - i * 0.12), W * 0.1, kl);

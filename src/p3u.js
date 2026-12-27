@@ -1071,9 +1071,7 @@ function ironGeo(group, W, D, H) {
   const sh = Math.min(0.055, H * 0.4), bt = 0.012; // the shell on it, rounded over
   own(flat(new THREE.ExtrudeGeometry(prof(W * 0.9, D * 0.86), { depth: Math.max(0.005, sh - 2 * bt), bevelEnabled: true, bevelThickness: bt, bevelSize: 0.008, bevelSegments: 5, curveSegments: 20 }), 0.009 + bt).translate(N * W * 0.03, 0, 0), mats.foam);
   const top = sh + 0.009, hy = H - 0.013, hx0 = -N * W * 0.4, hx1 = N * W * 0.24; // the handle: a bar along the top from over the heel to forward of the middle
-  own(new RoundedBoxGeometry(Math.abs(hx1 - hx0) + 0.02, 0.026, 0.026, 3, 0.011).translate((hx0 + hx1) / 2, hy, cz), mats.foam);
-  own(new RoundedBoxGeometry(0.026, hy - top + 0.01, 0.03, 3, 0.01).translate(hx0, (hy + top) / 2, cz), mats.foam); // its rear post
-  { const a = new V3(hx1, hy, cz), b = new V3(N * W * 0.38, top - 0.004, cz), m = a.clone().add(b).multiplyScalar(0.5), L = a.distanceTo(b); const g = new RoundedBoxGeometry(0.028, L + 0.02, 0.03, 3, 0.011); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), b.clone().sub(a).normalize())); g.translate(m.x, m.y, m.z); own(g, mats.foam); } // the front post sloping down to the nose
+  ironTop(own, W, D, H, N, cz, top, hy, hx0, hx1, dark); // the handle in one sweep from heel to nose, the clear water tank under it, the spray and steam keys
   own(new THREE.CylinderGeometry(0.016, 0.016, 0.008, 24).translate(-N * W * 0.05, top + 0.002, cz), dark); // the heat dial
   own(new THREE.CylinderGeometry(0.0065, 0.0065, 0.008, 16).translate(hx1 - N * 0.012, hy + 0.014, cz), dark); // the button under the thumb
   own(new THREE.CylinderGeometry(0.008, 0.011, 0.05, 12).rotateZ(Math.PI / 2).translate(hx0 - N * 0.035, top * 0.6, cz), dark); // the cord boot off the heel
@@ -1340,17 +1338,26 @@ DETAIL.troll2 = [MAT_ROW];
 /* glue: a liquid-glue bottle with a sponge tip, a glue stick with its twist base and cap, or a wood-glue bottle with a nozzle */
 DETAIL.glue = [MAT_ROW];
 /* a ruler flat on the desk: clear acrylic with printed millimetre marks, or a square (grid) ruler */
+/* a ruler: a matt steel rule, zero at its very end, a hanging hole at the other; millimetres along both edges, a figure at every centimetre (the square one: a grid) */
+let RUL_NUM = null; // the figures 0 to 40 in one picture
+function rulNum() {
+  if (RUL_NUM) return RUL_NUM; const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.font = '600 38px Inter, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; for (let i = 0; i < 41; i++) g.fillText(String(i), (i % 8) * 64 + 32, Math.floor(i / 8) * 42 + 22);
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 8; return (RUL_NUM = new THREE.MeshBasicMaterial({ color: 0x1b1d20, alphaMap: t, alphaTest: 0.4 })); }
 function rulerGeo(group, W, D, H) {
-  const own = meshIn(group), cz = -D / 2, acr = new THREE.MeshStandardMaterial({ color: 0xeaf3f5, roughness: 0.08, transparent: true, opacity: 0.4 }), ink = new THREE.MeshBasicMaterial({ color: 0x1e1e1e }), sq = S.style === 'sq';
-  own(new RoundedBoxGeometry(W, H, D, 2, Math.min(H / 2, 0.003)).translate(0, H / 2, cz), acr);
-  const L = sq ? W - 0.01 : Math.max(0.02, Math.floor((W - 0.01) / 0.05 + 1e-6) * 0.05), n = Math.round(L * 1000); const geos = [];
-  for (let i = 0; i <= n; i++) { const l = i % 10 === 0 ? 0.008 : i % 5 === 0 ? 0.006 : 0.004; geos.push(new THREE.PlaneGeometry(0.0003, l).rotateX(-Math.PI / 2).translate(-L / 2 + i / 1000, H + 0.0002, -l / 2 - 0.001)); }
-  own(new THREE.BoxGeometry(W, H * 1.02, 0.003).translate(0, H / 2, -D + 0.0015), mats.foam); // a coloured edge strip
-  if (sq) for (let j = 1; j * 0.01 < D - 0.005; j++) { geos.push(new THREE.PlaneGeometry(L, 0.0003).rotateX(-Math.PI / 2).translate(0, H + 0.0002, -j * 0.01)); } // the grid
-  if (sq) for (let i = 0; i * 0.01 <= L; i++) geos.push(new THREE.PlaneGeometry(0.0003, D - 0.004).rotateX(-Math.PI / 2).translate(-L / 2 + i * 0.01, H + 0.0002, cz));
+  const own = meshIn(group), cz = -D / 2, sq = S.style === 'sq', ink = new THREE.MeshBasicMaterial({ color: 0x1b1d20 }), hr = Math.min(0.0025, D * 0.16), y = H + 0.00015, geos = [];
+  const sh = roundRect(W, D, Math.min(0.0012, D / 8)); { const h = new THREE.Path(); h.absarc(W / 2 - hr * 2.4, sq ? D - hr * 2.4 : D / 2, sq ? hr * 0.8 : hr, 0, Math.PI * 2, true); sh.holes.push(h); }
+  own(new THREE.ExtrudeGeometry(sh, { depth: H, bevelEnabled: false, curveSegments: 20 }).rotateX(-Math.PI / 2), mats.foam);
+  const L = sq ? Math.floor((W - 0.008) / 0.01 + 1e-6) * 0.01 : Math.max(0.02, Math.floor((W - 0.01) / 0.05 + 1e-6) * 0.05), n = Math.round(L * 1000), x0 = sq ? -L / 2 : -W / 2, k = Math.min(1, D / 0.02);
+  const line = (x, z, w, d) => geos.push(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2).translate(x, y, z));
+  for (let i = 0; i <= n; i++) { const l = (i % 10 === 0 ? 0.0062 : i % 5 === 0 ? 0.0046 : 0.003) * k, x = x0 + i / 1000 + (i ? 0 : 0.0001); line(x, -l / 2, 0.00018, l); if (!sq) line(x, -D + l / 2, 0.00018, l); }
+  if (sq) { const m = Math.floor((D - 0.008) / 0.01 + 1e-6); for (let j = 1; j <= m; j++) line(0, -j * 0.01, L, 0.0002); for (let i = 0; i * 0.01 <= L + 1e-6; i++) line(x0 + i * 0.01, -m * 0.005, 0.0002, m * 0.01); }
   own(mergeGeos(geos.map((g) => g.toNonIndexed())), ink);
+  const fs = sq ? 0.0052 : Math.min(0.0062, D * 0.3), fig = []; // the figures, read from the person's side
+  for (let c = 1; c <= Math.min(40, Math.round(L * 100)); c++) { const g = new THREE.PlaneGeometry(fs * 1.5, fs).rotateX(-Math.PI / 2).translate(x0 + c * 0.01 - (sq ? fs * 0.72 : 0), y, sq ? -0.0072 - fs / 2 : cz), uv = g.attributes.uv; for (let q = 0; q < uv.count; q++) uv.setXY(q, ((c % 8) + uv.getX(q)) * 0.125, 1 - (Math.floor(c / 8) * 42 + 1 + (1 - uv.getY(q)) * 42) / 256); if (!sq && x0 + c * 0.01 > W / 2 - hr * 3.6) continue; fig.push(g.toNonIndexed()); }
+  if (fig.length) { const m = mergeGeos(fig); m.setAttribute('uv', new THREE.Float32BufferAttribute(fig.flatMap((g) => Array.from(g.attributes.uv.array)), 2)); own(m, rulNum()); } // merged without its map otherwise
 }
-DETAIL.ruler = [MAT_ROW];
+DETAIL.ruler = [{ ...MAT_ROW, def: 'anod' }];
 /* a tape measure: a rounded case with the belt clip, the yellow blade out a little with its hook, the lock button on top */
 DETAIL.tmeas = [MAT_ROW];
 /* balls, one family: a football (black pentagons), a basketball (black seams), a tennis ball (felt, its white seam), a shuttlecock (cork and a

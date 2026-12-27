@@ -1,7 +1,7 @@
 
 /* ---------- pose and ergonomic checks ---------- */
 /* the person stands (or sits) at rest until Play: then reaches, presses, types or pulls, and stays there */
-const effReach = () => (S.source === 'box' && holder.userData.inst && S.mode === 'use' ? 1 : S.mode === 'use' && !carried() && !anim.played && anim.phase === 'idle' ? 0 : anim.reach);
+const effReach = () => (S.source === 'box' && holder.userData.inst && S.mode === 'use' ? 1 : S.mode === 'use' && anim.played && S.place === 'hand' && S.plan && S.plan.kind === 'hang' && S.A && !S.A.seated ? 1 /* hung from the hand already: it swings, it does not fly in through the thigh */ : S.mode === 'use' && !carried() && !anim.played && anim.phase === 'idle' ? 0 : anim.reach);
 const anim = { played: false, reach: 1, pour: 0, fill: 0, lift: 0, open: 0, drink: 0, wave: 0, dry: 0, sweep: 0, sweepB: 0, show: 0, osc: 0, phase: 'idle', t: 0 };
 
 function isFlat(P) { return S.shape === 'box' && S.source === 'box' && Math.min(P.W, P.D) / Math.max(P.W, P.D) < 0.35; }

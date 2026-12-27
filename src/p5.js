@@ -302,7 +302,7 @@ function updateTags() {
   const p = PERSONAS[S.persona], P = dims();
   $('t-human').textContent = p.kind === 'wheel' ? L(`${pLabel(p)} · 앉은키 약 ${wheelSitCm(S.height)}cm`, `${pLabel(p)} · sitting height about ${wheelSitCm(S.height)} cm`) : `${pLabel(p)} ${fmtH(S.height)}${uSp()}cm`;
   $('t-prod').textContent = rowUnits() && S.row.length > 1 && stacked() ? L(`${prodName()} ${S.row.length}개 · 쌓은 높이 ${stackY().total}mm`, `${prodName()} ×${S.row.length} · ${stackY().total} mm stacked`) : rowUnits() && S.row.length > 1 ? L(`${prodName()} ${S.row.length}개 · 전체 폭 ${rowSpan().total}mm`, `${prodName()} ×${S.row.length} · overall ${rowSpan().total} mm`) : S.shape === 'ring' && S.source === 'box' ? L(`${prodName()} ${S.ringSize}호 · 폭 ${S.w}mm`, `${prodName()} · size ${S.ringSize} · ${S.w} mm band`) : (() => { const cs = S.source === 'box' && S.shape === 'cap' && holder.userData.capSize; if (cs) return `${prodName()} ${cs.w}×${cs.d}×${cs.h}`; const Q = unfolded() ? openDims() : P; return `${prodName()} ${mmi(Q.W)}×${mmi(Q.D)}×${mmi(Q.H)}`; })();
-  if (S.source === 'box' && S.look === 'tv') { const t = tvScreen(); $('t-prod').textContent += L(` · 화면 ${t.sw}×${t.sh}`, ` · screen ${t.sw}×${t.sh}`); } // the screen alone, the bezel left out
+  { const t = screenText(); if (t) $('t-prod').textContent += ` · ${t}`; } // the screen alone, corner to corner, the bezel left out
   if (S.source === 'box' && S.look === 'fmirror') $('t-prod').textContent += L(` · 거울 ${+dv('tilt') || 0}°`, ` · mirror ${+dv('tilt') || 0}°`);
   if (S.source === 'box' && S.look === 'dmirror') $('t-prod').textContent += L(` · 거울 ${+dv('tilt') || 0}°`, ` · mirror ${+dv('tilt') || 0}°`); // its angle, on its tag
   if (S.source === 'box' && S.look === 'door' && !rowUnits()) { const lf = doorLeaf(); if (+dv('jamb') > 0) $('t-prod').textContent += L(` · 문짝 ${mmi(lf.w)}×${mmi(lf.h)}`, ` · leaf ${mmi(lf.w)}×${mmi(lf.h)}`); } // the size with the frame, and the leaf inside it
@@ -430,7 +430,7 @@ function syncUI() {
   $('sIn').value = Math.round(S.scale * 100);
   $('sOut').innerHTML = `${Math.round(S.scale * 100)}<small>%</small>`;
   const P = dims();
-  $('sDims').textContent = L(`${isModel ? '모델' : '목업'} 실제 크기 ${mmi(P.W)} × ${mmi(P.D)} × ${mmi(P.H)} mm`, `${isModel ? 'Model' : 'Mockup'} actual size ${mmi(P.W)} × ${mmi(P.D)} × ${mmi(P.H)} mm`);
+  $('sDims').textContent = L(`${isModel ? '모델' : '목업'} 실제 크기 ${mmi(P.W)} × ${mmi(P.D)} × ${mmi(P.H)} mm`, `${isModel ? 'Model' : 'Mockup'} actual size ${mmi(P.W)} × ${mmi(P.D)} × ${mmi(P.H)} mm`) + (screenText() ? ` · ${screenText()}` : '');
   { // controls: a plain solid (or an AI-made mockup) can have them switched off; only a dispenser offers filling a cup
     const offable = ctrlKind(); // anything with a button, tap or switch can have it off (a lamp starts off)
     $('ctrlField').hidden = (S.source === 'box' && (S.look === 'parcel' || NO_CTRL.has(S.look || S.pkey) || NO_CTRL.has(S.pkey) || !!(PRESETS[S.pkey] && PRESETS[S.pkey].noCtrl) || (typeof noMark === 'function' && noMark()))) || (carried() && S.place !== 'hand') || isFurniture() || typedOn() || laidFlat() || !(hasControls() || offable); // held in the hand too: its button can be on or off
@@ -1222,7 +1222,7 @@ function updateOverlay(pose) {
       $('t-sup').textContent = L(`${SURF_NAME[pl] ? SURF_NAME[pl][0] : pl === 'vanity' ? '젠다이' : ''} 높이 ${mmi(h)}`, `${SURF_NAME[pl] ? SURF_NAME[pl][1][0].toUpperCase() + SURF_NAME[pl][1].slice(1) : 'Ledge'} ${mmi(h)} mm high`); }
     const hb = scrBox(visBox(human)), sx = on ? proj(at).x : 0, away = hb && on && sx > (hb.x0 + hb.x1) / 2; // off to the side away from the person, so the leader never crosses the body
     { const el = $('t-sup'); if (el._pl !== pl) { el._pl = pl; el._spot = null; } } // a new support: its tag looks for its place afresh, not where the last one's sat
-    { const el = $('t-dist'), u = distLine.userData, dOn = distLine.visible && !!u && u.d != null; if (dOn) el.textContent = L(`거리 ${cmi(u.d)}cm`, `${cmi(u.d)} cm away`); callout(el, dOn ? u.at : new V3(), dOn, ['down', 'right', 'left', 'up'], prodR); } // with a leader, kept clear of the other tags // the distance drawn on the floor: how far, in cm, beside its line
+    { const el = $('t-dist'), u = distLine.userData, dOn = S.guides && distLine.visible && !!u && u.d != null; if (dOn) el.textContent = L(`거리 ${cmi(u.d)}cm`, `${cmi(u.d)} cm away`); callout(el, dOn ? u.at : new V3(), dOn, ['down', 'right', 'left', 'up'], prodR); } // with a leader, kept clear of the other tags // the distance drawn on the floor: how far, in cm, beside its line
     callout($('t-sup'), at, on, pl === 'vanity' ? (away ? ['right', 'down', 'left', 'up'] : ['left', 'down', 'right', 'up']) : away ? ['right', 'left', 'down', 'up'] : ['left', 'right', 'down', 'up'], pl === 'vanity' ? null : prodR); } // the ledge's point is beside the product, not under it: nothing to keep clear of there // off to the side with a leader, like the other tags
   { const el = $('t-kit'), k = KIT_TAG || bootTag(), on = !!k && S.guides && S.view !== 'first'; if (k) { el.textContent = k.t; el.className = `tag kit ${k.lvl}`; } callout(el, k ? k.at : new V3(), on, ['right', 'left', 'up', 'down'], prodR); } // in a kitchen: the tightest clearance, by its line
   void headTop; // the person's tag points at the top of a shoulder, not the air over the head: the shoulder on screen away from the product, the tag off to that side, so its leader never crosses the body
@@ -1540,6 +1540,9 @@ function audLayout() { // where they are, in the stage's own metres (x across, z
     for (const s of [-1, 1]) for (let i = 0; i < c; i++) { const z = -0.9 - gap * (i + 0.5); // a seated front row along both sides, a standing row behind
       add(s * (W / 2 + 1.15), z, s < 0 && i === c - 2 ? 5 : se[(i + (s > 0 ? 1 : 0)) % 3], 0, z - 0.4); if (i % 2 === (s > 0 ? 0 : 1)) add(s * (W / 2 + 2.25), z + gap * 0.5, s > 0 && i === c - 1 ? 4 : st[n++ % 4], 0, z); }
     for (const x of [-0.75, 0.1, 0.9]) add(x * Math.max(1, W / 2.438), -D - 2.4 - Math.abs(x) * 0.2, st[n++ % 4], 0, -D + 1); // at the end, where the photographers stand
+    return L; }
+  if (S.style === 'str') { let i = 0; const c = Math.max(2, Math.min(7, Math.floor((W / k - 1) / 1.25))), g = Math.min(1.25, (W / k - 1) / c), jt = (q) => ((Math.sin(q * 12.9898) * 43758.5453) % 1) * 0.16; // straight: rows across the front, the performer in the middle
+    for (let r = 0; r < 4; r++) for (let q = 0; q < c; q++) { i++; if ((q + r * 2) % 3 === 2) continue; const x = (q - (c - 1) / 2) * g + (r % 2) * 0.4; add(x + jt(i), -D - 1.7 - r * 1.2 + jt(i + 9), r === 0 && q === 0 ? 5 : r === 0 && q === c - 1 ? 4 : st[(i + r) % 4], 0, -D + 1.3); }
     return L; }
   const rl = clamp((+dv('srunL') || 7315) / 1000 * k, k, D - 3 * k), rw = clamp((+dv('srunW') || 2438) / 1000 * k, 1.2 * k, W - 2 * k), hd = dv('shead') === 'on', hw = hd ? Math.min(W, rw * 2) : rw, hz = -D + (hd ? Math.min(rl * 0.5, 3.66 * k) : 0), zf = -(D - rl);
   const jit = (i) => ((Math.sin(i * 12.9898) * 43758.5453) % 1) * 0.16; let i = 0;

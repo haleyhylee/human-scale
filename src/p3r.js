@@ -80,21 +80,13 @@ function dehumGeo(group, W, D, H) {
   own(new RoundedBoxGeometry(W - 0.08, bh * 0.5, 0.003, 2, 0.001).translate(0, wy + bh * 0.55, -D - 0.0012), dk); // the intake grille, behind
   for (let i = 0; i < 14; i++) own(new THREE.BoxGeometry(W - 0.09, 0.004, 0.003).translate(0, wy + bh * 0.3 + 0.008 + (i * (bh * 0.5 - 0.016)) / 13, -D - 0.0027), st); // its bars
   for (const sx of [-1, 1]) for (const z of [-0.03, -D + 0.03]) { own(new THREE.CylinderGeometry(0.008, 0.008, 0.012, 12).translate(sx * (W / 2 - 0.035), wy - 0.004, z), dk); own(new THREE.CylinderGeometry(0.014, 0.014, 0.012, 16).rotateZ(Math.PI / 2).translate(sx * (W / 2 - 0.035), 0.014, z), dk); } // the casters
-  group.userData.ctrlPt = new V3(0.05 * (W / 0.36), H + 0.004, -0.03);
+  group.userData.ctrlPt = new V3(0.05 * (W / 0.36), H + 0.006, -0.03); group.userData.ctrlTilt = Math.PI / 2; // lying flat on the keys on its top
 }
 DETAIL.dehum = [MAT_ROW];
 /* room heaters (style): an oil-filled radiator on casters, a column radiator stood by the wall, a round kerosene stove */
 function heaterGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, dk = darkM(), st = steelM(), M = gMats(), sty = S.style || 'oil', wh = new THREE.MeshStandardMaterial({ color: 0xf2f2f0, roughness: 0.4 });
-  if (sty === 'oil') { // fins hung between two manifolds, the control box at the right end, a T-foot with casters under each end
-    const cw = 0.11, fw = W - cw, N = Math.max(5, Math.round(fw / 0.052)), p = fw / N, y0 = 0.1, fh = H - y0 - 0.01, x0 = -W / 2;
-    for (let i = 0; i < N; i++) own(new RoundedBoxGeometry(p * 0.62, fh, D * 0.62, 3, Math.min(p * 0.3, 0.012)).translate(x0 + p * (i + 0.5), y0 + fh / 2, cz), mats.foam);
-    for (const y of [y0 + 0.05, y0 + fh - 0.05]) own(new THREE.CylinderGeometry(0.018, 0.018, fw, 16).rotateZ(Math.PI / 2).translate(x0 + fw / 2, y, cz), mats.foam); // the manifolds through them
-    const bx = x0 + fw + cw / 2; own(new RoundedBoxGeometry(cw, fh * 0.42, D * 0.55, 3, 0.012).translate(bx, y0 + fh - fh * 0.21, cz), mats.foam); // the control box
-    own(new THREE.CylinderGeometry(0.016, 0.016, 0.012, 20).translate(bx, H + 0.006 - 0.01, cz + D * 0.1), dk); own(new THREE.CylinderGeometry(0.013, 0.013, 0.012, 20).translate(bx, H + 0.006 - 0.01, cz - D * 0.12), dk); // its dials, on top
-    own(new THREE.CircleGeometry(0.004, 12).translate(bx, y0 + fh * 0.7, cz + D * 0.275 + 0.001), M.lit); // the on light
-    for (const fx of [x0 + p * 1.5, x0 + fw - p * 1.5]) { own(new RoundedBoxGeometry(0.03, 0.03, D, 2, 0.01).translate(fx, y0 - 0.015, cz), dk); for (const z of [-0.025, -D + 0.025]) { own(new THREE.CylinderGeometry(0.006, 0.006, 0.04, 10).translate(fx, y0 - 0.05, z), dk); own(new THREE.CylinderGeometry(0.02, 0.02, 0.016, 16).rotateZ(Math.PI / 2).translate(fx, 0.02, z), dk); } } // feet and casters
-    group.userData.ctrlPt = new V3(bx, H + 0.002, cz + D * 0.1);
+  if (sty === 'oil') { oilRadiator(group, own, W, D, H);
   } else if (sty === 'column') { // twin tubes in sections between a top and a bottom header, a foot at each end, the thermostat valve at the left
     const y0 = 0.12, ch = H - y0 - 0.01, N = Math.max(3, Math.round((W - 0.02) / 0.05)), p = (W - 0.02) / N, x0 = -W / 2 + 0.01;
     for (let i = 0; i < N; i++) for (const dz of [-1, 1]) own(new THREE.CylinderGeometry(0.013, 0.013, ch - 0.06, 12).translate(x0 + p * (i + 0.5), y0 + ch / 2, cz + dz * D * 0.22), mats.foam);

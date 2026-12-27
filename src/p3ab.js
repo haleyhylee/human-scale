@@ -10,9 +10,9 @@ function fenceGeo(group, W, D, H) {
     const r = 0.019, fy = 0.12, x0 = W / 2 - 0.08, rb = 0.08; // the frame stands 12 cm above the ground on its legs
     const p = new THREE.CurvePath(); const L = (a, b) => p.add(new THREE.LineCurve3(a, b)); const Q = (a, c, b) => p.add(new THREE.QuadraticBezierCurve3(a, c, b));
     L(new V3(-x0, fy, cz), new V3(-x0, H - rb, cz)); Q(new V3(-x0, H - rb, cz), new V3(-x0, H, cz), new V3(-x0 + rb, H, cz)); L(new V3(-x0 + rb, H, cz), new V3(x0 - rb, H, cz)); Q(new V3(x0 - rb, H, cz), new V3(x0, H, cz), new V3(x0, H - rb, cz)); L(new V3(x0, H - rb, cz), new V3(x0, fy, cz));
-    own(new THREE.TubeGeometry(p, 80, r, 12, false), fm);
+    own(new THREE.TubeGeometry(p, 360, r, 20, false), fm);
     abTube(own, new V3(-x0, fy + 0.04, cz), new V3(x0, fy + 0.04, cz), r, fm); abTube(own, new V3(-x0, H * 0.48, cz), new V3(x0, H * 0.48, cz), 0.009, fm); // the bottom rail, a flat middle bar
-    const n = Math.max(4, Math.round((2 * x0) / 0.17)); for (let i = 1; i < n; i++) { const x = -x0 + (i / n) * 2 * x0; abTube(own, new V3(x, fy + 0.04, cz), new V3(x, H, cz), 0.009, fm, 8); } // the bars
+    const n = Math.max(4, Math.round((2 * x0) / 0.17)); for (let i = 1; i < n; i++) { const x = -x0 + (i / n) * 2 * x0; abTube(own, new V3(x, fy + 0.04, cz), new V3(x, H, cz), 0.009, fm, 16); } // the bars
     for (const s of [-1, 1]) { abTube(own, new V3(s * x0, 0.02, cz), new V3(s * x0, fy + 0.02, cz), r * 0.8, fm); own(new THREE.BoxGeometry(0.05, 0.03, D - 0.02).translate(s * x0, 0.015, cz), fm); } // the legs into the foot bars
     { const h = new THREE.BoxGeometry(0.03, 0.04, 0.03); own(h.translate(x0 + 0.03, H * 0.75, cz), st); } // the hook to link the next one
     return; }
@@ -71,20 +71,28 @@ function pbayGeo(group, W, D, H) { // a parking bay painted on asphalt: side lin
 NEWK.add('pbay'); NEWGEO.pbay = pbayGeo; DETAIL.pbay = [];
 
 
-function coverGeo(group, W, D, H) { // a road manhole cover (round, cast pattern, in its frame) or a drain grate (slots across a rectangular frame), set flush in asphalt
-  const own = meshIn(group), m = mats.foam, grate = S.style === 'drain', fr = new THREE.MeshStandardMaterial({ color: 0x3a3c3f, metalness: 0.5, roughness: 0.6 }), t = Math.max(0.02, H);
-  own(new THREE.BoxGeometry(W + 0.6, 0.02, D + 0.6).translate(0, -0.01 + 0.0, -D / 2), abAsph());
-  if (!grate) { const R = W / 2, cz = -D / 2;
-    own(new THREE.RingGeometry(R - 0.03, R + 0.05, 64).rotateX(-Math.PI / 2).translate(0, 0.001, cz), fr); // the frame ring
-    own(new THREE.CylinderGeometry(R - 0.035, R - 0.035, t * 0.5, 64).translate(0, t * 0.25 - t * 0.5 + 0.004, cz), m); // the cover
-    for (const r of [R * 0.3, R * 0.6, R * 0.88]) own(new THREE.TorusGeometry(r, 0.008, 6, 64).rotateX(Math.PI / 2).translate(0, 0.004, cz), m); // its raised rings
-    for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2, r0 = R * 0.3, r1 = R * 0.88; own(new THREE.BoxGeometry(r1 - r0, 0.008, 0.012).translate((r0 + r1) / 2, 0.004, 0).rotateY(a).translate(0, 0, cz), m); } // the radial ribs between them
-    for (let i = 0; i < 40; i++) { const a = (i / 40) * Math.PI * 2 + 0.08, r = R * (0.45 + 0.29 * (i % 2)); own(new THREE.BoxGeometry(0.03, 0.007, 0.03).rotateY(a).translate(Math.cos(a) * r, 0.0035, cz + Math.sin(a) * r), m); } // the anti-slip studs
-    own(new THREE.CylinderGeometry(R * 0.18, R * 0.18, 0.009, 32).translate(0, 0.0045, cz), m); for (const a of [0, Math.PI]) own(new THREE.BoxGeometry(0.06, 0.004, 0.02).translate(Math.cos(a) * R * 0.75, 0.002, cz), new THREE.MeshStandardMaterial({ color: 0x111111 })); // the centre boss, the lifting slots
+function coverGeo(group, W, D, H) { // a road manhole cover (round, cast pattern) or a drain grate, let into a hole in the road in its cast frame: the tops of road, frame and cover are one level
+  const own = meshIn(group), m = mats.foam, grate = S.style === 'drain', fr = new THREE.MeshStandardMaterial({ color: 0x3a3c3f, metalness: 0.5, roughness: 0.6 }), dark = new THREE.MeshStandardMaterial({ color: 0x0c0c0d, roughness: 1 }), cz = -D / 2, t = clamp(H, 0.02, 0.12), dp = t + 0.02, F = 0.05, gp = 0.004;
+  const flat = (sh, y0, h, mat) => own(new THREE.ExtrudeGeometry(sh, { depth: h, bevelEnabled: false, curveSegments: 64 }).rotateX(-Math.PI / 2).translate(0, y0, cz), mat); // a plate lying down, y0 to y0 + h
+  const box = (w, d) => { const s = new THREE.Shape(); s.moveTo(-w / 2, -d / 2); s.lineTo(w / 2, -d / 2); s.lineTo(w / 2, d / 2); s.lineTo(-w / 2, d / 2); s.closePath(); return s; }, disc = (r) => { const s = new THREE.Shape(); s.absarc(0, 0, r, 0, Math.PI * 2); return s; };
+  const cut = (a, b) => { a.holes.push(new THREE.Path(b.getPoints(64))); return a; }, R = W / 2, out = grate ? box(W + 2 * F, D + 2 * F) : disc(R + F), seat = grate ? box(W + 2 * gp, D + 2 * gp) : disc(R + gp);
+  flat(cut(box(W + 0.6, D + 0.6), out), -dp, dp, abAsph()); // the road, a hole through it
+  flat(cut(grate ? box(W + 2 * F, D + 2 * F) : disc(R + F), seat), -dp, dp, fr); // the frame, its top level with the road
+  flat(seat, -dp, 0.004, dark); // the dark shaft below
+  if (!grate) { const b = -0.005, up = 0.0048; // the cover's plate, and its pattern up to the road's level
+    flat(disc(R), -t, t + b, m);
+    for (const r of [R * 0.2, R * 0.5, R * 0.8, R - 0.004]) flat(cut(disc(r), disc(r - 0.014)), b, up, m); // the raised rings
+    const cells = []; const put = (g, r, a) => cells.push(g.translate(r, b + up / 2, 0).rotateY(a).translate(0, 0, cz));
+    for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; put(new THREE.BoxGeometry(R * 0.3 - 0.014, up, 0.012), R * 0.35 - 0.007, a); put(new THREE.BoxGeometry(R * 0.3 - 0.014, up, 0.012), R * 0.65 - 0.007, a + Math.PI / 16); } // the ribs, between the rings
+    for (let i = 0; i < 32; i++) put(new THREE.BoxGeometry(R * 0.09, up, R * 0.09), R * 0.89, ((i + 0.5) / 32) * Math.PI * 2);
+    for (let i = 0; i < 16; i++) put(new THREE.BoxGeometry(R * 0.1, up, R * 0.1), R * 0.65 - 0.007, (i / 16) * Math.PI * 2); // the anti-slip studs
+    own(mergeGeos(cells.map((g) => g.toNonIndexed())), m);
+    for (const a of [0, Math.PI]) own(new THREE.BoxGeometry(0.05, 0.0006, 0.018).translate(Math.cos(a) * R * 0.35, b + 0.0004, cz + 0.045), dark); // the lifting slots
     return; }
-  own(new THREE.BoxGeometry(W, 0.004, D).translate(0, 0.002 - 0.0, -D / 2), fr); own(new THREE.BoxGeometry(W - 0.08, 0.001, D - 0.08).translate(0, 0.0045, -D / 2), new THREE.MeshStandardMaterial({ color: 0x0c0c0d })); // the frame, the dark gully below
-  const n = Math.round((W - 0.1) / 0.035); for (let i = 0; i <= n; i++) own(new THREE.BoxGeometry(0.015, 0.012, D - 0.08).translate(-W / 2 + 0.05 + i * (W - 0.1) / n, 0.006, -D / 2), m); // the bars across the flow
-  for (const z of [0.3, 0.7]) own(new THREE.BoxGeometry(W - 0.08, 0.012, 0.015).translate(0, 0.006, -D * z), m);
+  const rim = 0.02, bars = [], n = Math.max(3, Math.round((W - 2 * rim) / 0.034)), g = (W - 2 * rim) / n; flat(cut(box(W, D), box(W - 2 * rim, D - 2 * rim)), -t, t, m); // the grate's own rim
+  for (let i = 1; i < n; i++) bars.push(new THREE.BoxGeometry(0.01, t, D - 2 * rim).translate(-W / 2 + rim + i * g, -t / 2, cz)); // the bearing bars
+  for (const z of [0.25, 0.5, 0.75]) bars.push(new THREE.BoxGeometry(W - 2 * rim, t * 0.5, 0.008).translate(0, -t * 0.3, -D * z)); // the cross rods, a little lower
+  own(mergeGeos(bars.map((q) => q.toNonIndexed())), m);
 }
 NEWK.add('cover'); NEWGEO.cover = coverGeo; DETAIL.cover = [];
 
