@@ -88,14 +88,14 @@ function refresh(o = {}) {
     else if (low === 'none') { top = H + 0.02; k = L('아래에 서면', 'standing under it'); }
     else if (low === 'desk') { top = H * 0.53 + 0.45 * sc; k = L('책상에 앉으면', 'seated at the desk'); }
     if (top != null) {
-      const c = deck * sc - top, lv = c < 0.01 ? (low === 'none' ? 'warn' : 'bad') : c < 0.08 ? 'warn' : 'good', need = Math.ceil(((top + 0.08) / sc + 0.045) * 100) * 10, cm = (c * 100).toFixed(1);
+      const c = deck * sc - top, lv = c < 0.01 ? (low === 'none' ? 'warn' : 'bad') : c < 0.08 ? 'warn' : 'good', need = Math.ceil(((top + 0.08) / sc + 0.045) * 100) * 10, gapMm = mmi(c);
       const tip = lv === 'good' ? '' : need > 2000 ? L(' — 이 키로는 아래층을 쓰기 어려워요', ' — too tall for the lower level') : L(` — 침대 바닥을 ${need}mm 이상으로 올리세요`, ` — raise the deck to ${need} mm or more`);
-      S.E.checks.push({ k: L('머리 위 여유', 'Headroom'), v: c < 0 ? (low === 'none' ? L(`${k} 머리가 침대 바닥에 ${(-c * 100).toFixed(1)}cm 걸려요${tip}`, `${(-c * 100).toFixed(1)} cm of the head hits the deck ${k}${tip}`) : L(`${k} 머리가 침대 바닥보다 ${(-c * 100).toFixed(1)}cm 높아 ${low === 'desk' ? '몸을 숙이거나 의자를 빼서 앉아요' : '몸을 앞으로 숙여 앉아요'}${tip}`, `${k}, the head stands ${(-c * 100).toFixed(1)} cm above the deck: ${low === 'desk' ? 'bent over, or sat back from the desk' : 'bent forward'}${tip}`)) : L(`${k} 머리 위로 침대 바닥까지 ${cm}cm${tip}`, `${cm} cm from the head to the deck ${k}${tip}`), level: lv }); if (RANK[lv] > RANK[S.E.verdict]) S.E.verdict = lv;
+      S.E.checks.push({ k: L('머리 위 여유', 'Headroom'), v: c < 0 ? (low === 'none' ? L(`${k} 머리가 침대 바닥에 ${mmi(-c)}mm 걸려요${tip}`, `${mmi(-c)} mm of the head hits the deck ${k}${tip}`) : L(`${k} 머리가 침대 바닥보다 ${mmi(-c)}mm 높아 ${low === 'desk' ? '몸을 숙이거나 의자를 빼서 앉아요' : '몸을 앞으로 숙여 앉아요'}${tip}`, `${k}, the head stands ${mmi(-c)} mm above the deck: ${low === 'desk' ? 'bent over, or sat back from the desk' : 'bent forward'}${tip}`)) : L(`${k} 머리 위로 침대 바닥까지 ${gapMm}mm${tip}`, `${gapMm} mm from the head to the deck ${k}${tip}`), level: lv }); if (RANK[lv] > RANK[S.E.verdict]) S.E.verdict = lv;
     }
   }
   if (S.source === 'box' && S.look === 'showerbooth' && S.mode === 'use' && S.E && S.A && !S.A.seated && !carried()) { // standing on the tray under the rain head
     const sc = S.scale, hb = (S.h / 1000 - 0.125) * sc, c = hb - (S.A.H + 0.045 * sc), lv = c < 0 ? 'bad' : c < 0.05 ? 'warn' : 'good', need = Math.ceil(((S.A.H + 0.045 * sc + 0.05) / sc + 0.125) * 100) * 10;
-    S.E.checks.push({ k: L('머리 위 여유', 'Headroom'), v: c < 0 ? L(`샤워 헤드가 머리에 ${cmi(-c)}cm 걸려요 — 부스 높이 ${need}mm 이상이거나 헤드를 높게 다세요`, `the rain head is ${cmi(-c)} cm into the head — a ${need} mm booth, or the head set higher`) : L(`샤워 헤드까지 ${cmi(c)}cm${lv === 'warn' ? ' · 빠듯해요' : ''}`, `${cmi(c)} cm to the rain head${lv === 'warn' ? ', tight' : ''}`), level: lv }); if (RANK[lv] > RANK[S.E.verdict]) S.E.verdict = lv;
+    S.E.checks.push({ k: L('머리 위 여유', 'Headroom'), v: c < 0 ? L(`샤워 헤드가 머리에 ${mmi(-c)}mm 걸려요 — 부스 높이 ${need}mm 이상이거나 헤드를 높게 다세요`, `the rain head is ${mmi(-c)} mm into the head — a ${need} mm booth, or the head set higher`) : L(`샤워 헤드까지 ${mmi(c)}mm${lv === 'warn' ? ' · 빠듯해요' : ''}`, `${mmi(c)} mm to the rain head${lv === 'warn' ? ', tight' : ''}`), level: lv }); if (RANK[lv] > RANK[S.E.verdict]) S.E.verdict = lv;
   }
   if (S._deskFit && S.E && S.E.land) { S._deskFit = false; const v = clamp(mmi(S.E.land.elY - 0.02 - 0.0) , 600, 1300); setDimEffective('h', v); S.ctrl = S.h; return refresh(o); } // the standing desk set to sit or stand: its top just under that elbow
   if (S.E && !isFurniture()) { const E = S.E; seatFeet(S.A, (k, v, level) => E.checks.push({ k, v, level: level === 'warn' ? 'info' : level })); } // seated on a chair at a table, desk or counter: do the feet reach the floor (said, but it is the chair's doing, not the product's)
@@ -207,9 +207,9 @@ function renderChecks() {
   for (const el of [$('pill'), $('tabPill')]) setLv(el, E.verdict);
   $('hudText').textContent = E.summary;
   { // what is being checked, at a glance, then the overall result
-    const p = PERSONAS[S.persona], P = dims(), pl = S.supOff ? S.supPrev : S.place, on = pl && SURF[pl] != null && !['hand', 'head', 'back', 'floor'].includes(pl) ? ` ${Math.round((pl === 'wall' ? (winLook() ? winSill() : wallMid()) : SURF[pl] * 1000) / 10)}${uSp()}cm` : '';
+    const p = PERSONAS[S.persona], P = dims(), pl = S.supOff ? S.supPrev : S.place, on = pl && SURF[pl] != null && !['hand', 'head', 'back', 'floor'].includes(pl) ? ` ${Math.round((pl === 'wall' ? (winLook() ? winSill() : wallMid()) : SURF[pl] * 1000))}${uSp()}mm` : '';
     const rows = [[L('제품', 'Product'), `${prodName()} · ${mmi(P.W)}×${mmi(P.D)}×${mmi(P.H)}${uSp()}mm`], [L('사람', 'Person'), `${pLabel(p)} · ${L('키', 'height')} ${S.height}${uSp()}cm · ${S.A.seated ? L('앉음', 'seated') : L('서 있음', 'standing')}`],
-      [L('놓는 곳', 'Placed'), isFurniture() ? L('바닥 (가구)', 'floor (furniture)') : `${placeLabel(pl) || '-'}${on}${S.supOff ? L(' · 보조 숨김', ' · support hidden') : ''}`], [L('보기', 'Mode'), `${S.mode === 'use' ? L('사용하기', 'In use') : L('나란히', 'Compare')} · ${L({ ko: '한국', intl: '국제', us: '미국', eu: '유럽', cn: '중국', jp: '일본' }[STD] + ' 신체 기준', { ko: 'Korean', intl: 'International', us: 'US', eu: 'European', cn: 'Chinese', jp: 'Japanese' }[STD] + ' body data')}${S.ceil.on ? L(` · 천장 ${S.ceil.h / 10}cm`, ` · ceiling ${S.ceil.h / 10} cm`) : ''}`]];
+      [L('놓는 곳', 'Placed'), isFurniture() ? L('바닥 (가구)', 'floor (furniture)') : `${placeLabel(pl) || '-'}${on}${S.supOff ? L(' · 보조 숨김', ' · support hidden') : ''}`], [L('보기', 'Mode'), `${S.mode === 'use' ? L('사용하기', 'In use') : L('나란히', 'Compare')} · ${L({ ko: '한국', intl: '국제', us: '미국', eu: '유럽', cn: '중국', jp: '일본' }[STD] + ' 신체 기준', { ko: 'Korean', intl: 'International', us: 'US', eu: 'European', cn: 'Chinese', jp: 'Japanese' }[STD] + ' body data')}${S.ceil.on ? L(` · 천장 ${S.ceil.h}mm`, ` · ceiling ${S.ceil.h} mm`) : ''}`]];
     const box = $('checkSum'); box.replaceChildren(...rows.map(([k, v]) => { const r = document.createElement('div'); r.className = 'row'; const a = document.createElement('b'); a.textContent = k; const b = document.createElement('span'); b.textContent = v; r.append(a, b); return r; }));
     // the overall result is not repeated here: the same line heads the list below
   }
@@ -275,8 +275,8 @@ function ckPrevDraw(hi = -1) {
 function renderDims() {
   const A = S.A, Lm = S.E.land, pre = S.A.seated ? L('앉은 ', 'Seated\n') : '';
   // two to a row, each pair on the same number of lines: in English the two-word names break after the first word (the eye height beside the arm length, the elbow beside the shoulder)
-  const rows = [[`${pre}${L('눈높이', pre ? 'eye height' : 'Eye\nheight')}`, `${cmi(Lm.eyeY)}${uSp()}cm`], [L('팔 길이', 'Arm\nlength'), `${cmi(A.armLen)}${uSp()}cm`], [`${pre}${L('팔꿈치높이', pre ? 'elbow' : 'Elbow')}`, `${cmi(Lm.elY)}${uSp()}cm`],
-    [`${pre}${L('어깨높이', pre ? 'shoulder' : 'Shoulder')}`, `${cmi(Lm.shY)}${uSp()}cm`], [L('손 길이', 'Hand\nlength'), `${cm1(A.hand)}${uSp()}cm`], [L('한 뼘', 'Hand\nspan'), `${cm1(A.span)}${uSp()}cm`]];
+  const rows = [[`${pre}${L('눈높이', pre ? 'eye height' : 'Eye\nheight')}`, `${mmi(Lm.eyeY)}${uSp()}mm`], [L('팔 길이', 'Arm\nlength'), `${mmi(A.armLen)}${uSp()}mm`], [`${pre}${L('팔꿈치높이', pre ? 'elbow' : 'Elbow')}`, `${mmi(Lm.elY)}${uSp()}mm`],
+    [`${pre}${L('어깨높이', pre ? 'shoulder' : 'Shoulder')}`, `${mmi(Lm.shY)}${uSp()}mm`], [L('손 길이', 'Hand\nlength'), `${mmi(A.hand)}${uSp()}mm`], [L('한 뼘', 'Hand\nspan'), `${mmi(A.span)}${uSp()}mm`]];
   $('dims').classList.toggle('sit', !!S.A.seated);
   $('dims').replaceChildren(...rows.map(([k, v]) => {
     const d = document.createElement('div');
@@ -302,12 +302,13 @@ function updateTags() {
   const p = PERSONAS[S.persona], P = dims();
   $('t-human').textContent = p.kind === 'wheel' ? L(`${pLabel(p)} · 앉은키 약 ${wheelSitCm(S.height)}cm`, `${pLabel(p)} · sitting height about ${wheelSitCm(S.height)} cm`) : `${pLabel(p)} ${fmtH(S.height)}${uSp()}cm`;
   $('t-prod').textContent = rowUnits() && S.row.length > 1 && stacked() ? L(`${prodName()} ${S.row.length}개 · 쌓은 높이 ${stackY().total}mm`, `${prodName()} ×${S.row.length} · ${stackY().total} mm stacked`) : rowUnits() && S.row.length > 1 ? L(`${prodName()} ${S.row.length}개 · 전체 폭 ${rowSpan().total}mm`, `${prodName()} ×${S.row.length} · overall ${rowSpan().total} mm`) : S.shape === 'ring' && S.source === 'box' ? L(`${prodName()} ${S.ringSize}호 · 폭 ${S.w}mm`, `${prodName()} · size ${S.ringSize} · ${S.w} mm band`) : (() => { const cs = S.source === 'box' && S.shape === 'cap' && holder.userData.capSize; if (cs) return `${prodName()} ${cs.w}×${cs.d}×${cs.h}`; const Q = unfolded() ? openDims() : P; return `${prodName()} ${mmi(Q.W)}×${mmi(Q.D)}×${mmi(Q.H)}`; })();
+  $('t-prod').textContent = $('t-prod').textContent.replace(/(\d ?mm\)?) (?=\d+×)/, '$1 · '); // a name that ends in its own size (a 280 mm pan) is parted from the dimensions
   { const t = screenText(); if (t) $('t-prod').textContent += ` · ${t}`; } // the screen alone, corner to corner, the bezel left out
   if (S.source === 'box' && S.look === 'fmirror') $('t-prod').textContent += L(` · 거울 ${+dv('tilt') || 0}°`, ` · mirror ${+dv('tilt') || 0}°`);
   if (S.source === 'box' && S.look === 'dmirror') $('t-prod').textContent += L(` · 거울 ${+dv('tilt') || 0}°`, ` · mirror ${+dv('tilt') || 0}°`); // its angle, on its tag
   if (S.source === 'box' && S.look === 'door' && !rowUnits()) { const lf = doorLeaf(); if (+dv('jamb') > 0) $('t-prod').textContent += L(` · 문짝 ${mmi(lf.w)}×${mmi(lf.h)}`, ` · leaf ${mmi(lf.w)}×${mmi(lf.h)}`); } // the size with the frame, and the leaf inside it
-  $('t-tg').textContent = S.place === 'hand' ? L(`손 ${cm1(S.A.hand)}cm · 한 뼘 ${cm1(S.A.span)}cm`, `Hand ${cm1(S.A.hand)} cm · span ${cm1(S.A.span)} cm`)
-    : S.place === 'head' ? (S.shape === 'earbud' ? L(`귀 길이 약 ${cm1(0.26 * S.A.headH)}cm`, `Ear about ${cm1(0.26 * S.A.headH)} cm long`) : L(`머리 폭 ${cm1(0.68 * S.A.headH)}cm`, `Head ${cm1(0.68 * S.A.headH)} cm wide`)) : `${tgLabel()} ${cmi(controlWorld().y)}${uSp()}cm`;
+  $('t-tg').textContent = S.place === 'hand' ? L(`손 ${mmi(S.A.hand)}mm · 한 뼘 ${mmi(S.A.span)}mm`, `Hand ${mmi(S.A.hand)} mm · span ${mmi(S.A.span)} mm`)
+    : S.place === 'head' ? (S.shape === 'earbud' ? L(`귀 길이 약 ${mmi(0.26 * S.A.headH)}mm`, `Ear about ${mmi(0.26 * S.A.headH)} mm long`) : L(`머리 폭 ${mmi(0.68 * S.A.headH)}mm`, `Head ${mmi(0.68 * S.A.headH)} mm wide`)) : `${tgLabel()} ${mmi(controlWorld().y)}${uSp()}mm`;
 }
 
 const weightKg = () => S.bmi * (S.height / 100) ** 2;
@@ -325,15 +326,15 @@ const NO_CTRL = new Set(['mitt', 'pethouse', 'whistle', 'megaph', 'thunder', 'ma
 const dimScale = (big) => (big <= 1000 && rowProp() ? { min: 1, max: 1000, step: 1 } /* mockup solids: up to a metre on the slider */ : big <= 300 ? { min: 1, max: 300, step: 1 } : big <= 1000 ? { min: 10, max: 1500, step: 5 } : big <= 3000 ? { min: 10, max: 3000, step: 10 } : big <= 30000 ? { min: 100, max: 30000, step: 50 } : { min: 1000, max: 150000, step: 100 });
 const RING_DIMS = { w: { min: 1, max: 12, step: 0.5 }, d: { min: 0.8, max: 4, step: 0.1 }, h: { min: 0, max: 12, step: 0.5 } };
 const furnHintText = () => ({
-  toilet: L('H는 변기 시트 윗면 높이예요(보통 40~43cm). D는 벽에서 앞끝까지예요.', 'H is the top of the seat (usually 40–43 cm). D runs from the wall to the front.'),
-  carseat: L('H는 방석 윗면 높이예요. 바퀴를 켜면 전동카트처럼 바닥판 위로 올라가요(약 52cm).', 'H is the top of the cushion. With wheels it sits up on a scooter deck (about 52 cm).'),
+  toilet: L('H는 변기 시트 윗면 높이예요(보통 400~430mm). D는 벽에서 앞끝까지예요.', 'H is the top of the seat (usually 400–430 mm). D runs from the wall to the front.'),
+  carseat: L('H는 방석 윗면 높이예요. 바퀴를 켜면 전동카트처럼 바닥판 위로 올라가요(약 520mm).', 'H is the top of the cushion. With wheels it sits up on a scooter deck (about 520 mm).'),
   lounge: L('H는 좌면 앞끝 높이예요. 등받이·좌면·헤드레스트 각도와 오토만은 디테일 사이즈에서 바꿔요.', 'H is the seat front. Recline, seat tilt, headrest angle and the ottoman are in Detail sizes.'),
   bike: L('H는 안장 높이예요(땅에서 안장 윗면까지). W는 핸들 폭, D는 앞뒤 바퀴 끝까지 길이예요.', 'H is the saddle height (ground to the top of the saddle). W is the handlebar width, D the length over both wheels.'),
-  sink: L('H는 조리대 높이예요. 개수대 깊이는 20cm로 봐요.', 'H is the counter height. The bowl is 20 cm deep.'),
-  coffee: L('H는 내린 상판 높이예요. 올리면 20cm 높아지고 소파 쪽으로 12cm 다가와요.', 'H is the lowered top. Lifted, it rises 20 cm and comes 12 cm toward the sofa.'),
+  sink: L('H는 조리대 높이예요. 개수대 깊이는 200mm로 봐요.', 'H is the counter height. The bowl is 200 mm deep.'),
+  coffee: L('H는 내린 상판 높이예요. 올리면 200mm 높아지고 소파 쪽으로 120mm 다가와요.', 'H is the lowered top. Lifted, it rises 200 mm and comes 120 mm toward the sofa.'),
   drawer: L('H는 전체 높이예요. 서랍 수는 높이에 맞춰 바뀌어요.', 'H is the overall height. The number of drawers follows the height.'),
   bar: L('H는 상판 높이예요. 앉기를 고르면 바 의자에 앉아요.', 'H is the top height. Pick Sit to perch on a bar stool.'),
-  standing: L('H는 상판 높이예요. 전동 다리로 62~127cm 사이에서 조절해요.', 'H is the top height. The motorized legs go from 62 to 127 cm.'),
+  standing: L('H는 상판 높이예요. 전동 다리로 620~1270mm 사이에서 조절해요.', 'H is the top height. The motorized legs go from 620 to 1270 mm.'),
   beanbag: L('H는 앉아서 꺼졌을 때의 좌면 높이예요. 빈백 전체는 이보다 높아요.', 'H is the seat once it gives way under you. The bag itself is taller.'),
 })[furn()] || (S.shape === 'chair' ? L('H는 좌면 높이예요. 사용하기에서는 사람이 직접 앉아요.', 'H is the seat height. In use, the person sits on it.') : L('H는 상판 높이예요. 사람 탭에서 서기·앉기를 바꿀 수 있어요.', 'H is the top height. Switch standing and sitting on the Person tab.'));
 function syncUI() {
@@ -455,7 +456,7 @@ function syncUI() {
     $('surfReset').hidden = !on && !viewDistOn() && !(GAP_NOW != null && S.place === 'floor'); $('surfReset').disabled = !(S.surf && ((!$('toeRows').hidden && (S.surf.toeH != null || S.surf.toeIn != null)) || (S.place === 'floor' && S.surf.gapD != null) || (kitSlot() && ['counter', 'kitUp', 'kitPrep', 'kitGap', 'kitSide', 'kitStack'].some((k) => S.surf[k] != null)) || (backOk() && S.surf.back) || S.surf[S.place] != null || (viewDistOn() && S.surf.viewD != null) || (S.place === 'wall' && (S.surf.sill != null || !!S.surf.wallX)) || (S.place === 'plinth' && (S.surf.plinthW != null || S.surf.plinthD != null || S.surf.plinthR != null || S.surf.plinthForm != null || S.surf.plinthMat != null))));
     if (on && S.place === 'wall' && winLook()) NM.wall = ['창 아래 높이', 'Sill height'];
     if (on) { $('surfLab').textContent = kitSlot() ? L('조리대 높이', 'Worktop height') : L(...NM[S.place]); for (const id of ['surfIn', 'surfNum']) { $(id).min = lim[0]; $(id).max = lim[1]; if (document.activeElement !== $(id)) $(id).value = mm; } }
-    { const ok = backOk(); $('backRow').hidden = !ok; $('backHint').hidden = !ok; if (ok) { const [mn, mx] = backLim(), v = clamp((S.surf && S.surf.back) || 0, mn, mx), hug = mx > 1000; for (const id of ['backD', 'backDn']) { $(id).min = mn; $(id).max = mx; if (document.activeElement !== $(id)) $(id).value = v; } $('backHint').textContent = hug ? L('기대는 자리에서 mm · −는 앞으로(제품이 책상 끝까지, 가슴과 책상 사이가 벌어져요) · +는 뒤로(사람도 함께 물러나 몸을 숙이고 팔을 뻗어요)', 'mm from where they lean · − forward (the product to the edge, a gap at the chest) · + back (the person goes back too, leaning and reaching)') : L('평소 자리(가장자리에서 5cm 안)에서 mm · −는 앞으로(가장자리까지) · +는 뒤로', 'mm from the usual place (5 cm in from the edge) · − forward, to flush with the edge · + back'); } } // set further back on the table
+    { const ok = backOk(); $('backRow').hidden = !ok; $('backHint').hidden = !ok; if (ok) { const [mn, mx] = backLim(), v = clamp((S.surf && S.surf.back) || 0, mn, mx), hug = mx > 1000; for (const id of ['backD', 'backDn']) { $(id).min = mn; $(id).max = mx; if (document.activeElement !== $(id)) $(id).value = v; } $('backHint').textContent = hug ? L('기대는 자리에서 mm · −는 앞으로(제품이 책상 끝까지, 가슴과 책상 사이가 벌어져요) · +는 뒤로(사람도 함께 물러나 몸을 숙이고 팔을 뻗어요)', 'mm from where they lean · − forward (the product to the edge, a gap at the chest) · + back (the person goes back too, leaning and reaching)') : L('평소 자리(가장자리에서 50mm 안)에서 mm · −는 앞으로(가장자리까지) · +는 뒤로', 'mm from the usual place (50 mm in from the edge) · − forward, to flush with the edge · + back'); } } // set further back on the table
     $('vanityRows').hidden = !(S.place === 'vanity' && !isFurniture()); if (S.place === 'vanity') for (const [id, v] of [['vanD', vanD()], ['vanDn', vanD()], ['vanGap', vanGap()], ['vanGapn', vanGap()], ['vanSink', vanSink()], ['vanSinkn', vanSink()], ['vanTap', vanTap()], ['vanTapn', vanTap()]]) if (document.activeElement !== $(id)) $(id).value = Math.round(v * 1000);
     const pl = S.place === 'plinth' && !isFurniture();
     $('plinthRows').hidden = !pl;
@@ -505,7 +506,7 @@ function syncUI() {
   if ((S.place === 'head' || S.place === 'back') && S.view === 'first') setView('third');
   syncGhostBtn(); syncSupportBtn(); syncBodyVis();
   segSet('postureSeg', 'posture', A.seated ? 'sit' : 'stand');
-  { const v = S.step || 0, f = $('stepField'); f.hidden = A.chair === 'wheel' || ladderOn(); $('stepIn').value = v; $('stepOut').textContent = v ? `${v / 10} cm` : L('없음', 'None'); for (const b of $('stepTicks').children) b.setAttribute('aria-pressed', String(+b.dataset.step === v)); }
+  { const v = S.step || 0, f = $('stepField'); f.hidden = A.chair === 'wheel' || ladderOn(); $('stepIn').value = v; $('stepOut').textContent = v ? `${v} mm` : L('없음', 'None'); for (const b of $('stepTicks').children) b.setAttribute('aria-pressed', String(+b.dataset.step === v)); }
   const st = furn(), noSit = st === 'sink' || st === 'drawer' || st === 'wardrobe';
   for (const b of $('postureSeg').children) b.disabled = !!p.seated || A.chair === 'product' || (noSit && b.dataset.posture === 'sit') || (atDesk() && b.dataset.posture === 'stand');
   { const own = typeof HUG !== 'undefined' && HUG ? Math.round(HUG.auto) : A.seated ? 0 : PERSONAS[S.persona].stoop || 0, mx = 60, v = Math.min(S.stoop ?? own, mx); /* hugging: the default is the lean that rests the chin on the frame */ $('stoopIn').max = mx; $('stoopIn').value = v; $('stoopOut').textContent = `${v}°`; $('stoopReset').disabled = v === own; const b = S.bow || 0; $('bowIn').value = b; $('bowOut').textContent = `${b}°`; $('bowReset').disabled = !b; } // the back's bend (an older person's own when standing) and the head's
@@ -826,8 +827,8 @@ function ceilChecks(out) { // with the ceiling on: the product's top and the per
   const add = (k, v, level) => { out.checks.push({ k, v, level }); if (RANK[level] > RANK[out.verdict]) out.verdict = level; };
   const at = (z) => S.ceil.h / 1000 + Math.tan((ceilPitch() * Math.PI) / 180) * Math.max(0, S.ceil.d / 2000 - Math.abs(z - human.position.z / 2)); // a pitched ceiling: its height over this spot, up from the eaves (z = ±D/2) to the ridge
   const pb = new THREE.Box3().setFromObject(product), top = pb.max.y, c = Math.min(at(pb.min.z), at(pb.max.z)), d = c - top, hp = human.localToWorld(new V3(0, 0, 0)), head = hp.y + (S.A.seated ? 0 : S.A.H), ch = at(hp.z), hd = ch - head;
-  add(L('천장', 'Ceiling'), `${cmi(c)}${uSp()}cm · ` + (d < 0 ? L(`제품이 천장보다 ${cmi(-d)}cm 높아 안 들어가요`, `the product is ${cmi(-d)} cm too tall to fit`) : L(`제품 위로 ${cmi(d)}cm`, `${cmi(d)} cm above the product`) + (d < 0.05 ? L(' · 거의 닿아요', ' · nearly touching') : '')), d < 0 ? 'bad' : d < 0.05 ? 'warn' : 'good');
-  if (!S.A.seated) { const reach = S.A.shoulderY + S.A.armLen; add(L('머리 위', 'Headroom'), L(`머리 위 ${cmi(hd)}cm · 팔을 뻗으면 ${reach >= ch ? '천장에 닿아요' : `천장까지 ${cmi(ch - reach)}cm`}`, `${cmi(hd)} cm above the head · arms up ${reach >= ch ? 'touch the ceiling' : `stop ${cmi(ch - reach)} cm short`}`), hd < 0.1 ? 'bad' : 'info'); }
+  add(L('천장', 'Ceiling'), `${mmi(c)}${uSp()}mm · ` + (d < 0 ? L(`제품이 천장보다 ${mmi(-d)}mm 높아 안 들어가요`, `the product is ${mmi(-d)} mm too tall to fit`) : L(`제품 위로 ${mmi(d)}mm`, `${mmi(d)} mm above the product`) + (d < 0.05 ? L(' · 거의 닿아요', ' · nearly touching') : '')), d < 0 ? 'bad' : d < 0.05 ? 'warn' : 'good');
+  if (!S.A.seated) { const reach = S.A.shoulderY + S.A.armLen; add(L('머리 위', 'Headroom'), L(`머리 위 ${mmi(hd)}mm · 팔을 뻗으면 ${reach >= ch ? '천장에 닿아요' : `천장까지 ${mmi(ch - reach)}mm`}`, `${mmi(hd)} mm above the head · arms up ${reach >= ch ? 'touch the ceiling' : `stop ${mmi(ch - reach)} mm short`}`), hd < 0.1 ? 'bad' : 'info'); }
 }
 /* the pen drawn at twice the size and shrunk: four pixels to one, so lines take soft in-between shades as a drawing does, not stair steps.
    Live, only once the view has stood still a few frames: drawn once, then shown again until something changes; while moving, the plain size */
@@ -1008,7 +1009,7 @@ function syncLens() {
   $('lensVal').textContent = lens; $('lensDial').classList.toggle('l3', lens > 99); $('lensDial').disabled = isOrtho(); for (const id of ['lensDef', 'lensDial']) $(id).style.opacity = isOrtho() ? 0.45 : ''; // the lens greyed in a flat view; the light beside it still works
   $('vhint').hidden = S.view !== 'first' && !meas.on;
   if (meas.on) $('vhint').textContent = L('드래그: 상자 크기 · 두 번 클릭: 거리', 'Drag: box size · two clicks: distance');
-  else if (S.E) $('vhint').textContent = L(`눈높이 ${cmi(S.E.land.eyeY)}cm 시야 · 드래그해서 둘러보기`, `Eye height ${cmi(S.E.land.eyeY)} cm · drag to look around`);
+  else if (S.E) $('vhint').textContent = L(`눈높이 ${mmi(S.E.land.eyeY)}mm 시야 · 드래그해서 둘러보기`, `Eye height ${mmi(S.E.land.eyeY)} mm · drag to look around`);
 }
 /* + / − / 기본: works in every view (ortho views scale, 3인칭 moves closer, 1인칭 narrows the view) */
 /* zooming in closes on the product (earbuds on a face, a ring on a finger), not on the middle of the person */
@@ -1167,7 +1168,7 @@ function dimDrag(proj0, w, h) {
     ['h', 'rH', new V3(xo - sx * off, b.min.y, zs), new V3(xo - sx * off, b.max.y, zs), [new V3(xo, b.min.y, zs), new V3(xo, b.max.y, zs)]],
   ];
   if (swap) { const w = dims[0], d = dims[1]; [w[2], w[3], w[4], d[2], d[3], d[4]] = [d[2], d[3], d[4], w[2], w[3], w[4]]; }
-  const fmt = (mm) => (mm < 100 ? `${Math.round(mm)} mm` : `${Math.round(mm / 10)} cm`), f1 = (n) => n.toFixed(1);
+  const fmt = (mm) => `${Math.round(mm)} mm`, f1 = (n) => n.toFixed(1);
   let out = '';
   for (const [k, id, A, B, ex] of dims) {
     const el = $(id), a = proj(A), q = proj(B); if (!a.ok || !q.ok) continue;
@@ -1192,8 +1193,8 @@ $('dimDrag').addEventListener('pointerdown', (e) => {
   DD.drag = { k, el, x0: e.clientX, y0: e.clientY, ux: (q.x - a.x) / len, uy: (q.y - a.y) / len, len, v0: +el.value };
   try { e.target.setPointerCapture(e.pointerId); } catch {}
   const move = (ev) => { const D = DD.drag; if (!D) return; const t = (ev.clientX - D.x0) * D.ux + (ev.clientY - D.y0) * D.uy, want = Math.round(D.v0 * Math.max(0.02, (D.len + (D.k === 'h' ? 1 : 2) * t) / D.len));
-    D.el.value = want; D.el.dispatchEvent(new Event('input', { bubbles: true })); const got = +D.el.value, sc = S.scale || 1, cm = (v) => (v * sc < 100 ? `${Math.round(v * sc)} mm` : `${Math.round((v * sc) / 10)} cm`);
-    DD.tip = want < got - 0.5 ? L(`최소 ${cm(got)}`, `Minimum ${cm(got)}`) : want > got + 0.5 ? L(`최대 ${cm(got)}`, `Maximum ${cm(got)}`) : ''; };
+    D.el.value = want; D.el.dispatchEvent(new Event('input', { bubbles: true })); const got = +D.el.value, sc = S.scale || 1, len = (v) => `${Math.round(v * sc)} mm`;
+    DD.tip = want < got - 0.5 ? L(`최소 ${len(got)}`, `Minimum ${len(got)}`) : want > got + 0.5 ? L(`최대 ${len(got)}`, `Maximum ${len(got)}`) : ''; };
   const up = () => { DD.drag = null; DD.tip = ''; window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
   window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
 });
@@ -1225,10 +1226,10 @@ function updateOverlay(pose) {
   const allB = blocks.reduce((a, b) => uni(a, b), null);
   const lines = S.guides && (S.view === 'front' || S.view === 'side');
   const Lm = S.E.land, base = human.position, pre = S.A.seated ? L('앉은 ', 'seated ') : '';
-  const stY = stepH() + trayLift(), rows = [['g-eye', Lm.eyeY + stY, `${pre}${L('눈', 'eye')} ${cmi(Lm.eyeY + stY)}`], ['g-sh', Lm.shY + stY, `${L('어깨', 'shoulder')} ${cmi(Lm.shY + stY)}`], ['g-el', Lm.elY + stY, `${L('팔꿈치', 'elbow')} ${cmi(Lm.elY + stY)}`]]; // on a step: from the floor
+  const stY = stepH() + trayLift(), rows = [['g-eye', Lm.eyeY + stY, `${pre}${L('눈', 'eye')} ${mmi(Lm.eyeY + stY)}`], ['g-sh', Lm.shY + stY, `${L('어깨', 'shoulder')} ${mmi(Lm.shY + stY)}`], ['g-el', Lm.elY + stY, `${L('팔꿈치', 'elbow')} ${mmi(Lm.elY + stY)}`]]; // on a step: from the floor
   { const A = S.A, ft = seatFootH(A); $('g-seat').hidden = $('g-foot').hidden = true; // seated: the seat's height, and the footrest's (a wheelchair's own, or the one a too-high chair needs)
-    if (A.seated && (A.chair === 'wheel' || A.chair === 'prop')) { rows.push(['g-seat', A.seatTop, `${L('좌석', 'seat')} ${cmi(A.seatTop)}`]); if (ft > 0.01) rows.push(['g-foot', ft, `${A.chair === 'wheel' ? L('발받침', 'footrest') : L('필요한 발받침', 'footrest needed')} ${cmi(ft)}`]); } }
-  if (S.mode === 'use' && S.place !== 'hand' && hasControls() && !lookOnly() && !(S.source === 'box' && S.look === 'armrest') && !noMark()) rows.push(['g-tg', controlWorld().y, `${tgLabel()} ${cmi(controlWorld().y)}`]); // no control line for something only looked at
+    if (A.seated && (A.chair === 'wheel' || A.chair === 'prop')) { rows.push(['g-seat', A.seatTop, `${L('좌석', 'seat')} ${mmi(A.seatTop)}`]); if (ft > 0.01) rows.push(['g-foot', ft, `${A.chair === 'wheel' ? L('발받침', 'footrest') : L('필요한 발받침', 'footrest needed')} ${mmi(ft)}`]); } }
+  if (S.mode === 'use' && S.place !== 'hand' && hasControls() && !lookOnly() && !(S.source === 'box' && S.look === 'armrest') && !noMark()) rows.push(['g-tg', controlWorld().y, `${tgLabel()} ${mmi(controlWorld().y)}`]); // no control line for something only looked at
   else $('g-tg').hidden = true;
   for (const [id, y, label] of rows) {
     const el = $(id);
@@ -1286,7 +1287,7 @@ function updateOverlay(pose) {
       $('t-sup').textContent = L(`${SURF_NAME[pl] ? SURF_NAME[pl][0] : pl === 'vanity' ? '젠다이' : ''} 높이 ${mmi(h)}`, `${SURF_NAME[pl] ? SURF_NAME[pl][1][0].toUpperCase() + SURF_NAME[pl][1].slice(1) : 'Ledge'} ${mmi(h)} mm high`); }
     const hb = scrBox(visBox(human)), sx = on ? proj(at).x : 0, away = hb && on && sx > (hb.x0 + hb.x1) / 2; // off to the side away from the person, so the leader never crosses the body
     { const el = $('t-sup'); if (el._pl !== pl) { el._pl = pl; el._spot = null; } } // a new support: its tag looks for its place afresh, not where the last one's sat
-    { const el = $('t-dist'), u = distLine.userData, dOn = S.guides && distLine.visible && !!u && u.d != null; if (dOn) el.textContent = L(`거리 ${cmi(u.d)}cm`, `${cmi(u.d)} cm away`); callout(el, dOn ? u.at : new V3(), dOn, ['down', 'right', 'left', 'up'], prodR); } // with a leader, kept clear of the other tags // the distance drawn on the floor: how far, in cm, beside its line
+    { const el = $('t-dist'), u = distLine.userData, dOn = S.guides && distLine.visible && !!u && u.d != null; if (dOn) el.textContent = L(`거리 ${mmi(u.d)}mm`, `${mmi(u.d)} mm away`); callout(el, dOn ? u.at : new V3(), dOn, ['down', 'right', 'left', 'up'], prodR); } // with a leader, kept clear of the other tags // the distance drawn on the floor: how far, in cm, beside its line
     callout($('t-sup'), at, on, pl === 'vanity' ? (away ? ['right', 'down', 'left', 'up'] : ['left', 'down', 'right', 'up']) : away ? ['right', 'left', 'down', 'up'] : ['left', 'right', 'down', 'up'], pl === 'vanity' ? null : prodR); } // the ledge's point is beside the product, not under it: nothing to keep clear of there // off to the side with a leader, like the other tags
   { const el = $('t-kit'), k = KIT_TAG || bootTag(), on = !!k && S.guides && S.view !== 'first'; if (k) { el.textContent = k.t; el.className = `tag kit ${k.lvl}`; } callout(el, k ? k.at : new V3(), on, ['right', 'left', 'up', 'down'], prodR); } // in a kitchen: the tightest clearance, by its line
   void headTop; // the person's tag points at the top of a shoulder, not the air over the head: the shoulder on screen away from the product, the tag off to that side, so its leader never crosses the body
@@ -1303,7 +1304,7 @@ function updateOverlay(pose) {
     for (const o of [0.05, 0.1, 0.2, 0.25, 0.5, 1, 2]) if (o * ppm <= 140) len = o;
     sb.hidden = false;
     $('scalebarI').style.width = `${Math.round(len * ppm)}px`;
-    $('scalebarT').textContent = len >= 1 ? `${len} m` : `${Math.round(len * 100)} cm`;
+    $('scalebarT').textContent = len >= 1 ? `${len} m` : `${Math.round(len * 1000)} mm`;
   } else sb.hidden = true;
 }
 

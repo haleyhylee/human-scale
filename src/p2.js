@@ -23,7 +23,6 @@ const UP = new V3(0, 1, 0);
 const $ = (id) => document.getElementById(id);
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const deg = (d) => (d * Math.PI) / 180;
-const cmi = (m) => Math.round(m * 100);
 const cm1 = (m) => (Math.round(m * 1000) / 10).toFixed(1);
 const mmi = (m) => Math.round(m * 1000);
 const fmtH = (h) => (Math.round(h * 10) / 10).toFixed(1).replace(/\.0$/, '');
@@ -404,14 +403,14 @@ const PRESETS = {
   microwave: { name: '전자레인지', en: 'Microwave', shape: 'box', look: 'microwave', w: 480, d: 370, h: 280, place: 'counter', face: 'front', ctrl: 70, action: 'press', noHand: true }, // the door with its window swings open on the left
   ricecooker: { name: '전기밥솥', en: 'Rice cooker', shape: 'box', look: 'ricecooker', w: 270, d: 320, h: 290, place: 'counter', face: 'front', ctrl: 205, action: 'press', noHand: true }, // press the control panel on the front: the lid lifts on the pot
   humidifier: { name: '가습기', en: 'Humidifier', shape: 'box', look: 'humidifier', w: 180, d: 180, h: 280, place: 'plinth', face: 'front', ctrl: 30, action: 'press', noHand: true }, // a glowing frosted column on a white base
-  panS: { name: '프라이팬 20cm', en: 'Frying pan 20 cm', shape: 'box', look: 'pan', w: 200, d: 370, h: 50, place: 'counter', face: 'front', ctrl: 40, action: 'press', noCtrl: true, noHand: true },
-  panL: { name: '프라이팬 32cm', en: 'Frying pan 32 cm', shape: 'box', look: 'pan', w: 320, d: 540, h: 60, place: 'counter', face: 'front', ctrl: 40, action: 'press', noCtrl: true, noHand: true },
-  wok: { name: '웍 33cm', en: 'Wok 33 cm', shape: 'box', look: 'pan', style: 'wok', w: 330, d: 610, h: 100, place: 'counter', face: 'front', ctrl: 40, action: 'press', noCtrl: true, noHand: true }, // a round-bottomed Chinese wok: a long wooden handle toward you, a loop helper handle opposite
-  pan: { name: '프라이팬 28cm', en: 'Frying pan 28 cm', shape: 'box', look: 'pan', w: 280, d: 480, h: 55, place: 'counter', face: 'front', ctrl: 40, action: 'press', noCtrl: true, noHand: true }, // the handle toward you
+  panS: { name: '프라이팬 200mm', en: 'Frying pan 200 mm', shape: 'box', look: 'pan', w: 200, d: 370, h: 50, place: 'counter', face: 'front', ctrl: 40, action: 'press', noCtrl: true, noHand: true },
+  panL: { name: '프라이팬 320mm', en: 'Frying pan 320 mm', shape: 'box', look: 'pan', w: 320, d: 540, h: 60, place: 'counter', face: 'front', ctrl: 40, action: 'press', noCtrl: true, noHand: true },
+  wok: { name: '웍 330mm', en: 'Wok 330 mm', shape: 'box', look: 'pan', style: 'wok', w: 330, d: 610, h: 100, place: 'counter', face: 'front', ctrl: 40, action: 'press', noCtrl: true, noHand: true }, // a round-bottomed Chinese wok: a long wooden handle toward you, a loop helper handle opposite
+  pan: { name: '프라이팬 280mm', en: 'Frying pan 280 mm', shape: 'box', look: 'pan', w: 280, d: 480, h: 55, place: 'counter', face: 'front', ctrl: 40, action: 'press', noCtrl: true, noHand: true }, // the handle toward you
   kettle: { name: '주전자', en: 'Kettle', shape: 'box', look: 'kettle', w: 285, d: 148, h: 205, place: 'counter', face: 'front', ctrl: 100, action: 'press', noCtrl: true, noHand: true }, // a tapered body (narrower at the top) on a power base; the spout a long gooseneck for drip coffee or a short one, chosen in the details
-  sauce16: { name: '편수냄비 16cm', en: 'Saucepan 16 cm', shape: 'box', look: 'pan', style: 'sauce', w: 160, d: 330, h: 85, place: 'counter', face: 'front', ctrl: 40, action: 'press', noCtrl: true, noHand: true, det: { fmat: 'chrome', plid: 'off' } },
-  sauce: { name: '편수냄비 18cm', en: 'Saucepan 18 cm', shape: 'box', look: 'pan', style: 'sauce', w: 180, d: 370, h: 95, place: 'counter', face: 'front', ctrl: 40, action: 'press', noCtrl: true, noHand: true, det: { fmat: 'chrome', plid: 'off' } }, // one long handle toward you (a 18 cm pan's is about 19 cm), a pour lip each side
-  sauce20: { name: '편수냄비 20cm', en: 'Saucepan 20 cm', shape: 'box', look: 'pan', style: 'sauce', w: 200, d: 400, h: 105, place: 'counter', face: 'front', ctrl: 40, action: 'press', noCtrl: true, noHand: true, det: { fmat: 'chrome', plid: 'off' } },
+  sauce16: { name: '편수냄비 160mm', en: 'Saucepan 160 mm', shape: 'box', look: 'pan', style: 'sauce', w: 160, d: 330, h: 85, place: 'counter', face: 'front', ctrl: 40, action: 'press', noCtrl: true, noHand: true, det: { fmat: 'chrome', plid: 'off' } },
+  sauce: { name: '편수냄비 180mm', en: 'Saucepan 180 mm', shape: 'box', look: 'pan', style: 'sauce', w: 180, d: 370, h: 95, place: 'counter', face: 'front', ctrl: 40, action: 'press', noCtrl: true, noHand: true, det: { fmat: 'chrome', plid: 'off' } }, // one long handle toward you (a 18 cm pan's is about 19 cm), a pour lip each side
+  sauce20: { name: '편수냄비 200mm', en: 'Saucepan 200 mm', shape: 'box', look: 'pan', style: 'sauce', w: 200, d: 400, h: 105, place: 'counter', face: 'front', ctrl: 40, action: 'press', noCtrl: true, noHand: true, det: { fmat: 'chrome', plid: 'off' } },
   pot: { name: '냄비', en: 'Pot', shape: 'box', look: 'pot', w: 220, d: 220, h: 130, place: 'counter', face: 'front', ctrl: 100, action: 'press', noCtrl: true, noHand: true }, // W: the pot's diameter (D follows); two side handles loop out past it; no lid
   potL: { name: '업소용 대형 냄비 (곰솥)', en: 'Commercial stockpot', shape: 'box', look: 'pot', style: 'big', w: 450, d: 450, h: 900, place: 'floor', face: 'front', ctrl: 860, action: 'press', noCtrl: true, noHand: true, det: { plid: 'on' } }, // a 45 cm, about 70 L stockpot on a low gas range 45 cm high, as in restaurant and canteen kitchens
   card: { name: '명함', en: 'Business card', shape: 'box', look: 'paper', w: 90, d: 1, h: 50, place: 'hand', face: 'front', ctrl: 25, action: 'press' }, // held up by its edge to be read
@@ -720,7 +719,7 @@ const PRESETS = {
   album: { name: '앨범 (포토북)', en: 'Music album (photobook)', shape: 'box', look: 'media', style: 'album', w: 185, d: 250, h: 15, place: 'table', posture: 'sit', face: 'top', ctrl: 0, action: 'press', noCtrl: true, noHand: true },
   cdJewel: { name: 'CD 케이스', en: 'CD jewel case', shape: 'box', look: 'media', style: 'jewel', w: 142, d: 10, h: 125, place: 'hand', face: 'front', ctrl: 0, action: 'press', noCtrl: true },
   cdDisc: { name: 'CD', en: 'CD', shape: 'box', look: 'media', style: 'cd', w: 120, d: 1.2, h: 120, place: 'hand', face: 'front', ctrl: 0, action: 'press', noCtrl: true },
-  cdMini: { name: '미니 CD (8cm)', en: 'Mini CD (8 cm)', shape: 'box', look: 'media', style: 'mini', w: 80, d: 1.2, h: 80, place: 'hand', face: 'front', ctrl: 0, action: 'press', noCtrl: true },
+  cdMini: { name: '미니 CD (80mm)', en: 'Mini CD (80 mm)', shape: 'box', look: 'media', style: 'mini', w: 80, d: 1.2, h: 80, place: 'hand', face: 'front', ctrl: 0, action: 'press', noCtrl: true },
   vhs: { name: '비디오테이프 (VHS)', en: 'VHS tape', shape: 'box', look: 'media', style: 'vhs', w: 187, d: 103, h: 25, place: 'hand', face: 'top', ctrl: 0, action: 'press', noCtrl: true },
   floppy: { name: '플로피디스크 (3.5인치)', en: 'Floppy disk (3.5")', shape: 'box', look: 'media', style: 'floppy', w: 90, d: 94, h: 3.3, place: 'hand', face: 'top', ctrl: 0, action: 'press', noCtrl: true },
   projFilm: { name: '영사기', en: 'Film projector', shape: 'box', look: 'filmproj', w: 270, d: 410, h: 440, place: 'table', face: 'top', ctrl: 0, action: 'press', noCtrl: true, noHand: true },
@@ -856,9 +855,9 @@ const PRESETS = {
   glueW: { name: '목공풀', en: 'Wood glue', shape: 'box', look: 'glue', style: 'wood', w: 55, d: 35, h: 170, place: 'hand', face: 'front', ctrl: 70, action: 'press', noCtrl: true },
   glueC: { name: '순간접착제', en: 'Super glue', shape: 'box', look: 'glue', style: 'super', w: 33, d: 33, h: 96, place: 'hand', face: 'front', ctrl: 40, action: 'press', noCtrl: true }, // a 20 g bottle
   glueGun: { name: '글루건', en: 'Hot glue gun', shape: 'box', look: 'tool', style: 'gluegun', w: 38, d: 205, h: 175, place: 'hand', face: 'front', ctrl: 100, action: 'press', noCtrl: true }, // a corded gun for 11 mm sticks
-  ruler10: { name: '자 (10cm)', en: 'Ruler, 10 cm', shape: 'box', look: 'ruler', w: 120, d: 15, h: 1, place: 'desk', face: 'top', ctrl: 1, action: 'press', posture: 'sit', noCtrl: true, noHand: true },
-  ruler15: { name: '자 (15cm)', en: 'Ruler, 15 cm', shape: 'box', look: 'ruler', w: 175, d: 15, h: 0.5, place: 'desk', face: 'top', ctrl: 2, action: 'press', posture: 'sit', noCtrl: true, noHand: true },
-  ruler30: { name: '자 (30cm)', en: 'Ruler, 30 cm', shape: 'box', look: 'ruler', w: 335, d: 25, h: 1, place: 'desk', face: 'top', ctrl: 2, action: 'press', posture: 'sit', noCtrl: true, noHand: true },
+  ruler10: { name: '자 (100mm)', en: 'Ruler, 100 mm', shape: 'box', look: 'ruler', w: 120, d: 15, h: 1, place: 'desk', face: 'top', ctrl: 1, action: 'press', posture: 'sit', noCtrl: true, noHand: true },
+  ruler15: { name: '자 (150mm)', en: 'Ruler, 150 mm', shape: 'box', look: 'ruler', w: 175, d: 15, h: 0.5, place: 'desk', face: 'top', ctrl: 2, action: 'press', posture: 'sit', noCtrl: true, noHand: true },
+  ruler30: { name: '자 (300mm)', en: 'Ruler, 300 mm', shape: 'box', look: 'ruler', w: 335, d: 25, h: 1, place: 'desk', face: 'top', ctrl: 2, action: 'press', posture: 'sit', noCtrl: true, noHand: true },
   rulerSq: { name: '사각 모눈자', en: 'Square grid ruler', shape: 'box', look: 'ruler', style: 'sq', w: 160, d: 160, h: 2, place: 'desk', face: 'top', ctrl: 2, action: 'press', posture: 'sit', noCtrl: true, noHand: true },
   tmeas: { name: '줄자', en: 'Tape measure', shape: 'box', look: 'tmeas', w: 32, d: 70, h: 70, place: 'hand', face: 'front', ctrl: 35, action: 'press', noCtrl: true },
   calc: { name: '계산기', en: 'Desk calculator', shape: 'box', look: 'calc', w: 150, d: 190, h: 32, place: 'desk', face: 'front', ctrl: 16, action: 'press', posture: 'sit' },
@@ -1029,7 +1028,7 @@ const PRESETS = {
   racketB: { name: '배드민턴 라켓', en: 'Badminton racket', shape: 'box', look: 'racket', style: 'bad', w: 230, d: 20, h: 665, place: 'hand', face: 'front', ctrl: 100, action: 'press', noCtrl: true },
   pbat: { name: '탁구채', en: 'Table-tennis bat', shape: 'box', look: 'racket', style: 'ping', w: 152, d: 25, h: 258, place: 'hand', face: 'front', ctrl: 100, action: 'press', noCtrl: true },
   bowlane: { name: '볼링 레인', en: 'Bowling lane', shape: 'box', look: 'bowlane', w: 1524, d: 25000, h: 2000, place: 'floor', face: 'front', ctrl: 400, action: 'press', noCtrl: true, noHand: true }, // the approach, the 18.29 m lane, ten pins at the end
-  atarget: { name: '양궁 과녁 (70m·122cm)', en: 'Archery target (70 m, 122 cm face)', shape: 'box', look: 'atarget', w: 1300, d: 900, h: 2000, place: 'floor', face: 'front', ctrl: 1300, action: 'press', noCtrl: true, noHand: true },
+  atarget: { name: '양궁 과녁 (70m·1220mm)', en: 'Archery target (70 m, 1220 mm face)', shape: 'box', look: 'atarget', w: 1300, d: 900, h: 2000, place: 'floor', face: 'front', ctrl: 1300, action: 'press', noCtrl: true, noHand: true },
   pistol: { name: '사격 권총 (10m 공기권총)', en: 'Air pistol (10 m)', shape: 'box', look: 'pistol', w: 50, d: 400, h: 150, place: 'hand', face: 'front', ctrl: 60, action: 'press', noCtrl: true }, // sport shooting, held by the grip
   rifle50: { name: '사격 소총 (50m)', en: 'Target rifle (50 m)', shape: 'box', look: 'rifle', style: '50', w: 700, d: 1300, h: 1000, place: 'floor', face: 'front', ctrl: 860, action: 'press' }, // on the bench, the grip at the control
   rifle300: { name: '장거리 소총 (300m)', en: 'Long-range rifle (300 m)', shape: 'box', look: 'rifle', style: '300', w: 762, d: 1400, h: 1000, place: 'floor', face: 'front', ctrl: 860, action: 'press' },
@@ -1260,7 +1259,7 @@ const FAMILIES = {
   styler: { ko: '의류관리기', en: 'Clothing care cabinet', sizes: [['stylerS', '3벌', '3 hangers'], ['stylerL', '5벌', '5 hangers']] },
   projector: { ko: '빔프로젝터', en: 'Projector', sizes: [['projectorR', '원통', 'Drum'], ['projectorB', '큐브', 'Cube']] },
   aispeaker: { ko: 'AI 스피커', en: 'Smart speaker', sizes: [['aispeakerM', '미니', 'Mini'], ['aispeakerT', '세로형', 'Tall'], ['aispeakerB', '구형', 'Ball'], ['aispeakerC', '원통 롱', 'Tall cylinder'], ['aispeakerD', '돔형', 'Dome'], ['aispeakerS', '사선 원통', 'Slanted']] },
-  sauce: { ko: '편수냄비', en: 'Saucepan', last: 'sauce', sizes: [['sauce16', '16cm', '16 cm'], ['sauce', '18cm', '18 cm'], ['sauce20', '20cm', '20 cm']] },
+  sauce: { ko: '편수냄비', en: 'Saucepan', last: 'sauce', sizes: [['sauce16', '160mm', '160 mm'], ['sauce', '180mm', '180 mm'], ['sauce20', '200mm', '200 mm']] },
   cupn: { ko: '컵라면 용기', en: 'Cup noodles', sizes: [['cupnS', '작은컵', 'Small'], ['cupnL', '큰컵', 'Large']] },
   dglass: { ko: '술잔', en: 'Drinking glasses', sizes: [['wineG', '레드와인', 'Red wine'], ['whiteG', '화이트와인', 'White wine'], ['fluteG', '샴페인', 'Champagne'], ['martiniG', '마티니', 'Martini'], ['coupeG', '쿠페', 'Coupe'], ['coupeF', '플랫 쿠페', 'Flat coupe'], ['margaritaG', '마가리타', 'Margarita'], ['rocksG', '위스키', 'Rocks'], ['sojuG', '소주잔', 'Soju'], ['beerG', '맥주잔', 'Beer']] },
   lighter: { ko: '라이터', en: 'Lighter', sizes: [['lighterC', '점화기', 'Candle'], ['lighter', '일회용', 'Disposable'], ['lighterF', '플립형', 'Flip-top']] },
@@ -1306,7 +1305,7 @@ const FAMILIES = {
   wliftF: { ko: '휠체어 리프트', en: 'Wheelchair lift', sizes: [['vlift', '수직형', 'Vertical'], ['slk', '계단형', 'Inclined']] },
   moveF: { ko: '이사박스', en: 'Moving box', sizes: [['moveS', '소', 'S'], ['moveM', '중', 'M'], ['moveL', '대', 'L'], ['moveP', '플라스틱', 'Plastic crate']] },
   contF: { ko: '컨테이너', en: 'Shipping container', sizes: [['cont20', '20ft', '20 ft'], ['cont40', '40ft', '40 ft'], ['cont40H', '40ft 하이큐브', '40 ft high cube']] },
-  hula: { ko: '훌라후프', en: 'Hula hoop', sizes: [['hulaA', '성인 100cm', 'Adult 100 cm'], ['hulaK', '어린이 70cm', 'Child 70 cm']] },
+  hula: { ko: '훌라후프', en: 'Hula hoop', sizes: [['hulaA', '성인 1000mm', 'Adult 1000 mm'], ['hulaK', '어린이 700mm', 'Child 700 mm']] },
   softbox: { ko: '소프트박스 조명', en: 'Softbox lights', sizes: [['softbox1', '1개', '1'], ['softbox2', '2개', '2'], ['softbox4', '4개', '4']] },
   cakedome: { ko: '케이크 돔', en: 'Cake dome', sizes: [['cakedome', '플레이트', 'Plate'], ['cakedomeS', '스탠드', 'Stand'], ['cloche', '클로슈', 'Cloche'], ['cakeTT', '케이크 돌림판', 'Turntable']] },
   showcase: { ko: '쇼케이스', en: 'Showcase', sizes: [['showB9', '베이커리 900', 'Bakery 900'], ['showB15', '베이커리 1500', 'Bakery 1500'], ['showM18', '정육 1800', 'Meat 1800']] },
@@ -1320,7 +1319,7 @@ const FAMILIES = {
   knife: { ko: '주방 칼', en: 'Kitchen knife', sizes: [['knifeC', '식칼', "Chef's"], ['knifeV', '중식도', 'Cleaver'], ['knifeP', '과도', 'Paring'], ['knifeB', '빵칼', 'Bread'], ['knifeT', '버터나이프', 'Butter'], ['icingS', '아이싱 스패출러', 'Icing spatula']] },
   ktools: { ko: '조리도구', en: 'Cooking utensils', sizes: [['ladle', '국자', 'Ladle'], ['turner', '뒤집개', 'Turner']] },
   cutl: { ko: '커트러리', en: 'Cutlery', sizes: [['spoon', '숟가락', 'Spoon'], ['chopst', '젓가락', 'Chopsticks'], ['fork', '포크', 'Fork'], ['tknife', '나이프', 'Knife'], ['cutset', '레스토랑 세트', 'Place setting']] },
-  pan: { ko: '프라이팬', en: 'Frying pan', last: 'pan', sizes: [['panS', '20cm (소)', '20 cm'], ['pan', '28cm (중)', '28 cm'], ['panL', '32cm (대)', '32 cm'], ['wok', '웍 (중식)', 'Wok']] },
+  pan: { ko: '프라이팬', en: 'Frying pan', last: 'pan', sizes: [['panS', '200mm (소)', '200 mm'], ['pan', '280mm (중)', '280 mm'], ['panL', '320mm (대)', '320 mm'], ['wok', '웍 (중식)', 'Wok']] },
   airfry: { ko: '에어프라이어', en: 'Air fryer', sizes: [['airfryB', '바스켓형', 'Basket'], ['airfryO', '오븐형', 'Oven']] },
   hairiron: { ko: '고데기', en: 'Hair iron', sizes: [['hairironF', '판형', 'Straightener'], ['hairironC', '봉형', 'Curling']] },
   lockbox: { ko: '밀폐용기', en: 'Food container', last: 'lockboxM', sizes: [['lockboxS', '소', 'Small'], ['lockboxM', '중', 'Medium'], ['lockboxL', '대', 'Large']] },
@@ -1431,7 +1430,7 @@ const FAMILIES = {
   mugs: { ko: '머그컵', en: 'Mug', sizes: [['mug', '머그컵', 'Mug'], ['latte', '라떼잔', 'Latte cup']] },
   tapeR: { ko: '테이프', en: 'Tape roll', sizes: [['tapeRD', '다꾸용', 'Washi'], ['tapeRS', '기본', 'Standard'], ['tapeRL', '대', 'Wide'], ['tapeRP', '택배용', 'Packing']] },
   glue: { ko: '풀', en: 'Glue', sizes: [['glueL', '물풀', 'Liquid'], ['glueS', '딱풀', 'Stick'], ['glueW', '목공풀', 'Wood'], ['glueC', '순간접착제', 'Super glue'], ['glueGun', '글루건', 'Glue gun']] },
-  ruler: { ko: '자', en: 'Ruler', sizes: [['ruler10', '10cm', '10 cm'], ['ruler15', '15cm', '15 cm'], ['ruler30', '30cm', '30 cm'], ['rulerSq', '사각', 'Square']] },
+  ruler: { ko: '자', en: 'Ruler', sizes: [['ruler10', '100mm', '100 mm'], ['ruler15', '150mm', '150 mm'], ['ruler30', '300mm', '300 mm'], ['rulerSq', '사각', 'Square']] },
   basinF: { ko: '세면대', en: 'Washbasin', sizes: [['basin', '사각 벽걸이', 'Wall-hung'], ['basinH', '반원 벽걸이', 'Half round'], ['basinT', '일체형 벽걸이', 'One piece'], ['basinP', '긴 다리', 'Pedestal'], ['basinQ', '사각 탑볼', 'Square bowl'], ['basinO', '타원 탑볼', 'Oval bowl'], ['basinR', '원형 탑볼', 'Round bowl'], ['basinV', '심리스 하부장', 'Vanity']] },
   wc: { ko: '변기', en: 'Toilet', sizes: [['toilet', '변기', 'Toilet'], ['bidet', '비데 변기', 'With bidet']] },
   sBox: { ko: '권투', en: 'Boxing', sizes: [['bglove', '글러브', 'Gloves'], ['heavybag', '샌드백', 'Heavy bag'], ['bring', '권투 링', 'Ring']] },

@@ -43,7 +43,7 @@ function buildData() {
     [L('조작 높이', 'Control height'), L('손이 일하는 곳이 팔꿈치와 어깨 사이에 있는지', 'whether the hand works between elbow and shoulder')]]) dl.append(el('dt', a), el('dd', b));
   box.replaceChildren(el('p', L('설계 단계에서 크기와 자세의 방향을 잡는 도구예요. 인증이나 법규 적합 판정에는 쓸 수 없어요. 최종 설계 전에는 실측과 실제 사용자 확인이 필요해요.', 'A tool for setting direction on size and posture at the design stage. It does not certify or prove compliance. Measure, and check with real users, before a final design.')),
     two, el('h4', L('지역별 신체 자료', 'Body data by region')), tb, wh, el('h4', L('확인하는 세 가지', 'What it checks')), dl,
-    el('p', L('단위: 제품 치수는 mm, 몸과 높이와 닿는 거리는 cm로 적어요.', 'Units: product dimensions in mm; bodies, heights and reach in cm.'), 'dnote'));
+    el('p', L('단위: 길이는 모두 mm로 적고, 사람의 키와 앉은키만 cm로 적어요.', 'Units: every length in mm; only a person’s height and sitting height in cm.'), 'dnote'));
 }
 for (const b of document.querySelectorAll('[data-open="data"]')) b.addEventListener('click', () => { if (!$('welcome').hidden) $('welcomeX').click(); openPop('data'); });
 

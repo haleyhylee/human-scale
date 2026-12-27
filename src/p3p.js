@@ -256,7 +256,7 @@ function eyeLinesBuild() {
   rows.forEach((r, i) => { if (!r.eye) return; const d = new V3(T.x - r.eye.x, 0, T.z - r.eye.z); let len = d.length(); if (len < 0.12) { d.set(0, 0, 1).applyQuaternion(human.quaternion); len = 0.12; } d.normalize();
     const a = r.eye.clone().addScaledVector(d, 0.06), b = r.eye.clone().addScaledVector(d, len + 0.18), hex = cmpHex(r.k);
     const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b]), new THREE.LineDashedMaterial({ color: CMP_COL[r.k], dashSize: 0.03, gapSize: 0.02, depthTest: false, depthWrite: false, transparent: true })); l.computeLineDistances(); l.renderOrder = 39; EYEL.add(l);
-    const sp = eyeLabel(`${r.name} ${L('눈', 'eyes')} ${cmi(r.eye.y)}cm`, hex); sp.position.copy(b).addScaledVector(d, 0.02 + i * 0.0); sp.position.y += 0.0; EYEL.add(sp); });
+    const sp = eyeLabel(`${r.name} ${L('눈', 'eyes')} ${mmi(r.eye.y)}${uSp()}mm`, hex); sp.position.copy(b).addScaledVector(d, 0.02 + i * 0.0); sp.position.y += 0.0; EYEL.add(sp); });
 }
 const cmpOff = (n) => { const sp = (S.cmpSpread || 0) / 100; return new V3(-1, 0, 0).applyQuaternion(human.quaternion).multiplyScalar(sp * (n + 1) * 0.72); }; // side by side: each person compared one step further to my right (0 = all on my spot)
 function cmpTick() { const on = cmpWant() && human.visible, k = effReach() >= 0.5 ? 1 : 0; CMP.ppl.forEach((q, n) => { const o = cmpOff(n); q.g.forEach((g, i) => { if (!g) return; g.visible = on && i === k; g.position.copy(human.position).add(o); }); }); EYEL.visible = on; if (on) eyeLabelsFit(); }
@@ -281,7 +281,7 @@ function reachBuild() {
 }
 function reachUI() { // the two person-panel rows: the reach shell, and the person to compare with
   if (!$('reachSeg')) return; segSet('reachSeg', 'reach', S.reachOn ? 'on' : 'off');
-  const r = S.reachInfo, h = $('reachHint'); if (h) h.textContent = S.reachOn && r && S.A ? L(`주황 반투명 막 · 손 닿는 높이 최고 ${cmi(r.top)}cm · 어깨 높이(${cmi(r.sh)}cm)에서 앞으로 ${cmi(r.fwd)}cm`, `Orange shell · hand reaches up to ${cmi(r.top)} cm · ${cmi(r.fwd)} cm forward at shoulder height (${cmi(r.sh)} cm)`) : L('주황 반투명 막: 허리를 숙이지 않고 손이 닿는 끝 (오른쪽 어깨 기준)', 'An orange shell: as far as the hand gets without bending (from the right shoulder)');
+  const r = S.reachInfo, h = $('reachHint'); if (h) h.textContent = S.reachOn && r && S.A ? L(`주황 반투명 막 · 손 닿는 높이 최고 ${mmi(r.top)}mm · 어깨 높이(${mmi(r.sh)}mm)에서 앞으로 ${mmi(r.fwd)}mm`, `Orange shell · hand reaches up to ${mmi(r.top)} mm · ${mmi(r.fwd)} mm forward at shoulder height (${mmi(r.sh)} mm)`) : L('주황 반투명 막: 허리를 숙이지 않고 손이 닿는 끝 (오른쪽 어깨 기준)', 'An orange shell: as far as the hand gets without bending (from the right shoulder)');
   const box = $('cmpChips'); if (!box) return; const list = cmpList(), keys = ORDER.filter((k) => k !== S.persona), sig = keys.join('|') + (S.lang || '');
   if (box.dataset.sig !== sig) { box.dataset.sig = sig; box.replaceChildren(...keys.map((k) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.cmp = k; b.className = 'cmpchip'; const dot = document.createElement('i'); dot.style.background = cmpHex(k); b.append(dot, document.createTextNode(pLabel(PERSONAS[k]))); return b; })); }
   for (const b of box.children) b.setAttribute('aria-pressed', String(list.includes(b.dataset.cmp)));

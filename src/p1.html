@@ -2000,7 +2000,7 @@ html[lang="en"] .seo-intro [lang="ko"] { display: none; }
               <label for="aiDesc" data-en="Make it from a product name or a description">판매 중인 제품 이름이나 설명으로 만들기</label>
               <input type="text" id="aiDesc" placeholder="예: 구글 홈 미니" data-en-ph="e.g. Google Home Mini" autocomplete="off">
               <label for="aiSpec" class="ai-sub"><span data-en="Sizes and specs">치수·스펙</span> <span class="muted" data-en="only what you know, else leave it empty">아는 것만 · 모르면 비워 두세요</span></label>
-              <textarea id="aiSpec" rows="2" placeholder="예: 지름 22cm, 높이 28.4cm — 검색 결과나 상세페이지 글을 그대로 붙여넣어도 돼요" data-en-ph="e.g. 22 cm across, 28.4 cm tall — paste search results or the product page as they are"></textarea>
+              <textarea id="aiSpec" rows="2" placeholder="예: 지름 220mm, 높이 284mm — 검색 결과나 상세페이지 글을 그대로 붙여넣어도 돼요" data-en-ph="e.g. 220 mm across, 284 mm tall — paste search results or the product page as they are"></textarea>
               <div class="ai-photo" id="aiPhotoRow" hidden>
                 <label class="file"><input type="file" id="aiPhoto" accept="image/*"><span data-en="Attach a photo">사진 첨부</span></label>
                 <img id="aiThumb" alt="첨부한 사진" data-en-alt="Attached photo" hidden>
@@ -2168,7 +2168,7 @@ html[lang="en"] .seo-intro [lang="ko"] { display: none; }
             <p class="hint" id="detHint"></p>
           </div>
           <div class="field" id="liftField" hidden>
-            <div class="label"><span data-en="Lift-up top">리프트업 상판</span> <span class="muted" data-en="rises 20 cm, comes 12 cm closer">20cm 올라오고 12cm 다가와요</span></div>
+            <div class="label"><span data-en="Lift-up top">리프트업 상판</span> <span class="muted" data-en="rises 200 mm, comes 120 mm closer">200mm 올라오고 120mm 다가와요</span></div>
             <div class="seg" id="liftSeg"><button type="button" data-lift="0" data-en="Lowered">내림</button><button type="button" data-lift="1" data-en="Lifted">올림</button></div>
           </div>
           <div class="field" id="placeField">
@@ -2202,7 +2202,7 @@ html[lang="en"] .seo-intro [lang="ko"] { display: none; }
               <p class="hint" id="kitHint"></p>
             </div>
             <div class="dimrow surfrow" id="backRow" hidden><label for="backD" data-en="Front / back">앞뒤 위치</label><input type="range" id="backD" min="-50" max="1000" step="10" aria-label="제품 앞뒤 위치 (−는 앞으로, +는 뒤로)" data-en-aria="Product front to back (− forward, + back)"><input type="number" id="backDn" aria-label="제품 앞뒤 위치 (mm)" data-en-aria="Front / back position (mm)" inputmode="decimal" min="-50" max="1000" step="1"></div>
-            <p class="hint" id="backHint" hidden data-en="mm from the usual place (5 cm in from the edge) · − forward, to flush with the edge · + back">평소 자리(가장자리에서 5cm 안)에서 mm · −는 앞으로(가장자리까지) · +는 뒤로</p>
+            <p class="hint" id="backHint" hidden data-en="mm from the usual place (50 mm in from the edge) · − forward, to flush with the edge · + back">평소 자리(가장자리에서 50mm 안)에서 mm · −는 앞으로(가장자리까지) · +는 뒤로</p>
             <div class="seg full" id="laySeg" hidden style="margin-top:8px"><button type="button" data-v="stand" data-en="Stood up">세워 두기</button><button type="button" data-v="flat" data-en="Laid flat">눕혀 두기</button></div>
             <div class="dimrow surfrow" id="wallRow" hidden><label for="wallD" data-en="From wall">벽과 거리</label><input type="range" id="wallD" min="200" max="3000" step="10"><input type="number" id="wallDn" aria-label="벽과 거리" data-en-aria="From wall" inputmode="decimal" min="200" max="3000" step="1"></div>
             <div class="dimrow surfrow" id="wallXRow" hidden><label for="wallX" data-en="Left / right">좌우 위치</label><input type="range" id="wallX" min="-1500" max="1500" step="10"><input type="number" id="wallXn" inputmode="decimal" min="-1500" max="1500" step="1"></div>

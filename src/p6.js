@@ -132,7 +132,7 @@ function scenParse(raw) {
   const act = /(올라가|올라서|올라타|타|앉|밀|누르|눌러|눌|쓰|써|사용|열|여|들|잡|걷|뛰|씻|눕|기대)[가-힣]*\s*$/.test(txt); // a verb at the end: the action is played once it is set
   const done = /[가-힣](면|때|며|고|서|요|다|기|니|면서)\s*$/.test(txt); // a finished sentence ("…올라가면"): set it without waiting for Enter
   raw = txt.replace(/키\s*(?:가\s*)?(?:큰|크고|크다|작은|작고|작다)|\b(?:tall|short)\b/ig, ' ');
-  const hm = txt.match(/(?:키\s*)?(\d{2,3}(?:\.\d)?)\s*(?:cm|센티|㎝)/i); if (hm) hcm = +hm[1];
+  const hm = txt.match(/(?:키\s*)?(\d{2,3}(?:\.\d)?)\s*(?:cm|센티|㎝)/i); if (hm && (+hm[1] >= 60 || /키/.test(hm[0]))) hcm = +hm[1]; /* a small one is the product's own size (a 28 cm pan), not a person's height */
   const JOSA = ['에서는', '에서', '으로', '에게', '한테', '이랑', '랑', '하고', '께서', '가', '이', '는', '은', '을', '를', '에', '의', '로', '와', '과', '도'], vars = (n) => [n, ...JOSA.filter((j) => n.endsWith(j) && n.length > j.length).map((j) => n.slice(0, -j.length))];
   for (let w of raw.replace(/(?:키\s*)?\d{2,3}(?:\.\d)?\s*(?:cm|센티|㎝)/ig, ' ').split(/[\s,.·]+/).filter(Boolean)) {
     const V = vars(scNorm(w)); let hit = false;
@@ -172,7 +172,7 @@ const SC_EX = [['칫솔', 'Toothbrush'], ['어린이가 런닝머신에 올라�
 function scenExBuild() { const ex = $('scenEx'); if (!ex) return; const c = ex.querySelector('.scenchips'); c.innerHTML = ''; for (const [ko, en] of SC_EX) { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = L(ko, en); b.addEventListener('click', () => { $('presetQ').value = L(ko, en); presetSearch(); const sc = scenParse($('presetQ').value); if (sc && sc.ready) scenApply(sc); }); c.append(b); } }
 function presetSearch() {
   const sc = scenParse($('presetQ').value); scenShow(sc);
-  const q = (sc && sc.rest != null ? sc.rest : $('presetQ').value).trim().toLowerCase().replace(/\s+/g, ''), norm = (t) => String(t || '').toLowerCase().replace(/\s+/g, '');
+  const q = (sc && sc.rest != null ? sc.rest : $('presetQ').value).trim().toLowerCase().replace(/[\s()]+/g, '').replace(/(\d+(?:\.\d+)?)(?:cm|센티|㎝)/g, (_, n) => `${Math.round(n * 10)}mm`), norm = (t) => String(t || '').toLowerCase().replace(/[\s()]+/g, '');
   let hits = 0;
   for (const g of $('presetChips').querySelectorAll('.pgroup')) {
     let n = 0; const gn = PRESET_GROUPS[+g.dataset.pg][0], inGroup = !!q && gn.some((t) => norm(t).includes(q)); // the category's own name: everything in it
@@ -787,10 +787,10 @@ function reviewPrompt() {
   const A = S.A, E = S.E, P = dims(), p = PERSONAS[S.persona];
   return [
     '너는 인간공학을 잘 아는 산업디자인 선배야. 아래 사람이 아래 제품을 쓰는 상황을 보고, 크기·높이·위치를 어떻게 바꾸면 더 편해질지 제안해.',
-    `사람: ${p.label}, 키 ${fmtH(S.height)}cm, 몸무게 ${Math.round(weightKg())}kg${A.seated ? (A.chair === 'wheel' ? ', 휠체어에 앉은 자세' : `, ${A.chair === 'prop' ? PROPS[A.prop].ko : '제품'}에 앉은 자세(좌면 ${cmi(A.seatTop)}cm)`) : ''}`,
-    `인체 치수(키 비례 추정): 눈높이 ${cmi(E.land.eyeY)}cm, 어깨 ${cmi(E.land.shY)}cm, 팔꿈치 ${cmi(E.land.elY)}cm, 손 길이 ${cm1(A.hand)}cm, 한 뼘 ${cm1(A.span)}cm`,
+    `사람: ${p.label}, 키 ${fmtH(S.height)}cm, 몸무게 ${Math.round(weightKg())}kg${A.seated ? (A.chair === 'wheel' ? ', 휠체어에 앉은 자세' : `, ${A.chair === 'prop' ? PROPS[A.prop].ko : '제품'}에 앉은 자세(좌면 ${mmi(A.seatTop)}mm)`) : ''}`,
+    `인체 치수(키 비례 추정): 눈높이 ${mmi(E.land.eyeY)}mm, 어깨 ${mmi(E.land.shY)}mm, 팔꿈치 ${mmi(E.land.elY)}mm, 손 길이 ${mmi(A.hand)}mm, 한 뼘 ${mmi(A.span)}mm`,
     `제품: ${prodName()}${furn() ? ` (가구: ${furn()})` : ''}, ${({ cyl: '원통', sphere: '구', cup: '컵', ring: '반지', desk: '상판 가구', chair: '앉는 가구', laptop: '노트북', headphone: '헤드폰(머리에 착용)', earbud: '이어폰(귀에 착용)', cone: '원뿔', parts: `부품 조립 목업(${(S.parts || []).map((p) => p.n).join('·')})` })[S.shape] || '박스'}, 폭 ${mmi(P.W)} × 깊이 ${mmi(P.D)} × 높이 ${mmi(P.H)} mm`,
-    S.place === 'head' ? '착용: 머리·귀에 씀' : `놓는 곳: ${placeLabel(S.place)}${S.place === 'hand' ? '에 들고 사용' : ` (윗면 높이 ${cmi(SURF[S.place])}cm)`}`,
+    S.place === 'head' ? '착용: 머리·귀에 씀' : `놓는 곳: ${placeLabel(S.place)}${S.place === 'hand' ? '에 들고 사용' : ` (윗면 높이 ${mmi(SURF[S.place])}mm)`}`,
     carried() || isFurniture() ? '' : `조작부: ${S.face === 'top' ? '윗면' : `앞면, 제품 밑면에서 ${mmi(ctrlM())}mm`}, 동작: ${cupOnTray() ? '받침에 둔 컵에 받기' : cupInHand() ? '컵을 들고 받기' : '누르기'}`,
     `배치: ${carried() ? (S.place === 'hand' ? '손에 들고 봄' : '머리에 쓰고 있음') : atDesk() ? (S.mode === 'use' ? '컴퓨터 책상에 앉아 모니터 오른쪽에 놓인 제품에 손을 뻗음' : '컴퓨터 책상에 앉아 타이핑 중, 제품은 24인치 모니터 오른쪽에 놓여 있음') : S.mode === 'use' ? (A.seated ? '제품 앞에 앉아서 사용' : '제품 앞에 서서 사용') : '제품 옆에 나란히 서 있음'}`,
     `자동 확인 결과: ${E.checks.map((c) => `${c.k}: ${c.v}`).join(' / ')}`,
