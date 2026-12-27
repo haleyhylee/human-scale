@@ -388,7 +388,7 @@ function petfountGeo(group, W, D, H) {
   const own = meshIn(group), M = gMats(), cz = -D / 2, k = Math.max(0, Math.min(1, (S.rr ?? 60) / 100)), water = new THREE.MeshPhysicalMaterial({ color: 0x9cc9e4, roughness: 0.05, transmission: 0.6, transparent: true, opacity: 0.75, thickness: 0.01 });
   const rrs = (hw, hd, rr) => { rr = Math.max(0.0005, Math.min(rr, hw - 0.0002, hd - 0.0002)); const sh = new THREE.Shape(); sh.moveTo(-hw + rr, -hd); sh.lineTo(hw - rr, -hd); sh.absarc(hw - rr, -hd + rr, rr, -Math.PI / 2, 0); sh.lineTo(hw, hd - rr); sh.absarc(hw - rr, hd - rr, rr, 0, Math.PI / 2); sh.lineTo(-hw + rr, hd); sh.absarc(-hw + rr, hd - rr, rr, Math.PI / 2, Math.PI); sh.lineTo(-hw, -hd + rr); sh.absarc(-hw + rr, -hd + rr, rr, Math.PI, Math.PI * 1.5); return sh; };
   const slab = (hw, hd, rr, y0, h, m, bv = 0) => { const g = new THREE.ExtrudeGeometry(rrs(hw - bv, hd - bv, rr - bv), { depth: Math.max(0.0005, h - 2 * bv), bevelEnabled: bv > 0, bevelThickness: bv, bevelSize: bv, bevelSegments: 3, curveSegments: 24 }); g.rotateX(-Math.PI / 2); g.translate(0, y0 + bv, cz); return own(g, m); };
-  const R = Math.min(W, D) / 2 * k; // one corner radius from the R slider for the body, the dish and the water in it: square at 0, round at 100 when W = D
+  rrNote(1e9, 0, (q) => Math.min(W, D) / 2 * Math.min(1, q)); const R = Math.min(W, D) / 2 * k; // one corner radius from the R slider for the body, the dish and the water in it: square at 0, round at 100 when W = D
   slab(W / 2, D / 2, R, 0, H - 0.01, mats.foam, 0.008); // the body
   slab(W / 2 - 0.015, D / 2 - 0.015, R - 0.015, H - 0.012, 0.012, M.white); // the dish set into its top
   slab(W / 2 - 0.021, D / 2 - 0.021, R - 0.021, H - 0.0025, 0.002, water); // the water standing in it, the same shape

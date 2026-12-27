@@ -10,12 +10,17 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 /* every rounded box goes through the corner-radius slider (S.rr, % of each model's own radius): 0 sharp, 100 as modelled */
 let OWN_R = false; // a product with its corner R given in mm (a card, a cube): that R is drawn as it is, not at the slider's per cent
 const rrK = () => (OWN_R ? 1 : (typeof S === 'object' && S.rr != null ? S.rr : 60) / 100);
-class RoundedBoxGeometry extends RBG0 { constructor(w = 1, h = 1, d = 1, seg = 2, r = 0.1) { const k = rrK(); super(w, h, d, k > 0.02 ? seg : 1, Math.min(r * k, Math.min(w, h, d) / 2 - 1e-6)); } }
+/* the product's corner R in mm: while a product is built, each rounded shape tells its size and how its radius follows the slider; the one with the largest face is the product's own, and its radius is what the row shows and sets (S.rr stays the per cent it is stored as) */
+let RRM = null, RRBIG = 0, RR_ON = false;
+const rrNote = (area, big, f) => { if (!RR_ON || S.source !== 'box' || big > RRBIG || (RRM && RRM.area >= area)) return; RRM = { area, f }; };
+const rrMm = (p = S.rr ?? 60) => (RRM ? RRM.f(p / 100) * 1000 : null);
+const rrOf = (mm) => { if (!RRM) return 60; let a = 0, b = 150; if (mm >= rrMm(150) - 1e-4) { while (b - a > 0.01) { const m = (a + b) / 2; if (rrMm(m) >= rrMm(150) - 1e-4) b = m; else a = m; } return Math.round(b * 100) / 100; } for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (rrMm(m) < mm) a = m; else b = m; } return Math.round((a + b) * 50) / 100; }; // the per cent that gives this many mm
+class RoundedBoxGeometry extends RBG0 { constructor(w = 1, h = 1, d = 1, seg = 2, r = 0.1) { const k = rrK(); { const m = [w, h, d].sort((a, b) => b - a), top = m[2] / 2 - 1e-6; rrNote(m[0] * m[1], m[0], (q) => Math.min(r * q, top)); } super(w, h, d, k > 0.02 ? seg : 1, Math.min(r * k, Math.min(w, h, d) / 2 - 1e-6)); } }
 /* the plain boxes of box-shaped products follow the corner slider too: a fine broken edge as they come, sharp at 0, up to nearly half round at the end; the rest stay plain boxes */
 const BOXR = new Set(['shelf', 'window', 'door', 'adoor', 'frame', 'locker', 'dishwasher', 'wardrobe', 'vanity', 'sink', 'rboxS', 'rboxM', 'rboxL', 'dispA', 'dispC', 'dispW', 'showOD', 'showGD', 'vitS', 'vitM', 'showerbooth', 'checkout', 'p3dC', 'conveyor', 'scr60', 'scr80', 'scr100', 'scr120', 'scr150', 'scrCin', 'scrImax', 'calWall', 'aboard', 'pingpong', 'chip', 'signP', 'phonebooth', 'proftS', 'proftM', 'proftL']);
 const BoxG = function (w = 1, h = 1, d = 1, ...seg) { const m = Math.min(w, h, d);
   if (seg.length || m < 0.005 || typeof BUILD_P === 'undefined' || !BUILD_P || S.source !== 'box' || !BOXR.has(S.pkey)) return new THREE.BoxGeometry(w, h, d, ...seg);
-  const k = (S.rr ?? 60) / 100, a = Math.min(0.0025, 0.08 * m), top = Math.min(0.03, 0.45 * m), r = k <= 0.6 ? a * k / 0.6 : a + (top - a) * (k - 0.6) / 0.9; return k > 0.02 ? new RBG0(w, h, d, k > 0.6 ? 4 : 2, r) : new THREE.BoxGeometry(w, h, d); };
+  const k = (S.rr ?? 60) / 100, a = Math.min(0.0025, 0.08 * m), top = Math.min(0.03, 0.45 * m), f = (q) => (q <= 0.6 ? a * q / 0.6 : a + (top - a) * (q - 0.6) / 0.9), r = f(k); { const x = Math.max(w, h, d); rrNote(w * h * d / m, x, f); } return k > 0.02 ? new RBG0(w, h, d, k > 0.6 ? 4 : 2, r) : new THREE.BoxGeometry(w, h, d); };
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 
 const V3 = THREE.Vector3;

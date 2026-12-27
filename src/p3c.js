@@ -537,6 +537,7 @@ const doorLeaf = () => { const j = (+dv('jamb') || 0) / 1000 * S.scale, W = dims
 DETAIL.paper = [{ k: 'orient', ko: '방향', en: 'Orientation', opts: [['v', '세로', 'Portrait'], ['h', '가로', 'Landscape']], def: 'v', apply: true }, DR('corner', '귀도리 (모서리 R)', 'Corner radius', 0, 30, 0, 0.5)]; // paper and cards: their corners rounded off
 DETAIL.card = [{ k: 'orient', ko: '방향', en: 'Orientation', opts: [['h', '가로', 'Landscape'], ['v', '세로', 'Portrait']], def: 'h', apply: true }, DR('corner', '귀도리 (모서리 R)', 'Corner radius', 0, 10, 0, 0.5)]; // a business card, either way up
 const cardLike = () => S.source === 'box' && (S.pkey === 'card' || S.pkey === 'photocard' || (S.look === 'media' && ['cd', 'mini'].includes(S.style))); // pinched up to look at, the way a business card is shown
+DETAIL.instphoto = [DR('corner', '귀도리 (모서리 R)', 'Corner radius', 0, 10, 0, 0.5)]; // an instant print: its card's corners rounded
 DETAIL.photocard = [{ k: 'orient', ko: '방향', en: 'Orientation', opts: [['v', '세로', 'Portrait'], ['h', '가로', 'Landscape']], def: 'v', apply: true }, DR('corner', '귀도리 (모서리 R)', 'Corner radius', 0, 10, 3, 0.5),
   { k: 'coat', ko: '홀로그램 필름', en: 'Hologram film', opts: [['none', '없음', 'None'], ['holo', '홀로그램', 'Holographic']], def: 'none' }];
 DETAIL.trophy = [{ k: 'tbase', ko: '받침', en: 'Base', opts: [['on', '받침 있음', 'With base'], ['off', '받침 없음', 'No base']], def: 'on' }, { ...MAT_ROW, def: 'anod' }, { ...ANOD_ROW, def: 15 }]; // glossy metal by default: anodized, 15% matte
@@ -1581,6 +1582,7 @@ function ringGeo(group, bw, bt, stone, size) {
 /* the ring is drawn on the mannequin's finger: scale it so a ring that fits this person sits exactly on the drawn finger */
 const ringScale = () => (S.A.hd.fingers[2].r[0] * 0.941) / (fingerCirc(S.A, PERSONAS[S.persona]) / 1000 / (2 * Math.PI));
 function roundRect(w, h, r) {
+  { const r0 = r; rrNote(w * h, Math.max(w, h), (q) => Math.min(r0 * q, w / 2, h / 2)); }
   r = Math.min(r * rrK(), w / 2, h / 2);
   const s = new THREE.Shape(), x0 = -w / 2;
   if (OWN_R && r > 0) { const q = Math.PI / 2; s.moveTo(x0 + r, 0); s.absarc(x0 + w - r, r, r, -q, 0); s.absarc(x0 + w - r, h - r, r, 0, q); s.absarc(x0 + r, h - r, r, q, 2 * q); s.absarc(x0 + r, r, r, 2 * q, 3 * q); return s; } // a true arc of the R given
@@ -3009,7 +3011,7 @@ function buildProduct() {
   holder.userData = {};
   applyTheme(); // a white-by-default product (a ceramic, a t-shirt) takes its white, or back to orange
   const W = S.w / 1000, D = (roundBase() ? S.w : S.d) / 1000, Hh = S.h / 1000;
-  BUILD_P = true; SCR_SIZE = []; OWN_R = S.source === 'box' && detSpec().some((x) => (x.k === 'rad' || x.k === 'corner') && (!x.show || x.show()));
+  RRM = null; RRBIG = Math.max(W, D, Hh) * 1.3; RR_ON = true; BUILD_P = true; SCR_SIZE = []; OWN_R = S.source === 'box' && detSpec().some((x) => (x.k === 'rad' || x.k === 'corner') && (!x.show || x.show()));
   if (S.source === 'model' && modelInner) holder.add(modelInner);
   else if (isFurniture()) {
     DET_ON = true;
@@ -3165,7 +3167,7 @@ function buildProduct() {
       let best = null, bv = 0; for (const [m, v] of vol) if (v > bv) { bv = v; best = m; }
       if (best) holder.traverse((o) => { if (o.isMesh && o.material === best && !o.userData.keepCol) o.material = pm; }); } }
   if (cmpG) for (const g of cmpG) holder.add(g);
-  BUILD_P = false;
+  BUILD_P = RR_ON = false;
   matImgTile();
   if (finLite() && isElec() && dv('fin') === 'gloss') { const gl = (m) => { if (!m || !m.isMeshStandardMaterial || m.transparent || m.opacity < 1) return m; const c = m.clone(); c.roughness = Math.min(c.roughness, 0.18); if (c.isMeshPhysicalMaterial) { c.clearcoat = Math.max(c.clearcoat || 0, 0.6); c.clearcoatRoughness = 0.15; } c.envMap = c.envMap || mats.metal.envMap; c.envMapIntensity = Math.max(c.envMapIntensity || 0, 0.5); return c; }; holder.traverse((o) => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(gl) : gl(o.material); }); } // a gloss coat over the whole thing: lacquer, varnish or a glossy film
   { const f = isElec() && dv('fin'), fc = mats.foam.color, same = (m) => m && m !== mats.foam && m.color && m.color.equals(fc) && !m.map; // parts made in the product color as materials of their own

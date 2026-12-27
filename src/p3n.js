@@ -584,7 +584,7 @@ function airfryBGeo(group, W, D, H) {
   const own = meshIn(group), M = gMats(), cz = -D * 0.55, R = Math.min(W, D * 0.9) / 2, bh = H * 0.52, open = dv('basket') === 'open';
   const prof = [new THREE.Vector2(R * 0.82, 0), new THREE.Vector2(R * 0.97, H * 0.12), new THREE.Vector2(R, H * 0.45), new THREE.Vector2(R * 0.95, H * 0.8), new THREE.Vector2(R * 0.82, H * 0.95), new THREE.Vector2(R * 0.7, H), new THREE.Vector2(0, H)];
   prof.splice(0, prof.length, ...new THREE.SplineCurve(prof.slice(0, 5)).getPoints(28), ...new THREE.QuadraticBezierCurve(prof[4], new THREE.Vector2(R * 0.78, H), prof[5]).getPoints(8).slice(1), prof[6]); // one smooth swell, not flats
-  const rk = clamp(0.62 * (S.rr ?? 60) / 60, 0.06, 1); // the corner slider shapes the shell itself: 0 a square box, 60 as modelled, 100 and up a round drum
+  const rk = clamp(0.62 * (S.rr ?? 60) / 60, 0.06, 1); rrNote(1e9, 0, (q) => R * clamp(0.62 * q / 0.6, 0.06, 1)); // the corner slider shapes the shell itself: 0 a square box, 60 as modelled, 100 and up a round drum
   const body = rsqLathe(prof, rk, 16).scale(1, 1, (D * 0.8) / (2 * R)).translate(0, 0, cz); own(body, mats.foam); // the shell: a rounded square swelling at the middle
   for (let i = 1; i < 6; i++) own(new THREE.TorusGeometry(R * 0.66 * (i / 6), 0.0009, 4, 48).rotateX(Math.PI / 2).scale(1, 1, (D * 0.8) / (2 * R)).translate(0, H + 0.0006, cz), mats.trim); // the lid's fine rings
   const fz = cz + (D * 0.8) / 2 * 0.98, cw = W * 0.32, ch = H * 0.36, cy = bh + ch / 2 + 0.01; // the control column standing off the front
@@ -883,7 +883,8 @@ function dslrGeo(group, W, D, H) {
 const instPic = (() => { let m = null; return () => { if (m) return m; const c = document.createElement('canvas'); c.width = 256; c.height = 256; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#cfdbe3'); gr.addColorStop(1, '#e9e4dc'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return (m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.35 })); }; })(); // a blank print, a soft sky tone, until an image is put in (the panel's image field)
 function instphotoGeo(group, W, D, H) {
   const own = meshIn(group), t = Math.max(0.0008, D), side = W * 0.075, top = H * 0.075, bot = H * 0.2, iw = W - 2 * side, ih = H - top - bot, white = mats.foam; // the card: white (its own color) until a color or a finish is picked
-  own(new RoundedBoxGeometry(W, H, t, 2, Math.min(t / 2, 0.0004)).translate(0, H / 2, -t / 2), white); // the card
+  const cr = Math.min((+dv('corner') || 0) / 1000, bot - 0.0005, Math.min(W, H) / 2); // the corners of the card, in mm
+  own(cr > 0 ? new THREE.ExtrudeGeometry(roundRect(W, H, cr), { depth: t, bevelEnabled: false, curveSegments: 12 }).translate(0, 0, -t) : new RoundedBoxGeometry(W, H, t, 2, Math.min(t / 2, 0.0004)).translate(0, H / 2, -t / 2), white); // the card
   own(new THREE.PlaneGeometry(iw, ih).translate(0, bot + ih / 2, 0.00005), userImgMat('photo', iw, ih) || instPic()); // the picture: your image, or a blank print
 }
 /* a blender: a motor base with a dial and keys, a tall clear jar with a handle and measure lines, blades at its foot, a lid with a cap, fruit in it */

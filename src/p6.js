@@ -259,8 +259,8 @@ $('ringIn').addEventListener('input', (e) => { S.ringSize = +e.target.value; ref
 const rDet0 = () => (PRESETS[S.pkey] && PRESETS[S.pkey].det) || {}; // the corner as the product comes
 function rMoved() { return (S.rr != null && S.rr !== 60) || R_KEYS.some((k) => S.det && S.det[k] != null && String(S.det[k]) !== String(rDet0()[k] ?? (detSpec().find((x) => x.k === k) || {}).def)); }
 function rReset() { delete S.rr; for (const k of R_KEYS) if (S.det) { if (rDet0()[k] != null) S.det[k] = rDet0()[k]; else delete S.det[k]; } }
-$('rrIn').addEventListener('input', (e) => { S.rr = +e.target.value; refresh({ rebuild: true }); });
-$('rrN').addEventListener('change', (e) => { if (e.target.value !== '') { S.rr = clamp(Math.round(+e.target.value / 5) * 5, 0, 150); refresh({ rebuild: true }); } });
+$('rrIn').addEventListener('input', (e) => { S.rr = rrOf(+e.target.value); refresh({ rebuild: true }); });
+$('rrN').addEventListener('change', (e) => { if (e.target.value !== '') { S.rr = rrOf(clamp(+e.target.value, 0, rrMm(150) || 0)); refresh({ rebuild: true }); } });
 $('gOpIn').addEventListener('input', (e) => { S.gOp = +e.target.value; refresh({ rebuild: true }); });
 $('gFrIn').addEventListener('input', (e) => { S.gFr = +e.target.value; refresh({ rebuild: true }); });
 for (const [n, k] of [['gOpN', 'gOp'], ['gFrN', 'gFr']]) $(n).addEventListener('change', (e) => { if (e.target.value !== '') { S[k] = clamp(Math.round(+e.target.value), 0, 100); refresh({ rebuild: true }); } });

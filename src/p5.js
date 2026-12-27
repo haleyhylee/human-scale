@@ -423,7 +423,7 @@ function syncUI() {
     $('pW').disabled = $('rW').disabled = $('pH').disabled = $('rH').disabled = S.source === 'box' && (S.shape === 'glasses' || S.shape === 'sunglasses'); // eyewear: set the lenses in 세부 치수
     $('ringRow').hidden = !ring;
     { const g = !!S._hasGlass, go = S.gOp ?? 30, gf = S.gFr ?? 30; $('glassField').hidden = !g; if (g) { for (const [a, v] of [['gOpIn', go], ['gOpN', go], ['gFrIn', gf], ['gFrN', gf]]) if (document.activeElement !== $(a)) $(a).value = v; } panelVis(); }
-    for (const a of ['rrIn', 'rrN']) if (document.activeElement !== $(a)) $(a).value = S.rr ?? 60;
+    rrSync();
     if (ring) { $('ringIn').value = S.ringSize; $('ringOut').textContent = L(`${S.ringSize}호 · 안지름 ${ringD(S.ringSize).toFixed(1)}mm`, `size ${S.ringSize} · ${ringD(S.ringSize).toFixed(1)} mm inside`); }
     $('dimStep').textContent = ring ? L('반지는 0.1mm 단위 · 보석 0이면 민반지', 'Rings use 0.1 mm steps · stone 0 means a plain band') : L(`슬라이더 ${dimR.min}~${dimR.max}mm · ${dimR.step}mm 단위 · 숫자 칸은 1mm 단위로 입력`, `Slider ${dimR.min}–${dimR.max} mm in ${dimR.step} mm steps · type exact mm in the boxes`);
     { const V = sizeUnit() || S; $('dimReset').disabled = !S.base || (V.w === S.base.w && V.d === S.base.d && V.h === S.base.h && !rMoved()); }
@@ -1136,7 +1136,7 @@ function firstPerson(pose) {
 
 /* ---------- labels, guide lines, scale bar ---------- */
 /* the product's W, D and H drawn on it as dimension lines, each with a handle at its end: drag the handle and the size follows (through the size sliders, so their limits hold) */
-const DD = { drag: null, tip: '' };
+const DD = { drag: null, tip: '', spot: {} };
 function ownBox(o, inv) { // the bounds of an object in its own turned frame (inv: world to that frame), what is drawn only: hidden spouts and markers left out
   const b = new THREE.Box3(), t = new THREE.Box3(), m = new THREE.Matrix4(); o.updateWorldMatrix(true, true);
   o.traverseVisible((q) => { if (!q.geometry) return; if (q.isInstancedMesh) { if (!q.boundingBox) q.computeBoundingBox(); t.copy(q.boundingBox); } else { if (!q.geometry.boundingBox) q.geometry.computeBoundingBox(); t.copy(q.geometry.boundingBox); } if (!t.isEmpty()) b.union(t.applyMatrix4(m.multiplyMatrices(inv, q.matrixWorld))); });
@@ -1152,7 +1152,7 @@ function dimFit(b, inv) {
   }
   return swap;
 }
-function dimDrag(proj0, w, h) {
+function dimDrag(proj0, w, h, placed = [], safe = null) { // placed: the boxes already taken on screen; the numbers keep clear of them and add their own, so the tags keep clear of the numbers
   const svg = $('dimDrag');
   const on = S.guides && S.view !== 'first' && S.source === 'box' && !sizeUnit() && product.visible && !meas.on && !(typeof ONE !== 'undefined' && ONE.on) && !['ballfield', 'pitch', 'track', 'rink'].includes(S.look);
   if (!on) { if (svg.childNodes.length) svg.replaceChildren(); svg.classList.remove('on-w', 'on-d', 'on-h'); return; }
@@ -1177,7 +1177,12 @@ function dimDrag(proj0, w, h) {
     for (let i = 0; i < 2; i++) { const e = proj(ex[i]), p = i ? q : a; if (e.ok) out += `<line class="ext" x1="${f1(e.x)}" y1="${f1(e.y)}" x2="${f1(p.x)}" y2="${f1(p.y)}"/>`; }
     out += `<line class="${k}" x1="${f1(a.x)}" y1="${f1(a.y)}" x2="${f1(q.x)}" y2="${f1(q.y)}"/><line class="${k}" x1="${f1(a.x - nx * t)}" y1="${f1(a.y - ny * t)}" x2="${f1(a.x + nx * t)}" y2="${f1(a.y + ny * t)}"/>`;
     const mm = Math.round(S[k] * (S.scale || 1)), mid = { x: (a.x + q.x) / 2, y: (a.y + q.y) / 2 }, pc = proj(c), sgn = (mid.x - pc.x) * nx + (mid.y - pc.y) * ny >= 0 ? 1 : -1; // the number on the line's outer side
-    out += `<text class="${k}" x="${f1(mid.x + nx * sgn * 12)}" y="${f1(mid.y + ny * sgn * 12)}" text-anchor="middle" dominant-baseline="middle">${fmt(mm)}</text>`;
+    const tx = fmt(mm), tw2 = tx.length * 3.4 + 2, spots = [[0.5, sgn], [0.35, sgn], [0.65, sgn], [0.2, sgn], [0.8, sgn], [0.5, -sgn], [0.35, -sgn], [0.65, -sgn], [0.5, sgn, 26], [0.5, -sgn, 26]]; // the number: at its line's middle, or along it, or on its other side, wherever nothing is in the way
+    const boxAt = ([u, sd, far]) => { const e = far || 7 + Math.abs(nx) * (tw2 - 2) * 0.9 * Math.min(1, Math.abs(nx) * 1.4) + Math.abs(ny) * 5, x = a.x + dx * u + nx * sd * e, y = a.y + dy * u + ny * sd * e; return { x, y, x0: x - tw2, x1: x + tw2, y0: y - 7, y1: y + 7 }; };
+    const cost = (r) => placed.filter((p) => r.x0 < p.x1 + 3 && r.x1 > p.x0 - 3 && r.y0 < p.y1 + 2 && r.y1 > p.y0 - 2).length * 8 + (r.x0 < 4 || r.x1 > w - 4 || (safe && (r.y0 < safe.y0 || r.y1 > safe.y1 + 4)) ? 5 : 0);
+    const was = DD.spot[k], order = was ? [was, ...Array(spots.length).keys()] : [...spots.keys()]; let nb = null, nc = 1e9; for (const i of order) { const r = boxAt(spots[i]), c = cost(r); if (c < nc) { nc = c; nb = r; DD.spot[k] = i; } if (!c) break; }
+    placed.push(nb);
+    out += `<text class="${k}" x="${f1(nb.x)}" y="${f1(nb.y)}" text-anchor="middle" dominant-baseline="middle">${fmt(mm)}</text>`;
     if (el && !el.disabled) out += `<circle class="hit" data-k="${k}" cx="${f1(q.x)}" cy="${f1(q.y)}" r="14"/><circle class="hd${DD.drag && DD.drag.k === k ? ' act' : ''}" data-k="${k}" cx="${f1(q.x)}" cy="${f1(q.y)}" r="4"/>`;
     else out += `<line class="${k}" x1="${f1(q.x - nx * t)}" y1="${f1(q.y - ny * t)}" x2="${f1(q.x + nx * t)}" y2="${f1(q.y + ny * t)}"/>`;
     if (DD.drag && DD.drag.k === k) { DD.drag.ax = a; DD.drag.qx = q; if (DD.tip) { const tw = DD.tip.length * 7 + 12; out += `<rect class="tipbg" x="${f1(q.x + 12)}" y="${f1(q.y - 24)}" width="${tw}" height="18" rx="4"/><text class="tip" x="${f1(q.x + 18)}" y="${f1(q.y - 15)}" dominant-baseline="middle">${DD.tip}</text>`; } }
@@ -1211,7 +1216,7 @@ function updateOverlay(pose) {
   const P = dims(), A = S.A;
   // labels stand off what they name, outside the product (and the hand holding it), each joined to its point by a thin line
   const ins = overlayInsets(), safe = { x0: 6, y0: ins.top - (S.guides ? 22 : 0), x1: w - 62, y1: h - ins.bot - 4 }, placed = [], leaders = [];
-  { const sr = stage.getBoundingClientRect(); for (const id of ['btnInfo', 'btnFull']) { const e = $(id); if (!e || !e.offsetParent) continue; const b = e.getBoundingClientRect(); if (b.width) placed.push({ x0: b.left - sr.left, y0: b.top - sr.top, x1: b.right - sr.left, y1: b.bottom - sr.top }); } } // the corner buttons: no tag over them
+  { const sr = stage.getBoundingClientRect(); for (const id of ['btnInfo', 'btnFull', 'btnPlay', 'btnTurn', 'viewReset', 'zoomIn', 'zoomOut']) { const e = $(id); if (!e || !e.offsetParent) continue; const b = e.getBoundingClientRect(); if (b.width) placed.push({ x0: b.left - sr.left, y0: b.top - sr.top, x1: b.right - sr.left, y1: b.bottom - sr.top }); } } // the corner buttons: no tag over them
   const scrBox = (b) => { if (!b || b.isEmpty()) return null; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, n = 0; for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) { const q = new V3(x, y, z).project(cam); if (q.z > 1 || q.z < -1) continue; n++; const sx = ((q.x + 1) / 2) * w, sy = ((1 - q.y) / 2) * h; x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy); } return n ? { x0, y0, x1, y1 } : null; };
   const uni = (a, b) => (!a ? b : !b ? a : { x0: Math.min(a.x0, b.x0), y0: Math.min(a.y0, b.y0), x1: Math.max(a.x1, b.x1), y1: Math.max(a.y1, b.y1) });
   const held = S.place === 'hand' && S.view !== 'first';
@@ -1241,6 +1246,7 @@ function updateOverlay(pose) {
   }
   if (lines) { const sr = stage.getBoundingClientRect(); for (const id of ['g-eye', 'g-sh', 'g-el', 'g-seat', 'g-foot', 'g-tg']) { const t = $(id); if (t.hidden || !t.firstChild || !t.firstChild.getBoundingClientRect) continue; const b = t.firstChild.getBoundingClientRect(); if (b.width) placed.push({ x0: b.left - sr.left, y0: b.top - sr.top, x1: b.right - sr.left, y1: b.bottom - sr.top }); } } // the guide lines' own words: tags keep off them
   if (EYEL.visible && S.view !== 'first') for (const q of EYEL.children) { if (!q.isSprite || !q.userData.h) continue; const m = proj(q.position), px = w < 500 ? 16 : 18, wd = px * q.userData.ar, x0 = m.x - q.center.x * wd; if (m.ok) placed.push({ x0, y0: m.y - px / 2, x1: x0 + wd, y1: m.y + px / 2 }); } // the eye heights of the people compared: tags keep off them too
+  dimDrag(proj, w, h, placed, safe); // the size lines first: the tags find their places round the numbers
   const callout = (el, v, show, prefs, avoid, segs = [], cls = '', lift = 0) => { // prefs: which sides to try, in order; avoid: the screen box to keep clear of
     if (!show) { el.hidden = true; return; }
     const a = proj(v); if (!a.ok) { el.hidden = true; return; }
@@ -1258,7 +1264,12 @@ function updateOverlay(pose) {
     const order2 = spots.map((_, i) => i); if (prev != null && prev < spots.length) order2.unshift(...order2.splice(prev, 1));
     let bi = -1;
     for (const i of order2) { const c = score(spots[i]); if (!best || c.bad < best.bad) { best = c; bi = i; } if (!c.bad) break; }
+    const far = (r) => Math.hypot(clamp(a.x, r.x0, r.x1) - a.x, clamp(a.y, r.y0, r.y1) - a.y); // how long the leader would be
     if (best.bad >= 8) for (const q of placed.slice()) for (const sp of [[q.x1 + 8, q.y0], [q.x0 - 8 - tw, q.y0], [q.x0, q.y1 + 6], [q.x1 - tw, q.y1 + 6], [q.x0, q.y0 - th - 6]]) { const c = score(sp); if (c.bad < best.bad) { best = c; bi = -1; } } // over another tag still: beside it instead
+    if (best.bad >= 8 || far(best.r) > Math.min(w, h) * 0.42) { // no usual place is clear, or only one far off: the nearest free place on the whole view, kept while it stays about as good
+      const cost = (c) => c.bad + far(c.r) / 40, od = el._free; let bc = cost(best); if (od) { const c = score([a.x + od[0], a.y + od[1]]), k = cost(c) - 1; if (k < bc) { bc = k; best = c; bi = -1; } }
+      for (let y = safe.y0; y <= safe.y1 - th; y += 10) for (let x = safe.x0; x <= safe.x1 - tw; x += 14) { const c = score([x, y]), k = cost(c); if (k < bc) { bc = k; best = c; bi = -1; } }
+      el._free = [best.r.x0 - a.x, best.r.y0 - a.y]; } else el._free = null;
     el._spot = bi >= 0 ? bi : null;
     const r = best.r; placed.push(r);
     el.style.transform = `translate(${r.x0.toFixed(1)}px, ${r.y0.toFixed(1)}px)`;
@@ -1295,7 +1306,6 @@ function updateOverlay(pose) {
   const shs = [0, 1].map((i) => R.arms[i].sh.getWorldPosition(new V3()).add(new V3(0, R.arms[i].sh.scale.y * 0.8, 0))), shx = shs.map((v) => proj(v).x), px = prodR ? (prodR.x0 + prodR.x1) / 2 : w / 2;
   const dfar = Math.abs(shx[0] - px) - Math.abs(shx[1] - px), far = Math.abs(dfar) < 24 && updateOverlay._far != null ? updateOverlay._far : dfar > 0 ? 0 : 1, side = shx[far] < shx[1 - far] ? 'left' : 'right';
   updateOverlay._far = far; const tiny = proj(new V3(0, 0, 0).applyMatrix4(human.matrixWorld)).y - proj(headTop).y < 46; callout($('t-human'), tiny ? new V3().setFromMatrixPosition(human.matrixWorld) : shs[far], S.guides && S.view !== 'first' && personVis() !== 'off', tiny /* a dot beside a plane: from under the feet, or the line would hide the whole person */ ? ['down', 'left', 'right'] : side === 'left' ? ['left', 'up', 'right'] : ['right', 'up', 'left'], S.place === 'head' ? prodR : null);
-  dimDrag(proj, w, h);
   $('leaderSvg').innerHTML = leaders.join('');
   if (meas.on) drawMeasure();
   const sb = $('scalebar');
@@ -1686,10 +1696,13 @@ let detKey = '';
 /* which panels show: the detail sizes when a row in them does something (the corner R among them), the material when it has a row or the model has glass.
    A row that changes nothing on this product (NOEFF, found by trying each one) is greyed out and can't be moved */
 const noEff = () => { if (S.source === 'box' && S.look === 'induct' && roundBase()) return ['rr']; /* a round hob has no corners */ const l = (S.source === 'box' && typeof NOEFF !== 'undefined' && NOEFF[S.pkey]) || []; const d0 = (PRESETS[S.pkey] && PRESETS[S.pkey].det) || {}; return Object.keys(S.det || {}).some((k) => S.det[k] != null && String(S.det[k]) !== String(d0[k]) && !l.includes(k)) ? [] : l; }; // found with the other details at their defaults: once one is changed, every row is live again
+/* the general corner row in mm: the R of the product's largest rounded face as it is drawn now, from 0 to the most it takes */
+function rrSync() { const top = rrMm(150) || 0, st = top <= 2 ? 0.05 : top <= 20 ? 0.1 : 0.5, v = rrMm() || 0;
+  for (const a of ['rrIn', 'rrN']) { const el = $(a); el.max = top.toFixed(2); el.step = a === 'rrN' ? 'any' : st; if (document.activeElement !== el) el.value = +v.toFixed(st < 0.1 ? 2 : 1); } }
 function panelVis() {
-  const ne = noEff(), own = [...$('rRows').children].some((r) => R_KEYS.includes(r.dataset.k) && !r.hidden), rrOn = S.source !== 'model' && !own, rrOff = ne.includes('rr'); /* no effect: shown faded and locked, like the rows below */ // a product with a corner row of its own: that one row is its corner
+  const ne = noEff(), own = [...$('rRows').children].some((r) => R_KEYS.includes(r.dataset.k) && !r.hidden), rrOn = S.source !== 'model' && !own, rrOff = ne.includes('rr') || !RRM; /* no effect: shown faded and locked, like the rows below */ // a product with a corner row of its own: that one row is its corner
   for (const r of [...$('detRows').children, ...$('matRows').children, ...$('rRows').children]) { if (r.id === 'rrRow') continue; const off = ne.includes(r.dataset.k); r.classList.toggle('noeff', off); r.title = off ? L('이 제품에는 적용되지 않아요', 'Has no effect on this product') : ''; for (const el of r.querySelectorAll('input,button')) el.disabled = off; }
-  $('rrRow').hidden = !rrOn; $('rrRow').classList.toggle('noeff', rrOff); $('rrRow').title = rrOff ? L('이 제품에는 적용되지 않아요', 'Has no effect on this product') : ''; for (const el of $('rrRow').querySelectorAll('input,button')) el.disabled = rrOff;  // a corner in % of the corners as modelled
+  $('rrRow').hidden = !rrOn; $('rrRow').classList.toggle('noeff', rrOff); $('rrRow').title = rrOff ? L('이 제품에는 적용되지 않아요', 'Has no effect on this product') : ''; for (const el of $('rrRow').querySelectorAll('input,button')) el.disabled = rrOff;
   const live = [...$('detRows').children].some((r) => !r.hidden && !r.classList.contains('noeff'));
   $('detField').hidden = !live;
   $('matField').hidden = !$('matRows').children.length && !S._hasGlass;
