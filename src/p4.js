@@ -504,6 +504,8 @@ function evaluate() {
     add(L('키보드 높이', 'Keyboard height'), `${L('키보드', 'Keys')} ${mmi(ty)}mm · ${pre}${L('팔꿈치', 'elbow')} ${mmi(elY)}mm · ` + (d > 0.03 ? L(`${mmi(d)}mm 높아 어깨가 들려요`, `${mmi(d)} mm above it, the shoulders lift`) : d < -0.1 ? L(`${mmi(-d)}mm 낮아 손목이 꺾여요`, `${mmi(-d)} mm below it, the wrists bend`) : L('타이핑하기 편한 높이예요', 'comfortable for typing')), lv);
     zoneLv = lv;
   } else add(L('높이', 'Height'), `${handNm} ${mmi(ty)}${uSp()}mm · ${zoneTxt}`, zoneLv);
+  if (p.kind === 'wheel' && S.mode === 'use' && !carried() && !typedOn()) { const y = mmi(tw.y), ok = y >= 380 && y <= 1220; // the 2010 ADA Standards, 308: unobstructed reach, 380 to 1220 mm above the floor
+    add(L('조작 높이 기준', 'Control height guide'), ok ? L(`바닥에서 ${y}mm · 미국 ADA 380~1220mm 안이에요`, `${y} mm off the floor · within the US ADA reach range, 380–1220 mm`) : L(`바닥에서 ${y}mm · 미국 ADA 380~1220mm를 벗어나요`, `${y} mm off the floor · outside the US ADA reach range, 380–1220 mm`), ok ? 'good' : 'warn'); }
   if (cupInHand()) { const by = controlWorld().y, fb = frontButton(); add(L('출수 버튼', 'Dispense button'), L(`${fb ? '앞면' : '윗면'} ${mmi(by)}mm · 컵을 든 채 다른 손으로 눌러요`, `${fb ? 'On the front' : 'On top'} at ${mmi(by)} mm · pressed with the free hand`) + (by > shY + 0.015 ? L(' · 어깨보다 높아요', ', above the shoulder') : ''), by > shY + 0.015 ? 'warn' : 'good'); }
 
   const ctl = controlWorld(), laptop = typedOn();

@@ -19,9 +19,13 @@ function buildData() {
     L('평균 키와 몸무게(BMI): 아래 표에서 통계로 적힌 사람', 'Mean height and weight (BMI) of the people listed under statistics below'),
     L('제품 기본 크기: 실제 판매 제품의 공개 치수. 제품마다 오른쪽 맨 아래에 출처가 있어요. 근사값인 제품은 그렇게 적었어요.', 'Default product sizes: published sizes of real products, the source at the foot of each product\'s panel. Approximate ones say so.')]));
   s2.append(hd(L('키 비율 기반 추정치', 'Estimates from height ratios'), L('실측 확인 권장', 'check against measurements')), list([
-    L('팔·다리·손 길이, 눈·어깨·팔꿈치·무릎 높이', 'Arm, leg and hand lengths; eye, shoulder, elbow and knee heights'),
+    L('다리 길이, 눈·어깨·팔꿈치·무릎 높이. 어린이와 저신장 성인은 팔·손 길이도 추정이에요.', 'Leg length; eye, shoulder, elbow and knee heights. For the child and the short-stature adult, arm and hand lengths too.'),
     L('손 닿는 범위, 앉은 자세, 휠체어에 앉은 높이', 'Reach range, seated posture, sitting height in the wheelchair'),
-    L('사용성 확인의 좋음·주의 기준값. 방향을 잡기 위한 값이고 특정 표준의 조항을 옮긴 것이 아니에요.', 'The good / caution limits in Checks. They set direction and are not clauses of any standard.')]));
+    L('사용성 확인의 좋음·주의 기준값. 방향을 잡기 위한 값이고, 출처가 있는 값으로 적은 것 말고는 표준의 조항이 아니에요.', 'The good / caution limits in Checks. They set direction; apart from the ones listed under sources, they are not clauses of any standard.')]));
+  { const li = (s, ...x) => { const e = el('li'); e.append(...x); s.querySelector('ul').append(e); };
+    li(s1, L('팔·손 길이: 키의 18.6%(위팔), 14.6%(아래팔), 10.8%(손), 성인 측정에서 나온 비율: ', 'Arm and hand lengths: 18.6% (upper arm), 14.6% (forearm) and 10.8% (hand) of height, ratios measured on adults: '), link('https://courses.grainger.illinois.edu/me481/sp2021/Anthro-Winter.pdf', L('Drillis·Contini 1966 (Winter 재수록)', 'Drillis & Contini 1966, in Winter')));
+    li(s1, L('휠체어 사용자의 조작 높이 380~1220mm: ', 'Control height for the wheelchair user, 380–1220 mm: '), link('https://www.access-board.gov/ada/guides/chapter-3-operable-parts/', L('미국 ADA 기준 308', 'US ADA Standards, 308')));
+    li(s2, L('허리 숙임은 10°부터 주의, 30°를 넘으면 나쁨(고령자와 앉은 사람은 6°, 20°). 우리가 정한 값이고, 비교할 구간은 0~20°, 20~60°, 60° 초과: ', 'Leaning: caution from 10°, poor past 30° (6° and 20° for older and seated people). Our own limits; the published bands to compare are 0–20°, 20–60° and over 60°: '), link('https://ergo.human.cornell.edu/ahREBA.html', 'REBA')); }
   two.append(s1, s2);
   const NM = { ko: ['한국', 'Korea'], intl: ['국제', 'Global'], us: ['미국', 'US'], eu: ['유럽', 'Europe'], cn: ['중국', 'China'], jp: ['일본', 'Japan'] };
   const PP2 = Object.keys(PERSONAS), names = (ks) => ks.map((k) => pLabel(PERSONAS[k])).join(', ') || L('없음', 'none');
