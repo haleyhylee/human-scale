@@ -25,9 +25,9 @@ function cdryerGeo(group, W, D, H) {
   const own = meshIn(group), r = Math.min(0.03, W * 0.05), load = dv('wact') === 'load', cy = H * 0.46, R = Math.min(W * 0.4, H * 0.27);
   own(holedFront(W, H, D, r, 0, cy, R * (load ? 0.8 : 0.66)), mats.foam);
   const py = H - 0.06; own(new RoundedBoxGeometry(W - 0.02, 0.09, 0.008, 2, 0.003).translate(0, py, 0.002), mats.trim); // the control strip
-  own(new THREE.BoxGeometry(W * 0.2, 0.022, 0.004).translate(-W * 0.22, py, 0.007), darkGloss);
+  own(new BoxG(W * 0.2, 0.022, 0.004).translate(-W * 0.22, py, 0.007), darkGloss);
   own(new THREE.CylinderGeometry(0.026, 0.026, 0.02, 40).rotateX(Math.PI / 2).translate(W * 0.2, py, 0.016), darkGloss); // the dial
-  for (let i = 0; i < 6; i++) own(new THREE.BoxGeometry(W * 0.5, 0.004, 0.002).translate(0, 0.04 + i * 0.012, 0.001), mats.trim); // the vent low on the front
+  for (let i = 0; i < 6; i++) own(new BoxG(W * 0.5, 0.004, 0.002).translate(0, 0.04 + i * 0.012, 0.001), mats.trim); // the vent low on the front
   if (load) { openPorthole(own, 0, cy, R); wDoorLeaf(group, own, 0, cy, R, 0); group.userData.ctrlPt = new V3(0, cy - R * 0.35, -0.07); } // reaching in for the laundry: just inside the mouth, low in the drum
   else { drum(own, 0, cy, R); group.userData.ctrlPt = new V3(W * 0.2, py, 0.026); } // the dial
 }
@@ -84,7 +84,7 @@ function shoecabGeo(group, W, D, H) {
 }
 /* an entry bench (현관 벤치): a padded seat on a low frame, a shelf for shoes beneath; its seat's front at z 0 (the chair frame) */
 function entryBenchGeo(group, W, D, H) {
-  const own = meshIn(group); own.group = group; const sd = Math.min(0.36, D), t = 0.02, wood = TOP_MAT.wood, pad = finM(mats.pad); // a wooden carcass; the cushion takes the product's colour and finish
+  const own = meshIn(group); own.group = group; const sd = Math.min(0.36, D), t = 0.02, wood = TOP_MAT.wood, pad = finM(mats.pad); // a wooden carcass; the cushion takes the product's color and finish
   own(new RoundedBoxGeometry(W, 0.06, sd, 4, 0.025).translate(0, H - 0.03, -sd / 2), pad); // the cushion
   own(new RoundedBoxGeometry(W, t, sd, 2, 0.004).translate(0, H - 0.06 - t / 2, -sd / 2), wood); // the seat board under it
   for (const s of [-1, 1]) own(new RoundedBoxGeometry(t * 1.5, H - 0.06 - t, sd, 2, 0.004).translate(s * (W / 2 - t * 0.75), (H - 0.06 - t) / 2, -sd / 2), wood); // the end panels
@@ -161,14 +161,14 @@ function tissueGeo(group, W, D, H) {
 function trollGeo(group, W, D, H) {
   const own = meshIn(group), wall = (S.style || 'wall') === 'wall', R = wall ? Math.min(0.06, H * 0.42) : Math.min(W, D) / 2, L = wall ? Math.min(0.11, W * 0.75) : H, paper = new THREE.MeshStandardMaterial({ color: 0xfbfaf6, roughness: 0.95 });
   const core = new THREE.MeshStandardMaterial({ color: 0xa9805a, roughness: 0.9 });
-  if (!wall) { const pf = Object.assign(mats.foam.clone(), { roughness: Math.max(0.9, mats.foam.roughness) }); pf.name = 'foam'; // the roll on its own is the product: white until a colour or finish is picked
+  if (!wall) { const pf = Object.assign(mats.foam.clone(), { roughness: Math.max(0.9, mats.foam.roughness) }); pf.name = 'foam'; // the roll on its own is the product: white until a color or finish is picked
     own(new THREE.CylinderGeometry(R, R, L, 48, 1, true).translate(0, L / 2, -R), pf); for (const y of [0, L]) own(new THREE.RingGeometry(0.021, R, 48).rotateX(y ? -Math.PI / 2 : Math.PI / 2).translate(0, y, -R), pf); own(new THREE.CylinderGeometry(0.021, 0.021, L, 24, 1, true).translate(0, L / 2, -R), core);
     group.userData.ctrlPt = new V3(0, L + 0.004, -R); return; }
   const C = mats.foam, cy = H * 0.55, cz = -D + 0.016 + R + 0.012;
   own(new RoundedBoxGeometry(W, 0.06, 0.016, 2, 0.006).translate(0, cy + R * 0.2, -D + 0.008), C); // the plate on the wall
   own(new THREE.CylinderGeometry(0.019, 0.019, W * 0.92, 20).rotateZ(Math.PI / 2).translate(0, cy, cz), C); // the roller the roll turns on, filling its core
   const hood = new THREE.CylinderGeometry(R + 0.012, R + 0.012, W * 0.96, 40, 1, true, Math.PI / 4, Math.PI * 0.75); own(hood.rotateZ(Math.PI / 2).translate(0, cy, cz), Object.assign(C.clone(), { side: THREE.DoubleSide })); // the hood over its top and back, its back against the plate
-  for (const s of [-1, 1]) own(new THREE.BoxGeometry(0.004, R + 0.012, 0.016).translate(s * W * 0.46, cy + (R + 0.012) / 2, cz), C); // the arm's ends hung from the hood
+  for (const s of [-1, 1]) own(new BoxG(0.004, R + 0.012, 0.016).translate(s * W * 0.46, cy + (R + 0.012) / 2, cz), C); // the arm's ends hung from the hood
   own(new THREE.CylinderGeometry(R, R, L, 48, 1, true).rotateZ(Math.PI / 2).translate(0, cy, cz), paper);
   for (const s of [-1, 1]) own(new THREE.RingGeometry(0.021, R, 48).rotateY(s * Math.PI / 2).translate(s * L / 2, cy, cz), paper);
   own(new THREE.PlaneGeometry(L * 0.98, 0.09).translate(0, cy - 0.045, cz + R + 0.0005), Object.assign(paper.clone(), { side: THREE.DoubleSide })); // the end, hanging down in front
@@ -178,7 +178,7 @@ function trollGeo(group, W, D, H) {
 function remoteGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, st = S.style || 'tv', key = (x, y, r, m, h = 0.003) => own(new THREE.CylinderGeometry(r, r, h, 20).rotateX(Math.PI / 2).translate(x, y, h / 2), m);
   const kd = new THREE.MeshStandardMaterial({ color: 0x3a3c40, roughness: 0.5 }), kl = new THREE.MeshStandardMaterial({ color: 0xe6e6e3, roughness: 0.5 }), red = new THREE.MeshStandardMaterial({ color: 0xd8262c, roughness: 0.4 });
-  if (st === 'pendant') { const yel = mats.foam; // a crane's pendant: yellow (its own colour, NAT_COL) until a colour is picked
+  if (st === 'pendant') { const yel = mats.foam; // a crane's pendant: yellow (its own color, NAT_COL) until a color is picked
     const turn = new THREE.Group(); turn.rotation.y = Math.PI; turn.position.z = 2 * cz; group.add(turn); const own = meshIn(turn); // held, its keys face the person holding it (made facing +z, then turned round to face back)
     own(new RoundedBoxGeometry(W, H * 0.86, D, 4, 0.015).translate(0, H * 0.43, cz), yel);
     own(new THREE.CylinderGeometry(W * 0.32, W * 0.36, H * 0.08, 24).translate(0, H * 0.86 + H * 0.04, cz), kd); // the cap at the top, the cable out of it
@@ -204,7 +204,7 @@ DETAIL.remote = [];
 
 /* ---------- a second person to compare with: the same scene worked out for them (at rest and in use), drawn see-through over the first ---------- */
 const CMP = { busy: false, inB: false, ppl: [], infos: [] };
-const CMP_COL = { me: 0x3a3d42, wheel: 0x2f6fd0, child: 0x2e9e5b, elderF: 0xe8832a, elderM: 0xc0392b, teen: 0x8e5cc8, adultF: 0xd04f8c, adultM: 0x1f9aa0, short: 0xb8860b }; // each person their own colour; me (the base person) charcoal
+const CMP_COL = { me: 0x3a3d42, wheel: 0x2f6fd0, child: 0x2e9e5b, elderF: 0xe8832a, elderM: 0xc0392b, teen: 0x8e5cc8, adultF: 0xd04f8c, adultM: 0x1f9aa0, short: 0xb8860b }; // each person their own color; me (the base person) charcoal
 const CMP_CNAME = { wheel: ['파랑', 'blue'], child: ['초록', 'green'], elderF: ['주황', 'orange'], elderM: ['빨강', 'red'], teen: ['보라', 'purple'], adultF: ['분홍', 'pink'], adultM: ['청록', 'teal'], short: ['황토', 'ochre'] };
 const cmpHex = (k) => '#' + (CMP_COL[k] ?? 0x2f6fd0).toString(16).padStart(6, '0');
 const cmpList = () => (S.view === 'first' ? [] : (S.cmps || []).filter((k, i, a) => PERSONAS[k] && k !== S.persona && a.indexOf(k) === i).slice(0, 4));
@@ -219,7 +219,7 @@ function cmpMatsFor(k, n) {
   return (cmpMats[key] = { fill, line });
 }
 function cmpClear() { for (const q of CMP.ppl) for (const g of q.g) if (g) { scene.remove(g); g.traverse((m) => m.isMesh && m.geometry && m.geometry.dispose()); } CMP.ppl = []; CMP.infos = []; eyeLinesClear(); }
-function cmpSnap(k, n) { // a frozen copy of the person as now posed: a coloured see-through fill with a coloured outline round it
+function cmpSnap(k, n) { // a frozen copy of the person as now posed: a colored see-through fill with a colored outline round it
   human.updateMatrixWorld(true); const g = human.clone(true), M = cmpMatsFor(k, n), add = [];
   g.traverse((m) => { if (m.isLine || m.isSprite || m.isPoints) { m.visible = false; return; } if (!m.isMesh) return; m.geometry = m.geometry.clone(); m.material = M.fill; m.castShadow = false; m.receiveShadow = false; m.renderOrder = 20 + n * 2; if (m.geometry.attributes.normal) add.push(m); });
   for (const m of add) { const o = new THREE.Mesh(m.geometry, M.line); o.renderOrder = 21 + n * 2; o.castShadow = false; m.add(o); }
@@ -244,7 +244,7 @@ function cmpBuild() { // run the scene for each other person twice (standing bac
     CMP.infos.push({ k: L(`비교: ${pLabel(p)}`, `Compared: ${pLabel(p)}`), v: (lv === 'good' ? L('이 사람도 무리 없이 써요', 'This person manages it too') : bad) + L(` (${cn[0]} 반투명)`, ` (see-through ${cn[1]})`), level: lv }); }
   return true;
 }
-/* eye-height lines: for me and each person compared, a thin dashed line in their colour at their eye height, from the eyes out to the product and a little past, with their name and the height at its end */
+/* eye-height lines: for me and each person compared, a thin dashed line in their color at their eye height, from the eyes out to the product and a little past, with their name and the height at its end */
 const EYEL = new THREE.Group(); scene.add(EYEL);
 function eyeLinesClear() { disposeGroup(EYEL); EYEL.children.slice().forEach((c) => { EYEL.remove(c); if (c.material) { if (c.material.map) c.material.map.dispose(); c.material.dispose(); } }); }
 function eyeLabel(txt, hex) { const c = document.createElement('canvas'), g = c.getContext('2d'), f = 'bold 34px system-ui, sans-serif'; g.font = f; const w = Math.ceil(g.measureText(txt).width) + 28; c.width = w; c.height = 52; g.font = f; g.fillStyle = 'rgba(255,255,255,0.92)'; g.fillRect(0, 0, w, 52); g.fillStyle = hex; g.fillRect(0, 0, 6, 52); g.fillText(txt, 16, 38);

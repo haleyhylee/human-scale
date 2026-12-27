@@ -346,15 +346,15 @@ function syncUI() {
     for (const b of $('ceilStd').children) { const [mm, ko, en] = CEIL_STDS[b.dataset.std]; b.replaceChildren(L(ko, en), document.createElement('br'), `${mm / 10}`); /* the name, then the height under it: every chip on two lines alike */ b.setAttribute('aria-pressed', String(c.std === b.dataset.std && c.h === mm)); }
     for (const [id, k] of [['ceilH', 'h'], ['ceilW', 'w'], ['ceilD', 'd'], ['ceilT', 't'], ['ceilA', 'a']]) for (const e of [$(id), $(id + 'n')]) if (document.activeElement !== e) e.value = k === 'a' ? ceilPitch() : c[k] || 9.5; } $('ceilReset').disabled = c.std === 'ko' && c.h === 2300 && c.w === 4000 && c.d === 4000 && (c.t || 9.5) === 9.5 && !c.a;
   $('laySeg').hidden = !layable(); for (const b of $('laySeg').children) b.setAttribute('aria-pressed', String(b.dataset.v === (laidFlat() ? 'flat' : 'stand')));
-  { const hex = '#' + new THREE.Color(prodCol()).getHexString(), c = new THREE.Color(hex), r = Math.round(c.r * 255), g = Math.round(c.g * 255), bl = Math.round(c.b * 255); // the colour in every form, kept in step
+  { const hex = '#' + new THREE.Color(prodCol()).getHexString(), c = new THREE.Color(hex), r = Math.round(c.r * 255), g = Math.round(c.g * 255), bl = Math.round(c.b * 255); // the color in every form, kept in step
     const sRGB = new THREE.Color(); sRGB.setHex(parseInt(hex.slice(1), 16), THREE.SRGBColorSpace); const R8 = parseInt(hex.slice(1, 3), 16), G8 = parseInt(hex.slice(3, 5), 16), B8 = parseInt(hex.slice(5, 7), 16);
     const k = 1 - Math.max(R8, G8, B8) / 255, cm = (v) => (k >= 1 ? 0 : Math.round(((1 - v / 255 - k) / (1 - k)) * 100));
     const set = (id, v) => { const e = $(id); if (document.activeElement !== e) e.value = v; };
     set('colHex', hex.toUpperCase()); set('colHex2', hex.toUpperCase()); $('colNow').style.background = hex; $('colDot').style.background = hex; set('colC', cm(R8)); set('colM', cm(G8)); set('colY', cm(B8)); set('colK', Math.round(k * 100)); set('colR', R8); set('colG', G8); set('colB', B8);
     if (!$('colSw').children.length) $('colSw').replaceChildren(...COL_SW.map((h) => { const b = document.createElement('button'); b.type = 'button'; b.style.background = h || tok('--foam'); b.dataset.c = h; return b; }));
-    { const nd = natDef(), b0 = [...$('colSw').children].find((b) => !b.dataset.c); if (b0) b0.style.background = nd || tok('--foam'); } // a product with a colour of its own (a cart's red): the default swatch shows that colour, not the orange
-    const wd = whiteDef(), cur = S.color || (wd ? '#ffffff' : ''); // white things: no colour picked shows on the white swatch; the orange one picks orange
-    for (const b of $('colSw').children) { const h = b.dataset.c; b.title = h ? h.toUpperCase() : wd ? L('오렌지', 'Orange') : natDef() ? L('기본 (제품 고유색)', 'Default (its own colour)') : L('기본 (오렌지)', 'Default (orange)'); b.setAttribute('aria-pressed', String(h ? h === cur : wd ? S.color === foamHex() : !S.color)); }
+    { const nd = natDef(), b0 = [...$('colSw').children].find((b) => !b.dataset.c); if (b0) b0.style.background = nd || tok('--foam'); } // a product with a color of its own (a cart's red): the default swatch shows that color, not the orange
+    const wd = whiteDef(), cur = S.color || (wd ? '#ffffff' : ''); // white things: no color picked shows on the white swatch; the orange one picks orange
+    for (const b of $('colSw').children) { const h = b.dataset.c; b.title = h ? h.toUpperCase() : wd ? L('오렌지', 'Orange') : natDef() ? L('기본 (제품 고유색)', 'Default (its own color)') : L('기본 (오렌지)', 'Default (orange)'); b.setAttribute('aria-pressed', String(h ? h === cur : wd ? S.color === foamHex() : !S.color)); }
     $('colReset').disabled = !S.color; $('colPrev').disabled = COL_HIST.i <= 0; $('colNext').disabled = COL_HIST.i >= COL_HIST.list.length - 1; if (!$('colPop').hidden) syncColPop(hex); void r; void g; void bl; void sRGB; }
   for (const b of $('imgFitSeg').children) b.setAttribute('aria-pressed', String(b.dataset.v === (S.imgFit || 'fill')));
   for (const b of $('stdSeg').children) b.setAttribute('aria-pressed', String(b.dataset.std === STD));
@@ -425,7 +425,7 @@ function syncUI() {
     for (const a of ['rrIn', 'rrN']) if (document.activeElement !== $(a)) $(a).value = S.rr ?? 60;
     if (ring) { $('ringIn').value = S.ringSize; $('ringOut').textContent = L(`${S.ringSize}호 · 안지름 ${ringD(S.ringSize).toFixed(1)}mm`, `size ${S.ringSize} · ${ringD(S.ringSize).toFixed(1)} mm inside`); }
     $('dimStep').textContent = ring ? L('반지는 0.1mm 단위 · 보석 0이면 민반지', 'Rings use 0.1 mm steps · stone 0 means a plain band') : L(`슬라이더 ${dimR.min}~${dimR.max}mm · ${dimR.step}mm 단위 · 숫자 칸은 1mm 단위로 입력`, `Slider ${dimR.min}–${dimR.max} mm in ${dimR.step} mm steps · type exact mm in the boxes`);
-    { const V = sizeUnit() || S; $('dimReset').disabled = !S.base || (V.w === S.base.w && V.d === S.base.d && V.h === S.base.h); }
+    { const V = sizeUnit() || S; $('dimReset').disabled = !S.base || (V.w === S.base.w && V.d === S.base.d && V.h === S.base.h && !rMoved()); }
   }
   $('sIn').value = Math.round(S.scale * 100);
   $('sOut').innerHTML = `${Math.round(S.scale * 100)}<small>%</small>`;
@@ -537,7 +537,7 @@ const dismissed = new Set();
 /* the tips: a short manual, one step at a time ("다음" steps on, the last starts over); the checks live in their own tab */
 const MANUAL = [
   ['제품 탭에서 예시 제품을 고르거나 \'내 모델 넣기\'로 파일을 올려요. 마우스를 올리면 미리 보여요.', 'In Product, pick an example (point at one to preview it) or add your own model file.'],
-  ['치수 탭에서 크기·놓는 곳·재질·색을 다듬어요. 제품을 고르면 바로 넘어가요.', 'In Dimensions, fine-tune the size, where it stands, its material and colour. Picking a product takes you there.'],
+  ['치수 탭에서 크기·놓는 곳·재질·색을 다듬어요. 제품을 고르면 바로 넘어가요.', 'In Dimensions, fine-tune the size, where it stands, its material and color. Picking a product takes you there.'],
   ['사람 탭에서 누구인지(성인·어린이·휠체어 등)와 키·몸무게를 바꿔 같은 제품을 비교해요.', 'In Person, change who it is (adult, child, wheelchair…) and their height and weight to compare on the same product.'],
   ['▶ 동작 보기를 누르면 사람이 쥐거나 눌러 보며 크기를 확인해요.', 'Press ▶ Play: the person holds or presses it, so you can judge the size.'],
   ['위의 시점 버튼으로 3인칭·1인칭·정면·측면·평면을 오가요. 화각 숫자를 누르면 렌즈가 바뀌어요.', 'The view buttons switch between 3rd person, eye view, front, side and top. Tap the lens number to change it.'],
@@ -738,7 +738,7 @@ const frontUse = () => S.view === 'front' && S.mode === 'use' && !carried();
 const personVis = () => (typeof petOn === 'function' && petOn() ? 'off' : null) || S.pv || (S.place === 'air' && !S.supOff ? 'off' : (frontUse() && S.ghost) || S.autoGhost ? 'ghost' : 'on');
 /* the stage buttons are icons: their names show on hover and are read out */
 const COL_SW = ['', '#ffffff', '#bdbdbd', '#555555', '#111111', '#c62828', '#fdd835', '#2e7d32', '#1e88e5', '#7e57c2']; // nine: the orange default, white, grey, dark grey, black, then red, yellow, green, blue
-const COL_HIST = { list: [null], i: 0 }; // the colours picked, to step back and forth through
+const COL_HIST = { list: [null], i: 0 }; // the colors picked, to step back and forth through
 const ICO = {
   tip: '<path d="M9.5 17.5h5M10.5 20.5h3M12 3.5a5.5 5.5 0 0 0-3.3 9.9c.7.5 1 1.2 1 2.1h4.6c0-.9.3-1.6 1-2.1A5.5 5.5 0 0 0 12 3.5z"/>',
   person: '<circle cx="12" cy="6.5" r="3"/><path d="M6.5 20v-3.5a5.5 5.5 0 0 1 11 0V20"/>',
@@ -768,7 +768,7 @@ function syncSupportBtn() { const b = $('btnSupport'), on = !!S.supOff; b.hidden
 /* ---------- line drawing ("pen") mode: everything white, its outlines and creases in ink, like a product sheet. The scene is drawn once
    with its normals (and depth), then a full-screen pass draws ink where depth jumps or the surface turns sharply ---------- */
 const PEN = { on: false, blue: false, rt: null };
-/* the pen's first picture: each surface's facing in colour, and in alpha which part it is (the person all one, 1; each product part its own of 59 steps from 0.77), so two parts meeting flush (a door on its cabinet, a cushion on the seat) still part with a line */
+/* the pen's first picture: each surface's facing in color, and in alpha which part it is (the person all one, 1; each product part its own of 59 steps from 0.77), so two parts meeting flush (a door on its cabinet, a cushion on the seat) still part with a line */
 PEN.nm = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { pid: { value: 1 } }, vertexShader: 'varying vec3 vN; void main() { vN = normalMatrix * normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: 'uniform float pid; varying vec3 vN; void main() { vec3 n = dot(vN, vN) > 0.0 ? normalize(vN) : vec3(0.0, 0.0, 1.0); if (!gl_FrontFacing) n = -n; gl_FragColor = vec4(n * 0.5 + 0.5, pid); }' });
 function penIds(on) { // tag each mesh's draw with its part number (put back after)
   if (!on) { for (const [o, f] of PEN.obr) { if (f) o.onBeforeRender = f; else delete o.onBeforeRender; } PEN.obr = null; return; }
@@ -834,14 +834,57 @@ function ceilChecks(out) { // with the ceiling on: the product's top and the per
 PEN.blit = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: { t: { value: null } }, vertexShader: 'varying vec2 v; void main() { v = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }', fragmentShader: 'uniform sampler2D t; varying vec2 v; void main() { gl_FragColor = texture2D(t, v); }', depthTest: false, depthWrite: false, transparent: false })); PEN.blit.frustumCulled = false;
 PEN.blitScene = new THREE.Scene(); PEN.blitScene.add(PEN.blit); PEN.ver = 0; PEN.still = 0;
 function penSig(sz) { cam.updateMatrixWorld(); return [JSON.stringify(S), cam.matrixWorld.elements.join(), cam.projectionMatrix.elements.join(), PEN.blue, personVis(), human.visible, marker.visible, scene.background && scene.background.isColor ? scene.background.getHex() : 0, sz.x, sz.y, PEN.ver, anim.phase].join('|'); }
+/* what is on screen, boiled down to two numbers: the shapes (where every part stands: the shadows follow these) and the look (the view, the colors, the light).
+   Turning the view changes neither shape nor shadow, so only the picture itself is drawn again; with nothing changed at all, nothing is */
+const CALM = { n: 0, m: 0, t: 0, key: '', pose: null }; // how many frames in a row nothing but the view has changed
+const DRAW = { shape: 0, look: 0, cam: 0, did: false, tris: 0, dirty: true, until: 0, t: 0, frame: -1, f: new Float32Array(16) }; DRAW.i = new Int32Array(DRAW.f.buffer);
+{ const f = renderer.setSize; renderer.setSize = function (...a) { DRAW.dirty = true; return f.apply(this, a); }; } // a resized canvas comes back blank
+for (const e of ['visibilitychange', 'pageshow', 'focus']) addEventListener(e, () => { DRAW.dirty = true; }, true); canvas.addEventListener('webglcontextrestored', () => { DRAW.dirty = true; });
+function drawSig() {
+  const F = DRAW.f, I = DRAW.i; let a = 17, b = 23, n = 0;
+  const mixA = (v) => { a = Math.imul(a ^ v, 16777619); a ^= a >>> 13; }, mixB = (v) => { b = Math.imul(b ^ v, 16777619); b ^= b >>> 13; }, num = (v) => { F[0] = +v || 0; mixB(I[0]); };
+  const mat = (m) => { mixB(m.id); if (!(m.transparent && m.side === THREE.DoubleSide && !m.forceSinglePass)) mixB(m.version); num(m.opacity); num(m.roughness); num(m.metalness); num(m.envMapIntensity); if (m.color) mixB(m.color.getHex()); if (m.emissive) { mixB(m.emissive.getHex()); num(m.emissiveIntensity); } mixB((m.transparent ? 1 : 0) | (m.visible ? 2 : 0) | (m.depthWrite ? 4 : 0) | (m.side << 3));
+    if (m.map) { mixB(m.map.id); mixB(m.map.version); num(m.map.offset.x); num(m.map.offset.y); num(m.map.repeat.x); num(m.map.rotation); if (m.map.isVideoTexture) DRAW.dirty = true; } if (m.emissiveMap) { mixB(m.emissiveMap.id); mixB(m.emissiveMap.version); num(m.emissiveMap.offset.x); num(m.emissiveMap.offset.y); }
+    if (m.uniforms) for (const k in m.uniforms) { const v = m.uniforms[k].value; if (typeof v === 'number') num(v); } };
+  const walk = (o) => {
+    if (!o.visible) return;
+    if (o.geometry) {
+      const shp = o !== CS.plane && o !== marker && (o.isMesh || o.isInstancedMesh), mx = shp ? mixA : mixB, g = o.geometry, p = g.attributes.position, e = o.matrixWorld.elements;
+      for (let i = 0; i < 16; i++) F[i] = e[i]; for (let i = 0; i < 16; i++) mx(I[i]);
+      mx(g.id); if (p) mx(p.version | 0); mx(Math.min(g.drawRange.count, 1e9) | 0); if (g.index) mx(g.index.version); if (o.instanceMatrix) { mx(o.instanceMatrix.version); mx(o.count); }
+      if (o.morphTargetInfluences) { for (const v of o.morphTargetInfluences) { F[0] = v; mx(I[0]); } }
+      if (o.material) { if (Array.isArray(o.material)) o.material.forEach(mat); else mat(o.material); }
+      if (p) n += ((g.index ? g.index.count : p.count) / 3) * (o.isInstancedMesh ? o.count : 1);
+    } else if (o.isLight) { mixB(o.color.getHex()); num(o.intensity); num(o.matrixWorld.elements[12]); num(o.matrixWorld.elements[13]); num(o.matrixWorld.elements[14]); }
+    for (const c of o.children) walk(c);
+  };
+  scene.updateMatrixWorld(); cam.updateMatrixWorld(); walk(scene);
+  for (const v of [sun.position.x, sun.position.y, sun.position.z, sun.target.position.x, sun.target.position.z, sun.shadow.camera.right, sun.shadow.radius]) { F[0] = v; mixA(I[0]); }
+  if (scene.background && scene.background.isColor) mixB(scene.background.getHex()); if (scene.environment) mixB(scene.environment.id);
+  const l = b; b = 29; for (const m of [cam.matrixWorld, cam.projectionMatrix]) for (const v of m.elements) num(v); if (scene.fog) { num(scene.fog.near); num(scene.fog.far); mixB(scene.fog.color.getHex()); } // the view, by itself
+  const ch = a !== DRAW.shape || DRAW.dirty, lk = l !== DRAW.look, r = ch || lk || b !== DRAW.cam; DRAW.shape = a; DRAW.look = l; DRAW.cam = b; DRAW.tris = n; DRAW.dirty = false;
+  CALM.n = ch || lk ? 0 : CALM.m + 1;
+  if (ch) DRAW.owe = true; if (ch) DRAW.until = performance.now() + 600; // the scene's outline is measured every 0.4 s: a little longer than that, so the last shadow is the settled one
+  return r;
+}
 function drawScene(live) {
+  DRAW.did = false;
   airFog(cam, cam === perspCam ? controlsP.target : controlsO.target);
   groundLine.visible = isTrueScale() && S.view !== 'top';
   if (S.view !== 'first' && R.head.parent) { const hb = new THREE.Box3().setFromObject(R.head), c = hb.getCenter(new V3()), h = hb.getSize(new V3()).multiplyScalar(0.5), d = cam.position.clone().sub(c); R.head.visible = (d.x / h.x) ** 2 + (d.y / h.y) ** 2 + (d.z / h.z) ** 2 > 0.9; } // the camera pushed into the head: the face's inside (lids, lips) would hang in front as grey shards
   const lite = live && LITE.on && !PEN.on; if (lite) LITE.n++; else LITE.n = 0;
-  if (lite ? LITE.n % 4 === 1 : !(live && LITE.slow) || LITE.s % 6 === 0) contactShadow();
-  if (lite) { const sm = renderer.shadowMap; sm.autoUpdate = false; if (LITE.n % 3 === 1) sm.needsUpdate = true; PEN.still = 0; nearDraw(() => renderer.render(scene, cam)); sm.autoUpdate = true; return; }
-  if (!PEN.on) { PEN.still = 0; const sm = renderer.shadowMap, sk = live && LITE.slow && LITE.s++ % 6 !== 0; if (sk) sm.autoUpdate = false; try { nearDraw(aoRender); } finally { sm.autoUpdate = true; } return; }
+  if (!PEN.on) {
+    PEN.still = 0; const sm = renderer.shadowMap;
+    if (!live) { DRAW.dirty = true; contactShadow(); nearDraw(aoRender); return; } // a picture to save: everything anew
+    const now = performance.now(), moved = drawSig(), shapes = now < DRAW.until, last = !shapes && DRAW.owe; if (last) DRAW.owe = false; // last: once it has settled the shadows are drawn once more, so a slow phone that skipped some never keeps an old one
+   // the shadows only while something in the scene is moving, and a moment after
+    if (!moved && !shapes && !last && DRAW.frame === renderer.info.render.frame && now - DRAW.t < 500) return; // nothing changed since the last frame: the picture on screen stands (a phone rests instead of drawing it 60 times a second)
+    DRAW.did = true; if (last || (shapes && (lite ? LITE.n % 4 === 1 : !LITE.slow || LITE.s % 4 === 0))) contactShadow();
+    sm.autoUpdate = false; if (last || (shapes && (lite ? LITE.n % 3 === 1 : !LITE.slow || LITE.s % 4 === 0))) sm.needsUpdate = true; LITE.s++;
+    try { nearDraw(lite ? () => renderer.render(scene, cam) : aoRender); } finally { sm.autoUpdate = true; }
+    DRAW.t = performance.now(); DRAW.frame = renderer.info.render.frame; return;
+  }
+  contactShadow(); DRAW.dirty = true; DRAW.did = true;
   const sz0 = renderer.getDrawingBufferSize(new THREE.Vector2());
   let ss = 2;
   if (live) { const sig = penSig(sz0); PEN.still = sig === PEN.sig ? PEN.still + 1 : 0; PEN.sig = sig; if (PEN.still < 4) ss = 1; else if (PEN.hqSig === sig) ss = 0; } // moving: plain; still a moment: once at twice the size; then the same again
@@ -866,7 +909,7 @@ function drawScene(live) {
   penIds(false);
   if (hpen) { hg.setAttribute('normal', hg.userData.baseN); hg.setAttribute('position', hg.userData.baseP); }
   renderer.setRenderTarget(null); renderer.setClearColor(0x000000, 0); scene.overrideMaterial = null; scene.background = bg; matMesh.visible = fv; ceiling.visible = cv; ceilLines.visible = true; groundLine.visible = gv; renderer.shadowMap.enabled = sh;
-  const u = PEN.mat.uniforms; u.tN.value = PEN.rt.texture; u.tD.value = PEN.rt.depthTexture; u.ghost.value = gh ? 1 : 0; u.tN2.value = gh ? PEN.rt2.texture : PEN.rt.texture; u.tD2.value = gh ? PEN.rt2.depthTexture : PEN.rt.depthTexture; u.res.value.set(sz.x, sz.y); u.near.value = cam.near; u.far.value = cam.far; u.ortho.value = cam.isOrthographicCamera ? 1 : 0; u.px.value = 1; u.clear.value = bg ? 0 : 1; { const w = 1.0 * renderer.getPixelRatio() * ss; u.thick.value = Math.max(w - 1, 0); u.wt.value = Math.min(w, 1); } /* lines 0.7 screen px wide at any density: device pixels past the first spread fainter, under one pixel the line is drawn lighter */ penInk(u); if (bg && bg.isColor) u.bg.value.copy(bg).convertLinearToSRGB(); // the shader writes straight to the screen: the background in screen colour, so it stays as it was // a 1-device-pixel line at any screen density
+  const u = PEN.mat.uniforms; u.tN.value = PEN.rt.texture; u.tD.value = PEN.rt.depthTexture; u.ghost.value = gh ? 1 : 0; u.tN2.value = gh ? PEN.rt2.texture : PEN.rt.texture; u.tD2.value = gh ? PEN.rt2.depthTexture : PEN.rt.depthTexture; u.res.value.set(sz.x, sz.y); u.near.value = cam.near; u.far.value = cam.far; u.ortho.value = cam.isOrthographicCamera ? 1 : 0; u.px.value = 1; u.clear.value = bg ? 0 : 1; { const w = 1.0 * renderer.getPixelRatio() * ss; u.thick.value = Math.max(w - 1, 0); u.wt.value = Math.min(w, 1); } /* lines 0.7 screen px wide at any density: device pixels past the first spread fainter, under one pixel the line is drawn lighter */ penInk(u); if (bg && bg.isColor) u.bg.value.copy(bg).convertLinearToSRGB(); // the shader writes straight to the screen: the background in screen color, so it stays as it was // a 1-device-pixel line at any screen density
   renderer.setRenderTarget(out); renderer.render(PEN.scene, PEN.cam); renderer.setRenderTarget(null);
   if (cam.near !== n0) { cam.near = n0; cam.updateProjectionMatrix(); }
   if (out) { PEN.hqSig = live ? PEN.sig : null; penShow(); }
@@ -890,7 +933,7 @@ const hexRGB = (c, h) => { const n = parseInt(String(h).trim().replace('#', ''),
 PEN.paper0 = PEN.mat.uniforms.paper.value.clone(); PEN.ink0 = PEN.mat.uniforms.ink.value.clone();
 function penInk(u) { if (PEN.blue) { hexRGB(u.paper.value, '#ebeef7'); hexRGB(u.ink.value, tok('--foam')); } else { u.paper.value.copy(PEN.paper0); u.ink.value.copy(PEN.ink0); } } // the blueprint pen: pale blue paper, the site orange for lines
 function penNext() { if (!PEN.on) { PEN.on = true; PEN.blue = false; } else if (!PEN.blue) PEN.blue = true; else { PEN.on = false; PEN.blue = false; } } // render, pen, blue pen, back to render
-function syncPenBtn() { const b = $('btnPen'); if (PEN.on && PEN.blue) icoBtn(b, 'pen', '컬러 선화 (누르면 렌더로)', 'Colour line drawing (press for render)'); else if (PEN.on) icoBtn(b, 'pen', '선화 모드 (누르면 컬러 선화로)', 'Line drawing (press for colour lines)'); else icoBtn(b, 'render', '렌더 모드 (누르면 선화로)', 'Render (press for line drawing)'); b.setAttribute('aria-pressed', String(PEN.on)); b.classList.toggle('penblue', PEN.on && PEN.blue); for (const l of document.querySelectorAll('.look[data-look="pen"]')) l.classList.toggle('penblue', PEN.on && PEN.blue); } // the icon shows the mode in use
+function syncPenBtn() { const b = $('btnPen'); if (PEN.on && PEN.blue) icoBtn(b, 'pen', '컬러 선화 (누르면 렌더로)', 'Color line drawing (press for render)'); else if (PEN.on) icoBtn(b, 'pen', '선화 모드 (누르면 컬러 선화로)', 'Line drawing (press for color lines)'); else icoBtn(b, 'render', '렌더 모드 (누르면 선화로)', 'Render (press for line drawing)'); b.setAttribute('aria-pressed', String(PEN.on)); b.classList.toggle('penblue', PEN.on && PEN.blue); for (const l of document.querySelectorAll('.look[data-look="pen"]')) l.classList.toggle('penblue', PEN.on && PEN.blue); } // the icon shows the mode in use
 function syncGuidesBtn() { const b = $('btnGuides'); icoBtn(b, S.guides ? 'dims' : 'nodims', S.guides ? '치수 표시 켜짐' : '치수 표시 꺼짐', S.guides ? 'Dimensions on' : 'Dimensions off'); b.setAttribute('aria-pressed', String(!!S.guides)); }
 function syncGhostBtn() { const v = personVis(), b = $('btnGhost'), [ko, en] = PV_LABEL[v]; b.hidden = false; icoBtn(b, v === 'on' ? 'person' : v === 'ghost' ? 'ghost' : 'noperson', ko, en); b.setAttribute('aria-pressed', String(v !== 'on')); }
 /* the view buttons: pressed again, 3rd person turns isometric, front turns to the back, side to the other side */
@@ -1447,7 +1490,7 @@ function stylusStep() { // a drawing tablet in use: its pen in the right hand, t
       g.userData.pal = pal; g.userData.who = S.persona; hands[1].g.add(pal); }
     else if (pk === 'pencil') { const y = new THREE.MeshStandardMaterial({ color: 0xf2c230, roughness: 0.6 }), wd = new THREE.MeshStandardMaterial({ color: 0xe8c99a, roughness: 0.8 }); add(new THREE.CylinderGeometry(0.0036, 0.0036, 0.15, 6).translate(0, 0.093, 0), y); add(new THREE.ConeGeometry(0.0036, 0.016, 6).rotateX(Math.PI).translate(0, 0.008, 0), wd); add(new THREE.ConeGeometry(0.0011, 0.004, 8).rotateX(Math.PI).translate(0, 0.002, 0), dk); add(new THREE.CylinderGeometry(0.0038, 0.0038, 0.008, 12).translate(0, 0.17, 0), new THREE.MeshStandardMaterial({ color: 0xc9cdd1, metalness: 0.7, roughness: 0.3 })); add(new THREE.CylinderGeometry(0.0036, 0.0036, 0.008, 12).translate(0, 0.178, 0), new THREE.MeshStandardMaterial({ color: 0xe98a9a, roughness: 0.8 })); } // a yellow hex pencil, sharpened, its eraser
     else if (pk === 'fountain') { const gold = new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.85, roughness: 0.25 }); add(new THREE.CylinderGeometry(0.0055, 0.0045, 0.12, 20).translate(0, 0.085, 0), dk); add(new THREE.CylinderGeometry(0.0057, 0.0057, 0.004, 20).translate(0, 0.1, 0), gold); add(new THREE.ConeGeometry(0.0042, 0.022, 20).scale(1, 1, 0.4).rotateX(Math.PI).translate(0, 0.011, 0), gold); } // a black fountain pen, gold nib and band
-    else if (pk === 'ball') { const wh = new THREE.MeshStandardMaterial({ color: 0xf4f4f0, roughness: 0.4 }); add(new THREE.CylinderGeometry(0.0045, 0.0045, 0.13, 16).translate(0, 0.08, 0), wh); add(new THREE.ConeGeometry(0.0045, 0.014, 16).rotateX(Math.PI).translate(0, 0.007, 0), wh); add(new THREE.CylinderGeometry(0.0025, 0.0025, 0.012, 10).translate(0, 0.15, 0), dk); add(new THREE.BoxGeometry(0.002, 0.04, 0.003).translate(0.005, 0.12, 0), dk); } // a white click ballpoint, its clip and plunger
+    else if (pk === 'ball') { const wh = new THREE.MeshStandardMaterial({ color: 0xf4f4f0, roughness: 0.4 }); add(new THREE.CylinderGeometry(0.0045, 0.0045, 0.13, 16).translate(0, 0.08, 0), wh); add(new THREE.ConeGeometry(0.0045, 0.014, 16).rotateX(Math.PI).translate(0, 0.007, 0), wh); add(new THREE.CylinderGeometry(0.0025, 0.0025, 0.012, 10).translate(0, 0.15, 0), dk); add(new BoxG(0.002, 0.04, 0.003).translate(0.005, 0.12, 0), dk); } // a white click ballpoint, its clip and plunger
     else add(new THREE.CylinderGeometry(0.0055, 0.0062, 0.13, 16).translate(0, 0.08, 0), dk); add(new THREE.ConeGeometry(0.0055, 0.015, 16).rotateX(Math.PI).translate(0, 0.0075, 0), dk); add(new THREE.CylinderGeometry(0.0064, 0.0064, 0.03, 16).translate(0, 0.035, 0), new THREE.MeshStandardMaterial({ color: 0x3a3c40, roughness: 0.9 })); // body, nib, rubber grip
     stylusMesh = g; hands[0].g.add(g); }
   const sc = hands[0].g.scale.x || 1; stylusMesh.scale.setScalar(1 / sc); stylusMesh.position.copy(st.nib); stylusMesh.quaternion.setFromUnitVectors(new V3(0, 1, 0), st.d.clone().negate()); if (stylusMesh.userData.pal) { const p = stylusMesh.userData.pal, hs = hands[1].g.scale.x || 1, h = palHold(S.A.hd); p.scale.setScalar(1 / hs); p.quaternion.copy(palTurn()); p.position.set(h.xp, h.hole.y, h.hole.z).sub(PAL_HOLE.clone().applyQuaternion(p.quaternion)).multiplyScalar(1 / hs); } // from the nib back up through the fingers
@@ -1462,7 +1505,7 @@ function sportBallMesh(kind) { const r = { basket: 0.12, soccer: 0.11, tennis: 0
   const m = new THREE.MeshPhysicalMaterial({ color: kind === 'basket' ? 0xd9622b : kind === 'tennis' ? 0xd5e33b : 0xf4f4f2, map: kind === 'basket' || kind === 'soccer' ? ballTex(kind) : null, roughness: kind === 'basket' || kind === 'tennis' ? 0.85 : 0.45 }), x = new THREE.Mesh(new THREE.SphereGeometry(r, 48, 32), m); x.castShadow = true; x.userData.r = r; return x; }
 function sportWant() { if (S.source !== 'box' || S.propOff || !human.visible) return '';
   if (S.look === 'ball') return S.style === 'soccer' ? 'goalBack' : S.style === 'basket' ? 'hoopBack' : '';
-  if (S.look === 'theatre') return S.mode === 'use' && !carried() ? 'popcorn' : '';
+  if (S.look === 'theatre') return (S.mode === 'use' && !carried() ? 'popcorn' : 'cine') + (userImgKey('screen') || '');
   if (S.look === 'bow') return 'arrowTarget';
   if (S.look === 'goal') return 'kick'; if (S.look === 'hoop') return S.mode === 'use' ? 'hoopBall' : 'hoopFeet';
   if (S.look === 'racket') return S.style === 'tennis' ? 'hand:tennis' : S.style === 'bad' ? 'hand:shuttle' : S.style === 'ping' ? 'hand:ping' : '';
@@ -1481,6 +1524,7 @@ function keeperBuild() { // the person again, turned round on the goal line, the
   const b = sportBallMesh('soccer'); b.position.copy(C); b.scale.setScalar(1 / (human.scale.x || 1)); g.add(b); g.userData.keeper = true; return g; }
 function sportPropStep() {
   if (typeof CMP !== 'undefined' && CMP.busy) return;
+  { const h = holder.userData.frontHide; if (h) h.visible = S.view !== 'front'; for (const c of SPORTG.children) if (c.userData.cine) c.visible = S.view !== 'front'; } // what stands in front of the sitter would hide them seen from the front
   const want = sportWant();
   if (want !== SPORT.key) { sportClear(); SPORT.key = want; SPORT.kKey = '';
     if (want === 'goalBack') { const g = new THREE.Group(); withWhite(() => goalGeo(g, 7.32, 2.0, 2.44)); g.position.set(0, 0, -4); SPORTG.add(g); } // the goal 4 m behind
@@ -1488,7 +1532,8 @@ function sportPropStep() {
     if (want === 'hoopBack') { const g = new THREE.Group(); hoopGeo(g, 1.8, 2.3, 3.95); g.position.set(0, 0, -2.6); SPORTG.add(g); }
     if (want === 'kick') { const b = sportBallMesh('soccer'); b.position.set(-0.1, b.userData.r, 0.3); SPORTG.add(b); }
     if (want === 'hoopFeet') { const b = sportBallMesh('basket'); b.position.set(-0.12, b.userData.r, 0.3); SPORTG.add(b); }
-    if (want === 'popcorn') { const g = new THREE.Group(), pap = new THREE.MeshStandardMaterial({ color: 0xf3efe6, roughness: 0.8 }), red = new THREE.MeshStandardMaterial({ color: 0xc8312b, roughness: 0.8 });
+    if (/^(popcorn|cine)/.test(want)) { const g = cineScreen(); g.userData.cine = true; g.position.set(0, 0, 5.6); SPORTG.add(g); } // the screen, a few metres ahead (a small room's: a big hall's is further off and larger)
+    if (want.startsWith('popcorn')) { const g = new THREE.Group(), pap = new THREE.MeshStandardMaterial({ color: 0xf3efe6, roughness: 0.8 }), red = new THREE.MeshStandardMaterial({ color: 0xc8312b, roughness: 0.8 });
       for (let i = 0; i < 12; i++) { const a0 = i * Math.PI / 6; g.add(new THREE.Mesh(new THREE.CylinderGeometry(1, 0.78, 1.5, 6, 1, true, a0, Math.PI / 6), i % 2 ? red : pap)); } // a striped paper bucket (unit radius, scaled to fit between the hands)
       g.add(new THREE.Mesh(new THREE.CircleGeometry(0.97, 24).rotateX(-Math.PI / 2).translate(0, 0.6, 0), new THREE.MeshStandardMaterial({ color: 0xe9d49a, roughness: 1 }))); // the popcorn below the heap, filling the rim
       let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
@@ -1518,7 +1563,7 @@ const AUDG = new THREE.Group(); scene.add(AUDG);
 const AUD = { key: '', tpl: null, mat: null };
 const AUD_WHO = [['adultF', 0], ['adultM', 0], ['elderF', 0], ['teen', 0], ['child', 0], ['wheel', 0], ['adultF', 1], ['adultM', 1], ['elderM', 1]]; // 1: sat on a chair, as the front row of a fashion show is
 const audWant = () => S.source === 'box' && S.look === 'stage' && !S.propOff && human.visible && holder.children.length > 0;
-function audLight(geo, mw, c, out) { // one part of the person, its corners closer than 9 mm run together, in the person's own coordinates and with its colour
+function audLight(geo, mw, c, out) { // one part of the person, its corners closer than 9 mm run together, in the person's own coordinates and with its color
   const p = geo.attributes.position, ix = geo.index, cell = 0.009, map = new Map(), sum = [], id = new Int32Array(p.count), v = new V3();
   for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(mw); const k = Math.round(v.x / cell) + ',' + Math.round(v.y / cell) + ',' + Math.round(v.z / cell); let j = map.get(k); if (j === undefined) { j = sum.length; map.set(k, j); sum.push([0, 0, 0, 0]); } const s = sum[j]; s[0] += v.x; s[1] += v.y; s[2] += v.z; s[3]++; id[i] = j; }
   const b = out.pos.length / 3, n = ix ? ix.count : p.count, flip = mw.determinant() < 0; for (const s of sum) { out.pos.push(s[0] / s[3], s[1] / s[3], s[2] / s[3]); out.col.push(c.r, c.g, c.b); }
@@ -1585,25 +1630,31 @@ function dwDoorStep(dt) { // a dishwasher's door: drops open on Play
 }
 const clock = new THREE.Clock();
 /* a heavy product (a car: half a million triangles, drawn four times a frame) on a device that can't keep up: while Play is moving, the corner shading is left out and the shadows are redrawn every few frames, so the lid goes up without stalling; at rest the full picture is back */
+const PHONE_W = matchMedia('(max-width: 860px)').matches;
 const LITE = { on: false, ms: 0.016, n: 0, slow: false, s: 0 };
 function liteStep(raw) {
   const cp = holder.userData.canopy, moving = (anim.phase !== 'idle' && anim.phase !== 'wait') || (!!cp && cp.a !== undefined && cp.a > 0 && cp.a < 1);
-  LITE.ms += (Math.min(raw, 0.3) - LITE.ms) * 0.2; LITE.on = moving && (LITE.on || LITE.ms > 0.04); LITE.slow = LITE.slow ? LITE.ms > 0.018 : LITE.ms > 0.03; // at rest too, a device that falls behind draws the shadows now and then, not in every frame
+  LITE.ms += (Math.min(raw, 0.3) - LITE.ms) * 0.2; LITE.on = moving && (LITE.on || LITE.ms > 0.04 || (PHONE_W && DRAW.tris > 60000)); /* a car on a phone: light from the first frame of the lid */ LITE.slow = LITE.slow ? LITE.ms > 0.018 : LITE.ms > 0.03; // at rest too, a device that falls behind draws the shadows now and then, not in every frame
 }
 function tick() {
+  if (window.frameElement && !window.frameElement.getClientRects().length) return; // the list's preview, put away: it rests
   const pv = personVis(); setGhost(pv === 'ghost'); human.visible = pv !== 'off' && !renderer.xr.isPresenting; syncGhostBtn();
   const raw = clock.getDelta(), dt = Math.min(raw, 0.1); liteStep(raw); stepAnim(dt); /* up to 0.1 s a frame: on a slow device a motion still ends on time */ rideStep(dt);
-  human.updateMatrixWorld(true);
-  const pose = poseNow(); S.pose = pose;
-  applyPose(pose);
-  placeExtras(pose); cmpTick();
+  const now = performance.now(), cn = holder.userData.canopy, key = [PEN.ver, anim.phase, anim.played, S.view, S.mode, pv, human.visible].join('|');
+  const calm = CALM.pose && key === CALM.key && CALM.n > 12 && now - CALM.t < 400 && anim.phase === 'idle' && !ghostWait && !renderer.xr.isPresenting && !(cn && cn.a > 0 && cn.a < 1); // nothing but the view has moved for a while: the body and the hands stay as they are, looked at again now and then
+  CALM.m = CALM.n; CALM.n = 0; CALM.key = key; // counted up again by drawSig
+  if (!calm) {
+    human.updateMatrixWorld(true); CALM.t = now;
+    CALM.pose = poseNow(); S.pose = CALM.pose; applyPose(CALM.pose); placeExtras(CALM.pose); cmpTick();
+  }
+  const pose = CALM.pose;
   if (renderer.xr.isPresenting) { if (typeof vrFrame === 'function') vrFrame(); renderer.render(scene, perspCam); return; } // in the headset: plain, the person's own body out of the way
   if (S.view === 'first') firstPerson(pose);
   else (isOrtho() ? controlsO : controlsP).update(dt); // the time since the last frame: the turntable turns as fast on a 120 Hz phone as on a 60 Hz screen
   { const bz = holder.userData.buzz; if (bz) bz.set(anim.played && S.mode === 'use' ? performance.now() / 1000 : -1); } // a pager buzzing while it plays
   toiletLidStep(dt); canopyStep(dt); dwDoorStep(dt); trayStep(dt); handThingStep(); FOOT.k = FOOT.on ? anim.reach : 0; { const pd = holder.userData.pedal; if (pd) pd.g.rotation.x = deg(10) * (FOOT.on ? anim.reach : 0); }
   drawScene(true);
-  updateOverlay(pose);
+  if (!calm || DRAW.did) updateOverlay(pose);
   if (ghostWait && anim.phase !== 'reach' && !--ghostWait) S.autoGhost = hiddenByPerson(); // not while the hands are on their way: judged where they end up
 }
 
@@ -1613,33 +1664,34 @@ let detKey = '';
    A row that changes nothing on this product (NOEFF, found by trying each one) is greyed out and can't be moved */
 const noEff = () => { if (S.source === 'box' && S.look === 'induct' && roundBase()) return ['rr']; /* a round hob has no corners */ const l = (S.source === 'box' && typeof NOEFF !== 'undefined' && NOEFF[S.pkey]) || []; const d0 = (PRESETS[S.pkey] && PRESETS[S.pkey].det) || {}; return Object.keys(S.det || {}).some((k) => S.det[k] != null && String(S.det[k]) !== String(d0[k]) && !l.includes(k)) ? [] : l; }; // found with the other details at their defaults: once one is changed, every row is live again
 function panelVis() {
-  const ne = noEff(), own = [...$('detRows').children].some((r) => (r.dataset.k === 'rad' || r.dataset.k === 'corner') && !r.hidden), rrOn = S.source !== 'model' && !own, rrOff = ne.includes('rr'); /* no effect: shown faded and locked, like the rows below */ // a product with a corner row of its own: that one row is its corner
-  for (const r of [...$('detRows').children, ...$('matRows').children]) { const off = ne.includes(r.dataset.k); r.classList.toggle('noeff', off); r.title = off ? L('이 제품에는 적용되지 않아요', 'Has no effect on this product') : ''; for (const el of r.querySelectorAll('input,button')) el.disabled = off; }
-  $('rrRow').hidden = !rrOn; $('rrRow').classList.toggle('noeff', rrOff); $('rrRow').title = rrOff ? L('이 제품에는 적용되지 않아요', 'Has no effect on this product') : ''; for (const el of $('rrRow').querySelectorAll('input,button')) el.disabled = rrOff; if ($('rrLab').dataset.lang !== LANG) { $('rrLab').innerHTML = CORNER_IC; $('rrLab').append(L('모서리값 (%)', 'Corner (%)')); $('rrLab').dataset.lang = LANG; } // like a corner row of the details: the same mark, in % of the corners as modelled
+  const ne = noEff(), own = [...$('rRows').children].some((r) => R_KEYS.includes(r.dataset.k) && !r.hidden), rrOn = S.source !== 'model' && !own, rrOff = ne.includes('rr'); /* no effect: shown faded and locked, like the rows below */ // a product with a corner row of its own: that one row is its corner
+  for (const r of [...$('detRows').children, ...$('matRows').children, ...$('rRows').children]) { if (r.id === 'rrRow') continue; const off = ne.includes(r.dataset.k); r.classList.toggle('noeff', off); r.title = off ? L('이 제품에는 적용되지 않아요', 'Has no effect on this product') : ''; for (const el of r.querySelectorAll('input,button')) el.disabled = off; }
+  $('rrRow').hidden = !rrOn; $('rrRow').classList.toggle('noeff', rrOff); $('rrRow').title = rrOff ? L('이 제품에는 적용되지 않아요', 'Has no effect on this product') : ''; for (const el of $('rrRow').querySelectorAll('input,button')) el.disabled = rrOff;  // a corner in % of the corners as modelled
   const live = [...$('detRows').children].some((r) => !r.hidden && !r.classList.contains('noeff'));
-  $('detField').hidden = !live && (!rrOn || rrOff);
+  $('detField').hidden = !live;
   $('matField').hidden = !$('matRows').children.length && !S._hasGlass;
 }
-const MAT_KEYS = ['mat', 'fin', 'bmat', 'fdmat', 'btmat', 'nmat', 'wsmat', 'ttmat', 'dmat', 'vmat', 'scmat', 'tmat', 'jmat', 'rtop', 'smat', 'stemCol', 'fcol', 'partCol', 'anodR', 'fmat', 'meshD', 'imgT', 'glOp', 'glFrost']; // material rows: shown as swatches, above the colour
+const MAT_KEYS = ['mat', 'fin', 'bmat', 'fdmat', 'btmat', 'nmat', 'wsmat', 'ttmat', 'dmat', 'vmat', 'scmat', 'tmat', 'jmat', 'rtop', 'smat', 'stemCol', 'fcol', 'partCol', 'anodR', 'fmat', 'meshD', 'imgT', 'glOp', 'glFrost']; // material rows: shown as swatches, above the color
+const R_KEYS = ['rad', 'corner', 'krad']; // a corner's radius: always under the height in Size, in the same form
 const FORM_KEYS = ['form', 'hform', 'bform', 'sform', 'gtype', 'btype', 'spout']; // a product's form: shown first
 const FORM_IC = { cyl: '<ellipse cx="12" cy="6.5" rx="6.5" ry="2.6"/><path d="M5.5 6.5v11c0 1.45 2.9 2.6 6.5 2.6s6.5-1.15 6.5-2.6v-11"/>', round: '<circle cx="12" cy="12" r="7.5"/>', sphere: '<circle cx="12" cy="12" r="7.5"/>', cube: '<path d="M4 9h11v11H4zM4 9l5-5h11l-5 5M15 20l5-5V4"/>', box: '<rect x="5" y="5" width="14" height="14"/>', square: '<rect x="5" y="5" width="14" height="14"/>', rect: '<rect x="3.5" y="6.5" width="17" height="11"/>', oval: '<ellipse cx="12" cy="12" rx="8.5" ry="6"/>' }; // a form's choice with its outline before the word: round or square at a glance
-const CORNER_IC = '<svg class="ic cornic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4v16H4" class="cornd"/><path d="M4 20v-8a8 8 0 0 1 8-8h8"/></svg>';
+const setRRows = (l) => $('rRows').replaceChildren(...l, $('rrRow'));
 function syncDetail() {
   const k = detKind() || (isElec() ? 'elec' : null), box = $('detField'); // a phone or such with no details of its own still has its material row
   box.hidden = !detKind();
-  if (!k) { detKey = ''; $('petRows').replaceChildren(); $('petRows').hidden = true; $('detRows').replaceChildren(); $('formRows').replaceChildren(); $('formField').hidden = true; $('matRows').replaceChildren(); panelVis(); return; }
+  if (!k) { detKey = ''; setRRows([]); $('petRows').replaceChildren(); $('petRows').hidden = true; $('detRows').replaceChildren(); $('formRows').replaceChildren(); $('formField').hidden = true; $('matRows').replaceChildren(); panelVis(); return; }
   const spec = detSpec(), key = `${k}|${LANG}`;
   if (key !== detKey) {
     detKey = key;
     $('detRows').replaceChildren(...spec.map((sp) => {
       const row = document.createElement('div'); row.className = sp.opts ? 'dimrow opt' : 'dimrow num';
       const lab = document.createElement('label'); lab.textContent = L(sp.ko, sp.en) + (sp.unit === '°' ? ' °' : ''); row.append(lab);
-      if (sp.k === 'rad' || sp.k === 'corner') { lab.innerHTML = CORNER_IC; lab.append(L('모서리값', 'Corner')); lab.classList.add('cornlab'); } // a rounded corner reads quicker than the words
+      if (R_KEYS.includes(sp.k)) { row.className = 'dimrow'; lab.textContent = L('모서리 R', 'Corner R'); }
       if (sp.opts) {
         const sw = MAT_KEYS.includes(sp.k), seg = document.createElement('div'); seg.className = sw ? 'seg matsw' : sp.opts.length > 4 || sp.opts.reduce((n, o) => n + L(o[1], o[2]).length, 0) > 18 ? 'seg wrap' : 'seg'; seg.dataset.det = sp.k; // many or long choices wrap onto a second line as chips; materials as round swatches
         for (const [v, ko, en] of sp.opts) { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v; const fi = FORM_KEYS.includes(sp.k) && FORM_IC[v]; if (fi) { b.innerHTML = `<svg class="formic" viewBox="0 0 24 24" aria-hidden="true">${FORM_IC[v]}</svg>`; const t = document.createElement('span'); t.textContent = L(ko, en); b.append(t); b.classList.add('hasic'); } else if (sw) { const d = document.createElement('i'); d.className = 'mdot'; d.dataset.m = ['solid', 'same', 'mock', 'plain', 'plastic', 'matte'].includes(String(v)) ? 'solid' : String(v); const t = document.createElement('span'); t.textContent = L(ko, en); b.append(d, t); } else b.textContent = L(ko, en); seg.append(b); }
         row.append(seg);
-      } else if (sp.col) { // a colour of its own: the system picker, its code beside it
+      } else if (sp.col) { // a color of its own: the system picker, its code beside it
         const c = document.createElement('input'); c.type = 'color'; c.className = 'detcol'; c.dataset.det = sp.k; c.setAttribute('aria-label', L(sp.ko, sp.en));
         const t = document.createElement('input'); t.type = 'text'; t.className = 'dethex'; t.dataset.det = sp.k; t.maxLength = 7; t.spellcheck = false; t.setAttribute('aria-label', L(sp.ko, sp.en) + ' HEX');
         row.className = 'dimrow num dcolrow'; row.append(c, t);
@@ -1652,15 +1704,16 @@ function syncDetail() {
       row.dataset.k = sp.k;
       return row;
     }));
+    setRRows([...$('detRows').children].filter((r) => R_KEYS.includes(r.dataset.k)));
     const fr = [...$('detRows').children].filter((r) => r.dataset.form).slice(0, 1); $('formRows').replaceChildren(...fr); { const pr = [...$('detRows').children].filter((r) => r.dataset.k === 'petv'); $('petRows').replaceChildren(...pr); $('petRows').hidden = !pr.length; } /* who uses a pet product: with the person, in the person tab */ // the form (shape) row goes to the top of the tab
-    $('matRows').replaceChildren(...[...$('detRows').children].filter((r) => MAT_KEYS.includes(r.dataset.k)).sort((a, b) => !['fmat', 'fcol', 'stemCol', 'partCol', 'rtop', 'anodR', 'meshD', 'imgT', 'glOp', 'glFrost'].includes(b.dataset.k) - !['fmat', 'fcol', 'stemCol', 'partCol', 'rtop', 'anodR', 'meshD', 'imgT', 'glOp', 'glFrost'].includes(a.dataset.k))); // the materials: just above the colour, the product's own first
-    { const fx = [...$('detRows').children].find((r) => r.dataset.k === 'fhex'), src = fx && [...$('detRows').children, ...$('matRows').children].find((r) => FHEX_KEYS.includes(r.dataset.k) && r.querySelector('[data-v="custom"]')); if (fx && src) src.after(fx); } // the picked colour right under the row that asked for it
+    $('matRows').replaceChildren(...[...$('detRows').children].filter((r) => MAT_KEYS.includes(r.dataset.k)).sort((a, b) => !['fmat', 'fcol', 'stemCol', 'partCol', 'rtop', 'anodR', 'meshD', 'imgT', 'glOp', 'glFrost'].includes(b.dataset.k) - !['fmat', 'fcol', 'stemCol', 'partCol', 'rtop', 'anodR', 'meshD', 'imgT', 'glOp', 'glFrost'].includes(a.dataset.k))); // the materials: just above the color, the product's own first
+    { const fx = [...$('detRows').children].find((r) => r.dataset.k === 'fhex'), src = fx && [...$('detRows').children, ...$('matRows').children].find((r) => FHEX_KEYS.includes(r.dataset.k) && r.querySelector('[data-v="custom"]')); if (fx && src) src.after(fx); } // the picked color right under the row that asked for it
     { const mr = [...$('matRows').children]; for (const r of mr) { const lb = r.querySelector('label'); if (lb && ['재질', 'Material'].includes(lb.textContent.trim())) { if (mr.length > 1) lb.textContent = L('제품 재질', 'Product material'); else lb.hidden = true; } } } // a row called just 'Material': alone under the 'Material' heading the heading says it; beside a frame's material it is the product's own
   }
   { const on = !!k && (dv('mat') === 'img' || dv('fin') === 'img') && spec.some((x) => x.k === 'imgT'); $('matImg').hidden = !on; $('matImgName').textContent = MAT_IMG.name || L('타일처럼 반복돼요', 'repeated like tiles'); $('matImgDel').hidden = !MAT_IMG.name; } // your own material picture: put in here, repeated over the product
   $('formField').hidden = !$('formRows').children.length; $('matField').style.setProperty('--prodc', '#' + new THREE.Color(prodCol()).getHexString());
   panelVis(); // only a form to pick: nothing left for the detail sizes
-  const rowsIn = (sel) => [...$('detRows').querySelectorAll(sel), ...$('formRows').querySelectorAll(sel), ...$('matRows').querySelectorAll(sel), ...$('petRows').querySelectorAll(sel)];
+  const rowsIn = (sel) => [...$('detRows').querySelectorAll(sel), ...$('rRows').querySelectorAll(sel), ...$('formRows').querySelectorAll(sel), ...$('matRows').querySelectorAll(sel), ...$('petRows').querySelectorAll(sel)];
   for (const sp of spec) {
     if (sp.show) for (const r of rowsIn(`.dimrow[data-k="${sp.k}"]`)) r.hidden = !sp.show(); // a row that only applies with another choice
     const v = dv(sp.k);

@@ -4099,5 +4099,16 @@
  "train": [
   "https://info.korail.com/infoeng/contents.do?key=1605",
   "https://en.wikipedia.org/wiki/E5_and_H5_Series_Shinkansen"
+ ],
+ "proftS": [
+  "https://isel.com/en/work-benches-at-2991.html",
+  "https://www.isel.com/en/work-benches-at.html"
+ ],
+ "proftM": [
+  "https://isel.com/en/work-benches-at-2992.html",
+  "https://www.isel.com/en/work-benches-at.html"
+ ],
+ "proftL": [
+  "https://www.isel.com/en/work-benches-at.html"
  ]
 }

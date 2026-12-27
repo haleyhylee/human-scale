@@ -101,8 +101,9 @@ function limbProfiles(A, p) {
 }
 /* an articulated mannequin's limb piece: straight between two joint centres, thickness from the measured profile,
    its ends stopping short of the centres so the joint balls show between the pieces */
-function segLimb(mesh, A0, B0, prof, ref, ra, rb, dome) {
+function segLimb(mesh, A0, B0, prof, ref, ra, rb, dome, own = 0) { // own: what else it depends on
   const n = LIMB_N, m = LIMB_M, g = mesh.geometry, pa = g.attributes.position;
+  { const k = [A0.x, A0.y, A0.z, B0.x, B0.y, B0.z, ref.x, ref.y, ref.z, ra, rb, dome ? 1 : 0, own, prof].join(); if (g.userData.k === k) return false; g.userData.k = k; } // the same limb in the same place: left as it is (it used to be made again, and sent to the graphics chip, in every frame)
   const u = B0.clone().sub(A0), L = Math.max(u.length(), 1e-4); u.multiplyScalar(1 / L);
   const s0 = Math.min(0.62 * ra, 0.3 * L), s1 = L - Math.min(0.62 * rb, 0.3 * L);
   let N = ref.clone().addScaledVector(u, -ref.dot(u));
@@ -118,7 +119,7 @@ function segLimb(mesh, A0, B0, prof, ref, ra, rb, dome) {
   pa.setXYZ(n * m, e0.x, e0.y, e0.z); pa.setXYZ(n * m + 1, e1.x, e1.y, e1.z);
   pa.needsUpdate = true;
   g.computeVertexNormals();
-  g.computeBoundingSphere();
+  g.computeBoundingSphere(); return true;
 }
 /* joint ball sizes from the limb thickness at each joint: shoulder, elbow, wrist, hip, knee, ankle */
 function jointSizes(pr) {
@@ -282,6 +283,7 @@ function neckGeo() {
 }
 function updateNeck(P, A) {
   const g = R.neck.geometry, pa = g.attributes.position, n = NECK_RING.length;
+  { const k = [...P.neckDir.toArray(), ...P.headCenter.toArray(), ...P.spine.toArray(), ...P.neckBase.toArray(), A.headH, A.H].join(); if (g.userData.k === k) return; g.userData.k = k; } // as it was
   const q = new THREE.Quaternion().setFromUnitVectors(UP, P.neckDir);
   const top = NECK_RING.map((v) => v.clone().multiplyScalar(A.headH).applyQuaternion(q).add(P.headCenter));
   const raw = NECK_RING.map((v) => v.clone().multiplyScalar(A.headH)), rc = raw.reduce((a, v) => a.add(v), new V3()).multiplyScalar(1 / n), q1 = new THREE.Quaternion().setFromUnitVectors(UP, P.spine.clone().normalize());
@@ -403,11 +405,11 @@ function applyPose({ P, arms }) {
     h.g.quaternion.copy(a.q);
     setFingers(h, a.hp, A.hd);
   });
-  seatSquash(A, P, -1);
+  const sq = [PEN.ver, P.pelvis.x, P.pelvis.y, P.pelvis.z, P.spine.x, P.spine.y, P.spine.z].join('/'); // the seat pressing the body flat: worked out again when either moves
+  if (R.torso.userData.sq !== sq || R.torso.userData.sg !== R.torso.geometry) { R.torso.userData.sq = sq; R.torso.userData.sg = R.torso.geometry; seatSquash(A, P, -1); }
   P.legs.forEach((l, i) => {
     const r = R.legs[i];
-    segLimb(r.up, l.hip, l.knee, pr.leg[0], XAX, J.hip, J.kn, true);
-    seatSquash(A, P, i);
+    if (segLimb(r.up, l.hip, l.knee, pr.leg[0], XAX, J.hip, J.kn, true, sq)) seatSquash(A, P, i);
     segLimb(r.lo, l.knee, l.ankle, pr.leg[1], XAX, J.kn, J.an);
     ball(r.hip, l.hip, J.hip); ball(r.kn, l.knee, J.kn); ball(r.an, l.ankle, J.an);
     const th = l.footA ?? (A.recliner && A.seated ? -deg(62) : (l.toe || 0) * deg(38)); // on a recliner's footrest the feet rest on the heels, toes up and falling a little forward // toes point down when the feet hang or rest on a footrest
@@ -670,9 +672,9 @@ function wheelchairGeo(grp, A, sy) {
   const seatW = Math.max(0.42, A.hipW + 0.07), wx = seatW / 2 + 0.05;
   const SL = A.slump, footY = Math.max(0.06, sy + 0.055 * A.H - (SL ? SL.sink : 0) + 0.012 - A.shank - A.ankleY - 0.01);
   const fz = A.thigh + 0.07 + wheelSlide(A), bk = SL ? SL.back : 7; // slumped: the feet further out with the slid pelvis, the back set reclined
-  add(new THREE.BoxGeometry(seatW, 0.03, 0.44), mats.seat, 0, sy - 0.015, 0.08);
-  add(new THREE.BoxGeometry(seatW, 0.4, 0.025), mats.seat, 0, sy + 0.04 + 0.2 * Math.cos(deg(bk)), -0.16 + 0.2 * (Math.sin(deg(7)) - Math.sin(deg(bk))), deg(-bk)); // hinged at its foot
-  add(new THREE.BoxGeometry(seatW - 0.06, 0.012, 0.15), mats.seatFrame, 0, footY, fz);
+  add(new BoxG(seatW, 0.03, 0.44), mats.seat, 0, sy - 0.015, 0.08);
+  add(new BoxG(seatW, 0.4, 0.025), mats.seat, 0, sy + 0.04 + 0.2 * Math.cos(deg(bk)), -0.16 + 0.2 * (Math.sin(deg(7)) - Math.sin(deg(bk))), deg(-bk)); // hinged at its foot
+  add(new BoxG(seatW - 0.06, 0.012, 0.15), mats.seatFrame, 0, footY, fz);
   for (const s of [-1, 1]) {
     add(new THREE.TorusGeometry(0.29, 0.018, 12, 48), mats.seat, s * wx, 0.305, -0.06, 0, Math.PI / 2, 0);
     add(new THREE.TorusGeometry(0.265, 0.006, 8, 48), mats.seatFrame, s * (wx + 0.028), 0.305, -0.06, 0, Math.PI / 2, 0);
@@ -695,6 +697,6 @@ function wheelchairGeo(grp, A, sy) {
     // armrest: a padded bar 22 cm over the seat on two posts, short at the front so it slides under a desk
     tube(grp, new V3(x + s * 0.012, sy - 0.03, -0.12), new V3(x + s * 0.012, sy + 0.21, -0.12));
     tube(grp, new V3(x + s * 0.012, sy - 0.03, 0.1), new V3(x + s * 0.012, sy + 0.21, 0.1));
-    add(new THREE.BoxGeometry(0.055, 0.03, 0.3), mats.seat, x + s * 0.012, sy + 0.225, -0.01);
+    add(new BoxG(0.055, 0.03, 0.3), mats.seat, x + s * 0.012, sy + 0.225, -0.01);
   }
 }

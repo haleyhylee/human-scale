@@ -29,14 +29,14 @@ function plugFor(t = sockType()) {
   const g = new THREE.Group(), o = meshIn(g), w = new THREE.MeshStandardMaterial({ color: 0xf2f2f0, roughness: 0.45 }), stl = new THREE.MeshStandardMaterial({ color: 0xc9ccd0, metalness: 0.85, roughness: 0.28 });
   if (t === 'F') { o(new THREE.CylinderGeometry(0.019, 0.018, 0.022, 28).translate(0, 0.011, 0), w); o(new THREE.CylinderGeometry(0.012, 0.016, 0.02, 24).translate(0, 0.032, 0), w); for (const sx of [-1, 1]) o(new THREE.CylinderGeometry(0.0024, 0.0024, 0.019, 10).translate(sx * 0.0095, -0.0095, 0), stl); }
   else { const G = t === 'G', bw = G ? 0.044 : 0.03, bd = G ? 0.026 : 0.018; o(new RoundedBoxGeometry(bw, 0.03, bd, 3, 0.005).translate(0, 0.015, 0), w); o(new RoundedBoxGeometry(bw * 0.6, 0.016, bd * 0.75, 3, 0.004).translate(0, 0.037, 0), w);
-    const blade = (x, z, a, l, th, wd) => o(new THREE.BoxGeometry(wd, l, th).rotateY(a).translate(x, -l / 2, z), stl);
+    const blade = (x, z, a, l, th, wd) => o(new BoxG(wd, l, th).rotateY(a).translate(x, -l / 2, z), stl);
     if (t === 'A' || t === 'B') { blade(-0.0064, 0, Math.PI / 2, 0.016, 0.0015, 0.0063); blade(0.0064, 0, Math.PI / 2, 0.016, 0.0015, t === 'B' ? 0.0079 : 0.0063); if (t === 'B') o(new THREE.CylinderGeometry(0.0024, 0.0024, 0.019, 10).translate(0, -0.0095, 0.0078), stl); }
     else if (t === 'I') { blade(0, 0.009, Math.PI / 2, 0.018, 0.0015, 0.0065); blade(-0.0068, -0.004, Math.PI / 2 + 0.52, 0.018, 0.0015, 0.0065); blade(0.0068, -0.004, Math.PI / 2 - 0.52, 0.018, 0.0015, 0.0065); }
     else { blade(0, 0.0112, 0, 0.022, 0.004, 0.008); blade(-0.0114, -0.0108, 0, 0.018, 0.0062, 0.004); blade(0.0114, -0.0108, 0, 0.018, 0.0062, 0.004); } }
   o(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(0, 0.044, 0), new V3(0, 0.09, 0.01), new V3(0.03, 0.16, 0.06), new V3(0.05, 0.22, 0.14)]), 20, 0.004, 8), w); // the cord
   return g;
 }
-const usbPort = (o, c, x, y, z, rot = 0) => { const dk = new THREE.MeshStandardMaterial({ color: 0x1a1a1c, roughness: 0.6 }), A = new THREE.MeshStandardMaterial({ color: 0x2f6fd0, roughness: 0.5 }); const m = c ? new RoundedBoxGeometry(0.009, 0.0032, 0.002, 2, 0.0015) : new RoundedBoxGeometry(0.0125, 0.0048, 0.002, 1, 0.0004); m.rotateZ(rot).translate(x, y, z); o(m, dk); if (!c) o(new THREE.BoxGeometry(0.0105, 0.0016, 0.0006).rotateZ(rot).translate(x, y, z + 0.0011), A); };
+const usbPort = (o, c, x, y, z, rot = 0) => { const dk = new THREE.MeshStandardMaterial({ color: 0x1a1a1c, roughness: 0.6 }), A = new THREE.MeshStandardMaterial({ color: 0x2f6fd0, roughness: 0.5 }); const m = c ? new RoundedBoxGeometry(0.009, 0.0032, 0.002, 2, 0.0015) : new RoundedBoxGeometry(0.0125, 0.0048, 0.002, 1, 0.0004); m.rotateZ(rot).translate(x, y, z); o(m, dk); if (!c) o(new BoxG(0.0105, 0.0016, 0.0006).rotateZ(rot).translate(x, y, z + 0.0011), A); };
 /* where Play plugs in: the socket's centre and outward normal (product frame); a plug hidden there till the hand brings one */
 function plugInAt(group, at, n) { const p = plugFor(); p.visible = false; group.add(p); group.userData.plug = p; group.userData.socket = { at, n }; const back = at.clone().addScaledVector(n, PLUG_L); group.userData.ctrlPt = back; group.userData.switchPt = back; }
 
@@ -82,7 +82,7 @@ DETAIL.pstrip2 = [SOCK_ROW];
 if (!DETAIL.powerstrip) DETAIL.powerstrip = [SOCK_ROW];
 NEWK.add('pstrip2'); NEWGEO.pstrip2 = pstrip2Geo;
 
-/* a wall socket outlet: a plate in the product colour with one or two sockets of the country's type, their centres stacked (or side by side) */
+/* a wall socket outlet: a plate in the product color with one or two sockets of the country's type, their centres stacked (or side by side) */
 function outletGeo(group, W, D, H) {
   const own = meshIn(group), n = +(dv('gang') ?? 2), side = dv('olay') === 'side', pd = D * 0.6, plate = new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.4 });
   own(new RoundedBoxGeometry(W, H, pd, 3, 0.004).translate(0, H / 2, -D + pd / 2), plate); // the plate on the wall

@@ -11,7 +11,7 @@ const BOARD = { repo: 'haleyhylee/human-scale', repoId: '', category: 'Guestbook
 MANUAL.splice(0, MANUAL.length,
   ['오른쪽 위 제품의 ≡ 버튼이나 제품 이름을 누르면 카테고리별 제품이 떠요. 위 검색창으로 찾아도 돼요.', 'Press ≡ or the product name on the right for every product by category, or search at the top right.'],
   ["내 3D 모델은 오른쪽 위 '내 3D' 버튼을 누르거나, 파일을 화면 아무 곳에나 끌어다 놓으면 들어가요.", "Bring in your own 3D model with 'my 3D' at the top right, or drop the file anywhere on the page."],
-  ['오른쪽 치수에서 크기·놓는 곳·색을 다듬어요. 아래로 스크롤하면 더 있어요.', 'Fine-tune the size, where it stands and its colour under Dimensions on the right. Scroll down for more.'],
+  ['오른쪽 치수에서 크기·놓는 곳·색을 다듬어요. 아래로 스크롤하면 더 있어요.', 'Fine-tune the size, where it stands and its color under Dimensions on the right. Scroll down for more.'],
   ['왼쪽 사람에서 실루엣이나 이름을 누르면 어린이·노인·휠체어 사용자 등 다른 사람을 고를 수 있어요.', 'Under Person, press the figure or the name to pick someone else: a child, an older person, a wheelchair user…'],
   ['왼쪽의 ▶ 동작을 누르면 사람이 쥐거나 눌러 보며 크기를 확인해요.', 'Press ▶ Play on the left: the person holds or presses it, so you can judge the size.'],
   ['왼쪽 위에서 아이소메트릭·3인칭·1인칭을, 큐브를 눌러 정면·측면·평면·후면을 봐요. 35mm를 누르면 렌즈가 바뀌어요.', 'Switch isometric, 3rd and 1st person at the top left; press a cube for the front, side, top or back. Tap 35 mm to change the lens.'],
@@ -131,7 +131,7 @@ function openPop(k) {
     if (k === 'board') buildBoard();
     if (k === 'scene') buildScene();
     if (k === 'data') buildData();
-    if (k === 'product') { const g = $('presetChips').querySelector('.chip[aria-pressed="true"]'); if (g) requestAnimationFrame(() => g.scrollIntoView({ block: 'center' })); }
+    if (k === 'product') { if (!$('presetQ').value) { railG = -1; syncRail(); } $('pBrowse').closest('.popbd').scrollTop = 0; } // always opened on All, from the top
   }
   if (document.activeElement !== $('presetQ')) requestAnimationFrame(() => $(POPS[k]).querySelector('.pclose').focus({ preventScroll: true }));
 }
@@ -622,7 +622,7 @@ for (const m of document.querySelectorAll('.more')) {
   const card = $('myModelCard'), stick = document.querySelector('#popProduct .pstick');
   stick.append(card); // on phones too: products on the left, your own model on the right
 }
-{ // material: ‹ › step through the swatches, like the colour's
+{ // material: ‹ › step through the swatches, like the color's
   const seg = () => $('matRows').querySelector('.seg.matsw'), btns = () => { const s = seg(); return s ? [...s.children].filter((b) => !b.hidden && !b.disabled) : []; };
   const at = () => btns().findIndex((b) => b.getAttribute('aria-pressed') === 'true');
   const sync = () => { const n = btns().length, i = at(); $('matPrev').disabled = n < 2 || i <= 0; $('matNext').disabled = n < 2 || i < 0 || i >= n - 1; };
@@ -640,21 +640,25 @@ for (const m of document.querySelectorAll('.more')) {
   new ResizeObserver(fit).observe(seg);
   new MutationObserver(fit).observe(seg, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden'] });
 }
-{ // the view's background: none at first (a saved PNG comes out see-through), or any colour, picked in a small window by the button; kept for the next visit
-  const BGS = ['', '#ffffff', '#f2f1ed', '#e6e8eb', '#efe7da', '#d2d4d6', '#1d1e1f'], root = document.documentElement, btn = $('bgBtn');
+{ // the view's background: none at first (a saved PNG comes out see-through), or any color, picked in a small window by the button; kept for the next visit
+  const BGS = ['', '#ffffff', '#f2f1ed', '#e6e6e3', '#efe7da', '#d2d4d6', '#1d1e1f'], root = document.documentElement, btn = $('bgBtn');
   const norm = (v) => { v = String(v || '').trim().replace(/^#?/, '#').toLowerCase(); if (/^#[0-9a-f]{3}$/.test(v)) v = '#' + [...v.slice(1)].map((c) => c + c).join(''); return /^#[0-9a-f]{6}$/.test(v) ? v : null; };
   let cur = (() => { try { return norm(localStorage.getItem('hs-bg')) || ''; } catch { return ''; } })(), pop = null;
+  let penC = ''; const now = () => (PEN.on ? penC : cur);
   const sync = () => {
-    if (!pop) return;
+    if (!pop) return; const cur = now();
     for (const b of pop.querySelectorAll('[data-bg]')) b.setAttribute('aria-pressed', String(b.dataset.bg === cur));
     pop.querySelector('input[type=color]').value = cur || '#ffffff'; const hx = pop.querySelector('.bghex'); if (document.activeElement !== hx) hx.value = cur ? cur.slice(1).toUpperCase() : '';
     hx.placeholder = L('투명', 'NONE');
   };
   const set = (v, keep) => {
-    cur = v; BG_CLEAR = !cur; if (cur) root.style.setProperty('--viewport', cur); else root.style.removeProperty('--viewport');
-    $('bgDot').classList.toggle('clear', BG_CLEAR); btn.title = BG_CLEAR ? L('배경: 투명', 'Background: none') : L(`배경: ${cur.toUpperCase()}`, `Background: ${cur.toUpperCase()}`);
-    if (keep !== false) { try { localStorage.setItem('hs-bg', cur); } catch {} }
-    applyTheme(); refresh({}); sync();
+    if (PEN.on) penC = v; else cur = v; show(); if (keep !== false && !PEN.on) { try { localStorage.setItem('hs-bg', cur); } catch {} }
+    refresh({}); sync();
+  };
+  const show = () => { // the line drawing starts on a clear background (a color can still be picked for it); the render's color comes back with the render or the wire
+    const c = now(); BG_PEN = PEN.on; BG_CLEAR = !c; if (c) root.style.setProperty('--viewport', c); else root.style.removeProperty('--viewport');
+    $('bgDot').classList.toggle('clear', BG_CLEAR); btn.title = BG_CLEAR ? L('배경: 투명', 'Background: none') : L(`배경: ${c.toUpperCase()}`, `Background: ${c.toUpperCase()}`);
+    applyTheme();
   };
   const close = () => { if (!pop || pop.hidden) return; pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
   const place = () => {
@@ -689,18 +693,19 @@ for (const m of document.querySelectorAll('.more')) {
   };
   btn.setAttribute('aria-haspopup', 'dialog'); btn.setAttribute('aria-expanded', 'false');
   set(cur, false);
+  { let was = PEN.on; const f = syncPenBtn; syncPenBtn = function () { f(); if (PEN.on !== was) { was = PEN.on; penC = ''; show(); refresh({}); sync(); } }; }
   btn.addEventListener('click', () => { if (pop && !pop.hidden) close(); else open(); });
 }
-{ // the light: day or night, brightness, colour and the soft room light round the scene, in a small window by the sun button left of the lens; kept for the next visit
+{ // the light: day or night, brightness, color and the soft room light round the scene, in a small window by the sun button left of the lens; kept for the next visit
   const btn = $('lightBtn'); let pop = null;
-  const ROWS = [['bri', '밝기', 'Brightness'], ['tone', '색', 'Colour'], ['amb', '은은한 빛', 'Soft light'], ['air', '공기', 'Air']];
+  const ROWS = [['bri', '밝기', 'Brightness'], ['tone', '색', 'Color'], ['amb', '은은한 빛', 'Soft light'], ['air', '공기', 'Air']];
   const close = () => { if (!pop || pop.hidden) return; pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
   const toneTxt = (v) => (v === 50 ? L('기본', 'Neutral') : v > 50 ? L(`따뜻 ${v - 50}`, `Warm ${v - 50}`) : L(`차갑 ${50 - v}`, `Cool ${50 - v}`));
   const title = () => { btn.title = L(`조명 · ${LT.night ? '밤' : '낮'} · 밝기 ${LT.bri}%`, `Light · ${LT.night ? 'night' : 'day'} · ${LT.bri}%`); $('nightBtn').setAttribute('aria-pressed', String(LT.night)); };
   { const sl = setLight; setLight = function (...a) { const r = sl.apply(this, a); title(); return r; }; }
   const sync = () => { if (!pop) return;
     for (const [k] of ROWS) { const r = pop.querySelector(`input[data-k="${k}"]`); r.value = LT[k]; pop.querySelector(`.litval[data-k="${k}"]`).textContent = k === 'tone' ? toneTxt(LT.tone) : LT[k] + '%'; }
-    for (const b of pop.querySelectorAll('.litseg button')) b.setAttribute('aria-pressed', String((b.dataset.n === '1') === LT.night));
+    for (const b of pop.querySelectorAll('.litseg button')) b.setAttribute('aria-pressed', String(b.dataset.s ? (b.dataset.s === '1') === LT.sh : (b.dataset.n === '1') === LT.night));
     pop.querySelector('.reset').disabled = lightIsDef(); };
   const set = (o, keep) => { setLight(o, keep !== false); title(); refresh({}); sync(); };
   const place = () => { const r = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight; let x = r.left + r.width / 2 - w / 2, y = r.top - h - 8; if (y < 8) y = r.bottom + 6; x = Math.max(8, Math.min(x, innerWidth - 8 - w)); if (y + h > innerHeight - 8) y = Math.max(8, innerHeight - 8 - h); Object.assign(pop.style, { left: `${Math.round(x)}px`, top: `${Math.round(y)}px` }); };
@@ -709,9 +714,10 @@ for (const m of document.querySelectorAll('.more')) {
       pop = document.createElement('div'); pop.className = 'colpop litpop'; pop.setAttribute('role', 'dialog'); pop.hidden = true;
       pop.innerHTML = '<div class="cphead"><b></b><button type="button" class="cpx">×</button></div><div class="litseg" role="group"><button type="button" data-n="0"></button><button type="button" data-n="1"></button></div>'
         + ROWS.map(([k]) => `<div class="litrow"><span class="litlab" data-k="${k}"></span><input type="range" min="0" max="100" step="1" data-k="${k}"${k === 'tone' ? ' class="tone"' : ''}><span class="litval" data-k="${k}"></span></div>`).join('')
+        + '<div class="litrow"><span class="litlab" data-k="sh"></span><div class="litseg shseg" role="group"><button type="button" data-s="1"></button><button type="button" data-s="0"></button></div></div>'
         + '<div class="litfoot"><button type="button" class="reset btn"></button></div>';
       for (const r of pop.querySelectorAll('input')) { r.addEventListener('input', () => set({ [r.dataset.k]: +r.value }, false)); r.addEventListener('change', () => set({ [r.dataset.k]: +r.value })); }
-      pop.addEventListener('click', (e) => { const sg = e.target.closest('.litseg button'); if (sg) set({ night: sg.dataset.n === '1' }); if (e.target.closest('.reset')) set(Object.assign({}, LIGHT_DEF)); if (e.target.closest('.cpx')) { close(); btn.focus(); } });
+      pop.addEventListener('click', (e) => { const sg = e.target.closest('.litseg button'); if (sg) set(sg.dataset.s ? { sh: sg.dataset.s === '1' } : { night: sg.dataset.n === '1' }); if (e.target.closest('.reset')) set(Object.assign({}, LIGHT_DEF)); if (e.target.closest('.cpx')) { close(); btn.focus(); } });
       document.body.append(pop);
       document.addEventListener('pointerdown', (e) => { if (pop && !pop.hidden && !pop.contains(e.target) && !btn.contains(e.target)) close(); }, true);
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && pop && !pop.hidden) { close(); btn.focus(); } });
@@ -720,6 +726,7 @@ for (const m of document.querySelectorAll('.more')) {
     pop.querySelector('.cphead b').textContent = L('조명', 'Light'); pop.setAttribute('aria-label', L('조명', 'Light'));
     pop.querySelector('.cpx').setAttribute('aria-label', L('닫기', 'Close')); pop.querySelector('.litseg').setAttribute('aria-label', L('낮과 밤', 'Day or night'));
     const [d, n] = pop.querySelectorAll('.litseg button'); d.textContent = L('낮', 'Day'); n.textContent = L('밤', 'Night');
+    { pop.querySelector('.litlab[data-k="sh"]').textContent = L('그림자', 'Shadow'); const sg = pop.querySelector('.shseg'); sg.setAttribute('aria-label', L('그림자', 'Shadow')); sg.children[0].textContent = L('켜기', 'On'); sg.children[1].textContent = L('끄기', 'Off'); }
     for (const [k, ko, en] of ROWS) { pop.querySelector(`.litlab[data-k="${k}"]`).textContent = L(ko, en); pop.querySelector(`input[data-k="${k}"]`).setAttribute('aria-label', L(ko, en)); }
     pop.querySelector('.reset').textContent = L('기본값', 'Default');
     pop.hidden = false; btn.setAttribute('aria-expanded', 'true'); sync(); place();
@@ -879,7 +886,7 @@ syncChipView(); // the example pictures are defined by now
   addEventListener('hashchange', show); setTimeout(show, 800);
 }
 
-/* ---------- scenes: the whole setup as a code (product, size, colour, person, pose, place, view, camera) ----------
+/* ---------- scenes: the whole setup as a code (product, size, color, person, pose, place, view, camera) ----------
    The code pasted into the product search (or opened as ?scene=…) brings it all back; scenes can be kept here or shared in a gallery. */
 var SCENE_HOLD, turnOff; // set by the turntable above (declared here, so not reset)
 const SCENE_KEYS = [...HKEYS, 'color', 'lens', 'lensFP', 'guides', 'ceil', 'nod', 'vanLvl', 'dinLvl', 'ghost', 'deskNoMon', 'ctrlTop', 'ctrlWant', 'itemMode', 'cookOff', 'supOff'];

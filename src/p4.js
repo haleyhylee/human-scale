@@ -1,7 +1,8 @@
 
 /* ---------- pose and ergonomic checks ---------- */
 /* the person stands (or sits) at rest until Play: then reaches, presses, types or pulls, and stays there */
-const effReach = () => (S.source === 'box' && holder.userData.inst && S.mode === 'use' ? 1 : S.mode === 'use' && anim.played && S.place === 'hand' && S.plan && S.plan.kind === 'hang' && S.A && !S.A.seated ? 1 /* hung from the hand already: it swings, it does not fly in through the thigh */ : S.mode === 'use' && !carried() && !anim.played && anim.phase === 'idle' ? 0 : anim.reach);
+const heldFast = () => S.place === 'hand' && S.source === 'box' && !!S.plan && (['box', 'tube', 'hug'].includes(S.plan.kind) || S.look === 'ball'); // what would fall if let go (a ball, a parcel, a ring): the hands are on it from the start and stay on it
+const effReach = () => (S.mode === 'use' && (heldFast() || (S.plan && S.plan.hoopBall)) ? 1 : S.source === 'box' && holder.userData.inst && S.mode === 'use' ? 1 : S.mode === 'use' && anim.played && S.place === 'hand' && S.plan && S.plan.kind === 'hang' && S.A && !S.A.seated ? 1 /* hung from the hand already: it swings, it does not fly in through the thigh */ : S.mode === 'use' && !carried() && !anim.played && anim.phase === 'idle' ? 0 : anim.reach);
 const anim = { played: false, reach: 1, pour: 0, fill: 0, lift: 0, open: 0, drink: 0, wave: 0, dry: 0, sweep: 0, sweepB: 0, show: 0, osc: 0, phase: 'idle', t: 0 };
 
 function isFlat(P) { return S.shape === 'box' && S.source === 'box' && Math.min(P.W, P.D) / Math.max(P.W, P.D) < 0.35; }
@@ -347,7 +348,7 @@ function evaluate() {
     const kind = handKind(), done = () => { for (const c of out.checks) if (RANK[c.level] > RANK[out.verdict]) out.verdict = c.level; out.summary = out.checks[0].v; return out; };
     if (kind === 'face') { // a phone or tablet held up in one hand
       if (S.source === 'box' && S.look === 'cushion' && S.style === 'shadow') { // a big eyeshadow palette: held up open in one hand like a book or a card, the other hand takes the shade
-        add(L('한 손 들기', 'One hand'), L(`손바닥에 책처럼 받쳐 들고 팔레트 면을 눈 쪽으로 봐요 · 다른 손으로 발라요 · 면 ${mmi(P.W)}×${mmi(P.H)}mm`, `Held up open on one palm like a book, the shades toward the eyes · the other hand takes the colour · ${mmi(P.W)}×${mmi(P.H)} mm`), P.W <= A.hand * 0.9 ? 'good' : 'warn');
+        add(L('한 손 들기', 'One hand'), L(`손바닥에 책처럼 받쳐 들고 팔레트 면을 눈 쪽으로 봐요 · 다른 손으로 발라요 · 면 ${mmi(P.W)}×${mmi(P.H)}mm`, `Held up open on one palm like a book, the shades toward the eyes · the other hand takes the color · ${mmi(P.W)}×${mmi(P.H)} mm`), P.W <= A.hand * 0.9 ? 'good' : 'warn');
         add(L('크기 감각', 'Size'), sizeTxt, 'info');
         return done();
       }

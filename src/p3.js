@@ -2,7 +2,8 @@
 /* ---------- scene ---------- */
 const canvas = $('c'), stage = $('stage');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); renderer.setClearColor(0x000000, 0); // see-through where nothing is drawn: a saved picture keeps no background unless one is chosen
-var BG_CLEAR = true; // the view's background: none (the page shows behind it), or a colour chosen with the BG button
+var BG_PEN = false; // the line drawing is on: clear by night too
+var BG_CLEAR = true; // the view's background: none (the page shows behind it), or a color chosen with the BG button
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.debug.checkShaderErrors = false; // asking the graphics card for its error log stops everything until each shader is done: the first picture of a many-material product (a car) came a good deal later
 THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fragment.replace('( softness_probability - 0.3 ) / ( 0.95 - 0.3 )', '( softness_probability - 0.6 ) / ( 0.98 - 0.6 )'); // a wide blur lets light leak in where parts lie above one another (a pale ring inside a car's shadow): cut more of it
@@ -24,13 +25,13 @@ controlsO.mouseButtons.LEFT = THREE.MOUSE.PAN; controlsO.touches.ONE = THREE.TOU
 canvas.addEventListener('pointerdown', (e) => { const ok = e.pointerType !== 'touch' || (scrollX === 0 && scrollY === 0); controlsP.zoomToCursor = ok; controlsO.zoomToCursor = ok; }, true);
 
 const hemi = new THREE.HemisphereLight(0xffffff, 0x80848a, 1.05); scene.add(hemi);
-/* a soft room's light all round, faint: the shapes read rounder and the colours less flat than under the plain lights alone. Its strength is set by the light button (0-100, 50 at first);
+/* a soft room's light all round, faint: the shapes read rounder and the colors less flat than under the plain lights alone. Its strength is set by the light button (0-100, 50 at first);
    three 0.160 has no environment intensity, so the room itself is dimmed, and the sky light turned down as the room comes up */
-/* the light button's settings: day or night, brightness, colour (cool to warm) and the soft room light; kept for the next visit */
-const LIGHT_DEF = { amb: 10, bri: 50, tone: 50, air: 10, night: false };
+/* the light button's settings: day or night, brightness, color (cool to warm) and the soft room light; kept for the next visit */
+const LIGHT_DEF = { amb: 10, bri: 50, tone: 50, air: 10, night: false, sh: true };
 const LT = Object.assign({}, LIGHT_DEF, (() => { try { const v = localStorage.getItem('hs-light'); if (v == null) return {}; const o = JSON.parse(v); if (o && !o.v && o.air === 50) delete o.air; /* saved while 50 was the default */ return typeof o === 'number' ? { amb: o } : o || {}; } catch { return {}; } })());
-const DAY_BG = new THREE.Color(0xe6e6e3); // the pale grey sweep behind the products by day (the page's own: a saved picture stays see-through)
-const NIGHT_BG = new THREE.Color(0x2b3141); // the view's background at night, unless a colour was chosen with the BG button
+const DAY_BG = new THREE.Color(0xffffff); // no background: white on screen, see-through in a saved picture. The pale grey sweep it used to be is a color to pick (E6E6E3)
+const NIGHT_BG = new THREE.Color(0x2b3141); // the view's background at night, unless a color was chosen with the BG button
 let envKey = '';
 /* the room the products are lit by: a product photographer's table. One big soft box above and in front, a tall strip at the side for the bright line along an edge, a black flag behind for its dark one, a pale floor */
 function softBoxRoom(k, tint) {
@@ -41,7 +42,7 @@ function softBoxRoom(k, tint) {
 }
 function lampLevel(root) { const k = (LT.night ? 1 : 0.15) * (0.5 + LT.bri / 100); root.traverse((o) => { if (o.isLight && o.userData.lampLight) o.intensity = o.userData.lampLight * k; if (o.userData.lampPool) o.material.opacity = LT.night ? o.userData.lampPool : 0; const m = o.material; if (o.isMesh && m && m.userData && m.userData.glow0 !== undefined) m.emissiveIntensity = m.userData.glow0 * (LT.night ? 2.6 : 1); }); } // a lamp's own light: full at night, a touch by day
 function applyLight() {
-  for (const k of ['amb', 'bri', 'tone', 'air']) LT[k] = Math.max(0, Math.min(100, Math.round(+LT[k] || 0))); LT.night = !!LT.night;
+  for (const k of ['amb', 'bri', 'tone', 'air']) LT[k] = Math.max(0, Math.min(100, Math.round(+LT[k] || 0))); LT.night = !!LT.night; LT.sh = LT.sh !== false; sun.castShadow = LT.sh; // shadows: on, or off from the light window
   const b = 0.5 + LT.bri / 100, tn = (LT.tone - 50) / 50, a = LT.amb / 100;
   const tint = new THREE.Color(0xffffff).lerp(new THREE.Color(tn > 0 ? 0xffc184 : 0xbcd2ff), Math.abs(tn) * 0.75); // cool blue-white to a warm lamp
   const k = (LT.night ? 0.1 + 0.25 * a : 0.86 + 0.9 * (a - 0.1)) * b, key = [k.toFixed(3), LT.tone, LT.night].join();
@@ -56,15 +57,16 @@ function applyLight() {
   try { near.color.copy(tint); near.userData.k = (LT.night ? 0.12 : 0.72 + 0.5 * a) * b; } catch (e) { /* made just below */ }
   try { applyTheme(); } catch (e) { /* the materials not made yet: the theme sets the background when they are */ }
   try { lampLevel(product); } catch (e) { /* no product yet */ }
+  try { DRAW.dirty = true; if (!LT.sh) CS.plane.visible = false; } catch (e) { /* before the first frame */ } // the soft shadow under things follows the switch as well
 }
-/* air: aerial perspective, things fading into the background colour with distance. Measured from where the view looks, so the product and the
+/* air: aerial perspective, things fading into the background color with distance. Measured from where the view looks, so the product and the
    person stay clear and what lies past them (the far end of a room, a field, a street) softens; 100 is a thick haze */
 const AIR_FOG = new THREE.Fog(0xffffff, 1, 10), AIR_R = { t: 0, r: 1, c: new THREE.Vector3() };
 function airFog(cam, tgt) {
   if (!(LT.air > 0) || (typeof PEN !== 'undefined' && PEN.on)) { scene.fog = null; return; }
   const now = performance.now(); if (now - AIR_R.t > 400) { AIR_R.t = now; try { const b = new THREE.Box3().setFromObject(holder); if (human.visible) b.expandByObject(human); const sp = b.getBoundingSphere(new THREE.Sphere()); AIR_R.r = Math.max(0.3, sp.radius); AIR_R.c.copy(sp.center); } catch (e) { /* nothing built yet */ } } // the scene's size, looked at now and then, not every frame
   const a = LT.air / 100, r = AIR_R.r, d = cam.position.distanceTo(AIR_R.c);
-  AIR_FOG.color.copy(MIR_BG); const c0 = 1 - Math.max(0, a - 0.4) / 0.6; AIR_FOG.near = Math.max(0.01, d + r * (1.05 * c0 - 0.6 * (1 - c0))); AIR_FOG.far = AIR_FOG.near + r * (0.6 + 9 * (1 - a) * (1 - a)); scene.fog = AIR_FOG; // the person and the product stay clear of it (it used to start in front of them and lay a white veil over the colours); only past 40 does it reach them
+  AIR_FOG.color.copy(MIR_BG); const c0 = 1 - Math.max(0, a - 0.4) / 0.6; AIR_FOG.near = Math.max(0.01, d + r * (1.05 * c0 - 0.6 * (1 - c0))); AIR_FOG.far = AIR_FOG.near + r * (0.6 + 9 * (1 - a) * (1 - a)); scene.fog = AIR_FOG; // the person and the product stay clear of it (it used to start in front of them and lay a white veil over the colors); only past 40 does it reach them
 }
 const lightIsDef = () => Object.keys(LIGHT_DEF).every((k) => LT[k] === LIGHT_DEF[k]);
 function setLight(o, keep = true) { Object.assign(LT, o); applyLight(); if (keep) { try { localStorage.setItem('hs-light', JSON.stringify({ ...LT, v: 2 })); } catch {} } }
@@ -78,6 +80,7 @@ const SUN0 = { p: sun.position.clone(), r: sun.shadow.radius, k: 2.6 };
 /* a car, an aeroplane: the shadow's reach grows to take in the whole of it (small things keep the finer one); a sports field, flat and wide, keeps the person's own */
 function sunFit() {
   const P = dims(), m = Math.max(P.W, P.D, P.H), big = S.source === 'box' && S.place === 'floor' && P.H > 1.2 && m > 2.6 && m <= 45, k = big ? Math.max(2.6, Math.hypot(P.W, P.D) / 2 + P.H * 0.45 + 0.4) : 2.6, c = big ? new THREE.Vector3(0, 0, product.position.z - P.D / 2) : new THREE.Vector3(), f = k / 2.6;
+  matMesh.scale.set(k * 3.6, k * 3.6, 1); matMesh.position.set(c.x, 0, c.z);
   if (Math.abs(k - SUN0.k) < 1e-3 && sun.target.position.distanceTo(c) < 1e-3) return; SUN0.k = k;
   sun.target.position.copy(c); sun.target.updateMatrixWorld(); sun.position.copy(SUN0.p).multiplyScalar(f).add(c); Object.assign(sun.shadow.camera, { left: -k, right: k, top: k, bottom: -k, near: 0.5 * f, far: 12 * f }); sun.shadow.camera.updateProjectionMatrix(); sun.shadow.radius = Math.max(2, SUN0.r / Math.sqrt(f)); sun.shadow.normalBias = 0.02 * Math.sqrt(f);
 }
@@ -103,18 +106,18 @@ function chromeEnv() {
 const mats = {
   body: new THREE.MeshPhysicalMaterial({ roughness: 0.4, clearcoat: 0.55, clearcoatRoughness: 0.25 }), // satin, like a display mannequin
   foam: new THREE.MeshStandardMaterial({ roughness: 0.52, name: 'foam' }), // named: its clones carry the name, so a wood or glass finish finds them too
-  foamDS: new THREE.MeshStandardMaterial({ roughness: 0.52, side: THREE.DoubleSide }), // the product colour seen from both sides (an open lamp shade)
-  shadeMetal: new THREE.MeshStandardMaterial({ roughness: 0.32, metalness: 0.65, side: THREE.DoubleSide }), // a painted metal shade, the product colour
+  foamDS: new THREE.MeshStandardMaterial({ roughness: 0.52, side: THREE.DoubleSide }), // the product color seen from both sides (an open lamp shade)
+  shadeMetal: new THREE.MeshStandardMaterial({ roughness: 0.32, metalness: 0.65, side: THREE.DoubleSide }), // a painted metal shade, the product color
   stemBlack: new THREE.MeshStandardMaterial({ color: 0x1c1c1e, roughness: 0.42, metalness: 0.15 }), // a black lamp stem
-  pad: new THREE.MeshStandardMaterial({ roughness: 0.97 }), // a product's soft parts (ear cushions, headband pad, ear tips): the product colour, deeper
-  trim: new THREE.MeshStandardMaterial({ roughness: 0.5 }), // a product's hard small parts and face panels: the product colour, a shade deeper and smoother
+  pad: new THREE.MeshStandardMaterial({ roughness: 0.97 }), // a product's soft parts (ear cushions, headband pad, ear tips): the product color, deeper
+  trim: new THREE.MeshStandardMaterial({ roughness: 0.5 }), // a product's hard small parts and face panels: the product color, a shade deeper and smoother
   surface: new THREE.MeshStandardMaterial({ roughness: 0.75 }),
   surfaceTop: new THREE.MeshStandardMaterial({ roughness: 0.6 }),
   frame: new THREE.MeshStandardMaterial({ roughness: 0.45, metalness: 0.35 }),
   lens: new THREE.MeshPhysicalMaterial({ color: 0xeaf2f4, roughness: 0.04, transparent: true, opacity: 0.22, depthWrite: false, clearcoat: 1 }), // a clear spectacle lens
   acetate: new THREE.MeshPhysicalMaterial({ color: 0x1c1d20, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.08 }), // a black acetate frame
   shade: new THREE.MeshPhysicalMaterial({ color: 0x0b0c0d, roughness: 0.03, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.02, transparent: true, opacity: 0.9, envMap: chromeEnv(), envMapIntensity: 0.16, depthWrite: false }), // a smoky black glass lens: the eye shows faintly through, the room glints off it
-  leather: new THREE.MeshPhysicalMaterial({ roughness: 0.42, clearcoat: 0.55, clearcoatRoughness: 0.35 }), // a bag in leather: the product colour, deeper and with a sheen
+  leather: new THREE.MeshPhysicalMaterial({ roughness: 0.42, clearcoat: 0.55, clearcoatRoughness: 0.35 }), // a bag in leather: the product color, deeper and with a sheen
   metal: new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: 0.035, envMap: chromeEnv(), envMapIntensity: 1 }), // mirror chrome: a studio of light and dark strips reflected in it, its own map so nothing else changes
   tire: new THREE.MeshStandardMaterial({ roughness: 0.9 }),
   joint: new THREE.MeshPhysicalMaterial({ roughness: 0.32, clearcoat: 0.7, clearcoatRoughness: 0.18 }), // the mannequin's joint balls: the body's white, a touch glossier
@@ -123,7 +126,7 @@ const mats = {
   seatFrame: new THREE.MeshStandardMaterial({ roughness: 0.45, metalness: 0.35 }),
   marker: new THREE.MeshBasicMaterial(),
   cup: new THREE.MeshStandardMaterial({ roughness: 0.35, color: 0xf4f4f1 }),
-  glaze: new THREE.MeshPhysicalMaterial({ roughness: 0.32, clearcoat: 0.8, clearcoatRoughness: 0.12 }), // a glazed mug: the product colour, glossy
+  glaze: new THREE.MeshPhysicalMaterial({ roughness: 0.32, clearcoat: 0.8, clearcoatRoughness: 0.12 }), // a glazed mug: the product color, glossy
   water: new THREE.MeshStandardMaterial({ userData: { noGlass: true }, color: 0x9fd0f5, transparent: true, opacity: 0.75, roughness: 0.1 }),
   pour: new THREE.MeshPhysicalMaterial({ color: 0x2f8fe8, transparent: true, opacity: 0.82, roughness: 0.05, clearcoat: 1 }), // water poured into a cup: plainly blue
   cupGlass: new THREE.MeshPhysicalMaterial({ color: 0xf2f7f8, transparent: true, opacity: 0.22, roughness: 0.04, clearcoat: 1, depthWrite: false, side: THREE.DoubleSide }), // a clear glass, so the water filling it shows
@@ -132,7 +135,7 @@ const mats = {
   kraft: new THREE.MeshStandardMaterial({ color: 0xc9a26e, roughness: 0.9 }), tape: new THREE.MeshStandardMaterial({ color: 0xd8b27c, roughness: 0.35 }), seam: new THREE.MeshStandardMaterial({ color: 0x6b5233, roughness: 0.9 }),
   glass: new THREE.MeshPhysicalMaterial({ color: 0xe8f1f4, roughness: 0.06, metalness: 0, transparent: true, opacity: 0.38, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false }),
   gold: new THREE.MeshStandardMaterial({ color: 0xd6b46a, roughness: 0.22, metalness: 1 }),
-  ringMetal: new THREE.MeshStandardMaterial({ roughness: 0.28, metalness: 0.55 }), // a ring's band: polished metal in the product colour
+  ringMetal: new THREE.MeshStandardMaterial({ roughness: 0.28, metalness: 0.55 }), // a ring's band: polished metal in the product color
   gem: new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.02, metalness: 0, clearcoat: 1, transparent: true, opacity: 0.9 }),
   mat: new THREE.MeshStandardMaterial({ roughness: 0.95 }),
 };
@@ -140,7 +143,7 @@ const tok = (n) => getComputedStyle(document.documentElement).getPropertyValue(n
 
 /* cutting mat with a 10 cm grid and 1 cm rulers on two edges */
 const floorShadow = new THREE.ShadowMaterial({ opacity: 0.15 }); // no grid: a floor that only takes the shadows, the background showing through
-const matMesh = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), floorShadow);
+const matMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), floorShadow); // only as wide as the lamp's shadow reaches (sunFit): 60 m wide, its far end took the corner shading and stood behind the scene as a grey band
 matMesh.rotation.x = -Math.PI / 2;
 matMesh.position.set(0, 0, 0);
 matMesh.receiveShadow = true;
@@ -163,8 +166,8 @@ CS.plane.rotation.x = Math.PI / 2; CS.plane.position.y = 0.0008; CS.plane.render
 
 /* ambient occlusion: inside corners, seams and the gaps between parts a little darker, as they are in real light (desktop only: on a phone it costs too much) */
 const AO = { on: !matchMedia('(max-width: 860px)').matches, comp: null, gtao: null, ortho: null, rad: 0, w: 0, h: 0, pr: 0 };
-/* the last step, to screen colours. The picture is see-through round the scene, and an edge pixel holds the colour already thinned by how much it covers: brightened as it stood, every outline shone white.
-   So it is taken back to its full colour first, turned to screen colours, then thinned again */
+/* the last step, to screen colors. The picture is see-through round the scene, and an edge pixel holds the color already thinned by how much it covers: brightened as it stood, every outline shone white.
+   So it is taken back to its full color first, turned to screen colors, then thinned again */
 function clearOut() {
   const p = new OutputPass(); p.material.fragmentShader = p.material.fragmentShader.replace('gl_FragColor = texture2D( tDiffuse, vUv );', 'gl_FragColor = texture2D( tDiffuse, vUv ); float a0 = clamp(gl_FragColor.a, 0.0, 1.0); if (a0 > 0.0) gl_FragColor.rgb = min(gl_FragColor.rgb / a0, vec3(1.0));').replace(/}\s*$/, 'gl_FragColor.rgb *= a0; gl_FragColor.a = a0; }');
   p.material.needsUpdate = true; return p;
@@ -197,7 +200,7 @@ function aoRender() {
 function contactShadow() {
   const now = performance.now();
   if (now - CS.t > 400) { CS.t = now; try { const b = new THREE.Box3().setFromObject(holder); if (human.visible) b.expandByObject(human); const c = b.getCenter(new THREE.Vector3()), z = b.getSize(new THREE.Vector3()); CS.c.set(c.x, 0, c.z); CS.r = Math.max(z.x, z.z) / 2 + 0.25; nearFit(); } catch (e) { CS.r = 0; } }
-  const on = CS.on && matMesh.visible && CS.r > 0 && CS.r < 6 && !(typeof PEN !== 'undefined' && PEN.on);
+  const on = CS.on && LT.sh && matMesh.visible && CS.r > 0 && CS.r < 6 && !(typeof PEN !== 'undefined' && PEN.on);
   CS.plane.visible = false; if (!on) return;
   const r = CS.r; Object.assign(CS.cam, { left: -r, right: r, top: r, bottom: -r }); CS.cam.position.copy(CS.c); CS.cam.updateProjectionMatrix(); CS.cam.updateMatrixWorld();
   const bg = scene.background, fg = scene.fog, ov = scene.overrideMaterial, mv = matMesh.visible, cc = renderer.getClearColor(new THREE.Color()), ca = renderer.getClearAlpha(), rt0 = renderer.getRenderTarget(), sm = renderer.shadowMap.autoUpdate;
@@ -236,25 +239,25 @@ function ceilShape(W, D, T, a) {
   return r;
 }
 
-/* things that are white unless you pick a colour: glazed ceramics (cups, bowls, plates, sanitaryware) and a t-shirt. The orange swatch then means orange */
+/* things that are white unless you pick a color: glazed ceramics (cups, bowls, plates, sanitaryware) and a t-shirt. The orange swatch then means orange */
 const whiteDef = () => typeof S !== 'undefined' && S.source !== 'model' && ((S.shape === 'cup' && (dv('mat') || { mug: 'solid', glass: 'glass' }[S.style] || 'ceramic') === 'ceramic') || (S.look === 'bowl' && (dv('mat') || 'ceramic') === 'ceramic') || S.look === 'tshirt' || (S.look === 'tocup' && dv('cupm') !== 'clear') || S.look === 'campfire' || S.style === 'toilet' || S.look === 'basin' || S.look === 'kiosk' || S.look === 'teapot');
 const WHITE_GLAZE = '#f3f1ec';
-/* products whose own body colour is not the site orange until a colour is picked (a black cane, a gold trophy): the swatch shows that colour */
-const NAT_COL = { ruler: '#c6c9cd', ball: () => (typeof ballCol === 'function' ? ballCol() : null), parcel: '#c9a26e', paper: '#f7f7f4', showerH: '#d9dadc', showerR: '#d9dadc', cakedome: () => (S.style === 'cloche' ? '#d9dadc' : null), instphoto: '#fbfbf8', remote: () => (S.style === 'pendant' ? '#f2c21b' : null), troll: () => ((S.style || 'wall') === 'wall' ? null : '#fbfaf6') }; // a sheet of paper and the chrome showers keep a colour of their own (the default swatch shows it): everything else starts in the product colour
-const SHADE_COL = { fabric: '#f1e7d6', paper: '#fbf7ee', glass: '#f6f4f0' }; // a lamp's own shade, until a colour is picked
+/* products whose own body color is not the site orange until a color is picked (a black cane, a gold trophy): the swatch shows that color */
+const NAT_COL = { ruler: '#c6c9cd', ball: () => (typeof ballCol === 'function' ? ballCol() : null), parcel: '#c9a26e', paper: '#f7f7f4', showerH: '#d9dadc', showerR: '#d9dadc', cakedome: () => (S.style === 'cloche' ? '#d9dadc' : null), instphoto: '#fbfbf8', remote: () => (S.style === 'pendant' ? '#f2c21b' : null), troll: () => ((S.style || 'wall') === 'wall' ? null : '#fbfaf6') }; // a sheet of paper and the chrome showers keep a color of their own (the default swatch shows it): everything else starts in the product color
+const SHADE_COL = { fabric: '#f1e7d6', paper: '#fbf7ee', glass: '#f6f4f0' }; // a lamp's own shade, until a color is picked
 const natDef = () => (typeof S !== 'undefined' && S.source !== 'model' && S.shape === 'cyl' && /^cola/.test(S.pkey || '') ? '#d01f26' : typeof S !== 'undefined' && S.source !== 'model' && S.shape === 'box' && !(S.look === 'racket' && S.style === 'bug') && ((typeof NAT_COL[S.look] === 'function' ? NAT_COL[S.look]() : NAT_COL[S.look]) || ((S.look === 'floorlamp' || S.look === 'tablelamp') && SHADE_COL[dv('smat')]))) || null;
-const prodCol = () => (typeof S !== 'undefined' && S.color) || (whiteDef() ? WHITE_GLAZE : natDef() || tok('--foam')); // the product's colour: chosen, or its own white, or the site orange
+const prodCol = () => (typeof S !== 'undefined' && S.color) || (whiteDef() ? WHITE_GLAZE : natDef() || tok('--foam')); // the product's color: chosen, or its own white, or the site orange
 const foamHex = () => '#' + new THREE.Color(tok('--foam')).getHexString();
 const MIR_BG = new THREE.Color('#ffffff'); // what a mirror shows where the room behind is empty
 function applyTheme() {
-  document.documentElement.classList.toggle('lt-night', BG_CLEAR && LT.night); document.documentElement.classList.toggle('lt-day', BG_CLEAR && !LT.night);
-  scene.background = BG_CLEAR ? (LT.night ? NIGHT_BG.clone() : null) : new THREE.Color(tok('--viewport')); MIR_BG.set(BG_CLEAR ? (LT.night ? NIGHT_BG : DAY_BG) : new THREE.Color(tok('--viewport')));
+  document.documentElement.classList.toggle('lt-night', BG_CLEAR && LT.night && !BG_PEN); document.documentElement.classList.toggle('lt-day', BG_CLEAR && (!LT.night || BG_PEN));
+  scene.background = BG_CLEAR ? (LT.night && !BG_PEN ? NIGHT_BG.clone() : null) : new THREE.Color(tok('--viewport')); MIR_BG.set(BG_CLEAR ? (LT.night ? NIGHT_BG : DAY_BG) : new THREE.Color(tok('--viewport')));
   for (const m of [mats.body, mats.joint, mats.band]) m.color.set(tok('--body'));
   mats.leather.color.set(prodCol()).multiplyScalar(0.78);
-  try { TOP_MAT.ceramic.color.set(prodCol()); } catch (e) { /* not made yet */ } // a glaze in the product's colour: white unless one is picked
+  try { TOP_MAT.ceramic.color.set(prodCol()); } catch (e) { /* not made yet */ } // a glaze in the product's color: white unless one is picked
   mats.foam.color.set(prodCol()); mats.glaze.color.set(prodCol()); mats.foamDS.color.set(prodCol()); mats.shadeMetal.color.set(prodCol()); mats.ringMetal.color.set(prodCol());
   mats.pad.color.set(prodCol()).multiplyScalar(0.62);
-  { const c = mats.trim.color.set(prodCol()); if (c.r + c.g + c.b < 0.12) c.lerp(new THREE.Color(0xffffff), 0.06); else c.multiplyScalar(0.8); } // the same colour a shade deeper (white mixed into a strong colour turned it pink); on black, a shade lighter
+  { const c = mats.trim.color.set(prodCol()); if (c.r + c.g + c.b < 0.12) c.lerp(new THREE.Color(0xffffff), 0.06); else c.multiplyScalar(0.8); } // the same color a shade deeper (white mixed into a strong color turned it pink); on black, a shade lighter
   mats.surface.color.set(tok('--surface'));
   mats.surfaceTop.color.set(tok('--surface')).multiplyScalar(0.93);
   mats.frame.color.set(tok('--ink-2'));
@@ -278,7 +281,7 @@ function disposeGroup(g) {
   }
 }
 function box(group, w, h, d, x, y, z, mat) {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  const m = new THREE.Mesh(new BoxG(w, h, d), mat);
   m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; m.userData.own = true;
   group.add(m);
   return m;

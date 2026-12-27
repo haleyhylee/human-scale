@@ -42,7 +42,7 @@ function meshData(p) { // ON_Mesh::Write, chunk version 3.8, as rhino3dm writes 
   h = F.out(); B.raw(h); own.push(h);
   cbuf(B, own, new Uint8Array(Float32Array.from(p.pos).buffer));
   cbuf(B, own, p.nrm ? new Uint8Array(Float32Array.from(p.nrm).buffer) : new Uint8Array(0));
-  for (let i = 0; i < 3; i++) cbuf(B, own, new Uint8Array(0)); // no texture coordinates, curvatures or colours
+  for (let i = 0; i < 3; i++) cbuf(B, own, new Uint8Array(0)); // no texture coordinates, curvatures or colors
   h = new Uint8Array(24); B.raw(h); own.push(h);
   B.raw(b64u8(T3DM.tag)); // the texture-mapping tag: a nested chunk, left out of this chunk's CRC
   h = new Bytes(8).i32(0).u8(1).out(); B.raw(h); own.push(h);
@@ -56,7 +56,7 @@ function meshData(p) { // ON_Mesh::Write, chunk version 3.8, as rhino3dm writes 
 function utf16z(s) { const b = new Bytes(s.length * 2 + 8).i32(s.length + 1); for (let i = 0; i < s.length; i++) b.u16(s.charCodeAt(i)); return b.u16(0).out(); }
 function uuid4() { const u = new Uint8Array(16); (globalThis.crypto || {}).getRandomValues ? crypto.getRandomValues(u) : u.forEach((_, i) => (u[i] = (Math.random() * 256) | 0)); u[7] = (u[7] & 0x0f) | 0x40; u[8] = (u[8] & 0x3f) | 0x80; return u; }
 const LAYER_UUID = [0x13, 0x98, 0x80, 0x95, 0x85, 0xe9, 0xd3, 0x11, 0xbf, 0xe5, 0x00, 0x10, 0x83, 0x01, 0x22, 0xf0]; // ON_Layer's class id
-/* one layer record as openNURBS writes it (chunk 1.15): its index, colour, name, id and parent's id; its CRC leaves the nested chunk out */
+/* one layer record as openNURBS writes it (chunk 1.15): its index, color, name, id and parent's id; its CRC leaves the nested chunk out */
 function layerRec(i, name, rgb, id, parent) {
   const head = new Bytes(64).u8(0x1f).u32(0).i32(i).u32(0xffffffff).u32(0xffffffff).u32(0).u8(rgb[0]).u8(rgb[1]).u8(rgb[2]).u8(0);
   for (let k = 0; k < 12; k++) head.u8(0);
@@ -207,7 +207,7 @@ function exportParts(opt = {}) {
 /* a product layer's name from what a part is made of, where the part has no name of its own */
 function matLayer(m) {
   const is = (...a) => a.includes(m), T = TOP_MAT;
-  if (is(mats.foam, mats.foamDS)) return L('본체(제품색)', 'Body (product colour)');
+  if (is(mats.foam, mats.foamDS)) return L('본체(제품색)', 'Body (product color)');
   if (is(mats.stemBlack, darkGloss, mats.tire, mats.lens)) return L('블랙 파츠', 'Black parts');
   if (is(mats.frame, steel, mats.shadeMetal, mats.metal, T.metal, mats.gold)) return L('금속', 'Metal');
   if (is(T.glass, mats.glass, lensMat) || (typeof MIRROR_MAT !== 'undefined' && m === MIRROR_MAT) || (m && m.transparent && m.opacity < 0.9)) return L('유리·투명', 'Glass');
@@ -280,9 +280,9 @@ $('btnExport').addEventListener('click', async () => {
 /* the view as a picture: the 3D scene alone (no buttons, tags or guide lines, no control marker), drawn again at twice the screen's sharpness, as a PNG */
 async function snapPNG() {
   const btn = $('btnSnap'); if (btn.disabled) return; btn.disabled = true;
-  const pr = renderer.getPixelRatio(), size = renderer.getSize(new THREE.Vector2()), k = Math.min(2 * pr, 4096 / Math.max(size.x, size.y)), mk = marker.visible;
+  const bg0 = scene.background; const pr = renderer.getPixelRatio(), size = renderer.getSize(new THREE.Vector2()), k = Math.min(2 * pr, 4096 / Math.max(size.x, size.y)), mk = marker.visible;
   try {
-    marker.visible = false; renderer.setPixelRatio(k); renderer.setSize(size.x, size.y, false); drawScene();
+    marker.visible = false; if (BG_CLEAR) scene.background = null; /* no background: see-through, by night too */ renderer.setPixelRatio(k); renderer.setSize(size.x, size.y, false); drawScene();
     const gl = renderer.domElement, out = document.createElement('canvas'); out.width = gl.width; out.height = gl.height;
     const x = out.getContext('2d'); x.drawImage(gl, 0, 0); paintOverlay(x, out.width / gl.getBoundingClientRect().width, gl.getBoundingClientRect()); // the sizes on screen go in too
     const blob = await new Promise((res) => out.toBlob(res, 'image/png'));
@@ -291,7 +291,7 @@ async function snapPNG() {
     const r = await saveBytes(`human-scale-${key}-${S.view}-${stamp}.png`, new Uint8Array(await blob.arrayBuffer()), 'image/png');
     if (r !== 'saved' && r !== 'declined') console.warn('image not saved', r);
   } catch (e) { console.error(e); }
-  finally { marker.visible = mk; renderer.setPixelRatio(pr); renderer.setSize(size.x, size.y, false); btn.disabled = false; }
+  finally { marker.visible = mk; scene.background = bg0; renderer.setPixelRatio(pr); renderer.setSize(size.x, size.y, false); btn.disabled = false; }
 }
 $('btnSnap').addEventListener('click', snapPNG);
 /* the labels and lines drawn over the 3D view (the sizes, the person, the guide heights, the ruler), painted onto a picture of it as they are on screen */

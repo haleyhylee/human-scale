@@ -105,7 +105,7 @@ function furnitureChecks(out, add, push, b0) {
         const sitH = b0.headCenter.y + 0.5 * A.headH - A.seatTop, ideal = sitH / 3, gap = top - A.seatTop, d = gap - ideal, lv = Math.abs(d) <= 0.03 ? 'good' : 'warn';
         add(L('식탁 높이', 'Table height'), L(`좌면~상판 ${cmi(gap)}cm · 앉은키의 1/3은 ${cmi(ideal)}cm`, `Seat to top ${cmi(gap)} cm · a third of sitting height is ${cmi(ideal)} cm`) + (lv === 'good' ? L(' · 알맞아요', ', about right') : ` · ${above(d)}`), lv);
         if (lv !== 'good') push(`dine-h:${S.persona}:${mmi(top)}`, 'warn', L(`상판을 ${mmi(A.seatTop + ideal)}mm로 하면 좌면과의 차이(차척)가 앉은키의 1/3이 돼요.`, `At ${mmi(A.seatTop + ideal)} mm the seat-to-top gap is a third of the sitting height.`), ok, () => setDimEffective('h', mmi(A.seatTop + ideal)));
-        kneeCheck(top - (dv('topT') / 1000 + 0.08) * S.scale);
+        kneeCheck(top - (dv('topT') / 1000 + (profT() ? 0.045 : 0.08)) * S.scale);
         ownSeat();
       } else elbowCheck(top);
       const n = P.W >= 1.8 ? 6 : P.W >= 1.2 ? 4 : 2, per = P.W / (n / 2);

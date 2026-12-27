@@ -11,7 +11,7 @@ function applyPreset(k) {
   if (!PRESETS[k]) k = k === 'instcam' ? 'digicam' : Object.keys(PRESETS)[0]; // a product since taken out (an old link or saved scene): the nearest one still here
   ovStash();
   if (S.cmp && familyOf(k) !== familyOf(S.pkey)) { S.cmp = false; S.cmpPrev = null; } // another family: sizes no longer side by side
-  if (S.color && (familyOf(k) || k) !== (familyOf(S.pkey) || S.pkey)) { S.color = null; COL_HIST.list = [null]; COL_HIST.i = 0; } // a colour picked belongs to that product: the next one starts in its own
+  if (S.color && (familyOf(k) || k) !== (familyOf(S.pkey) || S.pkey)) { S.color = null; COL_HIST.list = [null]; COL_HIST.i = 0; } // a color picked belongs to that product: the next one starts in its own
   const pr = PRESETS[k], was = S.supOff ? S.supPrev : S.place, sup = !!S.supOff, supAir = S.supAir; // where the last one stood (under a hidden support too)
   Object.assign(S, { source: 'box', preset: k, pkey: k, name: pr.name, shape: pr.shape, style: pr.style || null, look: pr.look || null, noHand: !!pr.noHand, noCtrl: !!pr.noCtrl, w: pr.w, d: pr.d, h: pr.h, place: pr.place, face: pr.face, ctrl: pr.ctrl, action: pr.action, scale: 1, posture: pr.posture || 'stand', base: { w: pr.w, d: pr.d, h: pr.h }, screen: !!pr.screen, lift: 0, ringSize: pr.size || S.ringSize });
   S.mode = 'use'; S.itemMode = null; // every product starts in use
@@ -35,7 +35,7 @@ function applyPreset(k) {
   cmpPlace(); // sizes side by side: a held one stays set down
   refresh({ rebuild: true, refit: true });
 }
-let railOn = true, railG = 0; // the categories on top are the way to browse: the old whole-list switch is gone
+let railOn = true, railG = -1; // the categories on top are the way to browse: the old whole-list switch is gone
 const collapsedGroups = new Set(); // groups folded shut in this visit (none at the start)
 function buildChips() {
   $('personaChips').replaceChildren(...ORDER.map((k) => {
@@ -62,7 +62,6 @@ function buildChips() {
     return g;
   }));
   $('pCats').replaceChildren((() => { const b = document.createElement('button'), c = document.createElement('small'); b.type = 'button'; b.dataset.pg = -1; b.append(L('전체', 'All')); c.textContent = PRESET_GROUPS.reduce((a, [, k]) => a + k.length, 0); b.append(c); b.addEventListener('click', () => { railG = -1; if ($('presetQ').value) { $('presetQ').value = ''; presetSearch(); } syncRail(); $('pBrowse').scrollIntoView({ block: 'nearest' }); }); return b; })(), ...PRESET_GROUPS.map(([[ko, en], keys], gi) => { const b = document.createElement('button'), c = document.createElement('small'); b.type = 'button'; b.dataset.pg = gi; b.append(L(ko, en)); c.textContent = keys.length; b.append(c); b.addEventListener('click', () => { railG = gi; collapsedGroups.delete(gi); const g = $('presetChips').querySelector(`.pgroup[data-pg="${gi}"]`); if (g) { g.classList.remove('collapsed'); g.querySelector('.gname').setAttribute('aria-expanded', 'true'); } if ($('presetQ').value) { $('presetQ').value = ''; presetSearch(); } syncRail(); $('pBrowse').scrollIntoView({ block: 'nearest' }); }); return b; }));
-  { const gi = S.source === 'box' && S.pkey ? groupOf(S.pkey) : -1; if (gi >= 0) railG = gi; }
   { const n = PRESET_GROUPS.reduce((a, [, keys]) => a + keys.length, 0); $('presetCount').textContent = L(`예시 제품 ${n}개`, `${n} Examples`); }
   syncGrpToggle(); syncChipView(); syncRail(); if ($('presetQ').value) presetSearch();
   syncExamples();
@@ -104,7 +103,7 @@ function syncRail() { // categories down the left, one category's products at a 
 function fitCats() { // the category buttons: every row ends flush, the last one too. Where the last row would be left with only a few, the buttons' own sides give way a little (never under 3px) so they fit in fewer rows; a last row still short stretches only so far, then stays on the left
   const n = $('pCats'), bs = [...n.querySelectorAll('button')]; if (!bs.length || !n.offsetWidth || getComputedStyle(n).display !== 'flex') { for (const b of bs) { b.style.flex = ''; b.style.paddingInline = ''; } return; }
   const W = n.clientWidth, gap = parseFloat(getComputedStyle(n).columnGap) || 0, CAP = 36;
-  for (const b of bs) { b.style.flex = '0 0 auto'; b.style.paddingInline = ''; } const p0 = parseFloat(getComputedStyle(bs[0]).paddingLeft) || 8, w0 = bs.map((b) => b.getBoundingClientRect().width);
+  for (const b of bs) { b.style.flex = '0 0 auto'; b.style.paddingInline = ''; b.style.fontWeight = '400'; } /* measured at the plain weight: the one chosen, in bold, must not push its row over */ const p0 = parseFloat(getComputedStyle(bs[0]).paddingLeft) || 8, w0 = bs.map((b) => b.getBoundingClientRect().width); for (const b of bs) b.style.fontWeight = '';
   const rowsAt = (p) => { const rows = []; let x = 1e9; bs.forEach((b, i) => { const w = w0[i] - 2 * (p0 - p); if (x + gap + w > W - 0.5) { rows.push([]); x = -gap; } rows[rows.length - 1].push(i); x += gap + w; }); return rows; };
   const spare = (rows, p) => { const l = rows[rows.length - 1]; return (W - l.reduce((a, i) => a + w0[i] - 2 * (p0 - p), 0) - gap * (l.length - 1)) / l.length; }; // how much wider each button of the last row would get to end flush
   let p = p0, rows = rowsAt(p); if (rows.length > 1 && spare(rows, p) > CAP) for (let q = p0 - 0.5; q >= 3; q -= 0.5) { const r = rowsAt(q); if (spare(r, q) <= CAP) { p = q; rows = r; break; } }
@@ -219,6 +218,7 @@ function randomProduct() {
   applyPreset(F ? F.sizes[Math.floor(Math.random() * F.sizes.length)][0] : o.key);
 }
 $('btnRandom').addEventListener('click', randomProduct);
+$('plistDice').addEventListener('click', () => { randomProduct(); const g = $('presetChips').querySelector('.chip[aria-pressed="true"]'); if (g) requestAnimationFrame(() => g.scrollIntoView({ block: 'center' })); }); // the same dice in the list: the one it lands on comes into view
 $('prodPrev').addEventListener('click', () => stepProduct(-1));
 $('prodNext').addEventListener('click', () => stepProduct(1));
 /* the support (table, counter, plinth…) hidden: it floats where it stood, and comes back as it was */
@@ -256,6 +256,9 @@ for (const [id, key] of [['pW', 'w'], ['pD', 'd'], ['pH', 'h']]) {
 $('sIn').addEventListener('input', (e) => { S.scale = +e.target.value / 100; refresh({ rebuild: true }); });
 $('cIn').addEventListener('input', (e) => { if (topCtrl()) { S.ctrlTop = +e.target.value; refresh({ rebuild: true }); return; } S.ctrl = +e.target.value; S.ctrlWant = null; refresh({ rebuild: S.source === 'box' && ['standac', 'washer'].includes(S.look) }); }); // a display or dial drawn at the control's height moves with it
 $('ringIn').addEventListener('input', (e) => { S.ringSize = +e.target.value; refresh({ rebuild: true }); });
+const rDet0 = () => (PRESETS[S.pkey] && PRESETS[S.pkey].det) || {}; // the corner as the product comes
+function rMoved() { return (S.rr != null && S.rr !== 60) || R_KEYS.some((k) => S.det && S.det[k] != null && String(S.det[k]) !== String(rDet0()[k] ?? (detSpec().find((x) => x.k === k) || {}).def)); }
+function rReset() { delete S.rr; for (const k of R_KEYS) if (S.det) { if (rDet0()[k] != null) S.det[k] = rDet0()[k]; else delete S.det[k]; } }
 $('rrIn').addEventListener('input', (e) => { S.rr = +e.target.value; refresh({ rebuild: true }); });
 $('rrN').addEventListener('change', (e) => { if (e.target.value !== '') { S.rr = clamp(Math.round(+e.target.value / 5) * 5, 0, 150); refresh({ rebuild: true }); } });
 $('gOpIn').addEventListener('input', (e) => { S.gOp = +e.target.value; refresh({ rebuild: true }); });
@@ -307,7 +310,7 @@ $('ceilOn').querySelector('.roofic').addEventListener('click', () => $('ceilOn')
 $('ceilReset').addEventListener('click', () => { S.ceil = { on: S.ceil.on, std: 'ko', h: 2300, w: 4000, d: 4000, t: 9.5, a: 0 }; refresh({ rebuild: S.place === 'wall' }); }); // back to the Korean apartment, 9.5 mm (a plasterboard)
 $('ceilStd').addEventListener('click', (e) => { const b = e.target.closest('[data-std]'); if (!b) return; S.ceil = { ...S.ceil, std: b.dataset.std, h: CEIL_STDS[b.dataset.std][0] }; refresh({ rebuild: S.place === 'wall' }); });
 for (const [id, k, lo, hi] of [['ceilH', 'h', 2000, 8000], ['ceilW', 'w', 1000, 12000], ['ceilD', 'd', 1000, 12000], ['ceilT', 't', 4, 400], ['ceilA', 'a', 0, 45]]) { const set = (v) => { if (!(v >= lo && v <= hi)) return; S.ceil = { ...S.ceil, [k]: k === 't' ? Math.round(v * 2) / 2 : Math.round(v) }; refresh({ rebuild: k === 'h' && S.place === 'wall' }); }; $(id).addEventListener('input', (e) => set(+e.target.value)); $(id + 'n').addEventListener('change', (e) => set(+e.target.value)); }
-function setColor(hex, fromHist) { // the product's colour: from a swatch, the picker, a code, CMYK or the eyedropper
+function setColor(hex, fromHist) { // the product's color: from a swatch, the picker, a code, CMYK or the eyedropper
   if (hex && !/^#[0-9a-f]{6}$/i.test(hex)) return;
   const v = hex ? hex.toLowerCase() : null; if (v === S.color) return;
   if (!fromHist) { const H = COL_HIST; H.list = H.list.slice(0, H.i + 1); if (H.list[H.i] !== v) { H.list.push(v); if (H.list.length > 40) H.list.shift(); } H.i = H.list.length - 1; }
@@ -424,10 +427,10 @@ $('surfReset').addEventListener('click', () => { if (!S.surf) return; const n = 
 $('surfNum').addEventListener('change', (e) => setSurf(+e.target.value));
 for (const [id, k] of [['backD', 'back'], ['plW', 'plinthW'], ['plD', 'plinthD'], ['plR', 'plinthR'], ['wallD', 'wallD'], ['wallX', 'wallX'], ['vanD', 'vanD'], ['vanGap', 'vanGap'], ['vanSink', 'vanSink'], ['vanTap', 'vanTap']]) { $(id).addEventListener('input', (e) => setSurf(+e.target.value, k)); $(id + 'n').addEventListener('change', (e) => setSurf(+e.target.value, k)); }
 /* detail sizes: a slider or a number sets one part; a button picks a material or armrests on/off */
-$('detReset').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); const lamp = ['lamp', 'lampS'].includes(detKind()); S.det = {}; delete S.rr; if (lamp && S.base) S.h = S.base.h; detApply(); S.preset = S.preset || null; refresh({ rebuild: true, refit: true }); }); // every detail back to its default (a cap's brim, a lamp's parts…)
+$('detReset').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); const lamp = ['lamp', 'lampS'].includes(detKind()); { const rk = {}; for (const k of R_KEYS) if (S.det && S.det[k] != null) rk[k] = S.det[k]; S.det = rk; } if (lamp && S.base) S.h = S.base.h; detApply(); S.preset = S.preset || null; refresh({ rebuild: true, refit: true }); }); // every detail back to its default (a cap's brim, a lamp's parts…)
 function setDet(k, v) { const sp = detSpec().find((x) => x.k === k); if (!sp) return; if (sp.col) { v = String(v).trim(); if (!v.startsWith('#')) v = '#' + v; if (!/^#[0-9a-f]{6}$/i.test(v)) return; v = v.toLowerCase(); } else if (!sp.opts) v = clamp(Math.round(+v / sp.step) * sp.step, sp.min, sp.max); else v = sp.opts.find((o) => String(o[0]) === String(v))[0]; if (lampDet(k, v)) { refresh({ rebuild: true, refit: 'soft' }); return; } S.det = { ...(S.det || {}), [k]: v }; if (sp.onPick) { sp.onPick(v); refresh({ rebuild: true, refit: 'soft' }); return; } if (sp.apply) { detApply(); refresh({ rebuild: true, refit: 'soft' }); } else refresh({ rebuild: true }); }
-for (const id of ['detRows', 'matRows']) $(id).addEventListener('input', (e) => { const el = e.target; if (el.dataset.det && (el.type === 'color' || el.classList.contains('dethex'))) { setDet(el.dataset.det, el.value); return; } if (el.dataset.det && el.value !== '' && (el.type === 'range' || !isNaN(+el.value))) { if (el.type === 'number' && (+el.value < +el.min || +el.value > +el.max)) return; setDet(el.dataset.det, el.value); } });
-for (const id of ['detRows', 'matRows']) $(id).addEventListener('change', (e) => { const el = e.target; if (el.type === 'number' && el.dataset.det) setDet(el.dataset.det, el.value); });
+for (const id of ['detRows', 'rRows', 'matRows']) $(id).addEventListener('input', (e) => { const el = e.target; if (el.dataset.det && (el.type === 'color' || el.classList.contains('dethex'))) { setDet(el.dataset.det, el.value); return; } if (el.dataset.det && el.value !== '' && (el.type === 'range' || !isNaN(+el.value))) { if (el.type === 'number' && (+el.value < +el.min || +el.value > +el.max)) return; setDet(el.dataset.det, el.value); } });
+for (const id of ['detRows', 'rRows', 'matRows']) $(id).addEventListener('change', (e) => { const el = e.target; if (el.type === 'number' && el.dataset.det) setDet(el.dataset.det, el.value); });
 for (const id of ['detRows', 'formRows', 'matRows', 'petRows']) $(id).addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b) setDet(b.parentElement.dataset.det, b.dataset.v); });
 $('unitAddR').addEventListener('click', () => addUnit(false));
 $('unitDel').addEventListener('click', () => {
@@ -851,7 +854,7 @@ function setDimRaw(key, v) {
   S.preset = null;
 }
 for (const [id, key] of [['rW', 'w'], ['rD', 'd'], ['rH', 'h']]) $(id).addEventListener('input', (e) => { setDimRaw(key, dimRound(+e.target.value)); refresh({ rebuild: true }); });
-$('dimReset').addEventListener('click', () => { if (!S.base) return; if (sizeUnit()) { S.row = S.row.map((u, i) => (i === S.pick ? { ...u, w: S.base.w, d: roundBase() ? S.base.w : S.base.d, h: S.base.h } : u)); refresh({ rebuild: true }); return; } Object.assign(S, S.base); if (roundBase()) S.d = S.w; S.ctrl = Math.min(S.ctrlWant ?? S.ctrl, S.h); S.ctrlWant = null; refresh({ rebuild: true }); });
+$('dimReset').addEventListener('click', () => { if (!S.base) return; rReset(); if (sizeUnit()) { S.row = S.row.map((u, i) => (i === S.pick ? { ...u, w: S.base.w, d: roundBase() ? S.base.w : S.base.d, h: S.base.h } : u)); refresh({ rebuild: true }); return; } Object.assign(S, S.base); if (roundBase()) S.d = S.w; S.ctrl = Math.min(S.ctrlWant ?? S.ctrl, S.h); S.ctrlWant = null; refresh({ rebuild: true }); });
 
 /* ---------- lens, posture, history, resets, 1-person look ---------- */
 { // the lens: each press steps on through 16 · 24 · 35 · 50 · 85 · 200 and round again; its icon goes back to the default
@@ -1075,7 +1078,7 @@ $('ovAll').addEventListener('click', () => { const l = ovList(); S.ovOff = l.som
 $('ovLeg').addEventListener('click', (e) => { const b = e.target.closest('[data-ov]'); if (!b) return; if (b.dataset.ov === 'avg') S.ovAvg = S.ovAvg === false; else { const u = ovList()[+b.dataset.ov]; if (!u) return; const k = ovKey(u), off = new Set(S.ovOff || []); if (off.has(k)) off.delete(k); else off.add(k); S.ovOff = [...off]; } refresh(); commit(); }); // one outline on or off
 $('ovAvg').addEventListener('change', (e) => { S.ovAvg = e.target.checked; refresh(); });
 /* fold a section of the person or dimensions pane by its title (the orange dash turns to +); fold or unfold them all; kept between visits */
-const FOLD = (() => { try { return new Set(JSON.parse(localStorage.getItem('hs-fold') || '[]')); } catch { return new Set(); } })();
+const FOLD = (() => { try { const f = new Set(JSON.parse(localStorage.getItem('hs-fold') || '[]')); if (!localStorage.getItem('hs-foldov')) { f.add('ovBox'); localStorage.setItem('hs-foldov', '1'); localStorage.setItem('hs-fold', JSON.stringify([...f])); } return f; /* 'outline other sizes' starts folded */ } catch { return new Set(); } })();
 const foldKey = (f) => f.id || f.closest('section').id + ':' + [...f.parentElement.children].filter((x) => x.classList.contains('field')).indexOf(f);
 const foldTitle = (f) => { const t = f.firstElementChild; return t && t.matches('.label, .lab, .lrow') ? t : null; };
 const foldSecs = ['tab-person', 'tab-set'].map((id) => $(id));

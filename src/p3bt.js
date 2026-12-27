@@ -11,8 +11,8 @@ function rp(P, n = 7) {
 const turnG = (P, cz = 0, seg = 72, n = 7) => new THREE.LatheGeometry(rp(P, n), seg).rotateY(Math.PI).translate(0, 0, cz); // its seam at the back
 /* the same skin with its picture running by real height, for a print: y0..y1 is the whole picture */
 function printG(P, cz, y0, y1, seg = 96, off = 0) { const g = new THREE.LatheGeometry(rp(P).map((p) => new THREE.Vector2(p.x + off, p.y)), seg).rotateY(Math.PI).translate(0, 0, cz), p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setY(i, (p.getY(i) - y0) / (y1 - y0)); return g; }
-const inkM = (key, w, h, draw, o = {}) => new THREE.MeshPhysicalMaterial({ map: texOnce(key, w, h, draw), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, roughness: 0.45, ...o }); // ink over the product's own colour
-const ownCol = (o) => Object.assign(new THREE.MeshPhysicalMaterial(o), { color: mats.foam.color }); // the product colour on a surface of its own (gloss, metal ink)
+const inkM = (key, w, h, draw, o = {}) => new THREE.MeshPhysicalMaterial({ map: texOnce(key, w, h, draw), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, roughness: 0.45, ...o }); // ink over the product's own color
+const ownCol = (o) => Object.assign(new THREE.MeshPhysicalMaterial(o), { color: mats.foam.color }); // the product color on a surface of its own (gloss, metal ink)
 /* fine ribs round a cap: a turned wall whose radius ripples n times round, its top edge rounded over */
 function ribbed(r, dep, n, y0, y1, cz, top = 0.0012, bot = 0.0004) {
   const N = n * 6, ring = [], add = (rr, y, k) => ring.push([rr, y, k]); add(r - bot, y0, 0); add(r, y0 + bot * 1.5, 1); add(r, (y0 + y1) / 2, 1); add(r, y1 - top * 1.6, 1);
