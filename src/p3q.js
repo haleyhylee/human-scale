@@ -322,7 +322,7 @@ function litterGeo(group, W, D, H) {
    kibble, pressed flat over the top to a sewn seam with a carry slot cut through it; a printed label on the front (your image goes there) */
 function kibbleGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, seal = Math.min(0.045, H * 0.08), bodyH = H - seal, e = 6, im = userImgMat('cosm', W * 0.78, bodyH * 0.6);
-  const film = new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.5, side: THREE.DoubleSide }), seam = new THREE.MeshStandardMaterial({ color: mats.foam.color.clone().multiplyScalar(0.8), roughness: 0.6 });
+  const film = new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.5, side: THREE.DoubleSide }), seam = new THREE.MeshStandardMaterial({ color: mats.foam.color.clone().multiplyScalar(0.8), userData: { fin: true }, roughness: 0.6 });
   const bOf = (t) => (D / 2) * (t < 0.08 ? 0.86 + 0.14 * Math.sin((t / 0.08) * Math.PI / 2) : t < 0.8 ? 1 - 0.05 * Math.sin(((t - 0.08) / 0.72) * Math.PI) * 0 : Math.max(0.006, Math.cos(((t - 0.8) / 0.2) * Math.PI / 2)));
   const aOf = (t) => (W / 2) * (t < 0.8 ? 1 : 1 - 0.015 * ((t - 0.8) / 0.2));
   const mk = (pos, idx) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; };
@@ -499,7 +499,7 @@ Object.assign(NEWGEO, { hamster: hamsterGeo, birdcage: birdcageGeo, dogstep: dog
 const massageLay = () => { const D = S.d / 1000, H = S.h / 1000, a = deg(clamp(+(dv('mrec') ?? 50), 35, 62)), ad = (a * 180) / Math.PI, lb = deg(clamp(12 + ((ad - 30) * 58) / 45, 12, 70)), top = 0.47, Lb = clamp((H - top - 0.03) / Math.sin(deg(60)), 0.6, 1.05), zb = -D + Lb * Math.cos(a) + 0.2 * Math.sin(a) + 0.03; return { zb, a, t: 0, top, kn: 0, lb, Lb }; };
 const massageKnee = (A) => { const L = massageLay(), k = S.scale || 1; if (!A || !A.H) return { kz: L.zb + 0.1 + 0.44, ky: L.top + 0.09, sh: 0.4, cr: 0.05 }; return { kz: L.zb + lieHipOff(A, 0.1) + A.thigh / k, ky: L.top + (0.066 * A.H) / k, sh: A.shank / k, cr: (0.05 * A.H) / 1.75 / k }; };
 function massageGeo(group, W, D, H) {
-  const L = massageLay(), A = S.A && S.A.H ? S.A : null, K = massageKnee(A), own = meshIn(group), cm = propMat(), M = gMats(), pad = Object.assign(mats.foam.clone(), { roughness: 0.65 });
+  const L = massageLay(), A = S.A && S.A.H ? S.A : null, K = massageKnee(A), own = meshIn(group), cm = propMat(), M = gMats(), pad = Object.assign(mats.foam.clone(), { roughness: 0.65, userData: { soft: true } });
   const aw = clamp(W * 0.17, 0.11, 0.15), sw = W - 2 * aw - 0.006, r = new V3(0, Math.sin(L.a), -Math.cos(L.a)), nrm = new V3(0, Math.cos(L.a), Math.sin(L.a)), P0 = new V3(0, L.top, L.zb), z0 = L.zb - 0.06, z1 = K.kz - 0.06;
   own(new RoundedBoxGeometry(W - 0.05, L.top - 0.1, z1 - z0 + 0.1, 3, 0.04).translate(0, (L.top - 0.1) / 2 + 0.004, (z0 + z1) / 2 - 0.05), cm); // the base under the seat
   own(new RoundedBoxGeometry(sw, 0.1, z1 - z0 + 0.04, 3, 0.04).translate(0, L.top - 0.05, (z0 + z1) / 2 + 0.02), pad); // the seat cushion, its top at the seat line

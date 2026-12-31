@@ -192,7 +192,7 @@ function dripbagGeo(group, W, D, H) {
      with zigzag-cut crimped ends; a stand-up pouch, round at its gusseted bottom, flat to the zip and the sealed top; the same with a
      spout and cap; and a side-gusset bag, square in plan with folded sides, pressed flat to its top seal */
   const own = meshIn(group), cz = -D / 2, st = S.style || 'stand';
-  const film = new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.36, metalness: 0, side: THREE.DoubleSide }), crimp = new THREE.MeshStandardMaterial({ color: mats.foam.color.clone().multiplyScalar(0.86), roughness: 0.5 });
+  const film = new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.36, metalness: 0, side: THREE.DoubleSide }), crimp = new THREE.MeshStandardMaterial({ color: mats.foam.color.clone().multiplyScalar(0.86), userData: { fin: true }, roughness: 0.5 });
   const mk = (pos, idx) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; };
   const ridges = (x0, x1, y0, y1, n, vertical, z) => { for (let k = 0; k < n; k++) { const f = (k + 0.5) / n; if (vertical) own(new BoxG(0.0007, y1 - y0, 0.0004).translate(x0 + (x1 - x0) * f, (y0 + y1) / 2, cz + z), crimp); else own(new BoxG(x1 - x0, 0.0007, 0.0004).translate((x0 + x1) / 2, y0 + (y1 - y0) * f, cz + z), crimp); } };
   if (st === 'flat' || st === 'stick') { // two film sheets sealed at the edges, puffed between the seals

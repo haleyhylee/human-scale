@@ -380,7 +380,7 @@ function rackGeo0(group, W, D, H) {
 const lockerLay = () => { const H = S.h / 1000, base = 0.06, top = 0.02, r = Math.round(clamp(+(dv('lrows') ?? 2), 1, 4)), c = Math.round(clamp(+(dv('lcols') ?? 3), 1, 4)), dh = (H - base - top) / r; return { base, top, r, c, dh, hy: (i) => base + (r - 1 - i) * dh + (r === 1 ? Math.min(1.05, dh * 0.55) : dh * 0.5) }; }; // hy(row from the top): the handle's height
 const lockerCtrl = () => Math.round(lockerLay().hy(0) * 1000); // the top row's handle: the one to reach
 function lockerGeo(group, W, D, H) {
-  const own = meshIn(group), L = lockerLay(), F = mats.foam, t = 0.008, g = 0.003, inner = new THREE.MeshStandardMaterial({ color: F.color.clone().multiplyScalar(0.5), roughness: 0.6, metalness: 0.25 });
+  const own = meshIn(group), L = lockerLay(), F = mats.foam, t = 0.008, g = 0.003, inner = new THREE.MeshStandardMaterial({ color: F.color.clone().multiplyScalar(0.5), roughness: 0.6, metalness: 0.25, userData: { fin: true } });
   const dark = new THREE.MeshStandardMaterial({ color: 0x1b1c1e, roughness: 0.7 }), cz = -D / 2, fz = -0.012; // the doors' faces sit a little behind the front of the frame
   own(new BoxG(W, H - L.base, t).translate(0, L.base + (H - L.base) / 2, -D + t / 2), F); // the back
   for (const sx of [-1, 1]) own(new BoxG(t, H - L.base, D).translate(sx * (W / 2 - t / 2), L.base + (H - L.base) / 2, cz), F); // the sides
@@ -967,7 +967,7 @@ function bevdispGeo(group, W, D, H) {
   cup.visible = fill.visible = flow.visible = false; group.userData.tick = (on) => { cup.visible = fill.visible = flow.visible = on; };
   group.userData.ctrlPt = new V3(0, ty + 0.045, fz + 0.04); // the tap's lever
 }
-DETAIL.bevdisp = [FRAME_ROW('solid'), { k: 'bdrink', ko: '음료', en: 'Drink', opts: [['lemon', '레몬물', 'Lemon water'], ['orange', '오렌지', 'Orange'], ['berry', '베리', 'Berry']], def: 'lemon' }];
+DETAIL.bevdisp = [FRAME_ROW('same', true), { k: 'bdrink', ko: '음료', en: 'Drink', opts: [['lemon', '레몬물', 'Lemon water'], ['orange', '오렌지', 'Orange'], ['berry', '베리', 'Berry']], def: 'lemon' }];
 
 /* an espresso machine for a café: a long body on steel legs, two (or three) group heads with portafilters, steam wands at each end, a hot-water tap, gauges, a cup-warmer tray with rails on top, a drip tray with grates */
 function espressoGeo(group, W, D, H) {

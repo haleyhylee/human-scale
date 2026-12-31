@@ -759,7 +759,7 @@ function dryrackGeo(group, W, D, H) {
   const sy = 0.32, sx = hx + 0.07 * (1 - sy / ty) - 0.012; // the lower shelf between the legs
   for (const z of [zF + 0.004, zB - 0.004]) own(rodGeo(new V3(-sx, sy, z), new V3(sx, sy, z), 0.006, 8), fr); railSet(-sx + 0.02, sx - 0.02, sy, sy, 6);
 }
-DETAIL.dryrack = [FRAME_ROW('solid')];
+DETAIL.dryrack = [FRAME_ROW('same', true)];
 NEWK.add('dryrack'); NEWGEO.dryrack = dryrackGeo;
 /* a jerry can (말통): a blow-moulded HDPE can, the body a rounded block with a recessed panel on each face and a ring round its foot, an arched handle
    moulded into the top (the fingers go through under it), the screw cap's neck at one end, a small vent cap at the other. Carried by the handle */
