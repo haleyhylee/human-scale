@@ -1184,6 +1184,12 @@ svg.ic.xmark { width: 18px; height: 18px; }
 /* the line drawing, under the model files */
 .vecsec { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
 .vecsec .vechint { margin: 0; }
+.exguide { margin-top: 18px; border-top: 1px solid var(--line); }
+.exguide > summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; font-size: 13px; color: var(--ink-2); cursor: pointer; list-style: none; }
+.exguide > summary::-webkit-details-marker { display: none; }
+.exguide > summary::after { content: ""; width: 7px; height: 7px; margin: -4px 3px 0 0; border: solid currentColor; border-width: 0 1px 1px 0; transform: rotate(45deg); }
+.exguide[open] > summary::after { margin-top: 4px; transform: rotate(-135deg); }
+.pop .exguide > .explist { margin-top: 0; padding-top: 0; border-top: 0; }
 .expsrf { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; }
 .expsrf[hidden] { display: none; }
 .expsrf .lb { font-size: 12px; color: var(--ink-2); }
@@ -2067,6 +2073,14 @@ html[lang="en"] .seo-intro [lang="ko"] { display: none; }
             <div class="expsrf" id="expSrfRow"><span class="lb" data-en="Rhino">라이노</span><div class="seg expfmt" id="expSrf" role="group" aria-label="라이노로 가져가는 방법" data-en-aria="Into Rhino as"><button type="button" data-f="nurbs" aria-pressed="true">NURBS</button><button type="button" data-f="mesh" aria-pressed="false" data-en="Mesh">메시</button><button type="button" id="btnPyCopy" data-en="Python code">파이썬 코드</button></div></div>
             <button type="button" class="btn wide accent" id="btnExport">3DM · OBJ · STL 받기 (zip)</button>
             <p class="hint" id="expMsg" aria-live="polite" hidden></p>
+            <div class="vecsec">
+              <p class="exlead"><svg class="exico" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 2.75h9l4 4v14.5h-13z"/><path d="M14.5 2.75v4h4"/><path d="M8.6 16.6c0-3.3 1.5-5 3.4-5s3.4 1.7 3.4 5"/><path d="M8.4 11.6h7.2"/><rect x="11" y="10.6" width="2" height="2" fill="#fff"/><circle cx="8" cy="11.6" r="0.9" fill="#fff"/><circle cx="16" cy="11.6" r="0.9" fill="#fff"/><rect x="7.6" y="16.4" width="2" height="2" fill="#fff"/><rect x="14.4" y="16.4" width="2" height="2" fill="#fff"/></svg><span data-en="Line drawing">벡터 도면</span> <span class="muted" data-en="SVG (Illustrator) · DXF (CAD)">SVG(일러스트) · DXF(캐드)</span></p>
+              <p class="hint vechint" id="vecHint"></p>
+              <div class="seg expfmt" id="vecFmt" role="group" aria-label="도면 형식" data-en-aria="Drawing file type"><button type="button" data-f="svg" aria-pressed="false">SVG</button><button type="button" data-f="dxf" aria-pressed="false">DXF</button><button type="button" data-f="zip" aria-pressed="true" data-en="All (zip)">모두 (zip)</button></div>
+              <button type="button" class="btn wide accent" id="btnVector">SVG · DXF 받기 (zip)</button>
+              <p class="hint" id="vecMsg" aria-live="polite" hidden></p>
+            </div>
+            <details class="exguide"><summary data-en="File guide">파일 안내</summary>
             <ul class="explist">
               <li><b data-en="Contents">담기는 것</b><span><span data-en="The product alone. Tick the person or the plinth for">제품만. 사람·단상을 체크하면</span><span class="br" data-en="the whole scene (floor at 0).">화면 그대로의 장면 (바닥 0)</span></span></li>
               <li><b>3DM</b><span><span data-en="Rhino 7 or later.">라이노 7 이상.</span><span class="br" data-en="Layers: Product (parts under it) / Person / Scene">레이어: Product(부품별) / Person / Scene</span></span></li>
@@ -2075,13 +2089,7 @@ html[lang="en"] .seo-intro [lang="ko"] { display: none; }
               <li><b>SOLIDWORKS</b><span data-en="Open the .stl or .obj, Options → Solid Body">.stl·.obj 열기 → 옵션에서 '솔리드 바디'</span></li>
               <li><b>NURBS</b><span><span data-en="3DM only: each part a polysurface to edit.">3DM만. 부품마다 편집되는 폴리서피스예요.</span><span class="br" data-en="The person and carved or draped shapes stay meshes">사람과 조각·천 같은 모양은 메시로 남아요</span></span></li>
             </ul>
-            <div class="vecsec">
-              <p class="exlead"><svg class="exico" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 2.75h9l4 4v14.5h-13z"/><path d="M14.5 2.75v4h4"/><path d="M8.6 16.6c0-3.3 1.5-5 3.4-5s3.4 1.7 3.4 5"/><path d="M8.4 11.6h7.2"/><rect x="11" y="10.6" width="2" height="2" fill="#fff"/><circle cx="8" cy="11.6" r="0.9" fill="#fff"/><circle cx="16" cy="11.6" r="0.9" fill="#fff"/><rect x="7.6" y="16.4" width="2" height="2" fill="#fff"/><rect x="14.4" y="16.4" width="2" height="2" fill="#fff"/></svg><span data-en="Line drawing">벡터 도면</span> <span class="muted" data-en="SVG (Illustrator) · DXF (CAD)">SVG(일러스트) · DXF(캐드)</span></p>
-              <p class="hint vechint" id="vecHint"></p>
-              <div class="seg expfmt" id="vecFmt" role="group" aria-label="도면 형식" data-en-aria="Drawing file type"><button type="button" data-f="svg" aria-pressed="false">SVG</button><button type="button" data-f="dxf" aria-pressed="false">DXF</button><button type="button" data-f="zip" aria-pressed="true" data-en="All (zip)">모두 (zip)</button></div>
-              <button type="button" class="btn wide accent" id="btnVector">SVG · DXF 받기 (zip)</button>
-              <p class="hint" id="vecMsg" aria-live="polite" hidden></p>
-            </div>
+            </details>
           </div>
         </div>
       </div>

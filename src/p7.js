@@ -282,8 +282,8 @@ $('btnPyCopy').addEventListener('click', async () => {
     const made = makePy(); let ok = true; // asked for at the tap and filled in when the code is ready: a browser lets a page copy only as a tap's answer
     try { if (window.ClipboardItem && navigator.clipboard.write) await navigator.clipboard.write([new ClipboardItem({ 'text/plain': made.then((r) => new Blob([r ? r.text : ''], { type: 'text/plain' })) })]); else { const r = await made; if (r) await navigator.clipboard.writeText(r.text); } } catch (e) { console.warn('copy', e); ok = false; }
     const r = await made; if (!r) { say(L('내보낼 모양이 없어요', 'Nothing to export')); return; }
-    const big = r.text.length > 800 * 1024 && $('expPerson').checked ? L(" '사람도 함께'를 끄면 코드가 훨씬 짧아져요.", " Turn off 'With the person' for a much shorter code.") : '';
-    if (ok) say(L('복사했어요. 라이노에 EditPythonScript(라이노 8은 ScriptEditor)를 입력하고, 붙여넣어 실행해 주세요.', 'Copied. In Rhino, type EditPythonScript (Rhino 8: ScriptEditor), paste and run.') + big);
+    const big = r.text.length > 800 * 1024 && $('expPerson').checked ? L(" 사람을 빼면 코드가 짧아져요.", " Shorter without the person.") : '';
+    if (ok) say(L('복사했어요. 라이노 EditPythonScript(8은 ScriptEditor)에 붙여넣고 실행하세요.', 'Copied. Paste into EditPythonScript in Rhino (8: ScriptEditor) and run.') + big);
     else { const s = await saveBytes(r.name, new TextEncoder().encode(r.text), 'text/x-python'); say(s === 'saved' ? L('여기서는 복사가 안 돼서 .py 파일로 받았어요. 라이노에서 열어 실행해 주세요.', "Can't copy here, so it was saved as a .py file. Open it in Rhino and run.") : L('복사하지 못했어요. 잠시 뒤 다시 눌러 주세요', "Couldn't copy; try again in a moment")); }
   } catch (e) { console.error(e); say(L('코드를 만들지 못했어요', "Couldn't write the code")); }
   finally { btn.disabled = false; }
