@@ -1,7 +1,7 @@
 
-/* ---------- model files: the product as drawn, at its size now, in millimetres ----------
+/* ---------- model files: the product as drawn, at its size now, in millimeters ----------
    One zip with a Rhino file (.3dm), an OBJ and an STL. The .3dm is written here (openNURBS layout: what rhino3dm writes for a mesh, the tables
-   before and after the objects copied from a file it wrote, units millimetres, one layer); OBJ and STL are plain. */
+   before and after the objects copied from a file it wrote, units millimeters, one layer); OBJ and STL are plain. */
 /* EXPORT-WRITERS-BEGIN */
 const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
 function crc32(u8, c = 0) { c = ~c >>> 0; for (let i = 0; i < u8.length; i++) c = CRC_T[(c ^ u8[i]) & 255] ^ (c >>> 8); return ~c >>> 0; }
@@ -83,15 +83,15 @@ function write3dm(parts, layers) { // parts: [{ name, layer, pos (mm, Z up), nrm
   const L = layers || [{ name: 'Product', rgb: [222, 92, 50] }, { name: 'Person', rgb: [150, 150, 150] }, { name: 'Scene', rgb: [205, 205, 200] }], ids = L.map(() => uuid4()), LT = new Bytes(1 << 14);
   L.forEach((l, i) => chunk(LT, 0x20008050, layerRec(i, l.name, l.rgb, ids[i], l.parent != null ? ids[l.parent] : null), new Uint8Array(0)));
   LT.u32(0xffffffff).i64(0);
-  for (const p of parts) {
-    if (!p.idx.length) continue;
-    const md = meshData(p), cls = new Bytes(md.body.length + 64);
-    chunk(cls, 0x0002fffb, new Uint8Array(MESH_UUID));
+  for (const p of parts.flatMap((p) => p.solids || [p])) { // solids: the same part as surfaces (p7n.js)
+    if (!p.brep && !p.idx.length) continue;
+    const bd = p.brep && brepData(p.brep), md = bd || meshData(p), cls = new Bytes(md.body.length + 64);
+    chunk(cls, 0x0002fffb, new Uint8Array(bd ? BREP_UUID : MESH_UUID));
     chunk(cls, 0x0002fffc, md.body, md.own);
     cls.u32(0x80027fff).i64(0);
     const at = cat([new Uint8Array([0x2d]), uuid4(), new Bytes(4).i32(p.layer || 0).out(), new Uint8Array([1]), utf16z(p.name || 'part'), new Uint8Array([0])]);
     const rec = new Bytes(md.body.length + 256);
-    rec.u32(0x82000071).i64(32); // a mesh object
+    rec.u32(0x82000071).i64(bd ? 16 : 32); // a polysurface or a mesh
     chunk(rec, 0x00027ffa, cls.out());
     chunk(rec, 0x02008072, at);
     rec.u32(0x8200007f).i64(0);
@@ -103,8 +103,8 @@ function write3dm(parts, layers) { // parts: [{ name, layer, pos (mm, Z up), nrm
   const total = F.n + 20; F.u32(0x00007fff).i64(8).i64(total); // the end, with the whole file's length
   return F.out();
 }
-function writeOBJ(parts, title) { // Z up (as Rhino has it), the front toward -Y, millimetres; positions welded so each part is one connected mesh; a group per layer
-  const L = [`# ${title}`, '# Human Scale export · units: millimetres · Z up · front -Y · floor at Z 0'], q = (x) => (Math.round(x * 1e4) / 1e4).toString();
+function writeOBJ(parts, title) { // Z up (as Rhino has it), the front toward -Y, millimeters; positions welded so each part is one connected mesh; a group per layer
+  const L = [`# ${title}`, '# Human Scale export · units: millimeters · Z up · front -Y · floor at Z 0'], q = (x) => (Math.round(x * 1e4) / 1e4).toString();
   let vBase = 1, nBase = 1;
   for (const p of parts) {
     const vk = new Map(), nk = new Map(), vs = [], ns = [], fv = [];
@@ -119,7 +119,7 @@ function writeOBJ(parts, title) { // Z up (as Rhino has it), the front toward -Y
   }
   return L.join('\n') + '\n';
 }
-function writeSTL(parts, title) { // binary STL, Z up (Rhino, slicers), front toward -Y, millimetres
+function writeSTL(parts, title) { // binary STL, Z up (Rhino, slicers), front toward -Y, millimeters
   const tris = parts.reduce((t, p) => t + p.idx.length / 3, 0), B = new Bytes(84 + tris * 50), head = new Uint8Array(80);
   head.set(new TextEncoder().encode(`Human Scale export, mm, Z up: ${title}`.slice(0, 79)));
   B.raw(head).u32(tris);
@@ -155,51 +155,58 @@ function meshesOf(root, frame, cb) {
   try {
     root.traverseVisible((m) => {
       if (!m.isMesh || !m.geometry || !m.geometry.attributes.position || skip.has(m.material) || m.userData.decal) return;
-      const g = m.geometry, P = g.attributes.position, N = g.attributes.normal, M = frame.clone().multiply(m.matrixWorld), NM = new THREE.Matrix3().getNormalMatrix(M);
+      const W = frame.clone().multiply(m.matrixWorld); if (!m.isInstancedMesh) { const p = one(m.geometry, W); if (p) cb(m, p, [[p, W]]); return; }
+      const all = []; for (let i = 0; i < m.count; i++) { const M = new THREE.Matrix4(); m.getMatrixAt(i, M); M.premultiply(W); const p = one(m.geometry, M); if (p) all.push([p, M]); } // one shape drawn many times: every one of them
+      if (all.length) cb(m, mergeParts(all.map((a) => a[0])), all);
+    });
+    function one(g, M) {
+      const P = g.attributes.position, N = g.attributes.normal, NM = new THREE.Matrix3().getNormalMatrix(M);
       const pos = new Float32Array(P.count * 3), nrm = N ? new Float32Array(P.count * 3) : null;
       for (let i = 0; i < P.count; i++) {
         v.fromBufferAttribute(P, i).applyMatrix4(M).multiplyScalar(1000); pos[i * 3] = v.x; pos[i * 3 + 1] = v.y; pos[i * 3 + 2] = v.z;
         if (N) { v.fromBufferAttribute(N, i).applyMatrix3(NM).normalize(); nrm[i * 3] = v.x; nrm[i * 3 + 1] = v.y; nrm[i * 3 + 2] = v.z; }
       }
-      const all = g.index ? g.index.array : Uint32Array.from({ length: P.count - (P.count % 3) }, (_, i) => i), keep = [], flip = M.determinant() < 0;
+      const all = g.userData.ix0 || g.index ? g.userData.ix0 || g.index.array : Uint32Array.from({ length: P.count - (P.count % 3) }, (_, i) => i), keep = [], no = [], flip = M.determinant() < 0;
       for (let i = 0; i + 2 < all.length; i += 3) { // slivers and collapsed triangles left out (CAD calls a mesh with them invalid)
         const a = all[i] * 3, b = all[i + 1] * 3, c = all[i + 2] * 3, ux = pos[b] - pos[a], uy = pos[b + 1] - pos[a + 1], uz = pos[b + 2] - pos[a + 2], wx = pos[c] - pos[a], wy = pos[c + 1] - pos[a + 1], wz = pos[c + 2] - pos[a + 2];
         const cx = uy * wz - uz * wy, cy = uz * wx - ux * wz, cz = ux * wy - uy * wx;
         if (!(Math.hypot(cx, cy, cz) > 1e-9) || !(Math.hypot(ux, uy, uz) > 1e-6) || !(Math.hypot(wx, wy, wz) > 1e-6) || !(Math.hypot(wx - ux, wy - uy, wz - uz) > 1e-6)) continue;
-        if (flip) keep.push(all[i], all[i + 2], all[i + 1]); else keep.push(all[i], all[i + 1], all[i + 2]); // mirrored: faces kept outward
+        no.push(i / 3); if (flip) keep.push(all[i], all[i + 2], all[i + 1]); else keep.push(all[i], all[i + 1], all[i + 2]); // mirrored: faces kept outward
       }
-      if (!keep.length) return;
+      if (!keep.length) return null;
       const used = new Int32Array(P.count).fill(-1), map = []; for (const k of keep) if (used[k] < 0) { used[k] = map.length; map.push(k); } // only the vertices the faces use
       const idx = Uint32Array.from(keep, (k) => used[k]), pos2 = new Float32Array(map.length * 3), nrm2 = nrm && new Float32Array(map.length * 3);
       map.forEach((k, j) => { for (let q = 0; q < 3; q++) { pos2[j * 3 + q] = pos[k * 3 + q]; if (nrm2) nrm2[j * 3 + q] = nrm[k * 3 + q]; } });
-      cb(m, { pos: pos2, nrm: nrm2, idx });
-    });
+      return { pos: pos2, nrm: nrm2, idx, src: map, no };
+    }
   } finally { root.visible = was; }
 }
 function mergeParts(list, name, layer) { // several meshes as one
   const nv = list.reduce((t, p) => t + p.pos.length, 0), ni = list.reduce((t, p) => t + p.idx.length, 0), pos = new Float32Array(nv), nrm = new Float32Array(nv), idx = new Uint32Array(ni);
   let ov = 0, oi = 0; for (const p of list) { pos.set(p.pos, ov); if (p.nrm) nrm.set(p.nrm, ov); else nrm.fill(0, ov, ov + p.pos.length); for (let i = 0; i < p.idx.length; i++) idx[oi + i] = p.idx[i] + ov / 3; ov += p.pos.length; oi += p.idx.length; }
   for (let i = 0; i < nrm.length; i += 3) if (!(Math.hypot(nrm[i], nrm[i + 1], nrm[i + 2]) > 0.5)) nrm[i + 1] = 1;
-  return { name, layer, pos, nrm, idx };
+  return { ...(name ? { name, layer } : {}), pos, nrm, idx };
 }
+const nbAll = (m, list, name, layer) => list.flatMap(([p, M]) => nbSolids(m.geometry, M, p).map((s) => ({ name, layer, ...s }))); // as surfaces, or the mesh where it has none
 function exportParts(opt = {}) {
   const scene = !!(opt.person || (opt.surf && expSurfOk()));
   product.updateMatrixWorld(true);
   const frame = scene ? new THREE.Matrix4() : new THREE.Matrix4().copy(product.matrixWorld).invert(), parts = [], names = new Map(Object.entries(mats).map(([k, m]) => [m, k])), count = {};
   if (typeof MIRROR_MAT !== 'undefined' && MIRROR_MAT) names.set(MIRROR_MAT, 'lens');
   const subs = [], subOf = (nm) => { let i = subs.indexOf(nm); if (i < 0) { subs.push(nm); i = subs.length - 1; } return 3 + i; }; // the product's own layers, under Product
-  meshesOf(holder, frame, (m, p) => {
+  meshesOf(holder, frame, (m, p, list) => {
     let unit = '', pn = null; for (let o = m; o && o !== holder; o = o.parent) { if (o.userData.unit) unit = o.userData.unit + '-'; if (!pn && o.userData.part) pn = o.userData.part; }
     const base = unit + (names.get(m.material) || 'part'); count[base] = (count[base] || 0) + 1;
     const lname = pn ? L(...pn) : matLayer(m.material);
-    parts.push({ name: `${base}-${count[base]}`, layer: subOf(lname), lname: `Product::${lname}`, ...p });
+    const q = { name: `${base}-${count[base]}`, layer: subOf(lname), lname: `Product::${lname}`, ...p }; if (opt.nurbs && list.length <= 300) { const s = nbAll(m, list, q.name, q.layer); if (s.some((x) => x.brep) && s.reduce((t, x) => t + (x.brep ? x.brep.F.length : 0), 0) < 10000) q.solids = s; } parts.push(q); // gravel, chips: hundreds of bits, lighter as one mesh
   });
   const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
   for (const p of parts) for (let i = 0; i < p.pos.length; i += 3) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], p.pos[i + k]); hi[k] = Math.max(hi[k], p.pos[i + k]); }
   if (opt.person) { const l = []; meshesOf(human, frame, (m, p) => l.push(p)); if (l.length) parts.push({ ...mergeParts(l, 'person', 1), lname: 'Person' }); }
-  if (opt.surf && expSurfOk()) { const l = []; meshesOf(surface, frame, (m, p) => l.push(p)); if (l.length) parts.push({ ...mergeParts(l, surfName()[1].replace(/ /g, '-'), 2), lname: 'Scene' }); }
+  if (opt.surf && expSurfOk()) { const l = [], name = surfName()[1].replace(/ /g, '-'), s = []; meshesOf(surface, frame, (m, p, list) => { l.push(p); if (opt.nurbs) s.push(...nbAll(m, list, name, 2)); }); if (l.length) parts.push({ ...mergeParts(l, name, 2), lname: 'Scene', ...(opt.nurbs ? { solids: s } : {}) }); }
   const o = [(lo[0] + hi[0]) / 2, scene ? 0 : lo[1], hi[2]];
   for (const p of parts) for (let i = 0; i < p.pos.length; i += 3) for (let k = 0; k < 3; k++) p.pos[i + k] -= o[k];
+  for (const p of parts) if (p.solids) p.solids = p.solids.map((s) => (s.brep ? { ...s, brep: nbShift(s.brep, o) } : zUp({ ...mergeParts([s.raw], s.name, s.layer), pos: s.raw.pos.map((x, i) => x - o[i % 3]) }))); // as zUp will have the meshes
   const pal = [[222, 92, 50], [70, 70, 74], [120, 150, 190], [190, 160, 90], [150, 110, 80], [230, 200, 140], [255, 215, 120], [120, 160, 120], [170, 120, 170], [110, 170, 170]];
   const layers = [{ name: 'Product', rgb: [222, 92, 50] }, { name: 'Person', rgb: [150, 150, 150] }, { name: 'Scene', rgb: [205, 205, 200] }, ...subs.map((nm, i) => ({ name: nm, rgb: pal[i % pal.length], parent: 0 }))];
   return { parts, layers, size: parts.length ? [hi[0] - lo[0], hi[2] - lo[2], hi[1] - lo[1]].map((x) => Math.round(x)) : [0, 0, 0] }; // the product's W D H
@@ -236,18 +243,22 @@ function readme(title, size, scene) {
     '· .3dm — 라이노 7 이상에서 열어요. 위쪽이 Z, 앞면이 -Y, 바닥이 Z 0이에요. 레이어: Product(그 아래 부품별) / Person / Scene.',
     '· .obj / .stl — 라이노와 같이 위쪽이 Z, 앞면이 -Y예요 (블렌더 등 Y-up 프로그램은 가져올 때 Up을 Z로).',
     '· SOLIDWORKS: 전용 파일(.sldprt)은 만들 수 없어요. 파일 > 열기에서 파일 형식을 Mesh Files로 바꾸고, 옵션에서 가져오기를 Solid Body로 두고 .stl이나 .obj를 열어요.',
-    '· 라이노에서 매끈한 면이 필요하면 QuadRemesh 뒤 ToSubD, 또는 MeshToNURB를 써요.', '',
+    EXP_SRF === 'nurbs' ? '· .3dm의 제품은 부품마다 NURBS 폴리서피스예요. 사람과, 조각하거나 천처럼 늘어진 모양은 메시로 남아요.' : '· 모두 메시예요. 매끈한 면이 필요하면 3DM 면을 NURBS로 바꿔 다시 받아요.', '',
     `Human Scale — ${title} · W×D×H ${size.join(' × ')} mm`,
     scene ? '· Millimetres. The scene as drawn: floor at 0, the product front-centre at the origin; the person and the plinth one STL each.' : '· Millimetres, at the size drawn (scale included). The person, floor and plinth are left out.',
     '· .3dm opens in Rhino 7 and later: Z up, the front toward -Y, the floor at Z 0. Layers: Product (and its parts under it) / Person / Scene.',
+    EXP_SRF === 'nurbs' ? '· In the .3dm each part of the product is a NURBS polysurface; the person, and carved or draped shapes, stay meshes.' : '· All meshes. For surfaces, set 3DM surfaces to NURBS and download again.',
     '· .obj / .stl: Z up and the front toward -Y, as in Rhino (in Y-up apps such as Blender, import with Up = Z).',
     "· SOLIDWORKS: its own files can't be written. File > Open, Files of type: Mesh Files, Options: Import as Solid Body, then open the .stl or .obj.",
   ].join('\r\n') + '\r\n';
 }
 /* which file to take: one format on its own (a single file where it can be), or all three in a zip */
 var EXP_FMT = 'zip'; try { const f = localStorage.getItem('hs-exp-fmt'); if (['3dm', 'obj', 'stl', 'zip'].includes(f)) EXP_FMT = f; } catch {}
+var EXP_SRF = 'nurbs'; try { if (localStorage.getItem('hs-exp-srf') === 'mesh') EXP_SRF = 'mesh'; } catch {} // the 3DM's parts: surfaces or meshes
 var VEC_FMT = 'zip'; try { const f = localStorage.getItem('hs-vec-fmt'); if (['svg', 'dxf', 'zip'].includes(f)) VEC_FMT = f; } catch {}
 function syncExpFmt() {
+  for (const b of $('expSrf').children) b.setAttribute('aria-pressed', String(b.dataset.f === EXP_SRF));
+  $('expSrfRow').hidden = EXP_FMT !== '3dm' && EXP_FMT !== 'zip';
   for (const b of $('expFmt').children) b.setAttribute('aria-pressed', String(b.dataset.f === EXP_FMT));
   for (const b of $('vecFmt').children) b.setAttribute('aria-pressed', String(b.dataset.f === VEC_FMT));
   $('btnVector').textContent = VEC_FMT === 'zip' ? L('SVG · DXF 받기 (zip)', 'Download SVG · DXF (zip)') : L(`${VEC_FMT.toUpperCase()} 파일 받기`, `Download ${VEC_FMT.toUpperCase()}`);
@@ -255,16 +266,40 @@ function syncExpFmt() {
 }
 $('vecFmt').addEventListener('click', (e) => { const b = e.target.closest('button[data-f]'); if (!b) return; VEC_FMT = b.dataset.f; try { localStorage.setItem('hs-vec-fmt', VEC_FMT); } catch {} syncExpFmt(); });
 $('expFmt').addEventListener('click', (e) => { const b = e.target.closest('button[data-f]'); if (!b) return; EXP_FMT = b.dataset.f; try { localStorage.setItem('hs-exp-fmt', EXP_FMT); } catch {} syncExpFmt(); $('expMsg').hidden = true; });
+$('expSrf').addEventListener('click', (e) => { const b = e.target.closest('button[data-f]'); if (!b) return; EXP_SRF = b.dataset.f; try { localStorage.setItem('hs-exp-srf', EXP_SRF); } catch {} syncExpFmt(); $('expMsg').hidden = true; });
 syncExpFmt();
+const expName = (size) => ({ base: `${String((S.source === 'model' ? 'model' : S.pkey) || 'custom').replace(/[^a-z0-9_-]+/gi, '') || 'model'}-${size.join('x')}mm`, title: `${prodName()} ${size.join('×')} mm` });
+/* the Rhino script: copied to paste, or as a .py file */
+async function makePy() {
+  await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 30)));
+  const { parts, layers, size } = exportParts({ person: $('expPerson').checked, surf: $('expSurf').checked, nurbs: true }); if (!parts.length) return null;
+  const { base, title } = expName(size); return { name: `human-scale-${base}.py`, text: await rhinoPy(write3dm(parts.map(zUp), layers), title) };
+}
+for (const [id, copy] of [['btnPyCopy', true], ['btnPyFile', false]]) $(id).addEventListener('click', async () => {
+  const bs = [$('btnPyCopy'), $('btnPyFile')], msg = $('pyMsg'), say = (t) => { msg.textContent = t; msg.hidden = !t; }; if (bs[0].disabled) return;
+  for (const b of bs) b.disabled = true; say(L('코드를 만드는 중이에요…', 'Writing the code…'));
+  try {
+    const made = makePy(); let ok = true;
+    if (copy) { // asked for at the tap and filled in when the code is ready: a browser lets a page copy only as a tap's answer
+      try { if (window.ClipboardItem && navigator.clipboard.write) await navigator.clipboard.write([new ClipboardItem({ 'text/plain': made.then((r) => new Blob([r ? r.text : ''], { type: 'text/plain' })) })]); else { const r = await made; if (r) await navigator.clipboard.writeText(r.text); } } catch (e) { console.warn('copy', e); ok = false; }
+    }
+    const r = await made; if (!r) { say(L('내보낼 모양이 없어요', 'Nothing to export')); return; }
+    const kb = r.text.length / 1024, mb = kb >= 1000 ? `${(kb / 1024).toFixed(1)}MB` : `${Math.ceil(kb)}KB`;
+    if (copy && ok) say(kb > 800 && $('expPerson').checked ? L(`복사했어요 · ${mb}. '사람도 함께'를 끄면 코드가 훨씬 짧아져요`, `Copied · ${mb}. Turn off 'With the person' for a much shorter code`) : kb > 3000 ? L(`복사했어요 · ${mb}. 길어서 붙여넣기가 느리면 .py 파일을 받아 열어 주세요`, `Copied · ${mb}. If pasting is slow, open the .py file instead`) : L(`복사했어요 · ${mb}. 라이노에 붙여넣고 실행해 주세요`, `Copied · ${mb}. Paste it in Rhino and run`));
+    else if (copy) say(L('여기서는 복사가 안 돼요. .py 파일을 받아 라이노에서 열어 주세요', "Can't copy here. Download the .py file and open it in Rhino"));
+    else { const s = await saveBytes(r.name, new TextEncoder().encode(r.text), 'text/x-python'); say(s === 'saved' ? `${r.name.replace(/^human-scale-/, '')} · ${mb}` : s === 'declined' ? L('저장을 취소했어요', 'Not saved') : L('저장하지 못했어요. 잠시 뒤 다시 눌러 주세요', "Couldn't save; try again in a moment")); }
+  } catch (e) { console.error(e); say(L('코드를 만들지 못했어요', "Couldn't write the code")); }
+  finally { for (const b of bs) b.disabled = false; }
+});
 $('btnExport').addEventListener('click', async () => {
   const btn = $('btnExport'), msg = $('expMsg'), say = (t) => { msg.textContent = t; msg.hidden = !t; };
   if (btn.disabled) return;
   btn.disabled = true; say(L('파일을 만드는 중이에요…', 'Making the files…'));
   await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 30)));
   try {
-    const opt = { person: $('expPerson').checked, surf: $('expSurf').checked }, { parts, layers, size } = exportParts(opt);
+    const opt = { person: $('expPerson').checked, surf: $('expSurf').checked, nurbs: EXP_SRF === 'nurbs' && (EXP_FMT === '3dm' || EXP_FMT === 'zip') }, { parts, layers, size } = exportParts(opt);
     if (!parts.length) { say(L('내보낼 모양이 없어요', 'Nothing to export')); return; }
-    const key = String((S.source === 'model' ? 'model' : S.pkey) || 'custom').replace(/[^a-z0-9_-]+/gi, '') || 'model', base = `${key}-${size.join('x')}mm`, title = `${prodName()} ${size.join('×')} mm`;
+    const { base, title } = expName(size);
     const extra = parts.filter((p) => p.layer === 1 || p.layer === 2), tag = extra.map((p) => '-' + p.name).join(''), enc = new TextEncoder(); // the person and the plinth (the product's own layers aren't extra)
     const f3dm = () => ({ name: `${base}${tag}.3dm`, data: write3dm(parts.map(zUp), layers) }), fobj = () => ({ name: `${base}${tag}.obj`, data: enc.encode(writeOBJ(parts.map(zUp), title)) });
     const fstl = () => [{ name: `${base}.stl`, data: writeSTL(parts.filter((p) => p.layer !== 1 && p.layer !== 2).map(zUp), title) }, ...extra.map((p) => ({ name: `${base}-${p.name}.stl`, data: writeSTL([zUp(p)], `${title} · ${p.name}`) }))]; // one STL each, to place as separate parts
@@ -469,9 +504,9 @@ $('btnVector').addEventListener('click', async () => {
       '· .svg — 일러스트레이터·피그마에서 열어요. 레이어(그룹): Product / Person / Scene / Floor. 저장하면 .ai로 쓸 수 있어요.',
       '· .dxf — 오토캐드·라이노 등 캐드에서 열어요. 단위 mm, 레이어 같음.',
       '· 지금 화면에서 보이는 선만 담겨요(가려진 선은 빠져요).', '',
-      d.real ? '· Real size (1:1, millimetres). Open the .svg in Illustrator and it measures true.' : '· Not real size (this view is not front, side or top): it is the picture as on screen. For 1:1, export from the front, side or top view.',
+      d.real ? '· Real size (1:1, millimeters). Open the .svg in Illustrator and it measures true.' : '· Not real size (this view is not front, side or top): it is the picture as on screen. For 1:1, export from the front, side or top view.',
       '· .svg opens in Illustrator or Figma; groups as layers: Product / Person / Scene / Floor. Save as .ai from Illustrator.',
-      '· .dxf opens in AutoCAD, Rhino and other CAD; millimetres, the same layers.', '· Only the lines you can see in this view; hidden lines are left out.',
+      '· .dxf opens in AutoCAD, Rhino and other CAD; millimeters, the same layers.', '· Only the lines you can see in this view; hidden lines are left out.',
     ].join('\r\n') + '\r\n';
     const out = VEC_FMT === 'svg' ? { name: `${base}.svg`, data: enc.encode(writeSVG(d, title)), type: 'image/svg+xml' } : VEC_FMT === 'dxf' ? { name: `${base}.dxf`, data: enc.encode(writeDXF(d)), type: 'application/dxf' }
       : { name: `${base}-drawing.zip`, data: zipStore([{ name: `${base}.svg`, data: enc.encode(writeSVG(d, title)) }, { name: `${base}.dxf`, data: enc.encode(writeDXF(d)) }, { name: 'README.txt', data: enc.encode(note) }]), type: 'application/zip' };

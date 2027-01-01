@@ -41,7 +41,7 @@ The product list: about 500 products in over 1,100 types and sizes, by category.
 - **Universal design checks:** whether the hand reaches, whether it fits one hand, whether height and distance suit each person; show the reach range, or put two people side by side.
 - **Compare sizes:** every size of a product side by side (suitcases 20–30"), outlines of real products' sizes over yours, and fit checks such as airline cabin bags and kitchen clearances.
 - **Save and share scenes:** keep the whole setup as a code or a link, and browse scenes others have shared.
-- **3D in and out:** bring in your own design; export the scene with the person as 3DM, OBJ or STL, already at the right size, in layers (Product by part / Person / Scene).
+- **3D in and out:** bring in your own design; export the scene with the person as 3DM (NURBS surfaces or meshes), OBJ or STL, already at the right size, in layers (Product by part / Person / Scene). Or copy a Python script that puts the model straight into Rhino.
 - **Vector drawings:** the lines you see, as SVG (Illustrator, Figma) and DXF (CAD), in layers; front, side and top views come out 1:1 in millimetres.
 - **Your images on mock-ups:** paper, phones, book covers.
 - **Views:** front, side, top, perspective, isometric and first person; render, line-drawing and wireframe looks; image export.
@@ -73,7 +73,7 @@ The product list: about 500 products in over 1,100 types and sizes, by category.
 - **유니버설 디자인 점검:** 손이 닿는지, 한 손으로 쥘 수 있는지, 높이와 거리가 적당한지 다양한 사람 기준으로 바로 알려 줍니다. 손이 닿는 범위를 표시하거나 두 사람을 나란히 놓고 비교할 수 있습니다.
 - **크기 비교:** 같은 제품의 여러 크기를 나란히(캐리어 20–30인치), 실제 판매 제품 크기를 윤곽선으로 겹쳐 보고, 기내 반입이나 주방 통로 간격 같은 기준도 확인합니다.
 - **장면 저장·공유:** 설정 전체를 코드나 링크로 저장하고, 다른 사람이 공유한 장면을 둘러봅니다.
-- **3D 파일 불러오기·내보내기:** 내 디자인 파일을 불러오고, 사람과 함께 있는 장면을 크기가 맞춰진 3DM·OBJ·STL로 내보냅니다. 레이어가 나뉘어 있습니다(Product 부품별 / Person / Scene).
+- **3D 파일 불러오기·내보내기:** 내 디자인 파일을 불러오고, 사람과 함께 있는 장면을 크기가 맞춰진 3DM(NURBS 면 또는 메시)·OBJ·STL로 내보냅니다. 레이어가 나뉘어 있습니다(Product 부품별 / Person / Scene). 라이노에 붙여넣으면 모델이 바로 생기는 파이썬 코드도 복사할 수 있습니다.
 - **벡터 도면:** 보이는 선 그대로 SVG(일러스트·피그마)와 DXF(캐드)로 받습니다. 레이어가 나뉘어 있고, 정면·측면·평면은 1:1 mm 도면입니다.
 - **내 이미지 목업:** 종이, 스마트폰, 책 표지 등에 내 이미지를 입혀 봅니다.
 - **다양한 시점:** 정면·측면·평면·투시·아이소·1인칭 시점, 렌더·선화·와이어 모드, 이미지 저장.

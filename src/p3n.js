@@ -8,7 +8,7 @@ const mergeG = (gs) => { // many small pieces (leaves) as one mesh
   let n = 0; const l = gs.map((g) => { const h = g.index ? g.toNonIndexed() : g; if (!h.attributes.normal) h.computeVertexNormals(); n += h.attributes.position.count; return h; });
   const P = new Float32Array(n * 3), N = new Float32Array(n * 3); let o = 0;
   for (const g of l) { P.set(g.attributes.position.array, o * 3); N.set(g.attributes.normal.array, o * 3); o += g.attributes.position.count; g.dispose(); }
-  const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.BufferAttribute(P, 3)); out.setAttribute('normal', new THREE.BufferAttribute(N, 3)); return out;
+  const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.BufferAttribute(P, 3)); out.setAttribute('normal', new THREE.BufferAttribute(N, 3)); return nbJoin(out, l);
 };
 const lathe = (pts, n = 48) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(Math.max(r, 0.0001), y)), n);
 /* a shower set on the wall at z0: a bar mixer at y0 with two knobs, and a hand shower; used by the rail, the rain column and the enclosure */

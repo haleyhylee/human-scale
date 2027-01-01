@@ -1276,7 +1276,7 @@ function mergeGeo(list) {
   let o = 0;
   for (const g of parts) { pos.set(g.attributes.position.array, o); nor.set(g.attributes.normal.array, o); o += g.attributes.position.array.length; g.dispose(); }
   const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
-  return out;
+  return nbJoin(out, parts);
 }
 /* a rounded plate: w across, d long (shape y 0..d), t thick (z 0..t), corners r, edges rounded by bev */
 const plateGeo = (w, d, t, r, bev, seg = 4) => new THREE.ExtrudeGeometry(roundRect(w - 2 * bev, d - 2 * bev, Math.max(r - bev, 0.0004)), { depth: Math.max(t - 2 * bev, 0.0001), bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: seg, curveSegments: 12 }).translate(0, bev, bev);
@@ -3250,7 +3250,7 @@ function loftRR(wb, db, wt, dt, H, r) {
 }
 function mergeGeos(list) { // flat lists of triangles, joined into one
   const P = [], N = []; for (const g of list) { P.push(...g.attributes.position.array); N.push(...g.attributes.normal.array); }
-  const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); return out;
+  const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); return nbJoin(out, list);
 }
 /* home appliances: plain bodies in the mockup color, the working parts dark */
 const darkGloss = new THREE.MeshPhysicalMaterial({ color: 0x0e0f10, roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.05 });

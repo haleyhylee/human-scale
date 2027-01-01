@@ -1184,6 +1184,15 @@ svg.ic.xmark { width: 18px; height: 18px; }
 /* the line drawing, under the model files */
 .vecsec { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
 .vecsec .vechint { margin: 0; }
+.expsrf { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; }
+.expsrf[hidden] { display: none; }
+.expsrf .lb { font-size: 12px; color: var(--ink-2); }
+.pop .expsrf .seg.expfmt { margin: 0; }
+.pysteps { margin: 0; padding: 0 0 0 18px; font-size: 12px; line-height: 1.6; color: var(--ink-2); }
+.pysteps b { font-weight: 600; color: var(--ink); }
+.pybtns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pybtns .btn { width: 100%; margin: 0; }
+.vecsec .hint { margin: 0; }
 /* the coffee line in two: "if it helped" / "a coffee, please" */
 .tipcard h3 > span, .tipcard .tipqrt > span { display: block; }
 /* the guestbook's foot: the visitor count on the left, Post on the right */
@@ -2059,16 +2068,27 @@ html[lang="en"] .seo-intro [lang="ko"] { display: none; }
             <label class="check box"><input type="checkbox" id="expPerson" checked> <span data-en="With the person">사람도 함께</span></label>
             <label class="check box" id="expSurfRow"><input type="checkbox" id="expSurf"> <span id="expSurfT" data-en="With the plinth">단상도 함께</span></label>
             <div class="seg expfmt" id="expFmt" role="group" aria-label="파일 형식" data-en-aria="File type"><button type="button" data-f="3dm" aria-pressed="false">3DM</button><button type="button" data-f="obj" aria-pressed="false">OBJ</button><button type="button" data-f="stl" aria-pressed="false">STL</button><button type="button" data-f="zip" aria-pressed="true" data-en="All (zip)">모두 (zip)</button></div>
+            <div class="expsrf" id="expSrfRow"><span class="lb" data-en="3DM surfaces">3DM 면</span><div class="seg expfmt" id="expSrf" role="group" aria-label="3DM 면 종류" data-en-aria="3DM surface type"><button type="button" data-f="nurbs" aria-pressed="true">NURBS</button><button type="button" data-f="mesh" aria-pressed="false" data-en="Mesh">메시</button></div></div>
             <button type="button" class="btn wide accent" id="btnExport">3DM · OBJ · STL 받기 (zip)</button>
             <p class="hint" id="expMsg" aria-live="polite" hidden></p>
             <ul class="explist">
               <li><b data-en="Contents">담기는 것</b><span><span data-en="The product alone. Tick the person or the plinth for">제품만. 사람·단상을 체크하면</span><span class="br" data-en="the whole scene (floor at 0).">화면 그대로의 장면 (바닥 0)</span></span></li>
               <li><b>3DM</b><span><span data-en="Rhino 7 or later.">라이노 7 이상.</span><span class="br" data-en="Layers: Product (parts under it) / Person / Scene">레이어: Product(부품별) / Person / Scene</span></span></li>
               <li><b>OBJ · STL</b><span data-en="Z up, floor at 0, like Rhino">라이노처럼 위가 Z, 바닥이 0</span></li>
-              <li><b>SKETCHUP</b><span data-en="File → Import → the .obj or .stl, units in millimetres">파일 → 가져오기 → .obj·.stl, 단위는 밀리미터</span></li>
+              <li><b>SKETCHUP</b><span data-en="File → Import → the .obj or .stl, units in millimeters">파일 → 가져오기 → .obj·.stl, 단위는 밀리미터</span></li>
               <li><b>SOLIDWORKS</b><span data-en="Open the .stl or .obj, Options → Solid Body">.stl·.obj 열기 → 옵션에서 '솔리드 바디'</span></li>
-              <li><b data-en="Surfaces">면으로</b><span data-en="All meshes: MeshToNURB or QuadRemesh in Rhino">모두 메시예요. 라이노에서 MeshToNURB·QuadRemesh</span></li>
+              <li><b>NURBS</b><span><span data-en="3DM only: each part a polysurface to edit.">3DM만. 부품마다 편집되는 폴리서피스예요.</span><span class="br" data-en="The person and carved or draped shapes stay meshes">사람과 조각·천 같은 모양은 메시로 남아요</span></span></li>
             </ul>
+            <div class="vecsec" id="pySec">
+              <p class="exlead"><svg class="exico" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 2.75h9l4 4v14.5h-13z"/><path d="M14.5 2.75v4h4"/><path d="M10 11l-2.4 2.6L10 16.2M14 11l2.4 2.6L14 16.2"/></svg><span data-en="Rhino Python code">라이노 파이썬 코드</span> <span class="muted" data-en="paste, run, and the model is there">붙여넣고 실행하면 바로 나와요</span></p>
+              <ol class="pysteps">
+                <li data-en="Copy the code">코드 복사</li>
+                <li><span data-en="In Rhino, type">라이노 명령창에</span> <b>EditPythonScript</b> <span data-en="(Rhino 8: ScriptEditor)">(라이노 8은 ScriptEditor)</span></li>
+                <li data-en="Paste, then press Run">붙여넣고 실행(▶)</li>
+              </ol>
+              <div class="pybtns"><button type="button" class="btn accent" id="btnPyCopy" data-en="Copy the code">코드 복사</button><button type="button" class="btn" id="btnPyFile" data-en="Download .py">.py 파일 받기</button></div>
+              <p class="hint" id="pyMsg" aria-live="polite" hidden></p>
+            </div>
             <div class="vecsec">
               <p class="exlead"><svg class="exico" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 2.75h9l4 4v14.5h-13z"/><path d="M14.5 2.75v4h4"/><path d="M8.6 16.6c0-3.3 1.5-5 3.4-5s3.4 1.7 3.4 5"/><path d="M8.4 11.6h7.2"/><rect x="11" y="10.6" width="2" height="2" fill="#fff"/><circle cx="8" cy="11.6" r="0.9" fill="#fff"/><circle cx="16" cy="11.6" r="0.9" fill="#fff"/><rect x="7.6" y="16.4" width="2" height="2" fill="#fff"/><rect x="14.4" y="16.4" width="2" height="2" fill="#fff"/></svg><span data-en="Line drawing">벡터 도면</span> <span class="muted" data-en="SVG (Illustrator) · DXF (CAD)">SVG(일러스트) · DXF(캐드)</span></p>
               <p class="hint vechint" id="vecHint"></p>
