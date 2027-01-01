@@ -889,7 +889,6 @@ body { font: 400 13px/1.45 var(--font-body); letter-spacing: -0.01em; color: var
 .check.box:has(input:checked) { border-color: var(--accent); background: #fff7f2; }
 #expField { gap: 8px; }
 #expField .btn.wide { height: 42px; margin: 6px 0 4px; font-size: 13.5px; }
-.pop .explist { margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
 /* the guestbook */
 .scene { display: flex; flex-direction: column; gap: 12px; }
 .scene .snow { display: flex; gap: 14px; align-items: center; }
@@ -1182,17 +1181,30 @@ svg.ic.xmark { width: 18px; height: 18px; }
 /* the line drawing, under the model files */
 .vecsec { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
 .vecsec .vechint { margin: 0; }
-.exguide { margin-top: 18px; border-top: 1px solid var(--line); }
-.exguide > summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; font-size: 13px; color: var(--ink-2); cursor: pointer; list-style: none; }
-.exguide > summary::-webkit-details-marker { display: none; }
-.exguide > summary::after { content: ""; width: 7px; height: 7px; margin: -4px 3px 0 0; border: solid currentColor; border-width: 0 1px 1px 0; transform: rotate(45deg); }
-.exguide[open] > summary::after { margin-top: 4px; transform: rotate(-135deg); }
-.pop .exguide > .explist { margin-top: 0; padding-top: 0; border-top: 0; }
 .expsrf { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; }
 .expsrf[hidden] { display: none; }
 .expsrf .lb { font-size: 12px; color: var(--ink-2); }
 .pop .expsrf .seg.expfmt { margin: 0; }
 .vecsec .hint { margin: 0; }
+/* the export window on one beat: 8 inside a part, 16 to either side of a rule, all of it in view without scrolling */
+#popExport .pophd { padding-top: 16px; padding-bottom: 12px; }
+#popExport .popbd { padding-top: 12px; padding-bottom: 16px; }
+#expField, #popExport .vecsec { gap: 8px; }
+#popExport .exlead { margin: 0; }
+#popExport .expwith { display: flex; gap: 6px; }
+#popExport .expwith .check.box { flex: 1 1 0; min-width: 0; margin: 0; padding: 7px 12px; }
+#popExport .seg.expfmt, #popExport .expsrf { margin: 0; }
+#popExport .btn.wide { height: 40px; margin: 4px 0 0; }
+#popExport .hint { margin: 0; }
+#popExport .vecsec, #popExport .exguide { margin-top: 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+#popExport .exgt { margin: 0 0 6px; font-size: 13px; font-weight: 600; }
+#popExport .explist { margin: 0; padding: 0; border: 0; gap: 2px; }
+@media (min-width: 1200px) and (max-height: 840px) { /* a low laptop window: wider instead of taller */
+  #popExport { width: min(640px, 100%); }
+  #expField { flex-flow: row wrap; } #expField > * { flex: 1 0 100%; min-width: 0; } #expField > #expFmt { flex: 0 0 auto; margin-right: 12px; } #expField > .expsrf { flex: 0 0 auto; }
+  #popExport .vecsec { flex-flow: row wrap; align-items: center; } .vecsec > * { flex: 1 0 100%; min-width: 0; } .vecsec > #vecFmt { flex: 0 0 auto; margin-right: 6px; } .vecsec > #vecHint { order: 1; flex: 1 1 0; } .vecsec > #btnVector, .vecsec > #vecMsg { order: 2; }
+  #popExport .explist { grid-template-columns: 1fr 1fr; column-gap: 16px; } #popExport .pophd { padding-top: 13px; padding-bottom: 10px; }
+}
 /* the coffee line in two: "if it helped" / "a coffee, please" */
 .tipcard h3 > span, .tipcard .tipqrt > span { display: block; }
 /* the guestbook's foot: the visitor count on the left, Post on the right */
@@ -2065,8 +2077,10 @@ html[lang="en"] .seo-intro [lang="ko"] { display: none; }
         <div class="popbd">
           <div class="field" id="expField">
             <p class="exlead"><svg class="exico" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 2.75h9l4 4v14.5h-13z"/><path d="M14.5 2.75v4h4"/><path d="M12 9.6l3.4 1.9v3.9L12 17.3l-3.4-1.9v-3.9z"/><path d="M8.6 11.5L12 13.4l3.4-1.9M12 13.4v3.9"/></svg><span data-en="Model files">모델 파일</span> <span class="muted" data-en="as drawn, at this size, mm">지금 크기 그대로 · mm</span></p>
-            <label class="check box"><input type="checkbox" id="expPerson" checked> <span data-en="With the person">사람도 함께</span></label>
-            <label class="check box" id="expSurfRow"><input type="checkbox" id="expSurf"> <span id="expSurfT" data-en="With the plinth">단상도 함께</span></label>
+            <div class="expwith">
+              <label class="check box"><input type="checkbox" id="expPerson" checked> <span data-en="With the person">사람도 함께</span></label>
+              <label class="check box" id="expSurfRow"><input type="checkbox" id="expSurf"> <span id="expSurfT" data-en="With the plinth">단상도 함께</span></label>
+            </div>
             <div class="seg expfmt" id="expFmt" role="group" aria-label="파일 형식" data-en-aria="File type"><button type="button" data-f="3dm" aria-pressed="false">3DM</button><button type="button" data-f="obj" aria-pressed="false">OBJ</button><button type="button" data-f="stl" aria-pressed="false">STL</button><button type="button" data-f="zip" aria-pressed="true" data-en="All (zip)">모두 (zip)</button></div>
             <div class="expsrf" id="expSrfRow"><span class="lb" data-en="Rhino">라이노</span><div class="seg expfmt" id="expSrf" role="group" aria-label="라이노로 가져가는 방법" data-en-aria="Into Rhino as"><button type="button" data-f="nurbs" aria-pressed="true">NURBS</button><button type="button" data-f="mesh" aria-pressed="false" data-en="Mesh">메시</button><button type="button" id="btnPyCopy" data-en="Python code">파이썬 코드</button></div></div>
             <button type="button" class="btn wide accent" id="btnExport">3DM · OBJ · STL 받기 (zip)</button>
@@ -2078,16 +2092,17 @@ html[lang="en"] .seo-intro [lang="ko"] { display: none; }
               <button type="button" class="btn wide accent" id="btnVector">SVG · DXF 받기 (zip)</button>
               <p class="hint" id="vecMsg" aria-live="polite" hidden></p>
             </div>
-            <details class="exguide"><summary data-en="File guide">파일 안내</summary>
-            <ul class="explist">
-              <li><b data-en="Contents">담기는 것</b><span><span data-en="The product alone. Tick the person or the plinth for">제품만. 사람·단상을 체크하면</span><span class="br" data-en="the whole scene (floor at 0).">화면 그대로의 장면 (바닥 0)</span></span></li>
-              <li><b>3DM</b><span><span data-en="Rhino 7 or later.">라이노 7 이상.</span><span class="br" data-en="Layers: Product (parts under it) / Person / Scene">레이어: Product(부품별) / Person / Scene</span></span></li>
-              <li><b>OBJ · STL</b><span data-en="Z up, floor at 0, like Rhino">라이노처럼 위가 Z, 바닥이 0</span></li>
-              <li><b>SKETCHUP</b><span data-en="File → Import → the .obj or .stl, units in millimeters">파일 → 가져오기 → .obj·.stl, 단위는 밀리미터</span></li>
-              <li><b>SOLIDWORKS</b><span data-en="Open the .stl or .obj, Options → Solid Body">.stl·.obj 열기 → 옵션에서 '솔리드 바디'</span></li>
-              <li><b>NURBS</b><span><span data-en="3DM only: each part a polysurface to edit.">3DM만. 부품마다 편집되는 폴리서피스예요.</span><span class="br" data-en="The person and carved or draped shapes stay meshes">사람과 조각·천 같은 모양은 메시로 남아요</span></span></li>
-            </ul>
-            </details>
+            <div class="exguide">
+              <p class="exgt" data-en="File guide">파일 안내</p>
+              <ul class="explist">
+                <li><b data-en="Contents">담기는 것</b><span data-en="Product; tick to add people">제품만. 사람·단상은 체크하면 함께</span></li>
+                <li><b>3DM</b><span data-en="Rhino 7 or later, a layer per part">라이노 7 이상, 부품별 레이어</span></li>
+                <li><b>NURBS</b><span data-en="Editable; people stay mesh">면 편집 가능. 사람·조각·천은 메시</span></li>
+                <li><b>OBJ · STL</b><span data-en="Z up, floor at 0">위가 Z, 바닥이 0</span></li>
+                <li><b>SKETCHUP</b><span data-en="Import with units in millimeters">가져올 때 단위를 밀리미터로</span></li>
+                <li><b>SOLIDWORKS</b><span data-en="Open with Options → Solid Body">열 때 옵션에서 '솔리드 바디'</span></li>
+              </ul>
+            </div>
           </div>
         </div>
       </div>
@@ -33291,8 +33306,7 @@ $('btnPyCopy').addEventListener('click', async () => {
     const made = makePy(); let ok = true; // asked for at the tap and filled in when the code is ready: a browser lets a page copy only as a tap's answer
     try { if (window.ClipboardItem && navigator.clipboard.write) await navigator.clipboard.write([new ClipboardItem({ 'text/plain': made.then((r) => new Blob([r ? r.text : ''], { type: 'text/plain' })) })]); else { const r = await made; if (r) await navigator.clipboard.writeText(r.text); } } catch (e) { console.warn('copy', e); ok = false; }
     const r = await made; if (!r) { say(L('내보낼 모양이 없어요', 'Nothing to export')); return; }
-    const big = r.text.length > 800 * 1024 && $('expPerson').checked ? L(" 사람을 빼면 코드가 짧아져요.", " Shorter without the person.") : '';
-    if (ok) say(L('복사했어요. 라이노 EditPythonScript(8은 ScriptEditor)에 붙여넣고 실행하세요.', 'Copied. Paste into EditPythonScript in Rhino (8: ScriptEditor) and run.') + big);
+    if (ok) say(L('복사했어요. 라이노 EditPythonScript(8은 ScriptEditor)에 붙여넣고 실행하세요.', 'Copied. Paste into Rhino EditPythonScript (8: ScriptEditor), then run.'));
     else { const s = await saveBytes(r.name, new TextEncoder().encode(r.text), 'text/x-python'); say(s === 'saved' ? L('여기서는 복사가 안 돼서 .py 파일로 받았어요. 라이노에서 열어 실행해 주세요.', "Can't copy here, so it was saved as a .py file. Open it in Rhino and run.") : L('복사하지 못했어요. 잠시 뒤 다시 눌러 주세요', "Couldn't copy; try again in a moment")); }
   } catch (e) { console.error(e); say(L('코드를 만들지 못했어요', "Couldn't write the code")); }
   finally { btn.disabled = false; }
@@ -34390,7 +34404,7 @@ syncChipView(); // the example pictures are defined by now
 }
 
 { // the drawing's note: real size only in the flat views
-  const hint = () => { $('vecHint').textContent = isTrueScale() ? L(`지금 보기(${S.view === 'top' ? '평면' : S.view === 'side' ? '측면' : '정면'})는 1:1 실제 크기(mm)로 받아져요. 보이는 선만 담겨요.`, `This view (${S.view}) comes out 1:1, real size in mm. Only the lines you can see.`) : L('지금 보기는 화면 모양 그대로예요(실척 아님). 1:1 도면은 정면·측면·평면 보기에서 받아 주세요.', 'This view comes out as on screen (not to scale). For 1:1, use the front, side or top view.'); };
+  const hint = () => { $('vecHint').textContent = isTrueScale() ? L(`지금 보기(${S.view === 'top' ? '평면' : S.view === 'side' ? '측면' : '정면'})는 1:1 실제 크기(mm)로 받아져요.`, `This view (${S.view}) comes out 1:1, in mm.`) : L('1:1 도면은 정면·측면·평면 보기에서 받아 주세요.', 'For a 1:1 drawing, use the front, side or top view.'); };
   $('btnExpOpen').addEventListener('click', hint); hint();
   new MutationObserver(hint).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] }); // and in the language just picked
 }

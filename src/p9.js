@@ -859,7 +859,7 @@ syncChipView(); // the example pictures are defined by now
 }
 
 { // the drawing's note: real size only in the flat views
-  const hint = () => { $('vecHint').textContent = isTrueScale() ? L(`지금 보기(${S.view === 'top' ? '평면' : S.view === 'side' ? '측면' : '정면'})는 1:1 실제 크기(mm)로 받아져요. 보이는 선만 담겨요.`, `This view (${S.view}) comes out 1:1, real size in mm. Only the lines you can see.`) : L('지금 보기는 화면 모양 그대로예요(실척 아님). 1:1 도면은 정면·측면·평면 보기에서 받아 주세요.', 'This view comes out as on screen (not to scale). For 1:1, use the front, side or top view.'); };
+  const hint = () => { $('vecHint').textContent = isTrueScale() ? L(`지금 보기(${S.view === 'top' ? '평면' : S.view === 'side' ? '측면' : '정면'})는 1:1 실제 크기(mm)로 받아져요.`, `This view (${S.view}) comes out 1:1, in mm.`) : L('1:1 도면은 정면·측면·평면 보기에서 받아 주세요.', 'For a 1:1 drawing, use the front, side or top view.'); };
   $('btnExpOpen').addEventListener('click', hint); hint();
   new MutationObserver(hint).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] }); // and in the language just picked
 }
