@@ -257,7 +257,7 @@ var EXP_FMT = 'zip'; try { const f = localStorage.getItem('hs-exp-fmt'); if (['3
 var EXP_SRF = 'nurbs'; try { if (localStorage.getItem('hs-exp-srf') === 'mesh') EXP_SRF = 'mesh'; } catch {} // the 3DM's parts: surfaces or meshes
 var VEC_FMT = 'zip'; try { const f = localStorage.getItem('hs-vec-fmt'); if (['svg', 'dxf', 'zip'].includes(f)) VEC_FMT = f; } catch {}
 function syncExpFmt() {
-  for (const b of $('expSrf').children) b.setAttribute('aria-pressed', String(b.dataset.f === EXP_SRF));
+  for (const b of $('expSrf').querySelectorAll('[data-f]')) b.setAttribute('aria-pressed', String(b.dataset.f === EXP_SRF));
   $('expSrfRow').hidden = EXP_FMT !== '3dm' && EXP_FMT !== 'zip';
   for (const b of $('expFmt').children) b.setAttribute('aria-pressed', String(b.dataset.f === EXP_FMT));
   for (const b of $('vecFmt').children) b.setAttribute('aria-pressed', String(b.dataset.f === VEC_FMT));
@@ -275,21 +275,18 @@ async function makePy() {
   const { parts, layers, size } = exportParts({ person: $('expPerson').checked, surf: $('expSurf').checked, nurbs: true }); if (!parts.length) return null;
   const { base, title } = expName(size); return { name: `human-scale-${base}.py`, text: await rhinoPy(write3dm(parts.map(zUp), layers), title) };
 }
-for (const [id, copy] of [['btnPyCopy', true], ['btnPyFile', false]]) $(id).addEventListener('click', async () => {
-  const bs = [$('btnPyCopy'), $('btnPyFile')], msg = $('pyMsg'), say = (t) => { msg.textContent = t; msg.hidden = !t; }; if (bs[0].disabled) return;
-  for (const b of bs) b.disabled = true; say(L('코드를 만드는 중이에요…', 'Writing the code…'));
+$('btnPyCopy').addEventListener('click', async () => {
+  const btn = $('btnPyCopy'), msg = $('expMsg'), say = (t) => { msg.textContent = t; msg.hidden = !t; }; if (btn.disabled) return;
+  btn.disabled = true; say(L('코드를 만드는 중이에요…', 'Writing the code…'));
   try {
-    const made = makePy(); let ok = true;
-    if (copy) { // asked for at the tap and filled in when the code is ready: a browser lets a page copy only as a tap's answer
-      try { if (window.ClipboardItem && navigator.clipboard.write) await navigator.clipboard.write([new ClipboardItem({ 'text/plain': made.then((r) => new Blob([r ? r.text : ''], { type: 'text/plain' })) })]); else { const r = await made; if (r) await navigator.clipboard.writeText(r.text); } } catch (e) { console.warn('copy', e); ok = false; }
-    }
+    const made = makePy(); let ok = true; // asked for at the tap and filled in when the code is ready: a browser lets a page copy only as a tap's answer
+    try { if (window.ClipboardItem && navigator.clipboard.write) await navigator.clipboard.write([new ClipboardItem({ 'text/plain': made.then((r) => new Blob([r ? r.text : ''], { type: 'text/plain' })) })]); else { const r = await made; if (r) await navigator.clipboard.writeText(r.text); } } catch (e) { console.warn('copy', e); ok = false; }
     const r = await made; if (!r) { say(L('내보낼 모양이 없어요', 'Nothing to export')); return; }
-    const kb = r.text.length / 1024, mb = kb >= 1000 ? `${(kb / 1024).toFixed(1)}MB` : `${Math.ceil(kb)}KB`;
-    if (copy && ok) say(kb > 800 && $('expPerson').checked ? L(`복사했어요 · ${mb}. '사람도 함께'를 끄면 코드가 훨씬 짧아져요`, `Copied · ${mb}. Turn off 'With the person' for a much shorter code`) : kb > 3000 ? L(`복사했어요 · ${mb}. 길어서 붙여넣기가 느리면 .py 파일을 받아 열어 주세요`, `Copied · ${mb}. If pasting is slow, open the .py file instead`) : L(`복사했어요 · ${mb}. 라이노에 붙여넣고 실행해 주세요`, `Copied · ${mb}. Paste it in Rhino and run`));
-    else if (copy) say(L('여기서는 복사가 안 돼요. .py 파일을 받아 라이노에서 열어 주세요', "Can't copy here. Download the .py file and open it in Rhino"));
-    else { const s = await saveBytes(r.name, new TextEncoder().encode(r.text), 'text/x-python'); say(s === 'saved' ? `${r.name.replace(/^human-scale-/, '')} · ${mb}` : s === 'declined' ? L('저장을 취소했어요', 'Not saved') : L('저장하지 못했어요. 잠시 뒤 다시 눌러 주세요', "Couldn't save; try again in a moment")); }
+    const big = r.text.length > 800 * 1024 && $('expPerson').checked ? L(" '사람도 함께'를 끄면 코드가 훨씬 짧아져요.", " Turn off 'With the person' for a much shorter code.") : '';
+    if (ok) say(L('복사했어요. 라이노에 EditPythonScript(라이노 8은 ScriptEditor)를 입력하고, 붙여넣어 실행해 주세요.', 'Copied. In Rhino, type EditPythonScript (Rhino 8: ScriptEditor), paste and run.') + big);
+    else { const s = await saveBytes(r.name, new TextEncoder().encode(r.text), 'text/x-python'); say(s === 'saved' ? L('여기서는 복사가 안 돼서 .py 파일로 받았어요. 라이노에서 열어 실행해 주세요.', "Can't copy here, so it was saved as a .py file. Open it in Rhino and run.") : L('복사하지 못했어요. 잠시 뒤 다시 눌러 주세요', "Couldn't copy; try again in a moment")); }
   } catch (e) { console.error(e); say(L('코드를 만들지 못했어요', "Couldn't write the code")); }
-  finally { for (const b of bs) b.disabled = false; }
+  finally { btn.disabled = false; }
 });
 $('btnExport').addEventListener('click', async () => {
   const btn = $('btnExport'), msg = $('expMsg'), say = (t) => { msg.textContent = t; msg.hidden = !t; };
