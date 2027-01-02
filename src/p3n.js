@@ -133,7 +133,7 @@ function patioGeo(group, W, D, H) {
     const yTop = pH - 0.02, ventR = pr * 0.2;
     own(new THREE.SphereGeometry(0.028, 16, 12).translate(0, yTop + 0.085, cz), alu); own(new THREE.CylinderGeometry(0.008, 0.008, 0.06, 10).translate(0, yTop + 0.055, cz), alu); // the finial on top
     own(new THREE.CylinderGeometry(0.045, 0.045, 0.05, 20).translate(0, yTop - 0.06, cz), alu); // the top hub the ribs hang from
-    const rig = canopyRig(group, { at: new V3(0, yTop - 0.06, cz), L: Math.hypot(pr * 0.94, rise), rise: rise * 0.94, h0: 0.04, ribs, u0: (ventR * 0.85) / pr, sag: pr * 0.022, cloth, ribMat: alu, ribR: 0.007, valance: true, vent: ventR * 1.15, runR: 0.034, runH: 0.09, runY: -rise - 0.32, poleR: 0.019 });
+    const rig = canopyRig(group, { at: new V3(0, yTop - 0.06, cz), L: hyp3(pr * 0.94, rise), rise: rise * 0.94, h0: 0.04, ribs, u0: (ventR * 0.85) / pr, sag: pr * 0.022, cloth, ribMat: alu, ribR: 0.007, valance: true, vent: ventR * 1.15, runR: 0.034, runH: 0.09, runY: -rise - 0.32, poleR: 0.019 });
     group.userData.canopy = { set: rig.set, fold: true }; // Play folds it: the runner slides down the pole, the ribs drop, the cloth hangs in pleats
   }
 }
@@ -154,7 +154,7 @@ function canopyRig(parent, o) {
   const bend = (u, s, ph) => (s * o.rise * (u - Math.pow(u, pw))) / Math.max(Math.cos(ph), 0.3); // how far the rib bows up off the straight line, across it
   const run = m(new THREE.CylinderGeometry(o.runR, o.runR, o.runH, 20), o.ribMat), str = []; for (let i = 0; i < n; i++) str.push(m(new THREE.CylinderGeometry(o.ribR * 0.7, o.ribR * 0.7, 1, 8), o.ribMat)); // the runner and the stretchers
   const ribPt = (ph, u, t, s = 1) => { const bo = s * o.rise * (u - Math.pow(u, pw)), r = h0 + L * u * Math.cos(ph) - ribOff * Math.sin(ph), y = -L * u * Math.sin(ph) - ribOff * Math.cos(ph) + bo; return [r * Math.cos(t), y, r * Math.sin(t), r]; };
-  const us = 0.45, p0 = ribPt(phO, us, 0), sLen = Math.hypot(p0[3] - o.runR, p0[1] - o.runY), Y = new V3(0, 1, 0), dv0 = new V3();
+  const us = 0.45, p0 = ribPt(phO, us, 0), sLen = hyp3(p0[3] - o.runR, p0[1] - o.runY), Y = new V3(0, 1, 0), dv0 = new V3();
   const set = (s) => { s = clamp(s, 0, 1); const ph = phC + (phO - phC) * s, sg = o.sag * s, B = Math.min(0.045, L * 0.035) * (1 - s);
     for (let j = 0, k = 0; j <= nr; j++) { const u = u0 + (1 - u0) * (j / nr); for (let i = 0; i <= nt; i++, k += 3) { const t = (i / nt) * 2 * Math.PI, mm = ((t % step) + step) % step - step / 2, f = Math.sin((Math.PI * (mm + step / 2)) / step), edge = Math.cos(step / 2) / Math.cos(mm);
       const r = (h0 + L * u * Math.cos(ph)) * (0.94 + 0.06 * (s * edge + (1 - s))) + B * Math.pow(u, 0.8) * f, y = -L * u * Math.sin(ph) + s * o.rise * (u - Math.pow(u, pw)) - sg * u * f * f;
@@ -415,7 +415,7 @@ function tentGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, N = 56, open = dv('tdoor') !== 'shut', inside = tentIn('sit') || tentIn('lie'), see = (m) => (inside ? Object.assign(m, { transparent: true, opacity: 0.38, depthWrite: false }) : m);
   const cloth = see(TOP_MAT.cloth.clone()); cloth.side = THREE.DoubleSide; cloth.color = mats.foam.color;
   const f = (u, v) => Math.sqrt(Math.max(0, 1 - Math.abs(u) ** 2.6)) * Math.sqrt(Math.max(0, 1 - Math.abs(v) ** 2.2)); // steep walls, a broad top
-  const P = (u, v, o = 0) => { const x = (u * W) / 2, y = H * f(u, v), z = (v * D) / 2, l = Math.hypot(x, y, z) || 1; return new V3(x + (o * x) / l, y + (o * y) / l, cz + z + (o * z) / l); };
+  const P = (u, v, o = 0) => { const x = (u * W) / 2, y = H * f(u, v), z = (v * D) / 2, l = hyp3(x, y, z) || 1; return new V3(x + (o * x) / l, y + (o * y) / l, cz + z + (o * z) / l); };
   const surf = (o) => { const pos = [], idx = []; for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) { const p = P(-1 + (2 * i) / N, -1 + (2 * j) / N, o); pos.push(p.x, p.y, p.z); } for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const a = i * (N + 1) + j, b = a + N + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; };
   own(surf(0), cloth); // the fly
   const band = Math.min(0.15, H * 0.12), dark = 0x2c2d30, n = (x) => x.toFixed(4);
@@ -912,7 +912,7 @@ function wpitchGeo(group, W, D, H) {
   const own = meshIn(group), cz = -D / 2, V2 = THREE.Vector2, R = Math.min(D / 2, (W - 0.07) / 2), gl = new THREE.MeshPhysicalMaterial({ color: 0xeef6f8, roughness: 0.03, transmission: 0.92, thickness: 0.006, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false });
   const prof = [[0, R * 0.8], [0.06, R * 0.97], [0.3, R], [0.55, R * 0.9], [0.74, R * 0.74], [0.86, R * 0.76], [1, R * 0.86]], rAt = (y) => { const f = Math.min(1, Math.max(0, y / H)); for (let i = 1; i < prof.length; i++) if (f <= prof[i][0]) { const [f0, r0] = prof[i - 1], [f1, r1] = prof[i], t = (f - f0) / (f1 - f0), e = t * t * (3 - 2 * t); return r0 + (r1 - r0) * e; } return prof[prof.length - 1][1]; };
   const outer = [new V2(0.0001, 0)]; for (let i = 0; i <= 40; i++) { const y = (i / 40) * H; outer.push(new V2(rAt(y), y)); } const inner = []; for (let i = 40; i >= 0; i--) { const y = Math.max(0.014, (i / 40) * H); inner.push(new V2(rAt(y) - 0.003, y)); }
-  { const jg = new THREE.LatheGeometry([...outer, ...inner, new V2(0.0001, 0.014)], 64), pp = jg.attributes.position; for (let i = 0; i < pp.count; i++) { const x = pp.getX(i), y = pp.getY(i), z = pp.getZ(i), r = Math.hypot(x, z); if (r < 1e-4 || x >= 0) continue; const c = Math.max(0, -x / r), k = Math.pow(c, 10) * THREE.MathUtils.smoothstep(y, H * 0.84, H); pp.setX(i, x - k * 0.022); pp.setY(i, y + k * 0.004); } jg.computeVertexNormals(); own(jg.translate(0, 0, cz), gl); } // the jug: a round belly, drawn in at the neck, flared out to the rim, a thick base
+  { const jg = new THREE.LatheGeometry([...outer, ...inner, new V2(0.0001, 0.014)], 64), pp = jg.attributes.position; for (let i = 0; i < pp.count; i++) { const x = pp.getX(i), y = pp.getY(i), z = pp.getZ(i), r = hyp3(x, z); if (r < 1e-4 || x >= 0) continue; const c = Math.max(0, -x / r), k = Math.pow(c, 10) * THREE.MathUtils.smoothstep(y, H * 0.84, H); pp.setX(i, x - k * 0.022); pp.setY(i, y + k * 0.004); } jg.computeVertexNormals(); own(jg.translate(0, 0, cz), gl); } // the jug: a round belly, drawn in at the neck, flared out to the rim, a thick base
    // the pinched spout on the left
   const hT = H * 0.86, hB = H * 0.3, hx = R + 0.042, hr = 0.0085, pts = [new V3(rAt(hT) - 0.002, hT, 0), new V3(rAt(hT) + 0.025, hT + 0.012, 0), new V3(hx, hT - 0.02, 0), new V3(hx + 0.003, (hT + hB) / 2, 0), new V3(hx - 0.006, hB + 0.025, 0), new V3(rAt(hB) - 0.002, hB, 0)];
   own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, hr, 14).translate(0, 0, cz), gl); // the handle, a solid glass loop from the neck down to the belly
@@ -1035,7 +1035,7 @@ function bathshelfGeo(group, W, D, H) {
   for (let i = 0; i < n; i++) { const y = 0.12 + (i * (H - 0.16)) / Math.max(1, n - 1), last = i === n - 1;
     own(new THREE.ExtrudeGeometry(shp, { depth: 0.006, bevelEnabled: true, bevelSize: 0.003, bevelThickness: 0.002, bevelSegments: 2 }).rotateX(-Math.PI / 2).translate(0, y - 0.006, 0), mats.foam); // the tray's floor
     if (!last) { const flat = new THREE.ShapeGeometry(shp); const uv = flat.attributes.uv, p = flat.attributes.position; for (let k = 0; k < uv.count; k++) uv.setXY(k, (p.getX(k) + W / 2) / W, p.getY(k) / D); own(flat.rotateX(-Math.PI / 2).translate(0, y + 0.0015, 0), dots); } // the holes (the top tray solid)
-    for (let k = 0; k < pts.length; k++) { const a = pts[k], b = pts[(k + 1) % pts.length], len = Math.hypot(b[0] - a[0], b[1] - a[1]), ang = Math.atan2(b[1] - a[1], b[0] - a[0]), h = (last ? 2.2 : 1) * lip; own(new RoundedBoxGeometry(len + 0.006, h, 0.006, 2, 0.002).rotateY(-ang).translate((a[0] + b[0]) / 2, y + h / 2 - 0.004, (a[1] + b[1]) / 2), mats.foam); } } // the walls round it, deeper on the top tray
+    for (let k = 0; k < pts.length; k++) { const a = pts[k], b = pts[(k + 1) % pts.length], len = hyp3(b[0] - a[0], b[1] - a[1]), ang = Math.atan2(b[1] - a[1], b[0] - a[0]), h = (last ? 2.2 : 1) * lip; own(new RoundedBoxGeometry(len + 0.006, h, 0.006, 2, 0.002).rotateY(-ang).translate((a[0] + b[0]) / 2, y + h / 2 - 0.004, (a[1] + b[1]) / 2), mats.foam); } } // the walls round it, deeper on the top tray
 }
 /* a wall shelf in five kinds: wire ladders carrying boards (string style), one board hung on wire hooks, a panel with thin shelves, floating boards with a lip and a light under them, a plain floating board */
 function wshelfGeo(group, W, D, H) {
@@ -1180,14 +1180,14 @@ function recycleGeo(group, W, D, H) {
     const hh = H - bh, hz = -(D - hd); // the hood: set back, its front a sloped face with the mouth in it
     const hg = new THREE.Group(); hg.position.set(x, bh, 0); group.add(hg); const ho = meshIn(hg);
     ho(new RoundedBoxGeometry(bw, hh, hd, 3, 0.012).translate(0, hh / 2, hz - hd / 2), mats.foam); // the hood's back
-    const sl = Math.hypot(hh, -hz), a = Math.atan2(-hz, hh), fg = new THREE.Group(); fg.position.set(0, 0, 0); fg.rotation.x = -a; hg.add(fg); const fo = meshIn(fg);
+    const sl = hyp3(hh, -hz), a = Math.atan2(-hz, hh), fg = new THREE.Group(); fg.position.set(0, 0, 0); fg.rotation.x = -a; hg.add(fg); const fo = meshIn(fg);
     fo(new BoxG(bw - 0.002, sl, 0.02).translate(0, sl / 2, -0.01), mats.foam); // the sloped front
     const my = sl * 0.52; if (!oy) oy = bh + Math.cos(a) * my;
     if (mouth === 'o') { fo(new THREE.CylinderGeometry(0.065, 0.065, 0.004, 40).rotateX(Math.PI / 2).translate(0, my, 0.001), hole); fo(new THREE.TorusGeometry(0.067, 0.006, 8, 40).translate(0, my, 0.002), m.black); }
     else if (mouth === 'slot') { fo(new RoundedBoxGeometry(bw * 0.7, 0.05, 0.004, 2, 0.0019).translate(0, my, 0.001), hole); }
     else fo(new RoundedBoxGeometry(bw * 0.5, bw * 0.34, 0.004, 2, 0.0019).translate(0, my, 0.001), hole);
     own(new BoxG(bw * 0.4, 0.012, 0.004).translate(x, bh - 0.015, 0.002), new THREE.MeshStandardMaterial({ color: col, roughness: 0.5 })); }); // a color strip under each hood
-  const a = Math.atan2(D - hd, H - bh), my = Math.hypot(H - bh, D - hd) * 0.52;
+  const a = Math.atan2(D - hd, H - bh), my = hyp3(H - bh, D - hd) * 0.52;
   group.userData.ctrlPt = new V3(0, bh + Math.cos(a) * my, -Math.sin(a) * my + 0.003); group.userData.ctrlTilt = a; // the glass bin's mouth, in the middle
 }
 function foodRfidGeo(group, W, D, H) {
@@ -1199,7 +1199,7 @@ function foodRfidGeo(group, W, D, H) {
     own(new THREE.ExtrudeGeometry(sh, { depth: bh - fy + 0.02 - 2 * b, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: 2, curveSegments: 8 }).rotateX(-Math.PI / 2).translate(0, fy - 0.02 + b, 0), mats.foam); } // the upper body behind the panel, open through its top where the mouth is
   own(new BoxG(iw, wellD, ml).translate(0, bh - wellD / 2, mzc), new THREE.MeshStandardMaterial({ color: 0x1a1b1d, roughness: 0.8, side: THREE.BackSide })); // the well under the mouth, dark inside
   own(new BoxG(iw - 0.01, 0.003, ml - 0.01).translate(0, bh - wellD + 0.003, mzc), new THREE.MeshStandardMaterial({ color: 0x2b2c2f, roughness: 0.6, metalness: 0.4 })); // the grate at its bottom, into the bucket
-  const a = Math.atan2(fd, bh - fy), sl = Math.hypot(fd, bh - fy), pg = new THREE.Group(); pg.position.set(0, fy, 0); pg.rotation.x = -a; group.add(pg); const po = meshIn(pg);
+  const a = Math.atan2(fd, bh - fy), sl = hyp3(fd, bh - fy), pg = new THREE.Group(); pg.position.set(0, fy, 0); pg.rotation.x = -a; group.add(pg); const po = meshIn(pg);
   po(new RoundedBoxGeometry(W, sl, 0.03, 3, 0.012).translate(0, sl / 2, -0.015), mats.foam); // the sloped panel
   po(new RoundedBoxGeometry(W * 0.5, 0.06, 0.008, 2, 0.003).translate(-W * 0.12, sl * 0.55, 0.002), m.black); po(new THREE.PlaneGeometry(W * 0.45, 0.045).translate(-W * 0.12, sl * 0.55, 0.0065), screenLit()); // the display (weight, fee)
   const rx = W * 0.3, rr = sl * 0.5; po(new RoundedBoxGeometry(0.09, 0.09, 0.01, 2, 0.004).translate(rx, rr, 0.003), m.black); po(new THREE.TorusGeometry(0.018, 0.003, 8, 32).translate(rx, rr, 0.009), m.lit); // the card reader
@@ -1645,7 +1645,7 @@ function seatSpecial(A) { // set the seat up for these two; true when done
   if (fdIn()) { const top = (dv('fdcush') !== 'off' ? FD_CUSH : 0.005) * k, py = top + 0.055 * A.H; Object.assign(A, { seated: true, chair: 'product', seatTop: top, hipZ: 0, seatEdge: A.thigh, seatRound: null, lounge: false, parked: false, thighA: 0, headRecline: 0, footrest: { y: py - A.ankleY - 0.045, z: A.thigh + A.shank, zMin: -5, zMax: 5 } }); return true; } // on the floor (on a cushion), the legs straight out under the desk
   if (btIn()) { const top = BT_MT * k, py = top + 0.055 * A.H; Object.assign(A, { seated: true, chair: 'product', seatTop: top, hipZ: 0, seatEdge: A.thigh, seatRound: null, lounge: false, parked: false, thighA: 0, headRecline: 0, footrest: { y: py - A.ankleY - 0.012, z: A.thigh + A.shank, zMin: -5, zMax: 5 } }); return true; } // sitting up in bed, the legs straight out under the table
   if (tentIn('sit')) { const top = TENT_PAD * k, py = top + 0.055 * A.H; Object.assign(A, { seated: true, chair: 'product', seatTop: top, hipZ: 0, seatEdge: A.thigh, seatRound: null, lounge: false, parked: false, thighA: 0, headRecline: 0, footrest: { y: py - A.ankleY - 0.045, z: A.thigh + A.shank, zMin: -5, zMax: 5 } }); return true; } // on the pad, the legs straight out toward the door
-  if (salonSit()) { const k = S.scale, fy = Math.max(0.12, S.h / 1000 - SALON.foot) * k, fz = (-0.55 * S.d / 1000 + 0.42) * k - salonHipZ(), free = A.shank + A.ankleY + 0.02 < S.h / 1000 * k && Math.hypot(fz, S.h / 1000 * k - fy) < 0.97 * (A.thigh + A.shank + A.ankleY); Object.assign(A, { seated: true, chair: 'product', seatTop: (S.h / 1000) * k, hipZ: 0, seatEdge: 0.22 * k, seatRound: null, footrest: free ? { y: fy + 0.012 * k, z: fz - 0.06 * k } : null, lounge: false, parked: false }); const fr = salonFront() - salonHipZ(); if (A.thigh + 0.04 * k < fr) Object.assign(A, { thighA: 0, footrest: null, seatFrontRel: { y: (S.h / 1000) * k, z: fr } }); return true; } // on the cushion; once the seat is pumped up past the shins, the feet on the footrest's plate (fz: its middle ahead of the hips), if the legs reach it; thighs shorter than the seat (a child): the legs out along it, the shins down past its front edge
+  if (salonSit()) { const k = S.scale, fy = Math.max(0.12, S.h / 1000 - SALON.foot) * k, fz = (-0.55 * S.d / 1000 + 0.42) * k - salonHipZ(), free = A.shank + A.ankleY + 0.02 < S.h / 1000 * k && hyp3(fz, S.h / 1000 * k - fy) < 0.97 * (A.thigh + A.shank + A.ankleY); Object.assign(A, { seated: true, chair: 'product', seatTop: (S.h / 1000) * k, hipZ: 0, seatEdge: 0.22 * k, seatRound: null, footrest: free ? { y: fy + 0.012 * k, z: fz - 0.06 * k } : null, lounge: false, parked: false }); const fr = salonFront() - salonHipZ(); if (A.thigh + 0.04 * k < fr) Object.assign(A, { thighA: 0, footrest: null, seatFrontRel: { y: (S.h / 1000) * k, z: fr } }); return true; } // on the cushion; once the seat is pumped up past the shins, the feet on the footrest's plate (fz: its middle ahead of the hips), if the legs reach it; thighs shorter than the seat (a child): the legs out along it, the shins down past its front edge
   if (patioSit()) { Object.assign(A, { seated: true, chair: 'product', seatTop: 0.4625 * k, hipZ: 0, seatEdge: 0.3 * k, seatRound: null, footrest: null, lounge: false, parked: false }); return true; }
   return false;
 }
@@ -1711,7 +1711,7 @@ function deZfight(root) {
           let arr = B.get(key); if (!arr) B.set(key, (arr = [])); arr.push({ id, A, ar });
         } }
     });
-    const pen = (t1, t2) => { let mn = 1e9; for (const T of [t1, t2]) for (let e = 0; e < 3; e++) { const p0 = T[e], p1 = T[(e + 1) % 3]; let nx = p1[1] - p0[1], ny = p0[0] - p1[0]; const L = Math.hypot(nx, ny); if (L < 1e-9) continue; nx /= L; ny /= L; let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9; for (const q of t1) { const d = q[0] * nx + q[1] * ny; a0 = Math.min(a0, d); a1 = Math.max(a1, d); } for (const q of t2) { const d = q[0] * nx + q[1] * ny; b0 = Math.min(b0, d); b1 = Math.max(b1, d); } mn = Math.min(mn, Math.min(a1, b1) - Math.max(a0, b0)); if (mn <= 0) return mn; } return mn; };
+    const pen = (t1, t2) => { let mn = 1e9; for (const T of [t1, t2]) for (let e = 0; e < 3; e++) { const p0 = T[e], p1 = T[(e + 1) % 3]; let nx = p1[1] - p0[1], ny = p0[0] - p1[0]; const L = hyp3(nx, ny); if (L < 1e-9) continue; nx /= L; ny /= L; let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9; for (const q of t1) { const d = q[0] * nx + q[1] * ny; a0 = Math.min(a0, d); a1 = Math.max(a1, d); } for (const q of t2) { const d = q[0] * nx + q[1] * ny; b0 = Math.min(b0, d); b1 = Math.max(b1, d); } mn = Math.min(mn, Math.min(a1, b1) - Math.max(a0, b0)); if (mn <= 0) return mn; } return mn; };
     const pairs = new Set();
     for (const [key, arr] of B) { const k = key.split(','), nb = B.get(k[0] + ',' + k[1] + ',' + k[2] + ',' + (+k[3] + 1)), all = nb ? arr.concat(nb) : arr; if (all.length < 2 || all.length > 3000) continue;
       const ids = new Set(all.map((t) => t.id)); if (ids.size < 2) continue;
@@ -2077,8 +2077,8 @@ function camHold(P) {
   if (camHoldMemo && camHoldMemo.key === key) return camHoldMemo;
   const sp = camSpec(P), T = HD.thumb, pos = (a) => Math.max(a, 0);
   const sd = (p) => { let m = Infinity;
-    for (const b of sp.box) { const qx = Math.max(b[0] - p.x, p.x - b[1]), qy = Math.max(b[2] - p.y, p.y - b[3]), qz = Math.max(b[4] - p.z, p.z - b[5]); m = Math.min(m, Math.hypot(pos(qx), pos(qy), pos(qz)) + Math.min(Math.max(qx, qy, qz), 0)); }
-    for (const c of sp.cyl) { const dr = Math.hypot(p.x - c[0], p.y - c[1]) - c[2], dz = Math.max(c[3] - p.z, p.z - c[4]); m = Math.min(m, Math.hypot(pos(dr), pos(dz)) + Math.min(Math.max(dr, dz), 0)); }
+    for (const b of sp.box) { const qx = Math.max(b[0] - p.x, p.x - b[1]), qy = Math.max(b[2] - p.y, p.y - b[3]), qz = Math.max(b[4] - p.z, p.z - b[5]); m = Math.min(m, hyp3(pos(qx), pos(qy), pos(qz)) + Math.min(Math.max(qx, qy, qz), 0)); }
+    for (const c of sp.cyl) { const dr = hyp3(p.x - c[0], p.y - c[1]) - c[2], dz = Math.max(c[3] - p.z, p.z - c[4]); m = Math.min(m, hyp3(pos(dr), pos(dz)) + Math.min(Math.max(dr, dz), 0)); }
     return m; };
   let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   const an = sp.ang || [[-0.7, 0.7], [-0.7, 0.9], [-0.7, 0.7]], cu = sp.curl, lim = [sp.o[0], sp.o[1], sp.o[2], ...an, ...(sp.cl ? [...sp.cl, ...sp.cl] : cu ? [cu, cu, cu, cu, cu, cu] : [[0, 1.6], [0, 1.6], [0, 1.1], [0.3, 1.75], [0.3, 1.75], [0.1, 1.2]])], touch = sp.touch || [1, 2, 3];

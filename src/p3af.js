@@ -649,7 +649,7 @@ function dogTentGeo(group, W, D, H) {
   own(new THREE.ExtrudeGeometry(gable(true), { depth: ft - 0.008, bevelEnabled: true, bevelSize: 0.004, bevelThickness: 0.004, bevelSegments: 3, curveSegments: 32 }).translate(0, 0.02, -D + hd - ft + 0.004), white); // the padded white front with its arched door
   own(new THREE.ExtrudeGeometry(gable(false), { depth: 0.012, bevelEnabled: false }).translate(0, 0.02, -D), fab); // the back
   for (const sx of [-1, 1]) own(new BoxG(0.012, hwall, hd - ft).translate(sx * (hw - 0.006), 0.02 + hwall / 2, -D + (hd - ft) / 2), fab); // the side walls
-  const dx = hw, dy = H - hwall, L = Math.hypot(dx, dy) + 0.012, a = Math.atan2(dy, dx);
+  const dx = hw, dy = H - hwall, L = hyp3(dx, dy) + 0.012, a = Math.atan2(dy, dx);
   for (const sx of [-1, 1]) { const g = new BoxG(L, 0.014, hd + 0.004); g.translate(sx * L / 2, 0, 0); g.rotateZ(-sx * a); g.translate(0, 0.02 + H - 0.004, cz); own(g, fab); } // the roof's two slopes
   { const lb = new THREE.Shape(); lb.moveTo(-0.02, -0.008); lb.lineTo(0.02, -0.008); lb.lineTo(0.02, 0.008); lb.lineTo(-0.02, 0.008); lb.closePath(); own(new THREE.ExtrudeGeometry(lb, { depth: 0.002, bevelEnabled: false }).translate(0, 0.02 + hwall + (H - hwall) * 0.45, -D + hd + 0.0005), navy); } // the little woven label
   own(new RoundedBoxGeometry(W - 0.04, 0.05, hd - ft - 0.02, 3, 0.022).translate(0, 0.02 + 0.025, -D + (hd - ft) / 2 + 0.005), fab); // the quilted mattress inside

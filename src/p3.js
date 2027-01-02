@@ -80,7 +80,7 @@ const SUN0 = { p: sun.position.clone(), r: sun.shadow.radius, k: 2.6, s: 1 };
 const lightSide = () => (S.view === 'side' && !S.viewFlip ? -1 : 1); // seen from the right (Side R) the lights cross over to that side: the face looked at is the lit one, as it is from the left
 /* a car, an aeroplane: the shadow's reach grows to take in the whole of it (small things keep the finer one); a sports field, flat and wide, keeps the person's own */
 function sunFit() {
-  const P = dims(), m = Math.max(P.W, P.D, P.H), big = S.source === 'box' && S.place === 'floor' && P.H > 1.2 && m > 2.6 && m <= 45, k = big ? Math.max(2.6, Math.hypot(P.W, P.D) / 2 + P.H * 0.45 + 0.4) : 2.6, c = big ? new THREE.Vector3(0, 0, product.position.z - P.D / 2) : new THREE.Vector3(), f = k / 2.6;
+  const P = dims(), m = Math.max(P.W, P.D, P.H), big = S.source === 'box' && S.place === 'floor' && P.H > 1.2 && m > 2.6 && m <= 45, k = big ? Math.max(2.6, hyp3(P.W, P.D) / 2 + P.H * 0.45 + 0.4) : 2.6, c = big ? new THREE.Vector3(0, 0, product.position.z - P.D / 2) : new THREE.Vector3(), f = k / 2.6;
   matMesh.scale.set(k * 3.6, k * 3.6, 1); matMesh.position.set(c.x, 0, c.z);
   const sd = lightSide(); if (sd === SUN0.s && Math.abs(k - SUN0.k) < 1e-3 && sun.target.position.distanceTo(c) < 1e-3) return; SUN0.k = k; SUN0.s = sd; fill.position.x = -3 * sd;
   sun.target.position.copy(c); sun.target.updateMatrixWorld(); sun.position.copy(SUN0.p).multiplyScalar(f); sun.position.x *= sd; sun.position.add(c); Object.assign(sun.shadow.camera, { left: -k, right: k, top: k, bottom: -k, near: 0.5 * f, far: 12 * f }); sun.shadow.camera.updateProjectionMatrix(); sun.shadow.radius = Math.max(2, SUN0.r / Math.sqrt(f)); sun.shadow.normalBias = 0.02 * Math.sqrt(f);

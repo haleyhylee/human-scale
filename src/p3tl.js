@@ -3,7 +3,7 @@
 function barG(P, o = {}) {
   const { seg = 32, sub = 10, e0 = 0, e1 = 0, z = 0 } = o, Q = P.map((p) => [p[0], p[1], p[2], p[3], p[4] || 2.4, p[5] || 0]), cr = (a, b, c, d, t) => 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3), R = [];
   for (let i = 0; i < Q.length - 1; i++) { const a = Q[Math.max(0, i - 1)], b = Q[i], c = Q[i + 1], d = Q[Math.min(Q.length - 1, i + 2)]; for (let k = 0; k < sub; k++) R.push(b.map((_, j) => cr(a[j], b[j], c[j], d[j], k / sub))); } R.push(Q[Q.length - 1].slice());
-  const dir = (i) => { const a = R[Math.max(0, i - 1)], b = R[Math.min(R.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; }, rows = R.map((r, i) => [r, dir(i), 1, 0]);
+  const dir = (i) => { const a = R[Math.max(0, i - 1)], b = R[Math.min(R.length - 1, i + 1)], l = hyp3(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; }, rows = R.map((r, i) => [r, dir(i), 1, 0]);
   const ends = (row, e, s) => Array.from({ length: 6 }, (_, k) => { const a = ((k + 1) / 6) * Math.PI / 2; return [row[0], row[1], Math.cos(a) + 0.0001, s * e * Math.sin(a)]; }); // a rounded end: sections shrinking along a quarter circle
   if (e1) rows.push(...ends(rows[rows.length - 1], e1, 1)); if (e0) rows.unshift(...ends(rows[0], e0, -1).reverse());
   const pos = [], idx = []; for (const [r, d, k, off] of rows) for (let j = 0; j < seg; j++) { const t = (j / seg) * Math.PI * 2, c = Math.cos(t), s = Math.sin(t), n = r[4], u = Math.sign(c) * Math.abs(c) ** (2 / n) * r[2] * k, v = Math.sign(s) * Math.abs(s) ** (2 / n) * r[3] * k; pos.push(r[0] + d[0] * off - d[1] * u, r[1] + d[1] * off + d[0] * u, z + r[5] + v); }

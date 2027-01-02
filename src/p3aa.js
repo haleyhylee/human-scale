@@ -105,7 +105,7 @@ function slkGeo(group, W, D, H) { // an inclined platform lift on the stairs to 
   const n = Math.max(3, Math.round(H / 0.15)), rise = H / n, tread = 0.3, run = n * tread, sw = W - 1.0, z0 = -0.6; // the flight starts 0.6 m back
   for (let i = 0; i < n; i++) own(new BoxG(sw, rise * (i + 1), tread).translate(-0.5 + 0, rise * (i + 1) / 2, z0 - (i + 0.5) * tread), conc); // the steps
   own(new BoxG(sw + 1.0, H, 1.6).translate(0, H / 2, z0 - run - 0.8), conc); // the landing at the top
-  const rx = -0.5 + sw / 2 + 0.25, a = Math.atan2(H, run), L = Math.hypot(H, run) + 1.6, mid = new V3(rx, H / 2 + 0.75, z0 - run / 2); // the rail, on the stairs' open side
+  const rx = -0.5 + sw / 2 + 0.25, a = Math.atan2(H, run), L = hyp3(H, run) + 1.6, mid = new V3(rx, H / 2 + 0.75, z0 - run / 2); // the rail, on the stairs' open side
   for (const dy of [0, -0.18]) { const g = new THREE.CylinderGeometry(0.035, 0.035, L, 18).rotateX(a - Math.PI / 2); own(g.translate(rx, mid.y + dy, mid.z), st); }
   for (let i = 0; i <= 3; i++) { const f = i / 3, ex = 0.8 * Math.cos(a) - 0.04, z = z0 + ex - f * (run + 2 * ex), y = Math.max(0, Math.min(H, (z0 - z) / run * H)); own(new THREE.CylinderGeometry(0.03, 0.03, 0.75 + (z0 - z) / run * H - y + 0.05, 12).translate(rx, y + (0.75 + (z0 - z) / run * H - y) / 2, z), st); } // its posts
   const car = new THREE.Group(); group.add(car); const co = meshIn(car), pw = 0.8, pl = 1.0;

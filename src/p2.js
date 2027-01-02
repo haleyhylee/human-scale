@@ -26,6 +26,45 @@ const V3 = THREE.Vector3;
 const UP = new V3(0, 1, 0);
 const $ = (id) => document.getElementById(id);
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const hyp3 = (x, y, z = 0) => Math.sqrt(x * x + y * y + z * z); // Math.hypot without its overflow care, several times faster
+/* rays against a big mesh (straps laid on the body, hands held clear of it): its triangles sorted into a tree of boxes the fourth time the same shape is asked, so a ray only tries those it can meet. The answers are the same, found sooner */
+{
+  const MIN = 300, LEAF = 6, full = THREE.Mesh.prototype._computeIntersections, trees = new WeakMap(), hit = [];
+  const grow = (g, n) => {
+    const P = g.attributes.position, I = g.index, B = new Float64Array(n * 6), C = new Float64Array(n * 3), ord = new Uint32Array(n);
+    for (let i = 0; i < n; i++) { ord[i] = i; for (let k = 0; k < 3; k++) { let lo = Infinity, hi = -Infinity; for (let v = 0; v < 3; v++) { const q = I ? I.getX(i * 3 + v) : i * 3 + v, x = k === 0 ? P.getX(q) : k === 1 ? P.getY(q) : P.getZ(q); if (x < lo) lo = x; if (x > hi) hi = x; } B[i * 6 + k] = lo; B[i * 6 + 3 + k] = hi; C[i * 3 + k] = (lo + hi) / 2; } }
+    const box = [], kid = [], from = [], num = [];
+    const node = (a, b) => { // the triangles ord[a..b): a leaf, or two halves split across the longest way
+      const id = num.length, lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity], cl = lo.slice(), ch = hi.slice();
+      for (let i = a; i < b; i++) for (let k = 0; k < 3; k++) { const t = ord[i]; lo[k] = Math.min(lo[k], B[t * 6 + k]); hi[k] = Math.max(hi[k], B[t * 6 + 3 + k]); cl[k] = Math.min(cl[k], C[t * 3 + k]); ch[k] = Math.max(ch[k], C[t * 3 + k]); }
+      const e = 1e-6 + 1e-6 * Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]); for (let k = 0; k < 3; k++) box.push(lo[k] - e, hi[k] + e);
+      kid.push(0); from.push(a); num.push(b - a);
+      const s = [0, 1, 2].map((k) => ch[k] - cl[k]), k = s[0] >= s[1] && s[0] >= s[2] ? 0 : s[1] >= s[2] ? 1 : 2;
+      if (b - a <= LEAF || !(s[k] > 0)) return id;
+      const mid = (cl[k] + ch[k]) / 2; let m = a; for (let i = a; i < b; i++) if (C[ord[i] * 3 + k] < mid) { const t = ord[i]; ord[i] = ord[m]; ord[m++] = t; }
+      if (m === a || m === b) return id;
+      num[id] = 0; node(a, m); kid[id] = node(m, b); return id; }; // the first half sits right after its parent
+    node(0, n); return { box: new Float64Array(box), kid: new Uint32Array(kid), from: new Uint32Array(from), num: new Uint32Array(num), ord };
+  };
+  const meet = (T, ray) => {
+    const { box, kid, from, num, ord } = T, o = ray.origin, d = ray.direction, O = [o.x, o.y, o.z], D = [d.x, d.y, d.z], st = [0]; hit.length = 0;
+    while (st.length) {
+      const id = st.pop(); let t0 = -Infinity, t1 = Infinity, out = false;
+      for (let k = 0; k < 3; k++) { const lo = box[id * 6 + k * 2], hi = box[id * 6 + k * 2 + 1]; if (D[k] === 0) { if (O[k] < lo || O[k] > hi) { out = true; break; } continue; } let a = (lo - O[k]) / D[k], b = (hi - O[k]) / D[k]; if (a > b) { const q = a; a = b; b = q; } if (a > t0) t0 = a; if (b < t1) t1 = b; }
+      if (out || t1 < t0 || t1 < 0) continue;
+      if (num[id]) for (let i = 0; i < num[id]; i++) hit.push(ord[from[id] + i]); else st.push(id + 1, kid[id]);
+    }
+    return hit.sort((a, b) => a - b);
+  };
+  THREE.Mesh.prototype._computeIntersections = function (rc, out, ray) {
+    const g = this.geometry, P = g.attributes.position, I = g.index, n = P ? Math.floor((I ? I.count : P.count) / 3) : 0, dr = g.drawRange;
+    if (n < MIN || Array.isArray(this.material) || this.isSkinnedMesh || g.morphAttributes.position || dr.start !== 0 || dr.count !== Infinity || P.isInterleavedBufferAttribute) return full.call(this, rc, out, ray);
+    let T = trees.get(g); if (!T || T.P !== P || T.I !== I || T.pv !== P.version || T.iv !== (I ? I.version : 0) || T.n !== n) trees.set(g, T = { P, I, pv: P.version, iv: I ? I.version : 0, n, asked: 0, t: null });
+    if (!T.t) { if (++T.asked < 4) return full.call(this, rc, out, ray); T.t = grow(g, n); }
+    for (const i of meet(T.t, ray).slice()) { dr.start = i * 3; dr.count = 3; full.call(this, rc, out, ray); }
+    dr.start = 0; dr.count = Infinity;
+  };
+}
 const deg = (d) => (d * Math.PI) / 180;
 const cm1 = (m) => (Math.round(m * 1000) / 10).toFixed(1);
 const mmi = (m) => Math.round(m * 1000);

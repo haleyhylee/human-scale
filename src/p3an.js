@@ -14,9 +14,9 @@ const sdTri2 = (px, py, a, b, c) => { // signed distance to a triangle in 2D (ne
   return -Math.sqrt(d) * Math.sign(k); };
 /* a face: the muzzle a rounded box from the stop to the nose (tapering, its front rounded off), the upper lips (flews) along its lower
    sides, a narrower lower jaw with the chin under them, the brows over the eyes and the cheekbones behind them; the lip line dark */
-const sdRR = (px, py, w, h, r) => { const qx = Math.abs(px) - w + r, qy = Math.abs(py) - h + r; return Math.min(Math.max(qx, qy), 0) + Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) - r; };
-function faceParts(F) { const out = [], S = F.stop, N = F.tip, ax = N[0] - S[0], ay = N[1] - S[1], L = Math.hypot(ax, ay), ux = ax / L, uy = ay / L, V = (a, b, c = 0) => new V3(a, b, c);
-  out.push({ d: (x, y, z) => { const px = x - S[0], py = y - S[1], sl = px * ux + py * uy, t = Math.min(1, Math.max(0, sl / L)), pr = -px * uy + py * ux, f = t > 0.78 ? Math.sqrt(Math.max(0.12, 1 - ((t - 0.78) / 0.22) ** 2)) : 1, w = F.mw * (1 - (F.tw || 0.2) * t) * f, h = F.mh * (1 - (F.th || 0.25) * t) * f, d2 = sdRR(z, pr, w, h, Math.min(w, h) * (F.rr || 0.7)), e = sl < 0 ? -sl : sl > L ? sl - L : 0; return e ? Math.hypot(Math.max(d2, 0), e) : d2; }, k: F.k || F.mh * 0.6 });
+const sdRR = (px, py, w, h, r) => { const qx = Math.abs(px) - w + r, qy = Math.abs(py) - h + r; return Math.min(Math.max(qx, qy), 0) + hyp3(Math.max(qx, 0), Math.max(qy, 0)) - r; };
+function faceParts(F) { const out = [], S = F.stop, N = F.tip, ax = N[0] - S[0], ay = N[1] - S[1], L = hyp3(ax, ay), ux = ax / L, uy = ay / L, V = (a, b, c = 0) => new V3(a, b, c);
+  out.push({ d: (x, y, z) => { const px = x - S[0], py = y - S[1], sl = px * ux + py * uy, t = Math.min(1, Math.max(0, sl / L)), pr = -px * uy + py * ux, f = t > 0.78 ? Math.sqrt(Math.max(0.12, 1 - ((t - 0.78) / 0.22) ** 2)) : 1, w = F.mw * (1 - (F.tw || 0.2) * t) * f, h = F.mh * (1 - (F.th || 0.25) * t) * f, d2 = sdRR(z, pr, w, h, Math.min(w, h) * (F.rr || 0.7)), e = sl < 0 ? -sl : sl > L ? sl - L : 0; return e ? hyp3(Math.max(d2, 0), e) : d2; }, k: F.k || F.mh * 0.6 });
   if (F.flew) { const [a, b, r] = F.flew; out.push({ d: (x, y, z) => sdCone(x, y, Math.abs(z), V(a[0], a[1], a[2]), V(b[0], b[1], b[2]), r, r * 1.1), k: r * 0.5 }); }
   if (F.jaw) { const [a, b, r, zs] = F.jaw; out.push({ d: (x, y, z) => sdCone(x, y, z / (zs || 1.5), V(a[0], a[1]), V(b[0], b[1]), r * 0.9, r) * Math.min(1, zs || 1.5), k: r * 0.45 }); }
   if (F.brow) { const [c, r] = F.brow; out.push({ d: (x, y, z) => sdEll(x, y, Math.abs(z), V(c[0], c[1], c[2]), V(r[0], r[1], r[2])), k: Math.min(...r) * 0.9 }); }
@@ -25,13 +25,14 @@ function faceParts(F) { const out = [], S = F.stop, N = F.tip, ax = N[0] - S[0],
   if (F.chin) { const [c, r] = F.chin; out.push({ d: (x, y, z) => sdEll(x, y, z, V(c[0], c[1]), V(r[0], r[1], r[2])), k: Math.min(...r) * 0.7 }); }
   if (F.lip) { const [a, b, zm, c, bw] = F.lip; out.push({ d: (x, y, z) => { if (x < a[0] || x > b[0] || Math.abs(z) < zm) return 1; const yl = a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); return Math.abs(y - yl) - bw; }, colOnly: true, c, tol: bw * 0.8 }); }
   return out; }
+const QUAD_SKIN = new Map(); // each animal's skin is worked out once, before its size: a new size only stretches it
 function quadGeo(group, W, D, H, Q) {
   const own = meshIn(group), V = V3, cz = -D / 2 - 0.18;
   const xa = Math.max(Q.top[0][0], Q.bot[0][0]), xb = Math.min(Q.top[Q.top.length - 1][0], Q.bot[Q.bot.length - 1][0]), NS = 700, dx = (xb - xa) / (NS - 1);
   const tab = (f) => { const a = new Float32Array(NS); for (let i = 0; i < NS; i++) a[i] = f(xa + i * dx); return a; };
   const TOP = tab(pchip(Q.top)), BOT = tab(pchip(Q.bot)), WB = tab(pchip(Q.wid.map((w) => [w[0], w[1]]))), WT = tab(pchip(Q.wid.map((w) => [w[0], w[2]])));
   const prof = (A, x) => { const f = Math.min(NS - 1, Math.max(0, (x - xa) / dx)), i = Math.min(NS - 2, Math.floor(f)), t = f - i; return A[i] + (A[i + 1] - A[i]) * t; };
-  const trunk = (x, y, z) => { const xc = Math.min(xb, Math.max(xa, x)), yt = prof(TOP, xc), yb = prof(BOT, xc), h = Math.max(0.002, (yt - yb) / 2), yc = (yt + yb) / 2, t = Math.min(1, Math.max(0, (y - yb) / (yt - yb))), s3 = t * t * (3 - 2 * t), w = prof(WB, xc) + (prof(WT, xc) - prof(WB, xc)) * s3, u = (y - yc) / h, d = (Math.hypot(u, z / w) - 1) * Math.min(h, w); const ox = x < xa ? xa - x : x > xb ? x - xb : 0; return ox ? Math.hypot(Math.max(d, 0), ox) : d; };
+  const trunk = (x, y, z) => { const xc = Math.min(xb, Math.max(xa, x)), yt = prof(TOP, xc), yb = prof(BOT, xc), h = Math.max(0.002, (yt - yb) / 2), yc = (yt + yb) / 2, t = Math.min(1, Math.max(0, (y - yb) / (yt - yb))), s3 = t * t * (3 - 2 * t), w = prof(WB, xc) + (prof(WT, xc) - prof(WB, xc)) * s3, u = (y - yc) / h, d = (hyp3(u, z / w) - 1) * Math.min(h, w); const ox = x < xa ? xa - x : x > xb ? x - xb : 0; return ox ? hyp3(Math.max(d, 0), ox) : d; };
   const sideZ = (x, y) => { let z = 0; if (trunk(x, y, 0) >= 0) return 0; while (z < 1 && trunk(x, y, z) < 0) z += 0.0005; return z; };
   const P3 = (p, z = 0) => new V(p[0], p[1], z);
   /* the legs: each a chain of tapered segments meeting end to end at the same radius (a plain union, so no rings at the joints), the top blended into the body through a shoulder or thigh mass */
@@ -43,7 +44,7 @@ function quadGeo(group, W, D, H, Q) {
     const qx = x - P.B.x, qy = y - P.B.y, qz = z - P.B.z, u = qx * P.U.x + qy * P.U.y + qz * P.U.z, v0 = qx * P.Vv.x + qy * P.Vv.y + qz * P.Vv.z, E = P.E, hb = E.b / 2, uc = Math.min(1, Math.max(0, u / E.h));
     const v = v0 - (E.lean || 0) * E.h * uc * uc, hw = Math.max(0.0005, hb * Math.pow(Math.max(0, 1 - Math.pow(uc, E.og || 1.7)), 0.85)), vr = Math.min(1, Math.abs(v) / hw);
     const n0 = (E.cup || 0) * hb * (vr * vr - 0.35) * (1 - 0.5 * uc), n = qx * P.N.x + qy * P.N.y + qz * P.N.z - n0, t = E.t * Math.max(0.55, (0.55 + 0.75 * vr * vr) * (1 - 0.45 * uc)) + E.t * 0.9 * Math.max(0, 1 - u / (E.h * 0.25));
-    const d2 = Math.max(Math.abs(v) - hw, -u - E.t * 2, u - E.h), dz = Math.abs(n + t * 0.25) - t, d = Math.min(Math.max(d2, dz), 0) + Math.hypot(Math.max(d2, 0), Math.max(dz, 0)) - (E.r || 0) * 0.4;
+    const d2 = Math.max(Math.abs(v) - hw, -u - E.t * 2, u - E.h), dz = Math.abs(n + t * 0.25) - t, d = Math.min(Math.max(d2, dz), 0) + hyp3(Math.max(d2, 0), Math.max(dz, 0)) - (E.r || 0) * 0.4;
     return { d, n, d2, u, inner: n > 0 && vr < 0.72 && uc > 0.08 && uc < 0.9 }; };
   const ADD = [...(Q.add || []), ...(Q.face ? faceParts(Q.face) : [])];
   const headD = (x, y, z) => { let d = trunk(x, y, z); for (const A of ADD) if (!A.cut && !A.colOnly) d = Math.min(d, A.d(x, y, z)); return d; }, eyeZ = (x, y) => { let z = 0; while (z < 1 && headD(x, y, z) < 0) z += 0.0003; return z; }; // the eyes sit on the face as built, brows and cheeks included
@@ -52,7 +53,7 @@ function quadGeo(group, W, D, H, Q) {
      so only a low dome of iris shows, a dark lid line round the opening, the upper lid edge sitting on the ball as real lids do */
   const AL = Q.eye && Q.eye.al, EF = EYES.map((E) => { const sg = Math.sign(E.z), e = 0.0008, gn = new V(headD(E.x + e, E.y, E.z) - headD(E.x - e, E.y, E.z), headD(E.x, E.y + e, E.z) - headD(E.x, E.y - e, E.z), headD(E.x, E.y, E.z + e) - headD(E.x, E.y, E.z - e)).normalize(), n = new V(Q.eye.fwd || 0.25, Q.eye.up || 0.1, sg).normalize().multiplyScalar(1 - (Q.eye.sn ?? 0.6)).addScaledVector(gn, Q.eye.sn ?? 0.6).normalize(), /* the opening faces between the gaze and the face's own surface */ u = new V(-n.z, 0, n.x).multiplyScalar(sg).normalize(), v = new V().crossVectors(n, u).normalize(); if (v.y < 0) v.negate(); return { E, n, u, v }; });
   const lens = (x, y, z, F) => { const px = x - F.E.x, py = y - F.E.y, pz = z - F.E.z, a = px * F.u.x + py * F.u.y + pz * F.u.z, b0 = px * F.v.x + py * F.v.y + pz * F.v.z, w = px * F.n.x + py * F.n.y + pz * F.n.z, rr = AL[3] || 0, hw = AL[0] - rr, eh = AL[1] - 2 * rr, b = b0 - a * Math.tan(AL[2] || 0), R = (hw * hw + eh * eh / 4) / eh, o = R - eh / 2;
-    return { d2: Math.max(Math.hypot(a, b + o) - R, Math.hypot(a, b - o) - R) - rr, w }; };
+    return { d2: Math.max(hyp3(a, b + o) - R, hyp3(a, b - o) - R) - rr, w }; };
   const parts = (x, y, z) => {
     let b = trunk(x, y, z);
     for (const L of legs) { let d = 1e9; for (let i = 0; i + 1 < L.pts.length; i++) d = Math.min(d, sdCone(x, y, z, L.pts[i], L.pts[i + 1], L.r[i], L.r[i + 1]));
@@ -70,7 +71,7 @@ function quadGeo(group, W, D, H, Q) {
   const sdf = (x, y, z) => parts(x, y, z).b;
   const out = new THREE.Color(), tmp = new THREE.Color();
   const ctx = { trunk, prof: (x) => ({ top: prof(TOP, x), bot: prof(BOT, x) }), plates, plateD, legs, tail, xa, xb, sdf };
-  const col = (x, y, z) => { const q = parts(x, y, z); out.set(Q.c); Q.col && Q.col(out, x, y, z, q, ctx, tmp); if (q.e < (Q.earIn || 0.004) && Q.earC !== undefined) for (const P of plates) { const r = plateD(x, y, z, P); if (r.d < (Q.earIn || 0.004) && r.inner) { out.lerp(tmp.set(Q.earC), 0.85); break; } } /* the inside of the ear */ if (AL && Q.eye.rim !== undefined) for (const F of EF) { const L = lens(x, y, z, F), lw = Q.eye.lw || AL[1] * 0.16; if (L.d2 < lw * 2.2 && Math.abs(L.w) < AL[0] * 1.2) out.lerp(tmp.set(Q.eye.rim), (1 - ssA(lw * 0.6, lw * 2.2, L.d2)) * 0.95) /* the lid skin: dark round the opening and down the socket walls, so no fur shows as an eye white */; } if (!AL && Q.eye && Q.eye.rim !== undefined) for (const E of EYES) { const e = Math.hypot((x - E.x) / EYER.x, (y - E.y) / EYER.y, (z - E.z) / (EYER.z * 1.4)); if (e < 1.3) out.lerp(tmp.set(Q.eye.rim), (1 - ssA(1.04, 1.28, e)) * 0.9); } for (const A of ADD) if (A.c !== undefined) { const d = A.d(x, y, z), w = 1 - ssA(-(A.tol || 0.004) * 0.3, A.tol || 0.004, d); if (w > 0) out.lerp(tmp.set(A.c), w); } // parts with their own color (a beak, a comb, a mane, horns)
+  const col = (x, y, z) => { const q = parts(x, y, z); out.set(Q.c); Q.col && Q.col(out, x, y, z, q, ctx, tmp); if (q.e < (Q.earIn || 0.004) && Q.earC !== undefined) for (const P of plates) { const r = plateD(x, y, z, P); if (r.d < (Q.earIn || 0.004) && r.inner) { out.lerp(tmp.set(Q.earC), 0.85); break; } } /* the inside of the ear */ if (AL && Q.eye.rim !== undefined) for (const F of EF) { const L = lens(x, y, z, F), lw = Q.eye.lw || AL[1] * 0.16; if (L.d2 < lw * 2.2 && Math.abs(L.w) < AL[0] * 1.2) out.lerp(tmp.set(Q.eye.rim), (1 - ssA(lw * 0.6, lw * 2.2, L.d2)) * 0.95) /* the lid skin: dark round the opening and down the socket walls, so no fur shows as an eye white */; } if (!AL && Q.eye && Q.eye.rim !== undefined) for (const E of EYES) { const e = hyp3((x - E.x) / EYER.x, (y - E.y) / EYER.y, (z - E.z) / (EYER.z * 1.4)); if (e < 1.3) out.lerp(tmp.set(Q.eye.rim), (1 - ssA(1.04, 1.28, e)) * 0.9); } for (const A of ADD) if (A.c !== undefined) { const d = A.d(x, y, z), w = 1 - ssA(-(A.tol || 0.004) * 0.3, A.tol || 0.004, d); if (w > 0) out.lerp(tmp.set(A.c), w); } // parts with their own color (a beak, a comb, a mane, horns)
     { const e = Q.aoE || 0.003, a = sdf(x + e, y - e, z - e), b2 = sdf(x - e, y - e, z + e), c = sdf(x - e, y + e, z - e), f2 = sdf(x + e, y + e, z + e), n = new V(a - b2 - c + f2, -a - b2 + c + f2, -a + b2 - c + f2).normalize(); let ao = 0; // dark in the creases
       for (const hh of Q.ao || [0.012, 0.035]) ao += Math.min(1, Math.max(0, (hh - sdf(x + n.x * hh, y + n.y * hh, z + n.z * hh)) / hh)); out.multiplyScalar(Math.min(1, Math.max(0.6, 1 - ao * 0.25))); }
     return out.getHex(); };
@@ -79,7 +80,7 @@ function quadGeo(group, W, D, H, Q) {
   for (const L of legs) for (let i = 0; i < L.pts.length; i++) grow(L.pts[i], L.r[i] * (L.foot === 'bird' ? 10 : 2.2)); for (let i = 0; i < tail.length; i++) grow(tail[i], tailR[i] * 1.6);
   for (const P of plates) { grow(P.B, P.E.b); grow(P.B.clone().addScaledVector(P.U, P.E.h), P.E.b * 0.6); } if (Q.face) { grow(P3(Q.face.tip), Q.face.mw * 2); grow(P3(Q.face.stop), Q.face.mw * 2.5); } if (Q.nose) grow(P3(Q.nose.at), Q.nose.r * 2); if (Q.bounds) for (const p of Q.bounds) grow(P3(p, p[2] || 0), p[3] || 0.02);
   const span = Math.max(hi.x - lo.x, hi.y), cs = Q.cs || span / 230, pad = cs * 3; lo.subScalar(pad); hi.addScalar(pad); lo.y = Math.max(lo.y, -cs);
-  const g = sdfMesh(sdf, col, lo, hi, cs); g.computeBoundingBox(); const bb = g.boundingBox, X0 = (bb.min.x + bb.max.x) / 2, L0 = bb.max.x - bb.min.x, H0 = bb.max.y, D0 = bb.max.z - bb.min.z;
+  const g = (QUAD_SKIN.get(Q) || QUAD_SKIN.set(Q, sdfMesh(sdf, col, lo, hi, cs)).get(Q)).clone(); g.computeBoundingBox(); const bb = g.boundingBox, X0 = (bb.min.x + bb.max.x) / 2, L0 = bb.max.x - bb.min.x, H0 = bb.max.y, D0 = bb.max.z - bb.min.z;
   const fit = (geo) => geo.translate(-X0, 0, 0).scale(W / L0, H / H0, D / D0).translate(0, 0, cz);
   const skin = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: Q.rough || 0.8, sheen: Q.sheen !== undefined ? Q.sheen : 0.5, sheenRoughness: 0.6, sheenColor: new THREE.Color(Q.sheenC || 0xf0e0c0).multiplyScalar(0.35), side: THREE.DoubleSide });
   own(fit(g), skin);
@@ -94,7 +95,7 @@ function quadGeo(group, W, D, H, Q) {
     for (let ia = 0; ia <= NA; ia++) { const a = (-1 + 2 * ia / NA) * hw * 1.03, bb = Math.max(0, Math.sqrt(Math.max(0, R * R - a * a)) - o) * 1.06 + hw * 0.02;
       for (let ib = 0; ib <= NB; ib++) { const b = a * tt + (-1 + 2 * ib / NB) * bb, r2 = a * a + b * b, sw = wc + Math.sqrt(Math.max(0, ER * ER - r2)), w = Math.min(sw, skinW(a, b) - hw * 0.035);
         P.copy(F.E).addScaledVector(F.u, a).addScaledVector(F.v, b).addScaledVector(F.n, w); pos.push(P.x, P.y, P.z);
-        const rp = Math.hypot(a / sq, b) / pr, rr = Math.hypot(a, b) / ir; cc.copy(cI).lerp(cR, ssA(0.6, 1, rr)).lerp(cP, 1 - ssA(0.88, 1.06, rp)); colr.push(cc.r, cc.g, cc.b); } }
+        const rp = hyp3(a / sq, b) / pr, rr = hyp3(a, b) / ir; cc.copy(cI).lerp(cR, ssA(0.6, 1, rr)).lerp(cP, 1 - ssA(0.88, 1.06, rp)); colr.push(cc.r, cc.g, cc.b); } }
     for (let ia = 0; ia < NA; ia++) for (let ib = 0; ib < NB; ib++) { const k = ia * (NB + 1) + ib; idx.push(k, k + NB + 1, k + 1, k + 1, k + NB + 1, k + NB + 2); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(colr, 3)); g.setIndex(idx); g.computeVertexNormals();
     const fg = fit(g); fg.computeVertexNormals(); // normals after the fit, so the highlight sits right
@@ -110,7 +111,7 @@ function quadGeo(group, W, D, H, Q) {
     for (let k = 0; k < np.count; k++) { let x = np.getX(k), y = np.getY(k), z = np.getZ(k); const r = t.r; // a real dog's nose leather: a flat-fronted pad, wider across the top, a groove (philtrum) down the lower middle, comma nostrils curling out to the sides
       if (x > r * 0.3) x = r * 0.3 + (x - r * 0.3) * 0.45; z *= 1 + 0.22 * Math.max(-1, Math.min(1, y / (r * 0.7)));
       if (y < r * 0.05 && x > 0) x -= r * 0.1 * Math.max(0, 1 - Math.abs(z) / (r * 0.1)) * Math.min(1, (r * 0.05 - y) / (r * 0.3));
-      for (const s of [-1, 1]) { const zz = z - s * r * 0.4, yy = y + r * 0.04 + zz * s * 0.5, d = Math.hypot(yy / (r * 0.17), zz / (r * 0.2)); if (x > r * 0.15 && d < 1) x -= r * 0.22 * (1 - d * d); }
+      for (const s of [-1, 1]) { const zz = z - s * r * 0.4, yy = y + r * 0.04 + zz * s * 0.5, d = hyp3(yy / (r * 0.17), zz / (r * 0.2)); if (x > r * 0.15 && d < 1) x -= r * 0.22 * (1 - d * d); }
       np.setXYZ(k, x, y, z); }
     ng.computeVertexNormals(); own(fit(ng.translate(t.at[0] - t.r * 0.32, t.at[1], 0)), new THREE.MeshPhysicalMaterial({ color: Q.noseC || 0x17110e, roughness: 0.55, clearcoat: 0.35, clearcoatRoughness: 0.35 })); }
   if (Q.nose && Q.nose.type === 'cat') { const t = Q.nose, sh = new THREE.Shape([new THREE.Vector2(-t.r, t.r * 0.55), new THREE.Vector2(t.r, t.r * 0.55), new THREE.Vector2(0, -t.r * 0.6)]); // a cat's nose: a small rounded triangle on the tip of the muzzle
@@ -242,7 +243,7 @@ QUADS.horse = { c: 0x7b4526, foot: 'hoof', legK: 0.08, sheen: 0.4, rough: 0.5, a
     cheek: [[1.69, 1.69, 0.09], [0.12, 0.1, 0.05]] },
   add: [{ d: chainD([[1.12, 1.66], [1.3, 1.83], [1.45, 2.02], [1.6, 2.15], [1.7, 2.12]], [0.05, 0.06, 0.06, 0.055, 0.04], 2.6), k: 0.03, c: 0x1b1310, tol: 0.03 }, // the mane on the crest and the forelock
     { cut: true, d: pairD((x, y, z) => sdEll(x, y, z, V3a(2.165, 1.56, 0.035), V3a(0.03, 0.022, 0.016))), k: 0.012 }], // the nostrils
-  col: (o, x, y, z, q, ctx, t) => { const dk = t.set(0x1b1310); if (y < 0.5 && x > -0.1) o.lerp(dk, ssA(0.55, 0.38, y)); if (x < 0 && y > 0.55) o.lerp(dk, 1); if (x > 2.02) o.lerp(dk.set(0x3a2418), ssA(2.02, 2.12, x) * 0.7); if (z > -0.5 && Math.hypot((x - 1.8) * 0.8, Math.abs(z) * 1.3) < 0.04 && y > 1.85) o.lerp(dk.set(0xf4efe6), 1 - ssA(0.025, 0.04, Math.hypot((x - 1.8) * 0.8, Math.abs(z) * 1.3))); } }; // a white star between the eyes
+  col: (o, x, y, z, q, ctx, t) => { const dk = t.set(0x1b1310); if (y < 0.5 && x > -0.1) o.lerp(dk, ssA(0.55, 0.38, y)); if (x < 0 && y > 0.55) o.lerp(dk, 1); if (x > 2.02) o.lerp(dk.set(0x3a2418), ssA(2.02, 2.12, x) * 0.7); if (z > -0.5 && hyp3((x - 1.8) * 0.8, Math.abs(z) * 1.3) < 0.04 && y > 1.85) o.lerp(dk.set(0xf4efe6), 1 - ssA(0.025, 0.04, hyp3((x - 1.8) * 0.8, Math.abs(z) * 1.3))); } }; // a white star between the eyes
 /* a Hanwoo, the Korean brown cow (about 1.3-1.45 m at the withers): a long level back with the hip and pin bones showing, a deep barrel, the brisket
    and a little dewlap, a long head carried low with a broad pink muzzle, ears out sideways, short horns, a small udder between the
    hind legs, a thin tail with a switch; one even yellow-brown coat, a little paler under the belly and inside the legs, a pale flesh muzzle */
@@ -288,7 +289,7 @@ QUADS.pig = { c: 0xf2bcb0, foot: 'hoof', legK: 0.05, sheen: 0.4, sheenC: 0xffe0d
   tail: { pts: [[0.005, 0.6], [-0.05, 0.62], [-0.075, 0.58], [-0.055, 0.545], [-0.03, 0.565], [-0.04, 0.6]], r: [0.016, 0.013, 0.012, 0.011, 0.01, 0.007], k: 0.012 },
   ears: [{ type: 'plate', base: [1.02, 0.655], zf: 0.85, up: [0.2, 0.72, 0.68], face: [1, 0, 0.15], b: 0.18, h: 0.18, t: 0.011, cup: 0.4, og: 2.6, lean: 0.05, r: 0.02 }], earK: 0.02, earC: 0xe9a89c,
   eye: { x: 1.11, y: 0.622, r: [0.016, 0.0105, 0.009], fwd: 0.9, c: 0x2a1a12, rim: 0x6a3e38, k: 0.012 },
-  add: [{ d: (x, y, z) => { const qx = x - 1.27, r = Math.hypot((y - 0.482) / 1.05, z) - 0.046, h = Math.abs(qx) - 0.01; return Math.min(Math.max(r, h), 0) + Math.hypot(Math.max(r, 0), Math.max(h, 0)) - 0.006; }, k: 0.03, c: 0xe8a094, tol: 0.008 }, // the snout disc, barely proud of the muzzle
+  add: [{ d: (x, y, z) => { const qx = x - 1.27, r = hyp3((y - 0.482) / 1.05, z) - 0.046, h = Math.abs(qx) - 0.01; return Math.min(Math.max(r, h), 0) + hyp3(Math.max(r, 0), Math.max(h, 0)) - 0.006; }, k: 0.03, c: 0xe8a094, tol: 0.008 }, // the snout disc, barely proud of the muzzle
     { d: pairD((x, y, z) => sdEll(x, y, z, V3a(1.08, 0.47, 0.085), V3a(0.08, 0.06, 0.045))), k: 0.05 }, // the jowls
     { d: (x, y, z) => { if (x < 1.15 || x > 1.262 || Math.abs(z) < 0.025) return 1; const yl = 0.452 - (1.262 - x) * 0.08; return Math.abs(y - yl) - 0.002; }, colOnly: true, c: 0xa86a62, tol: 0.0016 }, // the mouth line
     { cut: true, d: pairD((x, y, z) => sdEll(x, y, z, V3a(1.282, 0.478, 0.019), V3a(0.01, 0.014, 0.008))), k: 0.005 }],
@@ -304,7 +305,7 @@ QUADS.chicken = { c: 0xae5a2c, foot: 'bird', sheen: 0.5, sheenC: 0xffd0a0, aoE: 
     { d: pairD((x, y, z) => sdEll(x, y, z, V3a(0.396, 0.351, 0.008), V3a(0.01, 0.016, 0.006))), k: 0.006, c: 0xd02a22, tol: 0.012 }, // the wattles
     { d: (x, y, z) => sdCone(x, y, z, V3a(0.403, 0.379, 0), V3a(0.436, 0.369, 0), 0.008, 0.0015), k: 0.004, c: 0xe8bc48, tol: 0.008 }, // the beak
     { d: pairD((x, y, z) => sdEll(x, y, z, V3a(0.17, 0.235, 0.078), V3a(0.1, 0.06, 0.03))), k: 0.02 }], // the wings folded on the sides
-  col: (o, x, y, z, q, ctx, t) => { if (y < 0.135 && x > 0.15) o.lerp(t.set(0xe2b33c), ssA(0.135, 0.12, y)); if (x > 0.27 && y > 0.28) o.lerp(t.set(0xd9963e), ssA(0.27, 0.32, x) * 0.75); { const fz = Math.hypot((x - 0.384) / 1.4, y - 0.386); if (x > 0.365 && fz < 0.013) o.lerp(t.set(0xd2443a), (1 - ssA(0.008, 0.013, fz)) * 0.9); const lb = Math.hypot((x - 0.366) / 0.7, y - 0.369); if (lb < 0.007) o.lerp(t.set(0xd8473c), (1 - ssA(0.004, 0.007, lb)) * 0.85); } /* the bare red face round the eye, the ear lobe */ if (x < 0.06) o.lerp(t.set(0x3a2418), ssA(0.06, 0.02, x) * 0.8); if (Math.abs(z) > 0.07 && y < 0.28 && y > 0.18) o.lerp(t.set(0x8a3f1c), 0.4); } };
+  col: (o, x, y, z, q, ctx, t) => { if (y < 0.135 && x > 0.15) o.lerp(t.set(0xe2b33c), ssA(0.135, 0.12, y)); if (x > 0.27 && y > 0.28) o.lerp(t.set(0xd9963e), ssA(0.27, 0.32, x) * 0.75); { const fz = hyp3((x - 0.384) / 1.4, y - 0.386); if (x > 0.365 && fz < 0.013) o.lerp(t.set(0xd2443a), (1 - ssA(0.008, 0.013, fz)) * 0.9); const lb = hyp3((x - 0.366) / 0.7, y - 0.369); if (lb < 0.007) o.lerp(t.set(0xd8473c), (1 - ssA(0.004, 0.007, lb)) * 0.85); } /* the bare red face round the eye, the ear lobe */ if (x < 0.06) o.lerp(t.set(0x3a2418), ssA(0.06, 0.02, x) * 0.8); if (Math.abs(z) > 0.07 && y < 0.28 && y > 0.18) o.lerp(t.set(0x8a3f1c), 0.4); } };
 QUADS.duck = { c: 0xf7f5ee, foot: 'bird', web: true, sheen: 0.7, sheenC: 0xffffff, aoE: 0.002, ao: [0.008, 0.02], legK: 0.02,
   top: [[0, 0.215], [0.04, 0.25], [0.1, 0.24], [0.25, 0.25], [0.33, 0.272], [0.37, 0.31], [0.4, 0.36], [0.42, 0.39], [0.45, 0.405], [0.48, 0.392], [0.5, 0.372]],
   bot: [[0, 0.2], [0.05, 0.15], [0.15, 0.1], [0.27, 0.092], [0.34, 0.13], [0.38, 0.2], [0.41, 0.28], [0.43, 0.33], [0.46, 0.348], [0.5, 0.36]],

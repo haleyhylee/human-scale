@@ -136,7 +136,7 @@ const coffeeLook = () => S.source === 'box' && S.look === 'coffee'; // a coffee 
 const cupInHand = () => isDispense() && S.face === 'front' && !coffeeLook();
 const cupOnTray = () => isDispense() && (S.face === 'top' || coffeeLook());
 const isCoffee = () => /커피|coffee|espresso|에스프레소|라떼|latte|캡슐|capsule/i.test(`${S.name} ${S.pkey || ''}`);
-const plinthFit = (k) => { if (S.place !== 'plinth' || isFurniture()) return 400; const E = rowExt(), round = S.surf && S.surf.plinthForm === 'cyl', v = (round ? Math.hypot(E.w, E.d) : k === 'w' ? E.w : E.d) * 1000 + 60; return Math.max(400, Math.ceil(v / 50) * 50); }; // big enough for what stands on it (a round one round its corners)
+const plinthFit = (k) => { if (S.place !== 'plinth' || isFurniture()) return 400; const E = rowExt(), round = S.surf && S.surf.plinthForm === 'cyl', v = (round ? hyp3(E.w, E.d) : k === 'w' ? E.w : E.d) * 1000 + 60; return Math.max(400, Math.ceil(v / 50) * 50); }; // big enough for what stands on it (a round one round its corners)
 const plinthSize = () => ({ w: ((S.surf && S.surf.plinthW) || plinthFit('w')) / 1000, d: ((S.surf && S.surf.plinthD) || plinthFit('d')) / 1000, h: SURF.plinth });
 const winLook = () => S.source === 'box' && S.look === 'window';
 const winFull = () => winLook() && dv('wfull') === 'on'; // floor to ceiling
@@ -1460,7 +1460,7 @@ function headphoneGeo(group, W, D, H) {
   // the band: the head's outline in the plane of the cups, pushed out by the pad at the crown and easing out to the yokes at the ends
   const C0 = new V3(0, ear.y, ear.z), headR = (phi) => { const c = Math.cos(phi), sn = Math.sin(phi); let lo = 0, hi = 1; // head units, from the ears' height
     for (let i = 0; i < 22; i++) { const t = (lo + hi) / 2; if (eggF(c * t, EAR.y + sn * t, EAR.z) > 0) hi = t; else lo = t; } return lo * hh; };
-  const bt = 0.0075, pt = 0.0075, E = ends[1], cupBot = ear.y - cupH / 2, lift = Math.max(0, H + (slide - 0.02) - (C0.y + headR(Math.PI / 2) + 0.002 + pt + bt - cupBot)), offTop = 0.002 + pt + bt / 2 + lift, phiE = Math.atan2(E.y - C0.y, E.x - C0.x), offE = Math.hypot(E.x - C0.x, E.y - C0.y) - headR(phiE);
+  const bt = 0.0075, pt = 0.0075, E = ends[1], cupBot = ear.y - cupH / 2, lift = Math.max(0, H + (slide - 0.02) - (C0.y + headR(Math.PI / 2) + 0.002 + pt + bt - cupBot)), offTop = 0.002 + pt + bt / 2 + lift, phiE = Math.atan2(E.y - C0.y, E.x - C0.x), offE = hyp3(E.x - C0.x, E.y - C0.y) - headR(phiE);
   const path = [], N = 96;
   for (let i = 0; i <= N; i++) {
     const phi = Math.PI - phiE - ((Math.PI - 2 * phiE) * i) / N, u = Math.abs(phi - Math.PI / 2) / (Math.PI / 2 - phiE), off = offTop + (offE - offTop) * u ** 3.2;
@@ -1603,7 +1603,7 @@ const paperSlot = () => (S.pkey === 'photocard' ? 'photocard' : S.pkey === 'card
 const imgSlot = () => (S.source !== 'box' || (S.look === 'watch' && S.style === 'analog') || (S.look === 'stage' && S.style !== 'run' && dv('sscr') === 'off') ? null : S.look === 'car' ? (carKind() === 'boot' ? null : 'screen') : S.pkey === 'spinbike' ? 'screen' : S.shape === 'cap' ? 'cap' : S.shape === 'cup' && S.style === 'mug' ? 'mug' : S.look === 'paper' ? paperSlot() : S.look === 'banner' || S.look === 'aboard' ? S.look : S.look === 'signstand' || S.look === 'signb' || S.look === 'wbanner' || S.look === 'shopf' || S.look === 'mstand' ? 'sign' : S.look === 'book' ? 'book' : (S.look === 'frame' || S.look === 'calendar' || (S.look === 'media' && S.style === 'vhs')) ? 'frame' : S.look === 'instphoto' ? 'photo' : S.look === 'clipboard' ? 'clip' : S.look === 'tote' || S.look === 'shopbag' ? 'bag' : S.look === 'pillow' ? 'pillow' : S.look === 'tshirt' ? 'tee' : S.look === 'medal' ? 'medal' : S.look === 'lightstick' ? 'lightstick' : S.pkey === 'plate' || S.pkey === 'disc' || S.look === 'bowl' ? 'plate' : ['tube', 'pump', 'cream', 'cushion', 'spray', 'carton', 'rbox', 'beer', 'pet', 'snack', 'wine', 'kibble', 'perfume', 'candle', 'glue'].includes(S.look) ? 'cosm' : (S.shape === 'cup' && S.style === 'glass') || S.look === 'jar' ? 'glass' : (S.look === 'deskphone' && S.style === 'lcd') || S.screen || ['watch', 'monitor', 'tv', 'kiosk', 'pscreen', 'cscreen', 'retropc', 'console', 'parkpay', 'atm', 'pos', 'ordertab', 'servebot', 'evcharger', 'wchg', 'podium', 'mfac', 'stage', 'theatre'].includes(S.look) || S.shape === 'laptop' ? 'screen' : null);
 /* the screens of the product as they are built (m, before the scale): every lit screen asks userImgMat for its material with its own size, so the size shown is the one drawn */
 let SCR_SIZE = [];
-const scrInch = (s) => Math.hypot(s[0], s[1]) / 0.0254;
+const scrInch = (s) => hyp3(s[0], s[1]) / 0.0254;
 function screenText() { // 'screen 6.3"' for a product with a screen; a screen metres wide in mm as well; a foldable both its screens
   if (S.source !== 'box' || imgSlot() !== 'screen' || (S.look === 'stage' && (S.style === 'run' || dv('sscr') === 'off')) || S.look === 'wchg' || S.look === 'theatre' || !SCR_SIZE.length || (rowUnits() && S.row.length > 1)) return '';
   const k = S.scale || 1, pr = PRESETS[S.pkey] || {}, nm = (pr.name || '').match(/([\d.]+)인치/), same = Math.abs(k - 1) < 0.001 && S.w === pr.w && S.h === pr.h && S.d === pr.d, l = [...SCR_SIZE].sort((a, b) => scrInch(b) - scrInch(a)), m = l[0];
@@ -1961,10 +1961,10 @@ function bagSectionSd(x, y, z) {
   if (S.look === 'hobo') {
     const bev = Math.min(0.035, D * 0.32), w = W - 2 * bev, h = H - 2 * bev, t = clamp((x / (0.4 * w) + 1) / 2, 0, 1), yt = 2 * bev + h * ((1 - t) ** 2 + 2 * 0.74 * t * (1 - t) + t * t); // the top: up to its corners, down in the middle
     const qy = Math.abs(y - yt / 2) - yt / 2 + bev, qz = Math.abs(z + D / 2) - D / 2 + bev;
-    d = Math.hypot(Math.max(qy, 0), Math.max(qz, 0)) + Math.min(Math.max(qy, qz), 0) - bev;
+    d = hyp3(Math.max(qy, 0), Math.max(qz, 0)) + Math.min(Math.max(qy, qz), 0) - bev;
   } else {
     const hf = toteHalf(0, clamp(y / H, 0, 1), D), e = Math.abs(z + D / 2) - hf;
-    d = y > H ? Math.hypot(y - H, Math.max(0, e)) : y < 0 ? Math.hypot(y, Math.max(0, e)) : e;
+    d = y > H ? hyp3(y - H, Math.max(0, e)) : y < 0 ? hyp3(y, Math.max(0, e)) : e;
   }
   return Math.max(d, dx);
 }
@@ -2327,7 +2327,7 @@ function tessellate(geo, L) {
   for (let pass = 0; pass < 10; pass++) {
     const P = A[0], out = names.map(() => []); let split = false;
     for (let t = 0; t < P.length / 9; t++) {
-      const v = [0, 1, 2].map((k) => [P[t * 9 + k * 3], P[t * 9 + k * 3 + 1], P[t * 9 + k * 3 + 2]]), d = (a, b) => Math.hypot(v[a][0] - v[b][0], v[a][1] - v[b][1], v[a][2] - v[b][2]);
+      const v = [0, 1, 2].map((k) => [P[t * 9 + k * 3], P[t * 9 + k * 3 + 1], P[t * 9 + k * 3 + 2]]), d = (a, b) => hyp3(v[a][0] - v[b][0], v[a][1] - v[b][1], v[a][2] - v[b][2]);
       const e = [d(0, 1), d(1, 2), d(2, 0)], m = e.indexOf(Math.max(...e)), at = (ai, vi) => A[ai].slice((t * 3 + vi) * size[ai], (t * 3 + vi + 1) * size[ai]);
       if (e[m] <= L) { names.forEach((_, ai) => { for (let vi = 0; vi < 3; vi++) out[ai].push(...at(ai, vi)); }); continue; }
       split = true; const i0 = m, i1 = (m + 1) % 3, i2 = (m + 2) % 3;
@@ -2516,7 +2516,7 @@ function vrGeo(group, W, D, H) {
   if (zb < -1) zb = HEAD_MESH.eye[1] * hh + 0.02;
   const gz = zb + 0.003, gd = 0.014, sh = new THREE.Shape(), r = h * 0.62, nw = 0.03, nh = H * 0.46; // a goggle: rounded right off at the corners, a deep arch for the nose
   sh.moveTo(-w + r, -h); sh.lineTo(-nw * 1.1, -h); sh.bezierCurveTo(-nw * 0.8, -h + nh * 0.9, nw * -0.3, -h + nh, 0, -h + nh); sh.bezierCurveTo(nw * 0.3, -h + nh, nw * 0.8, -h + nh * 0.9, nw * 1.1, -h); sh.lineTo(w - r, -h); sh.quadraticCurveTo(w, -h, w, -h + r); sh.lineTo(w, h - r * 0.7); sh.quadraticCurveTo(w, h, w - r * 0.7, h); sh.lineTo(-w + r * 0.7, h); sh.quadraticCurveTo(-w, h, -w, h - r * 0.7); sh.lineTo(-w, -h + r); sh.quadraticCurveTo(-w, -h, -w + r, -h);
-  const tess = (g0, mx) => { let g = g0.index ? g0.toNonIndexed() : g0, P = Array.from(g.attributes.position.array); for (let it = 0; it < 6; it++) { const out = []; let split = false; for (let i = 0; i < P.length; i += 9) { const a = P.slice(i, i + 3), b = P.slice(i + 3, i + 6), c = P.slice(i + 6, i + 9), d = (u, v) => Math.hypot(u[0] - v[0], u[1] - v[1], u[2] - v[2]), m = (u, v) => [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2, (u[2] + v[2]) / 2]; if (Math.max(d(a, b), d(b, c), d(c, a)) > mx) { split = true; const ab = m(a, b), bc = m(b, c), ca = m(c, a); out.push(...a, ...ab, ...ca, ...ab, ...b, ...bc, ...ca, ...bc, ...c, ...ab, ...bc, ...ca); } else out.push(...a, ...b, ...c); } P = out; if (!split) break; } const r = new THREE.BufferGeometry(); r.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); return r; }; // the flat faces cut fine, so the wrap can curve them
+  const tess = (g0, mx) => { let g = g0.index ? g0.toNonIndexed() : g0, P = Array.from(g.attributes.position.array); for (let it = 0; it < 6; it++) { const out = []; let split = false; for (let i = 0; i < P.length; i += 9) { const a = P.slice(i, i + 3), b = P.slice(i + 3, i + 6), c = P.slice(i + 6, i + 9), d = (u, v) => hyp3(u[0] - v[0], u[1] - v[1], u[2] - v[2]), m = (u, v) => [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2, (u[2] + v[2]) / 2]; if (Math.max(d(a, b), d(b, c), d(c, a)) > mx) { split = true; const ab = m(a, b), bc = m(b, c), ca = m(c, a); out.push(...a, ...ab, ...ca, ...ab, ...b, ...bc, ...ca, ...bc, ...c, ...ab, ...bc, ...ca); } else out.push(...a, ...b, ...c); } P = out; if (!split) break; } const r = new THREE.BufferGeometry(); r.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); return r; }; // the flat faces cut fine, so the wrap can curve them
   const wrap = (g0) => { const g = tess(g0, 0.012), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) - bend(p.getX(i))); p.needsUpdate = true; g.computeVertexNormals(); return g; };
   const ex = (dep, bev) => new THREE.ExtrudeGeometry(sh, { depth: dep, bevelEnabled: true, bevelSize: bev, bevelThickness: bev, bevelSegments: 4, curveSegments: 20, steps: 1 });
   const dark = mats.stemBlack, shell = new THREE.MeshPhysicalMaterial({ color: mats.foam.color, roughness: 0.35, clearcoat: 0.4 });
@@ -2574,7 +2574,7 @@ function capGeo(group) {
   const dir = (ph, t) => new V3(Math.sin(t) * Math.sin(ph), Math.cos(t), Math.sin(t) * Math.cos(ph)).normalize();
   const skin = (ph, t) => { const d = dir(ph, t); return c0.clone().addScaledVector(d, eggRay(d.x, d.y, d.z) * hh + gap); };
   const tAt = (ph, y) => { let lo = 0.02, hi = 2.7; for (let i = 0; i < 34; i++) { const m = (lo + hi) / 2; if (skin(ph, m).y > y) lo = m; else hi = m; } return (lo + hi) / 2; };
-  const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), rH = Math.hypot(skin(Math.PI, tAt(Math.PI, yB)).z - c0.z, 0) || 0.09;
+  const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), rH = hyp3(skin(Math.PI, tAt(Math.PI, yB)).z - c0.z, 0) || 0.09;
   const archW = 0.038, archH = 0.03, arch = (ph) => { if (back === 'closed') return 0; const sA = Math.abs(wrap(ph - Math.PI)) * rH; return sA >= archW ? 0 : archH * Math.sqrt(1 - (sA / archW) ** 2); }; // the opening over the strap
   const puff = (ph, s) => E * ((1 - s) * 0.55 + s * Math.max(0, Math.cos(ph)) ** 1.3) * (1 - s * s); // the two broad front panels stand up off the forehead (a structured front); round the sides and back it hugs the head
   const pt = (ph, s, tEnd, off = 0) => { const t = s * tEnd, d = dir(ph, t); return c0.clone().addScaledVector(d, eggRay(d.x, d.y, d.z) * hh + gap + puff(ph, s) + off); };
@@ -2655,7 +2655,7 @@ function capEmbroidery() {
   }
   g.putImageData(im, 0, 0);
   const nc = document.createElement('canvas'); nc.width = w; nc.height = h; const ng = nc.getContext('2d'), nd = ng.createImageData(w, h), H2 = (x, y) => hgt[Math.min(h - 1, Math.max(0, y)) * w + Math.min(w - 1, Math.max(0, x))];
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const dx = (H2(x - 1, y) - H2(x + 1, y)) * 2.2, dy = (H2(x, y + 1) - H2(x, y - 1)) * 2.2, l = Math.hypot(dx, dy, 1), i = (y * w + x) * 4; nd.data[i] = ((dx / l) * 0.5 + 0.5) * 255; nd.data[i + 1] = ((dy / l) * 0.5 + 0.5) * 255; nd.data[i + 2] = ((1 / l) * 0.5 + 0.5) * 255; nd.data[i + 3] = 255; }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const dx = (H2(x - 1, y) - H2(x + 1, y)) * 2.2, dy = (H2(x, y + 1) - H2(x, y - 1)) * 2.2, l = hyp3(dx, dy, 1), i = (y * w + x) * 4; nd.data[i] = ((dx / l) * 0.5 + 0.5) * 255; nd.data[i + 1] = ((dy / l) * 0.5 + 0.5) * 255; nd.data[i + 2] = ((1 / l) * 0.5 + 0.5) * 255; nd.data[i + 3] = 255; }
   ng.putImageData(nd, 0, 0);
   const map = new THREE.CanvasTexture(c), nmap = new THREE.CanvasTexture(nc); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
   const sc = Math.min(0.064 / w, 0.05 / h), out = { w: w * sc, h: h * sc, mat: new THREE.MeshStandardMaterial({ map, normalMap: nmap, normalScale: new THREE.Vector2(1.4, 1.4), alphaTest: 0.5, roughness: 0.55, side: THREE.DoubleSide }) };
@@ -2677,7 +2677,7 @@ function speakerGeo(group, W, D, H) {
 function pleatGeo(g, rMax) {
   const pa = g.attributes.position, n = Math.max(8, Math.round((2 * Math.PI * rMax) / pleatStep())), amp = Math.min(0.006, rMax * 0.05, pleatStep() * 0.24), v = new V3();
   for (let i = 0; i < pa.count; i++) {
-    v.fromBufferAttribute(pa, i); const r = Math.hypot(v.x, v.z); if (r < 1e-6) continue;
+    v.fromBufferAttribute(pa, i); const r = hyp3(v.x, v.z); if (r < 1e-6) continue;
     const idx = Math.round((((Math.atan2(v.z, v.x) / (2 * Math.PI)) * 2 * n) % (2 * n) + 2 * n) % (2 * n)), k = 1 + (amp * (r / rMax) * (idx % 2 ? -1 : 1)) / r; // a zigzag round its 2n vertices: crest, fold, crest
     pa.setX(i, v.x * k); pa.setZ(i, v.z * k);
   }
@@ -2728,7 +2728,7 @@ function vMouseGeo(group, W, D, H, own, dark) {
   /* a point on the shell itself: q the way round the section (0 the foot of the grip face, growing over the ridge and down the thumb side), t along it */
   const Q = (q, t) => { const n = ((q % NS) + NS) % NS, a = sec[Math.floor(n)], b = sec[(Math.floor(n) + 1) % NS], f = n % 1; return at(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, clamp(t, -0.995, 0.995)); };
   const N = (q, t) => { const n = new V3().crossVectors(Q(q + 0.6, t).sub(Q(q - 0.6, t)), Q(q, t + 0.02).sub(Q(q, t - 0.02))).normalize(), c = at(0, 0.3, t); return n.dot(Q(q, t).sub(c)) < 0 ? n.negate() : n; }, sk = (q, t) => ({ p: Q(q, t), n: N(q, t) });
-  const near = (x, y) => { let b = 1e9, k = 0; sec.forEach((v, i) => { const d = Math.hypot((v[0] - x) * W, (v[1] - y) * H); if (d < b) { b = d; k = i; } }); return k; }, qF = near(...lo), qR = near(xr + 0.03, 0.96), qT = near(-0.245, 0.7), qf = (f) => qR + (qF - qR) * f; // the foot of the grip face, the ridge, the upper thumb side
+  const near = (x, y) => { let b = 1e9, k = 0; sec.forEach((v, i) => { const d = hyp3((v[0] - x) * W, (v[1] - y) * H); if (d < b) { b = d; k = i; } }); return k; }, qF = near(...lo), qR = near(xr + 0.03, 0.96), qT = near(-0.245, 0.7), qf = (f) => qR + (qF - qR) * f; // the foot of the grip face, the ridge, the upper thumb side
   group.userData.mouseBody = geo; group.userData.mouseSize = { W, D, H };
   group.userData.hump = at(xr - 0.03, 1.0, -0.3);
   part('몸체', 'Body'); own(geo, mats.foam);
@@ -2992,7 +2992,7 @@ function lampGeo(group, W, D, H, floor) {
   part('받침', 'Base'); own(filletLathe(br, br * (floor ? 0.92 : 0.9), bh, (+dv('rad') || 0) / 1000, 48).translate(0, 0, cz), stemMat());
   part('기둥', 'Stem'); own(new THREE.CylinderGeometry(pr, pr, top - bh + 0.002, 24).translate(0, bh - 0.001 + (top - bh + 0.002) / 2, cz), stemMat());
   const by = lampShadeParts(own, form, W, D, shH, H - shH, cz, shadeMat(dv('smat') || 'fabric'), dv('pleat') === 'on' && form !== 'cube');
-  if (by != null) { part('살', 'Spokes'); const [rt, rb] = shadeR(form), r = (rb + (rt - rb) * 0.45) * 0.99; for (const a of [0, 2.1, 4.2]) own(new THREE.CylinderGeometry(0.003, 0.003, 1).scale(1, (2 * r) / Math.hypot(Math.cos(a) / W, Math.sin(a) / D), 1).rotateZ(Math.PI / 2).rotateY(a).translate(0, by, cz), stemMat()); } // the spokes from the bulb holder out to the shade, each side
+  if (by != null) { part('살', 'Spokes'); const [rt, rb] = shadeR(form), r = (rb + (rt - rb) * 0.45) * 0.99; for (const a of [0, 2.1, 4.2]) own(new THREE.CylinderGeometry(0.003, 0.003, 1).scale(1, (2 * r) / hyp3(Math.cos(a) / W, Math.sin(a) / D), 1).rotateZ(Math.PI / 2).rotateY(a).translate(0, by, cz), stemMat()); } // the spokes from the bulb holder out to the shade, each side
   void R;
 }
 function cmpBuildOthers() { // each other size of the family: the product built at that size (its own preset's details over the ones set), taken out of the holder into a group of its own
@@ -3633,7 +3633,7 @@ function wokGeo(group, W, D, H) {
    steel collar and bracket. A glass lid if set. D: the diameter plus the handle */
 function saucepanGeo(group, W, D, H) {
   const own = meshIn(group), R = W / 2, cz = -D + R, t = 0.0025, V2 = THREE.Vector2, body = panBody(), steelH = ['chrome', 'alu'].includes(dv('fmat') || 'chrome');
-  const lip = (g, y0) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), u = clamp((y - y0) / Math.max(H - y0, 0.001), 0, 1); if (u <= 0) continue; const a = Math.atan2(z, x), f = Math.pow(Math.max(0, Math.abs(Math.cos(a))), 24) * u * u, r = Math.hypot(x, z) || 1, k = 1 + (0.007 * f) / r; p.setXYZ(i, x * k, y - 0.003 * f, z * k); } g.computeVertexNormals(); return g; }; // the lips: the rim flared out and dipped a little at the left and right
+  const lip = (g, y0) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), u = clamp((y - y0) / Math.max(H - y0, 0.001), 0, 1); if (u <= 0) continue; const a = Math.atan2(z, x), f = Math.pow(Math.max(0, Math.abs(Math.cos(a))), 24) * u * u, r = hyp3(x, z) || 1, k = 1 + (0.007 * f) / r; p.setXYZ(i, x * k, y - 0.003 * f, z * k); } g.computeVertexNormals(); return g; }; // the lips: the rim flared out and dipped a little at the left and right
   const ro = (y) => R * 0.98 + (R * 0.02 * (y - 0.004)) / (H - 0.004), ys = [H - 0.022, H - 0.015, H - 0.009, H - 0.004]; /* rings near the top, so only the rim flares into the lips, not the whole wall */
   const wall = [new V2(0, 0), new V2(R * 0.96, 0), new V2(R * 0.98, 0.004), ...ys.map((y) => new V2(ro(y), y)), new V2(R, H), new V2(R - t, H), ...ys.slice().reverse().map((y) => new V2(ro(y) - t, y)), new V2(R * 0.98 - t, 0.0065), new V2(R * 0.96 - t, 0.005), new V2(0, 0.005)];
   own(lip(new THREE.LatheGeometry(wall, 96), H - 0.022).translate(0, 0, cz), body);
@@ -3846,7 +3846,7 @@ function medalRelief(r, deboss) { const u = USER_IMG.medal; if (!u || !u.tex || 
   const h1 = (ix, iy) => { ix = clamp(ix, 0, N - 1); iy = clamp(iy, 0, N - 1); const i = (iy * N + ix) * 4, l = (px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11) / 255; return clamp(((inv ? l : 1 - l) - 0.2) / 0.6, 0, 1); }, hAt = (x, y) => { const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0; return (h1(x0, y0) * (1 - fx) + h1(x0 + 1, y0) * fx) * (1 - fy) + (h1(x0, y0 + 1) * (1 - fx) + h1(x0 + 1, y0 + 1) * fx) * fy; }; // read smoothly between pixels
   const S2 = r * 0.97, Sl = r * 0.72, geo = new THREE.PlaneGeometry(2 * S2, 2 * S2, N - 1, N - 1), p = geo.attributes.position, dep = 0.0011; // the whole face as one sheet; the logo fills the middle 72%
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), fx = (x / Sl * 0.5 + 0.5) * (N - 1), fy = (0.5 - y / Sl * 0.5) * (N - 1); let h = 0; if (Math.abs(x) < Sl && Math.abs(y) < Sl) for (const [a, b] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) h += hAt(fx + a, fy + b) * (a || b ? 0.125 : 0.5); p.setZ(i, (deboss ? 1 - h : h) * dep); } // raised: the mark up; engraved: the field up and the mark sunk; softened a pixel at the edges, like a die-struck mark
-  const ix = geo.index.array, keep = []; for (let t = 0; t < ix.length; t += 3) { let ok = true; for (let j = 0; j < 3; j++) { const v = ix[t + j]; if (Math.hypot(p.getX(v), p.getY(v)) > S2) ok = false; } if (ok) keep.push(ix[t], ix[t + 1], ix[t + 2]); } geo.setIndex(keep); // trimmed round
+  const ix = geo.index.array, keep = []; for (let t = 0; t < ix.length; t += 3) { let ok = true; for (let j = 0; j < 3; j++) { const v = ix[t + j]; if (hyp3(p.getX(v), p.getY(v)) > S2) ok = false; } if (ok) keep.push(ix[t], ix[t + 1], ix[t + 2]); } geo.setIndex(keep); // trimmed round
   geo.computeVertexNormals(); return geo; }
 function medalGeo(group, W, D, H) { // laid on this body: the ribbon over the tops of the shoulders round the back of the neck and down the chest, the disc resting on the chest
   const WH = S.look === 'whistle', own = meshIn(group), A = S.A || { neckR: 0.055, chestD: 0.2, H: 1.7 }, k = A.H / 1.7, r = W / 2, mc = MEDAL_COL[dv('mcol') || 'gold'], gold = mc ? new THREE.MeshStandardMaterial({ color: mc[0], metalness: mc[1], roughness: 0.3 }) : mats.foam, gap = 0.003;
@@ -4099,7 +4099,7 @@ function cardTermGeo(group, W, D, H) {
     prism([[-0.012, 0.004], [-0.012, yl], [-D + 0.004, H - 0.01], [-D + 0.004, 0.004]], mats.foam);
     own(new BoxG(W * 0.5, 0.004, 0.004).translate(0, yl * 0.45, -0.0105), dark); // the card slot in the base's front
     own(new RoundedBoxGeometry(W * 0.06, 0.004, 0.002, 1, 0.001).translate(0, 0.012, -0.0105), dark); // the speaker slit
-    const L = Math.hypot(H - yl, D * 0.82) + 0.016, cy = (yl + H) / 2 + 0.004, cz = -0.012 - D * 0.41;
+    const L = hyp3(H - yl, D * 0.82) + 0.016, cy = (yl + H) / 2 + 0.004, cz = -0.012 - D * 0.41;
     const pg = new THREE.Group(); pg.position.set(0, cy, cz); pg.rotation.x = -(Math.PI / 2 - a); group.add(pg); const Pm = meshIn(pg);
     Pm(new RoundedBoxGeometry(W, L, 0.014, 4, 0.01).translate(0, 0, 0.007), mats.foam); // the screen's case
     Pm(new RoundedBoxGeometry(W - 0.022, L - 0.022, 0.002, 2, 0.006).translate(0, 0, 0.0142), glass);
@@ -4312,7 +4312,7 @@ function domePcGeo(group, W, D, H) {
   const ra = 0.0205, A = T.clone().add(V(0, 0.022 + ra, 0)), ax = J.clone().sub(A), al = ax.length(), aq = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), ax.clone().normalize());
   { const P = [], n = 40, put = (r, y) => P.push(new THREE.Vector2(Math.max(1e-5, r), y)); for (let i = 0; i <= n; i++) { const t = (i / n - 1) * Math.PI / 2; put(Math.cos(t) * ra, Math.sin(t) * ra); } for (let i = 1; i <= 24; i++) put(ra, i * 0.0006); for (let i = 24; i >= 1; i--) put(ra, al - i * 0.0006); for (let i = 0; i <= n; i++) { const t = i / n * Math.PI / 2; put(Math.cos(t) * ra, al + Math.sin(t) * ra); }
     const G = new THREE.LatheGeometry(P, 180), p = G.attributes.position; // a round pocket sunk in each side for the pin caps
-    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), f = clamp((0.0136 - Math.hypot(z, y < al / 2 ? y : y - al)) / 0.0008, 0, 1), lim = 0.0172; if (f > 0 && Math.abs(x) > lim) p.setX(i, Math.sign(x) * (Math.abs(x) + (lim - Math.abs(x)) * f)); }
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), f = clamp((0.0136 - hyp3(z, y < al / 2 ? y : y - al)) / 0.0008, 0, 1), lim = 0.0172; if (f > 0 && Math.abs(x) > lim) p.setX(i, Math.sign(x) * (Math.abs(x) + (lim - Math.abs(x)) * f)); }
     G.computeVertexNormals(); own(G.applyQuaternion(aq).translate(A.x, A.y, A.z), st); }
   own(turnG([[0, -0.004], [0.0115, -0.004], [0.0115, 0.0015, 0.0008], [0.0085, 0.0022, 0.0006], [0.0085, 0.028], [0, 0.028]], 0, 64).translate(T.x, T.y, T.z), st); // the post out of the dome, its foot ring
   { const h = []; for (const q of [A, J]) for (const sx of [-1, 1]) { own(turnG([[0, 0], [0.0122, 0], [0.0122, 0.0181, 0.0006], [0, 0.0181]], 0, 64).rotateZ(-sx * Math.PI / 2).translate(q.x, q.y, q.z), st); for (let i = 0; i < 3; i++) { const t = Math.PI / 2 + i * Math.PI * 2 / 3; h.push(new THREE.CylinderGeometry(0.0014, 0.0014, 0.0004, 16).rotateZ(Math.PI / 2).translate(q.x + sx * 0.0182, q.y + Math.sin(t) * 0.0058, q.z + Math.cos(t) * 0.0058)); } } own(mergeG(h), dark); }
@@ -4504,7 +4504,7 @@ let BAT_N = 1;
 const BAT_POLES = [new V3(-0.8, -1, -0.1), new V3(0.6, -1, 0.1), new V3(-0.9, -0.8, 0), new V3(1, -0.55, 0.45)], batPole = (i) => BAT_POLES[S.A.seated ? i + 2 : i]; // which way each elbow points
 /* the two-fisted grip: the handle lies across the roots of the fingers, each hand's fingers wrapped round it, the thumb over them. The fists stacked touching, the left against the knob, and the second knuckles of both in one line along the bat */
 function batGrip(HD, plan) {
-  const rr = 0.0335 * 0.37 * 1.12 * S.scale, c = new V3(Math.max(HD.fingers[1].r[0], HD.palmT * 0.35) + rr + 0.001, HD.palmLen + 0.5 * rr, 0), sdf = (x, y) => Math.hypot(x - c.x, y - c.y) - rr;
+  const rr = 0.0335 * 0.37 * 1.12 * S.scale, c = new V3(Math.max(HD.fingers[1].r[0], HD.palmT * 0.35) + rr + 0.001, HD.palmLen + 0.5 * rr, 0), sdf = (x, y) => hyp3(x - c.x, y - c.y) - rr;
   const f = HD.fingers.map((g) => solveClear({ sdf3: sdf }, new V3(0, g.y, g.z), UP, FAX, g.L, g.r, [95, 105, 85])), p = digitPts(new V3(0, HD.fingers[1].y, HD.fingers[1].z), UP, FAX, HD.fingers[1].L, f[1])[1];
   plan.hp = { f, ...thumbRest(HD, sdf, f, new V3(0.8, 0.3, -0.5), c.clone().add(new V3(rr + 0.012, 0.004, HD.fingers[0].z * 0.8))) };
   plan.off.x = c.x; plan.off.y = c.y; plan.batA = Math.atan2(p.x - c.x, p.y - c.y); // where the second knuckle sits round the handle, from the fingers' direction toward the palm's
@@ -4600,7 +4600,7 @@ function crateGeo(group, W, D, H) {
     for (let u = -L / 2 + cw + 0.02; u < L / 2 - cw - 0.01; u += 0.03) if (Math.abs(u) > hw / 2 + 0.015) P.push(new BoxG(0.004, bandH - 0.004, t + 0.006).translate(u, H - lip - bandH / 2, 0)); // short upright ribs either side of the hole
     P.push(new BoxG(L, botH, t).translate(0, botH / 2, 0)); P.push(new BoxG(L, 0.006, t + 0.006).translate(0, botH - 0.003, 0)); P.push(new BoxG(L, 0.008, t + 0.006).translate(0, 0.004, 0)); // the bottom band, its rib and foot
     const u0 = -L / 2 + cw, u1 = L / 2 - cw, y0 = botH, y1 = H - lip - bandH, sp = 0.05, bw = 0.008; // the lattice: bars both ways at 45°
-    const bar = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy); if (len < 0.006) return; P.push(new BoxG(len + bw * 1.2, bw, t * 0.85).rotateZ(Math.atan2(dy, dx)).translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0)); };
+    const bar = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], len = hyp3(dx, dy); if (len < 0.006) return; P.push(new BoxG(len + bw * 1.2, bw, t * 0.85).rotateZ(Math.atan2(dy, dx)).translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0)); };
     for (let c = u0 - y1; c <= u1 - y0; c += sp) { const ua = Math.max(u0, y0 + c), ub = Math.min(u1, y1 + c); if (ub > ua) bar([ua, ua - c], [ub, ub - c]); }
     for (let c = u0 + y0 + sp / 2; c <= u1 + y1; c += sp) { const ua = Math.max(u0, c - y1), ub = Math.min(u1, c - y0); if (ub > ua) bar([ua, c - ua], [ub, c - ub]); }
     P.push(new BoxG(0.01, y1 - y0, t).translate(0, (y0 + y1) / 2, 0)); // a middle post down the lattice
@@ -4724,7 +4724,7 @@ function goalGeo(group, W, D, H) { // posts and crossbar (12 cm round) in the pr
   const pts = [], cell = 0.12, L = (a, b) => pts.push(a, b);
   for (let x = -xs; x <= xs + 1e-6; x += cell) { L(new V3(x, top, -r), new V3(x, top, -dR)); L(new V3(x, top, -dR), new V3(x, gy, -D)); } // the roof and back panels, strings front to back
   for (let z = -r; z >= -dR; z -= cell) L(new V3(-xs, top, z), new V3(xs, top, z));
-  const slope = Math.hypot(top - gy, D - dR); for (let t = cell; t < slope; t += cell) { const k = t / slope, y = top + (gy - top) * k, z = -dR + (-D + dR) * k; L(new V3(-xs, y, z), new V3(xs, y, z)); } // across, down the slope
+  const slope = hyp3(top - gy, D - dR); for (let t = cell; t < slope; t += cell) { const k = t / slope, y = top + (gy - top) * k, z = -dR + (-D + dR) * k; L(new V3(-xs, y, z), new V3(xs, y, z)); } // across, down the slope
   for (const sx of [-1, 1]) { const x = sx * xs; // the side panels: upright strings and level ones, cut along the net's top
     for (let z = -r - cell; z > -D; z -= cell) L(new V3(x, gy, z), new V3(x, yAt(z), z));
     for (let y = gy + cell; y < top; y += cell) { const zEnd = -dR - ((top - y) / (top - gy)) * (D - dR); L(new V3(x, y, -r), new V3(x, y, zEnd)); } }
@@ -5250,7 +5250,7 @@ function fmirrorGeo(group, W, D, H) {
   const glass = planarMirror(new THREE.ShapeGeometry(fmirShape(form, w - 2 * ft + 0.004, L - 2 * ft + 0.004), 64).translate(0, ft - 0.002, -0.004)); glass.userData.own = true; P.add(glass); // you, in it
   part('받침', 'Stand');
   if (f.easel) {
-    const h = f.hinge, ft0 = f.foot, dy = h.y - ft0.y, dz = h.z - ft0.z, len = Math.hypot(dy, dz);
+    const h = f.hinge, ft0 = f.foot, dy = h.y - ft0.y, dz = h.z - ft0.z, len = hyp3(dy, dz);
     own(new BoxG(0.05, len, 0.018).rotateX(Math.atan2(dz, dy)).translate(0, (h.y + ft0.y) / 2, (h.z + ft0.z) / 2 - 0.009), fm); // the back leg
     own(new THREE.CylinderGeometry(0.008, 0.008, 0.07, 16).rotateZ(Math.PI / 2).translate(0, h.y, h.z - 0.004), steel); // its hinge
     for (const sx of [-1, 1]) G(new BoxG(0.04, 0.012, 0.02).translate(sx * (w / 2 - 0.04), 0.006, -fd / 2), mats.stemBlack); // rubber feet that keep it from sliding
@@ -5782,7 +5782,7 @@ function bikeGeo(group, W, D, H, M) {
     own(new THREE.TorusGeometry(b.r - 0.016, 0.016, 12, 64).rotateY(Math.PI / 2).translate(0, b.r, z), mats.tire); // the tyre
     own(new THREE.TorusGeometry(b.r - 0.036, 0.007, 8, 64).rotateY(Math.PI / 2).translate(0, b.r, z), steel); // the rim
     own(new THREE.CylinderGeometry(0.02, 0.02, 0.1, 16).rotateZ(Math.PI / 2).translate(0, b.r, z), steel); // the hub
-    const sp = []; for (let i = 0; i < 24; i++) { const t = (i / 24) * Math.PI * 2, x = i % 2 ? 0.04 : -0.04, L = b.r - 0.04; sp.push([new THREE.CylinderGeometry(0.0012, 0.0012, Math.hypot(L, 0.04), 4).translate(0, Math.hypot(L, 0.04) / 2, 0).rotateZ(Math.atan2(x, L)).rotateX(t), new THREE.Matrix4().makeTranslation(x, b.r, z)]); }
+    const sp = []; for (let i = 0; i < 24; i++) { const t = (i / 24) * Math.PI * 2, x = i % 2 ? 0.04 : -0.04, L = b.r - 0.04; sp.push([new THREE.CylinderGeometry(0.0012, 0.0012, hyp3(L, 0.04), 4).translate(0, hyp3(L, 0.04) / 2, 0).rotateZ(Math.atan2(x, L)).rotateX(t), new THREE.Matrix4().makeTranslation(x, b.r, z)]); }
     own(mergeGeo(sp), steel); // the spokes, laced to either side of the hub
   };
   const rear = new V3(0, b.r, b.zr), headLo = b.crown.clone().add(new V3(0, 0.02, 0));
@@ -6188,7 +6188,7 @@ function plainSolid(group, W, D, Hh) {
     } else { const ANG = [0, -ang, ang, 0]; let x = -W / 2, z = 0; for (let i = 0; i < nP; i++) { x += pw * Math.cos(ANG[i]); z += pw * Math.sin(ANG[i]); P.push([x, z, (i + 1) / nP]); if (i) { CR.push(i); RY.push((ANG[i - 1] + ANG[i]) / 2); } } } // a 4-panel: the outer panels flat in the hands, its middle fold back, away from the fingers behind it
     const n = P.length - 1, x0 = P[0][0], sx = W / (P[n][0] - x0); for (const q of P) q[0] = (q[0] - x0) * sx - W / 2; const z0 = P[0][1]; for (const q of P) q[1] -= z0; // spread to the sheet's width, its held panels on the front line
     const inY = P.map(() => 0); // how far the sheet's end is cut in from top and bottom there: its four outer corners rounded off
-    if (cr > 0) { const N = 10, rr = Math.min(cr * rrK(), 0.45 * pw), ins = (p, q, f) => p.map((v, k) => v + (q[k] - v) * f), len = Math.hypot(P[1][0] - P[0][0], P[1][1] - P[0][1]), L0 = [], R0 = [], IL = [], IR = [], a0 = P[0], a1 = P[1], b1 = P[P.length - 1], b0 = P[P.length - 2];
+    if (cr > 0) { const N = 10, rr = Math.min(cr * rrK(), 0.45 * pw), ins = (p, q, f) => p.map((v, k) => v + (q[k] - v) * f), len = hyp3(P[1][0] - P[0][0], P[1][1] - P[0][1]), L0 = [], R0 = [], IL = [], IR = [], a0 = P[0], a1 = P[1], b1 = P[P.length - 1], b0 = P[P.length - 2];
       for (let k = 0; k <= N; k++) { const a = k / N * Math.PI / 2, x = rr * (1 - Math.cos(a)) / len, y = rr * (1 - Math.sin(a)); L0.push(ins(a0, a1, x)); IL.push(y); R0.unshift(ins(b1, b0, x)); IR.unshift(y); }
       P.splice(0, 1, ...L0); inY.splice(0, 1, ...IL); P.splice(P.length - 1, 1, ...R0); inY.splice(inY.length - 1, 1, ...IR); for (let k = 0; k < CR.length; k++) CR[k] += N; }
     const NP = P.length - 1;
@@ -6229,7 +6229,7 @@ const chairBox = (A) => { const w = 2 * wheelRim(A).x + 0.04, z0 = -0.36, z1 = M
 function rideFit(A) { // does it go through the doors, does it fit in the car, can it turn in there
   const mm = (k) => (+dv(k) || 0) / 1000, dw = mm('elDW'), cw = Math.max(mm('elCW'), dw), cd = mm('elCD');
   if (A.chair !== 'wheel') return { door: true, car: true, turn: true };
-  const b = chairBox(A), need = Math.hypot(b.w, b.l) + 0.03; return { b, dw, cw, cd, need, door: dw >= b.w + 0.02, car: cd >= b.l + 0.02 && cw >= b.w + 0.04, turn: Math.min(cw, cd) >= need };
+  const b = chairBox(A), need = hyp3(b.w, b.l) + 0.03; return { b, dw, cw, cd, need, door: dw >= b.w + 0.02, car: cd >= b.l + 0.02 && cw >= b.w + 0.04, turn: Math.min(cw, cd) >= need };
 }
 function ridePath() { // from where the person stands at the panel; positions and headings in the room
   const A = S.A, e = surface.userData.elev, x0 = human.position.x, z0 = human.position.z, y0 = human.rotation.y, wheel = A.chair === 'wheel', f = rideFit(A), dc = e.dc + surface.position.x;
@@ -6450,7 +6450,8 @@ function wheelClear() {
   const key = [human.position.toArray().map((v) => v.toFixed(3)), tri.length, S.pkey, S.w, S.d, S.h, A.H, A.hipW, tri[0][0].toArray().map((v) => v.toFixed(3))].join('|'); if (WHEEL_CLR.key === key) { human.position.z += WHEEL_CLR.d; return; }
   const inv = parts.map((o) => { if (o.at) { const w = human.localToWorld(o.at.clone()); return { M: new THREE.Matrix4().makeTranslation(-w.x, -w.y, -w.z), B: new THREE.Box3(new V3(-0.018, -0.018, -0.018), new V3(0.018, 0.018, 0.018)) }; } o.geometry.computeBoundingBox(); return { M: o.matrixWorld.clone().invert(), B: o.geometry.boundingBox.clone() }; });
   const box = inv.map(({ M, B }) => B.clone().applyMatrix4(M.clone().invert())), t = new THREE.Triangle(), T = tri.map((q) => new THREE.Box3().setFromPoints(q));
-  const hit = (d) => inv.some(({ M, B }, i) => { const w = box[i].clone().translate(new V3(0, 0, d)); return tri.some((q, j) => T[j].intersectsBox(w) && (q.forEach((v, k) => [t.a, t.b, t.c][k].set(v.x, v.y, v.z - d).applyMatrix4(M)), B.intersectsTriangle(t))); });
+  const near = box.map((b) => { const w = b.clone(); w.max.z += 0.82; const l = []; for (let j = 0; j < T.length; j++) if (T[j].intersectsBox(w)) l.push(j); return l; }), w = new THREE.Box3(); // for each part, only what it can meet on its way back
+  const hit = (d) => inv.some(({ M, B }, i) => { w.copy(box[i]); w.min.z += d; w.max.z += d; return near[i].some((j) => { const q = tri[j]; if (!T[j].intersectsBox(w)) return false; t.a.set(q[0].x, q[0].y, q[0].z - d).applyMatrix4(M); t.b.set(q[1].x, q[1].y, q[1].z - d).applyMatrix4(M); t.c.set(q[2].x, q[2].y, q[2].z - d).applyMatrix4(M); return B.intersectsTriangle(t); }); });
   let d = 0; while (d < 0.8 && hit(d)) d += 0.02; if (d >= 0.8) d = 0; else if (d) d += 0.01;
   WHEEL_CLR.key = key; WHEEL_CLR.d = d; human.position.z += d;
 }
@@ -6580,7 +6581,7 @@ function mirrorHits(P, A) {
   for (const q of pts) {
     const w = human.localToWorld(q), g = h.g.worldToLocal(w.clone());
     if (g.z > h.zb - m && g.z < h.zf + m) { const u = g.x / (h.mw / 2 + m), v = g.y / (h.h / 2 + m); if (h.rect ? Math.abs(u) < 1 && Math.abs(v) < 1 : u * u + v * v < 1) { n++; continue; } }
-    if (cb) { const l = holder.worldToLocal(w); if (l.y > -0.01 && l.y < cb.H + m && Math.hypot(l.x, l.z - cb.za) < cb.R + m && (!cb.n || cb.n.dot(l) <= cb.d + m)) n++; }
+    if (cb) { const l = holder.worldToLocal(w); if (l.y > -0.01 && l.y < cb.H + m && hyp3(l.x, l.z - cb.za) < cb.R + m && (!cb.n || cb.n.dot(l) <= cb.d + m)) n++; }
   }
   return n;
 }
@@ -6601,7 +6602,7 @@ function hugLayout() {
   if (hug) {
     const bw = S.bow || 0, pose = (th) => { HUG = { th, bow: bowFor(th) + bw }; return basePose(A, PP(), 0, 0); }; // a set head bow comes on top
     human.position.x = top.x;
-    const place = (th) => { const Q = pose(th), c = hugChin(Q, A), z = near(Q, top.z + c.z); return { th, Q, z, miss: Math.hypot(c.y - want, z - c.z - top.z) }; }; // the chin no further in than over the frame's top; miss: how far it is from resting there
+    const place = (th) => { const Q = pose(th), c = hugChin(Q, A), z = near(Q, top.z + c.z); return { th, Q, z, miss: hyp3(c.y - want, z - c.z - top.z) }; }; // the chin no further in than over the frame's top; miss: how far it is from resting there
     let auto = 0;
     if (hugChin(pose(0), A).y > want) { let lo = 0, hi = 50; for (let i = 0; i < 20; i++) { const m = (lo + hi) / 2; if (hugChin(pose(m), A).y > want) lo = m; else hi = m; } auto = (lo + hi) / 2; } // leaned till the chin comes down to it
     let best = place(auto);
@@ -6653,7 +6654,7 @@ function hugPose() {
   const pr = limbProfiles(A, PERSONAS[S.persona]), rF = pr.arm[1][0][1] + 0.004, rU = pr.arm[0][0][1] + 0.004; // the forearm's and upper arm's thickness, kept off the body
   const deskElbow = (sh, wr, s) => { // the elbow on the desk: where the upper arm from the shoulder and the forearm to the wrist meet at its height, the one out to the side
     const ey = deskY + 0.045, ua = A.upperArm, fa = A.forearm, r1 = Math.sqrt(Math.max(0, ua * ua - (sh.y - ey) ** 2)), r2 = Math.sqrt(Math.max(0, fa * fa - (wr.y - ey) ** 2));
-    const dx = wr.x - sh.x, dz = wr.z - sh.z, d = Math.hypot(dx, dz);
+    const dx = wr.x - sh.x, dz = wr.z - sh.z, d = hyp3(dx, dz);
     if (!(sh.y - ey < ua && Math.abs(wr.y - ey) < fa && d > 1e-4 && d <= r1 + r2 && d >= Math.abs(r1 - r2))) return null;
     const a = (r1 * r1 - r2 * r2 + d * d) / (2 * d), hh = Math.sqrt(Math.max(0, r1 * r1 - a * a)), mx = sh.x + (a * dx) / d, mz = sh.z + (a * dz) / d;
     const c1 = new V3(mx + (hh * dz) / d, ey, mz - (hh * dx) / d), c2 = new V3(mx - (hh * dz) / d, ey, mz + (hh * dx) / d);
@@ -6666,7 +6667,7 @@ function hugPose() {
       const iq = human.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(holder.getWorldQuaternion(new THREE.Quaternion()));
       const sx = Math.sign(human.worldToLocal(holder.localToWorld(new V3(1, 0, cb.za))).x - human.worldToLocal(holder.localToWorld(new V3(0, 0, cb.za))).x) === s ? 1 : -1; // this hand's side, in the product's own frame
       const left = s > 0, rp = cb.R + HD.palmT * (left ? 1.75 : 0.75) + 0.002, y = Math.min(cb.H * 0.5, 0.035 + HD.palmW * 0.5 + (left ? HD.palmT * 0.6 : 0));
-      const pen = (a, b, r) => { let v = 0; for (let k = 0; k <= 12; k++) { const l = holder.worldToLocal(human.localToWorld(a.clone().lerp(b, k / 12))); if (l.y > -0.02 && l.y < cb.H + r) v = Math.max(v, cb.R + r - Math.hypot(l.x, l.z - cb.za)); } return v; };
+      const pen = (a, b, r) => { let v = 0; for (let k = 0; k <= 12; k++) { const l = holder.worldToLocal(human.localToWorld(a.clone().lerp(b, k / 12))); if (l.y > -0.02 && l.y < cb.H + r) v = Math.max(v, cb.R + r - hyp3(l.x, l.z - cb.za)); } return v; };
       let best = null;
       for (let dg = left ? 172 : 160; dg >= 20; dg -= 4) {
         const ph = deg(dg), T1 = human.worldToLocal(holder.localToWorld(new V3(sx * rp * Math.sin(ph), y, cb.za + rp * Math.cos(ph))));
@@ -6949,7 +6950,7 @@ function cardHold(P) {
       for (const tq of [0.6, 0.75, 0.9, 1.1, 1.3]) { // where the thumb presses: along the index finger (1 = its middle knuckle)
         const q = tq <= 1 ? fp[0][0].clone().lerp(fp[0][1], tq) : fp[0][1].clone().lerp(fp[0][2], Math.min(1, ((tq - 1) * F0.L[0]) / F0.L[1])), rq = tq <= 1 ? F0.r[0] : F0.r[1];
         for (const a0 of [0.013, 0.016, 0.02, 0.024]) for (const b0 of [0.014, 0.017, 0.021, 0.026]) { const a = a0 + dA, b = b0 + dB; // the pinch this far in from the card's right end and its bottom
-          const x1 = cx(q) + a, x0 = x1 - W, y0 = cy(q) - b, y1 = y0 + H, inside = disc ? (p, r) => Math.hypot(cx(p) - (x0 + x1) / 2, cy(p) - (y0 + y1) / 2) < W / 2 + r : (p, r) => cx(p) > x0 - r && cx(p) < x1 + r && cy(p) > y0 - r && cy(p) < y1 + r; // a disc is round: only what lies behind the disc itself, not its square's corners
+          const x1 = cx(q) + a, x0 = x1 - W, y0 = cy(q) - b, y1 = y0 + H, inside = disc ? (p, r) => hyp3(cx(p) - (x0 + x1) / 2, cy(p) - (y0 + y1) / 2) < W / 2 + r : (p, r) => cx(p) > x0 - r && cx(p) < x1 + r && cy(p) > y0 - r && cy(p) < y1 + r; // a disc is round: only what lies behind the disc itself, not its square's corners
           let dBack = nf.dot(q) + rq;
           for (const [p, r] of samp) if (inside(p, r) && nf.dot(p) + r > dBack) dBack = nf.dot(p) + r;
           const gap = dBack - (nf.dot(q) + rq); // between the card and the index finger where the thumb presses
@@ -7050,7 +7051,7 @@ function edgePose(g) {
   const paper = S.look === 'paper' && S.source === 'box' && S.pkey !== 'card', front = D3.D + HD.palmT / 2 + 0.002 + (paper && !(g.a < deg(60)) ? 0.002 : 0); // front: the sheet's face as it rides (paper sits 2 mm off the palm), so the thumb's pad comes down on it, not into it
   const lift = paper && !(g.a < deg(60)) ? 0.007 : 0.002, e0 = clamp((front + T.r[0] + lift - T.base.x) / T.L[0], 0.3, 0.95), rest = Math.sqrt(1 - e0 * e0); // paper: the thumb arches up off the palm sooner and comes down on the face, so the sheet sits deeper in the hand (its edge nearer the thumb's root)
   const sm = !g.c1 && !paper && g.a >= deg(60) && (D3.H < 0.125 || (foldKind() === 'flip' && !unfolded())); // a card, a snapshot, a closed flip phone: the thumb laid across it, not stood up past its top
-  const dx = paper && !(g.a < deg(60)) ? -clamp((T.r[0] + lift - T.r[1] - 0.0005) / T.L[1], 0, 0.6) : -0.05, ip = Math.sqrt(1 - dx * dx) / Math.hypot(0.5, 0.86); // the thumb's tip down onto the face
+  const dx = paper && !(g.a < deg(60)) ? -clamp((T.r[0] + lift - T.r[1] - 0.0005) / T.L[1], 0, 0.6) : -0.05, ip = Math.sqrt(1 - dx * dx) / hyp3(0.5, 0.86); // the thumb's tip down onto the face
   const bro = S.source === 'box' && S.pkey === 'brochure', tm = (g.c1 ? h(e0, CONS1.tu * rest, CONS1.ti * rest) : bro || sm ? h(e0, 0.6 * rest, 0.8 * rest) : h(e0, 0.86 * rest, 0.5 * rest)).normalize(), tq = (g.c1 ? h(CONS1.qn, CONS1.qu, CONS1.qi) : sm ? h(-0.12, 0.12, 0.98) : h(dx, 0.5 * ip, 0.86 * ip)).normalize(); // a brochure held near its edge: the thumb reaches further in across its face
   let f = HD.fingers.map(() => [deg(2), deg(3), deg(2)]);
   if (g.phone && !(unfolded() && foldKind() === 'book')) { // opening a foldable, the fingers lie straight along its back
@@ -7082,9 +7083,9 @@ function palmGrip(HD, P) {
   const sd = (q) => {
     if (round) { const R = Math.min(up + cutB + cutT, along) / 2; return Math.max(q.distanceTo(new V3(x0 + R - cutB, yc, 0)) - R, x0 - q.x, q.x - (x0 + up)); } // a ball, its cut-off cap and top flat
     const dx = Math.abs(q.x - C.x) - up / 2;
-    if (disc) { const dr = Math.hypot(q.y - yc, q.z) - Math.min(along, P.W) / 2; return Math.hypot(Math.max(dr, 0), Math.max(dx, 0)) + Math.min(Math.max(dr, dx), 0); }
+    if (disc) { const dr = hyp3(q.y - yc, q.z) - Math.min(along, P.W) / 2; return hyp3(Math.max(dr, 0), Math.max(dx, 0)) + Math.min(Math.max(dr, dx), 0); }
     const dy = Math.abs(q.y - yc) - along / 2, dz = Math.abs(q.z) - P.W / 2;
-    return Math.hypot(Math.max(dx, 0), Math.max(dy, 0), Math.max(dz, 0)) + Math.min(Math.max(dx, dy, dz), 0);
+    return hyp3(Math.max(dx, 0), Math.max(dy, 0), Math.max(dz, 0)) + Math.min(Math.max(dx, dy, dz), 0);
   };
   const reach = T.L[0] + T.L[1], hits = (hp, g = 0.92) => { const p = digitPts(T.base, hp.tm, new V3().crossVectors(hp.tm, hp.tq).normalize(), T.L, hp.t); for (let j = 0; j < 2; j++) for (let k = j ? 1 : 3; k <= 8; k++) if (sd(p[j].clone().lerp(p[j + 1], k / 8)) < T.r[j] * g) return true; return false; };
   // swing the near-straight thumb from lying out beside the palm in toward the object's upper middle; it stops where it first touches
@@ -7142,9 +7143,9 @@ function handleGrip(HD) {
     const prof = hd.out.map(([r, y]) => [r * k, y * k]), cupR = (h) => { if (h <= prof[0][1]) return prof[0][0]; for (let i = 1; i < prof.length; i++) if (h <= prof[i][1]) { const [r0, y0] = prof[i - 1], [r1, y1] = prof[i]; return r0 + ((r1 - r0) * (h - y0)) / Math.max(y1 - y0, 1e-6); } return -1; };
     const sdf3 = (x, y, z) => {
       const qx = x - Ct.x, qz = z - zc; let ph = Math.atan2(qz, qx); if (Math.cos(ph) > 0) ph = qz >= 0 ? Math.PI / 2 : -Math.PI / 2; // the half of the ring toward the palm
-      const dT = Math.hypot(qx - hr * Math.cos(ph), y - rod.y, qz - hr * Math.sin(ph)) - tube;
-      const Ht = prof[prof.length - 1][1], h = hd.hy * k - (z - zc), dr = Math.hypot(x - ax, y - rod.y) - cupR(clamp(h, 0, Ht)), dh = Math.max(h - Ht, -h); // the cup as a solid: its wall, rim and base
-      const dC = Math.hypot(Math.max(dr, 0), Math.max(dh, 0)) + Math.min(Math.max(dr, dh), 0);
+      const dT = hyp3(qx - hr * Math.cos(ph), y - rod.y, qz - hr * Math.sin(ph)) - tube;
+      const Ht = prof[prof.length - 1][1], h = hd.hy * k - (z - zc), dr = hyp3(x - ax, y - rod.y) - cupR(clamp(h, 0, Ht)), dh = Math.max(h - Ht, -h); // the cup as a solid: its wall, rim and base
+      const dC = hyp3(Math.max(dr, 0), Math.max(dh, 0)) + Math.min(Math.max(dr, dh), 0);
       return Math.min(dT, dC);
     };
     const sh = { sdf3, curlPast: true }, n = zc !== F0.z ? 2 : 1, f = HD.fingers.map((F, i) => (i < n ? thru.slice() : solveClear(sh, new V3(0, F.y, F.z), UP, FAX, F.L, F.r, [90, 105, 85])));
@@ -7185,7 +7186,7 @@ function parcelSidePose(h, s) {
   const HD = S.A.hd, D3 = dims(), key = [s, D3.W, D3.D, D3.H, HD.palmLen, h.W.x, h.W.y, h.W.z].map((v) => (+v).toFixed(4)).join();
   if (parcelHpMemo[s] && parcelHpMemo[s].key === key) return parcelHpMemo[s].hp;
   const F = h.F, W = h.W, B = h.Bc, hx = D3.W / 2, hy = D3.H / 2, hz = D3.D / 2;
-  const sdf3 = (x, y, z) => { const q = W.clone().addScaledVector(F.x, x).addScaledVector(F.y, y).addScaledVector(F.z, z).sub(B), dx = Math.abs(q.x) - hx, dy = Math.abs(q.y) - hy, dz = Math.abs(q.z) - hz; return Math.hypot(Math.max(dx, 0), Math.max(dy, 0), Math.max(dz, 0)) + Math.min(Math.max(dx, dy, dz), 0); };
+  const sdf3 = (x, y, z) => { const q = W.clone().addScaledVector(F.x, x).addScaledVector(F.y, y).addScaledVector(F.z, z).sub(B), dx = Math.abs(q.x) - hx, dy = Math.abs(q.y) - hy, dz = Math.abs(q.z) - hz; return hyp3(Math.max(dx, 0), Math.max(dy, 0), Math.max(dz, 0)) + Math.min(Math.max(dx, dy, dz), 0); };
   const f = HD.fingers.map((g) => solveClear({ sdf3 }, new V3(0, g.y, g.z), UP, FAX, g.L, g.r, [95, 105, 85]));
   const hp = { f, ...thumbRest(HD, sdf3, f, new V3(-0.6, 0.3, -0.75), new V3(HD.palmT / 2 + 0.004, 0.5 * HD.palmLen, -0.045)) };
   parcelHpMemo[s] = { key, hp }; return hp;
@@ -7243,20 +7244,20 @@ function twoHandHold(P) { // a box too big for one hand: upright in front of the
    A long one (a body pillow) stands upright in the arms, its length up and down, its top under the chin */
 /* a swim ring or a buoy worn: lying level round the waist (the person in its hole), held up from underneath by both hands, the arms down outside it (body frame) */
 function tubeHold(P) {
-  const A = S.A, D3 = dims(), HD = A.hd, t = D3.D, rc = Math.max(0.05, (D3.W - t) / 2), Ro = rc + t / 2, ang = deg(80), zc = 0.02, pl = HD.palmLen, po = Ro + HD.palmT / 2 + 0.017, Lr = (A.upperArm + A.forearm) * 0.97, hula = S.style === 'hula' || Math.hypot(Math.sin(ang) * po - Math.abs(P.shR.x), zc + Math.cos(ang) * po - P.shR.z) > Lr * 0.93, pr = hula ? rc - t / 2 - HD.palmT / 2 - 0.012 : Ro + HD.palmT / 2 + 0.017; // the palm on the tube's outer side (a hula hoop: on its inner side, pressing out, as it is held before a spin)
+  const A = S.A, D3 = dims(), HD = A.hd, t = D3.D, rc = Math.max(0.05, (D3.W - t) / 2), Ro = rc + t / 2, ang = deg(80), zc = 0.02, pl = HD.palmLen, po = Ro + HD.palmT / 2 + 0.017, Lr = (A.upperArm + A.forearm) * 0.97, hula = S.style === 'hula' || hyp3(Math.sin(ang) * po - Math.abs(P.shR.x), zc + Math.cos(ang) * po - P.shR.z) > Lr * 0.93, pr = hula ? rc - t / 2 - HD.palmT / 2 - 0.012 : Ro + HD.palmT / 2 + 0.017; // the palm on the tube's outer side (a hula hoop: on its inner side, pressing out, as it is held before a spin)
   if (A.chair === 'wheel') { /* in a wheelchair: not worn (it would go round the chair's arms too) but laid flat on the lap in front of the belly, held by both hands at its near sides */
     const hu = S.style === 'hula', yt = (A.seatTop || 0) + 2.3 * A.thighR + 0.012 + t / 2; let f = 0; for (const u of [-0.12, -0.06, 0, 0.06, 0.12]) for (const dy of [-0.06, 0, 0.06]) f = Math.max(f, torsoFrontAt(A, P, yt + dy, u) || 0);
-    const z = Math.max(f, 0.15) + 0.015 + Ro, a = deg(Math.hypot(0.77 * rc - Math.abs(P.shR.x), z - 0.64 * rc - P.shR.z) > 0.42 * A.H / 1.7 ? 145 : 128), v = new V3(Math.sin(a), 0, Math.cos(a));
+    const z = Math.max(f, 0.15) + 0.015 + Ro, a = deg(hyp3(0.77 * rc - Math.abs(P.shR.x), z - 0.64 * rc - P.shR.z) > 0.42 * A.H / 1.7 ? 145 : 128), v = new V3(Math.sin(a), 0, Math.cos(a));
     const hand = (s) => { const r = new V3(s * v.x, 0, v.z), ax = new V3(r.z, 0, -r.x), q = r.clone().multiplyScalar(-0.82).add(new V3(0, -0.57, 0)), F = hu ? handFrame(new V3().crossVectors(q, ax).multiplyScalar(new V3().crossVectors(q, ax).y > 0 ? -1 : 1), q) : handFrame(r.clone().negate(), new V3(0, -1, 0)), bg = barGripHp(HD, t / 2, F, ax.multiplyScalar(hu ? -1 : 1)); return { F, W: new V3(0, yt, z).addScaledVector(r, rc).sub(inHand(F, bg.c)), hp: bg.hp }; }; // a thin hoop: from outside over the pipe, the fist closed round it
     return { origin: new V3(0, yt - t / 2, z - D3.H / 2), basis: [new V3(1, 0, 0), new V3(0, 0, 1), new V3(0, -1, 0)], hand }; }
-  const rh = new V3(Math.sin(ang), 0, Math.cos(ang)), L = (A.upperArm + A.forearm) * 0.97, h = Math.min(L * 0.95, Math.hypot(rh.x * (pr + 0.01) - Math.abs(P.shR.x), zc + rh.z * (pr + 0.01) - P.shR.z));
+  const rh = new V3(Math.sin(ang), 0, Math.cos(ang)), L = (A.upperArm + A.forearm) * 0.97, h = Math.min(L * 0.95, hyp3(rh.x * (pr + 0.01) - Math.abs(P.shR.x), zc + rh.z * (pr + 0.01) - P.shR.z));
   let yw = P.shR.y - Math.sqrt(L * L - h * h); // the arms down almost straight, a little out from the sides, outside the tube: it rides at the hips
   if (A.seated) yw = Math.max(yw, (A.seatTop || 0) + 2.3 * A.thighR + 0.06);
   let yp = yw - 0.5 * pl, yc = yp + Math.min(0.5 * t, 0.36 * pl + 0.02) - (S.style === 'buoy' ? 0.01 : 0);
   if (S.style === 'hula') { /* a hula hoop: gripped overhand, the palm down on the pipe and the fingers curled out round it */
     const rp = rc - 0.006 - Math.max(0, t - 0.022) * 1.2, sx = Math.abs(P.shR.x); let ah = ang, zh = zc, yh = yw;
-    if (Math.hypot(Math.sin(ang) * rp - sx, zc + Math.cos(ang) * rp - P.shR.z) > L * 0.95) { /* a hoop too big for these arms to reach its sides (a child, a big hoop): its front held before the belly, the hoop round the body off centre, its back far behind */
-      ah = Math.asin(Math.min(1, (sx + 0.06) / rp)); const hz = 0.1 + 0.06 * A.H; zh = hz - rp * Math.cos(ah); const h2 = Math.min(L * 0.95, Math.hypot(sx + 0.06 - sx, hz - P.shR.z)); yh = P.shR.y - Math.sqrt(L * L - h2 * h2); if (A.seated) yh = Math.max(yh, (A.seatTop || 0) + 2.3 * A.thighR + 0.06); }
+    if (hyp3(Math.sin(ang) * rp - sx, zc + Math.cos(ang) * rp - P.shR.z) > L * 0.95) { /* a hoop too big for these arms to reach its sides (a child, a big hoop): its front held before the belly, the hoop round the body off centre, its back far behind */
+      ah = Math.asin(Math.min(1, (sx + 0.06) / rp)); const hz = 0.1 + 0.06 * A.H; zh = hz - rp * Math.cos(ah); const h2 = Math.min(L * 0.95, hyp3(sx + 0.06 - sx, hz - P.shR.z)); yh = P.shR.y - Math.sqrt(L * L - h2 * h2); if (A.seated) yh = Math.max(yh, (A.seatTop || 0) + 2.3 * A.thighR + 0.06); }
     const rh2 = new V3(Math.sin(ah), 0, Math.cos(ah)), yt = yh - t / 2 - HD.palmT / 2 - 0.003, hand = (s) => { const r = new V3(s * rh2.x, 0, rh2.z), F = handFrame(new V3(0, -1, 0), r.clone()); return { F, W: new V3(0, yh, zh).addScaledVector(r, rp).addScaledVector(F.y, -0.5 * pl) }; };
     return { origin: new V3(0, yt - t / 2, zh - D3.H / 2), basis: [new V3(1, 0, 0), new V3(0, 0, 1), new V3(0, -1, 0)], hand }; } // the palm's middle a little under the tube's middle, the fingers curled in under it
   if (!hula) { /* a swim ring or buoy: the hand round the side of the tube from outside, the palm on it, the fingers closed round under it (as round a bar) */
@@ -7458,7 +7459,7 @@ function planHands() {
   } else if (st === 'wardrobe') { // the right door's long bar handle in a sideways fist: palm toward the bar, the bar near the finger roots, fingers round behind it (between it and the door), thumb up
     const k = S.scale, bar = human.worldToLocal(product.localToWorld(new V3((holder.userData.wardrobe?.hx ?? 0.04) * k, Math.min(1.1, (S.h / 1000) * 0.5) * k, PULL_Z * k))), rr = 0.006 * k;
     const F = handFrame(new V3(1, 0, 0), new V3(0, 0, 1)), c = new V3(HD.palmT / 2 + rr + 0.002, 0.84 * HD.palmLen, 0), face = c.y + (PULL_Z - 0.0005) * k; // the door's face, along the fingers (hand y)
-    const shape = { sdf3: (x, y, z) => Math.min(Math.hypot(x - c.x, y - c.y) - rr, face - y), curlPast: true };
+    const shape = { sdf3: (x, y, z) => Math.min(hyp3(x - c.x, y - c.y) - rr, face - y), curlPast: true };
     const f = HD.fingers.map((g) => solveClear(shape, new V3(0, g.y, g.z), UP, FAX, g.L, g.r, [95, 105, 85]));
     const hp = { f, ...thumbRest(HD, shape.sdf3, f, new V3(0.4, 0.1, -0.9), c.clone().add(new V3(rr, -0.004, -0.02))) }; // the thumb along the bar, above the fist
     S.plan = { kind: 'bar', hp, F, W: bar.clone().sub(inHand(F, c)) };
@@ -7466,7 +7467,7 @@ function planHands() {
   } else if (S.source === 'box' && holder.userData.potHandles) { // a pot: one hand on each side handle, palms down, fingers hooked under the loops
     const k = S.scale, rr = 0.006 * k, hs = holder.userData.potHandles.map((p) => human.worldToLocal(product.localToWorld(p.clone().multiplyScalar(k))));
     const c = new V3(HD.palmT / 2 + rr + 0.002, 0.58 * HD.palmLen, 0), lr = POT_LOOP * k, Ct = c.clone().add(new V3(lr, 0, 0)); // the loop: a half ring out from the pot's side, flat, its outer bar in the fingers
-    const lw = POT_LOOP_W * k, seg = (x, y, z, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1), 0, 1); return Math.hypot(x - ax - dx * t, y - c.y, z - az - dz * t); };
+    const lw = POT_LOOP_W * k, seg = (x, y, z, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1), 0, 1); return hyp3(x - ax - dx * t, y - c.y, z - az - dz * t); };
     const sdf3 = (x, y, z) => Math.min(Math.min(seg(x, y, z, c.x, -lw, c.x, lw), seg(x, y, z, c.x, -lw, Ct.x, -lw), seg(x, y, z, c.x, lw, Ct.x, lw)) - rr, Ct.x - 0.001 - x); // the loop (its bar across the fingers, a leg back to the wall at each end) and the pot's wall behind it
     const f = HD.fingers.map((g) => solveClear({ sdf3, curlPast: true }, new V3(0, g.y, g.z), UP, FAX, g.L, g.r, [95, 105, 85]));
     const hp = { f, ...thumbRest(HD, sdf3, f, new V3(0.3, 0.3, -0.9), c.clone().add(new V3(0.006, -(rr + 0.01), -0.012))) }; // the thumb along the top of the loop
@@ -7493,7 +7494,7 @@ function planHands() {
       // the handle's real section: a flat rounded bar 32 mm across, 22 mm deep, corners 6 mm (as panGeo sweeps it)
       const sec = holder.userData.handleSec || [0.016, 0.011, 0.006], hA = sec[0] * k, hB = sec[1] * k, hR = sec[2] * k, up = new V3(UP.dot(X), UP.dot(Y), UP.dot(Zh)), vh = up.addScaledVector(ah, -up.dot(ah)).normalize(), uh = new V3().crossVectors(ah, vh);
       c.x = HD.palmT / 2 + hA * Math.abs(uh.x) + hB * Math.abs(vh.x) + 0.0015; // its near side just off the palm
-      const sh = { sdf3: (x, y, z) => { const q = new V3(x, y, z).sub(c); q.addScaledVector(ah, -q.dot(ah)); const dx = Math.abs(q.dot(uh)) - (hA - hR), dy = Math.abs(q.dot(vh)) - (hB - hR); return Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) + Math.min(Math.max(dx, dy), 0) - hR; } };
+      const sh = { sdf3: (x, y, z) => { const q = new V3(x, y, z).sub(c); q.addScaledVector(ah, -q.dot(ah)); const dx = Math.abs(q.dot(uh)) - (hA - hR), dy = Math.abs(q.dot(vh)) - (hB - hR); return hyp3(Math.max(dx, 0), Math.max(dy, 0)) + Math.min(Math.max(dx, dy), 0) - hR; } };
       const f = HD.fingers.map((g) => solveClear(sh, new V3(0, g.y, g.z), UP, FAX, g.L, g.r, [95, 105, 85]));
       const T = HD.thumb, caps = []; HD.fingers.forEach((g, i) => { const q = digitPts(new V3(0, g.y, g.z), UP, FAX, g.L, f[i]); for (let j = 0; j + 1 < q.length; j++) caps.push([q[j], q[j + 1], g.r[j]]); });
       const hitT = (h) => { const p = digitPts(T.base, h.tm, new V3().crossVectors(h.tm, h.tq).normalize(), T.L, h.t); for (let j = 0; j < 2; j++) for (let k = j ? 1 : 3; k <= 8; k++) { const v = p[j].clone().lerp(p[j + 1], k / 8); if (sh.sdf3(v.x, v.y, v.z) < T.r[j] || caps.some(([p0, p1, r1]) => segDist(v, p0, p1) < (T.r[j] + r1) * 0.95)) return true; } return false; };
@@ -7506,20 +7507,20 @@ function planHands() {
       // a door lever (along x): an overhand grip, the palm on top and the back of the hand up, fingers forward over it and round under, the wrist in line with the forearm
       const F = ax === 'yr' ? handFrame(new V3(-1, 0, 0), new V3(0, 0, 1)) : ax === 'x' ? handFrame(new V3(0, -1, -0.12), new V3(0.22, -0.12, 1)) : handFrame(new V3(1, 0, 0), new V3(0, 0, 1));
       if (ax === 'y' && (S.look === 'kettle' || S.look === 'blender' || S.look === 'wpitch' || S.look === 'teapot' || S.look === 'moka')) { // the kettle's handle: a fist round its bar, the fingers into the loop, the body beyond them
-        const wall = c.x + rr + (holder.userData.handleGap || 0.03) * k, sh3 = { sdf3: (x, y) => Math.min(Math.hypot(x - c.x, y - c.y) - rr, wall - x), curlPast: true };
+        const wall = c.x + rr + (holder.userData.handleGap || 0.03) * k, sh3 = { sdf3: (x, y) => Math.min(hyp3(x - c.x, y - c.y) - rr, wall - x), curlPast: true };
         const f = HD.fingers.map((g) => solveClear(sh3, new V3(0, g.y, g.z), UP, FAX, g.L, g.r, [95, 105, 85]));
         const bl = true; // an upright jar handle: the thumb wraps round the front of the bar over the fingers, not stood up along it
         S.plan = { kind: 'bar', hp: { f, ...thumbRest(HD, sh3.sdf3, f, bl ? new V3(0.75, 0.55, -0.15) : new V3(0.4, 0.1, -0.9), bl ? c.clone().add(new V3(rr + 0.006, -0.012, -0.01)) : c.clone().add(new V3(rr, -0.004, -0.02))) }, F, W: bar.clone().sub(inHand(F, c)) };
         S.pressLocal = bar; return;
       }
       if (ax === 'y' && S.look === 'fridge') { // an upright bar off the door: held as the wardrobe's, the bar near the finger roots, the fingers round behind it, the door's face in their way
-        c.y = 0.84 * HD.palmLen; const face = c.y + (holder.userData.handle.z - 0.0005) * k, sh3 = { sdf3: (x, y) => Math.min(Math.hypot(x - c.x, y - c.y) - rr, face - y), curlPast: true };
+        c.y = 0.84 * HD.palmLen; const face = c.y + (holder.userData.handle.z - 0.0005) * k, sh3 = { sdf3: (x, y) => Math.min(hyp3(x - c.x, y - c.y) - rr, face - y), curlPast: true };
         const f = HD.fingers.map((g) => solveClear(sh3, new V3(0, g.y, g.z), UP, FAX, g.L, g.r, [95, 105, 85]));
         S.plan = { kind: 'bar', hp: { f, ...thumbRest(HD, sh3.sdf3, f, new V3(0.4, 0.1, -0.9), c.clone().add(new V3(rr, -0.004, -0.02))) }, F, W: bar.clone().sub(inHand(F, c)) };
         S.pressLocal = bar; doorHoldMax(); return;
       }
       const shape = { kind: 'c', cx: c.x, cy: c.y, r: rr, z0: -0.08, z1: 0.08 }, f = HD.fingers.map((g) => solve(shape, new V3(0, g.y, g.z), UP, FAX, g.L, g.r, [95, 105, 85]));
-      const sdfR = (x, y) => Math.hypot(x - c.x, y - c.y) - rr;
+      const sdfR = (x, y) => hyp3(x - c.x, y - c.y) - rr;
       const rt = 0.9 * HD.thumb.r[1] + 0.001, hp = ax === 'x' ? { f, ...thumbRest(HD, (x, y) => sdfR(x, y), f, new V3(0.6, -0.2, -0.75), c.clone().add(new V3((rr + rt) * 0.8, -(rr + rt) * 0.6, -0.014)), new V3(0.15, -1, -0.35)) } : ax === 'y' ? { f, ...thumbRest(HD, (x, y) => sdfR(x, y), f, new V3(0.75, 0.55, -0.15), c.clone().add(new V3(rr + 0.006, -0.012, -0.01))) } : { f, tm: new V3(0.45, 0.35, -0.82).normalize(), tq: new V3(0, 1, 0), t: [deg(8), deg(12)] }; // round an upright bar, over the fingers; // the thumb tucked under the lever, against it
       S.plan = { kind: 'bar', hp, F, W: bar.clone().sub(inHand(F, c)) };
     }
@@ -7545,7 +7546,7 @@ function planHands() {
     const lug = S.look === 'luggage', rl = S.look === 'rail' || S.look === 'balcony', gR = holder.userData.gripR, hA = (rl ? Math.min(S.d / 1000, 0.07) / 2 : lug ? 0.016 : gR || 0.014) * k, hB = (rl ? 0.0225 : lug ? 0.012 : gR || 0.014) * k, hR = (rl ? 0.012 : lug ? 0.01 : gR || 0.014) * k, toH = (v) => new V3(v.dot(F.x), v.dot(F.y), v.dot(Zh));
     const ah = toH(new V3(1, 0, 0)).normalize(), vv = toH(UP.clone()), vh = vv.addScaledVector(ah, -vv.dot(ah)).normalize(), uh = new V3().crossVectors(ah, vh);
     const c = new V3(HD.palmT / 2 + hA * Math.abs(uh.x) + hB * Math.abs(vh.x) + 0.0015, 0.55 * HD.palmLen, 0);
-    const sdfBar = (x, y, z) => { const q = new V3(x, y, z).sub(c); q.addScaledVector(ah, -q.dot(ah)); const dx = Math.abs(q.dot(uh)) - (hA - hR), dy = Math.abs(q.dot(vh)) - (hB - hR); return Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) + Math.min(Math.max(dx, dy), 0) - hR; };
+    const sdfBar = (x, y, z) => { const q = new V3(x, y, z).sub(c); q.addScaledVector(ah, -q.dot(ah)); const dx = Math.abs(q.dot(uh)) - (hA - hR), dy = Math.abs(q.dot(vh)) - (hB - hR); return hyp3(Math.max(dx, 0), Math.max(dy, 0)) + Math.min(Math.max(dx, dy), 0) - hR; };
     const f = HD.fingers.map((g) => solveClear({ sdf3: sdfBar }, new V3(0, g.y, g.z), UP, FAX, g.L, g.r, [95, 105, 85]));
     const hp = { f, ...thumbRest(HD, sdfBar, f, new V3(0.55, 0.45, -0.7), c.clone().add(new V3(0, -0.01, -0.03))) }; // the thumb round the bar's near side, off the end of the fist
     S.plan = { kind: 'bar', hp, F, W: bar.clone().sub(inHand(F, c)), sh: { sdf3: sdfBar } };
@@ -7588,7 +7589,7 @@ function planHands() {
     if (S.A && S.A.seated) { S.plan = { kind: 'look', hp: restPose() }; S.pressLocal = human.worldToLocal(c.clone()); } // no foot to press it with: just looked at
     else { const hg = holder.userData.door ? holder.userData.door.hinge : new V3(0, 0.5, -0.3), hp = flatPose(); hp.f = [0, 1, 2, 3].map((i) => [deg(34 + 3 * i), deg(46), deg(30)]); hp.t = [deg(18), deg(22)]; // a crumpled paper ball cupped in the hand, held over the opening
       S.plan = { kind: 'press', hp, tip: new V3(HD.palmT / 2, HD.palmLen * 0.7, 0), ball: true };
-      S.pressLocal = human.worldToLocal(holder.localToWorld(new V3(hg.x, hg.y + 0.12, hg.z * 0.42))); { const q = S.pressLocal; q.y = Math.max(q.y, S.A.shoulderY - 0.3 * S.A.H); const dy = q.y - S.A.shJY, L = (S.A.upperArm + S.A.forearm + S.A.hand * 0.5) * 0.93, d = Math.hypot(dy, q.z); if (d > L) { q.y = S.A.shJY + dy * L / d; q.z *= L / d; } } FOOT.on = true; FOOT.at = human.worldToLocal(holder.localToWorld(holder.userData.pedal.at.clone())); }
+      S.pressLocal = human.worldToLocal(holder.localToWorld(new V3(hg.x, hg.y + 0.12, hg.z * 0.42))); { const q = S.pressLocal; q.y = Math.max(q.y, S.A.shoulderY - 0.3 * S.A.H); const dy = q.y - S.A.shJY, L = (S.A.upperArm + S.A.forearm + S.A.hand * 0.5) * 0.93, d = hyp3(dy, q.z); if (d > L) { q.y = S.A.shJY + dy * L / d; q.z *= L / d; } } FOOT.on = true; FOOT.at = human.worldToLocal(holder.localToWorld(holder.userData.pedal.at.clone())); }
   } else if (S.source === 'box' && S.look === 'hdry') { // both hands held open to the air: under the outlet, palms up; or dipped into the slot from above
     const P2 = dims(), jet = S.style !== 'compact', hx = Math.min(0.062 * S.scale, P2.W * 0.21), pt = (x) => product.localToWorld(jet ? new V3(x, P2.H + 0.044 - 0.95 * HD.palmLen, -0.125 / 0.23 * P2.D) /* the wrists just above the front lip, so the forearms come over it */ : new V3(x, -0.075, -P2.D * 0.4));
     const hp = flatPose(), up = jet ? new V3(0, 0, -1) : new V3(0, 1, 0);
@@ -7649,7 +7650,7 @@ function bookHands(plan, P, s, sh, A, t) {
   if (!plan.book) {
     const HD = S.A.hd, h = edgeHand(ff, -1, plan.g), Hm = new THREE.Matrix4().makeBasis(h.F.x, h.F.y, h.F.z).setPosition(h.W), Fm = new THREE.Matrix4().makeBasis(ff.Xp, ff.Yp, ff.n).setPosition(ff.origin);
     const toFace = Fm.clone().invert().multiply(Hm), toHand = toFace.clone().invert(), yh = new V3().applyMatrix4(toFace).y;
-    const box = (x0, x1, y0, y1, z0, z1) => (x, y, z) => { const q = new V3(x, y, z).applyMatrix4(toFace), dx = Math.max(x0 - q.x, q.x - x1), dy = Math.max(y0 - q.y, q.y - y1), dz = Math.max(z0 - q.z, q.z - z1); return Math.hypot(Math.max(dx, 0), Math.max(dy, 0), Math.max(dz, 0)) + Math.min(Math.max(dx, dy, dz), 0); };
+    const box = (x0, x1, y0, y1, z0, z1) => (x, y, z) => { const q = new V3(x, y, z).applyMatrix4(toFace), dx = Math.max(x0 - q.x, q.x - x1), dy = Math.max(y0 - q.y, q.y - y1), dz = Math.max(z0 - q.z, q.z - z1); return hyp3(Math.max(dx, 0), Math.max(dy, 0), Math.max(dz, 0)) + Math.min(Math.max(dx, dy, dz), 0); };
     const hd = (v) => v.clone().applyMatrix4(toHand), hv = (v) => hd(v).sub(hd(new V3())).normalize(), f = plan.hp.f;
     const B = thumbRest(HD, box(-1.5 * W - 0.01, W / 2 + 0.003, -0.01, H + 0.01, -D - 0.003, W + 0.02), f, hv(new V3(1, 0.4, 0)), hd(new V3(W / 2 + 0.016, yh + 0.03, -D / 2))); // off to the side, clear of the half as it swings
     const C = thumbRest(HD, box(-W / 2, W / 2, 0, H, -D, -D / 2), f, hv(new V3(0, 0, 1)), hd(new V3(W / 2 - 0.022, yh + 0.025, -D / 2 + 0.004))); // down on the open page
@@ -7672,12 +7673,12 @@ function mouseGrip(HD) {
   const bb = new THREE.Box3().setFromPoints(vs), deskY = bb.min.y;
   const wh = holder.userData.wheel ? human.worldToLocal(holder.localToWorld(holder.userData.wheel.clone())) : null, wx = human.worldToLocal(holder.localToWorld((holder.userData.wheelAxis || new V3(1, 0, 0)).clone())).sub(human.worldToLocal(holder.localToWorld(new V3()))).normalize(), wr0 = holder.userData.wheelR || (holder.userData.wheelAxis ? 0.0095 : 0.011);
   const sbs = holder.userData.sideBtns || [], toL = toH.clone().invert();
-  const cs = 0.008, key = (x, y, z) => Math.floor(x / cs) + ',' + Math.floor(y / cs) + ',' + Math.floor(z / cs), grid = new Map();
+  const cs = 0.008, cell = (a, b, c) => ((a + 4096) * 8192 + b + 4096) * 8192 + c + 4096, key = (x, y, z) => cell(Math.floor(x / cs), Math.floor(y / cs), Math.floor(z / cs)), grid = new Map();
   vs.forEach((v, i) => { const k = key(v.x, v.y, v.z); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(i); });
   const sdfW = (q) => { const o = bb.distanceToPoint(q); let d = q.y - deskY; if (o > 0.012) return Math.min(d, o); let b = 1e9, k = -1; const cx = Math.floor(q.x / cs), cy = Math.floor(q.y / cs), cz = Math.floor(q.z / cs); // the nearest point of its shell (looked for in the cells round it), inside when behind that point's normal
-    for (let r = 1; r <= 3 && k < 0; r++) for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) for (let l = -r; l <= r; l++) { const c = grid.get((cx + i) + ',' + (cy + j) + ',' + (cz + l)); if (c) for (const n of c) { const e = vs[n].distanceToSquared(q); if (e < b) { b = e; k = n; } } }
-    if (wh) { const u = q.clone().sub(wh), ax = u.dot(wx), rr = Math.sqrt(Math.max(0, u.lengthSq() - ax * ax)) - wr0, aa = Math.abs(ax) - 0.0035; d = Math.min(d, Math.hypot(Math.max(rr, 0), Math.max(aa, 0)) + Math.min(Math.max(rr, aa), 0)); } // the wheel, standing out of the shell
-    for (const [c, h] of sbs) { const u = q.clone().applyMatrix4(toL).sub(c), dx = Math.abs(u.x) - h.x, dy = Math.abs(u.y) - h.y, dz = Math.abs(u.z) - h.z; d = Math.min(d, Math.hypot(Math.max(dx, 0), Math.max(dy, 0), Math.max(dz, 0)) + Math.min(Math.max(dx, dy, dz), 0)); } // the thumb buttons
+    for (let r = 1; r <= 3 && k < 0; r++) for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) for (let l = -r; l <= r; l++) { const c = grid.get(cell(cx + i, cy + j, cz + l)); if (c) for (const n of c) { const e = vs[n].distanceToSquared(q); if (e < b) { b = e; k = n; } } }
+    if (wh) { const u = q.clone().sub(wh), ax = u.dot(wx), rr = Math.sqrt(Math.max(0, u.lengthSq() - ax * ax)) - wr0, aa = Math.abs(ax) - 0.0035; d = Math.min(d, hyp3(Math.max(rr, 0), Math.max(aa, 0)) + Math.min(Math.max(rr, aa), 0)); } // the wheel, standing out of the shell
+    for (const [c, h] of sbs) { const u = q.clone().applyMatrix4(toL).sub(c), dx = Math.abs(u.x) - h.x, dy = Math.abs(u.y) - h.y, dz = Math.abs(u.z) - h.z; d = Math.min(d, hyp3(Math.max(dx, 0), Math.max(dy, 0), Math.max(dz, 0)) + Math.min(Math.max(dx, dy, dz), 0)); } // the thumb buttons
     if (k < 0) return Math.min(d, Math.max(o, 3 * cs)); const sg = ns[k].dot(q.clone().sub(vs[k])) < 0 && q.y > deskY ? -1 : 1; return Math.min(d, sg * Math.sqrt(b)); };
   const fwd = human.worldToLocal(holder.localToWorld(new V3(0, 0, -1))).sub(human.worldToLocal(holder.localToWorld(new V3()))).setY(0).normalize();
   const ctr = bb.getCenter(new V3()), len = bb.getSize(new V3()).dot(new V3(Math.abs(fwd.x), 0, Math.abs(fwd.z)));
@@ -7885,7 +7886,7 @@ function handGoal(plan, s, P, sh) {
       const wd = holder.userData.door;
       if (wd && wd.lever) { // a door: the hand presses the lever down (the lever turning only as the hand turns it), swings the leaf open holding it, then lets go and drops back to the side
         const b = doorBeats(), la = wd.push ? 0 : deg(35) * b.press * (1 - b.spring), toH = (v) => v.clone().transformDirection(holder.matrixWorld).transformDirection(human.matrixWorld.clone().invert());
-        const R0 = human.worldToLocal(holder.localToWorld(wd.rose.clone())), hg = human.worldToLocal(holder.localToWorld(wd.hinge.clone())), arm = Math.max(0.2, Math.hypot(R0.x - hg.x, R0.z - hg.z));
+        const R0 = human.worldToLocal(holder.localToWorld(wd.rose.clone())), hg = human.worldToLocal(holder.localToWorld(wd.hinge.clone())), arm = Math.max(0.2, hyp3(R0.x - hg.x, R0.z - hg.z));
         const cap = 2 * Math.asin(Math.min(1, 0.12 / (2 * arm))); // the hand goes with the lever about 12 cm, then the leaf swings on alone (a wide leaf turns less for that)
         const qL = new THREE.Quaternion().setFromAxisAngle(toH(new V3(0, 0, 1)).normalize(), la), qD = new THREE.Quaternion().setFromAxisAngle(UP, Math.min(b.swing * wd.max, cap) * (wd.sign || 1));
         const W = plan.W.clone().addScaledVector(toH(new V3(0, 0, -1)).normalize(), wd.push ? 0.014 * b.press * (1 - b.spring) : 0).sub(R0).applyQuaternion(qL).add(R0).sub(hg).applyQuaternion(qD).add(hg), q = qD.clone().multiply(qL).multiply(plan.F.q);
@@ -7952,7 +7953,7 @@ function handGoal(plan, s, P, sh) {
         const toL = (v) => human.worldToLocal(holder.localToWorld(v.clone())), o = toL(new V3()), dirL = (v) => toL(v).sub(o).normalize();
         const kc = toL(kn.c.clone().multiplyScalar(1)), fl = A.chair === 'wheel' ? FISHL.w : FISHL.s, palmN = dirL(new V3(0, -Math.sin(fl.a), Math.cos(fl.a))), tipD = dirL(new V3(-fl.t, Math.cos(fl.a), Math.sin(fl.a))); /* an overhand hold: the palm down onto the knob (which the crank arm carries forward and below the rod), the fingers forward round it, all four round the long barrel, the index nearest the reel */
         const F = handFrame(palmN, tipD), r = kn.r * S.scale, half = (kn.half - kn.r) * S.scale, zc = (HD.fingers[0].z + HD.fingers[3].z) / 2, c = new V3(HD.palmT / 2 + r + 0.0015, 0.6 * HD.palmLen, zc);
-        if (!plan.knobHp || plan.knobHp.k !== HD.palmLen + r) { const sdf3 = (x, y, z) => { const dz = Math.max(0, Math.abs(z - zc) - half); return Math.hypot(x - c.x, y - c.y, dz) - r; };
+        if (!plan.knobHp || plan.knobHp.k !== HD.palmLen + r) { const sdf3 = (x, y, z) => { const dz = Math.max(0, Math.abs(z - zc) - half); return hyp3(x - c.x, y - c.y, dz) - r; };
           const f = HD.fingers.map((g) => solveClear({ sdf3 }, new V3(0, g.y, g.z), UP, FAX, g.L, g.r, [95, 105, 85]));
           plan.knobHp = { k: HD.palmLen + r, hp: { f, ...thumbRest(HD, sdf3, f, new V3(0.5, 0.4, -0.75), c.clone().add(new V3(0, -0.004, -0.02))) } }; }
         const g = { F, W: kc.clone().sub(inHand(F, c.clone().setZ(-c.z))), pole: new V3(fl.p, -1, fl.q), hp: plan.knobHp.hp }; /* the left hand is the right one mirrored across its width */
@@ -8006,7 +8007,7 @@ function dryGoal(plan, P) { // as one really holds it: the elbow out to the side
     const M = new THREE.Matrix4(), one = new V3(1, 1, 1), q = new THREE.Quaternion(), Xp = new V3(), Yp = new V3(), Zp = new V3(), N = new V3(), v = new V3(), n = new V3();
     for (const W of Ws) for (const pf of [-0.3, 0.2, 0.7]) for (const pd of [-0.3, -0.7, -1.2]) {
       const pole = side.clone().addScaledVector(UP, pd).addScaledVector(fwd, pf), rc = armIK(P.shR, W, A, pole), fa = new V3().subVectors(rc.wr, rc.el).normalize(), ua = rc.el.clone().sub(P.shR).normalize(), m = new V3().crossVectors(fa, ua); m.addScaledVector(fa, -m.dot(fa)).normalize();
-      v.subVectors(rc.wr, HC); const eW = Math.hypot(v.dot(side) / rs, v.dot(up) / ru, v.dot(fwd) / rf);
+      v.subVectors(rc.wr, HC); const eW = hyp3(v.dot(side) / rs, v.dot(up) / ru, v.dot(fwd) / rf);
       const bad = rc.wr.distanceTo(W) * 20 + Math.max(0, rc.el.y - rc.wr.y + (mir ? 0.15 : 0.14)) * 30 + Math.max(0, P.shR.z + 0.03 - rc.el.z) * 60 + Math.max(0, 1.45 - eW) * 12 + Math.max(0, (rc.el.x - P.shR.x) * sx - (mir ? 0.1 : 0.2)) * 10 + (mir ? 0 : Math.max(0, rc.el.y - P.shR.y - 0.02) * 60 + Math.max(0, rc.wr.y - HC.y - 0.03) * 150 + Math.max(0, 0.04 - (rc.el.x - P.shR.x) * sx) * 60 + Math.max(0, rc.el.z - P.shR.z - 0.2) * 40); // a brush: the elbow kept below the shoulder, the fist no higher than the ear // out of reach; the elbow up by the hand; the fist in the head
       if (best && -bad + (mir ? 75 : 8) < best.sc) continue;
       for (let tw = -120; tw <= 120; tw += 15) { const F0 = handFrame(m.clone().applyAxisAngle(fa, deg(tw)), fa); for (const [u, Qx] of qx) for (const [x, Qz] of qz) {
@@ -8014,7 +8015,7 @@ function dryGoal(plan, P) { // as one really holds it: the elbow out to the side
         N.set(e[12], e[13], e[14]).addScaledVector(Xp, pp.x).addScaledVector(Yp, pp.y).addScaledVector(Zp, pp.z);
         let sc = -bad - (tw / 110) ** 2 - (u / 30) ** 2 * (mir ? 0.25 : 0.5) - (x / 40) ** 2 * 0.6;
         if (mir) { v.subVectors(N, E); const d = v.length(); v.multiplyScalar(1 / d); sc += 9 * Zp.dot(v) + 60 * Yp.dot(UP) + 6 * v.dot(fwd) - Math.max(0, 0.26 - d) * 30 - Math.max(0, d - 0.34) * 20 - Math.abs(v.dot(up) + 0.04) * 14 - Math.abs(v.dot(side)) * 40; }
-        else { v.subVectors(N, HC); const a = v.dot(side), b = v.dot(up), c = v.dot(fwd), eN = Math.hypot(a / rs, b / ru, c / rf); n.set(0, 0, 0).addScaledVector(side, a / rs / rs).addScaledVector(up, b / ru / ru).addScaledVector(fwd, c / rf / rf).normalize();
+        else { v.subVectors(N, HC); const a = v.dot(side), b = v.dot(up), c = v.dot(fwd), eN = hyp3(a / rs, b / ru, c / rf); n.set(0, 0, 0).addScaledVector(side, a / rs / rs).addScaledVector(up, b / ru / ru).addScaledVector(fwd, c / rf / rf).normalize();
           sc += (rb ? -4 * Math.abs(Yp.dot(n)) : 8 * (tail ? -Xp.dot(n) : Zp.dot(n))) - Math.abs(eN - eT) * 40 - Math.max(0, -0.05 * hH - b) * 120 - Math.max(0, c - 0.05 * hH) * 150 - Math.max(0, -a) * 100 - Math.max(0, rc.wr.y - N.y + 0.01) * 40; } // on the hair above the ear, not over the face; the hand below the brush head, not hanging it down from above
         if (!best || sc > best.sc) best = { sc, q: q.clone(), W: rc.wr.clone(), pole, u, tw, x, bad, N: N.clone(), Yu: Yp.dot(UP), el: rc.el.clone() };
       } }
@@ -8193,7 +8194,7 @@ function pencaseGrab(HD, P, rcSet, alongD = false) { // alongD: its length runs 
   // the case itself in hand space (the hand turned on it): its length, height and depth axes, a box rounded along its length
   const toH = (v) => new V3(v.dot(F.x), v.dot(F.y), v.dot(F.z)), pdir = (v) => human.worldToLocal(product.localToWorld(v.clone())).sub(human.worldToLocal(product.localToWorld(new V3()))).normalize();
   const eL = toH(pdir(alongD ? new V3(0, 0, 1) : new V3(1, 0, 0))), eU = toH(pdir(new V3(0, 1, 0))), eD = toH(pdir(alongD ? new V3(1, 0, 0) : new V3(0, 0, 1)));
-  const sdf3 = (x, y, z) => { const q = new V3(x, y, z).sub(off), a = Math.abs(q.dot(eU)) - (ax - rc), b = Math.abs(q.dot(eD)) - (by - rc), l = Math.abs(q.dot(eL)) - P.W / 2; const sec = Math.hypot(Math.max(a, 0), Math.max(b, 0)) + Math.min(Math.max(a, b), 0) - rc; return Math.max(sec, l); };
+  const sdf3 = (x, y, z) => { const q = new V3(x, y, z).sub(off), a = Math.abs(q.dot(eU)) - (ax - rc), b = Math.abs(q.dot(eD)) - (by - rc), l = Math.abs(q.dot(eL)) - P.W / 2; const sec = hyp3(Math.max(a, 0), Math.max(b, 0)) + Math.min(Math.max(a, b), 0) - rc; return Math.max(sec, l); };
   const f = HD.fingers.map((gg) => solveClear({ sdf3 }, new V3(0, gg.y, gg.z), UP, FAX, gg.L, gg.r, [90, 105, 85]));
   const hp = { f, ...thumbRest(HD, sdf3, f, new V3(0.5, -0.4, -0.75), off.clone().add(new V3(-ax * 0.2, -by - 0.004, -0.02))) }; // the thumb round its near side
   const W = c.clone().sub(F.x.clone().multiplyScalar(off.x).addScaledVector(F.y, off.y).addScaledVector(F.z, off.z));

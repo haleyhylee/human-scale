@@ -136,7 +136,7 @@ function bbqGeo(group, W, D, H) {
     const lp = []; for (let i = 0; i <= 16; i++) { const a = (i / 16) * Math.PI / 2; lp.push(new V2r(R * Math.cos(a) + 0.0001, lh * Math.sin(a))); }
     ld(new THREE.LatheGeometry(lp, 56).translate(0, 0, R), mats.foam); ld(new THREE.LatheGeometry(lp.map((p) => new V2r(Math.max(0.0001, p.x - 0.004), p.y - 0.003)).reverse(), 56).translate(0, 0, R), dk); // the dome, black inside
     ld(new THREE.CylinderGeometry(0.045, 0.05, 0.012, 24).translate(0, lh + 0.004, R), st); // the vent on its top
-    const ha = deg(52), hzp = R + R * Math.cos(ha), hyp = lh * Math.sin(ha), hl = 0.13, ho = 0.045, nx = Math.cos(ha) * lh, ny = Math.sin(ha) * R, nn = Math.hypot(nx, ny), n = new V3(0, nx / nn, ny / nn); // the handle: a bar across the dome's front, out from it on two posts
+    const ha = deg(52), hzp = R + R * Math.cos(ha), hyp = lh * Math.sin(ha), hl = 0.13, ho = 0.045, nx = Math.cos(ha) * lh, ny = Math.sin(ha) * R, nn = hyp3(nx, ny), n = new V3(0, nx / nn, ny / nn); // the handle: a bar across the dome's front, out from it on two posts
     const hb = new V3(0, hyp, hzp).addScaledVector(n, ho), Xl = kit(lid, dk); Xl.rod(hb.clone().add(new V3(-hl / 2, 0, 0)), hb.clone().add(new V3(hl / 2, 0, 0)), 0.013); for (const s of [-1, 1]) kit(lid, st).rod(new V3(s * hl * 0.42, hyp, hzp).addScaledVector(n, -0.004), new V3(s * hl * 0.42, hb.y, hb.z), 0.006);
     group.userData.door = { g: lidP, max: deg(80), axis: 'x', sign: -1, hinge: lidP.position.clone(), hold: true };
     group.userData.handle = hb.clone().add(new V3(0, by, cz - R)); group.userData.handleAxis = 'x'; group.userData.handleR = 0.013;
@@ -270,7 +270,7 @@ function calendarGeo(group, W, D, H) {
     group.userData.canopy = { set: (e) => { low.rotation.x = -Math.PI * 0.96 * e; low.position.z = 0.004 * e; }, dur: 0.9 };
     return;
   }
-  const h = H - 0.006, s = D / 2 - 0.004, a = Math.atan2(s, h), L = Math.hypot(s, h), bw = W, cz = -D / 2; // the tent: two boards from the ridge to the table
+  const h = H - 0.006, s = D / 2 - 0.004, a = Math.atan2(s, h), L = hyp3(s, h), bw = W, cz = -D / 2; // the tent: two boards from the ridge to the table
   const ridge = new THREE.Group(); ridge.position.set(0, H - 0.004, cz); group.add(ridge);
   for (const sd of [1, -1]) { const b = new THREE.Group(); b.rotation.x = -sd * a; ridge.add(b); meshIn(b)(new RoundedBoxGeometry(bw, L, 0.003, 2, 0.001).translate(0, -L / 2, sd * 0.0015), mats.foam); }
   const front = new THREE.Group(); front.rotation.x = -a; ridge.add(front); const pw = bw - 0.012, pl = L - 0.012;

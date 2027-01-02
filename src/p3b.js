@@ -40,7 +40,7 @@ function fillFront(pts, f) {
   for (const q of P.slice().reverse()) { while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
   const H = lo.slice(0, -1).concat(up.slice(0, -1));
   const hullR = (dx, dz) => { let best = 0; for (let i = 0; i < H.length; i++) { const a = H[i], b = H[(i + 1) % H.length], ex = b[0] - a[0], ez = b[1] - a[1], den = dx * ez - dz * ex; if (Math.abs(den) < 1e-12) continue; const t = (a[0] * ez - a[1] * ex) / den, s = (a[0] * dz - a[1] * dx) / den; if (t > 0 && s >= -1e-9 && s <= 1 + 1e-9) best = Math.max(best, t); } return best; };
-  return pts.map(([x, z]) => { const r = Math.hypot(x, z); if (r < 1e-9 || Math.abs(Math.atan2(x, z)) > deg(80)) return [x, z]; const h = hullR(x / r, z / r); return h > r ? [(x / r) * h, (z / r) * h] : [x, z]; });
+  return pts.map(([x, z]) => { const r = hyp3(x, z); if (r < 1e-9 || Math.abs(Math.atan2(x, z)) > deg(80)) return [x, z]; const h = hullR(x / r, z / r); return h > r ? [(x / r) * h, (z / r) * h] : [x, z]; });
 }
 const TORSO_RINGS = TORSO_PROFILE.map((L) => ({ f: L.f, p: resampleRing(fillFront(fillCleft(Array.from({ length: L.p.length / 2 }, (_, i) => [L.p[2 * i], L.p[2 * i + 1]])), L.f), TORSO_N) }));
 const ELLIPSE = Array.from({ length: TORSO_N }, (_, i) => { const t = (i / TORSO_N) * Math.PI * 2; return [Math.sin(t), Math.cos(t)]; });
@@ -152,7 +152,7 @@ function headGeo() {
   let area = 0;
   loop.forEach((i, j) => { const a = P3(i), b = P3(loop[(j + 1) % loop.length]); area += a.x * b.z - b.x * a.z; });
   if (area < 0) loop.reverse(); // counterclockwise in x-z, so the neck's faces point outward
-  for (const i of loop) { const x = pos[i * 3], z = pos[i * 3 + 2], l = Math.hypot(x, z) || 1; nrm.setXYZ(i, x / l, 0, z / l); }
+  for (const i of loop) { const x = pos[i * 3], z = pos[i * 3 + 2], l = hyp3(x, z) || 1; nrm.setXYZ(i, x / l, 0, z / l); }
   NECK_RING = loop.map(P3);
   for (let i = 0; i < pos.length; i += 3) { HEAD_BOX.x = Math.max(HEAD_BOX.x, Math.abs(pos[i])); HEAD_BOX.y = Math.max(HEAD_BOX.y, pos[i + 1]); } // the finished head's half-width (ears included) and crown
   let n = 0; // the ears: where headphones and earbuds go (head units, mirrored for the other side)
@@ -173,8 +173,8 @@ function penEyes(g, pos, idx) {
   for (let it = 0; it < 30; it++) for (const i of area) { tp.fill(0); for (const j of nb[i]) for (let k = 0; k < 3; k++) tp[k] += P[j * 3 + k]; const c = nb[i].size || 1; for (let k = 0; k < 3; k++) P[i * 3 + k] += w[i] * 0.6 * (tp[k] / c - P[i * 3 + k]); }
   g.userData.baseP = g.attributes.position; g.userData.penP = new THREE.BufferAttribute(P, 3);
   const base = g.attributes.normal, N = Float32Array.from(base.array), tmp = new Float32Array(3);
-  for (let it = 0; it < 40; it++) for (const i of area) { tmp.fill(0); for (const j of nb[i]) { tmp[0] += N[j * 3]; tmp[1] += N[j * 3 + 1]; tmp[2] += N[j * 3 + 2]; } const l = Math.hypot(tmp[0], tmp[1], tmp[2]) || 1; for (let k = 0; k < 3; k++) N[i * 3 + k] += w[i] * (tmp[k] / l - N[i * 3 + k]); }
-  for (let i = 0; i < n; i++) { const l = Math.hypot(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]) || 1; N[i * 3] /= l; N[i * 3 + 1] /= l; N[i * 3 + 2] /= l; }
+  for (let it = 0; it < 40; it++) for (const i of area) { tmp.fill(0); for (const j of nb[i]) { tmp[0] += N[j * 3]; tmp[1] += N[j * 3 + 1]; tmp[2] += N[j * 3 + 2]; } const l = hyp3(tmp[0], tmp[1], tmp[2]) || 1; for (let k = 0; k < 3; k++) N[i * 3 + k] += w[i] * (tmp[k] / l - N[i * 3 + k]); }
+  for (let i = 0; i < n; i++) { const l = hyp3(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]) || 1; N[i * 3] /= l; N[i * 3 + 1] /= l; N[i * 3 + 2] /= l; }
   g.userData.baseN = base; g.userData.penN = new THREE.BufferAttribute(N, 3);
 }
 /* a display mannequin's head (head units: height 1, face toward +z): a smooth egg on a plain round neck, carrying the sculpt's own eyes,
@@ -225,7 +225,7 @@ function chinMask(x, y, z) {
 function eggHead(pos, idx) {
   const n = pos.length / 3, { cy, cz } = HEAD_EGG, D = new Float32Array(n * 3), M = new Float32Array(n), K = new Float32Array(n);
   for (let i = 0; i < n; i++) {
-    const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2], dy = y - cy, dz = z - cz, r = Math.hypot(x, dy, dz) || 1;
+    const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2], dy = y - cy, dz = z - cz, r = hyp3(x, dy, dz) || 1;
     const ux = x / r, uy = dy / r, uz = dz / r, t = headRay(ux, uy, uz) - r;
     D[i * 3] = ux * t; D[i * 3 + 1] = uy * t; D[i * 3 + 2] = uz * t;
     M[i] = featureMask(x, y, z);
@@ -258,7 +258,7 @@ function eggHead(pos, idx) {
   for (let it = 0; it < 6; it++) for (const i of slide) {
     avg(pos, i, m);
     const qx = pos[i * 3] + 0.5 * (m[0] - pos[i * 3]), qy = pos[i * 3 + 1] + 0.5 * (m[1] - pos[i * 3 + 1]) - cy, qz = pos[i * 3 + 2] + 0.5 * (m[2] - pos[i * 3 + 2]) - cz;
-    const r = Math.hypot(qx, qy, qz) || 1, ux = qx / r, uy = qy / r, uz = qz / r, R = headRay(ux, uy, uz);
+    const r = hyp3(qx, qy, qz) || 1, ux = qx / r, uy = qy / r, uz = qz / r, R = headRay(ux, uy, uz);
     pos[i * 3] = ux * R; pos[i * 3 + 1] = cy + uy * R; pos[i * 3 + 2] = cz + uz * R;
   }
 }
@@ -435,7 +435,7 @@ function seatSquash(A, P, part) {
   if (!on) return;
   const g = R.legs[part].up.geometry, pa = g.attributes.position, hz = P.legs[part].hip.z, edge = hz + (A.seatEdge ?? A.thigh), rr = 0.06, rs = A.seatRound; let hit = false; // rr: a soft roll-off, wide enough that the thigh's rings either side of the edge stay over it
   for (let i = 0; i < pa.count; i++) { // over the seat: on its top; just past its edge (straight, or round on a stool): rolling off it
-    v.fromBufferAttribute(pa, i); const out = rs ? Math.hypot(v.x - P.pelvis.x, v.z - hz - rs.zc) - rs.R : v.z - edge; if (out > rr) continue;
+    v.fromBufferAttribute(pa, i); const out = rs ? hyp3(v.x - P.pelvis.x, v.z - hz - rs.zc) - rs.R : v.z - edge; if (out > rr) continue;
     const top = yAt(v.z) - (out > 0 ? rr - Math.sqrt(Math.max(0, rr * rr - out * out)) : 0); if (v.y < top) { pa.setY(i, top); hit = true; }
   }
   if (hit) { pa.needsUpdate = true; g.computeVertexNormals(); }

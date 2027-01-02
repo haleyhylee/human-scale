@@ -101,7 +101,7 @@ function duvetU(w, l, top, drop, th, zf, amp = 1) {
   seg(44, (t) => [-hw + rc + (w - 2 * rc) * t, zf, 0, 1]); seg(14, (t) => { const a = t * ha; return [hw - rc + Math.sin(a) * rc, zf - rc + Math.cos(a) * rc, Math.sin(a), Math.cos(a), Math.sin(2 * a)]; });
   seg(44, (t) => [hw, zf - rc - ls * t, 1, 0]); P.push([hw, zf - l, 1, 0]);
   let run = 0, m = 0; const nT = 14, nB = 6, nD = 9, zs = zf - Math.min(hw, l * 0.8);
-  P.forEach(([px, pz, nx, nz, co = 0], i) => { if (i) run += Math.hypot(px - P[i - 1][0], pz - P[i - 1][1]); const sz = Math.min(pz, zs);
+  P.forEach(([px, pz, nx, nz, co = 0], i) => { if (i) run += hyp3(px - P[i - 1][0], pz - P[i - 1][1]); const sz = Math.min(pz, zs);
     const wave = (d) => (0.008 * Math.sin(run * 13) + 0.004 * Math.sin(run * 23 + 1) + 0.016 * co) * Math.min(1, d / 0.12) * Math.sqrt(amp) + 0.002;
     const layer = (t, inner) => { const a = []; for (let j = 0; j <= nT; j++) { const k = j / nT, x = px - nx * r, z = pz - nz * r, X = x * k, Z = sz + (z - sz) * k; a.push([X, top + t + (inner ? 0 : 0.008 * amp * bedNoise(X * 1.1, Z * 1.1)), Z]); }
       for (let j = 1; j <= nB; j++) { const b = j / nB * ha, o = -r + Math.sin(b) * (r + t), x = px + nx * o, z = pz + nz * o; a.push([x, top - r + Math.cos(b) * (r + t) + (inner ? 0 : 0.008 * amp * bedNoise(x * 1.1, z * 1.1) * Math.cos(b)), z]); }

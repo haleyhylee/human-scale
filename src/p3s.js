@@ -518,8 +518,8 @@ function flapGeo(outline, O, surfZ, yTop, yBot, gTop, gBot, th, s) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; }
 const hangZ = (side, yTop) => { const memo = new Map(); return (x, y) => { const k = Math.round(x * 5000) + "," + Math.round(y * 5000); if (memo.has(k)) return memo.get(k); let m = 0; for (let yy = yTop; yy >= y; yy -= 0.003) m = Math.max(m, side(x, yy)); m = Math.max(m, side(x, y)); memo.set(k, m); return m; }; }; // the widest the head is from the root down to y
 const sdSmin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; };
-const sdEll = (x, y, z, c, r) => { const px = (x - c.x) / r.x, py = (y - c.y) / r.y, pz = (z - c.z) / r.z, k0 = Math.hypot(px, py, pz), k1 = Math.hypot(px / r.x, py / r.y, pz / r.z); return k1 > 1e-9 ? (k0 * (k0 - 1)) / k1 : -Math.min(r.x, r.y, r.z); };
-const sdCone = (x, y, z, a, b, ra, rb) => { const bx = b.x - a.x, by = b.y - a.y, bz = b.z - a.z, px = x - a.x, py = y - a.y, pz = z - a.z, t = Math.max(0, Math.min(1, (px * bx + py * by + pz * bz) / (bx * bx + by * by + bz * bz))); return Math.hypot(px - bx * t, py - by * t, pz - bz * t) - (ra + (rb - ra) * t); };
+const sdEll = (x, y, z, c, r) => { const px = (x - c.x) / r.x, py = (y - c.y) / r.y, pz = (z - c.z) / r.z, k0 = hyp3(px, py, pz), k1 = hyp3(px / r.x, py / r.y, pz / r.z); return k1 > 1e-9 ? (k0 * (k0 - 1)) / k1 : -Math.min(r.x, r.y, r.z); };
+const sdCone = (x, y, z, a, b, ra, rb) => { const bx = b.x - a.x, by = b.y - a.y, bz = b.z - a.z, px = x - a.x, py = y - a.y, pz = z - a.z, t = Math.max(0, Math.min(1, (px * bx + py * by + pz * bz) / (bx * bx + by * by + bz * bz))); return hyp3(px - bx * t, py - by * t, pz - bz * t) - (ra + (rb - ra) * t); };
 /* a boxing glove made to this person's fist, in the hand's own frame (origin at the wrist, y to the knuckles, x out of the palm, z across): the padded mitt round the closed fingers, the thumb sewn to its side, the cuff up the wrist with its strap; mirror for the left hand */
 function bgloveGeom(W, D, H, mirror) {
   const HD = S.A ? S.A.hd : null, V = V3, tz = mirror ? -1 : 1;
@@ -618,7 +618,7 @@ function mittGeom(W, D, H) {
   const pk = new V(HD.palmT / 2 + pad + 0.055, L * 1.05, -0.01), pkr = 0.062;
   const parts = (x, y, z) => { let f = 1e9, t = 1e9; for (const [a, b, ra, rb] of fs) f = sdSmin(f, sdCone(x, y, z, a, b, ra, rb), pad * 1.5); /* the four stalls run together into one broad paddle, a shallow groove between */ for (const [a, b, ra, rb] of th) t = sdSmin(t, sdCone(x, y, z, a, b, ra, rb), pad * 0.7);
     const hand = sdSmin(sdSmin(f, sdEll(x, y, z, palmC, palmR), pad * 2), Math.max(sdCone(x, y, z, c0, c1, cr, cr * 1.04), c0.y - y), pad * 1.5), w = sdEll(x, y, z, webC, webR);
-    return { body: sdSmin(hand, t, pad * 0.35), web: w, pocket: pkr - Math.hypot(x - pk.x, y - pk.y, z - pk.z), f, t }; };
+    return { body: sdSmin(hand, t, pad * 0.35), web: w, pocket: pkr - hyp3(x - pk.x, y - pk.y, z - pk.z), f, t }; };
   const sdf = (x, y, z) => { const q = parts(x, y, z); return Math.max(Math.min(q.body, q.web), q.pocket); };
   const base = new THREE.Color(mats.foam.color), lace = base.clone().multiplyScalar(0.42), webc = base.clone().multiplyScalar(0.8), oc = new THREE.Color();
   const col = (x, y, z) => { const q = parts(x, y, z); oc.copy(base);
@@ -717,7 +717,7 @@ function retrieverGeo(group, W, D, H) {
   const lerpT = (A, x) => { if (x <= WX[0]) return A[0]; for (let i = 1; i < WX.length; i++) if (x <= WX[i]) { const t = (x - WX[i - 1]) / (WX[i] - WX[i - 1]); return A[i - 1] + (A[i] - A[i - 1]) * t; } return A[A.length - 1]; };
   const prof = (A, x) => { const f = clamp((x - xa) / dx, 0, N - 1), i = Math.min(N - 2, Math.floor(f)), t = f - i; return A[i] + (A[i + 1] - A[i]) * t; };
   const xb = xa + dx * (N - 1);
-  const trunk = (x, y, z) => { const xc = clamp(x, xa, xb), yt = prof(TOP, xc), yb = prof(BOT, xc), h = Math.max(0.004, (yt - yb) / 2), yc = (yt + yb) / 2, t = clamp((y - yb) / (yt - yb), 0, 1), s3 = t * t * (3 - 2 * t), w = lerpT(WB, xc) + (lerpT(WT, xc) - lerpT(WB, xc)) * s3, u = (y - yc) / h, d = (Math.hypot(u, z / w) - 1) * Math.min(h, w); const ox = x < xa ? xa - x : x > xb ? x - xb : 0; return ox ? Math.hypot(Math.max(d, 0), ox) : d; };
+  const trunk = (x, y, z) => { const xc = clamp(x, xa, xb), yt = prof(TOP, xc), yb = prof(BOT, xc), h = Math.max(0.004, (yt - yb) / 2), yc = (yt + yb) / 2, t = clamp((y - yb) / (yt - yb), 0, 1), s3 = t * t * (3 - 2 * t), w = lerpT(WB, xc) + (lerpT(WT, xc) - lerpT(WB, xc)) * s3, u = (y - yc) / h, d = (hyp3(u, z / w) - 1) * Math.min(h, w); const ox = x < xa ? xa - x : x > xb ? x - xb : 0; return ox ? hyp3(Math.max(d, 0), ox) : d; };
   const legs = [];
   for (const s of [-1, 1]) {
     legs.push({ thigh: [P(334, 318, s * 0.074), new V(0.055, 0.085, 0.045)], segs: [[P(330, 262, s * 0.07), P(343, 372, s * 0.077), 0.058, 0.031], [P(343, 372, s * 0.077), P(347, 420, s * 0.078), 0.031, 0.024], [P(347, 420, s * 0.078), P(351, 444, s * 0.078), 0.024, 0.022]], paw: P(358, 453, s * 0.078), k: 0.06 }); // a front leg: the shoulder and upper arm widening into the chest like the thigh behind, then a straight forearm with no knob at the elbow, the pastern
@@ -749,7 +749,7 @@ function retrieverGeo(group, W, D, H) {
       for (const hh of [0.012, 0.035]) ao += clamp((hh - sdf(x + n.x * hh, y + n.y * hh, z + n.z * hh)) / hh, 0, 1); out.multiplyScalar(clamp(1 - ao * 0.25, 0.6, 1)); }
     return out.getHex(); };
   const L0 = (511 - 43) * S0, H0 = (463 - 97) * S0, D0 = 0.24, X0 = ((511 + 43) / 2 - 300) * S0;
-  const g = sdfMesh(sdf, col, new V(-0.56, -0.003, -0.15), new V(0.5, 0.8, 0.15), 0.005);
+  const g = (retrieverGeo.skin || (retrieverGeo.skin = sdfMesh(sdf, col, new V(-0.56, -0.003, -0.15), new V(0.5, 0.8, 0.15), 0.005))).clone(); // worked out once: a new size only stretches it
   const fit = (geo) => geo.translate(-X0, 0, 0).scale(W / L0, H / H0, D / D0).translate(0, 0, cz);
   own(fit(g), new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.8, sheen: 0.5, sheenRoughness: 0.6, sheenColor: new THREE.Color(0xf0d39a).multiplyScalar(0.4), side: THREE.DoubleSide }));
   { const side = (x, y) => { let z = 0; if (trunk(x, y, 0) >= 0) return 0; while (z < 0.2 && trunk(x, y, z) < 0) z += 0.0005; return z; }; // the drop ears: a rounded triangle from a narrow root high on the skull behind the eye, its front edge down the cheek, its tip low and to the back, hanging clear of the face
@@ -759,7 +759,7 @@ function retrieverGeo(group, W, D, H) {
   for (const E of EYES) { const sg = Math.sign(E.z), n = new V(0.25, 0.1, sg).normalize(); // the eyes: dark almonds set in their sockets, only a low dome showing, with a soft sheen rather than a bead
     own(fit(new THREE.SphereGeometry(0.0095, 20, 14).scale(1.15, 0.72, 0.55).lookAt(n).translate(...E.clone().addScaledVector(n, -0.0045).toArray())), iris); }
   { const t = P(508, 151), ng = new THREE.SphereGeometry(0.021, 28, 20).scale(0.8, 0.72, 1), np = ng.attributes.position; // the nose, its nostrils pressed in as two commas on its front, not stuck on
-    for (let k = 0; k < np.count; k++) { const x = np.getX(k), y = np.getY(k), z = np.getZ(k); for (const s of [-1, 1]) { const d = Math.hypot((y + 0.002) / 0.0042, (z - s * 0.0075) / 0.0034); if (x > 0.008 && d < 1) np.setX(k, x - 0.0035 * (1 - d * d)); } } ng.computeVertexNormals(); own(fit(ng.translate(t.x - 0.006, t.y, 0)), black); }
+    for (let k = 0; k < np.count; k++) { const x = np.getX(k), y = np.getY(k), z = np.getZ(k); for (const s of [-1, 1]) { const d = hyp3((y + 0.002) / 0.0042, (z - s * 0.0075) / 0.0034); if (x > 0.008 && d < 1) np.setX(k, x - 0.0035 * (1 - d * d)); } } ng.computeVertexNormals(); own(fit(ng.translate(t.x - 0.006, t.y, 0)), black); }
   for (const L of legs) for (const t of [-0.75, -0.25, 0.25, 0.75]) { const q = L.paw.clone().add(new V(0.043 - 0.008 * Math.abs(t), 0.002, t * 0.025)); own(fit(new THREE.ConeGeometry(0.004, 0.012, 6).rotateZ(-1.9).translate(...q.toArray())), black); } // the claws
   if (dv('harness') === 'on') { /* the harness: a strap round the ribcage behind the elbows and one round the neck, each laid on the coat, joined along the back, the leash ring on top */
     const ring = (c, u, v) => { const pts = []; for (let i = 0; i < 40; i++) { const a = (i / 40) * Math.PI * 2, d = u.clone().multiplyScalar(Math.cos(a)).addScaledVector(v, Math.sin(a)); let r = 0.01; while (r < 0.4 && sdf(c.x + d.x * r, c.y + d.y * r, c.z + d.z * r) < 0) r += 0.002; pts.push(c.clone().addScaledVector(d, r + 0.005)); } return pts; };
@@ -781,7 +781,7 @@ function animalGeo(group, W, D, H) {
   const hx = longHead ? W / 2 - HL * Hd.x - hr * (horse ? 0.6 : 0.75) : W / 2 - hr * (A.sl + 1) * 0.95, hy = H - hr * (A.ear === 'prick' || cat || horse ? 1.6 : 1.1), sl = A.sl * hr, mz = hr * (horse ? 0.55 : pig ? 0.6 : 0.5);
   const HP = new V(hx - hr * 0.1, hy - hr * 0.1, 0), HT = HP.clone().addScaledVector(Hd, HL), prof = horse ? { h: [[0, 0.95], [0.25, 0.85], [0.55, 0.56], [0.8, 0.47], [1, 0.5]], w: [[0, 0.62], [0.3, 0.64], [0.6, 0.4], [0.85, 0.38], [1, 0.44]], c: 0.25 } : { h: [[0, 0.9], [0.3, 0.85], [0.6, 0.7], [0.85, 0.62], [1, 0.62]], w: [[0, 0.8], [0.3, 0.88], [0.6, 0.62], [0.85, 0.62], [1, 0.72]], c: 0.15 };
   const pl = (tab, t) => { for (let i = 1; i < tab.length; i++) if (t <= tab[i][0]) { const [t0, v0] = tab[i - 1], [t1, v1] = tab[i], u = (t - t0) / (t1 - t0); return v0 + (v1 - v0) * u * u * (3 - 2 * u); } return tab[tab.length - 1][1]; };
-  const headSweep = (x, y, z) => { const px = x - HP.x, py = y - HP.y, tr = (px * Hd.x + py * Hd.y) / HL, t = clamp(tr, 0, 1), h = pl(prof.h, t) * hr, w = pl(prof.w, t) * hr, cn = -prof.c * hr * Math.max(0, 1 - t / 0.5), a = px * Hn.x + py * Hn.y - cn; return Math.max((Math.hypot(a / h, z / w) - 1) * Math.min(h, w), (Math.abs(tr - 0.5) - 0.5) * HL); }; // the section deep at the jowl, broad at the forehead, slim down the face, the muzzle flaring a little
+  const headSweep = (x, y, z) => { const px = x - HP.x, py = y - HP.y, tr = (px * Hd.x + py * Hd.y) / HL, t = clamp(tr, 0, 1), h = pl(prof.h, t) * hr, w = pl(prof.w, t) * hr, cn = -prof.c * hr * Math.max(0, 1 - t / 0.5), a = px * Hn.x + py * Hn.y - cn; return Math.max((hyp3(a / h, z / w) - 1) * Math.min(h, w), (Math.abs(tr - 0.5) - 0.5) * HL); }; // the section deep at the jowl, broad at the forehead, slim down the face, the muzzle flaring a little
   const hEnd = pl(prof.h, 1) * hr, wEnd = pl(prof.w, 1) * hr, muzC = HT.clone().addScaledVector(Hd, -hEnd * 0.45);
   const tipX = longHead ? HT.x + Hd.x * hEnd * 0.4 - mz * 0.5 : hx + hr * 0.4 + sl + mz * 0.6, tipY = longHead ? HT.y + Hd.y * hEnd * 0.4 : hy - hr * 0.3, nr = Math.max(hr * 0.62, (A.neck || 0.1) * H * 0.16);
   const fx = bx + bL * 0.3, rx = bx - bL * 0.3, lz = bz * 0.52, pawY = hoof ? lr * 1.4 : lr * 0.7, infl = (fl - 1) * bH * 0.12;
@@ -846,7 +846,7 @@ function animalGeo(group, W, D, H) {
     if (A.snout) own(new THREE.CylinderGeometry(mz * 0.85, mz * 0.85, mz * 0.25, 22).rotateZ(Math.PI / 2).translate(...at(t).toArray()), new THREE.MeshStandardMaterial({ color: A.snout, roughness: 0.6 })); // a pig's snout disc
     else if (horse) for (const s of [-1, 1]) { const q = proj(HT.clone().addScaledVector(Hd, -hEnd * 0.2).addScaledVector(Hn, hEnd * 0.35).add(new V(0, 0, s * wEnd * 0.7))), qn = nrm(q); own(new THREE.SphereGeometry(mz * 0.16, 12, 8).scale(1, 1.6, 0.4).lookAt(qn).translate(...at(q.addScaledVector(qn, -mz * 0.05)).toArray()), new THREE.MeshStandardMaterial({ color: 0x1a1210, roughness: 0.6 })); } // a horse's nostrils, on the sides of the muzzle
     else { const cow = A.ear === 'cow', nr = mz * (cow ? 0.5 : cat ? 0.3 : 0.36), ng = new THREE.SphereGeometry(nr, 28, 20).scale(cat ? 0.5 : 0.62, cat ? 0.6 : 0.72, cat ? 0.85 : 1.05), np = ng.attributes.position; // the nose sunk half into the muzzle, its front flattened, the nostrils pressed in as two commas
-      for (let k = 0; k < np.count; k++) { let x = np.getX(k); const y = np.getY(k), z = np.getZ(k); if (x > nr * 0.35) x = nr * 0.35 + (x - nr * 0.35) * 0.55; if (!cat) for (const sg of [-1, 1]) { const d = Math.hypot((y + nr * 0.08) / (nr * 0.22), (z - sg * nr * 0.38) / (nr * 0.17)); if (x > nr * 0.2 && d < 1) x -= nr * 0.16 * (1 - d * d); } np.setX(k, x); } ng.computeVertexNormals();
+      for (let k = 0; k < np.count; k++) { let x = np.getX(k); const y = np.getY(k), z = np.getZ(k); if (x > nr * 0.35) x = nr * 0.35 + (x - nr * 0.35) * 0.55; if (!cat) for (const sg of [-1, 1]) { const d = hyp3((y + nr * 0.08) / (nr * 0.22), (z - sg * nr * 0.38) / (nr * 0.17)); if (x > nr * 0.2 && d < 1) x -= nr * 0.16 * (1 - d * d); } np.setX(k, x); } ng.computeVertexNormals();
       own(ng.translate(...at(t.addScaledVector(n, -mz * 0.02)).toArray()), A.ear === 'cow' ? new THREE.MeshStandardMaterial({ color: 0xd9a6a0, roughness: 0.5 }) : cat && !A.eye ? new THREE.MeshStandardMaterial({ color: 0xc98a86, roughness: 0.45 }) : black); }
     if (cat) for (const s of [-1, 1]) for (const k of [-1, 0, 1]) { const w0 = proj(new V(tipX + mz * 0.2, tipY - mz * 0.25, s * mz * 0.5)), w1 = w0.clone().add(new V(hr * 0.35, k * hr * 0.12 + hr * 0.05, s * hr * 0.75)); own(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(at(w0), at(w0.clone().lerp(w1, 0.5).add(new V(0, hr * 0.05, 0))), at(w1)), 8, Math.max(0.0005, hr * 0.006), 4), new THREE.MeshStandardMaterial({ color: A.eye ? 0x8a8a8a : 0xf6f3ee, roughness: 0.5 })); } } // the nose; a cat's whiskers
   const furOf = (y) => new THREE.MeshStandardMaterial({ color: A.c, roughness: 0.9, side: THREE.DoubleSide });
@@ -1080,7 +1080,7 @@ function driver(own, x, y, z, r, cone = true) {
 }
 function hifiGeo(group, W, D, H) {
   const hn = +dv('hnum') || 1; if (hn > 1 && !hifiGeo.one) { hifiGeo.one = true; try { if (S.place === 'floor') aroundPerson(group, D, (g) => hifiGeo(g, W, D, H), hn, 1.8); else { // on the table (1 m x 0.7 m, its back edge 0.65 m behind the product's front): the pair in the back corners, the other two at the side edges toward the front, each wholly on the top and turned toward the listener
-    const r = Math.hypot(W, D) / 2 + 0.01, hx = 0.5 - r, zb = -0.65 + r, zf = -0.05 - r, pts = hn === 2 ? [[-hx, zb], [hx, zb]] : [[-hx, zb], [hx, zb], [-hx, Math.max(zb + 2 * r, zf)], [hx, Math.max(zb + 2 * r, zf)]];
+    const r = hyp3(W, D) / 2 + 0.01, hx = 0.5 - r, zb = -0.65 + r, zf = -0.05 - r, pts = hn === 2 ? [[-hx, zb], [hx, zb]] : [[-hx, zb], [hx, zb], [-hx, Math.max(zb + 2 * r, zf)], [hx, Math.max(zb + 2 * r, zf)]];
     for (const [x, z] of pts) { const c = new THREE.Group(), g0 = new THREE.Group(); hifiGeo(g0, W, D, H); g0.position.z = D / 2; c.add(g0); c.position.set(x, 0, z); c.rotation.y = Math.atan2(-x, 0.45 - z); group.add(c); } } } finally { hifiGeo.one = false; } return; } // a stereo pair or four for surround, round the listener on the diagonals
   const own = meshIn(group), st = S.style || 'book', cz = -D / 2, dk = darkM();
   if (st === 'book' || st === 'tower') {
@@ -1324,7 +1324,7 @@ function tapegunGeo(group, W, D, H) {
   own(ax(new THREE.CylinderGeometry(R * 0.6, R * 0.6, tw - 0.002, 40)).translate(0, yc, zc), dk); // the hub inside the core
   own(ax(new THREE.CylinderGeometry(R * 0.52, R * 0.52, 0.004, 40)).translate(px, yc, zc), mats.foam); // the hub's plate
   own(ax(new THREE.CylinderGeometry(0.011, 0.013, 0.008, 24)).translate(px - 0.006, yc, zc), dk); own(new RoundedBoxGeometry(0.006, 0.032, 0.01, 2, 0.0025).translate(px - 0.008, yc, zc), dk); // the tension knob with its wing
-  const bar = (y0, z0, y1, z1, w) => { const l = Math.hypot(y1 - y0, z1 - z0); own(new RoundedBoxGeometry(0.005, l + w, w, 2, 0.002).rotateX(Math.atan2(z1 - z0, y1 - y0)).translate(px, (y0 + y1) / 2, (z0 + z1) / 2), mats.foam); }; // a flat arm of the side plate
+  const bar = (y0, z0, y1, z1, w) => { const l = hyp3(y1 - y0, z1 - z0); own(new RoundedBoxGeometry(0.005, l + w, w, 2, 0.002).rotateX(Math.atan2(z1 - z0, y1 - y0)).translate(px, (y0 + y1) / 2, (z0 + z1) / 2), mats.foam); }; // a flat arm of the side plate
   const ry = L.hh + 0.01, rz = -0.018; // the roller's centre
   bar(yc, zc, L.hh + 0.005, zc, 0.024); bar(yc, zc, ry, rz, 0.02); // the side plate: down from the hub to the body, and forward to the roller
   own(new RoundedBoxGeometry(tw + 0.016, 0.018, Math.abs(L.hz) + 0.02 + rz, 3, 0.006).translate(0, L.hh - 0.004, (L.hz - 0.02 + rz) / 2 - 0.004), mats.foam); // the body over the grip, out to the front
@@ -1335,7 +1335,7 @@ function tapegunGeo(group, W, D, H) {
   const bl = new THREE.Shape(), bw = tw + 0.008; bl.moveTo(-bw / 2, 0.012); bl.lineTo(bw / 2, 0.012); bl.lineTo(bw / 2, 0); const nT = 16; for (let i = nT; i >= 0; i--) bl.lineTo(-bw / 2 + (i / nT) * bw, i % 2 ? -0.003 : 0); bl.lineTo(-bw / 2, 0.012);
   own(new THREE.ExtrudeGeometry(bl, { depth: 0.0008, bevelEnabled: false }).rotateX(-0.5).translate(0, ry - 0.022, -0.006), steel); // the toothed blade, under the roller at the front
   // the tape running from the roll's front to the roller, and its end hanging over the blade
-  const strip = (y0, z0, y1, z1) => { const l = Math.hypot(y1 - y0, z1 - z0), g = new THREE.PlaneGeometry(tw, l).rotateX(Math.atan2(z1 - z0, y1 - y0)); own(g.translate(0, (y0 + y1) / 2, (z0 + z1) / 2), new THREE.MeshStandardMaterial({ color: 0xc89a56, roughness: 0.35, transparent: true, opacity: 0.8, side: THREE.DoubleSide })); };
+  const strip = (y0, z0, y1, z1) => { const l = hyp3(y1 - y0, z1 - z0), g = new THREE.PlaneGeometry(tw, l).rotateX(Math.atan2(z1 - z0, y1 - y0)); own(g.translate(0, (y0 + y1) / 2, (z0 + z1) / 2), new THREE.MeshStandardMaterial({ color: 0xc89a56, roughness: 0.35, transparent: true, opacity: 0.8, side: THREE.DoubleSide })); };
   strip(yc - R * 0.2, zc + R * 0.98, ry + 0.004, rz + 0.0115); strip(ry, rz + 0.0112, ry - 0.026, -0.002);
 }
 /* an instant-noodle cup: a tapered paper cup with a rolled rim, white inside, a printed band near the top; a foil-paper lid sealed on the rim with

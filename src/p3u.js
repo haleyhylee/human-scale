@@ -818,7 +818,7 @@ const heldBack = (D) => (S.source === 'box' && S.look === 'tool' && S.style === 
 function glueGunGeo(group, W, D, H) {
   const own = meshIn(group), col = mats.foam, rub = new THREE.MeshStandardMaterial({ color: 0x1f2022, roughness: 0.8 }), cream = new THREE.MeshPhysicalMaterial({ color: 0xf1e6c8, roughness: 0.45, clearcoat: 0.2 }), alu = new THREE.MeshStandardMaterial({ color: 0xc3c6c9, roughness: 0.3, metalness: 0.75 }), wax = new THREE.MeshPhysicalMaterial({ color: 0xf4f6f5, roughness: 0.25, transparent: true, opacity: 0.82, clearcoat: 0.6 });
   const Z = (u) => -D * u, Y = (v) => H * v, bw = W * 0.96, ax = Y(0.845);
-  const round = (pts, r) => { const o = [], n = pts.length; for (let i = 0; i < n; i++) { const p = pts[i], a = pts[(i + n - 1) % n], b = pts[(i + 1) % n], la = Math.hypot(a[0] - p[0], a[1] - p[1]), lb = Math.hypot(b[0] - p[0], b[1] - p[1]), q = Math.min(p[2] ?? r, la * 0.48, lb * 0.48), s = [p[0] + (a[0] - p[0]) / la * q, p[1] + (a[1] - p[1]) / la * q], e = [p[0] + (b[0] - p[0]) / lb * q, p[1] + (b[1] - p[1]) / lb * q]; for (let k = 0; k <= 8; k++) { const t = k / 8, w = 1 - t; o.push([w * w * s[0] + 2 * w * t * p[0] + t * t * e[0], w * w * s[1] + 2 * w * t * p[1] + t * t * e[1]]); } } return o; };
+  const round = (pts, r) => { const o = [], n = pts.length; for (let i = 0; i < n; i++) { const p = pts[i], a = pts[(i + n - 1) % n], b = pts[(i + 1) % n], la = hyp3(a[0] - p[0], a[1] - p[1]), lb = hyp3(b[0] - p[0], b[1] - p[1]), q = Math.min(p[2] ?? r, la * 0.48, lb * 0.48), s = [p[0] + (a[0] - p[0]) / la * q, p[1] + (a[1] - p[1]) / la * q], e = [p[0] + (b[0] - p[0]) / lb * q, p[1] + (b[1] - p[1]) / lb * q]; for (let k = 0; k <= 8; k++) { const t = k / 8, w = 1 - t; o.push([w * w * s[0] + 2 * w * t * p[0] + t * t * e[0], w * w * s[1] + 2 * w * t * p[1] + t * t * e[1]]); } } return o; };
   const P = (l) => l.map(([u, v, r]) => [Z(u), Y(v), r]), side = (pts, w, bev, holes = []) => { const path = (T, l) => { const s = new T(); l.forEach(([z, y], i) => (i ? s.lineTo(z, y) : s.moveTo(z, y))); s.closePath(); return s; }, s = path(THREE.Shape, pts); for (const h of holes) s.holes.push(path(THREE.Path, h)); return new THREE.ExtrudeGeometry(s, { depth: w - bev * 2, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelOffset: -bev, bevelSegments: 6 }).translate(0, 0, -(w - bev * 2) / 2).rotateY(-Math.PI / 2); }; // an outline in (z, y) made solid, w wide along x
   own(side(round(P([[0.115, 0.79, 0.008], [0.17, 0.715, 0.008], [0.52, 0.69, 0.012], [0.585, 0.56, 0.03], [0.62, 0.3, 0.03], [0.665, 0.0, 0.009], [0.89, 0.0, 0.012], [0.925, 0.06, 0.01], [0.868, 0.32, 0.03], [0.872, 0.56, 0.02], [0.965, 0.7, 0.012], [0.965, 0.985, 0.008], [0.86, 1, 0.012], [0.3, 0.985, 0.02], [0.16, 0.965, 0.01], [0.115, 0.9, 0.008]]), 0.004), bw, bw * 0.24, [round(P([[0.645, 0.775], [0.85, 0.775], [0.85, 0.93], [0.645, 0.93]]), 0.003).reverse()]), col); // body and grip in one, the window cut through
   const wx = bw / 2;
@@ -877,7 +877,7 @@ function toolGeo(group, W, D, H) {
   if (st === 'saw') { own(new RoundedBoxGeometry(L.hd, hl, L.hw * 0.8, 3, 0.008).translate(0, hl / 2, cz), grip); // the grip bar in the fist
     own(new RoundedBoxGeometry(0.09, 0.024, L.hw * 0.8, 3, 0.008).translate(0.028, hl + 0.012, cz), grip); // the bridge over the fist into the blade
     own(new THREE.SphereGeometry(0.014, 16, 10).scale(1.3, 0.8, 0.9).translate(0.006, -0.002, cz), grip); // the heel knob under the little finger
-    const b = new THREE.Shape(), y0 = hl + 0.015, xa = W - 0.072, xb = 0.02, ln = Math.hypot(xa - xb, H - y0), nt = Math.max(20, Math.round(ln / 0.0045)), ux = (xb - xa) / ln, uy = (H - y0) / ln, nx = uy, ny = -ux; // the blade tapering to its tip, the back straight on −x
+    const b = new THREE.Shape(), y0 = hl + 0.015, xa = W - 0.072, xb = 0.02, ln = hyp3(xa - xb, H - y0), nt = Math.max(20, Math.round(ln / 0.0045)), ux = (xb - xa) / ln, uy = (H - y0) / ln, nx = uy, ny = -ux; // the blade tapering to its tip, the back straight on −x
     b.moveTo(-0.012, y0); b.lineTo(xa, y0); for (let i = 0; i < nt; i++) { const t1 = ((i + 0.62) / nt) * ln; b.lineTo(xa + ux * t1 + nx * 0.0032, y0 + uy * t1 + ny * 0.0032); b.lineTo(xa + ux * ((i + 1) / nt) * ln, y0 + uy * ((i + 1) / nt) * ln); } b.lineTo(-0.012, H); b.closePath(); // the toothed edge on +x: a 4.5 mm pitch (about 6 TPI), raked teeth 3 mm deep
     own(new THREE.ExtrudeGeometry(b, { depth: 0.0009, bevelEnabled: false, curveSegments: 4 }).translate(0, 0, cz - 0.00045), steel);
     { const tb = new THREE.Shape(); tb.moveTo(xa - 0.004, y0); for (let i = 0; i <= 8; i++) { const t = (i / 8) * ln; tb.lineTo(xa + ux * t - nx * 0.006, y0 + uy * t - ny * 0.006); } tb.lineTo(xb - nx * 0.0005, H - 0.0005); for (let i = 8; i >= 0; i--) { const t = (i / 8) * ln; tb.lineTo(xa + ux * t - nx * 0.0005, y0 + uy * t - ny * 0.0005); } tb.closePath();
@@ -955,7 +955,7 @@ function sevenSeg(x, str, x0, y0, dh, col, ghost) { // draws str (digits and ':'
   for (const ch of str) {
     if (ch === ':') { x.fillStyle = col; for (const fy of [0.32, 0.68]) { x.beginPath(); x.arc(cx + th * 0.6 - sl * (fy - 0.5) * 2, y0 + fy * dh, th * 0.55, 0, Math.PI * 2); x.fill(); } cx += th * 2.4; continue; }
     for (const [k, [ax, ay, bx, by]] of Object.entries(segs)) { const lit = on[ch] && on[ch].includes(k); x.strokeStyle = lit ? col : ghost; const g = th * 0.42, P = (u, v) => [cx + u * dw - sl * (v - 0.5) * 2, y0 + v * dh];
-      const [x1, y1] = P(ax, ay), [x2, y2] = P(bx, by), L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L; x.beginPath(); x.moveTo(x1 + ux * g, y1 + uy * g); x.lineTo(x2 - ux * g, y2 - uy * g); x.stroke(); }
+      const [x1, y1] = P(ax, ay), [x2, y2] = P(bx, by), L = hyp3(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L; x.beginPath(); x.moveTo(x1 + ux * g, y1 + uy * g); x.lineTo(x2 - ux * g, y2 - uy * g); x.stroke(); }
     cx += dw + th * 2.2;
   }
 }
@@ -1436,7 +1436,7 @@ Object.assign(NEWGEO, { ball: sportBallGeo, bowlane: bowlaneGeo });
 const fieldMat = (c, off) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: off, polygonOffsetUnits: off });
 const withWhite = (f) => { const keep = mats.foam; mats.foam = new THREE.MeshStandardMaterial({ color: 0xf4f4f2, roughness: 0.45 }); try { f(); } finally { mats.foam = keep; } }; // goals and posts drawn white whatever the product color
 function fieldLines(own, y, off) { const white = new THREE.MeshBasicMaterial({ color: 0xffffff, polygonOffset: true, polygonOffsetFactor: off, polygonOffsetUnits: off }), w = 0.1;
-  return { L: (x0, z0, x1, z1) => { const l = Math.hypot(x1 - x0, z1 - z0); own(new THREE.PlaneGeometry(w, l).rotateX(-Math.PI / 2).rotateY(Math.atan2(x1 - x0, z1 - z0)).translate((x0 + x1) / 2, y, (z0 + z1) / 2), white); },
+  return { L: (x0, z0, x1, z1) => { const l = hyp3(x1 - x0, z1 - z0); own(new THREE.PlaneGeometry(w, l).rotateX(-Math.PI / 2).rotateY(Math.atan2(x1 - x0, z1 - z0)).translate((x0 + x1) / 2, y, (z0 + z1) / 2), white); },
     arc: (x, z, r, a0, a1) => own(new THREE.RingGeometry(r - w / 2, r + w / 2, 72, 1, a0, a1 - a0).rotateX(-Math.PI / 2).translate(x, y, z), white),
     dot: (x, z, r) => own(new THREE.CircleGeometry(r, 24).rotateX(-Math.PI / 2).translate(x, y, z), white) }; }
 function pitchGeo(group, W, D, H) { // a football pitch (105 x 68 m): mown stripes, the markings, a goal at each end, the ball on the centre spot
@@ -1826,8 +1826,8 @@ function pethouseGeo(group, W, D, H) {
   const soft = (sdf, col, lo, hi) => { const g = sdfMesh(sdf, col, lo, hi, Math.max(W, D, H) / (st === "dome" ? 140 : 100)); g.translate(0, 0, cz); own(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: Math.max(0.6, mats.foam.roughness ?? 0.95), metalness: Math.min(0.2, mats.foam.metalness ?? 0), map: mats.foam.map || null, normalMap: mats.foam.normalMap || null })); }; // the fabric follows the picked material's texture and sheen
   if (st === 'round') {
     const R = Math.min(W, D) / 2, rb = Math.min(H * 0.5, R * 0.3), Rm = R - rb, ph = Math.min(0.06, H * 0.35);
-    const sdf = (x, y, z) => { const rr = Math.hypot(x, z), bol = Math.hypot(rr - Rm, (y - rb) * 1.08) - rb, pad = Math.max(rr - Rm, Math.abs(y - ph / 2) - ph / 2) - 0.012; return sdSmin(bol, pad, 0.03); };
-    soft(sdf, (x, y, z) => (Math.hypot(x, z) < Rm - rb * 0.25 && y < ph + 0.02 ? cream : main), new V(-R - 0.02, -0.004, -R - 0.02), new V(R + 0.02, H + 0.02, R + 0.02));
+    const sdf = (x, y, z) => { const rr = hyp3(x, z), bol = hyp3(rr - Rm, (y - rb) * 1.08) - rb, pad = Math.max(rr - Rm, Math.abs(y - ph / 2) - ph / 2) - 0.012; return sdSmin(bol, pad, 0.03); };
+    soft(sdf, (x, y, z) => (hyp3(x, z) < Rm - rb * 0.25 && y < ph + 0.02 ? cream : main), new V(-R - 0.02, -0.004, -R - 0.02), new V(R + 0.02, H + 0.02, R + 0.02));
     group.userData.petSpot = new V(0, ph, cz); return;
   }
   if (st === 'rect') {
@@ -1845,12 +1845,12 @@ function pethouseGeo(group, W, D, H) {
   if (st === 'dome') {
     const R = Math.min(W, D) / 2, t = Math.max(0.025, R * 0.12), Hd = H, rd = Math.min(R * 0.42, H * 0.3), yd = rd + 0.05;
     const sdf = (x, y, z) => {
-      const out = Math.hypot(x / R, (y) / Hd, z / R) - 1, inn = Math.hypot(x / (R - t), y / (Hd - t), z / (R - t)) - 1;
+      const out = hyp3(x / R, (y) / Hd, z / R) - 1, inn = hyp3(x / (R - t), y / (Hd - t), z / (R - t)) - 1;
       let d = Math.max(out * Math.min(R, Hd), -inn * Math.min(R - t, Hd - t)); d = Math.max(d, -y);
-      const door = Math.max(Math.hypot(x, y - yd) - rd, -z); d = Math.max(d, -door + 0.004); // the round door, through the front only
-      const pad = Math.max(Math.hypot(x, z) - (R - t * 0.6), Math.abs(y - 0.025) - 0.025) - 0.006; return Math.min(d, pad);
+      const door = Math.max(hyp3(x, y - yd) - rd, -z); d = Math.max(d, -door + 0.004); // the round door, through the front only
+      const pad = Math.max(hyp3(x, z) - (R - t * 0.6), Math.abs(y - 0.025) - 0.025) - 0.006; return Math.min(d, pad);
     };
-    soft(sdf, (x, y, z) => (y < 0.05 && Math.hypot(x, z) < R - t * 0.9 ? cream : main), new V(-R - 0.02, -0.004, -R - 0.02), new V(R + 0.02, H + 0.02, R + 0.02));
+    soft(sdf, (x, y, z) => (y < 0.05 && hyp3(x, z) < R - t * 0.9 ? cream : main), new V(-R - 0.02, -0.004, -R - 0.02), new V(R + 0.02, H + 0.02, R + 0.02));
     group.userData.petSpot = new V(0, 0.05, cz); return;
   }
   /* the wooden dog house */
@@ -1863,7 +1863,7 @@ function pethouseGeo(group, W, D, H) {
   for (let i = 1; i < 6; i++) for (const sx of [-1, 1]) own(new BoxG(0.002, 0.004, D - 2 * t).translate(sx * (hw + 0.0005), fh + (i * (hwall - fh)) / 6, cz), dark); // the siding lines
   { const dw = W * 0.21, dh = (hwall - fh) * 0.82, trim = new THREE.Shape(); trim.moveTo(-dw - 0.025, fh); trim.lineTo(dw + 0.025, fh); trim.lineTo(dw + 0.025, fh + dh - dw); trim.absarc(0, fh + dh - dw, dw + 0.025, 0, Math.PI, false); trim.closePath();
     const h = new THREE.Path(); h.moveTo(-dw, fh); h.lineTo(dw, fh); h.lineTo(dw, fh + dh - dw); h.absarc(0, fh + dh - dw, dw, 0, Math.PI, false); h.closePath(); trim.holes.push(h); own(new THREE.ExtrudeGeometry(trim, { depth: 0.008, bevelEnabled: false, curveSegments: 24 }), dark); } // the door's trim
-  const dx = hw + ov, dy = slope * dx, L = Math.hypot(dx, dy), a = Math.atan2(dy, dx), rt = 0.024;
+  const dx = hw + ov, dy = slope * dx, L = hyp3(dx, dy), a = Math.atan2(dy, dx), rt = 0.024;
   for (const sx of [-1, 1]) { const g = new RoundedBoxGeometry(L + 0.01, rt, D + ov * 2, 2, 0.006); g.translate(sx * L / 2, rt / 2, 0); g.rotateZ(-sx * a); g.translate(0, ya + 0.004, cz); own(g, mats.foam); } // the roof's two slopes, overhanging
   own(new THREE.CylinderGeometry(0.018, 0.018, D + ov * 2 + 0.01, 16).rotateX(Math.PI / 2).translate(0, ya + rt + 0.004, cz), dark); // the ridge cap
   { const pad = new RoundedBoxGeometry(W - 2 * t - 0.02, 0.03, D - 2 * t - 0.02, 2, 0.012); pad.translate(0, fh + 0.015, cz); own(pad, new THREE.MeshStandardMaterial({ color: cream, roughness: 0.95 })); } // a cushion inside
@@ -2041,7 +2041,7 @@ function bpmHGeo(group, W, D, H) {
   own(new THREE.CircleGeometry(rh, 40).translate(0, ty, f1 + 0.004), new THREE.MeshStandardMaterial({ color: 0x23272e, roughness: 1 })); // its dark far end
   own(new THREE.TorusGeometry(rh + 0.008, 0.01, 12, 48).translate(0, ty, f0 + 0.004), white); own(new THREE.RingGeometry(rh + 0.016, ro + 0.02, 48).translate(0, ty, f0 + 0.0065), white); // the soft white mouth and its trim
   own(new RoundedBoxGeometry(W * 0.5, 0.025, 0.1, 3, 0.01).translate(0, 0.0125, f0 + 0.05), new THREE.MeshStandardMaterial({ color: 0x4a4d52, roughness: 0.9 })); // the elbow rest before it
-  const sx0 = f1, sy0 = fH, sx1 = -D + 0.07, sl = Math.atan2(H - fH, sx0 - sx1), pan = new THREE.Group(); pan.position.set(0, (sy0 + H) / 2, (sx0 + sx1) / 2).addScaledVector(new V3(0, Math.cos(sl), Math.sin(sl)), 0.021); pan.rotation.x = sl; group.add(pan); const op = meshIn(pan), pl = Math.hypot(H - fH, sx0 - sx1);
+  const sx0 = f1, sy0 = fH, sx1 = -D + 0.07, sl = Math.atan2(H - fH, sx0 - sx1), pan = new THREE.Group(); pan.position.set(0, (sy0 + H) / 2, (sx0 + sx1) / 2).addScaledVector(new V3(0, Math.cos(sl), Math.sin(sl)), 0.021); pan.rotation.x = sl; group.add(pan); const op = meshIn(pan), pl = hyp3(H - fH, sx0 - sx1);
   op(new RoundedBoxGeometry(W * 0.86, 0.004, pl * 0.86, 2, 0.002), dark); // the panel
   const lcd = texOnce('bpmHLcd', 256, 128, (x, w, h) => { x.fillStyle = '#c7d6c9'; x.fillRect(0, 0, w, h); x.fillStyle = '#1f2a22'; x.font = '700 54px sans-serif'; x.textAlign = 'right'; x.fillText('118', 92, 70); x.fillText('76', 172, 70); x.fillText('68', 244, 70); x.font = '600 20px sans-serif'; x.fillText('SYS', 92, 104); x.fillText('DIA', 172, 104); x.fillText('PUL', 244, 104); });
   op(new THREE.PlaneGeometry(W * 0.5, pl * 0.5).rotateX(-Math.PI / 2).translate(-W * 0.12, 0.0025, -pl * 0.1), new THREE.MeshStandardMaterial({ map: lcd, roughness: 0.3 })); // the readout
@@ -2137,7 +2137,7 @@ function fmaskGeo(group, W, D, H) {
     for (let it = 0; it < 10; it++) { const c = SJ.slice(); for (let j = 0; j <= NV; j++) { const l = c[Math.max(0, j - 1)], r = c[Math.min(NV, j + 1)]; SJ[j] = Math.max(c[j], (l + 2 * c[j] + r) / 4); } }
     for (let j = 0; j <= NV; j++) { const t = clamp(j / NV / 0.4, 0, 1); SJ[j] *= t * t * (3 - 2 * t); } } // the nose wire: the top edge pinched onto the bridge of the nose, the shell easing out from it toward the mouth // a stiff shell: each row stands off the face as a whole (never dented by the lips or the chin), the offsets eased from row to row
   for (let j = 0; j <= NV; j++) for (let i = 0; i <= NU; i++) { let [X, Y, Z, a] = ptAt(i, j, SJ[j]);
-      if (sty === 'kf' || a >= 0.82 || j < NV * 0.4) { let k = 0; while (k < 40 && inside(X, Y, Z - 0.0025)) { const d = Math.hypot(X, Z - zc0) || 1; X += X / d * 0.001; Z += (Z - zc0) / d * 0.001; k++; } } // only its sealed edges rest on the cheeks
+      if (sty === 'kf' || a >= 0.82 || j < NV * 0.4) { let k = 0; while (k < 40 && inside(X, Y, Z - 0.0025)) { const d = hyp3(X, Z - zc0) || 1; X += X / d * 0.001; Z += (Z - zc0) / d * 0.001; k++; } } // only its sealed edges rest on the cheeks
       P.push(new V3(X, Y, Z)); pos.push(X, Y, Z); }
   for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const a = j * (NU + 1) + i, b = a + 1, c = a + NU + 1, d = c + 1; idx.push(a, b, c, b, d, c); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
@@ -2182,8 +2182,8 @@ function stethGeo(group, W, D, H) {
   const own = meshIn(group), A = S.A || { neckR: 0.055, chestD: 0.2, H: 1.7 }, k = A.H / 1.7, gap = 0.004, tubeM = new THREE.MeshStandardMaterial({ color: mats.foam.color, roughness: 0.55 }), chrome = steel;
   const topAt = (x, z) => { const p = torsoSkin(new V3(x, 0.3, z), new V3(x, -0.2, z)); return p ? p.y : null; }, frontAt = (x, y) => { const p = skinAt(x, y, 1); return p ? p.z : null; };
   const rx = A.neckR + 0.02, rz = A.neckR * 0.95 + 0.02, loop = [];
-  { const N = 16, rs = [], ds = []; for (let i = 0; i <= N; i++) { const a = Math.PI * (0.4 + (1.2 * i) / N), dx = Math.sin(a), dz = Math.cos(a), r0 = Math.hypot(rx * dx, rz * dz), ty0 = topAt(rx * dx, rz * dz) ?? 0, yh = ty0 + 0.012, hit = torsoSkin(new V3(dx * 0.25, yh, dz * 0.25), new V3(0, yh, 0)); ds.push([dx, dz]); rs.push(hit ? Math.min(r0, Math.hypot(hit.x, hit.z) + 0.0055) : null); }
-    const ok = rs.filter((r) => r != null), rm = ok.length ? ok.reduce((m, r) => Math.max(m, r), 0) : null; for (let i = 0; i <= N; i++) if (rs[i] == null) rs[i] = rm ?? Math.hypot(rx * ds[i][0], rz * ds[i][1]);
+  { const N = 16, rs = [], ds = []; for (let i = 0; i <= N; i++) { const a = Math.PI * (0.4 + (1.2 * i) / N), dx = Math.sin(a), dz = Math.cos(a), r0 = hyp3(rx * dx, rz * dz), ty0 = topAt(rx * dx, rz * dz) ?? 0, yh = ty0 + 0.012, hit = torsoSkin(new V3(dx * 0.25, yh, dz * 0.25), new V3(0, yh, 0)); ds.push([dx, dz]); rs.push(hit ? Math.min(r0, hyp3(hit.x, hit.z) + 0.0055) : null); }
+    const ok = rs.filter((r) => r != null), rm = ok.length ? ok.reduce((m, r) => Math.max(m, r), 0) : null; for (let i = 0; i <= N; i++) if (rs[i] == null) rs[i] = rm ?? hyp3(rx * ds[i][0], rz * ds[i][1]);
     for (let it = 0; it < 4; it++) { const c = rs.slice(); for (let i = 1; i < N; i++) rs[i] = Math.max(c[i], (c[i - 1] + 2 * c[i] + c[i + 1]) / 4); } // smoothed, never pulled inside the neck
     const ys = rs.map((r, i) => (topAt(ds[i][0] * r, ds[i][1] * r) ?? 0) + 0.005); for (let it = 0; it < 3; it++) { const c = ys.slice(); for (let i = 1; i < N; i++) ys[i] = Math.max(c[i], (c[i - 1] + 2 * c[i] + c[i + 1]) / 4); }
     for (let i = 0; i <= N; i++) loop.push(new V3(ds[i][0] * rs[i], ys[i], ds[i][1] * rs[i])); } // round the back of the neck, against it at its base, lying on the shoulders
