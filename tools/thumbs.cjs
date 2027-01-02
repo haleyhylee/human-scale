@@ -9,6 +9,8 @@ const bare = (b) => { const o = []; for (let i = 12; i < b.length;) { const t = 
   const b = await chromium.launch({ args: ['--use-angle=swiftshader'] });
   const p = await (await b.newContext({ viewport: { width: 1300, height: 800 } })).newPage();
   const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+  const T3 = process.env.THREE_DIR; if (T3) await p.route('https://cdn.jsdelivr.net/npm/three@0.160.0/**', (r) => r.fulfill({ path: path.join(T3, r.request().url().split('three@0.160.0/')[1]), contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' } })); // no network: the local copy, as rulecheck.cjs uses
+  await p.route('**/index.html', (r) => { const h = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), i = h.lastIndexOf('</script>'); r.fulfill({ contentType: 'text/html; charset=utf-8', body: h.slice(0, i) + '\nwindow.__ev = (s) => eval(s);\n' + h.slice(i) }); });
   await p.goto('http://127.0.0.1:8766/index.html', { waitUntil: 'networkidle' }); await p.waitForTimeout(1200);
   const keys = await p.evaluate(() => [...document.querySelectorAll('#presetChips .chip')].map((b) => (b.dataset.family ? window.__ev(`FAMILIES['${b.dataset.family}'].sizes[0][0]`) : b.dataset.preset)));
   // node thumbs.cjs key@x,y,z ... : try a view (in the product's own frame) and save it as a picture in $THPNG, p8.js left alone
@@ -23,7 +25,7 @@ const bare = (b) => { const o = []; for (let i = 12; i < b.length;) { const t = 
     remoteTV: [0.45, 0.35, 1], remoteAC: [0.45, 0.35, 1], walkie: [0.4, 0.25, 1], sbagO: [-0.9, 0.9, -1.2], // buttons first; the sleeping bag from its hood
     mouseG: [0.4, 1, 0.6], tailcomb: [0.45, 0.2, 1], hfan: [0.35, 0.4, 1], airpods: [0.35, 0.5, 1], hobo: [0.45, 0.15, 1], backpack: [0.45, 0.15, 1], ecobag: [0.45, 0.15, 1] };
   const PLAY = { hfan: 1500, cushion: 2600 }; // shown in use: the compact open (ms of Play before the picture)
-  const jobs = tries.length ? tries.map((a) => { const [k, v] = a.split('@'); return [k, v.split(',').map(Number), a]; }) : keys.filter((k) => !only.length || only.includes(k)).map((k) => [k, VIEW[k], null]);
+  const jobs = tries.length ? tries.map((a) => { const [k, v] = a.split('@'); return [k, v.split(',').map(Number), a]; }) : (only.length ? only.filter((k) => keys.includes(k) || out[k]) : keys).map((k) => [k, VIEW[k], null]);
   for (const [k, view, tag] of jobs) {
     const own = !!view, dir = view || [0.75, 0.6, 1.35];
     await p.evaluate((k) => window.__ev(`applyPreset('${k}'); refresh({ rebuild: true, refit: true });`), k);

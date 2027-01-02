@@ -2489,25 +2489,59 @@ function crossGeo(group, W, D, H) {
   for (const e of ends) own(new THREE.TorusGeometry(0.008, 0.0018, 6, 16).translate(e.x, e.y + 0.006, e.z), new THREE.MeshStandardMaterial({ color: 0xc9b37a, roughness: 0.3, metalness: 0.8 })); // the strap rings
   if (!S.A || !human) { own(tubeAlong([ends[0], new V3(-W * 0.4, H + 0.3, -D / 2), new V3(W * 0.4, H + 0.3, -D / 2), ends[1]], 0.006), m); return; }
   const A = S.A, kk = S.scale, f = crossFrame(), P0 = f.P0, qi = f.q.clone().invert(), toBody = (v) => v.clone().multiplyScalar(kk).applyQuaternion(f.q).add(f.origin), toBag = (v) => v.clone().sub(f.origin).applyQuaternion(qi).multiplyScalar(1 / kk);
-  const a = toBody(ends[0]), b = toBody(ends[1]), sh = P0.shR, chestZ = A.chestD / 2, backZ = -A.chestD / 2;
-  const zc = trunkZ(A, P0, sh);
-  const guide = [a, new V3(a.x * 0.5 + sh.x * 0.5, (a.y + sh.y) / 2, chestZ + 0.02), new V3(sh.x * 0.45, sh.y + 0.05, 0.035), new V3(sh.x * 0.45, sh.y + 0.055, -0.025), new V3(sh.x * 0.1 + b.x * 0.35, sh.y * 0.72 + b.y * 0.28, backZ - 0.02), new V3(b.x * 1.05, b.y + 0.16, backZ * 0.2), new V3(b.x * 1.02, b.y + 0.06, (backZ * 0.2 + b.z) / 2), b]; /* over the shoulder near the neck, then one straight diagonal across the back and round the flank to the far ring, not down to the hip first */
-  if (A.seated) guide.forEach((p, i) => { if (i && i < 6) p.z += zc(p.y); });
-  const C = (p) => new V3(0, Math.min(p.y, sh.y - 0.06), zc(Math.min(p.y, sh.y - 0.06))), gn = guide.map((p) => p.clone().sub(C(p)).normalize());
-  const dr = drapeOnSkin(guide, gn, 0.034, 0.006, [R.torso, R.neck, R.band, R.arms[0].sh, R.arms[0].up], 80, { fixEnds: true, caps: [{ a: sh.clone(), b: sh.clone().add(new V3(-0.02, -0.25, 0)), prof: limbProfiles(A, PERSONAS[S.persona]).arm[0] }] });
-  { const Q = dr.P, NN = dr.N, n0 = Q.length, ytop = sh.y - 0.1, O = Q.map((v) => v.clone()), ON = NN.map((v) => v.clone()); /* a webbing strap hangs taut: straight lines off the shoulder to each ring, bending only where the body stands out, its flat face turned smoothly to the body, never twisting */
-    const lift = (p) => { for (let it = 0; it < 3; it++) { let bj = 0, bd = 1e9; for (let q = 0; q < n0; q++) { const dd = O[q].distanceToSquared(p); if (dd < bd) { bd = dd; bj = q; } } const d = p.clone().sub(O[bj]).dot(ON[bj]) - 0.001; if (d >= 0) break; p.addScaledVector(ON[bj], -d); } return p; };
-    for (const [e, step] of [[0, 1], [n0 - 1, -1]]) { let k = e; while (k + step >= 0 && k + step < n0 && Q[k].y < ytop) k += step; const m = Math.abs(k - e); if (m < 2) continue; const A0 = Q[e].clone(), B0 = Q[k].clone(); for (let jj = 1; jj < m; jj++) Q[e + jj * step].copy(lift(A0.clone().lerp(B0, jj / m))); }
-    for (let pass = 0; pass < 12; pass++) for (let q = 1; q < n0 - 1; q++) { const mid = Q[q - 1].clone().add(Q[q + 1]).multiplyScalar(0.5); Q[q].copy(lift(Q[q].clone().lerp(mid, 0.6))); } /* the whole run smoothed, kept off the skin: no ripples */
-    const ctr = (p) => { const y = clamp(p.y, P0.pelvis.y, sh.y - 0.08); return new V3(0, y, zc(y)); }, tan = (q) => Q[Math.min(n0 - 1, q + 1)].clone().sub(Q[Math.max(0, q - 1)]).normalize();
-    let M = Q.map((p, q) => { const t = tan(q), o = p.clone().sub(ctr(p)); o.addScaledVector(t, -o.dot(t)); return o.normalize(); }); /* faced away from the body's axis */
-    for (let pass = 0; pass < 8; pass++) M = M.map((v, q) => { const a = M[Math.max(0, q - 1)], c = M[Math.min(n0 - 1, q + 1)], t = tan(q), w = v.clone().multiplyScalar(2).add(a).add(c); w.addScaledVector(t, -w.dot(t)); return w.normalize(); });
-    const xb = new V3(1, 0, 0).applyQuaternion(f.q); for (const [e, step] of [[0, 1], [n0 - 1, -1]]) { const t0 = tan(e), nk = new V3().crossVectors(t0, xb).normalize(); if (nk.dot(M[e]) < 0) nk.negate(); let L2 = 0; for (let q = e, s = 0; s < n0 && L2 < 0.12; q += step, s++) { const w = 1 - L2 / 0.12, sw = w * w * (3 - 2 * w), t = tan(q), v = M[q].clone().lerp(nk, sw); v.addScaledVector(t, -v.dot(t)); M[q] = v.normalize(); if (q + step < 0 || q + step >= n0) break; L2 += Q[q].distanceTo(Q[q + step]); } } /* the width along the bag's edge where it meets each ring, eased in */
-    for (let q = 0; q < n0; q++) NN[q].copy(M[q]); }
-  { const P = dr.P.map(toBag), N = dr.N.map((v) => v.clone().applyQuaternion(qi).normalize()), wd = 0.034 / kk / 2, th = 0.0022 / kk, pos = [], idx = [], n = P.length; // a flat cotton webbing strap, lying on the body
-    for (let i = 0; i < n; i++) { const t = P[Math.min(n - 1, i + 1)].clone().sub(P[Math.max(0, i - 1)]).normalize(), nn = N[i], b = new V3().crossVectors(t, nn).normalize(); for (const [u, v] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { const q = P[i].clone().addScaledVector(b, u * wd).addScaledVector(nn, v * th); pos.push(q.x, q.y, q.z); } }
-    for (let i = 0; i < n - 1; i++) for (let j = 0; j < 4; j++) { const a0 = i * 4 + j, a1 = i * 4 + (j + 1) % 4; idx.push(a0, a0 + 4, a1, a1, a0 + 4, a1 + 4); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); const cot = m.clone(); cot.roughness = 1; cot.metalness = 0; cot.side = THREE.DoubleSide; own(g, cot); }
+  const sh = P0.shR, k = A.H / 1.7, clip = 0.03, sk = trunkSkin(A, P0, sh.y - 0.06), rings = ends.map((e) => toBody(new V3(e.x, e.y + 0.012, e.z)));
+  const S0 = taut(sk, rings, new V3(crownX(sh, 0.017), sh.y + 0.1, sk.zc(sh.y) + 0.005), { side: 1, pit: sh.y - 0.125 * k, clip, gap: 0.0035 });
+  const E = S0.E.map((e) => e.map(toBag)), n = E.length, cot = m.clone(); cot.roughness = 1; cot.metalness = 0; cot.side = THREE.DoubleSide; own(webbing(E), cot);
+  for (const [e, i] of [[0, 0], [1, n - 1]]) { // a swivel hook at each end: a bar as wide as the strap, turned to it, and a snap hook down to the ring
+    const mid = E[i][0].clone().add(E[i][1]).multiplyScalar(0.5), r = new V3(ends[e].x, ends[e].y + 0.012, ends[e].z), gold = new THREE.MeshStandardMaterial({ color: 0xc9b37a, roughness: 0.3, metalness: 0.8 });
+    own(tubeAlong([E[i][0], mid, E[i][1]].map((p) => p.clone()), 0.0026 / kk), gold); own(tubeAlong([mid.clone(), mid.clone().lerp(r, 0.5), r], 0.0022 / kk), gold);
+  }
+}
+/* the skin of the trunk as distances out from its axis, sampled once: straight out from the axis below the top of it, fanned up over the shoulders above */
+function trunkSkin(A, P0, yt) {
+  const rc = new THREE.Raycaster(), M = [R.torso, R.band].filter(Boolean), y0 = P0.pelvis.y - 0.04, NY = 22, NE = 16, NA = 72, T = new Float32Array((NY + NE + 1) * NA), zc = ((f) => (y) => f(Math.min(y, yt)))(trunkZ(A, P0, P0.shR));
+  const c = new V3(), d = new V3(), w0 = new V3(), w1 = new V3();
+  for (let r = 0; r <= NY + NE; r++) for (let a = 0; a < NA; a++) { const y = r < NY ? y0 + (yt - y0) * r / NY : yt, el = r < NY ? 0 : (r - NY) / NE * Math.PI / 2, an = a / NA * Math.PI * 2; c.set(0, y, zc(y)); d.set(Math.sin(an) * Math.cos(el), Math.sin(el), Math.cos(an) * Math.cos(el));
+    w1.copy(human.localToWorld(w1.copy(c))); w0.copy(human.localToWorld(w0.copy(c).addScaledVector(d, 0.6))); rc.set(w0, w1.clone().sub(w0).normalize()); rc.far = w0.distanceTo(w1); const h = rc.intersectObjects(M, false)[0]; T[r * NA + a] = h ? human.worldToLocal(h.point.clone()).distanceTo(c) : 0; }
+  const ax = (p, o) => { const y = clamp(p.y, y0, yt); return o.set(0, y, zc(y)); }, q = new V3(), cc = new V3();
+  const rad = (p) => { ax(p, cc); q.copy(p).sub(cc); const L = q.length() || 1e-6, el = p.y > yt ? Math.asin(clamp(q.y / L, 0, 1)) : 0, rr = p.y > yt ? NY + el / (Math.PI / 2) * NE : (cc.y - y0) / (yt - y0) * NY, aa = (Math.atan2(q.x, q.z) / (Math.PI * 2) + 1) % 1 * NA, r0 = Math.min(NY + NE - 1, Math.floor(rr)), fr = rr - r0, a0 = Math.floor(aa) % NA, a1 = (a0 + 1) % NA, fa = aa - Math.floor(aa);
+    return [L, (T[r0 * NA + a0] * (1 - fa) + T[r0 * NA + a1] * fa) * (1 - fr) + (T[(r0 + 1) * NA + a0] * (1 - fa) + T[(r0 + 1) * NA + a1] * fa) * fr]; };
+  const push = (p, gap) => { const [L, s] = rad(p); if (L < s + gap) { ax(p, cc); p.sub(cc).multiplyScalar((s + gap) / L).add(cc); return true; } return false; }; // out to the skin if under it
+  const drop = (p, gap) => { const [L, s] = rad(p); ax(p, cc); p.sub(cc).multiplyScalar((s + gap) / L).add(cc); return p; }; // onto the skin
+  const normal = (p) => { const e = 0.012, o = ax(p, new V3()), u = p.clone().sub(o).normalize(), t1 = new V3().crossVectors(Math.abs(u.y) > 0.9 ? new V3(1, 0, 0) : UP, u).normalize(), t2 = new V3().crossVectors(u, t1), at = (v, s) => drop(p.clone().addScaledVector(v, s), 0); const nn = at(t1, e).sub(at(t1, -e)).cross(at(t2, e).sub(at(t2, -e))).normalize(); return nn.dot(u) < 0 ? nn.negate() : nn; };
+  return { zc, push, drop, normal };
+}
+function webbing(E) { // a flat closed strap from its rings of four corners: the two edges on the body, the two outside
+  const pos = [], idx = [], n = E.length, put = (q) => pos.push(q.x, q.y, q.z);
+  for (let j = 0; j < 4; j++) { const o = pos.length / 3; for (const e of E) { put(e[j]); put(e[(j + 1) % 4]); } for (let i = 0; i < n - 1; i++) { const a = o + i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } } // each side its own points: smooth along it, crisp at its edges
+  for (const [e, f] of [[E[0], [0, 2, 1, 0, 3, 2]], [E[n - 1], [0, 1, 2, 0, 2, 3]]]) { const o = pos.length / 3; e.forEach(put); idx.push(...f.map((v) => o + v)); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+/* where a strap lies on the shoulder: half way out, but clear of the neck by its whole width */
+function crownX(sh, hw) { const p = R.neck.geometry.attributes.position, v = new V3(); let m = 0; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); if (v.y > sh.y - 0.01 && v.y < sh.y + 0.06) m = Math.max(m, Math.abs(v.x)); } return Math.sign(sh.x) * Math.min(Math.abs(sh.x) - hw, Math.max(Math.abs(sh.x) * 0.5, m + hw + 0.004)); }
+/* a strap pulled tight: from the first ring up over the shoulder (the crown), down across the back, under the far arm (side: that arm's side, pit: the height it must stay under) and round to the second ring.
+   Each run is drawn as short as the body lets it, so it runs straight and bends only where it lies on the body */
+function taut(sk, rings, crown, o) {
+  const N1 = 36, N2 = 56, C = sk.drop(crown.clone(), o.gap), hw = o.hw || 0.017, flank = new V3(o.side * 0.3, o.pit, sk.zc(o.pit)); sk.drop(flank, o.gap);
+  { const near = flank.distanceTo(rings[1]), far = flank.distanceTo(C) * 1.25; flank.y = Math.min(o.pit, rings[1].y + (C.y - rings[1].y) * near / (near + far)); flank.z = sk.zc(flank.y); sk.drop(flank, o.gap); } // as far down the side as an even slope from shoulder to ring takes it, never above the armpit
+  const down = (x) => C.y + (flank.y - C.y) * clamp((x - C.x) / (flank.x - C.x), 0, 1); // seen from behind: one straight diagonal
+  const back = sk.drop(new V3((C.x + flank.x) / 2, (C.y + flank.y) / 2, sk.zc(C.y) - 0.3), o.gap), nape = sk.drop(new V3(C.x * 0.85, C.y - 0.045, sk.zc(C.y) - 0.1), o.gap);
+  const line = (pts, n) => { const c = new THREE.CatmullRomCurve3(pts, false, 'centripetal'); return Array.from({ length: n + 1 }, (_, i) => c.getPointAt(i / n)); };
+  const pull = (P, arm) => { const n = P.length - 1, a = new V3(), J = arm ? P.reduce((m, p, i) => (p.distanceToSquared(flank) < P[m].distanceToSquared(flank) ? i : m), 0) : -1; if (arm) P[J].copy(flank);
+    for (let it = 0; it < 500; it++) for (let i = 1; i < n; i++) { if (i === J) continue; const p = P[i]; a.addVectors(P[i - 1], P[i + 1]).multiplyScalar(0.5); p.lerp(a, 1.5); if (i < J) { p.y = Math.min(p.y, down(p.x)); p.z = Math.min(p.z, C.z); } sk.push(p, o.gap); } if (arm) bends.push(N1 + J); return P; };
+  const bends = [N1], F = pull(line([rings[0], C], N1), false), B = pull(line([C, nape, back, flank, rings[1]], N2), true);
+  let P = F.concat(B.slice(1)); const n = P.length;
+  for (let it = 0; it < 14; it++) { const Q = P.map((p) => p.clone()); for (const b of bends) for (let i = b - 7; i <= b + 7; i++) { if (i < 1 || i >= n - 1) continue; P[i].copy(Q[i - 1]).add(Q[i + 1]).multiplyScalar(0.5); sk.push(P[i], o.gap); } } // turned over the shoulder in a round bend
+  const trim = (L) => { let s = 0; while (L.length > 3 && s + L[0].distanceTo(L[1]) < o.clip) { s += L[0].distanceTo(L[1]); L.shift(); } L[0].lerp(L[1], (o.clip - s) / L[0].distanceTo(L[1])); return L; }; // short of the rings, for the hooks
+  P = trim(P); P = trim(P.reverse()).reverse();
+  const m = P.length, tan = (i) => P[Math.min(m - 1, i + 1)].clone().sub(P[Math.max(0, i - 1)]).normalize(), flatTo = (v, t) => v.addScaledVector(t, -v.dot(t)).normalize();
+  const on = P.map((p) => sk.push(p.clone(), o.gap + 0.003)), nn = P.map((p, i) => flatTo(sk.normal(p), tan(i)));
+  let M = nn.map((v) => v.clone()); // faced the way the skin faces where it lies on it; in the air it carries that on, so it never twists sharply
+  let i0 = on.indexOf(true), i1 = on.lastIndexOf(true); if (i0 < 0) { i0 = 0; i1 = m - 1; }
+  for (let i = i0 - 1; i >= 0; i--) M[i] = flatTo(M[i + 1].clone(), tan(i)); for (let i = i1 + 1; i < m; i++) M[i] = flatTo(M[i - 1].clone(), tan(i));
+  for (let it = 0; it < 10; it++) M = M.map((v, i) => flatTo(v.clone().multiplyScalar(2).add(M[Math.max(0, i - 1)]).add(M[Math.min(m - 1, i + 1)]), tan(i)));
+  const E = P.map((p, i) => { const b = new V3().crossVectors(tan(i), M[i]).normalize(), e = [-1, 1].map((s) => p.clone().addScaledVector(b, s * hw)); e.forEach((q) => sk.push(q, 0.0015)); const th = 0.0022; return [e[0], e[1], e[1].clone().addScaledVector(M[i], th), e[0].clone().addScaledVector(M[i], th)]; });
+  return { P, E };
 }
 function vrGeo(group, W, D, H) {
   const hh = S.A ? S.A.headH : 0.23, own = meshIn(group), ey = HEAD_MESH.eye[0] * hh, yc = ey + 0.004, fz = (x, y) => faceZ(x / hh, y / hh) * hh;
