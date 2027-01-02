@@ -72,6 +72,7 @@ function showerBoothGeo(group, W, D, H) {
     const fw = W / 2 - p; own(new BoxG(fw, gH, 0.008).translate(-W / 2 + p + fw / 2 - p / 2, gy, -p / 2), glass); // the fixed half
     const dg = new THREE.Group(); dg.position.set(W / 2 - p, 0, -p / 2); dg.rotation.y = open ? -1.25 : 0; group.add(dg); const dm = meshIn(dg); // the door, hinged at the right
     dm(new BoxG(fw, gH, 0.008).translate(-fw / 2, gy, 0), glass); dm(new BoxG(0.012, 0.3, 0.012).translate(-fw + 0.04, 1.05, 0.03), mats.metal); for (const y of [0.93, 1.17]) dm(new THREE.CylinderGeometry(0.005, 0.005, 0.03, 10).rotateX(Math.PI / 2).translate(-fw + 0.04, y, 0.015), mats.metal); // its bar handle
+    for (const y of [tray + 0.25, H - 0.25]) { own(new THREE.CylinderGeometry(0.007, 0.007, 0.07, 18).translate(W / 2 - p, y, -p / 2), mats.metal); for (const z of [-1, 1]) dm(new RoundedBoxGeometry(0.05, 0.06, 0.005, 2, 0.0015).translate(-0.025, y, z * 0.0064), mats.metal); } // two glass hinges: a barrel on the post, a plate clamped each side of the glass
   } else {
     own(new BoxG(0.04, H + 0.1, D).translate(-W / 2 - 0.02, (H + 0.1) / 2, cz), tile); // the side wall: it stands in the corner
     const N = 40, pts = []; for (let i = 0; i <= N; i++) { const t = (i / N) * Math.PI / 2, c = Math.cos(t), s = Math.sin(t); pts.push([-W / 2 + (W - p) * Math.sign(c) * Math.abs(c) ** 0.7, -D + (D - p) * Math.abs(s) ** 0.7]); } // a fuller quarter: from the right of the back wall round to the front of the side wall
@@ -499,16 +500,18 @@ function stylerGeo(group, W, D, H) {
       const cm = TOP_MAT.cloth.clone(); cm.color = new THREE.Color(cloth[i % cloth.length]); own(new THREE.ExtrudeGeometry(sh, { depth: 0.012, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 2 }).translate(0, 0, -0.006).translate(0, hy + 0.004, z), cm); }
   }
   // the door: one panel, hinged at the right; a slim bar by its left edge; a dot display up top; inside, a liner and a trouser press
-  const door = new THREE.Group(); door.position.set(W / 2, 0, 0); group.add(door); const own2 = meshIn(door), dx = -W / 2, dh = H - base - 0.006;
+  const hpx = W / 2 - 0.013, hpz = -0.016, doorP = new THREE.Group(); doorP.position.set(hpx, 0, hpz); group.add(doorP); const door = hung(doorP, W / 2 - hpx, 0, -hpz), own2 = meshIn(door), dx = -W / 2, dh = H - base - 0.006;
   own2(new RoundedBoxGeometry(W - 0.004, dh, dD - 0.004, 3, 0.006).translate(dx, base + 0.003 + dh / 2, -dD / 2), mats.foam);
   own2(new BoxG(W - 0.05, dh - 0.06, 0.004).translate(dx, base + dh / 2, -dD - 0.002), liner); // its inner liner
   stylerPanel(own2, dx, H - 0.26);
-  for (const y of [H - 0.012, base + 0.012]) own2(new RoundedBoxGeometry(0.05, 0.006, 0.02, 3, 0.002).translate(-0.03, y + (y > 1 ? 0.012 : -0.012), -dD / 2), dark); // the hinge caps, top and bottom
+  own(new RoundedBoxGeometry(0.046, 0.011, dD + 0.05, 3, 0.004).translate(W / 2 - 0.027, H + 0.0045, -(dD + 0.05) / 2 - 0.004), dark); // the top hinge under its cover, from the cabinet's roof out over the door
+  { const st = hingeM(); own(new THREE.CylinderGeometry(0.0045, 0.0045, 0.03, 18).translate(hpx, H - 0.012, hpz), st); own(new THREE.CylinderGeometry(0.0045, 0.0045, 0.03, 18).translate(hpx, base + 0.006, hpz), st); // their pins, down and up into the door
+    own(new RoundedBoxGeometry(0.036, 0.004, dD + 0.03, 1, 0.001).translate(W / 2 - 0.022, base - 0.0025, -(dD + 0.03) / 2 - 0.006), st); own(new RoundedBoxGeometry(0.036, 0.034, 0.004, 1, 0.001).translate(W / 2 - 0.022, base - 0.018, zb - 0.021), st); } // the foot hinge: a plate under the door, its upright screwed to the plinth
   const pz = -dD - 0.004, pw = Math.min(0.3, W * 0.55), ph = Math.min(0.95, dh * 0.5), py = base + dh * 0.32; // the trouser press: a clear panel on the door's back, a clamp bar across its top
   own2(new RoundedBoxGeometry(pw, ph, 0.006, 2, 0.01).translate(dx, py, pz - 0.006), TOP_MAT.glass); own2(new RoundedBoxGeometry(pw + 0.02, 0.03, 0.02, 2, 0.006).translate(dx, py + ph / 2, pz - 0.012), grey);
   const hx = dx + W / 2 - 0.035 - W + 0.06, hb = kit(door, grey), hy0 = Math.min(H - 0.35, S.ctrl / 1000); // the bar by the left edge (in the door's frame)
   hb.rod(new V3(hx, hy0 - 0.18, PULL_Z), new V3(hx, hy0 + 0.18, PULL_Z), 0.006); for (const yy of [hy0 - 0.17, hy0 + 0.17]) hb.rod(new V3(hx, yy, -0.001), new V3(hx, yy, PULL_Z), 0.004);
-  group.userData.door = { g: door, max: deg(95), hinge: new V3(W / 2, 0, 0), hold: true };
+  group.userData.door = { g: doorP, max: deg(95), hinge: new V3(hpx, 0, hpz), hold: true };
   group.userData.handle = new V3(hx + W / 2, hy0, PULL_Z); group.userData.handleR = 0.006; group.userData.ctrlPt = group.userData.handle.clone(); // the control is the bar itself
 }
 /* a projector: a cube with a lens in its front and vents in its sides and a strap handle (box), or a lens drum held in a cradle, tilted up (round); its beam, when on, a soft cone forward */
@@ -618,10 +621,12 @@ function airfryOGeo(group, W, D, H, big = false) {
   if (!big) { const by = y0 + 0.02 + ih * 0.3 + 0.003, bw = iw * 0.86, bd = id * 0.8, X = kit(group, M.steel); for (let i = 0; i <= 8; i++) { X.rod(new V3(ix - bw / 2 + (i * bw) / 8, by, -D / 2 + bd / 2), new V3(ix - bw / 2 + (i * bw) / 8, by, -D / 2 - bd / 2), 0.0012); X.rod(new V3(ix - bw / 2, by, -D / 2 - bd / 2 + (i * bd) / 8), new V3(ix + bw / 2, by, -D / 2 - bd / 2 + (i * bd) / 8), 0.0012); } for (const [ax, az, bx, bz] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) X.rod(new V3(ix + ax * bw / 2, by + 0.03, -D / 2 + az * bd / 2), new V3(ix + bx * bw / 2, by + 0.03, -D / 2 + bz * bd / 2), 0.0015); for (let i = 0; i <= 4; i++) for (const sx of [-1, 1]) { X.rod(new V3(ix + sx * bw / 2, by, -D / 2 - bd / 2 + (i * bd) / 4), new V3(ix + sx * bw / 2, by + 0.03, -D / 2 - bd / 2 + (i * bd) / 4), 0.0012); X.rod(new V3(ix - bw / 2 + (i * bw) / 4, by, -D / 2 + sx * bd / 2), new V3(ix - bw / 2 + (i * bw) / 4, by + 0.03, -D / 2 + sx * bd / 2), 0.0012); } // the wire basket, its walls' uprights joining the floor to the rim
     const fry = new THREE.MeshStandardMaterial({ color: 0xd9a24a, roughness: 0.7 }); let sd = 7; const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647); for (let i = 0; i < 26; i++) own(new BoxG(0.009, 0.009, 0.06 + rnd() * 0.03).rotateY(rnd() * Math.PI).rotateX((rnd() - 0.5) * 0.4).translate(ix + (rnd() - 0.5) * bw * 0.8, by + 0.0058 + rnd() * 0.005, -D / 2 + (rnd() - 0.5) * bd * 0.7), fry); } // potatoes in it, lying on the basket's floor
   // the door: glass in a frame, a bar handle, dropping open on its bottom hinge
-  const door = new THREE.Group(); door.position.set(0, y0 + 0.004, 0.002); door.rotation.x = open ? deg(88) : 0; group.add(door); const od = meshIn(door), dw = big ? W - 0.024 : W * 0.86 - 0.02, dx = big ? 0 : -W * 0.07, dh = ih + 0.03;
+  const door = new THREE.Group(); door.position.set(0, y0 + 0.026, 0.002); door.rotation.x = open ? deg(88) : 0; group.add(door); const od = meshIn(door), dw = big ? W - 0.024 : W * 0.86 - 0.02, dx = big ? 0 : -W * 0.07, dh = ih + 0.008;
+  F.box(W - 0.01, 0.022, 0.008, 0, y0 + 0.011, -0.004); // the sill under the door
+  { const st = hingeM(); for (const s of [-1, 1]) { knuckles(own, od, door.position, new V3(dx + s * dw * 0.36, y0 + 0.026, 0.002), 'x', 0.05, 0.0042, st, 3); dropArm(od, ix + s * (iw / 2 - 0.02), 0.045, 0.007, 0.0025, st); } } // its two hinges on the sill, and the arms that lower it
   od(new RoundedBoxGeometry(dw, dh, 0.012, 2, 0.004).translate(dx, dh / 2, 0.006), mats.foam); od(new BoxG(dw - 0.04, dh - 0.05, 0.004).translate(dx, dh / 2 - 0.004, 0.0125), big ? M.black : M.glass);
   const X = kit(door, big ? M.steel : M.dark), hy = dh - 0.03; X.rod(new V3(dx - dw * 0.35, hy, 0.04), new V3(dx + dw * 0.35, hy, 0.04), 0.007); for (const sx of [-1, 1]) X.rod(new V3(dx + sx * dw * 0.33, hy, 0.012), new V3(dx + sx * dw * 0.33, hy, 0.04), 0.005);
-  if (!open) group.userData.door = { g: door, max: deg(88), axis: 'x', sign: 1, hinge: new V3(0, y0 + 0.004, 0.002), auto: true };
+  if (!open) group.userData.door = { g: door, max: deg(88), axis: 'x', sign: 1, hinge: new V3(0, y0 + 0.026, 0.002), auto: true };
   // the controls: a band over the door (oven) or a column at its right (fryer oven)
   if (big) { const py = H - ph / 2; own(new BoxG(W - 0.02, ph - 0.012, 0.004).translate(0, py, 0.002), M.black); for (const x of [-0.36, -0.22, 0.22, 0.36]) knobAt(own, M.steel, x * W, py, 0.004, 0.019, 0.022); own(new THREE.PlaneGeometry(0.12, 0.04).translate(0, py, 0.0045), lcdTex('180°  0:45')); group.userData.ctrlPt = new V3(0.22 * W, py, 0.03); }
   else { const px = W / 2 - W * 0.07, cw = W * 0.12; own(new BoxG(cw, H - y0 - 0.02, 0.004).translate(px, y0 + (H - y0) / 2, 0.002), mats.foam); { const yt = y0 + 0.004 + dh, x0 = -W / 2, x1 = px - cw / 2; if (H - yt > 0.002) own(new BoxG(x1 - x0, H - yt, 0.012).translate((x0 + x1) / 2, (yt + H) / 2, -0.006), mats.foam); } // the front over the door, closing the case
@@ -1098,7 +1103,7 @@ function wardrobeSolid(group, W, D, H, mat) {
   const nDr = Math.round(clamp(+(dv('wdrw') ?? 0), 0, 3)), drH = 0.2, y0 = base + nDr * drH, nd = +(dv('wdoors') ?? 0) || (W < 1.1 ? 2 : W < 1.6 ? 3 : 4), dmode = dv('wdoor') || 'shut', lay = dv('wlay') || 'hang', cloth = dv('wcloth') !== 'off', ix = W / 2 - t;
   for (const sx of [-1, 1]) K.box(t, H - base, cd, sx * (W / 2 - t / 2), base + (H - base) / 2, cz); K.box(W, t, cd, 0, H - t / 2, cz); K.box(W - 2 * t, t, cd, 0, base + t / 2, cz); K.box(W - 2 * t, H - base - 2 * t, 0.008, 0, base + (H - base) / 2, zb - cd + 0.004); // the carcass
   if (nDr) { K.box(W - 2 * t, t, cd, 0, y0 + t / 2, cz); for (let i = 0; i < nDr; i++) { const y = base + i * drH; K.box(W - 0.008, drH - 0.006, 0.019, 0, y + drH / 2, -0.0095, 0, 0.003); X.box(Math.min(0.4, W * 0.4), 0.012, 0.014, 0, y + drH - 0.05, 0.007); } } // drawers under the doors, each with a bar pull
-  const two = lay === 'mix' || nd >= 4 || W >= 1.3, bays = two ? [[-ix, -t / 2], [t / 2, ix]] : [[-ix, ix]]; if (two) K.box(t, H - y0 - t - (nDr ? t : t), cd - 0.02, 0, y0 + (nDr ? t : t) + (H - y0 - 2 * t) / 2, cz - 0.01); // a partition down the middle
+  const two = lay === 'mix' || nd >= 3 || W >= 1.3, px0 = nd === 3 ? W / 6 : 0, bays = two ? [[-ix, px0 - t / 2], [px0 + t / 2, ix]] : [[-ix, ix]]; if (two) K.box(t, H - y0 - t - (nDr ? t : t), cd - 0.02, px0, y0 + (nDr ? t : t) + (H - y0 - 2 * t) / 2, cz + 0.01); // a partition, where the doors between the sides hang
   bays.forEach(([a, b], bi) => { const kind = lay === 'mix' ? (bi === 0 ? 'hang' : 'shelf') : lay, bw = b - a, mx = (a + b) / 2, rail = (y) => X.rod(new V3(a + 0.002, y, cz), new V3(b - 0.002, y, cz), 0.012);
     if (kind === 'shelf') { const n = Math.max(2, Math.floor((H - y0 - 0.1) / 0.33)), step = (H - y0 - t) / (n + 1); for (let i = 1; i <= n; i++) { const y = y0 + t + i * step; K.box(bw, 0.018, cd - 0.05, mx, y, cz - 0.01); if (cloth) foldedStacks(group, a + 0.02, b - 0.02, y + 0.009, cz, cd, step - 0.02, 3 + i + bi); } if (cloth) foldedStacks(group, a + 0.02, b - 0.02, y0 + t, cz, cd, step - 0.02, 2 + bi); }
     else if (kind === 'double') { const r1 = H - 0.16, mid = y0 + (H - y0) * 0.5; K.box(bw, 0.018, cd - 0.05, mx, H - 0.09, cz - 0.01); rail(r1); K.box(bw, 0.018, cd - 0.05, mx, mid + 0.06, cz - 0.01); rail(mid); if (cloth) { hangClothes(group, a, b, r1, cz, r1 - mid - 0.16, cd, 7 + bi); hangClothes(group, a, b, mid, cz, mid - y0 - 0.12, cd, 2 + bi); } }
@@ -1106,12 +1111,13 @@ function wardrobeSolid(group, W, D, H, mat) {
   const hy = Math.min(1.1, H * 0.5), dw = W / nd, dh = H - y0 - 0.006, dy = y0 + dh / 2 + 0.003, mirror = dv('wmirror') === 'on';
   group.userData.wardrobe = { rail: H - 0.12, shelf: H - 0.06, handle: hy, hx: W / 2 - dw + 0.04 };
   if (dmode === 'none') return;
-  for (let i = 0; i < nd; i++) { const l = -W / 2 + i * dw, hingeR = i >= nd / 2, hx = hingeR ? l + dw : l, g = new THREE.Group(); g.position.set(hx, 0, 0); group.add(g);
+  for (let i = 0; i < nd; i++) { const l = -W / 2 + i * dw, hingeR = nd === 2 ? i === 1 : nd === 3 ? i >= 1 : i % 2 === 1, hx = hingeR ? l + dw : l, g = new THREE.Group(); g.position.set(hx, 0, 0); group.add(g);
     if (dmode === 'open') g.rotation.y = (hingeR ? 1 : -1) * deg(100);
     const cx = l + dw / 2 - hx, Kd = kit(g, B), Xd = kit(g, mats.frame); Kd.box(dw - 0.004, dh, 0.019, cx, dy, -0.0095, 0, 0.003);
     if (mirror && i === 0) meshIn(g)(new BoxG(dw - 0.05, dh - 0.08, 0.003).translate(cx, dy, 0.0015), mats.metal); // a full-length mirror on the first door
     const px = cx + (hingeR ? -1 : 1) * (dw / 2 - 0.04); Xd.rod(new V3(px, hy - 0.2, PULL_Z), new V3(px, hy + 0.2, PULL_Z), 0.006); for (const py of [hy - 0.19, hy + 0.19]) Xd.rod(new V3(px, py, -0.001), new V3(px, py, PULL_Z), 0.004); // the long bar pull by its free edge
-    if (i === nd - 1 && dmode === 'shut') group.userData.door = { g, max: deg(80), hinge: new V3(hx, 0, 0), hold: true }; }
+    const nh = Math.max(2, Math.floor((H - y0 - 0.1) / 0.33)), st = (H - y0 - t) / (nh + 1), lk = cupHinges(group, g, hx, hingeR ? -1 : 1, t, 0.019, zb, [y0 + 0.08, y0 + t + (Math.floor(nh / 2) + 0.5) * st, H - 0.055], undefined, Math.abs(hx) > W / 2 - 0.001 ? t : t / 2); // its three hinges, clear of the shelves
+    if (i === nd - 1 && dmode === 'shut') group.userData.door = { g, max: deg(80), hinge: new V3(hx, 0, 0), hold: true, link: lk }; }
 }
 /* their rows */
 DETAIL.showerbooth = [{ k: 'sform', ko: '형태', en: 'Form', opts: [['sq', '사각 (여닫이)', 'Square (hinged door)'], ['quad', '코너 라운드 (슬라이딩)', 'Quadrant (sliding)']], def: 'sq' }, { k: 'sdoor', ko: '문', en: 'Door', opts: [['shut', '닫힘', 'Shut'], ['open', '열림', 'Open']], def: 'shut' }];
@@ -1201,7 +1207,7 @@ function foodRfidGeo(group, W, D, H) {
   own(new THREE.PlaneGeometry(W * 0.62, W * 0.31).translate(0, bh + (H - bh) * 0.55, -bd + 0.001), binLabel(L('음식물', 'Food waste'), '#2f9b57')); // its sign
   own(new BoxG(W - 0.08, fy - 0.14, 0.003).translate(0, 0.06 + (fy - 0.14) / 2, 0.0015), new THREE.MeshStandardMaterial({ color: 0xe9e3dc, roughness: 0.7 })); own(new RoundedBoxGeometry(0.16, 0.025, 0.025, 2, 0.008).translate(0, fy - 0.12, 0.012), m.steel); // the service door and its handle
   void hole;
-  const lid = new THREE.Group(); lid.position.set(0, bh, -bd); lid.rotation.x = use ? -1.3 : 0; group.add(lid); const lo = meshIn(lid);
+  const lid = new THREE.Group(); lid.position.set(0, bh, -bd); lid.rotation.x = use ? -1.3 : 0; group.add(lid); const lo = meshIn(lid); for (const s of [-1, 1]) knuckles(own, lo, lid.position, lid.position.clone().setX(s * W * 0.3), 'x', 0.08, 0.008, hingeM()); // its hinges at the foot of the tower
   lo(new RoundedBoxGeometry(W - 0.02, 0.03, ld, 3, 0.012).translate(0, 0.015, ld / 2), mats.foam); lo(new RoundedBoxGeometry(0.2, 0.02, 0.03, 2, 0.008).translate(0, 0.02, ld - 0.005), m.black); // the lid and its front lip
   if (use) own(new BoxG(iw * 0.5, 0.004, ml * 0.4).translate(-iw * 0.12, bh - wellD + 0.007, mzc + ml * 0.1), new THREE.MeshStandardMaterial({ color: 0x5a4a3a, roughness: 1 })); // scraps on the grate
   group.userData.ctrlPt = new V3(rx, fy + Math.cos(a) * rr, -Math.sin(a) * rr + 0.01); group.userData.ctrlTilt = a; // the card reader

@@ -7,7 +7,7 @@ function colorSetGeo(group, W, D, H) {
   const own = meshIn(group), st = S.style || 'pencil', cz = -D / 2, n = st === 'pencil' ? 12 : st === 'crayon' ? 12 : 16;
   if (st === 'pencil') { // a hinged tin, its lid open behind, a row of hexagonal color pencils sharpened to points
     own(new RoundedBoxGeometry(W, 0.012, D, 2, 0.004).translate(0, 0.006, cz), mats.foam); own(new BoxG(W - 0.006, 0.002, D - 0.006).translate(0, 0.0115, cz), artM(0xf3efe6, 0.8)); // the tin's base, a card insert
-    const lid = new THREE.Group(); lid.position.set(0, 0.012, -D); lid.rotation.x = -deg(100); group.add(lid); meshIn(lid)(new RoundedBoxGeometry(W, 0.006, D, 2, 0.003).translate(0, 0.003, D / 2), mats.foam); // the lid, swung open past upright
+    const lid = new THREE.Group(); lid.position.set(0, 0.012, -D); lid.rotation.x = -deg(100); group.add(lid); for (const s of [-1, 1]) knuckles(own, own, new V3(), new V3(s * W * 0.3, 0.012, -D - 0.0006), 'x', 0.03, 0.0018, hingeM()); meshIn(lid)(new RoundedBoxGeometry(W, 0.006, D, 2, 0.003).translate(0, 0.003, D / 2), mats.foam); // the lid, swung open past upright
     const pl = W - 0.02, r = 0.0037, gap = (D - 0.016) / n;
     for (let i = 0; i < n; i++) { const z = -0.008 - gap * (i + 0.5), c = ART_HUES[i % ART_HUES.length], body = hexPrism(r, pl * 0.86).rotateZ(Math.PI / 2).translate(-pl * 0.07, 0.016, z);
       own(body, artM(c, 0.45)); own(new THREE.ConeGeometry(r * 0.98, pl * 0.1, 6).rotateZ(-Math.PI / 2).translate(pl * 0.41, 0.016, z), artM(0xe7c99a, 0.8)); own(new THREE.ConeGeometry(r * 0.4, pl * 0.04, 12).rotateZ(-Math.PI / 2).translate(pl * 0.47, 0.016, z), artM(c, 0.4)); } // the barrel, the shaved wood cone, the lead

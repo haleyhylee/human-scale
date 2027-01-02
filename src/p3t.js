@@ -36,7 +36,7 @@ function printerGeo(group, W, D, H) {
     paperOut(bh + 0.0009, cz + D * 0.06, W * 0.6, D * 0.6); own(new RoundedBoxGeometry(W - 0.02, H * 0.2, 0.006, 2, 0.002).translate(0, H * 0.12, 0.001), mats.trim);
     kit(group, mats.foam).box(W, sh * 0.6, D, 0, bh + 0.035 + sh * 0.3, cz, 0, 0.01); // the scanner bed
     own(new THREE.PlaneGeometry(W * 0.8, D * 0.72).rotateX(-Math.PI / 2).translate(0, bh + 0.035 + sh * 0.6 + 0.0006, cz), new THREE.MeshPhysicalMaterial({ color: 0x9fb4bb, roughness: 0.05, metalness: 0.3 })); // its glass
-    const lid = new THREE.Group(); lid.position.set(0, bh + 0.035 + sh * 0.6, -D); group.add(lid); meshIn(lid)(new RoundedBoxGeometry(W, sh * 0.4, D, 2, 0.008).translate(0, sh * 0.2, D / 2), mats.foam);
+    const lid = new THREE.Group(); lid.position.set(0, bh + 0.035 + sh * 0.6, -D - 0.005); group.add(lid); backHinges(own, meshIn(lid), lid.position, { xs: [-W * 0.32, W * 0.32], len: 0.045, r: 0.007, y: lid.position.y, z: -D - 0.005, zb: -D, zl: -D, hb: sh * 0.4, hl: sh * 0.28, in: 0.004, m: dk }); meshIn(hung(lid, 0, 0, 0.005))(new RoundedBoxGeometry(W, sh * 0.4, D, 2, 0.008).translate(0, sh * 0.2, D / 2), mats.foam);
     group.userData.canopy = { set: (e) => { lid.rotation.x = -e * 1.1; }, dur: 1.2 }; // Play lifts the lid
     group.userData.ctrlPt = panel(-W * 0.08, bh + 0.004, -0.02, W * 0.56, 0.55);
     return;
@@ -50,7 +50,7 @@ function printerGeo(group, W, D, H) {
   kit(group, lg).box(W * 0.3, 0.008, D * 0.55, -W / 2 - W * 0.13, cab + eng * 0.5, cz, 0, 0.003); paperOut(cab + eng * 0.5 + 0.00475, cz, W * 0.26, D * 0.4, 0, -W / 2 - W * 0.13); // the side output tray, copies lying on it
   own(new BoxG(W * 0.03, eng * 0.4, D * 0.4).translate(-W / 2 - W * 0.01, cab + eng * 0.5, cz), lg);
   const sb = H - top, bed = sb * 0.45; kit(group, cm).box(W, bed, D, 0, top + bed / 2, cz, 0, 0.008);
-  const adf = new THREE.Group(); adf.position.set(0, top + bed, -D); group.add(adf); const ao = meshIn(adf);
+  const ab = D * 0.04, adf = new THREE.Group(); adf.position.set(0, top + bed + 0.006, -D + ab - 0.006); group.add(adf); const ao = meshIn(hung(adf, 0, -0.006, 0.006 - ab)); for (const s of [-1, 1]) { const P = adf.position.clone().setX(s * W * 0.3), am = meshIn(adf); knuckles(own, am, adf.position, P, 'x', 0.07, 0.0085, dk, 3); for (const q of [-1, 1]) own(new BoxG(0.022, 0.012, 0.014).translate(P.x + q * 0.0233, top + bed + 0.001, P.z), dk); am(new RoundedBoxGeometry(0.022, 0.026, 0.02, 2, 0.003).translate(P.x, 0.015, 0.008), dk); } // two hinges on the back edge of the bed
   ao(new RoundedBoxGeometry(W * 0.92, sb - bed, D * 0.92, 2, 0.01).translate(0, (sb - bed) / 2, D / 2), cm); ao(new BoxG(W * 0.6, 0.002, D * 0.5).translate(-W * 0.08, sb - bed + 0.001, D * 0.45), sheetM()); // the document feeder, originals on it
   group.userData.canopy = { set: (e) => { adf.rotation.x = -e * 1.0; }, dur: 1.4 };
   const arm = new THREE.Group(); arm.position.set(W * 0.3, top + bed * 0.5, 0.02); group.add(arm); meshIn(arm)(new RoundedBoxGeometry(0.06, 0.03, 0.08, 2, 0.008).translate(0, 0, -0.03), dk);
@@ -658,6 +658,7 @@ function boothGeo(group, W, D, H) {
   const door = new THREE.Group(); door.position.set(-W / 2 + t, 0, 0); group.add(door); const o = meshIn(door), x0 = 0.004, x1 = W - 2 * t - 0.004, y0 = 0.018, y1 = H - 0.126, dz = -0.02;
   glassLeaf(o, x0, x1, y0, y1, dz, 0.024, [0.03, 0.052, 0.034, 0.034], darkM(), glassM()); // the glass door in a slim frame, standing clear of the walls, the roof and the floor all round
   o(new THREE.CapsuleGeometry(0.011, 0.34, 6, 16).translate(x1 - 0.026, 1.05, 0.034), mats.metal); for (const k of [-1, 1]) o(new THREE.CylinderGeometry(0.007, 0.007, 0.042, 12).rotateX(Math.PI / 2).translate(x1 - 0.026, 1.05 + k * 0.13, 0.013), mats.metal); // the handle on two standoffs, on the stile
+  for (const y of [0.25, H / 2, H - 0.36]) { const P = new V3(-W / 2 + t, y, 0), st = hingeM(); knuckles(own, o, door.position, P, 'y', 0.1, 0.0065, st, 3); own(new RoundedBoxGeometry(0.034, 0.1, 0.003, 1, 0.0008).translate(P.x - 0.017, y, 0.0012), st); o(new RoundedBoxGeometry(0.03, 0.1, 0.009, 1, 0.0008).translate(0.017, y, -0.0045), st); } // three hinges: a leaf on the wall's front, a leaf on the door's stile
   group.userData.canopy = { set: (e) => { door.rotation.y = -e * 1.4; }, dur: 1.4 };
   group.userData.ctrlPt = new V3(0.12, 0.756, -D + t + BOOTH_DESK - 0.06); // the hand on the desk shelf
   group.userData.deskHands = { x: 0.15, y: 0.755, z: -D + t + BOOTH_DESK - 0.1 };

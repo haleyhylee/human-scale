@@ -431,6 +431,7 @@ function hamsterGeo(group, W, D, H) {
   const hatch = new THREE.Group(); hatch.position.set(hx, H + 0.004, hz0 - hd); top.add(hatch); const KH = kit(hatch, wm); // hinged on its back edge
   for (const x of [-hw / 2, hw / 2]) KH.rod(new V3(x, 0, 0), new V3(x, 0, hd), r * 1.6); for (const z of [0, hd]) KH.rod(new V3(-hw / 2, 0, z), new V3(hw / 2, 0, z), r * 1.6);
   for (let i = 1; i < Math.round(hw / 0.025); i++) { const x = -hw / 2 + (i * hw) / Math.round(hw / 0.025); KH.rod(new V3(x, 0, 0), new V3(x, 0, hd), r); }
+  for (const s of [-1, 0, 1]) KT.mesh(new THREE.TorusGeometry(0.0052, 0.0011, 8, 24).rotateY(Math.PI / 2), hx + s * hw * 0.36, H + 0.002, hz0 - hd - 0.002); // wire loops, round the top's wire and the hatch's: what it turns on
   meshIn(hatch)(new RoundedBoxGeometry(0.04, 0.008, 0.012, 2, 0.003).translate(0, 0.004, hd + 0.004), mats.foam); // its tab
   group.userData.canopy = { set: (e) => { hatch.rotation.x = -deg(105) * e; }, dur: 0.8 };
   group.userData.ctrlPt = new V3(hx + hw / 2 + 0.04, H + 0.004, -0.03); // the hand on the top's front edge, beside the hatch

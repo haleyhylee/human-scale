@@ -41,10 +41,10 @@ function topWasherGeo(group, W, D, H) {
   own(new THREE.CircleGeometry(oR * 0.98, 48).rotateX(-Math.PI / 2).translate(0, dk - 0.5, oz), new THREE.MeshStandardMaterial({ color: 0x6d7176, roughness: 0.5, metalness: 0.4 })); // the pulsator at its bottom
   own(new THREE.CylinderGeometry(oR * 0.5, oR * 0.6, 0.03, 32).translate(0, dk - 0.485, oz), M.dark);
   own(new THREE.TorusGeometry(oR, 0.012, 10, 64).rotateX(Math.PI / 2).translate(0, dk + 0.012, oz), new THREE.MeshStandardMaterial({ color: 0xe6e8ea, roughness: 0.4 })); // the rim
-  const lid = new THREE.Group(); lid.position.set(0, dk + 0.014, -D + cd); group.add(lid); const L = meshIn(lid); // the lid, hinged at the console
+  const lid = new THREE.Group(); lid.position.set(0, dk + 0.018, -D + cd + 0.009); group.add(lid); const L = meshIn(hung(lid, 0, -0.004, -0.009)); for (const s of [-1, 1]) { const x = s * W * 0.3; knuckles(own, meshIn(lid), lid.position, lid.position.clone().setX(x), 'x', 0.07, 0.0065, M.dark, 3); L(new RoundedBoxGeometry(0.022, 0.016, 0.03, 2, 0.003).translate(x, 0.006, 0.028), M.dark); own(new BoxG(0.07, 0.006, 0.01).translate(x, dk + 0.0135, -D + cd + 0.009), M.dark); } // two hinges on the deck in front of the console; the lid, hinged at the console
   if (load) { const set = (e) => { lid.rotation.x = -deg(80) * e; }; group.userData.canopy = { set, dur: 0.8 }; set(typeof anim !== 'undefined' && anim.played ? 1 : 0); } // shut at rest; Play lifts it first, then the arms go in
-  L(new RoundedBoxGeometry(W - 0.04, 0.014, D - cd - 0.02, 2, 0.006).translate(0, 0.007, (D - cd - 0.02) / 2), M.glass);
-  L(new RoundedBoxGeometry(0.12, 0.012, 0.025, 2, 0.005).translate(0, 0.016, D - cd - 0.035), M.dark); // its grip at the front
+  L(new RoundedBoxGeometry(W - 0.04, 0.014, D - cd - 0.03, 2, 0.006).translate(0, 0.007, (D - cd - 0.03) / 2 + 0.018), M.glass);
+  L(new RoundedBoxGeometry(0.12, 0.012, 0.025, 2, 0.005).translate(0, 0.016, D - cd - 0.02), M.dark); // its grip at the front
   const cg = new THREE.Group(); cg.position.set(0, dk, -D + cd); group.add(cg); const C = meshIn(cg), ch = H - dk; // the console: higher at the back, its face sloping toward you
   const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(-cd, 0); sh.lineTo(-cd, ch); sh.lineTo(-0.035, ch); sh.lineTo(0, ch * 0.35); sh.lineTo(0, 0);
   C(new THREE.ExtrudeGeometry(sh, { depth: W, bevelEnabled: false }).rotateY(-Math.PI / 2).translate(W / 2, 0, 0), mats.foam); // behind the lid's hinge, over the back of the cabinet

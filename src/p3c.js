@@ -1129,7 +1129,8 @@ function tableGeo(group, style, W, D, H, mat, keys = true, mouseX = 0.3) { // ke
       Xd.rod(new V3(sx * 0.04 + ox, hy - 0.2, PULL_Z), new V3(sx * 0.04 + ox, hy + 0.2, PULL_Z), 0.006);
       for (const py of [hy - 0.19, hy + 0.19]) Xd.rod(new V3(sx * 0.04 + ox, py, -0.001), new V3(sx * 0.04 + ox, py, PULL_Z), 0.004);
     }
-    group.userData.door = { g: door, max: deg(80), hinge: new V3(hx, 0, 0), hold: true }; // the hand keeps hold of it as it opens
+    { const ys = [base + 0.12, H - 0.12], lk = cupHinges(group, door, hx, -1, t, 0.02, zb, ys, undefined, 0.02); { const L = new THREE.Group(); L.position.set(-hx, 0, 0); group.add(L); cupHinges(group, L, -hx, 1, t, 0.02, zb, ys, undefined, 0.02); } // the hinges, inside
+      group.userData.door = { g: door, max: deg(80), hinge: new V3(hx, 0, 0), hold: true, link: lk }; } // the hand keeps hold of it as it opens
     if (!open) T.box(0.004, H - base - 0.01, 0.002, 0, base + (H - base) / 2, 0.0005); // the gap between the doors
     group.userData.wardrobe = { rail: H - 0.12, shelf: H - 0.06, handle: hy };
     return;
@@ -1172,7 +1173,9 @@ function tableGeo(group, style, W, D, H, mat, keys = true, mouseX = 0.3) { // ke
           if (i === u) heightTag(group, sy + 0.006, x0 - sw / 2 + 0.045, -0.03); }
         if (i === u) heightTag(group, fl, x0 - sw / 2 + 0.045, -0.03);
       }
-      group.userData.door = { g: door, max: deg(85), hinge: new V3(xh0, 0, 0) };
+      if (open) for (let i = 1; i < n; i++) X.box(0.016, H - base - 0.044, 0.08, -W / 2 + 0.006 + i * cw, base + (H - base) / 2, -0.06); // a post between the doors, for them to hang on
+      { const lk = []; for (let i = 0; i < n; i++) { const hr = -W / 2 + 0.006 + (i + 1) * cw, last = i === n - 1, g = i === u ? door : new THREE.Group(); if (i !== u) { g.position.set(hr, 0, 0); group.add(g); } const f = cupHinges(group, g, hr, -1, t, open ? 0.017 : 0.02, -0.02, [base + 0.09, base + dh - 0.09], undefined, open ? 0.022 : last ? t - 0.006 : 0.008); if (i === u) lk.push(f); } // concealed hinges inside each door
+        group.userData.door = { g: door, max: deg(85), hinge: new V3(xh0, 0, 0), link: lk[0] }; }
       group.userData.drawers = null;
       return;
     }
@@ -3290,23 +3293,24 @@ function washerGeo(group, W, D, H) {
 function doorGeo(group, W, D, H) {
   const jw = Math.max(0, (+dv('jamb') || 0) / 1000), gap = jw ? 0.006 : 0, own = meshIn(group), lw = W - 2 * jw - gap, lh = H - jw - (jw ? 0.006 : 0.003), lt = 0.04, zf = jw ? -(D - lt) / 2 : 0, m = mats.foam;
   const jm = frameMatOf(dv('fmat') || 'white', mats.paper); if (jw) { for (const sx of [-1, 1]) own(new BoxG(jw, H, D).translate(sx * (W / 2 - jw / 2), H / 2, -D / 2), jm); own(new BoxG(W, jw, D).translate(0, H - jw / 2, -D / 2), jm); } // the jambs and the head (none: a leaf on its own)
-  const hx = -W / 2 + jw + gap / 2, leaf = new THREE.Group(); leaf.position.set(hx, 0, zf); group.add(leaf); const L = meshIn(leaf);
+  const hx = -W / 2 + jw + gap / 2, leaf = new THREE.Group(), pvx = hx - 0.001, pvz = zf - lt - 0.0045; leaf.position.set(pvx, 0, pvz); group.add(leaf); const leafIn = hung(leaf, hx - pvx, 0, zf - pvz), L = meshIn(leafIn); // it turns on its hinges' knuckles, on the side it opens to
+  if (jw) for (const y of [0.22, lh * 0.5, lh - 0.2]) own(new RoundedBoxGeometry(0.0016, 0.1, 0.03, 1, 0.0005).translate(-W / 2 + jw + 0.0006, y, pvz + 0.016), satinM()); // the hinges' other leaves, let into the jamb
   panelLeaf(L, m, lw, lh, lt); if (jw) { const sz = Math.min(0.012, -zf - 0.001); if (sz > 0.004) { for (const sx of [-1, 1]) own(new BoxG(0.012, H - jw, sz).translate(sx * (W / 2 - jw - 0.006), (H - jw) / 2, zf + 0.001 + sz / 2), jm); own(new BoxG(W - 2 * jw, 0.012, sz).translate(0, H - jw - 0.006, zf + 0.001 + sz / 2), jm); } } // the leaf, the stop it closes against
   const ly = S.ctrl / 1000;
   if (dv('dhandle') === 'panic') { // a panic bar across the push side: a channel on the leaf, the mechanism case at the latch end, a cap at the hinge end, and the round push bar in front that the hand presses in
-    const x0 = Math.min(0.07, lw * 0.1), x1 = lw - 0.035, cw = x1 - x0, al = new THREE.MeshStandardMaterial({ color: 0xc3c7cb, roughness: 0.32, metalness: 0.75, envMap: mats.metal.envMap }), bar = new THREE.Group(); bar.position.set(0, ly, 0); leaf.add(bar);
+    const x0 = Math.min(0.07, lw * 0.1), x1 = lw - 0.035, cw = x1 - x0, al = new THREE.MeshStandardMaterial({ color: 0xc3c7cb, roughness: 0.32, metalness: 0.75, envMap: mats.metal.envMap }), bar = new THREE.Group(); bar.position.set(0, ly, 0); leafIn.add(bar);
     L(new RoundedBoxGeometry(cw, 0.055, 0.04, 2, 0.008).translate(x0 + cw / 2, ly, 0.02), al); // the channel
     L(new RoundedBoxGeometry(0.12, 0.085, 0.07, 3, 0.012).translate(x1 - 0.06, ly, 0.035), al); // the latch case
     L(new RoundedBoxGeometry(0.035, 0.07, 0.06, 2, 0.01).translate(x0 + 0.0175, ly, 0.03), al); // the end cap
     const b0 = x0 + 0.04, b1 = x1 - 0.125; meshIn(bar)(new THREE.CylinderGeometry(0.017, 0.017, b1 - b0, 24).rotateZ(Math.PI / 2).translate((b0 + b1) / 2, 0, 0.088), al); // the push bar, far enough off the channel for the fingers behind it
     for (const bx of [b0 + 0.03, b1 - 0.03]) meshIn(bar)(new BoxG(0.02, 0.016, 0.05).translate(bx, 0, 0.063), al); // its arms into the channel
-    group.userData.door = { g: leaf, max: deg(55), sign: 1, hinge: new V3(hx, 0, zf), lever: bar, push: true, rose: new V3(hx + b1 - 0.1, ly, zf + 0.088), release: true }; // pushed in, then the leaf pushed open
+    group.userData.door = { g: leaf, max: deg(55), sign: 1, hinge: new V3(pvx, 0, pvz), lever: bar, push: true, rose: new V3(hx + b1 - 0.1, ly, zf + 0.088), release: true }; // pushed in, then the leaf pushed open
     group.userData.handle = new V3(hx + b1 - 0.1, ly, zf + 0.088); group.userData.handleAxis = 'x'; group.userData.handleR = 0.017;
     return;
   }
-  const lx = lw - 0.07, lever = new THREE.Group(); lever.position.set(lx, ly, 0.004); leaf.add(lever); // the lever, on its rose
-  doorHardware(L, leaf, lever, lx, ly, lt, lw, lh);
-  group.userData.door = { g: leaf, max: deg(55), sign: 1, hinge: new V3(hx, 0, zf), lever, rose: new V3(hx + lx, ly, zf + 0.004), release: true }; // pushed a little way open, the hand going with the lever // pushed open, away from the person
+  const lx = lw - 0.07, lever = new THREE.Group(); lever.position.set(lx, ly, 0.004); leafIn.add(lever); // the lever, on its rose
+  doorHardware(L, leafIn, lever, lx, ly, lt, lw, lh);
+  group.userData.door = { g: leaf, max: deg(55), sign: 1, hinge: new V3(pvx, 0, pvz), lever, rose: new V3(hx + lx, ly, zf + 0.004), release: true }; // pushed a little way open, the hand going with the lever // pushed open, away from the person
   group.userData.handle = new V3(hx + lx - 0.07, ly, zf + 0.054); group.userData.handleAxis = 'x'; group.userData.handleR = 0.0095;
 }
 /* a sofa cushion: two faces sewn round the edge, plump in the middle and pinched to points at the corners; your image fills the front */
@@ -3501,6 +3505,8 @@ function microwaveGeo(group, W, D, H) {
   const z0 = -0.02, Db = D - 0.02, cx0 = -W / 2 + 0.022, cx1 = W / 2 - pw - 0.012, cy0 = ft + 0.028, cy1 = H - 0.03, cd = Math.max(0.1, Db - 0.05), r = 0.008;
   const outline = (sh) => { const x0 = -W / 2, x1 = W / 2, y0 = ft, y1 = H; sh.moveTo(x0 + r, y0); sh.lineTo(x1 - r, y0); sh.quadraticCurveTo(x1, y0, x1, y0 + r); sh.lineTo(x1, y1 - r); sh.quadraticCurveTo(x1, y1, x1 - r, y1); sh.lineTo(x0 + r, y1); sh.quadraticCurveTo(x0, y1, x0, y1 - r); sh.lineTo(x0, y0 + r); sh.quadraticCurveTo(x0, y0, x0 + r, y0); return sh; };
   const ring = outline(new THREE.Shape()), hole = new THREE.Path(); hole.moveTo(cx0, cy0); hole.lineTo(cx0, cy1); hole.lineTo(cx1, cy1); hole.lineTo(cx1, cy0); hole.lineTo(cx0, cy0); ring.holes.push(hole);
+  const sx = W / 2 - pw - 0.0077, sy = [cy0 + (cy1 - cy0) * 0.2, cy0 + (cy1 - cy0) * 0.8]; // the two slots the door's latch hooks go into
+  for (const y of sy) { const h = new THREE.Path(); h.moveTo(sx - 0.0019, y - 0.01); h.lineTo(sx - 0.0019, y + 0.01); h.lineTo(sx + 0.0019, y + 0.01); h.lineTo(sx + 0.0019, y - 0.01); h.lineTo(sx - 0.0019, y - 0.01); ring.holes.push(h); own(new BoxG(0.0038, 0.02, 0.002).translate(sx, y, z0 - 0.022), mats.stemBlack); }
   own(new THREE.ExtrudeGeometry(ring, { depth: cd, bevelEnabled: false, curveSegments: 6 }).translate(0, 0, z0 - cd), mats.foam);
   own(new THREE.ExtrudeGeometry(outline(new THREE.Shape()), { depth: Db - cd, bevelEnabled: false, curveSegments: 6 }).translate(0, 0, -D), mats.foam);
   for (const fx of [-1, 1]) for (const fz of [z0 - 0.04, -D + 0.04]) own(new THREE.CylinderGeometry(0.013, 0.015, ft + 0.001, 20).translate(fx * (W / 2 - 0.04), ft / 2, fz), mats.stemBlack); // the rubber feet
@@ -3518,12 +3524,17 @@ function microwaveGeo(group, W, D, H) {
   own(new THREE.PlaneGeometry(pw * 0.5, pw * 0.2).translate(W / 2 - pw / 2, H * 0.78, -0.0112), litSign('mw', 320, 128, (c, w, h) => apText(c, '2:30', w / 2, h / 2 + 4, 96, '#ffb27a', '400')));
   for (let i = 0; i < 4; i++) own(new THREE.CylinderGeometry(0.004, 0.004, 0.002, 16).rotateX(Math.PI / 2).translate(W / 2 - pw / 2, H * (0.62 - i * 0.08), -0.013), mats.trim);
   own(new THREE.CylinderGeometry(0.009, 0.009, 0.003, 24).rotateX(Math.PI / 2).translate(W / 2 - pw / 2, S.ctrl / 1000, -0.013), mats.trim); // the start button, low on the panel
-  const hx = -W / 2 + 0.002, door = new THREE.Group(); door.position.set(hx, 0, 0); group.add(door); const L = meshIn(door);
-  L(new RoundedBoxGeometry(dw, H - ft - 0.012, 0.02, 2, 0.004).translate(dw / 2, ft + (H - ft) / 2, -0.01), mats.foam);
+  const hx = -W / 2 + 0.002, px = hx + 0.0068, pz = -0.0098, door = new THREE.Group(); door.position.set(px, 0, pz); group.add(door); const L = meshIn(hung(door, hx - px, 0, -pz)); // it turns on two pins let into its top and bottom edges
+  L(new RoundedBoxGeometry(dw, H - ft - 0.012, 0.019, 3, 0.004).translate(dw / 2, ft + (H - ft) / 2, -0.0095), mats.foam);
+  { const st = hingeM(), yb = ft + 0.006, yt = H - 0.006; for (const [ye, k] of [[yt, 1], [yb, -1]]) { const yp = ye + k * 0.0028; // the hinges, top and bottom: a plate screwed to the body's front, a tongue out of it over the door's edge, the pin down into the door
+      own(new RoundedBoxGeometry(0.015, 0.034, 0.0009, 1, 0.0003).translate(hx + 0.0095, yp - k * 0.0165, z0 + 0.0004), st); own(new RoundedBoxGeometry(0.0126, 0.0022, 0.0162, 2, 0.0008).translate(px, yp, -0.0121), st);
+      own(new THREE.CylinderGeometry(0.0019, 0.0019, 0.013, 16).translate(px, yp - k * 0.0045, pz), st); own(new THREE.CylinderGeometry(0.0034, 0.0034, 0.0014, 18).translate(px, yp + k * 0.0016, pz), st); // the pin and its head
+      for (const d of [0.013, 0.026]) own(new THREE.CylinderGeometry(0.0026, 0.0026, 0.0008, 16).rotateX(Math.PI / 2).translate(hx + 0.0095, yp - k * d, z0 + 0.0011), st); }
+    for (const y of sy) { const s = new THREE.Shape(); s.moveTo(0, -0.003); s.lineTo(0.0105, -0.003); s.lineTo(0.0125, -0.007); s.lineTo(0.0155, -0.007); s.lineTo(0.0165, 0.001); s.lineTo(0.0145, 0.0035); s.lineTo(0, 0.0035); s.closePath(); L(new THREE.ExtrudeGeometry(s, { depth: 0.0022, bevelEnabled: false }).rotateY(Math.PI / 2).translate(sx - hx - 0.0011, y, -0.0185), mats.cup); } } // the latch hooks by its free edge: shut, they sit in the slots
   L(new BoxG(dw * 0.72, (H - ft) * 0.62, 0.003).translate(dw * 0.44, ft + (H - ft) * 0.52, 0.0005), darkGloss); // the window
   L(new RoundedBoxGeometry(0.02, (H - ft) * 0.55, 0.022, 2, 0.006).translate(dw - 0.022, ft + (H - ft) * 0.5, 0.008), darkGloss); // the handle
-  L(new BoxG(dw - 0.04, H - ft - 0.05, 0.003).translate(dw / 2, ft + (H - ft) / 2, -0.021), mats.cup); // inside, seen when open
-  group.userData.door = { g: door, max: deg(95), sign: -1, hinge: new V3(hx, 0, 0), auto: true }; // the start button pressed, the door pops open
+  L(new BoxG(dw - 0.04, H - ft - 0.05, 0.003).translate(dw / 2, ft + (H - ft) / 2, -0.0195), mats.cup); // inside, seen when open
+  group.userData.door = { g: door, max: deg(95), sign: -1, hinge: new V3(px, 0, pz), auto: true }; // the start button pressed, the door pops open
 }
 /* a rice cooker: a round white body swelling a little at the middle, a silver band round its top with the display, a domed lid hinged at the back
    with the steam knob on it and the opening button at its front; open, the steel inner pot shows */
@@ -3568,7 +3579,8 @@ function binGeo(group, W, D, H) {
     lathe([new V2(R0 - t - 0.002, 0.012), new V2(R - t - 0.002, bh - 0.02), new V2(R - t - 0.0025, bh - 0.02), new V2(R0 - t - 0.0025, 0.012)], bag); // the bag
     lathe([new V2(R - 0.002, bh - 0.012), new V2(R + 0.0015, bh - 0.012), new V2(R + 0.0015, bh + 0.001), new V2(R - t - 0.001, bh + 0.001)], mats.trim); // the rim, capping the wall's top edge (just above it: no flicker)
   }
-  const hz = -D + 0.008, lid = new THREE.Group(); lid.position.set(0, bh, hz); group.add(lid); const lo = cz - hz; // hinged at the back
+  const hr = 0.0065, zbk = -D - (sq ? 0.008 : 0.003), hz = zbk - hr * 0.7, lid = new THREE.Group(); lid.position.set(0, bh, hz); group.add(lid); const lo = cz - hz; // hinged at the back, on a barrel clear of its edge
+  backHinges(own, meshIn(lid), lid.position, { xs: sq && W > 0.24 ? [-W * 0.27, W * 0.27] : [0], len: sq ? 0.05 : Math.min(0.055, W * 0.2), r: hr, y: bh, z: hz, zb: -D, zl: zbk, hb: 0.03, hl: Math.min(0.022, lh * 0.5), in: 0.003, th: sq ? 0.008 : 0.0045 });
   const lg = sq ? new THREE.ExtrudeGeometry(roundRect(W + 0.004, D + 0.004, r + 0.002), { depth: lh - 0.006, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006, bevelSegments: 3, curveSegments: 12 }).applyMatrix4(ON_DECK).translate(0, 0.006, D / 2 + 0.002)
     : new THREE.LatheGeometry([new V2(0, 0), new V2(R + 0.003, 0), new V2(R + 0.003, lh * 0.55), new V2(R - 0.012, lh), new V2(0, lh)], 72).scale(1, 1, kz);
   meshIn(lid)(lg.translate(0, 0, lo), mats.foam);
@@ -4794,7 +4806,10 @@ function dishwasherGeo(group, W, D, H) {
   inner(W - 0.02, 0.01, D - 0.06, 0, kick, tz - (D - 0.06) / 2); inner(W - 0.02, 0.01, D - 0.06, 0, kick + dh, tz - (D - 0.06) / 2); inner(W - 0.02, dh, 0.01, 0, kick + dh / 2, -D + 0.02); for (const sx of [-1, 1]) inner(0.01, dh, D - 0.06, sx * (W / 2 - 0.015), kick + dh / 2, tz - (D - 0.06) / 2); // the tub
   const rack = new THREE.MeshStandardMaterial({ color: 0x9aa0a6, metalness: 0.5, roughness: 0.4 });
   for (const ry of [kick + 0.06, kick + dh * 0.55]) { const rw = W - 0.08, rd = D - 0.14, rz = tz - 0.02 - rd / 2; for (const [a, b] of [[new V3(-rw / 2, ry, rz - rd / 2), new V3(rw / 2, ry, rz - rd / 2)], [new V3(-rw / 2, ry, rz + rd / 2), new V3(rw / 2, ry, rz + rd / 2)], [new V3(-rw / 2, ry, rz - rd / 2), new V3(-rw / 2, ry, rz + rd / 2)], [new V3(rw / 2, ry, rz - rd / 2), new V3(rw / 2, ry, rz + rd / 2)], [new V3(-rw / 2, ry + 0.08, rz + rd / 2), new V3(rw / 2, ry + 0.08, rz + rd / 2)]]) own(rodGeo(a, b, 0.003), rack); for (const [a, b] of [[new V3(-rw / 2, ry + 0.08, rz - rd / 2), new V3(rw / 2, ry + 0.08, rz - rd / 2)], ...[-1, 1].flatMap((sx) => [[new V3(sx * rw / 2, ry + 0.08, rz - rd / 2), new V3(sx * rw / 2, ry + 0.08, rz + rd / 2)], ...[-1, 1].map((sz) => [new V3(sx * rw / 2, ry, rz + sz * rd / 2), new V3(sx * rw / 2, ry + 0.08, rz + sz * rd / 2)])])]) own(rodGeo(a, b, 0.003), rack); for (const sx of [-1, 1]) own(new BoxG(0.022, 0.008, rd).translate(sx * (W / 2 - 0.03), ry, rz), inox); for (let i = 1; i < 9; i++) own(rodGeo(new V3(-rw / 2 + rw * i / 9, ry, rz - rd / 2), new V3(-rw / 2 + rw * i / 9, ry, rz + rd / 2), 0.002), rack); } // the racks: a wire basket each (a rim on four corner posts), on a runner along either side of the tub
-  const door = new THREE.Group(); door.position.set(0, kick, 0); door.rotation.x = deg(88) * (DW_DOOR.a ?? 0); group.add(door); group.userData.dwDoor = door; const od = meshIn(door);
+  const pz = -0.021, door = new THREE.Group(); door.position.set(0, kick, pz); door.rotation.x = deg(88) * (DW_DOOR.a ?? 0); group.add(door); group.userData.dwDoor = door; const od = meshIn(hung(door, 0, 0, -pz)); // it turns about its inner foot, so its steel side lies level with the tub's floor when it is down
+  { const st = hingeM(), hm = meshIn(door); for (const s of [-1, 1]) { const x = s * (W / 2 - 0.028); // at each side of its foot: a plate off the tub, a pin through it, the arm that lowers the door
+      own(new RoundedBoxGeometry(0.003, 0.016, 0.07, 1, 0.0008).translate(x, kick + 0.001, pz - 0.033), st); own(new THREE.CylinderGeometry(0.0032, 0.0032, 0.016, 16).rotateZ(Math.PI / 2).translate(x - s * 0.006, kick, pz), st);
+      hm(new RoundedBoxGeometry(0.003, 0.018, 0.012, 1, 0.0008).translate(x - s * 0.005, 0.007, 0.002), st); dropArm(hm, x + s * 0.0045, 0.045, 0.007, 0.0025, st); } }
   od(new RoundedBoxGeometry(W - 0.004, dh, 0.02, 2, 0.003).translate(0, dh / 2, -0.01), mats.foam); // the door panel, in the kitchen's color
   od(new BoxG(W - 0.004, 0.003, 0.018).translate(0, dh + 0.0015, -0.01), new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.5 })); // the control strip on its top edge
   if (!ct) { const band = 0.075, gl = new THREE.MeshStandardMaterial({ color: 0x17181b, roughness: 0.2, metalness: 0.3 }); od(new BoxG(W - 0.004, band, 0.003).translate(0, dh - band / 2, 0.0015), gl); // the control band across the door's top, glass-black
@@ -5483,12 +5498,13 @@ function cushionGeo(group, W, D, H) {
   own(body(W * 0.84, D * 0.84, 0.002).translate(0, bh - 0.0015, -D * 0.08), new THREE.MeshStandardMaterial({ color: 0xe6c9ad, roughness: 0.95 })); // the cushion
   own(body(W * 0.8, D * 0.8, 0.004).translate(0, bh, -D * 0.1), new THREE.MeshStandardMaterial({ color: 0x2a2b2d, roughness: 0.85 })); // the puff on it
   own(new BoxG(W * 0.7, 0.0012, 0.012).translate(0, bh + 0.0046, -D / 2), darkGloss); // its strap (dark)
-  const lid = new THREE.Group(); lid.position.set(0, bh, (-D + 0.004)); group.add(lid); // hinged at the edge away from the face, so the mirror opens toward it
+  const kr = Math.min(0.0026, bh * 0.3), kz = -D - kr * 0.5, lidP = new THREE.Group(); lidP.position.set(0, bh, kz); group.add(lidP); const lid = hung(lidP, 0, 0, -D + 0.004 - kz); // hinged at the edge away from the face, so the mirror opens toward it
+  { const P = lidP.position, lm = meshIn(lidP), kw = Math.min(0.022, W * 0.3); knuckles(own, lm, P, P, 'x', kw, kr, cm, 3); own(new BoxG(kw / 3 - 0.0006, kr * 1.1, 0.004).translate(-kw / 3, bh - kr * 0.55, kz + 0.002), cm); own(new BoxG(kw / 3 - 0.0006, kr * 1.1, 0.004).translate(kw / 3, bh - kr * 0.55, kz + 0.002), cm); lm(new BoxG(kw / 3 - 0.0006, kr * 1.1, 0.004).translate(0, kr * 0.55, 0.002), cm); } // its knuckles, moulded into the case and the lid
   meshIn(lid)(body(W * 1.005, D * 1.005, lh).translate(0, 0, (D - 0.004) + D * 0.0025), cm);
   meshIn(lid)(body(W * 0.8, D * 0.8, 0.0012).translate(0, -0.0007, (D - 0.004) - D * 0.1), mats.metal); // the mirror inside
   { const mp = mirrorPane(W * 0.8 - 0.002, D * 0.8 - 0.002, !sq); mp.position.set(0, -0.0009, 0.5 * D - 0.004); lid.add(mp); } // its glass, reflecting the face over it
   topDecal(lid, 'cosm', W * 0.86, D * 0.86, lh, (D - 0.004) + D * 0.0025 - D / 2, !sq); // your image on the lid
-  group.userData.door = { g: lid, max: deg(100), axis: 'x', sign: -1, hinge: new V3(0, bh, (-D + 0.004)), auto: true };
+  group.userData.door = { g: lidP, max: deg(100), axis: 'x', sign: -1, hinge: lidP.position.clone(), auto: true };
 }
 /* a corrugated parcel box: kraft board, the top flaps meeting along the middle under a strip of tape that runs down the front and back */
 function parcelGeo(group, W, D, H) {
@@ -8340,7 +8356,7 @@ function placeExtras(pose) {
       for (let a = deg(60); a <= deg(178); a += deg(1)) { wd.g.rotation.x = a * (wd.sign || 1); wd.g.updateMatrixWorld(true); mp.getWorldPosition(P); N.set(0, 0, 1).applyQuaternion(mp.getWorldQuaternion(q)); const v = N.dot(E.clone().sub(P).normalize()); if (v > bv) { bv = v; best = a; } }
       wd.g.rotation.x = r0; wd.max = best; }
   }
-  if (wd) { const b = wd.lever && S.source === 'box' ? doorBeats() : null, a = (b ? b.swing : S.mode === 'use' && !(S.source === 'box' && binLike() && dv('op') === 'pedal' && S.A && S.A.seated) ? anim.open : 0) * (b ? wd.max : doorSwing(wd)) * (wd.sign || 1); if (wd.axis === 'x') wd.g.rotation.x = a; else wd.g.rotation.y = a; if (holder.userData.handle && holder.userData.ctrlPt && marker.visible) ctrlFaceMarker(); if (b) { if (wd.push) wd.lever.position.z = -0.014 * b.press * (1 - b.spring); else wd.lever.rotation.z = deg(35) * b.press * (1 - b.spring); } } // a door swings out, a lid or a vane lifts // the lever: pressed down as the hand arrives, back up once it lets go
+  if (wd) { const b = wd.lever && S.source === 'box' ? doorBeats() : null, a = (b ? b.swing : S.mode === 'use' && !(S.source === 'box' && binLike() && dv('op') === 'pedal' && S.A && S.A.seated) ? anim.open : 0) * (b ? wd.max : doorSwing(wd)) * (wd.sign || 1); if (wd.axis === 'x') wd.g.rotation.x = a; else wd.g.rotation.y = a; if (wd.link) wd.link(a); if (holder.userData.handle && holder.userData.ctrlPt && marker.visible) ctrlFaceMarker(); if (b) { if (wd.push) wd.lever.position.z = -0.014 * b.press * (1 - b.spring); else wd.lever.rotation.z = deg(35) * b.press * (1 - b.spring); } } // a door swings out, a lid or a vane lifts // the lever: pressed down as the hand arrives, back up once it lets go
   const bfd = holder.userData.bookFold; if (bfd) bfd.g.rotation.y = -Math.PI * bookOpenT(); // a book opening: its front half over to the left, flat
   const fd = holder.userData.fold; if (fd) { const t = smooth01(anim.open), a = (1 - t) * Math.PI; if (fd.book) fd.g.rotation.y = a; else fd.g.rotation.x = a; } // a foldable opens as the hands come up
   const sk = holder.userData.sink; // kitchen sink: water from the faucet into the bowl

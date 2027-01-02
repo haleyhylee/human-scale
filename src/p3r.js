@@ -43,11 +43,13 @@ function safeGeo(group, W, D, H) {
   for (const s of [-1, 1]) { own(new RoundedBoxGeometry(t, H, D - t - dt, 3, 0.008).translate(s * (W / 2 - t / 2), H / 2, -D + t + (D - t - dt) / 2), mats.foam); own(new RoundedBoxGeometry(W - 2 * t, t, D - t - dt, 3, 0.006).translate(0, s > 0 ? H - t / 2 : t / 2, -D + t + (D - t - dt) / 2), mats.foam); } // the sides, top and bottom
   own(new BoxG(W - 2 * t, H - 2 * t, 0.003).translate(0, H / 2, -D + t + 0.0015), felt); own(new BoxG(W - 2 * t, 0.003, D - t - dt).translate(0, t + 0.0015, -D + t + (D - t - dt) / 2), felt); // felt lining
   if (H > 0.45) { const sy = H > 0.8 ? [H * 0.36, H * 0.66] : [H * 0.5]; for (const y of sy) own(new BoxG(W - 2 * t - 0.004, 0.012, D - t - dt - 0.02).translate(0, y, -D + t + (D - t - dt) / 2 - 0.008), mats.foam); } // shelves
-  const hx = -W / 2 + 0.002, door = new THREE.Group(); door.position.set(hx, 0, 0); group.add(door); const dm = meshIn(door), dw = W - 0.006;
+  const hx = -W / 2 + 0.002, px = -W / 2 - 0.0085, pz = -0.008, door = new THREE.Group(); door.position.set(px, 0, pz); group.add(door); const dm = meshIn(hung(door, hx - px, 0, -pz)), dw = W - 0.006; // it turns on barrels outside its left edge
   dm(new RoundedBoxGeometry(dw, H - 0.006, dt, 3, 0.01).translate(dw / 2 + 0.001, H / 2, -dt / 2), mats.foam); // the door
   dm(new BoxG(dw - 0.04, H - 0.05, 0.003).translate(dw / 2, H / 2, -dt - 0.0015), dk); // its inner plate
   const by = H > 0.5 ? [H * 0.25, H * 0.75] : [H * 0.5]; for (const y of by) dm(new THREE.CylinderGeometry(0.011, 0.011, 0.03, 16).rotateZ(Math.PI / 2).translate(dw - 0.015 + 0.012, y, -dt / 2), st); // bolts in its free edge, out into the frame
-  for (const y of [0.06, H - 0.06]) own(new THREE.CylinderGeometry(0.009, 0.009, Math.min(0.08, H * 0.2), 16).translate(-W / 2 - 0.004, y, -0.008), st); // the hinge barrels
+  for (const y of [Math.min(0.11, H * 0.2), H - Math.min(0.11, H * 0.2)]) { const hl = Math.min(0.1, H * 0.22), k = hl / 3; knuckles(own, meshIn(door), door.position, new V3(px, y, pz), 'y', hl, 0.0085, st, 3); // the hinges: the door's knuckle between two of the body's
+    for (const q of [-1, 1]) own(new RoundedBoxGeometry(0.0045, k - 0.001, 0.095, 1, 0.001).translate(-W / 2 - 0.0018, y + q * k, pz - 0.0475), st); // the body's straps, back along its side
+    meshIn(door)(new RoundedBoxGeometry(0.014, k - 0.001, 0.008, 1, 0.001).translate(0.007, 0, 0).translate(0, y, 0), st); } // the door's, into its edge
   const kx = dw * 0.68, ky = clamp(H > 0.8 ? H * 0.88 : H > 0.4 ? H * 0.55 : H * 0.62, 0.17, 1.25), kw = 0.075, kh = 0.1; // the keypad
   dm(new RoundedBoxGeometry(kw, kh, 0.01, 2, 0.004).translate(kx, ky, 0.005), dk);
   dm(new BoxG(kw * 0.7, 0.016, 0.002).translate(kx, ky + kh * 0.32, 0.011), new THREE.MeshStandardMaterial({ color: 0x9fe0c8, emissive: 0x3aa58a, emissiveIntensity: 0.5 })); // its display
@@ -56,7 +58,7 @@ function safeGeo(group, W, D, H) {
   dm(new THREE.CylinderGeometry(0.024, 0.026, 0.016, 28).rotateX(Math.PI / 2).translate(lx0, ly, 0.008), st);
   dm(new THREE.CylinderGeometry(0.012, 0.012, lz, 18).rotateX(Math.PI / 2).translate(lx0, ly, lz / 2), st);
   dm(new THREE.CapsuleGeometry(lr, lL, 4, 14).rotateZ(Math.PI / 2).translate(lx0 + lL / 2, ly, lz), st);
-  if (H > 0.8) group.userData.door = { g: door, max: deg(95), sign: -1, hinge: new V3(hx, 0, 0), hold: true, edge: new V3(hx + dw, H / 2, 0) };
+  if (H > 0.8) group.userData.door = { g: door, max: deg(95), sign: -1, hinge: new V3(px, 0, pz), hold: true, edge: new V3(hx + dw, H / 2, 0) };
   group.userData.handle = new V3(hx + lx0 + lL * 0.62, ly, lz); group.userData.handleAxis = 'x'; group.userData.handleR = lr;
   group.userData.ctrlPt = group.userData.handle.clone();
 }
@@ -128,14 +130,16 @@ function bbqGeo(group, W, D, H) {
     const at = (L, y) => { const t = (ly - y) / (ly - (L.wheel ? 0.075 : 0.02)), r = lr + 0.1 * t; return new V3(Math.sin(L.a) * r, y, cz - Math.cos(L.a) * r); };
     const tri = legs.map((L) => at(L, ty)); for (let i = 0; i < 3; i++) Xd.rod(tri[i], tri[(i + 1) % 3], 0.007); // the triangle shelf between the legs
     const ap = R * 0.42; own(new THREE.LatheGeometry([new V2r(0.0001, ly - 0.1), new V2r(ap, ly - 0.09), new V2r(ap + 0.01, ly - 0.03)], 32).translate(0, 0, cz), st); Xd.rod(new V3(0, ly - 0.03, cz), new V3(0, prof[2].y, cz), 0.006); // the ash pan, hung from the bowl's bottom
-    const lid = new THREE.Group(); lid.position.set(0, by, cz - R); group.add(lid); const ld = meshIn(lid); // hinged at the back of the rim
+    const hzb = cz - R - 0.016, lidP = new THREE.Group(); lidP.position.set(0, by + 0.002, hzb); group.add(lidP); const lid = hung(lidP, 0, -0.002, 0.016), ld = meshIn(lid); // hinged behind the back of the rim
+    { const P = lidP.position, hm = meshIn(lidP); knuckles(own, hm, P, P, 'x', 0.09, 0.0085, st); own(new RoundedBoxGeometry(0.086, 0.028, 0.022, 2, 0.004).translate(0, by - 0.018, hzb + 0.008), st); hm(new RoundedBoxGeometry(0.05, 0.03, 0.022, 2, 0.004).translate(0, 0.018, 0.0075), st); // a bracket on the bowl, one on the dome, the barrel between them
+      for (const q of [-1, 0, 1]) { const k = 0.018; if (q) own(new BoxG(k - 0.001, 0.012, 0.008).translate(q * 0.036, by - 0.004, hzb + 0.003), st); else own(new BoxG(k - 0.001, 0.012, 0.008).translate(0, by - 0.004, hzb + 0.003), st); } }
     const lp = []; for (let i = 0; i <= 16; i++) { const a = (i / 16) * Math.PI / 2; lp.push(new V2r(R * Math.cos(a) + 0.0001, lh * Math.sin(a))); }
     ld(new THREE.LatheGeometry(lp, 56).translate(0, 0, R), mats.foam); ld(new THREE.LatheGeometry(lp.map((p) => new V2r(Math.max(0.0001, p.x - 0.004), p.y - 0.003)).reverse(), 56).translate(0, 0, R), dk); // the dome, black inside
     ld(new THREE.CylinderGeometry(0.045, 0.05, 0.012, 24).translate(0, lh + 0.004, R), st); // the vent on its top
     const ha = deg(52), hzp = R + R * Math.cos(ha), hyp = lh * Math.sin(ha), hl = 0.13, ho = 0.045, nx = Math.cos(ha) * lh, ny = Math.sin(ha) * R, nn = Math.hypot(nx, ny), n = new V3(0, nx / nn, ny / nn); // the handle: a bar across the dome's front, out from it on two posts
     const hb = new V3(0, hyp, hzp).addScaledVector(n, ho), Xl = kit(lid, dk); Xl.rod(hb.clone().add(new V3(-hl / 2, 0, 0)), hb.clone().add(new V3(hl / 2, 0, 0)), 0.013); for (const s of [-1, 1]) kit(lid, st).rod(new V3(s * hl * 0.42, hyp, hzp).addScaledVector(n, -0.004), new V3(s * hl * 0.42, hb.y, hb.z), 0.006);
-    group.userData.door = { g: lid, max: deg(80), axis: 'x', sign: -1, hinge: new V3(0, by, cz - R), hold: true };
-    group.userData.handle = hb.clone().add(lid.position); group.userData.handleAxis = 'x'; group.userData.handleR = 0.013;
+    group.userData.door = { g: lidP, max: deg(80), axis: 'x', sign: -1, hinge: lidP.position.clone(), hold: true };
+    group.userData.handle = hb.clone().add(new V3(0, by, cz - R)); group.userData.handleAxis = 'x'; group.userData.handleR = 0.013;
     group.userData.ctrlPt = group.userData.handle.clone();
     return;
   }
@@ -149,12 +153,12 @@ function bbqGeo(group, W, D, H) {
   for (const s of [-1, 1]) { const x = s * (fw / 2 + sw / 2); kit(group, st).box(sw, 0.025, fd - 0.04, x, ch + fb - 0.0125, fz - fd / 2, 0, 0.006); Xd.box(0.03, ch + fb - 0.03, 0.03, s * (fw / 2 + 0.015), (ch + fb - 0.03) / 2, zb + 0.08, 0, 0.004); } // the side shelves (a bracket under each)
   const pz = fz + 0.035; kit(group, st).box(fw, 0.09, 0.035, 0, ch + 0.045, fz + 0.0175 - 0.001, 0, 0.006); // the control panel
   for (let i = 0; i < 4; i++) { const x = -fw * 0.36 + i * fw * 0.24; own(new THREE.CylinderGeometry(0.022, 0.024, 0.03, 24).rotateX(Math.PI / 2).translate(x, ch + 0.045, pz + 0.015), dk); }
-  const hood = new THREE.Group(); hood.position.set(0, ch + fb, zb); group.add(hood); const hm = meshIn(hood), hr = Math.min(0.24, (H - ch - fb) - 0.01); // hinged at the back of the firebox
+  const hzb = zb - 0.0065, hoodP = new THREE.Group(); hoodP.position.set(0, ch + fb, hzb); group.add(hoodP); const hood = hung(hoodP, 0, 0, zb - hzb); backHinges(own, meshIn(hoodP), hoodP.position, { xs: [-fw * 0.34, fw * 0.34], len: 0.08, r: 0.0085, y: ch + fb, z: hzb, zb, zl: zb, hb: 0.05, hl: 0.04, in: 0.008, m: st, screws: true }); const hm = meshIn(hood), hr = Math.min(0.24, (H - ch - fb) - 0.01); // hinged at the back of the firebox
   const pts = [[0, 0]]; for (let i = 0; i <= 18; i++) { const a = (i / 18) * Math.PI; pts.push([fd / 2 - Math.cos(a) * fd / 2, Math.sin(a) * hr]); } pts.push([fd, 0]);
   hm(profX(pts.map(([z, y]) => [z, y]), fw), mats.foam); // the hood
   hm(new THREE.CylinderGeometry(0.028, 0.028, 0.012, 24).rotateX(Math.PI / 2 - deg(30)).translate(0, hr * 0.78, fd * 0.5 + fd * 0.34), st); // the thermometer
   const hzh = fd - 0.012, hyh = hr * 0.42, ho = 0.055, Xh = kit(hood, st); Xh.rod(new V3(-fw * 0.38, hyh, hzh + ho), new V3(fw * 0.38, hyh, hzh + ho), 0.013); for (const s of [-1, 1]) Xh.rod(new V3(s * fw * 0.36, hyh, hzh - 0.01), new V3(s * fw * 0.36, hyh, hzh + ho), 0.009); // the bar handle along its front
-  group.userData.door = { g: hood, max: deg(80), axis: 'x', sign: -1, hinge: new V3(0, ch + fb, zb), hold: true };
+  group.userData.door = { g: hoodP, max: deg(80), axis: 'x', sign: -1, hinge: hoodP.position.clone(), hold: true };
   group.userData.handle = new V3(0.06, ch + fb + hyh, zb + hzh + ho); group.userData.handleAxis = 'x'; group.userData.handleR = 0.013;
   group.userData.ctrlPt = group.userData.handle.clone();
 }
