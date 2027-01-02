@@ -78,7 +78,7 @@ APP.dataset.mtab = 'prod';
   };
   window.matchMedia('(max-width: 860px)').addEventListener('change', place); place();
   /* the product list covers the whole phone screen, so while it is open the search box goes with it, at its top */
-  const inList = (focus) => { if ($('popProduct').hidden) return; const ex = $('scenEx'), phone = window.matchMedia('(max-width: 860px)').matches;
+  const inList = (focus) => { if ($('popProduct').hidden) return; const ex = $('scenEx');
     const bd = $('popProduct').querySelector('.popbd'); if (srch.parentNode !== bd) { bd.prepend(srch); if (ex) srch.after(ex); if (focus === true) $('presetQ').focus({ preventScroll: true }); } }; /* on a phone and a desktop alike: the search box at the top of the list, its example words right under it */ /* the product list always carries the search box, right above its example words */
   new MutationObserver(() => requestAnimationFrame(inList)).observe($('popProduct'), { attributes: true, attributeFilter: ['hidden'] });
   $('presetQ').addEventListener('focus', () => { if (!qHold) requestAnimationFrame(() => inList(true)); });
@@ -746,7 +746,7 @@ if (PV) {
 } else { // the list's preview: a copy of this page beside it, showing the person using the product pointed at; the page's own settings never touched
   let box = null, fr = null, want = null, ready = false, shown = null;
   const fine = () => matchMedia('(hover: hover) and (min-width: 861px)').matches;
-  const send = () => { if (!ready || !want || !fr.contentWindow.__pv) return; const key = [want, S.persona, S.height, S.bmi, S.posture].join('|'); if (key === shown) return; shown = key; fr.contentWindow.__pv({ k: want, persona: S.persona, height: S.height, bmi: S.bmi, posture: S.posture }); };
+  const send = () => { if (!ready || !want || !fr.contentWindow.__pv) return; const key = [want, S.persona, S.height, S.bmi, S.posture].join('|'); if (key === shown) return; shown = key; fr.contentWindow.__pv({ k: want, persona: S.persona, height: S.height, bmi: S.bmi, posture: S.posture }); requestAnimationFrame(() => { fr.style.visibility = ''; }); };
   const place = () => {
     if (!box) return;
     const r = $('popProduct').getBoundingClientRect(), room = r.left - 24;
@@ -761,7 +761,7 @@ if (PV) {
       const ic = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
       box.innerHTML = `<div class="pvbar"><button type="button" data-step="-2">${ic('M7 6v12M17 6l-6 6 6 6')}</button><button type="button" data-step="-1">${ic('M15 6l-6 6 6 6')}</button><span class="pvname"></span><button type="button" data-step="1">${ic('M9 6l6 6-6 6')}</button><button type="button" data-step="2">${ic('M17 6v12M7 6l6 6-6 6')}</button></div>`;
       box.querySelector('.pvbar').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) step(+b.dataset.step); });
-      fr = document.createElement('iframe'); fr.tabIndex = -1; fr.title = 'preview'; fr.setAttribute('aria-hidden', 'true'); fr.src = `${location.pathname}?pv=1`;
+      fr = document.createElement('iframe'); fr.tabIndex = -1; fr.title = 'preview'; fr.setAttribute('aria-hidden', 'true'); fr.style.visibility = 'hidden'; fr.src = `${location.pathname}?pv=1`; // unseen until it has a product to show: never the half-loaded page
       fr.addEventListener('load', () => { const t = setInterval(() => { if (fr.contentWindow && fr.contentWindow.__pv) { clearInterval(t); ready = true; send(); } }, 100); });
       box.prepend(fr); document.body.append(box); addEventListener('resize', place);
       $('popProduct').addEventListener('animationend', place); // the list rises into place as it opens: line up with where it ends, not where it was mid-way

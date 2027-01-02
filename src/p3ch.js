@@ -166,7 +166,7 @@ function bowlHold(P, D3) {
 }
 
 /* ---------- a workbench of aluminium profile: 45 mm T-slot legs and rails, die-cast corner brackets, levelling feet, a laminated top, a T-slot plate along its back ---------- */
-const TSLOT = { g: null };
+
 function tslotGeo(L, s = 0.045) { // a length of slotted profile standing on y = 0: four T-slots down it
   const h = s / 2, a = 0.005, lip = 0.0045, b = 0.0095, d = 0.0145, c = 0.0025, q = [[h - c, -h], [h, -h + c], [h, -a], [h - lip, -a], [h - lip, -b], [h - lip - 0.004, -b], [h - d, -a], [h - d, a], [h - lip - 0.004, b], [h - lip, b], [h - lip, a], [h, a], [h, h - c]], sh = new THREE.Shape();
   for (let k = 0; k < 4; k++) { const cs = [1, 0, -1, 0][k], sn = [0, 1, 0, -1][k]; q.forEach(([x, y], i) => { const X = x * cs - y * sn, Y = x * sn + y * cs; if (!k && !i) sh.moveTo(X, Y); else sh.lineTo(X, Y); }); } sh.closePath(); const hole = new THREE.Path(); hole.absarc(0, 0, 0.005, 0, Math.PI * 2, true); sh.holes.push(hole);

@@ -2,7 +2,7 @@
 
 The product rules (quality, materials, sizes, poses, when to push) are in `CLAUDE.md`: read it first.
 
-The site is one file, `index.html`, built from the parts in `src/`.
+The site is one file, `index.html`, built from the parts in `src/`; the product pictures in `thumbs/` load as they come into view.
 
 - `src/p1.html`: the page (markup and CSS). `src/p2*.js`–`p8.js`: the script, joined in order.
   p2 people and presets · p3 scene and product models · p3b the body and hands · p3c product details and grips ·
@@ -17,17 +17,16 @@ The site is one file, `index.html`, built from the parts in `src/`.
 - `tools/`: build and test scripts, written for a workspace with the parts in `/home/claude/hs` and the
   tests in `/home/claude/work/tests`; change those paths to suit.
   - `build.sh`: joins `src/` into `index.html` (keeping its `<head>`, like `build.ps1`) and checks the syntax; runs from any folder.
-  - `make_site.py`: makes the published `index.html`.
   - `mkdbg.py`: a debug build served on 127.0.0.1:8766 for the Playwright tests.
   - `smoke.cjs`: opens every preset, reports errors. `handchk.cjs`: checks hands against products (`key:place:k=v`, `--play`).
   - `rulecheck.cjs`: tries the rules of `CLAUDE.md` on every product (materials, frames, loose or floating parts, body contact, size sources). About 20 minutes in two shards (`SHARD=0/2`, `SHARD=1/2`), or give it product keys. Known leftovers: `rule-baseline.json`.
-  - `thumbs.cjs`: re-renders the preview pictures into `p8.js` (run after a product's model changes).
+  - `thumbs.cjs`: re-renders the preview pictures into `thumbs/<key>.webp` and their versions into `src/p8.js` (run after a product's model changes).
 
 - `api/guestbook.js`: the guestbook, a Vercel function on Upstash Redis. It needs the Upstash integration's
   `*_REST_API_URL` / `*_REST_API_TOKEN` and `GUESTBOOK_PASSWORD` (the delete password, never in the repository)
   in the Vercel project's environment variables. Without them the list shows as not ready and notes go to GitHub issues.
 
-After a change: build, smoke test, check the changed products with handchk, make the site, commit `index.html` and `src/`.
+After a change: build, smoke test, check the changed products with handchk, commit `index.html`, `src/` and `thumbs/`.
 
 ## Keeping keys secret
 

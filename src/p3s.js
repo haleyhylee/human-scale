@@ -253,7 +253,7 @@ DETAIL.softbox = [];
 /* a cake dome: a round cake board (a stand with a short foot, as an option) under a clear glass bell with a knob on top, a cake inside */
 function cakedomeGeo(group, W, D, H) {
   if (S.style === 'cloche') { // a room-service cloche: a white plate with its rim, the meal on it, a polished steel dome with a rolled edge and a knob; Play lifts the dome off by its knob and sets it back
-    const own = meshIn(group), cz = -D / 2, R = W / 2, V2 = THREE.Vector2, plate = new THREE.MeshStandardMaterial({ color: 0xf7f6f2, roughness: 0.25 }), steel = new THREE.MeshStandardMaterial({ color: 0xe2e4e6, metalness: 1, roughness: 0.1, envMap: mats.metal.envMap });
+    const own = meshIn(group), cz = -D / 2, R = W / 2, V2 = THREE.Vector2, plate = new THREE.MeshStandardMaterial({ color: 0xf7f6f2, roughness: 0.25 });
     own(new THREE.LatheGeometry([[0.0001, 0], [R * 0.55, 0], [R * 0.6, 0.006], [R * 0.68, 0.01], [R * 0.97, 0.016], [R, 0.02], [R * 0.98, 0.022], [R * 0.7, 0.015], [R * 0.62, 0.012], [0.0001, 0.012]].map(([r, y]) => new V2(r, y)), 64).translate(0, 0, cz), plate); // the plate: a foot ring, the well, the wide rim
     const food = (c, x, z, rx, ry, rz) => own(new THREE.SphereGeometry(1, 20, 12).scale(rx, ry, rz).translate(x, 0.012 + ry * 0.6, cz + z), new THREE.MeshStandardMaterial({ color: c, roughness: 0.7 }));
     food(0x7a4a2a, -R * 0.12, 0, R * 0.3, 0.022, R * 0.22); food(0xf0e2b0, R * 0.25, -R * 0.15, R * 0.17, 0.025, R * 0.15); food(0x5c9a3c, R * 0.22, R * 0.2, R * 0.12, 0.015, R * 0.1); food(0xd24a2c, -R * 0.05, R * 0.3, R * 0.07, 0.012, R * 0.07); // the meal: a steak, a mash, greens, a tomato
@@ -353,7 +353,7 @@ function bigCaseGeo(group, W, D, H) {
 }
 function showcaseGeo(group, W, D, H) {
   if (S.style === 'multideck' || S.style === 'reachin' || S.style === 'island') return bigCaseGeo(group, W, D, H);
-  const own = meshIn(group), meat = S.style === 'meat', sq = dv('form') === 'square', cz = -D / 2, bh = Math.min(0.85, H * 0.6), gh = H - bh, fm = frameMatOf(dv('fmat'), mats.foam), gt = 0.006, y0 = bh + 0.02, yt = H - 0.03, zb = -D + 0.03,
+  const own = meshIn(group), meat = S.style === 'meat', sq = dv('form') === 'square', cz = -D / 2, bh = Math.min(0.85, H * 0.6), fm = frameMatOf(dv('fmat'), mats.foam), gt = 0.006, y0 = bh + 0.02, yt = H - 0.03, zb = -D + 0.03,
     gl = new THREE.MeshPhysicalMaterial({ color: 0xf2f7f8, roughness: 0.02, transparent: true, opacity: 0.16, clearcoat: 1, depthWrite: false, side: THREE.DoubleSide }), edge = new THREE.MeshStandardMaterial({ color: 0x9cc4bd, roughness: 0.15, transparent: true, opacity: 0.75 });
   kit(group, mats.foam).box(W, bh - 0.1, D, 0, 0.1 + (bh - 0.1) / 2, cz, 0, 0.004); own(new BoxG(W - 0.04, 0.1, D - 0.06).translate(0, 0.05, cz + 0.01 - 0.02), new THREE.MeshStandardMaterial({ color: 0x222326, roughness: 0.8 })); // the base, its kick plinth
   own(new BoxG(W - 0.12, 0.09, 0.004).translate(0, 0.17, 0.001), new THREE.MeshStandardMaterial({ color: 0x2b2c2f, roughness: 0.7 })); for (let i = 0; i < 4; i++) own(new BoxG(W - 0.16, 0.006, 0.004).translate(0, 0.14 + i * 0.02, 0.004), fm); // the condenser's louvred grille
@@ -1209,7 +1209,7 @@ DETAIL.extg = [];
 
 /* a CCTV camera: a dome under its ceiling plate, or a bullet camera on a wall bracket */
 function cctvGeo(group, W, D, H) {
-  const own = meshIn(group), dome = (S.style || 'bullet') === 'dome', dk = darkM();
+  const own = meshIn(group), dome = (S.style || 'bullet') === 'dome';
   if (dome) { cctvDome(own, W, D, H); return; } if (S.style === 'home') { cctvHome(group, W, D, H); return; }
   const bl = D * 0.6, br = Math.min(W, H) * 0.32, by = H * 0.62; // the bracket from the wall plate, the body tipped down toward you
   own(new THREE.CylinderGeometry(W * 0.4, W * 0.4, 0.012, 32).rotateX(Math.PI / 2).translate(0, by, -D + 0.006), mats.foam); kit(group, mats.foam).rod(new V3(0, by, -D + 0.01), new V3(0, by + 0.01, -D + 0.08), 0.012);

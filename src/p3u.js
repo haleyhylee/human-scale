@@ -670,7 +670,7 @@ GRIP_LAYS.megaph = (W, D, H) => ({ hw: 0.03, hd: 0.036, hc: (H - W / 2 - (W / 2)
 
 function ktoolGeo(group, W, D, H) {
   const own = meshIn(group), st = S.style || 'chef', cz = -D / 2, L = ktoolLay(W, D, H), hl = L.hl, steelB = new THREE.MeshStandardMaterial({ color: 0xcfd4d8, roughness: 0.32, metalness: 0.45, side: THREE.DoubleSide });
-  const rivet = new THREE.MeshStandardMaterial({ color: 0xc8ccd0, roughness: 0.3, metalness: 0.8 });
+  
   if (st === 'chef' || st === 'cleaver' || st === 'paring' || st === 'bread' || st === 'butter' || st === 'icing') return knifeGeo(group, W, D, H);
   own(new RoundedBoxGeometry(L.hw * 0.85, hl, L.hd * 0.7, 3, 0.006).translate(0, hl / 2, cz), mats.foam); // the grip
   if (st === 'ladle') { const R = W / 2, top = H - 2 * R; // a long steel stem up to the bowl's rim, the bowl opening toward you
@@ -960,7 +960,7 @@ function sevenSeg(x, str, x0, y0, dh, col, ghost) { // draws str (digits and ':'
   }
 }
 function aclockGeo(group, W, D, H) {
-  const own = meshIn(group), cz = -D / 2, body = mats.foam, V2 = THREE.Vector2, steel = new THREE.MeshStandardMaterial({ color: 0xd2d6da, roughness: 0.18, metalness: 0.9, envMap: mats.metal && mats.metal.envMap }), blk = new THREE.MeshStandardMaterial({ color: 0x1f2022, roughness: 0.5 });
+  const own = meshIn(group), cz = -D / 2, body = mats.foam, steel = new THREE.MeshStandardMaterial({ color: 0xd2d6da, roughness: 0.18, metalness: 0.9, envMap: mats.metal && mats.metal.envMap }), blk = new THREE.MeshStandardMaterial({ color: 0x1f2022, roughness: 0.5 });
   if ((S.style || 'bell') === 'digital') {
     own(new RoundedBoxGeometry(W, H, D, 6, Math.min(W, H, D) * 0.28).translate(0, H / 2, cz), body); // the body
     const fw = W * 0.86, fh = H * 0.7, ft = texOnce('aclockSeg', 512, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#16181b'); g.addColorStop(1, '#0b0c0e'); x.fillStyle = g; x.fillRect(0, 0, w, h);
@@ -1266,7 +1266,7 @@ DETAIL.flosser = [MAT_ROW];
 /* briefcases carried by the top handle, hanging from the hand: a hard attaché case (a boxy shell, the lid seam round it, metal edge trim, two latches) and a
    structured leather briefcase (soft corners, a zip along the top, a front pocket). The handle's grip bar sits where the fingers hook */
 function briefGeo(group, W, D, H) {
-  const own = meshIn(group), hard = S.style !== 'soft', cz = -D / 2, gold = new THREE.MeshStandardMaterial({ color: 0xc9cdd1, roughness: 0.25, metalness: 0.85 }), dark = new THREE.MeshStandardMaterial({ color: 0x232427, roughness: 0.5 }), body = hard ? mats.foam : (dv('mat') === 'leather' ? mats.leather : mats.foam);
+  const own = meshIn(group), hard = S.style !== 'soft', cz = -D / 2, body = hard ? mats.foam : (dv('mat') === 'leather' ? mats.leather : mats.foam);
   if (S.style === 'kelly') { // a structured trapezoid handbag (sellier: crisp edges): front and back panels with piped edges, triangular side gussets folded in, a flap over the top and down the front, two straps across it to a gold hasp with a round turn-lock and a little padlock, a leather key tag, one curved handle on gold rings, four gold studs underneath. Its flap faces away from the body as it is carried
     const n0 = group.children.length, L = bagMat(), au = new THREE.MeshStandardMaterial({ color: 0xe0b85c, roughness: 0.3, metalness: 0.55, emissive: 0x3a2a08, emissiveIntensity: 0.35 }), tw = 0.41, pt = 0.005, kW = (y) => W * (0.5 - (0.5 - tw) * (y / H));
     const trapS = (ins, y0, y1, rc, insTop = ins) => { const a = kW(y0) - ins, c = kW(y1) - insTop, sh = new THREE.Shape(); sh.moveTo(-a + rc, y0); sh.lineTo(a - rc, y0); sh.quadraticCurveTo(a, y0, a - (a - c) * rc / (y1 - y0), y0 + rc); sh.lineTo(c, y1); sh.lineTo(-c, y1); sh.lineTo(-a + (a - c) * rc / (y1 - y0), y0 + rc); sh.quadraticCurveTo(-a, y0, -a + rc, y0); return sh; };

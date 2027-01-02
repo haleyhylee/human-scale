@@ -164,7 +164,6 @@ function scenApply(sc) {
   if (sc.hcm) { const p = PERSONAS[S.persona]; S.height = clamp(sc.hcm, p.hr[0], p.hr[1]); }
   if (sc.key) applyPreset(sc.key); else refresh({ refit: true });
   if (sc.where && S.source === 'box' && placeOk(sc.where)) { const b = $('placeSeg').querySelector(`[data-place="${sc.where}"]`); if (b && !b.disabled) b.click(); }
-  if (typeof syncPersonaUI === 'function') syncPersonaUI();
   refresh({ rebuild: true, refit: true }); commit();
   $('presetQ').value = ''; presetSearch(); $('presetQ').blur(); if (typeof closePop === 'function') closePop();
 }
@@ -185,7 +184,7 @@ function presetSearch() {
   $('presetChips').classList.toggle('searching', !!q); $('presetNone').hidden = !q || hits > 0; syncGrpToggle();
 }
 /* the preview over the list: a product pointed at (not yet picked) shown in the box under the search; off the list, the one in use */
-const THUMB = (k) => { const T = typeof THUMBS !== 'undefined' ? THUMBS : {}, f = familyOf(k); return T[k] || (f && T[FAMILIES[f].sizes[0][0]]) || ''; }; // another size of a family: its first size's picture
+const THUMB = (k) => { const T = typeof THUMBS !== 'undefined' ? THUMBS : {}, f = familyOf(k); const q = T[k] ? k : f && FAMILIES[f].sizes[0][0]; return q && T[q] ? `thumbs/${q}.webp?v=${T[q]}` : ''; }; // another size of a family: its first size's picture
 function showPrev(k, name) {
   const pr = PRESETS[k]; if (!pr) return;
   const src = THUMB(k); $('pprevImg').src = src; $('pprevImg').hidden = !src; $('pprevName').textContent = name || presetName(k); $('pprevSize').textContent = `${pr.w} × ${pr.d} × ${pr.h} mm`; $('pprevHint').hidden = true; $('pprev').classList.remove('empty');
@@ -454,7 +453,7 @@ $('gapNum').addEventListener('change', (e) => setGap(+e.target.value));
 $('btnGhost').addEventListener('click', () => { S.pv = { on: 'ghost', ghost: 'off', off: 'on' }[personVis()]; syncUI(); }); // person shown, see-through, hidden, in turn
 
 /* ---------- your own model ---------- */
-const gltfLoader = new GLTFLoader(), objLoader = new OBJLoader(), stlLoader = new STLLoader();
+const loaderOf = async (n) => new (await import(`three/addons/loaders/${n}.js`))[n](); // fetched only when a model file is opened
 const BOX_KEYS = ['preset', 'pkey', 'name', 'shape', 'style', 'look', 'noHand', 'noCtrl', 'parts', 'pbase', 'cup', 'w', 'd', 'h', 'base', 'screen', 'lift', 'ringSize', 'place', 'face', 'ctrl', 'action', 'posture'];
 let boxSaved = null;
 function prepareModel() {
@@ -493,10 +492,10 @@ $('fileIn').addEventListener('change', async (e) => {
   try {
     buf = await f.arrayBuffer();
     let obj;
-    if (ext === 'glb') obj = (await gltfLoader.parseAsync(buf, '')).scene;
-    else if (ext === 'gltf') obj = (await gltfLoader.parseAsync(new TextDecoder().decode(buf), '')).scene;
-    else if (ext === 'obj') obj = objLoader.parse(new TextDecoder().decode(buf));
-    else if (ext === 'stl') { const geo = stlLoader.parse(buf); geo.computeVertexNormals(); obj = new THREE.Mesh(geo, mats.foam); }
+    if (ext === 'glb') obj = (await (await loaderOf('GLTFLoader')).parseAsync(buf, '')).scene;
+    else if (ext === 'gltf') obj = (await (await loaderOf('GLTFLoader')).parseAsync(new TextDecoder().decode(buf), '')).scene;
+    else if (ext === 'obj') obj = (await loaderOf('OBJLoader')).parse(new TextDecoder().decode(buf));
+    else if (ext === 'stl') { const geo = (await loaderOf('STLLoader')).parse(buf); geo.computeVertexNormals(); obj = new THREE.Mesh(geo, mats.foam); }
     else throw new Error('format');
     obj.traverse((o) => {
       if (!o.isMesh) return;

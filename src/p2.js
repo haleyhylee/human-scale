@@ -1,8 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoundedBoxGeometry as RBG0 } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
@@ -23,7 +21,6 @@ const BoxG = function (w = 1, h = 1, d = 1, ...seg) { const m = Math.min(w, h, d
   const k = (S.rr ?? 60) / 100, a = Math.min(0.0025, 0.08 * m), top = Math.min(0.03, 0.45 * m), f = (q) => (q <= 0.6 ? a * q / 0.6 : a + (top - a) * (q - 0.6) / 0.9), r = f(k); { const x = Math.max(w, h, d); rrNote(w * h * d / m, x, f); } if (!(k > 0.02)) return new THREE.BoxGeometry(w, h, d); const q = k > 0.6 ? 4 : 2, g = new RBG0(w, h, d, q, r); g.userData.nb = { type: 'RBox', p: { width: w, height: h, depth: d, seg: q, radius: r } }; return g; };
 { const flat = THREE.BufferGeometry.prototype.toNonIndexed; THREE.BufferGeometry.prototype.toNonIndexed = function () { const g = flat.call(this), s = this.userData.nb || (this.parameters && this.type !== 'BufferGeometry' ? { type: this.type, p: this.parameters } : null); if (s && g !== this) g.userData.nb = { ...s, flat: true }; return g; }; } // its shape remembered when its triangles are taken apart
 const nbSrc = (g) => (g.userData.nbs || [{ ...(g.userData.nb || (g.parameters && g.type !== 'BufferGeometry' ? { type: g.type, p: g.parameters } : {})), n: g.attributes.position.count }]), nbJoin = (out, list) => { const l = list.flatMap(nbSrc); if (l.some((x) => x.type)) out.userData.nbs = l; return out; }; // shapes put together as one geometry, in this order: each one's remembered
-import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 
 const V3 = THREE.Vector3;
 const UP = new V3(0, 1, 0);

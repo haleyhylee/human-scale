@@ -15,8 +15,8 @@ const readJ = (f, d) => { try { return JSON.parse(fs.readFileSync(path.join(__di
 const sources = readJ('market-sizes-sources.json', {}), exc = readJ('rule-exceptions.json', {}), base = readJ('rule-baseline.json', {});
 
 let html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')
-  .replace('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js', '/three/build/three.module.js')
-  .replace('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/', '/three/examples/jsm/');
+  .replaceAll('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js', '/three/build/three.module.js')
+  .replaceAll('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/', '/three/examples/jsm/');
 const at = html.lastIndexOf('</script>');
 html = html.slice(0, at) + "\ndocument.getElementById('welcome').hidden = true; window.__ev = (s) => eval(s);\n" + html.slice(at);
 

@@ -87,7 +87,7 @@ function dehumGeo(group, W, D, H) {
 DETAIL.dehum = [MAT_ROW];
 /* room heaters (style): an oil-filled radiator on casters, a column radiator stood by the wall, a round kerosene stove */
 function heaterGeo(group, W, D, H) {
-  const own = meshIn(group), cz = -D / 2, dk = darkM(), st = steelM(), M = gMats(), sty = S.style || 'oil', wh = new THREE.MeshStandardMaterial({ color: 0xf2f2f0, roughness: 0.4 });
+  const own = meshIn(group), cz = -D / 2, dk = darkM(), st = steelM(), sty = S.style || 'oil', wh = new THREE.MeshStandardMaterial({ color: 0xf2f2f0, roughness: 0.4 });
   if (sty === 'oil') { oilRadiator(group, own, W, D, H);
   } else if (sty === 'column') { // twin tubes in sections between a top and a bottom header, a foot at each end, the thermostat valve at the left
     const y0 = 0.12, ch = H - y0 - 0.01, N = Math.max(3, Math.round((W - 0.02) / 0.05)), p = (W - 0.02) / N, x0 = -W / 2 + 0.01;

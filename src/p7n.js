@@ -81,7 +81,7 @@ const nbSmall = (c, e) => c.P.every((p) => nbV.dist(p, c.P[0]) < e);
 
 /* the faces joined: shared edges found by where they run, each face turned the same way as its neighbours. Returns the tables openNURBS keeps for a polysurface, or null */
 function nbBrep(faces, tol = 1e-3) {
-  const B = { C2: [], C3: [], S: [], V: [], E: [], T: [], L: [], F: [] }, cell = new Map(), ck = (p, e) => p.map((x) => Math.round(x / e)).join();
+  const B = { C2: [], C3: [], S: [], V: [], E: [], T: [], L: [], F: [] }, cell = new Map();
   const near = (map, p, e, test) => { const q = p.map((x) => Math.floor(x / e)); for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (let c = -1; c < 2; c++) for (const i of map.get(`${q[0] + a},${q[1] + b},${q[2] + c}`) || []) if (test(i)) return i; return -1; };
   const put = (map, p, e, i) => { const k = p.map((x) => Math.floor(x / e)).join(); map.has(k) ? map.get(k).push(i) : map.set(k, [i]); };
   const vert = (p) => { let i = near(cell, p, tol, (j) => nbV.dist(B.V[j].p, p) < tol); if (i < 0) { i = B.V.length; B.V.push({ p, e: [] }); put(cell, p, tol, i); } return i; }, mids = new Map(), me = tol * 4; let own = -1; // own: the flat face being made, which never meets itself along an edge
@@ -171,7 +171,7 @@ function nbPipe(C, N, Bn, r, closed) { // a round pipe through its rings; cut at
 }
 /* a shape's outline as curves, straight and round ones exact, points close together taken as one smooth line. Each with the way it moves when the outline grows (V: the same make of curve) */
 function nbOutline(path) {
-  const C = [], pts = []; let run = [];
+  const C = []; let run = [];
   const flush = (close) => { if (run.length > 1) { const P = run.map((p) => [p.x, p.y, 0]).filter((p, i, a) => !i || nbV.dist(p, a[i - 1]) > 1e-7), ring = close && P.length > 3 && nbV.dist(P[0], P[P.length - 1]) < 1e-6; if (ring) P.pop(); if (P.length > 1) C.push(...nbFit(P, ring)); } run = []; };
   for (const c of path.curves) { const a = c.getPoint(0), b = c.getPoint(1); if (run.length && Math.hypot(run[run.length - 1].x - a.x, run[run.length - 1].y - a.y) > 1e-6) run.push(a);
     if (c.isLineCurve) { if (!run.length) run.push(a); run.push(b); continue; }

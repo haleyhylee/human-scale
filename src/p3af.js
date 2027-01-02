@@ -80,7 +80,7 @@ function mpodiumGeo(group, W, D, H) { // a medal podium: three blocks, the winne
 NEWK.add('mpodium'); NEWGEO.mpodium = mpodiumGeo; DETAIL.mpodium = [];
 
 function chandGeo(group, W, D, H) { // a chandelier hung from the ceiling: classic (a turned column, curved arms out to candle lights with glass bobeches, crystal drops and swags) or linear (a long bar hung on two cables, rows of crystal prisms under it)
-  const own = meshIn(group), fm = frameMatOf(dv('fmat'), mats.foam), cz = -D / 2, cry = afCrystal(), cand = new THREE.MeshStandardMaterial({ color: 0xf6f1e6, roughness: 0.5 });
+  const own = meshIn(group), fm = frameMatOf(dv('fmat'), mats.foam), cz = -D / 2, cry = afCrystal();
   const drop = clamp((+dv('cdrop') || (S.style === 'line' ? 450 : 120)) / 1000, 0.05, H - 0.8);
   for (const x of S.style === 'line' ? [-W * 0.4, W * 0.4] : S.style === 'classic' ? [0] : []) own(new THREE.CylinderGeometry(0.06, 0.07, 0.04, 32).translate(x, H - 0.02, cz), fm); // the ceiling canopy (a linear one has one over each cable)
   if (S.style === 'line') { const y = H - drop, bl = W, bd = Math.max(0.08, D * 0.3); own(new RoundedBoxGeometry(bl, 0.05, bd, 2, 0.01).translate(0, y, cz), fm); for (const x of [-bl * 0.4, bl * 0.4]) { own(new THREE.CylinderGeometry(0.0008, 0.0008, drop, 6).translate(x, y + drop / 2, cz), fm); } own(new THREE.PlaneGeometry(bl * 0.96, bd * 0.7).rotateX(Math.PI / 2).translate(0, y - 0.026, cz), bulbMat);
@@ -115,7 +115,7 @@ function chandGeo(group, W, D, H) { // a chandelier hung from the ceiling: class
   const s = W / 0.7, top = H - drop, R = W / 2 - 0.035, n = dv('carms') === '12' ? 12 : 8, V2 = THREE.Vector2, yH = top - 0.4 * s;
   const glass = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.02, transmission: 1, ior: 1.52, thickness: 0.01, specularIntensity: 1, envMapIntensity: 1.6, clearcoat: 1, flatShading: true, transparent: true, side: THREE.DoubleSide }); // cut crystal: clear, every facet catching the light
   const glassB = glass.clone(); glassB.transmission = 0.7; glassB.roughness = 0.06; glassB.color.set(0xf4f7fa); // the baluster: thicker glass, it reads as glass against a light wall
-  const BEADS = [], DROPS = [], M4 = new THREE.Matrix4(), Q0 = new THREE.Quaternion(), S1 = new V3(1, 1, 1);
+  const BEADS = [], DROPS = [], M4 = new THREE.Matrix4(), Q0 = new THREE.Quaternion();
   const lathe = (pts, seg, mat, x, y, z) => own(new THREE.LatheGeometry(pts.map(([a, b]) => new V2(a, b)), seg).translate(x, y, z), mat);
   const bead = (a, b, sag, rr = 0.0055, gapb = 0.0125) => { const mid = a.clone().add(b).multiplyScalar(0.5); mid.y -= sag; const c = new THREE.QuadraticBezierCurve3(a, mid, b), k = Math.max(3, Math.round(c.getLength() / gapb)); own(new THREE.TubeGeometry(c, k * 2, 0.0005, 4), fm); for (let q = 1; q < k; q++) { const p = c.getPoint(q / k), t = c.getTangent(q / k); BEADS.push([p, new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), t), rr]); } }; // a strand of octagon beads threaded on brass wire, one touching the next
   const tear = (p, sc = 1) => { own(new THREE.CylinderGeometry(0.0006, 0.0006, 0.014 * sc, 4).translate(p.x, p.y - 0.007 * sc, p.z), fm); own(new THREE.TorusGeometry(0.0035 * sc, 0.0008, 4, 10).translate(p.x, p.y - 0.016 * sc, p.z), fm); DROPS.push([new V3(p.x, p.y - 0.0195 * sc, p.z), sc]); }; // a cut pear drop on its pin and jump ring

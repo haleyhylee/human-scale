@@ -845,7 +845,7 @@ function shaverGeo(group, W, D, H) {
     for (const [x, z] of pts) { oh(new THREE.CylinderGeometry(hr, hr, 0.004, 40).translate(x, 0.011, z), navy); oh(new THREE.CylinderGeometry(hr * 0.8, hr * 0.8, 0.003, 40).translate(x, 0.0135, z), silver); // a cutter: its ring, the steel cap
       for (const rr of [0.72, 0.55, 0.38]) oh(new THREE.TorusGeometry(hr * rr, 0.0004, 4, 40).rotateX(Math.PI / 2).translate(x, 0.0152, z), M.dark); oh(new THREE.CylinderGeometry(hr * 0.2, hr * 0.2, 0.0015, 20).translate(x, 0.0155, z), silver); } // its rings of slots, the hub
     const n = new V3(0, 1, 0).applyAxisAngle(new V3(1, 0, 0), tilt); group.userData.shave = { pt: new V3(0, bh + 0.012, cz).addScaledVector(n, 0.016), n, a: tilt }; // where the cutters meet the skin, their face's normal
-  } else { const hb = H - 0.016;
+  } else { 
     razorGeo(group, own, W, D, H, L, cz, rub);
   }
 }

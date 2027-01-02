@@ -20,6 +20,7 @@ if (!/github\.io$|^localhost$|^127\.|^$/.test(location.hostname)) { window.va = 
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..800&display=swap">
 <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preload" as="script" crossorigin href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
 <link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
 /* Layout: one-screen workbench. The 3D stage is the work surface (cutting mat, foam mockup, mannequin); controls sit in a side panel that becomes a bottom sheet on phones. */
@@ -38,7 +39,6 @@ if (!/github\.io$|^localhost$|^127\.|^$/.test(location.hostname)) { window.va = 
   --surface: #ededed;
   --tire: #2c2e30;
   --accent: #e0561a;
-  --slider: #e0561a;
   --on-accent: #ffffff;
   --accent-ink: #ad400c;
   --good: #2a7f4f;
@@ -54,7 +54,7 @@ if (!/github\.io$|^localhost$|^127\.|^$/.test(location.hostname)) { window.va = 
 :root[data-theme="dark"] {
   --bg: #131414; --panel: #18191a; --raise: #202122; --ink: #e6e7e8; --ink-2: #9a9da0; --line: #2e3031;
   --viewport: #151617; --mat: #34373a; --mat-line: #8b9095; --foam: #ff7638; --body: #d4d4d4; --surface: #3f3f3f; --tire: #101112;
-  --accent: #ff7638; --on-accent: #ffffff; --accent-ink: #ff9a68; --slider: #ff7638;
+  --accent: #ff7638; --on-accent: #ffffff; --accent-ink: #ff9a68;
   --good: #52c283; --warn: #e3ad42; --bad: #f2705c; --good-bg: #183026; --warn-bg: #362c13; --bad-bg: #3a1d18;
   color-scheme: dark;
 }
@@ -115,14 +115,6 @@ button { cursor: pointer; }
 .wcard .wx:hover { border-color: var(--line); }
 .wcard .wm { font-size: 34px; }
 .wcard .wsub { margin: -6px 0 0; font-size: 12px; color: var(--ink-2); }
-.wart { display: block; width: 100%; height: auto; border-radius: 8px; background: var(--viewport); border: 1px solid var(--line); }
-.wart .grid { stroke: var(--mat-line); stroke-width: 0.5; opacity: 0.35; }
-.wart .ground { stroke: var(--mat-line); stroke-width: 1.2; }
-.wart .ppl { fill: var(--body); stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
-.wart .prod { fill: var(--foam); stroke: var(--ink); stroke-width: 1.2; stroke-linejoin: round; }
-.wart .leg { stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; }
-.wart .dim { stroke: var(--accent); stroke-width: 1.4; fill: none; stroke-linecap: round; }
-.wart text { font: 700 9.5px var(--font-display); font-stretch: 80%; fill: var(--accent-ink); letter-spacing: 0.04em; }
 .wcard .wlead { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ink); word-break: keep-all; text-wrap: pretty; }
 .wcard .wlead > span { display: inline; }
 .wcard .whow p > span { display: block; }
@@ -1036,13 +1028,6 @@ svg.cornic .cornd { stroke: var(--mute-line); stroke-dasharray: 2.2 2.2; stroke-
 .wcard .wm { font: 600 26px/1.1 var(--font-body); font-stretch: normal; letter-spacing: -0.02em; color: var(--ink); }
 .wcard .wm i { display: inline; width: auto; height: auto; background: none; margin: 0 7px; font-style: normal; font-weight: 400; color: var(--accent); vertical-align: baseline; }
 .wcard .wsub { margin: -8px 0 0; font-size: 12px; }
-.wart { border: 1px solid var(--line); background: #fff; }
-.wart > rect[fill^="url"] { display: none; } /* no grid: a plain sheet */
-.wart .ground { stroke: var(--ink); stroke-width: 1; }
-.wart .prod { stroke-width: 1; stroke-linejoin: miter; }
-.wart .leg { stroke-width: 1.2; stroke-linecap: butt; }
-.wart .dim { stroke-width: 1; stroke-linecap: butt; }
-.wart text { font: 500 8.5px var(--font-body); font-stretch: normal; letter-spacing: 0; fill: var(--accent); }
 .wcard .whow { padding: 12px 0; border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: none; }
 .wcard .whow .lv { padding: 0; background: none; font: 700 12px var(--font-body); color: var(--ink); }
 .wcard .whow .lv::before { content: "—"; color: var(--accent); font-weight: 400; margin-right: 7px; }
@@ -1058,7 +1043,6 @@ svg.cornic .cornd { stroke: var(--mute-line); stroke-dasharray: 2.2 2.2; stroke-
 #app, .pop, .colpop, .welcome, .toast { word-break: keep-all; overflow-wrap: break-word; text-wrap: pretty; }
 #app h1, #app h2, #app h3, .pop h2, .pop h3 { text-wrap: balance; }
 /* ---- 2026-12 round: welcome card ---- */
-.wart .prod { fill: #fff; stroke: var(--ink); }
 .wcard .whow { display: block; }
 .wcard .whow .lv { display: block; margin: 0 0 6px; }
 .wcard .wgo { background: var(--ink); color: #fff; border: 0; outline: none; font-weight: 600; letter-spacing: 0; }
@@ -1150,7 +1134,6 @@ svg.ic.xmark { width: 18px; height: 18px; }
   .wcard .wx { top: 10px; right: 10px; }
   .wcard .wm { font-size: 22px; }
   .wcard .wsub { margin-top: -6px; }
-  .wart { max-height: 128px; }
   .wcard .wlead { font-size: 13px; line-height: 1.5; }
   .wcard .whow { padding: 9px 0; }
   .wcard .whow p { font-size: 12px; }
@@ -1619,7 +1602,7 @@ body:has(.tippop:not([hidden])) .coach { visibility: hidden; } /* no tip over th
 :root[data-theme="dark"] { --mute: #9a9da0; --mute-line: #4a4c4e; }
 .skip { position: absolute; left: 8px; top: -60px; z-index: 1000; padding: 10px 14px; background: var(--ink); color: #fff; font: 600 13px var(--font-body); text-decoration: none; border-radius: 4px; }
 /* WCAG 2.2 target size: every control at least 24 × 24 px to press */
-#btnChecks, #btnTicks, #hTicks button, #reachSeg button, #btn11 { min-height: 24px; }
+#btnChecks, #hTicks button, #reachSeg button, #btn11 { min-height: 24px; }
 #whoPrev, #whoNext { width: 24px; height: 24px; }
 .pane .dimrow input[type="number"], #surfNum, #backDn, #gOpN, #gFrN { min-height: 24px; }
 #colSw button, #colNow { width: 24px; height: 24px; }

@@ -1,7 +1,10 @@
-// renders a small picture of each example product (as it first appears), for the hover preview over the product list -> /home/claude/hs/p8.js
+// renders a small picture of each example product (as it first appears), for the hover preview over the product list -> thumbs/<key>.webp, and its version in src/p8.js
 // node thumbs.cjs            all products
 // node thumbs.cjs card a4    only these, the rest kept as they are
-const { chromium } = require('playwright'); const fs = require('fs');
+const { chromium } = require('playwright'); const fs = require('fs'), path = require('path'), crypto = require('crypto');
+const ROOT = path.join(__dirname, '..'), P8 = path.join(ROOT, 'src/p8.js');
+// the page's canvas puts a colour profile in each picture (plain sRGB, 456 bytes): left out
+const bare = (b) => { const o = []; for (let i = 12; i < b.length;) { const t = b.toString('latin1', i, i + 4), n = b.readUInt32LE(i + 4), e = i + 8 + n + (n & 1), c = Buffer.from(b.subarray(i, e)); if (t === 'VP8X') c[8] &= ~0x20; if (t !== 'ICCP') o.push(c); i = e; } const d = Buffer.concat(o), h = Buffer.from('RIFF0000WEBP', 'latin1'); h.writeUInt32LE(d.length + 4, 4); return Buffer.concat([h, d]); };
 (async () => {
   const b = await chromium.launch({ args: ['--use-angle=swiftshader'] });
   const p = await (await b.newContext({ viewport: { width: 1300, height: 800 } })).newPage();
@@ -9,8 +12,8 @@ const { chromium } = require('playwright'); const fs = require('fs');
   await p.goto('http://127.0.0.1:8766/index.html', { waitUntil: 'networkidle' }); await p.waitForTimeout(1200);
   const keys = await p.evaluate(() => [...document.querySelectorAll('#presetChips .chip')].map((b) => (b.dataset.family ? window.__ev(`FAMILIES['${b.dataset.family}'].sizes[0][0]`) : b.dataset.preset)));
   // node thumbs.cjs key@x,y,z ... : try a view (in the product's own frame) and save it as a picture in $THPNG, p8.js left alone
-  const args = process.argv.slice(2), tries = args.filter((a) => a.includes('@')), only = args.filter((a) => !a.includes('@')), old = fs.readFileSync('/home/claude/hs/p8.js', 'utf8');
-  const out = only.length || tries.length ? JSON.parse(old.slice(old.indexOf('{'), old.lastIndexOf('}') + 1)) : {};
+  const args = process.argv.slice(2), tries = args.filter((a) => a.includes('@')), only = args.filter((a) => !a.includes('@')), old = fs.readFileSync(P8, 'utf8');
+  const out = JSON.parse(old.slice(old.indexOf('{'), old.lastIndexOf('}') + 1));
   // views in the product's own frame (+z its front, +y its top), so a thing tilted in the hand still shows its face: flat things face on (a slant turns a sheet into a grey rhombus), the rest as one would picture them
   const FACE = [0.32, 0.2, 1], PHONE = [0.5, -0.35, 1, 26], VIEW = { vhs: [0.4, 0.45, 1], cdDisc: FACE, cdMini: FACE, cdJewel: FACE, a4: FACE, card: FACE, photocard: FACE, brochure: FACE, dmirror: [0.45, 0.3, 1],
     bookA6: [0.6, -0.6, 1, 25], cushion: [0.3, 0.5, 1], phonemini: PHONE, foldxl: PHONE, ipadmini: PHONE, flip: [0.5, -0.3, 1, 18], // phones and tablets screen first, seen a little from the lower right and leaning, as one is held out; the flip a little less, its cameras at the lower right
@@ -40,9 +43,9 @@ const { chromium } = require('playwright'); const fs = require('fs');
       const bw = x1 - x0 + 1, bh = y1 - y0 + 1, k = Math.min((192 - 16) / bw, (144 - 12) / bh, 1); ox.drawImage(cv, x0, y0, bw, bh, (192 - bw * k) / 2, (144 - bh * k) / 2, bw * k, bh * k); /* what was drawn, cropped to itself and centred */
       return o.toDataURL('image/webp', 0.85);
     })()`), [k, dir, own]);
-    if (tag) fs.writeFileSync(`${process.env.THPNG || '.'}/${tag.replace(/[^\w@.,-]/g, '_')}.webp`, Buffer.from(url.split(',')[1], 'base64')); else out[k] = url;
+    if (tag) fs.writeFileSync(`${process.env.THPNG || '.'}/${tag.replace(/[^\w@.,-]/g, '_')}.webp`, Buffer.from(url.split(',')[1], 'base64')); else { const b = bare(Buffer.from(url.split(',')[1], 'base64')); fs.writeFileSync(path.join(ROOT, 'thumbs', `${k}.webp`), b); out[k] = crypto.createHash('md5').update(b).digest('hex').slice(0, 6); }
   }
-  if (!tries.length) fs.writeFileSync('/home/claude/hs/p8.js', '/* small pictures of the example products, for the preview over the list (made by tests/thumbs.cjs) */\nconst THUMBS = ' + JSON.stringify(out) + ';\n');
-  console.log(keys.length, 'thumbs', Math.round(JSON.stringify(out).length / 1024) + 'KB', errs.join('|') || 'ok');
+  if (!tries.length) fs.writeFileSync(P8, old.slice(0, old.indexOf('{')) + JSON.stringify(out) + ';\n');
+  console.log(keys.length, 'thumbs', errs.join('|') || 'ok');
   await b.close();
 })();
