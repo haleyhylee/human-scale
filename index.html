@@ -32,7 +32,7 @@ if (!/github\.io$|^localhost$|^127\.|^$/.test(location.hostname)) { window.va = 
   --mat: #d2d3d4;
   --mat-line: #9a9da1;
   --foam: #e0561a;
-  --body: #eaeaea;
+  --body: #cdced0;
   --surface: #ededed;
   --tire: #2c2e30;
   --accent: #e0561a;
@@ -4506,13 +4506,14 @@ sun.castShadow = true;
 { const sm = matchMedia('(max-width: 860px)').matches; sun.shadow.mapSize.set(1024, 1024); sun.shadow.radius = sm ? 9 : 16; sun.shadow.blurSamples = sm ? 10 : 20; }
 Object.assign(sun.shadow.camera, { left: -2.6, right: 2.6, top: 2.6, bottom: -2.6, near: 0.5, far: 12 });
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
-const SUN0 = { p: sun.position.clone(), r: sun.shadow.radius, k: 2.6 };
+const SUN0 = { p: sun.position.clone(), r: sun.shadow.radius, k: 2.6, s: 1 };
+const lightSide = () => (S.view === 'side' && !S.viewFlip ? -1 : 1); // seen from the right (Side R) the lights cross over to that side: the face looked at is the lit one, as it is from the left
 /* a car, an aeroplane: the shadow's reach grows to take in the whole of it (small things keep the finer one); a sports field, flat and wide, keeps the person's own */
 function sunFit() {
   const P = dims(), m = Math.max(P.W, P.D, P.H), big = S.source === 'box' && S.place === 'floor' && P.H > 1.2 && m > 2.6 && m <= 45, k = big ? Math.max(2.6, Math.hypot(P.W, P.D) / 2 + P.H * 0.45 + 0.4) : 2.6, c = big ? new THREE.Vector3(0, 0, product.position.z - P.D / 2) : new THREE.Vector3(), f = k / 2.6;
   matMesh.scale.set(k * 3.6, k * 3.6, 1); matMesh.position.set(c.x, 0, c.z);
-  if (Math.abs(k - SUN0.k) < 1e-3 && sun.target.position.distanceTo(c) < 1e-3) return; SUN0.k = k;
-  sun.target.position.copy(c); sun.target.updateMatrixWorld(); sun.position.copy(SUN0.p).multiplyScalar(f).add(c); Object.assign(sun.shadow.camera, { left: -k, right: k, top: k, bottom: -k, near: 0.5 * f, far: 12 * f }); sun.shadow.camera.updateProjectionMatrix(); sun.shadow.radius = Math.max(2, SUN0.r / Math.sqrt(f)); sun.shadow.normalBias = 0.02 * Math.sqrt(f);
+  const sd = lightSide(); if (sd === SUN0.s && Math.abs(k - SUN0.k) < 1e-3 && sun.target.position.distanceTo(c) < 1e-3) return; SUN0.k = k; SUN0.s = sd; fill.position.x = -3 * sd;
+  sun.target.position.copy(c); sun.target.updateMatrixWorld(); sun.position.copy(SUN0.p).multiplyScalar(f); sun.position.x *= sd; sun.position.add(c); Object.assign(sun.shadow.camera, { left: -k, right: k, top: k, bottom: -k, near: 0.5 * f, far: 12 * f }); sun.shadow.camera.updateProjectionMatrix(); sun.shadow.radius = Math.max(2, SUN0.r / Math.sqrt(f)); sun.shadow.normalBias = 0.02 * Math.sqrt(f);
 }
 scene.add(sun);
 const fill = new THREE.DirectionalLight(0xffffff, 0.6);
@@ -4521,7 +4522,7 @@ scene.add(fill);
 /* the soft box stood close by: brighter on what is near it, falling away across a flat side, so no face comes out one even tone. Its place and strength follow the scene's size */
 const near = new THREE.PointLight(0xffffff, 0, 0, 2); near.position.set(-1.4, 2.4, 2); scene.add(near);
 const card = new THREE.PointLight(0xffffff, 0, 0, 2); scene.add(card); // a white card on the shadow side: the dark faces get a slope of light too, brighter towards the front
-function nearFit() { if (!(CS.r > 0)) return; const r = clamp(CS.r, 0.35, 6), q = near.userData.k || 0, d2 = r * r * 4.2; near.position.set(CS.c.x - r * 1.05, r * 1.15 + 0.45, CS.c.z + r * 1.25); near.intensity = q * d2; card.position.set(CS.c.x + r * 1.5, r * 0.9 + 0.35, CS.c.z + r * 0.9); card.intensity = q * 0.42 * r * r * 2.4; card.color.copy(near.color); }
+function nearFit() { if (!(CS.r > 0)) return; const r = clamp(CS.r, 0.35, 6), q = near.userData.k || 0, d2 = r * r * 4.2; const sd = lightSide(); near.position.set(CS.c.x - r * 1.05 * sd, r * 1.15 + 0.45, CS.c.z + r * 1.25); near.intensity = q * d2; card.position.set(CS.c.x + r * 1.5 * sd, r * 0.9 + 0.35, CS.c.z + r * 0.9); card.intensity = q * 0.42 * r * r * 2.4; card.color.copy(near.color); }
 applyLight();
 
 /* a studio for chrome to reflect: a dark ceiling, a pale floor, and tall soft-box strips (white) between dark flags all round */
@@ -30700,6 +30701,7 @@ function setView(v, keepFlip) {
   if (ONE.on && !isTrueScale()) { ONE.on = false; syncOne(); } // 1:1 is for the flat views
   syncBodyVis();
   fpLook.yaw = 0; fpLook.pitch = 0;
+  sunFit(); nearFit(); // the lights follow to the side looked at
   syncLens();
   fitView();
 }

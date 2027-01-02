@@ -1001,6 +1001,7 @@ function setView(v, keepFlip) {
   if (ONE.on && !isTrueScale()) { ONE.on = false; syncOne(); } // 1:1 is for the flat views
   syncBodyVis();
   fpLook.yaw = 0; fpLook.pitch = 0;
+  sunFit(); nearFit(); // the lights follow to the side looked at
   syncLens();
   fitView();
 }
